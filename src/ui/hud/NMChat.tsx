@@ -28,10 +28,13 @@ export function NMChat({
 }) {
   const [channel, setChannel] = useState<string | null>(mode === "view" ? must : null);
   const stage2 = useGame((s) => Boolean(s.stages.stage2));
-  const inStage2 = usePlay((s) => s.stageId === "stage2");
-  const channels = CHAT.channels.filter(
-    (c) => c.id !== "aoba-project" || stage2 || inStage2 || must === c.id,
-  );
+  const stage3 = useGame((s) => Boolean(s.stages.stage3));
+  const stageId = usePlay((s) => s.stageId);
+  const channels = CHAT.channels.filter((c) => {
+    if (c.id === "tester-project") return stage2 || stageId === "stage2" || must === c.id;
+    if (c.id === "aoba-project") return stage3 || stageId === "stage3" || must === c.id;
+    return true;
+  });
   const [moreBelow, setMoreBelow] = useState<boolean | null>(null);
   const nickname = useGame((s) => s.profile.nickname);
   const [read, setRead] = useState(mode === "view");

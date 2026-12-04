@@ -1,4 +1,5 @@
 import { Suspense, useMemo, useRef } from "react";
+import { Billboard } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
@@ -10,7 +11,8 @@ import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
-import { Chibi } from "@/three/Chibi";
+import { useTester } from "@/stages/stage2/tester-store";
+import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
@@ -20,6 +22,7 @@ import type { Rect, V3 } from "@/three/layout";
  * ネクストメイクの オフィス（7階。docs/design/03_ステージ2.md §6）。明るい 春の 朝。
  * つくえの 島が 2つ（ノートパソコン）・ヘンディさんの 席・自分の 席（my-desk。パソコンが 光る）・植木・窓・
  * エレベーターの 戸（はじめに 立つ 所）・おくの かべに「会議室A」の 戸（door-a。上に 看板）。名前の 無い 社員が 3人。
+ * テスター業務（ステージ2）では ヘンディさんの 状態（電話中・話し中・いそがしい・話しかけOK）が 3D で 変わる。
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
@@ -64,9 +67,52 @@ export function OfficeFloorScene() {
   });
 
   const line = usePlay((s) => s.line);
+  const stageId = usePlay((s) => s.stageId);
+  const testerActive = useTester((s) => s.active);
+  const hendyState = useTester((s) => s.hendyState);
   const showHendy = useWaiting("hendy");
   const showDesk = useWaiting("my-desk");
   const showDoor = useWaiting("door-a");
+
+  const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
+
+  const hendyMotion: ChibiMotion =
+    testerActive && hendyState === "phone"
+      ? "calling"
+      : testerActive && hendyState === "talking"
+        ? "talking"
+        : testerActive && hendyState === "busy"
+          ? "writing"
+          : line?.who === "hendy"
+            ? "talking"
+            : "idle";
+
+  const hendyHolding: ChibiHolding | undefined =
+    testerActive && hendyState === "phone"
+      ? "phone"
+      : testerActive && hendyState === "busy"
+        ? "notebook"
+        : undefined;
+
+  const hendyExpr =
+    testerActive && hendyState === "busy"
+      ? "thinking"
+      : testerActive && hendyState === "phone"
+        ? "normal"
+        : "happy";
+
+  const hendyYaw = testerActive && hendyState === "talking" ? -1.1 : 0.25;
+
+  const badgeInfo =
+    testerActive && hendyState !== "idle"
+      ? hendyState === "phone"
+        ? { text: t("tester.badgePhone"), bg: "#1f3b6e" }
+        : hendyState === "talking"
+          ? { text: t("tester.badgeTalking"), bg: "#6e4b3a" }
+          : hendyState === "busy"
+            ? { text: t("tester.badgeBusy"), bg: "#8f5616" }
+            : { text: t("tester.badgeFree"), bg: "#187a52" }
+      : null;
 
   const geo = useMemo(
     () =>
@@ -152,6 +198,12 @@ export function OfficeFloorScene() {
           </group>
         ))}
         <Strolling />
+        {/* ヘンディさんと 話して いる 社員（話し中の ときだけ 出る） */}
+        {testerActive && hendyState === "talking" && (
+          <group position={[HENDY_DESK[0] - 0.88, 0, 1.65]} rotation={[0, 1.35, 0]}>
+            <Chibi config={coworkerLook} motion="talking" expression="happy" phase={0.7} />
+          </group>
+        )}
       </Suspense>
 
       <Prop url="home/plant" position={[-6.4, 0, -4.4]} />
@@ -188,12 +240,13 @@ export function OfficeFloorScene() {
         marker={[HENDY_DESK[0], 1.75, 1.6]}
         disabled={!showHendy}
       >
-        <group position={[HENDY_DESK[0], 0, 1.6]} rotation={[0, 0.25, 0]}>
+        <group position={[HENDY_DESK[0], 0, 1.6]} rotation={[0, hendyYaw, 0]}>
           <Suspense fallback={null}>
             <Chibi
               config={HENDY}
-              motion={line?.who === "hendy" ? "talking" : "idle"}
-              expression="happy"
+              motion={hendyMotion}
+              holding={hendyHolding}
+              expression={hendyExpr}
             />
           </Suspense>
           <mesh position={[0, 0.7, 0]}>
@@ -202,6 +255,31 @@ export function OfficeFloorScene() {
           </mesh>
         </group>
       </Interactable>
+
+      {/* ヘンディさんの いまの 状態の 3D プレート（どの 向きから 見ても 読める ように Billboard に する） */}
+      {badgeInfo && (
+        <Billboard position={[HENDY_DESK[0], 2.02, 1.6]}>
+          <CanvasPanel
+            key={hendyState}
+            width={1.25}
+            height={0.36}
+            position={[0, 0, 0]}
+            fontText={badgeInfo.text}
+            draw={(ctx, w, h) => {
+              ctx.fillStyle = badgeInfo.bg;
+              ctx.fillRect(0, 0, w, h);
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = Math.max(4, h * 0.06);
+              ctx.strokeRect(4, 4, w - 8, h - 8);
+              drawRuby(ctx, badgeInfo.text, w / 2, h * 0.72, {
+                size: h * 0.36,
+                color: "#ffffff",
+                align: "center",
+              });
+            }}
+          />
+        </Billboard>
+      )}
 
       {/* 自分の 席（パソコンが 光る） */}
       <Interactable
@@ -212,22 +290,41 @@ export function OfficeFloorScene() {
       >
         <Prop url="home/laptop" position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]} />
         <LaptopScreen
+          key={stageId}
           position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
           ppm={900}
           draw={(ctx, w, h) => {
-            ctx.fillStyle = "#1b2a5c";
-            ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(w * 0.32, h * 0.1, w * 0.62, h * 0.8);
-            ctx.fillStyle = "#38e1ff";
-            ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
-            ctx.fillText("NMChat", w * 0.035, h * 0.2);
-            ctx.fillStyle = "#ffd23f";
-            ctx.fillRect(w * 0.04, h * 0.36, w * 0.24, h * 0.08);
-            ctx.fillStyle = "#e25868";
-            ctx.beginPath();
-            ctx.arc(w * 0.9, h * 0.16, h * 0.06, 0, Math.PI * 2);
-            ctx.fill();
+            if (stageId === "stage2") {
+              // テスター業務の テスト画面 プレビュー
+              ctx.fillStyle = "#fffdf6";
+              ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = "#1f9b6c";
+              ctx.fillRect(0, 0, w, h * 0.22);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
+              ctx.fillText("TEST APP", w * 0.06, h * 0.15);
+              ctx.fillStyle = "#ffe5e8";
+              ctx.fillRect(w * 0.06, h * 0.3, w * 0.52, h * 0.58);
+              ctx.fillStyle = "#e25868";
+              ctx.font = `800 ${h * 0.24}px ${FONT_FAMILY}`;
+              ctx.fillText("BUG", w * 0.14, h * 0.66);
+              ctx.fillStyle = "#e6f5ee";
+              ctx.fillRect(w * 0.64, h * 0.3, w * 0.3, h * 0.58);
+            } else {
+              ctx.fillStyle = "#1b2a5c";
+              ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(w * 0.32, h * 0.1, w * 0.62, h * 0.8);
+              ctx.fillStyle = "#38e1ff";
+              ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
+              ctx.fillText("NMChat", w * 0.035, h * 0.2);
+              ctx.fillStyle = "#ffd23f";
+              ctx.fillRect(w * 0.04, h * 0.36, w * 0.24, h * 0.08);
+              ctx.fillStyle = "#e25868";
+              ctx.beginPath();
+              ctx.arc(w * 0.9, h * 0.16, h * 0.06, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }}
         />
         <mesh position={[MY_DESK[0], 0.95, MY_DESK[1]]}>

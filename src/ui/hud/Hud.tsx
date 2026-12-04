@@ -9,7 +9,6 @@ import { questEvents } from "@/stages/events";
 import { player } from "@/three/player";
 import { RubyText } from "@/ui/RubyText";
 import { IconBulb, IconCheck, IconClose, IconMenu } from "@/ui/icons";
-import { usePhotoUrl } from "@/ui/use-photo";
 import { Menu } from "@/ui/hud/Menu";
 import { LineMark } from "@/ui/LineMark";
 import { Panels } from "@/ui/hud/Panels";
@@ -270,17 +269,15 @@ function Dialogue() {
   const nickname = useGame((s) => s.profile.nickname);
   const name = useGame((s) => s.profile.name);
   const teacher = useAppSettings((s) => s.teacherName);
-  const photo = usePhotoUrl();
   if (!line) return null;
   const text = fill(line.text, { nickname, name, teacher });
+  // 撮った顔写真はキャラのセリフに出さない（tomy さん 2026-12-04）
   const face =
     line.who === "nexmax"
       ? `${BASE}img/nexmax/${line.pose ?? "guide"}.webp`
       : line.who === "hendy" || line.who === "yamamoto"
         ? `${BASE}img/people/${line.who}.webp`
-        : line.who === "me"
-          ? photo
-          : null;
+        : null;
   const announce = line.who === "announce";
   return (
     <div className="pointer-events-auto absolute right-0 bottom-0 left-0 flex justify-center p-3 sm:p-5">

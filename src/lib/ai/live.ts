@@ -16,8 +16,9 @@ import type { GoogleGenAI as GoogleGenAIType, Session } from "@google/genai";
 import { isDevTools } from "@/lib/env";
 import { openFakeLive, type FakeLiveScript } from "@/lib/ai/live-fake";
 
-/** 返事の 声（つなぐ モデル）。上から ためす。academy の LIVE_TALK_MODELS と 同じ 並び。 */
+/** 返事の 声（つなぐ モデル）。上から ためす。academy の LIVE_TALK_MODELS と 同じ 並び（Gemini 4 Live を 先頭に）。 */
 export const LIVE_MODELS = [
+  "gemini-4-live",
   "gemini-3.8-live",
   "gemini-3.1-flash-live-preview",
   "gemini-2.5-flash-native-audio-preview-12-2025",

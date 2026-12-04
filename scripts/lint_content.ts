@@ -15,6 +15,7 @@ import { join, relative } from "node:path";
 import ts from "typescript";
 import type { z } from "zod";
 import {
+  bugTasksFile,
   charactersFile,
   talksFile,
   chatFile,
@@ -151,6 +152,30 @@ for (const f of readdirSync(join(ROOT, "content/meetings"))) {
   const data = check(path, meetingFile);
   if (data) parsed.set(path, data);
   collect(readJson(path), path, undefined, MEETING_SKIP_KEYS);
+}
+
+// ── テスター業務（content/bug-tasks.json） ──
+const BUG_TASKS_SKIP = new Set([
+  "$comment",
+  "id",
+  "site",
+  "note",
+  "hendyPersona",
+  "hendyVoice",
+  "requiredCount",
+]);
+{
+  const path = "content/bug-tasks.json";
+  const data = check(path, bugTasksFile);
+  if (data) {
+    parsed.set(path, data);
+    for (const task of data.tasks) {
+      if (!existsSync(join(ROOT, "public", task.site))) {
+        errors.push(`${path}: テスト画面の HTML が 無い public/${task.site}`);
+      }
+    }
+  }
+  collect(readJson(path), path, undefined, BUG_TASKS_SKIP);
 }
 
 // ── リスニング（content/listenings/*.json。docs/design/02_リスニング.md） ──

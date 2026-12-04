@@ -84,8 +84,9 @@ function Meeting({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
   const [, navigate] = useLocation();
   const team = useMemo(() => ensureTeam(), []);
   const members = useMemo(() => team.map((x) => ({ id: x.id, name: x.name })), [team]);
-  const key = `${teamKey("stage2", team)}:${m.id}`;
-  const sync = useMemo(() => createTeamSync<TeamMeetingState>("stage2", team), [team]);
+  const stageId = usePlay((s) => s.stageId) || "stage3";
+  const key = `${teamKey(stageId, team)}:${m.id}`;
+  const sync = useMemo(() => createTeamSync<TeamMeetingState>(stageId, team), [stageId, team]);
 
   const [phase, setPhase] = useState<Phase>("tips");
   const [state, setState] = useState<TeamMeetingState>(() => initMeeting(m.id, members));

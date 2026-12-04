@@ -72,6 +72,7 @@ export const panelId = z.enum([
   "team",
   "meeting",
   "listening",
+  "tester",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -597,3 +598,41 @@ export const meetingFile = z.object({
   ),
 });
 export type MeetingFile = z.infer<typeof meetingFile>;
+
+// ── テスター業務（バグ報告。academy の houkoku_bug_quiz を 3D 体験へ） ────
+
+export const bugTask = z.object({
+  id: z.string(),
+  /** 画面の 名前（学生が 読む）。 */
+  screen: learnerText,
+  /** public/ からの 相対パス（例: "tools/bug_report/site1-food-order/app.html"）。 */
+  site: z.string().regex(/^tools\/bug_report\/[a-z0-9-]+\/app\.html$/),
+  /** どんな 画面かの 説明。 */
+  about: learnerText,
+  /** テストの しかた。 */
+  usage: learnerText,
+  /** ヒント。 */
+  hint: learnerText,
+  /** 画面に ある バグの 正解情報（model は お手本として 学生も 読む、note は AI 判定用）。 */
+  bugs: z
+    .array(
+      z.object({
+        model: learnerText,
+        note: z.string().min(1),
+      }),
+    )
+    .min(1),
+});
+export type BugTask = z.infer<typeof bugTask>;
+
+export const bugTasksFile = z.object({
+  $comment: z.string().optional(),
+  /** ステージ2 クリアに 必要な 報告の 数。 */
+  requiredCount: z.number().int().min(1),
+  /** Gemini Live で ヘンディさんが バグ報告を 聞く ときの 指示文（英語）。 */
+  hendyPersona: z.string().min(1),
+  /** ヘンディさんの 声。 */
+  hendyVoice: z.string().min(1),
+  tasks: z.array(bugTask).min(1),
+});
+export type BugTasksFile = z.infer<typeof bugTasksFile>;

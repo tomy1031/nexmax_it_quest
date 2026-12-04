@@ -2,6 +2,24 @@
   "$comment": "豆知識。1枚は「絵1つ＋1文＋英語」。「もっと」で2文目。image は public/ の下の絵（3D の部品を撮った絵か、ネクマックスの絵）。",
   "tips": [
     {
+      "id": "tester",
+      "title": "テスター（tester）",
+      "text": "画面を 使って、バグ（おかしい 動き）を 探す 仕事です。",
+      "more": "見つけたら「どの 画面で・何を して・どう なって・本当は どう なるか」を 報告します。",
+      "en": "A tester uses screens like a real user to find bugs, then reports: which screen, what action, what happened, and what should happen.",
+      "image": "/img/nexmax/build.webp",
+      "pose": "build"
+    },
+    {
+      "id": "report-timing",
+      "title": "話しかける タイミング",
+      "text": "電話中や、だれかと 話して いる ときは、終わるまで 待ちます。",
+      "more": "いそがしそうな ときは「今 お時間 よろしいでしょうか？」と 聞いてから 話します。あいて いれば、すぐ 話しかけて 大丈夫です。",
+      "en": "Wait when someone is on the phone or talking with another person. When they look busy, ask 'Do you have a moment now?' first. If they are free, you can talk right away.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
       "id": "jutaku-kaihatsu",
       "title": "受託開発",
       "text": "お客さまに たのまれた ものを 作る 仕事です。",

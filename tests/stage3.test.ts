@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import stage2Json from "../content/stages/stage2.json";
+import stage3Json from "../content/stages/stage3.json";
 import talksJson from "../content/talks.json";
 import chatJson from "../content/nmchat.json";
 import tipsJson from "../content/tips.json";
@@ -9,13 +9,13 @@ import { meetingContent } from "../src/lib/meeting";
 import { isStage2Scene } from "../src/stages/stage2/scene-ids";
 import { SEATS, speakerSeat } from "../src/stages/stage2/meeting-seats";
 
-/** ステージ2の 台本が 指す もの（声の 会話・NMChat・豆知識・質問の 時間・人）が そろって いるか。 */
-const stage = stageFile.parse(stage2Json);
+/** ステージ3の 台本が 指す もの（声の 会話・NMChat・豆知識・質問の 時間・人）が そろって いるか。 */
+const stage = stageFile.parse(stage3Json);
 const beats: Beat[] = stage.sections.flatMap((s) => s.beats);
 type PanelBeat = Extract<Beat, { t: "panel" }>;
 const panels: PanelBeat[] = beats.filter((b): b is PanelBeat => b.t === "panel");
 
-describe("ステージ2の 台本", () => {
+describe("ステージ3の 台本", () => {
   it("4つの 章と 場面（配属・準備・聞く・質問）", () => {
     expect(stage.sections.map((s) => s.id)).toEqual([
       "s01-haizoku",

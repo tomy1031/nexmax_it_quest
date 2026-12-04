@@ -1,6 +1,7 @@
 import { useState } from "react";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
+import stage3 from "@content/stages/stage3.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -13,7 +14,8 @@ const BASE = import.meta.env.BASE_URL;
 /** ステージごとの 修了証の ことば（題・文・きょうの ことば）。 */
 const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; en: string }[] }> = {
   stage1: { stage: "cert.stage", body: "cert.body", words: stage1.words },
-  stage2: { stage: "s2.certStage", body: "s2.certBody", words: stage2.words },
+  stage2: { stage: "s2t.certStage", body: "s2t.certBody", words: stage2.words },
+  stage3: { stage: "s2.certStage", body: "s2.certBody", words: stage3.words },
 };
 function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;

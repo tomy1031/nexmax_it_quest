@@ -13,6 +13,7 @@ import { TalkPanel } from "@/ui/hud/TalkPanel";
 import { ListeningPanel } from "@/ui/hud/ListeningPanel";
 import { TeamPanel } from "@/ui/hud/TeamPanel";
 import { MeetingPanel } from "@/ui/hud/MeetingPanel";
+import { TesterController } from "@/ui/hud/TesterController";
 import { Certificate } from "@/ui/Certificate";
 import { questEvents } from "@/stages/events";
 
@@ -28,8 +29,10 @@ export function Panels() {
   // リスニングも 3D（話す 人と 大きな 画面）が 上に 見えるように 下に 出す
   if (panel.id === "listening")
     return <ListeningPanel listeningId={panel.mode ?? ""} onDone={close} />;
-  // 質問の 時間（ステージ2）も、ホワイトボードと 山本社長が 見える ように 下に 出す
+  // 質問の 時間（ステージ3）も、ホワイトボードと 山本社長が 見える ように 下に 出す
   if (panel.id === "meeting") return <MeetingPanel meetingId={panel.mode ?? ""} onDone={close} />;
+  // テスター業務（ステージ2）は 3D オフィスと 行き来する ので 画面を 暗くしない
+  if (panel.id === "tester") return <TesterController onDone={close} />;
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
       {panel.id === "nmchat" && (

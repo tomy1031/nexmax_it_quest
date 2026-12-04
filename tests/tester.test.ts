@@ -1,0 +1,248 @@
+import { describe, expect, it } from "vitest";
+import stage2Json from "../content/stages/stage2.json";
+import bugTasksJson from "../content/bug-tasks.json";
+import chatJson from "../content/nmchat.json";
+import tipsJson from "../content/tips.json";
+import talksJson from "../content/talks.json";
+import { bugTasksFile, stageFile, type Beat } from "../src/content/schema";
+import { encodeWavBase64 } from "../src/lib/ai/audio-recorder";
+import {
+  DECISION_MODEL,
+  DecisionError,
+  fallbackJudgeBugReport,
+  judgeApproachAudio,
+  judgeBugReport,
+} from "../src/lib/ai/decisions";
+import { LIVE_MODELS } from "../src/lib/ai/live";
+import { initialHendyState, nextHendyStateAfterWait } from "../src/stages/stage2/tester-store";
+
+describe("ステージ2（テスター業務）の 台本と 教材データ", () => {
+  const stage = stageFile.parse(stage2Json);
+  const bugs = bugTasksFile.parse(bugTasksJson);
+  const beats: Beat[] = stage.sections.flatMap((s) => s.beats);
+
+  it("2つの 章（テスターの仕事・バグを見つけて報告しよう）が ある", () => {
+    expect(stage.id).toBe("stage2");
+    expect(stage.sections.map((s) => s.id)).toEqual(["s01-tester-start", "s02-bug-work"]);
+  });
+
+  it("NMChat #tester-project・豆知識 tester / report-timing・talk morning が ある", () => {
+    expect(chatJson.channels.some((c) => c.id === "tester-project")).toBe(true);
+    const tipIds = new Set(tipsJson.tips.map((x) => x.id));
+    expect(tipIds.has("tester")).toBe(true);
+    expect(tipIds.has("report-timing")).toBe(true);
+    expect(talksJson.talks.some((x) => x.id === "morning")).toBe(true);
+    expect(beats.some((b) => b.t === "panel" && b.id === "tester")).toBe(true);
+  });
+
+  it("8つの バグ報告 テスト画面が そろって いる", () => {
+    expect(bugs.tasks).toHaveLength(8);
+    expect(bugs.requiredCount).toBe(3);
+    expect(bugs.tasks.map((t) => t.id)).toEqual([
+      "food",
+      "login",
+      "notice",
+      "contact",
+      "task",
+      "profile",
+      "search",
+      "booking",
+    ]);
+  });
+});
+
+describe("ヘンディさんの タイミング状態（待つ・暗転の 切り替わり）", () => {
+  it("1回目は 電話中 → 待つ → 話し中 → 待つ → 話しかけOK", () => {
+    const s0 = initialHendyState(0);
+    expect(s0).toBe("phone");
+    const s1 = nextHendyStateAfterWait(s0, 0);
+    expect(s1).toBe("talking");
+    const s2 = nextHendyStateAfterWait(s1, 0);
+    expect(s2).toBe("free");
+  });
+
+  it("2回目は いそがしい → 5分待つと 必ず 話しかけOK に なる", () => {
+    const s0 = initialHendyState(1);
+    expect(s0).toBe("busy");
+    expect(nextHendyStateAfterWait(s0, 1)).toBe("free");
+    // どの 回数でも busy から 待てば 必ず free
+    for (let i = 0; i < 8; i += 1) {
+      expect(nextHendyStateAfterWait("busy", i)).toBe("free");
+    }
+  });
+
+  it("3回目は いきなり 話しかけて OK", () => {
+    expect(initialHendyState(2)).toBe("free");
+  });
+});
+
+describe("Gemini 4 Live と WAV 録音", () => {
+  it("Gemini Live の 先頭モデルは gemini-4-live", () => {
+    expect(LIVE_MODELS[0]).toBe("gemini-4-live");
+  });
+
+  it("encodeWavBase64 は 有効な RIFF/WAVE ヘッダを 持つ base64 を 返す", () => {
+    const b64 = encodeWavBase64([new Float32Array(4800)], 48_000);
+    const bytes = Buffer.from(b64, "base64");
+    expect(bytes.subarray(0, 4).toString("ascii")).toBe("RIFF");
+    expect(bytes.subarray(8, 12).toString("ascii")).toBe("WAVE");
+    expect(bytes.length).toBeGreaterThan(44);
+  });
+});
+
+describe("Gemini Decision 1（声かけ判定・バグ報告採点）", () => {
+  function mockFetch(answers: Record<string, unknown>, status = 200): typeof fetch {
+    return (async (_url, init) => {
+      const body = JSON.parse(String(init?.body ?? "{}")) as { model?: string };
+      expect(body.model).toBe(DECISION_MODEL);
+      return new Response(JSON.stringify({ answers }), {
+        status,
+        headers: { "content-type": "application/json" },
+      });
+    }) as typeof fetch;
+  }
+
+  it("声かけ判定: 丁寧な『今お時間よろしいでしょうか？』で ok を 返す", async () => {
+    const res = await judgeApproachAudio(
+      "test-key",
+      "UklGRg==",
+      mockFetch({
+        has_speech: { type: "noul", noul: 0.96, confidence: 0.96 },
+        asked_time: { type: "noul", noul: 0.94, confidence: 0.94 },
+        is_polite: { type: "noul", noul: 0.95, confidence: 0.95 },
+      }),
+    );
+    expect(res.ok).toBe(true);
+    expect(res.verdict).toBe("ok");
+  });
+
+  it("声かけ判定: 無音・ちがう文・タメ口を それぞれ 判定する", async () => {
+    const silent = await judgeApproachAudio(
+      "test-key",
+      "UklGRg==",
+      mockFetch({
+        has_speech: { type: "noul", noul: 0.1, confidence: 0.9 },
+        asked_time: { type: "noul", noul: 0.2, confidence: 0.8 },
+        is_polite: { type: "noul", noul: 0.2, confidence: 0.8 },
+      }),
+    );
+    expect(silent.ok).toBe(false);
+    expect(silent.verdict).toBe("silent");
+
+    const wrong = await judgeApproachAudio(
+      "test-key",
+      "UklGRg==",
+      mockFetch({
+        has_speech: { type: "noul", noul: 0.95, confidence: 0.95 },
+        asked_time: { type: "noul", noul: 0.12, confidence: 0.88 },
+        is_polite: { type: "noul", noul: 0.9, confidence: 0.9 },
+      }),
+    );
+    expect(wrong.ok).toBe(false);
+    expect(wrong.verdict).toBe("not_asking");
+
+    const casual = await judgeApproachAudio(
+      "test-key",
+      "UklGRg==",
+      mockFetch({
+        has_speech: { type: "noul", noul: 0.92, confidence: 0.92 },
+        asked_time: { type: "noul", noul: 0.88, confidence: 0.88 },
+        is_polite: { type: "noul", noul: 0.15, confidence: 0.85 },
+      }),
+    );
+    expect(casual.ok).toBe(false);
+    expect(casual.verdict).toBe("not_polite");
+  });
+
+  it("キーが無いときは DecisionError(noKey) を 投げる", async () => {
+    await expect(judgeApproachAudio("", "UklGRg==")).rejects.toThrow(DecisionError);
+  });
+
+  it("バグ報告採点: 4項目そろい＋内容一致で 合格（100点）", async () => {
+    const res = await judgeBugReport(
+      "test-key",
+      {
+        screen: "フード注文画面",
+        about: "カートに 商品を 入れて 合計を 確認する 画面",
+        bugs: [{ model: "合計が変わらない", note: "＋で数を変えても合計が変わらない" }],
+        spokenText:
+          "フード注文画面で商品をカートに入れてプラスを押しました。すると合計の金額が変わりませんでした。本当は合計も変わるはずです。",
+        writtenReport: {
+          where: "フード注文画面",
+          action: "カートに入れて＋を押した",
+          actual: "合計が変わらなかった",
+          expected: "合計も変わるはず",
+        },
+      },
+      mockFetch({
+        where: { type: "score", score: 1.9, probabilities: {}, confidence: 0.9 },
+        action: { type: "score", score: 1.85, probabilities: {}, confidence: 0.85 },
+        actual: { type: "score", score: 1.95, probabilities: {}, confidence: 0.95 },
+        expected: { type: "score", score: 1.8, probabilities: {}, confidence: 0.8 },
+        matches_bug: { type: "noul", noul: 0.96, confidence: 0.96 },
+        understandable: { type: "noul", noul: 0.95, confidence: 0.95 },
+      }),
+    );
+    expect(res.source).toBe("decision");
+    expect(res.passed).toBe(true);
+    expect(res.score).toBe(100);
+  });
+
+  it("バグ報告採点: 内容が 実在バグと 合わないときは 60点以下に 抑えて 不合格", async () => {
+    const res = await judgeBugReport(
+      "test-key",
+      {
+        screen: "フード注文画面",
+        about: "合計を 確認する 画面",
+        bugs: [{ model: "合計が変わらない", note: "＋で数を変えても合計が変わらない" }],
+        spokenText: "フード注文画面でボタンを押しました。色が赤くなりました。本当は青いはずです。",
+        writtenReport: {
+          where: "フード注文画面",
+          action: "ボタンを押した",
+          actual: "赤くなった",
+          expected: "青いはず",
+        },
+      },
+      mockFetch({
+        where: { type: "score", score: 1.9, probabilities: {}, confidence: 0.9 },
+        action: { type: "score", score: 1.6, probabilities: {}, confidence: 0.8 },
+        actual: { type: "score", score: 1.6, probabilities: {}, confidence: 0.8 },
+        expected: { type: "score", score: 1.6, probabilities: {}, confidence: 0.8 },
+        matches_bug: { type: "noul", noul: 0.08, confidence: 0.92 },
+        understandable: { type: "noul", noul: 0.85, confidence: 0.85 },
+      }),
+    );
+    expect(res.passed).toBe(false);
+    expect(res.score).toBeLessThanOrEqual(55);
+  });
+
+  it("フォールバック判定: 短すぎる発話は 不合格、4項目入った発話は 合格", () => {
+    const shortRes = fallbackJudgeBugReport({
+      screen: "フード注文画面",
+      about: "",
+      bugs: [{ model: "", note: "" }],
+      spokenText: "バグです",
+      writtenReport: {
+        where: "フード注文画面",
+        action: "＋を押す",
+        actual: "合計が変わらない",
+        expected: "合計が変わる",
+      },
+    });
+    expect(shortRes.passed).toBe(false);
+
+    const fullRes = fallbackJudgeBugReport({
+      screen: "フード注文画面",
+      about: "",
+      bugs: [{ model: "", note: "" }],
+      spokenText: "フード注文画面で＋を押すと合計が変わらないです。本当は合計が変わるはずです。",
+      writtenReport: {
+        where: "フード注文画面",
+        action: "＋を押す",
+        actual: "合計が変わらない",
+        expected: "合計が変わる",
+      },
+    });
+    expect(fullRes.passed).toBe(true);
+  });
+});

@@ -1,0 +1,418 @@
+/**
+ * Gemini Decisions API（gemini-decision-1）を 呼び出す。
+ * POST https://generativelanguage.googleapis.com/v1beta/decisions
+ *
+ * 出力トークン 0 で、音声や 文章に 対する 複数の 判定（noul / choice / score）を
+ * 1回の リクエストで 高速（〜0.5秒）に 返す。
+ *
+ * 用途（tomy さん 2026-12-04）:
+ * 1. ヘンディさんへの 声かけ（「今お時間よろしいでしょうか？」/「今お時間よろしいですか？」）の 音声判定
+ * 2. バグ報告（4項目: どの画面・何をしたか・どうなったか・本当はどうなるか＋内容一致＋伝わるか）の 高速採点
+ *
+ * テスト（e2e）では window.__fakeDecision を 置いて 本物の API を 呼ばずに 通す。
+ */
+import { isDevTools } from "@/lib/env";
+
+export const DECISION_MODEL = "gemini-decision-1";
+export const DECISIONS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/decisions";
+
+export type DecisionInputBlock =
+  { type: "text"; text: string } | { type: "audio"; data: string; mime_type: string };
+
+export type DecisionQuestion =
+  | {
+      type: "noul";
+      instructions: string;
+      criteria?: { true_description: string; false_description: string };
+    }
+  | {
+      type: "choice";
+      instructions: string;
+      criteria: Record<string, string>;
+    }
+  | {
+      type: "score";
+      instructions: string;
+      criteria: string[];
+    };
+
+export type DecisionAnswer =
+  | { type: "noul"; noul: number; confidence: number }
+  | { type: "choice"; choice: string; probabilities: Record<string, number>; confidence: number }
+  | {
+      type: "score";
+      score: number;
+      probabilities: Record<string, number>;
+      legend?: Record<string, string>;
+      confidence: number;
+    };
+
+export interface DecisionResponse {
+  answers: Record<string, DecisionAnswer>;
+}
+
+export type DecisionFailReason = "noKey" | "key" | "network" | "api";
+
+export class DecisionError extends Error {
+  constructor(readonly reason: DecisionFailReason) {
+    super(reason);
+  }
+}
+
+export interface FakeDecisionScript {
+  /** 声かけ判定の 結果（順番に 消費される）。 */
+  approach?: ("ok" | "silent" | "not_asking" | "not_polite")[];
+  /** バグ報告の 採点結果（順番に 消費される）。 */
+  bugReport?: BugReportJudgeResult[];
+}
+
+declare global {
+  interface Window {
+    __fakeDecision?: FakeDecisionScript;
+  }
+}
+
+/** POST /v1beta/decisions を 呼ぶ。 */
+export async function createDecision(
+  apiKey: string,
+  input: string | DecisionInputBlock[],
+  questions: Record<string, DecisionQuestion>,
+  fetchImpl: typeof fetch = fetch,
+): Promise<DecisionResponse> {
+  const key = apiKey.trim();
+  if (!key) throw new DecisionError("noKey");
+
+  let res: Response;
+  try {
+    res = await fetchImpl(DECISIONS_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": key,
+      },
+      body: JSON.stringify({
+        model: DECISION_MODEL,
+        input,
+        questions,
+      }),
+    });
+  } catch {
+    throw new DecisionError("network");
+  }
+
+  if (res.status === 401 || res.status === 403) throw new DecisionError("key");
+  if (res.status === 400) {
+    const body = await res.text().catch(() => "");
+    if (body.includes("API_KEY_INVALID")) throw new DecisionError("key");
+    throw new DecisionError("api");
+  }
+  if (!res.ok) throw new DecisionError(res.status === 429 ? "key" : "api");
+
+  const data = (await res.json().catch(() => null)) as DecisionResponse | null;
+  if (!data?.answers) throw new DecisionError("api");
+  return data;
+}
+
+// ── 1. ヘンディさんへの 声かけ判定（Gemini Decision 1） ────────────────
+
+export type ApproachVerdict = "ok" | "silent" | "not_asking" | "not_polite";
+
+export interface ApproachJudgeResult {
+  ok: boolean;
+  verdict: ApproachVerdict;
+  confidence: number;
+}
+
+/**
+ * 録音した WAV 音声が、上司に 話しかける ときの 丁寧な 確認表現
+ * （「今お時間よろしいでしょうか？」「今お時間よろしいですか？」など）に
+ * なっているかを Gemini Decision 1 で 1回で 判定する。
+ */
+export async function judgeApproachAudio(
+  apiKey: string,
+  wavBase64: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<ApproachJudgeResult> {
+  if (isDevTools && typeof window !== "undefined" && window.__fakeDecision?.approach) {
+    const next = window.__fakeDecision.approach.shift() ?? "ok";
+    return { ok: next === "ok", verdict: next, confidence: 0.95 };
+  }
+
+  const res = await createDecision(
+    apiKey,
+    [{ type: "audio", data: wavBase64, mime_type: "audio/wav" }],
+    {
+      has_speech: {
+        type: "noul",
+        instructions:
+          "Does the audio contain audible human speech in Japanese? Return false if it is silent, noise only, or unintelligible.",
+        criteria: {
+          true_description: "Clear audible Japanese spoken words from the user.",
+          false_description: "Silence, background noise only, or no recognizable speech.",
+        },
+      },
+      asked_time: {
+        type: "noul",
+        instructions:
+          "Is the speaker politely asking their colleague or senior whether they have time right now to talk (for example: 'Ima ojikan yoroshii deshou ka?', 'Ima ojikan yoroshii desu ka?', 'Ojikan arimasu ka?', 'Ima yoroshii deshou ka?', 'Ima chotto yoroshii desu ka?')?",
+        criteria: {
+          true_description:
+            "The speaker asks if the listener has time now (e.g. ima ojikan yoroshii deshou ka / yoroshii desu ka / ojikan daijoubu desu ka). Small pronunciation accents by JLPT N5-N4 learners are acceptable.",
+          false_description:
+            "The speaker says something unrelated (like only a greeting 'ohayou gozaimasu', directly explains a bug without asking for time, or says something else).",
+        },
+      },
+      is_polite: {
+        type: "noul",
+        instructions:
+          "Does the speaker use polite Japanese (desu/masu/deshou ka/desu ka form) appropriate when speaking to a senior at a Japanese company?",
+        criteria: {
+          true_description:
+            "Polite form ending in desu ka, deshou ka, arimasu ka, or similar polite business phrasing.",
+          false_description:
+            "Casual/rude phrasing (like 'ima ii?', 'chotto matte', 'hanashite ii?') without polite form.",
+        },
+      },
+    },
+    fetchImpl,
+  );
+
+  const speech = res.answers.has_speech;
+  const asked = res.answers.asked_time;
+  const polite = res.answers.is_polite;
+  const pSpeech = speech?.type === "noul" ? speech.noul : 0;
+  const pAsked = asked?.type === "noul" ? asked.noul : 0;
+  const pPolite = polite?.type === "noul" ? polite.noul : 0;
+
+  if (pSpeech < 0.5) {
+    return { ok: false, verdict: "silent", confidence: 1 - pSpeech };
+  }
+  if (pAsked < 0.5) {
+    return { ok: false, verdict: "not_asking", confidence: 1 - pAsked };
+  }
+  if (pPolite < 0.5) {
+    return { ok: false, verdict: "not_polite", confidence: 1 - pPolite };
+  }
+  return { ok: true, verdict: "ok", confidence: Math.min(pSpeech, pAsked, pPolite) };
+}
+
+// ── 2. バグ報告の 4項目 採点（Gemini Decision 1） ───────────────────────
+
+export type BugCheckId = "where" | "action" | "actual" | "expected";
+export type BugCheckStatus = "ok" | "partial" | "missing";
+
+export interface BugCheckItem {
+  id: BugCheckId;
+  points: number;
+  status: BugCheckStatus;
+}
+
+export interface BugReportJudgeResult {
+  score: number;
+  passed: boolean;
+  matchesBug: boolean;
+  understandable: boolean;
+  items: BugCheckItem[];
+  source: "decision" | "fallback";
+}
+
+export interface BugReportJudgeInput {
+  screen: string;
+  about: string;
+  bugs: { model: string; note: string }[];
+  spokenText: string;
+  writtenReport: { where: string; action: string; actual: string; expected: string };
+  audioWavBase64?: string;
+}
+
+export const BUG_PASS_SCORE = 61;
+
+function scoreLevelToPoints(rawScore: number): { points: number; status: BugCheckStatus } {
+  // Decision API score is expected value on 0..2 scale
+  if (rawScore >= 1.45) return { points: 25, status: "ok" };
+  if (rawScore >= 0.65) return { points: 13, status: "partial" };
+  return { points: 0, status: "missing" };
+}
+
+/**
+ * バグ報告の 4項目（どの画面・何をしたか・どうなったか・本当はどうなるか）と
+ * 内容の一致・伝わりやすさを Gemini Decision 1 で 1回の リクエストで 採点する。
+ * 失敗した ときは ローカルの 簡易判定（fallbackJudgeBugReport）に 切り替える。
+ */
+export async function judgeBugReport(
+  apiKey: string,
+  params: BugReportJudgeInput,
+  fetchImpl: typeof fetch = fetch,
+): Promise<BugReportJudgeResult> {
+  if (isDevTools && typeof window !== "undefined" && window.__fakeDecision?.bugReport) {
+    const next = window.__fakeDecision.bugReport.shift();
+    if (next) return next;
+  }
+
+  const spoken = params.spokenText.trim();
+  if (!spoken && !params.audioWavBase64) {
+    return {
+      score: 0,
+      passed: false,
+      matchesBug: false,
+      understandable: false,
+      items: (["where", "action", "actual", "expected"] as const).map((id) => ({
+        id,
+        points: 0,
+        status: "missing",
+      })),
+      source: "fallback",
+    };
+  }
+
+  const truthText = [
+    `Screen: ${params.screen}`,
+    `Spec: ${params.about}`,
+    "Actual known bugs on this screen:",
+    ...params.bugs.map(
+      (b, i) => `Bug ${i + 1} note: ${b.note}\nBug ${i + 1} model answer: ${b.model}`,
+    ),
+    "",
+    "Student's spoken bug report transcript (Japanese, JLPT N5-N4 learner):",
+    spoken || "(See attached audio)",
+  ].join("\n");
+
+  const blocks: DecisionInputBlock[] = [{ type: "text", text: truthText }];
+  if (params.audioWavBase64) {
+    blocks.push({ type: "audio", data: params.audioWavBase64, mime_type: "audio/wav" });
+  }
+
+  try {
+    const res = await createDecision(
+      apiKey,
+      blocks,
+      {
+        where: {
+          type: "score",
+          instructions:
+            "In the student's spoken report, did they clearly state WHICH screen the bug happened on?",
+          criteria: [
+            "Missing: does not mention the screen at all.",
+            "Partial: hints at the screen vaguely without clearly naming it.",
+            "Clear: clearly states the screen name or equivalent description.",
+          ],
+        },
+        action: {
+          type: "score",
+          instructions:
+            "In the student's spoken report, did they clearly state WHAT action/operation they performed to reproduce the bug?",
+          criteria: [
+            "Missing: does not describe any action or button/input operation.",
+            "Partial: mentions an action vaguely, missing key steps.",
+            "Clear: clearly describes what they clicked, typed, or selected.",
+          ],
+        },
+        actual: {
+          type: "score",
+          instructions:
+            "In the student's spoken report, did they accurately state WHAT ACTUALLY HAPPENED (the buggy behavior matching one of the actual known bugs)?",
+          criteria: [
+            "Missing or wrong: does not describe what happened or describes something completely different from the actual bug.",
+            "Partial: mentions something went wrong but lacks clear detail about the buggy result.",
+            "Clear: clearly and accurately describes the actual buggy behavior.",
+          ],
+        },
+        expected: {
+          type: "score",
+          instructions:
+            "In the student's spoken report, did they clearly state WHAT SHOULD HAPPEN normally (the expected behavior)?",
+          criteria: [
+            "Missing: does not mention what the correct/expected behavior should be.",
+            "Partial: implies something is wrong without clearly stating the expected result.",
+            "Clear: clearly states what should normally happen.",
+          ],
+        },
+        matches_bug: {
+          type: "noul",
+          instructions:
+            "Does the student's spoken bug report describe one of the real known bugs listed in 'Actual known bugs on this screen'?",
+          criteria: {
+            true_description:
+              "Yes, the reported symptom corresponds to one of the real bugs on this screen (minor wording differences or N5-N4 Japanese grammar mistakes are fine).",
+            false_description:
+              "No, the report is unrelated, empty, describes normal behavior as a bug, or describes a bug that does not exist on this screen.",
+          },
+        },
+        understandable: {
+          type: "noul",
+          instructions:
+            "Even if there are minor JLPT N5-N4 Japanese grammar errors, can a Japanese senior engineer understand what bug the student is reporting?",
+        },
+      },
+      fetchImpl,
+    );
+
+    const ids: BugCheckId[] = ["where", "action", "actual", "expected"];
+    const items: BugCheckItem[] = ids.map((id) => {
+      const ans = res.answers[id];
+      const val = ans?.type === "score" ? ans.score : 0;
+      const { points, status } = scoreLevelToPoints(val);
+      return { id, points, status };
+    });
+
+    const matchesBug =
+      res.answers.matches_bug?.type === "noul" ? res.answers.matches_bug.noul >= 0.5 : true;
+    const understandable =
+      res.answers.understandable?.type === "noul" ? res.answers.understandable.noul >= 0.45 : true;
+
+    let score = items.reduce((s, x) => s + x.points, 0);
+    if (!matchesBug) score = Math.min(score, 55);
+    if (!understandable) score = Math.min(score, 55);
+
+    const passed = score >= BUG_PASS_SCORE && matchesBug && understandable;
+    return { score, passed, matchesBug, understandable, items, source: "decision" };
+  } catch {
+    return fallbackJudgeBugReport(params);
+  }
+}
+
+/**
+ * Decisions API が 使えない ときの 端末内 フォールバック判定。
+ * 話した 言葉の 長さと、4項目（画面・操作・結果・期待）の 要素を 確認する。
+ */
+export function fallbackJudgeBugReport(params: BugReportJudgeInput): BugReportJudgeResult {
+  const spoken = params.spokenText.replace(/\s+/g, "");
+  const hasLen = spoken.length >= 15;
+  const writtenParts: Record<BugCheckId, string> = {
+    where: params.writtenReport.where.replace(/\s+/g, ""),
+    action: params.writtenReport.action.replace(/\s+/g, ""),
+    actual: params.writtenReport.actual.replace(/\s+/g, ""),
+    expected: params.writtenReport.expected.replace(/\s+/g, ""),
+  };
+
+  const overlap = (part: string): boolean => {
+    if (!part) return false;
+    // 2文字以上の かけらが 含まれて いるか
+    for (let i = 0; i <= part.length - 2; i += 1) {
+      const sub = part.slice(i, i + 2);
+      if (spoken.includes(sub)) return true;
+    }
+    return false;
+  };
+
+  const items: BugCheckItem[] = (["where", "action", "actual", "expected"] as const).map((id) => {
+    const hit = hasLen && overlap(writtenParts[id]);
+    return {
+      id,
+      points: hit ? 25 : hasLen ? 13 : 0,
+      status: hit ? "ok" : hasLen ? "partial" : "missing",
+    };
+  });
+
+  const score = items.reduce((s, x) => s + x.points, 0);
+  const matchesBug = score >= BUG_PASS_SCORE;
+  const understandable = hasLen;
+  return {
+    score,
+    passed: score >= BUG_PASS_SCORE && understandable,
+    matchesBug,
+    understandable,
+    items,
+    source: "fallback",
+  };
+}
