@@ -13,14 +13,20 @@ test("ステージ選択で「場面を えらぶ（復習）」を押すと、�
       JSON.stringify({
         state: {
           profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: false },
-          stages: {},
+          // 終えた 場面（✓）と、覚えた ことば（★）が 一覧に 出る
+          stages: { stage1: { done: ["s01-wake", "s02-nmchat"] } },
+          words: {
+            nyushashiki: { level: 1, taps: 1, ok: true, at: "2026-04-01T00:00:00.000Z" },
+            oshirase: { level: 2, taps: 1, ok: true, at: "2026-04-01T00:00:00.000Z" },
+          },
+          wrapReports: {},
           inventory: [],
           icocaBalance: 0,
           memo: "",
           tipsSeen: [],
           reportText: "",
         },
-        version: 3,
+        version: 5,
       }),
     );
     localStorage.setItem(
@@ -45,6 +51,11 @@ test("ステージ選択で「場面を えらぶ（復習）」を押すと、�
 
   const scenes = page.locator('[data-testid^="scene-"]');
   expect(await scenes.count()).toBeGreaterThan(1);
+  // 終えた 場面には 印が 付き、まだの 場面には 付かない
+  await expect(page.getByTestId("scene-s02-nmchat")).toHaveAttribute("data-done", "true");
+  await expect(page.getByTestId("scene-s04-crossing")).not.toHaveAttribute("data-done", "true");
+  // その 場面の ことば 3つの うち、2つに ★
+  await expect(page.getByTestId("scene-s02-nmchat")).toContainText("★2/3");
   await page.screenshot({ path: "e2e-screens/review-list.png" });
 
   await page.getByTestId("scene-s02-nmchat").click();
