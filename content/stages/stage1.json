@@ -1710,7 +1710,11 @@
           "id": "talk",
           "mode": "speech-check"
         },
-        { "t": "say", "who": "hendy", "text": "この あとは、%teacher%先生から お話が あります。" },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今後の ことは、%teacher%先生から お話が あります。"
+        },
         {
           "t": "todo-done",
           "id": "ceremony"
