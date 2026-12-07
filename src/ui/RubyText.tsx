@@ -1,7 +1,5 @@
-import { useMemo } from "react";
-import { useFuriganaIndex } from "@/lib/furigana-index";
-import { annotateRuby, buildFuriganaIndex, type FuriganaEntry } from "@/lib/text/furigana";
-import { useSettings } from "@/lib/store";
+import type { FuriganaEntry, RubySegment } from "@/lib/text/furigana";
+import { useRubySegments } from "@/ui/use-ruby-segments";
 
 /**
  * 読み方のデータからふりがなを付けて出す。**ふりがなの HTML を手で書かない**ための入口（AGENTS.md 必ず守るルール2）。
@@ -19,6 +17,24 @@ function squeeze(base: string, reading: string): React.CSSProperties | undefined
   return { letterSpacing: `${ls.toFixed(3)}em` };
 }
 
+/** ふりがなの 断片を 出す（<ruby> を 組み立てるのは ここだけ）。 */
+export function RubyParts({ parts }: { parts: readonly RubySegment[] }) {
+  return (
+    <>
+      {parts.map((seg, i) =>
+        seg.reading ? (
+          <ruby key={i}>
+            {seg.text}
+            <rt style={squeeze(seg.text, seg.reading)}>{seg.reading}</rt>
+          </ruby>
+        ) : (
+          <span key={i}>{seg.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 export function RubyText({
   text,
   className,
@@ -29,33 +45,10 @@ export function RubyText({
   /** この文だけに足す読み（管理者の画面の見本で、入れている途中の読みを見せる）。 */
   extra?: FuriganaEntry[];
 }) {
-  const show = useSettings((s) => s.furigana);
-  const base = useFuriganaIndex();
-  const extraKey = extra ? JSON.stringify(extra) : "";
-  const index = useMemo(
-    () =>
-      extra?.length
-        ? buildFuriganaIndex([...base.entries, ...extra.filter(([b, r]) => b && r)])
-        : base,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [base, extraKey],
-  );
-  const segments = useMemo(
-    () => (show ? annotateRuby(text, index) : [{ text }]),
-    [text, show, index],
-  );
+  const segments = useRubySegments(text, extra);
   return (
     <span className={className}>
-      {segments.map((seg, i) =>
-        seg.reading ? (
-          <ruby key={i}>
-            {seg.text}
-            <rt style={squeeze(seg.text, seg.reading)}>{seg.reading}</rt>
-          </ruby>
-        ) : (
-          <span key={i}>{seg.text}</span>
-        ),
-      )}
+      <RubyParts parts={segments} />
     </span>
   );
 }

@@ -264,6 +264,8 @@ interface GameState extends PersistedState {
   setPassStart: (date: string) => void;
   /** ことばを 押して 調べた（level は 見た 段）。ことばノートに 入る。 */
   meetWord: (id: string, level: number) => void;
+  /** 助けの 次の 段を 見た（いちばん 深い 段だけ 上げる。押した 回数は 増やさない）。 */
+  seeWordLevel: (id: string, level: number) => void;
   /** ことば チェックで 正解した（★を 付ける）。 */
   passWord: (id: string) => void;
   /** 予告で 見た・チェックで 出た ことばを、ことばノートに 入れる（押した 回数は 増やさない）。 */
@@ -292,6 +294,21 @@ export const useGame = create<GameState>()(
                 ...old,
                 level: Math.max(old?.level ?? 0, level),
                 taps: (old?.taps ?? 0) + 1,
+                at: new Date().toISOString(),
+              },
+            },
+          };
+        }),
+      seeWordLevel: (id, level) =>
+        set((s) => {
+          const old = s.words[id];
+          return {
+            words: {
+              ...s.words,
+              [id]: {
+                ...old,
+                level: Math.max(old?.level ?? 0, level),
+                taps: old?.taps ?? 0,
                 at: new Date().toISOString(),
               },
             },

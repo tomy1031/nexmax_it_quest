@@ -6,6 +6,7 @@ import { usePlay } from "@/stages/play-store";
 import { dateJa, fill, t } from "@/lib/t";
 import { gameDate } from "@/lib/season";
 import { questEvents } from "@/stages/events";
+import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { usePhotoUrl } from "@/ui/use-photo";
 
@@ -116,7 +117,7 @@ export function NMChat({
                     </p>
                     {m.lines.map((l, j) => (
                       <p key={j} className="text-lg leading-[2.05] break-words">
-                        <RubyText text={fill(l, vars)} />
+                        <GlossText text={fill(l, vars)} />
                       </p>
                     ))}
                   </div>

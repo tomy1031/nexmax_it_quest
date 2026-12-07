@@ -5,6 +5,7 @@ import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import {
   IconBag,
+  IconBook,
   IconBulb,
   IconChat,
   IconClose,
@@ -19,10 +20,11 @@ import { RouteMap } from "@/ui/hud/RouteMap";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
+import { WordBook } from "@/ui/hud/WordBook";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { IcocaPassImage } from "@/ui/IcocaPassImage";
 
-type View = "list" | "nmchat" | "routemap" | "memo" | "items" | "tips" | "avatar";
+type View = "list" | "nmchat" | "routemap" | "memo" | "items" | "tips" | "words" | "avatar";
 
 /** いつでも開けるメニュー（企画メモ「メニューから NMChat・路線図をいつでも確認可能に」）。 */
 export function Menu({ onClose }: { onClose: () => void }) {
@@ -97,6 +99,13 @@ export function Menu({ onClose }: { onClose: () => void }) {
                 label={t("menu.tips")}
                 tone="bg-[#d45568] border-[#aa3f50] shadow-[0_4px_0_#88303e]"
                 onClick={() => setView("tips")}
+              />
+              <Tile
+                icon={<IconBook className="h-8 w-8" />}
+                label={t("menu.words")}
+                tone="bg-[#7a5a1e] border-[#5e4515] shadow-[0_4px_0_#4a3610]"
+                onClick={() => setView("words")}
+                testid="menu-words"
               />
               <Tile
                 icon={<IconShirt className="h-8 w-8" />}
@@ -179,6 +188,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
                 )}
               </div>
             ))}
+          {view === "words" && <WordBook />}
           {view === "avatar" && <AvatarEditor mode="free" onDone={() => setView("list")} />}
         </div>
       </div>
@@ -192,18 +202,21 @@ function Tile({
   tone,
   onClick,
   note,
+  testid,
 }: {
   icon: React.ReactNode;
   label: string;
   tone: string;
   onClick: () => void;
   note?: string;
+  testid?: string;
 }) {
   return (
     <button
       type="button"
       className={`btn flex-col gap-2 rounded-[22px] border-2 py-5 text-lg text-white hover:brightness-105 ${tone}`}
       onClick={onClick}
+      data-testid={testid}
     >
       {icon}
       <RubyText text={label} />
