@@ -27,7 +27,6 @@ const NEAR: [string, string][] = [
   ["shingo", "aoshingo"],
   ["aoshingo", "akashingo"],
   ["hokoku", "hokokusho"],
-  ["saiyo", "saiyo-page"],
   ["nyusha", "nyushashiki"],
   ["seikai", "fuseikai"],
   ["kaishibi", "shuryobi"],
