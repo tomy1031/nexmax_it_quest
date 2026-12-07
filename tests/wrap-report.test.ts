@@ -47,6 +47,9 @@ describe("3文の 報告", () => {
       "partial",
     );
     expect(judgeWrapItems({ ...good, reason: "   " }, day.three).reason).toBe("missing");
+    // 短すぎる 文（句読点を 除いて 5字より 短い）は、書けて いないと 見る
+    expect(judgeWrapItems({ ...good, reason: "からです。" }, day.three).reason).toBe("missing");
+    expect(judgeWrapItems({ ...good, next: "します。" }, day.three).next).toBe("missing");
   });
   it("next は キーワードが 無くても「ます。」で 終われば ok（「ました」は partial）", () => {
     expect(judgeWrapItems({ ...good, next: "ログイン画面を テストします。" }, day.three).next).toBe(

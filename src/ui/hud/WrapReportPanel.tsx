@@ -293,10 +293,11 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
               <RubyText text={t("wrap.sent")} />
             </p>
             <div className="mb-3 flex justify-end">
-              <p className="text-ink max-w-[85%] rounded-2xl rounded-br-sm border border-[#a8e2c4] bg-[#dff7ea] px-4 py-2 text-lg font-bold">
+              {/* 自分が 書いた 文にも、読みが 分かる 漢字には ふりがなを 付ける（読み直す 助け） */}
+              <p className="text-ink max-w-[85%] rounded-2xl rounded-br-sm border border-[#a8e2c4] bg-[#dff7ea] px-4 py-2 text-lg leading-[2.2] font-bold">
                 {sent.lines.map((line, i) => (
                   <span key={i} className="block">
-                    {line}
+                    <RubyText text={line} />
                   </span>
                 ))}
               </p>

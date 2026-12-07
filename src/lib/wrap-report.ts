@@ -20,6 +20,8 @@ export type WrapTexts = Record<WrapItemId, string>;
 export const WRAP_ITEM_IDS: readonly WrapItemId[] = ["result", "reason", "next"];
 export const WRAP_ONE_MAX = 160;
 export const WRAP_THREE_MAX = 120;
+/** 3文の 1つの 項目に 要る 字の 数（句読点は 数えない）。 */
+export const WRAP_ITEM_MIN = 5;
 
 const strip = (s: string) => s.replace(/\s+/g, "");
 
@@ -48,7 +50,8 @@ export function judgeWrapItems(
   };
   for (const item of items) {
     const s = strip(texts[item.id] ?? "");
-    if (!s) {
+    // 短すぎる 文（「あです。」など）は、書けて いないと 見る
+    if ([...s.replace(/[。！？!?、,]/g, "")].length < WRAP_ITEM_MIN) {
       out[item.id] = "missing";
     } else if (item.keywords.some((w) => s.includes(w))) {
       out[item.id] = "ok";
