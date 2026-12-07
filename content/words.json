@@ -556,14 +556,6 @@
       "kind": "work"
     },
     {
-      "id": "saiyo",
-      "word": "採用",
-      "icon": "🧑‍💼",
-      "easy": "会社が、新しく 働く 人を 決める ことです。",
-      "en": "hiring / recruitment",
-      "kind": "work"
-    },
-    {
       "id": "obo",
       "word": "応募",
       "icon": "✋",

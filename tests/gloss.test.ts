@@ -149,9 +149,9 @@ describe("groupRuby（ふりがなは 文 全体と 同じ）", () => {
 });
 
 describe("content/words.json の ことば", () => {
-  // 「採用」は 文では いつも「採用ページ」の 中に しか 出て こない（長い 方が 当たる）
-  const NOT_IN_TEXT = ["saiyo"];
-  it("どの ことばも、教材の 文の どこかで 当たる（NOT_IN_TEXT の ほかは）", () => {
+  // 文の どこにも 当たらない ことばは、押す 所が 無いので データに 置かない
+  const NOT_IN_TEXT: string[] = [];
+  it("どの ことばも、教材の 文の どこかで 当たる", () => {
     const found = new Set<string>();
     for (const text of LEARNER_TEXTS) for (const h of findGloss(text)) found.add(h.id);
     const missing = WORDS.filter((w) => !found.has(w.id)).map((w) => w.id);

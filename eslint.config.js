@@ -7,7 +7,15 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["dist", "node_modules", "public", "test-results", "playwright-report", "e2e-screens"],
+    ignores: [
+      "dist",
+      "node_modules",
+      "public",
+      "test-results",
+      "playwright-report",
+      "e2e-screens",
+      ".claude",
+    ],
   },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
