@@ -11,7 +11,17 @@
  *
  * テスト（e2e）では window.__fakeDecision を 置いて 本物の API を 呼ばずに 通す。
  */
+import type { WrapReportData } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
+import {
+  judgeWrapRule,
+  wrapPassed,
+  WRAP_ITEM_IDS,
+  type WrapItemId,
+  type WrapJudgeResult,
+  type WrapStatus,
+  type WrapTexts,
+} from "@/lib/wrap-report";
 
 export const DECISION_MODEL = "gemini-decision-1";
 export const DECISIONS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/decisions";
@@ -64,6 +74,8 @@ export interface FakeDecisionScript {
   approach?: ("ok" | "silent" | "not_asking" | "not_polite")[];
   /** バグ報告の 採点結果（順番に 消費される）。 */
   bugReport?: BugReportJudgeResult[];
+  /** 章の おわりの 報告（3文）の 判定結果（順番に 消費される）。 */
+  wrapReport?: WrapJudgeResult[];
 }
 
 declare global {
@@ -415,4 +427,90 @@ export function fallbackJudgeBugReport(params: BugReportJudgeInput): BugReportJu
     items,
     source: "fallback",
   };
+}
+
+// ── 3. 章の おわりの 報告（3文）の 判定（Gemini Decision 1） ─────────────
+
+/**
+ * 3文の 報告（結論・理由・次に する こと）と ていねいさを 1回で 見る。
+ * キーが 無い・失敗した ときは 決まりの 判定（judgeWrapRule）に 切りかえる。
+ * AI の 助言の 文は 返さない（画面は 決まった 文だけを 出す。ふりがなを 付けるため）。
+ */
+export async function judgeWrapReport(
+  apiKey: string,
+  report: WrapReportData,
+  texts: WrapTexts,
+  fetchImpl: typeof fetch = fetch,
+): Promise<WrapJudgeResult> {
+  if (isDevTools && typeof window !== "undefined" && window.__fakeDecision?.wrapReport) {
+    const next = window.__fakeDecision.wrapReport.shift();
+    if (next) return next;
+  }
+  if (!apiKey.trim()) return judgeWrapRule(texts, report);
+
+  const input = [
+    `Situation: ${report.context}`,
+    "The learner (JLPT N5-N4) wrote a three-sentence report in Japanese:",
+    ...report.three.map(
+      (item) => `[${item.id}] (${item.label}) ${texts[item.id].trim() || "(empty)"}`,
+    ),
+  ].join("\n");
+
+  const levels = {
+    missing: "Not written, or does not say this at all.",
+    partial: "Written, but vague or too thin to understand.",
+    clear: "Clearly says it.",
+  };
+  try {
+    const res = await createDecision(
+      apiKey,
+      input,
+      {
+        result: {
+          type: "choice",
+          instructions:
+            "Does the [result] sentence say what the learner did or found out (the conclusion)?",
+          criteria: levels,
+        },
+        reason: {
+          type: "choice",
+          instructions: "Does the [reason] sentence give a reason (why)?",
+          criteria: levels,
+        },
+        next: {
+          type: "choice",
+          instructions: "Does the [next] sentence say what will be done next?",
+          criteria: levels,
+        },
+        polite: {
+          type: "noul",
+          instructions:
+            "Does every sentence end in polite Japanese (desu / masu / mashita / deshita / masen / mashou / kudasai)?",
+          criteria: {
+            true_description: "All sentences end politely.",
+            false_description: "At least one sentence ends in plain or casual form.",
+          },
+        },
+      },
+      fetchImpl,
+    );
+    const items = {} as Record<WrapItemId, WrapStatus>;
+    for (const id of WRAP_ITEM_IDS) {
+      const ans = res.answers[id];
+      const c = ans?.type === "choice" ? ans.choice : "missing";
+      // 空の 項目は AI の 答えに かかわらず missing
+      items[id] = !texts[id].trim()
+        ? "missing"
+        : c === "clear"
+          ? "ok"
+          : c === "partial"
+            ? "partial"
+            : "missing";
+    }
+    const pol = res.answers.polite;
+    const polite = pol?.type === "noul" ? pol.noul >= 0.5 : false;
+    return { items, polite, passed: wrapPassed(items, polite), source: "ai" };
+  } catch {
+    return judgeWrapRule(texts, report);
+  }
 }

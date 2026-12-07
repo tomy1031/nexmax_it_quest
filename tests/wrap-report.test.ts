@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import reportsJson from "@content/reports.json";
+import type { WrapReportData } from "@/content/schema";
+import {
+  judgeWrapItems,
+  judgeWrapOne,
+  judgeWrapPolite,
+  judgeWrapRule,
+  wrapPassed,
+} from "@/lib/wrap-report";
+
+const reports = reportsJson.reports as unknown as WrapReportData[];
+const day = reports.find((r) => r.id === "stage2-day")!;
+const meeting = reports.find((r) => r.id === "stage3-meeting")!;
+
+describe("1文の 報告", () => {
+  it("キーワードの 組が need 個 以上 入って いれば 合格", () => {
+    expect(judgeWrapOne("バグを 報告しました。", day.one.keywords, day.one.need)).toBe(true);
+    expect(judgeWrapOne("今日は 楽しかったです。", day.one.keywords, day.one.need)).toBe(false);
+  });
+  it("4字より 短いと 不合格（空白は 数えない）", () => {
+    expect(judgeWrapOne("バ グ", day.one.keywords, 1)).toBe(false);
+    expect(judgeWrapOne("バグです", day.one.keywords, 1)).toBe(true);
+  });
+  it("need が 2 なら 2組 とも 要る", () => {
+    const k = [["山本"], ["ミーティング"]];
+    expect(judgeWrapOne("山本社長と はなしました", k, 2)).toBe(false);
+    expect(judgeWrapOne("山本社長と ミーティングを しました", k, 2)).toBe(true);
+  });
+  it("ステージ3の 例", () => {
+    expect(
+      judgeWrapOne("山本社長と ミーティングを しました。", meeting.one.keywords, meeting.one.need),
+    ).toBe(true);
+  });
+});
+
+describe("3文の 報告", () => {
+  const good = {
+    result: "バグを 見つけて 報告しました。",
+    reason: "合計が 変わらなかったからです。",
+    next: "次は、ログイン画面を テストします。",
+  };
+  it("項目ごとに ok / partial / missing", () => {
+    const r = judgeWrapItems({ ...good, reason: "" }, day.three);
+    expect(r).toEqual({ result: "ok", reason: "missing", next: "ok" });
+    expect(judgeWrapItems({ ...good, reason: "おかしかったです。" }, day.three).reason).toBe(
+      "partial",
+    );
+    expect(judgeWrapItems({ ...good, reason: "   " }, day.three).reason).toBe("missing");
+  });
+  it("next は キーワードが 無くても「ます。」で 終われば ok（「ました」は partial）", () => {
+    expect(judgeWrapItems({ ...good, next: "ログイン画面を テストします。" }, day.three).next).toBe(
+      "ok",
+    );
+    expect(
+      judgeWrapItems({ ...good, next: "ログイン画面を テストしました。" }, day.three).next,
+    ).toBe("partial");
+  });
+  it("ていねいさ", () => {
+    expect(judgeWrapPolite(good)).toBe(true);
+    expect(judgeWrapPolite({ ...good, reason: "変わらなかったから。" })).toBe(false);
+    expect(judgeWrapPolite({ ...good, result: "報告したよ。" })).toBe(false);
+    expect(judgeWrapPolite({ result: "", reason: "", next: "" })).toBe(false);
+    expect(judgeWrapPolite({ ...good, next: "次は テストしましょう。" })).toBe(true);
+    expect(judgeWrapPolite({ ...good, next: "次は テストしますよ。" })).toBe(true);
+  });
+  it("合格の 決まり: missing が 無く、ていねい", () => {
+    expect(judgeWrapRule(good, day)).toMatchObject({ passed: true, source: "rule" });
+    expect(judgeWrapRule({ ...good, reason: "" }, day).passed).toBe(false);
+    expect(judgeWrapRule({ ...good, result: "報告したよ" }, day).passed).toBe(false);
+    // partial が あっても、missing が 無く ていねいなら 合格
+    expect(wrapPassed({ result: "ok", reason: "partial", next: "ok" }, true)).toBe(true);
+    expect(wrapPassed({ result: "ok", reason: "ok", next: "ok" }, false)).toBe(false);
+  });
+});

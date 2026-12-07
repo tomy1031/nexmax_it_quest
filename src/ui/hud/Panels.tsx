@@ -11,6 +11,7 @@ import { t } from "@/lib/t";
 import { ReportPanel } from "@/ui/hud/ReportPanel";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
 import { ListeningPanel } from "@/ui/hud/ListeningPanel";
+import { WrapReportPanel } from "@/ui/hud/WrapReportPanel";
 import { TeamPanel } from "@/ui/hud/TeamPanel";
 import { MeetingPanel } from "@/ui/hud/MeetingPanel";
 import { TesterController } from "@/ui/hud/TesterController";
@@ -59,6 +60,7 @@ export function Panels() {
         </div>
       )}
       {panel.id === "report" && <ReportPanel onDone={close} />}
+      {panel.id === "wrap-report" && <WrapReportPanel reportId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "team" && <TeamPanel onDone={close} />}
       {panel.id === "certificate" && (
         <Certificate

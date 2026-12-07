@@ -457,6 +457,17 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.getByTestId("tester-pass-finish").click();
         continue;
       }
+      if (p.panel.id === "wrap-report") {
+        // 章の おわりの 報告: 1文で 報告する
+        await expect(page.getByTestId("wrap-report")).toBeVisible();
+        await page.getByTestId("wrap-choose-one").click();
+        await page.getByTestId("wrap-one-input").fill("バグを 報告しました。");
+        await page.getByTestId("wrap-send").click();
+        await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
+        await page.screenshot({ path: `${SHOTS}/s2-wrap-report-pass.png` });
+        await page.getByTestId("wrap-next").click();
+        continue;
+      }
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/s2-tester-certificate.png` });

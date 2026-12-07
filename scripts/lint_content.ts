@@ -19,6 +19,7 @@ import type { z } from "zod";
 import {
   bugTasksFile,
   charactersFile,
+  reportsFile,
   talksFile,
   chatFile,
   furiganaFile,
@@ -187,6 +188,23 @@ const BUG_TASKS_SKIP = new Set([
   collect(readJson(path), path, undefined, BUG_TASKS_SKIP);
 }
 
+// ── 章の おわりの 報告（content/reports.json。docs/design/06_報告と復習.md） ──
+// context（AI に わたす 英語）と keywords（決まりの 判定の ことば）は 学生が 読まない。label は 学生が 読む。
+const REPORTS_SKIP = new Set(["$comment", "id", "who", "memo", "context", "keywords", "need"]);
+const reportIds = new Set<string>();
+{
+  const path = "content/reports.json";
+  const data = check(path, reportsFile);
+  if (data) {
+    parsed.set(path, data);
+    for (const r of data.reports) {
+      if (reportIds.has(r.id)) errors.push(`${path}: 報告の id「${r.id}」が 重なって いる`);
+      reportIds.add(r.id);
+    }
+  }
+  collect(readJson(path), path, undefined, REPORTS_SKIP);
+}
+
 // ── リスニング（content/listenings/*.json。docs/design/02_リスニング.md） ──
 /** リスニングの 中で 学生の 目に 入らない 値（label は 学生が 読むので、ここでは 調べる）。 */
 const LISTENING_SKIP = new Set([
@@ -298,6 +316,8 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: 豆知識「${b.id}」が content/tips.json に無い`);
       if (b.t === "panel" && b.id === "listening" && !listeningIds.has(b.mode ?? ""))
         errors.push(`${w}: リスニング「${b.mode}」が content/listenings に 無い`);
+      if (b.t === "panel" && b.id === "wrap-report" && !reportIds.has(b.mode ?? ""))
+        errors.push(`${w}: 報告「${b.mode}」が content/reports.json に 無い`);
       if (b.t === "jump" && !sectionIds.has(b.to))
         errors.push(`${w}: jump 先「${b.to}」の場面が無い`);
       if (b.t === "choice") {
