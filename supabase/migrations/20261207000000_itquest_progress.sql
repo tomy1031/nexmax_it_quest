@@ -5,6 +5,11 @@
 -- まだ 入れて いない（academy と 同じ DB なので、tomy さんの OK を もらってから 入れる）。
 -- 入れる 前は、アプリは 何も 送らない（表が 無い ときの エラー 42P01 / PGRST205 は アプリが 飲みこむ。src/lib/progress.ts）。
 --
+-- ## 入れる 前に 確かめた こと（2026-12-07）
+-- 手元の 一時的な Postgres 16（本物の DB では ない）に、profiles・is_admin()・itquest_settings の 代わりを 置いて 流し、次を 見た:
+-- 本人だけが 自分の 行を 作れる・上書きできる／ほかの 人の 行は 読めない・作れない／消せない／ログインして いない 人は 何も できない／
+-- 始めた 時・終えた 時は DB の 時計／読み直しの あとも 数が 下がらない／管理者だけが クラスの 分を 読める。
+--
 -- ## 何を 持つか
 -- 学生 1人 × 場面 1つで 1行。場面を 始めた 時・終えた 時・出た ヒントの 段・不正解の 数・押した 言葉・ことば チェックの 結果。
 -- 文や 声は 持たない（数と 言葉の id だけ）。
@@ -40,6 +45,10 @@ comment on table public.itquest_progress is
 
 alter table public.itquest_progress enable row level security;
 
+-- できる ことを しぼる: ログインして いない 人（anon）は 何も できない。ログインした 人は 読む・作る・上書きだけ（消せない）。
+revoke all on table public.itquest_progress from public, anon, authenticated;
+grant select, insert, update on table public.itquest_progress to authenticated;
+
 -- きまり: 本人は 自分の 行を 読める・作れる・上書きできる。消す きまりは 置かない（消せない）。
 drop policy if exists itquest_progress_select_own on public.itquest_progress;
 create policy itquest_progress_select_own on public.itquest_progress
@@ -66,6 +75,10 @@ begin
   new.updated_at := now();
   if tg_op = 'INSERT' then
     new.started_at := now();
+    -- 終えた 時も DB が 押す（端末が 送った 値は「終えた」の 合図と して だけ 使う）
+    if new.finished_at is not null then
+      new.finished_at := now();
+    end if;
   else
     -- アプリが started_at を 送ったら（値は null）「場面に 入りなおした」。始めた 時を いまに する（src/lib/progress.ts）。
     -- upsert では excluded.started_at が 上の INSERT の 分で now() に なって 届くので、「old と ちがう か」で 見る。
@@ -75,10 +88,21 @@ begin
     else
       new.started_at := old.started_at;
     end if;
-    -- 一度 終えた 場面を やり直しても、終えた 時は 消さない
-    if old.finished_at is not null and new.finished_at is null then
+    -- 終えた 時も DB が 押す。一度 終えた 場面を やり直しても、終えた 時は 消さない。
+    -- 入りなおして（始めた 時が 終えた 時より 後）もう一度 終えたら、終えた 時を いまに する。
+    if new.finished_at is null then
       new.finished_at := old.finished_at;
+    elsif old.finished_at is not null and old.finished_at >= new.started_at then
+      new.finished_at := old.finished_at;
+    else
+      new.finished_at := now();
     end if;
+    -- ページを 読み直すと、端末の 数は 0 から 数え直しに なる。DB の 数は 下げない（大きい ほうを 残す）。
+    new.hint_level := greatest(old.hint_level, new.hint_level);
+    new.wrong := greatest(old.wrong, new.wrong);
+    new.words := old.words || new.words;
+    new.check_ok := coalesce(new.check_ok, old.check_ok);
+    new.check_total := coalesce(new.check_total, old.check_total);
   end if;
   return new;
 end;

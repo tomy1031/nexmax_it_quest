@@ -105,6 +105,11 @@ function enter(stageId: string, sectionId: string): void {
   if (!p) {
     p = newPending(stageId, sectionId);
     visits.set(key, p);
+  } else {
+    // 同じ ページで 入りなおした（まちがえて 前の 場面へ もどった など）。
+    // DB に 始めた 時を 押しなおして もらい、「いま 居る 場面」に 出るように する。数は 消さない。
+    p.fresh = true;
+    p.finishedAt = null;
   }
   pending = p;
   wordsAtEnter = useGame.getState().words;
