@@ -150,9 +150,17 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
             <p className="font-extrabold">
               <GlossText text={memo.title} />
             </p>
-            <p className="font-bold whitespace-pre-line">
-              <GlossText text={memo.text} />
-            </p>
+            {/* メモは「 / 」で つないで あるので、1つずつ 行に 分ける（かたまりの 文に しない） */}
+            <ul className="grid gap-x-5 font-bold sm:grid-cols-2" data-testid="wrap-memo">
+              {memo.text
+                .split(/\s+\/\s+|\n/)
+                .filter((line) => line.trim().length > 0)
+                .map((line, i) => (
+                  <li key={i} className="leading-[2.1]">
+                    <GlossText text={line} />
+                  </li>
+                ))}
+            </ul>
           </div>
         )}
 
