@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
+// ことばの データ（テストは リポジトリの 一番上で 動く）
+const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
 
 /**
  * ステージ2「はじめての 仕事：バグを 報告しよう！」（テスター業務）を 最初から 修了証まで 通す。
@@ -25,6 +27,8 @@ type Play = {
   tip: string | null;
   panel: { id: string; mode?: string } | null;
   waitingFor: string | null;
+  wordPreview: string[] | null;
+  wordCheck: string[] | null;
   chapterBanner: number | null;
 };
 
@@ -66,6 +70,121 @@ const FAIL_GRADE = {
   ],
   source: "decision",
 };
+
+// ── 場面の ことばの 予告と ことば チェック（docs/design/04_ことばと読む補助.md §5） ──
+
+const EASY_TO_ID = new Map(
+  (wordsJson as { words: { id: string; easy: string }[] }).words.map((w) => [
+    w.easy.replace(/\s/g, ""),
+    w.id,
+  ]),
+);
+const WORD_OF = new Map(
+  (wordsJson as { words: { id: string; word: string }[] }).words.map((w) => [w.id, w.word]),
+);
+
+/** ふりがな（rt）を のぞいた 見える 字（空白なし）。 */
+const plainText = (page: Page, testId: string) =>
+  page.getByTestId(testId).evaluate((el) => {
+    const c = el.cloneNode(true) as HTMLElement;
+    c.querySelectorAll("rt, rp").forEach((x) => x.remove());
+    return (c.textContent ?? "").replace(/\s/g, "");
+  });
+
+type WordsLog = {
+  previews: number;
+  checks: number;
+  wrongDone: boolean;
+  shotCheck: boolean;
+  shotPreview: Set<string>;
+  okIds: string[];
+};
+const newWordsLog = (): WordsLog => ({
+  previews: 0,
+  checks: 0,
+  wrongDone: false,
+  shotCheck: false,
+  shotPreview: new Set(),
+  okIds: [],
+});
+
+/** 予告・ことば チェックが 出て いれば 進める（出て いなければ false）。 */
+async function handleWords(
+  page: Page,
+  p: { sectionId: string; wordPreview: string[] | null; wordCheck: string[] | null },
+  log: WordsLog,
+): Promise<boolean> {
+  if (p.wordPreview) {
+    await expect(page.getByTestId("word-preview")).toBeVisible();
+    for (const id of p.wordPreview)
+      await expect(page.getByTestId(`word-preview-card-${id}`)).toBeVisible();
+    if (!log.shotPreview.has(p.sectionId)) {
+      log.shotPreview.add(p.sectionId);
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${SHOTS}/words-preview-${p.sectionId}.png` });
+    }
+    log.previews += 1;
+    await page.getByTestId("word-preview-go").click();
+    await expect(page.getByTestId("word-preview")).toHaveCount(0);
+    return true;
+  }
+  if (!p.wordCheck) return false;
+  log.checks += 1;
+  for (let i = 0; i < p.wordCheck.length; i++) {
+    await expect(page.getByTestId("word-check-count")).toHaveText(
+      `${i + 1} / ${p.wordCheck.length}`,
+    );
+    const answer = EASY_TO_ID.get(await plainText(page, "word-check-easy"));
+    expect(answer).toBeTruthy();
+    const options = await page
+      .locator('[data-testid^="word-check-option-"]')
+      .evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!.slice(18)));
+    expect(options).toHaveLength(3);
+    expect(options).toContain(answer);
+    const wrong = !log.wrongDone;
+    log.wrongDone = true;
+    const pick = wrong ? options.find((o) => o !== answer)! : answer!;
+    await page.getByTestId(`word-check-option-${pick}`).click();
+    const verdict = page.getByTestId("word-check-verdict");
+    await expect(verdict).toHaveAttribute("data-ok", String(!wrong));
+    if (wrong) {
+      await expect(verdict).toContainText("不正解");
+      expect(await plainText(page, "word-check-verdict")).toContain(WORD_OF.get(answer!)!);
+      await expect(page.getByTestId(`word-check-option-${answer}`)).toHaveAttribute(
+        "data-state",
+        "answer",
+      );
+      await expect(page.getByTestId(`word-check-option-${pick}`)).toHaveAttribute(
+        "data-state",
+        "wrong",
+      );
+    } else {
+      log.okIds.push(answer!);
+    }
+    if (!log.shotCheck) {
+      log.shotCheck = true;
+      await page.screenshot({ path: `${SHOTS}/words-check-${p.sectionId}.png` });
+    }
+    await page.getByTestId("word-check-next").click();
+  }
+  await expect(page.getByTestId("word-check-result")).toBeVisible();
+  await page.getByTestId("word-check-done").click();
+  await expect(page.getByTestId("word-check-result")).toHaveCount(0);
+  return true;
+}
+
+/** 予告と チェックが 出て、正解した ことばに ★が 保存された こと。 */
+async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
+  expect(log.previews).toBeGreaterThan(0);
+  expect(log.checks).toBeGreaterThan(0);
+  expect(log.okIds.length).toBeGreaterThan(0);
+  const stars = await page.evaluate(() => {
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const words = (raw ? JSON.parse(raw).state.words : {}) as Record<string, { ok?: boolean }>;
+    return Object.keys(words).filter((id) => words[id]?.ok === true);
+  });
+  expect(stars).toContain(log.okIds[0]);
+}
 
 test("ステージ2（テスター業務）を 最初から 修了証まで 通し、セリフに 顔写真が 出ないことを 確かめる", async ({
   page,
@@ -157,11 +276,13 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
   );
 
   let checkedNoFacePhoto = false;
+  const words = newWordsLog();
   let ranTester = false;
   const deadline = Date.now() + 5 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (await handleWords(page, p, words)) continue;
 
     if (p.line) {
       // 自分の セリフ枠に 顔写真（<img>）が 表示されない ことを 確認！
@@ -340,6 +461,7 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/s2-tester-certificate.png` });
         expect(checkedNoFacePhoto).toBe(true);
+        await expectWordsDone(page, words);
         expect(errors).toEqual([]);
         return;
       }

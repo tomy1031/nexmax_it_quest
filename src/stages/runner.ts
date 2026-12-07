@@ -2,6 +2,8 @@ import type { Beat, Section, StageFile } from "@/content/schema";
 import { playSfx, stopAllSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { fill } from "@/lib/t";
+import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
+import { WORDS } from "@/lib/words";
 import { questEvents } from "@/stages/events";
 import { initialPlay, usePlay, waits } from "@/stages/play-store";
 import { useLayout } from "@/three/layout";
@@ -58,6 +60,11 @@ export class StageRunner {
   private offEvents: () => void;
   private sceneReady = false;
   private sceneWaiter: (() => void) | null = null;
+  /** この 回で もう 予告を 出した 場面（同じ 場面への jump では もう 出さない）。 */
+  private previewed = new Set<string>();
+  /** いまの 場面で、ことば チェックを もう 出したか（場面に 入る たびに もどす）。 */
+  private checked = false;
+  private section: Section | null = null;
 
   constructor(private readonly opts: RunnerOptions) {
     this.offEvents = questEvents.on((name) => {
@@ -120,6 +127,8 @@ export class StageRunner {
         await this.enterSection(section, section.chapter !== lastChapter);
         lastChapter = section.chapter;
         await this.runBeats(section.beats);
+        // 台本に word-check が なければ、場面の 終わりに 出す
+        await this.wordCheck();
         index += 1;
       } catch (e) {
         if (e instanceof Jump) {
@@ -136,6 +145,8 @@ export class StageRunner {
 
   private async enterSection(section: Section, newChapter: boolean): Promise<void> {
     const game = useGame.getState();
+    this.section = section;
+    this.checked = false;
     game.setSection(this.opts.stage.id, section.id);
     for (const item of section.requires ?? []) game.give(item);
     this.eventQueue = [];
@@ -160,6 +171,43 @@ export class StageRunner {
       await this.sleep(1600);
       usePlay.setState({ chapterBanner: null });
     }
+    await this.wordPreview(section);
+  }
+
+  /** 場面の 始めの ことばの 予告（docs/design/04_ことばと読む補助.md §5）。この 回で 1度だけ。 */
+  private async wordPreview(section: Section): Promise<void> {
+    this.check();
+    const ids = (section.words ?? []).filter((id) => WORDS.some((w) => w.id === id));
+    if (ids.length === 0 || this.previewed.has(section.id)) return;
+    this.previewed.add(section.id);
+    for (const id of ids) useGame.getState().noteWord(id);
+    usePlay.setState({ wordPreview: ids });
+    await this.waitFor("words");
+    this.check();
+    usePlay.setState({ wordPreview: null });
+  }
+
+  /**
+   * 場面の ことば チェック。聞く ことば（id）だけを usePlay に 書く。
+   * 選ぶ ものは 画面（src/ui/hud/WordCheck.tsx）が src/lib/word-check.ts で 作る。
+   */
+  private async wordCheck(): Promise<void> {
+    this.check();
+    const section = this.section;
+    if (!section || this.checked || !section.words?.length) return;
+    this.checked = true;
+    const ids = pickCheckWords({
+      sectionWords: section.words,
+      earlierWords: earlierWordsOf(this.opts.stage.sections, section.id),
+      notes: useGame.getState().words,
+      all: WORDS,
+    });
+    if (ids.length === 0) return;
+    for (const id of ids) useGame.getState().noteWord(id);
+    usePlay.setState({ wordCheck: ids });
+    await this.waitFor("words");
+    this.check();
+    usePlay.setState({ wordCheck: null });
   }
 
   private waitScene(): Promise<void> {
@@ -383,6 +431,9 @@ export class StageRunner {
         usePlay.setState({ dream: null, dreamImage: null });
         return;
       }
+      case "word-check":
+        await this.wordCheck();
+        return;
       case "end": {
         useGame.getState().clearStage(this.opts.stage.id);
         usePlay.setState({ ended: true });

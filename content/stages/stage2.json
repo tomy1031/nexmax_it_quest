@@ -106,6 +106,7 @@
         { "t": "say", "who": "hendy", "text": "次は、新しい プロジェクトに 入りましょう。" },
         { "t": "say", "who": "hendy", "text": "お客さまと ミーティングを します。" },
         { "t": "unfocus" },
+        { "t": "word-check" },
         { "t": "say", "who": "nexmax", "pose": "cheer", "text": "ステージ2 クリアです！" },
         { "t": "end" },
         { "t": "panel", "id": "certificate" }
