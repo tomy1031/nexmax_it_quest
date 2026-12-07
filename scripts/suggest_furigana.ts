@@ -62,6 +62,7 @@ const files = [
   "content/places.json",
 ];
 files.push("content/talks.json");
+files.push("content/words.json");
 for (const f of readdirSync(join(ROOT, "content/stages"))) files.push(`content/stages/${f}`);
 for (const f of readdirSync(join(ROOT, "content/listenings")))
   files.push(`content/listenings/${f}`);
