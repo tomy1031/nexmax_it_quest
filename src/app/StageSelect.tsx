@@ -10,6 +10,7 @@ import { t, type UiKey } from "@/lib/t";
 import type { ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
 import { StageHubScene } from "@/three/StageHubScene";
+import { SceneList } from "@/app/SceneList";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { RubyText } from "@/ui/RubyText";
 import { IconCheck, IconPlay, IconShirt } from "@/ui/icons";
@@ -269,6 +270,7 @@ export function StageSelect() {
                       type="button"
                       className="btn btn-ghost"
                       onClick={() => setChapters(!chapters)}
+                      data-testid="stage1-chapters"
                     >
                       <RubyText text={t("select.chapters")} />
                     </button>
@@ -284,29 +286,12 @@ export function StageSelect() {
                   </div>
 
                   {chapters && (
-                    <div className="cream-box flex flex-col gap-2 rounded-2xl p-3">
-                      {stage1.chapters.map((c) => {
-                        const first = stage1.sections.find((s) => s.chapter === c.no);
-                        return (
-                          <button
-                            key={c.no}
-                            type="button"
-                            className="btn btn-ghost justify-start disabled:opacity-60"
-                            onClick={() => first && go(first.id)}
-                            disabled={!first}
-                            data-testid={`chapter-${c.no}`}
-                          >
-                            <RubyText text={t("hud.chapter", { no: c.no })} />
-                            <RubyText text={c.title} />
-                            {!first && (
-                              <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-sm text-white">
-                                <RubyText text={t("select.soon")} />
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <SceneList
+                      stageId="stage1"
+                      chapters={stage1.chapters}
+                      sections={stage1.sections}
+                      go={(id) => go(id)}
+                    />
                   )}
                 </div>
               </article>
@@ -418,7 +403,7 @@ function StageTicketCard({
     subtitle: string;
     chapters: { no: number; title: string }[];
     words: { word: string; en: string }[];
-    sections: { id: string; chapter: number }[];
+    sections: { id: string; chapter: number; title: string; words?: string[] }[];
   };
   stops: readonly { icon: string; key: UiKey }[];
   lockedKey: UiKey;
@@ -543,7 +528,12 @@ function StageTicketCard({
             </button>
           )}
           {unlocked && (
-            <button type="button" className="btn btn-ghost" onClick={() => setChapters(!chapters)}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setChapters(!chapters)}
+              data-testid={`${stageId}-chapters`}
+            >
               <RubyText text={t("select.chapters")} />
             </button>
           )}
@@ -558,23 +548,12 @@ function StageTicketCard({
           )}
         </div>
         {chapters && unlocked && (
-          <div className="cream-box flex flex-col gap-2 rounded-2xl p-3">
-            {stage.chapters.map((c) => {
-              const first = stage.sections.find((x) => x.chapter === c.no);
-              return (
-                <button
-                  key={c.no}
-                  type="button"
-                  className="btn btn-ghost justify-start"
-                  onClick={() => first && go(first.id)}
-                  data-testid={`${stageId}-chapter-${c.no}`}
-                >
-                  <RubyText text={t("hud.chapter", { no: c.no })} />
-                  <RubyText text={c.title} />
-                </button>
-              );
-            })}
-          </div>
+          <SceneList
+            stageId={stageId}
+            chapters={stage.chapters}
+            sections={stage.sections}
+            go={(id) => go(id)}
+          />
         )}
       </div>
     </article>
