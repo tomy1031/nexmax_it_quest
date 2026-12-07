@@ -3,6 +3,7 @@ import tipsJson from "@content/tips.json";
 import type { Tip } from "@/content/schema";
 import { t } from "@/lib/t";
 import { playActions, usePlay } from "@/stages/play-store";
+import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { IconBulb } from "@/ui/icons";
 
@@ -15,6 +16,7 @@ const BASE = import.meta.env.BASE_URL;
 
 export function TipView({ tip, onClose }: { tip: Tip; onClose: () => void }) {
   const [more, setMore] = useState(false);
+  const [en, setEn] = useState(false);
   const [imgOk, setImgOk] = useState(true);
   return (
     <div
@@ -49,25 +51,45 @@ export function TipView({ tip, onClose }: { tip: Tip; onClose: () => void }) {
         </div>
         <div className="flex flex-col gap-3">
           <p className="text-xl leading-[2.3] font-bold">
-            <RubyText text={tip.text} />
+            <GlossText text={tip.text} />
           </p>
           {more && tip.more && (
             <p className="text-cocoa text-lg leading-[2.2] font-bold">
-              <RubyText text={tip.more} />
+              <GlossText text={tip.more} />
             </p>
           )}
-          <p className="text-cocoa/80 text-sm font-bold">{tip.en}</p>
+          {en ? (
+            <p className="text-cocoa/80 text-sm font-bold" lang="en" data-testid="tip-en">
+              {tip.en}
+            </p>
+          ) : null}
         </div>
       </div>
-      <div className="flex justify-end gap-2">
-        {tip.more && !more && (
-          <button type="button" className="btn btn-sub" onClick={() => setMore(true)}>
-            <RubyText text={t("hud.more")} />
-          </button>
-        )}
-        <button type="button" className="btn btn-primary" onClick={onClose} data-testid="tip-close">
-          <RubyText text={t("hud.ok")} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          className="btn btn-sub min-h-11"
+          onClick={() => setEn((v) => !v)}
+          aria-pressed={en}
+          data-testid="tip-english"
+        >
+          <RubyText text={t(en ? "hud.tipEnglishHide" : "hud.tipEnglish")} />
         </button>
+        <div className="flex gap-2">
+          {tip.more && !more && (
+            <button type="button" className="btn btn-sub" onClick={() => setMore(true)}>
+              <RubyText text={t("hud.more")} />
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={onClose}
+            data-testid="tip-close"
+          >
+            <RubyText text={t("hud.ok")} />
+          </button>
+        </div>
       </div>
     </div>
   );
