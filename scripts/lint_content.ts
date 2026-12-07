@@ -6,7 +6,9 @@
  * 3. 読み方のデータそのものが壊れていないか（当たらない見出し・送りがな落ち・同じ字に2つの読み）
  * 4. 「タイ」という国名が無いか（ルール7）
  * 5. src/ のプログラムの中に日本語の文字列が無いか（画面の言葉は content/ui.json に置く。ふりがなを機械で見るため）
- * 6. 台本の中の参照（豆知識の id・jump 先）が実在するか
+ * 6. 台本の中の参照（豆知識の id・jump 先・場面の ことば）が実在するか
+ * 7. セリフ（say）が 30字を こえて いないか（1画面 1文。こえたら 2つに 分ける）
+ * 8. ことばの 助け（content/words.json）の 形・重なり。文に 出て こない ことばは 注意
  *
  * 分かち書きが無い長い文は「注意」として出す（止めない）。
  */
@@ -27,6 +29,7 @@ import {
   stageFile,
   tipsFile,
   uiFile,
+  wordsFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -94,6 +97,7 @@ const SKIP_KEYS = new Set([
   "voice",
   "partner",
   "kind",
+  "km",
 ]);
 
 /** ミーティング（content/meetings/）では label も学生が読む。キーワード・印・テストの例は学生が読まない。 */
@@ -135,6 +139,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/places.json", placesFile],
   ["content/characters.json", charactersFile],
   ["content/talks.json", talksFile],
+  ["content/words.json", wordsFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -263,6 +268,10 @@ for (const { where, text } of texts) {
 }
 
 // ── 台本の中の参照 ──
+const SAY_MAX = 30;
+const wordList =
+  (parsed.get("content/words.json") as z.infer<typeof wordsFile> | undefined)?.words ?? [];
+const wordIds = new Set(wordList.map((w) => w.id));
 const tips = parsed.get("content/tips.json") as z.infer<typeof tipsFile> | undefined;
 const tipIds = new Set(tips?.tips.map((t) => t.id) ?? []);
 for (const tip of tips?.tips ?? []) {
@@ -299,6 +308,57 @@ for (const [path, data] of parsed) {
     if (!chapters.has(s.chapter))
       errors.push(`${path}: 場面「${s.id}」の章 ${s.chapter} が chapters に無い`);
     walk(s.beats, `${path}#${s.id}`);
+    for (const id of s.words ?? []) {
+      if (!wordIds.has(id))
+        errors.push(`${path}#${s.id}: ことば「${id}」が content/words.json に 無い`);
+    }
+    if (new Set(s.words ?? []).size !== (s.words ?? []).length)
+      errors.push(`${path}#${s.id}: 場面の ことば（words）が 重なって いる`);
+  }
+  // セリフは 1画面 1文・30字まで（改善点まとめ A-6。%nickname% などは 4字と 数える）
+  const sayLength = (beats: Beat[], where: string) => {
+    beats.forEach((b, i) => {
+      const w = `${where}[${i}]`;
+      if (b.t === "say") {
+        const len = [...b.text.replace(/%[a-z]+%/g, "□□□□")].length;
+        if (len > SAY_MAX)
+          errors.push(
+            `${w}: セリフが ${SAY_MAX}字を こえる（${len}字） — 「${b.text}」（2つの say に 分ける）`,
+          );
+      }
+      if (b.t === "choice")
+        b.options.forEach((o, j) => o.then && sayLength(o.then, `${w}.options[${j}]`));
+      if (b.t === "wait" && b.else)
+        for (const [k, v] of Object.entries(b.else)) sayLength(v, `${w}.else.${k}`);
+    });
+  };
+  for (const s of stage.sections) sayLength(s.beats, `${path}#${s.id}`);
+}
+
+// ── ことばの 助け（content/words.json） ──
+{
+  const surfaces = new Map<string, string>();
+  for (const w of wordList) {
+    for (const surface of [w.word, ...(w.forms ?? [])]) {
+      const other = surfaces.get(surface);
+      if (other)
+        errors.push(`content/words.json: 「${surface}」が「${other}」と「${w.id}」で 重なる`);
+      surfaces.set(surface, w.id);
+    }
+    if ([...w.easy].length > 34)
+      warnings.push(
+        `content/words.json: 「${w.word}」の 言いかえが 長い（${[...w.easy].length}字）`,
+      );
+  }
+  if (wordIds.size !== wordList.length) errors.push("content/words.json: id が 重なって いる");
+  // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
+  const all = texts
+    .filter((x) => !x.where.startsWith("content/words.json"))
+    .map((x) => x.text)
+    .join("\n");
+  for (const w of wordList) {
+    if (![w.word, ...(w.forms ?? [])].some((surface) => all.includes(surface)))
+      warnings.push(`content/words.json: 「${w.word}」が 教材の 文に 出て こない`);
   }
 }
 

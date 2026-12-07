@@ -208,6 +208,11 @@ export const section = z.object({
   spawn: z.string(),
   /** 場面の始めに、持っていないといけない物（途中から始めたときに補う）。 */
   requires: z.array(z.string()).optional(),
+  /**
+   * この場面の「ことば」（content/words.json の id。多くて 4つ）。
+   * 場面の 始めに 絵つきで 予告し、場面の 終わりに「ことば チェック」で 確かめる（docs/design/04_ことばと読む補助.md）。
+   */
+  words: z.array(z.string()).min(1).max(4).optional(),
   beats: z.array(beat).min(1),
 });
 export type Section = z.infer<typeof section>;
@@ -244,6 +249,34 @@ export const tip = z.object({
 });
 export const tipsFile = z.object({ $comment: z.string().optional(), tips: z.array(tip) });
 export type Tip = z.infer<typeof tip>;
+
+// ── ことばの 助け（content/words.json。docs/design/04_ことばと読む補助.md） ──
+
+/**
+ * 文の 中の ことばを 押すと 出る 助け。1段ずつ 出す（読み方 → 絵 → やさしい 日本語 → 英語）。
+ * 文の 全訳は 出さない（tomy さんの 改善点まとめ 2026-12-07）。
+ */
+export const wordEntry = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** 文に 出る 形（この字の ままで 文を さがす）。 */
+  word: learnerText,
+  /** ほかの 形（活用した 形。「光る」の「光って」など）。 */
+  forms: z.array(learnerText).optional(),
+  /** 絵（絵文字 1つ）。 */
+  icon: z.string().min(1),
+  /** やさしい 日本語の 言いかえ（N5 の ことばで 1文）。 */
+  easy: learnerText,
+  en: z.string().min(1),
+  /** クメール語。読める 人が 確かめた ものだけ 入れる（無ければ 英語だけ 出す）。 */
+  km: z.string().min(1).optional(),
+  /** ことばノートの 分け方（生活・駅／仕事／IT）。 */
+  kind: z.enum(["life", "work", "it"]),
+});
+export type WordEntry = z.infer<typeof wordEntry>;
+export const wordsFile = z.object({
+  $comment: z.string().optional(),
+  words: z.array(wordEntry).min(1),
+});
 
 // ── NMChat ────────────────────────────────────────────
 

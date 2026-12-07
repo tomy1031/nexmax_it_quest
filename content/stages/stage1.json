@@ -154,6 +154,7 @@
       "title": "NMChat",
       "scene": "home",
       "spawn": "desk",
+      "words": ["nyushashiki", "oshirase", "teikiken"],
       "beats": [
         {
           "t": "focus",
@@ -306,6 +307,7 @@
       "title": "押しボタンの 信号",
       "scene": "street",
       "spawn": "home-door",
+      "words": ["shingo", "oshibotan", "odanhodo"],
       "beats": [
         {
           "t": "say",
@@ -522,6 +524,7 @@
       "title": "路線図",
       "scene": "tennoji-concourse",
       "spawn": "stairs-bottom",
+      "words": ["rosenzu", "norikae", "kenbaiki"],
       "beats": [
         {
           "t": "say",
@@ -594,6 +597,7 @@
       "title": "定期券を 買う",
       "scene": "tennoji-concourse",
       "spawn": "route-map",
+      "words": ["charge", "kaisatsu", "touch"],
       "beats": [
         {
           "t": "say",
@@ -885,6 +889,7 @@
       "scene": "tennoji-platform",
       "spawn": "stairs",
       "requires": ["icoca-pass"],
+      "words": ["homen", "bansen", "hantai"],
       "beats": [
         {
           "t": "say",
@@ -1313,6 +1318,7 @@
       "scene": "awaza",
       "spawn": "train-door",
       "requires": ["icoca-pass"],
+      "words": ["renraku"],
       "beats": [
         {
           "t": "todo-done",
@@ -1361,11 +1367,12 @@
           "pose": "cheer",
           "text": "連絡 できましたね！"
         },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "では、会社へ 行きましょう。" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "では、会社へ 行きましょう。会社の ビルは 駅から 歩いて すぐです。"
+          "text": "会社の ビルは、駅から 歩いて すぐです。"
         }
       ]
     },
@@ -1375,6 +1382,7 @@
       "title": "受付",
       "scene": "office-lobby",
       "spawn": "entrance",
+      "words": ["uketsuke", "kaijo", "ojigi"],
       "beats": [
         {
           "t": "todo-add",
@@ -1544,24 +1552,27 @@
       "title": "入社式の 会場",
       "scene": "office-hall",
       "spawn": "door",
+      "words": ["seki", "aisatsu", "sodan"],
       "beats": [
         {
           "t": "say",
           "who": "me",
           "text": "7階に 着いた。ここが 入社式の 会場だ。"
         },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "ヘンディさんが います。" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "ヘンディさんが います。会ったら、まず 元気に あいさつしましょう！"
+          "text": "会ったら、まず 元気に あいさつしましょう！"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "hello",
-          "text": "ここからは、ヘンディさんと 声で 話します。質問に 答えましょう。"
+          "text": "ここからは、ヘンディさんと 声で 話します。"
         },
+        { "t": "say", "who": "nexmax", "pose": "hello", "text": "質問に 答えましょう。" },
         {
           "t": "objective",
           "text": "ヘンディさんに 元気に あいさつしよう",
@@ -1678,8 +1689,9 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "ヘンディさんの 声を 聞いて、聞こえた 言葉を 入れましょう。"
+          "text": "ヘンディさんの 声を 聞きましょう。"
         },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "聞こえた 言葉を 入れましょう。" },
         {
           "t": "focus",
           "target": "speech"
@@ -1698,11 +1710,7 @@
           "id": "talk",
           "mode": "speech-check"
         },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "今後の ことに ついては、%teacher%先生から お話が あります。"
-        },
+        { "t": "say", "who": "hendy", "text": "この あとは、%teacher%先生から お話が あります。" },
         {
           "t": "todo-done",
           "id": "ceremony"

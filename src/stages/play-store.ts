@@ -63,6 +63,12 @@ export interface PlayState {
   memos: MemoItem[];
   /** 画面の部品が あとから 決める 文（メモの %heard% など。ステージ2の 質問の 時間が 書く）。 */
   vars: Record<string, string>;
+  /** 場面の 始めに 予告する ことば（content/words.json の id）。出て いない ときは null。 */
+  wordPreview: string[] | null;
+  /** 場面の 終わりの「ことば チェック」で 聞く ことば（id）。出て いない ときは null。 */
+  wordCheck: string[] | null;
+  /** いま 開いて いる ことばの カード（id）。文の 中の ことばを 押すと 開く。 */
+  wordCard: string | null;
 }
 
 export const initialPlay: PlayState = {
@@ -89,6 +95,9 @@ export const initialPlay: PlayState = {
   todos: [],
   memos: [],
   vars: {},
+  wordPreview: null,
+  wordCheck: null,
+  wordCard: null,
 };
 
 export const usePlay = create<PlayState>(() => initialPlay);
@@ -99,7 +108,9 @@ export const waits: {
   choice: ((i: number) => void) | null;
   panel: ((result?: unknown) => void) | null;
   tip: (() => void) | null;
-} = { next: null, choice: null, panel: null, tip: null };
+  /** ことばの 予告・ことば チェックを 閉じるのを 待つ。 */
+  words: (() => void) | null;
+} = { next: null, choice: null, panel: null, tip: null, words: null };
 
 export const playActions = {
   advance(): void {
@@ -121,5 +132,18 @@ export const playActions = {
     const w = waits.tip;
     waits.tip = null;
     w?.();
+  },
+  /** ことばの 予告・ことば チェックを 閉じて、台本を 先へ 進める。 */
+  closeWords(): void {
+    const w = waits.words;
+    waits.words = null;
+    w?.();
+  },
+  /** ことばの カードを 開く・閉じる（台本は 止めない）。 */
+  openWord(id: string): void {
+    usePlay.setState({ wordCard: id });
+  },
+  closeWord(): void {
+    usePlay.setState({ wordCard: null });
   },
 };

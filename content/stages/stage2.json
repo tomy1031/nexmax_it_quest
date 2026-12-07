@@ -22,14 +22,16 @@
       "title": "テスターの 仕事",
       "scene": "office-floor",
       "spawn": "elevator",
+      "words": ["bug", "tester", "hokoku"],
       "beats": [
         { "t": "wear", "outfit": "suit" },
         { "t": "say", "who": "me", "text": "入社式の 次の 日。今日から 仕事が 始まります。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "ヘンディさんが 席に います。" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "ヘンディさんが 席に います。まず、元気に あいさつしましょう。"
+          "text": "まず、元気に あいさつしましょう。"
         },
         {
           "t": "objective",
@@ -49,17 +51,11 @@
           "who": "hendy",
           "text": "%nickname%さんの はじめての 仕事が 決まりました。"
         },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "テストする 画面を 使って、バグを 見つける「テスター」の 仕事です。"
-        },
+        { "t": "say", "who": "hendy", "text": "「テスター」の 仕事です。" },
+        { "t": "say", "who": "hendy", "text": "テストする 画面を 使って、バグを 見つけます。" },
         { "t": "tip", "id": "tester" },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "くわしい ことは、NMChatに 書きました。自分の 席で 読んで ください。"
-        },
+        { "t": "say", "who": "hendy", "text": "くわしい ことは、NMChatに 書きました。" },
+        { "t": "say", "who": "hendy", "text": "自分の 席で 読んで ください。" },
         { "t": "unfocus" },
         {
           "t": "objective",
@@ -89,6 +85,7 @@
       "title": "バグを 見つけて 報告しよう",
       "scene": "office-floor",
       "spawn": "elevator",
+      "words": ["gamen", "sosa", "hyoji", "kakunin"],
       "beats": [
         { "t": "wear", "outfit": "suit" },
         {
@@ -106,11 +103,8 @@
           "who": "hendy",
           "text": "おつかれさまでした。わかりやすく バグを 報告できましたね！"
         },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "次は、お客さまと ミーティングする プロジェクトに 入りましょう。"
-        },
+        { "t": "say", "who": "hendy", "text": "次は、新しい プロジェクトに 入りましょう。" },
+        { "t": "say", "who": "hendy", "text": "お客さまと ミーティングを します。" },
         { "t": "unfocus" },
         { "t": "say", "who": "nexmax", "pose": "cheer", "text": "ステージ2 クリアです！" },
         { "t": "end" },

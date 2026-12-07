@@ -215,6 +215,21 @@ export interface StageProgress {
   /** 修了証の名前の横に出す日付（クリアした日）。 */
 }
 
+/**
+ * ことばノートの 1語（docs/design/04_ことばと読む補助.md）。
+ * 押して 調べた ことばが 自動で 入る。ヒントを 見ても 点は 引かない（数えるだけ）。
+ */
+export interface WordNote {
+  /** 見た 助けの、いちばん 深い 段（1 読み方・2 絵・3 やさしい 日本語・4 英語）。 */
+  level: number;
+  /** 押した 回数。 */
+  taps: number;
+  /** ことば チェックで 正解した（★）。 */
+  ok?: boolean;
+  /** さいごに 見た 時（ISO）。 */
+  at: string;
+}
+
 interface PersistedState {
   profile: Profile;
   avatar: AvatarConfig;
@@ -228,6 +243,8 @@ interface PersistedState {
   reportText: string;
   /** 定期券を買った日（YYYY-MM-DD）。券面の「〜から〜まで」に使う。 */
   passStart?: string;
+  /** ことばノート（content/words.json の id → 記録）。「最初から」でも 消さない。 */
+  words: Record<string, WordNote>;
 }
 
 interface GameState extends PersistedState {
@@ -245,6 +262,10 @@ interface GameState extends PersistedState {
   seeTip: (id: string) => void;
   setReport: (text: string) => void;
   setPassStart: (date: string) => void;
+  /** ことばを 押して 調べた（level は 見た 段）。ことばノートに 入る。 */
+  meetWord: (id: string, level: number) => void;
+  /** ことば チェックで 正解した（★を 付ける）。 */
+  passWord: (id: string) => void;
 }
 
 export const useGame = create<GameState>()(
@@ -258,6 +279,37 @@ export const useGame = create<GameState>()(
       memo: "",
       tipsSeen: [],
       reportText: "",
+      words: {},
+      meetWord: (id, level) =>
+        set((s) => {
+          const old = s.words[id];
+          return {
+            words: {
+              ...s.words,
+              [id]: {
+                ...old,
+                level: Math.max(old?.level ?? 0, level),
+                taps: (old?.taps ?? 0) + 1,
+                at: new Date().toISOString(),
+              },
+            },
+          };
+        }),
+      passWord: (id) =>
+        set((s) => {
+          const old = s.words[id];
+          return {
+            words: {
+              ...s.words,
+              [id]: {
+                level: old?.level ?? 0,
+                taps: old?.taps ?? 0,
+                at: old?.at ?? new Date().toISOString(),
+                ok: true,
+              },
+            },
+          };
+        }),
       setPassStart: (date) => set({ passStart: date }),
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
       setAvatar: (a) => set((s) => ({ avatar: { ...s.avatar, ...a } })),
@@ -291,13 +343,15 @@ export const useGame = create<GameState>()(
     }),
     {
       name: "nexmax-it-quest:game",
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => localStorage),
       // 版1 → 2: アバターに身長が増えた（無い人は決まった値）
       migrate: (persisted, version) => {
         const s = persisted as PersistedState;
         // 版2 → 3: ちびキャラの目とほっぺが増えた
         if (version < 3 && s?.avatar) s.avatar = { ...DEFAULT_AVATAR, ...s.avatar };
+        // 版3 → 4: ことばノートが 増えた
+        if (s && !s.words) s.words = {};
         return s;
       },
       partialize: (s): PersistedState => ({
@@ -310,6 +364,7 @@ export const useGame = create<GameState>()(
         tipsSeen: s.tipsSeen,
         reportText: s.reportText,
         passStart: s.passStart,
+        words: s.words,
       }),
     },
   ),
@@ -329,6 +384,8 @@ interface SettingsState {
   hideDoneTodos?: boolean;
   /** 右上のメモを大きく出す。 */
   memoBig?: boolean;
+  /** 「点線の ことばは 押せる」の 案内を、もう 見た。 */
+  wordHelpSeen?: boolean;
   setSettings: (s: Partial<Omit<SettingsState, "setSettings">>) => void;
 }
 

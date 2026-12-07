@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
-import tipsJson from "@content/tips.json";
-import type { Tip } from "@/content/schema";
-import { useGame, useSettings } from "@/lib/store";
-import { fill, t, type UiKey } from "@/lib/t";
-import { useAppSettings } from "@/lib/app-settings";
+import { useSettings } from "@/lib/store";
+import { t } from "@/lib/t";
 import { playActions, usePlay } from "@/stages/play-store";
 import { questEvents } from "@/stages/events";
 import { player } from "@/three/player";
@@ -13,11 +10,12 @@ import { Menu } from "@/ui/hud/Menu";
 import { LineMark } from "@/ui/LineMark";
 import { Panels } from "@/ui/hud/Panels";
 import { MemoBox } from "@/ui/hud/MemoPanel";
+import { Dialogue } from "@/ui/hud/Dialogue";
+import { TipCard } from "@/ui/hud/TipCard";
+import { WordCard } from "@/ui/hud/WordCard";
+import { WordPreview } from "@/ui/hud/WordPreview";
+import { WordCheck } from "@/ui/hud/WordCheck";
 
-const TIPS = (tipsJson.tips as Tip[]).reduce<Record<string, Tip>>(
-  (m, tip) => ((m[tip.id] = tip), m),
-  {},
-);
 const BASE = import.meta.env.BASE_URL;
 
 /**
@@ -29,11 +27,12 @@ export function Hud() {
   const line = usePlay((s) => s.line);
   const verdict = usePlay((s) => s.verdict);
   const dream = usePlay((s) => s.dream);
+  const wordCard = usePlay((s) => s.wordCard);
 
-  // スペース・エンターで「つぎへ」
+  // スペース・エンターで「つぎへ」（ことばの カードが 開いて いる 間は 進めない）
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (menu) return;
+      if (menu || wordCard) return;
       if ((e.key === " " || e.key === "Enter") && (line || verdict || dream)) {
         const tag = (e.target as HTMLElement | null)?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
@@ -43,7 +42,7 @@ export function Hud() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [line, verdict, dream, menu]);
+  }, [line, verdict, dream, menu, wordCard]);
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 select-none">
@@ -72,7 +71,11 @@ export function Hud() {
       <Dream />
       <TipCard />
       <Panels />
+      <WordPreview />
+      <WordCheck />
       {menu && <Menu onClose={() => setMenu(false)} />}
+      {/* ことばの カードは、メニュー・パネル・豆知識の 上にも 出す */}
+      <WordCard />
     </div>
   );
 }
@@ -250,70 +253,6 @@ function ChapterBanner() {
   );
 }
 
-function speakerName(who: string, nickname: string): string {
-  if (who === "me") return nickname;
-  return t(`speaker.${who}` as UiKey);
-}
-
-function speakerBadgeColor(who: string): string {
-  if (who === "me") return "bg-[#1f9b6c]";
-  if (who === "nexmax") return "bg-[#1e80cf]";
-  if (who === "hendy") return "bg-[#d66838]";
-  if (who === "yamamoto") return "bg-[#2f6b4f]";
-  if (who === "announce") return "bg-[#8f6626]";
-  return "bg-[#6e5648]";
-}
-
-function Dialogue() {
-  const line = usePlay((s) => s.line);
-  const nickname = useGame((s) => s.profile.nickname);
-  const name = useGame((s) => s.profile.name);
-  const teacher = useAppSettings((s) => s.teacherName);
-  if (!line) return null;
-  const text = fill(line.text, { nickname, name, teacher });
-  // 撮った顔写真はキャラのセリフに出さない（tomy さん 2026-12-04）
-  const face =
-    line.who === "nexmax"
-      ? `${BASE}img/nexmax/${line.pose ?? "guide"}.webp`
-      : line.who === "hendy" || line.who === "yamamoto"
-        ? `${BASE}img/people/${line.who}.webp`
-        : null;
-  const announce = line.who === "announce";
-  return (
-    <div className="pointer-events-auto absolute right-0 bottom-0 left-0 flex justify-center p-3 sm:p-5">
-      <button
-        type="button"
-        onClick={() => playActions.advance()}
-        className={`pop glass text-ink flex w-full max-w-4xl items-end gap-4 rounded-[28px] p-4 text-left sm:p-5 ${announce ? "border-[#e0b248]" : ""}`}
-        data-testid="dialogue"
-        key={text}
-      >
-        {face ? (
-          <img
-            src={face}
-            alt=""
-            className={`h-20 w-20 shrink-0 rounded-2xl object-cover sm:h-24 sm:w-24 ${line.who === "nexmax" ? "bob" : "border-2 border-[#e6d4b3] bg-[#f8efdc]"}`}
-          />
-        ) : null}
-        <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <span
-            className={`inline-flex items-center rounded-full px-3 py-0.5 text-sm font-extrabold text-white shadow-xs ${speakerBadgeColor(line.who)}`}
-          >
-            <RubyText text={speakerName(line.who, nickname)} />
-          </span>
-          <span className="text-ink text-2xl leading-[2.4] font-extrabold sm:text-[1.7rem]">
-            <RubyText text={text} />
-          </span>
-        </span>
-        {/* つぎへ（大きめ。パネルの どこを押しても 進む） */}
-        <span className="flex min-h-11 min-w-28 shrink-0 items-center justify-center gap-1 self-end rounded-2xl border-2 border-[#18825a] bg-[linear-gradient(180deg,#32bd86,#1f9b6c)] px-4 py-2 text-base font-extrabold text-white shadow-[0_3px_0_#136848]">
-          <RubyText text={t("hud.next")} /> ▶
-        </span>
-      </button>
-    </div>
-  );
-}
-
 function Choice() {
   const choice = usePlay((s) => s.choice);
   if (!choice) return null;
@@ -438,76 +377,3 @@ function Dream() {
     </div>
   );
 }
-
-export function TipView({ tip, onClose }: { tip: Tip; onClose: () => void }) {
-  const [more, setMore] = useState(false);
-  const [imgOk, setImgOk] = useState(true);
-  return (
-    <div
-      className="glass-light pop text-ink flex w-full max-w-2xl flex-col gap-4 rounded-[28px] p-6"
-      data-testid="tip"
-    >
-      <div className="flex items-center gap-2.5">
-        <span className="flex items-center gap-1 rounded-full bg-[#c47a14] px-3 py-1 text-sm font-extrabold text-white shadow-xs">
-          <IconBulb className="h-4 w-4" />
-          <RubyText text={t("hud.tip")} />
-        </span>
-        <h3 className="text-2xl font-extrabold">
-          <RubyText text={tip.title} />
-        </h3>
-      </div>
-      <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <div className="relative grid h-48 w-full shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-[#e6d4b3] bg-[linear-gradient(180deg,#e5f7ec,#fffbf0)] sm:w-64">
-          {imgOk ? (
-            <img
-              src={`${BASE}${tip.image.slice(1)}`}
-              alt=""
-              className="h-full w-full object-contain"
-              onError={() => setImgOk(false)}
-            />
-          ) : (
-            <img
-              src={`${BASE}img/nexmax/${tip.pose ?? "guide"}.webp`}
-              alt=""
-              className="bob h-40 w-40"
-            />
-          )}
-        </div>
-        <div className="flex flex-col gap-3">
-          <p className="text-xl leading-[2.3] font-bold">
-            <RubyText text={tip.text} />
-          </p>
-          {more && tip.more && (
-            <p className="text-cocoa text-lg leading-[2.2] font-bold">
-              <RubyText text={tip.more} />
-            </p>
-          )}
-          <p className="text-cocoa/80 text-sm font-bold">{tip.en}</p>
-        </div>
-      </div>
-      <div className="flex justify-end gap-2">
-        {tip.more && !more && (
-          <button type="button" className="btn btn-sub" onClick={() => setMore(true)}>
-            <RubyText text={t("hud.more")} />
-          </button>
-        )}
-        <button type="button" className="btn btn-primary" onClick={onClose} data-testid="tip-close">
-          <RubyText text={t("hud.ok")} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function TipCard() {
-  const id = usePlay((s) => s.tip);
-  const tip = id ? TIPS[id] : undefined;
-  if (!tip) return null;
-  return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-4">
-      <TipView key={tip.id} tip={tip} onClose={() => playActions.closeTip()} />
-    </div>
-  );
-}
-
-export { TIPS };

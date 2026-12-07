@@ -18,7 +18,7 @@ import { NMChat } from "@/ui/hud/NMChat";
 import { RouteMap } from "@/ui/hud/RouteMap";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
-import { TIPS, TipView } from "@/ui/hud/Hud";
+import { TIPS, TipView } from "@/ui/hud/TipCard";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { IcocaPassImage } from "@/ui/IcocaPassImage";
 

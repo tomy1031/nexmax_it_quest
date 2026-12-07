@@ -24,14 +24,16 @@
       "title": "配属",
       "scene": "office-floor",
       "spawn": "elevator",
+      "words": ["jutakukaihatsu", "saiyo-page", "okyakusama"],
       "beats": [
         { "t": "wear", "outfit": "suit" },
         { "t": "say", "who": "me", "text": "テスターの 仕事を おえて、新しい チームに 入ります。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "ヘンディさんが 席に います。" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "ヘンディさんが 席に います。まず、元気に あいさつしましょう。"
+          "text": "まず、元気に あいさつしましょう。"
         },
         {
           "t": "objective",
@@ -49,16 +51,9 @@
         { "t": "say", "who": "hendy", "text": "%nickname%さんの チームが 決まりました。" },
         { "t": "say", "who": "hendy", "text": "「受託開発チーム」です。" },
         { "t": "tip", "id": "jutaku-kaihatsu" },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "はじめての 仕事は、Aobaと いう 会社の 採用ページです。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "くわしい ことは、NMChatに 書きました。自分の 席で 読んで ください。"
-        },
+        { "t": "say", "who": "hendy", "text": "仕事は、Aobaと いう 会社の 採用ページです。" },
+        { "t": "say", "who": "hendy", "text": "くわしい ことは、NMChatに 書きました。" },
+        { "t": "say", "who": "hendy", "text": "自分の 席で 読んで ください。" },
         { "t": "unfocus" },
         {
           "t": "objective",
@@ -99,25 +94,28 @@
       "title": "ミーティングの 準備",
       "scene": "meeting-room",
       "spawn": "door",
+      "words": ["shacho", "meeting", "isogashii"],
       "beats": [
         { "t": "say", "who": "hendy", "text": "今日は、チームで 山本社長に 質問します。" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "いっしょに 質問する 人を えらびましょう。1人でも できます。"
+          "text": "いっしょに 質問する 人を えらびましょう。"
         },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "1人でも できます。" },
         { "t": "panel", "id": "team" },
         { "t": "say", "who": "hendy", "text": "山本社長は、とても いそがしい 人です。" },
         { "t": "say", "who": "hendy", "text": "ミーティングは 30分だけです。" },
         { "t": "fx", "id": "yamamoto-enter" },
         { "t": "pause", "ms": 2200 },
         { "t": "focus", "target": "yamamoto" },
+        { "t": "say", "who": "nexmax", "pose": "hello", "text": "山本社長が 来ました。" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "hello",
-          "text": "山本社長が 来ました。はじめて 会う 人には、自分から あいさつします。"
+          "text": "はじめて 会う 人には、自分から あいさつします。"
         },
         {
           "t": "objective",
@@ -156,6 +154,7 @@
       "title": "山本社長の 話を 聞く",
       "scene": "meeting-room",
       "spawn": "door",
+      "words": ["boshu", "obo", "tencho"],
       "beats": [
         { "t": "pose", "pose": "sit", "anchor": "my-seat" },
         { "t": "focus", "target": "talk-view" },
@@ -182,6 +181,7 @@
       "title": "質問の 時間",
       "scene": "meeting-room",
       "spawn": "door",
+      "words": ["yosan", "noki", "joken"],
       "beats": [
         { "t": "pose", "pose": "sit", "anchor": "my-seat" },
         { "t": "fx", "id": "board-known" },
