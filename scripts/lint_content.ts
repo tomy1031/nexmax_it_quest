@@ -26,6 +26,7 @@ import {
   meetingFile,
   metroFile,
   placesFile,
+  speakFile,
   stageFile,
   tipsFile,
   uiFile,
@@ -158,6 +159,9 @@ for (const f of readdirSync(join(ROOT, "content/meetings"))) {
   if (data) parsed.set(path, data);
   collect(readJson(path), path, undefined, MEETING_SKIP_KEYS);
 }
+
+// ── セリフの「聞く」の 読み（学生は 読まない。形だけ 見る） ──
+check("content/speak.json", speakFile);
 
 // ── テスター業務（content/bug-tasks.json） ──
 const BUG_TASKS_SKIP = new Set([

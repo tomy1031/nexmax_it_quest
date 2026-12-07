@@ -278,6 +278,12 @@ export const wordsFile = z.object({
   words: z.array(wordEntry).min(1),
 });
 
+/** セリフの「聞く」の 読み（content/speak.json）。声だけに 使い、学生の 目には 入らない。 */
+export const speakFile = z.object({
+  $comment: z.string().optional(),
+  readings: z.array(z.tuple([z.string().min(1), z.string().regex(/^[ぁ-ゖァ-ヶー]+$/)])),
+});
+
 // ── NMChat ────────────────────────────────────────────
 
 export const chatMessage = z.object({
