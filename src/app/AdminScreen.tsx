@@ -6,6 +6,8 @@ import {
   validateAppSettings,
   type SaveResult,
 } from "@/lib/app-settings";
+import { ClassProgress } from "@/app/admin/ClassProgress";
+import { OpenUntil } from "@/app/admin/OpenUntil";
 import { useAuth } from "@/lib/auth";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
@@ -26,7 +28,7 @@ export function AdminScreen() {
 
   return (
     <main className="bg-pastel-page h-full overflow-y-auto px-4 py-6">
-      <div className="mx-auto flex max-w-3xl flex-col gap-5">
+      <div className="mx-auto flex max-w-5xl flex-col gap-5">
         <header className="flex items-center justify-between">
           <h1 className="text-ink text-3xl font-extrabold drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">
             <RubyText text={t("admin.title")} />
@@ -41,7 +43,11 @@ export function AdminScreen() {
           </button>
         </header>
         {!ready ? null : isAdmin ? (
-          <TeacherSection key={String(loaded)} />
+          <>
+            <TeacherSection key={String(loaded)} />
+            <ClassProgress />
+            <OpenUntil />
+          </>
         ) : (
           <p
             className="glass text-ink rounded-[24px] p-5 text-lg font-bold"

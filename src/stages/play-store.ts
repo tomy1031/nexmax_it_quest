@@ -69,6 +69,11 @@ export interface PlayState {
   wordCheck: string[] | null;
   /** いま 開いて いる ことばの カード（id）。文の 中の ことばを 押すと 開く。 */
   wordCard: string | null;
+  /**
+   * 「今日は ここまで」で 止まって いる（docs/design/05_先生の画面.md §4）。止まって いない ときは null。
+   * sectionId は 入ろうと した 場面、sectionIds は その ステージの 場面の 順番（開いたかを 確かめる のに 使う）。
+   */
+  lock: { stageId: string; sectionId: string; sectionIds: string[] } | null;
 }
 
 export const initialPlay: PlayState = {
@@ -98,6 +103,7 @@ export const initialPlay: PlayState = {
   wordPreview: null,
   wordCheck: null,
   wordCard: null,
+  lock: null,
 };
 
 export const usePlay = create<PlayState>(() => initialPlay);
@@ -110,7 +116,9 @@ export const waits: {
   tip: (() => void) | null;
   /** ことばの 予告・ことば チェックを 閉じるのを 待つ。 */
   words: (() => void) | null;
-} = { next: null, choice: null, panel: null, tip: null, words: null };
+  /** 「今日は ここまで」が 開くのを 待つ。 */
+  lock: (() => void) | null;
+} = { next: null, choice: null, panel: null, tip: null, words: null, lock: null };
 
 export const playActions = {
   advance(): void {
@@ -137,6 +145,12 @@ export const playActions = {
   closeWords(): void {
     const w = waits.words;
     waits.words = null;
+    w?.();
+  },
+  /** 「今日は ここまで」が 開いた（台本を 先へ 進める）。 */
+  unlock(): void {
+    const w = waits.lock;
+    waits.lock = null;
     w?.();
   },
   /** ことばの カードを 開く・閉じる（台本は 止めない）。 */
