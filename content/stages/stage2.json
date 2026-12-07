@@ -103,6 +103,12 @@
           "who": "hendy",
           "text": "おつかれさまでした。わかりやすく バグを 報告できましたね！"
         },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "さいごに、今日の 仕事を NMChatで 報告しましょう。"
+        },
+        { "t": "panel", "id": "wrap-report", "mode": "stage2-day" },
         { "t": "say", "who": "hendy", "text": "次は、新しい プロジェクトに 入りましょう。" },
         { "t": "say", "who": "hendy", "text": "お客さまと ミーティングを します。" },
         { "t": "unfocus" },

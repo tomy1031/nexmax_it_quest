@@ -461,6 +461,18 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
           await page.getByTestId("talk-next").click();
           break;
         }
+        case "wrap-report": {
+          // 章の おわりの 報告: 1文で 報告する（メモも 同じ 画面に 出る）
+          await expect(page.getByTestId("wrap-report")).toBeVisible();
+          await expect(page.getByTestId("wrap-report")).toContainText("給料");
+          await page.getByTestId("wrap-choose-one").click();
+          await page.getByTestId("wrap-one-input").fill("山本社長と ミーティングを しました。");
+          await page.getByTestId("wrap-send").click();
+          await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
+          await page.screenshot({ path: `${SHOTS}/s2-wrap-report-pass.png` });
+          await page.getByTestId("wrap-next").click();
+          break;
+        }
         case "certificate": {
           const memo = p.memos.find((x) => x.id === "aoba-heard");
           expect(memo?.text).toContain("給料");

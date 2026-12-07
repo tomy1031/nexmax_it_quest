@@ -73,6 +73,7 @@ export const panelId = z.enum([
   "meeting",
   "listening",
   "tester",
+  "wrap-report",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -463,6 +464,51 @@ export const talk = z.object({
 });
 export const talksFile = z.object({ $comment: z.string().optional(), talks: z.array(talk) });
 export type Talk = z.infer<typeof talk>;
+
+// ── 章の おわりの 報告（docs/design/06_報告と復習.md） ──
+
+/** 3文の 報告の 項目（結論・理由・次に する こと）。 */
+export const wrapItem = z.object({
+  id: z.enum(["result", "reason", "next"]),
+  label: learnerText,
+  help: learnerText,
+  /** 文の 形（答えの 文は 置かない）。 */
+  frame: learnerText,
+  /** 決まりで 見る ときの ことば（どれか 1つ 入って いれば ○）。 */
+  keywords: z.array(z.string().min(1)).min(1),
+});
+export type WrapItem = z.infer<typeof wrapItem>;
+
+export const wrapReport = z.object({
+  id: z.string(),
+  who: speakerId,
+  title: learnerText,
+  ask: learnerText,
+  note: learnerText.optional(),
+  /** いっしょに 出す メモの id（play-store の memos）。 */
+  memo: z.string().optional(),
+  /** AI に わたす 場面の 説明（英語。学生は 読まない）。 */
+  context: z.string().min(1),
+  one: z.object({
+    help: learnerText,
+    frame: learnerText,
+    /** 組ごとに、どれか 1つの ことばが 入って いれば その 組は 合う。 */
+    keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
+    /** 合う 組が いくつ 要るか。 */
+    need: z.number().int().min(1),
+    miss: learnerText,
+  }),
+  three: z.tuple([wrapItem, wrapItem, wrapItem]),
+  reply: z.object({
+    one: z.array(learnerText).min(1),
+    three: z.array(learnerText).min(1),
+  }),
+});
+export type WrapReportData = z.infer<typeof wrapReport>;
+export const reportsFile = z.object({
+  $comment: z.string().optional(),
+  reports: z.array(wrapReport).min(1),
+});
 
 // ── リスニング（聞こえた 言葉を 入れると、かくれた セリフが 浮かび上がる。docs/design/02_リスニング.md） ──
 

@@ -139,6 +139,11 @@ export const playActions = {
     waits.words = null;
     w?.();
   },
+  /** 画面だけを 出す（テスト用。台本を 通さずに 報告の 画面などを 確かめる）。閉じると 消える。 */
+  openPanel(id: PanelId, mode?: string): void {
+    usePlay.setState({ panel: { id, mode } });
+    waits.panel = () => usePlay.setState({ panel: null });
+  },
   /** ことばの カードを 開く・閉じる（台本は 止めない）。 */
   openWord(id: string): void {
     usePlay.setState({ wordCard: id });

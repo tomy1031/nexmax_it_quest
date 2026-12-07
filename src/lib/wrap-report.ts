@@ -1,0 +1,88 @@
+/**
+ * 章の おわりの 報告の 判定（決まりで 見る。計算だけ。docs/design/06_報告と復習.md）。
+ * AI で 見る ときも、失敗したり キーが 無い ときは ここに 切りかえる（src/lib/ai/decisions.ts）。
+ */
+import type { WrapItem, WrapReportData } from "@/content/schema";
+
+export type WrapItemId = WrapItem["id"];
+export type WrapStatus = "ok" | "partial" | "missing";
+
+export interface WrapJudgeResult {
+  items: Record<WrapItemId, WrapStatus>;
+  /** 文の 終わりが です・ます で そろって いるか。 */
+  polite: boolean;
+  passed: boolean;
+  source: "ai" | "rule";
+}
+
+export type WrapTexts = Record<WrapItemId, string>;
+
+export const WRAP_ITEM_IDS: readonly WrapItemId[] = ["result", "reason", "next"];
+export const WRAP_ONE_MAX = 160;
+export const WRAP_THREE_MAX = 120;
+
+const strip = (s: string) => s.replace(/\s+/g, "");
+
+/** 1文の 報告: 組ごとに どれか 1つの ことばが 入って いる 組が need 以上なら 合格。4字より 短いと 不合格。 */
+export function judgeWrapOne(text: string, keywords: string[][], need: number): boolean {
+  const s = strip(text);
+  if ([...s].length < 4) return false;
+  const hit = keywords.filter((group) => group.some((w) => s.includes(w))).length;
+  return hit >= need;
+}
+
+/** 文の 終わりが「ます。」（「ました」ではない）か。 */
+function endsWithMasu(text: string): boolean {
+  return /ます[。！]?$/.test(strip(text));
+}
+
+/** 3文の 項目ごとの 判定。 */
+export function judgeWrapItems(
+  texts: WrapTexts,
+  items: readonly WrapItem[],
+): Record<WrapItemId, WrapStatus> {
+  const out: Record<WrapItemId, WrapStatus> = {
+    result: "missing",
+    reason: "missing",
+    next: "missing",
+  };
+  for (const item of items) {
+    const s = strip(texts[item.id] ?? "");
+    if (!s) {
+      out[item.id] = "missing";
+    } else if (item.keywords.some((w) => s.includes(w))) {
+      out[item.id] = "ok";
+    } else if (item.id === "next" && endsWithMasu(s)) {
+      out[item.id] = "ok";
+    } else {
+      out[item.id] = "partial";
+    }
+  }
+  return out;
+}
+
+const POLITE_END = /(です|ます|ました|でした|ません|ましょう|ください)[ねよ]?$/;
+
+/** ていねいさ: 3つの 文を「。！？」で 切り、空でない 文が 全部 です・ます などで 終われば 合格。 */
+export function judgeWrapPolite(texts: WrapTexts): boolean {
+  const sentences = WRAP_ITEM_IDS.flatMap((id) =>
+    strip(texts[id] ?? "").split(/[。！？!?]/),
+  ).filter((x) => x.length > 0);
+  if (sentences.length === 0) return false;
+  return sentences.every((x) => POLITE_END.test(x));
+}
+
+/** 合格の 決まり: missing が 1つも 無く、ていねい。 */
+export function wrapPassed(items: Record<WrapItemId, WrapStatus>, polite: boolean): boolean {
+  return polite && WRAP_ITEM_IDS.every((id) => items[id] !== "missing");
+}
+
+/** 3文の 報告を 決まりで 見る。 */
+export function judgeWrapRule(
+  texts: WrapTexts,
+  report: Pick<WrapReportData, "three">,
+): WrapJudgeResult {
+  const items = judgeWrapItems(texts, report.three);
+  const polite = judgeWrapPolite(texts);
+  return { items, polite, passed: wrapPassed(items, polite), source: "rule" };
+}

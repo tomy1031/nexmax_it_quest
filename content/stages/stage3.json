@@ -230,6 +230,8 @@
           "title": "Aobaの 採用ページ（聞いた こと）",
           "text": "%heard%"
         },
+        { "t": "say", "who": "hendy", "text": "ミーティングの 結果を、チームに 報告しましょう。" },
+        { "t": "panel", "id": "wrap-report", "mode": "stage3-meeting" },
         {
           "t": "say",
           "who": "hendy",
