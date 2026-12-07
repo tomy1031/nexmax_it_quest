@@ -4,6 +4,7 @@ import { t } from "@/lib/t";
 import { playActions, usePlay } from "@/stages/play-store";
 import { questEvents } from "@/stages/events";
 import { player } from "@/three/player";
+import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { IconBulb, IconCheck, IconClose, IconMenu } from "@/ui/icons";
 import { Menu } from "@/ui/hud/Menu";
@@ -13,6 +14,7 @@ import { MemoBox } from "@/ui/hud/MemoPanel";
 import { Dialogue } from "@/ui/hud/Dialogue";
 import { TipCard } from "@/ui/hud/TipCard";
 import { WordCard } from "@/ui/hud/WordCard";
+import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
 import { WordCheck } from "@/ui/hud/WordCheck";
 
@@ -74,6 +76,7 @@ export function Hud() {
       <WordPreview />
       <WordCheck />
       {menu && <Menu onClose={() => setMenu(false)} />}
+      <WordHelp />
       {/* ことばの カードは、メニュー・パネル・豆知識の 上にも 出す */}
       <WordCard />
     </div>
@@ -221,12 +224,12 @@ function HintBubble() {
   return (
     <div className="pop absolute bottom-6 left-4 flex items-end gap-2" key={level}>
       <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
-      <div className="glass-light text-ink max-w-sm rounded-[24px] rounded-bl-sm px-4 py-3 text-lg font-bold">
+      <div className="glass-light text-ink pointer-events-auto max-w-sm rounded-[24px] rounded-bl-sm px-4 py-3 text-lg font-bold">
         <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
           <IconBulb className="h-3.5 w-3.5" />
           <RubyText text={t("hud.hint")} />
         </span>
-        <RubyText text={hint} />
+        <GlossText text={hint} />
       </div>
     </div>
   );

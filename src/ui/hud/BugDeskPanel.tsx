@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { BugTask } from "@/content/schema";
 import { t } from "@/lib/t";
 import type { BugReportDraft } from "@/stages/stage2/tester-store";
+import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -135,10 +136,10 @@ export function BugDeskPanel({
                   🐞 <RubyText text={task.screen} />
                 </h2>
                 <p className="text-cocoa text-sm leading-relaxed font-bold">
-                  <RubyText text={task.about} />
+                  <GlossText text={task.about} />
                 </p>
                 <p className="text-ink/85 mt-0.5 text-xs leading-relaxed font-bold">
-                  <RubyText text={t("tester.usageLabel")} /> <RubyText text={task.usage} />
+                  <RubyText text={t("tester.usageLabel")} /> <GlossText text={task.usage} />
                 </p>
               </div>
               <div className="flex shrink-0 gap-1.5">
@@ -166,7 +167,7 @@ export function BugDeskPanel({
                 className="rounded-xl border-2 border-[#e6c46a] bg-[#fff8dc] px-3 py-2 text-sm leading-relaxed font-bold"
                 data-testid="bug-hint-box"
               >
-                <RubyText text={task.hint} />
+                <GlossText text={task.hint} />
               </div>
             )}
 

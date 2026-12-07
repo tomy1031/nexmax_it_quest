@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay, type MemoItem } from "@/stages/play-store";
+import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -26,7 +27,7 @@ function MemoRow({ m, open, onToggle }: { m: MemoItem; open: boolean; onToggle: 
       </button>
       {open && (
         <p className="text-cocoa px-3 pb-2 text-[15px] leading-relaxed font-bold">
-          <RubyText text={m.text} />
+          <GlossText text={m.text} />
         </p>
       )}
     </li>
