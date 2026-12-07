@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { dialogueNext } from "@/lib/dialogue-back";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { playActions, usePlay } from "@/stages/play-store";
@@ -37,7 +38,8 @@ export function Hud() {
         const tag = (e.target as HTMLElement | null)?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
         e.preventDefault();
-        playActions.advance();
+        if (line) dialogueNext();
+        else playActions.advance();
       }
     };
     window.addEventListener("keydown", onKey);
