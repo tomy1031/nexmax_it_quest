@@ -5,6 +5,7 @@ import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
 import { WORDS } from "@/lib/words";
 import { questEvents } from "@/stages/events";
+import { lockExempt, mustStopAt } from "@/stages/lock-gate";
 import { initialPlay, usePlay, waits } from "@/stages/play-store";
 import { useLayout } from "@/three/layout";
 import { placePlayer, player } from "@/three/player";
@@ -124,6 +125,17 @@ export class StageRunner {
     while (index < stage.sections.length && !this.stopped) {
       const section = stage.sections[index]!;
       try {
+        // 入口の 確認: 先生の「今日は ここまで」より 後ろの 場面なら、開くまで 待つ（docs/design/05_先生の画面.md §4）
+        // 止めない 人（管理者・ログインして いない 人）は 待たずに すぐ 入る
+        const ids = stage.sections.map((s) => s.id);
+        if (!lockExempt() && (await mustStopAt(stage.id, ids, section.id))) {
+          this.check();
+          usePlay.setState({ lock: { stageId: stage.id, sectionId: section.id, sectionIds: ids } });
+          await this.waitFor("lock");
+          this.check();
+          usePlay.setState({ lock: null });
+        }
+        this.check();
         await this.enterSection(section, section.chapter !== lastChapter);
         lastChapter = section.chapter;
         await this.runBeats(section.beats);

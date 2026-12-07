@@ -1,0 +1,34 @@
+import { isDevTools } from "@/lib/env";
+import type { ClassRow, ProgressPayload } from "@/lib/progress-rules";
+
+/**
+ * にせの DB（e2e の テスト・開発の 道具だけ。isDevTools の ときだけ 見る）。
+ * src/lib/classmates.ts の __fakeClassmates と 同じ 書き方。あれば 本物の DB の 代わりに 使う。
+ * - rows: 学生の 端末が 送った 行が 足されて いく（テストが 見る）
+ * - classRows: 先生の 画面が 読む クラスの 行（itquest_class_progress の 代わり）
+ * - openUntil: 「今日は ここまで」（itquest_settings.open_until の 代わり。テストが 書きかえて よい）
+ * - admin: true なら 管理者として あつかう（ログイン しなくても 管理者の 画面が 開く）
+ */
+export interface FakeProgress {
+  rows: (ProgressPayload & { profile_id: string })[];
+  classRows?: ClassRow[];
+  openUntil?: Record<string, unknown>;
+  admin?: boolean;
+}
+
+declare global {
+  interface Window {
+    __fakeProgress?: FakeProgress;
+  }
+}
+
+export function fakeProgress(): FakeProgress | null {
+  if (!isDevTools || typeof window === "undefined") return null;
+  const f = window.__fakeProgress;
+  if (!f || typeof f !== "object") return null;
+  f.rows ??= [];
+  return f;
+}
+
+/** にせの 学生の id（ログイン しない テストで 送る 行に 入れる）。 */
+export const FAKE_PROFILE_ID = "00000000-0000-4000-8000-000000000001";

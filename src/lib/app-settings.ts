@@ -3,6 +3,8 @@ import { supabaseClient } from "@/lib/auth";
 import { setRuntimeReadings } from "@/lib/furigana-index";
 import { t } from "@/lib/t";
 import { validateAppSettings, type AppSettings } from "@/lib/app-settings-rules";
+import { fakeProgress } from "@/lib/progress-fake";
+import { cleanOpenUntil } from "@/lib/progress-rules";
 
 export { validateAppSettings, type AppSettings };
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
@@ -21,9 +23,16 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   teacherReading: t("default.teacherReading"),
 };
 
-export const useAppSettings = create<AppSettings & { loaded: boolean }>(() => ({
+export const useAppSettings = create<
+  AppSettings & {
+    loaded: boolean;
+    /** 「今日は ここまで」（ステージ id → 場面 id）。まだ 読めて いない ときは null。 */
+    openUntil: Record<string, string> | null;
+  }
+>(() => ({
   ...DEFAULT_APP_SETTINGS,
   loaded: false,
+  openUntil: null,
 }));
 
 const TABLE = "itquest_settings";
@@ -31,23 +40,87 @@ const TABLE = "itquest_settings";
 interface Row {
   teacher_name: string;
   teacher_reading: string;
+  open_until?: unknown;
 }
 
+const readRows = (select: string, signal?: AbortSignal) =>
+  fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=${select}&id=eq.true`, {
+    headers: { apikey: SUPABASE_ANON_KEY },
+    signal,
+  });
+
 export async function loadAppSettings(): Promise<void> {
+  const fake = fakeProgress();
+  if (fake) useAppSettings.setState({ openUntil: cleanOpenUntil(fake.openUntil) });
   if (!isSupabaseConfigured) return;
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/${TABLE}?select=teacher_name,teacher_reading&id=eq.true`,
-      { headers: { apikey: SUPABASE_ANON_KEY } },
-    );
+    // 列 open_until が まだ DB に 無い ときは 400 が 返る。そのときは 今までの 列だけで 読み直す
+    // （先生の 名前まで 読めなく ならないように。supabase/migrations/20261207000000_itquest_progress.sql）
+    let res = await readRows("teacher_name,teacher_reading,open_until");
+    if (!res.ok) res = await readRows("teacher_name,teacher_reading");
     if (!res.ok) return;
     const rows = (await res.json()) as Row[];
     const row = rows[0];
     if (!row) return;
+    if (!fake && "open_until" in row)
+      useAppSettings.setState({ openUntil: cleanOpenUntil(row.open_until) });
     const next = { teacherName: row.teacher_name, teacherReading: row.teacher_reading };
     if (validateAppSettings(next) === null) useAppSettings.setState({ ...next, loaded: true });
   } catch {
     // 読めないときは はじめの値のまま
+  }
+}
+
+/**
+ * 「今日は ここまで」だけを 読み直す（場面に 入る たび。軽い GET）。timeoutMs で あきらめる。
+ * 読めた ときは その 値、読めない ときは 前に 読んだ 値（一度も 読めて いなければ null＝止めない）。
+ */
+export async function fetchOpenUntil(timeoutMs = 2000): Promise<Record<string, string> | null> {
+  const fake = fakeProgress();
+  if (fake) {
+    const v = cleanOpenUntil(fake.openUntil);
+    useAppSettings.setState({ openUntil: v });
+    return v;
+  }
+  if (!isSupabaseConfigured) return null;
+  const ctl = new AbortController();
+  const timer = window.setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const res = await readRows("open_until", ctl.signal);
+    if (!res.ok) return useAppSettings.getState().openUntil;
+    const rows = (await res.json()) as Row[];
+    const v = cleanOpenUntil(rows[0]?.open_until);
+    useAppSettings.setState({ openUntil: v });
+    return v;
+  } catch {
+    return useAppSettings.getState().openUntil;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+/** 「今日は ここまで」を 保存する（管理者だけ。DB の 行の 権限で 止まる）。 */
+export async function saveOpenUntil(v: Record<string, string>): Promise<SaveResult> {
+  const value = cleanOpenUntil(v);
+  const fake = fakeProgress();
+  if (fake) {
+    fake.openUntil = value;
+    useAppSettings.setState({ openUntil: value });
+    return { ok: true };
+  }
+  try {
+    const supabase = await supabaseClient();
+    const { data, error } = await supabase
+      .from(TABLE)
+      .update({ open_until: value })
+      .eq("id", true)
+      .select("id");
+    if (error) return { ok: false, reason: error.code === "PGRST301" ? "denied" : "network" };
+    if (!data || data.length === 0) return { ok: false, reason: "denied" };
+    useAppSettings.setState({ openUntil: value });
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: "network" };
   }
 }
 

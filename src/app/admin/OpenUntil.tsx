@@ -1,0 +1,107 @@
+import { useEffect, useState } from "react";
+import { ADMIN_STAGES } from "@/app/admin/stages";
+import { fetchOpenUntil, saveOpenUntil, useAppSettings, type SaveResult } from "@/lib/app-settings";
+import { t, type UiKey } from "@/lib/t";
+import { RubyText } from "@/ui/RubyText";
+
+/**
+ * 今日は ここまで（docs/design/05_先生の画面.md §4）。ステージごとに「ここまで」の 場面を 選ぶ。
+ * 保存は itquest_settings.open_until（{ "stage1": "s08-platform" }。選んで いない ステージは キーを 入れない）。
+ */
+export function OpenUntil() {
+  // 画面を 開いた ときに 新しい 値を 読んでから、選ぶ 所を 出す
+  const [initial, setInitial] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void fetchOpenUntil(4000).then((v) => {
+      if (alive) setInitial(v ?? useAppSettings.getState().openUntil ?? {});
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!initial) return null;
+  return <OpenUntilForm initial={initial} />;
+}
+
+function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
+  const [value, setValue] = useState<Record<string, string>>(initial);
+  const [state, setState] = useState<"idle" | "saving" | SaveResult>("idle");
+
+  const pick = (stageId: string, sectionId: string) => {
+    setState("idle");
+    setValue((v) => {
+      const next = { ...v };
+      if (sectionId) next[stageId] = sectionId;
+      else delete next[stageId];
+      return next;
+    });
+  };
+
+  const save = async () => {
+    setState("saving");
+    setState(await saveOpenUntil(value));
+  };
+
+  const message: UiKey | null =
+    state === "idle" || state === "saving"
+      ? null
+      : state.ok
+        ? "admin.saved"
+        : state.reason === "denied"
+          ? "admin.errDenied"
+          : "admin.errNetwork";
+
+  return (
+    <section
+      className="glass text-ink flex flex-col gap-4 rounded-[24px] p-5"
+      data-testid="admin-lock"
+    >
+      <h2 className="text-xl font-extrabold">
+        <RubyText text={t("admin.lockTitle")} />
+      </h2>
+      <p className="text-cocoa font-bold">
+        <RubyText text={t("admin.lockHelp")} />
+      </p>
+      {ADMIN_STAGES.map((st) => (
+        <label key={st.id} className="flex flex-col gap-1">
+          <span className="font-bold">
+            <RubyText text={`${t("admin.classStageN", { n: st.no })}  ${st.title}`} />
+          </span>
+          <select
+            className="input py-2"
+            value={value[st.id] ?? ""}
+            onChange={(e) => pick(st.id, e.target.value)}
+            data-testid={`admin-lock-${st.id}`}
+          >
+            <option value="">{t("admin.lockNone")}</option>
+            {st.sections.map((s, i) => (
+              <option key={s.id} value={s.id}>
+                {`${i + 1}. ${s.title}`}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={state === "saving"}
+          onClick={() => void save()}
+          data-testid="admin-lock-save"
+        >
+          <RubyText text={state === "saving" ? t("admin.saving") : t("admin.save")} />
+        </button>
+        {message && (
+          <span
+            className={`font-extrabold ${message === "admin.saved" ? "text-[#157a4e]" : "text-[#c43a4b]"}`}
+            data-testid="admin-lock-message"
+          >
+            <RubyText text={t(message)} />
+          </span>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -67,7 +67,14 @@ begin
   if tg_op = 'INSERT' then
     new.started_at := now();
   else
-    new.started_at := old.started_at;
+    -- アプリが started_at を 送ったら（値は null）「場面に 入りなおした」。始めた 時を いまに する（src/lib/progress.ts）。
+    -- upsert では excluded.started_at が 上の INSERT の 分で now() に なって 届くので、「old と ちがう か」で 見る。
+    -- 送って いなければ old の まま。端末の 時計の 値は 使わない（どの 値が 来ても now() に する）。
+    if new.started_at is distinct from old.started_at then
+      new.started_at := now();
+    else
+      new.started_at := old.started_at;
+    end if;
     -- 一度 終えた 場面を やり直しても、終えた 時は 消さない
     if old.finished_at is not null and new.finished_at is null then
       new.finished_at := old.finished_at;

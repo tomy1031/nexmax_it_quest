@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { playSfx } from "@/lib/audio";
+import { reportWordCheck } from "@/lib/progress";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { buildOptions } from "@/lib/word-check";
@@ -84,6 +85,8 @@ function CheckCard({ ids }: { ids: string[] }) {
   };
 
   const next = () => {
+    // さいごの 問題の あと: 結果を 先生の 画面へ 知らせる（src/lib/progress.ts）
+    if (index + 1 === total) reportWordCheck(okCount, total);
     setPicked(null);
     setIndex((i) => i + 1);
   };

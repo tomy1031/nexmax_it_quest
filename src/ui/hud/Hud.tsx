@@ -18,6 +18,7 @@ import { WordCard } from "@/ui/hud/WordCard";
 import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
 import { WordCheck } from "@/ui/hud/WordCheck";
+import { LockScreen } from "@/ui/hud/LockScreen";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -77,6 +78,7 @@ export function Hud() {
       <Panels />
       <WordPreview />
       <WordCheck />
+      <LockScreen />
       {menu && <Menu onClose={() => setMenu(false)} />}
       <WordHelp />
       {/* ことばの カードは、メニュー・パネル・豆知識の 上にも 出す */}

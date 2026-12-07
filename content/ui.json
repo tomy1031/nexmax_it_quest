@@ -195,6 +195,7 @@
     "admin.classTitle": "クラスの 進み具合",
     "admin.classHelp": "学校と 期生を 選ぶと、学生が どこまで 進んだかが 出ます。30秒ごとに 新しく なります。",
     "admin.classStage": "ステージ",
+    "admin.classStageN": "ステージ%n%",
     "admin.classReload": "読み直す",
     "admin.classUpdated": "%time% に 読みました",
     "admin.classEmpty": "この クラスには、まだ 学生が いません。",
