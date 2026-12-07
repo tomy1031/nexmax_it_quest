@@ -129,6 +129,7 @@ export class StageRunner {
         await this.runBeats(section.beats);
         // 台本に word-check が なければ、場面の 終わりに 出す
         await this.wordCheck();
+        useGame.getState().finishSection(stage.id, section.id);
         index += 1;
       } catch (e) {
         if (e instanceof Jump) {
@@ -435,6 +436,8 @@ export class StageRunner {
         await this.wordCheck();
         return;
       case "end": {
+        // さいごの 場面は、修了証を 見ずに やめても「終えた」に する
+        if (this.section) useGame.getState().finishSection(this.opts.stage.id, this.section.id);
         useGame.getState().clearStage(this.opts.stage.id);
         usePlay.setState({ ended: true });
         this.opts.onEnd?.();

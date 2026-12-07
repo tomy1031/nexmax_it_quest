@@ -1,0 +1,114 @@
+{
+  "$comment": "章の おわりの 報告（docs/design/06_報告と復習.md）。学生が 自分で 書く（選択式に しない）。context は AI に わたす 説明（学生には 出さない。英語）。keywords は 1文の 報告と、AI を 使わない ときの 判定に 使う。答えの 文は 置かない（文の 形だけ）。",
+  "reports": [
+    {
+      "id": "stage2-day",
+      "who": "hendy",
+      "title": "今日の 仕事の 報告",
+      "ask": "今日 した 仕事を、ヘンディさんに 報告しましょう。",
+      "context": "The learner is a new employee at a Japanese software company. Today they worked as a software tester: they tested web screens, found bugs, wrote bug reports and reported them orally to their senior colleague Hendy. Now they write a short end-of-day report to Hendy in the company chat.",
+      "one": {
+        "help": "今日 何を したかを、1つの 文で 書きましょう。",
+        "frame": "〜を 〜しました。",
+        "keywords": [
+          ["バグ", "ばぐ", "テスト", "てすと", "画面"],
+          ["報告", "ほうこく", "見つけ", "みつけ", "テストし", "書き", "かき"]
+        ],
+        "need": 1,
+        "miss": "まだ 足りません。今日 した 仕事（テスト・バグの 報告）を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "結論",
+          "help": "今日 何を しましたか。先に 結果を 書きましょう。",
+          "frame": "〜を 〜しました。",
+          "keywords": ["バグ", "テスト", "報告", "見つけ", "画面"]
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして バグだと 思いましたか。",
+          "frame": "〜からです。",
+          "keywords": ["から", "ので", "ため"]
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "この あと、何を しますか。",
+          "frame": "次は、〜します。",
+          "keywords": ["次", "つぎ", "明日", "あした", "これから", "あと"]
+        }
+      ],
+      "reply": {
+        "one": ["報告、ありがとうございます。", "今日の 仕事が よく 分かりました。"],
+        "three": [
+          "結論から 書けて いますね。",
+          "とても 読みやすい 報告です。ありがとうございます。"
+        ]
+      }
+    },
+    {
+      "id": "stage3-meeting",
+      "who": "hendy",
+      "title": "ミーティングの 報告",
+      "ask": "ミーティングの 結果を、チームに 報告しましょう。",
+      "note": "ミーティングに 出て いない 人も 読みます。",
+      "memo": "aoba-heard",
+      "context": "The learner is a new employee at a Japanese software company. Their team just had a 30-minute kickoff meeting with President Yamamoto of Aoba (a matcha cafe company), the client. The team will build a recruiting web page for Aoba's new store. In the meeting they asked about things like the purpose of the page, the jobs (tea ceremony teacher, store manager), requirements to apply, start month, salary, budget (500,000 yen) and deadline (end of June). Now the learner writes a short report of the meeting to teammates in the company chat.",
+      "one": {
+        "help": "だれと 何を したかを、1つの 文で 書きましょう。",
+        "frame": "〜と 〜を しました。",
+        "keywords": [
+          ["山本", "社長", "Aoba", "あおば", "お客"],
+          ["ミーティング", "会議", "聞き", "聞い", "質問", "話し"]
+        ],
+        "need": 1,
+        "miss": "まだ 足りません。だれと ミーティングを したかを 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "結論",
+          "help": "ミーティングで、何が 分かりましたか。1つ 書きましょう。",
+          "frame": "〜は 〜です。",
+          "keywords": [
+            "予算",
+            "納期",
+            "6月",
+            "50万",
+            "8月",
+            "給料",
+            "条件",
+            "目的",
+            "応募",
+            "店長",
+            "茶道",
+            "ページ"
+          ]
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "Aobaは、どうして 採用ページを 作りますか。",
+          "frame": "〜からです。",
+          "keywords": ["から", "ので", "ため"]
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "チームは、この あと 何を しますか。",
+          "frame": "次は、〜します。",
+          "keywords": ["次", "つぎ", "明日", "あした", "これから", "あと"]
+        }
+      ],
+      "reply": {
+        "one": ["報告、ありがとうございます。", "チームの みんなに 伝わりました。"],
+        "three": [
+          "結論・理由・次に する こと が そろって いますね。",
+          "出て いない 人にも よく 伝わる 報告です。"
+        ]
+      }
+    }
+  ]
+}

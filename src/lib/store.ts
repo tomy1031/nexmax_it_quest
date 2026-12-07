@@ -212,7 +212,16 @@ export interface StageProgress {
   section?: string;
   cleared?: boolean;
   clearedAt?: string;
-  /** 修了証の名前の横に出す日付（クリアした日）。 */
+  /** 一度でも 終えた 場面（id）。「はじめから」でも 消さない（復習の 一覧の 印。docs/design/06_報告と復習.md）。 */
+  done?: string[];
+}
+
+/** 章の おわりの 報告（docs/design/06_報告と復習.md）。合格した 文を 端末に 残す（DB には 送らない）。 */
+export interface WrapReport {
+  /** one = 1文で 報告した。three = 3文（結論・理由・次に する こと）で 報告した。 */
+  mode: "one" | "three";
+  text: string;
+  at: string;
 }
 
 /**
@@ -245,6 +254,8 @@ interface PersistedState {
   passStart?: string;
   /** ことばノート（content/words.json の id → 記録）。「最初から」でも 消さない。 */
   words: Record<string, WordNote>;
+  /** 章の おわりの 報告（content/reports.json の id → 合格した 文）。「最初から」でも 消さない。 */
+  wrapReports: Record<string, WrapReport>;
 }
 
 interface GameState extends PersistedState {
@@ -253,6 +264,10 @@ interface GameState extends PersistedState {
   setSection: (stageId: string, section: string) => void;
   clearStage: (stageId: string) => void;
   resetStage: (stageId: string) => void;
+  /** 場面を 終えた（台本と ことば チェックが 終わった）。 */
+  finishSection: (stageId: string, sectionId: string) => void;
+  /** 章の おわりの 報告に 合格した。3文で 合格した 記録は、1文の 記録で 上書きしない。 */
+  setWrapReport: (id: string, mode: WrapReport["mode"], text: string) => void;
   /** 最初の場面から始めるとき、前に遊んだときの 持ち物・残高・定期券の日・報告を消す。 */
   resetRun: () => void;
   give: (item: string) => void;
@@ -284,6 +299,7 @@ export const useGame = create<GameState>()(
       tipsSeen: [],
       reportText: "",
       words: {},
+      wrapReports: {},
       meetWord: (id, level) =>
         set((s) => {
           const old = s.words[id];
@@ -356,6 +372,24 @@ export const useGame = create<GameState>()(
         set((s) => ({
           stages: { ...s.stages, [stageId]: { ...s.stages[stageId], section: undefined } },
         })),
+      finishSection: (stageId, sectionId) =>
+        set((s) => {
+          const cur = s.stages[stageId];
+          if (cur?.done?.includes(sectionId)) return s;
+          return {
+            stages: { ...s.stages, [stageId]: { ...cur, done: [...(cur?.done ?? []), sectionId] } },
+          };
+        }),
+      setWrapReport: (id, mode, text) =>
+        set((s) => {
+          if (s.wrapReports[id]?.mode === "three" && mode === "one") return s;
+          return {
+            wrapReports: {
+              ...s.wrapReports,
+              [id]: { mode, text: text.slice(0, 600), at: new Date().toISOString() },
+            },
+          };
+        }),
       resetRun: () =>
         set({ inventory: [], icocaBalance: 0, passStart: undefined, reportText: "", memo: "" }),
       give: (item) =>
@@ -368,7 +402,7 @@ export const useGame = create<GameState>()(
     }),
     {
       name: "nexmax-it-quest:game",
-      version: 4,
+      version: 5,
       storage: createJSONStorage(() => localStorage),
       // 版1 → 2: アバターに身長が増えた（無い人は決まった値）
       migrate: (persisted, version) => {
@@ -377,6 +411,8 @@ export const useGame = create<GameState>()(
         if (version < 3 && s?.avatar) s.avatar = { ...DEFAULT_AVATAR, ...s.avatar };
         // 版3 → 4: ことばノートが 増えた
         if (s && !s.words) s.words = {};
+        // 版4 → 5: 章の おわりの 報告が 増えた
+        if (s && !s.wrapReports) s.wrapReports = {};
         return s;
       },
       partialize: (s): PersistedState => ({
@@ -390,6 +426,7 @@ export const useGame = create<GameState>()(
         reportText: s.reportText,
         passStart: s.passStart,
         words: s.words,
+        wrapReports: s.wrapReports,
       }),
     },
   ),
