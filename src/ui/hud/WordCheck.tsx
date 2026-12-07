@@ -1,4 +1,184 @@
-/** docs/design/04_ことばと読む補助.md。中身は これから 作る。 */
+import { useMemo, useState } from "react";
+import { playSfx } from "@/lib/audio";
+import { useGame } from "@/lib/store";
+import { t } from "@/lib/t";
+import { buildOptions } from "@/lib/word-check";
+import { WORDS, wordById } from "@/lib/words";
+import { playActions, usePlay } from "@/stages/play-store";
+import { RubyText } from "@/ui/RubyText";
+import { IconCheck, IconClose } from "@/ui/icons";
+
+/**
+ * 場面の 終わりの「ことば チェック」（docs/design/04_ことばと読む補助.md §5）。
+ * やさしい 日本語と 絵を 見て、合う ことばを 3つから 選ぶ（読む 確認なので 選択式で よい）。
+ *
+ * 聞く ことば（場面の ことば ＋ 前の 場面の ★が まだの ことば 1つ）は runner が 決めて
+ * usePlay().wordCheck に id だけ 入れる。選ぶ もの（ちがう もの 2つ）は ここで、開いた ときに 1度だけ 作る
+ * （ことば ぜんぶ＝content/words.json から。src/lib/word-check.ts の buildOptions）。
+ */
 export function WordCheck() {
-  return null;
+  const ids = usePlay((s) => s.wordCheck);
+  const sectionId = usePlay((s) => s.sectionId);
+  if (!ids || ids.length === 0) return null;
+  return (
+    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-4">
+      <CheckCard key={`${sectionId}:${ids.join(",")}`} ids={ids} />
+    </div>
+  );
+}
+
+function CheckCard({ ids }: { ids: string[] }) {
+  const questions = useMemo(
+    () => ids.map((id) => ({ id, options: buildOptions(id, WORDS) })),
+    [ids],
+  );
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [okCount, setOkCount] = useState(0);
+  const total = questions.length;
+  const q = questions[index];
+
+  if (!q) {
+    const allOk = okCount === total;
+    return (
+      <div
+        className="glass pop text-ink flex w-full max-w-xl flex-col items-center gap-4 rounded-[28px] p-6 text-center"
+        data-testid="word-check-result"
+      >
+        <h3 className="text-xl font-extrabold">
+          <RubyText text={t("check.title")} />
+        </h3>
+        <p className="text-4xl font-extrabold">
+          <RubyText text={t("check.result", { ok: okCount, total })} />
+        </p>
+        <p className="text-xl leading-loose font-bold">
+          <RubyText text={t(allOk ? "check.allOk" : "check.again")} />
+        </p>
+        <button
+          type="button"
+          className="btn btn-primary min-w-48 py-3 text-xl"
+          onClick={() => playActions.closeWords()}
+          data-testid="word-check-done"
+        >
+          <RubyText text={t("hud.next")} /> ▶
+        </button>
+      </div>
+    );
+  }
+
+  const word = wordById(q.id);
+  const answered = picked !== null;
+  const ok = picked === q.id;
+
+  const choose = (id: string) => {
+    if (answered) return;
+    setPicked(id);
+    if (id === q.id) {
+      setOkCount((n) => n + 1);
+      useGame.getState().passWord(q.id);
+      playSfx("ok");
+    } else {
+      useGame.getState().noteWord(q.id);
+      playSfx("ng");
+    }
+  };
+
+  const next = () => {
+    setPicked(null);
+    setIndex((i) => i + 1);
+  };
+
+  return (
+    <div
+      className="glass pop text-ink flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[28px] px-6 py-5"
+      data-testid="word-check"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white shadow-xs">
+          <RubyText text={t("check.title")} />
+        </span>
+        <span className="text-cocoa text-sm font-extrabold" data-testid="word-check-count">
+          {t("check.count", { n: index + 1, total })}
+        </span>
+      </div>
+      <p className="text-center text-lg font-extrabold">
+        <RubyText text={t("check.ask")} />
+      </p>
+      <div className="cream-box flex items-center gap-4 rounded-3xl px-4 py-3">
+        <span className="shrink-0 text-5xl" aria-hidden>
+          {word?.icon}
+        </span>
+        <p className="text-xl leading-loose font-extrabold" data-testid="word-check-easy">
+          <RubyText text={word?.easy ?? ""} />
+        </p>
+      </div>
+      <div className="flex flex-col gap-2">
+        {q.options.map((id) => {
+          const w = wordById(id);
+          const isAnswer = id === q.id;
+          const isPicked = id === picked;
+          // 答えたあと: 正しい ものは 緑、まちがえて 選んだ ものは 赤（どちらも 白い 字）
+          const color = !answered
+            ? "btn-ghost"
+            : isAnswer
+              ? "border-[#18825a] bg-[#1f9b6c] text-white shadow-[0_4px_0_#136848]"
+              : isPicked
+                ? "border-[#b83a4b] bg-[#d94f61] text-white shadow-[0_4px_0_#9c2f3e]"
+                : "btn-ghost opacity-80";
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`btn ${color} justify-between py-1.5 text-2xl`}
+              onClick={() => choose(id)}
+              aria-disabled={answered}
+              data-testid={`word-check-option-${id}`}
+              data-state={answered ? (isAnswer ? "answer" : isPicked ? "wrong" : "") : ""}
+            >
+              <span className="flex-1 text-center leading-loose">
+                <RubyText text={w?.word ?? id} />
+              </span>
+              {answered && isAnswer && <IconCheck className="h-7 w-7 shrink-0" />}
+              {answered && isPicked && !isAnswer && <IconClose className="h-6 w-6 shrink-0" />}
+            </button>
+          );
+        })}
+      </div>
+      {answered && (
+        <div
+          className={`pop flex items-center gap-3 rounded-[22px] border-4 px-4 py-2 ${ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
+          data-testid="word-check-verdict"
+          data-ok={ok}
+        >
+          <span
+            className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-white ${ok ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
+          >
+            {ok ? <IconCheck className="h-7 w-7" /> : <IconClose className="h-6 w-6" />}
+          </span>
+          <span className="flex flex-col">
+            <span className="text-lg font-extrabold">
+              <RubyText text={t(ok ? "hud.correct" : "hud.wrong")} />
+            </span>
+            <span className="text-base leading-loose font-bold">
+              <RubyText
+                text={ok ? t("check.okNext") : t("check.wrongNext", { word: word?.word ?? "" })}
+              />
+            </span>
+          </span>
+        </div>
+      )}
+      {answered && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            className="btn btn-primary min-w-40 py-2 text-xl"
+            onClick={next}
+            data-testid="word-check-next"
+          >
+            <RubyText text={t("hud.next")} /> ▶
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }

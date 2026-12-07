@@ -115,6 +115,7 @@ type BeatShape =
   | { t: "wear"; outfit: "suit" | "casual" | "kigurumi" | "pajama" }
   | { t: "pose"; pose: "bow" | "sit" | "stand"; anchor?: string }
   | { t: "dream"; image?: string; items: { text: string; icon: string; x?: number; y?: number }[] }
+  | { t: "word-check" }
   | { t: "end" };
 
 export const beat: z.ZodType<BeatShape> = z.lazy(() =>
@@ -195,6 +196,8 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
         )
         .min(1),
     }),
+    /** 場面の「ことば チェック」を ここで 出す（書かなければ 場面の 終わりに 出る）。 */
+    z.object({ t: z.literal("word-check") }),
     z.object({ t: z.literal("end") }),
   ]),
 );

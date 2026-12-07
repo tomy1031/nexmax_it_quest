@@ -1719,6 +1719,7 @@
           "t": "todo-done",
           "id": "ceremony"
         },
+        { "t": "word-check" },
         {
           "t": "say",
           "who": "nexmax",

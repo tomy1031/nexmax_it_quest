@@ -235,6 +235,7 @@
           "who": "hendy",
           "text": "次は、聞いた ことを 整理して、ページの 形を 考えます。"
         },
+        { "t": "word-check" },
         { "t": "say", "who": "nexmax", "pose": "cheer", "text": "ステージ3 クリアです！" },
         { "t": "end" },
         { "t": "panel", "id": "certificate" }
