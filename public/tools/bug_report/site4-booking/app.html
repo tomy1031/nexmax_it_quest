@@ -1,12 +1,390 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif;color:#1f2937;background:#fff}
-header{padding:14px 22px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center}main{padding:22px}
-.card{border:1px solid #e5e7eb;border-radius:14px;padding:18px}button{font:inherit;cursor:pointer}.btn{border:0;border-radius:9px;padding:10px 14px;background:#111827;color:white;font-weight:700}
-input,select{font:inherit;padding:10px;border:1px solid #cfd5df;border-radius:9px}.muted{color:#667085}
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room Booking</title>
+  <style>
+    :root {
+      --brand: #1d4ed8;
+      --brand-dark: #1e40af;
+      --brand-soft: #dbeafe;
+      --brand-ink: #1e40af;
+      --brand-shadow: rgba(29, 78, 216, 0.3);
+      --ring: rgba(29, 78, 216, 0.28);
+      --ink: #14213d;
+      --muted: #56627a;
+      --line: #dde5f2;
+      --bg: #f2f6fc;
+      --bar-bg: #1d4ed8;
+      --bar-ink: #ffffff;
+      --bar-line: rgba(255, 255, 255, 0.28);
+      --mark-bg: rgba(255, 255, 255, 0.22);
+      --chip-bg: rgba(255, 255, 255, 0.18);
+      --page-max: 1120px;
+    }
 
-.wrap{max-width:480px;margin:28px auto}label{display:block;font-weight:700;margin:14px 0}label input{display:block;width:100%;margin-top:5px}.btn{width:100%}#msg{margin-top:12px;padding:11px;background:#f8fafc;border-radius:9px}</style></head>
-<body><header><b>Room Booking</b><span><ruby>会議室<rt>かいぎしつ</rt></ruby><ruby>予約<rt>よやく</rt></ruby></span></header><main><div class="wrap card"><h2><ruby>会議室<rt>かいぎしつ</rt></ruby>を<ruby>予約<rt>よやく</rt></ruby>する</h2>
-<label><ruby>開始日<rt>かいしび</rt></ruby><input id="start" type="date"></label><label><ruby>終了日<rt>しゅうりょうび</rt></ruby><input id="end" type="date"></label>
-<button id="book" class="btn"><ruby>予約<rt>よやく</rt></ruby>する</button><div id="msg"><ruby>日付<rt>ひづけ</rt></ruby>を <ruby>入<rt>い</rt></ruby>れてください。</div></div></main><script>
+    /* ---------- base ---------- */
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      font-size: 16px;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    h1, h2, h3, p {
+      margin: 0;
+    }
+    rt {
+      font-size: 0.55em;
+      font-weight: 600;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+    input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    .muted {
+      color: var(--muted);
+    }
+
+    /* ---------- top bar ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 60px;
+      padding: 8px 24px;
+      background: var(--bar-bg);
+      color: var(--bar-ink);
+      border-bottom: 1px solid var(--bar-line);
+      box-shadow: 0 1px 8px rgba(16, 24, 40, 0.06);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      letter-spacing: 0.01em;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--mark-bg);
+      font-size: 20px;
+      box-shadow: 0 2px 6px rgba(16, 24, 40, 0.18);
+    }
+    .crumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 16px;
+      border-left: 1px solid var(--bar-line);
+      font-weight: 700;
+    }
+    .crumbs .root {
+      font-weight: 500;
+      opacity: 0.75;
+    }
+    .crumbs .sep {
+      opacity: 0.5;
+    }
+    .chip {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 14px 4px 4px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      font-weight: 600;
+      cursor: default;
+    }
+    .chip-avatar {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      font-size: 18px;
+    }
+
+    /* ---------- page ---------- */
+    .page {
+      flex: 1;
+      width: 100%;
+      max-width: var(--page-max);
+      margin: 0 auto;
+      padding: 24px 20px 32px;
+    }
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .page-head h1 {
+      font-size: 26px;
+      line-height: 1.5;
+    }
+    .page-head .sub {
+      color: var(--muted);
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 28px rgba(16, 24, 40, 0.06);
+    }
+    .card h2 {
+      font-size: 20px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-ink);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* ---------- buttons and fields ---------- */
+    .btn {
+      min-height: 46px;
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 6px var(--brand-shadow);
+      transition: background 0.15s, transform 0.05s, box-shadow 0.15s;
+    }
+    .btn:hover {
+      background: var(--brand-dark);
+      box-shadow: 0 4px 12px var(--brand-shadow);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--ring);
+      outline-offset: 2px;
+    }
+    input, select, textarea {
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1.5px solid #cdd5e0;
+      border-radius: 12px;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:hover, select:hover, textarea:hover {
+      border-color: #9aa7b8;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px var(--ring);
+      outline: none;
+    }
+    ::placeholder {
+      color: #8a94a6;
+      opacity: 1;
+    }
+
+    /* ---------- footer ---------- */
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 20px;
+      padding: 14px 24px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ---------- Room Booking ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 20px;
+      align-items: start;
+    }
+    .wrap h2 {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+    .dates {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 16px;
+    }
+    label {
+      display: block;
+      margin: 16px 0;
+      font-weight: 700;
+    }
+    label input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 52px;
+      margin-top: 6px;
+      font-weight: 400;
+    }
+    #book {
+      width: 100%;
+      min-height: 54px;
+      font-size: 18px;
+    }
+    #msg {
+      margin-top: 16px;
+      padding: 14px 16px 14px 18px;
+      border-left: 5px solid var(--brand);
+      border-radius: 12px;
+      background: #eef4ff;
+      font-weight: 600;
+    }
+
+    .room {
+      padding: 0;
+      overflow: hidden;
+    }
+    .room-photo {
+      display: grid;
+      place-items: center;
+      height: 130px;
+      font-size: 64px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.25) 0 60px, transparent 61px),
+        linear-gradient(135deg, #60a5fa, #1d4ed8);
+    }
+    .room-body {
+      padding: 18px 20px 20px;
+    }
+    .room-body h2 {
+      margin-bottom: 4px;
+    }
+    .room-body ul {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .room-body li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .room {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+      }
+      .room-photo {
+        height: auto;
+        min-height: 130px;
+      }
+    }
+    @media (max-width: 520px) {
+      .dates {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .room {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .crumbs {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">📅</span><b>Room Booking</b></div>
+    <div class="crumbs">
+      <span class="root">Home</span><span class="sep">›</span>
+      <span><ruby>会議室<rt>かいぎしつ</rt></ruby><ruby>予約<rt>よやく</rt></ruby></span>
+    </div>
+    <div class="chip"><span class="chip-avatar">🙂</span>Tester</div>
+  </header>
+
+  <main class="page">
+    <div class="layout">
+      <div class="wrap card">
+        <h2><ruby>会議室<rt>かいぎしつ</rt></ruby>を<ruby>予約<rt>よやく</rt></ruby>する</h2>
+        <span class="tag">🚪 Meeting Room A</span>
+        <div class="dates">
+          <label><ruby>開始日<rt>かいしび</rt></ruby><input id="start" type="date"></label>
+          <label><ruby>終了日<rt>しゅうりょうび</rt></ruby><input id="end" type="date"></label>
+        </div>
+        <button id="book" class="btn"><ruby>予約<rt>よやく</rt></ruby>する</button>
+        <div id="msg"><ruby>日付<rt>ひづけ</rt></ruby>を <ruby>入<rt>い</rt></ruby>れてください。</div>
+      </div>
+
+      <aside class="card room">
+        <div class="room-photo">🏢</div>
+        <div class="room-body">
+          <h2>Meeting Room A</h2>
+          <p class="muted">Osaka Office · 3F</p>
+          <ul>
+            <li><span>👥</span>8 seats</li>
+            <li><span>🖥️</span>Monitor</li>
+            <li><span>📶</span>Wi-Fi</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 Room Booking</span>
+    <span>Version 1.8.0</span>
+  </footer>
+
+  <script>
 book.onclick=()=>{if(!start.value||!end.value){msg.innerHTML='<ruby>開始日<rt>かいしび</rt></ruby>と <ruby>終了日<rt>しゅうりょうび</rt></ruby>を <ruby>入<rt>い</rt></ruby>れてください。';return;}msg.innerHTML=`${start.value} から ${end.value} までで <ruby>予約<rt>よやく</rt></ruby>しました。`;};
-</script></body></html>
+</script>
+</body>
+</html>
