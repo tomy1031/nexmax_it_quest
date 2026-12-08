@@ -18,6 +18,7 @@ import {
 } from "@/factory/street-parts";
 import { LINE, STATION } from "@/factory/signs";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
 import { Walkers, type WalkerSpec } from "@/three/Crowd";
 import { Town } from "@/stages/stage1/town";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
@@ -183,6 +184,12 @@ export function StreetScene() {
       <Interactable id="push-button" marker={[27.17, 1.45, 0.25]}>
         <PushButtonBox position={[27.18, 1.15, 0.25]} rotationY={-Math.PI / 2} waiting={waiting} />
       </Interactable>
+
+      {/* 日本の なぜ？（町の ポスト・自動販売機・その 横の 箱・青信号） */}
+      <WhySpot why="post" position={[-7.0, 0.7, 0.2]} size={[0.5, 1.2, 0.5]} />
+      <WhySpot why="jihanki" position={[7.2, 1.0, 0.1]} size={[2.1, 1.8, 0.7]} markerUp={0.15} />
+      <WhySpot why="gomibako" position={[8.75, 0.45, 0.1]} size={[0.5, 0.8, 0.5]} />
+      <WhySpot why="ao-shingo" position={[27.3, 2.85, 0.25]} size={[0.45, 0.7, 0.45]} />
 
       <MetroEntrance />
       <Ready />

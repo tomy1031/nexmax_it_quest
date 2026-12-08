@@ -189,6 +189,34 @@ test("コンビニで 昼ご飯を 最初から 最後まで 通す", async ({ p
         await page.waitForTimeout(900);
         await page.screenshot({ path: `${SHOTS}/konbini-wait-${w.replace(":", "-")}.png` });
       }
+      // 札の 字を 押す（3D の 中の ことばの 印）→ ことばの カードが 出て、ことばノートに 入る。台本は 進まない
+      if (!seen.has("word-spot")) {
+        seen.add("word-spot");
+        const spots = await page.evaluate(() =>
+          Object.keys(
+            (
+              window as unknown as { __quest: { layout: () => { targets: object } } }
+            ).__quest.layout().targets,
+          ).filter((k) => k.startsWith("word-")),
+        );
+        expect(spots.sort()).toEqual([
+          "word-atatameru",
+          "word-fukuro",
+          "word-onigiri",
+          "word-reji",
+        ]);
+        await quest(page, "emit", "click:word-onigiri");
+        await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "onigiri");
+        await page.screenshot({ path: `${SHOTS}/konbini-word-spot.png` });
+        await page.getByTestId("word-card-know").click();
+        await expect(page.getByTestId("word-card")).toHaveCount(0);
+        expect((await play(page)).waitingFor).toBe(w);
+        const saved = await page.evaluate(
+          () => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.words,
+        );
+        expect(saved.onigiri).toBeTruthy();
+        continue;
+      }
       // たなの お弁当を 押す（場面が 名前と 値段を 入れて、選んだ 合図を 出す）
       await quest(page, "emit", w === "item:chosen" ? "click:item-bento" : w);
       await page.waitForTimeout(300);

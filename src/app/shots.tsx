@@ -25,6 +25,7 @@ import { Lights } from "@/three/helpers";
 import charactersJson from "@content/characters.json";
 import { CarPanel } from "@/stages/stage1/OfficeScenes";
 import { npcLook } from "@/three/Crowd";
+import { WHY_SHOTS } from "@/app/why-shots";
 import type { AvatarConfig, HairStyle } from "@/lib/store";
 
 const PLACES = placesJson as PlacesFile;
@@ -1212,3 +1213,6 @@ SHOTS.yamamoto = {
     </group>
   ),
 };
+
+/** 日本の なぜ？の カードの 絵（src/app/why-shots.tsx）。 */
+Object.assign(SHOTS, WHY_SHOTS);

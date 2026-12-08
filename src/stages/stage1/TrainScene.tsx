@@ -7,6 +7,7 @@ import { onFx } from "@/stages/events";
 import { box, merge } from "@/factory/kit";
 import { DoorScreen, TrainInterior } from "@/factory/station-parts";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
 import { Crowd, type NpcSpec } from "@/three/Crowd";
 import { Lights, Ready, useSceneLayout } from "@/three/helpers";
 
@@ -105,6 +106,13 @@ export function TrainScene({ line, crowded }: { line: "midosuji" | "chuo"; crowd
           <Door open={doorOpen} />
         </Interactable>
       </Sway>
+      {/* 日本の なぜ？（左の かべの 優先席の 札。TrainInterior の 札と 同じ 所） */}
+      <WhySpot
+        why="yusenseki"
+        position={[-1.26, 1.95, -6.4]}
+        size={[0.08, 0.2, 0.55]}
+        markerUp={0.1}
+      />
       <Ready />
     </>
   );

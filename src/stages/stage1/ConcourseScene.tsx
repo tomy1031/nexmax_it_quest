@@ -16,6 +16,7 @@ import { Many, Prop } from "@/factory/props";
 import { Poster, PosterRow } from "@/factory/subway-parts";
 import { TicketMachine } from "@/factory/TicketMachine";
 import { Interactable } from "@/three/Interactable";
+import { WordSpot } from "@/three/WordSpot";
 import { Crowd, Walkers } from "@/three/Crowd";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect } from "@/three/layout";
@@ -307,6 +308,16 @@ export function ConcourseScene() {
           tone: "navy",
         }}
       />
+
+      {/* 看板の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
+      <WordSpot
+        word="deguchi"
+        position={[-10.15, 2.85, -5.6]}
+        size={[2.4, 0.42]}
+        rotationY={Math.PI / 2}
+      />
+      <WordSpot word="kippu" position={[2.75, 2.85, -6.55]} size={[2.5, 0.45]} />
+      <WordSpot word="kaisatsu" position={[-5, 2.8, 0.65]} size={[3.6, 0.5]} />
 
       <Interactable id="platform-stairs" approach={[-5, 4.1]} marker={[-5, 0.9, 5.6]}>
         <mesh position={[-5, -0.6, 6.27]}>

@@ -13,6 +13,7 @@ import { currentSeason, gameDate } from "@/lib/season";
 import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect } from "@/three/layout";
 
@@ -300,6 +301,14 @@ export function HomeScene() {
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       </Interactable>
+
+      {/* 日本の なぜ？（玄関の ぬいだ くつ） */}
+      <WhySpot
+        why="genkan"
+        position={[2.95, 0.08, 1.05]}
+        size={[0.28, 0.16, 0.34]}
+        markerUp={0.25}
+      />
 
       {/* 玄関の ドア（東の かべ。カメラから見える向き） */}
       <Interactable id="door" approach={[2.7, 1.4]} marker={[3.0, 2.35, 1.4]}>

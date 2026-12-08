@@ -41,6 +41,7 @@ import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { WhySpot } from "@/three/WhySpot";
+import { WordSpot } from "@/three/WordSpot";
 import { Interactable } from "@/three/Interactable";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
@@ -127,6 +128,13 @@ const BLOCKS: Rect[] = [
   // リサイクルの 箱
   { minX: 4.3, maxX: 5, minZ: 1.6, maxZ: 2.3 },
 ];
+
+/** 電子レンジの 上の かべの 札（「お弁当 温めます」）。 */
+const HEAT_SIGN: V3 = [4.96, 2.3, MICROWAVE_POS[2]];
+/** レジの 台の 上の 小さい 札（「レジ袋は 有料です」）。客の ほう（-x）を 向く。 */
+const BAG_SIGN: V3 = [COUNTER_X - 0.16, COUNTER_Y + 0.1, -0.85];
+/** おにぎり（さけ）の 名前の 札（ケースの 上の 段の いちばん 右）。 */
+const ONIGIRI_TAG: V3 = [itemPos(0)[0] + 0.15, itemPos(0)[1] - 0.1, itemPos(0)[2]];
 
 /** 電子レンジが 動く 長さ（ミリ秒）。 */
 const MICROWAVE_MS = 6000;
@@ -333,6 +341,49 @@ export function KonbiniScene() {
         }}
       />
 
+      {/* 電子レンジの 上の 札と、レジの 台の 上の 札（こい 色の 板に 白い 字） */}
+      <SmallSign
+        position={HEAT_SIGN}
+        width={0.7}
+        height={0.2}
+        text={label("konbini.sign.atatame")}
+      />
+      <mesh position={[BAG_SIGN[0] + 0.03, COUNTER_Y + 0.02, BAG_SIGN[2]]} raycast={() => null}>
+        <boxGeometry args={[0.06, 0.04, 0.2]} />
+        <meshStandardMaterial color="#c9ced6" />
+      </mesh>
+      <SmallSign position={BAG_SIGN} width={0.46} height={0.13} text={label("konbini.sign.bag")} />
+
+      {/* 札の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
+      <WordSpot
+        word="reji"
+        position={[COUNTER_X - 0.02, 2.5, CLERK_POS[2]]}
+        size={[0.7, 0.32]}
+        rotationY={-Math.PI / 2}
+        markerUp={0.1}
+      />
+      <WordSpot
+        word="atatameru"
+        position={[HEAT_SIGN[0] - 0.02, HEAT_SIGN[1], HEAT_SIGN[2]]}
+        size={[0.7, 0.2]}
+        rotationY={-Math.PI / 2}
+        markerUp={0.1}
+      />
+      <WordSpot
+        word="fukuro"
+        position={[BAG_SIGN[0] - 0.02, BAG_SIGN[1], BAG_SIGN[2]]}
+        size={[0.46, 0.13]}
+        rotationY={-Math.PI / 2}
+        markerUp={0.08}
+      />
+      <WordSpot
+        word="onigiri"
+        position={ONIGIRI_TAG}
+        size={[0.8, 0.17]}
+        rotationY={Math.PI / 2}
+        marker={[ONIGIRI_TAG[0] + 0.05, ONIGIRI_TAG[1], ONIGIRI_TAG[2] + 0.5]}
+      />
+
       {/* 冷蔵の ケースの 商品（押すと 決まる）と、名前と ねだんの 札 */}
       {KONBINI_ITEMS.map((item, i) => {
         const pos = itemPos(i);
@@ -486,6 +537,44 @@ export function KonbiniScene() {
       </Interactable>
       <Ready />
     </>
+  );
+}
+
+/** 小さい 札（こい 緑の 地に 白い 字。客の ほう＝-x を 向く）。 */
+function SmallSign({
+  position,
+  width,
+  height,
+  text,
+}: {
+  position: V3;
+  width: number;
+  height: number;
+  text: string;
+}) {
+  return (
+    <CanvasPanel
+      width={width}
+      height={height}
+      ppm={600}
+      position={position}
+      rotation={[0, -Math.PI / 2, 0]}
+      fontText={text}
+      deps={[text]}
+      draw={(ctx, w, h) => {
+        ctx.fillStyle = "#0f6f66";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#ffd23f";
+        ctx.fillRect(0, h * 0.9, w, h * 0.1);
+        if (text)
+          drawRuby(ctx, text, w / 2, h * 0.74, {
+            size: h * 0.42,
+            color: "#ffffff",
+            rubyColor: "#ffffff",
+            align: "center",
+          });
+      }}
+    />
   );
 }
 
