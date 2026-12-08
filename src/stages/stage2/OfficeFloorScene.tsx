@@ -4,8 +4,8 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, FLAT, merge } from "@/factory/kit";
-import { Prop } from "@/factory/props";
+import { box, FLAT, merge } from "@/factory/kit";
+import { Many, Prop, type Place } from "@/factory/props";
 import { LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
@@ -39,12 +39,79 @@ const MY_DESK: [number, number] = [ISLANDS[1]! + DESK_DX[1]!, FRONT_Z];
 const DOOR_A_X = 4.6;
 
 const WALK: Rect[] = [{ minX: -6.5, maxX: 6.5, minZ: -4.5, maxZ: 4.5 }];
-const BLOCKS: Rect[] = ISLANDS.flatMap((cx) => [
-  { minX: cx - 1.6, maxX: cx + 1.6, minZ: -0.8, maxZ: 0.8 },
-  // いす
-  { minX: cx - 1.6, maxX: cx + 1.6, minZ: 0.85, maxZ: 1.35 },
-  { minX: cx - 1.6, maxX: cx + 1.6, minZ: -1.35, maxZ: -0.85 },
+const BLOCKS: Rect[] = [
+  ...ISLANDS.flatMap((cx, i) => [
+    // つくえ（島の 外がわの はしに 引き出しが ある）
+    { minX: cx - (i === 0 ? 2.25 : 1.6), maxX: cx + (i === 1 ? 2.25 : 1.6), minZ: -0.8, maxZ: 0.8 },
+    // いす
+    { minX: cx - 1.6, maxX: cx + 1.6, minZ: 0.85, maxZ: 1.35 },
+    { minX: cx - 1.6, maxX: cx + 1.6, minZ: -1.35, maxZ: -0.85 },
+  ]),
+  // おくの かべ: 書類の たな・お茶の コーナー
+  { minX: -5.95, maxX: -3.45, minZ: -4.5, maxZ: -4.3 },
+  { minX: 0.85, maxX: 2.95, minZ: -4.5, maxZ: -4.0 },
+  // 右の かべ: ロッカー・分別の ごみ箱・シュレッダー・プリンター
+  { minX: 5.95, maxX: 6.5, minZ: -3.45, maxZ: 2.2 },
+  // 手前の かべ: ソファと 植木の 仕切り
+  { minX: -5.5, maxX: -2.0, minZ: 4.0, maxZ: 4.5 },
+];
+
+/** つくえ（2人が 向かい合う 机）の まん中（x）。 */
+const BENCH_X = ISLANDS.flatMap((cx) => DESK_DX.map((dx) => cx + dx));
+const HALF = Math.PI / 2;
+
+// 家具（polyfork の Office キット）。同じ 部品は Many で まとめて 置く
+const AT_BENCH: Place[] = BENCH_X.map((x) => ({ p: [x, 0, 0] }));
+const AT_SCREEN: Place[] = BENCH_X.map((x) => ({ p: [x, 0, -0.035] }));
+const AT_CHAIR: Place[] = BENCH_X.flatMap((x) => [
+  { p: [x, 0, FRONT_Z + 0.85], r: Math.PI },
+  { p: [x, 0, BACK_Z - 0.85] },
 ]);
+/** 手前の 列は ノートパソコン（自分の 席は 光る 画面が 要るので 別に 置く）。 */
+const AT_LAPTOP: Place[] = BENCH_X.filter((x) => x !== MY_DESK[0]).map((x) => ({
+  p: [x, 0.72, FRONT_Z - 0.05],
+}));
+/** おくの 列は モニターと キーボードと マウス（人は -z 側に 座る）。 */
+const AT_MONITOR: Place[] = BENCH_X.map((x) => ({ p: [x, 0, -0.15], r: Math.PI }));
+const AT_KEYBOARD: Place[] = BENCH_X.map((x) => ({ p: [x, 0.72, -0.52], r: Math.PI }));
+const AT_MOUSE: Place[] = BENCH_X.map((x) => ({ p: [x - 0.33, 0.72, -0.52], r: Math.PI }));
+const AT_PEDESTAL: Place[] = [
+  { p: [ISLANDS[0]! - 1.9, 0, 0.45], r: -HALF },
+  { p: [ISLANDS[0]! - 1.9, 0, -0.45], r: -HALF },
+  { p: [ISLANDS[1]! + 1.9, 0, 0.45], r: HALF },
+  { p: [ISLANDS[1]! + 1.9, 0, -0.45], r: HALF },
+];
+const AT_MUG: Place[] = [
+  { p: [HENDY_DESK[0] + 0.5, 0.72, HENDY_DESK[1]] },
+  { p: [BENCH_X[0]! + 0.55, 0.72, -0.45], r: 2.2 },
+  { p: [BENCH_X[3]! - 0.55, 0.72, -0.4], r: 1.0 },
+  // お茶の コーナーの 台の 上
+  { p: [1.15, 0.9, -4.55], r: 0.6 },
+  { p: [1.32, 0.9, -4.64], r: 2.4 },
+];
+const AT_PAPER: Place[] = [
+  { p: [HENDY_DESK[0] - 0.5, 0.72, 0.5], r: 0.2 },
+  { p: [BENCH_X[2]! + 0.5, 0.72, 0.5], r: -0.15 },
+  { p: [BENCH_X[1]! + 0.5, 0.72, -0.5], r: 0.3 },
+  { p: [ISLANDS[1]! + 1.9, 0.6, -0.45], r: HALF },
+];
+const AT_CUPBOARD: Place[] = [-5.5, -4.7, -3.9].map((x) => ({ p: [x, 0, -4.67] }));
+const AT_LOCKER: Place[] = [-3.2, -2.8, -2.4, -2.0].map((z) => ({ p: [6.65, 0, z], r: -HALF }));
+const AT_PLANTER: Place[] = [
+  // 窓ぎわ
+  { p: [-6.68, 0, -2.2], r: HALF },
+  { p: [-6.68, 0, 1.4], r: HALF },
+  // ソファの 横
+  { p: [-2.9, 0, 4.68], r: Math.PI },
+];
+const AT_BIN: Place[] = [{ p: [2.75, 0, -4.65] }, { p: [6.6, 0, 1.95] }];
+const AT_ART: Place[] = [
+  { p: [0.6, 0, 4.87], r: Math.PI },
+  { p: [1.4, 0, 4.87], r: Math.PI },
+  { p: [3.3, 0, -4.87] },
+  { p: [6.87, 0.15, -1.25], r: -HALF },
+  { p: [6.87, 0.15, -0.55], r: -HALF },
+];
 
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
@@ -137,18 +204,8 @@ export function OfficeFloorScene() {
         // 床の 通路
         box(12.6, 0.01, 1.2, "#d2c4ab", { pos: [0, 0.006, 2.6] }),
         box(1.2, 0.01, 4.0, "#d2c4ab", { pos: [DOOR_A_X, 0.006, -2.6] }),
-        // コピー機の ような 台
-        block(1.0, 0.95, 0.6, "#dfe3e8", { pos: [6.2, 0, 1.6] }),
       ]),
     [],
-  );
-
-  // つくえと いす（手前の 列は 人が +z 側、おくの 列は -z 側）
-  const desks = ISLANDS.flatMap((cx) =>
-    DESK_DX.flatMap((dx) => [
-      { x: cx + dx, z: FRONT_Z, back: false },
-      { x: cx + dx, z: BACK_Z, back: true },
-    ]),
   );
 
   return (
@@ -164,24 +221,39 @@ export function OfficeFloorScene() {
         <meshBasicMaterial color="#bfe3fb" />
       </mesh>
 
-      {desks.map((d) => (
-        <group key={`${d.x},${d.z}`}>
-          <Prop url="home/desk" position={[d.x, 0, d.z]} />
-          <Prop
-            url="home/chair"
-            position={[d.x, 0, d.z + (d.back ? -0.85 : 0.85)]}
-            rotationY={d.back ? 0 : Math.PI}
-          />
-          {!(d.x === MY_DESK[0] && d.z === MY_DESK[1]) && (
-            <Prop
-              url="home/laptop"
-              position={[d.x, 0.72, d.z + (d.back ? 0.05 : -0.05)]}
-              rotationY={d.back ? Math.PI : 0}
-            />
-          )}
-        </group>
-      ))}
-      <Prop url="home/mug" position={[HENDY_DESK[0] + 0.5, 0.72, HENDY_DESK[1]]} />
+      {/* つくえの 島（手前の 列は 人が +z 側、おくの 列は -z 側）。向かい合う 机の 間に 布の 仕切り */}
+      <Many url="office/bench-desk" at={AT_BENCH} />
+      <Many url="office/desk-screen" at={AT_SCREEN} />
+      <Many url="office/task-chair" at={AT_CHAIR} />
+      <Many url="home/laptop" at={AT_LAPTOP} />
+      <Many url="office/monitor-arm" at={AT_MONITOR} />
+      <Many url="office/keyboard" at={AT_KEYBOARD} />
+      <Many url="office/mouse" at={AT_MOUSE} />
+      <Many url="office/pedestal" at={AT_PEDESTAL} />
+      <Many url="home/mug" at={AT_MUG} />
+      <Many url="office/paper-stack" at={AT_PAPER} />
+      <Prop url="home/table-lamp" position={[ISLANDS[0]! - 1.9, 0.6, 0.45]} rotationY={-HALF} />
+
+      {/* おくの かべ: 書類の たな・ホワイトボードと ふせん・お茶の コーナー */}
+      <Many url="office/cupboard" at={AT_CUPBOARD} />
+      <Prop url="office/whiteboard" position={[-2.3, 0, -4.84]} />
+      <Prop url="office/sticky-notes" position={[-1.15, 0.1, -4.9]} />
+      <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
+      <Prop url="office/coffee-machine" position={[2.2, 0.9, -4.62]} />
+
+      {/* 右の かべ: ロッカー・分別の ごみ箱・シュレッダー・プリンター */}
+      <Many url="office/locker-bank" at={AT_LOCKER} />
+      <Prop url="office/recycling" position={[6.68, 0, -0.9]} rotationY={-HALF} />
+      <Prop url="office/shredder" position={[6.6, 0, 0.25]} rotationY={-HALF} />
+      <Prop url="office/printer" position={[6.45, 0, 1.2]} rotationY={-HALF} />
+      <Many url="office/bin" at={AT_BIN} />
+
+      {/* 手前の かべ: 休む 所（ソファ・ラグ）と コートかけ */}
+      <Prop url="office/sofa" position={[-4.6, 0, 4.48]} rotationY={Math.PI} />
+      <Prop url="home/rug" position={[-4.6, 0, 3.55]} />
+      <Prop url="office/coat-rack" position={[4.6, 0, 4.6]} />
+      <Many url="office/planter-divider" at={AT_PLANTER} />
+      <Many url="home/wall-art" at={AT_ART} />
 
       {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人） */}
       <Suspense fallback={null}>

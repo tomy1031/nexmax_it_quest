@@ -3,8 +3,8 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, FLAT, merge } from "@/factory/kit";
-import { Prop } from "@/factory/props";
+import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { foodById, menuFoods } from "@/lib/foods";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
@@ -55,7 +55,21 @@ const BLOCKS: Rect[] = [
   TABLE,
   { minX: -1.25, maxX: -0.75, minZ: -0.85, maxZ: -0.35 },
   { minX: 0.75, maxX: 1.25, minZ: -0.85, maxZ: -0.35 },
-  { minX: -3.7, maxX: -2.2, minZ: 2.2, maxZ: 2.9 },
+  // レジの 台
+  { minX: -3.95, maxX: -1.85, minZ: 2.1, maxZ: 2.95 },
+  // 左の かべの 長いすの 席（2つ）
+  { minX: -4, maxX: -1.9, minZ: -3.4, maxZ: 0.75 },
+  // おくの カウンター
+  { minX: -1.9, maxX: 2.05, minZ: -3.5, maxZ: -2.65 },
+  // 右の おくの テーブル
+  { minX: 1.9, maxX: 3.9, minZ: -2.75, maxZ: -1.75 },
+];
+/** 天井から 下げる 明かりの 場所（テーブルの 上）。 */
+const LAMPS: [number, number][] = [
+  [0, TABLE_Z],
+  [-2.95, -2.3],
+  [-2.95, -0.3],
+  [2.9, -2.25],
 ];
 
 function useWaiting(id: string): boolean {
@@ -109,18 +123,41 @@ export function RestaurantScene() {
   const geo = useMemo(
     () =>
       merge([
-        // 床・天井・かべ
+        // 床（木の 板。板の つなぎ目の 線を 入れる）・天井・かべ
         box(8, 0.1, 7, "#c9a57a", { pos: [0, -0.05, 0] }),
+        ...Array.from({ length: 9 }, (_, i) =>
+          box(8, 0.004, 0.03, "#a98558", { pos: [0, 0.002, -3.2 + i * 0.8] }),
+        ),
         box(8, 0.1, 7, "#fbf3e2", { pos: [0, 3.0, 0] }),
         box(8, 3.0, 0.2, "#f6e9d2", { pos: [0, 1.5, -3.6] }),
         box(0.2, 3.0, 7, "#f6e9d2", { pos: [4.1, 1.5, 0] }),
         box(0.2, 3.0, 7, "#f6e9d2", { pos: [-4.1, 1.5, 0] }),
         box(8, 3.0, 0.2, "#f6e9d2", { pos: [0, 1.5, 3.6] }),
-        // かべの 下の 木の 板
+        // かべの 下の 木の 板（4つの かべ）と、その 上の 細い 木の 線
         box(8, 0.9, 0.05, "#a8794c", { pos: [0, 0.45, -3.47] }),
-        // 2人がけの テーブル
+        box(8, 0.9, 0.05, "#a8794c", { pos: [0, 0.45, 3.47] }),
+        box(0.05, 0.9, 7, "#a8794c", { pos: [3.97, 0.45, 0] }),
+        box(0.05, 0.9, 7, "#a8794c", { pos: [-3.97, 0.45, 0] }),
+        box(8, 0.06, 0.07, "#7d5a3a", { pos: [0, 0.93, -3.46] }),
+        box(8, 0.06, 0.07, "#7d5a3a", { pos: [0, 0.93, 3.46] }),
+        box(0.07, 0.06, 7, "#7d5a3a", { pos: [3.96, 0.93, 0] }),
+        box(0.07, 0.06, 7, "#7d5a3a", { pos: [-3.96, 0.93, 0] }),
+        // 天井の 木の はり（3本）
+        ...[-2.2, 0, 2.2].map((z) => box(8, 0.16, 0.18, "#8c6646", { pos: [0, 2.87, z] })),
+        // 左の かべの 窓（明るい 外の 光）と 木の わく
+        box(0.04, 1.0, 1.8, "#d9f0fa", { pos: [-3.98, 1.85, -1.3] }),
+        box(0.06, 0.07, 1.94, "#7d5a3a", { pos: [-3.96, 2.38, -1.3] }),
+        box(0.06, 0.07, 1.94, "#7d5a3a", { pos: [-3.96, 1.32, -1.3] }),
+        ...[-2.24, -1.3, -0.36].map((z) =>
+          box(0.06, 1.0, 0.06, "#7d5a3a", { pos: [-3.96, 1.85, z] }),
+        ),
+        // 2人がけの テーブル（木の 天板と 4本の 足）
         block(1.0, 0.06, 1.0, "#b98554", { pos: [0, 0.68, TABLE_Z] }),
-        block(0.14, 0.68, 0.14, "#7d5a3a", { pos: [0, 0, TABLE_Z] }),
+        ...[-0.42, 0.42].flatMap((x) =>
+          [-0.42, 0.42].map((z) =>
+            block(0.07, 0.68, 0.07, "#7d5a3a", { pos: [x, 0, TABLE_Z + z] }),
+          ),
+        ),
         // お水（2つ）と おしぼり（2つ）
         block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [-0.3, 0.74, TABLE_Z + 0.3] }),
         block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [0.3, 0.74, TABLE_Z + 0.3] }),
@@ -130,16 +167,18 @@ export function RestaurantScene() {
         block(0.34, 0.02, 0.44, "#5b4030", { pos: [-0.26, 0.74, TABLE_Z] }),
         block(0.2, 0.03, 0.2, "#fffaf0", { pos: [-0.26, 0.76, TABLE_Z] }),
         block(0.14, 0.05, 0.14, "#c98a3c", { pos: [-0.26, 0.79, TABLE_Z] }),
-        // ほかの テーブル（おくに 2つ）
-        ...[-2.6, 2.6].flatMap((x) => [
-          block(1.0, 0.06, 1.0, "#b98554", { pos: [x, 0.68, -2.3] }),
-          block(0.14, 0.68, 0.14, "#7d5a3a", { pos: [x, 0, -2.3] }),
+        // テーブルの 上の 明かり（紙の かさ。天井から 下げる）
+        ...LAMPS.flatMap(([x, z]) => [
+          cyl(0.008, 0.45, "#5b4030", { pos: [x, 2.72, z] }),
+          cyl(0.17, 0.2, "#fff1cf", { pos: [x, 2.42, z] }, 10),
+          cyl(0.1, 0.03, "#7d5a3a", { pos: [x, 2.53, z] }, 10),
         ]),
-        // レジの 台
-        block(1.2, 0.95, 0.6, "#8c6646", { pos: [REGISTER[0], 0, REGISTER[2]] }),
-        block(0.34, 0.22, 0.3, "#2f343c", { pos: [REGISTER[0], 0.95, REGISTER[2]] }),
-        // 入口の のれんの 棒
-        block(1.5, 0.05, 0.05, "#5b4030", { pos: [2.3, 2.25, 3.45] }),
+        // 入口: 木の 引き戸と、のれん（こん色の 布 3まい）
+        box(1.5, 2.15, 0.05, "#ead9b6", { pos: [2.3, 1.08, 3.48] }),
+        ...[1.55, 2.3, 3.05].map((x) => box(0.06, 2.15, 0.07, "#7d5a3a", { pos: [x, 1.08, 3.46] })),
+        box(1.5, 0.06, 0.07, "#7d5a3a", { pos: [2.3, 1.1, 3.46] }),
+        block(1.6, 0.05, 0.05, "#5b4030", { pos: [2.3, 2.25, 3.4] }),
+        ...[1.82, 2.3, 2.78].map((x) => box(0.45, 0.5, 0.02, "#2f4a6b", { pos: [x, 2.0, 3.4] })),
       ]),
     [],
   );
@@ -192,27 +231,82 @@ export function RestaurantScene() {
         />
       ))}
 
-      <Prop url="home/plant" position={[3.6, 0, -3.1]} />
+      {/* 植物・時計・かべの 明かり・黒板 */}
+      <Prop url="cafe/olive-tree" position={[3.35, 0, -3.0]} scale={0.85} />
       <Prop url="home/plant" position={[3.6, 0, 3.0]} scale={0.8} />
+      <Prop url="home/plant" position={[0.9, 0, 3.1]} scale={0.7} />
       <Prop url="station/wall-clock" position={[3.98, 0, -0.5]} rotationY={-Math.PI / 2} />
+      <Prop url="cafe/menu-board" position={[3.95, 0, 1.0]} rotationY={-Math.PI / 2} />
+      <Many
+        url="cafe/sconce"
+        at={[
+          { p: [3.95, 0, -1.9], r: -Math.PI / 2 },
+          { p: [-3.95, 0, -3.0], r: Math.PI / 2 },
+          { p: [-3.95, 0, 0.45], r: Math.PI / 2 },
+          { p: [-2.6, 0, 3.45], r: Math.PI },
+        ]}
+      />
+
+      {/* おくの カウンター（料理が 出て くる 所）と、その 上の 物 */}
+      <Many
+        url="cafe/counter"
+        at={[
+          { p: [-0.9, 0, -3.08], r: 0 },
+          { p: [1.1, 0, -3.08], r: 0 },
+        ]}
+      />
+      <Prop url="cafe/tray" position={[-1.3, 0.95, -3.05]} />
+      <Prop url="cafe/carafe" position={[-0.5, 0.95, -3.0]} />
+      <Prop url="cafe/herb-pot" position={[0.3, 0.95, -3.1]} />
+      <Prop url="cafe/lantern" position={[1.0, 0.95, -3.0]} />
+      <Prop url="cafe/tray" position={[1.7, 0.95, -3.05]} />
+
+      {/* レジ（出口の 近く） */}
+      <Prop url="cafe/counter" position={[REGISTER[0], 0, REGISTER[2]]} rotationY={Math.PI} />
+      <Prop url="cafe/pos" position={[REGISTER[0], 0.95, REGISTER[2]]} rotationY={Math.PI} />
+      <Prop url="cafe/herb-pot" position={[REGISTER[0] - 0.75, 0.95, REGISTER[2]]} />
+
+      {/* 自分たちの テーブルの 上（しょうゆ などの 入れ物・水さし） */}
+      <Prop url="cafe/caddy" position={[0, 0.74, TABLE_Z - 0.4]} />
+      <Prop url="cafe/carafe" position={[0, 0.74, TABLE_Z + 0.4]} />
 
       {/* いす */}
-      <Prop url="office/seminar-chair" position={HENDY_SEAT.pos} rotationY={Math.PI / 2} />
-      <Prop url="office/seminar-chair" position={MY_SEAT.pos} rotationY={-Math.PI / 2} />
-      {[-2.6, 2.6].flatMap((x) => [
-        <Prop
-          key={`a${x}`}
-          url="office/seminar-chair"
-          position={[x - 1.0, 0, -2.3]}
-          rotationY={Math.PI / 2}
-        />,
-        <Prop
-          key={`b${x}`}
-          url="office/seminar-chair"
-          position={[x + 1.0, 0, -2.3]}
-          rotationY={-Math.PI / 2}
-        />,
-      ])}
+      <Prop url="cafe/bistro-chair" position={HENDY_SEAT.pos} rotationY={Math.PI / 2} />
+      <Prop url="cafe/bistro-chair" position={MY_SEAT.pos} rotationY={-Math.PI / 2} />
+
+      {/* 左の かべの 長いすの 席（2つ）と、右の おくの テーブル */}
+      <Many
+        url="cafe/banquette"
+        at={[
+          { p: [-3.62, 0, -2.3], r: Math.PI / 2 },
+          { p: [-3.62, 0, -0.3], r: Math.PI / 2 },
+        ]}
+      />
+      <Many
+        url="cafe/bistro-table"
+        at={[
+          { p: [-2.95, 0, -2.3], r: 0 },
+          { p: [-2.95, 0, -0.3], r: 0 },
+          { p: [2.9, 0, -2.25], r: 0 },
+        ]}
+      />
+      <Many
+        url="cafe/bistro-chair"
+        at={[
+          { p: [-2.3, 0, -2.3], r: -Math.PI / 2 },
+          { p: [-2.3, 0, -0.3], r: -Math.PI / 2 },
+          { p: [2.25, 0, -2.25], r: Math.PI / 2 },
+          { p: [3.55, 0, -2.25], r: -Math.PI / 2 },
+        ]}
+      />
+      <Many
+        url="cafe/menu-holder"
+        at={[
+          { p: [-3.15, 0.75, -2.3], r: Math.PI / 2 },
+          { p: [-3.15, 0.75, -0.3], r: Math.PI / 2 },
+          { p: [2.9, 0.75, -2.45], r: 0 },
+        ]}
+      />
 
       {/* ヘンディさん（先に 席に いる） */}
       <group position={HENDY_SEAT.pos} rotation={[0, HENDY_SEAT.yaw, 0]}>
