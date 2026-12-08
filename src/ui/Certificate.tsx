@@ -40,7 +40,16 @@ function dateText(iso?: string): string {
  * 修了証（企画メモ「修了証を表示する」）。名前・顔写真・きょうの ことば。
  * 「画像で保存」は端末の中で絵を作って保存する（サーバーに送らない）。
  */
-export function Certificate({ stageId, onClose }: { stageId: string; onClose: () => void }) {
+export function Certificate({
+  stageId,
+  onClose,
+  backKey = "cert.back",
+}: {
+  stageId: string;
+  onClose: () => void;
+  /** 閉じる ボタンの 言葉（修了証の たなから 開いた ときは「たなに もどる」）。 */
+  backKey?: UiKey;
+}) {
   const profile = useGame((s) => s.profile);
   const progress = useGame((s) => s.stages[stageId]);
   const photo = usePhotoUrl();
@@ -136,7 +145,7 @@ export function Certificate({ stageId, onClose }: { stageId: string; onClose: ()
               onClick={onClose}
               data-testid="cert-close"
             >
-              <RubyText text={t("cert.back")} />
+              <RubyText text={t(backKey)} />
             </button>
           </div>
         </div>

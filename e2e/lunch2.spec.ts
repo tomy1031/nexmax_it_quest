@@ -40,7 +40,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("食品サンプルの 店を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(6 * 60 * 1000);
+  test.setTimeout(7 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -160,6 +160,7 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
             "food-book:",
           ]);
           expect(orderRetry).toBe(true);
+          await checkTownGrows(page);
           expect(errors).toEqual([]);
           return;
         }
@@ -214,6 +215,11 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
         await page.getByTestId("why-close").click();
         // 「とじる」は、ずかん → 一覧 → 閉じる の 順（2回 押す）
         await page.getByTestId("menu-close").click();
+        // メニューの 修了証の たな（07 の E3）。まだ 修了証は ない
+        await page.getByTestId("menu-certs").click();
+        await expect(page.getByTestId("cert-shelf")).toHaveAttribute("data-got", "0");
+        await page.screenshot({ path: `${SHOTS}/lunch2-menu-cert-shelf.png` });
+        await page.getByTestId("menu-close").click();
         await page.getByTestId("menu-close").click();
         await expect(page.getByTestId("menu")).toHaveCount(0);
         await quest(page, "emit", "click:sample-ramen");
@@ -252,3 +258,94 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
   }
   throw new Error("時間切れ");
 });
+
+/** 地図が 右の カード（行き先チケット）と 重ならない・左の 列とも 重ならない（1280×720）。 */
+async function checkNoOverlap(page: Page, card: string) {
+  const map = await page.getByTestId("town-map").boundingBox();
+  const c = await page.getByTestId(card).boundingBox();
+  const whys = await page.getByTestId("select-whys").boundingBox();
+  expect(map && c && whys).toBeTruthy();
+  expect(map!.y + map!.height).toBeLessThanOrEqual(c!.y + 1);
+  expect(whys!.x + whys!.width).toBeLessThanOrEqual(map!.x);
+}
+
+/**
+ * 町の 地図が 育つ（docs/design/07 の A6・A8・E1・E3。docs/design/00_全体設計.md「町の 地図が 育つ」）。
+ * ランチ 2を クリアした ところから 始めて、保存の データを 書きかえて 先の 様子も 見る。
+ */
+async function checkTownGrows(page: Page) {
+  // A6: 上級の ある 店（食堂・居酒屋）に 🔥。まだ 上級は クリアして いない
+  await expect(page.getByTestId("town-adv-life")).toHaveAttribute("data-cleared", "false");
+  await expect(page.getByTestId("town-adv-nomikai")).toHaveAttribute("data-cleared", "false");
+  await expect(page.getByTestId("town-adv-life2")).toHaveCount(0);
+  // E1: クリアした 店（サンプル）の 前に ネクマックス。まだの 店には いない
+  await expect(page.getByTestId("town-nexmax-life2")).toBeVisible();
+  await expect(page.getByTestId("town-nexmax-konbini")).toHaveCount(0);
+  await expect(page.getByTestId("town-map")).toHaveAttribute("data-night", "false");
+  await expect(page.getByTestId("town-map")).toHaveAttribute("data-season", "spring");
+  // A8: お店で 見つけた 日本の なぜ？（皿）の 数
+  await expect(page.getByTestId("select-whys")).toHaveAttribute("data-found", "1");
+  await expect(page.getByTestId("select-whys")).toContainText("1 / 5");
+  await checkNoOverlap(page, "stage-card-life2");
+  // E3: 修了証の たな。サンプルの 店は 修了証が ない（食べ物ずかんが 代わり）ので、まだ 全部「？」
+  await page.getByTestId("select-certs").click();
+  await expect(page.getByTestId("cert-shelf")).toHaveAttribute("data-got", "0");
+  await expect(page.getByTestId("cert-shelf-stage1")).toHaveText("？");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/lunch2-zz-cert-shelf-empty.png` });
+  await page.getByTestId("select-certs-close").click();
+
+  // ステージ1と 飲み会の 上級を クリアした ことに する → 上級の 印に ✓・たなに 修了証が 2まい
+  await page.evaluate(() => {
+    const g = JSON.parse(localStorage.getItem("nexmax-it-quest:game")!);
+    const at = "2027-04-01T09:00:00.000Z";
+    g.state.stages.stage1 = { cleared: true, clearedAt: at };
+    g.state.stages["nomikai-adv"] = { cleared: true, clearedAt: at };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+  await page.goto("/stages");
+  await expect(page.getByTestId("town-adv-nomikai")).toHaveAttribute("data-cleared", "true");
+  await expect(page.getByTestId("town-adv-nomikai")).toContainText("✓");
+  await expect(page.getByTestId("town-adv-life")).toHaveAttribute("data-cleared", "false");
+  await expect(page.getByTestId("town-nexmax-1")).toBeVisible();
+  await page.getByTestId("stage-tab-nomikai").click();
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${SHOTS}/lunch2-zz-town-map-adv.png` });
+  await page.getByTestId("select-certs").click();
+  await expect(page.getByTestId("cert-shelf")).toHaveAttribute("data-got", "2");
+  await expect(page.getByTestId("cert-shelf-stage2")).toHaveText("？");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/lunch2-zz-cert-shelf.png` });
+  await page.getByTestId("cert-shelf-nomikai-adv").click();
+  await expect(page.getByTestId("certificate")).toContainText("上級");
+  await expect(page.getByTestId("cert-close")).toContainText("もどる");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/lunch2-zz-cert-from-shelf.png` });
+  await page.getByTestId("cert-close").click();
+  await expect(page.getByTestId("cert-shelf")).toBeVisible();
+  await page.getByTestId("select-certs-close").click();
+  await expect(page.getByTestId("select-certs-panel")).toHaveCount(0);
+
+  // E1: 全部の 建物を クリアすると 夜に なる（全部の 窓に 明かり）
+  await page.evaluate(() => {
+    const g = JSON.parse(localStorage.getItem("nexmax-it-quest:game")!);
+    for (const id of ["stage1", "stage2", "stage3", "lunch", "nomikai", "lunch2", "konbini"])
+      g.state.stages[id] = { cleared: true, clearedAt: "2027-04-01T09:00:00.000Z" };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+  await page.goto("/stages");
+  await expect(page.getByTestId("town-map")).toHaveAttribute("data-night", "true");
+  await expect(page.getByTestId("town-night")).toBeVisible();
+  await page.waitForTimeout(1200);
+  await checkNoOverlap(page, "stage-card-3");
+  await page.screenshot({ path: `${SHOTS}/lunch2-zz-town-map-night.png` });
+  // 季節で 木の 色が かわる（?season= で 見た目を 確かめる）
+  for (const season of ["autumn", "winter"]) {
+    await page.goto(`/stages?season=${season}`);
+    await expect(page.getByTestId("town-map")).toHaveAttribute("data-season", season);
+    await page.waitForTimeout(800);
+    await page
+      .getByTestId("town-map")
+      .screenshot({ path: `${SHOTS}/lunch2-zz-town-map-${season}.png` });
+  }
+}
