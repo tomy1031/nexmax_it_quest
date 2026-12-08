@@ -115,8 +115,8 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
             const mic = page.getByTestId("talk-mic");
             if ((await mic.isVisible()) && (await mic.isEnabled())) {
               if (mode === "lunch-order" && i === 0) {
-                // 見本の 文に、えらんだ 料理の 名前が 入って いる
-                await expect(page.getByTestId("talk-line")).toContainText("納豆定食");
+                // 見本の 文に、えらんだ 料理の 名前が 入って いる（ふりがなが 間に 入るので、はじめの 漢字で 見る）
+                await expect(page.getByTestId("talk-line")).toContainText("納豆");
                 await page.screenshot({ path: `${SHOTS}/lunch-talk-order.png` });
               }
               await mic.click();
@@ -155,7 +155,7 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
           break;
         }
         case "food-serve": {
-          await expect(page.getByTestId("food-ordered")).toContainText("納豆定食");
+          await expect(page.getByTestId("food-ordered")).toContainText("納豆");
           await expect(page.getByTestId("food-easy")).toHaveCount(0);
           await page.screenshot({ path: `${SHOTS}/lunch-serve-01-covered.png` });
           await page.getByTestId("food-open").click();
