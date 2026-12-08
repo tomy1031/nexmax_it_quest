@@ -53,7 +53,7 @@ import { player } from "@/three/player";
  * 形は konbini-parts.ts（工場の 道具で 作る）。
  *
  * 台本との 約束:
- *   地点: door・shelf・register／アップ: case・clerk・microwave
+ *   地点: door・shelf・aisle・register／アップ: case・clerk・microwave
  *   押せる 物: item-<id>（item:chosen を 待つ 間）・clerk・door-out
  *   演出（fx）: item-on-counter・microwave-on・bag・register-total
  *   商品を 押すと、変数 item（名前）・itemid・price を 入れて「item:chosen」を 出す。
@@ -70,9 +70,14 @@ const itemName = (id: string): string => label(`konbini.item.${id}`);
 
 /**
  * 復習で とちゅうの 場面から 始める ときの 見た目。台本の section の id → その 時点で すんでいる fx。
- * （台本が できたら ここに 書く。無ければ、はじめの 見た目から 始まる。）
+ * ここに ある 場面から 始めた ときは、商品を まだ 選んで いないので、はじめの 商品を 選んだ ことに する（下の DEFAULT_ITEM）。
  */
-const DONE_AT: Record<string, string[]> = {};
+const DONE_AT: Record<string, string[]> = {
+  "s02-register": [],
+  "s03-eat": ["item-on-counter", "register-total", "bag"],
+};
+/** とちゅうの 場面から 始めた ときに、選んだ ことに する 商品（セリフの %item%・%price% と、台の 上の 物に 使う）。 */
+const DEFAULT_ITEM: KonbiniItemId = KONBINI_ITEMS[0]!.id;
 
 /** 店員（名前の 無い 人）。店の 色の 制服。 */
 const CLERK: AvatarConfig = {
@@ -98,9 +103,13 @@ const CUSTOMERS: { look: AvatarConfig; pos: V3; yaw: number }[] = [
 /** ケースの 前で 立つ 所（ケースの 手前の はし。アップの カメラと 商品の 間に 立たない）。 */
 const SHELF_STAND: V3 = [-3.4, 0, 0.8];
 const SHELF_YAW = Math.atan2(-1.1, -1.4);
+/** まん中の 通路（レジの 場面の はじめ）。店員の ほうを 向く。 */
+const AISLE_STAND: V3 = [1.6, 0, 1.4];
+const AISLE_YAW = Math.atan2(CLERK_POS[0] - 1.6, CLERK_POS[2] - 1.4);
 /** レジの 前で 立つ 所（店員の 正面）。 */
 const REGISTER_STAND: V3 = [2.75, 0, CLERK_POS[2]];
-const DOOR_STAND: V3 = [DOOR_X, 0, 3.0];
+/** 入口から 少し 入った 所（カメラが 手前の かべの 外に 出ない ように）。 */
+const DOOR_STAND: V3 = [DOOR_X, 0, 1.5];
 /** レジの 台の 上で、商品と レジぶくろを 置く 所。 */
 const ON_COUNTER: V3 = [COUNTER_X - 0.08, COUNTER_Y, CLERK_POS[2]];
 /** 客に 見せる レジの 画面。 */
@@ -130,6 +139,8 @@ export function KonbiniScene() {
     anchors: {
       door: { pos: DOOR_STAND, yaw: Math.PI },
       shelf: { pos: SHELF_STAND, yaw: SHELF_YAW },
+      // レジの 場面から 始める ときに 立つ 所（店員と レジの 台が 正面に 見える）
+      aisle: { pos: AISLE_STAND, yaw: AISLE_YAW },
       register: { pos: REGISTER_STAND, yaw: Math.PI / 2 },
     },
     walk: KONBINI_WALK,
@@ -158,6 +169,16 @@ export function KonbiniScene() {
   const [bag, setBag] = useState(() => done.includes("bag"));
   const [total, setTotal] = useState(() => done.includes("register-total"));
   const [heating, setHeating] = useState(false);
+
+  // とちゅうの 場面から 始めた ときは、商品が まだ 決まって いない。はじめの 商品を 選んだ ことに する
+  useEffect(() => {
+    const s = usePlay.getState();
+    if (!(s.sectionId in DONE_AT) || s.vars.itemid) return;
+    const item = KONBINI_ITEMS.find((i) => i.id === DEFAULT_ITEM)!;
+    usePlay.setState({
+      vars: { ...s.vars, item: itemName(item.id), itemid: item.id, price: String(item.price) },
+    });
+  }, []);
 
   useEffect(() => {
     let timer = 0;
@@ -189,7 +210,9 @@ export function KonbiniScene() {
         usePlay.setState((s) => ({
           vars: { ...s.vars, item: itemName(hit.id), itemid: hit.id, price: String(hit.price) },
         }));
-        questEvents.emit(ITEM_CHOSEN);
+        // 台本は いま「click:item-…」を 受け取って、待ち直す ところ。待ち直した あとに 合図を 出す
+        // （すぐ 出すと、台本が まだ 待って いないので 合図が すてられ、商品を 押しても 進まなかった）
+        window.setTimeout(() => questEvents.emit(ITEM_CHOSEN), 0);
       }),
     [],
   );
@@ -235,11 +258,11 @@ export function KonbiniScene() {
   return (
     <>
       {/* 白くて 明るい 店の 明かり */}
-      <hemisphereLight args={["#ffffff", "#cdd6e0", 2.5]} />
-      <directionalLight position={[1, 8, 3]} intensity={1.3} color="#ffffff" />
-      <ambientLight intensity={0.75} color="#f4f8ff" />
-      <pointLight position={[-1.5, 2.7, 0]} intensity={8} distance={10} color="#ffffff" />
-      <pointLight position={[3, 2.7, -0.5]} intensity={6} distance={8} color="#ffffff" />
+      <hemisphereLight args={["#ffffff", "#c4cedb", 1.9]} />
+      <directionalLight position={[1, 8, 3]} intensity={0.95} color="#ffffff" />
+      <ambientLight intensity={0.42} color="#f4f8ff" />
+      <pointLight position={[-1.5, 2.7, 0]} intensity={5} distance={10} color="#ffffff" />
+      <pointLight position={[3, 2.7, -0.5]} intensity={4} distance={8} color="#ffffff" />
       <color attach="background" args={["#0e1638"]} />
       <mesh geometry={room} material={FLAT} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
@@ -488,13 +511,13 @@ function AutoDoor({ glass }: { glass: THREE.Material }) {
 
 /** 動いて いる 電子レンジの 窓の 光（ゆっくり 明るく なったり 暗く なったり）。 */
 function MicrowaveGlow() {
-  const mat = useMemo(() => glowMaterial("#ffb347", 1.4), []);
+  const mat = useMemo(() => glowMaterial("#ffb347", 0.8), []);
   const light = useRef<THREE.PointLight>(null);
   useEffect(() => () => mat.dispose(), [mat]);
   useFrame((s) => {
-    const k = 1.2 + Math.sin(s.clock.elapsedTime * 9) * 0.35;
+    const k = 0.75 + Math.sin(s.clock.elapsedTime * 9) * 0.2;
     mat.emissiveIntensity = k;
-    if (light.current) light.current.intensity = k * 1.6;
+    if (light.current) light.current.intensity = k * 0.5;
   });
   const [x, y, z] = MICROWAVE_POS;
   return (

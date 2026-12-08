@@ -215,6 +215,36 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
         await page.waitForTimeout(900);
         await page.screenshot({ path: `${SHOTS}/nomikai-wait-${w.replace(":", "-")}.png` });
       }
+      // 看板の 字を 押す（3D の 中の ことばの 印）→ ことばの カードが 出て、ことばノートに 入る。台本は 進まない
+      if (!seen.has("word-spot")) {
+        seen.add("word-spot");
+        const spots = await page.evaluate(() =>
+          Object.keys(
+            (
+              window as unknown as { __quest: { layout: () => { targets: object } } }
+            ).__quest.layout().targets,
+          ).filter((k) => k.startsWith("word-")),
+        );
+        expect(spots.sort()).toEqual([
+          "word-edamame",
+          "word-izakaya",
+          "word-karaage",
+          "word-reji",
+          "word-yakitori",
+        ]);
+        await quest(page, "emit", "click:word-yakitori");
+        await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "yakitori");
+        await page.screenshot({ path: `${SHOTS}/nomikai-word-spot.png` });
+        await page.getByTestId("word-card-know").click();
+        await expect(page.getByTestId("word-card")).toHaveCount(0);
+        const after = await play(page);
+        expect(after.waitingFor).toBe(w);
+        const saved = await page.evaluate(
+          () => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.words,
+        );
+        expect(saved.yakitori).toBeTruthy();
+        continue;
+      }
       if (w === "click:seat-door" && seatWrong < 2) {
         // 1回目は おくの 席（上座）、2回目は まん中の 席を 押す → 不正解が 出て、また 選べる
         await quest(page, "emit", seatWrong === 0 ? "click:seat-back" : "click:seat-mid");

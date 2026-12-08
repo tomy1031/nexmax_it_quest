@@ -101,6 +101,27 @@
         },
         {
           "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "昨日、ヘンディさんが たくさん 教えて くれました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次の 朝は、もう一度 お礼を 言います。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "morning-thanks"
+        },
+        {
+          "t": "tip",
+          "id": "yokujitsu-orei"
+        },
+        {
+          "t": "say",
           "who": "hendy",
           "text": "%nickname%さんの はじめての 仕事が 決まりました。"
         },

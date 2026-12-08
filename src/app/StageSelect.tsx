@@ -207,58 +207,70 @@ export function StageSelect() {
           {/* 右側：ステージの行き先チケットカード */}
           <div className="pointer-events-auto flex flex-col gap-3">
             {/* ステージの タブ（1まいずつ 見せる） */}
-            <div className="flex flex-wrap gap-2" role="tablist">
-              {([1, "life", "nomikai", 2, "life2", "konbini", 3] as const).map((no) => {
-                const isNew =
-                  (no === 2 && stage2New) ||
-                  (no === 3 && stage3New) ||
-                  (no === "life" && lunchNew) ||
-                  (no === "life2" && lunch2New) ||
-                  (no === "nomikai" && nomikaiNew) ||
-                  (no === "konbini" && konbiniNew);
-                const locked =
-                  (no === 2 && !stage2Open) ||
-                  (no === 3 && !stage3Open) ||
-                  (no === "life" && !lunchOpen) ||
-                  (no === "life2" && !lunch2Open) ||
-                  (no === "nomikai" && !nomikaiOpen) ||
-                  (no === "konbini" && !konbiniOpen);
-                return (
-                  <button
-                    key={no}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === no}
-                    className={`btn ${tab === no ? "btn-primary" : "btn-ghost"} relative min-h-10 px-4 py-1.5 text-base`}
-                    onClick={() => setTab(no)}
-                    data-testid={`stage-tab-${no}`}
-                  >
-                    {typeof no === "string" ? (
-                      <RubyText
-                        text={t(
-                          no === "life"
-                            ? "select.life"
-                            : no === "life2"
-                              ? "select.life2"
-                              : no === "konbini"
-                                ? "select.konbini"
-                                : "select.nomikai",
+            <div className="flex flex-col gap-1.5" role="tablist">
+              {(
+                [
+                  ["select.rowWork", [1, 2, 3]],
+                  ["select.rowLife", ["life", "nomikai", "life2", "konbini"]],
+                ] as const
+              ).map(([rowKey, row]) => (
+                <div key={rowKey} className="flex flex-wrap items-center gap-1.5">
+                  <span className="grid min-w-12 place-items-center rounded-full bg-[#5a4636] px-2 py-1 text-sm font-extrabold text-white">
+                    <RubyText text={t(rowKey)} />
+                  </span>
+                  {row.map((no) => {
+                    const isNew =
+                      (no === 2 && stage2New) ||
+                      (no === 3 && stage3New) ||
+                      (no === "life" && lunchNew) ||
+                      (no === "life2" && lunch2New) ||
+                      (no === "nomikai" && nomikaiNew) ||
+                      (no === "konbini" && konbiniNew);
+                    const locked =
+                      (no === 2 && !stage2Open) ||
+                      (no === 3 && !stage3Open) ||
+                      (no === "life" && !lunchOpen) ||
+                      (no === "life2" && !lunch2Open) ||
+                      (no === "nomikai" && !nomikaiOpen) ||
+                      (no === "konbini" && !konbiniOpen);
+                    return (
+                      <button
+                        key={no}
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === no}
+                        className={`btn ${tab === no ? "btn-primary" : "btn-ghost"} relative min-h-10 px-3 py-1.5 text-base`}
+                        onClick={() => setTab(no)}
+                        data-testid={`stage-tab-${no}`}
+                      >
+                        {typeof no === "string" ? (
+                          <RubyText
+                            text={t(
+                              no === "life"
+                                ? "select.tabLunch"
+                                : no === "life2"
+                                  ? "select.tabSample"
+                                  : no === "konbini"
+                                    ? "select.tabKonbini"
+                                    : "select.tabNomikai",
+                            )}
+                          />
+                        ) : (
+                          <>
+                            <RubyText text={t("select.stage")} /> {no}
+                          </>
                         )}
-                      />
-                    ) : (
-                      <>
-                        <RubyText text={t("select.stage")} /> {no}
-                      </>
-                    )}
-                    {isNew && (
-                      <span className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-[#e25868] text-xs text-white shadow">
-                        ✦
-                      </span>
-                    )}
-                    {locked && <span aria-hidden>🔒</span>}
-                  </button>
-                );
-              })}
+                        {isNew && (
+                          <span className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-[#e25868] text-xs text-white shadow">
+                            ✦
+                          </span>
+                        )}
+                        {locked && <span aria-hidden>🔒</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
             {tab === 1 && (
               <article

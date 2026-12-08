@@ -13,6 +13,7 @@ import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
+import { WordSpot } from "@/three/WordSpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
@@ -49,6 +50,13 @@ const MY_SEAT = { pos: [1.0, 0, TABLE_Z] as V3, yaw: -Math.PI / 2 };
 const WAITER_DOOR: V3 = [2.3, 0, 0.3];
 const WAITER_TABLE: V3 = [0, 0, -1.75];
 const REGISTER: V3 = [-2.9, 0, 2.5];
+/** おくの かべの はり紙（メニューの 札の 右）。押すと ことばの カードが 出る（word = content/words.json の id）。 */
+const NOTICE_X = 2.5;
+const NOTICE_W = 1.1;
+const NOTICES = [
+  { key: "food.noticeOsusume", word: "osusume", y: 1.75, bg: "#b8462f" },
+  { key: "food.noticeWater", word: "muryo", y: 1.35, bg: "#2f4a6b" },
+] as const;
 
 const WALK: Rect[] = [{ minX: -3.7, maxX: 3.7, minZ: -3.2, maxZ: 3.2 }];
 const BLOCKS: Rect[] = [
@@ -230,6 +238,43 @@ export function RestaurantScene() {
           }}
         />
       ))}
+
+      {/* かべの はり紙（今日の おすすめ・お水は 無料）。こい 色の 板に 白い 字 */}
+      {NOTICES.map((n) => (
+        <CanvasPanel
+          key={n.key}
+          width={NOTICE_W}
+          height={0.34}
+          position={[NOTICE_X, n.y, -3.46]}
+          fontText={t(n.key)}
+          draw={(ctx, w, h) => {
+            ctx.fillStyle = n.bg;
+            ctx.fillRect(0, 0, w, h);
+            drawRuby(ctx, t(n.key), w / 2, h * 0.68, {
+              size: h * 0.3,
+              color: "#ffffff",
+              align: "center",
+            });
+          }}
+        />
+      ))}
+      {/* 看板・はり紙の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
+      <WordSpot word="teishoku" position={[-1.38, 1.75, -3.43]} size={[0.86, 0.34]} />
+      {NOTICES.map((n) => (
+        <WordSpot
+          key={n.word}
+          word={n.word}
+          position={[NOTICE_X, n.y, -3.43]}
+          size={[NOTICE_W, 0.34]}
+          marker={[NOTICE_X + NOTICE_W / 2 + 0.1, n.y, -3.4]}
+        />
+      ))}
+      <WordSpot
+        word="reji"
+        position={[REGISTER[0], 1.75, REGISTER[2]]}
+        size={[0.6, 0.3]}
+        markerUp={0.16}
+      />
 
       {/* 植物・時計・かべの 明かり・黒板 */}
       <Prop url="cafe/olive-tree" position={[3.35, 0, -3.0]} scale={0.85} />

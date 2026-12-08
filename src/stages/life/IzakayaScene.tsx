@@ -14,6 +14,7 @@ import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
+import { WordSpot } from "@/three/WordSpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect, type Shot, type V3 } from "@/three/layout";
 import { player } from "@/three/player";
@@ -45,6 +46,8 @@ const MENU_KEYS = [
  * （台本が できたら ここに 書く。無ければ、はじめの 見た目から 始まる。）
  */
 const DONE_AT: Record<string, string[]> = {};
+/** 短冊の メニュー（左から 3まい）の ことば（content/words.json の id。押すと ことばの カードが 出る）。 */
+const WORD_STRIPS = ["yakitori", "karaage", "edamame"];
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
 const HENDY = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "hendy")!.look, bag: false };
@@ -319,7 +322,9 @@ export function IzakayaScene() {
       // テーブルの 上から、おくの 席（上座）
       "seat-back": { pos: [TX + 0.2, 1.7, 0.6], look: [BX, 0.75, BACK_SEAT.pos[2]], fov: 50 },
     },
-    camera: { mode: "follow", distance: 3.6, height: 2.4 },
+    // 入口は 手前の かべの すぐ 前。まうしろに カメラを 置くと かべに 当たって 真上からに なるので、
+    // 右ななめ うしろから 見る（テーブルと 席が 画面に 入る）
+    camera: { mode: "follow", distance: 3.6, height: 2.4, yaw: 1.15 },
     bounds: { minX: -4.85, maxX: 4.85, minZ: -3.8, maxZ: 3.85, maxY: 2.85 },
     showPlayer: true,
   });
@@ -478,6 +483,23 @@ export function IzakayaScene() {
           draw={(ctx, w, h) => drawStrip(ctx, w, h, name)}
         />
       ))}
+      {/* 看板と 短冊の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
+      <WordSpot word="izakaya" position={[TX, 2.6, -3.93]} size={[2.7, 0.56]} markerUp={-0.72} />
+      {WORD_STRIPS.map((word, i) => (
+        <WordSpot
+          key={word}
+          word={word}
+          position={[TX - 0.7 + i * 0.35, 1.95, -3.93]}
+          size={[0.24, 0.6]}
+          markerUp={-0.72}
+        />
+      ))}
+      <WordSpot
+        word="reji"
+        position={[REGISTER[0], 1.75, REGISTER[2]]}
+        size={[0.6, 0.3]}
+        markerUp={0.16}
+      />
       {/* 左の かべの 窓（夜の 町） */}
       <CanvasPanel
         width={2.6}

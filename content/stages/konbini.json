@@ -94,9 +94,6 @@
           "text": "好きな 物を 1つ 選びましょう。"
         },
         {
-          "t": "unfocus"
-        },
-        {
           "t": "objective",
           "text": "昼ご飯を 1つ 選ぼう",
           "hints": [
@@ -110,6 +107,9 @@
         },
         {
           "t": "clear-objective"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "say",
@@ -129,7 +129,7 @@
       "chapter": 2,
       "title": "レジで 買う",
       "scene": "konbini",
-      "spawn": "shelf",
+      "spawn": "aisle",
       "words": ["reji", "atatameru", "fukuro", "genkin"],
       "beats": [
         {
@@ -190,7 +190,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "店の レンジで、お弁当を 温めて くれます。"
+          "text": "店の レンジで、お弁当を 温めます。"
         },
         {
           "t": "unfocus"

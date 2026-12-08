@@ -964,6 +964,16 @@
     "konbini.item.bento": "お弁当",
     "konbini.item.sandwich": "サンドイッチ",
     "konbini.item.tea": "お茶",
-    "konbini.item.pudding": "プリン"
+    "konbini.item.pudding": "プリン",
+    "select.rowWork": "仕事",
+    "select.rowLife": "生活",
+    "select.tabLunch": "ランチ",
+    "select.tabNomikai": "飲み会",
+    "select.tabSample": "サンプル",
+    "select.tabKonbini": "コンビニ",
+    "food.noticeOsusume": "今日の おすすめ",
+    "food.noticeWater": "お水は 無料です",
+    "food.noticeHigawari": "日替わり ランチ",
+    "food.noticeOpen": "営業中"
   }
 }

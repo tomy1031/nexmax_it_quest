@@ -1319,6 +1319,38 @@
       "easy": "店の 中で 座って 食べる 席です。",
       "en": "eat-in corner",
       "kind": "life"
+    },
+    {
+      "id": "yakitori",
+      "word": "やきとり",
+      "icon": "🍢",
+      "easy": "とり肉を くしに さして 焼いた 料理です。",
+      "en": "grilled chicken skewers",
+      "kind": "life"
+    },
+    {
+      "id": "karaage",
+      "word": "からあげ",
+      "icon": "🍗",
+      "easy": "とり肉を 油で あげた 料理です。",
+      "en": "Japanese fried chicken",
+      "kind": "life"
+    },
+    {
+      "id": "edamame",
+      "word": "えだまめ",
+      "icon": "🫛",
+      "easy": "みどりの 豆です。塩で ゆでて 食べます。",
+      "en": "boiled green soybeans",
+      "kind": "life"
+    },
+    {
+      "id": "eigyochu",
+      "word": "営業中",
+      "icon": "🚪",
+      "easy": "今、店に 入る ことが できます。",
+      "en": "open (for business)",
+      "kind": "life"
     }
   ]
 }

@@ -15,6 +15,7 @@ import { FOOD_CHOSEN, useSamplePick } from "@/stages/life/sample-store";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
+import { WordSpot } from "@/three/WordSpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
@@ -52,6 +53,12 @@ const REGISTER: V3 = [-2.9, 0, 2.5];
 
 /** ケース: 右の かべに 付けて、店の 中（-x）を 向く。サンプルは 上の 段に 3つ、下の 段に 3つ。 */
 const CASE_X = 3.5;
+/** おくの かべの はり紙（窓の 右）。押すと ことばの カードが 出る（word = content/words.json の id）。 */
+const NOTICE_W = 1.2;
+const NOTICES = [
+  { key: "food.noticeHigawari", word: "higawari", x: 1.55, bg: "#c8382e" },
+  { key: "food.noticeOpen", word: "eigyochu", x: 2.9, bg: "#2f7d5b" },
+] as const;
 const CASE_Z = 0.7;
 const SHELF_Y = [1.6, 0.845];
 const SAMPLE_SCALE = 1.5;
@@ -225,6 +232,41 @@ export function SampleShopScene() {
         position={[CASE_X + 0.38, 2.0, CASE_Z]}
         rotationY={-Math.PI / 2}
         bg="#2f7d5b"
+      />
+
+      {/* かべの はり紙（日替わり ランチ・営業中） */}
+      {NOTICES.map((n) => (
+        <Sign
+          key={n.key}
+          text={t(n.key)}
+          width={NOTICE_W}
+          height={0.34}
+          position={[n.x, 1.75, -3.44]}
+          bg={n.bg}
+        />
+      ))}
+      {/* 看板・はり紙の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
+      <WordSpot
+        word="shokuhin-sample"
+        position={[CASE_X + 0.34, 2.0, CASE_Z]}
+        size={[1.5, 0.34]}
+        rotationY={-Math.PI / 2}
+        markerUp={0.12}
+      />
+      {NOTICES.map((n) => (
+        <WordSpot
+          key={n.word}
+          word={n.word}
+          position={[n.x, 1.75, -3.41]}
+          size={[NOTICE_W, 0.34]}
+          markerUp={0.1}
+        />
+      ))}
+      <WordSpot
+        word="reji"
+        position={[REGISTER[0], 1.75, REGISTER[2]]}
+        size={[0.6, 0.3]}
+        markerUp={0.16}
       />
 
       {/* 食品サンプル（押すと、名前と 説明の カードが 出る）と、名前と ねだんの 札 */}

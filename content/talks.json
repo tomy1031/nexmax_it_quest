@@ -18,6 +18,22 @@
       "closing": "おはようございます。今日も 元気ですね。"
     },
     {
+      "id": "morning-thanks",
+      "partner": "hendy",
+      "voice": "Puck",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is the morning of the day after the entrance ceremony. Yesterday you helped the new employee %nickname% (full name: %name%) all day. Now %nickname% thanks you for yesterday. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the new employee says thank you for yesterday, answer only: 「いいえ。こちらこそ、ありがとう ございました。」 If you could not understand, say only: 「もう 一度、お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never ask questions. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "昨日は ありがとう ございました。",
+          "check": [["昨日", "きのう"], ["ありがとう"]],
+          "need": 2,
+          "retry": "「昨日は」を 先に 言います。「昨日は ありがとう ございました。」"
+        }
+      ],
+      "closing": "いいえ。今日も いっしょに がんばりましょう。"
+    },
+    {
       "id": "yamamoto-greet",
       "partner": "yamamoto",
       "voice": "Kore",
