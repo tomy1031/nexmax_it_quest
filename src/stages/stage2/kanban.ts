@@ -1,0 +1,105 @@
+import { create } from "zustand";
+import { TICKET_BOARDS } from "@/lib/tickets";
+import { usePlay } from "@/stages/play-store";
+
+/**
+ * オフィスの かべの カンバン（To Do・Doing・Done）に はる 付せん（docs/design/00_全体設計.md「オフィスの インテリア」）。
+ * 学生の チケットの 付せんは、台本の 進み具合で 動く。台本は 待たせない（見た目だけ）。
+ *
+ * チケットの 画面（tickets.json）には「いまの 状態」を 保存して いないので、
+ * 閉じた 画面（panel の id と mode）を 覚えて おき、そこから 決める:
+ *   ステージ2: テストの 画面を 閉じる（イシューが できる）→ To Do、プルリクエストを 見る → Doing、イシューを 閉じる → Done
+ *   ステージ3: はじめは To Do、チケットを 受ける（aoba-take）→ Doing、下調べの 報告（aoba-done）→ Done
+ */
+
+export type Column = 0 | 1 | 2;
+export const COLUMNS = ["To Do", "Doing", "Done"] as const;
+
+export interface KanbanCard {
+  no: number;
+  title: string;
+  label: string;
+  col: Column;
+}
+
+interface SeenState {
+  stageId: string;
+  /** 閉じた 画面（"tickets:aoba-take" の 形）。 */
+  closed: string[];
+}
+
+export const useKanbanSeen = create<SeenState>(() => ({ stageId: "", closed: [] }));
+
+// 画面が 閉じた ときに 覚える（場面が かわっても 残る ように、場面の 外で 1回だけ 見はる）
+usePlay.subscribe((s, prev) => {
+  const seen = useKanbanSeen.getState();
+  if (s.stageId !== seen.stageId) useKanbanSeen.setState({ stageId: s.stageId, closed: [] });
+  if (prev.panel && prev.panel !== s.panel) {
+    const k = `${prev.panel.id}:${prev.panel.mode ?? ""}`;
+    const now = useKanbanSeen.getState().closed;
+    if (!now.includes(k)) useKanbanSeen.setState({ closed: [...now, k] });
+  }
+});
+
+/** その ステージの カンバンの もとに なる チケットの 組（tickets.json）。 */
+function boardOf(stageId: string) {
+  const id = stageId === "stage2" ? "stage2-bug" : stageId === "stage3" ? "aoba-take" : null;
+  return TICKET_BOARDS.find((b) => b.id === id) ?? null;
+}
+
+export interface KanbanView {
+  repo: string;
+  /** ほかの 人の チケット（動かない）。 */
+  others: KanbanCard[];
+  /** 学生の チケット（動く）。まだ 無い ときは null。 */
+  mine: KanbanCard | null;
+}
+
+/** いまの カンバン。closed は 閉じた 画面、sectionId は いまの 場面。 */
+export function kanbanView(
+  stageId: string,
+  sectionId: string,
+  closed: string[],
+): KanbanView | null {
+  const board = boardOf(stageId);
+  if (!board) return null;
+  const has = (k: string) => closed.includes(k);
+  const others: KanbanCard[] = board.issues
+    .filter((i) => !i.mine)
+    .map((i) => ({
+      no: i.no,
+      title: i.title,
+      label: i.label,
+      col: i.state === "closed" ? 2 : 1,
+    }));
+  const own = board.issues.find((i) => i.mine);
+  let mine: KanbanCard | null = null;
+  if (own) {
+    let col: Column | null;
+    if (stageId === "stage2") {
+      col = has("tickets:stage2-bug")
+        ? 2
+        : has("pullreq:stage2-fix")
+          ? 1
+          : has("tester:")
+            ? 0
+            : null;
+    } else {
+      col =
+        has("tickets:aoba-done") || sectionId !== "s01-haizoku"
+          ? 2
+          : has("tickets:aoba-take")
+            ? 1
+            : 0;
+    }
+    if (col !== null) mine = { no: own.no, title: own.title, label: own.label, col };
+  }
+  return { repo: board.repo, others, mine };
+}
+
+export function useKanban(): KanbanView | null {
+  const stageId = usePlay((s) => s.stageId);
+  const sectionId = usePlay((s) => s.sectionId);
+  const closed = useKanbanSeen((s) => s.closed);
+  return kanbanView(stageId, sectionId, closed);
+}

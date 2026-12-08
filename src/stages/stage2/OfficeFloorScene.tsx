@@ -5,12 +5,23 @@ import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge } from "@/factory/kit";
+import {
+  BookRow,
+  headphonesGeo,
+  mergeAt,
+  MONITOR_SCREEN,
+  monitorStickiesGeo,
+  ScreenBank,
+  ServerRack,
+  type ScreenSpec,
+} from "@/factory/office-parts";
 import { Many, Prop, type Place } from "@/factory/props";
-import { LaptopScreen } from "@/factory/small-parts";
+import { LAPTOP_SCREEN, LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -23,6 +34,8 @@ import type { Rect, V3 } from "@/three/layout";
  * つくえの 島が 2つ（ノートパソコン）・ヘンディさんの 席・自分の 席（my-desk。パソコンが 光る）・植木・窓・
  * エレベーターの 戸（はじめに 立つ 所）・おくの かべに「会議室A」の 戸（door-a。上に 看板）。名前の 無い 社員が 3人。
  * テスター業務（ステージ2）では ヘンディさんの 状態（電話中・話し中・いそがしい・話しかけOK）が 3D で 変わる。
+ * IT の 会社らしい インテリア（docs/design/00_全体設計.md「オフィスの インテリア」）: 机の 画面（コード・ターミナル・ブラウザ）・
+ * おくの かべの カンバン（学生の チケットの 付せんが 動く）・CI の 大きい 画面・カレンダー・サーバーの たな・技術書・ヘッドホン。
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
@@ -52,6 +65,8 @@ const BLOCKS: Rect[] = [
   { minX: 0.85, maxX: 2.95, minZ: -4.5, maxZ: -4.0 },
   // 右の かべ: ロッカー・分別の ごみ箱・シュレッダー・プリンター
   { minX: 5.95, maxX: 6.5, minZ: -3.45, maxZ: 2.2 },
+  // 右の おくの すみ: サーバーの たなと 植木
+  { minX: 5.45, maxX: 6.5, minZ: -4.5, maxZ: -4.05 },
   // 手前の かべ: ソファと 植木の 仕切り
   { minX: -5.5, maxX: -2.0, minZ: 4.0, maxZ: 4.5 },
 ];
@@ -112,6 +127,42 @@ const AT_ART: Place[] = [
   { p: [6.87, 0.15, -1.25], r: -HALF },
   { p: [6.87, 0.15, -0.55], r: -HALF },
 ];
+
+/** 机の 画面（おくの 列は モニター、手前の 列は ノートパソコン。自分の 席は 別）。 */
+const MONITOR_KINDS = ["code", "design", "terminal", "sheet"] as const;
+const LAPTOP_KINDS = ["chat", "browser", "code"] as const;
+const SCREENS: ScreenSpec[] = [
+  ...AT_MONITOR.map((m, i) => ({
+    at: m.p,
+    yaw: m.r,
+    offset: MONITOR_SCREEN.offset,
+    w: MONITOR_SCREEN.w,
+    h: MONITOR_SCREEN.h,
+    kind: MONITOR_KINDS[i % MONITOR_KINDS.length]!,
+    seed: i * 3 + 1,
+  })),
+  ...AT_LAPTOP.map((l, i) => ({
+    at: l.p,
+    offset: LAPTOP_SCREEN.offset,
+    tilt: LAPTOP_SCREEN.rotation[0],
+    w: LAPTOP_SCREEN.width,
+    h: LAPTOP_SCREEN.height,
+    kind: LAPTOP_KINDS[i % LAPTOP_KINDS.length]!,
+    seed: i * 2 + 1,
+  })),
+];
+/** 机の 上の 小物: ヘッドホン・小さい 植木・モニターの ふちの 付せん。 */
+const AT_HEADPHONES = [
+  { p: [BENCH_X[1]! + 0.32, 0.72, -0.62] as [number, number, number], r: 0.4 },
+  { p: [BENCH_X[0]! - 0.42, 0.72, 0.55] as [number, number, number], r: -0.3 },
+  { p: [BENCH_X[2]! - 0.42, 0.72, 0.58] as [number, number, number], r: 2.6 },
+];
+const AT_HERB: Place[] = [
+  { p: [BENCH_X[0]! + 0.6, 0.72, -0.32] },
+  { p: [BENCH_X[3]! + 0.58, 0.72, -0.45], r: 1.2 },
+  { p: [MY_DESK[0] - 0.5, 0.72, 0.22], r: 0.6 },
+];
+const STICKY_MONITORS = [0, 2, 3];
 
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
@@ -208,11 +259,25 @@ export function OfficeFloorScene() {
     [],
   );
 
+  const clutter = useMemo(
+    () =>
+      merge([
+        mergeAt(headphonesGeo(), AT_HEADPHONES),
+        mergeAt(
+          monitorStickiesGeo(),
+          STICKY_MONITORS.map((i) => ({ p: AT_MONITOR[i]!.p, r: AT_MONITOR[i]!.r })),
+        ),
+      ]),
+    [],
+  );
+
   return (
     <>
       <Lights preset="room" />
       <color attach="background" args={["#e8f3f6"]} />
       <mesh geometry={geo} material={FLAT} />
+      <mesh geometry={clutter} material={FLAT} />
+      <ScreenBank items={SCREENS} />
       <WalkSurface size={[14, 10]} center={[0, 0]} />
 
       {/* 窓の 外（春の 空） */}
@@ -232,14 +297,24 @@ export function OfficeFloorScene() {
       <Many url="office/pedestal" at={AT_PEDESTAL} />
       <Many url="home/mug" at={AT_MUG} />
       <Many url="office/paper-stack" at={AT_PAPER} />
+      <Many url="cafe/herb-pot" at={AT_HERB} />
       <Prop url="home/table-lamp" position={[ISLANDS[0]! - 1.9, 0.6, 0.45]} rotationY={-HALF} />
 
-      {/* おくの かべ: 書類の たな・ホワイトボードと ふせん・お茶の コーナー */}
+      {/*
+        おくの かべ: 書類の たな（上に 技術書）・カンバン（ホワイトボードに 付せん）・CI の 大きい 画面・
+        お茶の コーナー（上に 時計）・カレンダー
+      */}
       <Many url="office/cupboard" at={AT_CUPBOARD} />
-      <Prop url="office/whiteboard" position={[-2.3, 0, -4.84]} />
-      <Prop url="office/sticky-notes" position={[-1.15, 0.1, -4.9]} />
+      <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
+      <KanbanBoard position={[-2.3, 0, -4.84]} />
+      <CiBoard position={[-0.3, 0, -4.82]} />
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.2, 0.9, -4.62]} />
+      <Prop url="station/wall-clock" position={[1.55, 0.2, -4.88]} />
+      <WallCalendar position={[2.72, 1.55, -4.885]} />
+
+      {/* 右の おくの すみ: サーバーの たな（ランプが ちかちか） */}
+      <ServerRack position={[5.8, 0, -4.5]} />
 
       {/* 右の かべ: ロッカー・分別の ごみ箱・シュレッダー・プリンター */}
       <Many url="office/locker-bank" at={AT_LOCKER} />
@@ -279,9 +354,8 @@ export function OfficeFloorScene() {
       </Suspense>
 
       <Prop url="home/plant" position={[-6.4, 0, -4.4]} />
-      <Prop url="home/plant" position={[6.4, 0, -4.4]} />
+      <Prop url="home/plant" position={[6.5, 0, -4.45]} scale={0.85} />
       <Prop url="home/plant" position={[-6.4, 0, 4.4]} scale={0.8} />
-      <Prop url="station/wall-clock" position={[0, 0.4, -4.88]} />
 
       {/* エレベーターの 戸（はじめに 立つ 所の うしろ） */}
       <mesh position={[3.2, 1.1, 4.88]}>
