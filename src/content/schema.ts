@@ -62,6 +62,7 @@ export const sceneId = z.enum([
   "restaurant",
   "sample-shop",
   "izakaya",
+  "konbini",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -83,6 +84,7 @@ export const panelId = z.enum([
   "food-book",
   "research",
   "tickets",
+  "pullreq",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -366,6 +368,59 @@ export type TicketBoard = z.infer<typeof ticketBoard>;
 export const ticketsFile = z.object({
   $comment: z.string().optional(),
   boards: z.array(ticketBoard).min(1),
+});
+
+// ── プルリクエスト（content/pullreqs.json。docs/design/09_チケットと朝礼.md §2-2） ──
+
+/** アプリの 中の GitHub の 形の プルリクエストの 画面。1つの pull が、台本の panel "pullreq" の mode 1つ。 */
+export const pullRequest = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  repo: z.string().min(1),
+  no: z.number().int(),
+  /** つながって いる イシューの 番号。 */
+  issue: z.number().int(),
+  title: learnerText,
+  author: z.string().regex(/^[a-z]+$/),
+  /** ブランチの 名前（英語の まま）。 */
+  branch: z.string().regex(/^[a-z0-9/_-]+$/),
+  base: z.string().regex(/^[a-z0-9/_-]+$/),
+  body: learnerText,
+  file: z.string().regex(/^[A-Za-z0-9/._-]+$/),
+  /** 変わった 所（コードは 英語の まま。日本語を 入れない）。sign は "+" 足した・"-" 消した・" " そのまま。 */
+  diff: z
+    .array(
+      z.object({
+        no: z.number().int().min(1),
+        sign: z.enum(["+", "-", " "]),
+        code: z.string().regex(/^[\x20-\x7e]*$/, "コードに 日本語を 入れない"),
+      }),
+    )
+    .min(5)
+    .max(12),
+  /** 読む 確認。answer は 答えの 行の no（どれか 1つを 押せば 正解）。miss は 不正解の ときの 文（次に する ことを 1つ）。 */
+  questions: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        ask: learnerText,
+        answer: z.array(z.number().int()).min(1),
+        miss: learnerText,
+      }),
+    )
+    .min(2),
+  /** レビューの コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。 */
+  comment: z.object({
+    ask: learnerText,
+    frame: learnerText,
+    keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
+    miss: learnerText,
+  }),
+  reply: ticketComment,
+});
+export type PullRequest = z.infer<typeof pullRequest>;
+export const pullreqsFile = z.object({
+  $comment: z.string().optional(),
+  pulls: z.array(pullRequest).min(1),
 });
 
 // ── 下調べ（content/research.json。docs/design/03_ステージ2.md の「下調べ」） ──

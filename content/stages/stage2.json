@@ -224,6 +224,20 @@
           "text": "バグを 直しました。確認して ください。"
         },
         {
+          "t": "say",
+          "who": "hendy",
+          "text": "直した コードは、プルリクエストに あります。"
+        },
+        {
+          "t": "tip",
+          "id": "pull-request"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はじめに、プルリクエストを 見て ください。"
+        },
+        {
           "t": "unfocus"
         },
         {
@@ -243,6 +257,17 @@
         {
           "t": "focus",
           "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "pullreq",
+          "mode": "stage2-fix"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は、イシューで 確認を 伝えましょう。"
         },
         {
           "t": "panel",

@@ -35,6 +35,7 @@ import {
   foodsFile,
   researchFile,
   ticketsFile,
+  pullreqsFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -150,6 +151,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/foods.json", foodsFile],
   ["content/research.json", researchFile],
   ["content/tickets.json", ticketsFile],
+  ["content/pullreqs.json", pullreqsFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);

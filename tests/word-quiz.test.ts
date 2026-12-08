@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { WordEntry } from "@/content/schema";
-import { buildQuiz, pickQuizWords, QUIZ_MAX } from "@/lib/word-quiz";
+import {
+  buildDailyQuiz,
+  buildQuiz,
+  DAILY_COUNT,
+  dateKey,
+  nextDaily,
+  pickQuizWords,
+  QUIZ_MAX,
+} from "@/lib/word-quiz";
 import { WORDS } from "@/lib/words";
 
 /** 決まった 順の 乱数（テストが 毎回 同じに なる）。 */
@@ -68,5 +76,34 @@ describe("ことば テストの 問題", () => {
       expect(quiz).toHaveLength(QUIZ_MAX);
       for (const q of quiz) expect(q.options).toContain(q.id);
     }
+  });
+});
+
+describe("今日の ことば 5問", () => {
+  const notes = Object.fromEntries(WORDS.map((x) => [x.id, {}]));
+
+  it("5問で、同じ 日は 同じ 問題、日が 変わると 変わる", () => {
+    const a = buildDailyQuiz(notes, WORDS, "2026-12-08");
+    const b = buildDailyQuiz(notes, WORDS, "2026-12-08");
+    const c = buildDailyQuiz(notes, WORDS, "2026-12-09");
+    expect(a).toHaveLength(DAILY_COUNT);
+    expect(a).toEqual(b);
+    expect(a.map((q) => q.id)).not.toEqual(c.map((q) => q.id));
+    for (const q of a) expect(q.options).toContain(q.id);
+  });
+
+  it("日付は その 端末の 日で YYYY-MM-DD に なる", () => {
+    expect(dateKey(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+  });
+
+  it("つづけた 日数: 同じ 日は 変わらない・次の 日は ふえる・あくと 1に もどる", () => {
+    const d1 = nextDaily(undefined, "2026-12-08");
+    expect(d1).toEqual({ last: "2026-12-08", streak: 1 });
+    expect(nextDaily(d1, "2026-12-08")).toBe(d1);
+    const d2 = nextDaily(d1, "2026-12-09");
+    expect(d2).toEqual({ last: "2026-12-09", streak: 2 });
+    expect(nextDaily(d2, "2026-12-11")).toEqual({ last: "2026-12-11", streak: 1 });
+    // 月と 年を またぐ
+    expect(nextDaily({ last: "2026-12-31", streak: 4 }, "2027-01-01").streak).toBe(5);
   });
 });

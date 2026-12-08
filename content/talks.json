@@ -592,6 +592,45 @@
         }
       ],
       "closing": "お疲れさまでした。"
+    },
+    {
+      "id": "konbini-register",
+      "partner": "waiter",
+      "voice": "Kore",
+      "persona": "You are a polite clerk at the register of a convenience store in Osaka. The customer is %nickname%, a new employee of Next Make, a small IT company, buying lunch. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the customer answers, react in one very short polite sentence. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "袋は いりますか。",
+          "hint": "「はい、お願いします。」か「いいえ、大丈夫です。」",
+          "check": [
+            [
+              "はい",
+              "お願い",
+              "おねがい",
+              "いいえ",
+              "大丈夫",
+              "だいじょうぶ",
+              "いりません",
+              "要りません"
+            ]
+          ],
+          "need": 1,
+          "retry": "「はい、お願いします。」か「いいえ、大丈夫です。」と 言います。"
+        },
+        {
+          "kind": "answer",
+          "ask": "お支払いは どう しますか。",
+          "hint": "「現金で お願いします。」",
+          "check": [
+            ["現金", "げんきん", "カード", "かーど"],
+            ["お願い", "おねがい", "します"]
+          ],
+          "need": 2,
+          "retry": "「現金で」と「お願いします」を 言います。「現金で お願いします。」"
+        }
+      ],
+      "closing": "はい。ありがとうございます。"
     }
   ]
 }

@@ -6,15 +6,18 @@ import stage3 from "@content/stages/stage3.json";
 import lunch from "@content/stages/lunch.json";
 import lunch2 from "@content/stages/lunch2.json";
 import nomikai from "@content/stages/nomikai.json";
+import konbini from "@content/stages/konbini.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { QUIZ_MIN, dateKey } from "@/lib/word-quiz";
 import type { ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
 import { StageHubScene } from "@/three/StageHubScene";
 import { SceneList } from "@/app/SceneList";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
+import { WordQuiz } from "@/ui/hud/WordQuiz";
 import { RubyText } from "@/ui/RubyText";
 import { IconCheck, IconPlay, IconShirt } from "@/ui/icons";
 
@@ -33,6 +36,10 @@ export function StageSelect() {
   const resetStage = useGame((s) => s.resetStage);
   const [chapters, setChapters] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
+  const [dailyOpen, setDailyOpen] = useState(false);
+  const daily = useGame((s) => s.daily);
+  const dailyReady = useGame((s) => Object.keys(s.words).length >= QUIZ_MIN);
+  const dailyDone = daily?.last === dateKey();
   const [reactionIdx, setReactionIdx] = useState(0);
   const [motion, setMotion] = useState<ChibiMotion>("wave");
   const [hoverStart, setHoverStart] = useState(false);
@@ -65,8 +72,15 @@ export function StageSelect() {
   const nomikaiOpen =
     cleared || unlockParam || Boolean(progressNomikai?.cleared || progressNomikai?.section);
   const nomikaiNew = nomikaiOpen && !progressNomikai;
+  // コンビニで 昼ご飯（忙しい 日）。ステージ2を クリアすると 開く
+  const progressKonbini = useGame((s) => s.stages.konbini);
+  const konbiniOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressKonbini?.cleared || progressKonbini?.section);
+  const konbiniNew = konbiniOpen && !progressKonbini;
   // 始めて いる ステージの タブを 開く（3 → 2 → 1）
-  const [tab, setTab] = useState<1 | 2 | 3 | "life" | "life2" | "nomikai">(() =>
+  const [tab, setTab] = useState<1 | 2 | 3 | "life" | "life2" | "nomikai" | "konbini">(() =>
     progress3 ? 3 : progress2 ? 2 : 1,
   );
 
@@ -160,25 +174,55 @@ export function StageSelect() {
             >
               <RubyText text={t("select.tapAvatar")} />
             </button>
+            {/* 今日の ことば 5問（毎日 すこしずつ。ことばノートの ことばから 出る） */}
+            <button
+              type="button"
+              className="cream-box pointer-events-auto flex w-full max-w-xs flex-col items-start gap-0.5 rounded-3xl px-4 py-3 text-left disabled:opacity-70"
+              disabled={!dailyReady}
+              onClick={() => {
+                playSfx("click");
+                setDailyOpen(true);
+              }}
+              data-testid="daily-quiz-open"
+              data-done={dailyDone ? "1" : "0"}
+            >
+              <span className="flex items-center gap-2 text-lg font-extrabold">
+                <RubyText text={t("daily.title")} />
+                {dailyDone && <IconCheck className="text-leaf h-5 w-5" />}
+              </span>
+              <span className="text-cocoa text-sm font-bold">
+                <RubyText
+                  text={
+                    !dailyReady
+                      ? t("quiz.need")
+                      : dailyDone
+                        ? t("daily.streak", { n: daily?.streak ?? 1 })
+                        : t("daily.lead")
+                  }
+                />
+              </span>
+            </button>
           </div>
 
           {/* 右側：ステージの行き先チケットカード */}
           <div className="pointer-events-auto flex flex-col gap-3">
             {/* ステージの タブ（1まいずつ 見せる） */}
             <div className="flex flex-wrap gap-2" role="tablist">
-              {([1, "life", "nomikai", 2, "life2", 3] as const).map((no) => {
+              {([1, "life", "nomikai", 2, "life2", "konbini", 3] as const).map((no) => {
                 const isNew =
                   (no === 2 && stage2New) ||
                   (no === 3 && stage3New) ||
                   (no === "life" && lunchNew) ||
                   (no === "life2" && lunch2New) ||
-                  (no === "nomikai" && nomikaiNew);
+                  (no === "nomikai" && nomikaiNew) ||
+                  (no === "konbini" && konbiniNew);
                 const locked =
                   (no === 2 && !stage2Open) ||
                   (no === 3 && !stage3Open) ||
                   (no === "life" && !lunchOpen) ||
                   (no === "life2" && !lunch2Open) ||
-                  (no === "nomikai" && !nomikaiOpen);
+                  (no === "nomikai" && !nomikaiOpen) ||
+                  (no === "konbini" && !konbiniOpen);
                 return (
                   <button
                     key={no}
@@ -196,7 +240,9 @@ export function StageSelect() {
                             ? "select.life"
                             : no === "life2"
                               ? "select.life2"
-                              : "select.nomikai",
+                              : no === "konbini"
+                                ? "select.konbini"
+                                : "select.nomikai",
                         )}
                       />
                     ) : (
@@ -449,6 +495,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* コンビニで 昼ご飯（docs/design/08_ランチと飲み会.md §4） */}
+            {tab === "konbini" && (
+              <StageTicketCard
+                stageNo="konbini"
+                badgeKey="select.konbini"
+                stageId="konbini"
+                stage={konbini}
+                stops={KONBINI_STOPS}
+                lockedKey="konbini.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#d9f2ff_0%,#e3f7d6_55%,#fff3c4_100%)]"
+                badgeBg="bg-[#2c7a55]"
+                unlocked={konbiniOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/konbini?from=${section}` : "/stage/konbini")
+                }
+              />
+            )}
+
             {/* ステージ3（Aoba ミーティング。ステージ2を クリアすると 開く） */}
             {tab === 3 && (
               <StageTicketCard
@@ -471,6 +537,16 @@ export function StageSelect() {
         </div>
       </div>
 
+      {dailyOpen && (
+        <div
+          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3"
+          data-testid="daily-quiz"
+        >
+          <div className="cream-box w-full max-w-3xl rounded-3xl p-5">
+            <WordQuiz daily onClose={() => setDailyOpen(false)} />
+          </div>
+        </div>
+      )}
       {avatarOpen && (
         <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3">
           <AvatarEditor mode="free" onDone={() => setAvatarOpen(false)} />
@@ -527,6 +603,11 @@ const NOMIKAI_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🥂", key: "nomikai.stop2" },
   { icon: "🍗", key: "nomikai.stop3" },
   { icon: "👋", key: "nomikai.stop4" },
+];
+const KONBINI_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🍙", key: "konbini.stop1" },
+  { icon: "🧾", key: "konbini.stop2" },
+  { icon: "🪑", key: "konbini.stop3" },
 ];
 
 const LUNCH2_STOPS: readonly { icon: string; key: UiKey }[] = [

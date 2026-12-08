@@ -245,6 +245,15 @@
       "pose": "guide"
     },
     {
+      "id": "pull-request",
+      "title": "プルリクエストは「見て ください」の お願いです",
+      "text": "直した コードを、チームの 人に 見て もらいます。",
+      "more": "赤い 行は 消した コード、緑の 行は 足した コードです。よければ Approve を 押します。そのあと、マージします。",
+      "en": "A pull request (PR) asks your team to look at your code change. Red lines were removed and green lines were added. If it looks good, you approve it, and then it is merged.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "chorei",
       "title": "朝礼は 朝の 短い ミーティングです",
       "text": "朝、チームで 集まって、今日 する ことを 話します。",
@@ -322,6 +331,42 @@
       "text": "次の 朝、「昨日は ありがとう ございました。」と もう一度 言います。",
       "more": "日本では、お礼を 2回 言う ことが 多いです。その 夜と、次の 朝です。",
       "en": "In Japan people often say thank you twice: that night, and again the next morning ('Thank you for yesterday').",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "konbini",
+      "title": "コンビニは 何でも あります",
+      "text": "コンビニは、朝も 夜も、いつでも 買える 小さい 店です。食べ物・飲み物・ノート・かさも 買えます。",
+      "more": "お金を 出す 機械（ATM）や コピー機も あります。荷物を 送る ことも、電気の お金を はらう ことも できます。",
+      "en": "A convenience store is a small shop open day and night. You can buy food, drinks, notebooks and umbrellas. Many also have an ATM and a copier, and you can send parcels or pay utility bills there.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "atatame",
+      "title": "「温めますか」と 聞かれます",
+      "text": "お弁当を 買うと、店員さんが「温めますか」と 聞きます。「はい、お願いします」か「いいえ、大丈夫です」と 答えます。",
+      "more": "おはしや スプーンは、ただで もらえます。「おはしは いりますか」と 聞かれたら、いる 数を 言いましょう。",
+      "en": "When you buy a boxed meal, the clerk asks 'Atatamemasu ka?' (Shall I heat it?). Answer 'Hai, onegai shimasu' or 'Iie, daijoubu desu'. Chopsticks and spoons are free; say how many you need.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "rejibukuro",
+      "title": "袋は お金が かかります",
+      "text": "日本の 店では、レジの 袋は ただでは ありません。1まい 3円から 5円くらいです。",
+      "more": "いらない ときは「袋は 大丈夫です」と 言います。自分の 袋（マイバッグ）を 持って いく 人が 多いです。",
+      "en": "In Japan plastic shopping bags are not free; one costs about 3 to 5 yen. If you do not need one, say 'Fukuro wa daijoubu desu'. Many people carry their own bag.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "arukitabe",
+      "title": "歩きながら 食べません",
+      "text": "日本では、歩きながら 食べる 人は 少ないです。座って 食べるのが、ていねいだと 考えます。",
+      "more": "コンビニの 中に、座って 食べる 席（イートイン）が ある 店も あります。ごみは、店か 会社で 捨てます。",
+      "en": "In Japan few people eat while walking; sitting down to eat is seen as good manners. Some convenience stores have an eat-in corner. Throw rubbish away in the store's bin or at the office.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     }

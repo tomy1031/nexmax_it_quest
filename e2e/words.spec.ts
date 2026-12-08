@@ -182,3 +182,63 @@ test("ことばノートから ことば テストを して、正解に ★が 
   await expect(page.getByTestId("wordbook-quiz")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("今日の ことば 5問: ステージ選択から 開いて、終えると つづけた 日数が 出る", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({
+        state: { sound: false, furigana: true, quality: "low", wordHelpSeen: true },
+        version: 1,
+      }),
+    );
+    if (localStorage.getItem("nexmax-it-quest:game")) return;
+    const at = new Date().toISOString();
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const p = (n: number) => String(n).padStart(2, "0");
+    const yesterday = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    const words = Object.fromEntries(
+      ["teikiken", "kaisatsu", "shingo", "renraku", "norikae", "kaigi"].map((id) => [
+        id,
+        { level: 1, taps: 1, at },
+      ]),
+    );
+    localStorage.setItem(
+      "nexmax-it-quest:game",
+      JSON.stringify({
+        state: {
+          profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: false },
+          words,
+          daily: { last: yesterday, streak: 2 },
+        },
+        version: 5,
+      }),
+    );
+  });
+
+  await page.goto("/stages");
+  const open = page.getByTestId("daily-quiz-open");
+  await expect(open).toBeEnabled();
+  await expect(open).toHaveAttribute("data-done", "0");
+  await page.screenshot({ path: `${SHOTS}/daily-card.png` });
+  await open.click();
+  const quiz = page.getByTestId("word-quiz");
+  for (let n = 0; n < 5; n += 1) {
+    await expect(page.getByTestId("word-quiz-count")).toHaveText(`${n + 1} / 5`);
+    const answer = (await quiz.getAttribute("data-answer"))!;
+    await page.getByTestId(`word-quiz-option-${answer}`).click();
+    await page.getByTestId("word-quiz-next").click();
+  }
+  await expect(page.getByTestId("word-quiz-result")).toBeVisible();
+  await expect(page.getByTestId("daily-streak")).toContainText("3");
+  await expect(page.getByTestId("word-quiz-again")).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/daily-result.png` });
+  await page.getByTestId("word-quiz-close").click();
+  await expect(open).toHaveAttribute("data-done", "1");
+  expect(errors).toEqual([]);
+});

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
-import { buildQuiz } from "@/lib/word-quiz";
+import { buildDailyQuiz, buildQuiz, dateKey } from "@/lib/word-quiz";
 import { WORDS, wordById } from "@/lib/words";
 import { RubyText } from "@/ui/RubyText";
 import { WordPicture } from "@/ui/hud/WordCard";
@@ -13,14 +13,32 @@ import { IconCheck, IconClose } from "@/ui/icons";
  * ことばノートの ことばを、「知らない」と ★が まだの ものから 多くて 10問 出す。
  * 絵を 選ぶ 問題と、ことばを 選ぶ 問題が まざる。正解すると ★が 付く。まちがえた ことばは、さいごに 絵つきで 見直す。
  */
-export function WordQuiz({ onClose }: { onClose: () => void }) {
+export function WordQuiz({ onClose, daily = false }: { onClose: () => void; daily?: boolean }) {
   const [round, setRound] = useState(0);
-  return <QuizRound key={round} onClose={onClose} onAgain={() => setRound((n) => n + 1)} />;
+  return (
+    <QuizRound key={round} daily={daily} onClose={onClose} onAgain={() => setRound((n) => n + 1)} />
+  );
 }
 
-function QuizRound({ onClose, onAgain }: { onClose: () => void; onAgain: () => void }) {
+function QuizRound({
+  onClose,
+  onAgain,
+  daily,
+}: {
+  onClose: () => void;
+  onAgain: () => void;
+  daily: boolean;
+}) {
   // 開いた ときの ことばノートで 1度だけ 作る（とちゅうで ★が 付いても 問題は 変えない）
-  const questions = useMemo(() => buildQuiz(useGame.getState().words, WORDS), []);
+  const questions = useMemo(
+    () =>
+      daily
+        ? buildDailyQuiz(useGame.getState().words, WORDS, dateKey())
+        : buildQuiz(useGame.getState().words, WORDS),
+    [daily],
+  );
+  // 今日の 5問は、さいごまで 答えたら 記録する（つづけた 日数が のびる）
+  const dailyStreak = useGame((g) => g.daily?.streak ?? 0);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [okCount, setOkCount] = useState(0);
@@ -47,6 +65,14 @@ function QuizRound({ onClose, onAgain }: { onClose: () => void; onAgain: () => v
         <p className="text-xl leading-loose font-bold">
           <RubyText text={t(allOk ? "check.allOk" : "quiz.reviewLead")} />
         </p>
+        {daily && dailyStreak > 0 && (
+          <p
+            className="bg-leaf rounded-full px-5 py-2 text-xl font-extrabold text-white"
+            data-testid="daily-streak"
+          >
+            <RubyText text={t("daily.streak", { n: dailyStreak })} />
+          </p>
+        )}
         {missed.length > 0 && (
           <ul className="flex flex-wrap justify-center gap-3" data-testid="word-quiz-missed">
             {missed.map((id) => {
@@ -70,21 +96,23 @@ function QuizRound({ onClose, onAgain }: { onClose: () => void; onAgain: () => v
           </ul>
         )}
         <div className="flex flex-wrap justify-center gap-3">
-          <button
-            type="button"
-            className="btn btn-primary min-w-40 py-3 text-xl"
-            onClick={onAgain}
-            data-testid="word-quiz-again"
-          >
-            <RubyText text={t("quiz.again")} />
-          </button>
+          {!daily && (
+            <button
+              type="button"
+              className="btn btn-primary min-w-40 py-3 text-xl"
+              onClick={onAgain}
+              data-testid="word-quiz-again"
+            >
+              <RubyText text={t("quiz.again")} />
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-sub min-w-40 py-3 text-xl"
             onClick={onClose}
             data-testid="word-quiz-close"
           >
-            <RubyText text={t("quiz.back")} />
+            <RubyText text={t(daily ? "daily.back" : "quiz.back")} />
           </button>
         </div>
       </div>
@@ -113,6 +141,8 @@ function QuizRound({ onClose, onAgain }: { onClose: () => void; onAgain: () => v
 
   const next = () => {
     setPicked(null);
+    // 今日の 5問は、さいごの 問題まで 答えたら 記録する
+    if (daily && index + 1 >= total) useGame.getState().finishDaily();
     setIndex((i) => i + 1);
   };
 

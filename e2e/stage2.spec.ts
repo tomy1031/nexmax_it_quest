@@ -474,6 +474,33 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.getByTestId("wrap-next").click();
         continue;
       }
+      if (p.panel.id === "pullreq") {
+        // プルリクエスト: 変わった 所を 読む（答えの 行を 押す）→ レビューの コメント → Approve → Merged
+        const pr = page.getByTestId("pullreq");
+        await expect(pr).toBeVisible();
+        await expect(page.getByTestId("pr-state")).toHaveAttribute("data-state", "open");
+        await expect(page.getByTestId("pr-question")).toBeVisible();
+        await page.getByTestId("pr-line-3").click();
+        await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "false");
+        await page.screenshot({ path: `${SHOTS}/s2-pullreq-01.png` });
+        await page.getByTestId("pr-line-4").click();
+        await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
+        await expect(pr).toHaveAttribute("data-step", "1");
+        await page.getByTestId("pr-line-9").click();
+        await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
+        await expect(pr).toHaveAttribute("data-phase", "comment");
+        await page.getByTestId("pr-input").fill("はい");
+        await page.getByTestId("pr-send").click();
+        await expect(page.getByTestId("pr-miss")).toBeVisible();
+        await page.getByTestId("pr-input").fill("確認しました。問題ありません。");
+        await page.getByTestId("pr-send").click();
+        await page.getByTestId("pr-approve").click();
+        await expect(page.getByTestId("pr-state")).toHaveAttribute("data-state", "merged");
+        await expect(page.getByTestId("pr-state")).toContainText("Merged");
+        await page.screenshot({ path: `${SHOTS}/s2-pullreq-02-merged.png` });
+        await page.getByTestId("pr-done").click();
+        continue;
+      }
       if (p.panel.id === "tickets") {
         // チケット（イシュー）: ほかの 人の イシューも 読める → 自分の イシューで コメント → 閉じる
         await expect(page.getByTestId("tickets")).toBeVisible();

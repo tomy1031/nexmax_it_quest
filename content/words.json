@@ -1153,6 +1153,14 @@
       "kind": "it"
     },
     {
+      "id": "pull-request",
+      "word": "プルリクエスト",
+      "icon": "🔀",
+      "easy": "直した コードを 見て もらう お願いです。",
+      "en": "pull request (PR)",
+      "kind": "it"
+    },
+    {
       "id": "comment",
       "word": "コメント",
       "icon": "💬",
@@ -1246,6 +1254,70 @@
       "icon": "👋",
       "easy": "ほかの 人より 先に 帰る ときの あいさつです。",
       "en": "Excuse me for leaving before you",
+      "kind": "life"
+    },
+    {
+      "id": "konbini",
+      "word": "コンビニ",
+      "icon": "🏪",
+      "easy": "朝も 夜も、いつでも 買える 小さい 店です。",
+      "en": "convenience store",
+      "kind": "life"
+    },
+    {
+      "id": "bento",
+      "word": "お弁当",
+      "icon": "🍱",
+      "easy": "箱に 入った ご飯と おかずです。",
+      "en": "boxed meal",
+      "kind": "life"
+    },
+    {
+      "id": "nedan",
+      "word": "値段",
+      "icon": "🏷️",
+      "easy": "物を 買う ときに はらう お金の 数です。",
+      "en": "price",
+      "kind": "life"
+    },
+    {
+      "id": "reji",
+      "word": "レジ",
+      "icon": "🧾",
+      "easy": "店で お金を はらう 場所です。",
+      "en": "cash register / checkout",
+      "kind": "life"
+    },
+    {
+      "id": "atatameru",
+      "word": "温める",
+      "icon": "♨️",
+      "easy": "食べ物を 熱く する ことです。",
+      "en": "to heat up",
+      "kind": "life"
+    },
+    {
+      "id": "fukuro",
+      "word": "袋",
+      "icon": "🛍️",
+      "easy": "買った 物を 入れて 持つ 物です。",
+      "en": "bag",
+      "kind": "life"
+    },
+    {
+      "id": "genkin",
+      "word": "現金",
+      "icon": "💴",
+      "easy": "紙の お金と コインの ことです。",
+      "en": "cash",
+      "kind": "life"
+    },
+    {
+      "id": "eat-in",
+      "word": "イートイン",
+      "icon": "🪑",
+      "easy": "店の 中で 座って 食べる 席です。",
+      "en": "eat-in corner",
       "kind": "life"
     }
   ]

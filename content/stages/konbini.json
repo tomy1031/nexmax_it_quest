@@ -1,0 +1,399 @@
+{
+  "id": "konbini",
+  "title": "日本の 生活：コンビニで 昼ご飯",
+  "subtitle": "忙しい ときに、コンビニで 昼ご飯を 買います。",
+  "day": "04-08",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "選ぶ"
+    },
+    {
+      "no": 2,
+      "title": "レジ"
+    },
+    {
+      "no": 3,
+      "title": "食べる 場所"
+    }
+  ],
+  "words": [
+    {
+      "word": "コンビニ",
+      "en": "convenience store"
+    },
+    {
+      "word": "お弁当",
+      "en": "boxed meal"
+    },
+    {
+      "word": "温める",
+      "en": "to heat up"
+    },
+    {
+      "word": "袋",
+      "en": "bag"
+    },
+    {
+      "word": "現金",
+      "en": "cash"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-choose",
+      "chapter": 1,
+      "title": "昼ご飯を 選ぶ",
+      "scene": "konbini",
+      "spawn": "door",
+      "words": ["konbini", "bento", "nedan"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は 仕事が 多いです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "昼ご飯は コンビニで 買いましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "コンビニは、朝も 夜も、いつでも 買える 店です。"
+        },
+        {
+          "t": "tip",
+          "id": "konbini"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "私は お弁当に します。"
+        },
+        {
+          "t": "focus",
+          "target": "case"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "たなに 値段が 書いて あります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "好きな 物を 1つ 選びましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "昼ご飯を 1つ 選ぼう",
+          "hints": [
+            "たなの 食べ物を クリックしましょう。",
+            "おにぎり・お弁当・サンドイッチなどが あります。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "item:chosen"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "%item%に します。%price%円です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "いいですね。レジへ 行きましょう。"
+        }
+      ]
+    },
+    {
+      "id": "s02-register",
+      "chapter": 2,
+      "title": "レジで 買う",
+      "scene": "konbini",
+      "spawn": "shelf",
+      "words": ["reji", "atatameru", "fukuro", "genkin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "objective",
+          "text": "レジの 店員さんに 話しかけよう",
+          "target": "clerk",
+          "arrow": true,
+          "hints": ["レジに いる 店員さんを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:clerk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "いらっしゃいませ。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "先に ヘンディさんが 買います。聞きましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "clerk"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "お弁当は 温めますか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はい、お願いします。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "microwave-on"
+        },
+        {
+          "t": "focus",
+          "target": "microwave"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "店の レンジで、お弁当を 温めて くれます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "choice",
+          "prompt": "「温めますか」は、どんな 意味ですか。",
+          "options": [
+            {
+              "text": "お弁当を 冷たく しますか。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。「温める」は、熱く する ことです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "もう一度 選びましょう。"
+                }
+              ]
+            },
+            {
+              "text": "お弁当を 2つ 買いますか。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。数の 話では ありません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "レンジを 見て、もう一度 選びましょう。"
+                }
+              ]
+            },
+            {
+              "text": "お弁当を 熱く しますか。",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "atatame"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は %nickname%さんの 番です。"
+        },
+        {
+          "t": "fx",
+          "id": "item-on-counter"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "%item%が 1点ですね。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "konbini-register"
+        },
+        {
+          "t": "tip",
+          "id": "rejibukuro"
+        },
+        {
+          "t": "fx",
+          "id": "register-total"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "%price%円です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい。お願いします。"
+        },
+        {
+          "t": "fx",
+          "id": "bag"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ありがとうございました。"
+        }
+      ]
+    },
+    {
+      "id": "s03-eat",
+      "chapter": 3,
+      "title": "どこで 食べる？",
+      "scene": "konbini",
+      "spawn": "register",
+      "words": ["eat-in"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "昼ご飯を 買いました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "さて、どこで 食べますか。"
+        },
+        {
+          "t": "choice",
+          "prompt": "買った 昼ご飯を、どこで 食べますか。",
+          "options": [
+            {
+              "text": "歩きながら 食べる。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。日本では、歩きながら あまり 食べません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "座って 食べる 場所を 選びましょう。"
+                }
+              ]
+            },
+            {
+              "text": "会社に もどって、自分の 席で 食べる。",
+              "correct": true
+            },
+            {
+              "text": "店の 中の 席（イートイン）で 食べる。",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "arukitabe"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "会社に もどって、いっしょに 食べましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "店を 出よう",
+          "target": "door-out",
+          "arrow": true,
+          "hints": ["出口の ドアを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door-out"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ありがとうございました。また どうぞ。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "コンビニで、自分で 買う ことが できました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "忙しい ときも、昼ご飯は 食べましょう。"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

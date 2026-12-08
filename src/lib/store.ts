@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { dateKey, nextDaily, type DailyRecord } from "@/lib/word-quiz";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 /**
@@ -263,6 +264,8 @@ interface PersistedState {
   wrapReports: Record<string, WrapReport>;
   /** 食べ物ずかん（たのんだ 料理。content/foods.json の id）。「最初から」でも 消さない。 */
   foods: string[];
+  /** 今日の ことば 5問の 記録（さいごに 終えた 日・つづけた 日数）。 */
+  daily?: DailyRecord;
   /** 食べ物ずかんで「調べる」を 終えた 料理の id。 */
   foodNotes: string[];
 }
@@ -291,6 +294,8 @@ interface GameState extends PersistedState {
   /** 料理を たのんだ（食べ物ずかんに 入る）。 */
   eatFood: (id: string) => void;
   noteFood: (id: string) => void;
+  /** 今日の ことば 5問を 終えた。 */
+  finishDaily: () => void;
   /** カードの「知って いる」「知らない」を 押した（押した 回数は 増やさない）。 */
   markWord: (id: string, know: boolean) => void;
   /** ことば チェックで 正解した（★を 付ける）。 */
@@ -314,6 +319,7 @@ export const useGame = create<GameState>()(
       wrapReports: {},
       foods: [],
       foodNotes: [],
+      finishDaily: () => set((s) => ({ daily: nextDaily(s.daily, dateKey()) })),
       noteFood: (id) =>
         set((s) => (s.foodNotes.includes(id) ? s : { foodNotes: [...s.foodNotes, id] })),
       eatFood: (id) => set((s) => (s.foods.includes(id) ? s : { foods: [...s.foods, id] })),
@@ -448,6 +454,7 @@ export const useGame = create<GameState>()(
         words: s.words,
         foods: s.foods,
         foodNotes: s.foodNotes,
+        daily: s.daily,
         wrapReports: s.wrapReports,
       }),
     },

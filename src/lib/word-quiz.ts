@@ -72,9 +72,10 @@ export function buildQuiz(
   notes: Notes,
   all: WordEntry[],
   rng: () => number = Math.random,
+  max: number = QUIZ_MAX,
 ): QuizQuestion[] {
   // 出す 順は まぜる（「知らない」ばかりが 先に つづかない ように）
-  return shuffle(pickQuizWords(notes, all, rng), rng).map((id): QuizQuestion => {
+  return shuffle(pickQuizWords(notes, all, rng, max), rng).map((id): QuizQuestion => {
     const answer = all.find((w) => w.id === id)!;
     if (answer.img && rng() < 0.5) {
       const options = pictureOptions(answer, all, rng);
@@ -82,4 +83,47 @@ export function buildQuiz(
     }
     return { id, type: "word", options: buildOptions(id, all, rng) };
   });
+}
+
+// ── 今日の ことば 5問（ステージ選択から 開く。docs/design/07_好奇心と日本の生活.md §6） ──
+
+/** 「今日の ことば」の 問題の 数。 */
+export const DAILY_COUNT = 5;
+
+/** 日付（その 端末の 時計）を YYYY-MM-DD に する。 */
+export function dateKey(d: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** 文字から 決まる 乱数（同じ 日は 同じ 5問に なる）。 */
+export function seededRng(seed: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let x = Math.imul(h ^ (h >>> 15), 1 | h);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** 今日の 5問。日が 変わると 問題が 変わる。 */
+export function buildDailyQuiz(notes: Notes, all: WordEntry[], day: string): QuizQuestion[] {
+  return buildQuiz(notes, all, seededRng(day), DAILY_COUNT);
+}
+
+export interface DailyRecord {
+  /** さいごに 終えた 日（YYYY-MM-DD）。 */
+  last: string;
+  /** つづけた 日数。 */
+  streak: number;
+}
+
+/** 今日の 5問を 終えた ときの 記録。同じ 日は 変えない。きのうの 次なら つづき、あけば 1日目から。 */
+export function nextDaily(prev: DailyRecord | undefined, today: string): DailyRecord {
+  if (prev?.last === today) return prev;
+  const d = new Date(`${today}T12:00:00`);
+  d.setDate(d.getDate() - 1);
+  return { last: today, streak: prev?.last === dateKey(d) ? prev.streak + 1 : 1 };
 }
