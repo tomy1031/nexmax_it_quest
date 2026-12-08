@@ -8,6 +8,7 @@ import lunch from "@content/stages/lunch.json";
 import lunch2 from "@content/stages/lunch2.json";
 import nomikai from "@content/stages/nomikai.json";
 import konbini from "@content/stages/konbini.json";
+import supermarket from "@content/stages/supermarket.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -85,10 +86,17 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressKonbini?.cleared || progressKonbini?.section);
   const konbiniNew = konbiniOpen && !progressKonbini;
+  // 日曜日の スーパー（休みの 日）。コンビニと 同じく、ステージ2を クリアすると 開く
+  const progressSuper = useGame((s) => s.stages.supermarket);
+  const superOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressSuper?.cleared || progressSuper?.section);
+  const superNew = superOpen && !progressSuper;
   // 始めて いる ステージの タブを 開く（3 → 2 → 1）
-  const [tab, setTab] = useState<1 | 2 | 3 | "life" | "life2" | "nomikai" | "konbini">(() =>
-    progress3 ? 3 : progress2 ? 2 : 1,
-  );
+  const [tab, setTab] = useState<
+    1 | 2 | 3 | "life" | "life2" | "nomikai" | "konbini" | "supermarket"
+  >(() => (progress3 ? 3 : progress2 ? 2 : 1));
 
   // 広場に着いた直後は手をふり、少ししたら自然な立ちポーズへ
   useEffect(() => {
@@ -338,6 +346,16 @@ export function StageSelect() {
                       cleared: Boolean(progressKonbini?.cleared),
                       locked: !konbiniOpen,
                       isNew: konbiniNew,
+                    },
+                    {
+                      id: "supermarket",
+                      label: <RubyText text={t("select.tabSuper")} />,
+                      icon: "🛒",
+                      roof: "#d9534f",
+                      wall: "#fff4ec",
+                      cleared: Boolean(progressSuper?.cleared),
+                      locked: !superOpen,
+                      isNew: superNew,
                     },
                   ],
                 },
@@ -622,6 +640,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
+            {tab === "supermarket" && (
+              <StageTicketCard
+                stageNo="supermarket"
+                badgeKey="select.supermarket"
+                stageId="supermarket"
+                stage={supermarket}
+                stops={SUPER_STOPS}
+                lockedKey="supermarket.locked"
+                mascot="hello.webp"
+                headerBg="bg-[linear-gradient(135deg,#ffe0d6_0%,#fff3c4_55%,#dff5e1_100%)]"
+                badgeBg="bg-[#b8402f]"
+                unlocked={superOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/supermarket?from=${section}` : "/stage/supermarket")
+                }
+              />
+            )}
+
             {/* ステージ3（Aoba ミーティング。ステージ2を クリアすると 開く） */}
             {tab === 3 && (
               <StageTicketCard
@@ -735,6 +773,12 @@ const KONBINI_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🍙", key: "konbini.stop1" },
   { icon: "🧾", key: "konbini.stop2" },
   { icon: "🪑", key: "konbini.stop3" },
+];
+
+const SUPER_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🏷️", key: "supermarket.stop1" },
+  { icon: "🥚", key: "supermarket.stop2" },
+  { icon: "🧾", key: "supermarket.stop3" },
 ];
 
 const LUNCH2_STOPS: readonly { icon: string; key: UiKey }[] = [

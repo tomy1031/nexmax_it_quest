@@ -110,7 +110,7 @@ const DRINK = [
   "#c79bd6",
 ];
 
-// ── 道具 ──
+// ── 道具（スーパーの 場面 supermarket-parts.ts も 使う） ──
 /** 決まった 乱数（種が 同じなら、いつも 同じ ならび）。 */
 function rng(seed: number): () => number {
   let a = seed >>> 0;
@@ -126,7 +126,7 @@ function pick<T>(r: () => number, list: readonly T[]): T {
 }
 
 /** 上と 下で 太さが ちがう 円柱。pos の y は 下の 面。 */
-function cup(
+export function cup(
   rTop: number,
   rBottom: number,
   h: number,
@@ -139,18 +139,18 @@ function cup(
   return paint(g, color);
 }
 /** ふたの 無い つつ（ラベルの 帯）。pos の y は 下の 面。 */
-function band(r: number, h: number, color: string, pos: V3, seg = 6): THREE.BufferGeometry {
+export function band(r: number, h: number, color: string, pos: V3, seg = 6): THREE.BufferGeometry {
   const g = new THREE.CylinderGeometry(r, r, h, seg, 1, true);
   g.translate(pos[0], pos[1] + h / 2, pos[2]);
   return paint(g, color);
 }
-function blob(rx: number, ry: number, rz: number, color: string, pos: V3): THREE.BufferGeometry {
+export function blob(rx: number, ry: number, rz: number, color: string, pos: V3): THREE.BufferGeometry {
   const g = new THREE.SphereGeometry(1, 8, 6);
   g.scale(rx, ry, rz);
   g.translate(...pos);
   return paint(g, color);
 }
-function lump(r: number, color: string, pos: V3): THREE.BufferGeometry {
+export function lump(r: number, color: string, pos: V3): THREE.BufferGeometry {
   const g = paint(new THREE.DodecahedronGeometry(r, 0), color);
   g.translate(...pos);
   return g;
@@ -163,7 +163,7 @@ function tri(r: number, t: number, color: string, z = 0): THREE.BufferGeometry {
   return paint(g, color);
 }
 /** まとめて 回して 動かす（y の まわりに rotY）。 */
-function put(geos: THREE.BufferGeometry[], pos: V3, rotY = 0): THREE.BufferGeometry[] {
+export function put(geos: THREE.BufferGeometry[], pos: V3, rotY = 0): THREE.BufferGeometry[] {
   const m = new THREE.Matrix4()
     .makeRotationY(rotY)
     .setPosition(new THREE.Vector3(pos[0], pos[1], pos[2]));
@@ -172,13 +172,13 @@ function put(geos: THREE.BufferGeometry[], pos: V3, rotY = 0): THREE.BufferGeome
 }
 
 // ── たなの 商品 ──
-type Kind = "box" | "bag" | "cup" | "bottle" | "can" | "small" | "carton" | "mag";
+export type Kind = "box" | "bag" | "cup" | "bottle" | "can" | "small" | "carton" | "mag";
 
 /**
  * たなの 1段ぶんの 商品。ここでは「左から 右へ x 0〜len に ならび、手前（+z）を 向く」形で 作る。
  * 同じ 商品を 2〜3こ ならべて（本物の 店の ならべ方）、すき間なく つめる。
  */
-function stockRow(
+export function stockRow(
   len: number,
   kind: Kind,
   seed: number,
@@ -468,7 +468,7 @@ export function bagGeometry(): THREE.BufferGeometry {
 }
 
 // ── ポスター（字の 無い 色の 板） ──
-function poster(w: number, h: number, bg: string, accent: string): THREE.BufferGeometry[] {
+export function poster(w: number, h: number, bg: string, accent: string): THREE.BufferGeometry[] {
   return [
     box(w, h, 0.012, bg),
     box(w * 0.86, h * 0.2, 0.006, "#ffffff", { pos: [0, h * 0.26, 0.008] }),

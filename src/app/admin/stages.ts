@@ -7,6 +7,7 @@ import nomikaiJson from "@content/stages/nomikai.json";
 import stage1Json from "@content/stages/stage1.json";
 import stage2Json from "@content/stages/stage2.json";
 import stage3Json from "@content/stages/stage3.json";
+import supermarketJson from "@content/stages/supermarket.json";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
 
@@ -20,10 +21,10 @@ export interface StageInfo {
   sections: { id: string; title: string }[];
 }
 
-/** 仕事（ステージ1〜3）の あとに、生活の ステージ（ランチ・飲み会・コンビニ）を 並べる。
+/** 仕事（ステージ1〜3）の あとに、生活の ステージ（ランチ・飲み会・コンビニ・スーパー）を 並べる。
  * 進み具合を 送る 所（src/lib/progress.ts）と 止める 所（src/stages/lock-gate.ts）は、ステージの id を 問わない。 */
 const WORK = [stage1Json, stage2Json, stage3Json];
-const LIFE = [lunchJson, lunchAdvJson, lunch2Json, nomikaiJson, nomikaiAdvJson, konbiniJson];
+const LIFE = [lunchJson, lunchAdvJson, lunch2Json, nomikaiJson, nomikaiAdvJson, konbiniJson, supermarketJson];
 
 export const ADMIN_STAGES: StageInfo[] = [...WORK, ...LIFE].map((j, i) => {
   const s = j as StageFile;

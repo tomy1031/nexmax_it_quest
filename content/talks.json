@@ -816,6 +816,60 @@
         }
       ],
       "closing": "はい。ありがとうございます。"
+    },
+    {
+      "id": "super-ask",
+      "partner": "waiter",
+      "voice": "Leda",
+      "persona": "You are a friendly staff member putting goods on the shelves of a supermarket in Osaka on a Sunday afternoon. A customer, %nickname%, a new employee of a small IT company, comes to ask you something. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the customer asks where the eggs are, answer only: 「卵は、おくの 右の たなに あります。」 If the customer asks about something else, answer kindly in one very short sentence. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "lead": "はい、いらっしゃいませ。",
+          "ask": "何か お探しですか。",
+          "hint": "「卵は どこですか。」",
+          "check": [["卵", "たまご", "タマゴ"], ["どこ"]],
+          "need": 2,
+          "retry": "さがして いる 物と「どこですか」を 言います。「卵は どこですか。」"
+        }
+      ],
+      "closing": "卵は、おくの 右の たなに あります。"
+    },
+    {
+      "id": "super-register",
+      "partner": "waiter",
+      "voice": "Kore",
+      "persona": "You are a polite cashier at the register of a supermarket in Osaka. The customer is %nickname%, a new employee of a small IT company, shopping for the week on a Sunday. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the customer answers, react in one very short polite sentence. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "ポイントカードは ありますか。",
+          "hint": "「いいえ、ありません。」",
+          "check": [["はい", "いいえ", "ありません", "あります", "ない", "持って", "もって"]],
+          "need": 1,
+          "retry": "「はい、あります。」か「いいえ、ありません。」と 言います。"
+        },
+        {
+          "kind": "answer",
+          "ask": "袋は いりますか。",
+          "hint": "「いいえ、大丈夫です。」",
+          "check": [
+            [
+              "はい",
+              "お願い",
+              "おねがい",
+              "いいえ",
+              "大丈夫",
+              "だいじょうぶ",
+              "いりません",
+              "要りません"
+            ]
+          ],
+          "need": 1,
+          "retry": "「はい、お願いします。」か「いいえ、大丈夫です。」と 言います。"
+        }
+      ],
+      "closing": "はい。ありがとうございます。"
     }
   ]
 }

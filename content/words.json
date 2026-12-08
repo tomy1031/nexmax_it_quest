@@ -1347,6 +1347,94 @@
       "kind": "life"
     },
     {
+      "id": "supermarket",
+      "word": "スーパー",
+      "icon": "🛒",
+      "easy": "肉・魚・野菜など、毎日の 食べ物を 安く 買える 店です。",
+      "en": "supermarket",
+      "kind": "life"
+    },
+    {
+      "id": "kago",
+      "word": "かご",
+      "icon": "🧺",
+      "easy": "店で、買う 物を 入れて 運ぶ 入れ物です。",
+      "en": "shopping basket",
+      "kind": "life"
+    },
+    {
+      "id": "zeikomi",
+      "word": "税込",
+      "icon": "🧾",
+      "easy": "税金が 入った 値段です。レジで はらう 値段です。",
+      "en": "tax included",
+      "kind": "life"
+    },
+    {
+      "id": "zeinuki",
+      "word": "税抜",
+      "icon": "🏷️",
+      "easy": "税金が 入って いない 値段です。",
+      "en": "before tax (tax not included)",
+      "kind": "life"
+    },
+    {
+      "id": "tamago",
+      "word": "卵",
+      "icon": "🥚",
+      "easy": "スーパーでは、10こ 入りの パックで 売って います。",
+      "en": "egg",
+      "kind": "life"
+    },
+    {
+      "id": "yugata",
+      "word": "夕方",
+      "icon": "🌇",
+      "easy": "昼の あとで、夜の 前の 時間です。",
+      "en": "early evening",
+      "kind": "life"
+    },
+    {
+      "id": "hangaku",
+      "word": "半額",
+      "icon": "🔖",
+      "easy": "値段の 半分です。500円なら 250円です。",
+      "en": "half price",
+      "kind": "life"
+    },
+    {
+      "id": "waribiki",
+      "word": "割引",
+      "icon": "📉",
+      "easy": "値段を 安く する ことです。「2割引」は 20% 安いです。",
+      "en": "discount",
+      "kind": "life"
+    },
+    {
+      "id": "self-regi",
+      "word": "セルフレジ",
+      "icon": "🖥️",
+      "easy": "自分で 商品の バーコードを 読んで、はらう レジです。",
+      "en": "self-checkout",
+      "kind": "life"
+    },
+    {
+      "id": "point-card",
+      "word": "ポイントカード",
+      "icon": "💳",
+      "easy": "買い物を すると、ポイントが たまる カードです。",
+      "en": "loyalty point card",
+      "kind": "life"
+    },
+    {
+      "id": "sacker",
+      "word": "サッカー台",
+      "icon": "🛍️",
+      "easy": "買った 物を、自分で 袋に 入れる 台です。",
+      "en": "bagging counter",
+      "kind": "life"
+    },
+    {
       "id": "bento",
       "word": "お弁当",
       "icon": "🍱",

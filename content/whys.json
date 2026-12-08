@@ -45,6 +45,24 @@
       "en": "The chime at the door tells the staff that a customer has come in. When they hear it, they say 'Irasshaimase' (welcome).",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "hangaku-sticker",
+      "title": "なぜ 夕方に 半額の シールを はりますか？",
+      "text": "お弁当や おそうざいは、今日の うちに 売りたいからです。夕方に なると、値段を 下げます。",
+      "more": "シールを はる 時間を 知って いて、その ころに 買いに 来る 人も います。",
+      "en": "Boxed meals and ready-made dishes should be sold on the same day, so in the evening the store lowers their prices with stickers. Some people know the sticker time and come shopping then.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "sacker-dai",
+      "title": "なぜ 自分で 袋に 入れますか？",
+      "text": "スーパーの レジの 人は、商品を 読んで お金を 計算します。袋に 入れるのは、客が 台で します。",
+      "more": "こう すると レジが 早く 進み、ならぶ 時間が 短く なります。この 台を「サッカー台」と 呼びます。",
+      "en": "At a supermarket the cashier scans the goods and takes the money, and customers pack their own bags at a separate counter. This keeps the line moving quickly. The counter is called a 'sacker-dai'.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }
