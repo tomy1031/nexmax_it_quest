@@ -1,0 +1,480 @@
+import { useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import type * as THREE from "three";
+import charactersJson from "@content/characters.json";
+import { CanvasPanel } from "@/factory/CanvasPanel";
+import { sampleGeometry } from "@/factory/food-samples";
+import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { Many, Prop } from "@/factory/props";
+import { drawRuby } from "@/factory/text-canvas";
+import { foodById, menuFoods } from "@/lib/foods";
+import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { t } from "@/lib/t";
+import { onFx } from "@/stages/events";
+import { FOOD_CHOSEN, useSamplePick } from "@/stages/life/sample-store";
+import { usePlay } from "@/stages/play-store";
+import { Chibi } from "@/three/Chibi";
+import { Interactable } from "@/three/Interactable";
+import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import type { Rect, V3 } from "@/three/layout";
+
+/**
+ * キッチン ひまわり（食品サンプルの 店。docs/design/08_ランチと飲み会.md §2-2）。
+ * 入口を 入って すぐ 右の かべに、食品サンプルの ケース（3D の サンプル 6つ）。サンプルは 1つずつ 押せる。
+ * 席と 店員と レジの 場所は、さくら食堂と 同じ 考え方（ヘンディさんが 左、自分が 右）。
+ * 進むのに 要る 物（サンプル・名前と ねだんの 札・料理・レジ）は 3D の 中に 置く（必ず守るルール10）。
+ */
+
+const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
+const HENDY = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "hendy")!.look, bag: false };
+/** 店員（名前の 無い 人）。白い シャツと みどりの エプロンの 色。 */
+const WAITER: AvatarConfig = {
+  ...DEFAULT_AVATAR,
+  outfit: "suit",
+  figure: "m",
+  hair: "#2b2019",
+  height: 170,
+  eyes: "smile",
+  suit: "#3f8f6a",
+  shirt: "#ffffff",
+  tie: "#3f8f6a",
+  pants: "#2c2f36",
+  bag: false,
+} as AvatarConfig;
+
+const TABLE: Rect = { minX: -0.5, maxX: 0.5, minZ: -1.1, maxZ: -0.1 };
+const TABLE_Z = -0.6;
+const HENDY_SEAT = { pos: [-1.0, 0, TABLE_Z] as V3, yaw: Math.PI / 2 };
+const MY_SEAT = { pos: [1.0, 0, TABLE_Z] as V3, yaw: -Math.PI / 2 };
+const WAITER_DOOR: V3 = [0.6, 0, 1.6];
+const WAITER_TABLE: V3 = [0, 0, -1.75];
+const REGISTER: V3 = [-2.9, 0, 2.5];
+
+/** ケース: 右の かべに 付けて、店の 中（-x）を 向く。サンプルは 上の 段に 3つ、下の 段に 3つ。 */
+const CASE_X = 3.5;
+const CASE_Z = 0.7;
+const SHELF_Y = [1.6, 0.845];
+const SAMPLE_SCALE = 1.5;
+const SAMPLES = menuFoods("sample");
+/** i 番目の サンプルの 場所（世界の 座標）。 */
+function samplePos(i: number): V3 {
+  return [CASE_X - 0.05, SHELF_Y[Math.floor(i / 3)]!, CASE_Z + ((i % 3) - 1) * 0.82];
+}
+
+const WALK: Rect[] = [{ minX: -3.7, maxX: 3.7, minZ: -3.2, maxZ: 3.2 }];
+const BLOCKS: Rect[] = [
+  TABLE,
+  { minX: -1.25, maxX: -0.75, minZ: -0.85, maxZ: -0.35 },
+  { minX: 0.75, maxX: 1.25, minZ: -0.85, maxZ: -0.35 },
+  // レジの 台
+  { minX: -3.95, maxX: -1.85, minZ: 2.1, maxZ: 2.95 },
+  // サンプルの ケース
+  { minX: 3.0, maxX: 4, minZ: -0.7, maxZ: 2.1 },
+  // おくの かべの 長いすの 席（2つ）
+  { minX: -3.95, maxX: -1.85, minZ: -3.5, maxZ: -1.5 },
+  { minX: 1.0, maxX: 3.1, minZ: -3.5, maxZ: -1.5 },
+  // 左の かべの ケーキの ケース
+  { minX: -4, maxX: -2.95, minZ: -1.2, maxZ: 0.6 },
+];
+const LAMPS: [number, number][] = [
+  [0, TABLE_Z],
+  [-2.9, -2.45],
+  [2.05, -2.45],
+];
+
+function useWaiting(id: string): boolean {
+  return usePlay((s) => s.waitingFor === `click:${id}`);
+}
+
+export function SampleShopScene() {
+  useSceneLayout({
+    anchors: {
+      door: { pos: [2.0, 0, 2.6], yaw: Math.PI },
+      "my-seat": { pos: MY_SEAT.pos, yaw: MY_SEAT.yaw },
+      "my-seat-stand": { pos: [1.7, 0, TABLE_Z], yaw: -Math.PI / 2 },
+    },
+    walk: WALK,
+    blocks: BLOCKS,
+    shots: {
+      // ケースの 6つの サンプルが 全部 入る
+      showcase: { pos: [0.7, 1.45, CASE_Z], look: [CASE_X, 1.2, CASE_Z], fov: 52 },
+      waiter: { pos: [1.5, 1.45, 2.7], look: [0.6, 1.0, 1.6], fov: 50 },
+      hendy: { pos: [0.9, 1.3, 0.4], look: [-1.0, 0.8, TABLE_Z], fov: 50 },
+      "talk-view": { pos: [0.6, 1.7, 2.2], look: [-0.4, 0.9, -0.8], fov: 55 },
+    },
+    camera: { mode: "follow", distance: 3.6, height: 2.4 },
+    bounds: { minX: -3.85, maxX: 3.85, minZ: -3.3, maxZ: 3.35, maxY: 2.85 },
+    showPlayer: true,
+  });
+
+  const line = usePlay((s) => s.line);
+  const foodId = usePlay((s) => s.vars.foodid);
+  const sectionId = usePlay((s) => s.sectionId);
+  const picking = usePlay((s) => s.waitingFor === FOOD_CHOSEN);
+  const openId = useSamplePick((s) => s.openId);
+
+  const [atTable, setAtTable] = useState(() => usePlay.getState().sectionId !== "s01-sample");
+  const [served, setServed] = useState(() => usePlay.getState().sectionId === "s04-pay");
+  useEffect(
+    () =>
+      onFx((id) => {
+        if (id === "waiter-come") setAtTable(true);
+        if (id === "food-on-table") setServed(true);
+      }),
+    [],
+  );
+  // 入口で 選んで いる 間は、ヘンディさんも ケースの 前に 立つ
+  const hendyStanding = sectionId === "s01-sample";
+
+  const showWaiter = useWaiting("waiter");
+  const showSeat = useWaiting("my-seat");
+  const showRegister = useWaiting("register");
+
+  const geo = useMemo(
+    () =>
+      merge([
+        // 床（クリーム色と みどりの 市松もよう）・天井・かべ
+        box(8, 0.1, 7, "#fbf1dc", { pos: [0, -0.05, 0] }),
+        ...Array.from({ length: 56 }, (_, i) => ({ x: i % 8, z: Math.floor(i / 8) }))
+          .filter(({ x, z }) => (x + z) % 2 === 0)
+          .map(({ x, z }) => box(1, 0.004, 1, "#bfe3cf", { pos: [-3.5 + x, 0.002, -3 + z] })),
+        box(8, 0.1, 7, "#fffaf0", { pos: [0, 3.0, 0] }),
+        box(8, 3.0, 0.2, "#fff3d6", { pos: [0, 1.5, -3.6] }),
+        box(0.2, 3.0, 7, "#fff3d6", { pos: [4.1, 1.5, 0] }),
+        box(0.2, 3.0, 7, "#fff3d6", { pos: [-4.1, 1.5, 0] }),
+        box(8, 3.0, 0.2, "#fff3d6", { pos: [0, 1.5, 3.6] }),
+        // かべの 下の みどりの 板（4つの かべ）と 白い 線
+        box(8, 1.0, 0.05, "#7fc4a0", { pos: [0, 0.5, -3.47] }),
+        box(8, 1.0, 0.05, "#7fc4a0", { pos: [0, 0.5, 3.47] }),
+        box(0.05, 1.0, 7, "#7fc4a0", { pos: [3.97, 0.5, 0] }),
+        box(0.05, 1.0, 7, "#7fc4a0", { pos: [-3.97, 0.5, 0] }),
+        box(8, 0.06, 0.07, "#fffaf0", { pos: [0, 1.03, -3.46] }),
+        box(8, 0.06, 0.07, "#fffaf0", { pos: [0, 1.03, 3.46] }),
+        box(0.07, 0.06, 7, "#fffaf0", { pos: [3.96, 1.03, 0] }),
+        box(0.07, 0.06, 7, "#fffaf0", { pos: [-3.96, 1.03, 0] }),
+        // おくの かべの 窓（まん中）と 白い わく
+        box(1.9, 1.0, 0.04, "#d9f0fa", { pos: [-0.4, 1.75, -3.48] }),
+        box(2.04, 0.07, 0.06, "#fffaf0", { pos: [-0.4, 2.28, -3.46] }),
+        box(2.04, 0.07, 0.06, "#fffaf0", { pos: [-0.4, 1.22, -3.46] }),
+        ...[-1.4, -0.4, 0.6].map((x) => box(0.06, 1.0, 0.06, "#fffaf0", { pos: [x, 1.75, -3.46] })),
+        // 2人がけの テーブル（白い テーブルクロスと 4本の 足）
+        block(1.0, 0.06, 1.0, "#fffaf0", { pos: [0, 0.68, TABLE_Z] }),
+        block(1.04, 0.012, 1.04, "#f6b8b0", { pos: [0, 0.672, TABLE_Z] }),
+        ...[-0.42, 0.42].flatMap((x) =>
+          [-0.42, 0.42].map((z) =>
+            block(0.07, 0.68, 0.07, "#a8794c", { pos: [x, 0, TABLE_Z + z] }),
+          ),
+        ),
+        // お水（2つ）と、写真つきの メニュー（とじた 本）
+        block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [-0.3, 0.74, TABLE_Z + 0.3] }),
+        block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [0.3, 0.74, TABLE_Z + 0.3] }),
+        block(0.22, 0.015, 0.3, "#c8382e", { pos: [0, 0.74, TABLE_Z - 0.3] }),
+        // ヘンディさんの 料理（鉄の 皿の ハンバーグ）
+        block(0.34, 0.02, 0.44, "#a8794c", { pos: [-0.26, 0.74, TABLE_Z] }),
+        block(0.24, 0.02, 0.3, "#2c2f36", { pos: [-0.26, 0.76, TABLE_Z] }),
+        cyl(0.07, 0.04, "#7a4a2e", { pos: [-0.26, 0.8, TABLE_Z - 0.03] }, 10),
+        block(0.05, 0.03, 0.08, "#f2a23a", { pos: [-0.2, 0.78, TABLE_Z + 0.09] }),
+        block(0.05, 0.03, 0.05, "#4aa35a", { pos: [-0.31, 0.78, TABLE_Z + 0.1] }),
+        // 天井から 下げる まるい 明かり
+        ...LAMPS.flatMap(([x, z]) => [
+          cyl(0.008, 0.4, "#8f6626", { pos: [x, 2.75, z] }),
+          cyl(0.16, 0.16, "#ffd95a", { pos: [x, 2.47, z] }, 10),
+          cyl(0.12, 0.05, "#fff6dc", { pos: [x, 2.37, z] }, 10),
+        ]),
+        // 入口の ドア（白い わくと ガラス）
+        box(1.3, 2.15, 0.05, "#d9f0fa", { pos: [2.0, 1.08, 3.48] }),
+        ...[1.35, 2.65].map((x) => box(0.08, 2.2, 0.07, "#fffaf0", { pos: [x, 1.1, 3.46] })),
+        box(1.38, 0.08, 0.07, "#fffaf0", { pos: [2.0, 2.2, 3.46] }),
+        // サンプルの ケース（木の 台・うしろの 板・2まいの たな・わく）
+        block(0.7, 0.8, 2.7, "#a8794c", { pos: [CASE_X + 0.1, 0, CASE_Z] }),
+        box(0.04, 1.35, 2.7, "#fffaf0", { pos: [CASE_X + 0.42, 1.48, CASE_Z] }),
+        box(0.7, 0.04, 2.7, "#fffaf0", { pos: [CASE_X + 0.1, 0.82, CASE_Z] }),
+        box(0.6, 0.03, 2.7, "#fffaf0", { pos: [CASE_X + 0.15, 1.58, CASE_Z] }),
+        box(0.7, 0.05, 2.74, "#8f6626", { pos: [CASE_X + 0.1, 2.16, CASE_Z] }),
+        ...[-1.35, 1.35].map((dz) =>
+          box(0.05, 1.36, 0.05, "#8f6626", { pos: [CASE_X - 0.22, 1.48, CASE_Z + dz] }),
+        ),
+        // ケースの 上の 日よけ（赤と 白の しま）
+        ...Array.from({ length: 8 }, (_, i) =>
+          box(0.75, 0.03, 0.34, i % 2 === 0 ? "#e8453c" : "#fffaf0", {
+            pos: [CASE_X - 0.15, 2.42, CASE_Z - 1.19 + i * 0.34],
+            rot: [0, 0, 0.35],
+          }),
+        ),
+      ]),
+    [],
+  );
+
+  const waiterAt = atTable ? WAITER_TABLE : WAITER_DOOR;
+  const food = foodId ? foodById(foodId) : undefined;
+  const servedGeo = served && food ? sampleGeometry(food.id) : undefined;
+
+  return (
+    <>
+      <Lights preset="room" />
+      <color attach="background" args={["#fff3d6"]} />
+      <mesh geometry={geo} material={FLAT} />
+      <WalkSurface size={[8, 7]} center={[0, 0]} />
+
+      {/* 店の 名前（おくの かべ）と、ケースの 上の「食品サンプル」の 札 */}
+      <Sign text={t("food.sign2")} width={2.8} height={0.5} position={[-0.4, 2.62, -3.47]} />
+      <Sign
+        text={t("food.sampleSign")}
+        width={1.5}
+        height={0.34}
+        position={[CASE_X + 0.38, 2.0, CASE_Z]}
+        rotationY={-Math.PI / 2}
+        bg="#2f7d5b"
+      />
+
+      {/* 食品サンプル（押すと、名前と 説明の カードが 出る）と、名前と ねだんの 札 */}
+      {SAMPLES.map((f, i) => {
+        const pos = samplePos(i);
+        return (
+          <group key={f.id}>
+            <Interactable
+              id={`sample-${f.id}`}
+              marker={[pos[0] - 0.3, pos[1] + 0.36, pos[2]]}
+              disabled={!picking}
+            >
+              <SampleModel id={f.id} position={pos} active={openId === f.id} />
+              <mesh position={[pos[0], pos[1] + 0.2, pos[2]]}>
+                <boxGeometry args={[0.6, 0.5, 0.74]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+            </Interactable>
+            <CanvasPanel
+              width={0.7}
+              height={0.2}
+              position={[pos[0] - 0.22, pos[1] - 0.125, pos[2]]}
+              rotation={[0, -Math.PI / 2, 0]}
+              fontText={f.name}
+              draw={(ctx, w, h) => {
+                ctx.fillStyle = "#fffaf0";
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = "#8f6626";
+                ctx.lineWidth = h * 0.06;
+                ctx.strokeRect(0, 0, w, h);
+                drawRuby(ctx, f.name, w * 0.04, h * 0.72, {
+                  size: h * 0.36,
+                  color: "#3b2c23",
+                  align: "left",
+                });
+                drawRuby(ctx, `¥${f.price}`, w * 0.96, h * 0.72, {
+                  size: h * 0.34,
+                  color: "#c8382e",
+                  align: "right",
+                });
+              }}
+            />
+          </group>
+        );
+      })}
+
+      {/* 植物・時計・かべの 明かり・ケーキの ケース・レジ */}
+      <Prop url="cafe/olive-tree" position={[3.4, 0, -1.2]} scale={0.8} />
+      <Prop url="home/plant" position={[0.55, 0, 3.1]} scale={0.75} />
+      <Prop url="home/plant" position={[-3.6, 0, 0.95]} scale={0.75} />
+      <Prop url="station/wall-clock" position={[-3.98, 0, 1.6]} rotationY={Math.PI / 2} />
+      <Prop url="cafe/display-case" position={[-3.5, 0, -0.3]} rotationY={Math.PI / 2} />
+      <Prop url="cafe/menu-board" position={[-3.95, 0, -2.3]} rotationY={Math.PI / 2} />
+      <Many
+        url="cafe/sconce"
+        at={[
+          { p: [-2.0, 0, -3.45], r: 0 },
+          { p: [1.25, 0, -3.45], r: 0 },
+          { p: [3.95, 0, -2.4], r: -Math.PI / 2 },
+          { p: [-1.6, 0, 3.45], r: Math.PI },
+        ]}
+      />
+      <Prop url="cafe/counter" position={[REGISTER[0], 0, REGISTER[2]]} rotationY={Math.PI} />
+      <Prop url="cafe/pos" position={[REGISTER[0], 0.95, REGISTER[2]]} rotationY={Math.PI} />
+      <Prop url="cafe/lantern" position={[REGISTER[0] - 0.75, 0.95, REGISTER[2]]} />
+      <Prop url="cafe/herb-pot" position={[0, 0.74, TABLE_Z + 0.02]} />
+
+      {/* いす・おくの かべの 長いすの 席 */}
+      <Prop url="cafe/bistro-chair" position={HENDY_SEAT.pos} rotationY={Math.PI / 2} />
+      <Prop url="cafe/bistro-chair" position={MY_SEAT.pos} rotationY={-Math.PI / 2} />
+      <Many
+        url="cafe/banquette"
+        at={[
+          { p: [-2.9, 0, -3.12], r: 0 },
+          { p: [2.05, 0, -3.12], r: 0 },
+        ]}
+      />
+      <Many
+        url="cafe/bistro-table"
+        at={[
+          { p: [-2.9, 0, -2.45], r: 0 },
+          { p: [2.05, 0, -2.45], r: 0 },
+        ]}
+      />
+      <Many
+        url="cafe/bistro-chair"
+        at={[
+          { p: [-2.9, 0, -1.82], r: Math.PI },
+          { p: [2.05, 0, -1.82], r: Math.PI },
+        ]}
+      />
+      <Many
+        url="cafe/herb-pot"
+        at={[
+          { p: [-2.9, 0.75, -2.5], r: 0 },
+          { p: [2.05, 0.75, -2.5], r: 0 },
+        ]}
+      />
+
+      {/* ヘンディさん（入口では ケースの 前に 立ち、あとは 席に いる） */}
+      {hendyStanding ? (
+        <group position={[2.6, 0, 1.9]} rotation={[0, 2.5, 0]}>
+          <Suspense fallback={null}>
+            <Chibi
+              config={HENDY}
+              motion={line?.who === "hendy" ? "talking" : "idle"}
+              expression="happy"
+            />
+          </Suspense>
+        </group>
+      ) : (
+        <group position={HENDY_SEAT.pos} rotation={[0, HENDY_SEAT.yaw, 0]}>
+          <Suspense fallback={null}>
+            <Chibi
+              config={HENDY}
+              motion={line?.who === "hendy" ? "talking" : "idle"}
+              seated
+              expression="happy"
+            />
+          </Suspense>
+        </group>
+      )}
+
+      {/* 店員 */}
+      <Interactable
+        id="waiter"
+        approach={[1.4, 2.2]}
+        marker={[WAITER_DOOR[0], 1.5, WAITER_DOOR[2]]}
+        disabled={!showWaiter}
+      >
+        <group position={waiterAt} rotation={[0, atTable ? 0 : 0.95, 0]}>
+          <Suspense fallback={null}>
+            <Chibi
+              config={WAITER}
+              motion={line?.who === "waiter" ? "talking" : "idle"}
+              expression="happy"
+            />
+          </Suspense>
+          <mesh position={[0, 0.75, 0]}>
+            <boxGeometry args={[0.6, 1.5, 0.6]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        </group>
+      </Interactable>
+
+      {/* 自分の 料理（来た あと）: 入口の サンプルと 同じ 形 */}
+      {servedGeo && (
+        <group position={[0.26, 0.74, TABLE_Z]}>
+          <mesh position={[0, 0.01, 0]}>
+            <boxGeometry args={[0.36, 0.02, 0.46]} />
+            <meshStandardMaterial color="#a8794c" />
+          </mesh>
+          <mesh geometry={servedGeo} material={FLAT} position={[0, 0.02, 0]} />
+        </group>
+      )}
+
+      {/* 自分の 席 */}
+      <Interactable
+        id="my-seat"
+        approach={[1.7, TABLE_Z]}
+        marker={[MY_SEAT.pos[0], 1.25, TABLE_Z]}
+        disabled={!showSeat}
+      >
+        <mesh position={[MY_SEAT.pos[0], 0.5, TABLE_Z]}>
+          <boxGeometry args={[0.6, 1.0, 0.6]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+
+      {/* レジ */}
+      <Interactable
+        id="register"
+        approach={[REGISTER[0] + 0.2, REGISTER[2] - 0.9]}
+        marker={[REGISTER[0], 1.6, REGISTER[2]]}
+        disabled={!showRegister}
+      >
+        <mesh position={[REGISTER[0], 0.6, REGISTER[2]]}>
+          <boxGeometry args={[1.2, 1.2, 0.6]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+      <Sign
+        text={t("food.register")}
+        width={0.6}
+        height={0.3}
+        position={[REGISTER[0], 1.75, REGISTER[2]]}
+        bg="#2f7d5b"
+        doubleSide
+      />
+      <Ready />
+    </>
+  );
+}
+
+/** 色の こい 板に 白い 字（ふりがなも 白）。 */
+function Sign({
+  text,
+  width,
+  height,
+  position,
+  rotationY = 0,
+  bg = "#c8382e",
+  doubleSide = false,
+}: {
+  text: string;
+  width: number;
+  height: number;
+  position: V3;
+  rotationY?: number;
+  bg?: string;
+  doubleSide?: boolean;
+}) {
+  return (
+    <CanvasPanel
+      width={width}
+      height={height}
+      position={position}
+      rotation={[0, rotationY, 0]}
+      doubleSide={doubleSide}
+      fontText={text}
+      draw={(ctx, w, h) => {
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+        drawRuby(ctx, text, w / 2, h * 0.66, { size: h * 0.4, color: "#ffffff", align: "center" });
+      }}
+    />
+  );
+}
+
+/** ケースの 中の 食品サンプル。見て いる 物は 少し 大きく して、ゆっくり 回す。 */
+function SampleModel({ id, position, active }: { id: string; position: V3; active: boolean }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const geo = useMemo(() => sampleGeometry(id), [id]);
+  useFrame((_, dt) => {
+    const m = ref.current;
+    if (!m) return;
+    const k = SAMPLE_SCALE * (active ? 1.25 : 1);
+    m.scale.setScalar(m.scale.x + (k - m.scale.x) * Math.min(1, dt * 8));
+    if (active) m.rotation.y += dt * 1.2;
+    else m.rotation.y += (-Math.PI / 2 - m.rotation.y) * Math.min(1, dt * 6);
+  });
+  if (!geo) return null;
+  return (
+    <mesh
+      ref={ref}
+      geometry={geo}
+      material={FLAT}
+      position={position}
+      rotation={[0, -Math.PI / 2, 0]}
+      scale={SAMPLE_SCALE}
+    />
+  );
+}

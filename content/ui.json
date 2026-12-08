@@ -125,7 +125,6 @@
     "title.settings": "設定",
     "title.locked": "はじめに「設定」をしましょう。",
     "title.credits": "クレジット",
-
     "story.title": "ストーリー",
     "story.1": "あなたは カンボジアの IT学生です。",
     "story.2": "今日から、日本の IT会社「ネクストメイク」で インターン生として 働きます。",
@@ -134,7 +133,6 @@
     "story.5": "ネクマックスと 一緒に、体で 覚えましょう！",
     "story.next": "つぎへ",
     "story.close": "タイトルに もどる",
-
     "settings.title": "設定",
     "settings.back": "もどる",
     "settings.required": "必ず 入れる",
@@ -244,7 +242,6 @@
     "team.needMore": "もう 1人 選んで ください。",
     "team.noName": "メンバー",
     "team.done": "これで きめる",
-
     "select.title": "ステージを 選ぶ",
     "select.plazaBadge": "バーチャル 大阪 プラザ",
     "select.welcome": "きょうの 行き先を 選ぼう！",
@@ -258,7 +255,7 @@
     "select.nextTitle": "つぎの ステージ",
     "select.nextSub": "これから ふえて いきます。おたのしみに！",
     "select.stage": "ステージ",
-    "select.life": "日本の 生活",
+    "select.life": "生活 1：ランチ",
     "life.locked": "ステージ1を クリアすると 開きます。",
     "life.stop1": "店に 入る",
     "life.stop2": "注文",
@@ -277,7 +274,6 @@
     "select.back": "タイトルへ",
     "select.info": "場面 %scenes% ・ ことば %words%こ",
     "select.certificate": "修了証を 見る",
-
     "date.format": "%m%月%d%日 %w%",
     "home.calMonth": "%m%月",
     "home.calNote": "入社式",
@@ -288,14 +284,12 @@
     "date.week4": "木曜日",
     "date.week5": "金曜日",
     "date.week6": "土曜日",
-
     "dive.skip": "とばす",
     "dive.visor": "VR ゴーグルを つけて います……",
     "dive.link": "バーチャル 大阪へ ダイブ！",
     "dive.arrive": "ようこそ、バーチャル 大阪へ！",
     "loading": "読み込み中……",
     "webgl.error": "この パソコンでは 3Dが 動きません。先生に 伝えて ください。",
-
     "hud.next": "つぎへ",
     "hud.menu": "メニュー",
     "hud.objective": "いま する こと",
@@ -319,7 +313,6 @@
     "hud.dream": "週末に 行って みたいな……",
     "hud.disclaimer": "じっさいの 駅や 町と ちがう ところが あります。",
     "hud.walkHelp": "床を クリックすると 歩きます。光る 物は クリックできます。",
-
     "menu.title": "メニュー",
     "menu.nmchat": "NMChat",
     "menu.routemap": "路線図",
@@ -371,7 +364,7 @@
     "words.filterUnknown": "知らない",
     "words.filterTodo": "★が まだ",
     "words.starHelp": "★は、ことば チェックで 正解した ことばです。",
-    "quiz.title": "ことば テスト",
+    "quiz.title": "路線図で 調べよう",
     "quiz.start": "ことば テストを する",
     "quiz.lead": "ことばノートの ことばで、テストが できます。",
     "quiz.need": "ことばが 3こ 入ると、テストが できます。",
@@ -393,7 +386,6 @@
     "check.result": "%ok% / %total% 正解",
     "check.again": "★が まだの ことばは、あとで もう一度 出ます。",
     "check.allOk": "ぜんぶ 正解です！",
-
     "speaker.nexmax": "ネクマックス",
     "speaker.hendy": "ヘンディさん",
     "speaker.staff": "駅員さん",
@@ -500,11 +492,9 @@
     "office.welcome": "ようこそ、ネクストメイクへ",
     "default.teacherName": "冨永",
     "default.teacherReading": "とみなが",
-
     "item.icoca-pass": "ICOCA 定期券",
     "item.icoca-pass.detail": "天王寺 → 阿波座（3か月）",
     "item.balance": "ICOCAの 残高",
-
     "chat.title": "NMChat",
     "chat.channels": "チャンネル",
     "chat.dm": "メッセージ",
@@ -513,7 +503,6 @@
     "chat.send": "送る",
     "chat.readHint": "#onboarding を クリックしましょう。",
     "chat.readDone": "お知らせを 読んだら、「とじる」を 押しましょう。",
-
     "report.title": "ヘンディさんに 連絡しよう",
     "report.help": "阿波座駅に 着いたことを、日本語で 書きましょう。",
     "report.example": "れい：「おはようございます。阿波座駅に 着きました。」",
@@ -542,7 +531,6 @@
     "wrap.tryThree": "3文にも チャレンジする",
     "wrap.reselect": "選び直す",
     "wrap.sent": "送った 報告",
-
     "memo.title": "メモ",
     "memo.more": "もっと 見る",
     "memo.less": "小さく する",
@@ -553,8 +541,6 @@
     "memo.save": "保存する",
     "memo.needStation": "家の 駅の 名前を 入れましょう。",
     "memo.ok": "メモしました！",
-
-    "quiz.title": "路線図で 調べよう",
     "quiz.problem": "天王寺から 阿波座まで 行きます。",
     "quiz.qFrom": "今の 駅は どこですか？",
     "quiz.qFromHint": "今 いるのは 天王寺駅です。路線図の 下の 方を 見ましょう。",
@@ -572,7 +558,6 @@
     "quiz.wrong": "不正解。",
     "quiz.done": "行き方が 分かりました！",
     "quiz.summary": "天王寺 →（御堂筋線）→ 本町 →（中央線）→ 阿波座",
-
     "avatar.title": "アバター づくり",
     "avatar.subtitle": "自分だけの キャラを 作ろう！",
     "avatar.cat.presets": "おすすめ",
@@ -804,7 +789,6 @@
     "avatar.needSuit": "入社式は スーツで 行きましょう。「服」で スーツを 選びましょう。",
     "avatar.loudSuit": "入社式には、黒・紺・グレーの スーツが 安心です。",
     "select.avatar": "アバター づくり",
-
     "tm.top": "ご用件を 選んで ください",
     "tm.ticket": "きっぷ",
     "tm.pass": "定期券",
@@ -858,7 +842,6 @@
     "pass.issuer": "オオサカメトロ",
     "pass.date": "%y%年%m%月%d%日",
     "pass.sampleName": "ソク ピセット",
-
     "sign.exit": "出口",
     "sign.transfer": "のりかえ",
     "sign.for": "方面",
@@ -898,7 +881,6 @@
     "sign.station": "駅",
     "sign.gate": "改札口",
     "sign.jr": "JR線 のりかえ",
-
     "cert.title": "修了証",
     "cert.stage": "ステージ1 入社初日",
     "cert.body": "あなたは 家から 会社の 駅まで、一人で 電車に 乗って 行く ことが できました。",
@@ -907,6 +889,13 @@
     "cert.save": "画像で 保存",
     "cert.back": "ステージを 選ぶ",
     "cert.name": "名前",
-    "cert.company": "ネクストメイク インターン生"
+    "cert.company": "ネクストメイク インターン生",
+    "food.sign2": "キッチン ひまわり",
+    "food.sampleSign": "食品サンプル",
+    "food.sampleLead": "サンプルを 押すと、名前と 説明が 出ます。",
+    "food.sampleLook": "ほかも 見る",
+    "life2.locked": "ステージ2を クリアすると 開きます。",
+    "life2.stop1": "サンプル",
+    "select.life2": "生活 2：サンプル"
   }
 }

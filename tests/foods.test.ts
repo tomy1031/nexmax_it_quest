@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { foodsFile, stageFile, talksFile } from "@/content/schema";
 import foodsJson from "@content/foods.json";
 import lunchJson from "@content/stages/lunch.json";
+import lunch2Json from "@content/stages/lunch2.json";
+import { SAMPLE_IDS, sampleGeometry } from "@/factory/food-samples";
 import talksJson from "@content/talks.json";
 import { FOODS, fillFoodCheck, foodBookCount, foodById, isHidden, menuFoods } from "@/lib/foods";
 import { repeatOk } from "@/lib/voice-check";
@@ -94,5 +96,36 @@ describe("ランチの 台本（content/stages/lunch.json）", () => {
     const ids = new Set(talksFile.parse(talksJson).talks.map((x) => x.id));
     for (const id of ["lunch-enter", "lunch-call", "lunch-order", "lunch-eat", "lunch-thanks"])
       expect(ids.has(id)).toBe(true);
+  });
+});
+
+describe("食品サンプルの 店（lunch2）", () => {
+  it("台本の 形が 合って いる", () => {
+    expect(() => stageFile.parse(lunch2Json)).not.toThrow();
+  });
+
+  it("サンプルの 料理（level: sample）は 6つで、全部に 3D の 形が ある", () => {
+    const ids = menuFoods("sample").map((f) => f.id);
+    expect(ids.length).toBe(6);
+    expect([...ids].sort()).toEqual([...SAMPLE_IDS].sort());
+    for (const id of ids) {
+      const geo = sampleGeometry(id)!;
+      expect(geo.getAttribute("position").count).toBeGreaterThan(100);
+      // 下の 面が 台の 上（y=0）に のる
+      expect(Math.abs(geo.boundingBox!.min.y)).toBeLessThan(0.001);
+    }
+    expect(sampleGeometry("natto")).toBeUndefined();
+  });
+
+  it("さくら食堂の メニューには サンプルの 料理が まざらない", () => {
+    expect(menuFoods("basic").some((f) => f.level === "sample")).toBe(false);
+  });
+
+  it("「これを ください。」は、料理の 名前を 言わなくても 通る", () => {
+    const talk = talksJson.talks.find((x) => x.id === "lunch2-order")!;
+    const step = talk.steps[1]!;
+    const groups = fillFoodCheck(step.check, { foodid: "ramen" });
+    expect(repeatOk("これをください", groups, step.need)).toBe(true);
+    expect(repeatOk("ラーメン", groups, step.need)).toBe(false);
   });
 });

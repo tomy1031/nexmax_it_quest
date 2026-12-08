@@ -1087,6 +1087,38 @@
       "easy": "店で お金を はらう ことです。",
       "en": "paying the bill",
       "kind": "life"
+    },
+    {
+      "id": "shokuhin-sample",
+      "word": "食品サンプル",
+      "icon": "🍽️",
+      "easy": "店の 入口に ならぶ、料理の 見本です。",
+      "en": "plastic food model",
+      "kind": "life"
+    },
+    {
+      "id": "honmono",
+      "word": "本物",
+      "icon": "✅",
+      "easy": "見本では ない、本当の 物です。",
+      "en": "the real thing",
+      "kind": "life"
+    },
+    {
+      "id": "betsubetsu",
+      "word": "別々",
+      "icon": "👛",
+      "easy": "1人ずつ 分ける ことです。",
+      "en": "separately",
+      "kind": "life"
+    },
+    {
+      "id": "issho",
+      "word": "一緒",
+      "icon": "🤝",
+      "easy": "1つに まとめる ことです。",
+      "en": "together",
+      "kind": "life"
     }
   ]
 }

@@ -4,6 +4,7 @@ import stage1Json from "@content/stages/stage1.json";
 import stage2Json from "@content/stages/stage2.json";
 import stage3Json from "@content/stages/stage3.json";
 import lunchJson from "@content/stages/lunch.json";
+import lunch2Json from "@content/stages/lunch2.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -24,6 +25,7 @@ const STAGES: Record<string, StageFile> = {
   stage2: stage2Json as StageFile,
   stage3: stage3Json as StageFile,
   lunch: lunchJson as StageFile,
+  lunch2: lunch2Json as StageFile,
 };
 
 function webglOk(): boolean {

@@ -60,6 +60,7 @@ export const sceneId = z.enum([
   "office-floor",
   "meeting-room",
   "restaurant",
+  "sample-shop",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -318,7 +319,8 @@ export const foodEntry = z.object({
   senpai: learnerText,
   /** たのむまで 絵と 説明を かくす「？」の 料理。 */
   mystery: z.boolean().optional(),
-  level: z.enum(["basic", "advanced"]),
+  /** basic・advanced は さくら食堂の メニュー。sample は 食品サンプルの 店（ケースの サンプルから 選ぶ）。 */
+  level: z.enum(["basic", "advanced", "sample"]),
 });
 export type FoodEntry = z.infer<typeof foodEntry>;
 export const foodsFile = z.object({

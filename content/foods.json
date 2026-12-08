@@ -107,6 +107,78 @@
       "senpai": "すっぱいですが、元気が 出ますよ。",
       "mystery": true,
       "level": "basic"
+    },
+    {
+      "id": "omurice",
+      "name": "オムライス",
+      "icon": "🍳",
+      "easy": "ごはんを たまごで つつんだ 料理です。",
+      "en": "omelette rice (ketchup rice wrapped in egg)",
+      "price": 900,
+      "tastes": ["あまい", "やわらかい"],
+      "heard": ["オムライス", "おむらいす"],
+      "senpai": "ケチャップで 絵を かく 人も いますよ。",
+      "level": "sample"
+    },
+    {
+      "id": "ramen",
+      "name": "ラーメン",
+      "icon": "🍜",
+      "easy": "あつい スープに 入った めんの 料理です。",
+      "en": "ramen (noodles in hot soup)",
+      "price": 800,
+      "tastes": ["あつい", "おいしい"],
+      "heard": ["ラーメン", "らーめん"],
+      "senpai": "日本では、音を 出して 食べても いいです。",
+      "level": "sample"
+    },
+    {
+      "id": "katsudon",
+      "name": "かつ丼",
+      "icon": "🍚",
+      "easy": "ごはんの 上に、とんかつと たまごを のせます。",
+      "en": "pork cutlet and egg on rice",
+      "price": 950,
+      "tastes": ["あまい", "あつい"],
+      "heard": ["かつ丼", "カツ丼", "かつどん", "カツどん"],
+      "senpai": "大事な 日の 前に 食べる 人も います。",
+      "level": "sample"
+    },
+    {
+      "id": "zarusoba",
+      "name": "ざるそば",
+      "icon": "🥢",
+      "easy": "つめたい そばを、つゆに つけて 食べます。",
+      "en": "cold buckwheat noodles with dipping sauce",
+      "price": 750,
+      "tastes": ["つめたい", "おいしい"],
+      "heard": ["ざるそば", "ざる蕎麦", "ザルそば"],
+      "senpai": "つゆに 少しだけ つけて 食べます。",
+      "level": "sample"
+    },
+    {
+      "id": "napolitan",
+      "name": "ナポリタン",
+      "icon": "🍝",
+      "easy": "ケチャップの 味の スパゲッティです。",
+      "en": "Japanese-style ketchup spaghetti",
+      "price": 850,
+      "tastes": ["あまい", "おいしい"],
+      "heard": ["ナポリタン", "なぽりたん"],
+      "senpai": "ナポリタンは、日本で 生まれた 料理です。",
+      "level": "sample"
+    },
+    {
+      "id": "cream-soda",
+      "name": "クリームソーダ",
+      "icon": "🍹",
+      "easy": "みどりの ソーダに アイスを のせた 飲み物です。",
+      "en": "melon soda float with ice cream",
+      "price": 600,
+      "tastes": ["あまい", "つめたい"],
+      "heard": ["クリームソーダ", "くりーむそーだ", "クリーム ソーダ"],
+      "senpai": "それは 飲み物ですよ。おなかは 大丈夫ですか。",
+      "level": "sample"
     }
   ]
 }

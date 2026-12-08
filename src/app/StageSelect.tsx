@@ -4,6 +4,7 @@ import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import stage3 from "@content/stages/stage3.json";
 import lunch from "@content/stages/lunch.json";
+import lunch2 from "@content/stages/lunch2.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -50,8 +51,17 @@ export function StageSelect() {
   const lunchOpen =
     cleared || unlockParam || Boolean(progressLunch?.cleared || progressLunch?.section);
   const lunchNew = lunchOpen && !progressLunch;
+  // 食品サンプルの 店（2日目の 昼）。ステージ2の 日の 話なので、ステージ2を クリアすると 開く
+  const progressLunch2 = useGame((s) => s.stages.lunch2);
+  const lunch2Open =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressLunch2?.cleared || progressLunch2?.section);
+  const lunch2New = lunch2Open && !progressLunch2;
   // 始めて いる ステージの タブを 開く（3 → 2 → 1）
-  const [tab, setTab] = useState<1 | 2 | 3 | "life">(() => (progress3 ? 3 : progress2 ? 2 : 1));
+  const [tab, setTab] = useState<1 | 2 | 3 | "life" | "life2">(() =>
+    progress3 ? 3 : progress2 ? 2 : 1,
+  );
 
   // 広場に着いた直後は手をふり、少ししたら自然な立ちポーズへ
   useEffect(() => {
@@ -149,13 +159,17 @@ export function StageSelect() {
           <div className="pointer-events-auto flex flex-col gap-3">
             {/* ステージの タブ（1まいずつ 見せる） */}
             <div className="flex flex-wrap gap-2" role="tablist">
-              {([1, "life", 2, 3] as const).map((no) => {
+              {([1, "life", 2, "life2", 3] as const).map((no) => {
                 const isNew =
-                  (no === 2 && stage2New) || (no === 3 && stage3New) || (no === "life" && lunchNew);
+                  (no === 2 && stage2New) ||
+                  (no === 3 && stage3New) ||
+                  (no === "life" && lunchNew) ||
+                  (no === "life2" && lunch2New);
                 const locked =
                   (no === 2 && !stage2Open) ||
                   (no === 3 && !stage3Open) ||
-                  (no === "life" && !lunchOpen);
+                  (no === "life" && !lunchOpen) ||
+                  (no === "life2" && !lunch2Open);
                 return (
                   <button
                     key={no}
@@ -166,8 +180,8 @@ export function StageSelect() {
                     onClick={() => setTab(no)}
                     data-testid={`stage-tab-${no}`}
                   >
-                    {no === "life" ? (
-                      <RubyText text={t("select.life")} />
+                    {no === "life" || no === "life2" ? (
+                      <RubyText text={t(no === "life" ? "select.life" : "select.life2")} />
                     ) : (
                       <>
                         <RubyText text={t("select.stage")} /> {no}
@@ -353,6 +367,27 @@ export function StageSelect() {
               />
             )}
 
+            {/* 日本の 生活 2（食品サンプルの 店。docs/design/08_ランチと飲み会.md §2-2） */}
+            {tab === "life2" && (
+              <StageTicketCard
+                stageNo="life2"
+                badgeKey="select.life2"
+                stageId="lunch2"
+                stage={lunch2}
+                stops={LUNCH2_STOPS}
+                lockedKey="life2.locked"
+                mascot="hello.webp"
+                headerBg="bg-[linear-gradient(135deg,#d6f5e3_0%,#fff4d6_55%,#ffd9d2_100%)]"
+                badgeBg="bg-[#2f7d5b]"
+                unlocked={lunch2Open}
+                certificate={false}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/lunch2?from=${section}` : "/stage/lunch2")
+                }
+              />
+            )}
+
             {/* ステージ3（Aoba ミーティング。ステージ2を クリアすると 開く） */}
             {tab === 3 && (
               <StageTicketCard
@@ -423,6 +458,13 @@ const LUNCH_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🚪", key: "life.stop1" },
   { icon: "📋", key: "life.stop2" },
   { icon: "🍱", key: "life.stop3" },
+  { icon: "💴", key: "life.stop4" },
+];
+
+const LUNCH2_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🍝", key: "life2.stop1" },
+  { icon: "👉", key: "life.stop2" },
+  { icon: "🍽️", key: "life.stop3" },
   { icon: "💴", key: "life.stop4" },
 ];
 

@@ -33,7 +33,7 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   await page.getByTestId("hud-menu").click();
   await page.getByTestId("menu-foods").click();
   await expect(page.getByTestId("food-book")).toBeVisible();
-  await expect(page.getByTestId("food-book-count")).toHaveText("2 / 8");
+  await expect(page.getByTestId("food-book-count")).toHaveText("2 / 14");
 
   // まだの 料理は「？」の まま で、押せない
   const umeboshi = page.getByTestId("food-book-umeboshi");

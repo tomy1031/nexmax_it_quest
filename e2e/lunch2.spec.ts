@@ -1,0 +1,223 @@
+import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+
+/**
+ * 日本の 生活 2「食品サンプルの 店」（docs/design/08_ランチと飲み会.md §2-2）を 最初から 最後まで 通す。
+ * ステージ選択の「生活 2」→ 入口の ケースの サンプル（3D）を 押して 料理を 選ぶ（ナポリタン）
+ * → 声で「これを ください。」と 注文する → 料理が 来る → 食べながら 話す → 別々に 会計 → 食べ物ずかんに 入って いる。
+ */
+
+const SHOTS = "e2e-screens";
+mkdirSync(SHOTS, { recursive: true });
+
+type Play = {
+  sectionId: string;
+  line: { text: string } | null;
+  verdict: unknown;
+  panel: { id: string; mode?: string } | null;
+  tip: string | null;
+  waitingFor: string | null;
+  wordPreview: string[] | null;
+  wordCheck: string[] | null;
+  vars: Record<string, string>;
+};
+
+const play = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __quest: { play: () => Play } }).__quest.play());
+const quest = (page: Page, fn: string, arg?: string) =>
+  page.evaluate(
+    ([f, a]) =>
+      (window as unknown as { __quest: Record<string, (x?: string) => void> }).__quest[f!]?.(a),
+    [fn, arg] as const,
+  );
+
+const ANSWERS: Record<string, string[]> = {
+  "lunch2-enter": ["2人です"],
+  // 1回目は「ください」が 無い（もう一度に なる）
+  "lunch2-order": ["すみません", "これ", "これをください"],
+  "lunch2-eat": ["いただきます", "あまいです", "サンプルと同じですね"],
+  "lunch2-pay": ["別々でお願いします", "ごちそうさまでした"],
+};
+
+test("食品サンプルの 店を 最初から 最後まで 通す", async ({ page }) => {
+  test.setTimeout(6 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    g.state.foods = [];
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+
+  // ステージ2を クリアする 前は 開かない。開発の ?unlock=1 で 開く
+  await page.goto("/stages");
+  await page.getByTestId("stage-tab-life2").click();
+  await expect(page.getByTestId("stage-card-life2")).toHaveAttribute("data-locked", "true");
+  await expect(page.getByTestId("lunch2-start")).toBeDisabled();
+  await page.goto("/stages?unlock=1");
+  await page.getByTestId("stage-tab-life2").click();
+  await expect(page.getByTestId("lunch2-start")).toBeEnabled();
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${SHOTS}/lunch2-00-stages.png` });
+
+  await page.goto("/stage/lunch2?fast=1");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+
+  const seen = new Set<string>();
+  const panels: string[] = [];
+  const deadline = Date.now() + 5 * 60 * 1000;
+  let orderRetry = false;
+
+  while (Date.now() < deadline) {
+    const p = await play(page);
+    if (p.wordPreview) {
+      if (!seen.has(`preview-${p.sectionId}`)) {
+        seen.add(`preview-${p.sectionId}`);
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/lunch2-preview-${p.sectionId}.png` });
+      }
+      await page.getByTestId("word-preview-go").click();
+      await page.waitForTimeout(200);
+      continue;
+    }
+    if (p.wordCheck) {
+      await quest(page, "closeWords");
+      await page.waitForTimeout(200);
+      continue;
+    }
+    if (p.panel) {
+      const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
+      if (panels.at(-1) !== key) panels.push(key);
+      await page.waitForTimeout(500);
+      switch (p.panel.id) {
+        case "talk": {
+          const mode = p.panel.mode ?? "";
+          await page.evaluate((a) => {
+            (window as unknown as { __fakeLive: unknown }).__fakeLive = {
+              answers: a,
+              reply: "かしこまりました",
+            };
+          }, ANSWERS[mode] ?? []);
+          await page.getByTestId("talk-start").click();
+          for (let i = 0; i < 30; i += 1) {
+            await page.waitForTimeout(500);
+            if (await page.getByTestId("talk-next").isVisible()) break;
+            const mic = page.getByTestId("talk-mic");
+            if ((await mic.isVisible()) && (await mic.isEnabled())) {
+              await mic.click();
+              await page.waitForTimeout(300);
+              await mic.click();
+              await page.waitForTimeout(900);
+              if (mode === "lunch2-order" && (await page.getByTestId("talk-retry").isVisible()))
+                orderRetry = true;
+            }
+          }
+          await page.screenshot({ path: `${SHOTS}/lunch2-talk-${mode}-done.png` });
+          await page.getByTestId("talk-next").click();
+          break;
+        }
+        case "food-serve": {
+          // サンプルの 料理は かくさない（すぐ 説明が 出る）
+          await expect(page.getByTestId("food-ordered")).toContainText("ナポリタン");
+          await expect(page.getByTestId("food-easy")).toBeVisible();
+          await page.screenshot({ path: `${SHOTS}/lunch2-serve.png` });
+          await page.getByTestId("food-serve-next").click();
+          break;
+        }
+        case "food-book": {
+          await expect(page.getByTestId("food-book-count")).toHaveText("1 / 14");
+          await expect(page.getByTestId("food-book-napolitan")).toHaveAttribute("data-got", "true");
+          await page.screenshot({ path: `${SHOTS}/lunch2-zz-book.png` });
+          await page.getByTestId("food-book-done").click();
+          await page.waitForURL("**/stages");
+          await page.getByTestId("stage-tab-life2").click();
+          await expect(page.getByTestId("stage-card-life2")).toContainText("クリア");
+          expect(panels).toEqual([
+            "talk:lunch2-enter",
+            "talk:lunch2-order",
+            "food-serve:",
+            "talk:lunch2-eat",
+            "talk:lunch2-pay",
+            "food-book:",
+          ]);
+          expect(orderRetry).toBe(true);
+          expect(errors).toEqual([]);
+          return;
+        }
+        default:
+          throw new Error(`知らない 画面: ${key}`);
+      }
+      await page.waitForTimeout(300);
+      continue;
+    }
+    if (p.tip) {
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `${SHOTS}/lunch2-tip-${p.tip}.png` });
+      await page.getByTestId("tip-close").click();
+      continue;
+    }
+    if (p.verdict || p.line) {
+      const text = p.line?.text ?? "";
+      // 料理の 名前（%food%）と ヘンディさんの ひとこと（%senpai%）が、画面では 文に なって いる
+      if (/%(food|senpai|price)%/.test(text))
+        await expect(page.getByTestId("dialogue")).not.toContainText("%");
+      if (p.sectionId && !seen.has(`sec-${p.sectionId}`)) {
+        seen.add(`sec-${p.sectionId}`);
+        await page.waitForTimeout(1200);
+        await page.screenshot({ path: `${SHOTS}/lunch2-stage-${p.sectionId}.png` });
+      }
+      await quest(page, "advance");
+      await page.waitForTimeout(60);
+      continue;
+    }
+    if (p.waitingFor) {
+      const w = p.waitingFor;
+      if (w === "food:chosen") {
+        // ケースの サンプル（3D）を 押すと、名前と 説明の カードが 出る。「ほかも 見る」で もどれる
+        await page.waitForTimeout(1500);
+        await expect(page.getByTestId("sample-lead")).toBeVisible();
+        await page.screenshot({ path: `${SHOTS}/lunch2-showcase.png` });
+        await quest(page, "emit", "click:sample-ramen");
+        await expect(page.getByTestId("sample-name")).toContainText("ラーメン");
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: `${SHOTS}/lunch2-sample-ramen.png` });
+        await page.getByTestId("sample-back").click();
+        await quest(page, "emit", "click:sample-napolitan");
+        await expect(page.getByTestId("sample-easy")).toBeVisible();
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: `${SHOTS}/lunch2-sample-napolitan.png` });
+        await page.getByTestId("sample-choose").click();
+        const v = (await play(page)).vars;
+        expect(v.foodid).toBe("napolitan");
+        expect(v.price).toBe("850");
+        continue;
+      }
+      if (w === "emote:raise") {
+        // 店員を 呼ぶ 前に、座った まま 手を あげる
+        await page.getByTestId("emote-raise").click();
+        await page.waitForTimeout(700);
+        await page.screenshot({ path: `${SHOTS}/lunch2-emote-raise.png` });
+        await page.waitForTimeout(900);
+        continue;
+      }
+      if (!seen.has(`wait-${w}`)) {
+        seen.add(`wait-${w}`);
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: `${SHOTS}/lunch2-wait-${w.replace(":", "-")}.png` });
+      }
+      await quest(page, "emit", w);
+      await page.waitForTimeout(200);
+      continue;
+    }
+    await page.waitForTimeout(150);
+  }
+  throw new Error("時間切れ");
+});

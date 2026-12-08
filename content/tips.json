@@ -216,6 +216,24 @@
       "en": "There is no tipping in Japan. You pay only the price on the menu. Saying 'Gochisosama deshita' is how you say thank you.",
       "image": "/img/nexmax/cheer.webp",
       "pose": "cheer"
+    },
+    {
+      "id": "shokuhin-sample",
+      "title": "食品サンプルは 料理の 見本です",
+      "text": "店の 入口に、料理の 見本が ならんで います。本物では ありません。",
+      "more": "昔は ろうで 作りました。今は プラスチックで 作ります。日本で 生まれた 物です。",
+      "en": "Food samples are models of the dishes, shown at the shop entrance. They are not real food. They were first made of wax and are now made of plastic. They were invented in Japan.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "betsubetsu",
+      "title": "「別々で」は 1人ずつ 払う ことです",
+      "text": "会社の 人と ランチに 行く ときは、自分の 分を 自分で 払う ことが 多いです。",
+      "more": "レジで「別々で お願いします。」と 言います。「ご一緒ですか。」は「1つに まとめますか」と 同じ 意味です。",
+      "en": "'Betsubetsu de' means each person pays separately. At lunch with coworkers, people often pay for their own meal. 'Go-issho desu ka?' means 'One bill for everyone?'",
+      "image": "/img/nexmax/hello.webp",
+      "pose": "hello"
     }
   ]
 }
