@@ -264,6 +264,8 @@ export const tip = z.object({
 });
 export const tipsFile = z.object({ $comment: z.string().optional(), tips: z.array(tip) });
 export type Tip = z.infer<typeof tip>;
+/** 日本の なぜ？（content/whys.json）。形は 豆知識と 同じ。3D の 中の「？」を 押すと 出る。 */
+export const whysFile = z.object({ $comment: z.string().optional(), whys: z.array(tip).min(1) });
 
 // ── ことばの 助け（content/words.json。docs/design/04_ことばと読む補助.md） ──
 

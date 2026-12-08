@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import tipsJson from "@content/tips.json";
 import type { Tip } from "@/content/schema";
 import { t } from "@/lib/t";
@@ -14,19 +14,33 @@ export const TIPS = (tipsJson.tips as Tip[]).reduce<Record<string, Tip>>(
 );
 const BASE = import.meta.env.BASE_URL;
 
-export function TipView({ tip, onClose }: { tip: Tip; onClose: () => void }) {
+export function TipView({
+  tip,
+  onClose,
+  label = t("hud.tip"),
+  testid = "tip",
+  note,
+}: {
+  tip: Tip;
+  onClose: () => void;
+  /** 左上の 札の 字（「日本の なぜ？」の カードも この 形を 使う）。 */
+  label?: string;
+  testid?: string;
+  /** ボタンの 上に 出す ひとこと（見つけた 数 など）。 */
+  note?: ReactNode;
+}) {
   const [more, setMore] = useState(false);
   const [en, setEn] = useState(false);
   const [imgOk, setImgOk] = useState(true);
   return (
     <div
       className="glass-light pop text-ink flex w-full max-w-2xl flex-col gap-4 rounded-[28px] p-6"
-      data-testid="tip"
+      data-testid={testid}
     >
       <div className="flex items-center gap-2.5">
         <span className="flex items-center gap-1 rounded-full bg-[#c47a14] px-3 py-1 text-sm font-extrabold text-white shadow-xs">
           <IconBulb className="h-4 w-4" />
-          <RubyText text={t("hud.tip")} />
+          <RubyText text={label} />
         </span>
         <h3 className="text-2xl font-extrabold">
           <RubyText text={tip.title} />
@@ -59,19 +73,20 @@ export function TipView({ tip, onClose }: { tip: Tip; onClose: () => void }) {
             </p>
           )}
           {en ? (
-            <p className="text-cocoa/80 text-sm font-bold" lang="en" data-testid="tip-en">
+            <p className="text-cocoa/80 text-sm font-bold" lang="en" data-testid={`${testid}-en`}>
               {tip.en}
             </p>
           ) : null}
         </div>
       </div>
+      {note}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           className="btn btn-sub min-h-11"
           onClick={() => setEn((v) => !v)}
           aria-pressed={en}
-          data-testid="tip-english"
+          data-testid={`${testid}-english`}
         >
           <RubyText text={t(en ? "hud.tipEnglishHide" : "hud.tipEnglish")} />
         </button>
@@ -85,7 +100,7 @@ export function TipView({ tip, onClose }: { tip: Tip; onClose: () => void }) {
             type="button"
             className="btn btn-primary"
             onClick={onClose}
-            data-testid="tip-close"
+            data-testid={`${testid}-close`}
           >
             <RubyText text={t("hud.ok")} />
           </button>

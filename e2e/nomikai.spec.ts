@@ -142,6 +142,9 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
       await page.getByTestId("talk-start").click();
       for (let i = 0; i < 30; i += 1) {
         await page.waitForTimeout(500);
+        // 重い ときに 見のがさないよう、毎回 「やり直し」の 表示を 確かめる
+        if (mode === "nomikai-drink" && (await page.getByTestId("talk-retry").isVisible()))
+          drinkRetry = true;
         if (await page.getByTestId("talk-next").isVisible()) break;
         const mic = page.getByTestId("talk-mic");
         if ((await mic.isVisible()) && (await mic.isEnabled())) {

@@ -1,0 +1,50 @@
+{
+  "$comment": "日本の なぜ？（docs/design/07_好奇心と日本の生活.md §6）。店の 3D の 中に かくした「？」を 押すと 出る。形は 豆知識と 同じ（絵1つ＋1〜2文＋英語）。台本は 待たない。見つけた 数が 豆知識ずかんに 出る。",
+  "whys": [
+    {
+      "id": "oshibori",
+      "title": "なぜ おしぼりが 出ますか？",
+      "text": "食べる 前に、手を ふく ためです。夏は 冷たくて、冬は 温かいです。",
+      "more": "おしぼりは、手だけを ふくのが ていねいです。",
+      "en": "The small wet towel (oshibori) is for wiping your hands before you eat. It is cold in summer and warm in winter. It is polite to wipe only your hands with it.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "noren",
+      "title": "なぜ 入口に 布が ありますか？",
+      "text": "この 布の 名前は「のれん」です。のれんが 出て いる 店は、今 入る ことが できます。",
+      "more": "店を 閉める ときは、のれんを 店の 中に 入れます。",
+      "en": "The cloth at the door is called a noren. When the noren is hanging outside, the shop is open. When the shop closes, the staff take it inside.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "akachochin",
+      "title": "なぜ 赤い ちょうちんが ありますか？",
+      "text": "赤い ちょうちんは、お酒を 飲む 店の 印です。夜の 町で、遠くからも 見えます。",
+      "more": "居酒屋を「赤ちょうちん」と 呼ぶ 人も います。",
+      "en": "A red paper lantern is the sign of a place to drink. You can see it from far away at night. Some people even call an izakaya an 'aka-chochin' (red lantern).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "okane-zara",
+      "title": "なぜ お金を 皿に 置きますか？",
+      "text": "レジの 小さい 皿に お金を 置くと、店の 人が 数えやすいです。おつりも、この 皿で もらいます。",
+      "more": "手から 手へ わたすより、まちがいが 少ないと 考えます。",
+      "en": "At the register you put your money on a small tray. It is easy for the staff to count, and you get your change on the same tray. People think it causes fewer mistakes than handing money hand to hand.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "door-chime",
+      "title": "なぜ 入口で 音が 鳴りますか？",
+      "text": "客が 来た ことを、店の 人に 知らせる ためです。",
+      "more": "店の 人は、音を 聞いて「いらっしゃいませ」と 言います。",
+      "en": "The chime at the door tells the staff that a customer has come in. When they hear it, they say 'Irasshaimase' (welcome).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    }
+  ]
+}

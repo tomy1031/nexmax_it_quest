@@ -45,7 +45,7 @@ export function Interactable({
   children: React.ReactNode;
   disabled?: boolean;
   /** 印の 色。act = 進むのに 押す 物（水色）／word = 押すと ことばの カードが 出る 字（オレンジ色。WordSpot）。 */
-  tone?: "act" | "word";
+  tone?: "act" | "word" | "why";
 }) {
   const [hover, setHover] = useState(false);
 
@@ -116,7 +116,24 @@ const wordSparkleMat = new THREE.MeshBasicMaterial({
   opacity: 0.95,
 });
 
-function Sparkle({ position, hot, tone }: { position: V3; hot: boolean; tone: "act" | "word" }) {
+/** 「日本の なぜ？」の 印（むらさき。ことばの 印と 見分ける）。 */
+const whySparkleMat = new THREE.MeshBasicMaterial({
+  color: "#d58cff",
+  toneMapped: false,
+  transparent: true,
+  opacity: 0.95,
+});
+const TONE_MAT = { act: sparkleMat, word: wordSparkleMat, why: whySparkleMat };
+
+function Sparkle({
+  position,
+  hot,
+  tone,
+}: {
+  position: V3;
+  hot: boolean;
+  tone: "act" | "word" | "why";
+}) {
   const ref = useRef<THREE.Mesh>(null);
   useFrame((s) => {
     const m = ref.current;
@@ -131,7 +148,7 @@ function Sparkle({ position, hot, tone }: { position: V3; hot: boolean; tone: "a
     <mesh
       ref={ref}
       geometry={sparkleGeo}
-      material={tone === "word" ? wordSparkleMat : sparkleMat}
+      material={TONE_MAT[tone]}
       position={position}
       raycast={() => null}
     />

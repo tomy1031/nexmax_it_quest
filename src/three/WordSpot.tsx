@@ -32,7 +32,9 @@ export function WordSpot({
 }) {
   const id = `word-${word}`;
   // 押せる 間だけ 印を 出す（セリフ・画面が 出て いる 間は、クリックが「つぎへ」に なるので 押せない）
-  const busy = usePlay((s) => Boolean(s.line || s.panel || s.choice || s.verdict || s.tip));
+  const busy = usePlay((s) =>
+    Boolean(s.line || s.panel || s.choice || s.verdict || s.tip || s.why),
+  );
   useEffect(
     () =>
       questEvents.on((name) => {

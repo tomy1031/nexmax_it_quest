@@ -13,6 +13,7 @@ import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
@@ -51,8 +52,8 @@ const WAITER_DOOR: V3 = [2.3, 0, 0.3];
 const WAITER_TABLE: V3 = [0, 0, -1.75];
 const REGISTER: V3 = [-2.9, 0, 2.5];
 /** おくの かべの はり紙（メニューの 札の 右）。押すと ことばの カードが 出る（word = content/words.json の id）。 */
-const NOTICE_X = 2.5;
-const NOTICE_W = 1.1;
+const NOTICE_X = 2.36;
+const NOTICE_W = 1.0;
 const NOTICES = [
   { key: "food.noticeOsusume", word: "osusume", y: 1.75, bg: "#b8462f" },
   { key: "food.noticeWater", word: "muryo", y: 1.35, bg: "#2f4a6b" },
@@ -259,6 +260,9 @@ export function RestaurantScene() {
         />
       ))}
       {/* 看板・はり紙の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
+      {/* 日本の なぜ？（おしぼり・のれん） */}
+      <WhySpot why="oshibori" position={[0.32, 0.8, TABLE_Z - 0.32]} size={[0.22, 0.14, 0.3]} />
+      <WhySpot why="noren" position={[2.3, 2.0, 3.38]} size={[1.5, 0.5, 0.1]} markerUp={-0.7} />
       <WordSpot word="teishoku" position={[-1.38, 1.75, -3.43]} size={[0.86, 0.34]} />
       {NOTICES.map((n) => (
         <WordSpot

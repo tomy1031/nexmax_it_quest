@@ -109,6 +109,9 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
           await page.getByTestId("talk-start").click();
           for (let i = 0; i < 30; i += 1) {
             await page.waitForTimeout(500);
+            // 言い直しの 文は、機械が 遅いと 少し あとに 出る。回る たびに 見る
+            if (mode === "lunch2-order" && (await page.getByTestId("talk-retry").isVisible()))
+              orderRetry = true;
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
             if ((await mic.isVisible()) && (await mic.isEnabled())) {
@@ -140,6 +143,14 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
           await page.waitForURL("**/stages");
           await page.getByTestId("stage-tab-life2").click();
           await expect(page.getByTestId("stage-card-life2")).toContainText("クリア");
+          // 町の 地図: クリアした 店の 窓に 明かりが つく
+          await expect(page.getByTestId("town-map")).toBeVisible();
+          await expect(page.getByTestId("stage-tab-life2")).toHaveAttribute("data-cleared", "true");
+          await expect(page.getByTestId("stage-tab-konbini")).toHaveAttribute(
+            "data-cleared",
+            "false",
+          );
+          await page.screenshot({ path: `${SHOTS}/lunch2-zz-town-map.png` });
           expect(panels).toEqual([
             "talk:lunch2-enter",
             "talk:lunch2-order",
@@ -185,6 +196,23 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
         await page.waitForTimeout(1500);
         await expect(page.getByTestId("sample-lead")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/lunch2-showcase.png` });
+        // 日本の なぜ？: レジの 皿の 印を 押すと カードが 出て、ずかんに 入る。台本は 進まない
+        await quest(page, "emit", "click:why-okane-zara");
+        await expect(page.getByTestId("why")).toContainText("皿");
+        await expect(page.getByTestId("why-count")).toContainText("1 / 5");
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: `${SHOTS}/lunch2-why-card.png` });
+        await page.getByTestId("why-close").click();
+        await expect(page.getByTestId("why")).toHaveCount(0);
+        expect((await play(page)).waitingFor).toBe(w);
+        await page.getByTestId("hud-menu").click();
+        await page.getByTestId("menu-tips").click();
+        await expect(page.getByTestId("why-shelf")).toHaveAttribute("data-found", "1");
+        await page.screenshot({ path: `${SHOTS}/lunch2-why-shelf.png` });
+        await page.getByTestId("why-open-okane-zara").click();
+        await expect(page.getByTestId("why")).toBeVisible();
+        await page.getByTestId("why-close").click();
+        await page.getByTestId("menu-close").click();
         await quest(page, "emit", "click:sample-ramen");
         await expect(page.getByTestId("sample-name")).toContainText("ラーメン");
         await page.waitForTimeout(600);

@@ -30,6 +30,7 @@ import {
   speakFile,
   stageFile,
   tipsFile,
+  whysFile,
   uiFile,
   wordsFile,
   foodsFile,
@@ -142,6 +143,7 @@ function collect(value: unknown, where: string, key?: string, skip: Set<string> 
 const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/ui.json", uiFile],
   ["content/tips.json", tipsFile],
+  ["content/whys.json", whysFile],
   ["content/nmchat.json", chatFile],
   ["content/metro.json", metroFile],
   ["content/places.json", placesFile],

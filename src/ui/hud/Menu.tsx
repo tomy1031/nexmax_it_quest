@@ -20,6 +20,7 @@ import { RouteMap } from "@/ui/hud/RouteMap";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
+import { WHYS, whyById } from "@/lib/whys";
 import { WordBook } from "@/ui/hud/WordBook";
 import { FoodBook } from "@/ui/hud/FoodMenu";
 import { SettingsScreen } from "@/app/SettingsScreen";
@@ -36,6 +37,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
   const balance = useGame((s) => s.icocaBalance);
   const tipsSeen = useGame((s) => s.tipsSeen);
   const [openTip, setOpenTip] = useState<string | null>(null);
+  const [openWhy, setOpenWhy] = useState<string | null>(null);
   const [settings, setSettings] = useState(false);
 
   const back = () => (view === "list" ? onClose() : setView("list"));
@@ -101,6 +103,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
                 label={t("menu.tips")}
                 tone="bg-[#d45568] border-[#aa3f50] shadow-[0_4px_0_#88303e]"
                 onClick={() => setView("tips")}
+                testid="menu-tips"
               />
               <Tile
                 icon={<IconBook className="h-8 w-8" />}
@@ -175,12 +178,22 @@ export function Menu({ onClose }: { onClose: () => void }) {
             </div>
           )}
           {view === "tips" &&
-            (openTip && TIPS[openTip] ? (
+            (openWhy && whyById(openWhy) ? (
+              <div className="grid place-items-center">
+                <TipView
+                  tip={whyById(openWhy)!}
+                  label={t("why.label")}
+                  testid="why"
+                  onClose={() => setOpenWhy(null)}
+                />
+              </div>
+            ) : openTip && TIPS[openTip] ? (
               <div className="grid place-items-center">
                 <TipView tip={TIPS[openTip]} onClose={() => setOpenTip(null)} />
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <WhyShelf onOpen={setOpenWhy} />
                 {tipsSeen.length === 0 && (
                   <p className="text-cocoa font-bold">
                     <RubyText text={t("menu.empty")} />
@@ -240,5 +253,51 @@ function Tile({
         </span>
       )}
     </button>
+  );
+}
+
+/** 豆知識ずかんの 上に 出す「日本の なぜ？」の たな。見つけた ものは 開ける。まだの ものは「？？？」。 */
+function WhyShelf({ onOpen }: { onOpen: (id: string) => void }) {
+  const found = useGame((s) => s.whys);
+  return (
+    <div
+      className="col-span-full flex flex-col gap-2 rounded-2xl border-2 border-[#d9c3f0] bg-[#f6eeff] p-3"
+      data-testid="why-shelf"
+      data-found={found.length}
+    >
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <span className="text-lg font-extrabold">
+          <RubyText text={t("why.label")} />
+        </span>
+        <span className="text-cocoa font-extrabold">
+          <RubyText text={t("why.found", { n: found.length, all: WHYS.length })} />
+        </span>
+      </div>
+      <p className="text-cocoa text-sm font-bold">
+        <RubyText text={t("why.hint")} />
+      </p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {WHYS.map((w) =>
+          found.includes(w.id) ? (
+            <button
+              key={w.id}
+              type="button"
+              className="btn btn-ghost justify-start text-left"
+              onClick={() => onOpen(w.id)}
+              data-testid={`why-open-${w.id}`}
+            >
+              <RubyText text={w.title} />
+            </button>
+          ) : (
+            <span
+              key={w.id}
+              className="text-cocoa/60 grid min-h-11 place-items-center rounded-xl border-2 border-dashed border-[#d9c3f0] font-extrabold"
+            >
+              {t("why.unknown")}
+            </span>
+          ),
+        )}
+      </div>
+    </div>
   );
 }

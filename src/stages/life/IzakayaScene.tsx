@@ -14,6 +14,7 @@ import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect, type Shot, type V3 } from "@/three/layout";
@@ -307,7 +308,8 @@ const TORIBASHI_POS: V3 = [TX + 0.24, TOP_Y, 0.0];
 export function IzakayaScene() {
   useSceneLayout({
     anchors: {
-      door: { pos: [DOOR_X, 0, 3.0], yaw: Math.PI },
+      // 入口から 少し 入った 所（入口の すぐ 前だと、カメラが 手前の かべに 当たって 真上からに なる）
+      door: { pos: [0.0, 0, 1.9], yaw: Math.PI },
       "my-seat": { pos: MY_SEAT.pos, yaw: MY_SEAT.yaw },
       "my-seat-stand": { pos: [AX + 0.75, 0, MY_SEAT.pos[2]], yaw: YAW_A },
       register: { pos: [REGISTER[0], 0, REGISTER[2] - 0.9], yaw: 0 },
@@ -322,9 +324,7 @@ export function IzakayaScene() {
       // テーブルの 上から、おくの 席（上座）
       "seat-back": { pos: [TX + 0.2, 1.7, 0.6], look: [BX, 0.75, BACK_SEAT.pos[2]], fov: 50 },
     },
-    // 入口は 手前の かべの すぐ 前。まうしろに カメラを 置くと かべに 当たって 真上からに なるので、
-    // 右ななめ うしろから 見る（テーブルと 席が 画面に 入る）
-    camera: { mode: "follow", distance: 3.6, height: 2.4, yaw: 1.15 },
+    camera: { mode: "follow", distance: 3.6, height: 2.4 },
     bounds: { minX: -4.85, maxX: 4.85, minZ: -3.8, maxZ: 3.85, maxY: 2.85 },
     showPlayer: true,
   });
@@ -484,6 +484,14 @@ export function IzakayaScene() {
         />
       ))}
       {/* 看板と 短冊の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
+      {/* 日本の なぜ？（入口の のれん・カウンターの 上の 赤ちょうちん） */}
+      <WhySpot why="noren" position={[DOOR_X, 1.86, 3.83]} size={[1.7, 0.5, 0.1]} markerUp={-0.7} />
+      <WhySpot
+        why="akachochin"
+        position={[2.7, LANTERN_Y, -2.05]}
+        size={[3.4, 0.45, 0.3]}
+        markerUp={-0.62}
+      />
       <WordSpot word="izakaya" position={[TX, 2.6, -3.93]} size={[2.7, 0.56]} markerUp={-0.72} />
       {WORD_STRIPS.map((word, i) => (
         <WordSpot

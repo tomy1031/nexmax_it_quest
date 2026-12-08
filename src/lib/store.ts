@@ -268,6 +268,8 @@ interface PersistedState {
   daily?: DailyRecord;
   /** 食べ物ずかんで「調べる」を 終えた 料理の id。 */
   foodNotes: string[];
+  /** 見つけた「日本の なぜ？」（content/whys.json の id）。「最初から」でも 消さない。 */
+  whys: string[];
 }
 
 interface GameState extends PersistedState {
@@ -294,6 +296,7 @@ interface GameState extends PersistedState {
   /** 料理を たのんだ（食べ物ずかんに 入る）。 */
   eatFood: (id: string) => void;
   noteFood: (id: string) => void;
+  findWhy: (id: string) => void;
   /** 今日の ことば 5問を 終えた。 */
   finishDaily: () => void;
   /** カードの「知って いる」「知らない」を 押した（押した 回数は 増やさない）。 */
@@ -319,6 +322,8 @@ export const useGame = create<GameState>()(
       wrapReports: {},
       foods: [],
       foodNotes: [],
+      whys: [],
+      findWhy: (id) => set((s) => (s.whys.includes(id) ? s : { whys: [...s.whys, id] })),
       finishDaily: () => set((s) => ({ daily: nextDaily(s.daily, dateKey()) })),
       noteFood: (id) =>
         set((s) => (s.foodNotes.includes(id) ? s : { foodNotes: [...s.foodNotes, id] })),
@@ -437,6 +442,7 @@ export const useGame = create<GameState>()(
         if (s && !s.words) s.words = {};
         if (s && !s.foods) s.foods = [];
         if (s && !s.foodNotes) s.foodNotes = [];
+        if (s && !s.whys) s.whys = [];
         // 版4 → 5: 章の おわりの 報告が 増えた
         if (s && !s.wrapReports) s.wrapReports = {};
         return s;
@@ -454,6 +460,7 @@ export const useGame = create<GameState>()(
         words: s.words,
         foods: s.foods,
         foodNotes: s.foodNotes,
+        whys: s.whys,
         daily: s.daily,
         wrapReports: s.wrapReports,
       }),

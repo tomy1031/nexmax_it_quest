@@ -40,6 +40,7 @@ import {
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
+import { WhySpot } from "@/three/WhySpot";
 import { Interactable } from "@/three/Interactable";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
@@ -281,6 +282,17 @@ export function KonbiniScene() {
         draw={drawNightStreet}
       />
       <AutoDoor glass={glassMat} />
+      {/* 日本の なぜ？（入口の 上の、音を 鳴らす 小さい 箱） */}
+      <mesh position={[DOOR_X, DOOR_H + 0.12, DOOR_Z - 0.12]} raycast={() => null}>
+        <boxGeometry args={[0.3, 0.14, 0.1]} />
+        <meshStandardMaterial color="#f4f4f0" />
+      </mesh>
+      <WhySpot
+        why="door-chime"
+        position={[DOOR_X, DOOR_H + 0.12, DOOR_Z - 0.12]}
+        size={[0.5, 0.3, 0.2]}
+        markerUp={-0.5}
+      />
 
       {/* 店の 名前（おくの 冷蔵庫の 上。こい 色の 板に 白い 字） */}
       <CanvasPanel

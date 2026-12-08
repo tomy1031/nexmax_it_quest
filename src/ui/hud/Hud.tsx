@@ -15,6 +15,7 @@ import { SamplePick } from "@/ui/hud/SamplePick";
 import { MemoBox } from "@/ui/hud/MemoPanel";
 import { Dialogue } from "@/ui/hud/Dialogue";
 import { TipCard } from "@/ui/hud/TipCard";
+import { WhyCard } from "@/ui/hud/WhyCard";
 import { WordCard } from "@/ui/hud/WordCard";
 import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
@@ -32,7 +33,7 @@ export function Hud() {
   const line = usePlay((s) => s.line);
   const verdict = usePlay((s) => s.verdict);
   const dream = usePlay((s) => s.dream);
-  const wordCard = usePlay((s) => s.wordCard);
+  const wordCard = usePlay((s) => Boolean(s.wordCard || s.why));
 
   // スペース・エンターで「つぎへ」（ことばの カードが 開いて いる 間は 進めない）
   useEffect(() => {
@@ -85,6 +86,7 @@ export function Hud() {
       <WordHelp />
       {/* ことばの カードは、メニュー・パネル・豆知識の 上にも 出す */}
       <WordCard />
+      <WhyCard />
     </div>
   );
 }

@@ -15,6 +15,7 @@ import { FOOD_CHOSEN, useSamplePick } from "@/stages/life/sample-store";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
@@ -96,7 +97,8 @@ function useWaiting(id: string): boolean {
 export function SampleShopScene() {
   useSceneLayout({
     anchors: {
-      door: { pos: [2.0, 0, 2.6], yaw: Math.PI },
+      // 入口から 少し 入った 所（入口の すぐ 前だと、カメラが 手前の かべに 当たって 真上からに なる）
+      door: { pos: [2.0, 0, 1.75], yaw: Math.PI },
       "my-seat": { pos: MY_SEAT.pos, yaw: MY_SEAT.yaw },
       "my-seat-stand": { pos: [1.7, 0, TABLE_Z], yaw: -Math.PI / 2 },
     },
@@ -262,6 +264,17 @@ export function SampleShopScene() {
           markerUp={0.1}
         />
       ))}
+      {/* 日本の なぜ？（レジの お金を 置く 皿） */}
+      <mesh position={[REGISTER[0] + 0.45, 0.965, REGISTER[2] - 0.18]} raycast={() => null}>
+        <boxGeometry args={[0.24, 0.02, 0.16]} />
+        <meshStandardMaterial color="#3d6fa8" />
+      </mesh>
+      <WhySpot
+        why="okane-zara"
+        position={[REGISTER[0] + 0.45, 1.0, REGISTER[2] - 0.18]}
+        size={[0.28, 0.1, 0.2]}
+        markerUp={0.2}
+      />
       <WordSpot
         word="reji"
         position={[REGISTER[0], 1.75, REGISTER[2]]}
