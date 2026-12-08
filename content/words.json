@@ -1171,6 +1171,15 @@
       "kind": "life"
     },
     {
+      "id": "odoroku",
+      "word": "おどろく",
+      "forms": ["おどろき", "おどろいた"],
+      "icon": "😲",
+      "easy": "思って いなかった ことに、びっくり する ことです。",
+      "en": "to be surprised",
+      "kind": "life"
+    },
+    {
       "id": "kotowaru",
       "word": "断る",
       "icon": "🙇",

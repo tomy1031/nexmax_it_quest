@@ -350,6 +350,15 @@ export const foodEntry = z.object({
     .string()
     .regex(/^[a-z0-9-]+$/)
     .optional(),
+  /**
+   * 「思って いなかった 料理」（ランチの 上級。docs/design/08_ランチと飲み会.md §2-1）。ふたを 開けた ときに 出る ひとこと。
+   * これが ある 料理は、来た ときに「食べて みる」か「ほかの 料理を たのむ」を 選べる（どちらも 正しい）。
+   */
+  surprise: learnerText.optional(),
+  /** おどろき度（★1〜3。カンボジアの 学生が おどろきそうな 度合い。食べ物ずかんの カードに 出す）。 */
+  odoroki: z.number().int().min(1).max(3).optional(),
+  /** 「カンボジアでは？」の 問いかけ（自分の 国と 比べる 質問。カンボジアの 食べ物に ついて 決めつけない）。 */
+  cambodia: learnerText.optional(),
 });
 export type FoodEntry = z.infer<typeof foodEntry>;
 export const foodsFile = z.object({

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { FOOD_TOTAL } from "./helpers";
 
 /**
  * 食べ物ずかん（docs/design/08_ランチと飲み会.md §2）。
@@ -23,7 +24,7 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
     const raw = localStorage.getItem("nexmax-it-quest:game");
     const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
     g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
-    g.state.foods = ["karaage", "natto", "edamame", "izakaya-karaage", "onigiri"];
+    g.state.foods = ["karaage", "natto", "edamame", "izakaya-karaage", "onigiri", "uni-don"];
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
@@ -33,13 +34,17 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   await page.getByTestId("hud-menu").click();
   await page.getByTestId("menu-foods").click();
   await expect(page.getByTestId("food-book")).toBeVisible();
-  await expect(page.getByTestId("food-book-count")).toHaveText("5 / 23");
+  await expect(page.getByTestId("food-book-count")).toHaveText(`6 / ${FOOD_TOTAL}`);
 
   // まだの 料理は「？」の まま で、押せない
   const umeboshi = page.getByTestId("food-book-umeboshi");
   await expect(umeboshi).toHaveAttribute("data-got", "false");
   await expect(umeboshi).toBeDisabled();
   await expect(umeboshi.getByTestId("food-hidden")).toBeVisible();
+  // おどろき度の ★は、まだの 料理にも 出る（「★3つは 何だろう」）。★が 無い 料理には 出ない
+  await expect(page.getByTestId("food-book-odoroki-umeboshi")).toBeVisible();
+  await expect(page.getByTestId("food-book-odoroki-tamago-kake")).toBeVisible();
+  await expect(page.getByTestId("food-book-odoroki-karaage")).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/foods-01-book.png` });
 
   // たのんだ「？」の 料理は、説明と 英語が 出る
@@ -49,6 +54,9 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   const card = page.getByTestId("food-book-card");
   await expect(card.getByTestId("food-easy")).toBeVisible();
   await expect(card.getByTestId("food-en")).toHaveText("natto (fermented soybeans) set meal");
+  // おどろき度（★3）と「カンボジアでは？」の 問いかけ
+  await expect(card.getByTestId("food-odoroki-stars")).toHaveAttribute("aria-label", "3/3");
+  await expect(card.getByTestId("food-cambodia")).toContainText("カンボジア");
   await page.screenshot({ path: `${SHOTS}/foods-02-card.png` });
 
   // おどろく 料理は「もっと 調べる」で、食べ物の ページを 自分で 読んで 調べられる
@@ -104,6 +112,23 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   await page.getByTestId("research-close").click();
   await page.getByTestId("food-book-back").click();
   await page.getByTestId("food-book-karaage").click();
+  await expect(page.getByTestId("food-researched")).toBeVisible();
+  await page.getByTestId("food-book-back").click();
+
+  // 思って いなかった 料理（うに丼）も、ずかんで おどろき度を 見て、調べられる
+  await page.getByTestId("food-book-uni-don").click();
+  await expect(page.getByTestId("food-odoroki-stars")).toHaveAttribute("aria-label", "3/3");
+  await expect(page.getByTestId("food-cambodia")).toContainText("生");
+  await page.screenshot({ path: `${SHOTS}/foods-08-uni.png` });
+  await page.getByTestId("food-research-open").click();
+  await page.getByTestId("research-block-made").click();
+  await page.getByTestId("research-page-how").click();
+  await page.getByTestId("research-block-taste").click();
+  await page.getByTestId("research-page-more").click();
+  await page.getByTestId("research-block-price").click();
+  await expect(page.getByTestId("research-done")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/foods-09-uni-done.png` });
+  await page.getByTestId("research-close").click();
   await expect(page.getByTestId("food-researched")).toBeVisible();
   await page.getByTestId("food-book-back").click();
 

@@ -737,6 +737,190 @@
         "done": "調べる ことが できました。",
         "close": "食べ物ずかんに もどる"
       }
+    },
+    {
+      "id": "food-tako",
+      "name": "日本の 食べ物 ずかん：たこ",
+      "url": "nihon-tabemono.example",
+      "icon": "🐙",
+      "lead": "メモの 質問の 答えを、ページの 中で 見つけて 押しましょう。",
+      "pages": [
+        {
+          "id": "what",
+          "label": "どんな 生き物",
+          "icon": "🐙",
+          "blocks": [
+            {
+              "id": "made",
+              "text": "海に いる 生き物です。足が たくさん あります。"
+            },
+            {
+              "id": "red",
+              "text": "ゆでると、赤く なります。"
+            },
+            {
+              "id": "sushi",
+              "text": "すしにも なります。"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "label": "食べ方",
+          "icon": "🥢",
+          "blocks": [
+            {
+              "id": "su",
+              "text": "酢の物や さしみで 食べます。"
+            },
+            {
+              "id": "taste",
+              "text": "かむと、少し かたいです。"
+            },
+            {
+              "id": "cut",
+              "text": "うすく 切って 食べます。"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "label": "豆知識",
+          "icon": "💡",
+          "blocks": [
+            {
+              "id": "shogatsu",
+              "text": "お正月に 食べる 人も います。"
+            },
+            {
+              "id": "takoyaki",
+              "text": "大阪の たこ焼きにも 入って います。"
+            },
+            {
+              "id": "many",
+              "text": "日本では、たこを よく 食べます。"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q-made",
+          "ask": "たこは、どんな 生き物ですか。",
+          "answer": "made",
+          "memo": "海の 生き物・足が 多い"
+        },
+        {
+          "id": "q-taste",
+          "ask": "かむと、どうですか。",
+          "answer": "taste",
+          "memo": "少し かたい"
+        },
+        {
+          "id": "q-when",
+          "ask": "たこが 入った 大阪の 食べ物は 何ですか。",
+          "answer": "takoyaki",
+          "memo": "たこ焼き"
+        }
+      ],
+      "memoTitle": "たこを 調べた メモ",
+      "texts": {
+        "memo": "調べた ことの メモ",
+        "done": "調べる ことが できました。",
+        "close": "食べ物ずかんに もどる"
+      }
+    },
+    {
+      "id": "food-uni",
+      "name": "日本の 食べ物 ずかん：うに",
+      "url": "nihon-tabemono.example",
+      "icon": "🌊",
+      "lead": "メモの 質問の 答えを、ページの 中で 見つけて 押しましょう。",
+      "pages": [
+        {
+          "id": "what",
+          "label": "どんな 生き物",
+          "icon": "🌊",
+          "blocks": [
+            {
+              "id": "made",
+              "text": "海に いる 生き物です。とげが たくさん あります。"
+            },
+            {
+              "id": "inside",
+              "text": "中の オレンジの 所を 食べます。"
+            },
+            {
+              "id": "raw",
+              "text": "生で 食べる ことが 多いです。"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "label": "食べ方",
+          "icon": "🥢",
+          "blocks": [
+            {
+              "id": "taste",
+              "text": "あまくて、やわらかいです。"
+            },
+            {
+              "id": "sushi",
+              "text": "すしや どんぶりで 食べます。"
+            },
+            {
+              "id": "soy",
+              "text": "しょうゆを 少し つけます。"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "label": "豆知識",
+          "icon": "💡",
+          "blocks": [
+            {
+              "id": "price",
+              "text": "高い 食べ物です。"
+            },
+            {
+              "id": "hokkaido",
+              "text": "北海道の うにが 有名です。"
+            },
+            {
+              "id": "like",
+              "text": "好きな 人も、にがてな 人も います。"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q-made",
+          "ask": "うには、どんな 生き物ですか。",
+          "answer": "made",
+          "memo": "海の 生き物・とげが ある"
+        },
+        {
+          "id": "q-taste",
+          "ask": "どんな 味ですか。",
+          "answer": "taste",
+          "memo": "あまい・やわらかい"
+        },
+        {
+          "id": "q-when",
+          "ask": "うには、高いですか。安いですか。",
+          "answer": "price",
+          "memo": "高い"
+        }
+      ],
+      "memoTitle": "うにを 調べた メモ",
+      "texts": {
+        "memo": "調べた ことの メモ",
+        "done": "調べる ことが できました。",
+        "close": "食べ物ずかんに もどる"
+      }
     }
   ]
 }
