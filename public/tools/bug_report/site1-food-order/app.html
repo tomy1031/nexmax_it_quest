@@ -44,9 +44,18 @@
     h1, h2, h3, p {
       margin: 0;
     }
+    /* ふりがな: 漢字と 少し 間を あけ、漢字の 半分の 大きさ。読みが 長くても 漢字の 間を 広げない */
+    ruby {
+      ruby-position: over;
+      ruby-align: center;
+    }
     rt {
-      font-size: 0.55em;
+      font-size: 0.5em;
       font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      ruby-align: center;
+      padding-bottom: 0.3em;
     }
     button {
       font: inherit;

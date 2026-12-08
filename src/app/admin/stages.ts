@@ -1,22 +1,37 @@
+import konbiniJson from "@content/stages/konbini.json";
+import lunchAdvJson from "@content/stages/lunch-adv.json";
+import lunchJson from "@content/stages/lunch.json";
+import lunch2Json from "@content/stages/lunch2.json";
+import nomikaiAdvJson from "@content/stages/nomikai-adv.json";
+import nomikaiJson from "@content/stages/nomikai.json";
 import stage1Json from "@content/stages/stage1.json";
 import stage2Json from "@content/stages/stage2.json";
 import stage3Json from "@content/stages/stage3.json";
 import type { StageFile } from "@/content/schema";
+import { t } from "@/lib/t";
 
 /** 先生の 画面で 使う ステージと 場面の 一覧（id と 題だけ）。 */
 export interface StageInfo {
   no: number;
   id: string;
   title: string;
+  /** 題の 前に 付ける 名前（仕事は「ステージ1」。生活は 題が「日本の 生活：…」なので 付けない）。 */
+  label: string;
   sections: { id: string; title: string }[];
 }
 
-export const ADMIN_STAGES: StageInfo[] = [stage1Json, stage2Json, stage3Json].map((j, i) => {
+/** 仕事（ステージ1〜3）の あとに、生活の ステージ（ランチ・飲み会・コンビニ）を 並べる。
+ * 進み具合を 送る 所（src/lib/progress.ts）と 止める 所（src/stages/lock-gate.ts）は、ステージの id を 問わない。 */
+const WORK = [stage1Json, stage2Json, stage3Json];
+const LIFE = [lunchJson, lunchAdvJson, lunch2Json, nomikaiJson, nomikaiAdvJson, konbiniJson];
+
+export const ADMIN_STAGES: StageInfo[] = [...WORK, ...LIFE].map((j, i) => {
   const s = j as StageFile;
   return {
     no: i + 1,
     id: s.id,
     title: s.title,
+    label: i < WORK.length ? t("admin.classStageN", { n: i + 1 }) : "",
     sections: s.sections.map((x) => ({ id: x.id, title: x.title })),
   };
 });

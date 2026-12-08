@@ -10,7 +10,7 @@ const SHOTS = "e2e-screens";
 mkdirSync(SHOTS, { recursive: true });
 
 test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明が 出る", async ({ page }) => {
-  test.setTimeout(3 * 60 * 1000);
+  test.setTimeout(5 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -23,7 +23,7 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
     const raw = localStorage.getItem("nexmax-it-quest:game");
     const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
     g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
-    g.state.foods = ["karaage", "natto"];
+    g.state.foods = ["karaage", "natto", "edamame", "izakaya-karaage", "onigiri"];
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
@@ -33,7 +33,7 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   await page.getByTestId("hud-menu").click();
   await page.getByTestId("menu-foods").click();
   await expect(page.getByTestId("food-book")).toBeVisible();
-  await expect(page.getByTestId("food-book-count")).toHaveText("2 / 19");
+  await expect(page.getByTestId("food-book-count")).toHaveText("5 / 23");
 
   // まだの 料理は「？」の まま で、押せない
   const umeboshi = page.getByTestId("food-book-umeboshi");
@@ -71,9 +71,47 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
 
   await page.getByTestId("food-book-back").click();
   await expect(page.getByTestId("food-book")).toBeVisible();
-  // ふつうの 料理（からあげ定食）には「調べる」は 出ない
-  await page.getByTestId("food-book-karaage").click();
-  await expect(page.getByTestId("food-research-open")).toHaveCount(0);
+  // 「調べる」の サイトが 無い 料理には 出ない（とんかつ定食は まだ 食べて いないので、データで 確かめる）
+  await expect(page.getByTestId("food-book-tonkatsu")).toBeDisabled();
+
+  // 居酒屋の 料理（えだまめ）も 調べられる。3つの「？」（何で できて いるか・どんな 味か・いつ 食べるか）
+  await page.getByTestId("food-book-edamame").click();
+  await expect(page.getByTestId("food-book-card")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/foods-05-edamame.png` });
+  await page.getByTestId("food-research-open").click();
+  await expect(page.getByTestId("research-ask")).toBeVisible();
+  await page.getByTestId("research-block-made").click();
+  await expect(page.getByTestId("research-memo-q-made")).toBeVisible();
+  await page.getByTestId("research-page-how").click();
+  await page.getByTestId("research-block-taste").click();
+  await expect(page.getByTestId("research-memo-q-taste")).toBeVisible();
+  await page.getByTestId("research-page-more").click();
+  await page.getByTestId("research-block-izakaya").click();
+  await expect(page.getByTestId("research-done")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/foods-06-edamame-done.png` });
+  await page.getByTestId("research-close").click();
+  await expect(page.getByTestId("food-researched")).toBeVisible();
   await page.getByTestId("food-book-back").click();
+
+  // 居酒屋の からあげを 調べると、からあげ定食も 調べた ことに なる（同じ サイト）
+  await page.getByTestId("food-book-izakaya-karaage").click();
+  await page.getByTestId("food-research-open").click();
+  await page.getByTestId("research-block-made").click();
+  await page.getByTestId("research-block-taste").click();
+  await page.getByTestId("research-page-how").click();
+  await page.getByTestId("research-block-bento").click();
+  await expect(page.getByTestId("research-done")).toBeVisible();
+  await page.getByTestId("research-close").click();
+  await page.getByTestId("food-book-back").click();
+  await page.getByTestId("food-book-karaage").click();
+  await expect(page.getByTestId("food-researched")).toBeVisible();
+  await page.getByTestId("food-book-back").click();
+
+  // コンビニの おにぎりにも「調べる」が ある
+  await page.getByTestId("food-book-onigiri").click();
+  await expect(page.getByTestId("food-research-open")).toBeVisible();
+  await page.getByTestId("food-research-open").click();
+  await expect(page.getByTestId("research-ask")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/foods-07-onigiri.png` });
   expect(errors).toEqual([]);
 });

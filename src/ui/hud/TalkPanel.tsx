@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import talksJson from "@content/talks.json";
 import type { Talk, TalkStep } from "@/content/schema";
@@ -11,6 +11,7 @@ import { fill, t, type UiKey } from "@/lib/t";
 import { fillFoodCheck } from "@/lib/foods";
 import { FURIGANA } from "@/lib/furigana-index";
 import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-check";
+import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
 import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 
@@ -44,7 +45,11 @@ type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed";
  * 質問は 台本（content/talks.json）の 文を 相手に「そのまま 言って」と 頼み、画面には 台本の 文を 出す（ふりがなが 付く）。
  */
 export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => void }) {
-  const talk = TALKS.find((x) => x.id === talkId);
+  // 先輩の 質問が 毎回 変わる 会話は、開いた ときに 1つ 選ぶ（開いて いる 間は 変えない）
+  const talk = useMemo(() => {
+    const found = TALKS.find((x) => x.id === talkId);
+    return found ? pickTalk(found, talkQuestionPicker()) : undefined;
+  }, [talkId]);
   const [, navigate] = useLocation();
   const profile = useGame((s) => s.profile);
   const teacher = useAppSettings((s) => s.teacherName);

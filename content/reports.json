@@ -177,6 +177,65 @@
       "reply": {
         "three": ["短くて 分かりやすい 報告です。", "下調べ、よろしく お願いします。"]
       }
+    },
+    {
+      "id": "stage2-nippo",
+      "who": "hendy",
+      "title": "日報",
+      "ask": "今日の 日報を、NMChatに 書きましょう。",
+      "note": "日報は、毎日 夕方に 書きます。短くて いいです。",
+      "context": "The learner is a new employee at a Japanese software company. Today was their first working day as a software tester: they tested web screens, found bugs, wrote the bugs as GitHub issues, reported them orally to their senior colleague Hendy, reviewed Hendy's pull request that fixed one bug (asking a question on a changed line and approving it), and confirmed the fix on the issue. Tomorrow they join a new project and will have a meeting with a client. Now, in the evening, the learner writes a short daily report (nippo) in the company chat: what they did today, what they learned or noticed today, and what they will do tomorrow.",
+      "three": [
+        {
+          "id": "result",
+          "label": "今日 した こと",
+          "help": "今日は、何の 仕事を しましたか。",
+          "frame": "今日は 〜を 〜しました。",
+          "keywords": [
+            "テスト",
+            "てすと",
+            "バグ",
+            "ばぐ",
+            "イシュー",
+            "報告",
+            "見つけ",
+            "画面",
+            "レビュー",
+            "プルリクエスト"
+          ],
+          "check": "Does the [result] sentence say what the learner did today at work (for example: tested screens, found bugs, wrote issues, reported to Hendy, reviewed a pull request)?"
+        },
+        {
+          "id": "reason",
+          "label": "分かった こと",
+          "help": "今日の 仕事で、何が 分かりましたか。",
+          "frame": "〜が 分かりました。",
+          "keywords": [
+            "分か",
+            "わか",
+            "知り",
+            "しり",
+            "まなび",
+            "大切",
+            "大事",
+            "だいじ",
+            "気づ",
+            "きづ"
+          ],
+          "check": "Does the [reason] sentence say something the learner learned or noticed today (for example: how to write a clear bug report, when to talk to a busy senior, how a pull request works)?"
+        },
+        {
+          "id": "next",
+          "label": "明日 する こと",
+          "help": "明日は、何を しますか。",
+          "frame": "明日は 〜を 〜します。",
+          "keywords": ["明日", "あした", "あす", "次", "つぎ"],
+          "check": "Does the [next] sentence say what the learner will do tomorrow (for example: join the new project, the meeting with the client, more testing)?"
+        }
+      ],
+      "reply": {
+        "three": ["日報、ありがとうございます。", "明日も よろしく お願いします。"]
+      }
     }
   ]
 }

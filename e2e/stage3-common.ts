@@ -1,17 +1,19 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { micReady } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
 
 /**
- * ステージ2「配属：お客さまと ミーティング！」を 最初から 修了証まで 通す（docs/design/03_ステージ2.md §8）。
- * - チーム（2人）→ ヘンディさんに あいさつ → NMChat → 会議室A → 山本社長に あいさつ（1回 まちがえる）→ おじぎ → 席
- *   → リスニング → コツの 5問（1回 まちがえる）→ 質問（新しい・もう 聞いた・短い・ボーナス・相談中 …）→ 結果 → お礼 → 修了証
+ * ステージ3「配属：お客さまと ミーティング！」を 通す テストの 共通の 部品（docs/design/03_ステージ2.md §8）。
+ * 1本で 通すと 遅い 機械で 13分を こえたので、場面で 2本に 分けた（同時に 走らせられる）:
+ * - e2e/stage3-a.spec.ts: ステージ選択（かぎ）→ 配属・朝礼・NMChat・イシュー・下調べ（s01）→ チーム・山本社長に あいさつ・おじぎ・席（s02）
+ * - e2e/stage3-b.spec.ts: s03 から（チームは a と 同じ 2人を 保存して おく）→ リスニング → コツの 5問 → 質問 → お礼 → 報告 → 修了証
  * - 声の 会話は にせの 相手（src/lib/ai/live-fake.ts。window.__fakeLive）。3D の クリックは window.__quest.emit で 合図を 送る
- *   （ホワイトボードの カードは 1回だけ 本当に 3D を クリックする）。
+ *   （山本社長と ホワイトボードの カードは 本当に 3D を クリックする）。
  */
 
-const SHOTS = "e2e-screens";
+export const SHOTS = "e2e-screens";
 mkdirSync(SHOTS, { recursive: true });
 
 type Play = {
@@ -26,9 +28,10 @@ type Play = {
   wordCheck: string[] | null;
   chapterBanner: number | null;
   memos: { id: string; text: string }[];
+  vars?: Record<string, string>;
 };
 
-const play = (page: Page) =>
+export const play = (page: Page) =>
   page.evaluate(() => (window as unknown as { __quest: { play: () => Play } }).__quest.play());
 const quest = (page: Page, fn: string, arg?: unknown) =>
   page.evaluate(
@@ -104,6 +107,8 @@ async function runMeeting(page: Page) {
     QUESTIONS.map((q) => q.say),
   );
   await expect(page.getByTestId("meeting-panel")).toBeVisible();
+  // チーム（2人）で 交代する（相手の 名前が 出る）
+  await expect(page.getByTestId("meeting-panel")).toContainText(PARTNER.name);
   await page.screenshot({ path: `${SHOTS}/s2-meeting-start.png` });
   await page.getByTestId("meeting-start").click();
   const mic = page.getByTestId("meeting-mic");
@@ -182,7 +187,7 @@ const plainText = (page: Page, testId: string) =>
     return (c.textContent ?? "").replace(/\s/g, "");
   });
 
-type WordsLog = {
+export type WordsLog = {
   previews: number;
   checks: number;
   wrongDone: boolean;
@@ -190,7 +195,7 @@ type WordsLog = {
   shotPreview: Set<string>;
   okIds: string[];
 };
-const newWordsLog = (): WordsLog => ({
+export const newWordsLog = (): WordsLog => ({
   previews: 0,
   checks: 0,
   wrongDone: false,
@@ -265,7 +270,7 @@ async function handleWords(
 }
 
 /** 予告と チェックが 出て、正解した ことばに ★が 保存された こと。 */
-async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
+export async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
   expect(log.previews).toBeGreaterThan(0);
   expect(log.checks).toBeGreaterThan(0);
   expect(log.okIds.length).toBeGreaterThan(0);
@@ -277,10 +282,11 @@ async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
   expect(stars).toContain(log.okIds[0]);
 }
 
-test("ステージ3を チーム（2人）で 最初から 修了証まで 通す", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
+/** a と b で そろえる チームの 相手（にせの クラスメイトの 1人目。a で 選ぶ 人）。 */
+export const PARTNER = { id: "e2e-0", name: "ソピア" };
 
+/** にせの クラスメイト・設定・名前を 入れる（ページを 開く 前に 呼ぶ）。 */
+export async function setupStage3(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const names = ["ソピア", "ダラ", "チャンナ"];
     (window as unknown as { __fakeClassmates: unknown }).__fakeClassmates = names.map((n, i) => ({
@@ -301,31 +307,43 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
     g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
+}
 
-  // ステージ選択（ステージ2を クリアする 前は 3は 開かない。開発の ?unlock=1 で 開く）
-  await page.goto("/stages");
-  await page.getByTestId("stage-tab-3").click();
-  await expect(page.getByTestId("stage-card-3")).toHaveAttribute("data-locked", "true");
-  await expect(page.getByTestId("stage3-start")).toBeDisabled();
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${SHOTS}/s3-stages-locked.png` });
-  await page.goto("/stages?unlock=1");
-  await page.getByTestId("stage-tab-3").click();
-  await expect(page.getByTestId("stage3-start")).toBeEnabled();
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${SHOTS}/s3-stages-unlocked.png` });
+export type Stage3Log = {
+  words: WordsLog;
+  /** 出た 画面（"id:mode"。続けて 同じ ものは 1つ） */
+  panels: string[];
+  /** 入った 場面 */
+  sections: string[];
+  /** 山本社長への あいさつで「やり直し」が 出た */
+  greetWrong: boolean;
+  /** 朝礼の 報告を 声で 言う ときに「もう一度」が 出た（docs/design/09_チケットと朝礼.md §3-2） */
+  standupRetry: boolean;
+};
 
-  await page.goto("/stage/stage3?fast=1");
-  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
-
+/**
+ * 台本を 進める。stopAt の 場面に 入ったら（その 前の 場面の ことば チェックが おわった あと）止まって 返す。
+ * stopAt が なければ 修了証を 閉じて ステージ選択に もどるまで 進める。
+ */
+export async function runStage3(
+  page: Page,
+  opts: { stopAt?: string; minutes: number },
+): Promise<Stage3Log> {
   const seen = new Set<string>();
   const words = newWordsLog();
+  const log: Stage3Log = {
+    words,
+    panels: [],
+    sections: [],
+    greetWrong: false,
+    standupRetry: false,
+  };
   let lastSection = "";
-  let greetWrong = false;
-  const deadline = Date.now() + 16 * 60 * 1000; // チケット・下調べ・朝礼を 足して 10分を こえた（CI で 時間切れ）
+  const deadline = Date.now() + opts.minutes * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (opts.stopAt && p.sectionId === opts.stopAt) return log;
     if (await handleWords(page, p, words)) continue;
     if (p.sectionId && p.sectionId !== lastSection && !p.chapterBanner) {
       await page
@@ -345,11 +363,14 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
       // 場面の 始めの ことばの 予告を 先に 閉じる（場面の 写真は 予告の あとで とる）
       if ((await play(page)).wordPreview) continue;
       lastSection = p.sectionId;
+      log.sections.push(p.sectionId);
       await page.waitForTimeout(1200);
       await page.screenshot({ path: `${SHOTS}/s2-stage-${p.sectionId}.png` });
       continue;
     }
     if (p.panel) {
+      const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
+      if (log.panels.at(-1) !== key) log.panels.push(key);
       await page.waitForTimeout(500);
       if (!seen.has(`panel-${p.panel.id}-${p.panel.mode}`)) {
         seen.add(`panel-${p.panel.id}-${p.panel.mode}`);
@@ -365,6 +386,26 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
           await page.getByTestId("nmchat-close").click();
           break;
         case "tickets": {
+          if (p.panel.mode === "aoba-late") {
+            // おくれそうな ときに 早く 伝える（docs/design/09_チケットと朝礼.md §2-1）。
+            // 「〜までに」を 書かずに 送る → 足りない → 書き足して 合格
+            await expect(page.getByTestId("tickets")).toBeVisible();
+            await page.getByTestId("ticket-row-21").click();
+            // 見積もりで 選んだ 2時間が、イシューの 中に 残って いる
+            await expect(page.getByTestId("ticket-detail")).toContainText("2時間");
+            await page.getByTestId("ticket-input").fill("すみません、おくれそうです。");
+            await page.getByTestId("ticket-send").click();
+            await expect(page.getByTestId("ticket-miss")).toBeVisible();
+            await page.screenshot({ path: `${SHOTS}/stage3-tickets-04-late-miss.png` });
+            await page
+              .getByTestId("ticket-input")
+              .fill("すみません、パソコンのアップデートでおくれそうです。12時までにできます。");
+            await page.getByTestId("ticket-send").click();
+            await expect(page.getByTestId("tickets")).toHaveAttribute("data-phase", "done");
+            await page.screenshot({ path: `${SHOTS}/stage3-tickets-05-late-ok.png` });
+            await page.getByTestId("ticket-done").click();
+            break;
+          }
           const take = p.panel.mode === "aoba-take";
           await expect(page.getByTestId("tickets")).toBeVisible();
           await page.getByTestId("ticket-row-21").click();
@@ -372,6 +413,35 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
             .getByTestId("ticket-input")
             .fill(take ? "わたしがします。" : "下調べが終わりました。新しい店はプノンペンです。");
           await page.getByTestId("ticket-send").click();
+          if (take) {
+            // 見積もり（§2-1）: 6時間は 14時の ミーティングに 間に合わない → 不正解 → 2時間と 理由を 書いて 合格
+            await expect(page.getByTestId("ticket-estimate")).toBeVisible();
+            await page.getByTestId("ticket-hours-6").click();
+            await page
+              .getByTestId("ticket-estimate-input")
+              .fill("ページが 多いので、時間が かかります。");
+            await page.getByTestId("ticket-estimate-send").click();
+            await expect(page.getByTestId("ticket-estimate-miss")).toHaveAttribute(
+              "data-miss",
+              "long",
+            );
+            await expect(page.getByTestId("ticket-estimate-miss")).toContainText("不正解");
+            await page.screenshot({ path: `${SHOTS}/stage3-tickets-01b-estimate-long.png` });
+            // 時間だけで 理由が 無い → 足りない
+            await page.getByTestId("ticket-hours-2").click();
+            await page.getByTestId("ticket-estimate-input").fill("2時間です。");
+            await page.getByTestId("ticket-estimate-send").click();
+            await expect(page.getByTestId("ticket-estimate-miss")).toHaveAttribute(
+              "data-miss",
+              "reason",
+            );
+            await page
+              .getByTestId("ticket-estimate-input")
+              .fill("ページが 3つ あるので、2時間 かかります。");
+            await page.getByTestId("ticket-estimate-send").click();
+            await expect(page.getByTestId("tickets")).toHaveAttribute("data-phase", "done");
+            expect((await play(page)).vars?.hours).toBe("2");
+          }
           if (!take) await page.getByTestId("ticket-close").click();
           await page.screenshot({
             path: `${SHOTS}/stage3-tickets-${take ? "01-take" : "02-done"}.png`,
@@ -471,30 +541,69 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
               ? ["おはようございます"]
               : p.panel.mode === "chorei"
                 ? ["Aobaのサイトを調べます", "今日も1日、よろしくお願いします"]
-                : p.panel.mode === "yamamoto-greet"
-                  ? [
-                      "こんにちは",
-                      "はじめまして。ネクストメイクのソクピセットと申します。よろしくお願いいたします。",
+                : p.panel.mode === "chorei-standup"
+                  ? // 朝礼の 報告を 声で（§3-2）。1回目は 昨日の 文の 所で 今日の 文を 言って しまう → もう一度
+                    [
+                      "今日はAobaのサイトを調べます",
+                      "昨日はテストでバグを見つけました",
+                      "今日はAobaのサイトを調べます",
+                      "困っていることはありません",
                     ]
-                  : ["本日はありがとうございました。会社で整理して、また、ご連絡します。"];
+                  : p.panel.mode === "yamamoto-greet"
+                    ? [
+                        "こんにちは",
+                        "はじめまして。ネクストメイクのソクピセットと申します。よろしくお願いいたします。",
+                      ]
+                    : ["本日はありがとうございました。会社で整理して、また、ご連絡します。"];
           await fakeLive(page, answers);
           await page.getByTestId("talk-start").click();
-          for (let i = 0; i < 30; i += 1) {
+          if (p.panel.mode === "chorei-standup") {
+            // 見本は 自分が 書いた 文（報告の 画面で 書いた 1文目）
+            await expect(page.getByTestId("talk-line")).toHaveAttribute("data-own", "true", {
+              timeout: 10000,
+            });
+            expect(await plainText(page, "talk-line")).toBe("昨日はテストでバグを見つけました。");
+          }
+          for (let i = 0; i < 40; i += 1) {
             await page.waitForTimeout(500);
+            // 重い ときに 見のがさないよう、毎回 確かめる
+            if (
+              p.panel.mode === "chorei-standup" &&
+              !log.standupRetry &&
+              (await page.getByTestId("talk-retry").isVisible())
+            ) {
+              log.standupRetry = true;
+              await expect(page.getByTestId("talk-line")).toHaveAttribute("data-own", "true");
+              await page.screenshot({ path: `${SHOTS}/s2-talk-standup-retry.png` });
+            }
+            // 重い ときに 見のがさないよう、毎回「やり直し」の 表示を 確かめる（1回目の「こんにちは」だけでは 足りない）
+            if (
+              p.panel.mode === "yamamoto-greet" &&
+              !log.greetWrong &&
+              (await page.getByTestId("talk-retry").isVisible())
+            ) {
+              log.greetWrong = true;
+              await page.screenshot({ path: `${SHOTS}/s2-talk-greet-retry.png` });
+            }
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
-            if ((await mic.isVisible()) && (await mic.isEnabled())) {
+            if (await micReady(mic)) {
               await mic.click();
               await page.waitForTimeout(300);
               await mic.click();
               await page.waitForTimeout(900);
-              if (p.panel.mode === "yamamoto-greet" && !greetWrong) {
-                greetWrong = true;
-                await expect(page.getByTestId("talk-retry")).toBeVisible();
+              if (
+                p.panel.mode === "yamamoto-greet" &&
+                !log.greetWrong &&
+                (await page.getByTestId("talk-retry").isVisible())
+              ) {
+                log.greetWrong = true;
                 await page.screenshot({ path: `${SHOTS}/s2-talk-greet-retry.png` });
               }
             }
           }
+          if (p.panel.mode === "yamamoto-greet") expect(log.greetWrong).toBe(true);
+          if (p.panel.mode === "chorei-standup") expect(log.standupRetry).toBe(true);
           await page.screenshot({ path: `${SHOTS}/s2-talk-${p.panel.mode}-done.png` });
           await page.getByTestId("talk-next").click();
           break;
@@ -559,9 +668,7 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
           await expect(page.getByTestId("stage-card-3")).toContainText("クリア");
           await page.waitForTimeout(1500);
           await page.screenshot({ path: `${SHOTS}/s2-zz-stages-cleared.png` });
-          await expectWordsDone(page, words);
-          expect(errors).toEqual([]);
-          return;
+          return log;
         }
       }
       await page.waitForTimeout(300);
@@ -621,4 +728,4 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
     await page.waitForTimeout(150);
   }
   throw new Error(`時間切れ: 最後の場面 ${lastSection}`);
-});
+}

@@ -4,7 +4,15 @@ import stage3Json from "../content/stages/stage3.json";
 import talksJson from "../content/talks.json";
 import ticketsJson from "../content/tickets.json";
 import { stageFile, ticketsFile } from "../src/content/schema";
-import { judgeTicketComment } from "../src/lib/tickets";
+import {
+  fixedIssueNo,
+  judgeTicketComment,
+  myIssueNo,
+  myIssueTitle,
+  resetMyIssues,
+  saveMyIssue,
+  useMyIssues,
+} from "../src/lib/tickets";
 
 const boards = ticketsFile.parse(ticketsJson).boards;
 const board = (id: string) => boards.find((b) => b.id === id)!;
@@ -93,5 +101,41 @@ describe("チケット（アプリの 中の イシューの 画面）", () => {
     ];
     expect(order.every((n) => n >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+});
+
+describe("学生が 作った イシュー（テスターの 報告書から。§2-3）", () => {
+  const draft = {
+    where: "フード注文画面",
+    action: "＋を 押しました",
+    actual: "合計が 変わりませんでした。",
+    expected: "合計も 変わる はずです",
+  };
+  it("報告書を 出すと、番号が goal から 順に 付く。同じ 画面は 書きかえ（番号は 同じ）", () => {
+    resetMyIssues();
+    saveMyIssue({ task: "login", screen: "ログイン画面", draft });
+    saveMyIssue({ task: "food", screen: "フード注文画面", draft });
+    saveMyIssue({ task: "login", screen: "ログイン画面", draft: { ...draft, actual: "ちがう" } });
+    const list = useMyIssues.getState().issues;
+    expect(list.map((i) => i.task)).toEqual(["login", "food"]);
+    expect(list[0]!.draft.actual).toBe("ちがう");
+    expect(myIssueNo(list, "food", 12)).toBe(13);
+    expect(myIssueNo(list, "notice", 12)).toBeNull();
+    // 直した バグ（food）の イシューが goal。無ければ 1つ目
+    expect(fixedIssueNo(list, "food", 12)).toBe(13);
+    expect(fixedIssueNo(list, "booking", 12)).toBe(12);
+    expect(fixedIssueNo([], "food", 12)).toBeNull();
+    resetMyIssues();
+    expect(useMyIssues.getState().issues).toEqual([]);
+  });
+  it("題は「画面： どう なったか」（終わりの「。」を 取る）", () => {
+    expect(myIssueTitle({ screen: "フード注文画面", draft })).toBe(
+      "フード注文画面： 合計が 変わりませんでした",
+    );
+  });
+  it("ステージ2の board は、学生の イシューを 出す", () => {
+    const own = board("stage2-bug").own!;
+    expect(own.task).toBe("food");
+    expect(own.wait.who).toBe("hendy");
   });
 });

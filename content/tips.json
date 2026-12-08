@@ -254,6 +254,15 @@
       "pose": "guide"
     },
     {
+      "id": "nippo",
+      "title": "日報は 1日の おわりの 報告です",
+      "text": "今日 した こと、分かった こと、明日 する ことを 書きます。",
+      "more": "毎日 同じ 形で 短く 書きます。上の 人は、日報を 読んで、みんなの 仕事が 分かります。明日の 朝礼でも 使えます。",
+      "en": "A daily report (nippo) is a short report you write at the end of each working day: what you did today, what you learned, and what you will do tomorrow. Your team leader reads it to follow everyone's work.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "chorei",
       "title": "朝礼は 朝の 短い ミーティングです",
       "text": "朝、チームで 集まって、今日 する ことを 話します。",
@@ -412,6 +421,15 @@
       "text": "日本では、歩きながら 食べる 人は 少ないです。座って 食べるのが、ていねいだと 考えます。",
       "more": "コンビニの 中に、座って 食べる 席（イートイン）が ある 店も あります。ごみは、店か 会社で 捨てます。",
       "en": "In Japan few people eat while walking; sitting down to eat is seen as good manners. Some convenience stores have an eat-in corner. Throw rubbish away in the store's bin or at the office.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kotowaru",
+      "title": "断っても 大丈夫です",
+      "text": "さそいを 断る ときは、「すみません、今日は 帰ります。」と ていねいに 言います。",
+      "more": "断る ことは、失礼では ありません。「また 今度」と 言うと、もっと やさしく 聞こえます。",
+      "en": "It is fine to say no to an invitation. Just say it politely: 'Sumimasen, kyou wa kaerimasu' (Sorry, I'll go home today). Adding 'mata kondo' (maybe next time) sounds even kinder.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     }

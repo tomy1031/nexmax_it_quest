@@ -5,6 +5,7 @@ import type { BugTasksFile, Tip } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
+import { myIssueNo, OWN_BOARD, resetMyIssues, saveMyIssue, useMyIssues } from "@/lib/tickets";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import {
@@ -46,15 +47,19 @@ export function TesterController({ onDone }: { onDone: () => void }) {
   const [fading, setFading] = useState(false);
 
   const hendyState = useTester((s) => s.hendyState);
+  const myIssues = useMyIssues((s) => s.issues);
   const fadeText = useTester((s) => s.fadeText);
 
   const task = BUG_DATA.tasks.find((x) => x.id === taskId) ?? BUG_DATA.tasks[0]!;
   const draft = drafts[task.id] ?? EMPTY_DRAFT;
   const completedCount = completedIds.length;
+  const madeNo = myIssueNo(myIssues, task.id, OWN_BOARD?.goal ?? 1);
 
   // マウント中だけ 3D オフィスの テスター状態を 有効に する
   useEffect(() => {
     useTester.setState({ active: true, hendyState: "idle", fadeText: null });
+    // 学生が 作る イシューは、テスターの 仕事を 始める ときに 空に する
+    resetMyIssues();
     return () => {
       useTester.setState(initialTester);
       usePlay.setState({ objective: null, waitingFor: null, focus: null });
@@ -140,6 +145,8 @@ export function TesterController({ onDone }: { onDone: () => void }) {
   );
 
   const handleSubmitReport = () => {
+    // 報告書の 4つの 欄が、そのまま イシューに なる（docs/design/09_チケットと朝礼.md §2-3）
+    saveMyIssue({ task: task.id, screen: task.screen, draft });
     const nextState = initialHendyState(completedCount);
     useTester.setState({ hendyState: nextState });
     setWarnKey(null);
@@ -368,6 +375,17 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                 </button>
               </div>
             </div>
+
+            {madeNo !== null && (
+              <p
+                className="self-start rounded-full bg-[#1f883d] px-3.5 py-1 text-sm font-extrabold text-white"
+                data-testid="tester-issue-made"
+                data-no={madeNo}
+              >
+                ✔ <RubyText text={t("issue.made", { no: madeNo })} />{" "}
+                <span className="rounded-full bg-white/25 px-2">bug</span>
+              </p>
+            )}
 
             {warnKey && (
               <div

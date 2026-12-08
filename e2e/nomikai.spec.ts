@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { micReady } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -37,13 +38,15 @@ const ANSWERS: Record<string, string[]> = {
   // 1回目は「お願いします」が 無い（もう一度に なる）
   "nomikai-drink": ["ウーロン茶", "ウーロン茶をお願いします"],
   "nomikai-kanpai": ["乾杯", "お疲れさまです"],
-  "nomikai-chat": ["からあげが好きです", "アモックがおいしいです", "ヘンディさんは何が好きですか"],
+  // 1つめの 質問は ?q=1 で「休みは 何を しますか」に 決める（ふだんは 3つから でたらめ）
+  "nomikai-chat": ["サッカーをします", "アモックがおいしいです", "ヘンディさんは何が好きですか"],
   "nomikai-last": ["最後の1つ、どうですか", "では、いただきます"],
+  "nomikai-kotowaru": ["すみません、今日は帰ります"],
   "nomikai-leave": ["今日はありがとうございました", "お先に失礼します"],
 };
 
 test("はじめての 飲み会を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(10 * 60 * 1000);
+  test.setTimeout(13 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -70,7 +73,7 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/nomikai-00-stages.png` });
 
-  await page.goto("/stage/nomikai?fast=1");
+  await page.goto("/stage/nomikai?fast=1&q=1");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 
   const seen = new Set<string>();
@@ -80,7 +83,8 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
   let seatWrong = 0;
   let drinkRetry = false;
   let choices = 0;
-  const deadline = Date.now() + 9 * 60 * 1000;
+  let askedHoliday = false;
+  const deadline = Date.now() + 12 * 60 * 1000; // 遅い 機械（CI）で 7分を こえる ことが ある
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -111,6 +115,7 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
           "talk:nomikai-kanpai",
           "talk:nomikai-chat",
           "talk:nomikai-last",
+          "talk:nomikai-kotowaru",
           "talk:nomikai-leave",
           "certificate:",
         ]);
@@ -122,8 +127,15 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
           "enryo-no-katamari",
           "warikan",
           "nijikai",
+          "kotowaru",
           "yokujitsu-orei",
         ]);
+        expect(askedHoliday).toBe(true);
+        // 大皿の 3つの 料理が 食べ物ずかんに 入った（ずかんから「調べる」が できる）
+        const foods = await page.evaluate(
+          () => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.foods,
+        );
+        expect(foods).toEqual(expect.arrayContaining(["izakaya-karaage", "edamame", "yakitori"]));
         // 席で 2回（おく・まん中）、選ぶ 問題 4つで 1回ずつ、わざと まちがえた
         expect(seatWrong).toBe(2);
         expect(choices).toBe(4);
@@ -145,9 +157,17 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
         // 重い ときに 見のがさないよう、毎回 「やり直し」の 表示を 確かめる
         if (mode === "nomikai-drink" && (await page.getByTestId("talk-retry").isVisible()))
           drinkRetry = true;
+        if (
+          mode === "nomikai-chat" &&
+          !askedHoliday &&
+          (await page.getByTestId("talk-partner").textContent())?.includes("しますか")
+        ) {
+          askedHoliday = true;
+          await page.screenshot({ path: `${SHOTS}/nomikai-talk-chat-question.png` });
+        }
         if (await page.getByTestId("talk-next").isVisible()) break;
         const mic = page.getByTestId("talk-mic");
-        if ((await mic.isVisible()) && (await mic.isEnabled())) {
+        if (await micReady(mic)) {
           await mic.click();
           await page.waitForTimeout(300);
           await mic.click();

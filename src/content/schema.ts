@@ -120,6 +120,7 @@ type BeatShape =
   | { t: "sfx"; id: string }
   | { t: "pause"; ms: number }
   | { t: "give"; item: string }
+  | { t: "eat"; foods: string[] }
   | { t: "flag"; id: string }
   | { t: "jump"; to: string }
   | { t: "verdict"; ok: boolean; text: string }
@@ -177,6 +178,8 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({ t: z.literal("sfx"), id: z.string() }),
     z.object({ t: z.literal("pause"), ms: z.number().int().min(0).max(20000) }),
     z.object({ t: z.literal("give"), item: z.string() }),
+    /** 料理を 食べ物ずかんに 入れる（content/foods.json の id。飲み会の 大皿の 料理など、メニューで 選ばない 物）。 */
+    z.object({ t: z.literal("eat"), foods: z.array(z.string()).min(1) }),
     z.object({ t: z.literal("flag"), id: z.string() }),
     z.object({ t: z.literal("jump"), to: z.string() }),
     z.object({ t: z.literal("verdict"), ok: z.boolean(), text: learnerText }),
@@ -328,8 +331,16 @@ export const foodEntry = z.object({
   senpai: learnerText,
   /** たのむまで 絵と 説明を かくす「？」の 料理。 */
   mystery: z.boolean().optional(),
-  /** basic・advanced は さくら食堂の メニュー。sample は 食品サンプルの 店（ケースの サンプルから 選ぶ）。 */
-  level: z.enum(["basic", "advanced", "sample"]),
+  /**
+   * basic・advanced は さくら食堂の メニュー。sample は 食品サンプルの 店（ケースの サンプルから 選ぶ）。
+   * izakaya は 飲み会の 大皿（台本の eat で ずかんに 入る）。konbini は コンビニの たなで 選ぶと 入る。
+   */
+  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini"]),
+  /** 「調べる」の サイト（content/research.json の food-<research>）。無ければ food-<id>。同じ 料理の 別の 店の 物で 使う。 */
+  research: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
 });
 export type FoodEntry = z.infer<typeof foodEntry>;
 export const foodsFile = z.object({
@@ -384,6 +395,12 @@ export const ticketBoard = z.object({
       reply: ticketComment,
     })
     .optional(),
+  /**
+   * 学生が テストの 報告書（4つの 欄）から 作った イシューを、一覧に 出す（docs/design/09_チケットと朝礼.md §2-3）。
+   * 番号は goal から 順に。task は ヘンディさんが 直した バグの 画面（その イシューが goal に なる）。
+   * wait は、まだ 直して いない 自分の イシューに 付く ヘンディさんの コメント。
+   */
+  own: z.object({ task: z.string().regex(/^[a-z0-9-]+$/), wait: ticketComment }).optional(),
 });
 export type TicketBoard = z.infer<typeof ticketBoard>;
 export const ticketsFile = z.object({
@@ -437,6 +454,32 @@ export const pullRequest = z.object({
     miss: learnerText,
   }),
   reply: ticketComment,
+  /** 直した バグの 画面（content/bug-tasks.json の id）。学生が 作った イシューと つなぐ。 */
+  task: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
+  /**
+   * 行を 選んで、作った 人に 質問する（レビューの コメント。§2-2）。学生が 自分で 書く（選択式に しない）。
+   * 判定は ていねいか・質問の 形か。replies は ヘンディさんの 決まった 返事（keywords が 合う もの。
+   * 合わなければ 1つ目）。about は AI に わたす 返事の 中身の 説明（英語。学生は 読まない）。
+   */
+  review: z
+    .object({
+      ask: learnerText,
+      frame: learnerText,
+      replies: z
+        .array(
+          z.object({
+            id: z.string().regex(/^[a-z0-9-]+$/),
+            about: z.string().min(1),
+            keywords: z.array(z.string().min(1)).min(1),
+            text: learnerText,
+          }),
+        )
+        .min(1),
+    })
+    .optional(),
 });
 export type PullRequest = z.infer<typeof pullRequest>;
 export const pullreqsFile = z.object({
@@ -628,6 +671,16 @@ export const charactersFile = z.object({
 /** 聞きとった 文に、どれか 1つが 入っていれば よい ことばの 組（漢字でも かなでも 聞きとられるので 両方 書く）。 */
 const checkGroup = z.array(z.string().min(1)).min(1);
 
+/** 答える 質問 1つ分（質問・見本・判定の ことば）。 */
+const talkAsk = z.object({
+  ask: learnerText,
+  hint: learnerText,
+  check: z.array(checkGroup).min(1).optional(),
+  need: z.number().int().min(1).optional(),
+  retry: learnerText.optional(),
+});
+export type TalkAsk = z.infer<typeof talkAsk>;
+
 export const talkStep = z.discriminatedUnion("kind", [
   /** 決まった セリフを 言う（受付の あいさつ・おはようございます）。 */
   z.object({
@@ -661,6 +714,11 @@ export const talkStep = z.discriminatedUnion("kind", [
     check: z.array(checkGroup).min(1).optional(),
     need: z.number().int().min(1).optional(),
     retry: learnerText.optional(),
+    /**
+     * ほかの 質問（あれば、この 質問と あわせた 中から 1つを 会話の はじめに 選ぶ。何度 遊んでも 話す 練習に なる。
+     * docs/design/08_ランチと飲み会.md「先輩の 質問が 毎回 変わる」）。URL の ?q=<番号> で 決められる（テスト用）。
+     */
+    alts: z.array(talkAsk).min(1).optional(),
   }),
 ]);
 export type TalkStep = z.infer<typeof talkStep>;

@@ -103,7 +103,7 @@ export function ClassProgress() {
           onChange={(v) => setStageNo(Number(v))}
           options={ADMIN_STAGES.map((s) => ({
             value: String(s.no),
-            label: t("admin.classStageN", { n: s.no }),
+            label: s.label || s.title,
           }))}
           testid="admin-class-stage"
         />

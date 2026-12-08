@@ -1129,6 +1129,14 @@
       "kind": "life"
     },
     {
+      "id": "kotowaru",
+      "word": "断る",
+      "icon": "🙇",
+      "easy": "さそいに「いいえ」と 言う ことです。",
+      "en": "to decline (an invitation)",
+      "kind": "life"
+    },
+    {
       "id": "issho",
       "word": "一緒",
       "icon": "🤝",

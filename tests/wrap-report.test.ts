@@ -122,3 +122,33 @@ describe("朝礼の 報告（chorei-standup。昨日・今日・困って いる
     );
   });
 });
+
+describe("夕方の 日報（stage2-nippo。今日 した こと・分かった こと・明日 する こと）", () => {
+  const nippo = reports.find((r) => r.id === "stage2-nippo")!;
+  const good = {
+    result: "今日は テストで バグを 見つけました。",
+    reason: "バグの 報告の 書き方が 分かりました。",
+    next: "明日は お客さまと ミーティングを します。",
+  };
+  it("朝礼の 報告と 同じ 形（1文の 報告が 無く、3つの 欄から 始める）", () => {
+    expect(nippo.one).toBeUndefined();
+    expect(nippo.three.map((item) => item.label)).toEqual([
+      "今日 した こと",
+      "分かった こと",
+      "明日 する こと",
+    ]);
+    for (const item of nippo.three) expect(item.check).toBeTruthy();
+  });
+  it("3つ そろって ていねいなら 合格", () => {
+    expect(judgeWrapItems(good, nippo.three)).toEqual({ result: "ok", reason: "ok", next: "ok" });
+    expect(judgeWrapRule(good, nippo).passed).toBe(true);
+  });
+  it("明日 する ことを 書かないと 不合格（✕）", () => {
+    const r = judgeWrapRule({ ...good, next: "" }, nippo);
+    expect(r.items.next).toBe("missing");
+    expect(r.passed).toBe(false);
+  });
+  it("ていねいで ない 文は 不合格", () => {
+    expect(judgeWrapRule({ ...good, reason: "書き方が 分かった。" }, nippo).passed).toBe(false);
+  });
+});

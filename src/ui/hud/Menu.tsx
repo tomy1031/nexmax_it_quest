@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useGame } from "@/lib/store";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import {
   IconBag,
@@ -25,9 +25,19 @@ import { WordBook } from "@/ui/hud/WordBook";
 import { FoodBook } from "@/ui/hud/FoodMenu";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { IcocaPassImage } from "@/ui/IcocaPassImage";
+import { Certificate } from "@/ui/Certificate";
 
 type View =
-  "list" | "nmchat" | "routemap" | "memo" | "items" | "tips" | "words" | "foods" | "avatar";
+  | "list"
+  | "nmchat"
+  | "routemap"
+  | "memo"
+  | "items"
+  | "tips"
+  | "words"
+  | "foods"
+  | "avatar"
+  | "certs";
 
 /** いつでも開けるメニュー（企画メモ「メニューから NMChat・路線図をいつでも確認可能に」）。 */
 export function Menu({ onClose }: { onClose: () => void }) {
@@ -124,6 +134,17 @@ export function Menu({ onClose }: { onClose: () => void }) {
                 testid="menu-foods"
               />
               <Tile
+                icon={
+                  <span className="text-3xl leading-none" aria-hidden>
+                    📜
+                  </span>
+                }
+                label={t("certShelf.title")}
+                tone="bg-[#8a6510] border-[#6b4e0c] shadow-[0_4px_0_#523b09]"
+                onClick={() => setView("certs")}
+                testid="menu-certs"
+              />
+              <Tile
                 icon={<IconShirt className="h-8 w-8" />}
                 label={t("menu.avatar")}
                 tone="bg-[#b55285] border-[#8f3d67] shadow-[0_4px_0_#702d4f]"
@@ -216,6 +237,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
             ))}
           {view === "words" && <WordBook />}
           {view === "foods" && <FoodBook />}
+          {view === "certs" && <CertShelf />}
           {view === "avatar" && <AvatarEditor mode="free" onDone={() => setView("list")} />}
         </div>
       </div>
@@ -297,6 +319,86 @@ function WhyShelf({ onOpen }: { onOpen: (id: string) => void }) {
             </span>
           ),
         )}
+      </div>
+    </div>
+  );
+}
+
+/** 修了証の ある ステージ（src/ui/Certificate.tsx の CERT と 同じ 並び。生活の ランチは 食べ物ずかんが 代わり）。 */
+const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
+  { id: "stage1", label: "cert.stage" },
+  { id: "stage2", label: "s2t.certStage" },
+  { id: "stage3", label: "s2.certStage" },
+  { id: "nomikai", label: "nomikai.certStage" },
+  { id: "nomikai-adv", label: "nomikaiAdv.certStage" },
+  { id: "konbini", label: "konbini.certStage" },
+];
+
+/**
+ * 修了証の たな（07 の E3）。クリアした ステージの 修了証を あとで 開ける。まだの ステージは「？」。
+ * メニューと ステージ選択の 両方から 開く。修了証は Certificate を そのまま 使う。
+ */
+export function CertShelf() {
+  const stages = useGame((s) => s.stages);
+  const [open, setOpen] = useState<string | null>(null);
+  if (open)
+    return (
+      <div className="grid place-items-center">
+        <Certificate stageId={open} onClose={() => setOpen(null)} backKey="certShelf.back" />
+      </div>
+    );
+  const got = CERT_SHELF.filter((c) => stages[c.id]?.cleared).length;
+  return (
+    <div
+      className="flex flex-col gap-3 rounded-2xl border-2 border-[#e0c47a] bg-[#fff8e2] p-3"
+      data-testid="cert-shelf"
+      data-got={got}
+    >
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <span className="text-lg font-extrabold">
+          <RubyText text={t("certShelf.title")} />
+        </span>
+        <span className="text-cocoa font-extrabold">
+          {got} / {CERT_SHELF.length}
+        </span>
+      </div>
+      <p className="text-cocoa text-sm font-bold">
+        <RubyText text={t("certShelf.lead")} />
+      </p>
+      {/* たなの 板（3つずつ）。クリアした ものは 金の わくの 修了証、まだの ものは「？」 */}
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 border-b-8 border-[#c89a5a] pb-2 sm:grid-cols-3">
+        {CERT_SHELF.map((c) => {
+          const p = stages[c.id];
+          return p?.cleared ? (
+            <button
+              key={c.id}
+              type="button"
+              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border-4 border-[#e0b84c] bg-[linear-gradient(135deg,#fffdf6,#eefaf2)] px-2 py-2 text-center shadow transition hover:-translate-y-0.5"
+              onClick={() => setOpen(c.id)}
+              data-testid={`cert-shelf-${c.id}`}
+              data-got="true"
+            >
+              <span aria-hidden className="text-2xl leading-none">
+                📜
+              </span>
+              <span className="text-ink text-sm leading-snug font-extrabold">
+                <RubyText text={t(c.label)} />
+              </span>
+              {p.clearedAt && (
+                <span className="text-cocoa text-xs font-bold">{p.clearedAt.slice(0, 10)}</span>
+              )}
+            </button>
+          ) : (
+            <span
+              key={c.id}
+              className="text-cocoa/60 grid min-h-24 place-items-center rounded-xl border-2 border-dashed border-[#d9bf86] text-3xl font-black"
+              data-testid={`cert-shelf-${c.id}`}
+              data-got="false"
+            >
+              {t("certShelf.unknown")}
+            </span>
+          );
+        })}
       </div>
     </div>
   );

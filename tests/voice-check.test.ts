@@ -41,6 +41,17 @@ describe("声の 見かた", () => {
     expect(repeatOk("こんにちは", greet.check, greet.need)).toBe(false);
   });
 
+  it("見本の 文（hint）を そのまま 言えば 合格（見本に 分かち書きの 空白を 入れても 変わらない）", () => {
+    for (const talk of talks) {
+      for (const step of talk.steps) {
+        if (step.kind !== "answer" || !step.check || /[%（]/.test(step.hint)) continue;
+        const said = step.hint.replace(/[「」]/g, "");
+        expect(repeatOk(said, step.check, step.need ?? 1), `${talk.id}: ${step.hint}`).toBe(true);
+        expect(repeatOk(said.replace(/\s/g, ""), step.check, step.need ?? 1)).toBe(true);
+      }
+    }
+  });
+
   it("日本語で 答えているか", () => {
     expect(looksJapanese("ソクです")).toBe(true);
     expect(looksJapanese("hello")).toBe(false);

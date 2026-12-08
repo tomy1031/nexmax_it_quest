@@ -66,7 +66,7 @@ function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
       {ADMIN_STAGES.map((st) => (
         <label key={st.id} className="flex flex-col gap-1">
           <span className="font-bold">
-            <RubyText text={`${t("admin.classStageN", { n: st.no })}  ${st.title}`} />
+            <RubyText text={st.label ? `${st.label}  ${st.title}` : st.title} />
           </span>
           <select
             className="input py-2"

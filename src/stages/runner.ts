@@ -385,6 +385,9 @@ export class StageRunner {
       case "give":
         useGame.getState().give(beat.item);
         return;
+      case "eat":
+        for (const id of beat.foods) useGame.getState().eatFood(id);
+        return;
       case "flag":
         return;
       case "jump":
