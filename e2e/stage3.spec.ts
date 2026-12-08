@@ -364,6 +364,27 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
           await page.screenshot({ path: `${SHOTS}/s2-panel-nmchat-aoba.png` });
           await page.getByTestId("nmchat-close").click();
           break;
+        case "research": {
+          // 下調べ: サイトの 中で 答えを 見つけて 押す。まちがえると「不正解」と 出る
+          await expect(page.getByTestId("research-ask")).toBeVisible();
+          await page.getByTestId("research-block-menu").click();
+          await expect(page.getByTestId("research-verdict")).toHaveAttribute("data-ok", "false");
+          await page.screenshot({ path: `${SHOTS}/stage3-research-01-ng.png` });
+          await page.getByTestId("research-block-what").click();
+          await expect(page.getByTestId("research-memo-q-what")).toBeVisible();
+          await page.getByTestId("research-page-shops").click();
+          await page.getByTestId("research-block-shops").click();
+          await expect(page.getByTestId("research-memo-q-shops")).toBeVisible();
+          await page.getByTestId("research-page-news").click();
+          await page.getByTestId("research-block-new").click();
+          await expect(page.getByTestId("research-memo-q-new")).toBeVisible();
+          // 給料は サイトに 書いて いない → ミーティングで 聞く
+          await page.getByTestId("research-none").click();
+          await expect(page.getByTestId("research-done")).toBeVisible();
+          await page.screenshot({ path: `${SHOTS}/stage3-research-02-done.png` });
+          await page.getByTestId("research-close").click();
+          break;
+        }
         case "team":
           await page.getByTestId("team-multi").click();
           await page.getByTestId("team-pick-e2e-0").click();

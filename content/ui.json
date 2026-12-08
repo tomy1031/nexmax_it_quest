@@ -901,6 +901,15 @@
     "food.menuLeadAdv": "字だけの メニューです。読んで 選びましょう。",
     "food.soldout": "売り切れ",
     "life.adv": "上級に 挑戦する",
-    "life.advLead": "字だけの メニュー・見本なしの 注文・売り切れ。"
+    "life.advLead": "字だけの メニュー・見本なしの 注文・売り切れ。",
+    "research.memo": "下調べの メモ",
+    "research.none": "サイトに 書いて いない",
+    "research.ok": "正解です。メモに 書きました。",
+    "research.ng": "不正解です。そこには 書いて ありません。ほかの ページも 見ましょう。",
+    "research.okNone": "正解です。サイトに 無い ことは、ミーティングで 聞きます。",
+    "research.ngNone": "不正解です。サイトの どこかに 書いて あります。ページを かえて さがしましょう。",
+    "research.done": "下調べが できました。",
+    "research.close": "メモを 持って、先へ 進む",
+    "research.q": "質問"
   }
 }

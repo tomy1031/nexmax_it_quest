@@ -80,6 +80,7 @@ export const panelId = z.enum([
   "food-menu",
   "food-serve",
   "food-book",
+  "research",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -326,6 +327,45 @@ export type FoodEntry = z.infer<typeof foodEntry>;
 export const foodsFile = z.object({
   $comment: z.string().optional(),
   foods: z.array(foodEntry).min(1),
+});
+
+// ── 下調べ（content/research.json。docs/design/03_ステージ2.md の「下調べ」） ──
+
+/** お客さまの サイト（作り物）と、サイトの 中で 答えを さがす 質問。 */
+export const researchSite = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: learnerText,
+  /** アドレスの らんに 出す 字（作り物。.example で 終わる）。 */
+  url: z.string().regex(/\.example$/),
+  icon: z.string().min(1),
+  lead: learnerText,
+  pages: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        label: learnerText,
+        icon: z.string().min(1),
+        blocks: z.array(z.object({ id: z.string(), text: learnerText })).min(1),
+      }),
+    )
+    .min(2),
+  /** answer は 答えが 書いて ある block の id。null は「サイトに 書いて いない」が 正解。 */
+  questions: z
+    .array(
+      z.object({
+        id: z.string(),
+        ask: learnerText,
+        answer: z.string().nullable(),
+        memo: learnerText,
+      }),
+    )
+    .min(2),
+  memoTitle: learnerText,
+});
+export type ResearchSite = z.infer<typeof researchSite>;
+export const researchFile = z.object({
+  $comment: z.string().optional(),
+  sites: z.array(researchSite).min(1),
 });
 
 /** セリフの「聞く」の 読み（content/speak.json）。声だけに 使い、学生の 目には 入らない。 */

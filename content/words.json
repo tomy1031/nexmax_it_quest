@@ -1135,6 +1135,14 @@
       "easy": "毎日 かわる 料理です。",
       "en": "daily special",
       "kind": "life"
+    },
+    {
+      "id": "shitashirabe",
+      "word": "下調べ",
+      "icon": "🔍",
+      "easy": "会う 前に、相手の ことを 調べて おく ことです。",
+      "en": "research in advance",
+      "kind": "work"
     }
   ]
 }

@@ -1,0 +1,98 @@
+{
+  "$comment": "下調べ（ミーティングの 前に、お客さまの サイトを 見る。tomy さん 2026-12-08「A 下調べ」。docs/design/03_ステージ2.md の「下調べ」）。サイトは 作り物（本物の 会社では ない）。事実は content/meetings/aoba-kickoff.json に そろえる（日本に 3つの 店・新しい 店は プノンペン）。給料は サイトに 書かない（ミーティングで 聞く こと）。",
+  "sites": [
+    {
+      "id": "aoba",
+      "name": "Aoba 抹茶カフェ",
+      "url": "aoba-matcha.example",
+      "icon": "🍵",
+      "lead": "メモの 質問の 答えを、サイトの 中で 見つけて 押しましょう。",
+      "pages": [
+        {
+          "id": "home",
+          "label": "ホーム",
+          "icon": "🏠",
+          "blocks": [
+            {
+              "id": "what",
+              "text": "Aobaは、日本の 抹茶の カフェです。"
+            },
+            {
+              "id": "menu",
+              "text": "抹茶ラテと 抹茶の ケーキが 人気です。"
+            },
+            {
+              "id": "calm",
+              "text": "しずかな 店で、ゆっくり できます。"
+            }
+          ]
+        },
+        {
+          "id": "shops",
+          "label": "店",
+          "icon": "📍",
+          "blocks": [
+            {
+              "id": "shops",
+              "text": "日本に 3つの 店が あります。"
+            },
+            {
+              "id": "names",
+              "text": "青山・代官山・静岡に あります。"
+            },
+            {
+              "id": "hours",
+              "text": "朝 10時から 夜 7時まで 開いて います。"
+            }
+          ]
+        },
+        {
+          "id": "news",
+          "label": "お知らせ",
+          "icon": "📣",
+          "blocks": [
+            {
+              "id": "new",
+              "text": "プノンペンに 新しい 店を 出します。"
+            },
+            {
+              "id": "recruit",
+              "text": "いっしょに 働く 人を 募集します。"
+            },
+            {
+              "id": "soon",
+              "text": "くわしい ことは、もうすぐ 書きます。"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q-what",
+          "ask": "Aobaは 何の 店ですか。",
+          "answer": "what",
+          "memo": "抹茶の カフェ"
+        },
+        {
+          "id": "q-shops",
+          "ask": "日本に 店は いくつ ありますか。",
+          "answer": "shops",
+          "memo": "日本に 3つ"
+        },
+        {
+          "id": "q-new",
+          "ask": "新しい 店は どこに 出しますか。",
+          "answer": "new",
+          "memo": "プノンペン"
+        },
+        {
+          "id": "q-pay",
+          "ask": "給料は いくらですか。",
+          "answer": null,
+          "memo": "給料 → 山本社長に 聞く"
+        }
+      ],
+      "memoTitle": "Aobaの サイトで 分かった こと"
+    }
+  ]
+}
