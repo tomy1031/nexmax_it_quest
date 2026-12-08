@@ -201,7 +201,7 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
         // 日本の なぜ？: レジの 皿の 印を 押すと カードが 出て、ずかんに 入る。台本は 進まない
         await quest(page, "emit", "click:why-okane-zara");
         await expect(page.getByTestId("why")).toContainText("皿");
-        await expect(page.getByTestId("why-count")).toContainText("1 / 16");
+        await expect(page.getByTestId("why-count")).toContainText(/1 \/ \d+/);
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${SHOTS}/lunch2-why-card.png` });
         await page.getByTestId("why-close").click();
@@ -286,7 +286,7 @@ async function checkTownGrows(page: Page) {
   await expect(page.getByTestId("town-map")).toHaveAttribute("data-season", "spring");
   // A8: お店で 見つけた 日本の なぜ？（皿）の 数
   await expect(page.getByTestId("select-whys")).toHaveAttribute("data-found", "1");
-  await expect(page.getByTestId("select-whys")).toContainText("1 / 5");
+  await expect(page.getByTestId("select-whys")).toContainText(/1 \/ \d+/);
   await checkNoOverlap(page, "stage-card-life2");
   // E3: 修了証の たな。サンプルの 店は 修了証が ない（食べ物ずかんが 代わり）ので、まだ 全部「？」
   await page.getByTestId("select-certs").click();

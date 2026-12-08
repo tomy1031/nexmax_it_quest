@@ -7,6 +7,7 @@ import lunch2 from "@content/stages/lunch2.json";
 import nomikai from "@content/stages/nomikai.json";
 import nomikaiAdv from "@content/stages/nomikai-adv.json";
 import konbini from "@content/stages/konbini.json";
+import supermarket from "@content/stages/supermarket.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -28,6 +29,7 @@ export const PLACES = [
   "shokudo",
   "izakaya",
   "konbini",
+  "supermarket",
   "other",
 ] as const;
 export type PlaceId = (typeof PLACES)[number];
@@ -51,6 +53,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "sample-shop": "shokudo",
   izakaya: "izakaya",
   konbini: "konbini",
+  supermarket: "supermarket",
 };
 
 export function placeOfScene(scene: string | null | undefined): PlaceId | undefined {
@@ -64,7 +67,18 @@ export function currentPlace(): PlaceId | undefined {
 }
 
 type SectionLike = { scene?: string; words?: string[] };
-const STAGES = [stage1, stage2, stage3, lunch, lunchAdv, lunch2, nomikai, nomikaiAdv, konbini] as {
+const STAGES = [
+  stage1,
+  stage2,
+  stage3,
+  lunch,
+  lunchAdv,
+  lunch2,
+  nomikai,
+  nomikaiAdv,
+  konbini,
+  supermarket,
+] as {
   sections: SectionLike[];
 }[];
 
