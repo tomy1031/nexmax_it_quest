@@ -3,6 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import stage3 from "@content/stages/stage3.json";
+import lunch from "@content/stages/lunch.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -44,8 +45,13 @@ export function StageSelect() {
   const stage3Open =
     Boolean(progress2?.cleared) || unlockParam || Boolean(progress3?.cleared || progress3?.section);
   const stage3New = stage3Open && !progress3;
+  // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く。ステージ2は 待たせない
+  const progressLunch = useGame((s) => s.stages.lunch);
+  const lunchOpen =
+    cleared || unlockParam || Boolean(progressLunch?.cleared || progressLunch?.section);
+  const lunchNew = lunchOpen && !progressLunch;
   // 始めて いる ステージの タブを 開く（3 → 2 → 1）
-  const [tab, setTab] = useState<1 | 2 | 3>(() => (progress3 ? 3 : progress2 ? 2 : 1));
+  const [tab, setTab] = useState<1 | 2 | 3 | "life">(() => (progress3 ? 3 : progress2 ? 2 : 1));
 
   // 広場に着いた直後は手をふり、少ししたら自然な立ちポーズへ
   useEffect(() => {
@@ -143,9 +149,13 @@ export function StageSelect() {
           <div className="pointer-events-auto flex flex-col gap-3">
             {/* ステージの タブ（1まいずつ 見せる） */}
             <div className="flex flex-wrap gap-2" role="tablist">
-              {([1, 2, 3] as const).map((no) => {
-                const isNew = (no === 2 && stage2New) || (no === 3 && stage3New);
-                const locked = (no === 2 && !stage2Open) || (no === 3 && !stage3Open);
+              {([1, "life", 2, 3] as const).map((no) => {
+                const isNew =
+                  (no === 2 && stage2New) || (no === 3 && stage3New) || (no === "life" && lunchNew);
+                const locked =
+                  (no === 2 && !stage2Open) ||
+                  (no === 3 && !stage3Open) ||
+                  (no === "life" && !lunchOpen);
                 return (
                   <button
                     key={no}
@@ -156,7 +166,13 @@ export function StageSelect() {
                     onClick={() => setTab(no)}
                     data-testid={`stage-tab-${no}`}
                   >
-                    <RubyText text={t("select.stage")} /> {no}
+                    {no === "life" ? (
+                      <RubyText text={t("select.life")} />
+                    ) : (
+                      <>
+                        <RubyText text={t("select.stage")} /> {no}
+                      </>
+                    )}
                     {isNew && (
                       <span className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-[#e25868] text-xs text-white shadow">
                         ✦
@@ -316,6 +332,27 @@ export function StageSelect() {
               />
             )}
 
+            {/* 日本の 生活（先輩と ランチ。docs/design/08_ランチと飲み会.md） */}
+            {tab === "life" && (
+              <StageTicketCard
+                stageNo="life"
+                badgeKey="select.life"
+                stageId="lunch"
+                stage={lunch}
+                stops={LUNCH_STOPS}
+                lockedKey="life.locked"
+                mascot="cheer.webp"
+                headerBg="bg-[linear-gradient(135deg,#ffe9c9_0%,#ffd9d2_55%,#fff4d6_100%)]"
+                badgeBg="bg-[#c05a2b]"
+                unlocked={lunchOpen}
+                certificate={false}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/lunch?from=${section}` : "/stage/lunch")
+                }
+              />
+            )}
+
             {/* ステージ3（Aoba ミーティング。ステージ2を クリアすると 開く） */}
             {tab === 3 && (
               <StageTicketCard
@@ -382,9 +419,18 @@ const STAGE3_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🎤", key: "s2.stop4" },
 ];
 
+const LUNCH_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🚪", key: "life.stop1" },
+  { icon: "📋", key: "life.stop2" },
+  { icon: "🍱", key: "life.stop3" },
+  { icon: "💴", key: "life.stop4" },
+];
+
 /** ステージ2・3の 行き先チケットカード（ステージ1と 同じ 形）。 */
 function StageTicketCard({
   stageNo,
+  badgeKey,
+  certificate = true,
   stageId,
   stage,
   stops,
@@ -396,7 +442,11 @@ function StageTicketCard({
   onHover,
   go,
 }: {
-  stageNo: number;
+  stageNo: number | string;
+  /** バッジに「ステージ N」の 代わりに 出す 言葉（日本の 生活）。 */
+  badgeKey?: UiKey;
+  /** 修了証の ボタンを 出すか（生活の ステージは 食べ物ずかんが その 代わり）。 */
+  certificate?: boolean;
   stageId: string;
   stage: {
     title: string;
@@ -433,7 +483,13 @@ function StageTicketCard({
           <span
             className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white shadow ${badgeBg}`}
           >
-            <RubyText text={t("select.stage")} /> {stageNo}
+            {badgeKey ? (
+              <RubyText text={t(badgeKey)} />
+            ) : (
+              <>
+                <RubyText text={t("select.stage")} /> {stageNo}
+              </>
+            )}
           </span>
           {cleared && (
             <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white shadow">
@@ -537,7 +593,7 @@ function StageTicketCard({
               <RubyText text={t("select.chapters")} />
             </button>
           )}
-          {cleared && (
+          {cleared && certificate && (
             <button
               type="button"
               className="btn btn-sky"

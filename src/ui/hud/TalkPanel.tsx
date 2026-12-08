@@ -8,7 +8,9 @@ import { useAppSettings } from "@/lib/app-settings";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
+import { fillFoodCheck } from "@/lib/foods";
 import { looksJapanese, repeatOk } from "@/lib/voice-check";
+import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 
 const TALKS = (talksJson as unknown as { talks: Talk[] }).talks;
@@ -34,7 +36,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const [, navigate] = useLocation();
   const profile = useGame((s) => s.profile);
   const teacher = useAppSettings((s) => s.teacherName);
-  const vars = { name: profile.name, nickname: profile.nickname, teacher };
+  // 台本の 変数（メニューで 決めた 料理の %food% など）も 使える
+  const playVars = usePlay((x) => x.vars);
+  const vars = { ...playVars, name: profile.name, nickname: profile.nickname, teacher };
   const varsRef = useRef(vars);
   varsRef.current = vars;
 
@@ -118,7 +122,8 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     const step = talk.steps[stepRef.current]!;
     const said = heardRef.current;
     if (step.kind === "repeat") {
-      if (repeatOk(said, step.check, step.need)) {
+      const groups = fillFoodCheck(step.check, varsRef.current);
+      if (repeatOk(said, groups, Math.min(step.need, groups.length))) {
         setResult("ok");
         playSfx("ok");
         goStep(stepRef.current + 1);
@@ -130,7 +135,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     }
     // 言葉が 入っているかを 見る 質問（ヘンディさんの お話の あとの「大切な ことは 何でしたか」）
     if (step.check) {
-      if (repeatOk(said, step.check, step.need ?? 1)) {
+      if (repeatOk(said, fillFoodCheck(step.check, varsRef.current), step.need ?? 1)) {
         setResult("ok");
         playSfx("ok");
         goStep(stepRef.current + 1);

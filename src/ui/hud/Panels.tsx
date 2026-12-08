@@ -17,7 +17,7 @@ import { MeetingPanel } from "@/ui/hud/MeetingPanel";
 import { TesterController } from "@/ui/hud/TesterController";
 import { Certificate } from "@/ui/Certificate";
 import { questEvents } from "@/stages/events";
-import { FoodMenuPanel, FoodServePanel } from "@/ui/hud/FoodMenu";
+import { FoodBook, FoodMenuPanel, FoodServePanel } from "@/ui/hud/FoodMenu";
 
 /** 台本が開く画面（NMChat・着がえ・路線図・メモ・連絡・修了証）。閉じると台本が先へ進む。 */
 export function Panels() {
@@ -56,6 +56,28 @@ export function Panels() {
         <FoodMenuPanel level={panel.mode === "advanced" ? "advanced" : "basic"} onDone={close} />
       )}
       {panel.id === "food-serve" && <FoodServePanel onDone={close} />}
+      {panel.id === "food-book" && (
+        <div
+          className="glass-light pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
+          data-testid="food-book-panel"
+        >
+          <h3 className="text-center text-2xl font-extrabold">
+            <RubyText text={t("food.bookTitle")} />
+          </h3>
+          <FoodBook />
+          <button
+            type="button"
+            className="btn btn-primary min-h-14 self-center px-8 text-xl"
+            onClick={() => {
+              close();
+              navigate("/stages");
+            }}
+            data-testid="food-book-done"
+          >
+            <RubyText text={t("food.bookDone")} />
+          </button>
+        </div>
+      )}
       {panel.id === "memo" && (
         <div className="glass pop flex w-full max-w-xl flex-col gap-3 rounded-[28px] p-5">
           <MemoList />

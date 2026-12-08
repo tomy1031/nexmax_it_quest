@@ -41,6 +41,7 @@ export const speakerId = z.enum([
   "people",
   "phone",
   "yamamoto",
+  "waiter",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -58,6 +59,7 @@ export const sceneId = z.enum([
   "office-hall",
   "office-floor",
   "meeting-room",
+  "restaurant",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -76,6 +78,7 @@ export const panelId = z.enum([
   "wrap-report",
   "food-menu",
   "food-serve",
+  "food-book",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 

@@ -32,3 +32,20 @@ export function foodBookCount(eaten: readonly string[], all: readonly FoodEntry[
   const mysteryLeft = all.filter((f) => isHidden(f, eaten)).length;
   return { got, total: all.length, mysteryLeft };
 }
+
+/**
+ * 声の 会話（content/talks.json）の 判定の ことばの 組の 中の「%food%」を、メニューで 決めた 料理の
+ * 聞こえ方（heard。漢字でも かなでも よい）に 置きかえる。料理が 決まって いない ときは、その 組を 外す。
+ */
+export function fillFoodCheck(
+  groups: readonly (readonly string[])[],
+  vars: Record<string, string>,
+): string[][] {
+  const food = vars.foodid ? foodById(vars.foodid) : undefined;
+  const out: string[][] = [];
+  for (const g of groups) {
+    if (!g.includes("%food%")) out.push([...g]);
+    else if (food) out.push([...food.heard, ...g.filter((x) => x !== "%food%")]);
+  }
+  return out;
+}

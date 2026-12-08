@@ -6,6 +6,8 @@ import { usePlay } from "@/stages/play-store";
 import { Stage1Scene } from "@/stages/stage1/scenes";
 import { isStage2Scene } from "@/stages/stage2/scene-ids";
 import { Stage2Scene } from "@/stages/stage2/scenes";
+import { isLifeScene } from "@/stages/life/scene-ids";
+import { LifeScene } from "@/stages/life/scenes";
 import { CameraRig } from "@/three/CameraRig";
 import { ClickRing, Companion, ObjectiveMarker } from "@/three/helpers";
 import { Player } from "@/three/Player";
@@ -34,7 +36,9 @@ export function World() {
     >
       <Suspense fallback={null}>
         {scene &&
-          (isStage2Scene(scene) ? (
+          (isLifeScene(scene) ? (
+            <LifeScene key={sceneKey} id={scene} />
+          ) : isStage2Scene(scene) ? (
             <Stage2Scene key={sceneKey} id={scene} />
           ) : (
             <Stage1Scene key={sceneKey} id={scene} />

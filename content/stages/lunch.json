@@ -1,0 +1,419 @@
+{
+  "id": "lunch",
+  "title": "日本の 生活：先輩と ランチ",
+  "subtitle": "食堂で、絵つきの メニューから 注文します。",
+  "day": "04-01",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "店に 入る"
+    },
+    {
+      "no": 2,
+      "title": "注文する"
+    },
+    {
+      "no": 3,
+      "title": "食べながら 話す"
+    },
+    {
+      "no": 4,
+      "title": "会計"
+    }
+  ],
+  "words": [
+    {
+      "word": "定食",
+      "en": "set meal"
+    },
+    {
+      "word": "注文",
+      "en": "order"
+    },
+    {
+      "word": "店員",
+      "en": "shop staff"
+    },
+    {
+      "word": "無料",
+      "en": "free (no charge)"
+    },
+    {
+      "word": "会計",
+      "en": "paying the bill"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-enter",
+      "chapter": 1,
+      "title": "店に 入る",
+      "scene": "restaurant",
+      "spawn": "door",
+      "words": ["teishoku", "tenin", "chumon"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "入社式が おわりました。お昼の 時間です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さん、ランチに 行きましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ここは「さくら食堂」です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "定食が おいしい 店ですよ。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "店に 入ると、店員さんが 人数を 聞きます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「何名さま」は「何人」と 同じ 意味です。"
+        },
+        {
+          "t": "objective",
+          "text": "店員さんに 話しかけよう",
+          "target": "waiter",
+          "arrow": true,
+          "hints": ["エプロンの 店員さんを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:waiter"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "waiter"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "いらっしゃいませ。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-enter"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "2名さまですね。こちらの 席へ どうぞ。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "席に 座ろう",
+          "target": "my-seat",
+          "arrow": true,
+          "hints": ["光って いる 席を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-seat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        }
+      ]
+    },
+    {
+      "id": "s02-order",
+      "chapter": 2,
+      "title": "注文する",
+      "scene": "restaurant",
+      "spawn": "my-seat-stand",
+      "words": ["muryo", "osusume"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "お水と おしぼりです。どうぞ。"
+        },
+        {
+          "t": "tip",
+          "id": "mizu-muryo"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "メニューを 見ましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "わたしの おすすめは、からあげ定食です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "「？」の 料理も あります。何が 来るでしょうか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "読めなくても 大丈夫です。絵を 押して みましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "テーブルの メニューを 見よう",
+          "target": "menu",
+          "arrow": true,
+          "hints": ["テーブルの 上の メニューを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:menu"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "food-menu"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%food%ですね。いいですね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "日本の 店では、店員さんを 自分で 呼びます。"
+        },
+        {
+          "t": "tip",
+          "id": "tenin-yobu"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-call"
+        },
+        {
+          "t": "fx",
+          "id": "waiter-come"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "はい。ご注文を どうぞ。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「（料理の 名前）を ください。」と 言います。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-order"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "%food%ですね。少し お待ちください。"
+        }
+      ]
+    },
+    {
+      "id": "s03-eat",
+      "chapter": 3,
+      "title": "食べながら 話す",
+      "scene": "restaurant",
+      "spawn": "my-seat-stand",
+      "words": ["itadakimasu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "waiter-come"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "お待たせしました。"
+        },
+        {
+          "t": "panel",
+          "id": "food-serve"
+        },
+        {
+          "t": "fx",
+          "id": "food-on-table"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%senpai%"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "食べる 前に「いただきます」と 言います。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-eat"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "たくさん 食べて、午後も がんばりましょう。"
+        }
+      ]
+    },
+    {
+      "id": "s04-pay",
+      "chapter": 4,
+      "title": "会計",
+      "scene": "restaurant",
+      "spawn": "my-seat-stand",
+      "words": ["gochisosama", "kaikei"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "食べた あとは「ごちそうさまでした」と 言います。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-thanks"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は 入社の お祝いです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "会計は、わたしが します。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ありがとう ございます。ごちそうさまです。"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat-stand"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "会計は、出口の 近くの レジで します。"
+        },
+        {
+          "t": "objective",
+          "text": "レジへ 行こう",
+          "target": "register",
+          "arrow": true,
+          "hints": ["出口の 近くの レジを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:register"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ありがとうございました。また どうぞ。"
+        },
+        {
+          "t": "tip",
+          "id": "chip-nashi"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "今日の 料理が、食べ物ずかんに 入りました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "また 来て、ちがう 料理も たのんで みましょう。"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "food-book"
+        }
+      ]
+    }
+  ]
+}

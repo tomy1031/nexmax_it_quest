@@ -1016,6 +1016,62 @@
       "easy": "1・2・3 などの 字です。",
       "en": "number / digit",
       "kind": "it"
+    },
+    {
+      "id": "teishoku",
+      "word": "定食",
+      "icon": "🍱",
+      "easy": "ごはん・みそしる・おかずが 1つに なった 料理です。",
+      "en": "set meal",
+      "kind": "life"
+    },
+    {
+      "id": "tenin",
+      "word": "店員",
+      "icon": "🧑‍🍳",
+      "easy": "店で 働く 人です。",
+      "en": "shop staff / waiter",
+      "kind": "life"
+    },
+    {
+      "id": "osusume",
+      "word": "おすすめ",
+      "icon": "👍",
+      "easy": "「これが いいですよ」と 人に 言う 物です。",
+      "en": "recommendation",
+      "kind": "life"
+    },
+    {
+      "id": "muryo",
+      "word": "無料",
+      "icon": "🆓",
+      "easy": "お金が 要りません。0円です。",
+      "en": "free (no charge)",
+      "kind": "life"
+    },
+    {
+      "id": "itadakimasu",
+      "word": "いただきます",
+      "icon": "🙏",
+      "easy": "食べる 前に 言う あいさつです。",
+      "en": "said before eating",
+      "kind": "life"
+    },
+    {
+      "id": "gochisosama",
+      "word": "ごちそうさまでした",
+      "icon": "😋",
+      "easy": "食べた あとに 言う あいさつです。",
+      "en": "said after eating (thank you for the meal)",
+      "kind": "life"
+    },
+    {
+      "id": "kaikei",
+      "word": "会計",
+      "icon": "💴",
+      "easy": "店で お金を はらう ことです。",
+      "en": "paying the bill",
+      "kind": "life"
     }
   ]
 }

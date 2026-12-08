@@ -22,7 +22,7 @@
     {
       "id": "jutaku-kaihatsu",
       "title": "受託開発",
-      "text": "お客さまに たのまれた ものを 作る 仕事です。",
+      "text": "お客さまが たのんだ ものを 作る 仕事です。",
       "more": "作る 場所は、自分の 会社です。ネクストメイクには、この 仕事の チームが あります。",
       "en": "Contract development: we build what a client asks for, in our own office.",
       "image": "/img/tips/jutaku-kaihatsu.webp",
@@ -41,7 +41,7 @@
       "id": "kikanai-to",
       "title": "聞かないと、出て こない",
       "text": "お金・日にち・条件は、聞かないと 出て きません。",
-      "more": "お客さまの 頭の 中に ある ことは、質問して はじめて わかります。",
+      "more": "お客さまの 頭の 中に ある ことは、質問すると わかります。",
       "en": "Budgets, dates and conditions do not come out unless you ask. Asking questions is the first job when you build something for a client.",
       "image": "/img/tips/kikanai-to.webp",
       "pose": "guide"
@@ -50,7 +50,7 @@
       "id": "nmchat",
       "title": "会社の チャット",
       "text": "日本の 会社では、チャットで 連絡する ことが 多いです。",
-      "more": "大事な お知らせは、毎朝 見る ように しましょう。",
+      "more": "大事な お知らせは、毎朝 見ましょう。",
       "en": "Many Japanese companies use chat tools (like Slack) for daily messages.",
       "image": "/img/tips/nmchat.webp",
       "pose": "guide"
@@ -75,8 +75,8 @@
     },
     {
       "id": "oshibotan",
-      "title": "押しボタン式の 信号",
-      "text": "ボタンを 押さないと、青に ならない 信号が あります。",
+      "title": "押しボタンの 信号",
+      "text": "ボタンを 押すと 青に なる 信号が あります。",
       "more": "「おまちください」が 光ったら、そのまま 待ちましょう。",
       "en": "Push-button signals: press the button, then wait for the walk light.",
       "image": "/img/tips/oshibotan.webp",
@@ -86,7 +86,7 @@
       "id": "yajirushi",
       "title": "矢印信号",
       "text": "赤信号でも、緑の 矢印の 方向へは 車が 進めます。",
-      "more": "歩く 人は、歩行者用の 信号を 見ましょう。",
+      "more": "歩く 人は、歩行者の 信号を 見ましょう。",
       "en": "Even on red, cars may go in the direction of a green arrow.",
       "image": "/img/tips/yajirushi.webp",
       "pose": "guide"
@@ -103,7 +103,7 @@
     {
       "id": "teikiken",
       "title": "定期券（commuter pass）",
-      "text": "定期券の 区間の 中なら、どの 駅でも 乗り降りできます。",
+      "text": "定期券の 区間の 中では、どの 駅でも 乗り降りできます。",
       "more": "区間の 外へ 行く ときは、ICOCAの お金で はらいます。",
       "en": "With a commuter pass, you can get on and off at any station on your route.",
       "image": "/img/tips/teikiken.webp",
@@ -113,7 +113,7 @@
       "id": "koutsuhi",
       "title": "交通費（transportation cost）",
       "text": "日本の 会社は、通勤の 交通費を 出す ことが 多いです。",
-      "more": "定期券の 領収書（receipt）は なくさない ように しましょう。",
+      "more": "定期券の 領収書（receipt）は、なくさないで ください。",
       "en": "Japanese companies usually pay your commuting costs.",
       "image": "/img/tips/koutsuhi.webp",
       "pose": "guide"
@@ -122,7 +122,7 @@
       "id": "icoca",
       "title": "ICOCAで 買い物",
       "text": "ICOCAは コンビニや 自動販売機、いろいろな お店で 使えます。",
-      "more": "ABA Payと 同じくらい かんたんに、タッチだけで 買い物が できます。",
+      "more": "ABA Payと 同じで、かんたんです。タッチだけで 買い物が できます。",
       "en": "You can use ICOCA at convenience stores, vending machines and many shops. It is as easy as ABA Pay: you only touch the card to the reader (no QR code).",
       "image": "/img/tips/icoca.webp",
       "pose": "cheer"
@@ -158,7 +158,7 @@
       "id": "densha-denwa",
       "title": "電車の 中の 電話",
       "text": "電車の 中では、電話に 出ません。",
-      "more": "マナーモードに して、降りてから かけなおします。",
+      "more": "マナーモードに します。降りてから 電話します。",
       "en": "Don't answer calls on the train. Use silent mode and call back later.",
       "image": "/img/tips/densha-denwa.webp",
       "pose": "listen"
@@ -175,7 +175,7 @@
     {
       "id": "mae-no-seki",
       "title": "前の 席に 座る",
-      "text": "日本の 会社の 会では、前の 席に 座ると「やる気が ある」と 思われます。",
+      "text": "日本の 会社では、前の 席に 座ると、みんなが「やる気が ある」と 思います。",
       "more": "後ろの 席が あいて いても、前から 座りましょう。",
       "en": "At Japanese company events, sitting in the front rows shows you are motivated. Fill the front seats first.",
       "image": "/img/tips/mae-no-seki.webp",
@@ -189,6 +189,33 @@
       "en": "In Japanese companies, people take notes while listening. Just the words you catch are enough.",
       "image": "/img/tips/memo-wo-toru.webp",
       "pose": "guide"
+    },
+    {
+      "id": "mizu-muryo",
+      "title": "お水は 無料です",
+      "text": "日本の 食堂では、お水と おしぼりが 無料で 出ます。",
+      "more": "お水は、何回 もらっても 無料です。「お水を ください。」と 言います。",
+      "en": "In Japanese restaurants, water and a wet towel (oshibori) are served for free. You can ask for more water at no charge.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "tenin-yobu",
+      "title": "店員さんは 呼ぶまで 来ません",
+      "text": "注文が 決まったら、手を あげて「すみません。」と 呼びます。",
+      "more": "大きな 声で 呼んでも、失礼では ありません。ボタンで 呼ぶ 店も あります。",
+      "en": "Staff will not come until you call them. Raise your hand and say 'Sumimasen.' It is not rude. Some restaurants have a call button on the table.",
+      "image": "/img/nexmax/hello.webp",
+      "pose": "hello"
+    },
+    {
+      "id": "chip-nashi",
+      "title": "チップは 要りません",
+      "text": "日本の 店では、チップを はらいません。",
+      "more": "メニューの ねだんだけを はらいます。「ごちそうさまでした。」が お礼の 言葉です。",
+      "en": "There is no tipping in Japan. You pay only the price on the menu. Saying 'Gochisosama deshita' is how you say thank you.",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
     }
   ]
 }
