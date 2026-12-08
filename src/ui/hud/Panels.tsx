@@ -53,7 +53,11 @@ export function Panels() {
       )}
       {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
       {panel.id === "food-menu" && (
-        <FoodMenuPanel level={panel.mode === "advanced" ? "advanced" : "basic"} onDone={close} />
+        <FoodMenuPanel
+          level={panel.mode?.startsWith("advanced") ? "advanced" : "basic"}
+          again={panel.mode === "advanced-again"}
+          onDone={close}
+        />
       )}
       {panel.id === "food-serve" && <FoodServePanel onDone={close} />}
       {panel.id === "food-book" && (

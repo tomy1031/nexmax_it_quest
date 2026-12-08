@@ -133,7 +133,7 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
           break;
         }
         case "food-book": {
-          await expect(page.getByTestId("food-book-count")).toHaveText("1 / 14");
+          await expect(page.getByTestId("food-book-count")).toHaveText("1 / 19");
           await expect(page.getByTestId("food-book-napolitan")).toHaveAttribute("data-got", "true");
           await page.screenshot({ path: `${SHOTS}/lunch2-zz-book.png` });
           await page.getByTestId("food-book-done").click();

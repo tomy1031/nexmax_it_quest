@@ -1119,6 +1119,22 @@
       "easy": "1つに まとめる ことです。",
       "en": "together",
       "kind": "life"
+    },
+    {
+      "id": "urikire",
+      "word": "売り切れ",
+      "icon": "🚫",
+      "easy": "全部 売れて、もう 無い ことです。",
+      "en": "sold out",
+      "kind": "life"
+    },
+    {
+      "id": "higawari",
+      "word": "日替わり",
+      "icon": "📅",
+      "easy": "毎日 かわる 料理です。",
+      "en": "daily special",
+      "kind": "life"
     }
   ]
 }

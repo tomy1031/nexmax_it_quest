@@ -51,6 +51,7 @@ export function StageSelect() {
   const lunchOpen =
     cleared || unlockParam || Boolean(progressLunch?.cleared || progressLunch?.section);
   const lunchNew = lunchOpen && !progressLunch;
+  const advCleared = useGame((s) => Boolean(s.stages["lunch-adv"]?.cleared));
   // 食品サンプルの 店（2日目の 昼）。ステージ2の 日の 話なので、ステージ2を クリアすると 開く
   const progressLunch2 = useGame((s) => s.stages.lunch2);
   const lunch2Open =
@@ -365,6 +366,30 @@ export function StageSelect() {
                   navigate(section ? `/stage/lunch?from=${section}` : "/stage/lunch")
                 }
               />
+            )}
+
+            {/* ランチの 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/07 の「初級と上級」） */}
+            {tab === "life" && (
+              <button
+                type="button"
+                className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
+                disabled={!lunchOpen}
+                onClick={() => navigate("/stage/lunch-adv")}
+                data-testid="lunch-adv-start"
+              >
+                <span className="flex flex-col">
+                  <span className="text-ink text-lg font-extrabold">
+                    🔥 <RubyText text={t("life.adv")} />
+                    {advCleared && " ✓"}
+                  </span>
+                  <span className="text-cocoa text-sm font-bold">
+                    <RubyText text={t("life.advLead")} />
+                  </span>
+                </span>
+                <span aria-hidden className="text-2xl">
+                  ▶
+                </span>
+              </button>
             )}
 
             {/* 日本の 生活 2（食品サンプルの 店。docs/design/08_ランチと飲み会.md §2-2） */}

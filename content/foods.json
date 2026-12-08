@@ -179,6 +179,66 @@
       "heard": ["クリームソーダ", "くりーむそーだ", "クリーム ソーダ"],
       "senpai": "それは 飲み物ですよ。おなかは 大丈夫ですか。",
       "level": "sample"
+    },
+    {
+      "id": "saba-miso",
+      "name": "さばの みそ煮定食",
+      "icon": "🐟",
+      "easy": "魚の さばを、みそで 煮た 料理です。",
+      "en": "mackerel simmered in miso, set meal",
+      "price": 900,
+      "tastes": ["あまい", "おいしい"],
+      "heard": ["さば", "サバ", "鯖", "みそ煮", "味噌煮"],
+      "senpai": "今日の 日替わり定食ですね。",
+      "level": "advanced"
+    },
+    {
+      "id": "tsukimi-udon",
+      "name": "月見うどん",
+      "icon": "🌕",
+      "easy": "うどんに 生の 卵を のせます。卵が 月に 見えます。",
+      "en": "udon with a raw egg (the egg looks like the moon)",
+      "price": 700,
+      "tastes": ["あつい", "おいしい"],
+      "heard": ["月見", "つきみ"],
+      "senpai": "卵が 月に 見えますね。",
+      "level": "advanced"
+    },
+    {
+      "id": "tororo-soba",
+      "name": "とろろそば",
+      "icon": "🍜",
+      "easy": "山いもを すって、そばに かけます。ねばねばします。",
+      "en": "soba with grated yam (sticky)",
+      "price": 800,
+      "tastes": ["ねばねば", "つめたい"],
+      "heard": ["とろろ", "トロロ"],
+      "senpai": "とろろは、体に いいですよ。",
+      "level": "advanced"
+    },
+    {
+      "id": "ochazuke",
+      "name": "お茶づけ",
+      "icon": "🍵",
+      "easy": "ごはんに お茶を かけて 食べます。",
+      "en": "rice with green tea poured over it",
+      "price": 600,
+      "tastes": ["あつい", "おいしい"],
+      "heard": ["お茶づけ", "お茶漬け", "おちゃづけ", "茶漬け"],
+      "senpai": "ごはんに お茶を かけます。おもしろいですね。",
+      "level": "advanced"
+    },
+    {
+      "id": "oyakodon",
+      "name": "親子丼",
+      "icon": "🐔",
+      "easy": "とり肉と 卵を ごはんに のせます。「親子」は 親と 子どもです。",
+      "en": "chicken and egg on rice ('parent and child' bowl)",
+      "price": 850,
+      "tastes": ["あまい", "あつい"],
+      "heard": ["親子丼", "おやこどん", "親子どん", "おやこ丼"],
+      "senpai": "とりが 親で、卵が 子どもです。",
+      "level": "advanced"
     }
   ]
 }

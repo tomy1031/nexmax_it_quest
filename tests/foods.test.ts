@@ -3,6 +3,7 @@ import { foodsFile, stageFile, talksFile } from "@/content/schema";
 import foodsJson from "@content/foods.json";
 import lunchJson from "@content/stages/lunch.json";
 import lunch2Json from "@content/stages/lunch2.json";
+import lunchAdvJson from "@content/stages/lunch-adv.json";
 import { SAMPLE_IDS, sampleGeometry } from "@/factory/food-samples";
 import talksJson from "@content/talks.json";
 import { FOODS, fillFoodCheck, foodBookCount, foodById, isHidden, menuFoods } from "@/lib/foods";
@@ -127,5 +128,19 @@ describe("食品サンプルの 店（lunch2）", () => {
     const groups = fillFoodCheck(step.check ?? [], { foodid: "ramen" });
     expect(repeatOk("これをください", groups, step.need ?? 2)).toBe(true);
     expect(repeatOk("ラーメン", groups, step.need ?? 2)).toBe(false);
+  });
+});
+
+describe("ランチの 上級（lunch-adv）", () => {
+  it("台本の 形が 合って いて、上級の 料理が 5つ ある", () => {
+    expect(() => stageFile.parse(lunchAdvJson)).not.toThrow();
+    expect(menuFoods("advanced").length).toBe(5);
+  });
+
+  it("たのみ直す ときは、新しい 料理の 名前が 要る", () => {
+    const step = talksJson.talks.find((x) => x.id === "lunch-adv-change")!.steps[0]!;
+    const groups = fillFoodCheck(step.check ?? [], { foodid: "oyakodon" });
+    expect(repeatOk("では、親子丼にします", groups, step.need ?? 2)).toBe(true);
+    expect(repeatOk("では、月見うどんにします", groups, step.need ?? 2)).toBe(false);
   });
 });

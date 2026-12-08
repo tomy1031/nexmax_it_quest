@@ -133,19 +133,34 @@ export function FoodDetail({ food, hidden = false }: { food: FoodEntry; hidden?:
  */
 export function FoodMenuPanel({
   level = "basic",
+  again = false,
   onDone,
 }: {
   level?: FoodEntry["level"];
+  /** 上級の 2回目（売り切れの あと）。1回目に 選んだ 料理は「売り切れ」で 押せない。 */
+  again?: boolean;
   onDone: () => void;
 }) {
   const eaten = useGame((s) => s.foods);
+  const soldout = usePlay((s) => (again ? s.vars.soldout : undefined));
   const [openId, setOpenId] = useState<string | null>(null);
   const list = menuFoods(level);
   const open = openId ? foodById(openId) : undefined;
+  // 上級は 字だけの メニュー（絵と 説明は、たのむまで 出さない。食べた ことの ある 料理は 出す）
+  const textOnly = level === "advanced";
+  const hiddenOf = (food: FoodEntry) =>
+    textOnly ? !eaten.includes(food.id) : isHidden(food, eaten);
 
   const choose = (food: FoodEntry) => {
     usePlay.setState((s) => ({
-      vars: { ...s.vars, food: food.name, foodid: food.id, senpai: food.senpai },
+      vars: {
+        ...s.vars,
+        food: food.name,
+        foodid: food.id,
+        senpai: food.senpai,
+        // 上級の 1回目に 選んだ 料理は、あとで「売り切れ」に なる
+        ...(textOnly && !again ? { soldout: food.id } : {}),
+      },
     }));
     onDone();
   };
@@ -157,7 +172,7 @@ export function FoodMenuPanel({
     >
       {open ? (
         <>
-          <FoodDetail food={open} hidden={isHidden(open, eaten)} />
+          <FoodDetail food={open} hidden={hiddenOf(open)} />
           <div className="flex flex-wrap justify-center gap-3">
             <button
               type="button"
@@ -181,29 +196,60 @@ export function FoodMenuPanel({
         <>
           <div className="flex flex-col items-center gap-0.5 text-center">
             <h3 className="text-2xl font-extrabold">
-              <RubyText text={t("food.menuTitle")} />
+              <RubyText text={t(textOnly ? "food.menuTitleAdv" : "food.menuTitle")} />
             </h3>
             <p className="text-cocoa font-bold">
-              <RubyText text={t("food.menuLead")} />
+              <RubyText text={t(textOnly ? "food.menuLeadAdv" : "food.menuLead")} />
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {list.map((food) => (
-              <button
-                key={food.id}
-                type="button"
-                className="cream-box flex flex-col items-center gap-1 rounded-2xl p-2.5 text-center transition hover:-translate-y-0.5"
-                onClick={() => setOpenId(food.id)}
-                data-testid={`food-item-${food.id}`}
-              >
-                <FoodPicture food={food} size="md" hidden={isHidden(food, eaten)} />
-                <span className="text-lg leading-[1.9] font-extrabold">
-                  <RubyText text={food.name} />
-                </span>
-                <Price food={food} />
-              </button>
-            ))}
-          </div>
+          {textOnly ? (
+            <div className="flex flex-col gap-2" data-testid="food-text-menu">
+              {list.map((food) => {
+                const out = food.id === soldout;
+                return (
+                  <button
+                    key={food.id}
+                    type="button"
+                    className="cream-box flex items-center justify-between gap-3 rounded-2xl px-4 py-2 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
+                    onClick={() => setOpenId(food.id)}
+                    disabled={out}
+                    data-testid={`food-item-${food.id}`}
+                    data-soldout={out}
+                  >
+                    <span className="text-2xl leading-[1.9] font-extrabold">
+                      <RubyText text={food.name} />
+                    </span>
+                    <span className="flex items-center gap-2 text-lg">
+                      {out && (
+                        <span className="rounded-full bg-[#a3352c] px-3 py-1 text-base font-extrabold text-white">
+                          <RubyText text={t("food.soldout")} />
+                        </span>
+                      )}
+                      <Price food={food} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {list.map((food) => (
+                <button
+                  key={food.id}
+                  type="button"
+                  className="cream-box flex flex-col items-center gap-1 rounded-2xl p-2.5 text-center transition hover:-translate-y-0.5"
+                  onClick={() => setOpenId(food.id)}
+                  data-testid={`food-item-${food.id}`}
+                >
+                  <FoodPicture food={food} size="md" hidden={isHidden(food, eaten)} />
+                  <span className="text-lg leading-[1.9] font-extrabold">
+                    <RubyText text={food.name} />
+                  </span>
+                  <Price food={food} />
+                </button>
+              ))}
+            </div>
+          )}
         </>
       )}
     </div>

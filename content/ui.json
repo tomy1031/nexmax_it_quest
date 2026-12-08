@@ -896,6 +896,11 @@
     "food.sampleLook": "ほかも 見る",
     "life2.locked": "ステージ2を クリアすると 開きます。",
     "life2.stop1": "サンプル",
-    "select.life2": "生活 2：サンプル"
+    "select.life2": "生活 2：サンプル",
+    "food.menuTitleAdv": "今日の メニュー",
+    "food.menuLeadAdv": "字だけの メニューです。読んで 選びましょう。",
+    "food.soldout": "売り切れ",
+    "life.adv": "上級に 挑戦する",
+    "life.advLead": "字だけの メニュー・見本なしの 注文・売り切れ。"
   }
 }
