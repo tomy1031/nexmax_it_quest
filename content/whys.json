@@ -29,6 +29,24 @@
       "pose": "guide"
     },
     {
+      "id": "getabako",
+      "title": "なぜ 店で くつを ぬぎますか？",
+      "text": "たたみの 部屋は、床に 座る 所です。外の よごれを 入れない ために、くつを ぬぎます。",
+      "more": "げた箱の 札は、戸の かぎです。札と 戸の 番号が 同じなので、ほかの 人の くつと まちがえません。",
+      "en": "A tatami room is a place where people sit on the floor, so you take off your shoes to keep the dirt from outside out. The wooden tag of the shoe cupboard is its key. The tag and the little door have the same number, so you never mix up your shoes with someone else's.",
+      "image": "/img/tips/why-getabako.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "zabuton",
+      "title": "なぜ 座布団に 座りますか？",
+      "text": "たたみの 上に 長く 座ると、足が いたく なります。座布団が あると、楽に 座れます。",
+      "more": "座布団は、ふまないのが ていねいだと 言われて います。",
+      "en": "Sitting on tatami for a long time hurts your legs. A floor cushion (zabuton) makes it more comfortable. It is said to be polite not to step on a zabuton with your feet.",
+      "image": "/img/tips/why-zabuton.webp",
+      "pose": "guide"
+    },
+    {
       "id": "okane-zara",
       "title": "なぜ お金を 皿に 置きますか？",
       "text": "レジの 小さい 皿に お金を 置くと、店の 人が 数えやすいです。おつりも、この 皿で もらいます。",

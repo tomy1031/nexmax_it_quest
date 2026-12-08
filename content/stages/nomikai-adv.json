@@ -1,12 +1,12 @@
 {
   "id": "nomikai-adv",
   "title": "日本の 生活：飲み会（上級）",
-  "subtitle": "お酌・部長との 話・割り勘・しめの あいさつを します。",
+  "subtitle": "座敷・お酌・部長との 話・割り勘・しめの あいさつを します。",
   "day": "04-17",
   "chapters": [
     {
       "no": 1,
-      "title": "お酌"
+      "title": "座敷と お酌"
     },
     {
       "no": 2,
@@ -22,6 +22,10 @@
     }
   ],
   "words": [
+    {
+      "word": "げた箱",
+      "en": "shoe cupboard (with a numbered wooden key tag)"
+    },
     {
       "word": "お酌",
       "en": "pouring a drink for someone"
@@ -44,6 +48,254 @@
     }
   ],
   "sections": [
+    {
+      "id": "a00-zashiki",
+      "chapter": 1,
+      "title": "座敷に 上がる",
+      "scene": "izakaya",
+      "spawn": "door",
+      "words": ["zashiki", "getabako", "fuda", "zabuton", "seiza"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "boss-come"
+        },
+        {
+          "t": "focus",
+          "target": "waiter"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "いらっしゃいませ。"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ネクストメイクさまの 席は、お座敷です。"
+        },
+        {
+          "t": "focus",
+          "target": "zashiki"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日の 席は 座敷です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "座敷は、たたみの 部屋です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "くつを ぬいで、げた箱に 入れます。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "げた箱を 押して、くつを 入れよう",
+          "target": "getabako",
+          "arrow": true,
+          "hints": ["座敷の 右の 木の たなが げた箱です。光る 玉を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:getabako"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "shoes-in"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "focus",
+          "target": "getabako"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "くつを 入れて、木の 札を 取りました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "札の 番号は 12です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "札は、げた箱の かぎです。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "この 札は、どう しますか。",
+          "options": [
+            {
+              "text": "げた箱の 上に 置いて おく。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。札は、帰るまで 自分で 持ちます。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "札が ないと、くつが 出せません。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "テーブルの 上に 置いて おく。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。テーブルの 上だと、忘れやすいです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "札は、なくさない 所に 入れます。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "かばんに 入れて、帰るまで 持つ。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。札は、帰るまで 持ちます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "前に、田中さんは 札を なくしました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "帰る とき、店の 人と くつを さがしました。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "zashiki"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "座布団に 座りました。"
+        },
+        {
+          "t": "focus",
+          "target": "seat-back"
+        },
+        {
+          "t": "say",
+          "who": "boss",
+          "text": "%nickname%さん、どうぞ 足を くずして ください。"
+        },
+        {
+          "t": "choice",
+          "prompt": "「足を くずして ください」は、どんな 意味ですか。",
+          "options": [
+            {
+              "text": "もう 帰って ください。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。帰る 話では ありません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "部長は、座り方の 話を して います。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "立って、あいさつ して ください。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。立たなくても いいです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "部長は、座り方の 話を して います。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "楽に 座って ください。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。正座で なくても いいです。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "お礼を 言ってから、足を くずします。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nomikai-adv-zashiki"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
     {
       "id": "a01-oshaku",
       "chapter": 1,
@@ -554,6 +806,77 @@
           "t": "say",
           "who": "boss",
           "text": "%nickname%さん、来週も がんばりましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "帰りは、札で げた箱の 戸を 開けます。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "あなたの 札は、何番でしたか。",
+          "options": [
+            {
+              "text": "2番",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。2番では ありません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "げた箱の 札の 番号を 思い出しましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "21番",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。21番では ありません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "げた箱の 札の 番号を 思い出しましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "12番",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。12番の げた箱から、くつを 出します。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "fx",
+          "id": "shoes-out"
+        },
+        {
+          "t": "focus",
+          "target": "getabako"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "くつを はきました。"
         },
         {
           "t": "unfocus"
