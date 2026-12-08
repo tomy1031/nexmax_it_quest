@@ -423,6 +423,15 @@
       "en": "It is fine to say no to an invitation. Just say it politely: 'Sumimasen, kyou wa kaerimasu' (Sorry, I'll go home today). Adding 'mata kondo' (maybe next time) sounds even kinder.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "zashiki",
+      "title": "座敷に 上がる とき",
+      "text": "くつを ぬいで、げた箱に 入れます。札は、帰るまで 持ちます。",
+      "more": "スリッパは、トイレに 行く ときに はきます。たたみの 上には、スリッパで 上がりません。",
+      "en": "Before you step up into a tatami room (zashiki), take off your shoes and put them in the shoe cupboard (getabako). Keep the numbered wooden tag until you leave: it is the key. Slippers are for going to the toilet; do not wear them on the tatami.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

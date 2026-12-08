@@ -1457,6 +1457,56 @@
       "easy": "今、店に 入る ことが できます。",
       "en": "open (for business)",
       "kind": "life"
+    },
+    {
+      "id": "zashiki",
+      "word": "座敷",
+      "forms": ["お座敷"],
+      "icon": "🍶",
+      "easy": "たたみの 部屋です。くつを ぬいで 上がります。",
+      "en": "a tatami room (in a restaurant) where you sit on the floor",
+      "kind": "life"
+    },
+    {
+      "id": "getabako",
+      "word": "げた箱",
+      "icon": "👞",
+      "easy": "くつを 入れる たなです。",
+      "en": "shoe cupboard",
+      "kind": "life"
+    },
+    {
+      "id": "fuda",
+      "word": "札",
+      "icon": "🔢",
+      "easy": "番号が 書いて ある 小さい 板です。",
+      "en": "a small tag with a number (for a shoe cupboard, it is also the key)",
+      "kind": "life"
+    },
+    {
+      "id": "zabuton",
+      "word": "座布団",
+      "icon": "🟥",
+      "easy": "床に 座る ときに しく、四角い クッションです。",
+      "en": "floor cushion (zabuton)",
+      "kind": "life"
+    },
+    {
+      "id": "seiza",
+      "word": "正座",
+      "icon": "🧎",
+      "easy": "ひざを まげて、足の 上に 座る 座り方です。",
+      "en": "seiza (formal kneeling posture)",
+      "kind": "life"
+    },
+    {
+      "id": "kuzusu",
+      "word": "足を くずして",
+      "forms": ["足を くずす", "足を くずします"],
+      "icon": "🦵",
+      "easy": "正座を やめて、楽に 座る ことです。",
+      "en": "to sit comfortably (stop sitting in seiza)",
+      "kind": "life"
     }
   ]
 }

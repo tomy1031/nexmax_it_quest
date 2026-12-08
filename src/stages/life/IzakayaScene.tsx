@@ -7,6 +7,8 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, glowMaterial, merge, paint } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
+import { Getabako, WoodTag } from "@/factory/why-parts";
+import { lowTableGeo, tatamiGeo, zabutonGeo } from "@/factory/zashiki";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -30,6 +32,8 @@ import { player } from "@/three/player";
  * 進むのに 要る 物（看板・メニューの 札・飲み物・料理・レジ）は 3D の 中に 置く（必ず守るルール10）。
  * 上級（nomikai-adv）で 足した fx: glass-empty（部長の グラスが 空）・pour（注いで また いっぱい）・
  * bottle（ビールの びん）・receipt（伝票。合計の 字は 3D の 中に 書く）。
+ * 上級は、長い テーブルの 所を 座敷（たたみの 小上がり・座卓・座布団・げた箱）に する（§3-5）。
+ * 座敷の fx: shoes-in（げた箱に くつを 入れて 12番の 札を 取る）・shoes-out（帰りに 札で くつを 出す）。
  */
 
 /** 画面の 言葉（content/ui.json）。まだ 無い キーは 空の 文に する（看板は 無地で 出る）。 */
@@ -142,6 +146,34 @@ const MY_SEAT = seat("a1");
 const MID_SEAT = seat("a2");
 const BACK_SEAT = seat("b3");
 const HENDY_SEAT = seat("b2");
+
+// ── 上級の 座敷（docs/design/08_ランチと飲み会.md §3-5）──
+// 長い テーブルの 所を、一段 高い たたみの 床（小上がり）に する。席・飲み物・料理・伝票の 場所は 初級と 同じ。
+// 床の 高さ ＋ 座卓の 高さ ＝ 初級の テーブルの 高さ（TOP_Y）なので、テーブルの 上の 物は そのまま 使える。
+/** 上級（nomikai-adv）の ときだけ 座敷に する。初級は テーブルの まま。 */
+const ZASHIKI_STAGE = "nomikai-adv";
+/** 座敷の 床の 高さ（m）。 */
+const ZA_H = 0.34;
+/** 座布団に 座った 人の 高さの ずれ（いすの 高さと 座布団の 上の 高さの ちがい）。 */
+const ZA_SIT_Y = 0.0;
+const ZA: Rect = { minX: BX - 0.6, maxX: AX + 0.42, minZ: -2.65, maxZ: 1.3 };
+/** くつを ぬぐ 石（自分の 席の 横。座敷の 右の はし）。 */
+const STEP_STONE: V3 = [ZA.maxX + 0.2, 0, MY_SEAT.pos[2]];
+/** げた箱（座敷の 右の はしに そって 置く。前は +x）。 */
+const GETA: V3 = [ZA.maxX + 0.19, 0, -1.0];
+const GETA_W = 1.1;
+const GETA_RECT: Rect = {
+  minX: ZA.maxX,
+  maxX: ZA.maxX + 0.4,
+  minZ: GETA[2] - GETA_W / 2 - 0.04,
+  maxZ: GETA[2] + GETA_W / 2 + 0.04,
+};
+/** 重ねた 予備の 座布団（座敷の 左の おくの すみ。「なぜ？」の 印を 置く）。 */
+const ZA_SPARE: V3 = [ZA.minX + 0.36, ZA_H, ZA.minZ + 0.3];
+/** 自分の げた箱の 番号（札の 字。3D の 中に 書く）。 */
+const MY_GETA = 12;
+/** 札を 持って いる 所（げた箱の 前。げた箱の アップの カメラの 方を 向く）。 */
+const TAG_POS: V3 = [ZA.maxX + 1.1, 0.98, -0.78];
 
 const DOOR_X = 0.5;
 const WAITER_DOOR: V3 = [1.5, 0, 1.6];
@@ -340,17 +372,26 @@ const MY_SIDE = MY_SEAT.pos[0] > TX ? 1 : -1;
 const RECEIPT_POS: V3 = [TX + 0.3, TOP_Y, 0.95];
 
 export function IzakayaScene() {
+  // 上級は 座敷（場面の 間は 変わらない）
+  const zashiki = useMemo(() => usePlay.getState().stageId === ZASHIKI_STAGE, []);
   useSceneLayout({
     anchors: {
       // 入口から 少し 入った 所（入口の すぐ 前だと、カメラが 手前の かべに 当たって 真上からに なる）
       door: { pos: [0.0, 0, 1.9], yaw: Math.PI },
-      "my-seat": { pos: MY_SEAT.pos, yaw: MY_SEAT.yaw },
+      "my-seat": {
+        pos: zashiki ? [MY_SEAT.pos[0], ZA_SIT_Y, MY_SEAT.pos[2]] : MY_SEAT.pos,
+        yaw: MY_SEAT.yaw,
+      },
       "my-seat-stand": { pos: [AX + 0.75, 0, MY_SEAT.pos[2]], yaw: YAW_A },
       register: { pos: [REGISTER[0], 0, REGISTER[2] - 0.9], yaw: 0 },
     },
     walk: WALK,
-    blocks: BLOCKS,
+    blocks: zashiki ? [ZA, GETA_RECT, ...BLOCKS] : BLOCKS,
     shots: {
+      // 上級: 入口から 座敷の 全部（たたみ・座卓・座布団・げた箱）
+      zashiki: { pos: [1.7, 1.95, 2.6], look: [-1.2, 0.55, -0.6], fov: 52 },
+      // 上級: げた箱の アップ（札の 番号が 読める）
+      getabako: { pos: [1.75, 1.25, -0.35], look: [GETA[0], 0.72, GETA[2] - 0.05], fov: 42 },
       waiter: WAITER_SHOT_DOOR,
       hendy: { pos: [TX + 0.55, 1.25, 0.0], look: [BX, 0.85, TZ], fov: 50 },
       // 自分の 席の 側から、テーブルの 全部と おくの かべ（看板・メニューの 札）
@@ -381,6 +422,12 @@ export function IzakayaScene() {
   const [bossEmpty, setBossEmpty] = useState(false);
   const [bottle, setBottle] = useState(false);
   const [receipt, setReceipt] = useState(false);
+  // 上級の 座敷: くつを げた箱に 入れた（札を ぬいた）・札を 手に 持って いる
+  // （復習で 座敷に 上がった あとの 場面から 始める ときは、もう 入れて ある）
+  const [shoesIn, setShoesIn] = useState(
+    () => zashiki && usePlay.getState().sectionId !== "a00-zashiki",
+  );
+  const [tagInHand, setTagInHand] = useState(false);
   // もう 1人の 同僚（A2）。自分が すわった あとに 来る
   const [joined, setJoined] = useState(() => done.length > 0);
 
@@ -402,6 +449,11 @@ export function IzakayaScene() {
         setBossEmpty(false);
       }
       if (id === "receipt") setReceipt(true);
+      if (id === "shoes-in") {
+        setShoesIn(true);
+        setTagInHand(true);
+      }
+      if (id === "shoes-out") setShoesIn(false);
       if (id === "kanpai") {
         setDrinks(true);
         setCheers(true);
@@ -411,17 +463,21 @@ export function IzakayaScene() {
         window.clearTimeout(timer);
         timer = window.setTimeout(() => setCheers(false), 2400);
       }
-      if (id !== "waiter-come") setJoined(true);
+      // 座敷に 上がる 前（部長が 来る・くつを 入れる）は、まだ 来ない
+      const beforeSit = zashiki && (id === "boss-come" || id === "shoes-in");
+      if (id !== "waiter-come" && !beforeSit) setJoined(true);
     });
     return () => {
       off();
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [zashiki]);
 
-  // 自分が すわったら、もう 1人の 同僚が 来る
+  // 自分が すわったら、もう 1人の 同僚が 来る。札は かばんに しまう
   useFrame(() => {
-    if (!joined && player.pose?.kind === "sit") setJoined(true);
+    if (player.pose?.kind !== "sit") return;
+    if (!joined) setJoined(true);
+    if (tagInHand) setTagInHand(false);
   });
 
   // 店員の アップは、店員が いま いる 所を 写す
@@ -434,8 +490,9 @@ export function IzakayaScene() {
   const showWaiter = useWaiting("waiter");
   const choosing = useWaiting("seat-door");
   const showRegister = useWaiting("register");
+  const showGeta = useWaiting("getabako");
 
-  const geo = useMemo(() => roomGeometry(), []);
+  const geo = useMemo(() => roomGeometry(zashiki), [zashiki]);
   const lanternGeo = useMemo(
     () => merge(LANTERNS.map(([x, z]) => ball(0.17, "#e2442c", [x, LANTERN_Y, z], 1.2))),
     [],
@@ -597,7 +654,8 @@ export function IzakayaScene() {
       <Many
         url="cafe/bistro-chair"
         at={[
-          ...SEATS.map((s) => ({ p: s.pos, r: s.yaw })),
+          // 座敷（上級）には いすを 置かない（座布団は 店の 形の 中）
+          ...(zashiki ? [] : SEATS.map((s) => ({ p: s.pos, r: s.yaw }))),
           ...[1.3, 2.2, 3.1, 4.0].map((x) => ({ p: [x, 0, -1.75] as V3, r: Math.PI })),
           { p: [-4.05, 0, 2.6], r: Math.PI / 2 },
           { p: [-2.75, 0, 2.6], r: -Math.PI / 2 },
@@ -687,7 +745,11 @@ export function IzakayaScene() {
         {people.map(
           (p, i) =>
             p.show && (
-              <group key={p.seat.id} position={p.seat.pos} rotation={[0, p.seat.yaw, 0]}>
+              <group
+                key={p.seat.id}
+                position={[p.seat.pos[0], zashiki ? ZA_SIT_Y : 0, p.seat.pos[2]]}
+                rotation={[0, p.seat.yaw, 0]}
+              >
                 <Chibi
                   config={p.look}
                   motion={
@@ -761,6 +823,43 @@ export function IzakayaScene() {
           size={[0.3, 0.24]}
           markerUp={0.14}
         />
+      )}
+      {/* 上級の 座敷: げた箱（押すと くつを 入れて 札を 取る）・手に 持った 札・「なぜ？」2つ */}
+      {zashiki && (
+        <>
+          <Getabako
+            position={GETA}
+            rotationY={Math.PI / 2}
+            width={GETA_W}
+            taken={shoesIn ? MY_GETA : undefined}
+          />
+          {tagInHand && (
+            <WoodTag position={TAG_POS} rotation={[0, 0.94, 0.1]} num={MY_GETA} scale={1.2} />
+          )}
+          <Interactable
+            id="getabako"
+            approach={[GETA[0] + 0.7, GETA[2] + 0.05]}
+            marker={[GETA[0], 1.45, GETA[2]]}
+            disabled={!showGeta}
+          >
+            <mesh position={[GETA[0], 0.55, GETA[2]]}>
+              <boxGeometry args={[0.4, 1.1, GETA_W]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+          </Interactable>
+          <WhySpot
+            why="getabako"
+            position={[GETA[0] + 0.05, 0.75, GETA[2] - 0.3]}
+            size={[0.3, 0.5, 0.4]}
+            markerUp={0.45}
+          />
+          <WhySpot
+            why="zabuton"
+            position={[ZA_SPARE[0], ZA_H + 0.13, ZA_SPARE[2]]}
+            size={[0.56, 0.26, 0.56]}
+            markerUp={0.2}
+          />
+        </>
       )}
       {/* 日本の なぜ？（自分の 席の おしぼり） */}
       <WhySpot
@@ -1050,7 +1149,56 @@ function drawNight(ctx: CanvasRenderingContext2D, w: number, h: number): void {
 }
 
 /** 店の 形（床・かべ・はり・長い テーブル・入口・たな・ポスター など。1つに まとめる）。 */
-function roomGeometry(): THREE.BufferGeometry {
+/** 上級の 座敷（たたみの 小上がり・座卓・座布団・くつを ぬぐ 石・スリッパ）。 */
+function zashikiGeometry(): THREE.BufferGeometry {
+  const w = ZA.maxX - ZA.minX;
+  const d = ZA.maxZ - ZA.minZ;
+  const cx = (ZA.minX + ZA.maxX) / 2;
+  const cz = (ZA.minZ + ZA.maxZ) / 2;
+  const tatami = tatamiGeo(w - 0.08, d - 0.08);
+  tatami.translate(cx, ZA_H, cz);
+  const table = lowTableGeo(1.0, 3.3, ZA_H, TOP_Y);
+  table.translate(TX, 0, TZ);
+  const cushions = SEATS.map((s) => {
+    const g = zabutonGeo();
+    g.translate(s.pos[0], ZA_H, s.pos[2]);
+    return g;
+  });
+  // 予備の 座布団（3まい 重ねる）
+  const spare = [0, 1, 2].map((i) => {
+    const g = zabutonGeo(i === 1 ? "#3f5f8a" : "#a8344e", i === 1 ? "#2c4466" : "#7d2238");
+    g.rotateY(i * 0.12);
+    g.translate(ZA_SPARE[0], ZA_SPARE[1] + i * 0.085, ZA_SPARE[2]);
+    return g;
+  });
+  const slipper = (x: number, z: number, rot: number) => [
+    block(0.1, 0.025, 0.25, "#7a5a44", { pos: [x, 0, z], rot: [0, rot, 0] }),
+    block(0.1, 0.035, 0.1, "#5d4232", {
+      pos: [x + Math.sin(rot) * 0.06, 0.02, z + Math.cos(rot) * 0.06],
+      rot: [0, rot, 0],
+    }),
+  ];
+  return merge([
+    // 床の 台（木）と、上の はしの かまち（こい 木）
+    block(w, ZA_H - 0.02, d, "#8f5e36", { pos: [cx, 0, cz] }),
+    box(w + 0.02, 0.06, 0.08, "#5b3d28", { pos: [cx, ZA_H - 0.03, ZA.maxZ] }),
+    box(0.08, 0.06, d + 0.02, "#5b3d28", { pos: [ZA.maxX, ZA_H - 0.03, cz] }),
+    box(0.08, 0.06, d + 0.02, "#5b3d28", { pos: [ZA.minX, ZA_H - 0.03, cz] }),
+    tatami,
+    table,
+    ...cushions,
+    ...spare,
+    // くつを ぬぐ 石（平らな 灰色の 石）
+    block(0.42, 0.05, 0.5, "#a6a196", { pos: STEP_STONE }),
+    // 石の 横の スリッパ（トイレに 行く とき 用。つま先を 外に 向けて そろえる）
+    ...slipper(STEP_STONE[0] + 0.12, STEP_STONE[2] + 0.62, Math.PI / 2),
+    ...slipper(STEP_STONE[0] + 0.12, STEP_STONE[2] + 0.75, Math.PI / 2),
+    ...slipper(STEP_STONE[0] + 0.12, STEP_STONE[2] + 0.93, Math.PI / 2),
+    ...slipper(STEP_STONE[0] + 0.12, STEP_STONE[2] + 1.06, Math.PI / 2),
+  ]);
+}
+
+function roomGeometry(zashiki = false): THREE.BufferGeometry {
   const WOOD = "#70492f";
   const DARK = "#5b3d28";
   const WALL = "#ecd3a2";
@@ -1089,11 +1237,17 @@ function roomGeometry(): THREE.BufferGeometry {
     ...[-2.6, 0, 2.6].map((z) => box(10, 0.18, 0.2, DARK, { pos: [0, 2.9, z] })),
     ...[-2.5, 2.5].map((x) => box(0.16, 0.12, 8, DARK, { pos: [x, 2.94, 0] })),
 
-    // 6人の 長い テーブル（木の 天板と 6本の 足）
-    block(1.1, 0.06, 3.4, "#8f5e36", { pos: [TX, TOP_Y - 0.06, TZ] }),
-    ...[-0.45, 0.45].flatMap((x) =>
-      [0.95, TZ, -2.15].map((z) => block(0.08, TOP_Y - 0.06, 0.08, DARK, { pos: [TX + x, 0, z] })),
-    ),
+    // 6人の 長い テーブル（木の 天板と 6本の 足）。上級は 座敷（たたみの 小上がりと 座卓）
+    ...(zashiki
+      ? [zashikiGeometry()]
+      : [
+          block(1.1, 0.06, 3.4, "#8f5e36", { pos: [TX, TOP_Y - 0.06, TZ] }),
+          ...[-0.45, 0.45].flatMap((x) =>
+            [0.95, TZ, -2.15].map((z) =>
+              block(0.08, TOP_Y - 0.06, 0.08, DARK, { pos: [TX + x, 0, z] }),
+            ),
+          ),
+        ]),
     // 1人ずつの 取り皿・はし・おしぼり
     ...SEATS.flatMap((s) => {
       const side = s.pos[0] > TX ? 1 : -1;
