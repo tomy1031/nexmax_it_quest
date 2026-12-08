@@ -303,7 +303,8 @@ export function BugDeskPanel({
             {/* イシューの プレビュー（4つの 欄が、そのまま イシューの 本文に なる。docs/design/09 §2-3） */}
             <IssuePreview task={task} draft={draft} />
 
-            <div className="mt-auto flex flex-col gap-1 pt-1">
+            {/* 送る ボタンは、プレビューで 長く なっても 下に はりつけて、いつも 見える 所に 置く（720px の 高さでも） */}
+            <div className="sticky -bottom-3 -mx-3 mt-auto -mb-3 flex flex-col gap-1 bg-[#f8efdc]/95 px-3 pt-2 pb-3 backdrop-blur-sm">
               <button
                 type="button"
                 className="btn btn-primary w-full py-2 text-sm disabled:opacity-50 sm:text-base"
