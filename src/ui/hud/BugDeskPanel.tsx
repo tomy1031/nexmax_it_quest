@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { BugTask } from "@/content/schema";
+import { bugReportLine } from "@/lib/bug-report";
 import { t } from "@/lib/t";
 import type { BugReportDraft } from "@/stages/stage2/tester-store";
 import { GlossText } from "@/ui/GlossText";
@@ -212,6 +213,14 @@ export function BugDeskPanel({
               </span>
             </div>
 
+            {/* この 画面の 報告で 大事な こと */}
+            <p
+              className="rounded-xl bg-[#8f6626] px-3 py-1.5 text-sm leading-relaxed font-extrabold text-white sm:text-base"
+              data-testid="bug-report-point"
+            >
+              🎯 <RubyText text={task.report.point} />
+            </p>
+
             {/* ① どの画面で */}
             <label className="flex flex-col gap-0.5">
               <div className="flex items-center justify-between gap-2">
@@ -246,10 +255,13 @@ export function BugDeskPanel({
                 type="text"
                 value={draft.action}
                 onChange={(e) => update("action", e.target.value)}
-                placeholder={t("tester.phAction")}
+                placeholder={task.report.action}
                 className="rounded-xl border-2 border-[#d9c49d] bg-white px-3 py-1.5 text-sm font-bold text-[#3b2c23] focus:border-[#1f9b6c] focus:outline-none sm:text-base"
                 data-testid="bug-input-action"
               />
+              <span className="text-cocoa text-xs font-bold sm:text-sm">
+                <RubyText text={task.report.action} />
+              </span>
             </label>
 
             {/* ③ どうなったか */}
@@ -261,10 +273,13 @@ export function BugDeskPanel({
                 type="text"
                 value={draft.actual}
                 onChange={(e) => update("actual", e.target.value)}
-                placeholder={t("tester.phActual")}
+                placeholder={task.report.actual}
                 className="rounded-xl border-2 border-[#d9c49d] bg-white px-3 py-1.5 text-sm font-bold text-[#3b2c23] focus:border-[#1f9b6c] focus:outline-none sm:text-base"
                 data-testid="bug-input-actual"
               />
+              <span className="text-cocoa text-xs font-bold sm:text-sm">
+                <RubyText text={task.report.actual} />
+              </span>
             </label>
 
             {/* ④ 本当はどうなるか */}
@@ -276,10 +291,13 @@ export function BugDeskPanel({
                 type="text"
                 value={draft.expected}
                 onChange={(e) => update("expected", e.target.value)}
-                placeholder={t("tester.phExpected")}
+                placeholder={task.report.expected}
                 className="rounded-xl border-2 border-[#d9c49d] bg-white px-3 py-1.5 text-sm font-bold text-[#3b2c23] focus:border-[#1f9b6c] focus:outline-none sm:text-base"
                 data-testid="bug-input-expected"
               />
+              <span className="text-cocoa text-xs font-bold sm:text-sm">
+                <RubyText text={task.report.expected} />
+              </span>
             </label>
 
             {/* まとめた 文の プレビュー */}
@@ -288,14 +306,7 @@ export function BugDeskPanel({
                 <RubyText text={t("tester.previewLabel")} />
               </p>
               <p className="text-ink">
-                <RubyText
-                  text={t("tester.templateLine", {
-                    where: draft.where || "＿＿",
-                    action: draft.action || "＿＿",
-                    actual: draft.actual || "＿＿",
-                    expected: draft.expected || "＿＿",
-                  })}
-                />
+                <RubyText text={bugReportLine(draft, "＿＿")} />
               </p>
             </div>
 

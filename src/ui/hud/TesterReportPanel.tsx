@@ -469,14 +469,7 @@ export function TesterReportPanel({
                   <TemplateRow label={t("tester.fieldExpected")} value={draft.expected} num="④" />
                 </ol>
                 <div className="rounded-xl border border-[#e6d4b3] bg-white px-3 py-2 text-sm leading-[2.1] font-bold">
-                  <RubyText
-                    text={t("tester.templateLine", {
-                      where: draft.where,
-                      action: draft.action,
-                      actual: draft.actual,
-                      expected: draft.expected,
-                    })}
-                  />
+                  <RubyText text={bugReportLine(draft)} />
                 </div>
               </div>
 

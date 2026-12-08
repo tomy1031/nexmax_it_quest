@@ -825,6 +825,13 @@ export const bugTask = z.object({
   usage: learnerText,
   /** ヒント。 */
   hint: learnerText,
+  /** この 画面の 報告の 形。point は 大事な こと 1つ。action・actual・expected は 欄に 出す 文の 型（＿＿ を うめる）。 */
+  report: z.object({
+    point: learnerText,
+    action: learnerText,
+    actual: learnerText,
+    expected: learnerText,
+  }),
   /** 画面に ある バグの 正解情報（model は お手本として 学生も 読む、note は AI 判定用）。 */
   bugs: z
     .array(

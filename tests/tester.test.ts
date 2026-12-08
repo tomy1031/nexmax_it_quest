@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import stage2Json from "../content/stages/stage2.json";
+import { bugReportLine } from "../src/lib/bug-report";
 import bugTasksJson from "../content/bug-tasks.json";
 import chatJson from "../content/nmchat.json";
 import tipsJson from "../content/tips.json";
@@ -244,5 +245,40 @@ describe("Gemini Decision 1（声かけ判定・バグ報告採点）", () => {
       },
     });
     expect(fullRes.passed).toBe(true);
+  });
+});
+
+describe("バグ報告の 文の 形（問題ごと）", () => {
+  const tasks = bugTasksFile.parse(bugTasksJson).tasks;
+
+  it("お手本は 全部「画面で、した こと。すると、起きた こと。本当は、〜はずです。」の 形", () => {
+    for (const task of tasks)
+      for (const bug of task.bugs) {
+        expect(bug.model.startsWith(`${task.screen}で、`), bug.model).toBe(true);
+        expect(bug.model, bug.model).toMatch(/^[^。]+。すると、.+。本当は、.+はずです。$/);
+      }
+  });
+
+  it("どの 画面にも、報告の 大事な こと 1つと、3つの 欄の 文の 型が ある", () => {
+    for (const task of tasks) {
+      expect(task.report.point.length, task.id).toBeGreaterThan(5);
+      expect(task.report.action, task.id).toMatch(/ました$/);
+      expect(task.report.expected, task.id).toMatch(/はずです$/);
+      for (const f of [task.report.action, task.report.actual, task.report.expected])
+        expect(f, task.id).toContain("＿");
+    }
+  });
+
+  it("欄の 終わりに「。」を 書いても、まとめた 文で「。。」に ならない", () => {
+    const line = bugReportLine({
+      where: "ログイン画面",
+      action: "「ログイン」を 押しました。",
+      actual: "何も 起きませんでした。 ",
+      expected: "ログインできる はずです",
+    });
+    expect(line).not.toContain("。。");
+    expect(line).toBe(
+      "ログイン画面で、「ログイン」を 押しました。すると、何も 起きませんでした。本当は、ログインできる はずです。",
+    );
   });
 });
