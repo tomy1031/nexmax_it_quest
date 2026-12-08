@@ -392,6 +392,20 @@
           "text": "伝票の 合計を 見て ください。"
         },
         {
+          "t": "objective",
+          "text": "伝票を 押して、合計を 見よう",
+          "target": "word-denpyo",
+          "arrow": true,
+          "hints": ["テーブルの 上の 白い 紙が 伝票です。オレンジの 印を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:word-denpyo"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
           "t": "choice",
           "prompt": "6名で 割り勘です。1人分は いくらですか。",
           "options": [

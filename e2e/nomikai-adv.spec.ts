@@ -52,32 +52,17 @@ const savedGame = (page: Page) =>
   );
 
 /**
- * 伝票が 出て いる 間に、伝票の 字の 言葉の 印と、自分の 席の おしぼりの「なぜ？」を 押す
+ * 伝票が 出たら、学生が 伝票の 字の 言葉の 印を 押すまで 台本が 待つ（押すと 言葉の カードが 出て、閉じると 割り勘の 問題）。
+ * 待って いる 間に、自分の 席の おしぼりの「なぜ？」も 押せる（押しても 台本の 待ちは 変わらない）。
  * （e2e/nomikai.spec.ts の 言葉の 印・e2e/lunch2.spec.ts の「なぜ？」と 同じ 形）。
- * カードが 出て、保存され、台本の 待ちは 変わらない。
  */
 async function checkSpots(page: Page, before: Play): Promise<void> {
-  const same = async () => {
-    const now = await play(page);
-    expect(now.sectionId).toBe(before.sectionId);
-    expect(now.line?.text).toBe(before.line?.text);
-    expect(now.waitingFor).toBe(before.waitingFor);
-    expect(now.choice).toBeNull();
-  };
+  expect(before.waitingFor).toBe("click:word-denpyo");
   expect(await targets(page)).toEqual(expect.arrayContaining(["word-denpyo", "why-oshibori"]));
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${SHOTS}/nomikaiadv-wait-receipt.png` });
 
-  // 伝票の 字 → ことばの カード（伝票）。ことばノートに 入る
-  await quest(page, "emit", "click:word-denpyo");
-  await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "denpyo");
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SHOTS}/nomikaiadv-word-denpyo.png` });
-  await page.getByTestId("word-card-know").click();
-  await expect(page.getByTestId("word-card")).toHaveCount(0);
-  await same();
-  expect((await savedGame(page)).words.denpyo).toBeTruthy();
-
-  // おしぼり → 日本の なぜ？の カード。ずかんに 入る
+  // おしぼり → 日本の なぜ？の カード。ずかんに 入る。台本は 伝票を 待った まま
   await quest(page, "emit", "click:why-oshibori");
   await expect(page.getByTestId("why")).toContainText("おしぼり");
   await expect(page.getByTestId("why-count")).toContainText("1 / ");
@@ -85,8 +70,20 @@ async function checkSpots(page: Page, before: Play): Promise<void> {
   await page.screenshot({ path: `${SHOTS}/nomikaiadv-why-oshibori.png` });
   await page.getByTestId("why-close").click();
   await expect(page.getByTestId("why")).toHaveCount(0);
-  await same();
+  const mid = await play(page);
+  expect(mid.sectionId).toBe(before.sectionId);
+  expect(mid.waitingFor).toBe("click:word-denpyo");
   expect((await savedGame(page)).whys).toContain("oshibori");
+
+  // 伝票の 字 → ことばの カード（伝票）。ことばノートに 入り、閉じると 割り勘の 問題
+  await quest(page, "emit", "click:word-denpyo");
+  await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "denpyo");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/nomikaiadv-word-denpyo.png` });
+  await page.getByTestId("word-card-know").click();
+  await expect(page.getByTestId("word-card")).toHaveCount(0);
+  expect((await savedGame(page)).words.denpyo).toBeTruthy();
+  await expect(page.getByTestId("choice")).toBeVisible();
 }
 
 const ANSWERS: Record<string, string[]> = {
@@ -259,15 +256,16 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
         expect(spots).not.toContain("word-denpyo");
         expect(spots).toContain("why-oshibori");
       }
-      if (text.includes("合計を 見て") && !seen.has("spots-receipt")) {
-        seen.add("spots-receipt");
-        await checkSpots(page, p);
-      }
       await quest(page, "advance");
       await page.waitForTimeout(60);
       continue;
     }
     if (p.waitingFor) {
+      if (p.waitingFor === "click:word-denpyo") {
+        seen.add("spots-receipt");
+        await checkSpots(page, p);
+        continue;
+      }
       await quest(page, "emit", p.waitingFor);
       await page.waitForTimeout(200);
       continue;
