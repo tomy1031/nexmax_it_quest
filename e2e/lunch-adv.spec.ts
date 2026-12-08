@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { micReady } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -107,7 +108,7 @@ test("ランチの 上級を 最初から 最後まで 通す", async ({ page })
             await page.waitForTimeout(500);
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
-            if ((await mic.isVisible()) && (await mic.isEnabled())) {
+            if (await micReady(mic)) {
               await mic.click();
               await page.waitForTimeout(300);
               await mic.click();

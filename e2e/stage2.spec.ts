@@ -280,7 +280,7 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
   let checkedNoFacePhoto = false;
   const words = newWordsLog();
   let ranTester = false;
-  const deadline = Date.now() + 5 * 60 * 1000;
+  const deadline = Date.now() + 10 * 60 * 1000; // 遅い 機械（CI）で 4分半 かかり、5分では 足りなく なりかけて いた
 
   while (Date.now() < deadline) {
     const p = await play(page);

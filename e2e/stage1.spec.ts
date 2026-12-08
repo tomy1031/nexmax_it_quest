@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { micReady } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
@@ -157,6 +158,7 @@ async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
 }
 
 test("ステージ1を最初から修了証まで通す（第2章の 声の 会話は にせの 相手）", async ({ page }) => {
+  test.setTimeout(27 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -218,8 +220,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
   const words = newWordsLog();
   const wrongDone = new Set<string>();
   let lastSection = "";
-  // 遅い 機械（CPU 4つ）でも 最後まで 通るように（2026-11-26 に 7分、2026-12-08 に 13分では 足りなかった）
-  const deadline = Date.now() + 19 * 60 * 1000;
+  // 遅い 機械（CPU 4つ）でも 最後まで 通るように（2026-11-26 に 7分、2026-12-08 に 13分では 足りなかった。CI の 遅い 機械で 15分）
+  const deadline = Date.now() + 24 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -444,7 +446,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
             await page.waitForTimeout(500);
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
-            if ((await mic.isVisible()) && (await mic.isEnabled())) {
+            if (await micReady(mic)) {
               await mic.click();
               await page.waitForTimeout(300);
               await mic.click();
