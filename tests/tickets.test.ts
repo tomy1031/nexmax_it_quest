@@ -52,6 +52,32 @@ describe("チケット（アプリの 中の イシューの 画面）", () => {
     expect(judgeTicketComment("終わりました。", done)).toBe(false);
   });
 
+  it("見積もり: 14時に 間に合わない 時間も 選べる・理由は「〜ので」で 書く", () => {
+    const est = board("aoba-take").estimate!;
+    expect(board("aoba-take").steps).toContain("estimate");
+    expect(est.hours.some((h) => h > est.max)).toBe(true);
+    expect(est.hours.some((h) => h <= est.max)).toBe(true);
+    expect(judgeTicketComment("ページが 3つ あるので、2時間 かかります。", est.keywords)).toBe(
+      true,
+    );
+    expect(judgeTicketComment("2時間です。", est.keywords)).toBe(false);
+  });
+
+  it("おくれそうな ときの コメント: すみません・おくれそう・〜までに の 3つが 要る", () => {
+    const late = board("aoba-late").comment.keywords;
+    expect(
+      judgeTicketComment(
+        "すみません、パソコンの アップデートで おくれそうです。12時までに できます。",
+        late,
+      ),
+    ).toBe(true);
+    expect(judgeTicketComment("申し訳ありません。遅れます。11時半までに 終わります。", late)).toBe(
+      true,
+    );
+    expect(judgeTicketComment("すみません、おくれそうです。", late)).toBe(false);
+    expect(judgeTicketComment("12時までに できます。", late)).toBe(false);
+  });
+
   it("ステージ3は、朝礼（声の 会話 chorei）→ イシューを 受ける → 下調べ → イシューを 閉じる の 順", () => {
     expect(talksJson.talks.some((x) => x.id === "chorei")).toBe(true);
     const beats = stageFile.parse(stage3Json).sections[0]!.beats;

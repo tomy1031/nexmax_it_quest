@@ -358,7 +358,7 @@ export const ticketBoard = z.object({
       }),
     )
     .min(2),
-  steps: z.array(z.enum(["open", "comment", "close"])).min(2),
+  steps: z.array(z.enum(["open", "comment", "estimate", "close"])).min(2),
   /** コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。 */
   comment: z.object({
     ask: learnerText,
@@ -367,6 +367,23 @@ export const ticketBoard = z.object({
     miss: learnerText,
   }),
   reply: ticketComment,
+  /**
+   * 見積もり（steps に "estimate" が ある とき。コメントの あと）。docs/design/09_チケットと朝礼.md §2-1。
+   * 時間は 数字を 選ぶ（読む・決める だけ）。理由は 学生が 1文で 書く（選択式に しない）。
+   * max より 長い 時間は「間に合わない」と はっきり 書く（tooLong）。
+   */
+  estimate: z
+    .object({
+      ask: learnerText,
+      hours: z.array(z.number().int().min(1).max(8)).min(2),
+      max: z.number().int().min(1),
+      tooLong: learnerText,
+      frame: learnerText,
+      keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
+      miss: learnerText,
+      reply: ticketComment,
+    })
+    .optional(),
 });
 export type TicketBoard = z.infer<typeof ticketBoard>;
 export const ticketsFile = z.object({
@@ -615,7 +632,18 @@ export const talkStep = z.discriminatedUnion("kind", [
   /** 決まった セリフを 言う（受付の あいさつ・おはようございます）。 */
   z.object({
     kind: z.literal("repeat"),
+    /** 言う 前に 相手が 言う 一言（「では、報告を どうぞ。」など）。 */
+    lead: learnerText.optional(),
+    /** 見本の 文。written が あって 学生の 文が ある ときは、学生の 文を 見本に する（無い ときの 代わり）。 */
     say: learnerText,
+    /**
+     * 学生が 書いた 報告の 文を 見本に する（content/reports.json の id と、何文目か 0〜2）。
+     * この ときの check は「必ず 入る ことば」。ほかに、書いた 文の ことばの 半分が 入って いれば 合格。
+     * docs/design/09_チケットと朝礼.md §3-2。
+     */
+    written: z
+      .object({ report: z.string().min(1), line: z.number().int().min(0).max(2) })
+      .optional(),
     check: z.array(checkGroup).min(1),
     /** いくつの 組が 入っていれば 合格か。 */
     need: z.number().int().min(1),
@@ -645,6 +673,8 @@ export const talk = z.object({
   /** 相手の AI への 指示（英語。学生は 読まない）。 */
   persona: z.string().min(1),
   steps: z.array(talkStep).min(1),
+  /** true なら、Gemini の キーが 無い ときは 出さずに 先へ 進む（書く 形だけで 進める 練習。朝礼の 報告）。 */
+  optional: z.boolean().optional(),
   /** さいごに 相手が 言う 文。 */
   closing: learnerText.optional(),
 });

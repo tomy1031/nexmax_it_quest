@@ -625,6 +625,22 @@
       "kind": "work"
     },
     {
+      "id": "mitsumori",
+      "word": "見積もり",
+      "icon": "⏱️",
+      "easy": "仕事に 何時間 かかるかを、始める 前に 考える ことです。",
+      "en": "estimate (how long a task will take)",
+      "kind": "work"
+    },
+    {
+      "id": "hourensou",
+      "word": "報連相",
+      "icon": "📣",
+      "easy": "報告・連絡・相談です。早く 伝える ことが 大事です。",
+      "en": "ho-ren-so: report, inform, consult (tell your team early)",
+      "kind": "work"
+    },
+    {
       "id": "haizoku",
       "word": "配属",
       "icon": "🧩",

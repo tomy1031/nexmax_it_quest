@@ -58,7 +58,7 @@ describe("コンビニで 昼ご飯（content/stages/konbini.json）", () => {
 
   it("レジの 会話は、袋と はらい方の 2つを 聞く", () => {
     const talk = talksJson.talks.find((x) => x.id === "konbini-register")!;
-    expect(talk.steps.map((s) => s.ask)).toEqual([
+    expect(talk.steps.map((s) => ("ask" in s ? s.ask : undefined))).toEqual([
       "袋は いりますか。",
       "お支払いは どう しますか。",
     ]);
