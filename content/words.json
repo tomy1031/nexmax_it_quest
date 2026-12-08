@@ -6,7 +6,7 @@
       "word": "入社式",
       "icon": "🎉",
       "img": "nyushashiki.webp",
-      "easy": "新しい 人が 会社に 入る 日の 会です。",
+      "easy": "新しい 人が 会社に 入る ときの 会です。",
       "en": "company entrance ceremony",
       "kind": "work"
     },
@@ -620,7 +620,7 @@
       "id": "noki",
       "word": "納期",
       "icon": "⏰",
-      "easy": "「この 日までに 作って、わたします」の 日です。",
+      "easy": "作った ものを お客さまに わたす 日付です。",
       "en": "delivery deadline",
       "kind": "work"
     },
@@ -637,7 +637,7 @@
       "word": "受託開発",
       "icon": "🛠️",
       "img": "jutakukaihatsu.webp",
-      "easy": "お客さまに たのまれた ものを 作る 仕事です。",
+      "easy": "お客さまが たのんだ ものを 作る 仕事です。",
       "en": "contract development",
       "kind": "it"
     },
@@ -743,7 +743,7 @@
       "id": "yoyaku",
       "word": "予約",
       "icon": "📅",
-      "easy": "先に「この 日に 行きます」と 決める ことです。",
+      "easy": "行く 日付と 時間を、先に 決める ことです。",
       "en": "reservation / booking",
       "kind": "work"
     },
@@ -940,7 +940,7 @@
       "id": "shuryobi",
       "word": "終了日",
       "icon": "⏹️",
-      "easy": "終わる 日です。",
+      "easy": "終わる 日付です。",
       "en": "end date",
       "kind": "it"
     },
@@ -948,7 +948,7 @@
       "id": "kaishibi",
       "word": "開始日",
       "icon": "▶️",
-      "easy": "始まる 日です。",
+      "easy": "始まる 日付です。",
       "en": "start date",
       "kind": "it"
     },
