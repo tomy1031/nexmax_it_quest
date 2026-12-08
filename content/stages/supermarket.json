@@ -1,0 +1,710 @@
+{
+  "id": "supermarket",
+  "title": "日本の 生活：日曜日の スーパー",
+  "subtitle": "休みに、1週間の 食べ物を 買います。",
+  "day": "04-12",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "値段を 読む"
+    },
+    {
+      "no": 2,
+      "title": "さがす"
+    },
+    {
+      "no": 3,
+      "title": "レジ"
+    }
+  ],
+  "words": [
+    {
+      "word": "スーパー",
+      "en": "supermarket"
+    },
+    {
+      "word": "税込",
+      "en": "tax included"
+    },
+    {
+      "word": "半額",
+      "en": "half price"
+    },
+    {
+      "word": "セルフレジ",
+      "en": "self-checkout"
+    },
+    {
+      "word": "ポイントカード",
+      "en": "loyalty point card"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-price",
+      "chapter": 1,
+      "title": "値段の 札を 読む",
+      "scene": "supermarket",
+      "spawn": "door",
+      "words": ["supermarket", "kago", "nedan", "zeikomi", "zeinuki"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は 日曜日です。仕事は 休みです。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "1週間の 食べ物を 買いに 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "ここは 寮の 近くの スーパーです。"
+        },
+        {
+          "t": "tip",
+          "id": "supermarket"
+        },
+        {
+          "t": "todo-add",
+          "id": "buy-meat",
+          "text": "とり肉を 買う"
+        },
+        {
+          "t": "todo-add",
+          "id": "buy-yogurt",
+          "text": "ヨーグルトを 2こ 買う"
+        },
+        {
+          "t": "todo-add",
+          "id": "buy-eggs",
+          "text": "卵を 買う"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "買う 物の リストを 作りました。"
+        },
+        {
+          "t": "objective",
+          "text": "入口で かごを 取ろう",
+          "target": "kago",
+          "arrow": true,
+          "hints": ["入口の 赤い かごを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kago"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "basket"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "かごに 入れて、最後に レジで はらいます。"
+        },
+        {
+          "t": "objective",
+          "text": "肉の 売り場へ 行こう",
+          "target": "meat",
+          "arrow": true,
+          "hints": ["左の かべの ケースです。", "上に「肉」と 書いて あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:meat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "meat"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "値段の 札を 読みましょう。"
+        },
+        {
+          "t": "choice",
+          "prompt": "「100g 198円」は、どんな 意味ですか。",
+          "options": [
+            {
+              "text": "1パックが 198円です。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。198円は、100gの 値段です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "札の「100g」を よく 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "198gで 100円です。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。「g」の 前の 数が 重さです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "もう一度 札を 読みましょう。"
+                }
+              ]
+            },
+            {
+              "text": "100gで 198円です。",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "この パックは 300gです。594円です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "山田さんは、1パック 198円だと 思いました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "レジで 594円でした。びっくりです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "add-meat"
+        },
+        {
+          "t": "todo-done",
+          "id": "buy-meat"
+        },
+        {
+          "t": "objective",
+          "text": "ヨーグルトの たなへ 行こう",
+          "target": "yogurt",
+          "arrow": true,
+          "hints": ["おくの ケースです。", "「牛乳・ヨーグルト」の 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:yogurt"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "yogurt"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「2こで 300円」と 書いて あります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「税抜」と「税込」も 読みましょう。"
+        },
+        {
+          "t": "choice",
+          "prompt": "ヨーグルトを 2こ 買います。レジで いくら はらいますか。",
+          "options": [
+            {
+              "text": "300円",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。300円は 税抜の 値段です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "レジでは 税込の 値段を はらいます。"
+                }
+              ]
+            },
+            {
+              "text": "160円",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。160円は 1この 値段です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "2こ 買う ときの 値段を 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "324円",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "zeikomi"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "add-yogurt"
+        },
+        {
+          "t": "todo-done",
+          "id": "buy-yogurt"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "値段の 札が 読めましたね。"
+        }
+      ]
+    },
+    {
+      "id": "s02-find",
+      "chapter": 2,
+      "title": "卵を さがす・半額の シール",
+      "scene": "supermarket",
+      "spawn": "aisle",
+      "words": ["tamago", "yugata", "hangaku", "waribiki"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "卵が 見つかりません。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "店員さんに 聞きましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "店員さんに 話しかけよう",
+          "target": "stock-clerk",
+          "arrow": true,
+          "hints": ["たなに 商品を 入れて いる 店員さんを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:stock-clerk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "stock-clerk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "自分の 声で 聞いて みましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "super-ask"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "卵を 取ろう",
+          "target": "eggs",
+          "arrow": true,
+          "hints": ["おくの 右の たなです。", "「卵」の 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:eggs"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "eggs"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "10こで 248円です。税込です。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "add-eggs"
+        },
+        {
+          "t": "todo-done",
+          "id": "buy-eggs"
+        },
+        {
+          "t": "fx",
+          "id": "evening"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あ、外が 暗く なりました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "もう 夕方ですね。"
+        },
+        {
+          "t": "fx",
+          "id": "stickers"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "今から、お弁当が 安く なります！"
+        },
+        {
+          "t": "objective",
+          "text": "お弁当の 売り場を 見よう",
+          "target": "deli",
+          "arrow": true,
+          "hints": ["右の かべの ケースです。", "「お弁当・おそうざい」の 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:deli"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "deli"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "お弁当に シールが はって あります。"
+        },
+        {
+          "t": "choice",
+          "prompt": "「半額」の お弁当は、いくらですか。",
+          "options": [
+            {
+              "text": "498円",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。「半額」は、値段の 半分です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "498円の 半分は いくらですか。"
+                }
+              ]
+            },
+            {
+              "text": "398円",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。398円は「2割引」の 値段です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "黄色い シールの 字を 読みましょう。"
+                }
+              ]
+            },
+            {
+              "text": "249円",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "waribiki"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "晩ご飯は、この お弁当に します。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "add-bento"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "安く 買えましたね。レジへ 行きましょう。"
+        }
+      ]
+    },
+    {
+      "id": "s03-register",
+      "chapter": 3,
+      "title": "レジで はらう・袋に 入れる",
+      "scene": "supermarket",
+      "spawn": "registers",
+      "words": ["self-regi", "point-card", "genkin", "fukuro", "sacker"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は 現金だけ 持って います。"
+        },
+        {
+          "t": "focus",
+          "target": "signs"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "レジの 上の 札を 読みましょう。"
+        },
+        {
+          "t": "choice",
+          "prompt": "現金で はらいます。どの レジに 行きますか。",
+          "options": [
+            {
+              "text": "「セルフレジ」の レジ",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。ここは カードだけ 使えます。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "札の 下の 字を 読みましょう。"
+                }
+              ]
+            },
+            {
+              "text": "「現金・カード」の レジ",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "self-regi"
+        },
+        {
+          "t": "objective",
+          "text": "店員さんの レジへ 行こう",
+          "target": "cashier",
+          "arrow": true,
+          "hints": ["「現金・カード」の 札の 下です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:cashier"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "on-counter"
+        },
+        {
+          "t": "focus",
+          "target": "cashier"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "いらっしゃいませ。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "super-register"
+        },
+        {
+          "t": "tip",
+          "id": "point-card"
+        },
+        {
+          "t": "fx",
+          "id": "register-total"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "1,415円です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい。現金で お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ありがとうございました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "paid"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "スーパーでは、自分で 袋に 入れます。"
+        },
+        {
+          "t": "objective",
+          "text": "サッカー台で 袋に 入れよう",
+          "target": "sacker",
+          "arrow": true,
+          "hints": ["窓の 近くの 長い 台です。", "ほかの 人も 袋に 入れて います。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:sacker"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "pack"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "重い 物は 下、卵は 上に 入れます。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "持って きた 袋に 全部 入りました。"
+        },
+        {
+          "t": "objective",
+          "text": "店を 出よう",
+          "target": "door-out",
+          "arrow": true,
+          "hints": ["出口の ドアを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door-out"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "1週間の 食べ物が 買えました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "休みの 買い物も、日本語の 練習です。"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

@@ -65,6 +65,7 @@ export const sceneId = z.enum([
   "sample-shop",
   "izakaya",
   "konbini",
+  "supermarket",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 

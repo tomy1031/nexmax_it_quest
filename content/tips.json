@@ -398,6 +398,51 @@
       "pose": "guide"
     },
     {
+      "id": "supermarket",
+      "title": "スーパーは 食べ物が 安い 店です",
+      "text": "スーパーは、肉・魚・野菜・卵など、毎日の 食べ物を 売る 店です。コンビニより 安い 物が 多いです。",
+      "more": "1週間 分を まとめて 買う 人も 多いです。入口で かごを 取って、買う 物を 入れます。",
+      "en": "A supermarket sells everyday food such as meat, fish, vegetables and eggs. Many things are cheaper than at a convenience store. Many people buy food for a whole week at once. Take a basket at the entrance and put what you buy in it.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "zeikomi",
+      "title": "「税込」と「税抜」",
+      "text": "「税込」は、税金が 入った 値段です。「税抜」は、税金が 入って いない 値段です。",
+      "more": "レジで はらうのは、税込の 値段です。札に 2つの 値段が 書いて ある ことも あります。",
+      "en": "Zeikomi is the price with tax included. Zeinuki is the price before tax. At the register you pay the tax-included price. Some price tags show both prices.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "waribiki",
+      "title": "「半額」と「割引」",
+      "text": "「半額」は、値段の 半分です。「2割引」は、値段が 20% 安く なります。",
+      "more": "「3割引」は 30%、「5割引」は 50%です。5割引と 半額は 同じです。",
+      "en": "Hangaku means half price. Ni-wari-biki means 20% off. San-wari-biki is 30% off, and go-wari-biki (50% off) is the same as half price.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "self-regi",
+      "title": "セルフレジ",
+      "text": "セルフレジでは、自分で 商品の バーコードを 読んで、お金を はらいます。",
+      "more": "カードだけ 使える セルフレジも あります。上の 札を 読んでから ならびましょう。",
+      "en": "At a self-checkout you scan the barcodes yourself and pay. Some self-checkouts take cards only, so read the sign above before you line up.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "point-card",
+      "title": "「ポイントカードは ありますか」",
+      "text": "レジで よく 聞かれます。カードが ない ときは「いいえ、ありません。」と 答えます。",
+      "more": "カードを 作ると、買い物を する たびに ポイントが たまります。",
+      "en": "Cashiers often ask if you have the store's point card. If you do not, answer 'Iie, arimasen.' With a card, you collect points every time you shop.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "atatame",
       "title": "「温めますか」と 聞かれます",
       "text": "お弁当を 買うと、店員さんが「温めますか」と 聞きます。「はい、お願いします」か「いいえ、大丈夫です」と 答えます。",
