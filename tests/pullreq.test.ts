@@ -4,7 +4,7 @@ import stage2Json from "../content/stages/stage2.json";
 import tipsJson from "../content/tips.json";
 import wordsJson from "../content/words.json";
 import { pullreqsFile, stageFile } from "../src/content/schema";
-import { judgePullLine } from "../src/lib/pullreqs";
+import { judgePullLine, judgeReviewRule } from "../src/lib/pullreqs";
 import { judgeTicketComment } from "../src/lib/tickets";
 
 const pulls = pullreqsFile.parse(pullreqsJson).pulls;
@@ -81,5 +81,37 @@ describe("プルリクエスト（アプリの 中の プルリクエストの �
     expect(judgeTicketComment("問題 ありません。", k)).toBe(false);
     expect(judgeTicketComment("はい", k)).toBe(false);
     expect(judgeTicketComment("ok", k)).toBe(false);
+  });
+});
+
+describe("プルリクエストの 行の 質問（レビューの コメント）", () => {
+  const fix = pull("stage2-fix");
+  const replies = fix.review!.replies;
+  it("ていねいな 質問は 合格。返事は 質問に 合う もの", () => {
+    const r = judgeReviewRule("ここは なぜ 変えましたか。", replies);
+    expect(r).toMatchObject({ polite: true, question: true, passed: true, reply: "why" });
+    expect(judgeReviewRule("テストは しましたか？", replies).reply).toBe("test");
+    expect(judgeReviewRule("renderAll は 何を しますか。", replies).reply).toBe("what");
+    expect(judgeReviewRule("どうしてですか。", replies).passed).toBe(true);
+    // ことばが 合わない ときは 1つ目の 返事
+    expect(judgeReviewRule("これで いいですか。", replies).reply).toBe(replies[0]!.id);
+  });
+  it("ていねいで ない・質問の 形で ない・短すぎる 文は 不合格", () => {
+    expect(judgeReviewRule("なぜ 変えた？", replies)).toMatchObject({
+      polite: false,
+      question: true,
+      passed: false,
+    });
+    expect(judgeReviewRule("ここを 変えました。", replies)).toMatchObject({
+      polite: true,
+      question: false,
+      passed: false,
+    });
+    expect(judgeReviewRule("なぜか", replies).passed).toBe(false);
+  });
+  it("直した バグの 画面が ある。返事の id が 重ならない", () => {
+    expect(fix.task).toBe("food");
+    expect(replies.length).toBeGreaterThan(0);
+    expect(new Set(replies.map((r) => r.id)).size).toBe(replies.length);
   });
 });
