@@ -47,8 +47,9 @@ const TABLE: Rect = { minX: -0.5, maxX: 0.5, minZ: -1.1, maxZ: -0.1 };
 const TABLE_Z = -0.6;
 const HENDY_SEAT = { pos: [-1.0, 0, TABLE_Z] as V3, yaw: Math.PI / 2 };
 const MY_SEAT = { pos: [1.0, 0, TABLE_Z] as V3, yaw: -Math.PI / 2 };
-// 入口から 入って すぐ 前に 立つ。テーブルでは、ネクマックスと 重ならない おくの 側に 立つ
-const WAITER_DOOR: V3 = [2.3, 0, 0.3];
+// 入口から 入って すぐ 前に 立つ（自分の 頭に かくれない ように、少し 右の おく）。
+// テーブルでは、ネクマックスと 重ならない おくの 側に 立つ
+const WAITER_DOOR: V3 = [2.9, 0, 0.1];
 const WAITER_TABLE: V3 = [0, 0, -1.75];
 const REGISTER: V3 = [-2.9, 0, 2.5];
 /** おくの かべの はり紙（メニューの 札の 右）。押すと ことばの カードが 出る（word = content/words.json の id）。 */
@@ -88,15 +89,16 @@ function useWaiting(id: string): boolean {
 export function RestaurantScene() {
   useSceneLayout({
     anchors: {
-      // カメラが かべの 外に 出ない ように、入口から 少し 入った 所から 始める
-      door: { pos: [2.3, 0, 2.0], yaw: Math.PI },
+      // 入口から 少し 入った 所から 始める（入口の すぐ 前だと、カメラが 手前の かべに 当たって
+      // 上から 見下ろす 形に なる。居酒屋・サンプルの 店・コンビニと 同じ 直し方）
+      door: { pos: [2.3, 0, 1.2], yaw: Math.PI },
       "my-seat": { pos: MY_SEAT.pos, yaw: MY_SEAT.yaw },
       "my-seat-stand": { pos: [1.7, 0, TABLE_Z], yaw: -Math.PI / 2 },
     },
     walk: WALK,
     blocks: BLOCKS,
     shots: {
-      waiter: { pos: [1.5, 1.45, 2.4], look: [2.3, 1.0, 0.3], fov: 50 },
+      waiter: { pos: [1.9, 1.45, 2.2], look: [2.9, 1.0, 0.1], fov: 50 },
       hendy: { pos: [0.9, 1.3, 0.4], look: [-1.0, 0.8, TABLE_Z], fov: 50 },
       "talk-view": { pos: [0.6, 1.7, 2.2], look: [-0.4, 0.9, -0.8], fov: 55 },
     },

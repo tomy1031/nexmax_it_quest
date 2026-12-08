@@ -22,8 +22,10 @@ export function GlossText({
 }) {
   const segments = useRubySegments(text, extra);
   const groups = useMemo(() => groupRuby(text, segments), [text, segments]);
+  // 分かち書きの 空白の 所だけで 折る（「困っ／て」の ように 言葉の 途中で 折れない）。
+  // 空白の 無い 長い 文（学生が 打った 文 など）が 枠から はみ出す ときだけ、どこででも 折る
   return (
-    <span className={className}>
+    <span className={`[overflow-wrap:anywhere] break-keep ${className ?? ""}`}>
       {groups.map((g, i) =>
         g.wordId ? (
           <GlossWord key={i} id={g.wordId}>

@@ -27,9 +27,9 @@ describe("虫食い（preOpen）", () => {
     const s = startListening(hendy);
     const t = transcriptOf(hendy);
     const starts = lineStarts(hendy.script.map((l) => l.text));
-    // 3行目「1つ目は、あいさつです。」: です は 見え、あいさつ は かくれる
-    const line = hendy.script[2]!.text;
-    const at = starts[2]!;
+    // 4行目「1つ目は、あいさつです。」: です は 見え、あいさつ は かくれる
+    const line = hendy.script[3]!.text;
+    const at = starts[3]!;
     const desu = line.indexOf("です");
     expect(s.revealed.has(at + desu)).toBe(true);
     expect(s.revealed.has(at + line.indexOf("あいさつ"))).toBe(false);
