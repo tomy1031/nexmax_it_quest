@@ -2,12 +2,36 @@ import { useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { fill, t } from "@/lib/t";
-import { judgeTicketComment, TICKET_BOARDS } from "@/lib/tickets";
+import {
+  fixedIssueNo,
+  judgeTicketComment,
+  myIssueTitle,
+  TICKET_BOARDS,
+  useMyIssues,
+  type IssueDraft,
+} from "@/lib/tickets";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
 
 type Phase = "open" | "comment" | "close" | "done";
 type Comment = { who: string; text: string };
+type View = {
+  no: number;
+  title: string;
+  state: string;
+  label: string;
+  mine?: boolean;
+  /** 学生が 報告書から 作った イシューの 本文（4つの 欄）。 */
+  body?: IssueDraft;
+  comments: Comment[];
+};
+
+const BODY_ROWS = [
+  ["tester.fieldWhere", "where"],
+  ["tester.fieldAction", "action"],
+  ["tester.fieldActual", "actual"],
+  ["tester.fieldExpected", "expected"],
+] as const;
 
 const LABEL_COLOR: Record<string, string> = {
   bug: "bg-[#b3261e]",
@@ -33,16 +57,41 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
   const [closed, setClosed] = useState(false);
   const [miss, setMiss] = useState(false);
 
-  const issue = board.issues.find((i) => i.no === openNo) ?? null;
-  const isGoal = issue?.no === board.goal;
-  const stateOf = (no: number, state: string) => (no === board.goal && closed ? "closed" : state);
+  // 学生が テストの 報告書から 作った イシュー（docs/design/09_チケットと朝礼.md §2-3）。
+  // 作って いない（途中の 場面から 始めた）ときは、データの イシューの まま。
+  const myIssues = useMyIssues((s) => s.issues);
+  const own = board.own && myIssues.length > 0 ? board.own : null;
+  const goal = own ? (fixedIssueNo(myIssues, own.task, board.goal) ?? board.goal) : board.goal;
+  const issues: View[] = own
+    ? [
+        ...board.issues.filter((i) => i.no !== board.goal),
+        ...myIssues.map((m, n): View => {
+          const no = board.goal + n;
+          const data = board.issues.find((i) => i.no === board.goal);
+          return {
+            no,
+            title: myIssueTitle(m),
+            state: "open",
+            label: "bug",
+            mine: true,
+            body: m.draft,
+            comments:
+              no === goal ? (data?.comments ?? []).filter((c) => c.who !== "me") : [own.wait],
+          };
+        }),
+      ]
+    : board.issues;
+
+  const issue = issues.find((i) => i.no === openNo) ?? null;
+  const isGoal = issue?.no === goal;
+  const stateOf = (no: number, state: string) => (no === goal && closed ? "closed" : state);
   const name = (who: string) =>
     who === "me" ? vars.nickname : t(`speaker.${who}` as Parameters<typeof t>[0]);
 
   const open = (no: number) => {
     playSfx("click");
     setOpenNo(no);
-    if (no === board.goal && phase === "open") setPhase("comment");
+    if (no === goal && phase === "open") setPhase("comment");
   };
   const send = () => {
     if (!judgeTicketComment(text, board.comment.keywords)) {
@@ -64,7 +113,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
 
   const lead =
     phase === "open"
-      ? t("ticket.lead.open", { no: board.goal })
+      ? t("ticket.lead.open", { no: goal })
       : phase === "comment"
         ? board.comment.ask
         : phase === "close"
@@ -97,7 +146,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
         <span className="border-b-[3px] border-[#fd8c73] px-3 py-2 font-extrabold">
           Issues{" "}
           <span className="rounded-full bg-[#d0d7de] px-2 text-sm">
-            {board.issues.filter((i) => stateOf(i.no, i.state) === "open").length}
+            {issues.filter((i) => stateOf(i.no, i.state) === "open").length}
           </span>
         </span>
         <span className="px-3 py-2 text-[#57606a]">Pull requests</span>
@@ -118,16 +167,17 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             className="overflow-hidden rounded-xl border border-[#d0d7de]"
             data-testid="ticket-list"
           >
-            {board.issues.map((i) => {
+            {issues.map((i) => {
               const st = stateOf(i.no, i.state);
               return (
                 <li key={i.no} className="border-b border-[#d0d7de] last:border-b-0">
                   <button
                     type="button"
-                    className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left transition hover:bg-[#f6f8fa] ${i.no === board.goal && phase === "open" ? "bg-[#fff8dc]" : ""}`}
+                    className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left transition hover:bg-[#f6f8fa] ${i.no === goal && phase === "open" ? "bg-[#fff8dc]" : ""}`}
                     onClick={() => open(i.no)}
                     data-testid={`ticket-row-${i.no}`}
                     data-state={st}
+                    data-own={i.body ? "true" : undefined}
                   >
                     <StateDot state={st} />
                     <span className="text-xl leading-[2.1] font-extrabold">
@@ -144,7 +194,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                       </span>
                     )}
                     <span className="ml-auto text-base font-bold text-[#57606a]">
-                      #{i.no} 💬 {i.comments.length + (i.no === board.goal ? added.length : 0)}
+                      #{i.no} 💬 {i.comments.length + (i.no === goal ? added.length : 0)}
                     </span>
                   </button>
                 </li>
@@ -168,6 +218,31 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             <p className="flex items-center gap-2 border-b border-[#d0d7de] pb-3">
               <StateBadge state={stateOf(issue.no, issue.state)} />
             </p>
+            {issue.body && (
+              <div className="flex items-start gap-3" data-testid="ticket-body">
+                <Avatar who="me" />
+                <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[#d0d7de]">
+                  <p className="border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base leading-[2.2] font-extrabold">
+                    <RubyText text={vars.nickname} />{" "}
+                    <span className="inline-block rounded-full bg-[#8f6626] px-2.5 pt-1 text-sm leading-[2] text-white">
+                      <RubyText text={t("issue.mine")} />
+                    </span>
+                  </p>
+                  <dl className="flex flex-col gap-1 px-3 py-2">
+                    {BODY_ROWS.map(([key, field]) => (
+                      <div key={field}>
+                        <dt className="text-base font-extrabold text-[#57606a]">
+                          ### <RubyText text={t(key)} />
+                        </dt>
+                        <dd className="text-xl leading-[2.1] font-bold break-words">
+                          <RubyText text={issue.body![field].trim()} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+            )}
             <ol className="flex flex-col gap-3">
               {[...issue.comments, ...(isGoal ? added : [])].map((c, n) => (
                 <li key={n} className="flex items-start gap-3" data-testid="ticket-comment-item">
@@ -194,8 +269,11 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             </ol>
 
             {!isGoal && (
-              <p className="rounded-xl bg-[#f6f8fa] px-3 py-2 text-lg leading-[2] font-bold">
-                <RubyText text={t("ticket.notMine")} />
+              <p
+                className="rounded-xl bg-[#f6f8fa] px-3 py-2 text-lg leading-[2] font-bold"
+                data-testid="ticket-not-goal"
+              >
+                <RubyText text={t(issue.body ? "issue.later" : "ticket.notMine")} />
               </p>
             )}
 

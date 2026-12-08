@@ -254,6 +254,15 @@
       "pose": "guide"
     },
     {
+      "id": "nippo",
+      "title": "日報は 1日の おわりの 報告です",
+      "text": "今日 した こと、分かった こと、明日 する ことを 書きます。",
+      "more": "毎日 同じ 形で 短く 書きます。上の 人は、日報を 読んで、みんなの 仕事が 分かります。明日の 朝礼でも 使えます。",
+      "en": "A daily report (nippo) is a short report you write at the end of each working day: what you did today, what you learned, and what you will do tomorrow. Your team leader reads it to follow everyone's work.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "chorei",
       "title": "朝礼は 朝の 短い ミーティングです",
       "text": "朝、チームで 集まって、今日 する ことを 話します。",

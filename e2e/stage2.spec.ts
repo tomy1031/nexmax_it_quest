@@ -14,7 +14,11 @@ const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unkn
  *     → バグ報告 採点 失敗→やり直し→合格
  *   2回目（login）: タイミング豆知識は 出ない → ヘンディさん いそがしい → 声かけ合格 → 「5分待ってください」
  *     → 「5分待つ」暗転 → 必ず 話しかけOK → 声かけ合格 → バグ報告 合格
- *   3回目（notice）: いきなり 話しかけOK → 声かけ合格 → バグ報告 合格 → テスターの 仕事を おわる → 修了証
+ *   3回目（notice）: いきなり 話しかけOK → 声かけ合格 → バグ報告 合格 → テスターの 仕事を おわる
+ *   報告書の 4つの 欄は、そのまま イシュー（#12〜#14）に なる（B1）
+ *   プルリクエスト（#15）: 読む 確認 → 行を 選んで 質問（ていねいで ない → 不合格 → 合格・ヘンディさんの 返事。B3）→ Approve
+ *   イシュー: 自分が 作った イシューが 一覧に 出る → #12 に コメントして 閉じる
+ *   夕方の 日報（B4）: 明日 する ことが 無い → 不合格 → 書き足して 合格 → 修了証
  */
 
 const SHOTS = "e2e-screens";
@@ -280,7 +284,8 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
   let checkedNoFacePhoto = false;
   const words = newWordsLog();
   let ranTester = false;
-  const deadline = Date.now() + 5 * 60 * 1000;
+  // 重い 機械（ほかの テストと 同時に 動く とき）では 5分を こえる ので、長めに とる（1本の 持ち時間は 22分）
+  const deadline = Date.now() + 15 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -336,6 +341,11 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.getByTestId("bug-input-action").fill("商品をカートに入れて＋を押しました");
         await page.getByTestId("bug-input-actual").fill("合計の金額が変わりませんでした");
         await page.getByTestId("bug-input-expected").fill("合計の金額も変わるはずです");
+        // 4つの 欄が、そのまま イシューの 本文に なる（B1。docs/design/09_チケットと朝礼.md §2-3）
+        const preview = page.getByTestId("issue-preview");
+        await expect(preview).toHaveAttribute("data-no", "12");
+        await expect(preview).toContainText("New issue");
+        expect(await plainText(page, "issue-preview")).toContain("合計の金額が変わりませんでした");
         await page.screenshot({ path: `${SHOTS}/s2-tester-desk.png` });
         await page.getByTestId("bug-go-report").click();
 
@@ -343,6 +353,7 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await expect(page.getByTestId("tester-timing-tip")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/s2-tester-timing-tip.png` });
         await page.getByTestId("tester-timing-tip-ok").click();
+        await expect(page.getByTestId("tester-issue-made")).toHaveAttribute("data-no", "12");
 
         // ヘンディさん 電話中 → クリックすると 注意 → 「待つ」→ 話し中 → 「待つ」→ OK
         await expect(page.getByTestId("tester-timing-bar")).toHaveAttribute(
@@ -410,7 +421,9 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.getByTestId("bug-input-action").fill("パスワードを表示を押しました");
         await page.getByTestId("bug-input-actual").fill("ログインしてしまいました");
         await page.getByTestId("bug-input-expected").fill("パスワードが表示されるはずです");
+        await expect(page.getByTestId("issue-preview")).toHaveAttribute("data-no", "13");
         await page.getByTestId("bug-go-report").click();
+        await expect(page.getByTestId("tester-issue-made")).toHaveAttribute("data-no", "13");
 
         // 2回目は タイミング豆知識は 出ず、直接 busy の タイミングバーへ
         await expect(page.getByTestId("tester-timing-tip")).toHaveCount(0);
@@ -466,13 +479,31 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         continue;
       }
       if (p.panel.id === "wrap-report") {
-        // 章の おわりの 報告: 1文で 報告する
+        // 夕方の 日報（B4。docs/design/06_報告と復習.md）: 朝礼の 報告と 同じ 画面。選ぶ 画面は 出ず、3つの 欄から。
+        // 明日 する ことを 書かずに 送る → 不合格（✕）→ 書き足して 合格（キーが 無いので きまり）
+        expect(p.panel.mode).toBe("stage2-nippo");
         await expect(page.getByTestId("wrap-report")).toBeVisible();
-        await page.getByTestId("wrap-choose-one").click();
-        await page.getByTestId("wrap-one-input").fill("バグを 報告しました。");
+        await expect(page.getByTestId("wrap-choose-one")).toHaveCount(0);
+        await expect(page.getByTestId("wrap-three-input-next")).toBeVisible();
+        await page
+          .getByTestId("wrap-three-input-result")
+          .fill("今日は テストで バグを 見つけました。");
+        await page
+          .getByTestId("wrap-three-input-reason")
+          .fill("バグの 報告の 書き方が 分かりました。");
+        await page.getByTestId("wrap-send").click();
+        await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "false");
+        await expect(page.getByTestId("wrap-item-next")).toHaveAttribute("data-status", "missing");
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/s2-nippo-1-fail.png` });
+        await page
+          .getByTestId("wrap-three-input-next")
+          .fill("明日は お客さまと ミーティングを します。");
         await page.getByTestId("wrap-send").click();
         await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
-        await page.screenshot({ path: `${SHOTS}/s2-wrap-report-pass.png` });
+        await expect(page.getByTestId("wrap-reply")).toContainText("よろしく");
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/s2-nippo-2-pass.png` });
         await page.getByTestId("wrap-next").click();
         continue;
       }
@@ -490,7 +521,30 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await expect(pr).toHaveAttribute("data-step", "1");
         await page.getByTestId("pr-line-9").click();
         await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
+        // 学生が 作った イシュー（#12 フード注文・#13・#14）の あとの 番号。直すのは #12
+        await expect(page.getByTestId("pr-no")).toHaveText("#15");
+        await expect(page.getByTestId("pr-issue")).toContainText("#12");
+        // 行を 選んで、ヘンディさんに 質問を 書く（B3）
+        await expect(pr).toHaveAttribute("data-phase", "review");
+        await expect(page.getByTestId("pr-review-how")).toBeVisible();
+        await page.getByTestId("pr-line-1").click();
+        await expect(page.getByTestId("pr-review-pick-miss")).toBeVisible();
+        await expect(page.getByTestId("pr-review-box")).toHaveCount(0);
+        await page.getByTestId("pr-line-4").click();
+        await expect(page.getByTestId("pr-review-box")).toBeVisible();
+        await page.getByTestId("pr-review-input").fill("なぜ 変えた？");
+        await page.getByTestId("pr-review-send").click();
+        const rvMiss = page.getByTestId("pr-review-miss");
+        await expect(rvMiss).toHaveAttribute("data-polite", "false");
+        await expect(rvMiss).toHaveAttribute("data-question", "true");
+        await page.screenshot({ path: `${SHOTS}/s2-pullreq-review-1-miss.png` });
+        await page.getByTestId("pr-review-input").fill("ここは なぜ 変えましたか。");
+        await page.getByTestId("pr-review-send").click();
+        await expect(page.getByTestId("pr-review-reply")).toContainText("renderAll()");
+        await expect(page.getByTestId("pr-review-ok")).toBeVisible();
         await expect(pr).toHaveAttribute("data-phase", "comment");
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/s2-pullreq-review-2-reply.png` });
         await page.getByTestId("pr-input").fill("はい");
         await page.getByTestId("pr-send").click();
         await expect(page.getByTestId("pr-miss")).toBeVisible();
@@ -507,10 +561,22 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         // チケット（イシュー）: ほかの 人の イシューも 読める → 自分の イシューで コメント → 閉じる
         await expect(page.getByTestId("tickets")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/s2-tickets-01-list.png` });
+        // 学生が 作った イシュー（#12〜#14）が 一覧に 出る。#12（フード注文）が 直した バグ
+        for (const no of [12, 13, 14])
+          await expect(page.getByTestId(`ticket-row-${no}`)).toHaveAttribute("data-own", "true");
+        // ふりがな（rt）を のぞいた 字で 確かめる
+        expect(await plainText(page, "ticket-row-12")).toContain("合計の金額が変わりませんでした");
+        await page.getByTestId("ticket-row-13").click();
+        await expect(page.getByTestId("ticket-body")).toContainText("ログインしてしまいました");
+        await expect(page.getByTestId("ticket-not-goal")).toBeVisible();
+        await expect(page.getByTestId("ticket-input")).toHaveCount(0);
+        await page.screenshot({ path: `${SHOTS}/s2-tickets-01b-own.png` });
+        await page.getByTestId("ticket-back").click();
         await page.getByTestId("ticket-row-11").click();
         await expect(page.getByTestId("ticket-input")).toHaveCount(0);
         await page.getByTestId("ticket-back").click();
         await page.getByTestId("ticket-row-12").click();
+        expect(await plainText(page, "ticket-body")).toContain("合計の金額も変わるはずです");
         await page.getByTestId("ticket-input").fill("はい");
         await page.getByTestId("ticket-send").click();
         await expect(page.getByTestId("ticket-miss")).toBeVisible();

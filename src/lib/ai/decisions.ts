@@ -14,6 +14,12 @@
 import type { WrapReportData } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import {
+  judgeReviewRule,
+  reviewLongEnough,
+  type ReviewJudgeResult,
+  type ReviewReply,
+} from "@/lib/pullreqs";
+import {
   judgeWrapRule,
   wrapPassed,
   WRAP_ITEM_IDS,
@@ -76,6 +82,8 @@ export interface FakeDecisionScript {
   bugReport?: BugReportJudgeResult[];
   /** 章の おわりの 報告（3文）の 判定結果（順番に 消費される）。 */
   wrapReport?: WrapJudgeResult[];
+  /** プルリクエストの 行の 質問の 判定結果（順番に 消費される）。 */
+  reviewQuestion?: ReviewJudgeResult[];
 }
 
 declare global {
@@ -520,5 +528,79 @@ export async function judgeWrapReport(
     return { items, polite, passed: wrapPassed(items, polite), source: "ai" };
   } catch {
     return judgeWrapRule(texts, report);
+  }
+}
+
+// ── 4. プルリクエストの 行の 質問（レビューの コメント）の 判定（Gemini Decision 1） ─────────
+
+/**
+ * 学生が 行を 選んで 書いた 質問が、ていねいか・質問の 形かを 1回で 見る。
+ * いっしょに、どの 返事（replies の about）が 質問に 合うかも 選ぶ（ヘンディさんの 返事は 決まった 文）。
+ * キーが 無い・失敗した ときは 決まりの 判定（judgeReviewRule）に 切りかえる。
+ */
+export async function judgeReviewQuestion(
+  apiKey: string,
+  params: { text: string; code: string; replies: readonly ReviewReply[] },
+  fetchImpl: typeof fetch = fetch,
+): Promise<ReviewJudgeResult> {
+  if (isDevTools && typeof window !== "undefined" && window.__fakeDecision?.reviewQuestion) {
+    const next = window.__fakeDecision.reviewQuestion.shift();
+    if (next) return next;
+  }
+  const rule = judgeReviewRule(params.text, params.replies);
+  if (!apiKey.trim()) return rule;
+
+  const input = [
+    "The learner (JLPT N5-N4) is reviewing a pull request by their senior colleague Hendy.",
+    `They selected this line of code: ${params.code}`,
+    `They wrote this review comment in Japanese: ${params.text.trim()}`,
+  ].join("\n");
+  const criteria = Object.fromEntries(params.replies.map((r) => [r.id, r.about]));
+  try {
+    const res = await createDecision(
+      apiKey,
+      input,
+      {
+        polite: {
+          type: "noul",
+          instructions:
+            "Is the comment polite Japanese to a senior colleague (ends in desu / masu / mashita / deshou / kudasai, with or without ka)?",
+          criteria: {
+            true_description: "Polite.",
+            false_description: "Plain or casual form.",
+          },
+        },
+        question: {
+          type: "noul",
+          instructions:
+            "Is the comment a question to the author (for example, it ends in ka or ?)?",
+          criteria: {
+            true_description: "It is a question.",
+            false_description: "It is not a question.",
+          },
+        },
+        topic: {
+          type: "choice",
+          instructions: "Which answer fits what the learner asked?",
+          criteria,
+        },
+      },
+      fetchImpl,
+    );
+    const pol = res.answers.polite;
+    const que = res.answers.question;
+    const top = res.answers.topic;
+    // 短すぎる 文は AI の 答えに かかわらず 不合格（決まりと 同じ）
+    const long = reviewLongEnough(params.text);
+    const polite = long && pol?.type === "noul" && pol.noul >= 0.5;
+    const question = long && que?.type === "noul" && que.noul >= 0.5;
+    const reply =
+      top?.type === "choice" && params.replies.some((r) => r.id === top.choice)
+        ? top.choice
+        : rule.reply;
+    const ok = polite && question;
+    return { polite, question, passed: ok, reply, source: "ai" };
+  } catch {
+    return rule;
   }
 }

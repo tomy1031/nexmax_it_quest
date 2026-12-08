@@ -233,7 +233,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "報告した バグは、イシューに 入れました。"
+          "text": "イシューも 書いて くれましたね。"
         },
         {
           "t": "tip",
@@ -314,13 +314,23 @@
         },
         {
           "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "もう 夕方です。1日の 仕事が 終わります。"
+        },
+        {
+          "t": "say",
           "who": "hendy",
-          "text": "最後に、今日の 仕事を NMChatで 報告しましょう。"
+          "text": "最後に、日報を NMChatに 書きましょう。"
+        },
+        {
+          "t": "tip",
+          "id": "nippo"
         },
         {
           "t": "panel",
           "id": "wrap-report",
-          "mode": "stage2-day"
+          "mode": "stage2-nippo"
         },
         {
           "t": "say",

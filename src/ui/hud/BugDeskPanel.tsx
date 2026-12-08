@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { BugTask } from "@/content/schema";
-import { bugReportLine } from "@/lib/bug-report";
 import { t } from "@/lib/t";
+import { myIssueNo, myIssueTitle, OWN_BOARD, useMyIssues } from "@/lib/tickets";
 import type { BugReportDraft } from "@/stages/stage2/tester-store";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
@@ -300,15 +300,8 @@ export function BugDeskPanel({
               </span>
             </label>
 
-            {/* まとめた 文の プレビュー */}
-            <div className="rounded-xl border-2 border-[#e6d4b3] bg-white px-2.5 py-2 text-xs leading-relaxed font-bold sm:text-sm">
-              <p className="text-cocoa mb-0.5 text-xs font-extrabold">
-                <RubyText text={t("tester.previewLabel")} />
-              </p>
-              <p className="text-ink">
-                <RubyText text={bugReportLine(draft, "＿＿")} />
-              </p>
-            </div>
+            {/* イシューの プレビュー（4つの 欄が、そのまま イシューの 本文に なる。docs/design/09 §2-3） */}
+            <IssuePreview task={task} draft={draft} />
 
             <div className="mt-auto flex flex-col gap-1 pt-1">
               <button
@@ -318,7 +311,7 @@ export function BugDeskPanel({
                 onClick={onSubmitReport}
                 data-testid="bug-go-report"
               >
-                <RubyText text={t("tester.goReport")} />
+                <RubyText text={t("issue.submit")} />
               </button>
               {!filled && (
                 <p className="text-cocoa text-center text-xs font-bold">
@@ -329,6 +322,39 @@ export function BugDeskPanel({
           </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * GitHub の「New issue」の 形の プレビュー（番号・題・ラベル bug）。本文は 上の 4つの 欄（同じ 文が そのまま 入る）。
+ * 欄と ボタンが 1つの 画面に おさまる ように、小さく 出す。本文の 全部は チケットの 画面で 見られる。
+ */
+function IssuePreview({ task, draft }: { task: BugTask; draft: BugReportDraft }) {
+  const issues = useMyIssues((s) => s.issues);
+  const start = OWN_BOARD?.goal ?? 1;
+  const no = myIssueNo(issues, task.id, start) ?? start + issues.length;
+  return (
+    <div
+      className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white text-[#1f2328]"
+      data-testid="issue-preview"
+      data-no={no}
+    >
+      <p className="flex flex-wrap items-center gap-x-2 bg-[#24292f] px-2.5 py-0.5 text-xs leading-[2.2] font-extrabold text-white">
+        <span aria-hidden>🐙</span>
+        <span>{OWN_BOARD?.repo}</span>
+        <span>· New issue</span>
+        <span className="ml-auto">
+          <RubyText text={t("issue.lead")} />
+        </span>
+      </p>
+      <p className="flex flex-wrap items-center gap-x-2 px-2.5 py-0.5 text-sm leading-[2.2] font-extrabold">
+        <RubyText text={myIssueTitle({ screen: task.screen, draft })} />
+        <span className="font-bold text-[#57606a]">#{no}</span>
+        <span className="rounded-full bg-[#b3261e] px-2 text-xs leading-[1.6] font-extrabold text-white">
+          bug
+        </span>
+      </p>
     </div>
   );
 }

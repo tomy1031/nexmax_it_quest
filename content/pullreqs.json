@@ -1,5 +1,5 @@
 {
-  "$comment": "プルリクエスト（アプリの 中の GitHub の 形の 画面。docs/design/09_チケットと朝礼.md §2-2）。画面の 字（Pull requests・Open・Files changed・Approve・Merged）は 本物と 同じ 英語。題・説明・質問・コメントは やさしい 日本語。diff の コードは 英語の まま（日本語を 入れない）。diff は public/tools/bug_report/site1-food-order/app.html の バグ（数を 変えても 合計が 変わらない）を 直す 形。質問は、答えの 行を 押して 答える（読む 確認）。レビューの コメントは 学生が 自分で 書く（選択式に しない）。keywords は 判定に 使う（組ごとに どれか 1つ）。",
+  "$comment": "プルリクエスト（アプリの 中の GitHub の 形の 画面。docs/design/09_チケットと朝礼.md §2-2）。画面の 字（Pull requests・Open・Files changed・Approve・Merged）は 本物と 同じ 英語。題・説明・質問・コメントは やさしい 日本語。diff の コードは 英語の まま（日本語を 入れない）。diff は public/tools/bug_report/site1-food-order/app.html の バグ（数を 変えても 合計が 変わらない）を 直す 形。質問は、答えの 行を 押して 答える（読む 確認）。レビューの コメントは 学生が 自分で 書く（選択式に しない）。review は、行を 選んで 作った 人に 質問を 書く 所（ていねいか・質問の 形かで 判定。返事は 決まった 文）。task は 直した バグの 画面（学生が 作った イシューと つなぐ）。keywords は 判定に 使う（組ごとに どれか 1つ）。",
   "pulls": [
     {
       "id": "stage2-fix",
@@ -66,6 +66,31 @@
       "reply": {
         "who": "hendy",
         "text": "レビュー、ありがとう ございます。マージしました。"
+      },
+      "task": "food",
+      "review": {
+        "ask": "＋か −の 行を 押して、ヘンディさんに 質問を 書きましょう。",
+        "frame": "ここは なぜ 〜か。",
+        "replies": [
+          {
+            "id": "why",
+            "about": "Asks why this line was changed (the reason for the change).",
+            "keywords": ["なぜ", "どうして", "理由", "変え", "かえ"],
+            "text": "renderItems() は 合計を 計算しません。だから、renderAll() に 変えました。"
+          },
+          {
+            "id": "test",
+            "about": "Asks whether the change was tested or checked.",
+            "keywords": ["テスト", "てすと", "確認", "かくにん", "ためし"],
+            "text": "はい。数を 変えて、合計も 変わる ことを 確認しました。"
+          },
+          {
+            "id": "what",
+            "about": "Asks what this line or the function renderAll does.",
+            "keywords": ["何", "なに", "なん", "どんな", "renderAll"],
+            "text": "renderAll() は、リストを 作って、合計も 計算します。"
+          }
+        ]
       }
     }
   ]

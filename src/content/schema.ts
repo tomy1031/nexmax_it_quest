@@ -367,6 +367,12 @@ export const ticketBoard = z.object({
     miss: learnerText,
   }),
   reply: ticketComment,
+  /**
+   * 学生が テストの 報告書（4つの 欄）から 作った イシューを、一覧に 出す（docs/design/09_チケットと朝礼.md §2-3）。
+   * 番号は goal から 順に。task は ヘンディさんが 直した バグの 画面（その イシューが goal に なる）。
+   * wait は、まだ 直して いない 自分の イシューに 付く ヘンディさんの コメント。
+   */
+  own: z.object({ task: z.string().regex(/^[a-z0-9-]+$/), wait: ticketComment }).optional(),
 });
 export type TicketBoard = z.infer<typeof ticketBoard>;
 export const ticketsFile = z.object({
@@ -420,6 +426,32 @@ export const pullRequest = z.object({
     miss: learnerText,
   }),
   reply: ticketComment,
+  /** 直した バグの 画面（content/bug-tasks.json の id）。学生が 作った イシューと つなぐ。 */
+  task: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
+  /**
+   * 行を 選んで、作った 人に 質問する（レビューの コメント。§2-2）。学生が 自分で 書く（選択式に しない）。
+   * 判定は ていねいか・質問の 形か。replies は ヘンディさんの 決まった 返事（keywords が 合う もの。
+   * 合わなければ 1つ目）。about は AI に わたす 返事の 中身の 説明（英語。学生は 読まない）。
+   */
+  review: z
+    .object({
+      ask: learnerText,
+      frame: learnerText,
+      replies: z
+        .array(
+          z.object({
+            id: z.string().regex(/^[a-z0-9-]+$/),
+            about: z.string().min(1),
+            keywords: z.array(z.string().min(1)).min(1),
+            text: learnerText,
+          }),
+        )
+        .min(1),
+    })
+    .optional(),
 });
 export type PullRequest = z.infer<typeof pullRequest>;
 export const pullreqsFile = z.object({
