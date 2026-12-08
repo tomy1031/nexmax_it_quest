@@ -61,6 +61,7 @@ export function StageSelect() {
     cleared || unlockParam || Boolean(progressLunch?.cleared || progressLunch?.section);
   const lunchNew = lunchOpen && !progressLunch;
   const advCleared = useGame((s) => Boolean(s.stages["lunch-adv"]?.cleared));
+  const nomikaiAdvCleared = useGame((s) => Boolean(s.stages["nomikai-adv"]?.cleared));
   // 食品サンプルの 店（2日目の 昼）。ステージ2の 日の 話なので、ステージ2を クリアすると 開く
   const progressLunch2 = useGame((s) => s.stages.lunch2);
   const lunch2Open =
@@ -539,6 +540,30 @@ export function StageSelect() {
                   navigate(section ? `/stage/nomikai?from=${section}` : "/stage/nomikai")
                 }
               />
+            )}
+
+            {/* 飲み会の 上級（お酌・部長との 会話・割り勘。はじめから 選んで よい。docs/design/08 §3-1b） */}
+            {tab === "nomikai" && (
+              <button
+                type="button"
+                className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
+                disabled={!nomikaiOpen}
+                onClick={() => navigate("/stage/nomikai-adv")}
+                data-testid="nomikai-adv-start"
+              >
+                <span className="flex flex-col">
+                  <span className="text-ink text-lg font-extrabold">
+                    🔥 <RubyText text={t("life.adv")} />
+                    {nomikaiAdvCleared && " ✓"}
+                  </span>
+                  <span className="text-cocoa text-sm font-bold">
+                    <RubyText text={t("nomikai.advLead")} />
+                  </span>
+                </span>
+                <span aria-hidden className="text-2xl">
+                  ▶
+                </span>
+              </button>
             )}
 
             {/* コンビニで 昼ご飯（docs/design/08_ランチと飲み会.md §4） */}
