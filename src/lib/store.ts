@@ -261,6 +261,8 @@ interface PersistedState {
   words: Record<string, WordNote>;
   /** 章の おわりの 報告（content/reports.json の id → 合格した 文）。「最初から」でも 消さない。 */
   wrapReports: Record<string, WrapReport>;
+  /** 食べ物ずかん（たのんだ 料理。content/foods.json の id）。「最初から」でも 消さない。 */
+  foods: string[];
 }
 
 interface GameState extends PersistedState {
@@ -284,6 +286,8 @@ interface GameState extends PersistedState {
   setPassStart: (date: string) => void;
   /** ことばを 押して 調べた（level は 見た 段）。ことばノートに 入る。 */
   meetWord: (id: string, level: number) => void;
+  /** 料理を たのんだ（食べ物ずかんに 入る）。 */
+  eatFood: (id: string) => void;
   /** カードの「知って いる」「知らない」を 押した（押した 回数は 増やさない）。 */
   markWord: (id: string, know: boolean) => void;
   /** ことば チェックで 正解した（★を 付ける）。 */
@@ -305,6 +309,8 @@ export const useGame = create<GameState>()(
       reportText: "",
       words: {},
       wrapReports: {},
+      foods: [],
+      eatFood: (id) => set((s) => (s.foods.includes(id) ? s : { foods: [...s.foods, id] })),
       meetWord: (id, level) =>
         set((s) => {
           const old = s.words[id];
@@ -417,6 +423,7 @@ export const useGame = create<GameState>()(
         if (version < 3 && s?.avatar) s.avatar = { ...DEFAULT_AVATAR, ...s.avatar };
         // 版3 → 4: ことばノートが 増えた
         if (s && !s.words) s.words = {};
+        if (s && !s.foods) s.foods = [];
         // 版4 → 5: 章の おわりの 報告が 増えた
         if (s && !s.wrapReports) s.wrapReports = {};
         return s;
@@ -432,6 +439,7 @@ export const useGame = create<GameState>()(
         reportText: s.reportText,
         passStart: s.passStart,
         words: s.words,
+        foods: s.foods,
         wrapReports: s.wrapReports,
       }),
     },

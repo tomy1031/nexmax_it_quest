@@ -17,6 +17,7 @@ import { MeetingPanel } from "@/ui/hud/MeetingPanel";
 import { TesterController } from "@/ui/hud/TesterController";
 import { Certificate } from "@/ui/Certificate";
 import { questEvents } from "@/stages/events";
+import { FoodMenuPanel, FoodServePanel } from "@/ui/hud/FoodMenu";
 
 /** 台本が開く画面（NMChat・着がえ・路線図・メモ・連絡・修了証）。閉じると台本が先へ進む。 */
 export function Panels() {
@@ -51,6 +52,10 @@ export function Panels() {
         />
       )}
       {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
+      {panel.id === "food-menu" && (
+        <FoodMenuPanel level={panel.mode === "advanced" ? "advanced" : "basic"} onDone={close} />
+      )}
+      {panel.id === "food-serve" && <FoodServePanel onDone={close} />}
       {panel.id === "memo" && (
         <div className="glass pop flex w-full max-w-xl flex-col gap-3 rounded-[28px] p-5">
           <MemoList />

@@ -21,10 +21,12 @@ import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
 import { WordBook } from "@/ui/hud/WordBook";
+import { FoodBook } from "@/ui/hud/FoodMenu";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { IcocaPassImage } from "@/ui/IcocaPassImage";
 
-type View = "list" | "nmchat" | "routemap" | "memo" | "items" | "tips" | "words" | "avatar";
+type View =
+  "list" | "nmchat" | "routemap" | "memo" | "items" | "tips" | "words" | "foods" | "avatar";
 
 /** いつでも開けるメニュー（企画メモ「メニューから NMChat・路線図をいつでも確認可能に」）。 */
 export function Menu({ onClose }: { onClose: () => void }) {
@@ -108,6 +110,17 @@ export function Menu({ onClose }: { onClose: () => void }) {
                 testid="menu-words"
               />
               <Tile
+                icon={
+                  <span className="text-3xl leading-none" aria-hidden>
+                    🍱
+                  </span>
+                }
+                label={t("menu.foods")}
+                tone="bg-[#c05a2b] border-[#974520] shadow-[0_4px_0_#773518]"
+                onClick={() => setView("foods")}
+                testid="menu-foods"
+              />
+              <Tile
                 icon={<IconShirt className="h-8 w-8" />}
                 label={t("menu.avatar")}
                 tone="bg-[#b55285] border-[#8f3d67] shadow-[0_4px_0_#702d4f]"
@@ -189,6 +202,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
               </div>
             ))}
           {view === "words" && <WordBook />}
+          {view === "foods" && <FoodBook />}
           {view === "avatar" && <AvatarEditor mode="free" onDone={() => setView("list")} />}
         </div>
       </div>

@@ -74,6 +74,8 @@ export const panelId = z.enum([
   "listening",
   "tester",
   "wrap-report",
+  "food-menu",
+  "food-serve",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -285,6 +287,40 @@ export type WordEntry = z.infer<typeof wordEntry>;
 export const wordsFile = z.object({
   $comment: z.string().optional(),
   words: z.array(wordEntry).min(1),
+});
+
+// ── 料理（content/foods.json。docs/design/08_ランチと飲み会.md） ──
+
+/** ランチの メニュー・料理の カード・食べ物ずかんの 1つの 料理。 */
+export const foodEntry = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: learnerText,
+  /** 絵（絵文字 1つ）。料理の 絵（img）が 無い ときに 出す。 */
+  icon: z.string().min(1),
+  /** 料理の 絵（public/img/foods/ の 中の ファイル名。Codex で 作る）。 */
+  img: z
+    .string()
+    .regex(/^[a-z0-9-]+\.webp$/)
+    .optional(),
+  /** やさしい 日本語の 説明（文の 全訳では なく、料理の 説明）。 */
+  easy: learnerText,
+  en: z.string().min(1),
+  /** ねだん（円）。 */
+  price: z.number().int().min(1),
+  /** 味の ことば（食べながら 話す ときの 手がかり）。 */
+  tastes: z.array(learnerText).min(1).max(3),
+  /** 注文の 声の 判定に 使う 言い方（漢字・かな。どれか 1つが 聞こえれば よい）。 */
+  heard: z.array(z.string().min(1)).min(1),
+  /** 料理が 来た ときの ヘンディさんの ひとこと（30字まで）。 */
+  senpai: learnerText,
+  /** たのむまで 絵と 説明を かくす「？」の 料理。 */
+  mystery: z.boolean().optional(),
+  level: z.enum(["basic", "advanced"]),
+});
+export type FoodEntry = z.infer<typeof foodEntry>;
+export const foodsFile = z.object({
+  $comment: z.string().optional(),
+  foods: z.array(foodEntry).min(1),
 });
 
 /** セリフの「聞く」の 読み（content/speak.json）。声だけに 使い、学生の 目には 入らない。 */

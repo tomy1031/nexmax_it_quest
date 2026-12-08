@@ -1,0 +1,104 @@
+{
+  "$comment": "料理の データ（docs/design/08_ランチと飲み会.md §2）。ランチの メニューの 画面・料理の カード・食べ物ずかんで 使う。mystery が true の 料理は、たのむまで 絵と 説明を かくす（名前だけ 出す）。heard は 注文の 声の 聞きとりの 判定に 使う 言い方（漢字でも かなでも 聞きとられるので 両方 書く。学生は 読まない）。senpai は 料理が 来た ときの ヘンディさんの ひとこと。img は public/img/foods/ の 中の ファイル名（Codex で 作る。無い 間は icon を 出す）。level は basic（初級の メニュー）か advanced（上級の メニュー）。",
+  "foods": [
+    {
+      "id": "karaage",
+      "name": "からあげ定食",
+      "icon": "🍗",
+      "easy": "とり肉を 油で あげた 料理です。",
+      "en": "fried chicken set meal",
+      "price": 850,
+      "tastes": ["おいしい", "あつい"],
+      "heard": ["からあげ"],
+      "senpai": "ここの からあげは、大きいですよ。",
+      "level": "basic"
+    },
+    {
+      "id": "tonkatsu",
+      "name": "とんかつ定食",
+      "icon": "🍖",
+      "easy": "ぶた肉に パン粉を つけて あげた 料理です。",
+      "en": "pork cutlet set meal",
+      "price": 950,
+      "tastes": ["おいしい", "あつい"],
+      "heard": ["とんかつ", "トンカツ"],
+      "senpai": "ソースを かけて 食べます。",
+      "level": "basic"
+    },
+    {
+      "id": "yakizakana",
+      "name": "焼き魚定食",
+      "icon": "🐟",
+      "easy": "魚を 焼いた 料理です。ほねが あります。",
+      "en": "grilled fish set meal",
+      "price": 900,
+      "tastes": ["おいしい", "しおからい"],
+      "heard": ["焼き魚", "やきざかな", "焼魚"],
+      "senpai": "ほねに 気を つけて ください。",
+      "level": "basic"
+    },
+    {
+      "id": "curry",
+      "name": "カレーライス",
+      "icon": "🍛",
+      "easy": "日本の カレーです。あまり からくないです。",
+      "en": "Japanese curry and rice",
+      "price": 750,
+      "tastes": ["少し からい", "あまい"],
+      "heard": ["カレー", "かれー"],
+      "senpai": "日本の カレーは、少し あまいですよ。",
+      "level": "basic"
+    },
+    {
+      "id": "tempura-udon",
+      "name": "天ぷらうどん",
+      "icon": "🍜",
+      "easy": "あつい スープの めんです。えびの 天ぷらが のります。",
+      "en": "udon noodles with tempura",
+      "price": 800,
+      "tastes": ["おいしい", "あつい"],
+      "heard": ["天ぷらうどん", "てんぷらうどん", "天ぷら うどん", "うどん"],
+      "senpai": "うどんは、音を 出して 食べても いいです。",
+      "level": "basic"
+    },
+    {
+      "id": "natto",
+      "name": "納豆定食",
+      "icon": "🫘",
+      "easy": "豆を 発酵させた 食べ物です。ねばねば します。",
+      "en": "natto (fermented soybeans) set meal",
+      "price": 650,
+      "tastes": ["ねばねば", "においが 強い"],
+      "heard": ["納豆", "なっとう"],
+      "senpai": "体に いいですよ。わたしは 好きです。",
+      "mystery": true,
+      "level": "basic"
+    },
+    {
+      "id": "tamago-kake",
+      "name": "卵かけごはん",
+      "icon": "🥚",
+      "easy": "ごはんに 生の 卵を かけます。日本の 卵は 生で 食べられます。",
+      "en": "rice with raw egg",
+      "price": 500,
+      "tastes": ["とろとろ", "おいしい"],
+      "heard": ["卵かけ", "たまごかけ", "玉子かけ"],
+      "senpai": "しょうゆを 少し かけて、まぜて 食べます。",
+      "mystery": true,
+      "level": "basic"
+    },
+    {
+      "id": "umeboshi",
+      "name": "梅干しおにぎり",
+      "icon": "🍙",
+      "easy": "とても すっぱい 梅が 入った おにぎりです。",
+      "en": "rice ball with pickled plum",
+      "price": 180,
+      "tastes": ["すっぱい", "しおからい"],
+      "heard": ["梅干し", "うめぼし", "梅ぼし"],
+      "senpai": "すっぱいですが、元気が 出ますよ。",
+      "mystery": true,
+      "level": "basic"
+    }
+  ]
+}

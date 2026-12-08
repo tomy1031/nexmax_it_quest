@@ -32,6 +32,7 @@ import {
   tipsFile,
   uiFile,
   wordsFile,
+  foodsFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -100,6 +101,8 @@ const SKIP_KEYS = new Set([
   "partner",
   "kind",
   "km",
+  // 料理の 注文の 声の 判定に 使う 言い方（学生は 読まない）
+  "heard",
 ]);
 
 /** ミーティング（content/meetings/）では label も学生が読む。キーワード・印・テストの例は学生が読まない。 */
@@ -142,6 +145,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/characters.json", charactersFile],
   ["content/talks.json", talksFile],
   ["content/words.json", wordsFile],
+  ["content/foods.json", foodsFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -357,6 +361,20 @@ for (const [path, data] of parsed) {
     });
   };
   for (const s of stage.sections) sayLength(s.beats, `${path}#${s.id}`);
+}
+
+// ── 料理（content/foods.json） ──
+{
+  const foods =
+    (parsed.get("content/foods.json") as z.infer<typeof foodsFile> | undefined)?.foods ?? [];
+  if (new Set(foods.map((f) => f.id)).size !== foods.length)
+    errors.push("content/foods.json: id が 重なって いる");
+  for (const f of foods) {
+    if (f.img && !existsSync(`public/img/foods/${f.img}`))
+      errors.push(`content/foods.json: 「${f.name}」の 絵 public/img/foods/${f.img} が 無い`);
+    if ([...f.senpai].length > 30)
+      errors.push(`content/foods.json: 「${f.name}」の ひとことが 30字を こえる`);
+  }
 }
 
 // ── ことばの 助け（content/words.json） ──

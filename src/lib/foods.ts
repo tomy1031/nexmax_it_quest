@@ -1,0 +1,34 @@
+import foodsJson from "@content/foods.json";
+import type { FoodEntry } from "@/content/schema";
+
+/**
+ * 料理の データ（content/foods.json。docs/design/08_ランチと飲み会.md §2）。
+ * 画面は src/ui/hud/FoodMenu.tsx（メニューの 画面・料理の カード・料理が 来る 画面・食べ物ずかん）。
+ */
+export const FOODS = foodsJson.foods as FoodEntry[];
+
+const BY_ID = new Map(FOODS.map((f) => [f.id, f]));
+
+export function foodById(id: string): FoodEntry | undefined {
+  return BY_ID.get(id);
+}
+
+/** メニューに 出す 料理（初級は basic、上級は advanced）。データの 順番の まま。 */
+export function menuFoods(level: FoodEntry["level"], all: readonly FoodEntry[] = FOODS) {
+  return all.filter((f) => f.level === level);
+}
+
+/**
+ * 絵と 説明を かくすか。「？」の 料理は、たのむまで 名前だけ 出す。
+ * 1度 たのんだ（食べ物ずかんに 入った）料理は、もう かくさない。
+ */
+export function isHidden(food: FoodEntry, eaten: readonly string[]): boolean {
+  return food.mystery === true && !eaten.includes(food.id);
+}
+
+/** 食べ物ずかんの 数（たのんだ 数・全部の 数・まだ うまって いない「？」の 数）。 */
+export function foodBookCount(eaten: readonly string[], all: readonly FoodEntry[] = FOODS) {
+  const got = all.filter((f) => eaten.includes(f.id)).length;
+  const mysteryLeft = all.filter((f) => isHidden(f, eaten)).length;
+  return { got, total: all.length, mysteryLeft };
+}
