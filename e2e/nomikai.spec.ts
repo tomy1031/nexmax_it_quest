@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { micReady } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -45,7 +46,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("はじめての 飲み会を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(10 * 60 * 1000);
+  test.setTimeout(13 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -83,7 +84,7 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
   let drinkRetry = false;
   let choices = 0;
   let askedHoliday = false;
-  const deadline = Date.now() + 9 * 60 * 1000;
+  const deadline = Date.now() + 12 * 60 * 1000; // 遅い 機械（CI）で 7分を こえる ことが ある
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -166,7 +167,7 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
         }
         if (await page.getByTestId("talk-next").isVisible()) break;
         const mic = page.getByTestId("talk-mic");
-        if ((await mic.isVisible()) && (await mic.isEnabled())) {
+        if (await micReady(mic)) {
           await mic.click();
           await page.waitForTimeout(300);
           await mic.click();

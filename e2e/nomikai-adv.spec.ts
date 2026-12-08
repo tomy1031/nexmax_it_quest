@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { micReady } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -32,6 +33,62 @@ const quest = (page: Page, fn: string, arg?: string) =>
     [fn, arg] as const,
   );
 
+/** 3D の 中の 押せる 物（印）の id。 */
+const targets = (page: Page) =>
+  page.evaluate(() =>
+    Object.keys(
+      (window as unknown as { __quest: { layout: () => { targets: object } } }).__quest.layout()
+        .targets,
+    ),
+  );
+
+const savedGame = (page: Page) =>
+  page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state as {
+        words: Record<string, unknown>;
+        whys: string[];
+      },
+  );
+
+/**
+ * 伝票が 出て いる 間に、伝票の 字の 言葉の 印と、自分の 席の おしぼりの「なぜ？」を 押す
+ * （e2e/nomikai.spec.ts の 言葉の 印・e2e/lunch2.spec.ts の「なぜ？」と 同じ 形）。
+ * カードが 出て、保存され、台本の 待ちは 変わらない。
+ */
+async function checkSpots(page: Page, before: Play): Promise<void> {
+  const same = async () => {
+    const now = await play(page);
+    expect(now.sectionId).toBe(before.sectionId);
+    expect(now.line?.text).toBe(before.line?.text);
+    expect(now.waitingFor).toBe(before.waitingFor);
+    expect(now.choice).toBeNull();
+  };
+  expect(await targets(page)).toEqual(expect.arrayContaining(["word-denpyo", "why-oshibori"]));
+  await page.waitForTimeout(300);
+
+  // 伝票の 字 → ことばの カード（伝票）。ことばノートに 入る
+  await quest(page, "emit", "click:word-denpyo");
+  await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "denpyo");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/nomikaiadv-word-denpyo.png` });
+  await page.getByTestId("word-card-know").click();
+  await expect(page.getByTestId("word-card")).toHaveCount(0);
+  await same();
+  expect((await savedGame(page)).words.denpyo).toBeTruthy();
+
+  // おしぼり → 日本の なぜ？の カード。ずかんに 入る
+  await quest(page, "emit", "click:why-oshibori");
+  await expect(page.getByTestId("why")).toContainText("おしぼり");
+  await expect(page.getByTestId("why-count")).toContainText("1 / ");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/nomikaiadv-why-oshibori.png` });
+  await page.getByTestId("why-close").click();
+  await expect(page.getByTestId("why")).toHaveCount(0);
+  await same();
+  expect((await savedGame(page)).whys).toContain("oshibori");
+}
+
 const ANSWERS: Record<string, string[]> = {
   "nomikai-adv-oshaku": ["お注ぎします", "ウーロン茶をお願いします"],
   "nomikai-adv-boss": ["楽しいです", "すしが好きです", "サッカーをします"],
@@ -45,7 +102,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("飲み会の 上級を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(7 * 60 * 1000);
+  test.setTimeout(9 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -70,7 +127,8 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
   const wrongChoice = new Set<string>();
   let closeRetry = false;
   let bossLines = 0;
-  const deadline = Date.now() + 6 * 60 * 1000;
+  // 遅い 機械（CI）で 4分半ほど。持ち時間は その 2倍ちかく
+  const deadline = Date.now() + 8 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -110,6 +168,8 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
         expect(bossLines).toBeGreaterThan(0);
         // 初級で 見た 説明（居酒屋とは・上座）は 出ない
         expect(seen.has("basic-explain")).toBe(false);
+        // 伝票の 言葉の 印と おしぼりの「なぜ？」を 押した
+        expect(seen.has("spots-receipt")).toBe(true);
         expect(errors).toEqual([]);
         return;
       }
@@ -129,7 +189,7 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
           closeRetry = true;
         if (await page.getByTestId("talk-next").isVisible()) break;
         const mic = page.getByTestId("talk-mic");
-        if ((await mic.isVisible()) && (await mic.isEnabled())) {
+        if (await micReady(mic)) {
           await mic.click();
           await page.waitForTimeout(300);
           await mic.click();
@@ -192,6 +252,17 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
           await page.waitForTimeout(1800);
           await page.screenshot({ path: `${SHOTS}/nomikaiadv-fx-${name}.png` });
         }
+      // 伝票の 言葉の 印は、伝票が 出る 前は 無い。おしぼりの「なぜ？」は 始めから ある
+      if (!seen.has("spots-before")) {
+        seen.add("spots-before");
+        const spots = await targets(page);
+        expect(spots).not.toContain("word-denpyo");
+        expect(spots).toContain("why-oshibori");
+      }
+      if (text.includes("合計を 見て") && !seen.has("spots-receipt")) {
+        seen.add("spots-receipt");
+        await checkSpots(page, p);
+      }
       await quest(page, "advance");
       await page.waitForTimeout(60);
       continue;

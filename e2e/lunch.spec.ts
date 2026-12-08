@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { micReady } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -48,7 +49,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("先輩と ランチを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(6 * 60 * 1000);
+  test.setTimeout(9 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -81,7 +82,7 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
 
   const seen = new Set<string>();
   const panels: string[] = [];
-  const deadline = Date.now() + 5 * 60 * 1000;
+  const deadline = Date.now() + 8 * 60 * 1000; // 遅い 機械（CI）で 4分ちかく。持ち時間は その 2倍
   let orderRetry = false;
   let askedWhere = false;
 
@@ -116,7 +117,18 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
             };
           }, ANSWERS[mode] ?? []);
           await page.getByTestId("talk-start").click();
-          for (let i = 0; i < 30; i += 1) {
+          // 「やり直し」の 表示は、重い ときは 遅れて 出る。待つ ループの 中で 毎回 確かめる
+          const checkRetry = async () => {
+            if (mode !== "lunch-order" || orderRetry) return;
+            if (!(await page.getByTestId("talk-retry").isVisible())) return;
+            orderRetry = true;
+            // もう一度の 文にも、料理の 名前が 入って いる（%food% の ままに しない）
+            await expect(page.getByTestId("talk-retry")).not.toContainText("%");
+            await expect(page.getByTestId("talk-retry")).toContainText("納豆");
+            await page.screenshot({ path: `${SHOTS}/lunch-talk-order-retry.png` });
+          };
+          let firstMic = true;
+          for (let i = 0; i < 40; i += 1) {
             await page.waitForTimeout(500);
             // 先輩の 質問は ?q=2 で 決めた もの（「どこに 行きたいですか」）。重い ときに 見のがさないよう 毎回 見る
             if (
@@ -127,28 +139,24 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
               askedWhere = true;
               await page.screenshot({ path: `${SHOTS}/lunch-talk-eat-question.png` });
             }
+            await checkRetry();
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
-            if ((await mic.isVisible()) && (await mic.isEnabled())) {
-              if (mode === "lunch-order" && i === 0) {
+            if (await micReady(mic)) {
+              if (mode === "lunch-order" && firstMic) {
                 // 見本の 文に、えらんだ 料理の 名前が 入って いる（ふりがなが 間に 入るので、はじめの 漢字で 見る）
                 await expect(page.getByTestId("talk-line")).toContainText("納豆");
                 await page.screenshot({ path: `${SHOTS}/lunch-talk-order.png` });
               }
+              firstMic = false;
               await mic.click();
               await page.waitForTimeout(300);
               await mic.click();
               await page.waitForTimeout(900);
-              if (mode === "lunch-order" && !orderRetry) {
-                orderRetry = true;
-                await expect(page.getByTestId("talk-retry")).toBeVisible();
-                // もう一度の 文にも、料理の 名前が 入って いる（%food% の ままに しない）
-                await expect(page.getByTestId("talk-retry")).not.toContainText("%");
-                await expect(page.getByTestId("talk-retry")).toContainText("納豆");
-                await page.screenshot({ path: `${SHOTS}/lunch-talk-order-retry.png` });
-              }
+              await checkRetry();
             }
           }
+          if (mode === "lunch-order") expect(orderRetry).toBe(true);
           await page.screenshot({ path: `${SHOTS}/lunch-talk-${mode}-done.png` });
           await page.getByTestId("talk-next").click();
           break;
