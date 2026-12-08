@@ -369,6 +369,374 @@
         "done": "調べる ことが できました。",
         "close": "食べ物ずかんに もどる"
       }
+    },
+    {
+      "id": "food-edamame",
+      "name": "日本の 食べ物 ずかん：えだまめ",
+      "url": "nihon-tabemono.example",
+      "icon": "🫛",
+      "lead": "メモの 質問の 答えを、ページの 中で 見つけて 押しましょう。",
+      "pages": [
+        {
+          "id": "what",
+          "label": "どんな 食べ物",
+          "icon": "🫛",
+          "blocks": [
+            {
+              "id": "made",
+              "text": "えだまめは、若い 大豆です。"
+            },
+            {
+              "id": "saya",
+              "text": "さやの 中に、みどりの 豆が 入って います。"
+            },
+            {
+              "id": "salt",
+              "text": "塩で ゆでて 食べます。"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "label": "食べ方",
+          "icon": "🤲",
+          "blocks": [
+            {
+              "id": "hand",
+              "text": "さやを 手で 持って、豆だけ 食べます。"
+            },
+            {
+              "id": "taste",
+              "text": "少し しおからくて、あまいです。"
+            },
+            {
+              "id": "cold",
+              "text": "あつくても、冷たくても おいしいです。"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "label": "豆知識",
+          "icon": "💡",
+          "blocks": [
+            {
+              "id": "izakaya",
+              "text": "居酒屋で、最初に たのむ 人が 多いです。"
+            },
+            {
+              "id": "summer",
+              "text": "夏に よく 食べます。"
+            },
+            {
+              "id": "shell",
+              "text": "さやは 食べません。"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q-made",
+          "ask": "えだまめは、何の 豆ですか。",
+          "answer": "made",
+          "memo": "若い 大豆"
+        },
+        {
+          "id": "q-taste",
+          "ask": "どんな 味ですか。",
+          "answer": "taste",
+          "memo": "少し しおからくて、あまい"
+        },
+        {
+          "id": "q-when",
+          "ask": "居酒屋で、いつ たのむ 人が 多いですか。",
+          "answer": "izakaya",
+          "memo": "最初に たのむ"
+        }
+      ],
+      "memoTitle": "えだまめを 調べた メモ",
+      "texts": {
+        "memo": "調べた ことの メモ",
+        "done": "調べる ことが できました。",
+        "close": "食べ物ずかんに もどる"
+      }
+    },
+    {
+      "id": "food-karaage",
+      "name": "日本の 食べ物 ずかん：からあげ",
+      "url": "nihon-tabemono.example",
+      "icon": "🍗",
+      "lead": "メモの 質問の 答えを、ページの 中で 見つけて 押しましょう。",
+      "pages": [
+        {
+          "id": "what",
+          "label": "どんな 食べ物",
+          "icon": "🍗",
+          "blocks": [
+            {
+              "id": "made",
+              "text": "とり肉に 味を つけて、油で あげます。"
+            },
+            {
+              "id": "taste",
+              "text": "しょうゆや にんにくの 味が します。"
+            },
+            {
+              "id": "crisp",
+              "text": "外は かりかりで、中は やわらかいです。"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "label": "食べ方",
+          "icon": "🍋",
+          "blocks": [
+            {
+              "id": "lemon",
+              "text": "レモンを かける 人も います。"
+            },
+            {
+              "id": "bento",
+              "text": "お昼の お弁当に よく 入れます。"
+            },
+            {
+              "id": "home",
+              "text": "家でも よく 作ります。"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "label": "豆知識",
+          "icon": "💡",
+          "blocks": [
+            {
+              "id": "popular",
+              "text": "居酒屋でも、定食屋でも 人気です。"
+            },
+            {
+              "id": "konbini",
+              "text": "コンビニでも 買えます。"
+            },
+            {
+              "id": "hot",
+              "text": "あつい うちに 食べると、おいしいです。"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q-made",
+          "ask": "からあげは、何の 肉ですか。",
+          "answer": "made",
+          "memo": "とり肉"
+        },
+        {
+          "id": "q-taste",
+          "ask": "どんな 味が しますか。",
+          "answer": "taste",
+          "memo": "しょうゆや にんにくの 味"
+        },
+        {
+          "id": "q-when",
+          "ask": "お昼に、何に よく 入れますか。",
+          "answer": "bento",
+          "memo": "お弁当に 入れる"
+        }
+      ],
+      "memoTitle": "からあげを 調べた メモ",
+      "texts": {
+        "memo": "調べた ことの メモ",
+        "done": "調べる ことが できました。",
+        "close": "食べ物ずかんに もどる"
+      }
+    },
+    {
+      "id": "food-yakitori",
+      "name": "日本の 食べ物 ずかん：やきとり",
+      "url": "nihon-tabemono.example",
+      "icon": "🍢",
+      "lead": "メモの 質問の 答えを、ページの 中で 見つけて 押しましょう。",
+      "pages": [
+        {
+          "id": "what",
+          "label": "どんな 食べ物",
+          "icon": "🍢",
+          "blocks": [
+            {
+              "id": "made",
+              "text": "とり肉を 小さく 切って、くしに さします。"
+            },
+            {
+              "id": "fire",
+              "text": "炭火で 焼く 店も あります。"
+            },
+            {
+              "id": "negima",
+              "text": "とり肉と ねぎの「ねぎま」も 人気です。"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "label": "食べ方",
+          "icon": "🥢",
+          "blocks": [
+            {
+              "id": "choose",
+              "text": "「たれ」か「塩」を 選びます。"
+            },
+            {
+              "id": "taste",
+              "text": "たれは あまい 味、塩は しおからい 味です。"
+            },
+            {
+              "id": "hold",
+              "text": "くしを 持って 食べます。"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "label": "豆知識",
+          "icon": "💡",
+          "blocks": [
+            {
+              "id": "after",
+              "text": "仕事の あと、居酒屋で 食べる 人が 多いです。"
+            },
+            {
+              "id": "night",
+              "text": "夜に 食べに 行く 人が 多いです。"
+            },
+            {
+              "id": "festival",
+              "text": "お祭りの 店でも 売って います。"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q-made",
+          "ask": "やきとりは、何を くしに さしますか。",
+          "answer": "made",
+          "memo": "とり肉"
+        },
+        {
+          "id": "q-taste",
+          "ask": "味は、何と 何から 選びますか。",
+          "answer": "choose",
+          "memo": "たれか 塩"
+        },
+        {
+          "id": "q-when",
+          "ask": "いつ 食べる 人が 多いですか。",
+          "answer": "after",
+          "memo": "仕事の あと"
+        }
+      ],
+      "memoTitle": "やきとりを 調べた メモ",
+      "texts": {
+        "memo": "調べた ことの メモ",
+        "done": "調べる ことが できました。",
+        "close": "食べ物ずかんに もどる"
+      }
+    },
+    {
+      "id": "food-onigiri",
+      "name": "日本の 食べ物 ずかん：おにぎり",
+      "url": "nihon-tabemono.example",
+      "icon": "🍙",
+      "lead": "メモの 質問の 答えを、ページの 中で 見つけて 押しましょう。",
+      "pages": [
+        {
+          "id": "what",
+          "label": "どんな 食べ物",
+          "icon": "🍙",
+          "blocks": [
+            {
+              "id": "made",
+              "text": "ごはんを 手で 三角や 丸い 形に します。"
+            },
+            {
+              "id": "nori",
+              "text": "のりで まきます。"
+            },
+            {
+              "id": "inside",
+              "text": "中に 梅干しや さけを 入れます。"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "label": "食べ方",
+          "icon": "🏪",
+          "blocks": [
+            {
+              "id": "taste",
+              "text": "少し 塩の 味が します。"
+            },
+            {
+              "id": "open",
+              "text": "コンビニの おにぎりは、番号の 順に ふくろを 開けます。"
+            },
+            {
+              "id": "pari",
+              "text": "のりが ぱりぱりの まま 食べられます。"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "label": "豆知識",
+          "icon": "💡",
+          "blocks": [
+            {
+              "id": "lunch",
+              "text": "お昼ごはんに 食べる 人が 多いです。"
+            },
+            {
+              "id": "trip",
+              "text": "旅行や ピクニックにも 持って 行きます。"
+            },
+            {
+              "id": "many",
+              "text": "中に 入れる 物は、たくさん あります。"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q-made",
+          "ask": "おにぎりは、何で 作りますか。",
+          "answer": "made",
+          "memo": "ごはん"
+        },
+        {
+          "id": "q-taste",
+          "ask": "どんな 味が しますか。",
+          "answer": "taste",
+          "memo": "少し 塩の 味"
+        },
+        {
+          "id": "q-when",
+          "ask": "いつ 食べる 人が 多いですか。",
+          "answer": "lunch",
+          "memo": "お昼ごはん"
+        }
+      ],
+      "memoTitle": "おにぎりを 調べた メモ",
+      "texts": {
+        "memo": "調べた ことの メモ",
+        "done": "調べる ことが できました。",
+        "close": "食べ物ずかんに もどる"
+      }
     }
   ]
 }

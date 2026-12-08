@@ -405,6 +405,15 @@
       "en": "In Japan few people eat while walking; sitting down to eat is seen as good manners. Some convenience stores have an eat-in corner. Throw rubbish away in the store's bin or at the office.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "kotowaru",
+      "title": "断っても 大丈夫です",
+      "text": "さそいを 断る ときは、「すみません、今日は 帰ります。」と ていねいに 言います。",
+      "more": "断る ことは、失礼では ありません。「また 今度」と 言うと、もっと やさしく 聞こえます。",
+      "en": "It is fine to say no to an invitation. Just say it politely: 'Sumimasen, kyou wa kaerimasu' (Sorry, I'll go home today). Adding 'mata kondo' (maybe next time) sounds even kinder.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

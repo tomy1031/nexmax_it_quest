@@ -148,7 +148,7 @@ test("ランチの 上級を 最初から 最後まで 通す", async ({ page })
           break;
         }
         case "food-book": {
-          await expect(page.getByTestId("food-book-count")).toHaveText("1 / 19");
+          await expect(page.getByTestId("food-book-count")).toHaveText("1 / 23");
           await expect(page.getByTestId("food-book-oyakodon")).toHaveAttribute("data-got", "true");
           await page.screenshot({ path: `${SHOTS}/lunchadv-zz-book.png` });
           await page.getByTestId("food-book-done").click();

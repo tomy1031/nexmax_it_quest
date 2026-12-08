@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FoodEntry } from "@/content/schema";
-import { FOODS, foodBookCount, foodById, isHidden, menuFoods } from "@/lib/foods";
+import { FOODS, foodBookCount, foodById, isHidden, menuFoods, researchKey } from "@/lib/foods";
 import { speakJa, useCanSpeak } from "@/lib/speak";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -331,7 +331,7 @@ export function FoodBook() {
   const [openId, setOpenId] = useState<string | null>(null);
   const open = openId ? foodById(openId) : undefined;
   const count = foodBookCount(eaten);
-  // おどろく 料理は、ずかんから 自分で 調べられる（作り物の 食べ物の サイトを 読む）
+  // おどろく 料理・居酒屋と コンビニの 料理は、ずかんから 自分で 調べられる（作り物の 食べ物の サイトを 読む）
   const notes = useGame((s) => s.foodNotes);
   const noteFood = useGame((s) => s.noteFood);
   const [researching, setResearching] = useState(false);
@@ -339,9 +339,9 @@ export function FoodBook() {
   if (open && researching) {
     return (
       <ResearchPanel
-        siteId={`food-${open.id}`}
+        siteId={`food-${researchKey(open)}`}
         onDone={() => {
-          noteFood(open.id);
+          noteFood(researchKey(open));
           setResearching(false);
         }}
       />
@@ -351,8 +351,8 @@ export function FoodBook() {
     return (
       <div className="flex flex-col items-center gap-3" data-testid="food-book-card">
         <FoodDetail food={open} />
-        {hasResearchSite(`food-${open.id}`) &&
-          (notes.includes(open.id) ? (
+        {hasResearchSite(`food-${researchKey(open)}`) &&
+          (notes.includes(researchKey(open)) ? (
             <p
               className="rounded-full bg-[#1f7a55] px-4 py-1.5 text-lg font-extrabold text-white"
               data-testid="food-researched"
@@ -407,9 +407,9 @@ export function FoodBook() {
               data-got={got}
             >
               <FoodPicture food={food} size="md" hidden={!got} />
-              {got && hasResearchSite(`food-${food.id}`) && (
+              {got && hasResearchSite(`food-${researchKey(food)}`) && (
                 <span className="text-sm font-extrabold" aria-hidden>
-                  {notes.includes(food.id) ? "🔎✓" : "🔎"}
+                  {notes.includes(researchKey(food)) ? "🔎✓" : "🔎"}
                 </span>
               )}
               <span className="text-lg leading-[1.9] font-extrabold">

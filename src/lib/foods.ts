@@ -26,6 +26,14 @@ export function isHidden(food: FoodEntry, eaten: readonly string[]): boolean {
   return food.mystery === true && !eaten.includes(food.id);
 }
 
+/**
+ * 「調べる」の かぎ（content/research.json の サイトは food-<かぎ>。調べた 印も この かぎで 残す）。
+ * 居酒屋の からあげと からあげ定食のように、同じ 料理は 同じ サイトを 使う（research）。
+ */
+export function researchKey(food: FoodEntry): string {
+  return food.research ?? food.id;
+}
+
 /** 食べ物ずかんの 数（たのんだ 数・全部の 数・まだ うまって いない「？」の 数）。 */
 export function foodBookCount(eaten: readonly string[], all: readonly FoodEntry[] = FOODS) {
   const got = all.filter((f) => eaten.includes(f.id)).length;
