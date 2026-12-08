@@ -26,3 +26,4 @@
 *.blend1
 # ことばの 絵の 元の PNG（大きいので 入れない。public/img/words/ の webp を 入れる）
 codex_out/words/
+codex_out/foods/

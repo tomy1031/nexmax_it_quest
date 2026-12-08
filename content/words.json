@@ -364,6 +364,7 @@
       "id": "hokoku",
       "word": "報告",
       "icon": "🗣️",
+      "img": "hokoku.webp",
       "easy": "した ことや 見た ことを、会社の 人に 話す ことです。",
       "en": "report",
       "kind": "work"
@@ -372,6 +373,7 @@
       "id": "kakunin",
       "word": "確認",
       "icon": "✅",
+      "img": "kakunin.webp",
       "easy": "正しいか、もう一度 見る ことです。",
       "en": "check / confirm",
       "kind": "work"
@@ -549,6 +551,7 @@
       "word": "いそがしい",
       "forms": ["いそがし"],
       "icon": "⏳",
+      "img": "isogashii.webp",
       "easy": "する ことが 多くて、時間が ない ことです。",
       "en": "busy",
       "kind": "work"
@@ -565,6 +568,7 @@
       "id": "okyakusama",
       "word": "お客さま",
       "icon": "🤝",
+      "img": "okyakusama.webp",
       "easy": "仕事を たのむ 人や、店で 買う 人です。",
       "en": "client / customer",
       "kind": "work"
@@ -573,6 +577,7 @@
       "id": "saiyo-page",
       "word": "採用ページ",
       "icon": "🌐",
+      "img": "saiyo-page.webp",
       "easy": "「いっしょに 働きませんか」と 書いた ページです。",
       "en": "recruitment page",
       "kind": "work"
@@ -581,6 +586,7 @@
       "id": "obo",
       "word": "応募",
       "icon": "✋",
+      "img": "obo.webp",
       "easy": "「その 仕事を したいです」と 会社に 送る ことです。",
       "en": "to apply (for a job)",
       "kind": "work"
@@ -589,6 +595,7 @@
       "id": "boshu",
       "word": "募集",
       "icon": "📣",
+      "img": "boshu.webp",
       "easy": "働く 人を さがして、「来て ください」と 知らせる ことです。",
       "en": "looking for people to hire",
       "kind": "work"
@@ -629,6 +636,7 @@
       "id": "jutakukaihatsu",
       "word": "受託開発",
       "icon": "🛠️",
+      "img": "jutakukaihatsu.webp",
       "easy": "お客さまに たのまれた ものを 作る 仕事です。",
       "en": "contract development",
       "kind": "it"
@@ -645,6 +653,7 @@
       "id": "meeting",
       "word": "ミーティング",
       "icon": "👥",
+      "img": "meeting.webp",
       "easy": "集まって 話す ことです。「会議」と 同じです。",
       "en": "meeting",
       "kind": "work"
@@ -677,6 +686,7 @@
       "id": "shacho",
       "word": "社長",
       "icon": "👔",
+      "img": "shacho.webp",
       "easy": "会社で いちばん 上の 人です。",
       "en": "company president",
       "kind": "work"
@@ -845,6 +855,7 @@
       "id": "gamen",
       "word": "画面",
       "icon": "🖥️",
+      "img": "gamen.webp",
       "easy": "パソコンや スマホの、見る ところです。",
       "en": "screen",
       "kind": "it"
@@ -853,6 +864,7 @@
       "id": "hyoji",
       "word": "表示",
       "icon": "👁️",
+      "img": "hyoji.webp",
       "easy": "画面に 出る ことです。",
       "en": "display / shown on screen",
       "kind": "it"
@@ -861,6 +873,7 @@
       "id": "bug",
       "word": "バグ",
       "icon": "🐛",
+      "img": "bug.webp",
       "easy": "プログラムの まちがいです。動きが おかしく なります。",
       "en": "bug",
       "kind": "it"
@@ -869,6 +882,7 @@
       "id": "tester",
       "word": "テスター",
       "icon": "🕵️",
+      "img": "tester.webp",
       "easy": "画面を 使って、バグを さがす 人です。",
       "en": "tester",
       "kind": "it"
@@ -885,6 +899,7 @@
       "id": "sosa",
       "word": "操作",
       "icon": "🖱️",
+      "img": "sosa.webp",
       "easy": "ボタンを 押したり、文字を 入れたり する ことです。",
       "en": "operation (using the screen)",
       "kind": "it"
