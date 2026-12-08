@@ -7,40 +7,57 @@ import { RubyText } from "@/ui/RubyText";
 import { KnowButtons, WordHints, WordPicture } from "@/ui/hud/WordCard";
 import { WordQuiz } from "@/ui/hud/WordQuiz";
 import { QUIZ_MIN } from "@/lib/word-quiz";
+import { PLACES, placeOfWord, type PlaceId } from "@/lib/word-places";
 
-const KIND_LABEL: Record<WordEntry["kind"], UiKey> = {
-  life: "words.kindLife",
-  work: "words.kindWork",
-  it: "words.kindIt",
+/** 場所の タブ（ことばノートを 場所で 分ける。docs/design/04_ことばと読む補助.md §4-1）。 */
+const PLACE_LABEL: Record<PlaceId, UiKey> = {
+  town: "place.town",
+  station: "place.station",
+  office: "place.office",
+  shokudo: "place.shokudo",
+  izakaya: "place.izakaya",
+  konbini: "place.konbini",
+  other: "place.other",
 };
-const KIND_TONE: Record<WordEntry["kind"], string> = {
-  life: "bg-[#2178b8]",
-  work: "bg-[#b87320]",
-  it: "bg-[#236b7e]",
+const PLACE_ICON: Record<PlaceId, string> = {
+  town: "🏠",
+  station: "🚉",
+  office: "🏢",
+  shokudo: "🍱",
+  izakaya: "🏮",
+  konbini: "🏪",
+  other: "📒",
 };
 
 /**
  * ことばノート（メニューから 開く。docs/design/04_ことばと読む補助.md §4）。
  * 押して 調べた ことば・予告や チェックで 出た ことばが 自動で 入る。新しい 順。
  * 1つ 押すと、絵と 意味が 出て、「知って いる」「知らない」を 付けなおせる。
+ * 上の タブで、出会った 場所（駅・会社・食堂・居酒屋・コンビニ など）ごとに 分けて 見られる。
  */
 export function WordBook() {
   const notes = useGame((s) => s.words);
   const [filter, setFilter] = useState<"all" | "unknown" | "todo">("all");
   const [open, setOpen] = useState<string | null>(null);
   const [quiz, setQuiz] = useState(false);
+  const [place, setPlace] = useState<PlaceId | "all">("all");
 
   const list = Object.entries(notes)
     .map(([id, note]) => ({ word: wordById(id), note }))
     .filter((x): x is { word: WordEntry; note: (typeof notes)[string] } => Boolean(x.word))
-    .sort((a, b) => b.note.at.localeCompare(a.note.at));
+    .sort((a, b) => b.note.at.localeCompare(a.note.at))
+    .map((x) => ({ ...x, place: placeOfWord(x.word, x.note) }));
   const star = list.filter((x) => x.note.ok).length;
+  // 場所の タブ（ことばの ある 場所だけ）
+  const placeCount = (p: PlaceId) => list.filter((x) => x.place === p).length;
+  const places = PLACES.filter((p) => placeCount(p) > 0);
+  const inPlace = place === "all" ? list : list.filter((x) => x.place === place);
   const shown =
     filter === "todo"
-      ? list.filter((x) => !x.note.ok)
+      ? inPlace.filter((x) => !x.note.ok)
       : filter === "unknown"
-        ? list.filter((x) => x.note.know === false)
-        : list;
+        ? inPlace.filter((x) => x.note.know === false)
+        : inPlace;
   const opened = open ? list.find((x) => x.word.id === open) : undefined;
 
   if (quiz) {
@@ -114,6 +131,41 @@ export function WordBook() {
         </div>
       </div>
 
+      {places.length > 0 && (
+        <div className="flex flex-wrap gap-1.5" role="tablist" data-testid="wordbook-places">
+          <PlaceTab
+            active={place === "all"}
+            onClick={() => setPlace("all")}
+            icon="📚"
+            label={t("place.all")}
+            n={list.length}
+            testid="wordbook-place-all"
+          />
+          {places.map((p) => (
+            <PlaceTab
+              key={p}
+              active={place === p}
+              onClick={() => setPlace(p)}
+              icon={PLACE_ICON[p]}
+              label={t(PLACE_LABEL[p])}
+              n={placeCount(p)}
+              testid={`wordbook-place-${p}`}
+            />
+          ))}
+        </div>
+      )}
+
+      {place !== "all" && (
+        <p
+          className="flex items-center gap-2 rounded-2xl bg-[#235d6e] px-4 py-1.5 text-lg font-extrabold text-white"
+          data-testid="wordbook-place-title"
+          data-place={place}
+        >
+          <span aria-hidden>{PLACE_ICON[place]}</span>
+          <RubyText text={t("place.found", { place: t(PLACE_LABEL[place]) })} />
+        </p>
+      )}
+
       <div className="cream-box flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
         <p className="text-base leading-loose font-bold">
           <RubyText text={t(list.length >= QUIZ_MIN ? "quiz.lead" : "quiz.need")} />
@@ -135,23 +187,26 @@ export function WordBook() {
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {shown.map(({ word, note }) => (
+          {shown.map(({ word, note, place: wordPlace }) => (
             <li key={word.id}>
               <button
                 type="button"
                 className="text-ink flex w-full items-center gap-3 rounded-2xl border-2 border-[#e6d4b3] bg-[#fffbf0] px-3 py-2 text-left hover:bg-[#f8efdc]"
                 onClick={() => setOpen(word.id)}
                 data-testid={`wordbook-row-${word.id}`}
+                data-place={wordPlace}
               >
                 <WordPicture word={word} size="sm" />
                 <span className="min-w-0 flex-1 text-2xl leading-[1.9] font-extrabold">
                   <RubyText text={word.word} />
                 </span>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white ${KIND_TONE[word.kind]}`}
-                >
-                  <RubyText text={t(KIND_LABEL[word.kind])} />
-                </span>
+                {/* ぜんぶの ときは、出会った 場所の 札（場所の タブの ときは 出さない） */}
+                {place === "all" && (
+                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#235d6e] px-2.5 py-0.5 text-xs font-extrabold text-white">
+                    <span aria-hidden>{PLACE_ICON[wordPlace]}</span>
+                    <RubyText text={t(PLACE_LABEL[wordPlace])} />
+                  </span>
+                )}
                 {note.know !== undefined && (
                   <span className="shrink-0 text-xl" data-testid={`wordbook-know-${word.id}`}>
                     {note.know ? "😀" : "🤔"}
@@ -196,6 +251,42 @@ function Chip({
       data-testid={testid}
     >
       <RubyText text={label} />
+    </button>
+  );
+}
+
+/** 場所の タブ（絵・名前・ことばの 数）。 */
+function PlaceTab({
+  active,
+  onClick,
+  icon,
+  label,
+  n,
+  testid,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: string;
+  label: string;
+  n: number;
+  testid: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      className={`flex items-center gap-1.5 rounded-t-2xl rounded-b-md border-2 px-3 py-1 text-base font-extrabold ${active ? "border-[#1b4a58] bg-[#235d6e] text-white" : "text-ink border-[#e6d4b3] bg-[#fffbf0] hover:bg-[#f8efdc]"}`}
+      onClick={onClick}
+      aria-selected={active}
+      data-testid={testid}
+    >
+      <span aria-hidden>{icon}</span>
+      <RubyText text={label} />
+      <span
+        className={`rounded-full px-1.5 text-xs ${active ? "bg-white/25 text-white" : "bg-[#efe2c8] text-[#6e5648]"}`}
+      >
+        {n}
+      </span>
     </button>
   );
 }

@@ -12,13 +12,13 @@ import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
-import { QUIZ_MIN, dateKey } from "@/lib/word-quiz";
+import { QUIZ_MIN, WEEKLY_COUNT, dateKey, retryFor, weeklyDue } from "@/lib/word-quiz";
 import type { ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
 import { StageHubScene } from "@/three/StageHubScene";
 import { SceneList } from "@/app/SceneList";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
-import { WordQuiz } from "@/ui/hud/WordQuiz";
+import { WordQuiz, type QuizMode } from "@/ui/hud/WordQuiz";
 import { CertShelf } from "@/ui/hud/Menu";
 import { WHYS } from "@/lib/whys";
 import { RubyText } from "@/ui/RubyText";
@@ -39,12 +39,18 @@ export function StageSelect() {
   const resetStage = useGame((s) => s.resetStage);
   const [chapters, setChapters] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
-  const [dailyOpen, setDailyOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState<QuizMode | null>(null);
   const [certsOpen, setCertsOpen] = useState(false);
   const whysFound = useGame((s) => s.whys.length);
   const daily = useGame((s) => s.daily);
-  const dailyReady = useGame((s) => Object.keys(s.words).length >= QUIZ_MIN);
-  const dailyDone = daily?.last === dateKey();
+  const wordCount = useGame((s) => Object.keys(s.words).length);
+  const dailyReady = wordCount >= QUIZ_MIN;
+  const today = dateKey();
+  const dailyDone = daily?.last === today;
+  // 大きい テスト（D4）: 前から 7日 たつと 出る。まちがえた ことばは 次の 日の 5問に 先に 入る
+  const weekly = useGame((s) => s.weekly);
+  const weeklyShow = weeklyDue(weekly, today, wordCount);
+  const retryToday = useGame((s) => retryFor(s.retry, today).length > 0);
   const [reactionIdx, setReactionIdx] = useState(0);
   const [motion, setMotion] = useState<ChibiMotion>("wave");
   const [hoverStart, setHoverStart] = useState(false);
@@ -175,8 +181,9 @@ export function StageSelect() {
 
         {/* メイン領域：左に 3D アバターとネクマックスのふきだし、右に行き先ボード */}
         <div className="mx-auto my-auto grid w-full max-w-6xl items-end gap-4 py-3 lg:grid-cols-[1fr_minmax(360px,470px)]">
-          {/* 左下：ネクマックスとアバターの案内ふきだし（3D キャラを見せるため余白を広く） */}
-          <div className="pointer-events-auto flex flex-col items-start gap-2 pt-36 lg:pt-0">
+          {/* 左下：ネクマックスとアバターの案内ふきだし（3D キャラを見せるため余白を広く）。
+              右の カードが 高くて 画面より 長い ときも、左の 札が 画面の 下に かからない ように 下に はりつける */}
+          <div className="pointer-events-auto flex flex-col items-start gap-2 pt-36 lg:sticky lg:bottom-1 lg:pt-0">
             <div className="glass pop max-w-sm rounded-[24px] px-4 py-3">
               <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-[#235d6e] px-3 py-0.5 text-xs font-extrabold text-white">
                 <RubyText text={t("speaker.nexmax")} />
@@ -193,34 +200,57 @@ export function StageSelect() {
             >
               <RubyText text={t("select.tapAvatar")} />
             </button>
-            {/* 今日の ことば 5問（毎日 すこしずつ。ことばノートの ことばから 出る） */}
-            <button
-              type="button"
-              className="cream-box pointer-events-auto flex w-full max-w-xs flex-col items-start gap-0.5 rounded-3xl px-4 py-3 text-left disabled:opacity-70"
-              disabled={!dailyReady}
-              onClick={() => {
-                playSfx("click");
-                setDailyOpen(true);
-              }}
-              data-testid="daily-quiz-open"
-              data-done={dailyDone ? "1" : "0"}
-            >
-              <span className="flex items-center gap-2 text-lg font-extrabold">
-                <RubyText text={t("daily.title")} />
-                {dailyDone && <IconCheck className="text-leaf h-5 w-5" />}
-              </span>
-              <span className="text-cocoa text-sm font-bold">
-                <RubyText
-                  text={
-                    !dailyReady
-                      ? t("quiz.need")
-                      : dailyDone
-                        ? t("daily.streak", { n: daily?.streak ?? 1 })
-                        : t("daily.lead")
-                  }
-                />
-              </span>
-            </button>
+            {/* 今日の ことば 5問（毎日 すこしずつ。ことばノートの ことばから 出る）と、今週の テスト（7日に 1回） */}
+            <div className="flex w-full items-stretch gap-2">
+              <button
+                type="button"
+                className="cream-box pointer-events-auto flex w-full max-w-xs flex-col items-start gap-0.5 rounded-3xl px-4 py-3 text-left disabled:opacity-70"
+                disabled={!dailyReady}
+                onClick={() => {
+                  playSfx("click");
+                  setQuizOpen("daily");
+                }}
+                data-testid="daily-quiz-open"
+                data-done={dailyDone ? "1" : "0"}
+              >
+                <span className="flex items-center gap-2 text-lg font-extrabold">
+                  <RubyText text={t("daily.title")} />
+                  {dailyDone && <IconCheck className="text-leaf h-5 w-5" />}
+                </span>
+                <span className="text-cocoa text-sm font-bold">
+                  <RubyText
+                    text={
+                      !dailyReady
+                        ? t("quiz.need")
+                        : dailyDone
+                          ? t("daily.streak", { n: daily?.streak ?? 1 })
+                          : retryToday
+                            ? t("daily.retry")
+                            : t("daily.lead")
+                    }
+                  />
+                </span>
+              </button>
+              {weeklyShow && (
+                <button
+                  type="button"
+                  className="pop pointer-events-auto flex w-52 shrink-0 flex-col items-start gap-0.5 rounded-3xl border-2 border-[#fff1c9] bg-[#b06d12] px-4 py-3 text-left text-white shadow-lg transition hover:-translate-y-0.5"
+                  onClick={() => {
+                    playSfx("click");
+                    setQuizOpen("weekly");
+                  }}
+                  data-testid="weekly-quiz-open"
+                >
+                  <span className="flex items-center gap-1.5 text-lg font-extrabold whitespace-nowrap">
+                    <span aria-hidden>🏆</span>
+                    <RubyText text={t("weekly.title")} />
+                  </span>
+                  <span className="text-sm font-bold">
+                    <RubyText text={t("weekly.lead", { n: Math.min(WEEKLY_COUNT, wordCount) })} />
+                  </span>
+                </button>
+              )}
+            </div>
             {/* 日本の なぜ？の 見つけた 数（07 の A8。メニューを 開かなくても 分かる） */}
             <div
               className="pointer-events-auto flex w-full max-w-xs items-center justify-between gap-2 rounded-3xl border-2 border-[#d9c3f0] bg-[#f6eeff] px-4 py-2 shadow"
@@ -644,13 +674,13 @@ export function StageSelect() {
         </div>
       </div>
 
-      {dailyOpen && (
+      {quizOpen && (
         <div
           className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3"
-          data-testid="daily-quiz"
+          data-testid={quizOpen === "weekly" ? "weekly-quiz" : "daily-quiz"}
         >
           <div className="cream-box w-full max-w-3xl rounded-3xl p-5">
-            <WordQuiz daily onClose={() => setDailyOpen(false)} />
+            <WordQuiz mode={quizOpen} onClose={() => setQuizOpen(null)} />
           </div>
         </div>
       )}

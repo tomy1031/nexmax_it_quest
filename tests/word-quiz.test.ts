@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { WordEntry } from "@/content/schema";
 import {
+  asReading,
   buildDailyQuiz,
   buildQuiz,
+  buildWeeklyQuiz,
   DAILY_COUNT,
   dateKey,
+  daysBetween,
   nextDaily,
   pickQuizWords,
   QUIZ_MAX,
+  retryFor,
+  WEEKLY_COUNT,
+  weeklyDue,
 } from "@/lib/word-quiz";
 import { WORDS } from "@/lib/words";
 
@@ -105,5 +111,77 @@ describe("今日の ことば 5問", () => {
     expect(nextDaily(d2, "2026-12-11")).toEqual({ last: "2026-12-11", streak: 1 });
     // 月と 年を またぐ
     expect(nextDaily({ last: "2026-12-31", streak: 4 }, "2027-01-01").streak).toBe(5);
+  });
+});
+
+describe("聞く 問題（D2）と 大きい テスト（D4）", () => {
+  const notes = Object.fromEntries(WORDS.map((x) => [x.id, {}]));
+
+  it("今日の 5問の うち 1〜2問は 聞く 問題。選ぶ ものの 見せ方が 決まって いる", () => {
+    for (const day of ["2026-12-08", "2026-12-09", "2026-12-10", "2027-01-01", "2027-02-14"]) {
+      const quiz = buildDailyQuiz(notes, WORDS, day);
+      const listen = quiz.filter((q) => q.type === "listen");
+      expect(listen.length).toBeGreaterThanOrEqual(1);
+      expect(listen.length).toBeLessThanOrEqual(2);
+      for (const q of listen) {
+        expect(q.show === "picture" || q.show === "word").toBe(true);
+        expect(q.options).toHaveLength(q.show === "picture" ? 4 : 3);
+        expect(q.options).toContain(q.id);
+      }
+    }
+  });
+
+  it("声が 出せない ときは、聞く 問題を 読む 問題に 置きかえる（選ぶ ものは 同じ）", () => {
+    const pic = asReading({
+      id: "a",
+      type: "listen",
+      show: "picture",
+      options: ["a", "b", "c", "d"],
+    });
+    expect(pic).toEqual({ id: "a", type: "picture", options: ["a", "b", "c", "d"] });
+    const word = asReading({ id: "a", type: "listen", show: "word", options: ["a", "b", "c"] });
+    expect(word).toEqual({ id: "a", type: "word", options: ["a", "b", "c"] });
+    const same = { id: "a", type: "word" as const, options: ["a", "b", "c"] };
+    expect(asReading(same)).toBe(same);
+  });
+
+  it("ことばノートの テストには 聞く 問題を 入れない（今までと 同じ）", () => {
+    for (let seed = 1; seed <= 10; seed++)
+      for (const q of buildQuiz(notes, WORDS, seeded(seed))) expect(q.type).not.toBe("listen");
+  });
+
+  it("大きい テストで まちがえた ことばが、次の 日の 5問の 先に 入る", () => {
+    const first = ["kaisatsu", "teikiken"];
+    const quiz = buildDailyQuiz(notes, WORDS, "2026-12-15", first);
+    expect(quiz).toHaveLength(DAILY_COUNT);
+    expect(quiz.slice(0, 2).map((q) => q.id)).toEqual(first);
+    expect(new Set(quiz.map((q) => q.id)).size).toBe(DAILY_COUNT);
+    // ことばノートに 無い ことばは 入れない
+    const few = buildDailyQuiz({ a: {} }, [...WORDS, w("a")], "2026-12-15", ["zzz", "a"]);
+    expect(few.map((q) => q.id)).toEqual(["a"]);
+  });
+
+  it("大きい テストは 20問。ことばノートが 少ない ときは、ある 数だけ。5問に 1問は 聞く", () => {
+    const big = buildWeeklyQuiz(notes, WORDS, seeded(3));
+    expect(big).toHaveLength(WEEKLY_COUNT);
+    expect(big.filter((q) => q.type === "listen")).toHaveLength(4);
+    expect(new Set(big.map((q) => q.id)).size).toBe(WEEKLY_COUNT);
+    const few = Object.fromEntries(WORDS.slice(0, 7).map((x) => [x.id, {}]));
+    expect(buildWeeklyQuiz(few, WORDS, seeded(3))).toHaveLength(7);
+  });
+
+  it("大きい テストは、前から 7日 たつと 出る（はじめは 今日の 5問を 終えた 日から 数える）", () => {
+    expect(daysBetween("2026-12-28", "2027-01-04")).toBe(7);
+    expect(weeklyDue(undefined, "2026-12-15", 50)).toBe(false);
+    expect(weeklyDue({ since: "2026-12-08" }, "2026-12-14", 50)).toBe(false);
+    expect(weeklyDue({ since: "2026-12-08" }, "2026-12-15", 50)).toBe(true);
+    expect(weeklyDue({ since: "2026-12-08" }, "2026-12-15", 2)).toBe(false);
+  });
+
+  it("まちがえた ことばは、テストの 日には 入れず、次の 日から 入れる", () => {
+    const rec = { from: "2026-12-15", ids: ["kaisatsu"] };
+    expect(retryFor(rec, "2026-12-15")).toEqual([]);
+    expect(retryFor(rec, "2026-12-16")).toEqual(["kaisatsu"]);
+    expect(retryFor(undefined, "2026-12-16")).toEqual([]);
   });
 });

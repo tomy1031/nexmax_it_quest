@@ -21,9 +21,15 @@ const PICTURES = 4;
 
 export interface QuizQuestion {
   id: string;
-  type: "picture" | "word";
+  /**
+   * picture 絵を 選ぶ／word ことばを 選ぶ／listen 音を 聞いて 選ぶ（選ぶ ものの 見せ方は show）。
+   * listen は 声が 出せない 端末では、読む 問題に 置きかえる（asReading）。
+   */
+  type: "picture" | "word" | "listen";
   /** 選ぶ もの（ことばの id。答えを ふくむ）。 */
   options: string[];
+  /** listen の とき、選ぶ ものが 絵（picture）か ことば（word）か。 */
+  show?: "picture" | "word";
 }
 
 type Notes = Record<string, { ok?: boolean; know?: boolean } | undefined>;
@@ -67,7 +73,42 @@ function pictureOptions(answer: WordEntry, all: WordEntry[], rng: () => number):
   return shuffle([answer.id, ...picked.map((w) => w.id)], rng);
 }
 
-/** テストの 問題を 全部 作る。絵の ある ことばは、半分ほどを 絵を 選ぶ 問題に する。 */
+/** 1つの ことばの 問題（絵の ある ことばは、半分ほどを 絵を 選ぶ 問題に する）。 */
+function questionFor(
+  id: string,
+  all: WordEntry[],
+  rng: () => number,
+  listen: boolean,
+): QuizQuestion {
+  const answer = all.find((w) => w.id === id)!;
+  if (answer.img && rng() < 0.5) {
+    const options = pictureOptions(answer, all, rng);
+    if (options)
+      return listen
+        ? { id, type: "listen", show: "picture", options }
+        : { id, type: "picture", options };
+  }
+  const options = buildOptions(id, all, rng);
+  return listen ? { id, type: "listen", show: "word", options } : { id, type: "word", options };
+}
+
+/** ことばの 列から 問題を 作る。listen こ（はじめから 数えず、まぜた あとの 場所で）を 聞く 問題に する。 */
+function questionsFor(
+  ids: string[],
+  all: WordEntry[],
+  rng: () => number,
+  listen = 0,
+): QuizQuestion[] {
+  const listenAt = new Set(
+    shuffle(
+      ids.map((_, i) => i),
+      rng,
+    ).slice(0, listen),
+  );
+  return ids.map((id, i) => questionFor(id, all, rng, listenAt.has(i)));
+}
+
+/** テストの 問題を 全部 作る（ことばノートの「ことば テスト」。聞く 問題は 入れない）。 */
 export function buildQuiz(
   notes: Notes,
   all: WordEntry[],
@@ -75,14 +116,15 @@ export function buildQuiz(
   max: number = QUIZ_MAX,
 ): QuizQuestion[] {
   // 出す 順は まぜる（「知らない」ばかりが 先に つづかない ように）
-  return shuffle(pickQuizWords(notes, all, rng, max), rng).map((id): QuizQuestion => {
-    const answer = all.find((w) => w.id === id)!;
-    if (answer.img && rng() < 0.5) {
-      const options = pictureOptions(answer, all, rng);
-      if (options) return { id, type: "picture", options };
-    }
-    return { id, type: "word", options: buildOptions(id, all, rng) };
-  });
+  return shuffle(pickQuizWords(notes, all, rng, max), rng).map((id) =>
+    questionFor(id, all, rng, false),
+  );
+}
+
+/** 聞く 問題を 読む 問題に 置きかえる（声が 出せない 端末・音を 消して いる とき）。 */
+export function asReading(q: QuizQuestion): QuizQuestion {
+  if (q.type !== "listen") return q;
+  return { id: q.id, type: q.show === "picture" ? "picture" : "word", options: q.options };
 }
 
 // ── 今日の ことば 5問（ステージ選択から 開く。docs/design/07_好奇心と日本の生活.md §6） ──
@@ -108,9 +150,77 @@ export function seededRng(seed: string): () => number {
   };
 }
 
-/** 今日の 5問。日が 変わると 問題が 変わる。 */
-export function buildDailyQuiz(notes: Notes, all: WordEntry[], day: string): QuizQuestion[] {
-  return buildQuiz(notes, all, seededRng(day), DAILY_COUNT);
+/**
+ * 今日の 5問。日が 変わると 問題が 変わる。1〜2問は 聞く 問題（D2）。
+ * first（大きい テストで まちがえた ことば）が あれば、先に 入れる（D4）。
+ */
+export function buildDailyQuiz(
+  notes: Notes,
+  all: WordEntry[],
+  day: string,
+  first: string[] = [],
+): QuizQuestion[] {
+  const rng = seededRng(day);
+  const head = first
+    .filter((id) => notes[id] && all.some((w) => w.id === id))
+    .slice(0, DAILY_COUNT);
+  const rest = pickQuizWords(
+    Object.fromEntries(Object.entries(notes).filter(([id]) => !head.includes(id))),
+    all,
+    rng,
+    DAILY_COUNT - head.length,
+  );
+  const ids = [...head, ...shuffle(rest, rng)];
+  const listen = ids.length >= 3 ? 1 + (rng() < 0.5 ? 1 : 0) : 0;
+  return questionsFor(ids, all, rng, listen);
+}
+
+// ── 1週間に 1回の 大きい テスト（D4） ──
+
+/** 大きい テストの 問題の 数（ことばノートが 少ない ときは、ある 数だけ）。 */
+export const WEEKLY_COUNT = 20;
+/** 前の 大きい テストから 何日 たつと 出るか。 */
+export const WEEKLY_DAYS = 7;
+
+/** 2つの 日付（YYYY-MM-DD）の 間の 日数。 */
+export function daysBetween(from: string, to: string): number {
+  const a = new Date(`${from}T12:00:00`).getTime();
+  const b = new Date(`${to}T12:00:00`).getTime();
+  return Math.round((b - a) / 86400000);
+}
+
+export interface WeeklyRecord {
+  /** 数え始めた 日（前の 大きい テストの 日。まだ して いなければ、はじめて 今日の 5問を 終えた 日）。 */
+  since: string;
+  /** 前の 大きい テストの 結果（正解の 数・問題の 数）。 */
+  ok?: number;
+  total?: number;
+}
+
+/** 大きい テストが 出て いるか（前から 7日 たった・ことばノートに テストが できる 数 ある）。 */
+export function weeklyDue(rec: WeeklyRecord | undefined, today: string, count: number): boolean {
+  return Boolean(rec) && count >= QUIZ_MIN && daysBetween(rec!.since, today) >= WEEKLY_DAYS;
+}
+
+/** 大きい テストの 問題。ことばノートから 多くて 20問。4〜5問に 1問は 聞く 問題。 */
+export function buildWeeklyQuiz(
+  notes: Notes,
+  all: WordEntry[],
+  rng: () => number = Math.random,
+): QuizQuestion[] {
+  const ids = shuffle(pickQuizWords(notes, all, rng, WEEKLY_COUNT), rng);
+  return questionsFor(ids, all, rng, Math.round(ids.length / 5));
+}
+
+/** 大きい テストで まちがえた ことば（次の 日の 5問に 先に 入る）。from は テストの 日。 */
+export interface RetryRecord {
+  from: string;
+  ids: string[];
+}
+
+/** 今日の 5問に 先に 入れる ことば（テストの 次の 日から。終えるまで 残る）。 */
+export function retryFor(rec: RetryRecord | undefined, today: string): string[] {
+  return rec && daysBetween(rec.from, today) >= 1 ? rec.ids : [];
 }
 
 export interface DailyRecord {
