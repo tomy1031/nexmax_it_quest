@@ -1435,6 +1435,38 @@
       "kind": "life"
     },
     {
+      "id": "shuden",
+      "word": "終電",
+      "icon": "🌙",
+      "easy": "夜 いちばん 最後の 電車です。",
+      "en": "last train (of the day)",
+      "kind": "life"
+    },
+    {
+      "id": "saishu",
+      "word": "最終",
+      "icon": "🔚",
+      "easy": "いちばん 最後です。電光掲示板では、最後の 電車です。",
+      "en": "last; final (on a station board: the last train)",
+      "kind": "life"
+    },
+    {
+      "id": "ikisaki",
+      "word": "行き先",
+      "icon": "🏁",
+      "easy": "電車が 最後に 着く 駅です。",
+      "en": "destination (where the train ends)",
+      "kind": "life"
+    },
+    {
+      "id": "kakekomi",
+      "word": "駆け込み乗車",
+      "icon": "🏃",
+      "easy": "閉まる ドアに、走って 乗る ことです。危ないです。",
+      "en": "rushing onto a train as the doors close",
+      "kind": "life"
+    },
+    {
       "id": "karaage",
       "word": "からあげ",
       "icon": "🍗",

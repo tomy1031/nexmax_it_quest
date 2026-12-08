@@ -116,6 +116,86 @@
           ]
         }
       ]
+    },
+    {
+      "id": "awaza-night",
+      "station": "awaza",
+      "line": "C",
+      "prev": "kujo",
+      "next": "hommachi",
+      "night": true,
+      "now": "23:40",
+      "tracks": [
+        {
+          "side": "left",
+          "track": 1,
+          "direction": "本町・長田 方面",
+          "en": "for Hommachi / Nagata",
+          "led": [
+            { "kind": "普通", "time": "23:43", "dest": "長田" },
+            { "kind": "普通", "time": "23:55", "dest": "長田" }
+          ]
+        },
+        {
+          "side": "right",
+          "track": 2,
+          "direction": "九条・コスモスクエア 方面",
+          "en": "for Kujo / Cosmosquare",
+          "led": [
+            { "kind": "普通", "time": "23:44", "dest": "コスモスクエア" },
+            { "kind": "普通", "time": "23:56", "dest": "夢洲" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hommachi-midosuji-night",
+      "station": "hommachi",
+      "line": "M",
+      "prev": "yodoyabashi",
+      "next": "shinsaibashi",
+      "night": true,
+      "now": "23:49",
+      "tracks": [
+        {
+          "side": "left",
+          "track": 1,
+          "direction": "天王寺・あびこ 方面",
+          "en": "for Tennoji / Abiko",
+          "led": [
+            { "kind": "普通", "time": "23:50", "dest": "なかもず" },
+            { "kind": "普通", "time": "0:02", "dest": "あびこ", "last": true }
+          ]
+        },
+        {
+          "side": "right",
+          "track": 2,
+          "direction": "梅田・新大阪 方面",
+          "en": "for Umeda / Shin-Osaka",
+          "led": [
+            { "kind": "普通", "time": "23:51", "dest": "千里中央" },
+            { "kind": "普通", "time": "0:05", "dest": "新大阪", "last": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tennoji-night",
+      "station": "tennoji",
+      "line": "M",
+      "prev": "dobutsuenmae",
+      "night": true,
+      "arrival": true,
+      "now": "0:12",
+      "tracks": [
+        {
+          "side": "right",
+          "track": 1,
+          "direction": "なかもず・あびこ 方面",
+          "en": "for Nakamozu / Abiko",
+          "led": [{ "kind": "普通", "time": "0:13", "dest": "あびこ", "last": true }]
+        }
+      ]
     }
   ],
   "transfer": [
@@ -143,11 +223,21 @@
       "tone": "yellow",
       "arrow": "up",
       "number": 8
+    },
+    {
+      "id": "stairs-M",
+      "lines": ["M"],
+      "text": "御堂筋線 のりかえ",
+      "en": "Midosuji Line",
+      "tone": "navy",
+      "arrow": "up"
     }
   ],
   "trainNext": {
     "midosuji": ["動物園前", "大国町", "なんば", "心斎橋", "本町"],
-    "chuo": ["阿波座"]
+    "chuo": ["阿波座"],
+    "chuo-home": ["本町"],
+    "midosuji-home": ["心斎橋", "なんば", "大国町", "動物園前", "天王寺"]
   },
   "passFare": {
     "$comment": "天王寺〜阿波座（御堂筋線・本町・中央線）の大阪メトロの運賃。2026-11-22 に乗換案内（駅探）で確かめた。docs/research/大阪メトロ.md。",

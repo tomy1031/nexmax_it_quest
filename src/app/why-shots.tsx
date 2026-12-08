@@ -161,6 +161,22 @@ export const WHY_SHOTS: Record<string, ShotDef> = {
       </>
     ),
   },
+  "why-inemuri": {
+    camera: { pos: [1.0, 1.2, 2.5], look: [-0.1, 0.85, 0.1], fov: 42 },
+    light: "train",
+    scene: () => (
+      <>
+        <mesh geometry={NIGHT_SEAT} material={FLAT} />
+        <group position={[-0.2, 0.26, 0.3]}>
+          <Chibi
+            config={{ ...DEFAULT_AVATAR, outfit: "suit", hairStyle: "side", height: 172 }}
+            motion="sit-sleep"
+            seated
+          />
+        </group>
+      </>
+    ),
+  },
   "why-kasa-tate": {
     camera: { pos: [0.6, 0.95, 1.25], look: [0, 0.6, 0], fov: 40 },
     light: "day",
@@ -182,5 +198,12 @@ const PRIORITY_SEAT = merge([
   block(1.6, 0.45, 0.5, "#f08a24", { pos: [0, 0, 0.25] }),
   block(1.6, 0.5, 0.1, "#d97a1c", { pos: [0, 0.45, 0.05] }),
   block(1.8, 2.4, 0.08, "#e6e9ed", { pos: [0, 0, -0.04] }),
+]);
+/** 夜の 電車の 座席と、まっ暗な 窓（寝て いる 人）。 */
+const NIGHT_SEAT = merge([
+  block(1.6, 0.45, 0.5, "#7d93c4", { pos: [0, 0, 0.25] }),
+  block(1.6, 0.5, 0.1, "#6a80b2", { pos: [0, 0.45, 0.05] }),
+  block(1.8, 2.4, 0.08, "#e6e9ed", { pos: [0, 0, -0.04] }),
+  block(1.2, 0.7, 0.02, "#2c3448", { pos: [0, 1.1, 0.01] }),
 ]);
 const DESK_TOP = merge([block(0.8, 0.03, 0.5, "#c9a77c", { pos: [0, -0.03, 0] })]);

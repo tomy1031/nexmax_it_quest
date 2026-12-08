@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
 
@@ -11,11 +11,28 @@ export function reportOk(text: string): boolean {
   return s.length >= 4 && /着|つき|つい|ツキ|arrive/i.test(s);
 }
 
+/** 連絡の 中身（朝の「阿波座駅に 着きました」と、帰りの 電車の「家の 駅に 着きました」）。 */
+const TEXTS = {
+  arrive: {
+    help: "report.help",
+    example: "report.example",
+    reply: "report.hendy2",
+  },
+  home: {
+    help: "report.homeHelp",
+    example: "report.homeExample",
+    reply: "report.homeHendy2",
+  },
+} as const satisfies Record<string, { help: UiKey; example: UiKey; reply: UiKey }>;
+
 /**
  * ヘンディさんへの連絡（NMChat の DM）。自分で書く（選択式にしない。必ず守るルール3）。
- * 書けたら、ヘンディさんが返事をくれる。
+ * 書けたら、ヘンディさんが返事をくれる。mode が home の ときは、帰りの 電車で 家の 駅に 着いた 連絡
+ * （ステージ1の 連絡の 文は 上書き しない）。
  */
-export function ReportPanel({ onDone }: { onDone: () => void }) {
+export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: string }) {
+  const home = mode === "home";
+  const tx = TEXTS[home ? "home" : "arrive"];
   const nickname = useGame((s) => s.profile.nickname);
   const setReport = useGame((s) => s.setReport);
   const [text, setText] = useState("");
@@ -29,7 +46,7 @@ export function ReportPanel({ onDone }: { onDone: () => void }) {
       return;
     }
     setSent(text);
-    setReport(text);
+    if (!home) setReport(text);
     playSfx("ok");
   };
 
@@ -50,10 +67,10 @@ export function ReportPanel({ onDone }: { onDone: () => void }) {
             <RubyText text={t("report.title")} />
           </p>
           <p className="font-bold">
-            <RubyText text={t("report.help")} />
+            <RubyText text={t(tx.help)} />
           </p>
           <p className="text-cocoa font-bold">
-            <RubyText text={t("report.example")} />
+            <RubyText text={t(tx.example)} />
           </p>
         </div>
         {sent && (
@@ -68,7 +85,7 @@ export function ReportPanel({ onDone }: { onDone: () => void }) {
               <div className="cream-box rounded-2xl rounded-bl-sm px-4 py-2 text-lg leading-[2.2] font-bold">
                 <RubyText text={t("report.hendy1", { nickname })} />
                 <br />
-                <RubyText text={t("report.hendy2")} />
+                <RubyText text={t(tx.reply)} />
               </div>
             </div>
           </>

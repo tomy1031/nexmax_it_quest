@@ -201,7 +201,7 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
         // 日本の なぜ？: レジの 皿の 印を 押すと カードが 出て、ずかんに 入る。台本は 進まない
         await quest(page, "emit", "click:why-okane-zara");
         await expect(page.getByTestId("why")).toContainText("皿");
-        await expect(page.getByTestId("why-count")).toContainText("1 / 16");
+        await expect(page.getByTestId("why-count")).toContainText(/1 \/ \d+/);
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${SHOTS}/lunch2-why-card.png` });
         await page.getByTestId("why-close").click();

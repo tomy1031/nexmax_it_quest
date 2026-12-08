@@ -22,6 +22,8 @@ export type ChibiMotion =
   | "bow"
   | "surprised"
   | "sleep"
+  /** いすに 座った まま、下を 向いて 寝て いる（夜の 電車）。 */
+  | "sit-sleep"
   | "phone"
   | "wave"
   | "cheer"
@@ -152,6 +154,15 @@ export function Chibi({
         lRx = -1.45;
         aLx = -0.5;
         aRx = -0.5;
+        break;
+      case "sit-sleep":
+        lLx = -1.45;
+        lRx = -1.45;
+        aLx = -0.35;
+        aRx = -0.35;
+        headPitch = 0.38;
+        headRoll = 0.14 + Math.sin(tt * 0.8) * 0.03;
+        bodyY = Math.sin(tt * 1.2) * 0.004;
         break;
       case "sit-raise":
         lLx = -1.45;
@@ -297,7 +308,7 @@ export function Chibi({
       bl.until = tt + 0.12;
       bl.next = tt + 2.5 + ((tt * 7.3) % 3);
     }
-    const want = m === "sleep" || tt < bl.until ? faceClosed : faceOpen;
+    const want = m === "sleep" || m === "sit-sleep" || tt < bl.until ? faceClosed : faceOpen;
     if (faceMat.map !== want) {
       faceMat.map = want;
       faceMat.needsUpdate = true;

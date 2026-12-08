@@ -128,6 +128,15 @@
       "pose": "guide"
     },
     {
+      "id": "inemuri",
+      "title": "なぜ 電車で 寝て いる 人が いますか？",
+      "text": "仕事や 学校で つかれた 人が、座って 少し 寝ます。日本の 電車では よく 見ます。",
+      "more": "寝すごして、降りる 駅を 過ぎる ことも あります。終電では 気を つけましょう。",
+      "en": "Tired people often nap while sitting on Japanese trains. You will see it a lot. But be careful: you may miss your stop, especially on the last train.",
+      "image": "/img/tips/why-inemuri.webp",
+      "pose": "guide"
+    },
+    {
       "id": "meishi",
       "title": "なぜ 名刺を 両手で わたしますか？",
       "text": "名刺は、その 人の 顔の ような 物だと 考えます。両手で わたすと、ていねいです。",
