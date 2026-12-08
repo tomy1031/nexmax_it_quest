@@ -334,6 +334,8 @@ const YAKITORI_POS: V3 = [TX, TOP_Y, -0.62];
 const EDAMAME_POS: V3 = [TX, TOP_Y, -1.2];
 const TORIBASHI_POS: V3 = [TX + 0.24, TOP_Y, 0.0];
 const BOTTLE_POS: V3 = [TX + 0.1, TOP_Y, 0.4];
+/** 自分の 席が テーブルの どちら側か（+1 = x が 大きい 側）。 */
+const MY_SIDE = MY_SEAT.pos[0] > TX ? 1 : -1;
 /** 伝票（テーブルの 入口の はし。自分の 席の 側を 向いて 少し 寝かせる）。 */
 const RECEIPT_POS: V3 = [TX + 0.3, TOP_Y, 0.95];
 
@@ -752,6 +754,21 @@ export function IzakayaScene() {
         <mesh geometry={beerBottle} material={FLAT} position={BOTTLE_POS} raycast={() => null} />
       )}
       {receipt && <Receipt />}
+      {receipt && (
+        <WordSpot
+          word="denpyo"
+          position={[RECEIPT_POS[0], RECEIPT_POS[1] + 0.12, RECEIPT_POS[2]]}
+          size={[0.3, 0.24]}
+          markerUp={0.14}
+        />
+      )}
+      {/* 日本の なぜ？（自分の 席の おしぼり） */}
+      <WhySpot
+        why="oshibori"
+        position={[TX + MY_SIDE * 0.4, TOP_Y + 0.04, MY_SEAT.pos[2] - MY_SIDE * 0.28]}
+        size={[0.14, 0.1, 0.2]}
+        markerUp={0.16}
+      />
 
       {/* 店員 */}
       <Interactable
