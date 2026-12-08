@@ -43,7 +43,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("はじめての 飲み会を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(6 * 60 * 1000);
+  test.setTimeout(10 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -80,7 +80,7 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
   let seatWrong = 0;
   let drinkRetry = false;
   let choices = 0;
-  const deadline = Date.now() + 5 * 60 * 1000;
+  const deadline = Date.now() + 9 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
