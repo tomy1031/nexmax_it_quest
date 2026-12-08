@@ -1,4 +1,6 @@
+import { useTexture } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useState } from "react";
+import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, FLAT, merge } from "@/factory/kit";
@@ -43,16 +45,17 @@ const TABLE: Rect = { minX: -0.5, maxX: 0.5, minZ: -1.1, maxZ: -0.1 };
 const TABLE_Z = -0.6;
 const HENDY_SEAT = { pos: [-1.0, 0, TABLE_Z] as V3, yaw: Math.PI / 2 };
 const MY_SEAT = { pos: [1.0, 0, TABLE_Z] as V3, yaw: -Math.PI / 2 };
-const WAITER_DOOR: V3 = [-1.6, 0, 2.3];
-const WAITER_TABLE: V3 = [0, 0, 0.55];
-const REGISTER: V3 = [2.9, 0, 2.5];
+// 入口から 入って すぐ 前に 立つ。テーブルでは、ネクマックスと 重ならない おくの 側に 立つ
+const WAITER_DOOR: V3 = [2.3, 0, 0.3];
+const WAITER_TABLE: V3 = [0, 0, -1.75];
+const REGISTER: V3 = [-2.9, 0, 2.5];
 
 const WALK: Rect[] = [{ minX: -3.7, maxX: 3.7, minZ: -3.2, maxZ: 3.2 }];
 const BLOCKS: Rect[] = [
   TABLE,
   { minX: -1.25, maxX: -0.75, minZ: -0.85, maxZ: -0.35 },
   { minX: 0.75, maxX: 1.25, minZ: -0.85, maxZ: -0.35 },
-  { minX: 2.4, maxX: 3.7, minZ: 2.2, maxZ: 2.9 },
+  { minX: -3.7, maxX: -2.2, minZ: 2.2, maxZ: 2.9 },
 ];
 
 function useWaiting(id: string): boolean {
@@ -62,14 +65,15 @@ function useWaiting(id: string): boolean {
 export function RestaurantScene() {
   useSceneLayout({
     anchors: {
-      door: { pos: [0.6, 0, 2.7], yaw: Math.PI },
+      // カメラが かべの 外に 出ない ように、入口から 少し 入った 所から 始める
+      door: { pos: [2.3, 0, 2.0], yaw: Math.PI },
       "my-seat": { pos: MY_SEAT.pos, yaw: MY_SEAT.yaw },
       "my-seat-stand": { pos: [1.7, 0, TABLE_Z], yaw: -Math.PI / 2 },
     },
     walk: WALK,
     blocks: BLOCKS,
     shots: {
-      waiter: { pos: [0.4, 1.45, 3.1], look: [-1.6, 1.0, 2.3], fov: 50 },
+      waiter: { pos: [1.5, 1.45, 2.4], look: [2.3, 1.0, 0.3], fov: 50 },
       hendy: { pos: [0.9, 1.3, 0.4], look: [-1.0, 0.8, TABLE_Z], fov: 50 },
       "talk-view": { pos: [0.6, 1.7, 2.2], look: [-0.4, 0.9, -0.8], fov: 55 },
     },
@@ -85,6 +89,8 @@ export function RestaurantScene() {
   // 店員: 入口の 近く → fx: waiter-come で テーブルの 横へ。料理: fx: food-on-table で テーブルに 出る
   const [atTable, setAtTable] = useState(() => usePlay.getState().sectionId !== "s01-enter");
   const [served, setServed] = useState(() => usePlay.getState().sectionId === "s04-pay");
+  // 注文が すんだら メニューを 片づける（料理の じゃまに ならない ように）
+  const menuGone = usePlay((s) => s.sectionId === "s03-eat" || s.sectionId === "s04-pay");
   useEffect(
     () =>
       onFx((id) => {
@@ -133,7 +139,7 @@ export function RestaurantScene() {
         block(1.2, 0.95, 0.6, "#8c6646", { pos: [REGISTER[0], 0, REGISTER[2]] }),
         block(0.34, 0.22, 0.3, "#2f343c", { pos: [REGISTER[0], 0.95, REGISTER[2]] }),
         // 入口の のれんの 棒
-        block(1.5, 0.05, 0.05, "#5b4030", { pos: [0.6, 2.25, 3.45] }),
+        block(1.5, 0.05, 0.05, "#5b4030", { pos: [2.3, 2.25, 3.45] }),
       ]),
     [],
   );
@@ -187,7 +193,7 @@ export function RestaurantScene() {
       ))}
 
       <Prop url="home/plant" position={[3.6, 0, -3.1]} />
-      <Prop url="home/plant" position={[-3.6, 0, 3.0]} scale={0.8} />
+      <Prop url="home/plant" position={[3.6, 0, 3.0]} scale={0.8} />
       <Prop url="station/wall-clock" position={[3.98, 0, -0.5]} rotationY={-Math.PI / 2} />
 
       {/* いす */}
@@ -223,11 +229,11 @@ export function RestaurantScene() {
       {/* 店員 */}
       <Interactable
         id="waiter"
-        approach={[-0.6, 2.5]}
+        approach={[2.3, 1.4]}
         marker={[WAITER_DOOR[0], 1.5, WAITER_DOOR[2]]}
         disabled={!showWaiter}
       >
-        <group position={waiterAt} rotation={[0, atTable ? Math.PI : Math.PI / 2, 0]}>
+        <group position={waiterAt} rotation={[0, 0, 0]}>
           <Suspense fallback={null}>
             <Chibi
               config={WAITER}
@@ -243,33 +249,35 @@ export function RestaurantScene() {
       </Interactable>
 
       {/* テーブルの メニュー（押すと 絵つきの メニューが 開く） */}
-      <Interactable
-        id="menu"
-        approach={[MY_SEAT.pos[0], TABLE_Z]}
-        marker={[0.22, 1.15, TABLE_Z]}
-        disabled={!showMenu}
-      >
-        <group position={[0.22, 0.86, TABLE_Z]} rotation={[-0.35, -Math.PI / 2, 0]}>
-          <mesh position={[0, 0, -0.012]}>
-            <boxGeometry args={[0.34, 0.26, 0.02]} />
-            <meshStandardMaterial color="#7a2e2e" />
-          </mesh>
-          <CanvasPanel
-            width={0.3}
-            height={0.22}
-            fontText={t("food.menuSign")}
-            draw={(ctx, w, h) => {
-              ctx.fillStyle = "#fffaf0";
-              ctx.fillRect(0, 0, w, h);
-              drawRuby(ctx, t("food.menuSign"), w / 2, h * 0.6, {
-                size: h * 0.3,
-                color: "#3b2c23",
-                align: "center",
-              });
-            }}
-          />
-        </group>
-      </Interactable>
+      {!menuGone && (
+        <Interactable
+          id="menu"
+          approach={[MY_SEAT.pos[0], TABLE_Z]}
+          marker={[0.22, 1.15, TABLE_Z]}
+          disabled={!showMenu}
+        >
+          <group position={[0.22, 0.86, TABLE_Z]} rotation={[-0.35, -Math.PI / 2, 0]}>
+            <mesh position={[0, 0, -0.012]}>
+              <boxGeometry args={[0.34, 0.26, 0.02]} />
+              <meshStandardMaterial color="#7a2e2e" />
+            </mesh>
+            <CanvasPanel
+              width={0.3}
+              height={0.22}
+              fontText={t("food.menuSign")}
+              draw={(ctx, w, h) => {
+                ctx.fillStyle = "#fffaf0";
+                ctx.fillRect(0, 0, w, h);
+                drawRuby(ctx, t("food.menuSign"), w / 2, h * 0.6, {
+                  size: h * 0.3,
+                  color: "#3b2c23",
+                  align: "center",
+                });
+              }}
+            />
+          </group>
+        </Interactable>
+      )}
 
       {/* 自分の 料理（来た あと。絵が 無い 間は 絵文字の 板） */}
       {served && food && (
@@ -278,26 +286,33 @@ export function RestaurantScene() {
             <boxGeometry args={[0.34, 0.02, 0.44]} />
             <meshStandardMaterial color="#5b4030" />
           </mesh>
-          <CanvasPanel
-            width={0.3}
-            height={0.3}
-            position={[0, 0.025, 0]}
-            rotation={[-Math.PI / 2, 0, -Math.PI / 2]}
-            transparent
-            fontText={food.icon}
-            deps={[food.id]}
-            draw={(ctx, w, h) => {
-              ctx.clearRect(0, 0, w, h);
-              ctx.fillStyle = "#fffaf0";
-              ctx.beginPath();
-              ctx.arc(w / 2, h / 2, w * 0.48, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.font = `${h * 0.6}px ${FONT_FAMILY}`;
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(food.icon, w / 2, h * 0.54);
-            }}
-          />
+          {food.img && (
+            <Suspense fallback={null}>
+              <FoodPhoto img={food.img} />
+            </Suspense>
+          )}
+          {!food.img && (
+            <CanvasPanel
+              width={0.3}
+              height={0.3}
+              position={[0, 0.025, 0]}
+              rotation={[-Math.PI / 2, 0, -Math.PI / 2]}
+              transparent
+              fontText={food.icon}
+              deps={[food.id]}
+              draw={(ctx, w, h) => {
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = "#fffaf0";
+                ctx.beginPath();
+                ctx.arc(w / 2, h / 2, w * 0.48, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = `${h * 0.6}px ${FONT_FAMILY}`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(food.icon, w / 2, h * 0.54);
+              }}
+            />
+          )}
         </group>
       )}
 
@@ -317,7 +332,7 @@ export function RestaurantScene() {
       {/* レジ */}
       <Interactable
         id="register"
-        approach={[REGISTER[0] - 0.2, REGISTER[2] - 0.9]}
+        approach={[REGISTER[0] + 0.2, REGISTER[2] - 0.9]}
         marker={[REGISTER[0], 1.6, REGISTER[2]]}
         disabled={!showRegister}
       >
@@ -344,5 +359,17 @@ export function RestaurantScene() {
       />
       <Ready />
     </>
+  );
+}
+
+/** 料理の 絵（public/img/foods/）を、おぼんの 上に 少し 起こして 置く（席から 見える ように）。 */
+function FoodPhoto({ img }: { img: string }) {
+  const tex = useTexture(`${import.meta.env.BASE_URL}img/foods/${img}`);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return (
+    <mesh position={[0, 0.13, 0]} rotation={[-0.9, -Math.PI / 2, 0, "YXZ"]}>
+      <planeGeometry args={[0.42, 0.42]} />
+      <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>
   );
 }

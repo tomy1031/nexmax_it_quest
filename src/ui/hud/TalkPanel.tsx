@@ -380,7 +380,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
             )}
             {result === "retry" && step?.retry && (
               <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="talk-retry">
-                <RubyText text={step.retry} />
+                <RubyText text={fill(step.retry, vars)} />
               </p>
             )}
             {result === "unclear" && (

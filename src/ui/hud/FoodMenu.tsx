@@ -73,21 +73,25 @@ export function FoodDetail({ food, hidden = false }: { food: FoodEntry; hidden?:
   const canSpeak = useCanSpeak();
   return (
     <div className="flex flex-col items-center gap-2.5 text-center" data-food={food.id}>
-      <FoodPicture food={food} size="lg" hidden={hidden} />
-      <p className="text-4xl leading-[1.8] font-extrabold" data-testid="food-name">
-        <RubyText text={food.name} />
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-3 text-xl">
-        <Price food={food} />
-        {canSpeak && (
-          <button
-            type="button"
-            className="btn btn-sky px-4 py-1.5"
-            onClick={() => speakJa(food.name)}
-          >
-            🔊 <RubyText text={t("hud.speak")} />
-          </button>
-        )}
+      <div className="flex flex-col items-center gap-x-5 gap-y-2 sm:flex-row">
+        <FoodPicture food={food} size="lg" hidden={hidden} />
+        <div className="flex flex-col items-center gap-2">
+          <p className="text-4xl leading-[1.8] font-extrabold" data-testid="food-name">
+            <RubyText text={food.name} />
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xl">
+            <Price food={food} />
+            {canSpeak && (
+              <button
+                type="button"
+                className="btn btn-sky px-4 py-1.5"
+                onClick={() => speakJa(food.name)}
+              >
+                🔊 <RubyText text={t("hud.speak")} />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
       <section className="cream-box flex w-full flex-col items-center gap-1 rounded-2xl px-4 py-2.5">
         {hidden ? (
@@ -228,7 +232,7 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
   if (!food) return null;
   return (
     <div
-      className="glass-light pop text-ink flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
+      className="glass-light pop text-ink flex max-h-full w-full max-w-2xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
       data-testid="food-serve"
       data-food={food.id}
     >

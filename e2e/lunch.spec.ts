@@ -126,6 +126,9 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
               if (mode === "lunch-order" && !orderRetry) {
                 orderRetry = true;
                 await expect(page.getByTestId("talk-retry")).toBeVisible();
+                // もう一度の 文にも、料理の 名前が 入って いる（%food% の ままに しない）
+                await expect(page.getByTestId("talk-retry")).not.toContainText("%");
+                await expect(page.getByTestId("talk-retry")).toContainText("納豆");
                 await page.screenshot({ path: `${SHOTS}/lunch-talk-order-retry.png` });
               }
             }
