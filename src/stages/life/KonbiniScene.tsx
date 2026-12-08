@@ -6,7 +6,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, type AvatarConfig, useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx, questEvents } from "@/stages/events";
 import {
@@ -211,6 +211,8 @@ export function KonbiniScene() {
         usePlay.setState((s) => ({
           vars: { ...s.vars, item: itemName(hit.id), itemid: hit.id, price: String(hit.price) },
         }));
+        // おにぎりを 選んだら、食べ物ずかんに 入る（ずかんから「調べる」が できる。content/foods.json の onigiri）
+        if (hit.id.startsWith("onigiri")) useGame.getState().eatFood("onigiri");
         // 台本は いま「click:item-…」を 受け取って、待ち直す ところ。待ち直した あとに 合図を 出す
         // （すぐ 出すと、台本が まだ 待って いないので 合図が すてられ、商品を 押しても 進まなかった）
         window.setTimeout(() => questEvents.emit(ITEM_CHOSEN), 0);

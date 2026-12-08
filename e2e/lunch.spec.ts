@@ -37,7 +37,13 @@ const ANSWERS: Record<string, string[]> = {
   "lunch-call": ["すみません"],
   // 1回目は 料理の 名前が ちがう（もう一度に なる）
   "lunch-order": ["からあげをください", "納豆定食をください"],
-  "lunch-eat": ["いただきます", "はい、おいしいです", "ヘンディさんの料理はおいしいですか"],
+  // 3つめの 質問は ?q=2 で「日本で どこに 行きたいですか」に 決める（ふだんは 3つから でたらめ）
+  "lunch-eat": [
+    "いただきます",
+    "はい、おいしいです",
+    "京都に行きたいです",
+    "ヘンディさんの料理はおいしいですか",
+  ],
   "lunch-thanks": ["ごちそうさまでした"],
 };
 
@@ -70,13 +76,14 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/lunch-00-stages.png` });
 
-  await page.goto("/stage/lunch?fast=1");
+  await page.goto("/stage/lunch?fast=1&q=2");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 
   const seen = new Set<string>();
   const panels: string[] = [];
   const deadline = Date.now() + 5 * 60 * 1000;
   let orderRetry = false;
+  let askedWhere = false;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -111,6 +118,15 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
           await page.getByTestId("talk-start").click();
           for (let i = 0; i < 30; i += 1) {
             await page.waitForTimeout(500);
+            // 先輩の 質問は ?q=2 で 決めた もの（「どこに 行きたいですか」）。重い ときに 見のがさないよう 毎回 見る
+            if (
+              mode === "lunch-eat" &&
+              !askedWhere &&
+              (await page.getByTestId("talk-partner").textContent())?.includes("どこに")
+            ) {
+              askedWhere = true;
+              await page.screenshot({ path: `${SHOTS}/lunch-talk-eat-question.png` });
+            }
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
             if ((await mic.isVisible()) && (await mic.isEnabled())) {
@@ -170,7 +186,7 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
           break;
         }
         case "food-book": {
-          await expect(page.getByTestId("food-book-count")).toHaveText("1 / 19");
+          await expect(page.getByTestId("food-book-count")).toHaveText("1 / 23");
           await expect(page.getByTestId("food-book-natto")).toHaveAttribute("data-got", "true");
           await page.screenshot({ path: `${SHOTS}/lunch-zz-book.png` });
           await page.getByTestId("food-book-done").click();
@@ -187,6 +203,7 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
             "talk:lunch-thanks",
             "food-book:",
           ]);
+          expect(askedWhere).toBe(true);
           expect(errors).toEqual([]);
           return;
         }

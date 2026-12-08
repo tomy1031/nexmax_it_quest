@@ -419,6 +419,10 @@
           "text": "からあげと えだまめと やきとりです。"
         },
         {
+          "t": "eat",
+          "foods": ["izakaya-karaage", "edamame", "yakitori"]
+        },
+        {
           "t": "focus",
           "target": "table"
         },
@@ -427,6 +431,12 @@
           "who": "nexmax",
           "pose": "guide",
           "text": "居酒屋では、大きい 皿の 料理を みんなで 食べます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "3つの 料理が、食べ物ずかんに 入りました。"
         },
         {
           "t": "choice",
@@ -562,7 +572,7 @@
       "title": "帰る",
       "scene": "izakaya",
       "spawn": "my-seat-stand",
-      "words": ["warikan", "nijikai", "osakini"],
+      "words": ["warikan", "nijikai", "kotowaru", "osakini"],
       "beats": [
         {
           "t": "wear",
@@ -683,6 +693,21 @@
         {
           "t": "tip",
           "id": "nijikai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "断る ときの 言い方を、声で 言いましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nomikai-kotowaru"
+        },
+        {
+          "t": "tip",
+          "id": "kotowaru"
         },
         {
           "t": "pose",

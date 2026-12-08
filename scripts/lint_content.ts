@@ -317,6 +317,11 @@ const wordList =
 const wordIds = new Set(wordList.map((w) => w.id));
 const tips = parsed.get("content/tips.json") as z.infer<typeof tipsFile> | undefined;
 const tipIds = new Set(tips?.tips.map((t) => t.id) ?? []);
+const foodIds = new Set(
+  ((parsed.get("content/foods.json") as z.infer<typeof foodsFile> | undefined)?.foods ?? []).map(
+    (f) => f.id,
+  ),
+);
 for (const tip of tips?.tips ?? []) {
   if (!existsSync(join(ROOT, "public", tip.image))) {
     warnings.push(
@@ -339,6 +344,9 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: リスニング「${b.mode}」が content/listenings に 無い`);
       if (b.t === "panel" && b.id === "wrap-report" && !reportIds.has(b.mode ?? ""))
         errors.push(`${w}: 報告「${b.mode}」が content/reports.json に 無い`);
+      if (b.t === "eat")
+        for (const id of b.foods)
+          if (!foodIds.has(id)) errors.push(`${w}: 料理「${id}」が content/foods.json に 無い`);
       if (b.t === "jump" && !sectionIds.has(b.to))
         errors.push(`${w}: jump 先「${b.to}」の場面が無い`);
       if (b.t === "choice") {
@@ -384,6 +392,11 @@ for (const [path, data] of parsed) {
 {
   const foods =
     (parsed.get("content/foods.json") as z.infer<typeof foodsFile> | undefined)?.foods ?? [];
+  const researchIds = new Set(
+    (
+      (parsed.get("content/research.json") as z.infer<typeof researchFile> | undefined)?.sites ?? []
+    ).map((s) => s.id),
+  );
   if (new Set(foods.map((f) => f.id)).size !== foods.length)
     errors.push("content/foods.json: id が 重なって いる");
   for (const f of foods) {
@@ -391,6 +404,8 @@ for (const [path, data] of parsed) {
       errors.push(`content/foods.json: 「${f.name}」の 絵 public/img/foods/${f.img} が 無い`);
     if ([...f.senpai].length > 30)
       errors.push(`content/foods.json: 「${f.name}」の ひとことが 30字を こえる`);
+    if (f.research && !researchIds.has(`food-${f.research}`))
+      errors.push(`content/foods.json: 「${f.name}」の 調べる サイト food-${f.research} が 無い`);
   }
 }
 

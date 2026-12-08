@@ -1,5 +1,5 @@
 {
-  "$comment": "料理の データ（docs/design/08_ランチと飲み会.md §2）。ランチの メニューの 画面・料理の カード・食べ物ずかんで 使う。mystery が true の 料理は、たのむまで 絵と 説明を かくす（名前だけ 出す）。heard は 注文の 声の 聞きとりの 判定に 使う 言い方（漢字でも かなでも 聞きとられるので 両方 書く。学生は 読まない）。senpai は 料理が 来た ときの ヘンディさんの ひとこと。img は public/img/foods/ の 中の ファイル名（Codex で 作る。無い 間は icon を 出す）。level は basic（初級の メニュー）か advanced（上級の メニュー）。",
+  "$comment": "料理の データ（docs/design/08_ランチと飲み会.md §2）。ランチの メニューの 画面・料理の カード・食べ物ずかんで 使う。mystery が true の 料理は、たのむまで 絵と 説明を かくす（名前だけ 出す）。heard は 注文の 声の 聞きとりの 判定に 使う 言い方（漢字でも かなでも 聞きとられるので 両方 書く。学生は 読まない）。senpai は 料理が 来た ときの ヘンディさんの ひとこと。img は public/img/foods/ の 中の ファイル名（Codex で 作る。無い 間は icon を 出す）。level は basic（初級の メニュー）か advanced（上級の メニュー）。 izakaya（飲み会の 大皿。料理が 来た ときに ずかんに 入る）・konbini（コンビニで おにぎりを 選ぶと 入る）は メニューに 出ない。research は「調べる」の サイト（content/research.json の food-…）を ほかの 料理と 同じに する とき（無ければ food-<id>）。",
   "foods": [
     {
       "id": "karaage",
@@ -239,6 +239,55 @@
       "heard": ["親子丼", "おやこどん", "親子どん", "おやこ丼"],
       "senpai": "とりが 親で、卵が 子どもです。",
       "level": "advanced"
+    },
+    {
+      "id": "edamame",
+      "name": "えだまめ",
+      "icon": "🫛",
+      "easy": "みどりの 豆です。塩で ゆでて 食べます。",
+      "en": "edamame (boiled green soybeans)",
+      "price": 380,
+      "tastes": ["おいしい", "しおからい"],
+      "heard": ["えだまめ", "枝豆"],
+      "senpai": "えだまめは、手で 食べて いいですよ。",
+      "level": "izakaya"
+    },
+    {
+      "id": "izakaya-karaage",
+      "name": "からあげ",
+      "icon": "🍗",
+      "easy": "とり肉を 油で あげた 料理です。",
+      "en": "karaage (Japanese fried chicken)",
+      "price": 580,
+      "tastes": ["おいしい", "あつい"],
+      "heard": ["からあげ", "唐揚げ", "から揚げ"],
+      "senpai": "レモンを かけても おいしいですよ。",
+      "level": "izakaya",
+      "research": "karaage"
+    },
+    {
+      "id": "yakitori",
+      "name": "やきとり",
+      "icon": "🍢",
+      "easy": "とり肉を くしに さして 焼いた 料理です。",
+      "en": "yakitori (grilled chicken skewers)",
+      "price": 450,
+      "tastes": ["おいしい", "あまい"],
+      "heard": ["やきとり", "焼き鳥", "焼鳥"],
+      "senpai": "わたしは、やきとりが 好きです。",
+      "level": "izakaya"
+    },
+    {
+      "id": "onigiri",
+      "name": "おにぎり",
+      "icon": "🍙",
+      "easy": "ごはんを 三角の 形に して、のりで まきます。",
+      "en": "onigiri (rice ball)",
+      "price": 150,
+      "tastes": ["おいしい", "しおからい"],
+      "heard": ["おにぎり"],
+      "senpai": "コンビニには、いろいろな おにぎりが ありますよ。",
+      "level": "konbini"
     }
   ]
 }
