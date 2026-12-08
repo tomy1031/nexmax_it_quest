@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { FoodEntry } from "@/content/schema";
 import { FOODS, foodBookCount, foodById, isHidden, menuFoods, researchKey } from "@/lib/foods";
 import { speakJa, useCanSpeak } from "@/lib/speak";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
+import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import { hasResearchSite, ResearchPanel } from "@/ui/hud/ResearchPanel";
@@ -54,6 +55,53 @@ export function FoodPicture({
     >
       {food.icon}
     </span>
+  );
+}
+
+/** おどろき度の ★（1〜3。のこりは うすい ☆）。 */
+export function OdorokiStars({ n }: { n: number }) {
+  return (
+    <span
+      className="tracking-wider text-[#c27b0e]"
+      aria-label={`${n}/3`}
+      data-testid="food-odoroki-stars"
+    >
+      {"★".repeat(n)}
+      <span className="text-[#d9c7a3]">{"★".repeat(3 - n)}</span>
+    </span>
+  );
+}
+
+/**
+ * おどろき度と「カンボジアでは？」の 問いかけ（docs/design/08_ランチと飲み会.md §2-1）。
+ * 自分の 国と 比べて 考える ための 質問で、答えは 書かない（カンボジアの 食べ物に ついて 決めつけない）。
+ */
+function FoodCompare({ food }: { food: FoodEntry }) {
+  if (!food.odoroki && !food.cambodia) return null;
+  return (
+    <section
+      className="flex w-full flex-col items-center gap-1.5 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 py-2.5"
+      data-testid="food-compare"
+    >
+      {food.odoroki && (
+        <p className="flex items-center gap-2 text-lg font-extrabold" data-testid="food-odoroki">
+          <span className="text-cocoa">
+            😲 <RubyText text={t("food.odoroki")} />
+          </span>
+          <span className="text-2xl">
+            <OdorokiStars n={food.odoroki} />
+          </span>
+        </p>
+      )}
+      {food.cambodia && (
+        <p className="text-lg leading-[2.1] font-bold" data-testid="food-cambodia">
+          <span className="mr-2 rounded-full bg-[#1f5f8b] px-3 py-1 text-base font-extrabold text-white">
+            <RubyText text={t("food.cambodia")} />
+          </span>
+          <RubyText text={food.cambodia} />
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -123,6 +171,7 @@ export function FoodDetail({ food, hidden = false }: { food: FoodEntry; hidden?:
           </>
         )}
       </section>
+      {!hidden && <FoodCompare food={food} />}
     </div>
   );
 }
@@ -144,6 +193,8 @@ export function FoodMenuPanel({
 }) {
   const eaten = useGame((s) => s.foods);
   const soldout = usePlay((s) => (again ? s.vars.soldout : undefined));
+  // 「思って いなかった 料理」で「ほかの 料理を たのむ」を 選んだ 料理（ヘンディさんが 食べる）。もう 一度は 選べない
+  const passed = usePlay((s) => s.vars.passed ?? "");
   const [openId, setOpenId] = useState<string | null>(null);
   const list = menuFoods(level);
   const open = openId ? foodById(openId) : undefined;
@@ -207,15 +258,17 @@ export function FoodMenuPanel({
             <div className="flex flex-col gap-2" data-testid="food-text-menu">
               {list.map((food) => {
                 const out = food.id === soldout;
+                const gone = passed.split(",").includes(food.id);
                 return (
                   <button
                     key={food.id}
                     type="button"
                     className="cream-box flex items-center justify-between gap-3 rounded-2xl px-4 py-2 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
                     onClick={() => setOpenId(food.id)}
-                    disabled={out}
+                    disabled={out || gone}
                     data-testid={`food-item-${food.id}`}
                     data-soldout={out}
+                    data-passed={gone}
                   >
                     <span className="text-2xl leading-[1.9] font-extrabold">
                       <RubyText text={food.name} />
@@ -224,6 +277,11 @@ export function FoodMenuPanel({
                       {out && (
                         <span className="rounded-full bg-[#a3352c] px-3 py-1 text-base font-extrabold text-white">
                           <RubyText text={t("food.soldout")} />
+                        </span>
+                      )}
+                      {gone && (
+                        <span className="rounded-full bg-[#5f6b7a] px-3 py-1 text-base font-extrabold text-white">
+                          <RubyText text={t("food.passed")} />
                         </span>
                       )}
                       <Price food={food} />
@@ -261,32 +319,52 @@ export function FoodMenuPanel({
  * 料理が 来る 画面（台本の panel "food-serve"）。メニューで 決めた 料理を 大きく 出す。
  * 「？」の 料理は、ふたを 開けるまで かくして おく（開けると 絵と 説明が 出て、食べ物ずかんに 入る）。
  * 何を たのんだかは、はっきり 書く（「納豆定食を たのみました。」）。
+ *
+ * 「思って いなかった 料理」（surprise。ランチの 上級）は、ふたを 開けると おどろきの ひとことが 出て、
+ * 「食べて みる」か「ほかの 料理を たのむ」を 選ぶ（どちらも 正しい。docs/design/08_ランチと飲み会.md §2-1）。
+ * 閉じた あとに 台本へ「food:eat」か「food:change」を 送る（台本は wait で 待つ。待って いない 台本では 捨てられる）。
  */
 export function FoodServePanel({ onDone }: { onDone: () => void }) {
   const id = usePlay((s) => s.vars.foodid);
   const food = id ? foodById(id) : undefined;
-  // 開いた ときに「？」だったか（ずかんに 入れた あとも、この 画面の 間は おぼえて おく）
-  const [covered, setCovered] = useState(() =>
-    food ? isHidden(food, useGame.getState().foods) : false,
+  // covered: ふたの 下（「？」）。surprise: 開けたら 思って いなかった 料理。open: 食べる（ずかんに 入る）
+  const [step, setStep] = useState<"covered" | "surprise" | "open">(() =>
+    food && isHidden(food, useGame.getState().foods) ? "covered" : "open",
+  );
+
+  const finish = useCallback(
+    (kind: "eat" | "change") => {
+      onDone();
+      // 台本が 次の wait に 入ってから 送る（リスナーの 中で すぐ 送ると 合図が 落ちる）
+      window.setTimeout(() => questEvents.emit(`food:${kind}`), 0);
+    },
+    [onDone],
   );
 
   useEffect(() => {
     // メニューを 通らずに 開いた ときは、何も 出さずに 先へ 進む
-    if (!food) onDone();
-    else if (!covered) useGame.getState().eatFood(food.id);
-  }, [food, covered, onDone]);
+    if (!food) finish("eat");
+    else if (step === "open") useGame.getState().eatFood(food.id);
+  }, [food, step, finish]);
 
   if (!food) return null;
+  const orderOther = () => {
+    usePlay.setState((s) => ({
+      vars: { ...s.vars, passed: [s.vars.passed, food.id].filter(Boolean).join(",") },
+    }));
+    finish("change");
+  };
   return (
     <div
       className="glass-light pop text-ink flex max-h-full w-full max-w-2xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
       data-testid="food-serve"
       data-food={food.id}
+      data-step={step}
     >
       <p className="text-center text-xl leading-[2.1] font-extrabold" data-testid="food-ordered">
         <RubyText text={t("food.ordered", { food: food.name })} />
       </p>
-      {covered ? (
+      {step === "covered" && (
         <>
           <div className="grid place-items-center">
             <FoodPicture food={food} size="lg" hidden />
@@ -294,13 +372,52 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
           <button
             type="button"
             className="btn btn-primary min-h-14 self-center px-8 text-xl"
-            onClick={() => setCovered(false)}
+            onClick={() => setStep(food.surprise ? "surprise" : "open")}
             data-testid="food-open"
           >
             <RubyText text={t("food.open")} />
           </button>
         </>
-      ) : (
+      )}
+      {step === "surprise" && (
+        <>
+          <section
+            className="pop flex flex-col items-center gap-1 rounded-2xl border-2 border-[#e0a43a] bg-[#fff4dc] px-4 py-2.5 text-center"
+            data-testid="food-surprise"
+          >
+            <p className="text-2xl leading-[2.1] font-extrabold">
+              😲 <RubyText text={t("food.surpriseTitle")} />
+            </p>
+            <p className="text-xl leading-[2.1] font-bold" data-testid="food-surprise-line">
+              <RubyText text={food.surprise ?? ""} />
+            </p>
+          </section>
+          <p className="text-cocoa text-center font-extrabold">
+            <RubyText text={t("food.surpriseLead")} />
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              className="btn btn-primary min-h-14 px-6 text-xl"
+              onClick={() => setStep("open")}
+              data-testid="food-try"
+            >
+              🥢 <RubyText text={t("food.tryEat")} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-sub min-h-14 px-6 text-xl"
+              onClick={orderOther}
+              data-testid="food-other"
+            >
+              <RubyText text={t("food.orderOther")} />
+            </button>
+          </div>
+          {/* 選ぶ ボタンを 先に 出す（720px の 高さでも 見える ように）。絵と 説明は その 下 */}
+          <FoodDetail food={food} />
+        </>
+      )}
+      {step === "open" && (
         <>
           <div key="open" className="pop">
             <FoodDetail food={food} />
@@ -311,7 +428,7 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
           <button
             type="button"
             className="btn btn-primary min-h-14 self-center px-8 text-xl"
-            onClick={onDone}
+            onClick={() => finish("eat")}
             data-testid="food-serve-next"
           >
             <RubyText text={t("hud.next")} />
@@ -407,6 +524,15 @@ export function FoodBook() {
               data-got={got}
             >
               <FoodPicture food={food} size="md" hidden={!got} />
+              {/* おどろき度は、まだの 料理にも 出す（「★3つの 料理は 何だろう」と 食べて みたく なる ように） */}
+              {food.odoroki && (
+                <span
+                  className="text-base leading-none"
+                  data-testid={`food-book-odoroki-${food.id}`}
+                >
+                  <OdorokiStars n={food.odoroki} />
+                </span>
+              )}
               {got && hasResearchSite(`food-${researchKey(food)}`) && (
                 <span className="text-sm font-extrabold" aria-hidden>
                   {notes.includes(researchKey(food)) ? "🔎✓" : "🔎"}

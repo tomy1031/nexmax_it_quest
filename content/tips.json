@@ -425,6 +425,15 @@
       "pose": "guide"
     },
     {
+      "id": "kaerarenai",
+      "title": "来た 料理は、かえられません",
+      "text": "注文した 料理が 来たら、ほかの 料理に かえる ことは できません。",
+      "more": "食べられない ときは、もう 1つ たのみます。2つ 分の お金を はらいます。",
+      "en": "Once the dish you ordered has arrived, you cannot exchange it. If you cannot eat it, order one more dish and pay for both.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "kotowaru",
       "title": "断っても 大丈夫です",
       "text": "さそいを 断る ときは、「すみません、今日は 帰ります。」と ていねいに 言います。",
