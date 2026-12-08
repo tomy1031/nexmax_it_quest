@@ -19,6 +19,8 @@ import { StageHubScene } from "@/three/StageHubScene";
 import { SceneList } from "@/app/SceneList";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { WordQuiz } from "@/ui/hud/WordQuiz";
+import { CertShelf } from "@/ui/hud/Menu";
+import { WHYS } from "@/lib/whys";
 import { RubyText } from "@/ui/RubyText";
 import { IconCheck, IconPlay, IconShirt } from "@/ui/icons";
 
@@ -38,6 +40,8 @@ export function StageSelect() {
   const [chapters, setChapters] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [dailyOpen, setDailyOpen] = useState(false);
+  const [certsOpen, setCertsOpen] = useState(false);
+  const whysFound = useGame((s) => s.whys.length);
   const daily = useGame((s) => s.daily);
   const dailyReady = useGame((s) => Object.keys(s.words).length >= QUIZ_MIN);
   const dailyDone = daily?.last === dateKey();
@@ -141,6 +145,19 @@ export function StageSelect() {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* 修了証の たな（メニューと 同じ もの。07 の E3） */}
+            <button
+              type="button"
+              className="btn btn-sub"
+              onClick={() => {
+                playSfx("click");
+                setCertsOpen(true);
+              }}
+              data-testid="select-certs"
+            >
+              <span aria-hidden>📜</span>
+              <RubyText text={t("certShelf.title")} />
+            </button>
             <button
               type="button"
               className="btn btn-primary"
@@ -204,6 +221,23 @@ export function StageSelect() {
                 />
               </span>
             </button>
+            {/* 日本の なぜ？の 見つけた 数（07 の A8。メニューを 開かなくても 分かる） */}
+            <div
+              className="pointer-events-auto flex w-full max-w-xs items-center justify-between gap-2 rounded-3xl border-2 border-[#d9c3f0] bg-[#f6eeff] px-4 py-2 shadow"
+              data-testid="select-whys"
+              data-found={whysFound}
+            >
+              <span className="text-ink text-base font-extrabold">
+                <RubyText text={t("why.label")} />
+              </span>
+              <span className="text-base font-extrabold text-[#6b3fa0]">
+                {whysFound === 0 ? (
+                  <RubyText text={t("select.whyNone")} />
+                ) : (
+                  `${whysFound} / ${WHYS.length}`
+                )}
+              </span>
+            </div>
           </div>
 
           {/* 右側：ステージの行き先チケットカード */}
@@ -272,6 +306,7 @@ export function StageSelect() {
                       cleared: Boolean(progressLunch?.cleared),
                       locked: !lunchOpen,
                       isNew: lunchNew,
+                      adv: { cleared: advCleared },
                     },
                     {
                       id: "nomikai",
@@ -282,6 +317,7 @@ export function StageSelect() {
                       cleared: Boolean(progressNomikai?.cleared),
                       locked: !nomikaiOpen,
                       isNew: nomikaiNew,
+                      adv: { cleared: nomikaiAdvCleared },
                     },
                     {
                       id: "life2",
@@ -615,6 +651,26 @@ export function StageSelect() {
         >
           <div className="cream-box w-full max-w-3xl rounded-3xl p-5">
             <WordQuiz daily onClose={() => setDailyOpen(false)} />
+          </div>
+        </div>
+      )}
+      {certsOpen && (
+        <div
+          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3"
+          data-testid="select-certs-panel"
+        >
+          <div className="glass pop text-ink flex max-h-full w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                className="btn btn-ghost px-3"
+                onClick={() => setCertsOpen(false)}
+                data-testid="select-certs-close"
+              >
+                <RubyText text={t("hud.close")} />
+              </button>
+            </div>
+            <CertShelf />
           </div>
         </div>
       )}
