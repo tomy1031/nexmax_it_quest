@@ -28,12 +28,22 @@ import { player } from "@/three/player";
  *   B の 列（かべの 側。x = BX）: B1 = 同僚・B2 = ヘンディさん・B3 = 上座（seat-back。はじめは 空き。fx: boss-come で 部長）
  * A2 は 席を 選ぶ 間は 空き。自分が すわった あとに、もう 1人の 同僚が 来て すわる。
  * 進むのに 要る 物（看板・メニューの 札・飲み物・料理・レジ）は 3D の 中に 置く（必ず守るルール10）。
+ * 上級（nomikai-adv）で 足した fx: glass-empty（部長の グラスが 空）・pour（注いで また いっぱい）・
+ * bottle（ビールの びん）・receipt（伝票。合計の 字は 3D の 中に 書く）。
  */
 
 /** 画面の 言葉（content/ui.json）。まだ 無い キーは 空の 文に する（看板は 無地で 出る）。 */
 const UI_TEXT = ui.text as Record<string, string>;
 const label = (key: string): string => UI_TEXT[key] ?? "";
 const SIGN_KEY = "nomikai.sign";
+/** 伝票の 字（上級の 割り勘）。 */
+const RECEIPT_KEYS = {
+  title: "nomikai.receiptTitle",
+  people: "nomikai.receiptPeople",
+  items: "nomikai.receiptItems",
+  total: "nomikai.receiptTotal",
+  price: "nomikai.receiptPrice",
+} as const;
 const MENU_KEYS = [
   "nomikai.menu1",
   "nomikai.menu2",
@@ -300,10 +310,32 @@ function toribashiGeo(): THREE.BufferGeometry {
   ]);
 }
 
+/** 空の ジョッキ（下の 面が 原点。底に 少し 泡が 残る）。 */
+function emptyGlassGeo(): THREE.BufferGeometry {
+  return merge([
+    cyl(0.047, 0.12, "#e3eef3", { pos: [0, 0.06, 0] }, 10),
+    cyl(0.044, 0.012, "#fffdf5", { pos: [0, 0.008, 0] }, 10),
+    box(0.02, 0.075, 0.03, "#e6eef2", { pos: [0.062, 0.065, 0] }),
+  ]);
+}
+/** ビールの びん（茶色・白い ラベル。下の 面が 原点）。 */
+function bottleGeo(): THREE.BufferGeometry {
+  return merge([
+    cyl(0.038, 0.2, "#6b3a16", { pos: [0, 0.1, 0] }, 12),
+    cyl(0.039, 0.07, "#fffaf0", { pos: [0, 0.1, 0] }, 12),
+    cyl(0.039, 0.018, "#c0392b", { pos: [0, 0.14, 0] }, 12),
+    cyl(0.016, 0.09, "#6b3a16", { pos: [0, 0.245, 0] }, 8),
+    cyl(0.019, 0.012, "#d9b24a", { pos: [0, 0.295, 0] }, 8),
+  ]);
+}
+
 const KARAAGE_POS: V3 = [TX, TOP_Y, 0.0];
 const YAKITORI_POS: V3 = [TX, TOP_Y, -0.62];
 const EDAMAME_POS: V3 = [TX, TOP_Y, -1.2];
 const TORIBASHI_POS: V3 = [TX + 0.24, TOP_Y, 0.0];
+const BOTTLE_POS: V3 = [TX + 0.1, TOP_Y, 0.4];
+/** 伝票（テーブルの 入口の はし。自分の 席の 側を 向いて 少し 寝かせる）。 */
+const RECEIPT_POS: V3 = [TX + 0.3, TOP_Y, 0.95];
 
 export function IzakayaScene() {
   useSceneLayout({
@@ -323,6 +355,12 @@ export function IzakayaScene() {
       table: { pos: [0.9, 2.1, 1.6], look: [TX - 0.2, 0.95, -1.0], fov: 55 },
       // テーブルの 上から、おくの 席（上座）
       "seat-back": { pos: [TX + 0.2, 1.7, 0.6], look: [BX, 0.75, BACK_SEAT.pos[2]], fov: 50 },
+      // 伝票の アップ（上級の 割り勘）
+      receipt: {
+        pos: [RECEIPT_POS[0] + 0.62, TOP_Y + 0.42, RECEIPT_POS[2]],
+        look: [RECEIPT_POS[0], TOP_Y + 0.12, RECEIPT_POS[2]],
+        fov: 45,
+      },
     },
     camera: { mode: "follow", distance: 3.6, height: 2.4 },
     bounds: { minX: -4.85, maxX: 4.85, minZ: -3.8, maxZ: 3.85, maxY: 2.85 },
@@ -337,6 +375,10 @@ export function IzakayaScene() {
   const [food, setFood] = useState(() => done.includes("food-come"));
   const [lastOne, setLastOne] = useState(() => done.includes("karaage-last"));
   const [boss, setBoss] = useState(() => done.includes("boss-come"));
+  // 上級: 部長の グラスが 空・ビールの びん・伝票
+  const [bossEmpty, setBossEmpty] = useState(false);
+  const [bottle, setBottle] = useState(false);
+  const [receipt, setReceipt] = useState(false);
   // もう 1人の 同僚（A2）。自分が すわった あとに 来る
   const [joined, setJoined] = useState(() => done.length > 0);
 
@@ -351,6 +393,13 @@ export function IzakayaScene() {
         setLastOne(true);
       }
       if (id === "boss-come") setBoss(true);
+      if (id === "glass-empty") setBossEmpty(true);
+      if (id === "bottle") setBottle(true);
+      if (id === "pour") {
+        setBottle(true);
+        setBossEmpty(false);
+      }
+      if (id === "receipt") setReceipt(true);
       if (id === "kanpai") {
         setDrinks(true);
         setCheers(true);
@@ -417,18 +466,26 @@ export function IzakayaScene() {
   const edamame = useMemo(() => edamameGeo(), []);
   const yakitori = useMemo(() => yakitoriGeo(), []);
   const toribashi = useMemo(() => toribashiGeo(), []);
+  const emptyGlass = useMemo(() => emptyGlassGeo(), []);
+  const beerBottle = useMemo(() => bottleGeo(), []);
 
   const sign = label(SIGN_KEY);
   const menu = MENU_KEYS.map(label);
 
   // 席に いる 人（自分の 席 A1 は 入れない）
-  const people: { seat: Seat; look: AvatarConfig; show: boolean; hendy?: boolean }[] = useMemo(
+  const people: {
+    seat: Seat;
+    look: AvatarConfig;
+    show: boolean;
+    hendy?: boolean;
+    boss?: boolean;
+  }[] = useMemo(
     () => [
       { seat: HENDY_SEAT, look: HENDY, show: true, hendy: true },
       { seat: seat("b1"), look: mate(1), show: true },
       { seat: seat("a3"), look: mate(9), show: true },
       { seat: MID_SEAT, look: mate(4), show: joined },
-      { seat: BACK_SEAT, look: BOSS, show: boss },
+      { seat: BACK_SEAT, look: BOSS, show: boss, boss: true },
     ],
     [joined, boss],
   );
@@ -632,7 +689,11 @@ export function IzakayaScene() {
                 <Chibi
                   config={p.look}
                   motion={
-                    cheers ? "sit-raise" : p.hendy && line?.who === "hendy" ? "talking" : "sitting"
+                    cheers
+                      ? "sit-raise"
+                      : (p.hendy && line?.who === "hendy") || (p.boss && line?.who === "boss")
+                        ? "talking"
+                        : "sitting"
                   }
                   seated
                   phase={i * 0.31}
@@ -666,7 +727,13 @@ export function IzakayaScene() {
           const taken = mine || people.some((p) => p.seat.id === s.id && p.show);
           if (!taken) return null;
           return (
-            <Glass key={s.id} geo={mine ? tea : beer} from={s.glass} to={s.cheers} up={cheers} />
+            <Glass
+              key={s.id}
+              geo={mine ? tea : s.id === BACK_SEAT.id && bossEmpty ? emptyGlass : beer}
+              from={s.glass}
+              to={s.cheers}
+              up={cheers}
+            />
           );
         })}
 
@@ -679,6 +746,12 @@ export function IzakayaScene() {
           <mesh geometry={toribashi} material={FLAT} position={TORIBASHI_POS} />
         </>
       )}
+
+      {/* 上級: ビールの びん（fx: bottle）と 伝票（fx: receipt） */}
+      {bottle && (
+        <mesh geometry={beerBottle} material={FLAT} position={BOTTLE_POS} raycast={() => null} />
+      )}
+      {receipt && <Receipt />}
 
       {/* 店員 */}
       <Interactable
@@ -793,6 +866,68 @@ function SeatPick({
       )}
     </Interactable>
   );
+}
+
+/** 伝票（木の 台に はさんだ 白い 紙。合計の 字は 3D の 中に 書く。必ず守るルール10）。 */
+function Receipt() {
+  const text = Object.fromEntries(
+    Object.entries(RECEIPT_KEYS).map(([k, key]) => [k, label(key)]),
+  ) as Record<keyof typeof RECEIPT_KEYS, string>;
+  return (
+    <group position={RECEIPT_POS} rotation={[0, Math.PI / 2, 0]}>
+      {/* 台（木の 板） */}
+      <mesh position={[0, 0.012, -0.05]} material={FLAT} raycast={() => null}>
+        <boxGeometry args={[0.24, 0.024, 0.14]} />
+      </mesh>
+      <group position={[0, 0.17, -0.02]} rotation={[-0.38, 0, 0]}>
+        <mesh position={[0, 0, -0.006]} raycast={() => null}>
+          <boxGeometry args={[0.23, 0.32, 0.01]} />
+          <meshLambertMaterial color="#8f5e36" />
+        </mesh>
+        <CanvasPanel
+          width={0.2}
+          height={0.29}
+          ppm={1600}
+          fontText={Object.values(text).join("")}
+          draw={(ctx, w, h) => drawReceipt(ctx, w, h, text)}
+        />
+      </group>
+    </group>
+  );
+}
+
+function drawReceipt(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  text: Record<keyof typeof RECEIPT_KEYS, string>,
+): void {
+  const ink = "#2f241d";
+  ctx.fillStyle = "#fffdf7";
+  ctx.fillRect(0, 0, w, h);
+  // 上の クリップ
+  ctx.fillStyle = "#6e5648";
+  ctx.fillRect(w * 0.3, 0, w * 0.4, h * 0.045);
+  const pad = w * 0.09;
+  if (text.title)
+    drawRuby(ctx, text.title, w / 2, h * 0.2, { size: w * 0.13, color: ink, align: "center" });
+  if (text.people) drawRuby(ctx, text.people, pad, h * 0.36, { size: w * 0.085, color: ink });
+  if (text.items) drawRuby(ctx, text.items, pad, h * 0.52, { size: w * 0.085, color: ink });
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = h * 0.006;
+  ctx.setLineDash([w * 0.03, w * 0.02]);
+  ctx.beginPath();
+  ctx.moveTo(pad, h * 0.62);
+  ctx.lineTo(w - pad, h * 0.62);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  if (text.total) drawRuby(ctx, text.total, pad, h * 0.8, { size: w * 0.1, color: ink });
+  if (text.price)
+    drawRuby(ctx, text.price, w - pad, h * 0.8, {
+      size: w * 0.13,
+      color: "#b8321f",
+      align: "right",
+    });
 }
 
 /** 飲み物 1つ。up の 間は、テーブルの まん中の 上へ 上がる（乾杯）。 */

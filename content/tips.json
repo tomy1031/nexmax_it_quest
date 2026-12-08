@@ -344,6 +344,33 @@
       "pose": "guide"
     },
     {
+      "id": "oshaku",
+      "title": "お酌は、両手で します",
+      "text": "ビールの びんは、両手で 持って 注ぎます。",
+      "more": "注ぐ 前に「お注ぎします。」と 聞きます。もう 飲まない 人には 注ぎません。自分が お茶でも、お酌は できます。",
+      "en": "When you pour beer for someone (oshaku), hold the bottle with both hands. Ask first ('Shall I pour?'). Do not pour for someone who does not want more. You can pour for others even if you are drinking tea.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "last-order",
+      "title": "「ラストオーダー」は 最後の 注文です",
+      "text": "店が 閉まる 少し 前に、店員さんが 最後の 注文を 聞きに 来ます。",
+      "more": "何も 要らない ときは、「大丈夫です。」と 言えば いいです。",
+      "en": "'Last order' means the last chance to order. A little before closing time, the staff come to ask. If you do not need anything, just say 'Daijoubu desu' (I'm fine).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kanji-host",
+      "title": "飲み会の 係は「幹事」です",
+      "text": "店を 予約して、お金を 集める 人を「幹事」と 言います。",
+      "more": "幹事が 伝票を 見て、1人分の お金を 計算します。新しい 人が 幹事を する ことも あります。",
+      "en": "The kanji is the person who organizes the party: books the place and collects the money. The kanji checks the bill and works out how much each person pays. New employees sometimes do this job too.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "konbini",
       "title": "コンビニは 何でも あります",
       "text": "コンビニは、朝も 夜も、いつでも 買える 小さい 店です。食べ物・飲み物・ノート・かさも 買えます。",

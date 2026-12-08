@@ -1,0 +1,204 @@
+import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+
+/**
+ * 日本の 生活「飲み会（上級）」（docs/design/08_ランチと飲み会.md §3-1b）を 最初から 最後まで 通す。
+ * 部長の グラスが 空 → お酌（声）→ 部長の 質問に 見本なしで 答える → ラストオーダー（意味を 選ぶ・声）
+ * → 伝票を 見て 割り勘の 計算 → しめの あいさつ（声）→ 修了証。
+ * 選ぶ 問題は、1回目に わざと まちがえる（不正解が はっきり 出て、やり直せる ことを 見る）。
+ */
+
+const SHOTS = "e2e-screens";
+mkdirSync(SHOTS, { recursive: true });
+
+type Play = {
+  sectionId: string;
+  line: { text: string; who: string } | null;
+  verdict: unknown;
+  choice: { prompt: string; options: string[] } | null;
+  panel: { id: string; mode?: string } | null;
+  tip: string | null;
+  waitingFor: string | null;
+  wordPreview: string[] | null;
+  wordCheck: string[] | null;
+};
+
+const play = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __quest: { play: () => Play } }).__quest.play());
+const quest = (page: Page, fn: string, arg?: string) =>
+  page.evaluate(
+    ([f, a]) =>
+      (window as unknown as { __quest: Record<string, (x?: string) => void> }).__quest[f!]?.(a),
+    [fn, arg] as const,
+  );
+
+const ANSWERS: Record<string, string[]> = {
+  "nomikai-adv-oshaku": ["お注ぎします", "ウーロン茶をお願いします"],
+  "nomikai-adv-boss": ["楽しいです", "すしが好きです", "サッカーをします"],
+  "nomikai-adv-lastorder": ["大丈夫です"],
+  // 1回目は お礼だけ（あいさつが 足りないので、もう一度に なる）
+  "nomikai-adv-close": [
+    "楽しかったです",
+    "ごちそうさまでした",
+    "ごちそうさまでした。お疲れさまでした",
+  ],
+};
+
+test("飲み会の 上級を 最初から 最後まで 通す", async ({ page }) => {
+  test.setTimeout(7 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+
+  await page.goto("/stage/nomikai-adv?fast=1");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+
+  const seen = new Set<string>();
+  const panels: string[] = [];
+  const tips: string[] = [];
+  const wrongChoice = new Set<string>();
+  let closeRetry = false;
+  let bossLines = 0;
+  const deadline = Date.now() + 6 * 60 * 1000;
+
+  while (Date.now() < deadline) {
+    const p = await play(page);
+    if (p.wordPreview) {
+      if (!seen.has(`preview-${p.sectionId}`)) {
+        seen.add(`preview-${p.sectionId}`);
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/nomikaiadv-preview-${p.sectionId}.png` });
+      }
+      await page.getByTestId("word-preview-go").click();
+      await page.waitForTimeout(200);
+      continue;
+    }
+    if (p.wordCheck) {
+      await quest(page, "closeWords");
+      await page.waitForTimeout(200);
+      continue;
+    }
+    if (p.panel) {
+      const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
+      if (panels.at(-1) !== key) panels.push(key);
+      await page.waitForTimeout(500);
+      if (p.panel.id === "certificate") {
+        await expect(page.getByTestId("certificate")).toBeVisible();
+        await page.screenshot({ path: `${SHOTS}/nomikaiadv-zz-certificate.png` });
+        expect(panels).toEqual([
+          "talk:nomikai-adv-oshaku",
+          "talk:nomikai-adv-boss",
+          "talk:nomikai-adv-lastorder",
+          "talk:nomikai-adv-close",
+          "certificate:",
+        ]);
+        expect(tips).toEqual(["oshaku", "last-order", "kanji-host"]);
+        // 選ぶ 問題 3つで 1回ずつ、わざと まちがえた
+        expect(wrongChoice.size).toBe(3);
+        expect(closeRetry).toBe(true);
+        expect(bossLines).toBeGreaterThan(0);
+        // 初級で 見た 説明（居酒屋とは・上座）は 出ない
+        expect(seen.has("basic-explain")).toBe(false);
+        expect(errors).toEqual([]);
+        return;
+      }
+      if (p.panel.id !== "talk") throw new Error(`知らない 画面: ${key}`);
+      const mode = p.panel.mode ?? "";
+      await page.evaluate((a) => {
+        (window as unknown as { __fakeLive: unknown }).__fakeLive = {
+          answers: a,
+          reply: "いいですね",
+        };
+      }, ANSWERS[mode] ?? []);
+      await page.getByTestId("talk-start").click();
+      for (let i = 0; i < 40; i += 1) {
+        await page.waitForTimeout(500);
+        if (await page.getByTestId("talk-next").isVisible()) break;
+        const mic = page.getByTestId("talk-mic");
+        if ((await mic.isVisible()) && (await mic.isEnabled())) {
+          await mic.click();
+          await page.waitForTimeout(300);
+          await mic.click();
+          await page.waitForTimeout(900);
+          if (mode === "nomikai-adv-close" && (await page.getByTestId("talk-retry").isVisible()))
+            closeRetry = true;
+        }
+      }
+      await page.screenshot({ path: `${SHOTS}/nomikaiadv-talk-${mode}-done.png` });
+      await page.getByTestId("talk-next").click();
+      await page.waitForTimeout(300);
+      continue;
+    }
+    if (p.tip) {
+      if (tips.at(-1) !== p.tip) tips.push(p.tip);
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `${SHOTS}/nomikaiadv-tip-${p.tip}.png` });
+      await page.getByTestId("tip-close").click();
+      continue;
+    }
+    if (p.choice) {
+      // 1回目は わざと まちがえる（選択肢 0 は どの 問題でも 不正解）。正解は いちばん 下
+      const key = p.choice.prompt;
+      await expect(page.getByTestId("choice")).toBeVisible();
+      if (!wrongChoice.has(key)) {
+        wrongChoice.add(key);
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: `${SHOTS}/nomikaiadv-choice-${wrongChoice.size}.png` });
+        await page.getByTestId("choice-0").click();
+        await page.waitForTimeout(500);
+        expect((await play(page)).verdict).toBeTruthy();
+        await page.screenshot({ path: `${SHOTS}/nomikaiadv-choice-${wrongChoice.size}-wrong.png` });
+      } else {
+        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
+        await page.waitForTimeout(300);
+      }
+      continue;
+    }
+    if (p.verdict || p.line) {
+      const text = p.line?.text ?? "";
+      if (p.line?.who === "boss") {
+        bossLines += 1;
+        await expect(page.getByTestId("dialogue")).toContainText("部長");
+      }
+      if (text.includes("%")) await expect(page.getByTestId("dialogue")).not.toContainText("%");
+      if (text.includes("居酒屋は") || text.includes("上座")) seen.add("basic-explain");
+      if (p.sectionId && !seen.has(`sec-${p.sectionId}`)) {
+        seen.add(`sec-${p.sectionId}`);
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: `${SHOTS}/nomikaiadv-stage-${p.sectionId}.png` });
+      }
+      // 3D の 見どころ（空の グラスと びん・店員・伝票）を 写真に 残す
+      for (const [mark, name] of [
+        ["びんが あります", "bottle"],
+        ["ラストオーダーです", "lastorder"],
+        ["合計を 見て", "receipt"],
+      ] as const)
+        if (text.includes(mark) && !seen.has(name)) {
+          seen.add(name);
+          await page.waitForTimeout(1800);
+          await page.screenshot({ path: `${SHOTS}/nomikaiadv-fx-${name}.png` });
+        }
+      await quest(page, "advance");
+      await page.waitForTimeout(60);
+      continue;
+    }
+    if (p.waitingFor) {
+      await quest(page, "emit", p.waitingFor);
+      await page.waitForTimeout(200);
+      continue;
+    }
+    await page.waitForTimeout(150);
+  }
+  throw new Error("時間切れ");
+});
