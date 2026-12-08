@@ -124,8 +124,8 @@ describe("食品サンプルの 店（lunch2）", () => {
   it("「これを ください。」は、料理の 名前を 言わなくても 通る", () => {
     const talk = talksJson.talks.find((x) => x.id === "lunch2-order")!;
     const step = talk.steps[1]!;
-    const groups = fillFoodCheck(step.check, { foodid: "ramen" });
-    expect(repeatOk("これをください", groups, step.need)).toBe(true);
-    expect(repeatOk("ラーメン", groups, step.need)).toBe(false);
+    const groups = fillFoodCheck(step.check ?? [], { foodid: "ramen" });
+    expect(repeatOk("これをください", groups, step.need ?? 2)).toBe(true);
+    expect(repeatOk("ラーメン", groups, step.need ?? 2)).toBe(false);
   });
 });
