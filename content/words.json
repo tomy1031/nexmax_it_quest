@@ -1167,6 +1167,86 @@
       "easy": "朝の 短い ミーティングです。今日 する ことを 話します。",
       "en": "morning meeting",
       "kind": "work"
+    },
+    {
+      "id": "nomikai",
+      "word": "飲み会",
+      "icon": "🍻",
+      "easy": "会社の 人と、夜に 食べたり 飲んだり する 会です。",
+      "en": "drinking party with coworkers",
+      "kind": "life"
+    },
+    {
+      "id": "izakaya",
+      "word": "居酒屋",
+      "icon": "🏮",
+      "easy": "料理と 飲み物を 楽しむ、日本の 店です。",
+      "en": "Japanese pub",
+      "kind": "life"
+    },
+    {
+      "id": "kamiza",
+      "word": "上座",
+      "icon": "🪑",
+      "easy": "入口から いちばん 遠い、上の 人の 席です。",
+      "en": "seat of honor",
+      "kind": "life"
+    },
+    {
+      "id": "toriaezu",
+      "word": "とりあえず",
+      "icon": "☝️",
+      "easy": "「まず」「始めに」の 意味です。",
+      "en": "for now / to start with",
+      "kind": "life"
+    },
+    {
+      "id": "kanpai",
+      "word": "乾杯",
+      "icon": "🥂",
+      "easy": "飲む 前に、みんなで グラスを 上げて 言う 言葉です。",
+      "en": "cheers / a toast",
+      "kind": "life"
+    },
+    {
+      "id": "toribashi",
+      "word": "取りばし",
+      "icon": "🥢",
+      "easy": "大きい 皿の 料理を 取る ための はしです。",
+      "en": "serving chopsticks",
+      "kind": "life"
+    },
+    {
+      "id": "enryo",
+      "word": "遠慮",
+      "icon": "🙅",
+      "easy": "「どうぞ」と 人に ゆずって、自分は しない ことです。",
+      "en": "holding back out of politeness",
+      "kind": "life"
+    },
+    {
+      "id": "warikan",
+      "word": "割り勘",
+      "icon": "💴",
+      "easy": "みんなで 同じ お金を 払う ことです。",
+      "en": "splitting the bill",
+      "kind": "life"
+    },
+    {
+      "id": "nijikai",
+      "word": "二次会",
+      "icon": "🎤",
+      "easy": "飲み会の あとで 行く、もう 1つの 会です。",
+      "en": "after-party (second round)",
+      "kind": "life"
+    },
+    {
+      "id": "osakini",
+      "word": "お先に 失礼します",
+      "icon": "👋",
+      "easy": "ほかの 人より 先に 帰る ときの あいさつです。",
+      "en": "Excuse me for leaving before you",
+      "kind": "life"
     }
   ]
 }

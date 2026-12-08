@@ -1,0 +1,1032 @@
+import { useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import charactersJson from "@content/characters.json";
+import ui from "@content/ui.json";
+import { CanvasPanel } from "@/factory/CanvasPanel";
+import { block, box, cyl, FLAT, glowMaterial, merge, paint } from "@/factory/kit";
+import { Many, Prop } from "@/factory/props";
+import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
+import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { t } from "@/lib/t";
+import { onFx } from "@/stages/events";
+import { usePlay } from "@/stages/play-store";
+import { Chibi } from "@/three/Chibi";
+import { npcLook } from "@/three/Crowd";
+import { Interactable } from "@/three/Interactable";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { useLayout, type Rect, type Shot, type V3 } from "@/three/layout";
+import { player } from "@/three/player";
+
+/**
+ * 居酒屋「とり吉」（docs/design/08_ランチと飲み会.md §3。はじめての 飲み会）。夜の 店。
+ * 部屋: x -5〜5・z -4〜4。入口は 手前（+z）の かべ、おく（-z）に カウンターと お酒の たな。
+ * まん中に 6人の 長い テーブル（z の 向きに 長い）。入口に 近い はしが 下座、おくの はしが 上座。
+ *   A の 列（通路の 側。x = AX）: A1 = 自分の 席（seat-door）・A2 = seat-mid・A3 = 同僚
+ *   B の 列（かべの 側。x = BX）: B1 = 同僚・B2 = ヘンディさん・B3 = 上座（seat-back。はじめは 空き。fx: boss-come で 部長）
+ * A2 は 席を 選ぶ 間は 空き。自分が すわった あとに、もう 1人の 同僚が 来て すわる。
+ * 進むのに 要る 物（看板・メニューの 札・飲み物・料理・レジ）は 3D の 中に 置く（必ず守るルール10）。
+ */
+
+/** 画面の 言葉（content/ui.json）。まだ 無い キーは 空の 文に する（看板は 無地で 出る）。 */
+const UI_TEXT = ui.text as Record<string, string>;
+const label = (key: string): string => UI_TEXT[key] ?? "";
+const SIGN_KEY = "nomikai.sign";
+const MENU_KEYS = [
+  "nomikai.menu1",
+  "nomikai.menu2",
+  "nomikai.menu3",
+  "nomikai.menu4",
+  "nomikai.menu5",
+];
+
+/**
+ * 復習で とちゅうの 場面から 始める ときの 見た目。台本の section の id → その 時点で すんでいる fx。
+ * （台本が できたら ここに 書く。無ければ、はじめの 見た目から 始まる。）
+ */
+const DONE_AT: Record<string, string[]> = {};
+
+const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
+const HENDY = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "hendy")!.look, bag: false };
+/** 店員（名前の 無い 人）。こん色の 服。 */
+const WAITER: AvatarConfig = {
+  ...DEFAULT_AVATAR,
+  outfit: "suit",
+  figure: "f",
+  hair: "#2b2019",
+  hairStyle: "ponytail",
+  height: 160,
+  eyes: "smile",
+  suit: "#27375a",
+  shirt: "#ffffff",
+  tie: "#27375a",
+  pants: "#2c2f36",
+  bag: false,
+} as AvatarConfig;
+/** カウンターの 中の 店の 人（名前の 無い 人）。 */
+const MASTER: AvatarConfig = {
+  ...npcLook(3, "suit"),
+  hairStyle: "buzz",
+  hair: "#3a3a3a",
+  height: 170,
+  suit: "#f4f1ea",
+  shirt: "#ffffff",
+  tie: "#f4f1ea",
+  pants: "#27375a",
+  glasses: false,
+  bag: false,
+};
+/** 部長（名前の 無い 人。年上の 上司）。 */
+const BOSS: AvatarConfig = {
+  ...npcLook(0, "suit"),
+  figure: "m",
+  hairStyle: "allback",
+  hair: "#8d8d8d",
+  height: 172,
+  glasses: true,
+  suit: "#3a3d45",
+  tie: "#7a1c2b",
+  eyes: "calm",
+  bag: false,
+};
+const mate = (i: number): AvatarConfig => ({ ...npcLook(i, "suit"), bag: false });
+const guest = (i: number): AvatarConfig => ({ ...npcLook(i, "casual"), bag: false });
+
+// ── テーブルと 席 ──
+const TX = -1.3;
+const TZ = -0.6;
+const TOP_Y = 0.74;
+const TABLE: Rect = { minX: TX - 0.55, maxX: TX + 0.55, minZ: -2.3, maxZ: 1.1 };
+const AX = TX + 1.0;
+const BX = TX - 1.0;
+const YAW_A = -Math.PI / 2;
+const YAW_B = Math.PI / 2;
+const ROW_Z = [0.5, -0.6, -1.7] as const;
+
+interface Seat {
+  id: "a1" | "a2" | "a3" | "b1" | "b2" | "b3";
+  pos: V3;
+  yaw: number;
+  /** 飲み物を 置く 所と、乾杯で 上げる 所。 */
+  glass: V3;
+  cheers: V3;
+}
+const SEATS: Seat[] = (["a", "b"] as const).flatMap((row) =>
+  ROW_Z.map((z, i) => {
+    const side = row === "a" ? 1 : -1;
+    return {
+      id: `${row}${i + 1}` as Seat["id"],
+      pos: [row === "a" ? AX : BX, 0, z] as V3,
+      yaw: row === "a" ? YAW_A : YAW_B,
+      glass: [TX + side * 0.37, TOP_Y, z + side * 0.2] as V3,
+      cheers: [TX + side * 0.11, TOP_Y + 0.44, z + (TZ - z) * 0.45] as V3,
+    };
+  }),
+);
+const seat = (id: Seat["id"]): Seat => SEATS.find((s) => s.id === id)!;
+const MY_SEAT = seat("a1");
+const MID_SEAT = seat("a2");
+const BACK_SEAT = seat("b3");
+const HENDY_SEAT = seat("b2");
+
+const DOOR_X = 0.5;
+const WAITER_DOOR: V3 = [1.5, 0, 1.6];
+const WAITER_DOOR_YAW = -0.62;
+const WAITER_TABLE: V3 = [TX - 0.55, 0, 1.8];
+const WAITER_TABLE_YAW = 2.27;
+const REGISTER: V3 = [3.9, 0, 3.1];
+
+const WAITER_SHOT_DOOR: Shot = { pos: [0.2, 1.45, 3.5], look: [1.5, 1.0, 1.6], fov: 50 };
+const WAITER_SHOT_TABLE: Shot = { pos: [-0.1, 1.35, 0.9], look: [-1.85, 0.95, 1.8], fov: 50 };
+
+const WALK: Rect[] = [{ minX: -4.7, maxX: 4.7, minZ: -3.7, maxZ: 3.7 }];
+const BLOCKS: Rect[] = [
+  TABLE,
+  ...SEATS.map((s) => ({
+    minX: s.pos[0] - 0.25,
+    maxX: s.pos[0] + 0.25,
+    minZ: s.pos[2] - 0.25,
+    maxZ: s.pos[2] + 0.25,
+  })),
+  // 左の かべの 長いすの 席（2つ）
+  { minX: -5, maxX: -3.55, minZ: -3.3, maxZ: 1.0 },
+  // 左の おくの すみ（ビールの ケース）
+  { minX: -5, maxX: -4.2, minZ: -4, maxZ: -3.3 },
+  // 左の 手前の テーブル
+  { minX: -4.35, maxX: -2.45, minZ: 2.2, maxZ: 3.0 },
+  // おくの カウンターと いす
+  { minX: 0.9, maxX: 5, minZ: -4, maxZ: -1.45 },
+  // 右の かべの 冷蔵庫
+  { minX: 4.15, maxX: 5, minZ: -1.45, maxZ: -0.15 },
+  // 右の 2人がけの テーブル
+  { minX: 3.5, maxX: 4.3, minZ: 0.05, maxZ: 1.75 },
+  // レジの 台
+  { minX: 2.85, maxX: 5, minZ: 2.7, maxZ: 3.6 },
+  // 入口の 横の コートかけ
+  { minX: 1.8, maxX: 2.3, minZ: 3.35, maxZ: 3.9 },
+];
+
+/** 赤ちょうちんの 場所（x・z）。高さは 同じ。 */
+const LANTERN_Y = 2.28;
+const LANTERNS: [number, number][] = [
+  [1.2, -2.05],
+  [2.2, -2.05],
+  [3.2, -2.05],
+  [4.2, -2.05],
+  [-0.75, 3.55],
+  [1.75, 3.55],
+  [-4.3, -3.0],
+  [-4.3, 1.3],
+  [4.4, 1.9],
+];
+/** 長い テーブルの 上の 明かり（紙の かさ）。 */
+const LAMP_Z = [0.5, -0.6, -1.7];
+
+function useWaiting(id: string): boolean {
+  return usePlay((s) => s.waitingFor === `click:${id}`);
+}
+
+// ── 形を 作る 道具 ──
+function lump(r: number, color: string, pos: V3, scale: V3 = [1, 1, 1]): THREE.BufferGeometry {
+  const g = paint(new THREE.DodecahedronGeometry(r, 0), color);
+  g.scale(...scale);
+  g.translate(...pos);
+  return g;
+}
+function ball(r: number, color: string, pos: V3, sy = 1): THREE.BufferGeometry {
+  const g = paint(new THREE.SphereGeometry(r, 10, 8), color);
+  g.scale(1, sy, 1);
+  g.translate(...pos);
+  return g;
+}
+/** かべの ポスター（色の 板）。axis: その かべが 向いて いる 向き。 */
+function poster(
+  pos: V3,
+  axis: "x" | "z",
+  w: number,
+  h: number,
+  base: string,
+  band: string,
+): THREE.BufferGeometry[] {
+  const size = (ww: number, hh: number, d: number): [number, number, number] =>
+    axis === "z" ? [ww, hh, d] : [d, hh, ww];
+  return [
+    box(...size(w, h, 0.02), base, { pos }),
+    box(...size(w * 0.8, h * 0.22, 0.03), band, { pos: [pos[0], pos[1] + h * 0.2, pos[2]] }),
+    box(...size(w * 0.5, h * 0.3, 0.03), "#fffaf0", { pos: [pos[0], pos[1] - h * 0.18, pos[2]] }),
+  ];
+}
+
+/** ビールの ジョッキ（下の 面が 原点）。 */
+function beerGeo(): THREE.BufferGeometry {
+  return merge([
+    cyl(0.047, 0.12, "#f2ad2e", { pos: [0, 0.06, 0] }, 10),
+    cyl(0.05, 0.035, "#fffdf5", { pos: [0, 0.137, 0] }, 10),
+    box(0.02, 0.075, 0.03, "#e6eef2", { pos: [0.062, 0.065, 0] }),
+  ]);
+}
+/** ウーロン茶の 細長い グラス（下の 面が 原点）。 */
+function teaGeo(): THREE.BufferGeometry {
+  return merge([
+    cyl(0.036, 0.15, "#8a4a1c", { pos: [0, 0.075, 0] }, 10),
+    cyl(0.038, 0.016, "#e3f2f8", { pos: [0, 0.158, 0] }, 10),
+    box(0.03, 0.02, 0.03, "#f4fbff", { pos: [0.005, 0.146, 0.004], rot: [0, 0.5, 0] }),
+  ]);
+}
+/** から揚げの 大皿（n 個）。レタスと レモンも のせる。 */
+function karaageGeo(n: number): THREE.BufferGeometry {
+  const parts = [
+    cyl(0.18, 0.02, "#fffaf0", { pos: [0, 0.01, 0] }, 16),
+    cyl(0.13, 0.012, "#f1ead8", { pos: [0, 0.024, 0] }, 16),
+    box(0.16, 0.012, 0.1, "#8fcf6a", { pos: [-0.06, 0.034, -0.07], rot: [0, 0.4, 0] }),
+    box(0.06, 0.03, 0.035, "#ffe14d", { pos: [-0.11, 0.045, 0.06], rot: [0, 0.7, 0] }),
+  ];
+  for (let i = 0; i < n; i += 1) {
+    const a = n === 1 ? 0 : (i / n) * Math.PI * 2 + 0.4;
+    const r = n === 1 ? 0.02 : 0.075;
+    parts.push(
+      lump(
+        0.048,
+        i % 2 === 0 ? "#c9842e" : "#b9772a",
+        [Math.cos(a) * r, 0.07, Math.sin(a) * r],
+        [1.1, 0.85, 1],
+      ),
+    );
+  }
+  return merge(parts);
+}
+/** えだまめ（青い 小さい はち）。 */
+function edamameGeo(): THREE.BufferGeometry {
+  return merge([
+    cyl(0.11, 0.05, "#3f5f8a", { pos: [0, 0.025, 0] }, 12),
+    cyl(0.095, 0.012, "#e9f1f7", { pos: [0, 0.05, 0] }, 12),
+    ...Array.from({ length: 9 }, (_, i) => {
+      const a = i * 2.4;
+      const r = 0.02 + (i % 3) * 0.022;
+      return box(0.075, 0.02, 0.026, i % 2 === 0 ? "#6fbf4a" : "#84cf5a", {
+        pos: [Math.cos(a) * r, 0.062 + (i % 3) * 0.012, Math.sin(a) * r],
+        rot: [0, a * 1.3, 0.15],
+      });
+    }),
+  ]);
+}
+/** やきとり（長い 皿に くしが 4本）。 */
+function yakitoriGeo(): THREE.BufferGeometry {
+  return merge([
+    box(0.4, 0.018, 0.2, "#4a3f3a", { pos: [0, 0.009, 0] }),
+    box(0.36, 0.006, 0.16, "#5d514a", { pos: [0, 0.02, 0] }),
+    ...[-0.06, -0.02, 0.02, 0.06].flatMap((z, k) => [
+      cyl(0.004, 0.3, "#e0c79a", { pos: [0.02, 0.036, z], rot: [0, 0, Math.PI / 2] }, 5),
+      ...[-0.1, -0.055, -0.01].map((x, j) =>
+        box(0.036, 0.028, 0.03, (j + k) % 3 === 1 ? "#a8d76a" : "#a55a22", {
+          pos: [x, 0.038, z],
+        }),
+      ),
+    ]),
+  ]);
+}
+/** 取りばし（赤い はし 2本と、白い はしおき）。 */
+function toribashiGeo(): THREE.BufferGeometry {
+  return merge([
+    box(0.07, 0.018, 0.03, "#fffaf0", { pos: [0, 0.009, 0.11] }),
+    box(0.009, 0.009, 0.3, "#c0392b", { pos: [-0.012, 0.024, 0], rot: [0.03, 0.03, 0] }),
+    box(0.009, 0.009, 0.3, "#c0392b", { pos: [0.012, 0.024, 0], rot: [0.03, -0.03, 0] }),
+    box(0.011, 0.011, 0.06, "#2b2422", { pos: [-0.015, 0.027, 0.125], rot: [0.03, 0.03, 0] }),
+    box(0.011, 0.011, 0.06, "#2b2422", { pos: [0.015, 0.027, 0.125], rot: [0.03, -0.03, 0] }),
+  ]);
+}
+
+const KARAAGE_POS: V3 = [TX, TOP_Y, 0.0];
+const YAKITORI_POS: V3 = [TX, TOP_Y, -0.62];
+const EDAMAME_POS: V3 = [TX, TOP_Y, -1.2];
+const TORIBASHI_POS: V3 = [TX + 0.24, TOP_Y, 0.0];
+
+export function IzakayaScene() {
+  useSceneLayout({
+    anchors: {
+      door: { pos: [DOOR_X, 0, 3.0], yaw: Math.PI },
+      "my-seat": { pos: MY_SEAT.pos, yaw: MY_SEAT.yaw },
+      "my-seat-stand": { pos: [AX + 0.75, 0, MY_SEAT.pos[2]], yaw: YAW_A },
+      register: { pos: [REGISTER[0], 0, REGISTER[2] - 0.9], yaw: 0 },
+    },
+    walk: WALK,
+    blocks: BLOCKS,
+    shots: {
+      waiter: WAITER_SHOT_DOOR,
+      hendy: { pos: [TX + 0.55, 1.25, 0.0], look: [BX, 0.85, TZ], fov: 50 },
+      // 自分の 席の 側から、テーブルの 全部と おくの かべ（看板・メニューの 札）
+      table: { pos: [0.9, 2.1, 1.6], look: [TX - 0.2, 0.95, -1.0], fov: 55 },
+      // テーブルの 上から、おくの 席（上座）
+      "seat-back": { pos: [TX + 0.2, 1.7, 0.6], look: [BX, 0.75, BACK_SEAT.pos[2]], fov: 50 },
+    },
+    camera: { mode: "follow", distance: 3.6, height: 2.4 },
+    bounds: { minX: -4.85, maxX: 4.85, minZ: -3.8, maxZ: 3.85, maxY: 2.85 },
+    showPlayer: true,
+  });
+
+  const line = usePlay((s) => s.line);
+  const done = useMemo(() => DONE_AT[usePlay.getState().sectionId] ?? [], []);
+  const [atTable, setAtTable] = useState(() => done.includes("waiter-come"));
+  const [drinks, setDrinks] = useState(() => done.includes("drinks-come"));
+  const [cheers, setCheers] = useState(false);
+  const [food, setFood] = useState(() => done.includes("food-come"));
+  const [lastOne, setLastOne] = useState(() => done.includes("karaage-last"));
+  const [boss, setBoss] = useState(() => done.includes("boss-come"));
+  // もう 1人の 同僚（A2）。自分が すわった あとに 来る
+  const [joined, setJoined] = useState(() => done.length > 0);
+
+  useEffect(() => {
+    let timer = 0;
+    const off = onFx((id) => {
+      if (id === "waiter-come") setAtTable(true);
+      if (id === "drinks-come") setDrinks(true);
+      if (id === "food-come") setFood(true);
+      if (id === "karaage-last") {
+        setFood(true);
+        setLastOne(true);
+      }
+      if (id === "boss-come") setBoss(true);
+      if (id === "kanpai") {
+        setDrinks(true);
+        setCheers(true);
+        // 自分も 手を あげる（すわって いる とき）
+        if (player.pose?.kind === "sit")
+          player.emote = { kind: "raise", until: performance.now() + 2400 };
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => setCheers(false), 2400);
+      }
+      if (id !== "waiter-come") setJoined(true);
+    });
+    return () => {
+      off();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  // 自分が すわったら、もう 1人の 同僚が 来る
+  useFrame(() => {
+    if (!joined && player.pose?.kind === "sit") setJoined(true);
+  });
+
+  // 店員の アップは、店員が いま いる 所を 写す
+  useEffect(() => {
+    useLayout.setState((s) => ({
+      shots: { ...s.shots, waiter: atTable ? WAITER_SHOT_TABLE : WAITER_SHOT_DOOR },
+    }));
+  }, [atTable]);
+
+  const showWaiter = useWaiting("waiter");
+  const choosing = useWaiting("seat-door");
+  const showRegister = useWaiting("register");
+
+  const geo = useMemo(() => roomGeometry(), []);
+  const lanternGeo = useMemo(
+    () => merge(LANTERNS.map(([x, z]) => ball(0.17, "#e2442c", [x, LANTERN_Y, z], 1.2))),
+    [],
+  );
+  const lanternMat = useMemo(() => {
+    const m = glowMaterial("#e8452c", 0.85);
+    m.flatShading = true;
+    return m;
+  }, []);
+  const lampGeo = useMemo(
+    () => merge(LAMP_Z.map((z) => cyl(0.2, 0.22, "#ffe9b8", { pos: [TX, 2.38, z] }, 10))),
+    [],
+  );
+  const lampMat = useMemo(() => {
+    const m = glowMaterial("#ffe2a6", 0.7);
+    m.flatShading = true;
+    return m;
+  }, []);
+  useEffect(
+    () => () => {
+      lanternMat.dispose();
+      lampMat.dispose();
+    },
+    [lanternMat, lampMat],
+  );
+  const beer = useMemo(() => beerGeo(), []);
+  const tea = useMemo(() => teaGeo(), []);
+  const karaage5 = useMemo(() => karaageGeo(5), []);
+  const karaage1 = useMemo(() => karaageGeo(1), []);
+  const edamame = useMemo(() => edamameGeo(), []);
+  const yakitori = useMemo(() => yakitoriGeo(), []);
+  const toribashi = useMemo(() => toribashiGeo(), []);
+
+  const sign = label(SIGN_KEY);
+  const menu = MENU_KEYS.map(label);
+
+  // 席に いる 人（自分の 席 A1 は 入れない）
+  const people: { seat: Seat; look: AvatarConfig; show: boolean; hendy?: boolean }[] = useMemo(
+    () => [
+      { seat: HENDY_SEAT, look: HENDY, show: true, hendy: true },
+      { seat: seat("b1"), look: mate(1), show: true },
+      { seat: seat("a3"), look: mate(9), show: true },
+      { seat: MID_SEAT, look: mate(4), show: joined },
+      { seat: BACK_SEAT, look: BOSS, show: boss },
+    ],
+    [joined, boss],
+  );
+
+  const waiterAt = atTable ? WAITER_TABLE : WAITER_DOOR;
+  const waiterYaw = atTable ? WAITER_TABLE_YAW : WAITER_DOOR_YAW;
+
+  return (
+    <>
+      {/* 夜の 店の あたたかい 明かり */}
+      <hemisphereLight args={["#ffe9c8", "#8a6a52", 1.7]} />
+      <directionalLight position={[-3, 5, 2]} intensity={1.3} color="#ffe2b8" />
+      <ambientLight intensity={0.4} color="#ffd9b0" />
+      <pointLight position={[TX, 2.2, TZ]} intensity={9} distance={9} color="#ffd9a0" />
+      <pointLight position={[2.9, 2.1, -1.9]} intensity={6} distance={7} color="#ffb070" />
+      <pointLight position={[DOOR_X, 2.2, 2.8]} intensity={5} distance={6} color="#ffb070" />
+      <color attach="background" args={["#2a1c18"]} />
+      <mesh geometry={geo} material={FLAT} />
+      <mesh geometry={lanternGeo} material={lanternMat} raycast={() => null} />
+      <mesh geometry={lampGeo} material={lampMat} raycast={() => null} />
+      <WalkSurface size={[10, 8]} center={[0, 0]} />
+
+      {/* 店の 名前（おくの かべ。こい 色の 板に 白い 字） */}
+      <CanvasPanel
+        width={2.7}
+        height={0.56}
+        position={[TX, 2.6, -3.96]}
+        fontText={sign}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#3a1f18";
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#c9a15a";
+          ctx.lineWidth = h * 0.05;
+          ctx.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h - h * 0.12);
+          if (sign)
+            drawRuby(ctx, sign, w / 2, h * 0.7, {
+              size: h * 0.42,
+              color: "#ffffff",
+              align: "center",
+            });
+        }}
+      />
+      {/* 短冊の メニュー（おくの かべ。たてに 書く） */}
+      {menu.map((name, i) => (
+        <CanvasPanel
+          key={i}
+          width={0.24}
+          height={0.6}
+          position={[TX - 0.7 + i * 0.35, 1.95, -3.955]}
+          fontText={name}
+          deps={[name]}
+          draw={(ctx, w, h) => drawStrip(ctx, w, h, name)}
+        />
+      ))}
+      {/* 左の かべの 窓（夜の 町） */}
+      <CanvasPanel
+        width={2.6}
+        height={1.0}
+        position={[-4.975, 1.9, -1.1]}
+        rotation={[0, Math.PI / 2, 0]}
+        emissive
+        draw={drawNight}
+      />
+
+      {/* おくの カウンター・お酒の たな・いす */}
+      <Many
+        url="cafe/bar-shelf"
+        at={[
+          { p: [1.9, 0, -3.66], r: 0 },
+          { p: [3.9, 0, -3.66], r: 0 },
+        ]}
+      />
+      <Many
+        url="cafe/counter"
+        at={[
+          { p: [1.9, 0, -2.4], r: 0 },
+          { p: [3.9, 0, -2.4], r: 0 },
+          // レジの 台
+          { p: [REGISTER[0], 0, REGISTER[2]], r: Math.PI },
+        ]}
+      />
+      <Many
+        url="cafe/bistro-chair"
+        at={[
+          ...SEATS.map((s) => ({ p: s.pos, r: s.yaw })),
+          ...[1.3, 2.2, 3.1, 4.0].map((x) => ({ p: [x, 0, -1.75] as V3, r: Math.PI })),
+          { p: [-4.05, 0, 2.6], r: Math.PI / 2 },
+          { p: [-2.75, 0, 2.6], r: -Math.PI / 2 },
+          { p: [3.9, 0, 0.3], r: 0 },
+          { p: [3.9, 0, 1.5], r: Math.PI },
+        ]}
+      />
+      <Many
+        url="cafe/carafe"
+        at={[
+          { p: [1.25, 0.95, -2.5] },
+          { p: [1.4, 0.95, -2.55] },
+          { p: [3.5, 0.95, -2.5] },
+          { p: [-3.95, 0.75, -2.35] },
+          { p: [-3.4, 0.75, 2.75] },
+          { p: [3.9, 0.75, 1.0] },
+        ]}
+      />
+      <Many
+        url="cafe/lantern"
+        at={[{ p: [2.65, 0.95, -2.6] }, { p: [4.5, 0.95, -2.55] }, { p: [-3.95, 0.75, 0.05] }]}
+      />
+      <Many url="cafe/tray" at={[{ p: [1.9, 0.95, -2.45] }, { p: [4.0, 0.95, -2.45] }]} />
+      <Many
+        url="cafe/caddy"
+        at={[
+          { p: [2.3, 0.95, -2.2] },
+          { p: [3.2, 0.95, -2.2] },
+          { p: [TX, TOP_Y, 0.85] },
+          { p: [TX, TOP_Y, -2.05] },
+          { p: [-3.95, 0.75, -2.0], r: Math.PI / 2 },
+          { p: [-3.95, 0.75, -0.3], r: Math.PI / 2 },
+        ]}
+      />
+      <Many
+        url="cafe/menu-holder"
+        at={[
+          { p: [-4.1, 0.75, -2.2], r: Math.PI / 2 },
+          { p: [-4.1, 0.75, -0.1], r: Math.PI / 2 },
+          { p: [-3.4, 0.75, 2.45], r: 0 },
+          { p: [3.9, 0.75, 0.75], r: Math.PI / 2 },
+        ]}
+      />
+      <Prop url="cafe/herb-pot" position={[4.6, 0.95, -2.2]} />
+      <Prop url="cafe/herb-pot" position={[REGISTER[0] + 0.75, 0.95, REGISTER[2]]} />
+      <Prop url="cafe/pos" position={[REGISTER[0], 0.95, REGISTER[2]]} rotationY={Math.PI} />
+      <Prop url="cafe/drinks-fridge" position={[4.62, 0, -0.8]} rotationY={-Math.PI / 2} />
+
+      {/* 左の かべの 長いすの 席（2つ）と、左の 手前・右の 小さい テーブル */}
+      <Many
+        url="cafe/banquette"
+        at={[
+          { p: [-4.62, 0, -2.2], r: Math.PI / 2 },
+          { p: [-4.62, 0, -0.1], r: Math.PI / 2 },
+        ]}
+      />
+      <Many
+        url="cafe/bistro-table"
+        at={[
+          { p: [-3.95, 0, -2.2] },
+          { p: [-3.95, 0, -0.1] },
+          { p: [-3.4, 0, 2.6] },
+          { p: [3.9, 0, 0.9] },
+        ]}
+      />
+
+      {/* 植物・時計・黒板・かべの 明かり・コートかけ */}
+      <Prop url="home/plant" position={[-4.5, 0, 3.5]} scale={0.8} />
+      <Prop url="home/plant" position={[4.55, 0, -0.0]} scale={0.6} />
+      <Prop url="office/coat-rack" position={[2.05, 0.17, 3.6]} />
+      <Prop url="station/wall-clock" position={[4.98, 0, 2.3]} rotationY={-Math.PI / 2} />
+      <Prop url="cafe/menu-board" position={[4.96, 0, 0.9]} rotationY={-Math.PI / 2} />
+      <Many
+        url="cafe/sconce"
+        at={[
+          { p: [-4.96, 0, 0.75], r: Math.PI / 2 },
+          { p: [-4.96, 0, -2.95], r: Math.PI / 2 },
+          { p: [-2.6, 0, 3.96], r: Math.PI },
+          { p: [3.0, 0, 3.96], r: Math.PI },
+          { p: [-3.3, 0, -3.96], r: 0 },
+          { p: [0.45, 0, -3.96], r: 0 },
+        ]}
+      />
+
+      {/* 席に いる 人たち（ヘンディさん・同僚・部長） */}
+      <Suspense fallback={null}>
+        {people.map(
+          (p, i) =>
+            p.show && (
+              <group key={p.seat.id} position={p.seat.pos} rotation={[0, p.seat.yaw, 0]}>
+                <Chibi
+                  config={p.look}
+                  motion={
+                    cheers ? "sit-raise" : p.hendy && line?.who === "hendy" ? "talking" : "sitting"
+                  }
+                  seated
+                  phase={i * 0.31}
+                  expression={p.hendy || cheers ? "happy" : "normal"}
+                />
+              </group>
+            ),
+        )}
+        {/* カウンターの 客（2人）と 店の 人、左の 手前の テーブルの 客（2人） */}
+        <group position={[1.3, 0, -1.75]} rotation={[0, Math.PI, 0]}>
+          <Chibi config={guest(6)} motion="sitting" seated phase={0.2} />
+        </group>
+        <group position={[3.1, 0, -1.75]} rotation={[0, Math.PI, 0]}>
+          <Chibi config={mate(7)} motion="sitting" seated phase={0.55} />
+        </group>
+        <group position={[2.6, 0, -3.05]}>
+          <Chibi config={MASTER} motion="idle" phase={0.4} expression="happy" />
+        </group>
+        <group position={[-4.05, 0, 2.6]} rotation={[0, Math.PI / 2, 0]}>
+          <Chibi config={guest(10)} motion="talking" seated phase={0.7} expression="happy" />
+        </group>
+        <group position={[-2.75, 0, 2.6]} rotation={[0, -Math.PI / 2, 0]}>
+          <Chibi config={guest(12)} motion="sitting" seated phase={0.9} />
+        </group>
+      </Suspense>
+
+      {/* 飲み物（fx: drinks-come。同僚は ビール、自分は ウーロン茶。fx: kanpai で 上げる） */}
+      {drinks &&
+        SEATS.map((s) => {
+          const mine = s.id === "a1";
+          const taken = mine || people.some((p) => p.seat.id === s.id && p.show);
+          if (!taken) return null;
+          return (
+            <Glass key={s.id} geo={mine ? tea : beer} from={s.glass} to={s.cheers} up={cheers} />
+          );
+        })}
+
+      {/* 料理（fx: food-come。大皿の から揚げ・えだまめ・やきとり・取りばし） */}
+      {food && (
+        <>
+          <mesh geometry={lastOne ? karaage1 : karaage5} material={FLAT} position={KARAAGE_POS} />
+          <mesh geometry={yakitori} material={FLAT} position={YAKITORI_POS} />
+          <mesh geometry={edamame} material={FLAT} position={EDAMAME_POS} />
+          <mesh geometry={toribashi} material={FLAT} position={TORIBASHI_POS} />
+        </>
+      )}
+
+      {/* 店員 */}
+      <Interactable
+        id="waiter"
+        approach={atTable ? undefined : [WAITER_DOOR[0] - 0.45, WAITER_DOOR[2] + 0.8]}
+        marker={[waiterAt[0], 1.5, waiterAt[2]]}
+        disabled={!showWaiter}
+      >
+        <group position={waiterAt} rotation={[0, waiterYaw, 0]}>
+          <Suspense fallback={null}>
+            <Chibi
+              config={WAITER}
+              motion={line?.who === "waiter" ? "talking" : "idle"}
+              expression="happy"
+            />
+          </Suspense>
+          <mesh position={[0, 0.75, 0]}>
+            <boxGeometry args={[0.6, 1.5, 0.6]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        </group>
+      </Interactable>
+
+      {/* 席を 選ぶ（入口に 近い 席・まん中の 席・おくの 席） */}
+      <SeatPick
+        id="seat-door"
+        at={MY_SEAT.pos}
+        approach={[AX + 0.75, MY_SEAT.pos[2]]}
+        on={choosing}
+      />
+      <SeatPick
+        id="seat-mid"
+        at={MID_SEAT.pos}
+        approach={[AX + 0.75, MID_SEAT.pos[2]]}
+        on={choosing}
+      />
+      <SeatPick
+        id="seat-back"
+        at={BACK_SEAT.pos}
+        approach={[BX - 0.75, BACK_SEAT.pos[2]]}
+        on={choosing}
+      />
+
+      {/* レジ */}
+      <Interactable
+        id="register"
+        approach={[REGISTER[0], REGISTER[2] - 0.9]}
+        marker={[REGISTER[0], 1.6, REGISTER[2]]}
+        disabled={!showRegister}
+      >
+        <mesh position={[REGISTER[0], 0.6, REGISTER[2]]}>
+          <boxGeometry args={[1.2, 1.2, 0.6]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+      <CanvasPanel
+        width={0.6}
+        height={0.3}
+        position={[REGISTER[0], 1.75, REGISTER[2]]}
+        doubleSide
+        fontText={t("food.register")}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#27375a";
+          ctx.fillRect(0, 0, w, h);
+          drawRuby(ctx, t("food.register"), w / 2, h * 0.62, {
+            size: h * 0.42,
+            color: "#ffffff",
+            align: "center",
+          });
+        }}
+      />
+      <Ready />
+    </>
+  );
+}
+
+/** 選べる 席（押せる 間は、光の 玉と 足元の 輪を 出す）。 */
+function SeatPick({
+  id,
+  at,
+  approach,
+  on,
+}: {
+  id: string;
+  at: V3;
+  approach: [number, number];
+  on: boolean;
+}) {
+  const ring = useRef<THREE.Mesh>(null);
+  useFrame((s) => {
+    const m = ring.current;
+    if (!m) return;
+    const k = 1 + Math.sin(s.clock.elapsedTime * 3.5) * 0.07;
+    m.scale.set(k, k, 1);
+  });
+  return (
+    <Interactable id={id} approach={approach} marker={[at[0], 1.25, at[2]]} disabled={!on}>
+      <mesh position={[at[0], 0.5, at[2]]}>
+        <boxGeometry args={[0.6, 1.0, 0.6]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+      {on && (
+        <mesh
+          ref={ring}
+          position={[at[0], 0.02, at[2]]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          raycast={() => null}
+        >
+          <ringGeometry args={[0.36, 0.44, 28]} />
+          <meshBasicMaterial color="#7ff6ff" toneMapped={false} transparent opacity={0.9} />
+        </mesh>
+      )}
+    </Interactable>
+  );
+}
+
+/** 飲み物 1つ。up の 間は、テーブルの まん中の 上へ 上がる（乾杯）。 */
+function Glass({
+  geo,
+  from,
+  to,
+  up,
+}: {
+  geo: THREE.BufferGeometry;
+  from: V3;
+  to: V3;
+  up: boolean;
+}) {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame((s, dt) => {
+    const m = ref.current;
+    if (!m) return;
+    const k = Math.min(1, dt * 7);
+    const goal = up ? to : from;
+    const bob = up ? Math.sin(s.clock.elapsedTime * 9) * 0.015 : 0;
+    m.position.x += (goal[0] - m.position.x) * k;
+    m.position.y += (goal[1] + bob - m.position.y) * k;
+    m.position.z += (goal[2] - m.position.z) * k;
+  });
+  return <mesh ref={ref} geometry={geo} material={FLAT} position={from} raycast={() => null} />;
+}
+
+/** 短冊（たてに 長い 紙の 札）。かなは たてに 1字ずつ。漢字が あれば、ふりがなつきで 横に ねかせて 書く。 */
+function drawStrip(ctx: CanvasRenderingContext2D, w: number, h: number, name: string): void {
+  ctx.fillStyle = "#fff6e0";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#b8462f";
+  ctx.lineWidth = w * 0.06;
+  ctx.strokeRect(w * 0.03, w * 0.03, w * 0.94, h - w * 0.06);
+  ctx.fillStyle = "#c0392b";
+  ctx.beginPath();
+  ctx.arc(w / 2, h * 0.075, w * 0.11, 0, Math.PI * 2);
+  ctx.fill();
+  if (!name) return;
+  if (/[㐀-鿿]/.test(name)) {
+    ctx.save();
+    ctx.translate(w * 0.36, h * 0.55);
+    ctx.rotate(Math.PI / 2);
+    drawRuby(ctx, name, 0, 0, { size: w * 0.4, color: "#3b2c23", align: "center" });
+    ctx.restore();
+    return;
+  }
+  const chars = [...name.replace(/\s/g, "")];
+  const size = Math.min(w * 0.62, (h * 0.8) / chars.length);
+  ctx.font = `800 ${size}px ${FONT_FAMILY}`;
+  ctx.fillStyle = "#3b2c23";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const top = h * 0.16 + (h * 0.8 - size * chars.length) / 2;
+  chars.forEach((c, i) => ctx.fillText(c, w / 2, top + size * (i + 0.5)));
+}
+
+/** 窓の 外（夜の 空・月・ビルの 明かり）。 */
+function drawNight(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#131c44");
+  sky.addColorStop(1, "#33407a");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#fff3c4";
+  ctx.beginPath();
+  ctx.arc(w * 0.82, h * 0.24, h * 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  for (let i = 0; i < 26; i += 1) {
+    const x = ((i * 197) % 1000) / 1000;
+    const y = ((i * 331) % 420) / 1000;
+    ctx.fillRect(x * w, y * h, h * 0.012, h * 0.012);
+  }
+  // ビル（黒い かげ）と 窓の 明かり
+  for (let i = 0; i < 9; i += 1) {
+    const bw = w * (0.09 + ((i * 7) % 4) * 0.012);
+    const bh = h * (0.32 + ((i * 5) % 6) * 0.07);
+    const x = i * w * 0.112 - w * 0.01;
+    ctx.fillStyle = i % 2 === 0 ? "#10173a" : "#1a2250";
+    ctx.fillRect(x, h - bh, bw, bh);
+    for (let r = 0; r < Math.floor(bh / (h * 0.085)); r += 1)
+      for (let c = 0; c < 3; c += 1) {
+        if ((i * 3 + r * 5 + c * 7) % 4 === 0) continue;
+        ctx.fillStyle = (i + r + c) % 5 === 0 ? "#ffb86b" : "#ffe08a";
+        ctx.fillRect(
+          x + bw * (0.16 + c * 0.27),
+          h - bh + h * 0.04 + r * h * 0.085,
+          bw * 0.16,
+          h * 0.04,
+        );
+      }
+  }
+  // 窓の わく（木の 色）
+  ctx.strokeStyle = "#5b3d28";
+  ctx.lineWidth = h * 0.05;
+  ctx.strokeRect(0, 0, w, h);
+  ctx.beginPath();
+  ctx.moveTo(w / 2, 0);
+  ctx.lineTo(w / 2, h);
+  ctx.stroke();
+}
+
+/** 店の 形（床・かべ・はり・長い テーブル・入口・たな・ポスター など。1つに まとめる）。 */
+function roomGeometry(): THREE.BufferGeometry {
+  const WOOD = "#70492f";
+  const DARK = "#5b3d28";
+  const WALL = "#ecd3a2";
+  const parts: THREE.BufferGeometry[] = [
+    // 床（こい 色の 木の 板）・天井・かべ
+    box(10.2, 0.1, 8.2, "#9a6f48", { pos: [0, -0.05, 0] }),
+    ...Array.from({ length: 10 }, (_, i) =>
+      box(10, 0.004, 0.03, "#7d5838", { pos: [0, 0.002, -3.6 + i * 0.8] }),
+    ),
+    box(10.2, 0.1, 8.2, "#7a573c", { pos: [0, 3.05, 0] }),
+    box(10.2, 3.0, 0.2, WALL, { pos: [0, 1.5, -4.1] }),
+    box(10.2, 3.0, 0.2, WALL, { pos: [0, 1.5, 4.1] }),
+    box(0.2, 3.0, 8.2, WALL, { pos: [5.1, 1.5, 0] }),
+    box(0.2, 3.0, 8.2, WALL, { pos: [-5.1, 1.5, 0] }),
+    // かべの 下の 木の 板と、上の 横の 木（長押）
+    box(10, 1.0, 0.05, WOOD, { pos: [0, 0.5, -3.975] }),
+    box(10, 1.0, 0.05, WOOD, { pos: [0, 0.5, 3.975] }),
+    box(0.05, 1.0, 8, WOOD, { pos: [4.975, 0.5, 0] }),
+    box(0.05, 1.0, 8, WOOD, { pos: [-4.975, 0.5, 0] }),
+    ...[1.03, 2.28].flatMap((y) => [
+      box(10, 0.07, 0.07, DARK, { pos: [0, y, -3.965] }),
+      box(10, 0.07, 0.07, DARK, { pos: [0, y, 3.965] }),
+      box(0.07, 0.07, 8, DARK, { pos: [4.965, y, 0] }),
+      box(0.07, 0.07, 8, DARK, { pos: [-4.965, y, 0] }),
+    ]),
+    // 柱（かべの すみと とちゅう）
+    ...[-4.93, -2.9, 0.75, 4.93].flatMap((x) => [
+      box(0.14, 3.0, 0.14, DARK, { pos: [x, 1.5, -3.93] }),
+      box(0.14, 3.0, 0.14, DARK, { pos: [x, 1.5, 3.93] }),
+    ]),
+    ...[-0.0, 1.15].flatMap((z) => [
+      box(0.14, 3.0, 0.14, DARK, { pos: [-4.93, 1.5, z + 0.3] }),
+      box(0.14, 3.0, 0.14, DARK, { pos: [4.93, 1.5, z - 0.2] }),
+    ]),
+    // 天井の 木の はり
+    ...[-2.6, 0, 2.6].map((z) => box(10, 0.18, 0.2, DARK, { pos: [0, 2.9, z] })),
+    ...[-2.5, 2.5].map((x) => box(0.16, 0.12, 8, DARK, { pos: [x, 2.94, 0] })),
+
+    // 6人の 長い テーブル（木の 天板と 6本の 足）
+    block(1.1, 0.06, 3.4, "#8f5e36", { pos: [TX, TOP_Y - 0.06, TZ] }),
+    ...[-0.45, 0.45].flatMap((x) =>
+      [0.95, TZ, -2.15].map((z) => block(0.08, TOP_Y - 0.06, 0.08, DARK, { pos: [TX + x, 0, z] })),
+    ),
+    // 1人ずつの 取り皿・はし・おしぼり
+    ...SEATS.flatMap((s) => {
+      const side = s.pos[0] > TX ? 1 : -1;
+      const x = TX + side * 0.38;
+      const z = s.pos[2] - side * 0.08;
+      return [
+        cyl(0.075, 0.014, "#fffaf0", { pos: [x, TOP_Y + 0.007, z] }, 12),
+        box(0.012, 0.01, 0.2, "#5b3d28", { pos: [x - side * 0.13, TOP_Y + 0.005, z] }),
+        box(0.012, 0.01, 0.2, "#5b3d28", { pos: [x - side * 0.15, TOP_Y + 0.005, z] }),
+        block(0.07, 0.025, 0.15, "#ffffff", { pos: [x + side * 0.02, TOP_Y, z - side * 0.2] }),
+      ];
+    }),
+    // テーブルの 上の 明かりの ひもと ふた（かさは 光る 素材で 別に 出す）
+    ...LAMP_Z.flatMap((z) => [
+      cyl(0.008, 0.5, DARK, { pos: [TX, 2.75, z] }),
+      cyl(0.11, 0.03, DARK, { pos: [TX, 2.5, z] }, 10),
+    ]),
+    // 赤ちょうちんの ひも・上と 下の 黒い ふた
+    ...LANTERNS.flatMap(([x, z]) => [
+      cyl(0.006, 3.0 - LANTERN_Y - 0.2, "#2b2422", { pos: [x, (3.0 + LANTERN_Y + 0.2) / 2, z] }),
+      cyl(0.09, 0.05, "#2b2422", { pos: [x, LANTERN_Y + 0.2, z] }, 10),
+      cyl(0.09, 0.05, "#2b2422", { pos: [x, LANTERN_Y - 0.2, z] }, 10),
+    ]),
+
+    // 入口: 木の 格子の 引き戸と、のれん（こん色の 布 3まい）
+    box(1.6, 2.15, 0.05, "#f1e3c2", { pos: [DOOR_X, 1.08, 3.96] }),
+    ...Array.from({ length: 9 }, (_, i) =>
+      box(i % 4 === 0 ? 0.07 : 0.03, 2.15, 0.07, DARK, {
+        pos: [DOOR_X - 0.8 + i * 0.2, 1.08, 3.94],
+      }),
+    ),
+    box(1.7, 0.08, 0.08, DARK, { pos: [DOOR_X, 2.19, 3.94] }),
+    box(1.6, 0.05, 0.07, DARK, { pos: [DOOR_X, 0.75, 3.94] }),
+    block(1.8, 0.05, 0.05, DARK, { pos: [DOOR_X, 2.1, 3.85] }),
+    ...[-0.56, 0, 0.56].map((x) =>
+      box(0.52, 0.5, 0.02, "#27375a", { pos: [DOOR_X + x, 1.86, 3.85] }),
+    ),
+    ...[-0.56, 0, 0.56].map((x) =>
+      cyl(0.09, 0.022, "#ffffff", { pos: [DOOR_X + x, 1.84, 3.85], rot: [Math.PI / 2, 0, 0] }, 12),
+    ),
+    // かさ立て（入口の 左）
+    cyl(0.15, 0.5, "#4a4a52", { pos: [-0.75, 0.25, 3.7] }, 10),
+    cyl(0.015, 0.85, "#3b6ea5", { pos: [-0.8, 0.5, 3.7], rot: [0.1, 0, 0.08] }),
+    cyl(0.015, 0.85, "#c0392b", { pos: [-0.7, 0.5, 3.72], rot: [-0.08, 0, -0.1] }),
+    cyl(0.015, 0.8, "#f2f2f2", { pos: [-0.74, 0.48, 3.64], rot: [0.12, 0, -0.04] }),
+
+    // おくの かべ: お酒の びんの たな（メニューの 札の 下）
+    box(2.9, 0.04, 0.2, DARK, { pos: [TX, 1.2, -3.86] }),
+    ...[-1.3, 0, 1.3].map((x) => box(0.05, 0.16, 0.16, DARK, { pos: [TX + x, 1.1, -3.88] })),
+    ...Array.from({ length: 9 }, (_, i) => {
+      const x = TX - 1.24 + i * 0.31;
+      const c = ["#3f6b4a", "#5a3a24", "#2f4a6b", "#7a2e2e"][i % 4]!;
+      return [
+        cyl(0.05, 0.25, c, { pos: [x, 1.345, -3.86] }, 8),
+        cyl(0.02, 0.1, c, { pos: [x, 1.52, -3.86] }, 6),
+        cyl(0.024, 0.025, "#d9b24a", { pos: [x, 1.58, -3.86] }, 6),
+        box(0.075, 0.11, 0.01, "#fffaf0", { pos: [x, 1.35, -3.808] }),
+      ];
+    }).flat(),
+    // おくの かべの ポスター
+    ...poster([-3.95, 1.8, -3.955], "z", 0.62, 0.86, "#f2c94c", "#c0392b"),
+    ...poster([-0.05, 1.75, -3.955], "z", 0.5, 0.7, "#e9f1f7", "#2f6fa5"),
+    // 左の おくの すみ: ビールの ケース（黄色と 赤）と びん
+    block(0.5, 0.3, 0.38, "#f2c230", { pos: [-4.62, 0, -3.62] }),
+    block(0.5, 0.3, 0.38, "#f2c230", { pos: [-4.62, 0.3, -3.62] }),
+    block(0.5, 0.3, 0.38, "#c0392b", { pos: [-4.6, 0.6, -3.6], rot: [0, 0.12, 0] }),
+    ...[-0.14, 0, 0.14].map((x) => cyl(0.035, 0.2, "#5a3a24", { pos: [-4.6 + x, 0.95, -3.6] }, 6)),
+    // 左の かべ: 窓の 下の たな と 小さい 物
+    box(0.16, 0.04, 2.7, DARK, { pos: [-4.9, 1.34, -1.1] }),
+    cyl(0.06, 0.14, "#e9f1f7", { pos: [-4.9, 1.43, -2.1] }, 8),
+    cyl(0.05, 0.2, "#3f6b4a", { pos: [-4.9, 1.46, -1.75] }, 8),
+    box(0.1, 0.16, 0.14, "#f2c94c", { pos: [-4.9, 1.44, -0.3] }),
+    cyl(0.07, 0.1, "#c0392b", { pos: [-4.9, 1.41, 0.0] }, 8),
+    // 左の かべの 手前: コートの フック（木の 板・コート 3まい・かばん）
+    box(0.04, 0.1, 2.0, DARK, { pos: [-4.95, 1.78, 2.5] }),
+    ...[1.75, 2.3, 2.85, 3.3].map((z) => box(0.1, 0.03, 0.03, "#2b2422", { pos: [-4.9, 1.78, z] })),
+    box(0.12, 0.78, 0.42, "#27375a", { pos: [-4.86, 1.36, 1.75] }),
+    box(0.12, 0.72, 0.4, "#8a8f98", { pos: [-4.86, 1.39, 2.3] }),
+    box(0.12, 0.8, 0.44, "#d8c3a5", { pos: [-4.86, 1.35, 2.85] }),
+    box(0.1, 0.26, 0.32, "#5a3a24", { pos: [-4.87, 1.5, 3.3] }),
+    // 左の かべの ポスター（窓の 手前）
+    ...poster([-4.955, 1.75, 1.0], "x", 0.5, 0.7, "#c0392b", "#f2c94c"),
+    // 手前の かべの ポスター（入口の 左と 右）
+    ...poster([-1.7, 1.7, 3.955], "z", 0.6, 0.84, "#2f6fa5", "#f2c94c"),
+    ...poster([-3.6, 1.75, 3.955], "z", 0.7, 0.5, "#f6e7c8", "#c0392b"),
+    ...poster([3.9, 2.35, 3.955], "z", 0.9, 0.36, "#f6e7c8", "#3f6b4a"),
+    // 右の かべの ポスターと、小さい たな（まねきの 置物の かわりの つぼ）
+    ...poster([4.955, 1.75, -0.2], "x", 0.5, 0.7, "#f2c94c", "#27375a"),
+    ...poster([4.955, 1.75, 3.2], "x", 0.5, 0.36, "#e9f1f7", "#c0392b"),
+    // カウンターの 上の 短い のれん（こい 赤）
+    block(4.1, 0.05, 0.05, DARK, { pos: [2.9, 2.3, -2.75] }),
+    ...Array.from({ length: 6 }, (_, i) =>
+      box(0.62, 0.32, 0.02, "#8c2f2a", { pos: [1.2 + i * 0.68, 2.14, -2.75] }),
+    ),
+    // 左の テーブルと 右の テーブルの 上の 皿と グラス（ほかの 客の 物）
+    ...(
+      [
+        [-3.4, 2.6],
+        [3.9, 0.9],
+        [-3.95, -2.2],
+        [-3.95, -0.1],
+      ] as [number, number][]
+    ).flatMap(([x, z], i) => [
+      cyl(0.1, 0.014, "#fffaf0", { pos: [x - 0.12, 0.757, z + 0.08] }, 12),
+      lump(0.04, i % 2 === 0 ? "#c9842e" : "#6fbf4a", [x - 0.12, 0.79, z + 0.08], [1.3, 0.6, 1.1]),
+      cyl(0.04, 0.11, "#f2ad2e", { pos: [x + 0.15, 0.805, z - 0.1] }, 8),
+      cyl(0.042, 0.025, "#fffdf5", { pos: [x + 0.15, 0.872, z - 0.1] }, 8),
+    ]),
+    // カウンターの 客の 前の 皿と ジョッキ
+    ...[1.3, 3.1].flatMap((x) => [
+      cyl(0.09, 0.014, "#fffaf0", { pos: [x - 0.1, 0.957, -2.2] }, 12),
+      lump(0.035, "#a55a22", [x - 0.1, 0.985, -2.2], [1.4, 0.6, 1]),
+      cyl(0.04, 0.11, "#f2ad2e", { pos: [x + 0.16, 1.005, -2.18] }, 8),
+      cyl(0.042, 0.025, "#fffdf5", { pos: [x + 0.16, 1.072, -2.18] }, 8),
+    ]),
+  ];
+  return merge(parts);
+}

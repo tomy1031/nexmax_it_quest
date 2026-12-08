@@ -1,4 +1,5 @@
 import type { SceneId } from "@/content/schema";
+import { IzakayaScene } from "@/stages/life/IzakayaScene";
 import { RestaurantScene } from "@/stages/life/RestaurantScene";
 import { SampleShopScene } from "@/stages/life/SampleShopScene";
 
@@ -9,6 +10,8 @@ export function LifeScene({ id }: { id: SceneId }) {
       return <RestaurantScene />;
     case "sample-shop":
       return <SampleShopScene />;
+    case "izakaya":
+      return <IzakayaScene />;
     default:
       return null;
   }

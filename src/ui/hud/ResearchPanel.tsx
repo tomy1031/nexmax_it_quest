@@ -7,6 +7,9 @@ import { RubyText } from "@/ui/RubyText";
 
 const SITES = researchJson.sites as ResearchSite[];
 
+/** その id の サイトが あるか（食べ物ずかんの「調べる」を 出すか どうか）。 */
+export const hasResearchSite = (id: string) => SITES.some((s) => s.id === id);
+
 /**
  * 下調べの 画面（台本の panel "research"。docs/design/03_ステージ2.md の「下調べ」）。
  * 左に お客さまの サイト（作り物。ページを 切りかえて 読む）、右に 下調べの メモ。
@@ -100,7 +103,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
       {/* 下調べの メモ */}
       <section className="cream-box flex flex-col gap-2 rounded-2xl p-3">
         <h3 className="text-xl font-extrabold">
-          📝 <RubyText text={t("research.memo")} />
+          📝 <RubyText text={site.texts?.memo ?? t("research.memo")} />
         </h3>
         <ul className="flex flex-col gap-1.5">
           {site.questions.slice(0, step).map((q) => (
@@ -148,7 +151,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
         ) : (
           <>
             <p className="text-xl font-extrabold" data-testid="research-done">
-              🎉 <RubyText text={t("research.done")} />
+              🎉 <RubyText text={site.texts?.done ?? t("research.done")} />
             </p>
             <button
               type="button"
@@ -156,7 +159,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
               onClick={onDone}
               data-testid="research-close"
             >
-              <RubyText text={t("research.close")} />
+              <RubyText text={site.texts?.close ?? t("research.close")} />
             </button>
           </>
         )}

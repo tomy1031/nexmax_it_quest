@@ -255,8 +255,9 @@ export function SampleShopScene() {
                 ctx.strokeStyle = "#8f6626";
                 ctx.lineWidth = h * 0.06;
                 ctx.strokeRect(0, 0, w, h);
+                // 長い 名前（クリームソーダ）は、値段と 重ならない ように 字を 小さく する
                 drawRuby(ctx, f.name, w * 0.04, h * 0.72, {
-                  size: h * 0.36,
+                  size: h * (f.name.length > 6 ? 0.27 : 0.36),
                   color: "#3b2c23",
                   align: "left",
                 });

@@ -51,7 +51,29 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   await expect(card.getByTestId("food-en")).toHaveText("natto (fermented soybeans) set meal");
   await page.screenshot({ path: `${SHOTS}/foods-02-card.png` });
 
+  // おどろく 料理は「もっと 調べる」で、食べ物の ページを 自分で 読んで 調べられる
+  await card.getByTestId("food-research-open").click();
+  await expect(page.getByTestId("research-ask")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/foods-03-research.png` });
+  await page.getByTestId("research-block-neba").click();
+  await expect(page.getByTestId("research-verdict")).toHaveAttribute("data-ok", "false");
+  await page.getByTestId("research-block-made").click();
+  await expect(page.getByTestId("research-memo-q-made")).toBeVisible();
+  await page.getByTestId("research-page-how").click();
+  await page.getByTestId("research-block-when").click();
+  await expect(page.getByTestId("research-memo-q-when")).toBeVisible();
+  await page.getByTestId("research-page-more").click();
+  await page.getByTestId("research-block-mito").click();
+  await expect(page.getByTestId("research-done")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/foods-04-research-done.png` });
+  await page.getByTestId("research-close").click();
+  await expect(page.getByTestId("food-researched")).toBeVisible();
+
   await page.getByTestId("food-book-back").click();
   await expect(page.getByTestId("food-book")).toBeVisible();
+  // ふつうの 料理（からあげ定食）には「調べる」は 出ない
+  await page.getByTestId("food-book-karaage").click();
+  await expect(page.getByTestId("food-research-open")).toHaveCount(0);
+  await page.getByTestId("food-book-back").click();
   expect(errors).toEqual([]);
 });

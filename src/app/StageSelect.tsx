@@ -5,6 +5,7 @@ import stage2 from "@content/stages/stage2.json";
 import stage3 from "@content/stages/stage3.json";
 import lunch from "@content/stages/lunch.json";
 import lunch2 from "@content/stages/lunch2.json";
+import nomikai from "@content/stages/nomikai.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -59,8 +60,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressLunch2?.cleared || progressLunch2?.section);
   const lunch2New = lunch2Open && !progressLunch2;
+  // はじめての 飲み会（入社の 日の 夜）。ステージ1を クリアすると 開く
+  const progressNomikai = useGame((s) => s.stages.nomikai);
+  const nomikaiOpen =
+    cleared || unlockParam || Boolean(progressNomikai?.cleared || progressNomikai?.section);
+  const nomikaiNew = nomikaiOpen && !progressNomikai;
   // 始めて いる ステージの タブを 開く（3 → 2 → 1）
-  const [tab, setTab] = useState<1 | 2 | 3 | "life" | "life2">(() =>
+  const [tab, setTab] = useState<1 | 2 | 3 | "life" | "life2" | "nomikai">(() =>
     progress3 ? 3 : progress2 ? 2 : 1,
   );
 
@@ -160,17 +166,19 @@ export function StageSelect() {
           <div className="pointer-events-auto flex flex-col gap-3">
             {/* ステージの タブ（1まいずつ 見せる） */}
             <div className="flex flex-wrap gap-2" role="tablist">
-              {([1, "life", 2, "life2", 3] as const).map((no) => {
+              {([1, "life", "nomikai", 2, "life2", 3] as const).map((no) => {
                 const isNew =
                   (no === 2 && stage2New) ||
                   (no === 3 && stage3New) ||
                   (no === "life" && lunchNew) ||
-                  (no === "life2" && lunch2New);
+                  (no === "life2" && lunch2New) ||
+                  (no === "nomikai" && nomikaiNew);
                 const locked =
                   (no === 2 && !stage2Open) ||
                   (no === 3 && !stage3Open) ||
                   (no === "life" && !lunchOpen) ||
-                  (no === "life2" && !lunch2Open);
+                  (no === "life2" && !lunch2Open) ||
+                  (no === "nomikai" && !nomikaiOpen);
                 return (
                   <button
                     key={no}
@@ -181,8 +189,16 @@ export function StageSelect() {
                     onClick={() => setTab(no)}
                     data-testid={`stage-tab-${no}`}
                   >
-                    {no === "life" || no === "life2" ? (
-                      <RubyText text={t(no === "life" ? "select.life" : "select.life2")} />
+                    {typeof no === "string" ? (
+                      <RubyText
+                        text={t(
+                          no === "life"
+                            ? "select.life"
+                            : no === "life2"
+                              ? "select.life2"
+                              : "select.nomikai",
+                        )}
+                      />
                     ) : (
                       <>
                         <RubyText text={t("select.stage")} /> {no}
@@ -413,6 +429,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* はじめての 飲み会（入社の 日の 夜。docs/design/08_ランチと飲み会.md §3） */}
+            {tab === "nomikai" && (
+              <StageTicketCard
+                stageNo="nomikai"
+                badgeKey="select.nomikai"
+                stageId="nomikai"
+                stage={nomikai}
+                stops={NOMIKAI_STOPS}
+                lockedKey="nomikai.locked"
+                mascot="cheer.webp"
+                headerBg="bg-[linear-gradient(135deg,#ffe2b8_0%,#ffd0c2_55%,#e6d3ff_100%)]"
+                badgeBg="bg-[#a3352c]"
+                unlocked={nomikaiOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/nomikai?from=${section}` : "/stage/nomikai")
+                }
+              />
+            )}
+
             {/* ステージ3（Aoba ミーティング。ステージ2を クリアすると 開く） */}
             {tab === 3 && (
               <StageTicketCard
@@ -484,6 +520,13 @@ const LUNCH_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "📋", key: "life.stop2" },
   { icon: "🍱", key: "life.stop3" },
   { icon: "💴", key: "life.stop4" },
+];
+
+const NOMIKAI_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🪑", key: "nomikai.stop1" },
+  { icon: "🥂", key: "nomikai.stop2" },
+  { icon: "🍗", key: "nomikai.stop3" },
+  { icon: "👋", key: "nomikai.stop4" },
 ];
 
 const LUNCH2_STOPS: readonly { icon: string; key: UiKey }[] = [

@@ -252,6 +252,78 @@
       "en": "Chorei is a short morning meeting. The team shares what each person will do today. Keep it short, and say so if you are stuck.",
       "image": "/img/nexmax/hello.webp",
       "pose": "hello"
+    },
+    {
+      "id": "kamiza",
+      "title": "おくの 席は「上座」です",
+      "text": "入口から いちばん 遠い 席に、上の 人が 座ります。",
+      "more": "新しい 人は、入口に 近い 席に 座ります。店員さんに 注文しやすい 席です。気に しない 店も 多いので、先輩が すすめた 席に 座れば 大丈夫です。",
+      "en": "The seat farthest from the entrance is the seat of honor (kamiza) for senior people. Newcomers sit near the entrance, where it is easy to call staff and order. Many places are relaxed about it: if a senior tells you where to sit, just sit there.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "toriaezu",
+      "title": "「とりあえず 生で」",
+      "text": "飲み会の 始めに、よく 聞く 言葉です。「まず ビールを ください」の 意味です。",
+      "more": "お酒を 飲まない 人も 多いです。「ウーロン茶を お願いします。」と 言えば 大丈夫です。日本では、お酒は 20さいからです。",
+      "en": "'Toriaezu nama de' means 'draft beer to start with.' Many people do not drink alcohol, and that is completely fine: just order tea or juice. The legal drinking age in Japan is 20.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kanpai",
+      "title": "乾杯まで 待ちます",
+      "text": "飲み物が 来ても、すぐ 飲みません。みんなで「乾杯！」と 言ってから 飲みます。",
+      "more": "仕事の あとの 飲み会では、「お疲れさまです！」とも 言います。お茶でも ジュースでも、同じように 乾杯します。",
+      "en": "Do not drink as soon as your glass arrives. Everyone waits, says 'Kanpai!' together, and then drinks. After work people also say 'Otsukaresama desu!' You toast the same way with tea or juice.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "toribashi",
+      "title": "取りばしを 使います",
+      "text": "大きい 皿の 料理は、取りばしで 自分の 皿に 取ります。",
+      "more": "取りばしが ない ときは、「取りばしを ください。」と 店員さんに 言います。",
+      "en": "Shared dishes come on one big plate. Use the serving chopsticks (toribashi), not your own, to move food to your small plate. If there are none, ask the staff for a pair.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "enryo-no-katamari",
+      "title": "最後の 1つは、だれも 取りません",
+      "text": "みんなが 遠慮して、最後の 1つが 皿に 残ります。",
+      "more": "「最後の 1つ、どうですか。」と 聞いて、だれも 食べない なら、「では、いただきます。」と 言って 食べましょう。",
+      "en": "In Japan the last piece on a shared plate often stays there because everyone holds back (enryo). Ask 'Would anyone like the last one?' If nobody does, say 'Then I will have it' and enjoy it.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "warikan",
+      "title": "割り勘",
+      "text": "みんなで 同じ お金を 払う ことを「割り勘」と 言います。",
+      "more": "歓迎会では、新しい 人は 払わない ことも あります。その ときは「ごちそうさまでした。」と お礼を 言います。",
+      "en": "Warikan means splitting the bill equally. At a welcome party the newcomer often does not pay. In that case, say 'Gochisousama deshita' to thank everyone.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nijikai",
+      "title": "二次会は、行かなくても 大丈夫です",
+      "text": "飲み会の あとで、もう 1つの 店に 行く ことを「二次会」と 言います。",
+      "more": "早く 帰る ことは、悪い ことでは ありません。理由と お礼を 言えば、みんな 分かって くれます。",
+      "en": "A nijikai is a second party at another place. Going home early is not rude. Give a short reason and say thank you, and everyone will understand.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yokujitsu-orei",
+      "title": "次の 朝も、お礼を 言います",
+      "text": "次の 朝、「昨日は ありがとう ございました。」と もう一度 言います。",
+      "more": "日本では、お礼を 2回 言う ことが 多いです。その 夜と、次の 朝です。",
+      "en": "In Japan people often say thank you twice: that night, and again the next morning ('Thank you for yesterday').",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

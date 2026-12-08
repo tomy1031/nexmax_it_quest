@@ -923,6 +923,22 @@
     "ticket.write": "ここに 書きます",
     "ticket.title": "GitHubの 形の 練習の 画面です。",
     "tester.writeReport": "報告書を 書く",
-    "tester.siteFull": "サイトを 大きく 見る"
+    "tester.siteFull": "サイトを 大きく 見る",
+    "select.nomikai": "生活：飲み会",
+    "nomikai.locked": "ステージ1を クリアすると 開きます。",
+    "nomikai.stop1": "席",
+    "nomikai.stop2": "乾杯",
+    "nomikai.stop3": "料理",
+    "nomikai.stop4": "帰る",
+    "nomikai.certStage": "日本の 生活 はじめての 飲み会",
+    "nomikai.certBody": "あなたは 居酒屋で、席を 選び、乾杯を して、ていねいに 帰る ことが できました。",
+    "food.research": "もっと 調べる",
+    "food.researched": "調べました",
+    "nomikai.sign": "居酒屋 とり吉",
+    "nomikai.menu1": "やきとり",
+    "nomikai.menu2": "からあげ",
+    "nomikai.menu3": "えだまめ",
+    "nomikai.menu4": "たまごやき",
+    "nomikai.menu5": "おにぎり"
   }
 }

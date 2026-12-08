@@ -6,6 +6,7 @@ import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
+import { hasResearchSite, ResearchPanel } from "@/ui/hud/ResearchPanel";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -330,11 +331,44 @@ export function FoodBook() {
   const [openId, setOpenId] = useState<string | null>(null);
   const open = openId ? foodById(openId) : undefined;
   const count = foodBookCount(eaten);
+  // おどろく 料理は、ずかんから 自分で 調べられる（作り物の 食べ物の サイトを 読む）
+  const notes = useGame((s) => s.foodNotes);
+  const noteFood = useGame((s) => s.noteFood);
+  const [researching, setResearching] = useState(false);
 
+  if (open && researching) {
+    return (
+      <ResearchPanel
+        siteId={`food-${open.id}`}
+        onDone={() => {
+          noteFood(open.id);
+          setResearching(false);
+        }}
+      />
+    );
+  }
   if (open) {
     return (
       <div className="flex flex-col items-center gap-3" data-testid="food-book-card">
         <FoodDetail food={open} />
+        {hasResearchSite(`food-${open.id}`) &&
+          (notes.includes(open.id) ? (
+            <p
+              className="rounded-full bg-[#1f7a55] px-4 py-1.5 text-lg font-extrabold text-white"
+              data-testid="food-researched"
+            >
+              🔎 <RubyText text={t("food.researched")} /> ✓
+            </p>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary min-h-12 px-6 text-lg"
+              onClick={() => setResearching(true)}
+              data-testid="food-research-open"
+            >
+              🔎 <RubyText text={t("food.research")} />
+            </button>
+          ))}
         <button
           type="button"
           className="btn btn-sub min-h-12 px-6"
@@ -373,6 +407,11 @@ export function FoodBook() {
               data-got={got}
             >
               <FoodPicture food={food} size="md" hidden={!got} />
+              {got && hasResearchSite(`food-${food.id}`) && (
+                <span className="text-sm font-extrabold" aria-hidden>
+                  {notes.includes(food.id) ? "🔎✓" : "🔎"}
+                </span>
+              )}
               <span className="text-lg leading-[1.9] font-extrabold">
                 <RubyText text={food.name} />
               </span>

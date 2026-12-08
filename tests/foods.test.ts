@@ -144,3 +144,22 @@ describe("ランチの 上級（lunch-adv）", () => {
     expect(repeatOk("では、月見うどんにします", groups, step.need ?? 2)).toBe(false);
   });
 });
+
+describe("料理を 調べる（食べ物ずかんの「もっと 調べる」）", () => {
+  it("「？」の 料理 3つに、調べる ページが ある。質問の 答えは 全部 ページの 中に ある", async () => {
+    const { researchFile } = await import("@/content/schema");
+    const research = researchFile.parse((await import("@content/research.json")).default);
+    for (const food of FOODS.filter((f) => f.mystery)) {
+      const site = research.sites.find((s) => s.id === `food-${food.id}`);
+      expect(site, food.id).toBeDefined();
+      const blocks = new Set(site!.pages.flatMap((p) => p.blocks.map((b) => b.id)));
+      expect(site!.questions).toHaveLength(3);
+      for (const q of site!.questions) expect(blocks.has(q.answer ?? ""), q.id).toBe(true);
+      // 答えは 1つの ページに かたまらない（ページを かえて さがす）
+      const pagesOf = site!.questions.map(
+        (q) => site!.pages.find((p) => p.blocks.some((b) => b.id === q.answer))!.id,
+      );
+      expect(new Set(pagesOf).size).toBeGreaterThanOrEqual(2);
+    }
+  });
+});

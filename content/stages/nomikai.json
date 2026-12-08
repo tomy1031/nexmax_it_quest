@@ -1,0 +1,756 @@
+{
+  "id": "nomikai",
+  "title": "日本の 生活：はじめての 飲み会",
+  "subtitle": "居酒屋で、席・乾杯・料理・帰り方を 体験します。",
+  "day": "04-01",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "席に 座る"
+    },
+    {
+      "no": 2,
+      "title": "乾杯"
+    },
+    {
+      "no": 3,
+      "title": "料理と 話"
+    },
+    {
+      "no": 4,
+      "title": "帰る"
+    }
+  ],
+  "words": [
+    {
+      "word": "飲み会",
+      "en": "drinking party with coworkers"
+    },
+    {
+      "word": "乾杯",
+      "en": "cheers / a toast"
+    },
+    {
+      "word": "居酒屋",
+      "en": "Japanese pub"
+    },
+    {
+      "word": "割り勘",
+      "en": "splitting the bill"
+    },
+    {
+      "word": "二次会",
+      "en": "after-party (second round)"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-seat",
+      "chapter": 1,
+      "title": "席に 座る",
+      "scene": "izakaya",
+      "spawn": "door",
+      "words": ["nomikai", "izakaya", "kamiza"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "仕事が 終わりました。夜の 7時です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さんの 歓迎会を します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ここは 居酒屋「とり吉」です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "居酒屋は、料理と 飲み物を 楽しむ 店です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "会社の 人と 行く 食事を「飲み会」と 言います。"
+        },
+        {
+          "t": "objective",
+          "text": "店員さんに 話しかけよう",
+          "target": "waiter",
+          "arrow": true,
+          "hints": ["入口の 近くの 店員さんを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:waiter"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "waiter"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "いらっしゃいませ。ご予約 ですか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はい。7時に 予約した ヘンディです。"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "お待ちして いました。こちらへ どうぞ。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "table"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "席が 3つ 空いて います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "あとで 部長も 来ます。どこに 座りますか。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席を 選ぼう",
+          "hints": [
+            "入口から 遠い 席は、だれの 席でしょうか。",
+            "新しい 人は、入口に 近い 席に 座ります。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:seat-door",
+          "else": {
+            "click:seat-back": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。おくの 席は、上の 人の 席です。"
+              },
+              {
+                "t": "focus",
+                "target": "seat-back"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "入口から 遠い 席を「上座」と 言います。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "ここには、あとで 部長が 座ります。"
+              },
+              {
+                "t": "unfocus"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "入口に 近い 席を 選びましょう。"
+              }
+            ],
+            "click:seat-mid": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "おしい。もっと 入口に 近い 席が あります。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "新しい 人は、入口に 近い 席に 座ります。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。入口に 近い 席です。"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "tip",
+          "id": "kamiza"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いい 席を 選びましたね。"
+        }
+      ]
+    },
+    {
+      "id": "s02-kanpai",
+      "chapter": 2,
+      "title": "乾杯",
+      "scene": "izakaya",
+      "spawn": "my-seat-stand",
+      "words": ["toriaezu", "kanpai"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "waiter-come"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "お飲み物は、何に しますか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "とりあえず、生で。4つ お願いします。"
+        },
+        {
+          "t": "tip",
+          "id": "toriaezu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "お酒を 飲まなくても、大丈夫です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "お茶や ジュースを 注文しましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nomikai-drink"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "はい。少し お待ちください。"
+        },
+        {
+          "t": "fx",
+          "id": "boss-come"
+        },
+        {
+          "t": "focus",
+          "target": "seat-back"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "部長が 来ました。おくの 席に 座りました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "drinks-come"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "お待たせ しました。お飲み物です。"
+        },
+        {
+          "t": "focus",
+          "target": "table"
+        },
+        {
+          "t": "choice",
+          "prompt": "自分の 飲み物が 来ました。どう しますか。",
+          "options": [
+            {
+              "text": "のどが かわいた。すぐ 飲む。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。まだ 飲みません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "先に 飲むと、みんなが おどろきます。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "まわりの 人を 見て みましょう。"
+                }
+              ]
+            },
+            {
+              "text": "みんなの 乾杯まで 待つ。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。乾杯まで 待ちます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "kanpai"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さん、入社 おめでとう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "これから よろしく お願いします。では……"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nomikai-kanpai"
+        },
+        {
+          "t": "fx",
+          "id": "kanpai"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "乾杯の あとで、飲みます。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-eat",
+      "chapter": 3,
+      "title": "料理と 話",
+      "scene": "izakaya",
+      "spawn": "my-seat-stand",
+      "words": ["toribashi", "enryo"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "drinks-come"
+        },
+        {
+          "t": "fx",
+          "id": "boss-come"
+        },
+        {
+          "t": "fx",
+          "id": "food-come"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "からあげと えだまめと やきとりです。"
+        },
+        {
+          "t": "focus",
+          "target": "table"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "居酒屋では、大きい 皿の 料理を みんなで 食べます。"
+        },
+        {
+          "t": "choice",
+          "prompt": "からあげを 自分の 皿に 取ります。どう しますか。",
+          "options": [
+            {
+              "text": "自分の はしで 取る。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "おしい。取りばしが あります。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "皿の 横に、長い はしが あります。"
+                }
+              ]
+            },
+            {
+              "text": "取りばしで 取る。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。取りばしを 使います。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "toribashi"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "食べながら、ヘンディさんと 話しましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nomikai-chat"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "karaage-last"
+        },
+        {
+          "t": "focus",
+          "target": "table"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "からあげが、あと 1つ……。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "だれも 取りません。どうしてだろう。"
+        },
+        {
+          "t": "choice",
+          "prompt": "最後の 1つです。どう しますか。",
+          "options": [
+            {
+              "text": "何も 言わないで 食べる。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "おしい。先に 一言 聞きましょう。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "みんなも、食べたいかも しれません。"
+                }
+              ]
+            },
+            {
+              "text": "「最後の 1つ、どうですか。」と 聞く。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。先に みんなに 聞きます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "enryo-no-katamari"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nomikai-last"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "おいしい！ 最後の 1つは、特別です。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-leave",
+      "chapter": 4,
+      "title": "帰る",
+      "scene": "izakaya",
+      "spawn": "my-seat-stand",
+      "words": ["warikan", "nijikai", "osakini"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "drinks-come"
+        },
+        {
+          "t": "fx",
+          "id": "boss-come"
+        },
+        {
+          "t": "fx",
+          "id": "food-come"
+        },
+        {
+          "t": "fx",
+          "id": "karaage-last"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "そろそろ 時間ですね。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "お金は、いくら 払いますか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は 歓迎会ですから、大丈夫ですよ。"
+        },
+        {
+          "t": "tip",
+          "id": "warikan"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ありがとう ございます。ごちそうさまでした。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "このあと、二次会に 行きますか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "二次会は、行っても、行かなくても いいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "大事なのは、言い方です。"
+        },
+        {
+          "t": "choice",
+          "prompt": "二次会に さそわれました。どう 答えますか。",
+          "options": [
+            {
+              "text": "「行きません。」",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "おしい。少し 強い 言い方です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "理由と お礼を 言うと、やさしく なります。"
+                }
+              ]
+            },
+            {
+              "text": "「はい、行きたいです。」",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "いい 答えです。行くのも 楽しいです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "今日は、帰る ときの 言い方も 練習しましょう。"
+                }
+              ]
+            },
+            {
+              "text": "「明日 早いので、今日は 失礼します。」",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。理由を 言って、ていねいに 帰ります。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "nijikai"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "帰る ときは、お礼と あいさつを 言います。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nomikai-leave"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "気を つけて 帰って ください。また 明日。"
+        },
+        {
+          "t": "objective",
+          "text": "出口へ 行こう",
+          "target": "register",
+          "arrow": true,
+          "hints": ["入口の 近くの レジを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:register"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ありがとう ございました。また どうぞ。"
+        },
+        {
+          "t": "tip",
+          "id": "yokujitsu-orei"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "はじめての 飲み会、お疲れさまでした。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "明日の 朝、もう一度 お礼を 言いましょう。"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

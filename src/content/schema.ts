@@ -61,6 +61,7 @@ export const sceneId = z.enum([
   "meeting-room",
   "restaurant",
   "sample-shop",
+  "izakaya",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -399,6 +400,8 @@ export const researchSite = z.object({
     )
     .min(2),
   memoTitle: learnerText,
+  /** 画面の 言葉の 入れかえ（無ければ 下調べの 言葉）。 */
+  texts: z.object({ memo: learnerText, done: learnerText, close: learnerText }).optional(),
 });
 export type ResearchSite = z.infer<typeof researchSite>;
 export const researchFile = z.object({

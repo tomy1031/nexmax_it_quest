@@ -2,6 +2,7 @@ import { useState } from "react";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import stage3 from "@content/stages/stage3.json";
+import nomikai from "@content/stages/nomikai.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -16,6 +17,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   stage1: { stage: "cert.stage", body: "cert.body", words: stage1.words },
   stage2: { stage: "s2t.certStage", body: "s2t.certBody", words: stage2.words },
   stage3: { stage: "s2.certStage", body: "s2.certBody", words: stage3.words },
+  nomikai: { stage: "nomikai.certStage", body: "nomikai.certBody", words: nomikai.words },
 };
 function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;
