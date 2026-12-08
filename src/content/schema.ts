@@ -66,6 +66,13 @@ export const sceneId = z.enum([
   "izakaya",
   "konbini",
   "supermarket",
+  /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
+  "awaza-night",
+  "train-chuo-night",
+  "hommachi-night",
+  "hommachi-midosuji-night",
+  "train-midosuji-night",
+  "tennoji-night",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -660,13 +667,29 @@ export const placesFile = z.object({
       line: z.string(),
       prev: z.string().optional(),
       next: z.string().optional(),
+      /** 夜の ホーム（帰りの 電車）。あかりを 少し 落とし、人を 少なく する。 */
+      night: z.boolean().optional(),
+      /** 着いた ときの ホーム（電車が もう 止まって いる。線路は 右だけ）。 */
+      arrival: z.boolean().optional(),
+      /** 電光掲示板の 右上に 出す 今の 時刻（夜の ホームだけ。この アプリの 中の 時刻）。 */
+      now: z.string().optional(),
       tracks: z.array(
         z.object({
           side: z.enum(["left", "right"]),
           track: z.number().int(),
           direction: learnerText,
           en: z.string(),
-          led: z.array(z.object({ kind: learnerText, time: z.string(), dest: learnerText })).min(1),
+          led: z
+            .array(
+              z.object({
+                kind: learnerText,
+                time: z.string(),
+                dest: learnerText,
+                /** その 日の 最後の 電車（電光掲示板に「最終」と 出る）。 */
+                last: z.boolean().optional(),
+              }),
+            )
+            .min(1),
         }),
       ),
     }),

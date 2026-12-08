@@ -164,6 +164,24 @@
       "pose": "listen"
     },
     {
+      "id": "shuden",
+      "title": "終電",
+      "text": "夜 いちばん 最後の 電車を「終電」と 言います。",
+      "more": "終電の あとは、朝まで 電車が ありません。時刻は 駅や アプリで 調べます。",
+      "en": "The last train of the day is called shuden. After it, there are no trains until morning. Check the time at the station or in an app.",
+      "image": "/img/tips/houmen.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kakekomi",
+      "title": "走って 乗らない",
+      "text": "閉まる ドアに 走って 乗るのは 危ないです。",
+      "more": "「駆け込み乗車」と 言います。次の 電車を 待ちましょう。",
+      "en": "Do not run onto a train when the doors are closing. It is dangerous. Wait for the next train.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "no-g",
       "title": "日本の エレベーター",
       "text": "日本では、地面の 階が 1階です。「G」の ボタンは ありません。",

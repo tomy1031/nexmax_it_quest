@@ -6,6 +6,7 @@ import nomikai from "@content/stages/nomikai.json";
 import nomikaiAdv from "@content/stages/nomikai-adv.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
+import kaerimichi from "@content/stages/kaerimichi.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -32,6 +33,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     body: "supermarket.certBody",
     words: supermarket.words,
   },
+  kaerimichi: {
+    stage: "kaerimichi.certStage",
+    body: "kaerimichi.certBody",
+    words: kaerimichi.words,
+  },
 };
 function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;
@@ -50,9 +56,12 @@ export function Certificate({
   stageId,
   onClose,
   backKey = "cert.back",
+  next,
 }: {
   stageId: string;
   onClose: () => void;
+  /** 続けて 遊べる 次の ステージ（飲み会の あとの 帰りの 電車）。 */
+  next?: { key: UiKey; go: () => void };
   /** 閉じる ボタンの 言葉（修了証の たなから 開いた ときは「たなに もどる」）。 */
   backKey?: UiKey;
 }) {
@@ -147,12 +156,22 @@ export function Certificate({
             </button>
             <button
               type="button"
-              className="btn btn-primary"
+              className={next ? "btn btn-sub" : "btn btn-primary"}
               onClick={onClose}
               data-testid="cert-close"
             >
               <RubyText text={t(backKey)} />
             </button>
+            {next && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={next.go}
+                data-testid="cert-next"
+              >
+                <RubyText text={t(next.key)} />
+              </button>
+            )}
           </div>
         </div>
       </div>

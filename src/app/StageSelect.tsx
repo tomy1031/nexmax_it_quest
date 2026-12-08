@@ -9,6 +9,7 @@ import lunch2 from "@content/stages/lunch2.json";
 import nomikai from "@content/stages/nomikai.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
+import kaerimichi from "@content/stages/kaerimichi.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -99,9 +100,16 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressSuper?.cleared || progressSuper?.section);
   const superNew = superOpen && !progressSuper;
+  // 帰りの 電車（飲み会の あと、夜の 駅）。飲み会（初級）を クリアすると 開く
+  const progressHome = useGame((s) => s.stages.kaerimichi);
+  const homeOpen =
+    Boolean(progressNomikai?.cleared) ||
+    unlockParam ||
+    Boolean(progressHome?.cleared || progressHome?.section);
+  const homeNew = homeOpen && !progressHome;
   // 始めて いる ステージの タブを 開く（3 → 2 → 1）
   const [tab, setTab] = useState<
-    1 | 2 | 3 | "life" | "life2" | "nomikai" | "konbini" | "supermarket"
+    1 | 2 | 3 | "life" | "life2" | "nomikai" | "kaerimichi" | "konbini" | "supermarket"
   >(() => (progress3 ? 3 : progress2 ? 2 : 1));
 
   // 広場に着いた直後は手をふり、少ししたら自然な立ちポーズへ
@@ -356,6 +364,16 @@ export function StageSelect() {
                       locked: !nomikaiOpen,
                       isNew: nomikaiNew,
                       adv: { cleared: nomikaiAdvCleared },
+                    },
+                    {
+                      id: "kaerimichi",
+                      label: <RubyText text={t("select.tabKaerimichi")} />,
+                      icon: "🌙",
+                      roof: "#2b3a67",
+                      wall: "#e3e8f5",
+                      cleared: Boolean(progressHome?.cleared),
+                      locked: !homeOpen,
+                      isNew: homeNew,
                     },
                     {
                       id: "life2",
@@ -670,6 +688,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* 帰りの 電車（飲み会の あと。docs/design/08_ランチと飲み会.md §3-6） */}
+            {tab === "kaerimichi" && (
+              <StageTicketCard
+                stageNo="kaerimichi"
+                badgeKey="select.kaerimichi"
+                stageId="kaerimichi"
+                stage={kaerimichi}
+                stops={HOME_STOPS}
+                lockedKey="kaerimichi.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#c9d3f2_0%,#e3e8f5_55%,#ffe9b8_100%)]"
+                badgeBg="bg-[#2b3a67]"
+                unlocked={homeOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/kaerimichi?from=${section}` : "/stage/kaerimichi")
+                }
+              />
+            )}
+
             {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
             {tab === "supermarket" && (
               <StageTicketCard
@@ -803,6 +841,12 @@ const KONBINI_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🍙", key: "konbini.stop1" },
   { icon: "🧾", key: "konbini.stop2" },
   { icon: "🪑", key: "konbini.stop3" },
+];
+
+const HOME_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🚉", key: "kaerimichi.stop1" },
+  { icon: "🔁", key: "kaerimichi.stop2" },
+  { icon: "🌙", key: "kaerimichi.stop3" },
 ];
 
 const SUPER_STOPS: readonly { icon: string; key: UiKey }[] = [

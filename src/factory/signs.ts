@@ -133,7 +133,12 @@ export interface LedRow {
   time: string;
   dest: string;
   track: string;
+  /** その 日の 最後の 電車（「先発」「次発」の 所に、だいだい色で「最終」と 出す）。 */
+  last?: boolean;
 }
+
+/** 「最終」の 字の 色（本物の 電光掲示板が 色の 光で 出す 字。白い 字の ルールの 例外）。 */
+const LED_LAST = "#ffa23a";
 
 /** 電光掲示板（黒い地に白い字。ふりがなも白。濃い背景の字は白のルール）。 */
 export function drawLed(
@@ -142,7 +147,9 @@ export function drawLed(
   H: number,
   title: string,
   rows: LedRow[],
-  labels: { first: string; second: string; bound: string; track: string },
+  labels: { first: string; second: string; bound: string; track: string; last?: string },
+  /** 右上に 出す 今の 時刻（夜の ホーム）。 */
+  now?: string,
 ): void {
   ctx.fillStyle = "#0b0b0d";
   ctx.fillRect(0, 0, W, H);
@@ -156,12 +163,25 @@ export function drawLed(
     color: "#ffffff",
     rubyColor: AR_RUBY,
   });
-  const rowH = (H * 0.78) / rows.length;
+  if (now) {
+    ctx.font = `800 ${H * 0.13}px monospace`;
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "right";
+    ctx.fillText(now, W * 0.97, H * 0.17);
+    ctx.textAlign = "left";
+  }
+  // 1行だけの とき（最終の 電車が 先発に なった とき）も、字の 大きさは 2行の ときと 同じ
+  const rowH = (H * 0.78) / Math.max(2, rows.length);
   rows.forEach((r, i) => {
     const y = H * 0.22 + rowH * (i + 0.78);
     const size = rowH * 0.42;
-    const tag = i === 0 ? labels.first : labels.second;
-    drawRuby(ctx, tag, W * 0.03, y, { size: size * 0.8, color: "#ffffff", rubyColor: AR_RUBY });
+    const last = Boolean(r.last && labels.last);
+    const tag = last ? labels.last! : i === 0 ? labels.first : labels.second;
+    drawRuby(ctx, tag, W * 0.03, y, {
+      size: size * 0.8,
+      color: last ? LED_LAST : "#ffffff",
+      rubyColor: AR_RUBY,
+    });
     drawRuby(ctx, r.kind, W * 0.17, y, { size, color: "#ffffff", rubyColor: AR_RUBY });
     ctx.font = `800 ${size}px monospace`;
     ctx.fillStyle = "#ffffff";

@@ -12,14 +12,25 @@ import { Crowd, type NpcSpec } from "@/three/Crowd";
 import { Lights, Ready, useSceneLayout } from "@/three/helpers";
 
 const PLACES = placesJson as PlacesFile;
+/** 夜の 電車で 座って 寝て いる 人（日本の なぜ？「電車で 寝る」）。 */
+const SLEEPER: [number, number, number] = [-1.05, 0, -2.8];
 
 /**
  * 電車の中。カメラは自分の目の高さ（立っている）。混んでいるときは、まわりに人が立つ。
  * fx: ride（ドアの上の画面が、つぎの駅へ進む）・stare（みんながこちらを見る）・stare-end。
  */
-export function TrainScene({ line, crowded }: { line: "midosuji" | "chuo"; crowded: boolean }) {
+export function TrainScene({
+  line,
+  crowded,
+  night = false,
+}: {
+  line: "midosuji" | "chuo";
+  crowded: boolean;
+  /** 夜の 帰りの 電車（駅は 反対の 向き。人が 少なく、寝て いる 人が いる）。 */
+  night?: boolean;
+}) {
   const lineId = line === "midosuji" ? "M" : "C";
-  const stops = PLACES.trainNext[line] ?? [];
+  const stops = PLACES.trainNext[night ? `${line}-home` : line] ?? [];
   const [stop, setStop] = useState(0);
   const [stare, setStare] = useState(false);
   const [doorOpen, setDoorOpen] = useState(false);
@@ -57,6 +68,14 @@ export function TrainScene({ line, crowded }: { line: "midosuji" | "chuo"; crowd
   );
 
   const people = useMemo<NpcSpec[]>(() => {
+    if (night) {
+      // 夜: 座って 寝て いる 人（なぜ？の 印）と、立って いる 人が 少し
+      return [
+        { pos: SLEEPER, yaw: Math.PI / 2, motion: "sit-sleep", holding: null },
+        { pos: [1.05, 0, -6.2], yaw: -Math.PI / 2, motion: "sitting", holding: "phone" },
+        { pos: [-0.3, 0, -4.6], yaw: 0.4, holding: "briefcase" },
+      ];
+    }
     if (!crowded) {
       return [
         { pos: [-1.05, 0, -2.8], yaw: Math.PI / 2, motion: "sitting" },
@@ -85,11 +104,11 @@ export function TrainScene({ line, crowded }: { line: "midosuji" | "chuo"; crowd
       list.push({ pos: p, yaw: (i % 2 ? 1 : -1) * 0.4 + (i % 3 === 0 ? Math.PI : 0) }),
     );
     return list;
-  }, [crowded]);
+  }, [crowded, night]);
 
   return (
     <>
-      <Lights preset="train" />
+      <Lights preset={night ? "night" : "train"} />
       {/* トンネルの中。まっ黒にせず、こい青みの灰色（パステルの色合いに合わせる） */}
       <color attach="background" args={["#4a5263"]} />
       <Sway>
@@ -106,6 +125,14 @@ export function TrainScene({ line, crowded }: { line: "midosuji" | "chuo"; crowd
           <Door open={doorOpen} />
         </Interactable>
       </Sway>
+      {night && (
+        <WhySpot
+          why="inemuri"
+          position={[SLEEPER[0] + 0.1, 0.9, SLEEPER[2]]}
+          size={[0.6, 0.9, 0.6]}
+          markerUp={0.15}
+        />
+      )}
       {/* 日本の なぜ？（左の かべの 優先席の 札。TrainInterior の 札と 同じ 所） */}
       <WhySpot
         why="yusenseki"
