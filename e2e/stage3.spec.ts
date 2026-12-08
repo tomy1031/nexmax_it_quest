@@ -364,6 +364,21 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
           await page.screenshot({ path: `${SHOTS}/s2-panel-nmchat-aoba.png` });
           await page.getByTestId("nmchat-close").click();
           break;
+        case "tickets": {
+          const take = p.panel.mode === "aoba-take";
+          await expect(page.getByTestId("tickets")).toBeVisible();
+          await page.getByTestId("ticket-row-21").click();
+          await page
+            .getByTestId("ticket-input")
+            .fill(take ? "わたしがします。" : "下調べが終わりました。新しい店はプノンペンです。");
+          await page.getByTestId("ticket-send").click();
+          if (!take) await page.getByTestId("ticket-close").click();
+          await page.screenshot({
+            path: `${SHOTS}/stage3-tickets-${take ? "01-take" : "02-done"}.png`,
+          });
+          await page.getByTestId("ticket-done").click();
+          break;
+        }
         case "research": {
           // 下調べ: サイトの 中で 答えを 見つけて 押す。まちがえると「不正解」と 出る
           await expect(page.getByTestId("research-ask")).toBeVisible();
@@ -454,12 +469,14 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
           const answers =
             p.panel.mode === "morning"
               ? ["おはようございます"]
-              : p.panel.mode === "yamamoto-greet"
-                ? [
-                    "こんにちは",
-                    "はじめまして。ネクストメイクのソクピセットと申します。よろしくお願いいたします。",
-                  ]
-                : ["本日はありがとうございました。会社で整理して、また、ご連絡します。"];
+              : p.panel.mode === "chorei"
+                ? ["Aobaのサイトを調べます", "今日も1日、よろしくお願いします"]
+                : p.panel.mode === "yamamoto-greet"
+                  ? [
+                      "こんにちは",
+                      "はじめまして。ネクストメイクのソクピセットと申します。よろしくお願いいたします。",
+                    ]
+                  : ["本日はありがとうございました。会社で整理して、また、ご連絡します。"];
           await fakeLive(page, answers);
           await page.getByTestId("talk-start").click();
           for (let i = 0; i < 30; i += 1) {

@@ -1,0 +1,180 @@
+{
+  "$comment": "チケット（アプリの 中の GitHub の 形の 画面。tomy さん 2026-12-08「バグ直しのやつはチケットに入れて欲しい。githubを確認させたい。今後のやり取りもGithubに入れたい」「アプリの中の画面」）。docs/design/09_チケットと朝礼.md。画面の ボタンの 字（Issues・Open・Closed・Comment・Close issue）は 本物と 同じ 英語。イシューの 題と コメントは やさしい 日本語。コメントは 学生が 自分で 書く（選択式に しない）。keywords は 判定に 使う（組ごとに どれか 1つ）。田中さんは 登場人物では ない 架空の 人。",
+  "boards": [
+    {
+      "id": "stage2-bug",
+      "repo": "nextmake / test-shop",
+      "goal": 12,
+      "issues": [
+        {
+          "no": 10,
+          "title": "ログインの ボタンが 押せない",
+          "state": "closed",
+          "label": "bug",
+          "comments": [
+            {
+              "who": "tanaka",
+              "text": "ボタンを 押しても、何も 起きません。"
+            },
+            {
+              "who": "hendy",
+              "text": "直しました。確認 お願いします。"
+            },
+            {
+              "who": "tanaka",
+              "text": "確認しました。直って います。"
+            }
+          ]
+        },
+        {
+          "no": 11,
+          "title": "検索の 結果が 出ない",
+          "state": "open",
+          "label": "bug",
+          "comments": [
+            {
+              "who": "tanaka",
+              "text": "検索しても、結果が 出ません。"
+            },
+            {
+              "who": "hendy",
+              "text": "今、調べて います。"
+            }
+          ]
+        },
+        {
+          "no": 12,
+          "title": "テストで 見つけた バグ",
+          "state": "open",
+          "label": "bug",
+          "mine": true,
+          "comments": [
+            {
+              "who": "me",
+              "text": "テストで バグを 見つけました。報告書を 書きました。"
+            },
+            {
+              "who": "hendy",
+              "text": "報告、ありがとう ございます。直しました。"
+            },
+            {
+              "who": "hendy",
+              "text": "もう一度 テストして、確認して ください。"
+            }
+          ]
+        }
+      ],
+      "steps": ["open", "comment", "close"],
+      "comment": {
+        "ask": "もう一度 テストしました。バグは 直って います。コメントで 伝えましょう。",
+        "frame": "確認しました。〜。",
+        "keywords": [
+          ["確認", "かくにん"],
+          ["直って", "直り", "直し", "なお", "大丈夫", "だいじょうぶ", "問題"]
+        ],
+        "miss": "まだ 足りません。「確認しました」と「直って います」を 書きましょう。"
+      },
+      "reply": {
+        "who": "hendy",
+        "text": "確認、ありがとうございます。イシューを 閉じて ください。"
+      }
+    },
+    {
+      "id": "aoba-take",
+      "repo": "nextmake / aoba-recruit",
+      "goal": 21,
+      "issues": [
+        {
+          "no": 20,
+          "title": "採用ページの デザインを 考える",
+          "state": "open",
+          "label": "design",
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "ミーティングの あとで 始めます。"
+            }
+          ]
+        },
+        {
+          "no": 21,
+          "title": "下調べ：Aobaの サイトを 見る",
+          "state": "open",
+          "label": "task",
+          "mine": true,
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "%nickname%さん、お願いします。"
+            },
+            {
+              "who": "hendy",
+              "text": "ミーティングの 前に、分かった ことを 書いて ください。"
+            }
+          ]
+        }
+      ],
+      "steps": ["open", "comment"],
+      "comment": {
+        "ask": "この 仕事を 自分が する ことを、コメントで 伝えましょう。",
+        "frame": "わたしが 〜。",
+        "keywords": [["します", "やります", "担当", "たんとう", "調べ", "しらべ"]],
+        "miss": "まだ 足りません。「わたしが します。」のように、自分が する ことを 書きましょう。"
+      },
+      "reply": {
+        "who": "hendy",
+        "text": "ありがとう ございます。お願いします。"
+      }
+    },
+    {
+      "id": "aoba-done",
+      "repo": "nextmake / aoba-recruit",
+      "goal": 21,
+      "issues": [
+        {
+          "no": 20,
+          "title": "採用ページの デザインを 考える",
+          "state": "open",
+          "label": "design",
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "ミーティングの あとで 始めます。"
+            }
+          ]
+        },
+        {
+          "no": 21,
+          "title": "下調べ：Aobaの サイトを 見る",
+          "state": "open",
+          "label": "task",
+          "mine": true,
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "%nickname%さん、お願いします。"
+            },
+            {
+              "who": "me",
+              "text": "わたしが します。"
+            }
+          ]
+        }
+      ],
+      "steps": ["open", "comment", "close"],
+      "comment": {
+        "ask": "下調べが 終わりました。分かった ことを 1つ、コメントで 伝えましょう。",
+        "frame": "下調べが 終わりました。〜。",
+        "keywords": [
+          ["終わ", "おわ", "できました", "しました", "見ました"],
+          ["抹茶", "まっちゃ", "カフェ", "店", "みせ", "プノンペン", "給料", "きゅうりょう"]
+        ],
+        "miss": "まだ 足りません。「終わりました」と、分かった こと（店・プノンペン など）を 書きましょう。"
+      },
+      "reply": {
+        "who": "hendy",
+        "text": "よく 分かりました。イシューを 閉じて ください。"
+      }
+    }
+  ]
+}

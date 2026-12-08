@@ -9,7 +9,9 @@ const BASE = import.meta.env.BASE_URL;
 
 /**
  * 自分の 席の パソコン画面（テスター業務）。
- * 左に テストする Webサイト（iframe。やり直しボタンつき）、右に バグ報告書（4項目）。
+ * 画面 いっぱいに 出す（tomy さん 2026-12-08「バグの画面が小さすぎてテストしにくい」）。
+ * 初めは テストする Webサイト（iframe。やり直しボタンつき）だけを 全画面で 出し、
+ * 「報告書を 書く」を 押すと、右に バグ報告書（4項目）が 出る（サイトは 左に 見えた まま）。
  * 書く 練習なので 選択式に せず、自分の 言葉で 整理する（AGENTS.md 必ず守るルール3）。
  */
 export function BugDeskPanel({
@@ -37,6 +39,8 @@ export function BugDeskPanel({
 }) {
   const [iframeKey, setIframeKey] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  // バグ報告書を 出して いるか。初めは 出さない（サイトを 全画面で テストする）
+  const [writing, setWriting] = useState(false);
 
   const filled =
     draft.where.trim().length > 0 &&
@@ -52,10 +56,10 @@ export function BugDeskPanel({
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-2 sm:p-4"
+      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-1 sm:p-2"
       data-testid="bug-desk-panel"
     >
-      <div className="glass pop text-ink flex h-[min(94vh,820px)] w-full max-w-6xl flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl">
+      <div className="glass pop text-ink flex h-full w-full flex-col overflow-hidden rounded-[20px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl">
         {/* パソコンの 上バー（右上の メニュー ボタンと 重ならない ように 右余白を あける） */}
         <header className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#efe2c6] bg-[#235d6e] px-4 py-2 text-white sm:pr-36">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -127,18 +131,21 @@ export function BugDeskPanel({
         </div>
 
         {/* メイン領域: 左=テストする画面、右=バグ報告書 */}
-        <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-2.5 lg:grid-cols-[1.15fr_1fr]">
+        <div
+          className={`grid min-h-0 flex-1 gap-2.5 overflow-y-auto p-2 ${writing ? "lg:grid-cols-[1.6fr_1fr]" : ""}`}
+          data-writing={writing}
+        >
           {/* 左: テストする Webサイト */}
           <section className="flex min-h-[360px] flex-col gap-2 rounded-2xl border-2 border-[#e6d4b3] bg-white p-2.5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <h2 className="text-lg font-extrabold">
+                <h2 className="text-xl font-extrabold">
                   🐞 <RubyText text={task.screen} />
                 </h2>
-                <p className="text-cocoa text-sm leading-relaxed font-bold">
+                <p className="text-cocoa text-base leading-relaxed font-bold">
                   <GlossText text={task.about} />
                 </p>
-                <p className="text-ink/85 mt-0.5 text-xs leading-relaxed font-bold">
+                <p className="text-ink/85 mt-0.5 text-base leading-relaxed font-bold">
                   <RubyText text={t("tester.usageLabel")} /> <GlossText text={task.usage} />
                 </p>
               </div>
@@ -158,6 +165,15 @@ export function BugDeskPanel({
                   data-testid="bug-reset-btn"
                 >
                   ↺ <RubyText text={t("tester.resetSite")} />
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary min-h-9 px-4 py-1 text-sm"
+                  onClick={() => setWriting((v) => !v)}
+                  data-testid="bug-write-toggle"
+                >
+                  {writing ? "⛶ " : "📝 "}
+                  <RubyText text={t(writing ? "tester.siteFull" : "tester.writeReport")} />
                 </button>
               </div>
             </div>
@@ -183,7 +199,10 @@ export function BugDeskPanel({
           </section>
 
           {/* 右: バグ報告書（報告することを整理する） */}
-          <section className="cream-box flex flex-col gap-1.5 overflow-y-auto rounded-2xl p-3">
+          <section
+            className={`cream-box flex-col gap-1.5 overflow-y-auto rounded-2xl p-3 ${writing ? "flex" : "hidden"}`}
+            data-testid="bug-report-form"
+          >
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-base font-extrabold">
                 📝 <RubyText text={t("tester.reportTitle")} />

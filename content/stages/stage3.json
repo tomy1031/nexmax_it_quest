@@ -54,7 +54,7 @@
       "title": "配属",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["jutakukaihatsu", "saiyo-page", "okyakusama", "shitashirabe"],
+      "words": ["jutakukaihatsu", "saiyo-page", "okyakusama", "shitashirabe", "chorei"],
       "beats": [
         {
           "t": "wear",
@@ -124,7 +124,41 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "Aobaと いう 会社の 採用ページを 作ります。"
+          "text": "では、朝礼を 始めます。"
+        },
+        {
+          "t": "tip",
+          "id": "chorei"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "新しい プロジェクトの 話です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お客さまは Aobaです。抹茶の カフェの 会社です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "作る ものは、Aobaの 採用ページです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日の 14時に、山本社長と ミーティングです。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "chorei"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "朝礼は ここまでです。"
         },
         {
           "t": "say",
@@ -179,7 +213,16 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "ミーティングの 前に、下調べを します。"
+          "text": "下調べの 仕事が、イシューに 入って います。"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "tickets",
+          "mode": "aoba-take"
         },
         {
           "t": "say",
@@ -188,13 +231,14 @@
           "text": "Aobaの サイトを 見て、メモを 作りましょう。"
         },
         {
-          "t": "focus",
-          "target": "my-desk"
-        },
-        {
           "t": "panel",
           "id": "research",
           "mode": "aoba"
+        },
+        {
+          "t": "panel",
+          "id": "tickets",
+          "mode": "aoba-done"
         },
         {
           "t": "unfocus"

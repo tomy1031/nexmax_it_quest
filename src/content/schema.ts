@@ -81,6 +81,7 @@ export const panelId = z.enum([
   "food-serve",
   "food-book",
   "research",
+  "tickets",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -327,6 +328,43 @@ export type FoodEntry = z.infer<typeof foodEntry>;
 export const foodsFile = z.object({
   $comment: z.string().optional(),
   foods: z.array(foodEntry).min(1),
+});
+
+// ── チケット（content/tickets.json。docs/design/09_チケットと朝礼.md） ──
+
+const ticketComment = z.object({ who: z.string().regex(/^[a-z]+$/), text: learnerText });
+/** アプリの 中の GitHub の 形の 画面。1つの board が、台本の panel "tickets" の mode 1つ。 */
+export const ticketBoard = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  repo: z.string().min(1),
+  /** 学生が 開く イシューの 番号。 */
+  goal: z.number().int(),
+  issues: z
+    .array(
+      z.object({
+        no: z.number().int(),
+        title: learnerText,
+        state: z.enum(["open", "closed"]),
+        label: z.string().min(1),
+        mine: z.boolean().optional(),
+        comments: z.array(ticketComment).min(1),
+      }),
+    )
+    .min(2),
+  steps: z.array(z.enum(["open", "comment", "close"])).min(2),
+  /** コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。 */
+  comment: z.object({
+    ask: learnerText,
+    frame: learnerText,
+    keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
+    miss: learnerText,
+  }),
+  reply: ticketComment,
+});
+export type TicketBoard = z.infer<typeof ticketBoard>;
+export const ticketsFile = z.object({
+  $comment: z.string().optional(),
+  boards: z.array(ticketBoard).min(1),
 });
 
 // ── 下調べ（content/research.json。docs/design/03_ステージ2.md の「下調べ」） ──

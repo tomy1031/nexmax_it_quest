@@ -1143,6 +1143,30 @@
       "easy": "会う 前に、相手の ことを 調べて おく ことです。",
       "en": "research in advance",
       "kind": "work"
+    },
+    {
+      "id": "issue",
+      "word": "イシュー",
+      "icon": "🎫",
+      "easy": "直す こと・作る ことを 1つずつ 書いた チケットです。",
+      "en": "issue (ticket)",
+      "kind": "it"
+    },
+    {
+      "id": "comment",
+      "word": "コメント",
+      "icon": "💬",
+      "easy": "イシューの 下に 書く、短い 文です。",
+      "en": "comment",
+      "kind": "it"
+    },
+    {
+      "id": "chorei",
+      "word": "朝礼",
+      "icon": "🌅",
+      "easy": "朝の 短い ミーティングです。今日 する ことを 話します。",
+      "en": "morning meeting",
+      "kind": "work"
     }
   ]
 }

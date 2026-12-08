@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import stage2Json from "../content/stages/stage2.json";
+import stage3Json from "../content/stages/stage3.json";
+import talksJson from "../content/talks.json";
+import ticketsJson from "../content/tickets.json";
+import { stageFile, ticketsFile } from "../src/content/schema";
+import { judgeTicketComment } from "../src/lib/tickets";
+
+const boards = ticketsFile.parse(ticketsJson).boards;
+const board = (id: string) => boards.find((b) => b.id === id)!;
+
+describe("チケット（アプリの 中の イシューの 画面）", () => {
+  it("どの board も、開く イシュー（goal）が 一覧に あり、自分の イシューで、開いて いる", () => {
+    for (const b of boards) {
+      const goal = b.issues.find((i) => i.no === b.goal);
+      expect(goal, b.id).toBeDefined();
+      expect(goal!.mine, b.id).toBe(true);
+      expect(goal!.state, b.id).toBe("open");
+    }
+  });
+
+  it("台本が 開く チケットの mode が、全部 content/tickets.json に ある", () => {
+    const ids = new Set(boards.map((b) => b.id));
+    for (const json of [stage2Json, stage3Json]) {
+      const modes = stageFile
+        .parse(json)
+        .sections.flatMap((s) => s.beats)
+        .filter((b) => b.t === "panel" && b.id === "tickets")
+        .map((b) => (b as { mode?: string }).mode);
+      expect(modes.length).toBeGreaterThan(0);
+      for (const m of modes) expect(ids.has(m ?? ""), m).toBe(true);
+    }
+  });
+
+  it("コメントは 自分で 書く。お手本の 文は 合格し、足りない 文は 不合格に なる", () => {
+    const bug = board("stage2-bug").comment.keywords;
+    expect(judgeTicketComment("確認しました。直って います。", bug)).toBe(true);
+    expect(judgeTicketComment("かくにんしました。もんだい ありません。問題 ないです。", bug)).toBe(
+      true,
+    );
+    expect(judgeTicketComment("確認しました。", bug)).toBe(false);
+    expect(judgeTicketComment("はい", bug)).toBe(false);
+
+    const take = board("aoba-take").comment.keywords;
+    expect(judgeTicketComment("わたしが します。", take)).toBe(true);
+    expect(judgeTicketComment("ok", take)).toBe(false);
+
+    const done = board("aoba-done").comment.keywords;
+    expect(judgeTicketComment("下調べが 終わりました。新しい 店は プノンペンです。", done)).toBe(
+      true,
+    );
+    expect(judgeTicketComment("終わりました。", done)).toBe(false);
+  });
+
+  it("ステージ3は、朝礼（声の 会話 chorei）→ イシューを 受ける → 下調べ → イシューを 閉じる の 順", () => {
+    expect(talksJson.talks.some((x) => x.id === "chorei")).toBe(true);
+    const beats = stageFile.parse(stage3Json).sections[0]!.beats;
+    const at = (id: string, mode: string) =>
+      beats.findIndex(
+        (b) => b.t === "panel" && b.id === id && (b as { mode?: string }).mode === mode,
+      );
+    const order = [
+      at("talk", "chorei"),
+      at("tickets", "aoba-take"),
+      at("research", "aoba"),
+      at("tickets", "aoba-done"),
+    ];
+    expect(order.every((n) => n >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+});

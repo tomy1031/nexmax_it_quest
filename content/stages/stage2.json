@@ -4,16 +4,40 @@
   "subtitle": "テスターとして バグを 見つけて、ヘンディさんに 報告します。",
   "day": "04-02",
   "chapters": [
-    { "no": 1, "title": "テスターの 仕事" },
-    { "no": 2, "title": "バグを 見つけて 報告しよう" }
+    {
+      "no": 1,
+      "title": "テスターの 仕事"
+    },
+    {
+      "no": 2,
+      "title": "バグを 見つけて 報告しよう"
+    }
   ],
   "words": [
-    { "word": "報告", "en": "report" },
-    { "word": "確認", "en": "check / confirmation" },
-    { "word": "操作", "en": "operation / action" },
-    { "word": "画面", "en": "screen" },
-    { "word": "表示", "en": "display" },
-    { "word": "報告書", "en": "written report" }
+    {
+      "word": "報告",
+      "en": "report"
+    },
+    {
+      "word": "確認",
+      "en": "check / confirmation"
+    },
+    {
+      "word": "操作",
+      "en": "operation / action"
+    },
+    {
+      "word": "画面",
+      "en": "screen"
+    },
+    {
+      "word": "表示",
+      "en": "display"
+    },
+    {
+      "word": "報告書",
+      "en": "written report"
+    }
   ],
   "sections": [
     {
@@ -24,10 +48,26 @@
       "spawn": "elevator",
       "words": ["bug", "tester", "hokoku"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
-        { "t": "say", "who": "me", "text": "昨日は 入社式でした。" },
-        { "t": "say", "who": "me", "text": "今日から 仕事が 始まります。" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "ヘンディさんが 席に います。" },
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "昨日は 入社式でした。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日から 仕事が 始まります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんが 席に います。"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -43,21 +83,54 @@
             "ヘンディさんを クリックして、マイクで「おはようございます！」と 言いましょう。"
           ]
         },
-        { "t": "wait", "event": "click:hendy" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "panel", "id": "talk", "mode": "morning" },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "morning"
+        },
         {
           "t": "say",
           "who": "hendy",
           "text": "%nickname%さんの はじめての 仕事が 決まりました。"
         },
-        { "t": "say", "who": "hendy", "text": "「テスター」の 仕事です。" },
-        { "t": "say", "who": "hendy", "text": "テストする 画面を 使って、バグを 見つけます。" },
-        { "t": "tip", "id": "tester" },
-        { "t": "say", "who": "hendy", "text": "くわしい ことは、NMChatに 書きました。" },
-        { "t": "say", "who": "hendy", "text": "自分の 席で 読んで ください。" },
-        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "「テスター」の 仕事です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "テストする 画面を 使って、バグを 見つけます。"
+        },
+        {
+          "t": "tip",
+          "id": "tester"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "くわしい ことは、NMChatに 書きました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "自分の 席で 読んで ください。"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "objective",
           "text": "自分の 席で NMChatを 読もう",
@@ -65,19 +138,41 @@
           "arrow": true,
           "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
         },
-        { "t": "wait", "event": "click:my-desk" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "my-desk" },
-        { "t": "panel", "id": "nmchat", "mode": "tester-project" },
-        { "t": "unfocus" },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "nmchat",
+          "mode": "tester-project"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "memo-add",
           "id": "tester-job",
           "title": "テスターの 仕事",
           "text": "自分の パソコンで 画面を テストする。バグを 見つけたら 報告書に 書いて、ヘンディさんに 声で 報告する。"
         },
-        { "t": "todo-add", "id": "find-bug", "text": "パソコンで バグを 見つけて 報告書を 書く" },
-        { "t": "todo-add", "id": "report-bug", "text": "ヘンディさんに バグを 報告する" }
+        {
+          "t": "todo-add",
+          "id": "find-bug",
+          "text": "パソコンで バグを 見つけて 報告書を 書く"
+        },
+        {
+          "t": "todo-add",
+          "id": "report-bug",
+          "text": "ヘンディさんに バグを 報告する"
+        }
       ]
     },
     {
@@ -86,34 +181,130 @@
       "title": "バグを 見つけて 報告しよう",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["gamen", "sosa", "hyoji", "kakunin"],
+      "words": ["gamen", "sosa", "hyoji", "kakunin", "issue"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "自分の 席の パソコンで、テストする 画面を 開きましょう。"
         },
-        { "t": "panel", "id": "tester" },
-        { "t": "todo-done", "id": "find-bug" },
-        { "t": "todo-done", "id": "report-bug" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "おつかれさまでした。" },
-        { "t": "say", "who": "hendy", "text": "バグを わかりやすく 報告できましたね！" },
+        {
+          "t": "panel",
+          "id": "tester"
+        },
+        {
+          "t": "todo-done",
+          "id": "find-bug"
+        },
+        {
+          "t": "todo-done",
+          "id": "report-bug"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "報告した バグは、イシューに 入れました。"
+        },
+        {
+          "t": "tip",
+          "id": "issue"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "バグを 直しました。確認して ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で イシューを 見よう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "tickets",
+          "mode": "stage2-bug"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おつかれさまでした。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "バグを わかりやすく 報告できましたね！"
+        },
         {
           "t": "say",
           "who": "hendy",
           "text": "最後に、今日の 仕事を NMChatで 報告しましょう。"
         },
-        { "t": "panel", "id": "wrap-report", "mode": "stage2-day" },
-        { "t": "say", "who": "hendy", "text": "次は、新しい プロジェクトに 入りましょう。" },
-        { "t": "say", "who": "hendy", "text": "お客さまと ミーティングを します。" },
-        { "t": "unfocus" },
-        { "t": "word-check" },
-        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "ステージ2 クリアです！" },
-        { "t": "end" },
-        { "t": "panel", "id": "certificate" }
+        {
+          "t": "panel",
+          "id": "wrap-report",
+          "mode": "stage2-day"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、新しい プロジェクトに 入りましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お客さまと ミーティングを します。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "ステージ2 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
       ]
     }
   ]

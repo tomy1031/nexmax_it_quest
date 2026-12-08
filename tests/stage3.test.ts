@@ -29,15 +29,15 @@ describe("ステージ3の 台本", () => {
   it("声の 会話の 相手が content/talks.json に ある", () => {
     const ids = new Set(talksJson.talks.map((x) => x.id));
     const modes = panels.filter((b) => b.id === "talk").map((b) => b.mode);
-    expect(modes).toEqual(["morning", "yamamoto-greet", "yamamoto-close"]);
+    expect(modes).toEqual(["morning", "chorei", "yamamoto-greet", "yamamoto-close"]);
     for (const m of modes) expect(ids.has(m!)).toBe(true);
   });
 
-  it("NMChat の #aoba-project と 豆知識 3つが ある", () => {
+  it("NMChat の #aoba-project と 豆知識 4つが ある", () => {
     expect(chatJson.channels.some((c) => c.id === "aoba-project")).toBe(true);
     const tips = new Set(tipsJson.tips.map((x) => x.id));
     const used = beats.filter((b) => b.t === "tip").map((b) => (b as { id: string }).id);
-    expect(used).toEqual(["jutaku-kaihatsu", "aoba", "kikanai-to"]);
+    expect(used).toEqual(["jutaku-kaihatsu", "chorei", "aoba", "kikanai-to"]);
     for (const id of used) expect(tips.has(id)).toBe(true);
   });
 

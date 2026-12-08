@@ -326,6 +326,10 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.getByTestId("tester-open-pc").click();
         await expect(page.getByTestId("bug-desk-panel")).toBeVisible();
         await expect(page.getByTestId("bug-iframe")).toBeVisible();
+        // 初めは サイトだけを 全画面で 出す。「報告書を 書く」で 右に 報告書が 出る
+        await expect(page.getByTestId("bug-report-form")).toBeHidden();
+        await page.screenshot({ path: `${SHOTS}/s2-tester-desk-full.png` });
+        await page.getByTestId("bug-write-toggle").click();
         await page.getByTestId("bug-fill-screen").click();
         await page.getByTestId("bug-input-action").fill("商品をカートに入れて＋を押しました");
         await page.getByTestId("bug-input-actual").fill("合計の金額が変わりませんでした");
@@ -399,6 +403,7 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
 
         // ── 2回目: ログイン画面（忙しい → 「5分待ってください」→ 待つと必ず OK） ──
         await page.getByTestId("tester-open-pc").click();
+        await page.getByTestId("bug-write-toggle").click();
         await page.getByTestId("bug-fill-screen").click();
         await page.getByTestId("bug-input-action").fill("パスワードを表示を押しました");
         await page.getByTestId("bug-input-actual").fill("ログインしてしまいました");
@@ -433,6 +438,7 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
 
         // ── 3回目: お知らせ画面（いきなり話しかけて OK！） ──
         await page.getByTestId("tester-open-pc").click();
+        await page.getByTestId("bug-write-toggle").click();
         await page.getByTestId("bug-fill-screen").click();
         await page.getByTestId("bug-input-action").fill("お知らせを閉じたあともう一度押しました");
         await page.getByTestId("bug-input-actual").fill("お知らせが開きませんでした");
@@ -466,6 +472,26 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
         await page.screenshot({ path: `${SHOTS}/s2-wrap-report-pass.png` });
         await page.getByTestId("wrap-next").click();
+        continue;
+      }
+      if (p.panel.id === "tickets") {
+        // チケット（イシュー）: ほかの 人の イシューも 読める → 自分の イシューで コメント → 閉じる
+        await expect(page.getByTestId("tickets")).toBeVisible();
+        await page.screenshot({ path: `${SHOTS}/s2-tickets-01-list.png` });
+        await page.getByTestId("ticket-row-11").click();
+        await expect(page.getByTestId("ticket-input")).toHaveCount(0);
+        await page.getByTestId("ticket-back").click();
+        await page.getByTestId("ticket-row-12").click();
+        await page.getByTestId("ticket-input").fill("はい");
+        await page.getByTestId("ticket-send").click();
+        await expect(page.getByTestId("ticket-miss")).toBeVisible();
+        await page.screenshot({ path: `${SHOTS}/s2-tickets-02-miss.png` });
+        await page.getByTestId("ticket-input").fill("確認しました。直っています。");
+        await page.getByTestId("ticket-send").click();
+        await page.getByTestId("ticket-close").click();
+        await expect(page.getByTestId("ticket-state")).toHaveAttribute("data-state", "closed");
+        await page.screenshot({ path: `${SHOTS}/s2-tickets-03-closed.png` });
+        await page.getByTestId("ticket-done").click();
         continue;
       }
       if (p.panel.id === "certificate") {

@@ -234,6 +234,24 @@
       "en": "'Betsubetsu de' means each person pays separately. At lunch with coworkers, people often pay for their own meal. 'Go-issho desu ka?' means 'One bill for everyone?'",
       "image": "/img/nexmax/hello.webp",
       "pose": "hello"
+    },
+    {
+      "id": "issue",
+      "title": "イシューは 仕事の チケットです",
+      "text": "直す こと・作る ことを、1つずつ イシューに 書きます。",
+      "more": "だれが・何を・どこまで したかが、チームの みんなに 分かります。終わったら 閉じます（Close）。",
+      "en": "An issue is a ticket for one piece of work. Everyone on the team can see who is doing what and how far it has gone. Close it when the work is done.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "chorei",
+      "title": "朝礼は 朝の 短い ミーティングです",
+      "text": "朝、チームで 集まって、今日 する ことを 話します。",
+      "more": "短く 話します。困って いる ことも、ここで 言います。",
+      "en": "Chorei is a short morning meeting. The team shares what each person will do today. Keep it short, and say so if you are stuck.",
+      "image": "/img/nexmax/hello.webp",
+      "pose": "hello"
     }
   ]
 }

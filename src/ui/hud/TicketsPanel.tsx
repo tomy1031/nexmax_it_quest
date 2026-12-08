@@ -1,0 +1,287 @@
+import { useState } from "react";
+import { playSfx } from "@/lib/audio";
+import { useGame } from "@/lib/store";
+import { fill, t } from "@/lib/t";
+import { judgeTicketComment, TICKET_BOARDS } from "@/lib/tickets";
+import { RubyText } from "@/ui/RubyText";
+import { Avatar } from "@/ui/hud/NMChat";
+
+type Phase = "open" | "comment" | "close" | "done";
+type Comment = { who: string; text: string };
+
+const LABEL_COLOR: Record<string, string> = {
+  bug: "bg-[#b3261e]",
+  task: "bg-[#1f5fbf]",
+  design: "bg-[#7a3fb5]",
+};
+
+/**
+ * チケットの 画面（台本の panel "tickets"。docs/design/09_チケットと朝礼.md）。
+ * アプリの 中の、GitHub の イシューの 形の 画面（tomy さん 2026-12-08「アプリの中の画面」）。
+ * ボタンの 字（Issues・Open・Closed・Comment・Close issue）は、本物と 同じ 英語に する（仕事で そのまま 見る 字）。
+ * する こと: 自分の イシューを 開く → コメントを 自分で 書く（選択式に しない）→ 終わったら 閉じる。
+ * 判定は ぼかさない（足りない ときは、足りない ことを 書き、次に 書く ことを 1つ 添える）。
+ */
+export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () => void }) {
+  const board = TICKET_BOARDS.find((b) => b.id === boardId) ?? TICKET_BOARDS[0]!;
+  const nickname = useGame((s) => s.profile.nickname);
+  const vars = { nickname: nickname || t("ticket.you") };
+  const [openNo, setOpenNo] = useState<number | null>(null);
+  const [phase, setPhase] = useState<Phase>("open");
+  const [text, setText] = useState("");
+  const [added, setAdded] = useState<Comment[]>([]);
+  const [closed, setClosed] = useState(false);
+  const [miss, setMiss] = useState(false);
+
+  const issue = board.issues.find((i) => i.no === openNo) ?? null;
+  const isGoal = issue?.no === board.goal;
+  const stateOf = (no: number, state: string) => (no === board.goal && closed ? "closed" : state);
+  const name = (who: string) =>
+    who === "me" ? vars.nickname : t(`speaker.${who}` as Parameters<typeof t>[0]);
+
+  const open = (no: number) => {
+    playSfx("click");
+    setOpenNo(no);
+    if (no === board.goal && phase === "open") setPhase("comment");
+  };
+  const send = () => {
+    if (!judgeTicketComment(text, board.comment.keywords)) {
+      playSfx("click");
+      setMiss(true);
+      return;
+    }
+    playSfx("ok");
+    setMiss(false);
+    setAdded([{ who: "me", text: text.trim() }, board.reply]);
+    setText("");
+    setPhase(board.steps.includes("close") ? "close" : "done");
+  };
+  const close = () => {
+    playSfx("ok");
+    setClosed(true);
+    setPhase("done");
+  };
+
+  const lead =
+    phase === "open"
+      ? t("ticket.lead.open", { no: board.goal })
+      : phase === "comment"
+        ? board.comment.ask
+        : phase === "close"
+          ? t("ticket.lead.close")
+          : t("ticket.lead.done");
+
+  return (
+    <div
+      className="pop flex h-full max-h-[900px] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e6d4b3] bg-white text-[#1f2328] shadow-2xl"
+      data-testid="tickets"
+      data-phase={phase}
+    >
+      {/* 上の 帯（リポジトリの 名前） */}
+      <header className="flex flex-wrap items-center gap-3 bg-[#24292f] px-4 py-2.5 text-white sm:pr-36">
+        <span aria-hidden className="text-2xl">
+          🐙
+        </span>
+        <p className="text-lg font-extrabold" data-testid="ticket-repo">
+          {board.repo}
+        </p>
+        <span className="rounded-full border border-white/50 px-2 text-xs font-bold text-white">
+          Private
+        </span>
+        <span className="ml-auto text-sm font-bold text-white">
+          <RubyText text={t("ticket.title")} />
+        </span>
+      </header>
+      <nav className="flex gap-1 border-b border-[#d0d7de] bg-[#f6f8fa] px-4 text-base font-bold">
+        <span className="px-3 py-2 text-[#57606a]">Code</span>
+        <span className="border-b-[3px] border-[#fd8c73] px-3 py-2 font-extrabold">
+          Issues{" "}
+          <span className="rounded-full bg-[#d0d7de] px-2 text-sm">
+            {board.issues.filter((i) => stateOf(i.no, i.state) === "open").length}
+          </span>
+        </span>
+        <span className="px-3 py-2 text-[#57606a]">Pull requests</span>
+      </nav>
+
+      {/* 今 する こと */}
+      <p
+        className={`px-4 py-2 text-xl leading-[2.1] font-extrabold text-white ${phase === "done" ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+        role="status"
+        data-testid="ticket-lead"
+      >
+        {phase === "done" ? "🎉" : "👉"} <RubyText text={lead} />
+      </p>
+
+      <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+        {!issue ? (
+          <ul
+            className="overflow-hidden rounded-xl border border-[#d0d7de]"
+            data-testid="ticket-list"
+          >
+            {board.issues.map((i) => {
+              const st = stateOf(i.no, i.state);
+              return (
+                <li key={i.no} className="border-b border-[#d0d7de] last:border-b-0">
+                  <button
+                    type="button"
+                    className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left transition hover:bg-[#f6f8fa] ${i.no === board.goal && phase === "open" ? "bg-[#fff8dc]" : ""}`}
+                    onClick={() => open(i.no)}
+                    data-testid={`ticket-row-${i.no}`}
+                    data-state={st}
+                  >
+                    <StateDot state={st} />
+                    <span className="text-xl leading-[2.1] font-extrabold">
+                      <RubyText text={i.title} />
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${LABEL_COLOR[i.label] ?? "bg-[#57606a]"}`}
+                    >
+                      {i.label}
+                    </span>
+                    {i.mine && (
+                      <span className="rounded-full bg-[#8f6626] px-2.5 py-0.5 text-sm font-extrabold text-white">
+                        👤 {vars.nickname}
+                      </span>
+                    )}
+                    <span className="ml-auto text-base font-bold text-[#57606a]">
+                      #{i.no} 💬 {i.comments.length + (i.no === board.goal ? added.length : 0)}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="flex flex-col gap-3" data-testid="ticket-detail" data-no={issue.no}>
+            <button
+              type="button"
+              className="self-start rounded-full border border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5 text-base font-extrabold hover:bg-[#eaeef2]"
+              onClick={() => setOpenNo(null)}
+              data-testid="ticket-back"
+            >
+              ← <RubyText text={t("ticket.back")} />
+            </button>
+            <h3 className="text-2xl leading-[2.1] font-extrabold">
+              <RubyText text={issue.title} />{" "}
+              <span className="font-bold text-[#57606a]">#{issue.no}</span>
+            </h3>
+            <p className="flex items-center gap-2 border-b border-[#d0d7de] pb-3">
+              <StateBadge state={stateOf(issue.no, issue.state)} />
+            </p>
+            <ol className="flex flex-col gap-3">
+              {[...issue.comments, ...(isGoal ? added : [])].map((c, n) => (
+                <li key={n} className="flex items-start gap-3" data-testid="ticket-comment-item">
+                  {c.who === "hendy" || c.who === "me" ? (
+                    <Avatar who={c.who} />
+                  ) : (
+                    <span
+                      aria-hidden
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#57606a] text-xl font-extrabold text-white"
+                    >
+                      T
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[#d0d7de]">
+                    <p className="border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base font-extrabold">
+                      <RubyText text={name(c.who)} />
+                    </p>
+                    <p className="px-3 py-2 text-xl leading-[2.1] font-bold break-words">
+                      <RubyText text={fill(c.text, vars)} />
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {!isGoal && (
+              <p className="rounded-xl bg-[#f6f8fa] px-3 py-2 text-lg leading-[2] font-bold">
+                <RubyText text={t("ticket.notMine")} />
+              </p>
+            )}
+
+            {isGoal && phase === "comment" && (
+              <div className="flex flex-col gap-2 rounded-xl border-2 border-[#8f6626] p-3">
+                <p className="text-base font-bold text-[#57606a]">
+                  ✏️ <RubyText text={board.comment.frame} />
+                </p>
+                <textarea
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  rows={2}
+                  maxLength={80}
+                  aria-label={t("ticket.write")}
+                  className="rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-2 text-xl font-bold focus:border-[#1f883d] focus:outline-none"
+                  data-testid="ticket-input"
+                />
+                {miss && (
+                  <p
+                    className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
+                    role="status"
+                    data-testid="ticket-miss"
+                  >
+                    <RubyText text={board.comment.miss} />
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="min-h-12 self-end rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                  disabled={text.trim().length === 0}
+                  onClick={send}
+                  data-testid="ticket-send"
+                >
+                  Comment
+                </button>
+              </div>
+            )}
+            {isGoal && phase === "close" && (
+              <button
+                type="button"
+                className="min-h-12 self-end rounded-xl bg-[#8250df] px-6 text-lg font-extrabold text-white hover:bg-[#6e40c9]"
+                onClick={close}
+                data-testid="ticket-close"
+              >
+                ✔ Close issue
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {phase === "done" && (
+        <footer className="flex justify-end border-t border-[#d0d7de] bg-[#f6f8fa] p-3">
+          <button
+            type="button"
+            className="btn btn-primary min-h-14 px-8 text-xl"
+            onClick={onDone}
+            data-testid="ticket-done"
+          >
+            <RubyText text={t("ticket.next")} />
+          </button>
+        </footer>
+      )}
+    </div>
+  );
+}
+
+function StateDot({ state }: { state: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white ${state === "open" ? "bg-[#1f883d]" : "bg-[#8250df]"}`}
+    >
+      {state === "open" ? "●" : "✔"}
+    </span>
+  );
+}
+
+function StateBadge({ state }: { state: string }) {
+  return (
+    <span
+      className={`rounded-full px-3.5 py-1 text-base font-extrabold text-white ${state === "open" ? "bg-[#1f883d]" : "bg-[#8250df]"}`}
+      data-testid="ticket-state"
+      data-state={state}
+    >
+      {state === "open" ? "● Open" : "✔ Closed"}
+    </span>
+  );
+}

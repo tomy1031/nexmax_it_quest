@@ -424,6 +424,33 @@
         }
       ],
       "closing": "わたしは、たこ焼きが 好きです。"
+    },
+    {
+      "id": "chorei",
+      "partner": "hendy",
+      "voice": "Puck",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are leading the short morning meeting (朝礼) of the contract development team. You have just explained the new project: a recruitment page for Aoba, a matcha cafe company. The new employee %nickname% joined the team today. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the new employee answers, react warmly in one very short sentence (for example: いいですね。お願いします。). When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "%nickname%さん、今日は 何を しますか。",
+          "hint": "「Aobaの サイトを 調べます。」",
+          "check": [
+            ["Aoba", "アオバ", "あおば", "サイト", "さいと"],
+            ["調べ", "しらべ", "見ます", "みます", "下調べ"]
+          ],
+          "need": 2,
+          "retry": "今日 する ことを 言います。「Aobaの サイトを 調べます。」"
+        },
+        {
+          "kind": "repeat",
+          "say": "今日も 1日、よろしく お願いします。",
+          "check": [["よろしく"], ["お願い", "おねがい"]],
+          "need": 2,
+          "retry": "朝礼の 終わりの あいさつです。「よろしく お願いします。」が 大事です。"
+        }
+      ],
+      "closing": "よろしく お願いします。"
     }
   ]
 }

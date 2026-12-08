@@ -910,6 +910,19 @@
     "research.ngNone": "不正解です。サイトの どこかに 書いて あります。ページを かえて さがしましょう。",
     "research.done": "下調べが できました。",
     "research.close": "メモを 持って、先へ 進む",
-    "research.q": "質問"
+    "research.q": "質問",
+    "ticket.lead.open": "自分の イシュー（#%no%）を 開きましょう。",
+    "ticket.lead.comment": "コメントを 書いて、送りましょう。",
+    "ticket.lead.close": "仕事が 終わりました。イシューを 閉じましょう。",
+    "ticket.lead.done": "できました。イシューで、仕事の 様子が みんなに 分かります。",
+    "ticket.back": "イシューの 一覧に もどる",
+    "ticket.next": "先へ 進む",
+    "ticket.ok": "送りました。",
+    "ticket.notMine": "これは ほかの 人の イシューです。読んだら、一覧に もどりましょう。",
+    "ticket.you": "あなた",
+    "ticket.write": "ここに 書きます",
+    "ticket.title": "GitHubの 形の 練習の 画面です。",
+    "tester.writeReport": "報告書を 書く",
+    "tester.siteFull": "サイトを 大きく 見る"
   }
 }
