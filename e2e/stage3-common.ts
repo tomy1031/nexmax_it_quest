@@ -657,6 +657,61 @@ export async function runStage3(
           await page.getByTestId("wrap-next").click();
           break;
         }
+        case "mail": {
+          // 山本社長への お礼の メール（docs/design/09_チケットと朝礼.md §6）。キーが 無いので 決まりで 見る。
+          // 1回目: 宛名が「さん」・くだけた 言葉・結びが 無い → 不合格（欄ごとの ○✕と、直す こと 1つ）→ 直して 合格 → 返事が 届く
+          const fillMail = async (v: Record<string, string>) => {
+            for (const [id, text] of Object.entries(v))
+              await page.getByTestId(`mail-input-${id}`).fill(text);
+          };
+          await expect(page.getByTestId("mail")).toBeVisible();
+          // 左に 山田さんの 下書き（件名 なし・くだけた 言葉）
+          await expect(page.getByTestId("mail-draft")).toContainText("っす");
+          await page.waitForTimeout(400);
+          await page.screenshot({ path: `${SHOTS}/stage3-mail-1-write.png` });
+          await fillMail({
+            subject: "ミーティングのお礼",
+            atena: "山本さん",
+            nanori: "ネクストメイクのソクです。",
+            orei: "今日はありがとうございました。",
+            yotei: "ページのこと、了解です。",
+            musubi: "",
+          });
+          await page.getByTestId("mail-send").click();
+          await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "false");
+          await expect(page.getByTestId("mail-verdict")).toContainText("不合格");
+          await expect(page.getByTestId("mail-item-atena")).toHaveAttribute(
+            "data-status",
+            "missing",
+          );
+          await expect(page.getByTestId("mail-item-musubi")).toHaveAttribute(
+            "data-status",
+            "missing",
+          );
+          await expect(page.getByTestId("mail-item-subject")).toHaveAttribute("data-status", "ok");
+          // 直す ことは 1つだけ（いちばん 上の ✕の 欄 = 宛名）。答えの 文は 出さない
+          await expect(page.getByTestId("mail-fix")).toContainText("様");
+          await expect(page.getByTestId("mail-source")).toHaveAttribute("data-source", "rule");
+          await page.waitForTimeout(300);
+          await page.screenshot({ path: `${SHOTS}/stage3-mail-2-fail.png` });
+          await fillMail({
+            atena: "Aoba株式会社 山本様",
+            nanori: "ネクストメイクの ソク ピセットです。",
+            orei: "本日は お時間を いただき、ありがとう ございました。",
+            yotei: "聞いた ことを 整理して、来週 ページの 案を 送ります。",
+            musubi: "よろしく お願いいたします。",
+          });
+          await page.getByTestId("mail-send").click();
+          await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "true");
+          await expect(page.getByTestId("mail-reply")).toBeVisible({ timeout: 10000 });
+          // 返事の 件名は「Re: 自分の 件名」、宛名は 自分の 名前＋様
+          await expect(page.getByTestId("mail-reply")).toContainText("Re:");
+          await expect(page.getByTestId("mail-reply")).toContainText("ソク ピセット");
+          await page.waitForTimeout(500);
+          await page.screenshot({ path: `${SHOTS}/stage3-mail-3-reply.png` });
+          await page.getByTestId("mail-next").click();
+          break;
+        }
         case "certificate": {
           const memo = p.memos.find((x) => x.id === "aoba-heard");
           expect(memo?.text).toContain("給料");

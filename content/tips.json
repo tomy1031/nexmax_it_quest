@@ -290,6 +290,15 @@
       "pose": "guide"
     },
     {
+      "id": "business-mail",
+      "title": "ビジネスメールの 形",
+      "text": "件名 → 宛名 → 名乗り → 本文 → 結び → 署名 の 順に 書きます。",
+      "more": "前に 山田さんは、お客さまに「了解です」と 書きました。お客さまには「承知しました」と 書きます。宛名は「〇〇様」です。",
+      "en": "A Japanese business email has a fixed shape: subject, the client's company and name with -sama, your company and name, the message, a polite closing such as yoroshiku onegai itashimasu, and your signature. Casual words such as ryoukai desu are not used with clients.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "kamiza",
       "title": "おくの 席は「上座」です",
       "text": "入口から いちばん 遠い 席に、上の 人が 座ります。",

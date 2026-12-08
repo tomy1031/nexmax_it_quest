@@ -3,7 +3,7 @@ import { expectWordsDone, PARTNER, runStage3, setupStage3 } from "./stage3-commo
 
 /**
  * ステージ3 その2: リスニングの 場面（s03）から 始めて、コツの 5問 → 質問（2人で 交代）→ お礼 → おじぎ →
- * 報告 → 修了証 → ステージ選択で「クリア」まで。
+ * 報告 → お客さまへの メール（不合格 → 合格・返事。docs/design/09_チケットと朝礼.md §6）→ 修了証 → ステージ選択で「クリア」まで。
  * 前の 場面（e2e/stage3-a.spec.ts）で 決まる もの:
  * - チーム: a で 選ぶ 2人（自分＋ソピア）を、端末の 保存（nexmax-it-quest:team）に 入れて おく（a は 同じ 保存が 残る ことを 確かめる）
  * - メモ「Aobaの 仕事」「サイトで 分かった こと」: 途中から 始めると 台本が 先に 入れる（src/stages/runner.ts）
@@ -41,6 +41,7 @@ test("ステージ3 その2: リスニングから 修了証まで（チーム�
     "meeting:aoba-kickoff",
     "talk:yamamoto-close",
     "wrap-report:stage3-meeting",
+    "mail:yamamoto-thanks",
     "certificate:",
   ]);
   await expectWordsDone(page, log.words);

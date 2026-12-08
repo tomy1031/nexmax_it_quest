@@ -21,6 +21,7 @@ import { FoodBook, FoodMenuPanel, FoodServePanel } from "@/ui/hud/FoodMenu";
 import { ResearchPanel } from "@/ui/hud/ResearchPanel";
 import { TicketsPanel } from "@/ui/hud/TicketsPanel";
 import { PullRequestPanel } from "@/ui/hud/PullRequestPanel";
+import { MailPanel } from "@/ui/hud/MailPanel";
 
 /** 台本が開く画面（NMChat・着がえ・路線図・メモ・連絡・修了証）。閉じると台本が先へ進む。 */
 export function Panels() {
@@ -66,6 +67,7 @@ export function Panels() {
       {panel.id === "research" && <ResearchPanel siteId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "tickets" && <TicketsPanel boardId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "pullreq" && <PullRequestPanel pullId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "mail" && <MailPanel mailId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "food-book" && (
         <div
           className="glass-light pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"

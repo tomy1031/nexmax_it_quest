@@ -88,6 +88,7 @@ export const panelId = z.enum([
   "research",
   "tickets",
   "pullreq",
+  "mail",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -486,6 +487,64 @@ export type PullRequest = z.infer<typeof pullRequest>;
 export const pullreqsFile = z.object({
   $comment: z.string().optional(),
   pulls: z.array(pullRequest).min(1),
+});
+
+// ── お客さまへの メール（content/mails.json。docs/design/09_チケットと朝礼.md §6） ──
+
+export const MAIL_FIELD_IDS = ["subject", "atena", "nanori", "orei", "yotei", "musubi"] as const;
+export type MailFieldId = (typeof MAIL_FIELD_IDS)[number];
+
+/**
+ * メールの 1つの 欄（件名・宛名・名乗り・お礼・次の 予定・結び）。学生が 自分で 書く（選択式に しない）。
+ * 決まりの 判定: 字が min より 少ない → ✕。must の どれも 無い → ✕。good の 組が 全部 入る → ○。それ以外 → △。
+ * check は AI に わたす 問い（英語。学生は 読まない）。frame は 形だけ（答えの 文は 置かない）。fix は 直す こと 1つ。
+ */
+export const mailField = z.object({
+  id: z.enum(MAIL_FIELD_IDS),
+  label: learnerText,
+  frame: learnerText,
+  fix: learnerText,
+  min: z.number().int().min(1),
+  must: z.array(z.string().min(1)),
+  good: z.array(z.array(z.string().min(1)).min(1)),
+  check: z.string().min(1),
+});
+export type MailField = z.infer<typeof mailField>;
+
+const mailAddress = z.string().regex(/^[a-z0-9.]+@[a-z0-9.]+\.example$/);
+
+/** 1つの メールの 仕事。台本の panel "mail" の mode 1つ。 */
+export const mailTask = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: learnerText,
+  ask: learnerText,
+  /** AI に わたす 場面の 説明（英語）。 */
+  context: z.string().min(1),
+  to: z.object({ name: learnerText, address: mailAddress }),
+  from: mailAddress,
+  /** 架空の 山田さんの 下書き（ていねいで ない 例。名前の ある 登場人物には 書かせない）。 */
+  draft: z.object({
+    who: learnerText,
+    address: mailAddress,
+    subject: z.string(),
+    body: z.array(learnerText).min(1),
+  }),
+  fields: z.array(mailField).length(MAIL_FIELD_IDS.length),
+  /** くだけた 言葉（どれかが 入って いると、ていねいで ない）。 */
+  casual: z.array(z.string().min(1)).min(1),
+  /** 署名（%name% は 学生の 名前）。 */
+  signature: z.array(learnerText).min(1),
+  /** 合格すると 届く 返事（決まった 文。ふりがなを 付けるため AI に 作らせない）。 */
+  reply: z.object({
+    who: learnerText,
+    address: mailAddress,
+    body: z.array(learnerText).min(1),
+  }),
+});
+export type MailTask = z.infer<typeof mailTask>;
+export const mailsFile = z.object({
+  $comment: z.string().optional(),
+  mails: z.array(mailTask).min(1),
 });
 
 // ── 下調べ（content/research.json。docs/design/03_ステージ2.md の「下調べ」） ──

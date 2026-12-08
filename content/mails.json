@@ -1,0 +1,135 @@
+{
+  "$comment": "お客さまへの メール（docs/design/09_チケットと朝礼.md §6）。学生が 欄ごとに 自分で 書く（選択式に しない）。下書きは 架空の 山田さんの ていねいで ない 例。frame は 形だけ（答えの 文は 置かない）。context・check は AI に わたす 英語、min・must・good・casual は 決まりの 判定（学生は 読まない）。返事は 決まった 文。",
+  "mails": [
+    {
+      "id": "yamamoto-thanks",
+      "title": "山本社長への お礼の メール",
+      "ask": "山田さんの 下書きを 直して、山本社長に 送りましょう。",
+      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. Their team just had a 30-minute kickoff meeting with President Yamamoto of Aoba株式会社 (a matcha cafe company), a client. The team will build a recruiting web page for Aoba. Next, the team will organize what they heard and send a draft of the page. Now the learner writes a short thank-you email to the client, part by part.",
+      "to": { "name": "山本社長（Aoba）", "address": "yamamoto@aoba.example" },
+      "from": "intern@nextmake.example",
+      "draft": {
+        "who": "山田さん",
+        "address": "yamada@nextmake.example",
+        "subject": "",
+        "body": [
+          "おつかれさまです！",
+          "今日は ありがとう。",
+          "ページの こと、了解です。",
+          "来週、案を 送るっす。",
+          "じゃ、また。"
+        ]
+      },
+      "fields": [
+        {
+          "id": "subject",
+          "label": "件名",
+          "frame": "〜の 〜",
+          "fix": "件名に、何の メールかを 短く 書きましょう（〜の 〜）。",
+          "min": 2,
+          "must": [],
+          "good": [
+            ["お礼", "ありがとう", "ミーティング", "打ち合わせ", "会議", "本日", "採用ページ"]
+          ],
+          "check": "Is the [subject] a short, clear email subject line that says what the email is about (for example, thanks for today's meeting)?"
+        },
+        {
+          "id": "atena",
+          "label": "宛名",
+          "frame": "会社の 名前 〇〇様",
+          "fix": "宛名は「会社の 名前 〇〇様」の 形に しましょう。お客さまには「さん」では なく「様」です。",
+          "min": 3,
+          "must": ["様", "さま"],
+          "good": [
+            ["Aoba", "AOBA", "aoba", "あおば", "アオバ", "株式会社"],
+            ["山本", "やまもと"]
+          ],
+          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba) and the person's name (Yamamoto) followed by -sama (様), not -san?"
+        },
+        {
+          "id": "nanori",
+          "label": "名乗り",
+          "frame": "〜の 〜です。",
+          "fix": "名乗りは「〜の 〜です。」の 形で、会社の 名前と 自分の 名前を 書きましょう。",
+          "min": 4,
+          "must": ["です", "申します", "と申し", "でございます"],
+          "good": [["ネクストメイク", "ねくすとめいく", "NextMake", "nextmake"]],
+          "check": "Does the [nanori] sentence politely introduce the writer with their company name (ネクストメイク) and their own name (for example ending in desu or to moushimasu)?"
+        },
+        {
+          "id": "orei",
+          "label": "お礼",
+          "frame": "〜、ありがとう ございました。",
+          "fix": "今日の ミーティングの お礼を、ていねいに 書きましょう（〜、ありがとう ございました。）。",
+          "min": 5,
+          "must": ["ありがとう", "お礼", "感謝"],
+          "good": [["ございま", "申し上げ"]],
+          "check": "Does the [orei] sentence politely thank the client for today's meeting or their time (arigatou gozaimashita, not plain arigatou)?"
+        },
+        {
+          "id": "yotei",
+          "label": "次の 予定",
+          "frame": "〜を 〜します。",
+          "fix": "この あと 何を するかを「〜を 〜します。」の 形で 書きましょう。",
+          "min": 5,
+          "must": [],
+          "good": [
+            [
+              "送",
+              "整理",
+              "作",
+              "案",
+              "連絡",
+              "来週",
+              "次",
+              "確認",
+              "考え",
+              "まとめ",
+              "おくり",
+              "つくり"
+            ]
+          ],
+          "check": "Does the [yotei] sentence say what the writer's team will do next (for example organize what they heard, or send a draft of the page next week)?"
+        },
+        {
+          "id": "musubi",
+          "label": "結び",
+          "frame": "よろしく 〜。",
+          "fix": "結びは「よろしく 〜。」の 形で 書きましょう。「いたします」は、もっと ていねいです。",
+          "min": 4,
+          "must": ["お願い", "おねがい"],
+          "good": [["いたします", "申し上げます"]],
+          "check": "Is the [musubi] a proper polite closing line of a Japanese business email (yoroshiku onegai itashimasu is best; yoroshiku onegai shimasu is a little less formal)?"
+        }
+      ],
+      "casual": [
+        "了解",
+        "りょうかい",
+        "っす",
+        "じゃ、",
+        "じゃあ",
+        "またね",
+        "だよ",
+        "おつかれ",
+        "お疲れ",
+        "オッケー",
+        "OK",
+        "どうも"
+      ],
+      "signature": ["ネクストメイク", "%name%"],
+      "reply": {
+        "who": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example",
+        "body": [
+          "ネクストメイク",
+          "%name%様",
+          "Aobaの 山本です。",
+          "ていねいな メールを ありがとう ございました。",
+          "ページの 案を、楽しみに して います。",
+          "よろしく お願いいたします。",
+          "Aoba株式会社 山本"
+        ]
+      }
+    }
+  ]
+}
