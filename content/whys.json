@@ -1,5 +1,5 @@
 {
-  "$comment": "日本の なぜ？（docs/design/07_好奇心と日本の生活.md §6）。店の 3D の 中に かくした「？」を 押すと 出る。形は 豆知識と 同じ（絵1つ＋1〜2文＋英語）。台本は 待たない。見つけた 数が 豆知識ずかんに 出る。",
+  "$comment": "日本の なぜ？（docs/design/07_好奇心と日本の生活.md §6）。町・駅・会社・店の 3D の 中に かくした「？」を 押すと 出る。形は 豆知識と 同じ（絵1つ＋1〜2文＋英語）。台本は 待たない。見つけた 数が 豆知識ずかんに 出る。事実の 出どころは docs/research/日本の生活.md。",
   "whys": [
     {
       "id": "oshibori",
@@ -7,7 +7,7 @@
       "text": "食べる 前に、手を ふく ためです。夏は 冷たくて、冬は 温かいです。",
       "more": "おしぼりは、手だけを ふくのが ていねいです。",
       "en": "The small wet towel (oshibori) is for wiping your hands before you eat. It is cold in summer and warm in winter. It is polite to wipe only your hands with it.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-oshibori.webp",
       "pose": "guide"
     },
     {
@@ -16,7 +16,7 @@
       "text": "この 布の 名前は「のれん」です。のれんが 出て いる 店は、今 入る ことが できます。",
       "more": "店を 閉める ときは、のれんを 店の 中に 入れます。",
       "en": "The cloth at the door is called a noren. When the noren is hanging outside, the shop is open. When the shop closes, the staff take it inside.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-noren.webp",
       "pose": "guide"
     },
     {
@@ -25,7 +25,7 @@
       "text": "赤い ちょうちんは、お酒を 飲む 店の 印です。夜の 町で、遠くからも 見えます。",
       "more": "居酒屋を「赤ちょうちん」と 呼ぶ 人も います。",
       "en": "A red paper lantern is the sign of a place to drink. You can see it from far away at night. Some people even call an izakaya an 'aka-chochin' (red lantern).",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-akachochin.webp",
       "pose": "guide"
     },
     {
@@ -34,7 +34,7 @@
       "text": "レジの 小さい 皿に お金を 置くと、店の 人が 数えやすいです。おつりも、この 皿で もらいます。",
       "more": "手から 手へ わたすより、まちがいが 少ないと 考えます。",
       "en": "At the register you put your money on a small tray. It is easy for the staff to count, and you get your change on the same tray. People think it causes fewer mistakes than handing money hand to hand.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-okane-zara.webp",
       "pose": "guide"
     },
     {
@@ -43,7 +43,106 @@
       "text": "客が 来た ことを、店の 人に 知らせる ためです。",
       "more": "店の 人は、音を 聞いて「いらっしゃいませ」と 言います。",
       "en": "The chime at the door tells the staff that a customer has come in. When they hear it, they say 'Irasshaimase' (welcome).",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-door-chime.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "genkan",
+      "title": "なぜ 家に 入る とき、くつを ぬぎますか？",
+      "text": "外の よごれを、家の 中に 入れない ためです。日本の 家では、床に すわったり、ねたり します。",
+      "more": "くつを ぬぐ 所を「玄関」と 言います。",
+      "en": "People take off their shoes so they do not bring dirt from outside into the house. In Japanese homes, people often sit and sleep on the floor. The place where you take off your shoes is called the genkan.",
+      "image": "/img/tips/why-genkan.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "post",
+      "title": "なぜ ポストは 赤いですか？",
+      "text": "遠くからでも 見つけやすい ように、赤に したと 言われて います。",
+      "more": "1901年に 赤い ポストが 置かれました。その 前は、黒い ポストでした。",
+      "en": "It is said mailboxes are red so that you can find them easily, even from far away. Red mailboxes started in 1901. Before that, mailboxes were black.",
+      "image": "/img/tips/why-post.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "jihanki",
+      "title": "なぜ 自動販売機が 多いですか？",
+      "text": "日本には、飲み物の 自動販売機が 200万台 以上 あります（2023年）。夜でも、すぐ 飲み物が 買えます。",
+      "more": "冬は、温かい 飲み物も 売って います。",
+      "en": "Japan has more than 2 million drink vending machines (2023). You can buy a drink anytime, even at night. In winter they also sell hot drinks.",
+      "image": "/img/tips/why-jihanki.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "gomibako",
+      "title": "なぜ 町に ごみ箱が 少ないですか？",
+      "text": "町には ごみ箱が 少ないです。ごみは、家に 持って 帰る 人が 多いです。",
+      "more": "自動販売機の 横の 箱は、飲み物の 入れ物を 入れる ための 箱です。",
+      "en": "There are few trash cans on Japanese streets, so many people carry their trash home. The box next to a vending machine is only for empty drink bottles and cans.",
+      "image": "/img/tips/why-gomibako.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ao-shingo",
+      "title": "なぜ 緑の 信号を「青」と 言いますか？",
+      "text": "むかしの 日本語では、緑の 色も「青」と 言いました。それで、今も「青信号」と 言います。",
+      "more": "「青りんご」も、本当は 緑色です。",
+      "en": "In old Japanese, the word 'ao' (blue) was also used for green. That is why people still call the green traffic light 'ao-shingo' (blue light). A 'blue apple' (ao-ringo) is actually green, too.",
+      "image": "/img/tips/why-ao-shingo.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "escalator",
+      "title": "なぜ エスカレーターで 右に 立ちますか？",
+      "text": "大阪では、右に 立って、左を あける 人が 多いです。東京では、左に 立つ 人が 多いです。",
+      "more": "でも、歩くと あぶないです。「両がわに 立ち止まって 乗りましょう」と 決めた 町も あります。",
+      "en": "In Osaka, many people stand on the right and leave the left side open. In Tokyo, many people stand on the left. But walking on an escalator is dangerous, and some places (for example Nagoya and Saitama) have rules asking everyone to stand still on both sides.",
+      "image": "/img/tips/why-escalator.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "tenji-block",
+      "title": "なぜ ホームに 黄色い ブロックが ありますか？",
+      "text": "目の 不自由な 人が、足で さわって 歩く ための ブロックです。「点字ブロック」と 言います。",
+      "more": "点字ブロックは、1967年に 岡山で はじめて 道に 置かれました。",
+      "en": "These yellow tiles are 'tenji blocks' (tactile paving). People who cannot see well feel them with their feet to find the way. Lines mean 'go this way' and dots mean 'stop'. They were first laid on a street in Okayama, Japan, in 1967.",
+      "image": "/img/tips/why-tenji-block.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "josei-senyo",
+      "title": "なぜ「女性専用車両」が ありますか？",
+      "text": "女性が 安心して 乗れる ための 車両です。御堂筋線では、平日は 朝から 夜まで ずっと あります。",
+      "more": "これは 決まりでは なく、みんなへの お願いです。",
+      "en": "This train car is for women, so they can ride with peace of mind. On the Midosuji Line there is one women-only car on every train, all day on weekdays. It is a request to all passengers, not a strict rule.",
+      "image": "/img/tips/why-josei-senyo.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yusenseki",
+      "title": "なぜ 優先席が ありますか？",
+      "text": "お年寄りや、体の 不自由な 人などの ための 席です。必要な 人に 席を あけます。",
+      "more": "こんで いる ときは、優先席の 近くで スマホの 電源を 切ります。",
+      "en": "Priority seats are for people who need them, such as older people and people with disabilities. Keep them free for those in need. On a crowded train, turn off your phone when you are near the priority seats.",
+      "image": "/img/tips/why-yusenseki.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "meishi",
+      "title": "なぜ 名刺を 両手で わたしますか？",
+      "text": "名刺は、その 人の 顔の ような 物だと 考えます。両手で わたすと、ていねいです。",
+      "more": "相手が 読める 向きに して わたします。もらった 名刺は、会議の 間、つくえの 上に 置きます。",
+      "en": "A business card (meishi) is treated like the person's face. Giving and receiving it with both hands is polite. Turn it so the other person can read it. During the meeting, keep the cards you received on the table.",
+      "image": "/img/tips/why-meishi.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kasa-tate",
+      "title": "なぜ 入口に 傘立てが ありますか？",
+      "text": "ぬれた 傘で、中の 床を ぬらさない ためです。",
+      "more": "傘立てが 無い 店では、傘を 入れる 細い 袋が 入口に ある ことも 多いです。",
+      "en": "The umbrella stand keeps wet umbrellas from making the floor inside wet. Shops without a stand often have thin plastic umbrella bags at the entrance.",
+      "image": "/img/tips/why-kasa-tate.webp",
       "pose": "guide"
     }
   ]

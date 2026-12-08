@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import placesJson from "@content/places.json";
 import type { PlacesFile } from "@/content/schema";
@@ -16,8 +16,12 @@ import {
 } from "@/factory/station-parts";
 import { Many, Prop } from "@/factory/props";
 import { LINE } from "@/factory/signs";
+import { Escalator, WomenOnlyFloor, WomenOnlySign } from "@/factory/why-parts";
+import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
-import { Crowd, Walkers } from "@/three/Crowd";
+import { WhySpot } from "@/three/WhySpot";
+import { WordSpot } from "@/three/WordSpot";
+import { Crowd, npcLook, Walkers } from "@/three/Crowd";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { placePlayer, player } from "@/three/player";
 import { useLayout } from "@/three/layout";
@@ -26,6 +30,15 @@ const PLACES = placesJson as PlacesFile;
 const WIDTH = 8;
 const LENGTH = 44;
 const TRACK_X = WIDTH / 2 + 1.6;
+/** 上りの エスカレーター（階段の 左。下の はしが ここ。+z の 方へ 上る）。 */
+const ESCALATOR: [number, number, number] = [-2.25, 0, 19.3];
+/** エスカレーターで 右に 立って いる 人（大阪の 立ち方。上る 向きの 右＝-x がわ）。 */
+const RIDERS = [
+  { z: 1.2, look: npcLook(3, "suit") },
+  { z: 2.4, look: npcLook(8, "casual") },
+];
+/** 女性専用車両の 札（御堂筋線の ホームだけ）。 */
+const WOMEN_ONLY: [number, number, number] = [2.2, 2.75, -9.3];
 
 /**
  * 島式のホーム（左右に線路）。看板と電光掲示板の中身は content/places.json。
@@ -158,6 +171,48 @@ export function PlatformScene({ placeId }: { placeId: string }) {
           rows={led2.led.map((r) => ({ ...r, track: String(led2.track) }))}
         />
       )}
+      {/* 看板・電光掲示板の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
+      {place.tracks[0] && (
+        <WordSpot
+          word="bansen"
+          position={[(place.tracks[0].side === "left" ? -1 : 1) * 2.1, 2.85, 6.05]}
+          size={[3.8, 0.5]}
+        />
+      )}
+      <WordSpot word="denkokeijiban" position={[led1 ? -1.25 : 0, 2.55, 4.1]} size={[2.2, 0.7]} />
+
+      {/* 日本の なぜ？（エスカレーターの 立つ 側・点字ブロック・女性専用車両） */}
+      <Escalator position={ESCALATOR} rotationY={Math.PI} />
+      {RIDERS.map((r, i) => (
+        <group
+          key={i}
+          position={[ESCALATOR[0] - 0.24, (r.z / 5.1) * 3.6 + 0.06, ESCALATOR[2] + r.z]}
+        >
+          <Suspense fallback={null}>
+            <Chibi config={{ ...r.look, bag: true }} motion="idle" phase={i * 1.3} />
+          </Suspense>
+        </group>
+      ))}
+      <WhySpot
+        why="escalator"
+        position={[ESCALATOR[0], 1.0, ESCALATOR[2] + 0.6]}
+        size={[1.1, 1.4, 1.6]}
+        markerUp={0.15}
+      />
+      <WhySpot
+        why="tenji-block"
+        position={[-3.15, 0.06, 12.5]}
+        size={[0.5, 0.12, 1.2]}
+        markerUp={0.3}
+      />
+      {place.line === "M" && (
+        <>
+          <WomenOnlySign position={WOMEN_ONLY} />
+          <WomenOnlyFloor position={[WOMEN_ONLY[0], 0, WOMEN_ONLY[2] + 0.6]} />
+          <WhySpot why="josei-senyo" position={WOMEN_ONLY} size={[1.5, 0.4, 0.1]} markerUp={0.1} />
+        </>
+      )}
+
       <Prop url="station/bench" position={[-1.5, 0, -6]} rotationY={Math.PI / 2} />
       <Prop url="station/bench" position={[1.5, 0, -14]} rotationY={-Math.PI / 2} />
       <Prop url="station/bench" position={[-1.5, 0, -14]} rotationY={Math.PI / 2} />

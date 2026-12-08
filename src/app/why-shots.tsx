@@ -1,0 +1,186 @@
+import type { ShotDef } from "@/app/shots";
+import { block, FLAT, merge } from "@/factory/kit";
+import { PedSignal, Prop } from "@/factory/street-parts";
+import {
+  CardHolder,
+  CoinTray,
+  DoorChime,
+  Escalator,
+  Genkan,
+  NorenDoor,
+  OshiboriSet,
+  PrioritySign,
+  RedLantern,
+  TactilePatch,
+  UmbrellaStand,
+  WomenOnlyFloor,
+  WomenOnlySign,
+} from "@/factory/why-parts";
+import { DEFAULT_AVATAR } from "@/lib/store";
+import { Chibi } from "@/three/Chibi";
+import { npcLook } from "@/three/Crowd";
+
+/**
+ * 「日本の なぜ？」の カードの 絵の 撮影台（/factory?shot=why-<id>）。content/whys.json の id ごとに 1つ。
+ * scripts/shots.mjs が 撮って public/img/tips/why-<id>.webp に 保存する。
+ * 場面の 中と 同じ 物（src/factory/why-parts.tsx）を、近くから 1つだけ 撮る。字は 焼かない（札の 字だけは 物の 一部）。
+ */
+export const WHY_SHOTS: Record<string, ShotDef> = {
+  "why-oshibori": {
+    camera: { pos: [0.35, 0.42, 0.45], look: [0.05, 0.02, 0], fov: 38 },
+    light: "room",
+    scene: () => <OshiboriSet position={[0, 0, 0]} />,
+  },
+  "why-noren": {
+    camera: { pos: [0.9, 1.35, 4.0], look: [0, 1.2, 0], fov: 40 },
+    light: "day",
+    scene: () => <NorenDoor position={[0, 0, 0]} />,
+  },
+  "why-akachochin": {
+    camera: { pos: [0, 0.05, 1.9], look: [0, 0.05, 0], fov: 36 },
+    light: "room",
+    scene: () => (
+      <>
+        <RedLantern position={[-0.42, 0.08, 0]} />
+        <RedLantern position={[0, 0, 0.1]} />
+        <RedLantern position={[0.42, 0.08, 0]} />
+      </>
+    ),
+  },
+  "why-okane-zara": {
+    camera: { pos: [0.05, 0.32, 0.32], look: [0.02, 0.0, 0], fov: 40 },
+    light: "room",
+    scene: () => <CoinTray position={[0, 0, 0]} />,
+  },
+  "why-door-chime": {
+    camera: { pos: [0, 0.05, 1.5], look: [0, 0, 0], fov: 40 },
+    light: "room",
+    scene: () => (
+      <>
+        <DoorChime position={[0, 0.1, 0]} waves />
+        <mesh geometry={DOOR_FRAME} material={FLAT} />
+      </>
+    ),
+  },
+  "why-genkan": {
+    camera: { pos: [0.2, 1.0, 1.5], look: [0.05, 0.1, 0.15], fov: 42 },
+    light: "room",
+    scene: () => <Genkan position={[0, 0, 0]} />,
+  },
+  "why-post": {
+    camera: { pos: [0.9, 1.0, 2.2], look: [0, 0.65, 0], fov: 38 },
+    light: "day",
+    scene: () => <Prop url="street/post-box" position={[0, 0, 0]} />,
+  },
+  "why-jihanki": {
+    camera: { pos: [0.6, 1.2, 3.6], look: [0.15, 0.95, 0], fov: 44 },
+    light: "day",
+    scene: () => (
+      <>
+        <Prop url="street/vending" position={[-0.55, 0, 0]} />
+        <Prop url="street/vending" position={[0.6, 0, 0]} />
+      </>
+    ),
+  },
+  "why-gomibako": {
+    camera: { pos: [-0.6, 1.0, 2.4], look: [0.1, 0.7, 0], fov: 42 },
+    light: "day",
+    scene: () => (
+      <>
+        <Prop url="street/vending" position={[-0.4, 0, -0.1]} />
+        <Prop url="street/bin" position={[0.55, 0, 0.1]} />
+      </>
+    ),
+  },
+  "why-ao-shingo": {
+    camera: { pos: [-0.2, 2.9, 2.2], look: [0, 2.85, 0], fov: 36 },
+    light: "day",
+    scene: () => <PedSignal position={[0, 0, 0]} light="green" blinkOn />,
+  },
+  "why-escalator": {
+    camera: { pos: [4.6, 4.2, 2.4], look: [0, 1.6, -2.4], fov: 46 },
+    light: "underground",
+    scene: () => (
+      <>
+        <Escalator position={[0, 0, 0]} />
+        {[1.0, 2.2].map((d, i) => (
+          <group key={d} position={[0.24, (d / 5.1) * 3.6 + 0.06, -d]} rotation={[0, Math.PI, 0]}>
+            <Chibi config={{ ...npcLook(i ? 8 : 3, i ? "casual" : "suit"), bag: true }} />
+          </group>
+        ))}
+      </>
+    ),
+  },
+  "why-tenji-block": {
+    camera: { pos: [1.3, 1.5, 2.1], look: [0, 0, 0.1], fov: 40 },
+    light: "underground",
+    scene: () => (
+      <>
+        <mesh geometry={PLATFORM_FLOOR} material={FLAT} />
+        <TactilePatch position={[0, 0, 0]} />
+      </>
+    ),
+  },
+  "why-josei-senyo": {
+    camera: { pos: [0.7, 1.25, 3.4], look: [0, 1.15, 0], fov: 42 },
+    light: "underground",
+    scene: () => (
+      <>
+        <WomenOnlySign position={[0, 1.85, 0]} />
+        <WomenOnlyFloor position={[0, 0, 0.4]} />
+        <group position={[0.2, 0, 0.5]} rotation={[0, -0.3, 0]}>
+          <Chibi config={{ ...DEFAULT_AVATAR, outfit: "suit", figure: "f", hairStyle: "bob" }} />
+        </group>
+      </>
+    ),
+  },
+  "why-yusenseki": {
+    camera: { pos: [0.9, 1.4, 2.1], look: [-0.1, 1.15, 0], fov: 46 },
+    light: "train",
+    scene: () => (
+      <>
+        <mesh geometry={PRIORITY_SEAT} material={FLAT} />
+        <PrioritySign position={[0, 1.6, 0.01]} />
+        <group position={[-0.35, 0.02, 0.28]}>
+          <Chibi
+            config={{ ...DEFAULT_AVATAR, outfit: "casual", hair: "#d8d8d8", height: 152 }}
+            motion="sitting"
+            seated
+          />
+        </group>
+      </>
+    ),
+  },
+  "why-meishi": {
+    camera: { pos: [0.2, 0.25, 0.28], look: [0.02, 0.0, 0.02], fov: 40 },
+    light: "room",
+    scene: () => (
+      <>
+        <mesh geometry={DESK_TOP} material={FLAT} />
+        <CardHolder position={[0, 0, 0]} />
+      </>
+    ),
+  },
+  "why-kasa-tate": {
+    camera: { pos: [0.6, 0.95, 1.25], look: [0, 0.6, 0], fov: 40 },
+    light: "day",
+    scene: () => <UmbrellaStand position={[0, 0, 0]} />,
+  },
+};
+
+/** 撮影台だけの 背景（ガラスの 入口の 上の かべ・ホームの 床・電車の 座席・つくえ）。 */
+const DOOR_FRAME = merge([
+  block(1.6, 0.2, 0.1, "#d8dde3", { pos: [0, -0.18, -0.06] }),
+  block(0.08, 0.9, 0.08, "#b9bec6", { pos: [-0.6, -1.0, 0] }),
+  block(0.08, 0.9, 0.08, "#b9bec6", { pos: [0.6, -1.0, 0] }),
+]);
+const PLATFORM_FLOOR = merge([
+  block(2.4, 0.04, 2.8, "#cfcac0", { pos: [0, -0.04, 0] }),
+  block(2.4, 0.04, 0.25, "#f2f2ee", { pos: [0, -0.02, 1.5] }),
+]);
+const PRIORITY_SEAT = merge([
+  block(1.6, 0.45, 0.5, "#f08a24", { pos: [0, 0, 0.25] }),
+  block(1.6, 0.5, 0.1, "#d97a1c", { pos: [0, 0.45, 0.05] }),
+  block(1.8, 2.4, 0.08, "#e6e9ed", { pos: [0, 0, -0.04] }),
+]);
+const DESK_TOP = merge([block(0.8, 0.03, 0.5, "#c9a77c", { pos: [0, -0.03, 0] })]);

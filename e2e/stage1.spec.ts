@@ -144,6 +144,51 @@ async function handleWords(
   return true;
 }
 
+/**
+ * 駅の 看板の 字を 押すと ことばの カード（ことばノートに 入る）、ホームの エスカレーターの 印を 押すと
+ * 「日本の なぜ？」の カードが 出る こと。どちらも 台本は 待たない（押しても 待って いる 物は 変わらない）。
+ * 押したら true（呼んだ 側は 次の まわりへ）。
+ */
+async function pressStationSpots(page: Page, seen: Set<string>, waiting: string): Promise<boolean> {
+  const targets = await page.evaluate(() =>
+    Object.keys(
+      (window as unknown as { __quest: { layout: () => { targets: object } } }).__quest.layout()
+        .targets,
+    ),
+  );
+  if (!seen.has("spot-kippu") && targets.includes("word-kippu")) {
+    seen.add("spot-kippu");
+    expect(targets).toEqual(expect.arrayContaining(["word-deguchi", "word-kaisatsu"]));
+    await quest(page, "emit", "click:word-kippu");
+    await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "kippu");
+    await page.screenshot({ path: `${SHOTS}/words-spot-kippu.png` });
+    await page.getByTestId("word-card-know").click();
+    await expect(page.getByTestId("word-card")).toHaveCount(0);
+    expect((await play(page)).waitingFor).toBe(waiting);
+    const saved = await page.evaluate(
+      () => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.words,
+    );
+    expect(saved.kippu).toBeTruthy();
+    return true;
+  }
+  if (!seen.has("spot-escalator") && targets.includes("why-escalator")) {
+    seen.add("spot-escalator");
+    expect(targets).toEqual(
+      expect.arrayContaining(["why-tenji-block", "why-josei-senyo", "word-bansen"]),
+    );
+    await quest(page, "emit", "click:why-escalator");
+    await expect(page.getByTestId("why")).toContainText("エスカレーター");
+    await expect(page.getByTestId("why-count")).toContainText("/ 16");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${SHOTS}/why-escalator.png` });
+    await page.getByTestId("why-close").click();
+    await expect(page.getByTestId("why")).toHaveCount(0);
+    expect((await play(page)).waitingFor).toBe(waiting);
+    return true;
+  }
+  return false;
+}
+
 /** 予告と チェックが 出て、正解した ことばに ★が 保存された こと。 */
 async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
   expect(log.previews).toBeGreaterThan(0);
@@ -524,6 +569,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
         await page.waitForTimeout(1600);
         continue;
       }
+      // 駅の 看板の 字（ことばの 印）と「日本の なぜ？」の 印を 1つずつ 押す。台本は 進まない
+      if (await pressStationSpots(page, seen, w)) continue;
       const key = `${p.sectionId}:${w}`;
       if (wrong[w] && !wrongDone.has(key)) {
         wrongDone.add(key);

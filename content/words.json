@@ -1411,6 +1411,30 @@
       "kind": "life"
     },
     {
+      "id": "onigiri",
+      "word": "おにぎり",
+      "icon": "🍙",
+      "easy": "ごはんを 三角や まるの 形に した 食べ物です。",
+      "en": "rice ball",
+      "kind": "life"
+    },
+    {
+      "id": "deguchi",
+      "word": "出口",
+      "icon": "🚪",
+      "easy": "外に 出る ところです。",
+      "en": "exit",
+      "kind": "life"
+    },
+    {
+      "id": "kippu",
+      "word": "きっぷ",
+      "icon": "🎫",
+      "easy": "電車に 乗る ための 紙の 券です。",
+      "en": "(train) ticket",
+      "kind": "life"
+    },
+    {
       "id": "karaage",
       "word": "からあげ",
       "icon": "🍗",

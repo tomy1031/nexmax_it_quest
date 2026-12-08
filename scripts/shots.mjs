@@ -2,6 +2,7 @@
 /**
  * 豆知識の絵を撮る（npm run shots）。グラフィック工場の部品を /factory?shot=<id> で描き、
  * 背景を透明にして public/img/tips/<id>.webp に保存する。
+ * 日本の なぜ？の 絵は why-<id> で 撮り、public/img/tips/why-<id>.webp に 保存する。
  * 豆知識でない絵（ヘンディさんのお話・人の顔など）や、まだ豆知識に無い絵は、
  * scripts/shot-outputs.json に「id → 保存先・大きさ（ピクセル）」を書くと、そこへ保存する。
  *
@@ -23,6 +24,11 @@ const extra = JSON.parse(await readFile(join(ROOT, "scripts/shot-outputs.json"),
 const jobs = new Map();
 for (const tip of tips) {
   jobs.set(tip.id, { out: `public/img/tips/${tip.id}.webp`, width: 1280, height: 960 });
+}
+// 日本の なぜ？（content/whys.json）の 絵は why-<id>（撮影台は src/app/why-shots.tsx）
+const whys = JSON.parse(await readFile(join(ROOT, "content/whys.json"), "utf8")).whys;
+for (const w of whys) {
+  jobs.set(`why-${w.id}`, { out: `public/img/tips/why-${w.id}.webp`, width: 1280, height: 960 });
 }
 for (const [id, o] of Object.entries(extra)) jobs.set(id, o);
 

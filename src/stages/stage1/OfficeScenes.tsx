@@ -18,6 +18,8 @@ import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
+import { CardHolder, UmbrellaStand } from "@/factory/why-parts";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect } from "@/three/layout";
 
@@ -60,7 +62,12 @@ const LOBBY_BLOCKS: Rect[] = [
   { minX: -5.6, maxX: -1.6, minZ: -2.6, maxZ: -1.0 }, // カウンターの おく
   { minX: 3.9, maxX: 5.6, minZ: 0.2, maxZ: 3.7 }, // 待つ 所（ソファ・低い テーブル・植木）
   { minX: -5.6, maxX: -5.4, minZ: 1.1, maxZ: 4.6 }, // 左の かべの 植木の 仕切り
+  { minX: 1.0, maxX: 1.5, minZ: 4.25, maxZ: 4.6 }, // 入口の 傘立て
 ];
+/** 入口の 傘立て（ガラスの 入口の 右の 内がわ）。 */
+const UMBRELLA_STAND: [number, number, number] = [1.25, 0, 4.55];
+/** 待つ 所の 低い テーブルの 上の 名刺入れ。 */
+const CARD_HOLDER: [number, number, number] = [4.25, 0.4, 2.02];
 const HALF = Math.PI / 2;
 /** 受付の カウンター（1.6m の 部品を 2つ。はばと 高さを 少し ちぢめて、受付の 人が 見える ように）。 */
 const COUNTER_SCALE: [number, number, number] = [0.875, 0.85, 0.875];
@@ -244,6 +251,20 @@ export function OfficeLobbyScene() {
       <Prop url="home/mug" position={[4.3, 0.4, 1.75]} rotationY={0.8} />
       <Prop url="office/paper-stack" position={[4.3, 0.4, 2.25]} rotationY={0.3} />
       <Prop url="home/table-lamp" position={[5.2, 0.5, 3.4]} rotationY={-HALF} />
+      {/* 日本の なぜ？（入口の 傘立て・テーブルの 上の 名刺入れ） */}
+      <UmbrellaStand position={UMBRELLA_STAND} />
+      <WhySpot
+        why="kasa-tate"
+        position={[UMBRELLA_STAND[0], 0.55, UMBRELLA_STAND[2]]}
+        size={[0.45, 1.1, 0.45]}
+      />
+      <CardHolder position={CARD_HOLDER} rotationY={-HALF} />
+      <WhySpot
+        why="meishi"
+        position={[CARD_HOLDER[0], CARD_HOLDER[1] + 0.03, CARD_HOLDER[2]]}
+        size={[0.25, 0.1, 0.25]}
+        markerUp={0.2}
+      />
       <Prop url="home/plant" position={[5.35, 0, 0.55]} />
       <Prop url="home/plant" position={[5.4, 0, -4.4]} scale={0.85} />
       <Many url="office/planter-divider" at={LOBBY_PLANTERS} />
