@@ -29,7 +29,13 @@ describe("ステージ3の 台本", () => {
   it("声の 会話の 相手が content/talks.json に ある", () => {
     const ids = new Set(talksJson.talks.map((x) => x.id));
     const modes = panels.filter((b) => b.id === "talk").map((b) => b.mode);
-    expect(modes).toEqual(["morning", "chorei", "yamamoto-greet", "yamamoto-close"]);
+    expect(modes).toEqual([
+      "morning",
+      "chorei",
+      "chorei-standup",
+      "yamamoto-greet",
+      "yamamoto-close",
+    ]);
     for (const m of modes) expect(ids.has(m!)).toBe(true);
   });
 
@@ -37,7 +43,14 @@ describe("ステージ3の 台本", () => {
     expect(chatJson.channels.some((c) => c.id === "aoba-project")).toBe(true);
     const tips = new Set(tipsJson.tips.map((x) => x.id));
     const used = beats.filter((b) => b.t === "tip").map((b) => (b as { id: string }).id);
-    expect(used).toEqual(["jutaku-kaihatsu", "chorei", "chorei-standup", "aoba", "kikanai-to"]);
+    expect(used).toEqual([
+      "jutaku-kaihatsu",
+      "chorei",
+      "chorei-standup",
+      "aoba",
+      "okure-hayaku",
+      "kikanai-to",
+    ]);
     for (const id of used) expect(tips.has(id)).toBe(true);
   });
 
@@ -58,6 +71,31 @@ describe("ステージ3の 台本", () => {
     expect(talk).toBeGreaterThan(-1);
     expect(report).toBeGreaterThan(talk);
     expect(end).toBeGreaterThan(report);
+  });
+
+  it("朝礼の 報告を 声で 言うのは、書いて 合格した すぐ あと（キーが 無いときは 出ない 会話）", () => {
+    const report = beats.findIndex(
+      (b) => b.t === "panel" && b.id === "wrap-report" && b.mode === "chorei-standup",
+    );
+    const say = beats.findIndex(
+      (b) => b.t === "panel" && b.id === "talk" && b.mode === "chorei-standup",
+    );
+    const end = beats.findIndex((b) => b.t === "say" && b.text === "朝礼は ここまでです。");
+    expect(say).toBe(report + 1);
+    expect(end).toBeGreaterThan(say);
+    const talk = talksJson.talks.find((x) => x.id === "chorei-standup")!;
+    expect(talk.optional).toBe(true);
+  });
+
+  it("見積もり → おくれそうな 出来事 → 早く 伝える → 下調べ の 順", () => {
+    const at = (pred: (b: Beat) => boolean) => beats.findIndex(pred);
+    const take = at((b) => b.t === "panel" && b.id === "tickets" && b.mode === "aoba-take");
+    const tip = at((b) => b.t === "tip" && b.id === "okure-hayaku");
+    const late = at((b) => b.t === "panel" && b.id === "tickets" && b.mode === "aoba-late");
+    const research = at((b) => b.t === "panel" && b.id === "research");
+    const order = [take, tip, late, research];
+    expect(take).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((x, y) => x - y));
   });
 
   it("「聞いた こと」の メモは 質問の 時間の あとで 書く", () => {

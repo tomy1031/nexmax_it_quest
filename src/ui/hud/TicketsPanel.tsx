@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { fill, t } from "@/lib/t";
@@ -10,10 +10,11 @@ import {
   useMyIssues,
   type IssueDraft,
 } from "@/lib/tickets";
+import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
 
-type Phase = "open" | "comment" | "close" | "done";
+type Phase = "open" | "comment" | "estimate" | "close" | "done";
 type Comment = { who: string; text: string };
 type View = {
   no: number;
@@ -45,17 +46,27 @@ const LABEL_COLOR: Record<string, string> = {
  * ボタンの 字（Issues・Open・Closed・Comment・Close issue）は、本物と 同じ 英語に する（仕事で そのまま 見る 字）。
  * する こと: 自分の イシューを 開く → コメントを 自分で 書く（選択式に しない）→ 終わったら 閉じる。
  * 判定は ぼかさない（足りない ときは、足りない ことを 書き、次に 書く ことを 1つ 添える）。
+ * 見積もり（steps の "estimate"。§2-1）: 何時間 かかるかを 選び、理由を 1文で 書く。選んだ 時間は 台本の %hours% に なる。
  */
 export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () => void }) {
   const board = TICKET_BOARDS.find((b) => b.id === boardId) ?? TICKET_BOARDS[0]!;
   const nickname = useGame((s) => s.profile.nickname);
-  const vars = { nickname: nickname || t("ticket.you") };
+  const hoursVar = usePlay((s) => s.vars.hours);
+  // %hours% は 見積もりで 選んだ 時間（途中から 始めた ときは 2時間）
+  const vars = { nickname: nickname || t("ticket.you"), hours: hoursVar ?? "2" };
   const [openNo, setOpenNo] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("open");
   const [text, setText] = useState("");
   const [added, setAdded] = useState<Comment[]>([]);
   const [closed, setClosed] = useState(false);
   const [miss, setMiss] = useState(false);
+  const [hours, setHours] = useState<number | null>(null);
+  const [estMiss, setEstMiss] = useState<"long" | "reason" | null>(null);
+  // 新しい コメント（ヘンディさんの 返事）が 画面の 下に かくれない ように、見える 所まで 動かす
+  const lastRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (added.length > 0) lastRef.current?.scrollIntoView({ block: "nearest" });
+  }, [added.length]);
 
   // 学生が テストの 報告書から 作った イシュー（docs/design/09_チケットと朝礼.md §2-3）。
   // 作って いない（途中の 場面から 始めた）ときは、データの イシューの まま。
@@ -88,6 +99,10 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
   const name = (who: string) =>
     who === "me" ? vars.nickname : t(`speaker.${who}` as Parameters<typeof t>[0]);
 
+  /** 次の 段（board.steps の 順）。 */
+  const after = (p: Phase): Phase =>
+    (board.steps[board.steps.indexOf(p as (typeof board.steps)[number]) + 1] as Phase) ?? "done";
+
   const open = (no: number) => {
     playSfx("click");
     setOpenNo(no);
@@ -103,7 +118,31 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
     setMiss(false);
     setAdded([{ who: "me", text: text.trim() }, board.reply]);
     setText("");
-    setPhase(board.steps.includes("close") ? "close" : "done");
+    setPhase(after("comment"));
+  };
+  const sendEstimate = () => {
+    const est = board.estimate;
+    if (!est || hours === null) return;
+    if (hours > est.max) {
+      playSfx("click");
+      setEstMiss("long");
+      return;
+    }
+    if (!judgeTicketComment(text, est.keywords)) {
+      playSfx("click");
+      setEstMiss("reason");
+      return;
+    }
+    playSfx("ok");
+    setEstMiss(null);
+    usePlay.setState((s) => ({ vars: { ...s.vars, hours: String(hours) } }));
+    setAdded((a) => [
+      ...a,
+      { who: "me", text: `${t("ticket.estimateLine", { h: hours })} ${text.trim()}` },
+      est.reply,
+    ]);
+    setText("");
+    setPhase(after("estimate"));
   };
   const close = () => {
     playSfx("ok");
@@ -116,9 +155,11 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
       ? t("ticket.lead.open", { no: goal })
       : phase === "comment"
         ? board.comment.ask
-        : phase === "close"
-          ? t("ticket.lead.close")
-          : t("ticket.lead.done");
+        : phase === "estimate" && board.estimate
+          ? board.estimate.ask
+          : phase === "close"
+            ? t("ticket.lead.close")
+            : t("ticket.lead.done");
 
   return (
     <div
@@ -244,8 +285,13 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
               </div>
             )}
             <ol className="flex flex-col gap-3">
-              {[...issue.comments, ...(isGoal ? added : [])].map((c, n) => (
-                <li key={n} className="flex items-start gap-3" data-testid="ticket-comment-item">
+              {[...issue.comments, ...(isGoal ? added : [])].map((c, n, all) => (
+                <li
+                  key={n}
+                  ref={n === all.length - 1 ? lastRef : undefined}
+                  className="flex items-start gap-3"
+                  data-testid="ticket-comment-item"
+                >
                   {c.who === "hendy" || c.who === "me" ? (
                     <Avatar who={c.who} />
                   ) : (
@@ -306,6 +352,70 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                   disabled={text.trim().length === 0}
                   onClick={send}
                   data-testid="ticket-send"
+                >
+                  Comment
+                </button>
+              </div>
+            )}
+            {isGoal && phase === "estimate" && board.estimate && (
+              <div
+                className="flex flex-col gap-2 rounded-xl border-2 border-[#8f6626] p-3"
+                data-testid="ticket-estimate"
+              >
+                <p className="text-lg font-extrabold">
+                  ⏱️ <RubyText text={t("ticket.estimateHours")} />
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {board.estimate.hours.map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      aria-pressed={hours === h}
+                      className={`min-h-12 min-w-24 rounded-xl border-2 px-4 text-xl font-extrabold ${hours === h ? "border-[#0969da] bg-[#0969da] text-white" : "border-[#d0d7de] bg-white hover:bg-[#f6f8fa]"}`}
+                      onClick={() => {
+                        playSfx("click");
+                        setHours(h);
+                        setEstMiss(null);
+                      }}
+                      data-testid={`ticket-hours-${h}`}
+                    >
+                      <RubyText text={t("ticket.hoursUnit", { h })} />
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1 text-lg font-extrabold">
+                  ✏️ <RubyText text={t("ticket.estimateWhy")} />
+                </p>
+                <p className="text-base font-bold text-[#57606a]">
+                  <RubyText text={board.estimate.frame} />
+                </p>
+                <textarea
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  rows={2}
+                  maxLength={80}
+                  aria-label={t("ticket.write")}
+                  className="rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-2 text-xl font-bold focus:border-[#1f883d] focus:outline-none"
+                  data-testid="ticket-estimate-input"
+                />
+                {estMiss && (
+                  <p
+                    className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
+                    role="status"
+                    data-testid="ticket-estimate-miss"
+                    data-miss={estMiss}
+                  >
+                    <RubyText
+                      text={estMiss === "long" ? board.estimate.tooLong : board.estimate.miss}
+                    />
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="min-h-12 self-end rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                  disabled={hours === null || text.trim().length === 0}
+                  onClick={sendEstimate}
+                  data-testid="ticket-estimate-send"
                 >
                   Comment
                 </button>

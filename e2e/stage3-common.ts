@@ -28,6 +28,7 @@ type Play = {
   wordCheck: string[] | null;
   chapterBanner: number | null;
   memos: { id: string; text: string }[];
+  vars?: Record<string, string>;
 };
 
 export const play = (page: Page) =>
@@ -316,6 +317,8 @@ export type Stage3Log = {
   sections: string[];
   /** 山本社長への あいさつで「やり直し」が 出た */
   greetWrong: boolean;
+  /** 朝礼の 報告を 声で 言う ときに「もう一度」が 出た（docs/design/09_チケットと朝礼.md §3-2） */
+  standupRetry: boolean;
 };
 
 /**
@@ -328,7 +331,13 @@ export async function runStage3(
 ): Promise<Stage3Log> {
   const seen = new Set<string>();
   const words = newWordsLog();
-  const log: Stage3Log = { words, panels: [], sections: [], greetWrong: false };
+  const log: Stage3Log = {
+    words,
+    panels: [],
+    sections: [],
+    greetWrong: false,
+    standupRetry: false,
+  };
   let lastSection = "";
   const deadline = Date.now() + opts.minutes * 60 * 1000;
 
@@ -377,6 +386,26 @@ export async function runStage3(
           await page.getByTestId("nmchat-close").click();
           break;
         case "tickets": {
+          if (p.panel.mode === "aoba-late") {
+            // おくれそうな ときに 早く 伝える（docs/design/09_チケットと朝礼.md §2-1）。
+            // 「〜までに」を 書かずに 送る → 足りない → 書き足して 合格
+            await expect(page.getByTestId("tickets")).toBeVisible();
+            await page.getByTestId("ticket-row-21").click();
+            // 見積もりで 選んだ 2時間が、イシューの 中に 残って いる
+            await expect(page.getByTestId("ticket-detail")).toContainText("2時間");
+            await page.getByTestId("ticket-input").fill("すみません、おくれそうです。");
+            await page.getByTestId("ticket-send").click();
+            await expect(page.getByTestId("ticket-miss")).toBeVisible();
+            await page.screenshot({ path: `${SHOTS}/stage3-tickets-04-late-miss.png` });
+            await page
+              .getByTestId("ticket-input")
+              .fill("すみません、パソコンのアップデートでおくれそうです。12時までにできます。");
+            await page.getByTestId("ticket-send").click();
+            await expect(page.getByTestId("tickets")).toHaveAttribute("data-phase", "done");
+            await page.screenshot({ path: `${SHOTS}/stage3-tickets-05-late-ok.png` });
+            await page.getByTestId("ticket-done").click();
+            break;
+          }
           const take = p.panel.mode === "aoba-take";
           await expect(page.getByTestId("tickets")).toBeVisible();
           await page.getByTestId("ticket-row-21").click();
@@ -384,6 +413,35 @@ export async function runStage3(
             .getByTestId("ticket-input")
             .fill(take ? "わたしがします。" : "下調べが終わりました。新しい店はプノンペンです。");
           await page.getByTestId("ticket-send").click();
+          if (take) {
+            // 見積もり（§2-1）: 6時間は 14時の ミーティングに 間に合わない → 不正解 → 2時間と 理由を 書いて 合格
+            await expect(page.getByTestId("ticket-estimate")).toBeVisible();
+            await page.getByTestId("ticket-hours-6").click();
+            await page
+              .getByTestId("ticket-estimate-input")
+              .fill("ページが 多いので、時間が かかります。");
+            await page.getByTestId("ticket-estimate-send").click();
+            await expect(page.getByTestId("ticket-estimate-miss")).toHaveAttribute(
+              "data-miss",
+              "long",
+            );
+            await expect(page.getByTestId("ticket-estimate-miss")).toContainText("不正解");
+            await page.screenshot({ path: `${SHOTS}/stage3-tickets-01b-estimate-long.png` });
+            // 時間だけで 理由が 無い → 足りない
+            await page.getByTestId("ticket-hours-2").click();
+            await page.getByTestId("ticket-estimate-input").fill("2時間です。");
+            await page.getByTestId("ticket-estimate-send").click();
+            await expect(page.getByTestId("ticket-estimate-miss")).toHaveAttribute(
+              "data-miss",
+              "reason",
+            );
+            await page
+              .getByTestId("ticket-estimate-input")
+              .fill("ページが 3つ あるので、2時間 かかります。");
+            await page.getByTestId("ticket-estimate-send").click();
+            await expect(page.getByTestId("tickets")).toHaveAttribute("data-phase", "done");
+            expect((await play(page)).vars?.hours).toBe("2");
+          }
           if (!take) await page.getByTestId("ticket-close").click();
           await page.screenshot({
             path: `${SHOTS}/stage3-tickets-${take ? "01-take" : "02-done"}.png`,
@@ -483,16 +541,41 @@ export async function runStage3(
               ? ["おはようございます"]
               : p.panel.mode === "chorei"
                 ? ["Aobaのサイトを調べます", "今日も1日、よろしくお願いします"]
-                : p.panel.mode === "yamamoto-greet"
-                  ? [
-                      "こんにちは",
-                      "はじめまして。ネクストメイクのソクピセットと申します。よろしくお願いいたします。",
+                : p.panel.mode === "chorei-standup"
+                  ? // 朝礼の 報告を 声で（§3-2）。1回目は 昨日の 文の 所で 今日の 文を 言って しまう → もう一度
+                    [
+                      "今日はAobaのサイトを調べます",
+                      "昨日はテストでバグを見つけました",
+                      "今日はAobaのサイトを調べます",
+                      "困っていることはありません",
                     ]
-                  : ["本日はありがとうございました。会社で整理して、また、ご連絡します。"];
+                  : p.panel.mode === "yamamoto-greet"
+                    ? [
+                        "こんにちは",
+                        "はじめまして。ネクストメイクのソクピセットと申します。よろしくお願いいたします。",
+                      ]
+                    : ["本日はありがとうございました。会社で整理して、また、ご連絡します。"];
           await fakeLive(page, answers);
           await page.getByTestId("talk-start").click();
+          if (p.panel.mode === "chorei-standup") {
+            // 見本は 自分が 書いた 文（報告の 画面で 書いた 1文目）
+            await expect(page.getByTestId("talk-line")).toHaveAttribute("data-own", "true", {
+              timeout: 10000,
+            });
+            expect(await plainText(page, "talk-line")).toBe("昨日はテストでバグを見つけました。");
+          }
           for (let i = 0; i < 40; i += 1) {
             await page.waitForTimeout(500);
+            // 重い ときに 見のがさないよう、毎回 確かめる
+            if (
+              p.panel.mode === "chorei-standup" &&
+              !log.standupRetry &&
+              (await page.getByTestId("talk-retry").isVisible())
+            ) {
+              log.standupRetry = true;
+              await expect(page.getByTestId("talk-line")).toHaveAttribute("data-own", "true");
+              await page.screenshot({ path: `${SHOTS}/s2-talk-standup-retry.png` });
+            }
             // 重い ときに 見のがさないよう、毎回「やり直し」の 表示を 確かめる（1回目の「こんにちは」だけでは 足りない）
             if (
               p.panel.mode === "yamamoto-greet" &&
@@ -520,6 +603,7 @@ export async function runStage3(
             }
           }
           if (p.panel.mode === "yamamoto-greet") expect(log.greetWrong).toBe(true);
+          if (p.panel.mode === "chorei-standup") expect(log.standupRetry).toBe(true);
           await page.screenshot({ path: `${SHOTS}/s2-talk-${p.panel.mode}-done.png` });
           await page.getByTestId("talk-next").click();
           break;

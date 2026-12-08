@@ -493,6 +493,55 @@
       "closing": "よろしく お願いします。"
     },
     {
+      "id": "chorei-standup",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are leading the short morning meeting (朝礼, a stand-up) of the contract development team. The new employee %nickname% has written a three-sentence stand-up report (what they did yesterday, what they will do today, and anything that is blocking them) and will now say it aloud to the team, one sentence at a time. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. After each sentence the new employee says, react warmly in one very short sentence (for example: はい。 or 分かりました。). When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "lead": "では、%nickname%さん、報告を どうぞ。",
+          "say": "昨日は テストで バグを 見つけました。",
+          "written": { "report": "chorei-standup", "line": 0 },
+          "check": [["昨日", "きのう"]],
+          "need": 1,
+          "retry": "「昨日は」から 始めて、書いた 文を ゆっくり 言いましょう。"
+        },
+        {
+          "kind": "repeat",
+          "say": "今日は Aobaの サイトを 調べます。",
+          "written": { "report": "chorei-standup", "line": 1 },
+          "check": [["今日", "きょう"]],
+          "need": 1,
+          "retry": "「今日は」から 始めて、書いた 文を ゆっくり 言いましょう。"
+        },
+        {
+          "kind": "repeat",
+          "say": "困って いる ことは ありません。",
+          "written": { "report": "chorei-standup", "line": 2 },
+          "check": [
+            [
+              "困",
+              "こま",
+              "ありません",
+              "分かりません",
+              "わかりません",
+              "大丈夫",
+              "だいじょうぶ",
+              "教えて",
+              "おしえて",
+              "質問",
+              "しつもん"
+            ]
+          ],
+          "need": 1,
+          "retry": "困って いる ことを 言います。無い ときは「ありません。」と 言いましょう。"
+        }
+      ],
+      "closing": "ありがとう ございます。短くて いい 報告です。"
+    },
+    {
       "id": "nomikai-drink",
       "partner": "waiter",
       "voice": "Kore",

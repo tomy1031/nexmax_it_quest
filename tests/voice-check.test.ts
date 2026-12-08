@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import talksJson from "../content/talks.json";
 import { talksFile } from "../src/content/schema";
-import { looksJapanese, matchedGroups, normalizeJa, repeatOk } from "../src/lib/voice-check";
+import {
+  looksJapanese,
+  matchedGroups,
+  normalizeJa,
+  repeatOk,
+  writtenGroups,
+  writtenOk,
+} from "../src/lib/voice-check";
+import { FURIGANA } from "../src/lib/furigana-index";
 import { validateAppSettings } from "../src/lib/app-settings-rules";
 
 const talks = talksFile.parse(talksJson).talks;
@@ -63,5 +71,30 @@ describe("管理者の 設定の 決まり", () => {
     expect(validateAppSettings({ teacherName: "<b>", teacherReading: "とみなが" })).toBe(
       "teacherName",
     );
+  });
+});
+
+describe("書いた 文を 声で 言う（朝礼の 報告）", () => {
+  const must = [["昨日", "きのう"]];
+  const written = writtenGroups("昨日は テストで バグを 見つけました。", FURIGANA);
+
+  it("書いた 文から、漢字は 読みも 入れた ことばの 組を 作る", () => {
+    expect(written).toContainEqual(["昨日", "きのう"]);
+    expect(written).toContainEqual(["テスト"]);
+    expect(written).toContainEqual(["バグ"]);
+  });
+
+  it("漢字でも かなでも、書いた とおりに 言えば 合格", () => {
+    expect(writtenOk("昨日はテストでバグを見つけました", written, must)).toBe(true);
+    expect(writtenOk("きのうは てすとで ばぐを みつけました", written, must)).toBe(true);
+  });
+
+  it("一字一句 同じで なくても、半分 言えれば 合格", () => {
+    expect(writtenOk("昨日はテストをしました", written, must)).toBe(true);
+  });
+
+  it("「昨日」が 無い・ちがう 文を 言うと 不合格", () => {
+    expect(writtenOk("今日はAobaのサイトを調べます", written, must)).toBe(false);
+    expect(writtenOk("昨日は", written, must)).toBe(false);
   });
 });

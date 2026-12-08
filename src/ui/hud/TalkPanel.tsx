@@ -3,19 +3,31 @@ import { useLocation } from "wouter";
 import talksJson from "@content/talks.json";
 import type { Talk, TalkStep } from "@/content/schema";
 import { SettingsScreen } from "@/app/SettingsScreen";
-import { openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/live";
+import { liveAvailable, openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { useAppSettings } from "@/lib/app-settings";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
 import { fillFoodCheck } from "@/lib/foods";
+import { FURIGANA } from "@/lib/furigana-index";
+import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-check";
 import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
-import { looksJapanese, repeatOk } from "@/lib/voice-check";
 import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 
 const TALKS = (talksJson as unknown as { talks: Talk[] }).talks;
 const BASE = import.meta.env.BASE_URL;
+
+/**
+ * 学生が 書いた 報告の 文（repeat の written）。合格した 3文の 報告が 無い ときは null（台本の say を 見本に する）。
+ * 朝礼の 報告を 声で 言う（docs/design/09_チケットと朝礼.md §3-2）。
+ */
+function writtenLine(step: TalkStep | undefined): string | null {
+  if (!step || step.kind !== "repeat" || !step.written) return null;
+  const r = useGame.getState().wrapReports[step.written.report];
+  if (!r || r.mode !== "three") return null;
+  return r.text.split("\n")[step.written.line]?.trim() || null;
+}
 
 type Status = "idle" | "connecting" | "live" | "error" | "done";
 /** listen: 学生の 番 / talking: マイクが 開いている / judging: 聞きとり中 / partner: 相手が 質問・しめくくりを 言っている */
@@ -114,6 +126,12 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       if (step.kind === "answer") {
         const q = step.lead ? `${step.lead} ${step.ask}` : step.ask;
         partnerSays(q, "Now ask the new employee exactly this, in Japanese, then stop and wait:");
+      } else if (step.lead) {
+        // 言う 前の 一言（「では、報告を どうぞ。」）。言い おわったら 学生の 番
+        partnerSays(
+          step.lead,
+          "Now say exactly this sentence to the new employee, then stop and wait:",
+        );
       } else {
         setPhaseBoth("listen");
       }
@@ -128,7 +146,12 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     const said = heardRef.current;
     if (step.kind === "repeat") {
       const groups = fillFoodCheck(step.check, varsRef.current);
-      if (repeatOk(said, groups, Math.min(step.need, groups.length))) {
+      const own = writtenLine(step);
+      // 自分で 書いた 文が 見本の ときは、check は「必ず 入る ことば」。書いた 文の ことばは 半分で よい
+      const ok = own
+        ? writtenOk(said, writtenGroups(own, FURIGANA), groups)
+        : repeatOk(said, groups, Math.min(step.need, groups.length));
+      if (ok) {
         setResult("ok");
         playSfx("ok");
         goStep(stepRef.current + 1);
@@ -274,8 +297,18 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     [],
   );
 
-  if (!talk) return null;
+  // キーが 無い ときは 出さない 会話（optional）は、すぐ 先へ 進む（書く 形だけで 進める）
+  const skip = Boolean(talk?.optional) && !liveAvailable(useSettings.getState().geminiKey);
+  const skipped = useRef(false);
+  useEffect(() => {
+    if (!skip || skipped.current) return;
+    skipped.current = true;
+    onDone();
+  }, [skip, onDone]);
+
+  if (!talk || skip) return null;
   const step: TalkStep | undefined = talk.steps[stepIndex];
+  const own = writtenLine(step);
   const face =
     talk.partner === "hendy" || talk.partner === "yamamoto"
       ? `${BASE}img/people/${talk.partner}.webp`
@@ -336,9 +369,15 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 <p
                   className="text-ink text-2xl leading-[2.3] font-extrabold"
                   data-testid="talk-line"
+                  data-own={own ? "true" : "false"}
                 >
-                  <RubyText text={fill(step.say, vars)} />
+                  <RubyText text={own ?? fill(step.say, vars)} />
                 </p>
+                {own && (
+                  <p className="text-cocoa text-sm font-bold" data-testid="talk-own">
+                    <RubyText text={t("talk.ownLine")} />
+                  </p>
+                )}
               </>
             ) : (
               <div className="flex flex-wrap items-center gap-3">

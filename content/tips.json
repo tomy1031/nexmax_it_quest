@@ -272,6 +272,15 @@
       "pose": "hello"
     },
     {
+      "id": "okure-hayaku",
+      "title": "おくれそうな ときは、早く 言う",
+      "text": "前の 会社で、田中さんは 仕事が おくれる ことを だれにも 言いませんでした。",
+      "more": "チームは 納期の すぐ 前に 知って、とても 困りました。早く 言えば、ほかの 人が 助けて くれます。これが「報連相」です。",
+      "en": "At another company, Tanaka did not tell anyone that his work was late. The team found out the day before the deadline and was in big trouble. If you tell early, others can help. This is ho-ren-so (report, inform, consult).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "chorei-standup",
       "title": "朝礼の 報告は 短く",
       "text": "昨日 した こと、今日 する こと、困って いる ことを 話します。",
