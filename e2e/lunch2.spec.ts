@@ -212,7 +212,10 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
         await page.getByTestId("why-open-okane-zara").click();
         await expect(page.getByTestId("why")).toBeVisible();
         await page.getByTestId("why-close").click();
+        // 「とじる」は、ずかん → 一覧 → 閉じる の 順（2回 押す）
         await page.getByTestId("menu-close").click();
+        await page.getByTestId("menu-close").click();
+        await expect(page.getByTestId("menu")).toHaveCount(0);
         await quest(page, "emit", "click:sample-ramen");
         await expect(page.getByTestId("sample-name")).toContainText("ラーメン");
         await page.waitForTimeout(600);
