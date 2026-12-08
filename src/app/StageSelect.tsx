@@ -338,6 +338,16 @@ export function StageSelect() {
                       locked: !stage3Open,
                       isNew: stage3New,
                     },
+                    {
+                      id: "kaerimichi",
+                      label: <RubyText text={t("select.tabKaerimichi")} />,
+                      icon: "🌙",
+                      roof: "#2b3a67",
+                      wall: "#e3e8f5",
+                      cleared: Boolean(progressHome?.cleared),
+                      locked: !homeOpen,
+                      isNew: homeNew,
+                    },
                   ],
                 },
                 {
@@ -364,16 +374,6 @@ export function StageSelect() {
                       locked: !nomikaiOpen,
                       isNew: nomikaiNew,
                       adv: { cleared: nomikaiAdvCleared },
-                    },
-                    {
-                      id: "kaerimichi",
-                      label: <RubyText text={t("select.tabKaerimichi")} />,
-                      icon: "🌙",
-                      roof: "#2b3a67",
-                      wall: "#e3e8f5",
-                      cleared: Boolean(progressHome?.cleared),
-                      locked: !homeOpen,
-                      isNew: homeNew,
                     },
                     {
                       id: "life2",
