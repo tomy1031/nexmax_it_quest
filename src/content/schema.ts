@@ -213,10 +213,10 @@ export const section = z.object({
   /** 場面の始めに、持っていないといけない物（途中から始めたときに補う）。 */
   requires: z.array(z.string()).optional(),
   /**
-   * この場面の「ことば」（content/words.json の id。多くて 4つ）。
+   * この場面の「ことば」（content/words.json の id。多くて 5つ）。
    * 場面の 始めに 絵つきで 予告し、場面の 終わりに「ことば チェック」で 確かめる（docs/design/04_ことばと読む補助.md）。
    */
-  words: z.array(z.string()).min(1).max(4).optional(),
+  words: z.array(z.string()).min(1).max(5).optional(),
   beats: z.array(beat).min(1),
 });
 export type Section = z.infer<typeof section>;
@@ -257,7 +257,7 @@ export type Tip = z.infer<typeof tip>;
 // ── ことばの 助け（content/words.json。docs/design/04_ことばと読む補助.md） ──
 
 /**
- * 文の 中の ことばを 押すと 出る 助け。1段ずつ 出す（読み方 → 絵 → やさしい 日本語 → 英語）。
+ * 文の 中の ことばを 押すと 出る 助け。1回 押すと、絵・読み方・やさしい 日本語・英語が 全部 出る。
  * 文の 全訳は 出さない（tomy さんの 改善点まとめ 2026-12-07）。
  */
 export const wordEntry = z.object({
@@ -266,8 +266,13 @@ export const wordEntry = z.object({
   word: learnerText,
   /** ほかの 形（活用した 形。「光る」の「光って」など）。 */
   forms: z.array(learnerText).optional(),
-  /** 絵（絵文字 1つ）。 */
+  /** 絵（絵文字 1つ）。ことばの 絵（img）が 無い ときに 出す。 */
   icon: z.string().min(1),
+  /** ことばの 絵（public/img/words/ の 中の ファイル名。Codex で 作る。docs/codex/word_pictures.md）。 */
+  img: z
+    .string()
+    .regex(/^[a-z0-9-]+\.webp$/)
+    .optional(),
   /** やさしい 日本語の 言いかえ（N5 の ことばで 1文）。 */
   easy: learnerText,
   en: z.string().min(1),

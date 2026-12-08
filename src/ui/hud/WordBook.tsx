@@ -2,9 +2,9 @@ import { useState } from "react";
 import type { WordEntry } from "@/content/schema";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
-import { WORD_RUNGS, wordById } from "@/lib/words";
+import { wordById } from "@/lib/words";
 import { RubyText } from "@/ui/RubyText";
-import { WordHints } from "@/ui/hud/WordCard";
+import { KnowButtons, WordHints, WordPicture } from "@/ui/hud/WordCard";
 
 const KIND_LABEL: Record<WordEntry["kind"], UiKey> = {
   life: "words.kindLife",
@@ -20,11 +20,11 @@ const KIND_TONE: Record<WordEntry["kind"], string> = {
 /**
  * ことばノート（メニューから 開く。docs/design/04_ことばと読む補助.md §4）。
  * 押して 調べた ことば・予告や チェックで 出た ことばが 自動で 入る。新しい 順。
- * 1つ 押すと、助けを 全部の 段まで 見られる。
+ * 1つ 押すと、絵と 意味が 出て、「知って いる」「知らない」を 付けなおせる。
  */
 export function WordBook() {
   const notes = useGame((s) => s.words);
-  const [filter, setFilter] = useState<"all" | "todo">("all");
+  const [filter, setFilter] = useState<"all" | "unknown" | "todo">("all");
   const [open, setOpen] = useState<string | null>(null);
 
   const list = Object.entries(notes)
@@ -32,7 +32,12 @@ export function WordBook() {
     .filter((x): x is { word: WordEntry; note: (typeof notes)[string] } => Boolean(x.word))
     .sort((a, b) => b.note.at.localeCompare(a.note.at));
   const star = list.filter((x) => x.note.ok).length;
-  const shown = filter === "todo" ? list.filter((x) => !x.note.ok) : list;
+  const shown =
+    filter === "todo"
+      ? list.filter((x) => !x.note.ok)
+      : filter === "unknown"
+        ? list.filter((x) => x.note.know === false)
+        : list;
   const opened = open ? list.find((x) => x.word.id === open) : undefined;
 
   // 1つ 開いて いる ときは、その ことばの 助けを 全部 出す（もどると 一覧）
@@ -44,7 +49,14 @@ export function WordBook() {
           data-testid="wordbook-card"
           data-word={opened.word.id}
         >
-          <WordHints word={opened.word} level={WORD_RUNGS} ok={opened.note.ok} />
+          <WordHints word={opened.word} ok={opened.note.ok} />
+          <KnowButtons
+            know={opened.note.know}
+            onMark={(know) => {
+              useGame.getState().markWord(opened.word.id, know);
+              setOpen(null);
+            }}
+          />
           <div className="flex justify-center">
             <button
               type="button"
@@ -77,6 +89,12 @@ export function WordBook() {
             testid="wordbook-filter-all"
           />
           <Chip
+            active={filter === "unknown"}
+            onClick={() => setFilter("unknown")}
+            label={t("words.filterUnknown")}
+            testid="wordbook-filter-unknown"
+          />
+          <Chip
             active={filter === "todo"}
             onClick={() => setFilter("todo")}
             label={t("words.filterTodo")}
@@ -99,9 +117,7 @@ export function WordBook() {
                 onClick={() => setOpen(word.id)}
                 data-testid={`wordbook-row-${word.id}`}
               >
-                <span className="text-3xl leading-none" aria-hidden>
-                  {word.icon}
-                </span>
+                <WordPicture word={word} size="sm" />
                 <span className="min-w-0 flex-1 text-2xl leading-[1.9] font-extrabold">
                   <RubyText text={word.word} />
                 </span>
@@ -110,6 +126,11 @@ export function WordBook() {
                 >
                   <RubyText text={t(KIND_LABEL[word.kind])} />
                 </span>
+                {note.know !== undefined && (
+                  <span className="shrink-0 text-xl" data-testid={`wordbook-know-${word.id}`}>
+                    {note.know ? "😀" : "🤔"}
+                  </span>
+                )}
                 <span
                   className={`w-6 shrink-0 text-center text-xl ${note.ok ? "text-[#c47a14]" : "text-transparent"}`}
                   aria-hidden={!note.ok}

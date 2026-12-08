@@ -3,8 +3,8 @@ import { mkdirSync } from "node:fs";
 
 /**
  * ことばの 助け（docs/design/04_ことばと読む補助.md §3・§4）。
- * セリフの 中の 点線の ことばを 押す → カードが 出る（セリフは 進まない）→「もっと ヒント」で 1段ずつ
- * → とじる → メニューの ことばノートに 入って いる。
+ * セリフの 中の 点線の ことばを 押す → カードが 出る（セリフは 進まない・絵と 意味が 全部 出る）
+ * →「知らない」を 押す → メニューの ことばノートに 入って いる。
  */
 
 const SHOTS = "e2e-screens";
@@ -24,7 +24,7 @@ const quest = (page: Page, fn: string) =>
     fn,
   );
 
-test("ことばを 押すと 助けが 1段ずつ 出て、ことばノートに 入る", async ({ page }) => {
+test("ことばを 押すと 絵と 意味が 出て、ことばノートに 入る", async ({ page }) => {
   test.setTimeout(3 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -68,23 +68,19 @@ test("ことばを 押すと 助けが 1段ずつ 出て、ことばノートに
   const card = page.getByTestId("word-card");
   await expect(card).toBeVisible();
   await expect(card).toHaveAttribute("data-word", wordId!);
-  await expect(page.getByTestId("word-rung-1")).toBeVisible();
-  await expect(page.getByTestId("word-rung-2")).toHaveCount(0);
+  // 1回 押すだけで、読み方・やさしい 日本語・英語が 全部 出る
+  await expect(page.getByTestId("word-reading")).toBeVisible();
+  await expect(page.getByTestId("word-easy")).toBeVisible();
+  await expect(page.getByTestId("word-en")).toBeVisible();
   // セリフは 進んで いない・案内は 消えた
   expect((await play(page)).line?.text).toBe(lineBefore);
   await expect(page.getByTestId("word-help")).toHaveCount(0);
 
-  for (const n of [2, 3, 4]) {
-    await page.getByTestId("word-card-more").click();
-    await expect(page.getByTestId(`word-rung-${n}`)).toBeVisible();
-    if (n < 4) await expect(page.getByTestId(`word-rung-${n + 1}`)).toHaveCount(0);
-  }
-  await expect(page.getByTestId("word-card-more")).toHaveCount(0);
-  await expect(page.getByTestId("word-card-last")).toBeVisible();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/words-card.png` });
 
-  await page.getByTestId("word-card-close").click();
+  // 「知らない」を 押すと、印が 付いて 閉じる
+  await page.getByTestId("word-card-dontknow").click();
   await expect(card).toHaveCount(0);
   expect((await play(page)).line?.text).toBe(lineBefore);
 
@@ -98,13 +94,13 @@ test("ことばを 押すと 助けが 1段ずつ 出て、ことばノートに
   await page.screenshot({ path: `${SHOTS}/words-book.png` });
   await row.click();
   await expect(page.getByTestId("wordbook-card")).toBeVisible();
-  await expect(page.getByTestId("wordbook-card").getByTestId("word-rung-4")).toBeVisible();
+  await expect(page.getByTestId("wordbook-card").getByTestId("word-en")).toBeVisible();
 
   const saved = await page.evaluate(
     (id) => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.words[id!],
     wordId,
   );
-  expect(saved).toMatchObject({ level: 4, taps: 1 });
+  expect(saved).toMatchObject({ level: 4, taps: 1, know: false });
 
   expect(errors).toEqual([]);
 });

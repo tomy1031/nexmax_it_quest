@@ -229,8 +229,13 @@ export interface WrapReport {
  * 押して 調べた ことばが 自動で 入る。ヒントを 見ても 点は 引かない（数えるだけ）。
  */
 export interface WordNote {
-  /** 見た 助けの、いちばん 深い 段（1 読み方・2 絵・3 やさしい 日本語・4 英語）。 */
+  /**
+   * つまずきの 目安（先生の 画面の「つまずいた 言葉」に 使う。DB の 形は 前と 同じ）。
+   * 0 予告で 見ただけ・1 カードを 開いた・4「知らない」を 押した。
+   */
   level: number;
+  /** 自分で 押した 印（true 知って いる・false 知らない）。押して いなければ 無し。 */
+  know?: boolean;
   /** 押した 回数。 */
   taps: number;
   /** ことば チェックで 正解した（★）。 */
@@ -279,8 +284,8 @@ interface GameState extends PersistedState {
   setPassStart: (date: string) => void;
   /** ことばを 押して 調べた（level は 見た 段）。ことばノートに 入る。 */
   meetWord: (id: string, level: number) => void;
-  /** 助けの 次の 段を 見た（いちばん 深い 段だけ 上げる。押した 回数は 増やさない）。 */
-  seeWordLevel: (id: string, level: number) => void;
+  /** カードの「知って いる」「知らない」を 押した（押した 回数は 増やさない）。 */
+  markWord: (id: string, know: boolean) => void;
   /** ことば チェックで 正解した（★を 付ける）。 */
   passWord: (id: string) => void;
   /** 予告で 見た・チェックで 出た ことばを、ことばノートに 入れる（押した 回数は 増やさない）。 */
@@ -315,7 +320,7 @@ export const useGame = create<GameState>()(
             },
           };
         }),
-      seeWordLevel: (id, level) =>
+      markWord: (id, know) =>
         set((s) => {
           const old = s.words[id];
           return {
@@ -323,8 +328,9 @@ export const useGame = create<GameState>()(
               ...s.words,
               [id]: {
                 ...old,
-                level: Math.max(old?.level ?? 0, level),
+                level: know ? (old?.level ?? 1) : 4,
                 taps: old?.taps ?? 0,
+                know,
                 at: new Date().toISOString(),
               },
             },

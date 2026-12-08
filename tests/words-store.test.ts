@@ -14,12 +14,14 @@ describe("ことばノートの 記録", () => {
     expect(note("renraku")).toMatchObject({ level: 3, taps: 3 });
   });
 
-  it("seeWordLevel は 段だけ 上げて、押した 回数は 増やさない", () => {
+  it("markWord は 印を 付け、「知らない」は つまずきの 目安を 4 に する（回数は 増やさない）", () => {
     useGame.getState().meetWord("seki", 1);
-    useGame.getState().seeWordLevel("seki", 2);
-    useGame.getState().seeWordLevel("seki", 4);
-    useGame.getState().seeWordLevel("seki", 3);
-    expect(note("seki")).toMatchObject({ level: 4, taps: 1 });
+    useGame.getState().markWord("seki", true);
+    expect(note("seki")).toMatchObject({ level: 1, taps: 1, know: true });
+    useGame.getState().markWord("seki", false);
+    expect(note("seki")).toMatchObject({ level: 4, taps: 1, know: false });
+    useGame.getState().markWord("seki", true);
+    expect(note("seki")).toMatchObject({ level: 4, taps: 1, know: true });
   });
 
   it("noteWord は 無い ときだけ 入れ、ある 記録は 変えない", () => {
@@ -41,7 +43,7 @@ describe("ことばノートの 記録", () => {
   it("★の 付いた ことばを もう一度 押しても ★は 消えない", () => {
     useGame.getState().passWord("uketsuke");
     useGame.getState().meetWord("uketsuke", 1);
-    useGame.getState().seeWordLevel("uketsuke", 2);
-    expect(note("uketsuke")).toMatchObject({ ok: true, level: 2, taps: 1 });
+    useGame.getState().markWord("uketsuke", false);
+    expect(note("uketsuke")).toMatchObject({ ok: true, level: 4, taps: 1, know: false });
   });
 });
