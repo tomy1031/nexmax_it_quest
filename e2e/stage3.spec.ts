@@ -322,7 +322,7 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
   const words = newWordsLog();
   let lastSection = "";
   let greetWrong = false;
-  const deadline = Date.now() + 10 * 60 * 1000;
+  const deadline = Date.now() + 16 * 60 * 1000; // チケット・下調べ・朝礼を 足して 10分を こえた（CI で 時間切れ）
 
   while (Date.now() < deadline) {
     const p = await play(page);
