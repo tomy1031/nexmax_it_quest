@@ -42,6 +42,8 @@ export const speakerId = z.enum([
   "phone",
   "yamamoto",
   "waiter",
+  /** 部長（名前の 無い 上司。飲み会の 上級）。 */
+  "boss",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 

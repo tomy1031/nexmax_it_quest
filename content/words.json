@@ -1257,6 +1257,80 @@
       "kind": "life"
     },
     {
+      "id": "bucho",
+      "word": "部長",
+      "icon": "👔",
+      "easy": "会社で、上の 人です。チームの 上の 人です。",
+      "en": "department manager",
+      "kind": "work"
+    },
+    {
+      "id": "oshaku",
+      "word": "お酌",
+      "icon": "🍶",
+      "easy": "ほかの 人の グラスに 飲み物を 入れる ことです。",
+      "en": "pouring a drink for someone",
+      "kind": "life"
+    },
+    {
+      "id": "tsugu",
+      "word": "注ぐ",
+      "forms": ["注ぎ"],
+      "icon": "🫗",
+      "easy": "グラスに 飲み物を 入れる ことです。",
+      "en": "to pour",
+      "kind": "life"
+    },
+    {
+      "id": "ryote",
+      "word": "両手",
+      "icon": "🙌",
+      "easy": "右の 手と 左の 手、2つの 手です。",
+      "en": "both hands",
+      "kind": "life"
+    },
+    {
+      "id": "last-order",
+      "word": "ラストオーダー",
+      "icon": "⏰",
+      "easy": "店が 閉まる 前の、最後の 注文です。",
+      "en": "last order",
+      "kind": "life"
+    },
+    {
+      "id": "heiten",
+      "word": "閉店",
+      "icon": "🔒",
+      "easy": "店が 閉まる ことです。",
+      "en": "closing (of a shop)",
+      "kind": "life"
+    },
+    {
+      "id": "denpyo",
+      "word": "伝票",
+      "icon": "🧾",
+      "easy": "食べた 物と 合計の お金が 書いて ある 紙です。",
+      "en": "the bill (check)",
+      "kind": "life"
+    },
+    {
+      "id": "kanji-host",
+      "word": "幹事",
+      "icon": "📋",
+      "easy": "飲み会の 店を 予約して、お金を 集める 人です。",
+      "en": "organizer of a party",
+      "kind": "life"
+    },
+    {
+      "id": "otsukaresama",
+      "word": "お疲れさまでした",
+      "forms": ["お疲れさまです"],
+      "icon": "🙇",
+      "easy": "仕事や 会の 終わりに 言う あいさつです。",
+      "en": "thank you for your hard work (said at the end)",
+      "kind": "work"
+    },
+    {
       "id": "konbini",
       "word": "コンビニ",
       "icon": "🏪",
