@@ -5,6 +5,7 @@
       "id": "nyushashiki",
       "word": "入社式",
       "icon": "🎉",
+      "img": "nyushashiki.webp",
       "easy": "新しい 人が 会社に 入る 日の 会です。",
       "en": "company entrance ceremony",
       "kind": "work"
@@ -21,6 +22,7 @@
       "id": "teikiken",
       "word": "定期券",
       "icon": "🎫",
+      "img": "teikiken.webp",
       "easy": "同じ 駅の 間を、何回も 乗れる カードです。",
       "en": "commuter pass",
       "kind": "life"
@@ -29,6 +31,7 @@
       "id": "kaisatsu",
       "word": "改札",
       "icon": "🚪",
+      "img": "kaisatsu.webp",
       "easy": "駅の 入口です。カードを タッチして 入ります。",
       "en": "ticket gate",
       "kind": "life"
@@ -37,6 +40,7 @@
       "id": "kenbaiki",
       "word": "券売機",
       "icon": "🏧",
+      "img": "kenbaiki.webp",
       "easy": "きっぷや 定期券を 買う ところです。",
       "en": "ticket machine",
       "kind": "life"
@@ -45,6 +49,7 @@
       "id": "homen",
       "word": "方面",
       "icon": "➡️",
+      "img": "homen.webp",
       "easy": "電車が 行く ほうです。",
       "en": "direction (bound for ...)",
       "kind": "life"
@@ -53,6 +58,7 @@
       "id": "norikae",
       "word": "乗りかえ",
       "icon": "🔁",
+      "img": "norikae.webp",
       "easy": "電車を 降りて、べつの 電車に 乗る ことです。",
       "en": "transfer (change trains)",
       "kind": "life"
@@ -61,6 +67,7 @@
       "id": "bansen",
       "word": "番線",
       "icon": "🔢",
+      "img": "bansen.webp",
       "easy": "ホームの 番号です。",
       "en": "track / platform number",
       "kind": "life"
@@ -69,6 +76,7 @@
       "id": "oshibotan",
       "word": "押しボタン",
       "icon": "🔴",
+      "img": "oshibotan.webp",
       "easy": "手で 押す ボタンです。",
       "en": "push button",
       "kind": "life"
@@ -93,6 +101,7 @@
       "id": "shingo",
       "word": "信号",
       "icon": "🚦",
+      "img": "shingo.webp",
       "easy": "道に ある、赤と 青の ライトです。",
       "en": "traffic light",
       "kind": "life"
@@ -101,6 +110,7 @@
       "id": "odanhodo",
       "word": "横断歩道",
       "icon": "🚸",
+      "img": "odanhodo.webp",
       "easy": "人が 道を わたる ところです。",
       "en": "pedestrian crossing",
       "kind": "life"
@@ -125,6 +135,7 @@
       "id": "rosenzu",
       "word": "路線図",
       "icon": "🗺️",
+      "img": "rosenzu.webp",
       "easy": "電車の 線と 駅の 地図です。",
       "en": "route map",
       "kind": "life"
@@ -165,6 +176,7 @@
       "id": "charge",
       "word": "チャージ",
       "icon": "💴",
+      "img": "charge.webp",
       "easy": "カードに お金を 入れる ことです。",
       "en": "top up (add money to the card)",
       "kind": "life"
@@ -173,6 +185,7 @@
       "id": "touch",
       "word": "タッチ",
       "icon": "👆",
+      "img": "touch.webp",
       "easy": "カードを かるく つける ことです。",
       "en": "tap (the card)",
       "kind": "life"
@@ -237,6 +250,7 @@
       "id": "hantai",
       "word": "反対",
       "icon": "🔄",
+      "img": "hantai.webp",
       "easy": "ぎゃくの ほうです。",
       "en": "opposite",
       "kind": "life"
@@ -324,6 +338,7 @@
       "id": "renraku",
       "word": "連絡",
       "icon": "📩",
+      "img": "renraku.webp",
       "easy": "電話や チャットで 知らせる ことです。",
       "en": "contact / let someone know",
       "kind": "work"
@@ -332,6 +347,7 @@
       "id": "sodan",
       "word": "相談",
       "icon": "💬",
+      "img": "sodan.webp",
       "easy": "こまった とき、人に 聞いて 話す ことです。",
       "en": "ask for advice / consult",
       "kind": "work"
@@ -372,6 +388,7 @@
       "id": "uketsuke",
       "word": "受付",
       "icon": "🛎️",
+      "img": "uketsuke.webp",
       "easy": "ビルに 入って、はじめに 話す ところです。",
       "en": "reception desk",
       "kind": "work"
@@ -380,6 +397,7 @@
       "id": "kaijo",
       "word": "会場",
       "icon": "🏛️",
+      "img": "kaijo.webp",
       "easy": "式や イベントを する ところです。",
       "en": "venue (place for an event)",
       "kind": "work"
@@ -388,6 +406,7 @@
       "id": "seki",
       "word": "席",
       "icon": "🪑",
+      "img": "seki.webp",
       "easy": "すわる ところです。",
       "en": "seat",
       "kind": "work"
@@ -420,6 +439,7 @@
       "id": "aisatsu",
       "word": "あいさつ",
       "icon": "👋",
+      "img": "aisatsu.webp",
       "easy": "「おはようございます」などを 言う ことです。",
       "en": "greeting",
       "kind": "work"
@@ -428,6 +448,7 @@
       "id": "ojigi",
       "word": "おじぎ",
       "icon": "🙇",
+      "img": "ojigi.webp",
       "easy": "頭を 下げて する あいさつです。",
       "en": "bow",
       "kind": "work"
@@ -470,6 +491,7 @@
       "id": "oshirase",
       "word": "お知らせ",
       "icon": "📢",
+      "img": "oshirase.webp",
       "easy": "みんなに 知らせる ことを 書いた ものです。",
       "en": "notice / announcement",
       "kind": "work"

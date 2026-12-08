@@ -375,6 +375,11 @@ for (const [path, data] of parsed) {
       );
   }
   if (wordIds.size !== wordList.length) errors.push("content/words.json: id が 重なって いる");
+  // ことばの 絵（img）は、public/img/words/ に ファイルが ある こと
+  for (const w of wordList) {
+    if (w.img && !existsSync(`public/img/words/${w.img}`))
+      errors.push(`content/words.json: 「${w.word}」の 絵 public/img/words/${w.img} が 無い`);
+  }
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
     .filter((x) => !x.where.startsWith("content/words.json"))
