@@ -199,8 +199,17 @@ const BUG_TASKS_SKIP = new Set([
 }
 
 // ── 章の おわりの 報告（content/reports.json。docs/design/06_報告と復習.md） ──
-// context（AI に わたす 英語）と keywords（決まりの 判定の ことば）は 学生が 読まない。label は 学生が 読む。
-const REPORTS_SKIP = new Set(["$comment", "id", "who", "memo", "context", "keywords", "need"]);
+// context・check（AI に わたす 英語）と keywords（決まりの 判定の ことば）は 学生が 読まない。label は 学生が 読む。
+const REPORTS_SKIP = new Set([
+  "$comment",
+  "id",
+  "who",
+  "memo",
+  "context",
+  "keywords",
+  "need",
+  "check",
+]);
 const reportIds = new Set<string>();
 {
   const path = "content/reports.json";

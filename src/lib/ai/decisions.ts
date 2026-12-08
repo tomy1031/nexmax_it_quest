@@ -431,6 +431,12 @@ export function fallbackJudgeBugReport(params: BugReportJudgeInput): BugReportJu
 
 // ── 3. 章の おわりの 報告（3文）の 判定（Gemini Decision 1） ─────────────
 
+const WRAP_DEFAULT_CHECK: Record<WrapItemId, string> = {
+  result: "Does the [result] sentence say what the learner did or found out (the conclusion)?",
+  reason: "Does the [reason] sentence give a reason (why)?",
+  next: "Does the [next] sentence say what will be done next?",
+};
+
 /**
  * 3文の 報告（結論・理由・次に する こと）と ていねいさを 1回で 見る。
  * キーが 無い・失敗した ときは 決まりの 判定（judgeWrapRule）に 切りかえる。
@@ -456,6 +462,9 @@ export async function judgeWrapReport(
     ),
   ].join("\n");
 
+  // 項目ごとの 問い。報告の データに check が あれば それを 使う（朝礼の 報告: 昨日・今日・困って いる こと）
+  const ask = (id: WrapItemId) =>
+    report.three.find((item) => item.id === id)?.check ?? WRAP_DEFAULT_CHECK[id];
   const levels = {
     missing: "Not written, or does not say this at all.",
     partial: "Written, but vague or too thin to understand.",
@@ -468,18 +477,17 @@ export async function judgeWrapReport(
       {
         result: {
           type: "choice",
-          instructions:
-            "Does the [result] sentence say what the learner did or found out (the conclusion)?",
+          instructions: ask("result"),
           criteria: levels,
         },
         reason: {
           type: "choice",
-          instructions: "Does the [reason] sentence give a reason (why)?",
+          instructions: ask("reason"),
           criteria: levels,
         },
         next: {
           type: "choice",
-          instructions: "Does the [next] sentence say what will be done next?",
+          instructions: ask("next"),
           criteria: levels,
         },
         polite: {

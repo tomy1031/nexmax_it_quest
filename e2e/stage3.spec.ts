@@ -500,6 +500,43 @@ test("ステージ3を チーム（2人）で 最初から 修了証まで 通�
           break;
         }
         case "wrap-report": {
+          if (p.panel.mode === "chorei-standup") {
+            // 朝礼の 報告（docs/design/09_チケットと朝礼.md §3）: 選ぶ 画面は 出ず、3つの 欄から 始まる。
+            // 困って いる ことを 書かずに 送る → 不合格（✕）→ 書き足して 合格（キーが 無いので きまり）
+            await expect(page.getByTestId("wrap-report")).toBeVisible();
+            await expect(page.getByTestId("wrap-choose-one")).toHaveCount(0);
+            await expect(page.getByTestId("wrap-reselect")).toHaveCount(0);
+            // ふりがなが 間に 入るので、漢字の ない 所で 確かめる
+            await expect(page.getByTestId("wrap-report")).toContainText("いる ことは ありますか");
+            await expect(page.getByTestId("wrap-three-input-next")).toBeVisible();
+            await page.waitForTimeout(400);
+            await page.screenshot({ path: `${SHOTS}/s2-chorei-report-1-write.png` });
+            await page
+              .getByTestId("wrap-three-input-result")
+              .fill("昨日は テストで バグを 見つけました。");
+            await page
+              .getByTestId("wrap-three-input-reason")
+              .fill("今日は Aobaの サイトを 調べます。");
+            await page.getByTestId("wrap-send").click();
+            await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "false");
+            await expect(page.getByTestId("wrap-verdict")).toContainText("不合格");
+            await expect(page.getByTestId("wrap-item-next")).toHaveAttribute(
+              "data-status",
+              "missing",
+            );
+            await expect(page.getByTestId("wrap-item-result")).toHaveAttribute("data-status", "ok");
+            await page.waitForTimeout(300);
+            await page.screenshot({ path: `${SHOTS}/s2-chorei-report-2-fail.png` });
+            await page.getByTestId("wrap-three-input-next").fill("困って いる ことは ありません。");
+            await page.getByTestId("wrap-send").click();
+            await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
+            await expect(page.getByTestId("wrap-reply")).toContainText("下調べ");
+            await expect(page.getByTestId("wrap-try-three")).toHaveCount(0);
+            await page.waitForTimeout(300);
+            await page.screenshot({ path: `${SHOTS}/s2-chorei-report-3-pass.png` });
+            await page.getByTestId("wrap-next").click();
+            break;
+          }
           // 章の おわりの 報告: 1文で 報告する（メモも 同じ 画面に 出る）
           await expect(page.getByTestId("wrap-report")).toBeVisible();
           await expect(page.getByTestId("wrap-report")).toContainText("給料");

@@ -649,7 +649,10 @@ export type Talk = z.infer<typeof talk>;
 
 // ── 章の おわりの 報告（docs/design/06_報告と復習.md） ──
 
-/** 3文の 報告の 項目（結論・理由・次に する こと）。 */
+/**
+ * 3文の 報告の 項目（結論・理由・次に する こと）。
+ * id は 欄の 場所の 名前（1つ目・2つ目・3つ目）。朝礼の 報告では 昨日・今日・困って いる こと に 使い回す。
+ */
 export const wrapItem = z.object({
   id: z.enum(["result", "reason", "next"]),
   label: learnerText,
@@ -658,6 +661,8 @@ export const wrapItem = z.object({
   frame: learnerText,
   /** 決まりで 見る ときの ことば（どれか 1つ 入って いれば ○）。 */
   keywords: z.array(z.string().min(1)).min(1),
+  /** AI に たずねる こと（英語。学生は 読まない）。無ければ 結論・理由・次に する こと の 問い。 */
+  check: z.string().min(1).optional(),
 });
 export type WrapItem = z.infer<typeof wrapItem>;
 
@@ -671,18 +676,21 @@ export const wrapReport = z.object({
   memo: z.string().optional(),
   /** AI に わたす 場面の 説明（英語。学生は 読まない）。 */
   context: z.string().min(1),
-  one: z.object({
-    help: learnerText,
-    frame: learnerText,
-    /** 組ごとに、どれか 1つの ことばが 入って いれば その 組は 合う。 */
-    keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
-    /** 合う 組が いくつ 要るか。 */
-    need: z.number().int().min(1),
-    miss: learnerText,
-  }),
+  /** 1文の 報告。無い 報告（朝礼の 報告）は、選ぶ 画面を 出さずに 3つの 欄から 始める。 */
+  one: z
+    .object({
+      help: learnerText,
+      frame: learnerText,
+      /** 組ごとに、どれか 1つの ことばが 入って いれば その 組は 合う。 */
+      keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
+      /** 合う 組が いくつ 要るか。 */
+      need: z.number().int().min(1),
+      miss: learnerText,
+    })
+    .optional(),
   three: z.tuple([wrapItem, wrapItem, wrapItem]),
   reply: z.object({
-    one: z.array(learnerText).min(1),
+    one: z.array(learnerText).min(1).optional(),
     three: z.array(learnerText).min(1),
   }),
 });
