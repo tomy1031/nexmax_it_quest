@@ -226,6 +226,18 @@
           "id": "tenin-yobu"
         },
         {
+          "t": "objective",
+          "text": "手を あげて、店員さんを 呼ぼう",
+          "hints": ["下の「手を あげる」の ボタンを 押しましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "emote:raise"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
           "t": "panel",
           "id": "talk",
           "mode": "lunch-call"

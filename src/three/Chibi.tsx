@@ -15,6 +15,8 @@ export type ChibiMotion =
   | "walk"
   | "run"
   | "sitting"
+  /** いすに 座った まま 右手を あげる（食堂で 店員を 呼ぶ）。 */
+  | "sit-raise"
   | "talking"
   | "agree"
   | "bow"
@@ -150,6 +152,14 @@ export function Chibi({
         lRx = -1.45;
         aLx = -0.5;
         aRx = -0.5;
+        break;
+      case "sit-raise":
+        lLx = -1.45;
+        lRx = -1.45;
+        aLx = -0.5;
+        aR = -2.35 + Math.sin(tt * 3) * 0.05;
+        aRx = -0.45;
+        headPitch = -0.08;
         break;
       case "talking":
         headPitch = Math.sin(tt * 6) * 0.06;

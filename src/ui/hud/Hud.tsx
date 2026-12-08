@@ -88,13 +88,21 @@ export function Hud() {
 }
 
 /**
- * おじぎの ボタン（企画メモ「お辞儀のエモートボタンクリック」）。台本が「おじぎ」を 待っている ときに出る。
+ * おじぎ・手を あげるの ボタン（企画メモ「お辞儀のエモートボタンクリック」）。台本が その 動きを 待っている ときに出る。
  * 押すと 自分が おじぎを して、おわったら 台本へ 合図を 出す。
  */
 function EmoteButton() {
-  const waiting = usePlay((s) => s.waitingFor === "emote:bow" && !s.line && !s.panel);
+  const kind = usePlay((s) =>
+    s.line || s.panel
+      ? null
+      : s.waitingFor === "emote:bow"
+        ? "bow"
+        : s.waitingFor === "emote:raise"
+          ? "raise"
+          : null,
+  );
   const [busy, setBusy] = useState(false);
-  if (!waiting) return null;
+  if (!kind) return null;
   return (
     <div className="pointer-events-auto absolute bottom-6 left-1/2 -translate-x-1/2">
       <button
@@ -103,15 +111,16 @@ function EmoteButton() {
         disabled={busy}
         onClick={() => {
           setBusy(true);
-          player.emote = { kind: "bow", until: performance.now() + 1400 };
+          player.emote = { kind, until: performance.now() + 1400 };
           window.setTimeout(() => {
             setBusy(false);
-            questEvents.emit("emote:bow");
+            questEvents.emit(`emote:${kind}`);
           }, 1300);
         }}
-        data-testid="emote-bow"
+        data-testid={`emote-${kind}`}
       >
-        🙇 <RubyText text={t("emote.bow")} />
+        {kind === "bow" ? "🙇" : "✋"}{" "}
+        <RubyText text={t(kind === "bow" ? "emote.bow" : "emote.raise")} />
       </button>
     </div>
   );

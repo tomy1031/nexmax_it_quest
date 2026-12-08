@@ -197,7 +197,10 @@ export function Player() {
     }
     if (player.pose?.kind === "sit") {
       // 席に すわっている（いすの 上。足を 前に）
-      motion.current = "sitting";
+      // 座った まま 手を あげる（店員を 呼ぶ）
+      const raising = player.emote?.kind === "raise" && performance.now() < player.emote.until;
+      if (player.emote && !raising) player.emote = null;
+      motion.current = raising ? "sit-raise" : "sitting";
       g.position.set(...player.pose.pos);
       g.rotation.set(0, player.pose.yaw, 0);
       return;
@@ -211,7 +214,13 @@ export function Player() {
     }
     const bowing = !moving && player.emote && performance.now() < player.emote.until;
     if (player.emote && !bowing) player.emote = null;
-    motion.current = moving ? "walk" : bowing ? "bow" : "idle";
+    motion.current = moving
+      ? "walk"
+      : bowing
+        ? player.emote?.kind === "raise"
+          ? "raise"
+          : "bow"
+        : "idle";
     g.position.copy(player.pos);
     g.rotation.set(0, player.yaw, 0);
 

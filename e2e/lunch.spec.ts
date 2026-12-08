@@ -218,6 +218,14 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
     }
     if (p.waitingFor) {
       const w = p.waitingFor;
+      if (w === "emote:raise") {
+        // 店員を 呼ぶ 前に、座った まま 手を あげる
+        await page.getByTestId("emote-raise").click();
+        await page.waitForTimeout(700);
+        await page.screenshot({ path: `${SHOTS}/lunch-emote-raise.png` });
+        await page.waitForTimeout(900);
+        continue;
+      }
       if (!seen.has(`wait-${w}`)) {
         seen.add(`wait-${w}`);
         await page.waitForTimeout(600);
