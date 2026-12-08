@@ -5,6 +5,8 @@ import { t, type UiKey } from "@/lib/t";
 import { wordById } from "@/lib/words";
 import { RubyText } from "@/ui/RubyText";
 import { KnowButtons, WordHints, WordPicture } from "@/ui/hud/WordCard";
+import { WordQuiz } from "@/ui/hud/WordQuiz";
+import { QUIZ_MIN } from "@/lib/word-quiz";
 
 const KIND_LABEL: Record<WordEntry["kind"], UiKey> = {
   life: "words.kindLife",
@@ -26,6 +28,7 @@ export function WordBook() {
   const notes = useGame((s) => s.words);
   const [filter, setFilter] = useState<"all" | "unknown" | "todo">("all");
   const [open, setOpen] = useState<string | null>(null);
+  const [quiz, setQuiz] = useState(false);
 
   const list = Object.entries(notes)
     .map(([id, note]) => ({ word: wordById(id), note }))
@@ -39,6 +42,14 @@ export function WordBook() {
         ? list.filter((x) => x.note.know === false)
         : list;
   const opened = open ? list.find((x) => x.word.id === open) : undefined;
+
+  if (quiz) {
+    return (
+      <div data-testid="wordbook">
+        <WordQuiz onClose={() => setQuiz(false)} />
+      </div>
+    );
+  }
 
   // 1つ 開いて いる ときは、その ことばの 助けを 全部 出す（もどると 一覧）
   if (opened) {
@@ -101,6 +112,21 @@ export function WordBook() {
             testid="wordbook-filter-todo"
           />
         </div>
+      </div>
+
+      <div className="cream-box flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
+        <p className="text-base leading-loose font-bold">
+          <RubyText text={t(list.length >= QUIZ_MIN ? "quiz.lead" : "quiz.need")} />
+        </p>
+        <button
+          type="button"
+          className="btn btn-primary min-h-12 px-6 text-lg"
+          onClick={() => setQuiz(true)}
+          disabled={list.length < QUIZ_MIN}
+          data-testid="wordbook-quiz"
+        >
+          🎯 <RubyText text={t("quiz.start")} />
+        </button>
       </div>
 
       {shown.length === 0 ? (

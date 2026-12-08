@@ -104,3 +104,81 @@ test("ことばを 押すと 絵と 意味が 出て、ことばノートに 入
 
   expect(errors).toEqual([]);
 });
+
+test("ことばノートから ことば テストを して、正解に ★が 付く", async ({ page }) => {
+  test.setTimeout(3 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({
+        state: { sound: false, furigana: true, quality: "low", wordHelpSeen: true },
+        version: 1,
+      }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    const at = new Date().toISOString();
+    g.state.words = {
+      teikiken: { level: 4, taps: 1, know: false, at },
+      kaisatsu: { level: 1, taps: 1, at },
+      shingo: { level: 1, taps: 1, know: true, at },
+      renraku: { level: 1, taps: 1, at },
+    };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+
+  await page.goto("/stage/stage1?fast=1&from=s13-awaza");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  for (let i = 0; i < 20; i += 1) {
+    const p = await play(page);
+    if (p.wordPreview || p.wordCheck) await quest(page, "closeWords");
+    else break;
+    await page.waitForTimeout(250);
+  }
+
+  await page.getByTestId("hud-menu").click();
+  await page.getByTestId("menu-words").click();
+  // 「知らない」の 切りかえ
+  await page.getByTestId("wordbook-filter-unknown").click();
+  await expect(page.getByTestId("wordbook-row-teikiken")).toBeVisible();
+  await expect(page.getByTestId("wordbook-row-kaisatsu")).toHaveCount(0);
+
+  await page.getByTestId("wordbook-quiz").click();
+  const quiz = page.getByTestId("word-quiz");
+  // 1問目は わざと まちがえ、のこりは 正解する
+  for (let n = 0; n < 4; n += 1) {
+    await expect(quiz).toBeVisible();
+    await expect(page.getByTestId("word-quiz-count")).toHaveText(`${n + 1} / 4`);
+    const answer = (await quiz.getAttribute("data-answer"))!;
+    if (n === 0) {
+      const ids = await quiz
+        .locator(`[data-testid^="word-quiz-option-"]`)
+        .evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!));
+      await page.getByTestId(ids.find((id) => id !== `word-quiz-option-${answer}`)!).click();
+      await expect(page.getByTestId("word-quiz-verdict")).toHaveAttribute("data-ok", "false");
+      await page.screenshot({ path: `${SHOTS}/words-quiz.png` });
+    } else {
+      await page.getByTestId(`word-quiz-option-${answer}`).click();
+      await expect(page.getByTestId("word-quiz-verdict")).toHaveAttribute("data-ok", "true");
+    }
+    await page.getByTestId("word-quiz-next").click();
+  }
+  await expect(page.getByTestId("word-quiz-result")).toBeVisible();
+  await expect(page.getByTestId("word-quiz-missed").locator("li")).toHaveCount(1);
+  await page.screenshot({ path: `${SHOTS}/words-quiz-result.png` });
+
+  const stars = await page.evaluate(() => {
+    const words = JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.words;
+    return Object.values(words as Record<string, { ok?: boolean }>).filter((w) => w.ok).length;
+  });
+  expect(stars).toBe(3);
+
+  await page.getByTestId("word-quiz-close").click();
+  await expect(page.getByTestId("wordbook-quiz")).toBeVisible();
+  expect(errors).toEqual([]);
+});
