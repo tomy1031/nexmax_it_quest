@@ -124,6 +124,9 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
       await page.getByTestId("talk-start").click();
       for (let i = 0; i < 40; i += 1) {
         await page.waitForTimeout(500);
+        // 重い ときに 見のがさないよう、毎回 「やり直し」の 表示を 確かめる
+        if (mode === "nomikai-adv-close" && (await page.getByTestId("talk-retry").isVisible()))
+          closeRetry = true;
         if (await page.getByTestId("talk-next").isVisible()) break;
         const mic = page.getByTestId("talk-mic");
         if ((await mic.isVisible()) && (await mic.isEnabled())) {
