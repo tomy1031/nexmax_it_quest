@@ -33,11 +33,11 @@ describe("ステージ3の 台本", () => {
     for (const m of modes) expect(ids.has(m!)).toBe(true);
   });
 
-  it("NMChat の #aoba-project と 豆知識 4つが ある", () => {
+  it("NMChat の #aoba-project と 豆知識が ある", () => {
     expect(chatJson.channels.some((c) => c.id === "aoba-project")).toBe(true);
     const tips = new Set(tipsJson.tips.map((x) => x.id));
     const used = beats.filter((b) => b.t === "tip").map((b) => (b as { id: string }).id);
-    expect(used).toEqual(["jutaku-kaihatsu", "chorei", "aoba", "kikanai-to"]);
+    expect(used).toEqual(["jutaku-kaihatsu", "chorei", "chorei-standup", "aoba", "kikanai-to"]);
     for (const id of used) expect(tips.has(id)).toBe(true);
   });
 
@@ -47,6 +47,17 @@ describe("ステージ3の 台本", () => {
     expect(list).toContain("listening:aoba-kickoff");
     expect(list).toContain("team:");
     expect(meetingContent("aoba-kickoff")).toBeDefined();
+  });
+
+  it("朝礼の 報告は、朝礼の 声の 会話の あと・「朝礼は ここまでです。」の 前", () => {
+    const talk = beats.findIndex((b) => b.t === "panel" && b.id === "talk" && b.mode === "chorei");
+    const report = beats.findIndex(
+      (b) => b.t === "panel" && b.id === "wrap-report" && b.mode === "chorei-standup",
+    );
+    const end = beats.findIndex((b) => b.t === "say" && b.text === "朝礼は ここまでです。");
+    expect(talk).toBeGreaterThan(-1);
+    expect(report).toBeGreaterThan(talk);
+    expect(end).toBeGreaterThan(report);
   });
 
   it("「聞いた こと」の メモは 質問の 時間の あとで 書く", () => {

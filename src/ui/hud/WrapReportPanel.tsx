@@ -36,13 +36,16 @@ const STATUS_KEY = {
  * 章の おわりの 報告（docs/design/06_報告と復習.md）。NMChat の 形。
  * 1文か 3文（結論・理由・次に する こと）を 自分で 書く（選択式に しない）。何回でも 送れる。
  * 合格すると ヘンディさんの 返事が 出て、「つぎへ」で 台本が 先へ 進む。
+ * 1文の 報告が 無い 報告（朝礼の 報告 chorei-standup: 昨日・今日・困って いる こと）は、選ぶ 画面を 出さずに 3つの 欄から 始める。
  */
 export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone: () => void }) {
   const report = useMemo(() => REPORTS.find((r) => r.id === reportId), [reportId]);
   const memo = usePlay((s) => s.memos.find((m) => m.id === report?.memo));
   const setWrapReport = useGame((s) => s.setWrapReport);
 
-  const [mode, setMode] = useState<Mode | null>(null);
+  // 1文の 報告が 無いときは、はじめから 3つの 欄（選ぶ 画面も「選び直す」も 出さない）
+  const threeOnly = !report?.one;
+  const [mode, setMode] = useState<Mode | null>(threeOnly ? "three" : null);
   const [oneText, setOneText] = useState("");
   const [texts, setTexts] = useState<WrapTexts>(EMPTY);
   const [phase, setPhase] = useState<Phase>("write");
@@ -78,6 +81,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
   };
 
   const sendOne = () => {
+    if (!report.one) return;
     const ok = judgeWrapOne(oneText, report.one.keywords, report.one.need);
     if (ok) pass("one", [oneText.trim()]);
     else {
@@ -198,7 +202,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
           </div>
         )}
 
-        {mode === "one" && !passed && (
+        {mode === "one" && report.one && !passed && (
           <div className="flex flex-col gap-2">
             <p className="font-bold">
               <GlossText text={report.one.help} />
@@ -289,7 +293,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
               data-testid="wrap-verdict"
               data-ok="false"
             >
-              <RubyText text={mode === "one" ? report.one.miss : t("wrap.fail")} />
+              <RubyText text={mode === "one" && report.one ? report.one.miss : t("wrap.fail")} />
             </p>
             {mode === "three" && result && <SourceNote source={result.source} />}
           </div>
@@ -319,11 +323,13 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
             <div className="pop mt-2 mb-3 flex gap-2" data-testid="wrap-reply">
               <Avatar who={report.who} />
               <div className="cream-box rounded-2xl rounded-bl-sm px-4 py-2 text-lg leading-[2.2] font-bold">
-                {(sent.mode === "one" ? report.reply.one : report.reply.three).map((line, i) => (
-                  <span key={i} className="block">
-                    <RubyText text={line} />
-                  </span>
-                ))}
+                {((sent.mode === "one" && report.reply.one) || report.reply.three).map(
+                  (line, i) => (
+                    <span key={i} className="block">
+                      <RubyText text={line} />
+                    </span>
+                  ),
+                )}
               </div>
             </div>
           </>
@@ -350,9 +356,16 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
         ) : (
           mode && (
             <>
-              <button type="button" className="btn" onClick={reselect} data-testid="wrap-reselect">
-                <RubyText text={t("wrap.reselect")} />
-              </button>
+              {!threeOnly && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={reselect}
+                  data-testid="wrap-reselect"
+                >
+                  <RubyText text={t("wrap.reselect")} />
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-primary"

@@ -15,12 +15,12 @@ const meeting = reports.find((r) => r.id === "stage3-meeting")!;
 
 describe("1文の 報告", () => {
   it("キーワードの 組が need 個 以上 入って いれば 合格", () => {
-    expect(judgeWrapOne("バグを 報告しました。", day.one.keywords, day.one.need)).toBe(true);
-    expect(judgeWrapOne("今日は 楽しかったです。", day.one.keywords, day.one.need)).toBe(false);
+    expect(judgeWrapOne("バグを 報告しました。", day.one!.keywords, day.one!.need)).toBe(true);
+    expect(judgeWrapOne("今日は 楽しかったです。", day.one!.keywords, day.one!.need)).toBe(false);
   });
   it("4字より 短いと 不合格（空白は 数えない）", () => {
-    expect(judgeWrapOne("バ グ", day.one.keywords, 1)).toBe(false);
-    expect(judgeWrapOne("バグです", day.one.keywords, 1)).toBe(true);
+    expect(judgeWrapOne("バ グ", day.one!.keywords, 1)).toBe(false);
+    expect(judgeWrapOne("バグです", day.one!.keywords, 1)).toBe(true);
   });
   it("need が 2 なら 2組 とも 要る", () => {
     const k = [["山本"], ["ミーティング"]];
@@ -29,7 +29,11 @@ describe("1文の 報告", () => {
   });
   it("ステージ3の 例", () => {
     expect(
-      judgeWrapOne("山本社長と ミーティングを しました。", meeting.one.keywords, meeting.one.need),
+      judgeWrapOne(
+        "山本社長と ミーティングを しました。",
+        meeting.one!.keywords,
+        meeting.one!.need,
+      ),
     ).toBe(true);
   });
 });
@@ -74,5 +78,47 @@ describe("3文の 報告", () => {
     // partial が あっても、missing が 無く ていねいなら 合格
     expect(wrapPassed({ result: "ok", reason: "partial", next: "ok" }, true)).toBe(true);
     expect(wrapPassed({ result: "ok", reason: "ok", next: "ok" }, false)).toBe(false);
+  });
+});
+
+describe("朝礼の 報告（chorei-standup。昨日・今日・困って いる こと）", () => {
+  const standup = reports.find((r) => r.id === "chorei-standup")!;
+  const good = {
+    result: "昨日は テストで バグを 見つけました。",
+    reason: "今日は Aobaの サイトを 調べます。",
+    next: "困って いる ことは ありません。",
+  };
+  it("1文の 報告が 無い（選ぶ 画面を 出さず、3つの 欄から 始める）", () => {
+    expect(standup.one).toBeUndefined();
+    expect(standup.reply.three.length).toBeGreaterThan(0);
+    expect(standup.three.map((item) => item.label)).toEqual([
+      "昨日 した こと",
+      "今日 する こと",
+      "困って いる こと",
+    ]);
+    // AI に たずねる ことは、項目ごとに 朝礼の 中身に 合わせて ある
+    for (const item of standup.three) expect(item.check).toBeTruthy();
+  });
+  it("3つ そろって ていねいなら 合格", () => {
+    expect(judgeWrapItems(good, standup.three)).toEqual({ result: "ok", reason: "ok", next: "ok" });
+    expect(judgeWrapRule(good, standup).passed).toBe(true);
+    expect(
+      judgeWrapItems({ ...good, next: "下調べの しかたが 分かりません。" }, standup.three).next,
+    ).toBe("ok");
+  });
+  it("困って いる ことを 書かないと 不合格（✕）", () => {
+    const r = judgeWrapRule({ ...good, next: "" }, standup);
+    expect(r.items.next).toBe("missing");
+    expect(r.passed).toBe(false);
+  });
+  it("ていねいで ない 文は 不合格", () => {
+    expect(judgeWrapRule({ ...good, reason: "今日は サイトを 調べる。" }, standup).passed).toBe(
+      false,
+    );
+  });
+  it("ことばが 合わない 文は △（もう少し くわしく）", () => {
+    expect(judgeWrapItems({ ...good, result: "いろいろ しました。" }, standup.three).result).toBe(
+      "partial",
+    );
   });
 });

@@ -263,6 +263,15 @@
       "pose": "hello"
     },
     {
+      "id": "chorei-standup",
+      "title": "朝礼の 報告は 短く",
+      "text": "昨日 した こと、今日 する こと、困って いる ことを 話します。",
+      "more": "困って いる ことが 無い ときも「ありません。」と 言います。チームが 安心します。",
+      "en": "In a stand-up, each person briefly says what they did yesterday, what they will do today, and what is blocking them. If nothing is blocking you, say so: it helps the team.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "kamiza",
       "title": "おくの 席は「上座」です",
       "text": "入口から いちばん 遠い 席に、上の 人が 座ります。",

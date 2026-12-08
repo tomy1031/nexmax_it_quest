@@ -158,6 +158,25 @@
         {
           "t": "say",
           "who": "hendy",
+          "text": "朝礼では、昨日と 今日の 仕事を 話します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さんも、NMChatに 書いて みましょう。"
+        },
+        {
+          "t": "tip",
+          "id": "chorei-standup"
+        },
+        {
+          "t": "panel",
+          "id": "wrap-report",
+          "mode": "chorei-standup"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
           "text": "朝礼は ここまでです。"
         },
         {

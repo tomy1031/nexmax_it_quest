@@ -109,6 +109,74 @@
           "出て いない 人にも よく 伝わる 報告です。"
         ]
       }
+    },
+    {
+      "id": "chorei-standup",
+      "who": "hendy",
+      "title": "朝礼の 報告",
+      "ask": "昨日と 今日の 仕事を、チームに 報告しましょう。",
+      "note": "短く 書きましょう。困って いる ことも 書きます。",
+      "context": "The learner is a new employee at a Japanese software company. Until yesterday they worked as a software tester: they tested web screens, found bugs and reported them. Today they joined the contract development team. In the morning meeting (a stand-up), their senior colleague Hendy explained the new project: a recruitment web page for the client Aoba (a matcha cafe company), and a meeting with President Yamamoto at 14:00. Before the meeting, the learner will research Aoba's website. Now the learner writes a short stand-up report to the team in the company chat: what they did yesterday, what they will do today, and anything that is blocking them.",
+      "three": [
+        {
+          "id": "result",
+          "label": "昨日 した こと",
+          "help": "昨日は、何の 仕事を しましたか。",
+          "frame": "昨日は 〜を 〜しました。",
+          "keywords": [
+            "テスト",
+            "てすと",
+            "バグ",
+            "ばぐ",
+            "報告",
+            "見つけ",
+            "画面",
+            "昨日",
+            "きのう"
+          ],
+          "check": "Does the [result] sentence say what the learner did yesterday (for example: tested screens, found or reported bugs)?"
+        },
+        {
+          "id": "reason",
+          "label": "今日 する こと",
+          "help": "今日は、何を しますか。",
+          "frame": "今日は 〜を 〜します。",
+          "keywords": [
+            "Aoba",
+            "アオバ",
+            "あおば",
+            "サイト",
+            "調べ",
+            "しらべ",
+            "ミーティング",
+            "山本",
+            "今日",
+            "きょう"
+          ],
+          "check": "Does the [reason] sentence say what the learner will do today (for example: research Aoba's website, or the meeting with President Yamamoto)?"
+        },
+        {
+          "id": "next",
+          "label": "困って いる こと",
+          "help": "困って いる ことは ありますか。無い ときも 書きます。",
+          "frame": "〜が 分かりません。／ 〜は ありません。",
+          "keywords": [
+            "困",
+            "こま",
+            "ありません",
+            "分かりません",
+            "わかりません",
+            "大丈夫",
+            "だいじょうぶ",
+            "教えて",
+            "質問"
+          ],
+          "check": "Does the [next] sentence say whether the learner has a problem or something blocking them? Saying clearly that there is no problem also counts as clear."
+        }
+      ],
+      "reply": {
+        "three": ["短くて 分かりやすい 報告です。", "下調べ、よろしく お願いします。"]
+      }
     }
   ]
 }
