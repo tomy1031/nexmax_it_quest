@@ -529,7 +529,7 @@
       "title": "質問の 時間",
       "scene": "meeting-room",
       "spawn": "door",
-      "words": ["yosan", "noki", "joken"],
+      "words": ["yosan", "noki", "joken", "kenmei", "atena"],
       "beats": [
         {
           "t": "pose",
@@ -643,6 +643,35 @@
           "t": "panel",
           "id": "wrap-report",
           "mode": "stage3-meeting"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "山本社長に、お礼の メールを 送りましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "山田さんが 下書きを 書きました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "でも、お客さまに 送る 形では ありません。"
+        },
+        {
+          "t": "tip",
+          "id": "business-mail"
+        },
+        {
+          "t": "panel",
+          "id": "mail",
+          "mode": "yamamoto-thanks"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "山本社長から 返事が 来ましたね。"
         },
         {
           "t": "say",

@@ -37,6 +37,7 @@ import {
   researchFile,
   ticketsFile,
   pullreqsFile,
+  mailsFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -226,6 +227,36 @@ const reportIds = new Set<string>();
   collect(readJson(path), path, undefined, REPORTS_SKIP);
 }
 
+// ── お客さまへの メール（content/mails.json。docs/design/09_チケットと朝礼.md §6） ──
+// context・check（AI に わたす 英語）と min・must・good（決まりの 判定）は 学生が 読まない。label・casual は 学生が 読む。
+const MAILS_SKIP = new Set([
+  "$comment",
+  "id",
+  "context",
+  "check",
+  "min",
+  "must",
+  "good",
+  "address",
+  "from",
+]);
+const mailIds = new Set<string>();
+{
+  const path = "content/mails.json";
+  const data = check(path, mailsFile);
+  if (data) {
+    parsed.set(path, data);
+    for (const m of data.mails) {
+      if (mailIds.has(m.id)) errors.push(`${path}: メールの id「${m.id}」が 重なって いる`);
+      mailIds.add(m.id);
+      const ids = m.fields.map((f) => f.id);
+      if (new Set(ids).size !== ids.length)
+        errors.push(`${path}: 「${m.id}」の 欄の id が 重なって いる`);
+    }
+  }
+  collect(readJson(path), path, undefined, MAILS_SKIP);
+}
+
 // ── リスニング（content/listenings/*.json。docs/design/02_リスニング.md） ──
 /** リスニングの 中で 学生の 目に 入らない 値（label は 学生が 読むので、ここでは 調べる）。 */
 const LISTENING_SKIP = new Set([
@@ -344,6 +375,8 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: リスニング「${b.mode}」が content/listenings に 無い`);
       if (b.t === "panel" && b.id === "wrap-report" && !reportIds.has(b.mode ?? ""))
         errors.push(`${w}: 報告「${b.mode}」が content/reports.json に 無い`);
+      if (b.t === "panel" && b.id === "mail" && !mailIds.has(b.mode ?? ""))
+        errors.push(`${w}: メール「${b.mode}」が content/mails.json に 無い`);
       if (b.t === "eat")
         for (const id of b.foods)
           if (!foodIds.has(id)) errors.push(`${w}: 料理「${id}」が content/foods.json に 無い`);

@@ -641,6 +641,48 @@
       "kind": "work"
     },
     {
+      "id": "kenmei",
+      "word": "件名",
+      "icon": "🏷️",
+      "easy": "メールの 題です。何の メールかを 短く 書きます。",
+      "en": "email subject",
+      "kind": "work"
+    },
+    {
+      "id": "atena",
+      "word": "宛名",
+      "icon": "📮",
+      "easy": "メールの はじめに 書く、相手の 会社と 名前です。",
+      "en": "addressee (the name at the top of an email or letter)",
+      "kind": "work"
+    },
+    {
+      "id": "shomei",
+      "word": "署名",
+      "icon": "✍️",
+      "easy": "メールの 最後に 書く、自分の 会社と 名前です。",
+      "en": "email signature",
+      "kind": "work"
+    },
+    {
+      "id": "sama",
+      "word": "様",
+      "forms": ["〇〇様", "山本様"],
+      "icon": "🙇",
+      "easy": "「さん」より ていねいな 言い方です。お客さまに 使います。",
+      "en": "-sama: a very polite way to say Mr./Ms. (used for clients)",
+      "kind": "work"
+    },
+    {
+      "id": "itashimasu",
+      "word": "いたします",
+      "forms": ["お願いいたします"],
+      "icon": "🙏",
+      "easy": "「します」の、もっと ていねいな 言い方です。",
+      "en": "itashimasu: a humble, very polite form of 'shimasu' (do)",
+      "kind": "work"
+    },
+    {
       "id": "haizoku",
       "word": "配属",
       "icon": "🧩",
