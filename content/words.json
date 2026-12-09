@@ -1438,6 +1438,86 @@
       "kind": "life"
     },
     {
+      "id": "kaze",
+      "word": "風邪",
+      "icon": "🤧",
+      "easy": "せきが 出たり、熱が 出たり する 病気です。",
+      "en": "a cold",
+      "kind": "life"
+    },
+    {
+      "id": "netsu",
+      "word": "熱",
+      "icon": "🌡️",
+      "easy": "体の 温度が いつもより 高い ことです。",
+      "en": "fever",
+      "kind": "life"
+    },
+    {
+      "id": "drugstore",
+      "word": "ドラッグストア",
+      "icon": "🧴",
+      "easy": "薬や マスクなどを 売る 店です。",
+      "en": "drugstore",
+      "kind": "life"
+    },
+    {
+      "id": "kusuri",
+      "word": "薬",
+      "icon": "💊",
+      "easy": "病気の とき、よく なる ために 飲む 物です。",
+      "en": "medicine",
+      "kind": "life"
+    },
+    {
+      "id": "itai",
+      "word": "痛い",
+      "icon": "🤕",
+      "easy": "けがや 病気で、体が つらい ことです。",
+      "en": "it hurts / painful",
+      "kind": "life"
+    },
+    {
+      "id": "yakuzaishi",
+      "word": "薬剤師",
+      "icon": "🧑‍⚕️",
+      "easy": "薬に ついて よく 知って いる 人です。",
+      "en": "pharmacist",
+      "kind": "life"
+    },
+    {
+      "id": "shokugo",
+      "word": "食後",
+      "icon": "🍚",
+      "easy": "ご飯を 食べた あとです。",
+      "en": "after meals",
+      "kind": "life"
+    },
+    {
+      "id": "jo",
+      "word": "錠",
+      "icon": "💊",
+      "easy": "薬の 数え方です。1錠・2錠と 数えます。",
+      "en": "counter for tablets",
+      "kind": "life"
+    },
+    {
+      "id": "byoin",
+      "word": "病院",
+      "icon": "🏥",
+      "easy": "病気の 人を 医者が 見る 所です。",
+      "en": "hospital / clinic",
+      "kind": "life"
+    },
+    {
+      "id": "kazegusuri",
+      "word": "風邪薬",
+      "icon": "💊",
+      "easy": "風邪の ときに 飲む 薬です。",
+      "en": "cold medicine",
+      "kind": "life"
+    },
+    {
       "id": "zeinuki",
       "word": "税抜",
       "icon": "🏷️",

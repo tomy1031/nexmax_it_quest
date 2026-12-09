@@ -443,6 +443,42 @@
       "pose": "guide"
     },
     {
+      "id": "drugstore",
+      "title": "ドラッグストアは 薬も 売る 店です",
+      "text": "ドラッグストアでは、薬の ほかに、マスクや 飲み物や お菓子も 売って います。",
+      "more": "かんたんな 風邪薬は、病院へ 行かなくても ここで 買えます。薬剤師さんが いる 店も 多いです。",
+      "en": "A drugstore sells medicine and also masks, drinks and snacks. You can buy simple cold medicine here without going to a hospital. Many drugstores have a pharmacist.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yasumu-renraku",
+      "title": "休む ときは、始まる 前に 連絡",
+      "text": "体の 具合が 悪くて 休む ときは、仕事が 始まる 前に 会社に 連絡します。",
+      "more": "「すみません」・理由・「休みます」を 短く 書きます。電話か チャットかは、会社の 決まりを 見ましょう。",
+      "en": "When you are sick and take a day off, contact your company before work starts. Write it short: an apology, the reason, and that you will take the day off. Check your company's rule for phone or chat.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yakuzaishi",
+      "title": "薬剤師さんに 相談 できます",
+      "text": "薬剤師さんは、薬の 専門家です。どの 薬が いいか、相談 できます。",
+      "more": "「熱が あります」「のどが 痛いです」と、どこが どう なのかを 言います。ほかの 薬を 飲んで いる ときも 言いましょう。",
+      "en": "A pharmacist is a medicine expert. You can ask which medicine is good for you. Say what is wrong, such as 'I have a fever' or 'my throat hurts'. Also tell them if you take other medicine.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kusuri-hako",
+      "title": "「食後」「食前」「食間」",
+      "text": "「食後」は ご飯を 食べた あと、「食前」は ご飯の 前です。",
+      "more": "「食間」は、食べて いる 間では ありません。ご飯と ご飯の 間（ご飯の 2時間 あと くらい）です。",
+      "en": "Shokugo means after meals, and shokuzen means before meals. Shokkan does not mean during a meal: it means between meals, about two hours after eating.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "waribiki",
       "title": "「半額」と「割引」",
       "text": "「半額」は、値段の 半分です。「2割引」は、値段が 20% 安く なります。",

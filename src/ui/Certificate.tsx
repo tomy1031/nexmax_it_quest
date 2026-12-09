@@ -6,6 +6,7 @@ import nomikai from "@content/stages/nomikai.json";
 import nomikaiAdv from "@content/stages/nomikai-adv.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
+import kusuri from "@content/stages/kusuri.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -33,6 +34,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     body: "supermarket.certBody",
     words: supermarket.words,
   },
+  kusuri: { stage: "kusuri.certStage", body: "kusuri.certBody", words: kusuri.words },
   kaerimichi: {
     stage: "kaerimichi.certStage",
     body: "kaerimichi.certBody",

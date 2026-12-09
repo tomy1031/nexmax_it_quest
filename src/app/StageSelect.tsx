@@ -13,6 +13,7 @@ import lunch2 from "@content/stages/lunch2.json";
 import nomikai from "@content/stages/nomikai.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
+import kusuri from "@content/stages/kusuri.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -33,7 +34,8 @@ import { IconCheck, IconPlay, IconShirt } from "@/ui/icons";
 const REACTIONS: ChibiMotion[] = ["wave", "cheer", "twirl"];
 
 /** 町の 建物（= ステージの カード）の id。 */
-type StageTab = 1 | 2 | 3 | "life" | "life2" | "nomikai" | "kaerimichi" | "konbini" | "supermarket";
+type StageTab =
+  1 | 2 | 3 | "life" | "life2" | "nomikai" | "kaerimichi" | "konbini" | "supermarket" | "kusuri";
 
 /**
  * ステージ選択（バーチャル大阪プラザ）。
@@ -107,6 +109,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressSuper?.cleared || progressSuper?.section);
   const superNew = superOpen && !progressSuper;
+  // 風邪を ひいた 朝（薬局）。スーパーと 同じく、ステージ2を クリアすると 開く
+  const progressKusuri = useGame((s) => s.stages.kusuri);
+  const kusuriOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressKusuri?.cleared || progressKusuri?.section);
+  const kusuriNew = kusuriOpen && !progressKusuri;
   // 帰りの 電車（飲み会の あと、夜の 駅）。飲み会（初級）を クリアすると 開く
   const progressHome = useGame((s) => s.stages.kaerimichi);
   const homeOpen =
@@ -255,6 +264,18 @@ export function StageSelect() {
           cleared: Boolean(progressSuper?.cleared),
           locked: !superOpen,
           isNew: superNew,
+        },
+        {
+          id: "kusuri",
+          words: shopWords("kusuri"),
+          kind: "shop",
+          label: t("select.tabKusuri"),
+          icon: "💊",
+          roof: "#3aa0d8",
+          wall: "#f2fbff",
+          cleared: Boolean(progressKusuri?.cleared),
+          locked: !kusuriOpen,
+          isNew: kusuriNew,
         },
       ],
     },
@@ -731,6 +752,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* 風邪を ひいた 朝（薬局。docs/design/08_ランチと飲み会.md §5-1） */}
+            {tab === "kusuri" && (
+              <StageTicketCard
+                stageNo="kusuri"
+                badgeKey="select.kusuri"
+                stageId="kusuri"
+                stage={kusuri}
+                stops={KUSURI_STOPS}
+                lockedKey="kusuri.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#d6efff_0%,#effaff_55%,#e3f7d6_100%)]"
+                badgeBg="bg-[#2477a8]"
+                unlocked={kusuriOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/kusuri?from=${section}` : "/stage/kusuri")
+                }
+              />
+            )}
+
             {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
             {tab === "supermarket" && (
               <StageTicketCard
@@ -870,6 +911,12 @@ const HOME_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🚉", key: "kaerimichi.stop1" },
   { icon: "🔁", key: "kaerimichi.stop2" },
   { icon: "🌙", key: "kaerimichi.stop3" },
+];
+
+const KUSURI_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "📱", key: "kusuri.stop1" },
+  { icon: "🗣️", key: "kusuri.stop2" },
+  { icon: "💊", key: "kusuri.stop3" },
 ];
 
 const SUPER_STOPS: readonly { icon: string; key: UiKey }[] = [
