@@ -55,6 +55,7 @@ tomy さんの指示（2026-12-09）:「各シーンのスクリーンショッ�
 | 日報（演出・豆知識・修了証） | [nippo-c.md](nippo-c.md) |
 | 飲み会（場面のはじめ・歩く・クリック） | [nomikai-a.md](nomikai-a.md) |
 | 飲み会（演出・豆知識・修了証） | [nomikai-c.md](nomikai-c.md) |
+| 飲み会・発展（場面のはじめ・歩く・クリック） | [nomikaiadv-a.md](nomikaiadv-a.md) |
 
 のこりの場面は、写真の取り寄せと Codex の答えが届きしだい足す。
 
