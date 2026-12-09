@@ -12,6 +12,7 @@ import kusuri from "@content/stages/kusuri.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
+import review from "@content/stages/review.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -87,6 +88,7 @@ const STAGES = [
   stage1,
   stage2,
   stage3,
+  review,
   shogai,
   lunch,
   lunchAdv,

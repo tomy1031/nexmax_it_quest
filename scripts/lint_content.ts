@@ -37,6 +37,7 @@ import {
   researchFile,
   ticketsFile,
   pullreqsFile,
+  myPullsFile,
   mailsFile,
   incidentsFile,
   type Beat,
@@ -156,6 +157,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/research.json", researchFile],
   ["content/tickets.json", ticketsFile],
   ["content/pullreqs.json", pullreqsFile],
+  ["content/my-pulls.json", myPullsFile],
   ["content/incidents.json", incidentsFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
@@ -344,6 +346,11 @@ for (const { where, text } of texts) {
 }
 
 // ── 台本の中の参照 ──
+const myPullModes = new Set(
+  (
+    (parsed.get("content/my-pulls.json") as z.infer<typeof myPullsFile> | undefined)?.pulls ?? []
+  ).flatMap((p) => ["read", "fix", "reply", "merge"].map((step) => `${p.id}:${step}`)),
+);
 const SAY_MAX = 30;
 const wordList =
   (parsed.get("content/words.json") as z.infer<typeof wordsFile> | undefined)?.words ?? [];
@@ -379,6 +386,10 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: 報告「${b.mode}」が content/reports.json に 無い`);
       if (b.t === "panel" && b.id === "mail" && !mailIds.has(b.mode ?? ""))
         errors.push(`${w}: メール「${b.mode}」が content/mails.json に 無い`);
+      if (b.t === "panel" && b.id === "mypull" && !myPullModes.has(b.mode ?? ""))
+        errors.push(
+          `${w}: 自分の プルリクエスト「${b.mode}」が content/my-pulls.json に 無い（id:read・fix・reply・merge）`,
+        );
       if (b.t === "eat")
         for (const id of b.foods)
           if (!foodIds.has(id)) errors.push(`${w}: 料理「${id}」が content/foods.json に 無い`);

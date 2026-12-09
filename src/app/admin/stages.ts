@@ -12,6 +12,7 @@ import stage3Json from "@content/stages/stage3.json";
 import supermarketJson from "@content/stages/supermarket.json";
 import kusuriJson from "@content/stages/kusuri.json";
 import shogaiJson from "@content/stages/shogai.json";
+import reviewJson from "@content/stages/review.json";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
 
@@ -28,8 +29,8 @@ export interface StageInfo {
 /** 仕事（ステージ1〜3）の あとに、生活の ステージ（ランチ・飲み会・コンビニ・スーパー・帰りの 電車・雨の 朝）を 並べる。
  * 進み具合を 送る 所（src/lib/progress.ts）と 止める 所（src/stages/lock-gate.ts）は、ステージの id を 問わない。 */
 const WORK = [stage1Json, stage2Json, stage3Json];
-/** 番号の ない 仕事の ステージ（本番で エラー。題だけで 分かる）。生活の 前に 並べる。 */
-const MORE_WORK = [shogaiJson];
+/** 番号の ない 仕事の ステージ（レビューの コメント・本番で エラー。題だけで 分かる）。生活の 前に 並べる。 */
+const MORE_WORK = [reviewJson, shogaiJson];
 const LIFE = [
   lunchJson,
   lunchAdvJson,

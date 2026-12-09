@@ -1,0 +1,141 @@
+{
+  "$comment": "自分の プルリクエストに 来た レビュー（docs/design/09_チケットと朝礼.md §9）。作った 人は 学生、レビューを する 人は ヘンディさん。画面の 字（Pull requests・Changes requested・Merge pull request・All checks have passed）は 本物と 同じ 英語。コメント・説明・返事の 形は やさしい 日本語。コードは 英語の まま（日本語を 入れない）。before は ステージ2の テスト画面「お問い合わせ」の バグ（名前や メールが 空でも 送信できる）を 学生が 直した 形。返事は 学生が 自分で 書く（選択式に しない）。checks の keywords は 判定に 使う（学生は 読まない）。bad は よく ない 返事の 例で、架空の 山田さん（必ず守るルール8）。",
+  "pulls": [
+    {
+      "id": "contact-fix",
+      "repo": "nextmake / test-shop",
+      "no": 15,
+      "issue": 14,
+      "title": "お問い合わせの 名前と メールも 確かめる",
+      "reviewer": "hendy",
+      "branch": "fix/contact-required",
+      "base": "main",
+      "body": "名前や メールが 空でも、送信 できました。3つ とも 確かめる ように 直しました。",
+      "file": "contact.js",
+      "before": [
+        { "no": 1, "sign": " ", "code": "function validate(form) {" },
+        { "no": 2, "sign": "+", "code": "  const name = form.name.value.trim();" },
+        { "no": 3, "sign": "+", "code": "  const email = form.email.value.trim();" },
+        { "no": 4, "sign": " ", "code": "  const message = form.message.value.trim();" },
+        { "no": 5, "sign": "-", "code": "  if (message === \"\") return false;" },
+        { "no": 6, "sign": "+", "code": "  if (!name || !email || !message) return false;" },
+        { "no": 7, "sign": "+", "code": "  if (message.length > 500) return false;" },
+        { "no": 8, "sign": " ", "code": "  return true;" },
+        { "no": 9, "sign": " ", "code": "}" }
+      ],
+      "after": [
+        { "no": 1, "sign": "+", "code": "const MAX_MESSAGE = 500;" },
+        { "no": 2, "sign": "+", "code": "" },
+        { "no": 3, "sign": " ", "code": "function validate(form) {" },
+        { "no": 4, "sign": "+", "code": "  const name = form.name.value.trim();" },
+        { "no": 5, "sign": "+", "code": "  const email = form.email.value.trim();" },
+        { "no": 6, "sign": " ", "code": "  const message = form.message.value.trim();" },
+        { "no": 7, "sign": "-", "code": "  if (message === \"\") return false;" },
+        { "no": 8, "sign": "+", "code": "  if (!name || !email || !message) return false;" },
+        { "no": 9, "sign": "+", "code": "  if (message.length > MAX_MESSAGE) return false;" },
+        { "no": 10, "sign": " ", "code": "  return true;" },
+        { "no": 11, "sign": " ", "code": "}" }
+      ],
+      "checks": ["build", "unit test", "lint"],
+      "comments": [
+        {
+          "id": "const",
+          "kind": "change",
+          "text": "ここの 数字は、定数に した ほうが いいと 思います。",
+          "line": 7,
+          "afterLine": 9,
+          "miss": "不正解です。数字が 書いて ある 行を さがしましょう。",
+          "frame": "〜しました。ご確認 お願いします。",
+          "checks": [
+            {
+              "id": "fixed",
+              "label": "直した こと",
+              "keywords": [
+                "修正",
+                "しゅうせい",
+                "直し",
+                "なおし",
+                "変更",
+                "へんこう",
+                "変え",
+                "かえ"
+              ],
+              "hint": "何を したかを 書きましょう。「修正しました。」"
+            },
+            {
+              "id": "ask",
+              "label": "見て ほしい こと",
+              "keywords": ["確認", "かくにん", "見て", "みて"],
+              "hint": "もう一度 見て ほしい ことを 書きましょう。「ご確認 お願いします。」"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "kind": "question",
+          "text": "名前の 前と 後ろの 空白を 消すのは なぜ ですか？",
+          "line": 2,
+          "afterLine": 4,
+          "miss": "不正解です。name（名前）が 書いて ある 行を さがしましょう。",
+          "frame": "〜から です。／〜ため です。",
+          "checks": [
+            {
+              "id": "reason",
+              "label": "理由の 形",
+              "keywords": ["から", "ので", "ため"],
+              "hint": "理由は「〜から です。」の 形で 書きましょう。"
+            },
+            {
+              "id": "topic",
+              "label": "空白の 話",
+              "keywords": [
+                "空白",
+                "くうはく",
+                "スペース",
+                "すぺーす",
+                "space",
+                "空",
+                "trim",
+                "何も",
+                "なにも"
+              ],
+              "hint": "空白（スペース）が ある ときに、どう なるかを 書きましょう。"
+            }
+          ]
+        }
+      ],
+      "fix": {
+        "ask": "どの コードに 直しますか。",
+        "options": [
+          {
+            "code": ["  if (message.length > 499 + 1) return false;"],
+            "miss": "不正解です。まだ 数字が そのまま です。名前の ある 定数を 作りましょう。"
+          },
+          {
+            "code": [
+              "const MAX_MESSAGE = 500;",
+              "  if (message.length > MAX_MESSAGE) return false;"
+            ],
+            "correct": true
+          },
+          {
+            "code": ["  if (message.length > max) return false;"],
+            "miss": "不正解です。max は どこにも 書いて いません。エラーに なります。"
+          }
+        ],
+        "commit": "Use a constant for the max message length"
+      },
+      "approve": "修正、ありがとう ございます。理由も よく 分かりました。",
+      "bad": [
+        {
+          "text": "OK",
+          "why": "何を したか、だれも 分かりません。"
+        },
+        {
+          "text": "前も これで 動きました。直しません。",
+          "why": "理由を 書かずに、言い返して います。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "id": "review",
+  "title": "レビューの コメント：直して 返事を しよう！",
+  "subtitle": "自分の プルリクエストに、ヘンディさんから コメントが 来ました。",
+  "day": "04-06",
+  "chapters": [
+    { "no": 1, "title": "コメントを 読む" },
+    { "no": 2, "title": "コードを 修正する" },
+    { "no": 3, "title": "返事を 書く" },
+    { "no": 4, "title": "マージする" }
+  ],
+  "words": [
+    { "word": "レビュー", "en": "code review" },
+    { "word": "指摘", "en": "pointing out (a problem)" },
+    { "word": "修正", "en": "fix / correction" },
+    { "word": "定数", "en": "constant (in code)" },
+    { "word": "理由", "en": "reason" }
+  ],
+  "sections": [
+    {
+      "id": "r01-read",
+      "chapter": 1,
+      "title": "コメントを 読む",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["review", "shiteki", "pull-request"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "me", "text": "お問い合わせ画面の バグを 直しました。" },
+        { "t": "say", "who": "me", "text": "昨日、はじめて プルリクエストを 出しました。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "ヘンディさんから レビューが 来て います！"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で プルリクエストを 見よう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "コメントが 2つ あります。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "赤い 印は「直して ください」の 意味です。"
+        },
+        { "t": "tip", "id": "shiteki" },
+        { "t": "panel", "id": "mypull", "mode": "contact-fix:read" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "どの 行の 話か、分かりましたね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "1つは 直す お願い、1つは 質問です。"
+        },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "r02-fix",
+      "chapter": 2,
+      "title": "コードを 修正する",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shusei", "teisu"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "my-desk" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "まず、1つ目の 指摘を 修正しましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "500だけでは、何の 数か 分かりません。"
+        },
+        { "t": "panel", "id": "mypull", "mode": "contact-fix:fix" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "CIも、全部 緑に なりました！" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "r03-reply",
+      "chapter": 3,
+      "title": "返事を 書く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["riyu", "kakunin"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "my-desk" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "直したら、コメントに 返事を 書きます。"
+        },
+        { "t": "tip", "id": "review-reply" },
+        {
+          "t": "choice",
+          "prompt": "山田さんの 返事「OK」の、何が よく ないですか。",
+          "options": [
+            {
+              "text": "短くて、かっこいい",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。短い だけでは、何を したか 伝わりません。"
+                }
+              ]
+            },
+            {
+              "text": "英語で 書いた",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。英語でも 大丈夫です。もう一度 考えましょう。"
+                }
+              ]
+            },
+            {
+              "text": "直したか どうか、分からない",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。直した ことと、見て ほしい ことを 書きます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "質問には、理由を 短く 答えます。"
+        },
+        { "t": "panel", "id": "mypull", "mode": "contact-fix:reply" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "r04-merge",
+      "chapter": 4,
+      "title": "マージする",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "返事、ありがとう ございます。" },
+        { "t": "say", "who": "hendy", "text": "理由も よく 分かりました。" },
+        { "t": "say", "who": "hendy", "text": "Approve したので、マージして ください。" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "mypull", "mode": "contact-fix:merge" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "はじめての プルリクエストが マージされました！"
+        },
+        { "t": "unfocus" },
+        {
+          "t": "memo-add",
+          "id": "review-flow",
+          "title": "レビューの コメントが 来たら",
+          "text": "読む → どの 行の 話か 見る → 修正 → 返事（修正しました。ご確認 お願いします。／理由）→ Approve → マージ"
+        },
+        { "t": "word-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「レビューの コメント」 クリアです！"
+        },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

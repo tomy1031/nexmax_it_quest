@@ -89,11 +89,12 @@ test("3D の 町の 建物を 押すと、その ステージの カードが �
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "normal");
 
-  // 仕事の 6けんと 生活の 6けんが 町に ある。全部 画面の 中（右の カードより 左）に 見える
+  // 仕事の 7けんと 生活の 6けんが 町に ある。全部 画面の 中（右の カードより 左）に 見える
   const all = await spots(page);
   expect(all.map((s) => s.id)).toEqual([
     "1",
     "2",
+    "review",
     "3",
     "shogai",
     "kaerimichi",

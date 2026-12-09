@@ -107,6 +107,8 @@ export const panelId = z.enum([
   "mail",
   /** 本番の サイトで エラーを 再現する・イシューを 書く・直った ことを 確かめる（content/incidents.json。docs/design/09 §8）。 */
   "incident",
+  /** 自分の プルリクエストに 来た レビューの コメントを 読んで、直して、返事を 書く（content/my-pulls.json。docs/design/09 §9）。 */
+  "mypull",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -523,6 +525,84 @@ export type PullRequest = z.infer<typeof pullRequest>;
 export const pullreqsFile = z.object({
   $comment: z.string().optional(),
   pulls: z.array(pullRequest).min(1),
+});
+
+// ── 自分の プルリクエストに 来た レビュー（content/my-pulls.json。docs/design/09_チケットと朝礼.md §9） ──
+
+const codeLine = z.string().regex(/^[\x20-\x7e]*$/, "コードに 日本語を 入れない");
+const diffLine = z.object({
+  no: z.number().int().min(1),
+  sign: z.enum(["+", "-", " "]),
+  code: codeLine,
+});
+/** 返事の 判定の 1項目。keywords の どれか 1つが 入って いれば ○。label は ○✕の 横に 出す 名前、hint は ✕の ときの 次に する こと。 */
+const replyCheck = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  label: learnerText,
+  keywords: z.array(z.string().min(1)).min(1),
+  hint: learnerText,
+});
+/**
+ * 学生が 出した プルリクエスト（作った 人は 学生、レビューを する 人は ヘンディさん）。
+ * 1つの pull が、台本の panel "mypull" の mode「id:read」「id:fix」「id:reply」「id:merge」。
+ */
+export const myPull = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  repo: z.string().min(1),
+  no: z.number().int(),
+  issue: z.number().int(),
+  title: learnerText,
+  reviewer: z.string().regex(/^[a-z]+$/),
+  branch: z.string().regex(/^[a-z0-9/_-]+$/),
+  base: z.string().regex(/^[a-z0-9/_-]+$/),
+  /** 学生が 書いた 説明（もう 出して ある）。 */
+  body: learnerText,
+  file: z.string().regex(/^[A-Za-z0-9/._-]+$/),
+  /** 直す 前と 直した あとの 変わった 所（コードは 英語の まま）。 */
+  before: z.array(diffLine).min(5).max(12),
+  after: z.array(diffLine).min(5).max(12),
+  /** CI の チェックの 名前（英語）。 */
+  checks: z.array(z.string().regex(/^[a-z0-9 -]+$/)).min(1),
+  /** ヘンディさんの 行の コメント（2つ）。line は before の 行、afterLine は after の 行。 */
+  comments: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        kind: z.enum(["change", "question"]),
+        text: learnerText,
+        line: z.number().int().min(1),
+        afterLine: z.number().int().min(1),
+        /** どの 行の 話かを まちがえた ときの 文（次に 見る 所を 1つ）。 */
+        miss: learnerText,
+        /** 返事を 書く ときの 文の 形（答えの 文は 出さない）。 */
+        frame: learnerText,
+        checks: z.array(replyCheck).min(1),
+      }),
+    )
+    .length(2),
+  /** 直し方を 選ぶ（コードは 英語の まま）。正解は 1つ。 */
+  fix: z.object({
+    ask: learnerText,
+    options: z
+      .array(
+        z.object({
+          code: z.array(codeLine).min(1),
+          correct: z.boolean().optional(),
+          miss: learnerText.optional(),
+        }),
+      )
+      .min(2),
+    commit: codeLine,
+  }),
+  /** もう一度 見た あとの ヘンディさんの コメント（Approve）。 */
+  approve: learnerText,
+  /** よく ない 返事の 例（架空の 山田さん。名前の ある 登場人物には させない）。 */
+  bad: z.array(z.object({ text: learnerText, why: learnerText })).min(1),
+});
+export type MyPull = z.infer<typeof myPull>;
+export const myPullsFile = z.object({
+  $comment: z.string().optional(),
+  pulls: z.array(myPull).min(1),
 });
 
 // ── お客さまへの メール（content/mails.json。docs/design/09_チケットと朝礼.md §6） ──
