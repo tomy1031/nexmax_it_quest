@@ -504,3 +504,200 @@ test("ことばノートを 場所で 分けて 見られる", async ({ page }) 
   await expect(page.getByTestId("wordbook-row-kaisatsu")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/** 「分かった！」の 演出（docs/design/04_ことばと読む補助.md §11。07 の G6）の 準備: ★ 9こ ＋ ★が まだの 2こ。 */
+async function seedNine(page: Page) {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({
+        state: { sound: false, furigana: true, quality: "low", wordHelpSeen: true },
+        version: 1,
+      }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    const at = new Date().toISOString();
+    const day = 24 * 60 * 60 * 1000;
+    const yesterday = new Date(Date.now() - day).toISOString();
+    const old = new Date(Date.now() - 10 * day).toISOString();
+    const star = (okAt?: string) => ({
+      level: 1,
+      taps: 1,
+      at,
+      ok: true,
+      ...(okAt ? { okAt } : {}),
+    });
+    g.state.words = {
+      // ★ 9こ（今週 3こ・10日 前 3こ・いつか 分からない 前の 保存 3こ）
+      shingo: star(yesterday),
+      oshibotan: star(yesterday),
+      odanhodo: star(yesterday),
+      rosenzu: star(old),
+      norikae: star(old),
+      kenbaiki: star(old),
+      uketsuke: star(),
+      kaijo: star(),
+      ojigi: star(),
+      // ★が まだ
+      teikiken: { level: 4, taps: 1, know: false, at },
+      kaisatsu: { level: 1, taps: 1, at },
+    };
+    g.state.cheered = [];
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+  await page.goto("/stage/stage1?fast=1&from=s13-awaza");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  for (let i = 0; i < 20; i += 1) {
+    const p = await play(page);
+    if (p.wordPreview || p.wordCheck) await quest(page, "closeWords");
+    else break;
+    await page.waitForTimeout(250);
+  }
+}
+
+const savedGame = (page: Page) =>
+  page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state as {
+        words: Record<string, { ok?: boolean; okAt?: string }>;
+        cheered?: string[];
+      },
+  );
+
+type CheerLog = { id: string; motion: string | null; n: string | null }[];
+
+/**
+ * 演出の 要素が 出たのを ページの 中で 記録する（ソフトウェアの 描画では 画面が 数秒 止まる ことが あり、
+ * 1.5秒で 消える 物を 外から 見のがす ため）。
+ */
+const logCheers = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as { __cheerLog: CheerLog };
+    w.__cheerLog = [];
+    new MutationObserver((records) => {
+      for (const r of records)
+        r.addedNodes.forEach((node) => {
+          if (!(node instanceof HTMLElement)) return;
+          const els = [node, ...Array.from(node.querySelectorAll<HTMLElement>("[data-testid]"))];
+          for (const el of els) {
+            const id = el.dataset.testid ?? "";
+            if (id.startsWith("cheer-"))
+              w.__cheerLog.push({ id, motion: el.dataset.motion ?? null, n: el.dataset.n ?? null });
+          }
+        });
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+const cheerLog = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __cheerLog: CheerLog }).__cheerLog.splice(0));
+const cheersGone = (page: Page) =>
+  expect(page.locator('[data-testid^="cheer-"]')).toHaveCount(0, { timeout: 20000 });
+
+test("★が 付くと ★が 飛んで 消える。10こ めの カードは 1回だけ。今週 おぼえた ことば", async ({
+  page,
+}) => {
+  test.setTimeout(4 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await seedNine(page);
+  await logCheers(page);
+
+  await page.getByTestId("hud-menu").click();
+  await page.getByTestId("menu-words").click();
+  // はじめは 今週 3こ（10日 前の ★と、いつか 分からない ★は 入らない）
+  await expect(page.getByTestId("wordbook-week")).toHaveAttribute("data-n", "3");
+  await expect(page.getByTestId("wordbook-week-shingo")).toBeVisible();
+  await expect(page.getByTestId("wordbook-week-rosenzu")).toHaveCount(0);
+
+  await page.getByTestId("wordbook-quiz").click();
+  const quiz = page.getByTestId("word-quiz");
+  let fresh = 0;
+  for (let n = 0; n < 12; n += 1) {
+    if (await page.getByTestId("word-quiz-result").isVisible()) break;
+    await expect(quiz).toBeVisible();
+    const answer = (await quiz.getAttribute("data-answer"))!;
+    const wasStar = Boolean((await savedGame(page)).words[answer]?.ok);
+    await page.getByTestId(`word-quiz-option-${answer}`).click();
+    await expect(page.getByTestId("word-quiz-verdict")).toHaveAttribute("data-ok", "true");
+    if (!wasStar) {
+      fresh += 1;
+      // 見えて いる うちに 写真（間に 合えば）
+      if (fresh === 1) await page.screenshot({ path: `${SHOTS}/cheer-star.png` });
+      // 区切りの カードは ★が 入ってから 出る。写真を 撮る
+      if (fresh === 1) {
+        await page
+          .getByTestId("cheer-milestone")
+          .waitFor({ timeout: 8000 })
+          .then(() => page.screenshot({ path: `${SHOTS}/cheer-milestone.png` }))
+          .catch(() => undefined);
+      }
+      // ★が 飛んで（動く 形）、少し たつと 消える
+      await cheersGone(page);
+      const log = await cheerLog(page);
+      expect(log.filter((x) => x.id === "cheer-star")).toEqual([
+        { id: "cheer-star", motion: "full", n: null },
+      ]);
+      // 10こ めで 区切りの カードが 1回。11こ めでは 出ない
+      expect(log.filter((x) => x.id === "cheer-milestone")).toEqual(
+        fresh === 1 ? [{ id: "cheer-milestone", motion: "full", n: "10" }] : [],
+      );
+    } else {
+      // もう ★の ある ことばは、★が 飛ばない
+      await page.waitForTimeout(300);
+      expect(await cheerLog(page)).toEqual([]);
+    }
+    await page.getByTestId("word-quiz-next").click();
+  }
+  // ★が まだの ことば（seed の 2こ ＋ 場面の 予告で ノートに 入った ことば）
+  expect(fresh).toBeGreaterThanOrEqual(2);
+  const saved = await savedGame(page);
+  expect(saved.cheered).toEqual(["star:10"]);
+  expect(saved.words.teikiken?.okAt).toBeTruthy();
+
+  // ことばノートに もどると、今週 おぼえた ことばが 増えて いる（前の 3こ ＋ 今 ★が 付いた ことば）
+  await page.getByTestId("word-quiz-close").click();
+  await expect(page.getByTestId("wordbook-week")).toHaveAttribute("data-n", String(3 + fresh));
+  await expect(page.getByTestId("wordbook-week-teikiken")).toBeVisible();
+  await expect(page.getByTestId("wordbook-week-kaisatsu")).toBeVisible();
+  await page.getByTestId("wordbook-week").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${SHOTS}/cheer-week.png` });
+  // 押すと、その ことばの カード
+  await page.getByTestId("wordbook-week-teikiken").click();
+  await expect(page.getByTestId("wordbook-card")).toHaveAttribute("data-word", "teikiken");
+  expect(errors).toEqual([]);
+});
+
+test("動きを 減らす 設定では、★は 飛ばずに 字だけ 出て 消える", async ({ page }) => {
+  test.setTimeout(4 * 60 * 1000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await seedNine(page);
+  await logCheers(page);
+  await page.getByTestId("hud-menu").click();
+  await page.getByTestId("menu-words").click();
+  await page.getByTestId("wordbook-quiz").click();
+  const quiz = page.getByTestId("word-quiz");
+  let seen = false;
+  for (let n = 0; n < 12 && !seen; n += 1) {
+    await expect(quiz).toBeVisible();
+    const answer = (await quiz.getAttribute("data-answer"))!;
+    const wasStar = Boolean((await savedGame(page)).words[answer]?.ok);
+    await page.getByTestId(`word-quiz-option-${answer}`).click();
+    if (!wasStar) {
+      seen = true;
+      await page.screenshot({ path: `${SHOTS}/cheer-reduce.png` });
+      await cheersGone(page);
+      const log = await cheerLog(page);
+      expect(log).toEqual(
+        expect.arrayContaining([
+          { id: "cheer-star", motion: "reduce", n: null },
+          { id: "cheer-milestone", motion: "reduce", n: "10" },
+        ]),
+      );
+    } else {
+      await page.getByTestId("word-quiz-next").click();
+    }
+  }
+  expect(seen).toBe(true);
+});

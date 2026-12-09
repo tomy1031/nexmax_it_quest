@@ -199,20 +199,41 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
         await expect(page.getByTestId("sample-lead")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/lunch2-showcase.png` });
         // 日本の なぜ？: レジの 皿の 印を 押すと カードが 出て、ずかんに 入る。台本は 進まない
+        // むらさきの 紙ふぶきと ネクマックス（cheer-why）が 出た 回数を ページの 中で 数える
+        await page.evaluate(() => {
+          const w = window as unknown as { __whyCheer: number };
+          w.__whyCheer = 0;
+          new MutationObserver((rs) => {
+            for (const r of rs)
+              r.addedNodes.forEach((n) => {
+                if (n instanceof HTMLElement && n.dataset.testid === "cheer-why") w.__whyCheer += 1;
+              });
+          }).observe(document.body, { childList: true, subtree: true });
+        });
         await quest(page, "emit", "click:why-okane-zara");
         await expect(page.getByTestId("why")).toContainText("皿");
         await expect(page.getByTestId("why-count")).toContainText(/1 \/ \d+/);
+        // はじめて 見つけたので、むらさきの 紙ふぶきと ネクマックスが 出て、すぐ 消える（07 の G6）
+        await page.waitForFunction(
+          () => (window as unknown as { __whyCheer: number }).__whyCheer === 1,
+        );
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${SHOTS}/lunch2-why-card.png` });
         await page.getByTestId("why-close").click();
         await expect(page.getByTestId("why")).toHaveCount(0);
         expect((await play(page)).waitingFor).toBe(w);
+        await expect(page.getByTestId("cheer-why")).toHaveCount(0, { timeout: 20000 });
         await page.getByTestId("hud-menu").click();
         await page.getByTestId("menu-tips").click();
         await expect(page.getByTestId("why-shelf")).toHaveAttribute("data-found", "1");
         await page.screenshot({ path: `${SHOTS}/lunch2-why-shelf.png` });
         await page.getByTestId("why-open-okane-zara").click();
         await expect(page.getByTestId("why")).toBeVisible();
+        // もう 見つけた なぜ？を もう一度 開いても、演出は 出ない
+        await page.waitForTimeout(300);
+        expect(
+          await page.evaluate(() => (window as unknown as { __whyCheer: number }).__whyCheer),
+        ).toBe(1);
         await page.getByTestId("why-close").click();
         // 「とじる」は、ずかん → 一覧 → 閉じる の 順（2回 押す）
         await page.getByTestId("menu-close").click();
