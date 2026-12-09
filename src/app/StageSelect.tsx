@@ -1,4 +1,8 @@
 import { TownMap } from "@/app/TownMap";
+import { currentSeason } from "@/lib/season";
+import { shopWordCount } from "@/lib/word-places";
+import { wordById } from "@/lib/words";
+import { isTownNight, type TownRow } from "@/three/town-layout";
 import { useEffect, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
@@ -27,6 +31,9 @@ import { RubyText } from "@/ui/RubyText";
 import { IconCheck, IconPlay, IconShirt } from "@/ui/icons";
 
 const REACTIONS: ChibiMotion[] = ["wave", "cheer", "twirl"];
+
+/** 町の 建物（= ステージの カード）の id。 */
+type StageTab = 1 | 2 | 3 | "life" | "life2" | "nomikai" | "kaerimichi" | "konbini" | "supermarket";
 
 /**
  * ステージ選択（バーチャル大阪プラザ）。
@@ -108,9 +115,7 @@ export function StageSelect() {
     Boolean(progressHome?.cleared || progressHome?.section);
   const homeNew = homeOpen && !progressHome;
   // 始めて いる ステージの タブを 開く（3 → 2 → 1）
-  const [tab, setTab] = useState<
-    1 | 2 | 3 | "life" | "life2" | "nomikai" | "kaerimichi" | "konbini" | "supermarket"
-  >(() => (progress3 ? 3 : progress2 ? 2 : 1));
+  const [tab, setTab] = useState<StageTab>(() => (progress3 ? 3 : progress2 ? 2 : 1));
 
   // 広場に着いた直後は手をふり、少ししたら自然な立ちポーズへ
   useEffect(() => {
@@ -128,6 +133,135 @@ export function StageSelect() {
   const activeMotion: ChibiMotion = hoverStart ? "cheer" : motion;
   const activeExpr: Expression = hoverStart || motion !== "idle" ? "happy" : "normal";
 
+  // ことばノート（店ごとの 見つけた 数。07 の D5）
+  const notes = useGame((s) => s.words);
+  const shopWords = (stageId: string) => {
+    const c = shopWordCount(stageId, notes, (id) => Boolean(wordById(id)));
+    return c.total > 0 ? c : undefined;
+  };
+  // 町（うしろの 3D の 町と、右上の 一覧の 両方で 使う。docs/design/00_全体設計.md §2.1）
+  const townRows: TownRow<StageTab>[] = [
+    {
+      labelKey: "select.rowWork",
+      spots: [
+        {
+          id: 1,
+          kind: "flat",
+          label: `${t("select.stage")} 1`,
+          icon: "🚉",
+          roof: "#e0745f",
+          wall: "#fff1d6",
+          cleared,
+          locked: false,
+          isNew: false,
+        },
+        {
+          id: 2,
+          kind: "tall",
+          label: `${t("select.stage")} 2`,
+          icon: "🏢",
+          roof: "#5b8fc7",
+          wall: "#e3f0fb",
+          cleared: Boolean(progress2?.cleared),
+          locked: !stage2Open,
+          isNew: stage2New,
+        },
+        {
+          id: 3,
+          kind: "shop",
+          label: `${t("select.stage")} 3`,
+          icon: "🍵",
+          roof: "#4f9a6b",
+          wall: "#e6f5e0",
+          cleared: Boolean(progress3?.cleared),
+          locked: !stage3Open,
+          isNew: stage3New,
+        },
+        {
+          id: "kaerimichi",
+          kind: "flat",
+          label: t("select.tabKaerimichi"),
+          icon: "🌙",
+          roof: "#2b3a67",
+          wall: "#e3e8f5",
+          cleared: Boolean(progressHome?.cleared),
+          locked: !homeOpen,
+          isNew: homeNew,
+        },
+      ],
+    },
+    {
+      labelKey: "select.rowLife",
+      spots: [
+        {
+          id: "life",
+          words: shopWords("lunch"),
+          kind: "shop",
+          label: t("select.tabLunch"),
+          icon: "🍱",
+          roof: "#b8462f",
+          wall: "#fbe9d0",
+          cleared: Boolean(progressLunch?.cleared),
+          locked: !lunchOpen,
+          isNew: lunchNew,
+          adv: { cleared: advCleared },
+        },
+        {
+          id: "nomikai",
+          lanterns: true,
+          words: shopWords("nomikai"),
+          kind: "shop",
+          label: t("select.tabNomikai"),
+          icon: "🏮",
+          roof: "#3a2a22",
+          wall: "#f3d9b0",
+          cleared: Boolean(progressNomikai?.cleared),
+          locked: !nomikaiOpen,
+          isNew: nomikaiNew,
+          adv: { cleared: nomikaiAdvCleared },
+        },
+        {
+          id: "life2",
+          words: shopWords("lunch2"),
+          kind: "shop",
+          label: t("select.tabSample"),
+          icon: "🍝",
+          roof: "#e8a13a",
+          wall: "#fff6d8",
+          cleared: Boolean(progressLunch2?.cleared),
+          locked: !lunch2Open,
+          isNew: lunch2New,
+        },
+        {
+          id: "konbini",
+          words: shopWords("konbini"),
+          kind: "flat",
+          label: t("select.tabKonbini"),
+          icon: "🏪",
+          roof: "#1fa39a",
+          wall: "#f4fbfb",
+          cleared: Boolean(progressKonbini?.cleared),
+          locked: !konbiniOpen,
+          isNew: konbiniNew,
+        },
+        {
+          id: "supermarket",
+          words: shopWords("supermarket"),
+          kind: "flat",
+          label: t("select.tabSuper"),
+          icon: "🛒",
+          roof: "#d9534f",
+          wall: "#fff4ec",
+          cleared: Boolean(progressSuper?.cleared),
+          locked: !superOpen,
+          isNew: superNew,
+        },
+      ],
+    },
+  ];
+  const season = currentSeason();
+  const night = isTownNight(townRows);
+
   const go = (section?: string) =>
     navigate(section ? `/stage/stage1?from=${section}` : "/stage/stage1");
 
@@ -141,6 +275,7 @@ export function StageSelect() {
             motion={activeMotion}
             expression={activeExpr}
             onAvatarClick={triggerReaction}
+            town={{ rows: townRows, selected: tab, onSelect: setTab, night, season }}
           />
         </div>
       )}
@@ -289,125 +424,13 @@ export function StageSelect() {
           {/* 右側：ステージの行き先チケットカード */}
           <div className="pointer-events-auto flex flex-col gap-3">
             {/* 町の 地図（建物を 押して ステージを 選ぶ。カードは 1まいずつ 見せる） */}
+            {/* 町の 一覧（3D の 町が 見えにくい 人の ため。押すと 3D の 建物と 同じ 動き） */}
             <TownMap
               selected={tab}
               onSelect={setTab}
-              rows={[
-                {
-                  labelKey: "select.rowWork",
-                  spots: [
-                    {
-                      id: 1,
-                      label: (
-                        <>
-                          <RubyText text={t("select.stage")} /> 1
-                        </>
-                      ),
-                      icon: "🚉",
-                      roof: "#e0745f",
-                      wall: "#fff1d6",
-                      cleared,
-                      locked: false,
-                      isNew: false,
-                    },
-                    {
-                      id: 2,
-                      label: (
-                        <>
-                          <RubyText text={t("select.stage")} /> 2
-                        </>
-                      ),
-                      icon: "🏢",
-                      roof: "#5b8fc7",
-                      wall: "#e3f0fb",
-                      cleared: Boolean(progress2?.cleared),
-                      locked: !stage2Open,
-                      isNew: stage2New,
-                    },
-                    {
-                      id: 3,
-                      label: (
-                        <>
-                          <RubyText text={t("select.stage")} /> 3
-                        </>
-                      ),
-                      icon: "🍵",
-                      roof: "#4f9a6b",
-                      wall: "#e6f5e0",
-                      cleared: Boolean(progress3?.cleared),
-                      locked: !stage3Open,
-                      isNew: stage3New,
-                    },
-                    {
-                      id: "kaerimichi",
-                      label: <RubyText text={t("select.tabKaerimichi")} />,
-                      icon: "🌙",
-                      roof: "#2b3a67",
-                      wall: "#e3e8f5",
-                      cleared: Boolean(progressHome?.cleared),
-                      locked: !homeOpen,
-                      isNew: homeNew,
-                    },
-                  ],
-                },
-                {
-                  labelKey: "select.rowLife",
-                  spots: [
-                    {
-                      id: "life",
-                      label: <RubyText text={t("select.tabLunch")} />,
-                      icon: "🍱",
-                      roof: "#b8462f",
-                      wall: "#fbe9d0",
-                      cleared: Boolean(progressLunch?.cleared),
-                      locked: !lunchOpen,
-                      isNew: lunchNew,
-                      adv: { cleared: advCleared },
-                    },
-                    {
-                      id: "nomikai",
-                      label: <RubyText text={t("select.tabNomikai")} />,
-                      icon: "🏮",
-                      roof: "#3a2a22",
-                      wall: "#f3d9b0",
-                      cleared: Boolean(progressNomikai?.cleared),
-                      locked: !nomikaiOpen,
-                      isNew: nomikaiNew,
-                      adv: { cleared: nomikaiAdvCleared },
-                    },
-                    {
-                      id: "life2",
-                      label: <RubyText text={t("select.tabSample")} />,
-                      icon: "🍝",
-                      roof: "#e8a13a",
-                      wall: "#fff6d8",
-                      cleared: Boolean(progressLunch2?.cleared),
-                      locked: !lunch2Open,
-                      isNew: lunch2New,
-                    },
-                    {
-                      id: "konbini",
-                      label: <RubyText text={t("select.tabKonbini")} />,
-                      icon: "🏪",
-                      roof: "#1fa39a",
-                      wall: "#f4fbfb",
-                      cleared: Boolean(progressKonbini?.cleared),
-                      locked: !konbiniOpen,
-                      isNew: konbiniNew,
-                    },
-                    {
-                      id: "supermarket",
-                      label: <RubyText text={t("select.tabSuper")} />,
-                      icon: "🛒",
-                      roof: "#d9534f",
-                      wall: "#fff4ec",
-                      cleared: Boolean(progressSuper?.cleared),
-                      locked: !superOpen,
-                      isNew: superNew,
-                    },
-                  ],
-                },
-              ]}
+              rows={townRows}
+              night={night}
+              season={season}
             />
             {tab === 1 && (
               <article
@@ -906,6 +929,9 @@ function StageTicketCard({
   const [chapters, setChapters] = useState(false);
   const cleared = Boolean(progress?.cleared);
   const resume = progress?.section;
+  // 店で 見つけた ことば（07 の D5。3D の 町の 看板と 同じ 数）
+  const notes = useGame((s) => s.words);
+  const shopWords = shopWordCount(stageId, notes, (id) => Boolean(wordById(id)));
   return (
     <article
       className={`glass pop flex flex-col overflow-hidden rounded-[28px] ${unlocked ? "" : "opacity-95"}`}
@@ -980,6 +1006,20 @@ function StageTicketCard({
             })}
           />
         </p>
+        {shopWords.total > 0 && (
+          <p
+            className="flex items-center gap-2 text-sm font-extrabold text-[#8a4b0f]"
+            data-testid={`shop-words-${stageId}`}
+            data-found={shopWords.found}
+            data-total={shopWords.total}
+          >
+            <span aria-hidden>{shopWords.found >= shopWords.total ? "★" : "🔎"}</span>
+            <RubyText text={t("town.cardWords")} />
+            <span className="rounded-full bg-[#fff1c9] px-2 py-0.5">
+              {shopWords.found} / {shopWords.total}
+            </span>
+          </p>
+        )}
         <div className="mt-1 flex flex-wrap gap-2">
           {resume && unlocked ? (
             <>

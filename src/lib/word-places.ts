@@ -119,3 +119,47 @@ export function placeOfWord(word: WordEntry, note?: { place?: string }): PlaceId
   if (saved && (PLACES as readonly string[]).includes(saved)) return saved;
   return SCRIPT_PLACE.get(word.id) ?? (word.kind === "life" ? "other" : "office");
 }
+
+/**
+ * 店（ステージ選択の 町の 生活の 建物）ごとの ことば（07 の D5「言葉の 印を 見つけた 数」）。
+ * その 店の 台本の 予告（上級も 入れる）と、店の 中の 字（WordSpot・はり紙）で 出会う ことば。
+ * 「見つけた」は、ことばノートに 入って いる こと（予告で 見た ことばも 入る。店の 字は 押すと 入る）。
+ * 新しい 店（薬局など）は、ここに 台本と 店の 中の 字を 足すと 数が 出る。
+ */
+const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
+  lunch: [lunch, lunchAdv],
+  lunch2: [lunch2],
+  nomikai: [nomikai, nomikaiAdv],
+  konbini: [konbini],
+  supermarket: [supermarket],
+};
+
+/** 店の 中の 字（src/stages/life の WordSpot と はり紙）。台本の 予告に ない ことばも ここで 数える。 */
+const SHOP_SPOTS: Record<string, string[]> = {
+  lunch: ["teishoku", "reji"],
+  lunch2: ["shokuhin-sample", "reji", "higawari", "eigyochu"],
+  nomikai: ["izakaya", "reji", "denpyo", "yakitori", "karaage", "edamame"],
+  konbini: ["reji", "atatameru", "fukuro", "onigiri"],
+  supermarket: ["supermarket", "tamago", "self-regi", "zeikomi", "hangaku"],
+};
+
+/** 店の ことばの id（known = ことばの 助けに ある か）。店で ない ステージは 空。 */
+export function shopWordIds(stageId: string, known: (id: string) => boolean): string[] {
+  const stages = SHOP_STAGES[stageId];
+  if (!stages) return [];
+  const ids = new Set<string>();
+  for (const st of stages)
+    for (const sec of st.sections) for (const id of sec.words ?? []) ids.add(id);
+  for (const id of SHOP_SPOTS[stageId] ?? []) ids.add(id);
+  return [...ids].filter(known);
+}
+
+/** 店で 見つけた ことばの 数（found）と、その 店の ことばの 数（total）。 */
+export function shopWordCount(
+  stageId: string,
+  notes: Record<string, unknown>,
+  known: (id: string) => boolean,
+): { found: number; total: number } {
+  const ids = shopWordIds(stageId, known);
+  return { found: ids.filter((id) => id in notes).length, total: ids.length };
+}
