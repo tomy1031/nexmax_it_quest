@@ -42,7 +42,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e -- --shard=${{ matrix.shard }}/4
+      # --fully-parallel: ファイルでは なく テスト 1本ずつで 4台に 分ける（重い ステージが 1台に 集まらない ように）
+      - run: npm run e2e -- --fully-parallel --shard=${{ matrix.shard }}/4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
