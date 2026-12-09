@@ -59,6 +59,43 @@ export function buildFuriganaIndex(entries: readonly FuriganaEntry[] = []): Furi
  * 重なりは起きない（左から最長一致で消費していく）。
  */
 export function annotateRuby(text: string, index: FuriganaIndex): RubySegment[] {
+  return annotateWords(text, index).flatMap(splitOkurigana);
+}
+
+/** かな（ひらがな・カタカナ）1文字。 */
+const KANA = /^[\u3041-\u309f\u30a0-\u30ff]$/;
+
+/**
+ * 送りがな（と 前の「お」など）を ルビの 外に 出す。
+ * 「何を（なにを）」→「何（なに）」＋「を」。ルビが かなの 上に のらない ように する。
+ * 表記と 読みの はしの かなが 同じ ときだけ 切る（読みが 合わない ときは そのまま）。
+ */
+export function splitOkurigana(segment: RubySegment): RubySegment[] {
+  const { text, reading } = segment;
+  if (!reading) return [segment];
+  let head = 0;
+  while (head < text.length - 1 && KANA.test(text[head] ?? "") && text[head] === reading[head])
+    head += 1;
+  let tail = 0;
+  while (
+    tail < text.length - head - 1 &&
+    KANA.test(text[text.length - 1 - tail] ?? "") &&
+    text[text.length - 1 - tail] === reading[reading.length - 1 - tail]
+  )
+    tail += 1;
+  if (head === 0 && tail === 0) return [segment];
+  const core = text.slice(head, text.length - tail);
+  const coreReading = reading.slice(head, reading.length - tail);
+  if (!core || !coreReading || !KANJI.test(core)) return [segment];
+  const out: RubySegment[] = [];
+  if (head > 0) out.push({ text: text.slice(0, head) });
+  out.push({ text: core, reading: coreReading });
+  if (tail > 0) out.push({ text: text.slice(text.length - tail) });
+  return out;
+}
+
+/** 辞書の ことばの 単位で 切る（送りがなは 切らない）。ことばの 境目を 見る 所が 使う。 */
+function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
   if (!text) return [];
   if (index.entries.length === 0) return [{ text }];
 
@@ -115,7 +152,7 @@ export function annotateRuby(text: string, index: FuriganaIndex): RubySegment[] 
 export function rubyInnerPositions(text: string, index: FuriganaIndex): Set<number> {
   const inner = new Set<number>();
   let at = 0;
-  for (const segment of annotateRuby(text, index)) {
+  for (const segment of annotateWords(text, index)) {
     if (segment.reading) {
       for (let i = at + 1; i < at + segment.text.length; i += 1) inner.add(i);
     }
