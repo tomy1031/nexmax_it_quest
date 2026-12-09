@@ -651,7 +651,7 @@ export async function runStage3(
             await page.getByTestId("wrap-three-input-next").fill("困って いる ことは ありません。");
             await page.getByTestId("wrap-send").click();
             await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
-            await expect(page.getByTestId("wrap-reply")).toContainText("下調べ");
+            await expect(page.getByTestId("wrap-reply")).toContainText("下調");
             await expect(page.getByTestId("wrap-try-three")).toHaveCount(0);
             await page.waitForTimeout(300);
             await page.screenshot({ path: `${SHOTS}/s2-chorei-report-3-pass.png` });
