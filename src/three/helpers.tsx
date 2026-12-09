@@ -394,7 +394,8 @@ function Sun({ spec }: { spec: LightSpec }) {
   const scene = useThree((s) => s.scene);
   const gl = useThree((s) => s.gl);
   const tick = useRef(0);
-  const odd = useRef(false);
+  const frame = useRef(0);
+  const slow = useRef(0.016);
   const at = useRef({ x: Number.NaN, z: Number.NaN });
   useEffect(() => {
     const l = ref.current;
@@ -404,7 +405,7 @@ function Sun({ spec }: { spec: LightSpec }) {
       scene.remove(l.target);
     };
   }, [scene]);
-  // かげの 地図は 2コマに 1回だけ 描く（描く 回数が 半分に なる。弱い PC でも 重く ならない ように）
+  // かげの 地図は 毎コマは 描かない（下の useFrame が、描く コマを 決める。弱い PC でも 重く ならない ように）
   useEffect(() => {
     if (!shadows) return;
     gl.shadowMap.autoUpdate = false;
@@ -428,8 +429,12 @@ function Sun({ spec }: { spec: LightSpec }) {
       l.target.position.set(px, 0, pz);
       l.target.updateMatrixWorld();
     }
-    odd.current = !odd.current;
-    if (moved || odd.current) gl.shadowMap.needsUpdate = true;
+    // かげの 地図を 描く 回数: ふつうは 2コマに 1回。おそい PC（GPU が 無い など。1コマ 70ms より 長い）では 6コマに 1回
+    // （かげの 地図を 毎回 描くと、GPU の 無い 環境で 3D の 速さが 3分の1 に なった。2026-12-09）
+    slow.current += (Math.min(dt, 0.5) - slow.current) * 0.1;
+    frame.current += 1;
+    const every = slow.current > 0.07 ? 6 : 2;
+    if (moved || frame.current % every === 0) gl.shadowMap.needsUpdate = true;
     tick.current -= dt;
     if (tick.current > 0) return;
     tick.current = 0.8;
@@ -453,11 +458,12 @@ function Sun({ spec }: { spec: LightSpec }) {
       intensity={spec.sunPower}
       color={spec.sun}
       castShadow={shadows}
-      shadow-mapSize={[2048, 2048]}
+      shadow-mapSize={[1024, 1024]}
+      shadow-blurSamples={4}
       shadow-bias={-0.0005}
       shadow-normalBias={0.05}
       shadow-intensity={spec.shadow}
-      shadow-radius={5}
+      shadow-radius={2.5}
     >
       <orthographicCamera attach="shadow-camera" args={[-r, r, r, -r, 0.5, 60]} />
     </directionalLight>

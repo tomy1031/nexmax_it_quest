@@ -459,6 +459,11 @@ ruby {
     animation: stamp 0.42s var(--ease-pop) 0.08s both;
   }
 
+  /* 自動の テストでは、出る ときの 動きを 止める（写真が 動きの とちゅうで 撮れない ように。src/main.tsx が 付ける） */
+  .no-enter-motion .pop,
+  .no-enter-motion .fade-in {
+    animation: none !important;
+  }
   @media (prefers-reduced-motion: reduce) {
     .pop,
     .bob,
