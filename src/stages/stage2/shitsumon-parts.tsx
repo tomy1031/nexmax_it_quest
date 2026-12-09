@@ -41,10 +41,10 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[
 }
 
 function drawTerminal(ctx: CanvasRenderingContext2D, w: number, h: number, screen: Screen) {
-  ctx.fillStyle = "#161b22";
+  ctx.fillStyle = "#123f3d";
   ctx.fillRect(0, 0, w, h);
   // 上の 帯（まるい 3つの 点と 題）
-  ctx.fillStyle = "#0d1117";
+  ctx.fillStyle = "#0f3432";
   ctx.fillRect(0, 0, w, h * 0.1);
   ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => {
     ctx.fillStyle = c;
@@ -128,7 +128,7 @@ function drawTerminal(ctx: CanvasRenderingContext2D, w: number, h: number, scree
   ctx.font = `800 ${fs * 1.05}px ui-monospace, Menlo, monospace`;
   const rows = wrap(ctx, `✕ ${err}`, w * 0.9);
   const top = y - fs * 0.6;
-  ctx.fillStyle = "#5c1f24";
+  ctx.fillStyle = "#9c2c3d";
   ctx.fillRect(w * 0.02, top - fs * 0.6, w * 0.96, rows.length * fs * 1.4 + fs * 0.7);
   ctx.fillStyle = "#ffffff";
   y = top + fs * 0.4;
@@ -153,10 +153,10 @@ export function ShitsumonParts() {
     () =>
       merge([
         // 台と 柱
-        box(0.22, 0.015, 0.16, "#3a3f47", { pos: [0, 0.7275, 0] }),
-        box(0.04, 0.2, 0.03, "#3a3f47", { pos: [0, 0.83, -0.02] }),
+        box(0.22, 0.015, 0.16, "#6f5a4c", { pos: [0, 0.7275, 0] }),
+        box(0.04, 0.2, 0.03, "#6f5a4c", { pos: [0, 0.83, -0.02] }),
         // ふち
-        box(0.6, 0.37, 0.025, "#2a2e35", { pos: [0, DEV_MONITOR[1], -0.01] }),
+        box(0.6, 0.37, 0.025, "#574539", { pos: [0, DEV_MONITOR[1], -0.01] }),
       ]),
     [],
   );

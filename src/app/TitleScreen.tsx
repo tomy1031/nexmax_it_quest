@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useLocation } from "wouter";
 import { useSetupComplete } from "@/app/use-setup";
 import { useSettings } from "@/lib/store";
@@ -14,6 +15,10 @@ import { IconBookOpen, IconGearSolid, IconPlay } from "@/ui/icons";
  * 新しいタイトル画像（1672×941）の帯の位置: x=559〜1061（中心 x=810）・y=376〜430（中心 y=403）。
  * ボタンの大きさは前と同じ（スタート 350×66、ストーリー・設定 313×52）で、帯の中心 x=810 にそろえる。
  * 最初は「設定」だけ押せる（企画メモ）。
+ *
+ * 2026-12-09 の UI 改善: ボタンの形・大きさ・位置・色は変えない（tomy さんのボタンのイメージ）。
+ * 直したのは、(a) 押せない間のスタートを 透明にせず、くすませた不透明のクリームにして、下の札で理由を書くこと、
+ * (b) 押せない間のスタートを押すと、設定のボタンが 480ms で1回 ふくらむこと、(c) 乗せる・押すときの動き（app.css の .title-btn）。
  */
 const px = (n: number) => `${(n / 1672) * 100}cqw`;
 const py = (n: number) => `${(n / 941) * 100}%`;
@@ -22,9 +27,30 @@ export function TitleScreen() {
   const [, navigate] = useLocation();
   const ready = useSetupComplete();
   const furigana = useSettings((s) => s.furigana);
+  const settingsRef = useRef<HTMLButtonElement>(null);
+  const lockedRef = useRef<HTMLParagraphElement>(null);
+
+  /** 押せない間のスタートを押したとき: 設定のボタンと 下の札が、1回だけ やわらかく ふくらむ。 */
+  const nudgeSettings = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Tailwind の -translate-x-1/2 は translate の方に入るので、transform の scale とは ぶつからない
+    for (const [el, to] of [
+      [settingsRef.current, 1.08],
+      [lockedRef.current, 1.06],
+    ] as const) {
+      el?.animate(
+        [
+          { transform: "scale(1)" },
+          { transform: `scale(${to})`, offset: 0.42 },
+          { transform: "scale(1)" },
+        ],
+        { duration: 480, easing: "cubic-bezier(0.22, 0.8, 0.3, 1)" },
+      );
+    }
+  };
 
   return (
-    <main className="bg-deep relative h-full w-full overflow-hidden">
+    <main className="bg-sky-soft relative h-full w-full overflow-hidden">
       <div
         className="[container-type:inline-size] absolute top-1/2 left-1/2 aspect-[16/9] -translate-x-1/2 -translate-y-1/2"
         style={{ width: "max(100vw, calc(100vh * 16 / 9))", fontFamily: "var(--font-sans)" }}
@@ -60,14 +86,14 @@ export function TitleScreen() {
         {/* スタート（ダイブする）— どう森ふうの クリーム＋みどり文字ピル（大きさは前と同じ 350×66） */}
         <button
           type="button"
-          className="title-btn title-btn-start absolute flex items-center justify-center font-extrabold text-[#2d7a4c]"
+          className={`title-btn title-btn-start absolute flex items-center justify-center font-extrabold ${ready ? "text-[#2d7a4c]" : "text-[#7f8672]"}`}
           style={{ left: px(635), top: py(492), width: px(350), height: px(66), gap: px(8) }}
           disabled={!ready}
           onClick={() => navigate("/dive")}
           data-testid="title-start"
         >
           <IconPlay
-            className="shrink-0 text-[#338a55]"
+            className={`shrink-0 ${ready ? "text-[#338a55]" : "text-[#8f9683]"}`}
             style={{
               width: px(30),
               height: px(30),
@@ -80,11 +106,11 @@ export function TitleScreen() {
           <span style={{ fontSize: px(16), marginLeft: px(-6) }}>
             <RubyText text={t("title.startNote")} />
           </span>
-          {/* 右上の きらっ（イメージの 3本線アクセント） */}
+          {/* 右上の きらっ（イメージの 3本線アクセント）。押せない間は 出さない */}
           <svg
             viewBox="0 0 36 32"
             aria-hidden
-            className="pointer-events-none absolute"
+            className={`pointer-events-none absolute ${ready ? "" : "hidden"}`}
             style={{
               right: px(-24),
               top: px(-22),
@@ -101,6 +127,16 @@ export function TitleScreen() {
             />
           </svg>
         </button>
+        {/* 押せない間のスタートの上に重ねる、見えない板（disabled のボタンは クリックを受けないため）。押すと 設定が ふくらむ */}
+        {!ready && (
+          <div
+            aria-hidden
+            className="absolute cursor-not-allowed rounded-full"
+            style={{ left: px(635), top: py(492), width: px(350), height: px(66) }}
+            onClick={nudgeSettings}
+            data-testid="title-start-locked"
+          />
+        )}
 
         {/* ストーリー（大きさは前と同じ 313×52） */}
         <TitleButton
@@ -120,19 +156,24 @@ export function TitleScreen() {
           highlight={!ready}
           leafAccent
           testId="title-settings"
+          btnRef={settingsRef}
         />
 
+        {/* 押せない理由を、クリーム色の札に こげ茶の字（ふりがなも こげ茶）で はっきり書く */}
         {!ready && (
           <p
-            className="absolute -translate-x-1/2 rounded-full font-extrabold whitespace-nowrap text-white"
+            ref={lockedRef}
+            className="text-ink absolute -translate-x-1/2 rounded-full font-extrabold whitespace-nowrap"
             style={{
               left: px(810),
-              top: py(724),
-              fontSize: px(20),
-              padding: `${px(6)} ${px(20)}`,
-              background: "rgba(74, 53, 40, 0.9)",
-              border: `${px(2)} solid rgba(255, 248, 228, 0.9)`,
-              boxShadow: "0 0.25cqw 0.8cqw rgba(60, 40, 28, 0.28)",
+              top: py(722),
+              fontSize: px(21),
+              lineHeight: 1.2,
+              padding: `${px(furigana ? 15 : 9)} ${px(26)} ${px(9)}`,
+              background: "linear-gradient(180deg, #fffdf4 0%, #fff3d6 100%)",
+              border: `${px(2.4)} solid #e6d2ac`,
+              boxShadow:
+                "inset 0 0 0 0.12cqw rgba(255, 255, 255, 0.85), 0 0.2cqw 0 rgba(214, 190, 150, 0.9), 0 0.5cqw 1.1cqw rgba(92, 62, 38, 0.26)",
             }}
             data-testid="title-locked"
           >
@@ -153,6 +194,7 @@ function TitleButton({
   highlight,
   leafAccent,
   testId,
+  btnRef,
 }: {
   top: number;
   icon: React.ReactNode;
@@ -162,21 +204,23 @@ function TitleButton({
   highlight?: boolean;
   leafAccent?: boolean;
   testId?: string;
+  btnRef?: React.Ref<HTMLButtonElement>;
 }) {
   // ふりがなが付く文字は、ふりがなの分だけ上へずらして、漢字をボタンの真ん中に置く
   const furigana = useSettings((s) => s.furigana);
   const lift = furigana && [...label].some((c) => KANJI.test(c)) ? "0.28em" : "0em";
   return (
     <button
+      ref={btnRef}
       type="button"
-      className={`title-btn title-btn-sub absolute font-extrabold text-[#5a4234] ${highlight ? "title-btn-highlight" : ""}`}
+      className={`title-btn title-btn-sub absolute font-extrabold ${disabled ? "text-[#8d7f72]" : "text-[#5a4234]"} ${highlight ? "title-btn-highlight" : ""}`}
       style={{ left: px(653.5), top: py(top), width: px(313), height: px(52) }}
       disabled={disabled}
       onClick={onClick}
       data-testid={testId}
     >
       <span
-        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-[#6b4e3c]"
+        className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${disabled ? "text-[#9a8c7f]" : "text-[#6b4e3c]"}`}
         style={{ left: px(74) }}
       >
         {icon}

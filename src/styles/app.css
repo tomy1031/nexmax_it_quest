@@ -18,12 +18,51 @@
   --color-leaf: #23a86b;
   --color-sun: #f5bf3b;
   --color-coral: #e25868;
-  --color-ink: #47352b;
-  --color-cocoa: #5c463a;
-  --color-cream: #fffbf0;
-  --color-sand: #e6d4b3;
+  --color-ink: #4a3428;
+  --color-cocoa: #6a5041;
+  --color-cream: #fffaf0;
+  --color-sand: #e6d2ac;
+  /*
+   * 色の決まり（2026-12-09 の UI 改善）。数字が大きいほど濃い。
+   * 「-btn」は白い字をのせる地（ボタン・札）。「-soft」はクリームのカードの中の、うすい色の箱。
+   */
+  --color-paper: #fffaf0;
+  --color-paper-2: #fff3df;
+  --color-paper-3: #f9ecd3;
+  --color-line: #e6d2ac;
+  --color-line-2: #d6bb8e;
+  --color-leaf-btn: #1c9364;
+  --color-leaf-deep: #0f6e49;
+  --color-leaf-soft: #e6f6ea;
+  --color-cocoa-btn: #6f5445;
+  --color-cocoa-deep: #46342a;
+  --color-lock: #65554f;
+  --color-teal-btn: #1b7f8a;
+  --color-teal-deep: #115c65;
+  --color-teal-soft: #e2f4f3;
+  --color-coral-btn: #d2485a;
+  --color-coral-deep: #9c2c3d;
+  --color-coral-soft: #ffecec;
+  --color-amber-btn: #bf7c14;
+  --color-amber-deep: #8a570a;
+  --color-amber-soft: #fff1cf;
+  --color-sky-btn: #2382cf;
+  --color-sky-deep: #155f9d;
+  --color-sky-soft: #e4f3fd;
+  --color-grape-btn: #7a55b5;
+  --color-grape-deep: #573a88;
+  --color-grape-soft: #f1e9fb;
   /* タイトルの画面だけは、ボタンのイメージと同じ角ゴシック */
   --font-title: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --ease-pop: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+:root {
+  /* かげは黒でなく、あたたかい こげ茶（やわらかく見える） */
+  --shadow-rgb: 92 62 38;
+  --card-shadow: 0 3px 0 rgb(214 190 150 / 0.85), 0 14px 30px rgb(var(--shadow-rgb) / 0.18);
+  --card-shadow-lg: 0 4px 0 rgb(214 190 150 / 0.9), 0 22px 48px rgb(var(--shadow-rgb) / 0.24);
 }
 
 html,
@@ -38,207 +77,548 @@ body {
   background: #e9f6ef;
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "palt" 0;
   overflow: hidden;
+  /*
+   * 学生向けの文は、文節の間に半角スペースがある（分かち書き）。行は その スペースの所だけで折る
+   * （「押しボタ／ン」「止まりま／すか？」のように、言葉の途中で折らない。Codex の UI 改善案 2026-12-09）。
+   * スペースの無い長い文は、入りきらないときだけ途中で折る。
+   */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
 }
 
-/* ふりがなの色は、いつも文字と同じ色（濃い背景では白、明るいクリーム背景ではこげ茶） */
+/*
+ * ふりがなの色は、いつも文字と同じ色（濃い背景では白、明るいクリーム背景ではこげ茶）。
+ * 小さい字の ふりがなが つぶれないよう、いちばん小さくても 9px にする（Codex の UI 改善案 2026-12-09）。
+ */
 rt {
   color: currentColor;
   opacity: 1;
-  font-size: 0.5em;
+  font-size: max(0.5em, 9px);
   font-weight: 700;
-  letter-spacing: 0;
+  letter-spacing: -0.04em;
+  ruby-align: center;
+  text-shadow: none;
 }
 ruby {
   ruby-position: over;
   /* ふりがなが漢字より長いとき、漢字の間を空けない（「入 社 式」のように広がらない） */
   ruby-align: center;
 }
-rt {
-  letter-spacing: -0.04em;
-  ruby-align: center;
-}
 
-/* どう森ふうの 明るくやさしい パステル背景（ステージ選択・設定・ストーリー・管理者・修了証） */
-.bg-pastel-page {
-  background-color: #eaf7ef;
-  background-image:
-    radial-gradient(rgb(255 255 255 / 0.65) 2.2px, transparent 2.2px),
-    radial-gradient(circle at 18% 12%, #fff8eb 0%, #e5f7ec 48%, #d8f0fc 100%);
-  background-size:
-    28px 28px,
-    100% 100%;
-}
-
-/* どう森ふうの クリーム色の丸いカード（3D の上でも ページの上でも やさしく読みやすい） */
-.glass {
-  background: linear-gradient(180deg, rgb(255 253 245 / 0.96), rgb(255 247 232 / 0.96));
-  color: var(--color-ink);
-  border: 2.5px solid #e6d4b3;
-  box-shadow:
-    0 2px 0 rgb(255 255 255 / 0.85) inset,
-    0 12px 32px rgb(74 52 38 / 0.18),
-    0 3px 0 rgb(216 195 160 / 0.65);
-}
-
-.glass-light {
-  background: linear-gradient(180deg, rgb(255 254 248 / 0.98), rgb(255 249 237 / 0.98));
-  color: var(--color-ink);
-  border: 2.5px solid #e6d4b3;
-  box-shadow:
-    0 2px 0 rgb(255 255 255 / 0.9) inset,
-    0 14px 36px rgb(74 52 38 / 0.2),
-    0 3px 0 rgb(216 195 160 / 0.7);
-}
-
-/* クリームカードの中の やさしい区切り箱 */
-.cream-box {
-  background: #f8efdc;
-  border: 1.5px solid #e6d4b3;
-  color: var(--color-ink);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 18px;
-  padding: 0.68rem 1.3rem;
-  font-weight: 800;
-  transition:
-    transform 0.08s ease,
-    box-shadow 0.18s ease,
-    background 0.18s ease,
-    filter 0.18s ease;
-  cursor: pointer;
-  user-select: none;
-}
-.btn:active:not(:disabled) {
-  transform: translateY(2px);
-}
-.btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.48;
-}
-/* ボタンは「濃い色の地に白い字」（tomy さん 2026-11-22「灰色に黒は読めない。水色に黒もきたない」） */
-.btn-primary {
-  background: linear-gradient(180deg, #32bd86, #1f9b6c);
-  color: #ffffff;
-  border: 2px solid #18825a;
-  box-shadow:
-    0 4px 0 #136848,
-    0 6px 16px rgb(31 155 108 / 0.28);
-}
-.btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow:
-    0 4px 0 #136848,
-    0 8px 20px rgb(31 155 108 / 0.38);
-}
-/* クリームカードや 3D の上で映える、あたたかいココアブラウンのサブボタン（白文字） */
-.btn-sub,
-.btn-ghost {
-  background: linear-gradient(180deg, #6e5648, #584337);
-  color: #ffffff;
-  border: 2px solid #48362c;
-  box-shadow: 0 3px 0 #3f2f26;
-}
-.btn-sub:hover:not(:disabled),
-.btn-ghost:hover:not(:disabled) {
-  background: linear-gradient(180deg, #7d6253, #664e40);
-}
-.btn-ok {
-  background: linear-gradient(180deg, #3ac774, #229c56);
-  color: #ffffff;
-  border: 2px solid #198246;
-  box-shadow: 0 4px 0 #146a39;
-}
-.btn-sky {
-  background: linear-gradient(180deg, #2d9ae8, #1978c6);
-  color: #ffffff;
-  border: 2px solid #1464a6;
-  box-shadow: 0 4px 0 #105187;
-}
-.btn-sky:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
-
-.focus-ring:focus-visible,
-.btn:focus-visible,
-button:focus-visible,
-input:focus-visible {
-  outline: 3px solid var(--color-sun);
-  outline-offset: 2px;
-}
-
-@keyframes pop {
-  0% {
-    transform: scale(0.92);
-    opacity: 0;
+/*
+ * ここから下の部品のクラス（カード・ボタン・札など）は components の層に入れる。
+ * こうすると、部品のクラスより Tailwind のクラス（px-8・rounded-full・border-… など）の方が強くなり、
+ * 画面ごとの大きさ・色の指定が そのまま効く。
+ */
+@layer components {
+  /* どう森ふうの 明るくやさしい パステル背景（ステージ選択・設定・ストーリー・管理者・修了証） */
+  .bg-pastel-page {
+    background-color: #eaf7ef;
+    background-image:
+      radial-gradient(rgb(255 255 255 / 0.7) 2.2px, transparent 2.6px),
+      radial-gradient(circle at 12% 8%, rgb(255 228 236 / 0.75) 0%, transparent 34%),
+      radial-gradient(circle at 88% 92%, rgb(255 240 200 / 0.7) 0%, transparent 38%),
+      linear-gradient(160deg, #fff8ea 0%, #e3f6e9 46%, #d5effa 100%);
+    background-size:
+      28px 28px,
+      100% 100%,
+      100% 100%,
+      100% 100%;
   }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-.pop {
-  animation: pop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-}
 
-@keyframes bob {
-  0%,
-  100% {
-    transform: translateY(0);
+  /*
+ * クリーム色の丸いカード（3D の上でも ページの上でも やさしく読みやすい）。
+ * ミルクティー色のふち＋内がわの白い細いふち＋下の「紙のあつみ」＋あたたかい色の やわらかい かげ。
+ */
+  .glass,
+  .glass-light {
+    background: linear-gradient(180deg, #fffdf6 0%, #fff6e5 100%);
+    color: var(--color-ink);
+    border: 2px solid var(--color-line);
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.8),
+      var(--card-shadow);
   }
-  50% {
-    transform: translateY(-6px);
+  .glass-light {
+    background: linear-gradient(180deg, #fffefa 0%, #fff8ea 100%);
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.9),
+      var(--card-shadow-lg);
   }
-}
-.bob {
-  animation: bob 3s ease-in-out infinite;
-}
 
-@keyframes shake {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0);
+  /* クリームカードの中の やさしい区切り箱 */
+  .cream-box {
+    background: var(--color-paper-3);
+    border: 1.5px solid var(--color-line);
+    color: var(--color-ink);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7);
   }
-  25% {
-    transform: translate(-3px, 1px) rotate(-4deg);
-  }
-  75% {
-    transform: translate(3px, -1px) rotate(4deg);
-  }
-}
-.shake {
-  animation: shake 0.12s linear infinite;
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .pop,
-  .bob,
+  /* カード・問題を出すときの、うしろの幕（黒や灰色でなく、あたたかい ココア色） */
+  .scrim {
+    background: radial-gradient(
+      ellipse at 50% 40%,
+      rgb(74 52 40 / 0.28) 0%,
+      rgb(55 39 31 / 0.5) 100%
+    );
+  }
+
+  /*
+ * ボタン（ぷっくりした立体）。「濃い色の地に白い字」（tomy さん 2026-11-22「灰色に黒は読めない。水色に黒もきたない」）。
+ * 色は --b-top（上）・--b-bot（下）・--b-line（ふち）・--b-edge（下のあつみ）で決める。
+ */
+  .btn {
+    --b-top: #806353;
+    --b-bot: #654b3d;
+    --b-line: #4e392e;
+    --b-edge: #3f2d24;
+    --b-glow: var(--shadow-rgb);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 1.35em;
+    border: 2px solid var(--b-line);
+    padding: 0.62rem 1.3rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    background: linear-gradient(180deg, var(--b-top) 0%, var(--b-bot) 100%);
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.26),
+      inset 0 -3px 0 rgb(0 0 0 / 0.1),
+      0 4px 0 var(--b-edge),
+      0 9px 16px rgb(var(--b-glow) / 0.22);
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.16);
+    transition:
+      transform 0.1s var(--ease-soft),
+      box-shadow 0.14s ease,
+      filter 0.14s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.06) saturate(1.04);
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.3),
+      inset 0 -3px 0 rgb(0 0 0 / 0.1),
+      0 6px 0 var(--b-edge),
+      0 14px 22px rgb(var(--b-glow) / 0.26);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(3px);
+    filter: brightness(0.97);
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.2),
+      inset 0 -1px 0 rgb(0 0 0 / 0.1),
+      0 1px 0 var(--b-edge),
+      0 3px 6px rgb(var(--b-glow) / 0.2);
+  }
+  /* 押せない ボタン: すけさせない（うすい 地に 白い 字で 読めなく なる）。くすんだ こげ茶の 地に 白い 字 */
+  .btn:disabled {
+    --b-top: #a39389;
+    --b-bot: #93837a;
+    --b-line: #7d6e66;
+    --b-edge: #7d6e66;
+    --b-glow: transparent;
+    cursor: not-allowed;
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.18),
+      0 2px 0 var(--b-edge);
+  }
+  .btn-primary,
+  .btn-ok {
+    --b-top: #33b383;
+    --b-bot: #1c9364;
+    --b-line: #127a51;
+    --b-edge: #0c6040;
+    --b-glow: 20 120 80;
+  }
+  /* クリームカードや 3D の上で映える、あたたかいココアブラウンのサブボタン（白文字） */
+  .btn-sub,
+  .btn-ghost {
+    --b-top: #806353;
+    --b-bot: #654b3d;
+    --b-line: #4e392e;
+    --b-edge: #3f2d24;
+  }
+  .btn-sky {
+    --b-top: #3b9be4;
+    --b-bot: #2382cf;
+    --b-line: #1869ae;
+    --b-edge: #12558e;
+    --b-glow: 24 100 170;
+  }
+  .btn-teal {
+    --b-top: #2a9aa5;
+    --b-bot: #1b7f8a;
+    --b-line: #136770;
+    --b-edge: #0e525a;
+    --b-glow: 20 100 110;
+  }
+  .btn-coral {
+    --b-top: #e56a78;
+    --b-bot: #d2485a;
+    --b-line: #b03447;
+    --b-edge: #8f2637;
+    --b-glow: 170 50 66;
+  }
+  .btn-amber {
+    --b-top: #d9972c;
+    --b-bot: #bf7c14;
+    --b-line: #9c630c;
+    --b-edge: #7d4e07;
+    --b-glow: 150 96 10;
+  }
+
+  /* 小さい札（話す人の名前・「ヒント」・状態）。濃い色の地に白い字 */
+  .pill {
+    --p-bg: var(--color-cocoa-btn);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    border-radius: 9999px;
+    background: var(--p-bg);
+    color: #ffffff;
+    font-weight: 800;
+    padding: 0.16em 0.85em;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 2px 0 rgb(0 0 0 / 0.12);
+  }
+  .pill-leaf {
+    --p-bg: var(--color-leaf-btn);
+  }
+  .pill-teal {
+    --p-bg: var(--color-teal-btn);
+  }
+  .pill-coral {
+    --p-bg: var(--color-coral-btn);
+  }
+  .pill-amber {
+    --p-bg: var(--color-amber-btn);
+  }
+  .pill-sky {
+    --p-bg: var(--color-sky-btn);
+  }
+  .pill-grape {
+    --p-bg: var(--color-grape-btn);
+  }
+  .pill-cocoa {
+    --p-bg: var(--color-cocoa-btn);
+  }
+
+  /* 名札（セリフの枠の左上に、少し ななめに のる。話す人ごとに色が変わる） */
+  .nameplate {
+    --p-bg: var(--color-cocoa-btn);
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    background: var(--p-bg);
+    color: #ffffff;
+    font-weight: 800;
+    padding: 0.28em 1.15em 0.3em;
+    border: 2.5px solid #fffaf0;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 3px 0 rgb(var(--shadow-rgb) / 0.22),
+      0 6px 12px rgb(var(--shadow-rgb) / 0.16);
+    transform: rotate(-2.5deg);
+    transform-origin: left center;
+  }
+
+  /* 「つぎへ」の ▶ が ゆっくり ゆれる（押せることが 分かる） */
+  @keyframes nextNudge {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(4px);
+    }
+  }
+  .next-nudge {
+    display: inline-block;
+    animation: nextNudge 0.9s ease-in-out infinite;
+  }
+
+  /* 下に出すカード（選ぶ問題・判定）の うしろの幕。上は すけて、3D の看板や掲示板が見える */
+  .scrim-bottom {
+    background: linear-gradient(
+      180deg,
+      rgb(55 39 31 / 0) 0%,
+      rgb(55 39 31 / 0.1) 38%,
+      rgb(55 39 31 / 0.42) 100%
+    );
+  }
+
+  /* 場面のはじめに 少しだけ出す 小さい お知らせ（5秒 見せて、消える） */
+  @keyframes noteFade {
+    0%,
+    82% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .note-fade {
+    animation: noteFade 6s ease-out both;
+  }
+
+  .focus-ring:focus-visible,
+  .btn:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 3px solid #ffd36a;
+    outline-offset: 3px;
+  }
+
+  @keyframes pop {
+    0% {
+      transform: scale(0.9) translateY(6px);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+  }
+  .pop {
+    animation: pop 0.24s var(--ease-pop) both;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .fade-in {
+    animation: fadeIn 0.22s ease-out both;
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  .bob {
+    animation: bob 3s ease-in-out infinite;
+  }
+
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0);
+    }
+    25% {
+      transform: translate(-3px, 1px) rotate(-4deg);
+    }
+    75% {
+      transform: translate(3px, -1px) rotate(4deg);
+    }
+  }
   .shake {
+    animation: shake 0.12s linear infinite;
+  }
+
+  /* 判定の しるし（✓・×）が ぽんと 出る */
+  @keyframes stamp {
+    0% {
+      transform: scale(0.3) rotate(-18deg);
+      opacity: 0;
+    }
+    60% {
+      transform: scale(1.14) rotate(4deg);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1) rotate(0);
+      opacity: 1;
+    }
+  }
+  .stamp {
+    animation: stamp 0.42s var(--ease-pop) 0.08s both;
+  }
+
+  /* 自動の テストでは、出る ときの 動きを 止める（写真が 動きの とちゅうで 撮れない ように。src/main.tsx が 付ける） */
+  .no-enter-motion .pop,
+  .no-enter-motion .fade-in {
     animation: none !important;
   }
-}
+  @media (prefers-reduced-motion: reduce) {
+    .pop,
+    .bob,
+    .shake,
+    .fade-in,
+    .stamp,
+    .next-nudge {
+      animation: none !important;
+    }
+    .note-fade {
+      animation: noteFade 6s step-end both !important;
+    }
+    .btn,
+    .btn:hover:not(:disabled),
+    .btn:active:not(:disabled) {
+      transform: none;
+    }
+  }
 
-.input {
-  width: 100%;
-  border-radius: 16px;
-  border: 2px solid #dcc8a4;
-  background: #ffffff;
-  color: var(--color-ink);
-  padding: 0.7rem 0.95rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-  box-shadow: 0 2px 6px rgb(74 52 38 / 0.06) inset;
-}
-.input:focus {
-  border-color: #24a878;
-}
-.input::placeholder {
-  color: rgb(71 53 43 / 0.45);
+  /* ○✕△ の丸（色＋記号。色だけで 知らせない） */
+  .mark-ok,
+  .mark-ng,
+  .mark-partial {
+    display: inline-flex;
+    width: 1.75em;
+    height: 1.75em;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: #fff;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 0 2px 0 rgb(var(--shadow-rgb) / 0.22);
+  }
+  .mark-ok {
+    background: var(--color-leaf-btn);
+  }
+  .mark-ng {
+    background: var(--color-coral-btn);
+  }
+  .mark-partial {
+    background: var(--color-amber-btn);
+  }
+
+  /* 大きい カードの 見出しの 帯（仕事の 画面・書く 画面） */
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 2px solid var(--color-teal-deep);
+    background: linear-gradient(180deg, #2390a0 0%, var(--color-teal-btn) 100%);
+    padding: 0.75rem 1.25rem;
+    color: #fff;
+    font-weight: 900;
+  }
+
+  /* 押せる カード（行・絵の カード）。乗せると 2px 上がり、押すと 下がる */
+  .card-btn {
+    border: 2px solid var(--color-line);
+    border-radius: 1.25rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: 0 3px 0 var(--color-line-2);
+    transition:
+      transform 140ms var(--ease-pop),
+      box-shadow 140ms var(--ease-soft),
+      border-color 140ms var(--ease-soft);
+  }
+  .card-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--color-line-2);
+    box-shadow: 0 5px 0 var(--color-line-2);
+  }
+  .card-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--color-line-2);
+  }
+
+  /* 判定の 札（「正解」「不正解」。濃い 地に 白い 字） */
+  .verdict-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.3rem 1.1rem 0.3rem 0.4rem;
+    color: #fff;
+    font-size: 1.625rem;
+    font-weight: 900;
+    line-height: 1.3;
+    box-shadow: 0 3px 0 rgb(var(--shadow-rgb) / 0.25);
+  }
+  .verdict-tag[data-ok="true"] {
+    background: var(--color-leaf-btn);
+  }
+  .verdict-tag[data-ok="false"] {
+    background: var(--color-coral-btn);
+  }
+
+  /* 聞いて いる 間の ゆっくりした 明滅（動きを へらす 設定では 止まる） */
+  .listening-pulse {
+    animation: listening-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes listening-pulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .listening-pulse {
+      animation: none;
+    }
+  }
+
+  .input {
+    width: 100%;
+    border-radius: 16px;
+    border: 2px solid var(--color-line-2);
+    background: #fffefb;
+    color: var(--color-ink);
+    padding: 0.7rem 0.95rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    box-shadow: inset 0 2px 5px rgb(var(--shadow-rgb) / 0.08);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .input:focus {
+    border-color: var(--color-leaf-btn);
+    box-shadow:
+      inset 0 2px 5px rgb(var(--shadow-rgb) / 0.06),
+      0 0 0 4px rgb(35 168 107 / 0.16);
+  }
+  .input::placeholder {
+    color: rgb(74 52 40 / 0.42);
+  }
+
+  /* カードの中が たてに動くときの、あたたかい色の スクロールバー */
+  .soft-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #c9ad84 transparent;
+  }
+  .soft-scroll::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .soft-scroll::-webkit-scrollbar-thumb {
+    background: #c9ad84;
+    border-radius: 9999px;
+    border: 2px solid #fff6e5;
+  }
+  .soft-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 /*
@@ -250,17 +630,44 @@ input:focus-visible {
   cursor: pointer;
   user-select: none;
   transition:
-    transform 0.1s ease,
+    transform 0.14s var(--ease-soft),
     box-shadow 0.2s ease,
     filter 0.2s ease;
 }
-.title-btn:active:not(:disabled) {
-  transform: translateY(0.14cqw) scale(0.985);
+/* 乗せると 上へ 2px（140ms）、押すと 下へ 3px（80ms）。止まっているときの位置と大きさは変えない */
+.title-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
 }
+.title-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  transition-duration: 0.08s, 0.2s, 0.2s;
+}
+/* 押せない間: 透明にしない（背景に埋もれるため）。くすませた不透明のクリームと、うすい字 */
 .title-btn:disabled {
   cursor: not-allowed;
-  filter: saturate(0.45) brightness(0.9);
-  opacity: 0.62;
+}
+.title-btn-start:disabled {
+  background: linear-gradient(180deg, #f6f1e3 0%, #e7dec8 100%);
+  border-color: #c9cdb5;
+  box-shadow:
+    0 0 0 0.24cqw rgba(250, 246, 234, 0.96),
+    0 0.3cqw 0.8cqw rgba(88, 62, 42, 0.2),
+    inset 0 0.14cqw 0 rgba(255, 255, 255, 0.7);
+}
+.title-btn-sub:disabled {
+  background: linear-gradient(180deg, #f1e9da 0%, #e2d5bf 100%);
+  border-color: #f4eee0;
+  box-shadow:
+    0 0 0 0.1cqw rgba(176, 158, 134, 0.55),
+    0 0.3cqw 0.7cqw rgba(88, 62, 42, 0.18),
+    inset 0 0.12cqw 0 rgba(255, 255, 255, 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-btn,
+  .title-btn:hover:not(:disabled),
+  .title-btn:active:not(:disabled) {
+    transform: none;
+  }
 }
 .title-btn-start {
   border-radius: 9999px;
@@ -272,7 +679,6 @@ input:focus-visible {
     inset 0 0.14cqw 0 rgba(255, 255, 255, 0.95);
 }
 .title-btn-start:hover:not(:disabled) {
-  transform: translateY(-0.1cqw) scale(1.015);
   box-shadow:
     0 0 0 0.28cqw #ffffff,
     0 0 1.4cqw rgba(164, 232, 138, 0.7),
@@ -289,7 +695,6 @@ input:focus-visible {
     inset 0 0.12cqw 0 rgba(255, 255, 255, 0.78);
 }
 .title-btn-sub:hover:not(:disabled) {
-  transform: translateY(-0.08cqw) scale(1.015);
   background: linear-gradient(180deg, #fff4e0 0%, #f5dfb9 100%);
   box-shadow:
     0 0 0 0.14cqw rgba(182, 142, 96, 0.72),
@@ -303,6 +708,13 @@ input:focus-visible {
     0 0 1.3cqw rgba(255, 214, 70, 0.8),
     0 0.34cqw 0.85cqw rgba(88, 62, 42, 0.24);
   border-color: #fff6c2;
+}
+/* 乗せても、黄色い光は消さない */
+.title-btn-highlight:hover:not(:disabled) {
+  box-shadow:
+    0 0 0 0.26cqw #ffe070,
+    0 0 1.5cqw rgba(255, 214, 70, 0.9),
+    0 0.45cqw 1.1cqw rgba(88, 62, 42, 0.3);
 }
 
 /* ダイブ演出の VR バイザー降下アニメーション */

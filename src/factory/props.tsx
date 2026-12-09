@@ -66,7 +66,21 @@ export const SUMMER_CHERRY: Recolor = (r, g, b) => {
  * 色の うすい（灰色・白っぽい）明るめの面だけを、明るさを残したまま その色に寄せる。窓・屋根・看板の こい色は そのまま。
  */
 const pastelWalls = new Map<string, Recolor>();
-export const WALL_PASTELS = ["#ffe3c2", "#d8f0dc", "#fbd5d2", "#d6e8fa", "#efe0f7", "#fff2b8"];
+/**
+ * 町の 建物の 色（町 全体で この 6色だけ。1けんごとに 原色に しない）:
+ * ピーチ・ミント・うす桃・クリーム・空色・やわらかい レンガ色。
+ */
+export const WALL_PASTELS = ["#fbe3cf", "#d6eedb", "#fadcd8", "#fdf3de", "#d6e9f7", "#efcdb8"];
+
+/** 植えこみ・プランターの 緑を、春の 若葉の 色に。 */
+export const SPRING_LEAF: Recolor = (r, g, b) => {
+  if (g > r * 1.08 && g > b * 1.08) {
+    const v = (r + g + b) / 3;
+    const k = 0.72 + v * 0.75;
+    return [Math.min(1, 0.6 * k), Math.min(1, 0.86 * k), Math.min(1, 0.56 * k)];
+  }
+  return null;
+};
 export function pastelWall(hex: string): Recolor {
   const hit = pastelWalls.get(hex);
   if (hit) return hit;
@@ -188,8 +202,8 @@ export function Many({ url, at, recolor }: { url: string; at: Place[]; recolor?:
 /** 空（上が青く、地平線が白っぽい大きな球）。 */
 export function SkyDome({
   // パステルの空（どう森の色彩感。tomy さん 2026-11-23）
-  top = "#8fd3f7",
-  bottom = "#f4fbff",
+  top = "#8fd0f5",
+  bottom = "#e4f6ff",
 }: {
   top?: string;
   bottom?: string;
@@ -202,8 +216,9 @@ export function SkyDome({
     const b = new THREE.Color(bottom).convertSRGBToLinear();
     const c = new THREE.Color();
     for (let i = 0; i < pos.count; i += 1) {
+      // 地平線の 近くは 白っぽい 空気の 色を 長く 残し、上へ ゆっくり 青く なる（春の 空）
       const y = Math.max(0, pos.getY(i) / 180);
-      c.copy(b).lerp(a, Math.pow(y, 0.6));
+      c.copy(b).lerp(a, Math.pow(y, 0.72));
       cols[i * 3] = c.r;
       cols[i * 3 + 1] = c.g;
       cols[i * 3 + 2] = c.b;
@@ -224,18 +239,57 @@ export function SkyDome({
   );
 }
 
-/** ゆっくり流れる雲（白い平たい箱のかたまり）。 */
-export function Clouds({ count = 8, y = 45 }: { count?: number; y?: number }) {
+/** 雲の 1つの かたまり（まるい 玉を 5つ。下は 平たく、上は もこもこ）。[x, y, z, 半径, 下の かげの 色か] */
+const CLOUD_PUFFS: [number, number, number, number, boolean][] = [
+  [0, 0.1, 0, 1.0, false],
+  [1.15, -0.1, 0.15, 0.78, false],
+  [-1.2, -0.12, -0.1, 0.74, false],
+  [0.55, 0.42, -0.2, 0.7, false],
+  [-0.5, 0.36, 0.2, 0.62, false],
+  [2.0, -0.26, 0, 0.5, true],
+  [-2.0, -0.28, 0.1, 0.46, true],
+];
+
+/**
+ * ゆっくり流れる雲（白くて まるい 玉の かたまり。少し 大きめ）。
+ * color は 雲の 色、shade は 下の はしの うすい かげの 色（雨の 日は 明るい 青みの 灰色に する）。
+ */
+export function Clouds({
+  count = 8,
+  y = 45,
+  color = "#ffffff",
+  shade = "#f5fbff",
+}: {
+  count?: number;
+  y?: number;
+  color?: string;
+  shade?: string;
+}) {
   const group = useRef<THREE.Group>(null);
   const clouds = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
         x: -90 + ((i * 173) % 180),
         z: -70 + ((i * 97) % 140),
-        s: 6 + (i % 3) * 3,
+        s: 8 + (i % 3) * 3.5,
       })),
     [count],
   );
+  const ball = useMemo(() => new THREE.SphereGeometry(1, 12, 8), []);
+  const mats = useMemo(
+    () => [
+      new THREE.MeshBasicMaterial({ color, fog: false }),
+      new THREE.MeshBasicMaterial({ color: shade, fog: false }),
+    ],
+    [color, shade],
+  );
+  useEffect(
+    () => () => {
+      ball.dispose();
+    },
+    [ball],
+  );
+  useEffect(() => () => mats.forEach((m) => m.dispose()), [mats]);
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
@@ -247,19 +301,17 @@ export function Clouds({ count = 8, y = 45 }: { count?: number; y?: number }) {
   return (
     <group ref={group}>
       {clouds.map((c, i) => (
-        <group key={i} position={[c.x, y + (i % 4) * 3, c.z]} scale={c.s}>
-          <mesh position={[0, 0, 0]} raycast={() => null}>
-            <sphereGeometry args={[1, 8, 6]} />
-            <meshBasicMaterial color="#ffffff" fog={false} />
-          </mesh>
-          <mesh position={[1.1, -0.2, 0.2]} raycast={() => null}>
-            <sphereGeometry args={[0.8, 8, 6]} />
-            <meshBasicMaterial color="#ffffff" fog={false} />
-          </mesh>
-          <mesh position={[-1.1, -0.25, -0.1]} raycast={() => null}>
-            <sphereGeometry args={[0.75, 8, 6]} />
-            <meshBasicMaterial color="#f4f8ff" fog={false} />
-          </mesh>
+        <group key={i} position={[c.x, y + (i % 4) * 3, c.z]} scale={[c.s, c.s * 0.72, c.s * 0.9]}>
+          {CLOUD_PUFFS.map(([px, py, pz, r, low], j) => (
+            <mesh
+              key={j}
+              geometry={ball}
+              material={mats[low ? 1 : 0]}
+              position={[px, py, pz]}
+              scale={r}
+              raycast={() => null}
+            />
+          ))}
         </group>
       ))}
     </group>

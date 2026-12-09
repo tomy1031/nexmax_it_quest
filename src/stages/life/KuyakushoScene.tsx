@@ -34,6 +34,7 @@ import {
   ROOM_D,
   ROOM_W,
   roomGeometry,
+  shellGeometry,
   TEAL,
   WALL_H,
   WINDOW_X,
@@ -47,7 +48,7 @@ import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
-import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, Shot, V3 } from "@/three/layout";
 import { player } from "@/three/player";
 
@@ -165,6 +166,8 @@ function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
 }
 
+/** 上からの 光の かげを 落とさない・受けない 物に 付ける しるし（`@/three/helpers` の Sun が この しるしを 見る）。 */
+const NO_SHADOW = { shadowSet: true };
 const INK = "#3b2c23";
 const LED = "#ffb347";
 
@@ -281,15 +284,16 @@ export function KuyakushoScene() {
   const showDoor = useWaiting("door-out");
 
   const room = useMemo(() => roomGeometry(), []);
+  const shell = useMemo(() => shellGeometry(), []);
   const lights = useMemo(() => lightGeometry(), []);
   const hakken = useMemo(() => hakkenGeometry(), []);
   const stand = useMemo(() => cardStandGeometry(CARD_W, CARD_H), []);
   const paperStand = useMemo(() => cardStandGeometry(PAPER_W, PAPER_H), []);
-  const lightMat = useMemo(() => glowMaterial("#ffffff", 1), []);
+  const lightMat = useMemo(() => glowMaterial("#fffaf0", 1), []);
   const glassMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#d6eefa",
+        color: "#e3f4f8",
         transparent: true,
         opacity: 0.16,
         roughness: 0.15,
@@ -299,25 +303,26 @@ export function KuyakushoScene() {
   );
   useEffect(
     () => () => {
-      for (const g of [room, lights, hakken, stand, paperStand]) g.dispose();
+      for (const g of [room, shell, lights, hakken, stand, paperStand]) g.dispose();
       lightMat.dispose();
       glassMat.dispose();
     },
-    [room, lights, hakken, stand, paperStand, lightMat, glassMat],
+    [room, shell, lights, hakken, stand, paperStand, lightMat, glassMat],
   );
 
   const sign = t("yakusho.sign");
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#d8d2c4", 1.8]} />
-      <directionalLight position={[2, 8, 4]} intensity={0.9} color="#ffffff" />
-      <ambientLight intensity={0.42} color="#fffaf0" />
-      <pointLight position={[-3, 2.8, -1]} intensity={4.5} distance={11} color="#ffffff" />
-      <pointLight position={[3, 2.8, 1.5]} intensity={4} distance={11} color="#ffffff" />
-      <color attach="background" args={["#bfe3f6"]} />
+      {/* 明るい 部屋の 明かり（光の 決まり room ＋ 広い 部屋の 左右を 明るく する 明かり 2つ） */}
+      <Lights preset="room" />
+      <pointLight position={[-4.5, 2.7, 0]} intensity={3.5} distance={11} color="#fff6e8" />
+      <pointLight position={[4.5, 2.7, 0]} intensity={3.5} distance={11} color="#fff6e8" />
+      <color attach="background" args={["#d9f0fb"]} />
       <mesh geometry={room} material={FLAT} />
-      <mesh geometry={lights} material={lightMat} raycast={() => null} />
+      {/* 天井・外の かべ・天井の 明かりは、かげを 落とさない（部屋の 中まで 上からの 光が 入る） */}
+      <mesh geometry={shell} material={FLAT} userData={NO_SHADOW} />
+      <mesh geometry={lights} material={lightMat} userData={NO_SHADOW} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
       {/* 窓の 外（朝の 町の 通り） */}
@@ -531,10 +536,10 @@ export function KuyakushoScene() {
           <Chibi config={{ ...npcLook(5, "suit"), bag: false }} motion="idle" phase={0.4} />
         </Suspense>
       </group>
-      {/* 受付の 札（部屋の 側だけに 字。うらから 見ると 字が 左右 逆に なるので、うらは 紺の 板） */}
+      {/* 受付の 札（部屋の 側だけに 字。うらから 見ると 字が 左右 逆に なるので、うらは ミルクティー色の 板） */}
       <mesh position={[5.7, 1.25, 2.5]} raycast={() => null}>
         <boxGeometry args={[0.02, 0.26, 0.7]} />
-        <meshStandardMaterial color={NAVY} />
+        <meshStandardMaterial color="#c7a77c" />
       </mesh>
       <CanvasPanel
         width={0.7}
@@ -657,9 +662,9 @@ function CallBoard({ calls }: { calls: number }) {
       deps={[calls, blink]}
       fontText={`${title}${noL}${madoL}`}
       draw={(ctx, w, h) => {
-        ctx.fillStyle = "#3b4350";
+        ctx.fillStyle = "#6a5041";
         ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#10151c";
+        ctx.fillStyle = "#173f42";
         ctx.fillRect(w * 0.02, h * 0.03, w * 0.96, h * 0.94);
         // 上の 帯
         ctx.fillStyle = TEAL;
@@ -668,7 +673,7 @@ function CallBoard({ calls }: { calls: number }) {
         drawRuby(ctx, title, w / 2, h * 0.21, { ...white, size: h * 0.12, align: "center" });
         drawRuby(ctx, noL, w * 0.3, h * 0.4, { ...white, size: h * 0.08, align: "center" });
         drawRuby(ctx, madoL, w * 0.72, h * 0.4, { ...white, size: h * 0.08, align: "center" });
-        ctx.fillStyle = "#3b4350";
+        ctx.fillStyle = "#3f6f70";
         ctx.fillRect(w * 0.06, h * 0.43, w * 0.88, h * 0.008);
         rows.forEach(([no, mado], i) => {
           const y = h * (0.58 + i * 0.16);
@@ -695,7 +700,7 @@ function AnnaiBoard() {
     ["yakusho.annai.n1", "yakusho.annai.r1", TEAL],
     ["yakusho.annai.n2", "yakusho.annai.r2", ORANGE],
     ["yakusho.annai.n3", "yakusho.annai.r3", PURPLE],
-    ["yakusho.annai.n4", "yakusho.annai.r4", "#6b7785"],
+    ["yakusho.annai.n4", "yakusho.annai.r4", "#8a6f5c"],
   ];
   const texts = rows.map(([n, r]) => `${t(n)}${t(r)}`).join("");
   return (

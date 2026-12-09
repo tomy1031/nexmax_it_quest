@@ -19,12 +19,15 @@ export function StageHubScene<Id extends string | number>({
   motion,
   expression,
   onAvatarClick,
+  onAvatarHover,
   town,
 }: {
   avatar: AvatarConfig;
   motion: ChibiMotion;
   expression: Expression;
   onAvatarClick: () => void;
+  /** アバターに マウスが 乗った・はなれた（「クリックで アクション」の 小さい 札を 出す）。 */
+  onAvatarHover?: (on: boolean) => void;
   /** うしろの 小さい 町（建物を 押すと ステージの カードが 開く。src/three/HubTown.tsx）。 */
   town?: {
     rows: readonly TownRow<Id>[];
@@ -41,20 +44,26 @@ export function StageHubScene<Id extends string | number>({
     <Canvas
       camera={{ position: [0.4, 2.75, 6.2], fov: 38, near: 0.1, far: 120 }}
       dpr={low ? 1 : [1, 1.5]}
-      gl={{ antialias: !low }}
+      // 色の 整え方は ステージの 3D（src/three/World.tsx）と 同じ（強い 色調補正を かけない。かけると 灰色に くすむ）
+      gl={{ antialias: !low, toneMapping: THREE.NoToneMapping }}
     >
-      {/* 全部 クリアで 夜（07 の E1。アバターが 見える ように 明るさは 少しだけ 下げる） */}
-      <color attach="background" args={[night ? "#24305e" : "#bfe8ff"]} />
-      <fog attach="fog" args={[night ? "#2c3a6c" : "#d8f1ff", 16, 42]} />
-      <ambientLight intensity={night ? 0.7 : 1.05} color={night ? "#c9d4ff" : "#fffaf2"} />
+      {/*
+        全部 クリアで 夜（07 の E1）。紺や 黒に しない。すみれ色の 夕ぐれ（アバターが 見える ように 明るさは 少しだけ 下げる）。
+        昼は 春の 空（うすい 水色）。霧は 灰色に しない（うすい 空色）。光は あたたかい 白 ＋ 空の 水色 ＋ 地面の クリーム色の 照り返し
+        （docs/design/10_見た目の決まり.md §6。明るさは src/three/helpers.tsx の Lights の「day」と 同じ 数。
+        この 広場は 歩かず、かげの 地図も 使わないので、Lights は 使わずに ここで 決める）。
+      */}
+      <color attach="background" args={[night ? SKY_NIGHT : SKY_DAY]} />
+      <fog attach="fog" args={[night ? "#8f7cc4" : "#e2f5ff", 18, 48]} />
       <hemisphereLight
-        args={[night ? "#8fa2e0" : "#eef9ff", night ? "#3a4a6a" : "#d4ebd0", 0.72]}
+        args={[night ? "#e3d6ff" : "#dcf1ff", night ? "#8a76b0" : "#f6e4c4", night ? 1.45 : 1.7]}
       />
       <directionalLight
         position={[5, 9, 6]}
-        intensity={night ? 0.5 : 0.95}
-        color={night ? "#dfe6ff" : "#fff7e6"}
+        intensity={night ? 1.0 : 2.5}
+        color={night ? "#ffd9c2" : "#fff1d8"}
       />
+      <ambientLight intensity={night ? 0.4 : 0.32} color={night ? "#d9ccff" : "#fff6ea"} />
 
       <HubCamera />
       <PlazaGround />
@@ -84,9 +93,11 @@ export function StageHubScene<Id extends string | number>({
         }}
         onPointerOver={() => {
           document.body.style.cursor = "pointer";
+          onAvatarHover?.(true);
         }}
         onPointerOut={() => {
           document.body.style.cursor = "";
+          onAvatarHover?.(false);
         }}
       >
         <Suspense fallback={null}>
@@ -99,6 +110,13 @@ export function StageHubScene<Id extends string | number>({
     </Canvas>
   );
 }
+
+/** 空の 色。昼 = 春の 水色／夜 = すみれ色の 夕ぐれ（紺の 黒に しない）。 */
+const SKY_DAY = "#bfeaff";
+const SKY_NIGHT = "#6d5cab";
+/** 目印の 輪の 色（あたたかい 黄色と ミント。シアンの 光は 使わない。docs/design/10_見た目の決まり.md §6）。 */
+const RING_WARM = "#ffd465";
+const RING_MINT = "#74dec0";
 
 /**
  * カメラ（ゆっくり ゆれる）。うしろの 町の 2つの 通りが 重ならない くらいに 少しだけ 上から 見る
@@ -135,7 +153,8 @@ function PlazaGround() {
   const ringRef = useRef<THREE.Mesh>(null);
   useFrame((state) => {
     if (!ringRef.current) return;
-    const s = 1 + Math.sin(state.clock.elapsedTime * 2.2) * 0.03;
+    // ゆっくり 息を する（約 1.6 秒で 1回。100% → 103%）
+    const s = 1.015 + Math.sin(state.clock.elapsedTime * 3.9) * 0.015;
     ringRef.current.scale.set(s, s, 1);
   });
 
@@ -144,30 +163,34 @@ function PlazaGround() {
       {/* 広いパステル芝生 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]}>
         <circleGeometry args={[34, 48]} />
-        <meshStandardMaterial color="#b9e6b4" roughness={0.95} />
+        <meshStandardMaterial color="#bfe6a0" roughness={0.95} />
       </mesh>
       {/* あたたかい石だたみ広場 */}
       <mesh position={[-0.75, -0.01, -0.1]}>
         <cylinderGeometry args={[3.9, 4.1, 0.08, 40]} />
-        <meshStandardMaterial color="#f6ead4" roughness={0.9} />
+        <meshStandardMaterial color="#efd3b2" roughness={0.9} />
       </mesh>
       <mesh position={[-0.75, 0.005, -0.1]}>
         <cylinderGeometry args={[3.2, 3.2, 0.06, 36]} />
-        <meshStandardMaterial color="#fff6e6" roughness={0.9} />
+        <meshStandardMaterial color="#fff1d7" roughness={0.9} />
       </mesh>
-      {/* 足もとの光る VR テレポートパッド */}
+      {/* 足もとの 輪（あたたかい 黄色の 輪と、ゆっくり 息を する ミントの 輪。ネオンの ように 光らせない） */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-1.25, 0.045, 0.25]}>
-        <ringGeometry args={[0.56, 0.7, 36]} />
-        <meshBasicMaterial color="#58e0ff" toneMapped={false} />
+        <circleGeometry args={[0.72, 40]} />
+        <meshBasicMaterial color="#fff6dc" transparent opacity={0.7} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-1.25, 0.047, 0.25]}>
+        <ringGeometry args={[0.6, 0.72, 40]} />
+        <meshBasicMaterial color={RING_WARM} transparent opacity={0.9} />
       </mesh>
       <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[-1.25, 0.046, 0.25]}>
-        <ringGeometry args={[0.8, 0.89, 36]} />
-        <meshBasicMaterial color="#9ef7c8" transparent opacity={0.75} toneMapped={false} />
+        <ringGeometry args={[0.82, 0.89, 40]} />
+        <meshBasicMaterial color={RING_MINT} transparent opacity={0.6} />
       </mesh>
-      {/* ネクマックスの下の小さな光の輪 */}
+      {/* ネクマックスの下の小さな 輪 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.08, 0.045, -0.1]}>
-        <ringGeometry args={[0.35, 0.46, 32]} />
-        <meshBasicMaterial color="#7aeaff" transparent opacity={0.8} toneMapped={false} />
+        <ringGeometry args={[0.36, 0.45, 32]} />
+        <meshBasicMaterial color={RING_MINT} transparent opacity={0.7} />
       </mesh>
 
       {/* 花壇の花たち */}
@@ -199,7 +222,7 @@ function PlazaGround() {
   );
 }
 
-/** 広場のおくに立つ、タイトル画像と同じ光の VR ポータルアーチ。 */
+/** 広場のおくに立つ VR ポータルアーチ（ミントと あたたかい 黄色の 輪。シアンの 光は 使わない）。 */
 function PortalArch() {
   const inner = useRef<THREE.Mesh>(null);
   useFrame((state) => {
@@ -211,17 +234,17 @@ function PortalArch() {
       {/* 外側の光の輪 */}
       <mesh position={[0, 1.62, 0]}>
         <torusGeometry args={[1.76, 0.1, 14, 64]} />
-        <meshBasicMaterial color="#5ad8ff" toneMapped={false} />
+        <meshBasicMaterial color={RING_MINT} />
       </mesh>
       {/* 内側のミントゴールドの光の輪 */}
       <mesh ref={inner} position={[0, 1.62, 0.04]}>
         <torusGeometry args={[1.52, 0.048, 10, 48]} />
-        <meshBasicMaterial color="#e8ffaa" toneMapped={false} />
+        <meshBasicMaterial color={RING_WARM} />
       </mesh>
       {/* ポータル内の淡い光膜 */}
       <mesh position={[0, 1.62, -0.05]}>
         <circleGeometry args={[1.5, 40]} />
-        <meshBasicMaterial color="#d8f7ff" transparent opacity={0.34} toneMapped={false} />
+        <meshBasicMaterial color="#fff6dc" transparent opacity={0.4} />
       </mesh>
       {/* アーチの土台 */}
       <mesh position={[-1.68, 0.22, 0]}>
@@ -261,7 +284,7 @@ function SakuraTrees({ season }: { season: Season }) {
         <group key={i} position={[x, y, z]} scale={s}>
           <mesh position={[0, 0.85, 0]}>
             <cylinderGeometry args={[0.16, 0.24, 1.7, 10]} />
-            <meshStandardMaterial color="#9c7258" roughness={0.95} />
+            <meshStandardMaterial color="#a76c45" roughness={0.95} />
           </mesh>
           <mesh position={[0, 2.25, 0]}>
             <sphereGeometry args={[1.05, 14, 12]} />
@@ -312,12 +335,12 @@ function NightSky() {
 /** 遠くに見える明るいパステルカラーの大阪の街並みシルエット。 */
 function PastelSkyline() {
   const buildings: [number, number, number, number, string][] = [
-    [-9.5, -13, 2.4, 5.2, "#ffe4ec"],
-    [-6.6, -14, 2.8, 7.0, "#e2f2ff"],
-    [-3.2, -15, 2.5, 5.8, "#fff4d9"],
-    [0.5, -15.5, 3.0, 8.2, "#e4f5ea"],
-    [4.2, -14.5, 2.6, 6.4, "#efe4fa"],
-    [7.6, -13.5, 2.8, 5.5, "#ffe8d8"],
+    [-9.5, -13, 2.4, 5.2, "#ffd0de"],
+    [-6.6, -14, 2.8, 7.0, "#cfe8ff"],
+    [-3.2, -15, 2.5, 5.8, "#ffeab8"],
+    [0.5, -15.5, 3.0, 8.2, "#cdeed6"],
+    [4.2, -14.5, 2.6, 6.4, "#e4d6fa"],
+    [7.6, -13.5, 2.8, 5.5, "#ffdcc6"],
   ];
   return (
     <group>

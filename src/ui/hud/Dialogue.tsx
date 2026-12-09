@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { canBack, dialogueNext, goBack, shownLine, useDialogueBack } from "@/lib/dialogue-back";
 import { speakJa, stopSpeak, useCanSpeak } from "@/lib/speak";
 import { useGame } from "@/lib/store";
@@ -15,17 +15,17 @@ function speakerName(who: string, nickname: string): string {
   return t(`speaker.${who}` as UiKey);
 }
 
-function speakerBadgeColor(who: string): string {
-  if (who === "me") return "bg-[#1f9b6c]";
-  if (who === "nexmax") return "bg-[#1e80cf]";
-  if (who === "hendy") return "bg-[#d66838]";
-  if (who === "yamamoto") return "bg-[#2f6b4f]";
-  if (who === "announce") return "bg-[#8f6626]";
-  return "bg-[#6e5648]";
+/** 名札の 色（話す 人ごと。濃い 色の 地に 白い 字）。 */
+function speakerColor(who: string): string {
+  if (who === "me") return "var(--color-leaf-btn)";
+  if (who === "nexmax") return "var(--color-sky-btn)";
+  if (who === "hendy") return "#cf6232";
+  if (who === "yamamoto") return "#2f7a57";
+  if (who === "announce") return "var(--color-amber-btn)";
+  return "var(--color-cocoa-btn)";
 }
 
-const sideBtn =
-  "flex min-h-11 items-center justify-center gap-1 rounded-2xl border-2 border-[#3b2c23] bg-[#4a382c] px-3 py-2 text-base font-extrabold text-white";
+const sideBtn = "btn btn-sub min-h-12 gap-1.5 px-4 py-2 text-base";
 
 /**
  * セリフの 枠（1画面 1文）。枠の どこを 押しても 次へ 進む。
@@ -67,42 +67,42 @@ export function Dialogue() {
         : null;
   const announce = line.who === "announce";
   return (
-    <div className="pointer-events-auto absolute right-0 bottom-0 left-0 flex justify-center p-3 sm:p-5">
+    <div className="pointer-events-auto absolute right-0 bottom-0 left-0 flex justify-center px-3 pt-8 pb-9 sm:px-6 sm:pb-10">
       <div
         role="group"
         onClick={() => dialogueNext()}
-        className={`pop glass text-ink flex w-full max-w-4xl cursor-pointer items-end gap-4 rounded-[28px] p-4 text-left sm:p-5 ${earlier ? "border-2 border-dashed border-[#e0a020]" : announce ? "border-[#e0b248]" : ""}`}
+        className={`pop glass text-ink relative flex min-h-[9.5rem] w-full max-w-[920px] cursor-pointer items-center gap-5 rounded-[32px] px-5 pt-7 pb-8 text-left sm:px-8 ${earlier ? "border-amber-btn border-dashed" : announce ? "border-[#e0b248]" : ""}`}
         data-testid="dialogue"
         key={text}
       >
+        {/* 名札（枠の 左上に 少し ななめに のる） */}
+        <span className="absolute -top-5 left-6 flex items-center gap-2 sm:left-8">
+          <span
+            className="nameplate text-lg"
+            style={{ "--p-bg": speakerColor(line.who) } as CSSProperties}
+          >
+            <RubyText text={speakerName(line.who, nickname)} />
+          </span>
+          {earlier ? (
+            <span className="pill pill-amber text-sm" data-testid="dialogue-back-badge">
+              <RubyText text={t("hud.backBadge")} />
+            </span>
+          ) : null}
+        </span>
         {face ? (
           <img
             src={face}
             alt=""
-            className={`h-20 w-20 shrink-0 rounded-2xl object-cover sm:h-24 sm:w-24 ${line.who === "nexmax" ? "bob" : "border-2 border-[#e6d4b3] bg-[#f8efdc]"}`}
+            className={`h-20 w-20 shrink-0 self-center object-cover sm:h-24 sm:w-24 ${line.who === "nexmax" ? "bob" : "border-line bg-paper-3 rounded-full border-[3px] shadow-[0_3px_0_rgb(214_190_150/0.8)]"}`}
           />
         ) : null}
-        <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <span className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center rounded-full px-3 py-0.5 text-sm font-extrabold text-white shadow-xs ${speakerBadgeColor(line.who)}`}
-            >
-              <RubyText text={speakerName(line.who, nickname)} />
-            </span>
-            {earlier ? (
-              <span
-                className="inline-flex items-center rounded-full bg-[#8a5a0c] px-3 py-0.5 text-sm font-extrabold text-white"
-                data-testid="dialogue-back-badge"
-              >
-                <RubyText text={t("hud.backBadge")} />
-              </span>
-            ) : null}
-          </span>
-          <span className="text-ink text-2xl leading-[2.4] font-extrabold sm:text-[1.7rem]">
+        <span className="flex min-w-0 flex-1 flex-col items-start self-center">
+          <span className="text-ink text-[26px] leading-[2.15] font-extrabold sm:text-[28px]">
             <GlossText text={text} />
           </span>
         </span>
-        <span className="flex shrink-0 flex-wrap items-center justify-end gap-2 self-end">
+        {/* ボタンは 枠の 下の ふちに のせる（文の 場所を 広く 使う） */}
+        <span className="absolute right-5 -bottom-6 flex flex-wrap items-center justify-end gap-2.5 sm:right-7">
           {canBack(log, back) ? (
             <button
               type="button"
@@ -113,14 +113,14 @@ export function Dialogue() {
               }}
               data-testid="dialogue-back"
             >
-              ◀ <RubyText text={t("hud.back")} />
+              <span aria-hidden>◀</span> <RubyText text={t("hud.back")} />
             </button>
           ) : null}
           {canSpeak ? (
             <button
               type="button"
               aria-pressed={speaking}
-              className={`${sideBtn} ${speaking ? "bg-[#8a5a0c] ring-2 ring-[#e0a020]" : ""}`}
+              className={`${sideBtn} ${speaking ? "btn-amber" : ""}`}
               onClick={(e) => {
                 e.stopPropagation();
                 setSpokenText(text);
@@ -128,16 +128,19 @@ export function Dialogue() {
               }}
               data-testid="dialogue-speak"
             >
-              🔊 <RubyText text={t("hud.speak")} />
+              <span aria-hidden>🔊</span> <RubyText text={t("hud.speak")} />
             </button>
           ) : null}
           {/* つぎへ（大きめ。枠の どこを押しても 進む） */}
           <button
             type="button"
-            className="flex min-h-11 min-w-28 items-center justify-center gap-1 rounded-2xl border-2 border-[#18825a] bg-[linear-gradient(180deg,#32bd86,#1f9b6c)] px-4 py-2 text-base font-extrabold text-white shadow-[0_3px_0_#136848]"
+            className="btn btn-primary min-h-12 min-w-32 gap-1.5 px-5 py-2 text-lg"
             data-testid="dialogue-next"
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} />
+            <span className="next-nudge" aria-hidden>
+              ▶
+            </span>
           </button>
         </span>
       </div>

@@ -62,12 +62,12 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
       className="glass-light pop text-ink flex max-h-[88vh] w-full max-w-4xl flex-col gap-3 overflow-hidden rounded-[28px] p-5"
       data-testid="routemap-quiz"
     >
-      <h2 className="text-xl font-extrabold">
+      <h2 className="text-2xl font-extrabold">
         <RubyText text={t("quiz.title")} />
       </h2>
       {/* 問題: 天王寺から 阿波座まで */}
       <div
-        className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#235d6e] px-4 py-3 text-white shadow-xs"
+        className="bg-teal-btn border-teal-deep flex flex-wrap items-center gap-3 rounded-[20px] border-2 px-5 py-2.5 text-white"
         data-testid="quiz-problem"
       >
         <span className="text-xl leading-loose font-extrabold">
@@ -75,21 +75,24 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
         </span>
       </div>
       {!done && q && (
-        <div className="cream-box flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3">
-          <span className="rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white">
-            Q{i + 1}
-          </span>
+        <div className="cream-box flex flex-wrap items-center gap-3 rounded-[20px] px-4 py-2.5">
+          <span className="pill pill-teal px-3.5 py-1 text-base">Q{i + 1}</span>
           <span className="text-2xl leading-loose font-extrabold">
             <RubyText text={t(q.key)} />
           </span>
           {result === "ok" && (
-            <span className="rounded-full bg-[#1f9b6c] px-3 py-1 font-extrabold text-white">
+            <span className="pill pill-leaf stamp px-4 py-1 text-base">
               <RubyText text={t("quiz.correct")} />
             </span>
           )}
           {result === "ng" && (
-            <span className="font-extrabold text-[#c43a4b]">
-              <RubyText text={`${t("quiz.wrong")} ${t(q.hint)}`} />
+            <span className="fade-in flex w-full items-start gap-2">
+              <span className="pill pill-coral stamp mt-1 shrink-0 text-base">
+                <RubyText text={t("quiz.wrong")} />
+              </span>
+              <span className="text-coral-deep text-lg leading-[1.9] font-extrabold">
+                <RubyText text={t(q.hint)} />
+              </span>
             </span>
           )}
         </div>
@@ -102,13 +105,13 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
               <button
                 key={l.id}
                 type="button"
-                className="btn btn-sub"
+                className="btn btn-sub min-h-[52px] text-lg"
                 style={{ borderColor: l.color }}
                 onClick={() => answer(l.id)}
                 data-testid={`line-${l.id}`}
               >
                 <span
-                  className="grid h-7 w-7 place-items-center rounded-full border-[3px] bg-white text-sm font-black"
+                  className="bg-paper grid h-7 w-7 place-items-center rounded-full border-[3px] text-sm font-black"
                   style={{ borderColor: l.color, color: l.color }}
                 >
                   {l.letter}
@@ -119,17 +122,17 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
         </div>
       )}
       {/* 路線図だけ 中で動かせる（問題文は いつも見える。Codex の UI の相談 7） */}
-      <div className="min-h-0 flex-1 overflow-auto rounded-2xl border-2 border-[#e6d4b3] bg-white p-2">
+      <div className="soft-scroll bg-paper border-line min-h-0 flex-1 overflow-auto rounded-[20px] border-2 p-2">
         <RouteMap onStation={!done && q?.kind === "station" ? answer : undefined} marks={marks} />
       </div>
       {done && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#23a86b] bg-[#ecfdf3] px-4 py-3">
-          <span className="text-xl font-extrabold text-[#115235]">
+        <div className="pop bg-leaf-soft border-leaf-btn flex flex-wrap items-center justify-between gap-3 rounded-[20px] border-2 px-4 py-3">
+          <span className="text-leaf-deep text-xl leading-[1.9] font-extrabold">
             <RubyText text={`${t("quiz.done")} ${t("quiz.summary")}`} />
           </span>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-[52px] px-7 text-lg"
             onClick={onDone}
             data-testid="quiz-close"
           >

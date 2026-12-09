@@ -45,6 +45,8 @@ const WAITER: AvatarConfig = {
 } as AvatarConfig;
 
 const TABLE: Rect = { minX: -0.5, maxX: 0.5, minZ: -1.1, maxZ: -0.1 };
+/** 上からの 光の かげを 落とさない・受けない 物に 付ける しるし（`@/three/helpers` の Sun が この しるしを 見る）。 */
+const NO_SHADOW = { shadowSet: true };
 const TABLE_Z = -0.6;
 const HENDY_SEAT = { pos: [-1.0, 0, TABLE_Z] as V3, yaw: Math.PI / 2 };
 const MY_SEAT = { pos: [1.0, 0, TABLE_Z] as V3, yaw: -Math.PI / 2 };
@@ -139,19 +141,29 @@ export function SampleShopScene() {
   const showSeat = useWaiting("my-seat");
   const showRegister = useWaiting("register");
 
-  const geo = useMemo(
+  /**
+   * 天井と 外の かべ（別の 形）。かげを 落とさない・受けない Mesh に して 出す（上からの 光が 部屋の 中まで 入る）。
+   * かげの 地図は VSM なので、receiveShadow を 付けると 天井が また かげを 落とす。だから どちらも 付けない。
+   */
+  const shell = useMemo(
     () =>
       merge([
-        // 床（クリーム色と みどりの 市松もよう）・天井・かべ
-        box(8, 0.1, 7, "#fbf1dc", { pos: [0, -0.05, 0] }),
-        ...Array.from({ length: 56 }, (_, i) => ({ x: i % 8, z: Math.floor(i / 8) }))
-          .filter(({ x, z }) => (x + z) % 2 === 0)
-          .map(({ x, z }) => box(1, 0.004, 1, "#bfe3cf", { pos: [-3.5 + x, 0.002, -3 + z] })),
         box(8, 0.1, 7, "#fffaf0", { pos: [0, 3.0, 0] }),
         box(8, 3.0, 0.2, "#fff3d6", { pos: [0, 1.5, -3.6] }),
         box(0.2, 3.0, 7, "#fff3d6", { pos: [4.1, 1.5, 0] }),
         box(0.2, 3.0, 7, "#fff3d6", { pos: [-4.1, 1.5, 0] }),
         box(8, 3.0, 0.2, "#fff3d6", { pos: [0, 1.5, 3.6] }),
+      ]),
+    [],
+  );
+  const geo = useMemo(
+    () =>
+      merge([
+        // 床（クリーム色と みどりの 市松もよう）
+        box(8, 0.1, 7, "#fbf1dc", { pos: [0, -0.05, 0] }),
+        ...Array.from({ length: 56 }, (_, i) => ({ x: i % 8, z: Math.floor(i / 8) }))
+          .filter(({ x, z }) => (x + z) % 2 === 0)
+          .map(({ x, z }) => box(1, 0.004, 1, "#bfe3cf", { pos: [-3.5 + x, 0.002, -3 + z] })),
         // かべの 下の みどりの 板（4つの かべ）と 白い 線
         box(8, 1.0, 0.05, "#7fc4a0", { pos: [0, 0.5, -3.47] }),
         box(8, 1.0, 0.05, "#7fc4a0", { pos: [0, 0.5, 3.47] }),
@@ -171,7 +183,7 @@ export function SampleShopScene() {
         block(1.04, 0.012, 1.04, "#f6b8b0", { pos: [0, 0.672, TABLE_Z] }),
         ...[-0.42, 0.42].flatMap((x) =>
           [-0.42, 0.42].map((z) =>
-            block(0.07, 0.68, 0.07, "#a8794c", { pos: [x, 0, TABLE_Z + z] }),
+            block(0.07, 0.68, 0.07, "#bc8968", { pos: [x, 0, TABLE_Z + z] }),
           ),
         ),
         // お水（2つ）と、写真つきの メニュー（とじた 本）
@@ -179,7 +191,7 @@ export function SampleShopScene() {
         block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [0.3, 0.74, TABLE_Z + 0.3] }),
         block(0.22, 0.015, 0.3, "#c8382e", { pos: [0, 0.74, TABLE_Z - 0.3] }),
         // ヘンディさんの 料理（鉄の 皿の ハンバーグ）
-        block(0.34, 0.02, 0.44, "#a8794c", { pos: [-0.26, 0.74, TABLE_Z] }),
+        block(0.34, 0.02, 0.44, "#bc8968", { pos: [-0.26, 0.74, TABLE_Z] }),
         block(0.24, 0.02, 0.3, "#2c2f36", { pos: [-0.26, 0.76, TABLE_Z] }),
         cyl(0.07, 0.04, "#7a4a2e", { pos: [-0.26, 0.8, TABLE_Z - 0.03] }, 10),
         block(0.05, 0.03, 0.08, "#f2a23a", { pos: [-0.2, 0.78, TABLE_Z + 0.09] }),
@@ -195,17 +207,17 @@ export function SampleShopScene() {
         ...[1.35, 2.65].map((x) => box(0.08, 2.2, 0.07, "#fffaf0", { pos: [x, 1.1, 3.46] })),
         box(1.38, 0.08, 0.07, "#fffaf0", { pos: [2.0, 2.2, 3.46] }),
         // サンプルの ケース（木の 台・うしろの 板・2まいの たな・わく）
-        block(0.7, 0.8, 2.7, "#a8794c", { pos: [CASE_X + 0.1, 0, CASE_Z] }),
+        block(0.7, 0.8, 2.7, "#bc8968", { pos: [CASE_X + 0.1, 0, CASE_Z] }),
         box(0.04, 1.35, 2.7, "#fffaf0", { pos: [CASE_X + 0.42, 1.48, CASE_Z] }),
         box(0.7, 0.04, 2.7, "#fffaf0", { pos: [CASE_X + 0.1, 0.82, CASE_Z] }),
         box(0.6, 0.03, 2.7, "#fffaf0", { pos: [CASE_X + 0.15, 1.58, CASE_Z] }),
-        box(0.7, 0.05, 2.74, "#8f6626", { pos: [CASE_X + 0.1, 2.16, CASE_Z] }),
+        box(0.7, 0.05, 2.74, "#a97a52", { pos: [CASE_X + 0.1, 2.16, CASE_Z] }),
         ...[-1.35, 1.35].map((dz) =>
-          box(0.05, 1.36, 0.05, "#8f6626", { pos: [CASE_X - 0.22, 1.48, CASE_Z + dz] }),
+          box(0.05, 1.36, 0.05, "#a97a52", { pos: [CASE_X - 0.22, 1.48, CASE_Z + dz] }),
         ),
         // ケースの 上の 日よけ（赤と 白の しま）
         ...Array.from({ length: 8 }, (_, i) =>
-          box(0.75, 0.03, 0.34, i % 2 === 0 ? "#e8453c" : "#fffaf0", {
+          box(0.75, 0.03, 0.34, i % 2 === 0 ? "#ee7b6c" : "#fffaf0", {
             pos: [CASE_X - 0.15, 2.42, CASE_Z - 1.19 + i * 0.34],
             rot: [0, 0, 0.35],
           }),
@@ -223,6 +235,7 @@ export function SampleShopScene() {
       <Lights preset="room" />
       <color attach="background" args={["#fff3d6"]} />
       <mesh geometry={geo} material={FLAT} />
+      <mesh geometry={shell} material={FLAT} userData={NO_SHADOW} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
 
       {/* 店の 名前（おくの かべ）と、ケースの 上の「食品サンプル」の 札 */}
@@ -431,7 +444,7 @@ export function SampleShopScene() {
         <group position={[0.26, 0.74, TABLE_Z]}>
           <mesh position={[0, 0.01, 0]}>
             <boxGeometry args={[0.36, 0.02, 0.46]} />
-            <meshStandardMaterial color="#a8794c" />
+            <meshStandardMaterial color="#bc8968" />
           </mesh>
           <mesh geometry={servedGeo} material={FLAT} position={[0, 0.02, 0]} />
         </group>

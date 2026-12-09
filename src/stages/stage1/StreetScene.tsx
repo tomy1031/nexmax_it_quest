@@ -180,10 +180,10 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
       merge([
         // 横断歩道
         ...Array.from({ length: 9 }, (_, i) =>
-          box(0.5, 0.05, 2.2, "#f4f4f2", { pos: [28.4 + i * 0.95, 0.01, 1.7] }),
+          box(0.5, 0.05, 2.2, "#fff8ea", { pos: [28.4 + i * 0.95, 0.01, 1.7] }),
         ),
         // 押しボタンの柱（手前）
-        cyl(0.07, 3.2, "#5d6168", { pos: [27.3, 1.6, 0.25] }),
+        cyl(0.07, 3.2, "#8a8394", { pos: [27.3, 1.6, 0.25] }),
       ]),
     [],
   );
@@ -191,10 +191,15 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
   return (
     <>
       <Lights preset={rain ? "rain" : "day"} />
-      <color attach="background" args={[rain ? "#cfd8e1" : "#d9f0fb"]} />
-      <fog attach="fog" args={rain ? ["#d5dce4", 28, 120] : ["#e8f5fb", 40, 165]} />
-      {rain ? <SkyDome top="#a7b4c2" bottom="#e2e7ec" /> : <SkyDome />}
-      <Clouds count={rain ? 14 : 8} y={rain ? 36 : 45} />
+      {/* 昼は 春の 空色、雨の 日は やわらかい 青みの ある 明るい 灰色（暗い 灰色に しない） */}
+      <color attach="background" args={[rain ? "#dfe9f0" : "#e4f6ff"]} />
+      <fog attach="fog" args={rain ? ["#e1eaf1", 30, 125] : ["#e4f6ff", 42, 165]} />
+      {rain ? <SkyDome top="#b3c7da" bottom="#ecf2f6" /> : <SkyDome />}
+      {rain ? (
+        <Clouds count={14} y={36} color="#f4f7fa" shade="#dfe8ef" />
+      ) : (
+        <Clouds count={10} y={45} />
+      )}
       <mesh geometry={ground} material={FLAT} />
       <WalkSurface size={[60, 20]} center={[20, 2]} />
 
@@ -236,28 +241,64 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
   );
 }
 
+/** メトロの 入口の 下りる 階段の 段の 色（手前 → おく。黒い 穴に しない）。 */
+const STEP_COLORS = [
+  "#efe2c8",
+  "#e6d6c0",
+  "#d9c8bc",
+  "#c9b8b6",
+  "#b6a6b0",
+  "#a394aa",
+  "#9083a2",
+  "#7f739a",
+  "#6f6590",
+];
+
 /** メトロの入口（階段で地下へ）。会社のロゴは描かず、線のマークと「地下鉄」の文字だけにする。 */
 function MetroEntrance() {
   // 入口の形は、まん中を原点・入口が +z を向く形で作り、横断歩道を渡った先の正面（道なりにまっすぐ）に置く。
   // 入口と看板は、渡ってくる人の方（-x）を向く（tomy さん 2026-11-22「位置が分かりにくい」）。
+  // かべは クリームの タイル、下りる 所は 黒い 穴に せず すみれ色、中に あたたかい あかり
   const geo = useMemo(
     () =>
       merge([
-        block(3.2, 0.12, 4.2, "#9aa1ab", { pos: [0, 0, 0] }),
-        block(0.25, 2.6, 4.2, "#d9dde3", { pos: [-1.5, 0, 0] }),
-        block(0.25, 2.6, 4.2, "#d9dde3", { pos: [1.5, 0, 0] }),
-        block(3.2, 2.6, 0.25, "#d9dde3", { pos: [0, 0, -2.0] }),
-        box(3.6, 0.2, 4.6, "#3c4250", { pos: [0, 2.7, 0] }),
-        box(3.2, 0.08, 4.0, "#2a2e36", { pos: [0, 0.1, 0] }),
+        block(3.2, 0.12, 4.2, "#d9c9ae", { pos: [0, 0, 0] }),
+        block(0.25, 2.6, 4.2, "#fbf1dc", { pos: [-1.5, 0, 0] }),
+        block(0.25, 2.6, 4.2, "#fbf1dc", { pos: [1.5, 0, 0] }),
+        block(3.2, 2.6, 0.25, "#fbf1dc", { pos: [0, 0, -2.0] }),
+        // 下りる 階段に 見える ように、手前は 明るい ベージュ、おくへ 行くほど すみれ色の 段の しま
+        ...Array.from({ length: 9 }, (_, i) =>
+          box(2.75, 0.08, 0.42, STEP_COLORS[i]!, { pos: [0, 0.1 - i * 0.004, 1.66 - i * 0.415] }),
+        ),
+        ...Array.from({ length: 8 }, (_, i) =>
+          box(2.75, 0.082, 0.03, "#5b4a6b", { pos: [0, 0.1 - i * 0.004, 1.455 - i * 0.415] }),
+        ),
+        // かべの 下の ティールの 帯と、中の かべの 線の 色の 帯（御堂筋線の 赤）
+        box(0.27, 0.22, 4.22, "#4fb3a5", { pos: [-1.5, 0.23, 0] }),
+        box(0.27, 0.22, 4.22, "#4fb3a5", { pos: [1.5, 0.23, 0] }),
+        box(2.75, 0.14, 0.02, LINE.M?.color ?? "#e5171f", { pos: [0, 1.5, -1.86] }),
         // 手すり
-        box(0.06, 0.06, 3.6, "#b9bec6", { pos: [-1.3, 0.95, 0] }),
-        box(0.06, 0.06, 3.6, "#b9bec6", { pos: [1.3, 0.95, 0] }),
+        box(0.06, 0.06, 3.6, "#d6cec4", { pos: [-1.3, 0.95, 0] }),
+        box(0.06, 0.06, 3.6, "#d6cec4", { pos: [1.3, 0.95, 0] }),
         ...Array.from({ length: 6 }, (_, i) =>
-          box(2.7, 0.05, 0.3, "#d0d4da", { pos: [0, 0.08 - i * 0.18, 1.3 - i * 0.4] }),
+          box(2.7, 0.05, 0.3, i % 2 ? "#efe2c8" : "#e4d4b6", {
+            pos: [0, 0.08 - i * 0.18, 1.3 - i * 0.4],
+          }),
         ),
       ]),
     [],
   );
+  // 屋根は 別の Mesh（かげを 落とさない。入口の 中が まっ暗に ならない。VSM では receiveShadow を 付けると かげを 落とすので 付けない）
+  const roof = useMemo(
+    () =>
+      merge([
+        box(3.6, 0.2, 4.6, "#5b4a6b", { pos: [0, 2.7, 0] }),
+        box(3.7, 0.05, 4.5, "#4fb3a5", { pos: [0, 2.825, 0] }),
+      ]),
+    [],
+  );
+  // 天井の あかり（あたたかい 白）
+  const lamp = useMemo(() => box(1.6, 0.04, 2.4, "#fff4d8", { pos: [0, 2.58, -0.4] }), []);
   const m = LINE.M;
   return (
     <Interactable
@@ -267,6 +308,10 @@ function MetroEntrance() {
     >
       <group position={[ENTRANCE.x, 0, ENTRANCE.z]} rotation={[0, -Math.PI / 2, 0]}>
         <mesh geometry={geo} material={FLAT} />
+        <mesh geometry={roof} material={FLAT} userData={{ shadowSet: true }} />
+        <mesh geometry={lamp} raycast={() => null}>
+          <meshBasicMaterial color="#fff4d8" toneMapped={false} />
+        </mesh>
         <CanvasPanel
           width={3.0}
           height={0.6}

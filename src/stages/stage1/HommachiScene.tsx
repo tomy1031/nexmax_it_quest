@@ -43,10 +43,10 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
   const geo = useMemo(
     () =>
       merge([
-        stairs(10, 2.4, 0.24, 0.32, "#c9cdd3", { pos: [-2.2, 0, -16.5] }),
-        stairs(10, 2.4, 0.24, 0.32, "#c9cdd3", { pos: [2.2, 0, -16.5] }),
-        stairs(10, 2.6, 0.24, 0.32, "#c9cdd3", { pos: [0, 0, 17.0], rot: [0, Math.PI, 0] }),
-        box(0.2, 3.4, 4, "#e3e6ea", { pos: [0, 1.7, -18.5] }),
+        stairs(10, 2.4, 0.24, 0.32, "#e9dcc4", { pos: [-2.2, 0, -16.5] }),
+        stairs(10, 2.4, 0.24, 0.32, "#e9dcc4", { pos: [2.2, 0, -16.5] }),
+        stairs(10, 2.6, 0.24, 0.32, "#e9dcc4", { pos: [0, 0, 17.0], rot: [0, Math.PI, 0] }),
+        box(0.2, 3.4, 4, "#f9efdc", { pos: [0, 1.7, -18.5] }),
       ]),
     [],
   );
@@ -54,7 +54,8 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
   return (
     <>
       <Lights preset={night ? "night" : "underground"} />
-      <color attach="background" args={[night ? "#8f98aa" : "#cfd6df"]} />
+      {/* 夜は 黒でなく すみれ色、朝は クリーム */}
+      <color attach="background" args={[night ? "#6b5b95" : "#f7efdf"]} />
       <PlatformSlab
         width={8}
         length={44}

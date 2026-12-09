@@ -25,6 +25,7 @@ export function World() {
   return (
     <Canvas
       className="!absolute inset-0"
+      shadows={quality !== "low" ? "variance" : false}
       dpr={quality === "low" ? [0.75, 1] : [1, 1.5]}
       gl={{
         antialias: quality !== "low",

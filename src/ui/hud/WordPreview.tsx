@@ -15,33 +15,33 @@ export function WordPreview() {
   if (!ids) return null;
   const words = ids.map((id) => wordById(id)).filter((w) => w !== undefined);
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-4">
+    <div className="scrim fade-in pointer-events-auto absolute inset-0 grid place-items-center p-4">
       <div
-        className="glass pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-5 overflow-y-auto rounded-[28px] p-6"
+        className="glass-light pop text-ink soft-scroll flex max-h-full w-full max-w-[860px] flex-col gap-5 overflow-y-auto rounded-[32px] px-7 py-6"
         data-testid="word-preview"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-20 w-20 shrink-0" />
-          <div className="flex flex-col gap-1">
-            <h3 className="text-2xl font-extrabold">
+          <div className="flex flex-col">
+            <h3 className="text-[28px] leading-[1.8] font-extrabold">
               <RubyText text={t("preview.title")} />
             </h3>
-            <p className="text-lg leading-loose font-bold">
+            <p className="text-cocoa text-lg leading-[1.9] font-bold">
               <RubyText text={t("preview.lead")} />
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-4">
           {words.map((w) => (
             <button
               key={w.id}
               type="button"
-              className="cream-box flex w-40 flex-col items-center gap-2 rounded-3xl px-3 py-4 transition hover:-translate-y-0.5 hover:shadow-md"
+              className="border-line bg-paper group flex min-w-44 flex-col items-center gap-2 rounded-[26px] border-2 px-4 pt-4 pb-2 shadow-[inset_0_0_0_2px_rgb(255_255_255/0.8),0_4px_0_rgb(214_190_150/0.9)] transition duration-150 hover:-translate-y-1 hover:shadow-[inset_0_0_0_2px_rgb(255_255_255/0.8),0_7px_0_rgb(214_190_150/0.9),0_14px_22px_rgb(92_62_38/0.16)] active:translate-y-0.5"
               onClick={() => playActions.openWord(w.id)}
               data-testid={`word-preview-card-${w.id}`}
             >
               <WordPicture word={w} size="md" />
-              <span className="text-center text-3xl leading-loose font-extrabold">
+              <span className="text-center text-[28px] leading-[2] font-extrabold whitespace-nowrap">
                 <RubyText text={w.word} />
               </span>
             </button>
@@ -53,7 +53,7 @@ export function WordPreview() {
         <div className="flex justify-center">
           <button
             type="button"
-            className="btn btn-primary min-w-48 py-3 text-xl"
+            className="btn btn-primary min-h-14 min-w-56 text-xl"
             onClick={() => playActions.closeWords()}
             data-testid="word-preview-go"
           >

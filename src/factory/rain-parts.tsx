@@ -84,13 +84,14 @@ export function Rain({ count = 900 }: { count?: number }) {
   });
   return (
     <lineSegments ref={lines} geometry={geo} frustumCulled={false} raycast={() => null}>
-      <lineBasicMaterial color="#8ea5bd" transparent opacity={0.7} depthWrite={false} />
+      <lineBasicMaterial color="#8fb3c6" transparent opacity={0.55} depthWrite={false} />
     </lineSegments>
   );
 }
 
 /**
- * ぬれた 地面（少し 暗く、光る 板を 上に 重ねる）と 水たまり。歩く 所の 当たりには しない。
+ * ぬれた 地面（空の 明るい 青みを うすく 映す 板を 上に 重ねる）と 水たまり。歩く 所の 当たりには しない。
+ * 地面を 暗く しない（雨の 日も 灰色で 暗い 景色に しない）。水たまりは 空の 色の うすい 照り返し。
  */
 export function WetGround({
   size,
@@ -110,10 +111,10 @@ export function WetGround({
       >
         <planeGeometry args={size} />
         <meshStandardMaterial
-          color="#4f6276"
+          color="#a9c8de"
           transparent
-          opacity={0.22}
-          roughness={0.15}
+          opacity={0.2}
+          roughness={0.12}
           metalness={0.1}
           depthWrite={false}
         />
@@ -128,9 +129,9 @@ export function WetGround({
         >
           <circleGeometry args={[r, 18]} />
           <meshStandardMaterial
-            color="#9fb9d2"
+            color="#d3e8f5"
             transparent
-            opacity={0.55}
+            opacity={0.62}
             roughness={0.05}
             metalness={0.2}
             depthWrite={false}

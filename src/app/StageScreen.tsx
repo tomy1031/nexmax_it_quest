@@ -128,7 +128,8 @@ export default function StageScreen({ stageId }: { stageId: string }) {
       <World />
       <Hud />
       <LoadingCover />
-      <p className="pointer-events-none absolute bottom-1 left-2 z-0 rounded-full bg-[#3b2c23]/55 px-2 py-0.5 text-[10px] font-bold text-white">
+      {/* 小さい お知らせ。場面の はじめに 読める 大きさで 出して、6秒で 消える（10px の 字は 読めない。Codex の UI 改善案 2026-12-09） */}
+      <p className="note-fade bg-cocoa-btn/90 pointer-events-none absolute bottom-2 left-3 z-[5] rounded-full px-3.5 py-1 text-sm leading-[1.8] font-bold text-white shadow-[0_3px_8px_rgb(92_62_38/0.25)]">
         <RubyText text={t("hud.disclaimer")} />
       </p>
     </main>

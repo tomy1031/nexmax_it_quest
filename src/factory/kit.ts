@@ -25,7 +25,25 @@ export interface PastelOpts {
   grade?: boolean;
 }
 
-export const PASTEL: PastelOpts = { lift: 0.1, sat: 1.08, tint: "#fff6e8", grade: true };
+export const PASTEL: PastelOpts = { lift: 0.07, sat: 1.12, tint: "#fff6e8", grade: true };
+
+/**
+ * 光が当たったあとの色の整え方（町・駅・店の部品に共通。2026-12-09 の UI 改善）。
+ * 1. 明るすぎる所は、色みを残したまま おさえる（白く とばさない。パステルの色が 白に ならない）。
+ * 2. 色を 少し こくする（かわいた 灰色に 見えないように）。
+ * 3. いちばん暗い所を あたたかい すみれ色に、いちばん明るい所を クリーム色に（黒が 出ない）。
+ */
+// pow と tanh は 使わない（GPU の ない PC では 1点ごとの 計算が 重い。sqrt と かけ算で 近い 形に する。2026-12-09）
+const GRADE_GLSL = `{
+  vec3 gc = max(outgoingLight, vec3(0.0));
+  float gm = max(gc.r, max(gc.g, gc.b));
+  if (gm > 0.72) { float gt = (gm - 0.72) / 0.28; gc *= (0.72 + 0.28 * gt / (1.0 + gt)) / gm; }
+  gc = sqrt(gc);
+  float gl = dot(gc, vec3(0.299, 0.587, 0.114));
+  gc = mix(vec3(gl), gc, 1.2);
+  gc = mix(vec3(0.218, 0.18, 0.247), vec3(1.0, 0.984, 0.945), clamp(gc, 0.0, 1.0));
+  outgoingLight = gc * gc;
+}`;
 
 export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PASTEL): T {
   const tint = new THREE.Color(o.tint ?? "#fff8ee");
@@ -37,25 +55,22 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
         "#include <color_fragment>",
         `#include <color_fragment>
         {
-          vec3 pc = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
+          vec3 pc = sqrt(max(diffuseColor.rgb, vec3(0.0)));
           float pl = dot(pc, vec3(0.299, 0.587, 0.114));
           pc = mix(vec3(pl), pc, ${o.sat.toFixed(3)});
-          pc = mix(pc, pow(pastelTint, vec3(1.0 / 2.2)), ${o.lift.toFixed(3)});
-          diffuseColor.rgb = pow(pc, vec3(2.2));
+          pc = mix(pc, sqrt(pastelTint), ${o.lift.toFixed(3)});
+          diffuseColor.rgb = pc * pc;
         }`,
       );
     if (o.grade)
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
-        `{
-          vec3 gc = pow(max(outgoingLight, vec3(0.0)), vec3(1.0 / 2.2));
-          gc = mix(vec3(0.27, 0.24, 0.29), vec3(1.0, 0.98, 0.94), clamp(gc, 0.0, 1.0));
-          outgoingLight = pow(gc, vec3(2.2));
-        }
+        `${GRADE_GLSL}
         #include <opaque_fragment>`,
       );
   };
-  mat.customProgramCacheKey = () => `pastel-${o.lift}-${o.sat}-${o.tint ?? ""}-${o.grade ?? false}`;
+  mat.customProgramCacheKey = () =>
+    `pastel3-${o.lift}-${o.sat}-${o.tint ?? ""}-${o.grade ?? false}`;
   mat.needsUpdate = true;
   return mat;
 }
@@ -96,7 +111,8 @@ export function paint(geo: THREE.BufferGeometry, color: string): THREE.BufferGeo
   }
   g.setAttribute("color", new THREE.BufferAttribute(arr, 3));
   g.deleteAttribute("uv");
-  g.deleteAttribute("normal");
+  // 面の向き（normal）は 消さない。向きの ない 形は かげを 受けない（three r187 で 確かめた。2026-12-09）
+  if (!g.getAttribute("normal")) g.computeVertexNormals();
   return g;
 }
 
@@ -165,6 +181,8 @@ export function cyl(
 
 /** いくつもの形を1つにまとめる（1回の描画で出る）。 */
 export function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  // 面の向きの ない 部品が 1つでも 混ざると まとめられないので、先に そろえる
+  for (const g of parts) if (!g.getAttribute("normal")) g.computeVertexNormals();
   const merged = mergeGeometries(parts, false);
   if (!merged) throw new Error("merge failed");
   merged.computeBoundingSphere();

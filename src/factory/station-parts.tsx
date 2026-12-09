@@ -3,7 +3,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { t } from "@/lib/t";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, cyl, FLAT, merge, ring, shade } from "@/factory/kit";
+import { block, box, cyl, FLAT, merge, pastelize, ring, shade } from "@/factory/kit";
 import {
   drawLed,
   drawLineSign,
@@ -16,6 +16,7 @@ import {
 import { drawRuby } from "@/factory/text-canvas";
 import {
   LightStrips,
+  NO_CAST,
   Pillars,
   Poster,
   PosterRow,
@@ -27,6 +28,23 @@ import {
  * 駅の部品（グラフィック工場）。寸法は実物に近づける（改札機の高さ 約1m・券売機 約1.75m・ホームの高さ 約1.1m）。
  * どれも1つの形にまとめ、共通の素材 FLAT で描く。
  */
+
+/**
+ * 天井と 電車の かべの 素材（FLAT と 同じ 色の 整え方。少しだけ 自分で 光らせる）。
+ * 下を 向いた 面は 上からの 光が 当たらず 暗い 茶色に 見えるので、白に 近い クリームに 見える ように する。
+ * この 素材の Mesh は userData に NO_CAST を 付け、receiveShadow は 付けない
+ * （かげの 種類が VSM なので、receiveShadow の ある Mesh は かげも 落として しまう。three の WebGLShadowMap）。
+ */
+const CEILING = pastelize(
+  new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    flatShading: true,
+    roughness: 0.82,
+    metalness: 0.02,
+    emissive: new THREE.Color("#fff8ec"),
+    emissiveIntensity: 0.4,
+  }),
+);
 
 export function Mesh({
   geo,
@@ -45,8 +63,8 @@ export function TicketMachineGray({ position }: { position: [number, number, num
   const geo = useMemo(
     () =>
       merge([
-        box(0.85, 1.7, 0.6, "#c9ced6", { pos: [0, 0.85, 0] }),
-        box(0.88, 0.1, 0.64, "#9aa2ad", { pos: [0, 1.75, 0] }),
+        box(0.85, 1.7, 0.6, "#e6e1da", { pos: [0, 0.85, 0] }),
+        box(0.88, 0.1, 0.64, "#aaa3ad", { pos: [0, 1.75, 0] }),
         box(0.66, 0.42, 0.05, "#3b6aa0", { pos: [0, 1.2, 0.3], rot: [-0.18, 0, 0] }),
         box(0.3, 0.05, 0.05, "#1c1c22", { pos: [-0.2, 0.86, 0.31] }),
         box(0.5, 0.16, 0.04, "#ffffff", { pos: [0, 1.6, 0.31] }),
@@ -97,8 +115,8 @@ export function HangingSign({
     () =>
       merge([
         box(width + 0.08, height + 0.08, 0.06, "#2a2f3a"),
-        box(0.04, 0.6, 0.04, "#666", { pos: [-width / 3, height / 2 + 0.3, 0] }),
-        box(0.04, 0.6, 0.04, "#666", { pos: [width / 3, height / 2 + 0.3, 0] }),
+        box(0.04, 0.6, 0.04, "#8d8492", { pos: [-width / 3, height / 2 + 0.3, 0] }),
+        box(0.04, 0.6, 0.04, "#8d8492", { pos: [width / 3, height / 2 + 0.3, 0] }),
       ]),
     [width, height],
   );
@@ -149,8 +167,8 @@ export function GateRow({
     const pitch = 0.95;
     for (let i = 0; i <= count; i += 1) {
       const x = (i - count / 2) * pitch;
-      parts.push(block(0.22, 1.0, 1.5, "#d7dbe2", { pos: [x, 0, 0] }));
-      parts.push(box(0.24, 0.05, 1.52, "#5b6372", { pos: [x, 1.02, 0] }));
+      parts.push(block(0.22, 1.0, 1.5, "#e6e0d6", { pos: [x, 0, 0] }));
+      parts.push(box(0.24, 0.05, 1.52, "#6a6379", { pos: [x, 1.02, 0] }));
       parts.push(box(0.2, 0.03, 0.22, "#3fb4ff", { pos: [x, 1.05, 0.45] }));
       parts.push(box(0.2, 0.06, 0.12, "#25303f", { pos: [x, 1.0, -0.6] }));
     }
@@ -241,8 +259,8 @@ export function LedBoard({
     () =>
       merge([
         box(2.3, 0.78, 0.12, "#1a1a1e"),
-        box(0.05, 0.8, 0.05, "#555", { pos: [-0.8, 0.79, 0] }),
-        box(0.05, 0.8, 0.05, "#555", { pos: [0.8, 0.79, 0] }),
+        box(0.05, 0.8, 0.05, "#8d8492", { pos: [-0.8, 0.79, 0] }),
+        box(0.05, 0.8, 0.05, "#8d8492", { pos: [0.8, 0.79, 0] }),
       ]),
     [],
   );
@@ -288,7 +306,7 @@ export function StationNameBoard({
   prev?: string;
   next?: string;
 }) {
-  const frame = useMemo(() => box(2.5, 0.9, 0.08, "#c4c9d2"), []);
+  const frame = useMemo(() => box(2.5, 0.9, 0.08, "#d9d2c8"), []);
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh geometry={frame} material={FLAT} />
@@ -305,12 +323,16 @@ export function StationNameBoard({
   );
 }
 
-/** 地下の部屋（床・かべ・天井・柱・天井のあかり）。かべは白いタイル、腰の高さに band の色の帯。 */
+/**
+ * 地下の部屋（床・かべ・天井・柱・天井のあかり）。かべは クリームの タイル、腰の高さに band の色の帯。
+ * 床は 明るい ベージュの 石（かべぎわに 少し こい ふち）、天井は 白に 近い クリーム。
+ * 天井は 別の Mesh に して、かげを 落とさない（上からの 光が 中まで 入り、柱や 人の かげが 床に 出る）。
+ */
 export function Hall({
   width,
   depth,
   height = 3.4,
-  floor = "#d9d4c8",
+  floor = "#f3ebdc",
   band = "#e5171f",
   pillars = [],
   hole,
@@ -342,17 +364,23 @@ export function Hall({
       slab(hole.minX, hole.maxX, -D2, hole.minZ);
       slab(hole.minX, hole.maxX, hole.maxZ, D2);
     } else slab(-W2, W2, -D2, D2);
+    const base = "#d2a67c";
+    const rim = shade(floor, 0.93);
     const p: THREE.BufferGeometry[] = [
       ...floorParts,
-      box(width, 0.1, depth, "#eceef0", { pos: [0, height, 0] }),
-      // かべの下の幅木
-      box(width, 0.16, 0.06, "#9aa0a8", { pos: [0, 0.08, -depth / 2 + 0.03] }),
-      box(width, 0.16, 0.06, "#9aa0a8", { pos: [0, 0.08, depth / 2 - 0.03] }),
-      box(0.06, 0.16, depth, "#9aa0a8", { pos: [-width / 2 + 0.03, 0.08, 0] }),
-      box(0.06, 0.16, depth, "#9aa0a8", { pos: [width / 2 - 0.03, 0.08, 0] }),
+      // かべの下の幅木（木の 色）
+      box(width, 0.18, 0.06, base, { pos: [0, 0.09, -depth / 2 + 0.03] }),
+      box(width, 0.18, 0.06, base, { pos: [0, 0.09, depth / 2 - 0.03] }),
+      box(0.06, 0.18, depth, base, { pos: [-width / 2 + 0.03, 0.09, 0] }),
+      box(0.06, 0.18, depth, base, { pos: [width / 2 - 0.03, 0.09, 0] }),
+      // かべぎわの 床の ふち（少し こい ベージュ。広い 床が のっぺり しない ように）
+      box(width, 0.003, 0.5, rim, { pos: [0, 0.0015, -depth / 2 + 0.25] }),
+      box(width, 0.003, 0.5, rim, { pos: [0, 0.0015, depth / 2 - 0.25] }),
+      box(0.5, 0.003, depth - 1, rim, { pos: [-width / 2 + 0.25, 0.0015, 0] }),
+      box(0.5, 0.003, depth - 1, rim, { pos: [width / 2 - 0.25, 0.0015, 0] }),
     ];
     // 床のタイルの線（穴の上には引かない）
-    const line = shade(floor, 0.9);
+    const line = shade(floor, 0.88);
     const segZ = (x: number, z0: number, z1: number) =>
       z1 > z0 && p.push(box(0.025, 0.004, z1 - z0, line, { pos: [x, 0.002, (z0 + z1) / 2] }));
     const segX = (z: number, x0: number, x1: number) =>
@@ -372,9 +400,14 @@ export function Hall({
     return merge(p);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [width, depth, floor, height, holeKey]);
+  const ceiling = useMemo(
+    () => box(width, 0.1, depth, "#fdf7e9", { pos: [0, height, 0] }),
+    [width, depth, height],
+  );
   return (
     <>
       <mesh geometry={geo} material={FLAT} />
+      <mesh geometry={ceiling} material={CEILING} userData={NO_CAST} />
       <Pillars list={pillars} height={height} band={band} size={0.7} />
       <TileWall
         size={[width, height]}
@@ -443,18 +476,20 @@ export function PlatformSlab({
     [pillars],
   );
   const geo = useMemo(() => {
+    // 床は 明るい ベージュの 石、ホームの 下は ミルクティー、線路の 所は 黒でなく すみれ色
     const p: THREE.BufferGeometry[] = [
-      box(width, 0.2, length, "#cfcac0", { pos: [0, -0.1, 0] }),
-      box(width, 1.0, length, "#8d8a84", { pos: [0, -0.7, 0] }),
-      box(width + 12, 0.1, length, "#3b3a38", { pos: [0, -1.25, 0] }),
-      box(width + 12, 0.15, length, "#e9ebee", { pos: [0, 3.6, 0] }),
+      box(width, 0.2, length, "#f3ebdc", { pos: [0, -0.1, 0] }),
+      box(width, 1.0, length, "#cbbba4", { pos: [0, -0.7, 0] }),
+      box(width + 12, 0.1, length, "#6a6189", { pos: [0, -1.25, 0] }),
       // ホームのふち（白いへり）
-      box(0.25, 0.04, length, "#f2f2ee", { pos: [-width / 2 + 0.12, 0.02, 0] }),
-      box(0.25, 0.04, length, "#f2f2ee", { pos: [width / 2 - 0.12, 0.02, 0] }),
+      box(0.25, 0.04, length, "#fffaf0", { pos: [-width / 2 + 0.12, 0.02, 0] }),
+      box(0.25, 0.04, length, "#fffaf0", { pos: [width / 2 - 0.12, 0.02, 0] }),
+      // まん中の 通り道（少し こい ベージュの 帯。長い 床に リズムを 付ける）
+      box(2.2, 0.003, length - 1, "#eadfca", { pos: [0, 0.0015, 0] }),
     ];
     // 床のタイルの目地
     for (let z = -length / 2 + 1; z < length / 2; z += 1)
-      p.push(box(width - 0.6, 0.004, 0.025, "#bdb8ad", { pos: [0, 0.002, z] }));
+      p.push(box(width - 0.6, 0.004, 0.025, "#d9cbb2", { pos: [0, 0.004, z] }));
     // 黄色の点字ブロック
     for (const side of [-1, 1]) {
       p.push(box(0.3, 0.012, length, "#f2c230", { pos: [side * (width / 2 - 0.85), 0.006, 0] }));
@@ -464,15 +499,20 @@ export function PlatformSlab({
     for (const side of tracks) {
       const sx = side === "left" ? -1 : 1;
       const cx = sx * (width / 2 + 1.6);
-      p.push(box(0.08, 0.15, length, "#8a8f96", { pos: [cx - 0.55, -1.12, 0] }));
-      p.push(box(0.08, 0.15, length, "#8a8f96", { pos: [cx + 0.55, -1.12, 0] }));
+      p.push(box(0.08, 0.15, length, "#b8b0bc", { pos: [cx - 0.55, -1.12, 0] }));
+      p.push(box(0.08, 0.15, length, "#b8b0bc", { pos: [cx + 0.55, -1.12, 0] }));
       for (let z = -length / 2; z < length / 2; z += 0.8)
-        p.push(box(1.8, 0.08, 0.22, "#5a514a", { pos: [cx, -1.18, z] }));
+        p.push(box(1.8, 0.08, 0.22, "#8f7a66", { pos: [cx, -1.18, z] }));
       // 線路の下の待避所（ホームの下のくぼみ）
-      p.push(box(0.1, 0.9, length, "#4a4844", { pos: [sx * (width / 2 + 0.05), -0.75, 0] }));
+      p.push(box(0.1, 0.9, length, "#7a6f96", { pos: [sx * (width / 2 + 0.05), -0.75, 0] }));
     }
     return merge(p);
   }, [width, length, tracks]);
+  // 天井は 別の Mesh（かげを 落とさない。上からの 光が ホームまで 入る）
+  const ceiling = useMemo(
+    () => box(width + 12, 0.15, length, "#fdf7e9", { pos: [0, 3.6, 0] }),
+    [width, length],
+  );
 
   /** 線路のある側は線路の向こう、ない側はホームのすぐ横がかべ。 */
   const wallX = (sx: number) =>
@@ -486,6 +526,7 @@ export function PlatformSlab({
   return (
     <>
       <mesh geometry={geo} material={FLAT} />
+      <mesh geometry={ceiling} material={CEILING} userData={NO_CAST} />
       <Pillars list={pillarList} height={3.6} band={lineColor} />
       {/* 線路の向こうのかべ（白いタイル・線の色の帯） */}
       {[-1, 1].map((sx) => (
@@ -551,25 +592,25 @@ export function TrainExterior({
     const len = 18;
     for (let i = 0; i < cars; i += 1) {
       const z = (i - (cars - 1) / 2) * (len + 0.6);
-      p.push(box(2.8, 3.0, len, "#c9ced6", { pos: [0, 1.5, z] }));
+      p.push(box(2.8, 3.0, len, "#e2ddd6", { pos: [0, 1.5, z] }));
       p.push(box(2.82, 0.22, len, color, { pos: [0, 2.15, z] }));
       p.push(box(2.82, 0.12, len, color, { pos: [0, 0.75, z] }));
-      p.push(box(2.6, 0.2, len - 0.2, "#7b818b", { pos: [0, 3.05, z] }));
+      p.push(box(2.6, 0.2, len - 0.2, "#a59daa", { pos: [0, 3.05, z] }));
       for (const side of [-1, 1]) {
         for (let w = -len / 2 + 1.6; w < len / 2 - 1; w += 4.4) {
-          p.push(box(0.04, 0.85, 1.4, "#2a3442", { pos: [side * 1.41, 1.7, z + w + 2.2] }));
+          p.push(box(0.04, 0.85, 1.4, "#5a5384", { pos: [side * 1.41, 1.7, z + w + 2.2] }));
         }
       }
       // 前の顔
       if (i === 0 || i === cars - 1) {
         const fz = z + (i === 0 ? -1 : 1) * (len / 2 + 0.02);
-        p.push(box(2.6, 1.0, 0.04, "#1d2530", { pos: [0, 2.0, fz] }));
+        p.push(box(2.6, 1.0, 0.04, "#4f4878", { pos: [0, 2.0, fz] }));
         p.push(box(2.6, 0.3, 0.06, color, { pos: [0, 1.2, fz] }));
       }
     }
     return merge(p);
   }, [cars, color]);
-  const doorGeo = useMemo(() => box(0.06, 1.95, 0.65, "#b5bcc6"), []);
+  const doorGeo = useMemo(() => box(0.06, 1.95, 0.65, "#d3cdc6"), []);
   const doors = useMemo(() => {
     const list: [number, number][] = [];
     const len = 18;
@@ -602,7 +643,19 @@ export function TrainExterior({
   );
 }
 
-/** 電車の中（座席・つり革・窓・ドアの上の画面）。 */
+/** 電車の 窓の まん中の z（左右 同じ 所）と、窓の 長さの 半分。窓の 外を 流れる 明かりを、窓の 所だけに 出すのに 使う。 */
+export function trainWindows(len = 16): { zs: number[]; half: number } {
+  const zs: number[] = [];
+  for (let z = -len / 2 + 1.4; z < len / 2 - 1; z += 4) zs.push(z + 1.2);
+  return { zs, half: 1.1 };
+}
+
+/**
+ * 電車の中（座席・つり革・窓・ドアの上の画面）。
+ * いすは 線の 色（御堂筋線＝赤・中央線＝緑）、かべは クリーム、床は あたたかい ベージュ。
+ * 窓は 黒でなく、地下の すみれ色（外を 流れる 明かりは TrainScene が 窓の 上に 出す）。
+ * 天井と かべは 別の Mesh に して、かげを 落とさない（上からの 光が 中まで 入り、いすや 人の かげが 床に 出る）。
+ */
 export function TrainInterior({
   lineId,
   next,
@@ -613,35 +666,60 @@ export function TrainInterior({
   len?: number;
 }) {
   const color = LINE[lineId]?.color ?? "#e5171f";
-  const geo = useMemo(() => {
+  const shell = useMemo(() => {
     const p: THREE.BufferGeometry[] = [
-      box(2.7, 0.08, len, "#9aa0a8", { pos: [0, -0.04, 0] }),
-      box(2.7, 0.08, len, "#f2f3f5", { pos: [0, 2.35, 0] }),
-      box(2.7, 2.4, 0.1, "#dfe3e8", { pos: [0, 1.2, -len / 2] }),
-      box(2.7, 2.4, 0.1, "#dfe3e8", { pos: [0, 1.2, len / 2] }),
+      box(2.7, 0.08, len, "#fdf7e9", { pos: [0, 2.35, 0] }),
+      box(2.7, 2.4, 0.1, "#f6ead6", { pos: [0, 1.2, -len / 2] }),
+      box(2.7, 2.4, 0.1, "#f6ead6", { pos: [0, 1.2, len / 2] }),
     ];
     for (const side of [-1, 1]) {
-      p.push(box(0.08, 2.4, len, "#e6e9ed", { pos: [side * 1.35, 1.2, 0] }));
-      for (let z = -len / 2 + 1.4; z < len / 2 - 1; z += 4) {
-        p.push(block(0.5, 0.45, 2.6, color, { pos: [side * 1.05, 0, z + 1.2] }));
-        p.push(box(0.1, 0.5, 2.6, shade(color, 0.85), { pos: [side * 1.28, 0.65, z + 1.2] }));
-        p.push(box(0.03, 0.75, 2.2, "#1d2733", { pos: [side * 1.3, 1.45, z + 1.2] }));
+      p.push(box(0.08, 2.4, len, "#f9efdc", { pos: [side * 1.35, 1.2, 0] }));
+      // かべの 下の 帯（いすの うしろ。少し こい クリーム）
+      p.push(box(0.085, 0.5, len, "#ecdcc0", { pos: [side * 1.35, 0.25, 0] }));
+    }
+    return merge(p);
+  }, [len]);
+  // 天井の 線の 色の はり（色を そのまま 見せるので FLAT。かげは 落とさない）
+  const beam = useMemo(() => box(2.7, 0.06, 0.4, color, { pos: [0, 2.3, 0] }), [color]);
+  const geo = useMemo(() => {
+    const p: THREE.BufferGeometry[] = [
+      box(2.7, 0.08, len, "#eadcc6", { pos: [0, -0.04, 0] }),
+      // まん中の 通り道（少し 明るい 帯）
+      box(1.1, 0.004, len - 0.2, "#f3e9d8", { pos: [0, 0.002, 0] }),
+    ];
+    const win = trainWindows(len);
+    for (const side of [-1, 1]) {
+      for (const zc of win.zs) {
+        p.push(block(0.5, 0.45, 2.6, color, { pos: [side * 1.05, 0, zc] }));
+        p.push(box(0.1, 0.5, 2.6, shade(color, 0.85), { pos: [side * 1.28, 0.65, zc] }));
+        // 窓（地下の すみれ色）と、まわりの あたたかい 銀色の わく
+        p.push(box(0.02, 0.85, win.half * 2 + 0.1, "#d6cec4", { pos: [side * 1.305, 1.45, zc] }));
+        p.push(box(0.03, 0.75, win.half * 2, "#4a4474", { pos: [side * 1.3, 1.45, zc] }));
       }
       // つり革のバー
-      p.push(cyl(0.02, len, "#c0c4ca", { pos: [side * 0.75, 2.05, 0], rot: [Math.PI / 2, 0, 0] }));
+      p.push(cyl(0.02, len, "#cfc8c4", { pos: [side * 0.75, 2.05, 0], rot: [Math.PI / 2, 0, 0] }));
       // つり革: バーから下がる 平たいベルトと、まるい輪（通路から見て まるく見える向き）
       for (let z = -len / 2 + 0.6; z < len / 2; z += 0.6) {
-        p.push(box(0.03, 0.2, 0.008, "#d9dadc", { pos: [side * 0.75, 1.94, z] }));
-        p.push(box(0.04, 0.03, 0.02, "#b8bcc2", { pos: [side * 0.75, 1.835, z] }));
-        p.push(ring(0.065, 0.011, "#f6f4ee", { pos: [side * 0.75, 1.755, z] }));
+        p.push(box(0.03, 0.2, 0.008, "#e2ddd8", { pos: [side * 0.75, 1.94, z] }));
+        p.push(box(0.04, 0.03, 0.02, "#c4bcb8", { pos: [side * 0.75, 1.835, z] }));
+        p.push(ring(0.065, 0.011, "#fff8ea", { pos: [side * 0.75, 1.755, z] }));
       }
     }
-    p.push(box(2.7, 0.06, 0.4, color, { pos: [0, 2.3, 0] }));
     return merge(p);
   }, [len, color]);
   return (
     <group>
+      <mesh geometry={shell} material={CEILING} userData={NO_CAST} />
+      <mesh geometry={beam} material={FLAT} userData={NO_CAST} />
       <mesh geometry={geo} material={FLAT} />
+      {/* 天井の あかり（あたたかい 白の 細い 板の 列） */}
+      <LightStrips
+        xs={[-0.42, 0.42]}
+        y={2.3}
+        from={-len / 2 + 0.4}
+        to={len / 2 - 0.4}
+        width={0.14}
+      />
       <DoorScreen position={[0, 2.12, -len / 2 + 0.07]} next={next} lineId={lineId} />
       <TrainAds len={len} />
     </group>

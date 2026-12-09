@@ -3,7 +3,7 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { t, type UiKey } from "@/lib/t";
 import { useSettings } from "@/lib/store";
-import { block, box, FLAT, glowMaterial, merge } from "@/factory/kit";
+import { block, box, FLAT, glowMaterial, merge, pastelize } from "@/factory/kit";
 import { player } from "@/three/player";
 import {
   drawRuby,
@@ -13,6 +13,12 @@ import {
   roundRect,
   toTexture,
 } from "@/factory/text-canvas";
+
+/**
+ * かげを 落とさない Mesh の しるし（かべ・天井・あかり。Sun は この しるしの ある Mesh に 触らない）。
+ * receiveShadow も 付けない: かげの 種類が VSM なので、receiveShadow の ある Mesh は かげも 落として しまう。
+ */
+export const NO_CAST = { shadowSet: true };
 
 /**
  * 地下の駅の部品（「8番出口」の地下通路の空気をまねる: 白いタイルのかべ・同じポスターのならび・
@@ -59,8 +65,9 @@ export function TileWall({
   position,
   rotationY = 0,
   tile = 0.2,
-  color = "#f3f3ee",
-  grout = "#c9ccc8",
+  // クリームの タイルと ミルクティーの 目地（冷たい 白・灰色に しない）
+  color = "#fbf4e6",
+  grout = "#eadfca",
   band,
   bandY = 1.0,
 }: {
@@ -82,14 +89,29 @@ export function TileWall({
     return tex;
   }, [color, grout, w, h, tile]);
   useEffect(() => () => map.dispose(), [map]);
+  // かべは 町・駅の 部品と 同じ 色の 整え方（pastelize）を 通し、少しだけ 自分で 光らせる（地下でも 暗く 見えない）
+  const mat = useMemo(
+    () =>
+      pastelize(
+        new THREE.MeshStandardMaterial({
+          map,
+          roughness: 0.5,
+          metalness: 0.02,
+          emissive: new THREE.Color("#fff1d8"),
+          emissiveMap: map,
+          emissiveIntensity: 0.12,
+        }),
+      ),
+    [map],
+  );
+  useEffect(() => () => mat.dispose(), [mat]);
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh raycast={() => null}>
+      <mesh raycast={() => null} material={mat} userData={NO_CAST}>
         <planeGeometry args={[w, h]} />
-        <meshStandardMaterial map={map} roughness={0.35} metalness={0.02} />
       </mesh>
       {band && (
-        <mesh position={[0, -h / 2 + bandY, 0.01]} raycast={() => null}>
+        <mesh position={[0, -h / 2 + bandY, 0.01]} raycast={() => null} userData={NO_CAST}>
           <planeGeometry args={[w, 0.22]} />
           <meshStandardMaterial color={band} roughness={0.4} />
         </mesh>
@@ -107,36 +129,42 @@ export function LightStrips({
   from,
   to,
   rotationY = 0,
+  width = 0.36,
 }: {
   xs: number[];
   y: number;
   from: number;
   to: number;
   rotationY?: number;
+  /** 光る 板の はば（m）。駅は 広い 板、電車の 中は 細い 板。 */
+  width?: number;
 }) {
   const geo = useMemo(() => {
     if (xs.length === 0) return null;
     const p: THREE.BufferGeometry[] = [];
     for (const x of xs) {
       for (let z = from; z < to - 0.6; z += 1.5) {
-        p.push(box(0.16, 0.05, 1.3, "#ffffff", { pos: [x, y, z + 0.65] }));
+        p.push(box(width, 0.05, 1.3, "#ffffff", { pos: [x, y, z + 0.65] }));
       }
     }
     return merge(p);
-  }, [xs, y, from, to]);
+  }, [xs, y, from, to, width]);
   const housing = useMemo(() => {
     if (xs.length === 0) return null;
     const p: THREE.BufferGeometry[] = [];
     for (const x of xs)
-      p.push(box(0.3, 0.06, to - from, "#c9ccd0", { pos: [x, y + 0.05, (from + to) / 2] }));
+      p.push(
+        box(width + 0.16, 0.06, to - from, "#efe4cf", { pos: [x, y + 0.05, (from + to) / 2] }),
+      );
     return merge(p);
-  }, [xs, y, from, to]);
-  const glow = useMemo(() => glowMaterial("#f4fbff", 1.4), []);
+  }, [xs, y, from, to, width]);
+  // あたたかい 白の 光る 板（青白い 蛍光灯に しない）
+  const glow = useMemo(() => glowMaterial("#fffaf0", 1.5), []);
   if (!geo || !housing) return null;
   return (
     <group rotation={[0, rotationY, 0]}>
-      <mesh geometry={housing} material={FLAT} raycast={() => null} />
-      <mesh geometry={geo} material={glow} raycast={() => null} />
+      <mesh geometry={housing} material={FLAT} raycast={() => null} userData={NO_CAST} />
+      <mesh geometry={geo} material={glow} raycast={() => null} userData={NO_CAST} />
     </group>
   );
 }
@@ -365,11 +393,11 @@ export function Poster({
 }) {
   const furigana = useSettings((s) => s.furigana);
   const map = useMemo(() => posterTexture(kind, furigana), [kind, furigana]);
-  const frame = useMemo(() => box(PW + 0.06, PH + 0.06, 0.03, "#b8bdc4"), []);
+  const frame = useMemo(() => box(PW + 0.06, PH + 0.06, 0.03, "#d2c2a6"), []);
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh geometry={frame} material={FLAT} raycast={() => null} />
-      <mesh position={[0, 0, 0.017]} raycast={() => null}>
+      <mesh geometry={frame} material={FLAT} raycast={() => null} userData={NO_CAST} />
+      <mesh position={[0, 0, 0.017]} raycast={() => null} userData={NO_CAST}>
         <planeGeometry args={[PW, PH]} />
         <meshStandardMaterial map={map} roughness={0.5} />
       </mesh>
@@ -439,17 +467,20 @@ export function Pillars({
   const geo = useMemo(
     () =>
       merge([
-        block(size, height, size, "#eeeeea"),
+        // クリームの 柱・腰の 高さに 線の 色の 帯・下に 木の 色の 帯（はば木）
+        block(size, height, size, "#fbf4e6"),
         block(size + 0.02, 0.18, size + 0.02, band, { pos: [0, 1.0, 0] }),
-        block(size + 0.04, 0.12, size + 0.04, "#9aa0a8"),
+        block(size + 0.06, 0.2, size + 0.06, "#d2a67c"),
+        block(size + 0.03, 0.06, size + 0.03, "#e6cfa8", { pos: [0, 0.2, 0] }),
       ]),
     [size, height, band],
   );
   const key = JSON.stringify(list);
   const mats = useMemo(
     () =>
-      list.map(
-        () =>
+      list.map(() =>
+        // 町・駅の 部品（FLAT）と 同じ 色の 整え方を 通す（柱だけ 灰色に 見えない ように）
+        pastelize(
           new THREE.MeshStandardMaterial({
             vertexColors: true,
             flatShading: true,
@@ -458,6 +489,7 @@ export function Pillars({
             transparent: true,
             opacity: 1,
           }),
+        ),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key],
@@ -489,7 +521,16 @@ export function Pillars({
   return (
     <>
       {list.map(([x, z], i) => (
-        <mesh key={`${x},${z}`} geometry={geo} material={mats[i]} position={[x, 0, z]} />
+        // すける 素材でも、柱の かげは 床に 落とす（Sun は すけた 素材に かげを 付けないので、ここで 付ける）
+        <mesh
+          key={`${x},${z}`}
+          geometry={geo}
+          material={mats[i]}
+          position={[x, 0, z]}
+          userData={NO_CAST}
+          castShadow
+          receiveShadow
+        />
       ))}
     </>
   );

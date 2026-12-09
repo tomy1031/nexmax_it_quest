@@ -10,16 +10,16 @@ import { block, box, cyl, merge, shade } from "@/factory/kit";
 export const ZABUTON_TOP = 0.07;
 
 /** 座布団の 形（下の 面が 原点。まん中に とじ糸、4つの すみに ふさ）。 */
-export function zabutonGeo(color = "#a8344e", edge = "#7d2238"): THREE.BufferGeometry {
+export function zabutonGeo(color = "#de6f6a", edge = "#b9504e"): THREE.BufferGeometry {
   const s = 0.56;
   return merge([
     block(s, 0.045, s, edge, { pos: [0, 0, 0] }),
     block(s - 0.03, 0.03, s - 0.03, color, { pos: [0, 0.04, 0] }),
     block(s - 0.12, 0.012, s - 0.12, shade(color, 1.08), { pos: [0, 0.066, 0] }),
-    cyl(0.018, 0.012, "#f2c230", { pos: [0, 0.078, 0] }, 8),
+    cyl(0.018, 0.012, "#ffc93c", { pos: [0, 0.078, 0] }, 8),
     ...[-1, 1].flatMap((sx) =>
       [-1, 1].map((sz) =>
-        box(0.04, 0.03, 0.04, "#f2c230", {
+        box(0.04, 0.03, 0.04, "#ffc93c", {
           pos: [(sx * s) / 2, 0.04, (sz * s) / 2],
           rot: [0, Math.PI / 4, 0],
         }),
@@ -29,11 +29,11 @@ export function zabutonGeo(color = "#a8344e", edge = "#7d2238"): THREE.BufferGeo
 }
 
 /**
- * たたみの 床（たたみ 1まいは 1.8 × 0.9。へりは こい みどり）。上の 面が y = 0。中心が 原点。
+ * たたみの 床（たたみ 1まいは 1.8 × 0.9。たたみは やわらかい 若草色、へりは 少し こい みどり）。上の 面が y = 0。中心が 原点。
  * w・d は 床の 広さ。たたみは x の 向きに 長く、列ごとに 半分 ずらして ならべる。
  */
 export function tatamiGeo(w: number, d: number): THREE.BufferGeometry {
-  const p: THREE.BufferGeometry[] = [box(w, 0.02, d, "#3f5a3a", { pos: [0, -0.01, 0] })];
+  const p: THREE.BufferGeometry[] = [box(w, 0.02, d, "#6f9f6c", { pos: [0, -0.01, 0] })];
   const tw = 1.8;
   const td = 0.9;
   let row = 0;
@@ -44,7 +44,7 @@ export function tatamiGeo(w: number, d: number): THREE.BufferGeometry {
       const x1 = Math.min(x + tw, w / 2);
       if (x1 - x0 < 0.1) continue;
       p.push(
-        box(x1 - x0 - 0.04, 0.012, dz - 0.04, "#d2d396", {
+        box(x1 - x0 - 0.04, 0.012, dz - 0.04, "#cfe2a4", {
           pos: [(x0 + x1) / 2, 0.006, z + dz / 2],
         }),
       );
@@ -57,11 +57,11 @@ export function tatamiGeo(w: number, d: number): THREE.BufferGeometry {
 export function lowTableGeo(w: number, d: number, base: number, top: number): THREE.BufferGeometry {
   const t = 0.05;
   return merge([
-    block(w, t, d, "#7a4a2a", { pos: [0, top - t, 0] }),
-    block(w - 0.04, 0.004, d - 0.04, "#8f5a34", { pos: [0, top - 0.002, 0] }),
+    block(w, t, d, "#c79a6c", { pos: [0, top - t, 0] }),
+    block(w - 0.04, 0.004, d - 0.04, "#dab98c", { pos: [0, top - 0.002, 0] }),
     ...[-1, 1].flatMap((sx) =>
       [-1, 1].map((sz) =>
-        block(0.07, top - t - base, 0.07, "#5b3d28", {
+        block(0.07, top - t - base, 0.07, "#9a7250", {
           pos: [sx * (w / 2 - 0.08), base, sz * (d / 2 - 0.1)],
         }),
       ),
@@ -73,12 +73,12 @@ export function lowTableGeo(w: number, d: number, base: number, top: number): TH
 
 /** しょうじ 1まい（木の わくと 格子、白い 紙。下に 木の 腰板）。 */
 export function shojiGeo(w: number, h: number): THREE.BufferGeometry {
-  const wood = "#a77a4c";
+  const wood = "#c0915f";
   const kick = 0.26;
   const p: THREE.BufferGeometry[] = [
     // 紙（両面から 見える うすい 板）と 腰板
-    block(w - 0.04, h - kick - 0.04, 0.012, "#f7f1e0", { pos: [0, kick, 0] }),
-    block(w - 0.02, kick, 0.03, "#b8885a", { pos: [0, 0, 0] }),
+    block(w - 0.04, h - kick - 0.04, 0.012, "#fdf6e6", { pos: [0, kick, 0] }),
+    block(w - 0.02, kick, 0.03, "#d3a878", { pos: [0, 0, 0] }),
     // わく（左右の たて・上・腰板の 上）
     block(0.035, h, 0.034, wood, { pos: [-w / 2 + 0.0175, 0, 0] }),
     block(0.035, h, 0.034, wood, { pos: [w / 2 - 0.0175, 0, 0] }),
@@ -93,14 +93,14 @@ export function shojiGeo(w: number, h: number): THREE.BufferGeometry {
   return merge(p);
 }
 
-/** ふすま 1まい（こい わく、紙の 下の 方に うすい 山の もよう、丸い 引手）。 */
+/** ふすま 1まい（こげ茶の わく、紙の 下の 方に うすい 山の もよう、丸い 引手）。 */
 export function fusumaGeo(w: number, h: number, handle: -1 | 1 = 1): THREE.BufferGeometry {
-  const frame = "#3a2a22";
+  const frame = "#8f6f58";
   return merge([
-    block(w - 0.04, h - 0.04, 0.03, "#efe2c4", { pos: [0, 0.02, 0] }),
+    block(w - 0.04, h - 0.04, 0.03, "#f8eeda", { pos: [0, 0.02, 0] }),
     // 下の 方の もよう（遠くの 山の 色の 帯 2つ）
-    block(w - 0.04, 0.34, 0.034, "#c7cfae", { pos: [0, 0.02, 0] }),
-    block(w * 0.55, 0.16, 0.036, "#aebb94", { pos: [-w * 0.12, 0.36, 0] }),
+    block(w - 0.04, 0.34, 0.034, "#cfe3c0", { pos: [0, 0.02, 0] }),
+    block(w * 0.55, 0.16, 0.036, "#b2d2a8", { pos: [-w * 0.12, 0.36, 0] }),
     block(0.03, h, 0.04, frame, { pos: [-w / 2 + 0.015, 0, 0] }),
     block(0.03, h, 0.04, frame, { pos: [w / 2 - 0.015, 0, 0] }),
     block(w, 0.03, 0.04, frame, { pos: [0, h - 0.03, 0] }),
@@ -108,7 +108,7 @@ export function fusumaGeo(w: number, h: number, handle: -1 | 1 = 1): THREE.Buffe
     cyl(
       0.03,
       0.05,
-      "#6b5640",
+      "#9a7250",
       { pos: [handle * (w / 2 - 0.1), 0.86, 0], rot: [Math.PI / 2, 0, 0] },
       10,
     ),
@@ -120,12 +120,12 @@ export function fusumaGeo(w: number, h: number, handle: -1 | 1 = 1): THREE.Buffe
  * 下の 面（鴨居の 下）が 原点。
  */
 export function rammaGeo(len: number, h: number, wallUp: number): THREE.BufferGeometry {
-  const dark = "#5b3d28";
-  const bar = "#8a5f3c";
+  const dark = "#9a7250";
+  const bar = "#b98660";
   const p: THREE.BufferGeometry[] = [
     block(len, 0.07, 0.09, dark, { pos: [0, 0, 0] }),
     block(len, 0.05, 0.08, dark, { pos: [0, h - 0.05, 0] }),
-    block(len, wallUp, 0.06, "#ecd3a2", { pos: [0, h, 0] }),
+    block(len, wallUp, 0.06, "#fbf2e2", { pos: [0, h, 0] }),
     block(len, 0.018, 0.02, bar, { pos: [0, h / 2, 0] }),
   ];
   const n = Math.max(2, Math.round(len / 0.1));

@@ -24,7 +24,7 @@ import {
  * 手前の 通り = 仕事（ステージ 1〜3・終電）／段の 上の 通り = 生活（店）。docs/design/00_全体設計.md §2.1。
  *
  * - 建物は Interactable（クリック = VR の 光線）。押すと「click:town-<id>」が 出て、その ステージの カードが 開く。
- * - 建物の 上の 看板は text-canvas で 描く（ふりがな つき。こい 色の 地に 白い 字・白い ふりがな）。
+ * - 建物の 上の 看板は text-canvas で 描く（ふりがな つき。こい 色の 地に 白い 字・白い ふりがな）。選んだ 建物は あたたかい 黄色の ふちと 輪。
  * - まだ 開いて いない 建物は 色が うすく、かぎが かかる。クリアした 建物は 窓に 明かりと 旗、店の 前に ネクマックス。
  * - 上級の ある 店は 看板の 左に 火（上級を クリアすると 緑の ✓）。店の 看板の 下の 段に「ことば 3 / 5」（D5）。
  * - 全部 クリアで 夜（空・窓・街灯）。木の 色は 季節。
@@ -40,27 +40,30 @@ const DIM: Record<BuildingKind, { w: number; d: number; h: number }> = {
 const BASE_Y = 0.1;
 const SIGN_W = 1.5;
 
-const WINDOW_OFF = "#a9c3da";
+const WINDOW_OFF = "#bfe3f5";
 const litMat = new THREE.MeshBasicMaterial({ color: "#ffe27a", toneMapped: false });
 const flameOuter = new THREE.MeshBasicMaterial({ color: "#ff7a1a", toneMapped: false });
 const flameInner = new THREE.MeshBasicMaterial({ color: "#ffe066", toneMapped: false });
 const newStarMat = new THREE.MeshBasicMaterial({ color: "#ff6f9a", toneMapped: false });
+/** 選んだ 建物の 目印の 色（あたたかい 黄色。シアン・ミントの ネオンは 使わない。docs/design/10_見た目の決まり.md §6）。 */
+const SELECT_COLOR = "#ffd465";
 const selectMat = new THREE.MeshBasicMaterial({
-  color: "#7cf2c0",
-  toneMapped: false,
+  color: SELECT_COLOR,
   transparent: true,
-  opacity: 0.85,
+  opacity: 0.9,
 });
 const flameGeo = new THREE.ConeGeometry(0.11, 0.3, 6);
 const flameInnerGeo = new THREE.ConeGeometry(0.06, 0.18, 6);
 const starGeo = new THREE.OctahedronGeometry(0.09, 0);
 const ringGeo = new THREE.RingGeometry(0.5, 0.62, 28);
 
-/** まだ 開いて いない 建物の 色（白っぽく うすく）。 */
+/** まだ 開いて いない 建物の 色（クリームに 寄せて うすく。灰色には しない）。 */
 function pale(color: string, locked: boolean): string {
   if (!locked) return color;
-  return `#${new THREE.Color(color).lerp(new THREE.Color("#ece8e1"), 0.62).getHexString()}`;
+  return `#${new THREE.Color(color).lerp(new THREE.Color("#fff3df"), 0.58).getHexString()}`;
 }
+/** まだ 開いて いない 建物の 看板の 地（HTML の 札の ロックと 同じ 灰茶。白い 字が 読める）。 */
+const LOCK_SIGN = "#65554f";
 
 /** 屋根（四角い すい の 形。どうぶつの森の 家のように 丸く 見える）。 */
 function hipRoof(w: number, d: number, h: number, y: number, color: string) {
@@ -77,10 +80,10 @@ function bodyGeo(kind: BuildingKind, wall: string, roof: string) {
   const top = BASE_Y + h;
   const fz = d / 2;
   const parts: THREE.BufferGeometry[] = [
-    box(w + 0.14, BASE_Y, d + 0.14, "#d9cbb4", { pos: [0, BASE_Y / 2, 0] }),
+    box(w + 0.14, BASE_Y, d + 0.14, "#efdcbf", { pos: [0, BASE_Y / 2, 0] }),
     box(w, h, d, wall, { pos: [0, BASE_Y + h / 2, 0] }),
     box(0.4, 0.6, 0.05, "#ffffff", { pos: [0, BASE_Y + 0.3, fz + 0.01] }),
-    box(0.32, 0.55, 0.06, "#7a5a44", { pos: [0, BASE_Y + 0.275, fz + 0.02] }),
+    box(0.32, 0.55, 0.06, "#a76c45", { pos: [0, BASE_Y + 0.275, fz + 0.02] }),
     box(0.04, 0.04, 0.04, "#f2c84b", { pos: [0.1, BASE_Y + 0.28, fz + 0.06] }),
   ];
   for (const [x, y] of windowSpots(kind))
@@ -156,8 +159,8 @@ const flagGeo = merge([
 
 /** 屋上の 看板の 足。 */
 const signLegsGeo = merge([
-  box(0.06, 0.2, 0.06, "#7a6a5a", { pos: [-SIGN_W * 0.35, 0, 0] }),
-  box(0.06, 0.2, 0.06, "#7a6a5a", { pos: [SIGN_W * 0.35, 0, 0] }),
+  box(0.06, 0.2, 0.06, "#a98a6c", { pos: [-SIGN_W * 0.35, 0, 0] }),
+  box(0.06, 0.2, 0.06, "#a98a6c", { pos: [SIGN_W * 0.35, 0, 0] }),
 ]);
 
 /** 提灯（居酒屋）。 */
@@ -194,9 +197,9 @@ function drawSign(
   roundRect(ctx, pad, pad, w - pad * 2, h - pad * 2, h * 0.18);
   ctx.fillStyle = bg;
   ctx.fill();
-  // 選んで いる 建物は ミントの ふち（カードが 開いて いる 建物）
+  // 選んで いる 建物は あたたかい 黄色の ふち（カードが 開いて いる 建物）
   ctx.lineWidth = selected ? 14 : 6;
-  ctx.strokeStyle = selected ? "#7cf2c0" : "#fffaf0";
+  ctx.strokeStyle = selected ? SELECT_COLOR : "#fffaf0";
   ctx.stroke();
   const top = words ? h * 0.6 : h;
   const size = Math.min(top * 0.4, ((w - 40) / Math.max(4, [...label].length)) * 1.05);
@@ -285,7 +288,7 @@ function Building<Id extends string | number>({
   const signY =
     (kind === "shop" ? BASE_Y + h + 0.3 - signH / 2 : top + 0.06) + (signH / 2) * placed.signScale;
   const signZ = d / 2 + (kind === "shop" ? 0.24 : 0.02);
-  const signBg = spot.locked ? "#8a8480" : shade(spot.roof, 0.6);
+  const signBg = spot.locked ? LOCK_SIGN : shade(spot.roof, 0.6);
   const ss = placed.signScale;
   const markerY = signY + (signH / 2) * ss + 0.24;
   const reg = (list: THREE.Object3D[]) => (o: THREE.Object3D | null) => {
@@ -415,27 +418,30 @@ function treesGeo(spots: [number, number, number, number][], season: Season) {
   return merge(parts);
 }
 
-/** 町の 地面（手前の 道・段の 上の 生活の 通り・段の 階段）。 */
+/** 道の 色（あたたかい ベージュ。docs/design/10_見た目の決まり.md §6）。 */
+const ROAD_COLOR = "#e9c9a9";
+
+/** 町の 地面（手前の 道・段の 上の 生活の 通り・段の 階段）。段の 土は 明るい 砂色（くすんだ 茶色の 大きい 面を 作らない）。 */
 function groundGeo() {
   const [front, back] = TOWN_STREETS as [Street, Street];
   const cliffFront = back.z + 1.75;
   const depth = 5.5;
   return merge([
     // 手前の 通りの 道
-    box(front.x1 - front.x0 + 3, 0.04, 1.0, "#f1e3c6", {
+    box(front.x1 - front.x0 + 3, 0.04, 1.0, ROAD_COLOR, {
       pos: [(front.x0 + front.x1) / 2, 0.02, front.z + 1.15],
     }),
     // 段（がけ）: 上は 草、前は 土
-    box(26, back.y, depth, "#c9a27a", { pos: [-3, back.y / 2 - 0.02, cliffFront - depth / 2] }),
-    box(26, 0.08, depth, "#a8dba0", { pos: [-3, back.y, cliffFront - depth / 2] }),
-    box(26, 0.1, 0.12, "#96cf8d", { pos: [-3, back.y + 0.02, cliffFront + 0.02] }),
+    box(26, back.y, depth, "#f0d4ae", { pos: [-3, back.y / 2 - 0.02, cliffFront - depth / 2] }),
+    box(26, 0.08, depth, "#c6e8a8", { pos: [-3, back.y, cliffFront - depth / 2] }),
+    box(26, 0.1, 0.12, "#a9d98c", { pos: [-3, back.y + 0.02, cliffFront + 0.02] }),
     // 段の 上の 道
-    box(back.x1 - back.x0 + 3, 0.04, 1.0, "#f1e3c6", {
+    box(back.x1 - back.x0 + 3, 0.04, 1.0, ROAD_COLOR, {
       pos: [(back.x0 + back.x1) / 2, back.y + 0.05, back.z + 1.15],
     }),
     // 段の 階段（手前の 通りの 左はし）
     ...Array.from({ length: 4 }, (_, i) =>
-      box(0.9, (back.y / 4) * (i + 1), 0.3, "#e9dcc3", {
+      box(0.9, (back.y / 4) * (i + 1), 0.3, "#f7e9d0", {
         pos: [front.x0 - 0.6, ((back.y / 4) * (i + 1)) / 2, cliffFront + 1.05 - i * 0.3],
       }),
     ),
@@ -444,8 +450,8 @@ function groundGeo() {
 
 /** 街灯（夜に 光る）。 */
 const lampPostGeo = merge([
-  cyl(0.04, 1.1, "#5a4a3e", { pos: [0, 0.55, 0] }, 6),
-  box(0.2, 0.04, 0.2, "#5a4a3e", { pos: [0, 1.12, 0] }),
+  cyl(0.04, 1.1, "#8a6a52", { pos: [0, 0.55, 0] }, 6),
+  box(0.2, 0.04, 0.2, "#8a6a52", { pos: [0, 1.12, 0] }),
 ]);
 const lampHeadGeo = new THREE.SphereGeometry(0.11, 10, 8);
 const lampDayMat = new THREE.MeshStandardMaterial({ color: "#fff6dc", roughness: 0.4 });

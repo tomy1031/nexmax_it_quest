@@ -90,19 +90,24 @@ export const YAKUSHO_BLOCKS: Rect[] = [
 ];
 
 // ── 色 ──
-const WALL = "#fbf7ee";
-const FLOOR = "#e8e2d6";
-const FLOOR_TILE = "#efeae0";
-const WOOD = "#d8b98c";
-const WOOD_DARK = "#b99064";
-const STEEL = "#c7cfd8";
-const DARK = "#3b4350";
+// 地の 色: クリーム（かべ・床の タイル）と 明るい 木（カウンター・台）。さし色: 若葉の みどり（いす・じゅうたん）と こい ティール（看板）。
+const WALL = "#fcf8ee";
+const FLOOR = "#ebe7da";
+const FLOOR_TILE = "#faf7ee";
+const WOOD = "#d9b98f";
+const WOOD_DARK = "#bc8968";
+const STEEL = "#e6e0d3";
+const DARK = "#6a5041";
+const SCREEN = "#5b4a6b";
 const PAPER = "#ffffff";
-export const NAVY = "#2f5d8a";
-export const TEAL = "#2c8a86";
+/** 看板の 見出しの 地の 色（こい ティールに 白い 字。名前は 前の 紺の まま）。 */
+export const NAVY = "#1f6967";
+/** 窓口の グループの 色（住民＝みどり・保険＝だいだい・税＝むらさき。看板・案内板・呼び出しで 同じ 色）。 */
+export const TEAL = "#2f8f5b";
 export const ORANGE = "#c46a2a";
 export const PURPLE = "#7a5bc7";
-const SEAT = "#4f86c6";
+const SEAT = "#7cc29a";
+const CREAM = "#fffdf6";
 
 // ── カウンター ──
 function counters(): THREE.BufferGeometry[] {
@@ -118,15 +123,15 @@ function counters(): THREE.BufferGeometry[] {
   const edges = [-6.6, -4.6, -2.6, -0.6, 2.4, 4.4, 6.6];
   for (const x of edges)
     parts.push(
-      box(0.04, 0.55, 0.6, "#dfeaf2", { pos: [x, COUNTER_Y + 0.27, COUNTER_Z] }),
+      box(0.04, 0.55, 0.6, "#e2f0e4", { pos: [x, COUNTER_Y + 0.27, COUNTER_Z] }),
       box(0.06, 0.03, 0.62, STEEL, { pos: [x, COUNTER_Y + 0.56, COUNTER_Z] }),
     );
   WINDOW_X.forEach((x, i) => {
     // 窓口の 人の パソコンの 画面（おくを 向く。人の 左に 置き、横から 見ても 顔を かくさない）・小さい ベル・書類の トレー
     parts.push(
-      box(0.46, 0.3, 0.03, "#2a2d33", { pos: [x - 0.6, COUNTER_Y + 0.3, COUNTER_Z - 0.2] }),
+      box(0.46, 0.3, 0.03, SCREEN, { pos: [x - 0.6, COUNTER_Y + 0.3, COUNTER_Z - 0.2] }),
       cyl(0.02, 0.15, DARK, { pos: [x - 0.6, COUNTER_Y + 0.08, COUNTER_Z - 0.23] }),
-      box(0.36, 0.025, 0.26, "#e9edf1", { pos: [x - 0.35, COUNTER_Y + 0.012, COUNTER_Z + 0.12] }),
+      box(0.36, 0.025, 0.26, "#f4ecdc", { pos: [x - 0.35, COUNTER_Y + 0.012, COUNTER_Z + 0.12] }),
       cyl(0.035, 0.04, "#d9b44a", { pos: [x + 0.62, COUNTER_Y + 0.02, COUNTER_Z + 0.22] }, 10),
     );
     // 窓口の 番号の 札を 下げる 金具
@@ -152,11 +157,11 @@ function backOffice(): THREE.BufferGeometry[] {
   // おくの かべの たな（ファイルが ならぶ）
   for (let i = 0; i < 6; i += 1) {
     const x = -6 + i * 2.4;
-    parts.push(block(1.8, 1.7, 0.4, "#eef0f2", { pos: [x, 0, -4.75] }));
+    parts.push(block(1.8, 1.7, 0.4, "#f1e7d3", { pos: [x, 0, -4.75] }));
     for (let r = 0; r < 3; r += 1)
       for (let k = 0; k < 12; k += 1)
         parts.push(
-          box(0.09, 0.32, 0.3, ["#3f8fd8", "#e2e2d6", "#2f9a5e", "#d9b44a"][(i + r + k) % 4]!, {
+          box(0.09, 0.32, 0.3, ["#9fd6f2", "#f6ecd6", "#8fcf9b", "#f2c96a"][(i + r + k) % 4]!, {
             pos: [x - 0.8 + k * 0.145, 0.3 + r * 0.55, -4.68],
           }),
         );
@@ -168,11 +173,11 @@ function backOffice(): THREE.BufferGeometry[] {
 export function hakkenGeometry(): THREE.BufferGeometry {
   const [x, , z] = HAKKEN_POS;
   return merge([
-    block(0.52, 1.05, 0.4, "#f3f5f7", { pos: [x, 0, z] }),
+    block(0.52, 1.05, 0.4, "#f8f1e4", { pos: [x, 0, z] }),
     block(0.56, 0.06, 0.44, NAVY, { pos: [x, 0, z] }),
     // 画面の まわり（ななめ）
-    box(0.5, 0.36, 0.06, "#2a2d33", { pos: [x, 1.2, z + 0.05], rot: [-0.35, 0, 0] }),
-    block(0.52, 0.12, 0.3, "#f3f5f7", { pos: [x, 1.02, z] }),
+    box(0.5, 0.36, 0.06, SCREEN, { pos: [x, 1.2, z + 0.05], rot: [-0.35, 0, 0] }),
+    block(0.52, 0.12, 0.3, "#f8f1e4", { pos: [x, 1.02, z] }),
     // 番号札が 出る 口
     box(0.2, 0.03, 0.02, DARK, { pos: [x, 0.86, z + 0.205] }),
     box(0.3, 0.04, 0.04, NAVY, { pos: [x, 0.95, z + 0.2] }),
@@ -186,7 +191,8 @@ export function hakkenGeometry(): THREE.BufferGeometry {
 function annaiStand(): THREE.BufferGeometry[] {
   const [x, , z] = ANNAI_POS;
   return [
-    box(1.34, 1.24, 0.05, NAVY, { pos: [x, 1.32, z - 0.03] }),
+    // 案内板の うらの 板と わく（ミルクティー色）
+    box(1.34, 1.24, 0.05, "#c7a77c", { pos: [x, 1.32, z - 0.03] }),
     cyl(0.025, 0.72, STEEL, { pos: [x - 0.5, 0.36, z - 0.03] }),
     cyl(0.025, 0.72, STEEL, { pos: [x + 0.5, 0.36, z - 0.03] }),
     box(1.2, 0.04, 0.4, STEEL, { pos: [x, 0.02, z - 0.03] }),
@@ -256,12 +262,12 @@ function reception(): THREE.BufferGeometry[] {
 function front(): THREE.BufferGeometry[] {
   const z = FRONT_Z - 0.05;
   const parts: THREE.BufferGeometry[] = [
-    box(ROOM_W, 0.6, 0.2, WALL, { pos: [0, 2.9, FRONT_Z + 0.1] }),
     box(ROOM_W, 0.08, 0.09, STEEL, { pos: [0, 2.6, z] }),
-    box(ROOM_W - 2.2, 0.3, 0.06, "#ece6da", { pos: [-1.1, 0.15, z] }),
-    box(1.86, 0.12, 0.12, "#aab3bd", { pos: [DOOR_X, 2.27, z - 0.02] }),
+    box(ROOM_W - 2.2, 0.3, 0.06, "#f1e7d3", { pos: [-1.1, 0.15, z] }),
+    box(1.86, 0.12, 0.12, "#cbbca6", { pos: [DOOR_X, 2.27, z - 0.02] }),
     // 入口の マット
-    box(1.8, 0.012, 1.0, "#6f7f8a", { pos: [DOOR_X, 0.006, 4.35] }),
+    box(1.8, 0.012, 1.0, "#5fae7c", { pos: [DOOR_X, 0.006, 4.35] }),
+    box(1.6, 0.014, 0.8, "#a9dba6", { pos: [DOOR_X, 0.007, 4.35] }),
   ];
   for (const x of [-6.97, -4.6, -2.2, 0.2, 2.6, DOOR_X - 0.95, DOOR_X + 0.95, 6.97])
     parts.push(box(0.07, 2.6, 0.08, STEEL, { pos: [x, 1.3, z] }));
@@ -273,15 +279,15 @@ function wallThings(): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [];
   // 右の かべの ポスター（-x を 向く）
   for (const [z, bg, ac] of [
-    [-0.8, "#fff2c2", TEAL],
-    [0.4, "#e3f0fb", NAVY],
-    [1.6, "#fde3ea", ORANGE],
+    [-0.8, "#fff2c2", "#8fcf9b"],
+    [0.4, "#e3f0fb", "#62b3a4"],
+    [1.6, "#fde3ea", "#f2b35c"],
   ] as const)
     parts.push(...put(poster(0.6, 0.84, bg, ac), [6.97, 1.55, z], -Math.PI / 2));
   // 左の かべの 上の ポスター（+x を 向く。台の 上は あける）
   for (const [z, bg, ac] of [
-    [-1.6, "#eef8ea", TEAL],
-    [-0.6, "#fff2c2", PURPLE],
+    [-1.6, "#e4f3df", "#8fcf9b"],
+    [-0.6, "#fff2c2", "#b9a3e0"],
   ] as const)
     parts.push(...put(poster(0.6, 0.84, bg, ac), [-6.97, 1.6, z], Math.PI / 2));
   return parts;
@@ -291,15 +297,14 @@ function wallThings(): THREE.BufferGeometry[] {
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0] }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0] }),
-    box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -5.1] }),
-    box(0.2, WALL_H, ROOM_D, WALL, { pos: [-7.1, WALL_H / 2, 0] }),
-    box(0.2, WALL_H, ROOM_D, WALL, { pos: [7.1, WALL_H / 2, 0] }),
     // かべの 下の 木の 帯
     box(0.02, 0.12, ROOM_D, WOOD_DARK, { pos: [-6.99, 0.06, 0] }),
     box(0.02, 0.12, ROOM_D, WOOD_DARK, { pos: [6.99, 0.06, 0] }),
     // 窓口の 前の 床の 色の 帯（ここで 待つ）
-    box(ROOM_W - 0.4, 0.004, 0.5, "#d6e4ef", { pos: [0, 0.003, COUNTER_FRONT_Z + 0.35] }),
+    box(ROOM_W - 0.4, 0.004, 0.5, "#dcf0d9", { pos: [0, 0.003, COUNTER_FRONT_Z + 0.35] }),
+    // 長いすの 下の じゅうたん（若葉色。当たらない 飾り）
+    box(8.0, 0.006, 4.0, "#a3d4a4", { pos: [-1.5, 0.004, 0.9] }),
+    box(7.6, 0.007, 3.6, "#d3ecca", { pos: [-1.5, 0.005, 0.9] }),
   ];
   for (let x = 0; x < ROOM_W; x += 1)
     for (let z = 0; z < ROOM_D; z += 1)
@@ -329,6 +334,21 @@ export function roomGeometry(): THREE.BufferGeometry {
   return merge(parts);
 }
 
+/**
+ * 天井と 外の かべ（別の 形に する）。場面で、かげを 落とさない・受けない Mesh に して 出す
+ * （わけは konbini-parts.ts の shellGeometry に 書いた）。
+ */
+export function shellGeometry(): THREE.BufferGeometry {
+  return merge([
+    box(ROOM_W, 0.1, ROOM_D, CREAM, { pos: [0, WALL_H + 0.05, 0] }),
+    box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -5.1] }),
+    box(0.2, WALL_H, ROOM_D, WALL, { pos: [-7.1, WALL_H / 2, 0] }),
+    box(0.2, WALL_H, ROOM_D, WALL, { pos: [7.1, WALL_H / 2, 0] }),
+    // 窓の 上の かべ
+    box(ROOM_W, 0.6, 0.2, WALL, { pos: [0, 2.9, FRONT_Z + 0.1] }),
+  ]);
+}
+
 /** 光る 部品（天井の 明かり）。 */
 export function lightGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
@@ -341,7 +361,7 @@ export function lightGeometry(): THREE.BufferGeometry {
 /** 在留カード（立てる 台つき。カードの 前は +z）。 */
 export function cardStandGeometry(w: number, h: number): THREE.BufferGeometry {
   return merge([
-    box(w + 0.04, 0.015, 0.12, "#dfe7ee", { pos: [0, 0.0075, 0.01] }),
-    box(w + 0.02, h + 0.02, 0.006, "#e9eef3", { pos: [0, h / 2 + 0.01, -0.01] }),
+    box(w + 0.04, 0.015, 0.12, "#eadfc9", { pos: [0, 0.0075, 0.01] }),
+    box(w + 0.02, h + 0.02, 0.006, "#f4ecdc", { pos: [0, h / 2 + 0.01, -0.01] }),
   ]);
 }

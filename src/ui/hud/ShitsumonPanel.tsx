@@ -20,12 +20,20 @@ import { t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
 import { Avatar } from "@/ui/hud/NMChat";
 import { RubyText } from "@/ui/RubyText";
+import { VerdictPill } from "@/ui/hud/GitHubParts";
+import { GH_FRAME } from "@/ui/hud/github-style";
 
 const MARK: Record<ShitsumonStatus, string> = { ok: "○", partial: "△", missing: "✕" };
 const MARK_COLOR: Record<ShitsumonStatus, string> = {
-  ok: "text-[#1f7a4d]",
-  partial: "text-[#8a5a00]",
-  missing: "text-[#b03a2e]",
+  ok: "text-leaf-deep",
+  partial: "text-amber-deep",
+  missing: "text-coral-deep",
+};
+/** ○△✕ の 丸（色＋記号）。 */
+const MARK_CLASS: Record<ShitsumonStatus, string> = {
+  ok: "mark-ok",
+  partial: "mark-partial",
+  missing: "mark-ng",
 };
 /** ターミナルの 行が 1行ずつ 出る 間（ms）。 */
 const LINE_MS = 70;
@@ -65,24 +73,26 @@ function Frame({
 }) {
   return (
     <div
-      className="pop flex h-[min(96vh,720px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className={`${GH_FRAME} h-[min(96vh,720px)] w-full max-w-6xl`}
       data-testid="shitsumon"
       data-phase={phase}
     >
-      <header className="flex items-center gap-3 bg-[#235d6e] px-4 py-2 text-white sm:pr-36">
+      <header className="panel-header py-2 sm:pr-36">
         <span aria-hidden className="text-2xl">
           💬
         </span>
         <span className="text-lg font-extrabold">
           <RubyText text={task.title} />
         </span>
-        <span className="font-mono text-sm font-bold text-white">{task.repo}</span>
+        <span className="rounded-full bg-white/20 px-2.5 font-mono text-base font-bold text-white">
+          {task.repo}
+        </span>
         <span className="font-bold">
           <RubyText text={ask} />
         </span>
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">{children}</div>
-      <footer className="flex min-h-[4.5rem] items-center justify-end gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5">
+      <footer className="border-line bg-paper-2 flex min-h-[4.5rem] items-center justify-end gap-3 border-t-2 px-4 py-1.5">
         {footer}
       </footer>
     </div>
@@ -112,27 +122,27 @@ function Terminal({
   }, [lines.length]);
   return (
     <section
-      className="flex min-h-0 flex-1 flex-col border-r border-[#0d1117] bg-[#161b22] text-white"
+      className="border-line bg-cocoa-deep flex min-h-0 flex-1 flex-col border-r-2 text-white"
       data-testid="shitsumon-terminal"
     >
-      <p className="flex items-center gap-1.5 bg-[#0d1117] px-3 py-1.5 text-sm font-bold text-white">
-        <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-        <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-        <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+      <p className="bg-cocoa-btn flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold text-white">
+        <span className="bg-coral-btn h-3 w-3 rounded-full" />
+        <span className="bg-sun h-3 w-3 rounded-full" />
+        <span className="bg-leaf-btn h-3 w-3 rounded-full" />
         <span className="ml-2 font-mono">zsh — ~/work/{repo}</span>
       </p>
       <div
         ref={box}
-        className="min-h-0 flex-1 overflow-y-auto px-3 py-2 font-mono text-[15px] leading-relaxed"
+        className="soft-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2 font-mono text-[15px] leading-relaxed"
       >
         {lines.map((l, i) => (
           <div
             key={i}
             className={`flex items-start gap-2 break-words whitespace-pre-wrap ${
               l.kind === "error"
-                ? "rounded bg-[#5c1f24] px-1.5 py-0.5"
+                ? "bg-coral-deep rounded-lg px-1.5 py-0.5"
                 : l.kind === "ok"
-                  ? "rounded bg-[#1f5c3a] px-1.5"
+                  ? "bg-leaf-deep rounded-lg px-1.5"
                   : ""
             }`}
             data-kind={l.kind}
@@ -146,7 +156,7 @@ function Terminal({
             {onCopy && l.kind === "error" && (
               <button
                 type="button"
-                className="shrink-0 rounded-md border border-white/70 bg-[#0d1117] px-2 py-0.5 font-sans text-sm font-extrabold text-white hover:bg-[#30363d]"
+                className="btn btn-amber min-h-11 shrink-0 px-3 py-0.5 font-sans text-sm"
                 onClick={() => onCopy(l.text)}
                 data-testid="shitsumon-copy"
               >
@@ -175,16 +185,16 @@ function CommandRow({
   wrong?: Set<number>;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-[#30363d] bg-[#0d1117] px-3 py-2">
+    <div className="border-cocoa-btn bg-cocoa-deep flex flex-wrap items-center gap-2 border-t px-3 py-2">
       <span className="font-mono font-bold text-white">$</span>
       {cmds.map((c, i) => (
         <button
           key={c}
           type="button"
-          className={`rounded-lg border-2 px-3 py-1.5 font-mono text-[15px] font-bold text-white disabled:opacity-60 ${
+          className={`min-h-11 rounded-xl border-2 px-3 py-1.5 font-mono text-[15px] font-bold text-white transition disabled:opacity-60 ${
             wrong?.has(i)
-              ? "border-[#b03a2e] bg-[#3d1d20]"
-              : "border-[#58a6ff] bg-[#1f3b5c] hover:bg-[#2a4f7a]"
+              ? "border-coral-btn bg-coral-deep"
+              : "bg-teal-btn border-white/60 hover:brightness-110"
           }`}
           disabled={disabled}
           onClick={() => onRun(c, i)}
@@ -293,15 +303,23 @@ function TermStep({
         <>
           <div className="min-w-0 flex-1 font-extrabold" data-testid="shitsumon-hint">
             {phase === "done" ? (
-              <p className={step === "setup" ? "text-[#1f7a4d]" : "text-[#b03a2e]"}>
-                <RubyText text={step === "setup" ? t("shitsumon.ready") : t("shitsumon.error2")} />
+              <p className="text-lg leading-[1.9]">
+                <VerdictPill ok={step === "setup"}>
+                  <RubyText
+                    text={step === "setup" ? t("shitsumon.ready") : t("shitsumon.error2")}
+                  />
+                </VerdictPill>
               </p>
             ) : (
               hint && (
-                <p data-ok={String(hint.ok)} data-testid="shitsumon-verdict">
-                  <span className={hint.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}>
+                <p
+                  className="text-lg leading-[1.9]"
+                  data-ok={String(hint.ok)}
+                  data-testid="shitsumon-verdict"
+                >
+                  <VerdictPill ok={hint.ok}>
                     <RubyText text={hint.ok ? t("shitsumon.cmdOk") : t("shitsumon.cmdWrong")} />
-                  </span>{" "}
+                  </VerdictPill>{" "}
                   {!hint.ok && <GlossText text={hint.text} />}
                 </p>
               )
@@ -310,7 +328,7 @@ function TermStep({
           {phase === "done" && (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-[52px] px-7 text-xl"
               onClick={onDone}
               data-testid="shitsumon-next"
             >
@@ -350,7 +368,7 @@ function ChatLine({ text }: { text: string }) {
         i % 2 === 1 ? (
           <code
             key={i}
-            className="mx-0.5 rounded-md bg-[#1f2328] px-2 py-0.5 font-mono text-base font-bold text-white"
+            className="bg-cocoa-deep mx-0.5 rounded-md px-2 py-0.5 font-mono text-base font-bold text-white"
           >
             {p}
           </code>
@@ -383,7 +401,7 @@ function Msg({
           <span className="font-extrabold">
             <RubyText text={name} />
           </span>
-          <span className="text-cocoa/70 text-xs font-bold">{time}</span>
+          <span className="text-cocoa/70 text-sm font-bold">{time}</span>
         </p>
         {children}
       </div>
@@ -404,7 +422,7 @@ function QuestionBody({ task, texts }: { task: ShitsumonTask; texts: Record<stri
           return (
             <div key={f.id}>
               {before?.trim() && <ChatLine text={before.trim()} />}
-              <pre className="my-1 rounded-lg bg-[#1f2328] px-3 py-2 font-mono text-sm font-bold whitespace-pre-wrap text-white">
+              <pre className="bg-cocoa-deep my-1 rounded-lg px-3 py-2 font-mono text-sm font-bold whitespace-pre-wrap text-white">
                 {err}
               </pre>
               {after?.trim() && <ChatLine text={after.trim()} />}
@@ -446,12 +464,12 @@ function ChatPane({
     if (el) el.scrollTop = el.scrollHeight;
   }, [showQuestion, showReply, showThanks, showThanksReply, upto]);
   return (
-    <section className="flex min-h-0 flex-col bg-[#fffdf7]" data-testid="shitsumon-chat">
-      <header className="flex items-center gap-2 border-b-2 border-[#efe2c6] bg-[#fff9ec] px-4 py-2">
+    <section className="bg-paper flex min-h-0 flex-col" data-testid="shitsumon-chat">
+      <header className="border-line bg-paper-2 flex items-center gap-2 border-b-2 px-4 py-2">
         <span className="font-extrabold">
           @ <RubyText text={hendy} />
         </span>
-        <span className="h-2.5 w-2.5 rounded-full bg-[#1f9b6c]" aria-hidden />
+        <span className="bg-leaf-btn h-2.5 w-2.5 rounded-full" aria-hidden />
         <span className="text-cocoa text-sm font-bold">
           <RubyText text={t("shitsumon.online")} />
         </span>
@@ -594,15 +612,15 @@ function WriteStep({
             {shown && result && (
               <div className="flex flex-col">
                 <p className="font-extrabold">
-                  <span
-                    className={`text-lg ${result.passed ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+                  <VerdictPill
+                    ok={result.passed}
                     data-testid="shitsumon-verdict"
                     data-ok={String(result.passed)}
                   >
                     <RubyText text={result.passed ? t("shitsumon.pass") : t("shitsumon.fail")} />
-                  </span>{" "}
+                  </VerdictPill>{" "}
                   <span
-                    className="text-sm font-bold text-[#57606a]"
+                    className="text-cocoa text-sm font-bold"
                     data-testid="shitsumon-source"
                     data-source={result.source}
                   >
@@ -610,7 +628,7 @@ function WriteStep({
                   </span>
                 </p>
                 {fixText && (
-                  <p className="font-extrabold" data-testid="shitsumon-fix">
+                  <p className="text-lg leading-[1.9] font-extrabold" data-testid="shitsumon-fix">
                     <RubyText text={t("mail.fixLabel")} />
                     {"："}
                     <GlossText text={fixText} />
@@ -622,7 +640,7 @@ function WriteStep({
           {phase === "passed" ? (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-[52px] px-7 text-xl"
               disabled={!replyShown}
               onClick={onDone}
               data-testid="shitsumon-next"
@@ -632,7 +650,7 @@ function WriteStep({
           ) : (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-[52px] px-7 text-xl"
               disabled={!canCheck}
               onClick={() => void check()}
               data-testid="shitsumon-send"
@@ -653,28 +671,33 @@ function WriteStep({
         {/* よく ない 質問の 例（架空の 山田さん。名前の ある 社員には させない） */}
         {step === "ask" && (
           <section
-            className="shrink-0 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-3 py-2"
+            className="border-line bg-paper-2 shrink-0 border-t-2 px-3 py-2"
             data-testid="shitsumon-draft"
           >
-            <p className="mb-1 text-sm font-extrabold text-[#57606a]">
+            <p className="text-cocoa mb-1 text-base leading-[1.9] font-extrabold">
               <RubyText text={t("shitsumon.example")} />
             </p>
             <div className="flex items-start gap-2">
-              <span className="shrink-0 rounded-full bg-[#6e7781] px-2 py-0.5 text-xs font-extrabold text-white">
+              <span className="bg-cocoa-btn shrink-0 rounded-full px-2 py-0.5 text-sm font-extrabold text-white">
                 <RubyText text={task.ask.draft.who} />
               </span>
-              <span className="rounded-2xl rounded-tl-sm bg-white px-3 py-0.5 text-lg leading-[2] font-bold">
+              <span className="bg-paper rounded-2xl rounded-tl-sm px-3 py-0.5 text-lg leading-[2] font-bold">
                 <GlossText text={task.ask.draft.text} />
               </span>
-              <span className="shrink-0 rounded-full bg-[#235d6e] px-2 py-0.5 text-xs font-extrabold text-white">
+              <span className="bg-teal-btn shrink-0 rounded-full px-2 py-0.5 text-sm font-extrabold text-white">
                 <RubyText text={t("speaker.hendy")} />
               </span>
-              <span className="rounded-2xl rounded-tl-sm bg-[#e6f2ec] px-3 py-0.5 text-lg leading-[2] font-bold">
+              <span className="bg-leaf-soft rounded-2xl rounded-tl-sm px-3 py-0.5 text-lg leading-[2] font-bold">
                 <GlossText text={task.ask.draft.reply} />
               </span>
             </div>
-            <p className="text-sm font-extrabold text-[#b03a2e]">
-              <RubyText text={task.ask.draft.note} />
+            <p className="text-coral-deep mt-1 flex items-center gap-1.5 text-base leading-[1.9] font-extrabold">
+              <span aria-hidden className="mark-ng text-sm">
+                ✕
+              </span>
+              <span>
+                <RubyText text={task.ask.draft.note} />
+              </span>
             </p>
           </section>
         )}
@@ -683,7 +706,7 @@ function WriteStep({
       <ChatPane task={task} upto={step} sent={phase === "passed"} replyShown={replyShown}>
         {phase !== "passed" && (
           <div
-            className="max-h-[62%] shrink-0 overflow-y-auto border-t-2 border-[#efe2c6] bg-white px-3 py-2"
+            className="soft-scroll border-line bg-paper max-h-[62%] shrink-0 overflow-y-auto border-t-2 px-3 py-2"
             data-testid="shitsumon-compose"
           >
             {fields.map((f) => {
@@ -693,15 +716,15 @@ function WriteStep({
               return (
                 <div
                   key={f.id}
-                  className="flex items-start gap-2 border-b border-dashed border-[#e6d4b3] py-1"
+                  className="border-line flex items-start gap-2 border-b border-dashed py-1"
                 >
-                  <span className="w-[6.5rem] shrink-0 pt-1.5 text-sm font-extrabold text-[#235d6e]">
+                  <span className="text-teal-deep w-[6.5rem] shrink-0 pt-1.5 text-sm font-extrabold">
                     <GlossText text={f.label} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="flex items-start gap-1">
                       <Input
-                        className="input w-full !bg-white !py-1"
+                        className="input w-full !py-1"
                         maxLength={SHITSUMON_FIELD_MAX}
                         rows={f.multiline ? 2 : undefined}
                         value={texts[f.id] ?? ""}
@@ -720,7 +743,7 @@ function WriteStep({
                         </button>
                       )}
                     </span>
-                    <span className="text-sm leading-[1.9] font-bold text-[#57606a]">
+                    <span className="text-cocoa text-sm leading-[1.9] font-bold">
                       <RubyText text={t("mail.frame")} />
                       {"："}
                       <RubyText text={f.frame} />
@@ -731,7 +754,11 @@ function WriteStep({
                     data-testid={`shitsumon-item-${f.id}`}
                     data-status={status ?? ""}
                   >
-                    {status && <span className="text-2xl">{MARK[status]}</span>}
+                    {status && (
+                      <span className={`${MARK_CLASS[status]} stamp text-base`}>
+                        {MARK[status]}
+                      </span>
+                    )}
                   </span>
                 </div>
               );

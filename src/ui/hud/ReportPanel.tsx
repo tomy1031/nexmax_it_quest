@@ -116,42 +116,51 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
 
   return (
     <div
-      className="text-ink flex h-[min(72vh,560px)] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl"
+      className="glass-light pop text-ink flex h-[min(78vh,580px)] w-full max-w-2xl flex-col overflow-hidden rounded-[28px]"
       data-testid="report"
     >
-      <header className="flex items-center gap-3 bg-[#235d6e] px-4 py-3 text-white">
+      <header className="bg-teal-btn border-teal-deep flex items-center gap-3 border-b-2 px-5 py-3 text-white">
         <Avatar who="hendy" />
         <span className="text-lg font-extrabold">
           <RubyText text={t("speaker.hendy")} />
         </span>
       </header>
-      <div className="flex-1 overflow-y-auto px-4 py-3">
-        <div className="cream-box mb-3 rounded-2xl p-3.5">
-          <p className="text-lg font-extrabold">
+      <div className="soft-scroll flex-1 overflow-y-auto px-5 py-4">
+        <div className="cream-box mb-4 rounded-[20px] p-4">
+          <p className="text-xl font-extrabold">
             <RubyText text={t("report.title")} />
           </p>
-          <p className="font-bold">
+          <p className="mt-1 text-lg leading-[1.9] font-bold">
             <RubyText text={t(tx.help)} />
           </p>
           {delay && !hint ? (
             <button
               type="button"
-              className="btn btn-sub mt-1 text-sm"
+              className="btn btn-amber mt-2 min-h-11 text-base"
               onClick={() => setHint(true)}
               data-testid="report-hint"
             >
               <RubyText text={t("report.delayHint")} />
             </button>
           ) : (
-            <p className="text-cocoa font-bold" data-testid="report-example">
+            <p
+              className="bg-amber-soft text-amber-deep mt-2 rounded-2xl px-3 py-1.5 text-base leading-[1.9] font-extrabold"
+              data-testid="report-example"
+            >
               <RubyText text={t(tx.example)} />
             </p>
           )}
         </div>
         {sent && (
           <>
+            <div className="mb-1 flex justify-end">
+              <span className="pill pill-leaf stamp text-sm">
+                <span aria-hidden>✓</span>
+                <RubyText text={t("mail.sent")} />
+              </span>
+            </div>
             <div className="mb-3 flex justify-end">
-              <p className="text-ink max-w-[80%] rounded-2xl rounded-br-sm border border-[#a8e2c4] bg-[#dff7ea] px-4 py-2 text-lg font-bold">
+              <p className="bg-leaf-soft text-ink border-leaf-btn/30 max-w-[80%] rounded-2xl rounded-br-sm border-2 px-4 py-2 text-lg font-bold">
                 {sent}
               </p>
             </div>
@@ -166,21 +175,11 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
           </>
         )}
       </div>
-      <footer className="flex flex-col gap-2 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
-        {error && (
-          <p className="font-extrabold text-[#c43a4b]" data-testid="report-error">
-            <RubyText text={t(tx.short ?? "report.short")} />
-          </p>
-        )}
-        {delayError && (
-          <p className="font-extrabold text-[#c43a4b]" data-testid="report-error">
-            <RubyText text={t(DELAY_ERROR[delayError])} />
-          </p>
-        )}
+      <footer className="bg-paper-2 border-line flex flex-col gap-1.5 border-t-2 px-5 py-3">
         {sent ? (
           <button
             type="button"
-            className="btn btn-primary self-end"
+            className="btn btn-primary min-h-[52px] self-end px-7 text-lg"
             onClick={onDone}
             data-testid="report-close"
           >
@@ -189,7 +188,7 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
         ) : (
           <div className="flex gap-2">
             <input
-              className="input flex-1"
+              className={`input min-h-[52px] flex-1 text-lg ${error || delayError ? "!border-coral-btn" : ""}`}
               value={text}
               placeholder={t("chat.inputPlaceholder")}
               onChange={(e) => {
@@ -202,13 +201,29 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
             />
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-[52px] px-6 text-lg"
               onClick={send}
               data-testid="report-send"
             >
               <RubyText text={t("chat.send")} />
             </button>
           </div>
+        )}
+        {error && (
+          <p
+            className="fade-in text-coral-deep text-base leading-[1.9] font-extrabold"
+            data-testid="report-error"
+          >
+            <RubyText text={t(tx.short ?? "report.short")} />
+          </p>
+        )}
+        {delayError && (
+          <p
+            className="fade-in text-coral-deep text-base leading-[1.9] font-extrabold"
+            data-testid="report-error"
+          >
+            <RubyText text={t(DELAY_ERROR[delayError])} />
+          </p>
         )}
       </footer>
     </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { BASE_URL } from "@/lib/env";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
@@ -39,6 +40,70 @@ type View =
   | "avatar"
   | "certs";
 
+/** 左の 列の 項目（アイコンの 丸の 色は、項目ごとの さし色）。 */
+const ITEMS: readonly {
+  view: Exclude<View, "list">;
+  label: UiKey;
+  tone: string;
+  icon: React.ReactNode;
+  testid?: string;
+}[] = [
+  {
+    view: "nmchat",
+    label: "menu.nmchat",
+    tone: "bg-teal-btn",
+    icon: <IconChat className="h-5 w-5" />,
+  },
+  {
+    view: "routemap",
+    label: "menu.routemap",
+    tone: "bg-sky-btn",
+    icon: <IconMap className="h-5 w-5" />,
+  },
+  {
+    view: "memo",
+    label: "menu.memo",
+    tone: "bg-amber-btn",
+    icon: <IconMemo className="h-5 w-5" />,
+  },
+  {
+    view: "items",
+    label: "menu.items",
+    tone: "bg-leaf-btn",
+    icon: <IconBag className="h-5 w-5" />,
+  },
+  {
+    view: "tips",
+    label: "menu.tips",
+    tone: "bg-coral-btn",
+    icon: <IconBulb className="h-5 w-5" />,
+    testid: "menu-tips",
+  },
+  {
+    view: "words",
+    label: "menu.words",
+    tone: "bg-grape-btn",
+    icon: <IconBook className="h-5 w-5" />,
+    testid: "menu-words",
+  },
+  { view: "foods", label: "menu.foods", tone: "bg-paper-3", icon: "🍱", testid: "menu-foods" },
+  { view: "certs", label: "certShelf.title", tone: "bg-paper-3", icon: "📜", testid: "menu-certs" },
+  {
+    view: "avatar",
+    label: "menu.avatar",
+    tone: "bg-cocoa-btn",
+    icon: <IconShirt className="h-5 w-5" />,
+  },
+];
+
+/**
+ * 中に 入れる 部品（NMChat・豆知識の カード・着がえ）は、それぞれ 自分の カードの わくを 持って いる。
+ * メニューの カードの 中で 二重の わくに 見えない ように、ここで かげを 消し、高さを メニューの 中身に 合わせる。
+ */
+const FLAT_CHILD = "[&>*]:max-h-full [&>*]:shadow-none [&>*]:[animation:none]";
+const BARE_CHILD =
+  "[&>*]:h-full [&>*]:max-h-full [&>*]:max-w-none [&>*]:rounded-none [&>*]:border-0 [&>*]:bg-transparent [&>*]:bg-none [&>*]:p-0 [&>*]:shadow-none [&>*]:[animation:none]";
+
 /** いつでも開けるメニュー（企画メモ「メニューから NMChat・路線図をいつでも確認可能に」）。 */
 export function Menu({ onClose }: { onClose: () => void }) {
   const [view, setView] = useState<View>("list");
@@ -51,10 +116,13 @@ export function Menu({ onClose }: { onClose: () => void }) {
   const [settings, setSettings] = useState(false);
 
   const back = () => (view === "list" ? onClose() : setView("list"));
+  // 着がえは 広い 場所が 要る ので、左の 列と 下の 帯を しまう
+  const wide = view === "avatar";
+  const now = ITEMS.find((i) => i.view === view);
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-30 grid place-items-center bg-[#3b2c23]/45 p-3"
+      className="scrim fade-in pointer-events-auto absolute inset-0 z-30 grid place-items-center p-3"
       data-testid="menu"
     >
       {/* 設定は、ページを移らず上に重ねて開く（閉じたら同じ場面にもどる） */}
@@ -63,16 +131,24 @@ export function Menu({ onClose }: { onClose: () => void }) {
           <SettingsScreen onClose={() => setSettings(false)} />
         </div>
       )}
-      <div
-        className={`glass pop text-ink flex max-h-full w-full flex-col gap-4 overflow-hidden rounded-[28px] p-5 ${view === "avatar" ? "max-w-6xl" : "max-w-4xl"}`}
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-extrabold">
+      <div className="glass-light pop text-ink flex h-[min(100%,700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[28px]">
+        <div className="panel-header justify-between py-2">
+          <h2 className="flex min-w-0 items-center gap-2.5 text-2xl leading-[1.9] font-extrabold">
             <RubyText text={t("menu.title")} />
+            {now && (
+              <>
+                <span aria-hidden className="text-white/70">
+                  ›
+                </span>
+                <span className="truncate text-xl">
+                  <RubyText text={t(now.label)} />
+                </span>
+              </>
+            )}
           </h2>
           <button
             type="button"
-            className="btn btn-ghost px-3"
+            className="btn btn-sub min-h-11 px-4"
             onClick={back}
             data-testid="menu-close"
           >
@@ -81,200 +157,172 @@ export function Menu({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {view === "list" && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <Tile
-                icon={<IconChat className="h-8 w-8" />}
-                label={t("menu.nmchat")}
-                tone="bg-[#236b7e] border-[#1a5261] shadow-[0_4px_0_#15434f]"
-                onClick={() => setView("nmchat")}
-              />
-              <Tile
-                icon={<IconMap className="h-8 w-8" />}
-                label={t("menu.routemap")}
-                tone="bg-[#2178b8] border-[#185d90] shadow-[0_4px_0_#124a73]"
-                onClick={() => setView("routemap")}
-              />
-              <Tile
-                icon={<IconMemo className="h-8 w-8" />}
-                label={t("menu.memo")}
-                tone="bg-[#b87320] border-[#915a16] shadow-[0_4px_0_#744710]"
-                onClick={() => setView("memo")}
-              />
-              <Tile
-                icon={<IconBag className="h-8 w-8" />}
-                label={t("menu.items")}
-                tone="bg-[#1f9262] border-[#17724c] shadow-[0_4px_0_#11583a]"
-                onClick={() => setView("items")}
-              />
-              <Tile
-                icon={<IconBulb className="h-8 w-8" />}
-                label={t("menu.tips")}
-                tone="bg-[#d45568] border-[#aa3f50] shadow-[0_4px_0_#88303e]"
-                onClick={() => setView("tips")}
-                testid="menu-tips"
-              />
-              <Tile
-                icon={<IconBook className="h-8 w-8" />}
-                label={t("menu.words")}
-                tone="bg-[#7a5a1e] border-[#5e4515] shadow-[0_4px_0_#4a3610]"
-                onClick={() => setView("words")}
-                testid="menu-words"
-              />
-              <Tile
-                icon={
-                  <span className="text-3xl leading-none" aria-hidden>
-                    🍱
-                  </span>
-                }
-                label={t("menu.foods")}
-                tone="bg-[#c05a2b] border-[#974520] shadow-[0_4px_0_#773518]"
-                onClick={() => setView("foods")}
-                testid="menu-foods"
-              />
-              <Tile
-                icon={
-                  <span className="text-3xl leading-none" aria-hidden>
-                    📜
-                  </span>
-                }
-                label={t("certShelf.title")}
-                tone="bg-[#8a6510] border-[#6b4e0c] shadow-[0_4px_0_#523b09]"
-                onClick={() => setView("certs")}
-                testid="menu-certs"
-              />
-              <Tile
-                icon={<IconShirt className="h-8 w-8" />}
-                label={t("menu.avatar")}
-                tone="bg-[#b55285] border-[#8f3d67] shadow-[0_4px_0_#702d4f]"
-                onClick={() => setView("avatar")}
-              />
-              <Tile
-                icon={<IconGear className="h-8 w-8" />}
-                label={t("menu.settings")}
-                tone="bg-[#665043] border-[#4d3b31] shadow-[0_4px_0_#3b2d25]"
-                onClick={() => setSettings(true)}
-              />
-              <Tile
-                icon={<IconExit className="h-8 w-8" />}
-                label={t("menu.quit")}
-                tone="bg-[#4e5d6c] border-[#3b4754] shadow-[0_4px_0_#2d3640]"
-                onClick={() => navigate("/stages")}
-                note={t("menu.quitNote")}
-              />
-            </div>
+        <div className="flex min-h-0 flex-1">
+          {/* 左: 項目の ボタン（選んだ 物は teal） */}
+          {!wide && (
+            <nav className="soft-scroll border-line bg-paper-2 flex w-60 shrink-0 flex-col gap-1.5 overflow-y-auto border-r-2 p-2.5">
+              {ITEMS.map((it) => {
+                const on = view === it.view;
+                return (
+                  <button
+                    key={it.view}
+                    type="button"
+                    aria-current={on ? "page" : undefined}
+                    className={`flex min-h-[52px] shrink-0 items-center gap-2.5 rounded-2xl border-2 px-2.5 text-left text-lg leading-[1.7] font-extrabold transition ${
+                      on
+                        ? "border-teal-deep bg-teal-btn text-white shadow-[0_3px_0_var(--color-teal-deep)]"
+                        : "card-btn rounded-2xl"
+                    }`}
+                    onClick={() => setView(it.view)}
+                    data-testid={it.testid}
+                  >
+                    <span
+                      aria-hidden
+                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-xl leading-none text-white ${on ? "bg-white/25" : it.tone}`}
+                    >
+                      {it.icon}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <RubyText text={t(it.label)} />
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
           )}
-          {view === "nmchat" && <NMChat mode="view" onDone={() => setView("list")} />}
-          {view === "routemap" && (
-            <div className="rounded-2xl border-2 border-[#e6d4b3] bg-white p-2">
-              <RouteMap />
-            </div>
-          )}
-          {view === "memo" && <MemoList />}
-          {view === "items" && (
-            <div className="flex flex-col gap-3">
-              {inventory.length === 0 && (
-                <p className="text-cocoa font-bold">
-                  <RubyText text={t("menu.empty")} />
-                </p>
-              )}
-              {inventory.includes("icoca-pass") && (
-                <div className="cream-box flex items-center gap-4 rounded-2xl p-4">
-                  <IcocaPassImage className="w-56 shrink-0 rounded-xl shadow-lg sm:w-72" />
-                  <div className="flex flex-col">
-                    <span className="text-lg font-extrabold">
-                      <RubyText text={t("item.icoca-pass")} />
-                    </span>
-                    <span className="text-cocoa font-bold">
-                      <RubyText text={t("item.icoca-pass.detail")} />
-                    </span>
-                    <span className="font-extrabold">
-                      <RubyText text={t("item.balance")} />: {balance.toLocaleString()}
-                      <RubyText text={t("tm.yen")} />
-                    </span>
-                  </div>
+
+          {/* 右: 中身（ここだけが たてに 動く） */}
+          <div
+            className={`min-h-0 min-w-0 flex-1 ${wide ? `overflow-hidden p-3 ${BARE_CHILD}` : `soft-scroll overflow-y-auto p-4 ${view === "nmchat" ? `${FLAT_CHILD} [&>*]:h-full` : ""}`}`}
+          >
+            {view === "list" && (
+              <div className="grid h-full place-items-center">
+                <div className="flex max-w-md flex-col items-center gap-3 text-center">
+                  <img
+                    src={`${BASE_URL}img/nexmax/guide.webp`}
+                    alt=""
+                    className="bob h-32 w-32 object-contain"
+                  />
+                  <p className="text-xl leading-[2.1] font-extrabold">
+                    <RubyText text={t("menu.pick")} />
+                  </p>
+                  <p className="cream-box text-cocoa rounded-2xl px-4 py-1.5 text-base leading-[2] font-bold">
+                    <RubyText text={t("menu.quitNote")} />
+                  </p>
                 </div>
-              )}
-            </div>
-          )}
-          {view === "tips" &&
-            (openWhy && whyById(openWhy) ? (
-              <div className="grid place-items-center">
-                <TipView
-                  tip={whyById(openWhy)!}
-                  label={t("why.label")}
-                  testid="why"
-                  onClose={() => setOpenWhy(null)}
-                />
               </div>
-            ) : openTip && TIPS[openTip] ? (
-              <div className="grid place-items-center">
-                <TipView tip={TIPS[openTip]} onClose={() => setOpenTip(null)} />
+            )}
+            {view === "nmchat" && <NMChat mode="view" onDone={() => setView("list")} />}
+            {view === "routemap" && (
+              <div className="border-line bg-paper rounded-2xl border-2 p-2">
+                <RouteMap />
               </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                <WhyShelf onOpen={setOpenWhy} />
-                {tipsSeen.length === 0 && (
-                  <p className="text-cocoa font-bold">
+            )}
+            {view === "memo" && <MemoList />}
+            {view === "items" && (
+              <div className="flex flex-col gap-3">
+                {inventory.length === 0 && (
+                  <p className="text-cocoa text-lg font-bold">
                     <RubyText text={t("menu.empty")} />
                   </p>
                 )}
-                {tipsSeen.map((id) =>
-                  TIPS[id] ? (
-                    <button
-                      key={id}
-                      type="button"
-                      className="btn btn-ghost justify-start text-left"
-                      onClick={() => setOpenTip(id)}
-                    >
-                      <IconBulb className="text-sun h-5 w-5 shrink-0" />
-                      <RubyText text={TIPS[id].title} />
-                    </button>
-                  ) : null,
+                {inventory.includes("icoca-pass") && (
+                  <div className="cream-box flex items-center gap-4 rounded-2xl p-4">
+                    <IcocaPassImage className="w-56 shrink-0 rounded-xl shadow-[0_6px_14px_rgb(var(--shadow-rgb)/0.22)] sm:w-72" />
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xl leading-[1.9] font-extrabold">
+                        <RubyText text={t("item.icoca-pass")} />
+                      </span>
+                      <span className="text-cocoa text-base leading-[1.9] font-bold">
+                        <RubyText text={t("item.icoca-pass.detail")} />
+                      </span>
+                      <span className="text-lg leading-[1.9] font-extrabold">
+                        <RubyText text={t("item.balance")} />: {balance.toLocaleString()}
+                        <RubyText text={t("tm.yen")} />
+                      </span>
+                    </div>
+                  </div>
                 )}
               </div>
-            ))}
-          {view === "words" && <WordBook />}
-          {view === "foods" && <FoodBook />}
-          {view === "certs" && <CertShelf />}
-          {view === "avatar" && <AvatarEditor mode="free" onDone={() => setView("list")} />}
+            )}
+            {view === "tips" &&
+              (openWhy && whyById(openWhy) ? (
+                <div className={`grid place-items-center ${FLAT_CHILD}`}>
+                  <TipView
+                    tip={whyById(openWhy)!}
+                    label={t("why.label")}
+                    testid="why"
+                    onClose={() => setOpenWhy(null)}
+                  />
+                </div>
+              ) : openTip && TIPS[openTip] ? (
+                <div className={`grid place-items-center ${FLAT_CHILD}`}>
+                  <TipView tip={TIPS[openTip]} onClose={() => setOpenTip(null)} />
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <WhyShelf onOpen={setOpenWhy} />
+                  {tipsSeen.length === 0 && (
+                    <p className="text-cocoa text-lg font-bold">
+                      <RubyText text={t("menu.empty")} />
+                    </p>
+                  )}
+                  {tipsSeen.map((id) =>
+                    TIPS[id] ? (
+                      <button
+                        key={id}
+                        type="button"
+                        className="btn btn-amber min-h-[52px] justify-start text-left leading-[1.8]"
+                        onClick={() => setOpenTip(id)}
+                      >
+                        <IconBulb className="h-5 w-5 shrink-0" />
+                        <RubyText text={TIPS[id].title} />
+                      </button>
+                    ) : null,
+                  )}
+                </div>
+              ))}
+            {view === "words" && <WordBook />}
+            {view === "foods" && <FoodBook />}
+            {view === "certs" && <CertShelf />}
+            {view === "avatar" && <AvatarEditor mode="free" onDone={() => setView("list")} />}
+          </div>
         </div>
+
+        {/* 下: 大事で ない ボタンは ココア。みどりは「つづける」だけ */}
+        {!wide && (
+          <div className="border-line bg-paper-2 flex flex-wrap items-center gap-2.5 border-t-2 px-3 py-2.5">
+            <button
+              type="button"
+              className="btn btn-sub min-h-[52px] px-4 text-lg"
+              onClick={() => setSettings(true)}
+            >
+              <IconGear className="h-5 w-5" />
+              <RubyText text={t("menu.settings")} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-sub min-h-[52px] px-4 text-lg"
+              onClick={() => navigate("/stages")}
+            >
+              <IconExit className="h-5 w-5" />
+              <RubyText text={t("menu.quit")} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary ml-auto min-h-[52px] px-8 text-xl"
+              onClick={onClose}
+              data-testid="menu-resume"
+            >
+              <RubyText text={t("menu.resume")} />
+              <span aria-hidden className="next-nudge">
+                ▶
+              </span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
-  );
-}
-
-function Tile({
-  icon,
-  label,
-  tone,
-  onClick,
-  note,
-  testid,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  tone: string;
-  onClick: () => void;
-  note?: string;
-  testid?: string;
-}) {
-  return (
-    <button
-      type="button"
-      className={`btn flex-col gap-2 rounded-[22px] border-2 py-5 text-lg text-white hover:brightness-105 ${tone}`}
-      onClick={onClick}
-      data-testid={testid}
-    >
-      {icon}
-      <RubyText text={label} />
-      {note && (
-        <span className="text-xs font-bold text-white/95">
-          <RubyText text={note} />
-        </span>
-      )}
-    </button>
   );
 }
 
@@ -283,7 +331,7 @@ function WhyShelf({ onOpen }: { onOpen: (id: string) => void }) {
   const found = useGame((s) => s.whys);
   return (
     <div
-      className="col-span-full flex flex-col gap-2 rounded-2xl border-2 border-[#d9c3f0] bg-[#f6eeff] p-3"
+      className="border-grape-btn/35 bg-grape-soft col-span-full flex flex-col gap-2 rounded-2xl border-2 p-3"
       data-testid="why-shelf"
       data-found={found.length}
     >
@@ -295,7 +343,7 @@ function WhyShelf({ onOpen }: { onOpen: (id: string) => void }) {
           <RubyText text={t("why.found", { n: found.length, all: WHYS.length })} />
         </span>
       </div>
-      <p className="text-cocoa text-sm font-bold">
+      <p className="text-cocoa text-base leading-[1.9] font-bold">
         <RubyText text={t("why.hint")} />
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -304,7 +352,7 @@ function WhyShelf({ onOpen }: { onOpen: (id: string) => void }) {
             <button
               key={w.id}
               type="button"
-              className="btn btn-ghost justify-start text-left"
+              className="btn min-h-[52px] justify-start text-left leading-[1.8] [--b-bot:var(--color-grape-btn)] [--b-edge:color-mix(in_srgb,var(--color-grape-deep),black_22%)] [--b-glow:90_60_140] [--b-line:var(--color-grape-deep)] [--b-top:color-mix(in_srgb,var(--color-grape-btn),white_16%)]"
               onClick={() => onOpen(w.id)}
               data-testid={`why-open-${w.id}`}
             >
@@ -313,7 +361,7 @@ function WhyShelf({ onOpen }: { onOpen: (id: string) => void }) {
           ) : (
             <span
               key={w.id}
-              className="text-cocoa/60 grid min-h-11 place-items-center rounded-xl border-2 border-dashed border-[#d9c3f0] font-extrabold"
+              className="border-grape-btn/35 text-cocoa grid min-h-[52px] place-items-center rounded-2xl border-2 border-dashed font-extrabold"
             >
               {t("why.unknown")}
             </span>
@@ -361,7 +409,7 @@ export function CertShelf() {
   const got = CERT_SHELF.filter((c) => stages[c.id]?.cleared).length;
   return (
     <div
-      className="flex flex-col gap-3 rounded-2xl border-2 border-[#e0c47a] bg-[#fff8e2] p-3"
+      className="border-amber-btn/40 bg-amber-soft flex flex-col gap-3 rounded-2xl border-2 p-3"
       data-testid="cert-shelf"
       data-got={got}
     >
@@ -373,18 +421,18 @@ export function CertShelf() {
           {got} / {CERT_SHELF.length}
         </span>
       </div>
-      <p className="text-cocoa text-sm font-bold">
+      <p className="text-cocoa text-base leading-[1.9] font-bold">
         <RubyText text={t("certShelf.lead")} />
       </p>
       {/* たなの 板（3つずつ）。クリアした ものは 金の わくの 修了証、まだの ものは「？」 */}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-4 border-b-8 border-[#c89a5a] pb-2 sm:grid-cols-3">
+      <div className="border-line-2 grid grid-cols-2 gap-x-3 gap-y-4 border-b-8 pb-2 sm:grid-cols-3">
         {CERT_SHELF.map((c) => {
           const p = stages[c.id];
           return p?.cleared ? (
             <button
               key={c.id}
               type="button"
-              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border-4 border-[#e0b84c] bg-[linear-gradient(135deg,#fffdf6,#eefaf2)] px-2 py-2 text-center shadow transition hover:-translate-y-0.5"
+              className="card-btn border-sun flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-4 px-2 py-2 text-center"
               onClick={() => setOpen(c.id)}
               data-testid={`cert-shelf-${c.id}`}
               data-got="true"
@@ -392,17 +440,17 @@ export function CertShelf() {
               <span aria-hidden className="text-2xl leading-none">
                 📜
               </span>
-              <span className="text-ink text-sm leading-snug font-extrabold">
+              <span className="text-ink text-base leading-[1.8] font-extrabold">
                 <RubyText text={t(c.label)} />
               </span>
               {p.clearedAt && (
-                <span className="text-cocoa text-xs font-bold">{p.clearedAt.slice(0, 10)}</span>
+                <span className="text-cocoa text-sm font-bold">{p.clearedAt.slice(0, 10)}</span>
               )}
             </button>
           ) : (
             <span
               key={c.id}
-              className="text-cocoa/60 grid min-h-24 place-items-center rounded-xl border-2 border-dashed border-[#d9bf86] text-3xl font-black"
+              className="border-line-2 text-cocoa/70 grid min-h-24 place-items-center rounded-2xl border-2 border-dashed text-3xl font-black"
               data-testid={`cert-shelf-${c.id}`}
               data-got="false"
             >

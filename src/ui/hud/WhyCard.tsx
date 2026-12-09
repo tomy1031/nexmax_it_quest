@@ -20,7 +20,7 @@ export function WhyCard() {
   if (!why) return null;
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-[60] grid place-items-center bg-[#3b2c23]/45 p-4"
+      className="scrim fade-in pointer-events-auto absolute inset-0 z-[60] grid place-items-center p-4"
       onClick={(e) => e.stopPropagation()}
     >
       <TipView
@@ -30,7 +30,10 @@ export function WhyCard() {
         testid="why"
         onClose={() => playActions.closeWhy()}
         note={
-          <p className="text-cocoa text-base font-extrabold" data-testid="why-count">
+          <p
+            className="bg-grape-soft text-grape-deep self-start rounded-full px-4 py-1 text-base font-extrabold"
+            data-testid="why-count"
+          >
             <RubyText text={t("why.found", { n: found, all: WHYS.length })} />
           </p>
         }

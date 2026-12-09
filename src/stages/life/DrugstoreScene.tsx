@@ -29,6 +29,7 @@ import {
   ROOM_D,
   ROOM_W,
   roomGeometry,
+  shellGeometry,
 } from "@/stages/life/drugstore-parts";
 import { DOOR_H, DOOR_LEAF_W, doorLeafGeometry, drawStreet } from "@/stages/life/supermarket-parts";
 import { usePlay } from "@/stages/play-store";
@@ -37,7 +38,7 @@ import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
-import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, Shot, V3 } from "@/three/layout";
 import { player } from "@/three/player";
 
@@ -123,6 +124,8 @@ function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
 }
 
+/** 上からの 光の かげを 落とさない・受けない 物に 付ける しるし（`@/three/helpers` の Sun が この しるしを 見る）。 */
+const NO_SHADOW = { shadowSet: true };
 const INK = "#3b2c23";
 const NAVY = "#2f6fb0";
 
@@ -171,15 +174,16 @@ export function DrugstoreScene() {
   const showDoor = useWaiting("door-out");
 
   const room = useMemo(() => roomGeometry(), []);
+  const shell = useMemo(() => shellGeometry(), []);
   const lights = useMemo(() => lightGeometry(), []);
   const shelfBoxes = useMemo(() => kazeShelfGeometry(), []);
   const shelfLeft = useMemo(() => kazeShelfGeometry(3), []);
   const bigBox = useMemo(() => kazeBoxGeometry(BOX_W, BOX_H, BOX_D), []);
-  const lightMat = useMemo(() => glowMaterial("#ffffff", 1), []);
+  const lightMat = useMemo(() => glowMaterial("#fffaf0", 1), []);
   const glassMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#d6eefa",
+        color: "#e3f4f8",
         transparent: true,
         opacity: 0.16,
         roughness: 0.15,
@@ -189,11 +193,11 @@ export function DrugstoreScene() {
   );
   useEffect(
     () => () => {
-      for (const g of [room, lights, shelfBoxes, shelfLeft, bigBox]) g.dispose();
+      for (const g of [room, shell, lights, shelfBoxes, shelfLeft, bigBox]) g.dispose();
       lightMat.dispose();
       glassMat.dispose();
     },
-    [room, lights, shelfBoxes, shelfLeft, bigBox, lightMat, glassMat],
+    [room, shell, lights, shelfBoxes, shelfLeft, bigBox, lightMat, glassMat],
   );
 
   const sign = t("kusuri.sign");
@@ -201,14 +205,15 @@ export function DrugstoreScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#c9d6cf", 1.85]} />
-      <directionalLight position={[2, 8, 4]} intensity={0.95} color="#ffffff" />
-      <ambientLight intensity={0.42} color="#f6fff8" />
-      <pointLight position={[-2, 2.7, 0]} intensity={4.5} distance={10} color="#ffffff" />
-      <pointLight position={[2.5, 2.7, -1.5]} intensity={4} distance={9} color="#ffffff" />
-      <color attach="background" args={["#bfe3f6"]} />
+      {/* 明るい 店の 明かり（光の 決まり room ＋ 店の 左右を 明るく する 明かり 2つ） */}
+      <Lights preset="room" />
+      <pointLight position={[-3, 2.5, -1]} intensity={3} distance={9} color="#fff6e8" />
+      <pointLight position={[3, 2.5, 1]} intensity={3} distance={9} color="#fff6e8" />
+      <color attach="background" args={["#d9f0fb"]} />
       <mesh geometry={room} material={FLAT} />
-      <mesh geometry={lights} material={lightMat} raycast={() => null} />
+      {/* 天井・外の かべ・天井の 明かりは、かげを 落とさない（部屋の 中まで 上からの 光が 入る） */}
+      <mesh geometry={shell} material={FLAT} userData={NO_SHADOW} />
+      <mesh geometry={lights} material={lightMat} userData={NO_SHADOW} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
       {/* 窓の 外（朝の 町の 通り） */}
@@ -358,7 +363,7 @@ export function DrugstoreScene() {
         emissive
         deps={[total]}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#10151c";
+          ctx.fillStyle = "#173f42";
           ctx.fillRect(0, 0, w, h);
           ctx.fillStyle = BRAND;
           ctx.fillRect(w * 0.06, h * 0.84, w * 0.88, h * 0.04);

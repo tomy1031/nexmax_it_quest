@@ -81,37 +81,37 @@ export function ConcourseScene() {
     () =>
       merge([
         // 地上からの階段（北西のすみ）
-        stairs(10, 2.6, 0.2, 0.32, "#c9cdd3", { pos: [-12, 0, -6.8], rot: [0, Math.PI / 2, 0] }),
+        stairs(10, 2.6, 0.2, 0.32, "#e9dcc4", { pos: [-12, 0, -6.8], rot: [0, Math.PI / 2, 0] }),
         // 改札の線のかべ（改札の外と中を分ける）
-        block(5.5, 1.1, 0.25, "#c8ced6", { pos: [-10.25, 0, 1] }),
-        block(5.6, 1.1, 0.25, "#c8ced6", { pos: [0.4, 0, 1] }),
-        block(5.5, 1.1, 0.25, "#c8ced6", { pos: [11, 0, 1] }),
+        block(5.5, 1.1, 0.25, "#eadcc2", { pos: [-10.25, 0, 1] }),
+        block(5.6, 1.1, 0.25, "#eadcc2", { pos: [0.4, 0, 1] }),
+        block(5.5, 1.1, 0.25, "#eadcc2", { pos: [11, 0, 1] }),
         // 御堂筋線と谷町線の改札の中を分けるかべ
-        block(0.25, 3.4, 7, "#e3e6ea", { pos: [1, 0, 4.6] }),
+        block(0.25, 3.4, 7, "#f9efdc", { pos: [1, 0, 4.6] }),
         // ホームへの階段
         // ホームへ下りる階段（床の穴の中を、南へ下りていく。tomy さん 2026-11-22「階段が登りしかない」）
         ...Array.from({ length: 10 }, (_, i) =>
-          block(2.8, 3.4 - 0.3 * (i + 1), 0.335, i % 2 ? "#c3c7cd" : "#cfd3d9", {
+          block(2.8, 3.4 - 0.3 * (i + 1), 0.335, i % 2 ? "#e2d2b6" : "#eedfc6", {
             pos: [-5, -3.4, STAIR_HOLE.minZ + 0.17 + i * 0.335],
           }),
         ),
         // 階段の両がわと奥のかべ（床より下）
-        box(0.1, 3.4, 3.4, "#e6e8ea", { pos: [STAIR_HOLE.minX - 0.05, -1.7, 6.27] }),
-        box(0.1, 3.4, 3.4, "#e6e8ea", { pos: [STAIR_HOLE.maxX + 0.05, -1.7, 6.27] }),
-        box(2.9, 3.4, 0.1, "#e6e8ea", { pos: [-5, -1.7, STAIR_HOLE.maxZ] }),
+        box(0.1, 3.4, 3.4, "#f6ecd8", { pos: [STAIR_HOLE.minX - 0.05, -1.7, 6.27] }),
+        box(0.1, 3.4, 3.4, "#f6ecd8", { pos: [STAIR_HOLE.maxX + 0.05, -1.7, 6.27] }),
+        box(2.9, 3.4, 0.1, "#f6ecd8", { pos: [-5, -1.7, STAIR_HOLE.maxZ] }),
         // 穴のまわりの低いかべ（横）と、下りる手すり
-        block(0.14, 1.0, 3.4, "#d4d8de", { pos: [STAIR_HOLE.minX - 0.07, 0, 6.27] }),
-        block(0.14, 1.0, 3.4, "#d4d8de", { pos: [STAIR_HOLE.maxX + 0.07, 0, 6.27] }),
-        box(0.06, 0.06, 4.6, "#b9bec6", {
+        block(0.14, 1.0, 3.4, "#e6d7bc", { pos: [STAIR_HOLE.minX - 0.07, 0, 6.27] }),
+        block(0.14, 1.0, 3.4, "#e6d7bc", { pos: [STAIR_HOLE.maxX + 0.07, 0, 6.27] }),
+        box(0.06, 0.06, 4.6, "#d6cec4", {
           pos: [-6.2, -0.75, 6.27],
           rot: [Math.atan2(3.0, 3.35), 0, 0],
         }),
-        box(0.06, 0.06, 4.6, "#b9bec6", {
+        box(0.06, 0.06, 4.6, "#d6cec4", {
           pos: [-3.8, -0.75, 6.27],
           rot: [Math.atan2(3.0, 3.35), 0, 0],
         }),
         // JR へののりかえ口（東のかべの通路）
-        box(0.3, 2.6, 3, "#5a6170", { pos: [14.85, 1.3, -4] }),
+        box(0.3, 2.6, 3, "#7a6f96", { pos: [14.85, 1.3, -4] }),
       ]),
     [],
   );
@@ -121,7 +121,7 @@ export function ConcourseScene() {
   return (
     <>
       <Lights preset="underground" />
-      <color attach="background" args={["#d7dde5"]} />
+      <color attach="background" args={["#f7efdf"]} />
       <Hall
         width={30}
         depth={16}
@@ -286,7 +286,7 @@ export function ConcourseScene() {
       <Interactable id="jr" approach={[13.4, -4]} marker={[14.5, 2.2, -4]}>
         <mesh position={[14.6, 1.3, -4]}>
           <boxGeometry args={[0.2, 2.6, 2.6]} />
-          <meshStandardMaterial color="#3c4352" />
+          <meshStandardMaterial color="#6b5b95" />
         </mesh>
       </Interactable>
       <HangingSign

@@ -120,7 +120,7 @@ export function NippoEvening({ myDesk }: { myDesk: [number, number] }) {
           emissive
           fontText={clockLabel}
           draw={(ctx, w, h) => {
-            ctx.fillStyle = "#1f2a44";
+            ctx.fillStyle = "#176b63";
             ctx.fillRect(0, 0, w, h);
             ctx.strokeStyle = "#ffffff";
             ctx.lineWidth = Math.max(3, h * 0.04);

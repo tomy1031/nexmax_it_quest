@@ -7,6 +7,7 @@ import {
   type SaveResult,
 } from "@/lib/app-settings";
 import { ClassProgress } from "@/app/admin/ClassProgress";
+import { AdminHeading } from "@/app/admin/parts";
 import { OpenUntil } from "@/app/admin/OpenUntil";
 import { useAuth } from "@/lib/auth";
 import { t, type UiKey } from "@/lib/t";
@@ -27,15 +28,15 @@ export function AdminScreen() {
   const loaded = useAppSettings((s) => s.loaded);
 
   return (
-    <main className="bg-pastel-page h-full overflow-y-auto px-4 py-6">
-      <div className="mx-auto flex max-w-5xl flex-col gap-5">
-        <header className="flex items-center justify-between">
-          <h1 className="text-ink text-3xl font-extrabold drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">
+    <main className="bg-pastel-page soft-scroll h-full overflow-y-auto px-4 py-5 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-5">
+        <header className="flex items-center justify-between gap-3">
+          <h1 className="text-ink text-[28px] leading-[1.7] font-extrabold drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">
             <RubyText text={t("admin.title")} />
           </h1>
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-ghost min-h-12 px-6 text-lg"
             onClick={() => navigate("/settings")}
             data-testid="admin-back"
           >
@@ -49,12 +50,20 @@ export function AdminScreen() {
             <OpenUntil />
           </>
         ) : (
-          <p
-            className="glass text-ink rounded-[24px] p-5 text-lg font-bold"
+          <div
+            className="glass text-ink flex items-center gap-4 rounded-[28px] p-5 text-xl leading-[1.9] font-extrabold sm:p-6"
             data-testid="admin-denied"
           >
-            <RubyText text={t("admin.notAdmin")} />
-          </p>
+            <span
+              aria-hidden
+              className="bg-amber-btn grid h-10 w-10 shrink-0 place-items-center rounded-full text-xl leading-none font-black text-white"
+            >
+              !
+            </span>
+            <p>
+              <RubyText text={t("admin.notAdmin")} />
+            </p>
+          </div>
         )}
       </div>
     </main>
@@ -85,42 +94,42 @@ function TeacherSection() {
             : "admin.errNetwork";
 
   return (
-    <section className="glass text-ink flex flex-col gap-4 rounded-[24px] p-5">
-      <h2 className="text-xl font-extrabold">
-        <RubyText text={t("admin.teacherTitle")} />
-      </h2>
-      <p className="text-cocoa font-bold">
+    <section className="glass text-ink flex flex-col gap-3 rounded-[28px] p-5 sm:p-6">
+      <AdminHeading title={t("admin.teacherTitle")} />
+      <p className="text-cocoa leading-[1.9] font-bold">
         <RubyText text={t("admin.teacherHelp")} />
       </p>
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">
-          <RubyText text={t("admin.teacherName")} />
-        </span>
-        <input
-          className="input"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={20}
-          data-testid="admin-teacher-name"
-          autoComplete="off"
-        />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">
-          <RubyText text={t("admin.teacherReading")} />
-        </span>
-        <input
-          className="input"
-          value={reading}
-          onChange={(e) => setReading(e.target.value)}
-          maxLength={30}
-          data-testid="admin-teacher-reading"
-          autoComplete="off"
-        />
-      </label>
+      <div className="grid gap-x-5 gap-y-3 md:grid-cols-2">
+        <label className="flex flex-col gap-1">
+          <span className="text-lg leading-[1.9] font-extrabold">
+            <RubyText text={t("admin.teacherName")} />
+          </span>
+          <input
+            className="input h-13 text-lg"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={20}
+            data-testid="admin-teacher-name"
+            autoComplete="off"
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-lg leading-[1.9] font-extrabold">
+            <RubyText text={t("admin.teacherReading")} />
+          </span>
+          <input
+            className="input h-13 text-lg"
+            value={reading}
+            onChange={(e) => setReading(e.target.value)}
+            maxLength={30}
+            data-testid="admin-teacher-reading"
+            autoComplete="off"
+          />
+        </label>
+      </div>
       {bad === null && (
-        <div className="cream-box rounded-2xl p-3.5">
-          <span className="text-cocoa text-sm font-extrabold">
+        <div className="cream-box flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[20px] px-4 py-2.5">
+          <span className="pill pill-amber px-3 py-0.5 text-sm leading-[1.75]">
             <RubyText text={t("admin.preview")} />
           </span>
           {/* 見本だけは、入れている途中の読みで ふりがなを出す（保存すると、アプリ全体の読みも かわる） */}
@@ -135,7 +144,7 @@ function TeacherSection() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary min-h-12 px-6 text-lg"
           disabled={bad !== null || state === "saving"}
           onClick={() => void save()}
           data-testid="admin-save"
@@ -144,14 +153,14 @@ function TeacherSection() {
         </button>
         {message && (
           <span
-            className={`font-extrabold ${message === "admin.saved" ? "text-[#157a4e]" : "text-[#c43a4b]"}`}
+            className={`rounded-xl px-3 py-0.5 leading-[1.9] font-extrabold ${message === "admin.saved" ? "bg-leaf-soft text-leaf-deep" : "bg-coral-soft text-coral-deep"}`}
             data-testid="admin-message"
           >
             <RubyText text={t(message)} />
           </span>
         )}
         {bad !== null && (name || reading) && (
-          <span className="font-extrabold text-[#c43a4b]">
+          <span className="bg-coral-soft text-coral-deep rounded-xl px-3 py-0.5 leading-[1.9] font-extrabold">
             <RubyText text={t("admin.errInvalid")} />
           </span>
         )}

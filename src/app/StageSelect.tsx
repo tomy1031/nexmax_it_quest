@@ -1,9 +1,9 @@
-import { TownMap } from "@/app/TownMap";
+import { IconLock, LOCK_BG, TownMap } from "@/app/TownMap";
 import { currentSeason } from "@/lib/season";
 import { shopWordCount } from "@/lib/word-places";
 import { wordById } from "@/lib/words";
 import { isTownNight, type TownRow } from "@/three/town-layout";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
@@ -38,7 +38,7 @@ import { WordQuiz, type QuizMode } from "@/ui/hud/WordQuiz";
 import { CertShelf } from "@/ui/hud/Menu";
 import { WHYS } from "@/lib/whys";
 import { RubyText } from "@/ui/RubyText";
-import { IconCheck, IconPlay, IconShirt } from "@/ui/icons";
+import { IconBook, IconCheck, IconPlay, IconShirt } from "@/ui/icons";
 
 const REACTIONS: ChibiMotion[] = ["wave", "cheer", "twirl"];
 
@@ -73,8 +73,6 @@ export function StageSelect() {
   const progress = useGame((s) => s.stages.stage1);
   const avatar = useGame((s) => s.avatar);
   const profile = useGame((s) => s.profile);
-  const resetStage = useGame((s) => s.resetStage);
-  const [chapters, setChapters] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState<QuizMode | null>(null);
   const [certsOpen, setCertsOpen] = useState(false);
@@ -91,8 +89,9 @@ export function StageSelect() {
   const [reactionIdx, setReactionIdx] = useState(0);
   const [motion, setMotion] = useState<ChibiMotion>("wave");
   const [hoverStart, setHoverStart] = useState(false);
+  // アバターに マウスを 乗せて いる 間だけ、「クリックで アクション」の 小さい 札を 出す
+  const [avatarHover, setAvatarHover] = useState(false);
   const cleared = Boolean(progress?.cleared);
-  const resume = progress?.section;
   const search = useSearch();
   // 管理者（DB の profiles.is_admin）は、全部の ステージを はじめから 開ける（tomy さん 2026-12-09）
   const isAdmin = useAuth((s) => s.isAdmin);
@@ -206,6 +205,12 @@ export function StageSelect() {
   const homeNew = homeOpen && !progressHome;
   // 始めて いる ステージの タブを 開く（3 → 2 → 1）
   const [tab, setTab] = useState<StageTab>(() => (progress3 ? 3 : progress2 ? 2 : 1));
+  // 自分で 建物（札）を 選んだか。選ぶ 前と あとで、ネクマックスの 案内を かえる
+  const [picked, setPicked] = useState(false);
+  const pick = (id: StageTab) => {
+    setTab(id);
+    setPicked(true);
+  };
 
   // 広場に着いた直後は手をふり、少ししたら自然な立ちポーズへ
   useEffect(() => {
@@ -327,8 +332,8 @@ export function StageSelect() {
           kind: "flat",
           label: t("select.tabKaerimichi"),
           icon: "🌙",
-          roof: "#2b3a67",
-          wall: "#e3e8f5",
+          roof: "#4a5a9a",
+          wall: "#e6ecfa",
           cleared: Boolean(progressHome?.cleared),
           locked: !homeOpen,
           isNew: homeNew,
@@ -369,8 +374,8 @@ export function StageSelect() {
           kind: "shop",
           label: t("select.tabNomikai"),
           icon: "🏮",
-          roof: "#3a2a22",
-          wall: "#f3d9b0",
+          roof: "#7a4a3a",
+          wall: "#f8dfb6",
           cleared: Boolean(progressNomikai?.cleared),
           locked: !nomikaiOpen,
           isNew: nomikaiNew,
@@ -454,8 +459,16 @@ export function StageSelect() {
   const season = currentSeason();
   const night = isTownNight(townRows);
 
-  const go = (section?: string) =>
-    navigate(section ? `/stage/stage1?from=${section}` : "/stage/stage1");
+  // 今 選んで いる 建物と、その カードの 中身
+  const spot = townRows.flatMap((r) => r.spots).find((s) => s.id === tab)!;
+  const card = STAGE_CARDS[tab];
+  // 案内は 1つだけ: 選ぶ 前は「行き先を 選ぼう」、選んだ あとは「はじめるを 押そう」。まだ 開いて いない ときは、先に する こと
+  const resumeHere = useGame((s) => Boolean(s.stages[card.stageId]?.section));
+  const guide = !picked
+    ? t("select.welcome")
+    : spot.locked
+      ? t(card.lockedKey)
+      : t(resumeHere ? "select.pressContinue" : "select.pressStart");
 
   return (
     <main className="bg-pastel-page relative h-full w-full overflow-hidden">
@@ -467,18 +480,19 @@ export function StageSelect() {
             motion={activeMotion}
             expression={activeExpr}
             onAvatarClick={triggerReaction}
-            town={{ rows: townRows, selected: tab, onSelect: setTab, night, season }}
+            onAvatarHover={setAvatarHover}
+            town={{ rows: townRows, selected: tab, onSelect: pick, night, season }}
           />
         </div>
       )}
 
-      {/* 画面の上のナビゲーションと行き先ボード */}
-      <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between overflow-y-auto px-4 py-4 md:px-6 md:py-5">
+      {/* 画面の上のナビゲーションと行き先ボード。lg より 広い 画面では 1画面に おさめる（右の カードの 中だけが 動く） */}
+      <div className="pointer-events-none relative z-10 flex h-full flex-col gap-3 overflow-y-auto px-4 py-3 md:px-6">
         {/* 上部バー */}
-        <header className="pointer-events-auto mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3">
+        <header className="pointer-events-auto mx-auto flex w-full max-w-[1240px] shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="glass flex items-center gap-2.5 rounded-full px-4 py-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#24b878]" />
+            <div className="glass hidden items-center gap-2.5 rounded-full px-4 py-1.5 xl:flex">
+              <span className="bg-leaf inline-block h-2.5 w-2.5 rounded-full" />
               <span className="text-ink text-sm font-extrabold">
                 <RubyText text={t("select.plazaBadge")} />
               </span>
@@ -487,7 +501,7 @@ export function StageSelect() {
               <RubyText text={t("select.title")} />
             </h1>
             {profile.nickname && (
-              <span className="rounded-full border-2 border-[#fff8e6] bg-[#5c463a] px-3.5 py-1 text-sm font-extrabold text-white shadow">
+              <span className="pill pill-cocoa border-paper border-2 px-3.5 py-1 text-sm">
                 <RubyText text={t("select.player", { name: profile.nickname })} />
               </span>
             )}
@@ -497,7 +511,7 @@ export function StageSelect() {
             {/* 修了証の たな（メニューと 同じ もの。07 の E3） */}
             <button
               type="button"
-              className="btn btn-sub"
+              className="btn btn-sub min-h-12"
               onClick={() => {
                 playSfx("click");
                 setCertsOpen(true);
@@ -509,58 +523,84 @@ export function StageSelect() {
             </button>
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-sub min-h-12"
               onClick={() => setAvatarOpen(true)}
               data-testid="select-avatar"
             >
               <IconShirt className="h-5 w-5" />
               <RubyText text={t("select.avatar")} />
             </button>
-            <button type="button" className="btn btn-ghost" onClick={() => navigate("/")}>
+            <button type="button" className="btn btn-ghost min-h-12" onClick={() => navigate("/")}>
               <RubyText text={t("select.back")} />
             </button>
           </div>
         </header>
 
         {/* メイン領域：左に 3D アバターとネクマックスのふきだし、右に行き先ボード */}
-        <div className="mx-auto my-auto grid w-full max-w-6xl items-end gap-4 py-3 lg:grid-cols-[1fr_minmax(360px,470px)]">
-          {/* 左下：ネクマックスとアバターの案内ふきだし（3D キャラを見せるため余白を広く）。
-              右の カードが 高くて 画面より 長い ときも、左の 札が 画面の 下に かからない ように 下に はりつける */}
-          <div className="pointer-events-auto flex flex-col items-start gap-2 pt-36 lg:sticky lg:bottom-1 lg:pt-0">
-            <div className="glass pop max-w-sm rounded-[24px] px-4 py-3">
-              <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-[#235d6e] px-3 py-0.5 text-xs font-extrabold text-white">
-                <RubyText text={t("speaker.nexmax")} />
-              </div>
-              <p className="text-ink text-base font-extrabold">
-                <RubyText text={t("select.welcome")} />
-              </p>
-            </div>
+        <div className="mx-auto grid w-full max-w-[1240px] gap-4 lg:min-h-[520px] lg:flex-1 lg:grid-cols-[minmax(0,1fr)_500px] lg:grid-rows-[minmax(0,1fr)]">
+          {/* 左下：ネクマックスの 案内（1つだけ）と、今日の ことば・日本の なぜ？。
+              3D の 町の 建物を かくさない ように 下に はりつけ、アバターより 左に おさめる */}
+          <div className="pointer-events-none relative flex w-[372px] max-w-full flex-col items-stretch gap-2 self-end pt-36 lg:w-[292px] lg:pt-0 xl:w-[372px] [&>*]:pointer-events-auto">
+            {/* アバターの 遊び（押すと 動く）は 案内に しない。アバターに 乗せた ときだけ 小さく 出す */}
+            {avatarHover && (
+              <span className="pill pill-cocoa fade-in border-paper pointer-events-none! absolute -top-12 left-0 border-2 px-3.5 py-1 text-sm">
+                <RubyText text={t("select.tapAvatar")} />
+              </span>
+            )}
             <button
               type="button"
-              className="rounded-full border-2 border-[#fff8e6] bg-[#5c463a]/90 px-3.5 py-1.5 text-xs font-extrabold text-white shadow transition hover:bg-[#6e5648]"
+              className="btn btn-sub sr-only min-h-11 text-sm focus-visible:not-sr-only"
               onClick={triggerReaction}
               data-testid="select-avatar-action"
             >
               <RubyText text={t("select.tapAvatar")} />
             </button>
-            {/* 今日の ことば 5問（毎日 すこしずつ。ことばノートの ことばから 出る）と、今週の テスト（7日に 1回） */}
-            <div className="flex w-full items-stretch gap-2">
-              <button
-                type="button"
-                className="cream-box pointer-events-auto flex w-full max-w-xs flex-col items-start gap-0.5 rounded-3xl px-4 py-3 text-left disabled:opacity-70"
-                disabled={!dailyReady}
-                onClick={() => {
-                  playSfx("click");
-                  setQuizOpen("daily");
-                }}
-                data-testid="daily-quiz-open"
-                data-done={dailyDone ? "1" : "0"}
+            <div
+              className="glass relative mt-3 rounded-[24px] px-4 pt-5 pb-2.5"
+              data-testid="select-guide"
+            >
+              <span className="nameplate absolute -top-3.5 left-4 text-sm [--p-bg:var(--color-sky-btn)]">
+                <RubyText text={t("speaker.nexmax")} />
+              </span>
+              <p
+                key={guide}
+                className="pop text-ink text-xl leading-[1.8] font-extrabold"
+                aria-live="polite"
               >
-                <span className="flex items-center gap-2 text-lg font-extrabold">
+                <RubyText text={guide} />
+              </p>
+            </div>
+            {/* 今日の ことば 5問（毎日 すこしずつ。ことばノートの ことばから 出る）と、今週の テスト（7日に 1回） */}
+            <button
+              type="button"
+              className="glass flex items-center gap-2.5 rounded-[22px] px-3.5 py-2 text-left transition duration-150 hover:-translate-y-0.5 active:translate-y-0.5 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+              disabled={!dailyReady}
+              onClick={() => {
+                playSfx("click");
+                setQuizOpen("daily");
+              }}
+              data-testid="daily-quiz-open"
+              data-done={dailyDone ? "1" : "0"}
+            >
+              <span
+                className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-white ${
+                  dailyDone ? "bg-leaf-btn" : dailyReady ? "bg-teal-btn" : LOCK_BG
+                }`}
+              >
+                {dailyDone ? (
+                  <IconCheck className="h-6 w-6" />
+                ) : dailyReady ? (
+                  <IconBook className="h-6 w-6" />
+                ) : (
+                  <IconLock className="h-5 w-5" />
+                )}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-ink flex items-center justify-between gap-2 text-lg leading-[1.7] font-extrabold">
                   <RubyText text={t("daily.title")} />
-                  {dailyDone && <IconCheck className="text-leaf h-5 w-5" />}
+                  {dailyReady && <GoMark />}
                 </span>
-                <span className="text-cocoa text-sm font-bold">
+                <span className="text-cocoa text-sm leading-[1.7] font-bold">
                   <RubyText
                     text={
                       !dailyReady
@@ -573,37 +613,45 @@ export function StageSelect() {
                     }
                   />
                 </span>
-              </button>
-              {weeklyShow && (
-                <button
-                  type="button"
-                  className="pop pointer-events-auto flex w-52 shrink-0 flex-col items-start gap-0.5 rounded-3xl border-2 border-[#fff1c9] bg-[#b06d12] px-4 py-3 text-left text-white shadow-lg transition hover:-translate-y-0.5"
-                  onClick={() => {
-                    playSfx("click");
-                    setQuizOpen("weekly");
-                  }}
-                  data-testid="weekly-quiz-open"
+              </span>
+            </button>
+            {weeklyShow && (
+              <button
+                type="button"
+                className="pop border-amber-deep bg-amber-btn flex items-center gap-3 rounded-[22px] border-2 px-3.5 py-2 text-left text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.25),0_4px_0_var(--color-amber-deep),0_10px_18px_rgb(150_96_10/0.25)] transition duration-150 hover:-translate-y-0.5 active:translate-y-0.5"
+                onClick={() => {
+                  playSfx("click");
+                  setQuizOpen("weekly");
+                }}
+                data-testid="weekly-quiz-open"
+              >
+                <span
+                  aria-hidden
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/20 text-2xl leading-none"
                 >
-                  <span className="flex items-center gap-1.5 text-lg font-extrabold whitespace-nowrap">
-                    <span aria-hidden>🏆</span>
+                  🏆
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-lg leading-[1.7] font-extrabold whitespace-nowrap">
                     <RubyText text={t("weekly.title")} />
                   </span>
-                  <span className="text-sm font-bold">
+                  <span className="text-sm leading-[1.7] font-bold">
                     <RubyText text={t("weekly.lead", { n: Math.min(WEEKLY_COUNT, wordCount) })} />
                   </span>
-                </button>
-              )}
-            </div>
+                </span>
+                <IconPlay className="h-5 w-5 shrink-0" />
+              </button>
+            )}
             {/* 日本の なぜ？の 見つけた 数（07 の A8。メニューを 開かなくても 分かる） */}
             <div
-              className="pointer-events-auto flex w-full max-w-xs items-center justify-between gap-2 rounded-3xl border-2 border-[#d9c3f0] bg-[#f6eeff] px-4 py-2 shadow"
+              className="glass flex items-center justify-between gap-2 rounded-[20px] px-3.5 py-1.5"
               data-testid="select-whys"
               data-found={whysFound}
             >
-              <span className="text-ink text-base font-extrabold">
+              <span className="pill pill-grape py-0.5 text-base whitespace-nowrap lg:text-sm xl:text-base">
                 <RubyText text={t("why.label")} />
               </span>
-              <span className="text-base font-extrabold text-[#6b3fa0]">
+              <span className="text-grape-deep text-base leading-[1.8] font-extrabold whitespace-nowrap lg:text-sm xl:text-base">
                 {whysFound === 0 ? (
                   <RubyText text={t("select.whyNone")} />
                 ) : (
@@ -613,556 +661,40 @@ export function StageSelect() {
             </div>
           </div>
 
-          {/* 右側：ステージの行き先チケットカード */}
-          <div className="pointer-events-auto flex flex-col gap-3">
-            {/* 町の 地図（建物を 押して ステージを 選ぶ。カードは 1まいずつ 見せる） */}
-            {/* 町の 一覧（3D の 町が 見えにくい 人の ため。押すと 3D の 建物と 同じ 動き） */}
-            <TownMap
-              selected={tab}
-              onSelect={setTab}
-              rows={townRows}
-              night={night}
-              season={season}
+          {/* 右側：町の 地図（エリアの タブ ＋ 道の 上の 札）と、選んだ ステージの 行き先チケットカード（1まいだけ） */}
+          <div className="pointer-events-none flex flex-col gap-3 lg:min-h-0 [&>*]:pointer-events-auto">
+            <TownMap selected={tab} onSelect={pick} rows={townRows} night={night} season={season} />
+            <StageTicketCard
+              key={String(tab)}
+              tab={tab}
+              info={card}
+              unlocked={!spot.locked}
+              onHover={setHoverStart}
             />
-            {tab === 1 && (
-              <article
-                className="glass pop flex flex-col overflow-hidden rounded-[28px]"
-                data-testid="stage-card-1"
-              >
-                {/* チケットヘッダー帯 */}
-                <div className="relative flex items-center justify-between overflow-hidden bg-[linear-gradient(135deg,#ffd9e9_0%,#d4f1ff_54%,#d6f5e3_100%)] px-5 py-3.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[#5c463a] px-3.5 py-1 text-sm font-extrabold text-white shadow">
-                      <RubyText text={t("select.stage")} /> 1
-                    </span>
-                    {cleared && (
-                      <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white shadow">
-                        <IconCheck className="h-4 w-4" />
-                        <RubyText text={t("select.cleared")} />
-                      </span>
-                    )}
-                  </div>
-                  <img
-                    src={`${import.meta.env.BASE_URL}img/nexmax/guide.webp`}
-                    alt=""
-                    className="h-14 w-14 shrink-0 drop-shadow-[0_4px_8px_rgba(74,52,38,0.18)]"
-                  />
-                </div>
-
-                <div className="text-ink flex flex-1 flex-col gap-3 p-5">
-                  <div>
-                    <h2 className="text-xl leading-relaxed font-extrabold">
-                      <RubyText text={stage1.title} />
-                    </h2>
-                    <p className="text-ink/85 text-sm font-bold">
-                      <RubyText text={stage1.subtitle} />
-                    </p>
-                  </div>
-
-                  {/* ミニ路線バー（家 → 天王寺 → 本町 → 阿波座） */}
-                  <div className="cream-box rounded-2xl px-3.5 py-2.5">
-                    <p className="text-cocoa mb-1.5 text-xs font-extrabold">
-                      <RubyText text={t("select.routeLabel")} />
-                    </p>
-                    <div className="flex items-center justify-between gap-1 text-xs font-extrabold">
-                      <RouteStop label={t("select.stopHome")} color="#f09c42" />
-                      <RouteLine color="#e2c8a0" />
-                      <RouteStop label={t("select.stopTennoji")} color="#e5171f" />
-                      <RouteLine color="#e5171f" />
-                      <RouteStop label={t("select.stopHommachi")} color="#019a66" ring="#e5171f" />
-                      <RouteLine color="#019a66" />
-                      <RouteStop label={t("select.stopAwaza")} color="#019a66" />
-                    </div>
-                  </div>
-
-                  {/* 学ぶ量の目安 */}
-                  <p className="text-cocoa text-sm font-bold" data-testid="stage1-info">
-                    <RubyText
-                      text={t("select.info", {
-                        scenes: stage1.sections.length,
-                        words: stage1.words.length,
-                      })}
-                    />
-                  </p>
-
-                  <div className="mt-1 flex flex-wrap gap-2">
-                    {resume ? (
-                      <>
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={() => go(resume)}
-                          onMouseEnter={() => setHoverStart(true)}
-                          onMouseLeave={() => setHoverStart(false)}
-                          data-testid="stage1-continue"
-                        >
-                          <IconPlay className="h-4 w-4" />
-                          <RubyText text={t("select.continue")} />
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-ghost"
-                          onClick={() => {
-                            resetStage("stage1");
-                            go();
-                          }}
-                        >
-                          <RubyText text={t("select.restart")} />
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={() => go()}
-                        onMouseEnter={() => setHoverStart(true)}
-                        onMouseLeave={() => setHoverStart(false)}
-                        data-testid="stage1-start"
-                      >
-                        <IconPlay className="h-4 w-4" />
-                        <RubyText text={t("select.start")} />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      onClick={() => setChapters(!chapters)}
-                      data-testid="stage1-chapters"
-                    >
-                      <RubyText text={t("select.chapters")} />
-                    </button>
-                    {cleared && (
-                      <button
-                        type="button"
-                        className="btn btn-sky"
-                        onClick={() => navigate("/certificate/stage1")}
-                      >
-                        <RubyText text={t("select.certificate")} />
-                      </button>
-                    )}
-                  </div>
-
-                  {chapters && (
-                    <SceneList
-                      stageId="stage1"
-                      chapters={stage1.chapters}
-                      sections={stage1.sections}
-                      go={(id) => go(id)}
-                    />
-                  )}
-                </div>
-              </article>
-            )}
-
-            {/* ステージ2（テスター業務。ステージ1を クリアすると 開く） */}
-            {tab === 2 && (
-              <StageTicketCard
-                stageNo={2}
-                stageId="stage2"
-                stage={stage2}
-                stops={STAGE2_TESTER_STOPS}
-                lockedKey="s2.locked"
-                mascot="build.webp"
-                headerBg="bg-[linear-gradient(135deg,#fff0d6_0%,#d6f5e3_55%,#d4f1ff_100%)]"
-                badgeBg="bg-[#1e6a7a]"
-                unlocked={stage2Open}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/stage2?from=${section}` : "/stage/stage2")
-                }
-              />
-            )}
-
-            {/* 日本の 生活（先輩と ランチ。docs/design/08_ランチと飲み会.md） */}
-            {tab === "life" && (
-              <StageTicketCard
-                stageNo="life"
-                badgeKey="select.life"
-                stageId="lunch"
-                stage={lunch}
-                stops={LUNCH_STOPS}
-                lockedKey="life.locked"
-                mascot="cheer.webp"
-                headerBg="bg-[linear-gradient(135deg,#ffe9c9_0%,#ffd9d2_55%,#fff4d6_100%)]"
-                badgeBg="bg-[#c05a2b]"
-                unlocked={lunchOpen}
-                certificate={false}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/lunch?from=${section}` : "/stage/lunch")
-                }
-              />
-            )}
-
-            {/* ランチの 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/07 の「初級と上級」） */}
-            {tab === "life" && (
-              <button
-                type="button"
-                className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                disabled={!lunchOpen}
-                onClick={() => navigate("/stage/lunch-adv")}
-                data-testid="lunch-adv-start"
-              >
-                <span className="flex flex-col">
-                  <span className="text-ink text-lg font-extrabold">
-                    🔥 <RubyText text={t("life.adv")} />
-                    {advCleared && " ✓"}
-                  </span>
-                  <span className="text-cocoa text-sm font-bold">
-                    <RubyText text={t("life.advLead")} />
-                  </span>
-                </span>
-                <span aria-hidden className="text-2xl">
-                  ▶
-                </span>
-              </button>
-            )}
-
-            {/* 日本の 生活 2（食品サンプルの 店。docs/design/08_ランチと飲み会.md §2-2） */}
-            {tab === "life2" && (
-              <StageTicketCard
-                stageNo="life2"
-                badgeKey="select.life2"
-                stageId="lunch2"
-                stage={lunch2}
-                stops={LUNCH2_STOPS}
-                lockedKey="life2.locked"
-                mascot="hello.webp"
-                headerBg="bg-[linear-gradient(135deg,#d6f5e3_0%,#fff4d6_55%,#ffd9d2_100%)]"
-                badgeBg="bg-[#2f7d5b]"
-                unlocked={lunch2Open}
-                certificate={false}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/lunch2?from=${section}` : "/stage/lunch2")
-                }
-              />
-            )}
-
-            {/* はじめての 飲み会（入社の 日の 夜。docs/design/08_ランチと飲み会.md §3） */}
-            {tab === "nomikai" && (
-              <StageTicketCard
-                stageNo="nomikai"
-                badgeKey="select.nomikai"
-                stageId="nomikai"
-                stage={nomikai}
-                stops={NOMIKAI_STOPS}
-                lockedKey="nomikai.locked"
-                mascot="cheer.webp"
-                headerBg="bg-[linear-gradient(135deg,#ffe2b8_0%,#ffd0c2_55%,#e6d3ff_100%)]"
-                badgeBg="bg-[#a3352c]"
-                unlocked={nomikaiOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/nomikai?from=${section}` : "/stage/nomikai")
-                }
-              />
-            )}
-
-            {/* 飲み会の 上級（お酌・部長との 会話・割り勘。はじめから 選んで よい。docs/design/08 §3-1b） */}
-            {tab === "nomikai" && (
-              <button
-                type="button"
-                className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                disabled={!nomikaiOpen}
-                onClick={() => navigate("/stage/nomikai-adv")}
-                data-testid="nomikai-adv-start"
-              >
-                <span className="flex flex-col">
-                  <span className="text-ink text-lg font-extrabold">
-                    🔥 <RubyText text={t("life.adv")} />
-                    {nomikaiAdvCleared && " ✓"}
-                  </span>
-                  <span className="text-cocoa text-sm font-bold">
-                    <RubyText text={t("nomikai.advLead")} />
-                  </span>
-                </span>
-                <span aria-hidden className="text-2xl">
-                  ▶
-                </span>
-              </button>
-            )}
-
-            {/* コンビニで 昼ご飯（docs/design/08_ランチと飲み会.md §4） */}
-            {tab === "konbini" && (
-              <StageTicketCard
-                stageNo="konbini"
-                badgeKey="select.konbini"
-                stageId="konbini"
-                stage={konbini}
-                stops={KONBINI_STOPS}
-                lockedKey="konbini.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#d9f2ff_0%,#e3f7d6_55%,#fff3c4_100%)]"
-                badgeBg="bg-[#2c7a55]"
-                unlocked={konbiniOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/konbini?from=${section}` : "/stage/konbini")
-                }
-              />
-            )}
-
-            {/* 帰りの 電車（飲み会の あと。docs/design/08_ランチと飲み会.md §3-6） */}
-            {tab === "kaerimichi" && (
-              <StageTicketCard
-                stageNo="kaerimichi"
-                badgeKey="select.kaerimichi"
-                stageId="kaerimichi"
-                stage={kaerimichi}
-                stops={HOME_STOPS}
-                lockedKey="kaerimichi.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#c9d3f2_0%,#e3e8f5_55%,#ffe9b8_100%)]"
-                badgeBg="bg-[#2b3a67]"
-                unlocked={homeOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/kaerimichi?from=${section}` : "/stage/kaerimichi")
-                }
-              />
-            )}
-
-            {/* 夕方の 日報（お先に 失礼します。docs/design/09_チケットと朝礼.md §9） */}
-            {tab === "nippo" && (
-              <StageTicketCard
-                stageNo="nippo"
-                badgeKey="select.nippo"
-                stageId="nippo"
-                stage={nippo}
-                stops={NIPPO_STOPS}
-                lockedKey="nippo.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#ffe0c2_0%,#fff3e3_55%,#e3f0fb_100%)]"
-                badgeBg="bg-[#a8551c]"
-                unlocked={nippoOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/nippo?from=${section}` : "/stage/nippo")
-                }
-              />
-            )}
-
-            {/* レビューの コメント（自分の プルリクエスト。docs/design/09_チケットと朝礼.md §10） */}
-            {tab === "review" && (
-              <StageTicketCard
-                stageNo="review"
-                badgeKey="select.review"
-                stageId="review"
-                stage={review}
-                stops={REVIEW_STOPS}
-                lockedKey="review.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#e6defc_0%,#f6f8fa_55%,#dafbe1_100%)]"
-                badgeBg="bg-[#5a46a3]"
-                unlocked={reviewOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/review?from=${section}` : "/stage/review")
-                }
-              />
-            )}
-
-            {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
-            {tab === "denwa" && (
-              <StageTicketCard
-                stageNo="denwa"
-                badgeKey="select.denwa"
-                stageId="denwa"
-                stage={denwa}
-                stops={DENWA_STOPS}
-                lockedKey="denwa.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#cdeef2_0%,#e4f4f6_55%,#fff3e3_100%)]"
-                badgeBg="bg-[#1f6b78]"
-                unlocked={denwaOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/denwa?from=${section}` : "/stage/denwa")
-                }
-              />
-            )}
-
-            {/* チャットで 質問（開発の 環境の エラー。docs/design/09_チケットと朝礼.md §12） */}
-            {tab === "shitsumon" && (
-              <StageTicketCard
-                stageNo="shitsumon"
-                badgeKey="select.shitsumon"
-                stageId="shitsumon"
-                stage={shitsumon}
-                stops={SHITSUMON_STOPS}
-                lockedKey="shitsumon.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#d6e6f7_0%,#e6f0fa_55%,#fff3e3_100%)]"
-                badgeBg="bg-[#2f6aa3]"
-                unlocked={shitsumonOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/shitsumon?from=${section}` : "/stage/shitsumon")
-                }
-              />
-            )}
-
-            {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
-            {tab === "shogai" && (
-              <StageTicketCard
-                stageNo="shogai"
-                badgeKey="select.shogai"
-                stageId="shogai"
-                stage={shogai}
-                stops={SHOGAI_STOPS}
-                lockedKey="shogai.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#fde0dc_0%,#fff3e6_55%,#e3f0fb_100%)]"
-                badgeBg="bg-[#b03a2e]"
-                unlocked={shogaiOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/shogai?from=${section}` : "/stage/shogai")
-                }
-              />
-            )}
-
-            {/* 雨の 朝（電車が おくれる。docs/design/01_ステージ1.md の「雨の 朝」） */}
-            {tab === "ame" && (
-              <StageTicketCard
-                stageNo="ame"
-                badgeKey="select.ame"
-                stageId="ame"
-                stage={ame}
-                stops={AME_STOPS}
-                lockedKey="ame.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#d3e4f5_0%,#eef4fa_55%,#e3f7d6_100%)]"
-                badgeBg="bg-[#3b6f9e]"
-                unlocked={ameOpen}
-                onHover={setHoverStart}
-                go={(section) => navigate(section ? `/stage/ame?from=${section}` : "/stage/ame")}
-              />
-            )}
-
-            {/* 風邪を ひいた 朝（薬局。docs/design/08_ランチと飲み会.md §5-1） */}
-            {tab === "kusuri" && (
-              <StageTicketCard
-                stageNo="kusuri"
-                badgeKey="select.kusuri"
-                stageId="kusuri"
-                stage={kusuri}
-                stops={KUSURI_STOPS}
-                lockedKey="kusuri.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#d6efff_0%,#effaff_55%,#e3f7d6_100%)]"
-                badgeBg="bg-[#2477a8]"
-                unlocked={kusuriOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/kusuri?from=${section}` : "/stage/kusuri")
-                }
-              />
-            )}
-
-            {/* 区役所（住所の 届け出。docs/design/08_ランチと飲み会.md §5-2） */}
-            {tab === "yakusho" && (
-              <StageTicketCard
-                stageNo="yakusho"
-                badgeKey="select.yakusho"
-                stageId="yakusho"
-                stage={yakusho}
-                stops={YAKUSHO_STOPS}
-                lockedKey="yakusho.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#dbe6f3_0%,#f6f3ea_55%,#fff1c2_100%)]"
-                badgeBg="bg-[#2f5d8a]"
-                unlocked={yakushoOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/yakusho?from=${section}` : "/stage/yakusho")
-                }
-              />
-            )}
-
-            {/* 銀行（口座を 作る。docs/design/08_ランチと飲み会.md §5-3） */}
-            {tab === "ginko" && (
-              <StageTicketCard
-                stageNo="ginko"
-                badgeKey="select.ginko"
-                stageId="ginko"
-                stage={ginko}
-                stops={GINKO_STOPS}
-                lockedKey="ginko.locked"
-                mascot="guide.webp"
-                headerBg="bg-[linear-gradient(135deg,#d7efe2_0%,#f6f3ea_55%,#fff1c2_100%)]"
-                badgeBg="bg-[#2f7d5b]"
-                unlocked={ginkoOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/ginko?from=${section}` : "/stage/ginko")
-                }
-              />
-            )}
-
-            {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
-            {tab === "supermarket" && (
-              <StageTicketCard
-                stageNo="supermarket"
-                badgeKey="select.supermarket"
-                stageId="supermarket"
-                stage={supermarket}
-                stops={SUPER_STOPS}
-                lockedKey="supermarket.locked"
-                mascot="hello.webp"
-                headerBg="bg-[linear-gradient(135deg,#ffe0d6_0%,#fff3c4_55%,#dff5e1_100%)]"
-                badgeBg="bg-[#b8402f]"
-                unlocked={superOpen}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/supermarket?from=${section}` : "/stage/supermarket")
-                }
-              />
-            )}
-
-            {/* ステージ3（Aoba ミーティング。ステージ2を クリアすると 開く） */}
-            {tab === 3 && (
-              <StageTicketCard
-                stageNo={3}
-                stageId="stage3"
-                stage={stage3}
-                stops={STAGE3_STOPS}
-                lockedKey="s3.locked"
-                mascot="hello.webp"
-                headerBg="bg-[linear-gradient(135deg,#d6f5e3_0%,#fff4d6_55%,#ffe0ec_100%)]"
-                badgeBg="bg-[#2f5d50]"
-                unlocked={stage3Open}
-                onHover={setHoverStart}
-                go={(section) =>
-                  navigate(section ? `/stage/stage3?from=${section}` : "/stage/stage3")
-                }
-              />
-            )}
           </div>
         </div>
       </div>
 
       {quizOpen && (
         <div
-          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3"
+          className="scrim fade-in fixed inset-0 z-30 grid place-items-center overflow-y-auto p-3"
           data-testid={quizOpen === "weekly" ? "weekly-quiz" : "daily-quiz"}
         >
-          <div className="cream-box w-full max-w-3xl rounded-3xl p-5">
+          <div className="glass-light pop w-full max-w-3xl rounded-[28px] p-5">
             <WordQuiz mode={quizOpen} onClose={() => setQuizOpen(null)} />
           </div>
         </div>
       )}
       {certsOpen && (
         <div
-          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3"
+          className="scrim fade-in fixed inset-0 z-30 grid place-items-center overflow-y-auto p-3"
           data-testid="select-certs-panel"
         >
-          <div className="glass pop text-ink flex max-h-full w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5">
+          <div className="glass-light pop soft-scroll text-ink flex max-h-full w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5">
             <div className="flex justify-end">
               <button
                 type="button"
-                className="btn btn-ghost px-3"
+                className="btn btn-ghost min-h-11 px-4"
                 onClick={() => setCertsOpen(false)}
                 data-testid="select-certs-close"
               >
@@ -1174,7 +706,7 @@ export function StageSelect() {
         </div>
       )}
       {avatarOpen && (
-        <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3">
+        <div className="scrim fade-in fixed inset-0 z-30 grid place-items-center overflow-y-auto p-3">
           <AvatarEditor mode="free" onDone={() => setAvatarOpen(false)} />
         </div>
       )}
@@ -1182,17 +714,29 @@ export function StageSelect() {
   );
 }
 
+/** 「押すと 始まる」の 印（カードの 右はしの 丸い ▶）。 */
+function GoMark() {
+  return (
+    <span
+      aria-hidden
+      className="bg-cocoa-btn grid h-7 w-7 shrink-0 place-items-center rounded-full text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_2px_0_var(--color-cocoa-deep)]"
+    >
+      <IconPlay className="h-3.5 w-3.5" />
+    </span>
+  );
+}
+
 function RouteStop({ label, color, ring }: { label: string; color: string; ring?: string }) {
   return (
     <div className="flex flex-col items-center gap-1">
       <span
-        className="inline-block h-3.5 w-3.5 rounded-full border-2 border-white shadow-sm"
+        className="inline-block h-4 w-4 rounded-full border-2 border-white shadow-sm"
         style={{
           backgroundColor: color,
           boxShadow: ring ? `0 0 0 2px ${ring}` : undefined,
         }}
       />
-      <span className="text-ink whitespace-nowrap">
+      <span className="text-ink text-[15px] leading-[1.5] font-extrabold whitespace-nowrap">
         <RubyText text={label} />
       </span>
     </div>
@@ -1200,256 +744,504 @@ function RouteStop({ label, color, ring }: { label: string; color: string; ring?
 }
 
 function RouteLine({ color }: { color: string }) {
-  return <span className="mb-4 h-1 flex-1 rounded-full" style={{ backgroundColor: color }} />;
+  return <span className="mt-1.5 h-1 flex-1 rounded-full" style={{ backgroundColor: color }} />;
 }
 
-const STAGE2_TESTER_STOPS: readonly { icon: string; key: UiKey }[] = [
+type Stops = readonly { icon: string; key: UiKey }[];
+
+const STAGE2_TESTER_STOPS: Stops = [
   { icon: "💻", key: "s2t.stop1" },
   { icon: "📝", key: "s2t.stop2" },
   { icon: "⏳", key: "s2t.stop3" },
   { icon: "🎤", key: "s2t.stop4" },
 ];
 
-const STAGE3_STOPS: readonly { icon: string; key: UiKey }[] = [
+const STAGE3_STOPS: Stops = [
   { icon: "🏢", key: "s2.stop1" },
   { icon: "🤝", key: "s2.stop2" },
   { icon: "👂", key: "s2.stop3" },
   { icon: "🎤", key: "s2.stop4" },
 ];
 
-const LUNCH_STOPS: readonly { icon: string; key: UiKey }[] = [
+const LUNCH_STOPS: Stops = [
   { icon: "🚪", key: "life.stop1" },
   { icon: "📋", key: "life.stop2" },
   { icon: "🍱", key: "life.stop3" },
   { icon: "💴", key: "life.stop4" },
 ];
 
-const NOMIKAI_STOPS: readonly { icon: string; key: UiKey }[] = [
+const NOMIKAI_STOPS: Stops = [
   { icon: "🪑", key: "nomikai.stop1" },
   { icon: "🥂", key: "nomikai.stop2" },
   { icon: "🍗", key: "nomikai.stop3" },
   { icon: "👋", key: "nomikai.stop4" },
 ];
-const KONBINI_STOPS: readonly { icon: string; key: UiKey }[] = [
+const KONBINI_STOPS: Stops = [
   { icon: "🍙", key: "konbini.stop1" },
   { icon: "🧾", key: "konbini.stop2" },
   { icon: "🪑", key: "konbini.stop3" },
 ];
 
-const HOME_STOPS: readonly { icon: string; key: UiKey }[] = [
+const HOME_STOPS: Stops = [
   { icon: "🚉", key: "kaerimichi.stop1" },
   { icon: "🔁", key: "kaerimichi.stop2" },
   { icon: "🌙", key: "kaerimichi.stop3" },
 ];
 
-const SHOGAI_STOPS: readonly { icon: string; key: UiKey }[] = [
+const SHOGAI_STOPS: Stops = [
   { icon: "💬", key: "shogai.stop1" },
   { icon: "🔍", key: "shogai.stop2" },
   { icon: "✉️", key: "shogai.stop3" },
 ];
 
-const NIPPO_STOPS: readonly { icon: string; key: UiKey }[] = [
+const NIPPO_STOPS: Stops = [
   { icon: "🕠", key: "nippo.stop1" },
   { icon: "📝", key: "nippo.stop2" },
   { icon: "👋", key: "nippo.stop3" },
 ];
 
-const REVIEW_STOPS: readonly { icon: string; key: UiKey }[] = [
+const REVIEW_STOPS: Stops = [
   { icon: "🔍", key: "review.stop1" },
   { icon: "🔧", key: "review.stop2" },
   { icon: "💬", key: "review.stop3" },
 ];
 
-const DENWA_STOPS: readonly { icon: string; key: UiKey }[] = [
+const DENWA_STOPS: Stops = [
   { icon: "☎️", key: "denwa.stop1" },
   { icon: "📝", key: "denwa.stop2" },
   { icon: "🙇", key: "denwa.stop3" },
 ];
 
-const SHITSUMON_STOPS: readonly { icon: string; key: UiKey }[] = [
+const SHITSUMON_STOPS: Stops = [
   { icon: "⛔", key: "shitsumon.stop1" },
   { icon: "💬", key: "shitsumon.stop2" },
   { icon: "🙇", key: "shitsumon.stop3" },
 ];
 
-const AME_STOPS: readonly { icon: string; key: UiKey }[] = [
+const AME_STOPS: Stops = [
   { icon: "☂️", key: "ame.stop1" },
   { icon: "🚉", key: "ame.stop2" },
   { icon: "📱", key: "ame.stop3" },
 ];
 
-const YAKUSHO_STOPS: readonly { icon: string; key: UiKey }[] = [
+const YAKUSHO_STOPS: Stops = [
   { icon: "🎫", key: "yakusho.stop1" },
   { icon: "📝", key: "yakusho.stop2" },
   { icon: "🪪", key: "yakusho.stop3" },
 ];
 
-const GINKO_STOPS: readonly { icon: string; key: UiKey }[] = [
+const GINKO_STOPS: Stops = [
   { icon: "🎫", key: "ginko.stop1" },
   { icon: "📝", key: "ginko.stop2" },
   { icon: "🔢", key: "ginko.stop3" },
 ];
 
-const KUSURI_STOPS: readonly { icon: string; key: UiKey }[] = [
+const KUSURI_STOPS: Stops = [
   { icon: "📱", key: "kusuri.stop1" },
   { icon: "🗣️", key: "kusuri.stop2" },
   { icon: "💊", key: "kusuri.stop3" },
 ];
 
-const SUPER_STOPS: readonly { icon: string; key: UiKey }[] = [
+const SUPER_STOPS: Stops = [
   { icon: "🏷️", key: "supermarket.stop1" },
   { icon: "🥚", key: "supermarket.stop2" },
   { icon: "🧾", key: "supermarket.stop3" },
 ];
 
-const LUNCH2_STOPS: readonly { icon: string; key: UiKey }[] = [
+const LUNCH2_STOPS: Stops = [
   { icon: "🍝", key: "life2.stop1" },
   { icon: "👉", key: "life.stop2" },
   { icon: "🍽️", key: "life.stop3" },
   { icon: "💴", key: "life.stop4" },
 ];
 
-/** ステージ2・3の 行き先チケットカード（ステージ1と 同じ 形）。 */
+/** カードに 出す ステージの 中身（台本の JSON から 要る 所だけ）。 */
+type StageData = {
+  title: string;
+  subtitle: string;
+  chapters: { no: number; title: string }[];
+  words: { word: string; en: string }[];
+  sections: { id: string; chapter: number; title: string; words?: string[] }[];
+};
+
+/** 建物（タブ）ごとの カードの 決まった 所。開いて いるか・クリアしたかは 保存の データから 出す。 */
+type CardInfo = {
+  /** 保存の データと URL（/stage/<stageId>）の 名前。 */
+  stageId: string;
+  stage: StageData;
+  /** バッジに「ステージ N」の 代わりに 出す 言葉（日本の 生活 など）。 */
+  badgeKey?: UiKey;
+  /** きょうの 流れ。"route" は ステージ1の 路線（家 → 天王寺 → 本町 → 阿波座）。 */
+  stops: Stops | "route";
+  /** まだ 開いて いない ときに 出す「先に する こと」。 */
+  lockedKey: UiKey;
+  /** 右上の ネクマックスの 絵（public/img/nexmax/）。 */
+  mascot: string;
+  /** 修了証の ボタンを 出すか（ランチの 店は 食べ物ずかんが その 代わり）。 */
+  certificate?: boolean;
+  /** 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/07 の「初級と上級」・08 §3-1b）。 */
+  adv?: { stageId: string; testid: string; leadKey: UiKey };
+};
+
+const STAGE_CARDS: Record<StageTab, CardInfo> = {
+  1: {
+    stageId: "stage1",
+    stage: stage1,
+    stops: "route",
+    lockedKey: "select.locked",
+    mascot: "guide.webp",
+  },
+  // ステージ2（テスター業務。ステージ1を クリアすると 開く）
+  2: {
+    stageId: "stage2",
+    stage: stage2,
+    stops: STAGE2_TESTER_STOPS,
+    lockedKey: "s2.locked",
+    mascot: "build.webp",
+  },
+  // ステージ3（Aoba ミーティング。ステージ2を クリアすると 開く）
+  3: {
+    stageId: "stage3",
+    stage: stage3,
+    stops: STAGE3_STOPS,
+    lockedKey: "s3.locked",
+    mascot: "hello.webp",
+  },
+  // 日本の 生活（先輩と ランチ。docs/design/08_ランチと飲み会.md）
+  life: {
+    stageId: "lunch",
+    stage: lunch,
+    badgeKey: "select.life",
+    stops: LUNCH_STOPS,
+    lockedKey: "life.locked",
+    mascot: "cheer.webp",
+    certificate: false,
+    adv: { stageId: "lunch-adv", testid: "lunch-adv-start", leadKey: "life.advLead" },
+  },
+  // 日本の 生活 2（食品サンプルの 店。docs/design/08_ランチと飲み会.md §2-2）
+  life2: {
+    stageId: "lunch2",
+    stage: lunch2,
+    badgeKey: "select.life2",
+    stops: LUNCH2_STOPS,
+    lockedKey: "life2.locked",
+    mascot: "hello.webp",
+    certificate: false,
+  },
+  // はじめての 飲み会（入社の 日の 夜。docs/design/08_ランチと飲み会.md §3）
+  nomikai: {
+    stageId: "nomikai",
+    stage: nomikai,
+    badgeKey: "select.nomikai",
+    stops: NOMIKAI_STOPS,
+    lockedKey: "nomikai.locked",
+    mascot: "cheer.webp",
+    adv: { stageId: "nomikai-adv", testid: "nomikai-adv-start", leadKey: "nomikai.advLead" },
+  },
+  // コンビニで 昼ご飯（docs/design/08_ランチと飲み会.md §4）
+  konbini: {
+    stageId: "konbini",
+    stage: konbini,
+    badgeKey: "select.konbini",
+    stops: KONBINI_STOPS,
+    lockedKey: "konbini.locked",
+    mascot: "guide.webp",
+  },
+  // 帰りの 電車（飲み会の あと。docs/design/08_ランチと飲み会.md §3-6）
+  kaerimichi: {
+    stageId: "kaerimichi",
+    stage: kaerimichi,
+    badgeKey: "select.kaerimichi",
+    stops: HOME_STOPS,
+    lockedKey: "kaerimichi.locked",
+    mascot: "guide.webp",
+  },
+  // 夕方の 日報（お先に 失礼します。docs/design/09_チケットと朝礼.md §9）
+  nippo: {
+    stageId: "nippo",
+    stage: nippo,
+    badgeKey: "select.nippo",
+    stops: NIPPO_STOPS,
+    lockedKey: "nippo.locked",
+    mascot: "guide.webp",
+  },
+  // レビューの コメント（自分の プルリクエスト。docs/design/09_チケットと朝礼.md §10）
+  review: {
+    stageId: "review",
+    stage: review,
+    badgeKey: "select.review",
+    stops: REVIEW_STOPS,
+    lockedKey: "review.locked",
+    mascot: "guide.webp",
+  },
+  // 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11）
+  denwa: {
+    stageId: "denwa",
+    stage: denwa,
+    badgeKey: "select.denwa",
+    stops: DENWA_STOPS,
+    lockedKey: "denwa.locked",
+    mascot: "guide.webp",
+  },
+  // チャットで 質問（開発の 環境の エラー。docs/design/09_チケットと朝礼.md §12）
+  shitsumon: {
+    stageId: "shitsumon",
+    stage: shitsumon,
+    badgeKey: "select.shitsumon",
+    stops: SHITSUMON_STOPS,
+    lockedKey: "shitsumon.locked",
+    mascot: "guide.webp",
+  },
+  // 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8）
+  shogai: {
+    stageId: "shogai",
+    stage: shogai,
+    badgeKey: "select.shogai",
+    stops: SHOGAI_STOPS,
+    lockedKey: "shogai.locked",
+    mascot: "guide.webp",
+  },
+  // 雨の 朝（電車が おくれる。docs/design/01_ステージ1.md の「雨の 朝」）
+  ame: {
+    stageId: "ame",
+    stage: ame,
+    badgeKey: "select.ame",
+    stops: AME_STOPS,
+    lockedKey: "ame.locked",
+    mascot: "guide.webp",
+  },
+  // 風邪を ひいた 朝（薬局。docs/design/08_ランチと飲み会.md §5-1）
+  kusuri: {
+    stageId: "kusuri",
+    stage: kusuri,
+    badgeKey: "select.kusuri",
+    stops: KUSURI_STOPS,
+    lockedKey: "kusuri.locked",
+    mascot: "guide.webp",
+  },
+  // 区役所（住所の 届け出。docs/design/08_ランチと飲み会.md §5-2）
+  yakusho: {
+    stageId: "yakusho",
+    stage: yakusho,
+    badgeKey: "select.yakusho",
+    stops: YAKUSHO_STOPS,
+    lockedKey: "yakusho.locked",
+    mascot: "guide.webp",
+  },
+  // 銀行（口座を 作る。docs/design/08_ランチと飲み会.md §5-3）
+  ginko: {
+    stageId: "ginko",
+    stage: ginko,
+    badgeKey: "select.ginko",
+    stops: GINKO_STOPS,
+    lockedKey: "ginko.locked",
+    mascot: "guide.webp",
+  },
+  // 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5）
+  supermarket: {
+    stageId: "supermarket",
+    stage: supermarket,
+    badgeKey: "select.supermarket",
+    stops: SUPER_STOPS,
+    lockedKey: "supermarket.locked",
+    mascot: "hello.webp",
+  },
+};
+
+/**
+ * 行き先チケットカード（選んだ ステージの 1まい）。上から、行き先の 札と 様子 → 題 → 説明 → きょうの 流れ → ボタン。
+ * lg より 広い 画面では、まん中（題〜流れ）だけが たてに 動き、ボタンは いつも 見える。
+ */
 function StageTicketCard({
-  stageNo,
-  badgeKey,
-  certificate = true,
-  stageId,
-  stage,
-  stops,
-  lockedKey,
-  mascot,
-  headerBg,
-  badgeBg,
+  tab,
+  info,
   unlocked,
   onHover,
-  go,
 }: {
-  stageNo: number | string;
-  /** バッジに「ステージ N」の 代わりに 出す 言葉（日本の 生活）。 */
-  badgeKey?: UiKey;
-  /** 修了証の ボタンを 出すか（生活の ステージは 食べ物ずかんが その 代わり）。 */
-  certificate?: boolean;
-  stageId: string;
-  stage: {
-    title: string;
-    subtitle: string;
-    chapters: { no: number; title: string }[];
-    words: { word: string; en: string }[];
-    sections: { id: string; chapter: number; title: string; words?: string[] }[];
-  };
-  stops: readonly { icon: string; key: UiKey }[];
-  lockedKey: UiKey;
-  mascot: string;
-  headerBg: string;
-  badgeBg: string;
+  tab: StageTab;
+  info: CardInfo;
   unlocked: boolean;
   onHover: (on: boolean) => void;
-  go: (section?: string) => void;
 }) {
+  const { stageId, stage, stops, adv } = info;
   const [, navigate] = useLocation();
   const progress = useGame((s) => s.stages[stageId]);
   const resetStage = useGame((s) => s.resetStage);
+  const advCleared = useGame((s) => Boolean(adv && s.stages[adv.stageId]?.cleared));
   const [chapters, setChapters] = useState(false);
   const cleared = Boolean(progress?.cleared);
   const resume = progress?.section;
   // 店で 見つけた ことば（07 の D5。3D の 町の 看板と 同じ 数）
   const notes = useGame((s) => s.words);
   const shopWords = shopWordCount(stageId, notes, (id) => Boolean(wordById(id)));
+  const go = (section?: string) =>
+    navigate(section ? `/stage/${stageId}?from=${section}` : `/stage/${stageId}`);
+
+  // 「場面を 選ぶ」を 開いたら、一覧が 見える 所まで カードの 中を 動かす
+  const body = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!chapters || !body.current || !list.current) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    body.current.scrollTo({ top: list.current.offsetTop - 8, behavior: calm ? "auto" : "smooth" });
+  }, [chapters]);
+
   return (
     <article
-      className={`glass pop flex flex-col overflow-hidden rounded-[28px] ${unlocked ? "" : "opacity-95"}`}
-      data-testid={`stage-card-${stageNo}`}
+      className="glass pop flex flex-col overflow-hidden rounded-[28px] lg:min-h-0"
+      data-testid={`stage-card-${tab}`}
       data-locked={!unlocked}
     >
-      <div
-        className={`relative flex items-center justify-between overflow-hidden px-5 py-3 ${headerBg}`}
-      >
+      {/* 上の 帯: 行き先の 札と 様子（チケットの 切り取り線） */}
+      <div className="bg-paper-2 border-line flex shrink-0 items-center justify-between gap-2 border-b-2 border-dashed py-1.5 pr-4 pl-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white shadow ${badgeBg}`}
-          >
-            {badgeKey ? (
-              <RubyText text={t(badgeKey)} />
+          <span className="pill pill-teal px-3.5 py-1 text-base">
+            {info.badgeKey ? (
+              <RubyText text={t(info.badgeKey)} />
             ) : (
               <>
-                <RubyText text={t("select.stage")} /> {stageNo}
+                <RubyText text={t("select.stage")} /> {tab}
               </>
             )}
           </span>
           {cleared && (
-            <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white shadow">
+            <span className="pill pill-leaf py-1 text-base">
               <IconCheck className="h-4 w-4" />
               <RubyText text={t("select.cleared")} />
             </span>
           )}
           {!unlocked && (
-            <span className="rounded-full bg-[#6b5344] px-3 py-1 text-sm font-extrabold text-white shadow">
-              🔒 <RubyText text={t(lockedKey)} />
+            <span className={`pill py-1 text-base ${LOCK_BG}`}>
+              <IconLock className="h-4 w-4" />
+              <RubyText text={t("select.lockTag")} />
             </span>
           )}
         </div>
         <img
-          src={`${import.meta.env.BASE_URL}img/nexmax/${mascot}`}
+          src={`${import.meta.env.BASE_URL}img/nexmax/${info.mascot}`}
           alt=""
-          className="h-12 w-12 shrink-0 drop-shadow-[0_4px_8px_rgba(74,52,38,0.18)]"
+          className="h-11 w-11 shrink-0 drop-shadow-[0_3px_5px_rgba(92,62,38,0.2)]"
         />
       </div>
-      <div className="text-ink flex flex-1 flex-col gap-2.5 p-5">
+
+      {/* まん中: 題・説明・きょうの 流れ */}
+      <div
+        ref={body}
+        className="soft-scroll text-ink relative flex flex-col gap-3 px-5 pt-3 pb-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+      >
+        {/* まだ 開いて いない ときは、先に する ことを 1つ はっきり 出す */}
+        {!unlocked && (
+          <p
+            className="bg-amber-soft border-amber-btn/50 text-amber-deep flex items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-lg leading-[1.8] font-extrabold"
+            data-testid={`${stageId}-locked-note`}
+          >
+            <span className="bg-amber-btn grid h-9 w-9 shrink-0 place-items-center rounded-full text-white">
+              <IconLock className="h-5 w-5" />
+            </span>
+            <RubyText text={t(info.lockedKey)} />
+          </p>
+        )}
         <div>
-          <h2 className="text-xl leading-relaxed font-extrabold">
+          <h2 className="text-[26px] leading-[1.6] font-extrabold">
             <RubyText text={stage.title} />
           </h2>
-          <p className="text-ink/85 text-sm font-bold">
+          <p className="text-cocoa text-lg leading-[1.75] font-bold">
             <RubyText text={stage.subtitle} />
           </p>
         </div>
-        <div className="cream-box rounded-2xl px-3.5 py-2">
-          <p className="text-cocoa mb-1 text-xs font-extrabold">
-            <RubyText text={t("s2.flowLabel")} />
+
+        <div className="cream-box rounded-2xl px-3.5 pt-2 pb-2.5">
+          <p className="text-cocoa mb-1.5 text-sm font-extrabold">
+            <RubyText text={t(stops === "route" ? "select.routeLabel" : "s2.flowLabel")} />
           </p>
-          <div className="flex items-center justify-between gap-1 text-xs font-extrabold">
-            {stops.map((stop, i) => (
-              <span key={stop.key} className="contents">
-                {i > 0 && <RouteLine color="#9fd3b6" />}
-                <span className="flex flex-col items-center gap-0.5">
-                  <span className="text-lg leading-none">{stop.icon}</span>
-                  <span className="text-ink whitespace-nowrap">
-                    <RubyText text={t(stop.key)} />
+          {stops === "route" ? (
+            // ミニ路線バー（家 → 天王寺 → 本町 → 阿波座。線の 色は 本物の 路線の 色）
+            <div className="flex items-start justify-between gap-1">
+              <RouteStop label={t("select.stopHome")} color="#f09c42" />
+              <RouteLine color="#e2c8a0" />
+              <RouteStop label={t("select.stopTennoji")} color="#e5171f" />
+              <RouteLine color="#e5171f" />
+              <RouteStop label={t("select.stopHommachi")} color="#019a66" ring="#e5171f" />
+              <RouteLine color="#019a66" />
+              <RouteStop label={t("select.stopAwaza")} color="#019a66" />
+            </div>
+          ) : (
+            <div className="flex items-start justify-between gap-1">
+              {stops.map((stop, i) => (
+                <span key={stop.key} className="contents">
+                  {i > 0 && <span className="bg-leaf-btn/35 mt-3.5 h-1 flex-1 rounded-full" />}
+                  <span className="flex flex-col items-center gap-1">
+                    <span aria-hidden className="text-[28px] leading-none">
+                      {stop.icon}
+                    </span>
+                    <span className="text-ink text-[15px] leading-[1.5] font-extrabold whitespace-nowrap">
+                      <RubyText text={t(stop.key)} />
+                    </span>
                   </span>
                 </span>
-              </span>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
-        <p className="text-cocoa text-sm font-bold" data-testid={`${stageId}-info`}>
-          <RubyText
-            text={t("select.info", {
-              scenes: stage.sections.length,
-              words: stage.words.length,
-            })}
-          />
-        </p>
-        {shopWords.total > 0 && (
+
+        {/* 学ぶ量の目安と、店で 見つけた ことば */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <p
-            className="flex items-center gap-2 text-sm font-extrabold text-[#8a4b0f]"
-            data-testid={`shop-words-${stageId}`}
-            data-found={shopWords.found}
-            data-total={shopWords.total}
+            className="text-cocoa text-base leading-[1.8] font-bold"
+            data-testid={`${stageId}-info`}
           >
-            <span aria-hidden>{shopWords.found >= shopWords.total ? "★" : "🔎"}</span>
-            <RubyText text={t("town.cardWords")} />
-            <span className="rounded-full bg-[#fff1c9] px-2 py-0.5">
-              {shopWords.found} / {shopWords.total}
-            </span>
+            <RubyText
+              text={t("select.info", {
+                scenes: stage.sections.length,
+                words: stage.words.length,
+              })}
+            />
+          </p>
+          {shopWords.total > 0 && (
+            <p
+              className="text-amber-deep flex items-center gap-1.5 text-base leading-[1.8] font-extrabold"
+              data-testid={`shop-words-${stageId}`}
+              data-found={shopWords.found}
+              data-total={shopWords.total}
+            >
+              <span aria-hidden>{shopWords.found >= shopWords.total ? "★" : "🔎"}</span>
+              <RubyText text={t("town.cardWords")} />
+              <span className="bg-amber-soft border-amber-btn/40 rounded-full border px-2 leading-[1.6]">
+                {shopWords.found} / {shopWords.total}
+              </span>
+            </p>
+          )}
+        </div>
+
+        {adv && (
+          <p className="bg-amber-soft text-amber-deep rounded-2xl px-3.5 py-1.5 text-base leading-[1.8] font-bold">
+            <span aria-hidden>🔥 </span>
+            <RubyText text={t("select.townAdv")} />
+            ：
+            <RubyText text={t(adv.leadKey)} />
           </p>
         )}
-        <div className="mt-1 flex flex-wrap gap-2">
+
+        {chapters && unlocked && (
+          <div ref={list}>
+            <SceneList
+              stageId={stageId}
+              chapters={stage.chapters}
+              sections={stage.sections}
+              go={(id) => go(id)}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* 下: ボタン（いつも 見える。みどりは「はじめる／つづきから」の 1つだけ） */}
+      <div className="border-line bg-paper-2 before:from-paper-2 relative flex shrink-0 flex-col gap-2 border-t-2 px-5 pt-3 pb-4 before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:hidden before:h-5 before:bg-linear-to-t before:to-transparent before:content-[''] lg:before:block">
+        <div className="flex flex-wrap gap-2">
           {resume && unlocked ? (
             <>
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary min-h-14 min-w-[120px] flex-1 px-4 text-lg"
                 onClick={() => go(resume)}
                 onMouseEnter={() => onHover(true)}
                 onMouseLeave={() => onHover(false)}
@@ -1460,7 +1252,7 @@ function StageTicketCard({
               </button>
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-ghost min-h-14 px-3 text-[15px]"
                 onClick={() => {
                   resetStage(stageId);
                   go();
@@ -1472,7 +1264,7 @@ function StageTicketCard({
           ) : (
             <button
               type="button"
-              className="btn btn-primary disabled:opacity-60"
+              className="btn btn-primary min-h-14 min-w-[120px] flex-1 px-4 text-lg"
               onClick={() => go()}
               onMouseEnter={() => onHover(unlocked)}
               onMouseLeave={() => onHover(false)}
@@ -1486,30 +1278,42 @@ function StageTicketCard({
           {unlocked && (
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost min-h-14 px-3 text-[15px]"
+              aria-expanded={chapters}
               onClick={() => setChapters(!chapters)}
               data-testid={`${stageId}-chapters`}
             >
               <RubyText text={t("select.chapters")} />
             </button>
           )}
-          {cleared && certificate && (
+          {cleared && info.certificate !== false && (
             <button
               type="button"
-              className="btn btn-sky"
+              className="btn btn-teal min-h-14 px-3 text-[15px]"
               onClick={() => navigate(`/certificate/${stageId}`)}
             >
               <RubyText text={t("select.certificate")} />
             </button>
           )}
         </div>
-        {chapters && unlocked && (
-          <SceneList
-            stageId={stageId}
-            chapters={stage.chapters}
-            sections={stage.sections}
-            go={(id) => go(id)}
-          />
+        {/* 上級（自分で 選ぶ。はじめから 選んで よい） */}
+        {adv && (
+          <button
+            type="button"
+            className="btn btn-amber min-h-[52px] w-full justify-between px-4 text-lg"
+            disabled={!unlocked}
+            onClick={() => navigate(`/stage/${adv.stageId}`)}
+            data-testid={adv.testid}
+          >
+            <span className="flex items-center gap-2">
+              <span aria-hidden>🔥</span>
+              <span>
+                <RubyText text={t("life.adv")} />
+                {advCleared && " ✓"}
+              </span>
+            </span>
+            <IconPlay className="h-4 w-4" />
+          </button>
         )}
       </div>
     </article>

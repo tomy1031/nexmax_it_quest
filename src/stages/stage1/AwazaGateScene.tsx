@@ -81,11 +81,11 @@ export function AwazaGateScene() {
     () =>
       merge([
         // 改札の 線の かべ（左は ひくい。右は 駅の 事務室の 高い かべ。ポスターを はる）
-        block(5.9, 1.1, 0.25, "#c8ced6", { pos: [-4.95, 0, 0] }),
-        block(5.9, 3.4, 0.25, "#e3e6ea", { pos: [4.95, 0, 0] }),
+        block(5.9, 1.1, 0.25, "#eadcc2", { pos: [-4.95, 0, 0] }),
+        block(5.9, 3.4, 0.25, "#f9efdc", { pos: [4.95, 0, 0] }),
         // 出口への 階段（おくの かべの 前。見た目だけ）
         ...Array.from({ length: 6 }, (_, i) =>
-          block(3.2, 0.18 * (i + 1), 0.34, i % 2 ? "#c3c7cd" : "#cfd3d9", {
+          block(3.2, 0.18 * (i + 1), 0.34, i % 2 ? "#e2d2b6" : "#eedfc6", {
             pos: [-4.5, 0, -5.6 - i * 0.34],
           }),
         ),
@@ -98,7 +98,7 @@ export function AwazaGateScene() {
   return (
     <>
       <Lights preset="underground" />
-      <color attach="background" args={["#d7dde5"]} />
+      <color attach="background" args={["#f7efdf"]} />
       <Hall
         width={16}
         depth={16}

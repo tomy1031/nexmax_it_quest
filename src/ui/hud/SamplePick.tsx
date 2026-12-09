@@ -64,16 +64,16 @@ export function SamplePick() {
       data-food={food.id}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-3xl leading-[1.8] font-extrabold" data-testid="sample-name">
+        <p className="text-3xl leading-[1.8] font-extrabold break-keep" data-testid="sample-name">
           <RubyText text={food.name} />
         </p>
-        <span className="rounded-full bg-[#8f6626] px-3 py-1 text-lg font-extrabold text-white">
+        <span className="pill pill-amber px-3.5 py-1 text-xl">
           {food.price.toLocaleString()}
           <RubyText text={t("tm.yen")} />
         </span>
       </div>
       <section className="cream-box flex flex-col gap-0.5 rounded-2xl px-3 py-2">
-        <p className="text-lg leading-[2.1] font-bold" data-testid="sample-easy">
+        <p className="text-xl leading-[2.1] font-bold" data-testid="sample-easy">
           <RubyText text={food.easy} />
         </p>
         <p lang="en" className="text-cocoa text-base font-extrabold">
@@ -82,13 +82,17 @@ export function SamplePick() {
       </section>
       <div className="flex flex-wrap justify-end gap-2">
         {canSpeak && (
-          <button type="button" className="btn btn-sky px-4" onClick={() => speakJa(food.name)}>
+          <button
+            type="button"
+            className="btn btn-sky min-h-12 px-4"
+            onClick={() => speakJa(food.name)}
+          >
             🔊 <RubyText text={t("hud.speak")} />
           </button>
         )}
         <button
           type="button"
-          className="btn btn-sub min-h-12 px-4"
+          className="btn btn-sub min-h-12 px-4 text-lg"
           onClick={() => useSamplePick.setState({ openId: null })}
           data-testid="sample-back"
         >
@@ -96,7 +100,7 @@ export function SamplePick() {
         </button>
         <button
           type="button"
-          className="btn btn-primary min-h-12 px-5 text-lg"
+          className="btn btn-primary min-h-12 px-6 text-xl"
           onClick={choose}
           data-testid="sample-choose"
         >

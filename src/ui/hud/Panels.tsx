@@ -58,7 +58,7 @@ export function Panels() {
   if (panel.id === "incident")
     return <IncidentPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
   return (
-    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
+    <div className="scrim fade-in pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto p-3">
       {panel.id === "nmchat" && (
         <div className="w-full max-w-4xl">
           <NMChat mode="onboarding" channel={panel.mode} onDone={close} />
@@ -97,7 +97,7 @@ export function Panels() {
       )}
       {panel.id === "food-book" && (
         <div
-          className="glass-light pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
+          className="glass-light pop text-ink soft-scroll flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
           data-testid="food-book-panel"
         >
           <h3 className="text-center text-2xl font-extrabold">
@@ -118,9 +118,9 @@ export function Panels() {
         </div>
       )}
       {panel.id === "memo" && (
-        <div className="glass pop flex w-full max-w-xl flex-col gap-3 rounded-[28px] p-5">
+        <div className="glass-light pop text-ink soft-scroll flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5">
           <MemoList />
-          <button type="button" className="btn btn-primary self-end" onClick={close}>
+          <button type="button" className="btn btn-primary min-h-12 self-end px-6" onClick={close}>
             <RubyText text={t("hud.close")} />
           </button>
         </div>
@@ -166,7 +166,7 @@ function PhoneOverlay() {
   if (!ringing) return null;
   return (
     <div className="absolute right-6 bottom-40 sm:right-12">
-      <div className="shake grid h-40 w-24 place-items-center rounded-[1.4rem] border-4 border-slate-700 bg-gradient-to-b from-slate-800 to-slate-900 shadow-2xl">
+      <div className="shake border-cocoa-deep bg-cocoa-btn grid h-40 w-24 place-items-center rounded-[1.4rem] border-4 shadow-[0_10px_24px_rgb(var(--shadow-rgb)/0.35)]">
         <span className="text-4xl">📳</span>
       </div>
     </div>

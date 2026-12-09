@@ -40,6 +40,7 @@ import {
   ROOM_D,
   ROOM_W,
   roomGeometry,
+  shellGeometry,
   SACKER_X,
   SACKER_Y,
   SELF_Z,
@@ -56,7 +57,7 @@ import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
-import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, Shot, V3 } from "@/three/layout";
 import { player } from "@/three/player";
 
@@ -168,6 +169,8 @@ function drawCard(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.lineWidth = h * 0.05;
   ctx.strokeRect(0, 0, w, h);
 }
+/** 上からの 光の かげを 落とさない・受けない 物に 付ける しるし（`@/three/helpers` の Sun が この しるしを 見る）。 */
+const NO_SHADOW = { shadowSet: true };
 const INK = "#3b2c23";
 const RED = "#c8382e";
 const GRAY = "#6b5b50";
@@ -246,16 +249,17 @@ export function SupermarketScene() {
   const showDoor = useWaiting("door-out");
 
   const room = useMemo(() => roomGeometry(), []);
+  const shell = useMemo(() => shellGeometry(), []);
   const lights = useMemo(() => lightGeometry(), []);
   const chicken = useMemo(() => chickenGeometry(), []);
   const yogurtShelf = useMemo(() => yogurtShelfGeometry(), []);
   const eggShelf = useMemo(() => eggShelfGeometry(), []);
   const bento = useMemo(() => bentoGeometry(), []);
-  const lightMat = useMemo(() => glowMaterial("#ffffff", 1), []);
+  const lightMat = useMemo(() => glowMaterial("#fffaf0", 1), []);
   const glassMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#d6eefa",
+        color: "#e3f4f8",
         transparent: true,
         opacity: 0.16,
         roughness: 0.15,
@@ -265,11 +269,11 @@ export function SupermarketScene() {
   );
   useEffect(
     () => () => {
-      for (const g of [room, lights, chicken, yogurtShelf, eggShelf, bento]) g.dispose();
+      for (const g of [room, shell, lights, chicken, yogurtShelf, eggShelf, bento]) g.dispose();
       lightMat.dispose();
       glassMat.dispose();
     },
-    [room, lights, chicken, yogurtShelf, eggShelf, bento, lightMat, glassMat],
+    [room, shell, lights, chicken, yogurtShelf, eggShelf, bento, lightMat, glassMat],
   );
 
   const sign = t("supermarket.sign");
@@ -277,19 +281,18 @@ export function SupermarketScene() {
 
   return (
     <>
-      {/* 白くて 明るい 店の 明かり（夕方は 外が 暗く なり、窓の 外が オレンジ） */}
-      <hemisphereLight args={["#ffffff", "#c9d1d9", 1.85]} />
-      <directionalLight
-        position={[2, 8, 4]}
-        intensity={0.95}
-        color={evening ? "#ffe2c4" : "#ffffff"}
-      />
-      <ambientLight intensity={0.42} color="#f6f8ff" />
-      <pointLight position={[-2, 2.9, 0]} intensity={5} distance={11} color="#ffffff" />
-      <pointLight position={[3, 2.9, -1]} intensity={4} distance={9} color="#ffffff" />
-      <color attach="background" args={[evening ? "#3a2f55" : "#bfe3f6"]} />
+      {/* 明るい 店の 明かり（光の 決まり room ＋ 店の 左右を 明るく する 明かり 2つ。夕方は 窓の 方から オレンジの 光） */}
+      <Lights preset="room" />
+      <pointLight position={[-3.5, 2.7, -1]} intensity={3} distance={10} color="#fff6e8" />
+      <pointLight position={[3.5, 2.7, -1]} intensity={3} distance={10} color="#fff6e8" />
+      {evening && (
+        <pointLight position={[0, 2.2, 3.6]} intensity={4} distance={9} color="#ffc98a" />
+      )}
+      <color attach="background" args={[evening ? "#a998d4" : "#d9f0fb"]} />
       <mesh geometry={room} material={FLAT} />
-      <mesh geometry={lights} material={lightMat} raycast={() => null} />
+      {/* 天井・外の かべ・天井の 明かりは、かげを 落とさない（部屋の 中まで 上からの 光が 入る） */}
+      <mesh geometry={shell} material={FLAT} userData={NO_SHADOW} />
+      <mesh geometry={lights} material={lightMat} userData={NO_SHADOW} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
       {/* 窓の 外（町の 通り。夕方に なると 空が オレンジ） */}
@@ -605,7 +608,7 @@ export function SupermarketScene() {
         emissive
         deps={[total]}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#10151c";
+          ctx.fillStyle = "#173f42";
           ctx.fillRect(0, 0, w, h);
           ctx.fillStyle = "#d9534f";
           ctx.fillRect(w * 0.06, h * 0.84, w * 0.88, h * 0.04);

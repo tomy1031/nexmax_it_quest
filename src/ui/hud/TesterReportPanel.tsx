@@ -18,6 +18,8 @@ import { bugReportLine } from "@/lib/bug-report";
 import { fill, t, type UiKey } from "@/lib/t";
 import type { BugReportDraft, HendyState } from "@/stages/stage2/tester-store";
 import { RubyText } from "@/ui/RubyText";
+import { VerdictBox } from "@/ui/hud/GitHubParts";
+import { VERDICT_NG } from "@/ui/hud/github-style";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
 
 const BASE = import.meta.env.BASE_URL;
@@ -351,27 +353,27 @@ export function TesterReportPanel({
         data-testid="tester-report-panel"
         data-step={step}
       >
-        <div className="glass pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
+        <div className="glass-light pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
           {/* ヘッダー */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <img
                 src={`${BASE}img/people/hendy.webp`}
                 alt=""
-                className={`h-14 w-14 shrink-0 rounded-2xl border-2 border-[#e6d4b3] bg-[#f8efdc] object-cover ${speaking ? "ring-4 ring-[#24b878]" : ""}`}
+                className={`bg-paper-3 h-14 w-14 shrink-0 rounded-full border-[3px] border-white object-cover shadow-md ${speaking ? "ring-leaf-btn ring-4" : "ring-line ring-2"}`}
               />
               <div>
-                <span className="inline-flex items-center rounded-full bg-[#d66838] px-3 py-0.5 text-xs font-extrabold text-white">
+                <span className="pill pill-amber px-3 py-0.5 text-sm leading-[1.8]">
                   <RubyText text={t("speaker.hendy")} />
                 </span>
-                <p className="text-ink mt-0.5 text-base font-extrabold">
-                  🐞 <RubyText text={task.screen} />
+                <p className="text-ink mt-0.5 text-lg leading-[1.9] font-extrabold">
+                  <RubyText text={task.screen} />
                 </p>
               </div>
             </div>
             <button
               type="button"
-              className="btn btn-ghost min-h-9 px-3 py-1 text-xs"
+              className="btn btn-sub min-h-11 px-4 py-1 text-base"
               onClick={() => {
                 closeLive();
                 onBackToDesk();
@@ -386,7 +388,7 @@ export function TesterReportPanel({
           {step === "approach" && (
             <div className="flex flex-col gap-3" data-testid="tester-approach">
               <div className="cream-box rounded-2xl p-3.5">
-                <p className="text-cocoa text-xs font-extrabold">
+                <p className="text-cocoa text-base leading-[1.9] font-extrabold">
                   <RubyText text={t("tester.approachLead")} />
                 </p>
                 <p className="text-ink mt-1 text-xl leading-[2.2] font-extrabold sm:text-2xl">
@@ -398,10 +400,7 @@ export function TesterReportPanel({
               </div>
 
               {approachFail && (
-                <div
-                  className="rounded-2xl border-2 border-[#e25868] bg-[#fff0f2] px-4 py-2.5 text-base leading-relaxed font-extrabold text-[#9b1c2c]"
-                  data-testid="tester-approach-fail"
-                >
+                <VerdictBox ok={false} data-testid="tester-approach-fail">
                   <RubyText
                     text={t(
                       approachFail === "silent"
@@ -411,7 +410,7 @@ export function TesterReportPanel({
                           : "tester.approachFailWrong",
                     )}
                   />
-                </div>
+                </VerdictBox>
               )}
 
               {activeErr ? (
@@ -423,15 +422,13 @@ export function TesterReportPanel({
                 />
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-cocoa text-xs font-bold">
+                  <p className="text-cocoa text-base leading-[1.9] font-bold">
                     <RubyText text={t("talk.micHelp")} />
                   </p>
                   <button
                     type="button"
-                    className={`btn min-w-52 ${
-                      approachRec === "recording"
-                        ? "animate-pulse border-[#a83245] bg-[#d94f61] text-white shadow-[0_4px_0_#8f2838]"
-                        : "btn-primary"
+                    className={`btn min-h-[52px] min-w-56 px-6 text-lg ${
+                      approachRec === "recording" ? "btn-coral listening-pulse" : "btn-primary"
                     }`}
                     disabled={approachRec === "judging"}
                     onClick={() => {
@@ -459,7 +456,7 @@ export function TesterReportPanel({
           {/* ── Step 1.5: 忙しいときの返事（「今ちょっと忙しくて…5分待ってください」） ── */}
           {step === "busy-reply" && (
             <div className="flex flex-col gap-3" data-testid="tester-busy-reply">
-              <div className="rounded-2xl border-2 border-[#e6c46a] bg-[#fff8dc] p-4">
+              <div className="border-amber-btn/45 bg-amber-soft rounded-2xl border-2 p-4">
                 <p className="text-ink text-xl leading-[2.3] font-extrabold sm:text-2xl">
                   <RubyText text={t("tester.hendyBusyReply")} />
                 </p>
@@ -467,7 +464,7 @@ export function TesterReportPanel({
               <div className="flex justify-end">
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary min-h-[52px] px-6 text-lg"
                   onClick={async () => {
                     await onBusyWait();
                     setApproachFail(null);
@@ -475,7 +472,7 @@ export function TesterReportPanel({
                   }}
                   data-testid="tester-busy-wait"
                 >
-                  ⏳ <RubyText text={t("tester.wait5Min")} />
+                  <RubyText text={t("tester.wait5Min")} />
                 </button>
               </div>
             </div>
@@ -486,23 +483,23 @@ export function TesterReportPanel({
             <div className="grid gap-3 md:grid-cols-[1.05fr_1fr]" data-testid="tester-live-report">
               {/* 左: 報告の テンプレート（自分の バグ報告書を 表示） */}
               <div className="cream-box flex flex-col gap-2 rounded-2xl p-3.5">
-                <p className="text-cocoa text-xs font-extrabold">
-                  📋 <RubyText text={t("tester.templateTitle")} />
+                <p className="text-cocoa text-base leading-[1.9] font-extrabold">
+                  <RubyText text={t("tester.templateTitle")} />
                 </p>
-                <ol className="flex flex-col gap-1.5 text-sm leading-relaxed font-extrabold">
+                <ol className="flex flex-col gap-1.5 text-base leading-[1.9] font-extrabold">
                   <TemplateRow label={t("tester.fieldWhere")} value={draft.where} num="①" />
                   <TemplateRow label={t("tester.fieldAction")} value={draft.action} num="②" />
                   <TemplateRow label={t("tester.fieldActual")} value={draft.actual} num="③" />
                   <TemplateRow label={t("tester.fieldExpected")} value={draft.expected} num="④" />
                 </ol>
-                <div className="rounded-xl border border-[#e6d4b3] bg-white px-3 py-2 text-sm leading-[2.1] font-bold">
+                <div className="border-line bg-paper rounded-2xl border-2 px-3 py-2 text-base leading-[2.1] font-bold">
                   <RubyText text={bugReportLine(draft)} />
                 </div>
               </div>
 
               {/* 右: ヘンディさんの セリフ・マイク・採点結果 */}
               <div className="flex flex-col gap-2.5">
-                <div className="rounded-2xl border-2 border-[#c8e6d4] bg-[#f2fbf6] px-3.5 py-2.5">
+                <div className="border-amber-btn/45 bg-amber-soft rounded-2xl border-2 px-3.5 py-2.5">
                   <p
                     className="text-ink text-lg leading-[2.2] font-extrabold"
                     data-testid="tester-hendy-reply"
@@ -512,8 +509,8 @@ export function TesterReportPanel({
                 </div>
 
                 {heard && (
-                  <div className="rounded-xl border border-[#e6d4b3] bg-white px-3 py-1.5 text-sm font-bold">
-                    <span className="text-cocoa mr-1.5 text-xs font-extrabold">
+                  <div className="border-line bg-paper rounded-2xl border-2 px-3 py-1.5 text-base leading-[1.9] font-bold">
+                    <span className="text-cocoa mr-1.5 text-sm font-extrabold">
                       <RubyText text={t("talk.heard")} />:
                     </span>
                     <span data-testid="tester-heard">{heard}</span>
@@ -525,14 +522,20 @@ export function TesterReportPanel({
                   <div
                     className={`rounded-2xl border-2 p-3 ${
                       grade.passed
-                        ? "border-[#1f9b6c] bg-[#ebfaf2]"
-                        : "border-[#e25868] bg-[#fff1f3]"
+                        ? "border-leaf-btn bg-leaf-soft"
+                        : "border-coral-btn bg-coral-soft"
                     }`}
                     data-testid="tester-grade"
                     data-passed={grade.passed}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-base font-extrabold">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`${grade.passed ? "mark-ok" : "mark-ng"} h-8 w-8 shrink-0 text-lg`}
+                        aria-hidden
+                      >
+                        {grade.passed ? "○" : "✕"}
+                      </span>
+                      <p className="min-w-0 flex-1 text-lg leading-[1.9] font-extrabold">
                         <RubyText
                           text={t(grade.passed ? "tester.gradePass" : "tester.gradeFail", {
                             score: grade.score,
@@ -540,28 +543,37 @@ export function TesterReportPanel({
                         />
                       </p>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-sm font-black text-white ${
-                          grade.passed ? "bg-[#1f9b6c]" : "bg-[#c93b4b]"
+                        className={`pill px-3 py-0.5 text-base font-black ${
+                          grade.passed ? "pill-leaf" : "pill-coral"
                         }`}
                       >
                         {grade.score}
                       </span>
                     </div>
-                    <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs font-extrabold">
+                    <div className="mt-2 grid grid-cols-2 gap-1.5 text-sm leading-[1.9] font-extrabold">
                       {grade.items.map((item) => (
                         <div
                           key={item.id}
-                          className="flex items-center gap-1 rounded-lg bg-white/90 px-2 py-1"
+                          className="bg-paper border-line flex items-center gap-1.5 rounded-xl border px-2 py-1"
                         >
-                          <span>
-                            {item.status === "ok" ? "✅" : item.status === "partial" ? "△" : "❌"}
+                          <span
+                            className={`${
+                              item.status === "ok"
+                                ? "mark-ok"
+                                : item.status === "partial"
+                                  ? "mark-partial"
+                                  : "mark-ng"
+                            } h-6 w-6 shrink-0 text-sm`}
+                            aria-hidden
+                          >
+                            {item.status === "ok" ? "○" : item.status === "partial" ? "△" : "✕"}
                           </span>
                           <RubyText text={t(checkLabelKey(item.id))} />
                         </div>
                       ))}
                     </div>
                     {!grade.passed && (
-                      <p className="mt-2 text-xs font-bold text-[#8c1d2b]">
+                      <p className="text-ink mt-2 text-base leading-[1.9] font-bold">
                         <RubyText text={t("tester.gradeRetryHint")} />
                       </p>
                     )}
@@ -569,13 +581,13 @@ export function TesterReportPanel({
                       <div className="mt-2">
                         <button
                           type="button"
-                          className="btn btn-sub min-h-8 px-3 py-1 text-xs"
+                          className="btn btn-sub min-h-11 px-4 py-1 text-base"
                           onClick={() => setShowModel((v) => !v)}
                         >
                           <RubyText text={t("tester.showModel")} />
                         </button>
                         {showModel && (
-                          <p className="mt-1.5 rounded-xl bg-white p-2 text-xs leading-relaxed font-bold">
+                          <p className="bg-paper border-line mt-1.5 rounded-xl border p-2 text-base leading-[2.1] font-bold">
                             <RubyText text={task.bugs[0]!.model} />
                           </p>
                         )}
@@ -597,15 +609,15 @@ export function TesterReportPanel({
                     {/* 見本なしで 話す（上級。自分で えらぶ。えらばなければ 今までと 同じ） */}
                     {canDeep && (
                       <div
-                        className="flex w-full flex-col gap-1.5 rounded-2xl border-2 border-[#e6c2a8] bg-[#fff6ef] p-2.5"
+                        className="border-coral-btn/35 bg-coral-soft flex w-full flex-col gap-1.5 rounded-2xl border-2 p-2.5"
                         data-testid="tester-deep"
                       >
-                        <p className="text-cocoa text-sm leading-[2.1] font-bold">
+                        <p className="text-ink text-base leading-[2.1] font-bold">
                           <RubyText text={t("tester.deepHelp")} />
                         </p>
                         <button
                           type="button"
-                          className="btn min-h-11 self-start border-2 border-[#8f3320] bg-[linear-gradient(180deg,#d9643f,#b8452c)] px-4 text-white shadow-[0_3px_0_#7a2a1a]"
+                          className="btn btn-coral min-h-11 self-start px-5 text-base"
                           onClick={() => {
                             closeLive();
                             setDeepOpen(true);
@@ -618,7 +630,7 @@ export function TesterReportPanel({
                     )}
                     {deepDone && (
                       <p
-                        className="w-full rounded-full bg-[#b8452c] px-3.5 py-1 text-sm font-extrabold text-white"
+                        className="pill pill-coral w-full justify-start px-4 py-1 text-base leading-[1.9]"
                         data-testid="tester-deep-done"
                       >
                         <span aria-hidden>🔥</span> <RubyText text={t("talk.deepDone")} />
@@ -626,7 +638,7 @@ export function TesterReportPanel({
                     )}
                     <button
                       type="button"
-                      className="btn btn-ghost"
+                      className={`btn min-h-12 px-5 text-lg ${canFinishAfterPass ? "btn-sub" : "btn-primary"}`}
                       onClick={() => {
                         closeLive();
                         onPassNext();
@@ -640,7 +652,7 @@ export function TesterReportPanel({
                     {canFinishAfterPass && (
                       <button
                         type="button"
-                        className="btn btn-primary"
+                        className="btn btn-primary min-h-12 px-5 text-lg"
                         onClick={() => {
                           closeLive();
                           onPassFinish();
@@ -655,18 +667,16 @@ export function TesterReportPanel({
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
                     {liveStatus === "connecting" ? (
                       <span
-                        className="rounded-full bg-[#235d6e] px-3.5 py-1.5 text-sm font-extrabold text-white"
+                        className="pill pill-teal listening-pulse px-4 py-1.5 text-base leading-[1.9]"
                         data-testid="tester-live-connecting"
                       >
-                        ⏳ <RubyText text={t("talk.connecting")} />
+                        <RubyText text={t("talk.connecting")} />
                       </span>
                     ) : (
                       <button
                         type="button"
-                        className={`btn w-full ${
-                          livePhase === "talking"
-                            ? "animate-pulse border-[#a83245] bg-[#d94f61] text-white shadow-[0_4px_0_#8f2838]"
-                            : "btn-primary"
+                        className={`btn min-h-[52px] w-full text-lg ${
+                          livePhase === "talking" ? "btn-coral listening-pulse" : "btn-primary"
                         }`}
                         disabled={liveStatus !== "live" || livePhase === "judging"}
                         onClick={() => {
@@ -696,7 +706,7 @@ export function TesterReportPanel({
       </div>
 
       {settingsOpen && (
-        <div className="fixed inset-0 z-40 overflow-y-auto bg-[#3b2c23]/55">
+        <div className="scrim fixed inset-0 z-40 overflow-y-auto">
           <SettingsScreen
             onClose={() => {
               setSettingsOpen(false);
@@ -726,7 +736,7 @@ function checkLabelKey(id: BugCheckId): UiKey {
 function TemplateRow({ num, label, value }: { num: string; label: string; value: string }) {
   return (
     <li className="flex items-start gap-1.5">
-      <span className="shrink-0 rounded-full bg-[#235d6e] px-2 py-0.5 text-xs text-white">
+      <span className="pill pill-teal shrink-0 px-2.5 py-0 text-sm leading-[1.9]">
         {num} <RubyText text={label} />
       </span>
       <span className="text-ink min-w-0 flex-1 break-words">{value}</span>
@@ -747,26 +757,39 @@ function ErrorBox({
 }) {
   const errKey: UiKey = err === "api" ? "talk.err.model" : (`talk.err.${err}` as UiKey);
   return (
-    <div className="rounded-2xl border-2 border-[#e25868] bg-[#fff0f2] p-3">
-      <p className="text-sm font-extrabold text-[#8c1d2b]">
-        <RubyText text={t(errKey)} />
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {(err === "noKey" || err === "key") && (
+    <div className={`${VERDICT_NG} flex items-start gap-2.5 rounded-2xl border-2 p-3`}>
+      <span className="mark-ng mt-0.5 h-7 w-7 shrink-0 text-base" aria-hidden>
+        !
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-ink text-base leading-[1.9] font-extrabold">
+          <RubyText text={t(errKey)} />
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {(err === "noKey" || err === "key") && (
+            <button
+              type="button"
+              className="btn btn-primary min-h-11 px-4 py-1 text-base"
+              onClick={onOpenSettings}
+            >
+              <RubyText text={t("talk.openSettings")} />
+            </button>
+          )}
           <button
             type="button"
-            className="btn btn-primary min-h-9 px-3 py-1 text-xs"
-            onClick={onOpenSettings}
+            className="btn btn-sub min-h-11 px-4 py-1 text-base"
+            onClick={onRetry}
           >
-            <RubyText text={t("talk.openSettings")} />
+            <RubyText text={t("talk.retry")} />
           </button>
-        )}
-        <button type="button" className="btn btn-sub min-h-9 px-3 py-1 text-xs" onClick={onRetry}>
-          <RubyText text={t("talk.retry")} />
-        </button>
-        <button type="button" className="btn btn-ghost min-h-9 px-3 py-1 text-xs" onClick={onLeave}>
-          <RubyText text={t("talk.leave")} />
-        </button>
+          <button
+            type="button"
+            className="btn btn-sub min-h-11 px-4 py-1 text-base"
+            onClick={onLeave}
+          >
+            <RubyText text={t("talk.leave")} />
+          </button>
+        </div>
       </div>
     </div>
   );

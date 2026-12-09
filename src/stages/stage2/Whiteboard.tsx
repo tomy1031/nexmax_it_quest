@@ -135,11 +135,11 @@ export function Whiteboard({ position }: { position: [number, number, number] })
       {/* 枠と 下の ペン置き */}
       <mesh position={[0, 0, -0.03]}>
         <boxGeometry args={[BOARD_W + 0.12, BOARD_H + 0.12, 0.04]} />
-        <meshStandardMaterial color="#c9ced6" metalness={0.3} roughness={0.5} />
+        <meshStandardMaterial color="#e6d7bc" metalness={0.1} roughness={0.6} />
       </mesh>
       <mesh position={[0, -BOARD_H / 2 - 0.06, 0.05]}>
         <boxGeometry args={[BOARD_W * 0.9, 0.04, 0.1]} />
-        <meshStandardMaterial color="#b8bec7" />
+        <meshStandardMaterial color="#d3b088" />
       </mesh>
       <CanvasPanel
         width={BOARD_W}
