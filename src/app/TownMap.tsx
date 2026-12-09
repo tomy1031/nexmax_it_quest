@@ -51,7 +51,7 @@ const colGap = (c: number) =>
 const rowCenter = (r: number) => r * (TILE_H + GAP_Y) + TILE_H / 2;
 
 /** ロック（まだ 開いて いない）の 地の 色。濃い 灰茶に 白い かぎ（うすく して 埋もれさせない）。 */
-export const LOCK_BG = "bg-[#65554f]";
+export const LOCK_BG = "bg-lock";
 
 /** かぎの 印（線の 絵。キャラクターでは ない）。 */
 export function IconLock({ className }: { className?: string }) {
