@@ -238,7 +238,7 @@ export function RestaurantScene() {
     <>
       <Lights preset="room" />
       <color attach="background" args={["#f8efdc"]} />
-      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} receiveShadow />
+      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} />
       <mesh geometry={geo} material={FLAT} />
       {/* 左の かべの 窓の 外（空色の 空と 明るい 町） */}
       <CanvasPanel

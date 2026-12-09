@@ -219,7 +219,7 @@ export function MeetingRoomScene() {
     <>
       <Lights preset="room" />
       <color attach="background" args={["#f8efdc"]} />
-      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} receiveShadow />
+      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} />
       <mesh geometry={geo} material={FLAT} />
       <mesh geometry={extras} material={FLAT} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />

@@ -258,7 +258,7 @@ export function Clouds({
   count = 8,
   y = 45,
   color = "#ffffff",
-  shade = "#eef7ff",
+  shade = "#f5fbff",
 }: {
   count?: number;
   y?: number;

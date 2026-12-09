@@ -806,7 +806,7 @@ export function IzakayaScene() {
       <pointLight position={[2.9, 2.1, -1.9]} intensity={2.4} distance={6} color="#ffc890" />
       <pointLight position={[DOOR_X, 2.2, 2.8]} intensity={2} distance={5} color="#ffc890" />
       <color attach="background" args={["#5b4a6b"]} />
-      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} receiveShadow />
+      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} />
       <mesh geometry={geo} material={FLAT} />
       <mesh geometry={lanternGeo} material={lanternMat} raycast={() => null} />
       <mesh geometry={lampGeo} material={lampMat} raycast={() => null} />

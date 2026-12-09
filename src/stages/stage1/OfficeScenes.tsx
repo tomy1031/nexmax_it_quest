@@ -226,7 +226,7 @@ export function OfficeLobbyScene() {
       <pointLight position={[-3.6, 2.9, 1.2]} intensity={14} distance={14} color="#f8fbff" />
       <pointLight position={[3.6, 2.9, -1.2]} intensity={14} distance={14} color="#f8fbff" />
       <color attach="background" args={["#d9f0fb"]} />
-      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} receiveShadow />
+      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} />
       <mesh geometry={geo} material={FLAT} />
       <WalkSurface size={[12, 12]} center={[0, -0.6]} />
 
@@ -650,7 +650,7 @@ export function OfficeHallScene() {
       <pointLight position={[0, 3.0, -3.6]} intensity={8} distance={14} color="#f8fbff" />
       <pointLight position={[0, 3.0, 3.6]} intensity={8} distance={14} color="#f8fbff" />
       <color attach="background" args={["#f8efdc"]} />
-      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} receiveShadow />
+      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} />
       <mesh geometry={geo} material={FLAT} />
       <WalkSurface size={[10, 12]} center={[0, 0.6]} />
 

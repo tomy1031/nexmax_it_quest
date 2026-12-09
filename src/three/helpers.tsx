@@ -301,13 +301,14 @@ const LIGHTS: Record<LightPreset, LightSpec> = {
     shadowSize: 26,
   },
   room: {
-    sky: "#fff6e8",
-    ground: "#ecd3ae",
+    // 白い かべや 床が もも色に よりすぎない ように、あたたかさは 少しだけ（2026-12-09）
+    sky: "#fffaf2",
+    ground: "#f0dfc6",
     hemi: 1.55,
-    sun: "#fff0d6",
+    sun: "#fff5e4",
     sunPower: 1.7,
     sunPos: [-3, 6, 3],
-    fill: "#fff3e2",
+    fill: "#fff8ee",
     fillPower: 0.3,
     shadow: 0.62,
     shadowSize: 14,
@@ -384,7 +385,8 @@ export function Lights({ preset }: { preset: LightPreset }) {
  * 上からの光。「かるい」設定で なければ、やわらかい かげを 作る。
  * かげの 地図は 自分の まわりだけ（光が 自分に ついて 動く）。場面の 物は 少し おきに 見て、かげを 落とす・受ける ように する。
  * 天井・屋根・外の かべは かげを 落とさせない（部屋の 中が 全部 かげに なる）。その Mesh には
- * `userData={{ shadowSet: true }}` と `receiveShadow` を 書く（ここでは さわらない ので、受けるだけに なる）。
+ * `userData={{ shadowSet: true }}` だけを 書く（ここでは さわらない ので、かげを 落とさない）。`receiveShadow` は 付けない
+ * （かげの 方式が VSM の ときは、かげを 受ける Mesh も かげの 地図に 描かれて、また かげを 落とす）。
  */
 function Sun({ spec }: { spec: LightSpec }) {
   const ref = useRef<THREE.DirectionalLight>(null);

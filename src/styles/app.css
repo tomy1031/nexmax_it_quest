@@ -220,10 +220,17 @@ ruby {
       0 1px 0 var(--b-edge),
       0 3px 6px rgb(var(--b-glow) / 0.2);
   }
+  /* 押せない ボタン: すけさせない（うすい 地に 白い 字で 読めなく なる）。くすんだ こげ茶の 地に 白い 字 */
   .btn:disabled {
+    --b-top: #a39389;
+    --b-bot: #93837a;
+    --b-line: #7d6e66;
+    --b-edge: #7d6e66;
+    --b-glow: transparent;
     cursor: not-allowed;
-    filter: saturate(0.35) brightness(1.02);
-    opacity: 0.55;
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.18),
+      0 2px 0 var(--b-edge);
   }
   .btn-primary,
   .btn-ok {

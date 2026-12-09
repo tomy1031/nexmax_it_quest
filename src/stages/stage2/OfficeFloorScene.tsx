@@ -336,7 +336,7 @@ export function OfficeFloorScene() {
       <pointLight position={[-4.2, 2.8, 0.4]} intensity={14} distance={14} color="#f8fbff" />
       <pointLight position={[4.2, 2.8, 0.4]} intensity={14} distance={14} color="#f8fbff" />
       <color attach="background" args={[evening ? "#fbe6cf" : "#f8efdc"]} />
-      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} receiveShadow />
+      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} />
       <mesh geometry={geo} material={FLAT} />
       <mesh geometry={clutter} material={FLAT} />
       <ScreenBank items={SCREENS} />
