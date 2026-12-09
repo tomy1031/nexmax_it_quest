@@ -7,6 +7,7 @@ import {
   pastelWall,
   Prop,
   WALL_PASTELS,
+  SPRING_LEAF,
   SPRING_PETALS,
   SUMMER_CHERRY,
   type Place,
@@ -94,20 +95,23 @@ const BUILDINGS: B[] = [
 /** 地面（歩道・道・点字ブロック・タイルの目地）。 */
 function Ground() {
   const geo = useMemo(() => {
-    const walk = "#d9d3c5";
-    const curb = "#a19d94";
-    const road = "#4a4b4f";
+    // あたたかい ベージュの 歩道・ミルクティーの 縁石・あたたかい 灰色〜うすい すみれ色の 車道（冷たい 灰色に しない）
+    const walk = "#ecdcc0";
+    const curb = "#c9b8a0";
+    const road = "#7d7688";
+    const road2 = "#777083";
+    const paintLine = "#fff8ea";
     const parts = [
-      box(260, 0.1, 200, "#bdb8aa", { pos: [20, -0.06, 0] }),
+      box(260, 0.1, 200, "#dccfb6", { pos: [20, -0.06, 0] }),
       // 道
       box(48, 0.04, 7.4, road, { pos: [3.7, -0.02, 7.0] }),
-      box(8.6, 0.04, 92, "#45464a", { pos: [32, -0.02, 0] }),
-      box(44, 0.05, 0.12, "#f2f2f2", { pos: [3.7, 0.0, 7.0] }),
-      box(0.12, 0.05, 34, "#f2f2f2", { pos: [32, 0.0, 28] }),
-      box(0.12, 0.05, 40, "#f2f2f2", { pos: [32, 0.0, -24] }),
+      box(8.6, 0.04, 92, road2, { pos: [32, -0.02, 0] }),
+      box(44, 0.05, 0.12, paintLine, { pos: [3.7, 0.0, 7.0] }),
+      box(0.12, 0.05, 34, paintLine, { pos: [32, 0.0, 28] }),
+      box(0.12, 0.05, 40, paintLine, { pos: [32, 0.0, -24] }),
       // 停止線
-      box(4, 0.05, 0.3, "#f2f2f2", { pos: [30, 0.0, 4.6] }),
-      box(4, 0.05, 0.3, "#f2f2f2", { pos: [34, 0.0, -1.2] }),
+      box(4, 0.05, 0.3, paintLine, { pos: [30, 0.0, 4.6] }),
+      box(4, 0.05, 0.3, paintLine, { pos: [34, 0.0, -1.2] }),
       // 歩道
       box(48, 0.14, 3.6, walk, { pos: [3.7, 0.0, 1.4] }),
       box(48, 0.14, 3.0, walk, { pos: [3.7, 0.0, 12.2] }),
@@ -168,7 +172,8 @@ function Skyline() {
       s = (s * 16807) % 2147483647;
       return s / 2147483647;
     };
-    const colors = ["#c9ccd2", "#b8bec8", "#d8d2c6", "#a9b3bf", "#e2ddd2", "#9aa5b1", "#cfc6b8"];
+    // 遠くの 建物は、空の 色に とける うすい 色（空色・うすい すみれ色・クリーム）
+    const colors = ["#d5e6f3", "#cbdcee", "#e6e3f0", "#dcebf5", "#f1eadf", "#c6d8ea", "#ece2ea"];
     const parts = [];
     for (let i = 0; i < 70; i += 1) {
       const ang = (i / 70) * Math.PI * 2 + rnd() * 0.05;
@@ -182,11 +187,11 @@ function Skyline() {
       parts.push(block(w, h, d, c, { pos: [cx, 0, cz] }));
       // 窓の帯
       for (let y = 3; y < h - 1.5; y += 3.2) {
-        parts.push(box(w + 0.12, 1.1, d + 0.12, shade(c, 0.72), { pos: [cx, y + 0.9, cz] }));
+        parts.push(box(w + 0.12, 1.1, d + 0.12, shade(c, 0.9), { pos: [cx, y + 0.9, cz] }));
       }
       // 屋上の機械
       if (rnd() > 0.4)
-        parts.push(block(w * 0.3, 2, d * 0.3, shade(c, 0.85), { pos: [cx + w * 0.15, h, cz] }));
+        parts.push(block(w * 0.3, 2, d * 0.3, shade(c, 0.94), { pos: [cx + w * 0.15, h, cz] }));
     }
     return merge(parts);
   }, []);
@@ -354,8 +359,8 @@ function StoreFronts() {
   return (
     <>
       {/* 家（アパート）の前 */}
-      <Prop url="street/shrub" position={[-2.2, 0.07, 0.1]} />
-      <Prop url="street/shrub" position={[2.2, 0.07, 0.1]} />
+      <Prop url="street/shrub" position={[-2.2, 0.07, 0.1]} recolor={SPRING_LEAF} />
+      <Prop url="street/shrub" position={[2.2, 0.07, 0.1]} recolor={SPRING_LEAF} />
       <Prop url="street/meter" position={[-4.5, 1.0, -0.38]} />
       <Prop url="street/post-box" position={[-7.0, 0.07, 0.2]} />
       {/* 家とならびの路地（-8〜-6） */}
@@ -385,7 +390,11 @@ function StoreFronts() {
       <Prop url="street/awning" position={[16, 2.45, 0.1]} />
       <Prop url="street/awning" position={[20, 2.45, 0.1]} />
       <Prop url="street/sandwich-board" position={[17.4, 1.07, 0.55]} rotationY={0.2} />
-      <Many url="street/planter" at={[{ p: [14.9, 0.07, 0.0] }, { p: [21.2, 0.07, 0.0] }]} />
+      <Many
+        url="street/planter"
+        at={[{ p: [14.9, 0.07, 0.0] }, { p: [21.2, 0.07, 0.0] }]}
+        recolor={SPRING_LEAF}
+      />
       <Prop url="street/bike-rack" position={[19.0, 0.07, 0.25]} />
       <Many
         url="street/bicycle"

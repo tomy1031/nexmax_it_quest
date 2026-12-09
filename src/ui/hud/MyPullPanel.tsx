@@ -13,8 +13,28 @@ import {
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
-import { GhBranches, GhComment, GhDiffRow, GhFilesHead, GhTopBar } from "@/ui/hud/GitHubParts";
-import { LINE_MARK } from "@/ui/hud/github-style";
+import {
+  GhBranches,
+  GhComment,
+  GhDiffRow,
+  GhFilesHead,
+  GhTag,
+  GhTopBar,
+  VerdictBox,
+} from "@/ui/hud/GitHubParts";
+import {
+  GH_BOX,
+  GH_BTN,
+  GH_FOOTER,
+  GH_FRAME,
+  GH_LEAD,
+  GH_LEAD_DONE,
+  GH_META,
+  GH_STATE,
+  GH_TEXTAREA,
+  GH_WRITE,
+  LINE_MARK,
+} from "@/ui/hud/github-style";
 
 type Verdict = { ok: boolean; no: number };
 type Ci = "success" | "pending";
@@ -138,7 +158,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
 
   return (
     <div
-      className="pop border-line text-ink flex h-full max-h-[900px] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] bg-white shadow-2xl"
+      className={`${GH_FRAME} h-full max-h-[900px] w-full max-w-6xl`}
       data-testid="mypull"
       data-step={step}
       data-complete={complete}
@@ -146,21 +166,17 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
       <GhTopBar repo={pull.repo} prCount={merged ? 0 : 1} />
 
       {/* 今 する こと */}
-      <p
-        className={`px-4 py-2 text-xl leading-[2.1] font-extrabold text-white ${complete ? "bg-leaf-btn" : "bg-amber-btn"}`}
-        role="status"
-        data-testid="mypr-lead"
-      >
+      <p className={complete ? GH_LEAD_DONE : GH_LEAD} role="status" data-testid="mypr-lead">
         {complete ? "🎉" : "👉"} <RubyText text={lead} />
       </p>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-4 lg:overflow-hidden">
+      <div className="soft-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-4 lg:overflow-hidden">
         <h3 className="text-2xl leading-[2.1] font-extrabold">
           <RubyText text={pull.title} /> <span className="text-cocoa font-bold">#{pull.no}</span>
         </h3>
-        <p className="border-line flex flex-wrap items-center gap-2 border-b pb-3 text-base font-bold">
+        <p className={`${GH_META} text-base font-bold`}>
           <span
-            className={`rounded-full px-3.5 py-1 font-extrabold text-white ${merged ? "bg-grape-btn" : "bg-leaf-btn"}`}
+            className={merged ? GH_STATE.merged : GH_STATE.open}
             data-testid="mypr-state"
             data-state={merged ? "merged" : "open"}
           >
@@ -178,16 +194,18 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
 
         <div className="grid gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           {/* 左: 会話（説明・レビュー・する こと・マージの 箱） */}
-          <div className="flex flex-col gap-3 lg:min-h-0 lg:overflow-y-auto lg:pr-1 [&>*]:shrink-0">
+          <div className="soft-scroll flex flex-col gap-3 lg:min-h-0 lg:overflow-y-auto lg:pr-1 [&>*]:shrink-0">
             <GhComment who="me" name={me} text={pull.body} tag={<GhTag>Author</GhTag>} />
 
             {/* レビュー（Changes requested。コメント 2つ） */}
             <section
-              className="border-coral-btn/50 overflow-hidden rounded-xl border-2"
+              className="border-coral-btn/60 bg-paper overflow-hidden rounded-2xl border-2"
               data-testid="mypr-review"
             >
               <p className="bg-coral-soft text-coral-deep flex flex-wrap items-center gap-2 px-3 py-1.5 text-base font-extrabold">
-                <span aria-hidden>✕</span>
+                <span aria-hidden className="mark-ng text-sm">
+                  ✕
+                </span>
                 <RubyText text={reviewer} /> <span>requested changes</span>
                 {!showList && (
                   <span className="text-cocoa font-bold">· {pull.comments.length} comments</span>
@@ -201,13 +219,13 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                   return (
                     <li
                       key={c.id}
-                      className={`rounded-xl border p-2 ${isNow ? "border-amber-btn bg-amber-soft" : "border-line"}`}
+                      className={`rounded-2xl border-2 p-2 ${isNow ? "border-amber-btn/60 bg-amber-soft" : "border-line"}`}
                       data-testid={`mypr-comment-${c.id}`}
                     >
                       <p className="text-cocoa flex flex-wrap items-center gap-2 text-sm font-extrabold">
                         <RubyText text={t("mypr.commentNo", { n: i + 1 })} />
                         <span
-                          className={`rounded-full px-2 py-0.5 text-white ${c.kind === "change" ? "bg-coral-btn" : "bg-teal-btn"}`}
+                          className={`pill px-2 py-0.5 ${c.kind === "change" ? "pill-coral" : "pill-teal"}`}
                         >
                           <RubyText text={t(`mypr.kind.${c.kind}` as UiKey)} />
                         </span>
@@ -225,7 +243,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                       {isNow && (
                         <div ref={focusRef} className="mt-2 flex flex-col gap-2">
                           {current && (
-                            <div className="bg-amber-btn rounded-2xl px-3 py-2 text-white">
+                            <div className="border-amber-btn/45 bg-paper text-ink rounded-2xl border-2 px-3 py-2">
                               <p
                                 className="text-xl leading-[2.1] font-extrabold"
                                 data-testid="mypr-question"
@@ -238,9 +256,8 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                             </div>
                           )}
                           {step === "read" && verdict && (
-                            <p
-                              className={`rounded-2xl px-3 py-2 text-lg leading-[2] font-extrabold text-white ${verdict.ok ? "bg-leaf-btn" : "bg-coral-btn"}`}
-                              role="status"
+                            <VerdictBox
+                              ok={verdict.ok}
                               data-testid="mypr-verdict"
                               data-ok={verdict.ok}
                             >
@@ -251,7 +268,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                                     : (current?.miss ?? "")
                                 }
                               />
-                            </p>
+                            </VerdictBox>
                           )}
                         </div>
                       )}
@@ -263,10 +280,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
 
             {/* fix: 直し方を 選ぶ */}
             {step === "fix" && !fixed && (
-              <div
-                ref={focusRef}
-                className="border-amber-btn flex flex-col gap-2 rounded-2xl border-2 p-3"
-              >
+              <div ref={focusRef} className={GH_WRITE}>
                 <p className="text-xl leading-[2.1] font-extrabold">
                   <RubyText text={pull.fix.ask} />
                 </p>
@@ -274,7 +288,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                   <button
                     type="button"
                     key={i}
-                    className={`bg-paper-2 hover:border-teal-btn overflow-x-auto rounded-xl border-2 px-3 py-2 text-left font-mono text-base leading-8 font-bold ${fixMiss === i ? "border-coral-btn" : "border-line"}`}
+                    className={`card-btn hover:border-teal-btn overflow-x-auto rounded-xl px-3 py-2 text-left font-mono text-base leading-8 font-bold ${fixMiss === i ? "border-coral-btn" : ""}`}
                     onClick={() => pickFix(i)}
                     data-testid={`mypr-fix-${i}`}
                   >
@@ -286,26 +300,18 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                   </button>
                 ))}
                 {fixMiss !== null && (
-                  <p
-                    className="bg-coral-btn rounded-xl px-3 py-2 text-lg leading-[2] font-extrabold text-white"
-                    role="status"
-                    data-testid="mypr-fix-miss"
-                  >
+                  <VerdictBox ok={false} data-testid="mypr-fix-miss">
                     <RubyText text={pull.fix.options[fixMiss]?.miss ?? ""} />
-                  </p>
+                  </VerdictBox>
                 )}
               </div>
             )}
             {stepAtLeast(step, "fix") && fixed && (
               <>
                 {step === "fix" && (
-                  <p
-                    className="bg-leaf-btn rounded-2xl px-3 py-2 text-lg leading-[2] font-extrabold text-white"
-                    role="status"
-                    data-testid="mypr-fix-ok"
-                  >
+                  <VerdictBox ok={true} data-testid="mypr-fix-ok">
                     <RubyText text={t("mypr.fixOk")} />
-                  </p>
+                  </VerdictBox>
                 )}
                 <p
                   className="text-cocoa flex flex-wrap items-center gap-2 text-base font-bold"
@@ -313,7 +319,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                 >
                   <span aria-hidden>⎇</span>
                   <RubyText text={me} /> <span>pushed 1 commit</span>
-                  <code className="bg-paper-2 text-ink rounded px-1.5 font-mono">
+                  <code className="bg-paper-3 text-ink rounded-md px-1.5 font-mono">
                     {pull.fix.commit}
                   </code>
                 </p>
@@ -323,11 +329,14 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
             {/* reply: よく ない 例（山田さん）と、返事を 書く 所 */}
             {step === "reply" && (
               <section
-                className="bg-paper-3 flex flex-col gap-2 rounded-xl p-3"
+                className="cream-box flex flex-col gap-2 rounded-2xl p-3"
                 data-testid="mypr-bad"
               >
                 <p className="text-lg leading-[2] font-extrabold">
-                  ✕ <RubyText text={t("mypr.bad.title")} />{" "}
+                  <span aria-hidden className="mark-ng mr-1 align-middle text-sm">
+                    ✕
+                  </span>
+                  <RubyText text={t("mypr.bad.title")} />{" "}
                   <span className="text-cocoa text-base">
                     <RubyText text={t("mypr.bad.lead")} />
                   </span>
@@ -357,7 +366,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                   <div
                     key={c.id}
                     ref={firstOpen ? focusRef : undefined}
-                    className={`flex flex-col gap-2 rounded-xl border-2 p-3 ${done ? "border-leaf-btn" : "border-teal-btn"}`}
+                    className={`flex flex-col gap-2 rounded-2xl border-2 p-3 ${done ? "border-leaf-btn bg-paper" : "border-line-2 bg-paper-2"}`}
                     data-testid={`mypr-reply-${c.id}`}
                     data-done={done}
                   >
@@ -366,7 +375,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                       {" · "}
                       <RubyText text={t("mypr.replyTitle")} />
                     </p>
-                    <p className="border-line text-cocoa border-l-4 pl-2 text-lg leading-[2] font-bold">
+                    <p className="border-line-2 text-cocoa border-l-4 pl-2 text-lg leading-[2] font-bold">
                       <RubyText text={c.text} />
                     </p>
                     {!done && (
@@ -380,13 +389,13 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                           rows={2}
                           maxLength={REPLY_MAX}
                           aria-label={t("ticket.write")}
-                          className="border-line focus:border-teal-btn rounded-xl border-2 bg-white px-3 py-2 text-xl font-bold focus:outline-none"
+                          className={GH_TEXTAREA}
                           data-testid={`mypr-reply-input-${c.id}`}
                         />
                         {res && !res.passed && <ReplyMiss result={res} checks={c.checks} />}
                         <button
                           type="button"
-                          className="bg-leaf-btn hover:bg-leaf-deep min-h-11 self-end rounded-xl px-5 text-base font-extrabold text-white disabled:opacity-50"
+                          className="btn btn-primary min-h-11 self-end px-5 text-base"
                           disabled={(drafts[c.id] ?? "").trim().length === 0}
                           onClick={() => sendReply(c.id)}
                           data-testid={`mypr-reply-send-${c.id}`}
@@ -396,13 +405,9 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                       </>
                     )}
                     {done && (
-                      <p
-                        className="bg-leaf-btn rounded-xl px-3 py-1.5 text-lg leading-[2] font-extrabold text-white"
-                        role="status"
-                        data-testid={`mypr-reply-ok-${c.id}`}
-                      >
+                      <VerdictBox ok={true} data-testid={`mypr-reply-ok-${c.id}`}>
                         <RubyText text={t("mypr.reply.ok")} />
-                      </p>
+                      </VerdictBox>
                     )}
                   </div>
                 );
@@ -439,11 +444,16 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
             </div>
             {merged && (
               <p
-                className="bg-grape-btn rounded-2xl px-3 py-2 text-lg leading-[2] font-extrabold text-white"
+                className="border-grape-btn bg-grape-soft text-grape-deep flex items-start gap-2 rounded-2xl border-2 px-3 py-1.5 text-lg leading-[2] font-extrabold"
                 role="status"
                 data-testid="mypr-merged"
               >
-                <RubyText text={t("mypr.merged")} />
+                <span aria-hidden className="mark-ok stamp bg-grape-btn mt-1 text-base">
+                  ✔
+                </span>
+                <span className="min-w-0 flex-1">
+                  <RubyText text={t("mypr.merged")} />
+                </span>
               </p>
             )}
             {step === "fix" && fixed && (
@@ -454,7 +464,9 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
           </div>
 
           {/* 右: 変わった 所（Files changed）と 行の コメント */}
-          <section className="border-line self-start overflow-hidden rounded-xl border lg:max-h-full lg:w-full lg:overflow-y-auto">
+          <section
+            className={`${GH_BOX} soft-scroll self-start lg:max-h-full lg:w-full lg:overflow-y-auto`}
+          >
             <GhFilesHead file={pull.file} diff={diff} />
             <ol className="overflow-x-auto" data-testid="mypr-diff" data-fixed={fixed}>
               {diff.map((l) => {
@@ -475,7 +487,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                     {threads.map((c) => (
                       <li
                         key={c.id}
-                        className="border-line bg-paper-2 flex flex-col gap-2 border-y p-3"
+                        className="border-line bg-paper-2 flex flex-col gap-2 border-y-2 p-3"
                         data-testid={`mypr-thread-${c.id}`}
                       >
                         <GhComment
@@ -497,7 +509,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                 );
               })}
             </ol>
-            <p className="border-line bg-paper-2 text-cocoa border-t px-3 py-1 text-base leading-[2] font-bold">
+            <p className="border-line bg-paper-3 text-cocoa border-t-2 px-3 py-1 text-base leading-[2] font-bold">
               <RubyText text={t("pr.legend")} />
             </p>
           </section>
@@ -505,7 +517,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
       </div>
 
       {complete && (
-        <footer className="border-line bg-paper-2 flex justify-end border-t p-3">
+        <footer className={GH_FOOTER}>
           <button
             type="button"
             className="btn btn-primary min-h-14 px-8 text-xl"
@@ -517,14 +529,6 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
         </footer>
       )}
     </div>
-  );
-}
-
-function GhTag({ children }: { children: string }) {
-  return (
-    <span className="border-line text-cocoa rounded-full border bg-white px-2 text-xs font-bold">
-      {children}
-    </span>
   );
 }
 
@@ -545,13 +549,8 @@ function ReplyMiss({
       ? t("mypr.reply.politeHint")
       : (checks.find((c) => c.id === result.first)?.hint ?? "");
   return (
-    <div
-      className="bg-coral-btn rounded-xl px-3 py-2 text-lg leading-[2] font-extrabold text-white"
-      role="status"
-      data-testid="mypr-reply-miss"
-      data-first={result.first}
-    >
-      <p className="flex flex-wrap gap-x-4">
+    <VerdictBox ok={false} data-testid="mypr-reply-miss" data-first={result.first}>
+      <p className="text-ink flex flex-wrap gap-x-4">
         {result.items.map((i) => (
           <span key={i.id}>
             {i.ok ? "○" : "✕"} <RubyText text={label(i.id)} />
@@ -561,7 +560,7 @@ function ReplyMiss({
       <p>
         <RubyText text={`${t("mypr.reply.ng")} ${hint}`} />
       </p>
-    </div>
+    </VerdictBox>
   );
 }
 
@@ -586,13 +585,9 @@ function MergeBox({
   const ok = ci === "success";
   const canMerge = approved && ok;
   return (
-    <section
-      className="border-line overflow-hidden rounded-xl border"
-      data-testid="mypr-mergebox"
-      data-ci={ci}
-    >
+    <section className={GH_BOX} data-testid="mypr-mergebox" data-ci={ci}>
       <p
-        className={`border-line flex flex-wrap items-center gap-2 border-b px-3 py-1.5 text-base font-extrabold ${approved ? "text-leaf-deep" : "text-coral-deep"}`}
+        className={`border-line flex flex-wrap items-center gap-2 border-b-2 px-3 py-1.5 text-base font-extrabold ${approved ? "text-leaf-deep" : "text-coral-deep"}`}
       >
         <span
           aria-hidden
@@ -605,7 +600,7 @@ function MergeBox({
           · <RubyText text={reviewer} />
         </span>
       </p>
-      <div className="border-line border-b px-3 py-1.5">
+      <div className="border-line border-b-2 px-3 py-1.5">
         <p
           className={`flex items-center gap-2 text-base font-extrabold ${ok ? "text-leaf-deep" : "text-amber-deep"}`}
         >
@@ -627,29 +622,19 @@ function MergeBox({
           ))}
         </ul>
       </div>
-      <div className="bg-paper-2 flex flex-wrap items-center justify-end gap-2 px-3 py-2">
+      <div className="bg-paper-2 flex flex-wrap items-center justify-end gap-2 px-3 py-2.5">
         {merge === "merged" ? (
-          <span className="bg-grape-btn rounded-xl px-4 py-2 text-base font-extrabold text-white">
+          <span className="pill pill-grape rounded-2xl px-4 py-2 text-base">
             Pull request successfully merged and closed
           </span>
         ) : !canMerge ? (
           <span className="text-cocoa text-sm font-bold">Merging is blocked</span>
         ) : merge === "confirm" ? (
-          <button
-            type="button"
-            className="bg-leaf-btn hover:bg-leaf-deep min-h-12 rounded-xl px-6 text-lg font-extrabold text-white"
-            onClick={onConfirm}
-            data-testid="mypr-confirm"
-          >
+          <button type="button" className={GH_BTN} onClick={onConfirm} data-testid="mypr-confirm">
             Confirm merge
           </button>
         ) : (
-          <button
-            type="button"
-            className="bg-leaf-btn hover:bg-leaf-deep min-h-12 rounded-xl px-6 text-lg font-extrabold text-white"
-            onClick={onMerge}
-            data-testid="mypr-merge"
-          >
+          <button type="button" className={GH_BTN} onClick={onMerge} data-testid="mypr-merge">
             Merge pull request
           </button>
         )}

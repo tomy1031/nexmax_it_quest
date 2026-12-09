@@ -12,7 +12,6 @@ import { onFx, questEvents } from "@/stages/events";
 import {
   bagGeometry,
   CASE_Z,
-  ceilingGeometry,
   CLERK_POS,
   COUNTER_X,
   COUNTER_Y,
@@ -35,6 +34,7 @@ import {
   ROOM_D,
   ROOM_W,
   roomGeometry,
+  shellGeometry,
   warmLightGeometry,
 } from "@/stages/life/konbini-parts";
 import { drawStreet } from "@/stages/life/supermarket-parts";
@@ -232,7 +232,7 @@ export function KonbiniScene() {
   );
 
   const room = useMemo(() => roomGeometry(), []);
-  const ceiling = useMemo(() => ceilingGeometry(), []);
+  const shell = useMemo(() => shellGeometry(), []);
   const lights = useMemo(() => lightGeometry(), []);
   const warm = useMemo(() => warmLightGeometry(), []);
   const glass = useMemo(() => fridgeGlassGeometry(), []);
@@ -257,12 +257,12 @@ export function KonbiniScene() {
   );
   useEffect(
     () => () => {
-      for (const g of [room, ceiling, lights, warm, glass, bagGeo, ...facings]) g.dispose();
+      for (const g of [room, shell, lights, warm, glass, bagGeo, ...facings]) g.dispose();
       lightMat.dispose();
       warmMat.dispose();
       glassMat.dispose();
     },
-    [room, ceiling, lights, warm, glass, bagGeo, facings, lightMat, warmMat, glassMat],
+    [room, shell, lights, warm, glass, bagGeo, facings, lightMat, warmMat, glassMat],
   );
   useEffect(() => () => chosenGeo?.dispose(), [chosenGeo]);
 
@@ -278,8 +278,8 @@ export function KonbiniScene() {
       <pointLight position={[3, 2.6, 1.2]} intensity={3} distance={9} color="#fff6e8" />
       <color attach="background" args={["#d9f0fb"]} />
       <mesh geometry={room} material={FLAT} />
-      {/* 天井と 天井の 明かりは、かげを 落とさない（部屋じゅうが かげに ならない ように） */}
-      <mesh geometry={ceiling} material={FLAT} userData={NO_SHADOW} raycast={() => null} />
+      {/* 天井・外の かべは かげを 受けるだけ（落とさない）。天井の 明かりも かげを 落とさない */}
+      <mesh geometry={shell} material={FLAT} userData={NO_SHADOW} receiveShadow />
       <mesh geometry={lights} material={lightMat} userData={NO_SHADOW} raycast={() => null} />
       <mesh geometry={warm} material={warmMat} raycast={() => null} />
       <mesh geometry={glass} material={glassMat} raycast={() => null} />

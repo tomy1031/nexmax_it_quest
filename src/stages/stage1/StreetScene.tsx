@@ -180,7 +180,7 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
       merge([
         // 横断歩道
         ...Array.from({ length: 9 }, (_, i) =>
-          box(0.5, 0.05, 2.2, "#f4f4f2", { pos: [28.4 + i * 0.95, 0.01, 1.7] }),
+          box(0.5, 0.05, 2.2, "#fff8ea", { pos: [28.4 + i * 0.95, 0.01, 1.7] }),
         ),
         // 押しボタンの柱（手前）
         cyl(0.07, 3.2, "#5d6168", { pos: [27.3, 1.6, 0.25] }),
@@ -191,10 +191,15 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
   return (
     <>
       <Lights preset={rain ? "rain" : "day"} />
-      <color attach="background" args={[rain ? "#cfd8e1" : "#d9f0fb"]} />
-      <fog attach="fog" args={rain ? ["#d5dce4", 28, 120] : ["#e8f5fb", 40, 165]} />
-      {rain ? <SkyDome top="#a7b4c2" bottom="#e2e7ec" /> : <SkyDome />}
-      <Clouds count={rain ? 14 : 8} y={rain ? 36 : 45} />
+      {/* 昼は 春の 空色、雨の 日は やわらかい 青みの ある 明るい 灰色（暗い 灰色に しない） */}
+      <color attach="background" args={[rain ? "#dfe9f0" : "#e4f6ff"]} />
+      <fog attach="fog" args={rain ? ["#e1eaf1", 30, 125] : ["#e4f6ff", 42, 165]} />
+      {rain ? <SkyDome top="#b3c7da" bottom="#ecf2f6" /> : <SkyDome />}
+      {rain ? (
+        <Clouds count={14} y={36} color="#f4f7fa" shade="#dfe8ef" />
+      ) : (
+        <Clouds count={10} y={45} />
+      )}
       <mesh geometry={ground} material={FLAT} />
       <WalkSurface size={[60, 20]} center={[20, 2]} />
 

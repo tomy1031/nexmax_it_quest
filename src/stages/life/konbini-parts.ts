@@ -771,7 +771,6 @@ function front(): THREE.BufferGeometry[] {
   const z = 3.95;
   const parts: THREE.BufferGeometry[] = [
     // 窓の 上の かべ
-    box(ROOM_W, 0.4, 0.2, WHITE, { pos: [0, 2.8, 4.1] }),
     box(ROOM_W, 0.08, 0.09, STEEL, { pos: [0, 2.6, z] }),
     // 窓の 下の 板（入口の 所は 無い）
     box(6.6, 0.32, 0.06, PANEL, { pos: [-1.7, 0.16, z] }),
@@ -856,9 +855,6 @@ export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     // 床（白い タイル。うすい 市松もよう）・天井・かべ
     box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0] }),
-    box(ROOM_W, WALL_H, 0.2, WHITE, { pos: [0, WALL_H / 2, -4.1] }),
-    box(0.2, WALL_H, ROOM_D, WHITE, { pos: [-5.1, WALL_H / 2, 0] }),
-    box(0.2, WALL_H, ROOM_D, WHITE, { pos: [5.1, WALL_H / 2, 0] }),
     // 左右の かべの 店の 色の 線
     box(0.02, 0.12, ROOM_D, BRAND, { pos: [-4.99, 2.36, 0] }),
     box(0.02, 0.035, ROOM_D, BRAND_SUB, { pos: [-4.99, 2.45, 0] }),
@@ -924,9 +920,19 @@ export function roomGeometry(): THREE.BufferGeometry {
   return merge(parts);
 }
 
-/** 天井（別の 形に する。上からの 光の かげを 部屋じゅうに 落とさない ため、場面で かげを 切って 出す）。 */
-export function ceilingGeometry(): THREE.BufferGeometry {
-  return box(ROOM_W, 0.1, ROOM_D, CREAM, { pos: [0, WALL_H + 0.05, 0] });
+/**
+ * 天井と 外の かべ（別の 形に する）。場面で「かげを 受けるが 落とさない」Mesh に して 出す。
+ * こう しないと、上からの 光が 天井に さえぎられて、部屋の 中が 全部 かげに なる。
+ */
+export function shellGeometry(): THREE.BufferGeometry {
+  return merge([
+    box(ROOM_W, 0.1, ROOM_D, CREAM, { pos: [0, WALL_H + 0.05, 0] }),
+    box(ROOM_W, WALL_H, 0.2, WHITE, { pos: [0, WALL_H / 2, -4.1] }),
+    box(0.2, WALL_H, ROOM_D, WHITE, { pos: [-5.1, WALL_H / 2, 0] }),
+    box(0.2, WALL_H, ROOM_D, WHITE, { pos: [5.1, WALL_H / 2, 0] }),
+    // 窓の 上の かべ
+    box(ROOM_W, 0.4, 0.2, WHITE, { pos: [0, 2.8, 4.1] }),
+  ]);
 }
 
 /** 植木（鉢と 葉。当たらない 飾り）。 */
