@@ -33,6 +33,7 @@ tomy さんの指示（2026-12-09）:「各シーンのスクリーンショッ�
 | 帰り道（終電）（演出・豆知識・修了証） | [kaerimichi-c.md](kaerimichi-c.md) |
 | 帰り道（終電）（場面のはじめ・歩く・クリック） | [kaerimichi-a.md](kaerimichi-a.md) |
 | 帰り道（終電）（問題・書く・話す・報告） | [kaerimichi-b.md](kaerimichi-b.md) |
+| コンビニ（場面のはじめ・歩く・クリック） | [konbini-a.md](konbini-a.md) |
 
 のこりの場面は、写真の取り寄せと Codex の答えが届きしだい足す。
 
