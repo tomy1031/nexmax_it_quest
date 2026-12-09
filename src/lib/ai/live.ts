@@ -85,6 +85,11 @@ export function liveAvailable(apiKey: string): boolean {
 
 export async function openLive(opts: LiveOptions): Promise<LiveConn> {
   if (isDevTools && typeof window !== "undefined" && window.__fakeLive) {
+    const fail = window.__fakeLive.fail;
+    if (fail) {
+      delete window.__fakeLive.fail;
+      throw new LiveError(fail);
+    }
     return openFakeLive(window.__fakeLive, opts.onEvent);
   }
   if (!opts.apiKey.trim()) throw new LiveError("noKey");

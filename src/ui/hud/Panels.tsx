@@ -39,7 +39,8 @@ export function Panels() {
   if (!panel) return <PhoneOverlay />;
   const close = () => playActions.closePanel();
   // 声で 話す 練習は、3D の 相手が 見えるように 下に 出す（画面を 暗くしない）
-  if (panel.id === "talk") return <TalkPanel talkId={panel.mode ?? ""} onDone={close} />;
+  if (panel.id === "talk")
+    return <TalkPanel key={panel.mode} talkId={panel.mode ?? ""} onDone={close} />;
   // リスニングも 3D（話す 人と 大きな 画面）が 上に 見えるように 下に 出す
   if (panel.id === "listening")
     return <ListeningPanel listeningId={panel.mode ?? ""} onDone={close} />;

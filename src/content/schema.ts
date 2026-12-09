@@ -121,7 +121,7 @@ type BeatShape =
       prompt: string;
       options: { text: string; correct?: boolean; then?: BeatShape[] }[];
     }
-  | { t: "panel"; id: PanelId; mode?: string }
+  | { t: "panel"; id: PanelId; mode?: string; ifVar?: string }
   | { t: "focus"; target: string }
   | { t: "unfocus" }
   | { t: "goto"; anchor: string }
@@ -179,7 +179,16 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
         )
         .min(2),
     }),
-    z.object({ t: z.literal("panel"), id: panelId, mode: z.string().optional() }),
+    z.object({
+      t: z.literal("panel"),
+      id: panelId,
+      mode: z.string().optional(),
+      /**
+       * 台本の 変数（usePlay の vars）に この 名前の 値が ある ときだけ 出す（無ければ 飛ばす）。
+       * 例: "deep" … 見本なしの 会話を えらんだ 人だけ（docs/design/09_チケットと朝礼.md §7）。
+       */
+      ifVar: z.string().min(1).optional(),
+    }),
     z.object({ t: z.literal("focus"), target: z.string() }),
     z.object({ t: z.literal("unfocus") }),
     z.object({ t: z.literal("goto"), anchor: z.string() }),
@@ -815,6 +824,38 @@ export const talkStep = z.discriminatedUnion("kind", [
 ]);
 export type TalkStep = z.infer<typeof talkStep>;
 
+/** 見本なしの 会話で、先輩が もう1つ 聞く 質問の 候補（docs/design/09_チケットと朝礼.md §7）。 */
+const talkFollow = z.object({
+  ask: learnerText,
+  /** 学生の 答えに この ことばが あると、この 質問が 合う（先に 候補に 出す）。 */
+  when: z.array(z.string().min(1)).min(1).optional(),
+  /** 学生の 答えに この ことばが あると、もう 聞かなくて よい（あとに 回す。「困って いる ことは？」に「ありません」など）。 */
+  unless: z.array(z.string().min(1)).min(1).optional(),
+});
+export type TalkFollow = z.infer<typeof talkFollow>;
+
+/**
+ * 見本なしの 会話（上級）。先輩が 学生の 答えに 合わせて、仕事の 中身を 1つ 深く 聞く。
+ * 質問は 候補から 相手（Gemini Live）が 選んで そのまま 言う（ふりがなを 付けるため、AI に 文を 作らせない）。
+ */
+const talkDeep = z.object({
+  /** 見本なしの ときの 相手の AI への 指示（英語。学生は 読まない）。 */
+  persona: z.string().min(1),
+  /** はじめの 質問。 */
+  open: learnerText,
+  /** 話す ことの 目じるし（文の 見本では なく、話す ことの 名前だけ）。 */
+  points: z.array(learnerText).min(1).optional(),
+  /** はじめの 答えに 入って いて ほしい ことばの 組。 */
+  check: z.array(checkGroup).min(1).optional(),
+  need: z.number().int().min(1).optional(),
+  retry: learnerText.optional(),
+  follows: z.array(talkFollow).min(2),
+  /** 先輩が もう1つ 聞く 回数（1〜2。はじめの 質問と あわせて 2〜3往復）。 */
+  more: z.number().int().min(1).max(2),
+  closing: learnerText,
+});
+export type TalkDeep = z.infer<typeof talkDeep>;
+
 export const talk = z.object({
   id: z.string(),
   partner: speakerId,
@@ -827,6 +868,15 @@ export const talk = z.object({
   optional: z.boolean().optional(),
   /** さいごに 相手が 言う 文。 */
   closing: learnerText.optional(),
+  /** 見本なしの 会話（上級）。あれば、会話の はじめに「見本なしで 話す」ボタンが 出る。 */
+  deep: talkDeep.optional(),
+  /** true なら、はじめから 見本なしの 会話に する（見本なしを えらんだ 人だけの 場面。つながらない ときは steps の 形）。 */
+  deepFirst: z.boolean().optional(),
+  /**
+   * この 会話の deep を、deepOf の 会話の「見本なしで 話す」に 使う（その 会話の deep が 無い ときだけ）。
+   * 見本なしの 形を、元の 会話の データを 変えずに 足せる。
+   */
+  deepOf: z.string().min(1).optional(),
 });
 export const talksFile = z.object({ $comment: z.string().optional(), talks: z.array(talk) });
 export type Talk = z.infer<typeof talk>;

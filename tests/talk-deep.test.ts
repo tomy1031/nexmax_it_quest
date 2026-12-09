@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import talksJson from "@content/talks.json";
+import { talksFile, type Talk } from "@/content/schema";
+import { FURIGANA } from "@/lib/furigana-index";
+import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
+
+const TALKS = talksFile.parse(talksJson).talks as Talk[];
+const standup = TALKS.find((x) => x.deepOf === "chorei-standup")!.deep!;
+const soudan = TALKS.find((x) => x.id === "aoba-soudan")!.deep!;
+
+describe("見本なしの 会話（docs/design/09_チケットと朝礼.md §7）", () => {
+  it("朝礼の 見本なしは、元の 会話（chorei-standup）に つながる", () => {
+    expect(TALKS.some((x) => x.id === "chorei-standup")).toBe(true);
+    expect(standup.more).toBe(1);
+    expect(soudan.more).toBe(2);
+  });
+
+  it("答えに 合う 質問を 先に 並べ、もう 言った ことは あとに 回す", () => {
+    const said =
+      "昨日はテストでバグを見つけました。今日はサイトを調べます。困っていることはありません。";
+    const order = rankFollows(standup.follows, [said], new Set());
+    // 「困って いる ことは？」は もう 言ったので いちばん 後ろ
+    expect(standup.follows[order.at(-1)!]!.ask).toContain("困って");
+    expect(standup.follows[order[0]!]!.ask).toContain("何時ごろ");
+  });
+
+  it("困って いる ことを 言わなかった ときは「困って いる ことは？」が 前に 出る", () => {
+    const order = rankFollows(standup.follows, ["昨日は休みでした。今日は会議です。"], new Set());
+    expect(standup.follows[order[0]!]!.ask).toContain("困って");
+  });
+
+  it("サイトに 書いて ある ことを 聞きたいと 言うと「サイトに 書いて ありましたか」", () => {
+    const order = rankFollows(soudan.follows, ["新しい店はどこか聞きたいです"], new Set());
+    expect(soudan.follows[order[0]!]!.ask).toContain("サイト");
+    const asked = new Set([order[0]!]);
+    expect(rankFollows(soudan.follows, ["x"], asked)).not.toContain(order[0]);
+  });
+
+  it("相手が 言った 文字を 候補と くらべる（かなでも、前に ひとこと 付いても）", () => {
+    const lines = ["それは 何時ごろ 終わりそうですか。", "どうやって 調べますか。"];
+    expect(matchFollow("なるほど。それは何時ごろ終わりそうですか？", lines, FURIGANA)).toBe(0);
+    expect(matchFollow("どうやってしらべますか", lines, FURIGANA)).toBe(1);
+    expect(matchFollow("こんにちは", lines, FURIGANA)).toBe(-1);
+  });
+
+  it("相手への 合図に 候補が 全部 入る", () => {
+    const p = followPrompt(["A。", "B。"]);
+    expect(p).toContain("1「A。」");
+    expect(p).toContain("2「B。」");
+  });
+});
