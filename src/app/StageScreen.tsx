@@ -9,6 +9,7 @@ import nomikaiJson from "@content/stages/nomikai.json";
 import nomikaiAdvJson from "@content/stages/nomikai-adv.json";
 import konbiniJson from "@content/stages/konbini.json";
 import supermarketJson from "@content/stages/supermarket.json";
+import kusuriJson from "@content/stages/kusuri.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
 import type { StageFile } from "@/content/schema";
@@ -37,6 +38,7 @@ const STAGES: Record<string, StageFile> = {
   "nomikai-adv": nomikaiAdvJson as StageFile,
   konbini: konbiniJson as StageFile,
   supermarket: supermarketJson as StageFile,
+  kusuri: kusuriJson as StageFile,
   kaerimichi: kaerimichiJson as StageFile,
 };
 

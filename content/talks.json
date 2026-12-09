@@ -936,6 +936,35 @@
         }
       ],
       "closing": "はい。ありがとうございます。"
+    },
+    {
+      "id": "kusuri-ask",
+      "partner": "pharmacist",
+      "voice": "Kore",
+      "persona": "You are a kind pharmacist at the counter of a drugstore in Osaka on a Monday morning. The customer is %nickname%, a new employee of a small IT company, who has caught a cold. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the customer answers, react in one very short kind sentence. Never give medical advice beyond that. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "lead": "いらっしゃいませ。",
+          "ask": "どう しましたか。",
+          "hint": "「熱が あります。のどが 痛いです。」",
+          "check": [
+            ["熱", "ねつ", "のど", "頭", "あたま", "せき", "鼻", "はな", "おなか"],
+            ["あります", "ある", "痛い", "痛く", "いた", "出ます", "出て", "でます", "でて"]
+          ],
+          "need": 2,
+          "retry": "どこが どう なのかを 言います。「熱が あります。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "今、ほかの 薬を 飲んで いますか。",
+          "hint": "「いいえ、飲んで いません。」",
+          "check": [["はい", "いいえ", "飲んで", "のんで", "ません", "ない"]],
+          "need": 1,
+          "retry": "「はい、飲んで います。」か「いいえ、飲んで いません。」と 言います。"
+        }
+      ],
+      "closing": "分かりました。では、風邪薬を 見ましょう。"
     }
   ]
 }

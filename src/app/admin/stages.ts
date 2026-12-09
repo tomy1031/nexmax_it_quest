@@ -9,6 +9,7 @@ import stage1Json from "@content/stages/stage1.json";
 import stage2Json from "@content/stages/stage2.json";
 import stage3Json from "@content/stages/stage3.json";
 import supermarketJson from "@content/stages/supermarket.json";
+import kusuriJson from "@content/stages/kusuri.json";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
 
@@ -33,6 +34,7 @@ const LIFE = [
   nomikaiAdvJson,
   konbiniJson,
   supermarketJson,
+  kusuriJson,
   kaerimichiJson,
 ];
 

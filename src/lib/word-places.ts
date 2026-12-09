@@ -8,6 +8,7 @@ import nomikai from "@content/stages/nomikai.json";
 import nomikaiAdv from "@content/stages/nomikai-adv.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
+import kusuri from "@content/stages/kusuri.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
@@ -31,6 +32,7 @@ export const PLACES = [
   "izakaya",
   "konbini",
   "supermarket",
+  "kusuri",
   "other",
 ] as const;
 export type PlaceId = (typeof PLACES)[number];
@@ -55,6 +57,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   izakaya: "izakaya",
   konbini: "konbini",
   supermarket: "supermarket",
+  drugstore: "kusuri",
   "awaza-night": "station",
   "train-chuo-night": "station",
   "hommachi-night": "station",
@@ -85,6 +88,7 @@ const STAGES = [
   nomikaiAdv,
   konbini,
   supermarket,
+  kusuri,
   kaerimichi,
 ] as {
   sections: SectionLike[];

@@ -11,6 +11,19 @@ export function reportOk(text: string): boolean {
   return s.length >= 4 && /着|つき|つい|ツキ|arrive/i.test(s);
 }
 
+/**
+ * 風邪で 休む 連絡が 書けているか（「すみません」・理由の「〜ので／から」・「休みます」の 3つ。
+ * docs/design/08_ランチと飲み会.md §5-1。かなでも 漢字でも よい）。
+ */
+export function sickOk(text: string): boolean {
+  const s = text.replace(/\s/g, "");
+  return (
+    /すみません|すいません|申し訳|もうしわけ/.test(s) &&
+    /ので|から/.test(s) &&
+    /休|やすみ|やすま/.test(s)
+  );
+}
+
 /** 連絡の 中身（朝の「阿波座駅に 着きました」と、帰りの 電車の「家の 駅に 着きました」）。 */
 const TEXTS = {
   arrive: {
@@ -23,16 +36,39 @@ const TEXTS = {
     example: "report.homeExample",
     reply: "report.homeHendy2",
   },
-} as const satisfies Record<string, { help: UiKey; example: UiKey; reply: UiKey }>;
+  sick: {
+    help: "report.sickHelp",
+    example: "report.sickExample",
+    reply: "report.sickHendy2",
+    short: "report.sickShort",
+    ok: sickOk,
+  },
+} as const satisfies Record<
+  string,
+  {
+    help: UiKey;
+    example: UiKey;
+    reply: UiKey;
+    short?: UiKey;
+    ok?: (text: string) => boolean;
+  }
+>;
 
 /**
  * ヘンディさんへの連絡（NMChat の DM）。自分で書く（選択式にしない。必ず守るルール3）。
  * 書けたら、ヘンディさんが返事をくれる。mode が home の ときは、帰りの 電車で 家の 駅に 着いた 連絡
- * （ステージ1の 連絡の 文は 上書き しない）。
+ * （ステージ1の 連絡の 文は 上書き しない）。mode が sick の ときは、風邪で 会社を 休む 連絡（薬局の ステージ）。
  */
 export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: string }) {
-  const home = mode === "home";
-  const tx = TEXTS[home ? "home" : "arrive"];
+  // 朝の「着きました」の 文だけ 保存する（帰りの 連絡・休む 連絡は 上書き しない）
+  const home = mode === "home" || mode === "sick";
+  const tx: {
+    help: UiKey;
+    example: UiKey;
+    reply: UiKey;
+    short?: UiKey;
+    ok?: (s: string) => boolean;
+  } = TEXTS[mode === "home" || mode === "sick" ? mode : "arrive"];
   const nickname = useGame((s) => s.profile.nickname);
   const setReport = useGame((s) => s.setReport);
   const [text, setText] = useState("");
@@ -40,7 +76,7 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
   const [error, setError] = useState(false);
 
   const send = () => {
-    if (!reportOk(text)) {
+    if (!(tx.ok ?? reportOk)(text)) {
       setError(true);
       playSfx("ng");
       return;
@@ -93,8 +129,8 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
       </div>
       <footer className="flex flex-col gap-2 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
         {error && (
-          <p className="font-extrabold text-[#c43a4b]">
-            <RubyText text={t("report.short")} />
+          <p className="font-extrabold text-[#c43a4b]" data-testid="report-error">
+            <RubyText text={t(tx.short ?? "report.short")} />
           </p>
         )}
         {sent ? (

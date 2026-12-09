@@ -44,6 +44,8 @@ export const speakerId = z.enum([
   "waiter",
   /** 部長（名前の 無い 上司。飲み会の 上級）。 */
   "boss",
+  /** ドラッグストアの 薬剤師さん（名前の 無い 人。薬局の ステージ）。 */
+  "pharmacist",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -66,6 +68,8 @@ export const sceneId = z.enum([
   "izakaya",
   "konbini",
   "supermarket",
+  /** ドラッグストア（休みの日: 薬局。docs/design/08_ランチと飲み会.md §5-1）。 */
+  "drugstore",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
