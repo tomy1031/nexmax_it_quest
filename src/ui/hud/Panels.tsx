@@ -24,7 +24,8 @@ import { PullRequestPanel } from "@/ui/hud/PullRequestPanel";
 import { MyPullPanel } from "@/ui/hud/MyPullPanel";
 import { MailPanel } from "@/ui/hud/MailPanel";
 import { IncidentPanel } from "@/ui/hud/IncidentPanel";
-import { YakushoFormPanel } from "@/ui/hud/YakushoFormPanel";
+import { PaperFormPanel } from "@/ui/hud/PaperFormPanel";
+import { PinPanel } from "@/ui/hud/PinPanel";
 import { DengonPanel } from "@/ui/hud/DengonPanel";
 import { ShitsumonPanel } from "@/ui/hud/ShitsumonPanel";
 
@@ -88,7 +89,8 @@ export function Panels() {
         <MyPullPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}
       {panel.id === "mail" && <MailPanel mailId={panel.mode ?? ""} onDone={close} />}
-      {panel.id === "form" && <YakushoFormPanel onDone={close} />}
+      {panel.id === "form" && <PaperFormPanel key={panel.mode} mode={panel.mode} onDone={close} />}
+      {panel.id === "pin" && <PinPanel onDone={close} />}
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "shitsumon" && (
         <ShitsumonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />

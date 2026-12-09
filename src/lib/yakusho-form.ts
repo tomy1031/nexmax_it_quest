@@ -1,9 +1,10 @@
+import { norm, setWrittenName, type FieldResult, type FormSpec } from "@/lib/paper-form";
 import { t, type UiKey } from "@/lib/t";
 
 /**
  * 区役所の 申請書（転入届）の 判定（docs/design/08_ランチと飲み会.md §5-2）。
  * 学生が 自分で 書く 欄を、欄ごとに ○✕ で 見る（選択式に しない。必ず守るルール3）。
- * 画面に よらない 計算だけ（src/ui/hud/YakushoFormPanel.tsx が 使う。tests/yakusho-form.test.ts）。
+ * 画面に よらない 計算だけ（src/ui/hud/PaperFormPanel.tsx が TENNYU_FORM を 使う。tests/yakusho-form.test.ts）。
  */
 
 export type FormFieldId = "name" | "kana" | "country" | "address";
@@ -11,8 +12,8 @@ export const FORM_FIELDS: readonly FormFieldId[] = ["name", "kana", "country", "
 export type FormTexts = Record<FormFieldId, string>;
 export const EMPTY_FORM: FormTexts = { name: "", kana: "", country: "", address: "" };
 
-/** 欄の 判定。ok で なければ、直す こと 1つ（ui.json の キー）。 */
-export type FieldResult = { ok: true } | { ok: false; fix: UiKey };
+export type { FieldResult } from "@/lib/paper-form";
+export { getWrittenName, setWrittenName } from "@/lib/paper-form";
 
 /**
  * 家の 住所（作り物）。メモには 小さい 所から 大きい 所の 順（英語の 住所の 順）で 書いて あり、
@@ -26,17 +27,6 @@ export const HOME_ADDRESS = [
   { key: "yform.memo.ward", value: "yform.addr.ward" },
   { key: "yform.memo.city", value: "yform.addr.city" },
 ] as const satisfies readonly { key: UiKey; value: UiKey }[];
-
-/** 全角の 数字・数字の 間の ハイフンを 半角に し、空白を 消す。 */
-function norm(s: string): string {
-  return s
-    .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-    .replace(/[－−‐ー―]/g, (c, i: number, all: string) =>
-      // カタカナの 長音（コーポ の ー）は 残す。数字の 間の ものだけ ハイフンに する
-      /\d/.test(all[i - 1] ?? "") && /\d/.test(all[i + 1] ?? "") ? "-" : c,
-    )
-    .replace(/[\s\u3000]/g, "");
-}
 
 const HIRA = /[ぁ-ゖ]/;
 const KATA_ONLY = /^[ァ-ヺー・･]+$/;
@@ -101,14 +91,23 @@ export function formPassed(r: Record<FormFieldId, FieldResult>): boolean {
   return FORM_FIELDS.every((id) => r[id].ok);
 }
 
-/**
- * 学生が 申請書に 書いた 名前（ローマ字）。3D の 住民票の 写しの「氏名」に 出す（自分の 書いた 字が 紙に なる）。
- * 復習で 申請書を 飛ばした ときは 空（住民票の 氏名は 空白に なる）。保存は しない。
- */
-let writtenName = "";
-export function setWrittenName(name: string): void {
-  writtenName = name.trim().replace(/\s+/g, " ").toUpperCase();
-}
-export function getWrittenName(): string {
-  return writtenName;
-}
+/** 区役所の 申請書（転入届）。台本の panel "form" の mode "tennyu"。 */
+export const TENNYU_FORM: FormSpec = {
+  title: "yform.title",
+  office: "yform.office",
+  help: "yform.help",
+  color: "#2f5d8a",
+  icon: "📝",
+  memoTitle: "yform.memo",
+  memo: HOME_ADDRESS,
+  memoNote: "yform.order",
+  fields: [
+    { id: "name", label: "yform.name", hint: "yform.nameHint", check: checkName },
+    { id: "kana", label: "yform.kana", hint: "yform.kanaHint", check: checkKana },
+    { id: "country", label: "yform.country", hint: "yform.countryHint", check: checkCountry },
+    { id: "address", label: "yform.address", hint: "yform.addressHint", check: checkAddress },
+  ],
+  ok: "yform.ok",
+  go: "yform.go",
+  onPass: (texts) => setWrittenName(texts.name ?? ""),
+};

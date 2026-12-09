@@ -1844,6 +1844,47 @@
       "kind": "life"
     },
     {
+      "id": "koza",
+      "word": "口座",
+      "icon": "🏦",
+      "easy": "銀行に ある、自分の お金を 入れて おく 所です。",
+      "en": "bank account",
+      "kind": "life"
+    },
+    {
+      "id": "tsucho",
+      "word": "通帳",
+      "icon": "📘",
+      "easy": "口座の お金の 出入りが 書かれる、小さい 本です。",
+      "en": "bankbook (passbook)",
+      "kind": "life"
+    },
+    {
+      "id": "ansho-bango",
+      "word": "暗証番号",
+      "icon": "🔢",
+      "easy": "カードを 使う ときの、自分だけの 4けたの 番号です。",
+      "en": "PIN (personal identification number)",
+      "kind": "life"
+    },
+    {
+      "id": "inkan",
+      "word": "印鑑",
+      "icon": "🔴",
+      "easy": "名前が ほって ある はんこです。サインの 代わりに 使います。",
+      "en": "personal seal (hanko)",
+      "kind": "life"
+    },
+    {
+      "id": "furikomi",
+      "word": "振込",
+      "forms": ["振り込み", "振り込みます", "振り込む"],
+      "icon": "💸",
+      "easy": "銀行で、ほかの 人の 口座に お金を 送る ことです。",
+      "en": "bank transfer",
+      "kind": "life"
+    },
+    {
       "id": "zeinuki",
       "word": "税抜",
       "icon": "🏷️",

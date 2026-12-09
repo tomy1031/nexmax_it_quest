@@ -281,6 +281,24 @@
       "pose": "guide"
     },
     {
+      "id": "inkan",
+      "title": "なぜ 印鑑を 使いますか？",
+      "text": "日本では、名前の はんこを サインの 代わりに 使う ことが 多いです。",
+      "more": "外国の 人は、サインで いい 銀行も あります。",
+      "en": "In Japan, people often use a personal seal (inkan / hanko) instead of a signature for contracts and bank accounts. In many other countries a signature is normal. Many banks accept a signature from foreign residents.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "card-mail",
+      "title": "なぜ カードは 郵便で 届きますか？",
+      "text": "書いた 住所に 本当に 住んで いるかを、郵便で たしかめる ためです。",
+      "more": "ほかの 住所へ 送りなおさない 郵便（転送不要）で 送る 銀行が あります。",
+      "en": "Banks mail the cash card to the address you wrote, often as registered mail marked 'tenso fuyo' (do not forward). Japanese anti-money-laundering rules allow this as a way to confirm that you really live at that address. If the address is wrong, the card does not reach you.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "go-kakunin",
       "title": "なぜ「ご確認 お願いします」と 書きますか？",
       "text": "直した あと、もう一度 見て ほしい ことを 伝える ためです。書かないと、相手は 直した ことに 気づきません。",

@@ -137,9 +137,10 @@ function counters(): THREE.BufferGeometry[] {
   return parts;
 }
 
-function stool(p: V3): THREE.BufferGeometry[] {
+/** 客の まるい いす（銀行の 窓口でも 使う）。 */
+export function stool(p: V3, seat = SEAT): THREE.BufferGeometry[] {
   return [
-    cyl(0.2, 0.06, SEAT, { pos: [p[0], 0.47, p[2]] }, 14),
+    cyl(0.2, 0.06, seat, { pos: [p[0], 0.47, p[2]] }, 14),
     cyl(0.025, 0.44, STEEL, { pos: [p[0], 0.22, p[2]] }),
     cyl(0.18, 0.02, STEEL, { pos: [p[0], 0.01, p[2]] }, 12),
   ];
@@ -215,7 +216,8 @@ function writingDesk(): THREE.BufferGeometry[] {
 }
 
 // ── 待つ 長いす ──
-function bench(x: number, z: number): THREE.BufferGeometry[] {
+/** 待つ 長いす（銀行でも 色を 変えて 使う）。 */
+export function bench(x: number, z: number, seat = SEAT): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [
     box(BENCH_LEN, 0.04, 0.06, STEEL, { pos: [x, SEAT_H - 0.08, z] }),
     box(BENCH_LEN, 0.04, 0.06, STEEL, { pos: [x, 0.55, z + 0.26] }),
@@ -234,8 +236,8 @@ function bench(x: number, z: number): THREE.BufferGeometry[] {
   for (let i = 0; i < n; i += 1) {
     const sx = x - BENCH_LEN / 2 + w / 2 + i * w;
     parts.push(
-      box(w - 0.05, 0.07, 0.44, SEAT, { pos: [sx, SEAT_H - 0.03, z] }),
-      box(w - 0.05, 0.4, 0.06, SEAT, { pos: [sx, SEAT_H + 0.26, z + 0.25], rot: [-0.12, 0, 0] }),
+      box(w - 0.05, 0.07, 0.44, seat, { pos: [sx, SEAT_H - 0.03, z] }),
+      box(w - 0.05, 0.4, 0.06, seat, { pos: [sx, SEAT_H + 0.26, z + 0.25], rot: [-0.12, 0, 0] }),
     );
   }
   return parts;

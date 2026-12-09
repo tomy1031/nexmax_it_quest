@@ -612,8 +612,8 @@ export function KuyakushoScene() {
   );
 }
 
-/** 天井から 下げた 窓口の グループの 札（両面）。 */
-function HangSign({ k, pos, w, bg }: { k: UiKey; pos: V3; w: number; bg: string }) {
+/** 天井から 下げた 窓口の グループの 札（両面）。銀行（GinkoScene）でも 使う。 */
+export function HangSign({ k, pos, w, bg }: { k: UiKey; pos: V3; w: number; bg: string }) {
   const text = t(k);
   return (
     <CanvasPanel
@@ -1073,8 +1073,8 @@ function Juminhyo() {
   );
 }
 
-/** 自動ドア（2まいの ガラス）。自分が 近づくと 左右に 開く。薬局・スーパーの 自動ドアと 同じ 形。 */
-function AutoDoor({ glass }: { glass: THREE.Material }) {
+/** 自動ドア（2まいの ガラス）。自分が 近づくと 左右に 開く。薬局・スーパーの 自動ドアと 同じ 形。銀行でも 使う。 */
+export function AutoDoor({ glass }: { glass: THREE.Material }) {
   const left = useRef<THREE.Group>(null);
   const right = useRef<THREE.Group>(null);
   const open = useRef(0);
