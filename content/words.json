@@ -1610,6 +1610,48 @@
       "kind": "life"
     },
     {
+      "id": "kankyo",
+      "word": "環境",
+      "icon": "🧰",
+      "easy": "パソコンで 開発を する ための ソフトや 設定です。",
+      "en": "environment (dev setup)",
+      "kind": "it"
+    },
+    {
+      "id": "error",
+      "word": "エラー",
+      "icon": "⛔",
+      "easy": "プログラムが うまく 動かない ときの 知らせです。",
+      "en": "error",
+      "kind": "it"
+    },
+    {
+      "id": "tamesu",
+      "word": "試す",
+      "forms": ["試しました", "試して", "試した", "試しましょう"],
+      "icon": "🧪",
+      "easy": "うまく いくか、1回 やって みる ことです。",
+      "en": "to try",
+      "kind": "work"
+    },
+    {
+      "id": "shitsumon",
+      "word": "質問",
+      "icon": "🙋",
+      "easy": "分からない ことを 人に 聞く ことです。",
+      "en": "question",
+      "kind": "work"
+    },
+    {
+      "id": "kaiketsu",
+      "word": "解決",
+      "forms": ["解決しました", "解決して", "解決したら"],
+      "icon": "✅",
+      "easy": "こまった ことが なくなる ことです。",
+      "en": "solving / solved",
+      "kind": "work"
+    },
+    {
       "id": "konbini",
       "word": "コンビニ",
       "icon": "🏪",

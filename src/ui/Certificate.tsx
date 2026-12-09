@@ -14,6 +14,7 @@ import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
+import shitsumon from "@content/stages/shitsumon.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -32,6 +33,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
   denwa: { stage: "denwa.certStage", body: "denwa.certBody", words: denwa.words },
+  shitsumon: {
+    stage: "shitsumon.certStage",
+    body: "shitsumon.certBody",
+    words: shitsumon.words,
+  },
   nomikai: { stage: "nomikai.certStage", body: "nomikai.certBody", words: nomikai.words },
   "nomikai-adv": {
     stage: "nomikaiAdv.certStage",
