@@ -1881,6 +1881,14 @@
       "kind": "life"
     },
     {
+      "id": "koshitsu",
+      "word": "個室",
+      "icon": "🚪",
+      "easy": "自分たちだけが 入る、戸の ある 部屋です。",
+      "en": "private room (only your group is inside)",
+      "kind": "life"
+    },
+    {
       "id": "seiza",
       "word": "正座",
       "icon": "🧎",

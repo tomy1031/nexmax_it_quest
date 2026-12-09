@@ -6,6 +6,9 @@ import { block, box, cyl, merge, shade } from "@/factory/kit";
  * なぜ？の 絵の 撮影台（src/app/why-shots.tsx）で 使う。docs/design/08_ランチと飲み会.md §3-5。
  */
 
+/** 座った 人が のる 座布団の 上の 高さ（下の 面から。少し しずむ 分を ひいた）。 */
+export const ZABUTON_TOP = 0.07;
+
 /** 座布団の 形（下の 面が 原点。まん中に とじ糸、4つの すみに ふさ）。 */
 export function zabutonGeo(color = "#a8344e", edge = "#7d2238"): THREE.BufferGeometry {
   const s = 0.56;
@@ -64,4 +67,69 @@ export function lowTableGeo(w: number, d: number, base: number, top: number): TH
       ),
     ),
   ]);
+}
+
+// ── 個室の かべ（ふすま・しょうじ・らんま）。どれも 下の 面の まん中が 原点。横は x、あつみは z ──
+
+/** しょうじ 1まい（木の わくと 格子、白い 紙。下に 木の 腰板）。 */
+export function shojiGeo(w: number, h: number): THREE.BufferGeometry {
+  const wood = "#a77a4c";
+  const kick = 0.26;
+  const p: THREE.BufferGeometry[] = [
+    // 紙（両面から 見える うすい 板）と 腰板
+    block(w - 0.04, h - kick - 0.04, 0.012, "#f7f1e0", { pos: [0, kick, 0] }),
+    block(w - 0.02, kick, 0.03, "#b8885a", { pos: [0, 0, 0] }),
+    // わく（左右の たて・上・腰板の 上）
+    block(0.035, h, 0.034, wood, { pos: [-w / 2 + 0.0175, 0, 0] }),
+    block(0.035, h, 0.034, wood, { pos: [w / 2 - 0.0175, 0, 0] }),
+    block(w, 0.035, 0.034, wood, { pos: [0, h - 0.035, 0] }),
+    block(w, 0.03, 0.034, wood, { pos: [0, kick, 0] }),
+  ];
+  // 格子（たて 2本・横は 30 cm ごと）
+  for (const k of [1, 2])
+    p.push(block(0.016, h - kick - 0.04, 0.024, wood, { pos: [-w / 2 + (w * k) / 3, kick, 0] }));
+  for (let y = kick + 0.3; y < h - 0.1; y += 0.3)
+    p.push(block(w - 0.04, 0.016, 0.024, wood, { pos: [0, y, 0] }));
+  return merge(p);
+}
+
+/** ふすま 1まい（こい わく、紙の 下の 方に うすい 山の もよう、丸い 引手）。 */
+export function fusumaGeo(w: number, h: number, handle: -1 | 1 = 1): THREE.BufferGeometry {
+  const frame = "#3a2a22";
+  return merge([
+    block(w - 0.04, h - 0.04, 0.03, "#efe2c4", { pos: [0, 0.02, 0] }),
+    // 下の 方の もよう（遠くの 山の 色の 帯 2つ）
+    block(w - 0.04, 0.34, 0.034, "#c7cfae", { pos: [0, 0.02, 0] }),
+    block(w * 0.55, 0.16, 0.036, "#aebb94", { pos: [-w * 0.12, 0.36, 0] }),
+    block(0.03, h, 0.04, frame, { pos: [-w / 2 + 0.015, 0, 0] }),
+    block(0.03, h, 0.04, frame, { pos: [w / 2 - 0.015, 0, 0] }),
+    block(w, 0.03, 0.04, frame, { pos: [0, h - 0.03, 0] }),
+    block(w, 0.03, 0.04, frame, { pos: [0, 0, 0] }),
+    cyl(
+      0.03,
+      0.05,
+      "#6b5640",
+      { pos: [handle * (w / 2 - 0.1), 0.86, 0], rot: [Math.PI / 2, 0, 0] },
+      10,
+    ),
+  ]);
+}
+
+/**
+ * ふすま・しょうじの 上（長さ len）: 鴨居（よこの 木）・らんま（木の 格子。高さ h）・その 上の かべ（高さ wallUp）。
+ * 下の 面（鴨居の 下）が 原点。
+ */
+export function rammaGeo(len: number, h: number, wallUp: number): THREE.BufferGeometry {
+  const dark = "#5b3d28";
+  const bar = "#8a5f3c";
+  const p: THREE.BufferGeometry[] = [
+    block(len, 0.07, 0.09, dark, { pos: [0, 0, 0] }),
+    block(len, 0.05, 0.08, dark, { pos: [0, h - 0.05, 0] }),
+    block(len, wallUp, 0.06, "#ecd3a2", { pos: [0, h, 0] }),
+    block(len, 0.018, 0.02, bar, { pos: [0, h / 2, 0] }),
+  ];
+  const n = Math.max(2, Math.round(len / 0.1));
+  for (let i = 1; i < n; i += 1)
+    p.push(block(0.018, h - 0.12, 0.02, bar, { pos: [-len / 2 + (len * i) / n, 0.07, 0] }));
+  return merge(p);
 }
