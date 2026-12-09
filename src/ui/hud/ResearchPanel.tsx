@@ -4,6 +4,8 @@ import type { ResearchSite } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
+import { VerdictBox } from "@/ui/hud/GitHubParts";
+import { GH_ASK } from "@/ui/hud/github-style";
 
 const SITES = researchJson.sites as ResearchSite[];
 
@@ -47,20 +49,20 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
 
   return (
     <div
-      className="glass-light pop text-ink grid max-h-full w-full max-w-5xl gap-3 overflow-y-auto rounded-[28px] p-3 sm:p-4 lg:grid-cols-[1.4fr_1fr]"
+      className="glass-light pop soft-scroll text-ink grid max-h-full w-full max-w-5xl gap-3 overflow-y-auto rounded-[28px] p-3 sm:p-4 lg:grid-cols-[1.4fr_1fr]"
       data-testid="research"
       data-step={step}
     >
       {/* お客さまの サイト（作り物の ブラウザ） */}
-      <section className="border-line-2 flex flex-col overflow-hidden rounded-2xl border-2 bg-white">
+      <section className="border-line-2 bg-paper flex flex-col overflow-hidden rounded-2xl border-2">
         <div className="bg-paper-3 flex items-center gap-2 px-3 py-1.5">
           <span aria-hidden className="flex gap-1">
             <i className="bg-coral-btn h-3 w-3 rounded-full" />
             <i className="bg-sun h-3 w-3 rounded-full" />
             <i className="bg-leaf-btn h-3 w-3 rounded-full" />
           </span>
-          <span className="text-cocoa flex-1 truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold">
-            🔒 {site.url}
+          <span className="text-cocoa bg-paper border-line flex-1 truncate rounded-full border px-3 py-0.5 text-sm font-bold">
+            {site.url}
           </span>
         </div>
         <div className="bg-leaf-deep flex items-center justify-between gap-2 px-4 py-2 text-white">
@@ -72,7 +74,8 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
               <button
                 key={p.id}
                 type="button"
-                className={`rounded-full px-3 py-1 text-base font-extrabold transition ${p.id === pageId ? "text-leaf-deep bg-white" : "bg-leaf-btn hover:bg-leaf-btn text-white"}`}
+                className={`min-h-11 rounded-full px-4 py-1 text-base leading-[1.9] font-extrabold text-white transition ${p.id === pageId ? "bg-leaf-btn ring-[3px] ring-white" : "bg-white/15 hover:bg-white/25"}`}
+                aria-current={p.id === pageId ? "page" : undefined}
                 onClick={() => setPageId(p.id)}
                 data-testid={`research-page-${p.id}`}
               >
@@ -89,7 +92,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
             <button
               key={b.id}
               type="button"
-              className="hover:border-leaf-deep rounded-2xl border-2 border-transparent bg-white px-4 py-2 text-left text-xl leading-[2.1] font-bold shadow-sm transition disabled:hover:border-transparent"
+              className="card-btn border-line hover:border-leaf-btn bg-paper disabled:hover:border-line rounded-2xl border-2 px-4 py-2 text-left text-xl leading-[2.1] font-bold"
               onClick={() => answer(b.id)}
               disabled={done}
               data-testid={`research-block-${b.id}`}
@@ -103,23 +106,28 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
       {/* 下調べの メモ */}
       <section className="cream-box flex flex-col gap-2 rounded-2xl p-3">
         <h3 className="text-xl font-extrabold">
-          📝 <RubyText text={site.texts?.memo ?? t("research.memo")} />
+          <RubyText text={site.texts?.memo ?? t("research.memo")} />
         </h3>
         <ul className="flex flex-col gap-1.5">
           {site.questions.slice(0, step).map((q) => (
             <li
               key={q.id}
-              className="rounded-xl bg-white px-3 py-1.5 text-lg leading-[2] font-extrabold"
+              className="bg-paper border-line flex items-start gap-2 rounded-2xl border-2 px-3 py-1.5 text-lg leading-[2] font-extrabold"
               data-testid={`research-memo-${q.id}`}
             >
-              ✅ <RubyText text={q.memo} />
+              <span aria-hidden className="mark-ok mt-1.5 h-6 w-6 shrink-0 text-sm">
+                ✓
+              </span>
+              <span className="min-w-0 flex-1">
+                <RubyText text={q.memo} />
+              </span>
             </li>
           ))}
         </ul>
         {question ? (
           <>
-            <div className="bg-amber-btn rounded-2xl px-3 py-2 text-white">
-              <p className="text-sm font-extrabold">
+            <div className={GH_ASK}>
+              <p className="pill pill-amber px-3 py-0 text-sm leading-[1.9]">
                 <RubyText text={t("research.q")} /> {step + 1} / {site.questions.length}
               </p>
               <p className="text-xl leading-[2.1] font-extrabold" data-testid="research-ask">
@@ -135,23 +143,21 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
               onClick={() => answer(null)}
               data-testid="research-none"
             >
-              🚫 <RubyText text={t("research.none")} />
+              <RubyText text={t("research.none")} />
             </button>
             {verdict && (
-              <p
-                className={`rounded-2xl px-3 py-2 text-lg leading-[2] font-extrabold text-white ${verdict.ok ? "bg-leaf-btn" : "bg-coral-btn"}`}
-                role="status"
-                data-testid="research-verdict"
-                data-ok={verdict.ok}
-              >
+              <VerdictBox ok={verdict.ok} data-testid="research-verdict" data-ok={verdict.ok}>
                 <RubyText text={t(verdict.key as Parameters<typeof t>[0])} />
-              </p>
+              </VerdictBox>
             )}
           </>
         ) : (
           <>
-            <p className="text-xl font-extrabold" data-testid="research-done">
-              🎉 <RubyText text={site.texts?.done ?? t("research.done")} />
+            <p
+              className="border-leaf-btn bg-leaf-soft rounded-2xl border-2 px-3 py-2 text-xl leading-[2] font-extrabold"
+              data-testid="research-done"
+            >
+              <RubyText text={site.texts?.done ?? t("research.done")} />
             </p>
             <button
               type="button"

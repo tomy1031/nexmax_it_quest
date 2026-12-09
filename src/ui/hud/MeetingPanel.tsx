@@ -66,12 +66,12 @@ const RESULT_ICON: Record<TurnResult, string> = {
   undecided: "⏳",
 };
 const RESULT_COLOR: Record<TurnResult, string> = {
-  new: "text-leaf-deep",
-  bonus: "text-amber-deep",
-  known: "text-cocoa",
-  unclear: "text-amber-deep",
-  offTopic: "text-amber-deep",
-  undecided: "text-sky-deep",
+  new: "bg-leaf-soft text-leaf-deep",
+  bonus: "bg-amber-soft text-amber-deep",
+  known: "bg-paper-3 text-cocoa",
+  unclear: "bg-amber-soft text-amber-deep",
+  offTopic: "bg-amber-soft text-amber-deep",
+  undecided: "bg-sky-soft text-sky-deep",
 };
 
 export function MeetingPanel({ meetingId, onDone }: { meetingId: string; onDone: () => void }) {
@@ -197,9 +197,9 @@ function Dock({ children, testId }: { children: React.ReactNode; testId: string 
 function Tips({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
   return (
     <Dock testId="meeting-tips">
-      <div className="glass pop text-ink flex w-full max-w-5xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
+      <div className="glass-light pop text-ink flex w-full max-w-5xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="bg-amber-btn rounded-full px-3 py-0.5 text-sm font-extrabold text-white">
+          <span className="pill pill-amber px-3.5 py-0.5 text-base leading-[1.9]">
             <RubyText text={m.lesson.title} />
           </span>
           <p className="text-lg leading-[2.1] font-extrabold">
@@ -211,10 +211,10 @@ function Tips({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
             <div key={tip.id} className="cream-box flex items-start gap-3 rounded-2xl p-3">
               <span className="text-4xl leading-none">{tip.icon}</span>
               <div>
-                <p className="text-lg font-extrabold">
+                <p className="text-xl leading-[1.9] font-extrabold">
                   <RubyText text={tip.title} />
                 </p>
-                <p className="text-cocoa text-base leading-[2] font-bold">
+                <p className="text-ink text-base leading-[2] font-bold">
                   <RubyText text={tip.text} />
                 </p>
               </div>
@@ -223,7 +223,7 @@ function Tips({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
         </div>
         <button
           type="button"
-          className="btn btn-primary self-end"
+          className="btn btn-primary min-h-[52px] self-end px-7 text-lg"
           onClick={onNext}
           data-testid="meeting-lesson-go"
         >
@@ -243,18 +243,18 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
   const ok = answer !== null && answer === ex.good;
   return (
     <Dock testId="meeting-quiz">
-      <div className="glass pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
+      <div className="glass-light pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="bg-amber-btn rounded-full px-3 py-0.5 text-sm font-extrabold text-white">
+          <span className="pill pill-amber px-3.5 py-0.5 text-base leading-[1.9]">
             <RubyText text={m.lesson.prompt} />
           </span>
-          <span className="text-cocoa text-sm font-extrabold">
+          <span className="pill pill-cocoa px-3 py-0.5 text-sm leading-[1.9]">
             {t("meet.quizCount", { n: i + 1, total: m.lesson.examples.length })}
           </span>
         </div>
         <div className="cream-box flex items-center gap-3 rounded-2xl p-3">
           <span
-            className={`shrink-0 rounded-full px-3 py-0.5 text-sm font-extrabold text-white ${ex.who === "hendy" ? "bg-amber-btn" : "bg-cocoa-btn"}`}
+            className={`pill shrink-0 px-3 py-0.5 text-base leading-[1.9] ${ex.who === "hendy" ? "pill-amber" : "pill-cocoa"}`}
           >
             <RubyText text={t(`speaker.${ex.who}` as UiKey)} />
           </span>
@@ -266,7 +266,7 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              className="btn btn-primary min-h-14 px-6 text-xl"
+              className="btn btn-teal min-h-14 px-7 text-xl"
               onClick={() => {
                 setAnswer(true);
                 playSfx(ex.good ? "ok" : "card");
@@ -277,7 +277,7 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
             </button>
             <button
               type="button"
-              className="btn btn-sub min-h-14 px-6 text-xl"
+              className="btn btn-teal min-h-14 px-7 text-xl"
               onClick={() => {
                 setAnswer(false);
                 playSfx(!ex.good ? "ok" : "card");
@@ -289,14 +289,16 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
           </div>
         ) : (
           <div
-            className="flex flex-wrap items-center gap-3"
+            className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 px-3 py-2 ${ok ? "border-leaf-btn bg-leaf-soft" : "border-coral-btn bg-coral-soft"}`}
+            role="status"
             data-testid="meeting-quiz-verdict"
             data-ok={ok}
           >
             <span
-              className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-2xl font-black text-white ${ok ? "bg-leaf-btn" : "bg-coral-btn"}`}
+              aria-hidden
+              className={`${ok ? "mark-ok" : "mark-ng"} stamp h-11 w-11 shrink-0 text-2xl`}
             >
-              {ok ? "○" : "×"}
+              {ok ? "○" : "✕"}
             </span>
             <p
               className={`min-w-0 flex-1 text-lg leading-[2.1] font-extrabold ${ok ? "text-leaf-deep" : "text-coral-deep"}`}
@@ -307,13 +309,13 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
               <RubyText text={ex.reason.replace(/^(正解！?|不正解。)\s*/, "")} />
             </p>
             {tip && (
-              <span className="cream-box flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-extrabold">
+              <span className="border-line bg-paper flex items-center gap-1.5 rounded-full border-2 px-3 py-0.5 text-sm leading-[1.9] font-extrabold">
                 {tip.icon} <RubyText text={t("meet.tipLabel")} />: <RubyText text={tip.title} />
               </span>
             )}
             <button
               type="button"
-              className="btn btn-primary ml-auto"
+              className="btn btn-primary ml-auto min-h-12 px-6 text-lg"
               onClick={() => {
                 if (last) onNext();
                 else {
@@ -536,7 +538,7 @@ function Rounds({
       {/* のこりの 回数（上の まん中） */}
       <div className="pointer-events-none absolute top-3 left-1/2 z-20 -translate-x-1/2">
         <div
-          className={`glass pop flex items-center gap-2 rounded-full px-4 py-1.5 text-lg font-extrabold ${left <= 3 ? "text-coral-deep" : "text-ink"}`}
+          className={`glass-light pop flex items-center gap-2.5 rounded-full px-5 py-1.5 text-lg leading-[1.9] font-extrabold ${left <= 3 ? "border-coral-btn text-coral-deep" : "text-ink"}`}
           data-testid="meeting-meter"
         >
           <RubyText text={t("meet.meter", { n: left, min: minutesLeft(state, m) })} />
@@ -544,7 +546,7 @@ function Rounds({
             {Array.from({ length: m.slots }, (_, i) => (
               <span
                 key={i}
-                className={`inline-block h-2.5 w-2.5 rounded-full ${i < left ? "bg-leaf-btn" : "bg-line"}`}
+                className={`inline-block h-3 w-3 rounded-full ${i < left ? (left <= 3 ? "bg-coral-btn" : "bg-leaf-btn") : "bg-line"}`}
               />
             ))}
           </span>
@@ -556,10 +558,10 @@ function Rounds({
         data-testid="meeting-panel"
       >
         {/* 左: 質問する 人 */}
-        <div className="glass pop text-ink flex w-[40%] max-w-[520px] min-w-0 flex-col gap-2 rounded-[26px] p-3.5">
+        <div className="glass-light pop text-ink flex w-[40%] max-w-[520px] min-w-0 flex-col gap-2 rounded-[28px] p-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className="bg-leaf-btn rounded-full px-3 py-0.5 text-base font-extrabold text-white"
+              className="pill pill-teal px-3.5 py-0.5 text-base leading-[1.9]"
               data-testid="meeting-turn"
             >
               <RubyText text={t("meet.turn", { name: who.name })} />
@@ -568,7 +570,7 @@ function Rounds({
               state.members.map((x, i) => (
                 <span
                   key={x.id}
-                  className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold ${i === state.turn ? "bg-amber-btn text-white" : "bg-line text-cocoa"}`}
+                  className={`pill px-2.5 py-0.5 text-sm leading-[1.8] ${i === state.turn ? "pill-amber" : "pill-cocoa opacity-80"}`}
                 >
                   {x.name}
                   {i === state.turn ? " ●" : ""}
@@ -588,7 +590,7 @@ function Rounds({
                 </span>
                 <button
                   type="button"
-                  className="bg-cocoa-btn rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white"
+                  className="pill pill-cocoa min-h-11 px-4 py-0.5 text-sm leading-[1.8] transition hover:brightness-110"
                   onClick={() => useBoard.setState({ selected: null })}
                 >
                   <RubyText text={t("meet.change")} />
@@ -610,7 +612,7 @@ function Rounds({
                   disabled={open}
                   title={c.label}
                   onClick={() => useBoard.setState({ selected: selected === c.id ? null : c.id })}
-                  className={`grid h-10 w-10 place-items-center rounded-xl border-2 text-xl ${open ? "border-leaf-deep bg-leaf-btn" : selected === c.id ? "border-amber-btn bg-amber-soft" : "border-line bg-paper-2 hover:bg-amber-soft"}`}
+                  className={`grid h-11 w-11 place-items-center rounded-2xl border-2 text-xl transition ${open ? "border-leaf-deep bg-leaf-btn font-black text-white" : selected === c.id ? "border-amber-btn bg-amber-soft ring-sun ring-[3px]" : "border-line bg-paper hover:border-amber-btn hover:bg-amber-soft"}`}
                   data-testid={`meeting-card-${c.id}`}
                 >
                   {open ? "✓" : c.icon}
@@ -623,12 +625,12 @@ function Rounds({
           <div className="flex flex-wrap items-start gap-2">
             <button
               type="button"
-              className="btn btn-sub min-h-9 shrink-0 px-3 py-1 text-sm"
+              className="btn btn-amber min-h-11 shrink-0 px-4 py-1 text-base"
               onClick={() => setHintFor({ card: selected, n: Math.min(3, hint + 1) })}
               disabled={!card || hint >= 3}
               data-testid="meeting-hint"
             >
-              💡 <RubyText text={t("meet.hint")} /> {card ? `${hint}/3` : ""}
+              <RubyText text={t("meet.hint")} /> {card ? `${hint}/3` : ""}
             </button>
             <div
               className="min-w-0 flex-1 text-base leading-[1.9] font-bold"
@@ -663,7 +665,7 @@ function Rounds({
             {status === "idle" && (
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary min-h-[52px] px-6 text-lg"
                 onClick={() => void connect()}
                 data-testid="meeting-start"
               >
@@ -671,19 +673,19 @@ function Rounds({
               </button>
             )}
             {status === "connecting" && (
-              <p className="text-cocoa animate-pulse font-extrabold">
+              <p className="pill pill-teal listening-pulse px-4 py-1 text-base leading-[1.9]">
                 <RubyText text={t("talk.connecting")} />
               </p>
             )}
             {status === "live" && !state.done && (
               <button
                 type="button"
-                className={`flex min-h-14 min-w-40 items-center justify-center gap-2 rounded-full border-2 px-5 text-lg font-extrabold text-white shadow-lg ${
+                className={`btn min-h-14 min-w-44 gap-2 px-6 text-lg ${
                   mic === "talking"
-                    ? "border-coral-btn bg-coral-btn animate-pulse shadow-[0_4px_0_#8f2838]"
+                    ? "btn-coral listening-pulse"
                     : mic === "judging"
-                      ? "border-cocoa-deep bg-cocoa-btn"
-                      : "border-leaf-deep bg-[linear-gradient(180deg,#32bd86,#1f9b6c)] shadow-[0_4px_0_#136848]"
+                      ? "btn-sub"
+                      : "btn-primary"
                 }`}
                 disabled={mic === "judging"}
                 onClick={() => (mic === "talking" ? talkEnd() : talkStart())}
@@ -704,7 +706,7 @@ function Rounds({
             {status === "live" && state.done && (
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary min-h-[52px] px-6 text-lg"
                 disabled={speaking}
                 onClick={() => {
                   close();
@@ -716,29 +718,40 @@ function Rounds({
               </button>
             )}
             {status === "live" && mic === "talking" && heard && (
-              <span className="text-cocoa text-sm font-bold">
+              <span className="text-cocoa text-base leading-[1.9] font-bold">
                 <RubyText text={heard} />
               </span>
             )}
             {status === "error" && errKey && (
-              <div className="flex w-full flex-col gap-2" data-testid="meeting-error">
-                <p className="text-coral-deep font-extrabold">
+              <div
+                className="border-coral-btn bg-coral-soft flex w-full flex-col gap-2 rounded-2xl border-2 p-3"
+                data-testid="meeting-error"
+              >
+                <p className="text-ink text-base leading-[1.9] font-extrabold">
                   <RubyText text={t(errKey)} />
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {(err === "noKey" || err === "key") && (
                     <button
                       type="button"
-                      className="btn btn-primary"
+                      className="btn btn-primary min-h-11 px-4 text-base"
                       onClick={() => setSettingsOpen(true)}
                     >
                       <RubyText text={t("talk.openSettings")} />
                     </button>
                   )}
-                  <button type="button" className="btn btn-primary" onClick={() => void connect()}>
+                  <button
+                    type="button"
+                    className="btn btn-teal min-h-11 px-4 text-base"
+                    onClick={() => void connect()}
+                  >
                     <RubyText text={t("talk.retry")} />
                   </button>
-                  <button type="button" className="btn btn-ghost" onClick={onLeave}>
+                  <button
+                    type="button"
+                    className="btn btn-sub min-h-11 px-4 text-base"
+                    onClick={onLeave}
+                  >
                     <RubyText text={t("talk.leave")} />
                   </button>
                 </div>
@@ -748,35 +761,35 @@ function Rounds({
         </div>
 
         {/* 右: 会話 */}
-        <div className="glass pop text-ink flex w-[58%] max-w-[740px] min-w-0 flex-col gap-1.5 rounded-[26px] p-3.5">
+        <div className="glass-light pop text-ink flex w-[58%] max-w-[740px] min-w-0 flex-col gap-1.5 rounded-[28px] p-3.5">
           <div className="flex items-center gap-2">
             <img
               src={`${BASE}img/people/yamamoto.webp`}
               alt=""
-              className="border-line bg-paper-3 h-9 w-9 rounded-xl border-2 object-cover"
+              className="bg-paper-3 ring-line h-10 w-10 rounded-full border-2 border-white object-cover ring-2"
               onError={(e) => (e.currentTarget.style.display = "none")}
             />
-            <span className="bg-leaf-deep rounded-full px-3 py-0.5 text-sm font-extrabold text-white">
+            <span className="pill pill-leaf px-3 py-0.5 text-sm leading-[1.9]">
               <RubyText text={t("speaker.yamamoto")} />
             </span>
-            <span className="text-cocoa text-sm font-extrabold">
+            <span className="text-cocoa text-base leading-[1.9] font-extrabold">
               <RubyText text={t("meet.log")} />
             </span>
             {speaking && (
-              <span className="text-leaf-deep animate-pulse text-sm font-extrabold">
+              <span className="pill pill-leaf listening-pulse px-3 py-0 text-sm leading-[1.9]">
                 <RubyText text={t("talk.partnerSpeaking")} />
               </span>
             )}
           </div>
           <div
-            className="flex max-h-[min(30vh,230px)] min-h-[120px] flex-col gap-0.5 overflow-y-auto overscroll-contain pr-1"
+            className="soft-scroll border-line bg-paper flex max-h-[min(30vh,230px)] min-h-[120px] flex-col gap-1 overflow-y-auto overscroll-contain rounded-2xl border-2 px-3 py-2"
             data-testid="meeting-log"
           >
             {log.map((l, i) =>
               l.who === "note" ? (
                 <p
                   key={i}
-                  className={`text-base leading-[2] font-extrabold ${RESULT_COLOR[l.result ?? "new"]}`}
+                  className={`rounded-xl px-2.5 text-base leading-[2] font-extrabold ${RESULT_COLOR[l.result ?? "new"]}`}
                   data-testid="meeting-feedback"
                   data-result={l.result}
                 >
@@ -785,7 +798,7 @@ function Rounds({
               ) : (
                 <p key={i} className="text-lg leading-[2.1] font-bold">
                   <span
-                    className={`mr-1.5 inline-flex rounded-full px-2 py-0 text-xs font-extrabold text-white ${l.who === "client" ? "bg-leaf-deep" : "bg-amber-btn"}`}
+                    className={`pill mr-1.5 px-2.5 py-0 align-middle text-sm leading-[1.9] ${l.who === "client" ? "pill-leaf" : "pill-amber"}`}
                   >
                     {l.who === "client" ? <RubyText text={t("speaker.yamamoto")} /> : l.name}
                   </span>
@@ -837,13 +850,13 @@ function Result({
   const undecided = m.undecided.filter((u) => state.undecided.includes(u.id));
   const counts = askedCount(state);
   return (
-    <div className="bg-cocoa-deep/35 pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto p-3">
+    <div className="scrim fade-in pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto p-3">
       <div
-        className="glass pop text-ink flex max-h-[94vh] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5"
+        className="glass-light pop soft-scroll text-ink flex max-h-[94vh] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5"
         data-testid="meeting-result"
       >
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-2xl font-extrabold">
+          <h2 className="text-2xl leading-[1.9] font-black">
             <RubyText text={t("meet.result")} />
           </h2>
           <span className="text-3xl tracking-wider" data-testid="meeting-stars" data-stars={n}>
@@ -853,7 +866,7 @@ function Result({
               </span>
             ))}
           </span>
-          <span className="bg-leaf-btn rounded-full px-3 py-0.5 font-extrabold text-white">
+          <span className="pill pill-leaf px-3.5 py-0.5 text-base leading-[1.9]">
             <RubyText text={t("meet.opened", { n: openedMust.length, total: m.cards.length })} />
           </span>
         </div>
@@ -865,13 +878,19 @@ function Result({
           <section className="cream-box flex flex-col gap-1.5 rounded-2xl p-3">
             {openedMust.map((c) => (
               <p key={c.id} className="text-base leading-[1.9] font-bold">
-                ✅ {c.icon} <RubyText text={`${c.label}: ${c.short}`} />
+                <span
+                  aria-hidden
+                  className="mark-ok mr-1.5 inline-grid h-6 w-6 align-middle text-sm"
+                >
+                  ✓
+                </span>
+                {c.icon} <RubyText text={`${c.label}: ${c.short}`} />
               </p>
             ))}
             {bonus.length > 0 && (
               <>
-                <p className="text-amber-deep mt-1 text-sm font-extrabold">
-                  ⭐ <RubyText text={t("meet.bonus")} />
+                <p className="pill pill-amber mt-1 self-start px-3 py-0 text-sm leading-[1.9]">
+                  <RubyText text={t("meet.bonus")} />
                 </p>
                 {bonus.map((c) => (
                   <p key={c.id} className="text-base leading-[1.9] font-bold">
@@ -884,11 +903,11 @@ function Result({
           <section className="flex flex-col gap-3">
             {missed.length > 0 && (
               <div
-                className="cream-box flex flex-col gap-1.5 rounded-2xl p-3"
+                className="border-coral-btn/45 bg-coral-soft flex flex-col gap-1.5 rounded-2xl border-2 p-3"
                 data-testid="meeting-missed"
                 data-missed={missed.map((c) => c.id).join(",")}
               >
-                <p className="text-coral-deep text-sm font-extrabold">
+                <p className="pill pill-coral self-start px-3 py-0 text-sm leading-[1.9]">
                   <RubyText text={t("meet.missed")} />
                 </p>
                 {missed.map((c) => (
@@ -903,8 +922,8 @@ function Result({
             )}
             {undecided.length > 0 && (
               <div className="cream-box flex flex-col gap-1 rounded-2xl p-3">
-                <p className="text-sky-deep text-sm font-extrabold">
-                  ⏳ <RubyText text={t("meet.nextMeeting")} />
+                <p className="pill pill-sky self-start px-3 py-0 text-sm leading-[1.9]">
+                  <RubyText text={t("meet.nextMeeting")} />
                 </p>
                 <p className="text-base font-bold">
                   {undecided.map((u) => (
@@ -916,15 +935,12 @@ function Result({
               </div>
             )}
             <div className="cream-box flex flex-col gap-1 rounded-2xl p-3">
-              <p className="text-cocoa text-sm font-extrabold">
+              <p className="text-cocoa text-base leading-[1.9] font-extrabold">
                 <RubyText text={t("meet.who")} />
               </p>
               <div className="flex flex-wrap gap-2">
                 {state.members.map((x) => (
-                  <span
-                    key={x.id}
-                    className="bg-cocoa-btn rounded-full px-3 py-0.5 text-sm font-extrabold text-white"
-                  >
+                  <span key={x.id} className="pill pill-cocoa px-3 py-0.5 text-sm leading-[1.9]">
                     {x.name} <RubyText text={t("meet.times", { n: counts[x.id] ?? 0 })} />
                   </span>
                 ))}
@@ -936,7 +952,7 @@ function Result({
         <div className="flex flex-wrap justify-end gap-2">
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-sub min-h-[52px] px-6 text-lg"
             onClick={onAgain}
             data-testid="meeting-again"
           >
@@ -944,7 +960,7 @@ function Result({
           </button>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-[52px] px-7 text-lg"
             onClick={onNext}
             data-testid="meeting-next"
           >

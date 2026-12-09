@@ -78,141 +78,150 @@ export function TeamPanel({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="glass pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-[28px] p-5"
+      className="glass-light pop text-ink flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-[28px]"
       data-testid="team-panel"
       role="dialog"
       aria-labelledby="team-title"
     >
-      <div className="flex flex-col gap-1">
-        <h2 id="team-title" className="text-2xl font-extrabold">
+      <header className="panel-header">
+        <h2 id="team-title" className="text-2xl leading-[1.9] font-black text-white">
           <RubyText text={t("team.title")} />
         </h2>
-        <p className="text-cocoa text-lg leading-[2.1] font-bold">
+      </header>
+      <div className="soft-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+        <p className="text-ink text-lg leading-[2.1] font-bold">
           <RubyText text={t("team.lead")} />
         </p>
-      </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("team.title")}>
-        {(["solo", "multi"] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            aria-pressed={mode === m}
-            className={`btn min-h-12 px-6 text-lg ${mode === m ? "btn-primary" : "btn-ghost"}`}
-            onClick={() => setMode(m)}
-            data-testid={`team-${m}`}
-          >
-            <RubyText text={t(m === "solo" ? "team.solo" : "team.multi")} />
-          </button>
-        ))}
-      </div>
-
-      {mode === "multi" && (
-        <div className="cream-box flex flex-col gap-3 rounded-2xl p-4">
-          {classmates === null ? (
-            <p className="text-cocoa font-bold">
-              <RubyText text={t("team.loading")} />
-            </p>
-          ) : useList ? (
-            <>
-              <p className="font-bold">
-                <RubyText text={t("team.pickLead")} />
-              </p>
-              <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto p-1">
-                {classmates.map((c) => {
-                  const idx = picked.findIndex((m) => m.id === c.id);
-                  const on = idx >= 0;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      aria-pressed={on}
-                      // 4人に なっても 押せない 色には しない（うすい 地に 白い 字は 読めない）。押しても 何も 起きない
-                      aria-disabled={!on && picked.length >= MORE}
-                      className={`btn min-h-11 gap-2 px-4 ${on ? "btn-primary" : "btn-ghost"}`}
-                      onClick={() => toggle(c)}
-                      data-testid={`team-pick-${c.id}`}
-                    >
-                      {on && (
-                        <span className="text-leaf-deep grid h-6 w-6 place-items-center rounded-full bg-white text-sm font-extrabold">
-                          {idx + 2}
-                        </span>
-                      )}
-                      <span>{c.name || t("team.noName")}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="font-bold">
-                <RubyText text={t("team.nameLead")} />
-              </p>
-              <div className="grid gap-2 sm:grid-cols-3">
-                {names.map((n, i) => (
-                  <input
-                    key={i}
-                    className="input"
-                    value={n}
-                    placeholder={t("team.namePlaceholder", { n: i + 2 })}
-                    aria-label={t("team.namePlaceholder", { n: i + 2 })}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      setNames((ns) => ns.map((x, j) => (j === i ? v : x)));
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") done();
-                    }}
-                    maxLength={20}
-                    autoComplete="off"
-                    data-testid={`team-name-${i + 1}`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      <div className="flex flex-col gap-2">
-        <span className="text-cocoa text-sm font-extrabold">
-          <RubyText text={t("team.order")} />
-        </span>
-        <ol className="flex flex-wrap gap-2" data-testid="team-chips">
-          {team.map((m, i) => (
-            <li
-              key={m.id}
-              className="border-line inline-flex items-center gap-2 rounded-full border-2 bg-white py-1 pr-4 pl-1 font-extrabold"
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("team.title")}>
+          {(["solo", "multi"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={mode === m}
+              className={`btn min-h-[52px] gap-2 px-6 text-lg ${mode === m ? "btn-teal ring-sun ring-4" : "btn-sub"}`}
+              onClick={() => setMode(m)}
+              data-testid={`team-${m}`}
             >
-              <span className="bg-amber-btn grid h-7 w-7 place-items-center rounded-full text-sm text-white">
-                {i + 1}
-              </span>
-              <span>{m.name || t("team.noName")}</span>
-              {i === 0 && (
-                <span className="text-cocoa text-sm">
-                  <RubyText text={t("team.you")} />
+              {mode === m && (
+                <span
+                  aria-hidden
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/25 text-sm leading-none"
+                >
+                  ✓
                 </span>
               )}
-            </li>
+              <RubyText text={t(m === "solo" ? "team.solo" : "team.multi")} />
+            </button>
           ))}
-        </ol>
-      </div>
+        </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-3">
+        {mode === "multi" && (
+          <div className="cream-box flex flex-col gap-3 rounded-2xl p-4">
+            {classmates === null ? (
+              <p className="text-cocoa text-lg leading-[2] font-bold">
+                <RubyText text={t("team.loading")} />
+              </p>
+            ) : useList ? (
+              <>
+                <p className="text-lg leading-[2] font-bold">
+                  <RubyText text={t("team.pickLead")} />
+                </p>
+                <div className="soft-scroll flex max-h-56 flex-wrap gap-2 overflow-y-auto p-1">
+                  {classmates.map((c) => {
+                    const idx = picked.findIndex((m) => m.id === c.id);
+                    const on = idx >= 0;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        aria-pressed={on}
+                        // 4人に なっても 押せない 色には しない（うすい 地に 白い 字は 読めない）。押しても 何も 起きない
+                        aria-disabled={!on && picked.length >= MORE}
+                        className={`btn min-h-11 gap-2 px-4 text-lg ${on ? "btn-teal ring-sun ring-[3px]" : "btn-sub"}`}
+                        onClick={() => toggle(c)}
+                        data-testid={`team-pick-${c.id}`}
+                      >
+                        {on && (
+                          <span className="grid h-6 w-6 place-items-center rounded-full bg-white/25 text-sm leading-none font-extrabold text-white">
+                            {idx + 2}
+                          </span>
+                        )}
+                        <span>{c.name || t("team.noName")}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-lg leading-[2] font-bold">
+                  <RubyText text={t("team.nameLead")} />
+                </p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {names.map((n, i) => (
+                    <input
+                      key={i}
+                      className="input px-3 py-2 text-lg"
+                      value={n}
+                      placeholder={t("team.namePlaceholder", { n: i + 2 })}
+                      aria-label={t("team.namePlaceholder", { n: i + 2 })}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setNames((ns) => ns.map((x, j) => (j === i ? v : x)));
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") done();
+                      }}
+                      maxLength={20}
+                      autoComplete="off"
+                      data-testid={`team-name-${i + 1}`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-col gap-2">
+          <span className="text-cocoa text-base leading-[1.9] font-extrabold">
+            <RubyText text={t("team.order")} />
+          </span>
+          <ol className="flex flex-wrap gap-2" data-testid="team-chips">
+            {team.map((m, i) => (
+              <li
+                key={m.id}
+                className="border-line bg-paper inline-flex items-center gap-2 rounded-full border-2 py-1 pr-4 pl-1 text-lg font-extrabold"
+              >
+                <span className="bg-amber-btn grid h-8 w-8 place-items-center rounded-full text-base leading-none text-white">
+                  {i + 1}
+                </span>
+                <span>{m.name || t("team.noName")}</span>
+                {i === 0 && (
+                  <span className="text-cocoa text-base">
+                    <RubyText text={t("team.you")} />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+      <div className="border-line bg-paper-2 flex flex-wrap items-center justify-end gap-3 border-t-2 px-5 py-3">
         {mode === "multi" && !canDone && classmates !== null && (
-          <p className="text-cocoa font-bold">
+          <p className="text-ink text-lg leading-[2] font-bold">
             <RubyText text={t("team.needMore")} />
           </p>
         )}
         {mode === "multi" && others.length >= MORE && (
-          <p className="text-cocoa font-bold">
+          <p className="text-ink text-lg leading-[2] font-bold">
             <RubyText text={t("team.full")} />
           </p>
         )}
         <button
           type="button"
-          className="btn btn-primary min-h-12 px-7 text-lg"
+          className="btn btn-primary min-h-[52px] px-8 text-xl"
           disabled={!canDone}
           onClick={done}
           data-testid="team-done"

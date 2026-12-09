@@ -4,8 +4,8 @@ import * as THREE from "three";
 import placesJson from "@content/places.json";
 import type { PlacesFile } from "@/content/schema";
 import { onFx } from "@/stages/events";
-import { box, merge } from "@/factory/kit";
-import { DoorScreen, TrainInterior } from "@/factory/station-parts";
+import { box, FLAT, merge } from "@/factory/kit";
+import { DoorScreen, TrainInterior, trainWindows } from "@/factory/station-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { Crowd, type NpcSpec } from "@/three/Crowd";
@@ -109,8 +109,8 @@ export function TrainScene({
   return (
     <>
       <Lights preset={night ? "night" : "train"} />
-      {/* トンネルの中。まっ黒にせず、こい青みの灰色（パステルの色合いに合わせる） */}
-      <color attach="background" args={["#4a5263"]} />
+      {/* トンネルの中。まっ黒にせず、すみれ色（パステルの色合いに合わせる） */}
+      <color attach="background" args={["#4a4470"]} />
       <Sway>
         <TrainInterior lineId={lineId} next={stops[stop] ?? ""} />
         <DoorScreen
@@ -120,7 +120,7 @@ export function TrainScene({
           lineId={lineId}
         />
         <Crowd people={people} stare={stare} />
-        <TunnelLights />
+        <TunnelLights night={night} />
         <Interactable id="door" marker={[1.2, 2.0, 1.2]}>
           <Door open={doorOpen} />
         </Interactable>
@@ -158,30 +158,52 @@ function Sway({ children }: { children: React.ReactNode }) {
   return <group ref={ref}>{children}</group>;
 }
 
-/** 窓の外を流れるトンネルのあかり。 */
-function TunnelLights() {
+/**
+ * 窓の外を流れるトンネルのあかり。
+ * 電車の かべは 外が 見えない 箱なので、あかりは 窓の ガラスの すぐ 内がわに 出し、窓の 所だけに 見せる
+ * （前は かべの 外に あって 見えず、窓が 黒い 板に 見えて いた）。夜は やまぶき色。
+ */
+function TunnelLights({ night }: { night: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const count = 24;
-  const geo = useMemo(() => new THREE.BoxGeometry(0.05, 0.25, 0.8), []);
+  const LEN = 1.3;
+  const geo = useMemo(() => new THREE.BoxGeometry(0.012, 0.07, LEN), []);
   const mat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: "#ffd9a0", toneMapped: false }),
-    [],
+    () => new THREE.MeshBasicMaterial({ color: night ? "#ffc93c" : "#ffe3b0", toneMapped: false }),
+    [night],
   );
+  useEffect(() => () => mat.dispose(), [mat]);
   const dummy = useMemo(() => new THREE.Object3D(), []);
+  const win = useMemo(() => trainWindows(), []);
   useFrame((s) => {
     const m = ref.current;
     if (!m) return;
     const tt = s.clock.elapsedTime;
     for (let i = 0; i < count; i += 1) {
       const side = i % 2 ? 1 : -1;
-      const z = ((i * 3 + tt * 22) % 40) - 20;
-      dummy.position.set(side * 2.2, 1.6, -z);
+      const z = -(((i * 3 + tt * 22) % 40) - 20);
+      // 窓と 重なる 分だけを 出す（かべの 上には 出さない）
+      let a = 0;
+      let b = 0;
+      for (const zc of win.zs) {
+        const lo = Math.max(z - LEN / 2, zc - win.half + 0.03);
+        const hi = Math.min(z + LEN / 2, zc + win.half - 0.03);
+        if (hi > lo) {
+          a = lo;
+          b = hi;
+          break;
+        }
+      }
+      dummy.position.set(side * 1.279, 1.52 + ((i >> 1) % 3) * 0.14 - 0.14, (a + b) / 2);
+      dummy.scale.set(1, 1, Math.max(0.0001, (b - a) / LEN));
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
     }
     m.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh ref={ref} args={[geo, mat, count]} raycast={() => null} />;
+  return (
+    <instancedMesh ref={ref} args={[geo, mat, count]} raycast={() => null} frustumCulled={false} />
+  );
 }
 
 /** 降りるドア（右がわ）。開くと、外が明るく見える。 */
@@ -191,8 +213,8 @@ function Door({ open }: { open: boolean }) {
   const geo = useMemo(
     () =>
       merge([
-        box(0.05, 1.95, 0.62, "#b5bcc6"),
-        box(0.06, 0.8, 0.4, "#33404f", { pos: [0, 0.35, 0] }),
+        box(0.05, 1.95, 0.62, "#e2dcd2"),
+        box(0.06, 0.8, 0.4, "#4a4474", { pos: [0, 0.35, 0] }),
       ]),
     [],
   );
@@ -205,16 +227,12 @@ function Door({ open }: { open: boolean }) {
   });
   return (
     <group position={[1.32, 0.98, 0]}>
-      <mesh ref={left} geometry={geo} position={[0, 0, 0.88]}>
-        <meshStandardMaterial vertexColors flatShading />
-      </mesh>
-      <mesh ref={right} geometry={geo} position={[0, 0, 1.52]}>
-        <meshStandardMaterial vertexColors flatShading />
-      </mesh>
+      <mesh ref={left} geometry={geo} material={FLAT} position={[0, 0, 0.88]} />
+      <mesh ref={right} geometry={geo} material={FLAT} position={[0, 0, 1.52]} />
       <mesh position={[0.08, 0, 1.2]}>
         <planeGeometry args={[1.2, 1.95]} />
         <meshBasicMaterial
-          color={open ? "#e8eef5" : "#1a222c"}
+          color={open ? "#fff3dc" : "#4a4474"}
           toneMapped={false}
           side={THREE.DoubleSide}
         />

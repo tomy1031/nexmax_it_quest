@@ -20,12 +20,20 @@ import { t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
 import { Avatar } from "@/ui/hud/NMChat";
 import { RubyText } from "@/ui/RubyText";
+import { VerdictPill } from "@/ui/hud/GitHubParts";
+import { GH_FRAME } from "@/ui/hud/github-style";
 
 const MARK: Record<ShitsumonStatus, string> = { ok: "○", partial: "△", missing: "✕" };
 const MARK_COLOR: Record<ShitsumonStatus, string> = {
   ok: "text-leaf-deep",
   partial: "text-amber-deep",
   missing: "text-coral-deep",
+};
+/** ○△✕ の 丸（色＋記号）。 */
+const MARK_CLASS: Record<ShitsumonStatus, string> = {
+  ok: "mark-ok",
+  partial: "mark-partial",
+  missing: "mark-ng",
 };
 /** ターミナルの 行が 1行ずつ 出る 間（ms）。 */
 const LINE_MS = 70;
@@ -65,18 +73,20 @@ function Frame({
 }) {
   return (
     <div
-      className="pop border-line text-ink flex h-[min(96vh,720px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] bg-white shadow-2xl"
+      className={`${GH_FRAME} h-[min(96vh,720px)] w-full max-w-6xl`}
       data-testid="shitsumon"
       data-phase={phase}
     >
-      <header className="bg-teal-btn flex items-center gap-3 px-4 py-2 text-white sm:pr-36">
+      <header className="panel-header py-2 sm:pr-36">
         <span aria-hidden className="text-2xl">
           💬
         </span>
         <span className="text-lg font-extrabold">
           <RubyText text={task.title} />
         </span>
-        <span className="font-mono text-sm font-bold text-white">{task.repo}</span>
+        <span className="rounded-full bg-white/20 px-2.5 font-mono text-base font-bold text-white">
+          {task.repo}
+        </span>
         <span className="font-bold">
           <RubyText text={ask} />
         </span>
@@ -112,10 +122,10 @@ function Terminal({
   }, [lines.length]);
   return (
     <section
-      className="border-cocoa-deep bg-cocoa-deep flex min-h-0 flex-1 flex-col border-r text-white"
+      className="border-line bg-cocoa-deep flex min-h-0 flex-1 flex-col border-r-2 text-white"
       data-testid="shitsumon-terminal"
     >
-      <p className="bg-cocoa-deep flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold text-white">
+      <p className="bg-cocoa-btn flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold text-white">
         <span className="bg-coral-btn h-3 w-3 rounded-full" />
         <span className="bg-sun h-3 w-3 rounded-full" />
         <span className="bg-leaf-btn h-3 w-3 rounded-full" />
@@ -123,16 +133,16 @@ function Terminal({
       </p>
       <div
         ref={box}
-        className="min-h-0 flex-1 overflow-y-auto px-3 py-2 font-mono text-[15px] leading-relaxed"
+        className="soft-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2 font-mono text-[15px] leading-relaxed"
       >
         {lines.map((l, i) => (
           <div
             key={i}
             className={`flex items-start gap-2 break-words whitespace-pre-wrap ${
               l.kind === "error"
-                ? "bg-coral-deep rounded px-1.5 py-0.5"
+                ? "bg-coral-deep rounded-lg px-1.5 py-0.5"
                 : l.kind === "ok"
-                  ? "bg-leaf-deep rounded px-1.5"
+                  ? "bg-leaf-deep rounded-lg px-1.5"
                   : ""
             }`}
             data-kind={l.kind}
@@ -146,7 +156,7 @@ function Terminal({
             {onCopy && l.kind === "error" && (
               <button
                 type="button"
-                className="bg-cocoa-deep hover:bg-cocoa-btn shrink-0 rounded-md border border-white/70 px-2 py-0.5 font-sans text-sm font-extrabold text-white"
+                className="btn btn-amber min-h-11 shrink-0 px-3 py-0.5 font-sans text-sm"
                 onClick={() => onCopy(l.text)}
                 data-testid="shitsumon-copy"
               >
@@ -181,10 +191,10 @@ function CommandRow({
         <button
           key={c}
           type="button"
-          className={`rounded-lg border-2 px-3 py-1.5 font-mono text-[15px] font-bold text-white disabled:opacity-60 ${
+          className={`min-h-11 rounded-xl border-2 px-3 py-1.5 font-mono text-[15px] font-bold text-white transition disabled:opacity-60 ${
             wrong?.has(i)
               ? "border-coral-btn bg-coral-deep"
-              : "border-sky-btn bg-teal-deep hover:bg-teal-btn"
+              : "bg-teal-btn border-white/60 hover:brightness-110"
           }`}
           disabled={disabled}
           onClick={() => onRun(c, i)}
@@ -293,15 +303,23 @@ function TermStep({
         <>
           <div className="min-w-0 flex-1 font-extrabold" data-testid="shitsumon-hint">
             {phase === "done" ? (
-              <p className={step === "setup" ? "text-leaf-deep" : "text-coral-deep"}>
-                <RubyText text={step === "setup" ? t("shitsumon.ready") : t("shitsumon.error2")} />
+              <p className="text-lg leading-[1.9]">
+                <VerdictPill ok={step === "setup"}>
+                  <RubyText
+                    text={step === "setup" ? t("shitsumon.ready") : t("shitsumon.error2")}
+                  />
+                </VerdictPill>
               </p>
             ) : (
               hint && (
-                <p data-ok={String(hint.ok)} data-testid="shitsumon-verdict">
-                  <span className={hint.ok ? "text-leaf-deep" : "text-coral-deep"}>
+                <p
+                  className="text-lg leading-[1.9]"
+                  data-ok={String(hint.ok)}
+                  data-testid="shitsumon-verdict"
+                >
+                  <VerdictPill ok={hint.ok}>
                     <RubyText text={hint.ok ? t("shitsumon.cmdOk") : t("shitsumon.cmdWrong")} />
-                  </span>{" "}
+                  </VerdictPill>{" "}
                   {!hint.ok && <GlossText text={hint.text} />}
                 </p>
               )
@@ -310,7 +328,7 @@ function TermStep({
           {phase === "done" && (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-[52px] px-7 text-xl"
               onClick={onDone}
               data-testid="shitsumon-next"
             >
@@ -383,7 +401,7 @@ function Msg({
           <span className="font-extrabold">
             <RubyText text={name} />
           </span>
-          <span className="text-cocoa/70 text-xs font-bold">{time}</span>
+          <span className="text-cocoa/70 text-sm font-bold">{time}</span>
         </p>
         {children}
       </div>
@@ -594,13 +612,13 @@ function WriteStep({
             {shown && result && (
               <div className="flex flex-col">
                 <p className="font-extrabold">
-                  <span
-                    className={`text-lg ${result.passed ? "text-leaf-deep" : "text-coral-deep"}`}
+                  <VerdictPill
+                    ok={result.passed}
                     data-testid="shitsumon-verdict"
                     data-ok={String(result.passed)}
                   >
                     <RubyText text={result.passed ? t("shitsumon.pass") : t("shitsumon.fail")} />
-                  </span>{" "}
+                  </VerdictPill>{" "}
                   <span
                     className="text-cocoa text-sm font-bold"
                     data-testid="shitsumon-source"
@@ -610,7 +628,7 @@ function WriteStep({
                   </span>
                 </p>
                 {fixText && (
-                  <p className="font-extrabold" data-testid="shitsumon-fix">
+                  <p className="text-lg leading-[1.9] font-extrabold" data-testid="shitsumon-fix">
                     <RubyText text={t("mail.fixLabel")} />
                     {"："}
                     <GlossText text={fixText} />
@@ -622,7 +640,7 @@ function WriteStep({
           {phase === "passed" ? (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-[52px] px-7 text-xl"
               disabled={!replyShown}
               onClick={onDone}
               data-testid="shitsumon-next"
@@ -632,7 +650,7 @@ function WriteStep({
           ) : (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-[52px] px-7 text-xl"
               disabled={!canCheck}
               onClick={() => void check()}
               data-testid="shitsumon-send"
@@ -656,25 +674,30 @@ function WriteStep({
             className="border-line bg-paper-2 shrink-0 border-t-2 px-3 py-2"
             data-testid="shitsumon-draft"
           >
-            <p className="text-cocoa mb-1 text-sm font-extrabold">
+            <p className="text-cocoa mb-1 text-base leading-[1.9] font-extrabold">
               <RubyText text={t("shitsumon.example")} />
             </p>
             <div className="flex items-start gap-2">
-              <span className="bg-cocoa-btn shrink-0 rounded-full px-2 py-0.5 text-xs font-extrabold text-white">
+              <span className="bg-cocoa-btn shrink-0 rounded-full px-2 py-0.5 text-sm font-extrabold text-white">
                 <RubyText text={task.ask.draft.who} />
               </span>
-              <span className="rounded-2xl rounded-tl-sm bg-white px-3 py-0.5 text-lg leading-[2] font-bold">
+              <span className="bg-paper rounded-2xl rounded-tl-sm px-3 py-0.5 text-lg leading-[2] font-bold">
                 <GlossText text={task.ask.draft.text} />
               </span>
-              <span className="bg-teal-btn shrink-0 rounded-full px-2 py-0.5 text-xs font-extrabold text-white">
+              <span className="bg-teal-btn shrink-0 rounded-full px-2 py-0.5 text-sm font-extrabold text-white">
                 <RubyText text={t("speaker.hendy")} />
               </span>
               <span className="bg-leaf-soft rounded-2xl rounded-tl-sm px-3 py-0.5 text-lg leading-[2] font-bold">
                 <GlossText text={task.ask.draft.reply} />
               </span>
             </div>
-            <p className="text-coral-deep text-sm font-extrabold">
-              <RubyText text={task.ask.draft.note} />
+            <p className="text-coral-deep mt-1 flex items-center gap-1.5 text-base leading-[1.9] font-extrabold">
+              <span aria-hidden className="mark-ng text-sm">
+                ✕
+              </span>
+              <span>
+                <RubyText text={task.ask.draft.note} />
+              </span>
             </p>
           </section>
         )}
@@ -683,7 +706,7 @@ function WriteStep({
       <ChatPane task={task} upto={step} sent={phase === "passed"} replyShown={replyShown}>
         {phase !== "passed" && (
           <div
-            className="border-line max-h-[62%] shrink-0 overflow-y-auto border-t-2 bg-white px-3 py-2"
+            className="soft-scroll border-line bg-paper max-h-[62%] shrink-0 overflow-y-auto border-t-2 px-3 py-2"
             data-testid="shitsumon-compose"
           >
             {fields.map((f) => {
@@ -701,7 +724,7 @@ function WriteStep({
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="flex items-start gap-1">
                       <Input
-                        className="input w-full !bg-white !py-1"
+                        className="input w-full !py-1"
                         maxLength={SHITSUMON_FIELD_MAX}
                         rows={f.multiline ? 2 : undefined}
                         value={texts[f.id] ?? ""}
@@ -731,7 +754,11 @@ function WriteStep({
                     data-testid={`shitsumon-item-${f.id}`}
                     data-status={status ?? ""}
                   >
-                    {status && <span className="text-2xl">{MARK[status]}</span>}
+                    {status && (
+                      <span className={`${MARK_CLASS[status]} stamp text-base`}>
+                        {MARK[status]}
+                      </span>
+                    )}
                   </span>
                 </div>
               );

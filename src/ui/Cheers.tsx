@@ -94,7 +94,7 @@ function StarFly({ id, reduce, delay }: { id: number; reduce: boolean; delay: nu
     // 動かさない: ことばノートの 入口の 下に「★ +1」を 出すだけ
     return (
       <div
-        className="absolute rounded-full bg-[#b06d12] px-3 py-1 text-lg font-extrabold text-white shadow"
+        className="pill pill-amber absolute px-3 py-1 text-lg"
         style={{ left: Math.max(8, pos.to.x - 90), top: pos.to.y + 26 }}
         data-testid="cheer-star"
         data-motion="reduce"
@@ -111,7 +111,7 @@ function StarFly({ id, reduce, delay }: { id: number; reduce: boolean; delay: nu
       data-motion="full"
     >
       <span
-        className="cheer-star absolute -translate-x-1/2 -translate-y-1/2 text-6xl text-[#f2b53a]"
+        className="cheer-star text-sun absolute -translate-x-1/2 -translate-y-1/2 text-6xl"
         style={
           {
             "--dx": `${pos.dx}px`,
@@ -124,7 +124,7 @@ function StarFly({ id, reduce, delay }: { id: number; reduce: boolean; delay: nu
         ★
       </span>
       <span
-        className="cheer-plus absolute top-6 -translate-x-1/2 rounded-full bg-[#b06d12] px-3 py-0.5 text-lg font-extrabold whitespace-nowrap text-white shadow"
+        className="cheer-plus pill pill-amber absolute top-6 -translate-x-1/2 px-3 py-0.5 text-lg whitespace-nowrap"
         style={{ animationDelay: `${delay}ms` }}
       >
         {t("cheer.star")}
@@ -133,8 +133,15 @@ function StarFly({ id, reduce, delay }: { id: number; reduce: boolean; delay: nu
   );
 }
 
-/** むらさきの 紙ふぶき（すこし）。 */
-const CONFETTI = ["#8e5bd0", "#a56ee8", "#6b3fa0", "#c58cf0", "#f2b53a", "#7a4bc0"];
+/** 紙ふぶき（すこし）。色は 決まりの さし色: やまぶき・桜・若葉・空色・白（docs/design/10_見た目の決まり.md）。 */
+const CONFETTI = [
+  "var(--color-sun)",
+  "var(--color-sakura)",
+  "var(--color-leaf)",
+  "var(--color-sky)",
+  "white",
+  "var(--color-sakura)",
+];
 
 /** 紙ふぶきの 1まいずつ（id から 決まる ばらつき。描くたびに 変わらない）。 */
 function confetti(seed: number) {
@@ -156,7 +163,7 @@ function confetti(seed: number) {
   });
 }
 
-/** はじめて 見つけた「日本の なぜ？」: 左の まん中に ネクマックスが ぴょこっと 出て、むらさきの 紙ふぶき。 */
+/** はじめて 見つけた「日本の なぜ？」: 左の まん中に ネクマックスが ぴょこっと 出て、紙ふぶき。 */
 function WhyFound({ id, reduce }: { id: number; reduce: boolean }) {
   useDropAfter(id, reduce ? 1300 : 1500);
   useEffect(() => playSfx("found"), []);
@@ -168,14 +175,14 @@ function WhyFound({ id, reduce }: { id: number; reduce: boolean }) {
       data-motion={reduce ? "reduce" : "full"}
     >
       <img src={`${BASE_URL}img/nexmax/cheer.webp`} alt="" className="h-20 w-20 object-contain" />
-      <span className="mb-3 rounded-full bg-[#6b3fa0] px-3 py-1 text-base font-extrabold whitespace-nowrap text-white shadow">
+      <span className="pill pill-grape mb-3 border-2 border-white px-3 py-1 text-base leading-[1.9] whitespace-nowrap">
         <RubyText text={t("cheer.why")} />
       </span>
       {!reduce &&
         pieces.map((p, i) => (
           <span
             key={i}
-            className="cheer-confetti absolute top-6 left-10 block rounded-[2px]"
+            className="cheer-confetti absolute top-6 left-10 block rounded-[3px] shadow-[0_1px_0_rgb(var(--shadow-rgb)/0.25)]"
             style={
               {
                 width: p.w,
@@ -230,7 +237,7 @@ function Milestone({
   return (
     <div className="absolute inset-x-0 top-3 flex justify-center px-4">
       <div
-        className={`cream-box text-ink flex max-w-md items-center gap-3 rounded-[24px] border-4 bg-[#fffbf0] py-2 pr-5 pl-2 shadow-lg ${ev.what === "star" ? "border-[#f2b53a]" : "border-[#b38ae6]"} ${reduce ? "" : "cheer-card"}`}
+        className={`glass-light text-ink flex max-w-md items-center gap-3 rounded-[24px] border-4 py-2 pr-5 pl-2 ${ev.what === "star" ? "border-sun" : "border-grape-btn"} ${reduce ? "" : "cheer-card"}`}
         data-testid="cheer-milestone"
         data-what={ev.what}
         data-n={ev.all ? "all" : ev.n}
@@ -246,7 +253,7 @@ function Milestone({
             {ev.what === "star" ? "★ " : "🔎 "}
             <RubyText text={main} />
           </p>
-          <p className="text-cocoa text-sm leading-loose font-bold">
+          <p className="text-cocoa text-base leading-loose font-bold">
             <RubyText text={sub} />
           </p>
         </div>

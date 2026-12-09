@@ -154,6 +154,29 @@ export function VerdictBox({
   );
 }
 
+/** 判定の 札（濃い 地に 白い 字。色＋記号＋字）。下の 帯など、せまい 所に 出す。 */
+export function VerdictPill({
+  ok,
+  className = "",
+  children,
+  ...rest
+}: { ok: boolean; children: ReactNode } & HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span
+      className={`pill ${ok ? "pill-leaf" : "pill-coral"} py-0.5 pr-4 pl-1.5 align-middle text-lg leading-[1.9] ${className}`}
+      {...rest}
+    >
+      <span
+        aria-hidden
+        className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/25 text-base leading-none"
+      >
+        {ok ? "○" : "✕"}
+      </span>
+      <span>{children}</span>
+    </span>
+  );
+}
+
 /** diff の 1行（行の 番号・＋−・コード）。押せる。 */
 export function GhDiffRow({
   line,

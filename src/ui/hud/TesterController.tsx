@@ -17,6 +17,7 @@ import {
   type BugReportDraft,
 } from "@/stages/stage2/tester-store";
 import { RubyText } from "@/ui/RubyText";
+import { VerdictBox } from "@/ui/hud/GitHubParts";
 import { BugDeskPanel } from "@/ui/hud/BugDeskPanel";
 import { TesterReportPanel } from "@/ui/hud/TesterReportPanel";
 
@@ -188,9 +189,9 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           className="pointer-events-auto absolute right-0 bottom-0 left-0 z-10 flex justify-center p-3"
           data-testid="tester-to-desk-bar"
         >
-          <div className="glass pop text-ink flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 rounded-[24px] px-4 py-3">
+          <div className="glass-light pop text-ink flex w-full max-w-4xl flex-wrap items-center justify-between gap-3 rounded-[28px] px-5 py-3">
             <div className="flex items-center gap-2.5">
-              <span className="bg-leaf-btn rounded-full px-3 py-0.5 text-xs font-extrabold text-white">
+              <span className="pill pill-teal px-3 py-0.5 text-base leading-[1.9]">
                 <RubyText
                   text={t("tester.progress", {
                     done: completedCount,
@@ -198,7 +199,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                   })}
                 />
               </span>
-              <p className="text-base font-extrabold">
+              <p className="text-lg leading-[1.9] font-extrabold">
                 <RubyText text={t("tester.walkToDesk")} />
               </p>
             </div>
@@ -206,7 +207,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
               {completedCount >= BUG_DATA.requiredCount && (
                 <button
                   type="button"
-                  className="btn btn-primary min-h-10 px-4 py-1.5 text-sm"
+                  className="btn btn-primary min-h-12 px-5 py-1.5 text-lg"
                   onClick={onDone}
                   data-testid="tester-finish-bar"
                 >
@@ -215,11 +216,13 @@ export function TesterController({ onDone }: { onDone: () => void }) {
               )}
               <button
                 type="button"
-                className="btn btn-sub min-h-10 px-4 py-1.5 text-sm"
+                className={`btn min-h-12 px-5 py-1.5 text-lg ${
+                  completedCount >= BUG_DATA.requiredCount ? "btn-sub" : "btn-teal"
+                }`}
                 onClick={() => setPhase("desk")}
                 data-testid="tester-open-pc"
               >
-                💻 <RubyText text={t("tester.openPc")} />
+                <RubyText text={t("tester.openPc")} />
               </button>
             </div>
           </div>
@@ -245,15 +248,15 @@ export function TesterController({ onDone }: { onDone: () => void }) {
       {/* 3. タイミングについての 豆知識（最初の 1回だけ） */}
       {phase === "timing-tip" && TIMING_TIP && (
         <div
-          className="bg-cocoa-deep/45 pointer-events-auto fixed inset-0 z-30 grid place-items-center p-4"
+          className="scrim fade-in pointer-events-auto fixed inset-0 z-30 grid place-items-center p-4"
           data-testid="tester-timing-tip"
         >
-          <div className="glass pop text-ink flex w-full max-w-xl flex-col gap-4 rounded-[30px] p-6">
+          <div className="glass-light pop text-ink flex w-full max-w-xl flex-col gap-3.5 rounded-[28px] p-6">
             <div className="flex items-center justify-between">
-              <span className="bg-amber-btn rounded-full px-3.5 py-1 text-sm font-extrabold text-white shadow-xs">
-                💡 <RubyText text={t("hud.tip")} />
+              <span className="pill pill-amber px-4 py-1 text-base leading-[1.9]">
+                <RubyText text={t("hud.tip")} />
               </span>
-              <span className="text-cocoa text-xs font-extrabold">
+              <span className="text-cocoa text-base leading-[1.9] font-extrabold">
                 <RubyText text={t("tester.firstTimeOnly")} />
               </span>
             </div>
@@ -273,16 +276,20 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                 <RubyText text={TIMING_TIP.more} />
               </p>
             )}
-            <p className="text-cocoa text-center text-sm font-bold">{TIMING_TIP.en}</p>
+            <p className="text-cocoa text-center text-base font-bold">{TIMING_TIP.en}</p>
             <div className="flex justify-center gap-3">
               {TIMING_TIP.more && !moreTip && (
-                <button type="button" className="btn btn-sub" onClick={() => setMoreTip(true)}>
+                <button
+                  type="button"
+                  className="btn btn-sub min-h-12 px-6 text-lg"
+                  onClick={() => setMoreTip(true)}
+                >
                   <RubyText text={t("hud.more")} />
                 </button>
               )}
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary min-h-12 px-8 text-lg"
                 onClick={() => setPhase("to-hendy")}
                 data-testid="tester-timing-tip-ok"
               >
@@ -300,18 +307,18 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           data-testid="tester-timing-bar"
           data-hendy-state={hendyState}
         >
-          <div className="glass pop text-ink flex w-full max-w-4xl flex-col gap-2.5 rounded-[24px] p-4">
+          <div className="glass-light pop text-ink flex w-full max-w-4xl flex-col gap-2.5 rounded-[28px] px-5 py-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span
-                  className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white ${
+                  className={`pill px-4 py-1 text-base leading-[1.9] ${
                     hendyState === "phone"
-                      ? "bg-teal-deep"
+                      ? "pill-teal"
                       : hendyState === "talking"
-                        ? "bg-cocoa-btn"
+                        ? "pill-cocoa"
                         : hendyState === "busy"
-                          ? "bg-amber-deep"
-                          : "bg-leaf-deep"
+                          ? "pill-amber"
+                          : "pill-leaf"
                   }`}
                 >
                   <RubyText
@@ -326,7 +333,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                     )}
                   />
                 </span>
-                <p className="text-base font-extrabold sm:text-lg">
+                <p className="text-lg leading-[1.9] font-extrabold">
                   <RubyText
                     text={t(
                       hendyState === "phone"
@@ -344,30 +351,30 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                 {(hendyState === "phone" || hendyState === "talking") && (
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary min-h-12 px-6 text-lg"
                     disabled={fading}
                     onClick={() => void runFadeWait(t("tester.waitedShort"))}
                     data-testid="tester-wait-btn"
                   >
-                    ⏳ <RubyText text={t("tester.waitBtn")} />
+                    <RubyText text={t("tester.waitBtn")} />
                   </button>
                 )}
                 {(hendyState === "busy" || hendyState === "free") && (
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary min-h-12 px-6 text-lg"
                     onClick={() => {
                       setWarnKey(null);
                       setPhase("report");
                     }}
                     data-testid="tester-talk-btn"
                   >
-                    🗣️ <RubyText text={t("tester.talkBtn")} />
+                    <RubyText text={t("tester.talkBtn")} />
                   </button>
                 )}
                 <button
                   type="button"
-                  className="btn btn-ghost"
+                  className="btn btn-sub min-h-12 px-5 text-lg"
                   onClick={() => setPhase("desk")}
                   data-testid="tester-edit-report"
                 >
@@ -378,22 +385,25 @@ export function TesterController({ onDone }: { onDone: () => void }) {
 
             {madeNo !== null && (
               <p
-                className="bg-leaf-btn self-start rounded-full px-3.5 py-1 text-sm font-extrabold text-white"
+                className="pill pill-leaf gap-2 self-start py-0.5 pr-3 pl-1.5 text-base leading-[1.9]"
                 data-testid="tester-issue-made"
                 data-no={madeNo}
               >
-                ✔ <RubyText text={t("issue.made", { no: madeNo })} />{" "}
-                <span className="rounded-full bg-white/25 px-2">bug</span>
+                <span
+                  aria-hidden
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/25 text-base leading-none"
+                >
+                  ✓
+                </span>
+                <RubyText text={t("issue.made", { no: madeNo })} />
+                <span className="rounded-full bg-white/25 px-2.5 text-sm">bug</span>
               </p>
             )}
 
             {warnKey && (
-              <div
-                className="border-coral-btn bg-coral-soft text-coral-deep rounded-xl border-2 px-3.5 py-2 text-sm font-extrabold"
-                data-testid="tester-timing-warn"
-              >
+              <VerdictBox ok={false} data-testid="tester-timing-warn">
                 <RubyText text={t(warnKey)} />
-              </div>
+              </VerdictBox>
             )}
           </div>
         </div>
@@ -422,7 +432,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           data-testid="tester-fade"
         >
           <p className="text-center text-2xl font-extrabold text-white sm:text-3xl">
-            ⏳ <RubyText text={fadeText} />
+            <RubyText text={fadeText} />
           </p>
         </div>
       )}

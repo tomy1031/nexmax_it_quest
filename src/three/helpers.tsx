@@ -383,6 +383,8 @@ export function Lights({ preset }: { preset: LightPreset }) {
 /**
  * 上からの光。「かるい」設定で なければ、やわらかい かげを 作る。
  * かげの 地図は 自分の まわりだけ（光が 自分に ついて 動く）。場面の 物は 少し おきに 見て、かげを 落とす・受ける ように する。
+ * 天井・屋根・外の かべは かげを 落とさせない（部屋の 中が 全部 かげに なる）。その Mesh には
+ * `userData={{ shadowSet: true }}` と `receiveShadow` を 書く（ここでは さわらない ので、受けるだけに なる）。
  */
 function Sun({ spec }: { spec: LightSpec }) {
   const ref = useRef<THREE.DirectionalLight>(null);

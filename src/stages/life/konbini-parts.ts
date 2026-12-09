@@ -850,23 +850,11 @@ function front(): THREE.BufferGeometry[] {
   return parts;
 }
 
-/** 店の 形（床・かべ・天井・たな・冷蔵庫・ケース・レジの 台・入口。1つに まとめる）。 */
-export function roomGeometry(): THREE.BufferGeometry {
+/** 床（タイルの 市松もよう・色の きりかえの 帯）。部屋の 形に 入れる。 */
+function floorParts(): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [
-    // 床（白い タイル。うすい 市松もよう）・天井・かべ
+    // 床（クリームの タイル。うすい 市松もよう）
     box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0] }),
-    // 左右の かべの 店の 色の 線
-    box(0.02, 0.12, ROOM_D, BRAND, { pos: [-4.99, 2.36, 0] }),
-    box(0.02, 0.035, ROOM_D, BRAND_SUB, { pos: [-4.99, 2.45, 0] }),
-    box(0.02, 0.12, ROOM_D, BRAND, { pos: [4.99, 2.42, 0] }),
-    box(0.02, 0.035, ROOM_D, BRAND_SUB, { pos: [4.99, 2.51, 0] }),
-    // おくの かべの 右（店員の 部屋の ドア）
-    box(0.85, 2.0, 0.04, "#ead3ae", { pos: [4.1, 1.0, -3.98] }),
-    box(0.3, 0.3, 0.02, "#bfe3f2", { pos: [4.1, 1.5, -3.955] }),
-    box(0.04, 0.12, 0.04, "#b3a08a", { pos: [3.8, 1.0, -3.95] }),
-    // 天井の 防犯カメラ
-    blob(0.07, 0.05, 0.07, SCREEN, [2.9, 2.97, 1.7]),
-    blob(0.07, 0.05, 0.07, SCREEN, [-3.2, 2.97, -2.6]),
     // 床の 色の きりかえ（当たらない 飾り）: ケースの 前と レジの 前の うすい みどりの 帯・店の 色の 細い 線
     box(0.75, 0.005, CASE_Z1 - CASE_Z0, MINT, {
       pos: [CASE_FRONT_X + 0.38, 0.0045, (CASE_Z0 + CASE_Z1) / 2],
@@ -880,6 +868,30 @@ export function roomGeometry(): THREE.BufferGeometry {
     box(0.05, 0.006, COUNTER_Z1 - COUNTER_Z0, BRAND_SUB, {
       pos: [COUNTER_X - 1.03, 0.005, (COUNTER_Z0 + COUNTER_Z1) / 2],
     }),
+  ];
+  for (let x = 0; x < ROOM_W; x += 1)
+    for (let z = 0; z < ROOM_D; z += 1)
+      if ((x + z) % 2 === 0)
+        parts.push(box(1, 0.004, 1, FLOOR_TILE, { pos: [-4.5 + x, 0.002, -3.5 + z] }));
+  return parts;
+}
+
+/** 店の 形（床・かべ・天井・たな・冷蔵庫・ケース・レジの 台・入口。1つに まとめる）。 */
+export function roomGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [
+    ...floorParts(),
+    // 左右の かべの 店の 色の 線
+    box(0.02, 0.12, ROOM_D, BRAND, { pos: [-4.99, 2.36, 0] }),
+    box(0.02, 0.035, ROOM_D, BRAND_SUB, { pos: [-4.99, 2.45, 0] }),
+    box(0.02, 0.12, ROOM_D, BRAND, { pos: [4.99, 2.42, 0] }),
+    box(0.02, 0.035, ROOM_D, BRAND_SUB, { pos: [4.99, 2.51, 0] }),
+    // おくの かべの 右（店員の 部屋の ドア）
+    box(0.85, 2.0, 0.04, "#ead3ae", { pos: [4.1, 1.0, -3.98] }),
+    box(0.3, 0.3, 0.02, "#bfe3f2", { pos: [4.1, 1.5, -3.955] }),
+    box(0.04, 0.12, 0.04, "#b3a08a", { pos: [3.8, 1.0, -3.95] }),
+    // 天井の 防犯カメラ
+    blob(0.07, 0.05, 0.07, SCREEN, [2.9, 2.97, 1.7]),
+    blob(0.07, 0.05, 0.07, SCREEN, [-3.2, 2.97, -2.6]),
     // はば木（かべと 床の 間の 木の 帯。右の かべの 手前と おくの かべの 右）
     box(0.03, 0.12, ROOM_D - COUNTER_Z1 - 4, WOOD_DARK, {
       pos: [4.985, 0.06, (COUNTER_Z1 + 4) / 2],
@@ -888,10 +900,6 @@ export function roomGeometry(): THREE.BufferGeometry {
     // 入口の 横の 植木（かごの 山と ATM の 間の すみ）
     ...plant(4.62, 3.64, 0.9),
   ];
-  for (let x = 0; x < ROOM_W; x += 1)
-    for (let z = 0; z < ROOM_D; z += 1)
-      if ((x + z) % 2 === 0)
-        parts.push(box(1, 0.004, 1, FLOOR_TILE, { pos: [-4.5 + x, 0.002, -3.5 + z] }));
   // かべの ポスター（左: ケースの 上／右: たなの 上）
   [-2.6, -1.4, -0.2, 1.5].forEach((z, i) => {
     const [bg, ac] = POSTER[(i + 1) % POSTER.length]!;
@@ -921,11 +929,14 @@ export function roomGeometry(): THREE.BufferGeometry {
 }
 
 /**
- * 天井と 外の かべ（別の 形に する）。場面で「かげを 受けるが 落とさない」Mesh に して 出す。
+ * 天井と 外の かべ（別の 形に する）。場面で、かげを 落とさない・受けない Mesh に して 出す。
  * こう しないと、上からの 光が 天井に さえぎられて、部屋の 中が 全部 かげに なる。
+ * かげの 地図は VSM（`World.tsx` の shadows="variance"）。VSM では、かげを「受ける」Mesh も かげの 地図に 描かれるので、
+ * receiveShadow を 付けると 天井が また かげを 落とす。だから どちらも 付けない。床は 部屋の 形の 方に 入れる（物の かげを 受ける）。
  */
 export function shellGeometry(): THREE.BufferGeometry {
   return merge([
+    // 天井
     box(ROOM_W, 0.1, ROOM_D, CREAM, { pos: [0, WALL_H + 0.05, 0] }),
     box(ROOM_W, WALL_H, 0.2, WHITE, { pos: [0, WALL_H / 2, -4.1] }),
     box(0.2, WALL_H, ROOM_D, WHITE, { pos: [-5.1, WALL_H / 2, 0] }),

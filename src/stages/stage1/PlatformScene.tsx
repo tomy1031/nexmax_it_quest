@@ -155,7 +155,8 @@ export function PlatformScene({ placeId }: { placeId: string }) {
   return (
     <>
       <Lights preset={night ? "night" : "underground"} />
-      <color attach="background" args={[night ? "#8f98aa" : "#cfd6df"]} />
+      {/* 夜は 黒でなく すみれ色、朝は クリーム */}
+      <color attach="background" args={[night ? "#6b5b95" : "#f7efdf"]} />
       <PlatformSlab
         width={WIDTH}
         length={LENGTH}
@@ -327,11 +328,11 @@ function PlatformEnd({ lineId }: { lineId: string }) {
   const geo = useMemo(
     () =>
       merge([
-        stairs(12, 2.6, 0.3, 0.34, "#c9cdd3", { pos: [0, 0, 18.8], rot: [0, Math.PI, 0] }),
-        block(0.22, 3.6, 4.2, "#eeeeea", { pos: [-1.42, 0, 20.9] }),
-        block(0.22, 3.6, 4.2, "#eeeeea", { pos: [1.42, 0, 20.9] }),
-        box(0.06, 0.06, 4.2, "#b9bec6", { pos: [-1.25, 0.95, 20.9] }),
-        box(0.06, 0.06, 4.2, "#b9bec6", { pos: [1.25, 0.95, 20.9] }),
+        stairs(12, 2.6, 0.3, 0.34, "#e9dcc4", { pos: [0, 0, 18.8], rot: [0, Math.PI, 0] }),
+        block(0.22, 3.6, 4.2, "#f9efdc", { pos: [-1.42, 0, 20.9] }),
+        block(0.22, 3.6, 4.2, "#f9efdc", { pos: [1.42, 0, 20.9] }),
+        box(0.06, 0.06, 4.2, "#d6cec4", { pos: [-1.25, 0.95, 20.9] }),
+        box(0.06, 0.06, 4.2, "#d6cec4", { pos: [1.25, 0.95, 20.9] }),
       ]),
     [],
   );

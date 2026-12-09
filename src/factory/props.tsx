@@ -70,7 +70,7 @@ const pastelWalls = new Map<string, Recolor>();
  * 町の 建物の 色（町 全体で この 6色だけ。1けんごとに 原色に しない）:
  * ピーチ・ミント・うす桃・クリーム・空色・やわらかい レンガ色。
  */
-export const WALL_PASTELS = ["#fbdcc0", "#cfecd6", "#f9d3d0", "#fbeccb", "#cfe6f6", "#ecc0a8"];
+export const WALL_PASTELS = ["#fbe3cf", "#d6eedb", "#fadcd8", "#fdf3de", "#d6e9f7", "#efcdb8"];
 
 /** 植えこみ・プランターの 緑を、春の 若葉の 色に。 */
 export const SPRING_LEAF: Recolor = (r, g, b) => {

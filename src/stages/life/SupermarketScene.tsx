@@ -169,7 +169,7 @@ function drawCard(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.lineWidth = h * 0.05;
   ctx.strokeRect(0, 0, w, h);
 }
-/** 上からの 光の かげを 落とさない 物に 付ける しるし（`@/three/helpers` の Sun が この しるしを 見る）。 */
+/** 上からの 光の かげを 落とさない・受けない 物に 付ける しるし（`@/three/helpers` の Sun が この しるしを 見る）。 */
 const NO_SHADOW = { shadowSet: true };
 const INK = "#3b2c23";
 const RED = "#c8382e";
@@ -290,8 +290,8 @@ export function SupermarketScene() {
       )}
       <color attach="background" args={[evening ? "#a998d4" : "#d9f0fb"]} />
       <mesh geometry={room} material={FLAT} />
-      {/* 天井・外の かべは かげを 受けるだけ（落とさない）。天井の 明かりも かげを 落とさない */}
-      <mesh geometry={shell} material={FLAT} userData={NO_SHADOW} receiveShadow />
+      {/* 天井・外の かべ・天井の 明かりは、かげを 落とさない（部屋の 中まで 上からの 光が 入る） */}
+      <mesh geometry={shell} material={FLAT} userData={NO_SHADOW} />
       <mesh geometry={lights} material={lightMat} userData={NO_SHADOW} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 

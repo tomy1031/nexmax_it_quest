@@ -169,8 +169,8 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
       box(1.3, 0.1, 5.0, "#d1a878", { pos: [1.25, -0.05, -0.3] }),
       box(1.3, 0.1, 1.9, "#dfe8ec", { pos: [2.55, -0.05, -1.85] }),
       box(1.3, 0.1, 1.4, "#eef0ea", { pos: [2.55, -0.05, -0.2] }),
-      box(1.3, 0.1, 1.7, "#b9b4ab", { pos: [2.55, -0.09, 1.35] }),
-      box(1.3, 0.04, 0.06, "#8f8a80", { pos: [2.55, 0.0, 0.52] }),
+      box(1.3, 0.1, 1.7, "#dccfb8", { pos: [2.55, -0.09, 1.35] }),
+      box(1.3, 0.04, 0.06, "#b3976f", { pos: [2.55, 0.0, 0.52] }),
       // 外の かべ（おく・左・右は 高く、手前は ひくい）
       box(6.55, WALL, 0.15, "#f7eee0", { pos: [0, WALL / 2, -2.875] }),
       box(0.15, WALL, 5.15, "#f9f1e4", { pos: [-3.275, WALL / 2, -0.3] }),
@@ -193,7 +193,7 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
       box(0.35, 1.25, 0.05, "#b9dcc3", { pos: [-1.28, 1.6, -2.7] }),
       box(0.35, 1.25, 0.05, "#b9dcc3", { pos: [0.68 - 0.1, 1.6, -2.7] }),
       // ベッドの横の台（目覚ましを置く）
-      block(0.44, 0.5, 0.42, "#a8754e", { pos: [-1.45, 0, -2.56] }),
+      block(0.44, 0.5, 0.42, "#dcbb8e", { pos: [-1.45, 0, -2.56] }),
       // かがみ（クローゼットの横）
       box(0.04, 1.4, 0.55, "#d8eef8", { pos: [-3.17, 1.2, 0.85] }),
       box(0.05, 1.5, 0.65, "#d6bb93", { pos: [-3.19, 1.2, 0.85] }),
@@ -213,9 +213,9 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
       block(0.9, 0.85, 0.32, "#c9a37a", { pos: [2.55, -0.05, 0.68] }),
       block(0.12, 0.08, 0.26, "#ffffff", { pos: [2.45, -0.05, 1.7] }),
       block(0.12, 0.08, 0.26, "#ffffff", { pos: [2.6, -0.05, 1.7] }),
-      block(0.11, 0.07, 0.24, "#3b2a24", { pos: [2.9, -0.05, 1.05] }),
-      block(0.11, 0.07, 0.24, "#3b2a24", { pos: [3.03, -0.05, 1.05] }),
-      box(0.07, 2.05, 0.95, "#8a6a4e", { pos: [3.17, 1.0, 1.4] }),
+      block(0.11, 0.07, 0.24, "#6a5041", { pos: [2.9, -0.05, 1.05] }),
+      block(0.11, 0.07, 0.24, "#6a5041", { pos: [3.03, -0.05, 1.05] }),
+      box(0.07, 2.05, 0.95, "#b98660", { pos: [3.17, 1.0, 1.4] }),
       box(0.05, 0.05, 0.14, "#e0c060", { pos: [3.12, 1.0, 1.08] }),
       // 床の板の目（部屋）
       ...Array.from({ length: 8 }, (_, i) =>
@@ -228,7 +228,7 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={["#e8f2f6"]} />
+      <color attach="background" args={[rain ? "#e8f2f6" : "#f8efdc"]} />
       <mesh geometry={room} material={FLAT} />
       <WalkSurface size={[6.4, 5.0]} center={[0, -0.3]} />
       <Prop url="home/bed" position={[BED[0], 0, BED[1]]} />
@@ -373,7 +373,9 @@ function WindowView({ rain }: { rain: boolean }) {
         g.addColorStop(1, rain ? "#d6dde4" : "#e3f4ff");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
-        const cols = ["#c9ccd2", "#b8bec8", "#d8d2c6", "#a9b3bf"];
+        const cols = rain
+          ? ["#c9ccd2", "#b8bec8", "#d8d2c6", "#a9b3bf"]
+          : ["#ffe3c2", "#d8f0dc", "#fbd5d2", "#efe0f7"];
         for (let i = 0; i < 9; i += 1) {
           const bw = w * (0.08 + ((i * 7) % 5) * 0.02);
           const bh = h * (0.2 + ((i * 13) % 7) * 0.06);

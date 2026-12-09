@@ -5,11 +5,14 @@ import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge } from "@/factory/kit";
 import {
+  drawTownView,
   mergeAt,
   Projector,
   rolledScreenGeo,
   ScreenBank,
   teaBottleGeo,
+  WARM_OFFICE,
+  WARM_SEAT_TEAL,
   type ScreenSpec,
 } from "@/factory/office-parts";
 import { Many, Prop, type Place } from "@/factory/props";
@@ -154,23 +157,42 @@ export function MeetingRoomScene() {
   const showYamamoto = useWaiting("yamamoto");
   const showSeat = useWaiting("my-seat");
 
+  // 色の 決まり: 地は クリームの かべ・あたたかい ベージュの 床・明るい 木。さし色は ミントの じゅうたんと ティールの いす
+  const WALL = "#fdf6e8";
+  const BASE = "#e2cba6";
+  /** 天井と かべ（上からの 光の かげを 落とさない。部屋の 中まで 光が 入る）。 */
+  const shell = useMemo(
+    () =>
+      merge([
+        box(8, 0.1, 7, "#fffaf0", { pos: [0, 3.0, 0] }),
+        box(8, 3.0, 0.2, WALL, { pos: [0, 1.5, -3.6] }),
+        box(0.2, 3.0, 7, WALL, { pos: [4.1, 1.5, 0] }),
+        // 左の かべ（窓）
+        box(0.2, 0.85, 7, WALL, { pos: [-4.1, 0.42, 0] }),
+        box(0.2, 0.55, 7, WALL, { pos: [-4.1, 2.72, 0] }),
+        ...[-2.4, 0, 2.4].map((z) => box(0.22, 1.6, 0.18, "#f0e0c6", { pos: [-4.1, 1.65, z] })),
+        // 戸の ある かべ（左の 手前に 戸）
+        box(6.5, 3.0, 0.2, WALL, { pos: [0.75, 1.5, 3.6] }),
+        box(0.5, 3.0, 0.2, WALL, { pos: [-3.85, 1.5, 3.6] }),
+        box(1.1, 0.8, 0.2, WALL, { pos: [-3.05, 2.6, 3.6] }),
+      ]),
+    [],
+  );
   const geo = useMemo(
     () =>
       merge([
-        box(8, 0.1, 7, "#d9cbb4", { pos: [0, -0.05, 0] }),
-        box(8, 0.1, 7, "#f7f4ee", { pos: [0, 3.0, 0] }),
-        box(8, 3.0, 0.2, "#eef1ec", { pos: [0, 1.5, -3.6] }),
-        box(0.2, 3.0, 7, "#eef1ec", { pos: [4.1, 1.5, 0] }),
-        // 左の かべ（窓）
-        box(0.2, 0.85, 7, "#eef1ec", { pos: [-4.1, 0.42, 0] }),
-        box(0.2, 0.55, 7, "#eef1ec", { pos: [-4.1, 2.72, 0] }),
-        ...[-2.4, 0, 2.4].map((z) => box(0.22, 1.6, 0.18, "#dfe3dc", { pos: [-4.1, 1.65, z] })),
-        // 戸の ある かべ（左の 手前に 戸）
-        box(6.5, 3.0, 0.2, "#eef1ec", { pos: [0.75, 1.5, 3.6] }),
-        box(0.5, 3.0, 0.2, "#eef1ec", { pos: [-3.85, 1.5, 3.6] }),
-        box(1.1, 0.8, 0.2, "#eef1ec", { pos: [-3.05, 2.6, 3.6] }),
-        // 床の じゅうたん
-        box(3.4, 0.01, 5.2, "#c8d8c4", { pos: [0, 0.005, -0.2] }),
+        box(8, 0.1, 7, "#f1e1c6", { pos: [0, -0.05, 0] }),
+        // 床の じゅうたん（うすい ミント。ふちは 少し こい ミント）
+        box(3.7, 0.008, 5.5, "#a9d8c4", { pos: [0, 0.004, -0.2] }),
+        box(3.4, 0.01, 5.2, "#d5eee0", { pos: [0, 0.006, -0.2] }),
+        // かべの 下の はば木（木の 色）と、窓の 下の 木の 台
+        box(7.8, 0.12, 0.05, BASE, { pos: [0, 0.06, -3.48] }),
+        box(0.05, 0.12, 6.8, BASE, { pos: [3.98, 0.06, 0] }),
+        box(0.05, 0.12, 6.8, BASE, { pos: [-3.98, 0.06, 0] }),
+        box(6.5, 0.12, 0.05, BASE, { pos: [0.75, 0.06, 3.48] }),
+        box(0.14, 0.05, 6.8, BASE, { pos: [-3.96, 0.87, 0] }),
+        // 窓の 上の、ミントの 細い ロールスクリーン（巻いて ある）
+        box(0.1, 0.1, 6.8, "#a9d8c4", { pos: [-3.96, 2.4, 0] }),
         // テーブルの 上の 紙
         ...[...ROWS.map((z) => [-0.3, z] as const), ...ROWS.map((z) => [0.3, z] as const)].map(
           ([x, z]) => box(0.24, 0.006, 0.32, "#ffffff", { pos: [x, 0.735, z] }),
@@ -195,8 +217,9 @@ export function MeetingRoomScene() {
 
   return (
     <>
-      <Lights preset="underground" />
-      <color attach="background" args={["#e6f1f5"]} />
+      <Lights preset="room" />
+      <color attach="background" args={["#f8efdc"]} />
+      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} receiveShadow />
       <mesh geometry={geo} material={FLAT} />
       <mesh geometry={extras} material={FLAT} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
@@ -205,14 +228,19 @@ export function MeetingRoomScene() {
       <Projector position={[-0.4, 2.62, -0.4]} ceiling={2.95} />
 
       {/* 窓の 外（春の 空） */}
-      <mesh position={[-4.22, 1.65, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[7, 1.6]} />
-        <meshBasicMaterial color="#bfe3fb" />
-      </mesh>
+      <CanvasPanel
+        width={7}
+        height={1.6}
+        ppm={160}
+        position={[-4.19, 1.65, 0]}
+        rotation={[0, Math.PI / 2, 0]}
+        emissive
+        draw={(ctx, w, h) => drawTownView(ctx, w, h, { buildings: 12, floorUp: true })}
+      />
       {/* 戸 */}
       <mesh position={[-3.05, 1.1, 3.62]}>
         <boxGeometry args={[1.0, 2.2, 0.06]} />
-        <meshStandardMaterial color="#b88b5e" />
+        <meshStandardMaterial color="#c99a6b" />
       </mesh>
 
       <Whiteboard position={[-0.8, 1.6, -3.47]} />
@@ -223,7 +251,7 @@ export function MeetingRoomScene() {
       <group position={[2.55, 1.65, -3.47]}>
         <mesh position={[0, 0, -0.03]}>
           <boxGeometry args={[1.62, 0.96, 0.05]} />
-          <meshStandardMaterial color="#2a2f38" />
+          <meshStandardMaterial color="#6a5041" />
         </mesh>
         {listenActive ? (
           <ListeningBoard3D width={1.5} height={0.85} />
@@ -254,8 +282,8 @@ export function MeetingRoomScene() {
         )}
       </group>
 
-      <Prop url="home/plant" position={[3.6, 0, -3.1]} />
-      <Prop url="home/plant" position={[-3.6, 0, -3.1]} scale={0.8} />
+      <Prop url="home/plant" recolor={WARM_OFFICE} position={[3.6, 0, -3.1]} />
+      <Prop url="home/plant" recolor={WARM_OFFICE} position={[-3.6, 0, -3.1]} scale={0.8} />
       <Prop url="station/wall-clock" position={[3.98, 0, 0.5]} rotationY={-Math.PI / 2} />
 
       {/* 長い テーブル（会議の テーブルを 2つ ならべる）と、上の スピーカーフォン・マグカップ */}
@@ -263,6 +291,7 @@ export function MeetingRoomScene() {
         <Prop
           key={z}
           url="office/boardroom-table"
+          recolor={WARM_OFFICE}
           position={[0, 0, z]}
           rotationY={HALF}
           scale={TABLE_SCALE}
@@ -276,18 +305,38 @@ export function MeetingRoomScene() {
       <Many url="home/mug" at={AT_MUG} />
 
       {/* 右の かべ: お茶の 台（コーヒーの 機械）・書類の たな・フリップチャート */}
-      <Prop url="office/tea-counter" position={[3.7, 0, -1.9]} rotationY={-HALF} />
-      <Prop url="office/coffee-machine" position={[3.72, 0.9, -1.4]} rotationY={-HALF} />
-      <Prop url="office/bin" position={[3.55, 0, -0.85]} />
-      <Prop url="office/cupboard" position={[3.77, 0, 1.7]} rotationY={-HALF} />
+      <Prop
+        url="office/tea-counter"
+        recolor={WARM_OFFICE}
+        position={[3.7, 0, -1.9]}
+        rotationY={-HALF}
+      />
+      <Prop
+        url="office/coffee-machine"
+        recolor={WARM_OFFICE}
+        position={[3.72, 0.9, -1.4]}
+        rotationY={-HALF}
+      />
+      <Prop url="office/bin" recolor={WARM_OFFICE} position={[3.55, 0, -0.85]} />
+      <Prop
+        url="office/cupboard"
+        recolor={WARM_OFFICE}
+        position={[3.77, 0, 1.7]}
+        rotationY={-HALF}
+      />
       <group position={[3.25, 0, 2.85]} rotation={[0, -2.4, 0]}>
         <Prop url="office/flipchart" position={[0, 0, 0]} />
         <FlipchartSketch />
       </group>
 
       {/* 窓ぎわの 植木の 仕切りと、戸の 横の コートかけ・かべの 絵 */}
-      <Prop url="office/planter-divider" position={[-3.78, 0, -0.9]} rotationY={HALF} />
-      <Prop url="office/coat-rack" position={[-3.5, 0, 2.65]} />
+      <Prop
+        url="office/planter-divider"
+        recolor={WARM_OFFICE}
+        position={[-3.78, 0, -0.9]}
+        rotationY={HALF}
+      />
+      <Prop url="office/coat-rack" recolor={WARM_OFFICE} position={[-3.5, 0, 2.65]} />
       <Many url="home/wall-art" at={AT_ART} />
 
       {/* いす（キャスターの 無い いす。入社式と 同じ） */}
@@ -295,12 +344,14 @@ export function MeetingRoomScene() {
         <Prop
           key={`l${z}`}
           url="office/seminar-chair"
+          recolor={WARM_SEAT_TEAL}
           position={[LEFT_X, 0, z]}
           rotationY={Math.PI / 2}
         />,
         <Prop
           key={`r${z}`}
           url="office/seminar-chair"
+          recolor={WARM_SEAT_TEAL}
           position={[RIGHT_X, 0, z]}
           rotationY={-Math.PI / 2}
         />,

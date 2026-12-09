@@ -36,6 +36,7 @@ import {
   ROOM_D,
   ROOM_W,
   roomGeometry,
+  shellGeometry,
   WALL_H,
   WINDOW_X,
 } from "@/stages/life/ginko-parts";
@@ -49,7 +50,7 @@ import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
-import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, Shot, V3 } from "@/three/layout";
 
 /**
@@ -165,6 +166,8 @@ function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
 }
 
+/** 上からの 光の かげを 落とさない・受けない 物に 付ける しるし（`@/three/helpers` の Sun が この しるしを 見る）。 */
+const NO_SHADOW = { shadowSet: true };
 const INK = "#3b2c23";
 const LED = "#ffb347";
 
@@ -273,6 +276,7 @@ export function GinkoScene() {
   const showDoor = useWaiting("door-out");
 
   const room = useMemo(() => roomGeometry(), []);
+  const shell = useMemo(() => shellGeometry(), []);
   const lights = useMemo(() => lightGeometry(), []);
   const atmGlass = useMemo(() => atmGlassGeometry(), []);
   const hakken = useMemo(() => hakkenGeometry(), []);
@@ -280,11 +284,11 @@ export function GinkoScene() {
   const inkan = useMemo(() => inkanGeometry(), []);
   const envelope = useMemo(() => envelopeGeometry(), []);
   const bookStand = useMemo(() => cardStandGeometry(BOOK_W, BOOK_H), []);
-  const lightMat = useMemo(() => glowMaterial("#ffffff", 1), []);
+  const lightMat = useMemo(() => glowMaterial("#fffaf0", 1), []);
   const glassMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#d6eefa",
+        color: "#e3f4f8",
         transparent: true,
         opacity: 0.18,
         roughness: 0.15,
@@ -294,26 +298,27 @@ export function GinkoScene() {
   );
   useEffect(
     () => () => {
-      for (const g of [room, lights, atmGlass, hakken, pinpad, inkan, envelope, bookStand])
+      for (const g of [room, shell, lights, atmGlass, hakken, pinpad, inkan, envelope, bookStand])
         g.dispose();
       lightMat.dispose();
       glassMat.dispose();
     },
-    [room, lights, atmGlass, hakken, pinpad, inkan, envelope, bookStand, lightMat, glassMat],
+    [room, shell, lights, atmGlass, hakken, pinpad, inkan, envelope, bookStand, lightMat, glassMat],
   );
 
   const sign = t("ginko.sign");
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#d8d2c4", 1.8]} />
-      <directionalLight position={[2, 8, 4]} intensity={0.9} color="#ffffff" />
-      <ambientLight intensity={0.42} color="#fffaf0" />
-      <pointLight position={[-3, 2.8, -1]} intensity={4.5} distance={11} color="#fff6e8" />
-      <pointLight position={[3, 2.8, 1.5]} intensity={4} distance={11} color="#ffffff" />
-      <color attach="background" args={["#bfe3f6"]} />
+      {/* 明るい 部屋の 明かり（光の 決まり room ＋ 広い 部屋の 左右を 明るく する 明かり 2つ） */}
+      <Lights preset="room" />
+      <pointLight position={[-4.5, 2.7, 0]} intensity={3.5} distance={11} color="#fff6e8" />
+      <pointLight position={[4.5, 2.7, 0]} intensity={3.5} distance={11} color="#fff6e8" />
+      <color attach="background" args={["#d9f0fb"]} />
       <mesh geometry={room} material={FLAT} />
-      <mesh geometry={lights} material={lightMat} raycast={() => null} />
+      {/* 天井・外の かべ・天井の 明かりは、かげを 落とさない（部屋の 中まで 上からの 光が 入る） */}
+      <mesh geometry={shell} material={FLAT} userData={NO_SHADOW} />
+      <mesh geometry={lights} material={lightMat} userData={NO_SHADOW} raycast={() => null} />
       <mesh geometry={atmGlass} material={glassMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
@@ -404,7 +409,7 @@ export function GinkoScene() {
       ))}
 
       {/* ATM コーナーの 札（天井から）と、番号札は いらない ことの 札 */}
-      <HangSign k="ginko.atm" pos={[4.7, 2.66, ATM_Z1 + 0.05]} w={2.6} bg="#3b4350" />
+      <HangSign k="ginko.atm" pos={[4.7, 2.66, ATM_Z1 + 0.05]} w={2.6} bg="#6a5041" />
       <CanvasPanel
         width={1.9}
         height={0.22}
@@ -581,7 +586,7 @@ export function GinkoScene() {
         emissive
         fontText={t("ginko.pinpad")}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#1d2a24";
+          ctx.fillStyle = "#173f42";
           ctx.fillRect(0, 0, w, h);
           drawRuby(ctx, t("ginko.pinpad"), w / 2, h * 0.86, {
             size: h * 0.5,
@@ -688,9 +693,9 @@ function CallBoard({ calls }: { calls: number }) {
       deps={[calls, blink]}
       fontText={`${title}${noL}${madoL}`}
       draw={(ctx, w, h) => {
-        ctx.fillStyle = "#3b4350";
+        ctx.fillStyle = "#6a5041";
         ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#10151c";
+        ctx.fillStyle = "#173f42";
         ctx.fillRect(w * 0.02, h * 0.03, w * 0.96, h * 0.94);
         ctx.fillStyle = GREEN;
         ctx.fillRect(w * 0.02, h * 0.03, w * 0.96, h * 0.22);
@@ -698,7 +703,7 @@ function CallBoard({ calls }: { calls: number }) {
         drawRuby(ctx, title, w / 2, h * 0.21, { ...white, size: h * 0.12, align: "center" });
         drawRuby(ctx, noL, w * 0.3, h * 0.4, { ...white, size: h * 0.08, align: "center" });
         drawRuby(ctx, madoL, w * 0.72, h * 0.4, { ...white, size: h * 0.08, align: "center" });
-        ctx.fillStyle = "#3b4350";
+        ctx.fillStyle = "#3f6f70";
         ctx.fillRect(w * 0.06, h * 0.43, w * 0.88, h * 0.008);
         rows.forEach(([no, mado], i) => {
           const y = h * (0.58 + i * 0.16);

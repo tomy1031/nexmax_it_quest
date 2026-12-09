@@ -5,6 +5,7 @@ import { myIssueNo, myIssueTitle, OWN_BOARD, useMyIssues } from "@/lib/tickets";
 import type { BugReportDraft } from "@/stages/stage2/tester-store";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
+import { GH_ASK, GH_BOX, GH_FRAME, GH_LABEL } from "@/ui/hud/github-style";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -57,18 +58,18 @@ export function BugDeskPanel({
 
   return (
     <div
-      className="bg-cocoa-deep/45 pointer-events-auto fixed inset-0 z-20 flex items-center justify-center p-1 sm:p-2"
+      className="scrim fade-in pointer-events-auto fixed inset-0 z-20 flex items-center justify-center p-1 sm:p-2"
       data-testid="bug-desk-panel"
     >
-      <div className="glass pop text-ink border-line bg-paper flex h-full w-full flex-col overflow-hidden rounded-[20px] border-[3px] shadow-2xl">
+      <div className={`${GH_FRAME} h-full w-full`}>
         {/* パソコンの 上バー（右上の メニュー ボタンと 重ならない ように 右余白を あける） */}
-        <header className="border-line bg-teal-btn flex flex-wrap items-center justify-between gap-2 border-b-2 px-4 py-2 text-white sm:pr-36">
+        <header className="panel-header flex-wrap justify-between gap-2 py-1.5 sm:pr-36">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="bg-leaf-btn rounded-full px-3 py-0.5 text-sm font-extrabold text-white">
+            <span className="text-lg leading-[1.9] font-extrabold text-white">
               💻 <RubyText text={t("tester.pcTitle")} />
             </span>
             <span
-              className="bg-cocoa-deep/55 rounded-full px-3 py-0.5 text-sm font-extrabold text-white"
+              className="rounded-full bg-white/20 px-3 py-0.5 text-base leading-[1.9] font-extrabold text-white"
               data-testid="tester-progress"
             >
               <RubyText
@@ -83,7 +84,7 @@ export function BugDeskPanel({
             {canFinish && (
               <button
                 type="button"
-                className="btn btn-primary min-h-9 px-4 py-1 text-sm"
+                className="btn btn-primary min-h-11 px-4 py-1 text-base"
                 onClick={onFinishStage}
                 data-testid="tester-finish-stage"
               >
@@ -92,7 +93,7 @@ export function BugDeskPanel({
             )}
             <button
               type="button"
-              className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+              className="btn btn-sub min-h-11 px-3 py-1 text-base"
               onClick={onClose}
               data-testid="tester-desk-close"
             >
@@ -102,7 +103,7 @@ export function BugDeskPanel({
         </header>
 
         {/* 8画面の 切り替えタブ */}
-        <div className="border-line bg-paper-2 flex gap-1.5 overflow-x-auto border-b-2 px-3 py-1.5">
+        <div className="soft-scroll border-line bg-paper-2 flex gap-1.5 overflow-x-auto border-b-2 px-3 py-1.5">
           {tasks.map((item, idx) => {
             const active = item.id === task.id;
             const done = completedIds.includes(item.id);
@@ -115,13 +116,10 @@ export function BugDeskPanel({
                   setIframeKey((n) => n + 1);
                   onSelectTask(item.id);
                 }}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold transition sm:text-sm ${
-                  active
-                    ? "bg-leaf-btn text-white shadow-xs"
-                    : done
-                      ? "bg-leaf-deep text-white opacity-90 hover:opacity-100"
-                      : "bg-cocoa-btn text-white opacity-80 hover:opacity-100"
+                className={`pill min-h-11 shrink-0 gap-1.5 px-3 py-1 text-sm leading-[1.8] transition hover:brightness-110 ${
+                  active ? "pill-teal ring-sun ring-[3px]" : done ? "pill-leaf" : "pill-cocoa"
                 }`}
+                aria-current={active ? "true" : undefined}
                 data-testid={`bug-tab-${item.id}`}
               >
                 <span>{done ? "✓" : `${idx + 1}.`}</span>
@@ -133,11 +131,11 @@ export function BugDeskPanel({
 
         {/* メイン領域: 左=テストする画面、右=バグ報告書 */}
         <div
-          className={`grid min-h-0 flex-1 gap-2.5 overflow-y-auto p-2 ${writing ? "lg:grid-cols-[1.6fr_1fr]" : ""}`}
+          className={`soft-scroll grid min-h-0 flex-1 gap-2.5 overflow-y-auto p-2 ${writing ? "lg:grid-cols-[1.6fr_1fr]" : ""}`}
           data-writing={writing}
         >
           {/* 左: テストする Webサイト */}
-          <section className="border-line flex min-h-[360px] flex-col gap-2 rounded-2xl border-2 bg-white p-2.5">
+          <section className="border-line bg-paper flex min-h-[360px] flex-col gap-2 rounded-2xl border-2 p-2.5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl font-extrabold">
@@ -153,7 +151,7 @@ export function BugDeskPanel({
               <div className="flex shrink-0 gap-1.5">
                 <button
                   type="button"
-                  className="btn btn-sub min-h-9 px-3 py-1 text-xs"
+                  className="btn btn-amber min-h-11 px-3 py-1 text-sm"
                   onClick={() => setShowHint((v) => !v)}
                   data-testid="bug-hint-btn"
                 >
@@ -161,7 +159,7 @@ export function BugDeskPanel({
                 </button>
                 <button
                   type="button"
-                  className="btn btn-ghost min-h-9 px-3 py-1 text-xs"
+                  className="btn btn-sub min-h-11 px-3 py-1 text-sm"
                   onClick={() => setIframeKey((n) => n + 1)}
                   data-testid="bug-reset-btn"
                 >
@@ -169,7 +167,7 @@ export function BugDeskPanel({
                 </button>
                 <button
                   type="button"
-                  className="btn btn-primary min-h-9 px-4 py-1 text-sm"
+                  className="btn btn-teal min-h-11 px-4 py-1 text-base"
                   onClick={() => setWriting((v) => !v)}
                   data-testid="bug-write-toggle"
                 >
@@ -181,14 +179,14 @@ export function BugDeskPanel({
 
             {showHint && (
               <div
-                className="border-amber-btn/40 bg-amber-soft rounded-xl border-2 px-3 py-2 text-sm leading-relaxed font-bold"
+                className="border-amber-btn/45 bg-amber-soft rounded-2xl border-2 px-3 py-2 text-base leading-[1.9] font-bold"
                 data-testid="bug-hint-box"
               >
                 <GlossText text={task.hint} />
               </div>
             )}
 
-            <div className="border-line-2 min-h-[260px] flex-1 overflow-hidden rounded-xl border-2 bg-white">
+            <div className="border-line-2 min-h-[260px] flex-1 overflow-hidden rounded-2xl border-2 bg-white">
               <iframe
                 key={`${task.id}-${iframeKey}`}
                 src={`${BASE}${task.site}`}
@@ -201,21 +199,21 @@ export function BugDeskPanel({
 
           {/* 右: バグ報告書（報告することを整理する） */}
           <section
-            className={`cream-box flex-col gap-1.5 overflow-y-auto rounded-2xl p-3 ${writing ? "flex" : "hidden"}`}
+            className={`cream-box soft-scroll flex-col gap-1.5 overflow-y-auto rounded-2xl p-3 ${writing ? "flex" : "hidden"}`}
             data-testid="bug-report-form"
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-extrabold">
+              <h3 className="text-lg leading-[1.9] font-extrabold">
                 📝 <RubyText text={t("tester.reportTitle")} />
               </h3>
-              <span className="bg-cocoa-btn rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white">
+              <span className="pill pill-cocoa px-2.5 py-0.5 text-sm leading-[1.8]">
                 <RubyText text={t("tester.reportSub")} />
               </span>
             </div>
 
             {/* この 画面の 報告で 大事な こと */}
             <p
-              className="bg-amber-btn rounded-xl px-3 py-1.5 text-sm leading-relaxed font-extrabold text-white sm:text-base"
+              className={`${GH_ASK} py-1 text-base leading-[1.9] font-extrabold`}
               data-testid="bug-report-point"
             >
               🎯 <RubyText text={task.report.point} />
@@ -224,12 +222,12 @@ export function BugDeskPanel({
             {/* ① どの画面で */}
             <label className="flex flex-col gap-0.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold sm:text-sm">
+                <span className="text-sm font-extrabold">
                   ① <RubyText text={t("tester.fieldWhere")} />
                 </span>
                 <button
                   type="button"
-                  className="bg-teal-btn hover:bg-teal-deep rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white"
+                  className="pill pill-teal min-h-11 px-3 py-0.5 text-sm transition hover:brightness-110"
                   onClick={() => update("where", task.screen)}
                   data-testid="bug-fill-screen"
                 >
@@ -241,14 +239,14 @@ export function BugDeskPanel({
                 value={draft.where}
                 onChange={(e) => update("where", e.target.value)}
                 placeholder={task.screen}
-                className="border-line-2 text-ink focus:border-leaf-btn rounded-xl border-2 bg-white px-3 py-1.5 text-sm font-bold focus:outline-none sm:text-base"
+                className="input px-3 py-1.5 text-base"
                 data-testid="bug-input-where"
               />
             </label>
 
             {/* ② 何をしたか */}
             <label className="flex flex-col gap-0.5">
-              <span className="text-xs font-extrabold sm:text-sm">
+              <span className="text-sm font-extrabold">
                 ② <RubyText text={t("tester.fieldAction")} />
               </span>
               <input
@@ -256,17 +254,17 @@ export function BugDeskPanel({
                 value={draft.action}
                 onChange={(e) => update("action", e.target.value)}
                 placeholder={task.report.action}
-                className="border-line-2 text-ink focus:border-leaf-btn rounded-xl border-2 bg-white px-3 py-1.5 text-sm font-bold focus:outline-none sm:text-base"
+                className="input px-3 py-1.5 text-base"
                 data-testid="bug-input-action"
               />
-              <span className="text-cocoa text-xs font-bold sm:text-sm">
+              <span className="text-cocoa text-sm font-bold">
                 <RubyText text={task.report.action} />
               </span>
             </label>
 
             {/* ③ どうなったか */}
             <label className="flex flex-col gap-0.5">
-              <span className="text-xs font-extrabold sm:text-sm">
+              <span className="text-sm font-extrabold">
                 ③ <RubyText text={t("tester.fieldActual")} />
               </span>
               <input
@@ -274,17 +272,17 @@ export function BugDeskPanel({
                 value={draft.actual}
                 onChange={(e) => update("actual", e.target.value)}
                 placeholder={task.report.actual}
-                className="border-line-2 text-ink focus:border-leaf-btn rounded-xl border-2 bg-white px-3 py-1.5 text-sm font-bold focus:outline-none sm:text-base"
+                className="input px-3 py-1.5 text-base"
                 data-testid="bug-input-actual"
               />
-              <span className="text-cocoa text-xs font-bold sm:text-sm">
+              <span className="text-cocoa text-sm font-bold">
                 <RubyText text={task.report.actual} />
               </span>
             </label>
 
             {/* ④ 本当はどうなるか */}
             <label className="flex flex-col gap-0.5">
-              <span className="text-xs font-extrabold sm:text-sm">
+              <span className="text-sm font-extrabold">
                 ④ <RubyText text={t("tester.fieldExpected")} />
               </span>
               <input
@@ -292,10 +290,10 @@ export function BugDeskPanel({
                 value={draft.expected}
                 onChange={(e) => update("expected", e.target.value)}
                 placeholder={task.report.expected}
-                className="border-line-2 text-ink focus:border-leaf-btn rounded-xl border-2 bg-white px-3 py-1.5 text-sm font-bold focus:outline-none sm:text-base"
+                className="input px-3 py-1.5 text-base"
                 data-testid="bug-input-expected"
               />
-              <span className="text-cocoa text-xs font-bold sm:text-sm">
+              <span className="text-cocoa text-sm font-bold">
                 <RubyText text={task.report.expected} />
               </span>
             </label>
@@ -304,10 +302,10 @@ export function BugDeskPanel({
             <IssuePreview task={task} draft={draft} />
 
             {/* 送る ボタンは、プレビューで 長く なっても 下に はりつけて、いつも 見える 所に 置く（720px の 高さでも） */}
-            <div className="bg-paper-3/95 sticky -bottom-3 -mx-3 mt-auto -mb-3 flex flex-col gap-1 px-3 pt-2 pb-3 backdrop-blur-sm">
+            <div className="border-line bg-paper-3 sticky -bottom-3 -mx-3 mt-auto -mb-3 flex flex-col gap-1 border-t-2 px-3 pt-2 pb-3">
               <button
                 type="button"
-                className="btn btn-primary w-full py-2 text-sm disabled:opacity-50 sm:text-base"
+                className="btn btn-primary min-h-12 w-full py-2 text-base"
                 disabled={!filled}
                 onClick={onSubmitReport}
                 data-testid="bug-go-report"
@@ -315,7 +313,7 @@ export function BugDeskPanel({
                 <RubyText text={t("issue.submit")} />
               </button>
               {!filled && (
-                <p className="text-cocoa text-center text-xs font-bold">
+                <p className="text-cocoa text-center text-sm font-bold">
                   <RubyText text={t("tester.fillAllHelp")} />
                 </p>
               )}
@@ -336,12 +334,8 @@ function IssuePreview({ task, draft }: { task: BugTask; draft: BugReportDraft })
   const start = OWN_BOARD?.goal ?? 1;
   const no = myIssueNo(issues, task.id, start) ?? start + issues.length;
   return (
-    <div
-      className="border-line text-ink shrink-0 overflow-hidden rounded-xl border bg-white"
-      data-testid="issue-preview"
-      data-no={no}
-    >
-      <p className="bg-teal-btn flex flex-wrap items-center gap-x-2 px-2.5 py-0.5 text-xs leading-[2.2] font-extrabold text-white">
+    <div className={`${GH_BOX} text-ink shrink-0`} data-testid="issue-preview" data-no={no}>
+      <p className="bg-teal-btn flex flex-wrap items-center gap-x-2 px-2.5 py-0.5 text-sm leading-[2.2] font-extrabold text-white">
         <span aria-hidden>🐙</span>
         <span>{OWN_BOARD?.repo}</span>
         <span>· New issue</span>
@@ -352,9 +346,7 @@ function IssuePreview({ task, draft }: { task: BugTask; draft: BugReportDraft })
       <p className="flex flex-wrap items-center gap-x-2 px-2.5 py-0.5 text-sm leading-[2.2] font-extrabold">
         <RubyText text={myIssueTitle({ screen: task.screen, draft })} />
         <span className="text-cocoa font-bold">#{no}</span>
-        <span className="bg-coral-btn rounded-full px-2 text-xs leading-[1.6] font-extrabold text-white">
-          bug
-        </span>
+        <span className={`${GH_LABEL} pill-coral py-0`}>bug</span>
       </p>
     </div>
   );

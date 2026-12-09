@@ -4,7 +4,7 @@ import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
-import { drawTownView } from "@/factory/office-parts";
+import { drawTownView, WARM_OFFICE } from "@/factory/office-parts";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { foodById, menuFoods } from "@/lib/foods";
@@ -133,19 +133,19 @@ export function RestaurantScene() {
   const names = useMemo(() => menuFoods("basic").map((f) => f.name), []);
 
   // 色の 決まり: 地は クリームの かべ・明るい 木の 床・はちみつ色の 木。さし色は 若葉と やまぶき
-  const WOOD = "#d3a878";
-  const TRIM = "#a87c54";
+  const WOOD = "#e6cfa6";
+  const TRIM = "#b48a60";
   /** 天井と かべ（上からの 光の かげを 落とさない。部屋の 中まで 光が 入る）。 */
   const shell = useMemo(
     () =>
       merge([
-        box(8, 0.1, 7, "#fbf3e2", { pos: [0, 3.0, 0] }),
-        box(8, 3.0, 0.2, "#f4e8d4", { pos: [0, 1.5, -3.6] }),
-        box(0.2, 3.0, 7, "#f4e8d4", { pos: [4.1, 1.5, 0] }),
-        box(0.2, 3.0, 7, "#f4e8d4", { pos: [-4.1, 1.5, 0] }),
-        box(8, 3.0, 0.2, "#f4e8d4", { pos: [0, 1.5, 3.6] }),
+        box(8, 0.1, 7, "#fffaf0", { pos: [0, 3.0, 0] }),
+        box(8, 3.0, 0.2, "#fbf2e2", { pos: [0, 1.5, -3.6] }),
+        box(0.2, 3.0, 7, "#fbf2e2", { pos: [4.1, 1.5, 0] }),
+        box(0.2, 3.0, 7, "#fbf2e2", { pos: [-4.1, 1.5, 0] }),
+        box(8, 3.0, 0.2, "#fbf2e2", { pos: [0, 1.5, 3.6] }),
         // 天井の 木の はり（3本）
-        ...[-2.2, 0, 2.2].map((z) => box(8, 0.16, 0.18, "#c79d70", { pos: [0, 2.87, z] })),
+        ...[-2.2, 0, 2.2].map((z) => box(8, 0.16, 0.18, "#d9b98f", { pos: [0, 2.87, z] })),
       ]),
     [],
   );
@@ -153,9 +153,9 @@ export function RestaurantScene() {
     () =>
       merge([
         // 床（明るい 木の 板。板の つなぎ目の 線を 入れる）
-        box(8, 0.1, 7, "#e3c8a0", { pos: [0, -0.05, 0] }),
+        box(8, 0.1, 7, "#f1e1c6", { pos: [0, -0.05, 0] }),
         ...Array.from({ length: 9 }, (_, i) =>
-          box(8, 0.004, 0.03, "#cfae82", { pos: [0, 0.002, -3.2 + i * 0.8] }),
+          box(8, 0.004, 0.03, "#dcc39c", { pos: [0, 0.002, -3.2 + i * 0.8] }),
         ),
         // かべの 下の 木の 板（4つの かべ）と、その 上の 細い 木の 線、床との 間の はば木
         box(8, 0.9, 0.05, WOOD, { pos: [0, 0.45, -3.47] }),
@@ -202,7 +202,7 @@ export function RestaurantScene() {
         box(0.035, 0.4, 0.54, "#d9f0fb", { pos: [3.972, 1.9, 2.4] }),
         box(0.04, 0.16, 0.54, "#a9d8a6", { pos: [3.97, 1.78, 2.4] }),
         // 2人がけの テーブル（木の 天板と 4本の 足）
-        block(1.0, 0.06, 1.0, "#c99a6b", { pos: [0, 0.68, TABLE_Z] }),
+        block(1.0, 0.06, 1.0, "#dcb98c", { pos: [0, 0.68, TABLE_Z] }),
         ...[-0.42, 0.42].flatMap((x) =>
           [-0.42, 0.42].map((z) => block(0.07, 0.68, 0.07, TRIM, { pos: [x, 0, TABLE_Z + z] })),
         ),
@@ -334,9 +334,9 @@ export function RestaurantScene() {
       />
 
       {/* 植物・時計・かべの 明かり・黒板 */}
-      <Prop url="cafe/olive-tree" position={[3.35, 0, -3.0]} scale={0.85} />
-      <Prop url="home/plant" position={[3.6, 0, 3.0]} scale={0.8} />
-      <Prop url="home/plant" position={[0.9, 0, 3.1]} scale={0.7} />
+      <Prop url="cafe/olive-tree" recolor={WARM_OFFICE} position={[3.35, 0, -3.0]} scale={0.85} />
+      <Prop url="home/plant" recolor={WARM_OFFICE} position={[3.6, 0, 3.0]} scale={0.8} />
+      <Prop url="home/plant" recolor={WARM_OFFICE} position={[0.9, 0, 3.1]} scale={0.7} />
       <Prop url="station/wall-clock" position={[3.98, 0, -0.5]} rotationY={-Math.PI / 2} />
       <Prop url="cafe/menu-board" position={[3.95, 0, 1.0]} rotationY={-Math.PI / 2} />
       <Many
@@ -352,6 +352,7 @@ export function RestaurantScene() {
       {/* おくの カウンター（料理が 出て くる 所）と、その 上の 物 */}
       <Many
         url="cafe/counter"
+        recolor={WARM_OFFICE}
         at={[
           { p: [-0.9, 0, -3.08], r: 0 },
           { p: [1.1, 0, -3.08], r: 0 },
@@ -364,7 +365,12 @@ export function RestaurantScene() {
       <Prop url="cafe/tray" position={[1.7, 0.95, -3.05]} />
 
       {/* レジ（出口の 近く） */}
-      <Prop url="cafe/counter" position={[REGISTER[0], 0, REGISTER[2]]} rotationY={Math.PI} />
+      <Prop
+        url="cafe/counter"
+        recolor={WARM_OFFICE}
+        position={[REGISTER[0], 0, REGISTER[2]]}
+        rotationY={Math.PI}
+      />
       <Prop url="cafe/pos" position={[REGISTER[0], 0.95, REGISTER[2]]} rotationY={Math.PI} />
       <Prop url="cafe/herb-pot" position={[REGISTER[0] - 0.75, 0.95, REGISTER[2]]} />
 
@@ -379,6 +385,7 @@ export function RestaurantScene() {
       {/* 左の かべの 長いすの 席（2つ）と、右の おくの テーブル */}
       <Many
         url="cafe/banquette"
+        recolor={WARM_OFFICE}
         at={[
           { p: [-3.62, 0, -2.3], r: Math.PI / 2 },
           { p: [-3.62, 0, -0.3], r: Math.PI / 2 },
@@ -386,6 +393,7 @@ export function RestaurantScene() {
       />
       <Many
         url="cafe/bistro-table"
+        recolor={WARM_OFFICE}
         at={[
           { p: [-2.95, 0, -2.3], r: 0 },
           { p: [-2.95, 0, -0.3], r: 0 },

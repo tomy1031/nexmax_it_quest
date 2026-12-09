@@ -5,6 +5,7 @@ import charactersJson from "@content/characters.json";
 import ui from "@content/ui.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, glowMaterial, merge, paint, pastelize } from "@/factory/kit";
+import { WARM_OFFICE } from "@/factory/office-parts";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { Getabako, WoodTag } from "@/factory/why-parts";
@@ -881,6 +882,7 @@ export function IzakayaScene() {
       {/* おくの カウンター・お酒の たな・いす */}
       <Many
         url="cafe/bar-shelf"
+        recolor={WARM_OFFICE}
         at={[
           { p: [1.9, 0, -3.66], r: 0 },
           { p: [3.9, 0, -3.66], r: 0 },
@@ -888,6 +890,7 @@ export function IzakayaScene() {
       />
       <Many
         url="cafe/counter"
+        recolor={WARM_OFFICE}
         at={[
           { p: [1.9, 0, -2.4], r: 0 },
           { p: [3.9, 0, -2.4], r: 0 },
@@ -951,6 +954,7 @@ export function IzakayaScene() {
       {/* 左の かべの 長いすの 席（2つ）と、左の 手前・右の 小さい テーブル */}
       <Many
         url="cafe/banquette"
+        recolor={WARM_OFFICE}
         at={[
           { p: [-4.62, 0, -2.2], r: Math.PI / 2 },
           { p: [-4.62, 0, -0.1], r: Math.PI / 2 },
@@ -958,6 +962,7 @@ export function IzakayaScene() {
       />
       <Many
         url="cafe/bistro-table"
+        recolor={WARM_OFFICE}
         at={[
           { p: [-3.95, 0, -2.2] },
           { p: [-3.95, 0, -0.1] },
@@ -967,9 +972,9 @@ export function IzakayaScene() {
       />
 
       {/* 植物・時計・黒板・かべの 明かり・コートかけ */}
-      <Prop url="home/plant" position={[-4.5, 0, 3.5]} scale={0.8} />
-      <Prop url="home/plant" position={[4.55, 0, -0.0]} scale={0.6} />
-      <Prop url="office/coat-rack" position={[2.05, 0.17, 3.6]} />
+      <Prop url="home/plant" recolor={WARM_OFFICE} position={[-4.5, 0, 3.5]} scale={0.8} />
+      <Prop url="home/plant" recolor={WARM_OFFICE} position={[4.55, 0, -0.0]} scale={0.6} />
+      <Prop url="office/coat-rack" recolor={WARM_OFFICE} position={[2.05, 0.17, 3.6]} />
       <Prop url="station/wall-clock" position={[4.98, 0, 2.3]} rotationY={-Math.PI / 2} />
       <Prop url="cafe/menu-board" position={[4.96, 0, 0.9]} rotationY={-Math.PI / 2} />
       <Many
@@ -1475,7 +1480,7 @@ function drawNight(ctx: CanvasRenderingContext2D, w: number, h: number): void {
       }
   }
   // 窓の わく（木の 色）
-  ctx.strokeStyle = "#8a6244";
+  ctx.strokeStyle = "#9a7250";
   ctx.lineWidth = h * 0.05;
   ctx.strokeRect(0, 0, w, h);
   ctx.beginPath();
@@ -1511,17 +1516,17 @@ function zashikiGeometry(): THREE.BufferGeometry {
   });
   const slipper = (x: number, z: number, rot: number) => [
     block(0.1, 0.025, 0.25, "#c9a27a", { pos: [x, 0, z], rot: [0, rot, 0] }),
-    block(0.1, 0.035, 0.1, "#8a6244", {
+    block(0.1, 0.035, 0.1, "#9a7250", {
       pos: [x + Math.sin(rot) * 0.06, 0.02, z + Math.cos(rot) * 0.06],
       rot: [0, rot, 0],
     }),
   ];
   return merge([
     // 床の 台（木）と、上の はしの かまち（こい 木）
-    block(w, ZA_H - 0.02, d, "#c99a6b", { pos: [cx, 0, cz] }),
-    box(w + 0.02, 0.06, 0.08, "#8a6244", { pos: [cx, ZA_H - 0.03, ZA.maxZ] }),
-    box(0.08, 0.06, d + 0.02, "#8a6244", { pos: [ZA.maxX, ZA_H - 0.03, cz] }),
-    box(0.08, 0.06, d + 0.02, "#8a6244", { pos: [ZA.minX, ZA_H - 0.03, cz] }),
+    block(w, ZA_H - 0.02, d, "#dcbb8e", { pos: [cx, 0, cz] }),
+    box(w + 0.02, 0.06, 0.08, "#9a7250", { pos: [cx, ZA_H - 0.03, ZA.maxZ] }),
+    box(0.08, 0.06, d + 0.02, "#9a7250", { pos: [ZA.maxX, ZA_H - 0.03, cz] }),
+    box(0.08, 0.06, d + 0.02, "#9a7250", { pos: [ZA.minX, ZA_H - 0.03, cz] }),
     tatami,
     table,
     ...cushions,
@@ -1554,7 +1559,7 @@ function domaGeometry(): THREE.BufferGeometry[] {
           pos: [DOMA.minX + (w / n) * (i + 0.5), 0.014, DOMA.minZ + (d / m) * (j + 0.5)],
         }),
       );
-  p.push(block(w + 0.04, 0.07, 0.1, "#8a6244", { pos: [cx, 0, DOMA.minZ] }));
+  p.push(block(w + 0.04, 0.07, 0.1, "#9a7250", { pos: [cx, 0, DOMA.minZ] }));
   return p;
 }
 
@@ -1613,7 +1618,7 @@ const ROOM_POSTS: Record<WallSide, [number, number][]> = {
 function roomWallGeo(side: WallSide): THREE.BufferGeometry {
   return merge([
     roomPanelsGeo(side),
-    ...ROOM_POSTS[side].map(([x, z]) => block(0.08, 3.0, 0.08, "#8a6244", { pos: [x, 0, z] })),
+    ...ROOM_POSTS[side].map(([x, z]) => block(0.08, 3.0, 0.08, "#9a7250", { pos: [x, 0, z] })),
   ]);
 }
 function roomPanelsGeo(side: WallSide): THREE.BufferGeometry {
@@ -1700,14 +1705,14 @@ function RoomWalls({ open, overview }: { open: boolean; overview: boolean }) {
 }
 
 // 店の 色の 決まり: 地は 3つ（クリームの しっくい・明るい 木・こげ茶の 柱）。さし色は 赤ちょうちんの 朱色と、のれんの あい色
-const WOOD = "#c99a6b";
-const DARK = "#8a6244";
-const WALL = "#f4e8d4";
+const WOOD = "#dcbb8e";
+const DARK = "#9a7250";
+const WALL = "#fbf2e2";
 
 /** 天井・かべ・天井の はり（上からの 光の かげを 落とさない。部屋の 中まで 光が 入る）。 */
 function shellGeometry(): THREE.BufferGeometry {
   return merge([
-    box(10.2, 0.1, 8.2, "#ecd9b8", { pos: [0, 3.05, 0] }),
+    box(10.2, 0.1, 8.2, "#f3e4c8", { pos: [0, 3.05, 0] }),
     box(10.2, 3.0, 0.2, WALL, { pos: [0, 1.5, -4.1] }),
     box(10.2, 3.0, 0.2, WALL, { pos: [0, 1.5, 4.1] }),
     box(0.2, 3.0, 8.2, WALL, { pos: [5.1, 1.5, 0] }),
@@ -1722,9 +1727,9 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
   const umb = zashiki ? 0.22 : 0;
   const parts: THREE.BufferGeometry[] = [
     // 床（明るい 木の 板）と、板の つなぎ目
-    box(10.2, 0.1, 8.2, "#dcbf96", { pos: [0, -0.05, 0] }),
+    box(10.2, 0.1, 8.2, "#e8d2ae", { pos: [0, -0.05, 0] }),
     ...Array.from({ length: 10 }, (_, i) =>
-      box(10, 0.004, 0.03, "#c4a074", { pos: [0, 0.002, -3.6 + i * 0.8] }),
+      box(10, 0.004, 0.03, "#d2b488", { pos: [0, 0.002, -3.6 + i * 0.8] }),
     ),
     // かべの 下の はば木（こげ茶）
     box(10, 0.1, 0.09, DARK, { pos: [0, 0.05, -3.95] }),
@@ -1756,7 +1761,7 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
     ...(zashiki
       ? [zashikiGeometry()]
       : [
-          block(1.1, 0.06, 3.4, "#c08a5c", { pos: [TX, TOP_Y - 0.06, TZ] }),
+          block(1.1, 0.06, 3.4, "#d2a878", { pos: [TX, TOP_Y - 0.06, TZ] }),
           ...[-0.45, 0.45].flatMap((x) =>
             [0.95, TZ, -2.15].map((z) =>
               block(0.08, TOP_Y - 0.06, 0.08, DARK, { pos: [TX + x, 0, z] }),
@@ -1798,14 +1803,14 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
     box(1.6, 0.05, 0.07, DARK, { pos: [DOOR_X, 0.75, 3.94] }),
     block(1.8, 0.05, 0.05, DARK, { pos: [DOOR_X, 2.1, 3.85] }),
     ...[-0.56, 0, 0.56].map((x) =>
-      box(0.52, 0.5, 0.02, "#3f6f9a", { pos: [DOOR_X + x, 1.86, 3.85] }),
+      box(0.52, 0.5, 0.02, "#5a8fc0", { pos: [DOOR_X + x, 1.86, 3.85] }),
     ),
     ...[-0.56, 0, 0.56].map((x) =>
       cyl(0.09, 0.022, "#ffffff", { pos: [DOOR_X + x, 1.84, 3.85], rot: [Math.PI / 2, 0, 0] }, 12),
     ),
     // かさ立て（入口の 左）
     // （上級は げた箱が 入口の 左に あるので、少し 右へ）
-    cyl(0.15, 0.5, "#8a6244", { pos: [-0.75 + umb, 0.25, 3.7] }, 10),
+    cyl(0.15, 0.5, "#9a7250", { pos: [-0.75 + umb, 0.25, 3.7] }, 10),
     cyl(0.015, 0.85, "#6fb6dc", { pos: [-0.8 + umb, 0.5, 3.7], rot: [0.1, 0, 0.08] }),
     cyl(0.015, 0.85, "#e07a6a", { pos: [-0.7 + umb, 0.5, 3.72], rot: [-0.08, 0, -0.1] }),
     cyl(0.015, 0.8, "#fff6e4", { pos: [-0.74 + umb, 0.48, 3.64], rot: [0.12, 0, -0.04] }),
@@ -1851,7 +1856,7 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
     ...poster([-3.6, 1.75, 3.955], "z", 0.7, 0.5, "#fff1d6", "#d9604e"),
     ...poster([3.9, 2.35, 3.955], "z", 0.9, 0.36, "#fff1d6", "#5f9a6e"),
     // 右の かべの ポスターと、小さい たな（まねきの 置物の かわりの つぼ）
-    ...poster([4.955, 1.75, -0.2], "x", 0.5, 0.7, "#ffd465", "#3f6f9a"),
+    ...poster([4.955, 1.75, -0.2], "x", 0.5, 0.7, "#ffd465", "#5a8fc0"),
     ...poster([4.955, 1.75, 3.2], "x", 0.5, 0.36, "#dff0e2", "#d9604e"),
     // カウンターの 上の 短い のれん（こい 赤）
     block(4.1, 0.05, 0.05, DARK, { pos: [2.9, 2.3, -2.75] }),

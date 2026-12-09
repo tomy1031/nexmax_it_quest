@@ -73,19 +73,19 @@ export function DenwaParts() {
   const baseGeo = useMemo(
     () =>
       merge([
-        box(0.24, 0.035, 0.21, "#3a3f47", { pos: [0, 0.0175, 0] }),
-        box(0.22, 0.03, 0.16, "#30343b", { pos: [0, 0.045, -0.015] }),
+        box(0.24, 0.035, 0.21, "#6f5a4c", { pos: [0, 0.0175, 0] }),
+        box(0.22, 0.03, 0.16, "#5f4c40", { pos: [0, 0.045, -0.015] }),
       ]),
     [],
   );
   const deckGeo = useMemo(
     () =>
       merge([
-        box(0.24, 0.02, 0.2, "#454b55", { pos: [0, 0, 0] }),
+        box(0.24, 0.02, 0.2, "#7a6455", { pos: [0, 0, 0] }),
         // 受話器を 置く くぼみ（左）
-        box(0.075, 0.012, 0.2, "#2a2e35", { pos: [-0.08, 0.012, 0] }),
+        box(0.075, 0.012, 0.2, "#574539", { pos: [-0.08, 0.012, 0] }),
         // 画面の ふち
-        box(0.13, 0.006, 0.062, "#23272d", { pos: [0.035, 0.011, -0.06] }),
+        box(0.13, 0.006, 0.062, "#4e3e33", { pos: [0.035, 0.011, -0.06] }),
         // ボタン（3×4）
         ...Array.from({ length: 12 }, (_, i) =>
           box(0.026, 0.008, 0.017, "#e8ebef", {
@@ -101,9 +101,9 @@ export function DenwaParts() {
   const handsetGeo = useMemo(
     () =>
       merge([
-        box(0.055, 0.03, 0.2, "#50565f", { pos: [0, 0, 0] }),
-        box(0.065, 0.04, 0.055, "#50565f", { pos: [0, 0.004, -0.075] }),
-        box(0.065, 0.04, 0.055, "#50565f", { pos: [0, 0.004, 0.075] }),
+        box(0.055, 0.03, 0.2, "#836c5c", { pos: [0, 0, 0] }),
+        box(0.065, 0.04, 0.055, "#836c5c", { pos: [0, 0.004, -0.075] }),
+        box(0.065, 0.04, 0.055, "#836c5c", { pos: [0, 0.004, 0.075] }),
       ]),
     [],
   );
@@ -168,7 +168,7 @@ export function DenwaParts() {
               rotation={[-Math.PI / 2, 0, 0]}
               emissive
               draw={(ctx, w, h) => {
-                ctx.fillStyle = "#14324a";
+                ctx.fillStyle = "#0e5e5a";
                 ctx.fillRect(0, 0, w, h);
                 ctx.fillStyle = "#ffffff";
                 ctx.textAlign = "center";
@@ -196,7 +196,7 @@ export function DenwaParts() {
           position={[DENWA_DOOR_A_X, 1.62, -4.89]}
           fontText={plate}
           draw={(ctx, w, h) => {
-            ctx.fillStyle = "#8f2d2d";
+            ctx.fillStyle = "#a83f45";
             ctx.fillRect(0, 0, w, h);
             ctx.strokeStyle = "#ffffff";
             ctx.lineWidth = Math.max(3, h * 0.04);

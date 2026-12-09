@@ -9,6 +9,7 @@ import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { WARM_OFFICE } from "@/factory/office-parts";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby, roundRect } from "@/factory/text-canvas";
 import { gameDate } from "@/lib/season";
@@ -199,7 +200,7 @@ export function KanbanBoard({ position, rotationY = 0 }: { position: V3; rotatio
   if (!view) return null;
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <Prop url="office/whiteboard" position={[0, 0, 0]} />
+      <Prop url="office/whiteboard" position={[0, 0, 0]} recolor={WARM_OFFICE} />
       <CanvasPanel
         width={KB_W}
         height={KB_H}
@@ -323,17 +324,17 @@ function ciRuns(view: KanbanView): { branch: string; st: Run; time: string; mine
 }
 
 function drawCi(ctx: CanvasRenderingContext2D, w: number, h: number, view: KanbanView) {
-  ctx.fillStyle = "#162033";
+  ctx.fillStyle = "#123f3d";
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "#1f2c45";
+  ctx.fillStyle = "#1a514e";
   ctx.fillRect(0, 0, w, h * 0.12);
-  ctx.fillStyle = "#9fb3d1";
+  ctx.fillStyle = "#cfeae3";
   ctx.font = `700 ${h * 0.055}px ${FONT_FAMILY}`;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillText(`CI  ·  ${view.repo}`, w * 0.03, h * 0.08);
   // 左: main の 大きい 状態（本番で エラーが 出て いる ときは 赤い 知らせ）
-  ctx.fillStyle = view.alert ? "#5a1f26" : "#1b3b2f";
+  ctx.fillStyle = view.alert ? "#9c2c3d" : "#1c6b52";
   roundRect(ctx, w * 0.03, h * 0.17, w * 0.36, h * 0.5, h * 0.03);
   ctx.fill();
   drawStatus(ctx, w * 0.21, h * 0.33, h * 0.09, view.alert ? "failed" : "passed");
@@ -348,14 +349,14 @@ function drawCi(ctx: CanvasRenderingContext2D, w: number, h: number, view: Kanba
   ctx.textAlign = "left";
   ciRuns(view).forEach((r, i) => {
     const y = h * (0.17 + i * 0.125);
-    ctx.fillStyle = r.mine ? "#2a3c5e" : "#1c283f";
+    ctx.fillStyle = r.mine ? "#27706a" : "#184b48";
     roundRect(ctx, w * 0.42, y, w * 0.55, h * 0.105, h * 0.02);
     ctx.fill();
     drawStatus(ctx, w * 0.455, y + h * 0.0525, h * 0.03, r.st);
-    ctx.fillStyle = "#e8eef8";
+    ctx.fillStyle = "#f4fbf8";
     ctx.font = `700 ${h * 0.045}px ${FONT_FAMILY}`;
     ctx.fillText(r.branch, w * 0.49, y + h * 0.068);
-    ctx.fillStyle = "#8fa2c0";
+    ctx.fillStyle = "#b5dcd2";
     ctx.textAlign = "right";
     ctx.fillText(r.time, w * 0.95, y + h * 0.068);
     ctx.textAlign = "left";
@@ -370,7 +371,7 @@ function drawCi(ctx: CanvasRenderingContext2D, w: number, h: number, view: Kanba
     const bh = h * 0.2 * v;
     ctx.fillRect(w * 0.03 + i * bw + bw * 0.15, h * 0.95 - bh, bw * 0.7, bh);
   }
-  ctx.fillStyle = "#5d6f8c";
+  ctx.fillStyle = "#9ccbc0";
   ctx.fillRect(w * 0.03, h * 0.952, w * 0.94, h * 0.004);
 }
 
@@ -381,7 +382,7 @@ export function CiBoard({ position, rotationY = 0 }: { position: V3; rotationY?:
   if (!view) return null;
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <Prop url="office/wall-display" position={[0, 0, 0]} />
+      <Prop url="office/wall-display" position={[0, 0, 0]} recolor={WARM_OFFICE} />
       <CanvasPanel
         width={1.6}
         height={1.05}
@@ -430,7 +431,7 @@ export function WallCalendar({ position, rotationY = 0 }: { position: V3; rotati
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 0.27, -0.004]}>
         <boxGeometry args={[0.04, 0.02, 0.01]} />
-        <meshStandardMaterial color="#8a8f98" />
+        <meshStandardMaterial color="#c9a27a" />
       </mesh>
       <CanvasPanel
         width={0.36}

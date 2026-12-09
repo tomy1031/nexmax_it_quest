@@ -57,11 +57,11 @@ export function tatamiGeo(w: number, d: number): THREE.BufferGeometry {
 export function lowTableGeo(w: number, d: number, base: number, top: number): THREE.BufferGeometry {
   const t = 0.05;
   return merge([
-    block(w, t, d, "#b07d54", { pos: [0, top - t, 0] }),
-    block(w - 0.04, 0.004, d - 0.04, "#c99a6b", { pos: [0, top - 0.002, 0] }),
+    block(w, t, d, "#c79a6c", { pos: [0, top - t, 0] }),
+    block(w - 0.04, 0.004, d - 0.04, "#dab98c", { pos: [0, top - 0.002, 0] }),
     ...[-1, 1].flatMap((sx) =>
       [-1, 1].map((sz) =>
-        block(0.07, top - t - base, 0.07, "#8a6244", {
+        block(0.07, top - t - base, 0.07, "#9a7250", {
           pos: [sx * (w / 2 - 0.08), base, sz * (d / 2 - 0.1)],
         }),
       ),
@@ -95,7 +95,7 @@ export function shojiGeo(w: number, h: number): THREE.BufferGeometry {
 
 /** ふすま 1まい（こげ茶の わく、紙の 下の 方に うすい 山の もよう、丸い 引手）。 */
 export function fusumaGeo(w: number, h: number, handle: -1 | 1 = 1): THREE.BufferGeometry {
-  const frame = "#6a5041";
+  const frame = "#8f6f58";
   return merge([
     block(w - 0.04, h - 0.04, 0.03, "#f8eeda", { pos: [0, 0.02, 0] }),
     // 下の 方の もよう（遠くの 山の 色の 帯 2つ）
@@ -108,7 +108,7 @@ export function fusumaGeo(w: number, h: number, handle: -1 | 1 = 1): THREE.Buffe
     cyl(
       0.03,
       0.05,
-      "#8a6244",
+      "#9a7250",
       { pos: [handle * (w / 2 - 0.1), 0.86, 0], rot: [Math.PI / 2, 0, 0] },
       10,
     ),
@@ -120,12 +120,12 @@ export function fusumaGeo(w: number, h: number, handle: -1 | 1 = 1): THREE.Buffe
  * 下の 面（鴨居の 下）が 原点。
  */
 export function rammaGeo(len: number, h: number, wallUp: number): THREE.BufferGeometry {
-  const dark = "#8a6244";
+  const dark = "#9a7250";
   const bar = "#b98660";
   const p: THREE.BufferGeometry[] = [
     block(len, 0.07, 0.09, dark, { pos: [0, 0, 0] }),
     block(len, 0.05, 0.08, dark, { pos: [0, h - 0.05, 0] }),
-    block(len, wallUp, 0.06, "#f4e8d4", { pos: [0, h, 0] }),
+    block(len, wallUp, 0.06, "#fbf2e2", { pos: [0, h, 0] }),
     block(len, 0.018, 0.02, bar, { pos: [0, h / 2, 0] }),
   ];
   const n = Math.max(2, Math.round(len / 0.1));

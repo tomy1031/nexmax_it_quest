@@ -278,8 +278,8 @@ export function KonbiniScene() {
       <pointLight position={[3, 2.6, 1.2]} intensity={3} distance={9} color="#fff6e8" />
       <color attach="background" args={["#d9f0fb"]} />
       <mesh geometry={room} material={FLAT} />
-      {/* 天井・外の かべは かげを 受けるだけ（落とさない）。天井の 明かりも かげを 落とさない */}
-      <mesh geometry={shell} material={FLAT} userData={NO_SHADOW} receiveShadow />
+      {/* 天井・外の かべ・天井の 明かりは、かげを 落とさない（部屋の 中まで 上からの 光が 入る） */}
+      <mesh geometry={shell} material={FLAT} userData={NO_SHADOW} />
       <mesh geometry={lights} material={lightMat} userData={NO_SHADOW} raycast={() => null} />
       <mesh geometry={warm} material={warmMat} raycast={() => null} />
       <mesh geometry={glass} material={glassMat} raycast={() => null} />

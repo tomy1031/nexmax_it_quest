@@ -263,8 +263,8 @@ export function OfficeFloorScene() {
         : null;
 
   // 色の 決まり: 地は クリームの かべ・あたたかい ベージュの 床・明るい 木。さし色は ミントと ティール（いす・仕切り・敷物）
-  const WALL = "#f4e8d4";
-  const BASE = "#c9a27a";
+  const WALL = "#fdf6e8";
+  const BASE = "#e2cba6";
   /** 天井と かべ（上からの 光の かげを 落とさない。部屋の 中まで 光が 入る）。 */
   const shell = useMemo(
     () =>
@@ -332,6 +332,9 @@ export function OfficeFloorScene() {
   return (
     <>
       <Lights preset="room" />
+      {/* かべまで 明るく する 白い 明かり（天井の 明かりの かわり。かげは 作らない） */}
+      <pointLight position={[-4.2, 2.8, 0.4]} intensity={14} distance={14} color="#f8fbff" />
+      <pointLight position={[4.2, 2.8, 0.4]} intensity={14} distance={14} color="#f8fbff" />
       <color attach="background" args={[evening ? "#fbe6cf" : "#f8efdc"]} />
       <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} receiveShadow />
       <mesh geometry={geo} material={FLAT} />
@@ -446,7 +449,7 @@ export function OfficeFloorScene() {
       {/* エレベーターの 戸（はじめに 立つ 所の うしろ） */}
       <mesh position={[3.2, 1.1, 4.88]}>
         <boxGeometry args={[1.2, 2.2, 0.06]} />
-        <meshStandardMaterial color="#e6d7bc" metalness={0.15} roughness={0.55} />
+        <meshStandardMaterial color="#f6ecd8" metalness={0.1} roughness={0.6} />
       </mesh>
       <CanvasPanel
         width={1.6}

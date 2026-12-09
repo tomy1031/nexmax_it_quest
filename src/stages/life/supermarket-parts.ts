@@ -132,8 +132,8 @@ const BRAND_SUB = "#fffaf0";
 const BASKET = "#d9534f";
 const WOOD = "#e6d3b3";
 const WOOD_DARK = "#c99a6b";
-const FLOOR = "#efe9da";
-const FLOOR_TILE = "#fcf8ee";
+const FLOOR = "#ebe8dc";
+const FLOOR_TILE = "#fbf8ef";
 const MINT = "#d9efd9";
 const CREAM = "#fffdf6";
 const YAMABUKI = "#f6bf4a";
@@ -419,8 +419,8 @@ function vegTables(): THREE.BufferGeometry[] {
   const len = VEG_Z1 - VEG_Z0;
   const zc = (VEG_Z0 + VEG_Z1) / 2;
   const parts: THREE.BufferGeometry[] = [
-    block(1.2, 0.7, len, WOOD_DARK, { pos: [5.35, 0, zc] }),
-    box(1.2, 0.04, len, "#b98560", { pos: [5.35, 0.72, zc], rot: [0, 0, 0.18] }),
+    block(1.2, 0.7, len, "#d9b98f", { pos: [5.35, 0, zc] }),
+    box(1.2, 0.04, len, WOOD_DARK, { pos: [5.35, 0.72, zc], rot: [0, 0, 0.18] }),
     box(0.05, 1.7, len, "#eaf5e4", { pos: [5.97, 0.85, zc] }),
   ];
   const kinds: [string, (x: number, z: number) => THREE.BufferGeometry[]][] = [
@@ -634,16 +634,13 @@ function front(): THREE.BufferGeometry[] {
   return parts;
 }
 
-/** 店の 形（床・かべ・天井・ケース・たな・レジ・入口。1つに まとめる）。 */
-export function roomGeometry(): THREE.BufferGeometry {
+/** 床（タイルの 市松もよう・色の きりかえの 帯）。部屋の 形に 入れる。 */
+function floorParts(): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [
     box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0] }),
-    // 左右の かべの 店の 色の 線
-    box(0.02, 0.12, ROOM_D, BRAND, { pos: [-5.99, 2.5, 0] }),
-    box(0.02, 0.12, ROOM_D, BRAND, { pos: [5.99, 2.5, 0] }),
     // 通路の 線（床。レジへの 道）
     box(0.06, 0.004, 2.6, BRAND, { pos: [-1.6, 0.003, -0.9] }),
-    // 床の 色の きりかえ（当たらない 飾り）: 肉・おくの ケース・野菜の 前の うすい みどりの 帯
+    // 床の 色の きりかえ（当たらない 飾り）: 肉・おくの ケース・お弁当の ケースの 前の うすい みどりの 帯
     box(0.8, 0.005, MEAT_Z1 - MEAT_Z0, MINT, {
       pos: [MEAT_FRONT_X + 0.4, 0.0045, (MEAT_Z0 + MEAT_Z1) / 2],
     }),
@@ -653,14 +650,25 @@ export function roomGeometry(): THREE.BufferGeometry {
     box(0.8, 0.005, DELI_Z1 - DELI_Z0, MINT, {
       pos: [DELI_FRONT_X - 0.4, 0.0045, (DELI_Z0 + DELI_Z1) / 2],
     }),
-    // 窓の 前の すみの 植木
-    ...plant(5.55, 4.05, 1.1),
   ];
   // 床の タイル（うすい 市松もよう）
   for (let x = 0; x < ROOM_W; x += 1)
     for (let z = 0; z < ROOM_D; z += 1)
       if ((x + z) % 2 === 0)
         parts.push(box(1, 0.004, 1, FLOOR_TILE, { pos: [-5.5 + x, 0.002, -4 + z] }));
+  return parts;
+}
+
+/** 店の 形（床・かべ・天井・ケース・たな・レジ・入口。1つに まとめる）。 */
+export function roomGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [
+    ...floorParts(),
+    // 左右の かべの 店の 色の 線
+    box(0.02, 0.12, ROOM_D, BRAND, { pos: [-5.99, 2.5, 0] }),
+    box(0.02, 0.12, ROOM_D, BRAND, { pos: [5.99, 2.5, 0] }),
+    // 窓の 前の すみの 植木
+    ...plant(5.55, 4.05, 1.1),
+  ];
   // 天井から 下げる 案内の 板の 金具（板の 字は 場面の CanvasPanel）
   for (const [x, z] of [
     [-4.0, -1.0],
@@ -691,11 +699,14 @@ export function roomGeometry(): THREE.BufferGeometry {
 }
 
 /**
- * 天井と 外の かべ（別の 形に する）。場面で「かげを 受けるが 落とさない」Mesh に して 出す。
+ * 天井と 外の かべ（別の 形に する）。場面で、かげを 落とさない・受けない Mesh に して 出す。
  * こう しないと、上からの 光が 天井に さえぎられて、部屋の 中が 全部 かげに なる。
+ * かげの 地図は VSM（`World.tsx` の shadows="variance"）。VSM では、かげを「受ける」Mesh も かげの 地図に 描かれるので、
+ * receiveShadow を 付けると 天井が また かげを 落とす。だから どちらも 付けない。床は 部屋の 形の 方に 入れる（物の かげを 受ける）。
  */
 export function shellGeometry(): THREE.BufferGeometry {
   return merge([
+    // 天井
     box(ROOM_W, 0.1, ROOM_D, CREAM, { pos: [0, WALL_H + 0.05, 0] }),
     box(ROOM_W, WALL_H, 0.2, WHITE, { pos: [0, WALL_H / 2, -4.6] }),
     box(0.2, WALL_H, ROOM_D, WHITE, { pos: [-6.1, WALL_H / 2, 0] }),

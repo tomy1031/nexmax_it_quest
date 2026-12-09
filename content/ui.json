@@ -330,6 +330,8 @@
     "menu.quit": "ステージを やめる",
     "menu.quitNote": "ここまでの 場所は 保存されて います。",
     "menu.empty": "まだ ありません。",
+    "menu.resume": "つづける",
+    "menu.pick": "左から 見たい ものを 選びましょう。",
     "hud.back": "もう いちど",
     "hud.backBadge": "まえの セリフ",
     "hud.speak": "聞く",

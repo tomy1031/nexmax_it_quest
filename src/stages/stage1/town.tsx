@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { block, box, FLAT, merge, shade } from "@/factory/kit";
+import type * as THREE from "three";
+import { block, box, cyl, FLAT, merge, shade } from "@/factory/kit";
 import {
   AUTUMN_GINKGO,
   AUTUMN_MAPLE,
@@ -96,13 +97,13 @@ const BUILDINGS: B[] = [
 function Ground() {
   const geo = useMemo(() => {
     // あたたかい ベージュの 歩道・ミルクティーの 縁石・あたたかい 灰色〜うすい すみれ色の 車道（冷たい 灰色に しない）
-    const walk = "#ecdcc0";
-    const curb = "#c9b8a0";
-    const road = "#7d7688";
-    const road2 = "#777083";
+    const walk = "#eee5d4";
+    const curb = "#d2c5b1";
+    const road = "#8f8899";
+    const road2 = "#898294";
     const paintLine = "#fff8ea";
     const parts = [
-      box(260, 0.1, 200, "#dccfb6", { pos: [20, -0.06, 0] }),
+      box(260, 0.1, 200, "#e6dccb", { pos: [20, -0.06, 0] }),
       // 道
       box(48, 0.04, 7.4, road, { pos: [3.7, -0.02, 7.0] }),
       box(8.6, 0.04, 92, road2, { pos: [32, -0.02, 0] }),
@@ -342,6 +343,7 @@ export function Town() {
 
       {/* 手前の列の店先 */}
       <StoreFronts />
+      <HomeFront />
 
       {/* 道の上の物 */}
       <Prop url="street/kei-van" position={[8, 0, 5.2]} rotationY={Math.PI / 2} />
@@ -481,4 +483,109 @@ function StoreFronts() {
       />
     </>
   );
+}
+
+/** しまの 日よけ（かべから 前へ ななめに 下がる）。c は まん中の x、w は はば。かべの 面は z=-0.4。 */
+function stripedAwning(c: number, w: number, a: string, b: string): THREE.BufferGeometry[] {
+  const parts: THREE.BufferGeometry[] = [];
+  const n = Math.max(3, Math.round(w / 0.26));
+  const sw = w / n;
+  for (let i = 0; i < n; i += 1) {
+    parts.push(
+      box(sw, 0.05, 0.62, i % 2 ? b : a, {
+        pos: [c - w / 2 + sw * (i + 0.5), 2.46, -0.12],
+        rot: [0.42, 0, 0],
+      }),
+    );
+  }
+  // 前の たれ（ふち）
+  parts.push(box(w, 0.13, 0.03, a, { pos: [c, 2.27, 0.17] }));
+  return parts;
+}
+
+/** 窓の 下の 花の 箱（木の 箱・若葉・花）。c は まん中の x。 */
+function flowerBox(c: number, y: number, flower: string): THREE.BufferGeometry[] {
+  const parts: THREE.BufferGeometry[] = [
+    box(0.9, 0.16, 0.2, "#c99a6b", { pos: [c, y, -0.28] }),
+    box(0.84, 0.12, 0.16, "#8fcf9b", { pos: [c, y + 0.13, -0.28] }),
+  ];
+  for (let i = 0; i < 4; i += 1) {
+    parts.push(
+      box(0.11, 0.1, 0.11, i % 2 ? "#fff6e6" : flower, {
+        pos: [c - 0.31 + i * 0.21, y + 0.23, -0.27 + (i % 2 ? 0.02 : -0.02)],
+      }),
+    );
+  }
+  return parts;
+}
+
+/** のぼり（字の ない 色の はた。字を 入れると ふりがなが 要るので、色と 帯の もようだけ）。 */
+function nobori(x: number, z: number, h: number, color: string): THREE.BufferGeometry[] {
+  return [
+    cyl(0.14, 0.08, "#b9a58c", { pos: [x, 0.11, z] }),
+    cyl(0.02, h, "#fff6e6", { pos: [x, 0.07 + h / 2, z] }, 6),
+    box(0.46, 0.02, 0.02, "#fff6e6", { pos: [x + 0.21, 0.07 + h - 0.05, z] }),
+    box(0.42, h * 0.62, 0.015, color, { pos: [x + 0.23, 0.07 + h - 0.08 - h * 0.31, z] }),
+    box(0.42, 0.1, 0.018, "#fff6e6", { pos: [x + 0.23, 0.07 + h - 0.22, z] }),
+    box(0.42, 0.1, 0.018, "#fff6e6", { pos: [x + 0.23, 0.07 + h - 0.08 - h * 0.62 + 0.16, z] }),
+  ];
+}
+
+/** 小さい 植木ばち（素焼きの はち・若葉・花）。 */
+function flowerPot(x: number, z: number, flower: string): THREE.BufferGeometry[] {
+  return [
+    cyl(0.15, 0.24, "#d99a7a", { pos: [x, 0.19, z] }),
+    cyl(0.17, 0.05, "#c9866a", { pos: [x, 0.31, z] }),
+    cyl(0.19, 0.2, "#8fcf9b", { pos: [x, 0.43, z] }, 7),
+    box(0.1, 0.1, 0.1, flower, { pos: [x - 0.08, 0.56, z + 0.04] }),
+    box(0.1, 0.1, 0.1, "#fff6e6", { pos: [x + 0.08, 0.55, z - 0.03] }),
+    box(0.09, 0.09, 0.09, flower, { pos: [x + 0.02, 0.6, z + 0.07] }),
+  ];
+}
+
+/**
+ * 家（アパート）の 前の 飾り（tomy さんの 依頼 2026-12-09「どう森風の やさしい 風景」。かべが さびしかった）。
+ * 窓と 入口の しまの 日よけ・窓の 下の 花の 箱・入口の マットと あかり・植木ばち・店の 前の のぼり。
+ * 全部 かべぎわ（z < 0.4。歩ける 所は z ≥ 0.5）に 置く 見た目だけの 物（当たりは ない）。
+ */
+function HomeFront() {
+  const geo = useMemo(() => {
+    const mint = "#8fd0b4";
+    const cream = "#fff6e6";
+    const sakura = "#f6b8c8";
+    const yamabuki = "#ffc93c";
+    const parts: THREE.BufferGeometry[] = [
+      // 1階の 窓と 入口の 日よけ（ミントと クリームの しま）
+      ...stripedAwning(-1.3, 1.3, mint, cream),
+      ...stripedAwning(1.15, 1.3, mint, cream),
+      ...stripedAwning(-0.1, 1.05, sakura, cream),
+      ...stripedAwning(2.65, 1.05, sakura, cream),
+      ...stripedAwning(4.3, 1.3, mint, cream),
+      // 窓の 下の 花の 箱
+      ...flowerBox(-1.3, 1.36, sakura),
+      ...flowerBox(1.15, 1.36, yamabuki),
+      ...flowerBox(4.3, 1.36, sakura),
+      // 入口の マット
+      box(0.86, 0.02, 0.42, "#4fb3a5", { pos: [-0.1, 0.08, -0.12] }),
+      box(0.7, 0.022, 0.28, "#8fd0b4", { pos: [-0.1, 0.08, -0.12] }),
+      box(0.86, 0.02, 0.42, "#4fb3a5", { pos: [2.65, 0.08, -0.12] }),
+      box(0.7, 0.022, 0.28, "#8fd0b4", { pos: [2.65, 0.08, -0.12] }),
+      // 入口の 横の あかり（やまぶき色の 小さい 箱）
+      box(0.06, 0.1, 0.1, "#8a6a52", { pos: [0.62, 1.95, -0.36] }),
+      box(0.14, 0.2, 0.12, "#ffd98a", { pos: [0.62, 1.82, -0.31] }),
+      box(0.06, 0.1, 0.1, "#8a6a52", { pos: [3.37, 1.95, -0.36] }),
+      box(0.14, 0.2, 0.12, "#ffd98a", { pos: [3.37, 1.82, -0.31] }),
+      // 植木ばち（かべぎわ）
+      ...flowerPot(-3.3, 0.0, sakura),
+      ...flowerPot(0.75, -0.05, yamabuki),
+      ...flowerPot(3.5, -0.05, sakura),
+      ...flowerPot(5.2, 0.0, yamabuki),
+      // 店の 前の のぼり（そば屋の 前は 桜色、カフェの 前は 若葉色、角の 店の 前は やまぶき色）
+      ...nobori(10.5, 0.12, 2.3, "#f08c8c"),
+      ...nobori(15.55, 0.2, 2.1, "#7fc48f"),
+      ...nobori(23.3, 0.1, 2.3, yamabuki),
+    ];
+    return merge(parts);
+  }, []);
+  return <mesh geometry={geo} material={FLAT} raycast={() => null} />;
 }

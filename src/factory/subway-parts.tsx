@@ -14,7 +14,10 @@ import {
   toTexture,
 } from "@/factory/text-canvas";
 
-/** かげを 受けるだけで、落とさない Mesh の しるし（かべ・天井・あかり。Sun は この しるしの ある Mesh に 触らない）。 */
+/**
+ * かげを 落とさない Mesh の しるし（かべ・天井・あかり。Sun は この しるしの ある Mesh に 触らない）。
+ * receiveShadow も 付けない: かげの 種類が VSM なので、receiveShadow の ある Mesh は かげも 落として しまう。
+ */
 export const NO_CAST = { shadowSet: true };
 
 /**
@@ -63,8 +66,8 @@ export function TileWall({
   rotationY = 0,
   tile = 0.2,
   // クリームの タイルと ミルクティーの 目地（冷たい 白・灰色に しない）
-  color = "#fbf1dc",
-  grout = "#e8d8bb",
+  color = "#fbf4e6",
+  grout = "#eadfca",
   band,
   bandY = 1.0,
 }: {
@@ -96,7 +99,7 @@ export function TileWall({
           metalness: 0.02,
           emissive: new THREE.Color("#fff1d8"),
           emissiveMap: map,
-          emissiveIntensity: 0.16,
+          emissiveIntensity: 0.12,
         }),
       ),
     [map],
@@ -104,16 +107,11 @@ export function TileWall({
   useEffect(() => () => mat.dispose(), [mat]);
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh raycast={() => null} material={mat} userData={NO_CAST} receiveShadow>
+      <mesh raycast={() => null} material={mat} userData={NO_CAST}>
         <planeGeometry args={[w, h]} />
       </mesh>
       {band && (
-        <mesh
-          position={[0, -h / 2 + bandY, 0.01]}
-          raycast={() => null}
-          userData={NO_CAST}
-          receiveShadow
-        >
+        <mesh position={[0, -h / 2 + bandY, 0.01]} raycast={() => null} userData={NO_CAST}>
           <planeGeometry args={[w, 0.22]} />
           <meshStandardMaterial color={band} roughness={0.4} />
         </mesh>
@@ -470,9 +468,9 @@ export function Pillars({
     () =>
       merge([
         // クリームの 柱・腰の 高さに 線の 色の 帯・下に 木の 色の 帯（はば木）
-        block(size, height, size, "#fbf1dc"),
+        block(size, height, size, "#fbf4e6"),
         block(size + 0.02, 0.18, size + 0.02, band, { pos: [0, 1.0, 0] }),
-        block(size + 0.06, 0.2, size + 0.06, "#c99a6b"),
+        block(size + 0.06, 0.2, size + 0.06, "#d2a67c"),
         block(size + 0.03, 0.06, size + 0.03, "#e6cfa8", { pos: [0, 0.2, 0] }),
       ]),
     [size, height, band],
