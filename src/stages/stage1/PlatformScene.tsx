@@ -18,6 +18,7 @@ import {
 import { Many, Prop } from "@/factory/props";
 import { LINE } from "@/factory/signs";
 import { Escalator, WomenOnlyFloor, WomenOnlySign } from "@/factory/why-parts";
+import { DelayTicker } from "@/factory/rain-parts";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -53,6 +54,15 @@ const NIGHT_PEOPLE: NpcSpec[] = [
   { pos: [2.4, 0, -12.6], yaw: Math.PI / 2, holding: "briefcase" },
 ];
 
+/** 電車が おくれて いる 朝の ホーム（雨の 朝）に 足す 人（電車を 待つ 人が ふえる。ぬれた 傘を 持つ 人も）。 */
+const DELAY_PEOPLE: NpcSpec[] = [
+  { pos: [-2.4, 0, -1.2], yaw: -Math.PI / 2, holding: "phone" },
+  { pos: [-2.4, 0, -10.4], yaw: -Math.PI / 2 },
+  { pos: [2.4, 0, -8.2], yaw: Math.PI / 2, holding: "phone" },
+  { pos: [2.4, 0, 0.2], yaw: Math.PI / 2 },
+  { pos: [1.1, 0, -3.4], yaw: 2.6, casual: true },
+];
+
 /**
  * 島式のホーム（左右に線路）。看板と電光掲示板の中身は content/places.json。
  * 「trains-arrive」で両方の電車が入ってきてドアが開く。電車をクリックすると、その電車に乗る（台本が正解かどうかを決める）。
@@ -62,6 +72,8 @@ export function PlatformScene({ placeId }: { placeId: string }) {
   const place = PLACES.platforms.find((p) => p.id === placeId)!;
   const arrival = placeId === "awaza" || place.arrival === true;
   const night = place.night === true;
+  // 雨の 朝: 電光掲示板の 下に 遅延の 字（docs/design/01_ステージ1.md の「雨の 朝」）
+  const delay = place.delay;
 
   useSceneLayout({
     anchors: {
@@ -205,12 +217,14 @@ export function PlatformScene({ placeId }: { placeId: string }) {
       )}
       {/* 夜の 時刻は 作り物（終電の 時刻は 確かめて いない。docs/research/大阪メトロ.md）。3D の 中にも 書く */}
       {night && (
-        <NoteBoard
-          position={[0, 2.06, 4.02]}
-          width={2.4}
-          height={0.17}
-          text={t("sign.appTime")}
-        />
+        <NoteBoard position={[0, 2.06, 4.02]} width={2.4} height={0.17} text={t("sign.appTime")} />
+      )}
+      {delay && (
+        <>
+          <DelayTicker position={[0, 2.02, 4.04]} width={4.6} text={delay} />
+          <WordSpot word="chien" position={[0, 2.02, 4.1]} size={[4.6, 0.3]} />
+          <Crowd people={DELAY_PEOPLE} />
+        </>
       )}
       {/* 看板・電光掲示板の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
       {place.tracks[0] && (
@@ -229,11 +243,7 @@ export function PlatformScene({ placeId }: { placeId: string }) {
           )}
         </>
       ) : (
-        <WordSpot
-          word="denkokeijiban"
-          position={[led1 ? -1.25 : 0, 2.55, 4.1]}
-          size={[2.2, 0.7]}
-        />
+        <WordSpot word="denkokeijiban" position={[led1 ? -1.25 : 0, 2.55, 4.1]} size={[2.2, 0.7]} />
       )}
 
       {/* 日本の なぜ？（エスカレーターの 立つ 側・点字ブロック・女性専用車両） */}

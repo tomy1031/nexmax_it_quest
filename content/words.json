@@ -1720,6 +1720,38 @@
       "kind": "life"
     },
     {
+      "id": "ooame",
+      "word": "大雨",
+      "icon": "🌧️",
+      "easy": "雨が とても たくさん 降る ことです。",
+      "en": "heavy rain",
+      "kind": "life"
+    },
+    {
+      "id": "kasa",
+      "word": "傘",
+      "icon": "☂️",
+      "easy": "雨の とき、さして 使う 物です。",
+      "en": "umbrella",
+      "kind": "life"
+    },
+    {
+      "id": "chien",
+      "word": "遅延",
+      "icon": "⏰",
+      "easy": "電車が おくれる ことです。",
+      "en": "delay (of a train)",
+      "kind": "life"
+    },
+    {
+      "id": "chien-shomeisho",
+      "word": "遅延証明書",
+      "icon": "🧾",
+      "easy": "電車が おくれた ことが 分かる 紙や ページです。",
+      "en": "delay certificate (shows the train was late)",
+      "kind": "life"
+    },
+    {
       "id": "ikisaki",
       "word": "行き先",
       "icon": "🏁",

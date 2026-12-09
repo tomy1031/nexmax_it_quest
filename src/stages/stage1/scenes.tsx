@@ -5,6 +5,7 @@ import { ConcourseScene } from "@/stages/stage1/ConcourseScene";
 import { PlatformScene } from "@/stages/stage1/PlatformScene";
 import { TrainScene } from "@/stages/stage1/TrainScene";
 import { HommachiScene } from "@/stages/stage1/HommachiScene";
+import { AwazaGateScene } from "@/stages/stage1/AwazaGateScene";
 import { OfficeHallScene, OfficeLobbyScene } from "@/stages/stage1/OfficeScenes";
 
 /** 台本の scene の名前 → 3D の場面（帰りの 電車の 夜の 場面も ここ。生活の ステージでも 駅は ステージ1の 部品）。 */
@@ -41,6 +42,15 @@ export function Stage1Scene({ id }: { id: SceneId }) {
       return <TrainScene line="midosuji" crowded={false} night />;
     case "tennoji-night":
       return <PlatformScene placeId="tennoji-night" />;
+    // 雨の 朝（電車が おくれる）。朝の 家・道・ホームを 雨に して 使い回す。阿波座の 改札は 新しい 場面
+    case "home-rain":
+      return <HomeScene rain />;
+    case "street-rain":
+      return <StreetScene rain />;
+    case "tennoji-rain":
+      return <PlatformScene placeId="tennoji-ame" />;
+    case "awaza-gate":
+      return <AwazaGateScene />;
     case "office-lobby":
       return <OfficeLobbyScene />;
     case "office-hall":

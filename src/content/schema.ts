@@ -77,6 +77,11 @@ export const sceneId = z.enum([
   "hommachi-midosuji-night",
   "train-midosuji-night",
   "tennoji-night",
+  /** 雨の 朝（電車が おくれる）。ステージ1の 家・道・ホームを 雨に して 使い回す。阿波座の 改札は 新しい 場面。 */
+  "home-rain",
+  "street-rain",
+  "tennoji-rain",
+  "awaza-gate",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -695,6 +700,8 @@ export const placesFile = z.object({
       arrival: z.boolean().optional(),
       /** 電光掲示板の 右上に 出す 今の 時刻（夜の ホームだけ。この アプリの 中の 時刻）。 */
       now: z.string().optional(),
+      /** 電光掲示板の 下に 出す 遅延の 字（雨の 朝）。「遅延」の 札と いっしょに 出す。 */
+      delay: learnerText.optional(),
       tracks: z.array(
         z.object({
           side: z.enum(["left", "right"]),

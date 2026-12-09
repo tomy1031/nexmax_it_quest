@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isKatakanaName } from "@/lib/store";
+import { delayReportCheck } from "@/lib/report-check";
 import { reportOk } from "@/ui/hud/ReportPanel";
 
 /** 書く練習の判定は学生に有利に（漢字・かな・ローマ字のどれでも通す）。 */
@@ -14,6 +15,27 @@ describe("ヘンディさんへの連絡", () => {
   });
   it.each(["", "はい", "おはようございます"])("%s は通らない", (t) => {
     expect(reportOk(t)).toBe(false);
+  });
+});
+
+/** 雨の 朝の 連絡（おくれる こと＋何分）。 */
+describe("電車が おくれる 連絡", () => {
+  it.each([
+    "電車が おくれて います。15分 ほど おくれます。",
+    "でんしゃが おくれています。15ふん おくれます",
+    "電車が遅れています。20分遅れます。",
+    "The train is late. 15 min",
+    "十五分 おくれます",
+  ])("%s は通る", (t) => {
+    expect(delayReportCheck(t)).toBe("ok");
+  });
+  it.each([
+    ["おはようございます。", "late"],
+    ["15分です", "late"],
+    ["電車が おくれて います。", "minutes"],
+    ["すこし おくれます", "minutes"],
+  ] as const)("%s は %s が 足りない", (t, want) => {
+    expect(delayReportCheck(t)).toBe(want);
   });
 });
 

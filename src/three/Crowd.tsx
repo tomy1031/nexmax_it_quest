@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
+import { OpenUmbrella } from "@/factory/rain-parts";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
 
 /**
@@ -182,6 +183,8 @@ export interface WalkerSpec {
   casual?: boolean;
   look?: Partial<AvatarConfig>;
   holding?: ChibiHolding | null;
+  /** 雨の 日に さす 傘の 色（雨の 朝）。さす ときは 持ち物を 持たない。 */
+  umbrella?: string;
 }
 
 /** 歩く人の持ち物（歩きスマホはしない。カバンかコーヒーだけ）。 */
@@ -244,10 +247,13 @@ function Walker({ spec, index }: { spec: WalkerSpec; index: number }) {
           motion="walk"
           phase={(index * 0.29) % 1}
           holding={
-            spec.holding === null ? undefined : (spec.holding ?? walkerHolding(index, cfg.outfit))
+            spec.holding === null || spec.umbrella
+              ? undefined
+              : (spec.holding ?? walkerHolding(index, cfg.outfit))
           }
         />
       </Suspense>
+      {spec.umbrella && <OpenUmbrella color={spec.umbrella} position={[0.08, 0, 0.12]} />}
     </group>
   );
 }

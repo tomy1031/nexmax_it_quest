@@ -196,6 +196,35 @@
           "led": [{ "kind": "普通", "time": "0:13", "dest": "あびこ", "last": true }]
         }
       ]
+    },
+    {
+      "id": "tennoji-ame",
+      "station": "tennoji",
+      "line": "M",
+      "prev": "dobutsuenmae",
+      "delay": "大雨の ため、約15分 おくれて います",
+      "tracks": [
+        {
+          "side": "left",
+          "track": 1,
+          "direction": "なかもず・あびこ 方面",
+          "en": "for Nakamozu / Abiko",
+          "led": [
+            { "kind": "普通", "time": "8:12", "dest": "なかもず" },
+            { "kind": "普通", "time": "8:16", "dest": "あびこ" }
+          ]
+        },
+        {
+          "side": "right",
+          "track": 2,
+          "direction": "なんば・梅田・新大阪 方面",
+          "en": "for Namba / Umeda / Shin-Osaka",
+          "led": [
+            { "kind": "普通", "time": "8:13", "dest": "千里中央" },
+            { "kind": "普通", "time": "8:17", "dest": "新大阪" }
+          ]
+        }
+      ]
     }
   ],
   "transfer": [

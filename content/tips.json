@@ -173,6 +173,24 @@
       "pose": "guide"
     },
     {
+      "id": "okureru-renraku",
+      "title": "おくれる ときは 先に 連絡",
+      "text": "会社に おくれる ときは、始まる 前に 連絡します。",
+      "more": "何分 ぐらい おくれるかも 書きます。何も 言わないと、会社の 人が 心配します。",
+      "en": "If you will be late for work, contact your company before work starts. Also say about how many minutes late you will be. If you say nothing, people will worry.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "chien-shomeisho",
+      "title": "遅延証明書",
+      "text": "電車が おくれた ことが 分かる 証明書です。会社や 学校に 見せます。",
+      "more": "大阪メトロは、5分 以上 おくれた とき、ホームページに 出します。時間は 10分 ずつで 書きます。",
+      "en": "A delay certificate shows that the train was late. You can show it at work or school. Osaka Metro posts it on its website when a train is 5 minutes or more late, rounded up to 10-minute steps.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "kakekomi",
       "title": "走って 乗らない",
       "text": "閉まる ドアに 走って 乗るのは 危ないです。",

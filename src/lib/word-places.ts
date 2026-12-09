@@ -10,6 +10,7 @@ import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
+import ame from "@content/stages/ame.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -64,6 +65,10 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "hommachi-midosuji-night": "station",
   "train-midosuji-night": "station",
   "tennoji-night": "station",
+  "home-rain": "town",
+  "street-rain": "town",
+  "tennoji-rain": "station",
+  "awaza-gate": "station",
 };
 
 export function placeOfScene(scene: string | null | undefined): PlaceId | undefined {
@@ -90,6 +95,7 @@ const STAGES = [
   supermarket,
   kusuri,
   kaerimichi,
+  ame,
 ] as {
   sections: SectionLike[];
 }[];

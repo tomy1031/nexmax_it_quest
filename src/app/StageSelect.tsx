@@ -14,6 +14,7 @@ import nomikai from "@content/stages/nomikai.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
+import ame from "@content/stages/ame.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -35,7 +36,17 @@ const REACTIONS: ChibiMotion[] = ["wave", "cheer", "twirl"];
 
 /** 町の 建物（= ステージの カード）の id。 */
 type StageTab =
-  1 | 2 | 3 | "life" | "life2" | "nomikai" | "kaerimichi" | "konbini" | "supermarket" | "kusuri";
+  | 1
+  | 2
+  | 3
+  | "life"
+  | "life2"
+  | "nomikai"
+  | "kaerimichi"
+  | "konbini"
+  | "supermarket"
+  | "kusuri"
+  | "ame";
 
 /**
  * ステージ選択（バーチャル大阪プラザ）。
@@ -117,6 +128,10 @@ export function StageSelect() {
     Boolean(progressKusuri?.cleared || progressKusuri?.section);
   const kusuriNew = kusuriOpen && !progressKusuri;
   // 帰りの 電車（飲み会の あと、夜の 駅）。飲み会（初級）を クリアすると 開く
+  // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
+  const progressAme = useGame((s) => s.stages.ame);
+  const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
+  const ameNew = ameOpen && !progressAme;
   const progressHome = useGame((s) => s.stages.kaerimichi);
   const homeOpen =
     Boolean(progressNomikai?.cleared) ||
@@ -196,6 +211,17 @@ export function StageSelect() {
           cleared: Boolean(progressHome?.cleared),
           locked: !homeOpen,
           isNew: homeNew,
+        },
+        {
+          id: "ame",
+          kind: "flat",
+          label: t("select.tabAme"),
+          icon: "☔",
+          roof: "#4a7fb0",
+          wall: "#eef4fa",
+          cleared: Boolean(progressAme?.cleared),
+          locked: !ameOpen,
+          isNew: ameNew,
         },
       ],
     },
@@ -752,6 +778,24 @@ export function StageSelect() {
               />
             )}
 
+            {/* 雨の 朝（電車が おくれる。docs/design/01_ステージ1.md の「雨の 朝」） */}
+            {tab === "ame" && (
+              <StageTicketCard
+                stageNo="ame"
+                badgeKey="select.ame"
+                stageId="ame"
+                stage={ame}
+                stops={AME_STOPS}
+                lockedKey="ame.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#d3e4f5_0%,#eef4fa_55%,#e3f7d6_100%)]"
+                badgeBg="bg-[#3b6f9e]"
+                unlocked={ameOpen}
+                onHover={setHoverStart}
+                go={(section) => navigate(section ? `/stage/ame?from=${section}` : "/stage/ame")}
+              />
+            )}
+
             {/* 風邪を ひいた 朝（薬局。docs/design/08_ランチと飲み会.md §5-1） */}
             {tab === "kusuri" && (
               <StageTicketCard
@@ -911,6 +955,12 @@ const HOME_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🚉", key: "kaerimichi.stop1" },
   { icon: "🔁", key: "kaerimichi.stop2" },
   { icon: "🌙", key: "kaerimichi.stop3" },
+];
+
+const AME_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "☂️", key: "ame.stop1" },
+  { icon: "🚉", key: "ame.stop2" },
+  { icon: "📱", key: "ame.stop3" },
 ];
 
 const KUSURI_STOPS: readonly { icon: string; key: UiKey }[] = [

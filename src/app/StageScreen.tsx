@@ -11,6 +11,7 @@ import konbiniJson from "@content/stages/konbini.json";
 import supermarketJson from "@content/stages/supermarket.json";
 import kusuriJson from "@content/stages/kusuri.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
+import ameJson from "@content/stages/ame.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
@@ -40,6 +41,7 @@ const STAGES: Record<string, StageFile> = {
   supermarket: supermarketJson as StageFile,
   kusuri: kusuriJson as StageFile,
   kaerimichi: kaerimichiJson as StageFile,
+  ame: ameJson as StageFile,
 };
 
 function webglOk(): boolean {

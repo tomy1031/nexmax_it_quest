@@ -20,6 +20,7 @@ import { LINE, STATION } from "@/factory/signs";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { Walkers, type WalkerSpec } from "@/three/Crowd";
+import { PlayerUmbrella, Rain, WetGround } from "@/factory/rain-parts";
 import { Town } from "@/stages/stage1/town";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect } from "@/three/layout";
@@ -61,14 +62,45 @@ const WALKERS: WalkerSpec[] = [
   { from: [48, 2.4], to: [58, 2.4], speed: 0.95, at: 0.5, casual: true },
 ];
 
-export function StreetScene() {
+/** 雨の 朝に さす 傘の 色（パステル。とうめいな ビニール傘は 白っぽく）。 */
+const UMBRELLA_COLORS = [
+  "#e8eef2",
+  "#f2a7b5",
+  "#8fc6e8",
+  "#e8eef2",
+  "#f5d36b",
+  "#9fd8b8",
+  "#e8eef2",
+  "#c9b3e6",
+  "#f0b27a",
+];
+const RAIN_WALKERS: WalkerSpec[] = WALKERS.map((w, i) => ({
+  ...w,
+  umbrella: UMBRELLA_COLORS[i % UMBRELLA_COLORS.length],
+}));
+/** 歩道と 横断歩道の 水たまり（x, z, 半径）。 */
+const PUDDLES: [number, number, number][] = [
+  [3.5, 2.3, 0.6],
+  [11.8, 1.0, 0.45],
+  [19.5, 2.4, 0.7],
+  [24.2, 1.2, 0.4],
+  [39.6, 2.6, 0.55],
+  [-4, 12.4, 0.8],
+  [31, 6, 1.1],
+];
+
+/**
+ * rain: 雨の 朝（ステージ「雨の 朝：電車が おくれる」）。空は くもり・雨つぶ・ぬれた 地面と 水たまり・
+ * 傘を さして 歩く 人。歩行者の 信号は はじめから 青で、横断歩道を そのまま わたれる（信号の 練習は ステージ1）。
+ */
+export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
   useSceneLayout({
     anchors: {
       "home-door": { pos: [0, 0, 1.3], yaw: Math.PI / 2 },
       "crosswalk-stop": { pos: [26.4, 0, 1.7] },
       across: { pos: [38.2, 0, 1.7] },
     },
-    walk: [SIDEWALK],
+    walk: rain ? [SIDEWALK, CROSSING, FAR_SIDE] : [SIDEWALK],
     shots: {
       "ped-signal": { pos: [25.2, 1.9, 2.4], look: [36.9, 2.9, 0.25], fov: 26 },
       "push-button": { pos: [26.62, 1.24, 0.58], look: [27.18, 1.14, 0.25], fov: 30 },
@@ -158,16 +190,23 @@ export function StreetScene() {
 
   return (
     <>
-      <Lights preset="day" />
-      <color attach="background" args={["#d9f0fb"]} />
-      <fog attach="fog" args={["#e8f5fb", 40, 165]} />
-      <SkyDome />
-      <Clouds />
+      <Lights preset={rain ? "rain" : "day"} />
+      <color attach="background" args={[rain ? "#cfd8e1" : "#d9f0fb"]} />
+      <fog attach="fog" args={rain ? ["#d5dce4", 28, 120] : ["#e8f5fb", 40, 165]} />
+      {rain ? <SkyDome top="#a7b4c2" bottom="#e2e7ec" /> : <SkyDome />}
+      <Clouds count={rain ? 14 : 8} y={rain ? 36 : 45} />
       <mesh geometry={ground} material={FLAT} />
       <WalkSurface size={[60, 20]} center={[20, 2]} />
 
       <Town />
-      <Walkers people={WALKERS} />
+      <Walkers people={rain ? RAIN_WALKERS : WALKERS} />
+      {rain && (
+        <>
+          <Rain />
+          <WetGround size={[90, 50]} center={[20, 4]} puddles={PUDDLES} />
+          <PlayerUmbrella />
+        </>
+      )}
 
       <CrossTraffic light={car} />
 

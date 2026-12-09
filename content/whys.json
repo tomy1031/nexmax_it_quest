@@ -198,6 +198,15 @@
       "en": "People wear a mask when they have a cold so that their coughs and sneezes do not spread the cold to others. Many people wear one in crowded places such as trains and offices.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "chien-web",
+      "title": "なぜ 遅延証明書を スマホで 見ますか？",
+      "text": "大阪メトロは、駅で 紙の 遅延証明書を 出して いません。ホームページに 出します。",
+      "more": "紙の 証明書は 2021年12月に 終わりました。朝は「7時から 9時」など、時間の はばで 出ます。",
+      "en": "Osaka Metro does not hand out paper delay certificates at stations. They are posted on its website instead. Paper certificates ended in December 2021. Each certificate covers a time band, such as 7:00 to 9:00.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }
