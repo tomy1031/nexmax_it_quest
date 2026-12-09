@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { WordEntry } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { FURIGANA } from "@/lib/furigana-index";
@@ -111,7 +111,7 @@ function QuizRound({
     }
     return (
       <div
-        className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 text-center"
+        className="mx-auto flex w-full max-w-xl flex-col items-center gap-3 pb-2 text-center"
         data-testid="word-quiz-result"
         data-mode={mode}
         data-ok={okCount}
@@ -120,10 +120,10 @@ function QuizRound({
         <img
           src={`${import.meta.env.BASE_URL}img/nexmax/${allOk ? "cheer" : "guide"}.webp`}
           alt=""
-          className="bob h-24 w-24"
+          className="bob h-20 w-20"
         />
         {weekly && (
-          <span className="rounded-full bg-[#b06d12] px-4 py-1 text-base font-extrabold text-white">
+          <span className="pill pill-amber px-4 py-1 text-base">
             🏆 <RubyText text={t("weekly.title")} />
           </span>
         )}
@@ -134,31 +134,25 @@ function QuizRound({
           <RubyText text={t(allOk ? "check.allOk" : "quiz.reviewLead")} />
         </p>
         {daily && dailyStreak > 0 && (
-          <p
-            className="bg-leaf rounded-full px-5 py-2 text-xl font-extrabold text-white"
-            data-testid="daily-streak"
-          >
+          <p className="pill pill-leaf px-5 py-2 text-xl" data-testid="daily-streak">
             <RubyText text={t("daily.streak", { n: dailyStreak })} />
           </p>
         )}
         {weekly && missed.length > 0 && (
           <p
-            className="rounded-2xl bg-[#235d6e] px-4 py-2 text-base leading-loose font-extrabold text-white"
+            className="border-teal-btn/40 bg-teal-soft text-teal-deep rounded-2xl border-2 px-4 py-2 text-base leading-loose font-extrabold"
             data-testid="weekly-retry-note"
           >
             <RubyText text={t("weekly.retry")} />
           </p>
         )}
         {missed.length > 0 && (
-          <p className="text-cocoa text-sm font-bold">
+          <p className="text-cocoa text-base font-bold">
             <RubyText text={t("wquiz.tapMissed")} />
           </p>
         )}
         {missed.length > 0 && (
-          <ul
-            className={`flex flex-wrap justify-center ${weekly ? "gap-2" : "gap-3"}`}
-            data-testid="word-quiz-missed"
-          >
+          <ul className="flex flex-wrap justify-center gap-2.5" data-testid="word-quiz-missed">
             {missed.map((id) => {
               const w = wordById(id);
               if (!w) return null;
@@ -166,25 +160,14 @@ function QuizRound({
                 <li key={id}>
                   <button
                     type="button"
-                    className={
-                      weekly
-                        ? "text-ink flex items-center gap-2 rounded-2xl border-2 border-[#e6d4b3] bg-[#fffbf0] px-3 py-1.5 hover:bg-[#f8efdc]"
-                        : "cream-box text-ink flex w-40 flex-col items-center gap-1 rounded-3xl px-3 py-3 hover:-translate-y-0.5"
-                    }
+                    className="btn btn-teal min-h-14 min-w-36 gap-2 py-1 pr-5 pl-1.5 text-[22px] break-keep"
                     onClick={() => setOpenMissed(id)}
                     data-testid={`word-quiz-missed-${id}`}
                   >
-                    <WordPicture word={w} size={weekly ? "sm" : "md"} />
-                    <span
-                      className={`leading-loose font-extrabold ${weekly ? "text-xl" : "text-2xl"}`}
-                    >
+                    <WordPicture word={w} size="sm" />
+                    <span className="leading-[1.9] font-extrabold break-keep">
                       <RubyText text={w.word} />
                     </span>
-                    {!weekly && (
-                      <span lang="en" className="text-cocoa text-sm font-bold">
-                        {w.en}
-                      </span>
-                    )}
                   </button>
                 </li>
               );
@@ -195,7 +178,7 @@ function QuizRound({
           {mode === "book" && (
             <button
               type="button"
-              className="btn btn-primary min-w-40 py-3 text-xl"
+              className="btn btn-primary min-h-14 min-w-40 py-2 text-xl"
               onClick={onAgain}
               data-testid="word-quiz-again"
             >
@@ -204,7 +187,7 @@ function QuizRound({
           )}
           <button
             type="button"
-            className="btn btn-sub min-w-40 py-3 text-xl"
+            className="btn btn-sub min-h-14 min-w-40 py-2 text-xl"
             onClick={onClose}
             data-testid="word-quiz-close"
           >
@@ -257,22 +240,23 @@ function QuizRound({
       data-answer={q.id}
     >
       <div className="flex items-center justify-between gap-2">
-        <span
-          className={`rounded-full px-3 py-1 text-sm font-extrabold text-white shadow-xs ${weekly ? "bg-[#b06d12]" : "bg-[#1f9b6c]"}`}
-        >
+        <span className={`pill px-3.5 py-1 text-base ${weekly ? "pill-amber" : "pill-teal"}`}>
           {weekly && "🏆 "}
           <RubyText text={t(daily ? "daily.title" : weekly ? "weekly.title" : "wquiz.title")} />
         </span>
         {streak >= 2 && (
           <span
-            className="pop rounded-full bg-[#b06d12] px-3 py-1 text-sm font-extrabold text-white"
+            className="pill pill-amber pop px-3.5 py-1 text-base"
             data-testid="word-quiz-streak"
           >
             🔥 <RubyText text={t("quiz.streak", { n: streak })} />
           </span>
         )}
-        <span className="text-cocoa text-sm font-extrabold" data-testid="word-quiz-count">
-          {t("check.count", { n: index + 1, total })}
+        <span className="text-cocoa flex items-center gap-1.5 text-lg font-extrabold">
+          <RubyText text={t("check.countLabel")} />
+          <span className="tabular-nums" data-testid="word-quiz-count">
+            {t("check.count", { n: index + 1, total })}
+          </span>
         </span>
       </div>
 
@@ -282,10 +266,10 @@ function QuizRound({
             <ListenPrompt word={word} ask="wlisten.askPicture" reveal={answered} />
           ) : (
             <>
-              <p className="text-center text-lg font-extrabold">
+              <p className="text-center text-xl font-extrabold">
                 <RubyText text={t("quiz.askPicture")} />
               </p>
-              <p className="text-center text-5xl leading-[1.8] font-extrabold">
+              <p className="text-center text-5xl leading-[1.8] font-extrabold break-keep">
                 <RubyText text={word?.word ?? ""} />
               </p>
             </>
@@ -294,19 +278,20 @@ function QuizRound({
             {q.options.map((id) => {
               const w = wordById(id);
               const state = stateOf(id);
+              // 答えたあと: 正しい 絵は みどりの ふち＋✓、まちがえて 選んだ 絵は コーラルの ふち＋×（色だけに たよらない）
               const ring =
                 state === "answer"
-                  ? "border-[#1f9b6c] ring-4 ring-[#1f9b6c]"
+                  ? "border-leaf-btn ring-4 ring-leaf-btn/35 shadow-[0_3px_0_var(--color-leaf-deep)]"
                   : state === "wrong"
-                    ? "border-[#d94f61] ring-4 ring-[#d94f61]"
+                    ? "border-coral-btn ring-4 ring-coral-btn/35 shadow-[0_3px_0_var(--color-coral-deep)]"
                     : state === "rest"
-                      ? "border-[#e6d4b3] opacity-60"
-                      : "border-[#e6d4b3] hover:-translate-y-0.5 hover:shadow-md";
+                      ? "border-line opacity-55 shadow-[0_3px_0_var(--color-line-2)]"
+                      : "border-line shadow-[0_3px_0_var(--color-line-2)] hover:-translate-y-0.5 hover:shadow-[0_5px_0_var(--color-line-2)]";
               return (
                 <button
                   key={id}
                   type="button"
-                  className={`relative overflow-hidden rounded-2xl border-4 bg-white transition ${ring}`}
+                  className={`bg-paper relative overflow-hidden rounded-[20px] border-4 transition ${ring}`}
                   onClick={() => choose(id)}
                   aria-disabled={answered}
                   data-testid={`word-quiz-option-${id}`}
@@ -320,12 +305,12 @@ function QuizRound({
                     />
                   )}
                   {state === "answer" && (
-                    <span className="absolute top-1 right-1 grid h-9 w-9 place-items-center rounded-full bg-[#1f9b6c] text-white">
+                    <span className="stamp bg-leaf-btn absolute top-1.5 right-1.5 grid h-10 w-10 place-items-center rounded-full border-2 border-white text-white shadow-[0_2px_0_var(--color-leaf-deep)]">
                       <IconCheck className="h-6 w-6" />
                     </span>
                   )}
                   {state === "wrong" && (
-                    <span className="absolute top-1 right-1 grid h-9 w-9 place-items-center rounded-full bg-[#d94f61] text-white">
+                    <span className="stamp bg-coral-btn absolute top-1.5 right-1.5 grid h-10 w-10 place-items-center rounded-full border-2 border-white text-white shadow-[0_2px_0_var(--color-coral-deep)]">
                       <IconClose className="h-5 w-5" />
                     </span>
                   )}
@@ -340,12 +325,12 @@ function QuizRound({
             <ListenPrompt word={word} ask="wlisten.askWord" reveal={answered} />
           ) : (
             <>
-              <p className="text-center text-lg font-extrabold">
+              <p className="text-center text-xl font-extrabold">
                 <RubyText text={t("check.ask")} />
               </p>
-              <div className="cream-box flex items-center gap-4 rounded-3xl px-4 py-3">
+              <div className="cream-box flex items-center gap-4 rounded-3xl px-4 py-2.5">
                 {word && <WordPicture word={word} size="md" />}
-                <p className="text-xl leading-loose font-extrabold">
+                <p className="text-[22px] leading-[1.9] font-extrabold">
                   <RubyText text={word?.easy ?? ""} />
                 </p>
               </div>
@@ -355,29 +340,22 @@ function QuizRound({
             {q.options.map((id) => {
               const w = wordById(id);
               const state = stateOf(id);
-              const color =
-                state === "answer"
-                  ? "border-[#18825a] bg-[#1f9b6c] text-white shadow-[0_4px_0_#136848]"
-                  : state === "wrong"
-                    ? "border-[#b83a4b] bg-[#d94f61] text-white shadow-[0_4px_0_#9c2f3e]"
-                    : state === "rest"
-                      ? "btn-ghost opacity-80"
-                      : "btn-ghost";
+              const color = optionColor(state);
               return (
                 <button
                   key={id}
                   type="button"
-                  className={`btn ${color} justify-between py-1.5 text-2xl`}
+                  className={`btn ${color} min-h-14 justify-between py-0.5 text-2xl`}
                   onClick={() => choose(id)}
                   aria-disabled={answered}
                   data-testid={`word-quiz-option-${id}`}
                   data-state={state}
                 >
-                  <span className="flex-1 text-center leading-loose">
+                  <span className="flex-1 text-center leading-[1.8] break-keep">
                     <RubyText text={w?.word ?? id} />
                   </span>
-                  {state === "answer" && <IconCheck className="h-7 w-7 shrink-0" />}
-                  {state === "wrong" && <IconClose className="h-6 w-6 shrink-0" />}
+                  {state === "answer" && <IconCheck className="stamp h-7 w-7 shrink-0" />}
+                  {state === "wrong" && <IconClose className="stamp h-6 w-6 shrink-0" />}
                 </button>
               );
             })}
@@ -386,36 +364,73 @@ function QuizRound({
       )}
 
       {answered && (
-        <div
-          className={`pop flex items-center gap-3 rounded-[22px] border-4 px-4 py-2 ${ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
-          data-testid="word-quiz-verdict"
-          data-ok={ok}
+        <Verdict
+          ok={ok}
+          detail={ok ? t("check.okNext") : t("quiz.wrongNext", { word: word?.word ?? "" })}
+          testid="word-quiz-verdict"
+          next={
+            <button
+              type="button"
+              className="btn btn-primary min-h-14 min-w-44 px-8 text-xl"
+              onClick={next}
+              data-testid="word-quiz-next"
+            >
+              <RubyText text={t("hud.next")} /> <span className="next-nudge">▶</span>
+            </button>
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+/** 選ぶ ボタンの 色（答える 前は ココア。答えた あとは 正しい 物が みどり、まちがえて 選んだ 物が コーラル）。 */
+function optionColor(state: string): string {
+  if (state === "answer") return "btn-primary";
+  if (state === "wrong") return "btn-coral";
+  if (state === "rest") return "btn-ghost opacity-70";
+  return "btn-ghost";
+}
+
+/**
+ * 正解・不正解の 判定（ことば チェック・ことば テスト・今日の ことば・今週の テストで 同じ 物）。
+ * いちばん 強く 見せる: みどり／コーラルの 地に 白い 字の 大きい 札（✓・× は stamp で ぽんと 出る）。
+ * そのすぐ下に 正しい 答え（または ★が ついた こと）を 1つ、その下に つぎの 行動の ボタンを 1つ。
+ */
+export function Verdict({
+  ok,
+  detail,
+  testid,
+  next,
+}: {
+  ok: boolean;
+  detail: string;
+  testid: string;
+  next: ReactNode;
+}) {
+  return (
+    <div
+      className={`pop bg-paper flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[24px] border-[3px] px-4 py-3 ${ok ? "border-leaf-btn" : "border-coral-btn"}`}
+      data-testid={testid}
+      data-ok={ok}
+    >
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <span
+          className={`flex items-center gap-2.5 rounded-full border-2 py-1 pr-6 pl-1.5 text-[26px] font-extrabold text-white ${ok ? "border-leaf-deep bg-leaf-btn shadow-[0_3px_0_var(--color-leaf-deep)]" : "border-coral-deep bg-coral-btn shadow-[0_3px_0_var(--color-coral-deep)]"}`}
         >
           <span
-            className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-white ${ok ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
+            className={`stamp grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white ${ok ? "text-leaf-btn" : "text-coral-btn"}`}
+            aria-hidden
           >
             {ok ? <IconCheck className="h-7 w-7" /> : <IconClose className="h-6 w-6" />}
           </span>
-          <span className="flex flex-1 flex-col">
-            <span className="text-lg font-extrabold">
-              <RubyText text={t(ok ? "hud.correct" : "hud.wrong")} />
-            </span>
-            <span className="text-base leading-loose font-bold">
-              <RubyText
-                text={ok ? t("check.okNext") : t("quiz.wrongNext", { word: word?.word ?? "" })}
-              />
-            </span>
-          </span>
-          <button
-            type="button"
-            className="btn btn-primary min-w-32 py-2 text-xl"
-            onClick={next}
-            data-testid="word-quiz-next"
-          >
-            <RubyText text={t("hud.next")} /> ▶
-          </button>
-        </div>
-      )}
+          <RubyText text={t(ok ? "hud.correct" : "hud.wrong")} />
+        </span>
+        <p className="text-ink text-xl leading-[1.9] font-extrabold">
+          <RubyText text={detail} />
+        </p>
+      </div>
+      {next}
     </div>
   );
 }

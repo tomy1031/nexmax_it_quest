@@ -9,6 +9,7 @@ import { playActions, usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import { WordPicture } from "@/ui/hud/WordCard";
 import { IconCheck, IconClose } from "@/ui/icons";
+import { Verdict } from "@/ui/hud/WordQuiz";
 
 /**
  * 場面の 終わりの「ことば チェック」（docs/design/04_ことばと読む補助.md §5）。
@@ -23,7 +24,7 @@ export function WordCheck() {
   const sectionId = usePlay((s) => s.sectionId);
   if (!ids || ids.length === 0) return null;
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-4">
+    <div className="scrim fade-in pointer-events-auto absolute inset-0 grid place-items-center p-4">
       <CheckCard key={`${sectionId}:${ids.join(",")}`} ids={ids} />
     </div>
   );
@@ -58,7 +59,7 @@ function CheckCard({ ids }: { ids: string[] }) {
         </p>
         <button
           type="button"
-          className="btn btn-primary min-w-48 py-3 text-xl"
+          className="btn btn-primary min-h-14 min-w-48 py-3 text-xl"
           onClick={() => playActions.closeWords()}
           data-testid="word-check-done"
         >
@@ -98,19 +99,22 @@ function CheckCard({ ids }: { ids: string[] }) {
       data-testid="word-check"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white shadow-xs">
+        <span className="pill pill-teal px-3.5 py-1 text-base">
           <RubyText text={t("check.title")} />
         </span>
-        <span className="text-cocoa text-sm font-extrabold" data-testid="word-check-count">
-          {t("check.count", { n: index + 1, total })}
+        <span className="text-cocoa flex items-center gap-1.5 text-lg font-extrabold">
+          <RubyText text={t("check.countLabel")} />
+          <span className="tabular-nums" data-testid="word-check-count">
+            {t("check.count", { n: index + 1, total })}
+          </span>
         </span>
       </div>
-      <p className="text-center text-lg font-extrabold">
+      <p className="text-center text-xl font-extrabold">
         <RubyText text={t("check.ask")} />
       </p>
       <div className="cream-box flex items-center gap-4 rounded-3xl px-4 py-3">
         {word && <WordPicture word={word} size="md" />}
-        <p className="text-xl leading-loose font-extrabold" data-testid="word-check-easy">
+        <p className="text-[22px] leading-loose font-extrabold" data-testid="word-check-easy">
           <RubyText text={word?.easy ?? ""} />
         </p>
       </div>
@@ -123,63 +127,47 @@ function CheckCard({ ids }: { ids: string[] }) {
           const color = !answered
             ? "btn-ghost"
             : isAnswer
-              ? "border-[#18825a] bg-[#1f9b6c] text-white shadow-[0_4px_0_#136848]"
+              ? "btn-primary"
               : isPicked
-                ? "border-[#b83a4b] bg-[#d94f61] text-white shadow-[0_4px_0_#9c2f3e]"
-                : "btn-ghost opacity-80";
+                ? "btn-coral"
+                : "btn-ghost opacity-70";
           return (
             <button
               key={id}
               type="button"
-              className={`btn ${color} justify-between py-1.5 text-2xl`}
+              className={`btn ${color} min-h-14 justify-between py-0.5 text-2xl`}
               onClick={() => choose(id)}
               aria-disabled={answered}
               data-testid={`word-check-option-${id}`}
               data-state={answered ? (isAnswer ? "answer" : isPicked ? "wrong" : "") : ""}
             >
-              <span className="flex-1 text-center leading-loose">
+              <span className="flex-1 text-center leading-[1.8] break-keep">
                 <RubyText text={w?.word ?? id} />
               </span>
-              {answered && isAnswer && <IconCheck className="h-7 w-7 shrink-0" />}
-              {answered && isPicked && !isAnswer && <IconClose className="h-6 w-6 shrink-0" />}
+              {answered && isAnswer && <IconCheck className="stamp h-7 w-7 shrink-0" />}
+              {answered && isPicked && !isAnswer && (
+                <IconClose className="stamp h-6 w-6 shrink-0" />
+              )}
             </button>
           );
         })}
       </div>
       {answered && (
-        <div
-          className={`pop flex items-center gap-3 rounded-[22px] border-4 px-4 py-2 ${ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
-          data-testid="word-check-verdict"
-          data-ok={ok}
-        >
-          <span
-            className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-white ${ok ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
-          >
-            {ok ? <IconCheck className="h-7 w-7" /> : <IconClose className="h-6 w-6" />}
-          </span>
-          <span className="flex flex-col">
-            <span className="text-lg font-extrabold">
-              <RubyText text={t(ok ? "hud.correct" : "hud.wrong")} />
-            </span>
-            <span className="text-base leading-loose font-bold">
-              <RubyText
-                text={ok ? t("check.okNext") : t("check.wrongNext", { word: word?.word ?? "" })}
-              />
-            </span>
-          </span>
-        </div>
-      )}
-      {answered && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            className="btn btn-primary min-w-40 py-2 text-xl"
-            onClick={next}
-            data-testid="word-check-next"
-          >
-            <RubyText text={t("hud.next")} /> ▶
-          </button>
-        </div>
+        <Verdict
+          ok={ok}
+          detail={ok ? t("check.okNext") : t("check.wrongNext", { word: word?.word ?? "" })}
+          testid="word-check-verdict"
+          next={
+            <button
+              type="button"
+              className="btn btn-primary min-h-14 min-w-44 px-8 text-xl"
+              onClick={next}
+              data-testid="word-check-next"
+            >
+              <RubyText text={t("hud.next")} /> <span className="next-nudge">▶</span>
+            </button>
+          }
+        />
       )}
     </div>
   );

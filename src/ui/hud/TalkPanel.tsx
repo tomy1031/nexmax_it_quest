@@ -487,28 +487,31 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const canDeep = Boolean(d) && liveAvailable(useSettings.getState().geminiKey);
   const retryText = deep ? d?.retry : step?.retry;
 
+  // 言えなかった あとの マイクは「もう一度 話す」
+  const again = phase === "listen" && (result === "retry" || result === "unclear");
+
   return (
     <div
       className="pointer-events-auto absolute right-0 bottom-0 left-0 z-20 flex justify-center p-3 sm:p-5"
       data-testid="talk-panel"
     >
-      <div className="glass pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
+      <div className="glass-light pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
         {/* 相手 */}
         <div className="flex items-start gap-3">
           {face ? (
             <img
               src={face}
               alt=""
-              className="h-16 w-16 shrink-0 rounded-2xl border-2 border-[#e6d4b3] bg-[#f8efdc] object-cover"
+              className="border-line bg-paper-2 h-16 w-16 shrink-0 rounded-2xl border-2 object-cover"
             />
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
-              <span className="inline-flex items-center rounded-full bg-[#d66838] px-3 py-0.5 text-white">
+              <span className="pill pill-amber text-sm">
                 <RubyText text={t(`speaker.${talk.partner}` as UiKey)} />
               </span>
               {speaking && (
-                <span className="animate-pulse text-[#157a4e]">
+                <span className="text-leaf-deep animate-pulse motion-reduce:animate-none">
                   <RubyText text={t("talk.partnerSpeaking")} />
                 </span>
               )}
@@ -519,8 +522,8 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                   key={`${partnerLines.length}-${i}`}
                   className={
                     i === partnerLines.length - 1
-                      ? "text-ink text-xl leading-[2.3] font-extrabold sm:text-2xl"
-                      : "text-cocoa text-base leading-[2.1] font-bold"
+                      ? "text-ink text-xl leading-[2.2] font-extrabold break-keep sm:text-2xl"
+                      : "text-cocoa text-base leading-[2.1] font-bold break-keep"
                   }
                 >
                   <RubyText text={line} />
@@ -532,9 +535,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
 
         {/* すること（見本なし） */}
         {status === "live" && deep && d && (
-          <div className="cream-box rounded-2xl p-3.5" data-testid="talk-deep">
+          <div className="cream-box rounded-[20px] p-4" data-testid="talk-deep">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="inline-flex items-center gap-2 rounded-full bg-[#b8452c] px-3 py-0.5 text-sm font-extrabold text-white">
+              <p className="pill pill-coral text-sm">
                 <span aria-hidden>🔥</span>
                 <RubyText text={t("talk.deepBadge")} />
                 <span data-testid="talk-deep-round">
@@ -556,7 +559,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 {d.points.map((pt) => (
                   <span
                     key={pt}
-                    className="rounded-full border-2 border-[#e6d4b3] bg-white px-3 py-0.5 text-base font-bold"
+                    className="bg-paper border-line rounded-full border-2 px-3 py-0.5 text-base font-bold"
                   >
                     <RubyText text={pt} />
                   </span>
@@ -568,14 +571,14 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
 
         {/* すること */}
         {status === "live" && !deep && step && (
-          <div className="cream-box rounded-2xl p-3.5">
+          <div className="cream-box rounded-[20px] px-4 py-3">
             {step.kind === "repeat" ? (
               <>
-                <p className="mb-1 inline-flex rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
+                <p className="pill pill-amber mb-1 text-sm">
                   <RubyText text={t("talk.say")} />
                 </p>
                 <p
-                  className="text-ink text-2xl leading-[2.3] font-extrabold"
+                  className="text-ink text-2xl leading-[2.2] font-extrabold break-keep sm:text-[1.75rem]"
                   data-testid="talk-line"
                   data-own={own ? "true" : "false"}
                 >
@@ -589,7 +592,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
               </>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
-                <p className="inline-flex items-center gap-2 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
+                <p className="pill pill-amber text-sm">
                   <RubyText text={t("talk.answer")} />
                   <span>
                     {stepIndex + 1 - talk.steps.filter((s) => s.kind === "repeat").length}/
@@ -598,14 +601,14 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 </p>
                 <button
                   type="button"
-                  className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+                  className="btn btn-amber min-h-11 px-4 py-1 text-base"
                   onClick={() => setHint((h) => !h)}
                   data-testid="talk-hint"
                 >
                   <RubyText text={t("talk.hint")} />
                 </button>
                 {hint && (
-                  <p className="text-ink w-full text-lg font-bold">
+                  <p className="bg-amber-soft text-amber-deep fade-in w-full rounded-2xl px-3 py-1.5 text-lg leading-[2] font-bold break-keep">
                     <RubyText text={`${t("talk.hintLead")} ${fill(step.hint, vars)}`} />
                   </p>
                 )}
@@ -616,27 +619,42 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
 
         {/* 聞きとった ことば・見かた */}
         {status === "live" && (heard || result) && (
-          <div className="flex flex-col gap-1" data-testid="talk-heard">
+          <div className="flex flex-col gap-1.5" data-testid="talk-heard">
             {heard && (
-              <p className="text-ink text-lg font-bold">
-                <span className="mr-2 inline-flex rounded-full bg-[#6e5648] px-2.5 py-0.5 text-xs font-extrabold text-white">
+              <p className="text-ink text-lg leading-[2] font-bold">
+                <span className="pill pill-cocoa mr-2 text-sm">
                   <RubyText text={t("talk.heard")} />
                 </span>
                 <RubyText text={heard} />
               </p>
             )}
             {result === "ok" && phase !== "judging" && (
-              <p className="text-lg font-extrabold text-[#157a4e]" data-testid="talk-ok">
+              <p
+                className="fade-in text-leaf-deep flex items-center gap-2 text-lg font-extrabold"
+                data-testid="talk-ok"
+              >
+                <span
+                  aria-hidden
+                  className="bg-leaf-btn stamp grid h-7 w-7 place-items-center rounded-full text-base text-white"
+                >
+                  ✓
+                </span>
                 <RubyText text={t("talk.ok")} />
               </p>
             )}
             {result === "retry" && retryText && (
-              <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="talk-retry">
+              <p
+                className="fade-in text-amber-deep text-lg leading-[2] font-extrabold"
+                data-testid="talk-retry"
+              >
                 <RubyText text={fill(retryText, vars)} />
               </p>
             )}
             {result === "unclear" && (
-              <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="talk-retry">
+              <p
+                className="fade-in text-amber-deep text-lg leading-[2] font-extrabold"
+                data-testid="talk-retry"
+              >
                 <RubyText text={t("talk.unclear")} />
               </p>
             )}
@@ -649,7 +667,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
             <>
               {fellBack && (
                 <p
-                  className="w-full text-base font-extrabold text-[#b45a0c]"
+                  className="text-amber-deep w-full text-base font-extrabold"
                   data-testid="talk-fallback"
                 >
                   <RubyText text={t("talk.deepFallback")} />
@@ -657,7 +675,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
               )}
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-sky min-h-16 px-7 text-[22px]"
                 onClick={() => void connect(deep && canDeep)}
                 data-testid="talk-start"
               >
@@ -668,20 +686,20 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
               {canDeep && !deep && !fellBack && (
                 <button
                   type="button"
-                  className="btn min-h-11 border-2 border-[#8f3320] bg-[linear-gradient(180deg,#d9643f,#b8452c)] px-4 text-white shadow-[0_3px_0_#7a2a1a]"
+                  className="btn btn-amber min-h-12 px-5 text-base"
                   onClick={() => void connect(true)}
                   data-testid="talk-deep-start"
                 >
                   <span aria-hidden>🔥</span> <RubyText text={t("talk.deepStart")} />
                 </button>
               )}
-              <span className="text-cocoa text-sm font-bold">
+              <span className="text-cocoa min-w-0 flex-1 basis-60 text-sm leading-[1.9] font-bold">
                 <RubyText text={canDeep && !fellBack ? t("talk.deepHelp") : t("talk.startHelp")} />
               </span>
             </>
           )}
           {status === "connecting" && (
-            <p className="text-cocoa animate-pulse font-extrabold">
+            <p className="text-cocoa animate-pulse text-lg font-extrabold motion-reduce:animate-none">
               <RubyText text={t("talk.connecting")} />
             </p>
           )}
@@ -689,52 +707,62 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
             <>
               <button
                 type="button"
-                className={`flex min-h-16 min-w-44 items-center justify-center gap-2 rounded-full border-2 px-6 text-xl font-extrabold text-white shadow-lg ${
-                  phase === "talking"
-                    ? "animate-pulse border-[#a83245] bg-[#d94f61] shadow-[0_4px_0_#8f2838]"
-                    : phase === "judging"
-                      ? "border-[#48362c] bg-[#6e5648]"
-                      : "border-[#18825a] bg-[linear-gradient(180deg,#32bd86,#1f9b6c)] shadow-[0_4px_0_#136848]"
+                className={`btn min-h-16 min-w-52 rounded-full px-7 text-[22px] ${
+                  phase === "talking" ? "btn-teal" : phase === "judging" ? "btn-sub" : "btn-sky"
                 }`}
                 disabled={phase === "judging" || choosingNow}
                 onClick={() => (phase === "talking" ? talkEnd() : talkStart())}
                 data-testid="talk-mic"
               >
                 <MicIcon />
-                <RubyText
-                  text={
-                    phase === "talking"
-                      ? t("talk.talking")
-                      : phase === "judging"
+                {phase === "talking" ? (
+                  <span className="animate-[pulse_1.6s_ease-in-out_infinite] motion-reduce:animate-none">
+                    <RubyText text={t("talk.listeningNow")} />
+                  </span>
+                ) : (
+                  <RubyText
+                    text={
+                      phase === "judging"
                         ? t("talk.judging")
-                        : t("talk.mic")
-                  }
-                />
+                        : again
+                          ? t("talk.sayAgain")
+                          : t("talk.mic")
+                    }
+                  />
+                )}
               </button>
-              <span className="text-cocoa max-w-md text-sm font-bold">
-                <RubyText text={t("talk.micHelp")} />
+              <span className="pill pill-cocoa text-sm">
+                <RubyText text={phase === "talking" ? t("talk.pressEnd") : t("talk.spaceHint")} />
               </span>
             </>
           )}
           {status === "error" && errKey && (
             <div className="flex w-full flex-col gap-2" data-testid="talk-error">
-              <p className="text-lg font-extrabold text-[#c43a4b]">
+              <p className="text-coral-deep text-lg leading-[1.9] font-extrabold">
                 <RubyText text={t(errKey)} />
               </p>
               <div className="flex flex-wrap gap-2">
                 {(err === "noKey" || err === "key") && (
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary min-h-[52px]"
                     onClick={() => setSettingsOpen(true)}
                   >
                     <RubyText text={t("talk.openSettings")} />
                   </button>
                 )}
-                <button type="button" className="btn btn-primary" onClick={() => void connect()}>
+                <button
+                  type="button"
+                  className={`btn min-h-[52px] ${err === "noKey" || err === "key" ? "btn-teal" : "btn-primary"}`}
+                  onClick={() => void connect()}
+                >
                   <RubyText text={t("talk.retry")} />
                 </button>
-                <button type="button" className="btn btn-ghost" onClick={() => navigate("/stages")}>
+                <button
+                  type="button"
+                  className="btn btn-sub min-h-[52px]"
+                  onClick={() => navigate("/stages")}
+                >
                   <RubyText text={t("talk.leave")} />
                 </button>
               </div>
@@ -742,12 +770,16 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
           )}
           {status === "done" && (
             <>
-              <p className="font-extrabold text-[#157a4e]" data-testid="talk-done">
+              <span className="pill pill-leaf stamp px-4 py-1 text-base">
+                <span aria-hidden>✓</span>
+                <RubyText text={t("talk.complete")} />
+              </span>
+              <p className="text-leaf-deep text-lg font-extrabold" data-testid="talk-done">
                 <RubyText text={deep ? t("talk.deepDone") : t("talk.done")} />
               </p>
               <button
                 type="button"
-                className="btn btn-primary ml-auto"
+                className="btn btn-primary ml-auto min-h-14 px-7 text-lg"
                 // 相手が まだ 話している 間は 待つ（とちゅうで 声を 切らない）
                 disabled={speaking}
                 onClick={() => {
@@ -756,7 +788,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 }}
                 data-testid="talk-next"
               >
-                <RubyText text={t("talk.next")} /> ▶
+                <RubyText text={t("talk.next")} /> <span className="next-nudge">▶</span>
               </button>
             </>
           )}

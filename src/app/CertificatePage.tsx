@@ -5,7 +5,7 @@ import { Certificate } from "@/ui/Certificate";
 export default function CertificatePage({ stageId }: { stageId: string }) {
   const [, navigate] = useLocation();
   return (
-    <main className="bg-pastel-page grid h-full place-items-center overflow-y-auto p-4">
+    <main className="bg-pastel-page soft-scroll grid h-full place-items-center overflow-y-auto p-3">
       <Certificate stageId={stageId} onClose={() => navigate("/stages")} />
     </main>
   );

@@ -21,9 +21,9 @@ type Phase = "write" | "checking" | "checked" | "passed";
 
 const MARK: Record<DengonStatus, string> = { ok: "○", partial: "△", missing: "✕" };
 const MARK_COLOR: Record<DengonStatus, string> = {
-  ok: "text-[#1f7a4d]",
-  partial: "text-[#8a5a00]",
-  missing: "text-[#b03a2e]",
+  ok: "bg-leaf-btn",
+  partial: "bg-amber-btn",
+  missing: "bg-coral-btn",
 };
 
 /**
@@ -66,40 +66,42 @@ export function DengonPanel({ memoId, onDone }: { memoId: string; onDone: () => 
 
   return (
     <div
-      className="pop flex h-[min(96vh,700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className="glass-light pop text-ink flex h-[min(96vh,700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[28px]"
       data-testid="dengon"
       data-phase={phase}
     >
-      <header className="flex items-center gap-3 bg-[#1d3557] px-4 py-2 text-white sm:pr-36">
+      <header className="bg-teal-btn border-teal-deep flex items-center gap-3 border-b-2 px-5 py-2.5 text-white sm:pr-36">
         <span aria-hidden className="text-2xl">
           ☎️
         </span>
-        <span className="text-lg font-extrabold">
+        <span className="text-xl font-extrabold">
           <RubyText text={memo.title} />
         </span>
-        <span className="font-bold">
+        <span className="text-base font-bold">
           <RubyText text={memo.ask} />
         </span>
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         {/* 左: 電話で 聞いた こと と、山田さんの だめな メモ */}
-        <aside className="flex min-h-0 flex-col gap-2 overflow-y-auto border-r border-[#d0d7de] bg-[#f6f8fa] p-3">
+        <aside className="soft-scroll bg-paper-2 border-line flex min-h-0 flex-col gap-3 overflow-y-auto border-r-2 p-4">
           <section
-            className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
+            className="bg-paper border-line shrink-0 overflow-hidden rounded-[20px] border-2"
             data-testid="dengon-call"
           >
-            <p className="flex items-center gap-2 bg-[#2f5d50] px-3 py-1 font-extrabold text-white">
-              <span aria-hidden>📞</span>
-              <RubyText text={t("denwa.callLog")} />
+            <p className="border-line flex items-center gap-2 border-b px-3.5 py-2">
+              <span className="pill pill-teal text-sm">
+                <span aria-hidden>📞</span>
+                <RubyText text={t("denwa.callLog")} />
+              </span>
             </p>
-            <ol className="flex flex-col gap-1.5 px-3 py-2">
+            <ol className="flex flex-col gap-2 px-3.5 py-3">
               {memo.call.map((line, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="shrink-0 rounded-full bg-[#2f5d50] px-2 py-0.5 text-xs font-extrabold text-white">
+                  <span className="pill pill-cocoa mt-1.5 shrink-0 text-sm">
                     <RubyText text={t("speaker.yamamoto")} />
                   </span>
-                  <span className="rounded-2xl rounded-tl-sm bg-[#e6f2ec] px-3 py-0.5 text-lg leading-[2] font-bold">
+                  <span className="bg-paper-3 border-line rounded-2xl rounded-tl-sm border px-3 py-0.5 text-lg leading-[2] font-bold">
                     <GlossText text={line} />
                   </span>
                 </li>
@@ -108,61 +110,67 @@ export function DengonPanel({ memoId, onDone }: { memoId: string; onDone: () => 
           </section>
 
           <section
-            className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
+            className="bg-paper border-line shrink-0 overflow-hidden rounded-[20px] border-2"
             data-testid="dengon-draft"
           >
-            <p className="flex items-center gap-2 border-b border-[#d0d7de] bg-[#fff4e5] px-3 py-1 font-extrabold">
+            <p className="bg-amber-soft text-amber-deep border-line flex items-center gap-2 border-b px-3.5 py-2 font-extrabold">
               <span aria-hidden>📝</span>
               <RubyText text={t("denwa.draftOf", { who: memo.draft.who })} />
             </p>
-            <p className="px-3 py-2 text-xl leading-[2] font-bold">
+            <p className="px-3.5 py-2 text-xl leading-[2] font-bold">
               <GlossText text={memo.draft.text} />
             </p>
-            <p className="border-t border-[#eaeef2] px-3 py-1 text-sm font-extrabold text-[#b03a2e]">
+            <p className="text-coral-deep border-line border-t px-3.5 py-2 text-base leading-[1.9] font-extrabold">
               <RubyText text={memo.draft.note} />
             </p>
           </section>
         </aside>
 
-        {/* 右: ピンクの 伝言メモの 紙 */}
-        <section className="flex min-h-0 flex-col items-center overflow-y-auto bg-[#eef1f4] px-4 py-3">
+        {/* 右: 伝言メモの 紙 */}
+        <section className="soft-scroll bg-paper-3 flex min-h-0 flex-col items-center overflow-y-auto px-5 py-4">
           <div
-            className="w-full max-w-xl rotate-[-0.6deg] rounded-md border-t-[14px] border-[#e8889a] bg-[#fff3f5] px-5 py-3 shadow-lg"
+            className="bg-paper border-line border-t-coral-btn w-full max-w-xl rotate-[-0.6deg] rounded-[18px] border-2 border-t-[12px] px-5 py-3 shadow-[0_8px_20px_rgb(var(--shadow-rgb)/0.16)]"
             data-testid="dengon-paper"
           >
-            <div className="flex items-baseline justify-between border-b-2 border-[#e8a7b3] pb-1">
-              <span className="text-2xl font-extrabold text-[#a33a52]">
+            <div className="border-line-2 flex items-baseline justify-between border-b-2 pb-1">
+              <span className="text-coral-deep text-2xl font-extrabold">
                 <RubyText text={memo.title} />
               </span>
               <span className="text-lg font-extrabold">
                 <RubyText text={t("denwa.memoTo", { who: memo.to })} />
               </span>
             </div>
-            <dl className="grid grid-cols-[auto_1fr_auto_1fr] gap-x-2 py-1 text-sm font-bold text-[#57606a]">
+            <dl className="text-cocoa grid grid-cols-[auto_1fr_auto_1fr] gap-x-2 py-1 text-sm font-bold">
               <dt>
                 <RubyText text={t("denwa.memoAt")} />
               </dt>
-              <dd className="text-[#1f2328]">{memo.time}</dd>
+              <dd className="text-ink">{memo.time}</dd>
               <dt>
                 <RubyText text={t("denwa.memoTaken")} />
               </dt>
-              <dd className="text-[#1f2328]" data-testid="dengon-taken">
+              <dd className="text-ink" data-testid="dengon-taken">
                 <RubyText text={name} />
               </dd>
             </dl>
-            {memo.fields.map((f) => {
+            {memo.fields.map((f, n) => {
               const status = shown ? result?.items[f.id] : undefined;
               return (
                 <div
                   key={f.id}
-                  className="flex items-start gap-2 border-b border-dashed border-[#e8a7b3] py-1"
+                  className="border-line flex items-start gap-2.5 border-b border-dashed py-2 last:border-b-0"
                 >
-                  <span className="w-[7.5rem] shrink-0 pt-1.5 font-extrabold text-[#a33a52]">
+                  <span
+                    aria-hidden
+                    className="bg-teal-btn mt-2.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white"
+                  >
+                    {n + 1}
+                  </span>
+                  <span className="w-[6.5rem] shrink-0 pt-2 font-extrabold">
                     <GlossText text={f.label} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <input
-                      className="input w-full !bg-white !py-1"
+                      className={`input min-h-[52px] w-full ${status && status !== "ok" ? "!border-coral-btn" : ""}`}
                       maxLength={DENGON_FIELD_MAX}
                       value={texts[f.id]}
                       disabled={phase === "passed"}
@@ -170,20 +178,37 @@ export function DengonPanel({ memoId, onDone }: { memoId: string; onDone: () => 
                       onChange={(e) => edit(f.id, e.target.value)}
                       data-testid={`dengon-input-${f.id}`}
                     />
-                    <span className="text-sm leading-[1.9] font-bold text-[#57606a]">
-                      <RubyText text={t("mail.frame")} />
-                      {"："}
-                      <RubyText text={f.frame} />
-                    </span>
+                    {fix && fix.id === f.id ? (
+                      <span
+                        className="fade-in text-coral-deep text-base leading-[1.9] font-extrabold"
+                        data-testid="dengon-fix"
+                      >
+                        <RubyText text={t("mail.fixLabel")} />
+                        {"："}
+                        <GlossText text={fix.fix} />
+                      </span>
+                    ) : (
+                      <span className="text-cocoa text-sm leading-[1.9] font-bold">
+                        <RubyText text={t("mail.frame")} />
+                        {"："}
+                        <RubyText text={f.frame} />
+                      </span>
+                    )}
                   </span>
                   <span
-                    className={`w-14 shrink-0 pt-1 text-center font-extrabold ${status ? MARK_COLOR[status] : ""}`}
+                    className="flex w-14 shrink-0 flex-col items-center pt-2 text-center font-extrabold"
                     data-testid={`dengon-item-${f.id}`}
                     data-status={status ?? ""}
                   >
-                    {status && <span className="text-2xl">{MARK[status]}</span>}
+                    {status && (
+                      <span
+                        className={`stamp grid h-9 w-9 place-items-center rounded-full text-xl text-white ${MARK_COLOR[status]}`}
+                      >
+                        {MARK[status]}
+                      </span>
+                    )}
                     {status === "partial" && (
-                      <span className="block text-xs">
+                      <span className="text-amber-deep block text-sm leading-tight">
                         <RubyText text={t("mail.itemPartial")} />
                       </span>
                     )}
@@ -195,54 +220,50 @@ export function DengonPanel({ memoId, onDone }: { memoId: string; onDone: () => 
         </section>
       </div>
 
-      <footer className="flex min-h-[4.5rem] items-center justify-end gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5">
+      <footer className="bg-paper-2 border-line flex min-h-[4.75rem] items-center justify-end gap-3 border-t-2 px-5 py-2">
         <div className="min-w-0 flex-1">
           {busy && (
-            <p className="font-extrabold">
+            <p className="text-cocoa text-lg font-extrabold">
               <RubyText text={t("mail.checking")} />
             </p>
           )}
           {shown && result && (
-            <div className="flex flex-col">
-              <p className="font-extrabold">
-                <span
-                  className={`text-lg ${result.passed ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
-                  data-testid="dengon-verdict"
-                  data-ok={String(result.passed)}
-                >
-                  <RubyText text={result.passed ? t("denwa.pass") : t("denwa.fail")} />
-                </span>{" "}
-                <span
-                  className="text-sm font-bold text-[#57606a]"
-                  data-testid="dengon-source"
-                  data-source={result.source}
-                >
-                  <RubyText text={result.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
-                </span>
-              </p>
-              {fix && (
-                <p className="font-extrabold" data-testid="dengon-fix">
-                  <RubyText text={t("mail.fixLabel")} />
-                  {"："}
-                  <GlossText text={fix.fix} />
-                </p>
-              )}
-            </div>
+            <p className="fade-in flex flex-wrap items-center gap-x-3 gap-y-1 font-extrabold">
+              <span
+                className={`pill shrink-0 text-sm ${result.passed ? "pill-leaf" : "pill-amber"}`}
+              >
+                <RubyText text={t(result.passed ? "panel.pass" : "incident.notYet")} />
+              </span>
+              <span
+                className={`text-lg ${result.passed ? "text-leaf-deep" : "text-coral-deep"}`}
+                data-testid="dengon-verdict"
+                data-ok={String(result.passed)}
+              >
+                <RubyText text={result.passed ? t("denwa.pass") : t("denwa.fail")} />
+              </span>
+              <span
+                className="text-cocoa text-sm font-bold"
+                data-testid="dengon-source"
+                data-source={result.source}
+              >
+                <RubyText text={result.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
+              </span>
+            </p>
           )}
         </div>
         {phase === "passed" ? (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-lg"
             onClick={onDone}
             data-testid="dengon-next"
           >
-            <RubyText text={t("hud.next")} />
+            <RubyText text={t("hud.next")} /> <span className="next-nudge">▶</span>
           </button>
         ) : (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-lg"
             disabled={!canCheck}
             onClick={() => void check()}
             data-testid="dengon-check"

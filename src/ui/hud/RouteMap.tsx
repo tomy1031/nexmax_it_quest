@@ -60,24 +60,24 @@ export function RouteMap({
             data-testid={`station-${s.id}`}
           >
             <span
-              className={`border-ink block rounded-full border-2 ${big ? "h-4 w-4" : "h-3 w-3"} ${mark === "ok" ? "bg-leaf" : mark === "ng" ? "bg-coral" : s.id === here ? "bg-[#ff3b6b]" : "bg-white"} ${onStation ? "group-hover:scale-150" : ""} transition`}
+              className={`border-ink block rounded-full border-2 ${big ? "h-4 w-4" : "h-3 w-3"} ${mark === "ok" ? "bg-leaf-btn" : mark === "ng" ? "bg-coral-btn" : s.id === here ? "bg-coral-btn" : "bg-paper"} ${onStation ? "group-hover:scale-150" : ""} transition`}
             />
             <span
               className={`absolute text-[0.7rem] leading-tight font-extrabold whitespace-nowrap sm:text-sm ${labelPos}`}
             >
               <RubyText text={s.name} />
-              <span className="block text-[0.55rem] font-bold text-slate-500 sm:text-[0.65rem]">
+              <span className="text-cocoa block text-[0.6rem] font-bold sm:text-xs">
                 {s.numbers.join(" ")}
               </span>
             </span>
           </button>
         );
       })}
-      <div className="absolute right-1 bottom-1 flex flex-col gap-1 rounded-xl bg-white/90 p-2 text-sm">
+      <div className="bg-paper/95 border-line absolute right-1 bottom-1 flex flex-col gap-1 rounded-2xl border-2 p-2.5 text-sm">
         {drawn.map((l) => (
           <span key={l.id} className="flex items-center gap-2 font-bold">
             <span
-              className="grid h-6 w-6 place-items-center rounded-full border-[3px] bg-white text-xs font-black"
+              className="bg-paper grid h-6 w-6 place-items-center rounded-full border-[3px] text-xs font-black"
               style={{ borderColor: l.color, color: l.color }}
             >
               {l.letter}

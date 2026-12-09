@@ -41,16 +41,16 @@ const HITS: HitKind[] = ["keyword", "hiragana", "contains", "partial"];
 /** 外れ（入れる 所が ゆれる）の 種類。 */
 const SHAKES: HitKind[] = ["miss", "partway", "romaji", "tooShort", "close"];
 const BADGE_COLOR: Record<HitKind, string> = {
-  keyword: "bg-[#1f9b6c]",
-  hiragana: "bg-[#1978c6]",
-  contains: "bg-[#1f9b6c]",
-  close: "bg-[#c47a14]",
-  partial: "bg-[#7b5bc9]",
-  tooShort: "bg-[#6e5648]",
-  repeat: "bg-[#1978c6]",
-  partway: "bg-[#c47a14]",
-  romaji: "bg-[#c47a14]",
-  miss: "bg-[#6e5648]",
+  keyword: "bg-leaf-btn",
+  hiragana: "bg-sky-btn",
+  contains: "bg-leaf-btn",
+  close: "bg-amber-btn",
+  partial: "bg-grape-btn",
+  tooShort: "bg-cocoa-btn",
+  repeat: "bg-sky-btn",
+  partway: "bg-amber-btn",
+  romaji: "bg-amber-btn",
+  miss: "bg-cocoa-btn",
 };
 /** 光る 時間（ms）。3D の 画面と そろえる。 */
 const GLOW_MS = 900;
@@ -266,7 +266,7 @@ function ListeningRun({ file, onDone }: { file: ListeningFile; onDone: () => voi
         >
           <Title file={file} />
           <div className="cream-box rounded-2xl px-4 py-3">
-            <p className="mb-1 inline-flex items-center gap-1 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
+            <p className="bg-amber-btn mb-1 inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-sm font-extrabold text-white">
               <span aria-hidden>👂</span>
               <RubyText text={t("listen.focus")} />
             </p>
@@ -399,7 +399,7 @@ function Dock({ children, top = false }: { children: React.ReactNode; top?: bool
 function Title({ file }: { file: ListeningFile }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="rounded-full bg-[#d66838] px-3 py-0.5 text-sm font-extrabold text-white">
+      <span className="bg-amber-btn rounded-full px-3 py-0.5 text-sm font-extrabold text-white">
         <span aria-hidden>🎧</span> <RubyText text={t("listen.memo")} />
       </span>
       <h3 className="text-xl font-extrabold">
@@ -511,7 +511,7 @@ function MemoCard(props: {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            className="btn btn-primary min-h-10 px-3 py-1 text-sm"
+            className="btn btn-primary min-h-11 px-3 py-1 text-sm"
             onClick={props.onPlay}
             data-testid="listen-play"
           >
@@ -532,7 +532,7 @@ function MemoCard(props: {
             role="group"
             aria-label={t("listen.speed")}
           >
-            <span className="text-cocoa text-[11px] leading-none font-extrabold">
+            <span className="text-cocoa text-sm leading-none font-extrabold">
               <RubyText text={t("listen.speed")} />
             </span>
             <div className="flex gap-1">
@@ -540,7 +540,7 @@ function MemoCard(props: {
                 <button
                   key={s.rate}
                   type="button"
-                  className={`rounded-full border-2 px-2 py-0.5 text-[11px] font-extrabold whitespace-nowrap text-white ${props.rate === s.rate ? "border-[#18825a] bg-[#1f9b6c]" : "border-[#48362c] bg-[#6e5648] opacity-75"}`}
+                  className={`rounded-full border-2 px-2 py-0.5 text-sm font-extrabold whitespace-nowrap text-white ${props.rate === s.rate ? "border-leaf-deep bg-leaf-btn" : "border-cocoa-deep bg-cocoa-btn opacity-75"}`}
                   aria-pressed={props.rate === s.rate}
                   onClick={() => props.setRate(s.rate)}
                   data-testid={`listen-speed-${s.rate}`}
@@ -587,7 +587,7 @@ function MemoCard(props: {
         {floats.map((f) => (
           <span
             key={f.id}
-            className="float-up pointer-events-none absolute top-0 left-4 rounded-full bg-[#f5bf3b] px-3 py-1 text-lg font-extrabold text-[#47352b] shadow-lg"
+            className="float-up bg-amber-btn pointer-events-none absolute top-0 left-4 rounded-full px-3 py-1 text-lg font-extrabold text-white shadow-lg"
           >
             {f.text}
           </span>
@@ -599,23 +599,23 @@ function MemoCard(props: {
         aria-live="polite"
       >
         {paste ? (
-          <p className="text-[#b03a48]">
+          <p className="text-coral-deep">
             <RubyText text={t("listen.paste")} />
           </p>
         ) : latest ? (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white ${BADGE_COLOR[latest.kind]}`}
+              className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${BADGE_COLOR[latest.kind]}`}
               data-kind={latest.kind}
             >
               <RubyText text={t(`listen.badge.${latest.kind}` as UiKey)} />
             </span>
             <span className="text-ink">{latest.input}</span>
             {latest.points > 0 && (
-              <span className="font-extrabold text-[#b8780f]">+{latest.points}</span>
+              <span className="text-amber-deep font-extrabold">+{latest.points}</span>
             )}
             {why && (
-              <span className="text-cocoa w-full text-xs">
+              <span className="text-cocoa w-full text-sm">
                 <RubyText text={why} />
               </span>
             )}
@@ -627,7 +627,7 @@ function MemoCard(props: {
           <RubyText text={t("listen.opened")} /> {rateNow}%
         </span>
         <div
-          className="relative h-3.5 flex-1 overflow-visible rounded-full border-2 border-[#e6d4b3] bg-[#f3e7cf]"
+          className="border-line bg-paper-3 relative h-3.5 flex-1 overflow-visible rounded-full border-2"
           role="progressbar"
           aria-valuenow={rateNow}
           aria-valuemin={0}
@@ -635,7 +635,7 @@ function MemoCard(props: {
           data-testid="listen-progress"
         >
           <div
-            className={`h-full rounded-full transition-[width] duration-500 ${rateNow >= goal ? "bg-[#1f9b6c]" : "bg-[#2d9ae8]"}`}
+            className={`h-full rounded-full transition-[width] duration-500 ${rateNow >= goal ? "bg-leaf-btn" : "bg-sky-btn"}`}
             style={{ width: `${Math.min(100, rateNow)}%` }}
           />
           <span
@@ -646,13 +646,13 @@ function MemoCard(props: {
             🚩
           </span>
         </div>
-        <span className="rounded-full bg-[#d66838] px-2 py-0.5 text-xs text-white">
+        <span className="bg-amber-btn rounded-full px-2 py-0.5 text-sm text-white">
           <RubyText text={t("listen.left", { n: left })} />
         </span>
       </div>
       {state.foundKeywords.length > 0 && (
         <p
-          className="text-cocoa overflow-hidden text-xs leading-[2.1] font-bold text-ellipsis whitespace-nowrap"
+          className="text-cocoa overflow-hidden text-sm leading-[2.1] font-bold text-ellipsis whitespace-nowrap"
           data-testid="listen-found"
         >
           <RubyText text={t("listen.found")} />:{" "}
@@ -666,7 +666,7 @@ function MemoCard(props: {
       <div className="mt-auto flex items-center gap-2">
         <button
           type="button"
-          className="btn btn-sub min-h-10 px-3 py-1 text-sm"
+          className="btn btn-sub min-h-11 px-3 py-1 text-sm"
           disabled={!hintOk}
           onClick={pressHint}
           title={hintOk ? undefined : t("listen.hintLocked")}
@@ -682,7 +682,7 @@ function MemoCard(props: {
             {hintText}
           </span>
         ) : (
-          <span className="text-cocoa min-w-0 flex-1 text-[11px] leading-tight font-bold">
+          <span className="text-cocoa min-w-0 flex-1 text-sm leading-tight font-bold">
             <RubyText
               text={
                 rateNow >= goal || hintOk ? t("listen.goalHelp", { goal }) : t("listen.hintLocked")
@@ -692,7 +692,7 @@ function MemoCard(props: {
         )}
         <button
           type="button"
-          className="btn btn-primary min-h-10 px-3 py-1 text-sm"
+          className="btn btn-primary min-h-11 px-3 py-1 text-sm"
           disabled={rateNow < goal}
           onClick={props.onReview}
           data-testid="listen-review"
@@ -718,7 +718,7 @@ function IconBtn({
   return (
     <button
       type="button"
-      className="btn btn-ghost min-h-10 min-w-10 px-2 py-1 text-sm"
+      className="btn btn-ghost min-h-11 min-w-10 px-2 py-1 text-sm"
       onClick={onClick}
       aria-label={label}
       title={label}
@@ -770,10 +770,10 @@ function NoteCard({
       data-testid="listen-note"
     >
       <div className="flex items-center gap-2">
-        <span className="rounded-full bg-[#6e5648] px-3 py-0.5 text-sm font-extrabold text-white">
+        <span className="bg-cocoa-btn rounded-full px-3 py-0.5 text-sm font-extrabold text-white">
           <span aria-hidden>📒</span> <RubyText text={t("listen.note")} />
         </span>
-        <span className="text-cocoa text-xs font-bold">
+        <span className="text-cocoa text-sm font-bold">
           <RubyText text={t("listen.noteHelp")} />
         </span>
       </div>
@@ -787,11 +787,11 @@ function NoteCard({
             <li key={i} data-line={i}>
               <button
                 type="button"
-                className={`flex w-full items-start gap-2 rounded-xl px-2 text-left ${i === line ? "bg-[#dff3e6]" : "hover:bg-[#f6ebd5]"}`}
+                className={`flex w-full items-start gap-2 rounded-xl px-2 text-left ${i === line ? "bg-leaf-soft" : "hover:bg-paper-3"}`}
                 onClick={() => onPick(i)}
                 data-testid={`listen-line-${i}`}
               >
-                <span className="text-cocoa mt-[0.85rem] w-8 shrink-0 text-xs font-extrabold">
+                <span className="text-cocoa mt-[0.85rem] w-10 shrink-0 text-sm font-extrabold whitespace-nowrap">
                   {i === line ? "▶" : ""}
                   {i + 1}
                 </span>
@@ -864,7 +864,7 @@ export function ClozeLine({
         out.push(
           <span
             key={`${si}-${k}`}
-            className="mx-[0.04em] inline-block h-[0.95em] w-[0.92em] translate-y-[0.12em] rounded-[5px] border-2 border-[#d9c29a] bg-[#fff3dc]"
+            className="border-line-2 bg-paper-2 mx-[0.04em] inline-block h-[0.95em] w-[0.92em] translate-y-[0.12em] rounded-[5px] border-2"
             aria-hidden
           />,
         );
@@ -908,13 +908,13 @@ function ReviewCard({
       data-testid="listen-review-card"
     >
       <div className="flex items-center gap-2">
-        <span className="rounded-full bg-[#1f9b6c] px-3 py-0.5 text-sm font-extrabold text-white">
+        <span className="bg-leaf-btn rounded-full px-3 py-0.5 text-sm font-extrabold text-white">
           <RubyText text={t("listen.review")} />
         </span>
         <span className="text-cocoa text-sm font-extrabold">
           {line + 1} / {file.script.length}
         </span>
-        <span className="text-cocoa text-xs font-bold">
+        <span className="text-cocoa text-sm font-bold">
           <RubyText text={t("listen.reviewHelp")} />
         </span>
       </div>
@@ -922,7 +922,7 @@ function ReviewCard({
         <div className="cream-box flex items-start gap-2 rounded-2xl px-3 py-1">
           <button
             type="button"
-            className="btn btn-primary mt-2 min-h-10 min-w-10 shrink-0 px-2 py-1"
+            className="btn btn-primary mt-2 min-h-11 min-w-10 shrink-0 px-2 py-1"
             onClick={onPlay}
             aria-label={t("listen.play")}
             data-testid="listen-review-play"
@@ -930,7 +930,7 @@ function ReviewCard({
             {playing ? "♪" : "▶"}
           </button>
           <div className="min-w-0">
-            <span className="rounded-full bg-[#d66838] px-2 py-0.5 text-[11px] font-extrabold text-white">
+            <span className="bg-amber-btn rounded-full px-2 py-0.5 text-sm font-extrabold text-white">
               <RubyText text={speakerName(file, l.speaker)} />
             </span>
             <p className="text-xl leading-[2.3] font-extrabold" data-testid="listen-review-line">
@@ -944,9 +944,9 @@ function ReviewCard({
           {words.map((g) => (
             <li
               key={g.word}
-              className="rounded-full border-2 border-[#e6d4b3] bg-white px-2.5 py-0.5 text-sm font-extrabold"
+              className="border-line bg-paper rounded-full border-2 px-2.5 py-0.5 text-sm font-extrabold"
             >
-              <RubyText text={g.word} /> <span className="text-cocoa text-xs">= {g.en}</span>
+              <RubyText text={g.word} /> <span className="text-cocoa text-sm">= {g.en}</span>
             </li>
           ))}
         </ul>
@@ -954,7 +954,7 @@ function ReviewCard({
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="btn btn-ghost min-h-10 px-3 py-1 text-sm"
+          className="btn btn-ghost min-h-11 px-3 py-1 text-sm"
           disabled={line === 0}
           onClick={() => onGo(line - 1)}
           data-testid="listen-review-back"
@@ -963,7 +963,7 @@ function ReviewCard({
         </button>
         <button
           type="button"
-          className="btn btn-ghost min-h-10 px-3 py-1 text-sm"
+          className="btn btn-ghost min-h-11 px-3 py-1 text-sm"
           disabled={line === last}
           onClick={() => onGo(line + 1)}
           data-testid="listen-review-forward"
@@ -972,7 +972,7 @@ function ReviewCard({
         </button>
         <button
           type="button"
-          className="btn btn-sub min-h-10 px-3 py-1 text-sm"
+          className="btn btn-sub min-h-11 px-3 py-1 text-sm"
           onClick={onAgain}
           data-testid="listen-again"
         >
@@ -980,7 +980,7 @@ function ReviewCard({
         </button>
         <button
           type="button"
-          className="btn btn-primary ml-auto min-h-10 px-4 py-1 text-sm"
+          className="btn btn-primary ml-auto min-h-11 px-4 py-1 text-sm"
           disabled={!seenLast}
           onClick={onNext}
           data-testid="listen-to-works"
@@ -1011,17 +1011,17 @@ function VoiceError({
 }) {
   return (
     <div
-      className="flex flex-col gap-1.5 rounded-2xl border-2 border-[#e9b4b4] bg-[#fff4f2] p-2.5"
+      className="border-coral-btn/50 bg-paper flex flex-col gap-1.5 rounded-2xl border-2 p-2.5"
       data-testid="listen-error"
     >
-      <p className="text-sm font-extrabold text-[#b03a48]">
+      <p className="text-coral-deep text-sm font-extrabold">
         <RubyText text={t(`talk.err.${reason}` as UiKey)} />
       </p>
       <div className="flex flex-wrap gap-1.5">
         {(reason === "noKey" || reason === "key") && (
           <button
             type="button"
-            className="btn btn-primary min-h-9 px-3 py-1 text-sm"
+            className="btn btn-primary min-h-11 px-3 py-1 text-sm"
             onClick={onSettings}
           >
             <RubyText text={t("talk.openSettings")} />
@@ -1029,7 +1029,7 @@ function VoiceError({
         )}
         <button
           type="button"
-          className="btn btn-primary min-h-9 px-3 py-1 text-sm"
+          className="btn btn-primary min-h-11 px-3 py-1 text-sm"
           onClick={onRetry}
         >
           <RubyText text={t("listen.retry")} />
@@ -1037,13 +1037,17 @@ function VoiceError({
         {browserVoice && (
           <button
             type="button"
-            className="btn btn-sky min-h-9 px-3 py-1 text-sm"
+            className="btn btn-sky min-h-11 px-3 py-1 text-sm"
             onClick={onBrowser}
           >
             <RubyText text={t("listen.browserVoice")} />
           </button>
         )}
-        <button type="button" className="btn btn-ghost min-h-9 px-3 py-1 text-sm" onClick={onLeave}>
+        <button
+          type="button"
+          className="btn btn-ghost min-h-11 px-3 py-1 text-sm"
+          onClick={onLeave}
+        >
           <RubyText text={t("talk.leave")} />
         </button>
       </div>
@@ -1079,7 +1083,7 @@ function Works({
         key={k}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-[#7b5bc9] px-3 py-0.5 text-sm font-extrabold text-white">
+          <span className="bg-grape-btn rounded-full px-3 py-0.5 text-sm font-extrabold text-white">
             <RubyText text={t("listen.work")} /> {k + 1}/{file.works.length}
           </span>
           <h3 className="text-xl font-extrabold">
@@ -1130,7 +1134,7 @@ function WorkImage({ src, className }: { src: string; className?: string }) {
 function Feedback({ ok, text }: { ok: boolean; text: string }) {
   return (
     <p
-      className={`pop rounded-2xl border-2 px-3 py-1 text-base font-extrabold ${ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
+      className={`pop rounded-2xl border-2 px-3 py-1 text-base font-extrabold ${ok ? "border-leaf-btn bg-leaf-soft text-leaf-deep" : "border-coral-btn bg-coral-soft text-coral-deep"}`}
       data-testid={ok ? "work-ok" : "work-ng"}
     >
       {ok ? "✓ " : "× "}
@@ -1178,7 +1182,7 @@ function MatchWork({
   return (
     <div className="flex min-h-0 flex-1 gap-4">
       <div className="flex w-44 shrink-0 flex-col gap-2">
-        <p className="text-cocoa text-xs font-bold">
+        <p className="text-cocoa text-sm font-bold">
           <RubyText text={t("listen.matchHelp")} />
         </p>
         {labels.map((label) => {
@@ -1188,7 +1192,7 @@ function MatchWork({
               key={label}
               type="button"
               disabled={done}
-              className={`rounded-2xl border-2 px-3 py-2 text-xl font-extrabold text-white shadow-[0_3px_0_#3f2f26] ${pick === label ? "border-[#c47a14] bg-[#d68a1c]" : "border-[#48362c] bg-[#6e5648]"} ${done ? "opacity-35" : ""} ${shake === label ? "nudge" : ""}`}
+              className={`rounded-2xl border-2 px-3 py-2 text-xl font-extrabold text-white shadow-[0_3px_0_var(--color-cocoa-deep)] ${pick === label ? "border-amber-deep bg-amber-btn" : "border-cocoa-deep bg-cocoa-btn"} ${done ? "opacity-35" : ""} ${shake === label ? "nudge" : ""}`}
               onClick={() => setPick(pick === label ? null : label)}
               data-testid={`match-label-${label}`}
             >
@@ -1204,7 +1208,7 @@ function MatchWork({
             <button
               key={p.label}
               type="button"
-              className={`flex min-h-0 flex-col items-center gap-1 rounded-2xl border-2 bg-white p-2 ${done ? "border-[#23a86b]" : pick ? "border-[#c47a14] hover:bg-[#fff6e3]" : "border-[#e6d4b3]"}`}
+              className={`bg-paper flex min-h-0 flex-col items-center gap-1 rounded-2xl border-2 p-2 ${done ? "border-leaf-btn" : pick ? "border-amber-deep hover:bg-amber-soft" : "border-line"}`}
               onClick={() => tryImage(p.label)}
               data-testid={`match-image-${p.label}`}
             >
@@ -1213,7 +1217,7 @@ function MatchWork({
                 {done ? (
                   <>
                     <RubyText text={p.label} />
-                    <span className="text-cocoa block text-xs">{p.en}</span>
+                    <span className="text-cocoa block text-sm">{p.en}</span>
                   </>
                 ) : (
                   "?"
@@ -1256,7 +1260,7 @@ function SituationWork({
   const last = i === work.items.length - 1;
   return (
     <div className="flex min-h-0 flex-1 gap-4" key={item.id}>
-      <div className="w-[30%] shrink-0 overflow-hidden rounded-2xl border-2 border-[#e6d4b3] bg-white">
+      <div className="border-line bg-paper w-[30%] shrink-0 overflow-hidden rounded-2xl border-2">
         <WorkImage src={item.image} className="h-full w-full" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -1338,7 +1342,7 @@ function SortWork({
   return (
     <div className="flex min-h-0 flex-1 gap-4">
       <div className="flex w-[34%] shrink-0 flex-col gap-1.5 overflow-y-auto">
-        <p className="text-cocoa text-xs font-bold">
+        <p className="text-cocoa text-sm font-bold">
           <RubyText text={t("listen.sortHelp")} />
         </p>
         {cards
@@ -1347,7 +1351,7 @@ function SortWork({
             <button
               key={c.id}
               type="button"
-              className={`rounded-xl border-2 px-3 py-1.5 text-left text-base font-extrabold text-white ${pick === c.id ? "border-[#c47a14] bg-[#d68a1c]" : "border-[#48362c] bg-[#6e5648]"}`}
+              className={`rounded-xl border-2 px-3 py-1.5 text-left text-base font-extrabold text-white ${pick === c.id ? "border-amber-deep bg-amber-btn" : "border-cocoa-deep bg-cocoa-btn"}`}
               onClick={() => setPick(pick === c.id ? null : c.id)}
               data-testid={`sort-card-${c.id}`}
             >
@@ -1355,14 +1359,14 @@ function SortWork({
             </button>
           ))}
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 rounded-2xl border-4 border-[#c9ced6] bg-white p-2">
+      <div className="border-line-2 bg-paper grid min-h-0 flex-1 grid-cols-2 gap-2 rounded-2xl border-4 p-2">
         {work.slots.map((s) => {
           const done = placed.includes(s.id);
           return (
             <button
               key={s.id}
               type="button"
-              className={`flex flex-col items-start gap-1 rounded-xl border-2 border-dashed p-2 text-left ${done ? "border-[#23a86b] bg-[#ecfdf3]" : "border-[#c9b48c]"}`}
+              className={`flex flex-col items-start gap-1 rounded-xl border-2 border-dashed p-2 text-left ${done ? "border-leaf-btn bg-leaf-soft" : "border-line-2"}`}
               onClick={() => {
                 if (!pick || done) return;
                 if (pick === s.id) {
@@ -1380,7 +1384,7 @@ function SortWork({
                 {s.icon} <RubyText text={s.label} />
               </span>
               {done && (
-                <span className="text-base font-extrabold text-[#115235]">
+                <span className="text-leaf-deep text-base font-extrabold">
                   <RubyText text={s.answer} />
                 </span>
               )}

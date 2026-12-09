@@ -1,6 +1,7 @@
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { playSfx } from "@/lib/audio";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
@@ -44,7 +45,7 @@ export function Interactable({
   marker: V3;
   children: React.ReactNode;
   disabled?: boolean;
-  /** 印の 色。act = 進むのに 押す 物（水色）／word = 押すと ことばの カードが 出る 字（オレンジ色。WordSpot）。 */
+  /** 印の 色と 形。act = 進むのに 押す 物（黄色の ピン）／word = 押すと ことばの カードが 出る 字（オレンジ色の きらきら。WordSpot）／why = 日本の なぜ？（うすい むらさきの きらきら）。 */
   tone?: "act" | "word" | "why";
 }) {
   const [hover, setHover] = useState(false);
@@ -100,30 +101,35 @@ export function Interactable({
   );
 }
 
-const sparkleGeo = new THREE.OctahedronGeometry(0.07, 0);
-const sparkleMat = new THREE.MeshBasicMaterial({
-  color: "#7ff6ff",
-  toneMapped: false,
-  transparent: true,
-  opacity: 0.95,
-});
-
-/** ことばの 印（文の 中の 点線と 同じ オレンジ色）。 */
-const wordSparkleMat = new THREE.MeshBasicMaterial({
-  color: "#ffb02e",
-  toneMapped: false,
-  transparent: true,
-  opacity: 0.95,
-});
-
-/** 「日本の なぜ？」の 印（むらさき。ことばの 印と 見分ける）。 */
-const whySparkleMat = new THREE.MeshBasicMaterial({
-  color: "#d58cff",
-  toneMapped: false,
-  transparent: true,
-  opacity: 0.95,
-});
-const TONE_MAT = { act: sparkleMat, word: wordSparkleMat, why: whySparkleMat };
+/**
+ * 印の 形（docs/design/10_見た目の決まり.md §6。シアンの 光は 使わない）。
+ * act = 進むのに 押す 物: あたたかい 黄色の ぷっくりした ピン（下が とがる）。
+ * word・why = 見つけた 人だけが 押す 物: 小さい きらきら（4つの 先の 星）。ことばは オレンジ、なぜ？は うすい むらさき。
+ * どれも 白い ふちを 付けて、明るい 景色の 上でも 暗い 景色の 上でも 見える ように する。
+ */
+const pinGeo = (() => {
+  const ball = new THREE.SphereGeometry(0.085, 16, 12);
+  ball.translate(0, 0.05, 0);
+  const tip = new THREE.ConeGeometry(0.062, 0.12, 14);
+  tip.rotateX(Math.PI);
+  tip.translate(0, -0.045, 0);
+  return mergeGeometries([ball, tip], false)!;
+})();
+const starGeo = (() => {
+  const a = new THREE.OctahedronGeometry(0.075, 0);
+  a.scale(0.42, 1, 0.42);
+  const b = new THREE.OctahedronGeometry(0.075, 0);
+  b.scale(1, 0.42, 0.42);
+  return mergeGeometries([a, b], false)!;
+})();
+const basic = (color: string, back = false) =>
+  new THREE.MeshBasicMaterial({
+    color,
+    toneMapped: false,
+    side: back ? THREE.BackSide : THREE.FrontSide,
+  });
+const RIM = basic("#fffdf2", true);
+const TONE_MAT = { act: basic("#ffc93c"), word: basic("#ff9f2e"), why: basic("#c99af5") };
 
 function Sparkle({
   position,
@@ -134,23 +140,21 @@ function Sparkle({
   hot: boolean;
   tone: "act" | "word" | "why";
 }) {
-  const ref = useRef<THREE.Mesh>(null);
+  const ref = useRef<THREE.Group>(null);
   useFrame((s) => {
     const m = ref.current;
     if (!m) return;
     const tt = s.clock.elapsedTime;
-    m.rotation.y = tt * 2;
-    m.position.y = position[1] + Math.sin(tt * 3) * 0.04;
-    const k = hot ? 1.8 : 1 + Math.sin(tt * 4) * 0.15;
-    m.scale.setScalar(tone === "word" ? k * 0.7 : k);
+    m.rotation.y = tt * (tone === "act" ? 1.4 : 2);
+    m.position.y = position[1] + 0.06 + Math.sin(tt * 3) * 0.04;
+    const k = hot ? 1.6 : 1 + Math.sin(tt * 4) * 0.1;
+    m.scale.setScalar(tone === "act" ? k * 1.15 : k * 0.85);
   });
+  const geo = tone === "act" ? pinGeo : starGeo;
   return (
-    <mesh
-      ref={ref}
-      geometry={sparkleGeo}
-      material={TONE_MAT[tone]}
-      position={position}
-      raycast={() => null}
-    />
+    <group ref={ref} position={position}>
+      <mesh geometry={geo} material={RIM} scale={1.22} raycast={() => null} />
+      <mesh geometry={geo} material={TONE_MAT[tone]} raycast={() => null} />
+    </group>
   );
 }

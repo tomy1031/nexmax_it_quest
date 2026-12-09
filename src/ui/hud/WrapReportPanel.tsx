@@ -119,36 +119,36 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
 
   return (
     <div
-      className="text-ink flex h-[min(84vh,700px)] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl"
+      className="glass-light pop text-ink flex h-[min(86vh,720px)] w-full max-w-2xl flex-col overflow-hidden rounded-[28px]"
       data-testid="wrap-report"
     >
-      <header className="flex items-center gap-3 bg-[#235d6e] px-4 py-3 text-white">
+      <header className="bg-teal-btn border-teal-deep flex items-center gap-3 border-b-2 px-5 py-3 text-white">
         <Avatar who={report.who} />
         <span className="flex flex-col">
           <span className="text-lg font-extrabold">
             <RubyText text={t("speaker.hendy")} />
           </span>
-          <span className="font-bold">
+          <span className="text-base font-bold">
             <RubyText text={report.title} />
           </span>
         </span>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 py-3">
-        <div className="cream-box mb-3 rounded-2xl p-3.5">
-          <p className="text-lg font-extrabold">
+      <div className="soft-scroll flex-1 overflow-y-auto px-5 py-4">
+        <div className="cream-box mb-3 rounded-[20px] p-4">
+          <p className="text-xl leading-[1.9] font-extrabold">
             <GlossText text={report.ask} />
           </p>
           {report.note && (
-            <p className="text-cocoa font-bold">
+            <p className="text-cocoa text-base leading-[1.9] font-bold">
               <GlossText text={report.note} />
             </p>
           )}
         </div>
 
         {memo && (
-          <div className="mb-3 rounded-2xl border-2 border-dashed border-[#d9c49a] bg-[#fffaf0] p-3.5">
-            <p className="text-cocoa mb-1 text-sm font-extrabold">
+          <div className="bg-amber-soft border-line-2 mb-4 rounded-[20px] border-2 border-dashed p-4">
+            <p className="pill pill-amber mb-1.5 text-sm">
               <RubyText text={t("wrap.memo")} />
             </p>
             <p className="font-extrabold">
@@ -169,33 +169,33 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
         )}
 
         {!mode && (
-          <div className="flex flex-col gap-2.5">
-            <p className="font-extrabold">
+          <div className="flex flex-col gap-3">
+            <p className="text-lg font-extrabold">
               <RubyText text={t("wrap.chooseTitle")} />
             </p>
             <button
               type="button"
-              className="btn btn-primary flex-col !items-start text-left"
+              className="btn btn-primary min-h-[88px] flex-col !items-start gap-0.5 rounded-[20px] px-6 text-left"
               onClick={() => choose("one")}
               data-testid="wrap-choose-one"
             >
-              <span className="text-lg font-extrabold">
+              <span className="text-xl font-extrabold">
                 <RubyText text={t("wrap.one")} />
               </span>
-              <span className="font-bold">
+              <span className="text-base font-bold">
                 <RubyText text={t("wrap.oneSub")} />
               </span>
             </button>
             <button
               type="button"
-              className="btn btn-primary flex-col !items-start text-left"
+              className="btn btn-teal min-h-[88px] flex-col !items-start gap-0.5 rounded-[20px] px-6 text-left"
               onClick={() => choose("three")}
               data-testid="wrap-choose-three"
             >
-              <span className="text-lg font-extrabold">
+              <span className="text-xl font-extrabold">
                 <RubyText text={t("wrap.three")} />
               </span>
-              <span className="font-bold">
+              <span className="text-base font-bold">
                 <RubyText text={t("wrap.threeSub")} />
               </span>
             </button>
@@ -204,16 +204,16 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
 
         {mode === "one" && report.one && !passed && (
           <div className="flex flex-col gap-2">
-            <p className="font-bold">
+            <p className="text-lg leading-[1.9] font-bold">
               <GlossText text={report.one.help} />
             </p>
-            <p className="text-cocoa font-bold">
+            <p className="text-cocoa text-base font-bold">
               <RubyText text={t("wrap.frame")} />
               {"："}
               <RubyText text={report.one.frame} />
             </p>
             <textarea
-              className="input min-h-24 w-full"
+              className={`input min-h-24 w-full text-lg ${phase === "checked" ? "!border-coral-btn" : ""}`}
               rows={3}
               maxLength={WRAP_ONE_MAX}
               value={oneText}
@@ -227,57 +227,75 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
         )}
 
         {mode === "three" && !passed && (
-          <div className="flex flex-col gap-3">
-            {report.three.map((item) => {
+          <div className="flex flex-col gap-4">
+            {report.three.map((item, n) => {
               const status = result?.items[item.id];
+              const ng = phase === "checked" && status && status !== "ok";
               return (
-                <div key={item.id} className="flex flex-col gap-1">
-                  <p className="font-extrabold">
-                    <RubyText text={item.label} />
-                  </p>
-                  <p className="font-bold">
-                    <GlossText text={item.help} />
-                  </p>
-                  <p className="text-cocoa font-bold">
-                    <RubyText text={t("wrap.frame")} />
-                    {"："}
-                    <RubyText text={item.frame} />
-                  </p>
-                  <textarea
-                    className="input w-full"
-                    rows={item.id === "result" ? 2 : 1}
-                    maxLength={WRAP_THREE_MAX}
-                    value={texts[item.id]}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      setTexts((prev) => ({ ...prev, [item.id]: v }));
-                      if (phase === "checked") setPhase("write");
-                    }}
-                    data-testid={`wrap-three-input-${item.id}`}
-                  />
-                  {phase === "checked" && status && (
-                    <p
-                      className={`font-extrabold ${status === "ok" ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
-                      data-testid={`wrap-item-${item.id}`}
-                      data-status={status}
-                    >
-                      {MARK[status]}{" "}
-                      {/* 欄ごとの 直す こと（データに あれば）。無ければ ふつうの 文 */}
-                      <RubyText
-                        text={status !== "ok" && item.fix ? item.fix : t(STATUS_KEY[status])}
-                      />
+                <div key={item.id} className="flex gap-3">
+                  <span
+                    aria-hidden
+                    className="bg-teal-btn mt-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-full text-base font-extrabold text-white"
+                  >
+                    {n + 1}
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <p className="text-lg font-extrabold">
+                      <RubyText text={item.label} />
                     </p>
-                  )}
+                    <p className="text-base leading-[1.9] font-bold">
+                      <GlossText text={item.help} />
+                    </p>
+                    <p className="text-cocoa text-base font-bold">
+                      <RubyText text={t("wrap.frame")} />
+                      {"："}
+                      <RubyText text={item.frame} />
+                    </p>
+                    <textarea
+                      className={`input w-full text-lg ${item.id === "result" ? "min-h-24" : "min-h-[52px]"} ${ng ? "!border-coral-btn" : ""}`}
+                      rows={item.id === "result" ? 2 : 1}
+                      maxLength={WRAP_THREE_MAX}
+                      value={texts[item.id]}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setTexts((prev) => ({ ...prev, [item.id]: v }));
+                        if (phase === "checked") setPhase("write");
+                      }}
+                      data-testid={`wrap-three-input-${item.id}`}
+                    />
+                    {phase === "checked" && status && (
+                      <p
+                        className={`fade-in flex items-start gap-2 text-base leading-[1.9] font-extrabold ${status === "ok" ? "text-leaf-deep" : "text-coral-deep"}`}
+                        data-testid={`wrap-item-${item.id}`}
+                        data-status={status}
+                      >
+                        <span
+                          className={`mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full text-sm text-white ${status === "ok" ? "bg-leaf-btn" : status === "partial" ? "bg-amber-btn" : "bg-coral-btn"}`}
+                        >
+                          {MARK[status]}
+                        </span>{" "}
+                        {/* 欄ごとの 直す こと（データに あれば）。無ければ ふつうの 文 */}
+                        <RubyText
+                          text={status !== "ok" && item.fix ? item.fix : t(STATUS_KEY[status])}
+                        />
+                      </p>
+                    )}
+                  </div>
                 </div>
               );
             })}
             {phase === "checked" && result && (
               <p
-                className={`font-extrabold ${result.polite ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+                className={`fade-in cream-box flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2 text-base leading-[1.9] font-extrabold ${result.polite ? "text-leaf-deep" : "text-coral-deep"}`}
                 data-testid="wrap-polite"
                 data-ok={result.polite ? "true" : "false"}
               >
-                <RubyText text={t("wrap.polite")} /> {result.polite ? "○" : "✕"}{" "}
+                <RubyText text={t("wrap.polite")} />{" "}
+                <span
+                  className={`grid h-6 w-6 place-items-center rounded-full text-sm text-white ${result.polite ? "bg-leaf-btn" : "bg-coral-btn"}`}
+                >
+                  {result.polite ? "○" : "✕"}
+                </span>{" "}
                 <RubyText text={result.polite ? t("wrap.politeOk") : t("wrap.politeNg")} />
               </p>
             )}
@@ -285,19 +303,24 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
         )}
 
         {busy && (
-          <p className="mt-3 font-extrabold" data-testid="wrap-checking">
+          <p className="text-cocoa mt-3 text-lg font-extrabold" data-testid="wrap-checking">
             <RubyText text={t("wrap.checking")} />
           </p>
         )}
 
         {phase === "checked" && (
-          <div ref={verdictRef} className="mt-3 flex flex-col gap-1">
-            <p
-              className="text-lg font-extrabold text-[#b03a2e]"
-              data-testid="wrap-verdict"
-              data-ok="false"
-            >
-              <RubyText text={mode === "one" && report.one ? report.one.miss : t("wrap.fail")} />
+          <div ref={verdictRef} className="fade-in mt-4 flex flex-col gap-1">
+            <p className="flex items-start gap-2">
+              <span className="pill pill-amber mt-1 shrink-0 text-sm">
+                <RubyText text={t("incident.notYet")} />
+              </span>
+              <span
+                className="text-coral-deep text-lg leading-[1.9] font-extrabold"
+                data-testid="wrap-verdict"
+                data-ok="false"
+              >
+                <RubyText text={mode === "one" && report.one ? report.one.miss : t("wrap.fail")} />
+              </span>
             </p>
             {mode === "three" && result && <SourceNote source={result.source} />}
           </div>
@@ -305,12 +328,18 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
 
         {passed && (
           <>
-            <p className="text-sm font-extrabold text-[#235d6e]">
-              <RubyText text={t("wrap.sent")} />
-            </p>
+            <div className="mb-1 flex items-center justify-end gap-2">
+              <span className="text-cocoa text-sm font-extrabold">
+                <RubyText text={t("wrap.sent")} />
+              </span>
+              <span className="pill pill-leaf stamp text-sm">
+                <span aria-hidden>✓</span>
+                <RubyText text={t("mail.sent")} />
+              </span>
+            </div>
             <div className="mb-3 flex justify-end">
               {/* 自分が 書いた 文にも、読みが 分かる 漢字には ふりがなを 付ける（読み直す 助け） */}
-              <p className="text-ink max-w-[85%] rounded-2xl rounded-br-sm border border-[#a8e2c4] bg-[#dff7ea] px-4 py-2 text-lg leading-[2.2] font-bold">
+              <p className="bg-leaf-soft text-ink border-leaf-btn/30 max-w-[85%] rounded-2xl rounded-br-sm border-2 px-4 py-2 text-lg leading-[2.2] font-bold">
                 {sent.lines.map((line, i) => (
                   <span key={i} className="block">
                     <RubyText text={line} />
@@ -318,8 +347,15 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                 ))}
               </p>
             </div>
-            <p className="mb-2 text-lg font-extrabold text-[#1f7a4d]">
-              <span data-testid="wrap-verdict" data-ok="true">
+            <p className="mb-2 flex items-center gap-2">
+              <span className="pill pill-leaf stamp text-sm">
+                <RubyText text={t("panel.pass")} />
+              </span>
+              <span
+                className="text-leaf-deep text-lg font-extrabold"
+                data-testid="wrap-verdict"
+                data-ok="true"
+              >
                 <RubyText text={t("wrap.pass")} />
               </span>
             </p>
@@ -340,21 +376,26 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
         )}
       </div>
 
-      <footer className="flex flex-wrap items-center justify-end gap-2 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
+      <footer className="bg-paper-2 border-line flex flex-wrap items-center justify-end gap-3 border-t-2 px-5 py-3">
         {passed ? (
           <>
             {sent.mode === "one" && (
-              <button type="button" className="btn" onClick={tryThree} data-testid="wrap-try-three">
+              <button
+                type="button"
+                className="btn btn-sub min-h-[52px]"
+                onClick={tryThree}
+                data-testid="wrap-try-three"
+              >
                 <RubyText text={t("wrap.tryThree")} />
               </button>
             )}
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-[52px] px-7 text-lg"
               onClick={onDone}
               data-testid="wrap-next"
             >
-              <RubyText text={t("hud.next")} />
+              <RubyText text={t("hud.next")} /> <span className="next-nudge">▶</span>
             </button>
           </>
         ) : (
@@ -363,7 +404,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
               {!threeOnly && (
                 <button
                   type="button"
-                  className="btn"
+                  className="btn btn-sub min-h-[52px]"
                   onClick={reselect}
                   data-testid="wrap-reselect"
                 >
@@ -372,7 +413,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
               )}
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary min-h-[52px] px-7 text-lg"
                 disabled={mode === "one" ? !canSendOne : !canSendThree}
                 onClick={() => (mode === "one" ? sendOne() : void sendThree())}
                 data-testid="wrap-send"

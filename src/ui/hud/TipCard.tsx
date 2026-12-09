@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import tipsJson from "@content/tips.json";
 import type { Tip } from "@/content/schema";
 import { t } from "@/lib/t";
@@ -13,6 +13,7 @@ export const TIPS = (tipsJson.tips as Tip[]).reduce<Record<string, Tip>>(
   {},
 );
 const BASE = import.meta.env.BASE_URL;
+const PLATE = { "--p-bg": "var(--color-amber-btn)" } as CSSProperties;
 
 export function TipView({
   tip,
@@ -34,20 +35,19 @@ export function TipView({
   const [imgOk, setImgOk] = useState(true);
   return (
     <div
-      className="glass-light pop text-ink flex w-full max-w-2xl flex-col gap-4 rounded-[28px] p-6"
+      className="glass-light pop text-ink soft-scroll relative flex max-h-full w-full max-w-[760px] flex-col gap-3 overflow-y-auto rounded-[32px] px-7 pt-6 pb-6"
       data-testid={testid}
     >
-      <div className="flex items-center gap-2.5">
-        <span className="flex items-center gap-1 rounded-full bg-[#c47a14] px-3 py-1 text-sm font-extrabold text-white shadow-xs">
-          <IconBulb className="h-4 w-4" />
-          <RubyText text={label} />
-        </span>
-        <h3 className="text-2xl font-extrabold">
-          <RubyText text={tip.title} />
-        </h3>
-      </div>
-      <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <div className="relative grid h-48 w-full shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-[#e6d4b3] bg-[linear-gradient(180deg,#e5f7ec,#fffbf0)] sm:w-64">
+      {/* 札（カードの 左上に のる） */}
+      <span className="nameplate self-start text-base" style={PLATE}>
+        <IconBulb className="mr-1 h-4 w-4" />
+        <RubyText text={label} />
+      </span>
+      <h3 className="text-[28px] leading-[1.9] font-extrabold">
+        <RubyText text={tip.title} />
+      </h3>
+      <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
+        <div className="border-line relative grid aspect-[4/3] w-full shrink-0 place-items-center overflow-hidden rounded-[22px] border-2 bg-[linear-gradient(180deg,#e3f6ea,#fffaf0)] shadow-[inset_0_0_0_3px_rgb(255_255_255/0.75),0_3px_0_rgb(214_190_150/0.7)] sm:w-[300px]">
           {imgOk ? (
             <img
               src={`${BASE}${tip.image.slice(1)}`}
@@ -63,42 +63,50 @@ export function TipView({
             />
           )}
         </div>
-        <div className="flex flex-col gap-3">
-          <p className="text-xl leading-[2.3] font-bold">
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <p className="text-[22px] leading-[2.2] font-bold">
             <GlossText text={tip.text} />
           </p>
           {more && tip.more && (
-            <p className="text-cocoa text-lg leading-[2.2] font-bold">
+            <p className="cream-box pop text-ink rounded-2xl px-4 py-2 text-xl leading-[2.1] font-bold">
               <GlossText text={tip.more} />
             </p>
           )}
           {en ? (
-            <p className="text-cocoa/80 text-sm font-bold" lang="en" data-testid={`${testid}-en`}>
+            <p
+              className="bg-sky-soft text-sky-deep rounded-2xl px-4 py-2 text-base leading-relaxed font-bold"
+              lang="en"
+              data-testid={`${testid}-en`}
+            >
               {tip.en}
             </p>
           ) : null}
         </div>
       </div>
       {note}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
-          className="btn btn-sub min-h-11"
+          className="btn btn-sub min-h-12 text-base"
           onClick={() => setEn((v) => !v)}
           aria-pressed={en}
           data-testid={`${testid}-english`}
         >
           <RubyText text={t(en ? "hud.tipEnglishHide" : "hud.tipEnglish")} />
         </button>
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           {tip.more && !more && (
-            <button type="button" className="btn btn-sub" onClick={() => setMore(true)}>
+            <button
+              type="button"
+              className="btn btn-sub min-h-12 text-base"
+              onClick={() => setMore(true)}
+            >
               <RubyText text={t("hud.more")} />
             </button>
           )}
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-[52px] min-w-36 text-lg"
             onClick={onClose}
             data-testid={`${testid}-close`}
           >
@@ -115,7 +123,7 @@ export function TipCard() {
   const tip = id ? TIPS[id] : undefined;
   if (!tip) return null;
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-4">
+    <div className="scrim fade-in pointer-events-auto absolute inset-0 grid place-items-center p-4">
       <TipView key={tip.id} tip={tip} onClose={() => playActions.closeTip()} />
     </div>
   );

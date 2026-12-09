@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AdminHeading } from "@/app/admin/parts";
 import { ADMIN_STAGES } from "@/app/admin/stages";
 import { fetchOpenUntil, saveOpenUntil, useAppSettings, type SaveResult } from "@/lib/app-settings";
 import { t, type UiKey } from "@/lib/t";
@@ -54,39 +55,45 @@ function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
 
   return (
     <section
-      className="glass text-ink flex flex-col gap-4 rounded-[24px] p-5"
+      className="glass text-ink flex flex-col gap-3.5 rounded-[28px] p-5 sm:p-6"
       data-testid="admin-lock"
     >
-      <h2 className="text-xl font-extrabold">
-        <RubyText text={t("admin.lockTitle")} />
-      </h2>
-      <p className="text-cocoa font-bold">
+      <AdminHeading title={t("admin.lockTitle")} />
+      <p className="text-cocoa leading-[1.9] font-bold">
         <RubyText text={t("admin.lockHelp")} />
       </p>
-      {ADMIN_STAGES.map((st) => (
-        <label key={st.id} className="flex flex-col gap-1">
-          <span className="font-bold">
-            <RubyText text={st.label ? `${st.label}  ${st.title}` : st.title} />
-          </span>
-          <select
-            className="input py-2"
-            value={value[st.id] ?? ""}
-            onChange={(e) => pick(st.id, e.target.value)}
-            data-testid={`admin-lock-${st.id}`}
-          >
-            <option value="">{t("admin.lockNone")}</option>
-            {st.sections.map((s, i) => (
-              <option key={s.id} value={s.id}>
-                {`${i + 1}. ${s.title}`}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
+      <div className="grid gap-x-5 gap-y-3 lg:grid-cols-2">
+        {ADMIN_STAGES.map((st) => {
+          const on = Boolean(value[st.id]);
+          return (
+            <label
+              key={st.id}
+              className={`flex flex-col gap-1 rounded-[20px] border-[1.5px] px-3.5 pt-1.5 pb-3 ${on ? "bg-teal-soft border-teal-btn/45" : "cream-box"}`}
+            >
+              <span className="leading-[1.9] font-extrabold">
+                <RubyText text={st.label ? `${st.label}  ${st.title}` : st.title} />
+              </span>
+              <select
+                className="input h-12 py-0 text-lg"
+                value={value[st.id] ?? ""}
+                onChange={(e) => pick(st.id, e.target.value)}
+                data-testid={`admin-lock-${st.id}`}
+              >
+                <option value="">{t("admin.lockNone")}</option>
+                {st.sections.map((s, i) => (
+                  <option key={s.id} value={s.id}>
+                    {`${i + 1}. ${s.title}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          );
+        })}
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary min-h-12 px-6 text-lg"
           disabled={state === "saving"}
           onClick={() => void save()}
           data-testid="admin-lock-save"
@@ -95,7 +102,7 @@ function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
         </button>
         {message && (
           <span
-            className={`font-extrabold ${message === "admin.saved" ? "text-[#157a4e]" : "text-[#c43a4b]"}`}
+            className={`rounded-xl px-3 py-0.5 leading-[1.9] font-extrabold ${message === "admin.saved" ? "bg-leaf-soft text-leaf-deep" : "bg-coral-soft text-coral-deep"}`}
             data-testid="admin-lock-message"
           >
             <RubyText text={t(message)} />

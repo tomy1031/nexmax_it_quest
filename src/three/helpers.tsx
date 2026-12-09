@@ -1,6 +1,8 @@
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { useSettings } from "@/lib/store";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { isDrag } from "@/three/Interactable";
@@ -84,8 +86,8 @@ export function ClickRing() {
   });
   return (
     <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
-      <ringGeometry args={[0.8, 1, 40]} />
-      <meshBasicMaterial color="#7ff6ff" transparent toneMapped={false} />
+      <ringGeometry args={[0.78, 1, 48]} />
+      <meshBasicMaterial color="#fff6d6" transparent toneMapped={false} depthWrite={false} />
     </mesh>
   );
 }
@@ -116,27 +118,45 @@ export function ObjectiveMarker() {
   const onGround = target[1] < 0.2;
   return (
     <>
+      {/* 下を 指す ぷっくりした 矢印（あたたかい 黄色。白い ふちで、どの 色の 景色の 上でも 見える） */}
       <group ref={arrow}>
-        <mesh rotation={[Math.PI, 0, 0]} raycast={() => null}>
-          <coneGeometry args={[0.16, 0.34, 4]} />
-          <meshBasicMaterial color="#ffd84d" toneMapped={false} />
-        </mesh>
+        <mesh geometry={ARROW_GEO} material={ARROW_RIM} scale={1.16} raycast={() => null} />
+        <mesh geometry={ARROW_GEO} material={ARROW_MAT} raycast={() => null} />
       </group>
       {onGround && <GroundBeacon x={target[0]} z={target[2]} />}
     </>
   );
 }
 
+const ARROW_GEO = (() => {
+  const head = new THREE.ConeGeometry(0.2, 0.26, 14);
+  head.rotateX(Math.PI);
+  head.translate(0, -0.05, 0);
+  const shaft = new THREE.CylinderGeometry(0.09, 0.09, 0.2, 14);
+  shaft.translate(0, 0.17, 0);
+  const cap = new THREE.SphereGeometry(0.09, 14, 8);
+  cap.translate(0, 0.27, 0);
+  const g = mergeGeometries([head, shaft, cap], false)!;
+  g.computeVertexNormals();
+  return g;
+})();
+const ARROW_MAT = new THREE.MeshBasicMaterial({ color: "#ffc93c", toneMapped: false });
+const ARROW_RIM = new THREE.MeshBasicMaterial({
+  color: "#fffdf2",
+  toneMapped: false,
+  side: THREE.BackSide,
+});
+
 function GroundBeacon({ x, z }: { x: number; z: number }) {
-  const ref = useRef<THREE.Mesh>(null);
+  const ref = useRef<THREE.Group>(null);
   useFrame((s) => {
     const m = ref.current;
     if (!m) return;
-    const k = 1 + Math.sin(s.clock.elapsedTime * 3) * 0.12;
+    const k = 1 + Math.sin(s.clock.elapsedTime * 3) * 0.1;
     m.scale.set(k, k, k);
   });
   return (
-    <mesh
+    <group
       ref={ref}
       position={[x, 0.03, z]}
       rotation={[-Math.PI / 2, 0, 0]}
@@ -146,9 +166,26 @@ function GroundBeacon({ x, z }: { x: number; z: number }) {
         walkTo(x, z);
       }}
     >
-      <ringGeometry args={[0.45, 0.62, 40]} />
-      <meshBasicMaterial color="#38e1ff" transparent opacity={0.85} toneMapped={false} />
-    </mesh>
+      {/* やわらかい 黄色の 地＋白い 輪＋黄色の 輪 */}
+      <mesh>
+        <circleGeometry args={[0.46, 40]} />
+        <meshBasicMaterial
+          color="#ffe58a"
+          transparent
+          opacity={0.38}
+          toneMapped={false}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh position={[0, 0, 0.002]}>
+        <ringGeometry args={[0.46, 0.56, 48]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.95} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 0, 0.003]}>
+        <ringGeometry args={[0.56, 0.66, 48]} />
+        <meshBasicMaterial color="#ffc93c" transparent opacity={0.95} toneMapped={false} />
+      </mesh>
+    </group>
   );
 }
 
@@ -224,63 +261,201 @@ export function Companion() {
 
 export type LightPreset = "day" | "room" | "underground" | "train" | "night" | "rain";
 
-/** 光の決まり。polyfork の色は強い色調補正なしで作られているので、補正をかけずに明るさで合わせる。 */
+interface LightSpec {
+  /** 空からの光・地面からの照り返し・その強さ。 */
+  sky: string;
+  ground: string;
+  hemi: number;
+  /** 上からの あたたかい光（かげを作る）。 */
+  sun: string;
+  sunPower: number;
+  sunPos: [number, number, number];
+  /** 全体を うすく 明るくする光。 */
+  fill: string;
+  fillPower: number;
+  /** かげの こさ（0〜1）と、かげを作る広さ（自分のまわり 何 m）。 */
+  shadow: number;
+  shadowSize: number;
+  /** 部屋の まん中の 明かり。 */
+  lamp?: number;
+}
+
 /**
- * あかり。tomy さん「色合いが全般くらいけどもっと明るくできますか？」（2026-11-23）で、
- * どの場面も 3割ほど明るくし、下からの光（地面の照り返し）の色を明るくして、かげを浅くした。
+ * 光の決まり（docs/design/10_見た目の決まり.md §6）。
+ * 上からの あたたかい白い光＋空の水色の光＋地面からの クリーム色の照り返し。かげは うすく、やわらかく（黒くしない）。
+ * polyfork の色は強い色調補正なしで作られているので、明るさと 素材の色の整え方（src/factory/kit.ts）で合わせる。
+ * tomy さん「色合いが全般くらいけどもっと明るくできますか？」（2026-11-23）の明るさは保ち、
+ * 白く とびすぎて 色が うすく見えていた所を おさえた（2026-12-09）。
  */
+const LIGHTS: Record<LightPreset, LightSpec> = {
+  day: {
+    sky: "#dcf1ff",
+    ground: "#f6e4c4",
+    hemi: 1.7,
+    sun: "#fff1d8",
+    sunPower: 2.5,
+    sunPos: [8, 14, 6],
+    fill: "#fff6ea",
+    fillPower: 0.32,
+    shadow: 0.78,
+    shadowSize: 26,
+  },
+  room: {
+    sky: "#fff6e8",
+    ground: "#ecd3ae",
+    hemi: 1.55,
+    sun: "#fff0d6",
+    sunPower: 1.7,
+    sunPos: [-3, 6, 3],
+    fill: "#fff3e2",
+    fillPower: 0.3,
+    shadow: 0.62,
+    shadowSize: 14,
+    lamp: 5,
+  },
+  underground: {
+    sky: "#f8fbff",
+    ground: "#e6d6c0",
+    hemi: 1.75,
+    sun: "#fff8ee",
+    sunPower: 1.35,
+    sunPos: [2, 8, 4],
+    fill: "#fff8f0",
+    fillPower: 0.5,
+    shadow: 0.55,
+    shadowSize: 20,
+  },
+  train: {
+    sky: "#ffffff",
+    ground: "#e2d6c6",
+    hemi: 1.75,
+    sun: "#fffaf0",
+    sunPower: 1.15,
+    sunPos: [1, 6, 2],
+    fill: "#ffffff",
+    fillPower: 0.55,
+    shadow: 0.5,
+    shadowSize: 12,
+  },
+  // 夜の 駅と 電車（帰りの 電車）。黒く しない（パステルの 色合い）。少し 落として、あたたかい 色に する
+  night: {
+    sky: "#ffe9cc",
+    ground: "#7b7f9c",
+    hemi: 1.6,
+    sun: "#ffe2b8",
+    sunPower: 0.95,
+    sunPos: [2, 8, 4],
+    fill: "#c8cff0",
+    fillPower: 0.45,
+    shadow: 0.5,
+    shadowSize: 20,
+  },
+  // 雨の 朝の 外。空が くもって 光が やわらかい（かげを 浅く）。黒く しない（パステルの 色合い）
+  rain: {
+    sky: "#e6eef5",
+    ground: "#c4c2bc",
+    hemi: 2.0,
+    sun: "#f1f4f8",
+    sunPower: 1.05,
+    sunPos: [6, 14, 8],
+    fill: "#e6ebf0",
+    fillPower: 0.55,
+    shadow: 0.36,
+    shadowSize: 26,
+  },
+};
+
+/** あかり。場面ごとに 光を 書かず、ここの 決まりから 選ぶ。 */
 export function Lights({ preset }: { preset: LightPreset }) {
-  switch (preset) {
-    case "day":
-      return (
-        <>
-          <hemisphereLight args={["#e6f5ff", "#b9b4a2", 2.3]} />
-          <directionalLight position={[8, 14, 6]} intensity={2.5} color="#fff8ec" />
-          <ambientLight intensity={0.5} />
-        </>
-      );
-    case "room":
-      return (
-        <>
-          <hemisphereLight args={["#fff7ec", "#a8977f", 1.9]} />
-          <directionalLight position={[-3, 5, 2]} intensity={1.9} color="#fff3dc" />
-          <pointLight position={[0, 2.4, 0]} intensity={7} distance={9} color="#fff5e6" />
-          <ambientLight intensity={0.35} />
-        </>
-      );
-    case "underground":
-      return (
-        <>
-          <hemisphereLight args={["#f6faff", "#a2aab6", 2.1]} />
-          <directionalLight position={[2, 8, 4]} intensity={1.5} color="#ffffff" />
-          <ambientLight intensity={0.6} />
-        </>
-      );
-    case "train":
-      return (
-        <>
-          <hemisphereLight args={["#ffffff", "#a8aebb", 2.1]} />
-          <directionalLight position={[0, 6, 2]} intensity={1.3} />
-          <ambientLight intensity={0.65} />
-        </>
-      );
-    case "night":
-      // 夜の 駅と 電車（帰りの 電車）。黒く しない（パステルの 色合い）。少し 落として、あたたかい 色に する
-      return (
-        <>
-          <hemisphereLight args={["#ffe9cc", "#6f7890", 1.6]} />
-          <directionalLight position={[2, 8, 4]} intensity={0.95} color="#ffe2b8" />
-          <ambientLight intensity={0.45} color="#c8cff0" />
-        </>
-      );
-    case "rain":
-      // 雨の 朝の 外。空が くもって 光が やわらかい（かげを 浅く）。黒く しない（パステルの 色合い）
-      return (
-        <>
-          <hemisphereLight args={["#e3ebf3", "#9aa4b0", 2.2]} />
-          <directionalLight position={[6, 14, 8]} intensity={1.1} color="#eef3fa" />
-          <ambientLight intensity={0.6} color="#dfe6ee" />
-        </>
-      );
-  }
+  const L = LIGHTS[preset];
+  return (
+    <>
+      <hemisphereLight args={[L.sky, L.ground, L.hemi]} />
+      <Sun spec={L} />
+      {L.lamp ? (
+        <pointLight position={[0, 2.4, 0]} intensity={L.lamp} distance={9} color="#fff5e6" />
+      ) : null}
+      <ambientLight intensity={L.fillPower} color={L.fill} />
+    </>
+  );
+}
+
+/**
+ * 上からの光。「かるい」設定で なければ、やわらかい かげを 作る。
+ * かげの 地図は 自分の まわりだけ（光が 自分に ついて 動く）。場面の 物は 少し おきに 見て、かげを 落とす・受ける ように する。
+ */
+function Sun({ spec }: { spec: LightSpec }) {
+  const ref = useRef<THREE.DirectionalLight>(null);
+  const shadows = useSettings((s) => s.quality) !== "low";
+  const scene = useThree((s) => s.scene);
+  const gl = useThree((s) => s.gl);
+  const tick = useRef(0);
+  const odd = useRef(false);
+  const at = useRef({ x: Number.NaN, z: Number.NaN });
+  useEffect(() => {
+    const l = ref.current;
+    if (!l) return;
+    scene.add(l.target);
+    return () => {
+      scene.remove(l.target);
+    };
+  }, [scene]);
+  // かげの 地図は 2コマに 1回だけ 描く（描く 回数が 半分に なる。弱い PC でも 重く ならない ように）
+  useEffect(() => {
+    if (!shadows) return;
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl, shadows]);
+  useFrame((_, dt) => {
+    const l = ref.current;
+    if (!l) return;
+    if (!shadows) return;
+    // 光は 自分の 上（かげの 地図の まん中が 自分）。1m きざみで 動かす（かげが ちらつかない）
+    const px = Math.round(player.pos.x);
+    const pz = Math.round(player.pos.z);
+    const moved = px !== at.current.x || pz !== at.current.z;
+    if (moved) {
+      at.current.x = px;
+      at.current.z = pz;
+      l.position.set(px + spec.sunPos[0], spec.sunPos[1], pz + spec.sunPos[2]);
+      l.target.position.set(px, 0, pz);
+      l.target.updateMatrixWorld();
+    }
+    odd.current = !odd.current;
+    if (moved || odd.current) gl.shadowMap.needsUpdate = true;
+    tick.current -= dt;
+    if (tick.current > 0) return;
+    tick.current = 0.8;
+    scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || m.userData.shadowSet) return;
+      m.userData.shadowSet = true;
+      const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as
+        (THREE.Material & { isMeshBasicMaterial?: boolean }) | undefined;
+      if (!mat || mat.isMeshBasicMaterial) return;
+      m.receiveShadow = true;
+      // すけた 物（ガラス・光）は かげを 落とさない
+      if (!mat.transparent) m.castShadow = true;
+    });
+  });
+  const r = spec.shadowSize;
+  return (
+    <directionalLight
+      ref={ref}
+      position={spec.sunPos}
+      intensity={spec.sunPower}
+      color={spec.sun}
+      castShadow={shadows}
+      shadow-mapSize={[2048, 2048]}
+      shadow-bias={-0.0005}
+      shadow-normalBias={0.05}
+      shadow-intensity={spec.shadow}
+      shadow-radius={5}
+    >
+      <orthographicCamera attach="shadow-camera" args={[-r, r, r, -r, 0.5, 60]} />
+    </directionalLight>
+  );
 }

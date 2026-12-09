@@ -86,7 +86,7 @@ export function WordBook() {
     return (
       <div className="flex flex-col gap-3" data-testid="wordbook">
         <div
-          className="cream-box pop mx-auto flex w-full max-w-lg flex-col gap-3 rounded-[24px] bg-white p-4"
+          className="pop border-line bg-paper mx-auto flex w-full max-w-lg flex-col gap-3 rounded-[28px] border-2 p-5 shadow-[0_3px_0_var(--color-line-2)]"
           data-testid="wordbook-card"
           data-word={opened.word.id}
         >
@@ -101,7 +101,7 @@ export function WordBook() {
           <div className="flex justify-center">
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost min-h-12 min-w-36 text-lg"
               onClick={() => setOpen(null)}
               data-testid="wordbook-back"
             >
@@ -116,13 +116,16 @@ export function WordBook() {
   return (
     <div className="flex flex-col gap-3" data-testid="wordbook">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-baseline gap-3 text-xl font-extrabold">
-          <RubyText text={t("words.title")} />
-          <span className="text-cocoa text-base" data-testid="wordbook-count">
+        <h3 className="flex flex-wrap items-center gap-3 text-2xl font-extrabold">
+          <span className="flex items-center gap-2">
+            <span aria-hidden>📒</span>
+            <RubyText text={t("words.title")} />
+          </span>
+          <span className="pill pill-cocoa px-3.5 py-1 text-base" data-testid="wordbook-count">
             <RubyText text={t("words.count", { n: list.length, star })} />
           </span>
         </h3>
-        <div className="flex gap-2">
+        <div className="flex gap-2" role="group">
           <Chip
             active={filter === "all"}
             onClick={() => setFilter("all")}
@@ -145,7 +148,11 @@ export function WordBook() {
       </div>
 
       {places.length > 0 && (
-        <div className="flex flex-wrap gap-1.5" role="tablist" data-testid="wordbook-places">
+        <div
+          className="soft-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pt-1 pb-2"
+          role="tablist"
+          data-testid="wordbook-places"
+        >
           <PlaceTab
             active={place === "all"}
             onClick={() => setPlace("all")}
@@ -170,7 +177,7 @@ export function WordBook() {
 
       {place !== "all" && (
         <p
-          className="flex items-center gap-2 rounded-2xl bg-[#235d6e] px-4 py-1.5 text-lg font-extrabold text-white"
+          className="border-teal-btn/40 bg-teal-soft text-teal-deep flex items-center gap-2 rounded-2xl border-2 px-4 py-1.5 text-lg font-extrabold"
           data-testid="wordbook-place-title"
           data-place={place}
         >
@@ -180,12 +187,12 @@ export function WordBook() {
       )}
 
       <div className="cream-box flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
-        <p className="text-base leading-loose font-bold">
+        <p className="text-lg leading-loose font-bold">
           <RubyText text={t(list.length >= QUIZ_MIN ? "quiz.lead" : "quiz.need")} />
         </p>
         <button
           type="button"
-          className="btn btn-primary min-h-12 px-6 text-lg"
+          className="btn btn-primary min-h-13 px-6 text-lg"
           onClick={() => setQuiz(true)}
           disabled={list.length < QUIZ_MIN}
           data-testid="wordbook-quiz"
@@ -197,7 +204,7 @@ export function WordBook() {
       <WeekLearned words={week} onOpen={setOpen} />
 
       {shown.length === 0 ? (
-        <p className="text-cocoa font-bold" data-testid="wordbook-empty">
+        <p className="text-cocoa text-lg font-bold" data-testid="wordbook-empty">
           <RubyText text={t("words.empty")} />
         </p>
       ) : (
@@ -206,29 +213,34 @@ export function WordBook() {
             <li key={word.id}>
               <button
                 type="button"
-                className="text-ink flex w-full items-center gap-3 rounded-2xl border-2 border-[#e6d4b3] bg-[#fffbf0] px-3 py-2 text-left hover:bg-[#f8efdc]"
+                className="border-line bg-paper text-ink flex min-h-16 w-full items-center gap-3 rounded-[20px] border-2 px-3 py-1.5 text-left shadow-[0_3px_0_var(--color-line-2)] transition hover:-translate-y-0.5 hover:shadow-[0_5px_0_var(--color-line-2)]"
                 onClick={() => setOpen(word.id)}
                 data-testid={`wordbook-row-${word.id}`}
                 data-place={wordPlace}
               >
                 <WordPicture word={word} size="sm" />
-                <span className="min-w-0 flex-1 text-2xl leading-[1.9] font-extrabold">
+                <span className="min-w-0 flex-1 text-[26px] leading-[1.9] font-extrabold break-keep">
                   <RubyText text={word.word} />
                 </span>
                 {/* ぜんぶの ときは、出会った 場所の 札（場所の タブの ときは 出さない） */}
                 {place === "all" && (
-                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#235d6e] px-2.5 py-0.5 text-xs font-extrabold text-white">
+                  <span className="pill pill-teal shrink-0 px-2.5 py-0.5 text-sm">
                     <span aria-hidden>{PLACE_ICON[wordPlace]}</span>
                     <RubyText text={t(PLACE_LABEL[wordPlace])} />
                   </span>
                 )}
+                {/* 「知って いる」「知らない」は 色と 字の 両方で */}
                 {note.know !== undefined && (
-                  <span className="shrink-0 text-xl" data-testid={`wordbook-know-${word.id}`}>
-                    {note.know ? "😀" : "🤔"}
+                  <span
+                    className={`pill shrink-0 px-2.5 py-0.5 text-sm ${note.know ? "pill-leaf" : "pill-amber"}`}
+                    data-testid={`wordbook-know-${word.id}`}
+                  >
+                    <span aria-hidden>{note.know ? "😀" : "🤔"}</span>
+                    <RubyText text={t(note.know ? "word.know" : "word.dontKnow")} />
                   </span>
                 )}
                 <span
-                  className={`w-6 shrink-0 text-center text-xl ${note.ok ? "text-[#c47a14]" : "text-transparent"}`}
+                  className={`w-6 shrink-0 text-center text-2xl ${note.ok ? "text-amber-btn" : "text-transparent"}`}
                   aria-hidden={!note.ok}
                 >
                   ★
@@ -239,7 +251,7 @@ export function WordBook() {
         </ul>
       )}
 
-      <p className="text-cocoa text-sm font-bold">
+      <p className="text-cocoa text-base font-bold">
         <RubyText text={t("words.starHelp")} />
       </p>
     </div>
@@ -250,24 +262,21 @@ export function WordBook() {
 function WeekLearned({ words, onOpen }: { words: WordEntry[]; onOpen: (id: string) => void }) {
   return (
     <section
-      className="flex flex-col gap-2 rounded-2xl border-2 border-[#f2d48a] bg-[#fff6dc] px-4 py-2.5"
+      className="border-amber-btn/35 bg-amber-soft flex flex-col gap-2 rounded-[20px] border-2 px-4 py-2.5"
       data-testid="wordbook-week"
       data-n={words.length}
     >
       <h4 className="flex items-center gap-2 text-lg font-extrabold">
-        <span className="text-[#c47a14]" aria-hidden>
+        <span className="text-amber-btn" aria-hidden>
           ★
         </span>
         <RubyText text={t("words.week")} />
-        <span
-          className="rounded-full bg-[#b06d12] px-2.5 py-0.5 text-sm text-white"
-          data-testid="wordbook-week-count"
-        >
+        <span className="pill pill-amber px-2.5 py-0.5 text-sm" data-testid="wordbook-week-count">
           {t("words.weekCount", { n: words.length })}
         </span>
       </h4>
       {words.length === 0 ? (
-        <p className="text-cocoa text-sm leading-loose font-bold">
+        <p className="text-amber-deep text-base leading-loose font-bold">
           <RubyText text={t("words.weekNone")} />
         </p>
       ) : (
@@ -276,7 +285,7 @@ function WeekLearned({ words, onOpen }: { words: WordEntry[]; onOpen: (id: strin
             <li key={w.id}>
               <button
                 type="button"
-                className="text-ink flex items-center gap-1.5 rounded-full border-2 border-[#e6d4b3] bg-white py-0.5 pr-3 pl-1 text-lg leading-[1.9] font-extrabold hover:bg-[#f8efdc]"
+                className="border-line bg-paper text-ink flex min-h-12 items-center gap-1.5 rounded-full border-2 py-0.5 pr-3.5 pl-1 text-lg leading-[1.9] font-extrabold break-keep shadow-[0_2px_0_var(--color-line-2)] transition hover:-translate-y-0.5"
                 onClick={() => onOpen(w.id)}
                 data-testid={`wordbook-week-${w.id}`}
               >
@@ -305,7 +314,7 @@ function Chip({
   return (
     <button
       type="button"
-      className={`rounded-full border-2 px-4 py-1 text-sm font-extrabold ${active ? "border-[#48362c] bg-[#6e5648] text-white" : "text-ink border-[#e6d4b3] bg-white"}`}
+      className={`btn min-h-11 rounded-full px-4 py-1 text-base ${active ? "btn-teal" : "btn-ghost"}`}
       onClick={onClick}
       aria-pressed={active}
       data-testid={testid}
@@ -335,17 +344,15 @@ function PlaceTab({
     <button
       type="button"
       role="tab"
-      className={`flex items-center gap-1.5 rounded-t-2xl rounded-b-md border-2 px-3 py-1 text-base font-extrabold ${active ? "border-[#1b4a58] bg-[#235d6e] text-white" : "text-ink border-[#e6d4b3] bg-[#fffbf0] hover:bg-[#f8efdc]"}`}
+      className={`btn min-h-12 shrink-0 gap-1.5 rounded-2xl px-3.5 py-1 text-lg whitespace-nowrap ${active ? "btn-teal" : "btn-ghost"}`}
       onClick={onClick}
       aria-selected={active}
       data-testid={testid}
     >
       <span aria-hidden>{icon}</span>
       <RubyText text={label} />
-      <span
-        className={`rounded-full px-1.5 text-xs ${active ? "bg-white/25 text-white" : "bg-[#efe2c8] text-[#6e5648]"}`}
-      >
-        {n}
+      <span className="min-w-7 rounded-full bg-white/22 px-2 text-center text-sm text-white">
+        {t("words.weekCount", { n })}
       </span>
     </button>
   );

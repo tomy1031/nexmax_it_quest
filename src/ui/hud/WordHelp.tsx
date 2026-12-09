@@ -36,9 +36,9 @@ export function WordHelp() {
 
   if (seen || !active || !line) return null;
   return (
-    <div className="pointer-events-none absolute bottom-[10.5rem] left-1/2 z-[15] -translate-x-1/2 sm:bottom-[11.5rem]">
+    <div className="pointer-events-none absolute bottom-[12rem] left-1/2 z-[15] -translate-x-1/2 sm:bottom-[13rem]">
       <p
-        className="pop relative rounded-2xl border-2 border-[#8f5a10] bg-[#b06d12] px-4 py-2 text-lg font-extrabold text-white shadow-lg"
+        className="pop border-amber-deep bg-amber-btn relative rounded-full border-2 px-5 py-2 text-lg font-extrabold whitespace-nowrap text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.25),0_4px_0_rgb(138_87_10/0.9),0_10px_18px_rgb(92_62_38/0.22)]"
         data-testid="word-help"
       >
         <span className="mr-1.5" aria-hidden>
@@ -46,7 +46,7 @@ export function WordHelp() {
         </span>
         <RubyText text={t("word.tapHelp")} />
         <span
-          className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-[#8f5a10] bg-[#b06d12]"
+          className="border-amber-deep bg-amber-btn absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-r-2 border-b-2"
           aria-hidden
         />
       </p>

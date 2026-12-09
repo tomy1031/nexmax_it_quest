@@ -214,6 +214,45 @@ const FACE_MARKS: [FaceMark, UiKey][] = [
 
 const BASE = import.meta.env.BASE_URL;
 
+/** パーツの 絵の カード（目・まゆ・鼻・口・ほっぺ・髪型）。選んだ 物は teal の 太い ふち＋白い ✓、乗せると 少し 大きく。 */
+function tile(on: boolean): string {
+  return `rounded-2xl border-[3px] text-white transition ${
+    on
+      ? "border-teal-deep bg-teal-btn ring-teal-btn/30 scale-[1.04] shadow-[0_3px_0_var(--color-teal-deep)] ring-4"
+      : "border-cocoa-deep bg-cocoa-btn shadow-[0_3px_0_var(--color-cocoa-deep)] hover:scale-[1.05] hover:brightness-110"
+  }`;
+}
+
+/** 選んだ パーツの 右上の 白い ✓。 */
+function PickedMark() {
+  return (
+    <span
+      className="stamp bg-teal-btn absolute top-1 right-1 grid h-6 w-6 place-items-center rounded-full border-2 border-white text-white"
+      aria-hidden
+    >
+      <IconCheck className="h-3.5 w-3.5" />
+    </span>
+  );
+}
+
+/** 色の 見本の まる（44px）。選んだ 色は teal の 太い ふち＋白い ✓。 */
+function swatch(on: boolean): string {
+  return `relative grid h-11 w-11 place-items-center rounded-full border-[3px] shadow-[0_2px_0_rgb(var(--shadow-rgb)/0.25)] transition ${
+    on ? "ring-teal-btn scale-110 border-white ring-4" : "border-white hover:scale-110"
+  }`;
+}
+
+function SwatchCheck() {
+  return (
+    <span
+      className="stamp bg-teal-btn grid h-6 w-6 place-items-center rounded-full border-2 border-white text-white"
+      aria-hidden
+    >
+      <IconCheck className="h-3.5 w-3.5" />
+    </span>
+  );
+}
+
 const HAIR_STYLES: [HairStyle, UiKey][] = [
   ["model", "avatar.hs.model"],
   ["spiky", "avatar.hs.spiky"],
@@ -659,7 +698,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
     return (
       <div className="flex flex-col gap-2">
         {opts.label && (
-          <div className="text-ink text-sm font-extrabold">
+          <div className="text-ink text-base font-extrabold">
             <RubyText text={t(opts.label)} />
           </div>
         )}
@@ -668,14 +707,16 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             <button
               key={c}
               type="button"
-              className={`h-9 w-9 rounded-full border-[3px] shadow transition ${cur === c ? "scale-110 border-[#1f9b6c] ring-2 ring-[#47352b]" : "border-white hover:scale-105"}`}
+              className={swatch(cur === c)}
               style={{ background: c }}
               onClick={() => set({ [key]: c })}
               aria-label={c}
-            />
+            >
+              {cur === c && <SwatchCheck />}
+            </button>
           ))}
           {custom && (
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#48362c] bg-[#6e5648] px-3 py-1.5 text-xs font-extrabold text-white hover:bg-[#7d6253]">
+            <label className="btn btn-ghost min-h-11 cursor-pointer gap-1.5 rounded-full px-3 py-1 text-sm">
               <input
                 type="color"
                 value={cur}
@@ -698,7 +739,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
     >
       {/* 左: どう森ふう パステル着がえスタジオ */}
       <div
-        className="relative h-72 shrink-0 overflow-hidden rounded-[22px] border-2 border-[#e6d4b3] shadow-inner md:h-auto md:min-h-[500px] md:w-[44%]"
+        className="border-line relative h-72 shrink-0 overflow-hidden rounded-[24px] border-2 shadow-inner md:h-auto md:min-h-[500px] md:w-[44%]"
         style={{ background: bg.css }}
       >
         <Canvas
@@ -739,14 +780,14 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
 
         {/* 左上: 名前・身長バッジ & カメラ切り替え */}
         <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-col gap-1.5">
-          <div className="flex items-center gap-2 rounded-full bg-[#5c463a]/90 px-3 py-1 text-xs font-extrabold text-white shadow">
+          <div className="pill pill-cocoa gap-2 self-start px-3.5 py-1 text-sm">
             {nickname && <span>{nickname}</span>}
             <span className="text-white">{avatar.height} cm</span>
           </div>
-          <div className="pointer-events-auto flex flex-wrap gap-1">
+          <div className="pointer-events-auto flex flex-wrap gap-1.5">
             <button
               type="button"
-              className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs transition ${yawTarget === 0 ? "bg-[#1f9b6c]" : "bg-[#5c463a]/85 hover:bg-[#705547]"}`}
+              className={`btn min-h-11 rounded-2xl px-3 py-1 text-sm ${yawTarget === 0 ? "btn-teal" : "btn-ghost"}`}
               onClick={() => {
                 playSfx("click");
                 setYawTarget(0);
@@ -756,7 +797,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             </button>
             <button
               type="button"
-              className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs transition ${yawTarget === Math.PI ? "bg-[#1f9b6c]" : "bg-[#5c463a]/85 hover:bg-[#705547]"}`}
+              className={`btn min-h-11 rounded-2xl px-3 py-1 text-sm ${yawTarget === Math.PI ? "btn-teal" : "btn-ghost"}`}
               onClick={() => {
                 playSfx("click");
                 setYawTarget(Math.PI);
@@ -766,7 +807,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             </button>
             <button
               type="button"
-              className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs transition ${viewMode === "face" ? "bg-[#1f9b6c]" : "bg-[#5c463a]/85 hover:bg-[#705547]"}`}
+              className={`btn min-h-11 rounded-2xl px-3 py-1 text-sm ${viewMode === "face" ? "btn-teal" : "btn-ghost"}`}
               onClick={() => {
                 playSfx("click");
                 setViewMode((v) => (v === "face" ? "auto" : "face"));
@@ -776,7 +817,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             </button>
             <button
               type="button"
-              className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs transition ${viewMode === "full" ? "bg-[#1f9b6c]" : "bg-[#5c463a]/85 hover:bg-[#705547]"}`}
+              className={`btn min-h-11 rounded-2xl px-3 py-1 text-sm ${viewMode === "full" ? "btn-teal" : "btn-ghost"}`}
               onClick={() => {
                 playSfx("click");
                 setViewMode((v) => (v === "full" ? "auto" : "full"));
@@ -788,12 +829,12 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
         </div>
 
         {/* 右上: スタジオの 背景テーマ 4つ */}
-        <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-[#5c463a]/85 px-2.5 py-1.5 shadow">
+        <div className="pill pill-cocoa absolute top-2.5 right-2.5 gap-2 px-2.5 py-1.5">
           {(Object.keys(BACKDROPS) as BackdropId[]).map((id) => (
             <button
               key={id}
               type="button"
-              className={`h-5 w-5 rounded-full border-2 transition ${backdrop === id ? "scale-115 border-white ring-2 ring-[#f5bf3b]" : "border-white/75 opacity-90 hover:opacity-100"}`}
+              className={`h-8 w-8 rounded-full border-[3px] transition ${backdrop === id ? "ring-teal-btn scale-110 border-white ring-[3px]" : "border-white/75 hover:scale-110"}`}
               style={{ background: BACKDROPS[id].dot }}
               onClick={() => {
                 playSfx("click");
@@ -807,15 +848,15 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
 
         {/* 下: ポーズ確認バー */}
         <div className="absolute right-2 bottom-2 left-2 flex flex-col items-center gap-1">
-          <div className="rounded-full bg-[#5c463a]/80 px-2.5 py-0.5 text-[11px] font-bold text-white">
+          <div className="pill pill-cocoa px-3 py-0.5 text-sm">
             <RubyText text={t("avatar.dragHint")} />
           </div>
-          <div className="flex flex-wrap justify-center gap-1 rounded-2xl bg-[#5c463a]/90 p-1.5 shadow-lg">
+          <div className="bg-cocoa-deep/85 flex flex-wrap justify-center gap-1 rounded-[20px] p-1.5 shadow-[0_3px_0_rgb(0_0_0/0.12)]">
             {POSES.map((p) => (
               <button
                 key={p.id}
                 type="button"
-                className={`rounded-xl px-2.5 py-1 text-xs font-extrabold text-white transition ${pose === p.id ? "bg-[#1f9b6c] ring-1 ring-white" : "bg-white/15 hover:bg-white/25"}`}
+                className={`min-h-11 rounded-2xl px-2.5 py-1 text-sm font-extrabold whitespace-nowrap text-white transition ${pose === p.id ? "bg-teal-btn ring-2 ring-white" : "bg-white/15 hover:bg-white/25"}`}
                 onClick={() => {
                   playSfx("click");
                   setPose(p.id);
@@ -836,14 +877,14 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             <h2 className="text-ink text-xl leading-tight font-extrabold md:text-2xl">
               <RubyText text={t("avatar.title")} />
             </h2>
-            <p className="text-cocoa text-xs font-bold">
+            <p className="text-cocoa text-sm font-bold">
               <RubyText text={t("avatar.subtitle")} />
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="btn btn-ghost px-3 py-1.5 text-sm"
+              className="btn btn-ghost min-h-11 px-4 py-1.5 text-base"
               onClick={undo}
               disabled={history.length === 0}
               data-testid="avatar-undo"
@@ -852,7 +893,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             </button>
             <button
               type="button"
-              className="btn btn-primary px-3.5 py-1.5 text-sm"
+              className="btn btn-amber min-h-11 px-4 py-1.5 text-base"
               onClick={random}
               data-testid="avatar-random"
             >
@@ -869,15 +910,13 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
               <button
                 key={c.id}
                 type="button"
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 px-1 py-2 text-xs font-extrabold text-white transition md:flex-row md:gap-1.5 md:text-sm ${
-                  active
-                    ? "border-[#146e4c] bg-[#1f9b6c] shadow-[0_3px_0_#136848]"
-                    : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"
+                className={`btn min-h-12 flex-col gap-0.5 rounded-2xl px-1 py-1.5 text-sm md:flex-row md:gap-1.5 md:text-base ${
+                  active ? "btn-teal" : "btn-ghost"
                 }`}
                 onClick={() => selectCategory(c.id)}
                 data-testid={`avatar-cat-${c.id}`}
               >
-                <CategoryIcon id={c.id} className="h-4 w-4 shrink-0" />
+                <CategoryIcon id={c.id} className="h-5 w-5 shrink-0" />
                 <RubyText text={t(c.label)} />
               </button>
             );
@@ -886,15 +925,13 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
 
         {/* 第2階層: カテゴリ内の サブタブ */}
         {SUB_TABS[cat].length > 1 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {SUB_TABS[cat].map((tb) => (
               <button
                 key={tb.id}
                 type="button"
-                className={`rounded-xl border-2 px-3 py-1.5 text-sm font-extrabold text-white transition ${
-                  sub === tb.id
-                    ? "border-[#146e4c] bg-[#1f9b6c] shadow-xs"
-                    : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"
+                className={`btn min-h-11 rounded-2xl px-3.5 py-1 text-base ${
+                  sub === tb.id ? "btn-teal" : "btn-ghost"
                 }`}
                 onClick={() => selectSub(tb.id)}
                 data-testid={`avatar-tab-${tb.id}`}
@@ -906,7 +943,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
         )}
 
         {/* 選択エリア（スクロール可能） */}
-        <div className="cream-box min-h-0 flex-1 overflow-y-auto rounded-[22px] p-3.5">
+        <div className="cream-box soft-scroll min-h-0 flex-1 overflow-y-auto rounded-[22px] p-3.5">
           {/* ── おすすめコーデ（プリセット） ── */}
           {sub === "presets" && (
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3">
@@ -914,7 +951,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                 <button
                   key={p.id}
                   type="button"
-                  className="text-ink group flex items-center gap-2.5 rounded-2xl border-2 border-[#e6d4b3] bg-white p-3 text-left font-extrabold shadow-[0_3px_0_#e2cfa9] transition hover:scale-[1.02] hover:border-[#1f9b6c] hover:bg-[#fffef8]"
+                  className="text-ink group border-line bg-paper hover:border-teal-btn flex min-h-16 items-center gap-2.5 rounded-[20px] border-2 p-3 text-left font-extrabold shadow-[0_3px_0_var(--color-line-2)] transition hover:-translate-y-0.5 hover:shadow-[0_5px_0_var(--color-line-2)]"
                   onClick={() => applyPreset(p)}
                   data-testid={`avatar-preset-${p.id}`}
                 >
@@ -924,7 +961,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   >
                     <CategoryIcon id="presets" className="h-5 w-5 text-white" />
                   </span>
-                  <span className="text-sm leading-snug">
+                  <span className="text-base leading-snug">
                     <RubyText text={t(p.label)} />
                   </span>
                 </button>
@@ -939,13 +976,13 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
           {sub === "eyes" && (
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
-                <div className="text-ink text-sm font-extrabold">
+                <div className="text-ink text-base font-extrabold">
                   <RubyText text={t("avatar.eyeColor")} />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    className={`rounded-full border-2 px-3 py-1 text-xs font-extrabold text-white transition ${!avatar.eyeColor ? "border-[#146e4c] bg-[#1f9b6c]" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    className={`btn min-h-11 rounded-full px-3.5 py-1 text-sm ${!avatar.eyeColor ? "btn-teal" : "btn-ghost"}`}
                     onClick={() => set({ eyeColor: undefined })}
                   >
                     <RubyText text={t("avatar.eyeColorDefault")} />
@@ -954,11 +991,13 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                     <button
                       key={c}
                       type="button"
-                      className={`h-8 w-8 rounded-full border-[3px] shadow transition ${avatar.eyeColor === c ? "scale-110 border-[#1f9b6c] ring-2 ring-[#47352b]" : "border-white hover:scale-105"}`}
+                      className={swatch(avatar.eyeColor === c)}
                       style={{ background: c }}
                       onClick={() => set({ eyeColor: c })}
                       aria-label={c}
-                    />
+                    >
+                      {avatar.eyeColor === c && <SwatchCheck />}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -967,10 +1006,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={e}
                     type="button"
-                    className={`flex w-[92px] flex-col items-center gap-1 rounded-xl border-2 px-1 py-1.5 text-[12px] font-extrabold whitespace-nowrap text-white transition ${avatar.eyes === e ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    className={`relative flex w-[92px] flex-col items-center gap-1 px-1 py-1.5 text-sm font-extrabold whitespace-nowrap ${tile(avatar.eyes === e)}`}
                     onClick={() => set({ eyes: e })}
                     data-testid={`avatar-eyes-${e}`}
                   >
+                    {avatar.eyes === e && <PickedMark />}
                     <EyePair style={e} skin={avatar.skin} />
                     <RubyText text={t(key)} />
                   </button>
@@ -986,10 +1026,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                 <button
                   key={b}
                   type="button"
-                  className={`flex w-[96px] flex-col items-center gap-1 rounded-xl border-2 px-1.5 py-2 text-xs font-extrabold text-white transition ${(avatar.eyebrow ?? "soft") === b ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                  className={`relative flex w-[96px] flex-col items-center gap-1 px-1.5 py-2 text-sm font-extrabold ${tile((avatar.eyebrow ?? "soft") === b)}`}
                   onClick={() => set({ eyebrow: b })}
                   data-testid={`avatar-brow-${b}`}
                 >
+                  {(avatar.eyebrow ?? "soft") === b && <PickedMark />}
                   <FacePartPair
                     sheet="face_mouth"
                     col={EYEBROW_COLS[b]}
@@ -1010,10 +1051,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                 <button
                   key={n}
                   type="button"
-                  className={`flex w-[92px] flex-col items-center gap-1 rounded-xl border-2 px-1.5 py-2 text-xs font-extrabold text-white transition ${(avatar.nose ?? "dot") === n ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                  className={`relative flex w-[92px] flex-col items-center gap-1 px-1.5 py-2 text-sm font-extrabold ${tile((avatar.nose ?? "dot") === n)}`}
                   onClick={() => set({ nose: n })}
                   data-testid={`avatar-nose-${n}`}
                 >
+                  {(avatar.nose ?? "dot") === n && <PickedMark />}
                   <FacePartSingle
                     sheet="face_mouth"
                     col={NOSE_COLS[n]}
@@ -1036,10 +1078,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={m}
                     type="button"
-                    className={`flex w-[96px] flex-col items-center gap-1 rounded-xl border-2 px-1.5 py-2 text-xs font-extrabold text-white transition ${(avatar.mouth ?? "smile") === m ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    className={`relative flex w-[96px] flex-col items-center gap-1 px-1.5 py-2 text-sm font-extrabold ${tile((avatar.mouth ?? "smile") === m)}`}
                     onClick={() => set({ mouth: m })}
                     data-testid={`avatar-mouth-${m}`}
                   >
+                    {(avatar.mouth ?? "smile") === m && <PickedMark />}
                     <FacePartSingle
                       sheet="face_mouth"
                       col={mc}
@@ -1062,13 +1105,14 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={ch}
                     type="button"
-                    className={`flex w-[96px] flex-col items-center gap-1 rounded-xl border-2 px-1.5 py-2 text-xs font-extrabold text-white transition ${curCheek === ch ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    className={`relative flex w-[96px] flex-col items-center gap-1 px-1.5 py-2 text-sm font-extrabold ${tile(curCheek === ch)}`}
                     onClick={() => set({ cheek: ch, blush: ch !== "none" })}
                     data-testid={`avatar-cheek-${ch}`}
                   >
+                    {curCheek === ch && <PickedMark />}
                     {ch === "none" ? (
                       <span
-                        className="flex h-11 w-[76px] items-center justify-center rounded-lg text-xs font-extrabold text-[#3a2a24]"
+                        className="text-ink flex h-11 w-[76px] items-center justify-center rounded-lg text-sm font-extrabold"
                         style={{ background: avatar.skin }}
                       >
                         —
@@ -1087,7 +1131,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                 ))}
               </div>
               <div className="flex flex-col gap-2">
-                <div className="text-ink text-sm font-extrabold">
+                <div className="text-ink text-base font-extrabold">
                   <RubyText text={t("avatar.faceMark")} />
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1095,10 +1139,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                     <button
                       key={mk}
                       type="button"
-                      className={`btn py-2 text-sm ${(avatar.faceMark ?? "none") === mk ? "btn-primary" : "btn-ghost"}`}
+                      className={`btn min-h-11 py-1.5 text-base ${(avatar.faceMark ?? "none") === mk ? "btn-teal" : "btn-ghost"}`}
                       onClick={() => set({ faceMark: mk })}
                       data-testid={`avatar-mark-${mk}`}
                     >
+                      {(avatar.faceMark ?? "none") === mk && <IconCheck className="h-4 w-4" />}
                       <RubyText text={t(key)} />
                     </button>
                   ))}
@@ -1115,7 +1160,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={g.id}
                     type="button"
-                    className={`rounded-full border-2 px-3 py-1 text-xs font-extrabold text-white transition ${hairGroup === g.id ? "border-[#146e4c] bg-[#1f9b6c]" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    className={`btn min-h-11 rounded-full px-3.5 py-1 text-sm ${hairGroup === g.id ? "btn-teal" : "btn-ghost"}`}
                     onClick={() => {
                       playSfx("click");
                       setHairGroup(g.id);
@@ -1130,10 +1175,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={hs}
                     type="button"
-                    className={`flex w-[92px] flex-col items-center rounded-xl border-2 px-1 pb-1.5 text-[12px] font-extrabold whitespace-nowrap text-white transition ${avatar.hairStyle === hs ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    className={`relative flex w-[92px] flex-col items-center px-1 pb-1.5 text-sm font-extrabold whitespace-nowrap ${tile(avatar.hairStyle === hs)}`}
                     onClick={() => set({ hairStyle: hs })}
                     data-testid={`avatar-hair-${hs}`}
                   >
+                    {avatar.hairStyle === hs && <PickedMark />}
                     <img
                       src={`${BASE}img/hair/${hs}.png`}
                       alt=""
@@ -1158,7 +1204,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={o}
                     type="button"
-                    className={`btn ${avatar.outfit === o ? "btn-primary" : "btn-ghost"} text-base`}
+                    className={`btn min-h-12 ${avatar.outfit === o ? "btn-teal" : "btn-ghost"} text-lg`}
                     onClick={() => set({ outfit: o })}
                     data-testid={`avatar-outfit-${o}`}
                   >
@@ -1170,7 +1216,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
 
               {avatar.outfit === "casual" && (
                 <div className="flex flex-col gap-2">
-                  <div className="text-ink text-sm font-extrabold">
+                  <div className="text-ink text-base font-extrabold">
                     <RubyText text={t("avatar.casualStyle")} />
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -1178,10 +1224,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                       <button
                         key={cs}
                         type="button"
-                        className={`btn py-2 text-sm ${curCasual === cs ? "btn-primary" : "btn-ghost"}`}
+                        className={`btn min-h-11 py-1.5 text-base ${curCasual === cs ? "btn-teal" : "btn-ghost"}`}
                         onClick={() => set({ casualStyle: cs })}
                         data-testid={`avatar-casual-${cs}`}
                       >
+                        {curCasual === cs && <IconCheck className="h-4 w-4" />}
                         <RubyText text={t(key)} />
                       </button>
                     ))}
@@ -1191,7 +1238,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
 
               {avatar.outfit === "kigurumi" && (
                 <div className="flex flex-col gap-2">
-                  <div className="text-ink text-sm font-extrabold">
+                  <div className="text-ink text-base font-extrabold">
                     <RubyText text={t("avatar.kigurumiKind")} />
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -1199,10 +1246,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                       <button
                         key={k}
                         type="button"
-                        className={`btn py-2 text-sm ${(avatar.kigurumi ?? "bear") === k ? "btn-primary" : "btn-ghost"}`}
+                        className={`btn min-h-11 py-1.5 text-base ${(avatar.kigurumi ?? "bear") === k ? "btn-teal" : "btn-ghost"}`}
                         onClick={() => set({ kigurumi: k })}
                         data-testid={`avatar-kigurumi-${k}`}
                       >
+                        {(avatar.kigurumi ?? "bear") === k && <IconCheck className="h-4 w-4" />}
                         <RubyText text={t(key)} />
                       </button>
                     ))}
@@ -1223,15 +1271,18 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={f.label}
                     type="button"
-                    className={`btn ${avatar.figure === f.figure && bottomOf(avatar) === f.bottom ? "btn-primary" : "btn-ghost"}`}
+                    className={`btn min-h-12 text-lg ${avatar.figure === f.figure && bottomOf(avatar) === f.bottom ? "btn-teal" : "btn-ghost"}`}
                     onClick={() => set({ figure: f.figure, bottom: f.bottom })}
                   >
+                    {avatar.figure === f.figure && bottomOf(avatar) === f.bottom && (
+                      <IconCheck className="h-5 w-5" />
+                    )}
                     <RubyText text={t(f.label)} />
                   </button>
                 ))}
               </div>
               <div className="flex flex-col gap-2">
-                <div className="text-ink text-sm font-extrabold">
+                <div className="text-ink text-base font-extrabold">
                   <RubyText text={t("avatar.height")} />
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
@@ -1242,7 +1293,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                     step={1}
                     value={avatar.height}
                     onChange={(e) => set({ height: Number(e.target.value) }, { quiet: true })}
-                    className="w-64 accent-[#1f9b6c]"
+                    className="accent-teal-btn h-11 w-64"
                     data-testid="avatar-height"
                   />
                   <span className="text-ink text-2xl font-extrabold">{avatar.height} cm</span>
@@ -1282,9 +1333,10 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                     <button
                       key={k}
                       type="button"
-                      className={`btn py-2 text-sm ${(avatar.kigurumi ?? "bear") === k ? "btn-primary" : "btn-ghost"}`}
+                      className={`btn min-h-11 py-1.5 text-base ${(avatar.kigurumi ?? "bear") === k ? "btn-teal" : "btn-ghost"}`}
                       onClick={() => set({ kigurumi: k })}
                     >
+                      {(avatar.kigurumi ?? "bear") === k && <IconCheck className="h-4 w-4" />}
                       <RubyText text={t(key)} />
                     </button>
                   ))}
@@ -1301,13 +1353,14 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={st}
                     type="button"
-                    className={`btn py-2 text-sm ${shoeTypeOf(avatar) === st ? "btn-primary" : "btn-ghost"}`}
+                    className={`btn min-h-11 py-1.5 text-base ${shoeTypeOf(avatar) === st ? "btn-teal" : "btn-ghost"}`}
                     onClick={() => {
                       set({ shoeType: st });
                       if (avatar.outfit === "suit" && st !== "leather") setWarn("avatar.shoeSuit");
                     }}
                     data-testid={`avatar-shoe-${st}`}
                   >
+                    {shoeTypeOf(avatar) === st && <IconCheck className="h-4 w-4" />}
                     <RubyText text={t(key)} />
                   </button>
                 ))}
@@ -1324,13 +1377,14 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={b}
                     type="button"
-                    className={`btn py-2 text-sm ${curBag === b ? "btn-primary" : "btn-ghost"}`}
+                    className={`btn min-h-11 py-1.5 text-base ${curBag === b ? "btn-teal" : "btn-ghost"}`}
                     onClick={() => {
                       set({ bagStyle: b, bag: b !== "none" });
                       if (b !== "none") setYawTarget(Math.PI);
                     }}
                     data-testid={`avatar-bag-${b}`}
                   >
+                    {curBag === b && <IconCheck className="h-4 w-4" />}
                     <RubyText text={t(key)} />
                   </button>
                 ))}
@@ -1351,10 +1405,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={h}
                     type="button"
-                    className={`btn py-2 text-sm ${(avatar.hat ?? "none") === h ? "btn-primary" : "btn-ghost"}`}
+                    className={`btn min-h-11 py-1.5 text-base ${(avatar.hat ?? "none") === h ? "btn-teal" : "btn-ghost"}`}
                     onClick={() => set({ hat: h })}
                     data-testid={`avatar-hat-${h}`}
                   >
+                    {(avatar.hat ?? "none") === h && <IconCheck className="h-4 w-4" />}
                     <RubyText text={t(key)} />
                   </button>
                 ))}
@@ -1378,10 +1433,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={g}
                     type="button"
-                    className={`btn py-2 text-sm ${curGlasses === g ? "btn-primary" : "btn-ghost"}`}
+                    className={`btn min-h-11 py-1.5 text-base ${curGlasses === g ? "btn-teal" : "btn-ghost"}`}
                     onClick={() => set({ glassesStyle: g, glasses: g !== "none" })}
                     data-testid={`avatar-glasses-${g}`}
                   >
+                    {curGlasses === g && <IconCheck className="h-4 w-4" />}
                     <RubyText text={t(key)} />
                   </button>
                 ))}
@@ -1402,10 +1458,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                   <button
                     key={nw}
                     type="button"
-                    className={`btn py-2 text-sm ${(avatar.neckwear ?? "none") === nw ? "btn-primary" : "btn-ghost"}`}
+                    className={`btn min-h-11 py-1.5 text-base ${(avatar.neckwear ?? "none") === nw ? "btn-teal" : "btn-ghost"}`}
                     onClick={() => set({ neckwear: nw })}
                     data-testid={`avatar-neck-${nw}`}
                   >
+                    {(avatar.neckwear ?? "none") === nw && <IconCheck className="h-4 w-4" />}
                     <RubyText text={t(key)} />
                   </button>
                 ))}
@@ -1426,10 +1483,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                 <button
                   key={a}
                   type="button"
-                  className={`btn py-2 text-sm ${(avatar.accessory ?? "none") === a ? "btn-primary" : "btn-ghost"}`}
+                  className={`btn min-h-11 py-1.5 text-base ${(avatar.accessory ?? "none") === a ? "btn-teal" : "btn-ghost"}`}
                   onClick={() => set({ accessory: a })}
                   data-testid={`avatar-acc-${a}`}
                 >
+                  {(avatar.accessory ?? "none") === a && <IconCheck className="h-4 w-4" />}
                   <RubyText text={t(key)} />
                 </button>
               ))}
@@ -1440,7 +1498,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
         {/* 注意メッセージ */}
         {warn && (
           <p
-            className="pop rounded-2xl border-2 border-[#e0b248] bg-[#fff5d6] px-4 py-2.5 text-base font-extrabold text-[#6b4408]"
+            className="pop border-amber-btn/50 bg-amber-soft text-amber-deep rounded-[20px] border-2 px-4 py-2.5 text-lg font-extrabold"
             data-testid="avatar-warn"
           >
             <RubyText text={t(warn)} />
@@ -1451,7 +1509,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
         <div className="flex justify-end">
           <button
             type="button"
-            className="btn btn-primary px-8 text-lg"
+            className="btn btn-primary min-h-14 px-10 text-xl"
             onClick={finish}
             data-testid="avatar-done"
           >

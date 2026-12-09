@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import stage3 from "@content/stages/stage3.json";
@@ -19,7 +19,14 @@ import shitsumon from "@content/stages/shitsumon.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
-import { drawRuby, ensureFont, makeCanvas, roundRect } from "@/factory/text-canvas";
+import {
+  drawRuby,
+  ensureFont,
+  FONT_FAMILY,
+  makeCanvas,
+  measureRuby,
+  roundRect,
+} from "@/factory/text-canvas";
 import { RubyText } from "@/ui/RubyText";
 import { usePhotoUrl } from "@/ui/use-photo";
 
@@ -116,89 +123,141 @@ export function Certificate({
 
   return (
     <div
-      className="pop text-ink w-full max-w-3xl overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#fffdf6,#eefaf2)] shadow-2xl ring-8 ring-[#e0b84c]/75"
+      className="pop text-ink border-amber-btn/60 from-paper to-paper-2 relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[840px] flex-col overflow-hidden rounded-[32px] border-[3px] bg-linear-to-b shadow-[var(--card-shadow-lg)]"
       data-testid="certificate"
     >
-      <div className="relative flex flex-col items-center gap-4 p-6 sm:p-8">
-        <p className="relative text-sm font-extrabold tracking-[0.4em] text-[#9a7212]">
-          NEXMAX IT QUEST
-        </p>
-        <h2 className="text-ink relative text-5xl font-black tracking-widest">
-          <RubyText text={t("cert.title")} />
+      <Frame />
+      {/* 中が長いときは ここだけが動く（下の ボタンは いつも 見える） */}
+      <div className="soft-scroll relative flex min-h-0 flex-col items-center gap-1.5 overflow-y-auto px-6 pt-4 pb-2 sm:px-10">
+        <p className="text-amber-deep text-sm font-extrabold tracking-[0.42em]">NEXMAX IT QUEST</p>
+        <h2 className="flex items-center gap-4 text-[40px] leading-[1.6] font-black">
+          <span aria-hidden className="bg-amber-btn/45 h-0.5 w-12 rounded-full sm:w-20" />
+          <span className="pl-[0.28em] tracking-[0.28em]">
+            <RubyText text={t("cert.title")} />
+          </span>
+          <span aria-hidden className="bg-amber-btn/45 h-0.5 w-12 rounded-full sm:w-20" />
         </h2>
-        <div className="flex w-full flex-col items-center gap-5 sm:flex-row">
-          <div className="grid h-32 w-32 shrink-0 place-items-center overflow-hidden rounded-3xl border-4 border-[#e0b84c] bg-[#e6f7ef]">
-            {photo ? (
-              <img src={photo} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <img src={`${BASE}img/nexmax/hello.webp`} alt="" className="h-28 w-28" />
-            )}
+
+        <div className="flex w-full flex-col items-center gap-5 sm:flex-row sm:justify-center">
+          <div className="border-amber-btn/60 bg-paper grid h-[104px] w-[104px] shrink-0 place-items-center rounded-[26px] border-2 p-1 shadow-[0_4px_10px_rgb(var(--shadow-rgb)/0.14)]">
+            <div className="bg-leaf-soft grid h-full w-full place-items-center overflow-hidden rounded-[20px]">
+              {photo ? (
+                <img src={photo} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <img src={`${BASE}img/nexmax/hello.webp`} alt="" className="h-[92%] w-[92%]" />
+              )}
+            </div>
           </div>
-          <div className="flex flex-col gap-2 text-center sm:text-left">
-            <p className="text-cocoa text-lg font-bold">
+          <div className="flex min-w-0 flex-col items-center gap-1 sm:items-start">
+            <p className="text-cocoa leading-[1.9] font-bold">
               <RubyText text={t("cert.company")} />
             </p>
-            <p className="text-3xl font-black">{profile.name}</p>
-            <p className="text-lg font-extrabold text-[#178358]">
+            <p className="text-[32px] leading-[1.25] font-black">{profile.name}</p>
+            <p className="pill pill-leaf mt-1 px-4 pt-1 pb-0.5 text-lg leading-[1.75]">
               <RubyText text={t(cert.stage)} />
-            </p>
-            <p className="text-lg leading-[2.2] font-bold">
-              <RubyText text={t(cert.body)} />
             </p>
           </div>
         </div>
-        <div className="cream-box w-full rounded-2xl p-4">
-          <p className="mb-2 font-extrabold text-[#9a7212]">
+
+        <p className="max-w-[700px] text-center text-xl leading-[1.95] font-bold text-balance">
+          <Phrases text={t(cert.body)} />
+        </p>
+
+        <div className="cream-box w-full rounded-[20px] px-3.5 pt-1.5 pb-3">
+          <p className="text-amber-deep mb-0.5 flex items-center gap-2 leading-[1.9] font-extrabold">
+            <span aria-hidden className="bg-amber-btn inline-block h-2.5 w-2.5 rounded-full" />
             <RubyText text={t("cert.words")} />
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-2">
             {cert.words.map((w) => (
-              <div key={w.word} className="rounded-xl bg-white px-3 py-2 shadow-xs">
-                <p className="text-lg font-extrabold">
+              <div
+                key={w.word}
+                className="bg-paper border-line rounded-2xl border-[1.5px] px-3 pt-1 pb-1.5 shadow-[0_2px_0_rgb(214_190_150/0.5)]"
+              >
+                <p className="text-xl leading-[1.8] font-extrabold">
                   <RubyText text={w.word} />
                 </p>
-                <p className="text-cocoa text-sm">{w.en}</p>
+                <p className="text-cocoa text-[15px] leading-snug font-bold">{w.en}</p>
               </div>
             ))}
           </div>
         </div>
-        <div className="flex w-full flex-wrap items-center justify-between gap-3">
-          <p className="text-ink/70 font-bold">
-            <RubyText text={t("cert.date")} /> {date}
+      </div>
+
+      <div className="relative flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 pt-2 pb-4 sm:px-10">
+        <div className="flex items-center gap-3">
+          <img src={`${BASE}img/nexmax/cheer.webp`} alt="" className="bob h-[68px] w-[68px]" />
+          <p className="text-cocoa leading-[1.9] font-bold">
+            <RubyText text={t("cert.date")} /> <span className="text-ink">{date}</span>
           </p>
-          <img src={`${BASE}img/nexmax/cheer.webp`} alt="" className="bob h-20 w-20" />
-          <div className="flex gap-2">
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            className="btn btn-sub min-h-13 px-5 text-lg"
+            onClick={() => void save()}
+            disabled={saving}
+          >
+            <RubyText text={t("cert.save")} />
+          </button>
+          <button
+            type="button"
+            className={`btn min-h-13 px-6 text-lg ${next ? "btn-sub" : "btn-primary"}`}
+            onClick={onClose}
+            data-testid="cert-close"
+          >
+            <RubyText text={t(backKey)} />
+          </button>
+          {next && (
             <button
               type="button"
-              className="btn btn-sub"
-              onClick={() => void save()}
-              disabled={saving}
+              className="btn btn-primary min-h-13 px-6 text-lg"
+              onClick={next.go}
+              data-testid="cert-next"
             >
-              <RubyText text={t("cert.save")} />
+              <RubyText text={t(next.key)} />
             </button>
-            <button
-              type="button"
-              className={next ? "btn btn-sub" : "btn btn-primary"}
-              onClick={onClose}
-              data-testid="cert-close"
-            >
-              <RubyText text={t(backKey)} />
-            </button>
-            {next && (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={next.go}
-                data-testid="cert-next"
-              >
-                <RubyText text={t(next.key)} />
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </div>
   );
+}
+
+/** 修了証の ふちの 飾り（CSS だけ）: 内がわの 細い 金色の 線・四すみの かぎ形・春の色の やわらかい ぼかし。 */
+function Frame() {
+  const corner = "border-amber-btn/55 absolute h-6 w-6";
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <span className="bg-sakura/30 absolute -top-14 -right-10 h-44 w-44 rounded-full blur-2xl" />
+      <span className="bg-leaf/10 absolute -bottom-20 -left-16 h-48 w-48 rounded-full blur-2xl" />
+      <span className="border-amber-btn/40 absolute inset-[7px] rounded-[23px] border-[1.5px]" />
+      <span
+        className={`${corner} top-[15px] left-[15px] rounded-tl-[14px] border-t-2 border-l-2`}
+      />
+      <span
+        className={`${corner} top-[15px] right-[15px] rounded-tr-[14px] border-t-2 border-r-2`}
+      />
+      <span
+        className={`${corner} bottom-[15px] left-[15px] rounded-bl-[14px] border-b-2 border-l-2`}
+      />
+      <span
+        className={`${corner} right-[15px] bottom-[15px] rounded-br-[14px] border-r-2 border-b-2`}
+      />
+    </div>
+  );
+}
+
+/** 文節（空白の 切れ目）ごとに まとめて、文節の 途中で 行が 折れない ように する。 */
+function Phrases({ text }: { text: string }) {
+  return text.split(" ").map((phrase, i) => (
+    <Fragment key={i}>
+      {i > 0 && " "}
+      <span className="inline-block whitespace-nowrap">
+        <RubyText text={phrase} />
+      </span>
+    </Fragment>
+  ));
 }
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -211,7 +270,61 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-/** 修了証の絵（1600×1000）。ふりがなは画面と同じ読み方のデータで描く。 */
+/** 文を、空白（文節の 切れ目）で 行に 分ける（canvas 用）。 */
+function wrapBySpace(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  size: number,
+  maxWidth: number,
+): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && measureRuby(ctx, next, { size, color: "" }) > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** 行の 長さが そろう ように 折り返す（最後の 行に 少しだけ 残さない）。 */
+function wrapBalanced(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  size: number,
+  maxWidth: number,
+): string[] {
+  const lines = wrapBySpace(ctx, text, size, maxWidth);
+  if (lines.length < 2) return lines;
+  const total = measureRuby(ctx, text, { size, color: "" });
+  for (let w = total / lines.length; w < maxWidth; w += 16) {
+    const tighter = wrapBySpace(ctx, text, size, w);
+    if (tighter.length <= lines.length) return tighter;
+  }
+  return lines;
+}
+
+/** 画面の 修了証と 同じ 色（docs/design/10_見た目の決まり.md）。 */
+const C = {
+  ink: "#4a3428",
+  cocoa: "#6a5041",
+  gold: "#c9a45a",
+  goldDeep: "#8a570a",
+  leaf: "#1c9364",
+  line: "#e6d2ac",
+  box: "#f9ecd3",
+  paper: "#fffaf0",
+};
+
+/**
+ * 修了証の絵（1600×1000）。ふりがなは画面と同じ読み方のデータで描く。
+ * 色と 並びは 画面の 修了証に そろえる（クリームの 地・金色の 二重の 細い ふち・こげ茶の 字）。長い 文は 文節で 折り返す。
+ */
 async function renderCertificate(o: {
   name: string;
   nickname: string;
@@ -221,71 +334,183 @@ async function renderCertificate(o: {
 }): Promise<string> {
   const cert = certOf(o.stageId);
   const W = 1600;
-  const H = 1000;
-  const [canvas, ctx] = makeCanvas(W, H);
   const texts = [
     t("cert.title"),
     t("cert.company"),
     t(cert.stage),
     t(cert.body),
     t("cert.words"),
+    t("cert.date"),
     ...cert.words.map((w) => w.word),
   ];
   await ensureFont(texts.join(""));
-  const g = ctx.createLinearGradient(0, 0, W, H);
+
+  // 先に 並びを 決める（文の 行の 数と ことばの 数で、絵の 高さが 変わる）
+  const bodySize = 36;
+  const bodyTop = 590;
+  const ruler = makeCanvas(8, 8)[1];
+  const bodyLines = wrapBalanced(ruler, t(cert.body), bodySize, W - 320);
+  const cols = 4;
+  const rows = Math.ceil(cert.words.length / cols);
+  const boxX = 110;
+  const boxW = W - 220;
+  const cellW = (boxW - 40) / cols;
+  // 英語の 意味が 長い ときは、2行に 折り返す（わくの 高さも 合わせる）
+  const enSize = 19;
+  ruler.font = `700 ${enSize}px ${FONT_FAMILY}`;
+  const enLines = cert.words.map((w) => {
+    const lines: string[] = [];
+    let line = "";
+    for (const word of w.en.split(" ")) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ruler.measureText(next).width > cellW - 52) {
+        lines.push(line);
+        line = word;
+      } else line = next;
+    }
+    if (line) lines.push(line);
+    return lines;
+  });
+  const rowH = 96 + (Math.max(1, ...enLines.map((l) => l.length)) - 1) * 24;
+  const boxY = bodyTop + bodyLines.length * 68 - 28;
+  const boxH = 66 + rows * rowH + 14;
+  const H = Math.max(1000, boxY + boxH + 112);
+  const [canvas, ctx] = makeCanvas(W, H);
+
+  // 地（クリーム）と、春の色の やわらかい ぼかし
+  const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, "#fffdf6");
-  g.addColorStop(1, "#eef7ff");
+  g.addColorStop(1, "#fff3df");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
-  ctx.lineWidth = 24;
-  ctx.strokeStyle = "#d9b64a";
-  roundRect(ctx, 20, 20, W - 40, H - 40, 40);
+  const blob = (x: number, y: number, r: number, rgb: string) => {
+    const b = ctx.createRadialGradient(x, y, 0, x, y, r);
+    b.addColorStop(0, `rgb(${rgb} / 0.32)`);
+    b.addColorStop(1, `rgb(${rgb} / 0)`);
+    ctx.fillStyle = b;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  };
+  blob(W - 120, 90, 300, "255 183 213");
+  blob(110, H - 80, 320, "150 214 150");
+
+  // ふち（金色の 二重の 細い 線）と、四すみの かぎ形
+  ctx.strokeStyle = C.gold;
+  ctx.lineWidth = 8;
+  roundRect(ctx, 14, 14, W - 28, H - 28, 44);
   ctx.stroke();
-  const title = await loadImage(`${BASE}img/title/title-small.webp`);
-  if (title) {
-    ctx.globalAlpha = 0.25;
-    ctx.drawImage(title, 32, 32, W - 64, 200);
-    ctx.globalAlpha = 1;
+  ctx.lineWidth = 2.5;
+  roundRect(ctx, 32, 32, W - 64, H - 64, 30);
+  ctx.stroke();
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  for (const [sx, sy] of [
+    [1, 1],
+    [-1, 1],
+    [1, -1],
+    [-1, -1],
+  ] as const) {
+    const cx = sx === 1 ? 52 : W - 52;
+    const cy = sy === 1 ? 52 : H - 52;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + sy * 46);
+    ctx.arcTo(cx, cy, cx + sx * 46, cy, 22);
+    ctx.lineTo(cx + sx * 46, cy);
+    ctx.stroke();
   }
-  const ink = "#16264d";
-  const ruby = "#0a6bd6";
-  ctx.font = "800 28px sans-serif";
-  ctx.fillStyle = "#9a7a12";
+
+  // 題
+  ctx.font = `800 26px ${FONT_FAMILY}`;
+  ctx.fillStyle = C.goldDeep;
   ctx.textAlign = "center";
-  ctx.fillText("NEXMAX IT QUEST", W / 2, 110);
+  ctx.fillText("N E X M A X   I T   Q U E S T", W / 2, 96);
   ctx.textAlign = "left";
-  drawRuby(ctx, t("cert.title"), W / 2, 220, {
-    size: 96,
-    color: ink,
-    rubyColor: ruby,
+  const titleW = drawRuby(ctx, t("cert.title"), W / 2, 226, {
+    size: 88,
+    weight: 900,
+    color: C.ink,
     align: "center",
   });
+  ctx.strokeStyle = C.gold;
+  ctx.lineWidth = 3;
+  for (const dir of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(W / 2 + dir * (titleW / 2 + 36), 196);
+    ctx.lineTo(W / 2 + dir * (titleW / 2 + 186), 196);
+    ctx.stroke();
+  }
+
+  // 写真（無ければ ネクマックス）と 名前
   const photo = o.photo
     ? await loadImage(o.photo)
     : await loadImage(`${BASE}img/nexmax/hello.webp`);
-  if (photo) {
-    ctx.save();
-    roundRect(ctx, 120, 300, 260, 260, 36);
-    ctx.clip();
-    ctx.drawImage(photo, 120, 300, 260, 260);
-    ctx.restore();
-  }
-  drawRuby(ctx, t("cert.company"), 440, 360, { size: 34, color: "#4a5a7a", rubyColor: ruby });
-  ctx.font = "900 72px sans-serif";
-  ctx.fillStyle = ink;
-  ctx.fillText(o.name, 440, 450);
-  drawRuby(ctx, t(cert.stage), 440, 530, { size: 40, color: "#0a6bd6", rubyColor: ruby });
-  drawRuby(ctx, t(cert.body), 120, 650, { size: 38, color: ink, rubyColor: ruby });
-  drawRuby(ctx, t("cert.words"), 120, 750, { size: 32, color: "#9a7a12", rubyColor: ruby });
-  cert.words.forEach((w, i) => {
-    const x = 120 + (i % 3) * 440;
-    const y = 830 + Math.floor(i / 3) * 90;
-    drawRuby(ctx, `${w.word}（${w.en}）`, x, y, { size: 34, color: ink, rubyColor: ruby });
+  const px = 150;
+  const py = 268;
+  const ps = 230;
+  ctx.fillStyle = C.paper;
+  roundRect(ctx, px - 10, py - 10, ps + 20, ps + 20, 46);
+  ctx.fill();
+  ctx.strokeStyle = C.gold;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.save();
+  roundRect(ctx, px, py, ps, ps, 36);
+  ctx.clip();
+  ctx.fillStyle = "#e6f6ea";
+  ctx.fillRect(px, py, ps, ps);
+  if (photo) ctx.drawImage(photo, px, py, ps, ps);
+  ctx.restore();
+
+  const tx = px + ps + 56;
+  drawRuby(ctx, t("cert.company"), tx, 330, { size: 32, weight: 700, color: C.cocoa });
+  ctx.font = `900 68px ${FONT_FAMILY}`;
+  ctx.fillStyle = C.ink;
+  ctx.fillText(o.name, tx, 416);
+  // ステージの 名前（みどりの 札に 白い 字。ふりがなも 白）
+  const stageSize = 34;
+  const stageW = measureRuby(ctx, t(cert.stage), { size: stageSize, color: "" });
+  ctx.fillStyle = C.leaf;
+  roundRect(ctx, tx, 440, stageW + 64, 70, 35);
+  ctx.fill();
+  drawRuby(ctx, t(cert.stage), tx + 32, 495, { size: stageSize, color: "#ffffff" });
+
+  // 何が できたか（文節で 折り返す。まん中に そろえる）
+  bodyLines.forEach((line, i) => {
+    drawRuby(ctx, line, W / 2, bodyTop + i * 68, {
+      size: bodySize,
+      weight: 700,
+      color: C.ink,
+      align: "center",
+    });
   });
-  ctx.font = "700 30px sans-serif";
-  ctx.fillStyle = "#4a5a7a";
-  ctx.textAlign = "right";
-  ctx.fillText(o.date, W - 90, H - 80);
-  ctx.textAlign = "left";
+
+  // きょうの ことば（4列。英語の 意味は 下の 行に）
+  ctx.fillStyle = C.box;
+  roundRect(ctx, boxX, boxY, boxW, boxH, 28);
+  ctx.fill();
+  ctx.strokeStyle = C.line;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  drawRuby(ctx, t("cert.words"), boxX + 30, boxY + 50, { size: 28, color: C.goldDeep });
+  cert.words.forEach((w, i) => {
+    const x = boxX + 20 + (i % cols) * cellW;
+    const cy = boxY + 66 + Math.floor(i / cols) * rowH;
+    ctx.fillStyle = C.paper;
+    roundRect(ctx, x + 6, cy, cellW - 12, rowH - 10, 18);
+    ctx.fill();
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    drawRuby(ctx, w.word, x + 24, cy + 50, { size: 30, color: C.ink });
+    ctx.font = `700 ${enSize}px ${FONT_FAMILY}`;
+    ctx.fillStyle = C.cocoa;
+    (enLines[i] ?? []).forEach((line, k) => ctx.fillText(line, x + 24, cy + 76 + k * 24));
+  });
+
+  // 日付
+  const dateY = H - 62;
+  const dw = drawRuby(ctx, t("cert.date"), 110, dateY, { size: 26, weight: 700, color: C.cocoa });
+  ctx.font = `800 28px ${FONT_FAMILY}`;
+  ctx.fillStyle = C.ink;
+  ctx.fillText(o.date, 110 + dw + 18, dateY);
   return canvas.toDataURL("image/png");
 }
