@@ -6,6 +6,7 @@ import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { ListeningBoard3D } from "@/factory/ListeningBoard3D";
 import { block, box, FLAT, merge } from "@/factory/kit";
+import { mergeAt, podiumMicGeo, Projector } from "@/factory/office-parts";
 import { Many, Prop, type Place } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
@@ -473,6 +474,8 @@ const HALL_ART: Place[] = [
 /** いすの 向き（モデルは +z が 前。π まわして、座る 面が 前の 台＝-z を 向くように）。 */
 const CHAIR_YAW = Math.PI;
 const HENDY_START: [number, number, number] = [2.4, 0, 3.9];
+/** 話す 台の マイク（話す 人の 方＝-z へ 首を のばす）。 */
+const PODIUM_MIC = mergeAt(podiumMicGeo(), [{ p: [-1.08, 1.2, -4.38], r: Math.PI }]);
 const HENDY_FRONT: [number, number, number] = [0, 0.25, -4.7];
 
 export function OfficeHallScene() {
@@ -616,6 +619,10 @@ export function OfficeHallScene() {
           }}
         />
       )}
+      {/* 天井の プロジェクター（前の 画面に うつす）と、話す 台の ノートパソコン・マイク */}
+      <Projector position={[0, 2.95, -1.2]} ceiling={3.35} />
+      <Prop url="home/laptop" position={[-1.38, 1.2, -4.52]} rotationY={Math.PI} />
+      <mesh geometry={PODIUM_MIC} material={FLAT} />
       <Prop url="home/plant" position={[-2.1, 0.25, -5.4]} />
       <Prop url="home/plant" position={[2.1, 0.25, -5.4]} />
       <Prop url="home/plant" position={[-4.4, 0, -5.5]} />
