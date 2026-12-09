@@ -19,7 +19,7 @@ UI と 3D の見た目は、絵が無くても成り立つように CSS と 3D �
 - すけた絵が要る物は、**まっ青（#0000FF）の地**に描いてもらい、Claude が青を消して切り出す。
   顔のパーツ（`docs/codex/face_parts.md`）は緑の地だったが、今回は若葉・野菜など緑の物が多いので青にする。
 
-## 共通の記述（1〜5 の絵に、そのまま使う。言いかえない）
+## 共通の記述（1〜5 と 7 の絵に、そのまま使う。言いかえない）
 
 ```text
 Style: soft hand-painted game UI art for a cozy life-sim game set in a Japanese town in spring
@@ -171,15 +171,16 @@ No outlines, no shadows, no gradients on the background.
 行き先カードの「きょうの流れ」は、いま絵文字が 50 個ほどある。1 と同じ共通の記述と同じ並べ方（6×4 の表・青の地）で、
 あとから 2〜3 枚に分けて頼む。中身の一覧は、絵が要るときに Claude が `src/app/StageSelect.tsx` の `STAGE_CARDS` から作る。
 
-## 6. ネクマックスの絵（2枚。基準の絵を参照に入れる）
+## 6. ネクマックスの絵（3枚。基準の絵を参照に入れる）
 
 ネクマックスは academy と同じ絵。**`public/img/nexmax/reference.webp` を参照の画像として必ず付ける**（AGENTS.md の6番）。
 作り方・地の色・切り出し方は、今ある `public/img/nexmax/` の絵（`hello.webp`・`guide.webp` など）と同じにする。
 
-| 保存先                         | 置く場所                      | 使う所                            | Pose（参照の絵の説明のあとに足す）                                                                                                                                                                                                                                |
-| ------------------------------ | ----------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `codex_out/ui/nexmax-bye.png`  | `public/img/nexmax/bye.webp`  | 「今日は ここまで」の画面         | `Pose: the same robot character waves one hand high with a gentle, satisfied smile and half-closed happy eyes, holding a small cream notebook under the other arm, a few small sparkles and one sakura petal near it. Mood: "good work today, see you tomorrow".` |
-| `codex_out/ui/nexmax-walk.png` | `public/img/nexmax/walk.webp` | 読みこみ中（いまは `hello.webp`） | `Pose: the same robot character walks to the right in a cheerful marching step, one arm swinging forward, carrying a small teal shoulder bag, looking ahead with a bright smile. Mood: "let's go".`                                                               |
+| 保存先                         | 置く場所                      | 使う所                               | Pose（参照の絵の説明のあとに足す）                                                                                                                                                                                                                                |
+| ------------------------------ | ----------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `codex_out/ui/nexmax-bye.png`  | `public/img/nexmax/bye.webp`  | 「今日は ここまで」の画面            | `Pose: the same robot character waves one hand high with a gentle, satisfied smile and half-closed happy eyes, holding a small cream notebook under the other arm, a few small sparkles and one sakura petal near it. Mood: "good work today, see you tomorrow".` |
+| `codex_out/ui/nexmax-walk.png` | `public/img/nexmax/walk.webp` | 読みこみ中（いまは `hello.webp`）    | `Pose: the same robot character walks to the right in a cheerful marching step, one arm swinging forward, carrying a small teal shoulder bag, looking ahead with a bright smile. Mood: "let's go".`                                                               |
+| `codex_out/ui/nexmax-desk.png` | `public/img/nexmax/desk.webp` | メニューの最初のページ（急ぎません） | `Pose: the same robot character sits at a small rounded cream desk with a closed teal laptop and a cup of green tea, resting its chin on both hands with a relaxed smile, one sakura petal on the desk. Mood: "taking a short break".`                            |
 
 ```text
 image-gen-2 で画像を1枚生成してください。出力: 1024x1024 PNG、白背景、文字なし。保存先: <表の保存先>
@@ -187,6 +188,35 @@ image-gen-2 で画像を1枚生成してください。出力: 1024x1024 PNG、�
 Full body, centered, soft drop shadow under the feet, plain white background, no text, no logos.
 <表の Pose>
 ```
+
+## 7. 画面の中の小さい絵（2枚。急ぎません）
+
+作っている間に「ここは絵があると良い」と分かった所。いまは CSS の形と色だけで出している。
+
+**7-A 調べる画面の、店のサイトの絵** — 保存先: `codex_out/ui/site-cafe.png` → `public/img/ui/site-cafe.webp`（480×200 に切る）
+
+```text
+image-gen-2 で画像を1枚生成してください。出力: 1536x1024 PNG。保存先: codex_out/ui/site-cafe.png
+<共通の記述>
+A wide banner illustration for the top of a small Japanese café website, the subject sits in the middle horizontal band
+(the top and bottom 20% will be cropped away): a round wooden tray with a matcha latte in a cream cup, a small plate of
+three-colour dango and a slice of roll cake, a tiny vase with one sakura twig, on a pale wooden table.
+Background: soft out-of-focus cream wall with one round window showing sky blue. No signboard, no menu board, no text.
+```
+
+**7-B 伝言メモの飾り** — 保存先: `codex_out/ui/memo-decor.png` → `public/img/ui/memo-clip.webp` ほか（Claude が切り分ける）
+
+```text
+image-gen-2 で画像を1枚生成してください。出力: 1536x1024 PNG。保存先: codex_out/ui/memo-decor.png
+<共通の記述>
+A sheet of 3 separate objects in one row on a flat pure blue #0000FF background, wide blue gaps between them,
+nothing touches the edges, no shadows on the blue:
+1. a chunky teal bulldog paper clip seen from the front
+2. a short strip of sakura-pink masking tape with a slightly torn edge, tilted a little
+3. a cocoa-brown rounded pencil with an amber tip, lying diagonally
+```
+
+アバターづくりの、見本のアバターの小さい絵は Codex に頼まない（3D のアバターを そのまま写して Claude が作る）。
 
 ---
 

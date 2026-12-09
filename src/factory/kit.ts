@@ -33,15 +33,16 @@ export const PASTEL: PastelOpts = { lift: 0.07, sat: 1.12, tint: "#fff6e8", grad
  * 2. 色を 少し こくする（かわいた 灰色に 見えないように）。
  * 3. いちばん暗い所を あたたかい すみれ色に、いちばん明るい所を クリーム色に（黒が 出ない）。
  */
+// pow と tanh は 使わない（GPU の ない PC では 1点ごとの 計算が 重い。sqrt と かけ算で 近い 形に する。2026-12-09）
 const GRADE_GLSL = `{
   vec3 gc = max(outgoingLight, vec3(0.0));
   float gm = max(gc.r, max(gc.g, gc.b));
-  if (gm > 0.72) gc *= (0.72 + 0.28 * tanh((gm - 0.72) / 0.28)) / gm;
-  gc = pow(gc, vec3(1.0 / 2.2));
+  if (gm > 0.72) { float gt = (gm - 0.72) / 0.28; gc *= (0.72 + 0.28 * gt / (1.0 + gt)) / gm; }
+  gc = sqrt(gc);
   float gl = dot(gc, vec3(0.299, 0.587, 0.114));
   gc = mix(vec3(gl), gc, 1.2);
-  gc = mix(vec3(0.25, 0.21, 0.28), vec3(1.0, 0.985, 0.95), clamp(gc, 0.0, 1.0));
-  outgoingLight = pow(gc, vec3(2.2));
+  gc = mix(vec3(0.218, 0.18, 0.247), vec3(1.0, 0.984, 0.945), clamp(gc, 0.0, 1.0));
+  outgoingLight = gc * gc;
 }`;
 
 export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PASTEL): T {
@@ -54,11 +55,11 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
         "#include <color_fragment>",
         `#include <color_fragment>
         {
-          vec3 pc = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
+          vec3 pc = sqrt(max(diffuseColor.rgb, vec3(0.0)));
           float pl = dot(pc, vec3(0.299, 0.587, 0.114));
           pc = mix(vec3(pl), pc, ${o.sat.toFixed(3)});
-          pc = mix(pc, pow(pastelTint, vec3(1.0 / 2.2)), ${o.lift.toFixed(3)});
-          diffuseColor.rgb = pow(pc, vec3(2.2));
+          pc = mix(pc, sqrt(pastelTint), ${o.lift.toFixed(3)});
+          diffuseColor.rgb = pc * pc;
         }`,
       );
     if (o.grade)
@@ -69,7 +70,7 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
       );
   };
   mat.customProgramCacheKey = () =>
-    `pastel2-${o.lift}-${o.sat}-${o.tint ?? ""}-${o.grade ?? false}`;
+    `pastel3-${o.lift}-${o.sat}-${o.tint ?? ""}-${o.grade ?? false}`;
   mat.needsUpdate = true;
   return mat;
 }
