@@ -31,6 +31,7 @@ tomy さんの指示（2026-12-09）:「各シーンのスクリーンショッ�
 | 銀行（場面のはじめ・歩く・クリック） | [ginko-a.md](ginko-a.md) |
 | 銀行（演出・豆知識・修了証） | [ginko-c.md](ginko-c.md) |
 | 帰り道（終電）（演出・豆知識・修了証） | [kaerimichi-c.md](kaerimichi-c.md) |
+| 帰り道（終電）（場面のはじめ・歩く・クリック） | [kaerimichi-a.md](kaerimichi-a.md) |
 
 のこりの場面は、写真の取り寄せと Codex の答えが届きしだい足す。
 
