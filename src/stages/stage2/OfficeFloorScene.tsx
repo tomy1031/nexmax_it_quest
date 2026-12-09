@@ -7,12 +7,16 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge } from "@/factory/kit";
 import {
   BookRow,
+  drawTownView,
   headphonesGeo,
   mergeAt,
   MONITOR_SCREEN,
   monitorStickiesGeo,
   ScreenBank,
   ServerRack,
+  WARM_OFFICE,
+  WARM_SEAT_MINT,
+  WARM_SEAT_TEAL,
   type ScreenSpec,
 } from "@/factory/office-parts";
 import { Many, Prop, type Place } from "@/factory/props";
@@ -248,7 +252,7 @@ export function OfficeFloorScene() {
   const badgeInfo =
     testerActive && hendyState !== "idle"
       ? hendyState === "phone"
-        ? { text: t("tester.badgePhone"), bg: "#1f3b6e" }
+        ? { text: t("tester.badgePhone"), bg: "#155f9d" }
         : hendyState === "talking"
           ? { text: t("tester.badgeTalking"), bg: "#6e4b3a" }
           : hendyState === "busy"
@@ -258,29 +262,57 @@ export function OfficeFloorScene() {
         ? { text: t("tester.badgeBusy"), bg: "#8f5616" }
         : null;
 
+  // 色の 決まり: 地は クリームの かべ・あたたかい ベージュの 床・明るい 木。さし色は ミントと ティール（いす・仕切り・敷物）
+  const WALL = "#f4e8d4";
+  const BASE = "#c9a27a";
+  /** 天井と かべ（上からの 光の かげを 落とさない。部屋の 中まで 光が 入る）。 */
+  const shell = useMemo(
+    () =>
+      merge([
+        box(14, 0.1, 10, "#fbf5e8", { pos: [0, 3.3, 0] }),
+        // おくの かべ（会議室A の 戸の 所は あける）
+        box(DOOR_A_X - 0.55 + 7, 3.3, 0.2, WALL, {
+          pos: [(-7 + DOOR_A_X - 0.55) / 2, 1.65, -5],
+        }),
+        box(7 - DOOR_A_X - 0.55, 3.3, 0.2, WALL, {
+          pos: [(7 + DOOR_A_X + 0.55) / 2, 1.65, -5],
+        }),
+        box(1.1, 1.1, 0.2, WALL, { pos: [DOOR_A_X, 2.75, -5] }),
+        box(0.2, 3.3, 10, WALL, { pos: [7, 1.65, 0] }),
+        // 左の かべ（窓）
+        box(0.2, 0.9, 10, WALL, { pos: [-7, 0.45, 0] }),
+        box(0.2, 0.6, 10, WALL, { pos: [-7, 3.0, 0] }),
+        ...[-3.4, -1, 1.4, 3.8].map((z) => box(0.22, 1.8, 0.2, "#ead9bd", { pos: [-7, 1.8, z] })),
+        // 手前の かべ（エレベーター）
+        box(14, 3.3, 0.2, WALL, { pos: [0, 1.65, 5] }),
+      ]),
+    [],
+  );
   const geo = useMemo(
     () =>
       merge([
-        box(14, 0.1, 10, "#e3d6c0", { pos: [0, -0.05, 0] }),
-        box(14, 0.1, 10, "#f8f6f1", { pos: [0, 3.3, 0] }),
-        // おくの かべ（会議室A の 戸の 所は あける）
-        box(DOOR_A_X - 0.55 + 7, 3.3, 0.2, "#eef3ee", {
-          pos: [(-7 + DOOR_A_X - 0.55) / 2, 1.65, -5],
+        box(14, 0.1, 10, "#f0e2c8", { pos: [0, -0.05, 0] }),
+        // 床の 通路（明るい 木の 色）
+        box(12.6, 0.01, 1.2, "#e3cda6", { pos: [0, 0.006, 2.6] }),
+        box(1.2, 0.01, 4.0, "#e3cda6", { pos: [DOOR_A_X, 0.006, -2.6] }),
+        // つくえの 島の 下の 敷物（うすい ミント。ふちは 少し こい ミント）
+        ...ISLANDS.flatMap((cx) => [
+          box(4.5, 0.008, 3.5, "#a9d8c4", { pos: [cx, 0.005, 0] }),
+          box(4.3, 0.008, 3.3, "#d5eee0", { pos: [cx, 0.009, 0] }),
+        ]),
+        // かべの 下の はば木（木の 色）と、窓の 下の 木の 台
+        box(13.8, 0.12, 0.05, BASE, { pos: [0, 0.06, 4.88] }),
+        box(DOOR_A_X - 0.55 + 6.9, 0.12, 0.05, BASE, {
+          pos: [(-6.9 + DOOR_A_X - 0.55) / 2, 0.06, -4.88],
         }),
-        box(7 - DOOR_A_X - 0.55, 3.3, 0.2, "#eef3ee", {
-          pos: [(7 + DOOR_A_X + 0.55) / 2, 1.65, -5],
+        box(6.9 - DOOR_A_X - 0.55, 0.12, 0.05, BASE, {
+          pos: [(6.9 + DOOR_A_X + 0.55) / 2, 0.06, -4.88],
         }),
-        box(1.1, 1.1, 0.2, "#eef3ee", { pos: [DOOR_A_X, 2.75, -5] }),
-        box(0.2, 3.3, 10, "#eef3ee", { pos: [7, 1.65, 0] }),
-        // 左の かべ（窓）
-        box(0.2, 0.9, 10, "#eef3ee", { pos: [-7, 0.45, 0] }),
-        box(0.2, 0.6, 10, "#eef3ee", { pos: [-7, 3.0, 0] }),
-        ...[-3.4, -1, 1.4, 3.8].map((z) => box(0.22, 1.8, 0.2, "#dde3dc", { pos: [-7, 1.8, z] })),
-        // 手前の かべ（エレベーター）
-        box(14, 3.3, 0.2, "#eef3ee", { pos: [0, 1.65, 5] }),
-        // 床の 通路
-        box(12.6, 0.01, 1.2, "#d2c4ab", { pos: [0, 0.006, 2.6] }),
-        box(1.2, 0.01, 4.0, "#d2c4ab", { pos: [DOOR_A_X, 0.006, -2.6] }),
+        box(0.05, 0.12, 9.8, BASE, { pos: [6.88, 0.06, 0] }),
+        box(0.05, 0.12, 9.8, BASE, { pos: [-6.88, 0.06, 0] }),
+        box(0.14, 0.05, 9.8, BASE, { pos: [-6.86, 0.92, 0] }),
+        // 窓の 上の、ミントの 細い ロールスクリーン（巻いて ある）
+        box(0.1, 0.12, 9.8, "#a9d8c4", { pos: [-6.86, 2.66, 0] }),
       ]),
     [],
   );
@@ -300,27 +332,34 @@ export function OfficeFloorScene() {
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={[evening ? "#f8e2cc" : "#e8f3f6"]} />
+      <color attach="background" args={[evening ? "#fbe6cf" : "#f8efdc"]} />
+      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} receiveShadow />
       <mesh geometry={geo} material={FLAT} />
       <mesh geometry={clutter} material={FLAT} />
       <ScreenBank items={SCREENS} />
       <WalkSurface size={[14, 10]} center={[0, 0]} />
 
-      {/* 窓の 外（春の 空） */}
-      <mesh position={[-7.15, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[10, 1.8]} />
-        <meshBasicMaterial color={evening ? "#ffc08a" : "#bfe3fb"} />
-      </mesh>
+      {/* 窓の 外（春の 空と 明るい 町。7階なので 空が 広い。夕方は 桃色の 空） */}
+      <CanvasPanel
+        key={evening ? "evening" : "day"}
+        width={10}
+        height={1.8}
+        ppm={128}
+        position={[-7.12, 1.8, 0]}
+        rotation={[0, Math.PI / 2, 0]}
+        emissive
+        draw={(ctx, w, h) => drawTownView(ctx, w, h, { evening, buildings: 16, floorUp: true })}
+      />
 
       {/* つくえの 島（手前の 列は 人が +z 側、おくの 列は -z 側）。向かい合う 机の 間に 布の 仕切り */}
-      <Many url="office/bench-desk" at={AT_BENCH} />
-      <Many url="office/desk-screen" at={AT_SCREEN} />
-      <Many url="office/task-chair" at={AT_CHAIR} />
+      <Many url="office/bench-desk" at={AT_BENCH} recolor={WARM_OFFICE} />
+      <Many url="office/desk-screen" at={AT_SCREEN} recolor={WARM_OFFICE} />
+      <Many url="office/task-chair" at={AT_CHAIR} recolor={WARM_SEAT_TEAL} />
       <Many url="home/laptop" at={AT_LAPTOP} />
-      <Many url="office/monitor-arm" at={AT_MONITOR} />
+      <Many url="office/monitor-arm" at={AT_MONITOR} recolor={WARM_OFFICE} />
       <Many url="office/keyboard" at={AT_KEYBOARD} />
       <Many url="office/mouse" at={AT_MOUSE} />
-      <Many url="office/pedestal" at={AT_PEDESTAL} />
+      <Many url="office/pedestal" at={AT_PEDESTAL} recolor={WARM_OFFICE} />
       <Many url="home/mug" at={AT_MUG} />
       <Many url="office/paper-stack" at={AT_PAPER} />
       <Many url="cafe/herb-pot" at={AT_HERB} />
@@ -330,12 +369,12 @@ export function OfficeFloorScene() {
         おくの かべ: 書類の たな（上に 技術書）・カンバン（ホワイトボードに 付せん）・CI の 大きい 画面・
         お茶の コーナー（上に 時計）・カレンダー
       */}
-      <Many url="office/cupboard" at={AT_CUPBOARD} />
+      <Many url="office/cupboard" at={AT_CUPBOARD} recolor={WARM_OFFICE} />
       <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
       <KanbanBoard position={[-2.3, 0, -4.84]} />
       <CiBoard position={[-0.3, 0, -4.82]} />
-      <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
-      <Prop url="office/coffee-machine" position={[2.2, 0.9, -4.62]} />
+      <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} recolor={WARM_OFFICE} />
+      <Prop url="office/coffee-machine" position={[2.2, 0.9, -4.62]} recolor={WARM_OFFICE} />
       {/* 夕方の 日報では、5時30分を さす 時計に 置きかえる（nippo-parts.tsx） */}
       {!evening && <Prop url="station/wall-clock" position={[1.55, 0.2, -4.88]} />}
       <WallCalendar position={[2.72, 1.55, -4.885]} />
@@ -344,17 +383,37 @@ export function OfficeFloorScene() {
       <ServerRack position={[5.8, 0, -4.5]} />
 
       {/* 右の かべ: ロッカー・分別の ごみ箱・シュレッダー・プリンター */}
-      <Many url="office/locker-bank" at={AT_LOCKER} />
-      <Prop url="office/recycling" position={[6.68, 0, -0.9]} rotationY={-HALF} />
-      <Prop url="office/shredder" position={[6.6, 0, 0.25]} rotationY={-HALF} />
-      <Prop url="office/printer" position={[6.45, 0, 1.2]} rotationY={-HALF} />
-      <Many url="office/bin" at={AT_BIN} />
+      <Many url="office/locker-bank" at={AT_LOCKER} recolor={WARM_OFFICE} />
+      <Prop
+        url="office/recycling"
+        position={[6.68, 0, -0.9]}
+        rotationY={-HALF}
+        recolor={WARM_OFFICE}
+      />
+      <Prop
+        url="office/shredder"
+        position={[6.6, 0, 0.25]}
+        rotationY={-HALF}
+        recolor={WARM_OFFICE}
+      />
+      <Prop
+        url="office/printer"
+        position={[6.45, 0, 1.2]}
+        rotationY={-HALF}
+        recolor={WARM_OFFICE}
+      />
+      <Many url="office/bin" at={AT_BIN} recolor={WARM_OFFICE} />
 
       {/* 手前の かべ: 休む 所（ソファ・ラグ）と コートかけ */}
-      <Prop url="office/sofa" position={[-4.6, 0, 4.48]} rotationY={Math.PI} />
+      <Prop
+        url="office/sofa"
+        position={[-4.6, 0, 4.48]}
+        rotationY={Math.PI}
+        recolor={WARM_SEAT_MINT}
+      />
       <Prop url="home/rug" position={[-4.6, 0, 3.55]} />
-      <Prop url="office/coat-rack" position={[4.6, 0, 4.6]} />
-      <Many url="office/planter-divider" at={AT_PLANTER} />
+      <Prop url="office/coat-rack" position={[4.6, 0, 4.6]} recolor={WARM_OFFICE} />
+      <Many url="office/planter-divider" at={AT_PLANTER} recolor={WARM_OFFICE} />
       <Many url="home/wall-art" at={AT_ART} />
 
       {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人） */}
@@ -380,14 +439,14 @@ export function OfficeFloorScene() {
         )}
       </Suspense>
 
-      <Prop url="home/plant" position={[-6.4, 0, -4.4]} />
-      <Prop url="home/plant" position={[6.5, 0, -4.45]} scale={0.85} />
-      <Prop url="home/plant" position={[-6.4, 0, 4.4]} scale={0.8} />
+      <Prop url="home/plant" position={[-6.4, 0, -4.4]} recolor={WARM_OFFICE} />
+      <Prop url="home/plant" position={[6.5, 0, -4.45]} scale={0.85} recolor={WARM_OFFICE} />
+      <Prop url="home/plant" position={[-6.4, 0, 4.4]} scale={0.8} recolor={WARM_OFFICE} />
 
       {/* エレベーターの 戸（はじめに 立つ 所の うしろ） */}
       <mesh position={[3.2, 1.1, 4.88]}>
         <boxGeometry args={[1.2, 2.2, 0.06]} />
-        <meshStandardMaterial color="#b9bec6" metalness={0.3} roughness={0.45} />
+        <meshStandardMaterial color="#e6d7bc" metalness={0.15} roughness={0.55} />
       </mesh>
       <CanvasPanel
         width={1.6}
@@ -577,7 +636,7 @@ export function OfficeFloorScene() {
       >
         <mesh position={[DOOR_A_X, 1.1, -4.95]}>
           <boxGeometry args={[1.0, 2.2, 0.08]} />
-          <meshStandardMaterial color="#b88b5e" />
+          <meshStandardMaterial color="#c99a6b" />
         </mesh>
         <mesh position={[DOOR_A_X + 0.35, 1.05, -4.88]}>
           <boxGeometry args={[0.06, 0.2, 0.06]} />
