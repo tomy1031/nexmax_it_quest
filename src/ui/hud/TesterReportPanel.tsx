@@ -11,14 +11,23 @@ import {
   type BugCheckId,
   type BugReportJudgeResult,
 } from "@/lib/ai/decisions";
-import { LiveError, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
+import { LiveError, liveAvailable, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings } from "@/lib/store";
+import { bugReportLine } from "@/lib/bug-report";
 import { fill, t, type UiKey } from "@/lib/t";
 import type { BugReportDraft, HendyState } from "@/stages/stage2/tester-store";
 import { RubyText } from "@/ui/RubyText";
+import { TalkPanel } from "@/ui/hud/TalkPanel";
 
 const BASE = import.meta.env.BASE_URL;
+
+/**
+ * 報告が 合格した あとの「見本なしで 話す」（上級。docs/design/09_チケットと朝礼.md §7-7）。
+ * ヘンディさんが バグに ついて もう1つ 深く 聞く（いつも 起きますか・ほかの 画面でも 起きますか など）。
+ * 会話は 声の 会話の 部品（TalkPanel）と content/talks.json の この id を そのまま 使う。
+ */
+const DEEP_TALK = "stage2-bug-deep";
 
 type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed" | "api";
 
@@ -80,6 +89,9 @@ export function TesterReportPanel({
   const [grade, setGrade] = useState<BugReportJudgeResult | null>(null);
   const [tries, setTries] = useState(0);
   const [showModel, setShowModel] = useState(false);
+  /** 見本なしの 会話（上級）を 開いて いる / もう 話した。押さなければ 今までと 同じ。 */
+  const [deepOpen, setDeepOpen] = useState(false);
+  const [deepDone, setDeepDone] = useState(false);
 
   const connRef = useRef<LiveConn | null>(null);
   const heardRef = useRef("");
@@ -291,7 +303,7 @@ export function TesterReportPanel({
   // スペースキーで 押している 間 話す（Step 1 と Step 2 の 両方で 使える）
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key !== " " || settingsOpen) return;
+      if (e.key !== " " || settingsOpen || deepOpen) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       e.preventDefault();
@@ -301,7 +313,7 @@ export function TesterReportPanel({
       else if (step === "live-report") startLiveTalk();
     };
     const up = (e: KeyboardEvent) => {
-      if (e.key !== " " || settingsOpen) return;
+      if (e.key !== " " || settingsOpen || deepOpen) return;
       e.preventDefault();
       e.stopPropagation();
       if (step === "approach") void stopApproach();
@@ -313,9 +325,24 @@ export function TesterReportPanel({
       window.removeEventListener("keydown", down, true);
       window.removeEventListener("keyup", up, true);
     };
-  }, [step, settingsOpen, startApproach, stopApproach, startLiveTalk, stopLiveTalk]);
+  }, [step, settingsOpen, deepOpen, startApproach, stopApproach, startLiveTalk, stopLiveTalk]);
 
   const activeErr = step === "approach" ? approachErr : liveErr;
+  // 見本なしの 会話は、キー（e2e では 作り物の 相手）が ある ときだけ えらべる
+  const canDeep = !deepDone && liveAvailable(useSettings.getState().geminiKey);
+
+  // 見本なしの 会話の 間は、声の 会話の 部品だけを 出す（おわったら 合格の 画面に もどる）
+  if (deepOpen) {
+    return (
+      <TalkPanel
+        talkId={DEEP_TALK}
+        onDone={() => {
+          setDeepOpen(false);
+          setDeepDone(true);
+        }}
+      />
+    );
+  }
 
   return (
     <>
@@ -469,14 +496,7 @@ export function TesterReportPanel({
                   <TemplateRow label={t("tester.fieldExpected")} value={draft.expected} num="④" />
                 </ol>
                 <div className="rounded-xl border border-[#e6d4b3] bg-white px-3 py-2 text-sm leading-[2.1] font-bold">
-                  <RubyText
-                    text={t("tester.templateLine", {
-                      where: draft.where,
-                      action: draft.action,
-                      actual: draft.actual,
-                      expected: draft.expected,
-                    })}
-                  />
+                  <RubyText text={bugReportLine(draft)} />
                 </div>
               </div>
 
@@ -574,6 +594,36 @@ export function TesterReportPanel({
                   />
                 ) : livePhase === "done" ? (
                   <div className="mt-auto flex flex-wrap justify-end gap-2">
+                    {/* 見本なしで 話す（上級。自分で えらぶ。えらばなければ 今までと 同じ） */}
+                    {canDeep && (
+                      <div
+                        className="flex w-full flex-col gap-1.5 rounded-2xl border-2 border-[#e6c2a8] bg-[#fff6ef] p-2.5"
+                        data-testid="tester-deep"
+                      >
+                        <p className="text-cocoa text-sm leading-[2.1] font-bold">
+                          <RubyText text={t("tester.deepHelp")} />
+                        </p>
+                        <button
+                          type="button"
+                          className="btn min-h-11 self-start border-2 border-[#8f3320] bg-[linear-gradient(180deg,#d9643f,#b8452c)] px-4 text-white shadow-[0_3px_0_#7a2a1a]"
+                          onClick={() => {
+                            closeLive();
+                            setDeepOpen(true);
+                          }}
+                          data-testid="tester-deep-start"
+                        >
+                          <span aria-hidden>🔥</span> <RubyText text={t("talk.deepStart")} />
+                        </button>
+                      </div>
+                    )}
+                    {deepDone && (
+                      <p
+                        className="w-full rounded-full bg-[#b8452c] px-3.5 py-1 text-sm font-extrabold text-white"
+                        data-testid="tester-deep-done"
+                      >
+                        <span aria-hidden>🔥</span> <RubyText text={t("talk.deepDone")} />
+                      </p>
+                    )}
                     <button
                       type="button"
                       className="btn btn-ghost"

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import reportsJson from "@content/reports.json";
 import type { WrapReportData } from "@/content/schema";
 import {
+  applyStrict,
   judgeWrapItems,
   judgeWrapOne,
   judgeWrapPolite,
@@ -15,12 +16,12 @@ const meeting = reports.find((r) => r.id === "stage3-meeting")!;
 
 describe("1文の 報告", () => {
   it("キーワードの 組が need 個 以上 入って いれば 合格", () => {
-    expect(judgeWrapOne("バグを 報告しました。", day.one.keywords, day.one.need)).toBe(true);
-    expect(judgeWrapOne("今日は 楽しかったです。", day.one.keywords, day.one.need)).toBe(false);
+    expect(judgeWrapOne("バグを 報告しました。", day.one!.keywords, day.one!.need)).toBe(true);
+    expect(judgeWrapOne("今日は 楽しかったです。", day.one!.keywords, day.one!.need)).toBe(false);
   });
   it("4字より 短いと 不合格（空白は 数えない）", () => {
-    expect(judgeWrapOne("バ グ", day.one.keywords, 1)).toBe(false);
-    expect(judgeWrapOne("バグです", day.one.keywords, 1)).toBe(true);
+    expect(judgeWrapOne("バ グ", day.one!.keywords, 1)).toBe(false);
+    expect(judgeWrapOne("バグです", day.one!.keywords, 1)).toBe(true);
   });
   it("need が 2 なら 2組 とも 要る", () => {
     const k = [["山本"], ["ミーティング"]];
@@ -29,7 +30,11 @@ describe("1文の 報告", () => {
   });
   it("ステージ3の 例", () => {
     expect(
-      judgeWrapOne("山本社長と ミーティングを しました。", meeting.one.keywords, meeting.one.need),
+      judgeWrapOne(
+        "山本社長と ミーティングを しました。",
+        meeting.one!.keywords,
+        meeting.one!.need,
+      ),
     ).toBe(true);
   });
 });
@@ -74,5 +79,118 @@ describe("3文の 報告", () => {
     // partial が あっても、missing が 無く ていねいなら 合格
     expect(wrapPassed({ result: "ok", reason: "partial", next: "ok" }, true)).toBe(true);
     expect(wrapPassed({ result: "ok", reason: "ok", next: "ok" }, false)).toBe(false);
+  });
+});
+
+describe("朝礼の 報告（chorei-standup。昨日・今日・困って いる こと）", () => {
+  const standup = reports.find((r) => r.id === "chorei-standup")!;
+  const good = {
+    result: "昨日は テストで バグを 見つけました。",
+    reason: "今日は Aobaの サイトを 調べます。",
+    next: "困って いる ことは ありません。",
+  };
+  it("1文の 報告が 無い（選ぶ 画面を 出さず、3つの 欄から 始める）", () => {
+    expect(standup.one).toBeUndefined();
+    expect(standup.reply.three.length).toBeGreaterThan(0);
+    expect(standup.three.map((item) => item.label)).toEqual([
+      "昨日 した こと",
+      "今日 する こと",
+      "困って いる こと",
+    ]);
+    // AI に たずねる ことは、項目ごとに 朝礼の 中身に 合わせて ある
+    for (const item of standup.three) expect(item.check).toBeTruthy();
+  });
+  it("3つ そろって ていねいなら 合格", () => {
+    expect(judgeWrapItems(good, standup.three)).toEqual({ result: "ok", reason: "ok", next: "ok" });
+    expect(judgeWrapRule(good, standup).passed).toBe(true);
+    expect(
+      judgeWrapItems({ ...good, next: "下調べの しかたが 分かりません。" }, standup.three).next,
+    ).toBe("ok");
+  });
+  it("困って いる ことを 書かないと 不合格（✕）", () => {
+    const r = judgeWrapRule({ ...good, next: "" }, standup);
+    expect(r.items.next).toBe("missing");
+    expect(r.passed).toBe(false);
+  });
+  it("ていねいで ない 文は 不合格", () => {
+    expect(judgeWrapRule({ ...good, reason: "今日は サイトを 調べる。" }, standup).passed).toBe(
+      false,
+    );
+  });
+  it("ことばが 合わない 文は △（もう少し くわしく）", () => {
+    expect(judgeWrapItems({ ...good, result: "いろいろ しました。" }, standup.three).result).toBe(
+      "partial",
+    );
+  });
+});
+
+describe("夕方の 日報（stage2-nippo。今日 した こと・分かった こと・明日 する こと）", () => {
+  const nippo = reports.find((r) => r.id === "stage2-nippo")!;
+  const good = {
+    result: "今日は テストで バグを 見つけました。",
+    reason: "バグの 報告の 書き方が 分かりました。",
+    next: "明日は お客さまと ミーティングを します。",
+  };
+  it("朝礼の 報告と 同じ 形（1文の 報告が 無く、3つの 欄から 始める）", () => {
+    expect(nippo.one).toBeUndefined();
+    expect(nippo.three.map((item) => item.label)).toEqual([
+      "今日 した こと",
+      "分かった こと",
+      "明日 する こと",
+    ]);
+    for (const item of nippo.three) expect(item.check).toBeTruthy();
+  });
+  it("3つ そろって ていねいなら 合格", () => {
+    expect(judgeWrapItems(good, nippo.three)).toEqual({ result: "ok", reason: "ok", next: "ok" });
+    expect(judgeWrapRule(good, nippo).passed).toBe(true);
+  });
+  it("明日 する ことを 書かないと 不合格（✕）", () => {
+    const r = judgeWrapRule({ ...good, next: "" }, nippo);
+    expect(r.items.next).toBe("missing");
+    expect(r.passed).toBe(false);
+  });
+  it("ていねいで ない 文は 不合格", () => {
+    expect(judgeWrapRule({ ...good, reason: "書き方が 分かった。" }, nippo).passed).toBe(false);
+  });
+});
+
+describe("夕方の 日報の ステージ（nippo-yugata。今日 やった こと・明日 やる こと・困って いる こと）", () => {
+  const nippo = reports.find((r) => r.id === "nippo-yugata")!;
+  const good = {
+    result: "今日は #41の メールの 画面を テストしました。",
+    reason: "明日は #43の 予約の 画面を テストします。",
+    next: "特に ありません。",
+  };
+  it("書く 形（1文の 報告が 無い）。3つの 欄の 名前", () => {
+    expect(nippo.one).toBeUndefined();
+    expect(nippo.three.map((item) => item.label)).toEqual([
+      "今日 やった こと",
+      "明日 やる こと",
+      "困って いる こと",
+    ]);
+  });
+  it("チケットの 番号と です・ます が あれば 合格", () => {
+    expect(judgeWrapRule(good, nippo)).toMatchObject({
+      items: { result: "ok", reason: "ok", next: "ok" },
+      polite: true,
+      passed: true,
+    });
+  });
+  it("山田さんの「がんばりました」だけは 不合格（今日 やった ことが ✕）", () => {
+    const r = judgeWrapRule({ ...good, result: "今日は がんばりました。" }, nippo);
+    expect(r.items.result).toBe("missing");
+    expect(r.passed).toBe(false);
+  });
+  it("です・ます で ない 文は 不合格", () => {
+    expect(judgeWrapRule({ ...good, next: "特に ない。" }, nippo).passed).toBe(false);
+  });
+  it("AI が ○と 見ても、チケットの ことばが 無い 欄は ✕に もどす", () => {
+    const items = applyStrict(
+      { result: "ok", reason: "ok", next: "ok" },
+      { ...good, result: "今日は いろいろ がんばりました。" },
+      nippo,
+    );
+    expect(items.result).toBe("missing");
+    expect(wrapPassed(items, true)).toBe(false);
   });
 });

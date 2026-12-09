@@ -109,6 +109,266 @@
           "出て いない 人にも よく 伝わる 報告です。"
         ]
       }
+    },
+    {
+      "id": "chorei-standup",
+      "who": "hendy",
+      "title": "朝礼の 報告",
+      "ask": "昨日と 今日の 仕事を、チームに 報告しましょう。",
+      "note": "短く 書きましょう。困って いる ことも 書きます。",
+      "context": "The learner is a new employee at a Japanese software company. Until yesterday they worked as a software tester: they tested web screens, found bugs and reported them. Today they joined the contract development team. In the morning meeting (a stand-up), their senior colleague Hendy explained the new project: a recruitment web page for the client Aoba (a matcha cafe company), and a meeting with President Yamamoto at 14:00. Before the meeting, the learner will research Aoba's website. Now the learner writes a short stand-up report to the team in the company chat: what they did yesterday, what they will do today, and anything that is blocking them.",
+      "three": [
+        {
+          "id": "result",
+          "label": "昨日 した こと",
+          "help": "昨日は、何の 仕事を しましたか。",
+          "frame": "昨日は 〜を 〜しました。",
+          "keywords": [
+            "テスト",
+            "てすと",
+            "バグ",
+            "ばぐ",
+            "報告",
+            "見つけ",
+            "画面",
+            "昨日",
+            "きのう"
+          ],
+          "check": "Does the [result] sentence say what the learner did yesterday (for example: tested screens, found or reported bugs)?"
+        },
+        {
+          "id": "reason",
+          "label": "今日 する こと",
+          "help": "今日は、何を しますか。",
+          "frame": "今日は 〜を 〜します。",
+          "keywords": [
+            "Aoba",
+            "アオバ",
+            "あおば",
+            "サイト",
+            "調べ",
+            "しらべ",
+            "ミーティング",
+            "山本",
+            "今日",
+            "きょう"
+          ],
+          "check": "Does the [reason] sentence say what the learner will do today (for example: research Aoba's website, or the meeting with President Yamamoto)?"
+        },
+        {
+          "id": "next",
+          "label": "困って いる こと",
+          "help": "困って いる ことは ありますか。無い ときも 書きます。",
+          "frame": "〜が 分かりません。／ 〜は ありません。",
+          "keywords": [
+            "困",
+            "こま",
+            "ありません",
+            "分かりません",
+            "わかりません",
+            "大丈夫",
+            "だいじょうぶ",
+            "教えて",
+            "質問"
+          ],
+          "check": "Does the [next] sentence say whether the learner has a problem or something blocking them? Saying clearly that there is no problem also counts as clear."
+        }
+      ],
+      "reply": {
+        "three": ["短くて 分かりやすい 報告です。", "下調べ、よろしく お願いします。"]
+      }
+    },
+    {
+      "id": "stage2-nippo",
+      "who": "hendy",
+      "title": "日報",
+      "ask": "今日の 日報を、NMChatに 書きましょう。",
+      "note": "日報は、毎日 夕方に 書きます。短くて いいです。",
+      "context": "The learner is a new employee at a Japanese software company. Today was their first working day as a software tester: they tested web screens, found bugs, wrote the bugs as GitHub issues, reported them orally to their senior colleague Hendy, reviewed Hendy's pull request that fixed one bug (asking a question on a changed line and approving it), and confirmed the fix on the issue. Tomorrow they join a new project and will have a meeting with a client. Now, in the evening, the learner writes a short daily report (nippo) in the company chat: what they did today, what they learned or noticed today, and what they will do tomorrow.",
+      "three": [
+        {
+          "id": "result",
+          "label": "今日 した こと",
+          "help": "今日は、何の 仕事を しましたか。",
+          "frame": "今日は 〜を 〜しました。",
+          "keywords": [
+            "テスト",
+            "てすと",
+            "バグ",
+            "ばぐ",
+            "イシュー",
+            "報告",
+            "見つけ",
+            "画面",
+            "レビュー",
+            "プルリクエスト"
+          ],
+          "check": "Does the [result] sentence say what the learner did today at work (for example: tested screens, found bugs, wrote issues, reported to Hendy, reviewed a pull request)?"
+        },
+        {
+          "id": "reason",
+          "label": "分かった こと",
+          "help": "今日の 仕事で、何が 分かりましたか。",
+          "frame": "〜が 分かりました。",
+          "keywords": [
+            "分か",
+            "わか",
+            "知り",
+            "しり",
+            "まなび",
+            "大切",
+            "大事",
+            "だいじ",
+            "気づ",
+            "きづ"
+          ],
+          "check": "Does the [reason] sentence say something the learner learned or noticed today (for example: how to write a clear bug report, when to talk to a busy senior, how a pull request works)?"
+        },
+        {
+          "id": "next",
+          "label": "明日 する こと",
+          "help": "明日は、何を しますか。",
+          "frame": "明日は 〜を 〜します。",
+          "keywords": ["明日", "あした", "あす", "次", "つぎ"],
+          "check": "Does the [next] sentence say what the learner will do tomorrow (for example: join the new project, the meeting with the client, more testing)?"
+        }
+      ],
+      "reply": {
+        "three": ["日報、ありがとうございます。", "明日も よろしく お願いします。"]
+      }
+    },
+    {
+      "id": "nippo-yugata",
+      "who": "hendy",
+      "title": "夕方の 日報",
+      "ask": "今日の 日報を 書きましょう。チケットの 番号も 書きます。",
+      "note": "山田さんの「がんばりました」だけでは、何を したか 分かりません。",
+      "memo": "nippo-cards",
+      "context": "The learner is a new employee (software tester) at a Japanese IT company. It is 17:30, the regular closing time. Today the learner finished ticket #41 (testing the mail screen) and #42 (writing a found bug as an issue). Tomorrow they will do ticket #43 (testing the reservation screen). Now the learner writes a short daily report (nippo) in the company chat for their senior colleague Hendy: what they did today, what they will do tomorrow, and whether anything is troubling them.",
+      "three": [
+        {
+          "id": "result",
+          "label": "今日 やった こと",
+          "help": "今日は、どの チケットを しましたか。",
+          "frame": "今日は #〜の 〜を しました。",
+          "keywords": [
+            "#41",
+            "#42",
+            "41",
+            "42",
+            "４１",
+            "４２",
+            "メール",
+            "めーる",
+            "テスト",
+            "てすと",
+            "バグ",
+            "ばぐ",
+            "イシュー",
+            "いしゅー",
+            "チケット"
+          ],
+          "strict": true,
+          "fix": "何の 仕事を したか、チケットの 番号か 名前を 書きましょう（例: #41）。",
+          "check": "Does the [result] sentence say concretely what the learner did today, naming a ticket number (#41 or #42) or the task (testing the mail screen, writing a bug issue)? A vague sentence such as 'I did my best today' (がんばりました) without the task is missing."
+        },
+        {
+          "id": "reason",
+          "label": "明日 やる こと",
+          "help": "明日は、何を しますか。",
+          "frame": "明日は #〜の 〜を します。",
+          "keywords": ["明日", "あした", "あす", "#43", "43", "４３", "予約", "よやく"],
+          "fix": "「明日は」から 書きましょう。カンバンの To Doを 見ます。",
+          "check": "Does the [reason] sentence say what the learner will do tomorrow (for example: ticket #43, testing the reservation screen)?"
+        },
+        {
+          "id": "next",
+          "label": "困って いる こと",
+          "help": "困って いる ことは ありますか。無ければ「ありません」と 書きます。",
+          "frame": "〜が 分かりません。／ 特に ありません。",
+          "keywords": [
+            "困",
+            "こま",
+            "分から",
+            "わから",
+            "ありません",
+            "ない",
+            "大丈夫",
+            "だいじょうぶ",
+            "教えて",
+            "質問"
+          ],
+          "fix": "困って いる ことを 書きます。無い ときは「特に ありません。」です。",
+          "check": "Does the [next] sentence say whether the learner has a problem or something blocking them? Saying clearly that there is no problem also counts as clear."
+        }
+      ],
+      "reply": {
+        "three": ["日報、ありがとう ございます。", "困った ときは、いつでも 聞いて ください。"]
+      }
+    },
+    {
+      "id": "shogai-renraku",
+      "who": "hendy",
+      "title": "障害の 報告",
+      "ask": "山本社長からの 連絡を、ヘンディさんに 報告しましょう。",
+      "note": "あわてないで、早く、短く 報告します。",
+      "memo": "shogai",
+      "context": "The learner is a new employee at a Japanese IT company that runs the website of the client Aoba (a matcha cafe company). Yesterday the team released a new reservation page to the live site. This morning President Yamamoto of Aoba wrote in the company chat that the reservation button on the site cannot be pressed, and that customers phoned twice. Before doing anything else, the learner reports this calmly to their senior colleague Hendy.",
+      "one": {
+        "help": "だれから、どんな 連絡が 来たかを、1つの 文で 書きましょう。",
+        "frame": "〜から、〜と 連絡が ありました。",
+        "keywords": [
+          ["山本", "社長", "Aoba", "アオバ", "あおば", "お客"],
+          ["予約", "よやく", "ボタン", "エラー"],
+          ["連絡", "れんらく", "電話", "メール", "チャット"]
+        ],
+        "need": 3,
+        "miss": "まだ 足りません。だれから、どんな 連絡が 来たかを 書きましょう（〜から、〜と 連絡が ありました。）。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "何が 起きたか",
+          "help": "サイトで、何が 起きて いますか。",
+          "frame": "〜が 〜ません。",
+          "keywords": ["予約", "よやく", "ボタン", "押せ", "おせ", "エラー"],
+          "check": "Does the [result] sentence say what is wrong on the site (the reservation button cannot be pressed)?"
+        },
+        {
+          "id": "reason",
+          "label": "だれからの 連絡か",
+          "help": "だれから 連絡が ありましたか。",
+          "frame": "〜から 連絡が ありました。",
+          "keywords": ["山本", "社長", "Aoba", "アオバ", "あおば", "お客"],
+          "check": "Does the [reason] sentence say who reported the problem (President Yamamoto of Aoba, or customers)?"
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "この あと、何を しますか。",
+          "frame": "次は、〜を 確かめます。",
+          "keywords": [
+            "確か",
+            "たしか",
+            "確認",
+            "かくにん",
+            "再現",
+            "調べ",
+            "しらべ",
+            "見ます",
+            "次",
+            "つぎ"
+          ],
+          "check": "Does the [next] sentence say what the learner will do next (for example check or reproduce the error on the live site)?"
+        }
+      ],
+      "reply": {
+        "one": ["早い 報告、ありがとう ございます。", "いっしょに 確かめましょう。"],
+        "three": [
+          "何が・だれから・次に する こと が よく 分かります。",
+          "すぐ 動けますね。ありがとう ございます。"
+        ]
+      }
     }
   ]
 }

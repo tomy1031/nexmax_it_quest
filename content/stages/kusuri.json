@@ -1,0 +1,564 @@
+{
+  "id": "kusuri",
+  "title": "日本の 生活：風邪を ひいた 朝",
+  "subtitle": "会社を 休んで、ドラッグストアで 薬を 買います。",
+  "day": "04-13",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "休む 連絡"
+    },
+    {
+      "no": 2,
+      "title": "薬剤師さんに 言う"
+    },
+    {
+      "no": 3,
+      "title": "箱を 読む"
+    }
+  ],
+  "words": [
+    {
+      "word": "風邪",
+      "en": "a cold"
+    },
+    {
+      "word": "熱",
+      "en": "fever"
+    },
+    {
+      "word": "薬剤師",
+      "en": "pharmacist"
+    },
+    {
+      "word": "食後",
+      "en": "after meals"
+    },
+    {
+      "word": "病院",
+      "en": "hospital / clinic"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-wake",
+      "chapter": 1,
+      "title": "風邪の 朝・休む 連絡",
+      "scene": "home",
+      "spawn": "bed",
+      "words": ["kaze", "netsu", "renraku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "pajama"
+        },
+        {
+          "t": "sfx",
+          "id": "alarm"
+        },
+        {
+          "t": "focus",
+          "target": "alarm"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "うーん…… 頭が 痛い……"
+        },
+        {
+          "t": "objective",
+          "text": "目覚まし時計を 止めよう",
+          "target": "alarm",
+          "hints": ["光って いる 時計を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:alarm"
+        },
+        {
+          "t": "sfx",
+          "id": "alarm-stop"
+        },
+        {
+          "t": "fx",
+          "id": "alarm-off"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は 月曜日。仕事だ……"
+        },
+        {
+          "t": "fx",
+          "id": "wake-up"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "熱も ある みたい。のども 痛い。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "おはようございます。顔が 赤いですよ。",
+          "pose": "hello"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "風邪ですね。熱も ありそうです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は 休んで、会社に 連絡しましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "yasumu-renraku"
+        },
+        {
+          "t": "objective",
+          "text": "つくえの パソコンを クリックしよう",
+          "target": "pc",
+          "hints": ["光って いる パソコンを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:pc"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "pc"
+        },
+        {
+          "t": "objective",
+          "text": "NMChatで ヘンディさんに 休む 連絡を 書こう"
+        },
+        {
+          "t": "panel",
+          "id": "report",
+          "mode": "sick"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "仕事が 始まる 前に 連絡 できましたね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "でも、家に 薬が ありません。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "近くの ドラッグストアへ 行きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "todo-add",
+          "id": "buy-kusuri",
+          "text": "風邪薬を 買う"
+        },
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "objective",
+          "text": "玄関の ドアから 出よう",
+          "target": "door",
+          "hints": ["部屋の 右の 玄関に ドアが あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "s02-tell",
+      "chapter": 2,
+      "title": "薬剤師さんに 言う",
+      "scene": "drugstore",
+      "spawn": "door",
+      "words": ["drugstore", "itai", "yakuzaishi", "kazegusuri"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ドラッグストアに 来ました。"
+        },
+        {
+          "t": "tip",
+          "id": "drugstore"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "どの 薬が いいか、聞きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "薬剤師さんに 話しかけよう",
+          "target": "pharmacist",
+          "arrow": true,
+          "hints": ["おくの カウンターの 白い 服の 人です。", "上に「薬剤師」の 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:pharmacist"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "pharmacist"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "どこが どう なのか、声で 言いましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "kusuri-ask"
+        },
+        {
+          "t": "tip",
+          "id": "yakuzaishi"
+        },
+        {
+          "t": "say",
+          "who": "pharmacist",
+          "text": "では、この 風邪薬が いいですよ。"
+        },
+        {
+          "t": "say",
+          "who": "pharmacist",
+          "text": "左の おくの たなに あります。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "風邪薬の たなで 箱を 取ろう",
+          "target": "kaze-shelf",
+          "arrow": true,
+          "hints": ["左の おくの たなです。", "上に「風邪薬」の 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kaze-shelf"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "take-box"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "この 青い 箱ですね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "自分の 声で 言えましたね。",
+          "pose": "cheer"
+        }
+      ]
+    },
+    {
+      "id": "s03-read",
+      "chapter": 3,
+      "title": "薬の 箱を 読む",
+      "scene": "drugstore",
+      "spawn": "counter",
+      "words": ["kusuri", "shokugo", "jo", "byoin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "fx",
+          "id": "on-counter"
+        },
+        {
+          "t": "say",
+          "who": "pharmacist",
+          "text": "飲む 前に、箱の 字を 読んで ください。"
+        },
+        {
+          "t": "focus",
+          "target": "box"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "箱の 下の「飲み方」を 読みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "この 薬は、1日に 何回 飲みますか。",
+          "options": [
+            {
+              "text": "1回",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。「1日 3回」と 書いて あります。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「1日」の あとの 数を 読みましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "2回",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。2は、1回に 飲む 数です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「1日」の あとの 数を 読みましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "3回",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "choice",
+          "prompt": "「食後」は、いつ ですか。",
+          "options": [
+            {
+              "text": "ご飯の 前",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。「食後」は、ご飯の あとです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「食前」は 前、「食後」は あとです。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "ご飯を 食べて いる 間",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。「食後」は、ご飯の あとです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「食前」は 前、「食後」は あとです。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "ご飯を 食べた あと",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "choice",
+          "prompt": "1回に いくつ 飲みますか。",
+          "options": [
+            {
+              "text": "3錠",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。3は、1日に 飲む 回数です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「1回」の あとの 数を 読みましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "30錠",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。30錠は、箱の 中の 全部の 数です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「1回」の あとの 数を 読みましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "2錠",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "kusuri-hako"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんは「食後」が 読めませんでした。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "それで、朝ご飯の 前に 飲みました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "分からない ときは、薬剤師さんに 聞きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "pharmacist",
+          "text": "1日 3回、ご飯の あとに 飲んで ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "register-total"
+        },
+        {
+          "t": "say",
+          "who": "pharmacist",
+          "text": "1,280円です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい。カードで お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "pharmacist",
+          "text": "お大事に。"
+        },
+        {
+          "t": "fx",
+          "id": "paid"
+        },
+        {
+          "t": "todo-done",
+          "id": "buy-kusuri"
+        },
+        {
+          "t": "objective",
+          "text": "店を 出よう",
+          "target": "door-out",
+          "arrow": true,
+          "hints": ["入口の ドアを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door-out"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "家で 薬を 飲んで、よく 寝ましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "よく ならない ときは、病院へ 行きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "日本で 風邪を ひいても、もう 大丈夫です。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

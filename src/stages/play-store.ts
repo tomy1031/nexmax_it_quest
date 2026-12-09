@@ -69,6 +69,8 @@ export interface PlayState {
   wordCheck: string[] | null;
   /** いま 開いて いる ことばの カード（id）。文の 中の ことばを 押すと 開く。 */
   wordCard: string | null;
+  /** 開いて いる「日本の なぜ？」（content/whys.json の id）。台本は 待たない。 */
+  why: string | null;
   /**
    * 「今日は ここまで」で 止まって いる（docs/design/05_先生の画面.md §4）。止まって いない ときは null。
    * sectionId は 入ろうと した 場面、sectionIds は その ステージの 場面の 順番（開いたかを 確かめる のに 使う）。
@@ -103,6 +105,7 @@ export const initialPlay: PlayState = {
   wordPreview: null,
   wordCheck: null,
   wordCard: null,
+  why: null,
   lock: null,
 };
 
@@ -164,5 +167,11 @@ export const playActions = {
   },
   closeWord(): void {
     usePlay.setState({ wordCard: null });
+  },
+  openWhy(id: string): void {
+    usePlay.setState({ why: id });
+  },
+  closeWhy(): void {
+    usePlay.setState({ why: null });
   },
 };

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
+import { micReady } from "./helpers";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
 
@@ -14,7 +15,13 @@ const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unkn
  *     → バグ報告 採点 失敗→やり直し→合格
  *   2回目（login）: タイミング豆知識は 出ない → ヘンディさん いそがしい → 声かけ合格 → 「5分待ってください」
  *     → 「5分待つ」暗転 → 必ず 話しかけOK → 声かけ合格 → バグ報告 合格
- *   3回目（notice）: いきなり 話しかけOK → 声かけ合格 → バグ報告 合格 → テスターの 仕事を おわる → 修了証
+ *   3回目（notice）: いきなり 話しかけOK → 声かけ合格 → バグ報告 合格 → テスターの 仕事を おわる
+ *   報告書の 4つの 欄は、そのまま イシュー（#12〜#14）に なる（B1）
+ *   プルリクエスト（#15）: 読む 確認 → 行を 選んで 質問（ていねいで ない → 不合格 → 合格・ヘンディさんの 返事。B3）→ Approve
+ *   イシュー: 自分が 作った イシューが 一覧に 出る → #12 に コメントして 閉じる
+ *   夕方の 日報（B4）: 明日 する ことが 無い → 不合格 → 書き足して 合格 → 修了証
+ *   1回目の 報告の 合格の あと「🔥 見本なしで 話す」（上級。09 §7-7）: ヘンディさんが 答えに 合わせて もう1つ 聞く（2往復）。
+ *   2回目・3回目は 押さない（押さなければ 今までと 同じ）
  */
 
 const SHOTS = "e2e-screens";
@@ -249,8 +256,13 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
       (window as unknown as { __fakeLive: unknown }).__fakeLive = {
         answers: [
           "おはようございます！",
+          // 次の 朝の お礼（morning-thanks）
+          "昨日はありがとうございました",
           "フード注文画面で押しました",
           "フード注文画面でカートに入れてプラスを押しました。すると合計の金額が変わりませんでした。本当は合計も変わるはずです。",
+          // 1回目の 合格の あとの 見本なしの 会話（2往復）
+          "はい、いつも起きます。3回やりました。",
+          "いいえ、この画面だけです。",
           "ログイン画面でパスワードを表示を押しました。するとログインしてしまいました。本当はパスワードが表示されるはずです。",
           "お知らせ画面でお知らせを見るを閉じたあともう一度押しました。すると開きませんでした。本当はもう一度開くはずです。",
         ],
@@ -278,7 +290,8 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
   let checkedNoFacePhoto = false;
   const words = newWordsLog();
   let ranTester = false;
-  const deadline = Date.now() + 5 * 60 * 1000;
+  // 重い 機械（ほかの テストと 同時に 動く とき）では 5分を こえる ので、長めに とる（1本の 持ち時間は 22分）
+  const deadline = Date.now() + 15 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -326,10 +339,19 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.getByTestId("tester-open-pc").click();
         await expect(page.getByTestId("bug-desk-panel")).toBeVisible();
         await expect(page.getByTestId("bug-iframe")).toBeVisible();
+        // 初めは サイトだけを 全画面で 出す。「報告書を 書く」で 右に 報告書が 出る
+        await expect(page.getByTestId("bug-report-form")).toBeHidden();
+        await page.screenshot({ path: `${SHOTS}/s2-tester-desk-full.png` });
+        await page.getByTestId("bug-write-toggle").click();
         await page.getByTestId("bug-fill-screen").click();
         await page.getByTestId("bug-input-action").fill("商品をカートに入れて＋を押しました");
         await page.getByTestId("bug-input-actual").fill("合計の金額が変わりませんでした");
         await page.getByTestId("bug-input-expected").fill("合計の金額も変わるはずです");
+        // 4つの 欄が、そのまま イシューの 本文に なる（B1。docs/design/09_チケットと朝礼.md §2-3）
+        const preview = page.getByTestId("issue-preview");
+        await expect(preview).toHaveAttribute("data-no", "12");
+        await expect(preview).toContainText("New issue");
+        expect(await plainText(page, "issue-preview")).toContain("合計の金額が変わりませんでした");
         await page.screenshot({ path: `${SHOTS}/s2-tester-desk.png` });
         await page.getByTestId("bug-go-report").click();
 
@@ -337,6 +359,7 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await expect(page.getByTestId("tester-timing-tip")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/s2-tester-timing-tip.png` });
         await page.getByTestId("tester-timing-tip-ok").click();
+        await expect(page.getByTestId("tester-issue-made")).toHaveAttribute("data-no", "12");
 
         // ヘンディさん 電話中 → クリックすると 注意 → 「待つ」→ 話し中 → 「待つ」→ OK
         await expect(page.getByTestId("tester-timing-bar")).toHaveAttribute(
@@ -395,15 +418,44 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
           timeout: 10000,
         });
         await page.screenshot({ path: `${SHOTS}/s2-tester-grade-pass.png` });
+
+        // 見本なしで 話す（上級。09 §7-7）: 先輩が 答えに 合わせて もう1つ 聞く
+        await expect(page.getByTestId("tester-deep-start")).toBeVisible();
+        await page.getByTestId("tester-deep-start").click();
+        await expect(page.getByTestId("talk-panel")).toBeVisible();
+        await expect(page.getByTestId("tester-report-panel")).toHaveCount(0);
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${SHOTS}/s2-deep-01-start.png` });
+        await page.getByTestId("talk-start").click();
+        await expect(page.getByTestId("talk-deep")).toBeVisible({ timeout: 10000 });
+        // 見本の 文は 出ない（話す ことの 名前だけ）
+        await expect(page.getByTestId("talk-line")).toHaveCount(0);
+        await expect(page.getByTestId("talk-deep-points")).toBeVisible();
+        const deepAsks = await talkUntilDone(page, "s2-deep-bug");
+        // いつも 起きる・3回 → ほかの 画面でも？（何回？は もう 言ったので 聞かない）
+        expect(deepAsks).toEqual([
+          "報告、ありがとうございます。それはいつも起きますか。",
+          "ほかの画面でも起きますか。",
+        ]);
+        await expect(page.getByTestId("talk-done")).toBeVisible();
+        await page.screenshot({ path: `${SHOTS}/s2-deep-02-done.png` });
+        await page.getByTestId("talk-next").click();
+        // 合格の 画面に もどる（「見本なしで 話せました！」・もう 押せない）
+        await expect(page.getByTestId("tester-deep-done")).toBeVisible();
+        await expect(page.getByTestId("tester-deep-start")).toHaveCount(0);
+        await page.screenshot({ path: `${SHOTS}/s2-deep-03-back.png` });
         await page.getByTestId("tester-next-bug").click();
 
         // ── 2回目: ログイン画面（忙しい → 「5分待ってください」→ 待つと必ず OK） ──
         await page.getByTestId("tester-open-pc").click();
+        await page.getByTestId("bug-write-toggle").click();
         await page.getByTestId("bug-fill-screen").click();
         await page.getByTestId("bug-input-action").fill("パスワードを表示を押しました");
         await page.getByTestId("bug-input-actual").fill("ログインしてしまいました");
         await page.getByTestId("bug-input-expected").fill("パスワードが表示されるはずです");
+        await expect(page.getByTestId("issue-preview")).toHaveAttribute("data-no", "13");
         await page.getByTestId("bug-go-report").click();
+        await expect(page.getByTestId("tester-issue-made")).toHaveAttribute("data-no", "13");
 
         // 2回目は タイミング豆知識は 出ず、直接 busy の タイミングバーへ
         await expect(page.getByTestId("tester-timing-tip")).toHaveCount(0);
@@ -429,10 +481,13 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await expect(page.getByTestId("tester-grade")).toHaveAttribute("data-passed", "true", {
           timeout: 10000,
         });
+        // 2回目は「見本なしで 話す」を 押さない（今までと 同じ 流れ）
+        await expect(page.getByTestId("tester-deep-start")).toBeVisible();
         await page.getByTestId("tester-next-bug").click();
 
         // ── 3回目: お知らせ画面（いきなり話しかけて OK！） ──
         await page.getByTestId("tester-open-pc").click();
+        await page.getByTestId("bug-write-toggle").click();
         await page.getByTestId("bug-fill-screen").click();
         await page.getByTestId("bug-input-action").fill("お知らせを閉じたあともう一度押しました");
         await page.getByTestId("bug-input-actual").fill("お知らせが開きませんでした");
@@ -458,14 +513,114 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         continue;
       }
       if (p.panel.id === "wrap-report") {
-        // 章の おわりの 報告: 1文で 報告する
+        // 夕方の 日報（B4。docs/design/06_報告と復習.md）: 朝礼の 報告と 同じ 画面。選ぶ 画面は 出ず、3つの 欄から。
+        // 明日 する ことを 書かずに 送る → 不合格（✕）→ 書き足して 合格（キーが 無いので きまり）
+        expect(p.panel.mode).toBe("stage2-nippo");
         await expect(page.getByTestId("wrap-report")).toBeVisible();
-        await page.getByTestId("wrap-choose-one").click();
-        await page.getByTestId("wrap-one-input").fill("バグを 報告しました。");
+        await expect(page.getByTestId("wrap-choose-one")).toHaveCount(0);
+        await expect(page.getByTestId("wrap-three-input-next")).toBeVisible();
+        await page
+          .getByTestId("wrap-three-input-result")
+          .fill("今日は テストで バグを 見つけました。");
+        await page
+          .getByTestId("wrap-three-input-reason")
+          .fill("バグの 報告の 書き方が 分かりました。");
+        await page.getByTestId("wrap-send").click();
+        await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "false");
+        await expect(page.getByTestId("wrap-item-next")).toHaveAttribute("data-status", "missing");
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/s2-nippo-1-fail.png` });
+        await page
+          .getByTestId("wrap-three-input-next")
+          .fill("明日は お客さまと ミーティングを します。");
         await page.getByTestId("wrap-send").click();
         await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
-        await page.screenshot({ path: `${SHOTS}/s2-wrap-report-pass.png` });
+        await expect(page.getByTestId("wrap-reply")).toContainText("よろしく");
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/s2-nippo-2-pass.png` });
         await page.getByTestId("wrap-next").click();
+        continue;
+      }
+      if (p.panel.id === "pullreq") {
+        // プルリクエスト: 変わった 所を 読む（答えの 行を 押す）→ レビューの コメント → Approve → Merged
+        const pr = page.getByTestId("pullreq");
+        await expect(pr).toBeVisible();
+        await expect(page.getByTestId("pr-state")).toHaveAttribute("data-state", "open");
+        await expect(page.getByTestId("pr-question")).toBeVisible();
+        await page.getByTestId("pr-line-3").click();
+        await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "false");
+        await page.screenshot({ path: `${SHOTS}/s2-pullreq-01.png` });
+        await page.getByTestId("pr-line-4").click();
+        await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
+        await expect(pr).toHaveAttribute("data-step", "1");
+        await page.getByTestId("pr-line-9").click();
+        await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
+        // 学生が 作った イシュー（#12 フード注文・#13・#14）の あとの 番号。直すのは #12
+        await expect(page.getByTestId("pr-no")).toHaveText("#15");
+        await expect(page.getByTestId("pr-issue")).toContainText("#12");
+        // 行を 選んで、ヘンディさんに 質問を 書く（B3）
+        await expect(pr).toHaveAttribute("data-phase", "review");
+        await expect(page.getByTestId("pr-review-how")).toBeVisible();
+        await page.getByTestId("pr-line-1").click();
+        await expect(page.getByTestId("pr-review-pick-miss")).toBeVisible();
+        await expect(page.getByTestId("pr-review-box")).toHaveCount(0);
+        await page.getByTestId("pr-line-4").click();
+        await expect(page.getByTestId("pr-review-box")).toBeVisible();
+        await page.getByTestId("pr-review-input").fill("なぜ 変えた？");
+        await page.getByTestId("pr-review-send").click();
+        const rvMiss = page.getByTestId("pr-review-miss");
+        await expect(rvMiss).toHaveAttribute("data-polite", "false");
+        await expect(rvMiss).toHaveAttribute("data-question", "true");
+        await page.screenshot({ path: `${SHOTS}/s2-pullreq-review-1-miss.png` });
+        await page.getByTestId("pr-review-input").fill("ここは なぜ 変えましたか。");
+        await page.getByTestId("pr-review-send").click();
+        await expect(page.getByTestId("pr-review-reply")).toContainText("renderAll()");
+        await expect(page.getByTestId("pr-review-ok")).toBeVisible();
+        await expect(pr).toHaveAttribute("data-phase", "comment");
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/s2-pullreq-review-2-reply.png` });
+        await page.getByTestId("pr-input").fill("はい");
+        await page.getByTestId("pr-send").click();
+        await expect(page.getByTestId("pr-miss")).toBeVisible();
+        await page.getByTestId("pr-input").fill("確認しました。問題ありません。");
+        await page.getByTestId("pr-send").click();
+        await page.getByTestId("pr-approve").click();
+        await expect(page.getByTestId("pr-state")).toHaveAttribute("data-state", "merged");
+        await expect(page.getByTestId("pr-state")).toContainText("Merged");
+        await page.screenshot({ path: `${SHOTS}/s2-pullreq-02-merged.png` });
+        await page.getByTestId("pr-done").click();
+        continue;
+      }
+      if (p.panel.id === "tickets") {
+        // チケット（イシュー）: ほかの 人の イシューも 読める → 自分の イシューで コメント → 閉じる
+        await expect(page.getByTestId("tickets")).toBeVisible();
+        await page.screenshot({ path: `${SHOTS}/s2-tickets-01-list.png` });
+        // 学生が 作った イシュー（#12〜#14）が 一覧に 出る。#12（フード注文）が 直した バグ
+        for (const no of [12, 13, 14])
+          await expect(page.getByTestId(`ticket-row-${no}`)).toHaveAttribute("data-own", "true");
+        // ふりがな（rt）を のぞいた 字で 確かめる
+        expect(await plainText(page, "ticket-row-12")).toContain("合計の金額が変わりませんでした");
+        await page.getByTestId("ticket-row-13").click();
+        await expect(page.getByTestId("ticket-body")).toContainText("ログインしてしまいました");
+        await expect(page.getByTestId("ticket-not-goal")).toBeVisible();
+        await expect(page.getByTestId("ticket-input")).toHaveCount(0);
+        await page.screenshot({ path: `${SHOTS}/s2-tickets-01b-own.png` });
+        await page.getByTestId("ticket-back").click();
+        await page.getByTestId("ticket-row-11").click();
+        await expect(page.getByTestId("ticket-input")).toHaveCount(0);
+        await page.getByTestId("ticket-back").click();
+        await page.getByTestId("ticket-row-12").click();
+        expect(await plainText(page, "ticket-body")).toContain("合計の金額も変わるはずです");
+        await page.getByTestId("ticket-input").fill("はい");
+        await page.getByTestId("ticket-send").click();
+        await expect(page.getByTestId("ticket-miss")).toBeVisible();
+        await page.screenshot({ path: `${SHOTS}/s2-tickets-02-miss.png` });
+        await page.getByTestId("ticket-input").fill("確認しました。直っています。");
+        await page.getByTestId("ticket-send").click();
+        await page.getByTestId("ticket-close").click();
+        await expect(page.getByTestId("ticket-state")).toHaveAttribute("data-state", "closed");
+        await page.screenshot({ path: `${SHOTS}/s2-tickets-03-closed.png` });
+        await page.getByTestId("ticket-done").click();
         continue;
       }
       if (p.panel.id === "certificate") {
@@ -487,4 +642,109 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
     await page.waitForTimeout(120);
   }
   throw new Error("ステージ2（テスター業務）テストが 時間切れに なりました");
+});
+
+/**
+ * 声の 会話を、会話が おわる（「つぎへ」が 出る）まで 進める。言うたびに 写真を とる。
+ * 言う 前に 出て いた 相手の 質問（ふりがなを 除いた 字）を 返す（数が 往復の 数）。e2e/stage3-a.spec.ts と 同じ。
+ */
+async function talkUntilDone(page: Page, shot: string): Promise<string[]> {
+  const mic = page.getByTestId("talk-mic");
+  const asks: string[] = [];
+  for (let i = 0; i < 60; i += 1) {
+    await page.waitForTimeout(400);
+    if (await page.getByTestId("talk-next").isVisible()) return asks;
+    if (await micReady(mic)) {
+      await page.waitForTimeout(300);
+      asks.push(
+        await page.getByTestId("talk-partner").evaluate((el) => {
+          const c = el.cloneNode(true) as HTMLElement;
+          c.querySelectorAll("rt").forEach((r) => r.remove());
+          return (c.lastElementChild?.textContent ?? "").replace(/\s/g, "");
+        }),
+      );
+      await page.screenshot({ path: `${SHOTS}/${shot}-${asks.length}-ask.png` });
+      await mic.click();
+      await page.waitForTimeout(300);
+      await mic.click();
+      await page.waitForTimeout(900);
+    }
+  }
+  return asks;
+}
+
+/** 声の 会話を 台本の 外から 開く（開発の 道具 window.__quest.openPanel）。 */
+async function openTalkPanel(page: Page, mode: string) {
+  await page.evaluate(
+    (m) =>
+      (
+        window as unknown as { __quest: { openPanel: (id: string, mode?: string) => void } }
+      ).__quest.openPanel("talk", m),
+    mode,
+  );
+}
+
+async function openStage2(page: Page) {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "normal" }, version: 1 }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+  await page.goto("/stage/stage2?fast=1");
+  await page.waitForFunction(
+    () => Boolean((window as unknown as { __quest?: unknown }).__quest),
+    undefined,
+    { timeout: 120000 },
+  );
+}
+
+test("見本なしの バグの 会話: キーが 無い ときは 出ず、つながらない ときは 見本の ある 形に もどる", async ({
+  page,
+}) => {
+  test.setTimeout(4 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await openStage2(page);
+
+  // キーも 作り物の 相手も 無い: 見本なしの 会話（optional）は 出ずに 先へ 進む
+  await openTalkPanel(page, "stage2-bug-deep");
+  await expect.poll(async () => (await play(page)).panel, { timeout: 5000 }).toBeNull();
+  await expect(page.getByTestId("talk-panel")).toHaveCount(0);
+  // ステージ2の ほかの 声の 会話は 今までどおり 出て、「見本なしで 話す」は 出ない
+  await openTalkPanel(page, "morning-thanks");
+  await expect(page.getByTestId("talk-start")).toBeVisible();
+  await expect(page.getByTestId("talk-deep-start")).toHaveCount(0);
+  await quest(page, "closePanel");
+  await page.waitForTimeout(300);
+
+  // 1回だけ つながらない 作り物の 相手 → 見本の ある 形（質問 2つ・ヒントあり）に もどる
+  await page.evaluate(() => {
+    (window as unknown as { __fakeLive: unknown }).__fakeLive = {
+      answers: ["はい、いつも起きます。", "いいえ、この画面だけです。"],
+      fail: "network",
+    };
+  });
+  await openTalkPanel(page, "stage2-bug-deep");
+  await expect(page.getByTestId("talk-start")).toBeVisible();
+  await page.getByTestId("talk-start").click();
+  await expect(page.getByTestId("talk-fallback")).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId("talk-deep-start")).toHaveCount(0);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/s2-deep-04-fallback.png` });
+  await page.getByTestId("talk-start").click();
+  await expect(page.getByTestId("talk-deep")).toHaveCount(0);
+  await expect(page.getByTestId("talk-hint")).toBeVisible({ timeout: 10000 });
+  const asks = await talkUntilDone(page, "s2-deep-fallback");
+  expect(asks).toEqual([
+    "報告、ありがとうございます。それはいつも起きますか。",
+    "ほかの画面でも起きますか。",
+  ]);
+  await page.screenshot({ path: `${SHOTS}/s2-deep-05-fallback-done.png` });
+  expect(errors).toEqual([]);
 });

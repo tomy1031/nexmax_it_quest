@@ -35,6 +35,7 @@ export function Interactable({
   marker,
   children,
   disabled,
+  tone = "act",
 }: {
   id: string;
   /** ここまで歩いてから合図を出す（XZ）。無ければその場で合図を出す。 */
@@ -43,6 +44,8 @@ export function Interactable({
   marker: V3;
   children: React.ReactNode;
   disabled?: boolean;
+  /** 印の 色。act = 進むのに 押す 物（水色）／word = 押すと ことばの カードが 出る 字（オレンジ色。WordSpot）。 */
+  tone?: "act" | "word" | "why";
 }) {
   const [hover, setHover] = useState(false);
 
@@ -92,7 +95,7 @@ export function Interactable({
       onPointerOut={() => setHover(false)}
     >
       {children}
-      {!disabled && <Sparkle position={marker} hot={hover} />}
+      {!disabled && <Sparkle position={marker} hot={hover} tone={tone} />}
     </group>
   );
 }
@@ -105,7 +108,32 @@ const sparkleMat = new THREE.MeshBasicMaterial({
   opacity: 0.95,
 });
 
-function Sparkle({ position, hot }: { position: V3; hot: boolean }) {
+/** ことばの 印（文の 中の 点線と 同じ オレンジ色）。 */
+const wordSparkleMat = new THREE.MeshBasicMaterial({
+  color: "#ffb02e",
+  toneMapped: false,
+  transparent: true,
+  opacity: 0.95,
+});
+
+/** 「日本の なぜ？」の 印（むらさき。ことばの 印と 見分ける）。 */
+const whySparkleMat = new THREE.MeshBasicMaterial({
+  color: "#d58cff",
+  toneMapped: false,
+  transparent: true,
+  opacity: 0.95,
+});
+const TONE_MAT = { act: sparkleMat, word: wordSparkleMat, why: whySparkleMat };
+
+function Sparkle({
+  position,
+  hot,
+  tone,
+}: {
+  position: V3;
+  hot: boolean;
+  tone: "act" | "word" | "why";
+}) {
   const ref = useRef<THREE.Mesh>(null);
   useFrame((s) => {
     const m = ref.current;
@@ -114,13 +142,13 @@ function Sparkle({ position, hot }: { position: V3; hot: boolean }) {
     m.rotation.y = tt * 2;
     m.position.y = position[1] + Math.sin(tt * 3) * 0.04;
     const k = hot ? 1.8 : 1 + Math.sin(tt * 4) * 0.15;
-    m.scale.setScalar(k);
+    m.scale.setScalar(tone === "word" ? k * 0.7 : k);
   });
   return (
     <mesh
       ref={ref}
       geometry={sparkleGeo}
-      material={sparkleMat}
+      material={TONE_MAT[tone]}
       position={position}
       raycast={() => null}
     />

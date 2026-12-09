@@ -11,9 +11,23 @@
  *
  * テスト（e2e）では window.__fakeDecision を 置いて 本物の API を 呼ばずに 通す。
  */
-import type { WrapReportData } from "@/content/schema";
+import { type MailFieldId, type MailTask, type WrapReportData } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import {
+  judgeMailRule,
+  mailPassed,
+  type MailJudgeResult,
+  type MailStatus,
+  type MailTexts,
+} from "@/lib/mail";
+import {
+  judgeReviewRule,
+  reviewLongEnough,
+  type ReviewJudgeResult,
+  type ReviewReply,
+} from "@/lib/pullreqs";
+import {
+  applyStrict,
   judgeWrapRule,
   wrapPassed,
   WRAP_ITEM_IDS,
@@ -76,6 +90,10 @@ export interface FakeDecisionScript {
   bugReport?: BugReportJudgeResult[];
   /** 章の おわりの 報告（3文）の 判定結果（順番に 消費される）。 */
   wrapReport?: WrapJudgeResult[];
+  /** プルリクエストの 行の 質問の 判定結果（順番に 消費される）。 */
+  reviewQuestion?: ReviewJudgeResult[];
+  /** お客さまへの メールの 判定結果（順番に 消費される）。 */
+  mail?: MailJudgeResult[];
 }
 
 declare global {
@@ -431,6 +449,12 @@ export function fallbackJudgeBugReport(params: BugReportJudgeInput): BugReportJu
 
 // ── 3. 章の おわりの 報告（3文）の 判定（Gemini Decision 1） ─────────────
 
+const WRAP_DEFAULT_CHECK: Record<WrapItemId, string> = {
+  result: "Does the [result] sentence say what the learner did or found out (the conclusion)?",
+  reason: "Does the [reason] sentence give a reason (why)?",
+  next: "Does the [next] sentence say what will be done next?",
+};
+
 /**
  * 3文の 報告（結論・理由・次に する こと）と ていねいさを 1回で 見る。
  * キーが 無い・失敗した ときは 決まりの 判定（judgeWrapRule）に 切りかえる。
@@ -456,6 +480,9 @@ export async function judgeWrapReport(
     ),
   ].join("\n");
 
+  // 項目ごとの 問い。報告の データに check が あれば それを 使う（朝礼の 報告: 昨日・今日・困って いる こと）
+  const ask = (id: WrapItemId) =>
+    report.three.find((item) => item.id === id)?.check ?? WRAP_DEFAULT_CHECK[id];
   const levels = {
     missing: "Not written, or does not say this at all.",
     partial: "Written, but vague or too thin to understand.",
@@ -468,18 +495,17 @@ export async function judgeWrapReport(
       {
         result: {
           type: "choice",
-          instructions:
-            "Does the [result] sentence say what the learner did or found out (the conclusion)?",
+          instructions: ask("result"),
           criteria: levels,
         },
         reason: {
           type: "choice",
-          instructions: "Does the [reason] sentence give a reason (why)?",
+          instructions: ask("reason"),
           criteria: levels,
         },
         next: {
           type: "choice",
-          instructions: "Does the [next] sentence say what will be done next?",
+          instructions: ask("next"),
           criteria: levels,
         },
         polite: {
@@ -494,12 +520,12 @@ export async function judgeWrapReport(
       },
       fetchImpl,
     );
-    const items = {} as Record<WrapItemId, WrapStatus>;
+    const raw = {} as Record<WrapItemId, WrapStatus>;
     for (const id of WRAP_ITEM_IDS) {
       const ans = res.answers[id];
       const c = ans?.type === "choice" ? ans.choice : "missing";
       // 空の 項目は AI の 答えに かかわらず missing
-      items[id] = !texts[id].trim()
+      raw[id] = !texts[id].trim()
         ? "missing"
         : c === "clear"
           ? "ok"
@@ -507,10 +533,152 @@ export async function judgeWrapReport(
             ? "partial"
             : "missing";
     }
+    // 決まった ことばが 要る 欄（夕方の 日報の「今日 やった こと」）は、AI の 判定より 決まりを 先に する
+    const items = applyStrict(raw, texts, report);
     const pol = res.answers.polite;
     const polite = pol?.type === "noul" ? pol.noul >= 0.5 : false;
     return { items, polite, passed: wrapPassed(items, polite), source: "ai" };
   } catch {
     return judgeWrapRule(texts, report);
+  }
+}
+
+// ── 4. プルリクエストの 行の 質問（レビューの コメント）の 判定（Gemini Decision 1） ─────────
+
+/**
+ * 学生が 行を 選んで 書いた 質問が、ていねいか・質問の 形かを 1回で 見る。
+ * いっしょに、どの 返事（replies の about）が 質問に 合うかも 選ぶ（ヘンディさんの 返事は 決まった 文）。
+ * キーが 無い・失敗した ときは 決まりの 判定（judgeReviewRule）に 切りかえる。
+ */
+export async function judgeReviewQuestion(
+  apiKey: string,
+  params: { text: string; code: string; replies: readonly ReviewReply[] },
+  fetchImpl: typeof fetch = fetch,
+): Promise<ReviewJudgeResult> {
+  if (isDevTools && typeof window !== "undefined" && window.__fakeDecision?.reviewQuestion) {
+    const next = window.__fakeDecision.reviewQuestion.shift();
+    if (next) return next;
+  }
+  const rule = judgeReviewRule(params.text, params.replies);
+  if (!apiKey.trim()) return rule;
+
+  const input = [
+    "The learner (JLPT N5-N4) is reviewing a pull request by their senior colleague Hendy.",
+    `They selected this line of code: ${params.code}`,
+    `They wrote this review comment in Japanese: ${params.text.trim()}`,
+  ].join("\n");
+  const criteria = Object.fromEntries(params.replies.map((r) => [r.id, r.about]));
+  try {
+    const res = await createDecision(
+      apiKey,
+      input,
+      {
+        polite: {
+          type: "noul",
+          instructions:
+            "Is the comment polite Japanese to a senior colleague (ends in desu / masu / mashita / deshou / kudasai, with or without ka)?",
+          criteria: {
+            true_description: "Polite.",
+            false_description: "Plain or casual form.",
+          },
+        },
+        question: {
+          type: "noul",
+          instructions:
+            "Is the comment a question to the author (for example, it ends in ka or ?)?",
+          criteria: {
+            true_description: "It is a question.",
+            false_description: "It is not a question.",
+          },
+        },
+        topic: {
+          type: "choice",
+          instructions: "Which answer fits what the learner asked?",
+          criteria,
+        },
+      },
+      fetchImpl,
+    );
+    const pol = res.answers.polite;
+    const que = res.answers.question;
+    const top = res.answers.topic;
+    // 短すぎる 文は AI の 答えに かかわらず 不合格（決まりと 同じ）
+    const long = reviewLongEnough(params.text);
+    const polite = long && pol?.type === "noul" && pol.noul >= 0.5;
+    const question = long && que?.type === "noul" && que.noul >= 0.5;
+    const reply =
+      top?.type === "choice" && params.replies.some((r) => r.id === top.choice)
+        ? top.choice
+        : rule.reply;
+    const ok = polite && question;
+    return { polite, question, passed: ok, reply, source: "ai" };
+  } catch {
+    return rule;
+  }
+}
+
+// ── 5. お客さまへの メール（欄ごと）の 判定（Gemini Decision 1。docs/design/09_チケットと朝礼.md §6） ─────────
+
+/**
+ * メールの 6つの 欄（件名・宛名・名乗り・お礼・次の 予定・結び）と ていねいさを 1回で 見る。
+ * 決まりで ✕に なる 欄（空・「様」が 無い など）と、くだけた 言葉は、AI の 答えに かかわらず そのまま にする。
+ * キーが 無い・失敗した ときは 決まりの 判定（judgeMailRule）に 切りかえる。
+ */
+export async function judgeMail(
+  apiKey: string,
+  mail: MailTask,
+  texts: MailTexts,
+  fetchImpl: typeof fetch = fetch,
+): Promise<MailJudgeResult> {
+  if (isDevTools && typeof window !== "undefined" && window.__fakeDecision?.mail) {
+    const next = window.__fakeDecision.mail.shift();
+    if (next) return next;
+  }
+  const rule = judgeMailRule(texts, mail);
+  if (!apiKey.trim()) return rule;
+
+  const input = [
+    `Situation: ${mail.context}`,
+    "The learner wrote each part of the email in Japanese:",
+    ...mail.fields.map((f) => `[${f.id}] ${texts[f.id].trim() || "(empty)"}`),
+  ].join("\n");
+  const levels = {
+    missing: "Not written, wrong, or does not do this at all.",
+    partial: "Written, but not quite right or not polite enough for a client.",
+    clear: "Clearly and politely does this.",
+  };
+  const questions: Record<string, DecisionQuestion> = {};
+  for (const f of mail.fields)
+    questions[f.id] = { type: "choice", instructions: f.check, criteria: levels };
+  questions.polite = {
+    type: "noul",
+    instructions:
+      "Is the whole email polite enough for a business client (desu / masu / gozaimasu forms, no casual words like ryoukai desu, -ssu, ja mata)?",
+    criteria: {
+      true_description: "Polite business Japanese.",
+      false_description: "At least one part is plain or casual.",
+    },
+  };
+  try {
+    const res = await createDecision(apiKey, input, questions, fetchImpl);
+    // 使わない 欄は 決まりの まま（○）
+    const items = { ...rule.items } as Record<MailFieldId, MailStatus>;
+    for (const { id } of mail.fields) {
+      const ans = res.answers[id];
+      const c = ans?.type === "choice" ? ans.choice : "missing";
+      items[id] =
+        rule.items[id] === "missing"
+          ? "missing"
+          : c === "clear"
+            ? "ok"
+            : c === "partial"
+              ? "partial"
+              : "missing";
+    }
+    const pol = res.answers.polite;
+    const polite = !rule.casual && pol?.type === "noul" && pol.noul >= 0.5;
+    return { items, polite, casual: rule.casual, passed: mailPassed(items, polite), source: "ai" };
+  } catch {
+    return rule;
   }
 }

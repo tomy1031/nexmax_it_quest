@@ -22,7 +22,7 @@
     {
       "id": "jutaku-kaihatsu",
       "title": "受託開発",
-      "text": "お客さまに たのまれた ものを 作る 仕事です。",
+      "text": "お客さまが たのんだ ものを 作る 仕事です。",
       "more": "作る 場所は、自分の 会社です。ネクストメイクには、この 仕事の チームが あります。",
       "en": "Contract development: we build what a client asks for, in our own office.",
       "image": "/img/tips/jutaku-kaihatsu.webp",
@@ -41,7 +41,7 @@
       "id": "kikanai-to",
       "title": "聞かないと、出て こない",
       "text": "お金・日にち・条件は、聞かないと 出て きません。",
-      "more": "お客さまの 頭の 中に ある ことは、質問して はじめて わかります。",
+      "more": "お客さまの 頭の 中に ある ことは、質問すると わかります。",
       "en": "Budgets, dates and conditions do not come out unless you ask. Asking questions is the first job when you build something for a client.",
       "image": "/img/tips/kikanai-to.webp",
       "pose": "guide"
@@ -50,7 +50,7 @@
       "id": "nmchat",
       "title": "会社の チャット",
       "text": "日本の 会社では、チャットで 連絡する ことが 多いです。",
-      "more": "大事な お知らせは、毎朝 見る ように しましょう。",
+      "more": "大事な お知らせは、毎朝 見ましょう。",
       "en": "Many Japanese companies use chat tools (like Slack) for daily messages.",
       "image": "/img/tips/nmchat.webp",
       "pose": "guide"
@@ -75,8 +75,8 @@
     },
     {
       "id": "oshibotan",
-      "title": "押しボタン式の 信号",
-      "text": "ボタンを 押さないと、青に ならない 信号が あります。",
+      "title": "押しボタンの 信号",
+      "text": "ボタンを 押すと 青に なる 信号が あります。",
       "more": "「おまちください」が 光ったら、そのまま 待ちましょう。",
       "en": "Push-button signals: press the button, then wait for the walk light.",
       "image": "/img/tips/oshibotan.webp",
@@ -86,7 +86,7 @@
       "id": "yajirushi",
       "title": "矢印信号",
       "text": "赤信号でも、緑の 矢印の 方向へは 車が 進めます。",
-      "more": "歩く 人は、歩行者用の 信号を 見ましょう。",
+      "more": "歩く 人は、歩行者の 信号を 見ましょう。",
       "en": "Even on red, cars may go in the direction of a green arrow.",
       "image": "/img/tips/yajirushi.webp",
       "pose": "guide"
@@ -103,7 +103,7 @@
     {
       "id": "teikiken",
       "title": "定期券（commuter pass）",
-      "text": "定期券の 区間の 中なら、どの 駅でも 乗り降りできます。",
+      "text": "定期券の 区間の 中では、どの 駅でも 乗り降りできます。",
       "more": "区間の 外へ 行く ときは、ICOCAの お金で はらいます。",
       "en": "With a commuter pass, you can get on and off at any station on your route.",
       "image": "/img/tips/teikiken.webp",
@@ -113,7 +113,7 @@
       "id": "koutsuhi",
       "title": "交通費（transportation cost）",
       "text": "日本の 会社は、通勤の 交通費を 出す ことが 多いです。",
-      "more": "定期券の 領収書（receipt）は なくさない ように しましょう。",
+      "more": "定期券の 領収書（receipt）は、なくさないで ください。",
       "en": "Japanese companies usually pay your commuting costs.",
       "image": "/img/tips/koutsuhi.webp",
       "pose": "guide"
@@ -122,7 +122,7 @@
       "id": "icoca",
       "title": "ICOCAで 買い物",
       "text": "ICOCAは コンビニや 自動販売機、いろいろな お店で 使えます。",
-      "more": "ABA Payと 同じくらい かんたんに、タッチだけで 買い物が できます。",
+      "more": "ABA Payと 同じで、かんたんです。タッチだけで 買い物が できます。",
       "en": "You can use ICOCA at convenience stores, vending machines and many shops. It is as easy as ABA Pay: you only touch the card to the reader (no QR code).",
       "image": "/img/tips/icoca.webp",
       "pose": "cheer"
@@ -158,10 +158,46 @@
       "id": "densha-denwa",
       "title": "電車の 中の 電話",
       "text": "電車の 中では、電話に 出ません。",
-      "more": "マナーモードに して、降りてから かけなおします。",
+      "more": "マナーモードに します。降りてから 電話します。",
       "en": "Don't answer calls on the train. Use silent mode and call back later.",
       "image": "/img/tips/densha-denwa.webp",
       "pose": "listen"
+    },
+    {
+      "id": "shuden",
+      "title": "終電",
+      "text": "夜 いちばん 最後の 電車を「終電」と 言います。",
+      "more": "終電の あとは、朝まで 電車が ありません。時刻は 駅や アプリで 調べます。",
+      "en": "The last train of the day is called shuden. After it, there are no trains until morning. Check the time at the station or in an app.",
+      "image": "/img/tips/houmen.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "okureru-renraku",
+      "title": "おくれる ときは 先に 連絡",
+      "text": "会社に おくれる ときは、始まる 前に 連絡します。",
+      "more": "何分 ぐらい おくれるかも 書きます。何も 言わないと、会社の 人が 心配します。",
+      "en": "If you will be late for work, contact your company before work starts. Also say about how many minutes late you will be. If you say nothing, people will worry.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "chien-shomeisho",
+      "title": "遅延証明書",
+      "text": "電車が おくれた ことが 分かる 証明書です。会社や 学校に 見せます。",
+      "more": "大阪メトロは、5分 以上 おくれた とき、ホームページに 出します。時間は 10分 ずつで 書きます。",
+      "en": "A delay certificate shows that the train was late. You can show it at work or school. Osaka Metro posts it on its website when a train is 5 minutes or more late, rounded up to 10-minute steps.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kakekomi",
+      "title": "走って 乗らない",
+      "text": "閉まる ドアに 走って 乗るのは 危ないです。",
+      "more": "「駆け込み乗車」と 言います。次の 電車を 待ちましょう。",
+      "en": "Do not run onto a train when the doors are closing. It is dangerous. Wait for the next train.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     },
     {
       "id": "no-g",
@@ -175,7 +211,7 @@
     {
       "id": "mae-no-seki",
       "title": "前の 席に 座る",
-      "text": "日本の 会社の 会では、前の 席に 座ると「やる気が ある」と 思われます。",
+      "text": "日本の 会社では、前の 席に 座ると、みんなが「やる気が ある」と 思います。",
       "more": "後ろの 席が あいて いても、前から 座りましょう。",
       "en": "At Japanese company events, sitting in the front rows shows you are motivated. Fill the front seats first.",
       "image": "/img/tips/mae-no-seki.webp",
@@ -188,6 +224,510 @@
       "more": "聞こえた 言葉だけで 大丈夫です。あとで 見て、思い出せます。",
       "en": "In Japanese companies, people take notes while listening. Just the words you catch are enough.",
       "image": "/img/tips/memo-wo-toru.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "mizu-muryo",
+      "title": "お水は 無料です",
+      "text": "日本の 食堂では、お水と おしぼりが 無料で 出ます。",
+      "more": "お水は、何回 もらっても 無料です。「お水を ください。」と 言います。",
+      "en": "In Japanese restaurants, water and a wet towel (oshibori) are served for free. You can ask for more water at no charge.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "tenin-yobu",
+      "title": "店員さんは 呼ぶまで 来ません",
+      "text": "注文が 決まったら、手を あげて「すみません。」と 呼びます。",
+      "more": "大きな 声で 呼んでも、失礼では ありません。ボタンで 呼ぶ 店も あります。",
+      "en": "Staff will not come until you call them. Raise your hand and say 'Sumimasen.' It is not rude. Some restaurants have a call button on the table.",
+      "image": "/img/nexmax/hello.webp",
+      "pose": "hello"
+    },
+    {
+      "id": "chip-nashi",
+      "title": "チップは 要りません",
+      "text": "日本の 店では、チップを はらいません。",
+      "more": "メニューの ねだんだけを はらいます。「ごちそうさまでした。」が お礼の 言葉です。",
+      "en": "There is no tipping in Japan. You pay only the price on the menu. Saying 'Gochisosama deshita' is how you say thank you.",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "shokuhin-sample",
+      "title": "食品サンプルは 料理の 見本です",
+      "text": "店の 入口に、料理の 見本が ならんで います。本物では ありません。",
+      "more": "昔は ろうで 作りました。今は プラスチックで 作ります。日本で 生まれた 物です。",
+      "en": "Food samples are models of the dishes, shown at the shop entrance. They are not real food. They were first made of wax and are now made of plastic. They were invented in Japan.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "betsubetsu",
+      "title": "「別々で」は 1人ずつ 払う ことです",
+      "text": "会社の 人と ランチに 行く ときは、自分の 分を 自分で 払う ことが 多いです。",
+      "more": "レジで「別々で お願いします。」と 言います。「ご一緒ですか。」は「1つに まとめますか」と 同じ 意味です。",
+      "en": "'Betsubetsu de' means each person pays separately. At lunch with coworkers, people often pay for their own meal. 'Go-issho desu ka?' means 'One bill for everyone?'",
+      "image": "/img/nexmax/hello.webp",
+      "pose": "hello"
+    },
+    {
+      "id": "issue",
+      "title": "イシューは 仕事の チケットです",
+      "text": "直す こと・作る ことを、1つずつ イシューに 書きます。",
+      "more": "だれが・何を・どこまで したかが、チームの みんなに 分かります。終わったら 閉じます（Close）。",
+      "en": "An issue is a ticket for one piece of work. Everyone on the team can see who is doing what and how far it has gone. Close it when the work is done.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "pull-request",
+      "title": "プルリクエストは「見て ください」の お願いです",
+      "text": "直した コードを、チームの 人に 見て もらいます。",
+      "more": "赤い 行は 消した コード、緑の 行は 足した コードです。よければ Approve を 押します。そのあと、マージします。",
+      "en": "A pull request (PR) asks your team to look at your code change. Red lines were removed and green lines were added. If it looks good, you approve it, and then it is merged.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shiteki",
+      "title": "指摘は、コードを よく する ための 意見です",
+      "text": "レビューで「ここを 直した ほうが いい」と 言われる ことを「指摘」と 言います。",
+      "more": "おこって いる わけでは ありません。チームの みんなが、毎日 指摘を もらいます。",
+      "en": "In a code review, being told 'it would be better to change this' is called shiteki (pointing out). It does not mean the reviewer is angry. Everyone on the team gets review comments every day.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "review-reply",
+      "title": "コメントには、必ず 返事を 書きます",
+      "text": "直したら「修正しました。ご確認 お願いします。」と 書きます。質問には、理由を 答えます。",
+      "more": "前の 会社で、山田さんは「OK」と だけ 書きました。何を したか、だれも 分かりませんでした。",
+      "en": "After you fix something, write 'I fixed it. Please check it.' When someone asks a question, answer with the reason. At another company, Yamada only wrote 'OK'. Nobody knew what he had done.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nippo",
+      "title": "日報は 1日の おわりの 報告です",
+      "text": "今日 した こと、分かった こと、明日 する ことを 書きます。",
+      "more": "毎日 同じ 形で 短く 書きます。上の 人は、日報を 読んで、みんなの 仕事が 分かります。明日の 朝礼でも 使えます。",
+      "en": "A daily report (nippo) is a short report you write at the end of each working day: what you did today, what you learned, and what you will do tomorrow. Your team leader reads it to follow everyone's work.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nippo-ticket",
+      "title": "日報には チケットの 番号を 書きます",
+      "text": "「がんばりました」だけでは、何を したか 分かりません。",
+      "more": "「#41の テストを しました」と 書くと、読む 人が カンバンで すぐ 見つけられます。",
+      "en": "A report that only says 'I did my best' tells nobody what you did. Write the ticket number, such as 'I tested #41', so the reader can find it on the kanban board at once.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "osakini",
+      "title": "「お先に 失礼します」と「お疲れさまでした」",
+      "text": "先に 帰る 人は「お先に 失礼します」と 言います。",
+      "more": "残る 人は「お疲れさまでした」と 返します。だまって 帰らないで、一言 言いましょう。",
+      "en": "When you leave before your coworkers, say 'osaki ni shitsurei shimasu' (excuse me for leaving first). The people who stay answer 'otsukaresama deshita' (thank you for your hard work). Do not leave without a word.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "uchi-san",
+      "title": "お客さまには、自分の 会社の 人に「さん」を 付けません",
+      "text": "「ヘンディさんは」では なく「ヘンディは」と 言います。",
+      "more": "会社の 中で 話す ときは、いつもの 通り「ヘンディさん」と 言います。",
+      "en": "When you talk to a client, do not add '-san' to people from your own company: say 'Hendy wa', not 'Hendy-san wa'. Inside the company, keep saying 'Hendy-san' as usual.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "dengon-memo",
+      "title": "伝言メモには 4つを 書きます",
+      "text": "だれから・何の 件・折り返しの 番号・何時までに です。",
+      "more": "「電話が ありました」だけでは、かけ直せません。番号は 数字を 1つずつ 確かめます。",
+      "en": "A phone message memo needs four things: who called, what it is about, the number to call back, and by what time. 'There was a call' alone is useless. Check the phone number digit by digit.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "chorei",
+      "title": "朝礼は 朝の 短い ミーティングです",
+      "text": "朝、チームで 集まって、今日 する ことを 話します。",
+      "more": "短く 話します。困って いる ことも、ここで 言います。",
+      "en": "Chorei is a short morning meeting. The team shares what each person will do today. Keep it short, and say so if you are stuck.",
+      "image": "/img/nexmax/hello.webp",
+      "pose": "hello"
+    },
+    {
+      "id": "okure-hayaku",
+      "title": "おくれそうな ときは、早く 言う",
+      "text": "前の 会社で、田中さんは 仕事が おくれる ことを だれにも 言いませんでした。",
+      "more": "チームは 納期の すぐ 前に 知って、とても 困りました。早く 言えば、ほかの 人が 助けて くれます。これが「報連相」です。",
+      "en": "At another company, Tanaka did not tell anyone that his work was late. The team found out the day before the deadline and was in big trouble. If you tell early, others can help. This is ho-ren-so (report, inform, consult).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "chorei-standup",
+      "title": "朝礼の 報告は 短く",
+      "text": "昨日 した こと、今日 する こと、困って いる ことを 話します。",
+      "more": "困って いる ことが 無い ときも「ありません。」と 言います。チームが 安心します。",
+      "en": "In a stand-up, each person briefly says what they did yesterday, what they will do today, and what is blocking them. If nothing is blocking you, say so: it helps the team.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "business-mail",
+      "title": "ビジネスメールの 形",
+      "text": "件名 → 宛名 → 名乗り → 本文 → 結び → 署名 の 順に 書きます。",
+      "more": "前に 山田さんは、お客さまに「了解です」と 書きました。お客さまには「承知しました」と 書きます。宛名は「〇〇様」です。",
+      "en": "A Japanese business email has a fixed shape: subject, the client's company and name with -sama, your company and name, the message, a polite closing such as yoroshiku onegai itashimasu, and your signature. Casual words such as ryoukai desu are not used with clients.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shogai",
+      "title": "障害",
+      "text": "本番の サイトで 起きる エラーを「障害」と 言います。まず、チームに 報告します。",
+      "more": "前の 会社で、山田さんは だまって 1人で 直そうと しました。時間が かかって、お客さまが もっと 困りました。",
+      "en": "An error on the live (production) website is called shougai (an incident). First, tell your team. At another company, Yamada tried to fix one alone without telling anyone. It took a long time, and the client had even more trouble.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "saigen",
+      "title": "再現",
+      "text": "同じ 手順で、もう一度 エラーを 起こす ことを「再現」と 言います。",
+      "more": "PCと スマホなど、ためす 物を 1つずつ 変えます。どんな ときに 起きるかが 分かると、早く 直せます。",
+      "en": "Saigen means making the same error happen again with the same steps. Change one thing at a time, such as PC or smartphone. When you know exactly when it happens, it can be fixed quickly.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "juyodo",
+      "title": "重要度",
+      "text": "イシューには「重要度」を 付けます。お客さまが 使えない エラーは、重要度が 高いです。",
+      "more": "重要度が 高い イシューから 先に 直します。字の 色が 少し ちがう くらいなら、重要度は 低いです。",
+      "en": "Each issue gets a priority. An error that stops customers from using the site has high priority and is fixed first. A small difference in text color is low priority.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "owabi-mail",
+      "title": "おわびの メール",
+      "text": "おわび → 直した こと → 結び の 順に 書きます。",
+      "more": "前に 田中さんは、お客さまに「バグでした。」と だけ 書きました。お客さまは、まだ 心配でした。はじめに「ご迷惑を おかけして、申し訳 ございません。」と 書きます。",
+      "en": "An apology email to a client goes: apology, what you fixed, then a polite closing. Tanaka once wrote only 'It was a bug.' to a client, and the client was still worried. Start with gomeiwaku wo okake shite, moushiwake gozaimasen (we are very sorry for the trouble).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kamiza",
+      "title": "おくの 席は「上座」です",
+      "text": "入口から いちばん 遠い 席に、上の 人が 座ります。",
+      "more": "新しい 人は、入口に 近い 席に 座ります。店員さんに 注文しやすい 席です。気に しない 店も 多いので、先輩が すすめた 席に 座れば 大丈夫です。",
+      "en": "The seat farthest from the entrance is the seat of honor (kamiza) for senior people. Newcomers sit near the entrance, where it is easy to call staff and order. Many places are relaxed about it: if a senior tells you where to sit, just sit there.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "toriaezu",
+      "title": "「とりあえず 生で」",
+      "text": "飲み会の 始めに、よく 聞く 言葉です。「まず ビールを ください」の 意味です。",
+      "more": "お酒を 飲まない 人も 多いです。「ウーロン茶を お願いします。」と 言えば 大丈夫です。日本では、お酒は 20さいからです。",
+      "en": "'Toriaezu nama de' means 'draft beer to start with.' Many people do not drink alcohol, and that is completely fine: just order tea or juice. The legal drinking age in Japan is 20.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kanpai",
+      "title": "乾杯まで 待ちます",
+      "text": "飲み物が 来ても、すぐ 飲みません。みんなで「乾杯！」と 言ってから 飲みます。",
+      "more": "仕事の あとの 飲み会では、「お疲れさまです！」とも 言います。お茶でも ジュースでも、同じように 乾杯します。",
+      "en": "Do not drink as soon as your glass arrives. Everyone waits, says 'Kanpai!' together, and then drinks. After work people also say 'Otsukaresama desu!' You toast the same way with tea or juice.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "glass-takasa",
+      "title": "乾杯の グラスの 高さ",
+      "text": "上の 人と 乾杯する とき、グラスを 少し 下げる 人が います。",
+      "more": "相手を 大切に する 気持ちだと 言われて います。でも、決まった ルールでは ありません。気に しない 人も たくさん います。",
+      "en": "When toasting with a senior person, some people hold their glass a little lower. It is said to show respect. But it is not a fixed rule, and many people do not mind at all.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "toriwake",
+      "title": "大皿の 料理を 取り分けます",
+      "text": "大皿の 料理は、取り皿に 同じくらい 分けます。",
+      "more": "上の 人の 皿から 先に 入れると、ていねいだと 言われて います。自分の 皿は 最後です。取りばしを 使います。",
+      "en": "Shared dishes are divided into small plates, about the same amount for everyone. Serving the senior person first is said to be polite. Your own plate comes last. Use the serving chopsticks.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nomimono-kiku",
+      "title": "空の グラスに 気づいたら",
+      "text": "空の グラスを 見たら、「何か 飲みますか。」と 聞きます。",
+      "more": "タブレットで 注文する 店も あります。お酒を すすめなくて いいです。お茶や ジュースも あります。",
+      "en": "If you see an empty glass, ask 'Would you like something to drink?' Some shops take orders on a tablet at the table. You do not need to push alcohol; tea and juice are fine too.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "toribashi",
+      "title": "取りばしを 使います",
+      "text": "大きい 皿の 料理は、取りばしで 自分の 皿に 取ります。",
+      "more": "取りばしが ない ときは、「取りばしを ください。」と 店員さんに 言います。",
+      "en": "Shared dishes come on one big plate. Use the serving chopsticks (toribashi), not your own, to move food to your small plate. If there are none, ask the staff for a pair.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "enryo-no-katamari",
+      "title": "最後の 1つは、だれも 取りません",
+      "text": "みんなが 遠慮して、最後の 1つが 皿に 残ります。",
+      "more": "「最後の 1つ、どうですか。」と 聞いて、だれも 食べない なら、「では、いただきます。」と 言って 食べましょう。",
+      "en": "In Japan the last piece on a shared plate often stays there because everyone holds back (enryo). Ask 'Would anyone like the last one?' If nobody does, say 'Then I will have it' and enjoy it.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "warikan",
+      "title": "割り勘",
+      "text": "みんなで 同じ お金を 払う ことを「割り勘」と 言います。",
+      "more": "歓迎会では、新しい 人は 払わない ことも あります。その ときは「ごちそうさまでした。」と お礼を 言います。",
+      "en": "Warikan means splitting the bill equally. At a welcome party the newcomer often does not pay. In that case, say 'Gochisousama deshita' to thank everyone.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nijikai",
+      "title": "二次会は、行かなくても 大丈夫です",
+      "text": "飲み会の あとで、もう 1つの 店に 行く ことを「二次会」と 言います。",
+      "more": "早く 帰る ことは、悪い ことでは ありません。理由と お礼を 言えば、みんな 分かって くれます。",
+      "en": "A nijikai is a second party at another place. Going home early is not rude. Give a short reason and say thank you, and everyone will understand.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yokujitsu-orei",
+      "title": "次の 朝も、お礼を 言います",
+      "text": "次の 朝、「昨日は ありがとう ございました。」と もう一度 言います。",
+      "more": "日本では、お礼を 2回 言う ことが 多いです。その 夜と、次の 朝です。",
+      "en": "In Japan people often say thank you twice: that night, and again the next morning ('Thank you for yesterday').",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "oshaku",
+      "title": "お酌は、両手で します",
+      "text": "ビールの びんは、両手で 持って 注ぎます。",
+      "more": "注ぐ 前に「お注ぎします。」と 聞きます。もう 飲まない 人には 注ぎません。自分が お茶でも、お酌は できます。",
+      "en": "When you pour beer for someone (oshaku), hold the bottle with both hands. Ask first ('Shall I pour?'). Do not pour for someone who does not want more. You can pour for others even if you are drinking tea.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "last-order",
+      "title": "「ラストオーダー」は 最後の 注文です",
+      "text": "店が 閉まる 少し 前に、店員さんが 最後の 注文を 聞きに 来ます。",
+      "more": "何も 要らない ときは、「大丈夫です。」と 言えば いいです。",
+      "en": "'Last order' means the last chance to order. A little before closing time, the staff come to ask. If you do not need anything, just say 'Daijoubu desu' (I'm fine).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kanji-host",
+      "title": "飲み会の 係は「幹事」です",
+      "text": "店を 予約して、お金を 集める 人を「幹事」と 言います。",
+      "more": "幹事が 伝票を 見て、1人分の お金を 計算します。新しい 人が 幹事を する ことも あります。",
+      "en": "The kanji is the person who organizes the party: books the place and collects the money. The kanji checks the bill and works out how much each person pays. New employees sometimes do this job too.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "konbini",
+      "title": "コンビニは 何でも あります",
+      "text": "コンビニは、朝も 夜も、いつでも 買える 小さい 店です。食べ物・飲み物・ノート・かさも 買えます。",
+      "more": "お金を 出す 機械（ATM）や コピー機も あります。荷物を 送る ことも、電気の お金を はらう ことも できます。",
+      "en": "A convenience store is a small shop open day and night. You can buy food, drinks, notebooks and umbrellas. Many also have an ATM and a copier, and you can send parcels or pay utility bills there.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "supermarket",
+      "title": "スーパーは 食べ物が 安い 店です",
+      "text": "スーパーは、肉・魚・野菜・卵など、毎日の 食べ物を 売る 店です。コンビニより 安い 物が 多いです。",
+      "more": "1週間 分を まとめて 買う 人も 多いです。入口で かごを 取って、買う 物を 入れます。",
+      "en": "A supermarket sells everyday food such as meat, fish, vegetables and eggs. Many things are cheaper than at a convenience store. Many people buy food for a whole week at once. Take a basket at the entrance and put what you buy in it.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "zeikomi",
+      "title": "「税込」と「税抜」",
+      "text": "「税込」は、税金が 入った 値段です。「税抜」は、税金が 入って いない 値段です。",
+      "more": "レジで はらうのは、税込の 値段です。札に 2つの 値段が 書いて ある ことも あります。",
+      "en": "Zeikomi is the price with tax included. Zeinuki is the price before tax. At the register you pay the tax-included price. Some price tags show both prices.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "drugstore",
+      "title": "ドラッグストアは 薬も 売る 店です",
+      "text": "ドラッグストアでは、薬の ほかに、マスクや 飲み物や お菓子も 売って います。",
+      "more": "かんたんな 風邪薬は、病院へ 行かなくても ここで 買えます。薬剤師さんが いる 店も 多いです。",
+      "en": "A drugstore sells medicine and also masks, drinks and snacks. You can buy simple cold medicine here without going to a hospital. Many drugstores have a pharmacist.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yasumu-renraku",
+      "title": "休む ときは、始まる 前に 連絡",
+      "text": "体の 具合が 悪くて 休む ときは、仕事が 始まる 前に 会社に 連絡します。",
+      "more": "「すみません」・理由・「休みます」を 短く 書きます。電話か チャットかは、会社の 決まりを 見ましょう。",
+      "en": "When you are sick and take a day off, contact your company before work starts. Write it short: an apology, the reason, and that you will take the day off. Check your company's rule for phone or chat.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yakuzaishi",
+      "title": "薬剤師さんに 相談 できます",
+      "text": "薬剤師さんは、薬の 専門家です。どの 薬が いいか、相談 できます。",
+      "more": "「熱が あります」「のどが 痛いです」と、どこが どう なのかを 言います。ほかの 薬を 飲んで いる ときも 言いましょう。",
+      "en": "A pharmacist is a medicine expert. You can ask which medicine is good for you. Say what is wrong, such as 'I have a fever' or 'my throat hurts'. Also tell them if you take other medicine.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kusuri-hako",
+      "title": "「食後」「食前」「食間」",
+      "text": "「食後」は ご飯を 食べた あと、「食前」は ご飯の 前です。",
+      "more": "「食間」は、食べて いる 間では ありません。ご飯と ご飯の 間（ご飯の 2時間 あと くらい）です。",
+      "en": "Shokugo means after meals, and shokuzen means before meals. Shokkan does not mean during a meal: it means between meals, about two hours after eating.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "waribiki",
+      "title": "「半額」と「割引」",
+      "text": "「半額」は、値段の 半分です。「2割引」は、値段が 20% 安く なります。",
+      "more": "「3割引」は 30%、「5割引」は 50%です。5割引と 半額は 同じです。",
+      "en": "Hangaku means half price. Ni-wari-biki means 20% off. San-wari-biki is 30% off, and go-wari-biki (50% off) is the same as half price.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "self-regi",
+      "title": "セルフレジ",
+      "text": "セルフレジでは、自分で 商品の バーコードを 読んで、お金を はらいます。",
+      "more": "カードだけ 使える セルフレジも あります。上の 札を 読んでから ならびましょう。",
+      "en": "At a self-checkout you scan the barcodes yourself and pay. Some self-checkouts take cards only, so read the sign above before you line up.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "point-card",
+      "title": "「ポイントカードは ありますか」",
+      "text": "レジで よく 聞かれます。カードが ない ときは「いいえ、ありません。」と 答えます。",
+      "more": "カードを 作ると、買い物を する たびに ポイントが たまります。",
+      "en": "Cashiers often ask if you have the store's point card. If you do not, answer 'Iie, arimasen.' With a card, you collect points every time you shop.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "atatame",
+      "title": "「温めますか」と 聞かれます",
+      "text": "お弁当を 買うと、店員さんが「温めますか」と 聞きます。「はい、お願いします」か「いいえ、大丈夫です」と 答えます。",
+      "more": "おはしや スプーンは、ただで もらえます。「おはしは いりますか」と 聞かれたら、いる 数を 言いましょう。",
+      "en": "When you buy a boxed meal, the clerk asks 'Atatamemasu ka?' (Shall I heat it?). Answer 'Hai, onegai shimasu' or 'Iie, daijoubu desu'. Chopsticks and spoons are free; say how many you need.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "rejibukuro",
+      "title": "袋は お金が かかります",
+      "text": "日本の 店では、レジの 袋は ただでは ありません。1まい 3円から 5円くらいです。",
+      "more": "いらない ときは「袋は 大丈夫です」と 言います。自分の 袋（マイバッグ）を 持って いく 人が 多いです。",
+      "en": "In Japan plastic shopping bags are not free; one costs about 3 to 5 yen. If you do not need one, say 'Fukuro wa daijoubu desu'. Many people carry their own bag.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "arukitabe",
+      "title": "歩きながら 食べません",
+      "text": "日本では、歩きながら 食べる 人は 少ないです。座って 食べるのが、ていねいだと 考えます。",
+      "more": "コンビニの 中に、座って 食べる 席（イートイン）が ある 店も あります。ごみは、店か 会社で 捨てます。",
+      "en": "In Japan few people eat while walking; sitting down to eat is seen as good manners. Some convenience stores have an eat-in corner. Throw rubbish away in the store's bin or at the office.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kaerarenai",
+      "title": "来た 料理は、かえられません",
+      "text": "注文した 料理が 来たら、ほかの 料理に かえる ことは できません。",
+      "more": "食べられない ときは、もう 1つ たのみます。2つ 分の お金を はらいます。",
+      "en": "Once the dish you ordered has arrived, you cannot exchange it. If you cannot eat it, order one more dish and pay for both.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kotowaru",
+      "title": "断っても 大丈夫です",
+      "text": "さそいを 断る ときは、「すみません、今日は 帰ります。」と ていねいに 言います。",
+      "more": "断る ことは、失礼では ありません。「また 今度」と 言うと、もっと やさしく 聞こえます。",
+      "en": "It is fine to say no to an invitation. Just say it politely: 'Sumimasen, kyou wa kaerimasu' (Sorry, I'll go home today). Adding 'mata kondo' (maybe next time) sounds even kinder.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "zashiki",
+      "title": "座敷に 上がる とき",
+      "text": "くつを ぬいで、げた箱に 入れます。札は、帰るまで 持ちます。",
+      "more": "スリッパは、トイレに 行く ときに はきます。たたみの 上には、スリッパで 上がりません。",
+      "en": "Before you step up into a tatami room (zashiki), take off your shoes and put them in the shoe cupboard (getabako). Keep the numbered wooden tag until you leave: it is the key. Slippers are for going to the toilet; do not wear them on the tatami.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kuyakusho",
+      "title": "引っこしたら、区役所へ",
+      "text": "新しい 家に 住んだら、2週間 以内に 区役所で 住所を 届け出ます。",
+      "more": "外国から 来た 人は、在留カードを 持って 行きます。お金は かかりません。",
+      "en": "When you move into a new home, report your address at the ward office within 14 days. If you came from abroad, bring your residence card. There is no fee. Filing the moving-in notification with your card also counts as reporting your new address to immigration.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "zairyu-card",
+      "title": "在留カードの 裏",
+      "text": "住所が 変わると、カードの 裏に 新しい 住所が 書かれます。",
+      "more": "在留カードは、いつも 持って いる 決まりです。",
+      "en": "When your address changes, the new address and the date are written in the address column on the back of your residence card. People aged 16 and over must always carry their residence card.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "my-number",
+      "title": "マイナンバー",
+      "text": "日本に 住む 人に 1つずつ つく、12けたの 番号です。",
+      "more": "はじめて 住民登録を すると、紙で 知らせが 来ます。大事に しまいましょう。",
+      "en": "My Number is a 12-digit number given to each resident of Japan, including foreign residents. When you register as a resident for the first time, you get a paper notice with your number. It is used for tax and social security, so keep it safe.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "juminhyo",
+      "title": "住民票の 写し",
+      "text": "どこに 住んで いるかを 区役所が 書いた 紙です。会社や 銀行で 使います。",
+      "more": "区役所の 窓口で たのむと、もらえます。お金が かかります。",
+      "en": "A copy of your resident record (juminhyo) shows where you live. Companies and banks often ask for one, for example when you join a company or open an account. You can get a copy at the ward office window for a small fee. It shows both the date you moved in and the date you reported it.",
+      "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     }
   ]

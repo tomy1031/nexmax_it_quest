@@ -18,7 +18,7 @@ export const player = {
   /** ふつうと ちがう姿勢（ベッドで寝ている・席に すわっている）。null なら立っている。 */
   pose: null as null | { kind: "sleep" | "sit"; pos: [number, number, number]; yaw: number },
   /** みじかい 動き（おじぎ）。until（performance.now の ミリ秒）まで する。 */
-  emote: null as null | { kind: "bow"; until: number },
+  emote: null as null | { kind: "bow" | "raise"; until: number },
 };
 
 export function walkTo(x: number, z: number, onArrive?: () => void): void {

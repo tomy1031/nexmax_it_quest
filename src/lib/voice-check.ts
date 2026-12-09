@@ -3,6 +3,7 @@
  * 聞きとった 文字（Gemini Live の 文字起こし）を、決まった ことばの 組と くらべる。
  * 漢字でも かなでも 聞きとられるので、組には 両方を 書く（content/talks.json）。
  */
+import { annotateRuby, type FuriganaIndex } from "@/lib/text/furigana";
 
 /** カタカナを ひらがなに し、空白・記号を 取る（くらべやすく する）。 */
 export function normalizeJa(text: string): string {
@@ -32,4 +33,42 @@ export function repeatOk(heard: string, groups: readonly (readonly string[])[], 
 export function looksJapanese(heard: string): boolean {
   const jp = heard.match(/[ぁ-ゖァ-ヺ㐀-鿿々]/g);
   return (jp?.length ?? 0) >= 2;
+}
+
+/**
+ * 学生が 書いた 文から、声で 言えたかを 見る ことばの 組を 作る（朝礼の 報告を 声で 言う。docs/design/09_チケットと朝礼.md §3-2）。
+ * 漢字の ことばは 読み方の データ（content/furigana.json）の 読みも 入れる（聞きとりが かなで 返る ことが あるので）。
+ * カタカナ・英字・数字は 2字 以上の かたまりを 1つの 組に する。
+ */
+export function writtenGroups(sentence: string, index: FuriganaIndex): string[][] {
+  const groups: string[][] = [];
+  const seen = new Set<string>();
+  const push = (alts: string[]) => {
+    const key = normalizeJa(alts[0] ?? "");
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    groups.push(alts);
+  };
+  for (const seg of annotateRuby(sentence, index)) {
+    if (seg.reading) {
+      push([seg.text, seg.reading]);
+      continue;
+    }
+    for (const m of seg.text.matchAll(/[㐀-鿿々]+|[ァ-ヺー]{2,}|[A-Za-z0-9]{2,}/g)) push([m[0]]);
+  }
+  return groups;
+}
+
+/**
+ * 書いた 文を 声で 言えたか。must の 組は 全部、書いた 文の ことばは 半分（切り上げ）が 入って いれば 合格。
+ * 書いた とおりに 一字一句 言えなくても よい（みんなの 前で 話す 練習なので、ゆるく 見る）。
+ */
+export function writtenOk(
+  heard: string,
+  written: readonly (readonly string[])[],
+  must: readonly (readonly string[])[],
+): boolean {
+  if (matchedGroups(heard, must) < must.length) return false;
+  if (written.length === 0) return looksJapanese(heard);
+  return matchedGroups(heard, written) >= Math.ceil(written.length / 2);
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import ameJson from "@content/stages/ame.json";
 import { playSfx } from "@/lib/audio";
 import { placePlayer, player } from "@/three/player";
 import { onFx } from "@/stages/events";
@@ -12,7 +13,9 @@ import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { currentSeason, gameDate } from "@/lib/season";
 import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
+import { HomeUmbrellaStand } from "@/factory/rain-parts";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect } from "@/three/layout";
 
@@ -69,7 +72,16 @@ const BLOCKS: Rect[] = [
   { minX: 2.1, maxX: 3.0, minZ: 0.5, maxZ: 0.85 }, // くつばこ
 ];
 
-export function HomeScene() {
+/** 雨の 朝（ステージ ame）の 日。カレンダーに 出す。 */
+const AME_DAY = (ameJson as { day?: string }).day ?? "04-10";
+/** 玄関の 傘立て（雨の 朝。ドアの 手前の すみ）。 */
+const UMBRELLA_STAND: [number, number, number] = [2.35, 0, 2.0];
+
+/**
+ * rain: 雨の 朝（ステージ「雨の 朝：電車が おくれる」）。目覚ましは 鳴らず、窓の 外は 雨。
+ * 玄関に 傘立てを 置き、押すと 傘を 持つ（fx take-umbrella）。カレンダーは 雨の 朝の 日（入社式の 印は 無し）。
+ */
+export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
   useSceneLayout({
     anchors: {
       bed: { pos: [-1.35, 0, -1.3], yaw: Math.PI / 2 },
@@ -82,6 +94,10 @@ export function HomeScene() {
       alarm: { pos: [-1.38, 0.86, -1.95], look: [-1.45, 0.57, -2.6], fov: 34 },
       pc: { pos: [-0.3, 1.25, -1.35], look: [-0.3, 0.88, -2.45], fov: 45 },
       mirror: { pos: [-1.6, 1.5, 0.2], look: [-3.1, 1.15, 0.0], fov: 50 },
+      // 窓の 外（雨の 朝）
+      window: { pos: [-0.3, 1.45, -1.0], look: [-0.3, 1.55, -2.8], fov: 50 },
+      // 玄関の 傘立て（雨の 朝。傘を 取った あと）
+      genkan: { pos: [1.85, 1.3, 3.4], look: [2.4, 0.5, 1.95], fov: 40 },
     },
     // 手前の上から ななめに見下ろす（向きは かえない）
     camera: { mode: "follow", distance: 3.4, height: 4.4, yaw: 0 },
@@ -102,6 +118,16 @@ export function HomeScene() {
     [],
   );
   const focus = usePlay((s) => s.focus);
+  const [umbrellaTaken, setUmbrellaTaken] = useState(false);
+  useEffect(
+    () =>
+      onFx((id) => {
+        if (id !== "take-umbrella") return;
+        setUmbrellaTaken(true);
+        playSfx("ok");
+      }),
+    [],
+  );
 
   // はじめ（目覚まし）は、ベッドで寝ている。fx wake-up で起きて、ベッドの横に立つ
   const [sleeping, setSleeping] = useState(() => usePlay.getState().sectionId === "s01-wake");
@@ -237,8 +263,18 @@ export function HomeScene() {
       <Prop url="home/kitchen" position={[0.86, 0, 1.0]} rotationY={Math.PI / 2} scale={0.85} />
       <Prop url="home/toilet" position={[2.95, 0, -0.2]} rotationY={-Math.PI / 2} />
       <Poster kind="osaka" position={[-2.45, 1.75, -2.79]} />
-      <WindowView />
-      <Calendar />
+      <WindowView rain={rain} />
+      <Calendar day={rain ? AME_DAY : undefined} />
+      {rain && (
+        <Interactable
+          id="umbrella"
+          approach={[2.45, 1.55]}
+          marker={[UMBRELLA_STAND[0], 1.25, UMBRELLA_STAND[2]]}
+          disabled={umbrellaTaken}
+        >
+          <HomeUmbrellaStand position={UMBRELLA_STAND} taken={umbrellaTaken} />
+        </Interactable>
+      )}
       {sleeping && (
         // かけぶとん（寝ている間だけ。むねから足まで）
         <mesh position={[SLEEP_POS[0], 0.72, BED[1] + 0.55]} raycast={() => null}>
@@ -301,6 +337,14 @@ export function HomeScene() {
         </mesh>
       </Interactable>
 
+      {/* 日本の なぜ？（玄関の ぬいだ くつ） */}
+      <WhySpot
+        why="genkan"
+        position={[2.95, 0.08, 1.05]}
+        size={[0.28, 0.16, 0.34]}
+        markerUp={0.25}
+      />
+
       {/* 玄関の ドア（東の かべ。カメラから見える向き） */}
       <Interactable id="door" approach={[2.7, 1.4]} marker={[3.0, 2.35, 1.4]}>
         <mesh position={[3.15, 1.02, 1.4]}>
@@ -314,7 +358,7 @@ export function HomeScene() {
 }
 
 /** 窓の外（朝の空と、遠くの家とビルと、手前の木）。窓のガラスの所に貼る（かべより前）。 */
-function WindowView() {
+function WindowView({ rain }: { rain: boolean }) {
   return (
     <CanvasPanel
       width={1.6}
@@ -324,8 +368,9 @@ function WindowView() {
       emissive
       draw={(ctx, w, h) => {
         const g = ctx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, "#7cc4f5");
-        g.addColorStop(1, "#e3f4ff");
+        // 雨の 朝は くもり空（はい色の 水色。黒く しない）
+        g.addColorStop(0, rain ? "#9aa9b8" : "#7cc4f5");
+        g.addColorStop(1, rain ? "#d6dde4" : "#e3f4ff");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
         const cols = ["#c9ccd2", "#b8bec8", "#d8d2c6", "#a9b3bf"];
@@ -338,20 +383,52 @@ function WindowView() {
           ctx.fillStyle = "rgba(60,80,110,0.35)";
           for (let y = h * 0.78 - bh + 8; y < h * 0.76; y += 14) ctx.fillRect(x + 4, y, bw - 8, 4);
         }
-        ctx.fillStyle = "#e9c15a";
-        ctx.beginPath();
-        ctx.arc(w * 0.12, h * 0.6, w * 0.05, 0, Math.PI * 2);
-        ctx.fill();
+        if (!rain) {
+          ctx.fillStyle = "#e9c15a";
+          ctx.beginPath();
+          ctx.arc(w * 0.12, h * 0.6, w * 0.05, 0, Math.PI * 2);
+          ctx.fill();
+        }
         // 手前の木（季節で色が変わる。春は桜）
         drawWindowTrees(ctx, w, h, currentSeason());
+        if (rain) drawRainOnGlass(ctx, w, h);
       }}
     />
   );
 }
 
-/** カレンダー（入社式の日に赤い丸。ゲームの中の日 = 4月1日）。 */
-function Calendar() {
-  const d = gameDate();
+/** 窓の 雨（ななめの 雨の 線と、ガラスに ついた しずく）。 */
+function drawRainOnGlass(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = "rgba(120,140,160,0.18)";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(255,255,255,0.75)";
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 70; i += 1) {
+    const x = (((i * 37) % 100) / 100) * w;
+    const y = (((i * 53) % 100) / 100) * h;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 4, y + 16);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "rgba(255,255,255,0.6)";
+  for (let i = 0; i < 26; i += 1) {
+    const x = (((i * 61) % 100) / 100) * w;
+    const y = (((i * 29) % 100) / 100) * h;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 2.2, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/**
+ * カレンダー（入社式の日に赤い丸。ゲームの中の日 = 4月1日）。
+ * day（"MM-DD"）を わたすと その 日に 赤い 丸（雨の 朝）。入社式の 字は 出さない。
+ */
+function Calendar({ day }: { day?: string }) {
+  const base = gameDate();
+  const [dm, dd] = (day ?? "").split("-").map(Number);
+  const d = day && dm && dd ? new Date(base.getFullYear(), dm - 1, dd) : base;
   return (
     <CanvasPanel
       width={0.5}
@@ -380,13 +457,14 @@ function Calendar() {
         ctx.beginPath();
         ctx.ellipse(w / 2, h * 0.545, w * 0.27, h * 0.19, 0, 0, Math.PI * 2);
         ctx.stroke();
-        // 予定
-        drawRuby(ctx, t("home.calNote"), w / 2, h * 0.92, {
-          size: h * 0.085,
-          color: "#c8323c",
-          rubyColor: "#c8323c",
-          align: "center",
-        });
+        // 予定（入社式の 日だけ）
+        if (!day)
+          drawRuby(ctx, t("home.calNote"), w / 2, h * 0.92, {
+            size: h * 0.085,
+            color: "#c8323c",
+            rubyColor: "#c8323c",
+            align: "center",
+          });
       }}
     />
   );

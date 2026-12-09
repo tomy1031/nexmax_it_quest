@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { judgeDengon } from "@/lib/ai/dengon-decision";
+import { DENGON_MEMOS, dengonFixOne, judgeDengonRule, type DengonTexts } from "@/lib/dengon";
+
+/** 電話の 伝言メモの 決まりの 判定（docs/design/09_チケットと朝礼.md §10）。 */
+describe("伝言メモ（aoba-yamamoto）", () => {
+  const memo = DENGON_MEMOS.find((m) => m.id === "aoba-yamamoto")!;
+  const good: DengonTexts = {
+    dare: "Aobaの 山本社長",
+    ken: "予約の 画面の 件",
+    bango: "06-1357-2468",
+    jikan: "4時までに",
+  };
+
+  it("4つ 書けて いれば 合格", () => {
+    const r = judgeDengonRule(good, memo);
+    expect(r.items).toEqual({ dare: "ok", ken: "ok", bango: "ok", jikan: "ok" });
+    expect(r.passed).toBe(true);
+  });
+
+  it("山田さんの「電話が ありました。」だけは 不合格", () => {
+    const r = judgeDengonRule({ dare: "電話が ありました。", ken: "", bango: "", jikan: "" }, memo);
+    expect(r.passed).toBe(false);
+    expect(r.items.dare).toBe("missing");
+    expect(dengonFixOne(r, memo)?.id).toBe("dare");
+  });
+
+  it("番号は 数字が 全部 合って いないと ✕（全角・ハイフン なし・空白は よい）", () => {
+    expect(judgeDengonRule({ ...good, bango: "０６ １３５７ ２４６８" }, memo).items.bango).toBe(
+      "ok",
+    );
+    expect(judgeDengonRule({ ...good, bango: "0613572468" }, memo).items.bango).toBe("ok");
+    expect(judgeDengonRule({ ...good, bango: "06-1357-2486" }, memo).items.bango).toBe("missing");
+    expect(judgeDengonRule({ ...good, bango: "06-1357" }, memo).items.bango).toBe("missing");
+  });
+
+  it("時間は 4時 か 16時。会議の 14時30分 では ✕", () => {
+    expect(judgeDengonRule({ ...good, jikan: "16:00まで" }, memo).items.jikan).toBe("ok");
+    expect(judgeDengonRule({ ...good, jikan: "４時" }, memo).items.jikan).toBe("partial");
+    expect(judgeDengonRule({ ...good, jikan: "14時30分" }, memo).items.jikan).toBe("missing");
+    expect(judgeDengonRule({ ...good, jikan: "2時30分まで" }, memo).items.jikan).toBe("missing");
+  });
+
+  it("会社の 名前が 無いと △（合格は する）、件の ことばが 無いと ✕", () => {
+    const r = judgeDengonRule({ ...good, dare: "山本さま" }, memo);
+    expect(r.items.dare).toBe("partial");
+    expect(r.passed).toBe(true);
+    expect(dengonFixOne(r, memo)?.id).toBe("dare");
+    expect(judgeDengonRule({ ...good, ken: "大事な 件" }, memo).items.ken).toBe("missing");
+  });
+
+  it("キーが 無ければ 決まりで 見る。AI が clear でも、決まりで ✕の 欄は ✕の まま", async () => {
+    expect((await judgeDengon("", memo, good)).source).toBe("rule");
+    const fake = (async () =>
+      new Response(
+        JSON.stringify({
+          answers: Object.fromEntries(
+            ["dare", "ken", "jikan"].map((id) => [
+              id,
+              { type: "choice", choice: "clear", probabilities: {}, confidence: 1 },
+            ]),
+          ),
+        }),
+        { status: 200 },
+      )) as unknown as typeof fetch;
+    const r = await judgeDengon("k", memo, { ...good, bango: "06-1111-2222" }, fake);
+    expect(r.source).toBe("ai");
+    expect(r.items.bango).toBe("missing");
+    expect(r.items.dare).toBe("ok");
+    expect(r.passed).toBe(false);
+  });
+});

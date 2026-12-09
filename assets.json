@@ -256,6 +256,206 @@
     {
       "file": "station/wall-clock",
       "id": "wall-clock-05f8ff"
+    },
+    {
+      "file": "cafe/bistro-table",
+      "id": "bistro-table-877a6d"
+    },
+    {
+      "file": "cafe/bistro-chair",
+      "id": "bistro-chair-7c354d"
+    },
+    {
+      "file": "cafe/banquette",
+      "id": "banquette-bench-run-8e972f"
+    },
+    {
+      "file": "cafe/counter",
+      "id": "service-counter-module-3072ff"
+    },
+    {
+      "file": "cafe/pos",
+      "id": "pos-terminal-f1273c"
+    },
+    {
+      "file": "cafe/menu-board",
+      "id": "chalkboard-menu-board-a24d9d"
+    },
+    {
+      "file": "cafe/sconce",
+      "id": "cafe-wall-sconce-1ee40b"
+    },
+    {
+      "file": "cafe/menu-holder",
+      "id": "table-menu-holder-1a61dc"
+    },
+    {
+      "file": "cafe/carafe",
+      "id": "water-carafe-6f1774"
+    },
+    {
+      "file": "cafe/caddy",
+      "id": "condiment-caddy-500e44"
+    },
+    {
+      "file": "cafe/olive-tree",
+      "id": "potted-olive-tree-7eee05"
+    },
+    {
+      "file": "cafe/herb-pot",
+      "id": "table-herb-pot-3c0cf4"
+    },
+    {
+      "file": "cafe/tray",
+      "id": "serving-tray-a1cf27"
+    },
+    {
+      "file": "cafe/divider",
+      "id": "booth-divider-screen-08f696"
+    },
+    {
+      "file": "cafe/display-case",
+      "id": "pastry-display-case-8bcce5"
+    },
+    {
+      "file": "cafe/drinks-fridge",
+      "id": "glass-door-drinks-fridge-21f077"
+    },
+    {
+      "file": "cafe/hanging-plant",
+      "id": "hanging-plant-basket-66a002"
+    },
+    {
+      "file": "cafe/bar-shelf",
+      "id": "back-bar-shelf-unit-11ab89"
+    },
+    {
+      "file": "cafe/lantern",
+      "id": "table-candle-lantern-a7b5af"
+    },
+    {
+      "file": "office/task-chair",
+      "id": "task-chair-ccd944"
+    },
+    {
+      "file": "office/bench-desk",
+      "id": "bench-desk-module-23c16f"
+    },
+    {
+      "file": "office/desk-screen",
+      "id": "fabric-desk-screen-36a274"
+    },
+    {
+      "file": "office/sit-stand-desk",
+      "id": "sit-stand-desk-3ff7b8"
+    },
+    {
+      "file": "office/monitor-arm",
+      "id": "monitor-arm-609448"
+    },
+    {
+      "file": "office/keyboard",
+      "id": "desk-keyboard-6cd4d9"
+    },
+    {
+      "file": "office/mouse",
+      "id": "desk-mouse-2c7d42"
+    },
+    {
+      "file": "office/laptop",
+      "id": "laptop-e775ba"
+    },
+    {
+      "file": "office/pedestal",
+      "id": "pedestal-drawer-unit-cbeab3"
+    },
+    {
+      "file": "office/cupboard",
+      "id": "tambour-storage-cupboard-cebe40"
+    },
+    {
+      "file": "office/printer",
+      "id": "multifunction-printer-3aa70b"
+    },
+    {
+      "file": "office/planter-divider",
+      "id": "acoustic-planter-divider-3e9130"
+    },
+    {
+      "file": "office/whiteboard",
+      "id": "whiteboard-ea98f7"
+    },
+    {
+      "file": "office/wall-display",
+      "id": "meeting-room-display-fddfc3"
+    },
+    {
+      "file": "office/boardroom-table",
+      "id": "boardroom-table-d5d666"
+    },
+    {
+      "file": "office/meeting-chair",
+      "id": "meeting-chair-731ce0"
+    },
+    {
+      "file": "office/reception-counter",
+      "id": "reception-counter-module-7a9c01"
+    },
+    {
+      "file": "office/sofa",
+      "id": "breakout-sofa-module-1bb15e"
+    },
+    {
+      "file": "office/coffee-machine",
+      "id": "office-coffee-machine-9da5e6"
+    },
+    {
+      "file": "office/tea-counter",
+      "id": "tea-point-counter-module-1ad43e"
+    },
+    {
+      "file": "office/bin",
+      "id": "wastepaper-bin-8f76b5"
+    },
+    {
+      "file": "office/recycling",
+      "id": "three-stream-recycling-station-14da24"
+    },
+    {
+      "file": "office/coat-rack",
+      "id": "coat-rack-57bbbc"
+    },
+    {
+      "file": "office/paper-stack",
+      "id": "paper-stack-713359"
+    },
+    {
+      "file": "office/server-rack",
+      "id": "small-server-rack-8ae0a4"
+    },
+    {
+      "file": "office/locker-bank",
+      "id": "locker-bank-cdcd9d"
+    },
+    {
+      "file": "office/flipchart",
+      "id": "flipchart-easel-6d1844"
+    },
+    {
+      "file": "office/sticky-notes",
+      "id": "sticky-note-patch-009df5"
+    },
+    {
+      "file": "office/speakerphone",
+      "id": "speakerphone-puck-e3eb0d"
+    },
+    {
+      "file": "office/ceiling-tile",
+      "id": "suspended-ceiling-tile-018d2e"
+    },
+    {
+      "file": "office/shredder",
+      "id": "paper-shredder-5366a6"
     }
   ],
   "clips": [],

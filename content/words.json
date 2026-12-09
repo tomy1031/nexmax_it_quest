@@ -5,7 +5,8 @@
       "id": "nyushashiki",
       "word": "入社式",
       "icon": "🎉",
-      "easy": "新しい 人が 会社に 入る 日の 会です。",
+      "img": "nyushashiki.webp",
+      "easy": "新しい 人が 会社に 入る ときの 会です。",
       "en": "company entrance ceremony",
       "kind": "work"
     },
@@ -21,6 +22,7 @@
       "id": "teikiken",
       "word": "定期券",
       "icon": "🎫",
+      "img": "teikiken.webp",
       "easy": "同じ 駅の 間を、何回も 乗れる カードです。",
       "en": "commuter pass",
       "kind": "life"
@@ -29,6 +31,7 @@
       "id": "kaisatsu",
       "word": "改札",
       "icon": "🚪",
+      "img": "kaisatsu.webp",
       "easy": "駅の 入口です。カードを タッチして 入ります。",
       "en": "ticket gate",
       "kind": "life"
@@ -37,6 +40,7 @@
       "id": "kenbaiki",
       "word": "券売機",
       "icon": "🏧",
+      "img": "kenbaiki.webp",
       "easy": "きっぷや 定期券を 買う ところです。",
       "en": "ticket machine",
       "kind": "life"
@@ -45,6 +49,7 @@
       "id": "homen",
       "word": "方面",
       "icon": "➡️",
+      "img": "homen.webp",
       "easy": "電車が 行く ほうです。",
       "en": "direction (bound for ...)",
       "kind": "life"
@@ -53,6 +58,7 @@
       "id": "norikae",
       "word": "乗りかえ",
       "icon": "🔁",
+      "img": "norikae.webp",
       "easy": "電車を 降りて、べつの 電車に 乗る ことです。",
       "en": "transfer (change trains)",
       "kind": "life"
@@ -61,6 +67,7 @@
       "id": "bansen",
       "word": "番線",
       "icon": "🔢",
+      "img": "bansen.webp",
       "easy": "ホームの 番号です。",
       "en": "track / platform number",
       "kind": "life"
@@ -69,6 +76,7 @@
       "id": "oshibotan",
       "word": "押しボタン",
       "icon": "🔴",
+      "img": "oshibotan.webp",
       "easy": "手で 押す ボタンです。",
       "en": "push button",
       "kind": "life"
@@ -93,6 +101,7 @@
       "id": "shingo",
       "word": "信号",
       "icon": "🚦",
+      "img": "shingo.webp",
       "easy": "道に ある、赤と 青の ライトです。",
       "en": "traffic light",
       "kind": "life"
@@ -101,6 +110,7 @@
       "id": "odanhodo",
       "word": "横断歩道",
       "icon": "🚸",
+      "img": "odanhodo.webp",
       "easy": "人が 道を わたる ところです。",
       "en": "pedestrian crossing",
       "kind": "life"
@@ -125,6 +135,7 @@
       "id": "rosenzu",
       "word": "路線図",
       "icon": "🗺️",
+      "img": "rosenzu.webp",
       "easy": "電車の 線と 駅の 地図です。",
       "en": "route map",
       "kind": "life"
@@ -165,6 +176,7 @@
       "id": "charge",
       "word": "チャージ",
       "icon": "💴",
+      "img": "charge.webp",
       "easy": "カードに お金を 入れる ことです。",
       "en": "top up (add money to the card)",
       "kind": "life"
@@ -173,6 +185,7 @@
       "id": "touch",
       "word": "タッチ",
       "icon": "👆",
+      "img": "touch.webp",
       "easy": "カードを かるく つける ことです。",
       "en": "tap (the card)",
       "kind": "life"
@@ -237,6 +250,7 @@
       "id": "hantai",
       "word": "反対",
       "icon": "🔄",
+      "img": "hantai.webp",
       "easy": "ぎゃくの ほうです。",
       "en": "opposite",
       "kind": "life"
@@ -324,6 +338,7 @@
       "id": "renraku",
       "word": "連絡",
       "icon": "📩",
+      "img": "renraku.webp",
       "easy": "電話や チャットで 知らせる ことです。",
       "en": "contact / let someone know",
       "kind": "work"
@@ -332,6 +347,7 @@
       "id": "sodan",
       "word": "相談",
       "icon": "💬",
+      "img": "sodan.webp",
       "easy": "こまった とき、人に 聞いて 話す ことです。",
       "en": "ask for advice / consult",
       "kind": "work"
@@ -348,6 +364,7 @@
       "id": "hokoku",
       "word": "報告",
       "icon": "🗣️",
+      "img": "hokoku.webp",
       "easy": "した ことや 見た ことを、会社の 人に 話す ことです。",
       "en": "report",
       "kind": "work"
@@ -356,6 +373,7 @@
       "id": "kakunin",
       "word": "確認",
       "icon": "✅",
+      "img": "kakunin.webp",
       "easy": "正しいか、もう一度 見る ことです。",
       "en": "check / confirm",
       "kind": "work"
@@ -372,6 +390,7 @@
       "id": "uketsuke",
       "word": "受付",
       "icon": "🛎️",
+      "img": "uketsuke.webp",
       "easy": "ビルに 入って、はじめに 話す ところです。",
       "en": "reception desk",
       "kind": "work"
@@ -380,6 +399,7 @@
       "id": "kaijo",
       "word": "会場",
       "icon": "🏛️",
+      "img": "kaijo.webp",
       "easy": "式や イベントを する ところです。",
       "en": "venue (place for an event)",
       "kind": "work"
@@ -388,6 +408,7 @@
       "id": "seki",
       "word": "席",
       "icon": "🪑",
+      "img": "seki.webp",
       "easy": "すわる ところです。",
       "en": "seat",
       "kind": "work"
@@ -420,6 +441,7 @@
       "id": "aisatsu",
       "word": "あいさつ",
       "icon": "👋",
+      "img": "aisatsu.webp",
       "easy": "「おはようございます」などを 言う ことです。",
       "en": "greeting",
       "kind": "work"
@@ -428,6 +450,7 @@
       "id": "ojigi",
       "word": "おじぎ",
       "icon": "🙇",
+      "img": "ojigi.webp",
       "easy": "頭を 下げて する あいさつです。",
       "en": "bow",
       "kind": "work"
@@ -470,6 +493,7 @@
       "id": "oshirase",
       "word": "お知らせ",
       "icon": "📢",
+      "img": "oshirase.webp",
       "easy": "みんなに 知らせる ことを 書いた ものです。",
       "en": "notice / announcement",
       "kind": "work"
@@ -527,6 +551,7 @@
       "word": "いそがしい",
       "forms": ["いそがし"],
       "icon": "⏳",
+      "img": "isogashii.webp",
       "easy": "する ことが 多くて、時間が ない ことです。",
       "en": "busy",
       "kind": "work"
@@ -543,6 +568,7 @@
       "id": "okyakusama",
       "word": "お客さま",
       "icon": "🤝",
+      "img": "okyakusama.webp",
       "easy": "仕事を たのむ 人や、店で 買う 人です。",
       "en": "client / customer",
       "kind": "work"
@@ -551,6 +577,7 @@
       "id": "saiyo-page",
       "word": "採用ページ",
       "icon": "🌐",
+      "img": "saiyo-page.webp",
       "easy": "「いっしょに 働きませんか」と 書いた ページです。",
       "en": "recruitment page",
       "kind": "work"
@@ -559,6 +586,7 @@
       "id": "obo",
       "word": "応募",
       "icon": "✋",
+      "img": "obo.webp",
       "easy": "「その 仕事を したいです」と 会社に 送る ことです。",
       "en": "to apply (for a job)",
       "kind": "work"
@@ -567,6 +595,7 @@
       "id": "boshu",
       "word": "募集",
       "icon": "📣",
+      "img": "boshu.webp",
       "easy": "働く 人を さがして、「来て ください」と 知らせる ことです。",
       "en": "looking for people to hire",
       "kind": "work"
@@ -591,8 +620,122 @@
       "id": "noki",
       "word": "納期",
       "icon": "⏰",
-      "easy": "「この 日までに 作って、わたします」の 日です。",
+      "easy": "作った ものを お客さまに わたす 日付です。",
       "en": "delivery deadline",
+      "kind": "work"
+    },
+    {
+      "id": "mitsumori",
+      "word": "見積もり",
+      "icon": "⏱️",
+      "easy": "仕事に 何時間 かかるかを、始める 前に 考える ことです。",
+      "en": "estimate (how long a task will take)",
+      "kind": "work"
+    },
+    {
+      "id": "hourensou",
+      "word": "報連相",
+      "icon": "📣",
+      "easy": "報告・連絡・相談です。早く 伝える ことが 大事です。",
+      "en": "ho-ren-so: report, inform, consult (tell your team early)",
+      "kind": "work"
+    },
+    {
+      "id": "kenmei",
+      "word": "件名",
+      "icon": "🏷️",
+      "easy": "メールの 題です。何の メールかを 短く 書きます。",
+      "en": "email subject",
+      "kind": "work"
+    },
+    {
+      "id": "honban",
+      "word": "本番",
+      "icon": "🌐",
+      "easy": "お客さまが 本当に 使って いる サイトです。",
+      "en": "production (the live site)",
+      "kind": "it"
+    },
+    {
+      "id": "shogai",
+      "word": "障害",
+      "icon": "🚨",
+      "easy": "本番で 起きた エラーです。",
+      "en": "incident (an error on the live system)",
+      "kind": "it"
+    },
+    {
+      "id": "saigen",
+      "word": "再現",
+      "icon": "🔁",
+      "easy": "同じ 手順で、もう一度 起こす ことです。",
+      "en": "reproduce (make the error happen again)",
+      "kind": "it"
+    },
+    {
+      "id": "juyodo",
+      "word": "重要度",
+      "icon": "🔺",
+      "easy": "どれくらい 大事かです。高い ものから 直します。",
+      "en": "priority (how important)",
+      "kind": "it"
+    },
+    {
+      "id": "owabi",
+      "word": "おわび",
+      "icon": "🙇",
+      "easy": "「すみません」と、ていねいに あやまる ことです。",
+      "en": "apology",
+      "kind": "work"
+    },
+    {
+      "id": "meiwaku",
+      "word": "迷惑",
+      "icon": "😣",
+      "easy": "ほかの 人を 困らせる ことです。",
+      "en": "trouble (to others)",
+      "kind": "work"
+    },
+    {
+      "id": "haba",
+      "word": "幅",
+      "icon": "↔️",
+      "easy": "よこの 長さです。スマホの 画面は 幅が せまいです。",
+      "en": "width",
+      "kind": "it"
+    },
+    {
+      "id": "atena",
+      "word": "宛名",
+      "icon": "📮",
+      "easy": "メールの はじめに 書く、相手の 会社と 名前です。",
+      "en": "addressee (the name at the top of an email or letter)",
+      "kind": "work"
+    },
+    {
+      "id": "shomei",
+      "word": "署名",
+      "icon": "✍️",
+      "easy": "メールの 最後に 書く、自分の 会社と 名前です。",
+      "en": "email signature",
+      "kind": "work"
+    },
+    {
+      "id": "sama",
+      "word": "様",
+      "forms": ["〇〇様", "山本様"],
+      "icon": "🙇",
+      "easy": "「さん」より ていねいな 言い方です。お客さまに 使います。",
+      "en": "-sama: a very polite way to say Mr./Ms. (used for clients)",
+      "kind": "work"
+    },
+    {
+      "id": "itashimasu",
+      "word": "いたします",
+      "forms": ["お願いいたします"],
+      "icon": "🙏",
+      "easy": "「します」の、もっと ていねいな 言い方です。",
+      "en": "itashimasu: a humble, very polite form of 'shimasu' (do)",
       "kind": "work"
     },
     {
@@ -607,7 +750,8 @@
       "id": "jutakukaihatsu",
       "word": "受託開発",
       "icon": "🛠️",
-      "easy": "お客さまに たのまれた ものを 作る 仕事です。",
+      "img": "jutakukaihatsu.webp",
+      "easy": "お客さまが たのんだ ものを 作る 仕事です。",
       "en": "contract development",
       "kind": "it"
     },
@@ -623,6 +767,7 @@
       "id": "meeting",
       "word": "ミーティング",
       "icon": "👥",
+      "img": "meeting.webp",
       "easy": "集まって 話す ことです。「会議」と 同じです。",
       "en": "meeting",
       "kind": "work"
@@ -655,6 +800,7 @@
       "id": "shacho",
       "word": "社長",
       "icon": "👔",
+      "img": "shacho.webp",
       "easy": "会社で いちばん 上の 人です。",
       "en": "company president",
       "kind": "work"
@@ -711,7 +857,7 @@
       "id": "yoyaku",
       "word": "予約",
       "icon": "📅",
-      "easy": "先に「この 日に 行きます」と 決める ことです。",
+      "easy": "行く 日付と 時間を、先に 決める ことです。",
       "en": "reservation / booking",
       "kind": "work"
     },
@@ -823,6 +969,7 @@
       "id": "gamen",
       "word": "画面",
       "icon": "🖥️",
+      "img": "gamen.webp",
       "easy": "パソコンや スマホの、見る ところです。",
       "en": "screen",
       "kind": "it"
@@ -831,6 +978,7 @@
       "id": "hyoji",
       "word": "表示",
       "icon": "👁️",
+      "img": "hyoji.webp",
       "easy": "画面に 出る ことです。",
       "en": "display / shown on screen",
       "kind": "it"
@@ -839,6 +987,7 @@
       "id": "bug",
       "word": "バグ",
       "icon": "🐛",
+      "img": "bug.webp",
       "easy": "プログラムの まちがいです。動きが おかしく なります。",
       "en": "bug",
       "kind": "it"
@@ -847,6 +996,7 @@
       "id": "tester",
       "word": "テスター",
       "icon": "🕵️",
+      "img": "tester.webp",
       "easy": "画面を 使って、バグを さがす 人です。",
       "en": "tester",
       "kind": "it"
@@ -863,6 +1013,7 @@
       "id": "sosa",
       "word": "操作",
       "icon": "🖱️",
+      "img": "sosa.webp",
       "easy": "ボタンを 押したり、文字を 入れたり する ことです。",
       "en": "operation (using the screen)",
       "kind": "it"
@@ -903,7 +1054,7 @@
       "id": "shuryobi",
       "word": "終了日",
       "icon": "⏹️",
-      "easy": "終わる 日です。",
+      "easy": "終わる 日付です。",
       "en": "end date",
       "kind": "it"
     },
@@ -911,7 +1062,7 @@
       "id": "kaishibi",
       "word": "開始日",
       "icon": "▶️",
-      "easy": "始まる 日です。",
+      "easy": "始まる 日付です。",
       "en": "start date",
       "kind": "it"
     },
@@ -994,6 +1145,951 @@
       "easy": "1・2・3 などの 字です。",
       "en": "number / digit",
       "kind": "it"
+    },
+    {
+      "id": "teishoku",
+      "word": "定食",
+      "icon": "🍱",
+      "easy": "ごはん・みそしる・おかずが 1つに なった 料理です。",
+      "en": "set meal",
+      "kind": "life"
+    },
+    {
+      "id": "tenin",
+      "word": "店員",
+      "icon": "🧑‍🍳",
+      "easy": "店で 働く 人です。",
+      "en": "shop staff / waiter",
+      "kind": "life"
+    },
+    {
+      "id": "osusume",
+      "word": "おすすめ",
+      "icon": "👍",
+      "easy": "「これが いいですよ」と 人に 言う 物です。",
+      "en": "recommendation",
+      "kind": "life"
+    },
+    {
+      "id": "muryo",
+      "word": "無料",
+      "icon": "🆓",
+      "easy": "お金が 要りません。0円です。",
+      "en": "free (no charge)",
+      "kind": "life"
+    },
+    {
+      "id": "itadakimasu",
+      "word": "いただきます",
+      "icon": "🙏",
+      "easy": "食べる 前に 言う あいさつです。",
+      "en": "said before eating",
+      "kind": "life"
+    },
+    {
+      "id": "gochisosama",
+      "word": "ごちそうさまでした",
+      "icon": "😋",
+      "easy": "食べた あとに 言う あいさつです。",
+      "en": "said after eating (thank you for the meal)",
+      "kind": "life"
+    },
+    {
+      "id": "kaikei",
+      "word": "会計",
+      "icon": "💴",
+      "easy": "店で お金を はらう ことです。",
+      "en": "paying the bill",
+      "kind": "life"
+    },
+    {
+      "id": "shokuhin-sample",
+      "word": "食品サンプル",
+      "icon": "🍽️",
+      "easy": "店の 入口に ならぶ、料理の 見本です。",
+      "en": "plastic food model",
+      "kind": "life"
+    },
+    {
+      "id": "honmono",
+      "word": "本物",
+      "icon": "✅",
+      "easy": "見本では ない、本当の 物です。",
+      "en": "the real thing",
+      "kind": "life"
+    },
+    {
+      "id": "betsubetsu",
+      "word": "別々",
+      "icon": "👛",
+      "easy": "1人ずつ 分ける ことです。",
+      "en": "separately",
+      "kind": "life"
+    },
+    {
+      "id": "odoroku",
+      "word": "おどろく",
+      "forms": ["おどろき", "おどろいた"],
+      "icon": "😲",
+      "easy": "思って いなかった ことに、びっくり する ことです。",
+      "en": "to be surprised",
+      "kind": "life"
+    },
+    {
+      "id": "kotowaru",
+      "word": "断る",
+      "icon": "🙇",
+      "easy": "さそいに「いいえ」と 言う ことです。",
+      "en": "to decline (an invitation)",
+      "kind": "life"
+    },
+    {
+      "id": "issho",
+      "word": "一緒",
+      "icon": "🤝",
+      "easy": "1つに まとめる ことです。",
+      "en": "together",
+      "kind": "life"
+    },
+    {
+      "id": "urikire",
+      "word": "売り切れ",
+      "icon": "🚫",
+      "easy": "全部 売れて、もう 無い ことです。",
+      "en": "sold out",
+      "kind": "life"
+    },
+    {
+      "id": "higawari",
+      "word": "日替わり",
+      "icon": "📅",
+      "easy": "毎日 かわる 料理です。",
+      "en": "daily special",
+      "kind": "life"
+    },
+    {
+      "id": "shitashirabe",
+      "word": "下調べ",
+      "icon": "🔍",
+      "easy": "会う 前に、相手の ことを 調べて おく ことです。",
+      "en": "research in advance",
+      "kind": "work"
+    },
+    {
+      "id": "issue",
+      "word": "イシュー",
+      "icon": "🎫",
+      "easy": "直す こと・作る ことを 1つずつ 書いた チケットです。",
+      "en": "issue (ticket)",
+      "kind": "it"
+    },
+    {
+      "id": "pull-request",
+      "word": "プルリクエスト",
+      "icon": "🔀",
+      "easy": "直した コードを 見て もらう お願いです。",
+      "en": "pull request (PR)",
+      "kind": "it"
+    },
+    {
+      "id": "review",
+      "word": "レビュー",
+      "icon": "🔍",
+      "easy": "ほかの 人の コードを 読んで、意見を 書く ことです。",
+      "en": "code review",
+      "kind": "it"
+    },
+    {
+      "id": "shiteki",
+      "word": "指摘",
+      "icon": "👉",
+      "easy": "「ここを 直した ほうが いい」と 教える ことです。",
+      "en": "pointing out (a problem)",
+      "kind": "work"
+    },
+    {
+      "id": "shusei",
+      "word": "修正",
+      "icon": "🔧",
+      "easy": "まちがいを 直す ことです。",
+      "en": "fix / correction",
+      "kind": "work"
+    },
+    {
+      "id": "teisu",
+      "word": "定数",
+      "icon": "📌",
+      "easy": "変わらない 数に、名前を 付けた ものです。",
+      "en": "constant (in code)",
+      "kind": "it"
+    },
+    {
+      "id": "riyu",
+      "word": "理由",
+      "icon": "💡",
+      "easy": "「なぜ」の 答えです。",
+      "en": "reason",
+      "kind": "life"
+    },
+    {
+      "id": "comment",
+      "word": "コメント",
+      "icon": "💬",
+      "easy": "イシューの 下に 書く、短い 文です。",
+      "en": "comment",
+      "kind": "it"
+    },
+    {
+      "id": "chorei",
+      "word": "朝礼",
+      "icon": "🌅",
+      "easy": "朝の 短い ミーティングです。今日 する ことを 話します。",
+      "en": "morning meeting",
+      "kind": "work"
+    },
+    {
+      "id": "nomikai",
+      "word": "飲み会",
+      "icon": "🍻",
+      "easy": "会社の 人と、夜に 食べたり 飲んだり する 会です。",
+      "en": "drinking party with coworkers",
+      "kind": "life"
+    },
+    {
+      "id": "izakaya",
+      "word": "居酒屋",
+      "icon": "🏮",
+      "easy": "料理と 飲み物を 楽しむ、日本の 店です。",
+      "en": "Japanese pub",
+      "kind": "life"
+    },
+    {
+      "id": "kamiza",
+      "word": "上座",
+      "icon": "🪑",
+      "easy": "入口から いちばん 遠い、上の 人の 席です。",
+      "en": "seat of honor",
+      "kind": "life"
+    },
+    {
+      "id": "toriaezu",
+      "word": "とりあえず",
+      "icon": "☝️",
+      "easy": "「まず」「始めに」の 意味です。",
+      "en": "for now / to start with",
+      "kind": "life"
+    },
+    {
+      "id": "kanpai",
+      "word": "乾杯",
+      "icon": "🥂",
+      "easy": "飲む 前に、みんなで グラスを 上げて 言う 言葉です。",
+      "en": "cheers / a toast",
+      "kind": "life"
+    },
+    {
+      "id": "kizuku",
+      "word": "気が つく",
+      "forms": ["気が つきます", "気づく", "気づいたら"],
+      "icon": "👀",
+      "easy": "ほかの 人が 困って いる ことを、早く 見つける ことです。",
+      "en": "to notice (and care for others)",
+      "kind": "life"
+    },
+    {
+      "id": "torizara",
+      "word": "取り皿",
+      "icon": "🍽️",
+      "easy": "大きい 皿の 料理を 入れる、自分の 小さい 皿です。",
+      "en": "small plate for your share",
+      "kind": "life"
+    },
+    {
+      "id": "toriwakeru",
+      "word": "取り分ける",
+      "forms": ["取り分けて", "取り分け"],
+      "icon": "🥗",
+      "easy": "大きい 皿の 料理を、みんなの 皿に 分ける ことです。",
+      "en": "to serve out a shared dish into portions",
+      "kind": "life"
+    },
+    {
+      "id": "tablet",
+      "word": "タブレット",
+      "icon": "📱",
+      "easy": "画面を 押して 使う、うすい 機械です。店で 注文に 使います。",
+      "en": "tablet (used for ordering at the table)",
+      "kind": "life"
+    },
+    {
+      "id": "toribashi",
+      "word": "取りばし",
+      "icon": "🥢",
+      "easy": "大きい 皿の 料理を 取る ための はしです。",
+      "en": "serving chopsticks",
+      "kind": "life"
+    },
+    {
+      "id": "enryo",
+      "word": "遠慮",
+      "icon": "🙅",
+      "easy": "「どうぞ」と 人に ゆずって、自分は しない ことです。",
+      "en": "holding back out of politeness",
+      "kind": "life"
+    },
+    {
+      "id": "warikan",
+      "word": "割り勘",
+      "icon": "💴",
+      "easy": "みんなで 同じ お金を 払う ことです。",
+      "en": "splitting the bill",
+      "kind": "life"
+    },
+    {
+      "id": "nijikai",
+      "word": "二次会",
+      "icon": "🎤",
+      "easy": "飲み会の あとで 行く、もう 1つの 会です。",
+      "en": "after-party (second round)",
+      "kind": "life"
+    },
+    {
+      "id": "osakini",
+      "word": "お先に 失礼します",
+      "icon": "👋",
+      "easy": "ほかの 人より 先に 帰る ときの あいさつです。",
+      "en": "Excuse me for leaving before you",
+      "kind": "life"
+    },
+    {
+      "id": "bucho",
+      "word": "部長",
+      "icon": "👔",
+      "easy": "会社で、上の 人です。チームの 上の 人です。",
+      "en": "department manager",
+      "kind": "work"
+    },
+    {
+      "id": "oshaku",
+      "word": "お酌",
+      "icon": "🍶",
+      "easy": "ほかの 人の グラスに 飲み物を 入れる ことです。",
+      "en": "pouring a drink for someone",
+      "kind": "life"
+    },
+    {
+      "id": "tsugu",
+      "word": "注ぐ",
+      "forms": ["注ぎ"],
+      "icon": "🫗",
+      "easy": "グラスに 飲み物を 入れる ことです。",
+      "en": "to pour",
+      "kind": "life"
+    },
+    {
+      "id": "ryote",
+      "word": "両手",
+      "icon": "🙌",
+      "easy": "右の 手と 左の 手、2つの 手です。",
+      "en": "both hands",
+      "kind": "life"
+    },
+    {
+      "id": "last-order",
+      "word": "ラストオーダー",
+      "icon": "⏰",
+      "easy": "店が 閉まる 前の、最後の 注文です。",
+      "en": "last order",
+      "kind": "life"
+    },
+    {
+      "id": "heiten",
+      "word": "閉店",
+      "icon": "🔒",
+      "easy": "店が 閉まる ことです。",
+      "en": "closing (of a shop)",
+      "kind": "life"
+    },
+    {
+      "id": "denpyo",
+      "word": "伝票",
+      "icon": "🧾",
+      "easy": "食べた 物と 合計の お金が 書いて ある 紙です。",
+      "en": "the bill (check)",
+      "kind": "life"
+    },
+    {
+      "id": "kanji-host",
+      "word": "幹事",
+      "icon": "📋",
+      "easy": "飲み会の 店を 予約して、お金を 集める 人です。",
+      "en": "organizer of a party",
+      "kind": "life"
+    },
+    {
+      "id": "otsukaresama",
+      "word": "お疲れさまでした",
+      "forms": ["お疲れさまです"],
+      "icon": "🙇",
+      "easy": "仕事や 会の 終わりに 言う あいさつです。",
+      "en": "thank you for your hard work (said at the end)",
+      "kind": "work"
+    },
+    {
+      "id": "nippo",
+      "word": "日報",
+      "icon": "📝",
+      "easy": "1日の 仕事の おわりに 書く、短い 報告です。",
+      "en": "daily report",
+      "kind": "work"
+    },
+    {
+      "id": "teiji",
+      "word": "定時",
+      "icon": "🕠",
+      "easy": "会社で、仕事が 終わる 時間です。",
+      "en": "regular closing time (end of the workday)",
+      "kind": "work"
+    },
+    {
+      "id": "ashita",
+      "word": "明日",
+      "icon": "📅",
+      "easy": "今日から 1日 あとです。",
+      "en": "tomorrow",
+      "kind": "life"
+    },
+    {
+      "id": "komaru",
+      "word": "困る",
+      "forms": ["困って", "困った", "困り"],
+      "icon": "😣",
+      "easy": "どう したら いいか 分からない ことです。",
+      "en": "to have trouble / to be stuck",
+      "kind": "work"
+    },
+    {
+      "id": "denwa",
+      "word": "電話",
+      "icon": "☎️",
+      "easy": "遠くの 人と 声で 話す 物です。",
+      "en": "telephone / phone call",
+      "kind": "work"
+    },
+    {
+      "id": "dengon",
+      "word": "伝言",
+      "icon": "📝",
+      "easy": "いない 人に、ほかの 人が 話を 伝える ことです。",
+      "en": "message (left for someone)",
+      "kind": "work"
+    },
+    {
+      "id": "orikaeshi",
+      "word": "折り返し",
+      "forms": ["折り返します", "折り返す"],
+      "icon": "🔁",
+      "easy": "電話を くれた 人に、あとで こちらから 電話する ことです。",
+      "en": "calling back",
+      "kind": "work"
+    },
+    {
+      "id": "kaigichu",
+      "word": "会議中",
+      "icon": "🚪",
+      "easy": "今、会議を して いる ことです。",
+      "en": "in a meeting",
+      "kind": "work"
+    },
+    {
+      "id": "bango",
+      "word": "番号",
+      "icon": "🔢",
+      "easy": "1、2、3の ような 数字の ならびです。",
+      "en": "number",
+      "kind": "life"
+    },
+    {
+      "id": "konbini",
+      "word": "コンビニ",
+      "icon": "🏪",
+      "easy": "朝も 夜も、いつでも 買える 小さい 店です。",
+      "en": "convenience store",
+      "kind": "life"
+    },
+    {
+      "id": "supermarket",
+      "word": "スーパー",
+      "icon": "🛒",
+      "easy": "肉・魚・野菜など、毎日の 食べ物を 安く 買える 店です。",
+      "en": "supermarket",
+      "kind": "life"
+    },
+    {
+      "id": "kago",
+      "word": "かご",
+      "icon": "🧺",
+      "easy": "店で、買う 物を 入れて 運ぶ 入れ物です。",
+      "en": "shopping basket",
+      "kind": "life"
+    },
+    {
+      "id": "zeikomi",
+      "word": "税込",
+      "icon": "🧾",
+      "easy": "税金が 入った 値段です。レジで はらう 値段です。",
+      "en": "tax included",
+      "kind": "life"
+    },
+    {
+      "id": "kaze",
+      "word": "風邪",
+      "icon": "🤧",
+      "easy": "せきが 出たり、熱が 出たり する 病気です。",
+      "en": "a cold",
+      "kind": "life"
+    },
+    {
+      "id": "netsu",
+      "word": "熱",
+      "icon": "🌡️",
+      "easy": "体の 温度が いつもより 高い ことです。",
+      "en": "fever",
+      "kind": "life"
+    },
+    {
+      "id": "drugstore",
+      "word": "ドラッグストア",
+      "icon": "🧴",
+      "easy": "薬や マスクなどを 売る 店です。",
+      "en": "drugstore",
+      "kind": "life"
+    },
+    {
+      "id": "kusuri",
+      "word": "薬",
+      "icon": "💊",
+      "easy": "病気の とき、よく なる ために 飲む 物です。",
+      "en": "medicine",
+      "kind": "life"
+    },
+    {
+      "id": "itai",
+      "word": "痛い",
+      "icon": "🤕",
+      "easy": "けがや 病気で、体が つらい ことです。",
+      "en": "it hurts / painful",
+      "kind": "life"
+    },
+    {
+      "id": "yakuzaishi",
+      "word": "薬剤師",
+      "icon": "🧑‍⚕️",
+      "easy": "薬に ついて よく 知って いる 人です。",
+      "en": "pharmacist",
+      "kind": "life"
+    },
+    {
+      "id": "shokugo",
+      "word": "食後",
+      "icon": "🍚",
+      "easy": "ご飯を 食べた あとです。",
+      "en": "after meals",
+      "kind": "life"
+    },
+    {
+      "id": "jo",
+      "word": "錠",
+      "icon": "💊",
+      "easy": "薬の 数え方です。1錠・2錠と 数えます。",
+      "en": "counter for tablets",
+      "kind": "life"
+    },
+    {
+      "id": "byoin",
+      "word": "病院",
+      "icon": "🏥",
+      "easy": "病気の 人を 医者が 見る 所です。",
+      "en": "hospital / clinic",
+      "kind": "life"
+    },
+    {
+      "id": "kazegusuri",
+      "word": "風邪薬",
+      "icon": "💊",
+      "easy": "風邪の ときに 飲む 薬です。",
+      "en": "cold medicine",
+      "kind": "life"
+    },
+    {
+      "id": "kuyakusho",
+      "word": "区役所",
+      "icon": "🏛️",
+      "easy": "区の 仕事を する 所です。住所の 届け出も ここで します。",
+      "en": "ward office",
+      "kind": "life"
+    },
+    {
+      "id": "madoguchi",
+      "word": "窓口",
+      "icon": "🪟",
+      "easy": "区役所などで、人と 話して 手続きを する 所です。",
+      "en": "service window / counter",
+      "kind": "life"
+    },
+    {
+      "id": "bangofuda",
+      "word": "番号札",
+      "icon": "🎫",
+      "easy": "順番を 待つ ための、番号が 書いて ある 紙です。",
+      "en": "number ticket (for waiting your turn)",
+      "kind": "life"
+    },
+    {
+      "id": "jusho",
+      "word": "住所",
+      "icon": "🏠",
+      "easy": "住んで いる 所です。",
+      "en": "address",
+      "kind": "life"
+    },
+    {
+      "id": "shinseisho",
+      "word": "申請書",
+      "icon": "📝",
+      "easy": "お願いする ことを 書いて 出す 紙です。",
+      "en": "application form",
+      "kind": "life"
+    },
+    {
+      "id": "kokuseki",
+      "word": "国籍",
+      "icon": "🌏",
+      "easy": "その 人の 国です。",
+      "en": "nationality",
+      "kind": "life"
+    },
+    {
+      "id": "tennyu-todoke",
+      "word": "転入届",
+      "icon": "📮",
+      "easy": "引っこして きた ことを、区役所に 知らせる 紙です。",
+      "en": "moving-in notification",
+      "kind": "life"
+    },
+    {
+      "id": "zairyu-card",
+      "word": "在留カード",
+      "icon": "🪪",
+      "easy": "日本に 長く 住む 外国の 人が 持つ カードです。",
+      "en": "residence card",
+      "kind": "life"
+    },
+    {
+      "id": "my-number",
+      "word": "マイナンバー",
+      "icon": "🔢",
+      "easy": "日本に 住む 人に 1つずつ ある、12けたの 番号です。",
+      "en": "My Number (12-digit personal number)",
+      "kind": "life"
+    },
+    {
+      "id": "juminhyo",
+      "word": "住民票",
+      "icon": "📄",
+      "easy": "どこに 住んで いるかを 区役所が 書いた 紙です。",
+      "en": "certificate of residence (juminhyo)",
+      "kind": "life"
+    },
+    {
+      "id": "zeinuki",
+      "word": "税抜",
+      "icon": "🏷️",
+      "easy": "税金が 入って いない 値段です。",
+      "en": "before tax (tax not included)",
+      "kind": "life"
+    },
+    {
+      "id": "tamago",
+      "word": "卵",
+      "icon": "🥚",
+      "easy": "スーパーでは、10こ 入りの パックで 売って います。",
+      "en": "egg",
+      "kind": "life"
+    },
+    {
+      "id": "yugata",
+      "word": "夕方",
+      "icon": "🌇",
+      "easy": "昼の あとで、夜の 前の 時間です。",
+      "en": "early evening",
+      "kind": "life"
+    },
+    {
+      "id": "hangaku",
+      "word": "半額",
+      "icon": "🔖",
+      "easy": "値段の 半分です。500円なら 250円です。",
+      "en": "half price",
+      "kind": "life"
+    },
+    {
+      "id": "waribiki",
+      "word": "割引",
+      "icon": "📉",
+      "easy": "値段を 安く する ことです。「2割引」は 20% 安いです。",
+      "en": "discount",
+      "kind": "life"
+    },
+    {
+      "id": "self-regi",
+      "word": "セルフレジ",
+      "icon": "🖥️",
+      "easy": "自分で 商品の バーコードを 読んで、はらう レジです。",
+      "en": "self-checkout",
+      "kind": "life"
+    },
+    {
+      "id": "point-card",
+      "word": "ポイントカード",
+      "icon": "💳",
+      "easy": "買い物を すると、ポイントが たまる カードです。",
+      "en": "loyalty point card",
+      "kind": "life"
+    },
+    {
+      "id": "sacker",
+      "word": "サッカー台",
+      "icon": "🛍️",
+      "easy": "買った 物を、自分で 袋に 入れる 台です。",
+      "en": "bagging counter",
+      "kind": "life"
+    },
+    {
+      "id": "bento",
+      "word": "お弁当",
+      "icon": "🍱",
+      "easy": "箱に 入った ご飯と おかずです。",
+      "en": "boxed meal",
+      "kind": "life"
+    },
+    {
+      "id": "nedan",
+      "word": "値段",
+      "icon": "🏷️",
+      "easy": "物を 買う ときに はらう お金の 数です。",
+      "en": "price",
+      "kind": "life"
+    },
+    {
+      "id": "reji",
+      "word": "レジ",
+      "icon": "🧾",
+      "easy": "店で お金を はらう 場所です。",
+      "en": "cash register / checkout",
+      "kind": "life"
+    },
+    {
+      "id": "atatameru",
+      "word": "温める",
+      "icon": "♨️",
+      "easy": "食べ物を 熱く する ことです。",
+      "en": "to heat up",
+      "kind": "life"
+    },
+    {
+      "id": "fukuro",
+      "word": "袋",
+      "icon": "🛍️",
+      "easy": "買った 物を 入れて 持つ 物です。",
+      "en": "bag",
+      "kind": "life"
+    },
+    {
+      "id": "genkin",
+      "word": "現金",
+      "icon": "💴",
+      "easy": "紙の お金と コインの ことです。",
+      "en": "cash",
+      "kind": "life"
+    },
+    {
+      "id": "eat-in",
+      "word": "イートイン",
+      "icon": "🪑",
+      "easy": "店の 中で 座って 食べる 席です。",
+      "en": "eat-in corner",
+      "kind": "life"
+    },
+    {
+      "id": "yakitori",
+      "word": "やきとり",
+      "icon": "🍢",
+      "easy": "とり肉を くしに さして 焼いた 料理です。",
+      "en": "grilled chicken skewers",
+      "kind": "life"
+    },
+    {
+      "id": "onigiri",
+      "word": "おにぎり",
+      "icon": "🍙",
+      "easy": "ごはんを 三角や まるの 形に した 食べ物です。",
+      "en": "rice ball",
+      "kind": "life"
+    },
+    {
+      "id": "deguchi",
+      "word": "出口",
+      "icon": "🚪",
+      "easy": "外に 出る ところです。",
+      "en": "exit",
+      "kind": "life"
+    },
+    {
+      "id": "kippu",
+      "word": "きっぷ",
+      "icon": "🎫",
+      "easy": "電車に 乗る ための 紙の 券です。",
+      "en": "(train) ticket",
+      "kind": "life"
+    },
+    {
+      "id": "shuden",
+      "word": "終電",
+      "icon": "🌙",
+      "easy": "夜 いちばん 最後の 電車です。",
+      "en": "last train (of the day)",
+      "kind": "life"
+    },
+    {
+      "id": "saishu",
+      "word": "最終",
+      "icon": "🔚",
+      "easy": "いちばん 最後です。電光掲示板では、最後の 電車です。",
+      "en": "last; final (on a station board: the last train)",
+      "kind": "life"
+    },
+    {
+      "id": "ooame",
+      "word": "大雨",
+      "icon": "🌧️",
+      "easy": "雨が とても たくさん 降る ことです。",
+      "en": "heavy rain",
+      "kind": "life"
+    },
+    {
+      "id": "kasa",
+      "word": "傘",
+      "icon": "☂️",
+      "easy": "雨の とき、さして 使う 物です。",
+      "en": "umbrella",
+      "kind": "life"
+    },
+    {
+      "id": "chien",
+      "word": "遅延",
+      "icon": "⏰",
+      "easy": "電車が おくれる ことです。",
+      "en": "delay (of a train)",
+      "kind": "life"
+    },
+    {
+      "id": "chien-shomeisho",
+      "word": "遅延証明書",
+      "icon": "🧾",
+      "easy": "電車が おくれた ことが 分かる 紙や ページです。",
+      "en": "delay certificate (shows the train was late)",
+      "kind": "life"
+    },
+    {
+      "id": "ikisaki",
+      "word": "行き先",
+      "icon": "🏁",
+      "easy": "電車が 最後に 着く 駅です。",
+      "en": "destination (where the train ends)",
+      "kind": "life"
+    },
+    {
+      "id": "kakekomi",
+      "word": "駆け込み乗車",
+      "icon": "🏃",
+      "easy": "閉まる ドアに、走って 乗る ことです。危ないです。",
+      "en": "rushing onto a train as the doors close",
+      "kind": "life"
+    },
+    {
+      "id": "karaage",
+      "word": "からあげ",
+      "icon": "🍗",
+      "easy": "とり肉を 油で あげた 料理です。",
+      "en": "Japanese fried chicken",
+      "kind": "life"
+    },
+    {
+      "id": "edamame",
+      "word": "えだまめ",
+      "icon": "🫛",
+      "easy": "みどりの 豆です。塩で ゆでて 食べます。",
+      "en": "boiled green soybeans",
+      "kind": "life"
+    },
+    {
+      "id": "eigyochu",
+      "word": "営業中",
+      "icon": "🚪",
+      "easy": "今、店に 入る ことが できます。",
+      "en": "open (for business)",
+      "kind": "life"
+    },
+    {
+      "id": "zashiki",
+      "word": "座敷",
+      "forms": ["お座敷"],
+      "icon": "🍶",
+      "easy": "たたみの 部屋です。くつを ぬいで 上がります。",
+      "en": "a tatami room (in a restaurant) where you sit on the floor",
+      "kind": "life"
+    },
+    {
+      "id": "getabako",
+      "word": "げた箱",
+      "icon": "👞",
+      "easy": "くつを 入れる たなです。",
+      "en": "shoe cupboard",
+      "kind": "life"
+    },
+    {
+      "id": "fuda",
+      "word": "札",
+      "icon": "🔢",
+      "easy": "番号が 書いて ある 小さい 板です。",
+      "en": "a small tag with a number (for a shoe cupboard, it is also the key)",
+      "kind": "life"
+    },
+    {
+      "id": "zabuton",
+      "word": "座布団",
+      "icon": "🟥",
+      "easy": "床に 座る ときに しく、四角い クッションです。",
+      "en": "floor cushion (zabuton)",
+      "kind": "life"
+    },
+    {
+      "id": "seiza",
+      "word": "正座",
+      "icon": "🧎",
+      "easy": "ひざを まげて、足の 上に 座る 座り方です。",
+      "en": "seiza (formal kneeling posture)",
+      "kind": "life"
+    },
+    {
+      "id": "kuzusu",
+      "word": "足を くずして",
+      "forms": ["足を くずす", "足を くずします"],
+      "icon": "🦵",
+      "easy": "正座を やめて、楽に 座る ことです。",
+      "en": "to sit comfortably (stop sitting in seiza)",
+      "kind": "life"
     }
   ]
 }

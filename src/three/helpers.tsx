@@ -222,7 +222,7 @@ export function Companion() {
   );
 }
 
-export type LightPreset = "day" | "room" | "underground" | "train";
+export type LightPreset = "day" | "room" | "underground" | "train" | "night" | "rain";
 
 /** 光の決まり。polyfork の色は強い色調補正なしで作られているので、補正をかけずに明るさで合わせる。 */
 /**
@@ -262,6 +262,24 @@ export function Lights({ preset }: { preset: LightPreset }) {
           <hemisphereLight args={["#ffffff", "#a8aebb", 2.1]} />
           <directionalLight position={[0, 6, 2]} intensity={1.3} />
           <ambientLight intensity={0.65} />
+        </>
+      );
+    case "night":
+      // 夜の 駅と 電車（帰りの 電車）。黒く しない（パステルの 色合い）。少し 落として、あたたかい 色に する
+      return (
+        <>
+          <hemisphereLight args={["#ffe9cc", "#6f7890", 1.6]} />
+          <directionalLight position={[2, 8, 4]} intensity={0.95} color="#ffe2b8" />
+          <ambientLight intensity={0.45} color="#c8cff0" />
+        </>
+      );
+    case "rain":
+      // 雨の 朝の 外。空が くもって 光が やわらかい（かげを 浅く）。黒く しない（パステルの 色合い）
+      return (
+        <>
+          <hemisphereLight args={["#e3ebf3", "#9aa4b0", 2.2]} />
+          <directionalLight position={[6, 14, 8]} intensity={1.1} color="#eef3fa" />
+          <ambientLight intensity={0.6} color="#dfe6ee" />
         </>
       );
   }

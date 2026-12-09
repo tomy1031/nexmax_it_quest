@@ -11,9 +11,11 @@ import { IconBulb, IconCheck, IconClose, IconMenu } from "@/ui/icons";
 import { Menu } from "@/ui/hud/Menu";
 import { LineMark } from "@/ui/LineMark";
 import { Panels } from "@/ui/hud/Panels";
+import { SamplePick } from "@/ui/hud/SamplePick";
 import { MemoBox } from "@/ui/hud/MemoPanel";
 import { Dialogue } from "@/ui/hud/Dialogue";
 import { TipCard } from "@/ui/hud/TipCard";
+import { WhyCard } from "@/ui/hud/WhyCard";
 import { WordCard } from "@/ui/hud/WordCard";
 import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
@@ -31,7 +33,7 @@ export function Hud() {
   const line = usePlay((s) => s.line);
   const verdict = usePlay((s) => s.verdict);
   const dream = usePlay((s) => s.dream);
-  const wordCard = usePlay((s) => s.wordCard);
+  const wordCard = usePlay((s) => Boolean(s.wordCard || s.why));
 
   // スペース・エンターで「つぎへ」（ことばの カードが 開いて いる 間は 進めない）
   useEffect(() => {
@@ -62,6 +64,7 @@ export function Hud() {
         className="btn btn-ghost pointer-events-auto absolute top-3 right-3 z-[25] px-3"
         onClick={() => setMenu(true)}
         data-testid="hud-menu"
+        data-cheer-target
       >
         <IconMenu className="h-5 w-5" />
         <RubyText text={t("hud.menu")} />
@@ -71,6 +74,7 @@ export function Hud() {
       <ChapterBanner />
       <Dialogue />
       <EmoteButton />
+      <SamplePick />
       <Choice />
       <Verdict />
       <Dream />
@@ -83,18 +87,27 @@ export function Hud() {
       <WordHelp />
       {/* ことばの カードは、メニュー・パネル・豆知識の 上にも 出す */}
       <WordCard />
+      <WhyCard />
     </div>
   );
 }
 
 /**
- * おじぎの ボタン（企画メモ「お辞儀のエモートボタンクリック」）。台本が「おじぎ」を 待っている ときに出る。
+ * おじぎ・手を あげるの ボタン（企画メモ「お辞儀のエモートボタンクリック」）。台本が その 動きを 待っている ときに出る。
  * 押すと 自分が おじぎを して、おわったら 台本へ 合図を 出す。
  */
 function EmoteButton() {
-  const waiting = usePlay((s) => s.waitingFor === "emote:bow" && !s.line && !s.panel);
+  const kind = usePlay((s) =>
+    s.line || s.panel
+      ? null
+      : s.waitingFor === "emote:bow"
+        ? "bow"
+        : s.waitingFor === "emote:raise"
+          ? "raise"
+          : null,
+  );
   const [busy, setBusy] = useState(false);
-  if (!waiting) return null;
+  if (!kind) return null;
   return (
     <div className="pointer-events-auto absolute bottom-6 left-1/2 -translate-x-1/2">
       <button
@@ -103,15 +116,16 @@ function EmoteButton() {
         disabled={busy}
         onClick={() => {
           setBusy(true);
-          player.emote = { kind: "bow", until: performance.now() + 1400 };
+          player.emote = { kind, until: performance.now() + 1400 };
           window.setTimeout(() => {
             setBusy(false);
-            questEvents.emit("emote:bow");
+            questEvents.emit(`emote:${kind}`);
           }, 1300);
         }}
-        data-testid="emote-bow"
+        data-testid={`emote-${kind}`}
       >
-        🙇 <RubyText text={t("emote.bow")} />
+        {kind === "bow" ? "🙇" : "✋"}{" "}
+        <RubyText text={t(kind === "bow" ? "emote.bow" : "emote.raise")} />
       </button>
     </div>
   );

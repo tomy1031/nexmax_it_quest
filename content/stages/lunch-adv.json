@@ -1,0 +1,389 @@
+{
+  "id": "lunch-adv",
+  "title": "日本の 生活：ランチ（上級）",
+  "subtitle": "字だけの メニューを 読んで、見本なしで 注文します。",
+  "day": "04-03",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "店に 入る"
+    },
+    {
+      "no": 2,
+      "title": "注文する"
+    },
+    {
+      "no": 3,
+      "title": "食べながら 話す"
+    },
+    {
+      "no": 4,
+      "title": "会計"
+    }
+  ],
+  "words": [
+    {
+      "word": "売り切れ",
+      "en": "sold out"
+    },
+    {
+      "word": "日替わり",
+      "en": "daily special"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-enter",
+      "chapter": 1,
+      "title": "店に 入る",
+      "scene": "restaurant",
+      "spawn": "door",
+      "words": ["higawari", "urikire"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日も さくら食堂に 来ました。"
+        },
+        {
+          "t": "objective",
+          "text": "店員さんに 話しかけよう",
+          "target": "waiter",
+          "arrow": true,
+          "hints": ["エプロンの 店員さんを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:waiter"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "waiter"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "いらっしゃいませ。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-enter"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "2名さまですね。こちらの 席へ どうぞ。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "席に 座ろう",
+          "target": "my-seat",
+          "arrow": true,
+          "hints": ["光って いる 席を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-seat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        }
+      ]
+    },
+    {
+      "id": "s02-order",
+      "chapter": 2,
+      "title": "注文する",
+      "scene": "restaurant",
+      "spawn": "my-seat-stand",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "今日の 日替わりは、さばの みそ煮定食です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日の メニューは、字だけですね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "読んで、食べたい 料理を 選びましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "テーブルの メニューを 見よう",
+          "target": "menu",
+          "arrow": true,
+          "hints": ["テーブルの 上の メニューを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:menu"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "food-menu",
+          "mode": "advanced"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%food%ですか。いいですね。"
+        },
+        {
+          "t": "objective",
+          "text": "手を あげて、店員さんを 呼ぼう",
+          "hints": ["下の「手を あげる」の ボタンを 押しましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "emote:raise"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-call"
+        },
+        {
+          "t": "fx",
+          "id": "waiter-come"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-adv-order"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "すみません。%food%は 売り切れです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「売り切れ」は、もう 無いと いう 意味です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ざんねんですね。ほかの 料理を 選びましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "food-menu",
+          "mode": "advanced-again"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-adv-change"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "%food%ですね。少し お待ちください。"
+        }
+      ]
+    },
+    {
+      "id": "s03-eat",
+      "chapter": 3,
+      "title": "食べながら 話す",
+      "scene": "restaurant",
+      "spawn": "my-seat-stand",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "waiter-come"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "お待たせしました。%food%です。"
+        },
+        {
+          "t": "panel",
+          "id": "food-serve"
+        },
+        {
+          "t": "wait",
+          "event": "food:eat",
+          "else": {
+            "food:change": [
+              {
+                "t": "say",
+                "who": "hendy",
+                "text": "%food%は、わたしが 食べますよ。"
+              },
+              {
+                "t": "tip",
+                "id": "kaerarenai"
+              },
+              {
+                "t": "say",
+                "who": "hendy",
+                "text": "ほかの 料理も、たのみましょう。"
+              },
+              {
+                "t": "panel",
+                "id": "food-menu",
+                "mode": "advanced-again"
+              },
+              {
+                "t": "panel",
+                "id": "talk",
+                "mode": "lunch-adv-change"
+              },
+              {
+                "t": "say",
+                "who": "waiter",
+                "text": "%food%ですね。少し お待ちください。"
+              },
+              {
+                "t": "say",
+                "who": "waiter",
+                "text": "お待たせしました。%food%です。"
+              },
+              {
+                "t": "panel",
+                "id": "food-serve"
+              }
+            ]
+          }
+        },
+        {
+          "t": "fx",
+          "id": "food-on-table"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%senpai%"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-adv-eat"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "カンボジアの 料理も、食べて みたいです。"
+        }
+      ]
+    },
+    {
+      "id": "s04-pay",
+      "chapter": 4,
+      "title": "会計",
+      "scene": "restaurant",
+      "spawn": "my-seat-stand",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch-thanks"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat-stand"
+        },
+        {
+          "t": "objective",
+          "text": "レジへ 行こう",
+          "target": "register",
+          "arrow": true,
+          "hints": ["出口の 近くの レジを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:register"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ありがとうございました。また どうぞ。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "字だけの メニューで、注文できましたね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "%food%が、食べ物ずかんに 入りました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "food-book"
+        }
+      ]
+    }
+  ]
+}

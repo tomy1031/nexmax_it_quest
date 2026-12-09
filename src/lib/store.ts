@@ -1,4 +1,13 @@
 import { create } from "zustand";
+import { currentPlace } from "@/lib/word-places";
+import {
+  dateKey,
+  daysBetween,
+  nextDaily,
+  type DailyRecord,
+  type RetryRecord,
+  type WeeklyRecord,
+} from "@/lib/word-quiz";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 /**
@@ -229,14 +238,29 @@ export interface WrapReport {
  * 押して 調べた ことばが 自動で 入る。ヒントを 見ても 点は 引かない（数えるだけ）。
  */
 export interface WordNote {
-  /** 見た 助けの、いちばん 深い 段（1 読み方・2 絵・3 やさしい 日本語・4 英語）。 */
+  /**
+   * つまずきの 目安（先生の 画面の「つまずいた 言葉」に 使う。DB の 形は 前と 同じ）。
+   * 0 予告で 見ただけ・1 カードを 開いた・4「知らない」を 押した。
+   */
   level: number;
+  /** 自分で 押した 印（true 知って いる・false 知らない）。押して いなければ 無し。 */
+  know?: boolean;
   /** 押した 回数。 */
   taps: number;
   /** ことば チェックで 正解した（★）。 */
   ok?: boolean;
+  /**
+   * はじめて ★が 付いた 時（ISO。2026-12-08 に 足した）。ことばノートの「今週 おぼえた ことば」に 使う。
+   * 前の 保存の ★には 無い（いつ 付いたか 分からないので、今週には 入れない）。
+   */
+  okAt?: string;
   /** さいごに 見た 時（ISO）。 */
   at: string;
+  /**
+   * はじめて 出会った 場所（src/lib/word-places.ts の PlaceId。2026-12-08 に 足した）。
+   * 前の 保存には 無い。無い ときは 台本から 決める（placeOfWord）。
+   */
+  place?: string;
 }
 
 interface PersistedState {
@@ -256,6 +280,23 @@ interface PersistedState {
   words: Record<string, WordNote>;
   /** 章の おわりの 報告（content/reports.json の id → 合格した 文）。「最初から」でも 消さない。 */
   wrapReports: Record<string, WrapReport>;
+  /** 食べ物ずかん（たのんだ 料理。content/foods.json の id）。「最初から」でも 消さない。 */
+  foods: string[];
+  /** 今日の ことば 5問の 記録（さいごに 終えた 日・つづけた 日数）。 */
+  daily?: DailyRecord;
+  /** 1週間に 1回の 大きい テストの 記録（D4）。 */
+  weekly?: WeeklyRecord;
+  /** 大きい テストで まちがえた ことば（次の 日の 5問に 先に 入る）。 */
+  retry?: RetryRecord;
+  /** 食べ物ずかんで「調べる」を 終えた 料理の id。 */
+  foodNotes: string[];
+  /** 見つけた「日本の なぜ？」（content/whys.json の id）。「最初から」でも 消さない。 */
+  whys: string[];
+  /**
+   * もう 出した 区切りの カード（src/lib/cheer.ts の「star:10」「why:all」など）。2回 出さない。
+   * 無くて よい 項目（古い 保存でも 壊れない）。
+   */
+  cheered?: string[];
 }
 
 interface GameState extends PersistedState {
@@ -279,12 +320,22 @@ interface GameState extends PersistedState {
   setPassStart: (date: string) => void;
   /** ことばを 押して 調べた（level は 見た 段）。ことばノートに 入る。 */
   meetWord: (id: string, level: number) => void;
-  /** 助けの 次の 段を 見た（いちばん 深い 段だけ 上げる。押した 回数は 増やさない）。 */
-  seeWordLevel: (id: string, level: number) => void;
+  /** 料理を たのんだ（食べ物ずかんに 入る）。 */
+  eatFood: (id: string) => void;
+  noteFood: (id: string) => void;
+  findWhy: (id: string) => void;
+  /** 今日の ことば 5問を 終えた。 */
+  finishDaily: () => void;
+  /** 大きい テストを 終えた（まちがえた ことばは、次の 日の 5問に 入る）。 */
+  finishWeekly: (ok: number, total: number, missed: string[]) => void;
+  /** カードの「知って いる」「知らない」を 押した（押した 回数は 増やさない）。 */
+  markWord: (id: string, know: boolean) => void;
   /** ことば チェックで 正解した（★を 付ける）。 */
   passWord: (id: string) => void;
   /** 予告で 見た・チェックで 出た ことばを、ことばノートに 入れる（押した 回数は 増やさない）。 */
   noteWord: (id: string) => void;
+  /** 区切りの カードを 出した（2回 出さない）。 */
+  markCheered: (key: string) => void;
 }
 
 export const useGame = create<GameState>()(
@@ -300,6 +351,32 @@ export const useGame = create<GameState>()(
       reportText: "",
       words: {},
       wrapReports: {},
+      foods: [],
+      foodNotes: [],
+      whys: [],
+      findWhy: (id) => set((s) => (s.whys.includes(id) ? s : { whys: [...s.whys, id] })),
+      finishDaily: () =>
+        set((s) => {
+          const today = dateKey();
+          return {
+            daily: nextDaily(s.daily, today),
+            // 大きい テストの 7日は、はじめて 今日の 5問を 終えた 日から 数える
+            weekly: s.weekly ?? { since: today },
+            // まちがえた ことばは、テストの 次の 日の 5問に 入ったので 消す
+            retry: s.retry && daysBetween(s.retry.from, today) >= 1 ? undefined : s.retry,
+          };
+        }),
+      finishWeekly: (ok, total, missed) =>
+        set(() => {
+          const today = dateKey();
+          return {
+            weekly: { since: today, ok, total },
+            retry: missed.length > 0 ? { from: today, ids: [...new Set(missed)] } : undefined,
+          };
+        }),
+      noteFood: (id) =>
+        set((s) => (s.foodNotes.includes(id) ? s : { foodNotes: [...s.foodNotes, id] })),
+      eatFood: (id) => set((s) => (s.foods.includes(id) ? s : { foods: [...s.foods, id] })),
       meetWord: (id, level) =>
         set((s) => {
           const old = s.words[id];
@@ -308,6 +385,7 @@ export const useGame = create<GameState>()(
               ...s.words,
               [id]: {
                 ...old,
+                ...(old ? {} : { place: currentPlace() }),
                 level: Math.max(old?.level ?? 0, level),
                 taps: (old?.taps ?? 0) + 1,
                 at: new Date().toISOString(),
@@ -315,7 +393,7 @@ export const useGame = create<GameState>()(
             },
           };
         }),
-      seeWordLevel: (id, level) =>
+      markWord: (id, know) =>
         set((s) => {
           const old = s.words[id];
           return {
@@ -323,8 +401,10 @@ export const useGame = create<GameState>()(
               ...s.words,
               [id]: {
                 ...old,
-                level: Math.max(old?.level ?? 0, level),
+                ...(old ? {} : { place: currentPlace() }),
+                level: know ? (old?.level ?? 1) : 4,
                 taps: old?.taps ?? 0,
+                know,
                 at: new Date().toISOString(),
               },
             },
@@ -334,7 +414,12 @@ export const useGame = create<GameState>()(
         set((s) =>
           s.words[id]
             ? s
-            : { words: { ...s.words, [id]: { level: 0, taps: 0, at: new Date().toISOString() } } },
+            : {
+                words: {
+                  ...s.words,
+                  [id]: { level: 0, taps: 0, at: new Date().toISOString(), place: currentPlace() },
+                },
+              },
         ),
       passWord: (id) =>
         set((s) => {
@@ -346,11 +431,20 @@ export const useGame = create<GameState>()(
                 level: old?.level ?? 0,
                 taps: old?.taps ?? 0,
                 at: old?.at ?? new Date().toISOString(),
+                ...(old?.place ? { place: old.place } : {}),
                 ok: true,
+                // はじめて ★が 付いた 時（もう ★が ある ときは 前の 時の まま）
+                ...(old?.ok
+                  ? old.okAt
+                    ? { okAt: old.okAt }
+                    : {}
+                  : { okAt: new Date().toISOString() }),
               },
             },
           };
         }),
+      markCheered: (key) =>
+        set((s) => (s.cheered?.includes(key) ? s : { cheered: [...(s.cheered ?? []), key] })),
       setPassStart: (date) => set({ passStart: date }),
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
       setAvatar: (a) => set((s) => ({ avatar: { ...s.avatar, ...a } })),
@@ -411,6 +505,9 @@ export const useGame = create<GameState>()(
         if (version < 3 && s?.avatar) s.avatar = { ...DEFAULT_AVATAR, ...s.avatar };
         // 版3 → 4: ことばノートが 増えた
         if (s && !s.words) s.words = {};
+        if (s && !s.foods) s.foods = [];
+        if (s && !s.foodNotes) s.foodNotes = [];
+        if (s && !s.whys) s.whys = [];
         // 版4 → 5: 章の おわりの 報告が 増えた
         if (s && !s.wrapReports) s.wrapReports = {};
         return s;
@@ -426,7 +523,14 @@ export const useGame = create<GameState>()(
         reportText: s.reportText,
         passStart: s.passStart,
         words: s.words,
+        foods: s.foods,
+        foodNotes: s.foodNotes,
+        whys: s.whys,
+        daily: s.daily,
+        weekly: s.weekly,
+        retry: s.retry,
         wrapReports: s.wrapReports,
+        cheered: s.cheered,
       }),
     },
   ),

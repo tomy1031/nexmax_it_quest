@@ -356,6 +356,8 @@ export class StageRunner {
         }
       }
       case "panel": {
+        // 見本なしの 会話を えらんだ 人だけの 場面など（変数が 無ければ 出さない）
+        if (beat.ifVar && !usePlay.getState().vars[beat.ifVar]) return;
         usePlay.setState({ panel: { id: beat.id, mode: beat.mode } });
         await this.waitFor("panel");
         this.check();
@@ -384,6 +386,9 @@ export class StageRunner {
         return;
       case "give":
         useGame.getState().give(beat.item);
+        return;
+      case "eat":
+        for (const id of beat.foods) useGame.getState().eatFood(id);
         return;
       case "flag":
         return;

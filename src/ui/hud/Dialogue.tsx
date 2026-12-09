@@ -39,6 +39,8 @@ export function Dialogue() {
   const canSpeak = useCanSpeak();
   const [spokenText, setSpokenText] = useState("");
   const nickname = useGame((s) => s.profile.nickname);
+  // 台本の 変数（メニューで 決めた 料理の %food% など）
+  const vars = usePlay((s) => s.vars);
   const name = useGame((s) => s.profile.name);
   const teacher = useAppSettings((s) => s.teacherName);
   // 新しい セリフが 来たら 今の セリフに 戻す
@@ -46,7 +48,7 @@ export function Dialogue() {
     useDialogueBack.getState().reset();
   }, [current]);
   const line = current ? (shownLine(log, back) ?? current) : null;
-  const text0 = line ? fill(line.text, { nickname, name, teacher }) : "";
+  const text0 = line ? fill(line.text, { ...vars, nickname, name, teacher }) : "";
   // 見せる セリフが 変わったら 声を 止める。閉じる ときも 止める
   useEffect(() => {
     stopSpeak();
@@ -54,7 +56,7 @@ export function Dialogue() {
   useEffect(() => () => stopSpeak(), []);
   if (!line) return null;
   const earlier = back > 0;
-  const text = fill(line.text, { nickname, name, teacher });
+  const text = fill(line.text, { ...vars, nickname, name, teacher });
   const speaking = spokenText === text;
   // 撮った顔写真はキャラのセリフに出さない（tomy さん 2026-12-04）
   const face =

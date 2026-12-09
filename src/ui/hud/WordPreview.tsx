@@ -2,12 +2,13 @@ import { t } from "@/lib/t";
 import { wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
+import { WordPicture } from "@/ui/hud/WordCard";
 
 const BASE = import.meta.env.BASE_URL;
 
 /**
  * 場面の 始めの「この 場面の ことば」（docs/design/04_ことばと読む補助.md §5）。
- * 絵と ことばだけを 見せる。英語・やさしい 日本語は、カードを 押すと 出る ことばの 助け（WordCard）で 見る。
+ * 絵と ことばだけを 見せる（3〜5こ）。意味は、カードを 押すと 出る ことばの カード（WordCard）で 見る。
  */
 export function WordPreview() {
   const ids = usePlay((s) => s.wordPreview);
@@ -39,9 +40,7 @@ export function WordPreview() {
               onClick={() => playActions.openWord(w.id)}
               data-testid={`word-preview-card-${w.id}`}
             >
-              <span className="text-6xl" aria-hidden>
-                {w.icon}
-              </span>
+              <WordPicture word={w} size="md" />
               <span className="text-center text-3xl leading-loose font-extrabold">
                 <RubyText text={w.word} />
               </span>

@@ -3,6 +3,21 @@ import { useSearch } from "wouter";
 import stage1Json from "@content/stages/stage1.json";
 import stage2Json from "@content/stages/stage2.json";
 import stage3Json from "@content/stages/stage3.json";
+import lunchJson from "@content/stages/lunch.json";
+import lunch2Json from "@content/stages/lunch2.json";
+import nomikaiJson from "@content/stages/nomikai.json";
+import nomikaiAdvJson from "@content/stages/nomikai-adv.json";
+import konbiniJson from "@content/stages/konbini.json";
+import supermarketJson from "@content/stages/supermarket.json";
+import kusuriJson from "@content/stages/kusuri.json";
+import yakushoJson from "@content/stages/yakusho.json";
+import kaerimichiJson from "@content/stages/kaerimichi.json";
+import ameJson from "@content/stages/ame.json";
+import lunchAdvJson from "@content/stages/lunch-adv.json";
+import shogaiJson from "@content/stages/shogai.json";
+import nippoJson from "@content/stages/nippo.json";
+import reviewJson from "@content/stages/review.json";
+import denwaJson from "@content/stages/denwa.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -22,6 +37,21 @@ const STAGES: Record<string, StageFile> = {
   stage1: stage1Json as StageFile,
   stage2: stage2Json as StageFile,
   stage3: stage3Json as StageFile,
+  lunch: lunchJson as StageFile,
+  lunch2: lunch2Json as StageFile,
+  "lunch-adv": lunchAdvJson as StageFile,
+  nomikai: nomikaiJson as StageFile,
+  "nomikai-adv": nomikaiAdvJson as StageFile,
+  konbini: konbiniJson as StageFile,
+  supermarket: supermarketJson as StageFile,
+  kusuri: kusuriJson as StageFile,
+  yakusho: yakushoJson as StageFile,
+  kaerimichi: kaerimichiJson as StageFile,
+  ame: ameJson as StageFile,
+  shogai: shogaiJson as StageFile,
+  nippo: nippoJson as StageFile,
+  review: reviewJson as StageFile,
+  denwa: denwaJson as StageFile,
 };
 
 function webglOk(): boolean {

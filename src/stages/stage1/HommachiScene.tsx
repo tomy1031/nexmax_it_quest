@@ -9,8 +9,10 @@ import {
   TrainExterior,
 } from "@/factory/station-parts";
 import { LINE } from "@/factory/signs";
+import { t } from "@/lib/t";
 import { Prop } from "@/factory/props";
 import { Interactable } from "@/three/Interactable";
+import { WordSpot } from "@/three/WordSpot";
 import { Crowd, Walkers } from "@/three/Crowd";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 
@@ -19,8 +21,10 @@ const PLACES = placesJson as PlacesFile;
 /**
  * 本町（御堂筋線のホーム）。中央線へののりかえ口・四つ橋線へののりかえ口・出口の3つから、看板を見て選ぶ
  * （ここは矢印もヒントも少なめの「本番」。Fable 5.2 のレビュー）。
+ * night（帰りの 電車）は、中央線の ホームに 着いて、御堂筋線へ のりかえる。看板は 御堂筋線・四つ橋線・出口。
+ * 人を 少なく し、あかりを 夜に する。合図の 名前は stairs-M・stairs-Y・exit。
  */
-export function HommachiScene() {
+export function HommachiScene({ night = false }: { night?: boolean }) {
   useSceneLayout({
     anchors: { "train-door": { pos: [2.4, 0, 4], yaw: Math.PI } },
     walk: [{ minX: -3.5, maxX: 3.5, minZ: -19, maxZ: 19 }],
@@ -31,9 +35,11 @@ export function HommachiScene() {
     showPlayer: true,
   });
 
-  const [signC, signY, exit] = ["stairs-C", "stairs-Y", "exit"].map((id) =>
+  // 左の のりかえ口: 朝は 中央線（stairs-C）、夜は 御堂筋線（stairs-M）
+  const [signC, signY, exit] = [night ? "stairs-M" : "stairs-C", "stairs-Y", "exit"].map((id) =>
     PLACES.transfer.find((s) => s.id === id)!,
   );
+  const lineId = night ? "C" : "M";
   const geo = useMemo(
     () =>
       merge([
@@ -47,13 +53,13 @@ export function HommachiScene() {
 
   return (
     <>
-      <Lights preset="underground" />
-      <color attach="background" args={["#cfd6df"]} />
+      <Lights preset={night ? "night" : "underground"} />
+      <color attach="background" args={[night ? "#8f98aa" : "#cfd6df"]} />
       <PlatformSlab
         width={8}
         length={44}
         tracks={["right"]}
-        lineColor={LINE.M?.color}
+        lineColor={LINE[lineId]?.color}
         pillars={[-8, 0, 8].flatMap((z) => [
           [-2.55, z] as [number, number],
           [2.55, z] as [number, number],
@@ -66,19 +72,19 @@ export function HommachiScene() {
       <mesh geometry={geo} material={FLAT} />
       <WalkSurface size={[8, 44]} />
       <group position={[5.6, -1.1, 0]}>
-        <TrainExterior lineId="M" cars={3} doorsOpen={0} />
+        <TrainExterior lineId={lineId} cars={3} doorsOpen={0} />
       </group>
       <StationNameBoard
         position={[-3.8, 1.6, -3]}
         rotationY={Math.PI / 2}
         station="hommachi"
-        line="M"
-        prev="shinsaibashi"
-        next="yodoyabashi"
+        line={lineId}
+        prev={night ? "awaza" : "shinsaibashi"}
+        next={night ? "sakaisujihommachi" : "yodoyabashi"}
       />
 
       {signC && (
-        <Interactable id="stairs-C" approach={[-2.2, -14.6]} marker={[-2.2, 1.8, -16]}>
+        <Interactable id={signC.id} approach={[-2.2, -14.6]} marker={[-2.2, 1.8, -16]}>
           <HangingSign
             position={[-2.2, 2.9, -13]}
             width={3.6}
@@ -136,15 +142,42 @@ export function HommachiScene() {
           </mesh>
         </Interactable>
       )}
-      <Crowd
-        people={[
-          { pos: [-1.5, 0, -6], yaw: Math.PI },
-          { pos: [1.2, 0, -9], yaw: Math.PI, casual: true },
-          { pos: [-0.6, 0, 6], yaw: 0 },
-          { pos: [2.6, 0, 9.4], yaw: -Math.PI / 2, casual: true },
-          { pos: [2.2, 0, -4], yaw: Math.PI / 2 },
-        ]}
-      />
+      {/* 夜は、看板の 字（のりかえ）を 押すと ことばの カード（docs/design/08_ランチと飲み会.md §3-6） */}
+      {night && (
+        <>
+          {/* ホームの まん中の「のりかえ」の 案内（向こうの のりかえ口へ）。押せる 看板とは 別に 置く */}
+          <HangingSign
+            position={[0, 2.9, -2]}
+            width={2.6}
+            spec={{
+              lines: ["M", "Y"],
+              text: t("sign.transfer"),
+              en: "Transfer",
+              arrow: "up",
+              tone: "navy",
+            }}
+          />
+          <WordSpot word="norikae" position={[0, 2.9, -1.95]} size={[2.6, 0.5]} />
+        </>
+      )}
+      {night ? (
+        <Crowd
+          people={[
+            { pos: [1.2, 0, -9], yaw: Math.PI, casual: true },
+            { pos: [2.2, 0, -4], yaw: Math.PI / 2, holding: "briefcase" },
+          ]}
+        />
+      ) : (
+        <Crowd
+          people={[
+            { pos: [-1.5, 0, -6], yaw: Math.PI },
+            { pos: [1.2, 0, -9], yaw: Math.PI, casual: true },
+            { pos: [-0.6, 0, 6], yaw: 0 },
+            { pos: [2.6, 0, 9.4], yaw: -Math.PI / 2, casual: true },
+            { pos: [2.2, 0, -4], yaw: Math.PI / 2 },
+          ]}
+        />
+      )}
       <Walkers
         people={[
           { from: [0.6, -14], to: [0.6, 14], speed: 1.0, at: 0.6 },

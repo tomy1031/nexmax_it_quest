@@ -3,9 +3,18 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, FLAT, merge } from "@/factory/kit";
-import { Prop } from "@/factory/props";
-import { drawRuby } from "@/factory/text-canvas";
+import { box, FLAT, merge } from "@/factory/kit";
+import {
+  mergeAt,
+  Projector,
+  rolledScreenGeo,
+  ScreenBank,
+  teaBottleGeo,
+  type ScreenSpec,
+} from "@/factory/office-parts";
+import { Many, Prop, type Place } from "@/factory/props";
+import { LAPTOP_SCREEN } from "@/factory/small-parts";
+import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -26,6 +35,8 @@ import { LEFT_X, RIGHT_X, ROWS, SEATS, TABLE } from "@/stages/stage2/meeting-sea
  * 会議室A（docs/design/03_ステージ2.md §6）。長い テーブル・キャスターの 無い いす 8つ・かべの ホワイトボードと モニター。
  * 席: ホワイトボードに 近い 側に 山本社長（左）と ヘンディさん（右）が 向かい合う。手前に 自分と チームの 人。
  * 山本社長は fx: yamamoto-enter で 戸から 入って くる。話して いる 人は「話す 動き」に なる。
+ * インテリア（docs/design/00_全体設計.md「オフィスの インテリア」）: 天井の プロジェクターと 巻いた スクリーン・
+ * 席ごとの ペットボトルの お茶・ヘンディさんの ノートパソコン（Aoba の 画面の 下書き）・フリップチャートの サイトの 図。
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
@@ -45,6 +56,50 @@ const BLOCKS: Rect[] = [
   TABLE,
   { minX: LEFT_X - 0.25, maxX: LEFT_X + 0.25, minZ: -1.8, maxZ: 1.5 },
   { minX: RIGHT_X - 0.25, maxX: RIGHT_X + 0.25, minZ: -1.8, maxZ: 1.5 },
+  // 右の かべ: お茶の 台と ごみ箱・書類の たな・フリップチャート
+  { minX: 3.1, maxX: 3.7, minZ: -2.8, maxZ: -0.6 },
+  { minX: 3.4, maxX: 3.7, minZ: 1.2, maxZ: 2.2 },
+  { minX: 2.8, maxX: 3.7, minZ: 2.4, maxZ: 3.2 },
+  // 窓ぎわ: 植木の 仕切り・コートかけ
+  { minX: -3.7, maxX: -3.5, minZ: -1.75, maxZ: -0.05 },
+  { minX: -3.7, maxX: -3.25, minZ: 2.4, maxZ: 2.9 },
+];
+
+const HALF = Math.PI / 2;
+/** 会議の テーブル（2.4m × 1.2m）を 2つ ならべて、TABLE の 大きさに 合わせる。 */
+const TABLE_LEN = (TABLE.maxZ - TABLE.minZ) / 2;
+const TABLE_SCALE: [number, number, number] = [TABLE_LEN / 2.4, 1, (TABLE.maxX - TABLE.minX) / 1.2];
+const AT_MUG: Place[] = [
+  { p: [-0.1, 0.73, -1.25], r: 0.5 },
+  { p: [0.1, 0.73, -0.9], r: 2.6 },
+  { p: [-0.1, 0.73, 0.75], r: 1.2 },
+  // お茶の 台の 上
+  { p: [3.66, 0.9, -2.4], r: -HALF },
+  { p: [3.72, 0.9, -2.22], r: 2.0 },
+];
+const AT_ART: Place[] = [
+  { p: [0.6, 0, 3.47], r: Math.PI },
+  { p: [1.5, 0, 3.47], r: Math.PI },
+];
+
+/** 席ごとの ペットボトルの お茶（テーブルの はし、紙の 右）。 */
+const AT_TEA = ROWS.flatMap((z, i) => [
+  { p: [-0.45, 0.73, z + 0.2] as [number, number, number], r: i },
+  { p: [0.45, 0.73, z - 0.2] as [number, number, number], r: -i },
+]);
+/** ヘンディさんの 前の ノートパソコン（画面は ヘンディさんの 方＝+x を 向く）。 */
+const HENDY_LAPTOP: [number, number, number] = [0.34, 0.736, ROWS[0]! + 0.05];
+const LAPTOP_SCREENS: ScreenSpec[] = [
+  {
+    at: HENDY_LAPTOP,
+    yaw: HALF,
+    offset: LAPTOP_SCREEN.offset,
+    tilt: LAPTOP_SCREEN.rotation[0],
+    w: LAPTOP_SCREEN.width,
+    h: LAPTOP_SCREEN.height,
+    kind: "design",
+    seed: 0,
+  },
 ];
 
 function useWaiting(id: string): boolean {
@@ -116,19 +171,20 @@ export function MeetingRoomScene() {
         box(1.1, 0.8, 0.2, "#eef1ec", { pos: [-3.05, 2.6, 3.6] }),
         // 床の じゅうたん
         box(3.4, 0.01, 5.2, "#c8d8c4", { pos: [0, 0.005, -0.2] }),
-        // 長い テーブル
-        block(TABLE.maxX - TABLE.minX, 0.05, TABLE.maxZ - TABLE.minZ, "#c79a6c", {
-          pos: [0, 0.68, (TABLE.minZ + TABLE.maxZ) / 2],
-        }),
-        block(0.16, 0.68, 0.16, "#8c6646", { pos: [0, 0, TABLE.minZ + 0.4] }),
-        block(0.16, 0.68, 0.16, "#8c6646", { pos: [0, 0, TABLE.maxZ - 0.4] }),
-        block(0.08, 0.05, TABLE.maxZ - TABLE.minZ - 0.8, "#8c6646", {
-          pos: [0, 0.3, (TABLE.minZ + TABLE.maxZ) / 2],
-        }),
         // テーブルの 上の 紙
         ...[...ROWS.map((z) => [-0.3, z] as const), ...ROWS.map((z) => [0.3, z] as const)].map(
           ([x, z]) => box(0.24, 0.006, 0.32, "#ffffff", { pos: [x, 0.735, z] }),
         ),
+      ]),
+    [],
+  );
+
+  const extras = useMemo(
+    () =>
+      merge([
+        mergeAt(teaBottleGeo(), AT_TEA),
+        // 白板の 上に 巻いた スクリーン（プロジェクターを 使う ときに 下ろす）
+        mergeAt(rolledScreenGeo(2.6), [{ p: [-0.8, 2.72, -3.42] }]),
       ]),
     [],
   );
@@ -142,7 +198,11 @@ export function MeetingRoomScene() {
       <Lights preset="underground" />
       <color attach="background" args={["#e6f1f5"]} />
       <mesh geometry={geo} material={FLAT} />
+      <mesh geometry={extras} material={FLAT} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
+
+      {/* 天井の プロジェクター（白板の 方を 向く） */}
+      <Projector position={[-0.4, 2.62, -0.4]} ceiling={2.95} />
 
       {/* 窓の 外（春の 空） */}
       <mesh position={[-4.22, 1.65, 0]} rotation={[0, Math.PI / 2, 0]}>
@@ -197,6 +257,38 @@ export function MeetingRoomScene() {
       <Prop url="home/plant" position={[3.6, 0, -3.1]} />
       <Prop url="home/plant" position={[-3.6, 0, -3.1]} scale={0.8} />
       <Prop url="station/wall-clock" position={[3.98, 0, 0.5]} rotationY={-Math.PI / 2} />
+
+      {/* 長い テーブル（会議の テーブルを 2つ ならべる）と、上の スピーカーフォン・マグカップ */}
+      {[TABLE.minZ + TABLE_LEN / 2, TABLE.maxZ - TABLE_LEN / 2].map((z) => (
+        <Prop
+          key={z}
+          url="office/boardroom-table"
+          position={[0, 0, z]}
+          rotationY={HALF}
+          scale={TABLE_SCALE}
+        />
+      ))}
+      <Prop url="office/speakerphone" position={[0, 0.73, -0.15]} />
+      <group position={HENDY_LAPTOP} rotation={[0, HALF, 0]}>
+        <Prop url="home/laptop" position={[0, 0, 0]} />
+      </group>
+      <ScreenBank items={LAPTOP_SCREENS} />
+      <Many url="home/mug" at={AT_MUG} />
+
+      {/* 右の かべ: お茶の 台（コーヒーの 機械）・書類の たな・フリップチャート */}
+      <Prop url="office/tea-counter" position={[3.7, 0, -1.9]} rotationY={-HALF} />
+      <Prop url="office/coffee-machine" position={[3.72, 0.9, -1.4]} rotationY={-HALF} />
+      <Prop url="office/bin" position={[3.55, 0, -0.85]} />
+      <Prop url="office/cupboard" position={[3.77, 0, 1.7]} rotationY={-HALF} />
+      <group position={[3.25, 0, 2.85]} rotation={[0, -2.4, 0]}>
+        <Prop url="office/flipchart" position={[0, 0, 0]} />
+        <FlipchartSketch />
+      </group>
+
+      {/* 窓ぎわの 植木の 仕切りと、戸の 横の コートかけ・かべの 絵 */}
+      <Prop url="office/planter-divider" position={[-3.78, 0, -0.9]} rotationY={HALF} />
+      <Prop url="office/coat-rack" position={[-3.5, 0, 2.65]} />
+      <Many url="home/wall-art" at={AT_ART} />
 
       {/* いす（キャスターの 無い いす。入社式と 同じ） */}
       {ROWS.flatMap((z) => [
@@ -351,5 +443,82 @@ function Walker({
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
     </group>
+  );
+}
+
+/**
+ * フリップチャートの 紙に 書いた、採用ページの 下書きの 図（TOP → JOBS・ABOUT → ENTRY）。英語の ページ名だけ。
+ * 紙は うしろへ 少し かたむいて いる（モデルの 紙の 下は 前へ 0.37m・上は 0.23m）。
+ */
+function FlipchartSketch() {
+  return (
+    <CanvasPanel
+      width={0.6}
+      height={0.92}
+      ppm={500}
+      position={[0, 1.13, 0.316]}
+      rotation={[-0.127, 0, 0]}
+      draw={(ctx, w, h) => {
+        ctx.fillStyle = "#fdfdfb";
+        ctx.fillRect(0, 0, w, h);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const pen = (c: string, lw: number) => {
+          ctx.strokeStyle = c;
+          ctx.fillStyle = c;
+          ctx.lineWidth = lw;
+        };
+        const boxAt = (
+          cx: number,
+          cy: number,
+          bw: number,
+          bh: number,
+          label: string,
+          c: string,
+        ) => {
+          pen(c, w * 0.012);
+          ctx.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh);
+          ctx.font = `800 ${h * 0.045}px ${FONT_FAMILY}`;
+          ctx.textAlign = "center";
+          ctx.fillText(label, cx, cy + h * 0.016);
+        };
+        const arrow = (x1: number, y1: number, x2: number, y2: number) => {
+          pen("#555b66", w * 0.01);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          const a = Math.atan2(y2 - y1, x2 - x1);
+          ctx.lineTo(x2 - Math.cos(a - 0.5) * w * 0.04, y2 - Math.sin(a - 0.5) * w * 0.04);
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - Math.cos(a + 0.5) * w * 0.04, y2 - Math.sin(a + 0.5) * w * 0.04);
+          ctx.stroke();
+        };
+        pen("#2f8a5f", 1);
+        ctx.font = `900 ${h * 0.06}px ${FONT_FAMILY}`;
+        ctx.textAlign = "center";
+        ctx.fillText("Aoba Recruit", w / 2, h * 0.09);
+        pen("#2f8a5f", w * 0.008);
+        ctx.beginPath();
+        ctx.moveTo(w * 0.2, h * 0.11);
+        ctx.lineTo(w * 0.8, h * 0.11);
+        ctx.stroke();
+        boxAt(w * 0.5, h * 0.24, w * 0.4, h * 0.08, "TOP", "#2b6cb0");
+        boxAt(w * 0.27, h * 0.47, w * 0.36, h * 0.08, "JOBS", "#c0504d");
+        boxAt(w * 0.73, h * 0.47, w * 0.36, h * 0.08, "ABOUT", "#c0504d");
+        boxAt(w * 0.5, h * 0.7, w * 0.44, h * 0.08, "ENTRY", "#2f8a5f");
+        arrow(w * 0.45, h * 0.29, w * 0.3, h * 0.42);
+        arrow(w * 0.55, h * 0.29, w * 0.7, h * 0.42);
+        arrow(w * 0.3, h * 0.52, w * 0.45, h * 0.65);
+        arrow(w * 0.7, h * 0.52, w * 0.55, h * 0.65);
+        // 「?」の メモと 星（まだ 決まって いない 所）
+        pen("#e3a21a", w * 0.01);
+        ctx.font = `900 ${h * 0.07}px ${FONT_FAMILY}`;
+        ctx.fillText("?", w * 0.88, h * 0.72);
+        ctx.fillText("★", w * 0.14, h * 0.25);
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ffe27a";
+        ctx.fillRect(w * 0.62, h * 0.8, w * 0.3, h * 0.14);
+      }}
+    />
   );
 }

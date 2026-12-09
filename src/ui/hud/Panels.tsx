@@ -7,7 +7,7 @@ import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { RouteMapQuiz } from "@/ui/hud/RouteMapQuiz";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { RubyText } from "@/ui/RubyText";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import { ReportPanel } from "@/ui/hud/ReportPanel";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
 import { ListeningPanel } from "@/ui/hud/ListeningPanel";
@@ -17,6 +17,23 @@ import { MeetingPanel } from "@/ui/hud/MeetingPanel";
 import { TesterController } from "@/ui/hud/TesterController";
 import { Certificate } from "@/ui/Certificate";
 import { questEvents } from "@/stages/events";
+import { FoodBook, FoodMenuPanel, FoodServePanel } from "@/ui/hud/FoodMenu";
+import { ResearchPanel } from "@/ui/hud/ResearchPanel";
+import { TicketsPanel } from "@/ui/hud/TicketsPanel";
+import { PullRequestPanel } from "@/ui/hud/PullRequestPanel";
+import { MyPullPanel } from "@/ui/hud/MyPullPanel";
+import { MailPanel } from "@/ui/hud/MailPanel";
+import { IncidentPanel } from "@/ui/hud/IncidentPanel";
+import { YakushoFormPanel } from "@/ui/hud/YakushoFormPanel";
+import { DengonPanel } from "@/ui/hud/DengonPanel";
+
+/**
+ * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
+ * 町の 地図から 入る 道は 別に つなぐ（docs/design/08_ランチと飲み会.md §3-6）。
+ */
+const NEXT_STAGE: Record<string, { stage: string; key: UiKey }> = {
+  nomikai: { stage: "kaerimichi", key: "kaerimichi.next" },
+};
 
 /** 台本が開く画面（NMChat・着がえ・路線図・メモ・連絡・修了証）。閉じると台本が先へ進む。 */
 export function Panels() {
@@ -26,7 +43,8 @@ export function Panels() {
   if (!panel) return <PhoneOverlay />;
   const close = () => playActions.closePanel();
   // 声で 話す 練習は、3D の 相手が 見えるように 下に 出す（画面を 暗くしない）
-  if (panel.id === "talk") return <TalkPanel talkId={panel.mode ?? ""} onDone={close} />;
+  if (panel.id === "talk")
+    return <TalkPanel key={panel.mode} talkId={panel.mode ?? ""} onDone={close} />;
   // リスニングも 3D（話す 人と 大きな 画面）が 上に 見えるように 下に 出す
   if (panel.id === "listening")
     return <ListeningPanel listeningId={panel.mode ?? ""} onDone={close} />;
@@ -34,6 +52,9 @@ export function Panels() {
   if (panel.id === "meeting") return <MeetingPanel meetingId={panel.mode ?? ""} onDone={close} />;
   // テスター業務（ステージ2）は 3D オフィスと 行き来する ので 画面を 暗くしない
   if (panel.id === "tester") return <TesterController onDone={close} />;
+  // 本番の エラー（障害）の 画面も、パソコンを 画面 いっぱいに 出す（docs/design/09 §8）
+  if (panel.id === "incident")
+    return <IncidentPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
       {panel.id === "nmchat" && (
@@ -51,6 +72,45 @@ export function Panels() {
         />
       )}
       {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
+      {panel.id === "food-menu" && (
+        <FoodMenuPanel
+          level={panel.mode?.startsWith("advanced") ? "advanced" : "basic"}
+          again={panel.mode === "advanced-again"}
+          onDone={close}
+        />
+      )}
+      {panel.id === "food-serve" && <FoodServePanel onDone={close} />}
+      {panel.id === "research" && <ResearchPanel siteId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "tickets" && <TicketsPanel boardId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "pullreq" && <PullRequestPanel pullId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "mypull" && (
+        <MyPullPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
+      {panel.id === "mail" && <MailPanel mailId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "form" && <YakushoFormPanel onDone={close} />}
+      {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "food-book" && (
+        <div
+          className="glass-light pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
+          data-testid="food-book-panel"
+        >
+          <h3 className="text-center text-2xl font-extrabold">
+            <RubyText text={t("food.bookTitle")} />
+          </h3>
+          <FoodBook />
+          <button
+            type="button"
+            className="btn btn-primary min-h-14 self-center px-8 text-xl"
+            onClick={() => {
+              close();
+              navigate("/stages");
+            }}
+            data-testid="food-book-done"
+          >
+            <RubyText text={t("food.bookDone")} />
+          </button>
+        </div>
+      )}
       {panel.id === "memo" && (
         <div className="glass pop flex w-full max-w-xl flex-col gap-3 rounded-[28px] p-5">
           <MemoList />
@@ -59,7 +119,7 @@ export function Panels() {
           </button>
         </div>
       )}
-      {panel.id === "report" && <ReportPanel onDone={close} />}
+      {panel.id === "report" && <ReportPanel mode={panel.mode} onDone={close} />}
       {panel.id === "wrap-report" && <WrapReportPanel reportId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "team" && <TeamPanel onDone={close} />}
       {panel.id === "certificate" && (
@@ -69,6 +129,17 @@ export function Panels() {
             close();
             navigate("/stages");
           }}
+          next={
+            NEXT_STAGE[stageId]
+              ? {
+                  key: NEXT_STAGE[stageId].key,
+                  go: () => {
+                    close();
+                    navigate(`/stage/${NEXT_STAGE[stageId]!.stage}`);
+                  },
+                }
+              : undefined
+          }
         />
       )}
     </div>

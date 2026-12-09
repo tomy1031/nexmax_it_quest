@@ -54,7 +54,10 @@ export type SfxId =
   | "dive"
   | "chime"
   | "button"
-  | "card";
+  | "card"
+  | "star"
+  | "found"
+  | "cheer";
 
 export function playSfx(id: SfxId | string): void {
   switch (id) {
@@ -102,6 +105,21 @@ export function playSfx(id: SfxId | string): void {
     case "card":
       tone(523, 0, 0.1, "triangle", 0.07);
       tone(784, 0.08, 0.14, "triangle", 0.07);
+      return;
+    // 「分かった！」の 演出（src/lib/cheer.ts）。どれも 小さく 短い 音
+    case "star":
+      // ★が ことばノートに 入る ときの「ちりん」（正解の 音の あとに 小さく）
+      tone(1568, 0.32, 0.12, "sine", 0.05);
+      tone(2093, 0.4, 0.18, "sine", 0.04);
+      return;
+    case "found":
+      // なぜ？を 見つけた ときの きらきら
+      [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * 0.06, 0.16, "triangle", 0.045));
+      return;
+    case "cheer":
+      // 区切りの カード（やさしい 和音を 3つ）
+      [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.3, "triangle", 0.06));
+      tone(1047, 0.3, 0.4, "sine", 0.05);
       return;
     case "dive": {
       const a = ac();

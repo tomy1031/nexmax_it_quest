@@ -7,6 +7,7 @@ import { buildOptions } from "@/lib/word-check";
 import { WORDS, wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
+import { WordPicture } from "@/ui/hud/WordCard";
 import { IconCheck, IconClose } from "@/ui/icons";
 
 /**
@@ -108,9 +109,7 @@ function CheckCard({ ids }: { ids: string[] }) {
         <RubyText text={t("check.ask")} />
       </p>
       <div className="cream-box flex items-center gap-4 rounded-3xl px-4 py-3">
-        <span className="shrink-0 text-5xl" aria-hidden>
-          {word?.icon}
-        </span>
+        {word && <WordPicture word={word} size="md" />}
         <p className="text-xl leading-loose font-extrabold" data-testid="word-check-easy">
           <RubyText text={word?.easy ?? ""} />
         </p>

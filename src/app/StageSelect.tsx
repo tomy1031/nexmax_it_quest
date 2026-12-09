@@ -1,21 +1,62 @@
+import { TownMap } from "@/app/TownMap";
+import { currentSeason } from "@/lib/season";
+import { shopWordCount } from "@/lib/word-places";
+import { wordById } from "@/lib/words";
+import { isTownNight, type TownRow } from "@/three/town-layout";
 import { useEffect, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import stage3 from "@content/stages/stage3.json";
+import lunch from "@content/stages/lunch.json";
+import lunch2 from "@content/stages/lunch2.json";
+import nomikai from "@content/stages/nomikai.json";
+import konbini from "@content/stages/konbini.json";
+import supermarket from "@content/stages/supermarket.json";
+import kusuri from "@content/stages/kusuri.json";
+import yakusho from "@content/stages/yakusho.json";
+import ame from "@content/stages/ame.json";
+import shogai from "@content/stages/shogai.json";
+import nippo from "@content/stages/nippo.json";
+import review from "@content/stages/review.json";
+import denwa from "@content/stages/denwa.json";
+import kaerimichi from "@content/stages/kaerimichi.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { QUIZ_MIN, WEEKLY_COUNT, dateKey, retryFor, weeklyDue } from "@/lib/word-quiz";
 import type { ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
 import { StageHubScene } from "@/three/StageHubScene";
 import { SceneList } from "@/app/SceneList";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
+import { WordQuiz, type QuizMode } from "@/ui/hud/WordQuiz";
+import { CertShelf } from "@/ui/hud/Menu";
+import { WHYS } from "@/lib/whys";
 import { RubyText } from "@/ui/RubyText";
 import { IconCheck, IconPlay, IconShirt } from "@/ui/icons";
 
 const REACTIONS: ChibiMotion[] = ["wave", "cheer", "twirl"];
+
+/** 町の 建物（= ステージの カード）の id。 */
+type StageTab =
+  | 1
+  | 2
+  | 3
+  | "life"
+  | "life2"
+  | "nomikai"
+  | "kaerimichi"
+  | "konbini"
+  | "supermarket"
+  | "kusuri"
+  | "yakusho"
+  | "ame"
+  | "shogai"
+  | "nippo"
+  | "review"
+  | "denwa";
 
 /**
  * ステージ選択（バーチャル大阪プラザ）。
@@ -30,6 +71,18 @@ export function StageSelect() {
   const resetStage = useGame((s) => s.resetStage);
   const [chapters, setChapters] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState<QuizMode | null>(null);
+  const [certsOpen, setCertsOpen] = useState(false);
+  const whysFound = useGame((s) => s.whys.length);
+  const daily = useGame((s) => s.daily);
+  const wordCount = useGame((s) => Object.keys(s.words).length);
+  const dailyReady = wordCount >= QUIZ_MIN;
+  const today = dateKey();
+  const dailyDone = daily?.last === today;
+  // 大きい テスト（D4）: 前から 7日 たつと 出る。まちがえた ことばは 次の 日の 5問に 先に 入る
+  const weekly = useGame((s) => s.weekly);
+  const weeklyShow = weeklyDue(weekly, today, wordCount);
+  const retryToday = useGame((s) => retryFor(s.retry, today).length > 0);
   const [reactionIdx, setReactionIdx] = useState(0);
   const [motion, setMotion] = useState<ChibiMotion>("wave");
   const [hoverStart, setHoverStart] = useState(false);
@@ -44,8 +97,94 @@ export function StageSelect() {
   const stage3Open =
     Boolean(progress2?.cleared) || unlockParam || Boolean(progress3?.cleared || progress3?.section);
   const stage3New = stage3Open && !progress3;
+  // 本番で エラー（障害対応）。ステージ3を クリアすると 開く
+  const progressShogai = useGame((s) => s.stages.shogai);
+  const shogaiOpen =
+    Boolean(progress3?.cleared) ||
+    unlockParam ||
+    Boolean(progressShogai?.cleared || progressShogai?.section);
+  const shogaiNew = shogaiOpen && !progressShogai;
+  // 夕方の 日報（お先に 失礼します）。ステージ2を クリアすると 開く
+  const progressNippo = useGame((s) => s.stages.nippo);
+  const nippoOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressNippo?.cleared || progressNippo?.section);
+  const nippoNew = nippoOpen && !progressNippo;
+  // レビューの コメント（自分の プルリクエスト）。ステージ2を クリアすると 開く
+  const progressReview = useGame((s) => s.stages.review);
+  const reviewOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressReview?.cleared || progressReview?.section);
+  const reviewNew = reviewOpen && !progressReview;
+  // 会社の 電話（伝言メモ）。ステージ2を クリアすると 開く
+  const progressDenwa = useGame((s) => s.stages.denwa);
+  const denwaOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressDenwa?.cleared || progressDenwa?.section);
+  const denwaNew = denwaOpen && !progressDenwa;
+  // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く。ステージ2は 待たせない
+  const progressLunch = useGame((s) => s.stages.lunch);
+  const lunchOpen =
+    cleared || unlockParam || Boolean(progressLunch?.cleared || progressLunch?.section);
+  const lunchNew = lunchOpen && !progressLunch;
+  const advCleared = useGame((s) => Boolean(s.stages["lunch-adv"]?.cleared));
+  const nomikaiAdvCleared = useGame((s) => Boolean(s.stages["nomikai-adv"]?.cleared));
+  // 食品サンプルの 店（2日目の 昼）。ステージ2の 日の 話なので、ステージ2を クリアすると 開く
+  const progressLunch2 = useGame((s) => s.stages.lunch2);
+  const lunch2Open =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressLunch2?.cleared || progressLunch2?.section);
+  const lunch2New = lunch2Open && !progressLunch2;
+  // はじめての 飲み会（入社の 日の 夜）。ステージ1を クリアすると 開く
+  const progressNomikai = useGame((s) => s.stages.nomikai);
+  const nomikaiOpen =
+    cleared || unlockParam || Boolean(progressNomikai?.cleared || progressNomikai?.section);
+  const nomikaiNew = nomikaiOpen && !progressNomikai;
+  // コンビニで 昼ご飯（忙しい 日）。ステージ2を クリアすると 開く
+  const progressKonbini = useGame((s) => s.stages.konbini);
+  const konbiniOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressKonbini?.cleared || progressKonbini?.section);
+  const konbiniNew = konbiniOpen && !progressKonbini;
+  // 日曜日の スーパー（休みの 日）。コンビニと 同じく、ステージ2を クリアすると 開く
+  const progressSuper = useGame((s) => s.stages.supermarket);
+  const superOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressSuper?.cleared || progressSuper?.section);
+  const superNew = superOpen && !progressSuper;
+  // 風邪を ひいた 朝（薬局）。スーパーと 同じく、ステージ2を クリアすると 開く
+  const progressKusuri = useGame((s) => s.stages.kusuri);
+  const kusuriOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressKusuri?.cleared || progressKusuri?.section);
+  const kusuriNew = kusuriOpen && !progressKusuri;
+  // 区役所（住所の 届け出）。薬局と 同じく、ステージ2を クリアすると 開く
+  const progressYakusho = useGame((s) => s.stages.yakusho);
+  const yakushoOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressYakusho?.cleared || progressYakusho?.section);
+  const yakushoNew = yakushoOpen && !progressYakusho;
+  // 帰りの 電車（飲み会の あと、夜の 駅）。飲み会（初級）を クリアすると 開く
+  // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
+  const progressAme = useGame((s) => s.stages.ame);
+  const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
+  const ameNew = ameOpen && !progressAme;
+  const progressHome = useGame((s) => s.stages.kaerimichi);
+  const homeOpen =
+    Boolean(progressNomikai?.cleared) ||
+    unlockParam ||
+    Boolean(progressHome?.cleared || progressHome?.section);
+  const homeNew = homeOpen && !progressHome;
   // 始めて いる ステージの タブを 開く（3 → 2 → 1）
-  const [tab, setTab] = useState<1 | 2 | 3>(() => (progress3 ? 3 : progress2 ? 2 : 1));
+  const [tab, setTab] = useState<StageTab>(() => (progress3 ? 3 : progress2 ? 2 : 1));
 
   // 広場に着いた直後は手をふり、少ししたら自然な立ちポーズへ
   useEffect(() => {
@@ -63,6 +202,214 @@ export function StageSelect() {
   const activeMotion: ChibiMotion = hoverStart ? "cheer" : motion;
   const activeExpr: Expression = hoverStart || motion !== "idle" ? "happy" : "normal";
 
+  // ことばノート（店ごとの 見つけた 数。07 の D5）
+  const notes = useGame((s) => s.words);
+  const shopWords = (stageId: string) => {
+    const c = shopWordCount(stageId, notes, (id) => Boolean(wordById(id)));
+    return c.total > 0 ? c : undefined;
+  };
+  // 町（うしろの 3D の 町と、右上の 一覧の 両方で 使う。docs/design/00_全体設計.md §2.1）
+  const townRows: TownRow<StageTab>[] = [
+    {
+      labelKey: "select.rowWork",
+      spots: [
+        {
+          id: 1,
+          kind: "flat",
+          label: `${t("select.stage")} 1`,
+          icon: "🚉",
+          roof: "#e0745f",
+          wall: "#fff1d6",
+          cleared,
+          locked: false,
+          isNew: false,
+        },
+        {
+          id: 2,
+          kind: "tall",
+          label: `${t("select.stage")} 2`,
+          icon: "🏢",
+          roof: "#5b8fc7",
+          wall: "#e3f0fb",
+          cleared: Boolean(progress2?.cleared),
+          locked: !stage2Open,
+          isNew: stage2New,
+        },
+        {
+          id: "nippo",
+          kind: "flat",
+          label: t("select.tabNippo"),
+          icon: "📝",
+          roof: "#e08a3c",
+          wall: "#fff3e3",
+          cleared: Boolean(progressNippo?.cleared),
+          locked: !nippoOpen,
+          isNew: nippoNew,
+        },
+        {
+          id: "review",
+          kind: "flat",
+          label: t("select.tabReview"),
+          icon: "🔍",
+          roof: "#6e5ab8",
+          wall: "#efeafb",
+          cleared: Boolean(progressReview?.cleared),
+          locked: !reviewOpen,
+          isNew: reviewNew,
+        },
+        {
+          id: "denwa",
+          kind: "flat",
+          label: t("select.tabDenwa"),
+          icon: "☎️",
+          roof: "#3c8f9e",
+          wall: "#e4f4f6",
+          cleared: Boolean(progressDenwa?.cleared),
+          locked: !denwaOpen,
+          isNew: denwaNew,
+        },
+        {
+          id: 3,
+          kind: "shop",
+          label: `${t("select.stage")} 3`,
+          icon: "🍵",
+          roof: "#4f9a6b",
+          wall: "#e6f5e0",
+          cleared: Boolean(progress3?.cleared),
+          locked: !stage3Open,
+          isNew: stage3New,
+        },
+        {
+          id: "shogai",
+          kind: "tall",
+          label: t("select.tabShogai"),
+          icon: "🚨",
+          roof: "#c0392b",
+          wall: "#fbeaea",
+          cleared: Boolean(progressShogai?.cleared),
+          locked: !shogaiOpen,
+          isNew: shogaiNew,
+        },
+        {
+          id: "kaerimichi",
+          kind: "flat",
+          label: t("select.tabKaerimichi"),
+          icon: "🌙",
+          roof: "#2b3a67",
+          wall: "#e3e8f5",
+          cleared: Boolean(progressHome?.cleared),
+          locked: !homeOpen,
+          isNew: homeNew,
+        },
+        {
+          id: "ame",
+          kind: "flat",
+          label: t("select.tabAme"),
+          icon: "☔",
+          roof: "#4a7fb0",
+          wall: "#eef4fa",
+          cleared: Boolean(progressAme?.cleared),
+          locked: !ameOpen,
+          isNew: ameNew,
+        },
+      ],
+    },
+    {
+      labelKey: "select.rowLife",
+      spots: [
+        {
+          id: "life",
+          words: shopWords("lunch"),
+          kind: "shop",
+          label: t("select.tabLunch"),
+          icon: "🍱",
+          roof: "#b8462f",
+          wall: "#fbe9d0",
+          cleared: Boolean(progressLunch?.cleared),
+          locked: !lunchOpen,
+          isNew: lunchNew,
+          adv: { cleared: advCleared },
+        },
+        {
+          id: "nomikai",
+          lanterns: true,
+          words: shopWords("nomikai"),
+          kind: "shop",
+          label: t("select.tabNomikai"),
+          icon: "🏮",
+          roof: "#3a2a22",
+          wall: "#f3d9b0",
+          cleared: Boolean(progressNomikai?.cleared),
+          locked: !nomikaiOpen,
+          isNew: nomikaiNew,
+          adv: { cleared: nomikaiAdvCleared },
+        },
+        {
+          id: "life2",
+          words: shopWords("lunch2"),
+          kind: "shop",
+          label: t("select.tabSample"),
+          icon: "🍝",
+          roof: "#e8a13a",
+          wall: "#fff6d8",
+          cleared: Boolean(progressLunch2?.cleared),
+          locked: !lunch2Open,
+          isNew: lunch2New,
+        },
+        {
+          id: "konbini",
+          words: shopWords("konbini"),
+          kind: "flat",
+          label: t("select.tabKonbini"),
+          icon: "🏪",
+          roof: "#1fa39a",
+          wall: "#f4fbfb",
+          cleared: Boolean(progressKonbini?.cleared),
+          locked: !konbiniOpen,
+          isNew: konbiniNew,
+        },
+        {
+          id: "supermarket",
+          words: shopWords("supermarket"),
+          kind: "flat",
+          label: t("select.tabSuper"),
+          icon: "🛒",
+          roof: "#d9534f",
+          wall: "#fff4ec",
+          cleared: Boolean(progressSuper?.cleared),
+          locked: !superOpen,
+          isNew: superNew,
+        },
+        {
+          id: "kusuri",
+          words: shopWords("kusuri"),
+          kind: "shop",
+          label: t("select.tabKusuri"),
+          icon: "💊",
+          roof: "#3aa0d8",
+          wall: "#f2fbff",
+          cleared: Boolean(progressKusuri?.cleared),
+          locked: !kusuriOpen,
+          isNew: kusuriNew,
+        },
+        {
+          id: "yakusho",
+          words: shopWords("yakusho"),
+          kind: "tall",
+          label: t("select.tabYakusho"),
+          icon: "🏛️",
+          roof: "#2f5d8a",
+          wall: "#f3f0e6",
+          cleared: Boolean(progressYakusho?.cleared),
+          locked: !yakushoOpen,
+          isNew: yakushoNew,
+        },
+      ],
+    },
+  ];
+  const season = currentSeason();
+  const night = isTownNight(townRows);
+
   const go = (section?: string) =>
     navigate(section ? `/stage/stage1?from=${section}` : "/stage/stage1");
 
@@ -76,6 +423,7 @@ export function StageSelect() {
             motion={activeMotion}
             expression={activeExpr}
             onAvatarClick={triggerReaction}
+            town={{ rows: townRows, selected: tab, onSelect: setTab, night, season }}
           />
         </div>
       )}
@@ -102,6 +450,19 @@ export function StageSelect() {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* 修了証の たな（メニューと 同じ もの。07 の E3） */}
+            <button
+              type="button"
+              className="btn btn-sub"
+              onClick={() => {
+                playSfx("click");
+                setCertsOpen(true);
+              }}
+              data-testid="select-certs"
+            >
+              <span aria-hidden>📜</span>
+              <RubyText text={t("certShelf.title")} />
+            </button>
             <button
               type="button"
               className="btn btn-primary"
@@ -119,8 +480,9 @@ export function StageSelect() {
 
         {/* メイン領域：左に 3D アバターとネクマックスのふきだし、右に行き先ボード */}
         <div className="mx-auto my-auto grid w-full max-w-6xl items-end gap-4 py-3 lg:grid-cols-[1fr_minmax(360px,470px)]">
-          {/* 左下：ネクマックスとアバターの案内ふきだし（3D キャラを見せるため余白を広く） */}
-          <div className="pointer-events-auto flex flex-col items-start gap-2 pt-36 lg:pt-0">
+          {/* 左下：ネクマックスとアバターの案内ふきだし（3D キャラを見せるため余白を広く）。
+              右の カードが 高くて 画面より 長い ときも、左の 札が 画面の 下に かからない ように 下に はりつける */}
+          <div className="pointer-events-auto flex flex-col items-start gap-2 pt-36 lg:sticky lg:bottom-1 lg:pt-0">
             <div className="glass pop max-w-sm rounded-[24px] px-4 py-3">
               <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-[#235d6e] px-3 py-0.5 text-xs font-extrabold text-white">
                 <RubyText text={t("speaker.nexmax")} />
@@ -137,36 +499,87 @@ export function StageSelect() {
             >
               <RubyText text={t("select.tapAvatar")} />
             </button>
+            {/* 今日の ことば 5問（毎日 すこしずつ。ことばノートの ことばから 出る）と、今週の テスト（7日に 1回） */}
+            <div className="flex w-full items-stretch gap-2">
+              <button
+                type="button"
+                className="cream-box pointer-events-auto flex w-full max-w-xs flex-col items-start gap-0.5 rounded-3xl px-4 py-3 text-left disabled:opacity-70"
+                disabled={!dailyReady}
+                onClick={() => {
+                  playSfx("click");
+                  setQuizOpen("daily");
+                }}
+                data-testid="daily-quiz-open"
+                data-done={dailyDone ? "1" : "0"}
+              >
+                <span className="flex items-center gap-2 text-lg font-extrabold">
+                  <RubyText text={t("daily.title")} />
+                  {dailyDone && <IconCheck className="text-leaf h-5 w-5" />}
+                </span>
+                <span className="text-cocoa text-sm font-bold">
+                  <RubyText
+                    text={
+                      !dailyReady
+                        ? t("quiz.need")
+                        : dailyDone
+                          ? t("daily.streak", { n: daily?.streak ?? 1 })
+                          : retryToday
+                            ? t("daily.retry")
+                            : t("daily.lead")
+                    }
+                  />
+                </span>
+              </button>
+              {weeklyShow && (
+                <button
+                  type="button"
+                  className="pop pointer-events-auto flex w-52 shrink-0 flex-col items-start gap-0.5 rounded-3xl border-2 border-[#fff1c9] bg-[#b06d12] px-4 py-3 text-left text-white shadow-lg transition hover:-translate-y-0.5"
+                  onClick={() => {
+                    playSfx("click");
+                    setQuizOpen("weekly");
+                  }}
+                  data-testid="weekly-quiz-open"
+                >
+                  <span className="flex items-center gap-1.5 text-lg font-extrabold whitespace-nowrap">
+                    <span aria-hidden>🏆</span>
+                    <RubyText text={t("weekly.title")} />
+                  </span>
+                  <span className="text-sm font-bold">
+                    <RubyText text={t("weekly.lead", { n: Math.min(WEEKLY_COUNT, wordCount) })} />
+                  </span>
+                </button>
+              )}
+            </div>
+            {/* 日本の なぜ？の 見つけた 数（07 の A8。メニューを 開かなくても 分かる） */}
+            <div
+              className="pointer-events-auto flex w-full max-w-xs items-center justify-between gap-2 rounded-3xl border-2 border-[#d9c3f0] bg-[#f6eeff] px-4 py-2 shadow"
+              data-testid="select-whys"
+              data-found={whysFound}
+            >
+              <span className="text-ink text-base font-extrabold">
+                <RubyText text={t("why.label")} />
+              </span>
+              <span className="text-base font-extrabold text-[#6b3fa0]">
+                {whysFound === 0 ? (
+                  <RubyText text={t("select.whyNone")} />
+                ) : (
+                  `${whysFound} / ${WHYS.length}`
+                )}
+              </span>
+            </div>
           </div>
 
           {/* 右側：ステージの行き先チケットカード */}
           <div className="pointer-events-auto flex flex-col gap-3">
-            {/* ステージの タブ（1まいずつ 見せる） */}
-            <div className="flex flex-wrap gap-2" role="tablist">
-              {([1, 2, 3] as const).map((no) => {
-                const isNew = (no === 2 && stage2New) || (no === 3 && stage3New);
-                const locked = (no === 2 && !stage2Open) || (no === 3 && !stage3Open);
-                return (
-                  <button
-                    key={no}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === no}
-                    className={`btn ${tab === no ? "btn-primary" : "btn-ghost"} relative min-h-10 px-4 py-1.5 text-base`}
-                    onClick={() => setTab(no)}
-                    data-testid={`stage-tab-${no}`}
-                  >
-                    <RubyText text={t("select.stage")} /> {no}
-                    {isNew && (
-                      <span className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-[#e25868] text-xs text-white shadow">
-                        ✦
-                      </span>
-                    )}
-                    {locked && <span aria-hidden>🔒</span>}
-                  </button>
-                );
-              })}
-            </div>
+            {/* 町の 地図（建物を 押して ステージを 選ぶ。カードは 1まいずつ 見せる） */}
+            {/* 町の 一覧（3D の 町が 見えにくい 人の ため。押すと 3D の 建物と 同じ 動き） */}
+            <TownMap
+              selected={tab}
+              onSelect={setTab}
+              rows={townRows}
+              night={night}
+              season={season}
+            />
             {tab === 1 && (
               <article
                 className="glass pop flex flex-col overflow-hidden rounded-[28px]"
@@ -316,6 +729,314 @@ export function StageSelect() {
               />
             )}
 
+            {/* 日本の 生活（先輩と ランチ。docs/design/08_ランチと飲み会.md） */}
+            {tab === "life" && (
+              <StageTicketCard
+                stageNo="life"
+                badgeKey="select.life"
+                stageId="lunch"
+                stage={lunch}
+                stops={LUNCH_STOPS}
+                lockedKey="life.locked"
+                mascot="cheer.webp"
+                headerBg="bg-[linear-gradient(135deg,#ffe9c9_0%,#ffd9d2_55%,#fff4d6_100%)]"
+                badgeBg="bg-[#c05a2b]"
+                unlocked={lunchOpen}
+                certificate={false}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/lunch?from=${section}` : "/stage/lunch")
+                }
+              />
+            )}
+
+            {/* ランチの 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/07 の「初級と上級」） */}
+            {tab === "life" && (
+              <button
+                type="button"
+                className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
+                disabled={!lunchOpen}
+                onClick={() => navigate("/stage/lunch-adv")}
+                data-testid="lunch-adv-start"
+              >
+                <span className="flex flex-col">
+                  <span className="text-ink text-lg font-extrabold">
+                    🔥 <RubyText text={t("life.adv")} />
+                    {advCleared && " ✓"}
+                  </span>
+                  <span className="text-cocoa text-sm font-bold">
+                    <RubyText text={t("life.advLead")} />
+                  </span>
+                </span>
+                <span aria-hidden className="text-2xl">
+                  ▶
+                </span>
+              </button>
+            )}
+
+            {/* 日本の 生活 2（食品サンプルの 店。docs/design/08_ランチと飲み会.md §2-2） */}
+            {tab === "life2" && (
+              <StageTicketCard
+                stageNo="life2"
+                badgeKey="select.life2"
+                stageId="lunch2"
+                stage={lunch2}
+                stops={LUNCH2_STOPS}
+                lockedKey="life2.locked"
+                mascot="hello.webp"
+                headerBg="bg-[linear-gradient(135deg,#d6f5e3_0%,#fff4d6_55%,#ffd9d2_100%)]"
+                badgeBg="bg-[#2f7d5b]"
+                unlocked={lunch2Open}
+                certificate={false}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/lunch2?from=${section}` : "/stage/lunch2")
+                }
+              />
+            )}
+
+            {/* はじめての 飲み会（入社の 日の 夜。docs/design/08_ランチと飲み会.md §3） */}
+            {tab === "nomikai" && (
+              <StageTicketCard
+                stageNo="nomikai"
+                badgeKey="select.nomikai"
+                stageId="nomikai"
+                stage={nomikai}
+                stops={NOMIKAI_STOPS}
+                lockedKey="nomikai.locked"
+                mascot="cheer.webp"
+                headerBg="bg-[linear-gradient(135deg,#ffe2b8_0%,#ffd0c2_55%,#e6d3ff_100%)]"
+                badgeBg="bg-[#a3352c]"
+                unlocked={nomikaiOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/nomikai?from=${section}` : "/stage/nomikai")
+                }
+              />
+            )}
+
+            {/* 飲み会の 上級（お酌・部長との 会話・割り勘。はじめから 選んで よい。docs/design/08 §3-1b） */}
+            {tab === "nomikai" && (
+              <button
+                type="button"
+                className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
+                disabled={!nomikaiOpen}
+                onClick={() => navigate("/stage/nomikai-adv")}
+                data-testid="nomikai-adv-start"
+              >
+                <span className="flex flex-col">
+                  <span className="text-ink text-lg font-extrabold">
+                    🔥 <RubyText text={t("life.adv")} />
+                    {nomikaiAdvCleared && " ✓"}
+                  </span>
+                  <span className="text-cocoa text-sm font-bold">
+                    <RubyText text={t("nomikai.advLead")} />
+                  </span>
+                </span>
+                <span aria-hidden className="text-2xl">
+                  ▶
+                </span>
+              </button>
+            )}
+
+            {/* コンビニで 昼ご飯（docs/design/08_ランチと飲み会.md §4） */}
+            {tab === "konbini" && (
+              <StageTicketCard
+                stageNo="konbini"
+                badgeKey="select.konbini"
+                stageId="konbini"
+                stage={konbini}
+                stops={KONBINI_STOPS}
+                lockedKey="konbini.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#d9f2ff_0%,#e3f7d6_55%,#fff3c4_100%)]"
+                badgeBg="bg-[#2c7a55]"
+                unlocked={konbiniOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/konbini?from=${section}` : "/stage/konbini")
+                }
+              />
+            )}
+
+            {/* 帰りの 電車（飲み会の あと。docs/design/08_ランチと飲み会.md §3-6） */}
+            {tab === "kaerimichi" && (
+              <StageTicketCard
+                stageNo="kaerimichi"
+                badgeKey="select.kaerimichi"
+                stageId="kaerimichi"
+                stage={kaerimichi}
+                stops={HOME_STOPS}
+                lockedKey="kaerimichi.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#c9d3f2_0%,#e3e8f5_55%,#ffe9b8_100%)]"
+                badgeBg="bg-[#2b3a67]"
+                unlocked={homeOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/kaerimichi?from=${section}` : "/stage/kaerimichi")
+                }
+              />
+            )}
+
+            {/* 夕方の 日報（お先に 失礼します。docs/design/09_チケットと朝礼.md §9） */}
+            {tab === "nippo" && (
+              <StageTicketCard
+                stageNo="nippo"
+                badgeKey="select.nippo"
+                stageId="nippo"
+                stage={nippo}
+                stops={NIPPO_STOPS}
+                lockedKey="nippo.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#ffe0c2_0%,#fff3e3_55%,#e3f0fb_100%)]"
+                badgeBg="bg-[#a8551c]"
+                unlocked={nippoOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/nippo?from=${section}` : "/stage/nippo")
+                }
+              />
+            )}
+
+            {/* レビューの コメント（自分の プルリクエスト。docs/design/09_チケットと朝礼.md §10） */}
+            {tab === "review" && (
+              <StageTicketCard
+                stageNo="review"
+                badgeKey="select.review"
+                stageId="review"
+                stage={review}
+                stops={REVIEW_STOPS}
+                lockedKey="review.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#e6defc_0%,#f6f8fa_55%,#dafbe1_100%)]"
+                badgeBg="bg-[#5a46a3]"
+                unlocked={reviewOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/review?from=${section}` : "/stage/review")
+                }
+              />
+            )}
+
+            {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
+            {tab === "denwa" && (
+              <StageTicketCard
+                stageNo="denwa"
+                badgeKey="select.denwa"
+                stageId="denwa"
+                stage={denwa}
+                stops={DENWA_STOPS}
+                lockedKey="denwa.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#cdeef2_0%,#e4f4f6_55%,#fff3e3_100%)]"
+                badgeBg="bg-[#1f6b78]"
+                unlocked={denwaOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/denwa?from=${section}` : "/stage/denwa")
+                }
+              />
+            )}
+
+            {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
+            {tab === "shogai" && (
+              <StageTicketCard
+                stageNo="shogai"
+                badgeKey="select.shogai"
+                stageId="shogai"
+                stage={shogai}
+                stops={SHOGAI_STOPS}
+                lockedKey="shogai.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#fde0dc_0%,#fff3e6_55%,#e3f0fb_100%)]"
+                badgeBg="bg-[#b03a2e]"
+                unlocked={shogaiOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/shogai?from=${section}` : "/stage/shogai")
+                }
+              />
+            )}
+
+            {/* 雨の 朝（電車が おくれる。docs/design/01_ステージ1.md の「雨の 朝」） */}
+            {tab === "ame" && (
+              <StageTicketCard
+                stageNo="ame"
+                badgeKey="select.ame"
+                stageId="ame"
+                stage={ame}
+                stops={AME_STOPS}
+                lockedKey="ame.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#d3e4f5_0%,#eef4fa_55%,#e3f7d6_100%)]"
+                badgeBg="bg-[#3b6f9e]"
+                unlocked={ameOpen}
+                onHover={setHoverStart}
+                go={(section) => navigate(section ? `/stage/ame?from=${section}` : "/stage/ame")}
+              />
+            )}
+
+            {/* 風邪を ひいた 朝（薬局。docs/design/08_ランチと飲み会.md §5-1） */}
+            {tab === "kusuri" && (
+              <StageTicketCard
+                stageNo="kusuri"
+                badgeKey="select.kusuri"
+                stageId="kusuri"
+                stage={kusuri}
+                stops={KUSURI_STOPS}
+                lockedKey="kusuri.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#d6efff_0%,#effaff_55%,#e3f7d6_100%)]"
+                badgeBg="bg-[#2477a8]"
+                unlocked={kusuriOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/kusuri?from=${section}` : "/stage/kusuri")
+                }
+              />
+            )}
+
+            {/* 区役所（住所の 届け出。docs/design/08_ランチと飲み会.md §5-2） */}
+            {tab === "yakusho" && (
+              <StageTicketCard
+                stageNo="yakusho"
+                badgeKey="select.yakusho"
+                stageId="yakusho"
+                stage={yakusho}
+                stops={YAKUSHO_STOPS}
+                lockedKey="yakusho.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#dbe6f3_0%,#f6f3ea_55%,#fff1c2_100%)]"
+                badgeBg="bg-[#2f5d8a]"
+                unlocked={yakushoOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/yakusho?from=${section}` : "/stage/yakusho")
+                }
+              />
+            )}
+
+            {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
+            {tab === "supermarket" && (
+              <StageTicketCard
+                stageNo="supermarket"
+                badgeKey="select.supermarket"
+                stageId="supermarket"
+                stage={supermarket}
+                stops={SUPER_STOPS}
+                lockedKey="supermarket.locked"
+                mascot="hello.webp"
+                headerBg="bg-[linear-gradient(135deg,#ffe0d6_0%,#fff3c4_55%,#dff5e1_100%)]"
+                badgeBg="bg-[#b8402f]"
+                unlocked={superOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/supermarket?from=${section}` : "/stage/supermarket")
+                }
+              />
+            )}
+
             {/* ステージ3（Aoba ミーティング。ステージ2を クリアすると 開く） */}
             {tab === 3 && (
               <StageTicketCard
@@ -338,6 +1059,36 @@ export function StageSelect() {
         </div>
       </div>
 
+      {quizOpen && (
+        <div
+          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3"
+          data-testid={quizOpen === "weekly" ? "weekly-quiz" : "daily-quiz"}
+        >
+          <div className="cream-box w-full max-w-3xl rounded-3xl p-5">
+            <WordQuiz mode={quizOpen} onClose={() => setQuizOpen(null)} />
+          </div>
+        </div>
+      )}
+      {certsOpen && (
+        <div
+          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3"
+          data-testid="select-certs-panel"
+        >
+          <div className="glass pop text-ink flex max-h-full w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                className="btn btn-ghost px-3"
+                onClick={() => setCertsOpen(false)}
+                data-testid="select-certs-close"
+              >
+                <RubyText text={t("hud.close")} />
+              </button>
+            </div>
+            <CertShelf />
+          </div>
+        </div>
+      )}
       {avatarOpen && (
         <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3">
           <AvatarEditor mode="free" onDone={() => setAvatarOpen(false)} />
@@ -382,9 +1133,91 @@ const STAGE3_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🎤", key: "s2.stop4" },
 ];
 
+const LUNCH_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🚪", key: "life.stop1" },
+  { icon: "📋", key: "life.stop2" },
+  { icon: "🍱", key: "life.stop3" },
+  { icon: "💴", key: "life.stop4" },
+];
+
+const NOMIKAI_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🪑", key: "nomikai.stop1" },
+  { icon: "🥂", key: "nomikai.stop2" },
+  { icon: "🍗", key: "nomikai.stop3" },
+  { icon: "👋", key: "nomikai.stop4" },
+];
+const KONBINI_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🍙", key: "konbini.stop1" },
+  { icon: "🧾", key: "konbini.stop2" },
+  { icon: "🪑", key: "konbini.stop3" },
+];
+
+const HOME_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🚉", key: "kaerimichi.stop1" },
+  { icon: "🔁", key: "kaerimichi.stop2" },
+  { icon: "🌙", key: "kaerimichi.stop3" },
+];
+
+const SHOGAI_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "💬", key: "shogai.stop1" },
+  { icon: "🔍", key: "shogai.stop2" },
+  { icon: "✉️", key: "shogai.stop3" },
+];
+
+const NIPPO_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🕠", key: "nippo.stop1" },
+  { icon: "📝", key: "nippo.stop2" },
+  { icon: "👋", key: "nippo.stop3" },
+];
+
+const REVIEW_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🔍", key: "review.stop1" },
+  { icon: "🔧", key: "review.stop2" },
+  { icon: "💬", key: "review.stop3" },
+];
+
+const DENWA_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "☎️", key: "denwa.stop1" },
+  { icon: "📝", key: "denwa.stop2" },
+  { icon: "🙇", key: "denwa.stop3" },
+];
+
+const AME_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "☂️", key: "ame.stop1" },
+  { icon: "🚉", key: "ame.stop2" },
+  { icon: "📱", key: "ame.stop3" },
+];
+
+const YAKUSHO_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🎫", key: "yakusho.stop1" },
+  { icon: "📝", key: "yakusho.stop2" },
+  { icon: "🪪", key: "yakusho.stop3" },
+];
+
+const KUSURI_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "📱", key: "kusuri.stop1" },
+  { icon: "🗣️", key: "kusuri.stop2" },
+  { icon: "💊", key: "kusuri.stop3" },
+];
+
+const SUPER_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🏷️", key: "supermarket.stop1" },
+  { icon: "🥚", key: "supermarket.stop2" },
+  { icon: "🧾", key: "supermarket.stop3" },
+];
+
+const LUNCH2_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🍝", key: "life2.stop1" },
+  { icon: "👉", key: "life.stop2" },
+  { icon: "🍽️", key: "life.stop3" },
+  { icon: "💴", key: "life.stop4" },
+];
+
 /** ステージ2・3の 行き先チケットカード（ステージ1と 同じ 形）。 */
 function StageTicketCard({
   stageNo,
+  badgeKey,
+  certificate = true,
   stageId,
   stage,
   stops,
@@ -396,7 +1229,11 @@ function StageTicketCard({
   onHover,
   go,
 }: {
-  stageNo: number;
+  stageNo: number | string;
+  /** バッジに「ステージ N」の 代わりに 出す 言葉（日本の 生活）。 */
+  badgeKey?: UiKey;
+  /** 修了証の ボタンを 出すか（生活の ステージは 食べ物ずかんが その 代わり）。 */
+  certificate?: boolean;
   stageId: string;
   stage: {
     title: string;
@@ -420,6 +1257,9 @@ function StageTicketCard({
   const [chapters, setChapters] = useState(false);
   const cleared = Boolean(progress?.cleared);
   const resume = progress?.section;
+  // 店で 見つけた ことば（07 の D5。3D の 町の 看板と 同じ 数）
+  const notes = useGame((s) => s.words);
+  const shopWords = shopWordCount(stageId, notes, (id) => Boolean(wordById(id)));
   return (
     <article
       className={`glass pop flex flex-col overflow-hidden rounded-[28px] ${unlocked ? "" : "opacity-95"}`}
@@ -433,7 +1273,13 @@ function StageTicketCard({
           <span
             className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white shadow ${badgeBg}`}
           >
-            <RubyText text={t("select.stage")} /> {stageNo}
+            {badgeKey ? (
+              <RubyText text={t(badgeKey)} />
+            ) : (
+              <>
+                <RubyText text={t("select.stage")} /> {stageNo}
+              </>
+            )}
           </span>
           {cleared && (
             <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white shadow">
@@ -488,6 +1334,20 @@ function StageTicketCard({
             })}
           />
         </p>
+        {shopWords.total > 0 && (
+          <p
+            className="flex items-center gap-2 text-sm font-extrabold text-[#8a4b0f]"
+            data-testid={`shop-words-${stageId}`}
+            data-found={shopWords.found}
+            data-total={shopWords.total}
+          >
+            <span aria-hidden>{shopWords.found >= shopWords.total ? "★" : "🔎"}</span>
+            <RubyText text={t("town.cardWords")} />
+            <span className="rounded-full bg-[#fff1c9] px-2 py-0.5">
+              {shopWords.found} / {shopWords.total}
+            </span>
+          </p>
+        )}
         <div className="mt-1 flex flex-wrap gap-2">
           {resume && unlocked ? (
             <>
@@ -537,7 +1397,7 @@ function StageTicketCard({
               <RubyText text={t("select.chapters")} />
             </button>
           )}
-          {cleared && (
+          {cleared && certificate && (
             <button
               type="button"
               className="btn btn-sky"

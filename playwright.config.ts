@@ -10,7 +10,7 @@ const PORT = Number(process.env.E2E_PORT ?? 5174);
 export default defineConfig({
   testDir: "e2e",
   // 1本の 持ち時間。遅い 機械（CPU 4つ）では ステージ1が 7分 こえる ので、長めに とる（ことばの 予告と チェックを 足して さらに のばした）
-  timeout: 16 * 60 * 1000,
+  timeout: 22 * 60 * 1000,
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],

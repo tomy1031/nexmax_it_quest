@@ -2,6 +2,18 @@ import { useState } from "react";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import stage3 from "@content/stages/stage3.json";
+import nomikai from "@content/stages/nomikai.json";
+import nomikaiAdv from "@content/stages/nomikai-adv.json";
+import konbini from "@content/stages/konbini.json";
+import supermarket from "@content/stages/supermarket.json";
+import kusuri from "@content/stages/kusuri.json";
+import yakusho from "@content/stages/yakusho.json";
+import kaerimichi from "@content/stages/kaerimichi.json";
+import ame from "@content/stages/ame.json";
+import shogai from "@content/stages/shogai.json";
+import nippo from "@content/stages/nippo.json";
+import review from "@content/stages/review.json";
+import denwa from "@content/stages/denwa.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -16,6 +28,30 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   stage1: { stage: "cert.stage", body: "cert.body", words: stage1.words },
   stage2: { stage: "s2t.certStage", body: "s2t.certBody", words: stage2.words },
   stage3: { stage: "s2.certStage", body: "s2.certBody", words: stage3.words },
+  review: { stage: "review.certStage", body: "review.certBody", words: review.words },
+  shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
+  nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
+  denwa: { stage: "denwa.certStage", body: "denwa.certBody", words: denwa.words },
+  nomikai: { stage: "nomikai.certStage", body: "nomikai.certBody", words: nomikai.words },
+  "nomikai-adv": {
+    stage: "nomikaiAdv.certStage",
+    body: "nomikaiAdv.certBody",
+    words: nomikaiAdv.words,
+  },
+  konbini: { stage: "konbini.certStage", body: "konbini.certBody", words: konbini.words },
+  supermarket: {
+    stage: "supermarket.certStage",
+    body: "supermarket.certBody",
+    words: supermarket.words,
+  },
+  kusuri: { stage: "kusuri.certStage", body: "kusuri.certBody", words: kusuri.words },
+  yakusho: { stage: "yakusho.certStage", body: "yakusho.certBody", words: yakusho.words },
+  kaerimichi: {
+    stage: "kaerimichi.certStage",
+    body: "kaerimichi.certBody",
+    words: kaerimichi.words,
+  },
+  ame: { stage: "ame.certStage", body: "ame.certBody", words: ame.words },
 };
 function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;
@@ -30,7 +66,19 @@ function dateText(iso?: string): string {
  * 修了証（企画メモ「修了証を表示する」）。名前・顔写真・きょうの ことば。
  * 「画像で保存」は端末の中で絵を作って保存する（サーバーに送らない）。
  */
-export function Certificate({ stageId, onClose }: { stageId: string; onClose: () => void }) {
+export function Certificate({
+  stageId,
+  onClose,
+  backKey = "cert.back",
+  next,
+}: {
+  stageId: string;
+  onClose: () => void;
+  /** 続けて 遊べる 次の ステージ（飲み会の あとの 帰りの 電車）。 */
+  next?: { key: UiKey; go: () => void };
+  /** 閉じる ボタンの 言葉（修了証の たなから 開いた ときは「たなに もどる」）。 */
+  backKey?: UiKey;
+}) {
   const profile = useGame((s) => s.profile);
   const progress = useGame((s) => s.stages[stageId]);
   const photo = usePhotoUrl();
@@ -122,12 +170,22 @@ export function Certificate({ stageId, onClose }: { stageId: string; onClose: ()
             </button>
             <button
               type="button"
-              className="btn btn-primary"
+              className={next ? "btn btn-sub" : "btn btn-primary"}
               onClick={onClose}
               data-testid="cert-close"
             >
-              <RubyText text={t("cert.back")} />
+              <RubyText text={t(backKey)} />
             </button>
+            {next && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={next.go}
+                data-testid="cert-next"
+              >
+                <RubyText text={t(next.key)} />
+              </button>
+            )}
           </div>
         </div>
       </div>

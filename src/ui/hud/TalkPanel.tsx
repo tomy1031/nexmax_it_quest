@@ -1,18 +1,34 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import talksJson from "@content/talks.json";
 import type { Talk, TalkStep } from "@/content/schema";
 import { SettingsScreen } from "@/app/SettingsScreen";
-import { openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/live";
+import { liveAvailable, openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { useAppSettings } from "@/lib/app-settings";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
-import { looksJapanese, repeatOk } from "@/lib/voice-check";
+import { fillFoodCheck } from "@/lib/foods";
+import { FURIGANA } from "@/lib/furigana-index";
+import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-check";
+import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
+import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
+import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 
 const TALKS = (talksJson as unknown as { talks: Talk[] }).talks;
 const BASE = import.meta.env.BASE_URL;
+
+/**
+ * 学生が 書いた 報告の 文（repeat の written）。合格した 3文の 報告が 無い ときは null（台本の say を 見本に する）。
+ * 朝礼の 報告を 声で 言う（docs/design/09_チケットと朝礼.md §3-2）。
+ */
+function writtenLine(step: TalkStep | undefined): string | null {
+  if (!step || step.kind !== "repeat" || !step.written) return null;
+  const r = useGame.getState().wrapReports[step.written.report];
+  if (!r || r.mode !== "three") return null;
+  return r.text.split("\n")[step.written.line]?.trim() || null;
+}
 
 type Status = "idle" | "connecting" | "live" | "error" | "done";
 /** listen: 学生の 番 / talking: マイクが 開いている / judging: 聞きとり中 / partner: 相手が 質問・しめくくりを 言っている */
@@ -30,11 +46,21 @@ type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed";
  * 質問は 台本（content/talks.json）の 文を 相手に「そのまま 言って」と 頼み、画面には 台本の 文を 出す（ふりがなが 付く）。
  */
 export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => void }) {
-  const talk = TALKS.find((x) => x.id === talkId);
+  // 先輩の 質問が 毎回 変わる 会話は、開いた ときに 1つ 選ぶ（開いて いる 間は 変えない）
+  const talk = useMemo(() => {
+    const found = TALKS.find((x) => x.id === talkId);
+    if (!found) return undefined;
+    const picked = pickTalk(found, talkQuestionPicker());
+    // 見本なしの 形が 別の データ（deepOf）に ある ときは、それを 使う
+    const deep = picked.deep ?? TALKS.find((x) => x.deepOf === talkId && x.deep)?.deep;
+    return deep ? { ...picked, deep } : picked;
+  }, [talkId]);
   const [, navigate] = useLocation();
   const profile = useGame((s) => s.profile);
   const teacher = useAppSettings((s) => s.teacherName);
-  const vars = { name: profile.name, nickname: profile.nickname, teacher };
+  // 台本の 変数（メニューで 決めた 料理の %food% など）も 使える
+  const playVars = usePlay((x) => x.vars);
+  const vars = { ...playVars, name: profile.name, nickname: profile.nickname, teacher };
   const varsRef = useRef(vars);
   varsRef.current = vars;
 
@@ -49,6 +75,17 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const [speaking, setSpeaking] = useState(false);
   const [hint, setHint] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  /**
+   * 見本なしの 会話（上級。docs/design/09_チケットと朝礼.md §7）。学生が「見本なしで 話す」を 押した とき、
+   * または 見本なしを えらんだ 人だけの 場面（deepFirst）。つながらない ときは 見本の ある 形に もどる。
+   */
+  const [deep, setDeep] = useState(() => Boolean(talk?.deep && talk.deepFirst));
+  /** 見本なしの 何往復目か（0 = はじめの 質問）。 */
+  const [deepRound, setDeepRound] = useState(0);
+  /** 見本なしから 見本の ある 形に もどった（つながらなかった・切れた）。 */
+  const [fellBack, setFellBack] = useState(false);
+  /** 先輩が 次の 質問を 選んで 言って いる（マイクは 待つ）。 */
+  const [choosingNow, setChoosingNow] = useState(false);
 
   const conn = useRef<LiveConn | null>(null);
   const heardRef = useRef("");
@@ -60,6 +97,19 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const replyFresh = useRef(true);
   const judgeTimer = useRef<number | null>(null);
   const closingRef = useRef(false);
+  const deepRef = useRef(deep);
+  deepRef.current = deep;
+  const deepRoundRef = useRef(0);
+  /** 見本なしで 学生が 答えた 文（先輩の 次の 質問を 選ぶ ため）。 */
+  const deepAnswers = useRef<string[]>([]);
+  /** 先輩が もう 聞いた 候補の 番号。 */
+  const deepAsked = useRef<Set<number>>(new Set());
+  /** 先輩が 今 選んで いる 候補（並べた 順）。選んで いない ときは null。 */
+  const choosing = useRef<number[] | null>(null);
+  /** 先輩が 選んで 言った 文字（候補と くらべる）。 */
+  const choiceSaid = useRef("");
+  /** 今 聞いて いる 質問の 文（聞きとれなかった ときに もう一度 言う）。 */
+  const deepAsk = useRef("");
 
   const setPhaseBoth = (p: Phase) => {
     phaseRef.current = p;
@@ -81,9 +131,72 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     conn.current?.prompt(`${english} 「${line}」`);
   }, []);
 
+  /** 見本なしの 会話の i 往復目へ（0 = はじめの 質問。more を こえたら しめくくり）。 */
+  const goDeep = useCallback(
+    (i: number) => {
+      const d = talk?.deep;
+      if (!d) return;
+      setHint(false);
+      setHeard("");
+      heardRef.current = "";
+      if (i > d.more) {
+        closingRef.current = true;
+        partnerSays(d.closing, "Now say exactly this sentence to the new employee, then stop:");
+        return;
+      }
+      deepRoundRef.current = i;
+      setDeepRound(i);
+      if (i === 0) {
+        deepAsk.current = d.open;
+        partnerSays(
+          d.open,
+          "Now ask the new employee exactly this, in Japanese, then stop and wait:",
+        );
+        return;
+      }
+      // 答えに 合う 順に 並べた 候補から、相手に 1つ 選んで もらう
+      const order = rankFollows(d.follows, deepAnswers.current, deepAsked.current).slice(0, 3);
+      const lines = order.map((n) => fill(d.follows[n]!.ask, varsRef.current));
+      choosing.current = order;
+      setChoosingNow(true);
+      choiceSaid.current = "";
+      freeReply.current = false;
+      setPhaseBoth("partner");
+      conn.current?.prompt(followPrompt(lines));
+    },
+    [talk, partnerSays],
+  );
+
+  /** 先輩が 言い おわった 質問を、候補の 文（ふりがな 付き）に して 出す。 */
+  const settleChoice = useCallback(() => {
+    const d = talk?.deep;
+    const order = choosing.current;
+    choosing.current = null;
+    setChoosingNow(false);
+    if (!d || !order || order.length === 0) return;
+    const lines = order.map((n) => fill(d.follows[n]!.ask, varsRef.current));
+    const hit = matchFollow(choiceSaid.current, lines, FURIGANA);
+    // どれにも 近くない ときは、いちばん 合う 候補を 出して、もう一度 その 文を 言って もらう
+    const k = hit >= 0 ? hit : 0;
+    deepAsked.current.add(order[k]!);
+    deepAsk.current = lines[k]!;
+    setPartnerLines((ls) => [...ls, lines[k]!].slice(-2));
+    if (hit < 0) {
+      conn.current?.prompt(
+        `Now ask the new employee exactly this, in Japanese, then stop and wait: 「${lines[k]!}」`,
+      );
+      return;
+    }
+    setPhaseBoth("listen");
+  }, [talk]);
+
   const goStep = useCallback(
     (i: number) => {
       if (!talk) return;
+      if (deepRef.current) {
+        goDeep(i);
+        return;
+      }
       setHint(false);
       setHeard("");
       heardRef.current = "";
@@ -105,20 +218,56 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       if (step.kind === "answer") {
         const q = step.lead ? `${step.lead} ${step.ask}` : step.ask;
         partnerSays(q, "Now ask the new employee exactly this, in Japanese, then stop and wait:");
+      } else if (step.lead) {
+        // 言う 前の 一言（「では、報告を どうぞ。」）。言い おわったら 学生の 番
+        partnerSays(
+          step.lead,
+          "Now say exactly this sentence to the new employee, then stop and wait:",
+        );
       } else {
         setPhaseBoth("listen");
       }
     },
-    [talk, partnerSays],
+    [talk, partnerSays, goDeep],
   );
 
   /** 1回の 発言を 見る（相手の 返事が おわった あと）。 */
   const judge = useCallback(() => {
     if (!talk || phaseRef.current !== "judging") return;
-    const step = talk.steps[stepRef.current]!;
     const said = heardRef.current;
+    if (deepRef.current && talk.deep) {
+      const d = talk.deep;
+      const round = deepRoundRef.current;
+      // はじめの 答え: 大事な ことばが 入って いるか（朝礼なら「昨日」「今日」）
+      if (round === 0 && d.check) {
+        if (!repeatOk(said, fillFoodCheck(d.check, varsRef.current), d.need ?? d.check.length)) {
+          setResult("retry");
+          setPhaseBoth("listen");
+          return;
+        }
+      } else if (!looksJapanese(said)) {
+        setResult("unclear");
+        partnerSays(
+          deepAsk.current,
+          "The answer was not clear. Kindly ask the same question again, slowly:",
+        );
+        return;
+      }
+      setResult("ok");
+      playSfx("ok");
+      deepAnswers.current.push(said);
+      goDeep(round + 1);
+      return;
+    }
+    const step = talk.steps[stepRef.current]!;
     if (step.kind === "repeat") {
-      if (repeatOk(said, step.check, step.need)) {
+      const groups = fillFoodCheck(step.check, varsRef.current);
+      const own = writtenLine(step);
+      // 自分で 書いた 文が 見本の ときは、check は「必ず 入る ことば」。書いた 文の ことばは 半分で よい
+      const ok = own
+        ? writtenOk(said, writtenGroups(own, FURIGANA), groups)
+        : repeatOk(said, groups, Math.min(step.need, groups.length));
+      if (ok) {
         setResult("ok");
         playSfx("ok");
         goStep(stepRef.current + 1);
@@ -130,7 +279,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     }
     // 言葉が 入っているかを 見る 質問（ヘンディさんの お話の あとの「大切な ことは 何でしたか」）
     if (step.check) {
-      if (repeatOk(said, step.check, step.need ?? 1)) {
+      if (repeatOk(said, fillFoodCheck(step.check, varsRef.current), step.need ?? 1)) {
         setResult("ok");
         playSfx("ok");
         goStep(stepRef.current + 1);
@@ -150,7 +299,26 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         "The answer was not clear. Kindly ask the same question again, slowly:",
       );
     }
-  }, [talk, goStep, partnerSays]);
+  }, [talk, goStep, goDeep, partnerSays]);
+
+  /** 見本なしの 会話が できない（つながらない・切れた）→ 今までの 見本の ある 形に もどる。 */
+  const fallBack = useCallback(() => {
+    conn.current?.close();
+    conn.current = null;
+    choosing.current = null;
+    setChoosingNow(false);
+    deepRef.current = false;
+    setDeep(false);
+    setFellBack(true);
+    setErr(null);
+    stepRef.current = 0;
+    setStepIndex(0);
+    setPartnerLines([]);
+    setResult(null);
+    phaseRef.current = "listen";
+    setPhase("listen");
+    setStatus("idle");
+  }, []);
 
   const onEvent = useCallback(
     (e: LiveEvent) => {
@@ -160,6 +328,10 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
           setHeard(heardRef.current);
           return;
         case "said":
+          if (choosing.current) {
+            choiceSaid.current += e.text;
+            return;
+          }
           if (!freeReply.current) return;
           if (replyFresh.current) {
             replyFresh.current = false;
@@ -177,43 +349,72 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
             if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
             judgeTimer.current = window.setTimeout(judge, 500);
           } else if (phaseRef.current === "partner") {
-            if (closingRef.current) setStatus("done");
+            if (choosing.current) settleChoice();
+            else if (closingRef.current) setStatus("done");
             else setPhaseBoth("listen");
           }
           return;
         case "closed":
+          conn.current = null;
+          // 見本なしの 会話が 切れた ときは、見本の ある 形で はじめから
+          if (deepRef.current) {
+            fallBack();
+            return;
+          }
           setErr("closed");
           setStatus("error");
-          conn.current = null;
           return;
       }
     },
-    [judge],
+    [judge, settleChoice, fallBack],
   );
 
-  const connect = useCallback(async () => {
-    if (!talk) return;
-    setErr(null);
-    setStatus("connecting");
-    try {
-      conn.current = await openLive({
-        apiKey: useSettings.getState().geminiKey,
-        system: fill(talk.persona, varsRef.current),
-        voice: talk.voice,
-        onEvent,
-      });
-      setStatus("live");
-      closingRef.current = false;
-      goStep(stepRef.current);
-    } catch (e) {
-      setErr(e instanceof LiveError ? e.reason : "network");
-      setStatus("error");
-    }
-  }, [talk, onEvent, goStep]);
+  const connect = useCallback(
+    async (wantDeep: boolean = deepRef.current) => {
+      if (!talk) return;
+      const useDeep = wantDeep && Boolean(talk.deep);
+      deepRef.current = useDeep;
+      setDeep(useDeep);
+      setErr(null);
+      setStatus("connecting");
+      try {
+        conn.current = await openLive({
+          apiKey: useSettings.getState().geminiKey,
+          system: fill(useDeep && talk.deep ? talk.deep.persona : talk.persona, varsRef.current),
+          voice: talk.voice,
+          onEvent,
+        });
+        setStatus("live");
+        closingRef.current = false;
+        if (useDeep) {
+          deepAnswers.current = [];
+          deepAsked.current = new Set();
+          goStep(0);
+        } else {
+          goStep(stepRef.current);
+        }
+      } catch (e) {
+        if (useDeep) {
+          fallBack();
+          return;
+        }
+        setErr(e instanceof LiveError ? e.reason : "network");
+        setStatus("error");
+      }
+    },
+    [talk, onEvent, goStep, fallBack],
+  );
+
+  // 見本なしで 話しおわったら、この あとの 見本なしの 場面（台本の ifVar "deep"）も 出す
+  useEffect(() => {
+    if (status === "done" && deep) usePlay.setState((s) => ({ vars: { ...s.vars, deep: "1" } }));
+  }, [status, deep]);
 
   const talkStart = useCallback(() => {
     if (status !== "live" || !conn.current) return;
     if (phaseRef.current !== "listen" && phaseRef.current !== "partner") return;
+    // 先輩が 次の 質問を 選んで いる 間は 待つ（質問を 聞いてから 答える）
+    if (choosing.current) return;
     // 相手が 質問を 言っている とちゅうでも、話しはじめたら 相手の 声は 止める
     heardRef.current = "";
     setHeard("");
@@ -264,13 +465,27 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     [],
   );
 
-  if (!talk) return null;
+  // キーが 無い ときは 出さない 会話（optional）は、すぐ 先へ 進む（書く 形だけで 進める）
+  const skip = Boolean(talk?.optional) && !liveAvailable(useSettings.getState().geminiKey);
+  const skipped = useRef(false);
+  useEffect(() => {
+    if (!skip || skipped.current) return;
+    skipped.current = true;
+    onDone();
+  }, [skip, onDone]);
+
+  if (!talk || skip) return null;
   const step: TalkStep | undefined = talk.steps[stepIndex];
+  const own = writtenLine(step);
   const face =
     talk.partner === "hendy" || talk.partner === "yamamoto"
       ? `${BASE}img/people/${talk.partner}.webp`
       : null;
   const errKey: UiKey | null = err ? (`talk.err.${err}` as UiKey) : null;
+  const d = talk.deep;
+  // 見本なしの 会話を えらべるか（キーが 無い ときは 今までの 形だけ）
+  const canDeep = Boolean(d) && liveAvailable(useSettings.getState().geminiKey);
+  const retryText = deep ? d?.retry : step?.retry;
 
   return (
     <div
@@ -315,8 +530,44 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
           </div>
         </div>
 
+        {/* すること（見本なし） */}
+        {status === "live" && deep && d && (
+          <div className="cream-box rounded-2xl p-3.5" data-testid="talk-deep">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="inline-flex items-center gap-2 rounded-full bg-[#b8452c] px-3 py-0.5 text-sm font-extrabold text-white">
+                <span aria-hidden>🔥</span>
+                <RubyText text={t("talk.deepBadge")} />
+                <span data-testid="talk-deep-round">
+                  {Math.min(deepRound + 1, d.more + 1)}/{d.more + 1}
+                </span>
+              </p>
+              <p className="text-cocoa text-base font-bold">
+                <RubyText text={deepRound === 0 ? t("talk.deepOpen") : t("talk.deepFollow")} />
+              </p>
+            </div>
+            {deepRound === 0 && d.points && (
+              <div
+                className="mt-2 flex flex-wrap items-center gap-2"
+                data-testid="talk-deep-points"
+              >
+                <span className="text-cocoa text-sm font-extrabold">
+                  <RubyText text={t("talk.deepPoints")} />
+                </span>
+                {d.points.map((pt) => (
+                  <span
+                    key={pt}
+                    className="rounded-full border-2 border-[#e6d4b3] bg-white px-3 py-0.5 text-base font-bold"
+                  >
+                    <RubyText text={pt} />
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* すること */}
-        {status === "live" && step && (
+        {status === "live" && !deep && step && (
           <div className="cream-box rounded-2xl p-3.5">
             {step.kind === "repeat" ? (
               <>
@@ -326,9 +577,15 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 <p
                   className="text-ink text-2xl leading-[2.3] font-extrabold"
                   data-testid="talk-line"
+                  data-own={own ? "true" : "false"}
                 >
-                  <RubyText text={fill(step.say, vars)} />
+                  <RubyText text={own ?? fill(step.say, vars)} />
                 </p>
+                {own && (
+                  <p className="text-cocoa text-sm font-bold" data-testid="talk-own">
+                    <RubyText text={t("talk.ownLine")} />
+                  </p>
+                )}
               </>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
@@ -373,9 +630,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 <RubyText text={t("talk.ok")} />
               </p>
             )}
-            {result === "retry" && step?.retry && (
+            {result === "retry" && retryText && (
               <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="talk-retry">
-                <RubyText text={step.retry} />
+                <RubyText text={fill(retryText, vars)} />
               </p>
             )}
             {result === "unclear" && (
@@ -390,16 +647,36 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         <div className="flex flex-wrap items-center gap-3">
           {status === "idle" && (
             <>
+              {fellBack && (
+                <p
+                  className="w-full text-base font-extrabold text-[#b45a0c]"
+                  data-testid="talk-fallback"
+                >
+                  <RubyText text={t("talk.deepFallback")} />
+                </p>
+              )}
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => void connect()}
+                onClick={() => void connect(deep && canDeep)}
                 data-testid="talk-start"
               >
-                <MicIcon /> <RubyText text={t("talk.start")} />
+                <MicIcon />{" "}
+                <RubyText text={deep && canDeep ? t("talk.deepStart") : t("talk.start")} />
               </button>
+              {/* 見本なしで 話す（上級。自分で えらぶ。えらばなければ 今までと 同じ） */}
+              {canDeep && !deep && !fellBack && (
+                <button
+                  type="button"
+                  className="btn min-h-11 border-2 border-[#8f3320] bg-[linear-gradient(180deg,#d9643f,#b8452c)] px-4 text-white shadow-[0_3px_0_#7a2a1a]"
+                  onClick={() => void connect(true)}
+                  data-testid="talk-deep-start"
+                >
+                  <span aria-hidden>🔥</span> <RubyText text={t("talk.deepStart")} />
+                </button>
+              )}
               <span className="text-cocoa text-sm font-bold">
-                <RubyText text={t("talk.startHelp")} />
+                <RubyText text={canDeep && !fellBack ? t("talk.deepHelp") : t("talk.startHelp")} />
               </span>
             </>
           )}
@@ -419,7 +696,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                       ? "border-[#48362c] bg-[#6e5648]"
                       : "border-[#18825a] bg-[linear-gradient(180deg,#32bd86,#1f9b6c)] shadow-[0_4px_0_#136848]"
                 }`}
-                disabled={phase === "judging"}
+                disabled={phase === "judging" || choosingNow}
                 onClick={() => (phase === "talking" ? talkEnd() : talkStart())}
                 data-testid="talk-mic"
               >
@@ -465,8 +742,8 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
           )}
           {status === "done" && (
             <>
-              <p className="font-extrabold text-[#157a4e]">
-                <RubyText text={t("talk.done")} />
+              <p className="font-extrabold text-[#157a4e]" data-testid="talk-done">
+                <RubyText text={deep ? t("talk.deepDone") : t("talk.done")} />
               </p>
               <button
                 type="button"

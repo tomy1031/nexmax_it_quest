@@ -1,0 +1,390 @@
+{
+  "id": "lunch2",
+  "title": "日本の 生活：食品サンプルの 店",
+  "subtitle": "入口の サンプルを 見て、「これを ください。」と 注文します。",
+  "day": "04-02",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "サンプルを 見る"
+    },
+    {
+      "no": 2,
+      "title": "注文する"
+    },
+    {
+      "no": 3,
+      "title": "食べながら 話す"
+    },
+    {
+      "no": 4,
+      "title": "会計"
+    }
+  ],
+  "words": [
+    {
+      "word": "食品サンプル",
+      "en": "plastic food model"
+    },
+    {
+      "word": "本物",
+      "en": "the real thing"
+    },
+    {
+      "word": "別々",
+      "en": "separately"
+    },
+    {
+      "word": "一緒",
+      "en": "together"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-sample",
+      "chapter": 1,
+      "title": "サンプルを 見る",
+      "scene": "sample-shop",
+      "spawn": "door",
+      "words": ["shokuhin-sample", "honmono"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "昨日は 入社式でした。今日の お昼です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は ちがう 店に 行きましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ここは「キッチン ひまわり」です。"
+        },
+        {
+          "t": "focus",
+          "target": "showcase"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "入口の ケースを 見て ください。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "これは 食品サンプルです。本物では ありません。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "shokuhin-sample"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "名前が 読めなくても、見て 選べます。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "サンプルを 押して、料理を 1つ 選ぼう",
+          "hints": ["ケースの 中の サンプルを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "food:chosen"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%food%ですね。おいしそうです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "店員さんに 話しかけよう",
+          "target": "waiter",
+          "arrow": true,
+          "hints": ["エプロンの 店員さんを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:waiter"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "waiter"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "いらっしゃいませ。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch2-enter"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "2名さまですね。こちらの 席へ どうぞ。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "席に 座ろう",
+          "target": "my-seat",
+          "arrow": true,
+          "hints": ["光って いる 席を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-seat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        }
+      ]
+    },
+    {
+      "id": "s02-order",
+      "chapter": 2,
+      "title": "注文する",
+      "scene": "sample-shop",
+      "spawn": "my-seat-stand",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "お水と メニューです。どうぞ。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "メニューにも 写真が ありますね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%food%の 写真を 指で さして ください。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "近い 物は「これ」と 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「これを ください。」で 注文できます。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "手を あげて、店員さんを 呼ぼう",
+          "hints": ["下の「手を あげる」の ボタンを 押しましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "emote:raise"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "waiter-come"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch2-order"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "%food%ですね。少し お待ちください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "上手に 注文できましたね。"
+        }
+      ]
+    },
+    {
+      "id": "s03-eat",
+      "chapter": 3,
+      "title": "食べながら 話す",
+      "scene": "sample-shop",
+      "spawn": "my-seat-stand",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "waiter-come"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "お待たせしました。%food%です。"
+        },
+        {
+          "t": "panel",
+          "id": "food-serve"
+        },
+        {
+          "t": "fx",
+          "id": "food-on-table"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%senpai%"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "入口の サンプルと 同じか、見て みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch2-eat"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "午後の 仕事も がんばりましょう。"
+        }
+      ]
+    },
+    {
+      "id": "s04-pay",
+      "chapter": 4,
+      "title": "会計",
+      "scene": "sample-shop",
+      "spawn": "my-seat-stand",
+      "words": ["betsubetsu", "issho"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は 別々に 払いましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「別々」は、1人ずつ 払う ことです。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "betsubetsu"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat-stand"
+        },
+        {
+          "t": "objective",
+          "text": "レジへ 行こう",
+          "target": "register",
+          "arrow": true,
+          "hints": ["出口の 近くの レジを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:register"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch2-pay"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "%price%円です。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "%food%が、食べ物ずかんに 入りました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "町で サンプルを 見たら、名前を 読んで みましょう。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "food-book"
+        }
+      ]
+    }
+  ]
+}

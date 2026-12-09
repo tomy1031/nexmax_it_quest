@@ -8,6 +8,7 @@ import { useSetupComplete } from "@/app/use-setup";
 import { ROUTER_BASE } from "@/lib/env";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
+import { Cheers } from "@/ui/Cheers";
 
 const DiveScreen = lazy(() => import("@/app/DiveScreen"));
 const StageScreen = lazy(() => import("@/app/StageScreen"));
@@ -74,6 +75,8 @@ export function App() {
           </Route>
         </Switch>
       </Suspense>
+      {/* 「分かった！」の 小さい 演出（★・なぜ？・区切り）。どの 画面の 上にも 出す */}
+      <Cheers />
     </Router>
   );
 }

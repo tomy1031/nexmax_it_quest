@@ -4,17 +4,34 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, FLAT, merge } from "@/factory/kit";
-import { Prop } from "@/factory/props";
-import { LaptopScreen } from "@/factory/small-parts";
+import { box, FLAT, merge } from "@/factory/kit";
+import {
+  BookRow,
+  headphonesGeo,
+  mergeAt,
+  MONITOR_SCREEN,
+  monitorStickiesGeo,
+  ScreenBank,
+  ServerRack,
+  type ScreenSpec,
+} from "@/factory/office-parts";
+import { Many, Prop, type Place } from "@/factory/props";
+import { LAPTOP_SCREEN, LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { DenwaParts } from "@/stages/stage2/denwa-parts";
+import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
+import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
+import { NippoEvening } from "@/stages/stage2/nippo-parts";
+import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
+import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
@@ -23,6 +40,8 @@ import type { Rect, V3 } from "@/three/layout";
  * つくえの 島が 2つ（ノートパソコン）・ヘンディさんの 席・自分の 席（my-desk。パソコンが 光る）・植木・窓・
  * エレベーターの 戸（はじめに 立つ 所）・おくの かべに「会議室A」の 戸（door-a。上に 看板）。名前の 無い 社員が 3人。
  * テスター業務（ステージ2）では ヘンディさんの 状態（電話中・話し中・いそがしい・話しかけOK）が 3D で 変わる。
+ * IT の 会社らしい インテリア（docs/design/00_全体設計.md「オフィスの インテリア」）: 机の 画面（コード・ターミナル・ブラウザ）・
+ * おくの かべの カンバン（学生の チケットの 付せんが 動く）・CI の 大きい 画面・カレンダー・サーバーの たな・技術書・ヘッドホン。
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
@@ -39,12 +58,117 @@ const MY_DESK: [number, number] = [ISLANDS[1]! + DESK_DX[1]!, FRONT_Z];
 const DOOR_A_X = 4.6;
 
 const WALK: Rect[] = [{ minX: -6.5, maxX: 6.5, minZ: -4.5, maxZ: 4.5 }];
-const BLOCKS: Rect[] = ISLANDS.flatMap((cx) => [
-  { minX: cx - 1.6, maxX: cx + 1.6, minZ: -0.8, maxZ: 0.8 },
-  // いす
-  { minX: cx - 1.6, maxX: cx + 1.6, minZ: 0.85, maxZ: 1.35 },
-  { minX: cx - 1.6, maxX: cx + 1.6, minZ: -1.35, maxZ: -0.85 },
+const BLOCKS: Rect[] = [
+  ...ISLANDS.flatMap((cx, i) => [
+    // つくえ（島の 外がわの はしに 引き出しが ある）
+    { minX: cx - (i === 0 ? 2.25 : 1.6), maxX: cx + (i === 1 ? 2.25 : 1.6), minZ: -0.8, maxZ: 0.8 },
+    // いす
+    { minX: cx - 1.6, maxX: cx + 1.6, minZ: 0.85, maxZ: 1.35 },
+    { minX: cx - 1.6, maxX: cx + 1.6, minZ: -1.35, maxZ: -0.85 },
+  ]),
+  // おくの かべ: 書類の たな・お茶の コーナー
+  { minX: -5.95, maxX: -3.45, minZ: -4.5, maxZ: -4.3 },
+  { minX: 0.85, maxX: 2.95, minZ: -4.5, maxZ: -4.0 },
+  // 右の かべ: ロッカー・分別の ごみ箱・シュレッダー・プリンター
+  { minX: 5.95, maxX: 6.5, minZ: -3.45, maxZ: 2.2 },
+  // 右の おくの すみ: サーバーの たなと 植木
+  { minX: 5.45, maxX: 6.5, minZ: -4.5, maxZ: -4.05 },
+  // 手前の かべ: ソファと 植木の 仕切り
+  { minX: -5.5, maxX: -2.0, minZ: 4.0, maxZ: 4.5 },
+];
+
+/** つくえ（2人が 向かい合う 机）の まん中（x）。 */
+const BENCH_X = ISLANDS.flatMap((cx) => DESK_DX.map((dx) => cx + dx));
+const HALF = Math.PI / 2;
+
+// 家具（polyfork の Office キット）。同じ 部品は Many で まとめて 置く
+const AT_BENCH: Place[] = BENCH_X.map((x) => ({ p: [x, 0, 0] }));
+const AT_SCREEN: Place[] = BENCH_X.map((x) => ({ p: [x, 0, -0.035] }));
+const AT_CHAIR: Place[] = BENCH_X.flatMap((x) => [
+  { p: [x, 0, FRONT_Z + 0.85], r: Math.PI },
+  { p: [x, 0, BACK_Z - 0.85] },
 ]);
+/** 手前の 列は ノートパソコン（自分の 席は 光る 画面が 要るので 別に 置く）。 */
+const AT_LAPTOP: Place[] = BENCH_X.filter((x) => x !== MY_DESK[0]).map((x) => ({
+  p: [x, 0.72, FRONT_Z - 0.05],
+}));
+/** おくの 列は モニターと キーボードと マウス（人は -z 側に 座る）。 */
+const AT_MONITOR: Place[] = BENCH_X.map((x) => ({ p: [x, 0, -0.15], r: Math.PI }));
+const AT_KEYBOARD: Place[] = BENCH_X.map((x) => ({ p: [x, 0.72, -0.52], r: Math.PI }));
+const AT_MOUSE: Place[] = BENCH_X.map((x) => ({ p: [x - 0.33, 0.72, -0.52], r: Math.PI }));
+const AT_PEDESTAL: Place[] = [
+  { p: [ISLANDS[0]! - 1.9, 0, 0.45], r: -HALF },
+  { p: [ISLANDS[0]! - 1.9, 0, -0.45], r: -HALF },
+  { p: [ISLANDS[1]! + 1.9, 0, 0.45], r: HALF },
+  { p: [ISLANDS[1]! + 1.9, 0, -0.45], r: HALF },
+];
+const AT_MUG: Place[] = [
+  { p: [HENDY_DESK[0] + 0.5, 0.72, HENDY_DESK[1]] },
+  { p: [BENCH_X[0]! + 0.55, 0.72, -0.45], r: 2.2 },
+  { p: [BENCH_X[3]! - 0.55, 0.72, -0.4], r: 1.0 },
+  // お茶の コーナーの 台の 上
+  { p: [1.15, 0.9, -4.55], r: 0.6 },
+  { p: [1.32, 0.9, -4.64], r: 2.4 },
+];
+const AT_PAPER: Place[] = [
+  { p: [HENDY_DESK[0] - 0.5, 0.72, 0.5], r: 0.2 },
+  { p: [BENCH_X[2]! + 0.5, 0.72, 0.5], r: -0.15 },
+  { p: [BENCH_X[1]! + 0.5, 0.72, -0.5], r: 0.3 },
+  { p: [ISLANDS[1]! + 1.9, 0.6, -0.45], r: HALF },
+];
+const AT_CUPBOARD: Place[] = [-5.5, -4.7, -3.9].map((x) => ({ p: [x, 0, -4.67] }));
+const AT_LOCKER: Place[] = [-3.2, -2.8, -2.4, -2.0].map((z) => ({ p: [6.65, 0, z], r: -HALF }));
+const AT_PLANTER: Place[] = [
+  // 窓ぎわ
+  { p: [-6.68, 0, -2.2], r: HALF },
+  { p: [-6.68, 0, 1.4], r: HALF },
+  // ソファの 横
+  { p: [-2.9, 0, 4.68], r: Math.PI },
+];
+const AT_BIN: Place[] = [{ p: [2.75, 0, -4.65] }, { p: [6.6, 0, 1.95] }];
+const AT_ART: Place[] = [
+  { p: [0.6, 0, 4.87], r: Math.PI },
+  { p: [1.4, 0, 4.87], r: Math.PI },
+  { p: [3.3, 0, -4.87] },
+  { p: [6.87, 0.15, -1.25], r: -HALF },
+  { p: [6.87, 0.15, -0.55], r: -HALF },
+];
+
+/** 机の 画面（おくの 列は モニター、手前の 列は ノートパソコン。自分の 席は 別）。 */
+const MONITOR_KINDS = ["code", "design", "terminal", "sheet"] as const;
+const LAPTOP_KINDS = ["chat", "browser", "code"] as const;
+const SCREENS: ScreenSpec[] = [
+  ...AT_MONITOR.map((m, i) => ({
+    at: m.p,
+    yaw: m.r,
+    offset: MONITOR_SCREEN.offset,
+    w: MONITOR_SCREEN.w,
+    h: MONITOR_SCREEN.h,
+    kind: MONITOR_KINDS[i % MONITOR_KINDS.length]!,
+    seed: i * 3 + 1,
+  })),
+  ...AT_LAPTOP.map((l, i) => ({
+    at: l.p,
+    offset: LAPTOP_SCREEN.offset,
+    tilt: LAPTOP_SCREEN.rotation[0],
+    w: LAPTOP_SCREEN.width,
+    h: LAPTOP_SCREEN.height,
+    kind: LAPTOP_KINDS[i % LAPTOP_KINDS.length]!,
+    seed: i * 2 + 1,
+  })),
+];
+/** 机の 上の 小物: ヘッドホン・小さい 植木・モニターの ふちの 付せん。 */
+const AT_HEADPHONES = [
+  { p: [BENCH_X[1]! + 0.32, 0.72, -0.62] as [number, number, number], r: 0.4 },
+  { p: [BENCH_X[0]! - 0.42, 0.72, 0.55] as [number, number, number], r: -0.3 },
+  { p: [BENCH_X[2]! - 0.42, 0.72, 0.58] as [number, number, number], r: 2.6 },
+];
+const AT_HERB: Place[] = [
+  { p: [BENCH_X[0]! + 0.6, 0.72, -0.32] },
+  { p: [BENCH_X[3]! + 0.58, 0.72, -0.45], r: 1.2 },
+  { p: [MY_DESK[0] - 0.5, 0.72, 0.22], r: 0.6 },
+];
+const STICKY_MONITORS = [0, 2, 3];
 
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
@@ -60,6 +184,10 @@ export function OfficeFloorScene() {
     shots: {
       hendy: { pos: [HENDY_DESK[0] + 1.5, 1.55, 4.3], look: [HENDY_DESK[0], 0.75, 1.6], fov: 48 },
       "my-desk": { pos: [MY_DESK[0] + 0.15, 1.3, 1.9], look: [MY_DESK[0], 0.8, 0.3], fov: 46 },
+      // 夕方の 日報（時計・カンバン・帰る ときの あいさつ）
+      ...NIPPO_SHOTS,
+      // 会社の 電話（会議中の 札・電話・ヘンディさんの 机の 伝言メモ）
+      ...DENWA_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -73,11 +201,17 @@ export function OfficeFloorScene() {
   const showHendy = useWaiting("hendy");
   const showDesk = useWaiting("my-desk");
   const showDoor = useWaiting("door-a");
+  // 夕方の 日報: 17時30分の 夕やけ（窓の 外が オレンジ色）
+  const evening = stageId === "nippo";
+  // 会社の 電話: ヘンディさんは 会議中（もどる 場面まで 席に いない）。もどったら 折り返しの 電話を かける
+  const sectionId = usePlay((s) => s.sectionId);
+  const hendyAway = stageId === "denwa" && sectionId !== "s03-modoru";
+  const hendyCalling = useHendyCalling();
 
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
 
   const hendyMotion: ChibiMotion =
-    testerActive && hendyState === "phone"
+    hendyCalling || (testerActive && hendyState === "phone")
       ? "calling"
       : testerActive && hendyState === "talking"
         ? "talking"
@@ -88,7 +222,7 @@ export function OfficeFloorScene() {
             : "idle";
 
   const hendyHolding: ChibiHolding | undefined =
-    testerActive && hendyState === "phone"
+    hendyCalling || (testerActive && hendyState === "phone")
       ? "phone"
       : testerActive && hendyState === "busy"
         ? "notebook"
@@ -137,51 +271,81 @@ export function OfficeFloorScene() {
         // 床の 通路
         box(12.6, 0.01, 1.2, "#d2c4ab", { pos: [0, 0.006, 2.6] }),
         box(1.2, 0.01, 4.0, "#d2c4ab", { pos: [DOOR_A_X, 0.006, -2.6] }),
-        // コピー機の ような 台
-        block(1.0, 0.95, 0.6, "#dfe3e8", { pos: [6.2, 0, 1.6] }),
       ]),
     [],
   );
 
-  // つくえと いす（手前の 列は 人が +z 側、おくの 列は -z 側）
-  const desks = ISLANDS.flatMap((cx) =>
-    DESK_DX.flatMap((dx) => [
-      { x: cx + dx, z: FRONT_Z, back: false },
-      { x: cx + dx, z: BACK_Z, back: true },
-    ]),
+  const clutter = useMemo(
+    () =>
+      merge([
+        mergeAt(headphonesGeo(), AT_HEADPHONES),
+        mergeAt(
+          monitorStickiesGeo(),
+          STICKY_MONITORS.map((i) => ({ p: AT_MONITOR[i]!.p, r: AT_MONITOR[i]!.r })),
+        ),
+      ]),
+    [],
   );
 
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={["#e8f3f6"]} />
+      <color attach="background" args={[evening ? "#f8e2cc" : "#e8f3f6"]} />
       <mesh geometry={geo} material={FLAT} />
+      <mesh geometry={clutter} material={FLAT} />
+      <ScreenBank items={SCREENS} />
       <WalkSurface size={[14, 10]} center={[0, 0]} />
 
       {/* 窓の 外（春の 空） */}
       <mesh position={[-7.15, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[10, 1.8]} />
-        <meshBasicMaterial color="#bfe3fb" />
+        <meshBasicMaterial color={evening ? "#ffc08a" : "#bfe3fb"} />
       </mesh>
 
-      {desks.map((d) => (
-        <group key={`${d.x},${d.z}`}>
-          <Prop url="home/desk" position={[d.x, 0, d.z]} />
-          <Prop
-            url="home/chair"
-            position={[d.x, 0, d.z + (d.back ? -0.85 : 0.85)]}
-            rotationY={d.back ? 0 : Math.PI}
-          />
-          {!(d.x === MY_DESK[0] && d.z === MY_DESK[1]) && (
-            <Prop
-              url="home/laptop"
-              position={[d.x, 0.72, d.z + (d.back ? 0.05 : -0.05)]}
-              rotationY={d.back ? Math.PI : 0}
-            />
-          )}
-        </group>
-      ))}
-      <Prop url="home/mug" position={[HENDY_DESK[0] + 0.5, 0.72, HENDY_DESK[1]]} />
+      {/* つくえの 島（手前の 列は 人が +z 側、おくの 列は -z 側）。向かい合う 机の 間に 布の 仕切り */}
+      <Many url="office/bench-desk" at={AT_BENCH} />
+      <Many url="office/desk-screen" at={AT_SCREEN} />
+      <Many url="office/task-chair" at={AT_CHAIR} />
+      <Many url="home/laptop" at={AT_LAPTOP} />
+      <Many url="office/monitor-arm" at={AT_MONITOR} />
+      <Many url="office/keyboard" at={AT_KEYBOARD} />
+      <Many url="office/mouse" at={AT_MOUSE} />
+      <Many url="office/pedestal" at={AT_PEDESTAL} />
+      <Many url="home/mug" at={AT_MUG} />
+      <Many url="office/paper-stack" at={AT_PAPER} />
+      <Many url="cafe/herb-pot" at={AT_HERB} />
+      <Prop url="home/table-lamp" position={[ISLANDS[0]! - 1.9, 0.6, 0.45]} rotationY={-HALF} />
+
+      {/*
+        おくの かべ: 書類の たな（上に 技術書）・カンバン（ホワイトボードに 付せん）・CI の 大きい 画面・
+        お茶の コーナー（上に 時計）・カレンダー
+      */}
+      <Many url="office/cupboard" at={AT_CUPBOARD} />
+      <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
+      <KanbanBoard position={[-2.3, 0, -4.84]} />
+      <CiBoard position={[-0.3, 0, -4.82]} />
+      <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
+      <Prop url="office/coffee-machine" position={[2.2, 0.9, -4.62]} />
+      {/* 夕方の 日報では、5時30分を さす 時計に 置きかえる（nippo-parts.tsx） */}
+      {!evening && <Prop url="station/wall-clock" position={[1.55, 0.2, -4.88]} />}
+      <WallCalendar position={[2.72, 1.55, -4.885]} />
+
+      {/* 右の おくの すみ: サーバーの たな（ランプが ちかちか） */}
+      <ServerRack position={[5.8, 0, -4.5]} />
+
+      {/* 右の かべ: ロッカー・分別の ごみ箱・シュレッダー・プリンター */}
+      <Many url="office/locker-bank" at={AT_LOCKER} />
+      <Prop url="office/recycling" position={[6.68, 0, -0.9]} rotationY={-HALF} />
+      <Prop url="office/shredder" position={[6.6, 0, 0.25]} rotationY={-HALF} />
+      <Prop url="office/printer" position={[6.45, 0, 1.2]} rotationY={-HALF} />
+      <Many url="office/bin" at={AT_BIN} />
+
+      {/* 手前の かべ: 休む 所（ソファ・ラグ）と コートかけ */}
+      <Prop url="office/sofa" position={[-4.6, 0, 4.48]} rotationY={Math.PI} />
+      <Prop url="home/rug" position={[-4.6, 0, 3.55]} />
+      <Prop url="office/coat-rack" position={[4.6, 0, 4.6]} />
+      <Many url="office/planter-divider" at={AT_PLANTER} />
+      <Many url="home/wall-art" at={AT_ART} />
 
       {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人） */}
       <Suspense fallback={null}>
@@ -207,9 +371,8 @@ export function OfficeFloorScene() {
       </Suspense>
 
       <Prop url="home/plant" position={[-6.4, 0, -4.4]} />
-      <Prop url="home/plant" position={[6.4, 0, -4.4]} />
+      <Prop url="home/plant" position={[6.5, 0, -4.45]} scale={0.85} />
       <Prop url="home/plant" position={[-6.4, 0, 4.4]} scale={0.8} />
-      <Prop url="station/wall-clock" position={[0, 0.4, -4.88]} />
 
       {/* エレベーターの 戸（はじめに 立つ 所の うしろ） */}
       <mesh position={[3.2, 1.1, 4.88]}>
@@ -233,28 +396,30 @@ export function OfficeFloorScene() {
         }}
       />
 
-      {/* ヘンディさん（自分の 席の 横に 立って いる） */}
-      <Interactable
-        id="hendy"
-        approach={[HENDY_DESK[0] + 0.2, 2.35]}
-        marker={[HENDY_DESK[0], 1.75, 1.6]}
-        disabled={!showHendy}
-      >
-        <group position={[HENDY_DESK[0], 0, 1.6]} rotation={[0, hendyYaw, 0]}>
-          <Suspense fallback={null}>
-            <Chibi
-              config={HENDY}
-              motion={hendyMotion}
-              holding={hendyHolding}
-              expression={hendyExpr}
-            />
-          </Suspense>
-          <mesh position={[0, 0.7, 0]}>
-            <boxGeometry args={[0.6, 1.4, 0.6]} />
-            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-          </mesh>
-        </group>
-      </Interactable>
+      {/* ヘンディさん（自分の 席の 横に 立って いる。会社の 電話では 会議中で いない） */}
+      {!hendyAway && (
+        <Interactable
+          id="hendy"
+          approach={[HENDY_DESK[0] + 0.2, 2.35]}
+          marker={[HENDY_DESK[0], 1.75, 1.6]}
+          disabled={!showHendy}
+        >
+          <group position={[HENDY_DESK[0], 0, 1.6]} rotation={[0, hendyYaw, 0]}>
+            <Suspense fallback={null}>
+              <Chibi
+                config={HENDY}
+                motion={hendyMotion}
+                holding={hendyHolding}
+                expression={hendyExpr}
+              />
+            </Suspense>
+            <mesh position={[0, 0.7, 0]}>
+              <boxGeometry args={[0.6, 1.4, 0.6]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+          </group>
+        </Interactable>
+      )}
 
       {/* ヘンディさんの いまの 状態の 3D プレート（どの 向きから 見ても 読める ように Billboard に する） */}
       {badgeInfo && (
@@ -294,7 +459,33 @@ export function OfficeFloorScene() {
           position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
           ppm={900}
           draw={(ctx, w, h) => {
-            if (stageId === "stage2") {
+            if (stageId === "review") {
+              // 自分の プルリクエスト（Changes requested の 赤い 帯と、コードの 行）
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = "#24292f";
+              ctx.fillRect(0, 0, w, h * 0.2);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
+              ctx.fillText("PR #15", w * 0.05, h * 0.14);
+              ctx.fillStyle = "#cf222e";
+              ctx.fillRect(w * 0.05, h * 0.27, w * 0.6, h * 0.13);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `800 ${h * 0.085}px ${FONT_FAMILY}`;
+              ctx.fillText("Changes requested", w * 0.08, h * 0.37);
+              const rows = ["#ffffff", "#dafbe1", "#dafbe1", "#ffffff", "#ffebe9", "#dafbe1"];
+              rows.forEach((c, i) => {
+                ctx.fillStyle = c;
+                ctx.fillRect(w * 0.05, h * (0.46 + i * 0.085), w * 0.9, h * 0.075);
+                ctx.fillStyle = "#8c959f";
+                ctx.fillRect(
+                  w * 0.12,
+                  h * (0.48 + i * 0.085),
+                  w * (0.3 + ((i * 37) % 40) / 100),
+                  h * 0.03,
+                );
+              });
+            } else if (stageId === "stage2") {
               // テスター業務の テスト画面 プレビュー
               ctx.fillStyle = "#fffdf6";
               ctx.fillRect(0, 0, w, h);
@@ -333,6 +524,25 @@ export function OfficeFloorScene() {
         </mesh>
       </Interactable>
 
+      {/* 日本の なぜ？（レビューの ステージだけ。パソコンの 横の「ご確認 お願いします」の 付せん） */}
+      {stageId === "review" && (
+        <>
+          <mesh
+            position={[MY_DESK[0] + 0.42, 0.735, MY_DESK[1] + 0.12]}
+            rotation={[-Math.PI / 2, 0, 0.2]}
+          >
+            <planeGeometry args={[0.12, 0.12]} />
+            <meshStandardMaterial color="#ffe066" />
+          </mesh>
+          <WhySpot
+            why="go-kakunin"
+            position={[MY_DESK[0] + 0.42, 0.76, MY_DESK[1] + 0.12]}
+            size={[0.2, 0.08, 0.2]}
+            markerUp={0.2}
+          />
+        </>
+      )}
+
       {/* 会議室A の 戸と 看板 */}
       <CanvasPanel
         width={1.3}
@@ -364,6 +574,8 @@ export function OfficeFloorScene() {
           <meshStandardMaterial color="#e0c27a" metalness={0.5} roughness={0.3} />
         </mesh>
       </Interactable>
+      {evening && <NippoEvening myDesk={MY_DESK} />}
+      {stageId === "denwa" && <DenwaParts />}
       <Ready />
     </>
   );

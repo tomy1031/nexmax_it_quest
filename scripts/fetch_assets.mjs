@@ -46,10 +46,23 @@ async function exists(path) {
 
 const manifest = JSON.parse(await readFile(join(ROOT, "assets.json"), "utf8"));
 const credits = new Map();
+const oldCredits = (await readFile(join(ROOT, "CREDITS.md"), "utf8").catch(() => ""))
+  .split("\n")
+  .filter((l) => l.startsWith("- "));
 
 for (const model of manifest.models) {
   const out = join(ROOT, "public/models", `${model.file}.glb`);
-  const meta = await get(`${BASE}/api/assets/${model.id}`, "json");
+  let meta;
+  try {
+    meta = await get(`${BASE}/api/assets/${model.id}`, "json");
+  } catch (e) {
+    // カタログから 消えた 部品: すでに 置いて ある ファイルは そのまま 使い、前の クレジットの 行を 残す
+    const kept = oldCredits.find((l) => l.includes(`/asset/${model.id})`));
+    if (!kept || !(await exists(out))) throw e;
+    credits.set(model.id, { title: kept.slice(2), credit: kept.slice(2) });
+    console.warn(`カタログに 無い（前の ファイルと クレジットを 使う） ${model.file}`);
+    continue;
+  }
   const asset = meta.asset ?? meta;
   credits.set(model.id, { title: asset.title, credit: asset.credit, page: asset.page });
   if (!force && (await exists(out))) {

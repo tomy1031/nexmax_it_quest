@@ -6,7 +6,8 @@ import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { ListeningBoard3D } from "@/factory/ListeningBoard3D";
 import { block, box, FLAT, merge } from "@/factory/kit";
-import { Prop } from "@/factory/props";
+import { mergeAt, podiumMicGeo, Projector } from "@/factory/office-parts";
+import { Many, Prop, type Place } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { useListeningStage } from "@/lib/listening/stage-store";
@@ -18,6 +19,8 @@ import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
+import { CardHolder, UmbrellaStand } from "@/factory/why-parts";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect } from "@/three/layout";
 
@@ -58,7 +61,26 @@ const LOBBY_WALK: Rect[] = [{ minX: -5.6, maxX: 5.6, minZ: -4.6, maxZ: 4.6 }];
 const LOBBY_BLOCKS: Rect[] = [
   { minX: -4.6, maxX: -1.8, minZ: -1.0, maxZ: -0.2 }, // 受付の カウンター
   { minX: -5.6, maxX: -1.6, minZ: -2.6, maxZ: -1.0 }, // カウンターの おく
-  { minX: 4.2, maxX: 5.6, minZ: 1.0, maxZ: 3.0 }, // ベンチ
+  { minX: 3.9, maxX: 5.6, minZ: 0.2, maxZ: 3.7 }, // 待つ 所（ソファ・低い テーブル・植木）
+  { minX: -5.6, maxX: -5.4, minZ: 1.1, maxZ: 4.6 }, // 左の かべの 植木の 仕切り
+  { minX: 1.0, maxX: 1.5, minZ: 4.25, maxZ: 4.6 }, // 入口の 傘立て
+];
+/** 入口の 傘立て（ガラスの 入口の 右の 内がわ）。 */
+const UMBRELLA_STAND: [number, number, number] = [1.25, 0, 4.55];
+/** 待つ 所の 低い テーブルの 上の 名刺入れ。 */
+const CARD_HOLDER: [number, number, number] = [4.25, 0.4, 2.02];
+const HALF = Math.PI / 2;
+/** 受付の カウンター（1.6m の 部品を 2つ。はばと 高さを 少し ちぢめて、受付の 人が 見える ように）。 */
+const COUNTER_SCALE: [number, number, number] = [0.875, 0.85, 0.875];
+const LOBBY_PLANTERS: Place[] = [
+  { p: [-5.68, 0, 2.0], r: HALF },
+  { p: [-5.68, 0, 3.7], r: HALF },
+];
+const LOBBY_ART: Place[] = [
+  { p: [5.87, 0, 1.5], r: -HALF },
+  { p: [5.87, 0, 2.5], r: -HALF },
+  { p: [-5.87, 0.45, 2.0], r: HALF },
+  { p: [-5.87, 0.45, 3.7], r: HALF },
 ];
 /** エレベーターの 中（ドアが あいたら 歩ける）。 */
 const CAR: Rect = { minX: 1.85, maxX: 2.55, minZ: -6.2, maxZ: -4.3 };
@@ -142,10 +164,6 @@ export function OfficeLobbyScene() {
         box(3, 0.6, 0.2, "#efe9df", { pos: [0, 3.1, 5] }),
         // 床の 帯（入口から 受付へ）
         box(1.6, 0.012, 8, "#d4cab8", { pos: [0, 0.006, 0.6] }),
-        // 受付の カウンター
-        block(2.8, 0.78, 0.7, "#c9a77c", { pos: [-3.2, 0, -0.6] }),
-        box(2.9, 0.06, 0.8, "#f4efe6", { pos: [-3.2, 0.81, -0.6] }),
-        block(2.8, 0.06, 0.06, "#e7a86a", { pos: [-3.2, 0.4, -0.24] }),
         // 受付の うしろの 板
         block(3.4, 2.6, 0.12, "#41618f", { pos: [-3.2, 0, -2.5] }),
         // エレベーターの かご（中）
@@ -157,7 +175,7 @@ export function OfficeLobbyScene() {
         // もう1台の エレベーター（しまっている）
         box(1.0, 2.2, 0.06, "#b9bec6", { pos: [4.4, 1.1, -4.88] }),
         box(0.02, 2.2, 0.065, "#8d939c", { pos: [4.4, 1.1, -4.86] }),
-        // ベンチの 横の 台
+        // ソファの 横の 台（上に ランプ）
         block(0.5, 0.5, 0.5, "#c9a77c", { pos: [5.2, 0, 3.4] }),
       ]),
     [],
@@ -224,8 +242,36 @@ export function OfficeLobbyScene() {
       <Prop url="home/plant" position={[-5.4, 0, -4.4]} />
       <Prop url="home/plant" position={[2.6, 0, 4.4]} />
       <Prop url="home/plant" position={[-2.6, 0, 4.4]} />
-      <Prop url="station/bench" position={[4.9, 0, 2]} rotationY={-Math.PI / 2} />
-      <Prop url="station/wall-clock" position={[-1.3, 2.6, -4.88]} />
+      {/* 受付の カウンター */}
+      <Prop url="office/reception-counter" position={[-3.9, 0, -0.6]} scale={COUNTER_SCALE} />
+      <Prop url="office/reception-counter" position={[-2.5, 0, -0.6]} scale={COUNTER_SCALE} />
+      {/* 待つ 所（ソファ・ラグ・低い テーブル・ランプ・植木・かべの 絵） */}
+      <Prop url="home/rug" position={[4.55, 0, 2]} rotationY={HALF} />
+      <Prop url="home/sofa" position={[5.35, 0, 2]} rotationY={-HALF} />
+      <Prop url="home/coffee-table" position={[4.3, 0, 2]} rotationY={HALF} />
+      <Prop url="home/mug" position={[4.3, 0.4, 1.75]} rotationY={0.8} />
+      <Prop url="office/paper-stack" position={[4.3, 0.4, 2.25]} rotationY={0.3} />
+      <Prop url="home/table-lamp" position={[5.2, 0.5, 3.4]} rotationY={-HALF} />
+      {/* 日本の なぜ？（入口の 傘立て・テーブルの 上の 名刺入れ） */}
+      <UmbrellaStand position={UMBRELLA_STAND} />
+      <WhySpot
+        why="kasa-tate"
+        position={[UMBRELLA_STAND[0], 0.55, UMBRELLA_STAND[2]]}
+        size={[0.45, 1.1, 0.45]}
+      />
+      <CardHolder position={CARD_HOLDER} rotationY={-HALF} />
+      <WhySpot
+        why="meishi"
+        position={[CARD_HOLDER[0], CARD_HOLDER[1] + 0.03, CARD_HOLDER[2]]}
+        size={[0.25, 0.1, 0.25]}
+        markerUp={0.2}
+      />
+      <Prop url="home/plant" position={[5.35, 0, 0.55]} />
+      <Prop url="home/plant" position={[5.4, 0, -4.4]} scale={0.85} />
+      <Many url="office/planter-divider" at={LOBBY_PLANTERS} />
+      <Many url="home/wall-art" at={LOBBY_ART} />
+      {/* 時計の 模型は 高さ 1.9〜2.2m を 持って いる（y は その 上に 足す 分） */}
+      <Prop url="station/wall-clock" position={[-1.3, 0.55, -4.88]} />
 
       {/* フロアの 案内 */}
       <CanvasPanel
@@ -406,10 +452,30 @@ const HALL_WALK: Rect[] = [{ minX: -4.6, maxX: 4.6, minZ: -4.0, maxZ: 5.4 }];
 const HALL_BLOCKS: Rect[] = ROWS.flatMap((z) => [
   { minX: -3.5, maxX: -0.55, minZ: z - 0.28, maxZ: z + 0.28 },
   { minX: 0.55, maxX: 3.5, minZ: z - 0.28, maxZ: z + 0.28 },
+]).concat([
+  // 右の かべの 植木の 仕切り
+  { minX: 4.4, maxX: 4.6, minZ: -2.9, maxZ: 1.1 },
 ]);
+const HALL_PLANTERS: Place[] = [
+  { p: [4.68, 0, -2.0], r: -HALF },
+  { p: [4.68, 0, 0.2], r: -HALF },
+];
+const HALL_MUGS: Place[] = [
+  { p: [-1.9, 0.9, 5.95], r: 0.4 },
+  { p: [-2.05, 0.9, 6.06], r: 2.2 },
+  { p: [-1.75, 0.9, 6.06], r: 3.6 },
+];
+const HALL_RACKS: Place[] = [{ p: [-4.4, 0, 5.9] }, { p: [-3.85, 0, 5.9], r: 0.6 }];
+const HALL_ART: Place[] = [
+  { p: [-0.75, 0.1, 6.27], r: Math.PI },
+  { p: [1.95, 0.1, 6.27], r: Math.PI },
+  { p: [4.87, 0.5, -0.9], r: -HALF },
+];
 /** いすの 向き（モデルは +z が 前。π まわして、座る 面が 前の 台＝-z を 向くように）。 */
 const CHAIR_YAW = Math.PI;
 const HENDY_START: [number, number, number] = [2.4, 0, 3.9];
+/** 話す 台の マイク（話す 人の 方＝-z へ 首を のばす）。 */
+const PODIUM_MIC = mergeAt(podiumMicGeo(), [{ p: [-1.08, 1.2, -4.38], r: Math.PI }]);
 const HENDY_FRONT: [number, number, number] = [0, 0.25, -4.7];
 
 export function OfficeHallScene() {
@@ -553,8 +619,25 @@ export function OfficeHallScene() {
           }}
         />
       )}
+      {/* 天井の プロジェクター（前の 画面に うつす）と、話す 台の ノートパソコン・マイク */}
+      <Projector position={[0, 2.95, -1.2]} ceiling={3.35} />
+      <Prop url="home/laptop" position={[-1.38, 1.2, -4.52]} rotationY={Math.PI} />
+      <mesh geometry={PODIUM_MIC} material={FLAT} />
       <Prop url="home/plant" position={[-2.1, 0.25, -5.4]} />
       <Prop url="home/plant" position={[2.1, 0.25, -5.4]} />
+      <Prop url="home/plant" position={[-4.4, 0, -5.5]} />
+      <Prop url="home/plant" position={[4.4, 0, -5.5]} />
+
+      {/* 後ろの かべ: お茶の 台（コーヒーの 機械）・ソファ・コートかけ。右の かべ: 植木の 仕切りと 時計 */}
+      <Prop url="office/tea-counter" position={[-2.4, 0, 6.0]} rotationY={Math.PI} />
+      <Prop url="office/coffee-machine" position={[-2.9, 0.9, 6.02]} rotationY={Math.PI} />
+      <Many url="home/mug" at={HALL_MUGS} />
+      <Prop url="office/bin" position={[-1.35, 0, 6.05]} />
+      <Prop url="office/sofa" position={[0.6, 0, 5.9]} rotationY={Math.PI} />
+      <Many url="office/coat-rack" at={HALL_RACKS} />
+      <Many url="office/planter-divider" at={HALL_PLANTERS} />
+      <Many url="home/wall-art" at={HALL_ART} />
+      <Prop url="station/wall-clock" position={[4.87, 0.4, -3.6]} rotationY={-HALF} />
 
       {/* いす（キャスターの 無い いす。tomy さん 2026-11-23）と、すわっている 人 */}
       {ROWS.flatMap((z) =>

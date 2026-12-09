@@ -30,8 +30,17 @@ import {
   speakFile,
   stageFile,
   tipsFile,
+  whysFile,
   uiFile,
   wordsFile,
+  foodsFile,
+  researchFile,
+  ticketsFile,
+  pullreqsFile,
+  myPullsFile,
+  mailsFile,
+  incidentsFile,
+  dengonFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -100,6 +109,8 @@ const SKIP_KEYS = new Set([
   "partner",
   "kind",
   "km",
+  // 料理の 注文の 声の 判定に 使う 言い方（学生は 読まない）
+  "heard",
 ]);
 
 /** ミーティング（content/meetings/）では label も学生が読む。キーワード・印・テストの例は学生が読まない。 */
@@ -136,12 +147,19 @@ function collect(value: unknown, where: string, key?: string, skip: Set<string> 
 const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/ui.json", uiFile],
   ["content/tips.json", tipsFile],
+  ["content/whys.json", whysFile],
   ["content/nmchat.json", chatFile],
   ["content/metro.json", metroFile],
   ["content/places.json", placesFile],
   ["content/characters.json", charactersFile],
   ["content/talks.json", talksFile],
   ["content/words.json", wordsFile],
+  ["content/foods.json", foodsFile],
+  ["content/research.json", researchFile],
+  ["content/tickets.json", ticketsFile],
+  ["content/pullreqs.json", pullreqsFile],
+  ["content/my-pulls.json", myPullsFile],
+  ["content/incidents.json", incidentsFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -189,8 +207,17 @@ const BUG_TASKS_SKIP = new Set([
 }
 
 // ── 章の おわりの 報告（content/reports.json。docs/design/06_報告と復習.md） ──
-// context（AI に わたす 英語）と keywords（決まりの 判定の ことば）は 学生が 読まない。label は 学生が 読む。
-const REPORTS_SKIP = new Set(["$comment", "id", "who", "memo", "context", "keywords", "need"]);
+// context・check（AI に わたす 英語）と keywords（決まりの 判定の ことば）は 学生が 読まない。label は 学生が 読む。
+const REPORTS_SKIP = new Set([
+  "$comment",
+  "id",
+  "who",
+  "memo",
+  "context",
+  "keywords",
+  "need",
+  "check",
+]);
 const reportIds = new Set<string>();
 {
   const path = "content/reports.json";
@@ -203,6 +230,66 @@ const reportIds = new Set<string>();
     }
   }
   collect(readJson(path), path, undefined, REPORTS_SKIP);
+}
+
+// ── お客さまへの メール（content/mails.json。docs/design/09_チケットと朝礼.md §6） ──
+// context・check（AI に わたす 英語）と min・must・good（決まりの 判定）は 学生が 読まない。label・casual は 学生が 読む。
+const MAILS_SKIP = new Set([
+  "$comment",
+  "id",
+  "context",
+  "check",
+  "min",
+  "must",
+  "good",
+  "address",
+  "from",
+]);
+const mailIds = new Set<string>();
+{
+  const path = "content/mails.json";
+  const data = check(path, mailsFile);
+  if (data) {
+    parsed.set(path, data);
+    for (const m of data.mails) {
+      if (mailIds.has(m.id)) errors.push(`${path}: メールの id「${m.id}」が 重なって いる`);
+      mailIds.add(m.id);
+      const ids = m.fields.map((f) => f.id);
+      if (new Set(ids).size !== ids.length)
+        errors.push(`${path}: 「${m.id}」の 欄の id が 重なって いる`);
+    }
+  }
+  collect(readJson(path), path, undefined, MAILS_SKIP);
+}
+
+// ── 電話の 伝言メモ（content/dengon.json。docs/design/09_チケットと朝礼.md §10） ──
+// context・check（AI に わたす 英語）と must・good・digits・nums・time（決まりの 判定）は 学生が 読まない。
+const DENGON_SKIP = new Set([
+  "$comment",
+  "id",
+  "context",
+  "check",
+  "must",
+  "good",
+  "digits",
+  "nums",
+  "time",
+]);
+const dengonIds = new Set<string>();
+{
+  const path = "content/dengon.json";
+  const data = check(path, dengonFile);
+  if (data) {
+    parsed.set(path, data);
+    for (const m of data.memos) {
+      if (dengonIds.has(m.id)) errors.push(`${path}: メモの id「${m.id}」が 重なって いる`);
+      dengonIds.add(m.id);
+      const ids = m.fields.map((f) => f.id);
+      if (new Set(ids).size !== ids.length)
+        errors.push(`${path}: 「${m.id}」の 欄の id が 重なって いる`);
+    }
+  }
+  collect(readJson(path), path, undefined, DENGON_SKIP);
 }
 
 // ── リスニング（content/listenings/*.json。docs/design/02_リスニング.md） ──
@@ -290,12 +377,22 @@ for (const { where, text } of texts) {
 }
 
 // ── 台本の中の参照 ──
+const myPullModes = new Set(
+  (
+    (parsed.get("content/my-pulls.json") as z.infer<typeof myPullsFile> | undefined)?.pulls ?? []
+  ).flatMap((p) => ["read", "fix", "reply", "merge"].map((step) => `${p.id}:${step}`)),
+);
 const SAY_MAX = 30;
 const wordList =
   (parsed.get("content/words.json") as z.infer<typeof wordsFile> | undefined)?.words ?? [];
 const wordIds = new Set(wordList.map((w) => w.id));
 const tips = parsed.get("content/tips.json") as z.infer<typeof tipsFile> | undefined;
 const tipIds = new Set(tips?.tips.map((t) => t.id) ?? []);
+const foodIds = new Set(
+  ((parsed.get("content/foods.json") as z.infer<typeof foodsFile> | undefined)?.foods ?? []).map(
+    (f) => f.id,
+  ),
+);
 for (const tip of tips?.tips ?? []) {
   if (!existsSync(join(ROOT, "public", tip.image))) {
     warnings.push(
@@ -318,6 +415,17 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: リスニング「${b.mode}」が content/listenings に 無い`);
       if (b.t === "panel" && b.id === "wrap-report" && !reportIds.has(b.mode ?? ""))
         errors.push(`${w}: 報告「${b.mode}」が content/reports.json に 無い`);
+      if (b.t === "panel" && b.id === "mail" && !mailIds.has(b.mode ?? ""))
+        errors.push(`${w}: メール「${b.mode}」が content/mails.json に 無い`);
+      if (b.t === "panel" && b.id === "mypull" && !myPullModes.has(b.mode ?? ""))
+        errors.push(
+          `${w}: 自分の プルリクエスト「${b.mode}」が content/my-pulls.json に 無い（id:read・fix・reply・merge）`,
+        );
+      if (b.t === "panel" && b.id === "dengon" && !dengonIds.has(b.mode ?? ""))
+        errors.push(`${w}: 伝言メモ「${b.mode}」が content/dengon.json に 無い`);
+      if (b.t === "eat")
+        for (const id of b.foods)
+          if (!foodIds.has(id)) errors.push(`${w}: 料理「${id}」が content/foods.json に 無い`);
       if (b.t === "jump" && !sectionIds.has(b.to))
         errors.push(`${w}: jump 先「${b.to}」の場面が無い`);
       if (b.t === "choice") {
@@ -359,6 +467,27 @@ for (const [path, data] of parsed) {
   for (const s of stage.sections) sayLength(s.beats, `${path}#${s.id}`);
 }
 
+// ── 料理（content/foods.json） ──
+{
+  const foods =
+    (parsed.get("content/foods.json") as z.infer<typeof foodsFile> | undefined)?.foods ?? [];
+  const researchIds = new Set(
+    (
+      (parsed.get("content/research.json") as z.infer<typeof researchFile> | undefined)?.sites ?? []
+    ).map((s) => s.id),
+  );
+  if (new Set(foods.map((f) => f.id)).size !== foods.length)
+    errors.push("content/foods.json: id が 重なって いる");
+  for (const f of foods) {
+    if (f.img && !existsSync(`public/img/foods/${f.img}`))
+      errors.push(`content/foods.json: 「${f.name}」の 絵 public/img/foods/${f.img} が 無い`);
+    if ([...f.senpai].length > 30)
+      errors.push(`content/foods.json: 「${f.name}」の ひとことが 30字を こえる`);
+    if (f.research && !researchIds.has(`food-${f.research}`))
+      errors.push(`content/foods.json: 「${f.name}」の 調べる サイト food-${f.research} が 無い`);
+  }
+}
+
 // ── ことばの 助け（content/words.json） ──
 {
   const surfaces = new Map<string, string>();
@@ -375,6 +504,11 @@ for (const [path, data] of parsed) {
       );
   }
   if (wordIds.size !== wordList.length) errors.push("content/words.json: id が 重なって いる");
+  // ことばの 絵（img）は、public/img/words/ に ファイルが ある こと
+  for (const w of wordList) {
+    if (w.img && !existsSync(`public/img/words/${w.img}`))
+      errors.push(`content/words.json: 「${w.word}」の 絵 public/img/words/${w.img} が 無い`);
+  }
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
     .filter((x) => !x.where.startsWith("content/words.json"))

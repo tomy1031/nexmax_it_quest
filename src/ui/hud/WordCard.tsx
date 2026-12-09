@@ -1,19 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { WordEntry } from "@/content/schema";
 import { FURIGANA } from "@/lib/furigana-index";
 import { speakJa, useCanSpeak } from "@/lib/speak";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { kanaOf } from "@/lib/text/furigana";
-import { WORD_RUNGS, wordById } from "@/lib/words";
+import { wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import { IconClose } from "@/ui/icons";
 
+const BASE = import.meta.env.BASE_URL;
+
 /**
  * ことばの カード（docs/design/04_ことばと読む補助.md §3）。文の 中の 点線の ことばを 押すと 出る。
- * 助けは 1段ずつ: 1 読み方 → 2 絵 → 3 やさしい 日本語 → 4 英語。いつも 1 から 始まる。
- * ヒントを 見ても 点は 引かない（何段まで 見たかを ことばノートに 書くだけ）。
+ * 1回 押すと、絵・読み方・やさしい 日本語・英語が 全部 出る（tomy さん 2026-12-08「小出しは めんどくさいだけ」）。
+ * 下の「知って いる」「知らない」を 押すと、ことばノート（自分の 辞書）に 印が 付いて 閉じる。点は 引かない。
  */
 export function WordCard() {
   const id = usePlay((s) => s.wordCard);
@@ -23,8 +25,7 @@ export function WordCard() {
 }
 
 function WordCardOverlay({ word }: { word: WordEntry }) {
-  const [level, setLevel] = useState(1);
-  const ok = useGame((s) => s.words[word.id]?.ok ?? false);
+  const note = useGame((s) => s.words[word.id]);
   const counted = useRef(false);
 
   useEffect(() => {
@@ -42,10 +43,9 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const more = () => {
-    const next = Math.min(WORD_RUNGS, level + 1);
-    setLevel(next);
-    useGame.getState().seeWordLevel(word.id, next);
+  const mark = (know: boolean) => {
+    useGame.getState().markWord(word.id, know);
+    playActions.closeWord();
   };
 
   return (
@@ -64,8 +64,7 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex items-center justify-between gap-3">
-          <Dots level={level} />
+        <div className="flex justify-end">
           <button
             type="button"
             className="btn btn-ghost px-3"
@@ -76,53 +75,88 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
             <RubyText text={t("hud.close")} />
           </button>
         </div>
-        <WordHints word={word} level={level} ok={ok} />
-        <div className="flex justify-center">
-          {level < WORD_RUNGS ? (
-            <button
-              type="button"
-              className="btn btn-primary min-h-14 px-8 text-xl"
-              onClick={more}
-              data-testid="word-card-more"
-            >
-              💡 <RubyText text={t("word.more")} />
-            </button>
-          ) : (
-            <p className="text-cocoa text-lg font-extrabold" data-testid="word-card-last">
-              <RubyText text={t("word.last")} />
-            </p>
-          )}
-        </div>
+        <WordHints word={word} ok={note?.ok} />
+        <KnowButtons know={note?.know} onMark={mark} />
       </div>
     </div>
   );
 }
 
-/** のこりの ヒントが 見える 点（4つ）。 */
-function Dots({ level }: { level: number }) {
+/** 「知って いる」「知らない」の 2つの ボタン（押した 方に 印）。 */
+export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: boolean) => void }) {
   return (
-    <span className="flex items-center gap-1.5" aria-hidden>
-      {Array.from({ length: WORD_RUNGS }, (_, i) => (
-        <span
-          key={i}
-          className={`h-3 w-3 rounded-full border-2 ${i < level ? "border-[#c47a14] bg-[#c47a14]" : "border-[#d8c3a0] bg-white"}`}
-        />
-      ))}
+    <div className="flex flex-col items-center gap-1.5">
+      <p className="text-cocoa text-base font-extrabold">
+        <RubyText text={t("word.askKnow")} />
+      </p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          className={`btn btn-primary min-h-14 flex-col gap-0 px-6 text-xl ${know === true ? "ring-4 ring-[#f2c14e]" : ""}`}
+          onClick={() => onMark(true)}
+          aria-pressed={know === true}
+          data-testid="word-card-know"
+        >
+          <span>
+            😀 <RubyText text={t("word.know")} />
+          </span>
+          <span lang="en" className="text-xs font-bold">
+            I know
+          </span>
+        </button>
+        <button
+          type="button"
+          className={`btn btn-sub min-h-14 flex-col gap-0 px-6 text-xl ${know === false ? "ring-4 ring-[#f2c14e]" : ""}`}
+          onClick={() => onMark(false)}
+          aria-pressed={know === false}
+          data-testid="word-card-dontknow"
+        >
+          <span>
+            🤔 <RubyText text={t("word.dontKnow")} />
+          </span>
+          <span lang="en" className="text-xs font-bold">
+            {"I didn't know"}
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** ことばの 絵（Codex で 作った 絵。無ければ 絵文字）。 */
+export function WordPicture({ word, size }: { word: WordEntry; size: "lg" | "md" | "sm" }) {
+  const box =
+    size === "lg" ? "h-56 w-56 sm:h-64 sm:w-64" : size === "md" ? "h-28 w-28" : "h-11 w-11";
+  const emoji = size === "lg" ? "text-8xl" : size === "md" ? "text-6xl" : "text-3xl";
+  if (word.img) {
+    return (
+      <img
+        src={`${BASE}img/words/${word.img}`}
+        alt=""
+        className={`${box} shrink-0 rounded-2xl border-2 border-[#e6d4b3] bg-white object-cover`}
+        loading="lazy"
+        data-testid="word-picture"
+      />
+    );
+  }
+  return (
+    <span className={`${emoji} leading-none`} aria-hidden>
+      {word.icon}
     </span>
   );
 }
 
 /**
- * 助けの 段（カードと ことばノートで 同じ 物を 使う）。level までの 段を 出す。
- * ことばノートでは level を 4 に して、全部の 段を 出す。
+ * ことばの 助け（カードと ことばノートで 同じ 物を 使う）。絵 → ことば → やさしい 日本語 → 英語を 1度に 出す。
+ * 文の 全訳は 出さない（その ことばだけ）。
  */
-export function WordHints({ word, level, ok }: { word: WordEntry; level: number; ok?: boolean }) {
+export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
   const canSpeak = useCanSpeak();
   const kana = kanaOf(word.word, FURIGANA);
   return (
-    <div className="flex flex-col gap-2.5">
-      <section className="flex flex-col items-center gap-1 text-center" data-testid="word-rung-1">
-        <RungLabel text={t("word.rungReading")} />
+    <div className="flex flex-col items-center gap-2.5 text-center">
+      <WordPicture word={word} size="lg" />
+      <section className="flex flex-col items-center gap-1" data-testid="word-reading">
         <p className="text-5xl leading-[1.8] font-extrabold">
           <RubyText text={word.word} />
         </p>
@@ -151,53 +185,22 @@ export function WordHints({ word, level, ok }: { word: WordEntry; level: number;
           </p>
         )}
       </section>
-      {level >= 2 && (
-        <Rung n={2} label={t("word.rungIcon")}>
-          <span className="text-6xl leading-none" aria-hidden>
-            {word.icon}
-          </span>
-        </Rung>
-      )}
-      {level >= 3 && (
-        <Rung n={3} label={t("word.rungEasy")}>
-          <p className="text-xl leading-[2.1] font-bold sm:text-2xl">
-            <RubyText text={word.easy} />
+      <section
+        className="cream-box flex w-full flex-col items-center gap-1 rounded-2xl px-4 py-2.5"
+        data-testid="word-meaning"
+      >
+        <p className="text-xl leading-[2.1] font-bold sm:text-2xl" data-testid="word-easy">
+          <RubyText text={word.easy} />
+        </p>
+        <p lang="en" className="text-cocoa text-xl font-extrabold" data-testid="word-en">
+          {word.en}
+        </p>
+        {word.km && (
+          <p lang="km" className="text-cocoa text-xl font-bold">
+            {word.km}
           </p>
-        </Rung>
-      )}
-      {level >= 4 && (
-        <Rung n={4} label={t("word.rungEn")}>
-          <p lang="en" className="text-2xl font-extrabold">
-            {word.en}
-          </p>
-          {word.km && (
-            <p className="flex flex-wrap items-center justify-center gap-2 text-xl font-bold">
-              <RungLabel text={t("word.rungKm")} />
-              <span lang="km">{word.km}</span>
-            </p>
-          )}
-        </Rung>
-      )}
+        )}
+      </section>
     </div>
-  );
-}
-
-function Rung({ n, label, children }: { n: number; label: string; children: React.ReactNode }) {
-  return (
-    <section
-      className="cream-box pop flex flex-col items-center gap-1.5 rounded-2xl px-4 py-2.5 text-center"
-      data-testid={`word-rung-${n}`}
-    >
-      <RungLabel text={label} />
-      {children}
-    </section>
-  );
-}
-
-function RungLabel({ text }: { text: string }) {
-  return (
-    <span className="rounded-full bg-[#6e5648] px-3 py-0.5 text-xs font-extrabold text-white">
-      <RubyText text={text} />
-    </span>
   );
 }

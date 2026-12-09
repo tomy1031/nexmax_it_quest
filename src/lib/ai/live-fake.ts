@@ -12,6 +12,11 @@ export interface FakeLiveScript {
   answers: string[];
   /** 相手の 返事（無ければ OK）。 */
   reply?: string;
+  /**
+   * つなぐ ときに 1回だけ 失敗する（見本なしの 会話が つながらない ときに、見本の ある 形に もどるかを ためす）。
+   * 1回 使うと 消える（次は つながる）。
+   */
+  fail?: "network" | "model" | "key";
 }
 
 export function openFakeLive(script: FakeLiveScript, emit: (e: LiveEvent) => void): LiveConn {

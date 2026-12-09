@@ -1,30 +1,390 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif;color:#1f2937;background:#fff}
-header{padding:14px 22px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center}
-main{padding:22px}.card{border:1px solid #e5e7eb;border-radius:14px;padding:18px}
-button{font:inherit;cursor:pointer}.btn{border:0;border-radius:9px;padding:10px 14px;background:#111827;color:white;font-weight:700}
-input,select,textarea{font:inherit;padding:10px;border:1px solid #cfd5df;border-radius:9px}.muted{color:#667085}
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyProfile</title>
+  <style>
+    :root {
+      --brand: #be185d;
+      --brand-dark: #9d174d;
+      --brand-soft: #fce7f3;
+      --brand-ink: #9d174d;
+      --brand-shadow: rgba(190, 24, 93, 0.3);
+      --ring: rgba(190, 24, 93, 0.28);
+      --ink: #2a1524;
+      --muted: #6b5565;
+      --line: #f0e2ea;
+      --bg: #fbf5f8;
+      --bar-bg: #ffffff;
+      --bar-ink: #2a1524;
+      --bar-line: #f0e2ea;
+      --mark-bg: linear-gradient(135deg, #f472b6, #be185d);
+      --chip-bg: #fce7f3;
+      --page-max: 920px;
+    }
 
-.wrap{max-width:620px;margin:24px auto}.profile{display:flex;align-items:center;gap:15px;padding:16px;background:#f8fafc;border-radius:12px;margin-bottom:18px}
-.avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#e5e7eb;font-size:28px}
-label{display:block;font-weight:700;margin:14px 0}label input,label textarea{display:block;width:100%;margin-top:6px}textarea{min-height:90px}
-.status{margin-top:12px;padding:10px;background:#ecfdf3;border-radius:9px;display:none}
-</style></head><body>
-<header><b>MyProfile</b><span>プロフィール</span></header>
-<main><div class="wrap card">
-<div class="profile"><div class="avatar">👤</div><div><h2 id="displayName" style="margin:0">Sokha</h2><p id="displayBio" class="muted" style="margin:3px 0">Web development student</p></div></div>
-<h3>プロフィールを <ruby>編集<rt>へんしゅう</rt></ruby></h3>
-<label><ruby>名前<rt>なまえ</rt></ruby><input id="name" value="Sokha"></label>
-<label><ruby>自己紹介<rt>じこしょうかい</rt></ruby><textarea id="bio">Web development student</textarea></label>
-<button id="save" class="btn"><ruby>保存<rt>ほぞん</rt></ruby>する</button>
-<div id="status" class="status"><ruby>保存<rt>ほぞん</rt></ruby>しました。</div>
-</div></main>
-<script>
+    /* ---------- base ---------- */
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      font-size: 16px;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    h1, h2, h3, p {
+      margin: 0;
+    }
+    /* ふりがな: 漢字と 少し 間を あけ、漢字の 半分の 大きさ。読みが 長くても 漢字の 間を 広げない */
+    ruby {
+      ruby-position: over;
+      ruby-align: center;
+    }
+    rt {
+      font-size: 0.5em;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      ruby-align: center;
+      padding-bottom: 0.3em;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+    input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    .muted {
+      color: var(--muted);
+    }
+
+    /* ---------- top bar ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 60px;
+      padding: 8px 24px;
+      background: var(--bar-bg);
+      color: var(--bar-ink);
+      border-bottom: 1px solid var(--bar-line);
+      box-shadow: 0 1px 8px rgba(16, 24, 40, 0.06);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      letter-spacing: 0.01em;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--mark-bg);
+      font-size: 20px;
+      box-shadow: 0 2px 6px rgba(16, 24, 40, 0.18);
+    }
+    .crumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 16px;
+      border-left: 1px solid var(--bar-line);
+      font-weight: 700;
+    }
+    .crumbs .root {
+      font-weight: 500;
+      opacity: 0.75;
+    }
+    .crumbs .sep {
+      opacity: 0.5;
+    }
+    .chip {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 14px 4px 4px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      font-weight: 600;
+      cursor: default;
+    }
+    .chip-avatar {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      font-size: 18px;
+    }
+
+    /* ---------- page ---------- */
+    .page {
+      flex: 1;
+      width: 100%;
+      max-width: var(--page-max);
+      margin: 0 auto;
+      padding: 24px 20px 32px;
+    }
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .page-head h1 {
+      font-size: 26px;
+      line-height: 1.5;
+    }
+    .page-head .sub {
+      color: var(--muted);
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 28px rgba(16, 24, 40, 0.06);
+    }
+    .card h2 {
+      font-size: 20px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-ink);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* ---------- buttons and fields ---------- */
+    .btn {
+      min-height: 46px;
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 6px var(--brand-shadow);
+      transition: background 0.15s, transform 0.05s, box-shadow 0.15s;
+    }
+    .btn:hover {
+      background: var(--brand-dark);
+      box-shadow: 0 4px 12px var(--brand-shadow);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--ring);
+      outline-offset: 2px;
+    }
+    input, select, textarea {
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1.5px solid #cdd5e0;
+      border-radius: 12px;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:hover, select:hover, textarea:hover {
+      border-color: #9aa7b8;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px var(--ring);
+      outline: none;
+    }
+    ::placeholder {
+      color: #8a94a6;
+      opacity: 1;
+    }
+
+    /* ---------- footer ---------- */
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 20px;
+      padding: 14px 24px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ---------- MyProfile ---------- */
+    .wrap {
+      padding: 0;
+      overflow: hidden;
+    }
+    .cover {
+      height: 96px;
+      background:
+        radial-gradient(circle at 12% 30%, rgba(255, 255, 255, 0.25) 0 50px, transparent 51px),
+        radial-gradient(circle at 88% 90%, rgba(255, 255, 255, 0.18) 0 90px, transparent 91px),
+        linear-gradient(120deg, #f472b6, #be185d 55%, #7e22ce);
+    }
+    .profile {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      margin-top: -44px;
+      padding: 0 26px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .avatar {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 104px;
+      height: 104px;
+      border: 5px solid #fff;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fdf2f8, #fbcfe8);
+      font-size: 50px;
+      box-shadow: 0 4px 14px rgba(42, 21, 36, 0.16);
+    }
+    .profile-text {
+      min-width: 0;
+      padding-top: 52px;
+    }
+    #displayName {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    #displayBio {
+      margin: 2px 0 0;
+      font-size: 17px;
+      overflow-wrap: anywhere;
+    }
+    .edit {
+      padding: 22px 26px 26px;
+    }
+    .edit h3 {
+      font-size: 20px;
+      line-height: 1.8;
+    }
+    label {
+      display: block;
+      margin: 14px 0;
+      font-weight: 700;
+      line-height: 2.1;
+    }
+    label input,
+    label textarea {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      margin-top: 4px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+    #save {
+      min-width: 200px;
+      min-height: 52px;
+      font-size: 18px;
+    }
+    .status {
+      display: none;
+      margin-top: 16px;
+      padding: 13px 16px 13px 18px;
+      border-left: 5px solid #16a34a;
+      border-radius: 12px;
+      background: #ecfdf3;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    @media (max-width: 520px) {
+      .crumbs {
+        display: none;
+      }
+      #save {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">🪪</span><b>MyProfile</b></div>
+    <div class="crumbs">
+      <span class="root">Home</span><span class="sep">›</span>
+      <span>プロフィール</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="wrap card">
+      <div class="cover"></div>
+      <div class="profile">
+        <div class="avatar">👤</div>
+        <div class="profile-text">
+          <h2 id="displayName">Sokha</h2>
+          <p id="displayBio" class="muted">Web development student</p>
+        </div>
+      </div>
+
+      <div class="edit">
+        <h3>✏️ プロフィールを <ruby>編集<rt>へんしゅう</rt></ruby></h3>
+        <label><ruby>名前<rt>なまえ</rt></ruby><input id="name" value="Sokha"></label>
+        <label><ruby>自己紹介<rt>じこしょうかい</rt></ruby><textarea id="bio">Web development student</textarea></label>
+        <button id="save" class="btn"><ruby>保存<rt>ほぞん</rt></ruby>する</button>
+        <div id="status" class="status"><ruby>保存<rt>ほぞん</rt></ruby>しました。</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 MyProfile</span>
+    <span>Version 3.3.0</span>
+  </footer>
+
+  <script>
 // status は window.status（組み込みの 文字列）に なるので、id で 引く
 const status=document.getElementById('status');
 save.onclick=()=>{
   displayBio.textContent=bio.value;
   status.style.display='block';
 };
-</script></body></html>
+</script>
+</body>
+</html>

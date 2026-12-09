@@ -40,6 +40,12 @@ const MONTH = "\u6708";
 const GETSU = "\u3052\u3064";
 const COUNTER_KA = "\u304b\u30f6\u30f5\u30ab\u30b1";
 
+/** \u300c\u301c\u5206\u300d\u306e\u300c\u5206\u300d\u3002\u6570\u5b57\u306e \u3042\u3068\u306f\u300c\u3075\u3093\u300d\uff081\u306e\u4f4d\u304c 2\u30fb5\u30fb7\u30fb9\uff09\u304b\u300c\u3077\u3093\u300d\uff08\u305d\u308c\u4ee5\u5916\u300210\u5206 \u306f \u3058\u3085\u3063\u3077\u3093\uff09\u3002 */
+const MINUTE = "\u5206";
+const DIGITS = "0123456789\uff10\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18\uff19";
+const FUN_DIGITS = [2, 5, 7, 9];
+const WAVE = "\u301c";
+
 /**
  * 読み辞書から索引を作る。
  * 複合語を単漢字より先に当てるため、表記の長い順に並べる
@@ -59,6 +65,43 @@ export function buildFuriganaIndex(entries: readonly FuriganaEntry[] = []): Furi
  * 重なりは起きない（左から最長一致で消費していく）。
  */
 export function annotateRuby(text: string, index: FuriganaIndex): RubySegment[] {
+  return annotateWords(text, index).flatMap(splitOkurigana);
+}
+
+/** かな（ひらがな・カタカナ）1文字。 */
+const KANA = /^[\u3041-\u309f\u30a0-\u30ff]$/;
+
+/**
+ * 送りがな（と 前の「お」など）を ルビの 外に 出す。
+ * 「何を（なにを）」→「何（なに）」＋「を」。ルビが かなの 上に のらない ように する。
+ * 表記と 読みの はしの かなが 同じ ときだけ 切る（読みが 合わない ときは そのまま）。
+ */
+export function splitOkurigana(segment: RubySegment): RubySegment[] {
+  const { text, reading } = segment;
+  if (!reading) return [segment];
+  let head = 0;
+  while (head < text.length - 1 && KANA.test(text[head] ?? "") && text[head] === reading[head])
+    head += 1;
+  let tail = 0;
+  while (
+    tail < text.length - head - 1 &&
+    KANA.test(text[text.length - 1 - tail] ?? "") &&
+    text[text.length - 1 - tail] === reading[reading.length - 1 - tail]
+  )
+    tail += 1;
+  if (head === 0 && tail === 0) return [segment];
+  const core = text.slice(head, text.length - tail);
+  const coreReading = reading.slice(head, reading.length - tail);
+  if (!core || !coreReading || !KANJI.test(core)) return [segment];
+  const out: RubySegment[] = [];
+  if (head > 0) out.push({ text: text.slice(0, head) });
+  out.push({ text: core, reading: coreReading });
+  if (tail > 0) out.push({ text: text.slice(text.length - tail) });
+  return out;
+}
+
+/** 辞書の ことばの 単位で 切る（送りがなは 切らない）。ことばの 境目を 見る 所が 使う。 */
+function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
   if (!text) return [];
   if (index.entries.length === 0) return [{ text }];
 
@@ -83,6 +126,19 @@ export function annotateRuby(text: string, index: FuriganaIndex): RubySegment[] 
       i += 1;
       plainStart = i;
       continue;
+    }
+    // 「15分」「30分」の「分」は「ふん・ぷん」（辞書の「分」は「ぶん」なので、数字の あとだけ ここで 決める）
+    if (text[i] === MINUTE && i > 0) {
+      const prev = text[i - 1] ?? "";
+      // 「〜分」（数が 決まって いない 形）は「ふん」と 読む
+      const digit = prev === WAVE ? 5 : DIGITS.indexOf(prev) % 10;
+      if (digit >= 0) {
+        flushPlain(i);
+        segments.push({ text: MINUTE, reading: FUN_DIGITS.includes(digit) ? "ふん" : "ぷん" });
+        i += 1;
+        plainStart = i;
+        continue;
+      }
     }
     const hit = index.entries.find(
       ([surface]) =>
@@ -115,7 +171,7 @@ export function annotateRuby(text: string, index: FuriganaIndex): RubySegment[] 
 export function rubyInnerPositions(text: string, index: FuriganaIndex): Set<number> {
   const inner = new Set<number>();
   let at = 0;
-  for (const segment of annotateRuby(text, index)) {
+  for (const segment of annotateWords(text, index)) {
     if (segment.reading) {
       for (let i = at + 1; i < at + segment.text.length; i += 1) inner.add(i);
     }

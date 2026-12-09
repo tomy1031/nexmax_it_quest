@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { micReady } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
@@ -143,6 +144,51 @@ async function handleWords(
   return true;
 }
 
+/**
+ * 駅の 看板の 字を 押すと ことばの カード（ことばノートに 入る）、ホームの エスカレーターの 印を 押すと
+ * 「日本の なぜ？」の カードが 出る こと。どちらも 台本は 待たない（押しても 待って いる 物は 変わらない）。
+ * 押したら true（呼んだ 側は 次の まわりへ）。
+ */
+async function pressStationSpots(page: Page, seen: Set<string>, waiting: string): Promise<boolean> {
+  const targets = await page.evaluate(() =>
+    Object.keys(
+      (window as unknown as { __quest: { layout: () => { targets: object } } }).__quest.layout()
+        .targets,
+    ),
+  );
+  if (!seen.has("spot-kippu") && targets.includes("word-kippu")) {
+    seen.add("spot-kippu");
+    expect(targets).toEqual(expect.arrayContaining(["word-deguchi", "word-kaisatsu"]));
+    await quest(page, "emit", "click:word-kippu");
+    await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "kippu");
+    await page.screenshot({ path: `${SHOTS}/words-spot-kippu.png` });
+    await page.getByTestId("word-card-know").click();
+    await expect(page.getByTestId("word-card")).toHaveCount(0);
+    expect((await play(page)).waitingFor).toBe(waiting);
+    const saved = await page.evaluate(
+      () => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.words,
+    );
+    expect(saved.kippu).toBeTruthy();
+    return true;
+  }
+  if (!seen.has("spot-escalator") && targets.includes("why-escalator")) {
+    seen.add("spot-escalator");
+    expect(targets).toEqual(
+      expect.arrayContaining(["why-tenji-block", "why-josei-senyo", "word-bansen"]),
+    );
+    await quest(page, "emit", "click:why-escalator");
+    await expect(page.getByTestId("why")).toContainText("エスカレーター");
+    await expect(page.getByTestId("why-count")).toContainText(/\/ \d+/);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${SHOTS}/why-escalator.png` });
+    await page.getByTestId("why-close").click();
+    await expect(page.getByTestId("why")).toHaveCount(0);
+    expect((await play(page)).waitingFor).toBe(waiting);
+    return true;
+  }
+  return false;
+}
+
 /** 予告と チェックが 出て、正解した ことばに ★が 保存された こと。 */
 async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
   expect(log.previews).toBeGreaterThan(0);
@@ -157,6 +203,7 @@ async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
 }
 
 test("ステージ1を最初から修了証まで通す（第2章の 声の 会話は にせの 相手）", async ({ page }) => {
+  test.setTimeout(27 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -218,8 +265,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
   const words = newWordsLog();
   const wrongDone = new Set<string>();
   let lastSection = "";
-  // 遅い 機械（CPU 4つ）でも 最後まで 通るように（2026-11-26 に 7分では 足りなかった）
-  const deadline = Date.now() + 13 * 60 * 1000;
+  // 遅い 機械（CPU 4つ）でも 最後まで 通るように（2026-11-26 に 7分、2026-12-08 に 13分では 足りなかった。CI の 遅い 機械で 15分）
+  const deadline = Date.now() + 24 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -444,7 +491,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
             await page.waitForTimeout(500);
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
-            if ((await mic.isVisible()) && (await mic.isEnabled())) {
+            if (await micReady(mic)) {
               await mic.click();
               await page.waitForTimeout(300);
               await mic.click();
@@ -522,6 +569,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
         await page.waitForTimeout(1600);
         continue;
       }
+      // 駅の 看板の 字（ことばの 印）と「日本の なぜ？」の 印を 1つずつ 押す。台本は 進まない
+      if (await pressStationSpots(page, seen, w)) continue;
       const key = `${p.sectionId}:${w}`;
       if (wrong[w] && !wrongDone.has(key)) {
         wrongDone.add(key);
