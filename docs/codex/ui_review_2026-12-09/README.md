@@ -37,6 +37,7 @@ tomy さんの指示（2026-12-09）:「各シーンのスクリーンショッ�
 | コンビニ（問題・書く・話す・報告） | [konbini-b.md](konbini-b.md) |
 | コンビニ（演出・豆知識・修了証） | [konbini-c.md](konbini-c.md) |
 | 薬（かぜの日）（場面のはじめ・歩く・クリック） | [kusuri-a.md](kusuri-a.md) |
+| 薬（かぜの日）（問題・書く・話す・報告） | [kusuri-b.md](kusuri-b.md) |
 
 のこりの場面は、写真の取り寄せと Codex の答えが届きしだい足す。
 
