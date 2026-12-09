@@ -8,6 +8,7 @@ import { KnowButtons, WordHints, WordPicture } from "@/ui/hud/WordCard";
 import { WordQuiz } from "@/ui/hud/WordQuiz";
 import { QUIZ_MIN } from "@/lib/word-quiz";
 import { PLACES, placeOfWord, type PlaceId } from "@/lib/word-places";
+import { learnedThisWeek } from "@/lib/cheer";
 
 /** 場所の タブ（ことばノートを 場所で 分ける。docs/design/04_ことばと読む補助.md §4-1）。 */
 const PLACE_LABEL: Record<PlaceId, UiKey> = {
@@ -48,6 +49,10 @@ export function WordBook() {
     .sort((a, b) => b.note.at.localeCompare(a.note.at))
     .map((x) => ({ ...x, place: placeOfWord(x.word, x.note) }));
   const star = list.filter((x) => x.note.ok).length;
+  // この 7日で ★が 付いた ことば（07 の G6。src/lib/cheer.ts）
+  const week = learnedThisWeek(notes)
+    .map((x) => wordById(x.id))
+    .filter((w): w is WordEntry => Boolean(w));
   // 場所の タブ（ことばの ある 場所だけ）
   const placeCount = (p: PlaceId) => list.filter((x) => x.place === p).length;
   const places = PLACES.filter((p) => placeCount(p) > 0);
@@ -181,6 +186,8 @@ export function WordBook() {
         </button>
       </div>
 
+      <WeekLearned words={week} onOpen={setOpen} />
+
       {shown.length === 0 ? (
         <p className="text-cocoa font-bold" data-testid="wordbook-empty">
           <RubyText text={t("words.empty")} />
@@ -228,6 +235,51 @@ export function WordBook() {
         <RubyText text={t("words.starHelp")} />
       </p>
     </div>
+  );
+}
+
+/** 今週 おぼえた ことば（数と 一覧。押すと その ことばの カード）。 */
+function WeekLearned({ words, onOpen }: { words: WordEntry[]; onOpen: (id: string) => void }) {
+  return (
+    <section
+      className="flex flex-col gap-2 rounded-2xl border-2 border-[#f2d48a] bg-[#fff6dc] px-4 py-2.5"
+      data-testid="wordbook-week"
+      data-n={words.length}
+    >
+      <h4 className="flex items-center gap-2 text-lg font-extrabold">
+        <span className="text-[#c47a14]" aria-hidden>
+          ★
+        </span>
+        <RubyText text={t("words.week")} />
+        <span
+          className="rounded-full bg-[#b06d12] px-2.5 py-0.5 text-sm text-white"
+          data-testid="wordbook-week-count"
+        >
+          {t("words.weekCount", { n: words.length })}
+        </span>
+      </h4>
+      {words.length === 0 ? (
+        <p className="text-cocoa text-sm leading-loose font-bold">
+          <RubyText text={t("words.weekNone")} />
+        </p>
+      ) : (
+        <ul className="flex flex-wrap gap-1.5">
+          {words.map((w) => (
+            <li key={w.id}>
+              <button
+                type="button"
+                className="text-ink flex items-center gap-1.5 rounded-full border-2 border-[#e6d4b3] bg-white py-0.5 pr-3 pl-1 text-lg leading-[1.9] font-extrabold hover:bg-[#f8efdc]"
+                onClick={() => onOpen(w.id)}
+                data-testid={`wordbook-week-${w.id}`}
+              >
+                <WordPicture word={w} size="sm" />
+                <RubyText text={w.word} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

@@ -64,6 +64,7 @@ export function Hud() {
         className="btn btn-ghost pointer-events-auto absolute top-3 right-3 z-[25] px-3"
         onClick={() => setMenu(true)}
         data-testid="hud-menu"
+        data-cheer-target
       >
         <IconMenu className="h-5 w-5" />
         <RubyText text={t("hud.menu")} />

@@ -249,6 +249,11 @@ export interface WordNote {
   taps: number;
   /** ことば チェックで 正解した（★）。 */
   ok?: boolean;
+  /**
+   * はじめて ★が 付いた 時（ISO。2026-12-08 に 足した）。ことばノートの「今週 おぼえた ことば」に 使う。
+   * 前の 保存の ★には 無い（いつ 付いたか 分からないので、今週には 入れない）。
+   */
+  okAt?: string;
   /** さいごに 見た 時（ISO）。 */
   at: string;
   /**
@@ -287,6 +292,11 @@ interface PersistedState {
   foodNotes: string[];
   /** 見つけた「日本の なぜ？」（content/whys.json の id）。「最初から」でも 消さない。 */
   whys: string[];
+  /**
+   * もう 出した 区切りの カード（src/lib/cheer.ts の「star:10」「why:all」など）。2回 出さない。
+   * 無くて よい 項目（古い 保存でも 壊れない）。
+   */
+  cheered?: string[];
 }
 
 interface GameState extends PersistedState {
@@ -324,6 +334,8 @@ interface GameState extends PersistedState {
   passWord: (id: string) => void;
   /** 予告で 見た・チェックで 出た ことばを、ことばノートに 入れる（押した 回数は 増やさない）。 */
   noteWord: (id: string) => void;
+  /** 区切りの カードを 出した（2回 出さない）。 */
+  markCheered: (key: string) => void;
 }
 
 export const useGame = create<GameState>()(
@@ -421,10 +433,18 @@ export const useGame = create<GameState>()(
                 at: old?.at ?? new Date().toISOString(),
                 ...(old?.place ? { place: old.place } : {}),
                 ok: true,
+                // はじめて ★が 付いた 時（もう ★が ある ときは 前の 時の まま）
+                ...(old?.ok
+                  ? old.okAt
+                    ? { okAt: old.okAt }
+                    : {}
+                  : { okAt: new Date().toISOString() }),
               },
             },
           };
         }),
+      markCheered: (key) =>
+        set((s) => (s.cheered?.includes(key) ? s : { cheered: [...(s.cheered ?? []), key] })),
       setPassStart: (date) => set({ passStart: date }),
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
       setAvatar: (a) => set((s) => ({ avatar: { ...s.avatar, ...a } })),
@@ -510,6 +530,7 @@ export const useGame = create<GameState>()(
         weekly: s.weekly,
         retry: s.retry,
         wrapReports: s.wrapReports,
+        cheered: s.cheered,
       }),
     },
   ),
