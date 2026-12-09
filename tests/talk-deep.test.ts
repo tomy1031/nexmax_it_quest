@@ -7,6 +7,8 @@ import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
 const TALKS = talksFile.parse(talksJson).talks as Talk[];
 const standup = TALKS.find((x) => x.deepOf === "chorei-standup")!.deep!;
 const soudan = TALKS.find((x) => x.id === "aoba-soudan")!.deep!;
+const bugTalk = TALKS.find((x) => x.id === "stage2-bug-deep")!;
+const bug = bugTalk.deep!;
 
 describe("見本なしの 会話（docs/design/09_チケットと朝礼.md §7）", () => {
   it("朝礼の 見本なしは、元の 会話（chorei-standup）に つながる", () => {
@@ -41,6 +43,24 @@ describe("見本なしの 会話（docs/design/09_チケットと朝礼.md §7�
     expect(matchFollow("なるほど。それは何時ごろ終わりそうですか？", lines, FURIGANA)).toBe(0);
     expect(matchFollow("どうやってしらべますか", lines, FURIGANA)).toBe(1);
     expect(matchFollow("こんにちは", lines, FURIGANA)).toBe(-1);
+  });
+
+  it("ステージ2の バグの 報告の あと（§7-7）: キーが 無い ときは 出ず、つながらない ときは 見本の ある 形", () => {
+    expect(bugTalk.optional).toBe(true);
+    expect(bugTalk.deepFirst).toBe(true);
+    expect(bugTalk.steps.every((s) => s.kind === "answer" && s.hint)).toBe(true);
+    expect(bug.more).toBe(1);
+  });
+
+  it("ステージ2: いつも 起きる → ほかの 画面、ときどき → どんな とき、回数を 言わない → 何回", () => {
+    const first = (said: string) =>
+      bug.follows[rankFollows(bug.follows, [said], new Set())[0]!]!.ask;
+    expect(first("はい、いつも起きます。3回やりました。")).toContain("ほかの");
+    expect(first("ときどき起きます。")).toContain("どんな");
+    expect(first("はい、起きます。")).toContain("何回");
+    // 回数を もう 言った ときは「何回？」を 聞かない（いちばん 後ろ）
+    const order = rankFollows(bug.follows, ["5回やって、5回起きました。"], new Set());
+    expect(bug.follows[order.at(-1)!]!.ask).toContain("何回");
   });
 
   it("相手への 合図に 候補が 全部 入る", () => {
