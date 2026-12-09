@@ -134,7 +134,7 @@ export function TeamPanel({ onDone }: { onDone: () => void }) {
                       data-testid={`team-pick-${c.id}`}
                     >
                       {on && (
-                        <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-sm font-extrabold text-[#1f9b6c]">
+                        <span className="text-leaf-deep grid h-6 w-6 place-items-center rounded-full bg-white text-sm font-extrabold">
                           {idx + 2}
                         </span>
                       )}
@@ -183,9 +183,9 @@ export function TeamPanel({ onDone }: { onDone: () => void }) {
           {team.map((m, i) => (
             <li
               key={m.id}
-              className="inline-flex items-center gap-2 rounded-full border-2 border-[#e6d4b3] bg-white py-1 pr-4 pl-1 font-extrabold"
+              className="border-line inline-flex items-center gap-2 rounded-full border-2 bg-white py-1 pr-4 pl-1 font-extrabold"
             >
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#d66838] text-sm text-white">
+              <span className="bg-amber-btn grid h-7 w-7 place-items-center rounded-full text-sm text-white">
                 {i + 1}
               </span>
               <span>{m.name || t("team.noName")}</span>

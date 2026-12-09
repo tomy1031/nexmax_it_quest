@@ -190,7 +190,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
         >
           <div className="glass pop text-ink flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 rounded-[24px] px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <span className="rounded-full bg-[#1f9b6c] px-3 py-0.5 text-xs font-extrabold text-white">
+              <span className="bg-leaf-btn rounded-full px-3 py-0.5 text-xs font-extrabold text-white">
                 <RubyText
                   text={t("tester.progress", {
                     done: completedCount,
@@ -245,12 +245,12 @@ export function TesterController({ onDone }: { onDone: () => void }) {
       {/* 3. タイミングについての 豆知識（最初の 1回だけ） */}
       {phase === "timing-tip" && TIMING_TIP && (
         <div
-          className="pointer-events-auto fixed inset-0 z-30 grid place-items-center bg-[#3b2c23]/45 p-4"
+          className="bg-cocoa-deep/45 pointer-events-auto fixed inset-0 z-30 grid place-items-center p-4"
           data-testid="tester-timing-tip"
         >
           <div className="glass pop text-ink flex w-full max-w-xl flex-col gap-4 rounded-[30px] p-6">
             <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#c97a16] px-3.5 py-1 text-sm font-extrabold text-white shadow-xs">
+              <span className="bg-amber-btn rounded-full px-3.5 py-1 text-sm font-extrabold text-white shadow-xs">
                 💡 <RubyText text={t("hud.tip")} />
               </span>
               <span className="text-cocoa text-xs font-extrabold">
@@ -260,7 +260,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
             <img
               src={`${BASE}${TIMING_TIP.image.replace(/^\//, "")}`}
               alt=""
-              className="mx-auto max-h-44 rounded-2xl border-2 border-[#e6d4b3] bg-[#f8efdc] object-contain p-2"
+              className="border-line bg-paper-3 mx-auto max-h-44 rounded-2xl border-2 object-contain p-2"
             />
             <h2 className="text-center text-2xl font-extrabold">
               <RubyText text={TIMING_TIP.title} />
@@ -306,12 +306,12 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                 <span
                   className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white ${
                     hendyState === "phone"
-                      ? "bg-[#1f3b6e]"
+                      ? "bg-teal-deep"
                       : hendyState === "talking"
-                        ? "bg-[#6e4b3a]"
+                        ? "bg-cocoa-btn"
                         : hendyState === "busy"
-                          ? "bg-[#8f5616]"
-                          : "bg-[#187a52]"
+                          ? "bg-amber-deep"
+                          : "bg-leaf-deep"
                   }`}
                 >
                   <RubyText
@@ -378,7 +378,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
 
             {madeNo !== null && (
               <p
-                className="self-start rounded-full bg-[#1f883d] px-3.5 py-1 text-sm font-extrabold text-white"
+                className="bg-leaf-btn self-start rounded-full px-3.5 py-1 text-sm font-extrabold text-white"
                 data-testid="tester-issue-made"
                 data-no={madeNo}
               >
@@ -389,7 +389,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
 
             {warnKey && (
               <div
-                className="rounded-xl border-2 border-[#e25868] bg-[#fff0f2] px-3.5 py-2 text-sm font-extrabold text-[#8c1d2b]"
+                className="border-coral-btn bg-coral-soft text-coral-deep rounded-xl border-2 px-3.5 py-2 text-sm font-extrabold"
                 data-testid="tester-timing-warn"
               >
                 <RubyText text={t(warnKey)} />
@@ -418,7 +418,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
       {/* 暗転（待つ 演出） */}
       {fadeText && (
         <div
-          className="pointer-events-auto fixed inset-0 z-50 grid place-items-center bg-[#181412] transition-opacity duration-300"
+          className="bg-cocoa-deep pointer-events-auto fixed inset-0 z-50 grid place-items-center transition-opacity duration-300"
           data-testid="tester-fade"
         >
           <p className="text-center text-2xl font-extrabold text-white sm:text-3xl">

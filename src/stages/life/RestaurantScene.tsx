@@ -4,6 +4,7 @@ import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { drawTownView } from "@/factory/office-parts";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { foodById, menuFoods } from "@/lib/foods";
@@ -56,8 +57,8 @@ const REGISTER: V3 = [-2.9, 0, 2.5];
 const NOTICE_X = 2.36;
 const NOTICE_W = 1.0;
 const NOTICES = [
-  { key: "food.noticeOsusume", word: "osusume", y: 1.75, bg: "#b8462f" },
-  { key: "food.noticeWater", word: "muryo", y: 1.35, bg: "#2f4a6b" },
+  { key: "food.noticeOsusume", word: "osusume", y: 1.75, bg: "#b0483a" },
+  { key: "food.noticeWater", word: "muryo", y: 1.35, bg: "#115c65" },
 ] as const;
 
 const WALK: Rect[] = [{ minX: -3.7, maxX: 3.7, minZ: -3.2, maxZ: 3.2 }];
@@ -131,43 +132,79 @@ export function RestaurantScene() {
   const showRegister = useWaiting("register");
   const names = useMemo(() => menuFoods("basic").map((f) => f.name), []);
 
+  // 色の 決まり: 地は クリームの かべ・明るい 木の 床・はちみつ色の 木。さし色は 若葉と やまぶき
+  const WOOD = "#d3a878";
+  const TRIM = "#a87c54";
+  /** 天井と かべ（上からの 光の かげを 落とさない。部屋の 中まで 光が 入る）。 */
+  const shell = useMemo(
+    () =>
+      merge([
+        box(8, 0.1, 7, "#fbf3e2", { pos: [0, 3.0, 0] }),
+        box(8, 3.0, 0.2, "#f4e8d4", { pos: [0, 1.5, -3.6] }),
+        box(0.2, 3.0, 7, "#f4e8d4", { pos: [4.1, 1.5, 0] }),
+        box(0.2, 3.0, 7, "#f4e8d4", { pos: [-4.1, 1.5, 0] }),
+        box(8, 3.0, 0.2, "#f4e8d4", { pos: [0, 1.5, 3.6] }),
+        // 天井の 木の はり（3本）
+        ...[-2.2, 0, 2.2].map((z) => box(8, 0.16, 0.18, "#c79d70", { pos: [0, 2.87, z] })),
+      ]),
+    [],
+  );
   const geo = useMemo(
     () =>
       merge([
-        // 床（木の 板。板の つなぎ目の 線を 入れる）・天井・かべ
-        box(8, 0.1, 7, "#c9a57a", { pos: [0, -0.05, 0] }),
+        // 床（明るい 木の 板。板の つなぎ目の 線を 入れる）
+        box(8, 0.1, 7, "#e3c8a0", { pos: [0, -0.05, 0] }),
         ...Array.from({ length: 9 }, (_, i) =>
-          box(8, 0.004, 0.03, "#a98558", { pos: [0, 0.002, -3.2 + i * 0.8] }),
+          box(8, 0.004, 0.03, "#cfae82", { pos: [0, 0.002, -3.2 + i * 0.8] }),
         ),
-        box(8, 0.1, 7, "#fbf3e2", { pos: [0, 3.0, 0] }),
-        box(8, 3.0, 0.2, "#f6e9d2", { pos: [0, 1.5, -3.6] }),
-        box(0.2, 3.0, 7, "#f6e9d2", { pos: [4.1, 1.5, 0] }),
-        box(0.2, 3.0, 7, "#f6e9d2", { pos: [-4.1, 1.5, 0] }),
-        box(8, 3.0, 0.2, "#f6e9d2", { pos: [0, 1.5, 3.6] }),
-        // かべの 下の 木の 板（4つの かべ）と、その 上の 細い 木の 線
-        box(8, 0.9, 0.05, "#a8794c", { pos: [0, 0.45, -3.47] }),
-        box(8, 0.9, 0.05, "#a8794c", { pos: [0, 0.45, 3.47] }),
-        box(0.05, 0.9, 7, "#a8794c", { pos: [3.97, 0.45, 0] }),
-        box(0.05, 0.9, 7, "#a8794c", { pos: [-3.97, 0.45, 0] }),
-        box(8, 0.06, 0.07, "#7d5a3a", { pos: [0, 0.93, -3.46] }),
-        box(8, 0.06, 0.07, "#7d5a3a", { pos: [0, 0.93, 3.46] }),
-        box(0.07, 0.06, 7, "#7d5a3a", { pos: [3.96, 0.93, 0] }),
-        box(0.07, 0.06, 7, "#7d5a3a", { pos: [-3.96, 0.93, 0] }),
-        // 天井の 木の はり（3本）
-        ...[-2.2, 0, 2.2].map((z) => box(8, 0.16, 0.18, "#8c6646", { pos: [0, 2.87, z] })),
-        // 左の かべの 窓（明るい 外の 光）と 木の わく
-        box(0.04, 1.0, 1.8, "#d9f0fa", { pos: [-3.98, 1.85, -1.3] }),
-        box(0.06, 0.07, 1.94, "#7d5a3a", { pos: [-3.96, 2.38, -1.3] }),
-        box(0.06, 0.07, 1.94, "#7d5a3a", { pos: [-3.96, 1.32, -1.3] }),
-        ...[-2.24, -1.3, -0.36].map((z) =>
-          box(0.06, 1.0, 0.06, "#7d5a3a", { pos: [-3.96, 1.85, z] }),
+        // かべの 下の 木の 板（4つの かべ）と、その 上の 細い 木の 線、床との 間の はば木
+        box(8, 0.9, 0.05, WOOD, { pos: [0, 0.45, -3.47] }),
+        box(8, 0.9, 0.05, WOOD, { pos: [0, 0.45, 3.47] }),
+        box(0.05, 0.9, 7, WOOD, { pos: [3.97, 0.45, 0] }),
+        box(0.05, 0.9, 7, WOOD, { pos: [-3.97, 0.45, 0] }),
+        box(8, 0.06, 0.07, TRIM, { pos: [0, 0.93, -3.46] }),
+        box(8, 0.06, 0.07, TRIM, { pos: [0, 0.93, 3.46] }),
+        box(0.07, 0.06, 7, TRIM, { pos: [3.96, 0.93, 0] }),
+        box(0.07, 0.06, 7, TRIM, { pos: [-3.96, 0.93, 0] }),
+        box(8, 0.1, 0.07, TRIM, { pos: [0, 0.05, -3.45] }),
+        box(8, 0.1, 0.07, TRIM, { pos: [0, 0.05, 3.45] }),
+        box(0.07, 0.1, 7, TRIM, { pos: [3.95, 0.05, 0] }),
+        box(0.07, 0.1, 7, TRIM, { pos: [-3.95, 0.05, 0] }),
+        // 左の かべの 窓の 木の わく（外の 景色は 下の 板）と、上の やまぶき色の 短い カーテン
+        box(0.06, 0.07, 1.94, TRIM, { pos: [-3.96, 2.38, -1.3] }),
+        box(0.06, 0.07, 1.94, TRIM, { pos: [-3.96, 1.32, -1.3] }),
+        ...[-2.24, -1.3, -0.36].map((z) => box(0.06, 1.0, 0.06, TRIM, { pos: [-3.96, 1.85, z] })),
+        box(0.1, 0.05, 2.0, TRIM, { pos: [-3.93, 1.28, -1.3] }),
+        ...Array.from({ length: 6 }, (_, i) =>
+          box(0.03, i % 2 ? 0.2 : 0.24, 0.31, i % 2 ? "#ffd465" : "#ffc93c", {
+            pos: [-3.91, i % 2 ? 2.24 : 2.22, -2.08 + i * 0.312],
+          }),
         ),
+        // 自分たちの テーブルの 下の 敷物（若葉色。ふちは クリーム）
+        box(2.9, 0.008, 2.0, "#fff1d6", { pos: [0, 0.006, TABLE_Z] }),
+        box(2.7, 0.008, 1.8, "#a9d8a6", { pos: [0, 0.01, TABLE_Z] }),
+        box(2.4, 0.008, 1.5, "#c2e6bd", { pos: [0, 0.013, TABLE_Z] }),
+        // 入口の 前の 小さい 敷物（やまぶき色）
+        box(1.3, 0.008, 0.6, "#f2c66a", { pos: [2.3, 0.006, 2.95] }),
+        box(1.1, 0.008, 0.42, "#ffe2a0", { pos: [2.3, 0.01, 2.95] }),
+        // 左の かべの 手前と 右の かべの 絵（木の わく。若葉・やまぶき・空色）
+        ...(
+          [
+            [1.5, 1.85, 0.5, 0.4, "#c2e6bd", "#8fcf9b"],
+            [2.15, 1.75, 0.36, 0.5, "#ffe9b0", "#ffc93c"],
+          ] as const
+        ).flatMap(([z, y, ww, hh, base, spot]) => [
+          box(0.03, hh + 0.08, ww + 0.08, TRIM, { pos: [-3.975, y, z] }),
+          box(0.035, hh, ww, base, { pos: [-3.972, y, z] }),
+          box(0.04, hh * 0.4, ww * 0.5, spot, { pos: [-3.97, y - hh * 0.12, z] }),
+        ]),
+        box(0.03, 0.48, 0.62, TRIM, { pos: [3.975, 1.9, 2.4] }),
+        box(0.035, 0.4, 0.54, "#d9f0fb", { pos: [3.972, 1.9, 2.4] }),
+        box(0.04, 0.16, 0.54, "#a9d8a6", { pos: [3.97, 1.78, 2.4] }),
         // 2人がけの テーブル（木の 天板と 4本の 足）
-        block(1.0, 0.06, 1.0, "#b98554", { pos: [0, 0.68, TABLE_Z] }),
+        block(1.0, 0.06, 1.0, "#c99a6b", { pos: [0, 0.68, TABLE_Z] }),
         ...[-0.42, 0.42].flatMap((x) =>
-          [-0.42, 0.42].map((z) =>
-            block(0.07, 0.68, 0.07, "#7d5a3a", { pos: [x, 0, TABLE_Z + z] }),
-          ),
+          [-0.42, 0.42].map((z) => block(0.07, 0.68, 0.07, TRIM, { pos: [x, 0, TABLE_Z + z] })),
         ),
         // お水（2つ）と おしぼり（2つ）
         block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [-0.3, 0.74, TABLE_Z + 0.3] }),
@@ -175,21 +212,22 @@ export function RestaurantScene() {
         block(0.08, 0.03, 0.18, "#ffffff", { pos: [-0.32, 0.74, TABLE_Z - 0.32] }),
         block(0.08, 0.03, 0.18, "#ffffff", { pos: [0.32, 0.74, TABLE_Z - 0.32] }),
         // ヘンディさんの 料理（おぼんと 皿）
-        block(0.34, 0.02, 0.44, "#5b4030", { pos: [-0.26, 0.74, TABLE_Z] }),
+        block(0.34, 0.02, 0.44, "#8a6244", { pos: [-0.26, 0.74, TABLE_Z] }),
         block(0.2, 0.03, 0.2, "#fffaf0", { pos: [-0.26, 0.76, TABLE_Z] }),
         block(0.14, 0.05, 0.14, "#c98a3c", { pos: [-0.26, 0.79, TABLE_Z] }),
         // テーブルの 上の 明かり（紙の かさ。天井から 下げる）
         ...LAMPS.flatMap(([x, z]) => [
-          cyl(0.008, 0.45, "#5b4030", { pos: [x, 2.72, z] }),
+          cyl(0.008, 0.45, "#8a6244", { pos: [x, 2.72, z] }),
           cyl(0.17, 0.2, "#fff1cf", { pos: [x, 2.42, z] }, 10),
-          cyl(0.1, 0.03, "#7d5a3a", { pos: [x, 2.53, z] }, 10),
+          cyl(0.1, 0.03, TRIM, { pos: [x, 2.53, z] }, 10),
         ]),
-        // 入口: 木の 引き戸と、のれん（こん色の 布 3まい）
-        box(1.5, 2.15, 0.05, "#ead9b6", { pos: [2.3, 1.08, 3.48] }),
-        ...[1.55, 2.3, 3.05].map((x) => box(0.06, 2.15, 0.07, "#7d5a3a", { pos: [x, 1.08, 3.46] })),
-        box(1.5, 0.06, 0.07, "#7d5a3a", { pos: [2.3, 1.1, 3.46] }),
-        block(1.6, 0.05, 0.05, "#5b4030", { pos: [2.3, 2.25, 3.4] }),
-        ...[1.82, 2.3, 2.78].map((x) => box(0.45, 0.5, 0.02, "#2f4a6b", { pos: [x, 2.0, 3.4] })),
+        // 入口: 木の 引き戸と、のれん（若葉色の 布 3まい。下に クリームの 線）
+        box(1.5, 2.15, 0.05, "#fbf1dc", { pos: [2.3, 1.08, 3.48] }),
+        ...[1.55, 2.3, 3.05].map((x) => box(0.06, 2.15, 0.07, TRIM, { pos: [x, 1.08, 3.46] })),
+        box(1.5, 0.06, 0.07, TRIM, { pos: [2.3, 1.1, 3.46] }),
+        block(1.6, 0.05, 0.05, "#8a6244", { pos: [2.3, 2.25, 3.4] }),
+        ...[1.82, 2.3, 2.78].map((x) => box(0.45, 0.5, 0.02, "#5aa878", { pos: [x, 2.0, 3.4] })),
+        ...[1.82, 2.3, 2.78].map((x) => box(0.45, 0.04, 0.024, "#fff1d6", { pos: [x, 1.8, 3.4] })),
       ]),
     [],
   );
@@ -199,8 +237,18 @@ export function RestaurantScene() {
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={["#f3e6cf"]} />
+      <color attach="background" args={["#f8efdc"]} />
+      <mesh geometry={shell} material={FLAT} userData={{ shadowSet: true }} receiveShadow />
       <mesh geometry={geo} material={FLAT} />
+      {/* 左の かべの 窓の 外（空色の 空と 明るい 町） */}
+      <CanvasPanel
+        width={1.88}
+        height={1.0}
+        position={[-3.985, 1.85, -1.3]}
+        rotation={[0, Math.PI / 2, 0]}
+        emissive
+        draw={(ctx, w, h) => drawTownView(ctx, w, h, { buildings: 6 })}
+      />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
 
       {/* 店の 名前（おくの かべ） */}
@@ -210,8 +258,11 @@ export function RestaurantScene() {
         position={[0, 2.5, -3.47]}
         fontText={t("food.sign")}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#7a2e2e";
+          ctx.fillStyle = "#a84a3c";
           ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#ffe2a0";
+          ctx.lineWidth = h * 0.05;
+          ctx.strokeRect(h * 0.07, h * 0.07, w - h * 0.14, h - h * 0.14);
           drawRuby(ctx, t("food.sign"), w / 2, h * 0.62, {
             size: h * 0.42,
             color: "#ffffff",
@@ -230,7 +281,7 @@ export function RestaurantScene() {
           draw={(ctx, w, h) => {
             ctx.fillStyle = "#fffaf0";
             ctx.fillRect(0, 0, w, h);
-            ctx.strokeStyle = "#7d5a3a";
+            ctx.strokeStyle = "#a87c54";
             ctx.lineWidth = h * 0.06;
             ctx.strokeRect(0, 0, w, h);
             drawRuby(ctx, name, w / 2, h * 0.66, {
@@ -404,7 +455,7 @@ export function RestaurantScene() {
           <group position={[0.22, 0.86, TABLE_Z]} rotation={[-0.35, -Math.PI / 2, 0]}>
             <mesh position={[0, 0, -0.012]}>
               <boxGeometry args={[0.34, 0.26, 0.02]} />
-              <meshStandardMaterial color="#7a2e2e" />
+              <meshStandardMaterial color="#a84a3c" />
             </mesh>
             <CanvasPanel
               width={0.3}
@@ -429,7 +480,7 @@ export function RestaurantScene() {
         <group position={[0.26, 0.74, TABLE_Z]}>
           <mesh position={[0, 0.01, 0]}>
             <boxGeometry args={[0.34, 0.02, 0.44]} />
-            <meshStandardMaterial color="#5b4030" />
+            <meshStandardMaterial color="#8a6244" />
           </mesh>
           {food.img && (
             <Suspense fallback={null}>
@@ -493,7 +544,7 @@ export function RestaurantScene() {
         doubleSide
         fontText={t("food.register")}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#2f4a6b";
+          ctx.fillStyle = "#115c65";
           ctx.fillRect(0, 0, w, h);
           drawRuby(ctx, t("food.register"), w / 2, h * 0.62, {
             size: h * 0.42,

@@ -12,6 +12,7 @@ import { onFx, questEvents } from "@/stages/events";
 import {
   bagGeometry,
   CASE_Z,
+  ceilingGeometry,
   CLERK_POS,
   COUNTER_X,
   COUNTER_Y,
@@ -20,7 +21,6 @@ import {
   DOOR_X,
   DOOR_Z,
   doorLeafGeometry,
-  drawNightStreet,
   fridgeGlassGeometry,
   itemFacing,
   itemGeometry,
@@ -37,18 +37,19 @@ import {
   roomGeometry,
   warmLightGeometry,
 } from "@/stages/life/konbini-parts";
+import { drawStreet } from "@/stages/life/supermarket-parts";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Interactable } from "@/three/Interactable";
-import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { player } from "@/three/player";
 
 /**
- * コンビニ（帰り道。夜の 店）。部屋: x -5〜5・z -4〜4。入口は 手前（+z）の ガラスの かべの 自動ドア。
+ * コンビニ（忙しい 日の 昼。窓の 外は 昼の 町）。部屋: x -5〜5・z -4〜4。入口は 手前（+z）の ガラスの かべの 自動ドア。
  *   左の かべ = 冷蔵の ケース（おにぎり・弁当・サンドイッチ・お茶・プリン。6つを 1つずつ 押せる）
  *   おくの かべ = 飲み物の 冷蔵庫／まん中 = 商品の たな 2つ／右 = レジの 台・店員・電子レンジ・温かい 食べ物の ケース
  * 進むのに 要る 物（商品・名前と ねだんの 札・レジの 画面・店の 名前）は 3D の 中に 置く（必ず守るルール10）。
@@ -62,6 +63,8 @@ import { player } from "@/three/player";
  */
 
 /** 台本が 待つ 合図（ケースから 商品を 1つ 決めた）。 */
+/** 上からの 光の かげを 落とさない・受けない 物に 付ける しるし（`@/three/helpers` の Sun が この しるしを 見る）。 */
+const NO_SHADOW = { shadowSet: true };
 const ITEM_CHOSEN = "item:chosen";
 
 /** 画面の 言葉（content/ui.json）。まだ 無い キーは 空の 文に する（看板と 札は 字の 無い 形で 出る）。 */
@@ -90,7 +93,7 @@ const CLERK: AvatarConfig = {
   hairStyle: "bob",
   height: 160,
   eyes: "smile",
-  suit: "#1fa39a",
+  suit: "#2fa67c",
   shirt: "#ffffff",
   tie: "#ffd23f",
   pants: "#2c2f36",
@@ -229,6 +232,7 @@ export function KonbiniScene() {
   );
 
   const room = useMemo(() => roomGeometry(), []);
+  const ceiling = useMemo(() => ceilingGeometry(), []);
   const lights = useMemo(() => lightGeometry(), []);
   const warm = useMemo(() => warmLightGeometry(), []);
   const glass = useMemo(() => fridgeGlassGeometry(), []);
@@ -238,12 +242,12 @@ export function KonbiniScene() {
     () => (itemId && KONBINI_ITEMS.some((i) => i.id === itemId) ? itemGeometry(itemId) : undefined),
     [itemId],
   );
-  const lightMat = useMemo(() => glowMaterial("#ffffff", 1), []);
+  const lightMat = useMemo(() => glowMaterial("#fffaf0", 1), []);
   const warmMat = useMemo(() => glowMaterial("#ffb347", 1.2), []);
   const glassMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#d6eefa",
+        color: "#e3f4f8",
         transparent: true,
         opacity: 0.16,
         roughness: 0.15,
@@ -253,12 +257,12 @@ export function KonbiniScene() {
   );
   useEffect(
     () => () => {
-      for (const g of [room, lights, warm, glass, bagGeo, ...facings]) g.dispose();
+      for (const g of [room, ceiling, lights, warm, glass, bagGeo, ...facings]) g.dispose();
       lightMat.dispose();
       warmMat.dispose();
       glassMat.dispose();
     },
-    [room, lights, warm, glass, bagGeo, facings, lightMat, warmMat, glassMat],
+    [room, ceiling, lights, warm, glass, bagGeo, facings, lightMat, warmMat, glassMat],
   );
   useEffect(() => () => chosenGeo?.dispose(), [chosenGeo]);
 
@@ -268,20 +272,20 @@ export function KonbiniScene() {
 
   return (
     <>
-      {/* 白くて 明るい 店の 明かり */}
-      <hemisphereLight args={["#ffffff", "#c4cedb", 1.9]} />
-      <directionalLight position={[1, 8, 3]} intensity={0.95} color="#ffffff" />
-      <ambientLight intensity={0.42} color="#f4f8ff" />
-      <pointLight position={[-1.5, 2.7, 0]} intensity={5} distance={10} color="#ffffff" />
-      <pointLight position={[3, 2.7, -0.5]} intensity={4} distance={8} color="#ffffff" />
-      <color attach="background" args={["#0e1638"]} />
+      {/* 明るい 店の 明かり（光の 決まり room ＋ 店の 左右を 明るく する 明かり 2つ） */}
+      <Lights preset="room" />
+      <pointLight position={[-3, 2.6, -1]} intensity={3} distance={9} color="#fff6e8" />
+      <pointLight position={[3, 2.6, 1.2]} intensity={3} distance={9} color="#fff6e8" />
+      <color attach="background" args={["#d9f0fb"]} />
       <mesh geometry={room} material={FLAT} />
-      <mesh geometry={lights} material={lightMat} raycast={() => null} />
+      {/* 天井と 天井の 明かりは、かげを 落とさない（部屋じゅうが かげに ならない ように） */}
+      <mesh geometry={ceiling} material={FLAT} userData={NO_SHADOW} raycast={() => null} />
+      <mesh geometry={lights} material={lightMat} userData={NO_SHADOW} raycast={() => null} />
       <mesh geometry={warm} material={warmMat} raycast={() => null} />
       <mesh geometry={glass} material={glassMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
-      {/* 窓の 外（夜の 道）。手前の かべ いっぱいの ガラス */}
+      {/* 窓の 外（昼の 町の 通り）。手前の かべ いっぱいの ガラス */}
       <CanvasPanel
         width={ROOM_W}
         height={2.6}
@@ -289,7 +293,7 @@ export function KonbiniScene() {
         position={[0, 1.3, 3.985]}
         rotation={[0, Math.PI, 0]}
         emissive
-        draw={drawNightStreet}
+        draw={(ctx, w, h) => drawStreet(ctx, w, h, false)}
       />
       <AutoDoor glass={glassMat} />
       {/* 日本の なぜ？（入口の 上の、音を 鳴らす 小さい 箱） */}
@@ -312,9 +316,9 @@ export function KonbiniScene() {
         fontText={sign}
         deps={[sign]}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#0f6f66";
+          ctx.fillStyle = "#0f6e49";
           ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = "#ffd23f";
+          ctx.fillStyle = "#8fd4f5";
           ctx.fillRect(0, h * 0.92, w, h * 0.08);
           if (sign)
             drawRuby(ctx, sign, w / 2, h * 0.7, {
@@ -333,7 +337,7 @@ export function KonbiniScene() {
         doubleSide
         fontText={t("food.register")}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#0f6f66";
+          ctx.fillStyle = "#0f6e49";
           ctx.fillRect(0, 0, w, h);
           drawRuby(ctx, t("food.register"), w / 2, h * 0.64, {
             size: h * 0.42,
@@ -352,7 +356,7 @@ export function KonbiniScene() {
       />
       <mesh position={[BAG_SIGN[0] + 0.03, COUNTER_Y + 0.02, BAG_SIGN[2]]} raycast={() => null}>
         <boxGeometry args={[0.06, 0.04, 0.2]} />
-        <meshStandardMaterial color="#c9ced6" />
+        <meshStandardMaterial color="#dccfba" />
       </mesh>
       <SmallSign position={BAG_SIGN} width={0.46} height={0.13} text={label("konbini.sign.bag")} />
 
@@ -458,9 +462,9 @@ export function KonbiniScene() {
         emissive
         deps={[total, price]}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#10151c";
+          ctx.fillStyle = "#173f42";
           ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = "#1fa39a";
+          ctx.fillStyle = "#2fa67c";
           ctx.fillRect(w * 0.06, h * 0.84, w * 0.88, h * 0.04);
           if (total && price)
             drawRuby(ctx, `¥${price}`, w / 2, h * 0.7, {
@@ -564,9 +568,9 @@ function SmallSign({
       fontText={text}
       deps={[text]}
       draw={(ctx, w, h) => {
-        ctx.fillStyle = "#0f6f66";
+        ctx.fillStyle = "#0f6e49";
         ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#ffd23f";
+        ctx.fillStyle = "#8fd4f5";
         ctx.fillRect(0, h * 0.9, w, h * 0.1);
         if (text)
           drawRuby(ctx, text, w / 2, h * 0.74, {

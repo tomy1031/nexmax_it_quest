@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, cyl, FLAT, glowMaterial, merge, paint } from "@/factory/kit";
-import { Prop } from "@/factory/props";
+import { Prop, type Recolor } from "@/factory/props";
 import { makeCanvas, roundRect, toTexture } from "@/factory/text-canvas";
 
 /**
@@ -17,6 +17,138 @@ import { makeCanvas, roundRect, toTexture } from "@/factory/text-canvas";
 
 type V3 = [number, number, number];
 const MONO = `"DejaVu Sans Mono", "Menlo", "Consolas", monospace`;
+
+// ── 家具の 色（polyfork の オフィス・カフェの 部品を、あたたかい 色に 置きかえる） ──────────
+
+type RGB = [number, number, number];
+const TEAL: RGB = [0.31, 0.7, 0.65];
+const MINT: RGB = [0.66, 0.86, 0.79];
+const SAKURA: RGB = [0.96, 0.72, 0.78];
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const tone = (c: RGB, k: number): RGB => [clamp01(c[0] * k), clamp01(c[1] * k), clamp01(c[2] * k)];
+
+/**
+ * 家具の 色の 置きかえ（docs/design/10_見た目の決まり.md §6「灰色の面を大きく残さない」）。見るのは 色だけ（形は 変えない）。
+ * - 黒・こい 灰色・こい 青灰色 → こげ茶（ココア）。こい 茶色 → 明るい 木の 色。
+ * - 青みの ある 灰色（机の 仕切り・フレーム）→ ティール〜ミント。
+ * - 色の 無い 灰色 → あたたかい ミルクティー色〜クリーム。fabric が あれば、中くらいの 灰色（いす・ソファの 布）を その 色に。
+ * - こい 緑（植木の 葉）→ 明るい 若葉色。
+ */
+function warmFurniture(fabric?: RGB): Recolor {
+  return (r, g, b) => {
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
+    const l = (r + g + b) / 3;
+    const sat = mx - mn;
+    // こい 緑 → 若葉
+    if (g > r + 0.08 && g > b + 0.08 && l < 0.42) return [r + 0.12, g + 0.2, b + 0.1];
+    // こい 茶色 → 明るい 木
+    if (l < 0.3 && r > b + 0.05) return [r * 0.9 + 0.36, g * 0.9 + 0.27, b * 0.9 + 0.2];
+    // 黒・こい 灰色・こい 青灰色 → ココア
+    if (l < 0.3 && sat < 0.12) return [0.42 + l * 0.5, 0.31 + l * 0.5, 0.25 + l * 0.5];
+    // 青みの ある 灰色 → ティール（中くらい）・ミント（明るい）
+    if (b > r + 0.03 && sat < 0.2)
+      return l < 0.5 ? tone(TEAL, 0.6 + l * 0.85) : tone(MINT, l / 0.6);
+    if (sat >= 0.06) return null;
+    // 色の 無い 灰色
+    if (fabric && l > 0.42 && l < 0.7) return tone(fabric, l / 0.58);
+    if (l > 0.8) return [clamp01(l + 0.085), clamp01(l + 0.045), l - 0.04];
+    return [l + 0.1, l + 0.04, l - 0.05];
+  };
+}
+/** オフィスの 家具（机・たな・ロッカー・プリンターなど）。 */
+export const WARM_OFFICE: Recolor = warmFurniture();
+/** いす・ソファ（布を ティールに）。 */
+export const WARM_SEAT_TEAL: Recolor = warmFurniture(TEAL);
+/** いす・ソファ（布を うすい ミントに。たくさん 並ぶ 所）。 */
+export const WARM_SEAT_MINT: Recolor = warmFurniture(MINT);
+/** いす・ソファ（布を 桜色に）。 */
+export const WARM_SEAT_SAKURA: Recolor = warmFurniture(SAKURA);
+
+// ── 窓の 外の 景色（空と 明るい 町。昼・夕方） ─────────────────────────
+
+/**
+ * 窓の 外の 絵（空色の 空・白い 雲・パステルの 町・若葉と 桜の 木）。窓の 板（CanvasPanel）に 描く。
+ * 夕方は あたたかい 桃色の 空に する（暗く しない）。わくは 3D の 形で 別に 置く。
+ * buildings: 見える ビルの 数（横に 長い 窓ほど 多く）。floorUp: 高い 階の 窓（地面の 木を 出さず、空を 広く）。
+ */
+export function drawTownView(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  o: { evening?: boolean; buildings?: number; floorUp?: boolean } = {},
+): void {
+  const n = o.buildings ?? 8;
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  if (o.evening) {
+    sky.addColorStop(0, "#f6b8c8");
+    sky.addColorStop(0.55, "#ffcf9e");
+    sky.addColorStop(1, "#ffe7b8");
+  } else {
+    sky.addColorStop(0, "#9fd6f2");
+    sky.addColorStop(0.6, "#c9eafa");
+    sky.addColorStop(1, "#e6f6fd");
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  // 雲（白い 丸を 3つ ずつ）
+  ctx.fillStyle = o.evening ? "#fff3e0" : "#ffffff";
+  const clouds = Math.max(2, Math.round(n / 3));
+  for (let i = 0; i < clouds; i += 1) {
+    const cx = w * ((i + 0.35 + rnd(i, 1) * 0.4) / clouds);
+    const cy = h * (0.14 + rnd(i, 2) * 0.2);
+    const r = h * (0.07 + rnd(i, 3) * 0.04);
+    for (const [dx, dy, k] of [
+      [-1.2, 0.25, 0.8],
+      [0, 0, 1.15],
+      [1.25, 0.2, 0.9],
+      [0.5, 0.45, 0.85],
+      [-0.5, 0.45, 0.85],
+    ] as const) {
+      ctx.beginPath();
+      ctx.arc(cx + dx * r, cy + dy * r, r * k, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // 遠くの 町（パステルの ビル。窓は うすい 空色か、夕方は やまぶき色）
+  const walls = ["#ffe3c2", "#d8f0dc", "#fbd5d2", "#d6e8fa", "#efe0f7", "#fff2b8"];
+  const bw = w / n;
+  const base = o.floorUp ? 0.22 : 0.3;
+  for (let i = 0; i < n; i += 1) {
+    const bh = h * (base + rnd(i, 4) * 0.26);
+    const x = i * bw + bw * 0.04;
+    const ww = bw * (0.8 + rnd(i, 5) * 0.16);
+    ctx.fillStyle = walls[(i * 5 + 2) % walls.length]!;
+    ctx.fillRect(x, h - bh, ww, bh);
+    ctx.fillStyle = o.evening ? "#ffd465" : "#bfe6f7";
+    const rows = Math.floor(bh / (h * 0.1));
+    for (let r = 0; r < rows; r += 1)
+      for (let c = 0; c < 3; c += 1)
+        ctx.fillRect(
+          x + ww * (0.14 + c * 0.28),
+          h - bh + h * 0.035 + r * h * 0.1,
+          ww * 0.16,
+          h * 0.05,
+        );
+  }
+  if (o.floorUp) return;
+  // 手前の 木（若葉と 桜の 丸い 木）
+  const trees = Math.max(3, Math.round(n * 0.75));
+  for (let i = 0; i < trees; i += 1) {
+    const cx = w * ((i + 0.2 + rnd(i, 6) * 0.6) / trees);
+    const r = h * (0.11 + rnd(i, 7) * 0.05);
+    ctx.fillStyle = "#b98a62";
+    ctx.fillRect(cx - r * 0.12, h - r * 1.1, r * 0.24, r * 1.1);
+    ctx.fillStyle = i % 3 === 1 ? "#f6b8c8" : "#8fcf9b";
+    ctx.beginPath();
+    ctx.arc(cx, h - r * 1.25, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = i % 3 === 1 ? "#fbd3dd" : "#aedfb4";
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.3, h - r * 1.5, r * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
 
 // ── 机の 画面（何まいでも 1回で 描く） ─────────────────────────────
 

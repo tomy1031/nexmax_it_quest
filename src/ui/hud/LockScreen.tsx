@@ -54,7 +54,7 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center bg-[#3b2c23]/55 p-4"
+      className="bg-cocoa-deep/55 pointer-events-auto absolute inset-0 z-20 grid place-items-center p-4"
       data-testid="lock"
     >
       {words ? (
@@ -117,7 +117,7 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
           </div>
           {still && !checking && (
             <p
-              className="text-lg leading-loose font-extrabold text-[#9c2f3e]"
+              className="text-coral-deep text-lg leading-loose font-extrabold"
               data-testid="lock-still"
             >
               <RubyText text={t("lock.still")} />

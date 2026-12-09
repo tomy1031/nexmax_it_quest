@@ -13,6 +13,23 @@ import {
 import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
+import { GhTopBar, VerdictBox } from "@/ui/hud/GitHubParts";
+import {
+  GH_BOX,
+  GH_BOX_HEAD,
+  GH_BTN,
+  GH_BTN_GRAPE,
+  GH_FOOTER,
+  GH_FRAME,
+  GH_LABEL,
+  GH_LEAD,
+  GH_LEAD_DONE,
+  GH_META,
+  GH_STATE,
+  GH_TEXTAREA,
+  GH_WRITE,
+  LABEL_TONE,
+} from "@/ui/hud/github-style";
 
 type Phase = "open" | "comment" | "estimate" | "close" | "done";
 type Comment = { who: string; text: string };
@@ -35,12 +52,6 @@ const BODY_ROWS = [
   ["tester.fieldActual", "actual"],
   ["tester.fieldExpected", "expected"],
 ] as const;
-
-const LABEL_COLOR: Record<string, string> = {
-  bug: "bg-[#b3261e]",
-  task: "bg-[#1f5fbf]",
-  design: "bg-[#7a3fb5]",
-};
 
 /**
  * チケットの 画面（台本の panel "tickets"。docs/design/09_チケットと朝礼.md）。
@@ -166,58 +177,36 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
 
   return (
     <div
-      className="pop flex h-full max-h-[900px] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e6d4b3] bg-white text-[#1f2328] shadow-2xl"
+      className={`${GH_FRAME} h-full max-h-[900px] w-full max-w-5xl`}
       data-testid="tickets"
       data-phase={phase}
     >
-      {/* 上の 帯（リポジトリの 名前） */}
-      <header className="flex flex-wrap items-center gap-3 bg-[#24292f] px-4 py-2.5 text-white sm:pr-36">
-        <span aria-hidden className="text-2xl">
-          🐙
-        </span>
-        <p className="text-lg font-extrabold" data-testid="ticket-repo">
-          {board.repo}
-        </p>
-        <span className="rounded-full border border-white/50 px-2 text-xs font-bold text-white">
-          Private
-        </span>
-        <span className="ml-auto text-sm font-bold text-white">
-          <RubyText text={t("ticket.title")} />
-        </span>
-      </header>
-      <nav className="flex gap-1 border-b border-[#d0d7de] bg-[#f6f8fa] px-4 text-base font-bold">
-        <span className="px-3 py-2 text-[#57606a]">Code</span>
-        <span className="border-b-[3px] border-[#fd8c73] px-3 py-2 font-extrabold">
-          Issues{" "}
-          <span className="rounded-full bg-[#d0d7de] px-2 text-sm">
-            {issues.filter((i) => stateOf(i.no, i.state) === "open").length}
-          </span>
-        </span>
-        <span className="px-3 py-2 text-[#57606a]">Pull requests</span>
-      </nav>
+      {/* 上の 帯（リポジトリの 名前）と タブ */}
+      <GhTopBar
+        repo={board.repo}
+        repoTestId="ticket-repo"
+        issueCount={issues.filter((i) => stateOf(i.no, i.state) === "open").length}
+      />
 
       {/* 今 する こと */}
       <p
-        className={`px-4 py-2 text-xl leading-[2.1] font-extrabold text-white ${phase === "done" ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+        className={phase === "done" ? GH_LEAD_DONE : GH_LEAD}
         role="status"
         data-testid="ticket-lead"
       >
         {phase === "done" ? "🎉" : "👉"} <RubyText text={lead} />
       </p>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+      <div className="soft-scroll min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
         {!issue ? (
-          <ul
-            className="overflow-hidden rounded-xl border border-[#d0d7de]"
-            data-testid="ticket-list"
-          >
+          <ul className={GH_BOX} data-testid="ticket-list">
             {issues.map((i) => {
               const st = stateOf(i.no, i.state);
               return (
-                <li key={i.no} className="border-b border-[#d0d7de] last:border-b-0">
+                <li key={i.no} className="border-line border-b-2 last:border-b-0">
                   <button
                     type="button"
-                    className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left transition hover:bg-[#f6f8fa] ${i.no === goal && phase === "open" ? "bg-[#fff8dc]" : ""}`}
+                    className={`hover:bg-paper-2 flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left transition ${i.no === goal && phase === "open" ? "bg-amber-soft" : ""}`}
                     onClick={() => open(i.no)}
                     data-testid={`ticket-row-${i.no}`}
                     data-state={st}
@@ -227,18 +216,12 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                     <span className="text-xl leading-[2.1] font-extrabold">
                       <RubyText text={i.title} />
                     </span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${LABEL_COLOR[i.label] ?? "bg-[#57606a]"}`}
-                    >
+                    <span className={`${GH_LABEL} ${LABEL_TONE[i.label] ?? "pill-cocoa"}`}>
                       {i.label}
                     </span>
                     {i.priority && <PriorityChip priority={i.priority} />}
-                    {i.mine && (
-                      <span className="rounded-full bg-[#8f6626] px-2.5 py-0.5 text-sm font-extrabold text-white">
-                        👤 {vars.nickname}
-                      </span>
-                    )}
-                    <span className="ml-auto text-base font-bold text-[#57606a]">
+                    {i.mine && <span className={`${GH_LABEL} pill-amber`}>👤 {vars.nickname}</span>}
+                    <span className="text-cocoa ml-auto text-base font-bold">
                       #{i.no} 💬 {i.comments.length + (i.no === goal ? added.length : 0)}
                     </span>
                   </button>
@@ -250,7 +233,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
           <div className="flex flex-col gap-3" data-testid="ticket-detail" data-no={issue.no}>
             <button
               type="button"
-              className="self-start rounded-full border border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5 text-base font-extrabold hover:bg-[#eaeef2]"
+              className="btn btn-sub min-h-11 self-start px-4 py-1 text-base"
               onClick={() => setOpenNo(null)}
               data-testid="ticket-back"
             >
@@ -258,26 +241,26 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             </button>
             <h3 className="text-2xl leading-[2.1] font-extrabold">
               <RubyText text={issue.title} />{" "}
-              <span className="font-bold text-[#57606a]">#{issue.no}</span>
+              <span className="text-cocoa font-bold">#{issue.no}</span>
             </h3>
-            <p className="flex items-center gap-2 border-b border-[#d0d7de] pb-3">
+            <p className={GH_META}>
               <StateBadge state={stateOf(issue.no, issue.state)} />
               {issue.priority && <PriorityChip priority={issue.priority} />}
             </p>
             {issue.body && (
               <div className="flex items-start gap-3" data-testid="ticket-body">
                 <Avatar who="me" />
-                <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[#d0d7de]">
-                  <p className="border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base leading-[2.2] font-extrabold">
+                <div className={`min-w-0 flex-1 ${GH_BOX}`}>
+                  <p className={`${GH_BOX_HEAD} leading-[2.2]`}>
                     <RubyText text={vars.nickname} />{" "}
-                    <span className="inline-block rounded-full bg-[#8f6626] px-2.5 pt-1 text-sm leading-[2] text-white">
+                    <span className="pill pill-amber px-2.5 pt-1 text-sm leading-[2]">
                       <RubyText text={t("issue.mine")} />
                     </span>
                   </p>
                   <dl className="flex flex-col gap-1 px-3 py-2">
                     {BODY_ROWS.map(([key, field]) => (
                       <div key={field}>
-                        <dt className="text-base font-extrabold text-[#57606a]">
+                        <dt className="text-cocoa text-base font-extrabold">
                           ### <RubyText text={t(key)} />
                         </dt>
                         <dd className="text-xl leading-[2.1] font-bold break-words">
@@ -302,13 +285,13 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                   ) : (
                     <span
                       aria-hidden
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#57606a] text-xl font-extrabold text-white"
+                      className="bg-cocoa-btn grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xl font-extrabold text-white"
                     >
                       T
                     </span>
                   )}
-                  <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[#d0d7de]">
-                    <p className="border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base font-extrabold">
+                  <div className={`min-w-0 flex-1 ${GH_BOX}`}>
+                    <p className={GH_BOX_HEAD}>
                       <RubyText text={name(c.who)} />
                     </p>
                     <p className="px-3 py-2 text-xl leading-[2.1] font-bold break-words">
@@ -321,7 +304,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
 
             {!isGoal && (
               <p
-                className="rounded-xl bg-[#f6f8fa] px-3 py-2 text-lg leading-[2] font-bold"
+                className="cream-box rounded-2xl px-3 py-2 text-lg leading-[2] font-bold"
                 data-testid="ticket-not-goal"
               >
                 <RubyText text={t(issue.body ? "issue.later" : "ticket.notMine")} />
@@ -329,8 +312,8 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             )}
 
             {isGoal && phase === "comment" && (
-              <div className="flex flex-col gap-2 rounded-xl border-2 border-[#8f6626] p-3">
-                <p className="text-base font-bold text-[#57606a]">
+              <div className={GH_WRITE}>
+                <p className="text-cocoa text-base leading-[2] font-bold">
                   ✏️ <RubyText text={board.comment.frame} />
                 </p>
                 <textarea
@@ -339,21 +322,17 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                   rows={2}
                   maxLength={80}
                   aria-label={t("ticket.write")}
-                  className="rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-2 text-xl font-bold focus:border-[#1f883d] focus:outline-none"
+                  className={GH_TEXTAREA}
                   data-testid="ticket-input"
                 />
                 {miss && (
-                  <p
-                    className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
-                    role="status"
-                    data-testid="ticket-miss"
-                  >
+                  <VerdictBox ok={false} data-testid="ticket-miss">
                     <RubyText text={board.comment.miss} />
-                  </p>
+                  </VerdictBox>
                 )}
                 <button
                   type="button"
-                  className="min-h-12 self-end rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                  className={`${GH_BTN} self-end`}
                   disabled={text.trim().length === 0}
                   onClick={send}
                   data-testid="ticket-send"
@@ -363,20 +342,17 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
               </div>
             )}
             {isGoal && phase === "estimate" && board.estimate && (
-              <div
-                className="flex flex-col gap-2 rounded-xl border-2 border-[#8f6626] p-3"
-                data-testid="ticket-estimate"
-              >
-                <p className="text-lg font-extrabold">
+              <div className={GH_WRITE} data-testid="ticket-estimate">
+                <p className="text-lg leading-[2] font-extrabold">
                   ⏱️ <RubyText text={t("ticket.estimateHours")} />
                 </p>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5 pb-1">
                   {board.estimate.hours.map((h) => (
                     <button
                       key={h}
                       type="button"
                       aria-pressed={hours === h}
-                      className={`min-h-12 min-w-24 rounded-xl border-2 px-4 text-xl font-extrabold ${hours === h ? "border-[#0969da] bg-[#0969da] text-white" : "border-[#d0d7de] bg-white hover:bg-[#f6f8fa]"}`}
+                      className={`btn min-h-12 min-w-24 px-4 text-xl ${hours === h ? "btn-teal ring-sun ring-4" : "btn-sub"}`}
                       onClick={() => {
                         playSfx("click");
                         setHours(h);
@@ -384,14 +360,15 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                       }}
                       data-testid={`ticket-hours-${h}`}
                     >
+                      {hours === h && <span aria-hidden>✓</span>}
                       <RubyText text={t("ticket.hoursUnit", { h })} />
                     </button>
                   ))}
                 </div>
-                <p className="mt-1 text-lg font-extrabold">
+                <p className="mt-1 text-lg leading-[2] font-extrabold">
                   ✏️ <RubyText text={t("ticket.estimateWhy")} />
                 </p>
-                <p className="text-base font-bold text-[#57606a]">
+                <p className="text-cocoa text-base leading-[2] font-bold">
                   <RubyText text={board.estimate.frame} />
                 </p>
                 <textarea
@@ -400,24 +377,19 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                   rows={2}
                   maxLength={80}
                   aria-label={t("ticket.write")}
-                  className="rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-2 text-xl font-bold focus:border-[#1f883d] focus:outline-none"
+                  className={GH_TEXTAREA}
                   data-testid="ticket-estimate-input"
                 />
                 {estMiss && (
-                  <p
-                    className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
-                    role="status"
-                    data-testid="ticket-estimate-miss"
-                    data-miss={estMiss}
-                  >
+                  <VerdictBox ok={false} data-testid="ticket-estimate-miss" data-miss={estMiss}>
                     <RubyText
                       text={estMiss === "long" ? board.estimate.tooLong : board.estimate.miss}
                     />
-                  </p>
+                  </VerdictBox>
                 )}
                 <button
                   type="button"
-                  className="min-h-12 self-end rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                  className={`${GH_BTN} self-end`}
                   disabled={hours === null || text.trim().length === 0}
                   onClick={sendEstimate}
                   data-testid="ticket-estimate-send"
@@ -429,7 +401,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             {isGoal && phase === "close" && (
               <button
                 type="button"
-                className="min-h-12 self-end rounded-xl bg-[#8250df] px-6 text-lg font-extrabold text-white hover:bg-[#6e40c9]"
+                className={`${GH_BTN_GRAPE} self-end`}
                 onClick={close}
                 data-testid="ticket-close"
               >
@@ -441,7 +413,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
       </div>
 
       {phase === "done" && (
-        <footer className="flex justify-end border-t border-[#d0d7de] bg-[#f6f8fa] p-3">
+        <footer className={GH_FOOTER}>
           <button
             type="button"
             className="btn btn-primary min-h-14 px-8 text-xl"
@@ -459,13 +431,9 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
 /** 重要度の ラベル（GitHub の ラベルと 同じ 英語。high は 赤）。 */
 export function PriorityChip({ priority }: { priority: string }) {
   const color =
-    priority === "high" ? "bg-[#b3261e]" : priority === "middle" ? "bg-[#9a6700]" : "bg-[#57606a]";
+    priority === "high" ? "pill-coral" : priority === "middle" ? "pill-amber" : "pill-cocoa";
   return (
-    <span
-      className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${color}`}
-      data-testid="ticket-priority"
-      data-priority={priority}
-    >
+    <span className={`${GH_LABEL} ${color}`} data-testid="ticket-priority" data-priority={priority}>
       priority: {priority}
     </span>
   );
@@ -475,7 +443,7 @@ function StateDot({ state }: { state: string }) {
   return (
     <span
       aria-hidden
-      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white ${state === "open" ? "bg-[#1f883d]" : "bg-[#8250df]"}`}
+      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white ${state === "open" ? "bg-leaf-btn" : "bg-grape-btn"}`}
     >
       {state === "open" ? "●" : "✔"}
     </span>
@@ -485,7 +453,7 @@ function StateDot({ state }: { state: string }) {
 function StateBadge({ state }: { state: string }) {
   return (
     <span
-      className={`rounded-full px-3.5 py-1 text-base font-extrabold text-white ${state === "open" ? "bg-[#1f883d]" : "bg-[#8250df]"}`}
+      className={state === "open" ? GH_STATE.open : GH_STATE.closed}
       data-testid="ticket-state"
       data-state={state}
     >

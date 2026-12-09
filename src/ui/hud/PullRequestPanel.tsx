@@ -138,7 +138,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
 
   return (
     <div
-      className="pop flex h-full max-h-[900px] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e6d4b3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop border-line text-ink flex h-full max-h-[900px] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] bg-white shadow-2xl"
       data-testid="pullreq"
       data-phase={phase}
       data-step={step}
@@ -148,7 +148,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
 
       {/* 今 する こと */}
       <p
-        className={`px-4 py-2 text-xl leading-[2.1] font-extrabold text-white ${merged ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+        className={`px-4 py-2 text-xl leading-[2.1] font-extrabold text-white ${merged ? "bg-leaf-btn" : "bg-amber-btn"}`}
         role="status"
         data-testid="pr-lead"
       >
@@ -159,20 +159,20 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
         {/* 題・状態・ブランチ・つながって いる イシュー */}
         <h3 className="text-2xl leading-[2.1] font-extrabold">
           <RubyText text={pull.title} />{" "}
-          <span className="font-bold text-[#57606a]" data-testid="pr-no">
+          <span className="text-cocoa font-bold" data-testid="pr-no">
             #{prNo}
           </span>
         </h3>
-        <p className="flex flex-wrap items-center gap-2 border-b border-[#d0d7de] pb-3 text-base font-bold">
+        <p className="border-line flex flex-wrap items-center gap-2 border-b pb-3 text-base font-bold">
           <span
-            className={`rounded-full px-3.5 py-1 font-extrabold text-white ${merged ? "bg-[#8250df]" : "bg-[#1f883d]"}`}
+            className={`rounded-full px-3.5 py-1 font-extrabold text-white ${merged ? "bg-grape-btn" : "bg-leaf-btn"}`}
             data-testid="pr-state"
             data-state={merged ? "merged" : "open"}
           >
             {merged ? "✔ Merged" : "● Open"}
           </span>
           <GhBranches base={pull.base} branch={pull.branch} />
-          <span className="rounded-full bg-[#b3261e] px-2.5 py-0.5 text-sm font-extrabold text-white">
+          <span className="bg-coral-btn rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white">
             bug
           </span>
           <span className="text-lg leading-[2]" data-testid="pr-issue">
@@ -188,7 +188,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
 
             {/* 読む 確認（答えの 行を 押す） */}
             {question && (
-              <div className="rounded-2xl bg-[#8f6626] px-3 py-2 text-white">
+              <div className="bg-amber-btn rounded-2xl px-3 py-2 text-white">
                 <p className="text-sm font-extrabold">
                   <RubyText text={t("research.q")} /> {step + 1} / {pull.questions.length}
                 </p>
@@ -202,7 +202,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
             )}
             {phase === "read" && verdict && (
               <p
-                className={`rounded-2xl px-3 py-2 text-lg leading-[2] font-extrabold text-white ${verdict.ok ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}
+                className={`rounded-2xl px-3 py-2 text-lg leading-[2] font-extrabold text-white ${verdict.ok ? "bg-leaf-btn" : "bg-coral-btn"}`}
                 role="status"
                 data-testid="pr-verdict"
                 data-ok={verdict.ok}
@@ -214,7 +214,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
             {/* 行の コメント: どこを 押すか */}
             {phase === "review" && review && (
               <div
-                className="rounded-2xl bg-[#0969da] px-3 py-2 text-white"
+                className="bg-teal-btn rounded-2xl px-3 py-2 text-white"
                 data-testid="pr-review-how"
               >
                 <p className="text-xl leading-[2.1] font-extrabold">
@@ -227,7 +227,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
             )}
             {asked && (
               <p
-                className="rounded-2xl bg-[#1f7a55] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
+                className="bg-leaf-btn rounded-2xl px-3 py-2 text-lg leading-[2] font-extrabold text-white"
                 role="status"
                 data-testid="pr-review-ok"
               >
@@ -237,8 +237,8 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
 
             {/* レビューの コメント（自分で 書く） */}
             {phase === "comment" && (
-              <div className="flex flex-col gap-2 rounded-xl border-2 border-[#8f6626] p-3">
-                <p className="text-base font-bold text-[#57606a]">
+              <div className="border-amber-btn flex flex-col gap-2 rounded-xl border-2 p-3">
+                <p className="text-cocoa text-base font-bold">
                   ✏️ <RubyText text={pull.comment.frame} />
                 </p>
                 <textarea
@@ -247,12 +247,12 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                   rows={2}
                   maxLength={80}
                   aria-label={t("ticket.write")}
-                  className="rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-2 text-xl font-bold focus:border-[#1f883d] focus:outline-none"
+                  className="border-line focus:border-leaf-btn rounded-xl border-2 bg-white px-3 py-2 text-xl font-bold focus:outline-none"
                   data-testid="pr-input"
                 />
                 {miss && (
                   <p
-                    className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
+                    className="bg-coral-btn rounded-xl px-3 py-2 text-lg leading-[2] font-extrabold text-white"
                     role="status"
                     data-testid="pr-miss"
                   >
@@ -261,7 +261,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                 )}
                 <button
                   type="button"
-                  className="min-h-12 self-end rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                  className="bg-leaf-btn hover:bg-leaf-deep min-h-12 self-end rounded-xl px-6 text-lg font-extrabold text-white disabled:opacity-50"
                   disabled={text.trim().length === 0}
                   onClick={send}
                   data-testid="pr-send"
@@ -274,7 +274,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
             {phase === "approve" && (
               <button
                 type="button"
-                className="min-h-12 self-end rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37]"
+                className="bg-leaf-btn hover:bg-leaf-deep min-h-12 self-end rounded-xl px-6 text-lg font-extrabold text-white"
                 onClick={approve}
                 data-testid="pr-approve"
               >
@@ -283,7 +283,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
             )}
             {merged && (
               <>
-                <p className="self-start rounded-full bg-[#1f883d] px-3.5 py-1 text-base font-extrabold text-white">
+                <p className="bg-leaf-btn self-start rounded-full px-3.5 py-1 text-base font-extrabold text-white">
                   ✔ Approved
                 </p>
                 <CommentRow
@@ -295,7 +295,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
             )}
           </div>
           {/* 変わった 所（Files changed） */}
-          <section className="self-start overflow-hidden rounded-xl border border-[#d0d7de] lg:max-h-full lg:w-full lg:overflow-y-auto">
+          <section className="border-line self-start overflow-hidden rounded-xl border lg:max-h-full lg:w-full lg:overflow-y-auto">
             <GhFilesHead file={pull.file} diff={pull.diff} />
             <ol className="overflow-x-auto" data-testid="pr-diff">
               {pull.diff.map((l) => {
@@ -322,7 +322,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                     {/* 変わって いない 行を 押した とき */}
                     {phase === "review" && pickMiss === l.no && (
                       <li
-                        className="bg-[#a3352c] px-3 py-1.5 text-lg leading-[2] font-extrabold text-white"
+                        className="bg-coral-btn px-3 py-1.5 text-lg leading-[2] font-extrabold text-white"
                         role="status"
                         data-testid="pr-review-pick-miss"
                       >
@@ -332,13 +332,13 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                     {/* 行の コメントを 書く 所（GitHub の レビューの 形） */}
                     {chosen && review && (
                       <li
-                        className="flex flex-col gap-2 border-y border-[#d0d7de] bg-[#f6f8fa] p-3"
+                        className="border-line bg-paper-2 flex flex-col gap-2 border-y p-3"
                         data-testid="pr-review-box"
                       >
-                        <p className="text-base font-extrabold text-[#57606a]">
+                        <p className="text-cocoa text-base font-extrabold">
                           💬 <RubyText text={t("pr.review.line", { no: l.no })} />
                         </p>
-                        <p className="text-base font-bold text-[#57606a]">
+                        <p className="text-cocoa text-base font-bold">
                           ✏️ <RubyText text={review.frame} />
                         </p>
                         <textarea
@@ -347,12 +347,12 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                           rows={2}
                           maxLength={REVIEW_MAX}
                           aria-label={t("ticket.write")}
-                          className="rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-2 text-xl font-bold focus:border-[#0969da] focus:outline-none"
+                          className="border-line focus:border-teal-btn rounded-xl border-2 bg-white px-3 py-2 text-xl font-bold focus:outline-none"
                           data-testid="pr-review-input"
                         />
                         {rv && !rv.passed && (
                           <div
-                            className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
+                            className="bg-coral-btn rounded-xl px-3 py-2 text-lg leading-[2] font-extrabold text-white"
                             role="status"
                             data-testid="pr-review-miss"
                             data-polite={rv.polite}
@@ -381,7 +381,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
-                            className="min-h-11 rounded-xl border border-[#d0d7de] bg-white px-4 text-base font-extrabold text-[#1f2328] hover:bg-[#eaeef2]"
+                            className="border-line text-ink hover:bg-paper-3 min-h-11 rounded-xl border bg-white px-4 text-base font-extrabold"
                             onClick={() => {
                               setLine(null);
                               setRv(null);
@@ -392,7 +392,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                           </button>
                           <button
                             type="button"
-                            className="min-h-11 rounded-xl bg-[#1f883d] px-4 text-base font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                            className="bg-leaf-btn hover:bg-leaf-deep min-h-11 rounded-xl px-4 text-base font-extrabold text-white disabled:opacity-50"
                             disabled={ask.trim().length === 0 || judging}
                             onClick={() => void sendAsk()}
                             data-testid="pr-review-send"
@@ -405,7 +405,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                     {/* 送った 行の コメントと、ヘンディさんの 返事 */}
                     {asked?.line === l.no && (
                       <li
-                        className="flex flex-col gap-2 border-y border-[#d0d7de] bg-[#f6f8fa] p-3"
+                        className="border-line bg-paper-2 flex flex-col gap-2 border-y p-3"
                         data-testid="pr-review-thread"
                       >
                         <CommentRow who="me" name={me} text={asked.text} />
@@ -422,7 +422,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                 );
               })}
             </ol>
-            <p className="border-t border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base leading-[2] font-bold text-[#57606a]">
+            <p className="border-line bg-paper-2 text-cocoa border-t px-3 py-1 text-base leading-[2] font-bold">
               <RubyText text={t("pr.legend")} />
             </p>
           </section>
@@ -430,7 +430,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
       </div>
 
       {merged && (
-        <footer className="flex justify-end border-t border-[#d0d7de] bg-[#f6f8fa] p-3">
+        <footer className="border-line bg-paper-2 flex justify-end border-t p-3">
           <button
             type="button"
             className="btn btn-primary min-h-14 px-8 text-xl"

@@ -52,18 +52,18 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
       data-step={step}
     >
       {/* お客さまの サイト（作り物の ブラウザ） */}
-      <section className="flex flex-col overflow-hidden rounded-2xl border-2 border-[#cdbb97] bg-white">
-        <div className="flex items-center gap-2 bg-[#efe3c8] px-3 py-1.5">
+      <section className="border-line-2 flex flex-col overflow-hidden rounded-2xl border-2 bg-white">
+        <div className="bg-paper-3 flex items-center gap-2 px-3 py-1.5">
           <span aria-hidden className="flex gap-1">
-            <i className="h-3 w-3 rounded-full bg-[#e8786e]" />
-            <i className="h-3 w-3 rounded-full bg-[#f2c14e]" />
-            <i className="h-3 w-3 rounded-full bg-[#7fc48a]" />
+            <i className="bg-coral-btn h-3 w-3 rounded-full" />
+            <i className="bg-sun h-3 w-3 rounded-full" />
+            <i className="bg-leaf-btn h-3 w-3 rounded-full" />
           </span>
-          <span className="flex-1 truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a]">
+          <span className="text-cocoa flex-1 truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold">
             🔒 {site.url}
           </span>
         </div>
-        <div className="flex items-center justify-between gap-2 bg-[#2f6b45] px-4 py-2 text-white">
+        <div className="bg-leaf-deep flex items-center justify-between gap-2 px-4 py-2 text-white">
           <p className="text-xl font-extrabold">
             {site.icon} <RubyText text={site.name} />
           </p>
@@ -72,7 +72,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
               <button
                 key={p.id}
                 type="button"
-                className={`rounded-full px-3 py-1 text-base font-extrabold transition ${p.id === pageId ? "bg-white text-[#2f6b45]" : "bg-[#3f8558] text-white hover:bg-[#4b9767]"}`}
+                className={`rounded-full px-3 py-1 text-base font-extrabold transition ${p.id === pageId ? "text-leaf-deep bg-white" : "bg-leaf-btn hover:bg-leaf-btn text-white"}`}
                 onClick={() => setPageId(p.id)}
                 data-testid={`research-page-${p.id}`}
               >
@@ -81,7 +81,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
             ))}
           </nav>
         </div>
-        <div className="flex flex-col gap-2 bg-[#f6fbf3] p-3" data-testid="research-site">
+        <div className="bg-leaf-soft flex flex-col gap-2 p-3" data-testid="research-site">
           <p className="text-center text-5xl" aria-hidden>
             {page.icon}
           </p>
@@ -89,7 +89,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
             <button
               key={b.id}
               type="button"
-              className="rounded-2xl border-2 border-transparent bg-white px-4 py-2 text-left text-xl leading-[2.1] font-bold shadow-sm transition hover:border-[#2f6b45] disabled:hover:border-transparent"
+              className="hover:border-leaf-deep rounded-2xl border-2 border-transparent bg-white px-4 py-2 text-left text-xl leading-[2.1] font-bold shadow-sm transition disabled:hover:border-transparent"
               onClick={() => answer(b.id)}
               disabled={done}
               data-testid={`research-block-${b.id}`}
@@ -118,7 +118,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
         </ul>
         {question ? (
           <>
-            <div className="rounded-2xl bg-[#8f6626] px-3 py-2 text-white">
+            <div className="bg-amber-btn rounded-2xl px-3 py-2 text-white">
               <p className="text-sm font-extrabold">
                 <RubyText text={t("research.q")} /> {step + 1} / {site.questions.length}
               </p>
@@ -139,7 +139,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
             </button>
             {verdict && (
               <p
-                className={`rounded-2xl px-3 py-2 text-lg leading-[2] font-extrabold text-white ${verdict.ok ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}
+                className={`rounded-2xl px-3 py-2 text-lg leading-[2] font-extrabold text-white ${verdict.ok ? "bg-leaf-btn" : "bg-coral-btn"}`}
                 role="status"
                 data-testid="research-verdict"
                 data-ok={verdict.ok}

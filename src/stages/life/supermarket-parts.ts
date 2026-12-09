@@ -704,7 +704,7 @@ export function doorLeafGeometry(): THREE.BufferGeometry {
   ]);
 }
 
-/** 窓の 外（町の 通り）。evening なら 夕方の 空（オレンジ）と 明かりの ついた 窓。 */
+/** 窓の 外（町の 通り）。evening なら 夕方の 空（オレンジ）と 明かりの ついた 窓。昼は 明るい 空色と パステルの 町。 */
 export function drawStreet(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -713,44 +713,51 @@ export function drawStreet(
 ): void {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   if (evening) {
-    sky.addColorStop(0, "#5a4f8f");
-    sky.addColorStop(0.45, "#e9876b");
-    sky.addColorStop(0.75, "#ffc27a");
+    sky.addColorStop(0, "#8f7fc0");
+    sky.addColorStop(0.45, "#f2a184");
+    sky.addColorStop(0.75, "#ffd08f");
   } else {
-    sky.addColorStop(0, "#8fd0f4");
-    sky.addColorStop(0.75, "#d9f0fb");
+    sky.addColorStop(0, "#a9defa");
+    sky.addColorStop(0.75, "#e6f6fd");
   }
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
   if (!evening) {
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    // 白い 雲（まるを 3つ ならべた 形）
+    ctx.fillStyle = "rgba(255,255,255,0.95)";
     for (const [cx, cy, r] of [
-      [0.15, 0.18, 0.05],
-      [0.2, 0.16, 0.06],
-      [0.62, 0.12, 0.05],
-      [0.68, 0.14, 0.045],
+      [0.12, 0.17, 0.045],
+      [0.16, 0.14, 0.06],
+      [0.21, 0.17, 0.05],
+      [0.47, 0.1, 0.04],
+      [0.51, 0.08, 0.05],
+      [0.55, 0.1, 0.04],
+      [0.8, 0.18, 0.045],
+      [0.84, 0.15, 0.06],
+      [0.89, 0.18, 0.05],
     ] as const) {
       ctx.beginPath();
       ctx.arc(cx * w, cy * h, r * h, 0, Math.PI * 2);
       ctx.fill();
     }
   } else {
-    ctx.fillStyle = "#ffe2a0";
+    ctx.fillStyle = "#fff0bf";
     ctx.beginPath();
     ctx.arc(w * 0.78, h * 0.6, h * 0.07, 0, Math.PI * 2);
     ctx.fill();
   }
-  // 家と ビル（かげ）
+  // 家と ビル（昼は パステルの かべ。夕方は すみれ色の かげ）
+  const day = ["#f6e3c2", "#f8cdb8", "#cfe9d2", "#cfe3f4", "#ddd3ee", "#f8ecb4"];
   const ground = h * 0.74;
   for (let i = 0; i < 18; i += 1) {
     const bw = w * (0.045 + ((i * 7) % 4) * 0.008);
     const bh = h * (0.18 + ((i * 5) % 6) * 0.06);
     const x = i * w * 0.058 - w * 0.01;
-    ctx.fillStyle = evening ? (i % 2 ? "#4a3d5e" : "#5a4766") : i % 2 ? "#c9d3dc" : "#e3d6c3";
+    ctx.fillStyle = evening ? (i % 2 ? "#7a6a94" : "#8a759c") : day[(i * 5) % day.length]!;
     ctx.fillRect(x, ground - bh, bw, bh);
     if (i % 3 === 0) {
       // 家の 屋根
-      ctx.fillStyle = evening ? "#3a2f4a" : "#8a5a4a";
+      ctx.fillStyle = evening ? "#66567f" : "#d99a7c";
       ctx.beginPath();
       ctx.moveTo(x - bw * 0.1, ground - bh);
       ctx.lineTo(x + bw / 2, ground - bh - h * 0.06);
@@ -760,7 +767,7 @@ export function drawStreet(
     for (let r = 0; r < Math.floor(bh / (h * 0.07)); r += 1)
       for (let c = 0; c < 2; c += 1) {
         if ((i + r * 3 + c) % 3 === 0) continue;
-        ctx.fillStyle = evening ? ((i + r) % 4 ? "#ffd98a" : "#ffb86b") : "#9fb8cc";
+        ctx.fillStyle = evening ? ((i + r) % 4 ? "#ffe2a0" : "#ffc98a") : "#fffaf0";
         ctx.fillRect(
           x + bw * (0.2 + c * 0.4),
           ground - bh + h * 0.03 + r * h * 0.07,
@@ -769,12 +776,26 @@ export function drawStreet(
         );
       }
   }
-  // 道・駐輪場の 自転車の かげ
-  ctx.fillStyle = evening ? "#4b4257" : "#9aa3ad";
+  // 道の 木（まるい 葉。昼は 若葉と 桜、夕方は こい みどり）
+  for (let i = 0; i < 9; i += 1) {
+    const x = w * (0.04 + i * 0.118);
+    const r = h * (0.07 + (i % 3) * 0.012);
+    ctx.fillStyle = evening ? "#7a5a52" : "#b98a68";
+    ctx.fillRect(x - h * 0.008, ground - h * 0.07, h * 0.016, h * 0.09);
+    ctx.fillStyle = evening ? (i % 2 ? "#6f8f7a" : "#b97f92") : i % 2 ? "#a9dba6" : "#f9c6d3";
+    ctx.beginPath();
+    ctx.arc(x, ground - h * 0.1, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x + r * 0.6, ground - h * 0.07, r * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // 道・歩道・駐輪場の 自転車の かげ（黒く しない）
+  ctx.fillStyle = evening ? "#8a7a96" : "#e9dcc6";
   ctx.fillRect(0, ground, w, h - ground);
-  ctx.fillStyle = evening ? "#6a6275" : "#c7ccd2";
+  ctx.fillStyle = evening ? "#a596ad" : "#fbf3e2";
   ctx.fillRect(0, ground + h * 0.08, w, h * 0.02);
-  ctx.strokeStyle = evening ? "#2a2433" : "#59617a";
+  ctx.strokeStyle = evening ? "#5b4a6b" : "#a08a78";
   ctx.lineWidth = h * 0.008;
   for (let i = 0; i < 6; i += 1) {
     const x = w * (0.05 + i * 0.05);

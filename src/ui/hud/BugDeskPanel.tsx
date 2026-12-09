@@ -57,18 +57,18 @@ export function BugDeskPanel({
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-1 sm:p-2"
+      className="bg-cocoa-deep/45 pointer-events-auto fixed inset-0 z-20 flex items-center justify-center p-1 sm:p-2"
       data-testid="bug-desk-panel"
     >
-      <div className="glass pop text-ink flex h-full w-full flex-col overflow-hidden rounded-[20px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl">
+      <div className="glass pop text-ink border-line bg-paper flex h-full w-full flex-col overflow-hidden rounded-[20px] border-[3px] shadow-2xl">
         {/* パソコンの 上バー（右上の メニュー ボタンと 重ならない ように 右余白を あける） */}
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#efe2c6] bg-[#235d6e] px-4 py-2 text-white sm:pr-36">
+        <header className="border-line bg-teal-btn flex flex-wrap items-center justify-between gap-2 border-b-2 px-4 py-2 text-white sm:pr-36">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-full bg-[#1f9b6c] px-3 py-0.5 text-sm font-extrabold text-white">
+            <span className="bg-leaf-btn rounded-full px-3 py-0.5 text-sm font-extrabold text-white">
               💻 <RubyText text={t("tester.pcTitle")} />
             </span>
             <span
-              className="rounded-full bg-[#3b2c23]/55 px-3 py-0.5 text-sm font-extrabold text-white"
+              className="bg-cocoa-deep/55 rounded-full px-3 py-0.5 text-sm font-extrabold text-white"
               data-testid="tester-progress"
             >
               <RubyText
@@ -102,7 +102,7 @@ export function BugDeskPanel({
         </header>
 
         {/* 8画面の 切り替えタブ */}
-        <div className="flex gap-1.5 overflow-x-auto border-b-2 border-[#efe2c6] bg-[#fff8ea] px-3 py-1.5">
+        <div className="border-line bg-paper-2 flex gap-1.5 overflow-x-auto border-b-2 px-3 py-1.5">
           {tasks.map((item, idx) => {
             const active = item.id === task.id;
             const done = completedIds.includes(item.id);
@@ -117,10 +117,10 @@ export function BugDeskPanel({
                 }}
                 className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold transition sm:text-sm ${
                   active
-                    ? "bg-[#1f9b6c] text-white shadow-xs"
+                    ? "bg-leaf-btn text-white shadow-xs"
                     : done
-                      ? "bg-[#2f5d50] text-white opacity-90 hover:opacity-100"
-                      : "bg-[#5c463a] text-white opacity-80 hover:opacity-100"
+                      ? "bg-leaf-deep text-white opacity-90 hover:opacity-100"
+                      : "bg-cocoa-btn text-white opacity-80 hover:opacity-100"
                 }`}
                 data-testid={`bug-tab-${item.id}`}
               >
@@ -137,7 +137,7 @@ export function BugDeskPanel({
           data-writing={writing}
         >
           {/* 左: テストする Webサイト */}
-          <section className="flex min-h-[360px] flex-col gap-2 rounded-2xl border-2 border-[#e6d4b3] bg-white p-2.5">
+          <section className="border-line flex min-h-[360px] flex-col gap-2 rounded-2xl border-2 bg-white p-2.5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl font-extrabold">
@@ -181,14 +181,14 @@ export function BugDeskPanel({
 
             {showHint && (
               <div
-                className="rounded-xl border-2 border-[#e6c46a] bg-[#fff8dc] px-3 py-2 text-sm leading-relaxed font-bold"
+                className="border-amber-btn/40 bg-amber-soft rounded-xl border-2 px-3 py-2 text-sm leading-relaxed font-bold"
                 data-testid="bug-hint-box"
               >
                 <GlossText text={task.hint} />
               </div>
             )}
 
-            <div className="min-h-[260px] flex-1 overflow-hidden rounded-xl border-2 border-[#d5c5a6] bg-white">
+            <div className="border-line-2 min-h-[260px] flex-1 overflow-hidden rounded-xl border-2 bg-white">
               <iframe
                 key={`${task.id}-${iframeKey}`}
                 src={`${BASE}${task.site}`}
@@ -208,14 +208,14 @@ export function BugDeskPanel({
               <h3 className="text-base font-extrabold">
                 📝 <RubyText text={t("tester.reportTitle")} />
               </h3>
-              <span className="rounded-full bg-[#5c463a] px-2.5 py-0.5 text-xs font-extrabold text-white">
+              <span className="bg-cocoa-btn rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white">
                 <RubyText text={t("tester.reportSub")} />
               </span>
             </div>
 
             {/* この 画面の 報告で 大事な こと */}
             <p
-              className="rounded-xl bg-[#8f6626] px-3 py-1.5 text-sm leading-relaxed font-extrabold text-white sm:text-base"
+              className="bg-amber-btn rounded-xl px-3 py-1.5 text-sm leading-relaxed font-extrabold text-white sm:text-base"
               data-testid="bug-report-point"
             >
               🎯 <RubyText text={task.report.point} />
@@ -229,7 +229,7 @@ export function BugDeskPanel({
                 </span>
                 <button
                   type="button"
-                  className="rounded-full bg-[#235d6e] px-2.5 py-0.5 text-xs font-extrabold text-white hover:bg-[#1a4a58]"
+                  className="bg-teal-btn hover:bg-teal-deep rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white"
                   onClick={() => update("where", task.screen)}
                   data-testid="bug-fill-screen"
                 >
@@ -241,7 +241,7 @@ export function BugDeskPanel({
                 value={draft.where}
                 onChange={(e) => update("where", e.target.value)}
                 placeholder={task.screen}
-                className="rounded-xl border-2 border-[#d9c49d] bg-white px-3 py-1.5 text-sm font-bold text-[#3b2c23] focus:border-[#1f9b6c] focus:outline-none sm:text-base"
+                className="border-line-2 text-ink focus:border-leaf-btn rounded-xl border-2 bg-white px-3 py-1.5 text-sm font-bold focus:outline-none sm:text-base"
                 data-testid="bug-input-where"
               />
             </label>
@@ -256,7 +256,7 @@ export function BugDeskPanel({
                 value={draft.action}
                 onChange={(e) => update("action", e.target.value)}
                 placeholder={task.report.action}
-                className="rounded-xl border-2 border-[#d9c49d] bg-white px-3 py-1.5 text-sm font-bold text-[#3b2c23] focus:border-[#1f9b6c] focus:outline-none sm:text-base"
+                className="border-line-2 text-ink focus:border-leaf-btn rounded-xl border-2 bg-white px-3 py-1.5 text-sm font-bold focus:outline-none sm:text-base"
                 data-testid="bug-input-action"
               />
               <span className="text-cocoa text-xs font-bold sm:text-sm">
@@ -274,7 +274,7 @@ export function BugDeskPanel({
                 value={draft.actual}
                 onChange={(e) => update("actual", e.target.value)}
                 placeholder={task.report.actual}
-                className="rounded-xl border-2 border-[#d9c49d] bg-white px-3 py-1.5 text-sm font-bold text-[#3b2c23] focus:border-[#1f9b6c] focus:outline-none sm:text-base"
+                className="border-line-2 text-ink focus:border-leaf-btn rounded-xl border-2 bg-white px-3 py-1.5 text-sm font-bold focus:outline-none sm:text-base"
                 data-testid="bug-input-actual"
               />
               <span className="text-cocoa text-xs font-bold sm:text-sm">
@@ -292,7 +292,7 @@ export function BugDeskPanel({
                 value={draft.expected}
                 onChange={(e) => update("expected", e.target.value)}
                 placeholder={task.report.expected}
-                className="rounded-xl border-2 border-[#d9c49d] bg-white px-3 py-1.5 text-sm font-bold text-[#3b2c23] focus:border-[#1f9b6c] focus:outline-none sm:text-base"
+                className="border-line-2 text-ink focus:border-leaf-btn rounded-xl border-2 bg-white px-3 py-1.5 text-sm font-bold focus:outline-none sm:text-base"
                 data-testid="bug-input-expected"
               />
               <span className="text-cocoa text-xs font-bold sm:text-sm">
@@ -304,7 +304,7 @@ export function BugDeskPanel({
             <IssuePreview task={task} draft={draft} />
 
             {/* 送る ボタンは、プレビューで 長く なっても 下に はりつけて、いつも 見える 所に 置く（720px の 高さでも） */}
-            <div className="sticky -bottom-3 -mx-3 mt-auto -mb-3 flex flex-col gap-1 bg-[#f8efdc]/95 px-3 pt-2 pb-3 backdrop-blur-sm">
+            <div className="bg-paper-3/95 sticky -bottom-3 -mx-3 mt-auto -mb-3 flex flex-col gap-1 px-3 pt-2 pb-3 backdrop-blur-sm">
               <button
                 type="button"
                 className="btn btn-primary w-full py-2 text-sm disabled:opacity-50 sm:text-base"
@@ -337,11 +337,11 @@ function IssuePreview({ task, draft }: { task: BugTask; draft: BugReportDraft })
   const no = myIssueNo(issues, task.id, start) ?? start + issues.length;
   return (
     <div
-      className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white text-[#1f2328]"
+      className="border-line text-ink shrink-0 overflow-hidden rounded-xl border bg-white"
       data-testid="issue-preview"
       data-no={no}
     >
-      <p className="flex flex-wrap items-center gap-x-2 bg-[#24292f] px-2.5 py-0.5 text-xs leading-[2.2] font-extrabold text-white">
+      <p className="bg-teal-btn flex flex-wrap items-center gap-x-2 px-2.5 py-0.5 text-xs leading-[2.2] font-extrabold text-white">
         <span aria-hidden>🐙</span>
         <span>{OWN_BOARD?.repo}</span>
         <span>· New issue</span>
@@ -351,8 +351,8 @@ function IssuePreview({ task, draft }: { task: BugTask; draft: BugReportDraft })
       </p>
       <p className="flex flex-wrap items-center gap-x-2 px-2.5 py-0.5 text-sm leading-[2.2] font-extrabold">
         <RubyText text={myIssueTitle({ screen: task.screen, draft })} />
-        <span className="font-bold text-[#57606a]">#{no}</span>
-        <span className="rounded-full bg-[#b3261e] px-2 text-xs leading-[1.6] font-extrabold text-white">
+        <span className="text-cocoa font-bold">#{no}</span>
+        <span className="bg-coral-btn rounded-full px-2 text-xs leading-[1.6] font-extrabold text-white">
           bug
         </span>
       </p>
