@@ -258,6 +258,60 @@
         "who": "hendy",
         "text": "よく 分かりました。イシューを 閉じて ください。"
       }
+    },
+    {
+      "id": "shogai",
+      "repo": "nextmake / aoba-site",
+      "goal": 31,
+      "issues": [
+        {
+          "no": 29,
+          "title": "採用ページを 公開する",
+          "state": "closed",
+          "label": "task",
+          "comments": [{ "who": "hendy", "text": "公開しました。山本社長も 見て くれました。" }]
+        },
+        {
+          "no": 30,
+          "title": "予約の ページを 作る",
+          "state": "closed",
+          "label": "task",
+          "comments": [
+            { "who": "tanaka", "text": "PCで テストしました。問題 ありません。" },
+            { "who": "hendy", "text": "昨日、本番に 出しました。" }
+          ]
+        },
+        {
+          "no": 31,
+          "title": "スマホで 予約の ボタンが 押せない",
+          "state": "open",
+          "label": "bug",
+          "mine": true,
+          "comments": [
+            { "who": "me", "text": "スマホの 幅で、予約の ボタンが 押せません。" },
+            { "who": "hendy", "text": "直しました。本番に 出しました。" },
+            { "who": "hendy", "text": "本番の サイトで、確認して ください。" }
+          ]
+        }
+      ],
+      "steps": ["open", "comment", "close"],
+      "comment": {
+        "ask": "本番で 確かめました。直って います。コメントで 伝えましょう。",
+        "frame": "本番で 確認しました。〜。",
+        "keywords": [
+          ["確認", "かくにん", "確かめ", "たしかめ"],
+          ["直って", "直り", "直し", "なお", "押せ", "おせ", "大丈夫", "だいじょうぶ", "問題"]
+        ],
+        "miss": "まだ 足りません。「本番で 確認しました」と「直って います」を 書きましょう。"
+      },
+      "reply": {
+        "who": "hendy",
+        "text": "確認、ありがとう ございます。イシューを 閉じて ください。"
+      },
+      "own": {
+        "task": "aoba-reserve",
+        "wait": { "who": "hendy", "text": "イシュー、ありがとう ございます。すぐ 直します。" }
+      }
     }
   ]
 }

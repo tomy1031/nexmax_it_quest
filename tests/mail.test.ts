@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { judgeMailRule, mailFixOne, MAILS, type MailTexts } from "@/lib/mail";
+import { EMPTY_MAIL, judgeMailRule, mailFixOne, MAILS, type MailTexts } from "@/lib/mail";
 
 /** お客さまへの メール（docs/design/09_チケットと朝礼.md §6）の 決まりの 判定。 */
 const mail = MAILS.find((m) => m.id === "yamamoto-thanks")!;
 
 const GOOD: MailTexts = {
+  ...EMPTY_MAIL,
   subject: "本日の ミーティングの お礼",
   atena: "Aoba株式会社 山本様",
   nanori: "ネクストメイクの ソク ピセットです。",
@@ -24,8 +25,7 @@ describe("お客さまへの メール", () => {
   it("山田さんの 下書きの まま（くだけた 言葉・宛名 なし）は 不合格", () => {
     const r = judgeMailRule(
       {
-        subject: "",
-        atena: "",
+        ...EMPTY_MAIL,
         nanori: "おつかれさまです！",
         orei: "今日は ありがとう。",
         yotei: "来週、案を 送るっす。",
@@ -70,5 +70,56 @@ describe("お客さまへの メール", () => {
     );
     expect(r.polite).toBe(false);
     expect(mailFixOne(r)).toEqual({ kind: "polite" });
+  });
+});
+
+/** 障害の おわびの メール（docs/design/09_チケットと朝礼.md §8）。おわび・直した ことの 欄を 使う。 */
+describe("おわびの メール", () => {
+  const owabi = MAILS.find((m) => m.id === "shogai-owabi")!;
+  const OK: MailTexts = {
+    ...EMPTY_MAIL,
+    subject: "予約の ボタンの エラーに ついて",
+    atena: "Aoba株式会社 山本様",
+    nanori: "ネクストメイクの ソクです。",
+    owabi: "ご迷惑を おかけして、申し訳 ございません。",
+    hokoku: "スマホで 予約の ボタンが 押せない エラーを 直しました。",
+    musubi: "よろしく お願いいたします。",
+  };
+
+  it("使う 欄は 件名・宛名・名乗り・おわび・直した こと・結び", () => {
+    expect(owabi.fields.map((f) => f.id)).toEqual([
+      "subject",
+      "atena",
+      "nanori",
+      "owabi",
+      "hokoku",
+      "musubi",
+    ]);
+  });
+
+  it("おわびと 直した ことが ある ていねいな メールは 合格（使わない 欄は 見ない）", () => {
+    const r = judgeMailRule(OK, owabi);
+    expect(r.passed).toBe(true);
+    expect(r.items.owabi).toBe("ok");
+    expect(r.items.hokoku).toBe("ok");
+    expect(r.items.orei).toBe("ok");
+  });
+
+  it("田中さんの 下書きのように「バグでした。」だけでは 不合格（おわびが ✕）", () => {
+    const r = judgeMailRule({ ...OK, owabi: "バグでした。" }, owabi);
+    expect(r.items.owabi).toBe("missing");
+    expect(r.passed).toBe(false);
+    expect(
+      mailFixOne(
+        r,
+        owabi.fields.map((f) => f.id),
+      ),
+    ).toEqual({ kind: "field", id: "owabi" });
+  });
+
+  it("直した ことが 書いて いないと ✕", () => {
+    const r = judgeMailRule({ ...OK, hokoku: "これから 気を つけます。" }, owabi);
+    expect(r.items.hokoku).toBe("missing");
+    expect(r.passed).toBe(false);
   });
 });

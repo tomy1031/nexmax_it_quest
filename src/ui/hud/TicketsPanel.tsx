@@ -24,6 +24,8 @@ type View = {
   mine?: boolean;
   /** 学生が 報告書から 作った イシューの 本文（4つの 欄）。 */
   body?: IssueDraft;
+  /** 重要度（本番の エラーで 学生が 選んだ もの。docs/design/09 §8）。 */
+  priority?: string;
   comments: Comment[];
 };
 
@@ -86,6 +88,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             label: "bug",
             mine: true,
             body: m.draft,
+            priority: m.priority,
             comments:
               no === goal ? (data?.comments ?? []).filter((c) => c.who !== "me") : [own.wait],
           };
@@ -229,6 +232,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                     >
                       {i.label}
                     </span>
+                    {i.priority && <PriorityChip priority={i.priority} />}
                     {i.mine && (
                       <span className="rounded-full bg-[#8f6626] px-2.5 py-0.5 text-sm font-extrabold text-white">
                         👤 {vars.nickname}
@@ -258,6 +262,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             </h3>
             <p className="flex items-center gap-2 border-b border-[#d0d7de] pb-3">
               <StateBadge state={stateOf(issue.no, issue.state)} />
+              {issue.priority && <PriorityChip priority={issue.priority} />}
             </p>
             {issue.body && (
               <div className="flex items-start gap-3" data-testid="ticket-body">
@@ -448,6 +453,21 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
         </footer>
       )}
     </div>
+  );
+}
+
+/** 重要度の ラベル（GitHub の ラベルと 同じ 英語。high は 赤）。 */
+export function PriorityChip({ priority }: { priority: string }) {
+  const color =
+    priority === "high" ? "bg-[#b3261e]" : priority === "middle" ? "bg-[#9a6700]" : "bg-[#57606a]";
+  return (
+    <span
+      className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${color}`}
+      data-testid="ticket-priority"
+      data-priority={priority}
+    >
+      priority: {priority}
+    </span>
   );
 }
 

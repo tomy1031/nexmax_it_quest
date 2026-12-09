@@ -30,6 +30,10 @@ export interface MyIssue {
   task: string;
   screen: string;
   draft: IssueDraft;
+  /** 学生が 自分で 書いた 題（無ければ「画面： どう なったか」）。本番の エラー（docs/design/09 §8）。 */
+  title?: string;
+  /** 重要度（本番の エラーで 選ぶ。一覧に priority: high などの ラベルが 付く）。 */
+  priority?: "high" | "middle" | "low";
 }
 
 interface MyIssuesState {
@@ -54,7 +58,8 @@ export function saveMyIssue(issue: MyIssue): void {
 }
 
 /** イシューの 題（「画面： どう なったか」）。 */
-export function myIssueTitle(issue: Pick<MyIssue, "screen" | "draft">): string {
+export function myIssueTitle(issue: Pick<MyIssue, "screen" | "draft" | "title">): string {
+  if (issue.title?.trim()) return issue.title.trim();
   return t("issue.titleOf", {
     screen: issue.screen,
     actual: cleanField(issue.draft.actual) || "＿＿",

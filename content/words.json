@@ -649,6 +649,62 @@
       "kind": "work"
     },
     {
+      "id": "honban",
+      "word": "本番",
+      "icon": "🌐",
+      "easy": "お客さまが 本当に 使って いる サイトです。",
+      "en": "production (the live site)",
+      "kind": "it"
+    },
+    {
+      "id": "shogai",
+      "word": "障害",
+      "icon": "🚨",
+      "easy": "本番で 起きた エラーです。",
+      "en": "incident (an error on the live system)",
+      "kind": "it"
+    },
+    {
+      "id": "saigen",
+      "word": "再現",
+      "icon": "🔁",
+      "easy": "同じ 手順で、もう一度 起こす ことです。",
+      "en": "reproduce (make the error happen again)",
+      "kind": "it"
+    },
+    {
+      "id": "juyodo",
+      "word": "重要度",
+      "icon": "🔺",
+      "easy": "どれくらい 大事かです。高い ものから 直します。",
+      "en": "priority (how important)",
+      "kind": "it"
+    },
+    {
+      "id": "owabi",
+      "word": "おわび",
+      "icon": "🙇",
+      "easy": "「すみません」と、ていねいに あやまる ことです。",
+      "en": "apology",
+      "kind": "work"
+    },
+    {
+      "id": "meiwaku",
+      "word": "迷惑",
+      "icon": "😣",
+      "easy": "ほかの 人を 困らせる ことです。",
+      "en": "trouble (to others)",
+      "kind": "work"
+    },
+    {
+      "id": "haba",
+      "word": "幅",
+      "icon": "↔️",
+      "easy": "よこの 長さです。スマホの 画面は 幅が せまいです。",
+      "en": "width",
+      "kind": "it"
+    },
+    {
       "id": "atena",
       "word": "宛名",
       "icon": "📮",

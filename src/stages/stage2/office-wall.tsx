@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import stage2Json from "@content/stages/stage2.json";
 import stage3Json from "@content/stages/stage3.json";
+import shogaiJson from "@content/stages/shogai.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby, roundRect } from "@/factory/text-canvas";
@@ -271,7 +272,18 @@ function drawStatus(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: nu
 function ciRuns(view: KanbanView): { branch: string; st: Run; time: string; mine?: boolean }[] {
   const mineRun: Run | null = view.mine ? (view.mine.col === 0 ? "running" : "passed") : null;
   const rows: { branch: string; st: Run; time: string; mine?: boolean }[] = [];
-  if (view.repo.endsWith("test-shop")) {
+  if (view.repo.endsWith("aoba-site")) {
+    // 本番で エラー: 直す ブランチは、プルリクエストを 見ると 通る
+    if (view.mine)
+      rows.push({
+        branch: "fix/reserve-button-mobile",
+        st: view.mine.col === 0 ? "running" : "passed",
+        time: view.mine.col === 0 ? "…" : "1m 38s",
+        mine: true,
+      });
+    rows.push({ branch: "feature/reserve-page", st: "passed", time: "2m 21s" });
+    rows.push({ branch: "main", st: "passed", time: "2m 09s" });
+  } else if (view.repo.endsWith("test-shop")) {
     if (mineRun && view.mine)
       rows.push({
         branch: `fix/issue-${view.mine.no}`,
@@ -308,18 +320,18 @@ function drawCi(ctx: CanvasRenderingContext2D, w: number, h: number, view: Kanba
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillText(`CI  ·  ${view.repo}`, w * 0.03, h * 0.08);
-  // 左: main の 大きい 状態
-  ctx.fillStyle = "#1b3b2f";
+  // 左: main の 大きい 状態（本番で エラーが 出て いる ときは 赤い 知らせ）
+  ctx.fillStyle = view.alert ? "#5a1f26" : "#1b3b2f";
   roundRect(ctx, w * 0.03, h * 0.17, w * 0.36, h * 0.5, h * 0.03);
   ctx.fill();
-  drawStatus(ctx, w * 0.21, h * 0.33, h * 0.09, "passed");
+  drawStatus(ctx, w * 0.21, h * 0.33, h * 0.09, view.alert ? "failed" : "passed");
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
   ctx.font = `800 ${h * 0.075}px ${FONT_FAMILY}`;
-  ctx.fillText("build passed", w * 0.21, h * 0.53);
-  ctx.fillStyle = "#9fd8b9";
+  ctx.fillText(view.alert ? "PROD ALERT" : "build passed", w * 0.21, h * 0.53);
+  ctx.fillStyle = view.alert ? "#ffb4b4" : "#9fd8b9";
   ctx.font = `700 ${h * 0.045}px ${FONT_FAMILY}`;
-  ctx.fillText("main  ·  2m 14s", w * 0.21, h * 0.61);
+  ctx.fillText(view.alert ? "/reserve  ·  1 error" : "main  ·  2m 14s", w * 0.21, h * 0.61);
   // 右: ブランチの 一覧
   ctx.textAlign = "left";
   ciRuns(view).forEach((r, i) => {
@@ -376,6 +388,7 @@ export function CiBoard({ position, rotationY = 0 }: { position: V3; rotationY?:
 const STAGE_DAY: Record<string, string | undefined> = {
   stage2: (stage2Json as { day?: string }).day,
   stage3: (stage3Json as { day?: string }).day,
+  shogai: (shogaiJson as { day?: string }).day,
 };
 const MONTHS = [
   "JANUARY",

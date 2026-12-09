@@ -11,12 +11,7 @@
  *
  * テスト（e2e）では window.__fakeDecision を 置いて 本物の API を 呼ばずに 通す。
  */
-import {
-  MAIL_FIELD_IDS,
-  type MailFieldId,
-  type MailTask,
-  type WrapReportData,
-} from "@/content/schema";
+import { type MailFieldId, type MailTask, type WrapReportData } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import {
   judgeMailRule,
@@ -663,8 +658,9 @@ export async function judgeMail(
   };
   try {
     const res = await createDecision(apiKey, input, questions, fetchImpl);
-    const items = {} as Record<MailFieldId, MailStatus>;
-    for (const id of MAIL_FIELD_IDS) {
+    // 使わない 欄は 決まりの まま（○）
+    const items = { ...rule.items } as Record<MailFieldId, MailStatus>;
+    for (const { id } of mail.fields) {
       const ans = res.answers[id];
       const c = ans?.type === "choice" ? ans.choice : "missing";
       items[id] =

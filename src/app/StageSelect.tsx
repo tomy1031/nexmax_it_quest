@@ -15,6 +15,7 @@ import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import ame from "@content/stages/ame.json";
+import shogai from "@content/stages/shogai.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -46,7 +47,8 @@ type StageTab =
   | "konbini"
   | "supermarket"
   | "kusuri"
-  | "ame";
+  | "ame"
+  | "shogai";
 
 /**
  * ステージ選択（バーチャル大阪プラザ）。
@@ -87,6 +89,13 @@ export function StageSelect() {
   const stage3Open =
     Boolean(progress2?.cleared) || unlockParam || Boolean(progress3?.cleared || progress3?.section);
   const stage3New = stage3Open && !progress3;
+  // 本番で エラー（障害対応）。ステージ3を クリアすると 開く
+  const progressShogai = useGame((s) => s.stages.shogai);
+  const shogaiOpen =
+    Boolean(progress3?.cleared) ||
+    unlockParam ||
+    Boolean(progressShogai?.cleared || progressShogai?.section);
+  const shogaiNew = shogaiOpen && !progressShogai;
   // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く。ステージ2は 待たせない
   const progressLunch = useGame((s) => s.stages.lunch);
   const lunchOpen =
@@ -200,6 +209,17 @@ export function StageSelect() {
           cleared: Boolean(progress3?.cleared),
           locked: !stage3Open,
           isNew: stage3New,
+        },
+        {
+          id: "shogai",
+          kind: "tall",
+          label: t("select.tabShogai"),
+          icon: "🚨",
+          roof: "#c0392b",
+          wall: "#fbeaea",
+          cleared: Boolean(progressShogai?.cleared),
+          locked: !shogaiOpen,
+          isNew: shogaiNew,
         },
         {
           id: "kaerimichi",
@@ -778,6 +798,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
+            {tab === "shogai" && (
+              <StageTicketCard
+                stageNo="shogai"
+                badgeKey="select.shogai"
+                stageId="shogai"
+                stage={shogai}
+                stops={SHOGAI_STOPS}
+                lockedKey="shogai.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#fde0dc_0%,#fff3e6_55%,#e3f0fb_100%)]"
+                badgeBg="bg-[#b03a2e]"
+                unlocked={shogaiOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/shogai?from=${section}` : "/stage/shogai")
+                }
+              />
+            )}
+
             {/* 雨の 朝（電車が おくれる。docs/design/01_ステージ1.md の「雨の 朝」） */}
             {tab === "ame" && (
               <StageTicketCard
@@ -955,6 +995,12 @@ const HOME_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🚉", key: "kaerimichi.stop1" },
   { icon: "🔁", key: "kaerimichi.stop2" },
   { icon: "🌙", key: "kaerimichi.stop3" },
+];
+
+const SHOGAI_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "💬", key: "shogai.stop1" },
+  { icon: "🔍", key: "shogai.stop2" },
+  { icon: "✉️", key: "shogai.stop3" },
 ];
 
 const AME_STOPS: readonly { icon: string; key: UiKey }[] = [

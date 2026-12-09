@@ -10,6 +10,8 @@ import { usePlay } from "@/stages/play-store";
  * 閉じた 画面（panel の id と mode）を 覚えて おき、そこから 決める:
  *   ステージ2: テストの 画面を 閉じる（イシューが できる）→ To Do、プルリクエストを 見る → Doing、イシューを 閉じる → Done
  *   ステージ3: はじめは To Do、チケットを 受ける（aoba-take）→ Doing、下調べの 報告（aoba-done）→ Done
+ *   本番で エラー: イシューを 書く → To Do、プルリクエストを 見る → Doing、イシューを 閉じる → Done。
+ *     プルリクエストを 見るまでは、本番の エラーが 出て いる（CI の 画面が 赤い。docs/design/09 §8）
  */
 
 export type Column = 0 | 1 | 2;
@@ -43,7 +45,14 @@ usePlay.subscribe((s, prev) => {
 
 /** その ステージの カンバンの もとに なる チケットの 組（tickets.json）。 */
 function boardOf(stageId: string) {
-  const id = stageId === "stage2" ? "stage2-bug" : stageId === "stage3" ? "aoba-take" : null;
+  const id =
+    stageId === "stage2"
+      ? "stage2-bug"
+      : stageId === "stage3"
+        ? "aoba-take"
+        : stageId === "shogai"
+          ? "shogai"
+          : null;
   return TICKET_BOARDS.find((b) => b.id === id) ?? null;
 }
 
@@ -53,6 +62,8 @@ export interface KanbanView {
   others: KanbanCard[];
   /** 学生の チケット（動く）。まだ 無い ときは null。 */
   mine: KanbanCard | null;
+  /** 本番で エラーが 出て いる（直した プルリクエストを まだ 見て いない）。 */
+  alert?: boolean;
 }
 
 /** いまの カンバン。closed は 閉じた 画面、sectionId は いまの 場面。 */
@@ -76,7 +87,17 @@ export function kanbanView(
   let mine: KanbanCard | null = null;
   if (own) {
     let col: Column | null;
-    if (stageId === "stage2") {
+    if (stageId === "shogai") {
+      col = has("tickets:shogai")
+        ? 2
+        : has("pullreq:shogai-fix")
+          ? 1
+          : has("incident:aoba-reserve:issue") ||
+              sectionId === "s04-fix" ||
+              sectionId === "s05-owabi"
+            ? 0
+            : null;
+    } else if (stageId === "stage2") {
       col = has("tickets:stage2-bug")
         ? 2
         : has("pullreq:stage2-fix")
@@ -94,7 +115,12 @@ export function kanbanView(
     }
     if (col !== null) mine = { no: own.no, title: own.title, label: own.label, col };
   }
-  return { repo: board.repo, others, mine };
+  const alert =
+    stageId === "shogai" &&
+    !has("pullreq:shogai-fix") &&
+    sectionId !== "s05-owabi" &&
+    !(sectionId === "s04-fix" && has("incident:aoba-reserve:verify"));
+  return { repo: board.repo, others, mine, alert };
 }
 
 export function useKanban(): KanbanView | null {

@@ -30,10 +30,13 @@ export function NMChat({
   const [channel, setChannel] = useState<string | null>(mode === "view" ? must : null);
   const stage2 = useGame((s) => Boolean(s.stages.stage2));
   const stage3 = useGame((s) => Boolean(s.stages.stage3));
+  const shogai = useGame((s) => Boolean(s.stages.shogai));
   const stageId = usePlay((s) => s.stageId);
   const channels = CHAT.channels.filter((c) => {
     if (c.id === "tester-project") return stage2 || stageId === "stage2" || must === c.id;
     if (c.id === "aoba-project") return stage3 || stageId === "stage3" || must === c.id;
+    // 本番の エラー（docs/design/09 §8）の 山本社長からの 連絡は、その ステージに 入ってから 出す
+    if (c.id === "aoba-support") return shogai || stageId === "shogai" || must === c.id;
     return true;
   });
   const [moreBelow, setMoreBelow] = useState<boolean | null>(null);
@@ -109,9 +112,7 @@ export function NMChat({
                   <div className="min-w-0">
                     <p className="flex items-baseline gap-2">
                       <span className="font-extrabold">
-                        <RubyText
-                          text={m.from === "hendy" ? t("speaker.hendy") : t("speaker.nexmax")}
-                        />
+                        <RubyText text={chatName(m.from)} />
                       </span>
                       <span className="text-cocoa/70 text-xs font-bold">{m.time}</span>
                     </p>
@@ -155,11 +156,18 @@ export function NMChat({
   );
 }
 
+/** 話す 人の 名前（ヘンディさん・山本社長・山田さん・田中さん。ほかは ネクマックス）。 */
+function chatName(from: string): string {
+  if (from === "hendy" || from === "yamamoto" || from === "yamada" || from === "tanaka")
+    return t(`speaker.${from}`);
+  return t("speaker.nexmax");
+}
+
 export function Avatar({ who }: { who: string }) {
   const photo = usePhotoUrl();
   const src =
-    who === "hendy"
-      ? `${BASE}img/people/hendy.webp`
+    who === "hendy" || who === "yamamoto"
+      ? `${BASE}img/people/${who}.webp`
       : who === "me"
         ? (photo ?? `${BASE}img/nexmax/hello.webp`)
         : `${BASE}img/nexmax/guide.webp`;

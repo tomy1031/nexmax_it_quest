@@ -509,7 +509,6 @@ export function HubTown<Id extends string | number>({
     const [front, back] = TOWN_STREETS as [Street, Street];
     return [
       [front.x0 - 0.2, 0, front.z + 1.75],
-      [(front.x0 + front.x1) / 2, 0, front.z + 1.75],
       [front.x1 + 0.3, 0, front.z + 1.75],
       [back.x0 - 0.2, back.y, back.z + 1.75],
       [back.x1 + 0.3, back.y, back.z + 1.75],
