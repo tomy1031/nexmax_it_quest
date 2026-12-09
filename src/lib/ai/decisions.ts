@@ -27,6 +27,7 @@ import {
   type ReviewReply,
 } from "@/lib/pullreqs";
 import {
+  applyStrict,
   judgeWrapRule,
   wrapPassed,
   WRAP_ITEM_IDS,
@@ -519,12 +520,12 @@ export async function judgeWrapReport(
       },
       fetchImpl,
     );
-    const items = {} as Record<WrapItemId, WrapStatus>;
+    const raw = {} as Record<WrapItemId, WrapStatus>;
     for (const id of WRAP_ITEM_IDS) {
       const ans = res.answers[id];
       const c = ans?.type === "choice" ? ans.choice : "missing";
       // 空の 項目は AI の 答えに かかわらず missing
-      items[id] = !texts[id].trim()
+      raw[id] = !texts[id].trim()
         ? "missing"
         : c === "clear"
           ? "ok"
@@ -532,6 +533,8 @@ export async function judgeWrapReport(
             ? "partial"
             : "missing";
     }
+    // 決まった ことばが 要る 欄（夕方の 日報の「今日 やった こと」）は、AI の 判定より 決まりを 先に する
+    const items = applyStrict(raw, texts, report);
     const pol = res.answers.polite;
     const polite = pol?.type === "noul" ? pol.noul >= 0.5 : false;
     return { items, polite, passed: wrapPassed(items, polite), source: "ai" };

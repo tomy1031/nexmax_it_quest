@@ -1,0 +1,275 @@
+{
+  "id": "nippo",
+  "title": "夕方の 日報：お先に 失礼します！",
+  "subtitle": "17時30分。今日の 仕事を 日報に 書いて、あいさつして 帰ります。",
+  "day": "04-15",
+  "chapters": [
+    { "no": 1, "title": "定時の 17時30分" },
+    { "no": 2, "title": "日報を 書く" },
+    { "no": 3, "title": "お先に 失礼します" }
+  ],
+  "words": [
+    { "word": "日報", "en": "daily report" },
+    { "word": "定時", "en": "regular closing time" },
+    { "word": "明日", "en": "tomorrow" },
+    { "word": "困る", "en": "to have trouble" },
+    { "word": "お先に 失礼します", "en": "Excuse me for leaving before you" }
+  ],
+  "sections": [
+    {
+      "id": "s01-teiji",
+      "chapter": 1,
+      "title": "定時の 17時30分",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["teiji", "issue"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "窓の 外が オレンジ色です。"
+        },
+        {
+          "t": "objective",
+          "text": "かべの 時計を 見よう",
+          "target": "clock",
+          "arrow": true,
+          "hints": ["お茶の コーナーの 上の 時計を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:clock" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "clock" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "17時30分です。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "この 会社の 定時は 17時30分です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "定時は、仕事が 終わる 時間です。"
+        },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "帰る 前に、日報を 書きます。"
+        },
+        {
+          "t": "objective",
+          "text": "カンバンで 今日の チケットを 見よう",
+          "target": "kanban",
+          "arrow": true,
+          "hints": ["おくの かべの 白い ボードを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:kanban" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "kanban" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "★が %nickname%さんの チケットです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "#41と #42は Doneです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "#43は To Doです。明日 やります。"
+        },
+        {
+          "t": "memo-add",
+          "id": "nippo-cards",
+          "title": "今日の チケット",
+          "text": "#41 メールの 画面を テストする（Done） / #42 バグを イシューに 書く（Done） / #43 予約の 画面を テストする（To Do。明日）"
+        },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "山田さんの 日報を 見て みましょう。"
+        },
+        {
+          "t": "choice",
+          "prompt": "山田さんの 日報：「今日は がんばりました。」 これで 分かりますか。",
+          "options": [
+            {
+              "text": "はい。よく 分かります。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。何の 仕事を したか、分かりません。"
+                }
+              ]
+            },
+            {
+              "text": "いいえ。何を したか 分かりません。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。チケットの 番号を 書くと、よく 分かります。"
+                }
+              ]
+            }
+          ]
+        },
+        { "t": "tip", "id": "nippo-ticket" }
+      ]
+    },
+    {
+      "id": "s02-nippo",
+      "chapter": 2,
+      "title": "日報を 書く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["nippo", "ashita", "komaru"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "objective",
+          "text": "自分の 席で 日報を 書こう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "日報は、3つ 書きます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "メモの チケットを 見ながら 書きましょう。"
+        },
+        { "t": "panel", "id": "wrap-report", "mode": "nippo-yugata" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "日報、読みました。よく 分かります。" },
+        { "t": "say", "who": "hendy", "text": "明日の 朝、#43を いっしょに 見ましょう。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s03-kaeru",
+      "chapter": 3,
+      "title": "お先に 失礼します",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["osakini", "otsukaresama"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今日の 仕事は 終わりです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "ヘンディさんたちは、まだ 仕事を します。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の かばんを 持とう",
+          "target": "my-bag",
+          "arrow": true,
+          "hints": ["自分の 席の 横の かばんを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-bag" },
+        { "t": "clear-objective" },
+        {
+          "t": "objective",
+          "text": "エレベーターの 前に 行こう",
+          "target": "exit",
+          "arrow": true,
+          "hints": ["手前の エレベーターの 戸を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:exit" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "goodbye" },
+        {
+          "t": "choice",
+          "prompt": "先に 帰ります。みんなに 何と 言いますか。",
+          "options": [
+            {
+              "text": "さようなら。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。会社には、先に 帰る ときの あいさつが あります。"
+                }
+              ]
+            },
+            {
+              "text": "お疲れさまでした。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。先に 帰る 人は、まず「お先に…」と 言います。"
+                }
+              ]
+            },
+            {
+              "text": "お先に 失礼します。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。まだ 仕事を する 人に、ていねいに 言います。"
+                }
+              ]
+            }
+          ]
+        },
+        { "t": "panel", "id": "talk", "mode": "nippo-osakini" },
+        { "t": "say", "who": "me", "text": "お先に 失礼します。" },
+        { "t": "say", "who": "people", "text": "お疲れさまでした！" },
+        { "t": "say", "who": "hendy", "text": "お疲れさまでした。また 明日！" },
+        { "t": "tip", "id": "osakini" },
+        { "t": "unfocus" },
+        {
+          "t": "memo-add",
+          "id": "nippo-flow",
+          "title": "夕方の 順番",
+          "text": "定時 → カンバンで チケットを 見る → 日報（今日・明日・困って いる こと）→ かばん → 「お先に 失礼します」"
+        },
+        { "t": "word-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「夕方の 日報」 クリアです！"
+        },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

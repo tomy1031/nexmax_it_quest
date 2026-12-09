@@ -299,6 +299,24 @@
       "pose": "guide"
     },
     {
+      "id": "nippo-ticket",
+      "title": "日報には チケットの 番号を 書きます",
+      "text": "「がんばりました」だけでは、何を したか 分かりません。",
+      "more": "「#41の テストを しました」と 書くと、読む 人が カンバンで すぐ 見つけられます。",
+      "en": "A report that only says 'I did my best' tells nobody what you did. Write the ticket number, such as 'I tested #41', so the reader can find it on the kanban board at once.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "osakini",
+      "title": "「お先に 失礼します」と「お疲れさまでした」",
+      "text": "先に 帰る 人は「お先に 失礼します」と 言います。",
+      "more": "残る 人は「お疲れさまでした」と 返します。だまって 帰らないで、一言 言いましょう。",
+      "en": "When you leave before your coworkers, say 'osaki ni shitsurei shimasu' (excuse me for leaving first). The people who stay answer 'otsukaresama deshita' (thank you for your hard work). Do not leave without a word.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "chorei",
       "title": "朝礼は 朝の 短い ミーティングです",
       "text": "朝、チームで 集まって、今日 する ことを 話します。",

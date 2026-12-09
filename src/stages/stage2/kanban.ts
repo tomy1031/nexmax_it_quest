@@ -12,6 +12,7 @@ import { usePlay } from "@/stages/play-store";
  *   ステージ3: はじめは To Do、チケットを 受ける（aoba-take）→ Doing、下調べの 報告（aoba-done）→ Done
  *   本番で エラー: イシューを 書く → To Do、プルリクエストを 見る → Doing、イシューを 閉じる → Done。
  *     プルリクエストを 見るまでは、本番の エラーが 出て いる（CI の 画面が 赤い。docs/design/09 §8）
+ *   夕方の 日報: 動かない。今日 した 付せん（Done）と 明日 する 付せん（To Do）が、はじめから はって ある（docs/design/09 §9）
  */
 
 export type Column = 0 | 1 | 2;
@@ -50,8 +51,8 @@ function boardOf(stageId: string) {
       ? "stage2-bug"
       : stageId === "stage3"
         ? "aoba-take"
-        : stageId === "shogai"
-          ? "shogai"
+        : stageId === "shogai" || stageId === "nippo"
+          ? stageId
           : null;
   return TICKET_BOARDS.find((b) => b.id === id) ?? null;
 }
@@ -64,6 +65,8 @@ export interface KanbanView {
   mine: KanbanCard | null;
   /** 本番で エラーが 出て いる（直した プルリクエストを まだ 見て いない）。 */
   alert?: boolean;
+  /** 学生の ほかの 付せん（動かない。夕方の 日報で、今日 した ことと 明日 する ことを 見せる）。 */
+  more?: KanbanCard[];
 }
 
 /** いまの カンバン。closed は 閉じた 画面、sectionId は いまの 場面。 */
@@ -85,6 +88,18 @@ export function kanbanView(
     }));
   const own = board.issues.find((i) => i.mine);
   let mine: KanbanCard | null = null;
+  if (stageId === "nippo") {
+    // 夕方の 日報: 自分の 付せんは 全部 はじめから 決まった 列（閉じた = Done、開いて いる = To Do）
+    const cols = board.issues
+      .filter((i) => i.mine)
+      .map((i) => ({
+        no: i.no,
+        title: i.title,
+        label: i.label,
+        col: (i.state === "closed" ? 2 : 0) as Column,
+      }));
+    return { repo: board.repo, others, mine: cols[0] ?? null, more: cols.slice(1) };
+  }
   if (own) {
     let col: Column | null;
     if (stageId === "shogai") {

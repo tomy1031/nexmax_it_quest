@@ -16,6 +16,7 @@ import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
+import nippo from "@content/stages/nippo.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -48,7 +49,8 @@ type StageTab =
   | "supermarket"
   | "kusuri"
   | "ame"
-  | "shogai";
+  | "shogai"
+  | "nippo";
 
 /**
  * ステージ選択（バーチャル大阪プラザ）。
@@ -96,6 +98,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressShogai?.cleared || progressShogai?.section);
   const shogaiNew = shogaiOpen && !progressShogai;
+  // 夕方の 日報（お先に 失礼します）。ステージ2を クリアすると 開く
+  const progressNippo = useGame((s) => s.stages.nippo);
+  const nippoOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressNippo?.cleared || progressNippo?.section);
+  const nippoNew = nippoOpen && !progressNippo;
   // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く。ステージ2は 待たせない
   const progressLunch = useGame((s) => s.stages.lunch);
   const lunchOpen =
@@ -198,6 +207,17 @@ export function StageSelect() {
           cleared: Boolean(progress2?.cleared),
           locked: !stage2Open,
           isNew: stage2New,
+        },
+        {
+          id: "nippo",
+          kind: "flat",
+          label: t("select.tabNippo"),
+          icon: "📝",
+          roof: "#e08a3c",
+          wall: "#fff3e3",
+          cleared: Boolean(progressNippo?.cleared),
+          locked: !nippoOpen,
+          isNew: nippoNew,
         },
         {
           id: 3,
@@ -798,6 +818,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* 夕方の 日報（お先に 失礼します。docs/design/09_チケットと朝礼.md §9） */}
+            {tab === "nippo" && (
+              <StageTicketCard
+                stageNo="nippo"
+                badgeKey="select.nippo"
+                stageId="nippo"
+                stage={nippo}
+                stops={NIPPO_STOPS}
+                lockedKey="nippo.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#ffe0c2_0%,#fff3e3_55%,#e3f0fb_100%)]"
+                badgeBg="bg-[#a8551c]"
+                unlocked={nippoOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/nippo?from=${section}` : "/stage/nippo")
+                }
+              />
+            )}
+
             {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
             {tab === "shogai" && (
               <StageTicketCard
@@ -1001,6 +1041,12 @@ const SHOGAI_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "💬", key: "shogai.stop1" },
   { icon: "🔍", key: "shogai.stop2" },
   { icon: "✉️", key: "shogai.stop3" },
+];
+
+const NIPPO_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🕠", key: "nippo.stop1" },
+  { icon: "📝", key: "nippo.stop2" },
+  { icon: "👋", key: "nippo.stop3" },
 ];
 
 const AME_STOPS: readonly { icon: string; key: UiKey }[] = [

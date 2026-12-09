@@ -1496,6 +1496,39 @@
       "kind": "work"
     },
     {
+      "id": "nippo",
+      "word": "日報",
+      "icon": "📝",
+      "easy": "1日の 仕事の おわりに 書く、短い 報告です。",
+      "en": "daily report",
+      "kind": "work"
+    },
+    {
+      "id": "teiji",
+      "word": "定時",
+      "icon": "🕠",
+      "easy": "会社で、仕事が 終わる 時間です。",
+      "en": "regular closing time (end of the workday)",
+      "kind": "work"
+    },
+    {
+      "id": "ashita",
+      "word": "明日",
+      "icon": "📅",
+      "easy": "今日から 1日 あとです。",
+      "en": "tomorrow",
+      "kind": "life"
+    },
+    {
+      "id": "komaru",
+      "word": "困る",
+      "forms": ["困って", "困った", "困り"],
+      "icon": "😣",
+      "easy": "どう したら いいか 分からない ことです。",
+      "en": "to have trouble / to be stuck",
+      "kind": "work"
+    },
+    {
       "id": "konbini",
       "word": "コンビニ",
       "icon": "🏪",

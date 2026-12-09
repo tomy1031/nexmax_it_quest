@@ -238,6 +238,75 @@
       }
     },
     {
+      "id": "nippo-yugata",
+      "who": "hendy",
+      "title": "夕方の 日報",
+      "ask": "今日の 日報を 書きましょう。チケットの 番号も 書きます。",
+      "note": "山田さんの「がんばりました」だけでは、何を したか 分かりません。",
+      "memo": "nippo-cards",
+      "context": "The learner is a new employee (software tester) at a Japanese IT company. It is 17:30, the regular closing time. Today the learner finished ticket #41 (testing the mail screen) and #42 (writing a found bug as an issue). Tomorrow they will do ticket #43 (testing the reservation screen). Now the learner writes a short daily report (nippo) in the company chat for their senior colleague Hendy: what they did today, what they will do tomorrow, and whether anything is troubling them.",
+      "three": [
+        {
+          "id": "result",
+          "label": "今日 やった こと",
+          "help": "今日は、どの チケットを しましたか。",
+          "frame": "今日は #〜の 〜を しました。",
+          "keywords": [
+            "#41",
+            "#42",
+            "41",
+            "42",
+            "４１",
+            "４２",
+            "メール",
+            "めーる",
+            "テスト",
+            "てすと",
+            "バグ",
+            "ばぐ",
+            "イシュー",
+            "いしゅー",
+            "チケット"
+          ],
+          "strict": true,
+          "fix": "何の 仕事を したか、チケットの 番号か 名前を 書きましょう（例: #41）。",
+          "check": "Does the [result] sentence say concretely what the learner did today, naming a ticket number (#41 or #42) or the task (testing the mail screen, writing a bug issue)? A vague sentence such as 'I did my best today' (がんばりました) without the task is missing."
+        },
+        {
+          "id": "reason",
+          "label": "明日 やる こと",
+          "help": "明日は、何を しますか。",
+          "frame": "明日は #〜の 〜を します。",
+          "keywords": ["明日", "あした", "あす", "#43", "43", "４３", "予約", "よやく"],
+          "fix": "「明日は」から 書きましょう。カンバンの To Doを 見ます。",
+          "check": "Does the [reason] sentence say what the learner will do tomorrow (for example: ticket #43, testing the reservation screen)?"
+        },
+        {
+          "id": "next",
+          "label": "困って いる こと",
+          "help": "困って いる ことは ありますか。無ければ「ありません」と 書きます。",
+          "frame": "〜が 分かりません。／ 特に ありません。",
+          "keywords": [
+            "困",
+            "こま",
+            "分から",
+            "わから",
+            "ありません",
+            "ない",
+            "大丈夫",
+            "だいじょうぶ",
+            "教えて",
+            "質問"
+          ],
+          "fix": "困って いる ことを 書きます。無い ときは「特に ありません。」です。",
+          "check": "Does the [next] sentence say whether the learner has a problem or something blocking them? Saying clearly that there is no problem also counts as clear."
+        }
+      ],
+      "reply": {
+        "three": ["日報、ありがとう ございます。", "困った ときは、いつでも 聞いて ください。"]
+      }
+    },
+    {
       "id": "shogai-renraku",
       "who": "hendy",
       "title": "障害の 報告",

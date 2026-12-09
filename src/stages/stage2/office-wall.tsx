@@ -4,6 +4,7 @@ import * as THREE from "three";
 import stage2Json from "@content/stages/stage2.json";
 import stage3Json from "@content/stages/stage3.json";
 import shogaiJson from "@content/stages/shogai.json";
+import nippoJson from "@content/stages/nippo.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby, roundRect } from "@/factory/text-canvas";
@@ -140,7 +141,10 @@ function drawBoard(ctx: CanvasRenderingContext2D, w: number, h: number, view: Ka
   COLUMNS.forEach((name, c) => {
     const cx = (colX(c) + KB_W / 2) * k;
     const count =
-      FILLERS[c]! + view.others.filter((o) => o.col === c).length + (view.mine?.col === c ? 1 : 0);
+      FILLERS[c]! +
+      view.others.filter((o) => o.col === c).length +
+      (view.more ?? []).filter((o) => o.col === c).length +
+      (view.mine?.col === c ? 1 : 0);
     ctx.fillStyle = heads[c]!;
     ctx.font = `800 ${h * 0.065}px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
@@ -161,6 +165,9 @@ function drawBoard(ctx: CanvasRenderingContext2D, w: number, h: number, view: Ka
     const y = (KB_H / 2 - slotY(s) - CARD_H / 2) * k;
     f(x, y);
   };
+  // 学生の ほかの 付せん（★。動かない）を、学生の 付せんの すぐ 下に
+  for (const o of view.more ?? [])
+    put(o.col, (x, y) => drawCard(ctx, x, y, CARD_W * k, CARD_H * k, o, ""));
   for (const o of view.others)
     put(o.col, (x, y) => drawCard(ctx, x, y, CARD_W * k, CARD_H * k, o, null));
   let n = 0;
@@ -182,7 +189,9 @@ export function KanbanBoard({ position, rotationY = 0 }: { position: V3; rotatio
   const nickname = useGame((s) => s.profile.nickname || s.profile.name);
   const viewKey = JSON.stringify(view);
   const fontText = view
-    ? [...view.others, ...(view.mine ? [view.mine] : [])].map((c) => c.title).join("")
+    ? [...view.others, ...(view.more ?? []), ...(view.mine ? [view.mine] : [])]
+        .map((c) => c.title)
+        .join("")
     : "";
   if (!view) return null;
   return (
@@ -389,6 +398,7 @@ const STAGE_DAY: Record<string, string | undefined> = {
   stage2: (stage2Json as { day?: string }).day,
   stage3: (stage3Json as { day?: string }).day,
   shogai: (shogaiJson as { day?: string }).day,
+  nippo: (nippoJson as { day?: string }).day,
 };
 const MONTHS = [
   "JANUARY",
