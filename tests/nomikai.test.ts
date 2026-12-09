@@ -3,7 +3,7 @@ import nomikaiJson from "../content/stages/nomikai.json";
 import talksJson from "../content/talks.json";
 import tipsJson from "../content/tips.json";
 import wordsJson from "../content/words.json";
-import { stageFile, type Beat } from "../src/content/schema";
+import { stageFile, type Beat, type Talk } from "../src/content/schema";
 import { repeatOk } from "../src/lib/voice-check";
 
 const stage = stageFile.parse(nomikaiJson);
@@ -62,7 +62,8 @@ describe("はじめての 飲み会（content/stages/nomikai.json）", () => {
   });
 
   it("飲み物の 注文は、お酒で なくても 合格する", () => {
-    const step = talksJson.talks.find((x) => x.id === "nomikai-drink")!.steps[0]!;
+    const step = (talksJson.talks as unknown as Talk[]).find((x) => x.id === "nomikai-drink")!
+      .steps[0]!;
     const check = step.check ?? [];
     const need = step.need ?? 2;
     expect(repeatOk("ウーロン茶を お願いします。", check, need)).toBe(true);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { foodsFile, stageFile, talksFile } from "@/content/schema";
+import { foodsFile, stageFile, talksFile, type Talk } from "@/content/schema";
 import foodsJson from "@content/foods.json";
 import lunchJson from "@content/stages/lunch.json";
 import lunch2Json from "@content/stages/lunch2.json";
@@ -132,7 +132,7 @@ describe("食品サンプルの 店（lunch2）", () => {
   });
 
   it("「これを ください。」は、料理の 名前を 言わなくても 通る", () => {
-    const talk = talksJson.talks.find((x) => x.id === "lunch2-order")!;
+    const talk = (talksJson.talks as unknown as Talk[]).find((x) => x.id === "lunch2-order")!;
     const step = talk.steps[1]!;
     const groups = fillFoodCheck(step.check ?? [], { foodid: "ramen" });
     expect(repeatOk("これをください", groups, step.need ?? 2)).toBe(true);
@@ -177,7 +177,8 @@ describe("ランチの 上級（lunch-adv）", () => {
   });
 
   it("たのみ直す ときは、新しい 料理の 名前が 要る", () => {
-    const step = talksJson.talks.find((x) => x.id === "lunch-adv-change")!.steps[0]!;
+    const step = (talksJson.talks as unknown as Talk[]).find((x) => x.id === "lunch-adv-change")!
+      .steps[0]!;
     const groups = fillFoodCheck(step.check ?? [], { foodid: "oyakodon" });
     expect(repeatOk("では、親子丼にします", groups, step.need ?? 2)).toBe(true);
     expect(repeatOk("では、月見うどんにします", groups, step.need ?? 2)).toBe(false);

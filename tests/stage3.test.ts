@@ -33,10 +33,15 @@ describe("ステージ3の 台本", () => {
       "morning",
       "chorei",
       "chorei-standup",
+      // 見本なしを えらんだ 人だけ（ifVar "deep"。docs/design/09_チケットと朝礼.md §7）
+      "aoba-soudan",
       "yamamoto-greet",
       "yamamoto-close",
     ]);
     for (const m of modes) expect(ids.has(m!)).toBe(true);
+    // 見本なしの 場面は、見本なしを えらんだ 人だけに 出る（初級の 流れは 変えない）
+    const soudan = panels.find((b) => b.mode === "aoba-soudan") as { ifVar?: string };
+    expect(soudan.ifVar).toBe("deep");
   });
 
   it("NMChat の #aoba-project と 豆知識が ある", () => {

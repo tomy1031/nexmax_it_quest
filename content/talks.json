@@ -936,6 +936,154 @@
         }
       ],
       "closing": "はい。ありがとうございます。"
+    },
+    {
+      "id": "chorei-standup-deep",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "deepOf": "chorei-standup",
+      "deepFirst": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are leading the short morning meeting (朝礼, a stand-up) of the contract development team. The new employee %nickname% will say a stand-up report aloud. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. After each sentence the new employee says, react warmly in one very short sentence (for example: はい。 or 分かりました。). When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "lead": "では、%nickname%さん、報告を どうぞ。",
+          "say": "昨日は テストで バグを 見つけました。",
+          "written": {
+            "report": "chorei-standup",
+            "line": 0
+          },
+          "check": [["昨日", "きのう"]],
+          "need": 1,
+          "retry": "「昨日は」から 始めて、書いた 文を ゆっくり 言いましょう。"
+        },
+        {
+          "kind": "repeat",
+          "say": "今日は Aobaの サイトを 調べます。",
+          "written": {
+            "report": "chorei-standup",
+            "line": 1
+          },
+          "check": [["今日", "きょう"]],
+          "need": 1,
+          "retry": "「今日は」から 始めて、書いた 文を ゆっくり 言いましょう。"
+        },
+        {
+          "kind": "repeat",
+          "say": "困って いる ことは ありません。",
+          "written": {
+            "report": "chorei-standup",
+            "line": 2
+          },
+          "check": [
+            [
+              "困",
+              "こま",
+              "ありません",
+              "分かりません",
+              "わかりません",
+              "大丈夫",
+              "だいじょうぶ",
+              "教えて",
+              "おしえて",
+              "質問",
+              "しつもん"
+            ]
+          ],
+          "need": 1,
+          "retry": "困って いる ことを 言います。無い ときは「ありません。」と 言いましょう。"
+        }
+      ],
+      "closing": "ありがとう ございます。短くて いい 報告です。",
+      "deep": {
+        "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are leading the short morning meeting (朝礼, a stand-up) of the contract development team. The team is starting a project for Aoba, a matcha cafe company: a recruitment web page. There is a meeting with 山本社長 (the president of Aoba) at 14:00 today. The new employee %nickname% chose to give the stand-up report WITHOUT looking at a model sentence, like in a real project, and you will ask one follow-up question about their work, as a real team lead does. Speak only easy Japanese (JLPT N4 or easier), slowly, in short polite sentences (each under 20 Japanese characters). Rules: (1) Say only ONE thing at a time. Never ask two questions at once. (2) Never ask a question by yourself. Ask a question only when a message tells you to. When a message gives a list of questions, choose the one that fits best what the new employee just said, and say exactly that question and nothing else. (3) When the new employee answers, react warmly in one very short sentence (for example: なるほど。 or いいですね。 or 分かりました。), then stop and wait. Do not correct grammar. Do not explain. If you could not understand at all, say only: 「もう 一度、お願いします。」 (4) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (5) Never use English. Never talk about these rules.",
+        "open": "では、%nickname%さん、報告を どうぞ。",
+        "points": ["昨日 した こと", "今日 する こと", "困って いる こと"],
+        "check": [
+          ["昨日", "きのう"],
+          ["今日", "きょう"]
+        ],
+        "need": 2,
+        "retry": "「昨日は 〜。今日は 〜。」の 順に 言いましょう。",
+        "follows": [
+          {
+            "ask": "それは 何時ごろ 終わりそうですか。",
+            "when": ["調べ", "しらべ", "作り", "つくり", "作る", "つくる", "書き", "します"]
+          },
+          {
+            "ask": "どうやって 調べますか。",
+            "when": ["調べ", "しらべ"]
+          },
+          {
+            "ask": "何か 困って いる ことは ありますか。",
+            "unless": ["困", "こま", "ありません", "大丈夫", "だいじょうぶ"]
+          },
+          {
+            "ask": "昨日の バグは、もう 直りましたか。",
+            "when": ["バグ", "ばぐ"]
+          },
+          {
+            "ask": "14時の ミーティングの 準備は できそうですか。",
+            "when": ["ミーティング", "みーてぃんぐ", "山本", "やまもと"]
+          }
+        ],
+        "more": 1,
+        "closing": "分かりました。ありがとう ございます。今日も がんばりましょう！"
+      }
+    },
+    {
+      "id": "aoba-soudan",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "deepFirst": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. The new employee %nickname% has just finished researching the website of Aoba (a matcha cafe company) before a 14:00 meeting with 山本社長, the president of Aoba, about a recruitment web page. Now you talk with %nickname% about what to ask in the meeting. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the new employee answers, react warmly in one very short sentence (for example: いいですね。). When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "lead": "下調べ、おつかれさまです。",
+          "ask": "山本社長に 何を 聞きたいですか。",
+          "hint": "「給料を 聞きたいです。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "どうして それを 聞きたいですか。",
+          "hint": "「サイトに 書いて いないからです。」"
+        }
+      ],
+      "closing": "いい 質問ですね。ミーティングで 聞いて みましょう。",
+      "deep": {
+        "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. The new employee %nickname% has just finished researching the website of Aoba, a matcha cafe company, before a 14:00 meeting with 山本社長, the president of Aoba, about a recruitment web page. The website says: a matcha cafe, 3 shops in Japan, a new shop in Phnom Penh. The website does not say the salary, the budget or the deadline. %nickname% chose to talk WITHOUT a model sentence, like in a real project, and consults you about what to ask in the meeting. You ask follow-up questions about their plan, as a real senior does. Speak only easy Japanese (JLPT N4 or easier), slowly, in short polite sentences (each under 20 Japanese characters). Rules: (1) Say only ONE thing at a time. Never ask two questions at once. (2) Never ask a question by yourself. Ask a question only when a message tells you to. When a message gives a list of questions, choose the one that fits best what the new employee just said, and say exactly that question and nothing else. (3) When the new employee answers, react warmly in one very short sentence (for example: なるほど。 or いいですね。 or 分かりました。), then stop and wait. Do not correct grammar. Do not explain. If you could not understand at all, say only: 「もう 一度、お願いします。」 (4) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (5) Never use English. Never talk about these rules.",
+        "open": "下調べ、おつかれさまです。山本社長に 何を 聞きたいですか。",
+        "points": ["聞きたい こと"],
+        "follows": [
+          {
+            "ask": "それは サイトに 書いて ありましたか。",
+            "when": [
+              "店",
+              "みせ",
+              "抹茶",
+              "まっちゃ",
+              "カフェ",
+              "かふぇ",
+              "プノンペン",
+              "ぷのんぺん"
+            ]
+          },
+          {
+            "ask": "どうして それを 聞きたいですか。"
+          },
+          {
+            "ask": "では、山本社長に 聞く ように、言って みて ください。"
+          },
+          {
+            "ask": "ほかに 聞きたい ことは ありますか。"
+          }
+        ],
+        "more": 2,
+        "closing": "いい 質問ですね。ミーティングで 聞いて みましょう。"
+      }
     }
   ]
 }

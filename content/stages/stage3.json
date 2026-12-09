@@ -302,6 +302,12 @@
           "mode": "aoba-done"
         },
         {
+          "t": "panel",
+          "id": "talk",
+          "mode": "aoba-soudan",
+          "ifVar": "deep"
+        },
+        {
           "t": "unfocus"
         },
         {
