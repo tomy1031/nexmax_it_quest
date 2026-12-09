@@ -59,6 +59,7 @@ tomy さんの指示（2026-12-09）:「各シーンのスクリーンショッ�
 | 飲み会（問題・書く・話す・報告） | [nomikai-b.md](nomikai-b.md) |
 | 飲み会・発展（問題・書く・話す・報告） | [nomikaiadv-b.md](nomikaiadv-b.md) |
 | タイトル・設定・ダイブ | [title.md](title.md) |
+| ステージ選択（広場・ロック・クリア・場面を選ぶ）（つづき） | [stage-select-3.md](stage-select-3.md) |
 
 のこりの場面は、写真の取り寄せと Codex の答えが届きしだい足す。
 
