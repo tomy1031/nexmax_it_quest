@@ -1,0 +1,707 @@
+{
+  "id": "yakusho",
+  "title": "日本の 生活：区役所で 住所の 届け出",
+  "subtitle": "番号札を 取って、申請書を 書いて、窓口で 話します。住民票も もらいます。",
+  "day": "04-11",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "案内板と 番号札"
+    },
+    {
+      "no": 2,
+      "title": "申請書を 書く"
+    },
+    {
+      "no": 3,
+      "title": "窓口で 話す"
+    },
+    {
+      "no": 4,
+      "title": "住民票を もらう"
+    }
+  ],
+  "words": [
+    {
+      "word": "区役所",
+      "en": "ward office"
+    },
+    {
+      "word": "番号札",
+      "en": "number ticket"
+    },
+    {
+      "word": "申請書",
+      "en": "application form"
+    },
+    {
+      "word": "転入届",
+      "en": "moving-in notification"
+    },
+    {
+      "word": "在留カード",
+      "en": "residence card"
+    },
+    {
+      "word": "住民票",
+      "en": "certificate of residence"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-annai",
+      "chapter": 1,
+      "title": "案内板と 番号札",
+      "scene": "kuyakusho",
+      "spawn": "door",
+      "words": ["kuyakusho", "madoguchi", "bangofuda", "jusho"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "区役所に 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "日本に 住む 人は、住所を 届け出ます。",
+          "pose": "hello"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "引っこして、まだ 2週間 たって いません。"
+        },
+        {
+          "t": "tip",
+          "id": "kuyakusho"
+        },
+        {
+          "t": "todo-add",
+          "id": "tennyu",
+          "text": "転入届を 出す"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "まず、入口の 案内板を 見ましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "annai"
+        },
+        {
+          "t": "choice",
+          "prompt": "引っこしの 届け出は、何番の 窓口ですか。",
+          "options": [
+            {
+              "text": "4番・5番",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。4番・5番は、保険と 年金です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「引っこし」の 字を さがしましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "6番",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。6番は、税金の 窓口です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「引っこし」の 字を さがしましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "1番〜3番",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "窓口の 前の 機械で、番号札を 取ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "番号札の 機械で 番号札を 取ろう",
+          "target": "hakken",
+          "arrow": true,
+          "hints": ["1番〜3番の 窓口の 前に あります。", "上に「番号札」の 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:hakken"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "take-ticket"
+        },
+        {
+          "t": "focus",
+          "target": "ticket"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "15番です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "画面に 15番が 出たら、呼ばれます。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-shinsei",
+      "chapter": 2,
+      "title": "申請書を 書く",
+      "scene": "kuyakusho",
+      "spawn": "desk",
+      "words": ["shinseisho", "kokuseki", "tennyu-todoke"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "待つ 間に、申請書を 書きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "台の 上の 申請書を クリックしよう",
+          "target": "kisaidai",
+          "arrow": true,
+          "hints": [
+            "左の かべの 前の 台です。",
+            "上に「申請書は ここで 書きます」の 札が あります。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:kisaidai"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kisaidai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "名前は、在留カードと 同じ ローマ字です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "住所は、大きい 所から 書きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "form",
+          "mode": "tennyu"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "自分で 書けましたね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "いすに すわって、番号を 待ちましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "いすに すわって 待とう",
+          "target": "bench",
+          "arrow": true,
+          "hints": ["まん中の 青い いすです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bench"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "bench-seat"
+        },
+        {
+          "t": "fx",
+          "id": "calling"
+        },
+        {
+          "t": "focus",
+          "target": "call-board"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "番号が 少しずつ 進みます。",
+          "pose": "listen"
+        },
+        {
+          "t": "pause",
+          "ms": 2500
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-madoguchi",
+      "chapter": 3,
+      "title": "窓口で 話す",
+      "scene": "kuyakusho",
+      "spawn": "bench-stand",
+      "words": ["zairyu-card", "my-number"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "sfx",
+          "id": "chime"
+        },
+        {
+          "t": "fx",
+          "id": "call-15"
+        },
+        {
+          "t": "focus",
+          "target": "call-board"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "番号札 15番の 方、窓口へ どうぞ。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "15番！ わたしの 番号です。"
+        },
+        {
+          "t": "choice",
+          "prompt": "画面を 見て ください。何番の 窓口へ 行きますか。",
+          "options": [
+            {
+              "text": "1番の 窓口",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。15番の 横の 数字を 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "3番の 窓口",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。3番の 窓口は 13番の 人です。"
+                }
+              ]
+            },
+            {
+              "text": "2番の 窓口",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "2番の 窓口へ 行こう",
+          "target": "madoguchi-2",
+          "arrow": true,
+          "hints": ["窓口の 上に 大きい 数字が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:madoguchi-2"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "clerk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "何を したいか、声で 言いましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "yakusho-ask"
+        },
+        {
+          "t": "fx",
+          "id": "give-card"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "申請書と 在留カードを お預かりします。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、在留カードを 家に わすれました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "それで、もう 一度 来る ことに なりました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "区役所には、在留カードを 持って 行きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "fx",
+          "id": "card-written"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "カードの 裏に、新しい 住所を 書きました。"
+        },
+        {
+          "t": "focus",
+          "target": "card"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カードの 裏を 読みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "card-side"
+        },
+        {
+          "t": "choice",
+          "prompt": "カードの 裏に、何が 書かれましたか。",
+          "options": [
+            {
+              "text": "マイナンバー",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。「住居地」の 所を 読みましょう。"
+                }
+              ]
+            },
+            {
+              "text": "会社の 名前",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。会社の 名前は 書いて いません。"
+                }
+              ]
+            },
+            {
+              "text": "新しい 住所",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "zairyu-card"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "マイナンバーは、あとで 紙で お知らせします。"
+        },
+        {
+          "t": "tip",
+          "id": "my-number"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わかりました。大事に します。"
+        }
+      ]
+    },
+    {
+      "id": "s04-juminhyo",
+      "chapter": 4,
+      "title": "住民票を もらう",
+      "scene": "kuyakusho",
+      "spawn": "w2-stand",
+      "words": ["juminhyo"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "focus",
+          "target": "clerk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会社にも、新しい 住所を 知らせます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会社に、住民票の 写しを 出します。",
+          "pose": "guide"
+        },
+        {
+          "t": "todo-add",
+          "id": "juminhyo",
+          "text": "住民票の 写しを もらう"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "窓口の 人に、声で たのみましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "yakusho-juminhyo"
+        },
+        {
+          "t": "pause",
+          "ms": 1000
+        },
+        {
+          "t": "fx",
+          "id": "juminhyo"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "住民票の 写しです。どうぞ。"
+        },
+        {
+          "t": "focus",
+          "target": "juminhyo"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "住民票を 読みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "juminhyo-side"
+        },
+        {
+          "t": "choice",
+          "prompt": "引っこした 日付は、いつですか。",
+          "options": [
+            {
+              "text": "4月11日",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。4月11日は、今日 届け出た 日付です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「住民となった年月日」を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "3月25日",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。住民票に ない 日付です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「住民となった年月日」を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "4月1日",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "引っこした 日付と 届け出た 日付は、ちがいます。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "juminhyo"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんは、写しを なくしました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "それで、もう 一度 区役所へ 行きました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "もらった 紙は、ファイルに 入れましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "card-back"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ありがとうございました。"
+        },
+        {
+          "t": "todo-done",
+          "id": "tennyu"
+        },
+        {
+          "t": "todo-done",
+          "id": "juminhyo"
+        },
+        {
+          "t": "objective",
+          "text": "区役所を 出よう",
+          "target": "door-out",
+          "arrow": true,
+          "hints": ["入口の ドアを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door-out"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "番号札・申請書・住民票、ぜんぶ できました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "また 引っこしたら、2週間 以内に 来ましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

@@ -1641,6 +1641,86 @@
       "kind": "life"
     },
     {
+      "id": "kuyakusho",
+      "word": "区役所",
+      "icon": "🏛️",
+      "easy": "区の 仕事を する 所です。住所の 届け出も ここで します。",
+      "en": "ward office",
+      "kind": "life"
+    },
+    {
+      "id": "madoguchi",
+      "word": "窓口",
+      "icon": "🪟",
+      "easy": "区役所などで、人と 話して 手続きを する 所です。",
+      "en": "service window / counter",
+      "kind": "life"
+    },
+    {
+      "id": "bangofuda",
+      "word": "番号札",
+      "icon": "🎫",
+      "easy": "順番を 待つ ための、番号が 書いて ある 紙です。",
+      "en": "number ticket (for waiting your turn)",
+      "kind": "life"
+    },
+    {
+      "id": "jusho",
+      "word": "住所",
+      "icon": "🏠",
+      "easy": "住んで いる 所です。",
+      "en": "address",
+      "kind": "life"
+    },
+    {
+      "id": "shinseisho",
+      "word": "申請書",
+      "icon": "📝",
+      "easy": "お願いする ことを 書いて 出す 紙です。",
+      "en": "application form",
+      "kind": "life"
+    },
+    {
+      "id": "kokuseki",
+      "word": "国籍",
+      "icon": "🌏",
+      "easy": "その 人の 国です。",
+      "en": "nationality",
+      "kind": "life"
+    },
+    {
+      "id": "tennyu-todoke",
+      "word": "転入届",
+      "icon": "📮",
+      "easy": "引っこして きた ことを、区役所に 知らせる 紙です。",
+      "en": "moving-in notification",
+      "kind": "life"
+    },
+    {
+      "id": "zairyu-card",
+      "word": "在留カード",
+      "icon": "🪪",
+      "easy": "日本に 長く 住む 外国の 人が 持つ カードです。",
+      "en": "residence card",
+      "kind": "life"
+    },
+    {
+      "id": "my-number",
+      "word": "マイナンバー",
+      "icon": "🔢",
+      "easy": "日本に 住む 人に 1つずつ ある、12けたの 番号です。",
+      "en": "My Number (12-digit personal number)",
+      "kind": "life"
+    },
+    {
+      "id": "juminhyo",
+      "word": "住民票",
+      "icon": "📄",
+      "easy": "どこに 住んで いるかを 区役所が 書いた 紙です。",
+      "en": "certificate of residence (juminhyo)",
+      "kind": "life"
+    },
+    {
       "id": "zeinuki",
       "word": "税抜",
       "icon": "🏷️",

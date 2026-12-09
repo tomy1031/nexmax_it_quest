@@ -46,6 +46,8 @@ export const speakerId = z.enum([
   "boss",
   /** ドラッグストアの 薬剤師さん（名前の 無い 人。薬局の ステージ）。 */
   "pharmacist",
+  /** 区役所の 窓口の 人（名前の 無い 人。区役所の ステージ）。 */
+  "clerk",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -70,6 +72,8 @@ export const sceneId = z.enum([
   "supermarket",
   /** ドラッグストア（休みの日: 薬局。docs/design/08_ランチと飲み会.md §5-1）。 */
   "drugstore",
+  /** 区役所（休みの日: 住所の 届け出。docs/design/08_ランチと飲み会.md §5-2）。 */
+  "kuyakusho",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -107,6 +111,8 @@ export const panelId = z.enum([
   "mail",
   /** 本番の サイトで エラーを 再現する・イシューを 書く・直った ことを 確かめる（content/incidents.json。docs/design/09 §8）。 */
   "incident",
+  /** 区役所の 申請書（自分で 書く。docs/design/08_ランチと飲み会.md §5-2）。 */
+  "form",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 

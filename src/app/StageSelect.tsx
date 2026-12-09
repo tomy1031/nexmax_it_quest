@@ -14,6 +14,7 @@ import nomikai from "@content/stages/nomikai.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
+import yakusho from "@content/stages/yakusho.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -48,6 +49,7 @@ type StageTab =
   | "konbini"
   | "supermarket"
   | "kusuri"
+  | "yakusho"
   | "ame"
   | "shogai"
   | "nippo";
@@ -145,6 +147,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressKusuri?.cleared || progressKusuri?.section);
   const kusuriNew = kusuriOpen && !progressKusuri;
+  // 区役所（住所の 届け出）。薬局と 同じく、ステージ2を クリアすると 開く
+  const progressYakusho = useGame((s) => s.stages.yakusho);
+  const yakushoOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressYakusho?.cleared || progressYakusho?.section);
+  const yakushoNew = yakushoOpen && !progressYakusho;
   // 帰りの 電車（飲み会の あと、夜の 駅）。飲み会（初級）を クリアすると 開く
   // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
   const progressAme = useGame((s) => s.stages.ame);
@@ -342,6 +351,18 @@ export function StageSelect() {
           cleared: Boolean(progressKusuri?.cleared),
           locked: !kusuriOpen,
           isNew: kusuriNew,
+        },
+        {
+          id: "yakusho",
+          words: shopWords("yakusho"),
+          kind: "tall",
+          label: t("select.tabYakusho"),
+          icon: "🏛️",
+          roof: "#2f5d8a",
+          wall: "#f3f0e6",
+          cleared: Boolean(progressYakusho?.cleared),
+          locked: !yakushoOpen,
+          isNew: yakushoNew,
         },
       ],
     },
@@ -896,6 +917,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* 区役所（住所の 届け出。docs/design/08_ランチと飲み会.md §5-2） */}
+            {tab === "yakusho" && (
+              <StageTicketCard
+                stageNo="yakusho"
+                badgeKey="select.yakusho"
+                stageId="yakusho"
+                stage={yakusho}
+                stops={YAKUSHO_STOPS}
+                lockedKey="yakusho.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#dbe6f3_0%,#f6f3ea_55%,#fff1c2_100%)]"
+                badgeBg="bg-[#2f5d8a]"
+                unlocked={yakushoOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/yakusho?from=${section}` : "/stage/yakusho")
+                }
+              />
+            )}
+
             {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
             {tab === "supermarket" && (
               <StageTicketCard
@@ -1053,6 +1094,12 @@ const AME_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "☂️", key: "ame.stop1" },
   { icon: "🚉", key: "ame.stop2" },
   { icon: "📱", key: "ame.stop3" },
+];
+
+const YAKUSHO_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🎫", key: "yakusho.stop1" },
+  { icon: "📝", key: "yakusho.stop2" },
+  { icon: "🪪", key: "yakusho.stop3" },
 ];
 
 const KUSURI_STOPS: readonly { icon: string; key: UiKey }[] = [
