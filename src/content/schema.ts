@@ -74,6 +74,8 @@ export const sceneId = z.enum([
   "drugstore",
   /** 区役所（休みの日: 住所の 届け出。docs/design/08_ランチと飲み会.md §5-2）。 */
   "kuyakusho",
+  /** 銀行（休みの日: 口座を 作る。docs/design/08_ランチと飲み会.md §5-3）。 */
+  "ginko",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -111,12 +113,14 @@ export const panelId = z.enum([
   "mail",
   /** 本番の サイトで エラーを 再現する・イシューを 書く・直った ことを 確かめる（content/incidents.json。docs/design/09 §8）。 */
   "incident",
-  /** 区役所の 申請書（自分で 書く。docs/design/08_ランチと飲み会.md §5-2）。 */
+  /** 自分で 書く 申込書（mode: tennyu = 区役所の 転入届・koza = 銀行の 口座開設。docs/design/08_ランチと飲み会.md §5-2・§5-3）。 */
   "form",
   /** 自分の プルリクエストに 来た レビューの コメントを 読んで、直して、返事を 書く（content/my-pulls.json。docs/design/09 §10）。 */
   "mypull",
   /** 電話の 伝言メモを 書く（content/dengon.json。docs/design/09 §11）。 */
   "dengon",
+  /** 銀行の 暗証番号を 自分で 決める（docs/design/08_ランチと飲み会.md §5-3）。 */
+  "pin",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 

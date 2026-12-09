@@ -729,6 +729,33 @@
       "en": "A copy of your resident record (juminhyo) shows where you live. Companies and banks often ask for one, for example when you join a company or open an account. You can get a copy at the ward office window for a small fee. It shows both the date you moved in and the date you reported it.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "ginko",
+      "title": "銀行で 口座を 作る",
+      "text": "在留カードと 電話番号が 要ります。印鑑か サインも 使います。",
+      "more": "要る 物は 銀行に よって ちがいます。",
+      "en": "To open a bank account, bring your residence card and have a phone number. You sign with a personal seal (inkan) or, at many banks, with your signature. What you need is different at each bank, so check before you go.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ansho",
+      "title": "暗証番号の 決め方",
+      "text": "誕生日・電話番号・1111・1234 などは 使いません。",
+      "more": "銀行の 人も、暗証番号は 聞きません。",
+      "en": "Do not use numbers that others can guess: your birthday, phone number, house number, the same digit four times, or 1234. Banks warn that many stolen cards had a birthday as the PIN. Bank staff will never ask you for your PIN.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "furikomi",
+      "title": "給料は 振込",
+      "text": "会社は、給料を 口座に 振り込みます。会社に 口座番号を 知らせます。",
+      "more": "通帳か キャッシュカードで、入った お金を 見られます。",
+      "en": "Japanese companies usually pay salaries by bank transfer (furikomi). Tell your company your bank name, branch number and account number. You can check the payment in your bankbook or at an ATM with your cash card.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

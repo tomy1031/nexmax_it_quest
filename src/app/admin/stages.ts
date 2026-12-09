@@ -14,6 +14,7 @@ import kusuriJson from "@content/stages/kusuri.json";
 import shogaiJson from "@content/stages/shogai.json";
 import nippoJson from "@content/stages/nippo.json";
 import yakushoJson from "@content/stages/yakusho.json";
+import ginkoJson from "@content/stages/ginko.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import type { StageFile } from "@/content/schema";
@@ -44,6 +45,7 @@ const LIFE = [
   supermarketJson,
   kusuriJson,
   yakushoJson,
+  ginkoJson,
   kaerimichiJson,
   ameJson,
 ];
