@@ -1292,6 +1292,40 @@
       "kind": "life"
     },
     {
+      "id": "kizuku",
+      "word": "気が つく",
+      "forms": ["気が つきます", "気づく", "気づいたら"],
+      "icon": "👀",
+      "easy": "ほかの 人が 困って いる ことを、早く 見つける ことです。",
+      "en": "to notice (and care for others)",
+      "kind": "life"
+    },
+    {
+      "id": "torizara",
+      "word": "取り皿",
+      "icon": "🍽️",
+      "easy": "大きい 皿の 料理を 入れる、自分の 小さい 皿です。",
+      "en": "small plate for your share",
+      "kind": "life"
+    },
+    {
+      "id": "toriwakeru",
+      "word": "取り分ける",
+      "forms": ["取り分けて", "取り分け"],
+      "icon": "🥗",
+      "easy": "大きい 皿の 料理を、みんなの 皿に 分ける ことです。",
+      "en": "to serve out a shared dish into portions",
+      "kind": "life"
+    },
+    {
+      "id": "tablet",
+      "word": "タブレット",
+      "icon": "📱",
+      "easy": "画面を 押して 使う、うすい 機械です。店で 注文に 使います。",
+      "en": "tablet (used for ordering at the table)",
+      "kind": "life"
+    },
+    {
       "id": "toribashi",
       "word": "取りばし",
       "icon": "🥢",

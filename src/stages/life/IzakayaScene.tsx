@@ -361,6 +361,51 @@ function bottleGeo(): THREE.BufferGeometry {
   ]);
 }
 
+/** 大皿の サラダ（白い 大きい はちに レタス・トマト・きゅうり。下の 面が 原点）。 */
+function saladGeo(): THREE.BufferGeometry {
+  const parts = [
+    cyl(0.15, 0.06, "#fffaf0", { pos: [0, 0.03, 0] }, 16),
+    cyl(0.13, 0.012, "#f1ead8", { pos: [0, 0.058, 0] }, 16),
+  ];
+  for (let i = 0; i < 9; i += 1) {
+    const a = i * 2.3;
+    const r = 0.03 + (i % 3) * 0.03;
+    parts.push(
+      lump(
+        0.045,
+        i % 2 === 0 ? "#8fcf6a" : "#a9dc7c",
+        [Math.cos(a) * r, 0.08, Math.sin(a) * r],
+        [1.2, 0.6, 1],
+      ),
+    );
+  }
+  for (const [x, z] of [
+    [0.05, 0.03],
+    [-0.06, 0.05],
+    [0.0, -0.07],
+  ] as const)
+    parts.push(ball(0.022, "#e2442c", [x, 0.105, z]));
+  for (const [x, z] of [
+    [-0.04, -0.03],
+    [0.07, -0.04],
+  ] as const)
+    parts.push(cyl(0.02, 0.008, "#d8f0b0", { pos: [x, 0.11, z] }, 8));
+  return merge(parts);
+}
+/** 取り皿（小さい 白い 皿）。full: サラダが のって いる。 */
+function plateGeo(full: boolean): THREE.BufferGeometry {
+  const parts = [
+    cyl(0.075, 0.012, "#fffaf0", { pos: [0, 0.006, 0] }, 14),
+    cyl(0.06, 0.004, "#efe6d2", { pos: [0, 0.013, 0] }, 14),
+  ];
+  if (full) {
+    parts.push(lump(0.035, "#8fcf6a", [-0.01, 0.03, 0], [1.3, 0.55, 1]));
+    parts.push(lump(0.028, "#a9dc7c", [0.022, 0.034, 0.012], [1.2, 0.5, 1]));
+    parts.push(ball(0.014, "#e2442c", [0.0, 0.045, -0.02]));
+  }
+  return merge(parts);
+}
+
 const KARAAGE_POS: V3 = [TX, TOP_Y, 0.0];
 const YAKITORI_POS: V3 = [TX, TOP_Y, -0.62];
 const EDAMAME_POS: V3 = [TX, TOP_Y, -1.2];
@@ -370,6 +415,64 @@ const BOTTLE_POS: V3 = [TX + 0.1, TOP_Y, 0.4];
 const MY_SIDE = MY_SEAT.pos[0] > TX ? 1 : -1;
 /** 伝票（テーブルの 入口の はし。自分の 席の 側を 向いて 少し 寝かせる）。 */
 const RECEIPT_POS: V3 = [TX + 0.3, TOP_Y, 0.95];
+
+// ── 上級の 空気読み（docs/design/08_ランチと飲み会.md §3-7）──
+/** 大皿の サラダ（自分の 席の 近く。取りばしと びんの 横）。 */
+const SALAD_POS: V3 = [TX - 0.12, TOP_Y, 0.72];
+/** 取り皿（1人 1まい。その 人の 前）。 */
+const plateAt = (s: Seat): V3 => {
+  const side = s.pos[0] > TX ? 1 : -1;
+  return [TX + side * 0.32, TOP_Y, s.pos[2] - side * 0.12];
+};
+/** 空の グラスを 探す 問題で 押せる グラス（自分の グラスは 入れない）。 */
+const GLASS_PICK: Seat["id"][] = ["a2", "a3", "b1", "b2", "b3"];
+/** 空に なる グラス（ヘンディさん）。 */
+const EMPTY_PICK: Seat["id"] = "b2";
+/** 部長と 乾杯する ときの 部長の グラス（下の 面）と、自分の グラスを 出せる 3つの 高さ。 */
+const TOAST_BOSS: V3 = [TX - 0.11, TOP_Y + 0.44, -1.2];
+const TOAST_X = TOAST_BOSS[0];
+const TOAST_Z = TOAST_BOSS[2];
+const TOAST_LEVELS = {
+  high: TOAST_BOSS[1] + 0.17,
+  same: TOAST_BOSS[1],
+  low: TOAST_BOSS[1] - 0.13,
+} as const;
+type ToastLevel = keyof typeof TOAST_LEVELS;
+const TOAST_LEVEL_IDS: ToastLevel[] = ["high", "same", "low"];
+/** 選んだ あと、自分の グラスが 行く 所（部長の グラスの すぐ 横。自分の 席の 側）。 */
+const toastAt = (lv: ToastLevel): V3 => [TOAST_X, TOAST_LEVELS[lv], TOAST_Z + 0.1];
+/** 選ぶ 間の うすい グラスの 場所（横に ならべる。部長の グラスと 高さを くらべやすい）。 */
+const toastPickAt = (lv: ToastLevel): V3 => [
+  TOAST_X,
+  TOAST_LEVELS[lv],
+  TOAST_Z + 0.15 * (TOAST_LEVEL_IDS.indexOf(lv) + 1),
+];
+/** 注文の タブレット（自分の 席の 前。自分の 方を 向いて 少し 寝かせる）。 */
+const TABLET_POS: V3 = [TX + 0.42, TOP_Y, -0.08];
+const TABLET_TILT = -0.38;
+const TABLET_W = 0.4;
+const TABLET_H = 0.28;
+/** 画面の 下の はしの 高さ（台の 上）。 */
+const TABLET_BASE = 0.03;
+/** タブレットの ボタン（左上・右上・左下・右下）。id は 押した 合図の 名前。 */
+const TABLET_ITEMS = [
+  { id: "tablet-beer", key: "nomikai.tablet1", color: "#d9921c" },
+  { id: "tablet-highball", key: "nomikai.tablet2", color: "#b98a2a" },
+  { id: "tablet-ginger", key: "nomikai.tablet3", color: "#c7a23a" },
+  { id: "tablet-oolong", key: "nomikai.tablet4", color: "#8a4a1c" },
+] as const;
+/** タブレットの 画面の 上の 点（u: 横・v: たて。画面の まん中が 0）→ 世界の 座標。 */
+function tabletPoint(u: number, v: number, out = 0): V3 {
+  // 画面の 横（local x）→ 世界の -z。たて（local y）→ 少し おくへ 寝た 上。表（local z）→ 自分の 方（+x）
+  const c = Math.cos(TABLET_TILT);
+  const s = Math.sin(TABLET_TILT);
+  const y = TABLET_H / 2 + v;
+  return [
+    TABLET_POS[0] + y * s + out * c,
+    TABLET_POS[1] + TABLET_BASE + y * c - out * s,
+    TABLET_POS[2] - u,
+  ];
+}
 
 export function IzakayaScene() {
   // 上級は 座敷（場面の 間は 変わらない）
@@ -398,6 +501,18 @@ export function IzakayaScene() {
       table: { pos: [0.9, 2.1, 1.6], look: [TX - 0.2, 0.95, -1.0], fov: 55 },
       // テーブルの 上から、おくの 席（上座）
       "seat-back": { pos: [TX + 0.2, 1.7, 0.6], look: [BX, 0.75, BACK_SEAT.pos[2]], fov: 50 },
+      // 上級の 空気読み（§3-7）: 部長と 乾杯する グラスの 高さ（横から。部長の 顔も 入る）
+      toast: {
+        pos: [TX + 0.95, TOAST_BOSS[1] + 0.16, TOAST_Z + 0.3],
+        look: [TX - 0.2, TOAST_BOSS[1] + 0.08, TOAST_Z + 0.2],
+        fov: 46,
+      },
+      // 上級の 空気読み: 注文の タブレットの アップ（自分の 席の 方から）
+      tablet: {
+        pos: [TABLET_POS[0] + 0.8, TOP_Y + 0.5, TABLET_POS[2]],
+        look: [TABLET_POS[0], TOP_Y + 0.14, TABLET_POS[2]],
+        fov: 44,
+      },
       // 伝票の アップ（上級の 割り勘）
       receipt: {
         pos: [RECEIPT_POS[0] + 0.62, TOP_Y + 0.42, RECEIPT_POS[2]],
@@ -428,6 +543,14 @@ export function IzakayaScene() {
     () => zashiki && usePlay.getState().sectionId !== "a00-zashiki",
   );
   const [tagInHand, setTagInHand] = useState(false);
+  // 上級の 空気読み（§3-7）: 部長と 乾杯（部長の グラスが 上がる・自分の グラスを 出した 高さ）・
+  // 大皿の サラダと 取り皿（none → 部長の 皿 → みんなの 皿）・ヘンディさんの グラスが 空・注文の タブレット
+  const [toastBoss, setToastBoss] = useState(false);
+  const [toastMine, setToastMine] = useState<ToastLevel | null>(null);
+  const [salad, setSalad] = useState(false);
+  const [served, setServed] = useState<"none" | "boss" | "all">("none");
+  const [hendyEmpty, setHendyEmpty] = useState(false);
+  const [tablet, setTablet] = useState<"off" | "on" | "done">("off");
   // もう 1人の 同僚（A2）。自分が すわった あとに 来る
   const [joined, setJoined] = useState(() => done.length > 0);
 
@@ -454,6 +577,30 @@ export function IzakayaScene() {
         setTagInHand(true);
       }
       if (id === "shoes-out") setShoesIn(false);
+      // 部長と 乾杯（グラスの 高さ）。toast-high・toast-same・toast-low で 自分の グラスを その 高さへ
+      if (id === "toast-boss") setToastBoss(true);
+      if (id.startsWith("toast-") && id.slice(6) in TOAST_LEVELS) {
+        setToastMine(id.slice(6) as ToastLevel);
+        if (player.pose?.kind === "sit")
+          player.emote = { kind: "raise", until: performance.now() + 2400 };
+      }
+      if (id === "toast-back") setToastMine(null);
+      if (id === "toast-end") {
+        setToastBoss(false);
+        setToastMine(null);
+      }
+      // 大皿の サラダを 取り分ける
+      if (id === "salad-come") setSalad(true);
+      if (id === "salad-boss") setServed("boss");
+      if (id === "salad-all") setServed("all");
+      // ヘンディさんの グラスが 空 → タブレットで 注文 → 新しい 飲み物が 来る
+      if (id === "hendy-empty") setHendyEmpty(true);
+      if (id === "tablet") setTablet("on");
+      if (id === "tablet-done") setTablet("done");
+      if (id === "hendy-refill") {
+        setHendyEmpty(false);
+        setTablet("off");
+      }
       if (id === "kanpai") {
         setDrinks(true);
         setCheers(true);
@@ -491,6 +638,11 @@ export function IzakayaScene() {
   const choosing = useWaiting("seat-door");
   const showRegister = useWaiting("register");
   const showGeta = useWaiting("getabako");
+  const pickToast = useWaiting("toast-low");
+  const pickSalad = useWaiting("salad");
+  const pickPlate = useWaiting("plate-b3");
+  const pickGlass = useWaiting(`glass-${EMPTY_PICK}`);
+  const pickTablet = useWaiting("tablet-ginger");
 
   const geo = useMemo(() => roomGeometry(zashiki), [zashiki]);
   const lanternGeo = useMemo(
@@ -527,6 +679,9 @@ export function IzakayaScene() {
   const toribashi = useMemo(() => toribashiGeo(), []);
   const emptyGlass = useMemo(() => emptyGlassGeo(), []);
   const beerBottle = useMemo(() => bottleGeo(), []);
+  const saladBowl = useMemo(() => saladGeo(), []);
+  const plateEmpty = useMemo(() => plateGeo(false), []);
+  const plateFull = useMemo(() => plateGeo(true), []);
 
   const sign = label(SIGN_KEY);
   const menu = MENU_KEYS.map(label);
@@ -753,7 +908,7 @@ export function IzakayaScene() {
                 <Chibi
                   config={p.look}
                   motion={
-                    cheers
+                    cheers || (p.boss && toastBoss)
                       ? "sit-raise"
                       : (p.hendy && line?.who === "hendy") || (p.boss && line?.who === "boss")
                         ? "talking"
@@ -790,16 +945,84 @@ export function IzakayaScene() {
           const mine = s.id === "a1";
           const taken = mine || people.some((p) => p.seat.id === s.id && p.show);
           if (!taken) return null;
+          const empty =
+            (s.id === BACK_SEAT.id && bossEmpty) || (s.id === HENDY_SEAT.id && hendyEmpty);
+          // 部長と 乾杯（§3-7）: 部長の グラスと、自分が 選んだ 高さの グラスだけ 上がる
+          const toastTo =
+            s.id === BACK_SEAT.id && toastBoss
+              ? TOAST_BOSS
+              : mine && toastMine
+                ? toastAt(toastMine)
+                : null;
           return (
             <Glass
               key={s.id}
-              geo={mine ? tea : s.id === BACK_SEAT.id && bossEmpty ? emptyGlass : beer}
+              geo={mine ? tea : empty ? emptyGlass : beer}
               from={s.glass}
-              to={s.cheers}
-              up={cheers}
+              to={toastTo ?? s.cheers}
+              up={cheers || toastTo !== null}
             />
           );
         })}
+      {/* 空の グラスを 探す（§3-7）: 自分の ほかの グラスを 押せる（正解は ヘンディさんの 空の グラス） */}
+      {drinks &&
+        GLASS_PICK.map((id) => {
+          const s = seat(id);
+          return (
+            <Interactable
+              key={id}
+              id={`glass-${id}`}
+              marker={[s.glass[0], TOP_Y + 0.3, s.glass[2]]}
+              disabled={!pickGlass}
+            >
+              <mesh position={[s.glass[0], TOP_Y + 0.08, s.glass[2]]}>
+                <boxGeometry args={[0.16, 0.2, 0.16]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+            </Interactable>
+          );
+        })}
+      {/* 部長と 乾杯（§3-7）: 自分の グラスを 出せる 3つの 高さ（うすい グラスと 光る 輪） */}
+      {TOAST_LEVEL_IDS.map((lv) => (
+        <ToastPick key={lv} level={lv} geo={tea} on={pickToast} />
+      ))}
+      {/* 大皿の サラダと 取り皿（§3-7）。サラダを 押すと 取り分ける。取り皿を 押して、だれに 先に 入れるかを 選ぶ */}
+      {salad && (
+        <>
+          <Interactable
+            id="salad"
+            marker={[SALAD_POS[0], TOP_Y + 0.32, SALAD_POS[2]]}
+            disabled={!pickSalad}
+          >
+            <mesh
+              geometry={saladBowl}
+              material={FLAT}
+              position={SALAD_POS}
+              scale={served === "all" ? [1, 0.7, 1] : 1}
+            />
+          </Interactable>
+          {SEATS.map((s) => {
+            const full = served === "all" || (served === "boss" && s.id === BACK_SEAT.id);
+            const at = plateAt(s);
+            return (
+              <Interactable
+                key={s.id}
+                id={`plate-${s.id}`}
+                marker={[at[0], TOP_Y + 0.22, at[2]]}
+                disabled={!pickPlate}
+              >
+                <mesh geometry={full ? plateFull : plateEmpty} material={FLAT} position={at} />
+                <mesh position={[at[0], TOP_Y + 0.04, at[2]]}>
+                  <boxGeometry args={[0.18, 0.08, 0.18]} />
+                  <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+                </mesh>
+              </Interactable>
+            );
+          })}
+        </>
+      )}
+      {/* 注文の タブレット（§3-7）。飲み物の 名前を 押して 注文する（字は 3D の 中に 書く。必ず守るルール10） */}
+      {tablet !== "off" && <OrderTablet done={tablet === "done"} on={pickTablet} />}
 
       {/* 料理（fx: food-come。大皿の から揚げ・えだまめ・やきとり・取りばし） */}
       {food && (
@@ -1365,4 +1588,171 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
     ]),
   ];
   return merge(parts);
+}
+
+/**
+ * 部長と 乾杯する ときに 自分の グラスを 出せる 高さ（§3-7）。押せる 間だけ、うすい 水色の グラスと 光る 印を 出す。
+ * 部長の グラスより 上（high）・同じ（same）・少し 下（low）。
+ */
+function ToastPick({
+  level,
+  geo,
+  on,
+}: {
+  level: ToastLevel;
+  geo: THREE.BufferGeometry;
+  on: boolean;
+}) {
+  const at = toastPickAt(level);
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame((s) => {
+    const m = ref.current;
+    if (!m) return;
+    const mat = m.material as THREE.MeshBasicMaterial;
+    mat.opacity = 0.35 + Math.sin(s.clock.elapsedTime * 4) * 0.12;
+  });
+  return (
+    <Interactable id={`toast-${level}`} marker={[at[0], at[1] + 0.28, at[2]]} disabled={!on}>
+      {on && (
+        <mesh ref={ref} geometry={geo} position={at} raycast={() => null}>
+          <meshBasicMaterial
+            color="#7ff6ff"
+            transparent
+            opacity={0.4}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      )}
+      <mesh position={[at[0], at[1] + 0.075, at[2]]}>
+        <boxGeometry args={[0.12, 0.15, 0.12]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+    </Interactable>
+  );
+}
+
+/** タブレットの ボタン i の まん中と 大きさ（u・v: 画面の まん中から の m）。 */
+function tabletCell(i: number): { u: number; v: number; w: number; h: number } {
+  const top = TABLET_H * 0.25;
+  const bottom = -TABLET_H * 0.46;
+  const rowH = (top - bottom) / 2;
+  const col = i % 2;
+  const row = Math.floor(i / 2);
+  return {
+    u: (col === 0 ? -1 : 1) * (TABLET_W / 4),
+    v: top - rowH * (row + 0.5),
+    w: TABLET_W / 2 - 0.03,
+    h: rowH - 0.025,
+  };
+}
+
+/** タブレットの 置き方（台の 上で 自分の 方を 向き、少し おくへ 寝かせる）。中の 物は 画面の 下の はしが 原点。 */
+function TabletFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <group
+      position={[TABLET_POS[0], TABLET_POS[1] + TABLET_BASE, TABLET_POS[2]]}
+      rotation={[0, Math.PI / 2, 0]}
+    >
+      <group rotation={[TABLET_TILT, 0, 0]}>{children}</group>
+    </group>
+  );
+}
+
+/**
+ * 注文の タブレット（§3-7）。こい 紺の 画面に 白い 字（色の 濃い 背景の 上の 字は 白）。
+ * 飲み物 4つの ボタンを 押せる。done の あとは「注文しました」を 出す。
+ */
+function OrderTablet({ done, on }: { done: boolean; on: boolean }) {
+  const names = TABLET_ITEMS.map((it) => label(it.key));
+  const title = label("nomikai.tabletTitle");
+  const doneText = label("nomikai.tabletDone");
+  return (
+    <>
+      {/* 台 */}
+      <mesh
+        position={[TABLET_POS[0] - 0.04, TABLET_POS[1] + 0.015, TABLET_POS[2]]}
+        material={FLAT}
+        raycast={() => null}
+      >
+        <boxGeometry args={[0.12, 0.03, 0.16]} />
+      </mesh>
+      <TabletFrame>
+        {/* わく（黒い ふち） */}
+        <mesh position={[0, TABLET_H / 2, -0.008]} raycast={() => null}>
+          <boxGeometry args={[TABLET_W + 0.03, TABLET_H + 0.03, 0.014]} />
+          <meshStandardMaterial color="#2a2d33" />
+        </mesh>
+        <CanvasPanel
+          width={TABLET_W}
+          height={TABLET_H}
+          ppm={1400}
+          position={[0, TABLET_H / 2, 0.001]}
+          emissive
+          fontText={[title, doneText, ...names].join("")}
+          deps={[done, ...names]}
+          draw={(ctx, w, h) => drawTablet(ctx, w, h, title, names, done ? doneText : "")}
+        />
+      </TabletFrame>
+      {TABLET_ITEMS.map((it, i) => {
+        const c = tabletCell(i);
+        return (
+          <Interactable
+            key={it.id}
+            id={it.id}
+            // 印は 画面の 外（左の 列は 左・右の 列は 右）に 出す（字に かからない）
+            marker={tabletPoint(Math.sign(c.u) * (TABLET_W / 2 + 0.1), c.v, 0.03)}
+            disabled={!on}
+          >
+            <TabletFrame>
+              <mesh position={[c.u, TABLET_H / 2 + c.v, 0.01]}>
+                <planeGeometry args={[c.w, c.h]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+            </TabletFrame>
+          </Interactable>
+        );
+      })}
+    </>
+  );
+}
+
+/** タブレットの 画面（上に 題、2×2 の 飲み物の ボタン。done が あれば「注文しました」を 重ねる）。 */
+function drawTablet(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  title: string,
+  names: string[],
+  done: string,
+): void {
+  const px = (u: number) => ((u + TABLET_W / 2) / TABLET_W) * w;
+  const py = (v: number) => ((TABLET_H / 2 - v) / TABLET_H) * h;
+  ctx.fillStyle = "#1c2640";
+  ctx.fillRect(0, 0, w, h);
+  // 上の 帯（店の のれんの 色）と 題
+  ctx.fillStyle = "#8a2f22";
+  ctx.fillRect(0, 0, w, h * 0.2);
+  if (title)
+    drawRuby(ctx, title, w / 2, h * 0.16, { size: h * 0.1, color: "#ffffff", align: "center" });
+  names.forEach((name, i) => {
+    const c = tabletCell(i);
+    const x = px(c.u - c.w / 2);
+    const y = py(c.v + c.h / 2);
+    const cw = (c.w / TABLET_W) * w;
+    const ch = (c.h / TABLET_H) * h;
+    ctx.fillStyle = "#2f4170";
+    ctx.fillRect(x, y, cw, ch);
+    // 上の 細い 帯（飲み物の 色）
+    ctx.fillStyle = TABLET_ITEMS[i]!.color;
+    ctx.fillRect(x, y, cw, ch * 0.12);
+    if (!name) return;
+    const size = Math.min(ch * 0.3, (cw * 0.88) / [...name].length);
+    drawRuby(ctx, name, x + cw / 2, y + ch * 0.76, { size, color: "#ffffff", align: "center" });
+  });
+  if (done) {
+    ctx.fillStyle = "rgba(20, 90, 60, 0.94)";
+    ctx.fillRect(w * 0.08, h * 0.34, w * 0.84, h * 0.4);
+    drawRuby(ctx, done, w / 2, h * 0.62, { size: h * 0.13, color: "#ffffff", align: "center" });
+  }
 }
