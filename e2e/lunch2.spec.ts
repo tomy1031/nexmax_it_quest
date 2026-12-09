@@ -330,7 +330,17 @@ async function checkTownGrows(page: Page) {
   // E1: 全部の 建物を クリアすると 夜に なる（全部の 窓に 明かり）
   await page.evaluate(() => {
     const g = JSON.parse(localStorage.getItem("nexmax-it-quest:game")!);
-    for (const id of ["stage1", "stage2", "stage3", "lunch", "nomikai", "lunch2", "konbini"])
+    for (const id of [
+      "stage1",
+      "stage2",
+      "stage3",
+      "lunch",
+      "nomikai",
+      "lunch2",
+      "konbini",
+      "supermarket",
+      "kaerimichi",
+    ])
       g.state.stages[id] = { cleared: true, clearedAt: "2027-04-01T09:00:00.000Z" };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
