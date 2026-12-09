@@ -207,6 +207,15 @@
       "en": "Osaka Metro does not hand out paper delay certificates at stations. They are posted on its website instead. Paper certificates ended in December 2021. Each certificate covers a time band, such as 7:00 to 9:00.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "bangofuda",
+      "title": "なぜ 番号札を 取りますか？",
+      "text": "来た 順番に 呼ぶ ためです。画面に 自分の 番号が 出たら、窓口へ 行きます。",
+      "more": "英語などの 言葉で 番号札を 出せる 区役所も あります。",
+      "en": "Ward offices call people in the order they arrived. Take a number ticket and wait; when your number appears on the screen, go to the window shown next to it. Some ward offices have ticket machines that also work in English and other languages.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

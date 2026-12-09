@@ -639,6 +639,42 @@
       "en": "Before you step up into a tatami room (zashiki), take off your shoes and put them in the shoe cupboard (getabako). Keep the numbered wooden tag until you leave: it is the key. Slippers are for going to the toilet; do not wear them on the tatami.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "kuyakusho",
+      "title": "引っこしたら、区役所へ",
+      "text": "新しい 家に 住んだら、2週間 以内に 区役所で 住所を 届け出ます。",
+      "more": "外国から 来た 人は、在留カードを 持って 行きます。お金は かかりません。",
+      "en": "When you move into a new home, report your address at the ward office within 14 days. If you came from abroad, bring your residence card. There is no fee. Filing the moving-in notification with your card also counts as reporting your new address to immigration.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "zairyu-card",
+      "title": "在留カードの 裏",
+      "text": "住所が 変わると、カードの 裏に 新しい 住所が 書かれます。",
+      "more": "在留カードは、いつも 持って いる 決まりです。",
+      "en": "When your address changes, the new address and the date are written in the address column on the back of your residence card. People aged 16 and over must always carry their residence card.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "my-number",
+      "title": "マイナンバー",
+      "text": "日本に 住む 人に 1つずつ つく、12けたの 番号です。",
+      "more": "はじめて 住民登録を すると、紙で 知らせが 来ます。大事に しまいましょう。",
+      "en": "My Number is a 12-digit number given to each resident of Japan, including foreign residents. When you register as a resident for the first time, you get a paper notice with your number. It is used for tax and social security, so keep it safe.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "juminhyo",
+      "title": "住民票の 写し",
+      "text": "どこに 住んで いるかを 区役所が 書いた 紙です。会社や 銀行で 使います。",
+      "more": "区役所の 窓口で たのむと、もらえます。お金が かかります。",
+      "en": "A copy of your resident record (juminhyo) shows where you live. Companies and banks often ask for one, for example when you join a company or open an account. You can get a copy at the ward office window for a small fee. It shows both the date you moved in and the date you reported it.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

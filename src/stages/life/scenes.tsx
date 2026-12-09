@@ -5,6 +5,7 @@ import { RestaurantScene } from "@/stages/life/RestaurantScene";
 import { SampleShopScene } from "@/stages/life/SampleShopScene";
 import { SupermarketScene } from "@/stages/life/SupermarketScene";
 import { DrugstoreScene } from "@/stages/life/DrugstoreScene";
+import { KuyakushoScene } from "@/stages/life/KuyakushoScene";
 
 /** 台本の scene の名前 → 3D の場面（生活の ステージ）。 */
 export function LifeScene({ id }: { id: SceneId }) {
@@ -21,6 +22,8 @@ export function LifeScene({ id }: { id: SceneId }) {
       return <SupermarketScene />;
     case "drugstore":
       return <DrugstoreScene />;
+    case "kuyakusho":
+      return <KuyakushoScene />;
     default:
       return null;
   }
