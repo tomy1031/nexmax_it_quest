@@ -42,6 +42,7 @@ tomy さんの指示（2026-12-09）:「各シーンのスクリーンショッ�
 | ステージ選択（広場・ロック・クリア・場面を選ぶ）（つづき） | [stage-select-2.md](stage-select-2.md) |
 | 章のおわりの報告・先生の画面 | [report-teacher.md](report-teacher.md) |
 | ランチ2・食品サンプルの店（場面のはじめ・歩く・クリック） | [lunch2-a.md](lunch2-a.md) |
+| ランチ（問題・書く・話す・報告） | [lunch-b.md](lunch-b.md) |
 
 のこりの場面は、写真の取り寄せと Codex の答えが届きしだい足す。
 
