@@ -4,45 +4,75 @@ import * as THREE from "three";
 import { useSettings, type AvatarConfig } from "@/lib/store";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
+import type { Season } from "@/lib/season";
+import { HubTown } from "@/three/HubTown";
 import { NexmaxModel } from "@/three/Nexmax";
+import type { TownRow } from "@/three/town-layout";
 
 /**
  * ステージ選択の背景になる「バーチャル大阪プラザ（VR出発広場）」。
  * ダイブで光のポータルを抜けた先に広がる、春空と桜とVRテレポートパッドの広場。
  * 自分のアバターとネクマックスが並んで出迎え、クリックやボタンホバーで元気に反応する。
  */
-export function StageHubScene({
+export function StageHubScene<Id extends string | number>({
   avatar,
   motion,
   expression,
   onAvatarClick,
+  town,
 }: {
   avatar: AvatarConfig;
   motion: ChibiMotion;
   expression: Expression;
   onAvatarClick: () => void;
+  /** うしろの 小さい 町（建物を 押すと ステージの カードが 開く。src/three/HubTown.tsx）。 */
+  town?: {
+    rows: readonly TownRow<Id>[];
+    selected: Id;
+    onSelect: (id: Id) => void;
+    night: boolean;
+    season: Season;
+  };
 }) {
   const low = useSettings((s) => s.quality) === "low";
+  const night = Boolean(town?.night);
 
   return (
     <Canvas
-      camera={{ position: [0.4, 2.15, 5.6], fov: 38, near: 0.1, far: 120 }}
+      camera={{ position: [0.4, 2.75, 6.2], fov: 38, near: 0.1, far: 120 }}
       dpr={low ? 1 : [1, 1.5]}
       gl={{ antialias: !low }}
     >
-      <color attach="background" args={["#bfe8ff"]} />
-      <fog attach="fog" args={["#d8f1ff", 14, 38]} />
-      <ambientLight intensity={1.05} color="#fffaf2" />
-      <hemisphereLight args={["#eef9ff", "#d4ebd0", 0.72]} />
-      <directionalLight position={[5, 9, 6]} intensity={0.95} color="#fff7e6" />
+      {/* 全部 クリアで 夜（07 の E1。アバターが 見える ように 明るさは 少しだけ 下げる） */}
+      <color attach="background" args={[night ? "#24305e" : "#bfe8ff"]} />
+      <fog attach="fog" args={[night ? "#2c3a6c" : "#d8f1ff", 16, 42]} />
+      <ambientLight intensity={night ? 0.7 : 1.05} color={night ? "#c9d4ff" : "#fffaf2"} />
+      <hemisphereLight
+        args={[night ? "#8fa2e0" : "#eef9ff", night ? "#3a4a6a" : "#d4ebd0", 0.72]}
+      />
+      <directionalLight
+        position={[5, 9, 6]}
+        intensity={night ? 0.5 : 0.95}
+        color={night ? "#dfe6ff" : "#fff7e6"}
+      />
 
       <HubCamera />
       <PlazaGround />
       <PortalArch />
-      <SakuraTrees />
-      <PastelSkyline />
-      <FloatingClouds />
+      <SakuraTrees season={town?.season ?? "spring"} />
+      {night ? <NightSky /> : <PastelSkyline />}
+      {!night && <FloatingClouds />}
       {!low && <PlazaPetals />}
+      {town && (
+        <HubTown
+          rows={town.rows}
+          selected={town.selected}
+          onSelect={town.onSelect}
+          night={night}
+          season={town.season}
+          low={low}
+        />
+      )}
 
       {/* プレイヤーのアバター（左側プラザのVRパッドの上） */}
       <group
@@ -70,12 +100,16 @@ export function StageHubScene({
   );
 }
 
+/**
+ * カメラ（ゆっくり ゆれる）。うしろの 町の 2つの 通りが 重ならない くらいに 少しだけ 上から 見る
+ * （見下ろしすぎない。アバターと ネクマックスは 前と 同じ あたりに 見える）。
+ */
 function HubCamera() {
   useFrame((state) => {
     const t = state.clock.elapsedTime;
-    state.camera.position.x = 0.48 + Math.sin(t * 0.35) * 0.1;
-    state.camera.position.y = 2.02 + Math.sin(t * 0.5) * 0.05;
-    state.camera.lookAt(-0.08, 1.08, -0.45);
+    state.camera.position.x = 0.4 + Math.sin(t * 0.35) * 0.08;
+    state.camera.position.y = 2.75 + Math.sin(t * 0.5) * 0.04;
+    state.camera.lookAt(-0.4, 1.2, -1.5);
   });
   return null;
 }
@@ -173,7 +207,7 @@ function PortalArch() {
   });
 
   return (
-    <group position={[-0.85, 0.04, -3.5]}>
+    <group position={[-12.4, 1.59, -12.6]} rotation={[0, 0.55, 0]} scale={0.7}>
       {/* 外側の光の輪 */}
       <mesh position={[0, 1.62, 0]}>
         <torusGeometry args={[1.76, 0.1, 14, 64]} />
@@ -202,16 +236,25 @@ function PortalArch() {
   );
 }
 
-/** どう森ふうの まるくてかわいい 桜の木々。 */
-function SakuraTrees() {
+/**
+ * どう森ふうの まるくてかわいい 木（広場の 両はし。うしろの 町を かくさない 所に 置く）。
+ * 色は 季節（春 桜・夏 緑・秋 イチョウ・冬 雪の 白）。
+ */
+const PLAZA_TREE: Record<Season, [string, string, string]> = {
+  spring: ["#ffc2dc", "#ffb6d5", "#ffd9ea"],
+  summer: ["#7fcf7a", "#6cc36f", "#96dc8a"],
+  autumn: ["#f6c445", "#f0a93a", "#f8d572"],
+  winter: ["#f4f7fb", "#e6edf5", "#ffffff"],
+};
+
+function SakuraTrees({ season }: { season: Season }) {
   const spots: [number, number, number, number][] = [
-    [-4.8, 0, -2.2, 1.15],
-    [-3.7, 0, -4.8, 1.0],
-    [2.6, 0, -4.4, 1.1],
-    [4.4, 0, -1.8, 0.95],
-    [-6.5, 0, -5.8, 1.25],
-    [5.8, 0, -5.4, 1.15],
+    [-8.4, 0, -2.6, 1.05],
+    [3.8, 0, -2.0, 0.95],
+    [5.6, 0, -6.4, 1.15],
+    [-11.6, 0, -7.4, 1.2],
   ];
+  const [a, b, c] = PLAZA_TREE[season];
   return (
     <group>
       {spots.map(([x, y, z, s], i) => (
@@ -222,18 +265,46 @@ function SakuraTrees() {
           </mesh>
           <mesh position={[0, 2.25, 0]}>
             <sphereGeometry args={[1.05, 14, 12]} />
-            <meshStandardMaterial color={i % 2 === 0 ? "#ffc2dc" : "#ffd2e6"} roughness={0.9} />
+            <meshStandardMaterial color={a} roughness={0.9} />
           </mesh>
           <mesh position={[-0.65, 1.9, 0.25]}>
             <sphereGeometry args={[0.68, 12, 10]} />
-            <meshStandardMaterial color="#ffb6d5" roughness={0.9} />
+            <meshStandardMaterial color={b} roughness={0.9} />
           </mesh>
           <mesh position={[0.65, 1.95, -0.15]}>
             <sphereGeometry args={[0.72, 12, 10]} />
-            <meshStandardMaterial color="#ffd9ea" roughness={0.9} />
+            <meshStandardMaterial color={c} roughness={0.9} />
           </mesh>
         </group>
       ))}
+    </group>
+  );
+}
+
+/** 夜の 空（全部 クリアの ごほうび）: 月と 星。 */
+const STARS = (() => {
+  const arr = new Float32Array(70 * 3);
+  for (let i = 0; i < 70; i += 1) {
+    arr[i * 3] = ((i * 7.31) % 36) - 18;
+    arr[i * 3 + 1] = 4.2 + ((i * 3.17) % 6);
+    arr[i * 3 + 2] = -16 - ((i * 1.93) % 4);
+  }
+  return arr;
+})();
+
+function NightSky() {
+  return (
+    <group>
+      <mesh position={[-2, 5.2, -18]}>
+        <sphereGeometry args={[0.85, 20, 16]} />
+        <meshBasicMaterial color="#fff3b8" toneMapped={false} fog={false} />
+      </mesh>
+      <points>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[STARS, 3]} />
+        </bufferGeometry>
+        <pointsMaterial color="#fff6c8" size={0.13} toneMapped={false} fog={false} />
+      </points>
     </group>
   );
 }
