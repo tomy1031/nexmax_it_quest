@@ -1,6 +1,7 @@
+import { useEffect, useRef } from "react";
 import type { Season } from "@/lib/season";
 import { t } from "@/lib/t";
-import type { TownRow } from "@/three/town-layout";
+import { areaProgress, type AreaTheme, type TownArea } from "@/three/town-layout";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -9,30 +10,39 @@ const BASE = import.meta.env.BASE_URL;
 const NEXMAX_POSES = ["hello.webp", "cheer.webp", "guide.webp"] as const;
 
 /**
- * ステージ選択の「町の 一覧」（右上。docs/design/00_全体設計.md §2.1）。
- * ステージは うしろの 3D の 町（src/three/HubTown.tsx）の 建物を 押して 選ぶ。
- * この 一覧は、3D の 町が 見えにくい 人の ための 小さい 札の 列で、押すと 3D の 建物と 同じ 動き（カードが 開く）。
- * 町の 様子（クリア ✓・かぎ・上級の 🔥・クリアした 店の ネクマックス・夜・季節）は、3D の 町と 同じ データから 出す。
+ * ステージ選択の 縦型「ステージ 一覧（順番）」（docs/design/10_ステージ選択と今後のステージ.md）。
+ * 右の ステージカードの となりに 置き、全エリアの ステージを 順番に すっきり 見渡せる。
+ * コンテンツが 30・50 ステージに 増えても 縦スクロールで 破綻せず、押すと 3D の エリアと カードが 同時に 切り替わる。
  */
 export function TownMap<Id extends string | number>({
-  rows,
+  areas,
+  activeArea,
   selected,
   onSelect,
+  onSelectArea,
   night,
   season,
 }: {
-  rows: readonly TownRow<Id>[];
+  areas: readonly TownArea<Id>[];
+  activeArea: AreaTheme;
   selected: Id;
   onSelect: (id: Id) => void;
+  onSelectArea: (area: AreaTheme) => void;
   /** 全部の 建物を クリアした（3D の 町も 夜）。 */
   night: boolean;
   season: Season;
 }) {
+  const areaRefs = useRef<Partial<Record<AreaTheme, HTMLDivElement | null>>>({});
+  useEffect(() => {
+    const el = areaRefs.current[activeArea];
+    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [activeArea]);
+
   let poseIdx = 0;
   return (
-    <div
-      className={`relative flex flex-col gap-1 rounded-[20px] border-2 px-2 py-1.5 shadow transition-colors duration-700 ${
-        night ? "border-[#3d4a7a] bg-[#2a3768]/95" : "border-[#e6d3b3] bg-[#fffaf0]/90"
+    <aside
+      className={`glass-rainbow flex max-h-[470px] w-full flex-col overflow-hidden rounded-[26px] transition-colors duration-700 lg:w-[206px] lg:shrink-0 ${
+        night ? "border-[#5a6cb0] bg-[#243160]/95 text-white" : ""
       }`}
       role="tablist"
       aria-label={t("select.townMap")}
@@ -40,81 +50,145 @@ export function TownMap<Id extends string | number>({
       data-night={night}
       data-season={season}
     >
-      <div className="flex items-center justify-between gap-2 px-1">
-        <span className={`text-xs font-extrabold ${night ? "text-white" : "text-cocoa"}`}>
-          <RubyText text={t("town.hint")} />
-        </span>
+      {/* ヘッダー */}
+      <div
+        className={`flex items-center justify-between gap-1.5 border-b px-3 py-2 ${
+          night ? "border-[#3f4f8a] bg-[#1c2750]/80" : "border-[#ecdcc2] bg-[#fff5e2]/85"
+        }`}
+      >
+        <div className="flex flex-col leading-tight">
+          <span className={`text-sm font-extrabold ${night ? "text-white" : "text-ink"}`}>
+            <RubyText text={t("select.stageList")} />
+          </span>
+          <span className={`text-[11px] font-bold ${night ? "text-[#cdd8ff]" : "text-cocoa"}`}>
+            （<RubyText text={t("select.stageListSub")} />）
+          </span>
+        </div>
         {night && (
-          <span aria-hidden className="text-sm leading-none" data-testid="town-night">
+          <span aria-hidden className="text-base leading-none" data-testid="town-night">
             🌙
           </span>
         )}
       </div>
-      {rows.map((row) => (
-        <div key={row.labelKey} className="flex flex-wrap items-center gap-1">
-          <span className="grid min-w-10 place-items-center rounded-full bg-[#5a4636] px-1.5 py-0.5 text-xs font-extrabold text-white">
-            <RubyText text={t(row.labelKey)} />
-          </span>
-          {row.spots.map((s) => {
-            const on = selected === s.id;
-            const pose = s.cleared ? NEXMAX_POSES[poseIdx++ % NEXMAX_POSES.length] : null;
-            return (
+
+      {/* エリア別の 縦型タイムライン一覧（スクロール対応） */}
+      <div className="pretty-scroll flex flex-1 flex-col gap-2 overflow-y-auto px-2 py-2">
+        {areas.map((area) => {
+          const isCurrentArea = area.id === activeArea;
+          const prog = areaProgress(area);
+          return (
+            <div
+              key={area.id}
+              ref={(el) => {
+                areaRefs.current[area.id] = el;
+              }}
+              className="flex flex-col gap-1"
+            >
               <button
-                key={s.id}
                 type="button"
-                role="tab"
-                aria-selected={on}
-                className={`relative flex items-center gap-0.5 rounded-full border-2 py-0.5 pr-2 pl-1 text-xs leading-tight font-extrabold whitespace-nowrap text-white shadow-sm transition hover:-translate-y-0.5 ${
-                  on ? "border-[#7cf2c0] bg-[#1f7a55]" : "border-transparent bg-[#5a4636]"
-                } ${s.locked ? "opacity-60" : ""}`}
-                onClick={() => onSelect(s.id)}
-                data-testid={`stage-tab-${s.id}`}
-                data-cleared={s.cleared}
+                onClick={() => onSelectArea(area.id)}
+                className={`flex items-center justify-between gap-1 rounded-xl px-2 py-1 text-left text-[11px] font-extrabold transition ${
+                  isCurrentArea
+                    ? "bg-[#235d6e] text-white shadow-xs"
+                    : night
+                      ? "bg-[#32427c] text-white hover:bg-[#3d4f92]"
+                      : "text-ink bg-[#f3e7d1] hover:bg-[#ead9bc]"
+                }`}
               >
-                <span aria-hidden className="text-sm leading-none">
-                  {s.locked ? "🔒" : s.icon}
+                <span className="flex items-center gap-1 truncate">
+                  <img src={`${BASE}${area.iconImg}`} alt="" className="h-4 w-4 shrink-0" />
+                  <RubyText text={t(area.badgeKey)} />
                 </span>
-                <RubyText text={s.label} />
-                {s.cleared && (
-                  <span aria-hidden className="text-[#ffe27a]">
-                    ✓
-                  </span>
-                )}
-                {/* クリアした 店の ネクマックス */}
-                {pose && (
-                  <img
-                    src={`${BASE}img/nexmax/${pose}`}
-                    alt=""
-                    aria-hidden
-                    className="pointer-events-none -my-1 h-5 w-5"
-                    data-testid={`town-nexmax-${s.id}`}
-                  />
-                )}
-                {/* 上級の ある 店の 印（上級を クリアすると ✓） */}
-                {s.adv && (
-                  <span
-                    className={`ml-0.5 flex items-center rounded-full px-1 leading-4 ${s.adv.cleared ? "bg-[#1f9b6c]" : "bg-[#c2410c]"}`}
-                    aria-label={t("select.townAdv")}
-                    data-testid={`town-adv-${s.id}`}
-                    data-cleared={s.adv.cleared}
-                  >
-                    <span aria-hidden>🔥</span>
-                    {s.adv.cleared && <span aria-hidden>✓</span>}
-                  </span>
-                )}
-                {s.isNew && (
-                  <span
-                    aria-hidden
-                    className="absolute -top-1 -right-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-[#e25868] text-[9px] text-white"
-                  >
-                    ✦
-                  </span>
-                )}
+                <span className="shrink-0 opacity-90">
+                  {prog.done}/{prog.total}
+                </span>
               </button>
-            );
-          })}
-        </div>
-      ))}
-    </div>
+
+              <div className="flex flex-col gap-1 pl-0.5">
+                {area.spots.map((s) => {
+                  const on = selected === s.id;
+                  const pose = s.cleared ? NEXMAX_POSES[poseIdx++ % NEXMAX_POSES.length] : null;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      className={`relative flex w-full items-center gap-1.5 rounded-2xl border-2 px-2 py-1.5 text-left text-xs leading-tight font-extrabold transition-transform ${
+                        on
+                          ? "border-[#7cf2c0] bg-[linear-gradient(180deg,#2bb980,#1d8e61)] text-white shadow-sm"
+                          : night
+                            ? "border-[#3c4d87] bg-[#2f3e75] text-white hover:bg-[#3a4b88]"
+                            : s.locked
+                              ? "text-cocoa/85 border-[#e8dcc7] bg-[#f7f1e5] hover:bg-[#efe6d6]"
+                              : "text-ink border-[#e7d6b8] bg-[#fffdf8] hover:-translate-y-0.5 hover:border-[#7cd6b0]"
+                      }`}
+                      onClick={() => onSelect(s.id)}
+                      data-testid={`stage-tab-${s.id}`}
+                      data-cleared={s.cleared}
+                    >
+                      {/* 状態まるバッジ（✓ / ▶ / 🔒 / 番号） */}
+                      <span
+                        aria-hidden
+                        className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-black ${
+                          s.cleared
+                            ? "bg-[#22b073] text-white"
+                            : on
+                              ? "bg-white text-[#1d8e61]"
+                              : s.locked
+                                ? "bg-[#cbbba3] text-white"
+                                : "bg-[#5c463a] text-white"
+                        }`}
+                      >
+                        {s.cleared ? "✓" : on ? "▶" : s.locked ? "🔒" : (s.order ?? s.icon)}
+                      </span>
+
+                      <span className="min-w-0 flex-1 truncate">
+                        <RubyText text={s.label} />
+                      </span>
+
+                      {/* クリアした 店の ネクマックス */}
+                      {pose && (
+                        <img
+                          src={`${BASE}img/nexmax/${pose}`}
+                          alt=""
+                          aria-hidden
+                          className="pointer-events-none -my-1 h-5 w-5 shrink-0"
+                          data-testid={`town-nexmax-${s.id}`}
+                        />
+                      )}
+
+                      {/* 上級の ある 店の 印（上級を クリアすると ✓） */}
+                      {s.adv && (
+                        <span
+                          className={`flex shrink-0 items-center rounded-full px-1 py-0.5 text-[10px] leading-none text-white ${
+                            s.adv.cleared ? "bg-[#1f9b6c]" : "bg-[#c2410c]"
+                          }`}
+                          aria-label={t("select.townAdv")}
+                          data-testid={`town-adv-${s.id}`}
+                          data-cleared={s.adv.cleared}
+                        >
+                          <span aria-hidden>🔥</span>
+                          {s.adv.cleared && <span aria-hidden>✓</span>}
+                        </span>
+                      )}
+
+                      {s.isNew && (
+                        <span
+                          aria-hidden
+                          className="absolute -top-1 -right-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-[#e25868] text-[9px] text-white"
+                        >
+                          ✦
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </aside>
   );
 }

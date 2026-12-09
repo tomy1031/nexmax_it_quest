@@ -140,12 +140,12 @@ function ObjectiveBar() {
   const hint = objective.hints[0];
   return (
     <div
-      className={`glass pop text-ink flex max-w-[min(70vw,560px)] flex-wrap items-center gap-3 rounded-[22px] px-4 py-2.5 ${hint ? "pointer-events-auto cursor-pointer" : ""}`}
+      className={`glass-rainbow pop text-ink flex max-w-[min(70vw,560px)] flex-wrap items-center gap-3 rounded-[24px] px-4 py-2.5 ${hint ? "pointer-events-auto cursor-pointer" : ""}`}
       data-testid="objective"
       // 押すと ヒントを1つ出す（Codex の UI の相談 3）
       onClick={() => hint && setHintFor(hintOpen ? null : objective)}
     >
-      <span className="shrink-0 rounded-full bg-[#1f9b6c] px-3 py-0.5 text-xs font-extrabold text-white shadow-xs">
+      <span className="shrink-0 rounded-full bg-[linear-gradient(180deg,#30c286,#1c9565)] px-3 py-0.5 text-xs font-extrabold text-white shadow-xs">
         <RubyText text={t("hud.objective")} />
       </span>
       {objective.lines.map((id) => (
@@ -186,10 +186,10 @@ function TodoList() {
   const doneCount = todos.filter((x) => x.done).length;
   return (
     <div
-      className="glass text-ink pointer-events-auto w-[min(60vw,310px)] rounded-[22px] px-3.5 py-2.5"
+      className="glass text-ink pointer-events-auto w-[min(60vw,310px)] overflow-hidden rounded-[24px] border-[#b7dff7]"
       data-testid="todo-list"
     >
-      <div className="mb-1.5 flex items-center justify-between gap-2">
+      <div className="mb-1.5 flex items-center justify-between gap-2 bg-[linear-gradient(90deg,#e4f4ff,#eefbf3)] px-3.5 py-2">
         <span className="flex items-center gap-1.5 text-sm font-extrabold">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#1f9b6c]" aria-hidden />
           <RubyText text={t("hud.todo")} />
@@ -208,7 +208,7 @@ function TodoList() {
           </button>
         )}
       </div>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-1.5 px-3.5 pb-3">
         {shown.map((x) => (
           <li
             key={x.id}

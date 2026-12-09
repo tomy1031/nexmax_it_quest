@@ -71,7 +71,7 @@ export function Dialogue() {
       <div
         role="group"
         onClick={() => dialogueNext()}
-        className={`pop glass text-ink flex w-full max-w-4xl cursor-pointer items-end gap-4 rounded-[28px] p-4 text-left sm:p-5 ${earlier ? "border-2 border-dashed border-[#e0a020]" : announce ? "border-[#e0b248]" : ""}`}
+        className={`pop text-ink flex w-full max-w-4xl cursor-pointer items-end gap-4 rounded-[30px] p-4 text-left sm:p-5 ${earlier ? "glass border-2 border-dashed border-[#e0a020]" : announce ? "glass border-[#e0b248]" : "glass-rainbow"}`}
         data-testid="dialogue"
         key={text}
       >
@@ -85,7 +85,7 @@ export function Dialogue() {
         <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
           <span className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center rounded-full px-3 py-0.5 text-sm font-extrabold text-white shadow-xs ${speakerBadgeColor(line.who)}`}
+              className={`inline-flex items-center rounded-full border border-white/60 px-3.5 py-0.5 text-sm font-extrabold text-white shadow-xs ${speakerBadgeColor(line.who)}`}
             >
               <RubyText text={speakerName(line.who, nickname)} />
             </span>
@@ -134,7 +134,7 @@ export function Dialogue() {
           {/* つぎへ（大きめ。枠の どこを押しても 進む） */}
           <button
             type="button"
-            className="flex min-h-11 min-w-28 items-center justify-center gap-1 rounded-2xl border-2 border-[#18825a] bg-[linear-gradient(180deg,#32bd86,#1f9b6c)] px-4 py-2 text-base font-extrabold text-white shadow-[0_3px_0_#136848]"
+            className="btn btn-primary min-h-11 min-w-28 px-4 py-2 text-base"
             data-testid="dialogue-next"
           >
             <RubyText text={t("hud.next")} /> ▶

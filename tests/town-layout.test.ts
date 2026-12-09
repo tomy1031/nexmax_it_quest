@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { wordById } from "@/lib/words";
 import { shopWordCount, shopWordIds } from "@/lib/word-places";
-import { isTownNight, layoutStreet, SLOT, TOWN_STREETS, type TownRow } from "@/three/town-layout";
+import {
+  areaProgress,
+  isAreasNight,
+  isTownNight,
+  layoutAreaPath,
+  layoutStreet,
+  SLOT,
+  TOWN_STREETS,
+  type TownArea,
+  type TownRow,
+} from "@/three/town-layout";
 
 const known = (id: string) => Boolean(wordById(id));
 
-describe("3D の 町の 建物の 並べ方（07 の E2）", () => {
+describe("3D の 町の 建物の 並べ方（07 の E2・10 複数エリア）", () => {
   it("どの 数でも 通りの はばに 入り、となりの 建物と 重ならない（薬局などが 足されても）", () => {
     for (const st of TOWN_STREETS)
       for (let n = 1; n <= 9; n += 1) {
@@ -24,7 +34,24 @@ describe("3D の 町の 建物の 並べ方（07 の E2）", () => {
     expect(layoutStreet(6, back)[0]!.scale).toBeLessThan(1);
     expect(layoutStreet(6, back)[0]!.scale).toBeGreaterThan(0.8);
   });
-  it("全部の 建物を クリアすると 夜", () => {
+  it("複数エリアの 曲がり道（layoutAreaPath）は 1〜8 けんの どれでも 離れて 並ぶ", () => {
+    expect(layoutAreaPath(0)).toEqual([]);
+    for (let n = 1; n <= 8; n += 1) {
+      const pts = layoutAreaPath(n);
+      expect(pts).toHaveLength(n);
+      for (let i = 0; i < n; i += 1) {
+        expect(pts[i]!.scale).toBeGreaterThan(0.7);
+        expect(pts[i]!.x).toBeLessThan(0);
+        for (let j = i + 1; j < n; j += 1) {
+          const dx = pts[i]!.x - pts[j]!.x;
+          const dz = pts[i]!.z - pts[j]!.z;
+          // どの 2けんも 3D 空間で 重ならない
+          expect(Math.hypot(dx, dz)).toBeGreaterThan(1.4);
+        }
+      }
+    }
+  });
+  it("全部の 建物を クリアすると 夜（TownRow・TownArea 両方）", () => {
     const spot = (cleared: boolean) => ({
       id: "a",
       label: "a",
@@ -43,6 +70,21 @@ describe("3D の 町の 建物の 並べ方（07 の E2）", () => {
     expect(isTownNight(rows(true, false))).toBe(false);
     expect(isTownNight(rows(true, true))).toBe(true);
     expect(isTownNight([])).toBe(false);
+
+    const areas = (a: boolean, b: boolean): TownArea<string>[] => [
+      {
+        id: "onboarding",
+        badgeKey: "select.area1",
+        subKey: "select.area1Sub",
+        iconImg: "img/ui/area-onboarding.webp",
+        tint: "",
+        accent: "",
+        spots: [spot(a), spot(b)],
+      },
+    ];
+    expect(isAreasNight(areas(true, false))).toBe(false);
+    expect(isAreasNight(areas(true, true))).toBe(true);
+    expect(areaProgress(areas(true, false)[0]!)).toEqual({ done: 1, total: 2 });
   });
 });
 
