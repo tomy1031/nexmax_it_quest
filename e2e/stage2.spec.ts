@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
+import { micReady } from "./helpers";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
 
@@ -19,6 +20,8 @@ const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unkn
  *   プルリクエスト（#15）: 読む 確認 → 行を 選んで 質問（ていねいで ない → 不合格 → 合格・ヘンディさんの 返事。B3）→ Approve
  *   イシュー: 自分が 作った イシューが 一覧に 出る → #12 に コメントして 閉じる
  *   夕方の 日報（B4）: 明日 する ことが 無い → 不合格 → 書き足して 合格 → 修了証
+ *   1回目の 報告の 合格の あと「🔥 見本なしで 話す」（上級。09 §7-7）: ヘンディさんが 答えに 合わせて もう1つ 聞く（2往復）。
+ *   2回目・3回目は 押さない（押さなければ 今までと 同じ）
  */
 
 const SHOTS = "e2e-screens";
@@ -257,6 +260,9 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
           "昨日はありがとうございました",
           "フード注文画面で押しました",
           "フード注文画面でカートに入れてプラスを押しました。すると合計の金額が変わりませんでした。本当は合計も変わるはずです。",
+          // 1回目の 合格の あとの 見本なしの 会話（2往復）
+          "はい、いつも起きます。3回やりました。",
+          "いいえ、この画面だけです。",
           "ログイン画面でパスワードを表示を押しました。するとログインしてしまいました。本当はパスワードが表示されるはずです。",
           "お知らせ画面でお知らせを見るを閉じたあともう一度押しました。すると開きませんでした。本当はもう一度開くはずです。",
         ],
@@ -412,6 +418,32 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
           timeout: 10000,
         });
         await page.screenshot({ path: `${SHOTS}/s2-tester-grade-pass.png` });
+
+        // 見本なしで 話す（上級。09 §7-7）: 先輩が 答えに 合わせて もう1つ 聞く
+        await expect(page.getByTestId("tester-deep-start")).toBeVisible();
+        await page.getByTestId("tester-deep-start").click();
+        await expect(page.getByTestId("talk-panel")).toBeVisible();
+        await expect(page.getByTestId("tester-report-panel")).toHaveCount(0);
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${SHOTS}/s2-deep-01-start.png` });
+        await page.getByTestId("talk-start").click();
+        await expect(page.getByTestId("talk-deep")).toBeVisible({ timeout: 10000 });
+        // 見本の 文は 出ない（話す ことの 名前だけ）
+        await expect(page.getByTestId("talk-line")).toHaveCount(0);
+        await expect(page.getByTestId("talk-deep-points")).toBeVisible();
+        const deepAsks = await talkUntilDone(page, "s2-deep-bug");
+        // いつも 起きる・3回 → ほかの 画面でも？（何回？は もう 言ったので 聞かない）
+        expect(deepAsks).toEqual([
+          "報告、ありがとうございます。それはいつも起きますか。",
+          "ほかの画面でも起きますか。",
+        ]);
+        await expect(page.getByTestId("talk-done")).toBeVisible();
+        await page.screenshot({ path: `${SHOTS}/s2-deep-02-done.png` });
+        await page.getByTestId("talk-next").click();
+        // 合格の 画面に もどる（「見本なしで 話せました！」・もう 押せない）
+        await expect(page.getByTestId("tester-deep-done")).toBeVisible();
+        await expect(page.getByTestId("tester-deep-start")).toHaveCount(0);
+        await page.screenshot({ path: `${SHOTS}/s2-deep-03-back.png` });
         await page.getByTestId("tester-next-bug").click();
 
         // ── 2回目: ログイン画面（忙しい → 「5分待ってください」→ 待つと必ず OK） ──
@@ -449,6 +481,8 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await expect(page.getByTestId("tester-grade")).toHaveAttribute("data-passed", "true", {
           timeout: 10000,
         });
+        // 2回目は「見本なしで 話す」を 押さない（今までと 同じ 流れ）
+        await expect(page.getByTestId("tester-deep-start")).toBeVisible();
         await page.getByTestId("tester-next-bug").click();
 
         // ── 3回目: お知らせ画面（いきなり話しかけて OK！） ──
@@ -608,4 +642,109 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
     await page.waitForTimeout(120);
   }
   throw new Error("ステージ2（テスター業務）テストが 時間切れに なりました");
+});
+
+/**
+ * 声の 会話を、会話が おわる（「つぎへ」が 出る）まで 進める。言うたびに 写真を とる。
+ * 言う 前に 出て いた 相手の 質問（ふりがなを 除いた 字）を 返す（数が 往復の 数）。e2e/stage3-a.spec.ts と 同じ。
+ */
+async function talkUntilDone(page: Page, shot: string): Promise<string[]> {
+  const mic = page.getByTestId("talk-mic");
+  const asks: string[] = [];
+  for (let i = 0; i < 60; i += 1) {
+    await page.waitForTimeout(400);
+    if (await page.getByTestId("talk-next").isVisible()) return asks;
+    if (await micReady(mic)) {
+      await page.waitForTimeout(300);
+      asks.push(
+        await page.getByTestId("talk-partner").evaluate((el) => {
+          const c = el.cloneNode(true) as HTMLElement;
+          c.querySelectorAll("rt").forEach((r) => r.remove());
+          return (c.lastElementChild?.textContent ?? "").replace(/\s/g, "");
+        }),
+      );
+      await page.screenshot({ path: `${SHOTS}/${shot}-${asks.length}-ask.png` });
+      await mic.click();
+      await page.waitForTimeout(300);
+      await mic.click();
+      await page.waitForTimeout(900);
+    }
+  }
+  return asks;
+}
+
+/** 声の 会話を 台本の 外から 開く（開発の 道具 window.__quest.openPanel）。 */
+async function openTalkPanel(page: Page, mode: string) {
+  await page.evaluate(
+    (m) =>
+      (
+        window as unknown as { __quest: { openPanel: (id: string, mode?: string) => void } }
+      ).__quest.openPanel("talk", m),
+    mode,
+  );
+}
+
+async function openStage2(page: Page) {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "normal" }, version: 1 }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+  await page.goto("/stage/stage2?fast=1");
+  await page.waitForFunction(
+    () => Boolean((window as unknown as { __quest?: unknown }).__quest),
+    undefined,
+    { timeout: 120000 },
+  );
+}
+
+test("見本なしの バグの 会話: キーが 無い ときは 出ず、つながらない ときは 見本の ある 形に もどる", async ({
+  page,
+}) => {
+  test.setTimeout(4 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await openStage2(page);
+
+  // キーも 作り物の 相手も 無い: 見本なしの 会話（optional）は 出ずに 先へ 進む
+  await openTalkPanel(page, "stage2-bug-deep");
+  await expect.poll(async () => (await play(page)).panel, { timeout: 5000 }).toBeNull();
+  await expect(page.getByTestId("talk-panel")).toHaveCount(0);
+  // ステージ2の ほかの 声の 会話は 今までどおり 出て、「見本なしで 話す」は 出ない
+  await openTalkPanel(page, "morning-thanks");
+  await expect(page.getByTestId("talk-start")).toBeVisible();
+  await expect(page.getByTestId("talk-deep-start")).toHaveCount(0);
+  await quest(page, "closePanel");
+  await page.waitForTimeout(300);
+
+  // 1回だけ つながらない 作り物の 相手 → 見本の ある 形（質問 2つ・ヒントあり）に もどる
+  await page.evaluate(() => {
+    (window as unknown as { __fakeLive: unknown }).__fakeLive = {
+      answers: ["はい、いつも起きます。", "いいえ、この画面だけです。"],
+      fail: "network",
+    };
+  });
+  await openTalkPanel(page, "stage2-bug-deep");
+  await expect(page.getByTestId("talk-start")).toBeVisible();
+  await page.getByTestId("talk-start").click();
+  await expect(page.getByTestId("talk-fallback")).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId("talk-deep-start")).toHaveCount(0);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/s2-deep-04-fallback.png` });
+  await page.getByTestId("talk-start").click();
+  await expect(page.getByTestId("talk-deep")).toHaveCount(0);
+  await expect(page.getByTestId("talk-hint")).toBeVisible({ timeout: 10000 });
+  const asks = await talkUntilDone(page, "s2-deep-fallback");
+  expect(asks).toEqual([
+    "報告、ありがとうございます。それはいつも起きますか。",
+    "ほかの画面でも起きますか。",
+  ]);
+  await page.screenshot({ path: `${SHOTS}/s2-deep-05-fallback-done.png` });
+  expect(errors).toEqual([]);
 });
