@@ -1,0 +1,665 @@
+{
+  "id": "ame",
+  "title": "雨の 朝：電車が おくれる",
+  "subtitle": "大雨で 電車が おくれます。会社に 自分で 連絡しましょう。",
+  "day": "04-10",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "雨の 朝"
+    },
+    {
+      "no": 2,
+      "title": "電車が おくれる"
+    },
+    {
+      "no": 3,
+      "title": "会社に 着く"
+    }
+  ],
+  "words": [
+    {
+      "word": "大雨",
+      "en": "heavy rain"
+    },
+    {
+      "word": "傘",
+      "en": "umbrella"
+    },
+    {
+      "word": "遅延",
+      "en": "(train) delay"
+    },
+    {
+      "word": "連絡",
+      "en": "contact; let someone know"
+    },
+    {
+      "word": "遅延証明書",
+      "en": "delay certificate"
+    }
+  ],
+  "sections": [
+    {
+      "id": "a01-kasa",
+      "chapter": 1,
+      "title": "傘を 持つ",
+      "scene": "home-rain",
+      "spawn": "desk",
+      "words": ["ooame", "kasa"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ザーザー…… 雨の 音だ。"
+        },
+        {
+          "t": "focus",
+          "target": "window"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "外が 暗い。雨が たくさん 降って いる。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は 大雨です。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "todo-add",
+          "id": "kasa",
+          "text": "傘を 持つ"
+        },
+        {
+          "t": "todo-add",
+          "id": "go",
+          "text": "会社に 行く"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "出かける 前に、傘を 持ちましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "玄関の 傘立てから 傘を 取ろう",
+          "target": "umbrella",
+          "hints": ["玄関は 右の 方です。", "ドアの 横の 傘立てです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:umbrella"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "take-umbrella"
+        },
+        {
+          "t": "todo-done",
+          "id": "kasa"
+        },
+        {
+          "t": "focus",
+          "target": "genkan"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "青い 傘、よし！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "雨の 朝は、電車が おくれる ことが あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "いつもより 早く 家を 出ましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "ドアから 外に 出よう",
+          "target": "door",
+          "hints": ["玄関の ドアを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "a02-street",
+      "chapter": 1,
+      "title": "雨の 道",
+      "scene": "street-rain",
+      "spawn": "home-door",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "すごい 雨……。くつが ぬれる。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "みんな 傘を さして 歩いて います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は 信号が 青です。そのまま 行きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "メトロの 入口まで 行こう",
+          "target": "metro-entrance",
+          "hints": ["道を まっすぐ 行きましょう。", "信号を わたった 先の 入口です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:metro-entrance"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "a03-delay",
+      "chapter": 2,
+      "title": "電車が おくれて いる",
+      "scene": "tennoji-rain",
+      "spawn": "stairs",
+      "words": ["chien", "denkokeijiban", "renraku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ホームに 着いた。人が 多い……。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "ただいま、大雨の ため、電車が おくれて います。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "約15分の おくれです。ご注意 ください。"
+        },
+        {
+          "t": "focus",
+          "target": "led-boards"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "電光掲示板の 下に、字が 出て いる。"
+        },
+        {
+          "t": "choice",
+          "prompt": "電光掲示板を 読みましょう。電車は どう なって いますか？",
+          "options": [
+            {
+              "text": "いつもの 時刻に 来る。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。「遅延」と 出て います。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "下の 字を もう一度 読みましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "今日は 電車が 来ない。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。電車は おくれて 来ます。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "下の 字を もう一度 読みましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "約15分 おくれて 来る。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解！ 約15分 おくれて います。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「遅延」は、電車が おくれる ことです。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あっ、会社に おくれる……！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "前に、山田さんも 大雨で おくれました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、会社に 連絡しませんでした。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "みんな「何か あったの？」と 心配しました。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "会社に おくれそうです。どう しますか？",
+          "options": [
+            {
+              "text": "何も 言わないで、あとで 話す。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。会社の 人が 心配します。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "おくれる ときは、先に 連絡します。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "今、ヘンディさんに 連絡する。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解！ おくれる ときは、先に 連絡します。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "okureru-renraku"
+        },
+        {
+          "t": "todo-add",
+          "id": "renraku-ame",
+          "text": "ヘンディさんに おくれる ことを 連絡する"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "何分 おくれるかも 書きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "NMChatで ヘンディさんに 連絡しよう"
+        },
+        {
+          "t": "panel",
+          "id": "report",
+          "mode": "delay"
+        },
+        {
+          "t": "todo-done",
+          "id": "renraku-ame"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "連絡 できましたね！ これで 安心です。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "これが「報連相」の「連絡」です。",
+          "pose": "cheer"
+        },
+        {
+          "t": "memo-add",
+          "id": "ame-renraku",
+          "title": "おくれる ときの 連絡",
+          "text": "先に 連絡する。「電車が おくれて います。〜分 ほど おくれます。」"
+        },
+        {
+          "t": "objective",
+          "text": "なんば・梅田 方面の 電車に 乗ろう",
+          "arrow": false,
+          "hints": ["看板の「なんば・梅田・新大阪 方面」を 探しましょう。", "2番線の 電車です。"]
+        },
+        {
+          "t": "fx",
+          "id": "trains-arrive"
+        },
+        {
+          "t": "wait",
+          "event": "click:train-2",
+          "else": {
+            "click:train-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。反対の 方向の 電車です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "2番線の なんば・梅田 方面です。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "id": "a04-awaza",
+      "chapter": 3,
+      "title": "阿波座の 改札",
+      "scene": "awaza-gate",
+      "spawn": "stairs",
+      "words": ["chien-shomeisho"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "本町で 乗りかえて、阿波座に 着いた。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "やっぱり おくれた……。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "電車が おくれた ことは、会社に 見せられます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「遅延証明書」です。改札の 横を 見ましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "遅延証明書の ポスターを 見よう",
+          "target": "chien-poster",
+          "hints": ["改札の 右の かべです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:chien-poster"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "cert-show"
+        },
+        {
+          "t": "focus",
+          "target": "cert"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "大阪メトロは、紙では なく ホームページに 出します。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "スマホで 見られる！"
+        },
+        {
+          "t": "choice",
+          "prompt": "遅延証明書に、何分と 書いて ありますか？",
+          "options": [
+            {
+              "text": "15分",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。証明書の 数字を もう一度 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "5分",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。証明書の 数字を もう一度 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "20分",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解！ 20分と 書いて あります。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "おくれた 時間は、10分 ずつで 書きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "memo-add",
+          "id": "chien",
+          "title": "遅延証明書",
+          "text": "電車が おくれた とき、大阪メトロの ホームページで 見られる。会社に 見せる。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "chien-shomeisho"
+        },
+        {
+          "t": "objective",
+          "text": "改札を 出よう",
+          "target": "gate",
+          "hints": ["改札を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:gate"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "gate-pass"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        }
+      ]
+    },
+    {
+      "id": "a05-office",
+      "chapter": 3,
+      "title": "会社で 見せる",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "会社に 着いた。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 話そう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["ヘンディさんを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "おはよう ございます。おくれて すみません。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おはよう。大雨、大変でしたね。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "これが 遅延証明書です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう。連絡が 早くて、助かりました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "todo-done",
+          "id": "go"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "おくれる ときは、先に 連絡。よく できました！",
+          "pose": "cheer"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "大雨でも、ちゃんと 会社に 着きました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

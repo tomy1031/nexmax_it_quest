@@ -7,6 +7,7 @@ import nomikaiAdv from "@content/stages/nomikai-adv.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
+import ame from "@content/stages/ame.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -38,6 +39,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     body: "kaerimichi.certBody",
     words: kaerimichi.words,
   },
+  ame: { stage: "ame.certStage", body: "ame.certBody", words: ame.words },
 };
 function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;

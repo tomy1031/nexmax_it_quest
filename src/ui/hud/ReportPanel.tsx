@@ -2,6 +2,7 @@ import { useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { delayReportCheck } from "@/lib/report-check";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
 
@@ -23,16 +24,32 @@ const TEXTS = {
     example: "report.homeExample",
     reply: "report.homeHendy2",
   },
+  delay: {
+    help: "report.delayHelp",
+    example: "report.delayExample",
+    reply: "report.delayHendy2",
+  },
 } as const satisfies Record<string, { help: UiKey; example: UiKey; reply: UiKey }>;
+
+/** 足りない ときの 文（どこが 足りないかを はっきり 書き、次に する ことを 1つ 添える）。 */
+const DELAY_ERROR = {
+  late: "report.delayNoLate",
+  minutes: "report.delayNoMin",
+} as const satisfies Record<string, UiKey>;
 
 /**
  * ヘンディさんへの連絡（NMChat の DM）。自分で書く（選択式にしない。必ず守るルール3）。
  * 書けたら、ヘンディさんが返事をくれる。mode が home の ときは、帰りの 電車で 家の 駅に 着いた 連絡
  * （ステージ1の 連絡の 文は 上書き しない）。
+ * mode が delay の ときは、雨の 朝の「電車が おくれて います。〜分 ほど おくれます。」の 連絡。
+ * 形（れい）は、ヒントを 押した ときだけ 出す（自分で 書く 練習。docs/design/01_ステージ1.md の「雨の 朝」）。
  */
 export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: string }) {
   const home = mode === "home";
-  const tx = TEXTS[home ? "home" : "arrive"];
+  const delay = mode === "delay";
+  const tx = TEXTS[delay ? "delay" : home ? "home" : "arrive"];
+  const [hint, setHint] = useState(false);
+  const [delayError, setDelayError] = useState<"late" | "minutes" | null>(null);
   const nickname = useGame((s) => s.profile.nickname);
   const setReport = useGame((s) => s.setReport);
   const [text, setText] = useState("");
@@ -40,13 +57,24 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
   const [error, setError] = useState(false);
 
   const send = () => {
+    if (delay) {
+      const r = delayReportCheck(text);
+      if (r !== "ok") {
+        setDelayError(r);
+        playSfx("ng");
+        return;
+      }
+      setSent(text);
+      playSfx("ok");
+      return;
+    }
     if (!reportOk(text)) {
       setError(true);
       playSfx("ng");
       return;
     }
     setSent(text);
-    if (!home) setReport(text);
+    if (!home && !delay) setReport(text);
     playSfx("ok");
   };
 
@@ -69,9 +97,20 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
           <p className="font-bold">
             <RubyText text={t(tx.help)} />
           </p>
-          <p className="text-cocoa font-bold">
-            <RubyText text={t(tx.example)} />
-          </p>
+          {delay && !hint ? (
+            <button
+              type="button"
+              className="btn btn-sub mt-1 text-sm"
+              onClick={() => setHint(true)}
+              data-testid="report-hint"
+            >
+              <RubyText text={t("report.delayHint")} />
+            </button>
+          ) : (
+            <p className="text-cocoa font-bold" data-testid="report-example">
+              <RubyText text={t(tx.example)} />
+            </p>
+          )}
         </div>
         {sent && (
           <>
@@ -83,7 +122,7 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
             <div className="pop mb-3 flex gap-2">
               <Avatar who="hendy" />
               <div className="cream-box rounded-2xl rounded-bl-sm px-4 py-2 text-lg leading-[2.2] font-bold">
-                <RubyText text={t("report.hendy1", { nickname })} />
+                <RubyText text={t(delay ? "report.delayHendy1" : "report.hendy1", { nickname })} />
                 <br />
                 <RubyText text={t(tx.reply)} />
               </div>
@@ -95,6 +134,11 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
         {error && (
           <p className="font-extrabold text-[#c43a4b]">
             <RubyText text={t("report.short")} />
+          </p>
+        )}
+        {delayError && (
+          <p className="font-extrabold text-[#c43a4b]" data-testid="report-error">
+            <RubyText text={t(DELAY_ERROR[delayError])} />
           </p>
         )}
         {sent ? (
@@ -115,6 +159,7 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
               onChange={(e) => {
                 setText(e.target.value);
                 setError(false);
+                setDelayError(null);
               }}
               onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && send()}
               data-testid="report-input"
