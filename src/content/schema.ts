@@ -65,6 +65,14 @@ export const sceneId = z.enum([
   "sample-shop",
   "izakaya",
   "konbini",
+  "supermarket",
+  /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
+  "awaza-night",
+  "train-chuo-night",
+  "hommachi-night",
+  "hommachi-midosuji-night",
+  "train-midosuji-night",
+  "tennoji-night",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -87,6 +95,7 @@ export const panelId = z.enum([
   "research",
   "tickets",
   "pullreq",
+  "mail",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -341,6 +350,15 @@ export const foodEntry = z.object({
     .string()
     .regex(/^[a-z0-9-]+$/)
     .optional(),
+  /**
+   * 「思って いなかった 料理」（ランチの 上級。docs/design/08_ランチと飲み会.md §2-1）。ふたを 開けた ときに 出る ひとこと。
+   * これが ある 料理は、来た ときに「食べて みる」か「ほかの 料理を たのむ」を 選べる（どちらも 正しい）。
+   */
+  surprise: learnerText.optional(),
+  /** おどろき度（★1〜3。カンボジアの 学生が おどろきそうな 度合い。食べ物ずかんの カードに 出す）。 */
+  odoroki: z.number().int().min(1).max(3).optional(),
+  /** 「カンボジアでは？」の 問いかけ（自分の 国と 比べる 質問。カンボジアの 食べ物に ついて 決めつけない）。 */
+  cambodia: learnerText.optional(),
 });
 export type FoodEntry = z.infer<typeof foodEntry>;
 export const foodsFile = z.object({
@@ -487,6 +505,64 @@ export const pullreqsFile = z.object({
   pulls: z.array(pullRequest).min(1),
 });
 
+// ── お客さまへの メール（content/mails.json。docs/design/09_チケットと朝礼.md §6） ──
+
+export const MAIL_FIELD_IDS = ["subject", "atena", "nanori", "orei", "yotei", "musubi"] as const;
+export type MailFieldId = (typeof MAIL_FIELD_IDS)[number];
+
+/**
+ * メールの 1つの 欄（件名・宛名・名乗り・お礼・次の 予定・結び）。学生が 自分で 書く（選択式に しない）。
+ * 決まりの 判定: 字が min より 少ない → ✕。must の どれも 無い → ✕。good の 組が 全部 入る → ○。それ以外 → △。
+ * check は AI に わたす 問い（英語。学生は 読まない）。frame は 形だけ（答えの 文は 置かない）。fix は 直す こと 1つ。
+ */
+export const mailField = z.object({
+  id: z.enum(MAIL_FIELD_IDS),
+  label: learnerText,
+  frame: learnerText,
+  fix: learnerText,
+  min: z.number().int().min(1),
+  must: z.array(z.string().min(1)),
+  good: z.array(z.array(z.string().min(1)).min(1)),
+  check: z.string().min(1),
+});
+export type MailField = z.infer<typeof mailField>;
+
+const mailAddress = z.string().regex(/^[a-z0-9.]+@[a-z0-9.]+\.example$/);
+
+/** 1つの メールの 仕事。台本の panel "mail" の mode 1つ。 */
+export const mailTask = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: learnerText,
+  ask: learnerText,
+  /** AI に わたす 場面の 説明（英語）。 */
+  context: z.string().min(1),
+  to: z.object({ name: learnerText, address: mailAddress }),
+  from: mailAddress,
+  /** 架空の 山田さんの 下書き（ていねいで ない 例。名前の ある 登場人物には 書かせない）。 */
+  draft: z.object({
+    who: learnerText,
+    address: mailAddress,
+    subject: z.string(),
+    body: z.array(learnerText).min(1),
+  }),
+  fields: z.array(mailField).length(MAIL_FIELD_IDS.length),
+  /** くだけた 言葉（どれかが 入って いると、ていねいで ない）。 */
+  casual: z.array(z.string().min(1)).min(1),
+  /** 署名（%name% は 学生の 名前）。 */
+  signature: z.array(learnerText).min(1),
+  /** 合格すると 届く 返事（決まった 文。ふりがなを 付けるため AI に 作らせない）。 */
+  reply: z.object({
+    who: learnerText,
+    address: mailAddress,
+    body: z.array(learnerText).min(1),
+  }),
+});
+export type MailTask = z.infer<typeof mailTask>;
+export const mailsFile = z.object({
+  $comment: z.string().optional(),
+  mails: z.array(mailTask).min(1),
+});
+
 // ── 下調べ（content/research.json。docs/design/03_ステージ2.md の「下調べ」） ──
 
 /** お客さまの サイト（作り物）と、サイトの 中で 答えを さがす 質問。 */
@@ -600,13 +676,29 @@ export const placesFile = z.object({
       line: z.string(),
       prev: z.string().optional(),
       next: z.string().optional(),
+      /** 夜の ホーム（帰りの 電車）。あかりを 少し 落とし、人を 少なく する。 */
+      night: z.boolean().optional(),
+      /** 着いた ときの ホーム（電車が もう 止まって いる。線路は 右だけ）。 */
+      arrival: z.boolean().optional(),
+      /** 電光掲示板の 右上に 出す 今の 時刻（夜の ホームだけ。この アプリの 中の 時刻）。 */
+      now: z.string().optional(),
       tracks: z.array(
         z.object({
           side: z.enum(["left", "right"]),
           track: z.number().int(),
           direction: learnerText,
           en: z.string(),
-          led: z.array(z.object({ kind: learnerText, time: z.string(), dest: learnerText })).min(1),
+          led: z
+            .array(
+              z.object({
+                kind: learnerText,
+                time: z.string(),
+                dest: learnerText,
+                /** その 日の 最後の 電車（電光掲示板に「最終」と 出る）。 */
+                last: z.boolean().optional(),
+              }),
+            )
+            .min(1),
         }),
       ),
     }),

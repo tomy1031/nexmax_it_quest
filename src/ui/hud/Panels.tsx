@@ -7,7 +7,7 @@ import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { RouteMapQuiz } from "@/ui/hud/RouteMapQuiz";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { RubyText } from "@/ui/RubyText";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import { ReportPanel } from "@/ui/hud/ReportPanel";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
 import { ListeningPanel } from "@/ui/hud/ListeningPanel";
@@ -21,6 +21,15 @@ import { FoodBook, FoodMenuPanel, FoodServePanel } from "@/ui/hud/FoodMenu";
 import { ResearchPanel } from "@/ui/hud/ResearchPanel";
 import { TicketsPanel } from "@/ui/hud/TicketsPanel";
 import { PullRequestPanel } from "@/ui/hud/PullRequestPanel";
+import { MailPanel } from "@/ui/hud/MailPanel";
+
+/**
+ * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
+ * 町の 地図から 入る 道は 別に つなぐ（docs/design/08_ランチと飲み会.md §3-6）。
+ */
+const NEXT_STAGE: Record<string, { stage: string; key: UiKey }> = {
+  nomikai: { stage: "kaerimichi", key: "kaerimichi.next" },
+};
 
 /** 台本が開く画面（NMChat・着がえ・路線図・メモ・連絡・修了証）。閉じると台本が先へ進む。 */
 export function Panels() {
@@ -66,6 +75,7 @@ export function Panels() {
       {panel.id === "research" && <ResearchPanel siteId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "tickets" && <TicketsPanel boardId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "pullreq" && <PullRequestPanel pullId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "mail" && <MailPanel mailId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "food-book" && (
         <div
           className="glass-light pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
@@ -96,7 +106,7 @@ export function Panels() {
           </button>
         </div>
       )}
-      {panel.id === "report" && <ReportPanel onDone={close} />}
+      {panel.id === "report" && <ReportPanel mode={panel.mode} onDone={close} />}
       {panel.id === "wrap-report" && <WrapReportPanel reportId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "team" && <TeamPanel onDone={close} />}
       {panel.id === "certificate" && (
@@ -106,6 +116,17 @@ export function Panels() {
             close();
             navigate("/stages");
           }}
+          next={
+            NEXT_STAGE[stageId]
+              ? {
+                  key: NEXT_STAGE[stageId].key,
+                  go: () => {
+                    close();
+                    navigate(`/stage/${NEXT_STAGE[stageId]!.stage}`);
+                  },
+                }
+              : undefined
+          }
         />
       )}
     </div>

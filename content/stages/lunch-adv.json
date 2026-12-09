@@ -250,6 +250,52 @@
           "id": "food-serve"
         },
         {
+          "t": "wait",
+          "event": "food:eat",
+          "else": {
+            "food:change": [
+              {
+                "t": "say",
+                "who": "hendy",
+                "text": "%food%は、わたしが 食べますよ。"
+              },
+              {
+                "t": "tip",
+                "id": "kaerarenai"
+              },
+              {
+                "t": "say",
+                "who": "hendy",
+                "text": "ほかの 料理も、たのみましょう。"
+              },
+              {
+                "t": "panel",
+                "id": "food-menu",
+                "mode": "advanced-again"
+              },
+              {
+                "t": "panel",
+                "id": "talk",
+                "mode": "lunch-adv-change"
+              },
+              {
+                "t": "say",
+                "who": "waiter",
+                "text": "%food%ですね。少し お待ちください。"
+              },
+              {
+                "t": "say",
+                "who": "waiter",
+                "text": "お待たせしました。%food%です。"
+              },
+              {
+                "t": "panel",
+                "id": "food-serve"
+              }
+            ]
+          }
+        },
+        {
           "t": "fx",
           "id": "food-on-table"
         },

@@ -3,9 +3,9 @@ import { micReady } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
- * 日本の 生活「飲み会（上級）」（docs/design/08_ランチと飲み会.md §3-1b）を 最初から 最後まで 通す。
- * 部長の グラスが 空 → お酌（声）→ 部長の 質問に 見本なしで 答える → ラストオーダー（意味を 選ぶ・声）
- * → 伝票を 見て 割り勘の 計算 → しめの あいさつ（声）→ 修了証。
+ * 日本の 生活「飲み会（上級）」（docs/design/08_ランチと飲み会.md §3-1b・§3-5）を 最初から 最後まで 通す。
+ * 座敷に 上がる（げた箱を 押して 札を 取る・札を どう するか・「足を くずして」の 意味・部長に お礼を 声で）→ 部長の グラスが 空 → お酌（声）→ 部長の 質問に 見本なしで 答える → ラストオーダー（意味を 選ぶ・声）
+ * → 伝票を 見て 割り勘の 計算 → しめの あいさつ（声）→ 札の 番号で くつを 出す → 修了証。
  * 選ぶ 問題は、1回目に わざと まちがえる（不正解が はっきり 出て、やり直せる ことを 見る）。
  */
 
@@ -65,7 +65,8 @@ async function checkSpots(page: Page, before: Play): Promise<void> {
   // おしぼり → 日本の なぜ？の カード。ずかんに 入る。台本は 伝票を 待った まま
   await quest(page, "emit", "click:why-oshibori");
   await expect(page.getByTestId("why")).toContainText("おしぼり");
-  await expect(page.getByTestId("why-count")).toContainText("1 / ");
+  // 座敷で げた箱と 座布団の「なぜ？」を 先に 見たので 3つ目
+  await expect(page.getByTestId("why-count")).toContainText("3 / ");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/nomikaiadv-why-oshibori.png` });
   await page.getByTestId("why-close").click();
@@ -86,7 +87,35 @@ async function checkSpots(page: Page, before: Play): Promise<void> {
   await expect(page.getByTestId("choice")).toBeVisible();
 }
 
+/**
+ * 座敷の 入口で、げた箱を 押すまで 台本が 待つ（§3-5）。待って いる 間に、げた箱と 座布団の「なぜ？」も 押せる。
+ * 押すと、げた箱の 札が 1つ ぬけて、手に 木の 札（12）を 持つ。
+ */
+async function checkGetabako(page: Page, before: Play): Promise<void> {
+  expect(before.waitingFor).toBe("click:getabako");
+  expect(await targets(page)).toEqual(
+    expect.arrayContaining(["getabako", "why-getabako", "why-zabuton"]),
+  );
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${SHOTS}/nomikaiadv-zashiki-wait-getabako.png` });
+  for (const [why, word] of [
+    ["getabako", "くつ"],
+    ["zabuton", "座布団"],
+  ] as const) {
+    await quest(page, "emit", `click:why-${why}`);
+    await expect(page.getByTestId("why")).toContainText(word);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${SHOTS}/nomikaiadv-why-${why}.png` });
+    await page.getByTestId("why-close").click();
+    await expect(page.getByTestId("why")).toHaveCount(0);
+    expect((await play(page)).waitingFor).toBe("click:getabako");
+  }
+  expect((await savedGame(page)).whys).toEqual(expect.arrayContaining(["getabako", "zabuton"]));
+  await quest(page, "emit", "click:getabako");
+}
+
 const ANSWERS: Record<string, string[]> = {
+  "nomikai-adv-zashiki": ["ありがとうございます。失礼します"],
   "nomikai-adv-oshaku": ["お注ぎします", "ウーロン茶をお願いします"],
   "nomikai-adv-boss": ["楽しいです", "すしが好きです", "サッカーをします"],
   "nomikai-adv-lastorder": ["大丈夫です"],
@@ -99,7 +128,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("飲み会の 上級を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(9 * 60 * 1000);
+  test.setTimeout(12 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -124,8 +153,8 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
   const wrongChoice = new Set<string>();
   let closeRetry = false;
   let bossLines = 0;
-  // 遅い 機械（CI）で 4分半ほど。持ち時間は その 2倍ちかく
-  const deadline = Date.now() + 8 * 60 * 1000;
+  // 遅い 機械（CI）で 5分半ほど（座敷を 足した）。持ち時間は その 2倍ちかく
+  const deadline = Date.now() + 11 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -152,15 +181,19 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/nomikaiadv-zz-certificate.png` });
         expect(panels).toEqual([
+          "talk:nomikai-adv-zashiki",
           "talk:nomikai-adv-oshaku",
           "talk:nomikai-adv-boss",
           "talk:nomikai-adv-lastorder",
           "talk:nomikai-adv-close",
           "certificate:",
         ]);
-        expect(tips).toEqual(["oshaku", "last-order", "kanji-host"]);
-        // 選ぶ 問題 3つで 1回ずつ、わざと まちがえた
-        expect(wrongChoice.size).toBe(3);
+        expect(tips).toEqual(["zashiki", "oshaku", "last-order", "kanji-host"]);
+        // 選ぶ 問題 6つ（座敷 2つ・お酌・ラストオーダー・割り勘・札の 番号）で 1回ずつ、わざと まちがえた
+        expect(wrongChoice.size).toBe(6);
+        // 座敷: げた箱を 押した・座った・帰りに くつを 出した
+        for (const k of ["spots-getabako", "zashiki", "getabako-tag", "sit", "shoes-out"])
+          expect(seen.has(k), k).toBe(true);
         expect(closeRetry).toBe(true);
         expect(bossLines).toBeGreaterThan(0);
         // 初級で 見た 説明（居酒屋とは・上座）は 出ない
@@ -240,6 +273,11 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
       }
       // 3D の 見どころ（空の グラスと びん・店員・伝票）を 写真に 残す
       for (const [mark, name] of [
+        ["お座敷です", "zashiki"],
+        ["札の 番号は", "getabako-tag"],
+        ["座布団に 座りました", "sit"],
+        ["足を くずして", "kuzusu"],
+        ["くつを はきました", "shoes-out"],
         ["びんが あります", "bottle"],
         ["ラストオーダーです", "lastorder"],
         ["合計を 見て", "receipt"],
@@ -261,6 +299,11 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
       continue;
     }
     if (p.waitingFor) {
+      if (p.waitingFor === "click:getabako") {
+        seen.add("spots-getabako");
+        await checkGetabako(page, p);
+        continue;
+      }
       if (p.waitingFor === "click:word-denpyo") {
         seen.add("spots-receipt");
         await checkSpots(page, p);

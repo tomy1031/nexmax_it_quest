@@ -6,7 +6,15 @@ import lunch2Json from "@content/stages/lunch2.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
 import { SAMPLE_IDS, sampleGeometry } from "@/factory/food-samples";
 import talksJson from "@content/talks.json";
-import { FOODS, fillFoodCheck, foodBookCount, foodById, isHidden, menuFoods } from "@/lib/foods";
+import {
+  FOODS,
+  fillFoodCheck,
+  foodBookCount,
+  foodById,
+  isHidden,
+  menuFoods,
+  researchKey,
+} from "@/lib/foods";
 import { repeatOk } from "@/lib/voice-check";
 import { useGame } from "@/lib/store";
 
@@ -45,11 +53,12 @@ describe("「？」の 料理（isHidden）", () => {
 
 describe("食べ物ずかん", () => {
   it("たのんだ 数と、のこりの「？」の 数を 数える", () => {
-    expect(foodBookCount([])).toEqual({ got: 0, total: FOODS.length, mysteryLeft: 3 });
+    const mysteries = FOODS.filter((f) => f.mystery).length;
+    expect(foodBookCount([])).toEqual({ got: 0, total: FOODS.length, mysteryLeft: mysteries });
     expect(foodBookCount(["karaage", "natto", "nai"])).toEqual({
       got: 2,
       total: FOODS.length,
-      mysteryLeft: 2,
+      mysteryLeft: mysteries - 1,
     });
   });
 
@@ -132,9 +141,39 @@ describe("食品サンプルの 店（lunch2）", () => {
 });
 
 describe("ランチの 上級（lunch-adv）", () => {
-  it("台本の 形が 合って いて、上級の 料理が 5つ ある", () => {
+  it("台本の 形が 合って いて、上級の 料理が 9つ ある（うち 4つが 思って いなかった 料理）", () => {
     expect(() => stageFile.parse(lunchAdvJson)).not.toThrow();
-    expect(menuFoods("advanced").length).toBe(5);
+    expect(menuFoods("advanced").length).toBe(9);
+    expect(
+      menuFoods("advanced")
+        .filter((f) => f.surprise)
+        .map((f) => f.id),
+    ).toEqual(["nishin-soba", "unaju", "tako-su", "uni-don"]);
+  });
+
+  it("思って いなかった 料理は、ふたの 下に かくれて いて、おどろき度と「カンボジアでは？」が ある", () => {
+    for (const food of FOODS.filter((f) => f.surprise)) {
+      expect(food.level, food.id).toBe("advanced");
+      expect(food.mystery, food.id).toBe(true);
+      expect(food.odoroki, food.id).toBeGreaterThanOrEqual(1);
+      expect(food.cambodia, food.id).toMatch(/？$/);
+    }
+    // 「カンボジアでは？」は 決めつけず、問いかけに する
+    for (const food of FOODS.filter((f) => f.cambodia)) expect(food.cambodia).toMatch(/か？$/);
+  });
+
+  it("料理が 来たら「食べて みる」か「ほかの 料理を たのむ」を 待つ（たのみ直すと、メニュー → 声 → 料理が 来る）", () => {
+    const stage = stageFile.parse(lunchAdvJson);
+    const beats = stage.sections.find((s) => s.id === "s03-eat")!.beats;
+    const i = beats.findIndex((b) => b.t === "panel" && b.id === "food-serve");
+    const wait = beats[i + 1]!;
+    expect(wait.t === "wait" && wait.event).toBe("food:eat");
+    const change = wait.t === "wait" ? (wait.else?.["food:change"] ?? []) : [];
+    expect(change.flatMap((b) => (b.t === "panel" ? [`${b.id}:${b.mode ?? ""}`] : []))).toEqual([
+      "food-menu:advanced-again",
+      "talk:lunch-adv-change",
+      "food-serve:",
+    ]);
   });
 
   it("たのみ直す ときは、新しい 料理の 名前が 要る", () => {
@@ -146,11 +185,16 @@ describe("ランチの 上級（lunch-adv）", () => {
 });
 
 describe("料理を 調べる（食べ物ずかんの「もっと 調べる」）", () => {
-  it("「？」の 料理 3つに、調べる ページが ある。質問の 答えは 全部 ページの 中に ある", async () => {
+  it("「？」の 料理 3つと たこ・うにに、調べる ページが ある。質問の 答えは 全部 ページの 中に ある", async () => {
     const { researchFile } = await import("@/content/schema");
     const research = researchFile.parse((await import("@content/research.json")).default);
-    for (const food of FOODS.filter((f) => f.mystery)) {
-      const site = research.sites.find((s) => s.id === `food-${food.id}`);
+    const targets = [
+      ...FOODS.filter((f) => f.mystery && f.level === "basic"),
+      foodById("tako-su")!,
+      foodById("uni-don")!,
+    ];
+    for (const food of targets) {
+      const site = research.sites.find((s) => s.id === `food-${researchKey(food)}`);
       expect(site, food.id).toBeDefined();
       const blocks = new Set(site!.pages.flatMap((p) => p.blocks.map((b) => b.id)));
       expect(site!.questions).toHaveLength(3);

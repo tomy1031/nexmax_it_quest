@@ -164,6 +164,24 @@
       "pose": "listen"
     },
     {
+      "id": "shuden",
+      "title": "終電",
+      "text": "夜 いちばん 最後の 電車を「終電」と 言います。",
+      "more": "終電の あとは、朝まで 電車が ありません。時刻は 駅や アプリで 調べます。",
+      "en": "The last train of the day is called shuden. After it, there are no trains until morning. Check the time at the station or in an app.",
+      "image": "/img/tips/houmen.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kakekomi",
+      "title": "走って 乗らない",
+      "text": "閉まる ドアに 走って 乗るのは 危ないです。",
+      "more": "「駆け込み乗車」と 言います。次の 電車を 待ちましょう。",
+      "en": "Do not run onto a train when the doors are closing. It is dangerous. Wait for the next train.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "no-g",
       "title": "日本の エレベーター",
       "text": "日本では、地面の 階が 1階です。「G」の ボタンは ありません。",
@@ -290,6 +308,15 @@
       "pose": "guide"
     },
     {
+      "id": "business-mail",
+      "title": "ビジネスメールの 形",
+      "text": "件名 → 宛名 → 名乗り → 本文 → 結び → 署名 の 順に 書きます。",
+      "more": "前に 山田さんは、お客さまに「了解です」と 書きました。お客さまには「承知しました」と 書きます。宛名は「〇〇様」です。",
+      "en": "A Japanese business email has a fixed shape: subject, the client's company and name with -sama, your company and name, the message, a polite closing such as yoroshiku onegai itashimasu, and your signature. Casual words such as ryoukai desu are not used with clients.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "kamiza",
       "title": "おくの 席は「上座」です",
       "text": "入口から いちばん 遠い 席に、上の 人が 座ります。",
@@ -398,6 +425,51 @@
       "pose": "guide"
     },
     {
+      "id": "supermarket",
+      "title": "スーパーは 食べ物が 安い 店です",
+      "text": "スーパーは、肉・魚・野菜・卵など、毎日の 食べ物を 売る 店です。コンビニより 安い 物が 多いです。",
+      "more": "1週間 分を まとめて 買う 人も 多いです。入口で かごを 取って、買う 物を 入れます。",
+      "en": "A supermarket sells everyday food such as meat, fish, vegetables and eggs. Many things are cheaper than at a convenience store. Many people buy food for a whole week at once. Take a basket at the entrance and put what you buy in it.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "zeikomi",
+      "title": "「税込」と「税抜」",
+      "text": "「税込」は、税金が 入った 値段です。「税抜」は、税金が 入って いない 値段です。",
+      "more": "レジで はらうのは、税込の 値段です。札に 2つの 値段が 書いて ある ことも あります。",
+      "en": "Zeikomi is the price with tax included. Zeinuki is the price before tax. At the register you pay the tax-included price. Some price tags show both prices.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "waribiki",
+      "title": "「半額」と「割引」",
+      "text": "「半額」は、値段の 半分です。「2割引」は、値段が 20% 安く なります。",
+      "more": "「3割引」は 30%、「5割引」は 50%です。5割引と 半額は 同じです。",
+      "en": "Hangaku means half price. Ni-wari-biki means 20% off. San-wari-biki is 30% off, and go-wari-biki (50% off) is the same as half price.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "self-regi",
+      "title": "セルフレジ",
+      "text": "セルフレジでは、自分で 商品の バーコードを 読んで、お金を はらいます。",
+      "more": "カードだけ 使える セルフレジも あります。上の 札を 読んでから ならびましょう。",
+      "en": "At a self-checkout you scan the barcodes yourself and pay. Some self-checkouts take cards only, so read the sign above before you line up.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "point-card",
+      "title": "「ポイントカードは ありますか」",
+      "text": "レジで よく 聞かれます。カードが ない ときは「いいえ、ありません。」と 答えます。",
+      "more": "カードを 作ると、買い物を する たびに ポイントが たまります。",
+      "en": "Cashiers often ask if you have the store's point card. If you do not, answer 'Iie, arimasen.' With a card, you collect points every time you shop.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "atatame",
       "title": "「温めますか」と 聞かれます",
       "text": "お弁当を 買うと、店員さんが「温めますか」と 聞きます。「はい、お願いします」か「いいえ、大丈夫です」と 答えます。",
@@ -425,11 +497,29 @@
       "pose": "guide"
     },
     {
+      "id": "kaerarenai",
+      "title": "来た 料理は、かえられません",
+      "text": "注文した 料理が 来たら、ほかの 料理に かえる ことは できません。",
+      "more": "食べられない ときは、もう 1つ たのみます。2つ 分の お金を はらいます。",
+      "en": "Once the dish you ordered has arrived, you cannot exchange it. If you cannot eat it, order one more dish and pay for both.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "kotowaru",
       "title": "断っても 大丈夫です",
       "text": "さそいを 断る ときは、「すみません、今日は 帰ります。」と ていねいに 言います。",
       "more": "断る ことは、失礼では ありません。「また 今度」と 言うと、もっと やさしく 聞こえます。",
       "en": "It is fine to say no to an invitation. Just say it politely: 'Sumimasen, kyou wa kaerimasu' (Sorry, I'll go home today). Adding 'mata kondo' (maybe next time) sounds even kinder.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "zashiki",
+      "title": "座敷に 上がる とき",
+      "text": "くつを ぬいで、げた箱に 入れます。札は、帰るまで 持ちます。",
+      "more": "スリッパは、トイレに 行く ときに はきます。たたみの 上には、スリッパで 上がりません。",
+      "en": "Before you step up into a tatami room (zashiki), take off your shoes and put them in the shoe cupboard (getabako). Keep the numbered wooden tag until you leave: it is the key. Slippers are for going to the toilet; do not wear them on the tatami.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     }

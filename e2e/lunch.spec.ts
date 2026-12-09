@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { FOOD_TOTAL, micReady } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -194,7 +194,7 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
           break;
         }
         case "food-book": {
-          await expect(page.getByTestId("food-book-count")).toHaveText("1 / 23");
+          await expect(page.getByTestId("food-book-count")).toHaveText(`1 / ${FOOD_TOTAL}`);
           await expect(page.getByTestId("food-book-natto")).toHaveAttribute("data-got", "true");
           await page.screenshot({ path: `${SHOTS}/lunch-zz-book.png` });
           await page.getByTestId("food-book-done").click();

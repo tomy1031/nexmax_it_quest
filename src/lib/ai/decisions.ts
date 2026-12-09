@@ -11,8 +11,20 @@
  *
  * テスト（e2e）では window.__fakeDecision を 置いて 本物の API を 呼ばずに 通す。
  */
-import type { WrapReportData } from "@/content/schema";
+import {
+  MAIL_FIELD_IDS,
+  type MailFieldId,
+  type MailTask,
+  type WrapReportData,
+} from "@/content/schema";
 import { isDevTools } from "@/lib/env";
+import {
+  judgeMailRule,
+  mailPassed,
+  type MailJudgeResult,
+  type MailStatus,
+  type MailTexts,
+} from "@/lib/mail";
 import {
   judgeReviewRule,
   reviewLongEnough,
@@ -84,6 +96,8 @@ export interface FakeDecisionScript {
   wrapReport?: WrapJudgeResult[];
   /** プルリクエストの 行の 質問の 判定結果（順番に 消費される）。 */
   reviewQuestion?: ReviewJudgeResult[];
+  /** お客さまへの メールの 判定結果（順番に 消費される）。 */
+  mail?: MailJudgeResult[];
 }
 
 declare global {
@@ -600,6 +614,71 @@ export async function judgeReviewQuestion(
         : rule.reply;
     const ok = polite && question;
     return { polite, question, passed: ok, reply, source: "ai" };
+  } catch {
+    return rule;
+  }
+}
+
+// ── 5. お客さまへの メール（欄ごと）の 判定（Gemini Decision 1。docs/design/09_チケットと朝礼.md §6） ─────────
+
+/**
+ * メールの 6つの 欄（件名・宛名・名乗り・お礼・次の 予定・結び）と ていねいさを 1回で 見る。
+ * 決まりで ✕に なる 欄（空・「様」が 無い など）と、くだけた 言葉は、AI の 答えに かかわらず そのまま にする。
+ * キーが 無い・失敗した ときは 決まりの 判定（judgeMailRule）に 切りかえる。
+ */
+export async function judgeMail(
+  apiKey: string,
+  mail: MailTask,
+  texts: MailTexts,
+  fetchImpl: typeof fetch = fetch,
+): Promise<MailJudgeResult> {
+  if (isDevTools && typeof window !== "undefined" && window.__fakeDecision?.mail) {
+    const next = window.__fakeDecision.mail.shift();
+    if (next) return next;
+  }
+  const rule = judgeMailRule(texts, mail);
+  if (!apiKey.trim()) return rule;
+
+  const input = [
+    `Situation: ${mail.context}`,
+    "The learner wrote each part of the email in Japanese:",
+    ...mail.fields.map((f) => `[${f.id}] ${texts[f.id].trim() || "(empty)"}`),
+  ].join("\n");
+  const levels = {
+    missing: "Not written, wrong, or does not do this at all.",
+    partial: "Written, but not quite right or not polite enough for a client.",
+    clear: "Clearly and politely does this.",
+  };
+  const questions: Record<string, DecisionQuestion> = {};
+  for (const f of mail.fields)
+    questions[f.id] = { type: "choice", instructions: f.check, criteria: levels };
+  questions.polite = {
+    type: "noul",
+    instructions:
+      "Is the whole email polite enough for a business client (desu / masu / gozaimasu forms, no casual words like ryoukai desu, -ssu, ja mata)?",
+    criteria: {
+      true_description: "Polite business Japanese.",
+      false_description: "At least one part is plain or casual.",
+    },
+  };
+  try {
+    const res = await createDecision(apiKey, input, questions, fetchImpl);
+    const items = {} as Record<MailFieldId, MailStatus>;
+    for (const id of MAIL_FIELD_IDS) {
+      const ans = res.answers[id];
+      const c = ans?.type === "choice" ? ans.choice : "missing";
+      items[id] =
+        rule.items[id] === "missing"
+          ? "missing"
+          : c === "clear"
+            ? "ok"
+            : c === "partial"
+              ? "partial"
+              : "missing";
+    }
+    const pol = res.answers.polite;
+    const polite = !rule.casual && pol?.type === "noul" && pol.noul >= 0.5;
+    return { items, polite, casual: rule.casual, passed: mailPassed(items, polite), source: "ai" };
   } catch {
     return rule;
   }

@@ -10,6 +10,7 @@ import { block, box, FLAT, merge, stairs } from "@/factory/kit";
 import {
   HangingSign,
   LedBoard,
+  NoteBoard,
   PlatformSlab,
   StationNameBoard,
   TrainExterior,
@@ -21,7 +22,7 @@ import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
-import { Crowd, npcLook, Walkers } from "@/three/Crowd";
+import { Crowd, npcLook, Walkers, type NpcSpec } from "@/three/Crowd";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { placePlayer, player } from "@/three/player";
 import { useLayout } from "@/three/layout";
@@ -39,6 +40,18 @@ const RIDERS = [
 ];
 /** 女性専用車両の 札（御堂筋線の ホームだけ）。 */
 const WOMEN_ONLY: [number, number, number] = [2.2, 2.75, -9.3];
+/** 夜の ホーム（帰りの 電車）の 電光掲示板に 置く ことばの 印（docs/design/08_ランチと飲み会.md §3-6）。 */
+const NIGHT_WORD: Record<string, string> = {
+  "awaza-night": "ikisaki",
+  "hommachi-midosuji-night": "saishu",
+  "tennoji-night": "shuden",
+};
+/** 夜の ホームの 人（朝より ずっと 少ない。電車を 待つ 人が 3人だけ）。 */
+const NIGHT_PEOPLE: NpcSpec[] = [
+  { pos: [-2.4, 0, -3], yaw: -Math.PI / 2, holding: "phone" },
+  { pos: [-2.4, 0, -9], yaw: -Math.PI / 2, casual: true },
+  { pos: [2.4, 0, -12.6], yaw: Math.PI / 2, holding: "briefcase" },
+];
 
 /**
  * 島式のホーム（左右に線路）。看板と電光掲示板の中身は content/places.json。
@@ -47,7 +60,8 @@ const WOMEN_ONLY: [number, number, number] = [2.2, 2.75, -9.3];
  */
 export function PlatformScene({ placeId }: { placeId: string }) {
   const place = PLACES.platforms.find((p) => p.id === placeId)!;
-  const arrival = placeId === "awaza";
+  const arrival = placeId === "awaza" || place.arrival === true;
+  const night = place.night === true;
 
   useSceneLayout({
     anchors: {
@@ -75,6 +89,9 @@ export function PlatformScene({ placeId }: { placeId: string }) {
 
   const [trainsIn, setTrainsIn] = useState(arrival);
   const [boarded, setBoarded] = useState<"left" | "right" | null>(null);
+  // 乗らずに 電車を 見送る（夜の 本町。走って 乗らない）。round が 進むと、次の 電車が 来て、電光掲示板も 1つ 進む
+  const [leaving, setLeaving] = useState(false);
+  const [round, setRound] = useState(0);
   const lastClicked = useRef<"left" | "right">("right");
 
   // どちらの電車をクリックしたか（台本より先に、合図そのものを見る）
@@ -95,6 +112,14 @@ export function PlatformScene({ placeId }: { placeId: string }) {
           window.setTimeout(() => playSfx("chime"), 300);
           setTrainsIn(true);
         }
+        if (id === "trains-leave") {
+          setLeaving(true);
+          window.setTimeout(() => {
+            setTrainsIn(false);
+            setLeaving(false);
+            setRound((r) => r + 1);
+          }, 3200);
+        }
         if (id === "board" || id === "board-wrong") {
           const side = lastClicked.current;
           const x = side === "left" ? -TRACK_X : TRACK_X;
@@ -110,11 +135,15 @@ export function PlatformScene({ placeId }: { placeId: string }) {
     place.tracks.find((tr) => tr.side === "left"),
     place.tracks.find((tr) => tr.side === "right"),
   ];
+  // 見送った 電車の 分だけ、電光掲示板を 先へ 進める（朝は round が 0 の まま）
+  const ledRows = (tr: NonNullable<typeof led1>) =>
+    tr.led.slice(round, round + 2).map((r) => ({ ...r, track: String(tr.track) }));
+  const nightWord = NIGHT_WORD[placeId];
 
   return (
     <>
-      <Lights preset="underground" />
-      <color attach="background" args={["#cfd6df"]} />
+      <Lights preset={night ? "night" : "underground"} />
+      <color attach="background" args={[night ? "#8f98aa" : "#cfd6df"]} />
       <PlatformSlab
         width={WIDTH}
         length={LENGTH}
@@ -148,10 +177,11 @@ export function PlatformScene({ placeId }: { placeId: string }) {
               next={sx < 0 ? place.prev : place.next}
             />
             <Train
+              key={`${tr.side}-${round}`}
               side={tr.side}
               lineId={place.line}
               trainsIn={trainsIn}
-              departing={boarded === tr.side || (boarded !== null && !arrival)}
+              departing={leaving || boarded === tr.side || (boarded !== null && !arrival)}
               id={`train-${tr.track}`}
             />
           </group>
@@ -161,14 +191,25 @@ export function PlatformScene({ placeId }: { placeId: string }) {
         <LedBoard
           position={[-1.25, 2.55, 4]}
           title={`${led1.track}${t("sign.track")}`}
-          rows={led1.led.map((r) => ({ ...r, track: String(led1.track) }))}
+          rows={ledRows(led1)}
+          now={place.now}
         />
       )}
       {led2 && (
         <LedBoard
           position={[led1 ? 1.25 : 0, 2.55, 4]}
           title={`${led2.track}${t("sign.track")}`}
-          rows={led2.led.map((r) => ({ ...r, track: String(led2.track) }))}
+          rows={ledRows(led2)}
+          now={place.now}
+        />
+      )}
+      {/* 夜の 時刻は 作り物（終電の 時刻は 確かめて いない。docs/research/大阪メトロ.md）。3D の 中にも 書く */}
+      {night && (
+        <NoteBoard
+          position={[0, 2.06, 4.02]}
+          width={2.4}
+          height={0.17}
+          text={t("sign.appTime")}
         />
       )}
       {/* 看板・電光掲示板の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
@@ -179,7 +220,21 @@ export function PlatformScene({ placeId }: { placeId: string }) {
           size={[3.8, 0.5]}
         />
       )}
-      <WordSpot word="denkokeijiban" position={[led1 ? -1.25 : 0, 2.55, 4.1]} size={[2.2, 0.7]} />
+      {nightWord ? (
+        <>
+          {/* 夜は、乗る 電車の 電光掲示板（左。着いた ホームは 1つだけ）に 夜の ことば、もう 1つに 電光掲示板 */}
+          <WordSpot word={nightWord} position={[led1 ? -1.25 : 0, 2.55, 4.1]} size={[2.2, 0.7]} />
+          {led1 && led2 && (
+            <WordSpot word="denkokeijiban" position={[1.25, 2.55, 4.1]} size={[2.2, 0.7]} />
+          )}
+        </>
+      ) : (
+        <WordSpot
+          word="denkokeijiban"
+          position={[led1 ? -1.25 : 0, 2.55, 4.1]}
+          size={[2.2, 0.7]}
+        />
+      )}
 
       {/* 日本の なぜ？（エスカレーターの 立つ 側・点字ブロック・女性専用車両） */}
       <Escalator position={ESCALATOR} rotationY={Math.PI} />
@@ -205,7 +260,7 @@ export function PlatformScene({ placeId }: { placeId: string }) {
         size={[0.5, 0.12, 1.2]}
         markerUp={0.3}
       />
-      {place.line === "M" && (
+      {place.line === "M" && !night && (
         <>
           <WomenOnlySign position={WOMEN_ONLY} />
           <WomenOnlyFloor position={[WOMEN_ONLY[0], 0, WOMEN_ONLY[2] + 0.6]} />
@@ -222,7 +277,8 @@ export function PlatformScene({ placeId }: { placeId: string }) {
       <Prop url="station/wall-clock" position={[2.55, 0.6, -1.68]} />
       <Prop url="station/wall-clock" position={[-2.55, 0.6, 9.68]} rotationY={Math.PI} />
       <Many url="street/bin" at={[{ p: [0.9, 0, 9.6] }, { p: [-0.9, 0, -17.6] }]} />
-      {!arrival && (
+      {night && <Crowd people={NIGHT_PEOPLE} />}
+      {!arrival && !night && (
         <Crowd
           people={[
             { pos: [-2.4, 0, -4.2], yaw: -Math.PI / 2 },

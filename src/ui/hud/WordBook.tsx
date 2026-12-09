@@ -18,6 +18,7 @@ const PLACE_LABEL: Record<PlaceId, UiKey> = {
   shokudo: "place.shokudo",
   izakaya: "place.izakaya",
   konbini: "place.konbini",
+  supermarket: "place.supermarket",
   other: "place.other",
 };
 const PLACE_ICON: Record<PlaceId, string> = {
@@ -27,6 +28,7 @@ const PLACE_ICON: Record<PlaceId, string> = {
   shokudo: "🍱",
   izakaya: "🏮",
   konbini: "🏪",
+  supermarket: "🛒",
   other: "📒",
 };
 

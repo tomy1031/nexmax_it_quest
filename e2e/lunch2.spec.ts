@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { FOOD_TOTAL, micReady } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -137,7 +137,7 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
           break;
         }
         case "food-book": {
-          await expect(page.getByTestId("food-book-count")).toHaveText("1 / 23");
+          await expect(page.getByTestId("food-book-count")).toHaveText(`1 / ${FOOD_TOTAL}`);
           await expect(page.getByTestId("food-book-napolitan")).toHaveAttribute("data-got", "true");
           await page.screenshot({ path: `${SHOTS}/lunch2-zz-book.png` });
           await page.getByTestId("food-book-done").click();
@@ -212,7 +212,7 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
         });
         await quest(page, "emit", "click:why-okane-zara");
         await expect(page.getByTestId("why")).toContainText("皿");
-        await expect(page.getByTestId("why-count")).toContainText("1 / 16");
+        await expect(page.getByTestId("why-count")).toContainText(/1 \/ \d+/);
         // はじめて 見つけたので、むらさきの 紙ふぶきと ネクマックスが 出て、すぐ 消える（07 の G6）
         await page.waitForFunction(
           () => (window as unknown as { __whyCheer: number }).__whyCheer === 1,
@@ -307,7 +307,7 @@ async function checkTownGrows(page: Page) {
   await expect(page.getByTestId("town-map")).toHaveAttribute("data-season", "spring");
   // A8: お店で 見つけた 日本の なぜ？（皿）の 数
   await expect(page.getByTestId("select-whys")).toHaveAttribute("data-found", "1");
-  await expect(page.getByTestId("select-whys")).toContainText("1 / 16");
+  await expect(page.getByTestId("select-whys")).toContainText(/1 \/ \d+/);
   await checkNoOverlap(page, "stage-card-life2");
   // E3: 修了証の たな。サンプルの 店は 修了証が ない（食べ物ずかんが 代わり）ので、まだ 全部「？」
   await page.getByTestId("select-certs").click();
@@ -351,7 +351,17 @@ async function checkTownGrows(page: Page) {
   // E1: 全部の 建物を クリアすると 夜に なる（全部の 窓に 明かり）
   await page.evaluate(() => {
     const g = JSON.parse(localStorage.getItem("nexmax-it-quest:game")!);
-    for (const id of ["stage1", "stage2", "stage3", "lunch", "nomikai", "lunch2", "konbini"])
+    for (const id of [
+      "stage1",
+      "stage2",
+      "stage3",
+      "lunch",
+      "nomikai",
+      "lunch2",
+      "konbini",
+      "supermarket",
+      "kaerimichi",
+    ])
       g.state.stages[id] = { cleared: true, clearedAt: "2027-04-01T09:00:00.000Z" };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });

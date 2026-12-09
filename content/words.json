@@ -641,6 +641,48 @@
       "kind": "work"
     },
     {
+      "id": "kenmei",
+      "word": "件名",
+      "icon": "🏷️",
+      "easy": "メールの 題です。何の メールかを 短く 書きます。",
+      "en": "email subject",
+      "kind": "work"
+    },
+    {
+      "id": "atena",
+      "word": "宛名",
+      "icon": "📮",
+      "easy": "メールの はじめに 書く、相手の 会社と 名前です。",
+      "en": "addressee (the name at the top of an email or letter)",
+      "kind": "work"
+    },
+    {
+      "id": "shomei",
+      "word": "署名",
+      "icon": "✍️",
+      "easy": "メールの 最後に 書く、自分の 会社と 名前です。",
+      "en": "email signature",
+      "kind": "work"
+    },
+    {
+      "id": "sama",
+      "word": "様",
+      "forms": ["〇〇様", "山本様"],
+      "icon": "🙇",
+      "easy": "「さん」より ていねいな 言い方です。お客さまに 使います。",
+      "en": "-sama: a very polite way to say Mr./Ms. (used for clients)",
+      "kind": "work"
+    },
+    {
+      "id": "itashimasu",
+      "word": "いたします",
+      "forms": ["お願いいたします"],
+      "icon": "🙏",
+      "easy": "「します」の、もっと ていねいな 言い方です。",
+      "en": "itashimasu: a humble, very polite form of 'shimasu' (do)",
+      "kind": "work"
+    },
+    {
       "id": "haizoku",
       "word": "配属",
       "icon": "🧩",
@@ -1129,6 +1171,15 @@
       "kind": "life"
     },
     {
+      "id": "odoroku",
+      "word": "おどろく",
+      "forms": ["おどろき", "おどろいた"],
+      "icon": "😲",
+      "easy": "思って いなかった ことに、びっくり する ことです。",
+      "en": "to be surprised",
+      "kind": "life"
+    },
+    {
       "id": "kotowaru",
       "word": "断る",
       "icon": "🙇",
@@ -1363,6 +1414,94 @@
       "kind": "life"
     },
     {
+      "id": "supermarket",
+      "word": "スーパー",
+      "icon": "🛒",
+      "easy": "肉・魚・野菜など、毎日の 食べ物を 安く 買える 店です。",
+      "en": "supermarket",
+      "kind": "life"
+    },
+    {
+      "id": "kago",
+      "word": "かご",
+      "icon": "🧺",
+      "easy": "店で、買う 物を 入れて 運ぶ 入れ物です。",
+      "en": "shopping basket",
+      "kind": "life"
+    },
+    {
+      "id": "zeikomi",
+      "word": "税込",
+      "icon": "🧾",
+      "easy": "税金が 入った 値段です。レジで はらう 値段です。",
+      "en": "tax included",
+      "kind": "life"
+    },
+    {
+      "id": "zeinuki",
+      "word": "税抜",
+      "icon": "🏷️",
+      "easy": "税金が 入って いない 値段です。",
+      "en": "before tax (tax not included)",
+      "kind": "life"
+    },
+    {
+      "id": "tamago",
+      "word": "卵",
+      "icon": "🥚",
+      "easy": "スーパーでは、10こ 入りの パックで 売って います。",
+      "en": "egg",
+      "kind": "life"
+    },
+    {
+      "id": "yugata",
+      "word": "夕方",
+      "icon": "🌇",
+      "easy": "昼の あとで、夜の 前の 時間です。",
+      "en": "early evening",
+      "kind": "life"
+    },
+    {
+      "id": "hangaku",
+      "word": "半額",
+      "icon": "🔖",
+      "easy": "値段の 半分です。500円なら 250円です。",
+      "en": "half price",
+      "kind": "life"
+    },
+    {
+      "id": "waribiki",
+      "word": "割引",
+      "icon": "📉",
+      "easy": "値段を 安く する ことです。「2割引」は 20% 安いです。",
+      "en": "discount",
+      "kind": "life"
+    },
+    {
+      "id": "self-regi",
+      "word": "セルフレジ",
+      "icon": "🖥️",
+      "easy": "自分で 商品の バーコードを 読んで、はらう レジです。",
+      "en": "self-checkout",
+      "kind": "life"
+    },
+    {
+      "id": "point-card",
+      "word": "ポイントカード",
+      "icon": "💳",
+      "easy": "買い物を すると、ポイントが たまる カードです。",
+      "en": "loyalty point card",
+      "kind": "life"
+    },
+    {
+      "id": "sacker",
+      "word": "サッカー台",
+      "icon": "🛍️",
+      "easy": "買った 物を、自分で 袋に 入れる 台です。",
+      "en": "bagging counter",
+      "kind": "life"
+    },
+    {
       "id": "bento",
       "word": "お弁当",
       "icon": "🍱",
@@ -1451,6 +1590,38 @@
       "kind": "life"
     },
     {
+      "id": "shuden",
+      "word": "終電",
+      "icon": "🌙",
+      "easy": "夜 いちばん 最後の 電車です。",
+      "en": "last train (of the day)",
+      "kind": "life"
+    },
+    {
+      "id": "saishu",
+      "word": "最終",
+      "icon": "🔚",
+      "easy": "いちばん 最後です。電光掲示板では、最後の 電車です。",
+      "en": "last; final (on a station board: the last train)",
+      "kind": "life"
+    },
+    {
+      "id": "ikisaki",
+      "word": "行き先",
+      "icon": "🏁",
+      "easy": "電車が 最後に 着く 駅です。",
+      "en": "destination (where the train ends)",
+      "kind": "life"
+    },
+    {
+      "id": "kakekomi",
+      "word": "駆け込み乗車",
+      "icon": "🏃",
+      "easy": "閉まる ドアに、走って 乗る ことです。危ないです。",
+      "en": "rushing onto a train as the doors close",
+      "kind": "life"
+    },
+    {
       "id": "karaage",
       "word": "からあげ",
       "icon": "🍗",
@@ -1472,6 +1643,56 @@
       "icon": "🚪",
       "easy": "今、店に 入る ことが できます。",
       "en": "open (for business)",
+      "kind": "life"
+    },
+    {
+      "id": "zashiki",
+      "word": "座敷",
+      "forms": ["お座敷"],
+      "icon": "🍶",
+      "easy": "たたみの 部屋です。くつを ぬいで 上がります。",
+      "en": "a tatami room (in a restaurant) where you sit on the floor",
+      "kind": "life"
+    },
+    {
+      "id": "getabako",
+      "word": "げた箱",
+      "icon": "👞",
+      "easy": "くつを 入れる たなです。",
+      "en": "shoe cupboard",
+      "kind": "life"
+    },
+    {
+      "id": "fuda",
+      "word": "札",
+      "icon": "🔢",
+      "easy": "番号が 書いて ある 小さい 板です。",
+      "en": "a small tag with a number (for a shoe cupboard, it is also the key)",
+      "kind": "life"
+    },
+    {
+      "id": "zabuton",
+      "word": "座布団",
+      "icon": "🟥",
+      "easy": "床に 座る ときに しく、四角い クッションです。",
+      "en": "floor cushion (zabuton)",
+      "kind": "life"
+    },
+    {
+      "id": "seiza",
+      "word": "正座",
+      "icon": "🧎",
+      "easy": "ひざを まげて、足の 上に 座る 座り方です。",
+      "en": "seiza (formal kneeling posture)",
+      "kind": "life"
+    },
+    {
+      "id": "kuzusu",
+      "word": "足を くずして",
+      "forms": ["足を くずす", "足を くずします"],
+      "icon": "🦵",
+      "easy": "正座を やめて、楽に 座る ことです。",
+      "en": "to sit comfortably (stop sitting in seiza)",
       "kind": "life"
     }
   ]

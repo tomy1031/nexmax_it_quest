@@ -50,6 +50,7 @@ describe("ステージ3の 台本", () => {
       "aoba",
       "okure-hayaku",
       "kikanai-to",
+      "business-mail",
     ]);
     for (const id of used) expect(tips.has(id)).toBe(true);
   });
@@ -118,5 +119,17 @@ describe("会議室の 席", () => {
   it("山本社長と ヘンディさんは 向かい合う", () => {
     expect(SEATS.yamamoto!.pos[2]).toBe(SEATS.hendy!.pos[2]);
     expect(Math.sign(SEATS.yamamoto!.yaw)).toBe(-Math.sign(SEATS.hendy!.yaw));
+  });
+
+  it("お客さまへの メールは、チームへの 報告の あと・修了証の 前（docs/design/09_チケットと朝礼.md §6）", () => {
+    const at = (f: (b: Beat) => boolean) => beats.findIndex(f);
+    const report = at(
+      (b) => b.t === "panel" && b.id === "wrap-report" && b.mode === "stage3-meeting",
+    );
+    const mail = at((b) => b.t === "panel" && b.id === "mail" && b.mode === "yamamoto-thanks");
+    const cert = at((b) => b.t === "panel" && b.id === "certificate");
+    expect(report).toBeGreaterThan(0);
+    expect(mail).toBeGreaterThan(report);
+    expect(cert).toBeGreaterThan(mail);
   });
 });

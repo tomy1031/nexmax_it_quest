@@ -8,6 +8,8 @@ import lunch2Json from "@content/stages/lunch2.json";
 import nomikaiJson from "@content/stages/nomikai.json";
 import nomikaiAdvJson from "@content/stages/nomikai-adv.json";
 import konbiniJson from "@content/stages/konbini.json";
+import supermarketJson from "@content/stages/supermarket.json";
+import kaerimichiJson from "@content/stages/kaerimichi.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
@@ -34,6 +36,8 @@ const STAGES: Record<string, StageFile> = {
   nomikai: nomikaiJson as StageFile,
   "nomikai-adv": nomikaiAdvJson as StageFile,
   konbini: konbiniJson as StageFile,
+  supermarket: supermarketJson as StageFile,
+  kaerimichi: kaerimichiJson as StageFile,
 };
 
 function webglOk(): boolean {

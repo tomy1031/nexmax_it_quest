@@ -7,6 +7,7 @@ import {
   DoorChime,
   Escalator,
   Genkan,
+  Getabako,
   NorenDoor,
   OshiboriSet,
   PrioritySign,
@@ -15,7 +16,10 @@ import {
   UmbrellaStand,
   WomenOnlyFloor,
   WomenOnlySign,
+  WoodTag,
+  Zabuton,
 } from "@/factory/why-parts";
+import { lowTableGeo, tatamiGeo } from "@/factory/zashiki";
 import { DEFAULT_AVATAR } from "@/lib/store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -161,10 +165,50 @@ export const WHY_SHOTS: Record<string, ShotDef> = {
       </>
     ),
   },
+  "why-inemuri": {
+    camera: { pos: [1.0, 1.2, 2.5], look: [-0.1, 0.85, 0.1], fov: 42 },
+    light: "train",
+    scene: () => (
+      <>
+        <mesh geometry={NIGHT_SEAT} material={FLAT} />
+        <group position={[-0.2, 0.26, 0.3]}>
+          <Chibi
+            config={{ ...DEFAULT_AVATAR, outfit: "suit", hairStyle: "side", height: 172 }}
+            motion="sit-sleep"
+            seated
+          />
+        </group>
+      </>
+    ),
+  },
   "why-kasa-tate": {
     camera: { pos: [0.6, 0.95, 1.25], look: [0, 0.6, 0], fov: 40 },
     light: "day",
     scene: () => <UmbrellaStand position={[0, 0, 0]} />,
+  },
+  // 座敷（docs/design/08_ランチと飲み会.md §3-5）: げた箱と 木の 札、たたみと 座布団
+  "why-getabako": {
+    camera: { pos: [0.8, 1.0, 2.15], look: [0.05, 0.66, 0], fov: 40 },
+    light: "room",
+    scene: () => (
+      <>
+        <Getabako position={[0, 0, 0]} taken={12} />
+        <WoodTag position={[0.42, 0.42, 0.42]} rotation={[0, -0.35, 0.15]} num={12} scale={1.6} />
+        <mesh geometry={GETA_FLOOR} material={FLAT} />
+      </>
+    ),
+  },
+  "why-zabuton": {
+    camera: { pos: [1.1, 1.2, 1.65], look: [0, 0.1, -0.05], fov: 40 },
+    light: "room",
+    scene: () => (
+      <>
+        <mesh geometry={TATAMI} material={FLAT} />
+        <mesh geometry={LOW_TABLE} material={FLAT} />
+        <Zabuton position={[-0.35, 0, 0.45]} />
+        <Zabuton position={[0.35, 0, 0.45]} rotationY={0.08} />
+      </>
+    ),
   },
 };
 
@@ -182,5 +226,19 @@ const PRIORITY_SEAT = merge([
   block(1.6, 0.45, 0.5, "#f08a24", { pos: [0, 0, 0.25] }),
   block(1.6, 0.5, 0.1, "#d97a1c", { pos: [0, 0.45, 0.05] }),
   block(1.8, 2.4, 0.08, "#e6e9ed", { pos: [0, 0, -0.04] }),
+]);
+const TATAMI = tatamiGeo(2.4, 1.8);
+const LOW_TABLE = lowTableGeo(1.4, 0.8, 0, 0.4);
+LOW_TABLE.translate(0, 0, -0.35);
+const GETA_FLOOR = merge([
+  block(2.0, 0.04, 1.4, "#9a6f48", { pos: [0, -0.04, 0.3] }),
+  block(0.42, 0.05, 0.5, "#a6a196", { pos: [0.55, 0, 0.55] }),
+]);
+/** 夜の 電車の 座席と、まっ暗な 窓（寝て いる 人）。 */
+const NIGHT_SEAT = merge([
+  block(1.6, 0.45, 0.5, "#7d93c4", { pos: [0, 0, 0.25] }),
+  block(1.6, 0.5, 0.1, "#6a80b2", { pos: [0, 0.45, 0.05] }),
+  block(1.8, 2.4, 0.08, "#e6e9ed", { pos: [0, 0, -0.04] }),
+  block(1.2, 0.7, 0.02, "#2c3448", { pos: [0, 1.1, 0.01] }),
 ]);
 const DESK_TOP = merge([block(0.8, 0.03, 0.5, "#c9a77c", { pos: [0, -0.03, 0] })]);

@@ -178,7 +178,7 @@ async function pressStationSpots(page: Page, seen: Set<string>, waiting: string)
     );
     await quest(page, "emit", "click:why-escalator");
     await expect(page.getByTestId("why")).toContainText("エスカレーター");
-    await expect(page.getByTestId("why-count")).toContainText("/ 16");
+    await expect(page.getByTestId("why-count")).toContainText(/\/ \d+/);
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${SHOTS}/why-escalator.png` });
     await page.getByTestId("why-close").click();

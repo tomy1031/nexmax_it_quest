@@ -78,7 +78,9 @@
       "heard": ["納豆", "なっとう"],
       "senpai": "体に いいですよ。わたしは 好きです。",
       "mystery": true,
-      "level": "basic"
+      "level": "basic",
+      "odoroki": 3,
+      "cambodia": "カンボジアにも、においの 強い 食べ物は ありますか？"
     },
     {
       "id": "tamago-kake",
@@ -92,7 +94,9 @@
       "heard": ["卵かけ", "たまごかけ", "玉子かけ"],
       "senpai": "しょうゆを 少し かけて、まぜて 食べます。",
       "mystery": true,
-      "level": "basic"
+      "level": "basic",
+      "odoroki": 3,
+      "cambodia": "カンボジアでも、卵を 生で 食べますか？"
     },
     {
       "id": "umeboshi",
@@ -106,7 +110,9 @@
       "heard": ["梅干し", "うめぼし", "梅ぼし"],
       "senpai": "すっぱいですが、元気が 出ますよ。",
       "mystery": true,
-      "level": "basic"
+      "level": "basic",
+      "odoroki": 2,
+      "cambodia": "カンボジアにも、すっぱい 食べ物は ありますか？"
     },
     {
       "id": "omurice",
@@ -202,7 +208,9 @@
       "tastes": ["あつい", "おいしい"],
       "heard": ["月見", "つきみ"],
       "senpai": "卵が 月に 見えますね。",
-      "level": "advanced"
+      "level": "advanced",
+      "odoroki": 2,
+      "cambodia": "カンボジアでも、生の 卵を 食べますか？"
     },
     {
       "id": "tororo-soba",
@@ -214,7 +222,9 @@
       "tastes": ["ねばねば", "つめたい"],
       "heard": ["とろろ", "トロロ"],
       "senpai": "とろろは、体に いいですよ。",
-      "level": "advanced"
+      "level": "advanced",
+      "odoroki": 2,
+      "cambodia": "カンボジアにも、ねばねばする 食べ物は ありますか？"
     },
     {
       "id": "ochazuke",
@@ -226,7 +236,9 @@
       "tastes": ["あつい", "おいしい"],
       "heard": ["お茶づけ", "お茶漬け", "おちゃづけ", "茶漬け"],
       "senpai": "ごはんに お茶を かけます。おもしろいですね。",
-      "level": "advanced"
+      "level": "advanced",
+      "odoroki": 1,
+      "cambodia": "カンボジアでも、ごはんに お茶を かけますか？"
     },
     {
       "id": "oyakodon",
@@ -288,6 +300,72 @@
       "heard": ["おにぎり"],
       "senpai": "コンビニには、いろいろな おにぎりが ありますよ。",
       "level": "konbini"
+    },
+    {
+      "id": "nishin-soba",
+      "name": "にしんそば",
+      "icon": "🐟",
+      "easy": "そばの 上に、あまく 煮た 魚（にしん）が のって います。",
+      "en": "soba topped with a sweet simmered herring",
+      "price": 950,
+      "tastes": ["あまい", "あつい"],
+      "heard": ["にしん", "ニシン", "鰊"],
+      "senpai": "京都で よく 食べる そばですよ。",
+      "mystery": true,
+      "level": "advanced",
+      "surprise": "そばの 上に、大きな 魚が のって います！",
+      "odoroki": 2,
+      "cambodia": "カンボジアでも、めんと 魚を いっしょに 食べますか？"
+    },
+    {
+      "id": "unaju",
+      "name": "うな重",
+      "icon": "🍱",
+      "easy": "うなぎを あまい たれで 焼いて、ごはんに のせます。",
+      "en": "grilled eel with sweet sauce on rice, in a box",
+      "price": 2800,
+      "tastes": ["あまい", "おいしい"],
+      "heard": ["うな重", "うなじゅう", "うなぎ", "鰻"],
+      "senpai": "うなぎは、夏に 食べる 人が 多いです。",
+      "mystery": true,
+      "level": "advanced",
+      "surprise": "長い 魚の うなぎでした！",
+      "odoroki": 2,
+      "cambodia": "カンボジアでも、うなぎを 食べますか？"
+    },
+    {
+      "id": "tako-su",
+      "name": "たこの 酢の物",
+      "icon": "🐙",
+      "easy": "たこを うすく 切って、酢と きゅうりで あえた 物です。",
+      "en": "octopus and cucumber in vinegar",
+      "price": 550,
+      "tastes": ["すっぱい", "つめたい"],
+      "heard": ["たこ", "タコ", "蛸", "酢の物", "すのもの"],
+      "senpai": "たこは、たこ焼きにも 入って いますよ。",
+      "mystery": true,
+      "level": "advanced",
+      "research": "tako",
+      "surprise": "たこの 足が 見えます！",
+      "odoroki": 2,
+      "cambodia": "カンボジアでは、たこを 食べますか？"
+    },
+    {
+      "id": "uni-don",
+      "name": "うに丼",
+      "icon": "🍚",
+      "easy": "海の 生き物の うにを、生で ごはんに のせます。",
+      "en": "raw sea urchin on rice",
+      "price": 3200,
+      "tastes": ["あまい", "やわらかい"],
+      "heard": ["うに", "ウニ", "雲丹"],
+      "senpai": "高いですが、とても おいしいですよ。",
+      "mystery": true,
+      "level": "advanced",
+      "research": "uni",
+      "surprise": "オレンジの やわらかい 物は、海の 生き物です！",
+      "odoroki": 3,
+      "cambodia": "カンボジアでも、海の 物を 生で 食べますか？"
     }
   ]
 }

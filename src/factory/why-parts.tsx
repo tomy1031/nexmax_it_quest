@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, glowMaterial, merge, paint, ring, shade } from "@/factory/kit";
 import { drawRuby } from "@/factory/text-canvas";
+import { zabutonGeo } from "@/factory/zashiki";
 import { t } from "@/lib/t";
 
 /**
@@ -447,4 +448,166 @@ export function Genkan({ position }: { position: V3 }) {
     ]);
   });
   return <mesh geometry={geo} material={FLAT} position={position} />;
+}
+
+// ── 座敷（げた箱・木の 札・座布団。docs/design/08_ランチと飲み会.md §3-5） ──
+
+/** げた箱の 小さい 戸の 数（よこ × たて）。番号は 左上から 1・2・3…。 */
+const GETA_COLS = 4;
+const GETA_ROWS = 3;
+const GETA_DEPTH = 0.36;
+
+/**
+ * 店の げた箱（木の たな。小さい 戸ごとに 番号の 木の 札が ささって いる）。原点は 床の まん中。前は +z。
+ * 札は 戸の かぎ（札を ぬくと 戸が しまる。札の 番号と 戸の 番号が 同じ）。
+ * taken: 札を ぬいた 戸の 番号（その 戸は、札の 所が 空く）。
+ */
+export function Getabako({
+  position,
+  rotationY = 0,
+  taken,
+  width = 1.1,
+  height = 1.05,
+}: {
+  position: V3;
+  rotationY?: number;
+  taken?: number;
+  width?: number;
+  height?: number;
+}) {
+  const geo = useGeo(
+    () =>
+      merge([
+        block(width, 0.08, GETA_DEPTH - 0.02, "#5b3d28", { pos: [0, 0, 0] }),
+        block(width, height - 0.08, GETA_DEPTH, "#8f5e36", { pos: [0, 0.08, 0] }),
+        // 上の 板（少し 前に 出る）と、上に のせた 小さい 植木
+        block(width + 0.06, 0.04, GETA_DEPTH + 0.04, "#6e4a2e", { pos: [0, height, 0.01] }),
+        cyl(0.07, 0.12, "#e9e2d0", { pos: [width * 0.3, height + 0.1, 0] }, 10),
+        paintBall(0.11, "#6fa05a", [width * 0.3, height + 0.24, 0]),
+      ]),
+    `${width}:${height}`,
+  );
+  const faceH = height - 0.14;
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh geometry={geo} material={FLAT} />
+      <CanvasPanel
+        width={width - 0.04}
+        height={faceH}
+        ppm={700}
+        position={[0, 0.1 + faceH / 2, GETA_DEPTH / 2 + 0.003]}
+        deps={[taken]}
+        draw={(ctx, w, h) => drawGetabako(ctx, w, h, taken)}
+      />
+    </group>
+  );
+}
+
+function paintBall(r: number, color: string, pos: V3): THREE.BufferGeometry {
+  const g = paint(new THREE.DodecahedronGeometry(r, 0), color);
+  g.translate(...pos);
+  return g;
+}
+
+/** 札の 数字（漢字では ないので、ふりがなは 要らない）。 */
+function drawNumber(ctx: CanvasRenderingContext2D, n: number, x: number, y: number, w: number) {
+  ctx.fillStyle = "#2b2422";
+  ctx.font = `800 ${w * (n >= 10 ? 0.62 : 0.85)}px sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(n), x, y);
+}
+
+function drawGetabako(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  taken: number | undefined,
+): void {
+  ctx.fillStyle = "#6e4a2e";
+  ctx.fillRect(0, 0, w, h);
+  const gap = w * 0.018;
+  const cw = (w - gap * (GETA_COLS + 1)) / GETA_COLS;
+  const ch = (h - gap * (GETA_ROWS + 1)) / GETA_ROWS;
+  for (let r = 0; r < GETA_ROWS; r += 1)
+    for (let c = 0; c < GETA_COLS; c += 1) {
+      const n = r * GETA_COLS + c + 1;
+      const x = gap + c * (cw + gap);
+      const y = gap + r * (ch + gap);
+      // 戸（明るい 木。木目の 線）
+      ctx.fillStyle = "#c99a66";
+      ctx.fillRect(x, y, cw, ch);
+      ctx.strokeStyle = "rgba(110,74,46,0.35)";
+      ctx.lineWidth = h * 0.004;
+      for (let k = 1; k < 5; k += 1) {
+        ctx.beginPath();
+        ctx.moveTo(x + cw * 0.06, y + (ch * k) / 5);
+        ctx.lineTo(x + cw * 0.94, y + (ch * k) / 5 + ch * 0.02);
+        ctx.stroke();
+      }
+      // かぎの 金具と、札を さす 所
+      const sx = x + cw * 0.5;
+      const sy = y + ch * 0.16;
+      const tw = cw * 0.26;
+      const th = ch * 0.64;
+      ctx.fillStyle = "#b8b2a6";
+      ctx.fillRect(sx - tw * 0.75, sy - ch * 0.05, tw * 1.5, th + ch * 0.1);
+      if (n === taken) {
+        // 札を ぬいた（黒い すきまだけ）
+        ctx.fillStyle = "#2b2422";
+        ctx.fillRect(sx - tw * 0.18, sy + th * 0.1, tw * 0.36, th * 0.8);
+        continue;
+      }
+      // 木の 札（番号は 黒い 字）
+      ctx.fillStyle = "#f1dcb0";
+      ctx.fillRect(sx - tw / 2, sy, tw, th);
+      ctx.strokeStyle = "#8f5e36";
+      ctx.lineWidth = h * 0.006;
+      ctx.strokeRect(sx - tw / 2, sy, tw, th);
+      drawNumber(ctx, n, sx, sy + th * 0.5, tw);
+    }
+}
+
+/** げた箱の 木の 札（番号の 字。上に 赤い ひもの 輪）。原点は 札の まん中。前は +z。 */
+export function WoodTag({
+  position,
+  rotation = [0, 0, 0],
+  num,
+  scale = 1,
+}: {
+  position: V3;
+  rotation?: V3;
+  num: number;
+  scale?: number;
+}) {
+  const geo = useGeo(() =>
+    merge([
+      box(0.07, 0.2, 0.014, "#e3c48e", { pos: [0, 0, 0] }),
+      box(0.074, 0.03, 0.016, "#8f5e36", { pos: [0, 0.085, 0] }),
+      ring(0.014, 0.003, "#c0392b", { pos: [0, 0.115, 0] }, 10),
+    ]),
+  );
+  return (
+    <group position={position} rotation={rotation} scale={scale}>
+      <mesh geometry={geo} material={FLAT} />
+      <CanvasPanel
+        width={0.06}
+        height={0.14}
+        ppm={1600}
+        position={[0, -0.02, 0.0075]}
+        deps={[num]}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#f1dcb0";
+          ctx.fillRect(0, 0, w, h);
+          drawNumber(ctx, num, w / 2, h * 0.5, w);
+        }}
+      />
+    </group>
+  );
+}
+
+/** 座布団 1まい（なぜ？の 絵）。原点は 下の 面。 */
+export function Zabuton({ position, rotationY = 0 }: { position: V3; rotationY?: number }) {
+  const geo = useGeo(() => zabutonGeo());
+  return <mesh geometry={geo} material={FLAT} position={position} rotation={[0, rotationY, 0]} />;
 }

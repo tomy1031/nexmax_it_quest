@@ -228,11 +228,14 @@ export function LedBoard({
   rotationY = 0,
   title,
   rows,
+  now,
 }: {
   position: [number, number, number];
   rotationY?: number;
   title: string;
   rows: LedRow[];
+  /** 右上に 出す 今の 時刻（夜の ホーム。この アプリの 中の 時刻）。 */
+  now?: string;
 }) {
   const frame = useMemo(
     () =>
@@ -248,6 +251,7 @@ export function LedBoard({
     second: t("sign.second"),
     bound: t("sign.bound"),
     track: t("sign.track"),
+    last: t("sign.last"),
   };
   const fontText =
     title + rows.map((r) => r.kind + r.dest).join("") + Object.values(labels).join("");
@@ -261,8 +265,8 @@ export function LedBoard({
         position={[0, 0, 0.065]}
         emissive
         fontText={fontText}
-        deps={[title, JSON.stringify(rows)]}
-        draw={(ctx, w, h) => drawLed(ctx, w, h, title, rows, labels)}
+        deps={[title, JSON.stringify(rows), now]}
+        draw={(ctx, w, h) => drawLed(ctx, w, h, title, rows, labels, now)}
       />
     </group>
   );
@@ -748,6 +752,47 @@ export function DoorScreen({
           });
           drawRuby(ctx, next, w * 0.58, h * 0.78, {
             size: h * 0.42,
+            color: "#ffffff",
+            rubyColor: "#ffffff",
+            align: "center",
+          });
+        }}
+      />
+    </group>
+  );
+}
+
+/**
+ * 小さい 案内の 札（こい 紺の 地に 白い 字。ふりがなも 白）。
+ * 夜の ホームで「時刻は この アプリの 中の 時刻です」を 3D の 中に 出す（作り物の 数字だと 分かる ように）。
+ */
+export function NoteBoard({
+  position,
+  rotationY = 0,
+  width,
+  height,
+  text,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+  width: number;
+  height: number;
+  text: string;
+}) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <CanvasPanel
+        width={width}
+        height={height}
+        ppm={520}
+        emissive
+        fontText={text}
+        deps={[text]}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#1d2f5c";
+          ctx.fillRect(0, 0, w, h);
+          drawRuby(ctx, text, w / 2, h * 0.84, {
+            size: h * 0.4,
             color: "#ffffff",
             rubyColor: "#ffffff",
             align: "center",
