@@ -21,6 +21,8 @@ import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { NippoEvening } from "@/stages/stage2/nippo-parts";
+import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
@@ -178,6 +180,8 @@ export function OfficeFloorScene() {
     shots: {
       hendy: { pos: [HENDY_DESK[0] + 1.5, 1.55, 4.3], look: [HENDY_DESK[0], 0.75, 1.6], fov: 48 },
       "my-desk": { pos: [MY_DESK[0] + 0.15, 1.3, 1.9], look: [MY_DESK[0], 0.8, 0.3], fov: 46 },
+      // 夕方の 日報（時計・カンバン・帰る ときの あいさつ）
+      ...NIPPO_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -191,6 +195,8 @@ export function OfficeFloorScene() {
   const showHendy = useWaiting("hendy");
   const showDesk = useWaiting("my-desk");
   const showDoor = useWaiting("door-a");
+  // 夕方の 日報: 17時30分の 夕やけ（窓の 外が オレンジ色）
+  const evening = stageId === "nippo";
 
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
 
@@ -274,7 +280,7 @@ export function OfficeFloorScene() {
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={["#e8f3f6"]} />
+      <color attach="background" args={[evening ? "#f8e2cc" : "#e8f3f6"]} />
       <mesh geometry={geo} material={FLAT} />
       <mesh geometry={clutter} material={FLAT} />
       <ScreenBank items={SCREENS} />
@@ -283,7 +289,7 @@ export function OfficeFloorScene() {
       {/* 窓の 外（春の 空） */}
       <mesh position={[-7.15, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[10, 1.8]} />
-        <meshBasicMaterial color="#bfe3fb" />
+        <meshBasicMaterial color={evening ? "#ffc08a" : "#bfe3fb"} />
       </mesh>
 
       {/* つくえの 島（手前の 列は 人が +z 側、おくの 列は -z 側）。向かい合う 机の 間に 布の 仕切り */}
@@ -310,7 +316,8 @@ export function OfficeFloorScene() {
       <CiBoard position={[-0.3, 0, -4.82]} />
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.2, 0.9, -4.62]} />
-      <Prop url="station/wall-clock" position={[1.55, 0.2, -4.88]} />
+      {/* 夕方の 日報では、5時30分を さす 時計に 置きかえる（nippo-parts.tsx） */}
+      {!evening && <Prop url="station/wall-clock" position={[1.55, 0.2, -4.88]} />}
       <WallCalendar position={[2.72, 1.55, -4.885]} />
 
       {/* 右の おくの すみ: サーバーの たな（ランプが ちかちか） */}
@@ -510,6 +517,7 @@ export function OfficeFloorScene() {
           <meshStandardMaterial color="#e0c27a" metalness={0.5} roughness={0.3} />
         </mesh>
       </Interactable>
+      {evening && <NippoEvening myDesk={MY_DESK} />}
       <Ready />
     </>
   );

@@ -312,6 +312,52 @@
         "task": "aoba-reserve",
         "wait": { "who": "hendy", "text": "イシュー、ありがとう ございます。すぐ 直します。" }
       }
+    },
+    {
+      "id": "nippo",
+      "repo": "nextmake / aoba-site",
+      "goal": 43,
+      "issues": [
+        {
+          "no": 41,
+          "title": "メールの 画面を テストする",
+          "state": "closed",
+          "label": "task",
+          "mine": true,
+          "comments": [{ "who": "me", "text": "テストしました。バグが 1つ ありました。" }]
+        },
+        {
+          "no": 42,
+          "title": "バグを イシューに 書く",
+          "state": "closed",
+          "label": "bug",
+          "mine": true,
+          "comments": [{ "who": "hendy", "text": "イシュー、ありがとう ございます。" }]
+        },
+        {
+          "no": 43,
+          "title": "予約の 画面を テストする",
+          "state": "open",
+          "label": "task",
+          "mine": true,
+          "comments": [{ "who": "hendy", "text": "明日、お願いします。" }]
+        },
+        {
+          "no": 44,
+          "title": "検索の 画面を 直す",
+          "state": "open",
+          "label": "bug",
+          "comments": [{ "who": "hendy", "text": "今、直して います。" }]
+        }
+      ],
+      "steps": ["open", "comment", "close"],
+      "comment": {
+        "ask": "テストが 終わったら、コメントで 伝えましょう。",
+        "frame": "テストしました。〜。",
+        "keywords": [["テスト", "てすと", "確認", "かくにん"]],
+        "miss": "まだ 足りません。「テストしました」と 書きましょう。"
+      },
+      "reply": { "who": "hendy", "text": "ありがとう ございます。" }
     }
   ]
 }

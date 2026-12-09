@@ -55,6 +55,9 @@ export function judgeWrapItems(
       out[item.id] = "missing";
     } else if (item.keywords.some((w) => s.includes(w))) {
       out[item.id] = "ok";
+    } else if (item.strict) {
+      // 決まった ことば（チケットの 番号など）が 要る 欄。ぼんやりした 文は 書けて いないと 見る
+      out[item.id] = "missing";
     } else if (item.id === "next" && endsWithMasu(s)) {
       out[item.id] = "ok";
     } else {
@@ -78,6 +81,24 @@ export function judgeWrapPolite(texts: WrapTexts): boolean {
 /** 合格の 決まり: missing が 1つも 無く、ていねい。 */
 export function wrapPassed(items: Record<WrapItemId, WrapStatus>, polite: boolean): boolean {
   return polite && WRAP_ITEM_IDS.every((id) => items[id] !== "missing");
+}
+
+/**
+ * strict の 欄（決まった ことばが 要る 欄）は、AI が ○と 見ても、ことばが 1つも 無ければ ✕に する。
+ * AI の 判定と 決まりの 判定で、合格の 線が ずれない ように する。
+ */
+export function applyStrict(
+  items: Record<WrapItemId, WrapStatus>,
+  texts: WrapTexts,
+  report: Pick<WrapReportData, "three">,
+): Record<WrapItemId, WrapStatus> {
+  const out = { ...items };
+  for (const item of report.three) {
+    if (!item.strict) continue;
+    const s = strip(texts[item.id] ?? "");
+    if (!item.keywords.some((w) => s.includes(w))) out[item.id] = "missing";
+  }
+  return out;
 }
 
 /** 3文の 報告を 決まりで 見る。 */

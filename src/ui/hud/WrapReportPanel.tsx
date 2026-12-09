@@ -261,7 +261,11 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                       data-testid={`wrap-item-${item.id}`}
                       data-status={status}
                     >
-                      {MARK[status]} <RubyText text={t(STATUS_KEY[status])} />
+                      {MARK[status]}{" "}
+                      {/* 欄ごとの 直す こと（データに あれば）。無ければ ふつうの 文 */}
+                      <RubyText
+                        text={status !== "ok" && item.fix ? item.fix : t(STATUS_KEY[status])}
+                      />
                     </p>
                   )}
                 </div>

@@ -14,6 +14,7 @@ import kaerimichiJson from "@content/stages/kaerimichi.json";
 import ameJson from "@content/stages/ame.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
 import shogaiJson from "@content/stages/shogai.json";
+import nippoJson from "@content/stages/nippo.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -44,6 +45,7 @@ const STAGES: Record<string, StageFile> = {
   kaerimichi: kaerimichiJson as StageFile,
   ame: ameJson as StageFile,
   shogai: shogaiJson as StageFile,
+  nippo: nippoJson as StageFile,
 };
 
 function webglOk(): boolean {

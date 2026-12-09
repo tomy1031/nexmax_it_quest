@@ -1011,6 +1011,13 @@ export const wrapItem = z.object({
   keywords: z.array(z.string().min(1)).min(1),
   /** AI に たずねる こと（英語。学生は 読まない）。無ければ 結論・理由・次に する こと の 問い。 */
   check: z.string().min(1).optional(),
+  /**
+   * true なら、keywords が 1つも 無い 文は「書けて いない」（✕）に する（ぼんやりした 文で 合格させない）。
+   * 夕方の 日報の「今日 やった こと」は チケットの 番号か 名前が 要る（「がんばりました。」だけは ✕。docs/design/09 §9）。
+   */
+  strict: z.boolean().optional(),
+  /** ○で ない ときに、その 欄の 下に 出す 直す こと 1つ（無ければ ふつうの 文）。 */
+  fix: learnerText.optional(),
 });
 export type WrapItem = z.infer<typeof wrapItem>;
 

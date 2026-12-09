@@ -173,6 +173,33 @@
       "pose": "guide"
     },
     {
+      "id": "nippo-mainichi",
+      "title": "なぜ 毎日 日報を 書きますか？",
+      "text": "上の 人や チームが、みんなの 仕事と 困って いる ことを 知る ためです。",
+      "more": "困って いる ことが 早く 分かると、早く 助けられます。報告・連絡・相談の 1つです。",
+      "en": "Your team leader and teammates read the daily reports to know what everyone did and who is stuck. If a problem is found early, someone can help early. It is part of 'ho-ren-so' (report, inform, consult).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "teiji-kaeru",
+      "title": "なぜ 17時30分に 帰る 人が いますか？",
+      "text": "会社には、仕事が 終わる 時間「定時」が あります。定時に なったら、帰って いいです。",
+      "more": "日本の 法律では、働く 時間は ふつう 1日 8時間までです。仕事が 終わったら、早く 帰る 人も 多いです。",
+      "en": "Every company has a regular closing time called 'teiji'. When it comes, you may go home. Under Japanese law, working hours are normally limited to 8 hours a day. Many people go home as soon as their work is done.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "osakini-aisatsu",
+      "title": "なぜ「お先に 失礼します」と 言いますか？",
+      "text": "まだ 仕事を して いる 人が いるのに、先に 帰るからです。",
+      "more": "「先に 帰って ごめんなさい」と「今日は ありがとう」の 気持ちが 入って います。残る 人は「お疲れさまでした」と 返します。",
+      "en": "You say it because you are leaving while others are still working. It carries both 'sorry to leave first' and 'thanks for today'. The people who stay answer 'otsukaresama deshita'.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "hangaku-sticker",
       "title": "なぜ 夕方に 半額の シールを はりますか？",
       "text": "お弁当や おそうざいは、今日の うちに 売りたいからです。夕方に なると、値段を 下げます。",
