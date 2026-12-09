@@ -168,15 +168,15 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
           ]}
         />
       ) : (
-      <Crowd
-        people={[
-          { pos: [-1.5, 0, -6], yaw: Math.PI },
-          { pos: [1.2, 0, -9], yaw: Math.PI, casual: true },
-          { pos: [-0.6, 0, 6], yaw: 0 },
-          { pos: [2.6, 0, 9.4], yaw: -Math.PI / 2, casual: true },
-          { pos: [2.2, 0, -4], yaw: Math.PI / 2 },
-        ]}
-      />
+        <Crowd
+          people={[
+            { pos: [-1.5, 0, -6], yaw: Math.PI },
+            { pos: [1.2, 0, -9], yaw: Math.PI, casual: true },
+            { pos: [-0.6, 0, 6], yaw: 0 },
+            { pos: [2.6, 0, 9.4], yaw: -Math.PI / 2, casual: true },
+            { pos: [2.2, 0, -4], yaw: Math.PI / 2 },
+          ]}
+        />
       )}
       <Walkers
         people={[

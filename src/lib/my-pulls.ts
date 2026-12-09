@@ -3,7 +3,7 @@ import { create } from "zustand";
 import type { MyPull } from "@/content/schema";
 
 /**
- * 自分の プルリクエストに 来た レビュー（docs/design/09_チケットと朝礼.md §9）。
+ * 自分の プルリクエストに 来た レビュー（docs/design/09_チケットと朝礼.md §10）。
  * 画面に よらない 計算（返事の 判定・台本の mode の 読み方）と、書いた 返事の 置き場所。
  */
 export const MY_PULLS = myPullsJson.pulls as MyPull[];

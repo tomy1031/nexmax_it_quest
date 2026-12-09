@@ -1,0 +1,63 @@
+{
+  "$comment": "電話の 伝言メモ（台本の panel \"dengon\" の mode）。docs/design/09_チケットと朝礼.md §11。must・good・digits・nums は 決まりの 判定、context・check は AI に わたす 英語（学生は 読まない）。",
+  "memos": [
+    {
+      "id": "aoba-yamamoto",
+      "title": "伝言メモ",
+      "ask": "ヘンディさんへの 伝言メモを 書きましょう。",
+      "to": "ヘンディさん",
+      "time": "14:05",
+      "call": [
+        "Aobaの 山本です。",
+        "ヘンディさんは いらっしゃいますか。",
+        "では、伝言を お願いします。",
+        "予約の 画面の 件です。",
+        "4時までに、お電話 ください。",
+        "番号は 06-1357-2468です。"
+      ],
+      "draft": {
+        "who": "山田さん",
+        "text": "電話が ありました。",
+        "note": "これでは、だれに 電話を すれば いいか 分かりません。"
+      },
+      "context": "A new employee at ネクストメイク (an IT company) answered the office phone while their senior Hendy was in a meeting. The caller was 山本, the president of the client company Aoba. She said: it is about the reservation screen (予約の 画面の 件); please call back by 4 o'clock (16:00); her number is 06-1357-2468. The employee now writes a short message memo for Hendy. Short notes without full sentences are fine.",
+      "fields": [
+        {
+          "id": "dare",
+          "label": "だれから",
+          "frame": "会社の 名前 ＋ 人の 名前",
+          "must": [["山本", "やまもと", "yamamoto"]],
+          "good": [["aoba", "アオバ", "あおば"]],
+          "fix": "会社の 名前と、電話を くれた 人の 名前を 書きましょう。",
+          "check": "Does it say who called: Yamamoto from Aoba? (Missing the company name is partial.)"
+        },
+        {
+          "id": "ken",
+          "label": "何の 件",
+          "frame": "〇〇の 件",
+          "must": [["予約", "よやく"]],
+          "good": [["画面", "がめん"]],
+          "fix": "何の 話か、電話で 聞いた ことばを 書きましょう。",
+          "check": "Does it say what the call was about: the reservation screen?"
+        },
+        {
+          "id": "bango",
+          "label": "折り返しの 番号",
+          "frame": "電話番号（数字）",
+          "digits": "0613572468",
+          "fix": "番号を もう 一度 確かめましょう。数字を 1つずつ 見ます。",
+          "check": "Is the call-back phone number 06-1357-2468?"
+        },
+        {
+          "id": "jikan",
+          "label": "何時までに",
+          "frame": "〇時までに",
+          "nums": ["4", "16"],
+          "good": [["まで"]],
+          "fix": "何時までに 電話を するか、書きましょう。会議の 時間では ありません。",
+          "check": "Does it say Hendy should call back by 4 o'clock (16:00)?"
+        }
+      ]
+    }
+  ]
+}

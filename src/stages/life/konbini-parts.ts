@@ -144,7 +144,13 @@ export function band(r: number, h: number, color: string, pos: V3, seg = 6): THR
   g.translate(pos[0], pos[1] + h / 2, pos[2]);
   return paint(g, color);
 }
-export function blob(rx: number, ry: number, rz: number, color: string, pos: V3): THREE.BufferGeometry {
+export function blob(
+  rx: number,
+  ry: number,
+  rz: number,
+  color: string,
+  pos: V3,
+): THREE.BufferGeometry {
   const g = new THREE.SphereGeometry(1, 8, 6);
   g.scale(rx, ry, rz);
   g.translate(...pos);

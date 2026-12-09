@@ -6,6 +6,7 @@ import stage3Json from "@content/stages/stage3.json";
 import shogaiJson from "@content/stages/shogai.json";
 import nippoJson from "@content/stages/nippo.json";
 import reviewJson from "@content/stages/review.json";
+import denwaJson from "@content/stages/denwa.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby, roundRect } from "@/factory/text-canvas";
@@ -401,6 +402,7 @@ const STAGE_DAY: Record<string, string | undefined> = {
   shogai: (shogaiJson as { day?: string }).day,
   nippo: (nippoJson as { day?: string }).day,
   review: (reviewJson as { day?: string }).day,
+  denwa: (denwaJson as { day?: string }).day,
 };
 const MONTHS = [
   "JANUARY",

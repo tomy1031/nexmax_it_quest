@@ -1,5 +1,5 @@
 {
-  "$comment": "自分の プルリクエストに 来た レビュー（docs/design/09_チケットと朝礼.md §9）。作った 人は 学生、レビューを する 人は ヘンディさん。画面の 字（Pull requests・Changes requested・Merge pull request・All checks have passed）は 本物と 同じ 英語。コメント・説明・返事の 形は やさしい 日本語。コードは 英語の まま（日本語を 入れない）。before は ステージ2の テスト画面「お問い合わせ」の バグ（名前や メールが 空でも 送信できる）を 学生が 直した 形。返事は 学生が 自分で 書く（選択式に しない）。checks の keywords は 判定に 使う（学生は 読まない）。bad は よく ない 返事の 例で、架空の 山田さん（必ず守るルール8）。",
+  "$comment": "自分の プルリクエストに 来た レビュー（docs/design/09_チケットと朝礼.md §10）。作った 人は 学生、レビューを する 人は ヘンディさん。画面の 字（Pull requests・Changes requested・Merge pull request・All checks have passed）は 本物と 同じ 英語。コメント・説明・返事の 形は やさしい 日本語。コードは 英語の まま（日本語を 入れない）。before は ステージ2の テスト画面「お問い合わせ」の バグ（名前や メールが 空でも 送信できる）を 学生が 直した 形。返事は 学生が 自分で 書く（選択式に しない）。checks の keywords は 判定に 使う（学生は 読まない）。bad は よく ない 返事の 例で、架空の 山田さん（必ず守るルール8）。",
   "pulls": [
     {
       "id": "contact-fix",

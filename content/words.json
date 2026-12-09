@@ -1569,6 +1569,47 @@
       "kind": "work"
     },
     {
+      "id": "denwa",
+      "word": "電話",
+      "icon": "☎️",
+      "easy": "遠くの 人と 声で 話す 物です。",
+      "en": "telephone / phone call",
+      "kind": "work"
+    },
+    {
+      "id": "dengon",
+      "word": "伝言",
+      "icon": "📝",
+      "easy": "いない 人に、ほかの 人が 話を 伝える ことです。",
+      "en": "message (left for someone)",
+      "kind": "work"
+    },
+    {
+      "id": "orikaeshi",
+      "word": "折り返し",
+      "forms": ["折り返します", "折り返す"],
+      "icon": "🔁",
+      "easy": "電話を くれた 人に、あとで こちらから 電話する ことです。",
+      "en": "calling back",
+      "kind": "work"
+    },
+    {
+      "id": "kaigichu",
+      "word": "会議中",
+      "icon": "🚪",
+      "easy": "今、会議を して いる ことです。",
+      "en": "in a meeting",
+      "kind": "work"
+    },
+    {
+      "id": "bango",
+      "word": "番号",
+      "icon": "🔢",
+      "easy": "1、2、3の ような 数字の ならびです。",
+      "en": "number",
+      "kind": "life"
+    },
+    {
       "id": "konbini",
       "word": "コンビニ",
       "icon": "🏪",

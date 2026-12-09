@@ -21,6 +21,9 @@ import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { DenwaParts } from "@/stages/stage2/denwa-parts";
+import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
+import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
 import { NippoEvening } from "@/stages/stage2/nippo-parts";
 import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
@@ -183,6 +186,8 @@ export function OfficeFloorScene() {
       "my-desk": { pos: [MY_DESK[0] + 0.15, 1.3, 1.9], look: [MY_DESK[0], 0.8, 0.3], fov: 46 },
       // 夕方の 日報（時計・カンバン・帰る ときの あいさつ）
       ...NIPPO_SHOTS,
+      // 会社の 電話（会議中の 札・電話・ヘンディさんの 机の 伝言メモ）
+      ...DENWA_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -198,11 +203,15 @@ export function OfficeFloorScene() {
   const showDoor = useWaiting("door-a");
   // 夕方の 日報: 17時30分の 夕やけ（窓の 外が オレンジ色）
   const evening = stageId === "nippo";
+  // 会社の 電話: ヘンディさんは 会議中（もどる 場面まで 席に いない）。もどったら 折り返しの 電話を かける
+  const sectionId = usePlay((s) => s.sectionId);
+  const hendyAway = stageId === "denwa" && sectionId !== "s03-modoru";
+  const hendyCalling = useHendyCalling();
 
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
 
   const hendyMotion: ChibiMotion =
-    testerActive && hendyState === "phone"
+    hendyCalling || (testerActive && hendyState === "phone")
       ? "calling"
       : testerActive && hendyState === "talking"
         ? "talking"
@@ -213,7 +222,7 @@ export function OfficeFloorScene() {
             : "idle";
 
   const hendyHolding: ChibiHolding | undefined =
-    testerActive && hendyState === "phone"
+    hendyCalling || (testerActive && hendyState === "phone")
       ? "phone"
       : testerActive && hendyState === "busy"
         ? "notebook"
@@ -387,28 +396,30 @@ export function OfficeFloorScene() {
         }}
       />
 
-      {/* ヘンディさん（自分の 席の 横に 立って いる） */}
-      <Interactable
-        id="hendy"
-        approach={[HENDY_DESK[0] + 0.2, 2.35]}
-        marker={[HENDY_DESK[0], 1.75, 1.6]}
-        disabled={!showHendy}
-      >
-        <group position={[HENDY_DESK[0], 0, 1.6]} rotation={[0, hendyYaw, 0]}>
-          <Suspense fallback={null}>
-            <Chibi
-              config={HENDY}
-              motion={hendyMotion}
-              holding={hendyHolding}
-              expression={hendyExpr}
-            />
-          </Suspense>
-          <mesh position={[0, 0.7, 0]}>
-            <boxGeometry args={[0.6, 1.4, 0.6]} />
-            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-          </mesh>
-        </group>
-      </Interactable>
+      {/* ヘンディさん（自分の 席の 横に 立って いる。会社の 電話では 会議中で いない） */}
+      {!hendyAway && (
+        <Interactable
+          id="hendy"
+          approach={[HENDY_DESK[0] + 0.2, 2.35]}
+          marker={[HENDY_DESK[0], 1.75, 1.6]}
+          disabled={!showHendy}
+        >
+          <group position={[HENDY_DESK[0], 0, 1.6]} rotation={[0, hendyYaw, 0]}>
+            <Suspense fallback={null}>
+              <Chibi
+                config={HENDY}
+                motion={hendyMotion}
+                holding={hendyHolding}
+                expression={hendyExpr}
+              />
+            </Suspense>
+            <mesh position={[0, 0.7, 0]}>
+              <boxGeometry args={[0.6, 1.4, 0.6]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+          </group>
+        </Interactable>
+      )}
 
       {/* ヘンディさんの いまの 状態の 3D プレート（どの 向きから 見ても 読める ように Billboard に する） */}
       {badgeInfo && (
@@ -564,6 +575,7 @@ export function OfficeFloorScene() {
         </mesh>
       </Interactable>
       {evening && <NippoEvening myDesk={MY_DESK} />}
+      {stageId === "denwa" && <DenwaParts />}
       <Ready />
     </>
   );

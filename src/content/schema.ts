@@ -113,8 +113,10 @@ export const panelId = z.enum([
   "incident",
   /** 区役所の 申請書（自分で 書く。docs/design/08_ランチと飲み会.md §5-2）。 */
   "form",
-  /** 自分の プルリクエストに 来た レビューの コメントを 読んで、直して、返事を 書く（content/my-pulls.json。docs/design/09 §9）。 */
+  /** 自分の プルリクエストに 来た レビューの コメントを 読んで、直して、返事を 書く（content/my-pulls.json。docs/design/09 §10）。 */
   "mypull",
+  /** 電話の 伝言メモを 書く（content/dengon.json。docs/design/09 §11）。 */
+  "dengon",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -533,7 +535,7 @@ export const pullreqsFile = z.object({
   pulls: z.array(pullRequest).min(1),
 });
 
-// ── 自分の プルリクエストに 来た レビュー（content/my-pulls.json。docs/design/09_チケットと朝礼.md §9） ──
+// ── 自分の プルリクエストに 来た レビュー（content/my-pulls.json。docs/design/09_チケットと朝礼.md §10） ──
 
 const codeLine = z.string().regex(/^[\x20-\x7e]*$/, "コードに 日本語を 入れない");
 const diffLine = z.object({
@@ -685,6 +687,57 @@ export type MailTask = z.infer<typeof mailTask>;
 export const mailsFile = z.object({
   $comment: z.string().optional(),
   mails: z.array(mailTask).min(1),
+});
+
+// ── 電話の 伝言メモ（content/dengon.json。docs/design/09_チケットと朝礼.md §11） ──
+
+export const DENGON_FIELD_IDS = ["dare", "ken", "bango", "jikan"] as const;
+export type DengonFieldId = (typeof DENGON_FIELD_IDS)[number];
+
+/**
+ * 伝言メモの 欄 1つ（だれから・何の 件・折り返しの 番号・何時までに）。学生が 自分で 書く（選択式に しない）。
+ * 決まりの 判定: must の 組が 1つでも 足りない・digits の 数字が ちがう・nums の 数が 無い → ✕。good の 組が 足りない → △。
+ */
+const dengonField = z.object({
+  id: z.enum(DENGON_FIELD_IDS),
+  label: learnerText,
+  /** 書く 形（答えの 文は 置かない）。 */
+  frame: learnerText,
+  /** 組ごとに どれか 1つ 要る ことば（無いと ✕）。 */
+  must: z.array(z.array(z.string().min(1)).min(1)).optional(),
+  /** あると よい ことば（無いと △）。 */
+  good: z.array(z.array(z.string().min(1)).min(1)).optional(),
+  /** 書いた 数字を 全部 つなげた ものが、これと 同じで ないと ✕（電話番号。- や 空白は 見ない）。 */
+  digits: z.string().regex(/^\d+$/).optional(),
+  /** 書いた 文に、この 数の どれかが 1つの 数として ないと ✕（何時までに。「14時」の 4 は 数えない）。 */
+  nums: z.array(z.string().regex(/^\d+$/)).min(1).optional(),
+  /** ✕・△の ときに 出す 直す こと 1つ。 */
+  fix: learnerText,
+  /** AI に たずねる こと（英語。学生は 読まない）。 */
+  check: z.string().min(1),
+});
+export type DengonField = z.infer<typeof dengonField>;
+
+export const dengonTask = z.object({
+  id: z.string().min(1),
+  title: learnerText,
+  ask: learnerText,
+  /** だれへの メモか（例: ヘンディさん）。 */
+  to: learnerText,
+  /** 電話を 受けた 時間（メモの 上に 自動で 入る）。 */
+  time: z.string().regex(/^\d{1,2}:\d{2}$/),
+  /** 電話で 聞いた こと（相手の 言った 文。台本の say と 同じ 文）。 */
+  call: z.array(learnerText).min(1),
+  /** 失敗の 例（架空の 山田さんの メモ）。 */
+  draft: z.object({ who: learnerText, text: learnerText, note: learnerText }),
+  /** AI に わたす 場面の 説明（英語）。 */
+  context: z.string().min(1),
+  fields: z.array(dengonField).length(4),
+});
+export type DengonTask = z.infer<typeof dengonTask>;
+export const dengonFile = z.object({
+  $comment: z.string().optional(),
+  memos: z.array(dengonTask).min(1),
 });
 
 // ── 本番の エラー（content/incidents.json。docs/design/09_チケットと朝礼.md §8） ──

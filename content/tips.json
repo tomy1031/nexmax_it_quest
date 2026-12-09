@@ -335,6 +335,24 @@
       "pose": "guide"
     },
     {
+      "id": "uchi-san",
+      "title": "お客さまには、自分の 会社の 人に「さん」を 付けません",
+      "text": "「ヘンディさんは」では なく「ヘンディは」と 言います。",
+      "more": "会社の 中で 話す ときは、いつもの 通り「ヘンディさん」と 言います。",
+      "en": "When you talk to a client, do not add '-san' to people from your own company: say 'Hendy wa', not 'Hendy-san wa'. Inside the company, keep saying 'Hendy-san' as usual.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "dengon-memo",
+      "title": "伝言メモには 4つを 書きます",
+      "text": "だれから・何の 件・折り返しの 番号・何時までに です。",
+      "more": "「電話が ありました」だけでは、かけ直せません。番号は 数字を 1つずつ 確かめます。",
+      "en": "A phone message memo needs four things: who called, what it is about, the number to call back, and by what time. 'There was a call' alone is useless. Check the phone number digit by digit.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "chorei",
       "title": "朝礼は 朝の 短い ミーティングです",
       "text": "朝、チームで 集まって、今日 する ことを 話します。",

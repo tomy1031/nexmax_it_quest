@@ -20,7 +20,7 @@ type Verdict = { ok: boolean; no: number };
 type Ci = "success" | "pending";
 
 /**
- * 自分の プルリクエストの 画面（台本の panel "mypull"。docs/design/09_チケットと朝礼.md §9）。
+ * 自分の プルリクエストの 画面（台本の panel "mypull"。docs/design/09_チケットと朝礼.md §10）。
  * 学生が 出した プルリクエストに、ヘンディさんが 行の コメントを 2つ 付けた（Changes requested）。
  * mode「id:step」で、する ことを 1つずつ 開く（前の step で した ことは、終わった 形で 見せる）:
  *   read  = コメントを 読んで、どの 行の 話か 押す（読む 確認）

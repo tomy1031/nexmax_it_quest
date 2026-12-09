@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
 /**
- * 仕事「レビューの コメント」（docs/design/09_チケットと朝礼.md §9）を 最初から 最後まで 通す。
+ * 仕事「レビューの コメント」（docs/design/09_チケットと朝礼.md §10）を 最初から 最後まで 通す。
  * 自分の プルリクエストに ヘンディさんの コメントが 2つ → どの 行の 話か 押す → コードを 直す（CI が もう一度 走る）
  * → 山田さんの よく ない 返事を 見る → 2つの 返事を 自分で 書く → Approve → Merge → 修了証。
  * 行・直し方・返事は 1回目に わざと まちがえる。選ぶ 問題も 1回目に まちがえる。

@@ -1,0 +1,20 @@
+import type { Shot } from "@/three/layout";
+
+/**
+ * 会社の 電話（ステージ id "denwa"。docs/design/09_チケットと朝礼.md §11）の 物の 場所。
+ * denwa-parts.tsx と カメラで 同じ 値を 使う。机の 場所は OfficeFloorScene の MY_DESK・HENDY_DESK と 同じ。
+ */
+export const DENWA_PHONE: [number, number, number] = [2.32, 0.72, 0.46];
+export const DENWA_MEMO: [number, number, number] = [-2.52, 0.726, 0.62];
+export const DENWA_HENDY_DESK_X = -2.6;
+export const DENWA_DOOR_A_X = 4.6;
+
+/** 台本の focus（アップ）で 使う カメラ。OfficeFloorScene の shots に 足す。 */
+export const DENWA_SHOTS: Record<string, Shot> = {
+  // 会議室A の 戸の「会議中」の 札
+  meeting: { pos: [3.55, 1.75, -2.3], look: [DENWA_DOOR_A_X, 1.65, -4.9], fov: 46 },
+  // 自分の 席の 電話（画面に かけて きた 番号）
+  phone: { pos: [2.5, 1.12, 1.1], look: [DENWA_PHONE[0], 0.77, DENWA_PHONE[2]], fov: 44 },
+  // ヘンディさんの 机の 上の 伝言メモ
+  "hendy-desk": { pos: [DENWA_HENDY_DESK_X + 0.1, 1.5, 1.55], look: [-2.52, 0.72, 0.55], fov: 40 },
+};
