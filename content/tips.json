@@ -353,6 +353,15 @@
       "pose": "guide"
     },
     {
+      "id": "shitsumon-kata",
+      "title": "質問には 型が あります",
+      "text": "① 今 お時間 よろしいですか ② したい こと ③ 試した こと ④ どう なったか ⑤ お願い",
+      "more": "④は エラーの 文を そのまま 貼ります。自分の ことばに しません。",
+      "en": "A good question has a pattern: (1) ask if they have time, (2) what you want to do, (3) what you already tried, (4) what happened, with the exact error message pasted, (5) your request. Do not retell the error in your own words.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "chorei",
       "title": "朝礼は 朝の 短い ミーティングです",
       "text": "朝、チームで 集まって、今日 する ことを 話します。",

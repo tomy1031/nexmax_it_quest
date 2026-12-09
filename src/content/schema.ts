@@ -117,6 +117,8 @@ export const panelId = z.enum([
   "mypull",
   /** 電話の 伝言メモを 書く（content/dengon.json。docs/design/09 §11）。 */
   "dengon",
+  /** チャットで 先輩に 質問する（ターミナル・質問を 書く・お礼。content/shitsumon.json。docs/design/09 §12）。 */
+  "shitsumon",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -738,6 +740,75 @@ export type DengonTask = z.infer<typeof dengonTask>;
 export const dengonFile = z.object({
   $comment: z.string().optional(),
   memos: z.array(dengonTask).min(1),
+});
+
+// ── チャットで 先輩に 質問する（content/shitsumon.json。docs/design/09_チケットと朝礼.md §12） ──
+
+/** ターミナルの 行（英語の まま）。頭が「!」は エラーの 行、「+」は うまく いった 行（印を 付けて 出す）。 */
+const termLine = z.string().regex(/^[\x20-\x7e➜]*$/, "ターミナルの 字に 日本語を 入れない");
+const termOption = z.object({
+  cmd: z.string().regex(/^[\x20-\x7e]+$/),
+  out: z.array(termLine).min(1),
+  /** 正しい コマンド（選ぶと 次へ 進む）。 */
+  ok: z.boolean().optional(),
+  /** まちがいの ときに 出す 次に する こと 1つ。 */
+  hint: learnerText.optional(),
+});
+const termStep = z.object({
+  ask: learnerText,
+  options: z.array(termOption).min(2),
+  /** 正しい コマンドの あと、もう 一度 npm run dev した ときの 出力。 */
+  rerun: z.array(termLine).min(1),
+});
+/** 決まりの ことばの 組（どれか 1つ あれば よい）と、無い ときの 直す こと。 */
+const shitsumonNeed = z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learnerText });
+const shitsumonField = z.object({
+  id: z.string().min(1),
+  label: learnerText,
+  /** 書く 形（答えの 文は 置かない）。 */
+  frame: learnerText,
+  multiline: z.boolean().optional(),
+  /** 文の おわりが です・ます か（エラーを 貼る 欄は 見ない）。 */
+  polite: z.boolean(),
+  /** 組ごとに どれか 1つ 要る（無いと ✕）。 */
+  need: z.array(shitsumonNeed).min(1),
+  /** あると よい（無いと △）。 */
+  good: z.array(shitsumonNeed).optional(),
+  /** AI に たずねる こと（英語。学生は 読まない）。 */
+  check: z.string().min(1),
+});
+export type ShitsumonField = z.infer<typeof shitsumonField>;
+export const shitsumonTask = z.object({
+  id: z.string().min(1),
+  title: learnerText,
+  repo: z.string().regex(/^[a-z0-9-]+$/),
+  /** 朝の 先輩の チャット（チャットの いちばん 上に 出る）。 */
+  intro: z.array(learnerText).min(1),
+  /** はじめから ターミナルに 出て いる 行。 */
+  base: z.array(termLine).min(1),
+  run: z.object({ cmd: z.string().regex(/^[\x20-\x7e]+$/), out: z.array(termLine).min(1) }),
+  /** 1つ目の エラーを 自分で 直す（コマンドを 選ぶ。読む 確認）。 */
+  fix: termStep,
+  ask: z.object({
+    to: learnerText,
+    time: z.string().regex(/^\d{1,2}:\d{2}$/),
+    /** 失敗の 例（架空の 山田さん。名前の ある 社員には させない）。 */
+    draft: z.object({ who: learnerText, text: learnerText, reply: learnerText, note: learnerText }),
+    /** AI に わたす 場面の 説明（英語）。 */
+    context: z.string().min(1),
+    fields: z.array(shitsumonField).min(1),
+    /** 合格した あとの 先輩の 返事（`…` は コード）。 */
+    reply: z.array(learnerText).min(1),
+  }),
+  /** 先輩の 返事の とおりに 直す（コマンドを 選ぶ）。 */
+  setup: termStep,
+  /** 解決した あとの お礼（1つの 欄）と、先輩の 返事。 */
+  thanks: shitsumonField.extend({ reply: z.array(learnerText).min(1) }),
+});
+export type ShitsumonTask = z.infer<typeof shitsumonTask>;
+export const shitsumonFile = z.object({
+  $comment: z.string().optional(),
+  tasks: z.array(shitsumonTask).min(1),
 });
 
 // ── 本番の エラー（content/incidents.json。docs/design/09_チケットと朝礼.md §8） ──

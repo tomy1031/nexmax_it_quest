@@ -26,6 +26,7 @@ import { MailPanel } from "@/ui/hud/MailPanel";
 import { IncidentPanel } from "@/ui/hud/IncidentPanel";
 import { YakushoFormPanel } from "@/ui/hud/YakushoFormPanel";
 import { DengonPanel } from "@/ui/hud/DengonPanel";
+import { ShitsumonPanel } from "@/ui/hud/ShitsumonPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -89,6 +90,9 @@ export function Panels() {
       {panel.id === "mail" && <MailPanel mailId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "form" && <YakushoFormPanel onDone={close} />}
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "shitsumon" && (
+        <ShitsumonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
       {panel.id === "food-book" && (
         <div
           className="glass-light pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"

@@ -41,6 +41,7 @@ import {
   mailsFile,
   incidentsFile,
   dengonFile,
+  shitsumonFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -292,6 +293,45 @@ const dengonIds = new Set<string>();
   collect(readJson(path), path, undefined, DENGON_SKIP);
 }
 
+// ── チャットで 先輩に 質問する（content/shitsumon.json。docs/design/09_チケットと朝礼.md §12） ──
+// ターミナルの 字（base・cmd・out・rerun）は 英語。anyOf（決まりの 判定）・context・check（AI に わたす 英語）は 学生が 読まない。
+const SHITSUMON_SKIP = new Set([
+  "$comment",
+  "id",
+  "repo",
+  "base",
+  "cmd",
+  "out",
+  "rerun",
+  "anyOf",
+  "context",
+  "check",
+  "time",
+]);
+const SHITSUMON_STEPS = ["run", "fix", "ask", "setup", "thanks"];
+const shitsumonIds = new Set<string>();
+{
+  const path = "content/shitsumon.json";
+  const data = check(path, shitsumonFile);
+  if (data) {
+    parsed.set(path, data);
+    for (const task of data.tasks) {
+      if (shitsumonIds.has(task.id)) errors.push(`${path}: 「${task.id}」が 重なって いる`);
+      shitsumonIds.add(task.id);
+      for (const [name, step] of [
+        ["fix", task.fix],
+        ["setup", task.setup],
+      ] as const)
+        if (step.options.filter((o) => o.ok).length !== 1)
+          errors.push(`${path}: 「${task.id}」の ${name} の 正しい コマンドは 1つだけに する`);
+      const ids = task.ask.fields.map((f) => f.id);
+      if (new Set(ids).size !== ids.length)
+        errors.push(`${path}: 「${task.id}」の 欄の id が 重なって いる`);
+    }
+  }
+  collect(readJson(path), path, undefined, SHITSUMON_SKIP);
+}
+
 // ── リスニング（content/listenings/*.json。docs/design/02_リスニング.md） ──
 /** リスニングの 中で 学生の 目に 入らない 値（label は 学生が 読むので、ここでは 調べる）。 */
 const LISTENING_SKIP = new Set([
@@ -423,6 +463,13 @@ for (const [path, data] of parsed) {
         );
       if (b.t === "panel" && b.id === "dengon" && !dengonIds.has(b.mode ?? ""))
         errors.push(`${w}: 伝言メモ「${b.mode}」が content/dengon.json に 無い`);
+      if (b.t === "panel" && b.id === "shitsumon") {
+        const [task, step] = (b.mode ?? "").split(":");
+        if (!shitsumonIds.has(task ?? "") || !SHITSUMON_STEPS.includes(step ?? ""))
+          errors.push(
+            `${w}: 質問の 画面「${b.mode}」が content/shitsumon.json に 無い（id:run・fix・ask・setup・thanks）`,
+          );
+      }
       if (b.t === "eat")
         for (const id of b.foods)
           if (!foodIds.has(id)) errors.push(`${w}: 料理「${id}」が content/foods.json に 無い`);

@@ -1,0 +1,245 @@
+{
+  "id": "shitsumon",
+  "title": "チャットで 質問：エラーを 先輩に 聞く",
+  "subtitle": "開発の 環境で エラー。自分で 試して、それでも だめなら チャットで 質問します。",
+  "day": "04-07",
+  "chapters": [
+    { "no": 1, "title": "環境を 作る" },
+    { "no": 2, "title": "チャットで 質問する" },
+    { "no": 3, "title": "解決と お礼" }
+  ],
+  "words": [
+    { "word": "環境", "en": "environment (dev setup)" },
+    { "word": "エラー", "en": "error" },
+    { "word": "試す", "en": "to try" },
+    { "word": "質問", "en": "question" },
+    { "word": "解決", "en": "solution / solved" }
+  ],
+  "sections": [
+    {
+      "id": "s01-kankyo",
+      "chapter": 1,
+      "title": "環境を 作る",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["kankyo", "error", "tamesu"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "明日から Aobaの 仕事です。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今日は パソコンで 開発の 環境を 作ります。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で 開発の 準備を しよう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "dev-screen" },
+        { "t": "panel", "id": "shitsumon", "mode": "aoba-dev:run" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "あっ、エラーが 出ました。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "まず エラーの 文を 読みます。"
+        },
+        {
+          "t": "choice",
+          "prompt": "画面の エラー：「vite: command not found」。何が 原因ですか。",
+          "options": [
+            {
+              "text": "5173の ポートが もう 使われて いる。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。ポートの エラーなら「EADDRINUSE」と 出ます。"
+                }
+              ]
+            },
+            {
+              "text": "Aobaの コードが まちがって いる。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。「not found」を 読みましょう。vite が 見つかりません。"
+                }
+              ]
+            },
+            {
+              "text": "vite が まだ 入って いない。npm install を して いない。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。「not found」は「見つからない」です。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "ITは あなたの 得意な ことです。"
+        },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "まず 自分で 直して みましょう。" },
+        { "t": "panel", "id": "shitsumon", "mode": "aoba-dev:fix" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "また エラーです……。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s02-shitsumon",
+      "chapter": 2,
+      "title": "チャットで 質問する",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shitsumon", "error"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "dev-screen" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "Node.jsの バージョンの エラーです。"
+        },
+        { "t": "say", "who": "me", "text": "15分 調べましたが、分かりません。" },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "15分 考えて 分からない ときは、聞きます。"
+        },
+        { "t": "focus", "target": "hendy" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "ヘンディさんは 今、仕事中です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "チャットなら、手が あいた ときに 読めます。"
+        },
+        { "t": "unfocus" },
+        {
+          "t": "choice",
+          "prompt": "山田さんの チャット：「動きません。」 ヘンディさんは すぐ 答えられますか。",
+          "options": [
+            {
+              "text": "はい。すぐ 答えられます。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。何を して、どう なったか 分かりません。"
+                }
+              ]
+            },
+            {
+              "text": "いいえ。何を して、どう なったか 分かりません。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。試した ことと エラーの 文が 要ります。"
+                }
+              ]
+            }
+          ]
+        },
+        { "t": "tip", "id": "shitsumon-kata" },
+        { "t": "objective", "text": "NMChatで ヘンディさんに 質問しよう" },
+        { "t": "panel", "id": "shitsumon", "mode": "aoba-dev:ask" },
+        { "t": "clear-objective" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "すぐ 返事が 来ましたね！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "エラーの 文が あると、早く 分かります。"
+        }
+      ]
+    },
+    {
+      "id": "s03-kaiketsu",
+      "chapter": 3,
+      "title": "解決と お礼",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["kaiketsu", "tamesu"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんの 方法を 試しましょう。"
+        },
+        { "t": "focus", "target": "dev-screen" },
+        { "t": "panel", "id": "shitsumon", "mode": "aoba-dev:setup" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "動きました！ Aobaの 画面です。"
+        },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "解決したら、お礼を 書きます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "どう 直したかも 書きましょう。"
+        },
+        { "t": "panel", "id": "shitsumon", "mode": "aoba-dev:thanks" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "解決して、よかったです！" },
+        { "t": "say", "who": "hendy", "text": "質問の 書き方、とても いいです。" },
+        { "t": "say", "who": "hendy", "text": "明日から、Aobaを よろしく。" },
+        { "t": "unfocus" },
+        {
+          "t": "memo-add",
+          "id": "shitsumon-kata",
+          "title": "質問の 型",
+          "text": "① 今 お時間 よろしいですか → ② したい こと → ③ 試した こと → ④ どう なったか（エラーの 文を そのまま 貼る）→ ⑤ お願い。15分 考えて 分からなければ 聞く。解決したら お礼と、どう 直したか。"
+        },
+        { "t": "word-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「チャットで 質問」 クリアです！"
+        },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

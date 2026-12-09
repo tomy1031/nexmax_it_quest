@@ -218,6 +218,24 @@
       "pose": "guide"
     },
     {
+      "id": "shitsumon-15fun",
+      "title": "なぜ 15分 考えて 分からなければ 聞きますか？",
+      "text": "自分 だけで 何時間も 止まると、チームの 仕事が おくれる からです。",
+      "more": "でも、すぐ 聞くと、自分で 考える 練習に なりません。まず 自分で 試して、15分ぐらいで だめなら 相談します。報連相の「相談」です。",
+      "en": "If you stay stuck alone for hours, the whole team's work is delayed. But asking right away does not build your skills. So first try by yourself, and if you are still stuck after about 15 minutes, ask (the 'sodan' in hou-ren-sou).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shitsumon-error",
+      "title": "なぜ エラーの 文を そのまま 貼りますか？",
+      "text": "エラーの 文には、原因の ヒントが 全部 あるからです。",
+      "more": "「動きません」や 自分の ことばでは、大事な 数字や ことばが 消えます。先輩は 文を 見るだけで 分かる ことが 多いです。",
+      "en": "The exact error message holds all the clues to the cause. 'It does not work' or your own summary loses the important words and numbers. Seniors can often tell the fix just by reading the message.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "hangaku-sticker",
       "title": "なぜ 夕方に 半額の シールを はりますか？",
       "text": "お弁当や おそうざいは、今日の うちに 売りたいからです。夕方に なると、値段を 下げます。",

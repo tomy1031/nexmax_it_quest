@@ -20,6 +20,7 @@ import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
+import shitsumon from "@content/stages/shitsumon.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -56,7 +57,8 @@ type StageTab =
   | "shogai"
   | "nippo"
   | "review"
-  | "denwa";
+  | "denwa"
+  | "shitsumon";
 
 /**
  * ステージ選択（バーチャル大阪プラザ）。
@@ -125,6 +127,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressDenwa?.cleared || progressDenwa?.section);
   const denwaNew = denwaOpen && !progressDenwa;
+  // チャットで 質問（開発の 環境の エラー）。ステージ2を クリアすると 開く
+  const progressShitsumon = useGame((s) => s.stages.shitsumon);
+  const shitsumonOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressShitsumon?.cleared || progressShitsumon?.section);
+  const shitsumonNew = shitsumonOpen && !progressShitsumon;
   // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く。ステージ2は 待たせない
   const progressLunch = useGame((s) => s.stages.lunch);
   const lunchOpen =
@@ -267,6 +276,17 @@ export function StageSelect() {
           cleared: Boolean(progressDenwa?.cleared),
           locked: !denwaOpen,
           isNew: denwaNew,
+        },
+        {
+          id: "shitsumon",
+          kind: "flat",
+          label: t("select.tabShitsumon"),
+          icon: "💬",
+          roof: "#3f7fbf",
+          wall: "#e6f0fa",
+          cleared: Boolean(progressShitsumon?.cleared),
+          locked: !shitsumonOpen,
+          isNew: shitsumonNew,
         },
         {
           id: 3,
@@ -939,6 +959,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* チャットで 質問（開発の 環境の エラー。docs/design/09_チケットと朝礼.md §12） */}
+            {tab === "shitsumon" && (
+              <StageTicketCard
+                stageNo="shitsumon"
+                badgeKey="select.shitsumon"
+                stageId="shitsumon"
+                stage={shitsumon}
+                stops={SHITSUMON_STOPS}
+                lockedKey="shitsumon.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#d6e6f7_0%,#e6f0fa_55%,#fff3e3_100%)]"
+                badgeBg="bg-[#2f6aa3]"
+                unlocked={shitsumonOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/shitsumon?from=${section}` : "/stage/shitsumon")
+                }
+              />
+            )}
+
             {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
             {tab === "shogai" && (
               <StageTicketCard
@@ -1180,6 +1220,12 @@ const DENWA_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "☎️", key: "denwa.stop1" },
   { icon: "📝", key: "denwa.stop2" },
   { icon: "🙇", key: "denwa.stop3" },
+];
+
+const SHITSUMON_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "⛔", key: "shitsumon.stop1" },
+  { icon: "💬", key: "shitsumon.stop2" },
+  { icon: "🙇", key: "shitsumon.stop3" },
 ];
 
 const AME_STOPS: readonly { icon: string; key: UiKey }[] = [
