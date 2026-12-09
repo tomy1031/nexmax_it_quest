@@ -236,6 +236,70 @@
       "reply": {
         "three": ["日報、ありがとうございます。", "明日も よろしく お願いします。"]
       }
+    },
+    {
+      "id": "shogai-renraku",
+      "who": "hendy",
+      "title": "障害の 報告",
+      "ask": "山本社長からの 連絡を、ヘンディさんに 報告しましょう。",
+      "note": "あわてないで、早く、短く 報告します。",
+      "memo": "shogai",
+      "context": "The learner is a new employee at a Japanese IT company that runs the website of the client Aoba (a matcha cafe company). Yesterday the team released a new reservation page to the live site. This morning President Yamamoto of Aoba wrote in the company chat that the reservation button on the site cannot be pressed, and that customers phoned twice. Before doing anything else, the learner reports this calmly to their senior colleague Hendy.",
+      "one": {
+        "help": "だれから、どんな 連絡が 来たかを、1つの 文で 書きましょう。",
+        "frame": "〜から、〜と 連絡が ありました。",
+        "keywords": [
+          ["山本", "社長", "Aoba", "アオバ", "あおば", "お客"],
+          ["予約", "よやく", "ボタン", "エラー"],
+          ["連絡", "れんらく", "電話", "メール", "チャット"]
+        ],
+        "need": 3,
+        "miss": "まだ 足りません。だれから、どんな 連絡が 来たかを 書きましょう（〜から、〜と 連絡が ありました。）。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "何が 起きたか",
+          "help": "サイトで、何が 起きて いますか。",
+          "frame": "〜が 〜ません。",
+          "keywords": ["予約", "よやく", "ボタン", "押せ", "おせ", "エラー"],
+          "check": "Does the [result] sentence say what is wrong on the site (the reservation button cannot be pressed)?"
+        },
+        {
+          "id": "reason",
+          "label": "だれからの 連絡か",
+          "help": "だれから 連絡が ありましたか。",
+          "frame": "〜から 連絡が ありました。",
+          "keywords": ["山本", "社長", "Aoba", "アオバ", "あおば", "お客"],
+          "check": "Does the [reason] sentence say who reported the problem (President Yamamoto of Aoba, or customers)?"
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "この あと、何を しますか。",
+          "frame": "次は、〜を 確かめます。",
+          "keywords": [
+            "確か",
+            "たしか",
+            "確認",
+            "かくにん",
+            "再現",
+            "調べ",
+            "しらべ",
+            "見ます",
+            "次",
+            "つぎ"
+          ],
+          "check": "Does the [next] sentence say what the learner will do next (for example check or reproduce the error on the live site)?"
+        }
+      ],
+      "reply": {
+        "one": ["早い 報告、ありがとう ございます。", "いっしょに 確かめましょう。"],
+        "three": [
+          "何が・だれから・次に する こと が よく 分かります。",
+          "すぐ 動けますね。ありがとう ございます。"
+        ]
+      }
     }
   ]
 }

@@ -9,6 +9,7 @@ import nomikaiAdv from "@content/stages/nomikai-adv.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
+import shogai from "@content/stages/shogai.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -78,6 +79,7 @@ const STAGES = [
   stage1,
   stage2,
   stage3,
+  shogai,
   lunch,
   lunchAdv,
   lunch2,

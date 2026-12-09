@@ -25,13 +25,22 @@ export const EMPTY_MAIL: MailTexts = {
   subject: "",
   atena: "",
   nanori: "",
+  owabi: "",
+  hokoku: "",
   orei: "",
   yotei: "",
   musubi: "",
 };
 
 /** 文の 終わりを 見る 欄（件名と 宛名は 文で ないので 見ない）。 */
-const SENTENCE_FIELDS: readonly MailFieldId[] = ["nanori", "orei", "yotei", "musubi"];
+const SENTENCE_FIELDS: readonly MailFieldId[] = [
+  "nanori",
+  "owabi",
+  "hokoku",
+  "orei",
+  "yotei",
+  "musubi",
+];
 
 const strip = (s: string) => s.replace(/\s+/g, "");
 const bare = (s: string) => strip(s).replace(/[。、！？!?,.「」]/g, "");
@@ -67,13 +76,16 @@ export function mailPassed(items: Record<MailFieldId, MailStatus>, polite: boole
   return polite && MAIL_FIELD_IDS.every((id) => items[id] !== "missing");
 }
 
-const EMPTY_ITEMS: Record<MailFieldId, MailStatus> = {
-  subject: "missing",
-  atena: "missing",
-  nanori: "missing",
-  orei: "missing",
-  yotei: "missing",
-  musubi: "missing",
+/** その メールで 使わない 欄は ○に して おく（✕に 数えない）。 */
+const UNUSED_ITEMS: Record<MailFieldId, MailStatus> = {
+  subject: "ok",
+  atena: "ok",
+  nanori: "ok",
+  owabi: "ok",
+  hokoku: "ok",
+  orei: "ok",
+  yotei: "ok",
+  musubi: "ok",
 };
 
 /** メールを 決まりで 見る。 */
@@ -81,7 +93,7 @@ export function judgeMailRule(
   texts: MailTexts,
   mail: Pick<MailTask, "fields" | "casual">,
 ): MailJudgeResult {
-  const items = { ...EMPTY_ITEMS };
+  const items = { ...UNUSED_ITEMS };
   for (const field of mail.fields) items[field.id] = judgeMailField(texts[field.id] ?? "", field);
   const casual = findCasual(texts, mail.casual);
   const polite = !casual && judgeMailPolite(texts);
@@ -92,8 +104,11 @@ export function judgeMailRule(
 export type MailFix =
   { kind: "field"; id: MailFieldId } | { kind: "casual"; word: string } | { kind: "polite" } | null;
 
-export function mailFixOne(res: MailJudgeResult): MailFix {
-  const miss = MAIL_FIELD_IDS.find((id) => res.items[id] === "missing");
+export function mailFixOne(
+  res: MailJudgeResult,
+  order: readonly MailFieldId[] = MAIL_FIELD_IDS,
+): MailFix {
+  const miss = order.find((id) => res.items[id] === "missing");
   if (miss) return { kind: "field", id: miss };
   if (res.casual) return { kind: "casual", word: res.casual };
   if (!res.polite) return { kind: "polite" };

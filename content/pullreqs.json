@@ -92,6 +92,68 @@
           }
         ]
       }
+    },
+    {
+      "id": "shogai-fix",
+      "repo": "nextmake / aoba-site",
+      "no": 32,
+      "issue": 31,
+      "title": "スマホで 予約の ボタンを 押せる ように する",
+      "author": "hendy",
+      "branch": "fix/reserve-button-mobile",
+      "base": "main",
+      "body": "スマホの 幅では、クーポンの 帯が ボタンの 上に 重なって いました。帯を 上に 動かしました。",
+      "file": "css/reserve.css",
+      "diff": [
+        { "no": 1, "sign": " ", "code": "@media (max-width: 600px) {" },
+        { "no": 2, "sign": " ", "code": "  .reserve-bar {" },
+        { "no": 3, "sign": " ", "code": "    position: fixed;" },
+        { "no": 4, "sign": " ", "code": "    bottom: 0;" },
+        { "no": 5, "sign": " ", "code": "  }" },
+        { "no": 6, "sign": " ", "code": "  .coupon {" },
+        { "no": 7, "sign": " ", "code": "    position: fixed;" },
+        { "no": 8, "sign": "-", "code": "    bottom: 0;" },
+        { "no": 9, "sign": "+", "code": "    bottom: 72px;" },
+        { "no": 10, "sign": " ", "code": "    z-index: 20;" },
+        { "no": 11, "sign": " ", "code": "  }" },
+        { "no": 12, "sign": " ", "code": "}" }
+      ],
+      "questions": [
+        {
+          "id": "added",
+          "ask": "新しく 足した 行は どれですか。",
+          "answer": [9],
+          "miss": "不正解です。＋が 付いた 緑の 行を さがしましょう。"
+        },
+        {
+          "id": "media",
+          "ask": "スマホの 幅の ときだけ 使う、と 書いた 行は どれですか。",
+          "answer": [1],
+          "miss": "不正解です。max-width が 書いて ある 行を さがしましょう。"
+        }
+      ],
+      "comment": {
+        "ask": "コードを 読みました。レビューの コメントを 書きましょう。",
+        "frame": "確認しました。〜。",
+        "keywords": [
+          ["確認", "かくにん", "見ました", "読みました"],
+          [
+            "問題",
+            "もんだい",
+            "大丈夫",
+            "だいじょうぶ",
+            "直って",
+            "直り",
+            "なお",
+            "いいです",
+            "いいと",
+            "OK"
+          ]
+        ],
+        "miss": "まだ 足りません。「確認しました」と「問題 ありません」を 書きましょう。"
+      },
+      "reply": { "who": "hendy", "text": "レビュー、ありがとう ございます。本番に 出しました。" },
+      "task": "aoba-reserve"
     }
   ]
 }

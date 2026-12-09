@@ -130,6 +130,116 @@
           "Aoba株式会社 山本"
         ]
       }
+    },
+    {
+      "id": "shogai-owabi",
+      "title": "山本社長への おわびの メール",
+      "ask": "田中さんの 下書きを 直して、山本社長に 送りましょう。",
+      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company that runs the website of the client Aoba株式会社 (a matcha cafe company). This morning President Yamamoto of Aoba reported that the reservation button on the live website could not be pressed. The learner reproduced the problem (it happened only at smartphone width), wrote an issue, and the team fixed it and confirmed the fix on the live site. Now the learner writes a short apology and report email to the client, part by part.",
+      "to": { "name": "山本社長（Aoba）", "address": "yamamoto@aoba.example" },
+      "from": "intern@nextmake.example",
+      "draft": {
+        "who": "田中さん",
+        "address": "tanaka@nextmake.example",
+        "subject": "バグ",
+        "body": ["山本さん", "バグでした。", "直しました。", "また 連絡 ください。"]
+      },
+      "fields": [
+        {
+          "id": "subject",
+          "label": "件名",
+          "frame": "〜の 〜に ついて",
+          "fix": "件名に、何の メールかを 短く 書きましょう（〜の 〜に ついて）。",
+          "min": 2,
+          "must": [],
+          "good": [["エラー", "予約", "ボタン", "おわび", "お詫び", "不具合", "障害", "報告"]],
+          "check": "Is the [subject] a short, clear email subject line that says this email is about the reservation button error (an apology or report about it)?"
+        },
+        {
+          "id": "atena",
+          "label": "宛名",
+          "frame": "会社の 名前 〇〇様",
+          "fix": "宛名は「会社の 名前 〇〇様」の 形に しましょう。お客さまには「さん」では なく「様」です。",
+          "min": 3,
+          "must": ["様", "さま"],
+          "good": [
+            ["Aoba", "AOBA", "aoba", "あおば", "アオバ", "株式会社"],
+            ["山本", "やまもと"]
+          ],
+          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba) and the person's name (Yamamoto) followed by -sama (様), not -san?"
+        },
+        {
+          "id": "nanori",
+          "label": "名乗り",
+          "frame": "〜の 〜です。",
+          "fix": "名乗りは「〜の 〜です。」の 形で、会社の 名前と 自分の 名前を 書きましょう。",
+          "min": 4,
+          "must": ["です", "申します", "と申し", "でございます"],
+          "good": [["ネクストメイク", "ねくすとめいく", "NextMake", "nextmake"]],
+          "check": "Does the [nanori] sentence politely introduce the writer with their company name (ネクストメイク) and their own name (for example ending in desu or to moushimasu)?"
+        },
+        {
+          "id": "owabi",
+          "label": "おわび",
+          "frame": "ご迷惑を 〜、申し訳 〜。",
+          "fix": "はじめに、ていねいに あやまりましょう（ご迷惑を 〜、申し訳 〜。）。",
+          "min": 5,
+          "must": ["申し訳", "もうしわけ", "おわび", "お詫び", "すみません"],
+          "good": [
+            ["ございません", "ございませんでした"],
+            ["迷惑", "めいわく", "不便", "ふべん"]
+          ],
+          "check": "Does the [owabi] sentence politely apologize to the client for the trouble the error caused (for example: gomeiwaku wo okake shite, moushiwake gozaimasen)?"
+        },
+        {
+          "id": "hokoku",
+          "label": "直した こと",
+          "frame": "〜を 直しました。",
+          "fix": "何を 直したかを「〜を 直しました。」の 形で 書きましょう。",
+          "min": 5,
+          "must": ["直し", "なおし", "直り", "なおり", "修正"],
+          "good": [["予約", "よやく", "ボタン"]],
+          "check": "Does the [hokoku] sentence clearly report what was fixed (the reservation button that could not be pressed on smartphones) in past polite form?"
+        },
+        {
+          "id": "musubi",
+          "label": "結び",
+          "frame": "よろしく 〜。",
+          "fix": "結びは「よろしく 〜。」の 形で 書きましょう。「いたします」は、もっと ていねいです。",
+          "min": 4,
+          "must": ["お願い", "おねがい"],
+          "good": [["いたします", "申し上げます"]],
+          "check": "Is the [musubi] a proper polite closing line of a Japanese business email (yoroshiku onegai itashimasu is best; yoroshiku onegai shimasu is a little less formal)?"
+        }
+      ],
+      "casual": [
+        "了解",
+        "りょうかい",
+        "っす",
+        "じゃ、",
+        "じゃあ",
+        "またね",
+        "だよ",
+        "おつかれ",
+        "お疲れ",
+        "オッケー",
+        "OK",
+        "どうも"
+      ],
+      "signature": ["ネクストメイク", "%name%"],
+      "reply": {
+        "who": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example",
+        "body": [
+          "ネクストメイク",
+          "%name%様",
+          "Aobaの 山本です。",
+          "早く 直して いただき、ありがとう ございました。",
+          "スマホで 予約が できる ことを 確認しました。",
+          "これからも よろしく お願いいたします。",
+          "Aoba株式会社 山本"
+        ]
+      }
     }
   ]
 }

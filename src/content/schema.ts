@@ -96,6 +96,8 @@ export const panelId = z.enum([
   "tickets",
   "pullreq",
   "mail",
+  /** 本番の サイトで エラーを 再現する・イシューを 書く・直った ことを 確かめる（content/incidents.json。docs/design/09 §8）。 */
+  "incident",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -516,7 +518,20 @@ export const pullreqsFile = z.object({
 
 // ── お客さまへの メール（content/mails.json。docs/design/09_チケットと朝礼.md §6） ──
 
-export const MAIL_FIELD_IDS = ["subject", "atena", "nanori", "orei", "yotei", "musubi"] as const;
+/**
+ * メールの 欄。メールごとに 使う 欄を 選ぶ（件名は 必ず 使う）。並びは 画面の 順。
+ * owabi（おわび）・hokoku（直した ことの 報告）は 障害の おわびの メール（docs/design/09_チケットと朝礼.md §8）。
+ */
+export const MAIL_FIELD_IDS = [
+  "subject",
+  "atena",
+  "nanori",
+  "owabi",
+  "hokoku",
+  "orei",
+  "yotei",
+  "musubi",
+] as const;
 export type MailFieldId = (typeof MAIL_FIELD_IDS)[number];
 
 /**
@@ -554,7 +569,12 @@ export const mailTask = z.object({
     subject: z.string(),
     body: z.array(learnerText).min(1),
   }),
-  fields: z.array(mailField).length(MAIL_FIELD_IDS.length),
+  /** 使う 欄（件名を 必ず 入れる。同じ 欄を 2回 入れない）。 */
+  fields: z
+    .array(mailField)
+    .min(3)
+    .refine((fs) => fs.some((f) => f.id === "subject"), "件名（subject）の 欄が 要る")
+    .refine((fs) => new Set(fs.map((f) => f.id)).size === fs.length, "欄の id が 重なって いる"),
   /** くだけた 言葉（どれかが 入って いると、ていねいで ない）。 */
   casual: z.array(z.string().min(1)).min(1),
   /** 署名（%name% は 学生の 名前）。 */
@@ -570,6 +590,89 @@ export type MailTask = z.infer<typeof mailTask>;
 export const mailsFile = z.object({
   $comment: z.string().optional(),
   mails: z.array(mailTask).min(1),
+});
+
+// ── 本番の エラー（content/incidents.json。docs/design/09_チケットと朝礼.md §8） ──
+
+/** 判定の ことばの 組（組ごとに、どれか 1つが 入って いれば よい）。 */
+const keywordGroups = z.array(z.array(z.string().min(1)).min(1)).min(1);
+/** 学生が 書く 欄 1つ（frame は 形だけ。答えの 文は 置かない。fix は 足りない ときの 直す こと 1つ）。 */
+const incidentField = z.object({ frame: learnerText, keywords: keywordGroups, fix: learnerText });
+const incidentDevice = z.enum(["pc", "sp"]);
+/** 幅を 変えて ボタンを 押す 手順 1つ。ok は その 幅で 押せる はずか（再現では スマホが false）。 */
+const incidentStep = z.object({ device: incidentDevice, text: learnerText, ok: z.boolean() });
+
+/**
+ * 本番の サイト（作り物）で 起きた エラー 1つ。台本の panel "incident" の mode は「id:repro」「id:issue」「id:verify」。
+ * repro: 幅を 変えて 押し、どんな ときに 起きるかを 確かめる（読む 確認なので 選択式で よい）。
+ * issue: 題・4つの 欄・重要度の 理由を 学生が 書く（選択式に しない）。重要度を 選ぶのは「決める」だけ。
+ * verify: 直した あと、両方の 幅で 押せる ことを 確かめる。
+ */
+export const incident = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** イシューを 出す チケットの 組（content/tickets.json の board の id。own.task が この id）。 */
+  board: z.string().regex(/^[a-z0-9-]+$/),
+  site: z.object({
+    name: learnerText,
+    /** アドレスの らんに 出す 字（作り物。.example の あとに パス）。 */
+    url: z.string().regex(/^[a-z0-9.-]+\.example(\/[a-z0-9/-]*)?$/),
+    /** ページの 名前（イシューの「どの 画面で」の 例）。 */
+    page: learnerText,
+    nav: z.array(learnerText).min(2).max(4),
+    hero: learnerText,
+    lead: learnerText,
+    shop: learnerText,
+    hours: learnerText,
+    button: learnerText,
+    coupon: learnerText,
+    form: z.object({
+      title: learnerText,
+      lines: z.array(learnerText).min(1),
+      close: learnerText,
+    }),
+    /** 直す 前と あとの 版（英語の まま。下の 帯に 出す）。 */
+    version: z.object({ before: z.string().min(1), after: z.string().min(1) }),
+  }),
+  repro: z.object({
+    ask: learnerText,
+    hint: learnerText,
+    steps: z.array(incidentStep).min(2),
+    question: z.object({
+      ask: learnerText,
+      options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
+      ok: learnerText,
+      miss: learnerText,
+    }),
+  }),
+  issue: z.object({
+    ask: learnerText,
+    point: learnerText,
+    title: incidentField,
+    where: incidentField,
+    action: incidentField,
+    actual: incidentField,
+    expected: incidentField,
+    priority: z.object({
+      ask: learnerText,
+      /** 正しい 重要度と、ほかを 選んだ ときの 文（不正解と はっきり 書き、次に する ことを 1つ）。 */
+      answer: z.enum(["high", "middle", "low"]),
+      miss: learnerText,
+      why: incidentField.extend({ ask: learnerText }),
+    }),
+  }),
+  verify: z.object({
+    ask: learnerText,
+    hint: learnerText,
+    steps: z.array(incidentStep).min(2),
+    note: learnerText,
+    done: learnerText,
+  }),
+});
+export type Incident = z.infer<typeof incident>;
+export type IncidentDevice = z.infer<typeof incidentDevice>;
+export const incidentsFile = z.object({
+  $comment: z.string().optional(),
+  incidents: z.array(incident).min(1),
 });
 
 // ── 下調べ（content/research.json。docs/design/03_ステージ2.md の「下調べ」） ──
@@ -622,7 +725,7 @@ export const speakFile = z.object({
 // ── NMChat ────────────────────────────────────────────
 
 export const chatMessage = z.object({
-  from: z.enum(["hendy", "nexmax", "me", "system", "yamada", "tanaka"]),
+  from: z.enum(["hendy", "nexmax", "me", "system", "yamada", "tanaka", "yamamoto"]),
   time: z.string(),
   lines: z.array(learnerText).min(1),
 });

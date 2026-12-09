@@ -74,7 +74,13 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
   const busy = phase === "checking";
   const done = phase === "sent" || phase === "replied";
   const canSend = !busy && Object.values(texts).some((v) => v.trim().length > 0);
-  const fix = phase === "checked" && result ? mailFixOne(result) : null;
+  const fix =
+    phase === "checked" && result
+      ? mailFixOne(
+          result,
+          mail.fields.map((f) => f.id),
+        )
+      : null;
   const fixText = !fix
     ? ""
     : fix.kind === "field"
@@ -116,7 +122,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
           >
             <p className="flex items-center gap-2 border-b border-[#d0d7de] bg-[#fff4e5] px-3 py-1 font-extrabold">
               <span aria-hidden>📝</span>
-              <RubyText text={t("mail.draft")} />
+              <RubyText text={t("mail.draftOf", { who: mail.draft.who })} />
             </p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
               <dt className="text-[#57606a]">

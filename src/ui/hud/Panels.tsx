@@ -22,6 +22,7 @@ import { ResearchPanel } from "@/ui/hud/ResearchPanel";
 import { TicketsPanel } from "@/ui/hud/TicketsPanel";
 import { PullRequestPanel } from "@/ui/hud/PullRequestPanel";
 import { MailPanel } from "@/ui/hud/MailPanel";
+import { IncidentPanel } from "@/ui/hud/IncidentPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -48,6 +49,9 @@ export function Panels() {
   if (panel.id === "meeting") return <MeetingPanel meetingId={panel.mode ?? ""} onDone={close} />;
   // テスター業務（ステージ2）は 3D オフィスと 行き来する ので 画面を 暗くしない
   if (panel.id === "tester") return <TesterController onDone={close} />;
+  // 本番の エラー（障害）の 画面も、パソコンを 画面 いっぱいに 出す（docs/design/09 §8）
+  if (panel.id === "incident")
+    return <IncidentPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
       {panel.id === "nmchat" && (

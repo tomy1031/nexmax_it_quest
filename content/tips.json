@@ -317,6 +317,42 @@
       "pose": "guide"
     },
     {
+      "id": "shogai",
+      "title": "障害",
+      "text": "本番の サイトで 起きる エラーを「障害」と 言います。まず、チームに 報告します。",
+      "more": "前の 会社で、山田さんは だまって 1人で 直そうと しました。時間が かかって、お客さまが もっと 困りました。",
+      "en": "An error on the live (production) website is called shougai (an incident). First, tell your team. At another company, Yamada tried to fix one alone without telling anyone. It took a long time, and the client had even more trouble.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "saigen",
+      "title": "再現",
+      "text": "同じ 手順で、もう一度 エラーを 起こす ことを「再現」と 言います。",
+      "more": "PCと スマホなど、ためす 物を 1つずつ 変えます。どんな ときに 起きるかが 分かると、早く 直せます。",
+      "en": "Saigen means making the same error happen again with the same steps. Change one thing at a time, such as PC or smartphone. When you know exactly when it happens, it can be fixed quickly.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "juyodo",
+      "title": "重要度",
+      "text": "イシューには「重要度」を 付けます。お客さまが 使えない エラーは、重要度が 高いです。",
+      "more": "重要度が 高い イシューから 先に 直します。字の 色が 少し ちがう くらいなら、重要度は 低いです。",
+      "en": "Each issue gets a priority. An error that stops customers from using the site has high priority and is fixed first. A small difference in text color is low priority.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "owabi-mail",
+      "title": "おわびの メール",
+      "text": "おわび → 直した こと → 結び の 順に 書きます。",
+      "more": "前に 田中さんは、お客さまに「バグでした。」と だけ 書きました。お客さまは、まだ 心配でした。はじめに「ご迷惑を おかけして、申し訳 ございません。」と 書きます。",
+      "en": "An apology email to a client goes: apology, what you fixed, then a polite closing. Tanaka once wrote only 'It was a bug.' to a client, and the client was still worried. Start with gomeiwaku wo okake shite, moushiwake gozaimasen (we are very sorry for the trouble).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "kamiza",
       "title": "おくの 席は「上座」です",
       "text": "入口から いちばん 遠い 席に、上の 人が 座ります。",

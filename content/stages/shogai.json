@@ -1,0 +1,280 @@
+{
+  "id": "shogai",
+  "title": "本番で エラー：あわてずに 直そう！",
+  "subtitle": "お客さまの サイトで エラーが 起きました。報告して、再現して、直します。",
+  "day": "05-12",
+  "chapters": [
+    { "no": 1, "title": "お客さまから 連絡" },
+    { "no": 2, "title": "エラーを 再現する" },
+    { "no": 3, "title": "イシューを 書く" },
+    { "no": 4, "title": "直して、本番で 確かめる" },
+    { "no": 5, "title": "おわびの メール" }
+  ],
+  "words": [
+    { "word": "本番", "en": "production (the live site)" },
+    { "word": "障害", "en": "incident" },
+    { "word": "再現", "en": "reproduce" },
+    { "word": "重要度", "en": "priority" },
+    { "word": "おわび", "en": "apology" },
+    { "word": "迷惑", "en": "trouble (to others)" }
+  ],
+  "sections": [
+    {
+      "id": "s01-renraku",
+      "chapter": 1,
+      "title": "お客さまから 連絡",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["honban", "shogai", "renraku", "hokoku"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "me", "text": "昨日、Aobaの 予約の ページが 公開されました。" },
+        { "t": "say", "who": "me", "text": "今日も がんばります！" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あれ？ かべの 画面が 赤いです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "NMChatに、新しい 連絡が 来て います。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で NMChatを 読もう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "nmchat", "mode": "aoba-support" },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "山本社長から、エラーの 連絡です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "お客さまが 使う サイトを「本番」と 言います。"
+        },
+        { "t": "tip", "id": "shogai" },
+        {
+          "t": "memo-add",
+          "id": "shogai",
+          "title": "Aobaの サイトの エラー",
+          "text": "9時に 山本社長から 連絡。予約の ボタンが 押せない。お客さまから 電話が 2回。"
+        },
+        {
+          "t": "choice",
+          "prompt": "まず、何を しますか。",
+          "options": [
+            {
+              "text": "1人で、だまって 直す",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。だまって 直すと、チームが 知りません。まず 報告します。"
+                }
+              ]
+            },
+            {
+              "text": "山本社長に「バグでした」と だけ 返す",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。まだ 何も 分かりません。まず チームに 報告します。"
+                }
+              ]
+            },
+            {
+              "text": "ヘンディさんに 報告する",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。障害の ときは、まず チームに 報告します。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 報告しよう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["ヘンディさんを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "おはよう ございます。どうしましたか。" },
+        { "t": "panel", "id": "wrap-report", "mode": "shogai-renraku" },
+        { "t": "panel", "id": "talk", "mode": "shogai-renraku" },
+        { "t": "say", "who": "hendy", "text": "早く 言って くれて、ありがとう ございます。" },
+        { "t": "say", "who": "hendy", "text": "あわてなくて 大丈夫です。" },
+        { "t": "say", "who": "hendy", "text": "はじめに、エラーを 再現しましょう。" },
+        { "t": "tip", "id": "saigen" },
+        { "t": "say", "who": "hendy", "text": "どんな ときに 起きるかを、調べて ください。" },
+        { "t": "unfocus" },
+        { "t": "todo-add", "id": "saigen", "text": "本番の サイトで エラーを 再現する" },
+        { "t": "todo-add", "id": "issue", "text": "イシューを 書く" },
+        { "t": "todo-add", "id": "mail", "text": "山本社長に メールを 送る" }
+      ]
+    },
+    {
+      "id": "s02-saigen",
+      "chapter": 2,
+      "title": "エラーを 再現する",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["saigen", "haba", "yoyaku"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "objective",
+          "text": "自分の 席で 本番の サイトを 開こう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "incident", "mode": "aoba-reserve:repro" },
+        { "t": "todo-done", "id": "saigen" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "再現 できました！" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "PCの 幅では 押せます。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "だから、前の テストでは 見つかりませんでした。"
+        },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s03-issue",
+      "chapter": 3,
+      "title": "イシューを 書く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["issue", "juyodo", "bug"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "my-desk" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "再現 できたら、イシューに 書きます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "イシューには、重要度も 付けます。"
+        },
+        { "t": "tip", "id": "juyodo" },
+        { "t": "panel", "id": "incident", "mode": "aoba-reserve:issue" },
+        { "t": "todo-done", "id": "issue" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "イシュー、読みました。よく 分かります。" },
+        { "t": "say", "who": "hendy", "text": "スマホの 幅だけ ですね。すぐ 直します。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s04-fix",
+      "chapter": 4,
+      "title": "直して、本番で 確かめる",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["pull-request", "kakunin"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "30分 たちました。" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "直しました。プルリクエストを 見て ください。" },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "自分の 席で プルリクエストを 見よう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "pullreq", "mode": "shogai-fix" },
+        { "t": "say", "who": "hendy", "text": "本番の サイトで、もう一度 確かめて ください。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "直した 所の ほかも、こわれて いないか 見ます。"
+        },
+        { "t": "panel", "id": "incident", "mode": "aoba-reserve:verify" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "確かめた ことを、イシューに 書きましょう。"
+        },
+        { "t": "panel", "id": "tickets", "mode": "shogai" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s05-owabi",
+      "chapter": 5,
+      "title": "おわびの メール",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["owabi", "meiwaku", "okyakusama"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "最後に、山本社長に メールを 送りましょう。" },
+        { "t": "say", "who": "hendy", "text": "おわびと、直した ことの 報告です。" },
+        { "t": "say", "who": "hendy", "text": "田中さんが 下書きを 書きました。" },
+        { "t": "say", "who": "hendy", "text": "でも、これでは お客さまが 心配します。" },
+        { "t": "tip", "id": "owabi-mail" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "mail", "mode": "shogai-owabi" },
+        { "t": "todo-done", "id": "mail" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "山本社長から 返事が 来ましたね。" },
+        { "t": "say", "who": "hendy", "text": "あわてずに、よく できました！" },
+        {
+          "t": "memo-add",
+          "id": "shogai-flow",
+          "title": "障害の ときの 順番",
+          "text": "報告 → 再現 → イシュー（重要度）→ 直す → 本番で 確認 → おわびの メール"
+        },
+        { "t": "unfocus" },
+        { "t": "word-check" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「本番で エラー」 クリアです！" },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}
