@@ -35,6 +35,7 @@ tomy さんの指示（2026-12-09）:「各シーンのスクリーンショッ�
 | 帰り道（終電）（問題・書く・話す・報告） | [kaerimichi-b.md](kaerimichi-b.md) |
 | コンビニ（場面のはじめ・歩く・クリック） | [konbini-a.md](konbini-a.md) |
 | コンビニ（問題・書く・話す・報告） | [konbini-b.md](konbini-b.md) |
+| コンビニ（演出・豆知識・修了証） | [konbini-c.md](konbini-c.md) |
 
 のこりの場面は、写真の取り寄せと Codex の答えが届きしだい足す。
 
