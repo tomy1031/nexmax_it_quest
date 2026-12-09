@@ -23,6 +23,7 @@ import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
+import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -93,7 +94,9 @@ export function StageSelect() {
   const cleared = Boolean(progress?.cleared);
   const resume = progress?.section;
   const search = useSearch();
-  const unlockParam = isDevTools && new URLSearchParams(search).get("unlock") === "1";
+  // 管理者（DB の profiles.is_admin）は、全部の ステージを はじめから 開ける（tomy さん 2026-12-09）
+  const isAdmin = useAuth((s) => s.isAdmin);
+  const unlockParam = isAdmin || (isDevTools && new URLSearchParams(search).get("unlock") === "1");
   const progress2 = useGame((s) => s.stages.stage2);
   const progress3 = useGame((s) => s.stages.stage3);
   const stage2Open = cleared || unlockParam || Boolean(progress2?.cleared || progress2?.section);
