@@ -4,16 +4,24 @@ import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import ui from "@content/ui.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, cyl, FLAT, glowMaterial, merge, paint } from "@/factory/kit";
+import { block, box, cyl, FLAT, glowMaterial, merge, paint, pastelize } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { Getabako, WoodTag } from "@/factory/why-parts";
-import { lowTableGeo, tatamiGeo, zabutonGeo } from "@/factory/zashiki";
+import {
+  fusumaGeo,
+  lowTableGeo,
+  rammaGeo,
+  shojiGeo,
+  tatamiGeo,
+  ZABUTON_TOP,
+  zabutonGeo,
+} from "@/factory/zashiki";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
-import { Chibi } from "@/three/Chibi";
+import { Chibi, type FloorSit } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -154,26 +162,56 @@ const HENDY_SEAT = seat("b2");
 const ZASHIKI_STAGE = "nomikai-adv";
 /** 座敷の 床の 高さ（m）。 */
 const ZA_H = 0.34;
-/** 座布団に 座った 人の 高さの ずれ（いすの 高さと 座布団の 上の 高さの ちがい）。 */
-const ZA_SIT_Y = 0.0;
+/**
+ * 座布団に 座った 人の 高さ（座布団の 上の 面）。座敷では Chibi を 床に 座る 形（正座・くずす）に して、
+ * Chibi の 原点（おしりを のせる 面）を ここに 置く。
+ */
+const ZA_SIT_Y = ZA_H + ZABUTON_TOP;
+/** 座敷の 人が 足を くずす 間（ミリ秒。1人ずつ 少し おくれて くずす）。 */
+const KUZUSU_STEP = 380;
 const ZA: Rect = { minX: BX - 0.6, maxX: AX + 0.42, minZ: -2.65, maxZ: 1.3 };
-/** くつを ぬぐ 石（自分の 席の 横。座敷の 右の はし）。 */
-const STEP_STONE: V3 = [ZA.maxX + 0.2, 0, MY_SEAT.pos[2]];
-/** げた箱（座敷の 右の はしに そって 置く。前は +x）。 */
-const GETA: V3 = [ZA.maxX + 0.19, 0, -1.0];
+// 座敷は 個室（ふすまと しょうじの かべで かこむ。tomy さん 2026-12-09「座敷の 場合は 個室が ほとんど」）。
+// 入口は 右の かべ（通路の 側）の 引き戸。戸の 前に くつぬぎ石。
+/** 個室の かべの 線（座敷の 床の はしの 少し 外）。 */
+const ROOM: Rect = {
+  minX: ZA.minX - 0.03,
+  maxX: ZA.maxX + 0.03,
+  minZ: ZA.minZ - 0.03,
+  maxZ: ZA.maxZ + 0.03,
+};
+/** ふすま・しょうじの 高さ（たたみから 鴨居の 下まで）と、上の らんま（木の 格子）の 高さ。 */
+const ROOM_PANEL_H = 1.78;
+const ROOM_RAMMA_H = 0.42;
+/** 個室の 入口の 引き戸（右の かべ。自分の 席の 横）。 */
+const ROOM_DOOR_Z = MY_SEAT.pos[2];
+const ROOM_DOOR_W = 0.86;
+/** カメラが かべの 外に ある とき、その かべを うすく する（中の 物が 見える ように）。 */
+const WALL_FADE = 0.12;
+/** 座敷の 全体を 見せる アップの ときの うすさ（しょうじの 紙が すける くらい。個室だと 分かる）。 */
+const WALL_FADE_OVERVIEW = 0.55;
+/** くつを ぬぐ 石（個室の 入口の 引き戸の 前）。 */
+const STEP_STONE: V3 = [ZA.maxX + 0.2, 0, ROOM_DOOR_Z];
+// げた箱は 店の 入口（tomy さん 2026-12-09「座敷で 下駄箱が ある 場合は 店の 入口」）。
+// 入口の 内がわは 石の 土間。げた箱は 土間の 左の はしに、前を 入口の 方（+x）に 向けて 立てる。
+/** げた箱（店の 入口の 土間の 左。前は +x）。 */
+const GETA: V3 = [-1.0, 0, 3.36];
 const GETA_W = 1.1;
 const GETA_RECT: Rect = {
-  minX: ZA.maxX,
-  maxX: ZA.maxX + 0.4,
+  minX: GETA[0] - 0.22,
+  maxX: GETA[0] + 0.22,
   minZ: GETA[2] - GETA_W / 2 - 0.04,
-  maxZ: GETA[2] + GETA_W / 2 + 0.04,
+  maxZ: 4,
 };
+/** げた箱の 前（くつを ぬぐ 所）。 */
+const GETA_FRONT: [number, number] = [GETA[0] + 0.65, GETA[2] - 0.05];
+/** 入口の 土間（石の 床）の はんい。おくの はしに 上がりかまち（木の ふち）。 */
+const DOMA: Rect = { minX: GETA[0] - 0.25, maxX: 1.45, minZ: 2.75, maxZ: 3.95 };
 /** 重ねた 予備の 座布団（座敷の 左の おくの すみ。「なぜ？」の 印を 置く）。 */
 const ZA_SPARE: V3 = [ZA.minX + 0.36, ZA_H, ZA.minZ + 0.3];
 /** 自分の げた箱の 番号（札の 字。3D の 中に 書く）。 */
 const MY_GETA = 12;
 /** 札を 持って いる 所（げた箱の 前。げた箱の アップの カメラの 方を 向く）。 */
-const TAG_POS: V3 = [ZA.maxX + 1.1, 0.98, -0.78];
+const TAG_POS: V3 = [GETA[0] + 0.5, 0.98, GETA[2] - 0.4];
 
 const DOOR_X = 0.5;
 const WAITER_DOOR: V3 = [1.5, 0, 1.6];
@@ -486,15 +524,29 @@ export function IzakayaScene() {
         yaw: MY_SEAT.yaw,
       },
       "my-seat-stand": { pos: [AX + 0.75, 0, MY_SEAT.pos[2]], yaw: YAW_A },
+      // 上級: 店の 入口の 土間（入って すぐ。げた箱の 方を 向く）
+      entrance: { pos: [0.4, 0, 3.05], yaw: -1.35 },
       register: { pos: [REGISTER[0], 0, REGISTER[2] - 0.9], yaw: 0 },
     },
     walk: WALK,
-    blocks: zashiki ? [ZA, GETA_RECT, ...BLOCKS] : BLOCKS,
+    blocks: zashiki ? [ROOM, GETA_RECT, ...BLOCKS] : BLOCKS,
     shots: {
-      // 上級: 入口から 座敷の 全部（たたみ・座卓・座布団・げた箱）
-      zashiki: { pos: [1.7, 1.95, 2.6], look: [-1.2, 0.55, -0.6], fov: 52 },
+      // 上級: 店の 中から 座敷の 個室（しょうじの かべ・引き戸・中の たたみと 座卓）
+      zashiki: { pos: [1.9, 2.05, 2.7], look: [-1.2, 0.7, -0.6], fov: 52 },
+      // 上級: 自分の 座布団を 横の 前から（正座 → 足を くずす。くつしたの 足・座布団・座卓）
+      "zashiki-seat": {
+        pos: [AX - 0.55, 1.3, MY_SEAT.pos[2] + 1.55],
+        look: [AX - 0.15, ZA_H + 0.3, MY_SEAT.pos[2] - 0.1],
+        fov: 46,
+      },
       // 上級: げた箱の アップ（札の 番号が 読める）
-      getabako: { pos: [1.75, 1.25, -0.35], look: [GETA[0], 0.72, GETA[2] - 0.05], fov: 42 },
+      getabako: { pos: [0.55, 1.55, 1.55], look: [GETA[0], 0.5, GETA[2] + 0.1], fov: 46 },
+      // 上級: 個室の 入口の 引き戸（くつぬぎ石と 上がりかまち）
+      "zashiki-door": {
+        pos: [ROOM.maxX + 1.85, 1.45, ROOM_DOOR_Z + 0.45],
+        look: [ROOM.maxX, 0.85, ROOM_DOOR_Z - 0.25],
+        fov: 50,
+      },
       waiter: WAITER_SHOT_DOOR,
       hendy: { pos: [TX + 0.55, 1.25, 0.0], look: [BX, 0.85, TZ], fov: 50 },
       // 自分の 席の 側から、テーブルの 全部と おくの かべ（看板・メニューの 札）
@@ -543,6 +595,15 @@ export function IzakayaScene() {
     () => zashiki && usePlay.getState().sectionId !== "a00-zashiki",
   );
   const [tagInHand, setTagInHand] = useState(false);
+  // 個室の 引き戸（座敷の 場面で 押して 開ける。ほかの 場面は 開いて いる）
+  const [roomOpen, setRoomOpen] = useState(
+    () => !zashiki || usePlay.getState().sectionId !== "a00-zashiki",
+  );
+  // 座敷の 座り方: はじめ（座敷の 場面）は 正座。部長の「足を くずして」の あと（fx: kuzusu）で くずす。
+  // kuzushi は 足を くずした 人の 数（0 = みんな 正座。自分 → ほかの 人の 順に 1人ずつ）
+  const [kuzushi, setKuzushi] = useState(() =>
+    usePlay.getState().sectionId === "a00-zashiki" ? 0 : 99,
+  );
   // 上級の 空気読み（§3-7）: 部長と 乾杯（部長の グラスが 上がる・自分の グラスを 出した 高さ）・
   // 大皿の サラダと 取り皿（none → 部長の 皿 → みんなの 皿）・ヘンディさんの グラスが 空・注文の タブレット
   const [toastBoss, setToastBoss] = useState(false);
@@ -556,6 +617,7 @@ export function IzakayaScene() {
 
   useEffect(() => {
     let timer = 0;
+    const kuzusuTimers: number[] = [];
     const off = onFx((id) => {
       if (id === "waiter-come") setAtTable(true);
       if (id === "drinks-come") setDrinks(true);
@@ -577,6 +639,12 @@ export function IzakayaScene() {
         setTagInHand(true);
       }
       if (id === "shoes-out") setShoesIn(false);
+      if (id === "room-open") setRoomOpen(true);
+      if (id === "kuzusu") {
+        setKuzushi(1);
+        for (let i = 1; i <= 5; i += 1)
+          kuzusuTimers.push(window.setTimeout(() => setKuzushi(i + 1), i * KUZUSU_STEP));
+      }
       // 部長と 乾杯（グラスの 高さ）。toast-high・toast-same・toast-low で 自分の グラスを その 高さへ
       if (id === "toast-boss") setToastBoss(true);
       if (id.startsWith("toast-") && id.slice(6) in TOAST_LEVELS) {
@@ -611,14 +679,30 @@ export function IzakayaScene() {
         timer = window.setTimeout(() => setCheers(false), 2400);
       }
       // 座敷に 上がる 前（部長が 来る・くつを 入れる）は、まだ 来ない
-      const beforeSit = zashiki && (id === "boss-come" || id === "shoes-in");
+      const beforeSit = zashiki && (id === "boss-come" || id === "shoes-in" || id === "room-open");
       if (id !== "waiter-come" && !beforeSit) setJoined(true);
     });
     return () => {
       off();
       window.clearTimeout(timer);
+      for (const k of kuzusuTimers) window.clearTimeout(k);
     };
   }, [zashiki]);
+
+  // 自分の 足（座敷: げた箱に くつを 入れたら くつした。座ると 正座 → くずす）。ほかの 場面では もどす
+  const floorOf = (i: number): FloorSit | null =>
+    zashiki ? (kuzushi > i ? "kuzusu" : "seiza") : null;
+  useEffect(() => {
+    player.socks = zashiki && shoesIn;
+    player.floor = floorOf(0);
+  });
+  useEffect(
+    () => () => {
+      player.socks = false;
+      player.floor = null;
+    },
+    [],
+  );
 
   // 自分が すわったら、もう 1人の 同僚が 来る。札は かばんに しまう
   useFrame(() => {
@@ -638,6 +722,8 @@ export function IzakayaScene() {
   const choosing = useWaiting("seat-door");
   const showRegister = useWaiting("register");
   const showGeta = useWaiting("getabako");
+  const showRoomDoor = useWaiting("zashiki-door");
+  const focus = usePlay((s) => s.focus);
   const pickToast = useWaiting("toast-low");
   const pickSalad = useWaiting("salad");
   const pickPlate = useWaiting("plate-b3");
@@ -915,27 +1001,37 @@ export function IzakayaScene() {
                         : "sitting"
                   }
                   seated
+                  floor={floorOf(i + 1)}
+                  socks={zashiki}
                   phase={i * 0.31}
                   expression={p.hendy || cheers ? "happy" : "normal"}
                 />
               </group>
             ),
         )}
-        {/* カウンターの 客（2人）と 店の 人、左の 手前の テーブルの 客（2人） */}
+        {/* カウンターの 客（2人）と 店の 人、左の 手前の テーブルの 客（2人）。
+            上級の 店は 入口で くつを ぬぐ 店なので、客は みんな くつした */}
         <group position={[1.3, 0, -1.75]} rotation={[0, Math.PI, 0]}>
-          <Chibi config={guest(6)} motion="sitting" seated phase={0.2} />
+          <Chibi socks={zashiki} config={guest(6)} motion="sitting" seated phase={0.2} />
         </group>
         <group position={[3.1, 0, -1.75]} rotation={[0, Math.PI, 0]}>
-          <Chibi config={mate(7)} motion="sitting" seated phase={0.55} />
+          <Chibi socks={zashiki} config={mate(7)} motion="sitting" seated phase={0.55} />
         </group>
         <group position={[2.6, 0, -3.05]}>
           <Chibi config={MASTER} motion="idle" phase={0.4} expression="happy" />
         </group>
         <group position={[-4.05, 0, 2.6]} rotation={[0, Math.PI / 2, 0]}>
-          <Chibi config={guest(10)} motion="talking" seated phase={0.7} expression="happy" />
+          <Chibi
+            socks={zashiki}
+            config={guest(10)}
+            motion="talking"
+            seated
+            phase={0.7}
+            expression="happy"
+          />
         </group>
         <group position={[-2.75, 0, 2.6]} rotation={[0, -Math.PI / 2, 0]}>
-          <Chibi config={guest(12)} motion="sitting" seated phase={0.9} />
+          <Chibi socks={zashiki} config={guest(12)} motion="sitting" seated phase={0.9} />
         </group>
       </Suspense>
 
@@ -1047,7 +1143,8 @@ export function IzakayaScene() {
           markerUp={0.14}
         />
       )}
-      {/* 上級の 座敷: げた箱（押すと くつを 入れて 札を 取る）・手に 持った 札・「なぜ？」2つ */}
+      {/* 上級の 座敷: 店の 入口の げた箱（押すと くつを 入れて 札を 取る）・手に 持った 札・
+          個室の かべと 引き戸・「なぜ？」2つ */}
       {zashiki && (
         <>
           <Getabako
@@ -1057,11 +1154,11 @@ export function IzakayaScene() {
             taken={shoesIn ? MY_GETA : undefined}
           />
           {tagInHand && (
-            <WoodTag position={TAG_POS} rotation={[0, 0.94, 0.1]} num={MY_GETA} scale={1.2} />
+            <WoodTag position={TAG_POS} rotation={[0, 2.75, 0.1]} num={MY_GETA} scale={1.2} />
           )}
           <Interactable
             id="getabako"
-            approach={[GETA[0] + 0.7, GETA[2] + 0.05]}
+            approach={GETA_FRONT}
             marker={[GETA[0], 1.45, GETA[2]]}
             disabled={!showGeta}
           >
@@ -1072,10 +1169,22 @@ export function IzakayaScene() {
           </Interactable>
           <WhySpot
             why="getabako"
-            position={[GETA[0] + 0.05, 0.75, GETA[2] - 0.3]}
+            position={[GETA[0] + 0.05, 0.75, GETA[2] + 0.3]}
             size={[0.3, 0.5, 0.4]}
             markerUp={0.45}
           />
+          <RoomWalls open={roomOpen} overview={focus === "zashiki" || focus === "zashiki-door"} />
+          <Interactable
+            id="zashiki-door"
+            approach={[ROOM.maxX + 0.62, ROOM_DOOR_Z]}
+            marker={[ROOM.maxX + 0.05, ZA_H + 1.25, ROOM_DOOR_Z]}
+            disabled={!showRoomDoor}
+          >
+            <mesh position={[ROOM.maxX + 0.03, ZA_H + ROOM_PANEL_H / 2, ROOM_DOOR_Z]}>
+              <boxGeometry args={[0.12, ROOM_PANEL_H, ROOM_DOOR_W]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+          </Interactable>
           <WhySpot
             why="zabuton"
             position={[ZA_SPARE[0], ZA_H + 0.13, ZA_SPARE[2]]}
@@ -1371,8 +1480,10 @@ function drawNight(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.stroke();
 }
 
-/** 店の 形（床・かべ・はり・長い テーブル・入口・たな・ポスター など。1つに まとめる）。 */
-/** 上級の 座敷（たたみの 小上がり・座卓・座布団・くつを ぬぐ 石・スリッパ）。 */
+/**
+ * 上級の 座敷（たたみの 小上がり・座卓・座布団・くつぬぎ石・スリッパ・個室の 柱）と、店の 入口の 土間
+ * （石の 床と、おくの はしの 上がりかまち）。個室の ふすま・しょうじは RoomWalls（カメラで うすく する）。
+ */
 function zashikiGeometry(): THREE.BufferGeometry {
   const w = ZA.maxX - ZA.minX;
   const d = ZA.maxZ - ZA.minZ;
@@ -1418,13 +1529,177 @@ function zashikiGeometry(): THREE.BufferGeometry {
     ...slipper(STEP_STONE[0] + 0.12, STEP_STONE[2] + 0.75, Math.PI / 2),
     ...slipper(STEP_STONE[0] + 0.12, STEP_STONE[2] + 0.93, Math.PI / 2),
     ...slipper(STEP_STONE[0] + 0.12, STEP_STONE[2] + 1.06, Math.PI / 2),
+    ...domaGeometry(),
   ]);
+}
+
+/** 店の 入口の 土間（灰色の 石の 床）と、おくの はしの 上がりかまち（こい 木の ふち）。 */
+function domaGeometry(): THREE.BufferGeometry[] {
+  const w = DOMA.maxX - DOMA.minX;
+  const d = DOMA.maxZ - DOMA.minZ;
+  const cx = (DOMA.minX + DOMA.maxX) / 2;
+  const cz = (DOMA.minZ + DOMA.maxZ) / 2;
+  const p = [box(w, 0.012, d, "#77726a", { pos: [cx, 0.006, cz] })];
+  // 石の 板（40 cm の 四角。少し 色を 変えて ならべる）
+  const n = Math.round(w / 0.4);
+  const m = Math.round(d / 0.4);
+  for (let i = 0; i < n; i += 1)
+    for (let j = 0; j < m; j += 1)
+      p.push(
+        box(w / n - 0.025, 0.008, d / m - 0.025, (i + j) % 3 === 0 ? "#a39d92" : "#958f84", {
+          pos: [DOMA.minX + (w / n) * (i + 0.5), 0.014, DOMA.minZ + (d / m) * (j + 0.5)],
+        }),
+      );
+  p.push(block(w + 0.04, 0.07, 0.1, "#4a3222", { pos: [cx, 0, DOMA.minZ] }));
+  return p;
+}
+
+/** 個室の かべの 1つの 面（ふすま か しょうじ を ならべて、上に 鴨居・らんま・かべ）。a〜b は 面の 横の はんい。 */
+function wallRun(
+  a: number,
+  b: number,
+  kind: "fusuma" | "shoji",
+  gaps: [number, number][] = [],
+): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  // 戸の 所（gaps）を よけて、ふすま・しょうじを ならべる
+  let x0 = a;
+  for (const [g0, g1] of [...gaps, [b, b] as [number, number]]) {
+    const len = g0 - x0;
+    const n = Math.max(1, Math.round(len / 0.9));
+    for (let i = 0; i < n && len > 0.05; i += 1) {
+      const pw = len / n;
+      const g =
+        kind === "shoji" ? shojiGeo(pw, ROOM_PANEL_H) : fusumaGeo(pw, ROOM_PANEL_H, i % 2 ? -1 : 1);
+      g.translate(x0 + pw * (i + 0.5), 0, 0);
+      parts.push(g);
+    }
+    x0 = g1;
+  }
+  const top = rammaGeo(b - a, ROOM_RAMMA_H, 3.0 - ZA_H - ROOM_PANEL_H - ROOM_RAMMA_H);
+  top.translate((a + b) / 2, ROOM_PANEL_H, 0);
+  parts.push(top);
+  return merge(parts);
+}
+
+type WallSide = "back" | "left" | "front" | "right";
+/** 個室の 4つの かべ（どの 面が カメラの 方か を 決める 式つき）。 */
+const WALL_SIDES: { side: WallSide; outside: (c: THREE.Vector3) => boolean }[] = [
+  { side: "back", outside: (c) => c.z < ROOM.minZ },
+  { side: "left", outside: (c) => c.x < ROOM.minX },
+  { side: "front", outside: (c) => c.z > ROOM.maxZ },
+  { side: "right", outside: (c) => c.x > ROOM.maxX },
+];
+/** 個室の 柱（天井まで）。その 面と いっしょに うすく なる ように、面ごとに 持つ。 */
+const ROOM_POSTS: Record<WallSide, [number, number][]> = {
+  back: [
+    [ROOM.minX, ROOM.minZ],
+    [ROOM.maxX, ROOM.minZ],
+  ],
+  front: [
+    [ROOM.minX, ROOM.maxZ],
+    [ROOM.maxX, ROOM.maxZ],
+  ],
+  left: [],
+  right: [
+    [ROOM.maxX, ROOM_DOOR_Z - ROOM_DOOR_W / 2],
+    [ROOM.maxX, ROOM_DOOR_Z + ROOM_DOOR_W / 2],
+  ],
+};
+function roomWallGeo(side: WallSide): THREE.BufferGeometry {
+  return merge([
+    roomPanelsGeo(side),
+    ...ROOM_POSTS[side].map(([x, z]) => block(0.08, 3.0, 0.08, "#4a3222", { pos: [x, 0, z] })),
+  ]);
+}
+function roomPanelsGeo(side: WallSide): THREE.BufferGeometry {
+  if (side === "back" || side === "front") {
+    const g = wallRun(ROOM.minX, ROOM.maxX, side === "back" ? "fusuma" : "shoji");
+    g.translate(0, ZA_H, side === "back" ? ROOM.minZ : ROOM.maxZ);
+    return g;
+  }
+  // 横の 面: 面の 横（x）を 世界の z に 回す
+  const door: [number, number][] =
+    side === "right" ? [[ROOM_DOOR_Z - ROOM_DOOR_W / 2, ROOM_DOOR_Z + ROOM_DOOR_W / 2]] : [];
+  const g = wallRun(ROOM.minZ, ROOM.maxZ, side === "left" ? "fusuma" : "shoji", door);
+  g.rotateY(-Math.PI / 2);
+  g.translate(side === "left" ? ROOM.minX : ROOM.maxX, ZA_H, 0);
+  return g;
+}
+
+/**
+ * 個室の かべ（ふすま・しょうじ）と 入口の 引き戸。カメラが かべの 外に ある 面は うすく する
+ * （中の 席・グラス・伝票が いつも 見える ように。クリックは かべに 当たらない）。
+ */
+function RoomWalls({ open, overview }: { open: boolean; overview: boolean }) {
+  const geos = useMemo(() => WALL_SIDES.map((w) => roomWallGeo(w.side)), []);
+  const door = useMemo(() => {
+    const g = shojiGeo(ROOM_DOOR_W, ROOM_PANEL_H);
+    g.rotateY(-Math.PI / 2);
+    return g;
+  }, []);
+  const mats = useMemo(
+    () =>
+      WALL_SIDES.map(() =>
+        pastelize(
+          new THREE.MeshStandardMaterial({
+            vertexColors: true,
+            flatShading: true,
+            roughness: 0.82,
+            metalness: 0.02,
+            transparent: true,
+          }),
+        ),
+      ),
+    [],
+  );
+  useEffect(
+    () => () => {
+      for (const g of geos) g.dispose();
+      door.dispose();
+      for (const m of mats) m.dispose();
+    },
+    [geos, door, mats],
+  );
+  const doorRef = useRef<THREE.Mesh>(null);
+  useFrame(({ camera }, dt) => {
+    const k = Math.min(1, dt * 8);
+    WALL_SIDES.forEach((w, i) => {
+      const m = mats[i]!;
+      const want = w.outside(camera.position) ? (overview ? WALL_FADE_OVERVIEW : WALL_FADE) : 1;
+      m.opacity += (want - m.opacity) * k;
+      if (Math.abs(want - m.opacity) < 0.01) m.opacity = want;
+      m.depthWrite = m.opacity > 0.99;
+    });
+    // 引き戸は、開けると 外がわを 通って -z の 方へ すべる
+    const d = doorRef.current;
+    if (d) {
+      const z = open ? ROOM_DOOR_Z - ROOM_DOOR_W + 0.04 : ROOM_DOOR_Z;
+      d.position.z += (z - d.position.z) * Math.min(1, dt * 5);
+    }
+  });
+  const right = WALL_SIDES.findIndex((w) => w.side === "right");
+  return (
+    <group>
+      {geos.map((g, i) => (
+        <mesh key={i} geometry={g} material={mats[i]} raycast={() => null} />
+      ))}
+      <mesh
+        ref={doorRef}
+        geometry={door}
+        material={mats[right]}
+        position={[ROOM.maxX + 0.07, ZA_H, open ? ROOM_DOOR_Z - ROOM_DOOR_W + 0.04 : ROOM_DOOR_Z]}
+        raycast={() => null}
+      />
+    </group>
+  );
 }
 
 function roomGeometry(zashiki = false): THREE.BufferGeometry {
   const WOOD = "#70492f";
   const DARK = "#5b3d28";
   const WALL = "#ecd3a2";
+  const umb = zashiki ? 0.22 : 0;
   const parts: THREE.BufferGeometry[] = [
     // 床（こい 色の 木の 板）・天井・かべ
     box(10.2, 0.1, 8.2, "#9a6f48", { pos: [0, -0.05, 0] }),
@@ -1512,10 +1787,11 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
       cyl(0.09, 0.022, "#ffffff", { pos: [DOOR_X + x, 1.84, 3.85], rot: [Math.PI / 2, 0, 0] }, 12),
     ),
     // かさ立て（入口の 左）
-    cyl(0.15, 0.5, "#4a4a52", { pos: [-0.75, 0.25, 3.7] }, 10),
-    cyl(0.015, 0.85, "#3b6ea5", { pos: [-0.8, 0.5, 3.7], rot: [0.1, 0, 0.08] }),
-    cyl(0.015, 0.85, "#c0392b", { pos: [-0.7, 0.5, 3.72], rot: [-0.08, 0, -0.1] }),
-    cyl(0.015, 0.8, "#f2f2f2", { pos: [-0.74, 0.48, 3.64], rot: [0.12, 0, -0.04] }),
+    // （上級は げた箱が 入口の 左に あるので、少し 右へ）
+    cyl(0.15, 0.5, "#4a4a52", { pos: [-0.75 + umb, 0.25, 3.7] }, 10),
+    cyl(0.015, 0.85, "#3b6ea5", { pos: [-0.8 + umb, 0.5, 3.7], rot: [0.1, 0, 0.08] }),
+    cyl(0.015, 0.85, "#c0392b", { pos: [-0.7 + umb, 0.5, 3.72], rot: [-0.08, 0, -0.1] }),
+    cyl(0.015, 0.8, "#f2f2f2", { pos: [-0.74 + umb, 0.48, 3.64], rot: [0.12, 0, -0.04] }),
 
     // おくの かべ: お酒の びんの たな（メニューの 札の 下）
     box(2.9, 0.04, 0.2, DARK, { pos: [TX, 1.2, -3.86] }),

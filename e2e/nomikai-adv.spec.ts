@@ -249,8 +249,16 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
         for (const k of ["toast-up", "salad-all", "refill"]) expect(seen.has(k), k).toBe(true);
         // 選ぶ 問題 6つ（座敷 2つ・お酌・ラストオーダー・割り勘・札の 番号）で 1回ずつ、わざと まちがえた
         expect(wrongChoice.size).toBe(6);
-        // 座敷: げた箱を 押した・座った・帰りに くつを 出した
-        for (const k of ["spots-getabako", "zashiki", "getabako-tag", "sit", "shoes-out"])
+        // 座敷: 入口の げた箱を 押した・個室の 引き戸を 開けた・座った・帰りに くつを 出した
+        for (const k of [
+          "spots-getabako",
+          "zashiki",
+          "getabako-entrance",
+          "getabako-tag",
+          "room-open",
+          "sit",
+          "shoes-out",
+        ])
           expect(seen.has(k), k).toBe(true);
         expect(closeRetry).toBe(true);
         expect(bossLines).toBeGreaterThan(0);
@@ -333,6 +341,8 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
       for (const [mark, name] of [
         ["お座敷です", "zashiki"],
         ["札の 番号は", "getabako-tag"],
+        ["げた箱は、店の 入口", "getabako-entrance"],
+        ["たたみに 上がります", "room-open"],
         ["座布団に 座りました", "sit"],
         ["足を くずして", "kuzusu"],
         ["くつを はきました", "shoes-out"],

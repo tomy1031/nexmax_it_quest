@@ -76,6 +76,21 @@ export function bottomOf(cfg: AvatarConfig): "pants" | "skirt" {
   return cfg.outfit === "suit" ? "skirt" : "pants";
 }
 
+/**
+ * くつしたの 色（座敷で くつを ぬいだ とき。docs/design/08_ランチと飲み会.md §3-5）。
+ * スーツの スカートは 足と 同じ ストッキングの 色。スーツは こい 紺。ふだんの 服は 白。
+ * 寝巻きは はだし（はだの 色）。着ぐるみは 足の 色。
+ */
+export function socksColorOf(cfg: AvatarConfig): string {
+  if (cfg.outfit === "pajama") return cfg.skin;
+  if (cfg.outfit === "kigurumi") {
+    const k = KIG_COLORS[cfg.kigurumi ?? "bear"] ?? KIG_COLORS.bear;
+    return k.limb ?? k.main;
+  }
+  if (cfg.outfit === "suit") return bottomOf(cfg) === "skirt" ? "#3b302c" : "#2b303c";
+  return "#efede6";
+}
+
 const matCache = new Map<string, THREE.Material>();
 let gradient: THREE.DataTexture | null = null;
 

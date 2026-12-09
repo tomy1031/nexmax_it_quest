@@ -23,6 +23,10 @@
   ],
   "words": [
     {
+      "word": "個室",
+      "en": "private room (only your group is inside)"
+    },
+    {
       "word": "げた箱",
       "en": "shoe cupboard (with a numbered wooden key tag)"
     },
@@ -53,7 +57,7 @@
       "chapter": 1,
       "title": "座敷に 上がる",
       "scene": "izakaya",
-      "spawn": "door",
+      "spawn": "entrance",
       "words": ["zashiki", "getabako", "fuda", "zabuton", "seiza"],
       "beats": [
         {
@@ -96,6 +100,22 @@
         {
           "t": "say",
           "who": "nexmax",
+          "text": "座敷は、ほとんど 個室です。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "getabako"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "げた箱は、店の 入口に あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
           "text": "くつを ぬいで、げた箱に 入れます。",
           "pose": "guide"
         },
@@ -107,7 +127,7 @@
           "text": "げた箱を 押して、くつを 入れよう",
           "target": "getabako",
           "arrow": true,
-          "hints": ["座敷の 右の 木の たなが げた箱です。光る 玉を クリックしましょう。"]
+          "hints": ["入口の 横の 木の たなが げた箱です。光る 玉を クリックしましょう。"]
         },
         {
           "t": "wait",
@@ -213,9 +233,48 @@
           "t": "unfocus"
         },
         {
+          "t": "say",
+          "who": "me",
+          "text": "くつしたで、個室まで 歩きます。"
+        },
+        {
+          "t": "objective",
+          "text": "個室の 戸を 押して、入ろう",
+          "target": "zashiki-door",
+          "arrow": true,
+          "hints": ["座敷の 入口の 白い 戸を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:zashiki-door"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "zashiki-door"
+        },
+        {
+          "t": "fx",
+          "id": "room-open"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "戸を 開けて、たたみに 上がります。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
           "t": "pose",
           "pose": "sit",
           "anchor": "my-seat"
+        },
+        {
+          "t": "focus",
+          "target": "zashiki-seat"
         },
         {
           "t": "say",
@@ -290,6 +349,18 @@
           "t": "panel",
           "id": "talk",
           "mode": "nomikai-adv-zashiki"
+        },
+        {
+          "t": "focus",
+          "target": "zashiki-seat"
+        },
+        {
+          "t": "fx",
+          "id": "kuzusu"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
         },
         {
           "t": "unfocus"
@@ -1293,6 +1364,15 @@
         },
         {
           "t": "unfocus"
+        },
+        {
+          "t": "goto",
+          "anchor": "entrance"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "入口の げた箱まで 歩きます。"
         },
         {
           "t": "say",
