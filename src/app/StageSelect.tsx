@@ -17,6 +17,7 @@ import kusuri from "@content/stages/kusuri.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
+import denwa from "@content/stages/denwa.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -50,7 +51,8 @@ type StageTab =
   | "kusuri"
   | "ame"
   | "shogai"
-  | "nippo";
+  | "nippo"
+  | "denwa";
 
 /**
  * ステージ選択（バーチャル大阪プラザ）。
@@ -105,6 +107,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressNippo?.cleared || progressNippo?.section);
   const nippoNew = nippoOpen && !progressNippo;
+  // 会社の 電話（伝言メモ）。ステージ2を クリアすると 開く
+  const progressDenwa = useGame((s) => s.stages.denwa);
+  const denwaOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressDenwa?.cleared || progressDenwa?.section);
+  const denwaNew = denwaOpen && !progressDenwa;
   // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く。ステージ2は 待たせない
   const progressLunch = useGame((s) => s.stages.lunch);
   const lunchOpen =
@@ -218,6 +227,17 @@ export function StageSelect() {
           cleared: Boolean(progressNippo?.cleared),
           locked: !nippoOpen,
           isNew: nippoNew,
+        },
+        {
+          id: "denwa",
+          kind: "flat",
+          label: t("select.tabDenwa"),
+          icon: "☎️",
+          roof: "#3c8f9e",
+          wall: "#e4f4f6",
+          cleared: Boolean(progressDenwa?.cleared),
+          locked: !denwaOpen,
+          isNew: denwaNew,
         },
         {
           id: 3,
@@ -838,6 +858,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §10） */}
+            {tab === "denwa" && (
+              <StageTicketCard
+                stageNo="denwa"
+                badgeKey="select.denwa"
+                stageId="denwa"
+                stage={denwa}
+                stops={DENWA_STOPS}
+                lockedKey="denwa.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#cdeef2_0%,#e4f4f6_55%,#fff3e3_100%)]"
+                badgeBg="bg-[#1f6b78]"
+                unlocked={denwaOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/denwa?from=${section}` : "/stage/denwa")
+                }
+              />
+            )}
+
             {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
             {tab === "shogai" && (
               <StageTicketCard
@@ -1047,6 +1087,12 @@ const NIPPO_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🕠", key: "nippo.stop1" },
   { icon: "📝", key: "nippo.stop2" },
   { icon: "👋", key: "nippo.stop3" },
+];
+
+const DENWA_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "☎️", key: "denwa.stop1" },
+  { icon: "📝", key: "denwa.stop2" },
+  { icon: "🙇", key: "denwa.stop3" },
 ];
 
 const AME_STOPS: readonly { icon: string; key: UiKey }[] = [

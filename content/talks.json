@@ -719,6 +719,28 @@
       "closing": "お疲れさまでした。また 明日。"
     },
     {
+      "id": "denwa-uketsuke",
+      "partner": "yamamoto",
+      "voice": "Kore",
+      "optional": true,
+      "persona": "You are 山本 (Yamamoto), the president of Aoba株式会社, a Japanese matcha cafe company and a client of ネクストメイク, a small IT company in Osaka. You are calling the office of ネクストメイク by phone, and a new employee picks up. Speak only easy, polite Japanese (JLPT N5), slowly, in short sentences. When the new employee answers the phone politely with the company name (for example お電話 ありがとう ございます。ネクストメイクで ございます。), answer only: 「Aobaの 山本です。」 If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never ask questions. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "お電話 ありがとう ございます。ネクストメイクで ございます。",
+          "check": [
+            ["電話", "でんわ"],
+            ["ありがとう"],
+            ["ネクストメイク", "ねくすとめいく", "nextmake", "next make"],
+            ["ございます"]
+          ],
+          "need": 3,
+          "retry": "電話に 出た ときの あいさつです。お礼と 会社の 名前を 言います。"
+        }
+      ],
+      "closing": "Aobaの 山本です。"
+    },
+    {
       "id": "nomikai-kotowaru",
       "partner": "hendy",
       "voice": "Puck",

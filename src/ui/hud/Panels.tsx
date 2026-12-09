@@ -23,6 +23,7 @@ import { TicketsPanel } from "@/ui/hud/TicketsPanel";
 import { PullRequestPanel } from "@/ui/hud/PullRequestPanel";
 import { MailPanel } from "@/ui/hud/MailPanel";
 import { IncidentPanel } from "@/ui/hud/IncidentPanel";
+import { DengonPanel } from "@/ui/hud/DengonPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -81,6 +82,7 @@ export function Panels() {
       {panel.id === "tickets" && <TicketsPanel boardId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "pullreq" && <PullRequestPanel pullId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "mail" && <MailPanel mailId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "food-book" && (
         <div
           className="glass-light pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"

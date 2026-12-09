@@ -13,6 +13,7 @@ import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
+import denwa from "@content/stages/denwa.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -88,6 +89,7 @@ const STAGES = [
   stage1,
   stage2,
   nippo,
+  denwa,
   stage3,
   shogai,
   lunch,

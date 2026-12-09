@@ -39,6 +39,7 @@ import {
   pullreqsFile,
   mailsFile,
   incidentsFile,
+  dengonFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -259,6 +260,36 @@ const mailIds = new Set<string>();
   collect(readJson(path), path, undefined, MAILS_SKIP);
 }
 
+// ── 電話の 伝言メモ（content/dengon.json。docs/design/09_チケットと朝礼.md §10） ──
+// context・check（AI に わたす 英語）と must・good・digits・nums・time（決まりの 判定）は 学生が 読まない。
+const DENGON_SKIP = new Set([
+  "$comment",
+  "id",
+  "context",
+  "check",
+  "must",
+  "good",
+  "digits",
+  "nums",
+  "time",
+]);
+const dengonIds = new Set<string>();
+{
+  const path = "content/dengon.json";
+  const data = check(path, dengonFile);
+  if (data) {
+    parsed.set(path, data);
+    for (const m of data.memos) {
+      if (dengonIds.has(m.id)) errors.push(`${path}: メモの id「${m.id}」が 重なって いる`);
+      dengonIds.add(m.id);
+      const ids = m.fields.map((f) => f.id);
+      if (new Set(ids).size !== ids.length)
+        errors.push(`${path}: 「${m.id}」の 欄の id が 重なって いる`);
+    }
+  }
+  collect(readJson(path), path, undefined, DENGON_SKIP);
+}
+
 // ── リスニング（content/listenings/*.json。docs/design/02_リスニング.md） ──
 /** リスニングの 中で 学生の 目に 入らない 値（label は 学生が 読むので、ここでは 調べる）。 */
 const LISTENING_SKIP = new Set([
@@ -379,6 +410,8 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: 報告「${b.mode}」が content/reports.json に 無い`);
       if (b.t === "panel" && b.id === "mail" && !mailIds.has(b.mode ?? ""))
         errors.push(`${w}: メール「${b.mode}」が content/mails.json に 無い`);
+      if (b.t === "panel" && b.id === "dengon" && !dengonIds.has(b.mode ?? ""))
+        errors.push(`${w}: 伝言メモ「${b.mode}」が content/dengon.json に 無い`);
       if (b.t === "eat")
         for (const id of b.foods)
           if (!foodIds.has(id)) errors.push(`${w}: 料理「${id}」が content/foods.json に 無い`);

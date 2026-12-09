@@ -200,6 +200,24 @@
       "pose": "guide"
     },
     {
+      "id": "denwa-uchi-san",
+      "title": "なぜ 自分の 会社の 人に「さん」を 付けませんか？",
+      "text": "お客さまから 見ると、自分の 会社の 人は「自分の がわ」の 人だからです。",
+      "more": "自分の がわを 低く 言って、お客さまを 高く します。社長の ことも、お客さまには 名前だけで 言います。",
+      "en": "To a client, the people in your company are on 'your side' (uchi). In Japanese politeness you lower your own side and raise the client, so you drop '-san' for your coworkers, even for your own company president.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "denwa-3call",
+      "title": "なぜ 3コール 以内に 電話に 出ますか？",
+      "text": "お客さまを 待たせない ためです。",
+      "more": "長く 鳴って いると「この 会社は だいじょうぶ？」と 思われます。おそく 出た ときは「お待たせ しました」と 言います。",
+      "en": "So the caller does not have to wait. A phone that rings for a long time makes the company look careless. If you answer late, say 'omatase shimashita' (sorry to keep you waiting).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "hangaku-sticker",
       "title": "なぜ 夕方に 半額の シールを はりますか？",
       "text": "お弁当や おそうざいは、今日の うちに 売りたいからです。夕方に なると、値段を 下げます。",
