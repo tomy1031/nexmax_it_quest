@@ -21,6 +21,7 @@ import { FoodBook, FoodMenuPanel, FoodServePanel } from "@/ui/hud/FoodMenu";
 import { ResearchPanel } from "@/ui/hud/ResearchPanel";
 import { TicketsPanel } from "@/ui/hud/TicketsPanel";
 import { PullRequestPanel } from "@/ui/hud/PullRequestPanel";
+import { MyPullPanel } from "@/ui/hud/MyPullPanel";
 import { MailPanel } from "@/ui/hud/MailPanel";
 import { IncidentPanel } from "@/ui/hud/IncidentPanel";
 import { YakushoFormPanel } from "@/ui/hud/YakushoFormPanel";
@@ -81,6 +82,9 @@ export function Panels() {
       {panel.id === "research" && <ResearchPanel siteId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "tickets" && <TicketsPanel boardId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "pullreq" && <PullRequestPanel pullId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "mypull" && (
+        <MyPullPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
       {panel.id === "mail" && <MailPanel mailId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "form" && <YakushoFormPanel onDone={close} />}
       {panel.id === "food-book" && (

@@ -28,6 +28,7 @@ import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
@@ -447,7 +448,33 @@ export function OfficeFloorScene() {
           position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
           ppm={900}
           draw={(ctx, w, h) => {
-            if (stageId === "stage2") {
+            if (stageId === "review") {
+              // 自分の プルリクエスト（Changes requested の 赤い 帯と、コードの 行）
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = "#24292f";
+              ctx.fillRect(0, 0, w, h * 0.2);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
+              ctx.fillText("PR #15", w * 0.05, h * 0.14);
+              ctx.fillStyle = "#cf222e";
+              ctx.fillRect(w * 0.05, h * 0.27, w * 0.6, h * 0.13);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `800 ${h * 0.085}px ${FONT_FAMILY}`;
+              ctx.fillText("Changes requested", w * 0.08, h * 0.37);
+              const rows = ["#ffffff", "#dafbe1", "#dafbe1", "#ffffff", "#ffebe9", "#dafbe1"];
+              rows.forEach((c, i) => {
+                ctx.fillStyle = c;
+                ctx.fillRect(w * 0.05, h * (0.46 + i * 0.085), w * 0.9, h * 0.075);
+                ctx.fillStyle = "#8c959f";
+                ctx.fillRect(
+                  w * 0.12,
+                  h * (0.48 + i * 0.085),
+                  w * (0.3 + ((i * 37) % 40) / 100),
+                  h * 0.03,
+                );
+              });
+            } else if (stageId === "stage2") {
               // テスター業務の テスト画面 プレビュー
               ctx.fillStyle = "#fffdf6";
               ctx.fillRect(0, 0, w, h);
@@ -485,6 +512,25 @@ export function OfficeFloorScene() {
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       </Interactable>
+
+      {/* 日本の なぜ？（レビューの ステージだけ。パソコンの 横の「ご確認 お願いします」の 付せん） */}
+      {stageId === "review" && (
+        <>
+          <mesh
+            position={[MY_DESK[0] + 0.42, 0.735, MY_DESK[1] + 0.12]}
+            rotation={[-Math.PI / 2, 0, 0.2]}
+          >
+            <planeGeometry args={[0.12, 0.12]} />
+            <meshStandardMaterial color="#ffe066" />
+          </mesh>
+          <WhySpot
+            why="go-kakunin"
+            position={[MY_DESK[0] + 0.42, 0.76, MY_DESK[1] + 0.12]}
+            size={[0.2, 0.08, 0.2]}
+            markerUp={0.2}
+          />
+        </>
+      )}
 
       {/* 会議室A の 戸と 看板 */}
       <CanvasPanel

@@ -1292,6 +1292,46 @@
       "kind": "it"
     },
     {
+      "id": "review",
+      "word": "レビュー",
+      "icon": "🔍",
+      "easy": "ほかの 人の コードを 読んで、意見を 書く ことです。",
+      "en": "code review",
+      "kind": "it"
+    },
+    {
+      "id": "shiteki",
+      "word": "指摘",
+      "icon": "👉",
+      "easy": "「ここを 直した ほうが いい」と 教える ことです。",
+      "en": "pointing out (a problem)",
+      "kind": "work"
+    },
+    {
+      "id": "shusei",
+      "word": "修正",
+      "icon": "🔧",
+      "easy": "まちがいを 直す ことです。",
+      "en": "fix / correction",
+      "kind": "work"
+    },
+    {
+      "id": "teisu",
+      "word": "定数",
+      "icon": "📌",
+      "easy": "変わらない 数に、名前を 付けた ものです。",
+      "en": "constant (in code)",
+      "kind": "it"
+    },
+    {
+      "id": "riyu",
+      "word": "理由",
+      "icon": "💡",
+      "easy": "「なぜ」の 答えです。",
+      "en": "reason",
+      "kind": "life"
+    },
+    {
       "id": "comment",
       "word": "コメント",
       "icon": "💬",

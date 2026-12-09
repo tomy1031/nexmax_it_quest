@@ -155,7 +155,9 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
       await page.getByTestId("report-send").click();
       await page.waitForTimeout(300);
       await expect(page.getByTestId("report-close")).toHaveCount(0);
-      await page.getByTestId("report-input").fill("天王寺駅に 着きました。今日は ありがとう ございました。");
+      await page
+        .getByTestId("report-input")
+        .fill("天王寺駅に 着きました。今日は ありがとう ございました。");
       await page.getByTestId("report-send").click();
       // ヘンディさんの 返事は 帰りの 電車の 文（「ゆっくり 休んで」）
       await expect(page.getByTestId("report")).toContainText("ゆっくり");

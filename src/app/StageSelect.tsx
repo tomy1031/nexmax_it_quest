@@ -18,6 +18,7 @@ import yakusho from "@content/stages/yakusho.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
+import review from "@content/stages/review.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -52,7 +53,8 @@ type StageTab =
   | "yakusho"
   | "ame"
   | "shogai"
-  | "nippo";
+  | "nippo"
+  | "review";
 
 /**
  * ステージ選択（バーチャル大阪プラザ）。
@@ -107,6 +109,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressNippo?.cleared || progressNippo?.section);
   const nippoNew = nippoOpen && !progressNippo;
+  // レビューの コメント（自分の プルリクエスト）。ステージ2を クリアすると 開く
+  const progressReview = useGame((s) => s.stages.review);
+  const reviewOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressReview?.cleared || progressReview?.section);
+  const reviewNew = reviewOpen && !progressReview;
   // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く。ステージ2は 待たせない
   const progressLunch = useGame((s) => s.stages.lunch);
   const lunchOpen =
@@ -227,6 +236,17 @@ export function StageSelect() {
           cleared: Boolean(progressNippo?.cleared),
           locked: !nippoOpen,
           isNew: nippoNew,
+        },
+        {
+          id: "review",
+          kind: "flat",
+          label: t("select.tabReview"),
+          icon: "🔍",
+          roof: "#6e5ab8",
+          wall: "#efeafb",
+          cleared: Boolean(progressReview?.cleared),
+          locked: !reviewOpen,
+          isNew: reviewNew,
         },
         {
           id: 3,
@@ -859,6 +879,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* レビューの コメント（自分の プルリクエスト。docs/design/09_チケットと朝礼.md §9） */}
+            {tab === "review" && (
+              <StageTicketCard
+                stageNo="review"
+                badgeKey="select.review"
+                stageId="review"
+                stage={review}
+                stops={REVIEW_STOPS}
+                lockedKey="review.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#e6defc_0%,#f6f8fa_55%,#dafbe1_100%)]"
+                badgeBg="bg-[#5a46a3]"
+                unlocked={reviewOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/review?from=${section}` : "/stage/review")
+                }
+              />
+            )}
+
             {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
             {tab === "shogai" && (
               <StageTicketCard
@@ -1088,6 +1128,12 @@ const NIPPO_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🕠", key: "nippo.stop1" },
   { icon: "📝", key: "nippo.stop2" },
   { icon: "👋", key: "nippo.stop3" },
+];
+
+const REVIEW_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🔍", key: "review.stop1" },
+  { icon: "🔧", key: "review.stop2" },
+  { icon: "💬", key: "review.stop3" },
 ];
 
 const AME_STOPS: readonly { icon: string; key: UiKey }[] = [

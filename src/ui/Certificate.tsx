@@ -12,6 +12,7 @@ import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
+import review from "@content/stages/review.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -26,6 +27,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   stage1: { stage: "cert.stage", body: "cert.body", words: stage1.words },
   stage2: { stage: "s2t.certStage", body: "s2t.certBody", words: stage2.words },
   stage3: { stage: "s2.certStage", body: "s2.certBody", words: stage3.words },
+  review: { stage: "review.certStage", body: "review.certBody", words: review.words },
   shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
   nomikai: { stage: "nomikai.certStage", body: "nomikai.certBody", words: nomikai.words },

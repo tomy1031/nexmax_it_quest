@@ -6,13 +6,17 @@ import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { fixedIssueNo, judgeTicketComment, useMyIssues } from "@/lib/tickets";
 import { RubyText } from "@/ui/RubyText";
-import { Avatar } from "@/ui/hud/NMChat";
+import {
+  GhBranches,
+  GhComment as CommentRow,
+  GhDiffRow,
+  GhFilesHead,
+  GhTopBar,
+} from "@/ui/hud/GitHubParts";
+import { LINE_MARK } from "@/ui/hud/github-style";
 
 type Phase = "read" | "review" | "comment" | "approve" | "merged";
 type Verdict = { ok: boolean; no: number };
-
-const ROW_COLOR = { "+": "bg-[#dafbe1]", "-": "bg-[#ffebe9]", " ": "bg-white" } as const;
-const SIGN_COLOR = { "+": "bg-[#aceebb]", "-": "bg-[#ffcecb]", " ": "bg-[#f6f8fa]" } as const;
 
 /**
  * プルリクエストの 画面（台本の panel "pullreq"。docs/design/09_チケットと朝礼.md §2-2）。
@@ -51,7 +55,6 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
   const merged = phase === "merged";
   const name = (who: string) =>
     who === "me" ? me : t(`speaker.${who}` as Parameters<typeof t>[0]);
-  const count = (sign: string) => pull.diff.filter((l) => l.sign === sign).length;
 
   // 正解の あと、少し 見せてから 次の 質問（または コメント）へ 進む
   useEffect(() => {
@@ -140,29 +143,8 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
       data-phase={phase}
       data-step={step}
     >
-      {/* 上の 帯（リポジトリの 名前） */}
-      <header className="flex flex-wrap items-center gap-3 bg-[#24292f] px-4 py-2.5 text-white sm:pr-36">
-        <span aria-hidden className="text-2xl">
-          🐙
-        </span>
-        <p className="text-lg font-extrabold" data-testid="pr-repo">
-          {pull.repo}
-        </p>
-        <span className="rounded-full border border-white/50 px-2 text-xs font-bold text-white">
-          Private
-        </span>
-        <span className="ml-auto text-sm font-bold text-white">
-          <RubyText text={t("ticket.title")} />
-        </span>
-      </header>
-      <nav className="flex gap-1 border-b border-[#d0d7de] bg-[#f6f8fa] px-4 text-base font-bold">
-        <span className="px-3 py-2 text-[#57606a]">Code</span>
-        <span className="px-3 py-2 text-[#57606a]">Issues</span>
-        <span className="border-b-[3px] border-[#fd8c73] px-3 py-2 font-extrabold">
-          Pull requests{" "}
-          <span className="rounded-full bg-[#d0d7de] px-2 text-sm">{merged ? 0 : 1}</span>
-        </span>
-      </nav>
+      {/* 上の 帯（リポジトリの 名前）と タブ */}
+      <GhTopBar repo={pull.repo} prCount={merged ? 0 : 1} />
 
       {/* 今 する こと */}
       <p
@@ -189,13 +171,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
           >
             {merged ? "✔ Merged" : "● Open"}
           </span>
-          <code className="rounded-md bg-[#ddf4ff] px-2 py-0.5 font-mono text-[#0550ae]">
-            {pull.base}
-          </code>
-          <span aria-hidden>←</span>
-          <code className="rounded-md bg-[#ddf4ff] px-2 py-0.5 font-mono text-[#0550ae]">
-            {pull.branch}
-          </code>
+          <GhBranches base={pull.base} branch={pull.branch} />
           <span className="rounded-full bg-[#b3261e] px-2.5 py-0.5 text-sm font-extrabold text-white">
             bug
           </span>
@@ -320,49 +296,28 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
           </div>
           {/* 変わった 所（Files changed） */}
           <section className="self-start overflow-hidden rounded-xl border border-[#d0d7de] lg:max-h-full lg:w-full lg:overflow-y-auto">
-            <p className="flex flex-wrap items-center gap-3 border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1.5 text-base font-extrabold">
-              <span>Files changed</span>
-              <span className="rounded-full bg-[#d0d7de] px-2 text-sm">1</span>
-              <code className="font-mono">{pull.file}</code>
-              <span className="ml-auto font-mono">
-                <span className="text-[#1a7f37]">+{count("+")}</span>{" "}
-                <span className="text-[#b3261e]">−{count("-")}</span>
-              </span>
-            </p>
+            <GhFilesHead file={pull.file} diff={pull.diff} />
             <ol className="overflow-x-auto" data-testid="pr-diff">
               {pull.diff.map((l) => {
                 const picked = verdict?.no === l.no;
                 const chosen = phase === "review" && line === l.no;
                 const mark = picked
                   ? verdict.ok
-                    ? "outline outline-[3px] -outline-offset-[3px] outline-[#1f7a55]"
-                    : "outline outline-[3px] -outline-offset-[3px] outline-[#a3352c]"
+                    ? LINE_MARK.ok
+                    : LINE_MARK.ng
                   : chosen
-                    ? "outline outline-[3px] -outline-offset-[3px] outline-[#0969da]"
+                    ? LINE_MARK.chosen
                     : "";
                 return (
                   <Fragment key={l.no}>
                     <li>
-                      <button
-                        type="button"
-                        className={`flex w-full min-w-max items-stretch text-left font-mono text-lg leading-9 font-bold transition enabled:hover:brightness-95 sm:text-xl ${ROW_COLOR[l.sign]} ${mark}`}
+                      <GhDiffRow
+                        line={l}
+                        mark={mark}
                         onClick={() => pick(l.no)}
                         disabled={!question && phase !== "review"}
-                        data-testid={`pr-line-${l.no}`}
-                        data-sign={l.sign}
-                      >
-                        <span
-                          className={`w-12 shrink-0 px-2 text-right text-[#57606a] select-none ${SIGN_COLOR[l.sign]}`}
-                        >
-                          {l.no}
-                        </span>
-                        <span
-                          className={`w-8 shrink-0 text-center select-none ${l.sign === "+" ? "text-[#1a7f37]" : l.sign === "-" ? "text-[#b3261e]" : ""}`}
-                        >
-                          {l.sign === "-" ? "−" : l.sign}
-                        </span>
-                        <span className="pr-4 whitespace-pre">{l.code || " "}</span>
-                      </button>
+                        testId={`pr-line-${l.no}`}
+                      />
                     </li>
                     {/* 変わって いない 行を 押した とき */}
                     {phase === "review" && pickMiss === l.no && (
@@ -486,22 +441,6 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
           </button>
         </footer>
       )}
-    </div>
-  );
-}
-
-function CommentRow({ who, name, text }: { who: string; name: string; text: string }) {
-  return (
-    <div className="flex items-start gap-3" data-testid="pr-comment-item">
-      <Avatar who={who} />
-      <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[#d0d7de]">
-        <p className="border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base font-extrabold">
-          <RubyText text={name} />
-        </p>
-        <p className="px-3 py-2 text-xl leading-[2.1] font-bold break-words">
-          <RubyText text={text} />
-        </p>
-      </div>
     </div>
   );
 }

@@ -243,6 +243,15 @@
       "en": "Ward offices call people in the order they arrived. Take a number ticket and wait; when your number appears on the screen, go to the window shown next to it. Some ward offices have ticket machines that also work in English and other languages.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "go-kakunin",
+      "title": "なぜ「ご確認 お願いします」と 書きますか？",
+      "text": "直した あと、もう一度 見て ほしい ことを 伝える ためです。書かないと、相手は 直した ことに 気づきません。",
+      "more": "「ご確認」は「確認」の ていねいな 言い方です。",
+      "en": "It tells the reviewer that you finished and want them to look again. If you do not write it, they may not notice your fix. 'Go-kakunin' is the polite form of 'kakunin' (check).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

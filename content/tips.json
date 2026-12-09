@@ -290,6 +290,24 @@
       "pose": "guide"
     },
     {
+      "id": "shiteki",
+      "title": "指摘は、コードを よく する ための 意見です",
+      "text": "レビューで「ここを 直した ほうが いい」と 言われる ことを「指摘」と 言います。",
+      "more": "おこって いる わけでは ありません。チームの みんなが、毎日 指摘を もらいます。",
+      "en": "In a code review, being told 'it would be better to change this' is called shiteki (pointing out). It does not mean the reviewer is angry. Everyone on the team gets review comments every day.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "review-reply",
+      "title": "コメントには、必ず 返事を 書きます",
+      "text": "直したら「修正しました。ご確認 お願いします。」と 書きます。質問には、理由を 答えます。",
+      "more": "前の 会社で、山田さんは「OK」と だけ 書きました。何を したか、だれも 分かりませんでした。",
+      "en": "After you fix something, write 'I fixed it. Please check it.' When someone asks a question, answer with the reason. At another company, Yamada only wrote 'OK'. Nobody knew what he had done.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "nippo",
       "title": "日報は 1日の おわりの 報告です",
       "text": "今日 した こと、分かった こと、明日 する ことを 書きます。",
