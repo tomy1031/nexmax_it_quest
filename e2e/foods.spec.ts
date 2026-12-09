@@ -64,14 +64,26 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   await expect(page.getByTestId("research-ask")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/foods-03-research.png` });
   await page.getByTestId("research-block-neba").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await expect(page.getByTestId("research-verdict")).toHaveAttribute("data-ok", "false");
   await page.getByTestId("research-block-made").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await expect(page.getByTestId("research-memo-q-made")).toBeVisible();
   await page.getByTestId("research-page-how").click();
   await page.getByTestId("research-block-when").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await expect(page.getByTestId("research-memo-q-when")).toBeVisible();
   await page.getByTestId("research-page-more").click();
   await page.getByTestId("research-block-mito").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await expect(page.getByTestId("research-done")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/foods-04-research-done.png` });
   await page.getByTestId("research-close").click();
@@ -89,12 +101,21 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   await page.getByTestId("food-research-open").click();
   await expect(page.getByTestId("research-ask")).toBeVisible();
   await page.getByTestId("research-block-made").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await expect(page.getByTestId("research-memo-q-made")).toBeVisible();
   await page.getByTestId("research-page-how").click();
   await page.getByTestId("research-block-taste").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await expect(page.getByTestId("research-memo-q-taste")).toBeVisible();
   await page.getByTestId("research-page-more").click();
   await page.getByTestId("research-block-izakaya").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await expect(page.getByTestId("research-done")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/foods-06-edamame-done.png` });
   await page.getByTestId("research-close").click();
@@ -105,9 +126,18 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   await page.getByTestId("food-book-izakaya-karaage").click();
   await page.getByTestId("food-research-open").click();
   await page.getByTestId("research-block-made").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await page.getByTestId("research-block-taste").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await page.getByTestId("research-page-how").click();
   await page.getByTestId("research-block-bento").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await expect(page.getByTestId("research-done")).toBeVisible();
   await page.getByTestId("research-close").click();
   await page.getByTestId("food-book-back").click();
@@ -122,10 +152,19 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   await page.screenshot({ path: `${SHOTS}/foods-08-uni.png` });
   await page.getByTestId("food-research-open").click();
   await page.getByTestId("research-block-made").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await page.getByTestId("research-page-how").click();
   await page.getByTestId("research-block-taste").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await page.getByTestId("research-page-more").click();
   await page.getByTestId("research-block-price").click();
+  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
+    timeout: 8000,
+  });
   await expect(page.getByTestId("research-done")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/foods-09-uni-done.png` });
   await page.getByTestId("research-close").click();

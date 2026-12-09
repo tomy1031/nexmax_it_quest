@@ -453,15 +453,27 @@ export async function runStage3(
           // 下調べ: サイトの 中で 答えを 見つけて 押す。まちがえると「不正解」と 出る
           await expect(page.getByTestId("research-ask")).toBeVisible();
           await page.getByTestId("research-block-menu").click();
+          await expect(
+            page.locator('[data-testid="research-verdict"][data-ok="true"]'),
+          ).toHaveCount(0, { timeout: 8000 });
           await expect(page.getByTestId("research-verdict")).toHaveAttribute("data-ok", "false");
           await page.screenshot({ path: `${SHOTS}/stage3-research-01-ng.png` });
           await page.getByTestId("research-block-what").click();
+          await expect(
+            page.locator('[data-testid="research-verdict"][data-ok="true"]'),
+          ).toHaveCount(0, { timeout: 8000 });
           await expect(page.getByTestId("research-memo-q-what")).toBeVisible();
           await page.getByTestId("research-page-shops").click();
           await page.getByTestId("research-block-shops").click();
+          await expect(
+            page.locator('[data-testid="research-verdict"][data-ok="true"]'),
+          ).toHaveCount(0, { timeout: 8000 });
           await expect(page.getByTestId("research-memo-q-shops")).toBeVisible();
           await page.getByTestId("research-page-news").click();
           await page.getByTestId("research-block-new").click();
+          await expect(
+            page.locator('[data-testid="research-verdict"][data-ok="true"]'),
+          ).toHaveCount(0, { timeout: 8000 });
           await expect(page.getByTestId("research-memo-q-new")).toBeVisible();
           // 給料は サイトに 書いて いない → ミーティングで 聞く
           await page.getByTestId("research-none").click();
