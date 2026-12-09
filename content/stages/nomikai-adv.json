@@ -302,7 +302,7 @@
       "title": "お酌",
       "scene": "izakaya",
       "spawn": "my-seat-stand",
-      "words": ["bucho", "oshaku", "tsugu", "ryote"],
+      "words": ["bucho", "oshaku", "tsugu", "ryote", "kizuku"],
       "beats": [
         {
           "t": "wear",
@@ -436,6 +436,110 @@
         },
         {
           "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "toast-boss"
+        },
+        {
+          "t": "focus",
+          "target": "toast"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "部長が グラスを 上げました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "自分の グラスを、どの 高さで 出しますか。"
+        },
+        {
+          "t": "objective",
+          "text": "乾杯の グラスの 高さを 選ぼう",
+          "hints": ["光る グラスを クリックしましょう。", "部長の グラスと くらべて みましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:toast-low",
+          "else": {
+            "click:toast-high": [
+              {
+                "t": "fx",
+                "id": "toast-high"
+              },
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "おしい。部長の グラスより 上です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "部長の グラスより、少し 下げて みましょう。"
+              },
+              {
+                "t": "fx",
+                "id": "toast-back"
+              }
+            ],
+            "click:toast-same": [
+              {
+                "t": "fx",
+                "id": "toast-same"
+              },
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "おしい。同じ 高さでも、失礼では ありません。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "もう 少し 下げると、ていねいです。"
+              },
+              {
+                "t": "fx",
+                "id": "toast-back"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "toast-low"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。少し 下げて、乾杯します。"
+        },
+        {
+          "t": "say",
+          "who": "boss",
+          "text": "乾杯。ありがとう。"
+        },
+        {
+          "t": "tip",
+          "id": "glass-takasa"
+        },
+        {
+          "t": "fx",
+          "id": "toast-end"
+        },
+        {
+          "t": "unfocus"
         }
       ]
     },
@@ -445,7 +549,7 @@
       "title": "部長と 話す",
       "scene": "izakaya",
       "spawn": "my-seat-stand",
-      "words": ["last-order", "chumon", "heiten"],
+      "words": ["torizara", "tablet", "last-order", "chumon", "heiten"],
       "beats": [
         {
           "t": "wear",
@@ -473,6 +577,176 @@
           "id": "bottle"
         },
         {
+          "t": "fx",
+          "id": "salad-come"
+        },
+        {
+          "t": "focus",
+          "target": "table"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "サラダです。取り皿も どうぞ。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さん、取り分けて くれますか。"
+        },
+        {
+          "t": "objective",
+          "text": "サラダを 押して、取り分けよう",
+          "target": "salad",
+          "arrow": true,
+          "hints": ["テーブルの 上の 大きい サラダの 皿を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:salad"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "取りばしで、サラダを 取ります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "取り皿は 6まい あります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "だれの 皿に、先に 入れますか。"
+        },
+        {
+          "t": "objective",
+          "text": "先に 入れる 取り皿を 押そう",
+          "hints": ["おくの 席は、だれの 席でしょうか。", "上の 人の 皿から 入れます。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:plate-b3",
+          "else": {
+            "click:plate-a1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。自分の 皿は、最後に 入れます。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "上の 人の 皿から、先に 入れます。"
+              }
+            ],
+            "click:plate-a2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。もっと 上の 人が います。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "おくの 席は、だれの 席でしょうか。"
+              }
+            ],
+            "click:plate-a3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。もっと 上の 人が います。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "おくの 席は、だれの 席でしょうか。"
+              }
+            ],
+            "click:plate-b1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。もっと 上の 人が います。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "おくの 席は、だれの 席でしょうか。"
+              }
+            ],
+            "click:plate-b2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。もっと 上の 人が います。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "おくの 席は、だれの 席でしょうか。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "salad-boss"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。部長の 皿から 先に 入れます。"
+        },
+        {
+          "t": "fx",
+          "id": "salad-all"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "みんなの 皿に、同じくらい 入れました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "前に、山田さんは 自分の 皿に たくさん 取りました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "最後の 人の 皿は、少しに なりました。"
+        },
+        {
+          "t": "tip",
+          "id": "toriwake"
+        },
+        {
+          "t": "say",
+          "who": "boss",
+          "text": "ありがとう。おいしそうですね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
           "t": "focus",
           "target": "seat-back"
         },
@@ -498,11 +772,221 @@
         },
         {
           "t": "fx",
+          "id": "hendy-empty"
+        },
+        {
+          "t": "focus",
+          "target": "table"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "みんなの グラスを 見て ください。"
+        },
+        {
+          "t": "objective",
+          "text": "空の グラスを 見つけて 押そう",
+          "hints": ["グラスの 中を よく 見ましょう。", "中が 白い グラスが、空の グラスです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:glass-b2",
+          "else": {
+            "click:glass-a2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。その グラスは、まだ 入って います。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "グラスの 中の 色を よく 見ましょう。"
+              }
+            ],
+            "click:glass-a3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。その グラスは、まだ 入って います。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "グラスの 中の 色を よく 見ましょう。"
+              }
+            ],
+            "click:glass-b1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。その グラスは、まだ 入って います。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "グラスの 中の 色を よく 見ましょう。"
+              }
+            ],
+            "click:glass-b3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。その グラスは、まだ 入って います。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "グラスの 中の 色を よく 見ましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。ヘンディさんの グラスが 空です。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「何か 飲みますか。」と 声を かけましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nomikai-adv-nomimono"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "じゃあ、ジンジャーエールを お願いします。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "tablet"
+        },
+        {
+          "t": "focus",
+          "target": "tablet"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "この 店は、タブレットで 注文します。"
+        },
+        {
+          "t": "objective",
+          "text": "タブレットで 注文しよう",
+          "hints": [
+            "ヘンディさんの 飲み物を 押しましょう。",
+            "ヘンディさんは、何を 飲みたいと 言いましたか。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:tablet-ginger",
+          "else": {
+            "click:tablet-beer": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ヘンディさんの 飲み物では ありません。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "ヘンディさんの 言葉を 思い出しましょう。"
+              }
+            ],
+            "click:tablet-highball": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ヘンディさんの 飲み物では ありません。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "ヘンディさんの 言葉を 思い出しましょう。"
+              }
+            ],
+            "click:tablet-oolong": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ヘンディさんの 飲み物では ありません。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "ヘンディさんの 言葉を 思い出しましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "tablet-done"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。ジンジャーエールを 注文しました。"
+        },
+        {
+          "t": "tip",
+          "id": "nomimono-kiku"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
           "id": "waiter-come"
         },
         {
           "t": "focus",
           "target": "waiter"
+        },
+        {
+          "t": "fx",
+          "id": "hendy-refill"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "お待たせ しました。ジンジャーエールです。"
         },
         {
           "t": "say",

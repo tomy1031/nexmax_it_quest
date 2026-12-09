@@ -344,6 +344,33 @@
       "pose": "guide"
     },
     {
+      "id": "glass-takasa",
+      "title": "乾杯の グラスの 高さ",
+      "text": "上の 人と 乾杯する とき、グラスを 少し 下げる 人が います。",
+      "more": "相手を 大切に する 気持ちだと 言われて います。でも、決まった ルールでは ありません。気に しない 人も たくさん います。",
+      "en": "When toasting with a senior person, some people hold their glass a little lower. It is said to show respect. But it is not a fixed rule, and many people do not mind at all.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "toriwake",
+      "title": "大皿の 料理を 取り分けます",
+      "text": "大皿の 料理は、取り皿に 同じくらい 分けます。",
+      "more": "上の 人の 皿から 先に 入れると、ていねいだと 言われて います。自分の 皿は 最後です。取りばしを 使います。",
+      "en": "Shared dishes are divided into small plates, about the same amount for everyone. Serving the senior person first is said to be polite. Your own plate comes last. Use the serving chopsticks.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nomimono-kiku",
+      "title": "空の グラスに 気づいたら",
+      "text": "空の グラスを 見たら、「何か 飲みますか。」と 聞きます。",
+      "more": "タブレットで 注文する 店も あります。お酒を すすめなくて いいです。お茶や ジュースも あります。",
+      "en": "If you see an empty glass, ask 'Would you like something to drink?' Some shops take orders on a tablet at the table. You do not need to push alcohol; tea and juice are fine too.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "toribashi",
       "title": "取りばしを 使います",
       "text": "大きい 皿の 料理は、取りばしで 自分の 皿に 取ります。",
