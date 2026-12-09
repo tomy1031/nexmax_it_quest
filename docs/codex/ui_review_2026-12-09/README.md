@@ -50,6 +50,7 @@ tomy さんの指示（2026-12-09）:「各シーンのスクリーンショッ�
 | ランチ・発展（場面のはじめ・歩く・クリック） | [lunchadv-a.md](lunchadv-a.md) |
 | ランチ・発展（問題・書く・話す・報告） | [lunchadv-b.md](lunchadv-b.md) |
 | 日報（場面のはじめ・歩く・クリック） | [nippo-a.md](nippo-a.md) |
+| ランチ・発展（演出・豆知識・修了証） | [lunchadv-c.md](lunchadv-c.md) |
 
 のこりの場面は、写真の取り寄せと Codex の答えが届きしだい足す。
 
