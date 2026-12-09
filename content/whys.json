@@ -218,6 +218,24 @@
       "pose": "guide"
     },
     {
+      "id": "shitsumon-15fun",
+      "title": "なぜ 15分 考えて 分からなければ 聞きますか？",
+      "text": "自分 だけで 何時間も 止まると、チームの 仕事が おくれる からです。",
+      "more": "でも、すぐ 聞くと、自分で 考える 練習に なりません。まず 自分で 試して、15分ぐらいで だめなら 相談します。報連相の「相談」です。",
+      "en": "If you stay stuck alone for hours, the whole team's work is delayed. But asking right away does not build your skills. So first try by yourself, and if you are still stuck after about 15 minutes, ask (the 'sodan' in hou-ren-sou).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shitsumon-error",
+      "title": "なぜ エラーの 文を そのまま 貼りますか？",
+      "text": "エラーの 文には、原因の ヒントが 全部 あるからです。",
+      "more": "「動きません」や 自分の ことばでは、大事な 数字や ことばが 消えます。先輩は 文を 見るだけで 分かる ことが 多いです。",
+      "en": "The exact error message holds all the clues to the cause. 'It does not work' or your own summary loses the important words and numbers. Seniors can often tell the fix just by reading the message.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "hangaku-sticker",
       "title": "なぜ 夕方に 半額の シールを はりますか？",
       "text": "お弁当や おそうざいは、今日の うちに 売りたいからです。夕方に なると、値段を 下げます。",
@@ -259,6 +277,24 @@
       "text": "来た 順番に 呼ぶ ためです。画面に 自分の 番号が 出たら、窓口へ 行きます。",
       "more": "英語などの 言葉で 番号札を 出せる 区役所も あります。",
       "en": "Ward offices call people in the order they arrived. Take a number ticket and wait; when your number appears on the screen, go to the window shown next to it. Some ward offices have ticket machines that also work in English and other languages.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "inkan",
+      "title": "なぜ 印鑑を 使いますか？",
+      "text": "日本では、名前の はんこを サインの 代わりに 使う ことが 多いです。",
+      "more": "外国の 人は、サインで いい 銀行も あります。",
+      "en": "In Japan, people often use a personal seal (inkan / hanko) instead of a signature for contracts and bank accounts. In many other countries a signature is normal. Many banks accept a signature from foreign residents.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "card-mail",
+      "title": "なぜ カードは 郵便で 届きますか？",
+      "text": "書いた 住所に 本当に 住んで いるかを、郵便で たしかめる ためです。",
+      "more": "ほかの 住所へ 送りなおさない 郵便（転送不要）で 送る 銀行が あります。",
+      "en": "Banks mail the cash card to the address you wrote, often as registered mail marked 'tenso fuyo' (do not forward). Japanese anti-money-laundering rules allow this as a way to confirm that you really live at that address. If the address is wrong, the card does not reach you.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },

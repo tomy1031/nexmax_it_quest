@@ -1610,6 +1610,48 @@
       "kind": "life"
     },
     {
+      "id": "kankyo",
+      "word": "環境",
+      "icon": "🧰",
+      "easy": "パソコンで 開発を する ための ソフトや 設定です。",
+      "en": "environment (dev setup)",
+      "kind": "it"
+    },
+    {
+      "id": "error",
+      "word": "エラー",
+      "icon": "⛔",
+      "easy": "プログラムが うまく 動かない ときの 知らせです。",
+      "en": "error",
+      "kind": "it"
+    },
+    {
+      "id": "tamesu",
+      "word": "試す",
+      "forms": ["試しました", "試して", "試した", "試しましょう"],
+      "icon": "🧪",
+      "easy": "うまく いくか、1回 やって みる ことです。",
+      "en": "to try",
+      "kind": "work"
+    },
+    {
+      "id": "shitsumon",
+      "word": "質問",
+      "icon": "🙋",
+      "easy": "分からない ことを 人に 聞く ことです。",
+      "en": "question",
+      "kind": "work"
+    },
+    {
+      "id": "kaiketsu",
+      "word": "解決",
+      "forms": ["解決しました", "解決して", "解決したら"],
+      "icon": "✅",
+      "easy": "こまった ことが なくなる ことです。",
+      "en": "solving / solved",
+      "kind": "work"
+    },
+    {
       "id": "konbini",
       "word": "コンビニ",
       "icon": "🏪",
@@ -1799,6 +1841,47 @@
       "icon": "📄",
       "easy": "どこに 住んで いるかを 区役所が 書いた 紙です。",
       "en": "certificate of residence (juminhyo)",
+      "kind": "life"
+    },
+    {
+      "id": "koza",
+      "word": "口座",
+      "icon": "🏦",
+      "easy": "銀行に ある、自分の お金を 入れて おく 所です。",
+      "en": "bank account",
+      "kind": "life"
+    },
+    {
+      "id": "tsucho",
+      "word": "通帳",
+      "icon": "📘",
+      "easy": "口座の お金の 出入りが 書かれる、小さい 本です。",
+      "en": "bankbook (passbook)",
+      "kind": "life"
+    },
+    {
+      "id": "ansho-bango",
+      "word": "暗証番号",
+      "icon": "🔢",
+      "easy": "カードを 使う ときの、自分だけの 4けたの 番号です。",
+      "en": "PIN (personal identification number)",
+      "kind": "life"
+    },
+    {
+      "id": "inkan",
+      "word": "印鑑",
+      "icon": "🔴",
+      "easy": "名前が ほって ある はんこです。サインの 代わりに 使います。",
+      "en": "personal seal (hanko)",
+      "kind": "life"
+    },
+    {
+      "id": "furikomi",
+      "word": "振込",
+      "forms": ["振り込み", "振り込みます", "振り込む"],
+      "icon": "💸",
+      "easy": "銀行で、ほかの 人の 口座に お金を 送る ことです。",
+      "en": "bank transfer",
       "kind": "life"
     },
     {
@@ -2072,6 +2155,14 @@
       "icon": "🟥",
       "easy": "床に 座る ときに しく、四角い クッションです。",
       "en": "floor cushion (zabuton)",
+      "kind": "life"
+    },
+    {
+      "id": "koshitsu",
+      "word": "個室",
+      "icon": "🚪",
+      "easy": "自分たちだけが 入る、戸の ある 部屋です。",
+      "en": "private room (only your group is inside)",
       "kind": "life"
     },
     {

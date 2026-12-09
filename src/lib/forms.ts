@@ -1,0 +1,13 @@
+import { KOZA_FORM } from "@/lib/ginko-form";
+import type { FormSpec } from "@/lib/paper-form";
+import { TENNYU_FORM } from "@/lib/yakusho-form";
+
+/** 台本の panel "form" の mode → 申込書（src/ui/hud/PaperFormPanel.tsx）。mode が 無い ときは 転入届。 */
+export const FORMS: Record<string, FormSpec> = {
+  tennyu: TENNYU_FORM,
+  koza: KOZA_FORM,
+};
+
+export function formOf(mode: string | undefined): FormSpec {
+  return FORMS[mode ?? ""] ?? TENNYU_FORM;
+}

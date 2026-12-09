@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { useGame } from "@/lib/store";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
-import { Chibi, type ChibiMotion } from "@/three/Chibi";
+import { Chibi, type ChibiFeet, type ChibiMotion } from "@/three/Chibi";
 import { insideWalk, useLayout } from "@/three/layout";
 import { placePlayer, player, walkTo } from "@/three/player";
 import { cameraYaw } from "@/three/CameraRig";
@@ -18,6 +18,7 @@ const SPEED = 2.1; // m/s（実際の歩く速さの 1.5 倍くらい。操作�
 export function Player() {
   const group = useRef<THREE.Group>(null);
   const motion = useRef<ChibiMotion>("idle");
+  const feet = useRef<ChibiFeet>({ floor: null, socks: false });
   const avatar = useGame((s) => s.avatar);
   const spawn = usePlay((s) => s.spawn);
   const sceneKey = usePlay((s) => s.sceneKey);
@@ -183,6 +184,9 @@ export function Player() {
       }
     }
     player.moving = moving;
+    // くつを ぬいだ 足・床に 座る 形（座敷）
+    feet.current.socks = player.socks;
+    feet.current.floor = player.pose?.kind === "sit" ? player.floor : null;
     // 十字キーで、待っている物の前に入ったら、そのまま押したことにする（ドア・階段・券売機など）
     if (!blocked && (kx !== 0 || kz !== 0)) {
       const want = play.waitingFor?.startsWith("click:") ? play.waitingFor.slice(6) : null;
@@ -237,7 +241,7 @@ export function Player() {
   return (
     <group ref={group} visible={showPlayer}>
       <Suspense fallback={null}>
-        <Chibi config={avatar} motionRef={motion} expression={expression} />
+        <Chibi config={avatar} motionRef={motion} feetRef={feet} expression={expression} />
       </Suspense>
     </group>
   );

@@ -8,12 +8,14 @@ import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
+import ginko from "@content/stages/ginko.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
+import shitsumon from "@content/stages/shitsumon.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -32,6 +34,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
   denwa: { stage: "denwa.certStage", body: "denwa.certBody", words: denwa.words },
+  shitsumon: {
+    stage: "shitsumon.certStage",
+    body: "shitsumon.certBody",
+    words: shitsumon.words,
+  },
   nomikai: { stage: "nomikai.certStage", body: "nomikai.certBody", words: nomikai.words },
   "nomikai-adv": {
     stage: "nomikaiAdv.certStage",
@@ -46,6 +53,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   },
   kusuri: { stage: "kusuri.certStage", body: "kusuri.certBody", words: kusuri.words },
   yakusho: { stage: "yakusho.certStage", body: "yakusho.certBody", words: yakusho.words },
+  ginko: { stage: "ginko.certStage", body: "ginko.certBody", words: ginko.words },
   kaerimichi: {
     stage: "kaerimichi.certStage",
     body: "kaerimichi.certBody",

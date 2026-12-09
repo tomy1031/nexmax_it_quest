@@ -1,0 +1,745 @@
+{
+  "id": "ginko",
+  "title": "日本の 生活：銀行で 口座を 作る",
+  "subtitle": "番号札を 取って、申込書を 書いて、暗証番号を 決めます。通帳も もらいます。",
+  "day": "04-14",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "番号札を 取る"
+    },
+    {
+      "no": 2,
+      "title": "申込書を 書く"
+    },
+    {
+      "no": 3,
+      "title": "窓口で 話す"
+    },
+    {
+      "no": 4,
+      "title": "暗証番号を 決める"
+    },
+    {
+      "no": 5,
+      "title": "カードと 通帳"
+    }
+  ],
+  "words": [
+    {
+      "word": "口座",
+      "en": "bank account"
+    },
+    {
+      "word": "通帳",
+      "en": "bankbook"
+    },
+    {
+      "word": "暗証番号",
+      "en": "PIN"
+    },
+    {
+      "word": "印鑑",
+      "en": "personal seal"
+    },
+    {
+      "word": "振込",
+      "en": "bank transfer"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-bangofuda",
+      "chapter": 1,
+      "title": "番号札を 取る",
+      "scene": "ginko",
+      "spawn": "door",
+      "words": ["koza", "furikomi", "bangofuda", "madoguchi"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "昼休みに、銀行に 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会社の 給料は、銀行の 口座に 入ります。",
+          "pose": "hello"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は、自分の 口座を 作りましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "ginko"
+        },
+        {
+          "t": "todo-add",
+          "id": "koza",
+          "text": "銀行で 口座を 作る"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "入口の 機械で、番号札を 取ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "hakken"
+        },
+        {
+          "t": "choice",
+          "prompt": "口座を 作る ときは、どの ボタンを 押しますか。",
+          "options": [
+            {
+              "text": "お預け入れ・お振込",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。お金を 入れる・送る ときの ボタンです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「口座」の 字を さがしましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "ご相談",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。ローンなどを 話す ときの ボタンです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "「口座」の 字を さがしましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "口座開設・お手続き",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "右の ATM では、口座は 作れません。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "番号札の 機械で「口座開設」を 押そう",
+          "target": "hakken",
+          "arrow": true,
+          "hints": ["入口の 前の 白い 機械です。", "上に「番号札」の 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:hakken"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "take-ticket"
+        },
+        {
+          "t": "focus",
+          "target": "ticket"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "23番です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "画面に 23番が 出たら、呼ばれます。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-moushikomi",
+      "chapter": 2,
+      "title": "申込書を 書く",
+      "scene": "ginko",
+      "spawn": "desk",
+      "words": ["koza"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "待つ 間に、申込書を 書きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "台の 上の 申込書を クリックしよう",
+          "target": "kinyudai",
+          "arrow": true,
+          "hints": [
+            "左の かべの 前の 台です。",
+            "上に「申込書は ここで 書きます」の 札が あります。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:kinyudai"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kinyudai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "名前は、在留カードと 同じ ローマ字です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会社からの お知らせも 読みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "form",
+          "mode": "koza"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "自分で 書けましたね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "いすに すわって、番号を 待ちましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "いすに すわって 待とう",
+          "target": "bench",
+          "arrow": true,
+          "hints": ["まん中の 緑の いすです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bench"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "bench-seat"
+        },
+        {
+          "t": "fx",
+          "id": "calling"
+        },
+        {
+          "t": "focus",
+          "target": "call-board"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "番号が 少しずつ 進みます。",
+          "pose": "listen"
+        },
+        {
+          "t": "pause",
+          "ms": 2500
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-madoguchi",
+      "chapter": 3,
+      "title": "窓口で 話す",
+      "scene": "ginko",
+      "spawn": "bench-stand",
+      "words": ["inkan", "zairyu-card"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "sfx",
+          "id": "chime"
+        },
+        {
+          "t": "fx",
+          "id": "call-23"
+        },
+        {
+          "t": "focus",
+          "target": "call-board"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "番号札 23番の お客さま、窓口へ どうぞ。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "23番！ わたしの 番号です。"
+        },
+        {
+          "t": "focus",
+          "target": "call-side"
+        },
+        {
+          "t": "choice",
+          "prompt": "画面を 見て ください。何番の 窓口へ 行きますか。",
+          "options": [
+            {
+              "text": "2番の 窓口",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。2番の 窓口は 21番の 人です。"
+                }
+              ]
+            },
+            {
+              "text": "4番の 窓口",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。23番の 横の 数字を 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "3番の 窓口",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "3番の 窓口へ 行こう",
+          "target": "madoguchi-3",
+          "arrow": true,
+          "hints": ["窓口の 上に 大きい 数字が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:madoguchi-3"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "clerk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "何を したいか、声で 言いましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "印鑑が ない ときは、サインで いいか 聞きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "ginko-ask"
+        },
+        {
+          "t": "fx",
+          "id": "give-card"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "在留カードと 申込書を お預かりします。"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "印鑑の 代わりに、サインで 大丈夫です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "日本では、印鑑を 使う 人が 多いです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "窓口の 前の はんこの 「？」を 押して みましょう。",
+          "pose": "guide"
+        }
+      ]
+    },
+    {
+      "id": "s04-ansho",
+      "chapter": 4,
+      "title": "暗証番号を 決める",
+      "scene": "ginko",
+      "spawn": "w3-stand",
+      "words": ["ansho-bango"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "clerk"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "暗証番号を 決めて ください。"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "この 機械に、4けたの 数字を 入れます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "暗証番号は、自分で 決めます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんは、誕生日を 暗証番号に しました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "財布を 落とした とき、とても 心配しました。",
+          "pose": "listen"
+        },
+        {
+          "t": "tip",
+          "id": "ansho"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "窓口の 小さい 機械で 暗証番号を 入れよう",
+          "target": "pinpad",
+          "arrow": true,
+          "hints": ["カウンターの 上の 機械です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:pinpad"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "clerk-away"
+        },
+        {
+          "t": "focus",
+          "target": "pinpad"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "窓口の 人も、見ないで 待って います。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "pin"
+        },
+        {
+          "t": "fx",
+          "id": "clerk-back"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "ありがとうございます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "暗証番号は、だれにも 教えません。",
+          "pose": "guide"
+        }
+      ]
+    },
+    {
+      "id": "s05-tsucho",
+      "chapter": 5,
+      "title": "カードと 通帳",
+      "scene": "ginko",
+      "spawn": "w3-stand",
+      "words": ["tsucho", "furikomi"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "clerk"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "キャッシュカードは、あとで 家に 届きます。"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "申込書の 住所に、郵便で 送ります。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "えっ、今日は もらえないんですか。"
+        },
+        {
+          "t": "choice",
+          "prompt": "キャッシュカードは、どこに 届きますか。",
+          "options": [
+            {
+              "text": "会社",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。窓口の 人は「家に」と 言いました。"
+                }
+              ]
+            },
+            {
+              "text": "銀行の 窓口",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。窓口の 人は「郵便で 送ります」と 言いました。"
+                }
+              ]
+            },
+            {
+              "text": "申込書に 書いた 家の 住所",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、部屋の 番号を まちがえました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カードが 届かなくて、もう 一度 来ました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "なぜ 郵便か、封筒の 「？」で 調べましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "fx",
+          "id": "tsucho"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "通帳は 今日 お渡しします。どうぞ。"
+        },
+        {
+          "t": "focus",
+          "target": "tsucho"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "通帳を 読みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "tsucho-side"
+        },
+        {
+          "t": "choice",
+          "prompt": "給料の 振込の ために、会社に 何を 知らせますか。",
+          "options": [
+            {
+              "text": "暗証番号",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。暗証番号は、だれにも 教えません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "通帳の 数字を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "在留カードの 番号",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。振込には、通帳の 番号を 使います。"
+                }
+              ]
+            },
+            {
+              "text": "口座番号",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会社は、この 口座に 給料を 振り込みます。",
+          "pose": "cheer"
+        },
+        {
+          "t": "tip",
+          "id": "furikomi"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "done"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ありがとうございました。"
+        },
+        {
+          "t": "todo-done",
+          "id": "koza"
+        },
+        {
+          "t": "objective",
+          "text": "銀行を 出よう",
+          "target": "door-out",
+          "arrow": true,
+          "hints": ["入口の ドアを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door-out"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "番号札・申込書・暗証番号、ぜんぶ できました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カードが 届いたら、ATMで 使えます。",
+          "pose": "guide"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

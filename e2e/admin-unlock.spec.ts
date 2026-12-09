@@ -1,0 +1,70 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * 管理者（DB の profiles.is_admin）は、何も クリアして いなくても 町の 全部の ステージを 開ける（tomy さん 2026-12-09）。
+ * 管理者で ない 人は、これまで どおり ステージ1 だけ 開いて いる（変えて いない 所の 確かめ）。
+ */
+type Spot = { id: string; locked: boolean };
+
+const spots = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __town: { spots: () => Spot[] } }).__town.spots());
+
+async function open(page: Page, admin: boolean) {
+  await page.addInitScript((admin) => {
+    if (admin)
+      (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
+        admin: true,
+        rows: [],
+        openUntil: {},
+      };
+    localStorage.setItem(
+      "nexmax-it-quest:game",
+      JSON.stringify({
+        state: {
+          profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: false },
+          stages: {},
+          words: {},
+          whys: [],
+          inventory: [],
+          icocaBalance: 0,
+          memo: "",
+          tipsSeen: [],
+          reportText: "",
+        },
+        version: 5,
+      }),
+    );
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({
+        state: {
+          sound: false,
+          furigana: true,
+          quality: "low",
+          textScale: 1,
+          geminiKey: "",
+          geminiOk: false,
+        },
+        version: 1,
+      }),
+    );
+  }, admin);
+  await page.goto("/stages");
+  await page.waitForFunction(() => Boolean((window as unknown as { __town?: unknown }).__town));
+}
+
+test("管理者は 全部の ステージを はじめから 開ける", async ({ page }) => {
+  await open(page, true);
+  await expect
+    .poll(async () => (await spots(page)).filter((s) => s.locked).map((s) => s.id))
+    .toEqual([]);
+  expect((await spots(page)).length).toBeGreaterThan(10);
+});
+
+test("管理者で ない 人は、ステージ1 だけ 開いて いる", async ({ page }) => {
+  await open(page, false);
+  const all = await spots(page);
+  expect(all.find((s) => s.id === "1")?.locked).toBe(false);
+  expect(all.find((s) => s.id === "2")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "ginko")?.locked).toBe(true);
+});

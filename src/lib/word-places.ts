@@ -10,12 +10,14 @@ import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
+import ginko from "@content/stages/ginko.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
+import shitsumon from "@content/stages/shitsumon.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -40,6 +42,7 @@ export const PLACES = [
   "supermarket",
   "kusuri",
   "yakusho",
+  "ginko",
   "other",
 ] as const;
 export type PlaceId = (typeof PLACES)[number];
@@ -66,6 +69,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   supermarket: "supermarket",
   drugstore: "kusuri",
   kuyakusho: "yakusho",
+  ginko: "ginko",
   "awaza-night": "station",
   "train-chuo-night": "station",
   "hommachi-night": "station",
@@ -94,6 +98,7 @@ const STAGES = [
   stage2,
   nippo,
   denwa,
+  shitsumon,
   stage3,
   review,
   shogai,
@@ -106,6 +111,7 @@ const STAGES = [
   supermarket,
   kusuri,
   yakusho,
+  ginko,
   kaerimichi,
   ame,
 ] as {
@@ -156,6 +162,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   supermarket: [supermarket],
   kusuri: [kusuri],
   yakusho: [yakusho],
+  ginko: [ginko],
 };
 
 /** 店の 中の 字（src/stages/life の WordSpot と はり紙）。台本の 予告に ない ことばも ここで 数える。 */
@@ -167,6 +174,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   supermarket: ["supermarket", "tamago", "self-regi", "zeikomi", "hangaku"],
   kusuri: ["drugstore", "kazegusuri", "yakuzaishi", "shokugo"],
   yakusho: ["kuyakusho", "madoguchi", "bangofuda", "zairyu-card"],
+  ginko: ["furikomi", "koza", "bangofuda", "inkan", "ansho-bango", "tsucho"],
 };
 
 /** 店の ことばの id（known = ことばの 助けに ある か）。店で ない ステージは 空。 */

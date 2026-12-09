@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { AvatarConfig } from "@/lib/store";
 import { useGLTF } from "@react-three/drei";
 import { faceTexture, type Expression } from "@/three/chibi";
-import { AVATAR_URL, DRACO_URL, pickParts, softMaterial } from "@/three/avatar-parts";
+import { AVATAR_URL, DRACO_URL, pickParts, socksColorOf, softMaterial } from "@/three/avatar-parts";
 import { AvatarBodyExtras, AvatarHeadExtras } from "@/three/avatar-extras";
 
 /** 頭の半径（tools/blender/build_avatar.py の R と同じ）。 */
@@ -33,6 +33,29 @@ export type ChibiMotion =
   | "raise"
   | "point";
 
+/**
+ * 床（座布団）に 座る 形（docs/design/08_ランチと飲み会.md §3-5）。
+ * seiza: 正座（ひざを 前に、すねを 下に 折って、かかとの 上に おしり）。
+ * kuzusu: 足を くずした 形（足を 前に のばして 少し 開く）。
+ * どちらも、Chibi の 原点を「おしりを のせる 面」（座布団の 上）に 置く。腕と頭は motion の まま。
+ */
+export type FloorSit = "seiza" | "kuzusu";
+
+/** 足の 見た目（毎フレーム 読む。自分は Player が 書きかえる）。 */
+export interface ChibiFeet {
+  floor: FloorSit | null;
+  /** くつを ぬいで いる（くつしたの 足）。 */
+  socks: boolean;
+}
+
+/** 床に 座った ときの 股の 高さ（座る 面から。体の 大きさ 1 の とき）。 */
+const FLOOR_HIP: Record<FloorSit, number> = { seiza: 0.15, kuzusu: 0.06 };
+/** 正座の すね（座る 面に のせる。ひざは 股から 0.25 前）。 */
+const SHIN_Y = 0.052;
+const KNEE_Z = 0.25;
+/** 足首（足の 部品の 回す 中心。股からの 長さ）。 */
+const ANKLE = 0.25;
+
 /** 手に持つ物（まわりの人の くらしの様子）。notebook は左手に小さいノート・右手にペン（writing の動きと使う）。 */
 export type ChibiHolding = "phone" | "briefcase" | "coffee" | "notebook";
 
@@ -57,6 +80,9 @@ export function Chibi({
   expression = "normal",
   hopTrigger = 0,
   seated = false,
+  floor = null,
+  socks = false,
+  feetRef,
 }: {
   config: AvatarConfig;
   motion?: ChibiMotion;
@@ -69,6 +95,12 @@ export function Chibi({
   hopTrigger?: number;
   /** すわっている（足だけ いすに すわった形にする。腕と頭は motion のまま）。 */
   seated?: boolean;
+  /** 床（座布団）に 座る 形。seated より 強い。 */
+  floor?: FloorSit | null;
+  /** くつを ぬいで いる（くつしたの 足。座敷）。 */
+  socks?: boolean;
+  /** 足の 見た目を 毎フレーム ここから 読む（floor・socks より 強い）。 */
+  feetRef?: React.RefObject<ChibiFeet>;
 }) {
   const key = JSON.stringify(config);
   // ブレンダーで作った部品（public/models/avatar/avatar.glb）から、設定に合うものを選ぶ
@@ -77,6 +109,9 @@ export function Chibi({
   const parts = useMemo(() => pickParts(gltf.scene, config), [gltf, key]);
   const J = parts.joints;
   const headGeo = getHeadGeo();
+  // くつしたの 足・正座の すね（座敷で だけ 見せる。形は 今の 足と サンダルの 足の 部品を 使い回す）
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const feet = useMemo(() => makeFeet(gltf.scene, parts, config), [gltf, parts, key]);
 
   const faceOpen = useMemo(() => faceTexture(config, true, expression), [config, expression]);
   const faceClosed = useMemo(
@@ -100,6 +135,7 @@ export function Chibi({
   const armR = useRef<THREE.Group>(null);
   const legL = useRef<THREE.Group>(null);
   const legR = useRef<THREE.Group>(null);
+  const shins = useRef<THREE.Group>(null);
   const blink = useRef({ next: 2 + phase * 3, until: 0 });
   const t0 = useRef(phase * 10);
   const hop = useRef({ last: hopTrigger, t: 1 });
@@ -277,6 +313,27 @@ export function Chibi({
       lLx = -1.45;
       lRx = -1.45;
     }
+    // 床に 座る（正座・くずした 形）。体を 下げて、おしりを 座る 面に のせる
+    const fs = feetRef?.current ?? { floor, socks };
+    let lLz = 0;
+    let lRz = 0;
+    let hipDrop = 0;
+    if (fs.floor === "seiza") {
+      lLx = -Math.PI / 2;
+      lRx = -Math.PI / 2;
+      hipDrop = FLOOR_HIP.seiza - J.hipL.y;
+    } else if (fs.floor === "kuzusu") {
+      // 足を 前に のばして 少し 開く（足の 先は 座布団の 前の たたみに つく）
+      lLx = -1.4;
+      lRx = -1.4;
+      lLz = 0.2;
+      lRz = -0.2;
+      hipDrop = FLOOR_HIP.kuzusu - J.hipL.y;
+    }
+    const seiza = fs.floor === "seiza";
+    for (const m of feet.shoes) m.visible = !fs.socks && !seiza;
+    for (const m of feet.socks) m.visible = fs.socks && !seiza;
+    if (shins.current) shins.current.visible = seiza;
 
     if (hopArc > 0) {
       rootY += hopArc * 0.09;
@@ -285,7 +342,9 @@ export function Chibi({
     }
 
     if (root.current) {
-      root.current.position.y += (rootY - root.current.position.y) * k;
+      // root の 位置は 親の 座標（大きさを かける 前）なので、体の 大きさを かける
+      const want = rootY + hipDrop * root.current.scale.y;
+      root.current.position.y += (want - root.current.position.y) * k;
       if (m === "twirl") root.current.rotation.y = rootSpin;
       else root.current.rotation.y += (0 - root.current.rotation.y) * k;
     }
@@ -301,6 +360,8 @@ export function Chibi({
     lerp(armR.current, "x", aRx);
     lerp(legL.current, "x", lLx);
     lerp(legR.current, "x", lRx);
+    lerp(legL.current, "z", lLz);
+    lerp(legR.current, "z", lRz);
 
     // まばたき
     const bl = blink.current;
@@ -346,12 +407,67 @@ export function Chibi({
       </group>
       <group ref={legL} position={J.hipL.toArray()}>
         {meshes(parts.legL)}
+        <primitive object={feet.socks[0]} />
       </group>
       <group ref={legR} position={J.hipR.toArray()}>
         {meshes(parts.legR)}
+        <primitive object={feet.socks[1]} />
+      </group>
+      {/* 正座の すね（股の 下に 折る）。座る 面が 原点に なる ように、体を 下げた 分を もどす */}
+      <group ref={shins} visible={false} position={[0, J.hipL.y - FLOOR_HIP.seiza, 0]}>
+        {feet.shins.map((sh, i) => (
+          <group
+            key={i}
+            position={[i === 0 ? J.hipL.x : J.hipR.x, SHIN_Y, KNEE_Z]}
+            rotation={[Math.PI / 2, 0, 0]}
+          >
+            <primitive object={sh.leg} />
+            {/* 足の 甲を 下に、足の うらを 上に して、つま先を 後ろへ */}
+            <group position={[0, -ANKLE, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <group position={[0, ANKLE, 0]}>
+                <primitive object={sh.foot} />
+              </group>
+            </group>
+          </group>
+        ))}
       </group>
     </group>
   );
+}
+
+/** くつ・くつ底・サンダルの 足（くつを ぬいだら かくす 部品）。 */
+const SHOE_PART = /^(shoe|white_sneakerSole|dark_sandalSole|skin_foot)/;
+
+/**
+ * くつを ぬいだ 足と、正座の すねの 部品を 作る（形は 共有。メッシュだけ 新しく 作る）。
+ * くつしたは、サンダルの 下の 足（skin_foot）の 形を 少し 大きく して、くつしたの 色で ぬる。
+ */
+function makeFeet(
+  scene: THREE.Object3D,
+  parts: ReturnType<typeof pickParts>,
+  cfg: AvatarConfig,
+): {
+  shoes: THREE.Mesh[];
+  socks: [THREE.Mesh, THREE.Mesh];
+  shins: { leg: THREE.Object3D; foot: THREE.Mesh }[];
+} {
+  const sockMat = softMaterial(socksColorOf(cfg), false, undefined, "cloth");
+  const sideOf = (side: "L" | "R") => {
+    const geo = (scene.getObjectByName(`skin_foot_${side}`) as THREE.Mesh | undefined)?.geometry;
+    const sock = new THREE.Mesh(geo ?? new THREE.BufferGeometry(), sockMat);
+    sock.scale.set(1.12, 1.1, 1.06);
+    sock.visible = false;
+    const list = side === "L" ? parts.legL : parts.legR;
+    const legMesh = list.find((m) => m.name === `leg_${side}`);
+    const leg = legMesh ? new THREE.Mesh(legMesh.geometry, legMesh.material) : new THREE.Group();
+    // 正座で 見える 足の うら（正座は くつを ぬいだ 座敷だけなので、くつしたの 色）
+    const foot = new THREE.Mesh(sock.geometry, sockMat);
+    foot.scale.copy(sock.scale);
+    return { sock, shin: { leg, foot }, shoes: list.filter((m) => SHOE_PART.test(m.name)) };
+  };
+  const l = sideOf("L");
+  const r = sideOf("R");
+  return { shoes: [...l.shoes, ...r.shoes], socks: [l.sock, r.sock], shins: [l.shin, r.shin] };
 }
 
 /**

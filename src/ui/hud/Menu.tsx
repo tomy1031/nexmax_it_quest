@@ -332,6 +332,7 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "nippo", label: "nippo.certStage" },
   { id: "review", label: "review.certStage" },
   { id: "denwa", label: "denwa.certStage" },
+  { id: "shitsumon", label: "shitsumon.certStage" },
   { id: "shogai", label: "shogai.certStage" },
   { id: "nomikai", label: "nomikai.certStage" },
   { id: "nomikai-adv", label: "nomikaiAdv.certStage" },
@@ -341,6 +342,7 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "supermarket", label: "supermarket.certStage" },
   { id: "kusuri", label: "kusuri.certStage" },
   { id: "yakusho", label: "yakusho.certStage" },
+  { id: "ginko", label: "ginko.certStage" },
 ];
 
 /**

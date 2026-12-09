@@ -1,0 +1,227 @@
+{
+  "$comment": "チャットで 先輩に 質問する（台本の panel \"shitsumon\" の mode「id:step」）。docs/design/09_チケットと朝礼.md §12。ターミナルの 字（cmd・out・base・paste）は 本物と 同じ 英語。need・good・anyOf は 決まりの 判定、context・check は AI に わたす 英語（学生は 読まない）。",
+  "tasks": [
+    {
+      "id": "aoba-dev",
+      "title": "開発の 環境",
+      "repo": "aoba-reserve",
+      "intro": ["明日から Aobaの 仕事です。", "今日は 開発の 環境を 作って ください。"],
+      "base": [
+        "$ git clone git@github.com:nextmake/aoba-reserve.git",
+        "Cloning into 'aoba-reserve'...",
+        "done.",
+        "$ cd aoba-reserve"
+      ],
+      "run": {
+        "cmd": "npm run dev",
+        "out": ["", "> aoba-reserve@0.1.0 dev", "> vite", "", "!sh: vite: command not found"]
+      },
+      "fix": {
+        "ask": "エラーを 直す コマンドを 選びましょう。",
+        "options": [
+          {
+            "cmd": "npm run build",
+            "out": [
+              "",
+              "> aoba-reserve@0.1.0 build",
+              "> vite build",
+              "",
+              "!sh: vite: command not found"
+            ],
+            "hint": "同じ エラーです。vite を 入れる コマンドは どれですか。"
+          },
+          {
+            "cmd": "npm install",
+            "ok": true,
+            "out": [
+              "npm WARN EBADENGINE Unsupported engine {",
+              "npm WARN EBADENGINE   package: 'vite@7.1.3',",
+              "npm WARN EBADENGINE   required: { node: '^20.19.0 || >=22.12.0' },",
+              "npm WARN EBADENGINE   current: { node: 'v16.20.2', npm: '8.19.4' }",
+              "npm WARN EBADENGINE }",
+              "",
+              "added 214 packages, and audited 215 packages in 9s",
+              "found 0 vulnerabilities"
+            ]
+          },
+          {
+            "cmd": "sudo npm run dev",
+            "out": ["Password:", "!Sorry, try again."],
+            "hint": "会社の パソコンでは、sudo を 使いません。vite を 入れましょう。"
+          }
+        ],
+        "rerun": [
+          "",
+          "> aoba-reserve@0.1.0 dev",
+          "> vite",
+          "",
+          "!You are using Node.js 16.20.2. Vite requires Node.js version 20.19+ or 22.12+. Please upgrade your Node.js version."
+        ]
+      },
+      "ask": {
+        "to": "ヘンディさん",
+        "time": "10:42",
+        "draft": {
+          "who": "山田さん",
+          "text": "動きません。",
+          "reply": "何が 動きませんか？",
+          "note": "これでは、ヘンディさんは 答えられません。"
+        },
+        "context": "A new employee at ネクストメイク (an IT company in Osaka) is setting up the development environment for the client project aoba-reserve (a Vite app). They ran `npm run dev`, got `vite: command not found`, ran `npm install`, then `npm run dev` again failed with: You are using Node.js 16.20.2. Vite requires Node.js version 20.19+ or 22.12+. Please upgrade your Node.js version. They are now writing a chat question to their senior Hendy, one part at a time. Learners are beginners in Japanese (JLPT N5-N4): short simple sentences are fine.",
+        "fields": [
+          {
+            "id": "jikan",
+            "label": "① 声を かける",
+            "frame": "今 〜 よろしいですか。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["時間", "じかん"],
+                "fix": "はじめに、相手の 時間を 聞きましょう。"
+              },
+              {
+                "anyOf": ["よろしい", "いいですか", "大丈夫", "だいじょうぶ"],
+                "fix": "「〜 よろしいですか」の 形で 聞きましょう。"
+              }
+            ],
+            "check": "Does it politely ask if the senior has time now (like 今 お時間 よろしいですか)?"
+          },
+          {
+            "id": "shitai",
+            "label": "② したい こと",
+            "frame": "〜を したいです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["開発", "サーバー", "npmrundev", "dev", "起動", "動かし", "環境", "aoba"],
+                "fix": "何を したいかを 書きましょう。どの 仕事の、何ですか。"
+              }
+            ],
+            "check": "Does it say what they want to do: start the development server / set up the dev environment for Aoba?"
+          },
+          {
+            "id": "tameshita",
+            "label": "③ 試した こと",
+            "frame": "〜を 試しました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["npminstall", "npm i"],
+                "fix": "自分で 試した コマンドを、そのまま 書きましょう。"
+              }
+            ],
+            "check": "Does it say what they already tried: running npm install (and then npm run dev again)?"
+          },
+          {
+            "id": "error",
+            "label": "④ どう なったか",
+            "frame": "次の エラーが 出ました。＋ エラーの 文",
+            "multiline": true,
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["Vite requires Node.js version 20.19+"],
+                "fix": "エラーの 文を、そのまま 貼りましょう。左の ターミナルの 📋 を 押します。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["エラー", "error"],
+                "fix": "「次の エラーが 出ました。」と 書いて から、貼りましょう。"
+              }
+            ],
+            "check": "Does it say what happened, with the error message pasted as it is (Vite requires Node.js version 20.19+ ...)?"
+          },
+          {
+            "id": "onegai",
+            "label": "⑤ お願い",
+            "frame": "〜 いただけますか。／〜 お願いします。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["ください", "お願い", "おねがい", "いただけ", "教えて", "おしえて"],
+                "fix": "何を して ほしいか、お願いを 書きましょう。"
+              }
+            ],
+            "check": "Does it politely ask for help or advice (like 教えて いただけますか / お願いします)?"
+          }
+        ],
+        "reply": [
+          "エラーの 文、ありがとう ございます。",
+          "Node.jsが 古いです。20に しましょう。",
+          "`nvm install 20`",
+          "その あと、もう 一度 `npm run dev` です。"
+        ]
+      },
+      "setup": {
+        "ask": "ヘンディさんの チャットを 読んで、コマンドを 選びましょう。",
+        "options": [
+          {
+            "cmd": "npm install 20",
+            "out": [
+              "!npm ERR! code E404",
+              "!npm ERR! 404 Not Found - GET https://registry.npmjs.org/20"
+            ],
+            "hint": "npm では ありません。ヘンディさんの チャットを もう 一度 読みましょう。"
+          },
+          {
+            "cmd": "nvm install 20",
+            "ok": true,
+            "out": [
+              "Downloading and installing node v20.19.5...",
+              "Computing checksum with shasum -a 256",
+              "Checksums matched!",
+              "Now using node v20.19.5 (npm v10.8.2)"
+            ]
+          },
+          {
+            "cmd": "node install 20",
+            "out": ["!Error: Cannot find module '/Users/you/work/aoba-reserve/install'"],
+            "hint": "node では ありません。ヘンディさんの チャットを もう 一度 読みましょう。"
+          }
+        ],
+        "rerun": [
+          "",
+          "> aoba-reserve@0.1.0 dev",
+          "> vite",
+          "",
+          "+  VITE v7.1.3  ready in 412 ms",
+          "",
+          "+  ➜  Local:   http://localhost:5173/",
+          "   ➜  Network: use --host to expose"
+        ]
+      },
+      "thanks": {
+        "id": "orei",
+        "label": "お礼",
+        "frame": "〜で 解決しました。ありがとう ございました。",
+        "multiline": true,
+        "polite": true,
+        "need": [
+          {
+            "anyOf": [
+              "解決",
+              "かいけつ",
+              "動きました",
+              "うごきました",
+              "直りました",
+              "なおりました",
+              "できました"
+            ],
+            "fix": "解決した ことを 書きましょう。"
+          },
+          {
+            "anyOf": ["nvm", "node", "20"],
+            "fix": "どう 直したかも 書きましょう。ほかの 人も 読みます。"
+          },
+          {
+            "anyOf": ["ありがとう"],
+            "fix": "お礼の ことばを 書きましょう。"
+          }
+        ],
+        "check": "Does it say the problem is solved, what fixed it (nvm / Node 20), and thank the senior politely?",
+        "reply": ["よかったです！", "直し方も 書いて くれて、ありがとう ございます。"]
+      }
+    }
+  ]
+}

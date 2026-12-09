@@ -371,3 +371,5 @@ academy の `docs/constraints.md` を見る。
   → Codex（image-gen-2）で作る絵は、tomy さんのローカルの親ブランチで作る。こちらでは作らず、残りの一覧（`docs/codex/絵の残り.md`）を `scripts/list_missing_pictures.ts` で作って渡す。
 - 「座敷で下駄箱がある場合は店の入り口で、座敷の場合は個室がほとんどかと思います。」
   → 居酒屋の げた箱は 店の入口に置き、くつは入口でぬぐ。座敷は ふすま・しょうじで囲まれた個室にする（`docs/design/08_ランチと飲み会.md`）。
+- 「管理者は全てのステージをプレイできるようにして」
+  → 管理者（profiles.is_admin）は、クリアしていなくても町の全部のステージを開ける。学生は今までどおり順に開く（`e2e/admin-unlock.spec.ts`）。

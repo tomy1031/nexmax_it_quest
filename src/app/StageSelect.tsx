@@ -15,12 +15,15 @@ import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
+import ginko from "@content/stages/ginko.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
+import shitsumon from "@content/stages/shitsumon.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
+import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -52,11 +55,13 @@ type StageTab =
   | "supermarket"
   | "kusuri"
   | "yakusho"
+  | "ginko"
   | "ame"
   | "shogai"
   | "nippo"
   | "review"
-  | "denwa";
+  | "denwa"
+  | "shitsumon";
 
 /**
  * ステージ選択（バーチャル大阪プラザ）。
@@ -89,7 +94,9 @@ export function StageSelect() {
   const cleared = Boolean(progress?.cleared);
   const resume = progress?.section;
   const search = useSearch();
-  const unlockParam = isDevTools && new URLSearchParams(search).get("unlock") === "1";
+  // 管理者（DB の profiles.is_admin）は、全部の ステージを はじめから 開ける（tomy さん 2026-12-09）
+  const isAdmin = useAuth((s) => s.isAdmin);
+  const unlockParam = isAdmin || (isDevTools && new URLSearchParams(search).get("unlock") === "1");
   const progress2 = useGame((s) => s.stages.stage2);
   const progress3 = useGame((s) => s.stages.stage3);
   const stage2Open = cleared || unlockParam || Boolean(progress2?.cleared || progress2?.section);
@@ -125,6 +132,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressDenwa?.cleared || progressDenwa?.section);
   const denwaNew = denwaOpen && !progressDenwa;
+  // チャットで 質問（開発の 環境の エラー）。ステージ2を クリアすると 開く
+  const progressShitsumon = useGame((s) => s.stages.shitsumon);
+  const shitsumonOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressShitsumon?.cleared || progressShitsumon?.section);
+  const shitsumonNew = shitsumonOpen && !progressShitsumon;
   // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く。ステージ2は 待たせない
   const progressLunch = useGame((s) => s.stages.lunch);
   const lunchOpen =
@@ -172,6 +186,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressYakusho?.cleared || progressYakusho?.section);
   const yakushoNew = yakushoOpen && !progressYakusho;
+  // 銀行（口座を 作る）。区役所を クリアすると 開く（住民票の 住所で 申込書を 書く）
+  const progressGinko = useGame((s) => s.stages.ginko);
+  const ginkoOpen =
+    Boolean(progressYakusho?.cleared) ||
+    unlockParam ||
+    Boolean(progressGinko?.cleared || progressGinko?.section);
+  const ginkoNew = ginkoOpen && !progressGinko;
   // 帰りの 電車（飲み会の あと、夜の 駅）。飲み会（初級）を クリアすると 開く
   // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
   const progressAme = useGame((s) => s.stages.ame);
@@ -267,6 +288,17 @@ export function StageSelect() {
           cleared: Boolean(progressDenwa?.cleared),
           locked: !denwaOpen,
           isNew: denwaNew,
+        },
+        {
+          id: "shitsumon",
+          kind: "flat",
+          label: t("select.tabShitsumon"),
+          icon: "💬",
+          roof: "#3f7fbf",
+          wall: "#e6f0fa",
+          cleared: Boolean(progressShitsumon?.cleared),
+          locked: !shitsumonOpen,
+          isNew: shitsumonNew,
         },
         {
           id: 3,
@@ -403,6 +435,18 @@ export function StageSelect() {
           cleared: Boolean(progressYakusho?.cleared),
           locked: !yakushoOpen,
           isNew: yakushoNew,
+        },
+        {
+          id: "ginko",
+          words: shopWords("ginko"),
+          kind: "tall",
+          label: t("select.tabGinko"),
+          icon: "🏦",
+          roof: "#2f7d5b",
+          wall: "#f4f1e8",
+          cleared: Boolean(progressGinko?.cleared),
+          locked: !ginkoOpen,
+          isNew: ginkoNew,
         },
       ],
     },
@@ -939,6 +983,26 @@ export function StageSelect() {
               />
             )}
 
+            {/* チャットで 質問（開発の 環境の エラー。docs/design/09_チケットと朝礼.md §12） */}
+            {tab === "shitsumon" && (
+              <StageTicketCard
+                stageNo="shitsumon"
+                badgeKey="select.shitsumon"
+                stageId="shitsumon"
+                stage={shitsumon}
+                stops={SHITSUMON_STOPS}
+                lockedKey="shitsumon.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#d6e6f7_0%,#e6f0fa_55%,#fff3e3_100%)]"
+                badgeBg="bg-[#2f6aa3]"
+                unlocked={shitsumonOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/shitsumon?from=${section}` : "/stage/shitsumon")
+                }
+              />
+            )}
+
             {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
             {tab === "shogai" && (
               <StageTicketCard
@@ -1013,6 +1077,26 @@ export function StageSelect() {
                 onHover={setHoverStart}
                 go={(section) =>
                   navigate(section ? `/stage/yakusho?from=${section}` : "/stage/yakusho")
+                }
+              />
+            )}
+
+            {/* 銀行（口座を 作る。docs/design/08_ランチと飲み会.md §5-3） */}
+            {tab === "ginko" && (
+              <StageTicketCard
+                stageNo="ginko"
+                badgeKey="select.ginko"
+                stageId="ginko"
+                stage={ginko}
+                stops={GINKO_STOPS}
+                lockedKey="ginko.locked"
+                mascot="guide.webp"
+                headerBg="bg-[linear-gradient(135deg,#d7efe2_0%,#f6f3ea_55%,#fff1c2_100%)]"
+                badgeBg="bg-[#2f7d5b]"
+                unlocked={ginkoOpen}
+                onHover={setHoverStart}
+                go={(section) =>
+                  navigate(section ? `/stage/ginko?from=${section}` : "/stage/ginko")
                 }
               />
             )}
@@ -1182,6 +1266,12 @@ const DENWA_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🙇", key: "denwa.stop3" },
 ];
 
+const SHITSUMON_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "⛔", key: "shitsumon.stop1" },
+  { icon: "💬", key: "shitsumon.stop2" },
+  { icon: "🙇", key: "shitsumon.stop3" },
+];
+
 const AME_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "☂️", key: "ame.stop1" },
   { icon: "🚉", key: "ame.stop2" },
@@ -1192,6 +1282,12 @@ const YAKUSHO_STOPS: readonly { icon: string; key: UiKey }[] = [
   { icon: "🎫", key: "yakusho.stop1" },
   { icon: "📝", key: "yakusho.stop2" },
   { icon: "🪪", key: "yakusho.stop3" },
+];
+
+const GINKO_STOPS: readonly { icon: string; key: UiKey }[] = [
+  { icon: "🎫", key: "ginko.stop1" },
+  { icon: "📝", key: "ginko.stop2" },
+  { icon: "🔢", key: "ginko.stop3" },
 ];
 
 const KUSURI_STOPS: readonly { icon: string; key: UiKey }[] = [

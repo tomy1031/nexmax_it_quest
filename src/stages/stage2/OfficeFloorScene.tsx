@@ -26,6 +26,8 @@ import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
 import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
 import { NippoEvening } from "@/stages/stage2/nippo-parts";
 import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
+import { ShitsumonParts } from "@/stages/stage2/shitsumon-parts";
+import { SHITSUMON_SHOTS } from "@/stages/stage2/shitsumon-shots";
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
@@ -188,6 +190,8 @@ export function OfficeFloorScene() {
       ...NIPPO_SHOTS,
       // 会社の 電話（会議中の 札・電話・ヘンディさんの 机の 伝言メモ）
       ...DENWA_SHOTS,
+      // チャットで 質問（自分の 席の ターミナルの 画面）
+      ...SHITSUMON_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -207,6 +211,8 @@ export function OfficeFloorScene() {
   const sectionId = usePlay((s) => s.sectionId);
   const hendyAway = stageId === "denwa" && sectionId !== "s03-modoru";
   const hendyCalling = useHendyCalling();
+  // チャットで 質問: ヘンディさんは 自分の 仕事で いそがしい（解決の 場面までは パソコンを 打って いる）
+  const hendyTyping = stageId === "shitsumon" && sectionId !== "s03-kaiketsu";
 
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
 
@@ -219,7 +225,9 @@ export function OfficeFloorScene() {
           ? "writing"
           : line?.who === "hendy"
             ? "talking"
-            : "idle";
+            : hendyTyping
+              ? "writing"
+              : "idle";
 
   const hendyHolding: ChibiHolding | undefined =
     hendyCalling || (testerActive && hendyState === "phone")
@@ -229,7 +237,7 @@ export function OfficeFloorScene() {
         : undefined;
 
   const hendyExpr =
-    testerActive && hendyState === "busy"
+    (testerActive && hendyState === "busy") || hendyTyping
       ? "thinking"
       : testerActive && hendyState === "phone"
         ? "normal"
@@ -246,7 +254,9 @@ export function OfficeFloorScene() {
           : hendyState === "busy"
             ? { text: t("tester.badgeBusy"), bg: "#8f5616" }
             : { text: t("tester.badgeFree"), bg: "#187a52" }
-      : null;
+      : hendyTyping
+        ? { text: t("tester.badgeBusy"), bg: "#8f5616" }
+        : null;
 
   const geo = useMemo(
     () =>
@@ -576,6 +586,7 @@ export function OfficeFloorScene() {
       </Interactable>
       {evening && <NippoEvening myDesk={MY_DESK} />}
       {stageId === "denwa" && <DenwaParts />}
+      {stageId === "shitsumon" && <ShitsumonParts />}
       <Ready />
     </>
   );

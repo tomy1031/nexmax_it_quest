@@ -17,6 +17,13 @@ export const player = {
   frozen: false,
   /** ふつうと ちがう姿勢（ベッドで寝ている・席に すわっている）。null なら立っている。 */
   pose: null as null | { kind: "sleep" | "sit"; pos: [number, number, number]; yaw: number },
+  /**
+   * 座敷（床）に 座る 形。null なら いす。席に すわって いる ときだけ 使う。場面が 決める
+   * （飲み会の 上級の 座敷。docs/design/08_ランチと飲み会.md §3-5）。
+   */
+  floor: null as null | "seiza" | "kuzusu",
+  /** くつを ぬいで いる（くつしたの 足。座敷で げた箱に くつを 入れて から 出すまで）。 */
+  socks: false,
   /** みじかい 動き（おじぎ）。until（performance.now の ミリ秒）まで する。 */
   emote: null as null | { kind: "bow" | "raise"; until: number },
 };
