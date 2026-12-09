@@ -20,6 +20,7 @@ tomy さんの指示（2026-12-09）:「各シーンのスクリーンショッ�
 | ステージ選択（広場・ロック・クリア・場面を選ぶ） | [stage-select.md](stage-select.md) |
 | ステージ1（声で話す・豆知識・修了証・セリフ） | [s1-talk-tips.md](s1-talk-tips.md) |
 | 雨の朝（場面のはじめ・歩く・クリック） | [ame-a.md](ame-a.md) |
+| アバターづくり | [avatar.md](avatar.md) |
 
 のこりの場面は、写真の取り寄せと Codex の答えが届きしだい足す。
 
