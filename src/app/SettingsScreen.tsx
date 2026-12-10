@@ -6,10 +6,12 @@ import { signInWithGoogle, signOut, useAuth } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { deletePhoto, savePhoto, shrinkToSquare } from "@/lib/photo";
 import { isKatakanaName, useGame, useSettings } from "@/lib/store";
+import { avatarVoiceGender } from "@/lib/speaker-voices";
 import { COHORTS, UNIVERSITIES } from "@/lib/school";
 import { t, type UiKey } from "@/lib/t";
 import { usePhotoUrl } from "@/ui/use-photo";
 import { RubyText } from "@/ui/RubyText";
+import { SpeakButton } from "@/ui/SpeakButton";
 import { IconCamera, IconCheck } from "@/ui/icons";
 
 /**
@@ -521,6 +523,9 @@ function GeminiSection() {
 
 function ViewSection() {
   const s = useSettings();
+  const avatar = useGame((g) => g.avatar);
+  const setAvatar = useGame((g) => g.setAvatar);
+  const voiceGender = avatarVoiceGender(avatar);
   return (
     <Section title={t("settings.view")}>
       <Toggle
@@ -560,6 +565,43 @@ function ViewSection() {
         value={s.sound}
         onChange={(v) => s.setSettings({ sound: v })}
       />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="font-extrabold">
+          <RubyText text={t("settings.voiceGender")} />
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="cream-box flex gap-1.5 rounded-2xl p-1"
+            data-testid="settings-voice-gender"
+          >
+            {(
+              [
+                ["m", t("settings.voiceMale")],
+                ["f", t("settings.voiceFemale")],
+              ] as const
+            ).map(([v, l]) => (
+              <button
+                key={v}
+                type="button"
+                className={`rounded-xl px-3.5 pt-2.5 pb-1.5 leading-snug font-extrabold text-white transition ${
+                  v === voiceGender ? "bg-[#1f9b6c] shadow-sm" : "bg-[#6e5648] hover:bg-[#7d6253]"
+                }`}
+                onClick={() => setAvatar({ voiceGender: v })}
+                data-testid={`settings-voice-${v}`}
+              >
+                <RubyText text={l} />
+              </button>
+            ))}
+          </div>
+          <SpeakButton
+            text={t("settings.voiceSample")}
+            who="me"
+            voiceGender={voiceGender}
+            label={t("settings.voiceTest")}
+            testid="settings-voice-test"
+          />
+        </div>
+      </div>
     </Section>
   );
 }
@@ -585,7 +627,7 @@ function Toggle<V extends string | number | boolean>({
           <button
             key={String(v)}
             type="button"
-            className={`rounded-xl px-3.5 py-1.5 font-extrabold text-white transition ${
+            className={`rounded-xl px-3.5 pt-2.5 pb-1.5 leading-snug font-extrabold text-white transition ${
               v === value ? "bg-[#1f9b6c] shadow-sm" : "bg-[#6e5648] hover:bg-[#7d6253]"
             }`}
             onClick={() => onChange(v)}

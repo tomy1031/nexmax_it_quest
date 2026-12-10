@@ -1475,6 +1475,14 @@
     "select.tabStage3": "チーム配属",
     "office.glico": "オフィスグリコ",
     "avatar.bg.rainbow": "虹色",
-    "word.cardTitle": "ことば カード"
+    "word.cardTitle": "ことば カード",
+    "speaker.teacher": "りさ先生",
+    "settings.voiceGender": "アバターの 声",
+    "settings.voiceMale": "男性の 声",
+    "settings.voiceFemale": "女性の 声",
+    "settings.voiceTest": "ためし聞き",
+    "settings.voiceSample": "おはようございます！ きょうも よろしく お願いします。",
+    "hud.speakStop": "止める",
+    "hud.speakLoading": "じゅんび中"
   }
 }

@@ -1,10 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import tipsJson from "@content/tips.json";
 import type { Tip } from "@/content/schema";
+import { stopSpeak } from "@/lib/speak";
 import { t } from "@/lib/t";
 import { playActions, usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
+import { SpeakButton } from "@/ui/SpeakButton";
 
 /** 豆知識（content/tips.json）。台本の tip と、メニューの「豆知識ずかん」が 使う。 */
 export const TIPS = (tipsJson.tips as Tip[]).reduce<Record<string, Tip>>(
@@ -31,6 +33,8 @@ export function TipView({
   const [more, setMore] = useState(false);
   const [en, setEn] = useState(false);
   const [imgOk, setImgOk] = useState(true);
+  const speakBody = more && tip.more ? `${tip.text} ${tip.more}` : tip.text;
+  useEffect(() => () => stopSpeak(), []);
   return (
     <div
       className="pop text-ink relative mt-8 flex w-full max-w-2xl flex-col gap-4 overflow-visible rounded-[32px] border-[5px] border-transparent px-7 pt-12 pb-6 shadow-[0_16px_38px_rgba(74,52,38,0.18)]"
@@ -89,15 +93,18 @@ export function TipView({
       </div>
       {note}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <button
-          type="button"
-          className="btn btn-sub rounded-full px-5 py-2 text-sm"
-          onClick={() => setEn((v) => !v)}
-          aria-pressed={en}
-          data-testid={`${testid}-english`}
-        >
-          <RubyText text={t(en ? "hud.tipEnglishHide" : "hud.tipEnglish")} />
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <SpeakButton text={speakBody} who="nexmax" testid={`${testid}-speak`} />
+          <button
+            type="button"
+            className="btn btn-sub rounded-full px-5 py-2 text-sm"
+            onClick={() => setEn((v) => !v)}
+            aria-pressed={en}
+            data-testid={`${testid}-english`}
+          >
+            <RubyText text={t(en ? "hud.tipEnglishHide" : "hud.tipEnglish")} />
+          </button>
+        </div>
         <div className="flex gap-2.5">
           {tip.more && !more && (
             <button
@@ -111,7 +118,10 @@ export function TipView({
           <button
             type="button"
             className="btn btn-primary rounded-full px-6 py-2 text-sm"
-            onClick={onClose}
+            onClick={() => {
+              stopSpeak();
+              onClose();
+            }}
             data-testid={`${testid}-close`}
           >
             <RubyText text={t("hud.ok")} />
