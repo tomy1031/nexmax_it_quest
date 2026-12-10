@@ -5433,6 +5433,20 @@
       "example": "Javaは プログラムの 言語です。"
     },
     {
+      "id": "tool",
+      "word": "ツール",
+      "icon": "🧰",
+      "easy": "仕事で 使う 道具や アプリです。",
+      "en": "tool (software used for work)",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "できる ことです。言語や ツールを 書きます。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "Gitは チームで 使う ツールです。"
+    },
+    {
       "id": "jiko-pr",
       "word": "自己PR",
       "icon": "🌟",

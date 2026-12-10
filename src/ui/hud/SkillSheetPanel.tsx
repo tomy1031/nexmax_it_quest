@@ -5,14 +5,20 @@ import type { SkillFieldId, SkillLevel } from "@/content/schema";
 import { judgePr, judgeTokui } from "@/lib/ai/skillsheet-decision";
 import { playSfx } from "@/lib/audio";
 import {
+  addCustom,
   availableKeiken,
+  canAddCustom,
+  CUSTOM_KIND,
   keikenOk,
   keikenTexts,
-  langRows,
-  langsOk,
   SKILLSHEET,
+  skillCount,
+  skillMapOf,
+  skillRows,
+  skillsOk,
+  toggleCustom,
   toggleKeiken,
-  toggleLang,
+  toggleSkill,
   useSkillSheet,
   type PrMode,
   type SkillSheet,
@@ -26,7 +32,7 @@ import { RubyText } from "@/ui/RubyText";
 import { usePhotoUrl } from "@/ui/use-photo";
 
 const FIELDS = SKILLSHEET.fields;
-const FIELD_ORDER: SkillFieldId[] = ["gengo", "keiken", "tokui", "pr"];
+const FIELD_ORDER: SkillFieldId[] = ["skill", "keiken", "tokui", "pr"];
 const fieldName = (id: SkillFieldId) => FIELDS.find((f) => f.id === id)!.name;
 
 function stars(level: SkillLevel): string {
@@ -40,7 +46,8 @@ function levelText(level: SkillLevel): string {
 function exampleSheet(): SkillSheet {
   const ex = SKILLSHEET.example;
   return {
-    langs: Object.fromEntries(ex.langs.map((l) => [l.id, l.level])),
+    skills: skillMapOf(ex.skills),
+    custom: [],
     keiken: [],
     tokui: ex.tokui.join(""),
     prMode: ex.pr.length >= 3 ? "three" : "one",
@@ -105,7 +112,7 @@ export function SkillSheetPaper({
   keikenLines: string[];
 }) {
   const photo = usePhotoUrl();
-  const rows = langRows(sheet.langs);
+  const rows = skillRows(sheet);
   const pr = sheet.pr.filter((l) => l.trim());
   // 見本を 読む とき: 今の 欄は はっきり（うすく しない・オレンジの 太い 枠と 光）、ほかの 欄は うすく。
   // 写真や 画面で 途中の 色に ならない ように、色を 変える アニメーションは 付けない
@@ -152,26 +159,34 @@ export function SkillSheetPaper({
       </div>
 
       <section
-        className={`${box} ${cls("gengo")}`}
-        data-field="gengo"
-        data-light={light === "gengo" ? "on" : undefined}
+        className={`${box} ${cls("skill")}`}
+        data-field="skill"
+        data-light={light === "skill" ? "on" : undefined}
       >
         <p className="text-cocoa text-xs font-extrabold">
-          <RubyText text={fieldName("gengo")} />
+          <RubyText text={fieldName("skill")} />
         </p>
+        {/* 種類ごとに 1行（「言語 Java ★★★ Python ★」）。選んで いない 種類は 出さない */}
         <ul className={`flex flex-col ${text} font-bold`}>
           {rows.map((r) => (
-            <li
-              key={r.id}
-              className={`flex items-center gap-2 ${compact ? "flex-nowrap" : "flex-wrap"}`}
-            >
-              <span className={`font-extrabold ${compact ? "min-w-[5.5rem]" : "min-w-[6.5rem]"}`}>
-                {r.name}
+            <li key={r.kind} className="flex items-baseline gap-2" data-skill-row={r.kind}>
+              <span
+                className={`text-cocoa shrink-0 font-extrabold ${compact ? "w-[4.4rem]" : "w-[6rem]"}`}
+              >
+                <RubyText text={r.name} />
               </span>
-              {/* 星と「勉強して います」は 1行に まとめる（会話の 横の 小さい 紙でも 割れない） */}
-              <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                <span className="text-[#d58a12]">{stars(r.level)}</span>
-                <RubyText text={levelText(r.level)} />
+              <span className="flex min-w-0 flex-1 flex-wrap gap-x-3">
+                {r.items.map((it) => (
+                  <span key={it.id} className="inline-flex max-w-full items-baseline gap-1">
+                    <span className="min-w-0 break-words">
+                      <RubyText text={it.name} />
+                    </span>
+                    {/* 星は 名前の すぐ 後ろ（行の 先頭に 星だけが 落ちない） */}
+                    <span className="shrink-0 whitespace-nowrap text-[#d58a12]">
+                      {stars(it.level)}
+                    </span>
+                  </span>
+                ))}
               </span>
             </li>
           ))}
@@ -293,7 +308,7 @@ function ExampleSheet({ onDone }: { onDone: () => void }) {
               <span className="mr-2 inline-flex rounded-full bg-[#2f5d50] px-3 py-0.5 text-base text-white">
                 <RubyText text={field.name} />
               </span>
-              <RubyText text={field.explain} />
+              <GlossText text={field.explain} />
             </>
           ) : (
             <RubyText text={t("sheet.exampleLead")} />
@@ -364,8 +379,8 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
   };
 
   const canNext =
-    id === "gengo"
-      ? langsOk(sheet.langs)
+    id === "skill"
+      ? skillsOk(sheet)
       : id === "keiken"
         ? keikenOk(sheet.keiken, SKILLSHEET.keiken.max)
         : id === "tokui"
@@ -447,8 +462,12 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
                 <RubyText text={fieldName(id!)} />
               </span>
             </h3>
-            {id === "gengo" && (
-              <LangField langs={sheet.langs} onChange={(langs) => change({ langs })} />
+            {id === "skill" && (
+              <SkillField
+                sheet={sheet}
+                onSkills={(skills) => change({ skills })}
+                onCustom={(custom) => change({ custom })}
+              />
             )}
             {id === "keiken" && (
               <KeikenField
@@ -582,55 +601,194 @@ function Frames({ frames }: { frames: string[] }) {
   );
 }
 
-function LangField({
-  langs,
-  onChange,
+const SKILL_KINDS = SKILLSHEET.skills.kinds;
+const CUSTOM = SKILLSHEET.skills.custom;
+
+/** 札の 色（★★★ は 緑・★ は オレンジ・無しは こげ茶。どれも 白い 字）。 */
+function chipClass(level: SkillLevel | undefined): string {
+  return level === 3
+    ? "border-[#136848] bg-[#1f9b6c]"
+    : level === 1
+      ? "border-[#8a5a10] bg-[#c47a14]"
+      : "border-[#48362c] bg-[#6e5648]";
+}
+
+/** スキルの 札 1枚（押す たびに 無し → ★ → ★★★ → 無し）。 */
+function SkillChip({
+  name,
+  level,
+  onPress,
+  testid,
 }: {
-  langs: SkillSheet["langs"];
-  onChange: (langs: SkillSheet["langs"]) => void;
+  name: string;
+  level: SkillLevel | undefined;
+  onPress: () => void;
+  testid: string;
 }) {
   return (
+    <button
+      type="button"
+      className={`flex min-h-[4.75rem] min-w-0 flex-col items-start justify-center rounded-2xl border-2 px-3 py-1 text-left font-extrabold text-white shadow-[0_3px_0_rgba(0,0,0,0.2)] transition ${chipClass(level)}`}
+      onClick={() => {
+        playSfx("click");
+        onPress();
+      }}
+      data-testid={testid}
+      data-level={level ?? 0}
+    >
+      <span className="max-w-full text-lg leading-[1.9] break-words">
+        <RubyText text={name} />
+      </span>
+      <span className="text-sm leading-[1.9] whitespace-nowrap">
+        {level ? (
+          <>
+            {stars(level)} <RubyText text={levelText(level)} />
+          </>
+        ) : (
+          "—"
+        )}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * スキルの 欄（§7-2 の 1）。上の 絵つきの タブで 種類を 切りかえ、1画面に 出すのは 1つの 種類だけ。
+ * タブには、その 種類で 選んだ 数を 出す。どれか 1つ 以上で 次へ 進める。
+ */
+function SkillField({
+  sheet,
+  onSkills,
+  onCustom,
+}: {
+  sheet: SkillSheet;
+  onSkills: (skills: SkillSheet["skills"]) => void;
+  onCustom: (custom: SkillSheet["custom"]) => void;
+}) {
+  const [tab, setTab] = useState<string>(SKILL_KINDS[0]!.id);
+  const tabs = [
+    ...SKILL_KINDS.map((k) => ({ id: k.id, name: k.name, icon: k.icon })),
+    { id: CUSTOM_KIND, name: CUSTOM.name, icon: CUSTOM.icon },
+  ];
+  const kind = SKILL_KINDS.find((k) => k.id === tab);
+  return (
     <>
-      <Lead text={SKILLSHEET.langLead} />
-      <p className="text-cocoa text-base font-bold">
-        <RubyText text={t("sheet.langHelp")} />
-      </p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {SKILLSHEET.langs.map((l) => {
-          const level = langs[l.id];
+      <Lead text={SKILLSHEET.skills.lead} />
+      <div className="flex flex-wrap gap-1.5" role="tablist" data-testid="sheet-skill-tabs">
+        {tabs.map((tb) => {
+          const on = tb.id === tab;
+          const n = skillCount(sheet, tb.id);
           return (
             <button
-              key={l.id}
+              key={tb.id}
               type="button"
-              className={`flex min-h-16 flex-col items-start justify-center rounded-2xl border-2 px-3 py-1 text-left font-extrabold text-white shadow-[0_3px_0_rgba(0,0,0,0.2)] transition ${
-                level === 3
-                  ? "border-[#136848] bg-[#1f9b6c]"
-                  : level === 1
-                    ? "border-[#8a5a10] bg-[#c47a14]"
-                    : "border-[#48362c] bg-[#6e5648]"
+              role="tab"
+              aria-selected={on}
+              className={`flex min-h-12 items-center gap-1 rounded-2xl border-2 px-2.5 py-0.5 text-base leading-[2.2] font-extrabold whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.15)] ${
+                on
+                  ? "border-[#1f4a3e] bg-[#2f5d50] text-white"
+                  : "text-ink border-[#d9cbb3] bg-white"
               }`}
               onClick={() => {
                 playSfx("click");
-                onChange(toggleLang(langs, l.id));
+                setTab(tb.id);
               }}
-              data-testid={`sheet-lang-${l.id}`}
-              data-level={level ?? 0}
+              data-testid={`sheet-tab-${tb.id}`}
+              data-count={n}
             >
-              <span className="text-lg">{l.name}</span>
-              <span className="text-sm">
-                {level ? (
-                  <>
-                    {stars(level)} <RubyText text={levelText(level)} />
-                  </>
-                ) : (
-                  "—"
-                )}
+              <span aria-hidden className="text-lg">
+                {tb.icon}
               </span>
+              <RubyText text={tb.name} />
+              {n > 0 && (
+                <span
+                  className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs leading-none ${on ? "bg-white text-[#2f5d50]" : "bg-[#2f5d50] text-white"}`}
+                >
+                  {n}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
+      {/* 説明は いつも 1行だけ（「自分で 足す」では、足し方の 説明に かわる） */}
+      <p className="text-cocoa text-base font-bold">
+        <RubyText text={kind ? t("sheet.skillHelp") : CUSTOM.lead} />
+      </p>
+      {kind ? (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4" data-kind={kind.id}>
+          {kind.items.map((it) => (
+            <SkillChip
+              key={it.id}
+              name={it.name}
+              level={sheet.skills[kind.id]?.[it.id]}
+              onPress={() => onSkills(toggleSkill(sheet.skills, kind.id, it.id))}
+              testid={`sheet-skill-${kind.id}-${it.id}`}
+            />
+          ))}
+        </div>
+      ) : (
+        <CustomSkills custom={sheet.custom} onChange={onCustom} />
+      )}
     </>
+  );
+}
+
+/** 自分で 足す（名前を 書いて「足す」。max 個まで。足した 札も 押す たびに ★ → ★★★ → 消える）。 */
+function CustomSkills({
+  custom,
+  onChange,
+}: {
+  custom: SkillSheet["custom"];
+  onChange: (custom: SkillSheet["custom"]) => void;
+}) {
+  const [name, setName] = useState("");
+  const ok = canAddCustom(custom, name);
+  const add = () => {
+    if (!ok) return;
+    playSfx("click");
+    onChange(addCustom(custom, name));
+    setName("");
+  };
+  return (
+    <div className="flex flex-col gap-2" data-kind={CUSTOM_KIND}>
+      <div className="flex items-center gap-2">
+        <input
+          className="input min-w-0 flex-1 text-xl"
+          value={name}
+          placeholder={CUSTOM.placeholder}
+          maxLength={CUSTOM.maxLength}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) add();
+          }}
+          disabled={custom.length >= CUSTOM.max}
+          data-testid="sheet-custom-input"
+        />
+        <button
+          type="button"
+          className="btn btn-primary min-h-12 shrink-0 px-6 text-lg whitespace-nowrap"
+          onClick={add}
+          disabled={!ok}
+          data-testid="sheet-custom-add"
+        >
+          <RubyText text={t("sheet.customAdd")} />
+        </button>
+      </div>
+      {custom.length > 0 && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="sheet-custom-list">
+          {custom.map((c, i) => (
+            <SkillChip
+              key={c.name}
+              name={c.name}
+              level={c.level}
+              onPress={() => onChange(toggleCustom(custom, c.name))}
+              testid={`sheet-custom-${i}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

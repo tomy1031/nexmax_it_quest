@@ -831,7 +831,7 @@ function TalkSheet() {
   const sheet = sheetForReading(saved);
   return (
     <div
-      className="mr-3 hidden max-h-[calc(100dvh-2.5rem)] w-80 shrink-0 self-end overflow-y-auto rounded-[18px] md:block"
+      className="pretty-scroll mr-3 hidden max-h-[calc(100dvh-2.5rem)] w-80 shrink-0 self-end overflow-y-auto rounded-[18px] md:block"
       data-testid="talk-sheet"
     >
       <SkillSheetPaper

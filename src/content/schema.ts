@@ -1579,12 +1579,15 @@ export type BugTasksFile = z.infer<typeof bugTasksFile>;
 
 // ── スキルシート（content/skillsheet.json。docs/design/12_スキルシートと面接.md §7） ──
 
-/** 言語の 星: 1 = ★ 勉強して います・3 = ★★★ できます。 */
+/** スキルの 星: 1 = ★ 勉強して います・3 = ★★★ できます。 */
 export const skillLevel = z.union([z.literal(1), z.literal(3)]);
 export type SkillLevel = z.infer<typeof skillLevel>;
 
-const skillFieldId = z.enum(["gengo", "keiken", "tokui", "pr"]);
+const skillFieldId = z.enum(["skill", "keiken", "tokui", "pr"]);
 export type SkillFieldId = z.infer<typeof skillFieldId>;
+
+/** 見本・仮の 中身の スキル（kind の 種類の id の 札に、星 level）。 */
+const skillPick = z.object({ kind: z.string(), id: z.string(), level: skillLevel });
 
 /**
  * スキルシートの 画面の データ。見本（奥田さん）・書く 欄の 型と ヒント・経験の カード・判定の ことば。
@@ -1593,10 +1596,37 @@ export type SkillFieldId = z.infer<typeof skillFieldId>;
  */
 export const skillsheetFile = z.object({
   $comment: z.string().optional(),
-  /** 札に 出す 言語（名前は 英語の まま）。 */
-  langs: z
-    .array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), name: z.string().min(1) }))
-    .min(2),
+  /** スキルの 欄（§7-2 の 1）。種類ごとの 札と、自分で 足す 札。 */
+  skills: z.object({
+    /** 欄の 上の 1文。 */
+    lead: learnerText,
+    /** 種類（タブ）。1画面に 出すのは 1つの 種類だけ。 */
+    kinds: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          name: learnerText,
+          icon: z.string().min(1),
+          /** 札（言語・ツールの 名前は 英語の まま）。 */
+          items: z
+            .array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), name: learnerText }))
+            .min(2),
+        }),
+      )
+      .min(1),
+    /** 自分で 名前を 書いて 足す 札（max 個まで・名前は maxLength 字まで）。 */
+    custom: z.object({
+      name: learnerText,
+      icon: z.string().min(1),
+      /** 紙の 上の 行の 名前。 */
+      paperName: learnerText,
+      lead: learnerText,
+      /** 書く 所に うすく 出す 例（ふりがなを 付けられない ので 漢字を 使わない）。 */
+      placeholder: learnerText.refine((s) => !/\p{Script=Han}/u.test(s), "漢字を 使わない"),
+      max: z.number().int().min(1),
+      maxLength: z.number().int().min(1),
+    }),
+  }),
   /** 星の 意味（★ と ★★★）。 */
   levels: z.object({ study: learnerText, can: learnerText }),
   /** 4つの 欄の 名前と、見本を 読む ときの 説明（1文）。 */
@@ -1605,13 +1635,11 @@ export const skillsheetFile = z.object({
     .length(4),
   /** 奥田さんの 見本（V3）。 */
   example: z.object({
-    langs: z.array(z.object({ id: z.string(), level: skillLevel })).min(1),
+    skills: z.array(skillPick).min(1),
     keiken: z.array(learnerText).min(1),
     tokui: z.array(learnerText).min(1),
     pr: z.array(learnerText).min(1),
   }),
-  /** 言語の 欄の 上の 1文。 */
-  langLead: learnerText,
   /** 経験の カード。when の ステージの どれかを 終えた 人に 出す（無ければ だれにでも 出る）。 */
   keiken: z.object({
     lead: learnerText,
@@ -1653,7 +1681,7 @@ export const skillsheetFile = z.object({
   }),
   /** 途中の 場面から 始めた 人の 仮の 中身（書いて いない ときだけ 使う）。 */
   defaults: z.object({
-    langs: z.array(z.object({ id: z.string(), level: skillLevel })).min(1),
+    skills: z.array(skillPick).min(1),
     keiken: z.array(z.string()).min(1),
     tokui: learnerText,
     pr: z.array(learnerText).min(1),

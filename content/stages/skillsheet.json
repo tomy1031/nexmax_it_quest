@@ -404,7 +404,7 @@
       "title": "スキルシートを 書く",
       "scene": "meeting-room",
       "spawn": "door",
-      "words": ["gengo", "tokui", "jiko-pr"],
+      "words": ["gengo", "tool", "tokui", "jiko-pr"],
       "beats": [
         {
           "t": "wear",
@@ -485,7 +485,7 @@
           "t": "memo-add",
           "id": "skillsheet",
           "title": "スキルシート",
-          "text": "自分の 紹介の 紙。できない ことは『勉強して います』と 書く。"
+          "text": "自分の 紹介の 紙。言語や ツールを 書く。できない ことは『勉強して います』と 書く。"
         }
       ]
     },

@@ -6,7 +6,10 @@ import { skillsheetFile, stageFile, talksFile, type Talk } from "@/content/schem
 import { repeatOk } from "@/lib/voice-check";
 import { judgePr, judgeTokui } from "@/lib/ai/skillsheet-decision";
 import {
+  addCustom,
   availableKeiken,
+  canAddCustom,
+  CUSTOM_KIND,
   defaultSheet,
   EMPTY_SHEET,
   firstKeiken,
@@ -14,13 +17,17 @@ import {
   judgeTokuiRule,
   keikenOk,
   keikenTexts,
-  langRows,
-  langsOk,
+  migrateSkillSheet,
   nextLevel,
   sheetForReading,
   SKILLSHEET,
+  skillCount,
+  skillRows,
+  skillsOk,
+  toggleCustom,
   toggleKeiken,
-  toggleLang,
+  toggleSkill,
+  type CustomSkill,
 } from "@/lib/skillsheet";
 
 /** Decisions API の 代わり（noul の 値だけ 返す）。呼ばれた 回数も 数える。 */
@@ -40,10 +47,26 @@ describe("スキルシートの データ", () => {
   it("content/skillsheet.json が 形に 合う", () => {
     expect(skillsheetFile.safeParse(SKILLSHEET).success).toBe(true);
   });
-  it("見本・仮の 中身の 言語と カードが データに ある", () => {
-    const ids = new Set(SKILLSHEET.langs.map((l) => l.id));
-    for (const l of SKILLSHEET.example.langs) expect(ids.has(l.id)).toBe(true);
-    for (const l of SKILLSHEET.defaults.langs) expect(ids.has(l.id)).toBe(true);
+  it("種類は 言語・ツール・ことば・仕事（＋ 自分で 足す）。札の id は 種類の 中で 1つずつ", () => {
+    const { kinds, custom } = SKILLSHEET.skills;
+    expect(kinds.map((k) => k.name)).toEqual(["言語", "ツール", "ことば", "仕事"]);
+    expect(kinds.some((k) => k.id === CUSTOM_KIND)).toBe(false);
+    for (const k of kinds) expect(new Set(k.items.map((i) => i.id)).size).toBe(k.items.length);
+    expect(kinds.map((k) => k.items.map((i) => i.name))).toEqual([
+      ["Java", "Python", "JavaScript", "TypeScript", "PHP", "C#", "HTML/CSS", "SQL"],
+      ["Git", "GitHub", "VS Code", "Excel", "Figma", "Linux"],
+      ["日本語", "英語", "クメール語", "中国語"],
+      ["プログラミング", "テスト", "レビュー", "設計", "資料を 作る"],
+    ]);
+    expect(custom.lead).toContain(`${custom.max}つまで`);
+    expect([custom.name, custom.max, custom.maxLength]).toEqual(["自分で 足す", 5, 20]);
+  });
+  it("見本・仮の 中身の スキルと カードが データに ある", () => {
+    const ids = new Set(
+      SKILLSHEET.skills.kinds.flatMap((k) => k.items.map((i) => `${k.id}/${i.id}`)),
+    );
+    for (const l of SKILLSHEET.example.skills) expect(ids.has(`${l.kind}/${l.id}`)).toBe(true);
+    for (const l of SKILLSHEET.defaults.skills) expect(ids.has(`${l.kind}/${l.id}`)).toBe(true);
     const cards = new Set(SKILLSHEET.keiken.cards.map((c) => c.id));
     for (const id of SKILLSHEET.defaults.keiken) expect(cards.has(id)).toBe(true);
   });
@@ -54,22 +77,109 @@ describe("スキルシートの データ", () => {
   });
 });
 
-describe("言語の 札", () => {
+describe("スキルの 札", () => {
   it("押す たびに 無し → ★ → ★★★ → 無し", () => {
     expect(nextLevel(undefined)).toBe(1);
     expect(nextLevel(1)).toBe(3);
     expect(nextLevel(3)).toBeUndefined();
-    let langs = toggleLang({}, "java");
-    expect(langs).toEqual({ java: 1 });
-    langs = toggleLang(langs, "java");
-    expect(langs).toEqual({ java: 3 });
-    langs = toggleLang(langs, "java");
-    expect(langs).toEqual({});
+    let skills = toggleSkill({}, "gengo", "java");
+    expect(skills).toEqual({ gengo: { java: 1 } });
+    skills = toggleSkill(skills, "gengo", "java");
+    expect(skills).toEqual({ gengo: { java: 3 } });
+    skills = toggleSkill(skills, "tool", "git");
+    skills = toggleSkill(skills, "gengo", "java");
+    // 空に なった 種類は 残さない
+    expect(skills).toEqual({ tool: { git: 1 } });
   });
-  it("1つ 以上で 次へ。並びは データの 順", () => {
-    expect(langsOk({})).toBe(false);
-    expect(langsOk({ sql: 1 })).toBe(true);
-    expect(langRows({ sql: 1, java: 3 }).map((r) => r.id)).toEqual(["java", "sql"]);
+  it("どれかの 種類で 1つ 以上で 次へ", () => {
+    expect(skillsOk(EMPTY_SHEET)).toBe(false);
+    expect(skillsOk({ skills: { kotoba: { ja: 1 } }, custom: [] })).toBe(true);
+    expect(skillsOk({ skills: {}, custom: [{ name: "React", level: 1 }] })).toBe(true);
+  });
+  it("タブの 数: その 種類で 選んだ 数", () => {
+    const sheet = {
+      skills: { gengo: { java: 3, sql: 1 } as const, tool: {} },
+      custom: [{ name: "React", level: 1 } as const],
+    };
+    expect(["gengo", "tool", "kotoba", CUSTOM_KIND].map((k) => skillCount(sheet, k))).toEqual([
+      2, 0, 0, 1,
+    ]);
+  });
+  it("紙の 行: 種類ごとに 1行。選んで いない 種類は 出さない。並びは データの 順、自分で 足した 札は 最後", () => {
+    const rows = skillRows({
+      skills: { kotoba: { ja: 1 }, gengo: { sql: 1, java: 3 } },
+      custom: [{ name: "タイピング", level: 3 }],
+    });
+    expect(rows.map((r) => [r.name, r.items.map((i) => `${i.name}${i.level}`)])).toEqual([
+      ["言語", ["Java3", "SQL1"]],
+      ["ことば", ["日本語1"]],
+      ["そのほか", ["タイピング3"]],
+    ]);
+    expect(skillRows(EMPTY_SHEET)).toEqual([]);
+  });
+  it("奥田さんの 見本: 言語・ツール・ことばの 3行。Java は ★（勉強して います）", () => {
+    const ex = SKILLSHEET.example.skills;
+    const rows = skillRows({
+      skills: Object.fromEntries(
+        ["gengo", "tool", "kotoba"].map((k) => [
+          k,
+          Object.fromEntries(ex.filter((x) => x.kind === k).map((x) => [x.id, x.level])),
+        ]),
+      ),
+      custom: [],
+    });
+    expect(rows.map((r) => r.name)).toEqual(["言語", "ツール", "ことば"]);
+    expect(rows[0]!.items.find((i) => i.id === "java")!.level).toBe(1);
+  });
+});
+
+describe("自分で 足す 札", () => {
+  it("足すと ★ から。押す たびに ★ → ★★★ → 消える", () => {
+    let c = addCustom([], "  React ");
+    expect(c).toEqual([{ name: "React", level: 1 }]);
+    c = toggleCustom(c, "React");
+    expect(c).toEqual([{ name: "React", level: 3 }]);
+    expect(toggleCustom(c, "React")).toEqual([]);
+  });
+  it("空・同じ 名前・6つ目は 足せない。名前は 20字まで", () => {
+    expect(canAddCustom([], "\u3000 ")).toBe(false);
+    expect(canAddCustom([{ name: "React", level: 1 }], "React")).toBe(false);
+    const five: CustomSkill[] = ["a", "b", "c", "d", "e"].map((name) => ({ name, level: 1 }));
+    expect(canAddCustom(five, "f")).toBe(false);
+    expect(addCustom(five, "f")).toHaveLength(5);
+    expect(addCustom([], "あ".repeat(25))[0]!.name).toHaveLength(20);
+  });
+});
+
+describe("前の 形の 保存を 移す（version 1 → 2）", () => {
+  it("langs は 言語の 種類に 入り、ほかの 欄は そのまま", () => {
+    const old = {
+      sheet: {
+        langs: { java: 3, python: 1 },
+        keiken: ["test-bug"],
+        tokui: "テストが 得意です。",
+        prMode: "one",
+        pr: ["私は すぐ 聞きます。"],
+        done: true,
+      },
+    };
+    const { sheet } = migrateSkillSheet(old, 1);
+    expect(sheet).toEqual({
+      skills: { gengo: { java: 3, python: 1 } },
+      custom: [],
+      keiken: ["test-bug"],
+      tokui: "テストが 得意です。",
+      prMode: "one",
+      pr: ["私は すぐ 聞きます。"],
+      done: true,
+    });
+    expect(skillRows(sheet)[0]!.items.map((i) => i.name)).toEqual(["Java", "Python"]);
+  });
+  it("空の 保存・壊れた 保存でも 落ちない。新しい 形は そのまま", () => {
+    expect(migrateSkillSheet(undefined, 1).sheet).toEqual(EMPTY_SHEET);
+    expect(migrateSkillSheet({ sheet: { langs: {} } }, 1).sheet).toEqual(EMPTY_SHEET);
+    const now = { ...EMPTY_SHEET, skills: { tool: { git: 3 as const } }, done: true };
+    expect(migrateSkillSheet({ sheet: now }, 2).sheet).toEqual(now);
   });
 });
 

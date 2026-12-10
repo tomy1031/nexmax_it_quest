@@ -149,6 +149,13 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           JSON.parse(localStorage.getItem("nexmax-it-quest:skillsheet") ?? "{}"),
         );
         expect(saved.state.sheet.done).toBe(true);
+        expect(saved.version).toBe(2);
+        expect(saved.state.sheet.skills).toEqual({
+          gengo: { java: 3, python: 1 },
+          tool: { git: 1 },
+          kotoba: { ja: 1, en: 3 },
+        });
+        expect(saved.state.sheet.custom).toEqual([{ name: "React", level: 3 }]);
         expect(saved.state.sheet.keiken).toEqual(["test-bug"]);
         expect(errors).toEqual([]);
         return;
@@ -177,7 +184,7 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
       if (key === "skillsheet:example") {
         await expect(page.getByTestId("skillsheet")).toHaveAttribute("data-mode", "example");
         await page.screenshot({ path: `${SHOTS}/skillsheet-example-0.png` });
-        const fields = ["gengo", "keiken", "tokui", "pr"];
+        const fields = ["skill", "keiken", "tokui", "pr"];
         for (let i = 0; i < 4; i += 1) {
           await page.getByTestId("sheet-example-next").click();
           await expect(page.getByTestId("sheet-example")).toHaveAttribute("data-step", String(i));
@@ -187,6 +194,9 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           await expect.soft(page.locator('[data-light="on"]')).toBeInViewport();
           await page.waitForTimeout(300);
           await page.screenshot({ path: `${SHOTS}/skillsheet-example-${i + 1}.png` });
+          // スキルは 種類ごとに 1行（言語・ツール・ことば）
+          if (i === 0)
+            await expect(page.locator('[data-field="skill"] [data-skill-row]')).toHaveCount(3);
           if (i === 3) break;
         }
         // 4つ目の 説明（自己PR）。ふりがなが 入るので、かなの 所で 見る
@@ -199,14 +209,50 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
       // 自分の スキルシートを 書く（1画面に 1つの 欄）
       if (key === "skillsheet:write") {
         await expect(page.getByTestId("skillsheet")).toHaveAttribute("data-mode", "write");
-        // 言語: 何も 選ばないと「つぎへ」が 出ない。Java を 2回 押すと ★★★、Python を 1回で ★
+        // スキル: 何も 選ばないと「つぎへ」が 出ない。Java を 2回 押すと ★★★、Python を 1回で ★
         await expect(page.getByTestId("sheet-next")).toHaveCount(0);
-        await page.getByTestId("sheet-lang-java").click();
-        await page.getByTestId("sheet-lang-java").click();
-        await expect(page.getByTestId("sheet-lang-java")).toHaveAttribute("data-level", "3");
-        await page.getByTestId("sheet-lang-python").click();
-        await expect(page.getByTestId("sheet-lang-python")).toHaveAttribute("data-level", "1");
+        const java = page.getByTestId("sheet-skill-gengo-java");
+        await java.click();
+        await java.click();
+        await expect(java).toHaveAttribute("data-level", "3");
+        const python = page.getByTestId("sheet-skill-gengo-python");
+        await python.click();
+        await expect(python).toHaveAttribute("data-level", "1");
+        await expect(page.getByTestId("sheet-tab-gengo")).toHaveAttribute("data-count", "2");
+        await expect(page.getByTestId("sheet-next")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/skillsheet-write-1-gengo.png` });
+        // ツール: タブを 切りかえると、その 種類の 札だけが 出る
+        await page.getByTestId("sheet-tab-tool").click();
+        await expect(java).toHaveCount(0);
+        await page.getByTestId("sheet-skill-tool-git").click();
+        await expect(page.getByTestId("sheet-tab-tool")).toHaveAttribute("data-count", "1");
+        await page.screenshot({ path: `${SHOTS}/skillsheet-write-1-tool.png` });
+        // ことば: 日本語を ★、英語を ★★★
+        await page.getByTestId("sheet-tab-kotoba").click();
+        await page.getByTestId("sheet-skill-kotoba-ja").click();
+        await page.getByTestId("sheet-skill-kotoba-en").click();
+        await page.getByTestId("sheet-skill-kotoba-en").click();
+        await expect(page.getByTestId("sheet-tab-kotoba")).toHaveAttribute("data-count", "2");
+        await page.screenshot({ path: `${SHOTS}/skillsheet-write-1-kotoba.png` });
+        // 仕事: 札を 見るだけ（選ばない 種類は 紙に 出ない）
+        await page.getByTestId("sheet-tab-shigoto").click();
+        await page.screenshot({ path: `${SHOTS}/skillsheet-write-1-shigoto.png` });
+        // 自分で 足す: 名前が 空の ときは 足せない。足すと ★、もう 1回 押すと ★★★
+        await page.getByTestId("sheet-tab-custom").click();
+        await expect(page.getByTestId("sheet-custom-add")).toBeDisabled();
+        await page.getByTestId("sheet-custom-input").fill("React");
+        await page.getByTestId("sheet-custom-add").click();
+        const added = page.getByTestId("sheet-custom-0");
+        await expect(added).toContainText("React");
+        await expect(added).toHaveAttribute("data-level", "1");
+        await added.click();
+        await expect(added).toHaveAttribute("data-level", "3");
+        await expect(page.getByTestId("sheet-tab-custom")).toHaveAttribute("data-count", "1");
+        // 紙は 選んだ 種類だけ（言語・ツール・ことば・自分で 足した 札）
+        const rows = page.locator('[data-testid="sheet-paper"] [data-skill-row]');
+        await expect(rows).toHaveCount(4);
+        await expect(rows.nth(3)).toContainText("React");
+        await page.screenshot({ path: `${SHOTS}/skillsheet-write-1-custom.png` });
         await page.getByTestId("sheet-next").click();
 
         // 経験: ステージ2を 終えた 人の カードが 出る
@@ -271,15 +317,15 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
       if (mode.startsWith("mensetsu") && mode !== "mensetsu-jikan") {
         const sheet = page.getByTestId("talk-sheet");
         await expect(sheet).toContainText("がんばります");
-        // 1280×720 で 枠が 画面の 中に 収まり、紙の 中身が 切れない（スクロールしないで 全部 見える）
+        // 1280×720 で 枠が 画面の 中に 収まる（スキルが 多くて 入りきらない ときは、枠の 中で スクロールする）
         const fit = await sheet.evaluate((el) => {
           const r = el.getBoundingClientRect();
           return {
             inside: r.top >= 0 && r.bottom <= window.innerHeight,
-            noScroll: el.scrollHeight <= el.clientHeight + 1,
+            noSideScroll: el.scrollWidth <= el.clientWidth + 1,
           };
         });
-        expect.soft(fit).toEqual({ inside: true, noScroll: true });
+        expect.soft(fit).toEqual({ inside: true, noSideScroll: true });
       } else await expect(page.getByTestId("talk-sheet")).toHaveCount(0);
       await page.getByTestId("talk-start").click();
       for (let i = 0; i < 40; i += 1) {

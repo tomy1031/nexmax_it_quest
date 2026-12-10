@@ -14,9 +14,20 @@ export const SKILLSHEET = skillsheetJson as unknown as SkillsheetData;
 
 export type PrMode = "one" | "three";
 
+/** 種類ごとの 札の 星（種類の id → 札の id → 星。無い 札は 書いて いない）。 */
+export type SkillMap = Record<string, Record<string, SkillLevel>>;
+
+/** 自分で 足した 札（名前は 学生が 書いた もの）。 */
+export interface CustomSkill {
+  name: string;
+  level: SkillLevel;
+}
+
 export interface SkillSheet {
-  /** 言語の 星（無い 言語は 書いて いない）。 */
-  langs: Record<string, SkillLevel>;
+  /** スキルの 星（言語・ツール・ことば・仕事）。 */
+  skills: SkillMap;
+  /** 自分で 足した 札（足した 順）。 */
+  custom: CustomSkill[];
   /** 経験の カード（選んだ 順）。 */
   keiken: string[];
   tokui: string;
@@ -28,7 +39,8 @@ export interface SkillSheet {
 }
 
 export const EMPTY_SHEET: SkillSheet = {
-  langs: {},
+  skills: {},
+  custom: [],
   keiken: [],
   tokui: "",
   prMode: "one",
@@ -50,28 +62,95 @@ export const useSkillSheet = create<SheetStore>()(
     }),
     {
       name: "nexmax-it-quest:skillsheet",
-      version: 1,
+      // 2: 言語だけの 欄（langs）を、いろいろな 能力の スキルの 欄（skills・custom）に した（2026-12-11）
+      version: 2,
       storage: createJSONStorage(() => localStorage),
+      migrate: (persisted, version) => migrateSkillSheet(persisted, version),
     },
   ),
 );
 
-/** 言語の 札を 押す たびに（無し）→ ★ 勉強して います → ★★★ できます → 無し。 */
+/**
+ * 前の 形の 保存を 新しい 形に 移す。
+ * version 1（言語だけ: langs）→ 2: langs を 言語の 種類（gengo）に 入れ、自分で 足した 札は 空。
+ */
+export function migrateSkillSheet(persisted: unknown, version: number): { sheet: SkillSheet } {
+  const state = (persisted ?? {}) as { sheet?: Record<string, unknown> };
+  const old = { ...(state.sheet ?? {}) };
+  if (version < 2) {
+    const langs = (old.langs ?? {}) as Record<string, SkillLevel>;
+    delete old.langs;
+    const skills: SkillMap = Object.keys(langs).length > 0 ? { gengo: { ...langs } } : {};
+    return { sheet: { ...EMPTY_SHEET, ...(old as Partial<SkillSheet>), skills, custom: [] } };
+  }
+  return { sheet: { ...EMPTY_SHEET, ...(old as Partial<SkillSheet>) } };
+}
+
+/** 札を 押す たびに（無し）→ ★ 勉強して います → ★★★ できます → 無し。 */
 export function nextLevel(level: SkillLevel | undefined): SkillLevel | undefined {
   if (level === undefined) return 1;
   if (level === 1) return 3;
   return undefined;
 }
 
-export function toggleLang(
-  langs: Record<string, SkillLevel>,
-  id: string,
-): Record<string, SkillLevel> {
-  const out = { ...langs };
-  const next = nextLevel(out[id]);
-  if (next === undefined) delete out[id];
-  else out[id] = next;
+/** 種類 kind の 札 id を 押す（星が 変わる。無しに なったら 消す）。 */
+export function toggleSkill(skills: SkillMap, kind: string, id: string): SkillMap {
+  const inKind = { ...(skills[kind] ?? {}) };
+  const next = nextLevel(inKind[id]);
+  if (next === undefined) delete inKind[id];
+  else inKind[id] = next;
+  const out = { ...skills };
+  if (Object.keys(inKind).length === 0) delete out[kind];
+  else out[kind] = inKind;
   return out;
+}
+
+/** 自分で 書いた 名前（前後と 重なった 空白を 1つに。maxLength 字まで）。 */
+export function customName(
+  name: string,
+  maxLength: number = SKILLSHEET.skills.custom.maxLength,
+): string {
+  return [...name.replace(/[\s\u3000]+/g, " ").trim()].slice(0, maxLength).join("");
+}
+
+/** 自分で 足せるか（名前が ある・同じ 名前が 無い・max 個より 少ない）。 */
+export function canAddCustom(
+  custom: readonly CustomSkill[],
+  name: string,
+  data: SkillsheetData["skills"]["custom"] = SKILLSHEET.skills.custom,
+): boolean {
+  const n = customName(name, data.maxLength);
+  if (!n) return false;
+  if (custom.length >= data.max) return false;
+  return !custom.some((c) => c.name === n);
+}
+
+/** 自分で 札を 足す（★ 勉強して います から 始まる）。足せない ときは そのまま。 */
+export function addCustom(
+  custom: readonly CustomSkill[],
+  name: string,
+  data: SkillsheetData["skills"]["custom"] = SKILLSHEET.skills.custom,
+): CustomSkill[] {
+  if (!canAddCustom(custom, name, data)) return [...custom];
+  return [...custom, { name: customName(name, data.maxLength), level: 1 }];
+}
+
+/** 自分で 足した 札を 押す（★ → ★★★ → 消える）。 */
+export function toggleCustom(custom: readonly CustomSkill[], name: string): CustomSkill[] {
+  return custom.flatMap((c) => {
+    if (c.name !== name) return [c];
+    const next = nextLevel(c.level);
+    return next === undefined ? [] : [{ ...c, level: next }];
+  });
+}
+
+/** タブの id の うち、自分で 足す タブ。 */
+export const CUSTOM_KIND = "custom";
+
+/** 種類 kind で 選んだ 数（"custom" は 自分で 足した 札の 数）。 */
+export function skillCount(sheet: Pick<SkillSheet, "skills" | "custom">, kind: string): number {
+  if (kind === CUSTOM_KIND) return sheet.custom.length;
+  return Object.keys(sheet.skills[kind] ?? {}).length;
 }
 
 export type KeikenCard = SkillsheetData["keiken"]["cards"][number];
@@ -138,9 +217,20 @@ export function judgePrRule(
   return sentencesOf(all).filter((x) => POLITE_END.test(x)).length >= need;
 }
 
-/** 言語の 欄が 書けたか（1つ 以上）。 */
-export function langsOk(langs: Record<string, SkillLevel>): boolean {
-  return Object.keys(langs).length > 0;
+/** スキルの 欄が 書けたか（どれかの 種類で 1つ 以上）。 */
+export function skillsOk(sheet: Pick<SkillSheet, "skills" | "custom">): boolean {
+  return (
+    sheet.custom.length > 0 || Object.values(sheet.skills).some((k) => Object.keys(k).length > 0)
+  );
+}
+
+/** 見本・仮の 中身の 並び（kind・id・level）を、保存の 形に する。 */
+export function skillMapOf(
+  picks: readonly { kind: string; id: string; level: SkillLevel }[],
+): SkillMap {
+  const out: SkillMap = {};
+  for (const p of picks) out[p.kind] = { ...(out[p.kind] ?? {}), [p.id]: p.level };
+  return out;
 }
 
 /** 経験の 欄が 書けたか（1〜max 枚）。 */
@@ -151,7 +241,8 @@ export function keikenOk(chosen: readonly string[], max: number = SKILLSHEET.kei
 /** 仮の 中身（途中の 場面から 始めた 人。書いて いない ときだけ）。 */
 export function defaultSheet(data: SkillsheetData = SKILLSHEET): SkillSheet {
   return {
-    langs: Object.fromEntries(data.defaults.langs.map((l) => [l.id, l.level])),
+    skills: skillMapOf(data.defaults.skills),
+    custom: [],
     keiken: [...data.defaults.keiken],
     tokui: data.defaults.tokui,
     prMode: data.defaults.pr.length >= 3 ? "three" : "one",
@@ -177,12 +268,36 @@ export function firstKeiken(sheet: SkillSheet, data: SkillsheetData = SKILLSHEET
   return keikenTexts(sheetForReading(sheet, data), data)[0] ?? null;
 }
 
-/** 言語の 並び（データの 順）。 */
-export function langRows(
-  langs: Record<string, SkillLevel>,
+export interface SkillRow {
+  /** 種類の id（自分で 足した 札は "custom"）。 */
+  kind: string;
+  /** 紙の 上の 行の 名前。 */
+  name: string;
+  items: { id: string; name: string; level: SkillLevel }[];
+}
+
+/**
+ * 紙の 上の スキルの 行（種類ごとに 1行。データの 順。選んで いない 種類は 出さない）。
+ * 自分で 足した 札は 最後の 行（足した 順）。
+ */
+export function skillRows(
+  sheet: Pick<SkillSheet, "skills" | "custom">,
   data: SkillsheetData = SKILLSHEET,
-): { id: string; name: string; level: SkillLevel }[] {
-  return data.langs
-    .filter((l) => langs[l.id] !== undefined)
-    .map((l) => ({ id: l.id, name: l.name, level: langs[l.id]! }));
+): SkillRow[] {
+  const rows: SkillRow[] = data.skills.kinds
+    .map((k) => ({
+      kind: k.id,
+      name: k.name,
+      items: k.items
+        .filter((it) => sheet.skills[k.id]?.[it.id] !== undefined)
+        .map((it) => ({ id: it.id, name: it.name, level: sheet.skills[k.id]![it.id]! })),
+    }))
+    .filter((r) => r.items.length > 0);
+  if (sheet.custom.length > 0)
+    rows.push({
+      kind: CUSTOM_KIND,
+      name: data.skills.custom.paperName,
+      items: sheet.custom.map((c) => ({ id: c.name, name: c.name, level: c.level })),
+    });
+  return rows;
 }
