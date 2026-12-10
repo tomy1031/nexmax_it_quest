@@ -83,6 +83,8 @@ export type Figure = "m" | "f";
 export interface AvatarConfig {
   outfit: Outfit;
   figure: Figure;
+  /** アバターの 声の 性別（未設定の ときは figure に 合わせる。tomy さん 2026-12-10）。 */
+  voiceGender?: Figure;
   skin: string;
   hair: string;
   hairStyle: HairStyle;

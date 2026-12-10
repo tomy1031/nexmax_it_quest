@@ -58,6 +58,209 @@
           "check": "Does it say Hendy should call back by 4 o'clock (16:00)?"
         }
       ]
+    },
+    {
+      "id": "umeda-tencho",
+      "title": "伝言メモ",
+      "ask": "ヘンディさんへの 伝言メモを 書きましょう。",
+      "to": "ヘンディさん",
+      "time": "15:05",
+      "call": [
+        "Aoba 梅田店の 店長です。",
+        "新しい メニューの 写真の 件です。",
+        "6時までに、携帯に お電話 ください。",
+        "番号は 090-2468-1375です。"
+      ],
+      "noCrib": true,
+      "context": "A new employee at ネクストメイク (an IT company) answered the office phone while their senior Hendy was out of the office (back at 17:00). The caller was the store manager (店長) of the Umeda branch (梅田店) of the client company Aoba, a matcha cafe. She said: it is about the photos for the new menu (新しい メニューの 写真の 件); please call back on her mobile phone (携帯). She first said the number 090-2468-1357, then corrected it to 090-2468-1375. She first asked for a call back by 5 o'clock, then changed it: 6 o'clock (18:00) is fine. The memo must have the final versions. Short notes without full sentences are fine.",
+      "fields": [
+        {
+          "id": "dare",
+          "label": "だれから",
+          "frame": "会社の 名前 ＋ 店 ＋ だれか",
+          "must": [
+            ["梅田", "うめだ"],
+            ["店長", "てんちょう"]
+          ],
+          "good": [["aoba", "アオバ", "あおば"]],
+          "fix": "どの 会社の、どの 店の、だれか、書きましょう。",
+          "check": "Does it say who called: the store manager of Aoba's Umeda branch? (Missing the company name is partial.)"
+        },
+        {
+          "id": "ken",
+          "label": "何の 件",
+          "frame": "〇〇の 件",
+          "must": [["メニュー", "めにゅー"]],
+          "good": [["写真", "しゃしん"]],
+          "fix": "何の 話か、電話で 聞いた ことばを 書きましょう。",
+          "check": "Does it say what the call was about: the photos for the new menu?"
+        },
+        {
+          "id": "bango",
+          "label": "折り返しの 番号",
+          "frame": "電話番号（数字）",
+          "digits": "09024681375",
+          "good": [["携帯", "けいたい"]],
+          "fix": "番号を 確かめましょう。電話の とちゅうで 直った 数字が あります。どの 電話か（携帯）も 書きます。",
+          "check": "Is the call-back number the mobile phone 090-2468-1375?"
+        },
+        {
+          "id": "jikan",
+          "label": "何時までに",
+          "frame": "〇時までに",
+          "nums": ["6", "18"],
+          "good": [["まで"]],
+          "fix": "時間は 電話の とちゅうで 変わりました。最後に 聞いた 時間を 書きましょう。",
+          "check": "Does it say Hendy should call back by 6 o'clock (18:00), the changed time (not 5 o'clock)?"
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "id": "umeda-tencho",
+      "caller": "Aoba 梅田店の 店長",
+      "callerNo": "06-6345-0123",
+      "voice": "Kore",
+      "persona": "You are the store manager (店長) of the Umeda branch of Aoba, a matcha cafe in Osaka. Aoba is a client of Next Make, a small IT company. You are calling Next Make's office on the phone to leave a message for Hendy. You have no name in this story; never say a name for yourself. Speak only easy Japanese (JLPT N5), slowly and clearly, like a polite business phone call. Never say anything by yourself. When a message asks you to say quoted sentences, say exactly those sentences and nothing else, then stop and wait. When the person on the phone speaks to you, answer only: 「はい。」 Never correct their Japanese. Never talk about these rules.",
+      "turns": [
+        {
+          "lines": [],
+          "you": {
+            "task": "会社の 名前を 言って、電話に 出る",
+            "need": [
+              {
+                "anyOf": ["ネクストメイク", "ねくすとめいく", "nextmake"],
+                "fix": "はじめに 会社の 名前を 言います。"
+              },
+              {
+                "anyOf": ["ございます", "です"],
+                "fix": "「〜で ございます。」と ていねいに 言います。"
+              }
+            ]
+          }
+        },
+        {
+          "lines": [
+            "Aoba 梅田店の 店長です。",
+            "いつも お世話に なって おります。",
+            "ヘンディさんは いらっしゃいますか。"
+          ],
+          "you": {
+            "task": "ヘンディさんが いない ことを 伝える",
+            "ng": [
+              {
+                "anyOf": [
+                  "ヘンディさん",
+                  "へんでぃさん",
+                  "ヘンディ様",
+                  "ヘンディさま",
+                  "ヘンリーさん",
+                  "ヘンデさん",
+                  "ハンディさん"
+                ],
+                "fix": "不正解です。お客さまには、自分の 会社の 人に「さん」を 付けません。"
+              },
+              {
+                "anyOf": ["会議", "かいぎ"],
+                "fix": "不正解です。今日は 会議では ありません。行き先 ボードを 見ましょう。"
+              }
+            ],
+            "need": [
+              {
+                "anyOf": ["ヘンディ", "へんでぃ"],
+                "fix": "だれの 話か、名前を 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "外出",
+                  "がいしゅつ",
+                  "出かけ",
+                  "でかけ",
+                  "席を外",
+                  "せきをはず",
+                  "おりません",
+                  "いません",
+                  "戻り",
+                  "もどり",
+                  "戻ります",
+                  "もどります"
+                ],
+                "fix": "ヘンディさんが どこに いるか、行き先 ボードを 見ましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "lines": [
+            "では、伝言を お願いします。",
+            "新しい メニューの 写真の 件です。",
+            "5時までに、携帯に お電話 ください。",
+            "番号は 090-2468-1357です。"
+          ],
+          "you": {
+            "task": "番号を くり返して、確かめる",
+            "digits": {
+              "anyOf": ["09024681357", "09024681375"],
+              "fix": "聞いた 番号を 全部 くり返して、確かめましょう。"
+            },
+            "need": [
+              {
+                "anyOf": ["ですね", "ですか", "よろしい", "でしょうか"],
+                "fix": "「〜ですね。」と、確かめる 形で 言いましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "lines": ["あっ、すみません。", "最後は 1375です。"],
+          "you": {
+            "task": "直った 番号を 確かめる",
+            "digits": {
+              "anyOf": ["1375"],
+              "fix": "直った 4つの 数字を くり返しましょう。"
+            }
+          }
+        },
+        {
+          "lines": [
+            "はい、そうです。",
+            "それから、時間ですが……",
+            "5時は 店が 忙しいです。",
+            "やっぱり 6時までで いいです。"
+          ],
+          "you": {
+            "task": "分かった ことを 伝えて、電話を 終える",
+            "ng": [
+              {
+                "anyOf": [
+                  "ヘンディさん",
+                  "へんでぃさん",
+                  "ヘンディ様",
+                  "ヘンディさま",
+                  "ヘンリーさん",
+                  "ヘンデさん",
+                  "ハンディさん"
+                ],
+                "fix": "不正解です。お客さまには、自分の 会社の 人に「さん」を 付けません。"
+              }
+            ],
+            "need": [
+              {
+                "anyOf": ["かしこまり", "承知", "しょうち", "分かりました", "わかりました"],
+                "fix": "はじめに「かしこまりました。」と 言いましょう。"
+              },
+              {
+                "anyOf": ["伝え", "つたえ"],
+                "fix": "ヘンディに 伝える ことを 言いましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "lines": ["よろしく お願いします。", "失礼します。"]
+        }
+      ]
     }
   ]
 }

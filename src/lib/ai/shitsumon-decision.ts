@@ -7,8 +7,10 @@
 import type { ShitsumonField } from "@/content/schema";
 import { createDecision, type DecisionQuestion } from "@/lib/ai/decisions";
 import {
+  judgeFollowRule,
   judgeShitsumonRule,
   shitsumonPassed,
+  type ShitsumonFollow,
   type ShitsumonItem,
   type ShitsumonJudgeResult,
 } from "@/lib/shitsumon";
@@ -56,5 +58,51 @@ export async function judgeShitsumon(
     return { items, passed: shitsumonPassed(items), source: "ai" };
   } catch {
     return rule;
+  }
+}
+
+/**
+ * 上級: 先輩の 聞き返しへの 答えを 見る（docs/design/09_チケットと朝礼.md §12-8）。
+ * 決まりで ✕なら ✕の まま。決まりで ○の ときだけ、キーが あれば AI にも「質問に 答えて いるか」を 聞く。
+ */
+export async function judgeShitsumonFollow(
+  apiKey: string,
+  context: string,
+  follow: ShitsumonFollow,
+  question: string,
+  answer: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<ShitsumonItem & { source: "ai" | "rule" }> {
+  const rule = judgeFollowRule(answer, follow);
+  if (rule.status === "missing" || !apiKey.trim()) return { ...rule, source: "rule" };
+  const input = [
+    `Situation: ${context}`,
+    `The learner's question in the chat: ${question.trim()}`,
+    `The senior asked back: ${follow.ask}`,
+    `The learner answered: ${answer.trim()}`,
+  ].join("\n");
+  try {
+    const res = await createDecision(
+      apiKey,
+      input,
+      {
+        follow: {
+          type: "choice",
+          instructions: follow.check,
+          criteria: {
+            missing: "It does not answer the question, or it is rude.",
+            clear: "It answers the question politely.",
+          },
+        },
+      },
+      fetchImpl,
+    );
+    const ans = res.answers.follow;
+    const c = ans?.type === "choice" ? ans.choice : "missing";
+    return c === "clear"
+      ? { status: "ok", fix: null, source: "ai" }
+      : { status: "missing", fix: follow.need[0]!.fix, source: "ai" };
+  } catch {
+    return { ...rule, source: "rule" };
   }
 }
