@@ -4,12 +4,20 @@ import { LIBRARY_GAMES } from "@/app/library/games";
 import { LIBRARY_PATH, LIBRARY_SHELVES_PATH } from "@/app/library/paths";
 import { DoneMark } from "@/app/library/parts";
 import { playSfx } from "@/lib/audio";
-import { LIBRARY, libraryBack, libraryImg, rememberLibraryBack, useLibrary } from "@/lib/library";
+import { LIBRARY, libraryBack, rememberLibraryBack, useLibrary } from "@/lib/library";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
+
+/** 本の 表紙の 色（うすい 色。字は こい 色の まま 読める）。 */
+const BOOK_COVERS = [
+  "linear-gradient(160deg,#ffe3ee,#ffd0e4)",
+  "linear-gradient(160deg,#e2f1ff,#cfe6ff)",
+  "linear-gradient(160deg,#e4f8ea,#cdf0da)",
+  "linear-gradient(160deg,#fff3d6,#ffe6b0)",
+] as const;
 
 /**
  * ネクストメイクライブラリの 入口（docs/design/11_ネクストメイクライブラリ.md）。
@@ -77,7 +85,7 @@ export default function LibraryScreen() {
         {/* まんがの たな */}
         <Shelf icon="📖" label={t("library.shelf.manga")} count={LIBRARY.manga.length} tone="pink">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {LIBRARY.manga.map((m) => {
+            {LIBRARY.manga.map((m, i) => {
               const read = done[`manga:${m.id}`];
               const reading = !read && (bookmark[m.id] ?? 0) > 0;
               return (
@@ -93,15 +101,18 @@ export default function LibraryScreen() {
                     aria-hidden
                     className="absolute inset-y-0 left-0 z-10 w-2.5 bg-[linear-gradient(180deg,#ff9ec4,#c88cf5)]"
                   />
-                  <div className="relative aspect-[3/4] overflow-hidden bg-[#f6eedd]">
-                    {m.cover && (
-                      <img
-                        src={libraryImg(m.cover)}
-                        alt=""
-                        loading="lazy"
-                        className="h-full w-full object-cover object-top transition group-hover:scale-[1.03]"
-                      />
-                    )}
+                  {/* 表紙は 題だけ（表紙の 絵は あとで 作る。まんがの コマを 切って 貼らない。docs/constraints.md 2026-12-11） */}
+                  <div
+                    className="relative flex aspect-[3/4] flex-col items-center justify-center gap-3 overflow-hidden px-5 pt-6 pb-9 text-center"
+                    style={{ background: BOOK_COVERS[i % BOOK_COVERS.length] }}
+                    data-testid={`library-cover-${m.id}`}
+                  >
+                    <span aria-hidden className="text-3xl">
+                      📖
+                    </span>
+                    <span className="text-ink text-[17px] leading-relaxed font-black [overflow-wrap:anywhere] [word-break:keep-all]">
+                      <RubyText text={m.title} own={m.furigana} />
+                    </span>
                     <span className="absolute right-2 bottom-2 rounded-full bg-[#47352b]/85 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
                       {t("library.panels", { n: m.panels })}
                     </span>
@@ -115,11 +126,6 @@ export default function LibraryScreen() {
                         🔖 <RubyText text={t("library.reading")} />
                       </span>
                     )}
-                  </div>
-                  <div className="flex flex-1 flex-col gap-1 py-2.5 pr-3 pl-5">
-                    <span className="text-ink text-[15px] leading-snug font-black">
-                      <RubyText text={m.title} own={m.furigana} />
-                    </span>
                   </div>
                 </Link>
               );
@@ -144,18 +150,9 @@ export default function LibraryScreen() {
                 onClick={() => playSfx("click")}
               >
                 <div className="relative h-[86px] w-[112px] shrink-0 overflow-hidden rounded-xl bg-[#eef6fb]">
-                  {a.cover ? (
-                    <img
-                      src={libraryImg(a.cover)}
-                      alt=""
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="grid h-full place-items-center text-3xl" aria-hidden>
-                      📰
-                    </span>
-                  )}
+                  <span className="grid h-full place-items-center text-3xl" aria-hidden>
+                    📰
+                  </span>
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 pr-1">
                   <span className="text-ink text-[15px] leading-snug font-black">

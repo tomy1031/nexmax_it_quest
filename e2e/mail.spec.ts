@@ -1,0 +1,353 @@
+import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+
+/**
+ * 仕事「お客さまへの メール：会議の 日を 決める」（docs/design/09_チケットと朝礼.md §13）を 最初から 最後まで 通す。
+ * ヘンディさんと 話す → かべの 画面 → 予定の 表で 空いて いる こまを 3つ（1回目は 予定の ある こまを 押す）→
+ * 見本の メール（なぜ？を 1つ 開く）→ 選ぶ 問題 2つ → 自分の 席で メールを 書く（1回目は わざと まちがえる）→
+ * 山田さんの メール → 選ぶ 問題 → 山本社長の 返事（候補日の 2つ目）→ 予定に 入れる（1回目は ちがう こま）→
+ * 1行の 返信（1回目は「了解です」）→ ヘンディさん → 修了証。Gemini の キーは 無い（決まりで 判定する）。
+ */
+
+const SHOTS = "e2e-screens";
+mkdirSync(SHOTS, { recursive: true });
+
+type Play = {
+  sectionId: string;
+  line: { text: string } | null;
+  verdict: unknown;
+  choice: { prompt: string; options: string[] } | null;
+  panel: { id: string; mode?: string } | null;
+  tip: string | null;
+  waitingFor: string | null;
+  wordPreview: string[] | null;
+  wordCheck: string[] | null;
+};
+
+const play = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __quest: { play: () => Play } }).__quest.play());
+const quest = (page: Page, fn: string, arg?: string) =>
+  page.evaluate(
+    ([f, a]) =>
+      (window as unknown as { __quest: Record<string, (x?: string) => void> }).__quest[f!]?.(a),
+    [fn, arg] as const,
+  );
+
+/** ふりがな（rt）を のぞいた 字（「お休み」が「お休やすみ」に ならない ように）。 */
+const plain = (page: Page, testid: string, nth = 0) =>
+  page
+    .getByTestId(testid)
+    .nth(nth)
+    .evaluate((el) => {
+      const c = el.cloneNode(true) as HTMLElement;
+      c.querySelectorAll("rt, rp").forEach((x) => x.remove());
+      return c.textContent ?? "";
+    });
+
+/** ゲームの 中の 年（src/lib/season.ts の gameDate と 同じ: 次の 4月1日の 年）。 */
+function gameYear(): number {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return new Date(now.getFullYear(), 3, 1) < today ? now.getFullYear() + 1 : now.getFullYear();
+}
+/** 4月16日の 次の 月曜日から day 日目（月曜日=1）。 */
+function day(n: number): { md: string; w: string } {
+  const base = new Date(gameYear(), 3, 16);
+  const add = (8 - base.getDay()) % 7 || 7;
+  const d = new Date(gameYear(), 3, 16 + add + n - 1);
+  return { md: `${d.getMonth() + 1}月${d.getDate()}日`, w: "日月火水木金土"[d.getDay()]! };
+}
+const slot = (n: number, time: string) => `${day(n).md}（${day(n).w}）${time}`;
+
+async function find(page: Page) {
+  await expect(page.getByTestId("nittei")).toHaveAttribute("data-step", "find");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/mail-find-1.png` });
+  // 1回目: 月曜日の 13時（ヘンディさんは 空き、山本社長は お休み）
+  await page.getByTestId("nittei-cell-1-pm1").click();
+  await expect(page.getByTestId("nittei-verdict")).toHaveAttribute("data-ok", "false");
+  await expect(page.getByTestId("nittei-verdict")).toContainText("不正解");
+  expect(await plain(page, "nittei-verdict")).toContain("お休み");
+  await expect(page.getByTestId("nittei-next")).toBeDisabled();
+  await page.screenshot({ path: `${SHOTS}/mail-find-2-wrong.png` });
+  for (const c of ["2-am", "2-pm2", "4-am"]) await page.getByTestId(`nittei-cell-${c}`).click();
+  await expect(page.getByTestId("nittei-verdict")).toHaveAttribute("data-ok", "true");
+  await expect(page.getByTestId("nittei-count")).toContainText("3 / 3");
+  await expect(page.getByTestId("nittei-cell-2-am")).toHaveAttribute("data-found", "true");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/mail-find-3-done.png` });
+  await page.getByTestId("nittei-next").click();
+}
+
+async function sample(page: Page) {
+  await expect(page.getByTestId("nittei")).toHaveAttribute("data-step", "sample");
+  await expect(page.getByTestId("nittei-part-atena")).toContainText("様");
+  await expect(page.getByTestId("nittei-part-aisatsu")).toContainText("おります");
+  await expect(page.getByTestId("nittei-part-kouho")).toContainText("10:00〜11:00");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/mail-sample.png` });
+  // なぜ？（候補日を 3つ）を 開く → ずかんの カードが 上に 出る
+  await page.getByTestId("nittei-why-kouho").click();
+  await expect(page.getByTestId("why")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/mail-sample-why.png` });
+  await page.getByTestId("why-close").click();
+  await page.getByTestId("nittei-next").click();
+}
+
+async function write(page: Page) {
+  const fill = async (v: Record<string, string>) => {
+    for (const [id, text] of Object.entries(v))
+      await page.getByTestId(`mail-input-${id}`).fill(text);
+  };
+  await expect(page.getByTestId("mail")).toBeVisible();
+  // 左に 予定の 表（見つけた こまに ○）、右に 決まった 行（あいさつ・名乗り・用件）
+  await expect(page.getByTestId("mail-calendar")).toBeVisible();
+  await expect(page.getByTestId("mail-draft")).toHaveCount(0);
+  expect(await plain(page, "mail-preset")).toContain("お世話に なって おります");
+  await expect(page.getByTestId("mail-preset").nth(1)).toContainText("ソク");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/mail-write-1.png` });
+  // 1回目: 件名に 用件が 無い・宛名が「さん」・曜日の まちがい・予定の ある 日・おわりの 時間 なし
+  await fill({
+    subject: "こんにちは",
+    atena: "山本さん",
+    kouho1: `${day(2).md}（${day(3).w}）10:00〜11:00`,
+    kouho2: slot(4, "15:00〜16:00"),
+    kouho3: slot(5, "13:00"),
+    musubi: "よろしく お願いします。",
+  });
+  await page.getByTestId("mail-send").click();
+  await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "false");
+  await expect(page.getByTestId("mail-verdict")).toContainText("不合格");
+  for (const id of ["subject", "atena", "kouho1", "kouho2", "kouho3"])
+    await expect(page.getByTestId(`mail-item-${id}`)).toHaveAttribute("data-status", "missing");
+  await expect(page.getByTestId("mail-item-musubi")).toHaveAttribute("data-status", "partial");
+  await expect(page.getByTestId("mail-fix")).toContainText("件名");
+  await expect(page.getByTestId("mail-source")).toHaveAttribute("data-source", "rule");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/mail-write-2-fail.png` });
+  // 2回目: 件名・宛名・候補日を 直す（候補日の 2つ目が 予定の ある 日の まま → その 欄だけ 直す ことが 出る）
+  await fill({
+    subject: "予約の 画面の 打ち合わせの 日程の ご相談",
+    atena: "Aoba株式会社 山本様",
+    kouho1: slot(2, "10:00〜11:00"),
+    kouho3: `${day(5).md.replace("月", "/").replace("日", "")}(${day(5).w}) 13:00-14:00`,
+  });
+  await page.getByTestId("mail-send").click();
+  await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "false");
+  await expect(page.getByTestId("mail-item-kouho1")).toHaveAttribute("data-status", "ok");
+  await expect(page.getByTestId("mail-item-kouho3")).toHaveAttribute("data-status", "ok");
+  await expect(page.getByTestId("mail-item-kouho2")).toHaveAttribute("data-status", "missing");
+  await expect(page.getByTestId("mail-fix")).toContainText("ヘンディさん");
+  await expect(page.getByTestId("mail-fix")).toContainText("会議");
+  await page.screenshot({ path: `${SHOTS}/mail-write-3-fail2.png` });
+  // 3回目: 2つ目を 木曜日の 10時に（山本社長は これを えらぶ）
+  await fill({ kouho2: slot(4, "10:00〜11:00"), musubi: "よろしく お願いいたします。" });
+  await page.getByTestId("mail-send").click();
+  await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "true");
+  expect(await plain(page, "mail-sent")).toContain(slot(4, "10:00〜11:00"));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/mail-write-4-pass.png` });
+  await page.getByTestId("mail-next").click();
+}
+
+async function yamada(page: Page) {
+  await expect(page.getByTestId("nittei")).toHaveAttribute("data-step", "yamada");
+  expect(await plain(page, "nittei-yamada-0")).toContain("件名 なし");
+  await expect(page.getByTestId("nittei-yamada-0")).toContainText("いつが いいですか");
+  await expect(page.getByTestId("nittei-yamada-count")).toContainText("4回");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/mail-yamada.png` });
+  await page.getByTestId("nittei-next").click();
+}
+
+async function reply(page: Page) {
+  const picked = slot(4, "10:00〜11:00");
+  await expect(page.getByTestId("nittei")).toHaveAttribute("data-step", "reply");
+  expect(await plain(page, "nittei-picked")).toContain(picked);
+  await expect(page.getByTestId("nittei-send")).toBeDisabled();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/mail-reply-1.png` });
+  // 1回目: 候補日の 1つ目を 押す → 不正解
+  await page.getByTestId("nittei-cell-2-am").click();
+  await expect(page.getByTestId("nittei-add-verdict")).toHaveAttribute("data-ok", "false");
+  await page.getByTestId("nittei-cell-4-am").click();
+  await expect(page.getByTestId("nittei-add-verdict")).toHaveAttribute("data-ok", "true");
+  await expect(page.getByTestId("nittei-cell-4-am")).toHaveAttribute("data-added", "true");
+  // 1行の 返信: 1回目は「了解です」
+  await page.getByTestId("nittei-input").fill(`了解です。${picked}で。`);
+  await page.getByTestId("nittei-send").click();
+  await expect(page.getByTestId("nittei-reply-verdict")).toHaveAttribute("data-ok", "false");
+  expect(await plain(page, "nittei-reply-fix")).toContain("承知いたしました");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/mail-reply-2-fail.png` });
+  await page.getByTestId("nittei-input").fill(`承知いたしました。${picked}に うかがいます。`);
+  await page.getByTestId("nittei-send").click();
+  await expect(page.getByTestId("nittei-reply-verdict")).toHaveAttribute("data-ok", "true");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/mail-reply-3-pass.png` });
+  await page.getByTestId("nittei-next").click();
+}
+
+test("日程の メールの ステージを 最初から 最後まで 通す", async ({ page }) => {
+  test.setTimeout(6 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+
+  await page.goto("/stage/mail?fast=1");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+
+  const seen = new Set<string>();
+  const panels: string[] = [];
+  const tips: string[] = [];
+  const waits: string[] = [];
+  const wrongChoice = new Set<string>();
+  let choices = 0;
+  const deadline = Date.now() + 5 * 60 * 1000;
+
+  while (Date.now() < deadline) {
+    const p = await play(page);
+    if (p.wordPreview) {
+      if (!seen.has(`preview-${p.sectionId}`)) {
+        seen.add(`preview-${p.sectionId}`);
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/mail-preview-${p.sectionId}.png` });
+      }
+      await page.getByTestId("word-preview-go").click();
+      await page.waitForTimeout(200);
+      continue;
+    }
+    if (p.wordCheck) {
+      await quest(page, "closeWords");
+      await page.waitForTimeout(200);
+      continue;
+    }
+    if (p.panel) {
+      const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
+      if (panels.at(-1) !== key) panels.push(key);
+      await page.waitForTimeout(500);
+      switch (key) {
+        case "certificate:":
+          await expect(page.getByTestId("certificate")).toBeVisible();
+          await page.waitForTimeout(500);
+          await page.screenshot({ path: `${SHOTS}/mail-zz-certificate.png` });
+          expect(panels).toEqual([
+            "nittei:aoba-meeting:find",
+            "nittei:aoba-meeting:sample",
+            "mail:aoba-nittei",
+            "nittei:aoba-meeting:yamada",
+            "nittei:aoba-meeting:reply",
+            "certificate:",
+          ]);
+          expect(tips).toEqual(["nittei-mail"]);
+          expect(waits).toEqual([
+            "click:hendy",
+            "click:cal-screen",
+            "click:my-desk",
+            "click:hendy",
+          ]);
+          expect(choices).toBe(3);
+          expect(errors).toEqual([]);
+          return;
+        case "nittei:aoba-meeting:find":
+          await find(page);
+          break;
+        case "nittei:aoba-meeting:sample":
+          await sample(page);
+          break;
+        case "mail:aoba-nittei":
+          await write(page);
+          break;
+        case "nittei:aoba-meeting:yamada":
+          await yamada(page);
+          break;
+        case "nittei:aoba-meeting:reply":
+          await reply(page);
+          break;
+        default:
+          throw new Error(`知らない 画面: ${key}`);
+      }
+      await page.waitForTimeout(300);
+      continue;
+    }
+    if (p.tip) {
+      if (tips.at(-1) !== p.tip) tips.push(p.tip);
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `${SHOTS}/mail-tip-${p.tip}.png` });
+      await page.getByTestId("tip-close").click();
+      continue;
+    }
+    if (p.choice) {
+      const key = p.choice.prompt;
+      await expect(page.getByTestId("choice")).toBeVisible();
+      if (!wrongChoice.has(key)) {
+        wrongChoice.add(key);
+        choices += 1;
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: `${SHOTS}/mail-choice-${choices}.png` });
+        await page.getByTestId("choice-0").click();
+        await page.waitForTimeout(500);
+        expect((await play(page)).verdict).toBeTruthy();
+        await expect(page.getByText("不正解").first()).toBeVisible();
+      } else {
+        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
+        await page.waitForTimeout(300);
+      }
+      continue;
+    }
+    if (p.verdict || p.line) {
+      const text = p.line?.text ?? "";
+      if (text.includes("%")) await expect(page.getByTestId("dialogue")).not.toContainText("%");
+      if (p.sectionId && !seen.has(`sec-${p.sectionId}`)) {
+        seen.add(`sec-${p.sectionId}`);
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: `${SHOTS}/mail-stage-${p.sectionId}.png` });
+      }
+      // かべの 画面（予定の 表 → 見つけた ○ → 決まった 打ち合わせ）を 写真に 残す
+      for (const [mark, name] of [
+        ["来週の 月曜日から", "screen-1"],
+        ["見つけました", "screen-2-found"],
+        ["かべの 予定にも", "screen-3-added"],
+        ["1回の 返事で", "hendy"],
+      ] as const) {
+        if (text.includes(mark) && !seen.has(name)) {
+          seen.add(name);
+          await page.waitForTimeout(1500);
+          await page.screenshot({ path: `${SHOTS}/mail-fx-${name}.png` });
+        }
+      }
+      await quest(page, "advance");
+      await page.waitForTimeout(60);
+      continue;
+    }
+    if (p.waitingFor) {
+      const w = p.waitingFor;
+      if (!seen.has(`wait-${w}-${p.sectionId}`)) {
+        seen.add(`wait-${w}-${p.sectionId}`);
+        waits.push(w);
+        await page.waitForTimeout(1200);
+        await page.screenshot({
+          path: `${SHOTS}/mail-wait-${p.sectionId}-${w.replace(":", "-")}.png`,
+        });
+      }
+      await quest(page, "emit", w);
+      await page.waitForTimeout(300);
+      continue;
+    }
+    await page.waitForTimeout(150);
+  }
+  throw new Error("時間切れ");
+});

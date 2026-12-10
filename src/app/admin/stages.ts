@@ -16,9 +16,11 @@ import nippoJson from "@content/stages/nippo.json";
 import yakushoJson from "@content/stages/yakusho.json";
 import ginkoJson from "@content/stages/ginko.json";
 import gomiJson from "@content/stages/gomi.json";
+import byoinJson from "@content/stages/byoin.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
+import mailJson from "@content/stages/mail.json";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
 
@@ -35,8 +37,8 @@ export interface StageInfo {
 /** 仕事（ステージ1〜3）の あとに、生活の ステージ（ランチ・飲み会・コンビニ・スーパー・帰りの 電車・雨の 朝）を 並べる。
  * 進み具合を 送る 所（src/lib/progress.ts）と 止める 所（src/stages/lock-gate.ts）は、ステージの id を 問わない。 */
 const WORK = [stage1Json, stage2Json, stage3Json];
-/** 番号の ない 仕事の ステージ（夕方の 日報・レビューの コメント・会社の 電話・チャットで 質問・本番で エラー。題だけで 分かる）。生活の 前に 並べる。 */
-const MORE_WORK = [nippoJson, reviewJson, denwaJson, shitsumonJson, shogaiJson];
+/** 番号の ない 仕事の ステージ（夕方の 日報・レビューの コメント・会社の 電話・日程の メール・チャットで 質問・本番で エラー。題だけで 分かる）。生活の 前に 並べる。 */
+const MORE_WORK = [nippoJson, reviewJson, denwaJson, mailJson, shitsumonJson, shogaiJson];
 const LIFE = [
   lunchJson,
   lunchAdvJson,
@@ -46,6 +48,7 @@ const LIFE = [
   konbiniJson,
   supermarketJson,
   kusuriJson,
+  byoinJson,
   yakushoJson,
   ginkoJson,
   gomiJson,
