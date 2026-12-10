@@ -59,43 +59,73 @@ rt {
   ruby-align: center;
 }
 
-/* どう森ふうの 明るくやさしい パステル背景（ステージ選択・設定・ストーリー・管理者・修了証） */
+/* 明るくやさしい パステル虹＆春空背景（ステージ選択・設定・ストーリー・管理者・修了証） */
 .bg-pastel-page {
-  background-color: #eaf7ef;
+  background-color: #e4f6ff;
   background-image:
-    radial-gradient(rgb(255 255 255 / 0.65) 2.2px, transparent 2.2px),
-    radial-gradient(circle at 18% 12%, #fff8eb 0%, #e5f7ec 48%, #d8f0fc 100%);
+    radial-gradient(rgb(255 255 255 / 0.72) 2.2px, transparent 2.2px),
+    radial-gradient(circle at 16% 12%, #fff8eb 0%, #e4f9ee 44%, #d3efff 100%);
   background-size:
     28px 28px,
     100% 100%;
 }
 
-/* どう森ふうの クリーム色の丸いカード（3D の上でも ページの上でも やさしく読みやすい） */
+/* クリーム色の丸いカード（3D の上でも ページの上でも やさしく読みやすい） */
 .glass {
-  background: linear-gradient(180deg, rgb(255 253 245 / 0.96), rgb(255 247 232 / 0.96));
+  background: linear-gradient(180deg, rgb(255 254 248 / 0.96), rgb(255 248 234 / 0.96));
   color: var(--color-ink);
   border: 2.5px solid #e6d4b3;
   box-shadow:
-    0 2px 0 rgb(255 255 255 / 0.85) inset,
-    0 12px 32px rgb(74 52 38 / 0.18),
+    0 2px 0 rgb(255 255 255 / 0.92) inset,
+    0 12px 30px rgb(74 52 38 / 0.16),
     0 3px 0 rgb(216 195 160 / 0.65);
 }
 
+/* パステル虹の やさしい 枠線つき カード（ステージ選択・モーダル・セリフなど） */
+.glass-rainbow {
+  background:
+    linear-gradient(180deg, rgb(255 254 249 / 0.97), rgb(255 248 236 / 0.97)) padding-box,
+    linear-gradient(135deg, #a4e8cf 0%, #9cd9ff 36%, #e7c2ff 70%, #ffc2dc 100%) border-box;
+  color: var(--color-ink);
+  border: 3px solid transparent;
+  box-shadow:
+    0 2px 0 rgb(255 255 255 / 0.95) inset,
+    0 14px 34px rgb(74 52 38 / 0.16),
+    0 3px 0 rgb(212 195 172 / 0.55);
+}
+
 .glass-light {
-  background: linear-gradient(180deg, rgb(255 254 248 / 0.98), rgb(255 249 237 / 0.98));
+  background: linear-gradient(180deg, rgb(255 254 250 / 0.98), rgb(255 249 239 / 0.98));
   color: var(--color-ink);
   border: 2.5px solid #e6d4b3;
   box-shadow:
-    0 2px 0 rgb(255 255 255 / 0.9) inset,
+    0 2px 0 rgb(255 255 255 / 0.95) inset,
     0 14px 36px rgb(74 52 38 / 0.2),
     0 3px 0 rgb(216 195 160 / 0.7);
 }
 
 /* クリームカードの中の やさしい区切り箱 */
 .cream-box {
-  background: #f8efdc;
+  background: linear-gradient(180deg, #faf2e2, #f5e9d3);
   border: 1.5px solid #e6d4b3;
   color: var(--color-ink);
+}
+
+/* やさしい スクロールバー（縦型ステージ一覧・横エリアタブ） */
+.pretty-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d6be9a transparent;
+}
+.pretty-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.pretty-scroll::-webkit-scrollbar-thumb {
+  background: #d6be9a;
+  border-radius: 9999px;
+}
+.pretty-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .btn {
@@ -103,8 +133,8 @@ rt {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 18px;
-  padding: 0.68rem 1.3rem;
+  border-radius: 20px;
+  padding: 0.65rem 1.25rem;
   font-weight: 800;
   transition:
     transform 0.08s ease,
@@ -123,42 +153,50 @@ rt {
 }
 /* ボタンは「濃い色の地に白い字」（tomy さん 2026-11-22「灰色に黒は読めない。水色に黒もきたない」） */
 .btn-primary {
-  background: linear-gradient(180deg, #32bd86, #1f9b6c);
+  background: linear-gradient(180deg, #37c78e, #1d9a6a);
   color: #ffffff;
-  border: 2px solid #18825a;
+  border: 2px solid #167e56;
   box-shadow:
-    0 4px 0 #136848,
-    0 6px 16px rgb(31 155 108 / 0.28);
+    inset 0 2px 0 rgb(255 255 255 / 0.34),
+    0 4px 0 #126646,
+    0 6px 16px rgb(29 154 106 / 0.3);
 }
 .btn-primary:hover:not(:disabled) {
   filter: brightness(1.06);
   box-shadow:
-    0 4px 0 #136848,
-    0 8px 20px rgb(31 155 108 / 0.38);
+    inset 0 2px 0 rgb(255 255 255 / 0.42),
+    0 4px 0 #126646,
+    0 8px 20px rgb(29 154 106 / 0.38);
 }
 /* クリームカードや 3D の上で映える、あたたかいココアブラウンのサブボタン（白文字） */
 .btn-sub,
 .btn-ghost {
-  background: linear-gradient(180deg, #6e5648, #584337);
+  background: linear-gradient(180deg, #745b4c, #574236);
   color: #ffffff;
-  border: 2px solid #48362c;
-  box-shadow: 0 3px 0 #3f2f26;
+  border: 2px solid #46342a;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.22),
+    0 3px 0 #3d2d24;
 }
 .btn-sub:hover:not(:disabled),
 .btn-ghost:hover:not(:disabled) {
-  background: linear-gradient(180deg, #7d6253, #664e40);
+  background: linear-gradient(180deg, #836757, #664e40);
 }
 .btn-ok {
-  background: linear-gradient(180deg, #3ac774, #229c56);
+  background: linear-gradient(180deg, #3ece7a, #219d56);
   color: #ffffff;
-  border: 2px solid #198246;
-  box-shadow: 0 4px 0 #146a39;
+  border: 2px solid #188245;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.32),
+    0 4px 0 #146a39;
 }
 .btn-sky {
-  background: linear-gradient(180deg, #2d9ae8, #1978c6);
+  background: linear-gradient(180deg, #3aa5f0, #1979c8);
   color: #ffffff;
-  border: 2px solid #1464a6;
-  box-shadow: 0 4px 0 #105187;
+  border: 2px solid #1463a5;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.34),
+    0 4px 0 #105187;
 }
 .btn-sky:hover:not(:disabled) {
   filter: brightness(1.06);

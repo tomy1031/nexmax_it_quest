@@ -57,17 +57,20 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
       }}
     >
       <div
-        className="glass-light pop text-ink flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
+        className="glass-rainbow pop text-ink flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[30px] p-4 sm:p-5"
         onClick={(e) => e.stopPropagation()}
         data-testid="word-card"
         data-word={word.id}
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex justify-end">
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-full bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-4 py-1 text-sm font-extrabold text-white shadow-xs">
+            <RubyText text={t("word.cardTitle")} />
+          </span>
           <button
             type="button"
-            className="btn btn-ghost px-3"
+            className="btn btn-ghost px-3 py-1.5"
             onClick={() => playActions.closeWord()}
             data-testid="word-card-close"
           >

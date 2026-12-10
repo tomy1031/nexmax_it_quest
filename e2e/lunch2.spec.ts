@@ -281,14 +281,15 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
   throw new Error("時間切れ");
 });
 
-/** 地図が 右の カード（行き先チケット）と 重ならない・左の 列とも 重ならない（1280×720）。 */
+/** ステージ一覧が 右の カード（行き先チケット）と 重ならない・左の 列とも 重ならない（1280×720）。 */
 async function checkNoOverlap(page: Page, card: string) {
   const map = await page.getByTestId("town-map").boundingBox();
   const c = await page.getByTestId(card).boundingBox();
   const whys = await page.getByTestId("select-whys").boundingBox();
   expect(map && c && whys).toBeTruthy();
-  expect(map!.y + map!.height).toBeLessThanOrEqual(c!.y + 1);
-  expect(whys!.x + whys!.width).toBeLessThanOrEqual(map!.x);
+  const separated = map!.x + map!.width <= c!.x + 1 || map!.y + map!.height <= c!.y + 1;
+  expect(separated).toBe(true);
+  expect(whys!.x + whys!.width).toBeLessThanOrEqual(map!.x + 1);
 }
 
 /**

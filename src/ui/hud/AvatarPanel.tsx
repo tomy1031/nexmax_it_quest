@@ -81,12 +81,22 @@ type SubTab =
   | "neckwear"
   | "accessory";
 
-type BackdropId = "sakura" | "mint" | "sunset" | "cyber";
+const BASE = import.meta.env.BASE_URL;
+
+type BackdropId = "rainbow" | "sakura" | "mint" | "sunset" | "cyber";
 
 const BACKDROPS: Record<
   BackdropId,
   { label: UiKey; css: string; dot: string; mat: string; ring: string; rim: string }
 > = {
+  rainbow: {
+    label: "avatar.bg.rainbow",
+    css: `url(${BASE}img/ui/pastel-sky.webp) center/cover no-repeat, radial-gradient(circle at 50% 24%, #e6f7ff 0%, #c4ebff 60%, #ffe6f2 100%)`,
+    dot: "linear-gradient(135deg,#ff9fc5,#ffe478,#7ddbb0,#6bc8ff)",
+    mat: "#fff4df",
+    ring: "#6fd4ff",
+    rim: "#e8f8ff",
+  },
   sakura: {
     label: "avatar.bg.sakura",
     css: "radial-gradient(circle at 50% 24%, #fff8fa 0%, #ffe1ee 46%, #d9eeff 100%)",
@@ -211,8 +221,6 @@ const FACE_MARKS: [FaceMark, UiKey][] = [
   ["star", "avatar.mark.star"],
   ["mole", "avatar.mark.mole"],
 ];
-
-const BASE = import.meta.env.BASE_URL;
 
 const HAIR_STYLES: [HairStyle, UiKey][] = [
   ["model", "avatar.hs.model"],
@@ -516,7 +524,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
   const [cat, setCat] = useState<Category>(mode === "suit" ? "outfit" : "presets");
   const [sub, setSub] = useState<SubTab>(mode === "suit" ? "outfit" : "presets");
   const [hairGroup, setHairGroup] = useState<HairGroup>("all");
-  const [backdrop, setBackdrop] = useState<BackdropId>("sakura");
+  const [backdrop, setBackdrop] = useState<BackdropId>("rainbow");
   const [pose, setPose] = useState<ChibiMotion>("idle");
   const [viewMode, setViewMode] = useState<"auto" | "face" | "full">("auto");
   const [yawTarget, setYawTarget] = useState<number>(0);
@@ -693,7 +701,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
 
   return (
     <div
-      className="glass pop text-ink flex max-h-[92vh] w-full max-w-6xl flex-col gap-3 overflow-hidden rounded-[28px] p-3.5 md:flex-row md:p-4"
+      className="glass-rainbow pop text-ink flex max-h-[92vh] w-full max-w-6xl flex-col gap-3 overflow-hidden rounded-[30px] p-3.5 md:flex-row md:p-4"
       data-testid="avatar-editor"
     >
       {/* 左: どう森ふう パステル着がえスタジオ */}

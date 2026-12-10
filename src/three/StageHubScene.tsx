@@ -7,11 +7,13 @@ import type { Expression } from "@/three/chibi";
 import type { Season } from "@/lib/season";
 import { HubTown } from "@/three/HubTown";
 import { NexmaxModel } from "@/three/Nexmax";
-import type { TownRow } from "@/three/town-layout";
+import type { AreaTheme, TownArea } from "@/three/town-layout";
+
+const BASE = import.meta.env.BASE_URL;
 
 /**
  * ステージ選択の背景になる「バーチャル大阪プラザ（VR出発広場）」。
- * ダイブで光のポータルを抜けた先に広がる、春空と桜とVRテレポートパッドの広場。
+ * 明るいパステル虹の空（nanobanana 生成）と桜・小川・曲がり道マップが広がり、
  * 自分のアバターとネクマックスが並んで出迎え、クリックやボタンホバーで元気に反応する。
  */
 export function StageHubScene<Id extends string | number>({
@@ -25,9 +27,10 @@ export function StageHubScene<Id extends string | number>({
   motion: ChibiMotion;
   expression: Expression;
   onAvatarClick: () => void;
-  /** うしろの 小さい 町（建物を 押すと ステージの カードが 開く。src/three/HubTown.tsx）。 */
+  /** うしろの 複数エリア 3D マップ（src/three/HubTown.tsx）。 */
   town?: {
-    rows: readonly TownRow<Id>[];
+    areas: readonly TownArea<Id>[];
+    activeArea: AreaTheme;
     selected: Id;
     onSelect: (id: Id) => void;
     night: boolean;
@@ -39,33 +42,35 @@ export function StageHubScene<Id extends string | number>({
 
   return (
     <Canvas
-      camera={{ position: [0.4, 2.75, 6.2], fov: 38, near: 0.1, far: 120 }}
+      camera={{ position: [0.55, 3.2, 6.75], fov: 39, near: 0.1, far: 120 }}
       dpr={low ? 1 : [1, 1.5]}
       gl={{ antialias: !low }}
     >
-      {/* 全部 クリアで 夜（07 の E1。アバターが 見える ように 明るさは 少しだけ 下げる） */}
-      <color attach="background" args={[night ? "#24305e" : "#bfe8ff"]} />
-      <fog attach="fog" args={[night ? "#2c3a6c" : "#d8f1ff", 16, 42]} />
-      <ambientLight intensity={night ? 0.7 : 1.05} color={night ? "#c9d4ff" : "#fffaf2"} />
+      {/* 全部 クリアで 夜（アバターと町が見える明るさは残す）。昼は明るいパステル空 */}
+      <color attach="background" args={[night ? "#24305e" : "#9edcff"]} />
+      <fog attach="fog" args={[night ? "#2c3a6c" : "#d8f2ff", 18, 48]} />
+      <ambientLight intensity={night ? 0.72 : 1.12} color={night ? "#cdd7ff" : "#fffcf5"} />
       <hemisphereLight
-        args={[night ? "#8fa2e0" : "#eef9ff", night ? "#3a4a6a" : "#d4ebd0", 0.72]}
+        args={[night ? "#8fa2e0" : "#eefaff", night ? "#3a4a6a" : "#ccf0c4", 0.78]}
       />
       <directionalLight
-        position={[5, 9, 6]}
-        intensity={night ? 0.5 : 0.95}
-        color={night ? "#dfe6ff" : "#fff7e6"}
+        position={[5, 10, 6]}
+        intensity={night ? 0.52 : 0.96}
+        color={night ? "#dfe6ff" : "#fff8ea"}
       />
 
       <HubCamera />
+      {night ? <NightSky /> : <RainbowSkyBackdrop />}
       <PlazaGround />
       <PortalArch />
       <SakuraTrees season={town?.season ?? "spring"} />
-      {night ? <NightSky /> : <PastelSkyline />}
+      {!night && <PastelSkyline />}
       {!night && <FloatingClouds />}
       {!low && <PlazaPetals />}
       {town && (
         <HubTown
-          rows={town.rows}
+          areas={town.areas}
+          activeArea={town.activeArea}
           selected={town.selected}
           onSelect={town.onSelect}
           night={night}
@@ -74,10 +79,10 @@ export function StageHubScene<Id extends string | number>({
         />
       )}
 
-      {/* プレイヤーのアバター（左側プラザのVRパッドの上） */}
+      {/* プレイヤーのアバター（中央手前プラザのVRパッドの上。左下の札と重ならない位置） */}
       <group
-        position={[-1.25, 0.04, 0.25]}
-        rotation={[0, 0.3, 0]}
+        position={[-1.45, 0.04, 0.85]}
+        rotation={[0, 0.25, 0]}
         onClick={(e) => {
           e.stopPropagation();
           onAvatarClick();
@@ -95,23 +100,39 @@ export function StageHubScene<Id extends string | number>({
       </group>
 
       {/* ネクマックス（アバターのとなりでふわふわ浮かぶ案内役） */}
-      <FloatingNexmax position={[-0.08, 0.45, -0.1]} />
+      <FloatingNexmax position={[-0.38, 0.45, 0.62]} />
     </Canvas>
   );
 }
 
 /**
- * カメラ（ゆっくり ゆれる）。うしろの 町の 2つの 通りが 重ならない くらいに 少しだけ 上から 見る
- * （見下ろしすぎない。アバターと ネクマックスは 前と 同じ あたりに 見える）。
+ * カメラ（ゆっくり ゆれる）。左〜中央の 曲がり道マップと 手前の アバター・ネクマックスを
+ * 見下ろしすぎず、右の 一覧・カードと 重ならない 構図で 映す。
  */
 function HubCamera() {
   useFrame((state) => {
     const t = state.clock.elapsedTime;
-    state.camera.position.x = 0.4 + Math.sin(t * 0.35) * 0.08;
-    state.camera.position.y = 2.75 + Math.sin(t * 0.5) * 0.04;
-    state.camera.lookAt(-0.4, 1.2, -1.5);
+    state.camera.position.x = 0.55 + Math.sin(t * 0.32) * 0.06;
+    state.camera.position.y = 3.2 + Math.sin(t * 0.46) * 0.035;
+    state.camera.lookAt(-0.75, 1.12, -2.5);
   });
   return null;
+}
+
+/** nanobanana で 作った パステル虹と ふわふわ雲の 空の 背景板（昼のみ）。 */
+function RainbowSkyBackdrop() {
+  const tex = useMemo(() => {
+    const t = new THREE.TextureLoader().load(`${BASE}img/ui/pastel-sky.webp`);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return (
+    <mesh position={[-2.2, 6.2, -24]} rotation={[0.04, 0.06, 0]} raycast={() => null}>
+      <planeGeometry args={[42, 23.6]} />
+      <meshBasicMaterial map={tex} toneMapped={false} fog={false} depthWrite={false} />
+    </mesh>
+  );
 }
 
 function FloatingNexmax({ position }: { position: [number, number, number] }) {
@@ -120,7 +141,7 @@ function FloatingNexmax({ position }: { position: [number, number, number] }) {
     if (!ref.current) return;
     const t = state.clock.elapsedTime;
     ref.current.position.y = position[1] + Math.sin(t * 2.1) * 0.09;
-    ref.current.rotation.y = -0.25 + Math.sin(t * 0.9) * 0.1;
+    ref.current.rotation.y = -0.22 + Math.sin(t * 0.9) * 0.1;
   });
   return (
     <group ref={ref} position={position} scale={0.78}>
@@ -141,49 +162,49 @@ function PlazaGround() {
 
   return (
     <group>
-      {/* 広いパステル芝生 */}
+      {/* 明るくやさしい パステル芝生 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]}>
-        <circleGeometry args={[34, 48]} />
-        <meshStandardMaterial color="#b9e6b4" roughness={0.95} />
+        <circleGeometry args={[38, 48]} />
+        <meshStandardMaterial color="#b4e8ac" roughness={0.95} />
       </mesh>
       {/* あたたかい石だたみ広場 */}
-      <mesh position={[-0.75, -0.01, -0.1]}>
-        <cylinderGeometry args={[3.9, 4.1, 0.08, 40]} />
-        <meshStandardMaterial color="#f6ead4" roughness={0.9} />
+      <mesh position={[-1.0, -0.01, 0.5]}>
+        <cylinderGeometry args={[3.4, 3.6, 0.08, 40]} />
+        <meshStandardMaterial color="#f7ebd6" roughness={0.9} />
       </mesh>
-      <mesh position={[-0.75, 0.005, -0.1]}>
-        <cylinderGeometry args={[3.2, 3.2, 0.06, 36]} />
-        <meshStandardMaterial color="#fff6e6" roughness={0.9} />
+      <mesh position={[-1.0, 0.006, 0.5]}>
+        <cylinderGeometry args={[2.7, 2.7, 0.06, 36]} />
+        <meshStandardMaterial color="#fff8ea" roughness={0.9} />
       </mesh>
       {/* 足もとの光る VR テレポートパッド */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-1.25, 0.045, 0.25]}>
-        <ringGeometry args={[0.56, 0.7, 36]} />
-        <meshBasicMaterial color="#58e0ff" toneMapped={false} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-1.45, 0.046, 0.85]}>
+        <ringGeometry args={[0.52, 0.66, 36]} />
+        <meshBasicMaterial color="#4ce0ff" toneMapped={false} />
       </mesh>
-      <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[-1.25, 0.046, 0.25]}>
-        <ringGeometry args={[0.8, 0.89, 36]} />
-        <meshBasicMaterial color="#9ef7c8" transparent opacity={0.75} toneMapped={false} />
+      <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[-1.45, 0.048, 0.85]}>
+        <ringGeometry args={[0.74, 0.83, 36]} />
+        <meshBasicMaterial color="#9ef7c8" transparent opacity={0.8} toneMapped={false} />
       </mesh>
       {/* ネクマックスの下の小さな光の輪 */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.08, 0.045, -0.1]}>
-        <ringGeometry args={[0.35, 0.46, 32]} />
-        <meshBasicMaterial color="#7aeaff" transparent opacity={0.8} toneMapped={false} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.38, 0.046, 0.62]}>
+        <ringGeometry args={[0.33, 0.44, 32]} />
+        <meshBasicMaterial color="#7aeaff" transparent opacity={0.82} toneMapped={false} />
       </mesh>
 
-      {/* 花壇の花たち */}
+      {/* 花壇の花たち（パステルピンク・イエロー・スカイ・ラベンダー） */}
       {[
-        [-3.4, 1.3, "#ffb3d1"],
-        [-3.1, 1.65, "#fff09c"],
-        [-3.6, 0.85, "#b3e6ff"],
-        [1.8, 1.6, "#ffb3d1"],
-        [2.2, 1.25, "#fff09c"],
-        [-2.7, -2.5, "#ffc2df"],
-        [0.9, -2.6, "#b7f09a"],
+        [-3.6, 1.5, "#ffb3d1"],
+        [-3.2, 1.85, "#fff09c"],
+        [-3.8, 0.95, "#b3e6ff"],
+        [1.1, 1.45, "#ffb3d1"],
+        [1.45, 1.05, "#e0c3ff"],
+        [-3.1, -1.7, "#ffc2df"],
+        [0.45, -1.6, "#fff09c"],
       ].map(([x, z, col], i) => (
         <group key={i} position={[x as number, 0.08, z as number]}>
           <mesh position={[0, 0, 0]}>
             <sphereGeometry args={[0.24, 10, 8]} />
-            <meshStandardMaterial color="#87cf7c" roughness={0.9} />
+            <meshStandardMaterial color="#83d178" roughness={0.9} />
           </mesh>
           <mesh position={[0.08, 0.17, 0.06]}>
             <sphereGeometry args={[0.09, 8, 8]} />
@@ -207,23 +228,19 @@ function PortalArch() {
   });
 
   return (
-    <group position={[-12.4, 1.59, -12.6]} rotation={[0, 0.55, 0]} scale={0.7}>
-      {/* 外側の光の輪 */}
+    <group position={[-9.2, 1.0, -11.5]} rotation={[0, 0.55, 0]} scale={0.72}>
       <mesh position={[0, 1.62, 0]}>
         <torusGeometry args={[1.76, 0.1, 14, 64]} />
         <meshBasicMaterial color="#5ad8ff" toneMapped={false} />
       </mesh>
-      {/* 内側のミントゴールドの光の輪 */}
       <mesh ref={inner} position={[0, 1.62, 0.04]}>
         <torusGeometry args={[1.52, 0.048, 10, 48]} />
         <meshBasicMaterial color="#e8ffaa" toneMapped={false} />
       </mesh>
-      {/* ポータル内の淡い光膜 */}
       <mesh position={[0, 1.62, -0.05]}>
         <circleGeometry args={[1.5, 40]} />
         <meshBasicMaterial color="#d8f7ff" transparent opacity={0.34} toneMapped={false} />
       </mesh>
-      {/* アーチの土台 */}
       <mesh position={[-1.68, 0.22, 0]}>
         <cylinderGeometry args={[0.24, 0.32, 0.44, 16]} />
         <meshStandardMaterial color="#f5e6cc" roughness={0.85} />
@@ -236,12 +253,9 @@ function PortalArch() {
   );
 }
 
-/**
- * どう森ふうの まるくてかわいい 木（広場の 両はし。うしろの 町を かくさない 所に 置く）。
- * 色は 季節（春 桜・夏 緑・秋 イチョウ・冬 雪の 白）。
- */
+/** 季節の まるくてかわいい 広場の 大きい 木。 */
 const PLAZA_TREE: Record<Season, [string, string, string]> = {
-  spring: ["#ffc2dc", "#ffb6d5", "#ffd9ea"],
+  spring: ["#ffc2dc", "#ffb2d4", "#ffdeed"],
   summer: ["#7fcf7a", "#6cc36f", "#96dc8a"],
   autumn: ["#f6c445", "#f0a93a", "#f8d572"],
   winter: ["#f4f7fb", "#e6edf5", "#ffffff"],
@@ -249,10 +263,10 @@ const PLAZA_TREE: Record<Season, [string, string, string]> = {
 
 function SakuraTrees({ season }: { season: Season }) {
   const spots: [number, number, number, number][] = [
-    [-8.4, 0, -2.6, 1.05],
-    [3.8, 0, -2.0, 0.95],
-    [5.6, 0, -6.4, 1.15],
-    [-11.6, 0, -7.4, 1.2],
+    [-8.8, 0, -1.6, 1.15],
+    [4.4, 0, -2.6, 1.05],
+    [5.8, 0, -7.2, 1.2],
+    [-11.2, 0.2, -7.8, 1.28],
   ];
   const [a, b, c] = PLAZA_TREE[season];
   return (
@@ -264,15 +278,15 @@ function SakuraTrees({ season }: { season: Season }) {
             <meshStandardMaterial color="#9c7258" roughness={0.95} />
           </mesh>
           <mesh position={[0, 2.25, 0]}>
-            <sphereGeometry args={[1.05, 14, 12]} />
+            <sphereGeometry args={[1.08, 14, 12]} />
             <meshStandardMaterial color={a} roughness={0.9} />
           </mesh>
-          <mesh position={[-0.65, 1.9, 0.25]}>
-            <sphereGeometry args={[0.68, 12, 10]} />
+          <mesh position={[-0.66, 1.9, 0.25]}>
+            <sphereGeometry args={[0.7, 12, 10]} />
             <meshStandardMaterial color={b} roughness={0.9} />
           </mesh>
-          <mesh position={[0.65, 1.95, -0.15]}>
-            <sphereGeometry args={[0.72, 12, 10]} />
+          <mesh position={[0.66, 1.95, -0.15]}>
+            <sphereGeometry args={[0.74, 12, 10]} />
             <meshStandardMaterial color={c} roughness={0.9} />
           </mesh>
         </group>
@@ -309,21 +323,21 @@ function NightSky() {
   );
 }
 
-/** 遠くに見える明るいパステルカラーの大阪の街並みシルエット。 */
+/** 遠くに見える明るいパステルカラーの大阪の街並みシルエット（虹をかくさない低めバランス）。 */
 function PastelSkyline() {
   const buildings: [number, number, number, number, string][] = [
-    [-9.5, -13, 2.4, 5.2, "#ffe4ec"],
-    [-6.6, -14, 2.8, 7.0, "#e2f2ff"],
-    [-3.2, -15, 2.5, 5.8, "#fff4d9"],
-    [0.5, -15.5, 3.0, 8.2, "#e4f5ea"],
-    [4.2, -14.5, 2.6, 6.4, "#efe4fa"],
-    [7.6, -13.5, 2.8, 5.5, "#ffe8d8"],
+    [-10.2, -15.5, 2.2, 3.8, "#ffe4ec"],
+    [-7.4, -16.5, 2.5, 4.9, "#d8efff"],
+    [-4.2, -17.0, 2.3, 4.1, "#fff4d9"],
+    [-0.8, -17.5, 2.6, 5.2, "#dff5e7"],
+    [2.8, -16.5, 2.4, 4.4, "#efe4fa"],
+    [6.2, -15.5, 2.5, 3.9, "#ffe8d8"],
   ];
   return (
     <group>
       {buildings.map(([x, z, w, h, col], i) => (
         <mesh key={i} position={[x, h / 2 - 0.1, z]}>
-          <boxGeometry args={[w, h, 2.0]} />
+          <boxGeometry args={[w, h, 1.8]} />
           <meshStandardMaterial color={col} roughness={0.95} />
         </mesh>
       ))}
@@ -337,24 +351,24 @@ function FloatingClouds() {
     if (ref.current) ref.current.position.x = Math.sin(state.clock.elapsedTime * 0.12) * 0.9;
   });
   const clouds: [number, number, number, number][] = [
-    [-5.5, 5.8, -11, 1.1],
-    [0.4, 6.4, -13, 1.25],
-    [5.8, 5.5, -10.5, 1.0],
+    [-6.2, 6.2, -13, 1.05],
+    [0.6, 6.8, -15, 1.2],
+    [6.0, 5.9, -12, 0.95],
   ];
   return (
     <group ref={ref}>
       {clouds.map(([x, y, z, s], i) => (
         <group key={i} position={[x, y, z]} scale={s}>
           <mesh position={[0, 0, 0]}>
-            <sphereGeometry args={[0.9, 12, 10]} />
+            <sphereGeometry args={[0.85, 12, 10]} />
             <meshBasicMaterial color="#ffffff" />
           </mesh>
-          <mesh position={[-0.75, -0.15, 0]}>
-            <sphereGeometry args={[0.62, 10, 8]} />
+          <mesh position={[-0.7, -0.14, 0]}>
+            <sphereGeometry args={[0.58, 10, 8]} />
             <meshBasicMaterial color="#ffffff" />
           </mesh>
-          <mesh position={[0.78, -0.12, 0]}>
-            <sphereGeometry args={[0.68, 10, 8]} />
+          <mesh position={[0.72, -0.12, 0]}>
+            <sphereGeometry args={[0.64, 10, 8]} />
             <meshBasicMaterial color="#ffffff" />
           </mesh>
         </group>
@@ -364,9 +378,9 @@ function FloatingClouds() {
 }
 
 const HUB_PETALS = Array.from({ length: 48 }, (_, i) => ({
-  x: ((i * 1.93) % 11) - 5.5,
-  y: ((i * 1.17) % 5) + 0.5,
-  z: ((i * 1.61) % 7) - 4.2,
+  x: ((i * 1.93) % 12) - 6.2,
+  y: ((i * 1.17) % 5.2) + 0.5,
+  z: ((i * 1.61) % 7.5) - 4.5,
   speed: 0.35 + (i % 5) * 0.08,
   sway: (i % 7) * 0.4,
 }));
@@ -394,7 +408,7 @@ function PlazaPetals() {
     const t = state.clock.elapsedTime;
     data.forEach((p, i) => {
       p.y -= p.speed * dt;
-      if (p.y < 0.05) p.y = 5.4;
+      if (p.y < 0.05) p.y = 5.6;
       dummy.position.set(p.x + Math.sin(t * 1.2 + p.sway) * 0.35, p.y, p.z);
       dummy.rotation.set(t + p.sway, t * 0.8 + p.sway, 0.4);
       dummy.scale.set(0.085, 0.055, 0.02);

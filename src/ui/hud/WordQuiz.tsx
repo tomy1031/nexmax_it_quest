@@ -256,24 +256,41 @@ function QuizRound({
       data-show={q.show}
       data-answer={q.id}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className={`rounded-full px-3 py-1 text-sm font-extrabold text-white shadow-xs ${weekly ? "bg-[#b06d12]" : "bg-[#1f9b6c]"}`}
-        >
-          {weekly && "🏆 "}
-          <RubyText text={t(daily ? "daily.title" : weekly ? "weekly.title" : "wquiz.title")} />
-        </span>
-        {streak >= 2 && (
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
           <span
-            className="pop rounded-full bg-[#b06d12] px-3 py-1 text-sm font-extrabold text-white"
-            data-testid="word-quiz-streak"
+            className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white shadow-xs ${weekly ? "bg-[linear-gradient(180deg,#d88a1e,#a8620c)]" : "bg-[linear-gradient(180deg,#30c286,#1c9565)]"}`}
           >
-            🔥 <RubyText text={t("quiz.streak", { n: streak })} />
+            {weekly && "🏆 "}
+            <RubyText text={t(daily ? "daily.title" : weekly ? "weekly.title" : "wquiz.title")} />
           </span>
-        )}
-        <span className="text-cocoa text-sm font-extrabold" data-testid="word-quiz-count">
-          {t("check.count", { n: index + 1, total })}
-        </span>
+          {streak >= 2 && (
+            <span
+              className="pop rounded-full bg-[linear-gradient(180deg,#e08b1a,#b0630c)] px-3 py-1 text-sm font-extrabold text-white shadow-xs"
+              data-testid="word-quiz-streak"
+            >
+              🔥 <RubyText text={t("quiz.streak", { n: streak })} />
+            </span>
+          )}
+          <span
+            className="text-ink rounded-full bg-[#f4e8d2] px-3 py-0.5 text-sm font-extrabold"
+            data-testid="word-quiz-count"
+          >
+            {t("check.count", { n: index + 1, total })}
+          </span>
+        </div>
+        {/* 進み具合の ミント・レインボーバー */}
+        <div
+          className="h-2.5 w-full overflow-hidden rounded-full border border-[#e3d1b2] bg-[#f7efe0]"
+          aria-hidden
+        >
+          <div
+            className="h-full rounded-full bg-[linear-gradient(90deg,#36c78d,#39a8f0,#c88cf5)] transition-all duration-300"
+            style={{
+              width: `${Math.round(((index + (answered ? 1 : 0)) / Math.max(1, total)) * 100)}%`,
+            }}
+          />
+        </div>
       </div>
 
       {q.type === "picture" || q.show === "picture" ? (

@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * ステージ選択の うしろの 3D の 町（07 の E2・G7・D5。docs/design/00_全体設計.md §2.1）。
- * 3D の 建物を 本当に クリックして、その ステージの カードが 開く ことを 確かめる（VR の 光線と 同じ Interactable）。
- * 建物の 画面の 位置は、開発用の 口 window.__town.spots() で 分かる。
+ * ステージ選択の 複数エリア 3D マップ（docs/design/10_ステージ選択と今後のステージ.md）。
+ * エリアを 切りかえ、3D の 曲がり道の 建物を 本当に クリックして カードが 開く ことを 確かめる。
  */
 type Spot = {
   id: string;
+  areaId: string;
   x: number;
   y: number;
   cleared: boolean;
@@ -14,8 +14,21 @@ type Spot = {
   words: { found: number; total: number } | null;
 };
 
+type AllSpot = {
+  id: string;
+  areaId: string;
+  cleared: boolean;
+  locked: boolean;
+  words: { found: number; total: number } | null;
+};
+
 const spots = (page: Page) =>
   page.evaluate(() => (window as unknown as { __town: { spots: () => Spot[] } }).__town.spots());
+
+const allSpots = (page: Page) =>
+  page.evaluate(() =>
+    (window as unknown as { __town: { allSpots: () => AllSpot[] } }).__town.allSpots(),
+  );
 
 async function setup(page: Page, quality: "normal" | "low") {
   await page.goto("/");
@@ -67,14 +80,17 @@ async function setup(page: Page, quality: "normal" | "low") {
 /** 建物を 3D の 画素で クリックする（HTML が 上に 重なって いない ことも 確かめる）。 */
 async function clickBuilding(page: Page, id: string) {
   for (let i = 0; i < 20; i += 1) {
-    const s = (await spots(page)).find((p) => p.id === id)!;
+    const s = (await spots(page)).find((p) => p.id === id);
+    if (!s) {
+      await page.waitForTimeout(200);
+      continue;
+    }
     const onCanvas = await page.evaluate(
       ([x, y]) => document.elementFromPoint(x!, y!)?.tagName === "CANVAS",
       [s.x, s.y],
     );
     expect(onCanvas).toBe(true);
     await page.mouse.click(s.x, s.y);
-    // 重い 機械では 1回目の クリックが 描く 前に 来る ことが ある。毎回 確かめる
     if ((await page.getByTestId(`stage-tab-${id}`).getAttribute("aria-selected")) === "true")
       return;
     await page.waitForTimeout(300);
@@ -82,77 +98,84 @@ async function clickBuilding(page: Page, id: string) {
   throw new Error(`建物 ${id} を 押せなかった`);
 }
 
-test("3D の 町の 建物を 押すと、その ステージの カードが 開く（店の ことばの 数も 出る）", async ({
+test("複数エリアの 3D マップで 建物を 押すと カードが 開き、エリア切り替えも 動く", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "normal");
 
-  // 仕事の 10けんと 生活の 8けんが 町に ある。全部 画面の 中（右の カードより 左）に 見える
-  const all = await spots(page);
-  expect(all.map((s) => s.id)).toEqual([
-    "1",
-    "2",
-    "nippo",
-    "review",
-    "denwa",
-    "shitsumon",
-    "3",
-    "shogai",
-    "kaerimichi",
-    "ame",
-    "life",
-    "nomikai",
-    "life2",
-    "konbini",
-    "supermarket",
-    "kusuri",
-    "yakusho",
-    "ginko",
-  ]);
-  const card = await page.getByTestId("stage-card-1").boundingBox();
-  for (const s of all) {
-    expect(s.x).toBeGreaterThan(0);
-    expect(s.x).toBeLessThan(card!.x);
-    expect(s.y).toBeGreaterThan(80);
-  }
+  // 全 18 ステージが 4 エリアに 整理されている
+  const all = await allSpots(page);
+  expect(all).toHaveLength(18);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
-  // D5: 店ごとの ことばの 数（ランチの 店で 2つ 見つけた）。会社や 駅には 出ない
   expect(all.find((s) => s.id === "life")!.words!.found).toBe(2);
   expect(all.find((s) => s.id === "life")!.words!.total).toBeGreaterThan(2);
   expect(all.find((s) => s.id === "1")!.words).toBeNull();
 
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: "e2e-screens/town3d-day.png" });
+  // 初期表示は エリア1（4けん）。右の ステージ一覧より 左の 3D 領域に 見やすく 並ぶ
+  const area1 = await spots(page);
+  expect(area1.map((s) => s.id)).toEqual(["1", "life", "nomikai", "kaerimichi"]);
+  const listBox = await page.getByTestId("town-map").boundingBox();
+  for (const s of area1) {
+    expect(s.x).toBeGreaterThan(0);
+    expect(s.x).toBeLessThan(listBox!.x);
+    expect(s.y).toBeGreaterThan(110);
+  }
 
-  // ランチの 建物を 3D で 押す → ランチの カード（ことばの 数つき）
+  // 進み具合バーが 表示される
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 18");
+
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: "e2e-screens/town3d-area1.png" });
+
+  // エリア1 の ランチ建物を 3D クリック → ランチの カード（ことば数つき）
   await clickBuilding(page, "life");
   await expect(page.getByTestId("stage-card-life")).toBeVisible();
   await expect(page.getByTestId("shop-words-lunch")).toHaveAttribute("data-found", "2");
   await expect(page.getByTestId("shop-words-lunch")).toContainText("2 /");
-  // まだ 開いて いない 建物も 押せる（カードに「まだ」の 説明が 出る）
-  await clickBuilding(page, "konbini");
-  await expect(page.getByTestId("stage-card-konbini")).toBeVisible();
-  // ステージ2（会社の ビル）
+
+  // エリア2（IT の 仕事）に 切り替え → 5けんが 3D に 出る → ステージ2 を クリック
+  await page.getByTestId("area-tab-work").click();
+  await expect
+    .poll(async () => (await spots(page)).map((s) => s.id))
+    .toEqual(["2", "nippo", "review", "shitsumon", "denwa"]);
   await clickBuilding(page, "2");
   await expect(page.getByTestId("stage-card-2")).toBeVisible();
-  // 一覧の 札を 押しても 同じ 動き
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "e2e-screens/town3d-area2.png" });
+
+  // エリア4（日本の 生活）に 切り替え → 6けんが 3D に 出る → ロック中の コンビニも 押せる
+  await page.getByTestId("area-tab-life").click();
+  await expect
+    .poll(async () => (await spots(page)).map((s) => s.id))
+    .toEqual(["life2", "konbini", "supermarket", "kusuri", "yakusho", "ginko"]);
+  await clickBuilding(page, "konbini");
+  await expect(page.getByTestId("stage-card-konbini")).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
+
+  // 右の 縦型一覧から ランチを 押すと、エリア1 に 自動で 戻って ランチの カードが 開く
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("stage-card-life")).toBeVisible();
-  // カードと 一覧と 3D の 町が 重ならない（一覧は カードの 上・3D の 建物は カードの 左）
+  await expect
+    .poll(async () => (await spots(page)).map((s) => s.id))
+    .toEqual(["1", "life", "nomikai", "kaerimichi"]);
+
+  // 縦型一覧・カード・左下の 札が 重ならない
   const map = await page.getByTestId("town-map").boundingBox();
   const lifeCard = await page.getByTestId("stage-card-life").boundingBox();
-  expect(map!.y + map!.height).toBeLessThanOrEqual(lifeCard!.y + 1);
-  await page.waitForTimeout(800);
-  await page.screenshot({ path: "e2e-screens/town3d-click-life.png" });
+  const whys = await page.getByTestId("select-whys").boundingBox();
+  expect(map!.x + map!.width).toBeLessThanOrEqual(lifeCard!.x + 1);
+  expect(whys!.x + whys!.width).toBeLessThanOrEqual(map!.x + 1);
 
-  // 画質 low でも 町が 出て、押せる
+  // 画質 low でも 3D マップが 出て、押せる
   await setup(page, "low");
+  await page.getByTestId("area-tab-life").click();
   await clickBuilding(page, "life2");
   await expect(page.getByTestId("stage-card-life2")).toBeVisible();
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(600);
   await page.screenshot({ path: "e2e-screens/town3d-low.png" });
 
   expect(errors).toEqual([]);

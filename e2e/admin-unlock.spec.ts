@@ -7,7 +7,9 @@ import { expect, test, type Page } from "@playwright/test";
 type Spot = { id: string; locked: boolean };
 
 const spots = (page: Page) =>
-  page.evaluate(() => (window as unknown as { __town: { spots: () => Spot[] } }).__town.spots());
+  page.evaluate(() =>
+    (window as unknown as { __town: { allSpots: () => Spot[] } }).__town.allSpots(),
+  );
 
 async function open(page: Page, admin: boolean) {
   await page.addInitScript((admin) => {

@@ -1456,6 +1456,21 @@
     "food.noticeOsusume": "今日の おすすめ",
     "food.noticeWater": "お水は 無料です",
     "food.noticeHigawari": "日替わり ランチ",
-    "food.noticeOpen": "営業中"
+    "food.noticeOpen": "営業中",
+    "select.area1": "エリア1",
+    "select.area1Sub": "入社と はじめての 1日",
+    "select.area2": "エリア2",
+    "select.area2Sub": "ITの 仕事に なれよう",
+    "select.area3": "エリア3",
+    "select.area3Sub": "チームで プロジェクト",
+    "select.area4": "エリア4",
+    "select.area4Sub": "日本の 生活",
+    "select.progress": "進み具合",
+    "select.progressCount": "%done% / %total% ステージ クリア",
+    "select.stageList": "ステージ 一覧",
+    "select.stageListSub": "順番",
+    "select.areaNav": "エリアを 選ぶ",
+    "avatar.bg.rainbow": "虹色",
+    "word.cardTitle": "ことば カード"
   }
 }
