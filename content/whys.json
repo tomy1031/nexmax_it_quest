@@ -306,6 +306,33 @@
       "en": "It tells the reviewer that you finished and want them to look again. If you do not write it, they may not notice your fix. 'Go-kakunin' is the polite form of 'kakunin' (check).",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "fukuro-mieru",
+      "title": "なぜ 中が 見える 袋ですか？",
+      "text": "中が 見えないと、分別が 正しいか 分からない からです。",
+      "more": "大阪市は、透明か 半透明の 袋で 出します。",
+      "en": "Cities ask for transparent or semi-transparent bags so that the collectors can see whether the garbage is sorted correctly. Nagoya even stopped accepting semi-transparent bags for recyclables in 2024, because it could not see what was inside.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "cap",
+      "title": "なぜ キャップを 外しますか？",
+      "text": "キャップや ラベルは、ボトルと ちがう 物で できて いる からです。",
+      "more": "リサイクルの ために、同じ 物ごとに 分けます。",
+      "en": "The cap and the label are made of a different plastic from the PET bottle itself. To recycle them, each material must be collected separately. In Osaka City, caps and labels go to plastics, and the bottle goes with cans and glass bottles.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "asa",
+      "title": "なぜ 朝に 出しますか？",
+      "text": "夜から 出すと、カラスなどが ごみを あらす からです。",
+      "more": "大阪市は、ごみを 集める 時間の すぐ 前に 出す ように 言って います。",
+      "en": "If you put garbage out the night before, crows and other animals tear the bags and scatter the garbage on the street. Osaka City asks people to put garbage out just before their area's collection time, and lends crow nets for collection points.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

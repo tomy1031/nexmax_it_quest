@@ -48,6 +48,8 @@ export const speakerId = z.enum([
   "pharmacist",
   /** 区役所の 窓口の 人（名前の 無い 人。区役所の ステージ）。 */
   "clerk",
+  /** マンションの 管理人さん（名前の 無い 人。ごみの ステージ）。 */
+  "kanrinin",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -76,6 +78,8 @@ export const sceneId = z.enum([
   "kuyakusho",
   /** 銀行（休みの日: 口座を 作る。docs/design/08_ランチと飲み会.md §5-3）。 */
   "ginko",
+  /** マンションの ごみ置き場（ごみの 日と 分別。docs/design/08_ランチと飲み会.md §5-4）。 */
+  "gomi",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -1194,6 +1198,13 @@ export const talk = z.object({
   steps: z.array(talkStep).min(1),
   /** true なら、Gemini の キーが 無い ときは 出さずに 先へ 進む（書く 形だけで 進める 練習。朝礼の 報告）。 */
   optional: z.boolean().optional(),
+  /**
+   * optional の 会話で、キーが 無い ときに 代わりに 出す「書いて 伝える」形（選択式に しない。必ず守るルール3）。
+   * 学生が 自分で 文を 書き、check の ことばの 組が need こ 入って いれば 伝わる（docs/design/08_ランチと飲み会.md §5-4）。
+   */
+  write: talkAsk
+    .extend({ check: z.array(checkGroup).min(1), need: z.number().int().min(1) })
+    .optional(),
   /** さいごに 相手が 言う 文。 */
   closing: learnerText.optional(),
   /** 見本なしの 会話（上級）。あれば、会話の はじめに「見本なしで 話す」ボタンが 出る。 */
@@ -1572,3 +1583,176 @@ export const questFile = z
     });
   });
 export type Quest = z.infer<typeof questFile>;
+
+/* ------------------------------------------------------------------ *
+ * ネクストメイクライブラリ（docs/design/11_ネクストメイクライブラリ.md）。
+ * academy から scripts/sync_academy.mjs で 写した まんがと 読みもの。形は 写す ときに 画面に 要る ものだけに しぼる。
+ * 読み方は academy の 形（教材ごとの furigana）の まま 持つ（かたかなの 読みも ある ので、ここでは 字の 種類を 見ない）。
+ * ------------------------------------------------------------------ */
+const libraryReading = z.tuple([z.string().min(1), z.string().min(1)]);
+const libraryImage = z.object({ src: z.string().min(1) });
+const libraryVocab = z.object({
+  term: z.string().min(1),
+  reading: z.string().min(1),
+  meaning: z.string().min(1),
+  en: z.string().optional(),
+});
+
+export const libraryMangaFile = z.object({
+  kind: z.literal("manga"),
+  id: z.string().regex(/^[a-z0-9_-]+$/),
+  format: z.enum(["yonkoma", "story"]),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  speechInImage: z.boolean(),
+  characters: z.array(
+    z.object({ id: z.string().min(1), name: z.string().min(1), role: z.string() }),
+  ),
+  furigana: z.array(libraryReading),
+  vocab: z.array(libraryVocab),
+  pages: z
+    .array(
+      z.object({
+        title: z.string().optional(),
+        note: z.string().optional(),
+        panels: z
+          .array(
+            z.object({
+              size: z.enum(["normal", "wide", "tall", "page"]),
+              image: z.string().min(1).optional(),
+              caption: z.string().optional(),
+              lines: z.array(z.object({ speaker: z.string().min(1), text: z.string().min(1) })),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .min(1),
+});
+export type LibraryManga = z.infer<typeof libraryMangaFile>;
+
+const libraryCard = z.object({
+  icon: z.string().optional(),
+  label: z.string().optional(),
+  title: z.string().min(1),
+  text: z.string().optional(),
+  items: z.array(z.string()).optional(),
+  image: libraryImage.optional(),
+});
+
+export const libraryBlock = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("heading"),
+    level: z.union([z.literal(2), z.literal(3)]),
+    text: z.string(),
+  }),
+  z.object({ kind: z.literal("paragraph"), text: z.string() }),
+  z.object({
+    kind: z.literal("image"),
+    src: z.string().min(1),
+    caption: z.string().optional(),
+    size: z.enum(["normal", "wide"]).optional(),
+  }),
+  z.object({ kind: z.literal("callout"), tone: z.enum(["point", "care"]), text: z.string() }),
+  z.object({ kind: z.literal("list"), items: z.array(z.string()).min(1) }),
+  z.object({
+    kind: z.literal("steps"),
+    items: z.array(z.string()).min(1),
+    images: z.array(libraryImage.nullable()).optional(),
+  }),
+  z.object({ kind: z.literal("vocab"), items: z.array(libraryVocab).min(1) }),
+  z.object({
+    kind: z.literal("link"),
+    to: z.string().regex(/^(manga|article)\/[a-z0-9_-]+$/),
+    label: z.string(),
+  }),
+  z.object({
+    kind: z.literal("extlink"),
+    url: z.string().url(),
+    label: z.string(),
+    note: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal("characters"),
+    items: z
+      .array(
+        z.object({
+          name: z.string(),
+          role: z.string(),
+          note: z.string(),
+          image: z.string().optional(),
+        }),
+      )
+      .min(1),
+  }),
+  z.object({
+    kind: z.literal("hero"),
+    eyebrow: z.string().optional(),
+    title: z.string(),
+    lead: z.string().optional(),
+    note: z.string().optional(),
+    image: libraryImage.optional(),
+  }),
+  z.object({
+    kind: z.literal("cards"),
+    tone: z.enum(["plain", "dark", "step"]).default("plain"),
+    columns: z.number().int().min(2).max(5).optional(),
+    reveal: z.boolean().optional(),
+    items: z.array(libraryCard).min(1),
+  }),
+  z.object({
+    kind: z.literal("missions"),
+    items: z
+      .array(
+        z.object({
+          badge: z.string().optional(),
+          title: z.string(),
+          where: z.string().optional(),
+          points: z.array(z.string()).min(1),
+          hint: z.string().optional(),
+          note: z.string().optional(),
+          focus: z.boolean().optional(),
+          image: libraryImage.optional(),
+        }),
+      )
+      .min(1),
+  }),
+  z.object({
+    kind: z.literal("compare"),
+    before: z.object({ title: z.string(), lines: z.array(z.string()).min(1) }),
+    after: z.object({ title: z.string(), lines: z.array(z.string()).min(1) }),
+  }),
+  z.object({
+    kind: z.literal("banner"),
+    tone: z.enum(["goal", "message", "quote"]).default("message"),
+    icon: z.string().optional(),
+    title: z.string().optional(),
+    text: z.string(),
+    badges: z.array(z.string()).optional(),
+  }),
+]);
+export type LibraryBlock = z.infer<typeof libraryBlock>;
+
+export const libraryArticleFile = z.object({
+  kind: z.literal("article"),
+  id: z.string().regex(/^[a-z0-9_-]+$/),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  furigana: z.array(libraryReading),
+  blocks: z.array(libraryBlock).min(1),
+});
+export type LibraryArticle = z.infer<typeof libraryArticleFile>;
+
+const libraryShelfItem = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  cover: z.string().nullable(),
+  furigana: z.array(libraryReading),
+});
+export const libraryIndexFile = z.object({
+  $comment: z.string().optional(),
+  manga: z.array(libraryShelfItem.extend({ panels: z.number().int().min(1) })),
+  articles: z.array(libraryShelfItem),
+});
+export type LibraryIndex = z.infer<typeof libraryIndexFile>;

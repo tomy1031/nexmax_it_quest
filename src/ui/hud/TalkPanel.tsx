@@ -15,6 +15,7 @@ import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
 import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
 import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
+import { TalkWrite } from "@/ui/hud/TalkWrite";
 
 const TALKS = (talksJson as unknown as { talks: Talk[] }).talks;
 const BASE = import.meta.env.BASE_URL;
@@ -465,15 +466,18 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     [],
   );
 
-  // キーが 無い ときは 出さない 会話（optional）は、すぐ 先へ 進む（書く 形だけで 進める）
+  // キーが 無い ときは 出さない 会話（optional）は、すぐ 先へ 進む（書く 形だけで 進める）。
+  // 「書いて 伝える」形（write）が ある 会話は、代わりに それを 出す（選択式に しない。必ず守るルール3）
   const skip = Boolean(talk?.optional) && !liveAvailable(useSettings.getState().geminiKey);
+  const writeInstead = skip && Boolean(talk?.write);
   const skipped = useRef(false);
   useEffect(() => {
-    if (!skip || skipped.current) return;
+    if (!skip || writeInstead || skipped.current) return;
     skipped.current = true;
     onDone();
-  }, [skip, onDone]);
+  }, [skip, writeInstead, onDone]);
 
+  if (talk && writeInstead) return <TalkWrite talk={talk} onDone={onDone} />;
   if (!talk || skip) return null;
   const step: TalkStep | undefined = talk.steps[stepIndex];
   const own = writtenLine(step);

@@ -1,0 +1,715 @@
+{
+  "kind": "manga",
+  "id": "kuuki_manga",
+  "format": "story",
+  "title": "まんが：空気を 読むって なに？",
+  "description": "日本の 会社で よく 聞く「空気を 読む」。どういう ことでしょうか。4つの クイズで 考えます。",
+  "speechInImage": true,
+  "characters": [
+    {
+      "id": "hendy",
+      "name": "ヘンディ",
+      "role": "先輩エンジニア"
+    },
+    {
+      "id": "anata",
+      "name": "あなた",
+      "role": "新人エンジニア（あなた）"
+    },
+    {
+      "id": "couple",
+      "name": "カップル",
+      "role": "電車に 乗って きた 二人"
+    },
+    {
+      "id": "senpai",
+      "name": "先輩",
+      "role": "同じ 会社の 先輩"
+    },
+    {
+      "id": "bucho",
+      "name": "部長",
+      "role": "同じ 会社の 部長"
+    },
+    {
+      "id": "obaasan",
+      "name": "年配の 女性",
+      "role": "電車の 中の 人"
+    }
+  ],
+  "furigana": [
+    ["空気", "くうき"],
+    ["席", "せき"],
+    ["空いて", "あいて"],
+    ["ずれる", "ずれる"],
+    ["カップル", "かっぷる"],
+    ["車両", "しゃりょう"],
+    ["やりすぎ", "やりすぎ"],
+    ["飲み会", "のみかい"],
+    ["グラス", "ぐらす"],
+    ["注ぐ", "つぐ"],
+    ["お注ぎしましょうか", "おつぎしましょうか"],
+    ["ビール", "びーる"],
+    ["ウーロン茶", "うーろんちゃ"],
+    ["からあげ", "からあげ"],
+    ["遠慮", "えんりょ"],
+    ["年配", "ねんぱい"],
+    ["優先席", "ゆうせんせき"],
+    ["ゆずる", "ゆずる"],
+    ["年寄り", "としより"],
+    ["ようす", "ようす"],
+    ["疲れて", "つかれて"],
+    ["気づく", "きづく"],
+    ["動く", "うごく"],
+    ["はっきり", "はっきり"],
+    ["捨てる", "すてる"],
+    ["全然", "ぜんぜん"],
+    ["クイズ", "くいず"],
+    ["ゲーム", "げーむ"],
+    ["赤い", "あかい"],
+    ["役に", "やくに"],
+    ["意見", "いけん"],
+    ["先輩", "せんぱい"],
+    ["読", "よ"],
+    ["気", "き"],
+    ["場", "ば"],
+    ["真ん中", "まんなか"],
+    ["中", "なか"],
+    ["空い", "あい"],
+    ["右", "みぎ"],
+    ["電車", "でんしゃ"],
+    ["乗", "の"],
+    ["二人", "ふたり"],
+    ["人", "ひと"],
+    ["食", "た"],
+    ["日", "ひ"],
+    ["仕事", "しごと"],
+    ["飲", "の"],
+    ["会です", "かいです"],
+    ["金曜日", "きんようび"],
+    ["水", "みず"],
+    ["入れ", "いれ"],
+    ["注", "つ"],
+    ["茶", "ちゃ"],
+    ["言", "い"],
+    ["言い方", "いいかた"],
+    ["作る", "つくる"],
+    ["酒", "さけ"],
+    ["色", "いろ"],
+    ["茶色", "ちゃいろ"],
+    ["残", "のこ"],
+    ["思", "おも"],
+    ["年を", "としを"],
+    ["弱", "よわ"],
+    ["自分", "じぶん"],
+    ["聞", "き"],
+    ["失礼", "しつれい"],
+    ["見", "み"],
+    ["分か", "わか"],
+    ["場所", "ばしょ"],
+    ["今", "いま"],
+    ["感じ", "かんじ"],
+    ["動", "うご"],
+    ["疲", "つか"],
+    ["力", "ちから"],
+    ["困", "こま"],
+    ["前", "まえ"],
+    ["何", "なに"],
+    ["体", "からだ"],
+    ["捨", "す"],
+    ["意味", "いみ"],
+    ["考", "かんが"],
+    ["出し", "だし"],
+    ["赤", "あか"],
+    ["着ます", "きます"],
+    ["役", "やく"],
+    ["立", "た"],
+    ["本", "ほん"],
+    ["空に", "からに"],
+    ["字", "じ"],
+    ["書", "か"],
+    ["日本", "にほん"],
+    ["左", "ひだり"],
+    ["行", "い"],
+    ["少し", "すこし"],
+    ["次", "つぎ"],
+    ["取", "と"],
+    ["最後", "さいご"],
+    ["女性", "じょせい"],
+    ["若い", "わかい"],
+    ["服", "ふく"],
+    ["着て", "きて"],
+    ["決まった", "きまった"],
+    ["助か", "たすか"],
+    ["元気", "げんき"],
+    ["声", "こえ"],
+    ["話", "はなし"],
+    ["来", "き"],
+    ["会社", "かいしゃ"],
+    ["多", "おお"],
+    ["部長", "ぶちょう"],
+    ["同じ", "おなじ"],
+    ["新人", "しんじん"],
+    ["車", "くるま"],
+    ["先", "さき"],
+    ["入っ", "はいっ"],
+    ["教", "おし"]
+  ],
+  "vocab": [
+    {
+      "term": "空気",
+      "reading": "くうき",
+      "meaning": "その 場の ようすや、みんなの 気もちです。",
+      "en": "Air / The mood of a place"
+    },
+    {
+      "term": "席",
+      "reading": "せき",
+      "meaning": "すわる ところです。",
+      "en": "Seat"
+    },
+    {
+      "term": "空いて",
+      "reading": "あいて",
+      "meaning": "だれも つかって いない ようすです。",
+      "en": "Empty / Free (seat)"
+    },
+    {
+      "term": "ずれる",
+      "reading": "ずれる",
+      "meaning": "すこし よこへ うごく ことです。",
+      "en": "To move over (a little)"
+    },
+    {
+      "term": "カップル",
+      "reading": "かっぷる",
+      "meaning": "つきあって いる 二人です。",
+      "en": "Couple"
+    },
+    {
+      "term": "車両",
+      "reading": "しゃりょう",
+      "meaning": "車や トラックなど、はしる ものです。",
+      "en": "Vehicle"
+    },
+    {
+      "term": "やりすぎ",
+      "reading": "やりすぎ",
+      "meaning": "ひつようより たくさん する ことです。",
+      "en": "Overdoing it"
+    },
+    {
+      "term": "飲み会",
+      "reading": "のみかい",
+      "meaning": "仕事の あとに、みんなで 食べたり 飲んだり する 会です。",
+      "en": "Drinking party (after work)"
+    },
+    {
+      "term": "グラス",
+      "reading": "ぐらす",
+      "meaning": "飲みものを 入れる コップです。",
+      "en": "Glass"
+    },
+    {
+      "term": "注ぐ",
+      "reading": "つぐ",
+      "meaning": "グラスに 飲みものを 入れる ことです。",
+      "en": "To pour (a drink)"
+    },
+    {
+      "term": "お注ぎしましょうか",
+      "reading": "おつぎしましょうか",
+      "meaning": "「飲みものを 注ぎましょうか」の ていねいな 言い方です。",
+      "en": "Shall I pour for you?"
+    },
+    {
+      "term": "ビール",
+      "reading": "びーる",
+      "meaning": "むぎから 作る、お酒の 飲みものです。",
+      "en": "Beer"
+    },
+    {
+      "term": "ウーロン茶",
+      "reading": "うーろんちゃ",
+      "meaning": "茶色の お茶です。お酒では ありません。",
+      "en": "Oolong tea"
+    },
+    {
+      "term": "からあげ",
+      "reading": "からあげ",
+      "meaning": "とりにくを あぶらで あげた 食べものです。",
+      "en": "Fried chicken (karaage)"
+    },
+    {
+      "term": "遠慮",
+      "reading": "えんりょ",
+      "meaning": "ほかの 人の ことを 思って、したい ことを しない ことです。",
+      "en": "Holding back (out of consideration)"
+    },
+    {
+      "term": "年配",
+      "reading": "ねんぱい",
+      "meaning": "年を とって いる ことです。",
+      "en": "Elderly / Older"
+    },
+    {
+      "term": "優先席",
+      "reading": "ゆうせんせき",
+      "meaning": "お年寄りや からだの 弱い 人の ための 席です。シルバーシートとも 言います。",
+      "en": "Priority seat"
+    },
+    {
+      "term": "ゆずる",
+      "reading": "ゆずる",
+      "meaning": "自分の 席などを、ほかの 人に つかって もらう ことです。",
+      "en": "To give up (your seat) for someone"
+    },
+    {
+      "term": "年寄り",
+      "reading": "としより",
+      "meaning": "年を とった 人です。言い方に よっては 失礼に 聞こえます。",
+      "en": "Old person (can sound rude)"
+    },
+    {
+      "term": "ようす",
+      "reading": "ようす",
+      "meaning": "見て 分かる、人や 場所の 今の 感じです。",
+      "en": "How someone or something looks / Condition"
+    },
+    {
+      "term": "疲れて",
+      "reading": "つかれて",
+      "meaning": "たくさん 動いて、力が なく なった ようすです。",
+      "en": "Tired"
+    },
+    {
+      "term": "気づく",
+      "reading": "きづく",
+      "meaning": "見たり 聞いたり して、分かる ことです。",
+      "en": "To notice"
+    },
+    {
+      "term": "動く",
+      "reading": "うごく",
+      "meaning": "体を うごかして、何かを する ことです。",
+      "en": "To move / To take action"
+    },
+    {
+      "term": "はっきり",
+      "reading": "はっきり",
+      "meaning": "よく 分かる ように、ということです。",
+      "en": "Clearly"
+    },
+    {
+      "term": "捨てる",
+      "reading": "すてる",
+      "meaning": "いらない ものを なくす ことです。",
+      "en": "To throw away / To give up"
+    },
+    {
+      "term": "全然",
+      "reading": "ぜんぜん",
+      "meaning": "すこしも、と いう 意味です。あとに「ない」が つきます。",
+      "en": "(Not) at all"
+    },
+    {
+      "term": "クイズ",
+      "reading": "くいず",
+      "meaning": "こたえを 考える もんだいです。",
+      "en": "Quiz"
+    },
+    {
+      "term": "ゲーム",
+      "reading": "げーむ",
+      "meaning": "あそびです。",
+      "en": "Game"
+    },
+    {
+      "term": "赤い",
+      "reading": "あかい",
+      "meaning": "りんごのような 色です。",
+      "en": "Red"
+    },
+    {
+      "term": "役に",
+      "reading": "やくに",
+      "meaning": "「役に 立つ」は、つかえて たすかる と いう 意味です。",
+      "en": "Useful / Helpful"
+    },
+    {
+      "term": "意見",
+      "reading": "いけん",
+      "meaning": "「そう 思う」と じぶんが かんがえた こと",
+      "en": "opinion"
+    },
+    {
+      "term": "先輩",
+      "reading": "せんぱい",
+      "meaning": "自分より先に会社に入った人です。仕事を教えてくれます。",
+      "en": "Senior colleague"
+    }
+  ],
+  "pages": [
+    {
+      "title": "「空気を 読む」って なに？",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p01.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "「空気を 読む」って 聞いた ことが ありますか？"
+            },
+            {
+              "speaker": "hendy",
+              "text": "空気は 見えません。字も 書いて ありません。"
+            },
+            {
+              "speaker": "hendy",
+              "text": "でも 日本では、空気を「読み」ます。クイズで 見て みましょう！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "クイズ①　電車で",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p02.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "電車の 中。あなたは すわって います。"
+            },
+            {
+              "speaker": "narration",
+              "text": "カップルが 乗って きました。"
+            },
+            {
+              "speaker": "narration",
+              "text": "空いて いる 席は、あなたの 右と 左だけ。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A　そのまま すわって いる"
+            },
+            {
+              "speaker": "narration",
+              "text": "B　1つ ずれる"
+            },
+            {
+              "speaker": "narration",
+              "text": "C　立って、ほかの 車両へ 行く"
+            },
+            {
+              "speaker": "hendy",
+              "text": "あなたなら、どうする？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "クイズ①　こたえ",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p03.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "❌ A　そのまま すわって いる"
+            },
+            {
+              "speaker": "narration",
+              "text": "⭕ B　1つ ずれる"
+            },
+            {
+              "speaker": "narration",
+              "text": "❌ C　立って、ほかの 車両へ 行く"
+            },
+            {
+              "speaker": "couple",
+              "text": "ありがとう ございます！"
+            },
+            {
+              "speaker": "hendy",
+              "text": "だれも「ずれて」とは 言って いません。でも、見れば 分かります。"
+            },
+            {
+              "speaker": "hendy",
+              "text": "C は やりすぎです。二人が 困ります。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "クイズ②　飲み会で",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p04.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "飲み会。となりの 先輩の グラスが、もうすぐ 空に なりそうです。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A　何も しない"
+            },
+            {
+              "speaker": "narration",
+              "text": "B　「お注ぎしましょうか？」と 聞く"
+            },
+            {
+              "speaker": "narration",
+              "text": "C　だまって ビールを 注ぐ"
+            },
+            {
+              "speaker": "hendy",
+              "text": "あなたなら、どうする？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "クイズ②　こたえ",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p05.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "❌ A　何も しない"
+            },
+            {
+              "speaker": "narration",
+              "text": "⭕ B　「お注ぎしましょうか？」と 聞く"
+            },
+            {
+              "speaker": "narration",
+              "text": "❌ C　だまって ビールを 注ぐ"
+            },
+            {
+              "speaker": "senpai",
+              "text": "ありがとう。じゃあ、少しだけ。"
+            },
+            {
+              "speaker": "senpai",
+              "text": "あ… 次は ウーロン茶が 飲みたかったのに…"
+            },
+            {
+              "speaker": "hendy",
+              "text": "言われる 前に 気づいて、ひとこと 聞いてから 動きます。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "クイズ③　飲み会の さいご",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p06.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "からあげが 1こだけ 残って います。"
+            },
+            {
+              "speaker": "narration",
+              "text": "みんな 見て いますが、だれも 取りません。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A　だまって 食べる"
+            },
+            {
+              "speaker": "narration",
+              "text": "B　「どなたか、いかがですか？」と 聞く"
+            },
+            {
+              "speaker": "hendy",
+              "text": "あなたなら、どうする？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "クイズ③　こたえ",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p07.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "❌ A　だまって 食べる"
+            },
+            {
+              "speaker": "narration",
+              "text": "⭕ B　「どなたか、いかがですか？」と 聞く"
+            },
+            {
+              "speaker": "bucho",
+              "text": "きみが 食べなよ。"
+            },
+            {
+              "speaker": "anata",
+              "text": "いただきます！"
+            },
+            {
+              "speaker": "hendy",
+              "text": "だれも 取らない 最後の 1こを「遠慮の かたまり」と 言います。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "クイズ④　電車の 席",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p08.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "電車で すわって いると、年配の 女性が 前に 立ちました。"
+            },
+            {
+              "speaker": "narration",
+              "text": "若い 人のような 服を 着て います。すぐ となりは 優先席です。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A　「どうぞ」と 席を ゆずる"
+            },
+            {
+              "speaker": "narration",
+              "text": "B　何も しない"
+            },
+            {
+              "speaker": "hendy",
+              "text": "あなたなら、どうする？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "クイズ④　こたえ",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p09.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "この クイズには、決まった こたえが ありません。"
+            },
+            {
+              "speaker": "narration",
+              "text": "疲れて いそうな とき"
+            },
+            {
+              "speaker": "obaasan",
+              "text": "ありがとう。助かるわ。"
+            },
+            {
+              "speaker": "narration",
+              "text": "元気そうな とき"
+            },
+            {
+              "speaker": "obaasan",
+              "text": "わたしが 年寄りだと 言いたいの？"
+            },
+            {
+              "speaker": "hendy",
+              "text": "ゆずって ほしい 人も、ゆずられたく ない 人も います。"
+            },
+            {
+              "speaker": "hendy",
+              "text": "声を かける 前に、その 人の ようすを 見ましょう。疲れて いそうか、など。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ヘンディさんの 話",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p10.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "わたしも 日本に 来た とき、空気が 全然 読めませんでした。"
+            },
+            {
+              "speaker": "hendy",
+              "text": "日本の 会社では、はっきり 言わない ことが 多いです。"
+            },
+            {
+              "speaker": "hendy",
+              "text": "だから、見て 気づく 力が 役に 立ちます。"
+            },
+            {
+              "speaker": "hendy",
+              "text": "でも、空気を 読むのは、自分の 意見を 捨てる ことでは ありません。"
+            },
+            {
+              "speaker": "hendy",
+              "text": "言いたい ことは、言って いいんです。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ふりかえり",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/kuuki_manga/p11.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "① 見る"
+            },
+            {
+              "speaker": "narration",
+              "text": "② 気づく"
+            },
+            {
+              "speaker": "narration",
+              "text": "③ 動く"
+            },
+            {
+              "speaker": "narration",
+              "text": "④ こたえが ない ときは、ようすを 見る"
+            },
+            {
+              "speaker": "hendy",
+              "text": "この あとの ゲームでは、あなたは 赤い 人です。"
+            },
+            {
+              "speaker": "hendy",
+              "text": "赤い ものだけ 動かせます。何も しない ほうが いい ときも あります。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

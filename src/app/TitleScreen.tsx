@@ -142,6 +142,17 @@ export function TitleScreen() {
           </p>
         )}
       </div>
+
+      {/* ネクストメイクライブラリ（設定の 前でも 開ける。真ん中の 帯と ボタンの 並びには 入れない） */}
+      <button
+        type="button"
+        className="btn btn-sky absolute top-3 right-3 z-10 px-4 py-2 text-sm"
+        onClick={() => navigate("/library?from=/")}
+        data-testid="title-library"
+      >
+        <span aria-hidden>📚</span>
+        <RubyText text={t("library.entry")} />
+      </button>
     </main>
   );
 }
