@@ -605,7 +605,7 @@ export function MangaStage({
                   <R text={line.text} />
                 </p>
                 {lineWords.length > 0 && (
-                  <ul className="flex flex-wrap gap-1.5 pb-0.5">
+                  <ul className="flex flex-wrap gap-1.5 pb-0.5 max-sm:[&>li:nth-child(n+3)]:hidden">
                     {lineWords.map((w) => (
                       <li
                         key={w.term}
