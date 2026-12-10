@@ -58,7 +58,7 @@ export function MemoBox() {
         {(memos.length > 3 || big) && (
           <button
             type="button"
-            className="rounded-full bg-[#6e5648] px-2.5 py-0.5 text-[11px] font-extrabold text-white hover:bg-[#7d6253]"
+            className="rounded-full bg-[#6e5648] px-2.5 pt-2 pb-0.5 text-[11px] leading-snug font-extrabold text-white hover:bg-[#7d6253]"
             onClick={() => setSettings({ memoBig: !big })}
             data-testid="memo-more"
           >

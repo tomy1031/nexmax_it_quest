@@ -305,7 +305,7 @@ function Chip({
   return (
     <button
       type="button"
-      className={`rounded-full border-2 px-4 py-1 text-sm font-extrabold ${active ? "border-[#48362c] bg-[#6e5648] text-white" : "text-ink border-[#e6d4b3] bg-white"}`}
+      className={`rounded-full border-2 px-4 pt-2 pb-1 text-sm leading-snug font-extrabold ${active ? "border-[#48362c] bg-[#6e5648] text-white" : "text-ink border-[#e6d4b3] bg-white"}`}
       onClick={onClick}
       aria-pressed={active}
       data-testid={testid}

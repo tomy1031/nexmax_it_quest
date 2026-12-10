@@ -19,7 +19,8 @@
     "e2e": "playwright test --trace off",
     "check": "npm run typecheck && npm run lint && npm run lint:content && npm test",
     "prepare": "husky",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "audit:ui": "node scripts/audit_ui.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.16.0",

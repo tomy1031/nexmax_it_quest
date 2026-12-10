@@ -47,7 +47,7 @@ export default tseslint.config(
   },
   {
     // ブラウザの中で動く関数（page.evaluate）を含むスクリプト
-    files: ["scripts/shots.mjs"],
+    files: ["scripts/shots.mjs", "scripts/audit_ui.mjs"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   prettier,
