@@ -3,6 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { BookOpen } from "@/app/library/BookOpen";
 import { calmMotion, takeBook } from "@/app/library/book-open";
 import { MangaStage } from "@/app/library/MangaStage";
+import { LIBRARY_PATH, LIBRARY_SHELVES_PATH } from "@/app/library/paths";
 import { DoneMark, R, ReadingsProvider, Zoom } from "@/app/library/parts";
 import type { LibraryManga } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
@@ -54,10 +55,12 @@ function Book({ manga }: { manga: LibraryManga }) {
   const [opening, setOpening] = useState(() => !calmMotion());
   const [closing, setClosing] = useState(false);
   const firstImage = manga.pages[0]?.panels[0]?.image ?? null;
+  // 2D の 本だなから 来た ときは 本だなへ、ほか（3D の 図書館・URL）は ライブラリの 入口へ もどる
+  const backTo = from ? LIBRARY_SHELVES_PATH : LIBRARY_PATH;
   const close = useCallback(() => {
-    if (calmMotion()) navigate("/library");
+    if (calmMotion()) navigate(backTo);
     else setClosing(true);
-  }, [navigate]);
+  }, [navigate, backTo]);
 
   return (
     <>
@@ -94,7 +97,7 @@ function Book({ manga }: { manga: LibraryManga }) {
           own={manga.furigana}
           firstImage={firstImage}
           from={from}
-          onDone={() => navigate("/library")}
+          onDone={() => navigate(backTo)}
         />
       )}
     </>

@@ -819,6 +819,42 @@
       "en": "An email to set a meeting date has a fixed shape: a subject that already says the purpose, the client's company and name with -sama, the greeting 'itsumo osewa ni natte orimasu', your name, the purpose, three candidate dates, and a polite closing. Write each date as month, day, (weekday) and time range, for example 4月20日（火）10:00〜11:00. The weekday helps both sides notice a wrong date.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "shakeout",
+      "title": "まず 低く・頭を 守り・動かない",
+      "text": "ゆれたら、机の 下などで、この 3つを します。",
+      "more": "会社では、窓や たなから はなれて、机の 下に 入ります。",
+      "en": "When the ground shakes: DROP (get low), COVER (protect your head, for example under a desk), HOLD ON (do not move until the shaking stops). At work, move away from windows, lockers and shelves and get under a desk. This is the 'safety action 1-2-3' practised in ShakeOut drills.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kitaku",
+      "title": "すぐに 帰らない",
+      "text": "電車が 止まったら、会社など 安全な 所に います。",
+      "more": "みんなが 一度に 帰ると、駅が とても こみます。",
+      "en": "After a big earthquake, trains may stop. Osaka City asks people to stay at a safe place such as their workplace, instead of all walking home at once: crowds at stations, falling objects on the way and blocking emergency vehicles are dangerous. Go home after trains restart and things calm down.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "dengon171",
+      "title": "災害用伝言ダイヤル 171",
+      "text": "電話が つながらない とき、171で 声の 伝言を 残せます。",
+      "more": "毎月 2回、練習で 使えます。",
+      "en": "After a big disaster, phone lines get very busy. Call 171 to record a voice message (up to 30 seconds) for your family's phone number, and they can play it back. You can try it for practice on the 1st and 15th of every month.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "sonae",
+      "title": "家の そなえ",
+      "text": "飲む 水は、ひとり 1日 3リットルが 目安です。",
+      "more": "食べ物・ライト・モバイルバッテリーも 用意します。",
+      "en": "Keep drinking water at home: about 3 liters per person per day is the guide. Also keep food you can store, a flashlight and a phone charger or mobile battery. Osaka City suggests preparing to live on your own supplies until help arrives.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

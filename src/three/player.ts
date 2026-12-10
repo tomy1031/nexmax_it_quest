@@ -24,6 +24,11 @@ export const player = {
   floor: null as null | "seiza" | "kuzusu",
   /** くつを ぬいで いる（くつしたの 足。座敷で げた箱に くつを 入れて から 出すまで）。 */
   socks: false,
+  /**
+   * 体を 小さく まるめる 大きさ（1 = ふつう）。机の 下に 入る とき
+   * （地震の そなえ。docs/design/08_ランチと飲み会.md §5-6）。場面が 1 に もどす。
+   */
+  scale: 1,
   /** みじかい 動き（おじぎ）。until（performance.now の ミリ秒）まで する。 */
   emote: null as null | { kind: "bow" | "raise"; until: number },
 };
@@ -44,6 +49,12 @@ export function walkTo(x: number, z: number, onArrive?: () => void): void {
  * yaw は「自分が向く向き」。CameraRig が次のフレームで受け取り、なめらかに回りこむ。
  */
 export const cameraAim = { yaw: null as number | null };
+
+/**
+ * カメラの 小さな ゆれ（地震の 場面。docs/design/08_ランチと飲み会.md §5-6）。amp は メートル（0 で ゆれない）。
+ * 酔わない ように 小さく、場面の 側が 0 に もどす。3D を 軽く して いる 人・動きを へらす 設定の 人は 場面が 0 に する。
+ */
+export const cameraShake = { amp: 0 };
 
 /** 自分を置きなおしたとき、カメラもすぐ後ろへ移す（なめらかに追いかけない）。 */
 export const cameraSnap = { pending: true };

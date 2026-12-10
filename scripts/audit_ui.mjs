@@ -750,8 +750,9 @@ async function main() {
       }
     }
 
-    // 15〜17. ネクストメイクライブラリ（たな・まんが・読みもの）
-    await page.goto(`${baseUrl}/library`, { waitUntil: "networkidle" });
+    // 15〜18. ネクストメイクライブラリ（たな・まんが・読みもの・3D の 図書館）
+    // 2D の 本だなは /library/shelf（/library は 3D の 図書館。docs/design/11 §9）
+    await page.goto(`${baseUrl}/library/shelf`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-testid="library"]');
     await checkScreen("15_library");
     await page.goto(`${baseUrl}/library/manga/kuuki_manga`, { waitUntil: "networkidle" });
@@ -769,6 +770,20 @@ async function main() {
     await page.goto(`${baseUrl}/library/article/renraku_lecture`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-testid="article-view"]');
     await checkScreen("17_library_article");
+    // 3D の 図書館は 画質「ふつう」の ときだけ（「かるい」では 2D の たな）
+    await page.evaluate(() => {
+      const key = "nexmax-it-quest:settings";
+      const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+      saved.state = { ...saved.state, quality: "normal" };
+      localStorage.setItem(key, JSON.stringify(saved));
+    });
+    await page.goto(`${baseUrl}/library`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="library-world"]', { timeout: 60000 });
+    await page
+      .waitForSelector('[data-testid="loading-cover"]', { state: "detached", timeout: 90000 })
+      .catch(() => {});
+    await page.waitForTimeout(2500);
+    await checkScreen("18_library_world");
 
     console.log(
       `\n合計: ${allIssues.length} 件の問題が見つかりました。スクリーンショット: ${OUT_DIR}`,

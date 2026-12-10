@@ -119,6 +119,7 @@ export function Player() {
     const dt = Math.min(rawDt, 0.05);
     const g = group.current;
     if (!g) return;
+    if (g.scale.x !== player.scale) g.scale.setScalar(player.scale);
     const { walk, triggers, blocks } = useLayout.getState();
     const play = usePlay.getState();
     const blocked =
