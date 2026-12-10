@@ -43,7 +43,13 @@ export function Menu({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-30 grid place-items-center bg-[#dff3ff]/55 p-3 backdrop-blur-[3px]"
+      className="pointer-events-auto absolute inset-0 z-30 grid place-items-center p-3"
+      style={{
+        backgroundColor: "rgba(234, 246, 255, 0.82)",
+        backgroundImage:
+          "linear-gradient(rgba(255,255,255,0.55) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.55) 1px, transparent 1px)",
+        backgroundSize: "24px 24px",
+      }}
       data-testid="menu"
     >
       {/* 設定は、ページを移らず上に重ねて開く（閉じたら同じ場面にもどる） */}
@@ -53,7 +59,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
         </div>
       )}
       <div
-        className={`glass-rainbow pop text-ink relative mt-8 flex max-h-[86vh] w-full flex-col gap-4 overflow-visible rounded-[32px] px-5 pt-11 pb-5 ${view === "avatar" ? "max-w-6xl" : "max-w-4xl"}`}
+        className={`glass-rainbow pop text-ink relative mt-8 flex max-h-[86vh] w-full flex-col gap-4 overflow-visible rounded-[34px] px-6 pt-12 pb-6 ${view === "avatar" ? "max-w-6xl" : "max-w-4xl"}`}
       >
         {/* 上部中央：nanobanana 3 の 虹＋ふわふわ雲の かざり */}
         <div className="pointer-events-none absolute -top-15 left-1/2 flex -translate-x-1/2 flex-col items-center">
@@ -62,15 +68,15 @@ export function Menu({ onClose }: { onClose: () => void }) {
             alt=""
             className="h-24 w-auto drop-shadow-[0_4px_10px_rgba(74,52,38,0.16)]"
           />
-          <h2 className="text-ink relative z-10 -mt-9 rounded-full bg-[#fffdf7]/95 px-5 py-0.5 text-2xl font-extrabold shadow-xs">
+          <h2 className="text-ink relative z-10 -mt-9 rounded-full bg-[#fffdf8]/95 px-6 py-0.5 text-2xl font-extrabold shadow-xs">
             <RubyText text={t("menu.title")} />
           </h2>
         </div>
 
-        {/* 右上：コーラルピンクの とじるボタン */}
+        {/* 右上：コーラルピンクの ぷっくりとじるボタン */}
         <button
           type="button"
-          className="btn absolute -top-4 -right-3 z-10 rounded-full border-2 border-[#cf485d] bg-[linear-gradient(180deg,#ff94a2,#ee6074)] px-4 py-1.5 text-sm text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.45),0_3px_0_#b33a4d]"
+          className="btn btn-coral absolute -top-4 -right-3 z-10 rounded-full px-4 py-1.5 text-sm"
           onClick={back}
           data-testid="menu-close"
         >
@@ -80,17 +86,17 @@ export function Menu({ onClose }: { onClose: () => void }) {
 
         <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto pr-0.5">
           {view === "list" && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
               <Tile
                 icon={
                   <img
                     src={`${import.meta.env.BASE_URL}img/ui/menu-chat.webp`}
                     alt=""
-                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
+                    className="h-13 w-13 object-contain drop-shadow-[0_3px_5px_rgba(22,126,136,0.28)]"
                   />
                 }
                 label={t("menu.nmchat")}
-                tone="bg-[linear-gradient(180deg,#62e0e6,#2fb3c4)] border-[#2295a6] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#1c7c8a]"
+                tone="bg-[linear-gradient(180deg,#82eae6_0%,#53cfd4_55%,#39b9c4_100%)] border-[#2fa3b0] shadow-[inset_0_3px_0_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(24,120,132,0.18),0_5px_0_#278e9a,0_10px_18px_rgba(57,185,196,0.26)]"
                 onClick={() => setView("nmchat")}
               />
               <Tile
@@ -98,11 +104,11 @@ export function Menu({ onClose }: { onClose: () => void }) {
                   <img
                     src={`${import.meta.env.BASE_URL}img/ui/menu-map.webp`}
                     alt=""
-                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
+                    className="h-13 w-13 object-contain drop-shadow-[0_3px_5px_rgba(32,110,192,0.28)]"
                   />
                 }
                 label={t("menu.routemap")}
-                tone="bg-[linear-gradient(180deg,#68caff,#3599ee)] border-[#247ec9] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#1d68a8]"
+                tone="bg-[linear-gradient(180deg,#84d6ff_0%,#54b3fa_55%,#3c99ed_100%)] border-[#3184d4] shadow-[inset_0_3px_0_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(24,96,174,0.18),0_5px_0_#2972b8,0_10px_18px_rgba(60,153,237,0.26)]"
                 onClick={() => setView("routemap")}
               />
               <Tile
@@ -110,11 +116,11 @@ export function Menu({ onClose }: { onClose: () => void }) {
                   <img
                     src={`${import.meta.env.BASE_URL}img/ui/menu-memo.webp`}
                     alt=""
-                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
+                    className="h-13 w-13 object-contain drop-shadow-[0_3px_5px_rgba(168,108,16,0.26)]"
                   />
                 }
                 label={t("menu.memo")}
-                tone="bg-[linear-gradient(180deg,#ffdc63,#eea728)] border-[#cc8916] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#ab7110]"
+                tone="bg-[linear-gradient(180deg,#ffe87c_0%,#f9c94e_55%,#ebb132_100%)] border-[#d19621] shadow-[inset_0_3px_0_rgba(255,255,255,0.72),inset_0_-3px_0_rgba(168,108,14,0.18),0_5px_0_#b88116,0_10px_18px_rgba(235,177,50,0.28)]"
                 onClick={() => setView("memo")}
               />
               <Tile
@@ -122,11 +128,11 @@ export function Menu({ onClose }: { onClose: () => void }) {
                   <img
                     src={`${import.meta.env.BASE_URL}img/ui/menu-bag.webp`}
                     alt=""
-                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
+                    className="h-13 w-13 object-contain drop-shadow-[0_3px_5px_rgba(24,132,78,0.26)]"
                   />
                 }
                 label={t("menu.items")}
-                tone="bg-[linear-gradient(180deg,#63e6a3,#2eb878)] border-[#219660] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#187a4d]"
+                tone="bg-[linear-gradient(180deg,#86eeb5_0%,#52d48f_55%,#38be7c_100%)] border-[#2ca368] shadow-[inset_0_3px_0_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(20,122,70,0.18),0_5px_0_#238a56,0_10px_18px_rgba(56,190,124,0.26)]"
                 onClick={() => setView("items")}
               />
               <Tile
@@ -134,11 +140,11 @@ export function Menu({ onClose }: { onClose: () => void }) {
                   <img
                     src={`${import.meta.env.BASE_URL}img/ui/menu-tip.webp`}
                     alt=""
-                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
+                    className="h-13 w-13 object-contain drop-shadow-[0_3px_5px_rgba(176,54,70,0.26)]"
                   />
                 }
                 label={t("menu.tips")}
-                tone="bg-[linear-gradient(180deg,#ff99a8,#ee657a)] border-[#cc4b5f] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#ab3a4c]"
+                tone="bg-[linear-gradient(180deg,#ffb0ba_0%,#f78191_55%,#eb6c80_100%)] border-[#d4576b] shadow-[inset_0_3px_0_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(164,46,66,0.18),0_5px_0_#ba475a,0_10px_18px_rgba(235,108,128,0.26)]"
                 onClick={() => setView("tips")}
                 testid="menu-tips"
               />
@@ -147,11 +153,11 @@ export function Menu({ onClose }: { onClose: () => void }) {
                   <img
                     src={`${import.meta.env.BASE_URL}img/ui/menu-words.webp`}
                     alt=""
-                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
+                    className="h-13 w-13 object-contain drop-shadow-[0_3px_5px_rgba(166,104,14,0.26)]"
                   />
                 }
                 label={t("menu.words")}
-                tone="bg-[linear-gradient(180deg,#ffd35e,#ea9e28)] border-[#c78016] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#a6690f]"
+                tone="bg-[linear-gradient(180deg,#ffe178_0%,#f6bf49_55%,#e8a730_100%)] border-[#cf8e1d] shadow-[inset_0_3px_0_rgba(255,255,255,0.72),inset_0_-3px_0_rgba(164,102,12,0.18),0_5px_0_#b57a14,0_10px_18px_rgba(232,167,48,0.28)]"
                 onClick={() => setView("words")}
                 testid="menu-words"
               />
@@ -160,11 +166,11 @@ export function Menu({ onClose }: { onClose: () => void }) {
                   <img
                     src={`${import.meta.env.BASE_URL}img/ui/menu-food.webp`}
                     alt=""
-                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
+                    className="h-13 w-13 object-contain drop-shadow-[0_3px_5px_rgba(168,72,22,0.26)]"
                   />
                 }
                 label={t("menu.foods")}
-                tone="bg-[linear-gradient(180deg,#ffaa69,#ee7b38)] border-[#cc6022] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#a84c18]"
+                tone="bg-[linear-gradient(180deg,#ffc082_0%,#f89756_55%,#eb803f_100%)] border-[#d16a2c] shadow-[inset_0_3px_0_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(164,74,20,0.18),0_5px_0_#b55921,0_10px_18px_rgba(235,128,63,0.26)]"
                 onClick={() => setView("foods")}
                 testid="menu-foods"
               />
@@ -173,30 +179,36 @@ export function Menu({ onClose }: { onClose: () => void }) {
                   <img
                     src={`${import.meta.env.BASE_URL}img/ui/menu-cert.webp`}
                     alt=""
-                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
+                    className="h-13 w-13 object-contain drop-shadow-[0_3px_5px_rgba(164,104,20,0.26)]"
                   />
                 }
                 label={t("certShelf.title")}
-                tone="bg-[linear-gradient(180deg,#ffd970,#eba231)] border-[#c7831c] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#a66b12]"
+                tone="bg-[linear-gradient(180deg,#ffe485_0%,#f5c052_55%,#e6a637_100%)] border-[#cc8d22] shadow-[inset_0_3px_0_rgba(255,255,255,0.72),inset_0_-3px_0_rgba(160,102,16,0.18),0_5px_0_#b07818,0_10px_18px_rgba(230,166,55,0.26)]"
                 onClick={() => setView("certs")}
                 testid="menu-certs"
               />
               <Tile
-                icon={<IconShirt className="h-10 w-10 drop-shadow-[0_2px_3px_rgba(0,0,0,0.18)]" />}
+                icon={
+                  <IconShirt className="h-10 w-10 drop-shadow-[0_2px_4px_rgba(98,58,176,0.28)]" />
+                }
                 label={t("menu.avatar")}
-                tone="bg-[linear-gradient(180deg,#c8a3ff,#986ded)] border-[#7a50cc] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#633eb0]"
+                tone="bg-[linear-gradient(180deg,#d6b6ff_0%,#b48bf5_55%,#9d71e8_100%)] border-[#8458cf] shadow-[inset_0_3px_0_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(104,64,180,0.18),0_5px_0_#7146b8,0_10px_18px_rgba(157,113,232,0.26)]"
                 onClick={() => setView("avatar")}
               />
               <Tile
-                icon={<IconGear className="h-10 w-10 drop-shadow-[0_2px_3px_rgba(0,0,0,0.18)]" />}
+                icon={
+                  <IconGear className="h-10 w-10 drop-shadow-[0_2px_4px_rgba(40,104,186,0.28)]" />
+                }
                 label={t("menu.settings")}
-                tone="bg-[linear-gradient(180deg,#82c6ff,#4f9ae8)] border-[#3a7dc7] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#2c65a6]"
+                tone="bg-[linear-gradient(180deg,#9bd4ff_0%,#6cb2f5_55%,#539be8_100%)] border-[#3f84cf] shadow-[inset_0_3px_0_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(38,98,172,0.18),0_5px_0_#3471b5,0_10px_18px_rgba(83,155,232,0.26)]"
                 onClick={() => setSettings(true)}
               />
               <Tile
-                icon={<IconExit className="h-10 w-10 drop-shadow-[0_2px_3px_rgba(0,0,0,0.18)]" />}
+                icon={
+                  <IconExit className="h-10 w-10 drop-shadow-[0_2px_4px_rgba(170,60,82,0.28)]" />
+                }
                 label={t("menu.quit")}
-                tone="bg-[linear-gradient(180deg,#ff9e9e,#e86a74)] border-[#c74f59] shadow-[inset_0_2px_0_rgba(255,255,255,0.5),0_4px_0_#a63d46]"
+                tone="bg-[linear-gradient(180deg,#ffb2c4_0%,#f5829b_55%,#e86c87_100%)] border-[#cf5570] shadow-[inset_0_3px_0_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(164,48,74,0.18),0_5px_0_#b5455e,0_10px_18px_rgba(232,108,135,0.26)]"
                 onClick={() => navigate("/stages")}
                 note={t("menu.quitNote")}
               />

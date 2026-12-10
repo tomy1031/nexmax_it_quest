@@ -50,7 +50,7 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-[60] grid place-items-center bg-[#3b2c23]/50 p-4"
+      className="pointer-events-auto absolute inset-0 z-[60] grid place-items-center bg-[#e3f4ff]/78 p-4"
       onClick={(e) => {
         e.stopPropagation();
         playActions.closeWord();

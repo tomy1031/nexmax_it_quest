@@ -115,16 +115,16 @@ export function Certificate({
   };
 
   const chipTones = [
-    "bg-[#eef8ff] border-[#bce0fa]",
-    "bg-[#eefbf3] border-[#b7e8cc]",
-    "bg-[#fff2f6] border-[#f6c4d7]",
-    "bg-[#f5f0ff] border-[#d9c4f7]",
-    "bg-[#fff8e6] border-[#f2d699]",
+    "bg-[#e6f5ff] border-[#a9d8fa] text-[#1f567d]",
+    "bg-[#e8faf0] border-[#a5e3c2] text-[#1c6b45]",
+    "bg-[#fff2f6] border-[#f6bdd1] text-[#8a324e]",
+    "bg-[#fff6dd] border-[#f2d082] text-[#7a5210]",
+    "bg-[#f3ecff] border-[#d2baf7] text-[#55368a]",
   ];
 
   return (
     <div
-      className="pop text-ink relative w-full max-w-3xl overflow-hidden rounded-[2.2rem] bg-[linear-gradient(180deg,#fffef9_0%,#fffaf0_58%,#f4fbf8_100%)] shadow-2xl"
+      className="pop text-ink relative w-full max-w-[780px] overflow-hidden rounded-[2rem] bg-[linear-gradient(180deg,#fffef9_0%,#fdf8eb_62%,#f7fbf8_100%)] shadow-[0_20px_50px_rgba(74,52,38,0.24)]"
       data-testid="certificate"
     >
       {/* nanobanana 3 で作った 金と桜と紙ふぶきの 飾り枠 */}
@@ -133,91 +133,106 @@ export function Certificate({
         alt=""
         className="pointer-events-none absolute inset-0 z-10 h-full w-full object-fill"
       />
-      <div className="relative z-20 flex flex-col items-center gap-3 px-12 pt-11 pb-12 sm:px-16 sm:pt-12 sm:pb-14">
-        <p className="rounded-full bg-[#fff3d2] px-4 py-0.5 text-xs font-extrabold tracking-[0.35em] text-[#9a6d10]">
-          NEXMAX IT QUEST
-        </p>
-        <h2 className="text-ink text-4xl font-black tracking-widest sm:text-5xl">
-          <RubyText text={t("cert.title")} />
-        </h2>
-        <div className="flex w-full flex-col items-center gap-5 sm:flex-row">
-          <div className="flex shrink-0 flex-col items-center gap-2">
-            <div className="grid h-30 w-30 place-items-center overflow-hidden rounded-full border-4 border-[#f0c558] bg-[linear-gradient(180deg,#dff4ff,#eefbf3)] shadow-md">
+      <div className="relative z-20 flex flex-col items-center gap-2.5 px-14 pt-[92px] pb-[54px] sm:px-20 sm:pt-[96px] sm:pb-[58px]">
+        {/* 見本準拠の ヘッダー（NEXMAX IT QUEST ＋ ✦ 修了証 ✦） */}
+        <div className="flex flex-col items-center gap-0.5 text-center">
+          <p className="text-xs font-black tracking-[0.34em] text-[#b4831a]">NEXMAX IT QUEST</p>
+          <h2 className="text-ink flex items-center gap-3 text-3xl font-black tracking-[0.18em] sm:text-4xl">
+            <span aria-hidden className="text-2xl text-[#f0ba3c]">
+              ✦
+            </span>
+            <RubyText text={t("cert.title")} />
+            <span aria-hidden className="text-2xl text-[#f0ba3c]">
+              ✦
+            </span>
+          </h2>
+        </div>
+
+        {/* 見本準拠の 2カラム構成（左：公式ネクマックス丸メダル＋金メダル＋日付 / 右：氏名・ステージ・ことば・操作ボタン） */}
+        <div className="grid w-full grid-cols-1 items-center gap-5 sm:grid-cols-[190px_1fr]">
+          {/* 左列：丸メダル＋金リボンメダル＋日付 */}
+          <div className="flex flex-col items-center gap-2.5">
+            <div className="grid h-36 w-36 place-items-center overflow-hidden rounded-full border-[5px] border-[#f0c760] bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#dff5ff_55%,#dcf7ea_100%)] shadow-[0_8px_20px_rgba(180,132,32,0.22)] ring-4 ring-white">
               {photo ? (
                 <img src={photo} alt="" className="h-full w-full object-cover" />
               ) : (
-                <img src={`${BASE}img/nexmax/hello.webp`} alt="" className="h-24 w-24" />
+                <img
+                  src={`${BASE}img/nexmax/hello.webp`}
+                  alt=""
+                  className="bob h-28 w-28 object-contain drop-shadow"
+                />
               )}
             </div>
             <img
               src={`${BASE}img/ui/cert-medal.webp`}
               alt=""
-              className="h-14 w-auto drop-shadow-[0_4px_6px_rgba(160,112,18,0.28)]"
+              className="-mt-1 h-16 w-auto drop-shadow-[0_4px_8px_rgba(166,116,20,0.28)]"
             />
+            <p className="text-cocoa/85 text-sm font-extrabold tracking-wider">{date}</p>
           </div>
-          <div className="flex flex-col gap-1.5 text-center sm:text-left">
-            <p className="text-cocoa text-base font-bold">
-              <RubyText text={t("cert.company")} />
-            </p>
-            <p className="text-3xl font-black">{profile.name}</p>
-            <p className="text-lg font-extrabold text-[#178358]">
-              <RubyText text={t(cert.stage)} />
-            </p>
-            <p className="text-base leading-[2.1] font-bold sm:text-lg">
-              <RubyText text={t(cert.body)} />
-            </p>
-          </div>
-        </div>
-        <div className="cream-box w-full rounded-2xl p-3.5">
-          <p className="mb-2 text-sm font-extrabold text-[#9a6d10]">
-            <RubyText text={t("cert.words")} />
-          </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {cert.words.map((w, idx) => (
-              <div
-                key={w.word}
-                className={`rounded-xl border-2 px-3 py-1.5 shadow-2xs ${chipTones[idx % chipTones.length]}`}
-              >
-                <p className="text-base font-extrabold sm:text-lg">
-                  <RubyText text={w.word} />
-                </p>
-                <p className="text-cocoa text-xs font-bold sm:text-sm">{w.en}</p>
+
+          {/* 右列：氏名・ステージ・本文・きょうのことばパステルタグ・3Dボタン */}
+          <div className="flex min-w-0 flex-col gap-3 text-center sm:text-left">
+            <div className="flex flex-col gap-0.5">
+              <p className="text-cocoa text-sm font-extrabold">
+                <RubyText text={t("cert.company")} />
+              </p>
+              <p className="text-3xl leading-tight font-black tracking-wide sm:text-4xl">
+                {profile.name}
+              </p>
+              <p className="text-base font-extrabold text-[#1e887a] sm:text-lg">
+                <RubyText text={t(cert.stage)} />
+              </p>
+              <p className="text-cocoa mt-0.5 text-sm leading-[1.9] font-bold sm:text-base">
+                <RubyText text={t(cert.body)} />
+              </p>
+            </div>
+
+            <div className="rounded-[20px] border-2 border-[#ebd8b7] bg-[#faf2e3]/90 p-3 shadow-inner">
+              <p className="mb-2 text-xs font-extrabold tracking-wider text-[#9c6f18]">
+                <RubyText text={t("cert.words")} />
+              </p>
+              <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
+                {cert.words.map((w, idx) => (
+                  <span
+                    key={w.word}
+                    className={`inline-flex items-baseline gap-1 rounded-full border-[1.5px] px-3 py-1 text-sm font-extrabold shadow-2xs ${chipTones[idx % chipTones.length]}`}
+                  >
+                    <RubyText text={w.word} />
+                    <span className="text-xs font-bold opacity-80">({w.en})</span>
+                  </span>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
-        <div className="flex w-full flex-wrap items-center justify-between gap-3">
-          <p className="text-ink/75 text-sm font-bold">
-            <RubyText text={t("cert.date")} /> {date}
-          </p>
-          <img src={`${BASE}img/nexmax/cheer.webp`} alt="" className="bob h-16 w-16" />
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className="btn btn-sub"
-              onClick={() => void save()}
-              disabled={saving}
-            >
-              <RubyText text={t("cert.save")} />
-            </button>
-            <button
-              type="button"
-              className={next ? "btn btn-sub" : "btn btn-primary"}
-              onClick={onClose}
-              data-testid="cert-close"
-            >
-              <RubyText text={t(backKey)} />
-            </button>
-            {next && (
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 sm:justify-end">
               <button
                 type="button"
-                className="btn btn-primary"
-                onClick={next.go}
-                data-testid="cert-next"
+                className="btn btn-sub rounded-full px-5 py-2 text-sm"
+                onClick={() => void save()}
+                disabled={saving}
               >
-                <RubyText text={t(next.key)} />
+                <RubyText text={t("cert.save")} />
               </button>
-            )}
+              <button
+                type="button"
+                className={`${next ? "btn btn-sub" : "btn btn-primary"} rounded-full px-5 py-2 text-sm`}
+                onClick={onClose}
+                data-testid="cert-close"
+              >
+                <RubyText text={t(backKey)} />
+              </button>
+              {next && (
+                <button
+                  type="button"
+                  className="btn btn-primary rounded-full px-5 py-2 text-sm"
+                  onClick={next.go}
+                  data-testid="cert-next"
+                >
+                  <RubyText text={t(next.key)} />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
