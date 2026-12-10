@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+
+/**
+ * ライブラリの ゲームコーナー: 空気読み〜IT業界編〜（docs/design/11_ネクストメイクライブラリ.md §ゲーム: 空気読み）。
+ * iframe で ゲームが 開き、最初の 場面で 赤い 人を 押して あいさつでき、もどる ボタンで ライブラリに もどる。
+ */
+const SHOTS = "e2e-screens";
+mkdirSync(SHOTS, { recursive: true });
+
+test("空気読み: ゲームが 開いて 最初の 場面を 遊べ、ライブラリへ もどれる", async ({ page }) => {
+  await page.goto("/library/game/kuuki-yomi");
+  await expect(page.getByTestId("kuuki-yomi")).toBeVisible();
+  await expect(page.getByTestId("kuuki-frame")).toBeAttached();
+  await expect(page.getByTestId("kuuki-loading")).toBeHidden({ timeout: 30_000 });
+  // キーボードが すぐ ゲームに 届く（読みおえたら iframe に フォーカス）
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("IFRAME");
+  await page.screenshot({ path: `${SHOTS}/library-kuuki-title.png` });
+
+  const game = page.frameLocator('[data-testid="kuuki-frame"]');
+  // タイトル → はじめての 人への 説明 → 章の 一覧
+  await game.locator("#t-start").click();
+  const guideOk = game.locator(".guide-sheet [data-a=ok]");
+  if (await guideOk.isVisible({ timeout: 3000 }).catch(() => false)) await guideOk.click();
+  await page.screenshot({ path: `${SHOTS}/library-kuuki-map.png` });
+
+  // 1-1「朝の オフィス」: 場面の 説明を 押して 始め、歩いて いる うちに 赤い 人を 押して あいさつ
+  await game.locator('.st-chip[data-id="1-1"]').click();
+  await game.locator("#scr-play .intro").click();
+  const me = game.getByRole("button", { name: "You (tap to greet)" });
+  await expect(me).toBeVisible();
+  // 歩いて 動いて いるので、止まるのを 待たずに 押す（すわる 前に 押すと「よくできた」）
+  await me.click({ force: true });
+  await expect(game.locator(".verdict")).toBeVisible({ timeout: 10_000 });
+  await expect(game.locator(".verdict")).toHaveClass(/great/);
+  await page.screenshot({ path: `${SHOTS}/library-kuuki-verdict.png` });
+
+  // ゲームの 中の 記録（ゲーム自身の かぎ）に 1-1 が 残る
+  const best = await page.evaluate(() => localStorage.getItem("kuukiyomi-it.v2") ?? "");
+  expect(best).toContain("1-1");
+
+  await page.getByTestId("kuuki-back").click();
+  await expect(page).toHaveURL(/\/library$/);
+});
+
+test("空気読み: 50の 場面を ぜんぶ 遊ぶと 合図が 届き、記録が 残る", async ({ page }) => {
+  await page.goto("/library/game/kuuki-yomi");
+  await expect(page.getByTestId("kuuki-frame")).toBeAttached();
+  await expect(page.getByTestId("kuuki-loading")).toBeHidden({ timeout: 30_000 });
+  await expect(page.getByTestId("kuuki-done")).toBeHidden();
+
+  // ゲームの 記録の 入口（nexmax-bridge.js が 包む KY.store.recordBest）で 全部の 場面を 記録する
+  const frame = await (await page.getByTestId("kuuki-frame").elementHandle())!.contentFrame();
+  expect(frame?.url()).toContain("tools/kuuki-yomi/index.html");
+  await frame!.waitForFunction(
+    () => (window as unknown as { KY?: { stages: unknown[] } }).KY?.stages.length,
+  );
+  const total = await frame!.evaluate(() => {
+    const KY = (
+      window as unknown as {
+        KY: { stages: { id: string }[]; store: { recordBest: (id: string, g: string) => void } };
+      }
+    ).KY;
+    for (const s of KY.stages) KY.store.recordBest(s.id, "ok");
+    return KY.stages.length;
+  });
+  expect(total).toBe(50);
+
+  await expect(page.getByTestId("kuuki-done")).toBeVisible();
+  const saved = await page.evaluate(() => localStorage.getItem("nexmax-it-quest:library-kuuki"));
+  expect(saved).toContain("doneAt");
+  await page.screenshot({ path: `${SHOTS}/library-kuuki-done.png` });
+});
