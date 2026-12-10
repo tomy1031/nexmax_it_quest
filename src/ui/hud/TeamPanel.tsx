@@ -78,7 +78,7 @@ export function TeamPanel({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="glass pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-[28px] p-5"
+      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-[30px] p-5"
       data-testid="team-panel"
       role="dialog"
       aria-labelledby="team-title"

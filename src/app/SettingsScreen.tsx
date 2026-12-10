@@ -27,10 +27,19 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
   const nameOk = profile.name.length === 0 || isKatakanaName(profile.name);
 
   return (
-    <main className="bg-pastel-page h-full overflow-y-auto px-4 py-6">
+    <main
+      className="bg-pastel-page h-full overflow-y-auto px-4 py-6"
+      style={{
+        backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.45), rgba(234,248,255,0.82)), url(${import.meta.env.BASE_URL}img/ui/pastel-sky.webp)`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed",
+      }}
+    >
       <div className="mx-auto flex max-w-3xl flex-col gap-5">
-        <header className="flex items-center justify-between">
-          <h1 className="text-ink text-3xl font-extrabold drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">
+        <header className="flex items-center justify-between gap-3">
+          <h1 className="inline-flex items-center gap-2 rounded-full border-2 border-white bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-5 py-2 text-2xl font-extrabold text-white shadow-[0_4px_0_#105187]">
+            <span aria-hidden>⚙️</span>
             <RubyText text={t("settings.title")} />
           </h1>
           <button
@@ -119,7 +128,7 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="glass text-ink rounded-[26px] p-5">
+    <section className="glass-rainbow text-ink rounded-[28px] p-5">
       <h2 className="mb-3 flex items-center gap-2 text-xl font-extrabold">
         <span className="inline-block h-3 w-3 rounded-full bg-[#24a878]" aria-hidden />
         <RubyText text={title} />
@@ -271,7 +280,7 @@ function CameraModal({
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-[#3b2c23]/55 p-4">
-      <div className="glass pop flex w-full max-w-md flex-col items-center gap-4 rounded-[28px] p-5">
+      <div className="glass-rainbow pop flex w-full max-w-md flex-col items-center gap-4 rounded-[30px] p-5">
         {error ? (
           <p className="font-extrabold text-[#c43a4b]">
             <RubyText text={t("settings.cameraError")} />

@@ -351,7 +351,7 @@ export function TesterReportPanel({
         data-testid="tester-report-panel"
         data-step={step}
       >
-        <div className="glass pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
+        <div className="glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5">
           {/* ヘッダー */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">

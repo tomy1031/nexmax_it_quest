@@ -228,7 +228,7 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={["#e8f2f6"]} />
+      <color attach="background" args={["#dff4ff"]} />
       <mesh geometry={room} material={FLAT} />
       <WalkSurface size={[6.4, 5.0]} center={[0, -0.3]} />
       <Prop url="home/bed" position={[BED[0], 0, BED[1]]} />

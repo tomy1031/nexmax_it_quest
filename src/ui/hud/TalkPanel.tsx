@@ -492,19 +492,19 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       className="pointer-events-auto absolute right-0 bottom-0 left-0 z-20 flex justify-center p-3 sm:p-5"
       data-testid="talk-panel"
     >
-      <div className="glass pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
+      <div className="glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5">
         {/* 相手 */}
         <div className="flex items-start gap-3">
           {face ? (
             <img
               src={face}
               alt=""
-              className="h-16 w-16 shrink-0 rounded-2xl border-2 border-[#e6d4b3] bg-[#f8efdc] object-cover"
+              className="h-16 w-16 shrink-0 rounded-2xl border-2 border-[#e6d4b3] bg-[#f8efdc] object-cover shadow-xs"
             />
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
-              <span className="inline-flex items-center rounded-full bg-[#d66838] px-3 py-0.5 text-white">
+              <span className="inline-flex items-center rounded-full bg-gradient-to-b from-[#ea7a48] to-[#cb5827] px-3.5 py-0.5 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.32),0_2px_0_#9b3f19]">
                 <RubyText text={t(`speaker.${talk.partner}` as UiKey)} />
               </span>
               {speaking && (

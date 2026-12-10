@@ -116,8 +116,8 @@ function fabricTexture(f: Fabric): THREE.Texture {
 
 /** やわらかい陰（4だん）の素材。色ごとに1つだけ作って、みんなで使う。 */
 /** 服・髪の色の パステル（はだは そのまま。はだの色を白くしない）。 */
-const PASTEL_CLOTH: PastelOpts = { lift: 0.14, sat: 0.95, tint: "#fff6e8" };
-const PASTEL_HAIR: PastelOpts = { lift: 0.06, sat: 1, tint: "#fff3e6" };
+const PASTEL_CLOTH: PastelOpts = { lift: 0.12, sat: 1.14, tint: "#fffaf2" };
+const PASTEL_HAIR: PastelOpts = { lift: 0.08, sat: 1.1, tint: "#fff8f0" };
 
 export function softMaterial(
   color: string,
@@ -129,9 +129,9 @@ export function softMaterial(
   const hit = matCache.get(key);
   if (hit) return hit;
   if (!gradient) {
-    // かげの いちばん こい所も 明るめに（どう森のような やわらかい陰。tomy さん 2026-11-23）
+    // 灰色に 沈まない、ほんのり ローズラベンダーの 影 → クリームの 光（4だんトゥーン）
     const d = new Uint8Array([
-      214, 214, 214, 255, 232, 232, 232, 255, 247, 247, 247, 255, 255, 255, 255, 255,
+      226, 216, 232, 255, 240, 233, 242, 255, 252, 249, 246, 255, 255, 255, 255, 255,
     ]);
     gradient = new THREE.DataTexture(d, 4, 1, THREE.RGBAFormat);
     gradient.minFilter = THREE.NearestFilter;

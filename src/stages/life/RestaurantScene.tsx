@@ -199,7 +199,7 @@ export function RestaurantScene() {
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={["#f3e6cf"]} />
+      <color attach="background" args={["#fff2da"]} />
       <mesh geometry={geo} material={FLAT} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
 

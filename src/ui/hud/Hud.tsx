@@ -260,7 +260,7 @@ function ChapterBanner() {
   return (
     <div className="absolute inset-0 grid place-items-center bg-[#3b2c23]/35">
       <div
-        className="pop glass text-ink rounded-[32px] px-12 py-6 text-center"
+        className="pop glass-rainbow text-ink rounded-[34px] px-12 py-6 text-center"
         data-testid="chapter-banner"
       >
         <p className="text-sm font-extrabold tracking-widest text-[#1f9b6c]">
@@ -280,7 +280,7 @@ function Choice() {
   return (
     <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/40 p-4">
       <div
-        className="glass pop text-ink flex w-full max-w-xl flex-col gap-4 rounded-[28px] p-6"
+        className="glass-rainbow pop text-ink flex w-full max-w-xl flex-col gap-4 rounded-[30px] p-6"
         data-testid="choice"
       >
         <p className="text-center text-2xl leading-loose font-extrabold">

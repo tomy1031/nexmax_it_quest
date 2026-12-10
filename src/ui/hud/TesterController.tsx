@@ -188,7 +188,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           className="pointer-events-auto absolute right-0 bottom-0 left-0 z-10 flex justify-center p-3"
           data-testid="tester-to-desk-bar"
         >
-          <div className="glass pop text-ink flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 rounded-[24px] px-4 py-3">
+          <div className="glass-rainbow pop text-ink flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 rounded-[24px] px-4 py-3">
             <div className="flex items-center gap-2.5">
               <span className="rounded-full bg-[#1f9b6c] px-3 py-0.5 text-xs font-extrabold text-white">
                 <RubyText
@@ -248,7 +248,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           className="pointer-events-auto fixed inset-0 z-30 grid place-items-center bg-[#3b2c23]/45 p-4"
           data-testid="tester-timing-tip"
         >
-          <div className="glass pop text-ink flex w-full max-w-xl flex-col gap-4 rounded-[30px] p-6">
+          <div className="glass-rainbow pop text-ink flex w-full max-w-xl flex-col gap-4 rounded-[30px] p-6">
             <div className="flex items-center justify-between">
               <span className="rounded-full bg-[#c97a16] px-3.5 py-1 text-sm font-extrabold text-white shadow-xs">
                 💡 <RubyText text={t("hud.tip")} />
@@ -300,7 +300,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           data-testid="tester-timing-bar"
           data-hendy-state={hendyState}
         >
-          <div className="glass pop text-ink flex w-full max-w-4xl flex-col gap-2.5 rounded-[24px] p-4">
+          <div className="glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-2.5 rounded-[24px] p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span

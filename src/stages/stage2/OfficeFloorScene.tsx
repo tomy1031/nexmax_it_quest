@@ -300,7 +300,7 @@ export function OfficeFloorScene() {
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={[evening ? "#f8e2cc" : "#e8f3f6"]} />
+      <color attach="background" args={[evening ? "#ffe5cc" : "#d8f2ff"]} />
       <mesh geometry={geo} material={FLAT} />
       <mesh geometry={clutter} material={FLAT} />
       <ScreenBank items={SCREENS} />

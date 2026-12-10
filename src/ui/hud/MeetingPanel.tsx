@@ -197,7 +197,7 @@ function Dock({ children, testId }: { children: React.ReactNode; testId: string 
 function Tips({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
   return (
     <Dock testId="meeting-tips">
-      <div className="glass pop text-ink flex w-full max-w-5xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
+      <div className="glass-rainbow pop text-ink flex w-full max-w-5xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
             <RubyText text={m.lesson.title} />
@@ -243,7 +243,7 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
   const ok = answer !== null && answer === ex.good;
   return (
     <Dock testId="meeting-quiz">
-      <div className="glass pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
+      <div className="glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
             <RubyText text={m.lesson.prompt} />
@@ -556,7 +556,7 @@ function Rounds({
         data-testid="meeting-panel"
       >
         {/* 左: 質問する 人 */}
-        <div className="glass pop text-ink flex w-[40%] max-w-[520px] min-w-0 flex-col gap-2 rounded-[26px] p-3.5">
+        <div className="glass-rainbow pop text-ink flex w-[40%] max-w-[520px] min-w-0 flex-col gap-2 rounded-[26px] p-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <span
               className="rounded-full bg-[#1f9b6c] px-3 py-0.5 text-base font-extrabold text-white"
@@ -748,7 +748,7 @@ function Rounds({
         </div>
 
         {/* 右: 会話 */}
-        <div className="glass pop text-ink flex w-[58%] max-w-[740px] min-w-0 flex-col gap-1.5 rounded-[26px] p-3.5">
+        <div className="glass-rainbow pop text-ink flex w-[58%] max-w-[740px] min-w-0 flex-col gap-1.5 rounded-[26px] p-3.5">
           <div className="flex items-center gap-2">
             <img
               src={`${BASE}img/people/yamamoto.webp`}
@@ -839,7 +839,7 @@ function Result({
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/35 p-3">
       <div
-        className="glass pop text-ink flex max-h-[94vh] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5"
+        className="glass-rainbow pop text-ink flex max-h-[94vh] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5"
         data-testid="meeting-result"
       >
         <div className="flex flex-wrap items-center gap-3">

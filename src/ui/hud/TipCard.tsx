@@ -34,11 +34,11 @@ export function TipView({
   const [imgOk, setImgOk] = useState(true);
   return (
     <div
-      className="glass-light pop text-ink flex w-full max-w-2xl flex-col gap-4 rounded-[28px] p-6"
+      className="glass-rainbow pop text-ink flex w-full max-w-2xl flex-col gap-4 rounded-[30px] p-6"
       data-testid={testid}
     >
       <div className="flex items-center gap-2.5">
-        <span className="flex items-center gap-1 rounded-full bg-[#c47a14] px-3 py-1 text-sm font-extrabold text-white shadow-xs">
+        <span className="flex items-center gap-1 rounded-full bg-[linear-gradient(180deg,#e09422,#b86f0e)] px-3.5 py-1 text-sm font-extrabold text-white shadow-xs">
           <IconBulb className="h-4 w-4" />
           <RubyText text={label} />
         </span>
@@ -47,7 +47,7 @@ export function TipView({
         </h3>
       </div>
       <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <div className="relative grid h-48 w-full shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-[#e6d4b3] bg-[linear-gradient(180deg,#e5f7ec,#fffbf0)] sm:w-64">
+        <div className="relative grid h-48 w-full shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-[#d4e8f7] bg-[linear-gradient(180deg,#e4f5ff,#fffbf0)] sm:w-64">
           {imgOk ? (
             <img
               src={`${BASE}${tip.image.slice(1)}`}

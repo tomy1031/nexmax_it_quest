@@ -56,10 +56,10 @@ export function NMChat({
 
   return (
     <div
-      className="text-ink flex h-[min(84vh,700px)] w-full overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl"
+      className="glass-rainbow text-ink flex h-[min(84vh,700px)] w-full overflow-hidden rounded-[30px]"
       data-testid="nmchat"
     >
-      <aside className="flex w-44 shrink-0 flex-col gap-1.5 bg-[#235d6e] p-3.5 text-white sm:w-56">
+      <aside className="flex w-44 shrink-0 flex-col gap-1.5 bg-[linear-gradient(180deg,#2a8299,#1d5d70)] p-3.5 text-white sm:w-56">
         <p className="mb-2 text-lg font-black tracking-wide">
           <RubyText text={t("chat.title")} />
         </p>
@@ -73,7 +73,7 @@ export function NMChat({
               key={c.id}
               type="button"
               onClick={() => open(c.id)}
-              className={`flex items-center justify-between rounded-xl px-2.5 py-2 text-left font-extrabold text-white transition ${channel === c.id ? "bg-[#1f9b6c] shadow-sm" : "hover:bg-white/15"} ${unread ? "ring-sun ring-2" : ""}`}
+              className={`flex items-center justify-between rounded-xl px-2.5 py-2 text-left font-extrabold text-white transition ${channel === c.id ? "bg-[#24b078] shadow-sm ring-1 ring-white/50" : "hover:bg-white/15"} ${unread ? "ring-sun ring-2" : ""}`}
               data-testid={`channel-${c.id}`}
             >
               <span># {c.name}</span>
@@ -86,10 +86,10 @@ export function NMChat({
           );
         })}
       </aside>
-      <section className="flex min-w-0 flex-1 flex-col bg-[#fffdf7]">
+      <section className="flex min-w-0 flex-1 flex-col bg-[#fffef9]">
         {current ? (
           <>
-            <header className="border-b-2 border-[#efe2c6] bg-[#fff9ec] px-4 py-3">
+            <header className="border-b-2 border-[#efe2c6] bg-[linear-gradient(90deg,#eef9ff,#fff8ec)] px-4 py-3">
               <p className="text-lg font-extrabold"># {current.name}</p>
               <p className="text-cocoa text-sm font-bold">
                 <RubyText text={current.topic} />
@@ -97,7 +97,7 @@ export function NMChat({
             </header>
             {/* 文が多いときは、この中だけが動く。下につづきがあるときは「▼」を出す */}
             <div
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
+              className="pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
               onScroll={(e) => {
                 const el = e.currentTarget;
                 setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 8);
@@ -107,9 +107,9 @@ export function NMChat({
               }}
             >
               {current.messages.map((m, i) => (
-                <div key={i} className="mb-4 flex gap-3">
+                <div key={i} className="mb-3.5 flex gap-3">
                   <Avatar who={m.from} />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1 rounded-2xl border border-[#efe1c4] bg-[#fff9ee] px-3.5 py-2 shadow-2xs">
                     <p className="flex items-baseline gap-2">
                       <span className="font-extrabold">
                         <RubyText text={chatName(m.from)} />

@@ -287,7 +287,7 @@ export function SupermarketScene() {
       <ambientLight intensity={0.42} color="#f6f8ff" />
       <pointLight position={[-2, 2.9, 0]} intensity={5} distance={11} color="#ffffff" />
       <pointLight position={[3, 2.9, -1]} intensity={4} distance={9} color="#ffffff" />
-      <color attach="background" args={[evening ? "#3a2f55" : "#bfe3f6"]} />
+      <color attach="background" args={[evening ? "#3a2f55" : "#b8e8ff"]} />
       <mesh geometry={room} material={FLAT} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />

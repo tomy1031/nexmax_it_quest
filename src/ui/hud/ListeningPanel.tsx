@@ -261,7 +261,7 @@ function ListeningRun({ file, onDone }: { file: ListeningFile; onDone: () => voi
     return (
       <Dock>
         <div
-          className="glass pop text-ink mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[28px] p-5"
+          className="glass-rainbow pop text-ink mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[28px] p-5"
           data-testid="listen-intro"
         >
           <Title file={file} />
@@ -493,7 +493,7 @@ function MemoCard(props: {
 
   return (
     <section
-      className="glass pop text-ink relative flex w-[44%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[26px] px-4 py-2.5"
+      className="glass-rainbow pop text-ink relative flex w-[44%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[26px] px-4 py-2.5"
       data-testid="listen-memo"
     >
       <div className="flex items-center gap-2">
@@ -766,7 +766,7 @@ function NoteCard({
   }, [line]);
   return (
     <section
-      className="glass pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[26px] px-4 py-3"
+      className="glass-rainbow pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[26px] px-4 py-3"
       data-testid="listen-note"
     >
       <div className="flex items-center gap-2">
@@ -904,7 +904,7 @@ function ReviewCard({
   const words = file.glossary.filter((g) => l.text.includes(g.word));
   return (
     <section
-      className="glass pop text-ink flex w-[44%] min-w-0 flex-col gap-2 rounded-[26px] px-4 py-3"
+      className="glass-rainbow pop text-ink flex w-[44%] min-w-0 flex-col gap-2 rounded-[26px] px-4 py-3"
       data-testid="listen-review-card"
     >
       <div className="flex items-center gap-2">
@@ -1074,7 +1074,7 @@ function Works({
   return (
     <Dock>
       <section
-        className="glass pop text-ink flex h-[46vh] max-h-[340px] min-h-[300px] w-full max-w-5xl flex-col gap-2 rounded-[26px] px-5 py-3"
+        className="glass-rainbow pop text-ink flex h-[46vh] max-h-[340px] min-h-[300px] w-full max-w-5xl flex-col gap-2 rounded-[26px] px-5 py-3"
         data-testid={`listen-work-${work.kind}`}
         key={k}
       >

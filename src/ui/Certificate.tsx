@@ -114,20 +114,29 @@ export function Certificate({
     }
   };
 
+  const chipTones = [
+    "bg-[#eef8ff] border-[#bce0fa]",
+    "bg-[#eefbf3] border-[#b7e8cc]",
+    "bg-[#fff2f6] border-[#f6c4d7]",
+    "bg-[#f5f0ff] border-[#d9c4f7]",
+    "bg-[#fff8e6] border-[#f2d699]",
+  ];
+
   return (
     <div
-      className="pop text-ink w-full max-w-3xl overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#fffdf6,#eefaf2)] shadow-2xl ring-8 ring-[#e0b84c]/75"
+      className="pop text-ink w-full max-w-3xl overflow-hidden rounded-[2.2rem] bg-[linear-gradient(135deg,#fffef8_0%,#f2fbf6_52%,#eef6ff_100%)] shadow-2xl ring-[6px] ring-[#f0c558]"
       data-testid="certificate"
     >
+      <div className="h-2.5 w-full bg-[linear-gradient(90deg,#ffd466,#ff9ec4,#9cd9ff,#7ce2b0,#ffd466)]" />
       <div className="relative flex flex-col items-center gap-4 p-6 sm:p-8">
-        <p className="relative text-sm font-extrabold tracking-[0.4em] text-[#9a7212]">
+        <p className="relative rounded-full bg-[#fff4d4] px-4 py-0.5 text-sm font-extrabold tracking-[0.35em] text-[#9a6d10]">
           NEXMAX IT QUEST
         </p>
         <h2 className="text-ink relative text-5xl font-black tracking-widest">
           <RubyText text={t("cert.title")} />
         </h2>
         <div className="flex w-full flex-col items-center gap-5 sm:flex-row">
-          <div className="grid h-32 w-32 shrink-0 place-items-center overflow-hidden rounded-3xl border-4 border-[#e0b84c] bg-[#e6f7ef]">
+          <div className="grid h-32 w-32 shrink-0 place-items-center overflow-hidden rounded-3xl border-4 border-[#f0c558] bg-[linear-gradient(180deg,#e4f7ff,#eefbf3)] shadow-md">
             {photo ? (
               <img src={photo} alt="" className="h-full w-full object-cover" />
             ) : (
@@ -148,16 +157,19 @@ export function Certificate({
           </div>
         </div>
         <div className="cream-box w-full rounded-2xl p-4">
-          <p className="mb-2 font-extrabold text-[#9a7212]">
+          <p className="mb-2 font-extrabold text-[#9a6d10]">
             <RubyText text={t("cert.words")} />
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {cert.words.map((w) => (
-              <div key={w.word} className="rounded-xl bg-white px-3 py-2 shadow-xs">
+            {cert.words.map((w, idx) => (
+              <div
+                key={w.word}
+                className={`rounded-xl border-2 px-3 py-2 shadow-2xs ${chipTones[idx % chipTones.length]}`}
+              >
                 <p className="text-lg font-extrabold">
                   <RubyText text={w.word} />
                 </p>
-                <p className="text-cocoa text-sm">{w.en}</p>
+                <p className="text-cocoa text-sm font-bold">{w.en}</p>
               </div>
             ))}
           </div>

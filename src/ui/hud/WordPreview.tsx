@@ -14,13 +14,20 @@ export function WordPreview() {
   const ids = usePlay((s) => s.wordPreview);
   if (!ids) return null;
   const words = ids.map((id) => wordById(id)).filter((w) => w !== undefined);
+  const cardTones = [
+    "border-[#d9c3f5] bg-[#f8f3ff]",
+    "border-[#f3d696] bg-[#fff9e8]",
+    "border-[#f6c4d4] bg-[#fff3f7]",
+    "border-[#b5e6cb] bg-[#eefbf3]",
+    "border-[#b8ddfa] bg-[#eef7ff]",
+  ];
   return (
     <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-4">
       <div
-        className="glass pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-5 overflow-y-auto rounded-[28px] p-6"
+        className="glass-rainbow pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-5 overflow-hidden overflow-y-auto rounded-[32px] p-6"
         data-testid="word-preview"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 rounded-3xl bg-[linear-gradient(135deg,#dff4ff,#eefbf3,#fff3f8)] px-4 py-3">
           <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-20 w-20 shrink-0" />
           <div className="flex flex-col gap-1">
             <h3 className="text-2xl font-extrabold">
@@ -32,11 +39,11 @@ export function WordPreview() {
           </div>
         </div>
         <div className="flex flex-wrap justify-center gap-3">
-          {words.map((w) => (
+          {words.map((w, idx) => (
             <button
               key={w.id}
               type="button"
-              className="cream-box flex w-40 flex-col items-center gap-2 rounded-3xl px-3 py-4 transition hover:-translate-y-0.5 hover:shadow-md"
+              className={`flex w-40 flex-col items-center gap-2 rounded-3xl border-[3px] px-3 py-4 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md ${cardTones[idx % cardTones.length]}`}
               onClick={() => playActions.openWord(w.id)}
               data-testid={`word-preview-card-${w.id}`}
             >

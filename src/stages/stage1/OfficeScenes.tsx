@@ -193,7 +193,7 @@ export function OfficeLobbyScene() {
   return (
     <>
       <Lights preset="underground" />
-      <color attach="background" args={["#dfe9f2"]} />
+      <color attach="background" args={["#d8f0ff"]} />
       <mesh geometry={geo} material={FLAT} />
       <WalkSurface size={[12, 12]} center={[0, -0.6]} />
 
@@ -581,7 +581,7 @@ export function OfficeHallScene() {
   return (
     <>
       <Lights preset="underground" />
-      <color attach="background" args={["#e4eef7"]} />
+      <color attach="background" args={["#dcf2ff"]} />
       <mesh geometry={geo} material={FLAT} />
       <WalkSurface size={[10, 12]} center={[0, 0.6]} />
 

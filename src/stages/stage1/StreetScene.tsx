@@ -191,7 +191,7 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
   return (
     <>
       <Lights preset={rain ? "rain" : "day"} />
-      <color attach="background" args={[rain ? "#cfd8e1" : "#d9f0fb"]} />
+      <color attach="background" args={[rain ? "#cfe2f2" : "#b8e8ff"]} />
       <fog attach="fog" args={rain ? ["#d5dce4", 28, 120] : ["#e8f5fb", 40, 165]} />
       {rain ? <SkyDome top="#a7b4c2" bottom="#e2e7ec" /> : <SkyDome />}
       <Clouds count={rain ? 14 : 8} y={rain ? 36 : 45} />

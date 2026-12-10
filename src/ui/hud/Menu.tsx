@@ -64,10 +64,11 @@ export function Menu({ onClose }: { onClose: () => void }) {
         </div>
       )}
       <div
-        className={`glass pop text-ink flex max-h-full w-full flex-col gap-4 overflow-hidden rounded-[28px] p-5 ${view === "avatar" ? "max-w-6xl" : "max-w-4xl"}`}
+        className={`glass-rainbow pop text-ink flex max-h-full w-full flex-col gap-4 overflow-hidden rounded-[32px] p-5 ${view === "avatar" ? "max-w-6xl" : "max-w-4xl"}`}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-extrabold">
+          <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+            <span className="inline-block h-3.5 w-3.5 rounded-full bg-[linear-gradient(135deg,#30c286,#39a8f0)]" />
             <RubyText text={t("menu.title")} />
           </h2>
           <button
@@ -81,44 +82,44 @@ export function Menu({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto pr-0.5">
           {view === "list" && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Tile
                 icon={<IconChat className="h-8 w-8" />}
                 label={t("menu.nmchat")}
-                tone="bg-[#236b7e] border-[#1a5261] shadow-[0_4px_0_#15434f]"
+                tone="bg-[linear-gradient(180deg,#2fa0b8,#1f6f84)] border-[#195a6b] shadow-[inset_0_2px_0_rgba(255,255,255,0.34),0_4px_0_#144654]"
                 onClick={() => setView("nmchat")}
               />
               <Tile
                 icon={<IconMap className="h-8 w-8" />}
                 label={t("menu.routemap")}
-                tone="bg-[#2178b8] border-[#185d90] shadow-[0_4px_0_#124a73]"
+                tone="bg-[linear-gradient(180deg,#3da4f0,#1f74b8)] border-[#185d94] shadow-[inset_0_2px_0_rgba(255,255,255,0.34),0_4px_0_#124a76]"
                 onClick={() => setView("routemap")}
               />
               <Tile
                 icon={<IconMemo className="h-8 w-8" />}
                 label={t("menu.memo")}
-                tone="bg-[#b87320] border-[#915a16] shadow-[0_4px_0_#744710]"
+                tone="bg-[linear-gradient(180deg,#e09830,#b8721b)] border-[#915a16] shadow-[inset_0_2px_0_rgba(255,255,255,0.32),0_4px_0_#744710]"
                 onClick={() => setView("memo")}
               />
               <Tile
                 icon={<IconBag className="h-8 w-8" />}
                 label={t("menu.items")}
-                tone="bg-[#1f9262] border-[#17724c] shadow-[0_4px_0_#11583a]"
+                tone="bg-[linear-gradient(180deg,#35c288,#1d9262)] border-[#17724c] shadow-[inset_0_2px_0_rgba(255,255,255,0.34),0_4px_0_#11583a]"
                 onClick={() => setView("items")}
               />
               <Tile
                 icon={<IconBulb className="h-8 w-8" />}
                 label={t("menu.tips")}
-                tone="bg-[#d45568] border-[#aa3f50] shadow-[0_4px_0_#88303e]"
+                tone="bg-[linear-gradient(180deg,#ee6f82,#cf4b60)] border-[#a83b4c] shadow-[inset_0_2px_0_rgba(255,255,255,0.34),0_4px_0_#852e3c]"
                 onClick={() => setView("tips")}
                 testid="menu-tips"
               />
               <Tile
                 icon={<IconBook className="h-8 w-8" />}
                 label={t("menu.words")}
-                tone="bg-[#7a5a1e] border-[#5e4515] shadow-[0_4px_0_#4a3610]"
+                tone="bg-[linear-gradient(180deg,#b8872c,#845e1a)] border-[#634714] shadow-[inset_0_2px_0_rgba(255,255,255,0.3),0_4px_0_#4c360f]"
                 onClick={() => setView("words")}
                 testid="menu-words"
               />
@@ -129,7 +130,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
                   </span>
                 }
                 label={t("menu.foods")}
-                tone="bg-[#c05a2b] border-[#974520] shadow-[0_4px_0_#773518]"
+                tone="bg-[linear-gradient(180deg,#e57b45,#bf5626)] border-[#974520] shadow-[inset_0_2px_0_rgba(255,255,255,0.32),0_4px_0_#773518]"
                 onClick={() => setView("foods")}
                 testid="menu-foods"
               />
@@ -140,20 +141,20 @@ export function Menu({ onClose }: { onClose: () => void }) {
                   </span>
                 }
                 label={t("certShelf.title")}
-                tone="bg-[#8a6510] border-[#6b4e0c] shadow-[0_4px_0_#523b09]"
+                tone="bg-[linear-gradient(180deg,#c99622,#8e670f)] border-[#6e500b] shadow-[inset_0_2px_0_rgba(255,255,255,0.3),0_4px_0_#543d09]"
                 onClick={() => setView("certs")}
                 testid="menu-certs"
               />
               <Tile
                 icon={<IconShirt className="h-8 w-8" />}
                 label={t("menu.avatar")}
-                tone="bg-[#b55285] border-[#8f3d67] shadow-[0_4px_0_#702d4f]"
+                tone="bg-[linear-gradient(180deg,#cf6fa3,#a8487b)] border-[#873862] shadow-[inset_0_2px_0_rgba(255,255,255,0.32),0_4px_0_#6b2b4d]"
                 onClick={() => setView("avatar")}
               />
               <Tile
                 icon={<IconGear className="h-8 w-8" />}
                 label={t("menu.settings")}
-                tone="bg-[#665043] border-[#4d3b31] shadow-[0_4px_0_#3b2d25]"
+                tone="bg-[linear-gradient(180deg,#7c6354,#5e483c)] border-[#4a382e] shadow-[inset_0_2px_0_rgba(255,255,255,0.24),0_4px_0_#392b23]"
                 onClick={() => setSettings(true)}
               />
               <Tile

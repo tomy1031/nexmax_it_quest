@@ -45,11 +45,11 @@ export default function DiveScreen() {
     phase === "visor" ? "dive.visor" : phase === "warp" ? "dive.link" : "dive.arrive";
 
   return (
-    <main className="relative h-full w-full overflow-hidden bg-[#1572c6]" data-testid="dive-screen">
+    <main className="relative h-full w-full overflow-hidden bg-[#2496eb]" data-testid="dive-screen">
       <Canvas camera={{ position: [0, 0, 0], fov: 68, near: 0.1, far: 180 }} dpr={[1, 1.5]}>
-        <color attach="background" args={["#187cd0"]} />
-        <fog attach="fog" args={["#1c8be0", 24, 105]} />
-        <ambientLight intensity={1.1} color="#ffffff" />
+        <color attach="background" args={["#29a2f2"]} />
+        <fog attach="fog" args={["#3cc0f7", 24, 108]} />
+        <ambientLight intensity={1.15} color="#ffffff" />
         <LightTunnel />
         <PortalRings />
         <FloatingPetals />
