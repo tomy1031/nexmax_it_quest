@@ -42,8 +42,11 @@ export function RubyText({
 }: {
   text: string;
   className?: string;
-  /** この文だけに足す読み（管理者の画面の見本で、入れている途中の読みを見せる）。 */
-  extra?: FuriganaEntry[];
+  /**
+   * この文だけに足す読み。同じ表記なら content/furigana.json より先に使う
+   * （管理者の画面の見本で入れている途中の読み・ライブラリの教材が持つ読み）。
+   */
+  extra?: readonly FuriganaEntry[];
 }) {
   const segments = useRubySegments(text, extra);
   return (

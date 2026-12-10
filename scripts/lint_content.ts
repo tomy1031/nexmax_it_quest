@@ -42,6 +42,7 @@ import {
   incidentsFile,
   dengonFile,
   shitsumonFile,
+  questFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -413,6 +414,31 @@ for (const { where, text } of texts) {
   const jp = text.replace(/[A-Za-z0-9%#:：・、。！？「」（）()\-\s]/g, "");
   if (jp.length >= 14 && !/\s/.test(text) && !where.includes(".name")) {
     warnings.push(`${where}: 分かち書きの空白が無い長い文 — 「${text}」`);
+  }
+}
+
+// ── ライブラリの ゲーム「ウォーターフォール クエスト」（academy から 写した 教材。scripts/sync_quest.mjs） ──
+// 形を 確かめ、教材の 読み方（furigana）を 先に、無い 言葉は content/furigana.json で ふりがなの 付け忘れを 見る。
+// academy の 文なので 分かち書きの 注意は 出さない（手で 直さない。直すときは academy で 直して 写し直す）。
+{
+  const path = "content/library/quests/waterfall_quest.json";
+  const quest = check(path, questFile);
+  if (quest) {
+    const questIndex = buildFuriganaIndex([...(quest.furigana ?? []), ...entries]);
+    // collect は texts に 積むので、積んだ ぶんを すぐ 引きとる（上の content/furigana.json だけの 検査には 入れない）
+    const start = texts.length;
+    collect(quest, path, undefined, new Set(["kind", "id", "type", "art", "speaker", "furigana"]));
+    for (const { where, text } of texts.splice(start)) {
+      const missing = uncoveredKanji(text, questIndex);
+      if (missing.length > 0)
+        errors.push(
+          `${where}: ふりがなが付かない漢字 ${missing.join("・")} — 「${text}」（academy の 教材の furigana に 足して 写し直す）`,
+        );
+      if (/(?<![ァ-ヶー])タイ(?![ァ-ヶー])|Thailand|Thai\b/.test(text))
+        errors.push(
+          `${where}: 「タイ」という国名は使わない（AGENTS.md 必ず守るルール7） — 「${text}」`,
+        );
+    }
   }
 }
 

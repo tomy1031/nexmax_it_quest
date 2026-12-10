@@ -1,0 +1,14 @@
+{
+  "$comment": "academy（tomy1031/nexmax-academy）から scripts/sync_quest.mjs で 写した 版。中身は 手で 直さない。直すときは academy で 直して 写し直す。",
+  "repo": "tomy1031/nexmax-academy",
+  "commit": "75559e3c341f31abb85ab93715124d717f700fa1",
+  "committedAt": "2026-12-08T17:39:33+07:00",
+  "dirty": false,
+  "files": {
+    "content/library/quests/waterfall_quest.json": "content/quests/waterfall_quest.json",
+    "public/library/quest/": "public/img/quest/",
+    "public/library/quest/fonts/*.woff2": "public/fonts/dot/",
+    "public/library/quest/fonts/dot.css": "src/components/quest/quest-dot-font.css"
+  },
+  "font": "DotGothic16（SIL Open Font License 1.1）"
+}
