@@ -20,7 +20,7 @@ type Beat = { t: string; id?: string; event?: string; else?: Record<string, unkn
 const stage = yubinJson as unknown as StageFile;
 const ui = (uiJson as { text: Record<string, string> }).text;
 
-describe("不在票と 再配達（docs/design/08_ランチと飲み会.md §5-5）", () => {
+describe("不在票と 再配達（docs/design/08_ランチと飲み会.md §5-6）", () => {
   it("不在票の 3D の 番号と、再配達の 判定の 番号が 同じ", () => {
     expect(digitsOf(ui["yubin.slip.number"]!)).toBe(TRACKING_DIGITS);
     expect(groupDigits(TRACKING_DIGITS)).toBe(ui["yubin.slip.number"]);

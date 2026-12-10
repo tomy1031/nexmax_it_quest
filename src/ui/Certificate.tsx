@@ -10,6 +10,7 @@ import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
+import byoin from "@content/stages/byoin.json";
 import yubin from "@content/stages/yubin.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
@@ -18,6 +19,7 @@ import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
+import mail from "@content/stages/mail.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -36,6 +38,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
   denwa: { stage: "denwa.certStage", body: "denwa.certBody", words: denwa.words },
+  mail: { stage: "nittei.certStage", body: "nittei.certBody", words: mail.words },
   shitsumon: {
     stage: "shitsumon.certStage",
     body: "shitsumon.certBody",
@@ -54,6 +57,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     words: supermarket.words,
   },
   kusuri: { stage: "kusuri.certStage", body: "kusuri.certBody", words: kusuri.words },
+  byoin: { stage: "byoin.certStage", body: "byoin.certBody", words: byoin.words },
   yakusho: { stage: "yakusho.certStage", body: "yakusho.certBody", words: yakusho.words },
   ginko: { stage: "ginko.certStage", body: "ginko.certBody", words: ginko.words },
   gomi: { stage: "gomi.certStage", body: "gomi.certBody", words: gomi.words },

@@ -2,7 +2,7 @@ import type { UiKey } from "@/lib/t";
 import { norm, type FieldResult } from "@/lib/paper-form";
 
 /**
- * 不在票と 再配達の ステージ（docs/design/08_ランチと飲み会.md §5-5）の 判定。画面に よらない 計算だけ（tests/yubin.test.ts）。
+ * 不在票と 再配達の ステージ（docs/design/08_ランチと飲み会.md §5-6）の 判定。画面に よらない 計算だけ（tests/yubin.test.ts）。
  * 番号・日にち は 作り物。時間帯の 区分は 日本郵便の 郵便物の 再配達と 同じ 6つ（docs/research/日本の生活.md「不在票と 再配達」）。
  */
 

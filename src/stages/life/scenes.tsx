@@ -8,6 +8,7 @@ import { DrugstoreScene } from "@/stages/life/DrugstoreScene";
 import { KuyakushoScene } from "@/stages/life/KuyakushoScene";
 import { GinkoScene } from "@/stages/life/GinkoScene";
 import { GomiScene } from "@/stages/life/GomiScene";
+import { ClinicScene } from "@/stages/life/ClinicScene";
 import { YubinScene } from "@/stages/life/YubinScene";
 import { HomeScene } from "@/stages/stage1/HomeScene";
 
@@ -32,6 +33,8 @@ export function LifeScene({ id }: { id: SceneId }) {
       return <GinkoScene />;
     case "gomi":
       return <GomiScene />;
+    case "clinic":
+      return <ClinicScene />;
     // 不在票と 再配達（前半は 郵便受け、後半は ステージ1の 家を 夜に して 使い回す）
     case "yubin":
       return <YubinScene />;

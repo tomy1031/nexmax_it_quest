@@ -1,6 +1,6 @@
 /**
  * 不在票と 再配達の ステージの 見た目の 状態（台本の fx で 変わる）。画面に よらない 計算だけ（tests/yubin.test.ts で 見る）。
- * docs/design/08_ランチと飲み会.md §5-5。
+ * docs/design/08_ランチと飲み会.md §5-6。
  * 前半（s01〜s03）は マンションの 郵便受け（YubinScene）、後半（s04）は 自分の 部屋（HomeScene の yubin）。
  */
 

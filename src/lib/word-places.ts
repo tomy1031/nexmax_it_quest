@@ -9,6 +9,7 @@ import nomikaiAdv from "@content/stages/nomikai-adv.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
+import byoin from "@content/stages/byoin.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
@@ -20,6 +21,7 @@ import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
+import mail from "@content/stages/mail.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -43,6 +45,7 @@ export const PLACES = [
   "konbini",
   "supermarket",
   "kusuri",
+  "byoin",
   "yakusho",
   "ginko",
   "gomi",
@@ -72,6 +75,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   konbini: "konbini",
   supermarket: "supermarket",
   drugstore: "kusuri",
+  clinic: "byoin",
   kuyakusho: "yakusho",
   ginko: "ginko",
   gomi: "gomi",
@@ -105,6 +109,7 @@ const STAGES = [
   stage2,
   nippo,
   denwa,
+  mail,
   shitsumon,
   stage3,
   review,
@@ -117,6 +122,7 @@ const STAGES = [
   konbini,
   supermarket,
   kusuri,
+  byoin,
   yakusho,
   ginko,
   gomi,
@@ -170,6 +176,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   konbini: [konbini],
   supermarket: [supermarket],
   kusuri: [kusuri],
+  byoin: [byoin],
   yakusho: [yakusho],
   ginko: [ginko],
   gomi: [gomi],
@@ -184,6 +191,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   konbini: ["reji", "atatameru", "fukuro", "onigiri"],
   supermarket: ["supermarket", "tamago", "self-regi", "zeikomi", "hangaku"],
   kusuri: ["drugstore", "kazegusuri", "yakuzaishi", "shokugo"],
+  byoin: ["naika", "uketsuke", "hokensho", "monshinhyo", "shinsatsu", "shohosen"],
   yakusho: ["kuyakusho", "madoguchi", "bangofuda", "zairyu-card"],
   ginko: ["furikomi", "koza", "bangofuda", "inkan", "ansho-bango", "tsucho"],
   gomi: ["gomi", "yobi", "shigen", "bunbetsu"],

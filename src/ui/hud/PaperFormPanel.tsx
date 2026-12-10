@@ -164,7 +164,7 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
             disabled={spec.fields.every((f) => !(texts[f.id] ?? "").trim())}
             data-testid="yform-check"
           >
-            <RubyText text={t("yform.submit")} />
+            <RubyText text={t(spec.submit ?? "yform.submit")} />
           </button>
         )}
       </footer>

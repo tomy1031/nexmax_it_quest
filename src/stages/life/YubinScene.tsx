@@ -61,7 +61,7 @@ import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Shot, V3 } from "@/three/layout";
 
 /**
- * マンションの 郵便受け（不在票と 再配達。docs/design/08_ランチと飲み会.md §5-5）。
+ * マンションの 郵便受け（不在票と 再配達。docs/design/08_ランチと飲み会.md §5-6）。
  * ごみの ステージと 同じ「コーポさくら」の 1階の 前。夜 7時20分（仕事の 帰り）。形は yubin-parts.ts。
  * 進むのに 要る 字（郵便受けの 部屋の 番号・不在票の 中身）は 3D の 中に 書く（必ず守るルール10）。
  *
