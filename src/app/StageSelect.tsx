@@ -22,6 +22,7 @@ import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
+import mail from "@content/stages/mail.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
@@ -62,7 +63,8 @@ type StageTab =
   | "nippo"
   | "review"
   | "denwa"
-  | "shitsumon";
+  | "shitsumon"
+  | "mail";
 
 /** ステージ id から 所属エリアを 引く。 */
 const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
@@ -75,6 +77,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   review: "work",
   shitsumon: "work",
   denwa: "work",
+  mail: "work",
   ame: "team",
   3: "team",
   shogai: "team",
@@ -162,6 +165,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressShitsumon?.cleared || progressShitsumon?.section);
   const shitsumonNew = shitsumonOpen && !progressShitsumon;
+  // 日程の メール（会議の 日を 決める）。ステージ2を クリアすると 開く
+  const progressMail = useGame((s) => s.stages.mail);
+  const mailOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressMail?.cleared || progressMail?.section);
+  const mailNew = mailOpen && !progressMail;
   // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く
   const progressLunch = useGame((s) => s.stages.lunch);
   const lunchOpen =
@@ -389,6 +399,18 @@ export function StageSelect() {
           locked: !denwaOpen,
           isNew: denwaNew,
         },
+        {
+          id: "mail",
+          order: 10,
+          kind: "flat",
+          label: t("select.tabMail"),
+          icon: "✉️",
+          roof: "#c2577a",
+          wall: "#fdeef3",
+          cleared: Boolean(progressMail?.cleared),
+          locked: !mailOpen,
+          isNew: mailNew,
+        },
       ],
     },
     {
@@ -401,7 +423,7 @@ export function StageSelect() {
       spots: [
         {
           id: "ame",
-          order: 10,
+          order: 11,
           kind: "flat",
           label: t("select.tabAme"),
           icon: "☔",
@@ -413,7 +435,7 @@ export function StageSelect() {
         },
         {
           id: 3,
-          order: 11,
+          order: 12,
           kind: "shop",
           label: t("select.tabStage3"),
           icon: "🍵",
@@ -425,7 +447,7 @@ export function StageSelect() {
         },
         {
           id: "shogai",
-          order: 12,
+          order: 13,
           kind: "tall",
           label: t("select.tabShogai"),
           icon: "🚨",
@@ -447,7 +469,7 @@ export function StageSelect() {
       spots: [
         {
           id: "life2",
-          order: 13,
+          order: 14,
           words: shopWords("lunch2"),
           kind: "shop",
           label: t("select.tabSample"),
@@ -460,7 +482,7 @@ export function StageSelect() {
         },
         {
           id: "konbini",
-          order: 14,
+          order: 15,
           words: shopWords("konbini"),
           kind: "flat",
           label: t("select.tabKonbini"),
@@ -473,7 +495,7 @@ export function StageSelect() {
         },
         {
           id: "supermarket",
-          order: 15,
+          order: 16,
           words: shopWords("supermarket"),
           kind: "flat",
           label: t("select.tabSuper"),
@@ -486,7 +508,7 @@ export function StageSelect() {
         },
         {
           id: "kusuri",
-          order: 16,
+          order: 17,
           words: shopWords("kusuri"),
           kind: "shop",
           label: t("select.tabKusuri"),
@@ -499,7 +521,7 @@ export function StageSelect() {
         },
         {
           id: "yakusho",
-          order: 17,
+          order: 18,
           words: shopWords("yakusho"),
           kind: "tall",
           label: t("select.tabYakusho"),
@@ -512,7 +534,7 @@ export function StageSelect() {
         },
         {
           id: "ginko",
-          order: 18,
+          order: 19,
           words: shopWords("ginko"),
           kind: "tall",
           label: t("select.tabGinko"),
@@ -1198,6 +1220,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 日程の メール（会議の 日を 決める。docs/design/09_チケットと朝礼.md §13） */}
+              {tab === "mail" && (
+                <StageTicketCard
+                  stageNo="mail"
+                  badgeKey="select.mail"
+                  stageId="mail"
+                  stage={mail}
+                  stops={MAIL_STOPS}
+                  lockedKey="nittei.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#f8d7e3_0%,#fbeef3_55%,#e6f0fa_100%)]"
+                  badgeBg="bg-[#a3375f]"
+                  unlocked={mailOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/mail?from=${section}` : "/stage/mail")
+                  }
+                />
+              )}
+
               {/* チャットで 質問（開発の 環境の エラー。docs/design/09_チケットと朝礼.md §12） */}
               {tab === "shitsumon" && (
                 <StageTicketCard
@@ -1481,6 +1523,12 @@ const DENWA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "phone", key: "denwa.stop1" },
   { img: "memo", key: "denwa.stop2" },
   { img: "bow", key: "denwa.stop3" },
+];
+
+const MAIL_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "clock", key: "nittei.stop1" },
+  { img: "mail", key: "nittei.stop2" },
+  { img: "handshake", key: "nittei.stop3" },
 ];
 
 const SHITSUMON_STOPS: readonly { img: string; key: UiKey }[] = [

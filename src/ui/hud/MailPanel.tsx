@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { MailFieldId } from "@/content/schema";
 import { judgeMail } from "@/lib/ai/decisions";
 import { playSfx } from "@/lib/audio";
@@ -11,10 +11,12 @@ import {
   type MailStatus,
   type MailTexts,
 } from "@/lib/mail";
+import { formatCell, gameYear, nitteiById, useNittei } from "@/lib/nittei";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
+import { NitteiCalendar } from "@/ui/hud/NitteiCalendar";
 
 type Phase = "write" | "checking" | "checked" | "sent" | "replied";
 
@@ -32,6 +34,8 @@ const REPLY_DELAY_MS = 1400;
  * 左に 架空の 山田さんの ていねいで ない 下書き、右に 自分で 書く メール（件名・宛名・名乗り・お礼・次の 予定・結び）。
  * 欄ごとに 自分で 書く（選択式に しない）。判定は 欄ごとに ○△✕。不合格は 直す ことを 1つだけ 出す（答えの 文は 出さない）。
  * 合格すると 送信され、少し あとに 山本社長から 決まった 文の 返事が 届く。
+ * 会議の 日を 決める メール（calendar が ある。docs/design/09 §13）は、左に 山田さんの 下書きの 代わりに 予定の 表、
+ * 右に 決まった 行（あいさつ・名乗り・用件。preset）と 候補日 3つの 欄。返事は 次の 画面（panel "nittei"）で 届く。
  */
 export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => void }) {
   const mail = MAILS.find((m) => m.id === mailId) ?? MAILS[0]!;
@@ -42,22 +46,27 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
   const [texts, setTexts] = useState<MailTexts>(EMPTY_MAIL);
   const [phase, setPhase] = useState<Phase>("write");
   const [result, setResult] = useState<MailJudgeResult | null>(null);
+  const calendar = nitteiById(mail.calendar);
+  const year = useMemo(() => gameYear(), []);
+  const found = useNittei((s) => s.found);
 
-  // 送信の あと、少し 待って 返事が 届く
+  // 送信の あと、少し 待って 返事が 届く（返事が 無い メールは 送って おわり）
   useEffect(() => {
-    if (phase !== "sent") return;
+    if (phase !== "sent" || !mail.reply) return;
     const id = window.setTimeout(() => {
       setPhase("replied");
       playSfx("ok");
     }, REPLY_DELAY_MS);
     return () => window.clearTimeout(id);
-  }, [phase]);
+  }, [phase, mail.reply]);
 
   const send = async () => {
     setPhase("checking");
     const res = await judgeMail(useSettings.getState().geminiKey, mail, texts);
     setResult(res);
     if (res.passed) {
+      // 送った 候補日は、次の 画面（山本社長の 返事）と 3D の かべの 画面で 使う
+      if (res.cells) useNittei.setState({ kouho: res.cells });
       setPhase("sent");
       playSfx("ok");
     } else {
@@ -84,7 +93,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
   const fixText = !fix
     ? ""
     : fix.kind === "field"
-      ? (mail.fields.find((f) => f.id === fix.id)?.fix ?? "")
+      ? (result?.notes?.[fix.id] ?? mail.fields.find((f) => f.id === fix.id)?.fix ?? "")
       : fix.kind === "casual"
         ? t("mail.casual", { word: fix.word })
         : t("mail.politeNg");
@@ -116,47 +125,70 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         {/* 左: 山田さんの 下書き と、メールの 形 */}
         <aside className="flex min-h-0 flex-col gap-2 overflow-y-auto border-r border-[#d0d7de] bg-[#f6f8fa] p-3">
-          <section
-            className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
-            data-testid="mail-draft"
-          >
-            <p className="flex items-center gap-2 border-b border-[#d0d7de] bg-[#fff4e5] px-3 py-1 font-extrabold">
-              <span aria-hidden>📝</span>
-              <RubyText text={t("mail.draftOf", { who: mail.draft.who })} />
-            </p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
-              <dt className="text-[#57606a]">
-                <RubyText text={t("mail.fromLabel")} />
-              </dt>
-              <dd>
-                <RubyText text={mail.draft.who} /> &lt;{mail.draft.address}&gt;
-              </dd>
-              <dt className="text-[#57606a]">
-                <RubyText text={t("mail.toLabel")} />
-              </dt>
-              <dd>{mail.to.address}</dd>
-              <dt className="text-[#57606a]">
-                <RubyText text={t("mail.subjectLabel")} />
-              </dt>
-              <dd className={mail.draft.subject ? "" : "text-[#8c959f]"}>
-                {mail.draft.subject ? (
-                  <RubyText text={mail.draft.subject} />
-                ) : (
-                  <RubyText text={t("mail.noSubject")} />
-                )}
-              </dd>
-            </dl>
-            <div className="px-3 py-1 text-lg leading-[2] font-bold">
-              {mail.draft.body.map((line, i) => (
-                <p key={i}>
-                  <GlossText text={line} />
-                </p>
-              ))}
-            </div>
-            <p className="border-t border-[#eaeef2] px-3 py-1 text-sm font-extrabold text-[#b03a2e]">
-              <RubyText text={t("mail.draftNote")} />
-            </p>
-          </section>
+          {calendar && (
+            <section
+              className="shrink-0 rounded-xl border border-[#d0d7de] bg-white px-2 py-1"
+              data-testid="mail-calendar"
+            >
+              <p className="flex items-center gap-2 font-extrabold text-[#1d3557]">
+                <span aria-hidden>📅</span>
+                <RubyText text={t("mail.calendar")} />
+                <span className="text-sm text-[#57606a]">
+                  <RubyText text={calendar.title} />
+                </span>
+              </p>
+              <NitteiCalendar
+                task={calendar}
+                year={year}
+                found={found}
+                compact
+                testid="mail-calendar-grid"
+              />
+            </section>
+          )}
+          {mail.draft && (
+            <section
+              className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
+              data-testid="mail-draft"
+            >
+              <p className="flex items-center gap-2 border-b border-[#d0d7de] bg-[#fff4e5] px-3 py-1 font-extrabold">
+                <span aria-hidden>📝</span>
+                <RubyText text={t("mail.draftOf", { who: mail.draft.who })} />
+              </p>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
+                <dt className="text-[#57606a]">
+                  <RubyText text={t("mail.fromLabel")} />
+                </dt>
+                <dd>
+                  <RubyText text={mail.draft.who} /> &lt;{mail.draft.address}&gt;
+                </dd>
+                <dt className="text-[#57606a]">
+                  <RubyText text={t("mail.toLabel")} />
+                </dt>
+                <dd>{mail.to.address}</dd>
+                <dt className="text-[#57606a]">
+                  <RubyText text={t("mail.subjectLabel")} />
+                </dt>
+                <dd className={mail.draft.subject ? "" : "text-[#8c959f]"}>
+                  {mail.draft.subject ? (
+                    <RubyText text={mail.draft.subject} />
+                  ) : (
+                    <RubyText text={t("mail.noSubject")} />
+                  )}
+                </dd>
+              </dl>
+              <div className="px-3 py-1 text-lg leading-[2] font-bold">
+                {mail.draft.body.map((line, i) => (
+                  <p key={i}>
+                    <GlossText text={line} />
+                  </p>
+                ))}
+              </div>
+              <p className="border-t border-[#eaeef2] px-3 py-1 text-sm font-extrabold text-[#b03a2e]">
+                <RubyText text={t("mail.draftNote")} />
+              </p>
+            </section>
+          )}
 
           <section
             className="shrink-0 rounded-xl border-2 border-dashed border-[#9db4cc] bg-white px-3 py-1"
@@ -219,15 +251,28 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                 <RubyText text={t("mail.body")} />
               </p>
               {bodyFields.map((f) => (
-                <FieldRow
-                  key={f.id}
-                  label={f.label}
-                  frame={f.frame}
-                  value={texts[f.id]}
-                  status={phase === "checked" ? result?.items[f.id] : undefined}
-                  onChange={(v) => edit(f.id, v)}
-                  id={f.id}
-                />
+                <Fragment key={f.id}>
+                  <FieldRow
+                    label={f.label}
+                    frame={f.frame}
+                    value={texts[f.id]}
+                    status={phase === "checked" ? result?.items[f.id] : undefined}
+                    onChange={(v) => edit(f.id, v)}
+                    id={f.id}
+                  />
+                  {(mail.preset ?? [])
+                    .filter((p) => p.after === f.id)
+                    .map((p, i) => (
+                      <Row key={i} label={p.label}>
+                        <span
+                          className="min-w-0 flex-1 rounded-lg bg-[#f6f8fa] px-2 py-0.5 leading-[1.9] font-bold text-[#424a53]"
+                          data-testid="mail-preset"
+                        >
+                          <GlossText text={fill(p.text, vars)} />
+                        </span>
+                      </Row>
+                    ))}
+                </Fragment>
               ))}
               <div
                 className="mt-1 border-t border-dashed border-[#d0d7de] pt-1 text-sm leading-[2] font-bold text-[#57606a]"
@@ -251,6 +296,18 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
               replied={phase === "replied"}
               vars={vars}
               result={result}
+              sent={
+                calendar && result?.cells
+                  ? [
+                      texts.atena.trim(),
+                      ...result.cells.map(
+                        (c) =>
+                          `${t("nittei.bullet")}${formatCell(calendar, calendar.weekAfter, c, year)}`,
+                      ),
+                      texts.musubi.trim(),
+                    ]
+                  : null
+              }
             />
           )}
         </section>
@@ -286,7 +343,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
           <button
             type="button"
             className="btn btn-primary"
-            disabled={phase !== "replied"}
+            disabled={mail.reply ? phase !== "replied" : false}
             onClick={onDone}
             data-testid="mail-next"
           >
@@ -377,13 +434,17 @@ function Inbox({
   replied,
   vars,
   result,
+  sent,
 }: {
   mail: (typeof MAILS)[number];
   subject: string;
   replied: boolean;
   vars: Record<string, string>;
   result: MailJudgeResult | null;
+  /** 返事が 無い メールで、送った メールの 中身（宛名・候補日・結び）。 */
+  sent: string[] | null;
 }) {
+  const reply = mail.reply;
   return (
     <div className="flex flex-col gap-2" data-testid="mail-inbox">
       <p
@@ -394,44 +455,78 @@ function Inbox({
         <RubyText text={t("mail.pass")} /> <RubyText text={t("mail.sent")} />
       </p>
       {result && <SourceNote source={result.source} />}
-      <p className="font-extrabold text-[#1d3557]">
-        <span aria-hidden>📥</span> <RubyText text={t("mail.inbox")} />
-      </p>
-      {!replied ? (
-        <p className="font-bold text-[#57606a]" data-testid="mail-wait">
-          <RubyText text={t("mail.wait")} />
-        </p>
-      ) : (
+      {!reply ? (
         <article
-          className="pop overflow-hidden rounded-xl border-2 border-[#9db4cc] bg-white"
-          data-testid="mail-reply"
+          className="pop overflow-hidden rounded-xl border-2 border-[#9fd8b8] bg-white"
+          data-testid="mail-sent"
         >
-          <p className="bg-[#1d3557] px-3 py-1 font-extrabold text-white">
-            <RubyText text={t("mail.arrived")} />
+          <p className="bg-[#1f7a4d] px-3 py-1 font-extrabold text-white">
+            <span aria-hidden>📤</span> <RubyText text={t("mail.sentMail")} />
           </p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
             <dt className="text-[#57606a]">
-              <RubyText text={t("mail.fromLabel")} />
+              <RubyText text={t("mail.toLabel")} />
             </dt>
             <dd>
-              <RubyText text={mail.reply.who} /> &lt;{mail.reply.address}&gt;
+              <RubyText text={mail.to.name} /> &lt;{mail.to.address}&gt;
             </dd>
             <dt className="text-[#57606a]">
               <RubyText text={t("mail.subjectLabel")} />
             </dt>
             <dd>
-              {"Re: "}
               <RubyText text={subject} />
             </dd>
           </dl>
-          <div className="px-3 py-1.5 text-lg leading-[2.1] font-bold">
-            {mail.reply.body.map((line, i) => (
-              <p key={i} className={i === 2 || i === mail.reply.body.length - 1 ? "mt-1.5" : ""}>
-                <GlossText text={fill(line, vars)} />
+          <div className="px-3 py-1.5 text-lg leading-[2] font-bold">
+            {(sent ?? []).map((line, i) => (
+              <p key={i}>
+                <RubyText text={line} />
               </p>
             ))}
           </div>
         </article>
+      ) : (
+        <>
+          <p className="font-extrabold text-[#1d3557]">
+            <span aria-hidden>📥</span> <RubyText text={t("mail.inbox")} />
+          </p>
+          {!replied ? (
+            <p className="font-bold text-[#57606a]" data-testid="mail-wait">
+              <RubyText text={t("mail.wait")} />
+            </p>
+          ) : (
+            <article
+              className="pop overflow-hidden rounded-xl border-2 border-[#9db4cc] bg-white"
+              data-testid="mail-reply"
+            >
+              <p className="bg-[#1d3557] px-3 py-1 font-extrabold text-white">
+                <RubyText text={t("mail.arrived")} />
+              </p>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
+                <dt className="text-[#57606a]">
+                  <RubyText text={t("mail.fromLabel")} />
+                </dt>
+                <dd>
+                  <RubyText text={reply.who} /> &lt;{reply.address}&gt;
+                </dd>
+                <dt className="text-[#57606a]">
+                  <RubyText text={t("mail.subjectLabel")} />
+                </dt>
+                <dd>
+                  {"Re: "}
+                  <RubyText text={subject} />
+                </dd>
+              </dl>
+              <div className="px-3 py-1.5 text-lg leading-[2.1] font-bold">
+                {reply.body.map((line, i) => (
+                  <p key={i} className={i === 2 || i === reply.body.length - 1 ? "mt-1.5" : ""}>
+                    <GlossText text={fill(line, vars)} />
+                  </p>
+                ))}
+              </div>
+            </article>
+          )}
+        </>
       )}
     </div>
   );

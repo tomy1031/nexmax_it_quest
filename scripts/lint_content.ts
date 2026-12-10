@@ -42,6 +42,7 @@ import {
   incidentsFile,
   dengonFile,
   shitsumonFile,
+  nitteiFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -332,6 +333,70 @@ const shitsumonIds = new Set<string>();
   collect(readJson(path), path, undefined, SHITSUMON_SKIP);
 }
 
+// ── 会議の 日を 決める（content/nittei.json。docs/design/09_チケットと朝礼.md §13） ──
+// slots・busy の day・slot・color・address・casual（決まりの 判定）は 学生が 読まない。name・label・what・at は 学生が 読む。
+const NITTEI_SKIP = new Set([
+  "$comment",
+  "weekChars",
+  "id",
+  "weekAfter",
+  "start",
+  "end",
+  "color",
+  "address",
+  "casual",
+  "why",
+  "subject",
+  "from",
+]);
+const NITTEI_STEPS = ["find", "sample", "yamada", "reply"];
+const nitteiIds = new Set<string>();
+{
+  const path = "content/nittei.json";
+  const data = check(path, nitteiFile);
+  const whyIds = new Set(
+    ((parsed.get("content/whys.json") as z.infer<typeof whysFile> | undefined)?.whys ?? []).map(
+      (w) => w.id,
+    ),
+  );
+  if (data) {
+    parsed.set(path, data);
+    for (const task of data.tasks) {
+      if (nitteiIds.has(task.id)) errors.push(`${path}: 「${task.id}」が 重なって いる`);
+      nitteiIds.add(task.id);
+      const slotIds = new Set(task.slots.map((x) => x.id));
+      const cells = [
+        ...task.people.flatMap((p) => p.busy),
+        ...task.sample.parts.flatMap((p) => p.cells ?? []),
+      ];
+      for (const c of cells)
+        if (!slotIds.has(c.slot))
+          errors.push(`${path}: 「${task.id}」の こま「${c.slot}」が slots に 無い`);
+      // 2人とも 空いて いる こまが need より 少ないと、候補日が 書けない
+      let free = 0;
+      for (let day = 1; day <= 5; day += 1)
+        for (const sl of task.slots)
+          if (!task.people.some((p) => p.busy.some((b) => b.day === day && b.slot === sl.id)))
+            free += 1;
+      if (free < task.need)
+        errors.push(
+          `${path}: 「${task.id}」の 2人とも 空いて いる こまが ${free}つ（${task.need}つ 要る）`,
+        );
+      for (const p of task.sample.parts)
+        if (p.why && !whyIds.has(p.why))
+          errors.push(`${path}: 「${task.id}」の なぜ？「${p.why}」が content/whys.json に 無い`);
+    }
+  }
+  collect(readJson(path), path, undefined, NITTEI_SKIP);
+}
+// メールの 予定の 表（calendar）が ある こと
+for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> | undefined)
+  ?.mails ?? [])
+  if (m.calendar && !nitteiIds.has(m.calendar))
+    errors.push(
+      `content/mails.json: 「${m.id}」の 予定の 表「${m.calendar}」が content/nittei.json に 無い`,
+    );
+
 // ── リスニング（content/listenings/*.json。docs/design/02_リスニング.md） ──
 /** リスニングの 中で 学生の 目に 入らない 値（label は 学生が 読むので、ここでは 調べる）。 */
 const LISTENING_SKIP = new Set([
@@ -468,6 +533,13 @@ for (const [path, data] of parsed) {
         if (!shitsumonIds.has(task ?? "") || !SHITSUMON_STEPS.includes(step ?? ""))
           errors.push(
             `${w}: 質問の 画面「${b.mode}」が content/shitsumon.json に 無い（id:run・fix・ask・setup・thanks）`,
+          );
+      }
+      if (b.t === "panel" && b.id === "nittei") {
+        const [task, step] = (b.mode ?? "").split(":");
+        if (!nitteiIds.has(task ?? "") || !NITTEI_STEPS.includes(step ?? ""))
+          errors.push(
+            `${w}: 日程の 画面「${b.mode}」が content/nittei.json に 無い（id:find・sample・yamada・reply）`,
           );
       }
       if (b.t === "eat")

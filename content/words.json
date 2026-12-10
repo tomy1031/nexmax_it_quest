@@ -3311,6 +3311,32 @@
       "easy": "とちゅうの 駅や 場所を 通って 行く ことです。",
       "en": "via / passing through",
       "kind": "life"
+    },
+    {
+      "id": "nittei",
+      "word": "日程",
+      "icon": "📅",
+      "easy": "何日の 何時に するか という 予定です。",
+      "en": "schedule (the date and time of an event)",
+      "kind": "work"
+    },
+    {
+      "id": "tsugou",
+      "word": "都合",
+      "forms": ["ご都合"],
+      "icon": "🗓️",
+      "easy": "その 時間に できるか どうか です。",
+      "en": "whether a time works for someone (availability)",
+      "kind": "work"
+    },
+    {
+      "id": "kouho",
+      "word": "候補",
+      "forms": ["候補日"],
+      "icon": "🗳️",
+      "easy": "えらぶ 前の、いくつかの 案です。",
+      "en": "candidate / option to choose from",
+      "kind": "work"
     }
   ]
 }

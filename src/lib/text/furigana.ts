@@ -47,6 +47,22 @@ const FUN_DIGITS = [2, 5, 7, 9];
 const WAVE = "\u301c";
 
 /**
+ * 日付の あとの（ ）の 中の 曜日 1字（「4月20日（火）」の「火」は「か」）。
+ * 辞書は 漢字から 始まる 表記しか 持てず、「（火）」を 見出しに できないので、ここで 決める。
+ */
+const WEEKDAY_READING: Record<string, string> = {
+  "\u6708": "\u3052\u3064",
+  "\u706b": "\u304b",
+  "\u6c34": "\u3059\u3044",
+  "\u6728": "\u3082\u304f",
+  "\u91d1": "\u304d\u3093",
+  "\u571f": "\u3069",
+  "\u65e5": "\u306b\u3061",
+};
+const PAREN_OPEN = "\uff08(";
+const PAREN_CLOSE = "\uff09)";
+
+/**
  * 読み辞書から索引を作る。
  * 複合語を単漢字より先に当てるため、表記の長い順に並べる
  *（「新人」を「新」「人」に割らないための最長一致）。
@@ -123,6 +139,20 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
     if (text[i] === MONTH && i > 0 && COUNTER_KA.includes(text[i - 1] ?? "")) {
       flushPlain(i);
       segments.push({ text: MONTH, reading: GETSU });
+      i += 1;
+      plainStart = i;
+      continue;
+    }
+    // 「（火）」のように（ ）の 中に 1字だけ ある 曜日
+    const weekday = WEEKDAY_READING[text[i] ?? ""];
+    if (
+      weekday &&
+      i > 0 &&
+      PAREN_OPEN.includes(text[i - 1] ?? "") &&
+      PAREN_CLOSE.includes(text[i + 1] ?? "\u0000")
+    ) {
+      flushPlain(i);
+      segments.push({ text: text[i]!, reading: weekday });
       i += 1;
       plainStart = i;
       continue;

@@ -105,9 +105,9 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "normal");
 
-  // 全 18 ステージが 4 エリアに 整理されている
+  // 全 19 ステージが 4 エリアに 整理されている
   const all = await allSpots(page);
-  expect(all).toHaveLength(18);
+  expect(all).toHaveLength(19);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   expect(all.find((s) => s.id === "life")!.words!.found).toBe(2);
@@ -125,7 +125,7 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   }
 
   // 進み具合バーが 表示される
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 18");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 19");
 
   await page.waitForTimeout(1200);
   await page.screenshot({ path: "e2e-screens/town3d-area1.png" });
@@ -136,11 +136,11 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   await expect(page.getByTestId("shop-words-lunch")).toHaveAttribute("data-found", "2");
   await expect(page.getByTestId("shop-words-lunch")).toContainText("2 /");
 
-  // エリア2（IT の 仕事）に 切り替え → 5けんが 3D に 出る → ステージ2 を クリック
+  // エリア2（IT の 仕事）に 切り替え → 6けんが 3D に 出る → ステージ2 を クリック
   await page.getByTestId("area-tab-work").click();
   await expect
     .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual(["2", "nippo", "review", "shitsumon", "denwa"]);
+    .toEqual(["2", "nippo", "review", "shitsumon", "denwa", "mail"]);
   await clickBuilding(page, "2");
   await expect(page.getByTestId("stage-card-2")).toBeVisible();
   await page.waitForTimeout(600);

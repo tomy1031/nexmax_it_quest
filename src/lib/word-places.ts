@@ -18,6 +18,7 @@ import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
+import mail from "@content/stages/mail.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -98,6 +99,7 @@ const STAGES = [
   stage2,
   nippo,
   denwa,
+  mail,
   shitsumon,
   stage3,
   review,
