@@ -1377,7 +1377,7 @@
     {
       "id": "ses-risa-greet",
       "partner": "risa",
-      "voice": "Kore",
+      "voice": "Aoede",
       "optional": true,
       "persona": "You are Risa, a friendly saleswoman at the Japanese IT company NextMake. You are meeting a new employee for the first time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
       "steps": [
@@ -1394,7 +1394,7 @@
     {
       "id": "mensetsu-renshu",
       "partner": "risa",
-      "voice": "Kore",
+      "voice": "Aoede",
       "optional": true,
       "sheet": true,
       "persona": "You are Risa, a saleswoman at NextMake. In this practice you play the role of the customer who interviews the learner before an SES job. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
@@ -1429,14 +1429,52 @@
         {
           "kind": "answer",
           "ask": "何か 質問は ありますか。",
-          "hint": "仕事は 何時からですか。",
-          "moreHints": ["どの 言語を 使いますか。", "チームは 何人ですか。"],
+          "hint": "どの 言語を 使いますか。",
+          "moreHints": ["チームは 何人ですか。", "仕事は 何時からですか。"],
           "check": [["ですか", "ますか", "でしょうか"]],
           "need": 1,
           "retry": "『ありません』では なく、1つ 聞きましょう。"
         }
       ],
       "closing": "いい 質問ですね。練習は ここまでです。"
+    },
+    {
+      "id": "jikan-kakunin",
+      "partner": "risa",
+      "voice": "Aoede",
+      "optional": true,
+      "persona": "You are Risa, a saleswoman at NextMake. Tomorrow the learner has a job interview at Neon Mall at 10:00, and you will meet in front of the building at 9:45. Now you check calmly and clearly that the learner remembers the time and what to do if the train is late. Never scold. Ask only the fixed questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "明日は、何時に 会いますか。",
+          "hint": "9時45分に 会います。",
+          "check": [
+            [
+              "9時45",
+              "9じ45",
+              "9:45",
+              "九時四十五",
+              "九時45",
+              "9時四十五",
+              "くじよんじゅうご",
+              "くじしじゅうご",
+              "9時よんじゅうご"
+            ]
+          ],
+          "need": 1,
+          "retry": "モニターの 時計を 見ましょう。9時45分です。"
+        },
+        {
+          "kind": "answer",
+          "ask": "電車が 遅れたら、どう しますか。",
+          "hint": "すぐ、りささんに 電話します。",
+          "check": [["電話", "でんわ", "連絡", "れんらく"]],
+          "need": 1,
+          "retry": "『電話します』か『連絡します』を 言いましょう。"
+        }
+      ],
+      "closing": "はい。それなら 安心です。"
     },
     {
       "id": "mensetsu-honban",
@@ -1475,6 +1513,44 @@
       "closing": "よく 分かりました。ありがとう ございます。"
     },
     {
+      "id": "mensetsu-jikan",
+      "partner": "kimura",
+      "voice": "Charon",
+      "optional": true,
+      "persona": "You are Mr. Kimura, the person in charge of the system at Neon Mall. In the interview you check that the learner can come on time every day and knows what to do when the train is late. You are kind and speak clearly. Ask only the fixed questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "毎日、9時に 来られますか。",
+          "hint": "はい。毎日、9時の 前に 来ます。",
+          "check": [
+            [
+              "来ます",
+              "来られます",
+              "来られ",
+              "来れます",
+              "きます",
+              "こられます",
+              "これます",
+              "大丈夫",
+              "だいじょうぶ"
+            ]
+          ],
+          "need": 1,
+          "retry": "『はい、来ます』と 言いましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "電車が 遅れた ときは、どう しますか。",
+          "hint": "すぐ、電話で 連絡します。",
+          "check": [["電話", "でんわ", "連絡", "れんらく"]],
+          "need": 1,
+          "retry": "練習と 同じです。『電話します』『連絡します』。"
+        }
+      ],
+      "closing": "時間を 守る 人は、安心です。"
+    },
+    {
       "id": "mensetsu-shitsumon",
       "partner": "kimura",
       "voice": "Charon",
@@ -1485,8 +1561,8 @@
         {
           "kind": "answer",
           "ask": "何か 質問は ありますか。",
-          "hint": "仕事は 何時からですか。",
-          "moreHints": ["どの 言語を 使いますか。", "チームは 何人ですか。"],
+          "hint": "どの 言語を 使いますか。",
+          "moreHints": ["チームは 何人ですか。", "昼ご飯は どこで 食べますか。"],
           "check": [["ですか", "ますか", "でしょうか"]],
           "need": 1,
           "retry": "『ありません』では なく、1つ 聞きましょう。"

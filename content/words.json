@@ -3400,6 +3400,31 @@
       "easy": "今の 月の 次の 月です。",
       "en": "next month",
       "kind": "life"
+    },
+    {
+      "id": "chikoku",
+      "word": "遅刻",
+      "icon": "⏰",
+      "easy": "約束の 時間に 遅れる ことです。",
+      "en": "being late",
+      "kind": "work"
+    },
+    {
+      "id": "mamoru",
+      "word": "守る",
+      "icon": "🤝",
+      "easy": "決めた ことの とおりに します。",
+      "en": "to keep (time, a rule)",
+      "kind": "work"
+    },
+    {
+      "id": "maniau",
+      "word": "間に合う",
+      "forms": ["間に 合い", "間に 合う"],
+      "icon": "🏃",
+      "easy": "時間の 前に 着きます。",
+      "en": "to be in time",
+      "kind": "work"
     }
   ]
 }

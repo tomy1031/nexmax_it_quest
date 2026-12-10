@@ -5,7 +5,8 @@ import { mkdirSync } from "node:fs";
  * SES「スキルシートと 面接」（docs/design/12_スキルシートと面接.md）を 最初から 最後まで 通す。
  * チケットに 返事を 書く（1回目は 足りない）→ 会議室A で りささんに あいさつ（声）→ SES の 図を 読む →
  * 奥田さんの スキルシートの 見本を 読む → 自分の スキルシートを 書く（得意な こと・自己PR は 1回目に わざと 足りない 文）→
- * 面接の 練習（声。横に 自分の スキルシート）→ 梅田の 本社（看板の 階）→ 30階の 面接（いすの 前で 待つ・声・質問）→
+ * 面接の 練習（声。横に 自分の スキルシート）→ 遅刻を しない（モニターの 時計・声で 時間の 確認）→
+ * 梅田の 本社（広場の 時計・看板の 階）→ 30階の 面接（いすの 前で 待つ・声・時間・質問）→
  * 章の おわりの 報告 → 修了証。選ぶ 問題は、1回目に わざと まちがえる。
  * 声の 会話は キーが ある ときだけ 出る（optional）。テストでは __fakeLive で にせの 相手を 置く。
  */
@@ -45,11 +46,13 @@ const ANSWERS: Record<string, string[]> = {
     "まず自分で調べます。それから先輩に聞きます。",
     "仕事は何時からですか。",
   ],
+  "jikan-kakunin": ["9時45分に会います。", "すぐ、りささんに電話します。"],
   "mensetsu-honban": [
     "ソクと申します。よろしくお願いします。",
     "学校でアプリを作りました。",
     "まず調べます。それから奥田さんに聞きます。",
   ],
+  "mensetsu-jikan": ["はい。毎日、9時の前に来ます。", "すぐ、電話で連絡します。"],
   "mensetsu-shitsumon": ["チームは何人ですか。"],
 };
 
@@ -57,6 +60,7 @@ const ANSWERS: Record<string, string[]> = {
 const RIGHT: Record<string, string> = {
   "SESでは、どこで 働きますか。": "お客さまの 会社",
   "奥田さんは、Javaが できますか。": "勉強して います",
+  "明日、何時に ビルの 前へ 行きますか。": "9時45分",
   "看板を 見て ください。面接は 何階ですか。": "30階",
   "いすの 前に 来ました。どう しますか。": "立って 待つ",
   "ネオンモールで、何を 作りますか。": "アプリの 新しい 機能",
@@ -126,17 +130,20 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           "skillsheet:example",
           "skillsheet:write",
           "talk:mensetsu-renshu",
+          "talk:jikan-kakunin",
           "talk:mensetsu-honban",
+          "talk:mensetsu-jikan",
           "talk:mensetsu-shitsumon",
           "wrap-report:skillsheet-day",
           "certificate:",
         ]);
-        expect(tips).toEqual(["skillsheet-honest"]);
-        expect(choices).toBe(5);
+        expect(tips).toEqual(["skillsheet-honest", "jikan-mamoru"]);
+        expect(choices).toBe(6);
         expect(p.todos.map((x) => [x.id, x.done])).toEqual([
           ["skillsheet", true],
           ["suit", true],
         ]);
+        expect(p.memos.map((m) => m.id)).toEqual(["skillsheet", "mensetsu"]);
         // 書いた スキルシートは 端末に 残る（DB には 送らない）
         const saved = await page.evaluate(() =>
           JSON.parse(localStorage.getItem("nexmax-it-quest:skillsheet") ?? "{}"),
@@ -170,9 +177,14 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
       if (key === "skillsheet:example") {
         await expect(page.getByTestId("skillsheet")).toHaveAttribute("data-mode", "example");
         await page.screenshot({ path: `${SHOTS}/skillsheet-example-0.png` });
+        const fields = ["gengo", "keiken", "tokui", "pr"];
         for (let i = 0; i < 4; i += 1) {
           await page.getByTestId("sheet-example-next").click();
           await expect(page.getByTestId("sheet-example")).toHaveAttribute("data-step", String(i));
+          // 今の 欄だけが 光る（ほかは うすい）
+          await expect(page.locator('[data-light="on"]')).toHaveAttribute("data-field", fields[i]!);
+          await expect(page.locator('[data-light="on"]')).toBeInViewport();
+          await page.waitForTimeout(300);
           await page.screenshot({ path: `${SHOTS}/skillsheet-example-${i + 1}.png` });
           if (i === 3) break;
         }
@@ -254,9 +266,20 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
       await page.evaluate((a) => {
         (window as unknown as { __fakeLive: unknown }).__fakeLive = { answers: a, reply: "はい" };
       }, ANSWERS[mode] ?? []);
-      // 面接の 練習と 面接は、会話の 横に 自分の スキルシートが 出る
-      if (mode.startsWith("mensetsu"))
-        await expect(page.getByTestId("talk-sheet")).toContainText("がんばります");
+      // 面接の 練習と 面接は、会話の 横に 自分の スキルシートが 出る（時間の 確認には 出さない）
+      if (mode.startsWith("mensetsu") && mode !== "mensetsu-jikan") {
+        const sheet = page.getByTestId("talk-sheet");
+        await expect(sheet).toContainText("がんばります");
+        // 1280×720 で 枠が 画面の 中に 収まり、紙の 中身が 切れない（スクロールしないで 全部 見える）
+        const fit = await sheet.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            inside: r.top >= 0 && r.bottom <= window.innerHeight,
+            noScroll: el.scrollHeight <= el.clientHeight + 1,
+          };
+        });
+        expect(fit).toEqual({ inside: true, noScroll: true });
+      } else await expect(page.getByTestId("talk-sheet")).toHaveCount(0);
       await page.getByTestId("talk-start").click();
       for (let i = 0; i < 40; i += 1) {
         await page.waitForTimeout(500);
@@ -332,6 +355,10 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
         ["紹介の 紙です", "v4-paper"],
         ["読みやすい", "v4-stamp"],
         ["役を します", "v5-plate"],
+        ["面接は 10時から", "v13-time1"],
+        ["1分でも 遅れたら", "v13-late"],
+        ["電車が 遅れる 日", "v13-call"],
+        ["9時40分です", "v14-clock"],
         ["上から 順番に", "v6-cards"],
         ["とても 高い ビル", "v7-tower"],
         ["小さく 見えます", "v9-window"],

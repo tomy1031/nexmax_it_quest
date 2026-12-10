@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { skillsheetFile } from "@/content/schema";
+import skillsheetStage from "@content/stages/skillsheet.json";
+import talksJson from "@content/talks.json";
+import tipsJson from "@content/tips.json";
+import { skillsheetFile, stageFile, talksFile, type Talk } from "@/content/schema";
+import { repeatOk } from "@/lib/voice-check";
 import { judgePr, judgeTokui } from "@/lib/ai/skillsheet-decision";
 import {
   availableKeiken,
@@ -175,5 +179,117 @@ describe("AI の 判定（Gemini Decision）", () => {
       ok: true,
       source: "rule",
     });
+  });
+});
+
+describe("台本の 流れ（遅刻を しない を 足した 形）", () => {
+  const stage = stageFile.parse(skillsheetStage);
+  const talks = new Map(talksFile.parse(talksJson).talks.map((x) => [x.id, x] as const));
+  type Beat = { t: string; id?: string; mode?: string; text?: string };
+  const beatsOf = (id: string) =>
+    (stage.sections.find((x) => x.id === id)?.beats ?? []) as unknown as Beat[];
+
+  it("場面の 順番: 面接の 練習の 次に 遅刻を しない、その 次に 梅田の 本社", () => {
+    expect(stage.sections.map((x) => x.id)).toEqual([
+      "s01-ticket",
+      "s02-ses",
+      "s03-kaku",
+      "s04-renshu",
+      "s04-jikan",
+      "s05-honsha",
+      "s06-mensetsu",
+    ]);
+    const jikan = stage.sections.find((x) => x.id === "s04-jikan")!;
+    expect(jikan.chapter).toBe(2);
+    expect(jikan.scene).toBe("meeting-room");
+    expect(jikan.words).toEqual(["chikoku", "renraku", "mamoru"]);
+    expect(stage.sections.find((x) => x.id === "s05-honsha")!.words).toContain("maniau");
+  });
+
+  it("スーツの やること と 面接の メモは、遅刻を しない の 場面に ある", () => {
+    const renshu = beatsOf("s04-renshu");
+    expect(renshu.some((b) => b.t === "todo-add" || b.t === "memo-add")).toBe(false);
+    const jikan = beatsOf("s04-jikan");
+    expect(jikan.find((b) => b.t === "todo-add")?.id).toBe("suit");
+    const memo = jikan.find((b) => b.t === "memo-add");
+    expect(memo?.id).toBe("mensetsu");
+    expect(memo?.text).toContain("9時45分");
+    const fx = jikan.filter((b) => b.t === "fx").map((b) => b.id);
+    expect(fx).toEqual(["time-monitor-1", "time-monitor-2", "time-monitor-3"]);
+    expect(beatsOf("s05-honsha").filter((b) => b.t === "fx")[0]?.id).toBe("plaza-clock");
+  });
+
+  it("台本が 使う 声の 会話と 豆知識が ある", () => {
+    const modes = stage.sections.flatMap((x) =>
+      (x.beats as unknown as Beat[])
+        .filter((b) => b.t === "panel" && b.id === "talk")
+        .map((b) => b.mode!),
+    );
+    expect(modes).toEqual([
+      "ses-risa-greet",
+      "mensetsu-renshu",
+      "jikan-kakunin",
+      "mensetsu-honban",
+      "mensetsu-jikan",
+      "mensetsu-shitsumon",
+    ]);
+    for (const m of modes) expect(talks.has(m)).toBe(true);
+    expect(tipsJson.tips.some((x) => x.id === "jikan-mamoru")).toBe(true);
+  });
+
+  it("りささんが 相手の 会話は Aoede の 声。時間の 会話には スキルシートを 出さない", () => {
+    for (const id of ["ses-risa-greet", "mensetsu-renshu", "jikan-kakunin"])
+      expect(talks.get(id)!.voice).toBe("Aoede");
+    expect(talks.get("mensetsu-jikan")!.voice).toBe("Charon");
+    expect(talks.get("jikan-kakunin")!.sheet).toBeFalsy();
+    expect(talks.get("mensetsu-jikan")!.sheet).toBeFalsy();
+  });
+
+  it("最後の 質問の ヒントは「どの 言語を 使いますか。」が 1つ目", () => {
+    for (const id of ["mensetsu-renshu", "mensetsu-shitsumon"]) {
+      const last = talks.get(id)!.steps.at(-1)!;
+      expect(last.kind === "answer" && last.hint).toBe("どの 言語を 使いますか。");
+    }
+  });
+});
+
+describe("時間の 声の 確認（jikan-kakunin・mensetsu-jikan）", () => {
+  const talks = new Map(talksFile.parse(talksJson).talks.map((x) => [x.id, x] as const));
+  const ok = (talk: Talk, i: number, heard: string) => {
+    const st = talk.steps[i]!;
+    return repeatOk(heard, st.check ?? [], st.need ?? 1);
+  };
+  const kakunin = talks.get("jikan-kakunin")!;
+  const honban = talks.get("mensetsu-jikan")!;
+
+  it("9時45分は、聞きとりの 出し方が ゆれても 合格", () => {
+    for (const heard of [
+      "9時45分に会います。",
+      "9時 45分です",
+      "九時四十五分に会います",
+      "くじよんじゅうごふんです",
+      "9:45に会います",
+      "９時４５分",
+    ])
+      expect(ok(kakunin, 0, heard)).toBe(true);
+  });
+
+  it("ちがう 時間は 合格に しない", () => {
+    for (const heard of ["10時に会います。", "9時に会います", "10時5分です"])
+      expect(ok(kakunin, 0, heard)).toBe(false);
+  });
+
+  it("電車が 遅れたら: 電話か 連絡", () => {
+    expect(ok(kakunin, 1, "すぐりささんに電話します")).toBe(true);
+    expect(ok(kakunin, 1, "れんらくします")).toBe(true);
+    expect(ok(kakunin, 1, "がんばります")).toBe(false);
+    expect(ok(honban, 1, "すぐ電話で連絡します")).toBe(true);
+  });
+
+  it("毎日 9時に 来られますか: 来ます・来られます・大丈夫", () => {
+    expect(ok(honban, 0, "はい。毎日、9時の前に来ます。")).toBe(true);
+    expect(ok(honban, 0, "はい、大丈夫です")).toBe(true);
+    expect(ok(honban, 0, "はい、来られます")).toBe(true);
+    expect(ok(honban, 0, "わかりません")).toBe(false);
   });
 });

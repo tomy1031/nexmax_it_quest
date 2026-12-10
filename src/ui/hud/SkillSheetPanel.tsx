@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import type { SkillFieldId, SkillLevel } from "@/content/schema";
@@ -107,13 +107,16 @@ export function SkillSheetPaper({
   const photo = usePhotoUrl();
   const rows = langRows(sheet.langs);
   const pr = sheet.pr.filter((l) => l.trim());
+  // 見本を 読む とき: 今の 欄は はっきり（うすく しない・オレンジの 太い 枠と 光）、ほかの 欄は うすく。
+  // 写真や 画面で 途中の 色に ならない ように、色を 変える アニメーションは 付けない
   const cls = (id: SkillFieldId) =>
     light === null
-      ? "border-[#e6dccb] bg-white"
+      ? "border-2 border-[#e6dccb] bg-white"
       : light === id
-        ? "border-[#e09a1e] bg-[#fff6d6] shadow-[0_0_0_4px_rgba(240,180,40,0.35)]"
-        : "border-[#ece6da] bg-white opacity-45";
-  const text = compact ? "text-sm leading-[2.1]" : "text-lg leading-[2.2]";
+        ? "border-[3px] border-[#e08a00] bg-[#fff3c4] opacity-100 shadow-[0_0_0_5px_rgba(245,170,30,0.45)]"
+        : "border-2 border-[#ece6da] bg-white opacity-35";
+  const text = compact ? "text-[13px] leading-[2]" : "text-lg leading-[2.2]";
+  const box = compact ? "rounded-xl px-2.5 py-1" : "rounded-xl px-3 py-1.5";
   return (
     <div
       className={`text-ink relative flex flex-col gap-2 rounded-[18px] border-2 border-[#d9cbb3] bg-[#fffefa] shadow-[0_6px_18px_rgba(74,52,38,0.18)] ${compact ? "p-2.5" : "p-4"}`}
@@ -148,21 +151,37 @@ export function SkillSheetPaper({
         )}
       </div>
 
-      <section className={`rounded-xl border-2 px-3 py-1.5 transition ${cls("gengo")}`}>
+      <section
+        className={`${box} ${cls("gengo")}`}
+        data-field="gengo"
+        data-light={light === "gengo" ? "on" : undefined}
+      >
         <p className="text-cocoa text-xs font-extrabold">
           <RubyText text={fieldName("gengo")} />
         </p>
         <ul className={`flex flex-col ${text} font-bold`}>
           {rows.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center gap-2">
-              <span className="min-w-[6.5rem] font-extrabold">{r.name}</span>
-              <span className="text-[#d58a12]">{stars(r.level)}</span>
-              <RubyText text={levelText(r.level)} />
+            <li
+              key={r.id}
+              className={`flex items-center gap-2 ${compact ? "flex-nowrap" : "flex-wrap"}`}
+            >
+              <span className={`font-extrabold ${compact ? "min-w-[5.5rem]" : "min-w-[6.5rem]"}`}>
+                {r.name}
+              </span>
+              {/* 星と「勉強して います」は 1行に まとめる（会話の 横の 小さい 紙でも 割れない） */}
+              <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                <span className="text-[#d58a12]">{stars(r.level)}</span>
+                <RubyText text={levelText(r.level)} />
+              </span>
             </li>
           ))}
         </ul>
       </section>
-      <section className={`rounded-xl border-2 px-3 py-1.5 transition ${cls("keiken")}`}>
+      <section
+        className={`${box} ${cls("keiken")}`}
+        data-field="keiken"
+        data-light={light === "keiken" ? "on" : undefined}
+      >
         <p className="text-cocoa text-xs font-extrabold">
           <RubyText text={fieldName("keiken")} />
         </p>
@@ -172,7 +191,11 @@ export function SkillSheetPaper({
           </p>
         ))}
       </section>
-      <section className={`rounded-xl border-2 px-3 py-1.5 transition ${cls("tokui")}`}>
+      <section
+        className={`${box} ${cls("tokui")}`}
+        data-field="tokui"
+        data-light={light === "tokui" ? "on" : undefined}
+      >
         <p className="text-cocoa text-xs font-extrabold">
           <RubyText text={fieldName("tokui")} />
         </p>
@@ -180,7 +203,11 @@ export function SkillSheetPaper({
           <RubyText text={sheet.tokui || "—"} />
         </p>
       </section>
-      <section className={`rounded-xl border-2 px-3 py-1.5 transition ${cls("pr")}`}>
+      <section
+        className={`${box} ${cls("pr")}`}
+        data-field="pr"
+        data-light={light === "pr" ? "on" : undefined}
+      >
         <p className="text-cocoa text-xs font-extrabold">
           <RubyText text={fieldName("pr")} />
         </p>
@@ -230,11 +257,24 @@ function ExampleSheet({ onDone }: { onDone: () => void }) {
   const id = step >= 0 ? FIELD_ORDER[step] : undefined;
   const field = id ? FIELDS.find((f) => f.id === id) : undefined;
   const last = step >= FIELD_ORDER.length - 1;
+  // 今の 欄が 画面の 外（下）に あるときは、見える 所まで 動かす
+  const paperRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!id) return;
+    paperRef.current
+      ?.querySelector(`[data-field="${id}"]`)
+      ?.scrollIntoView({ block: "nearest", behavior: "auto" });
+  }, [id]);
   return (
     <>
       <Header title={t("sheet.exampleTitle")} />
       <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto p-3 sm:p-5">
-        <div className="w-full max-w-2xl" data-testid="sheet-example" data-step={step}>
+        <div
+          ref={paperRef}
+          className="w-full max-w-2xl"
+          data-testid="sheet-example"
+          data-step={step}
+        >
           <SkillSheetPaper
             sheet={sheet}
             owner={t("sheet.exampleOwner")}

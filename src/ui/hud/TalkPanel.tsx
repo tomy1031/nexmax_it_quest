@@ -821,14 +821,17 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   );
 }
 
-/** 会話の 横に 出す 自分の スキルシート（小さい 紙。書いて いない ときは 仮の 中身）。 */
+/**
+ * 会話の 横に 出す 自分の スキルシート（小さい 紙。書いて いない ときは 仮の 中身）。
+ * 1280×720 で 全部が 入る 大きさ（小さい 字・せまい すき間）。それでも 入らない ときは、枠の 中で スクロールし、枠は 画面の 中に 収める。
+ */
 function TalkSheet() {
   const saved = useSkillSheet((s) => s.sheet);
   const nickname = useGame((s) => s.profile.nickname);
   const sheet = sheetForReading(saved);
   return (
     <div
-      className="mr-3 hidden max-h-[70vh] w-72 shrink-0 self-end overflow-y-auto md:block"
+      className="mr-3 hidden max-h-[calc(100dvh-2.5rem)] w-80 shrink-0 self-end overflow-y-auto rounded-[18px] md:block"
       data-testid="talk-sheet"
     >
       <SkillSheetPaper

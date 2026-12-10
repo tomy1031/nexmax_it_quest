@@ -643,6 +643,25 @@
           "t": "say",
           "who": "okuda",
           "text": "大きい 声で、はっきり 言えました。"
+        }
+      ]
+    },
+    {
+      "id": "s04-jikan",
+      "chapter": 2,
+      "title": "遅刻を しない",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["chikoku", "renraku", "mamoru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
         },
         {
           "t": "say",
@@ -665,10 +684,137 @@
           "text": "スーツで 面接に 行く"
         },
         {
+          "t": "say",
+          "who": "risa",
+          "text": "もう 1つ、大事な ことが あります。"
+        },
+        {
+          "t": "fx",
+          "id": "time-monitor-1"
+        },
+        {
+          "t": "focus",
+          "target": "monitor"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "面接は 10時からです。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "9時45分に、ビルの 前で 会います。"
+        },
+        {
+          "t": "choice",
+          "prompt": "明日、何時に ビルの 前へ 行きますか。",
+          "options": [
+            {
+              "text": "10時",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。10時は 面接が 始まる 時間です。"
+                }
+              ]
+            },
+            {
+              "text": "9時45分",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。面接の 15分 前に 会います。"
+                }
+              ]
+            },
+            {
+              "text": "10時5分",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。それは 遅刻です。モニターを 見ましょう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "fx",
+          "id": "time-monitor-2"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "1分でも 遅れたら、遅刻です。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "日本では、時間が 何よりも 大事です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんは、面接に 5分 遅刻しました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "その 仕事は、もらえませんでした。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "私は、いつも 15分 前に 着きます。"
+        },
+        {
+          "t": "fx",
+          "id": "time-monitor-3"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "電車が 遅れる 日も あります。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "その ときは、すぐ 私に 電話して ください。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "お客さまも、面接で 時間を 聞きます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "では、もう 一度 確認します。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "jikan-kakunin"
+        },
+        {
+          "t": "tip",
+          "id": "jikan-mamoru"
+        },
+        {
           "t": "memo-add",
           "id": "mensetsu",
           "title": "面接",
-          "text": "明日 10時。梅田の ネオンモール 本社。30階。スーツで 行く。"
+          "text": "明日 10時。9時45分に ビルの 前。梅田の ネオンモール 本社。30階。スーツで 行く。"
         }
       ]
     },
@@ -678,7 +824,7 @@
       "title": "梅田の 本社",
       "scene": "neon-tower",
       "spawn": "plaza",
-      "words": ["honsha", "uketsuke"],
+      "words": ["honsha", "uketsuke", "maniau"],
       "beats": [
         {
           "t": "wear",
@@ -688,6 +834,19 @@
           "t": "say",
           "who": "me",
           "text": "梅田に 着きました。"
+        },
+        {
+          "t": "fx",
+          "id": "plaza-clock"
+        },
+        {
+          "t": "focus",
+          "target": "clock"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今、9時40分です。間に 合いました。"
         },
         {
           "t": "fx",
@@ -715,6 +874,11 @@
           "t": "say",
           "who": "me",
           "text": "奥田さん、スーツも いいですね。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "時間の 前に 来ましたね。いいですね。"
         },
         {
           "t": "focus",
@@ -963,6 +1127,21 @@
           "t": "panel",
           "id": "talk",
           "mode": "mensetsu-honban"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "もう 1つ、大事な ことを 聞きます。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "仕事は、毎日 朝 9時からです。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-jikan"
         },
         {
           "t": "say",

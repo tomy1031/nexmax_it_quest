@@ -15,6 +15,7 @@ import {
 import { PetalFall } from "@/factory/season-parts";
 import { currentSeason } from "@/lib/season";
 import type { AvatarConfig } from "@/lib/store";
+import { drawRuby } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
@@ -22,6 +23,8 @@ import { cineShot, useCinematic, type CineKey } from "@/stages/ses/cinematic";
 import { ElevatorOverlay } from "@/stages/ses/ElevatorOverlay";
 import {
   DOOR_H,
+  MINT,
+  MINT_DEEP,
   DOOR_HALF,
   drawRoofName,
   drawTowerSign,
@@ -51,8 +54,11 @@ import { player } from "@/three/player";
  * 台本との 約束:
  *   始まる 所: plaza
  *   押せる 物: entrance（入口の ガラスの ドア。十字キーで ドアの 前に 入っても 押せる）
- *   アップ: tower-sign（入口の 上の 看板「ネオンモール 本社 30階」。選ぶ 問題の 窓に かくれない ように、画面の 上の 方に 出す）
- *   演出（fx）: look-up（V7。カメラが 下から 上へ ビルを 見上げて、もどる）・friends-wave（奥田さんと りささんが 入口から 出て きて 手を ふる）・
+ *   アップ: tower-sign（入口の 上の 看板「ネオンモール 本社 30階」。選ぶ 問題の 窓に かくれない ように、画面の 上の 方に 出す）・
+ *          clock（広場の 柱の 時計「9:40」。V14）
+ *   演出（fx）: plaza-clock（V14。カメラが 広場の 時計に 寄る）・
+ *              look-up（V7。カメラが 低い 所から ビルを 見上げて、ビルが 空まで のびて いるのを 見せる）・
+ *              friends-wave（奥田さんと りささんが 入口から 出て きて 手を ふる）・
  *              elevator-up（V8。暗い 画面で 階の 数字が 1 から 30 へ。着くと ピンポン）
  *   居る 人: okuda-suit・risa（friends-wave で 出て くる）
  */
@@ -65,6 +71,12 @@ const OKUDA_POS: V3 = [-1.7, 0, FACADE_Z + 2.6];
 const RISA_POS: V3 = [1.7, 0, FACADE_Z + 2.6];
 
 const WALK: Rect[] = [{ minX: -14, maxX: 14, minZ: FACADE_Z + 1.3, maxZ: 12.6 }];
+
+/** 広場の 柱の 時計（V14）。入口へ 向かう 道の 右がわ。字は 広場（+z）の 方を 向く。 */
+const CLOCK_POS: V3 = [2.7, 0, 2.0];
+const CLOCK_Y = 3.1;
+/** 場面5 の 間は ずっと この 時刻（約束の 9:45 の 前に 着いた ことが 見て 分かる）。 */
+const CLOCK_TIME = "9:40";
 
 /** ベンチ（広場の 道の 両がわ。道の 方を 向く）。 */
 const BENCHES: Place[] = [
@@ -105,6 +117,13 @@ const BLOCKS: Rect[] = [
   })),
   // 電話して いる 人
   { minX: -9.85, maxX: -9.35, minZ: 9.25, maxZ: 9.75 },
+  // 広場の 柱の 時計
+  {
+    minX: CLOCK_POS[0] - 0.2,
+    maxX: CLOCK_POS[0] + 0.2,
+    minZ: CLOCK_POS[2] - 0.2,
+    maxZ: CLOCK_POS[2] + 0.2,
+  },
 ];
 
 /** 広場を 歩く 人（植えこみ・ベンチ・街灯に かからない 道）。 */
@@ -122,11 +141,29 @@ const STILL: NpcSpec[] = [
   { pos: [-9.6, 0, 9.5], yaw: 0.6, motion: "phone", holding: "phone" },
 ];
 
-/** V7: 地面の 高さから 入口を 見て、ビルの 上まで 見上げる。 */
+/**
+ * V7: 広場の 手前の 低い 所から 入口を 見て、ビルを 下から 上へ 見上げる。
+ * さいごの 形は、入口から 屋上までと その 上の 空が 1つの 画面に 入る（ビルが 空まで のびて いるのが 分かる）。
+ * 台本は この あと 2.5秒 待ってから「わあ、とても 高い ビルです。」なので、セリフの 間は さいごの 形の まま。
+ */
+const LOOK_UP_POS: V3 = [0.9, 0.45, 12.4];
 const LOOK_UP: CineKey[] = [
-  { t: 0, pos: [0.8, 1.3, 3.2], look: [0, 2.5, FACADE_Z], fov: 60 },
-  { t: 1.0, pos: [0.8, 1.3, 3.2], look: [0, 2.8, FACADE_Z], fov: 60 },
-  { t: 4.4, pos: [0.8, 1.1, 2.6], look: [0, TOWER_TOP - 27, FACADE_Z], fov: 62 },
+  { t: 0, pos: LOOK_UP_POS, look: [0, 2.6, FACADE_Z], fov: 60 },
+  { t: 0.3, pos: LOOK_UP_POS, look: [0, 2.6, FACADE_Z], fov: 60 },
+  { t: 1.5, pos: LOOK_UP_POS, look: [0, TOWER_TOP * 0.21, FACADE_Z], fov: 84 },
+];
+
+/** V14: 時計の アップ（字が 画面の まん中より 上に 大きく 入る）。 */
+const CLOCK_SHOT: Shot = {
+  pos: [CLOCK_POS[0] - 0.8, 2.6, CLOCK_POS[2] + 2.2],
+  look: [CLOCK_POS[0], CLOCK_Y - 0.1, CLOCK_POS[2]],
+  fov: 38,
+};
+/** V14: 自分の うしろから 時計の 方へ 寄る。 */
+const CLOCK_VIEW: CineKey[] = [
+  { t: 0, pos: [0.2, 2.6, 10.4], look: [CLOCK_POS[0], 2.4, CLOCK_POS[2]], fov: 55 },
+  { t: 0.3, pos: [0.2, 2.6, 10.4], look: [CLOCK_POS[0], 2.4, CLOCK_POS[2]], fov: 55 },
+  { t: 1.4, pos: CLOCK_SHOT.pos, look: CLOCK_SHOT.look, fov: CLOCK_SHOT.fov },
 ];
 
 function useWaiting(id: string): boolean {
@@ -139,6 +176,8 @@ export function NeonTowerScene() {
       // 看板（画面の 上の 方に 出す。まん中の 選ぶ 窓に かくれない）
       "tower-sign": { pos: [0.6, 2.2, -1.5], look: [0, 3.15, SIGN.z], fov: 50 },
       "look-up": cineShot(LOOK_UP),
+      // 広場の 時計（plaza-clock で この アップの 形を 書きかえて 寄る。さいごは CLOCK_SHOT）
+      clock: { pos: [...CLOCK_SHOT.pos], look: [...CLOCK_SHOT.look], fov: CLOCK_SHOT.fov },
     }),
     [],
   );
@@ -147,7 +186,10 @@ export function NeonTowerScene() {
     walk: WALK,
     blocks: BLOCKS,
     shots,
-    targets: { "tower-sign": [0, SIGN.y, SIGN.z] },
+    targets: {
+      "tower-sign": [0, SIGN.y, SIGN.z],
+      clock: [CLOCK_POS[0], CLOCK_Y, CLOCK_POS[2]],
+    },
     camera: { mode: "follow", distance: 4.5, height: 2.6 },
     bounds: { minX: -17, maxX: 17, minZ: FACADE_Z + 0.6, maxZ: 16, maxY: 40 },
     showPlayer: true,
@@ -161,6 +203,7 @@ export function NeonTowerScene() {
   useEffect(
     () =>
       onFx((id) => {
+        if (id === "plaza-clock") playCine("clock", CLOCK_VIEW);
         if (id === "look-up") playCine("look-up", LOOK_UP);
         if (id === "friends-wave") setFriends("out");
         if (id === "elevator-up") setLift(true);
@@ -243,12 +286,12 @@ export function NeonTowerScene() {
         draw={drawRoofName}
       />
 
-      {/* ロビーの 中（ガラスの 向こうに 見える） */}
+      {/* ロビーの 中（ガラスの 向こうに 見える）。ドアの 枠（高さ 2.7m）に かくれない ように、ドアより 上に 出す */}
       <CanvasPanel
-        width={3.6}
-        height={1.0}
-        ppm={160}
-        position={[0, 2.7, -17.93]}
+        width={3.0}
+        height={0.8}
+        ppm={190}
+        position={[0, 3.45, -17.93]}
         fontText={t("neon.brand")}
         draw={drawRoofName}
       />
@@ -275,6 +318,7 @@ export function NeonTowerScene() {
       <Prop url="street/vending" position={[-13.6, 0, -8.6]} />
       <Prop url="street/taxi" position={[7, 0, 16.6]} rotationY={Math.PI / 2} />
       <Prop url="street/kei-van" position={[-14, 0, 19.4]} rotationY={-Math.PI / 2} />
+      <PlazaClock />
       <Walkers people={WALKERS} seed={3} />
       <Crowd people={STILL} />
 
@@ -313,6 +357,50 @@ export function NeonTowerScene() {
       <ElevatorOverlay active={lift} />
       <Ready />
     </>
+  );
+}
+
+/** V14: 広場の 柱の 時計。黒い 画面に 白い 数字（字は text-canvas を 通す）。表と うらの 両方に 出す。 */
+function PlazaClock() {
+  const face = (rotY: number, z: number) => (
+    <CanvasPanel
+      width={0.92}
+      height={0.46}
+      ppm={360}
+      position={[0, CLOCK_Y, z]}
+      rotation={[0, rotY, 0]}
+      emissive
+      fontText={CLOCK_TIME}
+      draw={(ctx, w, h) => {
+        ctx.fillStyle = "#1f2530";
+        ctx.fillRect(0, 0, w, h);
+        drawRuby(ctx, CLOCK_TIME, w / 2, h * 0.8, {
+          size: h * 0.74,
+          color: "#ffffff",
+          align: "center",
+        });
+      }}
+    />
+  );
+  return (
+    <group position={CLOCK_POS}>
+      {/* 柱と 台 */}
+      <mesh position={[0, 0.06, 0]} raycast={() => null}>
+        <cylinderGeometry args={[0.3, 0.34, 0.12, 20]} />
+        <meshStandardMaterial color="#d8d2c6" />
+      </mesh>
+      <mesh position={[0, (CLOCK_Y - 0.3) / 2, 0]} raycast={() => null}>
+        <cylinderGeometry args={[0.08, 0.1, CLOCK_Y - 0.3, 14]} />
+        <meshStandardMaterial color={MINT_DEEP} />
+      </mesh>
+      {/* 時計の 箱（ミントの ふち） */}
+      <mesh position={[0, CLOCK_Y, 0]} raycast={() => null}>
+        <boxGeometry args={[1.1, 0.62, 0.16]} />
+        <meshStandardMaterial color={MINT} />
+      </mesh>
+      {face(0, 0.085)}
+      {face(Math.PI, -0.085)}
+    </group>
   );
 }
 

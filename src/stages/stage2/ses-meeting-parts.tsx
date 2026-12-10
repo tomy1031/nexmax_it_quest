@@ -4,7 +4,7 @@ import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
-import { drawRuby, roundRect } from "@/factory/text-canvas";
+import { drawRuby, measureRuby, roundRect } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
@@ -18,7 +18,8 @@ import type { V3 } from "@/three/layout";
  * 会議室A に、SES の ステージ（skillsheet）の ときだけ 足す 物（docs/design/12_スキルシートと面接.md §4・§10）。
  * りささん・奥田さんが 戸から 入る（risa-enter・okuda-enter）・かべの モニターの SES の 図（V1・V2）・
  * テーブルの スキルシートの 紙と はんこ（sheet-paper・sheet-stamp。V4）・「お客さま」の 札（role-plate-on/off。V5）・
- * ホワイトボードの 4枚の カード（board-cards・board-card-1〜4。V6）・テーブルの ノートパソコン（target laptop）。
+ * ホワイトボードの 4枚の カード（board-cards・board-card-1〜4。V6）・テーブルの ノートパソコン（target laptop）・
+ * モニターの 時間の 図（time-monitor-1〜3。V13。遅刻を しない）。
  * ほかの ステージの 会議室（Aoba の ステージ3 など）の 見た目は 変えない（MeetingRoomScene が stageId で 分ける）。
  */
 
@@ -205,19 +206,19 @@ function SheetPaper({ stamp }: { stamp: boolean }) {
   );
 }
 
-/** りささんの 前の「お客さま」の 札（V5）。白い 字（濃い 色の 地）。 */
+/** りささんの 前の「お客さま」の 札（V5）。白い 字（濃い 色の 地）。気づきやすい ように 大きめ（前の 1.5倍）。 */
 function RolePlate() {
   return (
     <group position={PLATE_POS} rotation={[0, Math.PI / 2, 0]}>
-      <mesh position={[0, 0.07, 0]}>
-        <boxGeometry args={[0.36, 0.14, 0.02]} />
+      <mesh position={[0, 0.105, 0]}>
+        <boxGeometry args={[0.54, 0.21, 0.025]} />
         <meshStandardMaterial color="#3d5a8a" />
       </mesh>
       <CanvasPanel
-        width={0.34}
-        height={0.12}
-        ppm={900}
-        position={[0, 0.07, 0.012]}
+        width={0.51}
+        height={0.18}
+        ppm={700}
+        position={[0, 0.105, 0.014]}
         fontText={t("ses.rolePlate")}
         draw={(ctx, w, h) => {
           ctx.fillStyle = "#3d5a8a";
@@ -233,7 +234,7 @@ function RolePlate() {
   );
 }
 
-/** かべの モニター（V1: SES の 図の 3コマ・V2: ネオンモール）。0 = まだ 何も 出して いない（会社の 名前）。 */
+/** かべの モニター（V1: SES の 図の 3コマ・V2: ネオンモール・V13: 時間の 図の 3枚）。0 = まだ 何も 出して いない（会社の 名前）。 */
 export function SesMonitor({ frame }: { frame: SesState["monitor"] }) {
   const showMonitor = useWaiting("monitor");
   return (
@@ -252,8 +253,23 @@ export function SesMonitor({ frame }: { frame: SesState["monitor"] }) {
           height={0.85}
           emissive
           deps={[frame]}
-          fontText={t("ses.monitorUs") + t("ses.monitorClient") + t("ses.neonSign")}
-          draw={(ctx, w, h) => (frame === 4 ? drawNeon(ctx, w, h) : drawSes(ctx, w, h, frame))}
+          fontText={
+            t("ses.monitorUs") +
+            t("ses.monitorClient") +
+            t("ses.neonSign") +
+            t("ses.timeMeet") +
+            t("ses.timeInterview") +
+            t("ses.timeLate") +
+            t("ses.timeCall") +
+            "0123456789:"
+          }
+          draw={(ctx, w, h) =>
+            frame >= 5
+              ? drawTime(ctx, w, h, frame)
+              : frame === 4
+                ? drawNeon(ctx, w, h)
+                : drawSes(ctx, w, h, frame)
+          }
         />
       </group>
     </Interactable>
@@ -356,6 +372,141 @@ function drawNeon(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fill();
   drawRuby(ctx, t("ses.neonSign"), w * 0.36, h * 0.23, {
     size: h * 0.1,
+    color: "#ffffff",
+    align: "center",
+  });
+}
+
+/** 時計（黒い 画面に 白い 数字）。下に 色の 札（白い 字）。 */
+function clock(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  time: string,
+  label: string | null,
+  tagColor: string,
+) {
+  const w = size * 3.2;
+  const h = size * 1.25;
+  ctx.fillStyle = "#d6dde6";
+  roundRect(
+    ctx,
+    cx - w / 2 - size * 0.08,
+    cy - h / 2 - size * 0.08,
+    w + size * 0.16,
+    h + size * 0.16,
+    size * 0.22,
+  );
+  ctx.fill();
+  ctx.fillStyle = "#1f2530";
+  roundRect(ctx, cx - w / 2, cy - h / 2, w, h, size * 0.16);
+  ctx.fill();
+  drawRuby(ctx, time, cx, cy + size * 0.36, { size, color: "#ffffff", align: "center" });
+  if (!label) return;
+  const ls = size * 0.42;
+  const tw = Math.max(w * 0.9, measureRuby(ctx, label, { size: ls, color: "#ffffff" }) + ls * 1.6);
+  const ty = cy + h / 2 + size * 0.28;
+  ctx.fillStyle = tagColor;
+  roundRect(ctx, cx - tw / 2, ty, tw, ls * 2.1, ls * 0.4);
+  ctx.fill();
+  drawRuby(ctx, label, cx, ty + ls * 1.75, { size: ls, color: "#ffffff", align: "center" });
+}
+
+/** 電車の 絵（横から 見た 形）。 */
+function train(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
+  ctx.fillStyle = "#2f7f86";
+  roundRect(ctx, x, y, s * 2.4, s, s * 0.25);
+  ctx.fill();
+  ctx.fillStyle = "#e9f6ff";
+  for (let i = 0; i < 4; i += 1) {
+    roundRect(ctx, x + s * (0.2 + i * 0.52), y + s * 0.18, s * 0.38, s * 0.34, s * 0.06);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#ffd166";
+  ctx.fillRect(x, y + s * 0.62, s * 2.4, s * 0.1);
+  ctx.fillStyle = "#3b4350";
+  for (const k of [0.45, 1.95]) {
+    ctx.beginPath();
+    ctx.arc(x + s * k, y + s, s * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#8a96a6";
+  ctx.fillRect(x - s * 0.3, y + s * 1.14, s * 3.0, s * 0.06);
+}
+
+/** 電話（スマホ）の 絵。 */
+function phone(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number) {
+  ctx.fillStyle = "#3b4350";
+  roundRect(ctx, cx - s * 0.5, cy - s * 0.9, s, s * 1.8, s * 0.18);
+  ctx.fill();
+  ctx.fillStyle = "#bfe6f7";
+  roundRect(ctx, cx - s * 0.4, cy - s * 0.72, s * 0.8, s * 1.36, s * 0.08);
+  ctx.fill();
+  // 受話器の しるし（緑の 丸に 白い 形）
+  ctx.fillStyle = "#1f9b6c";
+  ctx.beginPath();
+  ctx.arc(cx, cy, s * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = s * 0.09;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.arc(cx, cy + s * 0.02, s * 0.15, Math.PI * 0.15, Math.PI * 0.85);
+  ctx.stroke();
+  ctx.lineCap = "butt";
+}
+
+/** 太い 矢印（左から 右へ）。 */
+function arrow(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number, s: number) {
+  ctx.fillStyle = "#5b6b7d";
+  ctx.fillRect(x1, y - s * 0.12, x2 - x1 - s * 0.4, s * 0.24);
+  ctx.beginPath();
+  ctx.moveTo(x2, y);
+  ctx.lineTo(x2 - s * 0.5, y - s * 0.38);
+  ctx.lineTo(x2 - s * 0.5, y + s * 0.38);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/**
+ * V13: 時間の 図（docs/design/12 §4・場面4-2）。
+ * 5 = 時計 2つ「9:45 ビルの 前で 会う」「10:00 面接」・6 = 時計「10:01」と「遅刻」・7 = 電車と 電話「遅れる ときは、先に 電話」。
+ */
+function drawTime(ctx: CanvasRenderingContext2D, w: number, h: number, frame: number) {
+  ctx.fillStyle = "#f4f8fc";
+  ctx.fillRect(0, 0, w, h);
+  const s = h * 0.2;
+  if (frame === 5) {
+    clock(ctx, w * 0.27, h * 0.36, s, "9:45", t("ses.timeMeet"), "#1f7a55");
+    arrow(ctx, w * 0.46, w * 0.56, h * 0.36, s * 0.6);
+    clock(ctx, w * 0.75, h * 0.36, s, "10:00", t("ses.timeInterview"), "#3d5a8a");
+    return;
+  }
+  if (frame === 6) {
+    clock(ctx, w * 0.33, h * 0.42, s * 1.15, "10:01", null, "");
+    // 「遅刻」の 札（濃い 赤の 地に 白い 字）
+    const tw = w * 0.26;
+    const th = h * 0.36;
+    ctx.fillStyle = "#c0392b";
+    roundRect(ctx, w * 0.6, h * 0.42 - th / 2, tw, th, h * 0.05);
+    ctx.fill();
+    drawRuby(ctx, t("ses.timeLate"), w * 0.6 + tw / 2, h * 0.42 + th * 0.3, {
+      size: h * 0.15,
+      color: "#ffffff",
+      align: "center",
+    });
+    return;
+  }
+  train(ctx, w * 0.1, h * 0.2, s * 1.3);
+  arrow(ctx, w * 0.5, w * 0.64, h * 0.34, s * 0.7);
+  phone(ctx, w * 0.78, h * 0.36, s * 1.05);
+  const ty = h * 0.66;
+  ctx.fillStyle = "#3d5a8a";
+  roundRect(ctx, w * 0.1, ty, w * 0.8, h * 0.24, h * 0.04);
+  ctx.fill();
+  drawRuby(ctx, t("ses.timeCall"), w / 2, ty + h * 0.18, {
+    size: h * 0.09,
     color: "#ffffff",
     align: "center",
   });

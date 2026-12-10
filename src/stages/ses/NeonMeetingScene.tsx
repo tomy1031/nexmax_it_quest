@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial, merge, box } from "@/factory/kit";
@@ -53,7 +53,7 @@ import { drawRuby } from "@/factory/text-canvas";
  * 台本との 約束:
  *   始まる 所: door（戸から 入った 所）・hall（エレベーターの 前。fx: to-hall で ここへ 行く）
  *   押せる 物: chair-me（自分の いす。いすの うしろに 立つと 押した ことに なる）
- *   アップ: window・monitor・sheets
+ *   アップ: window・monitor・sheets・chair（「いすの 前へ 行こう」の 間。テーブル・自分の いすと 矢印・木村さんが 入る）
  *   すわる 所: chair-me-seat（台本の pose sit でも 使える。立つ ときは chair-me-seat-stand に もどる）
  *   演出（fx）: window-view（V9）・sit-early（自分だけ すわる）・stand-up・all-sit・sheets-on-table（V10）・app-screen（V11）・
  *              all-bow（V12）・to-hall・cheer（花びら）
@@ -167,8 +167,10 @@ export function NeonMeetingScene() {
       window: { pos: [...WINDOW_SHOT.pos], look: [...WINDOW_SHOT.look], fov: WINDOW_SHOT.fov },
       // 右の かべの モニター（奥田さんの 右から）
       monitor: { pos: [2.1, 1.45, 0.5], look: [ROOM.maxX - 0.08, 1.27, -0.5], fov: 45 },
-      // テーブルの 2まいの 紙（自分の 前の 上から 見下ろす）
-      sheets: { pos: [0, 1.5, -0.05], look: [0, TABLE_Y, SHEET_Z], fov: 48 },
+      // テーブルの 2まいの 紙（紙の すぐ 上から 見下ろす。2まいが 画面に 大きく 入る）
+      sheets: { pos: [0, 1.36, SHEET_Z + 0.2], look: [0, TABLE_Y, SHEET_Z - 0.02], fov: 46 },
+      // 「いすの 前へ 行こう」の 間: 自分の いすの うしろの 高い 所から、テーブル・自分の いす（矢印）・向こうの 木村さん
+      chair: { pos: [0, 2.15, ROOM.maxZ - 0.35], look: [0, 0.75, -1.0], fov: 55 },
       // エレベーターの 前（会議室の 方から、3人と うしろの エレベーター）
       hall: { pos: [8.0, 1.75, 1.0], look: [11.6, 1.05, 1.0], fov: 55 },
     }),
@@ -265,6 +267,20 @@ export function NeonMeetingScene() {
   }, [jumping]);
 
   const showChair = useWaiting("chair-me");
+  // 「いすの 前へ 行こう」の 間は アップ chair（ネクマックスと 自分が 手前に 大きく 写って、いすが 見えなく なる ため）。
+  // アップの 間は 歩けないので、いすを 押したら いすの うしろに 立たせる（Interactable は その場で 合図を 出す）
+  const chairWait = useRef(false);
+  useEffect(() => {
+    if (showChair) {
+      chairWait.current = true;
+      usePlay.setState({ focus: "chair" });
+      return;
+    }
+    if (!chairWait.current) return;
+    chairWait.current = false;
+    if (usePlay.getState().focus === "chair") usePlay.setState({ focus: null });
+    placePlayer(STAND_ME[0], STAND_ME[2], Math.PI);
+  }, [showChair]);
 
   const room = useMemo(() => meetingRoomGeometry(), []);
   const hall = useMemo(() => hallGeometry(), []);
@@ -377,7 +393,7 @@ export function NeonMeetingScene() {
           scale={[0.75, 1, (TABLE.maxZ - TABLE.minZ) / 1.2]}
         />
       ))}
-      <Prop url="office/speakerphone" position={[0, TABLE_Y, -0.5]} />
+      <Prop url="office/speakerphone" position={[0, TABLE_Y, -0.32]} />
 
       {/* いす 6つ */}
       {SEAT_XS.flatMap((x) => [
@@ -601,11 +617,12 @@ function HallParts() {
         <circleGeometry args={[0.035, 16]} />
         <meshBasicMaterial color="#ffb347" toneMapped={false} />
       </mesh>
+      {/* エレベーターの 前の カメラ（hall）で 左の かべの はしで 切れない ように、エレベーター寄りに 置く */}
       <CanvasPanel
-        width={1.8}
-        height={0.5}
+        width={1.6}
+        height={0.45}
         ppm={260}
-        position={[10.4, 1.85, HALL.minZ + 0.02]}
+        position={[12.1, 1.9, HALL.minZ + 0.02]}
         fontText={t("neon.brand")}
         draw={drawRoofName}
       />

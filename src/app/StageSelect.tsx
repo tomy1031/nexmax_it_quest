@@ -688,8 +688,12 @@ export function StageSelect() {
                   text={t("select.progressCount", { done: totalCleared, total: totalStages })}
                 />
               </span>
-              {/* いまの エリアの 進み具合ドット */}
-              <div className="hidden items-center gap-1 sm:flex" aria-hidden>
+              {/*
+                いまの エリアの 進み具合ドット。
+                エリアが 5つに なり、1280px の 画面では ドットが あると 5つ目の タブが 右で 切れる（CI の 写真 town3d-area4）。
+                同じ 数は タブの「0/6」と ステージ一覧に 出て いるので、広い 画面（1500px から）だけで 出す。
+              */}
+              <div className="hidden items-center gap-1 min-[1500px]:flex" aria-hidden>
                 {currentAreaObj.spots.map((s, idx) => (
                   <span key={s.id} className="flex items-center">
                     {idx > 0 && (
