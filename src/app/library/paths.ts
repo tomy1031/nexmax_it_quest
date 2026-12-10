@@ -4,9 +4,7 @@
  */
 export const LIBRARY_PATH = "/library";
 /** 2D の たなの 一覧（「かるい」画面の 人・3D が 動かない 人・図書館の 中の 案内の 板から）。 */
-export const LIBRARY_SHELVES_PATH = "/library/shelves";
+export const LIBRARY_SHELVES_PATH = "/library/shelf";
 export const mangaPath = (id: string) => `/library/manga/${id}`;
 export const articlePath = (id: string) => `/library/article/${id}`;
 export const gamePath = (id: string) => `/library/game/${id}`;
-/** 図書館の 出口から もどる 先（町の ステージ選択）。 */
-export const LIBRARY_EXIT_PATH = "/stages";

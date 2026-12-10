@@ -10,7 +10,8 @@ mkdirSync(SHOTS, { recursive: true });
 
 test("空気読み: ゲームが 開いて 最初の 場面を 遊べ、ライブラリへ もどれる", async ({ page }) => {
   await page.goto("/library/game/kuuki-yomi");
-  await expect(page.getByTestId("kuuki-yomi")).toBeVisible();
+  // /library は 3D の 図書館なので、ゲーム機の わくが 開くまで 少し かかる
+  await expect(page.getByTestId("kuuki-yomi")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("kuuki-frame")).toBeAttached();
   await expect(page.getByTestId("kuuki-loading")).toBeHidden({ timeout: 30_000 });
   // キーボードが すぐ ゲームに 届く（読みおえたら iframe に フォーカス）
@@ -45,7 +46,7 @@ test("空気読み: ゲームが 開いて 最初の 場面を 遊べ、ライ�
 
 test("空気読み: 50の 場面を ぜんぶ 遊ぶと 合図が 届き、記録が 残る", async ({ page }) => {
   await page.goto("/library/game/kuuki-yomi");
-  await expect(page.getByTestId("kuuki-frame")).toBeAttached();
+  await expect(page.getByTestId("kuuki-frame")).toBeAttached({ timeout: 60_000 });
   await expect(page.getByTestId("kuuki-loading")).toBeHidden({ timeout: 30_000 });
   await expect(page.getByTestId("kuuki-done")).toBeHidden();
 

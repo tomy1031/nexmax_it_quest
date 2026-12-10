@@ -5,6 +5,7 @@ import { FLAT } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { BASE_URL } from "@/lib/env";
+import { LIBRARY, libraryImg, useLibrary } from "@/lib/library";
 import { useKuukiDone } from "@/lib/library-kuuki";
 import { t } from "@/lib/t";
 import { Interactable } from "@/three/Interactable";
@@ -47,7 +48,6 @@ import {
 } from "@/app/library/world/parts";
 import { questRecord, type QuestRecord } from "@/app/library/world/records";
 import {
-  DOT_CSS,
   drawBoard,
   drawCover,
   drawKuukiAttract,
@@ -119,8 +119,6 @@ export function LibraryRoom({
 
   return (
     <group>
-      {/* クエストの ドットの 字（ゲーム機の 画面に 使う）。ゲームの 画面と 同じ ファイル */}
-      <link rel="stylesheet" href={DOT_CSS} precedence="default" />
       <color attach="background" args={["#fbe9d7"]} />
       <Lights preset="room" />
       <pointLight position={[-2.4, 2.6, -2.6]} intensity={3.2} distance={6} color="#fff0d6" />
@@ -325,11 +323,27 @@ function Cover({
   pulling: boolean;
 }) {
   const title = t(book.label);
+  const entry =
+    kind === "manga"
+      ? LIBRARY.manga.find((m) => m.id === book.id)
+      : LIBRARY.articles.find((a) => a.id === book.id);
+  const read = useLibrary((s) =>
+    Boolean(s.done[`${kind === "manga" ? "manga" : "article"}:${book.id}`]),
+  );
+  const readLabel = read ? t("library.read") : null;
   const tex = useDrawnTexture(
     360,
     490,
-    (ctx, w, h, [art]) => drawCover(ctx, w, h, title, book.color, art ?? null, kind),
-    { fontText: title, images: [`${BASE_URL}img/nexmax/${book.art}.webp`], deps: [title] },
+    (ctx, w, h, [cover, art]) =>
+      drawCover(ctx, w, h, title, book.color, cover ?? null, art ?? null, kind, readLabel),
+    {
+      fontText: title + (readLabel ?? ""),
+      images: [
+        entry?.cover ? libraryImg(entry.cover) : "",
+        `${BASE_URL}img/nexmax/${book.art}.webp`,
+      ],
+      deps: [title, readLabel],
+    },
   );
   const holder = useMemo(() => standGeometry(), []);
   useEffect(() => () => holder.dispose(), [holder]);

@@ -24,6 +24,7 @@ export const DOT_CSS = `${BASE_URL}library/quest/fonts/dot.css`;
 const images = new Map<string, Promise<HTMLImageElement | null>>();
 /** 絵を 読む（読めなければ null。絵が 無くても 字は 描く）。 */
 export function loadImage(url: string): Promise<HTMLImageElement | null> {
+  if (!url) return Promise.resolve(null);
   let p = images.get(url);
   if (!p) {
     p = new Promise((resolve) => {
@@ -213,53 +214,78 @@ export function drawNeonSign(
   });
 }
 
-/** 本の 表紙（こい 色の 地・白い 題・ネクマックスの 絵）。 */
+/**
+ * 本の 表紙。上に 本の 絵（まんがの 1コマ目・読みものの 絵。L1 が 写した もの。無ければ ネクマックス）、
+ * 下に こい 色の 帯と 白い 題。読みおえた 本には 緑の「読んだ」。
+ */
 export function drawCover(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
   title: string,
   color: string,
+  cover: HTMLImageElement | null,
   art: HTMLImageElement | null,
   kind: "manga" | "reading",
+  readLabel: string | null,
 ) {
-  ctx.fillStyle = color;
+  const band = h * 0.3;
+  const picH = h - band;
+  ctx.fillStyle = "#fff8ee";
   ctx.fillRect(0, 0, w, h);
-  // 背の 帯
-  ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
-  ctx.fillRect(0, 0, w * 0.06, h);
-  // 絵の まど（明るい 丸）
-  const cx = w / 2;
-  const cy = h * 0.64;
-  const rr = w * 0.36;
-  ctx.beginPath();
-  ctx.arc(cx, cy, rr, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-  ctx.fill();
-  if (kind === "manga") {
-    // まんがの こま割りの 線
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(w * 0.1, h * 0.04, w * 0.84, h * 0.92);
+  if (cover) {
+    // 上を そろえて 幅いっぱいに（はみ出す 下は 切る）
+    const sc = Math.max(w / cover.width, picH / cover.height);
+    const dw = cover.width * sc;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, picH);
+    ctx.clip();
+    ctx.drawImage(cover, (w - dw) / 2, 0, dw, cover.height * sc);
+    ctx.restore();
+  } else if (art) {
+    const s = picH * 0.8;
+    ctx.drawImage(art, (w - s) / 2, picH * 0.1, s, s);
   }
-  if (art) {
-    const s = rr * 1.8;
-    ctx.drawImage(art, cx - s / 2, cy - s / 2 - rr * 0.05, s, s);
-  }
-  // 題（白・ふりがなも 白）
-  const size = Math.round(w * 0.1);
-  const lines = wrapWords(ctx, title, w * 0.8, size);
-  const lh = size * 1.75;
-  lines.slice(0, 2).forEach((line, i) => {
-    const s = fitSize(ctx, line, w * 0.84, size);
-    drawRuby(ctx, line, w / 2 + w * 0.02, h * 0.07 + size * 1.45 + i * lh, {
-      size: s,
+  // 題の 帯
+  ctx.fillStyle = color;
+  ctx.fillRect(0, picH, w, band);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.fillRect(0, picH, w, 5);
+  // 背の 帯（左）
+  ctx.fillStyle = kind === "manga" ? "rgba(0, 0, 0, 0.22)" : "rgba(255, 255, 255, 0.35)";
+  ctx.fillRect(0, 0, w * 0.05, h);
+  const size = Math.round(w * 0.095);
+  const lines = wrapWords(ctx, title, w * 0.84, size).slice(0, 2);
+  const lh = size * 1.7;
+  const top = picH + (band - lines.length * lh) / 2 + size * 1.32;
+  lines.forEach((line, i) => {
+    drawRuby(ctx, line, w / 2 + w * 0.02, top + i * lh, {
+      size: fitSize(ctx, line, w * 0.86, size),
       color: "#ffffff",
       rubyColor: "#ffffff",
       align: "center",
-      shadow: "rgba(0,0,0,0.25)",
     });
   });
+  if (readLabel) {
+    const r = w * 0.15;
+    const cx = w - r - 10;
+    const cy = r + 10;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#2f8f5b";
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+    const rs = fitSize(ctx, readLabel, r * 1.6, r * 0.5);
+    drawRuby(ctx, readLabel, cx, cy + rs * 0.62, {
+      size: rs,
+      color: "#ffffff",
+      rubyColor: "#ffffff",
+      align: "center",
+    });
+  }
 }
 
 /** 札（ゲーム機の 記録・ログインの 決まり）。こい 地に 白い 字。 */

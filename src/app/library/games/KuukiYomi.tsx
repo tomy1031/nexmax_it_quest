@@ -89,8 +89,14 @@ function KuukiGame() {
       );
     }
     // キーボード（Enter・スペース）が すぐ ゲームに 届く ように
-    frame.current?.focus();
-    frame.current?.contentWindow?.focus();
+    const focusGame = () => {
+      if (!frame.current || document.activeElement === frame.current) return;
+      frame.current.focus();
+      frame.current.contentWindow?.focus();
+    };
+    focusGame();
+    // ゲーム機の わくが 出る とちゅう（3D の 図書館）だと フォーカスが 外れる ことが あるので もう 一度
+    window.setTimeout(focusGame, 300);
   };
 
   return (

@@ -3,20 +3,29 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GameCabinet, type CabinetPhase } from "@/app/library/GameCabinet";
 import { LIBRARY_GAMES } from "@/app/library/games";
-import {
-  articlePath,
-  LIBRARY_EXIT_PATH,
-  LIBRARY_SHELVES_PATH,
-  mangaPath,
-} from "@/app/library/paths";
+import { articlePath, LIBRARY_SHELVES_PATH, mangaPath } from "@/app/library/paths";
 import { MANGA_BOOKS, READING_BOOKS } from "@/app/library/world/catalog";
-import { BLOCKS, cabinetShot, cabinetStand, SPAWN, WALK } from "@/app/library/world/layout";
+import {
+  BLOCKS,
+  cabinetShot,
+  cabinetStand,
+  COVER,
+  COVER_SHELF_Y,
+  SCREEN,
+  SCREEN_Z,
+  SHELF_FRONT_Z,
+  SPAWN,
+  WALK,
+} from "@/app/library/world/layout";
 import { CABINETS, LIB_IDS, LibraryRoom } from "@/app/library/world/LibraryRoom";
+import { DOT_CSS } from "@/app/library/world/textures";
+import { isDevTools } from "@/lib/env";
+import { libraryBack, useLibrary } from "@/lib/library";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
 import { initialPlay, usePlay } from "@/stages/play-store";
-import { CameraRig } from "@/three/CameraRig";
+import { CameraRig, liveCamera } from "@/three/CameraRig";
 import { ClickRing } from "@/three/helpers";
 import { emptyLayout, useLayout } from "@/three/layout";
 import { placePlayer, player } from "@/three/player";
@@ -58,8 +67,16 @@ export default function LibraryWorld({
 }) {
   const low = useSettings((s) => s.quality) === "low";
   const known = game && CABINETS.some((c) => c.game === game) ? game : null;
-  const [phase, setPhase] = useState<CabinetPhase>(known ? "opening" : "closed");
-  const [shown, setShown] = useState<string | null>(known);
+  // 寄り 終わった ゲーム機。はなれる ときは わくを 消す まで 残す
+  const [opened, setOpened] = useState<string | null>(null);
+  const shown = known ?? opened;
+  const phase: CabinetPhase = known
+    ? opened === known
+      ? "open"
+      : "opening"
+    : opened
+      ? "closing"
+      : "closed";
   const [pulling, setPulling] = useState<string | null>(null);
   const first = useRef(true);
 
@@ -75,7 +92,7 @@ export default function LibraryWorld({
         blocks: BLOCKS,
         shots: Object.fromEntries(CABINETS.map((c) => [shotId(c.game), cabinetShot(c.x)])),
         camera: { mode: "follow", distance: 3.7, height: 2.35, yaw: 0 },
-        bounds: { minX: -5.75, maxX: 5.75, minZ: -4.55, maxZ: 4.4, maxY: 3.0 },
+        bounds: { minX: -5.75, maxX: 5.75, minZ: -4.55, maxZ: 7.5, maxY: 3.0 },
         showPlayer: true,
         targets: {},
       },
@@ -97,15 +114,7 @@ export default function LibraryWorld({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ゲーム機に 寄る・はなれる（外から game が 変わる）。わくの 出し入れは 描く ときに 決める
-  const [prevKnown, setPrevKnown] = useState(known);
-  if (known !== prevKnown) {
-    setPrevKnown(known);
-    if (known) {
-      setShown(known);
-      setPhase("opening");
-    } else if (shown) setPhase("closing");
-  }
+  // ゲーム機に 寄る・はなれる（外から game が 変わる）
   useEffect(() => {
     const timers: number[] = [];
     const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
@@ -118,11 +127,15 @@ export default function LibraryWorld({
       player.target = null;
       player.path = [];
       usePlay.setState({ focus: shotId(known) });
-      later(first.current ? 250 : ZOOM_MS, () => setPhase("open"));
+      // 「遊んだ」の しるし（2D の たなの ゲームコーナーと 同じ 記録）
+      useLibrary.getState().markDone(`game:${known}`);
+      // 寄った カメラの 前に 自分の 頭が 入るので、寄る とちゅうで 消す
+      later(first.current ? 0 : 280, () => useLayout.setState({ showPlayer: false }));
+      later(first.current ? 250 : ZOOM_MS, () => setOpened(known));
     } else if (!first.current) {
       later(FADE_MS, () => {
-        setPhase("closed");
-        setShown(null);
+        setOpened(null);
+        useLayout.setState({ showPlayer: true });
         usePlay.setState({ focus: null });
       });
     }
@@ -163,7 +176,7 @@ export default function LibraryWorld({
         return;
       }
       if (id === LIB_IDS.board) goRef.current(LIBRARY_SHELVES_PATH);
-      if (id === LIB_IDS.exit) goRef.current(LIBRARY_EXIT_PATH);
+      if (id === LIB_IDS.exit) goRef.current(libraryBack());
     });
     return () => {
       off();
@@ -171,11 +184,48 @@ export default function LibraryWorld({
     };
   }, []);
 
+  // テストと 開発の 道具: 3D の 位置 → 画面の 位置（ゲーム機の 画面・本の 表紙を 本当に クリックする ため）
+  useEffect(() => {
+    if (!isDevTools) return;
+    const w = window as unknown as Record<string, unknown>;
+    const project = (x: number, y: number, z: number) => {
+      const cam = liveCamera.current;
+      const el = document.querySelector("[data-testid=library-canvas] canvas");
+      if (!cam || !el) return null;
+      const v = new THREE.Vector3(x, y, z).project(cam);
+      const r = el.getBoundingClientRect();
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+    };
+    w.__library = {
+      player,
+      play: () => usePlay.getState(),
+      cabinet: (game: string) => {
+        const c = CABINETS.find((k) => k.game === game);
+        return c ? project(c.x, SCREEN.y, SCREEN_Z + 0.02) : null;
+      },
+      book: (id: string) => {
+        const p = useLayout.getState().targets[LIB_IDS.book(id)];
+        return p ? project(p[0], COVER_SHELF_Y + COVER.h * 0.45, SHELF_FRONT_Z - 0.1) : null;
+      },
+    };
+    return () => {
+      delete w.__library;
+    };
+  }, []);
+
   const libGame = shown ? LIBRARY_GAMES.find((g) => g.id === shown) : undefined;
   const walking = phase === "closed";
 
   return (
-    <main className="relative h-full w-full overflow-hidden" data-testid="library-world">
+    <main
+      className="relative h-full w-full overflow-hidden"
+      data-testid="library-world"
+      data-phase={phase}
+      data-game={shown ?? ""}
+      data-known={known ?? ""}
+    >
+      {/* クエストの ドットの 字（ゲーム機の 画面の 絵に 使う。ゲームの 画面と 同じ ファイル） */}
+      <link rel="stylesheet" href={DOT_CSS} precedence="default" />
       <Canvas
         className="!absolute inset-0"
         dpr={low ? [0.75, 1] : [1, 1.5]}
@@ -218,7 +268,7 @@ export default function LibraryWorld({
             <button
               type="button"
               className="btn btn-primary px-4 py-2 text-sm"
-              onClick={() => go(LIBRARY_EXIT_PATH)}
+              onClick={() => go(libraryBack())}
               data-testid="library-world-exit"
             >
               <IconExit className="h-5 w-5" />

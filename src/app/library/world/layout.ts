@@ -46,7 +46,7 @@ export const TABLE_POS: V3 = [-1.7, 0, 0.9];
 export const SOFA_POS: V3 = [5.35, 0, 1.0];
 
 /** 立つ 所。 */
-export const SPAWN: V3 = [-1.0, 0, 3.1];
+export const SPAWN: V3 = [-0.6, 0, 2.3];
 export const cabinetStand = (x: number): [number, number] => [x, CABINET_FRONT_Z + 0.62];
 export const coverStand = (shelfX: number, dx: number): [number, number] => [
   shelfX + dx * 0.6,

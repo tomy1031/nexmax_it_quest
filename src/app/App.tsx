@@ -15,9 +15,7 @@ const StageScreen = lazy(() => import("@/app/StageScreen"));
 const CertificatePage = lazy(() => import("@/app/CertificatePage"));
 const FactoryScreen = lazy(() => import("@/app/FactoryScreen"));
 const LibraryScreen = lazy(() => import("@/app/library/LibraryScreen"));
-const LibraryGameScreen = lazy(() =>
-  import("@/app/library/LibraryScreen").then((m) => ({ default: m.LibraryGameScreen })),
-);
+const LibraryHome = lazy(() => import("@/app/library/LibraryEntry"));
 const MangaReader = lazy(() => import("@/app/library/MangaReader"));
 const ArticleView = lazy(() => import("@/app/library/ArticleView"));
 const AdminScreen = lazy(() =>
@@ -75,8 +73,12 @@ export function App() {
             {(params) => <CertificatePage stageId={params.id} />}
           </Route>
           {/* ネクストメイクライブラリ（docs/design/11_ネクストメイクライブラリ.md。入口・まんが・読みもの・ゲーム） */}
-          <Route path="/library" component={LibraryScreen} />
-          <Route path="/library/game/:id">{(params) => <LibraryGameScreen id={params.id} />}</Route>
+          {/* /library と /library/game/:id は 3D の 図書館（同じ 部品の まま ゲーム機に 寄る・はなれる。§9） */}
+          <Route path={/^\/library(?:\/game\/(?<game>[^/]+))?\/?$/}>
+            {(params: { game?: string }) => <LibraryHome game={params.game ?? null} />}
+          </Route>
+          {/* 2D の 本だな（3D の 中の 案内の 板から。「かるい」画面では /library が これ） */}
+          <Route path="/library/shelf" component={LibraryScreen} />
           <Route path="/library/manga/:id">{(params) => <MangaReader id={params.id} />}</Route>
           <Route path="/library/article/:id">{(params) => <ArticleView id={params.id} />}</Route>
           <Route path="/admin" component={AdminScreen} />
