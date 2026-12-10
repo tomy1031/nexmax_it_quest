@@ -733,10 +733,10 @@ export function StageSelect() {
           {/* 左下：ネクマックスの案内・今日の5問・日本のなぜ？（コンパクトに抑えて3Dマップとアバターを広く見せる） */}
           <div className="pointer-events-auto flex flex-col items-start gap-1.5 pt-28 lg:sticky lg:bottom-0.5 lg:pt-0">
             <div className="glass-rainbow pop max-w-[272px] rounded-[22px] px-3.5 py-2.5">
-              <div className="mb-0.5 inline-flex items-center gap-1.5 rounded-full bg-[#235d6e] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#235d6e] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
                 <RubyText text={t("speaker.nexmax")} />
               </div>
-              <p className="text-ink text-sm font-extrabold">
+              <p className="text-ink text-sm leading-relaxed font-extrabold">
                 <RubyText text={t("select.welcome")} />
               </p>
             </div>
@@ -842,11 +842,11 @@ export function StageSelect() {
                   {/* チケットヘッダー帯 */}
                   <div className="relative flex items-center justify-between overflow-hidden bg-[linear-gradient(135deg,#ffd9e9_0%,#d4f1ff_54%,#d6f5e3_100%)] px-5 py-3.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#5c463a] px-3.5 py-1 text-sm font-extrabold text-white shadow">
+                      <span className="rounded-full bg-[#5c463a] px-3.5 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
                         <RubyText text={t("cert.stage")} />
                       </span>
                       {cleared && (
-                        <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white shadow">
+                        <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
                           <IconCheck className="h-4 w-4" />
                           <RubyText text={t("select.cleared")} />
                         </span>
@@ -1584,7 +1584,7 @@ function StageTicketCard({
       >
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white shadow ${badgeBg}`}
+            className={`rounded-full px-3.5 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow ${badgeBg}`}
           >
             {badgeKey ? (
               <RubyText text={t(badgeKey)} />
@@ -1595,13 +1595,13 @@ function StageTicketCard({
             )}
           </span>
           {cleared && (
-            <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white shadow">
+            <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
               <IconCheck className="h-4 w-4" />
               <RubyText text={t("select.cleared")} />
             </span>
           )}
           {!unlocked && (
-            <span className="rounded-full bg-[#6b5344] px-3 py-1 text-sm font-extrabold text-white shadow">
+            <span className="rounded-full bg-[#6b5344] px-3 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
               🔒 <RubyText text={t(lockedKey)} />
             </span>
           )}

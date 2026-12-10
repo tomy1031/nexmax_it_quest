@@ -373,7 +373,7 @@ function QuizRound({
               </div>
             </>
           )}
-          <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {q.options.map((id) => {
               const w = wordById(id);
               const state = stateOf(id);
@@ -389,17 +389,17 @@ function QuizRound({
                 <button
                   key={id}
                   type="button"
-                  className={`btn ${color} justify-between py-1.5 text-2xl`}
+                  className={`btn ${color} justify-between px-4 pt-3 pb-2 text-xl`}
                   onClick={() => choose(id)}
                   aria-disabled={answered}
                   data-testid={`word-quiz-option-${id}`}
                   data-state={state}
                 >
-                  <span className="flex-1 text-center leading-loose">
+                  <span className="flex-1 text-center leading-snug">
                     <RubyText text={w?.word ?? id} />
                   </span>
-                  {state === "answer" && <IconCheck className="h-7 w-7 shrink-0" />}
-                  {state === "wrong" && <IconClose className="h-6 w-6 shrink-0" />}
+                  {state === "answer" && <IconCheck className="h-6 w-6 shrink-0" />}
+                  {state === "wrong" && <IconClose className="h-5 w-5 shrink-0" />}
                 </button>
               );
             })}

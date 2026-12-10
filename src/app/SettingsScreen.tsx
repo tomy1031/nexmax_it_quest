@@ -188,7 +188,7 @@ function Field({
         <RubyText text={label} />
         {badge && (
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white ${badge === "required" ? "bg-[#d94f61]" : "bg-[#6e5648]"}`}
+            className={`inline-block rounded-full px-2.5 pt-2 pb-0.5 text-xs leading-snug font-extrabold text-white ${badge === "required" ? "bg-[#d94f61]" : "bg-[#6e5648]"}`}
           >
             <RubyText text={t(badge === "required" ? "settings.required" : "settings.optional")} />
           </span>
@@ -226,7 +226,7 @@ function PhotoField() {
     <div className="flex flex-col gap-2">
       <span className="flex items-center gap-2 font-extrabold">
         <RubyText text={t("settings.photo")} />
-        <span className="rounded-full bg-[#6e5648] px-2.5 py-0.5 text-xs font-extrabold text-white">
+        <span className="inline-block rounded-full bg-[#6e5648] px-2.5 pt-2 pb-0.5 text-xs leading-snug font-extrabold text-white">
           <RubyText text={t("settings.optional")} />
         </span>
       </span>

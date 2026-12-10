@@ -184,7 +184,7 @@ export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
           {canSpeak && (
             <button
               type="button"
-              className="btn btn-sky rounded-full px-4 py-1 text-sm"
+              className="btn btn-sky rounded-full px-4 pt-2 pb-1.5 text-sm leading-snug"
               onClick={() => speakJa(word.word)}
               data-testid="word-card-speak"
             >
@@ -194,7 +194,7 @@ export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
         </div>
         {ok && (
           <p
-            className="mt-0.5 flex items-center gap-1.5 rounded-full bg-[#8f6626] px-3.5 py-0.5 text-xs font-extrabold text-white"
+            className="mt-0.5 flex items-center gap-1.5 rounded-full bg-[#8f6626] px-3.5 pt-2 pb-1 text-xs leading-snug font-extrabold text-white"
             data-testid="word-card-star"
           >
             <span aria-hidden>★</span>
