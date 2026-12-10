@@ -19,6 +19,7 @@ import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
+import kyuryo from "@content/stages/kyuryo.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -65,6 +66,7 @@ type StageTab =
   | "ginko"
   | "gomi"
   | "bosai"
+  | "kyuryo"
   | "ame"
   | "shogai"
   | "nippo"
@@ -97,6 +99,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   ginko: "life",
   gomi: "life",
   bosai: "life",
+  kyuryo: "life",
 };
 
 /**
@@ -260,6 +263,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressBosai?.cleared || progressBosai?.section);
   const bosaiNew = bosaiOpen && !progressBosai;
+  // はじめての 給料明細（会社の 席で 給料日）。銀行を クリアすると 開く
+  const progressKyuryo = useGame((s) => s.stages.kyuryo);
+  const kyuryoOpen =
+    Boolean(progressGinko?.cleared) ||
+    unlockParam ||
+    Boolean(progressKyuryo?.cleared || progressKyuryo?.section);
+  const kyuryoNew = kyuryoOpen && !progressKyuryo;
   // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
   const progressAme = useGame((s) => s.stages.ame);
   const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
@@ -619,6 +629,19 @@ export function StageSelect() {
           cleared: Boolean(progressBosai?.cleared),
           locked: !bosaiOpen,
           isNew: bosaiNew,
+        },
+        {
+          id: "kyuryo",
+          order: 23,
+          words: shopWords("kyuryo"),
+          kind: "tall",
+          label: t("select.tabKyuryo"),
+          icon: "💴",
+          roof: "#3f8f7a",
+          wall: "#f4f8ee",
+          cleared: Boolean(progressKyuryo?.cleared),
+          locked: !kyuryoOpen,
+          isNew: kyuryoNew,
         },
       ],
     },
@@ -1561,6 +1584,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* はじめての 給料明細（docs/design/08_ランチと飲み会.md §5-7） */}
+              {tab === "kyuryo" && (
+                <StageTicketCard
+                  stageNo="kyuryo"
+                  badgeKey="select.kyuryo"
+                  stageId="kyuryo"
+                  stage={kyuryo}
+                  stops={KYURYO_STOPS}
+                  lockedKey="kyuryo.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#dff3e6_0%,#f6f3ea_55%,#fff1cf_100%)]"
+                  badgeBg="bg-[#2f6f5b]"
+                  unlocked={kyuryoOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/kyuryo?from=${section}` : "/stage/kyuryo")
+                  }
+                />
+              )}
+
               {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
               {tab === "supermarket" && (
                 <StageTicketCard
@@ -1756,6 +1799,12 @@ const GINKO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ticket", key: "ginko.stop1" },
   { img: "memo", key: "ginko.stop2" },
   { img: "pin", key: "ginko.stop3" },
+];
+
+const KYURYO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "smartphone", key: "kyuryo.stop1" },
+  { img: "receipt", key: "kyuryo.stop2" },
+  { img: "yen", key: "kyuryo.stop3" },
 ];
 
 const BOSAI_STOPS: readonly { img: string; key: UiKey }[] = [

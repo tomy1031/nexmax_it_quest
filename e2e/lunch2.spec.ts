@@ -371,6 +371,7 @@ async function checkTownGrows(page: Page) {
       "ginko",
       "gomi",
       "bosai",
+      "kyuryo",
       "review",
       "denwa",
       "shitsumon",

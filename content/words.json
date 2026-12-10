@@ -5744,6 +5744,119 @@
       "kind": "life",
       "jlpt": "N1",
       "example": "地震の あと、会社に 安否を 連絡します。"
+    },
+    {
+      "id": "meisai",
+      "word": "明細",
+      "icon": "🧾",
+      "easy": "お金の 中身を 1つずつ 書いた 紙です。",
+      "en": "itemized statement (pay slip)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "明細を 見ると、分かりますよ。",
+        "where": "給料明細"
+      },
+      "example": "毎月、給料の 明細を 見ます。"
+    },
+    {
+      "id": "tedori",
+      "word": "手取り",
+      "icon": "👛",
+      "easy": "引かれた あとに、もらう お金です。",
+      "en": "take-home pay",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "手取りは いくらですか。",
+        "where": "給料明細"
+      },
+      "example": "わたしの 手取りは 20万円ぐらいです。"
+    },
+    {
+      "id": "kojo",
+      "word": "控除",
+      "icon": "➖",
+      "easy": "給料から 引かれる お金です。",
+      "en": "deduction",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "控除は、引かれる お金です。",
+        "where": "給料明細"
+      },
+      "example": "控除には、保険と 税金が あります。"
+    },
+    {
+      "id": "zeikin",
+      "word": "税金",
+      "icon": "🏛️",
+      "easy": "国や 町に 払う お金です。",
+      "en": "tax",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "保険と 税金が 引かれて いるんだ。",
+        "where": "給料明細"
+      },
+      "example": "買い物を すると、税金も 払います。"
+    },
+    {
+      "id": "zangyo",
+      "word": "残業",
+      "forms": ["残業手当"],
+      "icon": "🌙",
+      "easy": "決まった 時間の あとも 働く ことです。",
+      "en": "overtime work",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "山田さんは、先月 残業を 10時間 しました。",
+        "where": "給料明細"
+      },
+      "example": "今日は 1時間 残業します。"
+    },
+    {
+      "id": "yachin",
+      "word": "家賃",
+      "icon": "🏠",
+      "easy": "部屋を 借りて、毎月 払う お金です。",
+      "en": "rent",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "家賃",
+        "where": "今月の 予算"
+      },
+      "example": "家賃は 毎月 4万5千円です。"
+    },
+    {
+      "id": "shiokuri",
+      "word": "仕送り",
+      "icon": "💌",
+      "easy": "家族に お金を 送る ことです。",
+      "en": "sending money to family",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "国の 家族へ 仕送り",
+        "where": "今月の 予算"
+      },
+      "example": "毎月、国の 家族に 仕送りを します。"
+    },
+    {
+      "id": "chokin",
+      "word": "貯金",
+      "icon": "🐷",
+      "easy": "使わないで、ためて おく お金です。",
+      "en": "savings",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "貯金",
+        "where": "今月の 予算"
+      },
+      "example": "旅行の ために 貯金を します。"
     }
   ]
 }

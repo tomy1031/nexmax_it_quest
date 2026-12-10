@@ -441,6 +441,33 @@
       "en": "Japan sits where several tectonic plates meet. One plate sinks under another and the strain is released as earthquakes. About 20% of the world's earthquakes of magnitude 6 or more happen around Japan.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "kyuryo-koza",
+      "title": "なぜ 給料は 口座に 入りますか？",
+      "text": "働く 人が いいと 言えば、会社は 口座に 振り込めます。",
+      "more": "給料は、毎月 決まった 日に 払う 決まりです。",
+      "en": "Under Japanese labour law, wages are paid in cash, directly and in full, at least once a month on a fixed day. With the worker's consent, the company may pay into a bank account instead, and that is what most companies do.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "hikareru",
+      "title": "なぜ 税金と 保険が 引かれますか？",
+      "text": "病院で 3割だけ 払うのは、健康保険の おかげです。",
+      "more": "会社が 給料から 引いて、代わりに 払います。",
+      "en": "Because you are in the company's health insurance, you pay only 30% at the clinic (under age 70). The company takes your share of insurance premiums and income tax out of your pay and pays them for you, so you do not have to go and pay them yourself.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "juminzei",
+      "title": "なぜ 住民税が 0円ですか？",
+      "text": "住民税は、去年の 日本での 給料で 決まります。",
+      "more": "だから、来年の 6月ごろから 引かれます。",
+      "en": "Resident tax is based on your income in Japan in the previous year (January to December) and on where you lived on January 1. For people paid by a company, it is usually taken from pay from June to the next May. So in your first year in Japan, it is often 0 yen.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

@@ -12,6 +12,7 @@ import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
 import byoin from "@content/stages/byoin.json";
 import bosai from "@content/stages/bosai.json";
+import kyuryo from "@content/stages/kyuryo.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -70,6 +71,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   ginko: { stage: "ginko.certStage", body: "ginko.certBody", words: ginko.words },
   gomi: { stage: "gomi.certStage", body: "gomi.certBody", words: gomi.words },
   bosai: { stage: "bosai.certStage", body: "bosai.certBody", words: bosai.words },
+  kyuryo: { stage: "kyuryo.certStage", body: "kyuryo.certBody", words: kyuryo.words },
   kaerimichi: {
     stage: "kaerimichi.certStage",
     body: "kaerimichi.certBody",
