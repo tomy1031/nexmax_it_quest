@@ -642,13 +642,15 @@ export async function judgeMail(
     "The learner wrote each part of the email in Japanese:",
     ...mail.fields.map((f) => `[${f.id}] ${texts[f.id].trim() || "(empty)"}`),
   ].join("\n");
+  // 候補日の 欄（kind slot）は 予定の 表で 決まりだけで 見る（AI には 聞かない）
+  const asked = mail.fields.filter((f) => f.kind !== "slot");
   const levels = {
     missing: "Not written, wrong, or does not do this at all.",
     partial: "Written, but not quite right or not polite enough for a client.",
     clear: "Clearly and politely does this.",
   };
   const questions: Record<string, DecisionQuestion> = {};
-  for (const f of mail.fields)
+  for (const f of asked)
     questions[f.id] = { type: "choice", instructions: f.check, criteria: levels };
   questions.polite = {
     type: "noul",
@@ -663,7 +665,7 @@ export async function judgeMail(
     const res = await createDecision(apiKey, input, questions, fetchImpl);
     // 使わない 欄は 決まりの まま（○）
     const items = { ...rule.items } as Record<MailFieldId, MailStatus>;
-    for (const { id } of mail.fields) {
+    for (const { id } of asked) {
       const ans = res.answers[id];
       const c = ans?.type === "choice" ? ans.choice : "missing";
       items[id] =
@@ -677,7 +679,14 @@ export async function judgeMail(
     }
     const pol = res.answers.polite;
     const polite = !rule.casual && pol?.type === "noul" && pol.noul >= 0.5;
-    return { items, polite, casual: rule.casual, passed: mailPassed(items, polite), source: "ai" };
+    return {
+      ...rule,
+      items,
+      polite,
+      casual: rule.casual,
+      passed: mailPassed(items, polite),
+      source: "ai",
+    };
   } catch {
     return rule;
   }

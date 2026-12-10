@@ -3,7 +3,14 @@
  * AI で 見る ときも、キーが 無い・失敗した ときは ここに 切りかえる（src/lib/ai/decisions.ts の judgeMail）。
  */
 import mailsJson from "@content/mails.json";
-import { MAIL_FIELD_IDS, type MailField, type MailFieldId, type MailTask } from "@/content/schema";
+import {
+  MAIL_FIELD_IDS,
+  type MailField,
+  type MailFieldId,
+  type MailTask,
+  type NitteiCell,
+} from "@/content/schema";
+import { gameYear, judgeSlots, nitteiById } from "@/lib/nittei";
 
 export const MAILS = (mailsJson as unknown as { mails: MailTask[] }).mails;
 
@@ -18,6 +25,10 @@ export interface MailJudgeResult {
   casual: string | null;
   passed: boolean;
   source: "ai" | "rule";
+  /** 欄ごとの 直す こと（候補日の 欄。無い 欄は その 欄の fix を 出す）。 */
+  notes?: Partial<Record<MailFieldId, string>>;
+  /** 候補日の 欄で 読めた こま（書いた 順。合格した ときに 予定の 表に 使う）。 */
+  cells?: NitteiCell[];
 }
 
 export const MAIL_FIELD_MAX = 60;
@@ -29,6 +40,9 @@ export const EMPTY_MAIL: MailTexts = {
   hokoku: "",
   orei: "",
   yotei: "",
+  kouho1: "",
+  kouho2: "",
+  kouho3: "",
   musubi: "",
 };
 
@@ -85,19 +99,48 @@ const UNUSED_ITEMS: Record<MailFieldId, MailStatus> = {
   hokoku: "ok",
   orei: "ok",
   yotei: "ok",
+  kouho1: "ok",
+  kouho2: "ok",
+  kouho3: "ok",
   musubi: "ok",
 };
 
-/** メールを 決まりで 見る。 */
+/** メールを 決まりで 見る。候補日の 欄（kind slot）は 予定の 表（calendar）で 見る（year は ゲームの 中の 年）。 */
 export function judgeMailRule(
   texts: MailTexts,
-  mail: Pick<MailTask, "fields" | "casual">,
+  mail: Pick<MailTask, "fields" | "casual" | "calendar">,
+  year: number = gameYear(),
 ): MailJudgeResult {
   const items = { ...UNUSED_ITEMS };
-  for (const field of mail.fields) items[field.id] = judgeMailField(texts[field.id] ?? "", field);
+  const notes: Partial<Record<MailFieldId, string>> = {};
+  const slotFields = mail.fields.filter((f) => f.kind === "slot");
+  for (const field of mail.fields)
+    if (field.kind !== "slot") items[field.id] = judgeMailField(texts[field.id] ?? "", field);
+  const task = nitteiById(mail.calendar);
+  const cells: NitteiCell[] = [];
+  if (task && slotFields.length > 0) {
+    const res = judgeSlots(
+      slotFields.map((f) => texts[f.id] ?? ""),
+      task,
+      year,
+    );
+    slotFields.forEach((f, i) => {
+      const r = res[i]!;
+      items[f.id] = r.status;
+      if (r.note) notes[f.id] = r.note;
+      if (r.cell && r.status !== "missing") cells.push(r.cell);
+    });
+  } else for (const f of slotFields) items[f.id] = "missing";
   const casual = findCasual(texts, mail.casual);
   const polite = !casual && judgeMailPolite(texts);
-  return { items, polite, casual, passed: mailPassed(items, polite), source: "rule" };
+  return {
+    items,
+    polite,
+    casual,
+    passed: mailPassed(items, polite),
+    source: "rule",
+    ...(slotFields.length > 0 ? { notes, cells } : {}),
+  };
 }
 
 /** 不合格の ときに 出す「直す こと」1つ（✕の 欄 → くだけた 言葉 → 文の 終わり の 順）。 */

@@ -13,6 +13,7 @@ import kusuriJson from "@content/stages/kusuri.json";
 import yakushoJson from "@content/stages/yakusho.json";
 import ginkoJson from "@content/stages/ginko.json";
 import gomiJson from "@content/stages/gomi.json";
+import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
 import ameJson from "@content/stages/ame.json";
@@ -22,6 +23,7 @@ import nippoJson from "@content/stages/nippo.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
+import mailJson from "@content/stages/mail.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -49,6 +51,7 @@ const STAGES: Record<string, StageFile> = {
   konbini: konbiniJson as StageFile,
   supermarket: supermarketJson as StageFile,
   kusuri: kusuriJson as StageFile,
+  byoin: byoinJson as StageFile,
   yakusho: yakushoJson as StageFile,
   ginko: ginkoJson as StageFile,
   gomi: gomiJson as StageFile,
@@ -60,6 +63,7 @@ const STAGES: Record<string, StageFile> = {
   review: reviewJson as StageFile,
   denwa: denwaJson as StageFile,
   shitsumon: shitsumonJson as StageFile,
+  mail: mailJson as StageFile,
 };
 
 function webglOk(): boolean {

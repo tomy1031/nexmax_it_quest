@@ -16,7 +16,7 @@ type Beat = {
 const stage = bosaiJson as unknown as StageFile;
 const beatsOf = (id: string) => stage.sections.find((s) => s.id === id)!.beats as unknown as Beat[];
 
-describe("地震の そなえ（docs/design/08_ランチと飲み会.md §5-5）", () => {
+describe("地震の そなえ（docs/design/08_ランチと飲み会.md §5-6）", () => {
   it("安否の 返事は、無事・いる 所・います が そろうと 伝わる", () => {
     expect(anpiMiss("無事です。いま ひかり公園に います。")).toBeNull();
     expect(anpiMiss("ぶじ です。こうえん に います")).toBeNull();

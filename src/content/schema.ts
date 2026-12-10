@@ -50,6 +50,8 @@ export const speakerId = z.enum([
   "clerk",
   /** マンションの 管理人さん（名前の 無い 人。ごみの ステージ）。 */
   "kanrinin",
+  /** クリニックの 医者（名前の 無い 人。病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）。 */
+  "doctor",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -80,7 +82,9 @@ export const sceneId = z.enum([
   "ginko",
   /** マンションの ごみ置き場（ごみの 日と 分別。docs/design/08_ランチと飲み会.md §5-4）。 */
   "gomi",
-  /** 会社の 前の 通りと 公園（地震の そなえ: 避難の 看板・安否の 連絡。docs/design/08_ランチと飲み会.md §5-5）。 */
+  /** クリニック（病院の 受付と 診察。docs/design/08_ランチと飲み会.md §5-5）。 */
+  "clinic",
+  /** 会社の 前の 通りと 公園（地震の そなえ: 避難の 看板・安否の 連絡。docs/design/08_ランチと飲み会.md §5-6）。 */
   "bosai-machi",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
@@ -129,7 +133,9 @@ export const panelId = z.enum([
   "shitsumon",
   /** 銀行の 暗証番号を 自分で 決める（docs/design/08_ランチと飲み会.md §5-3）。 */
   "pin",
-  /** 会社の 安否確認に 自分で 返事を 書く（地震の そなえ。docs/design/08_ランチと飲み会.md §5-5）。 */
+  /** 会議の 日を 決める（予定の 表で 空いて いる 時間を さがす・見本の メール・山田さんの メール・返事と 予定に 入れる。content/nittei.json。docs/design/09 §13）。 */
+  "nittei",
+  /** 会社の 安否確認に 自分で 返事を 書く（地震の そなえ。docs/design/08_ランチと飲み会.md §5-6）。 */
   "anpi",
 ]);
 export type PanelId = z.infer<typeof panelId>;
@@ -641,6 +647,10 @@ export const MAIL_FIELD_IDS = [
   "hokoku",
   "orei",
   "yotei",
+  /** 候補日 3つ（会議の 日を 決める メール。予定の 表で 判定する。docs/design/09 §13）。 */
+  "kouho1",
+  "kouho2",
+  "kouho3",
   "musubi",
 ] as const;
 export type MailFieldId = (typeof MAIL_FIELD_IDS)[number];
@@ -659,6 +669,11 @@ export const mailField = z.object({
   must: z.array(z.string().min(1)),
   good: z.array(z.array(z.string().min(1)).min(1)),
   check: z.string().min(1),
+  /**
+   * slot = 候補日（「4月20日（火）10:00〜11:00」の 形）。must・good では なく、メールの calendar（content/nittei.json）の
+   * 予定の 表で 見る（日付・曜日・時間・2人とも 空いて いるか・重なり。src/lib/nittei.ts）。AI には 聞かない。
+   */
+  kind: z.enum(["text", "slot"]).optional(),
 });
 export type MailField = z.infer<typeof mailField>;
 
@@ -673,13 +688,21 @@ export const mailTask = z.object({
   context: z.string().min(1),
   to: z.object({ name: learnerText, address: mailAddress }),
   from: mailAddress,
-  /** 架空の 山田さんの 下書き（ていねいで ない 例。名前の ある 登場人物には 書かせない）。 */
-  draft: z.object({
-    who: learnerText,
-    address: mailAddress,
-    subject: z.string(),
-    body: z.array(learnerText).min(1),
-  }),
+  /** 架空の 山田さんの 下書き（ていねいで ない 例。名前の ある 登場人物には 書かせない）。無い ときは 左に 予定の 表を 出す。 */
+  draft: z
+    .object({
+      who: learnerText,
+      address: mailAddress,
+      subject: z.string(),
+      body: z.array(learnerText).min(1),
+    })
+    .optional(),
+  /** 予定の 表（content/nittei.json の id）。候補日の 欄（kind slot）の 判定と、左の 表に 使う。 */
+  calendar: z.string().min(1).optional(),
+  /** 書かなくて よい 決まった 行（あいさつ・名乗り・用件）。after の 欄の 次に 出す。%name% は 学生の 名前。 */
+  preset: z
+    .array(z.object({ after: z.enum(MAIL_FIELD_IDS), label: learnerText, text: learnerText }))
+    .optional(),
   /** 使う 欄（件名を 必ず 入れる。同じ 欄を 2回 入れない）。 */
   fields: z
     .array(mailField)
@@ -690,12 +713,14 @@ export const mailTask = z.object({
   casual: z.array(z.string().min(1)).min(1),
   /** 署名（%name% は 学生の 名前）。 */
   signature: z.array(learnerText).min(1),
-  /** 合格すると 届く 返事（決まった 文。ふりがなを 付けるため AI に 作らせない）。 */
-  reply: z.object({
-    who: learnerText,
-    address: mailAddress,
-    body: z.array(learnerText).min(1),
-  }),
+  /** 合格すると 届く 返事（決まった 文。ふりがなを 付けるため AI に 作らせない）。無い ときは 送って おわり（返事は 次の 画面）。 */
+  reply: z
+    .object({
+      who: learnerText,
+      address: mailAddress,
+      body: z.array(learnerText).min(1),
+    })
+    .optional(),
 });
 export type MailTask = z.infer<typeof mailTask>;
 export const mailsFile = z.object({
@@ -752,6 +777,103 @@ export type DengonTask = z.infer<typeof dengonTask>;
 export const dengonFile = z.object({
   $comment: z.string().optional(),
   memos: z.array(dengonTask).min(1),
+});
+
+// ── 会議の 日を 決める（content/nittei.json。docs/design/09_チケットと朝礼.md §13） ──
+
+const hhmm = z.string().regex(/^\d{2}:\d{2}$/);
+/** 予定の 表の 1こま（day は 月曜日=1 〜 金曜日=5。slot は slots の id）。 */
+const nitteiCell = z.object({ day: z.number().int().min(1).max(5), slot: z.string().min(1) });
+export type NitteiCell = z.infer<typeof nitteiCell>;
+
+export const NITTEI_PARTS = [
+  "kenmei",
+  "atena",
+  "aisatsu",
+  "nanori",
+  "yoken",
+  "kouho",
+  "musubi",
+  "shomei",
+] as const;
+
+export const nitteiTask = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** この 日の 次の 月曜日から 金曜日が「来週」。年は ゲームの 中の 年（曜日は 年で かわるので 計算で 出す）。 */
+  weekAfter: z.string().regex(/^\d{2}-\d{2}$/),
+  title: learnerText,
+  /** 1日の こま（はじめと おわりの 時間）。 */
+  slots: z.array(z.object({ id: z.string().min(1), start: hhmm, end: hhmm })).min(2),
+  /** 予定の 表に 出る 2人（自分の がわ・お客さま）。busy は 予定が ある こま。 */
+  people: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        name: learnerText,
+        short: learnerText,
+        color: z.string().regex(/^#[0-9a-f]{6}$/),
+        busy: z.array(nitteiCell.extend({ what: learnerText })),
+      }),
+    )
+    .length(2),
+  /** さがす こまの 数（候補日の 数）。 */
+  need: z.number().int().min(1).max(5),
+  find: z.object({ ask: learnerText, done: learnerText, hint: learnerText }),
+  /** 見本の メール（ヘンディさんが 前に 書いた。形だけを 読む）。候補日は weekAfter の 次の 週で 計算する。 */
+  sample: z.object({
+    who: learnerText,
+    address: z.string().regex(/^[a-z0-9.]+@[a-z0-9.]+\.example$/),
+    weekAfter: z.string().regex(/^\d{2}-\d{2}$/),
+    ask: learnerText,
+    parts: z
+      .array(
+        z.object({
+          part: z.enum(NITTEI_PARTS),
+          label: learnerText,
+          lines: z.array(learnerText).optional(),
+          cells: z.array(nitteiCell).optional(),
+          /** なぜ？（content/whys.json の id）。 */
+          why: z.string().min(1).optional(),
+        }),
+      )
+      .min(5),
+  }),
+  /** 失敗の 例（架空の 山田さん。件名なし・「いつが いいですか？」だけ → 山本社長が 2回 書き直す）。 */
+  yamada: z.object({
+    ask: learnerText,
+    mails: z
+      .array(
+        z.object({
+          from: z.enum(["yamada", "yamamoto"]),
+          at: learnerText,
+          subject: z.string(),
+          body: z.array(learnerText).min(1),
+        }),
+      )
+      .min(3),
+    count: learnerText,
+    mine: learnerText,
+  }),
+  /** 山本社長の 返事（%slot% は 学生の 候補日の 2つ目、%name% は 学生の 名前）と、学生の 1行の 返信。 */
+  reply: z.object({
+    who: learnerText,
+    address: z.string().regex(/^[a-z0-9.]+@[a-z0-9.]+\.example$/),
+    body: z.array(learnerText).min(1),
+    addAsk: learnerText,
+    writeAsk: learnerText,
+    frame: learnerText,
+    /** くだけた ことば（あると 不合格）。 */
+    casual: z.array(z.string().min(1)).min(1),
+  }),
+  /** 決まった こまに 入る 予定の 名前（3D の かべの 画面にも 出る）。 */
+  event: learnerText,
+});
+export type NitteiTask = z.infer<typeof nitteiTask>;
+export const nitteiFile = z.object({
+  $comment: z.string().optional(),
+  /** 曜日の 字（日曜日から。計算に 使う。学生は この 並びを 読まない）。 */
+  weekChars: z.string().length(7),
+  tasks: z.array(nitteiTask).min(1),
 });
 
 // ── チャットで 先輩に 質問する（content/shitsumon.json。docs/design/09_チケットと朝礼.md §12） ──

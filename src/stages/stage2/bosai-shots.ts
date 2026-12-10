@@ -1,7 +1,7 @@
 import type { Shot, V3 } from "@/three/layout";
 
 /**
- * 地震の そなえ（ステージ id "bosai"。docs/design/08_ランチと飲み会.md §5-5）の オフィスの 物の 場所。
+ * 地震の そなえ（ステージ id "bosai"。docs/design/08_ランチと飲み会.md §5-6）の オフィスの 物の 場所。
  * bosai-parts.tsx と カメラで 同じ 値を 使う。机の 場所は OfficeFloorScene の MY_DESK・HENDY_DESK と 同じ。
  */
 export const BOSAI_MY_DESK: [number, number] = [1.8, 0.4];

@@ -1,0 +1,154 @@
+{
+  "$comment": "会議の 日を 決める（docs/design/09_チケットと朝礼.md §13。仕事の ステージ mail）。予定の 表は「weekAfter の 次の 月曜日から 金曜日」。年は ゲームの 中の 年で、曜日は 計算で 出す（年で かわるため、日付は 書かない）。day は 月曜日=1 〜 金曜日=5。2人とも 空いて いる こまは 4つ（火 午前・火 15時・木 午前・金 13時）。失敗の 例は 架空の 山田さん。",
+  "weekChars": "日月火水木金土",
+  "tasks": [
+    {
+      "id": "aoba-meeting",
+      "weekAfter": "04-16",
+      "title": "来週の 予定",
+      "slots": [
+        { "id": "am", "start": "10:00", "end": "11:00" },
+        { "id": "pm1", "start": "13:00", "end": "14:00" },
+        { "id": "pm2", "start": "15:00", "end": "16:00" }
+      ],
+      "people": [
+        {
+          "id": "hendy",
+          "name": "ヘンディさん",
+          "short": "ヘンディ",
+          "color": "#2d87d0",
+          "busy": [
+            { "day": 1, "slot": "am", "what": "会議" },
+            { "day": 1, "slot": "pm2", "what": "外出" },
+            { "day": 3, "slot": "am", "what": "研修" },
+            { "day": 3, "slot": "pm1", "what": "研修" },
+            { "day": 3, "slot": "pm2", "what": "研修" },
+            { "day": 4, "slot": "pm2", "what": "会議" },
+            { "day": 5, "slot": "am", "what": "会議" }
+          ]
+        },
+        {
+          "id": "yamamoto",
+          "name": "山本社長（Aoba）",
+          "short": "山本",
+          "color": "#d9772b",
+          "busy": [
+            { "day": 1, "slot": "am", "what": "お休み" },
+            { "day": 1, "slot": "pm1", "what": "お休み" },
+            { "day": 1, "slot": "pm2", "what": "お休み" },
+            { "day": 2, "slot": "pm1", "what": "お店" },
+            { "day": 3, "slot": "am", "what": "お店" },
+            { "day": 4, "slot": "pm1", "what": "お店" },
+            { "day": 4, "slot": "pm2", "what": "お店" },
+            { "day": 5, "slot": "pm2", "what": "お店" }
+          ]
+        }
+      ],
+      "need": 3,
+      "find": {
+        "ask": "2人とも 空いて いる 時間を 3つ さがして、押しましょう。",
+        "done": "合格です。3つの 候補日が 見つかりました。",
+        "hint": "青も オレンジも ない、白い 所を さがしましょう。"
+      },
+      "sample": {
+        "who": "ヘンディ",
+        "address": "hendy@nextmake.example",
+        "weekAfter": "03-19",
+        "ask": "ヘンディさんが 前に 書いた メールです。形を 見ましょう。",
+        "parts": [
+          {
+            "part": "kenmei",
+            "label": "件名",
+            "lines": ["サイトの 打ち合わせの 日程の ご相談"],
+            "why": "mail-kenmei"
+          },
+          {
+            "part": "atena",
+            "label": "宛名",
+            "lines": ["Aoba株式会社 山本様"],
+            "why": "mail-sama"
+          },
+          {
+            "part": "aisatsu",
+            "label": "あいさつ",
+            "lines": ["いつも お世話に なって おります。"]
+          },
+          { "part": "nanori", "label": "名乗り", "lines": ["ネクストメイクの ヘンディです。"] },
+          {
+            "part": "yoken",
+            "label": "用件",
+            "lines": [
+              "サイトの 打ち合わせの 日程を ご相談 させて ください。",
+              "次の 日時は いかがでしょうか。"
+            ]
+          },
+          {
+            "part": "kouho",
+            "label": "候補日",
+            "cells": [
+              { "day": 1, "slot": "am" },
+              { "day": 3, "slot": "pm1" },
+              { "day": 4, "slot": "pm2" }
+            ],
+            "why": "mail-kouho3"
+          },
+          {
+            "part": "musubi",
+            "label": "結び",
+            "lines": ["ご都合を 教えて ください。", "よろしく お願いいたします。"]
+          },
+          { "part": "shomei", "label": "署名", "lines": ["ネクストメイク ヘンディ"] }
+        ]
+      },
+      "yamada": {
+        "ask": "山田さんが 前に 送った メールです。何回 メールを 書きましたか。",
+        "mails": [
+          {
+            "from": "yamada",
+            "at": "月曜日 10:05",
+            "subject": "",
+            "body": ["山本さん", "打ち合わせ、いつが いいですか？"]
+          },
+          {
+            "from": "yamamoto",
+            "at": "月曜日 17:40",
+            "subject": "Re:",
+            "body": ["何の 打ち合わせですか？", "いつの 週ですか？"]
+          },
+          {
+            "from": "yamada",
+            "at": "火曜日 9:30",
+            "subject": "Re: Re:",
+            "body": ["サイトの 打ち合わせです。", "来週、いつが いいですか？"]
+          },
+          {
+            "from": "yamamoto",
+            "at": "火曜日 18:10",
+            "subject": "Re: Re: Re:",
+            "body": ["そちらの 空いて いる 日を 教えて ください。"]
+          }
+        ],
+        "count": "メールは 4回・2日。まだ 決まりません。",
+        "mine": "あなたの メールは、1回の 返事で 決まります。"
+      },
+      "reply": {
+        "who": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example",
+        "body": [
+          "ネクストメイク",
+          "%name%様",
+          "Aobaの 山本です。",
+          "候補日を ありがとう ございます。",
+          "%slot%で お願いします。",
+          "よろしく お願いいたします。",
+          "Aoba株式会社 山本"
+        ],
+        "addAsk": "決まった 日時を、予定の 表で 押して 入れましょう。",
+        "writeAsk": "山本社長に 返信しましょう。決まった 日時も 書きます。",
+        "frame": "承知〜。 〇月〇日（〇） 〇〇:〇〇〜、 〜。",
+        "casual": ["了解", "りょうかい", "OK", "オッケー", "っす", "じゃ、", "じゃあ", "どうも"]
+      },
+      "event": "Aoba 打ち合わせ"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /**
- * 地震の そなえ（ステージ id "bosai"。docs/design/08_ランチと飲み会.md §5-5）の 3D の 様子。画面に よらない 形（tests/bosai.test.ts）。
+ * 地震の そなえ（ステージ id "bosai"。docs/design/08_ランチと飲み会.md §5-6）の 3D の 様子。画面に よらない 形（tests/bosai.test.ts）。
  * 台本の fx を 1つずつ 当てて 変わる。復習で とちゅうの 場面から 始めた ときは BOSAI_DONE_AT の fx を 先に 当てる。
  */
 

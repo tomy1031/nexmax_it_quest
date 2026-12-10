@@ -61,6 +61,7 @@ test("管理者は 全部の ステージを はじめから 開ける", async (
     .poll(async () => (await spots(page)).filter((s) => s.locked).map((s) => s.id))
     .toEqual([]);
   expect((await spots(page)).length).toBeGreaterThan(10);
+  expect((await spots(page)).find((s) => s.id === "mail")?.locked).toBe(false);
 });
 
 test("管理者で ない 人は、ステージ1 だけ 開いて いる", async ({ page }) => {
@@ -70,5 +71,8 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   expect(all.find((s) => s.id === "2")?.locked).toBe(true);
   expect(all.find((s) => s.id === "ginko")?.locked).toBe(true);
   expect(all.find((s) => s.id === "gomi")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "byoin")?.locked).toBe(true);
+  // 日程の メールも ステージ2を クリアするまで 開かない
+  expect(all.find((s) => s.id === "mail")?.locked).toBe(true);
   expect(all.find((s) => s.id === "bosai")?.locked).toBe(true);
 });

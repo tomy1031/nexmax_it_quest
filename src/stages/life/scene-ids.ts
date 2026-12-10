@@ -11,6 +11,7 @@ const LIFE_SCENES = [
   "kuyakusho",
   "ginko",
   "gomi",
+  "clinic",
   "bosai-machi",
 ] as const;
 

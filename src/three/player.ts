@@ -46,7 +46,7 @@ export function walkTo(x: number, z: number, onArrive?: () => void): void {
 export const cameraAim = { yaw: null as number | null };
 
 /**
- * カメラの 小さな ゆれ（地震の 場面。docs/design/08_ランチと飲み会.md §5-5）。amp は メートル（0 で ゆれない）。
+ * カメラの 小さな ゆれ（地震の 場面。docs/design/08_ランチと飲み会.md §5-6）。amp は メートル（0 で ゆれない）。
  * 酔わない ように 小さく、場面の 側が 0 に もどす。3D を 軽く して いる 人・動きを へらす 設定の 人は 場面が 0 に する。
  */
 export const cameraShake = { amp: 0 };

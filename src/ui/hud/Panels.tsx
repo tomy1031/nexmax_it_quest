@@ -28,6 +28,7 @@ import { PaperFormPanel } from "@/ui/hud/PaperFormPanel";
 import { PinPanel } from "@/ui/hud/PinPanel";
 import { DengonPanel } from "@/ui/hud/DengonPanel";
 import { ShitsumonPanel } from "@/ui/hud/ShitsumonPanel";
+import { NitteiPanel } from "@/ui/hud/NitteiPanel";
 import { AnpiPanel } from "@/ui/hud/AnpiPanel";
 
 /**
@@ -96,6 +97,9 @@ export function Panels() {
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "shitsumon" && (
         <ShitsumonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
+      {panel.id === "nittei" && (
+        <NitteiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}
       {panel.id === "food-book" && (
         <div

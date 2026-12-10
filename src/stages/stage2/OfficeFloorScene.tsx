@@ -28,6 +28,8 @@ import { BOSAI_ANCHORS, BOSAI_SHOTS } from "@/stages/stage2/bosai-shots";
 import { DenwaParts } from "@/stages/stage2/denwa-parts";
 import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
 import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
+import { MailParts } from "@/stages/stage2/mail-parts";
+import { MAIL_SHOTS } from "@/stages/stage2/mail-shots";
 import { NippoEvening } from "@/stages/stage2/nippo-parts";
 import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
 import { ShitsumonParts } from "@/stages/stage2/shitsumon-parts";
@@ -212,6 +214,8 @@ export function OfficeFloorScene() {
       ...DENWA_SHOTS,
       // チャットで 質問（自分の 席の ターミナルの 画面）
       ...SHITSUMON_SHOTS,
+      // 日程の メール（かべの 画面の 来週の 予定）
+      ...MAIL_SHOTS,
       // 地震の そなえ（机の 上の スマホ・机の 下・ゆれの あとの 部屋）
       ...BOSAI_SHOTS,
     },
@@ -425,7 +429,8 @@ export function OfficeFloorScene() {
       <Many url="office/cupboard" at={AT_CUPBOARD} />
       <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
       <KanbanBoard position={[-2.3, 0, -4.84]} />
-      <CiBoard position={[-0.3, 0, -4.82]} />
+      {/* 日程の メールでは、同じ 画面に 来週の 予定の 表を 出す（mail-parts.tsx） */}
+      {stageId !== "mail" && <CiBoard position={[-0.3, 0, -4.82]} />}
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.18, 0.9, -4.6]} />
       <Prop url="home/mug" position={[1.38, 0.9, -4.56]} rotationY={1.8} />
@@ -594,6 +599,26 @@ export function OfficeFloorScene() {
                   h * 0.03,
                 );
               });
+            } else if (stageId === "mail") {
+              // 新しい メール（紺の 帯・宛先・件名・本文の 行・送信の 青い ボタン）
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = "#1d3557";
+              ctx.fillRect(0, 0, w, h * 0.18);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
+              ctx.fillText("Mail", w * 0.05, h * 0.13);
+              ctx.fillStyle = "#e7eef7";
+              ctx.fillRect(w * 0.05, h * 0.25, w * 0.6, h * 0.08);
+              ctx.fillRect(w * 0.05, h * 0.37, w * 0.75, h * 0.08);
+              [0.52, 0.61, 0.7].forEach((y, i) => {
+                ctx.fillStyle = "#1f9b6c";
+                ctx.fillRect(w * 0.05, h * y, w * 0.04, h * 0.05);
+                ctx.fillStyle = "#8c959f";
+                ctx.fillRect(w * 0.12, h * y + h * 0.01, w * (0.45 - i * 0.05), h * 0.03);
+              });
+              ctx.fillStyle = "#2d87d0";
+              ctx.fillRect(w * 0.72, h * 0.8, w * 0.22, h * 0.12);
             } else if (stageId === "stage2") {
               // テスター業務の テスト画面 プレビュー
               ctx.fillStyle = "#fffdf6";
@@ -686,6 +711,7 @@ export function OfficeFloorScene() {
       {evening && <NippoEvening myDesk={MY_DESK} />}
       {stageId === "denwa" && <DenwaParts />}
       {stageId === "shitsumon" && <ShitsumonParts />}
+      {stageId === "mail" && <MailParts />}
       {bosai && <BosaiParts />}
       <Ready />
     </>

@@ -36,7 +36,7 @@ import { cameraShake, placePlayer, player } from "@/three/player";
 import { WhySpot } from "@/three/WhySpot";
 
 /**
- * 地震の そなえ（ステージ id "bosai"。docs/design/08_ランチと飲み会.md §5-5）だけで オフィスに 足す 物。
+ * 地震の そなえ（ステージ id "bosai"。docs/design/08_ランチと飲み会.md §5-6）だけで オフィスに 足す 物。
  * 机の 上の スマホ（緊急地震速報。音が 出て いる ことを 画面と 輪で 見せる）・机の 下に 入る 所・ゆれ（カメラ）・
  * 落ちた 書類・ストーブ・非常口の ドアと 階段・エレベーターの 注意・避難訓練の はり紙・
  * ヘンディさんと 社員（ゆれの 間は 机の 下で 低く なる。正しい 見本）。

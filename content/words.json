@@ -1940,6 +1940,54 @@
       "kind": "life"
     },
     {
+      "id": "hokensho",
+      "word": "保険証",
+      "icon": "🪪",
+      "easy": "健康保険に 入って いる ことが 分かる カードです。",
+      "en": "health insurance card (e.g. My Number card)",
+      "kind": "life"
+    },
+    {
+      "id": "monshinhyo",
+      "word": "問診票",
+      "icon": "📋",
+      "easy": "診察の 前に、自分の 症状を 書く 紙です。",
+      "en": "medical questionnaire",
+      "kind": "life"
+    },
+    {
+      "id": "shojo",
+      "word": "症状",
+      "icon": "🤒",
+      "easy": "病気の とき、体に 出る ようすです。熱・せき など。",
+      "en": "symptom",
+      "kind": "life"
+    },
+    {
+      "id": "shinsatsu",
+      "word": "診察",
+      "icon": "🩺",
+      "easy": "医者が 体を 見て、病気を 調べる ことです。",
+      "en": "medical examination",
+      "kind": "life"
+    },
+    {
+      "id": "shohosen",
+      "word": "処方せん",
+      "icon": "📄",
+      "easy": "医者が 書く、薬の 紙です。薬局に 出します。",
+      "en": "prescription",
+      "kind": "life"
+    },
+    {
+      "id": "naika",
+      "word": "内科",
+      "icon": "🏥",
+      "easy": "風邪や 熱など、体の 中の 病気を 見る 所です。",
+      "en": "internal medicine",
+      "kind": "life"
+    },
+    {
       "id": "kuyakusho",
       "word": "区役所",
       "icon": "🏛️",
@@ -3352,6 +3400,32 @@
       "easy": "月曜日・火曜日・水曜日 などです。",
       "en": "day of the week",
       "kind": "life"
+    },
+    {
+      "id": "nittei",
+      "word": "日程",
+      "icon": "📅",
+      "easy": "何日の 何時に するか という 予定です。",
+      "en": "schedule (the date and time of an event)",
+      "kind": "work"
+    },
+    {
+      "id": "tsugou",
+      "word": "都合",
+      "forms": ["ご都合"],
+      "icon": "🗓️",
+      "easy": "その 時間に できるか どうか です。",
+      "en": "whether a time works for someone (availability)",
+      "kind": "work"
+    },
+    {
+      "id": "kouho",
+      "word": "候補",
+      "forms": ["候補日"],
+      "icon": "🗳️",
+      "easy": "えらぶ 前の、いくつかの 案です。",
+      "en": "candidate / option to choose from",
+      "kind": "work"
     },
     {
       "id": "jishin",
