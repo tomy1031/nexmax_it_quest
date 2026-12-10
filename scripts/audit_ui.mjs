@@ -584,10 +584,16 @@ async function main() {
     await page.goto(`${baseUrl}/story`, { waitUntil: "networkidle" });
     await checkScreen("04_story");
 
-    // 05. ステージ選択
+    // 05. ステージ選択（ステージ1 ＋ 今日の流れカード）
     await page.goto(`${baseUrl}/stages`, { waitUntil: "networkidle" });
     await page.waitForTimeout(600);
     await checkScreen("05_stages");
+    const lunchTab = page.getByTestId("stage-tab-life");
+    if (await lunchTab.isVisible().catch(() => false)) {
+      await lunchTab.click();
+      await page.waitForTimeout(350);
+      await checkScreen("05b_stages_flow");
+    }
 
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "networkidle" });

@@ -38,7 +38,7 @@ export function WordHelp() {
   return (
     <div className="pointer-events-none absolute bottom-[10.5rem] left-1/2 z-[15] -translate-x-1/2 sm:bottom-[11.5rem]">
       <p
-        className="pop relative rounded-2xl border-2 border-[#8f5a10] bg-[#b06d12] px-4 py-2 text-lg font-extrabold text-white shadow-lg"
+        className="pop relative rounded-2xl border-2 border-[#8f5a10] bg-[#b06d12] px-4 pt-3.5 pb-2 text-lg leading-snug font-extrabold text-white shadow-lg"
         data-testid="word-help"
       >
         <span className="mr-1.5" aria-hidden>
