@@ -70,4 +70,5 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   expect(all.find((s) => s.id === "2")?.locked).toBe(true);
   expect(all.find((s) => s.id === "ginko")?.locked).toBe(true);
   expect(all.find((s) => s.id === "gomi")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "byoin")?.locked).toBe(true);
 });

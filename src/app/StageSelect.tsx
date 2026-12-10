@@ -14,6 +14,7 @@ import nomikai from "@content/stages/nomikai.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
+import byoin from "@content/stages/byoin.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
@@ -56,6 +57,7 @@ type StageTab =
   | "konbini"
   | "supermarket"
   | "kusuri"
+  | "byoin"
   | "yakusho"
   | "ginko"
   | "gomi"
@@ -84,6 +86,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   konbini: "life",
   supermarket: "life",
   kusuri: "life",
+  byoin: "life",
   yakusho: "life",
   ginko: "life",
   gomi: "life",
@@ -205,6 +208,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressKusuri?.cleared || progressKusuri?.section);
   const kusuriNew = kusuriOpen && !progressKusuri;
+  // 病院（クリニックの 受付と 診察）。薬局を クリアすると 開く
+  const progressByoin = useGame((s) => s.stages.byoin);
+  const byoinOpen =
+    Boolean(progressKusuri?.cleared) ||
+    unlockParam ||
+    Boolean(progressByoin?.cleared || progressByoin?.section);
+  const byoinNew = byoinOpen && !progressByoin;
   // 区役所（住所の 届け出）。ステージ2を クリアすると 開く
   const progressYakusho = useGame((s) => s.stages.yakusho);
   const yakushoOpen =
@@ -508,8 +518,21 @@ export function StageSelect() {
           isNew: kusuriNew,
         },
         {
-          id: "yakusho",
+          id: "byoin",
           order: 17,
+          words: shopWords("byoin"),
+          kind: "shop",
+          label: t("select.tabByoin"),
+          icon: "🏥",
+          roof: "#5bb8b0",
+          wall: "#f3fbfa",
+          cleared: Boolean(progressByoin?.cleared),
+          locked: !byoinOpen,
+          isNew: byoinNew,
+        },
+        {
+          id: "yakusho",
+          order: 18,
           words: shopWords("yakusho"),
           kind: "tall",
           label: t("select.tabYakusho"),
@@ -522,7 +545,7 @@ export function StageSelect() {
         },
         {
           id: "ginko",
-          order: 18,
+          order: 19,
           words: shopWords("ginko"),
           kind: "tall",
           label: t("select.tabGinko"),
@@ -535,7 +558,7 @@ export function StageSelect() {
         },
         {
           id: "gomi",
-          order: 19,
+          order: 20,
           words: shopWords("gomi"),
           kind: "flat",
           label: t("select.tabGomi"),
@@ -1312,6 +1335,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 病院（クリニックの 受付と 診察。docs/design/08_ランチと飲み会.md §5-5） */}
+              {tab === "byoin" && (
+                <StageTicketCard
+                  stageNo="byoin"
+                  badgeKey="select.byoin"
+                  stageId="byoin"
+                  stage={byoin}
+                  stops={BYOIN_STOPS}
+                  lockedKey="byoin.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#d4f1ee_0%,#f2fbfa_55%,#e3f7d6_100%)]"
+                  badgeBg="bg-[#2f8f9a]"
+                  unlocked={byoinOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/byoin?from=${section}` : "/stage/byoin")
+                  }
+                />
+              )}
+
               {/* 区役所（住所の 届け出。docs/design/08_ランチと飲み会.md §5-2） */}
               {tab === "yakusho" && (
                 <StageTicketCard
@@ -1567,6 +1610,12 @@ const GOMI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "gomi.stop1" },
   { img: "bento", key: "gomi.stop2" },
   { img: "speak", key: "gomi.stop3" },
+];
+
+const BYOIN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "magnifier", key: "byoin.stop1" },
+  { img: "memo", key: "byoin.stop2" },
+  { img: "medicine", key: "byoin.stop3" },
 ];
 
 const KUSURI_STOPS: readonly { img: string; key: UiKey }[] = [

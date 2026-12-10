@@ -623,6 +623,33 @@
       "pose": "guide"
     },
     {
+      "id": "shinryoka",
+      "title": "病院は 科で 分かれます",
+      "text": "風邪や 熱の ときは 内科です。歯は 歯科、目は 眼科へ 行きます。",
+      "more": "骨や こしが 痛い ときは 整形外科です。どこへ 行くか 分からない ときも、まず 内科で 聞けます。",
+      "en": "Clinics are divided by department. For a cold or fever, go to naika (internal medicine). Teeth: shika (dentist). Eyes: ganka. Bones or back pain: seikei-geka (orthopedics). If you are not sure where to go, you can start at naika.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "hokensho",
+      "title": "マイナ保険証を 見せます",
+      "text": "病院の 受付では、マイナ保険証か 資格確認書を 見せます。",
+      "more": "保険が あると、多くの 人は 全部の お金の 3割を 払います。初めての 病院では「初めてです」と 言います。",
+      "en": "At the clinic reception, show your My Number card registered as a health insurance card (or a 'shikaku kakuninsho' certificate). With insurance, most people pay 30% of the cost. At a clinic you visit for the first time, say 'hajimete desu'.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shohosen",
+      "title": "処方せんは 4日 以内に",
+      "text": "処方せんは、4日 以内に 薬局へ 出します。",
+      "more": "もらった 今日が 1日目です。土曜日と 日曜日も 数えます。薬局にも、マイナ保険証を 持って 行きます。",
+      "en": "A prescription can be used within 4 days, counting the day you got it. Weekends and holidays count too. Take it to a pharmacy with your insurance card.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "waribiki",
       "title": "「半額」と「割引」",
       "text": "「半額」は、値段の 半分です。「2割引」は、値段が 20% 安く なります。",

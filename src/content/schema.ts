@@ -50,6 +50,8 @@ export const speakerId = z.enum([
   "clerk",
   /** マンションの 管理人さん（名前の 無い 人。ごみの ステージ）。 */
   "kanrinin",
+  /** クリニックの 医者（名前の 無い 人。病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）。 */
+  "doctor",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -80,6 +82,8 @@ export const sceneId = z.enum([
   "ginko",
   /** マンションの ごみ置き場（ごみの 日と 分別。docs/design/08_ランチと飲み会.md §5-4）。 */
   "gomi",
+  /** クリニック（病院の 受付と 診察。docs/design/08_ランチと飲み会.md §5-5）。 */
+  "clinic",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
