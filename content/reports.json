@@ -369,6 +369,50 @@
           "すぐ 動けますね。ありがとう ございます。"
         ]
       }
+    },
+    {
+      "id": "skillsheet-day",
+      "who": "hendy",
+      "title": "今日の 面接の 報告",
+      "ask": "今日の 面接を、ヘンディさんに 報告しましょう。",
+      "context": "The learner is a new programmer at the Japanese IT company NextMake. Today they went to an SES job interview at the head office of Neon Mall (a big shopping mall company) with their senior Okuda and the saleswoman Risa. They introduced themselves, talked about their experience from their skill sheet, and asked a question. They practiced the interview the day before. They will start working at Neon Mall next month. Now they report to their senior Hendy in the company chat.",
+      "one": {
+        "help": "面接で 何を 話したかを、1つの 文で 書きましょう。",
+        "frame": "面接で 〜を 話しました。",
+        "keywords": [
+          ["面接", "めんせつ"],
+          ["話し", "はなし", "言い", "いい", "答え", "こたえ", "質問", "しつもん", "しました"]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。「面接で」と、話した こと（自己紹介・経験・質問）を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "結論",
+          "help": "面接で 何を しましたか。先に 結果を 書きましょう。",
+          "frame": "面接で 〜を しました。",
+          "keywords": ["面接", "自己紹介", "経験", "質問", "話し"]
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして うまく 話せましたか。",
+          "frame": "〜からです。",
+          "keywords": ["から", "ので", "練習"]
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "来月から、何を しますか。",
+          "frame": "来月から、〜します。",
+          "keywords": ["来月", "らいげつ", "次", "つぎ", "これから", "ネオンモール"]
+        }
+      ],
+      "reply": {
+        "one": ["報告、ありがとう ございます。", "来月から、奥田さんと がんばって ください。"],
+        "three": ["報告、ありがとう ございます。", "来月から、奥田さんと がんばって ください。"]
+      }
     }
   ]
 }

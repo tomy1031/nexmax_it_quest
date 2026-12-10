@@ -2181,6 +2181,111 @@
       "easy": "正座を やめて、楽に 座る ことです。",
       "en": "to sit comfortably (stop sitting in seiza)",
       "kind": "life"
+    },
+    {
+      "id": "eigyo",
+      "word": "営業",
+      "icon": "💼",
+      "easy": "お客さまと 話して、仕事を もらう 人です。",
+      "en": "sales",
+      "kind": "work"
+    },
+    {
+      "id": "ses",
+      "word": "SES",
+      "icon": "🏙️",
+      "easy": "お客さまの 会社へ 行って 働く 仕事です。",
+      "en": "SES",
+      "kind": "work"
+    },
+    {
+      "id": "skillsheet",
+      "word": "スキルシート",
+      "icon": "📄",
+      "easy": "自分が できる ことを 書いた 紙です。",
+      "en": "skill sheet",
+      "kind": "work"
+    },
+    {
+      "id": "keiken",
+      "word": "経験",
+      "icon": "🧗",
+      "easy": "今まで した ことです。",
+      "en": "experience",
+      "kind": "work"
+    },
+    {
+      "id": "gengo",
+      "word": "言語",
+      "icon": "⌨️",
+      "easy": "Javaや PHPなど、プログラムの ことばです。",
+      "en": "programming language",
+      "kind": "it"
+    },
+    {
+      "id": "tokui",
+      "word": "得意",
+      "icon": "💪",
+      "easy": "上手に できる ことです。",
+      "en": "good at",
+      "kind": "work"
+    },
+    {
+      "id": "jiko-pr",
+      "word": "自己PR",
+      "icon": "🌟",
+      "easy": "自分の いい 所を 伝える ことです。",
+      "en": "self-promotion",
+      "kind": "work"
+    },
+    {
+      "id": "yaku",
+      "word": "役",
+      "icon": "🎭",
+      "easy": "練習で、ほかの 人に なる ことです。",
+      "en": "role",
+      "kind": "work"
+    },
+    {
+      "id": "shiraberu",
+      "word": "調べる",
+      "forms": ["調べます", "調べて", "調べ"],
+      "icon": "🔍",
+      "easy": "本や ネットで 見て、答えを 見つける ことです。",
+      "en": "to look up",
+      "kind": "work"
+    },
+    {
+      "id": "tanto",
+      "word": "担当",
+      "icon": "🧑‍💼",
+      "easy": "その 仕事を する 人です。",
+      "en": "person in charge",
+      "kind": "work"
+    },
+    {
+      "id": "kino",
+      "word": "機能",
+      "icon": "⚙️",
+      "easy": "アプリで できる ことです。",
+      "en": "feature",
+      "kind": "it"
+    },
+    {
+      "id": "point",
+      "word": "ポイント",
+      "icon": "🪙",
+      "easy": "買い物を すると たまる 点です。",
+      "en": "points",
+      "kind": "life"
+    },
+    {
+      "id": "raigetsu",
+      "word": "来月",
+      "icon": "📅",
+      "easy": "今の 月の 次の 月です。",
+      "en": "next month",
+      "kind": "life"
     }
   ]
 }

@@ -765,6 +765,15 @@
       "en": "Japanese companies usually pay salaries by bank transfer (furikomi). Tell your company your bank name, branch number and account number. You can check the payment in your bankbook or at an ATM with your cash card.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "skillsheet-honest",
+      "title": "スキルシートは 正直に",
+      "text": "できない ことは『勉強して います』と 書きます。",
+      "more": "お客さまは、スキルシートを 見て 仕事を 決めます。",
+      "en": "Write your skill sheet honestly. If you cannot do something yet, write \"benkyou shite imasu\" (I am studying it). The client decides your work by reading the sheet, so writing \"I can\" for everything causes big trouble later.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

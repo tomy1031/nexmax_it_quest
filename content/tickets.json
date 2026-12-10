@@ -358,6 +358,60 @@
         "miss": "まだ 足りません。「テストしました」と 書きましょう。"
       },
       "reply": { "who": "hendy", "text": "ありがとう ございます。" }
+    },
+    {
+      "id": "ses-hanashi",
+      "repo": "nextmake / office",
+      "goal": 51,
+      "issues": [
+        {
+          "no": 50,
+          "title": "会議室の 予約を する",
+          "state": "closed",
+          "label": "task",
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "予約しました。"
+            }
+          ]
+        },
+        {
+          "no": 51,
+          "title": "新しい 仕事の 話",
+          "state": "open",
+          "label": "task",
+          "mine": true,
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "新しい 仕事の 話が あります。"
+            },
+            {
+              "who": "hendy",
+              "text": "会議室Aに 来て ください。"
+            },
+            {
+              "who": "hendy",
+              "text": "営業の りささんを 紹介します。"
+            }
+          ]
+        }
+      ],
+      "steps": ["open", "comment"],
+      "comment": {
+        "ask": "ヘンディさんに、コメントで 返事を しましょう。",
+        "frame": "分かりました。すぐ 行きます。",
+        "keywords": [
+          ["分かり", "わかり", "了解", "りょうかい", "承知", "しょうち"],
+          ["行き", "いき", "向かい", "むかい", "来ます"]
+        ],
+        "miss": "まだ 足りません。「分かりました」と「行きます」を 書きましょう。"
+      },
+      "reply": {
+        "who": "hendy",
+        "text": "ありがとう ございます。待って います。"
+      }
     }
   ]
 }

@@ -8,6 +8,8 @@ import { isStage2Scene } from "@/stages/stage2/scene-ids";
 import { Stage2Scene } from "@/stages/stage2/scenes";
 import { isLifeScene } from "@/stages/life/scene-ids";
 import { LifeScene } from "@/stages/life/scenes";
+import { isSesScene } from "@/stages/ses/scene-ids";
+import { SesScene } from "@/stages/ses/scenes";
 import { CameraRig } from "@/three/CameraRig";
 import { ClickRing, Companion, ObjectiveMarker } from "@/three/helpers";
 import { Player } from "@/three/Player";
@@ -40,6 +42,8 @@ export function World() {
             <LifeScene key={sceneKey} id={scene} />
           ) : isStage2Scene(scene) ? (
             <Stage2Scene key={sceneKey} id={scene} />
+          ) : isSesScene(scene) ? (
+            <SesScene key={sceneKey} id={scene} />
           ) : (
             <Stage1Scene key={sceneKey} id={scene} />
           ))}

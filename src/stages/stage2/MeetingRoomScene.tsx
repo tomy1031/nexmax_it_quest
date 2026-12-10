@@ -30,6 +30,8 @@ import { Interactable } from "@/three/Interactable";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { LEFT_X, RIGHT_X, ROWS, SEATS, TABLE } from "@/stages/stage2/meeting-seats";
+import { SesBoard, SesMeetingParts, SesMonitor } from "@/stages/stage2/ses-meeting-parts";
+import { SES_SHOTS, useSesState } from "@/stages/stage2/ses-meeting-state";
 
 /**
  * 会議室A（docs/design/03_ステージ2.md §6）。長い テーブル・キャスターの 無い いす 8つ・かべの ホワイトボードと モニター。
@@ -121,6 +123,8 @@ export function MeetingRoomScene() {
       "talk-view": { pos: [-0.2, 1.85, 2.9], look: [0.7, 1.15, -2.6], fov: 55 },
       // 2まいの カードが 下に 出るので、ホワイトボードと 山本社長が 画面の 上の 55% に 入る 向き
       board: { pos: [0.1, 1.45, 1.1], look: [-0.75, 0.5, -3.47], fov: 58 },
+      // SES の ステージ（skillsheet）だけで 使う（docs/design/12 §10）
+      ...SES_SHOTS,
     },
     camera: { mode: "follow", distance: 3.6, height: 2.4 },
     bounds: { minX: -3.85, maxX: 3.85, minZ: -3.3, maxZ: 3.35, maxY: 2.85 },
@@ -128,6 +132,9 @@ export function MeetingRoomScene() {
   });
 
   const sectionId = usePlay((s) => s.sectionId);
+  // SES の ステージ（スキルシートと 面接）: 山本社長・チームの 人・Aoba の 白板は 出さない
+  const ses = usePlay((s) => s.stageId === "skillsheet");
+  const sesState = useSesState();
   // アップの 間は 名前の 札を 出さない（手前の 人の 札が 大きく なって ホワイトボードを かくすため）
   const showTags = usePlay((s) => !s.focus);
   const line = usePlay((s) => s.line);
@@ -215,12 +222,17 @@ export function MeetingRoomScene() {
         <meshStandardMaterial color="#b88b5e" />
       </mesh>
 
-      <Whiteboard position={[-0.8, 1.6, -3.47]} />
+      {ses ? (
+        <SesBoard cards={sesState.cards} card={sesState.card} />
+      ) : (
+        <Whiteboard position={[-0.8, 1.6, -3.47]} />
+      )}
 
       {/*
         かべの モニター（会議の 題）。リスニングの 間は、ヘンディさんと 山本社長の 会話の いまの 文（虫食い）を 出す。
       */}
-      <group position={[2.55, 1.65, -3.47]}>
+      {ses && <SesMonitor frame={sesState.monitor} />}
+      <group position={[2.55, 1.65, -3.47]} visible={!ses}>
         <mesh position={[0, 0, -0.03]}>
           <boxGeometry args={[1.62, 0.96, 0.05]} />
           <meshStandardMaterial color="#2a2f38" />
@@ -310,7 +322,7 @@ export function MeetingRoomScene() {
       <Seated seat={SEATS.hendy!} look={HENDY} talking={hendyTalking} />
 
       {/* 山本社長 */}
-      {entered && (
+      {entered && !ses && (
         <Interactable
           id="yamamoto"
           approach={[-0.9, 2.5]}
@@ -326,7 +338,8 @@ export function MeetingRoomScene() {
       )}
 
       {/* チームの 人（えらんだ 順。頭の 上に 名前） */}
-      {team.map((m, i) => {
+      {ses && <SesMeetingParts state={sesState} />}
+      {(ses ? [] : team).map((m, i) => {
         const seat = SEATS[`team${i + 1}`];
         if (!seat) return null;
         return (

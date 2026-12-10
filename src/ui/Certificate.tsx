@@ -9,6 +9,7 @@ import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
+import skillsheet from "@content/stages/skillsheet.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -60,6 +61,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     words: kaerimichi.words,
   },
   ame: { stage: "ame.certStage", body: "ame.certBody", words: ame.words },
+  skillsheet: {
+    stage: "skillsheet.certStage",
+    body: "skillsheet.certBody",
+    words: skillsheet.words,
+  },
 };
 function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;

@@ -28,6 +28,7 @@ import { PaperFormPanel } from "@/ui/hud/PaperFormPanel";
 import { PinPanel } from "@/ui/hud/PinPanel";
 import { DengonPanel } from "@/ui/hud/DengonPanel";
 import { ShitsumonPanel } from "@/ui/hud/ShitsumonPanel";
+import { SkillSheetPanel } from "@/ui/hud/SkillSheetPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -57,6 +58,9 @@ export function Panels() {
   // 本番の エラー（障害）の 画面も、パソコンを 画面 いっぱいに 出す（docs/design/09 §8）
   if (panel.id === "incident")
     return <IncidentPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
+  // スキルシートを 書く・見本を 読む（作業の 画面なので 画面 いっぱい。docs/design/12 §7）
+  if (panel.id === "skillsheet")
+    return <SkillSheetPanel key={panel.mode} mode={panel.mode} onDone={close} />;
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
       {panel.id === "nmchat" && (
