@@ -12,9 +12,11 @@ import {
   type DengonStatus,
   type DengonTexts,
 } from "@/lib/dengon";
+import { callOfMode, useCallNotes } from "@/lib/denwa-call";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
+import { DenwaCallPanel } from "@/ui/hud/DenwaCallPanel";
 import { RubyText } from "@/ui/RubyText";
 
 type Phase = "write" | "checking" | "checked" | "passed";
@@ -33,7 +35,19 @@ const MARK_COLOR: Record<DengonStatus, string> = {
  * 合格すると、書いた メモが 3D の ヘンディさんの 机の 上の 紙にも 出る。
  */
 export function DengonPanel({ memoId, onDone }: { memoId: string; onDone: () => void }) {
+  // 上級の 電話（mode「call:id」）は、電話の 画面（聞いて 答える）
+  const call = callOfMode(memoId);
+  if (call) return <DenwaCallPanel call={call} onDone={onDone} />;
+  return <DengonMemo memoId={memoId} onDone={onDone} />;
+}
+
+/**
+ * 伝言メモの 紙。上級（noCrib）は 左に「電話で 聞いた こと」と 山田さんの メモを 出さず、
+ * 電話の 間に 自分で 書いた メモだけを 出す（docs/design/09_チケットと朝礼.md §11-7）。
+ */
+function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) {
   const memo = DENGON_MEMOS.find((m) => m.id === memoId) ?? DENGON_MEMOS[0]!;
+  const notes = useCallNotes((s) => s.text);
   const profile = useGame((s) => s.profile);
   const name = profile.name || profile.nickname || t("ticket.you");
   const [texts, setTexts] = useState<DengonTexts>(EMPTY_DENGON);
@@ -83,45 +97,66 @@ export function DengonPanel({ memoId, onDone }: { memoId: string; onDone: () => 
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        {/* 左: 電話で 聞いた こと と、山田さんの だめな メモ */}
+        {/* 左: 電話で 聞いた こと と、山田さんの だめな メモ（上級は 自分の メモだけ） */}
         <aside className="flex min-h-0 flex-col gap-2 overflow-y-auto border-r border-[#d0d7de] bg-[#f6f8fa] p-3">
-          <section
-            className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
-            data-testid="dengon-call"
-          >
-            <p className="flex items-center gap-2 bg-[#2f5d50] px-3 py-1 font-extrabold text-white">
-              <span aria-hidden>📞</span>
-              <RubyText text={t("denwa.callLog")} />
-            </p>
-            <ol className="flex flex-col gap-1.5 px-3 py-2">
-              {memo.call.map((line, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span className="shrink-0 rounded-full bg-[#2f5d50] px-2 py-0.5 text-xs font-extrabold text-white">
-                    <RubyText text={t("speaker.yamamoto")} />
-                  </span>
-                  <span className="rounded-2xl rounded-tl-sm bg-[#e6f2ec] px-3 py-0.5 text-lg leading-[2] font-bold">
-                    <GlossText text={line} />
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
+          {memo.noCrib && (
+            <section
+              className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
+              data-testid="dengon-notes"
+            >
+              <p className="flex items-center gap-2 bg-[#5b4a8b] px-3 py-1 font-extrabold text-white">
+                <span aria-hidden>✏️</span>
+                <RubyText text={t("denwaAdv.myNotes")} />
+              </p>
+              <p className="min-h-16 px-3 py-2 font-mono text-lg leading-[1.8] font-bold whitespace-pre-wrap">
+                {notes.trim() || "—"}
+              </p>
+              <p className="border-t border-[#eaeef2] px-3 py-1 text-sm font-extrabold text-[#57606a]">
+                <RubyText text={t("denwaAdv.noCrib")} />
+              </p>
+            </section>
+          )}
+          {!memo.noCrib && (
+            <section
+              className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
+              data-testid="dengon-call"
+            >
+              <p className="flex items-center gap-2 bg-[#2f5d50] px-3 py-1 font-extrabold text-white">
+                <span aria-hidden>📞</span>
+                <RubyText text={t("denwa.callLog")} />
+              </p>
+              <ol className="flex flex-col gap-1.5 px-3 py-2">
+                {memo.call.map((line, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <span className="shrink-0 rounded-full bg-[#2f5d50] px-2 py-0.5 text-xs font-extrabold text-white">
+                      <RubyText text={t("speaker.yamamoto")} />
+                    </span>
+                    <span className="rounded-2xl rounded-tl-sm bg-[#e6f2ec] px-3 py-0.5 text-lg leading-[2] font-bold">
+                      <GlossText text={line} />
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
-          <section
-            className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
-            data-testid="dengon-draft"
-          >
-            <p className="flex items-center gap-2 border-b border-[#d0d7de] bg-[#fff4e5] px-3 py-1 font-extrabold">
-              <span aria-hidden>📝</span>
-              <RubyText text={t("denwa.draftOf", { who: memo.draft.who })} />
-            </p>
-            <p className="px-3 py-2 text-xl leading-[2] font-bold">
-              <GlossText text={memo.draft.text} />
-            </p>
-            <p className="border-t border-[#eaeef2] px-3 py-1 text-sm font-extrabold text-[#b03a2e]">
-              <RubyText text={memo.draft.note} />
-            </p>
-          </section>
+          {memo.draft && (
+            <section
+              className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
+              data-testid="dengon-draft"
+            >
+              <p className="flex items-center gap-2 border-b border-[#d0d7de] bg-[#fff4e5] px-3 py-1 font-extrabold">
+                <span aria-hidden>📝</span>
+                <RubyText text={t("denwa.draftOf", { who: memo.draft.who })} />
+              </p>
+              <p className="px-3 py-2 text-xl leading-[2] font-bold">
+                <GlossText text={memo.draft.text} />
+              </p>
+              <p className="border-t border-[#eaeef2] px-3 py-1 text-sm font-extrabold text-[#b03a2e]">
+                <RubyText text={memo.draft.note} />
+              </p>
+            </section>
+          )}
         </aside>
 
         {/* 右: ピンクの 伝言メモの 紙 */}

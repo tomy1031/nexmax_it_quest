@@ -3426,6 +3426,73 @@
       "easy": "えらぶ 前の、いくつかの 案です。",
       "en": "candidate / option to choose from",
       "kind": "work"
+    },
+    {
+      "id": "gaishutsu",
+      "word": "外出",
+      "icon": "🚶",
+      "easy": "仕事で 会社の 外に 出かけて いる ことです。",
+      "en": "out of the office (on business)",
+      "kind": "work"
+    },
+    {
+      "id": "keitai",
+      "word": "携帯",
+      "icon": "📱",
+      "easy": "いつも 持って いる 電話（スマホ）です。",
+      "en": "mobile phone",
+      "kind": "life"
+    },
+    {
+      "id": "fukusho",
+      "word": "復唱",
+      "forms": ["復唱して"],
+      "icon": "🔁",
+      "easy": "聞いた ことを、もう一度 言って 確かめる ことです。",
+      "en": "repeating back to confirm",
+      "kind": "work"
+    },
+    {
+      "id": "henko",
+      "word": "変更",
+      "icon": "🔄",
+      "easy": "決めた ことを 変える ことです。",
+      "en": "change (of a plan)",
+      "kind": "work"
+    },
+    {
+      "id": "port",
+      "word": "ポート",
+      "icon": "🔌",
+      "easy": "サーバーが 使う、番号の ついた 入り口です。",
+      "en": "port (network)",
+      "kind": "it"
+    },
+    {
+      "id": "process",
+      "word": "プロセス",
+      "icon": "⚙️",
+      "easy": "パソコンの 中で 今 動いて いる プログラムです。",
+      "en": "process (a running program)",
+      "kind": "it"
+    },
+    {
+      "id": "tomeru",
+      "word": "止める",
+      "forms": ["止めて", "止めました", "止めると"],
+      "icon": "✋",
+      "easy": "動いて いる ものを、動かない ように する ことです。",
+      "en": "to stop (something)",
+      "kind": "life"
+    },
+    {
+      "id": "kikikaesu",
+      "word": "聞き返す",
+      "forms": ["聞き返されて", "聞き返して", "聞き返されても"],
+      "icon": "↩️",
+      "easy": "相手の 話に、もう一度 質問する ことです。",
+      "en": "to ask back",
+      "kind": "work"
     }
   ]
 }

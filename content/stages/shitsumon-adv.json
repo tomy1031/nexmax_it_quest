@@ -1,0 +1,107 @@
+{
+  "id": "shitsumon-adv",
+  "title": "チャットで 質問（上級）：別の エラー",
+  "subtitle": "APIの サーバーが 動きません。見本なしで 質問を 書き、聞き返されたら 答えます。",
+  "day": "04-09",
+  "chapters": [
+    { "no": 1, "title": "APIを 動かす" },
+    { "no": 2, "title": "質問と 聞き返し" },
+    { "no": 3, "title": "解決と お礼" }
+  ],
+  "words": [
+    { "word": "ポート", "en": "port (network)" },
+    { "word": "プロセス", "en": "process (a running program)" },
+    { "word": "原因", "en": "cause" },
+    { "word": "止める", "en": "to stop" },
+    { "word": "聞き返す", "en": "to ask back" }
+  ],
+  "sections": [
+    {
+      "id": "s01-api",
+      "chapter": 1,
+      "title": "APIを 動かす",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["port", "process", "genin"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "上級です。今日は 予約の APIです。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で APIを 動かそう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "dev-screen" },
+        { "t": "panel", "id": "shitsumon", "mode": "aoba-port:run" },
+        { "t": "panel", "id": "shitsumon", "mode": "aoba-port:fix" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "同じ エラーです……。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s02-shitsumon",
+      "chapter": 2,
+      "title": "質問と 聞き返し",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["kikikaesu", "shitsumon"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "me", "text": "15分 試しましたが、直りません。" },
+        { "t": "objective", "text": "NMChatで ヘンディさんに 質問しよう" },
+        { "t": "panel", "id": "shitsumon", "mode": "aoba-port:ask" },
+        { "t": "clear-objective" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "聞き返しにも 答えられましたね！"
+        }
+      ]
+    },
+    {
+      "id": "s03-kaiketsu",
+      "chapter": 3,
+      "title": "解決と お礼",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["tomeru", "kaiketsu"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "dev-screen" },
+        { "t": "panel", "id": "shitsumon", "mode": "aoba-port:setup" },
+        { "t": "unfocus" },
+        { "t": "panel", "id": "shitsumon", "mode": "aoba-port:thanks" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "よかったです！" },
+        { "t": "say", "who": "hendy", "text": "前の サーバーが 残って いましたね。" },
+        { "t": "say", "who": "hendy", "text": "質問が 分かりやすくて、早く 直せました。" },
+        { "t": "unfocus" },
+        {
+          "t": "memo-add",
+          "id": "shitsumon-adv-kata",
+          "title": "聞き返しに 答える",
+          "text": "質問は 1つの メッセージに まとめる。聞き返されたら、すぐ 短く 答える（いつから・何を 試したか・何を 変えたか）。お礼には、どう 直したか（lsof → kill）も 書く。"
+        },
+        { "t": "word-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「チャットで 質問（上級）」 クリアです！"
+        },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

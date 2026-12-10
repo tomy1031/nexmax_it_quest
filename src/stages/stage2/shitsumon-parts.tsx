@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge } from "@/factory/kit";
 import { drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
+import type { ShitsumonTask } from "@/content/schema";
 import { SHITSUMON_TASKS, termLines, useShitsumon } from "@/lib/shitsumon";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
@@ -15,12 +16,26 @@ import { WhySpot } from "@/three/WhySpot";
  * モニターの ふちの 黄色い 付せん「15分」と、「日本の なぜ？」2つ（15分 考えて 聞く・エラーの 文を 貼る）。
  */
 
-const TASK = SHITSUMON_TASKS[0]!;
-const ERR1 = termLines(TASK.run.out).find((l) => l.kind === "error")?.text ?? "";
-const ERR2 = termLines(TASK.fix.rerun).find((l) => l.kind === "error")?.text ?? "";
-const READY = termLines(TASK.setup.rerun)
-  .filter((l) => l.kind === "ok")
-  .map((l) => l.text.trim());
+/** モニターに 出す 字（課題ごと。上級は 1つの 箱で 質問する 課題 = ask.free の ある もの）。 */
+function screenOf(task: ShitsumonTask) {
+  const errOf = (lines: readonly string[]) =>
+    termLines(lines).find((l) => l.kind === "error")?.text ?? "";
+  return {
+    task,
+    err1: errOf(task.run.out),
+    err2: errOf(task.fix.rerun),
+    // npm の 見出しの 行（> aoba-reserve@0.1.0 dev・> vite など）
+    head: termLines(task.run.out)
+      .filter((l) => l.kind === "out" && l.text.startsWith(">"))
+      .map((l) => l.text),
+    ready: termLines(task.setup.rerun)
+      .filter((l) => l.kind === "ok")
+      .map((l) => l.text.trim()),
+  };
+}
+type ScreenText = ReturnType<typeof screenOf>;
+const BASIC = screenOf(SHITSUMON_TASKS[0]!);
+const ADV = screenOf(SHITSUMON_TASKS.find((x) => x.ask.free) ?? SHITSUMON_TASKS[0]!);
 
 type Screen = "idle" | "error1" | "error2" | "ready";
 const ORDER: Screen[] = ["idle", "error1", "error2", "ready"];
@@ -40,7 +55,14 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[
   return out;
 }
 
-function drawTerminal(ctx: CanvasRenderingContext2D, w: number, h: number, screen: Screen) {
+function drawTerminal(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  screen: Screen,
+  text: ScreenText,
+) {
+  const { task: TASK } = text;
   ctx.fillStyle = "#161b22";
   ctx.fillRect(0, 0, w, h);
   // 上の 帯（まるい 3つの 点と 題）
@@ -65,7 +87,7 @@ function drawTerminal(ctx: CanvasRenderingContext2D, w: number, h: number, scree
     ctx.fillRect(w * 0.02, h * 0.25, w * 0.44, h * 0.2);
     ctx.fillStyle = "#ffffff";
     ctx.font = `800 ${fs}px ui-monospace, Menlo, monospace`;
-    READY.forEach((l, i) => ctx.fillText(`✓ ${l}`, w * 0.03, h * (0.32 + i * 0.09), w * 0.42));
+    text.ready.forEach((l, i) => ctx.fillText(`✓ ${l}`, w * 0.03, h * (0.32 + i * 0.09), w * 0.42));
     // ブラウザ
     const bx = w * 0.5;
     const by = h * 0.16;
@@ -122,9 +144,8 @@ function drawTerminal(ctx: CanvasRenderingContext2D, w: number, h: number, scree
     );
     return;
   }
-  line(`> ${TASK.repo}@0.1.0 dev`);
-  line("> vite");
-  const err = screen === "error1" ? ERR1 : ERR2;
+  text.head.forEach(line);
+  const err = screen === "error1" ? text.err1 : text.err2;
   ctx.font = `800 ${fs * 1.05}px ui-monospace, Menlo, monospace`;
   const rows = wrap(ctx, `✕ ${err}`, w * 0.9);
   const top = y - fs * 0.6;
@@ -138,15 +159,18 @@ function drawTerminal(ctx: CanvasRenderingContext2D, w: number, h: number, scree
   });
 }
 
-export function ShitsumonParts() {
+/** adv: 上級（shitsumon-adv。ポートの エラー。docs/design/09_チケットと朝礼.md §12-8）。 */
+export function ShitsumonParts({ adv = false }: { adv?: boolean }) {
+  const text = adv ? ADV : BASIC;
   const sectionId = usePlay((s) => s.sectionId);
   const stored = useShitsumon((s) => s.screen);
   // ステージに 入る たびに はじめから（前に 遊んだ 時の 画面・書いた 文を 残さない）
   useEffect(() => {
-    useShitsumon.setState({ screen: "idle", question: null, thanks: null });
+    useShitsumon.setState({ screen: "idle", question: null, follow: null, thanks: null });
   }, []);
   // 場面から 始めた ときも、そこまでの 画面に する（2つ目・3つ目の 場面は 2つ目の エラーから）
-  const base: Screen = sectionId === "s01-kankyo" || !sectionId ? "idle" : "error2";
+  const base: Screen =
+    sectionId === "s01-kankyo" || sectionId === "s01-api" || !sectionId ? "idle" : "error2";
   const screen = ORDER[Math.max(ORDER.indexOf(stored), ORDER.indexOf(base))]!;
 
   const monitorGeo = useMemo(
@@ -174,8 +198,8 @@ export function ShitsumonParts() {
           ppm={1400}
           position={[0, DEV_MONITOR[1], 0.0035]}
           emissive
-          deps={[screen]}
-          draw={(ctx, w, h) => drawTerminal(ctx, w, h, screen)}
+          deps={[screen, text]}
+          draw={(ctx, w, h) => drawTerminal(ctx, w, h, screen, text)}
         />
         {/* モニターの ふちの 黄色い 付せん（15分 考えて 分からなければ 聞く） */}
         <CanvasPanel
@@ -200,17 +224,27 @@ export function ShitsumonParts() {
         />
       </group>
 
-      {/* 日本の なぜ？（付せんの 横・モニターの 横） */}
-      <WhySpot
-        why="shitsumon-15fun"
-        position={[DEV_MONITOR[0] + 0.3, DEV_MONITOR[1] + 0.24, DEV_MONITOR[2] + 0.05]}
-        size={[0.14, 0.14, 0.1]}
-      />
-      <WhySpot
-        why="shitsumon-error"
-        position={[DEV_MONITOR[0] + 0.5, 0.85, DEV_MONITOR[2] + 0.15]}
-        size={[0.2, 0.25, 0.2]}
-      />
+      {/* 日本の なぜ？（付せんの 横・モニターの 横）。上級は 初級で 見た 説明の 代わりに「まとめて 送る」 */}
+      {adv ? (
+        <WhySpot
+          why="shitsumon-matomeru"
+          position={[DEV_MONITOR[0] + 0.5, 0.85, DEV_MONITOR[2] + 0.15]}
+          size={[0.2, 0.25, 0.2]}
+        />
+      ) : (
+        <>
+          <WhySpot
+            why="shitsumon-15fun"
+            position={[DEV_MONITOR[0] + 0.3, DEV_MONITOR[1] + 0.24, DEV_MONITOR[2] + 0.05]}
+            size={[0.14, 0.14, 0.1]}
+          />
+          <WhySpot
+            why="shitsumon-error"
+            position={[DEV_MONITOR[0] + 0.5, 0.85, DEV_MONITOR[2] + 0.15]}
+            size={[0.2, 0.25, 0.2]}
+          />
+        </>
+      )}
     </>
   );
 }

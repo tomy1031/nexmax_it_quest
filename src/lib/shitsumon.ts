@@ -59,6 +59,8 @@ export function termBefore(task: ShitsumonTask, step: ShitsumonStep): TermLine[]
   if (step === "ask" || step === "setup") return lines;
   const setupOk = task.setup.options.find((o) => o.ok)!;
   lines.push(cmd(setupOk.cmd), ...termLines(setupOk.out));
+  const thenOk = task.setup.then?.options.find((o) => o.ok);
+  if (thenOk) lines.push(cmd(thenOk.cmd), ...termLines(thenOk.out));
   lines.push(cmd(task.run.cmd), ...termLines(task.setup.rerun));
   return lines;
 }
@@ -144,13 +146,78 @@ export function shitsumonFixOne(
   return field ? { field, item: res.items[field.id]! } : null;
 }
 
+// ── 上級: 1つの 箱に 書いた 質問（docs/design/09_チケットと朝礼.md §12-8） ──
+
+export type ShitsumonFree = NonNullable<ShitsumonTask["ask"]["free"]>;
+export type ShitsumonFollow = ShitsumonFree["follows"][number];
+
+/** 1つの 箱の 文を、どの 部分の 欄にも 入れて 見る（5つの 部分は 文の どこに あっても よい）。 */
+export function freeTexts(text: string, fields: readonly ShitsumonField[]): Record<string, string> {
+  return Object.fromEntries(fields.map((f) => [f.id, text]));
+}
+
+/**
+ * 上級の 合格: core の 部分に ✕が 無い（声を かける・エラーの 文・お願い。です・ます も ここで 見る）。
+ * ほかの 部分（したい こと・試した こと）は ✕でも 送れる。足りない ところは 先輩が 聞き返す。
+ */
+export function freePassed(res: ShitsumonJudgeResult, free: ShitsumonFree): boolean {
+  return free.core.every((id) => res.items[id]?.status !== "missing");
+}
+
+/** 不合格の ときに 出す 部分（core の 中で 上から 見て 最初の ✕）。 */
+export function freeFixOne(
+  res: ShitsumonJudgeResult,
+  fields: readonly ShitsumonField[],
+  free: ShitsumonFree,
+): { field: ShitsumonField; item: ShitsumonItem } | null {
+  const field = fields.find(
+    (f) => free.core.includes(f.id) && res.items[f.id]?.status === "missing",
+  );
+  return field ? { field, item: res.items[field.id]! } : null;
+}
+
+/**
+ * 先輩が 聞き返す 質問を 1つ 選ぶ（いちばん 弱い 部分）。
+ * 1. field の ある 候補: その 部分が ✕ → △ の 順（データの 順）。
+ * 2. 無ければ、field の ない 候補で、unless の ことばが まだ 質問に 無い もの。
+ * 3. それも 無ければ、さいごの 候補。
+ */
+export function pickFollow(
+  res: ShitsumonJudgeResult,
+  text: string,
+  free: ShitsumonFree,
+): ShitsumonFollow {
+  const withField = free.follows.filter((f) => f.field);
+  for (const st of ["missing", "partial"] as const) {
+    const hit = withField.find((f) => res.items[f.field!]?.status === st);
+    if (hit) return hit;
+  }
+  const s = normalize(text);
+  const open = free.follows.find(
+    (f) => !f.field && !(f.unless ?? []).some((w) => s.includes(normalize(w))),
+  );
+  return open ?? free.follows[free.follows.length - 1]!;
+}
+
+/** 聞き返しへの 答えを 決まりで 見る（要る ことば と です・ます）。 */
+export function judgeFollowRule(text: string, follow: ShitsumonFollow): ShitsumonItem {
+  const s = normalize(text);
+  if (!s) return { status: "missing", fix: follow.need[0]!.fix };
+  const lack = follow.need.find((n) => !n.anyOf.some((w) => s.includes(normalize(w))));
+  if (lack) return { status: "missing", fix: lack.fix };
+  if (!endsPolite(text)) return { status: "missing", fix: null, impolite: true };
+  return { status: "ok", fix: null };
+}
+
 /**
  * 送った 質問と お礼（次の step の チャットの 上に 出す・3D の 画面を 変える）。
  * 保存は しない（ページを 読み直すと、チャットには 決まりの 見本の 形だけが 出る）。
  */
 export const useShitsumon = create<{
   question: Record<string, string> | null;
+  /** 上級: 先輩の 聞き返しと、学生の 答え（答える 前は answer が null）。 */
+  follow: { ask: string; answer: string | null } | null;
   thanks: string | null;
   /** いま ターミナルが どこまで 進んだか（3D の 画面に 出す）。 */
   screen: "idle" | "error1" | "error2" | "ready";
-}>(() => ({ question: null, thanks: null, screen: "idle" }));
+}>(() => ({ question: null, follow: null, thanks: null, screen: "idle" }));

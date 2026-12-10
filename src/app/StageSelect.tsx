@@ -185,6 +185,9 @@ export function StageSelect() {
   const lunchNew = lunchOpen && !progressLunch;
   const advCleared = useGame((s) => Boolean(s.stages["lunch-adv"]?.cleared));
   const nomikaiAdvCleared = useGame((s) => Boolean(s.stages["nomikai-adv"]?.cleared));
+  // 仕事の 上級（電話・質問。docs/design/09_チケットと朝礼.md §11-7・§12-8）
+  const denwaAdvCleared = useGame((s) => Boolean(s.stages["denwa-adv"]?.cleared));
+  const shitsumonAdvCleared = useGame((s) => Boolean(s.stages["shitsumon-adv"]?.cleared));
   // 食品サンプルの 店（2日目の 昼）。ステージ2を クリアすると 開く
   const progressLunch2 = useGame((s) => s.stages.lunch2);
   const lunch2Open =
@@ -406,6 +409,7 @@ export function StageSelect() {
           cleared: Boolean(progressShitsumon?.cleared),
           locked: !shitsumonOpen,
           isNew: shitsumonNew,
+          adv: { cleared: shitsumonAdvCleared },
         },
         {
           id: "denwa",
@@ -418,6 +422,7 @@ export function StageSelect() {
           cleared: Boolean(progressDenwa?.cleared),
           locked: !denwaOpen,
           isNew: denwaNew,
+          adv: { cleared: denwaAdvCleared },
         },
         {
           id: "mail",
@@ -1298,6 +1303,29 @@ export function StageSelect() {
                   }
                 />
               )}
+              {/* 電話 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §11-7） */}
+              {tab === "denwa" && (
+                <button
+                  type="button"
+                  className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
+                  disabled={!denwaOpen}
+                  onClick={() => navigate("/stage/denwa-adv")}
+                  data-testid="denwa-adv-start"
+                >
+                  <span className="flex flex-col">
+                    <span className="text-ink text-lg font-extrabold">
+                      🔥 <RubyText text={t("life.adv")} />
+                      {denwaAdvCleared && " ✓"}
+                    </span>
+                    <span className="text-cocoa text-sm font-bold">
+                      <RubyText text={t("denwa.advLead")} />
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-2xl">
+                    ▶
+                  </span>
+                </button>
+              )}
 
               {/* チャットで 質問（開発の 環境の エラー。docs/design/09_チケットと朝礼.md §12） */}
               {tab === "shitsumon" && (
@@ -1317,6 +1345,30 @@ export function StageSelect() {
                     navigate(section ? `/stage/shitsumon?from=${section}` : "/stage/shitsumon")
                   }
                 />
+              )}
+
+              {/* 質問 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §12-8） */}
+              {tab === "shitsumon" && (
+                <button
+                  type="button"
+                  className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
+                  disabled={!shitsumonOpen}
+                  onClick={() => navigate("/stage/shitsumon-adv")}
+                  data-testid="shitsumon-adv-start"
+                >
+                  <span className="flex flex-col">
+                    <span className="text-ink text-lg font-extrabold">
+                      🔥 <RubyText text={t("life.adv")} />
+                      {shitsumonAdvCleared && " ✓"}
+                    </span>
+                    <span className="text-cocoa text-sm font-bold">
+                      <RubyText text={t("shitsumon.advLead")} />
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-2xl">
+                    ▶
+                  </span>
+                </button>
               )}
 
               {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}

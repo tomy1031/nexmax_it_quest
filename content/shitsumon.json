@@ -222,6 +222,357 @@
         "check": "Does it say the problem is solved, what fixed it (nvm / Node 20), and thank the senior politely?",
         "reply": ["よかったです！", "直し方も 書いて くれて、ありがとう ございます。"]
       }
+    },
+    {
+      "id": "aoba-port",
+      "title": "予約の API",
+      "repo": "aoba-reserve",
+      "intro": ["今日から 予約の APIを 作ります。", "まず APIの サーバーを 動かして ください。"],
+      "base": ["$ git pull", "Already up to date."],
+      "run": {
+        "cmd": "npm run api",
+        "out": [
+          "",
+          "> aoba-reserve@0.2.0 api",
+          "> node server/index.js",
+          "",
+          "node:events:497",
+          "      throw er; // Unhandled 'error' event",
+          "      ^",
+          "",
+          "!Error: listen EADDRINUSE: address already in use :::3000",
+          "    at Server.setupListenHandle [as _listen2] (node:net:1908:16)",
+          "    at listenInCluster (node:net:1965:12)",
+          "    at Server.listen (node:net:2067:7)",
+          "    at Object.<anonymous> (/Users/you/work/aoba-reserve/server/index.js:42:5)",
+          "Emitted 'error' event on Server instance at:",
+          "    at emitErrorNT (node:net:1944:8)",
+          "    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {",
+          "  code: 'EADDRINUSE',",
+          "  errno: -48,",
+          "  syscall: 'listen',",
+          "  address: '::',",
+          "  port: 3000",
+          "}",
+          "",
+          "Node.js v20.19.5"
+        ]
+      },
+      "fix": {
+        "ask": "まず 自分で 試しましょう。コマンドを 選びます。",
+        "options": [
+          {
+            "cmd": "sudo npm run api",
+            "out": ["Password:", "!Sorry, try again."],
+            "hint": "会社の パソコンでは、sudo を 使いません。"
+          },
+          {
+            "cmd": "npm audit fix --force",
+            "out": [
+              "npm warn using --force Recommended protections disabled.",
+              "!npm error code ERESOLVE",
+              "!npm error ERESOLVE could not resolve"
+            ],
+            "hint": "パッケージが 変わって しまいます。エラーの 文と 関係 ありません。"
+          },
+          {
+            "cmd": "npm install",
+            "ok": true,
+            "out": ["", "up to date, audited 215 packages in 1s", "", "found 0 vulnerabilities"]
+          }
+        ],
+        "rerun": [
+          "",
+          "> aoba-reserve@0.2.0 api",
+          "> node server/index.js",
+          "",
+          "node:events:497",
+          "      throw er; // Unhandled 'error' event",
+          "      ^",
+          "",
+          "!Error: listen EADDRINUSE: address already in use :::3000",
+          "    at Server.setupListenHandle [as _listen2] (node:net:1908:16)",
+          "    at listenInCluster (node:net:1965:12)",
+          "    at Server.listen (node:net:2067:7)",
+          "    at Object.<anonymous> (/Users/you/work/aoba-reserve/server/index.js:42:5)",
+          "Emitted 'error' event on Server instance at:",
+          "    at emitErrorNT (node:net:1944:8)",
+          "    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {",
+          "  code: 'EADDRINUSE',",
+          "  errno: -48,",
+          "  syscall: 'listen',",
+          "  address: '::',",
+          "  port: 3000",
+          "}",
+          "",
+          "Node.js v20.19.5"
+        ]
+      },
+      "ask": {
+        "to": "ヘンディさん",
+        "time": "10:20",
+        "context": "A new employee at ネクストメイク (an IT company in Osaka) is starting work on the reservation API of the client project aoba-reserve (a Node.js server on port 3000). They ran `npm run api` and got: Error: listen EADDRINUSE: address already in use :::3000. They ran `npm install` and tried again, but got the same error. They are now writing ONE chat message to their senior Hendy with the whole question. Learners are beginners in Japanese (JLPT N5-N4): short simple sentences are fine.",
+        "fields": [
+          {
+            "id": "jikan",
+            "label": "① 声を かける",
+            "frame": "今 〜 よろしいですか。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["時間", "じかん"],
+                "fix": "はじめに、相手の 時間を 聞きましょう。"
+              },
+              {
+                "anyOf": ["よろしい", "いいですか", "大丈夫", "だいじょうぶ"],
+                "fix": "「〜 よろしいですか」の 形で 聞きましょう。"
+              }
+            ],
+            "check": "Does it politely ask if the senior has time now (like 今 お時間 よろしいですか)?"
+          },
+          {
+            "id": "shitai",
+            "label": "② したい こと",
+            "frame": "〜を したいです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "api",
+                  "サーバー",
+                  "server",
+                  "npmrunapi",
+                  "動かし",
+                  "起動",
+                  "予約",
+                  "aoba"
+                ],
+                "fix": "何を したいかを 書きましょう。どの 仕事の、何ですか。"
+              }
+            ],
+            "check": "Does it say what they want to do: start the reservation API server for Aoba?"
+          },
+          {
+            "id": "tameshita",
+            "label": "③ 試した こと",
+            "frame": "〜を 試しました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["npminstall", "npmi", "再起動", "さいきどう", "もう一度", "もういちど"],
+                "fix": "自分で 試した コマンドを、そのまま 書きましょう。"
+              }
+            ],
+            "check": "Does it say what they already tried: running npm install and running the server again?"
+          },
+          {
+            "id": "error",
+            "label": "④ どう なったか",
+            "frame": "次の エラーが 出ました。＋ エラーの 文",
+            "multiline": true,
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["EADDRINUSE: address already in use"],
+                "fix": "エラーの 文を、そのまま 貼りましょう。左の ターミナルの 📋 を 押します。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["エラー", "error"],
+                "fix": "「次の エラーが 出ました。」と 書いて から、貼りましょう。"
+              }
+            ],
+            "check": "Does it say what happened, with the error message pasted as it is (EADDRINUSE: address already in use :::3000)?"
+          },
+          {
+            "id": "onegai",
+            "label": "⑤ お願い",
+            "frame": "〜 いただけますか。／〜 お願いします。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["ください", "お願い", "おねがい", "いただけ", "教えて", "おしえて"],
+                "fix": "何を して ほしいか、お願いを 書きましょう。"
+              }
+            ],
+            "check": "Does it politely ask for help or advice (like 教えて いただけますか / お願いします)?"
+          }
+        ],
+        "reply": [
+          "ありがとう ございます。分かりました。",
+          "3000番の ポートを、ほかの プロセスが 使って います。",
+          "`lsof -nP -i :3000` で PIDを 見て、",
+          "`kill` ＋ PIDで 止めて ください。"
+        ],
+        "free": {
+          "core": ["jikan", "error", "onegai"],
+          "follows": [
+            {
+              "field": "tameshita",
+              "ask": "何を 試しましたか？",
+              "need": [
+                {
+                  "anyOf": [
+                    "npm",
+                    "install",
+                    "インストール",
+                    "再起動",
+                    "さいきどう",
+                    "もう一度",
+                    "もういちど"
+                  ],
+                  "fix": "試した コマンドを、そのまま 書きましょう。"
+                }
+              ],
+              "check": "Does the answer say what they already tried (for example npm install, or running it again)?"
+            },
+            {
+              "field": "shitai",
+              "ask": "何を 動かしたいですか？",
+              "need": [
+                {
+                  "anyOf": ["api", "サーバー", "server", "aoba", "予約"],
+                  "fix": "動かしたい ものの 名前を 書きましょう。"
+                }
+              ],
+              "check": "Does the answer say what they want to run (the reservation API server)?"
+            },
+            {
+              "unless": [
+                "今朝",
+                "けさ",
+                "昨日",
+                "きのう",
+                "さっき",
+                "時から",
+                "前から",
+                "からです"
+              ],
+              "ask": "いつから ですか？",
+              "need": [
+                {
+                  "anyOf": [
+                    "今朝",
+                    "けさ",
+                    "昨日",
+                    "きのう",
+                    "今日",
+                    "きょう",
+                    "朝",
+                    "時",
+                    "さっき",
+                    "前",
+                    "から"
+                  ],
+                  "fix": "いつから エラーが 出るか、書きましょう。"
+                }
+              ],
+              "check": "Does the answer say since when the error happens (for example since this morning, or that it worked yesterday)?"
+            },
+            {
+              "ask": "何か 変えましたか？",
+              "need": [
+                {
+                  "anyOf": [
+                    "変え",
+                    "かえ",
+                    "何も",
+                    "なにも",
+                    "していません",
+                    "しました",
+                    "pull",
+                    "install"
+                  ],
+                  "fix": "変えた こと、または 何も 変えて いない ことを 書きましょう。"
+                }
+              ],
+              "check": "Does the answer say whether they changed anything (or that they changed nothing)?"
+            }
+          ]
+        }
+      },
+      "setup": {
+        "ask": "ヘンディさんの チャットを 読んで、コマンドを 選びましょう。",
+        "options": [
+          {
+            "cmd": "kill 3000",
+            "out": ["!kill: kill 3000 failed: no such process"],
+            "hint": "3000は ポートの 番号です。まず PIDを 調べましょう。"
+          },
+          {
+            "cmd": "lsof -nP -i :3000",
+            "ok": true,
+            "out": [
+              "COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME",
+              "node    48213  you   23u  IPv6 0x3f2a9c1d7e5b8a40      0t0  TCP *:3000 (LISTEN)"
+            ]
+          },
+          {
+            "cmd": "sudo reboot",
+            "out": ["Password:", "!Sorry, try again."],
+            "hint": "パソコンを 止めると、ほかの 仕事も 止まります。"
+          }
+        ],
+        "then": {
+          "ask": "PIDを 見て、止める コマンドを 選びましょう。",
+          "options": [
+            {
+              "cmd": "kill 3000",
+              "out": ["!kill: kill 3000 failed: no such process"],
+              "hint": "3000は ポートの 番号です。PIDは「node」の 右の 数字です。"
+            },
+            {
+              "cmd": "kill -9 1",
+              "out": ["!kill: kill 1 failed: operation not permitted"],
+              "hint": "1は パソコンの 大事な プロセスです。lsofの PIDを 見ましょう。"
+            },
+            {
+              "cmd": "kill 48213",
+              "ok": true,
+              "out": [""]
+            }
+          ]
+        },
+        "rerun": [
+          "",
+          "> aoba-reserve@0.2.0 api",
+          "> node server/index.js",
+          "",
+          "+Aoba API listening on http://localhost:3000"
+        ]
+      },
+      "thanks": {
+        "id": "orei",
+        "label": "お礼",
+        "frame": "〜で 解決しました。ありがとう ございました。",
+        "multiline": true,
+        "polite": true,
+        "need": [
+          {
+            "anyOf": [
+              "解決",
+              "かいけつ",
+              "動きました",
+              "うごきました",
+              "直りました",
+              "なおりました",
+              "できました"
+            ],
+            "fix": "解決した ことを 書きましょう。"
+          },
+          {
+            "anyOf": ["kill", "lsof", "プロセス", "止め", "とめ", "48213", "ポート"],
+            "fix": "どう 直したかも 書きましょう。ほかの 人も 読みます。"
+          },
+          {
+            "anyOf": ["ありがとう"],
+            "fix": "お礼の ことばを 書きましょう。"
+          }
+        ],
+        "check": "Does it say the problem is solved, what fixed it (finding the process with lsof and stopping it with kill), and thank the senior politely?",
+        "reply": ["よかったです！", "前の サーバーが 残って いましたね。"]
+      }
     }
   ]
 }

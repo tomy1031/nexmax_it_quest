@@ -280,6 +280,11 @@ const DENGON_SKIP = new Set([
   "digits",
   "nums",
   "time",
+  // 電話の 上級（calls）: 決まりの ことば・AI の 声と 役
+  "anyOf",
+  "persona",
+  "voice",
+  "callerNo",
 ]);
 const dengonIds = new Set<string>();
 {
@@ -293,6 +298,13 @@ const dengonIds = new Set<string>();
       const ids = m.fields.map((f) => f.id);
       if (new Set(ids).size !== ids.length)
         errors.push(`${path}: 「${m.id}」の 欄の id が 重なって いる`);
+    }
+    // 電話の 上級は mode「call:id」
+    for (const c of data.calls ?? []) {
+      if (dengonIds.has(`call:${c.id}`))
+        errors.push(`${path}: 電話の id「${c.id}」が 重なって いる`);
+      dengonIds.add(`call:${c.id}`);
+      if (c.turns.at(-1)?.you) errors.push(`${path}: 「${c.id}」の さいごは 相手の 文だけに する`);
     }
   }
   collect(readJson(path), path, undefined, DENGON_SKIP);
@@ -312,6 +324,10 @@ const SHITSUMON_SKIP = new Set([
   "context",
   "check",
   "time",
+  // 上級の 聞き返しを 選ぶ 決まり（学生は 読まない）
+  "unless",
+  "core",
+  "field",
 ]);
 const SHITSUMON_STEPS = ["run", "fix", "ask", "setup", "thanks"];
 const shitsumonIds = new Set<string>();
@@ -326,6 +342,7 @@ const shitsumonIds = new Set<string>();
       for (const [name, step] of [
         ["fix", task.fix],
         ["setup", task.setup],
+        ...(task.setup.then ? ([["setup.then", task.setup.then]] as const) : []),
       ] as const)
         if (step.options.filter((o) => o.ok).length !== 1)
           errors.push(`${path}: 「${task.id}」の ${name} の 正しい コマンドは 1つだけに する`);
