@@ -471,6 +471,8 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   useEffect(() => {
     if (!skip || skipped.current) return;
     skipped.current = true;
+    // 声の 代わりに 書いて 答える 台本（panel の ifVar "nolive"。病院の 診察）が 読む 印
+    usePlay.setState((s) => ({ vars: { ...s.vars, nolive: "1" } }));
     onDone();
   }, [skip, onDone]);
 

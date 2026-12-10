@@ -99,6 +99,8 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
       window: { pos: [-0.3, 1.45, -1.0], look: [-0.3, 1.55, -2.8], fov: 50 },
       // 玄関の 傘立て（雨の 朝。傘を 取った あと）
       genkan: { pos: [1.85, 1.3, 3.4], look: [2.4, 0.5, 1.95], fov: 40 },
+      // 体温計の アップ（病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）
+      thermo: { pos: [-1.18, 0.92, -2.12], look: [-1.42, 0.5, -2.42], fov: 34 },
     },
     // 手前の上から ななめに見下ろす（向きは かえない）
     camera: { mode: "follow", distance: 3.4, height: 4.4, yaw: 0 },
@@ -119,6 +121,7 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
     [],
   );
   const focus = usePlay((s) => s.focus);
+  const stageId = usePlay((s) => s.stageId);
   const [umbrellaTaken, setUmbrellaTaken] = useState(false);
   useEffect(
     () =>
@@ -375,6 +378,9 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
         </group>
       </Interactable>
 
+      {/* 体温計（病院の ステージだけ。ベッドの 横の 台の 目覚ましの 手前） */}
+      {stageId === "byoin" && <Thermometer focus={focus} />}
+
       <Interactable id="pc" approach={[-0.3, -1.1]} marker={[-0.3, 1.15, -2.45]}>
         <Prop url="home/laptop" position={[-0.3, 0.72, -2.45]} />
         <LaptopScreen
@@ -418,6 +424,60 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
       </Interactable>
       <Ready />
     </>
+  );
+}
+
+/**
+ * 体温計（病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）。台の 上に ねかせて 置き、画面は 上を 向く。
+ * 押すと（fx thermo）ピッと 鳴って 37.8℃ が 出る（読める ように 本物より 少し 大きい）。字は 数字と ℃ だけ。
+ */
+const THERMO_POS: [number, number, number] = [-1.45, 0.5, -2.4];
+function Thermometer({ focus }: { focus: string | null }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => onFx((id) => id === "thermo" && setShown(true)), []);
+  const body = useMemo(
+    () =>
+      merge([
+        box(0.22, 0.03, 0.05, "#f7f9fb", { pos: [0, 0.015, 0] }),
+        cyl(0.008, 0.05, "#c7cfd8", { pos: [-0.125, 0.015, 0], rot: [0, 0, Math.PI / 2] }),
+        box(0.03, 0.032, 0.052, "#6fb7e6", { pos: [0.09, 0.016, 0] }),
+      ]),
+    [],
+  );
+  useEffect(() => () => body.dispose(), [body]);
+  return (
+    <Interactable
+      id="thermometer"
+      approach={focus === "thermo" ? undefined : [-1.45, -1.95]}
+      marker={[THERMO_POS[0], 0.75, THERMO_POS[2]]}
+    >
+      <group position={THERMO_POS} rotation={[0, 0.25, 0]}>
+        <mesh geometry={body} material={FLAT} />
+        <CanvasPanel
+          width={0.12}
+          height={0.04}
+          ppm={2400}
+          position={[0, 0.032, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          emissive
+          deps={[shown]}
+          draw={(ctx, w, h) => {
+            ctx.fillStyle = shown ? "#cfe8d2" : "#b9c3bb";
+            ctx.fillRect(0, 0, w, h);
+            if (!shown) return;
+            ctx.fillStyle = "#1b2a22";
+            ctx.font = `800 ${h * 0.78}px monospace`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("37.8℃", w / 2, h * 0.54);
+          }}
+        />
+        <mesh position={[0, 0.03, 0]}>
+          <boxGeometry args={[0.3, 0.1, 0.14]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </group>
+    </Interactable>
   );
 }
 

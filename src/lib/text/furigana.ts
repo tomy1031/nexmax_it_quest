@@ -47,6 +47,26 @@ const FUN_DIGITS = [2, 5, 7, 9];
 const WAVE = "\u301c";
 
 /**
+ * 「4日」の ような 日の 数え方。数字の あとの「日」が とく別な 読みの ときは、数字ごと ルビを つける（4日 → よっか）。
+ * それ以外（1日・11日 など）は 辞書の「日（にち）」の まま（1日 は「ついたち」と「いちにち」が ある ので 決めない）。
+ */
+const DAY = "\u65e5";
+const DAY_READINGS: Record<number, string> = {
+  2: "\u3075\u3064\u304b",
+  3: "\u307f\u3063\u304b",
+  4: "\u3088\u3063\u304b",
+  5: "\u3044\u3064\u304b",
+  6: "\u3080\u3044\u304b",
+  7: "\u306a\u306e\u304b",
+  8: "\u3088\u3046\u304b",
+  9: "\u3053\u3053\u306e\u304b",
+  10: "\u3068\u304a\u304b",
+  14: "\u3058\u3085\u3046\u3088\u3063\u304b",
+  20: "\u306f\u3064\u304b",
+  24: "\u306b\u3058\u3085\u3046\u3088\u3063\u304b",
+};
+
+/**
  * 読み辞書から索引を作る。
  * 複合語を単漢字より先に当てるため、表記の長い順に並べる
  *（「新人」を「新」「人」に割らないための最長一致）。
@@ -135,6 +155,19 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
       if (digit >= 0) {
         flushPlain(i);
         segments.push({ text: MINUTE, reading: FUN_DIGITS.includes(digit) ? "ふん" : "ぷん" });
+        i += 1;
+        plainStart = i;
+        continue;
+      }
+    }
+    if (text[i] === DAY && i > 0 && DIGITS.includes(text[i - 1] ?? "")) {
+      let start = i;
+      while (start > 0 && DIGITS.includes(text[start - 1] ?? "")) start -= 1;
+      const num = Number([...text.slice(start, i)].map((c) => DIGITS.indexOf(c) % 10).join(""));
+      const reading = DAY_READINGS[num];
+      if (reading && start >= plainStart && text[start - 1] !== ".") {
+        flushPlain(start);
+        segments.push({ text: text.slice(start, i + 1), reading });
         i += 1;
         plainStart = i;
         continue;

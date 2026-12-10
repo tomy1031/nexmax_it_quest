@@ -363,6 +363,7 @@ async function checkTownGrows(page: Page) {
       "supermarket",
       "kaerimichi",
       "kusuri",
+      "byoin",
       "ame",
       "shogai",
       "nippo",

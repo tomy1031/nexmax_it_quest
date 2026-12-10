@@ -263,6 +263,33 @@
       "pose": "guide"
     },
     {
+      "id": "monshinhyo",
+      "title": "なぜ 問診票を 書きますか？",
+      "text": "診察の 前に、医者が 症状や 飲んで いる 薬を 知る ためです。",
+      "more": "アレルギーも 書きます。医者は、それを 見て 質問します。",
+      "en": "You fill in a questionnaire (monshinhyo) so that the doctor knows your symptoms, when they started, your allergies and the medicine you take before the examination. It makes the examination smoother and safer.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "odaijini",
+      "title": "なぜ「お大事に」と 言いますか？",
+      "text": "「体を 大切に して ください」と いう 気持ちの あいさつです。",
+      "more": "病院や 薬局で、帰る ときに よく 言われます。会社の 人も 言います。",
+      "en": "'Odaiji ni' is a greeting that shows you care about someone's health: 'please take care of yourself'. Clinic and pharmacy staff often say it when you leave, and coworkers say it when you are sick.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yakkyoku",
+      "title": "なぜ 薬は 薬局で もらいますか？",
+      "text": "医者が 処方せんを 書いて、薬剤師が 薬を 用意します。",
+      "more": "薬剤師は、ほかの 薬と いっしょに 飲んで いいかも 見ます。病院の 中で 薬を くれる 所も あります。",
+      "en": "In Japan the doctor usually writes a prescription and a pharmacist prepares the medicine (iyaku bungyo, separation of prescribing and dispensing). The pharmacist also checks that it is safe with other medicine you take. Some clinics give medicine inside the clinic.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "chien-web",
       "title": "なぜ 遅延証明書を スマホで 見ますか？",
       "text": "大阪メトロは、駅で 紙の 遅延証明書を 出して いません。ホームページに 出します。",

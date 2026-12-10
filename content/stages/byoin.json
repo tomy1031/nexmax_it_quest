@@ -1,0 +1,950 @@
+{
+  "id": "byoin",
+  "title": "日本の 生活：病院へ 行く",
+  "subtitle": "熱が 下がらないので、クリニックで 診察を 受けます。",
+  "day": "04-15",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "熱と 何科"
+    },
+    {
+      "no": 2,
+      "title": "受付と 問診票"
+    },
+    {
+      "no": 3,
+      "title": "診察"
+    },
+    {
+      "no": 4,
+      "title": "会計と 処方せん"
+    }
+  ],
+  "words": [
+    {
+      "word": "病院",
+      "en": "hospital / clinic"
+    },
+    {
+      "word": "保険証",
+      "en": "health insurance card"
+    },
+    {
+      "word": "症状",
+      "en": "symptom"
+    },
+    {
+      "word": "診察",
+      "en": "medical examination"
+    },
+    {
+      "word": "処方せん",
+      "en": "prescription"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-asa",
+      "chapter": 1,
+      "title": "熱を はかる・休む 連絡",
+      "scene": "home",
+      "spawn": "bed",
+      "words": ["netsu", "shojo", "byoin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "pajama"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ごほっ…… のどが 痛い……"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "おはようございます。顔が 赤いですよ。",
+          "pose": "hello"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "まず、熱を はかりましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "ベッドの 横の 体温計を クリックしよう",
+          "target": "thermometer",
+          "arrow": true,
+          "hints": ["目覚まし時計の となりの 白い 物です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:thermometer"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "thermo"
+        },
+        {
+          "t": "focus",
+          "target": "thermo"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "37.8度…… まだ 熱が あります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "おととい、薬局の 薬を 飲みましたね。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "よく ならない ときは、病院です。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "その 前に、会社に 休む 連絡です。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "つくえの パソコンを クリックしよう",
+          "target": "pc",
+          "hints": ["光って いる パソコンを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:pc"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "pc"
+        },
+        {
+          "t": "panel",
+          "id": "report",
+          "mode": "sick"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "休む 連絡、もう 上手ですね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "todo-add",
+          "id": "byoin",
+          "text": "病院で 診察を 受ける"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "マイナ保険証を 持って 行きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "objective",
+          "text": "玄関の ドアから 出よう",
+          "target": "door",
+          "hints": ["部屋の 右の 玄関に ドアが あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "s02-kanban",
+      "chapter": 1,
+      "title": "看板を 読んで 何科か 決める",
+      "scene": "clinic",
+      "spawn": "street",
+      "words": ["naika", "byoin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "家の 近くの ビルに 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "この ビルには、病院が 4つ あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "kanban"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "病院は、体の 所で 科が 分かれます。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "kanban-side"
+        },
+        {
+          "t": "choice",
+          "prompt": "のどが 痛くて、熱が あります。どこへ 行きますか。",
+          "options": [
+            {
+              "text": "歯科",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。歯科は、歯が 痛い ときに 行きます。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "風邪や 熱の 科を さがしましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "眼科",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。眼科は、目の 病気の ときに 行きます。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "風邪や 熱の 科を さがしましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "整形外科",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。整形外科は、骨や こしが 痛い ときです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "風邪や 熱の 科を さがしましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "内科",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "shinryoka"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "1階の わたぐもクリニックですね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "objective",
+          "text": "クリニックに 入って、受付へ 行こう",
+          "target": "uketsuke",
+          "arrow": true,
+          "hints": ["ガラスの ドアから 入ります。", "上に「受付」の 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:uketsuke"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "s03-uketsuke",
+      "chapter": 2,
+      "title": "受付で 保険証を 出す",
+      "scene": "clinic",
+      "spawn": "uketsuke-stand",
+      "words": ["uketsuke", "hokensho"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "focus",
+          "target": "reception"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "こんにちは。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "初めての 病院では「初めてです」と 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "byoin-uketsuke"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "では、マイナ保険証を お願いします。"
+        },
+        {
+          "t": "tip",
+          "id": "hokensho"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "受付の カードリーダーに カードを 置こう",
+          "target": "card-reader",
+          "arrow": true,
+          "hints": ["受付の 台の 上の 小さい 機械です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:card-reader"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "card-read"
+        },
+        {
+          "t": "focus",
+          "target": "reader"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カメラに 顔を 向けます。",
+          "pose": "guide"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "fx",
+          "id": "card-ok"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "「確認 できました」と 出ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんは、保険証を 家に 忘れました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "その ときは、お金を 全部 払いました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "保険証は、いつも 持って 行きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "reception"
+        },
+        {
+          "t": "fx",
+          "id": "clipboard"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "初めての 方は、問診票を お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "いすで 書いて、受付に 出して ください。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-monshin",
+      "chapter": 2,
+      "title": "問診票を 書く",
+      "scene": "clinic",
+      "spawn": "uketsuke-stand",
+      "words": ["monshinhyo", "shojo"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "fx",
+          "id": "clipboard"
+        },
+        {
+          "t": "objective",
+          "text": "待合室の いすに すわろう",
+          "target": "bench",
+          "arrow": true,
+          "hints": ["左の 水色の いすです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bench"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "bench-seat"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "自分の 症状を、自分で 書きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "けさの メモを 見て 書きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "form",
+          "mode": "monshin"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "薬の ことも 書けましたね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "受付の 台の「？」も 見て みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "bench"
+        },
+        {
+          "t": "objective",
+          "text": "受付に 問診票を 出そう",
+          "target": "uketsuke",
+          "arrow": true,
+          "hints": ["上に「受付」の 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:uketsuke"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hand-in"
+        },
+        {
+          "t": "focus",
+          "target": "reception"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "ありがとうございます。12番の 札です。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "お呼びしますので、お待ち ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "いすに すわって 待とう",
+          "target": "bench",
+          "arrow": true,
+          "hints": ["左の 水色の いすです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bench"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "bench-seat"
+        },
+        {
+          "t": "fx",
+          "id": "calling"
+        },
+        {
+          "t": "focus",
+          "target": "call-board"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "画面と 声で 呼ばれます。よく 聞きましょう。",
+          "pose": "listen"
+        },
+        {
+          "t": "pause",
+          "ms": 2000
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s05-shinsatsu",
+      "chapter": 3,
+      "title": "呼ばれて、診察を 受ける",
+      "scene": "clinic",
+      "spawn": "bench-stand",
+      "words": ["shinsatsu", "shojo", "netsu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "sfx",
+          "id": "chime"
+        },
+        {
+          "t": "fx",
+          "id": "call-me"
+        },
+        {
+          "t": "focus",
+          "target": "call-board"
+        },
+        {
+          "t": "pause",
+          "ms": 2500
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あっ、わたしの 名前です！"
+        },
+        {
+          "t": "focus",
+          "target": "call-side"
+        },
+        {
+          "t": "choice",
+          "prompt": "何番の 診察室へ 行きますか。",
+          "options": [
+            {
+              "text": "1番の 診察室",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。1番は、11番の 人です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "12番の 横の 数字を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "受付",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。受付は、会計の ときに 行きます。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "12番の 横の 数字を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "2番の 診察室",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "2番の 診察室に 入ろう",
+          "target": "shinsatsu-2",
+          "arrow": true,
+          "hints": ["おくの ドアの 上に 大きい 数字が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:shinsatsu-2"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "patient-seat"
+        },
+        {
+          "t": "focus",
+          "target": "doctor"
+        },
+        {
+          "t": "say",
+          "who": "doctor",
+          "text": "こんにちは。どうぞ、すわって ください。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "症状を、自分の 言葉で 伝えましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "byoin-shinsatsu"
+        },
+        {
+          "t": "panel",
+          "id": "form",
+          "mode": "shinsatsu",
+          "ifVar": "nolive"
+        },
+        {
+          "t": "say",
+          "who": "doctor",
+          "text": "では、のどを 見ます。あーん。"
+        },
+        {
+          "t": "fx",
+          "id": "aan"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あーーん。"
+        },
+        {
+          "t": "say",
+          "who": "doctor",
+          "text": "のどが 赤いですね。風邪でしょう。"
+        },
+        {
+          "t": "say",
+          "who": "doctor",
+          "text": "薬を 出します。処方せんを 出しますね。"
+        },
+        {
+          "t": "say",
+          "who": "doctor",
+          "text": "お大事に。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ありがとうございました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「お大事に」、よく 聞く 言葉ですね。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "机の 上の「？」を 押して みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "patient"
+        },
+        {
+          "t": "objective",
+          "text": "診察室を 出よう",
+          "target": "shinsatsu-out",
+          "arrow": true,
+          "hints": ["入って きた ドアから 出ます。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:shinsatsu-out"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "s06-kaikei",
+      "chapter": 4,
+      "title": "会計と 処方せん",
+      "scene": "clinic",
+      "spawn": "room-door",
+      "words": ["kaikei", "shohosen"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "%nickname%さん、お会計です。"
+        },
+        {
+          "t": "objective",
+          "text": "受付へ 行こう",
+          "target": "uketsuke",
+          "arrow": true,
+          "hints": ["上に「会計」の 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:uketsuke"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "reception"
+        },
+        {
+          "t": "fx",
+          "id": "pay"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "保険が あるので、3割の お会計です。"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "shohosen"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "処方せんと 診察券です。"
+        },
+        {
+          "t": "focus",
+          "target": "shohosen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "処方せんの 下の 字を 読みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "shohosen-side"
+        },
+        {
+          "t": "choice",
+          "prompt": "処方せんは、何日 使えますか。",
+          "options": [
+            {
+              "text": "1か月",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。処方せんの 下を 読みましょう。"
+                }
+              ]
+            },
+            {
+              "text": "土曜日と 日曜日を 入れないで 4日",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。土曜日も 日曜日も 数えます。"
+                }
+              ]
+            },
+            {
+              "text": "今日を 1日目に して 4日",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "shohosen"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "お大事に。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "薬は、となりの 薬局で もらいます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "なぜか、受付の 「？」で 調べましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "todo-done",
+          "id": "byoin"
+        },
+        {
+          "t": "objective",
+          "text": "クリニックを 出よう",
+          "target": "door-out",
+          "arrow": true,
+          "hints": ["入口の ガラスの ドアを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door-out"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "受付・問診票・診察、全部 できました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "これで、病気の ときも 安心ですね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

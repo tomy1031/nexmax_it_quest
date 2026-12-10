@@ -36,6 +36,8 @@ export interface FormSpec {
   /** 全部 ○ の ときの 一言と、次へ の ボタン。 */
   ok: UiKey;
   go: UiKey;
+  /** 「たしかめる」の ボタンの 字（無い ときは「窓口に 出す 前に たしかめる」）。 */
+  submit?: UiKey;
   /** 合格して 次へ 進む ときに、書いた 文を わたす（3D の 紙に 名前を 出す など）。 */
   onPass?: (texts: Record<string, string>) => void;
 }

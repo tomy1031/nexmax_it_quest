@@ -9,6 +9,7 @@ import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
+import byoin from "@content/stages/byoin.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -52,6 +53,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     words: supermarket.words,
   },
   kusuri: { stage: "kusuri.certStage", body: "kusuri.certBody", words: kusuri.words },
+  byoin: { stage: "byoin.certStage", body: "byoin.certBody", words: byoin.words },
   yakusho: { stage: "yakusho.certStage", body: "yakusho.certBody", words: yakusho.words },
   ginko: { stage: "ginko.certStage", body: "ginko.certBody", words: ginko.words },
   kaerimichi: {
