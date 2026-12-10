@@ -11,6 +11,7 @@ import { cameraYaw } from "@/three/CameraRig";
 import { fireInteractable, interactables } from "@/three/Interactable";
 import type { Expression } from "@/three/chibi";
 import { expressionOf } from "@/three/expression";
+import { usePhotoFace } from "@/three/photo-face";
 
 const SPEED = 2.1; // m/s（実際の歩く速さの 1.5 倍くらい。操作と操作の間の歩きを短くする）
 
@@ -20,6 +21,8 @@ export function Player() {
   const motion = useRef<ChibiMotion>("idle");
   const feet = useRef<ChibiFeet>({ floor: null, socks: false });
   const avatar = useGame((s) => s.avatar);
+  // 設定で「写真の 顔」を 選んだ ときだけ 写真（はじめは アバターの 顔）
+  const photoFace = usePhotoFace();
   const spawn = usePlay((s) => s.spawn);
   const sceneKey = usePlay((s) => s.sceneKey);
   const showPlayer = useLayout((s) => s.showPlayer);
@@ -241,7 +244,13 @@ export function Player() {
   return (
     <group ref={group} visible={showPlayer}>
       <Suspense fallback={null}>
-        <Chibi config={avatar} motionRef={motion} feetRef={feet} expression={expression} />
+        <Chibi
+          config={avatar}
+          motionRef={motion}
+          feetRef={feet}
+          expression={expression}
+          photoFace={photoFace}
+        />
       </Suspense>
     </group>
   );
