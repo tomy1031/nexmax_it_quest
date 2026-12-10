@@ -1495,3 +1495,80 @@ export const bugTasksFile = z.object({
   tasks: z.array(bugTask).min(1),
 });
 export type BugTasksFile = z.infer<typeof bugTasksFile>;
+
+/* ------------------------------------------------------------------ *
+ * ライブラリの ゲーム「ウォーターフォール クエスト」（academy から 写した 教材）
+ * docs/design/11_ネクストメイクライブラリ.md § ゲーム: ウォーターフォール クエスト。
+ * 形は academy の src/content/schema.ts の questSchema と 同じ（写した JSON を 手で 直さないので、こちらが 合わせる）。
+ * 読み方は 教材の 中の furigana を 先に 使い、無い 言葉は content/furigana.json を 使う。
+ * ------------------------------------------------------------------ */
+
+/** クエストの 1手（4つの えらびかたの うちの 1つ）。critical＝いちばん 良い 手／hit＝良い 手／miss＝外れ。 */
+export const questOption = z.object({
+  text: learnerText,
+  type: z.enum(["critical", "hit", "miss"]),
+  /** 隠れリスク（たまった バグ）の 増減。 */
+  risk: z.number().int(),
+  /** 外した ときの 体力の 減り（連続ミスの 回数を かける）。 */
+  hpCost: z.number().int().min(0),
+  /** お金の 増減（0 か 負の 数）。 */
+  moneyCost: z.number().int().max(0),
+  /** えらんだ あとに 必ず 読ませる 説明。 */
+  explanation: learnerText,
+  /** えらんだ 直後の ひとこと。 */
+  resultText: learnerText,
+});
+export type QuestOption = z.infer<typeof questOption>;
+
+export const questPhase = z.object({
+  id: z.number().int().min(1),
+  chapter: learnerText,
+  name: learnerText,
+  desc: learnerText,
+  enemy: z.object({
+    name: learnerText,
+    art: z.enum(["angel", "yamada", "engineer"]),
+  }),
+  /** 場面の 前の 会話。hero は 遊ぶ 人に 順番で 割り当てる。 */
+  dialogue: z
+    .array(
+      z.object({
+        speaker: z.enum(["hero", "god", "yamada", "engineer", "system"]),
+        text: learnerText,
+      }),
+    )
+    .default([]),
+  question: learnerText,
+  options: z.array(questOption).length(4),
+});
+export type QuestPhase = z.infer<typeof questPhase>;
+
+export const questFile = z
+  .object({
+    kind: z.literal("quest"),
+    id: z.string().regex(/^[a-z0-9_-]+$/),
+    title: learnerText,
+    description: learnerText,
+    focus: learnerText,
+    budgetBase: z.number().int().positive().default(2000),
+    budgetPerMember: z.number().int().min(0).default(500),
+    turnCostPerMember: z.number().int().min(0).default(5),
+    startHp: z.number().int().positive().default(100),
+    phases: z.array(questPhase).min(1),
+    /** この 教材だけの 読み方（content/furigana.json より 先に 使う）。 */
+    furigana: z.array(furiganaEntry).optional(),
+  })
+  .superRefine((quest, ctx) => {
+    // 1場面に critical 1つと hit 1つ。どちらかが 欠けると その 場面から 出られない（academy と 同じ 検査）
+    quest.phases.forEach((phase, i) => {
+      const count = (type: string) => phase.options.filter((o) => o.type === type).length;
+      if (count("critical") !== 1 || count("hit") !== 1) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["phases", i, "options"],
+          message: `場面 ${phase.id}: critical と hit を 1つずつ 置く（いまは critical ${count("critical")} / hit ${count("hit")}）`,
+        });
+      }
+    });
+  });
+export type Quest = z.infer<typeof questFile>;
