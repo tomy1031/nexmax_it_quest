@@ -27,7 +27,15 @@ export function AdminScreen() {
   const loaded = useAppSettings((s) => s.loaded);
 
   return (
-    <main className="bg-pastel-page h-full overflow-y-auto px-4 py-6">
+    <main
+      className="bg-pastel-page h-full overflow-y-auto px-4 py-6"
+      style={{
+        backgroundImage: `url(${import.meta.env.BASE_URL}img/ui/bg-sky-clouds.webp)`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed",
+      }}
+    >
       <div className="mx-auto flex max-w-5xl flex-col gap-5">
         <header className="flex items-center justify-between">
           <h1 className="inline-flex items-center gap-2 rounded-full border-2 border-white bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-5 py-2 text-2xl font-extrabold text-white shadow-[0_4px_0_#105187]">

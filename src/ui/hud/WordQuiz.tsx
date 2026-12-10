@@ -257,26 +257,33 @@ function QuizRound({
       data-answer={q.id}
     >
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <span
-            className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white shadow-xs ${weekly ? "bg-[linear-gradient(180deg,#d88a1e,#a8620c)]" : "bg-[linear-gradient(180deg,#30c286,#1c9565)]"}`}
-          >
+        <div className="relative flex items-center justify-center">
+          <img
+            src={`${import.meta.env.BASE_URL}img/ui/ribbon-rainbow.webp`}
+            alt=""
+            className="h-16 w-auto max-w-[320px] drop-shadow-[0_4px_8px_rgba(74,52,38,0.16)]"
+          />
+          <span className="text-ink absolute -mt-1.5 text-lg font-extrabold">
             {weekly && "🏆 "}
             <RubyText text={t(daily ? "daily.title" : weekly ? "weekly.title" : "wquiz.title")} />
           </span>
-          {streak >= 2 && (
-            <span
-              className="pop rounded-full bg-[linear-gradient(180deg,#e08b1a,#b0630c)] px-3 py-1 text-sm font-extrabold text-white shadow-xs"
-              data-testid="word-quiz-streak"
-            >
-              🔥 <RubyText text={t("quiz.streak", { n: streak })} />
-            </span>
-          )}
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {streak >= 2 && (
+              <span
+                className="pop rounded-full bg-[linear-gradient(180deg,#f0932b,#c96d0f)] px-3.5 py-0.5 text-sm font-extrabold text-white shadow-xs"
+                data-testid="word-quiz-streak"
+              >
+                🔥 <RubyText text={t("quiz.streak", { n: streak })} />
+              </span>
+            )}
+          </div>
           <span
-            className="text-ink rounded-full bg-[#f4e8d2] px-3 py-0.5 text-sm font-extrabold"
+            className="text-ink rounded-full border border-[#e3d1b2] bg-[#fff6e2] px-3 py-0.5 text-sm font-extrabold"
             data-testid="word-quiz-count"
           >
-            {t("check.count", { n: index + 1, total })}
+            ✨ {t("check.count", { n: index + 1, total })}
           </span>
         </div>
         {/* 進み具合の ミント・レインボーバー */}

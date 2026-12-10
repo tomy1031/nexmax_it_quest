@@ -492,7 +492,12 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       className="pointer-events-auto absolute right-0 bottom-0 left-0 z-20 flex justify-center p-3 sm:p-5"
       data-testid="talk-panel"
     >
-      <div className="glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5">
+      <div className="glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 overflow-visible rounded-[30px] p-4 sm:p-5">
+        <img
+          src={`${BASE}img/ui/cloud-sakura.webp`}
+          alt=""
+          className="pointer-events-none absolute -top-7 -right-3 h-14 w-auto drop-shadow-xs"
+        />
         {/* 相手 */}
         <div className="flex items-start gap-3">
           {face ? (

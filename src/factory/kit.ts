@@ -25,7 +25,7 @@ export interface PastelOpts {
   grade?: boolean;
 }
 
-export const PASTEL: PastelOpts = { lift: 0.13, sat: 1.16, tint: "#fffaf0", grade: true };
+export const PASTEL: PastelOpts = { lift: 0.06, sat: 1.08, tint: "#fffaf0", grade: true };
 
 export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PASTEL): T {
   const tint = new THREE.Color(o.tint ?? "#fffaf0");
@@ -49,7 +49,7 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
         "#include <opaque_fragment>",
         `{
           vec3 gc = pow(max(outgoingLight, vec3(0.0)), vec3(1.0 / 2.2));
-          gc = mix(vec3(0.35, 0.34, 0.43), vec3(1.0, 0.99, 0.95), clamp(gc, 0.0, 1.0));
+          gc = mix(vec3(0.24, 0.23, 0.30), vec3(1.0, 0.99, 0.96), clamp(gc, 0.0, 1.0));
           outgoingLight = pow(gc, vec3(2.2));
         }
         #include <opaque_fragment>`,

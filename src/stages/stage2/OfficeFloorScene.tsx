@@ -261,26 +261,29 @@ export function OfficeFloorScene() {
   const geo = useMemo(
     () =>
       merge([
-        box(14, 0.1, 10, "#e3d6c0", { pos: [0, -0.05, 0] }),
-        box(14, 0.1, 10, "#f8f6f1", { pos: [0, 3.3, 0] }),
+        box(14, 0.1, 10, "#f2cc92", { pos: [0, -0.05, 0] }),
+        ...Array.from({ length: 13 }, (_, i) =>
+          box(14, 0.004, 0.03, "#dcb070", { pos: [0, 0.002, -4.5 + i * 0.75] }),
+        ),
+        box(14, 0.1, 10, "#fffdf5", { pos: [0, 3.3, 0] }),
         // おくの かべ（会議室A の 戸の 所は あける）
-        box(DOOR_A_X - 0.55 + 7, 3.3, 0.2, "#eef3ee", {
+        box(DOOR_A_X - 0.55 + 7, 3.3, 0.2, "#fff9ed", {
           pos: [(-7 + DOOR_A_X - 0.55) / 2, 1.65, -5],
         }),
-        box(7 - DOOR_A_X - 0.55, 3.3, 0.2, "#eef3ee", {
+        box(7 - DOOR_A_X - 0.55, 3.3, 0.2, "#fff9ed", {
           pos: [(7 + DOOR_A_X + 0.55) / 2, 1.65, -5],
         }),
-        box(1.1, 1.1, 0.2, "#eef3ee", { pos: [DOOR_A_X, 2.75, -5] }),
-        box(0.2, 3.3, 10, "#eef3ee", { pos: [7, 1.65, 0] }),
+        box(1.1, 1.1, 0.2, "#fff9ed", { pos: [DOOR_A_X, 2.75, -5] }),
+        box(0.2, 3.3, 10, "#fff9ed", { pos: [7, 1.65, 0] }),
         // 左の かべ（窓）
-        box(0.2, 0.9, 10, "#eef3ee", { pos: [-7, 0.45, 0] }),
-        box(0.2, 0.6, 10, "#eef3ee", { pos: [-7, 3.0, 0] }),
-        ...[-3.4, -1, 1.4, 3.8].map((z) => box(0.22, 1.8, 0.2, "#dde3dc", { pos: [-7, 1.8, z] })),
+        box(0.2, 0.9, 10, "#fff9ed", { pos: [-7, 0.45, 0] }),
+        box(0.2, 0.6, 10, "#fff9ed", { pos: [-7, 3.0, 0] }),
+        ...[-3.4, -1, 1.4, 3.8].map((z) => box(0.22, 1.8, 0.2, "#f0e8da", { pos: [-7, 1.8, z] })),
         // 手前の かべ（エレベーター）
-        box(14, 3.3, 0.2, "#eef3ee", { pos: [0, 1.65, 5] }),
+        box(14, 3.3, 0.2, "#fff9ed", { pos: [0, 1.65, 5] }),
         // 床の 通路
-        box(12.6, 0.01, 1.2, "#d2c4ab", { pos: [0, 0.006, 2.6] }),
-        box(1.2, 0.01, 4.0, "#d2c4ab", { pos: [DOOR_A_X, 0.006, -2.6] }),
+        box(12.6, 0.01, 1.2, "#f7daa8", { pos: [0, 0.006, 2.6] }),
+        box(1.2, 0.01, 4.0, "#f7daa8", { pos: [DOOR_A_X, 0.006, -2.6] }),
       ]),
     [],
   );
@@ -306,10 +309,10 @@ export function OfficeFloorScene() {
       <ScreenBank items={SCREENS} />
       <WalkSurface size={[14, 10]} center={[0, 0]} />
 
-      {/* 窓の 外（春の 空） */}
+      {/* 窓の 外（春の 青空） */}
       <mesh position={[-7.15, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[10, 1.8]} />
-        <meshBasicMaterial color={evening ? "#ffc08a" : "#bfe3fb"} />
+        <meshBasicMaterial color={evening ? "#ffc08a" : "#78d4ff"} />
       </mesh>
 
       {/* つくえの 島（手前の 列は 人が +z 側、おくの 列は -z 側）。向かい合う 机の 間に 布の 仕切り */}

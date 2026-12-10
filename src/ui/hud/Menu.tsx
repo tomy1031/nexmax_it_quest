@@ -3,18 +3,7 @@ import { useLocation } from "wouter";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
-import {
-  IconBag,
-  IconBook,
-  IconBulb,
-  IconChat,
-  IconClose,
-  IconExit,
-  IconGear,
-  IconMap,
-  IconMemo,
-  IconShirt,
-} from "@/ui/icons";
+import { IconBulb, IconClose, IconExit, IconGear, IconShirt } from "@/ui/icons";
 import { NMChat } from "@/ui/hud/NMChat";
 import { RouteMap } from "@/ui/hud/RouteMap";
 import { MemoList } from "@/ui/hud/MemoPanel";
@@ -64,103 +53,150 @@ export function Menu({ onClose }: { onClose: () => void }) {
         </div>
       )}
       <div
-        className={`glass-rainbow pop text-ink flex max-h-full w-full flex-col gap-4 overflow-hidden rounded-[32px] p-5 ${view === "avatar" ? "max-w-6xl" : "max-w-4xl"}`}
+        className={`glass-rainbow pop text-ink relative mt-8 flex max-h-[86vh] w-full flex-col gap-4 overflow-visible rounded-[32px] px-5 pt-11 pb-5 ${view === "avatar" ? "max-w-6xl" : "max-w-4xl"}`}
       >
-        <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-2xl font-extrabold">
-            <span className="inline-block h-3.5 w-3.5 rounded-full bg-[linear-gradient(135deg,#30c286,#39a8f0)]" />
+        {/* 上部中央：nanobanana 3 の 虹＋ふわふわ雲の かざり */}
+        <div className="pointer-events-none absolute -top-15 left-1/2 flex -translate-x-1/2 flex-col items-center">
+          <img
+            src={`${import.meta.env.BASE_URL}img/ui/menu-rainbow-arch.webp`}
+            alt=""
+            className="h-24 w-auto drop-shadow-[0_4px_10px_rgba(74,52,38,0.16)]"
+          />
+          <h2 className="text-ink relative z-10 -mt-9 rounded-full bg-[#fffdf7]/95 px-5 py-0.5 text-2xl font-extrabold shadow-xs">
             <RubyText text={t("menu.title")} />
           </h2>
-          <button
-            type="button"
-            className="btn btn-ghost px-3"
-            onClick={back}
-            data-testid="menu-close"
-          >
-            <IconClose className="h-5 w-5" />
-            <RubyText text={t("hud.close")} />
-          </button>
         </div>
+
+        {/* 右上：コーラルピンクの とじるボタン */}
+        <button
+          type="button"
+          className="btn absolute -top-4 -right-3 z-10 rounded-full border-2 border-[#bf3e52] bg-[linear-gradient(180deg,#ff808e,#e35266)] px-4 py-1.5 text-sm text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.4),0_3px_0_#9f3142]"
+          onClick={back}
+          data-testid="menu-close"
+        >
+          <IconClose className="h-4 w-4" />
+          <RubyText text={t("hud.close")} />
+        </button>
 
         <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto pr-0.5">
           {view === "list" && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               <Tile
-                icon={<IconChat className="h-8 w-8" />}
+                icon={
+                  <img
+                    src={`${import.meta.env.BASE_URL}img/ui/menu-chat.webp`}
+                    alt=""
+                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]"
+                  />
+                }
                 label={t("menu.nmchat")}
-                tone="bg-[linear-gradient(180deg,#2fa0b8,#1f6f84)] border-[#195a6b] shadow-[inset_0_2px_0_rgba(255,255,255,0.34),0_4px_0_#144654]"
+                tone="bg-[linear-gradient(180deg,#3cc0d4,#2291a8)] border-[#1b7488] shadow-[inset_0_2px_0_rgba(255,255,255,0.42),0_4px_0_#155b6b]"
                 onClick={() => setView("nmchat")}
               />
               <Tile
-                icon={<IconMap className="h-8 w-8" />}
+                icon={
+                  <img
+                    src={`${import.meta.env.BASE_URL}img/ui/menu-map.webp`}
+                    alt=""
+                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]"
+                  />
+                }
                 label={t("menu.routemap")}
-                tone="bg-[linear-gradient(180deg,#3da4f0,#1f74b8)] border-[#185d94] shadow-[inset_0_2px_0_rgba(255,255,255,0.34),0_4px_0_#124a76]"
+                tone="bg-[linear-gradient(180deg,#49b2fa,#2483d4)] border-[#1b67a8] shadow-[inset_0_2px_0_rgba(255,255,255,0.42),0_4px_0_#145186]"
                 onClick={() => setView("routemap")}
               />
               <Tile
-                icon={<IconMemo className="h-8 w-8" />}
+                icon={
+                  <img
+                    src={`${import.meta.env.BASE_URL}img/ui/menu-memo.webp`}
+                    alt=""
+                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]"
+                  />
+                }
                 label={t("menu.memo")}
-                tone="bg-[linear-gradient(180deg,#e09830,#b8721b)] border-[#915a16] shadow-[inset_0_2px_0_rgba(255,255,255,0.32),0_4px_0_#744710]"
+                tone="bg-[linear-gradient(180deg,#f2b138,#cf8317)] border-[#a6660e] shadow-[inset_0_2px_0_rgba(255,255,255,0.4),0_4px_0_#855009]"
                 onClick={() => setView("memo")}
               />
               <Tile
-                icon={<IconBag className="h-8 w-8" />}
+                icon={
+                  <img
+                    src={`${import.meta.env.BASE_URL}img/ui/menu-bag.webp`}
+                    alt=""
+                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]"
+                  />
+                }
                 label={t("menu.items")}
-                tone="bg-[linear-gradient(180deg,#35c288,#1d9262)] border-[#17724c] shadow-[inset_0_2px_0_rgba(255,255,255,0.34),0_4px_0_#11583a]"
+                tone="bg-[linear-gradient(180deg,#3cd08e,#1f9f68)] border-[#177d50] shadow-[inset_0_2px_0_rgba(255,255,255,0.42),0_4px_0_#11623e]"
                 onClick={() => setView("items")}
               />
               <Tile
-                icon={<IconBulb className="h-8 w-8" />}
+                icon={
+                  <img
+                    src={`${import.meta.env.BASE_URL}img/ui/menu-tip.webp`}
+                    alt=""
+                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]"
+                  />
+                }
                 label={t("menu.tips")}
-                tone="bg-[linear-gradient(180deg,#ee6f82,#cf4b60)] border-[#a83b4c] shadow-[inset_0_2px_0_rgba(255,255,255,0.34),0_4px_0_#852e3c]"
+                tone="bg-[linear-gradient(180deg,#ff7d8b,#df5064)] border-[#b83d4f] shadow-[inset_0_2px_0_rgba(255,255,255,0.42),0_4px_0_#922e3d]"
                 onClick={() => setView("tips")}
                 testid="menu-tips"
               />
               <Tile
-                icon={<IconBook className="h-8 w-8" />}
+                icon={
+                  <img
+                    src={`${import.meta.env.BASE_URL}img/ui/menu-words.webp`}
+                    alt=""
+                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]"
+                  />
+                }
                 label={t("menu.words")}
-                tone="bg-[linear-gradient(180deg,#b8872c,#845e1a)] border-[#634714] shadow-[inset_0_2px_0_rgba(255,255,255,0.3),0_4px_0_#4c360f]"
+                tone="bg-[linear-gradient(180deg,#e6a334,#be7714)] border-[#975c0d] shadow-[inset_0_2px_0_rgba(255,255,255,0.4),0_4px_0_#784809]"
                 onClick={() => setView("words")}
                 testid="menu-words"
               />
               <Tile
                 icon={
-                  <span className="text-3xl leading-none" aria-hidden>
-                    🍱
-                  </span>
+                  <img
+                    src={`${import.meta.env.BASE_URL}img/ui/menu-food.webp`}
+                    alt=""
+                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]"
+                  />
                 }
                 label={t("menu.foods")}
-                tone="bg-[linear-gradient(180deg,#e57b45,#bf5626)] border-[#974520] shadow-[inset_0_2px_0_rgba(255,255,255,0.32),0_4px_0_#773518]"
+                tone="bg-[linear-gradient(180deg,#f5884a,#d16025)] border-[#a64a1a] shadow-[inset_0_2px_0_rgba(255,255,255,0.4),0_4px_0_#853a13]"
                 onClick={() => setView("foods")}
                 testid="menu-foods"
               />
               <Tile
                 icon={
-                  <span className="text-3xl leading-none" aria-hidden>
-                    📜
-                  </span>
+                  <img
+                    src={`${import.meta.env.BASE_URL}img/ui/menu-cert.webp`}
+                    alt=""
+                    className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]"
+                  />
                 }
                 label={t("certShelf.title")}
-                tone="bg-[linear-gradient(180deg,#c99622,#8e670f)] border-[#6e500b] shadow-[inset_0_2px_0_rgba(255,255,255,0.3),0_4px_0_#543d09]"
+                tone="bg-[linear-gradient(180deg,#e5ac28,#ba8010)] border-[#93640a] shadow-[inset_0_2px_0_rgba(255,255,255,0.4),0_4px_0_#724d07]"
                 onClick={() => setView("certs")}
                 testid="menu-certs"
               />
               <Tile
-                icon={<IconShirt className="h-8 w-8" />}
+                icon={<IconShirt className="h-10 w-10" />}
                 label={t("menu.avatar")}
-                tone="bg-[linear-gradient(180deg,#cf6fa3,#a8487b)] border-[#873862] shadow-[inset_0_2px_0_rgba(255,255,255,0.32),0_4px_0_#6b2b4d]"
+                tone="bg-[linear-gradient(180deg,#aa84f2,#7f57d4)] border-[#6340b0] shadow-[inset_0_2px_0_rgba(255,255,255,0.4),0_4px_0_#4d308c]"
                 onClick={() => setView("avatar")}
               />
               <Tile
-                icon={<IconGear className="h-8 w-8" />}
+                icon={<IconGear className="h-10 w-10" />}
                 label={t("menu.settings")}
-                tone="bg-[linear-gradient(180deg,#7c6354,#5e483c)] border-[#4a382e] shadow-[inset_0_2px_0_rgba(255,255,255,0.24),0_4px_0_#392b23]"
+                tone="bg-[linear-gradient(180deg,#8c7060,#695143)] border-[#523e33] shadow-[inset_0_2px_0_rgba(255,255,255,0.3),0_4px_0_#3f2f26]"
                 onClick={() => setSettings(true)}
               />
               <Tile
-                icon={<IconExit className="h-8 w-8" />}
+                icon={<IconExit className="h-10 w-10" />}
                 label={t("menu.quit")}
-                tone="bg-[#4e5d6c] border-[#3b4754] shadow-[0_4px_0_#2d3640]"
+                tone="bg-[linear-gradient(180deg,#647688,#4b5a69)] border-[#3a4652] shadow-[inset_0_2px_0_rgba(255,255,255,0.28),0_4px_0_#2c353e]"
                 onClick={() => navigate("/stages")}
                 note={t("menu.quitNote")}
               />

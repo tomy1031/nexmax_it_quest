@@ -186,21 +186,25 @@ function TodoList() {
   const doneCount = todos.filter((x) => x.done).length;
   return (
     <div
-      className="glass text-ink pointer-events-auto w-[min(60vw,310px)] overflow-hidden rounded-[24px] border-[#b7dff7]"
+      className="glass text-ink pointer-events-auto relative w-[min(60vw,310px)] overflow-visible rounded-[24px] border-[3px] border-[#82ccf5]"
       data-testid="todo-list"
     >
-      <div className="mb-1.5 flex items-center justify-between gap-2 bg-[linear-gradient(90deg,#e4f4ff,#eefbf3)] px-3.5 py-2">
+      <img
+        src={`${import.meta.env.BASE_URL}img/ui/bow-pink.webp`}
+        alt=""
+        className="pointer-events-none absolute -top-3.5 -left-3.5 h-9 w-auto drop-shadow-xs"
+      />
+      <div className="mb-1.5 flex items-center justify-between gap-2 rounded-t-[20px] bg-[linear-gradient(90deg,#d2eeff,#e8f7ff)] py-2 pr-3 pl-6">
         <span className="flex items-center gap-1.5 text-sm font-extrabold">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#1f9b6c]" aria-hidden />
           <RubyText text={t("hud.todo")} />
-          <span className="text-cocoa ml-1 text-xs">
-            {doneCount}/{todos.length}
+          <span className="text-cocoa ml-0.5 text-xs">
+            ({doneCount}/{todos.length})
           </span>
         </span>
         {doneCount > 0 && (
           <button
             type="button"
-            className="rounded-full bg-[#6e5648] px-2.5 py-0.5 text-[11px] font-extrabold text-white hover:bg-[#7d6253]"
+            className="rounded-full bg-[#3a8bc4] px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-2xs hover:bg-[#2c77ad]"
             onClick={() => setSettings({ hideDoneTodos: !hide })}
             data-testid="todo-toggle"
           >

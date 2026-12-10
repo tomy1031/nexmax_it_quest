@@ -745,16 +745,16 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
           <FocusCamera tab={sub} viewMode={viewMode} />
         </Canvas>
 
-        {/* 左上: 名前・身長バッジ & カメラ切り替え */}
+        {/* 左上: 名前・身長バッジ & クリーム色のカメラ切り替え */}
         <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-col gap-1.5">
-          <div className="flex items-center gap-2 rounded-full bg-[#5c463a]/90 px-3 py-1 text-xs font-extrabold text-white shadow">
+          <div className="flex items-center gap-2 rounded-full border border-[#e6d4b3] bg-[#fffaf0]/95 px-3 py-1 text-xs font-extrabold text-[#47352b] shadow-sm">
             {nickname && <span>{nickname}</span>}
-            <span className="text-white">{avatar.height} cm</span>
+            <span className="text-[#7c5d48]">{avatar.height} cm</span>
           </div>
           <div className="pointer-events-auto flex flex-wrap gap-1">
             <button
               type="button"
-              className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs transition ${yawTarget === 0 ? "bg-[#1f9b6c]" : "bg-[#5c463a]/85 hover:bg-[#705547]"}`}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-extrabold shadow-xs transition ${yawTarget === 0 ? "border-[#147a52] bg-[#1f9b6c] text-white" : "border-[#e2cfb0] bg-[#fffaf0]/95 text-[#47352b] hover:bg-[#fff3d6]"}`}
               onClick={() => {
                 playSfx("click");
                 setYawTarget(0);
@@ -764,7 +764,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             </button>
             <button
               type="button"
-              className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs transition ${yawTarget === Math.PI ? "bg-[#1f9b6c]" : "bg-[#5c463a]/85 hover:bg-[#705547]"}`}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-extrabold shadow-xs transition ${yawTarget === Math.PI ? "border-[#147a52] bg-[#1f9b6c] text-white" : "border-[#e2cfb0] bg-[#fffaf0]/95 text-[#47352b] hover:bg-[#fff3d6]"}`}
               onClick={() => {
                 playSfx("click");
                 setYawTarget(Math.PI);
@@ -774,7 +774,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             </button>
             <button
               type="button"
-              className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs transition ${viewMode === "face" ? "bg-[#1f9b6c]" : "bg-[#5c463a]/85 hover:bg-[#705547]"}`}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-extrabold shadow-xs transition ${viewMode === "face" ? "border-[#147a52] bg-[#1f9b6c] text-white" : "border-[#e2cfb0] bg-[#fffaf0]/95 text-[#47352b] hover:bg-[#fff3d6]"}`}
               onClick={() => {
                 playSfx("click");
                 setViewMode((v) => (v === "face" ? "auto" : "face"));
@@ -784,7 +784,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             </button>
             <button
               type="button"
-              className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs transition ${viewMode === "full" ? "bg-[#1f9b6c]" : "bg-[#5c463a]/85 hover:bg-[#705547]"}`}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-extrabold shadow-xs transition ${viewMode === "full" ? "border-[#147a52] bg-[#1f9b6c] text-white" : "border-[#e2cfb0] bg-[#fffaf0]/95 text-[#47352b] hover:bg-[#fff3d6]"}`}
               onClick={() => {
                 playSfx("click");
                 setViewMode((v) => (v === "full" ? "auto" : "full"));
@@ -795,13 +795,13 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
           </div>
         </div>
 
-        {/* 右上: スタジオの 背景テーマ 4つ */}
-        <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-[#5c463a]/85 px-2.5 py-1.5 shadow">
+        {/* 右上: スタジオの 背景テーマ 5つ */}
+        <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-full border border-[#e6d4b3] bg-[#fffaf0]/92 px-2.5 py-1.5 shadow-sm">
           {(Object.keys(BACKDROPS) as BackdropId[]).map((id) => (
             <button
               key={id}
               type="button"
-              className={`h-5 w-5 rounded-full border-2 transition ${backdrop === id ? "scale-115 border-white ring-2 ring-[#f5bf3b]" : "border-white/75 opacity-90 hover:opacity-100"}`}
+              className={`h-5 w-5 rounded-full border-2 transition ${backdrop === id ? "scale-115 border-[#47352b] ring-2 ring-[#f5bf3b]" : "border-white opacity-95 hover:opacity-100"}`}
               style={{ background: BACKDROPS[id].dot }}
               onClick={() => {
                 playSfx("click");
@@ -813,17 +813,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
           ))}
         </div>
 
-        {/* 下: ポーズ確認バー */}
+        {/* 下: クリーム色の ポーズ確認バー */}
         <div className="absolute right-2 bottom-2 left-2 flex flex-col items-center gap-1">
-          <div className="rounded-full bg-[#5c463a]/80 px-2.5 py-0.5 text-[11px] font-bold text-white">
+          <div className="rounded-full border border-[#e6d4b3] bg-[#fffaf0]/90 px-3 py-0.5 text-[11px] font-bold text-[#5c463a] shadow-xs">
             <RubyText text={t("avatar.dragHint")} />
           </div>
-          <div className="flex flex-wrap justify-center gap-1 rounded-2xl bg-[#5c463a]/90 p-1.5 shadow-lg">
+          <div className="flex flex-wrap justify-center gap-1 rounded-full border-2 border-[#e6d4b3] bg-[#fffaf0]/95 p-1 shadow-md">
             {POSES.map((p) => (
               <button
                 key={p.id}
                 type="button"
-                className={`rounded-xl px-2.5 py-1 text-xs font-extrabold text-white transition ${pose === p.id ? "bg-[#1f9b6c] ring-1 ring-white" : "bg-white/15 hover:bg-white/25"}`}
+                className={`rounded-full px-2.5 py-1 text-xs font-extrabold transition ${pose === p.id ? "bg-[#1f9b6c] text-white shadow-xs" : "bg-[#f8efde] text-[#47352b] hover:bg-[#ffefc8]"}`}
                 onClick={() => {
                   playSfx("click");
                   setPose(p.id);
@@ -838,20 +838,27 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
 
       {/* 右: カテゴリ＆カスタマイズ パネル */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
-        {/* ヘッダー */}
+        {/* ヘッダー（雲＋桜のアクセント・ピンクもどる・ミントおまかせ） */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-ink text-xl leading-tight font-extrabold md:text-2xl">
-              <RubyText text={t("avatar.title")} />
-            </h2>
-            <p className="text-cocoa text-xs font-bold">
-              <RubyText text={t("avatar.subtitle")} />
-            </p>
+          <div className="flex items-center gap-2">
+            <img
+              src={`${BASE}img/ui/cloud-sakura.webp`}
+              alt=""
+              className="h-10 w-auto shrink-0 drop-shadow-xs"
+            />
+            <div>
+              <h2 className="text-ink text-xl leading-tight font-extrabold md:text-2xl">
+                <RubyText text={t("avatar.title")} />
+              </h2>
+              <p className="text-cocoa text-xs font-bold">
+                <RubyText text={t("avatar.subtitle")} />
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="btn btn-ghost px-3 py-1.5 text-sm"
+              className="btn rounded-full border-2 border-[#c2506d] bg-[linear-gradient(180deg,#f07a96,#d45877)] px-4 py-1.5 text-sm text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.35),0_3px_0_#a53f59]"
               onClick={undo}
               disabled={history.length === 0}
               data-testid="avatar-undo"
@@ -860,7 +867,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             </button>
             <button
               type="button"
-              className="btn btn-primary px-3.5 py-1.5 text-sm"
+              className="btn btn-primary rounded-full px-4 py-1.5 text-sm"
               onClick={random}
               data-testid="avatar-random"
             >
@@ -869,7 +876,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
           </div>
         </div>
 
-        {/* 第1階層: 大きな 5カテゴリ タブ */}
+        {/* 第1階層: あたたかいクリーム＆ハニーゴールドの 5カテゴリ タブ */}
         <div className="grid grid-cols-5 gap-1.5">
           {CATEGORIES.map((c) => {
             const active = cat === c.id;
@@ -877,10 +884,10 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
               <button
                 key={c.id}
                 type="button"
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 px-1 py-2 text-xs font-extrabold text-white transition md:flex-row md:gap-1.5 md:text-sm ${
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 px-1 py-2 text-xs font-extrabold transition md:flex-row md:gap-1.5 md:text-sm ${
                   active
-                    ? "border-[#146e4c] bg-[#1f9b6c] shadow-[0_3px_0_#136848]"
-                    : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"
+                    ? "border-[#b5721e] bg-[linear-gradient(180deg,#e09e40,#bc7820)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_3px_0_#925912]"
+                    : "border-[#e2cfb0] bg-[#fffaf0] text-[#47352b] shadow-[0_2px_0_#e6d4b3] hover:bg-[#fff3d6]"
                 }`}
                 onClick={() => selectCategory(c.id)}
                 data-testid={`avatar-cat-${c.id}`}
@@ -899,10 +906,10 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
               <button
                 key={tb.id}
                 type="button"
-                className={`rounded-xl border-2 px-3 py-1.5 text-sm font-extrabold text-white transition ${
+                className={`rounded-full border-2 px-3.5 py-1 text-sm font-extrabold transition ${
                   sub === tb.id
-                    ? "border-[#146e4c] bg-[#1f9b6c] shadow-xs"
-                    : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"
+                    ? "border-[#146e4c] bg-[#1f9b6c] text-white shadow-xs"
+                    : "border-[#e2cfb0] bg-[#fffaf0] text-[#47352b] hover:bg-[#fff3d6]"
                 }`}
                 onClick={() => selectSub(tb.id)}
                 data-testid={`avatar-tab-${tb.id}`}
@@ -914,29 +921,46 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
         )}
 
         {/* 選択エリア（スクロール可能） */}
-        <div className="cream-box min-h-0 flex-1 overflow-y-auto rounded-[22px] p-3.5">
-          {/* ── おすすめコーデ（プリセット） ── */}
+        <div className="cream-box pretty-scroll min-h-0 flex-1 overflow-y-auto rounded-[24px] p-3.5">
+          {/* ── おすすめコーデ（nanobanana 3 イラストつき 大きめカード） ── */}
           {sub === "presets" && (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3">
-              {presets.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className="text-ink group flex items-center gap-2.5 rounded-2xl border-2 border-[#e6d4b3] bg-white p-3 text-left font-extrabold shadow-[0_3px_0_#e2cfa9] transition hover:scale-[1.02] hover:border-[#1f9b6c] hover:bg-[#fffef8]"
-                  onClick={() => applyPreset(p)}
-                  data-testid={`avatar-preset-${p.id}`}
-                >
-                  <span
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-white shadow"
-                    style={{ background: p.accent }}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-4">
+              {presets.map((p) => {
+                const iconFile =
+                  p.id === "krama"
+                    ? "preset-krama.webp"
+                    : p.id === "engineer"
+                      ? "preset-engineer.webp"
+                      : p.id === "pastel"
+                        ? "preset-pastel.webp"
+                        : p.id === "campus"
+                          ? "preset-campus.webp"
+                          : p.id === "frog"
+                            ? "preset-frog.webp"
+                            : p.id === "panda"
+                              ? "preset-panda.webp"
+                              : p.id === "shiba"
+                                ? "preset-shiba.webp"
+                                : "preset-suit.webp";
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="text-ink group flex flex-col items-center justify-center gap-1.5 rounded-[22px] border-2 border-[#e6d4b3] bg-[#fffdf7] px-2.5 py-3 text-center font-extrabold shadow-[0_3px_0_#e2cfa9] transition hover:-translate-y-0.5 hover:border-[#f0ad32] hover:bg-[#fffbf0]"
+                    onClick={() => applyPreset(p)}
+                    data-testid={`avatar-preset-${p.id}`}
                   >
-                    <CategoryIcon id="presets" className="h-5 w-5 text-white" />
-                  </span>
-                  <span className="text-sm leading-snug">
-                    <RubyText text={t(p.label)} />
-                  </span>
-                </button>
-              ))}
+                    <img
+                      src={`${BASE}img/ui/${iconFile}`}
+                      alt=""
+                      className="h-14 w-14 object-contain drop-shadow-[0_3px_5px_rgba(74,52,38,0.16)] transition group-hover:scale-105"
+                    />
+                    <span className="text-sm leading-snug">
+                      <RubyText text={t(p.label)} />
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )}
 
@@ -1455,11 +1479,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
           </p>
         )}
 
-        {/* 決定ボタン */}
+        {/* 決定ボタン（あたたかいハニーゴールドのぷっくりボタン） */}
         <div className="flex justify-end">
           <button
             type="button"
-            className="btn btn-primary px-8 text-lg"
+            className="btn rounded-full border-2 border-[#b8670d] bg-[linear-gradient(180deg,#f5b936,#dc8214)] px-9 text-lg text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.45),0_4px_0_#9e5508,0_8px_18px_rgb(220_130_20/0.35)] hover:brightness-105"
             onClick={finish}
             data-testid="avatar-done"
           >

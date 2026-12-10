@@ -26,61 +26,86 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
   const setProfile = useGame((s) => s.setProfile);
   const nameOk = profile.name.length === 0 || isKatakanaName(profile.name);
 
+  const BASE = import.meta.env.BASE_URL;
+
   return (
     <main
-      className="bg-pastel-page h-full overflow-y-auto px-4 py-6"
+      className="bg-pastel-page h-full overflow-y-auto px-4 py-7"
       style={{
-        backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.45), rgba(234,248,255,0.82)), url(${import.meta.env.BASE_URL}img/ui/pastel-sky.webp)`,
+        backgroundImage: `url(${BASE}img/ui/bg-sky-clouds.webp)`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
       }}
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-5">
-        <header className="flex items-center justify-between gap-3">
-          <h1 className="inline-flex items-center gap-2 rounded-full border-2 border-white bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-5 py-2 text-2xl font-extrabold text-white shadow-[0_4px_0_#105187]">
-            <span aria-hidden>⚙️</span>
-            <RubyText text={t("settings.title")} />
-          </h1>
+        <div className="flex items-center justify-end">
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-ghost rounded-full px-5"
             onClick={() => (onClose ? onClose() : navigate("/"))}
             data-testid="settings-back"
           >
             <RubyText text={onClose ? t("settings.back") : t("settings.toTitle")} />
           </button>
-        </header>
+        </div>
 
-        <Section title={t("settings.profile")}>
-          <Field label={t("settings.name")} badge="required">
-            <input
-              className="input"
-              value={profile.name}
-              placeholder={t("settings.namePlaceholder")}
-              onChange={(e) => setProfile({ name: e.target.value })}
-              data-testid="settings-name"
-              autoComplete="off"
+        {/* メインカード：nanobanana 3 の青いリボンバナー＋公式ネクマックス */}
+        <section className="glass-rainbow text-ink relative mt-8 rounded-[30px] px-5 pt-12 pb-6">
+          <div className="pointer-events-none absolute -top-9 left-1/2 flex -translate-x-1/2 items-center justify-center">
+            <img
+              src={`${BASE}img/ui/ribbon-blue.webp`}
+              alt=""
+              className="h-20 w-auto max-w-[320px] drop-shadow-[0_6px_12px_rgba(25,121,200,0.28)]"
             />
-            {!nameOk && (
-              <p className="mt-1 text-sm font-extrabold text-[#c43a4b]">
-                <RubyText text={t("settings.nameError")} />
-              </p>
-            )}
-          </Field>
-          <Field label={t("settings.nickname")} badge="required" help={t("settings.nicknameHelp")}>
-            <input
-              className="input"
-              value={profile.nickname}
-              placeholder={t("settings.nicknamePlaceholder")}
-              onChange={(e) => setProfile({ nickname: e.target.value })}
-              data-testid="settings-nickname"
-              autoComplete="off"
-            />
-          </Field>
-          <SchoolField />
-          <PhotoField />
-        </Section>
+            <h1 className="absolute -mt-1.5 flex items-center gap-1.5 rounded-full bg-[#1974bc]/88 px-4 py-0.5 text-xl font-extrabold text-white shadow-xs">
+              <span aria-hidden>⚙️</span>
+              <RubyText text={t("settings.title")} />
+            </h1>
+          </div>
+          <img
+            src={`${BASE}img/nexmax/guide.webp`}
+            alt=""
+            className="bob pointer-events-none absolute -top-12 right-5 h-20 w-20 drop-shadow-[0_6px_10px_rgba(74,52,38,0.22)]"
+          />
+          <h2 className="mb-3 flex items-center gap-2 text-xl font-extrabold">
+            <span className="inline-block h-3 w-3 rounded-full bg-[#24a878]" aria-hidden />
+            <RubyText text={t("settings.profile")} />
+          </h2>
+          <div className="flex flex-col gap-4">
+            <Field label={t("settings.name")} badge="required">
+              <input
+                className="input"
+                value={profile.name}
+                placeholder={t("settings.namePlaceholder")}
+                onChange={(e) => setProfile({ name: e.target.value })}
+                data-testid="settings-name"
+                autoComplete="off"
+              />
+              {!nameOk && (
+                <p className="mt-1 text-sm font-extrabold text-[#c43a4b]">
+                  <RubyText text={t("settings.nameError")} />
+                </p>
+              )}
+            </Field>
+            <Field
+              label={t("settings.nickname")}
+              badge="required"
+              help={t("settings.nicknameHelp")}
+            >
+              <input
+                className="input"
+                value={profile.nickname}
+                placeholder={t("settings.nicknamePlaceholder")}
+                onChange={(e) => setProfile({ nickname: e.target.value })}
+                data-testid="settings-nickname"
+                autoComplete="off"
+              />
+            </Field>
+            <SchoolField />
+            <PhotoField />
+          </div>
+        </section>
 
         <LoginSection />
         <GeminiSection />

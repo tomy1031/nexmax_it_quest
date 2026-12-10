@@ -124,61 +124,73 @@ export function Certificate({
 
   return (
     <div
-      className="pop text-ink w-full max-w-3xl overflow-hidden rounded-[2.2rem] bg-[linear-gradient(135deg,#fffef8_0%,#f2fbf6_52%,#eef6ff_100%)] shadow-2xl ring-[6px] ring-[#f0c558]"
+      className="pop text-ink relative w-full max-w-3xl overflow-hidden rounded-[2.2rem] bg-[linear-gradient(180deg,#fffef9_0%,#fffaf0_58%,#f4fbf8_100%)] shadow-2xl"
       data-testid="certificate"
     >
-      <div className="h-2.5 w-full bg-[linear-gradient(90deg,#ffd466,#ff9ec4,#9cd9ff,#7ce2b0,#ffd466)]" />
-      <div className="relative flex flex-col items-center gap-4 p-6 sm:p-8">
-        <p className="relative rounded-full bg-[#fff4d4] px-4 py-0.5 text-sm font-extrabold tracking-[0.35em] text-[#9a6d10]">
+      {/* nanobanana 3 で作った 金と桜と紙ふぶきの 飾り枠 */}
+      <img
+        src={`${BASE}img/ui/cert-frame.webp`}
+        alt=""
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full object-fill"
+      />
+      <div className="relative z-20 flex flex-col items-center gap-3 px-12 pt-11 pb-12 sm:px-16 sm:pt-12 sm:pb-14">
+        <p className="rounded-full bg-[#fff3d2] px-4 py-0.5 text-xs font-extrabold tracking-[0.35em] text-[#9a6d10]">
           NEXMAX IT QUEST
         </p>
-        <h2 className="text-ink relative text-5xl font-black tracking-widest">
+        <h2 className="text-ink text-4xl font-black tracking-widest sm:text-5xl">
           <RubyText text={t("cert.title")} />
         </h2>
         <div className="flex w-full flex-col items-center gap-5 sm:flex-row">
-          <div className="grid h-32 w-32 shrink-0 place-items-center overflow-hidden rounded-3xl border-4 border-[#f0c558] bg-[linear-gradient(180deg,#e4f7ff,#eefbf3)] shadow-md">
-            {photo ? (
-              <img src={photo} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <img src={`${BASE}img/nexmax/hello.webp`} alt="" className="h-28 w-28" />
-            )}
+          <div className="flex shrink-0 flex-col items-center gap-2">
+            <div className="grid h-30 w-30 place-items-center overflow-hidden rounded-full border-4 border-[#f0c558] bg-[linear-gradient(180deg,#dff4ff,#eefbf3)] shadow-md">
+              {photo ? (
+                <img src={photo} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <img src={`${BASE}img/nexmax/hello.webp`} alt="" className="h-24 w-24" />
+              )}
+            </div>
+            <img
+              src={`${BASE}img/ui/cert-medal.webp`}
+              alt=""
+              className="h-14 w-auto drop-shadow-[0_4px_6px_rgba(160,112,18,0.28)]"
+            />
           </div>
-          <div className="flex flex-col gap-2 text-center sm:text-left">
-            <p className="text-cocoa text-lg font-bold">
+          <div className="flex flex-col gap-1.5 text-center sm:text-left">
+            <p className="text-cocoa text-base font-bold">
               <RubyText text={t("cert.company")} />
             </p>
             <p className="text-3xl font-black">{profile.name}</p>
             <p className="text-lg font-extrabold text-[#178358]">
               <RubyText text={t(cert.stage)} />
             </p>
-            <p className="text-lg leading-[2.2] font-bold">
+            <p className="text-base leading-[2.1] font-bold sm:text-lg">
               <RubyText text={t(cert.body)} />
             </p>
           </div>
         </div>
-        <div className="cream-box w-full rounded-2xl p-4">
-          <p className="mb-2 font-extrabold text-[#9a6d10]">
+        <div className="cream-box w-full rounded-2xl p-3.5">
+          <p className="mb-2 text-sm font-extrabold text-[#9a6d10]">
             <RubyText text={t("cert.words")} />
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {cert.words.map((w, idx) => (
               <div
                 key={w.word}
-                className={`rounded-xl border-2 px-3 py-2 shadow-2xs ${chipTones[idx % chipTones.length]}`}
+                className={`rounded-xl border-2 px-3 py-1.5 shadow-2xs ${chipTones[idx % chipTones.length]}`}
               >
-                <p className="text-lg font-extrabold">
+                <p className="text-base font-extrabold sm:text-lg">
                   <RubyText text={w.word} />
                 </p>
-                <p className="text-cocoa text-sm font-bold">{w.en}</p>
+                <p className="text-cocoa text-xs font-bold sm:text-sm">{w.en}</p>
               </div>
             ))}
           </div>
         </div>
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
-          <p className="text-ink/70 font-bold">
+          <p className="text-ink/75 text-sm font-bold">
             <RubyText text={t("cert.date")} /> {date}
           </p>
-          <img src={`${BASE}img/nexmax/cheer.webp`} alt="" className="bob h-20 w-20" />
+          <img src={`${BASE}img/nexmax/cheer.webp`} alt="" className="bob h-16 w-16" />
           <div className="flex gap-2">
             <button
               type="button"

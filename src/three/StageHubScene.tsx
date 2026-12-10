@@ -46,17 +46,17 @@ export function StageHubScene<Id extends string | number>({
       dpr={low ? 1 : [1, 1.5]}
       gl={{ antialias: !low }}
     >
-      {/* 全部 クリアで 夜（アバターと町が見える明るさは残す）。昼は明るいパステル空 */}
-      <color attach="background" args={[night ? "#24305e" : "#9edcff"]} />
-      <fog attach="fog" args={[night ? "#2c3a6c" : "#d8f2ff", 18, 48]} />
-      <ambientLight intensity={night ? 0.72 : 1.12} color={night ? "#cdd7ff" : "#fffcf5"} />
+      {/* 全部 クリアで 夜（アバターと町が見える明るさは残す）。昼は澄んだ青空と春の日ざし */}
+      <color attach="background" args={[night ? "#24305e" : "#5cc6ff"]} />
+      <fog attach="fog" args={[night ? "#2c3a6c" : "#bce8ff", 32, 95]} />
+      <ambientLight intensity={night ? 0.68 : 0.86} color={night ? "#cdd7ff" : "#fffcf5"} />
       <hemisphereLight
-        args={[night ? "#8fa2e0" : "#eefaff", night ? "#3a4a6a" : "#ccf0c4", 0.78]}
+        args={[night ? "#8fa2e0" : "#dff6ff", night ? "#3a4a6a" : "#9ae062", 0.74]}
       />
       <directionalLight
         position={[5, 10, 6]}
-        intensity={night ? 0.52 : 0.96}
-        color={night ? "#dfe6ff" : "#fff8ea"}
+        intensity={night ? 0.56 : 1.18}
+        color={night ? "#dfe6ff" : "#fff6e0"}
       />
 
       <HubCamera />
@@ -119,10 +119,10 @@ function HubCamera() {
   return null;
 }
 
-/** nanobanana で 作った パステル虹と ふわふわ雲の 空の 背景板（昼のみ）。 */
+/** nanobanana で 作った 青空・虹・ふわふわ雲の 背景板（昼のみ）。 */
 function RainbowSkyBackdrop() {
   const tex = useMemo(() => {
-    const t = new THREE.TextureLoader().load(`${BASE}img/ui/pastel-sky.webp`);
+    const t = new THREE.TextureLoader().load(`${BASE}img/ui/bg-sky-clouds.webp`);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }, []);
@@ -162,15 +162,15 @@ function PlazaGround() {
 
   return (
     <group>
-      {/* 明るくやさしい パステル芝生 */}
+      {/* 鮮やかな 春の 芝生 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]}>
         <circleGeometry args={[38, 48]} />
-        <meshStandardMaterial color="#b4e8ac" roughness={0.95} />
+        <meshStandardMaterial color="#96dc5c" roughness={0.92} />
       </mesh>
       {/* あたたかい石だたみ広場 */}
       <mesh position={[-1.0, -0.01, 0.5]}>
         <cylinderGeometry args={[3.4, 3.6, 0.08, 40]} />
-        <meshStandardMaterial color="#f7ebd6" roughness={0.9} />
+        <meshStandardMaterial color="#f5e3be" roughness={0.9} />
       </mesh>
       <mesh position={[-1.0, 0.006, 0.5]}>
         <cylinderGeometry args={[2.7, 2.7, 0.06, 36]} />
@@ -255,8 +255,8 @@ function PortalArch() {
 
 /** 季節の まるくてかわいい 広場の 大きい 木。 */
 const PLAZA_TREE: Record<Season, [string, string, string]> = {
-  spring: ["#ffc2dc", "#ffb2d4", "#ffdeed"],
-  summer: ["#7fcf7a", "#6cc36f", "#96dc8a"],
+  spring: ["#ff9ac4", "#ff80b5", "#ffb8d8"],
+  summer: ["#70cc64", "#5bc058", "#8ce078"],
   autumn: ["#f6c445", "#f0a93a", "#f8d572"],
   winter: ["#f4f7fb", "#e6edf5", "#ffffff"],
 };

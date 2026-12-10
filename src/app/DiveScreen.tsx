@@ -55,92 +55,45 @@ export default function DiveScreen() {
         <FloatingPetals />
       </Canvas>
 
-      {/* 1) VR ゴーグル装着フレーム（上からすっと降りて装着し、ワープ開始で画面外へ広がる） */}
-      <div className="dive-visor pointer-events-none absolute inset-0 flex items-center justify-center">
-        <svg
-          viewBox="0 0 1280 720"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-          aria-hidden
-        >
-          <defs>
-            <linearGradient id="visorShell" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fdf8eb" />
-              <stop offset="55%" stopColor="#efe4cc" />
-              <stop offset="100%" stopColor="#d8c6a5" />
-            </linearGradient>
-            <linearGradient id="visorRim" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#6be6ff" />
-              <stop offset="50%" stopColor="#8ef2b8" />
-              <stop offset="100%" stopColor="#6be6ff" />
-            </linearGradient>
-            {/* ゴーグルのレンズ窓（中央のまあるい双眼鏡シルエットを切り抜く） */}
-            <mask id="visorLensMask">
-              <rect width="1280" height="720" fill="white" />
-              <path
-                d="M175 110 H1105 C1168 110 1212 156 1212 220 V495 C1212 560 1164 606 1098 606 H760 C724 606 702 582 686 556 C672 534 656 524 640 524 C624 524 608 534 594 556 C578 582 556 606 520 606 H182 C116 606 68 560 68 495 V220 C68 156 112 110 175 110 Z"
-                fill="black"
+      {/* 1) nanobanana 3 で作った クリームパールの VR ゴーグルフレーム＋公式ネクマックス */}
+      <div
+        className={`pointer-events-none absolute inset-0 flex items-center justify-center p-4 transition-all duration-700 ease-in ${
+          phase === "arrive" ? "scale-[1.45] opacity-0" : "scale-100 opacity-100"
+        }`}
+      >
+        <div className="relative flex w-full max-w-[920px] items-center justify-center">
+          <img
+            src={`${import.meta.env.BASE_URL}img/ui/vr-visor-frame.webp`}
+            alt=""
+            className="h-auto w-full drop-shadow-[0_18px_40px_rgba(14,72,130,0.42)]"
+          />
+          {/* レンズ中央の ステータス表示＆プログレスバー */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 pb-4">
+            <div
+              className="flex items-center gap-2.5 rounded-full border-2 border-[#c4f4ff] bg-[#135c9c]/92 px-6 py-2 text-lg font-extrabold text-white shadow-[0_6px_20px_rgba(12,64,120,0.4)]"
+              data-testid="dive-status"
+            >
+              <span className="inline-block h-3 w-3 rounded-full bg-[#7ef7b8] shadow-[0_0_8px_#7ef7b8]" />
+              <RubyText text={t(statusKey)} />
+            </div>
+            <div className="h-3.5 w-64 overflow-hidden rounded-full border-2 border-white/85 bg-[#0d467c]/65 p-0.5 shadow-inner">
+              <div
+                className="h-full rounded-full bg-[linear-gradient(90deg,#52e5b2,#59d3ff,#a7f7c8)] transition-all duration-700"
+                style={{ width: phase === "visor" ? "42%" : phase === "warp" ? "82%" : "100%" }}
               />
-            </mask>
-          </defs>
-          {/* 外枠のやさしいクリームホワイト VR ヘッドセット本体 */}
-          <rect width="1280" height="720" fill="url(#visorShell)" mask="url(#visorLensMask)" />
-          {/* レンズの内側の発光ミントシアンリム */}
-          <path
-            d="M175 110 H1105 C1168 110 1212 156 1212 220 V495 C1212 560 1164 606 1098 606 H760 C724 606 702 582 686 556 C672 534 656 524 640 524 C624 524 608 534 594 556 C578 582 556 606 520 606 H182 C116 606 68 560 68 495 V220 C68 156 112 110 175 110 Z"
-            fill="none"
-            stroke="url(#visorRim)"
-            strokeWidth="11"
-          />
-          {/* 起動ランプ */}
-          <circle cx="1142" cy="64" r="10" fill="#4ce39c" />
-          <circle
-            cx="1142"
-            cy="64"
-            r="16"
-            fill="none"
-            stroke="#4ce39c"
-            strokeWidth="3"
-            opacity="0.55"
-          />
-        </svg>
-
-        {/* レンズ中央の VR リンク照準リング */}
-        <div className="absolute flex flex-col items-center justify-center">
-          <svg viewBox="0 0 220 220" className="spin-slow h-44 w-44 opacity-90" aria-hidden>
-            <circle
-              cx="110"
-              cy="110"
-              r="96"
-              fill="none"
-              stroke="#b6f6ff"
-              strokeWidth="3.5"
-              strokeDasharray="24 14 8 14"
+            </div>
+            <span className="rounded-full bg-[#135c9c]/85 px-3.5 py-0.5 text-xs font-extrabold tracking-widest text-white shadow">
+              VR LINK
+            </span>
+          </div>
+          {/* 右上の バブルに 浮かぶ 公式ネクマックス */}
+          <div className="bob absolute -top-6 right-4 grid h-24 w-24 place-items-center rounded-full border-2 border-white/85 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.72),rgba(130,225,255,0.28))] shadow-[0_8px_22px_rgba(24,116,196,0.3)] backdrop-blur-[2px]">
+            <img
+              src={`${import.meta.env.BASE_URL}img/nexmax/guide.webp`}
+              alt=""
+              className="h-18 w-18 drop-shadow"
             />
-            <circle
-              cx="110"
-              cy="110"
-              r="76"
-              fill="none"
-              stroke="#fff4a8"
-              strokeWidth="2.5"
-              strokeDasharray="44 26"
-            />
-          </svg>
-          <span className="absolute rounded-full bg-[#135c9c]/90 px-4 py-1 text-sm font-extrabold tracking-widest text-white shadow">
-            VR LINK
-          </span>
-        </div>
-      </div>
-
-      {/* 上部ステータス表示（濃い空色の地に白い文字＋白いふりがな） */}
-      <div className="pointer-events-none absolute inset-x-0 top-6 flex justify-center px-4">
-        <div
-          className="flex items-center gap-3 rounded-full border-2 border-[#c4f4ff] bg-[#135c9c]/92 px-6 py-2.5 text-lg font-extrabold text-white shadow-[0_6px_20px_rgba(12,64,120,0.35)]"
-          data-testid="dive-status"
-        >
-          <span className="inline-block h-3 w-3 rounded-full bg-[#7ef7b8] shadow-[0_0_8px_#7ef7b8]" />
-          <RubyText text={t(statusKey)} />
+          </div>
         </div>
       </div>
 
@@ -151,7 +104,7 @@ export default function DiveScreen() {
 
       <button
         type="button"
-        className="btn btn-ghost absolute right-4 bottom-4"
+        className="btn btn-ghost absolute right-4 bottom-4 rounded-full px-5"
         onClick={() => navigate("/stages")}
       >
         <RubyText text={t("dive.skip")} />

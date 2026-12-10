@@ -57,29 +57,37 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
       }}
     >
       <div
-        className="glass-rainbow pop text-ink flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[30px] p-4 sm:p-5"
+        className="glass-rainbow pop text-ink relative mt-6 flex max-h-[88vh] w-full max-w-xl flex-col gap-3 overflow-visible rounded-[30px] px-5 pt-10 pb-5"
         onClick={(e) => e.stopPropagation()}
         data-testid="word-card"
         data-word={word.id}
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-4 py-1 text-sm font-extrabold text-white shadow-xs">
+        {/* 上部中央：nanobanana 3 の 青いリボンバナー */}
+        <div className="pointer-events-none absolute -top-9 left-1/2 flex -translate-x-1/2 items-center justify-center">
+          <img
+            src={`${BASE}img/ui/ribbon-blue.webp`}
+            alt=""
+            className="h-18 w-auto max-w-[270px] drop-shadow-[0_6px_10px_rgba(25,121,200,0.28)]"
+          />
+          <span className="absolute -mt-1 text-base font-extrabold text-white drop-shadow-[0_2px_3px_rgba(14,74,128,0.55)]">
             <RubyText text={t("word.cardTitle")} />
           </span>
-          <button
-            type="button"
-            className="btn btn-ghost px-3 py-1.5"
-            onClick={() => playActions.closeWord()}
-            data-testid="word-card-close"
-          >
-            <IconClose className="h-5 w-5" />
-            <RubyText text={t("hud.close")} />
-          </button>
         </div>
-        <WordHints word={word} ok={note?.ok} />
-        <KnowButtons know={note?.know} onMark={mark} />
+        <button
+          type="button"
+          className="btn btn-ghost absolute -top-3.5 -right-2.5 rounded-full px-3.5 py-1 text-sm"
+          onClick={() => playActions.closeWord()}
+          data-testid="word-card-close"
+        >
+          <IconClose className="h-4 w-4" />
+          <RubyText text={t("hud.close")} />
+        </button>
+        <div className="pretty-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+          <WordHints word={word} ok={note?.ok} />
+          <KnowButtons know={note?.know} onMark={mark} />
+        </div>
       </div>
     </div>
   );
