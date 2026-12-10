@@ -58,7 +58,7 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
       data-testid="lock"
     >
       {words ? (
-        <div className="glass pop text-ink flex max-h-full w-full max-w-4xl flex-col gap-4 overflow-hidden rounded-[28px] p-5">
+        <div className="glass-rainbow pop text-ink flex max-h-full w-full max-w-4xl flex-col gap-4 overflow-hidden rounded-[30px] p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-extrabold">
               <RubyText text={t("lock.words")} />
@@ -78,7 +78,7 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
           </div>
         </div>
       ) : (
-        <div className="glass pop text-ink flex w-full max-w-xl flex-col items-center gap-4 rounded-[28px] p-6 text-center">
+        <div className="glass-rainbow pop text-ink flex w-full max-w-xl flex-col items-center gap-4 rounded-[30px] p-6 text-center">
           <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
           <h2 className="text-3xl font-extrabold">
             <RubyText text={t("lock.title")} />

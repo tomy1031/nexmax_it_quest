@@ -470,14 +470,14 @@ function treesGeo(spots: [number, number, number, number][], season: Season) {
 function pathLandscapeGeo(placed: readonly { pos: [number, number, number]; scale: number }[]) {
   const parts: THREE.BufferGeometry[] = [];
 
-  // 建物の 下に やさしい 緑の 丘パッドを 置く（奥ほど すこし 高くなる 段丘の 庭）
+  // 建物の 下に 鮮やかな 春の 緑の 丘パッドを 置く（奥ほど すこし 高くなる 段丘の 庭）
   for (const p of placed) {
     const [x, y, z] = p.pos;
     if (y > 0.04) {
-      parts.push(cyl(1.45 * p.scale, y, "#92d88d", { pos: [x, y / 2 - 0.02, z] }, 14));
-      parts.push(cyl(1.52 * p.scale, 0.08, "#b2eca8", { pos: [x, y - 0.01, z] }, 14));
+      parts.push(cyl(1.45 * p.scale, y, "#78cb4c", { pos: [x, y / 2 - 0.02, z] }, 14));
+      parts.push(cyl(1.52 * p.scale, 0.08, "#9de262", { pos: [x, y - 0.01, z] }, 14));
     } else {
-      parts.push(cyl(1.22 * p.scale, 0.06, "#c8f0bd", { pos: [x, 0.01, z] }, 14));
+      parts.push(cyl(1.22 * p.scale, 0.06, "#aee86f", { pos: [x, 0.01, z] }, 14));
     }
   }
 
@@ -497,19 +497,19 @@ function pathLandscapeGeo(placed: readonly { pos: [number, number, number]; scal
       const sx = a[0] + (b[0] - a[0]) * u + bend;
       const sy = a[1] + (b[1] - a[1]) * u;
       const sz = a[2] + (b[2] - a[2]) * u;
-      parts.push(cyl(0.28, 0.07, "#fff4dc", { pos: [sx, sy + 0.02, sz] }, 10));
+      parts.push(cyl(0.28, 0.07, "#fff0cc", { pos: [sx, sy + 0.02, sz] }, 10));
       if (k === Math.floor(steps / 2)) {
         // 道しるべの 明るい 黄色ドット
-        parts.push(cyl(0.11, 0.085, "#ffd966", { pos: [sx, sy + 0.03, sz] }, 8));
+        parts.push(cyl(0.11, 0.085, "#ffd452", { pos: [sx, sy + 0.03, sz] }, 8));
       }
     }
   }
 
-  // 背景に 広がる ふわふわの パステル丘（遠くの 景色に 立体感を 出す）
+  // 背景に 広がる 鮮やかな 春の 丘（遠くの 景色に 立体感を 出す）
   const hills: [number, number, number, number, string][] = [
-    [-8.5, -9.5, 4.2, 1.35, "#a4e49c"],
-    [-3.6, -12.6, 5.4, 1.8, "#98dd95"],
-    [1.8, -11.8, 4.4, 1.45, "#aee8a4"],
+    [-8.5, -9.5, 4.2, 1.35, "#88d856"],
+    [-3.6, -12.6, 5.4, 1.8, "#7bcc4e"],
+    [1.8, -11.8, 4.4, 1.45, "#98e060"],
   ];
   for (const [hx, hz, hr, hh, col] of hills) {
     const dome = paint(new THREE.SphereGeometry(hr, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), col);

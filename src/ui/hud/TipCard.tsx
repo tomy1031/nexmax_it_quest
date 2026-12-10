@@ -34,20 +34,26 @@ export function TipView({
   const [imgOk, setImgOk] = useState(true);
   return (
     <div
-      className="glass-light pop text-ink flex w-full max-w-2xl flex-col gap-4 rounded-[28px] p-6"
+      className="glass-rainbow pop text-ink relative mt-6 flex w-full max-w-2xl flex-col gap-4 overflow-visible rounded-[30px] px-6 pt-10 pb-6"
       data-testid={testid}
     >
-      <div className="flex items-center gap-2.5">
-        <span className="flex items-center gap-1 rounded-full bg-[#c47a14] px-3 py-1 text-sm font-extrabold text-white shadow-xs">
-          <IconBulb className="h-4 w-4" />
+      {/* 上部中央：nanobanana 3 の 電球＋桜つき オレンジリボン */}
+      <div className="pointer-events-none absolute -top-9 left-1/2 flex -translate-x-1/2 items-center justify-center">
+        <img
+          src={`${BASE}img/ui/ribbon-amber.webp`}
+          alt=""
+          className="h-20 w-auto max-w-[300px] drop-shadow-[0_6px_12px_rgba(180,104,24,0.28)]"
+        />
+        <span className="text-ink absolute -mt-1 flex items-center gap-1 text-base font-extrabold">
+          <IconBulb className="h-4 w-4 text-[#b8650a]" />
           <RubyText text={label} />
         </span>
-        <h3 className="text-2xl font-extrabold">
-          <RubyText text={tip.title} />
-        </h3>
       </div>
+      <h3 className="text-center text-2xl font-extrabold">
+        <RubyText text={tip.title} />
+      </h3>
       <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <div className="relative grid h-48 w-full shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-[#e6d4b3] bg-[linear-gradient(180deg,#e5f7ec,#fffbf0)] sm:w-64">
+        <div className="relative grid h-48 w-full shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-[#d4e8f7] bg-[linear-gradient(180deg,#e4f5ff,#fffbf0)] sm:w-64">
           {imgOk ? (
             <img
               src={`${BASE}${tip.image.slice(1)}`}

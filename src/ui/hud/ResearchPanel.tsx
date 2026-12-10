@@ -47,7 +47,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
 
   return (
     <div
-      className="glass-light pop text-ink grid max-h-full w-full max-w-5xl gap-3 overflow-y-auto rounded-[28px] p-3 sm:p-4 lg:grid-cols-[1.4fr_1fr]"
+      className="glass-rainbow pop text-ink grid max-h-full w-full max-w-5xl gap-3 overflow-y-auto rounded-[30px] p-3 sm:p-4 lg:grid-cols-[1.4fr_1fr]"
       data-testid="research"
       data-step={step}
     >

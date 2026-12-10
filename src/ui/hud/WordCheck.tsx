@@ -44,7 +44,7 @@ function CheckCard({ ids }: { ids: string[] }) {
     const allOk = okCount === total;
     return (
       <div
-        className="glass pop text-ink flex w-full max-w-xl flex-col items-center gap-4 rounded-[28px] p-6 text-center"
+        className="glass-rainbow pop text-ink flex w-full max-w-xl flex-col items-center gap-4 rounded-[30px] p-6 text-center"
         data-testid="word-check-result"
       >
         <h3 className="text-xl font-extrabold">
@@ -94,16 +94,32 @@ function CheckCard({ ids }: { ids: string[] }) {
 
   return (
     <div
-      className="glass pop text-ink flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[28px] px-6 py-5"
+      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[30px] px-6 py-5"
       data-testid="word-check"
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white shadow-xs">
-          <RubyText text={t("check.title")} />
-        </span>
-        <span className="text-cocoa text-sm font-extrabold" data-testid="word-check-count">
-          {t("check.count", { n: index + 1, total })}
-        </span>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-full bg-[linear-gradient(180deg,#30c286,#1c9565)] px-3.5 py-1 text-sm font-extrabold text-white shadow-xs">
+            <RubyText text={t("check.title")} />
+          </span>
+          <span
+            className="text-ink rounded-full bg-[#f4e8d2] px-3 py-0.5 text-sm font-extrabold"
+            data-testid="word-check-count"
+          >
+            {t("check.count", { n: index + 1, total })}
+          </span>
+        </div>
+        <div
+          className="h-2.5 w-full overflow-hidden rounded-full border border-[#e3d1b2] bg-[#f7efe0]"
+          aria-hidden
+        >
+          <div
+            className="h-full rounded-full bg-[linear-gradient(90deg,#36c78d,#39a8f0,#c88cf5)] transition-all duration-300"
+            style={{
+              width: `${Math.round(((index + (answered ? 1 : 0)) / Math.max(1, total)) * 100)}%`,
+            }}
+          />
+        </div>
       </div>
       <p className="text-center text-lg font-extrabold">
         <RubyText text={t("check.ask")} />

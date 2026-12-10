@@ -196,7 +196,7 @@ export function MeetingRoomScene() {
   return (
     <>
       <Lights preset="underground" />
-      <color attach="background" args={["#e6f1f5"]} />
+      <color attach="background" args={["#dcf2ff"]} />
       <mesh geometry={geo} material={FLAT} />
       <mesh geometry={extras} material={FLAT} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />

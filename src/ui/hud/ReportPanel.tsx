@@ -116,10 +116,10 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
 
   return (
     <div
-      className="text-ink flex h-[min(72vh,560px)] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl"
+      className="glass-rainbow pop text-ink flex h-[min(72vh,560px)] w-full max-w-2xl flex-col overflow-hidden rounded-[30px]"
       data-testid="report"
     >
-      <header className="flex items-center gap-3 bg-[#235d6e] px-4 py-3 text-white">
+      <header className="flex items-center gap-3 bg-gradient-to-r from-[#22859c] via-[#1f758e] to-[#235d6e] px-4 py-3 text-white shadow-sm">
         <Avatar who="hendy" />
         <span className="text-lg font-extrabold">
           <RubyText text={t("speaker.hendy")} />

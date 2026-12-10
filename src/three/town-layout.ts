@@ -170,7 +170,7 @@ export function layoutAreaPath(n: number): PathPlacement[] {
 
 /** 季節の 木の 色（src/lib/season.ts）: 春 桜・夏 緑・秋 イチョウ・冬 はだかの 木に 雪。 */
 export const SEASON_TREE: Record<Season, { crown: string | null; snow?: boolean }> = {
-  spring: { crown: "#f9b4cf" },
+  spring: { crown: "#ffc6df" },
   summer: { crown: "#5ec972" },
   autumn: { crown: "#f5bc38" },
   winter: { crown: null, snow: true },

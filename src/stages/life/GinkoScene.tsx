@@ -311,7 +311,7 @@ export function GinkoScene() {
       <ambientLight intensity={0.42} color="#fffaf0" />
       <pointLight position={[-3, 2.8, -1]} intensity={4.5} distance={11} color="#fff6e8" />
       <pointLight position={[3, 2.8, 1.5]} intensity={4} distance={11} color="#ffffff" />
-      <color attach="background" args={["#bfe3f6"]} />
+      <color attach="background" args={["#b8e8ff"]} />
       <mesh geometry={room} material={FLAT} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <mesh geometry={atmGlass} material={glassMat} raycast={() => null} />

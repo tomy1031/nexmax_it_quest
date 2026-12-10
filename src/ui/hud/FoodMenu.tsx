@@ -219,7 +219,7 @@ export function FoodMenuPanel({
 
   return (
     <div
-      className="glass-light pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
+      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[30px] p-4 sm:p-5"
       data-testid="food-menu"
     >
       {open ? (
@@ -356,7 +356,7 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
   };
   return (
     <div
-      className="glass-light pop text-ink flex max-h-full w-full max-w-2xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
+      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-2xl flex-col gap-3 overflow-y-auto rounded-[30px] p-4 sm:p-5"
       data-testid="food-serve"
       data-food={food.id}
       data-step={step}
@@ -504,7 +504,7 @@ export function FoodBook() {
           <RubyText text={t(count.got === 0 ? "food.bookEmpty" : "food.bookLead")} />
         </p>
         <span
-          className="rounded-full bg-[#8f6626] px-3 py-1 text-base font-extrabold text-white"
+          className="rounded-full bg-gradient-to-b from-[#d9912e] to-[#a96b18] px-3.5 py-1 text-base font-extrabold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_2px_0_#7d4e10]"
           data-testid="food-book-count"
         >
           {count.got} / {count.total}
@@ -517,7 +517,7 @@ export function FoodBook() {
             <button
               key={food.id}
               type="button"
-              className="cream-box flex flex-col items-center gap-1 rounded-2xl p-2.5 text-center disabled:opacity-80"
+              className="cream-box flex flex-col items-center gap-1 rounded-2xl p-2.5 text-center transition hover:-translate-y-0.5 hover:border-[#85d4b0] disabled:opacity-80 disabled:hover:translate-y-0"
               onClick={() => setOpenId(food.id)}
               disabled={!got}
               data-testid={`food-book-${food.id}`}

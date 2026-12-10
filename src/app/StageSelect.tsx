@@ -270,7 +270,7 @@ export function StageSelect() {
           id: 1,
           order: 1,
           kind: "flat",
-          label: `${t("select.stage")} 1`,
+          label: t("select.tabStage1"),
           icon: "🚉",
           roof: "#e0745f",
           wall: "#fff4df",
@@ -333,7 +333,7 @@ export function StageSelect() {
           id: 2,
           order: 5,
           kind: "tall",
-          label: `${t("select.stage")} 2`,
+          label: t("select.tabStage2"),
           icon: "🏢",
           roof: "#4e8bc9",
           wall: "#e8f3fd",
@@ -415,7 +415,7 @@ export function StageSelect() {
           id: 3,
           order: 11,
           kind: "shop",
-          label: `${t("select.stage")} 3`,
+          label: t("select.tabStage3"),
           icon: "🍵",
           roof: "#479e6c",
           wall: "#eaf8e5",
@@ -843,7 +843,7 @@ export function StageSelect() {
                   <div className="relative flex items-center justify-between overflow-hidden bg-[linear-gradient(135deg,#ffd9e9_0%,#d4f1ff_54%,#d6f5e3_100%)] px-5 py-3.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full bg-[#5c463a] px-3.5 py-1 text-sm font-extrabold text-white shadow">
-                        <RubyText text={t("select.stage")} /> 1
+                        <RubyText text={t("cert.stage")} />
                       </span>
                       {cleared && (
                         <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white shadow">
@@ -972,6 +972,7 @@ export function StageSelect() {
               {tab === 2 && (
                 <StageTicketCard
                   stageNo={2}
+                  badgeKey="s2t.certStage"
                   stageId="stage2"
                   stage={stage2}
                   stops={STAGE2_TESTER_STOPS}
@@ -1339,6 +1340,7 @@ export function StageSelect() {
               {tab === 3 && (
                 <StageTicketCard
                   stageNo={3}
+                  badgeKey="s2.certStage"
                   stageId="stage3"
                   stage={stage3}
                   stops={STAGE3_STOPS}

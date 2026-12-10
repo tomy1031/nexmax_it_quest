@@ -14,51 +14,117 @@ export function WordPreview() {
   const ids = usePlay((s) => s.wordPreview);
   if (!ids) return null;
   const words = ids.map((id) => wordById(id)).filter((w) => w !== undefined);
+  const cardStyles = [
+    {
+      shell:
+        "border-[#b5dffc] bg-[linear-gradient(180deg,#ffffff_0%,#eef8ff_100%)] shadow-[0_5px_0_#a5d2f2,0_10px_20px_rgba(48,136,204,0.14)]",
+      band: "bg-[linear-gradient(90deg,#7ad0ff,#58b6f7)]",
+      frame: "border-[#cde8fc]",
+    },
+    {
+      shell:
+        "border-[#f6d98c] bg-[linear-gradient(180deg,#ffffff_0%,#fff9e6_100%)] shadow-[0_5px_0_#e5c16c,0_10px_20px_rgba(206,154,32,0.14)]",
+      band: "bg-[linear-gradient(90deg,#ffe06e,#f5be3e)]",
+      frame: "border-[#f6e3ae]",
+    },
+    {
+      shell:
+        "border-[#f8c2d6] bg-[linear-gradient(180deg,#ffffff_0%,#fff2f7_100%)] shadow-[0_5px_0_#e8a8c0,0_10px_20px_rgba(214,96,136,0.14)]",
+      band: "bg-[linear-gradient(90deg,#ffacc7,#f47fa6)]",
+      frame: "border-[#f9d4e2]",
+    },
+    {
+      shell:
+        "border-[#ade8c9] bg-[linear-gradient(180deg,#ffffff_0%,#eefcf4_100%)] shadow-[0_5px_0_#92d6b3,0_10px_20px_rgba(44,168,108,0.14)]",
+      band: "bg-[linear-gradient(90deg,#79e6ae,#48c98a)]",
+      frame: "border-[#c3eed7]",
+    },
+    {
+      shell:
+        "border-[#d8c0fa] bg-[linear-gradient(180deg,#ffffff_0%,#f7f1ff_100%)] shadow-[0_5px_0_#bfa4e8,0_10px_20px_rgba(132,88,204,0.14)]",
+      band: "bg-[linear-gradient(90deg,#cfaeff,#a782f2)]",
+      frame: "border-[#e3d3fb]",
+    },
+  ];
+
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-4">
+    <div
+      className="pointer-events-auto absolute inset-0 grid place-items-center p-4"
+      style={{
+        backgroundColor: "rgba(230, 246, 255, 0.78)",
+        backgroundImage: "radial-gradient(rgba(255,255,255,0.65) 2px, transparent 2px)",
+        backgroundSize: "24px 24px",
+      }}
+    >
       <div
-        className="glass pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-5 overflow-y-auto rounded-[28px] p-6"
+        className="glass-rainbow pop text-ink relative mt-8 flex max-h-[88vh] w-full max-w-3xl flex-col gap-5 overflow-visible rounded-[34px] px-6 pt-12 pb-6"
         data-testid="word-preview"
       >
-        <div className="flex items-center gap-3">
-          <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-20 w-20 shrink-0" />
-          <div className="flex flex-col gap-1">
-            <h3 className="text-2xl font-extrabold">
-              <RubyText text={t("preview.title")} />
-            </h3>
-            <p className="text-lg leading-loose font-bold">
+        {/* 上部中央：nanobanana 3 の 虹＋ふわふわ雲アーチ＋タイトル */}
+        <div className="pointer-events-none absolute -top-15 left-1/2 flex -translate-x-1/2 flex-col items-center">
+          <img
+            src={`${BASE}img/ui/menu-rainbow-arch.webp`}
+            alt=""
+            className="h-24 w-auto drop-shadow-[0_4px_10px_rgba(74,52,38,0.16)]"
+          />
+          <h3 className="text-ink relative z-10 -mt-9 rounded-full bg-[#fffdf8]/95 px-6 py-0.5 text-xl font-black whitespace-nowrap shadow-xs sm:text-2xl">
+            <RubyText text={t("preview.title")} />
+          </h3>
+        </div>
+
+        <div className="pretty-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
+          {/* 公式ネクマックスの 案内吹き出し */}
+          <div className="mx-auto flex items-center gap-3 rounded-full border-2 border-[#cce8fa] bg-[linear-gradient(90deg,#f0faff,#fffcf2)] px-4 py-2 shadow-2xs">
+            <img
+              src={`${BASE}img/nexmax/guide.webp`}
+              alt=""
+              className="bob h-14 w-14 shrink-0 drop-shadow-[0_4px_8px_rgba(32,110,170,0.2)]"
+            />
+            <p className="text-ink pr-2 text-base leading-relaxed font-extrabold sm:text-lg">
               <RubyText text={t("preview.lead")} />
             </p>
           </div>
-        </div>
-        <div className="flex flex-wrap justify-center gap-3">
-          {words.map((w) => (
+
+          {/* ぷっくり絵本風 ことばカード（3〜5枚） */}
+          <div className="flex flex-wrap justify-center gap-4 py-1">
+            {words.map((w, idx) => {
+              const st = cardStyles[idx % cardStyles.length]!;
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  className={`group relative flex w-44 flex-col items-center gap-2.5 overflow-hidden rounded-[26px] border-[2.5px] px-3.5 pt-4 pb-3.5 transition duration-150 hover:-translate-y-1 active:translate-y-0.5 ${st.shell}`}
+                  onClick={() => playActions.openWord(w.id)}
+                  data-testid={`word-preview-card-${w.id}`}
+                >
+                  <span aria-hidden className={`absolute inset-x-0 top-0 h-2.5 ${st.band}`} />
+                  <div
+                    className={`mt-1 grid h-32 w-32 place-items-center overflow-hidden rounded-[20px] border-2 bg-white shadow-inner transition group-hover:scale-[1.03] ${st.frame}`}
+                  >
+                    <WordPicture word={w} size="md" />
+                  </div>
+                  <span className="text-ink text-center text-2xl leading-[1.85] font-black">
+                    <RubyText text={w.word} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="text-cocoa text-center text-sm font-extrabold sm:text-base">
+            <RubyText text={t("preview.tap")} />
+          </p>
+
+          <div className="flex justify-center pt-1 pb-1">
             <button
-              key={w.id}
               type="button"
-              className="cream-box flex w-40 flex-col items-center gap-2 rounded-3xl px-3 py-4 transition hover:-translate-y-0.5 hover:shadow-md"
-              onClick={() => playActions.openWord(w.id)}
-              data-testid={`word-preview-card-${w.id}`}
+              className="btn btn-primary min-w-52 rounded-full py-3 text-xl"
+              onClick={() => playActions.closeWords()}
+              data-testid="word-preview-go"
             >
-              <WordPicture word={w} size="md" />
-              <span className="text-center text-3xl leading-loose font-extrabold">
-                <RubyText text={w.word} />
-              </span>
+              <RubyText text={t("preview.go")} />
             </button>
-          ))}
-        </div>
-        <p className="text-cocoa text-center text-base font-bold">
-          <RubyText text={t("preview.tap")} />
-        </p>
-        <div className="flex justify-center">
-          <button
-            type="button"
-            className="btn btn-primary min-w-48 py-3 text-xl"
-            onClick={() => playActions.closeWords()}
-            data-testid="word-preview-go"
-          >
-            <RubyText text={t("preview.go")} />
-          </button>
+          </div>
         </div>
       </div>
     </div>
