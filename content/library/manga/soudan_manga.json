@@ -1,0 +1,2124 @@
+{
+  "kind": "manga",
+  "id": "soudan_manga",
+  "format": "story",
+  "title": "まんが：一人で 悩まない！　チームで 作る アプリ",
+  "description": "新しい プロジェクトで、料理の 注文アプリを 作る ソカさん。エラー・ライブラリ・設計書・デザイン・Git・テスト——こまった とき、いつ、どう 相談すれば いいでしょうか。まんがと クイズで 学びます。",
+  "speechInImage": true,
+  "characters": [
+    {
+      "id": "soka",
+      "name": "ソカ",
+      "role": "新人エンジニア"
+    },
+    {
+      "id": "hendy",
+      "name": "ヘンディ",
+      "role": "PM（プロジェクトマネージャー）"
+    },
+    {
+      "id": "okuda",
+      "name": "奥田",
+      "role": "PG（プログラマー）"
+    },
+    {
+      "id": "shirai",
+      "name": "白井",
+      "role": "デザイナー"
+    },
+    {
+      "id": "nexmax",
+      "name": "ネクマックス",
+      "role": "学習を サポートする ロボット"
+    },
+    {
+      "id": "shinjin",
+      "name": "新人",
+      "role": "あとから 入った エンジニア"
+    },
+    {
+      "id": "gamen",
+      "name": "画面の 字",
+      "role": "パソコン・ノート・ホワイトボード"
+    }
+  ],
+  "furigana": [
+    ["プロジェクト", "ぷろじぇくと"],
+    ["チーム", "ちーむ"],
+    ["アプリ", "あぷり"],
+    ["料理", "りょうり"],
+    ["注文", "ちゅうもん"],
+    ["商品一覧", "しょうひんいちらん"],
+    ["商品", "しょうひん"],
+    ["一覧", "いちらん"],
+    ["画面", "がめん"],
+    ["機能", "きのう"],
+    ["お願い", "おねがい"],
+    ["仕事", "しごと"],
+    ["報連相", "ほうれんそう"],
+    ["相談", "そうだん"],
+    ["一緒に", "いっしょに"],
+    ["エラー", "えらー"],
+    ["説明", "せつめい"],
+    ["インターネット", "いんたーねっと"],
+    ["調べる", "しらべる"],
+    ["悩む", "なやむ"],
+    ["遅れ", "おくれ"],
+    ["全体", "ぜんたい"],
+    ["設定", "せってい"],
+    ["自分", "じぶん"],
+    ["テスト環境", "てすとかんきょう"],
+    ["環境", "かんきょう"],
+    ["確認", "かくにん"],
+    ["ログ", "ろぐ"],
+    ["原因", "げんいん"],
+    ["変数", "へんすう"],
+    ["問題", "もんだい"],
+    ["具体的", "ぐたいてき"],
+    ["伝える", "つたえる"],
+    ["相手", "あいて"],
+    ["ライブラリ", "らいぶらり"],
+    ["使い方", "つかいかた"],
+    ["簡単", "かんたん"],
+    ["開発", "かいはつ"],
+    ["考える", "かんがえる"],
+    ["考え", "かんがえ"],
+    ["意見", "いけん"],
+    ["理由", "りゆう"],
+    ["今回", "こんかい"],
+    ["大切", "たいせつ"],
+    ["アイデア", "あいであ"],
+    ["計算", "けいさん"],
+    ["料金", "りょうきん"],
+    ["設計書", "せっけいしょ"],
+    ["仕様", "しよう"],
+    ["回答", "かいとう"],
+    ["表示", "ひょうじ"],
+    ["処理", "しょり"],
+    ["方法", "ほうほう"],
+    ["コード", "こーど"],
+    ["データ", "でーた"],
+    ["取得", "しゅとく"],
+    ["改善", "かいぜん"],
+    ["書き方", "かきかた"],
+    ["プログラム", "ぷろぐらむ"],
+    ["スマホ", "すまほ"],
+    ["デザイン", "でざいん"],
+    ["画像", "がぞう"],
+    ["値段", "ねだん"],
+    ["本当", "ほんとう"],
+    ["マージ", "まーじ"],
+    ["コンフリクト", "こんふりくと"],
+    ["変更", "へんこう"],
+    ["担当", "たんとう"],
+    ["影響", "えいきょう"],
+    ["作業", "さぎょう"],
+    ["場合", "ばあい"],
+    ["テスト", "てすと"],
+    ["必要", "ひつよう"],
+    ["在庫", "ざいこ"],
+    ["決済", "けっさい"],
+    ["失敗", "しっぱい"],
+    ["追加", "ついか"],
+    ["バグ", "ばぐ"],
+    ["完成", "かんせい"],
+    ["解決", "かいけつ"],
+    ["エンジニア", "えんじにあ"],
+    ["答え", "こたえ"],
+    ["クイズ", "くいず"],
+    ["解説", "かいせつ"],
+    ["勝手に", "かってに"],
+    ["四捨五入", "ししゃごにゅう"],
+    ["切り捨て", "きりすて"],
+    ["割引", "わりびき"],
+    ["小数点", "しょうすうてん"],
+    ["自信", "じしん"],
+    ["構いません", "かまいません"],
+    ["両方", "りょうほう"],
+    ["案", "あん"],
+    ["例", "れい"],
+    ["中", "なか"],
+    ["登録", "とうろく"],
+    ["作って", "つくって"],
+    ["見える", "みえる"],
+    ["予約", "よやく"],
+    ["先", "さき"],
+    ["字", "じ"],
+    ["絵", "え"],
+    ["奥田", "おくだ"],
+    ["一緒", "いっしょ"],
+    ["調", "しら"],
+    ["保存", "ほぞん"],
+    ["予定", "よてい"],
+    ["時間", "じかん"],
+    ["報告", "ほうこく"],
+    ["完了", "かんりょう"],
+    ["通知", "つうち"],
+    ["確かめる", "たしかめる"],
+    ["見て", "みて"],
+    ["送る", "おくる"],
+    ["一度", "いちど"],
+    ["内容", "ないよう"],
+    ["前", "まえ"],
+    ["順番", "じゅんばん"],
+    ["起きて", "おきて"],
+    ["頭", "あたま"],
+    ["今日中", "きょうじゅう"],
+    ["進める", "すすめる"],
+    ["教えて", "おしえて"],
+    ["別々", "べつべつ"],
+    ["合わない", "あわない"],
+    ["動かして", "うごかして"],
+    ["更新作業", "こうしんさぎょう"],
+    ["実際", "じっさい"],
+    ["手", "て"],
+    ["品物", "しなもの"],
+    ["抹茶", "まっちゃ"],
+    ["店", "みせ"],
+    ["今", "いま"],
+    ["数", "かず"],
+    ["切", "き"],
+    ["日", "ひ"],
+    ["考", "かんが"],
+    ["出し", "だし"],
+    ["勝手", "かって"],
+    ["人", "ひと"],
+    ["聞", "き"],
+    ["決", "き"],
+    ["捨", "す"],
+    ["作", "つく"],
+    ["小数点以下", "しょうすうてんいか"],
+    ["正", "ただ"],
+    ["残", "のこ"],
+    ["構", "かま"],
+    ["二人", "ふたり"],
+    ["初", "はじ"],
+    ["今日", "きょう"],
+    ["新人", "しんじん"],
+    ["新", "あたら"],
+    ["注文機能", "ちゅうもんきのう"],
+    ["商品一覧画面", "しょうひんいちらんがめん"],
+    ["商品名", "しょうひんめい"],
+    ["願", "ねが"],
+    ["一人", "ひとり"],
+    ["全部", "ぜんぶ"],
+    ["難", "むずか"],
+    ["学習", "がくしゅう"],
+    ["学", "まな"],
+    ["第", "だい"],
+    ["最終話", "さいしゅうわ"],
+    ["話", "わ"],
+    ["出", "で"],
+    ["分から", "ふんから"],
+    ["分後", "ぷんご"],
+    ["分", "ぷん"],
+    ["十分", "じゅうぶん"],
+    ["白井", "しらい"],
+    ["忙", "いそが"],
+    ["月曜日", "げつようび"],
+    ["火曜日", "かようび"],
+    ["水曜日", "すいようび"],
+    ["木曜日", "もくようび"],
+    ["金曜日", "きんようび"],
+    ["午前", "ごぜん"],
+    ["午後", "ごご"],
+    ["環境構築", "かんきょうこうちく"],
+    ["環境変数", "かんきょうへんすう"],
+    ["三日間", "みっかかん"],
+    ["何でも", "なんでも"],
+    ["何", "なに"],
+    ["変", "か"],
+    ["動", "うご"],
+    ["遅す", "おそす"],
+    ["早", "はや"],
+    ["長", "なが"],
+    ["悩", "なや"],
+    ["伝", "つた"],
+    ["直", "なお"],
+    ["一番", "いちばん"],
+    ["教", "おし"],
+    ["悪", "わる"],
+    ["良", "よ"],
+    ["使", "つか"],
+    ["私", "わたし"],
+    ["思", "おも"],
+    ["選", "えら"],
+    ["持", "も"],
+    ["技術", "ぎじゅつ"],
+    ["迷", "まよ"],
+    ["書", "か"],
+    ["次", "つぎ"],
+    ["料金計算", "りょうきんけいさん"],
+    ["好", "す"],
+    ["小", "ちい"],
+    ["金", "かね"],
+    ["客様", "きゃくさま"],
+    ["来", "き"],
+    ["秒", "びょう"],
+    ["処理時間", "しょりじかん"],
+    ["処理速度", "しょりそくど"],
+    ["速", "はや"],
+    ["消え", "きえ"],
+    ["消", "け"],
+    ["最初", "さいしょ"],
+    ["件", "けん"],
+    ["改善前", "かいぜんまえ"],
+    ["改善後", "かいぜんご"],
+    ["列", "れつ"],
+    ["並", "なら"],
+    ["見", "み"],
+    ["左", "ひだり"],
+    ["右", "みぎ"],
+    ["他", "ほか"],
+    ["起", "お"],
+    ["担当者", "たんとうしゃ"],
+    ["進", "すす"],
+    ["待", "ま"],
+    ["個", "こ"],
+    ["終", "お"],
+    ["疲", "つか"],
+    ["正解", "せいかい"],
+    ["答", "こた"],
+    ["多", "おお"],
+    ["入", "はい"],
+    ["方", "かた"],
+    ["大", "おお"],
+    ["食", "た"],
+    ["一", "ひと"],
+    ["売る", "うる"],
+    ["表", "ひょう"],
+    ["連絡", "れんらく"],
+    ["言い方", "いいかた"],
+    ["困", "こま"],
+    ["世界中", "せかいじゅう"],
+    ["本", "ほん"],
+    ["用意", "ようい"],
+    ["場所", "ばしょ"],
+    ["順", "じゅん"],
+    ["記録", "きろく"],
+    ["文字", "もじ"],
+    ["名前", "なまえ"],
+    ["箱", "はこ"],
+    ["言", "い"],
+    ["様子", "ようす"],
+    ["道具", "どうぐ"],
+    ["回", "かい"],
+    ["書類", "しょるい"],
+    ["返", "かえ"],
+    ["中身", "なかみ"],
+    ["見た目", "みため"],
+    ["写真", "しゃしん"],
+    ["合", "あ"],
+    ["意味", "いみ"],
+    ["要", "い"],
+    ["売り買い", "うりかい"],
+    ["足す", "たす"]
+  ],
+  "vocab": [
+    {
+      "term": "プロジェクト",
+      "reading": "ぷろじぇくと",
+      "meaning": "おわりの ある、1つの 大きな 仕事です。",
+      "en": "Project"
+    },
+    {
+      "term": "チーム",
+      "reading": "ちーむ",
+      "meaning": "おなじ しごとを いっしょに する 人たち",
+      "en": "team"
+    },
+    {
+      "term": "アプリ",
+      "reading": "あぷり",
+      "meaning": "スマホや パソコンの 中で うごく もの。ちずや ゲームなど",
+      "en": "app"
+    },
+    {
+      "term": "料理",
+      "reading": "りょうり",
+      "meaning": "食べものや、食べものを 作る ことです。",
+      "en": "Dish / Cooking"
+    },
+    {
+      "term": "注文",
+      "reading": "ちゅうもん",
+      "meaning": "ほしい ものを たのむ ことです。",
+      "en": "Order"
+    },
+    {
+      "term": "商品一覧",
+      "reading": "しょうひんいちらん",
+      "meaning": "お店の 商品を 並べて 見せる 画面です。",
+      "en": "Product list"
+    },
+    {
+      "term": "商品",
+      "reading": "しょうひん",
+      "meaning": "お店で 売る ものです。",
+      "en": "Product"
+    },
+    {
+      "term": "一覧",
+      "reading": "いちらん",
+      "meaning": "ぜんぶを 1つの 表に ならべた ものです。",
+      "en": "List"
+    },
+    {
+      "term": "画面",
+      "reading": "がめん",
+      "meaning": "パソコンや スマホの、字や 絵が 見える ところです。",
+      "en": "Screen / Display"
+    },
+    {
+      "term": "機能",
+      "reading": "きのう",
+      "meaning": "システムで できる ことです。",
+      "en": "Function / Feature"
+    },
+    {
+      "term": "お願い",
+      "reading": "おねがい",
+      "meaning": "あいてに して ほしい ことを たのむ ことです。",
+      "en": "Request"
+    },
+    {
+      "term": "仕事",
+      "reading": "しごと",
+      "meaning": "work / job"
+    },
+    {
+      "term": "報連相",
+      "reading": "ほうれんそう",
+      "meaning": "報告・連絡・相談の 3つを まとめた 言い方です。",
+      "en": "Report, contact and consult"
+    },
+    {
+      "term": "相談",
+      "reading": "そうだん",
+      "meaning": "困った ときに、人に 話して 意見を 聞く ことです。",
+      "en": "Consultation"
+    },
+    {
+      "term": "一緒に",
+      "reading": "いっしょに",
+      "meaning": "ふたり いじょうで、おなじ ことを する ようす です。",
+      "en": "Together"
+    },
+    {
+      "term": "エラー",
+      "reading": "えらー",
+      "meaning": "うまく 動かなくて、正しく おわらない ことです。",
+      "en": "Error"
+    },
+    {
+      "term": "説明",
+      "reading": "せつめい",
+      "meaning": "わからない 人に、わかるように 話す こと",
+      "en": "explanation"
+    },
+    {
+      "term": "インターネット",
+      "reading": "いんたーねっと",
+      "meaning": "世界中の コンピューターを つなぐ しくみです。",
+      "en": "Internet"
+    },
+    {
+      "term": "調べる",
+      "reading": "しらべる",
+      "meaning": "分からない ことを、本や Webサイトで さがして たしかめる ことです。",
+      "en": "To research / To look up"
+    },
+    {
+      "term": "悩む",
+      "reading": "なやむ",
+      "meaning": "答えが 出なくて、ずっと 考えて しまう ことです。",
+      "en": "To worry / To be troubled"
+    },
+    {
+      "term": "遅れ",
+      "reading": "おくれ",
+      "meaning": "予定より 時間が かかって、あとに なる ことです。",
+      "en": "Delay"
+    },
+    {
+      "term": "全体",
+      "reading": "ぜんたい",
+      "meaning": "ばらばらの ぶぶんでは なく、まとまり ぜんぶの ことです。",
+      "en": "Whole / Entire"
+    },
+    {
+      "term": "設定",
+      "reading": "せってい",
+      "meaning": "アプリの きまりを きめる ことです。",
+      "en": "Setting"
+    },
+    {
+      "term": "自分",
+      "reading": "じぶん",
+      "meaning": "わたし。あなた じしんの ことです。",
+      "en": "Oneself / Myself"
+    },
+    {
+      "term": "テスト環境",
+      "reading": "てすとかんきょう",
+      "meaning": "テストの ために 用意した 場所です。",
+      "en": "Test environment"
+    },
+    {
+      "term": "環境",
+      "reading": "かんきょう",
+      "meaning": "その 人の まわりに ある、ぜんぶの ようすです。",
+      "en": "Environment"
+    },
+    {
+      "term": "確認",
+      "reading": "かくにん",
+      "meaning": "まちがいが ないかを、しっかり 見て 確かめる ことです。",
+      "en": "Confirmation"
+    },
+    {
+      "term": "ログ",
+      "reading": "ろぐ",
+      "meaning": "システムが いつ 何を したかを、順番に 書いた 記録です。",
+      "en": "Record of what happened"
+    },
+    {
+      "term": "原因",
+      "reading": "げんいん",
+      "meaning": "どうして そう なったか、と いう もとです。",
+      "en": "Cause"
+    },
+    {
+      "term": "変数",
+      "reading": "へんすう",
+      "meaning": "数や 文字を しまって おく、名前の ついた 箱です。",
+      "en": "Variable (IT)"
+    },
+    {
+      "term": "問題",
+      "reading": "もんだい",
+      "meaning": "いま 起きて いる、こまった ことです。",
+      "en": "Trouble happening now"
+    },
+    {
+      "term": "具体的",
+      "reading": "ぐたいてき",
+      "meaning": "数や 名前を 出して、はっきり 言う 様子です。",
+      "en": "Specific / Concrete"
+    },
+    {
+      "term": "伝える",
+      "reading": "つたえる",
+      "meaning": "あいてに 話して、わかって もらう こと",
+      "en": "to tell someone"
+    },
+    {
+      "term": "相手",
+      "reading": "あいて",
+      "meaning": "いっしょに 話を する、もう 一人の 人です。",
+      "en": "The other person / Counterpart"
+    },
+    {
+      "term": "ライブラリ",
+      "reading": "らいぶらり",
+      "meaning": "よく 使う プログラムを まとめた、道具の 箱です。",
+      "en": "Library"
+    },
+    {
+      "term": "使い方",
+      "reading": "つかいかた",
+      "meaning": "その ものを どう つかうか",
+      "en": "how to use it"
+    },
+    {
+      "term": "簡単",
+      "reading": "かんたん",
+      "meaning": "やさしくて、すぐ できる ことです。",
+      "en": "Simple"
+    },
+    {
+      "term": "開発",
+      "reading": "かいはつ",
+      "meaning": "新しい ものを 考えて 作る 仕事です。",
+      "en": "Development"
+    },
+    {
+      "term": "考える",
+      "reading": "かんがえる",
+      "meaning": "頭の 中で、どうするかを 思う ことです。",
+      "en": "To think"
+    },
+    {
+      "term": "考え",
+      "reading": "かんがえ",
+      "meaning": "あたまの 中で 思った こと",
+      "en": "an idea"
+    },
+    {
+      "term": "意見",
+      "reading": "いけん",
+      "meaning": "「そう 思う」と じぶんが かんがえた こと",
+      "en": "opinion"
+    },
+    {
+      "term": "理由",
+      "reading": "りゆう",
+      "meaning": "「どうして そう するのか」の こたえ",
+      "en": "the reason"
+    },
+    {
+      "term": "今回",
+      "reading": "こんかい",
+      "meaning": "いまの、この 1回です。",
+      "en": "This time"
+    },
+    {
+      "term": "大切",
+      "reading": "たいせつ",
+      "meaning": "とても だいじで、なくしたく ない こと",
+      "en": "important"
+    },
+    {
+      "term": "アイデア",
+      "reading": "あいであ",
+      "meaning": "「こう したら いいかも」と 思いついた 考え",
+      "en": "idea"
+    },
+    {
+      "term": "計算",
+      "reading": "けいさん",
+      "meaning": "数を 出す ことです。",
+      "en": "Calculation"
+    },
+    {
+      "term": "料金",
+      "reading": "りょうきん",
+      "meaning": "何かを 使う ために はらう お金です。",
+      "en": "Fee / Charge"
+    },
+    {
+      "term": "設計書",
+      "reading": "せっけいしょ",
+      "meaning": "システムを どう 作るかを 書いた 書類です。",
+      "en": "Design document"
+    },
+    {
+      "term": "仕様",
+      "reading": "しよう",
+      "meaning": "その ものが どう うごくかを 決めた ことです。",
+      "en": "Specification"
+    },
+    {
+      "term": "回答",
+      "reading": "かいとう",
+      "meaning": "聞かれた ことに、答えを 返す ことです。",
+      "en": "Answer to a question"
+    },
+    {
+      "term": "表示",
+      "reading": "ひょうじ",
+      "meaning": "画面に 出して 見せる ことです。",
+      "en": "Display"
+    },
+    {
+      "term": "処理",
+      "reading": "しょり",
+      "meaning": "コンピューターが 仕事を する、その 中身です。",
+      "en": "Processing"
+    },
+    {
+      "term": "方法",
+      "reading": "ほうほう",
+      "meaning": "その 仕事を、どのように 進めるかと いう ことです。",
+      "en": "Method"
+    },
+    {
+      "term": "コード",
+      "reading": "こーど",
+      "meaning": "プログラムを 書いた 字の ことです。",
+      "en": "Code"
+    },
+    {
+      "term": "データ",
+      "reading": "でーた",
+      "meaning": "名前や 数字など、コンピューターが あつかう 中身です。",
+      "en": "Data"
+    },
+    {
+      "term": "取得",
+      "reading": "しゅとく",
+      "meaning": "じぶんの ものに する ことです。",
+      "en": "Obtaining"
+    },
+    {
+      "term": "改善",
+      "reading": "かいぜん",
+      "meaning": "わるい ところを、よく する ことです。",
+      "en": "Improvement"
+    },
+    {
+      "term": "書き方",
+      "reading": "かきかた",
+      "meaning": "どう 書くかの やり方です。",
+      "en": "How to write"
+    },
+    {
+      "term": "プログラム",
+      "reading": "ぷろぐらむ",
+      "meaning": "パソコンに 「こう うごいて」と 教える ことば",
+      "en": "program, code"
+    },
+    {
+      "term": "スマホ",
+      "reading": "すまほ",
+      "meaning": "スマートフォン",
+      "en": "smartphone"
+    },
+    {
+      "term": "デザイン",
+      "reading": "でざいん",
+      "meaning": "見た目や つかいやすさを 考えて 作る ことです。",
+      "en": "Design"
+    },
+    {
+      "term": "画像",
+      "reading": "がぞう",
+      "meaning": "パソコンの 中の 絵や 写真です。",
+      "en": "Image"
+    },
+    {
+      "term": "値段",
+      "reading": "ねだん",
+      "meaning": "お店で はらう お金です。",
+      "en": "Price"
+    },
+    {
+      "term": "本当",
+      "reading": "ほんとう",
+      "meaning": "うそでは ない こと。じっさいに あった こと",
+      "en": "real, true"
+    },
+    {
+      "term": "マージ",
+      "reading": "まーじ",
+      "meaning": "別々に 直した コードを、一つの コードに まとめて 入れる ことです。",
+      "en": "Merging branches together"
+    },
+    {
+      "term": "コンフリクト",
+      "reading": "こんふりくと",
+      "meaning": "ふたりの 直しが ぶつかって、うまく 合わない ことです。",
+      "en": "Conflict"
+    },
+    {
+      "term": "変更",
+      "reading": "へんこう",
+      "meaning": "決まって いた ことを、べつの ものに かえる ことです。",
+      "en": "Change"
+    },
+    {
+      "term": "担当",
+      "reading": "たんとう",
+      "meaning": "その 仕事を うけもつ ことです。",
+      "en": "In charge of"
+    },
+    {
+      "term": "影響",
+      "reading": "えいきょう",
+      "meaning": "ほかの ものが うける、よい ことや こまる ことです。",
+      "en": "Impact"
+    },
+    {
+      "term": "作業",
+      "reading": "さぎょう",
+      "meaning": "実際に 手を 動かして する 仕事です。",
+      "en": "Task"
+    },
+    {
+      "term": "場合",
+      "reading": "ばあい",
+      "meaning": "「〜の とき」と いう 意味です。",
+      "en": "Case / When"
+    },
+    {
+      "term": "テスト",
+      "reading": "てすと",
+      "meaning": "test / exam",
+      "en": "Testing"
+    },
+    {
+      "term": "必要",
+      "reading": "ひつよう",
+      "meaning": "必要は、ぜったいに要る、なくてはこまるという意味です。",
+      "en": "Necessary"
+    },
+    {
+      "term": "在庫",
+      "reading": "ざいこ",
+      "meaning": "店に 今 ある 品物の 数です。",
+      "en": "Stock / Inventory"
+    },
+    {
+      "term": "決済",
+      "reading": "けっさい",
+      "meaning": "お金を はらって、売り買いを 終わらせる ことです。",
+      "en": "Payment / Settlement"
+    },
+    {
+      "term": "失敗",
+      "reading": "しっぱい",
+      "meaning": "やって みたが、思った とおりに ならない こと",
+      "en": "a slip-up"
+    },
+    {
+      "term": "追加",
+      "reading": "ついか",
+      "meaning": "あとから 足す ことです。",
+      "en": "Adding"
+    },
+    {
+      "term": "バグ",
+      "reading": "ばぐ",
+      "meaning": "プログラムの まちがいで、うまく うごかない ところです。",
+      "en": "Bug"
+    },
+    {
+      "term": "完成",
+      "reading": "かんせい",
+      "meaning": "さいごまで 作りおえる ことです。",
+      "en": "Completion"
+    },
+    {
+      "term": "解決",
+      "reading": "かいけつ",
+      "meaning": "こまった ことが なくなる ことです。",
+      "en": "Solution / Resolution"
+    },
+    {
+      "term": "エンジニア",
+      "reading": "えんじにあ",
+      "meaning": "エンジニアは、システムやアプリを作る仕事をする人です。",
+      "en": "Engineer"
+    },
+    {
+      "term": "答え",
+      "reading": "こたえ",
+      "meaning": "しつもんに かえす ことばです。",
+      "en": "Answer"
+    },
+    {
+      "term": "クイズ",
+      "reading": "くいず",
+      "meaning": "こたえを 考える もんだいです。",
+      "en": "Quiz"
+    },
+    {
+      "term": "解説",
+      "reading": "かいせつ",
+      "meaning": "どうして そう なるかを、くわしく 話す ことです。",
+      "en": "Explanation / Commentary"
+    },
+    {
+      "term": "勝手に",
+      "reading": "かってに",
+      "meaning": "ほかの 人に 聞かないで、自分だけで きめて する ようすです。",
+      "en": "Without asking"
+    },
+    {
+      "term": "四捨五入",
+      "reading": "ししゃごにゅう",
+      "meaning": "かずの はしが 4までなら すてて、5からなら 1つ あげる やりかたです。",
+      "en": "Rounding off"
+    },
+    {
+      "term": "切り捨て",
+      "reading": "きりすて",
+      "meaning": "かずの はしを すてる やりかたです。",
+      "en": "Rounding down"
+    },
+    {
+      "term": "割引",
+      "reading": "わりびき",
+      "meaning": "ねだんを やすく する ことです。",
+      "en": "Discount"
+    },
+    {
+      "term": "小数点",
+      "reading": "しょうすうてん",
+      "meaning": "3.45 の「.」の ことです。",
+      "en": "Decimal point"
+    },
+    {
+      "term": "自信",
+      "reading": "じしん",
+      "meaning": "「じぶんは できる」「これで 正しい」と おもう きもちです。",
+      "en": "Confidence"
+    },
+    {
+      "term": "構いません",
+      "reading": "かまいません",
+      "meaning": "「〜しても いいです」と いう いみです。",
+      "en": "It's all right"
+    },
+    {
+      "term": "両方",
+      "reading": "りょうほう",
+      "meaning": "2つの どちらもです。",
+      "en": "Both"
+    },
+    {
+      "term": "案",
+      "reading": "あん",
+      "meaning": "かんがえて だした アイデアです。",
+      "en": "Plan / Idea"
+    },
+    {
+      "term": "例",
+      "reading": "れい",
+      "meaning": "「たとえば こういう こと」と 見せる もの",
+      "en": "example"
+    }
+  ],
+  "pages": [
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p01.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "プロローグ　初めての チーム開発"
+            },
+            {
+              "speaker": "soka",
+              "text": "今日から、新しい プロジェクトです！"
+            },
+            {
+              "speaker": "hendy",
+              "text": "みんなで 料理の 注文アプリを 作ります。ソカさんは、商品一覧画面と 注文機能を お願いします。"
+            },
+            {
+              "speaker": "soka",
+              "text": "はい！　がんばります！"
+            },
+            {
+              "speaker": "soka",
+              "text": "（できるだけ 一人で 仕事を しよう！）"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "ITの 仕事は チームで するよ。一人で 全部 できるかな？　相談は 報連相の 中でも 難しい ところだよ。一緒に 学ぼう！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "月曜日・午前｜環境構築の トラブル",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p02.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "第1話　いつ 相談すれば いい？"
+            },
+            {
+              "speaker": "soka",
+              "text": "あれ？　Dockerで エラーが 出た！　説明の とおりに したのに……。"
+            },
+            {
+              "speaker": "soka",
+              "text": "インターネットで 調べて みよう。"
+            },
+            {
+              "speaker": "soka",
+              "text": "30分 調べたけど、まだ わからない。奥田さんは 忙しそうだな……。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p03.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスクイズ①"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "ソカさんは、いつ 相談すれば いいですか。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A. 一人で 三日間 考えてから 相談する。"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. 15分から 30分 調べても わからなかったら 相談する。"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. 何も 調べないで、すぐに 相談する。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p04.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "正解：B"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. 15分から 30分 調べても わからなかったら 相談する。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "自分で 調べる ことも、早く 相談する ことも 大切です。一人で 長い 時間 悩むと、チームの 仕事が 遅れます。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p05.webp",
+          "lines": [
+            {
+              "speaker": "soka",
+              "text": "奥田さん、今、お時間 よろしいでしょうか。Dockerの 設定に ついて、相談が あります。"
+            },
+            {
+              "speaker": "okuda",
+              "text": "ここを 変えて みましょう。"
+            },
+            {
+              "speaker": "soka",
+              "text": "あっ！　動きました！"
+            },
+            {
+              "speaker": "okuda",
+              "text": "30分 調べても わからなかったら、相談して ください。一人で ずっと 考えて いると、チーム全体の 仕事が 遅れて しまいますよ。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p06.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスの 解説：30分ルール"
+            },
+            {
+              "speaker": "narration",
+              "text": "① 自分で 調べる"
+            },
+            {
+              "speaker": "narration",
+              "text": "② 時間を 決める（15〜30分）"
+            },
+            {
+              "speaker": "narration",
+              "text": "③ 相談する"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "一人で 長い 時間 悩まないように しましょう。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "月曜日・午後｜エラーの 原因が わからない",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p07.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "第2話　「わかりません」だけでは 伝わらない"
+            },
+            {
+              "speaker": "soka",
+              "text": "自分の パソコンでは 動くのに、テスト環境では 動かない！"
+            },
+            {
+              "speaker": "soka",
+              "text": "エラーログを 確認しよう。設定ファイルも 確認しよう。"
+            },
+            {
+              "speaker": "narration",
+              "text": "30分後"
+            },
+            {
+              "speaker": "soka",
+              "text": "奥田さん、エラーが 出ました。わかりません。"
+            },
+            {
+              "speaker": "okuda",
+              "text": "どんな エラーですか？　何を 調べましたか？"
+            },
+            {
+              "speaker": "soka",
+              "text": "あっ、説明して いなかった……。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p08.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスクイズ②"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "どの 相談が 一番 いいですか。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A. エラーが 出ました。わかりません。"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. パソコンが 動きません。直して ください。"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. テスト環境で エラーが 出て います。エラーログと 設定ファイルを 確認しましたが、原因が わかりません。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p09.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "正解：C"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. テスト環境で エラーが 出て います。エラーログと 設定ファイルを 確認しましたが、原因が わかりません。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "問題と 自分が した ことを 具体的に 伝えると、相手は アドバイスしやすく なります。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p10.webp",
+          "lines": [
+            {
+              "speaker": "soka",
+              "text": "テスト環境に ついて、相談が あります。自分の パソコンでは 動きますが、テスト環境では エラーが 出ます。エラーログと 設定ファイルを 確認しましたが、原因が わかりませんでした。教えて いただけませんか。"
+            },
+            {
+              "speaker": "okuda",
+              "text": "なるほど。環境変数を 確認して みましょう。"
+            },
+            {
+              "speaker": "soka",
+              "text": "できました！　ありがとう ございます！"
+            },
+            {
+              "speaker": "okuda",
+              "text": "何を 調べたか 教えて くれたので、原因が すぐに わかりました。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p11.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスの 解説：自分が した ことを 伝える"
+            },
+            {
+              "speaker": "narration",
+              "text": "悪い例"
+            },
+            {
+              "speaker": "narration",
+              "text": "エラーが 出ました。わかりません。"
+            },
+            {
+              "speaker": "narration",
+              "text": "良い例"
+            },
+            {
+              "speaker": "narration",
+              "text": "エラーログと 設定ファイルを 確認しましたが、わかりませんでした。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "自分で 何を したか、具体的に 伝えましょう。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "火曜日｜使う 技術に 迷う",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p12.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "第3話　自分は どう したい？"
+            },
+            {
+              "speaker": "soka",
+              "text": "Aと B、どちらの ライブラリを 使おうかな。"
+            },
+            {
+              "speaker": "soka",
+              "text": "奥田さん、Aと B、どちらを 使えば いいですか。"
+            },
+            {
+              "speaker": "okuda",
+              "text": "ソカさんは、どちらが いいと 思いますか？"
+            },
+            {
+              "speaker": "soka",
+              "text": "えっ？　私ですか？"
+            },
+            {
+              "speaker": "soka",
+              "text": "今回の アプリは、Aで 十分だと 思うな。"
+            },
+            {
+              "speaker": "gamen",
+              "text": "ライブラリA"
+            },
+            {
+              "speaker": "gamen",
+              "text": "使い方が 簡単"
+            },
+            {
+              "speaker": "gamen",
+              "text": "早く 開発できる"
+            },
+            {
+              "speaker": "gamen",
+              "text": "ライブラリB"
+            },
+            {
+              "speaker": "gamen",
+              "text": "できる ことが 多い"
+            },
+            {
+              "speaker": "gamen",
+              "text": "開発に 時間が かかる"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p13.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスクイズ③"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "ライブラリを 選ぶ とき、どの 相談が いいですか。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A. 私は Aが いいと 思います。使い方が 簡単だからです。いかがでしょうか。"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. どちらでも いいです。奥田さんが 決めて ください。"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. 私は Aを 使います。相談は しません。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p14.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "正解：A"
+            },
+            {
+              "speaker": "narration",
+              "text": "A. 私は Aが いいと 思います。使い方が 簡単だからです。いかがでしょうか。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "自分の 意見と 理由を 伝えて、相手の 意見も 聞きましょう。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p15.webp",
+          "lines": [
+            {
+              "speaker": "soka",
+              "text": "私は Aが いいと 思うのですが、いかがでしょうか。Aの ほうが 使い方が 簡単で、早く 開発できると 思います。"
+            },
+            {
+              "speaker": "okuda",
+              "text": "いいですね。今回は Aを 使いましょう。自分の 意見と 理由を 伝える ことは 大切ですよ。"
+            },
+            {
+              "speaker": "soka",
+              "text": "相談する 前に、自分でも 考える ことが 大切なんですね！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p16.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスの 解説：自分の アイデアを 持つ"
+            },
+            {
+              "speaker": "narration",
+              "text": "悪い例"
+            },
+            {
+              "speaker": "narration",
+              "text": "どう すれば いいですか？"
+            },
+            {
+              "speaker": "narration",
+              "text": "良い例"
+            },
+            {
+              "speaker": "narration",
+              "text": "私は 〇〇が いいと 思うのですが、いかがでしょうか。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "自分の 意見と、その 理由も 伝えて みましょう。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "水曜日・午前｜仕様に ついての 相談",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p17.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "第4話　設計書に 書いて いない！"
+            },
+            {
+              "speaker": "soka",
+              "text": "次は、割引の 計算を 作ろう。"
+            },
+            {
+              "speaker": "gamen",
+              "text": "3.456ドル"
+            },
+            {
+              "speaker": "gamen",
+              "text": "切り捨て → 3.45ドル"
+            },
+            {
+              "speaker": "gamen",
+              "text": "四捨五入 → 3.46ドル"
+            },
+            {
+              "speaker": "soka",
+              "text": "3.45ドル？　3.46ドル？"
+            },
+            {
+              "speaker": "soka",
+              "text": "設計書に ルールが 書いて いない。自分で 決めても いいのかな？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p18.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスクイズ④"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "料金計算の ルールが 設計書に ありません。どう しますか。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A. 自分で 好きな ルールを 決める。"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. 設計書を 確認し、自分の 考えを 持って 相談する。"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. 料金計算の 機能を 作らない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p19.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "正解：B"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. 設計書を 確認し、自分の 考えを 持って 相談する。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "仕様が 決まって いない ときは、勝手に 決めないで 相談しましょう。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p20.webp",
+          "lines": [
+            {
+              "speaker": "soka",
+              "text": "ヘンディさん、今、お時間 よろしいでしょうか。料金計算に ついて、相談が あります。設計書を 確認しましたが、小数点以下の ルールが ありません。"
+            },
+            {
+              "speaker": "soka",
+              "text": "私は 四捨五入が いいと 思うのですが、いかがでしょうか。"
+            },
+            {
+              "speaker": "hendy",
+              "text": "お金の 計算は 大切ですね。お客様に 確認しましょう。"
+            },
+            {
+              "speaker": "hendy",
+              "text": "お客様から 回答が 来ました。四捨五入で いいそうです。"
+            },
+            {
+              "speaker": "soka",
+              "text": "相談して よかったです！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p21.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスの 解説"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "設計書に 書いて いない ことは、勝手に 決めないで 相談しましょう。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "水曜日・午後｜コードの 書き方に 悩む",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p22.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "第5話　動いたけれど、遅すぎる！"
+            },
+            {
+              "speaker": "soka",
+              "text": "商品一覧画面が できた！"
+            },
+            {
+              "speaker": "soka",
+              "text": "あれ？　商品が 表示されるまで 10秒も かかる……。"
+            },
+            {
+              "speaker": "soka",
+              "text": "動いて いるけど、お客様は 使いにくいだろうな。もっと 速く する 方法は ないかな？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p23.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスクイズ⑤"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "商品一覧画面が 動きましたが、表示に 10秒 かかります。どう しますか。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A. 動いて いるので、何も しない。"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. コードを 全部 消して、最初から 作る。"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. 処理時間や コードを 調べて、もっと 良い 方法を 相談する。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p24.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "正解：C"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. 処理時間や コードを 調べて、もっと 良い 方法を 相談する。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "動く ことだけで なく、使いやすさや 処理速度も 大切です。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p25.webp",
+          "lines": [
+            {
+              "speaker": "soka",
+              "text": "奥田さん、商品一覧画面に ついて、相談が あります。商品を 表示するまで 10秒 かかります。コードと 処理時間を 確認しましたが、速く する 方法が わかりませんでした。教えて いただけませんか。"
+            },
+            {
+              "speaker": "okuda",
+              "text": "一度に 100件の 商品データを 取得して いますね。最初は 20件だけ 取得して みましょう。"
+            },
+            {
+              "speaker": "soka",
+              "text": "すごい！　1秒で 表示されました！"
+            },
+            {
+              "speaker": "gamen",
+              "text": "改善前 10秒"
+            },
+            {
+              "speaker": "gamen",
+              "text": "改善後 1秒"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p26.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスの 解説"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "プログラムが 動いても、もっと 良い 書き方が ないか 相談する ことも 大切です。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "木曜日・午前｜デザインが 決まって いない",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p27.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "第6話　スマホでは 使いにくい！"
+            },
+            {
+              "speaker": "soka",
+              "text": "パソコンでは きれいだけど、スマホでは 使いにくいな。"
+            },
+            {
+              "speaker": "soka",
+              "text": "スマホの デザインが ない！"
+            },
+            {
+              "speaker": "soka",
+              "text": "商品を 1列に 並べたら、見やすく なるかな？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p28.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスクイズ⑥"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "スマホの デザインが ありません。どの 相談が いいですか。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A. 私は 商品を 1列に 並べた ほうが いいと 思うのですが、いかがでしょうか。"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. デザインが ありません。私は 何も できません。"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. デザイナーに 聞かないで、自分で 全部 決めます。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p29.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "正解：A"
+            },
+            {
+              "speaker": "narration",
+              "text": "A. 私は 商品を 1列に 並べた ほうが いいと 思うのですが、いかがでしょうか。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "自分の アイデアを 伝え、デザイナーと 一緒に 考えましょう。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p30.webp",
+          "lines": [
+            {
+              "speaker": "soka",
+              "text": "白井さん、今、お時間 よろしいでしょうか。スマホの デザインに ついて、相談が あります。"
+            },
+            {
+              "speaker": "soka",
+              "text": "スマホでは 商品が 小さく 表示されます。私は 商品を 1列に 並べた ほうが いいと 思うのですが、いかがでしょうか。"
+            },
+            {
+              "speaker": "shirai",
+              "text": "いい アイデアですね！　でも、画像を 左に、商品名と 値段を 右に すると、もっと 見やすく なりますよ。"
+            },
+            {
+              "speaker": "soka",
+              "text": "本当だ！　もっと 見やすく なりました！"
+            },
+            {
+              "speaker": "gamen",
+              "text": "ソカさんの 案"
+            },
+            {
+              "speaker": "gamen",
+              "text": "二人で 考えた 案"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p31.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスの 解説"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "一人で 考えるより、チームで 考えると もっと 良い アイデアが 見つかります。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "木曜日・午後｜Gitで トラブルが 起きる",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p32.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "第7話　他の 人の コードを 消して しまう！？"
+            },
+            {
+              "speaker": "soka",
+              "text": "自分の コードを マージしよう。"
+            },
+            {
+              "speaker": "gamen",
+              "text": "Merge Conflict"
+            },
+            {
+              "speaker": "gamen",
+              "text": "自分の コード"
+            },
+            {
+              "speaker": "gamen",
+              "text": "他の 人の コード"
+            },
+            {
+              "speaker": "soka",
+              "text": "コンフリクトが 起きた！"
+            },
+            {
+              "speaker": "soka",
+              "text": "自分の コードだけ 残せば いいかな？　でも、他の 人の コードが 消えて しまうかも しれない……。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p33.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスクイズ⑦"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "Gitで コンフリクトが 起きました。どの コードを 残すか 自信が ありません。どう しますか。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A. 他の 人の コードを すべて 消す。"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. 変更された コードを 確認し、担当者に 相談する。"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. 確認しないで 自分の コードを 残す。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p34.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "正解：B"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. 変更された コードを 確認し、担当者に 相談する。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "他の 人が 書いた コードも 大切です。勝手に 消さないで 確認しましょう。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p35.webp",
+          "lines": [
+            {
+              "speaker": "soka",
+              "text": "奥田さん、Gitに ついて 相談が あります。コンフリクトが 起きました。変更された コードを 確認しましたが、どちらの コードを 残せば いいか わかりません。一緒に 確認して いただけませんか。"
+            },
+            {
+              "speaker": "okuda",
+              "text": "他の 人が 書いた コードも 大切ですね。コードを 書いた 人にも 確認しましょう。"
+            },
+            {
+              "speaker": "soka",
+              "text": "両方の 変更を 残す ことが できました！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p36.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスの 解説"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "他の 人の 仕事に 影響が ある ときは、勝手に 作業を 進めないで 相談しましょう。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "このような 場合は 30分を 待たずに 相談しても 構いません。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "金曜日｜テストの やり方が わからない",
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p37.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "第8話　どんな テストを すれば いい？"
+            },
+            {
+              "speaker": "soka",
+              "text": "注文機能が できた！　次は テストだ！"
+            },
+            {
+              "speaker": "soka",
+              "text": "商品を 1つ 注文できた。他に どんな テストが 必要かな？"
+            },
+            {
+              "speaker": "gamen",
+              "text": "商品を 1個 注文する。"
+            },
+            {
+              "speaker": "gamen",
+              "text": "商品を 10個 注文する。"
+            },
+            {
+              "speaker": "gamen",
+              "text": "他に どんな テストが ある？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p38.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスクイズ⑧"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "注文機能の テストに ついて、どの 相談が いいですか。"
+            },
+            {
+              "speaker": "narration",
+              "text": "A. テストの 方法を 全部 教えて ください。"
+            },
+            {
+              "speaker": "narration",
+              "text": "B. 商品を 1つ 注文できたので、テストは 終わりです。"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. 1個と 10個を 注文する テストを 考えました。他に 必要な テストは ありますか。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p39.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "正解：C"
+            },
+            {
+              "speaker": "narration",
+              "text": "C. 1個と 10個を 注文する テストを 考えました。他に 必要な テストは ありますか。"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "自分で テストの パターンを 考えてから 相談すると、もっと 良い アイデアが 見つかります。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p40.webp",
+          "lines": [
+            {
+              "speaker": "soka",
+              "text": "奥田さん、今、お時間 よろしいでしょうか。注文機能の テストに ついて、相談が あります。商品を 1個 注文する 場合と、10個 注文する 場合を 考えました。他に どんな テストが 必要でしょうか。"
+            },
+            {
+              "speaker": "okuda",
+              "text": "いいですね！　在庫が ない 場合は どう なりますか？　決済に 失敗した 場合は どう なりますか？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p41.webp",
+          "lines": [
+            {
+              "speaker": "soka",
+              "text": "なるほど！　一人では 思いつきませんでした。"
+            },
+            {
+              "speaker": "gamen",
+              "text": "最初に 考えた テスト"
+            },
+            {
+              "speaker": "gamen",
+              "text": "商品を 1個 注文する。"
+            },
+            {
+              "speaker": "gamen",
+              "text": "商品を 10個 注文する。"
+            },
+            {
+              "speaker": "gamen",
+              "text": "相談して 追加した テスト"
+            },
+            {
+              "speaker": "gamen",
+              "text": "在庫が ない 商品を 注文する。"
+            },
+            {
+              "speaker": "gamen",
+              "text": "決済に 失敗する。"
+            },
+            {
+              "speaker": "soka",
+              "text": "あっ！　バグを 見つけました！　相談して よかったです！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p42.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "ネクマックスの 解説"
+            },
+            {
+              "speaker": "nexmax",
+              "text": "自分で アイデアを 考えてから 相談すると、もっと 多くの アイデアが 見つかります。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p43.webp",
+          "lines": [
+            {
+              "speaker": "narration",
+              "text": "最終話　一人では 作れなかった アプリ"
+            },
+            {
+              "speaker": "hendy",
+              "text": "アプリが 完成しました！　みなさん、お疲れさまでした！"
+            },
+            {
+              "speaker": "soka",
+              "text": "最初は、一人で 全部 できる エンジニアに なりたいと 思って いました。"
+            },
+            {
+              "speaker": "soka",
+              "text": "でも、一人では 解決できない ことが たくさん ありました。相談したら、もっと 良い 答えが 見つかりました。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panels": [
+        {
+          "size": "page",
+          "image": "library/img/manga/soudan_manga/p44.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "何でも 一人で できる 必要は ありませんよ。"
+            },
+            {
+              "speaker": "okuda",
+              "text": "チームで 問題を 解決する ことが 大切です。"
+            },
+            {
+              "speaker": "shinjin",
+              "text": "うーん……。わからないな……。"
+            },
+            {
+              "speaker": "soka",
+              "text": "どう しましたか？　一緒に 考えましょうか？"
+            },
+            {
+              "speaker": "narration",
+              "text": "一人で 悩まないで、チームで 答えを 見つけよう！"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

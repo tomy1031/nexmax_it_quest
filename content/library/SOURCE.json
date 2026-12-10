@@ -1,0 +1,159 @@
+{
+  "$comment": "academy（tomy1031/nexmax-academy）から scripts/sync_academy.mjs で 写した 版。中身を 直すときは academy で 直して 写し直す。",
+  "repository": "tomy1031/nexmax-academy",
+  "commit": "75559e3c341f31abb85ab93715124d717f700fa1",
+  "commitDate": "2026-12-08T17:39:33+07:00",
+  "manga": ["hajimari_manga", "kuuki_manga", "renraku_manga", "soudan_manga"],
+  "articles": [
+    "asakai_lecture",
+    "asakai_team",
+    "houkoku_bug_intro",
+    "houkoku_hierarchy",
+    "houkoku_kotsu",
+    "houkoku_lecture",
+    "kaihatsu_lecture",
+    "kaisha_matsui_junbi",
+    "kaisha_shirabekata",
+    "kaisha_shugyo_keitai",
+    "renraku_lecture",
+    "soudan_lecture",
+    "youken2_ichinengo",
+    "youken2_kinou",
+    "youken_matcha",
+    "youkenweb_sado",
+    "youkenweb_story",
+    "yuurei_nexttalent"
+  ],
+  "images": {
+    "count": 264,
+    "bytes": 39412892
+  },
+  "skipped": [
+    {
+      "kind": "article",
+      "id": "hajimari_chizu",
+      "reason": "academy の ステージに 置かれて いない（学習者に 出して いない）"
+    },
+    {
+      "kind": "article",
+      "id": "intro_hitobito",
+      "reason": "academy の ステージに 置かれて いない（学習者に 出して いない）"
+    },
+    {
+      "kind": "article",
+      "id": "intro_korekara",
+      "reason": "academy の ステージに 置かれて いない（学習者に 出して いない）"
+    },
+    {
+      "kind": "article",
+      "id": "m2-asakai-article",
+      "reason": "academy の ステージに 置かれて いない（学習者に 出して いない）"
+    },
+    {
+      "kind": "article",
+      "id": "youken_design",
+      "reason": "画像の AI判定と 先生の Miro ボードが 中心の ページ（academy の しくみが 要る）"
+    },
+    {
+      "kind": "article",
+      "id": "youken_doc",
+      "reason": "書きこみフォームが 中心の ページ（フォームは DB に 送るので 写せない）"
+    },
+    {
+      "kind": "article",
+      "id": "youken_kotae",
+      "reason": "シナリオの 答え（要件定義書・デザインの 決まり）。academy では 作り終えた あとに だけ 開く ページ（academy のルール6）"
+    },
+    {
+      "kind": "article",
+      "id": "youken2_doc",
+      "reason": "シナリオの 答え（三人に 聞いて まとめる 要件定義書・予算・納期）。academy では 会議の あとに だけ 開く ページ（academy のルール6）"
+    },
+    {
+      "kind": "article",
+      "id": "youkenweb_doc",
+      "reason": "シナリオの 答え（見積もり・決まった 要件）。academy では 会議の あとに だけ 開く ページ（academy のルール6）"
+    }
+  ],
+  "skippedBlocks": [
+    {
+      "id": "asakai_lecture",
+      "block": 34,
+      "kind": "form",
+      "reason": "書きこみフォーム（academy の DB に 送る）"
+    },
+    {
+      "id": "asakai_team",
+      "block": 29,
+      "kind": "link",
+      "reason": "academy の 中の 教材（meeting:asakai_kantan）へ 行く リンク"
+    },
+    {
+      "id": "kaisha_matsui_junbi",
+      "block": 9,
+      "kind": "link",
+      "reason": "academy の 中の 教材（quizset:kaisha_omoshiroi）へ 行く リンク"
+    },
+    {
+      "id": "kaisha_shirabekata",
+      "block": 18,
+      "kind": "link",
+      "reason": "academy の 中の 教材（link:nextmake_gakushu_site）へ 行く リンク"
+    },
+    {
+      "id": "kaisha_shugyo_keitai",
+      "block": 3,
+      "kind": "link",
+      "reason": "academy の 中の 教材（quizset:kaisha_shugyo_keitai_check）へ 行く リンク"
+    },
+    {
+      "id": "soudan_lecture",
+      "block": 12,
+      "kind": "cards.video",
+      "reason": "動画は 写さない（mp4。絵だけ 出す）"
+    },
+    {
+      "id": "soudan_lecture",
+      "block": 12,
+      "kind": "cards.video",
+      "reason": "動画は 写さない（mp4。絵だけ 出す）"
+    },
+    {
+      "id": "soudan_lecture",
+      "block": 12,
+      "kind": "cards.video",
+      "reason": "動画は 写さない（mp4。絵だけ 出す）"
+    },
+    {
+      "id": "youken2_ichinengo",
+      "block": 15,
+      "kind": "link",
+      "reason": "academy の 中の 教材（listening:youken2_hearing）へ 行く リンク"
+    },
+    {
+      "id": "youken2_kinou",
+      "block": 13,
+      "kind": "link",
+      "reason": "academy の 中の 教材（skit:youken2_skit）へ 行く リンク"
+    },
+    {
+      "id": "youken_matcha",
+      "block": 16,
+      "kind": "link",
+      "reason": "academy の 中の 教材（listening:youken_hearing）へ 行く リンク"
+    },
+    {
+      "id": "youkenweb_sado",
+      "block": 17,
+      "kind": "link",
+      "reason": "academy の 中の 教材（listening:youkenweb_call）へ 行く リンク"
+    },
+    {
+      "id": "yuurei_nexttalent",
+      "block": 38,
+      "kind": "link",
+      "reason": "academy の 中の 教材（meeting:asakai_muzukashii）へ 行く リンク"
+    }
+  ],
+  "skippedImages": []
+}

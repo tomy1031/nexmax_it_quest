@@ -15,6 +15,7 @@
     "lint:secrets": "secretlint --secretlintignore .secretlintignore \"**/*\"",
     "furigana:suggest": "tsx scripts/suggest_furigana.ts",
     "assets:fetch": "node scripts/fetch_assets.mjs",
+    "sync:academy": "node scripts/sync_academy.mjs",
     "test": "vitest run",
     "e2e": "playwright test --trace off",
     "check": "npm run typecheck && npm run lint && npm run lint:content && npm test",

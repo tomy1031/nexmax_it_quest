@@ -1,0 +1,580 @@
+{
+  "kind": "article",
+  "id": "asakai_team",
+  "title": "KhmerSabaiの 朝礼",
+  "description": "朝礼に 出る 前に 読む ページです。KhmerSabai という サービス、今週 チームで 作る もの、だれが 何を 担当するか、そして あなたが 朝礼で 話す 4つが 分かります。",
+  "furigana": [
+    ["朝礼", "ちょうれい"],
+    ["担当", "たんとう"],
+    ["決済", "けっさい"],
+    ["注文", "ちゅうもん"],
+    ["確認", "かくにん"],
+    ["進捗", "しんちょく"],
+    ["機能", "きのう"],
+    ["接続", "せつぞく"],
+    ["問題", "もんだい"],
+    ["原因", "げんいん"],
+    ["観光", "かんこう"],
+    ["予約", "よやく"],
+    ["司会", "しかい"],
+    ["取締役", "とりしまりやく"],
+    ["依頼", "いらい"],
+    ["変更", "へんこう"],
+    ["追加", "ついか"],
+    ["報告", "ほうこく"],
+    ["仕事", "しごと"],
+    ["始", "はじ"],
+    ["前", "まえ"],
+    ["集", "あつ"],
+    ["会", "かい"],
+    ["伝", "つた"],
+    ["確かめる", "たしかめる"],
+    ["見て", "みて"],
+    ["送る", "おくる"],
+    ["一度", "いちど"],
+    ["内容", "ないよう"],
+    ["進んだ", "すすんだ"],
+    ["作業", "さぎょう"],
+    ["具合", "ぐあい"],
+    ["毎朝", "まいあさ"],
+    ["連絡", "れんらく"],
+    ["起きて", "おきて"],
+    ["茶道体験", "さどうたいけん"],
+    ["時間", "じかん"],
+    ["日", "にち"],
+    ["先", "さき"],
+    ["決", "き"],
+    ["席", "せき"],
+    ["受", "う"],
+    ["結果", "けっか"],
+    ["様子", "ようす"],
+    ["上司", "じょうし"],
+    ["知", "し"],
+    ["報連相", "ほうれんそう"],
+    ["旅行者", "りょこうしゃ"],
+    ["支払方法", "しはらいほうほう"],
+    ["月曜日", "げつようび"],
+    ["金曜日", "きんようび"],
+    ["処理中", "しょりちゅう"],
+    ["人数", "にんずう"],
+    ["写真", "しゃしん"],
+    ["地図", "ちず"],
+    ["場所", "ばしょ"],
+    ["入場", "にゅうじょう"],
+    ["完了", "かんりょう"],
+    ["画面", "がめん"],
+    ["管理", "かんり"],
+    ["作成", "さくせい"],
+    ["成功", "せいこう"],
+    ["失敗", "しっぱい"],
+    ["方法", "ほうほう"],
+    ["藤木", "ふじき"],
+    ["松井", "まつい"],
+    ["社長", "しゃちょう"],
+    ["開発", "かいはつ"],
+    ["全部", "ぜんぶ"],
+    ["結合", "けつごう"],
+    ["金額", "きんがく"],
+    ["表示", "ひょうじ"],
+    ["先週", "せんしゅう"],
+    ["今週", "こんしゅう"],
+    ["名前", "なまえ"],
+    ["会社", "かいしゃ"],
+    ["大切", "たいせつ"],
+    ["自分", "じぶん"],
+    ["奥田", "おくだ"],
+    ["終わり", "おわり"],
+    ["分かり", "わかり"],
+    ["作り", "つくり"],
+    ["売り買い", "うりかい"],
+    ["立場", "たちば"],
+    ["土地", "とち"],
+    ["作", "つく"],
+    ["話", "はな"],
+    ["読", "よ"],
+    ["出", "で"],
+    ["今", "いま"],
+    ["来", "き"],
+    ["探", "さが"],
+    ["行", "い"],
+    ["買", "か"],
+    ["近", "ちか"],
+    ["店", "みせ"],
+    ["見", "み"],
+    ["日と", "ひと"],
+    ["何", "なに"],
+    ["次", "つぎ"],
+    ["願", "ねが"],
+    ["言", "い"],
+    ["番", "ばん"],
+    ["呼", "よ"],
+    ["早", "はや"],
+    ["進", "すす"],
+    ["調", "しら"],
+    ["後", "ご"],
+    ["場", "ば"],
+    ["方", "かた"],
+    ["時", "じ"],
+    ["分", "ふん"],
+    ["終わ", "おわ"],
+    ["楽", "たの"],
+    ["人", "ひと"],
+    ["足", "た"],
+    ["金", "かね"],
+    ["午後", "ごご"],
+    ["木曜日", "もくようび"],
+    ["増え", "ふえ"],
+    ["予定", "よてい"],
+    ["遅れ", "おくれ"],
+    ["一日", "いちにち"],
+    ["決め", "きめ"],
+    ["申し訳", "もうしわけ"]
+  ],
+  "blocks": [
+    {
+      "kind": "hero",
+      "eyebrow": "🌏 報連相：報告",
+      "title": "KhmerSabaiの 朝礼",
+      "lead": "あなたは ネクストメイクの エンジニアです。KhmerSabai の 決済を 作る チームに います。",
+      "note": "朝礼に 出る 前に、ここを 読みます。3分で 終わります。",
+      "image": {
+        "src": "library/img/articles/asakai_team/hero.webp"
+      }
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "text": "KhmerSabaiとは？"
+    },
+    {
+      "kind": "paragraph",
+      "text": "KhmerSabai（クメールサバイ）は、カンボジアに 来た 旅行者の ための サービスです。カンボジアに ある ネクストメイクの 会社が 作って います。会社の 名前も KhmerSabai です。"
+    },
+    {
+      "kind": "paragraph",
+      "text": "KhmerSabaiでは、つぎの ことが できます。"
+    },
+    {
+      "kind": "cards",
+      "tone": "plain",
+      "columns": 4,
+      "items": [
+        {
+          "icon": "🗺️",
+          "title": "観光スポットを 探す",
+          "text": "行きたい 場所を、地図と 写真で 探します。",
+          "image": {
+            "src": "library/img/articles/asakai_team/app_kankou.webp"
+          }
+        },
+        {
+          "icon": "🎫",
+          "title": "チケットを 買う",
+          "text": "入場の チケットを、その場で 買います。",
+          "image": {
+            "src": "library/img/articles/asakai_team/app_ticket.webp"
+          }
+        },
+        {
+          "icon": "🚌",
+          "title": "ツアーを 予約する",
+          "text": "行きたい 日と 人数を えらんで、ツアーを 予約します。",
+          "image": {
+            "src": "library/img/articles/asakai_team/app_tour.webp"
+          }
+        },
+        {
+          "icon": "🍜",
+          "title": "レストランや カフェを 探す",
+          "text": "近くの 店を 探して、地図で 場所を 見ます。",
+          "image": {
+            "src": "library/img/articles/asakai_team/app_food.webp"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "text": "今週、チームで 作る もの"
+    },
+    {
+      "kind": "paragraph",
+      "text": "今週（9/21 月曜日から 9/25 金曜日まで）は、チケットの 注文から 決済完了までを 作ります。"
+    },
+    {
+      "kind": "image",
+      "src": "library/img/articles/asakai_team/flow.webp",
+      "caption": "注文から 決済完了までを、1つに つなぎます。",
+      "size": "wide"
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "text": "だれが 何を 担当する？"
+    },
+    {
+      "kind": "cards",
+      "tone": "plain",
+      "columns": 2,
+      "items": [
+        {
+          "icon": "🛒",
+          "label": "奥田さん",
+          "title": "注文確認画面：フロントエンド",
+          "text": "注文の 内容を 確認する 画面を 担当します。",
+          "image": {
+            "src": "library/img/articles/asakai_team/duty_okuda.webp"
+          }
+        },
+        {
+          "icon": "📦",
+          "label": "ニャムさん",
+          "title": "注文管理：バックエンド",
+          "text": "注文の 作成と、決済後の 注文ステータス変更を 担当します。",
+          "items": ["注文作成 → 決済成功の あとに「PAID」へ 変更"],
+          "image": {
+            "src": "library/img/articles/asakai_team/duty_nyam.webp"
+          }
+        },
+        {
+          "icon": "🧾",
+          "label": "あなた",
+          "title": "決済：フロントエンド",
+          "text": "決済方法を えらぶ 画面と、ABA Payで 決済する フロントエンドを 担当します。",
+          "image": {
+            "src": "library/img/articles/asakai_team/duty_you.webp"
+          }
+        },
+        {
+          "icon": "🔌",
+          "label": "ヘンディさん",
+          "title": "決済バックエンド",
+          "text": "ABA Payの 決済バックエンドと、決済結果の 確認を 担当します。朝礼の 司会も 担当します。",
+          "image": {
+            "src": "library/img/articles/asakai_team/duty_hendy.webp"
+          }
+        },
+        {
+          "icon": "📨",
+          "label": "藤木さん",
+          "title": "取締役",
+          "text": "松井社長からの 追加機能や 変更の 依頼を、開発チームに 伝えます。",
+          "image": {
+            "src": "library/img/articles/asakai_team/duty_fujiki.webp"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "banner",
+      "tone": "goal",
+      "icon": "🎯",
+      "title": "ゴール",
+      "text": "9/25 金曜日までに、全部を つなぎます。金曜日の 午後に、みんなで 結合テストを します。",
+      "badges": ["9/21 月曜日から 9/25 金曜日まで", "朝礼は 毎朝 9時"]
+    },
+    {
+      "kind": "image",
+      "src": "library/img/articles/asakai_team/goal.webp",
+      "caption": "9/25 金曜日に、みんなの 担当を 1つに つなぎます。",
+      "size": "wide"
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "text": "あなたの 担当"
+    },
+    {
+      "kind": "heading",
+      "level": 3,
+      "text": "🧾 決済フロントエンド"
+    },
+    {
+      "kind": "paragraph",
+      "text": "あなたが 作る ものは、この 9つです。"
+    },
+    {
+      "kind": "cards",
+      "tone": "plain",
+      "columns": 3,
+      "items": [
+        {
+          "icon": "🖥️",
+          "title": "決済の 画面",
+          "image": {
+            "src": "library/img/asakai/tasks/screen.webp"
+          }
+        },
+        {
+          "icon": "🔵",
+          "title": "ABA Payの ボタン",
+          "image": {
+            "src": "library/img/asakai/tasks/aba.webp"
+          }
+        },
+        {
+          "icon": "🧾",
+          "title": "注文IDと 金額の 表示",
+          "image": {
+            "src": "library/img/asakai/tasks/order.webp"
+          }
+        },
+        {
+          "icon": "🔌",
+          "title": "決済APIと つなぐ",
+          "image": {
+            "src": "library/img/asakai/tasks/api.webp"
+          }
+        },
+        {
+          "icon": "⏳",
+          "title": "処理中の アニメーション",
+          "image": {
+            "src": "library/img/asakai/tasks/loading.webp"
+          }
+        },
+        {
+          "icon": "🔀",
+          "title": "支払方法を えらぶ",
+          "image": {
+            "src": "library/img/asakai/tasks/choose.webp"
+          }
+        },
+        {
+          "icon": "✅",
+          "title": "成功の 画面",
+          "image": {
+            "src": "library/img/asakai/tasks/success.webp"
+          }
+        },
+        {
+          "icon": "⚠️",
+          "title": "失敗の 画面",
+          "image": {
+            "src": "library/img/asakai/tasks/fail.webp"
+          }
+        },
+        {
+          "icon": "🧪",
+          "title": "フロントの テスト",
+          "image": {
+            "src": "library/img/asakai/tasks/test.webp"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "paragraph",
+      "text": "先週の 金曜日（9/18）までに、決済画面と ABA Payボタンを 作成しました。"
+    },
+    {
+      "kind": "image",
+      "src": "library/img/articles/asakai_team/lastweek.webp",
+      "caption": "先週の 金曜日（9/18）までに できた ところです。",
+      "size": "wide"
+    },
+    {
+      "kind": "paragraph",
+      "text": "今週は、決済APIとの 接続を 進めます。"
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "text": "あなたの 報告"
+    },
+    {
+      "kind": "paragraph",
+      "text": "9/21 月曜日から 9/25 金曜日まで、毎朝 報告します。ヘンディさんから「では 次に、◯◯さん、お願いします」と 言われたら、あなたの 番です。"
+    },
+    {
+      "kind": "image",
+      "src": "library/img/articles/asakai_team/yobare.webp",
+      "caption": "名前を 呼ばれたら、あなたの 番です。",
+      "size": "wide"
+    },
+    {
+      "kind": "paragraph",
+      "text": "話す ことは 4つです。"
+    },
+    {
+      "kind": "cards",
+      "tone": "plain",
+      "columns": 2,
+      "items": [
+        {
+          "label": "①",
+          "title": "きのう したこと",
+          "items": ["「きのうは、◯◯を しました。」"],
+          "image": {
+            "src": "library/img/articles/asakai_team/r1_kinou.webp"
+          }
+        },
+        {
+          "label": "②",
+          "title": "担当の 機能の 進捗",
+          "items": ["「決済フロントエンドの 進捗は、◯％です。」"],
+          "image": {
+            "src": "library/img/articles/asakai_team/r2_shinchoku.webp"
+          }
+        },
+        {
+          "label": "③",
+          "title": "きょう すること",
+          "items": ["「きょうは、◯◯を します。」"],
+          "image": {
+            "src": "library/img/articles/asakai_team/r3_kyou.webp"
+          }
+        },
+        {
+          "label": "④",
+          "title": "問題・確認",
+          "text": "問題が ある ときと、ない ときで 言い方が ちがいます。",
+          "items": [
+            "ある とき:「決済APIとの 接続で エラーが あります。今、原因を 調べて います。」",
+            "ない とき:「今の ところ、問題は ありません。」"
+          ],
+          "image": {
+            "src": "library/img/articles/asakai_team/r4_mondai.webp"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "callout",
+      "tone": "point",
+      "text": "この 4つの もとに なる ことは、朝礼の 画面の「報告メモ」に あります。話す 前に 読みます。"
+    },
+    {
+      "kind": "callout",
+      "tone": "point",
+      "text": "木曜日だけ、4つの あとに ⑤お願い が 増えます。問題で 予定が 遅れそうな ときは、④問題で 「このままだと、予定より 1日 遅れる かもしれません」と 予定への えいきょうも 言います。そして ⑤で、自分で 決めないで 「申し訳ありませんが、◯◯を 1日 のばして いただけますか？」と お願いします。"
+    },
+    {
+      "kind": "banner",
+      "tone": "message",
+      "icon": "⭐",
+      "title": "大切",
+      "text": "朝礼では、自分の 担当の ことを 報告します。問題が ある ときは、できるだけ 早く 報告します。"
+    },
+    {
+      "kind": "image",
+      "src": "library/img/articles/asakai_team/taisetsu.webp",
+      "caption": "自分の 担当の ことを、早く 報告します。",
+      "size": "wide"
+    },
+    {
+      "kind": "vocab",
+      "items": [
+        {
+          "term": "朝礼",
+          "reading": "ちょうれい",
+          "meaning": "仕事を 始める 前に、みんなで 集まって する みじかい 会です。",
+          "en": "Morning meeting"
+        },
+        {
+          "term": "担当",
+          "reading": "たんとう",
+          "meaning": "その 仕事を うけもつ ことです。",
+          "en": "In charge of"
+        },
+        {
+          "term": "決済",
+          "reading": "けっさい",
+          "meaning": "お金を はらって、売り買いを 終わらせる ことです。",
+          "en": "Payment / Settlement"
+        },
+        {
+          "term": "注文",
+          "reading": "ちゅうもん",
+          "meaning": "ほしい ものを たのむ ことです。",
+          "en": "Order"
+        },
+        {
+          "term": "確認",
+          "reading": "かくにん",
+          "meaning": "まちがいが ないかを、しっかり 見て 確かめる ことです。",
+          "en": "Confirmation"
+        },
+        {
+          "term": "進捗",
+          "reading": "しんちょく",
+          "meaning": "仕事が どこまで 進んだか、と いう 具合です。",
+          "en": "Progress"
+        },
+        {
+          "term": "機能",
+          "reading": "きのう",
+          "meaning": "システムで できる ことです。",
+          "en": "Function / Feature"
+        },
+        {
+          "term": "接続",
+          "reading": "せつぞく",
+          "meaning": "2つの ものを つなぐ ことです。",
+          "en": "Connection"
+        },
+        {
+          "term": "問題",
+          "reading": "もんだい",
+          "meaning": "いま 起きて いる、こまった ことです。",
+          "en": "Trouble happening now"
+        },
+        {
+          "term": "原因",
+          "reading": "げんいん",
+          "meaning": "どうして そう なったか、と いう もとです。",
+          "en": "Cause"
+        },
+        {
+          "term": "観光",
+          "reading": "かんこう",
+          "meaning": "よその 土地へ 行って、見て 楽しむ ことです。",
+          "en": "Sightseeing"
+        },
+        {
+          "term": "予約",
+          "reading": "よやく",
+          "meaning": "日にちと 時間を 先に 決めて、席を とって おく ことです。",
+          "en": "Reservation"
+        },
+        {
+          "term": "司会",
+          "reading": "しかい",
+          "meaning": "会を すすめる 人です。",
+          "en": "Facilitator"
+        },
+        {
+          "term": "取締役",
+          "reading": "とりしまりやく",
+          "meaning": "会社の 大切な ことを 決める 立場の 人です。",
+          "en": "Board Director"
+        },
+        {
+          "term": "依頼",
+          "reading": "いらい",
+          "meaning": "人に「して ください」と たのむ ことです。",
+          "en": "Request"
+        },
+        {
+          "term": "変更",
+          "reading": "へんこう",
+          "meaning": "決まって いた ことを、べつの ものに かえる ことです。",
+          "en": "Change"
+        },
+        {
+          "term": "追加",
+          "reading": "ついか",
+          "meaning": "あとから 足す ことです。",
+          "en": "Adding"
+        },
+        {
+          "term": "報告",
+          "reading": "ほうこく",
+          "meaning": "仕事の 結果や 様子を、上司に 知らせる ことです。",
+          "en": "Report"
+        }
+      ]
+    }
+  ]
+}
