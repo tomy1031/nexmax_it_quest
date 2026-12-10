@@ -155,7 +155,12 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
                 : text[i] === "時" && (text.endsWith("いい ", i) || text.endsWith("いい", i))
                   ? "とき"
                   : text[i] === "日" &&
-                      (text.endsWith("な ", i) || text.endsWith("な", i)) &&
+                      (text.endsWith("な ", i) ||
+                        text.endsWith("な", i) ||
+                        text.endsWith("の ", i) ||
+                        text.endsWith("の", i) ||
+                        text.endsWith("い ", i) ||
+                        text.endsWith("い", i)) &&
                       !KANJI.test(text[i + 1] ?? "")
                     ? "ひ"
                     : text[i] === "人" && i > 0 && /[3-9３-９]/.test(text[i - 1] ?? "")

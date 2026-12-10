@@ -143,7 +143,7 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           ["skillsheet", true],
           ["suit", true],
         ]);
-        expect(p.memos.map((m) => m.id)).toEqual(["skillsheet", "mensetsu"]);
+        expect.soft(p.memos.map((m) => m.id)).toEqual(["skillsheet", "mensetsu"]);
         // 書いた スキルシートは 端末に 残る（DB には 送らない）
         const saved = await page.evaluate(() =>
           JSON.parse(localStorage.getItem("nexmax-it-quest:skillsheet") ?? "{}"),
@@ -183,7 +183,8 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           await expect(page.getByTestId("sheet-example")).toHaveAttribute("data-step", String(i));
           // 今の 欄だけが 光る（ほかは うすい）
           await expect(page.locator('[data-light="on"]')).toHaveAttribute("data-field", fields[i]!);
-          await expect(page.locator('[data-light="on"]')).toBeInViewport();
+          // soft: 落ちても 先へ 進み、あとの 画面の 写真が 残る ように する（失敗は 失敗として 出る）
+          await expect.soft(page.locator('[data-light="on"]')).toBeInViewport();
           await page.waitForTimeout(300);
           await page.screenshot({ path: `${SHOTS}/skillsheet-example-${i + 1}.png` });
           if (i === 3) break;
@@ -278,7 +279,7 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
             noScroll: el.scrollHeight <= el.clientHeight + 1,
           };
         });
-        expect(fit).toEqual({ inside: true, noScroll: true });
+        expect.soft(fit).toEqual({ inside: true, noScroll: true });
       } else await expect(page.getByTestId("talk-sheet")).toHaveCount(0);
       await page.getByTestId("talk-start").click();
       for (let i = 0; i < 40; i += 1) {
