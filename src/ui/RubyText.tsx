@@ -39,13 +39,19 @@ export function RubyText({
   text,
   className,
   extra,
+  own,
 }: {
   text: string;
   className?: string;
   /** この文だけに足す読み（管理者の画面の見本で、入れている途中の読みを見せる）。 */
   extra?: FuriganaEntry[];
+  /**
+   * 教材が 自分で 持つ 読み（ライブラリの まんが・読みもの）。同じ 字は こちらが 勝ち、
+   * 無い 字は 読み方のデータ（content/furigana.json）を 使う。同じ 配列を わたし続けること（索引を 使い回す）。
+   */
+  own?: readonly FuriganaEntry[];
 }) {
-  const segments = useRubySegments(text, extra);
+  const segments = useRubySegments(text, extra, own);
   return (
     <span className={className}>
       <RubyParts parts={segments} />

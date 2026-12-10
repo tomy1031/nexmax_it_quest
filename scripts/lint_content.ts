@@ -42,6 +42,9 @@ import {
   incidentsFile,
   dengonFile,
   shitsumonFile,
+  libraryArticleFile,
+  libraryIndexFile,
+  libraryMangaFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -414,6 +417,79 @@ for (const { where, text } of texts) {
   if (jp.length >= 14 && !/\s/.test(text) && !where.includes(".name")) {
     warnings.push(`${where}: 分かち書きの空白が無い長い文 — 「${text}」`);
   }
+}
+
+// ── ネクストメイクライブラリ（content/library/。academy から 写した まんがと 読みもの） ──
+// 写した 教材は 手で 直さない（scripts/sync_academy.mjs）。ふりがなは「教材の 読み方（先）＋ 読み方のデータ」で 見る（画面と 同じ）。
+// 読みが 足りない ときは content/furigana.json に 足す。
+const LIBRARY_SKIP = new Set([
+  "$comment",
+  "id",
+  "kind",
+  "format",
+  "speaker",
+  "size",
+  "image",
+  "images",
+  "src",
+  "cover",
+  "furigana",
+  "reading",
+  "en",
+  "url",
+  "to",
+  "tone",
+  "panels",
+]);
+function checkLibraryFile(path: string, schema: z.ZodType<unknown>) {
+  const data = check(path, schema) as { furigana?: FuriganaEntry[] } | null;
+  const raw = readJson(path) as { furigana?: FuriganaEntry[] };
+  const own = raw.furigana ?? data?.furigana ?? [];
+  const merged = new Map<string, string>();
+  for (const [s, r] of [...entries, ...own]) merged.set(s, r);
+  const libIndex = buildFuriganaIndex([...merged.entries()]);
+  const found: { where: string; text: string }[] = [];
+  const before = texts.length;
+  collect(raw, path, undefined, LIBRARY_SKIP);
+  found.push(...texts.splice(before));
+  for (const { where, text } of found) {
+    const missing = uncoveredKanji(text, libIndex);
+    if (missing.length > 0)
+      errors.push(
+        `${where}: ふりがなが付かない漢字 ${missing.join("・")} — 「${text}」（写した 教材は 直さない。content/furigana.json に 読みを 足す）`,
+      );
+    if (/(?<![ァ-ヶー])タイ(?![ァ-ヶー])|Thailand|Thai\b/.test(text))
+      errors.push(
+        `${where}: 「タイ」という国名は使わない（AGENTS.md 必ず守るルール7） — 「${text}」`,
+      );
+  }
+  return data;
+}
+if (existsSync(join(ROOT, "content/library/index.json"))) {
+  const libIndexFile = check("content/library/index.json", libraryIndexFile);
+  for (const [dir, schema] of [
+    ["content/library/manga", libraryMangaFile],
+    ["content/library/articles", libraryArticleFile],
+  ] as const) {
+    if (!existsSync(join(ROOT, dir))) continue;
+    for (const f of readdirSync(join(ROOT, dir))) {
+      if (!f.endsWith(".json")) continue;
+      const data = checkLibraryFile(`${dir}/${f}`, schema) as { id?: string } | null;
+      if (data && `${data.id}.json` !== f)
+        errors.push(`${dir}/${f}: id「${data.id}」と ファイルの 名前が ちがう`);
+    }
+  }
+  // index.json の 題と 説明は、まんが・記事の ファイルの 題と 説明の 写し（上で 調べた）。形だけ 見る
+  // 写した 絵が ある こと
+  const pics = [
+    ...(libIndexFile?.manga ?? []).map((m) => m.cover),
+    ...(libIndexFile?.articles ?? []).map((a) => a.cover),
+  ];
+  for (const pic of pics)
+    if (pic && !existsSync(join(ROOT, "public", pic)))
+      errors.push(
+        `content/library/index.json: 絵が 無い ${pic}（npm run sync:academy で 写し直す）`,
+      );
 }
 
 // ── 台本の中の参照 ──

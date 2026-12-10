@@ -605,6 +605,19 @@ export function StageSelect() {
             </div>
 
             <div className="flex items-center gap-2">
+              {/* ネクストメイクライブラリ（docs/design/11_ネクストメイクライブラリ.md） */}
+              <button
+                type="button"
+                className="btn btn-sky px-3.5 py-2 text-sm"
+                onClick={() => {
+                  playSfx("click");
+                  navigate("/library?from=/stages");
+                }}
+                data-testid="select-library"
+              >
+                <span aria-hidden>📚</span>
+                <RubyText text={t("library.entry")} />
+              </button>
               {/* 修了証の たな（メニューと 同じ もの。07 の E3） */}
               <button
                 type="button"

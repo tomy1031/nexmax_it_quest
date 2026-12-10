@@ -745,6 +745,17 @@ async function main() {
       }
     }
 
+    // 15〜17. ネクストメイクライブラリ（たな・まんが・読みもの）
+    await page.goto(`${baseUrl}/library`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="library"]');
+    await checkScreen("15_library");
+    await page.goto(`${baseUrl}/library/manga/kuuki_manga`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="manga-reader"]');
+    await checkScreen("16_library_manga");
+    await page.goto(`${baseUrl}/library/article/renraku_lecture`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="article-view"]');
+    await checkScreen("17_library_article");
+
     console.log(
       `\n合計: ${allIssues.length} 件の問題が見つかりました。スクリーンショット: ${OUT_DIR}`,
     );
