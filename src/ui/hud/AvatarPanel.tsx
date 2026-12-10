@@ -49,6 +49,8 @@ import {
   faceSheetUrl,
 } from "@/three/face-parts";
 import { RubyText } from "@/ui/RubyText";
+import { SpeakButton } from "@/ui/SpeakButton";
+import { avatarVoiceGender } from "@/lib/speaker-voices";
 import { IconCheck } from "@/ui/icons";
 
 /**
@@ -1278,6 +1280,36 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
                     data-testid="avatar-height"
                   />
                   <span className="text-ink text-2xl font-extrabold">{avatar.height} cm</span>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <div className="text-ink text-sm font-extrabold">
+                  <RubyText text={t("settings.voiceGender")} />
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {(
+                    [
+                      ["m", t("settings.voiceMale")],
+                      ["f", t("settings.voiceFemale")],
+                    ] as const
+                  ).map(([vg, label]) => (
+                    <button
+                      key={vg}
+                      type="button"
+                      className={`btn ${avatarVoiceGender(avatar) === vg ? "btn-primary" : "btn-ghost"}`}
+                      onClick={() => set({ voiceGender: vg })}
+                      data-testid={`avatar-voice-${vg}`}
+                    >
+                      <RubyText text={label} />
+                    </button>
+                  ))}
+                  <SpeakButton
+                    text={t("settings.voiceSample")}
+                    who="me"
+                    voiceGender={avatarVoiceGender(avatar)}
+                    label={t("settings.voiceTest")}
+                    testid="avatar-voice-test"
+                  />
                 </div>
               </div>
             </div>
