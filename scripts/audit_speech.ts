@@ -166,10 +166,22 @@ for (const fd of (
 
 for (const wd of (
   JSON.parse(fs.readFileSync("content/words.json", "utf8")) as {
-    words: { id: string; word: string }[];
+    words: { id: string; word: string; used?: { text: string }; example?: string }[];
   }
 ).words) {
   lines.push({ where: `word:${wd.id}`, text: wd.word });
+  if (wd.used?.text) lines.push({ where: `word:${wd.id}:used`, text: wd.used.text });
+  if (wd.example) lines.push({ where: `word:${wd.id}:example`, text: wd.example });
+}
+
+for (const gr of (
+  JSON.parse(fs.readFileSync("content/grammar.json", "utf8")) as {
+    items: { id: string; easy: string; used: { text: string }; example: string }[];
+  }
+).items) {
+  lines.push({ where: `grammar:${gr.id}:easy`, text: gr.easy });
+  lines.push({ where: `grammar:${gr.id}:used`, text: gr.used.text });
+  lines.push({ where: `grammar:${gr.id}:example`, text: gr.example });
 }
 
 const diffs: { where: string; text: string; st: string; expectedKana: string; kuroKana: string }[] =

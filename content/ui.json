@@ -1483,6 +1483,26 @@
     "settings.voiceTest": "ためし聞き",
     "settings.voiceSample": "おはようございます！ きょうも よろしく お願いします。",
     "hud.speakStop": "止める",
-    "hud.speakLoading": "じゅんび中"
+    "hud.speakLoading": "じゅんび中",
+    "word.kind.it": "IT用語",
+    "word.kind.work": "ビジネス用語",
+    "word.kind.life": "日本の 生活",
+    "word.minna": "みんなの日本語 第%n%課",
+    "word.used": "使われた 文",
+    "word.example": "例文",
+    "word.allLevels": "全レベル",
+    "word.allKinds": "全カテゴリ",
+    "word.levelN2Plus": "N2以上",
+    "words.tabWords": "ことばノート",
+    "words.tabGrammar": "文法ノート（N4以上）",
+    "grammar.title": "N4以上の 文法ノート",
+    "grammar.lead": "アプリで 出て くる 大切な 文法表現です。みんなの日本語の 課と 例文も 見られます。",
+    "grammar.count": "%n%こ",
+    "grammar.cat.all": "ぜんぶ",
+    "grammar.cat.polite": "敬語・ていねい",
+    "grammar.cat.work": "仕事・説明",
+    "grammar.cat.condition": "条件・理由",
+    "grammar.cat.action": "動き・順番",
+    "grammar.cat.state": "ようす・予定"
   }
 }
