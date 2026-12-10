@@ -59,7 +59,7 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="glass-light pop text-ink flex max-h-[88vh] w-full max-w-4xl flex-col gap-3 overflow-hidden rounded-[28px] p-5"
+      className="glass-rainbow pop text-ink flex max-h-[88vh] w-full max-w-4xl flex-col gap-3 overflow-hidden rounded-[30px] p-5"
       data-testid="routemap-quiz"
     >
       <h2 className="text-xl font-extrabold">
@@ -67,7 +67,7 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
       </h2>
       {/* 問題: 天王寺から 阿波座まで */}
       <div
-        className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#235d6e] px-4 py-3 text-white shadow-xs"
+        className="flex flex-wrap items-center gap-3 rounded-2xl bg-[linear-gradient(90deg,#267a90,#1d5d70)] px-4 py-3 text-white shadow-xs"
         data-testid="quiz-problem"
       >
         <span className="text-xl leading-loose font-extrabold">

@@ -46,10 +46,10 @@ export function MemoBox() {
   const shown = big ? memos : memos.slice(-3);
   return (
     <div
-      className={`glass text-ink pointer-events-auto absolute top-[68px] right-3 rounded-[22px] px-3.5 py-2.5 ${big ? "max-h-[70vh] w-[min(80vw,440px)] overflow-y-auto" : "w-[min(60vw,280px)]"}`}
+      className={`glass text-ink pointer-events-auto absolute top-[68px] right-3 overflow-hidden rounded-[24px] border-[#f0d3a0] ${big ? "max-h-[70vh] w-[min(80vw,440px)] overflow-y-auto" : "w-[min(60vw,280px)]"}`}
       data-testid="memo-box"
     >
-      <div className="mb-1.5 flex items-center justify-between gap-2">
+      <div className="mb-1.5 flex items-center justify-between gap-2 bg-[linear-gradient(90deg,#fff3d6,#ffe9d6)] px-3.5 py-2">
         <span className="flex items-center gap-1.5 text-sm font-extrabold">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#e09d2c]" aria-hidden />
           <RubyText text={t("memo.title")} />
@@ -58,7 +58,7 @@ export function MemoBox() {
         {(memos.length > 3 || big) && (
           <button
             type="button"
-            className="rounded-full bg-[#6e5648] px-2.5 py-0.5 text-[11px] font-extrabold text-white hover:bg-[#7d6253]"
+            className="rounded-full bg-[#6e5648] px-2.5 pt-2 pb-0.5 text-[11px] leading-snug font-extrabold text-white hover:bg-[#7d6253]"
             onClick={() => setSettings({ memoBig: !big })}
             data-testid="memo-more"
           >
@@ -66,7 +66,7 @@ export function MemoBox() {
           </button>
         )}
       </div>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-1.5 px-3 pb-3">
         {shown.map((m) => (
           <MemoRow
             key={m.id}

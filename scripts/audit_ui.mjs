@@ -1,0 +1,763 @@
+#!/usr/bin/env node
+/**
+ * 全画面の見た目・レイアウト自動チェック（npm run audit:ui）。
+ *
+ * タイトル画面を含む全主要画面を 1280×720 で開き、以下を機械で検査する:
+ * 1. public/img/ui/ の飾り画像（背景以外）に、端の切れたゴミ片が残っていないか
+ * 2. タイトル画面の帯と3つのボタンの横中心がそろっているか
+ * 3. ボタン・ピル・バッジ・リボン内のふりがな（rt）が上縁にくっついていないか、文字が下に押し下げられていないか、アイコンと文字の高さが合っているか
+ * 4. 装飾リボン画像と中の文字の横中心が合っているか
+ * 5. ボタン（立体ボタンの影を含む）やカードが枠や画面端で切れていないか、閉じるボタン（×）が見出しに重なっていないか
+ * 6. 全画面のスクリーンショットを e2e-screens/ui-audit/ に保存する（目視確認用）
+ *
+ * 使い方:
+ *   npm run build && npm run audit:ui
+ *   すでに起動済みのサーバーを使う場合: node scripts/audit_ui.mjs --url http://localhost:4173
+ */
+import { spawn } from "node:child_process";
+import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { chromium } from "@playwright/test";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const OUT_DIR = join(ROOT, "e2e-screens", "ui-audit");
+const PORT = 4179;
+
+const args = process.argv.slice(2);
+const urlArgIdx = args.indexOf("--url");
+const externalUrl = urlArgIdx >= 0 ? args[urlArgIdx + 1] : null;
+const strict = !args.includes("--no-fail");
+
+async function waitForServer(url, timeoutMs = 15000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return;
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`サーバーが起動しませんでした: ${url}`);
+}
+
+function startPreview() {
+  return spawn(
+    "npx",
+    ["vite", "preview", "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"],
+    {
+      cwd: ROOT,
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+}
+
+async function capture(page, name) {
+  const cdp = await page.context().newCDPSession(page);
+  const { data } = await cdp.send("Page.captureScreenshot", { format: "png" });
+  await cdp.detach();
+  const out = join(OUT_DIR, `${name}.png`);
+  await writeFile(out, Buffer.from(data, "base64"));
+  return out;
+}
+
+async function seedStorage(page, { ready = true, withWords = true } = {}) {
+  await page.evaluate(
+    ({ ready: isReady, withWords: seedWords }) => {
+      localStorage.setItem(
+        "nexmax-it-quest:settings",
+        JSON.stringify({
+          state: { sound: false, furigana: true, quality: "low", textScale: 1 },
+          version: 1,
+        }),
+      );
+      const words = seedWords
+        ? {
+            nyushashiki: { seen: 1, know: false, ok: true, at: "2026-04-01T09:00:01Z" },
+            teikiken: { seen: 1, know: false, ok: true, at: "2026-04-01T09:00:02Z" },
+            kaisatsu: { seen: 1, know: true, at: "2026-04-01T09:00:03Z" },
+            kenbaiki: { seen: 1, know: false, at: "2026-04-01T09:00:04Z" },
+          }
+        : {};
+      const gameState = {
+        state: {
+          profile: isReady
+            ? {
+                name: "ソク ピセット",
+                nickname: "ソク",
+                university: "AUPP",
+                cohort: 1,
+                hasPhoto: false,
+              }
+            : { name: "", nickname: "", university: "", cohort: 0, hasPhoto: false },
+          cleared: ["stage1"],
+          words,
+          foods: ["tonkatsu", "karaage", "curry"],
+          tipsSeen: ["tester", "report-timing"],
+        },
+        version: 3,
+      };
+      localStorage.setItem("nexmax-it-quest:game", JSON.stringify(gameState));
+    },
+    { ready, withWords },
+  );
+}
+
+/**
+ * public/img/ui/ の飾り画像（bg-* 以外）に、端へ飛び散った切れた断片がないか検査する。
+ */
+async function auditUiAssets(page, baseUrl) {
+  const uiDir = join(ROOT, "public", "img", "ui");
+  const files = (await readdir(uiDir))
+    .filter((f) => /\.(webp|png)$/i.test(f) && !f.startsWith("bg-"))
+    .sort();
+
+  const findings = [];
+  for (const file of files) {
+    const url = `${baseUrl}/img/ui/${file}`;
+    const res = await page.evaluate(async (imgUrl) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = imgUrl;
+      });
+      const scale = Math.min(1, 256 / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * scale));
+      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const { data } = ctx.getImageData(0, 0, w, h);
+      const opaque = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i += 1) {
+        if (data[i * 4 + 3] > 40) opaque[i] = 1;
+      }
+      const visited = new Uint8Array(w * h);
+      const comps = [];
+      const queue = new Int32Array(w * h);
+      for (let idx = 0; idx < w * h; idx += 1) {
+        if (!opaque[idx] || visited[idx]) continue;
+        let head = 0;
+        let tail = 0;
+        queue[tail++] = idx;
+        visited[idx] = 1;
+        let count = 0;
+        let minX = w;
+        let maxX = 0;
+        let minY = h;
+        let maxY = 0;
+        while (head < tail) {
+          const cur = queue[head++];
+          const cx = cur % w;
+          const cy = (cur - cx) / w;
+          count += 1;
+          if (cx < minX) minX = cx;
+          if (cx > maxX) maxX = cx;
+          if (cy < minY) minY = cy;
+          if (cy > maxY) maxY = cy;
+          const nbs = [cur - 1, cur + 1, cur - w, cur + w];
+          for (const nb of nbs) {
+            if (nb < 0 || nb >= w * h) continue;
+            const nx = nb % w;
+            if (Math.abs(nx - cx) > 1) continue;
+            if (opaque[nb] && !visited[nb]) {
+              visited[nb] = 1;
+              queue[tail++] = nb;
+            }
+          }
+        }
+        comps.push({ count, minX, maxX, minY, maxY });
+      }
+      comps.sort((a, b) => b.count - a.count);
+      if (comps.length <= 1) return { ok: true, w, h, comps: comps.length };
+      const main = comps[0];
+      const strays = [];
+      for (let i = 1; i < comps.length; i += 1) {
+        const c = comps[i];
+        const touchesEdge = c.minX <= 2 || c.maxX >= w - 3 || c.minY <= 2 || c.maxY >= h - 3;
+        const separatedY = c.minY > main.maxY + 6 || c.maxY < main.minY - 6;
+        const separatedX = c.minX > main.maxX + 6 || c.maxX < main.minX - 6;
+        if (touchesEdge && (separatedY || separatedX) && c.count >= 12) {
+          strays.push(c);
+        }
+      }
+      return { ok: strays.length === 0, w, h, main, strays };
+    }, url);
+
+    if (!res.ok) {
+      findings.push({
+        screen: "assets:public/img/ui",
+        rule: "stray-edge-fragment",
+        detail: `${file} (${res.w}x${res.h}) に端の切れた断片あり: ${JSON.stringify(res.strays)}`,
+      });
+    }
+  }
+  return { count: files.length, findings };
+}
+
+/**
+ * 表示中画面の DOM 幾何学チェック（ズレ・ふりがな詰まり・切れ・重なり）。
+ */
+async function auditScreenDom(page, screenName, { checkTitleStack = false } = {}) {
+  return page.evaluate(
+    ({ screen, doTitleStack }) => {
+      const issues = [];
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      const isVisible = (el) => {
+        const style = getComputedStyle(el);
+        if (
+          style.display === "none" ||
+          style.visibility === "hidden" ||
+          Number(style.opacity) === 0
+        )
+          return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 1 && r.height > 1;
+      };
+
+      const hasScrollableY = (el) => {
+        let p = el.parentElement;
+        while (p && p !== document.documentElement) {
+          const ps = getComputedStyle(p);
+          if (
+            (ps.overflowY === "auto" || ps.overflowY === "scroll") &&
+            p.scrollHeight > p.clientHeight + 2
+          ) {
+            return true;
+          }
+          p = p.parentElement;
+        }
+        return false;
+      };
+
+      const labelOf = (el) => {
+        const tid = el.getAttribute("data-testid");
+        const aria = el.getAttribute("aria-label");
+        const txt = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 28);
+        return tid ? `[${tid}] "${txt}"` : aria ? `(${aria}) "${txt}"` : `"${txt}"`;
+      };
+
+      // 1. タイトル画面の縦並び要素の横中心そろいチェック
+      if (doTitleStack) {
+        const sub = document.querySelector('[data-testid="title-sub"]');
+        const start = document.querySelector('[data-testid="title-start"]');
+        const settings = document.querySelector('[data-testid="title-settings"]');
+        const locked = document.querySelector('[data-testid="title-locked"]');
+        const story = [...document.querySelectorAll("button")].find(
+          (b) => b.innerText.trim() === "ストーリー",
+        );
+        if (sub && isVisible(sub)) {
+          const subRect = sub.getBoundingClientRect();
+          const subCx = (subRect.left + subRect.right) / 2;
+          for (const [name, el] of [
+            ["title-start", start],
+            ["story", story],
+            ["title-settings", settings],
+            ["title-locked", locked],
+          ]) {
+            if (!el || !isVisible(el)) continue;
+            const r = el.getBoundingClientRect();
+            const cx = (r.left + r.right) / 2;
+            const dx = cx - subCx;
+            if (Math.abs(dx) > 3) {
+              issues.push({
+                screen,
+                rule: "title-horizontal-misalign",
+                detail: `${name} の横中心が帯より ${dx.toFixed(1)}px ズレています (帯=${subCx.toFixed(1)}, ${name}=${cx.toFixed(1)})`,
+              });
+            }
+          }
+        }
+      }
+
+      // 2. ボタン・ピル・バッジ内のふりがな＆光学的縦バランス検査
+      const pillTargets = new Set([
+        ...document.querySelectorAll("button"),
+        ...document.querySelectorAll('[data-testid="title-sub"], [data-testid="title-locked"]'),
+      ]);
+      // 色のついた丸ピル（バッジ・話者札など）も対象に含める
+      for (const el of document.querySelectorAll("span, p, div")) {
+        if (el.closest("button")) continue;
+        if (!el.querySelector("rt")) continue;
+        const r = el.getBoundingClientRect();
+        if (r.height < 18 || r.height > 64 || r.width < 28) continue;
+        const cs = getComputedStyle(el);
+        const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+        const hasBg =
+          cs.backgroundImage !== "none" ||
+          (cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent");
+        if (rad >= 12 && hasBg) {
+          pillTargets.add(el);
+        }
+      }
+
+      for (const el of pillTargets) {
+        if (!isVisible(el)) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > vh || rect.right < 0 || rect.left > vw) continue;
+
+        const style = getComputedStyle(el);
+        const bt = parseFloat(style.borderTopWidth) || 0;
+        const bb = parseFloat(style.borderBottomWidth) || 0;
+        const innerTop = rect.top + bt;
+        const innerBottom = rect.bottom - bb;
+        const innerH = innerBottom - innerTop;
+        const innerCy = (innerTop + innerBottom) / 2;
+
+        // 2a. 単一行のふりがな付きボタン・ピル・バッジの縦バランス＆上縁詰まり
+        const rts = [...el.querySelectorAll("rt")].filter((rt) => {
+          const r = rt.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        });
+
+        if (rts.length > 0 && innerH <= 84 && innerH >= 20) {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let textMinTop = Infinity;
+          let textMaxBottom = -Infinity;
+          let node;
+          while ((node = walker.nextNode())) {
+            if (!node.nodeValue || !node.nodeValue.trim()) continue;
+            if (node.parentElement && node.parentElement.closest("rt")) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            for (const cr of range.getClientRects()) {
+              if (cr.width < 0.5 || cr.height < 0.5) continue;
+              if (cr.top < textMinTop) textMinTop = cr.top;
+              if (cr.bottom > textMaxBottom) textMaxBottom = cr.bottom;
+            }
+          }
+
+          let rtMinTop = Infinity;
+          for (const rt of rts) {
+            const rr = rt.getBoundingClientRect();
+            if (rr.top < rtMinTop) rtMinTop = rr.top;
+          }
+
+          if (textMinTop < Infinity && rtMinTop < Infinity) {
+            const baseHeight = textMaxBottom - textMinTop;
+            const isSingleLine = baseHeight <= 36;
+            if (isSingleLine) {
+              const rtTopGap = rtMinTop - innerTop;
+              const textBottomGap = innerBottom - textMaxBottom;
+              const visualTop = Math.min(textMinTop, rtMinTop);
+              const topGap = visualTop - innerTop;
+              const baseCy = (textMinTop + textMaxBottom) / 2;
+              const baseOffset = baseCy - innerCy;
+
+              if (rtTopGap < 1.0) {
+                issues.push({
+                  screen,
+                  rule: "rt-top-crowding",
+                  detail: `${labelOf(el)} のふりがなが上縁に近すぎます (上余白=${rtTopGap.toFixed(1)}px, 下余白=${textBottomGap.toFixed(1)}px, 高さ=${innerH.toFixed(0)}px)`,
+                });
+              }
+              if (textBottomGap < 1.5) {
+                issues.push({
+                  screen,
+                  rule: "text-bottom-crowding",
+                  detail: `${labelOf(el)} の文字が下縁に近すぎます (上余白=${topGap.toFixed(1)}px, 下余白=${textBottomGap.toFixed(1)}px, 高さ=${innerH.toFixed(0)}px)`,
+                });
+              }
+              if (
+                Math.abs(topGap - textBottomGap) > 7.5 &&
+                Math.abs(baseOffset) > 4.5 &&
+                innerH <= 72
+              ) {
+                issues.push({
+                  screen,
+                  rule: "ruby-vertical-imbalance",
+                  detail: `${labelOf(el)} のふりがな付き文字の上下バランスが偏っています (上余白=${topGap.toFixed(1)}px, 下余白=${textBottomGap.toFixed(1)}px, 文字中心ズレ=${baseOffset.toFixed(1)}px)`,
+                });
+              }
+
+              const icons = [...el.querySelectorAll("svg, img")].filter((ic) => {
+                if (
+                  ic.getAttribute("aria-hidden") === "true" &&
+                  String(ic.className?.baseVal ?? ic.className ?? "").includes(
+                    "pointer-events-none",
+                  )
+                ) {
+                  return false;
+                }
+                const ir = ic.getBoundingClientRect();
+                return ir.width >= 12 && ir.width <= 44 && ir.height >= 12 && ir.height <= 44;
+              });
+              if (icons.length === 1) {
+                const ir = icons[0].getBoundingClientRect();
+                const iconCy = (ir.top + ir.bottom) / 2;
+                const dy = baseCy - iconCy;
+                if (Math.abs(dy) > 4.5) {
+                  issues.push({
+                    screen,
+                    rule: "icon-text-vertical-mismatch",
+                    detail: `${labelOf(el)} の文字中心がアイコン中心より ${dy.toFixed(1)}px ズレています`,
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        // 2b. ボタンのはみ出し・切れチェック（立体ボタンの影 4px 分を含む）
+        if (el.tagName === "BUTTON") {
+          const has3dShadow = el.classList.contains("btn");
+          const shadowPad = has3dShadow ? 4 : 0;
+          const inScrollY = hasScrollableY(el);
+
+          if (!inScrollY) {
+            if (
+              rect.left < -1 ||
+              rect.right > vw + 1 ||
+              rect.top < -1 ||
+              rect.bottom + shadowPad > vh + 1
+            ) {
+              issues.push({
+                screen,
+                rule: "button-viewport-clip",
+                detail: `${labelOf(el)} が画面からはみ出しています (rect=${rect.left.toFixed(0)},${rect.top.toFixed(0)}..${rect.right.toFixed(0)},${rect.bottom.toFixed(0)})`,
+              });
+            }
+          }
+
+          let p = el.parentElement;
+          while (p && p !== document.body) {
+            const ps = getComputedStyle(p);
+            const isScrollYContainer =
+              (ps.overflowY === "auto" || ps.overflowY === "scroll") &&
+              p.scrollHeight > p.clientHeight + 2;
+            if (isScrollYContainer) break;
+            const clipsY = ["hidden", "clip", "auto", "scroll"].includes(ps.overflowY);
+            const clipsX = ["hidden", "clip", "auto", "scroll"].includes(ps.overflowX);
+            if (clipsY || clipsX) {
+              const pr = p.getBoundingClientRect();
+              const intersectsY = rect.bottom > pr.top + 1 && rect.top < pr.bottom - 1;
+              const intersectsX = rect.right > pr.left + 1 && rect.left < pr.right - 1;
+              if (clipsY && intersectsY && !inScrollY) {
+                if (rect.top < pr.top - 1 || rect.bottom + shadowPad > pr.bottom + 1.5) {
+                  issues.push({
+                    screen,
+                    rule: "button-parent-clip-y",
+                    detail: `${labelOf(el)} が親要素で上下に切れています (btn=${rect.top.toFixed(0)}..${(rect.bottom + shadowPad).toFixed(0)}, parent=${pr.top.toFixed(0)}..${pr.bottom.toFixed(0)})`,
+                  });
+                  break;
+                }
+              }
+              if (
+                clipsX &&
+                intersectsX &&
+                !(ps.overflowX === "auto" || ps.overflowX === "scroll")
+              ) {
+                if (rect.left < pr.left - 1.5 || rect.right > pr.right + 1.5) {
+                  issues.push({
+                    screen,
+                    rule: "button-parent-clip-x",
+                    detail: `${labelOf(el)} が親要素で左右に切れています (btn=${rect.left.toFixed(0)}..${rect.right.toFixed(0)}, parent=${pr.left.toFixed(0)}..${pr.right.toFixed(0)})`,
+                  });
+                  break;
+                }
+              }
+            }
+            p = p.parentElement;
+          }
+        }
+      }
+
+      // 3. 装飾リボン画像（ribbon-*.webp）と文字の横中心そろいチェック
+      for (const img of document.querySelectorAll('img[src*="/img/ui/ribbon-"]')) {
+        if (!isVisible(img)) continue;
+        const ir = img.getBoundingClientRect();
+        const imgCx = (ir.left + ir.right) / 2;
+        const parent = img.parentElement;
+        if (!parent) continue;
+        const heading = parent.querySelector("h1, h2, h3, span, p");
+        if (heading && isVisible(heading) && heading.innerText.trim()) {
+          const hr = heading.getBoundingClientRect();
+          const hCx = (hr.left + hr.right) / 2;
+          if (Math.abs(hCx - imgCx) > 6) {
+            issues.push({
+              screen,
+              rule: "ribbon-text-misalign",
+              detail: `リボン見出し "${heading.innerText.trim()}" の横中心がリボン画像と ${(hCx - imgCx).toFixed(1)}px ズレています`,
+            });
+          }
+        }
+      }
+
+      // 4. 閉じるボタン（×）と見出しの重なりチェック
+      const closeButtons = [...document.querySelectorAll("button")].filter(
+        (b) =>
+          isVisible(b) &&
+          (b.innerText.trim() === "×" || (b.getAttribute("aria-label") || "").includes("閉じる")),
+      );
+      const headings = [...document.querySelectorAll("h1, h2, h3")].filter((h) => isVisible(h));
+      for (const cb of closeButtons) {
+        const cr = cb.getBoundingClientRect();
+        for (const h of headings) {
+          const hr = h.getBoundingClientRect();
+          const overlapX = Math.min(cr.right, hr.right) - Math.max(cr.left, hr.left);
+          const overlapY = Math.min(cr.bottom, hr.bottom) - Math.max(cr.top, hr.top);
+          if (overlapX > 2 && overlapY > 2) {
+            issues.push({
+              screen,
+              rule: "close-button-overlap",
+              detail: `閉じるボタンが見出し "${h.innerText.trim()}" と重なっています (${overlapX.toFixed(0)}x${overlapY.toFixed(0)}px)`,
+            });
+          }
+        }
+      }
+
+      return issues;
+    },
+    { screen: screenName, doTitleStack: checkTitleStack },
+  );
+}
+
+async function main() {
+  await mkdir(OUT_DIR, { recursive: true });
+  const baseUrl = externalUrl ?? `http://127.0.0.1:${PORT}`;
+  const preview = externalUrl ? null : startPreview();
+
+  let browser;
+  try {
+    await waitForServer(baseUrl);
+    browser = await chromium.launch({
+      args: [
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--ignore-gpu-blocklist",
+      ],
+    });
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => console.error("[pageerror]", e.message));
+
+    const allIssues = [];
+
+    // Part 1: 飾り画像アセットの切れ端チェック
+    await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+    const assetAudit = await auditUiAssets(page, baseUrl);
+    console.log(
+      `[UI Assets] ${assetAudit.count} 枚チェック完了 (問題: ${assetAudit.findings.length} 件)`,
+    );
+    allIssues.push(...assetAudit.findings);
+
+    async function checkScreen(name, opts = {}) {
+      await page.waitForTimeout(350);
+      const issues = await auditScreenDom(page, name, opts);
+      await capture(page, name);
+      console.log(`[Screen] ${name.padEnd(20)} → 問題 ${issues.length} 件`);
+      for (const it of issues) {
+        console.log(`   - [${it.rule}] ${it.detail}`);
+      }
+      allIssues.push(...issues);
+    }
+
+    // 01. タイトル（初回・設定前）
+    await seedStorage(page, { ready: false });
+    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="title-sub"]');
+    await checkScreen("01_title_locked", { checkTitleStack: true });
+
+    // 02. タイトル（設定済み）
+    await seedStorage(page, { ready: true });
+    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="title-start"]');
+    await checkScreen("02_title_ready", { checkTitleStack: true });
+
+    // 03. 設定
+    await page.goto(`${baseUrl}/settings`, { waitUntil: "networkidle" });
+    await page.waitForSelector("h1, h2");
+    await checkScreen("03_settings");
+
+    // 04. ストーリー
+    await page.goto(`${baseUrl}/story`, { waitUntil: "networkidle" });
+    await checkScreen("04_story");
+
+    // 05. ステージ選択（ステージ1 ＋ 今日の流れカード）
+    await page.goto(`${baseUrl}/stages`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(600);
+    await checkScreen("05_stages");
+    const lunchTab = page.getByTestId("stage-tab-life");
+    if (await lunchTab.isVisible().catch(() => false)) {
+      await lunchTab.click();
+      await page.waitForTimeout(350);
+      await checkScreen("05b_stages_flow");
+    }
+
+    // 06. 修了証
+    await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(500);
+    await checkScreen("06_certificate");
+
+    // 07. ステージ1 → この場面のことば（予告）＆ ことばカード（★付き含む）
+    await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.waitForFunction(() => Boolean(window.__quest), null, { timeout: 30000 });
+    await page.waitForTimeout(700);
+    for (let i = 0; i < 12; i += 1) {
+      if (
+        await page
+          .getByTestId("word-preview")
+          .isVisible()
+          .catch(() => false)
+      ) {
+        break;
+      }
+      await page.evaluate(() => window.__quest?.advance?.());
+      await page.waitForTimeout(200);
+    }
+
+    const previewVisible = await page
+      .getByTestId("word-preview")
+      .isVisible()
+      .catch(() => false);
+    if (previewVisible) {
+      await checkScreen("07_word_preview");
+      const firstWord = page.locator('[data-testid^="word-preview-card-"]').first();
+      if (await firstWord.isVisible().catch(() => false)) {
+        await firstWord.click();
+        await page
+          .waitForSelector('[data-testid="word-card"]', { timeout: 5000 })
+          .catch(() => null);
+        if (
+          await page
+            .getByTestId("word-card")
+            .isVisible()
+            .catch(() => false)
+        ) {
+          await checkScreen("08_word_card");
+          await page
+            .getByTestId("word-card-close")
+            .click()
+            .catch(() => null);
+          await page.waitForTimeout(200);
+        }
+      }
+      await page.evaluate(() => window.__quest?.closeWords?.());
+      await page.waitForTimeout(300);
+    }
+
+    // 09〜14. メニュー・ことばノート・ことばテスト・NMChat・食べ物ずかん・豆知識
+    const openMenu = async () => {
+      if (
+        await page
+          .getByTestId("menu")
+          .isVisible()
+          .catch(() => false)
+      ) {
+        const backBtn = page.getByTestId("menu").locator("button", { hasText: "戻る" }).first();
+        if (await backBtn.isVisible().catch(() => false)) {
+          await backBtn.click();
+          await page.waitForTimeout(200);
+        }
+        return true;
+      }
+      const btn = page.getByTestId("hud-menu");
+      if (await btn.isVisible().catch(() => false)) {
+        await btn.click();
+        await page.waitForSelector('[data-testid="menu"]', { timeout: 5000 });
+        await page.waitForTimeout(250);
+        return true;
+      }
+      return false;
+    };
+
+    if (await openMenu()) {
+      await checkScreen("09_menu");
+
+      // 10. ことばノート
+      await page.getByTestId("menu-words").click();
+      await page.waitForSelector('[data-testid="wordbook"]', { timeout: 5000 });
+      await checkScreen("10_word_book");
+
+      // 11. ことばテスト
+      const quizBtn = page.getByTestId("wordbook-quiz");
+      if (
+        (await quizBtn.isVisible().catch(() => false)) &&
+        (await quizBtn.isEnabled().catch(() => false))
+      ) {
+        await quizBtn.click();
+        await page.waitForSelector('[data-testid="word-quiz"]', { timeout: 5000 });
+        await checkScreen("11_word_quiz");
+        await page
+          .getByTestId("word-quiz-close")
+          .click()
+          .catch(async () => {
+            const x = page.getByTestId("word-quiz").locator("button").first();
+            await x.click().catch(() => null);
+          });
+        await page.waitForTimeout(200);
+      }
+
+      // メニューを閉じて開き直す（確実にメニュー一覧へ戻す）
+      await page
+        .getByTestId("menu-close")
+        .click()
+        .catch(() => null);
+      await page.waitForTimeout(250);
+
+      // 12. NMChat
+      if (await openMenu()) {
+        await page.getByTestId("menu").locator("button", { hasText: "NMChat" }).click();
+        await page.waitForSelector('[data-testid="nmchat"]', { timeout: 5000 });
+        await checkScreen("12_nmchat");
+        await page
+          .getByTestId("menu-close")
+          .click()
+          .catch(() => null);
+        await page.waitForTimeout(250);
+      }
+
+      // 13. 食べ物ずかん
+      if (await openMenu()) {
+        await page.getByTestId("menu-foods").click();
+        await page.waitForSelector('[data-testid="food-book"]', { timeout: 5000 });
+        await checkScreen("13_food_book");
+        await page
+          .getByTestId("menu-close")
+          .click()
+          .catch(() => null);
+        await page.waitForTimeout(250);
+      }
+
+      // 14. 豆知識カード
+      if (await openMenu()) {
+        await page.getByTestId("menu-tips").click();
+        await page.waitForTimeout(300);
+        const tipBtn = page.getByTestId("menu").locator("button.btn-ghost").first();
+        if (await tipBtn.isVisible().catch(() => false)) {
+          await tipBtn.click();
+          await page.waitForTimeout(300);
+          await checkScreen("14_tip_card");
+        }
+      }
+    }
+
+    console.log(
+      `\n合計: ${allIssues.length} 件の問題が見つかりました。スクリーンショット: ${OUT_DIR}`,
+    );
+    if (strict && allIssues.length > 0) {
+      process.exitCode = 1;
+    }
+  } finally {
+    if (browser) await browser.close();
+    if (preview) preview.kill("SIGTERM");
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

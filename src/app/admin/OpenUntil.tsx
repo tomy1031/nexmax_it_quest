@@ -54,7 +54,7 @@ function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
 
   return (
     <section
-      className="glass text-ink flex flex-col gap-4 rounded-[24px] p-5"
+      className="glass-rainbow text-ink flex flex-col gap-4 rounded-[26px] p-5"
       data-testid="admin-lock"
     >
       <h2 className="text-xl font-extrabold">

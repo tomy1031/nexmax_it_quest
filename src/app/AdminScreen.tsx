@@ -27,10 +27,18 @@ export function AdminScreen() {
   const loaded = useAppSettings((s) => s.loaded);
 
   return (
-    <main className="bg-pastel-page h-full overflow-y-auto px-4 py-6">
+    <main
+      className="bg-pastel-page h-full overflow-y-auto px-4 py-6"
+      style={{
+        backgroundImage: `url(${import.meta.env.BASE_URL}img/ui/bg-sky-clouds.webp)`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed",
+      }}
+    >
       <div className="mx-auto flex max-w-5xl flex-col gap-5">
         <header className="flex items-center justify-between">
-          <h1 className="text-ink text-3xl font-extrabold drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">
+          <h1 className="inline-flex items-center gap-2 rounded-full border-2 border-white bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-5 py-2 text-2xl font-extrabold text-white shadow-[0_4px_0_#105187]">
             <RubyText text={t("admin.title")} />
           </h1>
           <button
@@ -50,7 +58,7 @@ export function AdminScreen() {
           </>
         ) : (
           <p
-            className="glass text-ink rounded-[24px] p-5 text-lg font-bold"
+            className="glass-rainbow text-ink rounded-[26px] p-5 text-lg font-bold"
             data-testid="admin-denied"
           >
             <RubyText text={t("admin.notAdmin")} />
@@ -85,7 +93,7 @@ function TeacherSection() {
             : "admin.errNetwork";
 
   return (
-    <section className="glass text-ink flex flex-col gap-4 rounded-[24px] p-5">
+    <section className="glass-rainbow text-ink flex flex-col gap-4 rounded-[26px] p-5">
       <h2 className="text-xl font-extrabold">
         <RubyText text={t("admin.teacherTitle")} />
       </h2>

@@ -234,52 +234,52 @@ export function Lights({ preset }: { preset: LightPreset }) {
     case "day":
       return (
         <>
-          <hemisphereLight args={["#e6f5ff", "#b9b4a2", 2.3]} />
-          <directionalLight position={[8, 14, 6]} intensity={2.5} color="#fff8ec" />
-          <ambientLight intensity={0.5} />
+          <hemisphereLight args={["#d6f2ff", "#d4efd6", 2.35]} />
+          <directionalLight position={[8, 14, 6]} intensity={2.55} color="#fffaf0" />
+          <ambientLight intensity={0.55} color="#fff9ff" />
         </>
       );
     case "room":
       return (
         <>
-          <hemisphereLight args={["#fff7ec", "#a8977f", 1.9]} />
-          <directionalLight position={[-3, 5, 2]} intensity={1.9} color="#fff3dc" />
-          <pointLight position={[0, 2.4, 0]} intensity={7} distance={9} color="#fff5e6" />
-          <ambientLight intensity={0.35} />
+          <hemisphereLight args={["#fffaf0", "#ebd2b6", 1.82]} />
+          <directionalLight position={[-4, 5.5, 2.5]} intensity={1.72} color="#fff3dc" />
+          <pointLight position={[0, 2.5, 0]} intensity={5.2} distance={10.5} color="#fff4e2" />
+          <ambientLight intensity={0.34} color="#fff7ec" />
         </>
       );
     case "underground":
       return (
         <>
-          <hemisphereLight args={["#f6faff", "#a2aab6", 2.1]} />
-          <directionalLight position={[2, 8, 4]} intensity={1.5} color="#ffffff" />
-          <ambientLight intensity={0.6} />
+          <hemisphereLight args={["#f4faff", "#c4d4ec", 2.15]} />
+          <directionalLight position={[2, 8, 4]} intensity={1.55} color="#ffffff" />
+          <ambientLight intensity={0.62} color="#f5f8ff" />
         </>
       );
     case "train":
       return (
         <>
-          <hemisphereLight args={["#ffffff", "#a8aebb", 2.1]} />
-          <directionalLight position={[0, 6, 2]} intensity={1.3} />
-          <ambientLight intensity={0.65} />
+          <hemisphereLight args={["#ffffff", "#cad4ec", 2.15]} />
+          <directionalLight position={[0, 6, 2]} intensity={1.35} color="#fffdf8" />
+          <ambientLight intensity={0.68} color="#f6f9ff" />
         </>
       );
     case "night":
-      // 夜の 駅と 電車（帰りの 電車）。黒く しない（パステルの 色合い）。少し 落として、あたたかい 色に する
+      // 夜の 駅と 電車（帰りの 電車）。黒く しない（パステルの 色合い）。あたたかい 街灯と ラベンダーの 夜気
       return (
         <>
-          <hemisphereLight args={["#ffe9cc", "#6f7890", 1.6]} />
-          <directionalLight position={[2, 8, 4]} intensity={0.95} color="#ffe2b8" />
-          <ambientLight intensity={0.45} color="#c8cff0" />
+          <hemisphereLight args={["#ffebd2", "#8594c2", 1.7]} />
+          <directionalLight position={[2, 8, 4]} intensity={1.0} color="#ffe6be" />
+          <ambientLight intensity={0.5} color="#cfd7fa" />
         </>
       );
     case "rain":
-      // 雨の 朝の 外。空が くもって 光が やわらかい（かげを 浅く）。黒く しない（パステルの 色合い）
+      // 雨の 朝の 外。くもって やわらかい パステル水色・あじさい色の 光
       return (
         <>
-          <hemisphereLight args={["#e3ebf3", "#9aa4b0", 2.2]} />
-          <directionalLight position={[6, 14, 8]} intensity={1.1} color="#eef3fa" />
-          <ambientLight intensity={0.6} color="#dfe6ee" />
+          <hemisphereLight args={["#dcebf8", "#b8c8df", 2.25]} />
+          <directionalLight position={[6, 14, 8]} intensity={1.18} color="#f2f7ff" />
+          <ambientLight intensity={0.64} color="#e5eef8" />
         </>
       );
   }

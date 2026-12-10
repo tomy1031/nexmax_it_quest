@@ -249,7 +249,7 @@ function QuizRound({
 
   return (
     <div
-      className="mx-auto flex w-full max-w-xl flex-col gap-3"
+      className="mx-auto flex w-full max-w-xl flex-col gap-3 px-1 pt-2 pb-3"
       data-testid="word-quiz"
       data-mode={mode}
       data-type={q.type}
@@ -257,26 +257,31 @@ function QuizRound({
       data-answer={q.id}
     >
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <span
-            className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white shadow-xs ${weekly ? "bg-[linear-gradient(180deg,#d88a1e,#a8620c)]" : "bg-[linear-gradient(180deg,#30c286,#1c9565)]"}`}
-          >
+        <div className="relative flex items-center justify-center">
+          <img
+            src={`${import.meta.env.BASE_URL}img/ui/ribbon-rainbow.webp`}
+            alt=""
+            className="h-18 w-auto max-w-[330px] drop-shadow-[0_4px_8px_rgba(74,52,38,0.16)]"
+          />
+          <span className="text-ink absolute top-[13px] text-[17px] leading-tight font-black whitespace-nowrap">
             {weekly && "🏆 "}
             <RubyText text={t(daily ? "daily.title" : weekly ? "weekly.title" : "wquiz.title")} />
           </span>
-          {streak >= 2 && (
-            <span
-              className="pop rounded-full bg-[linear-gradient(180deg,#e08b1a,#b0630c)] px-3 py-1 text-sm font-extrabold text-white shadow-xs"
-              data-testid="word-quiz-streak"
-            >
-              🔥 <RubyText text={t("quiz.streak", { n: streak })} />
-            </span>
-          )}
-          <span
-            className="text-ink rounded-full bg-[#f4e8d2] px-3 py-0.5 text-sm font-extrabold"
-            data-testid="word-quiz-count"
-          >
-            {t("check.count", { n: index + 1, total })}
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {streak >= 2 && (
+              <span
+                className="pop rounded-full bg-[linear-gradient(180deg,#f0932b,#c96d0f)] px-3.5 py-0.5 text-sm font-extrabold text-white shadow-xs"
+                data-testid="word-quiz-streak"
+              >
+                🔥 <RubyText text={t("quiz.streak", { n: streak })} />
+              </span>
+            )}
+          </div>
+          <span className="text-ink inline-flex items-center gap-1 rounded-full border border-[#e3d1b2] bg-[#fff6e2] px-3 py-0.5 text-sm font-extrabold">
+            <span aria-hidden>✨</span>
+            <span data-testid="word-quiz-count">{t("check.count", { n: index + 1, total })}</span>
           </span>
         </div>
         {/* 進み具合の ミント・レインボーバー */}
@@ -368,7 +373,7 @@ function QuizRound({
               </div>
             </>
           )}
-          <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {q.options.map((id) => {
               const w = wordById(id);
               const state = stateOf(id);
@@ -384,17 +389,17 @@ function QuizRound({
                 <button
                   key={id}
                   type="button"
-                  className={`btn ${color} justify-between py-1.5 text-2xl`}
+                  className={`btn ${color} justify-between px-4 pt-3 pb-2 text-xl`}
                   onClick={() => choose(id)}
                   aria-disabled={answered}
                   data-testid={`word-quiz-option-${id}`}
                   data-state={state}
                 >
-                  <span className="flex-1 text-center leading-loose">
+                  <span className="flex-1 text-center leading-snug">
                     <RubyText text={w?.word ?? id} />
                   </span>
-                  {state === "answer" && <IconCheck className="h-7 w-7 shrink-0" />}
-                  {state === "wrong" && <IconClose className="h-6 w-6 shrink-0" />}
+                  {state === "answer" && <IconCheck className="h-6 w-6 shrink-0" />}
+                  {state === "wrong" && <IconClose className="h-5 w-5 shrink-0" />}
                 </button>
               );
             })}

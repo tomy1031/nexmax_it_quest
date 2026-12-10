@@ -206,7 +206,7 @@ export function DrugstoreScene() {
       <ambientLight intensity={0.42} color="#f6fff8" />
       <pointLight position={[-2, 2.7, 0]} intensity={4.5} distance={10} color="#ffffff" />
       <pointLight position={[2.5, 2.7, -1.5]} intensity={4} distance={9} color="#ffffff" />
-      <color attach="background" args={["#bfe3f6"]} />
+      <color attach="background" args={["#b8e8ff"]} />
       <mesh geometry={room} material={FLAT} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />

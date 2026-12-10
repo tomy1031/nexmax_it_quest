@@ -56,29 +56,50 @@ export function NMChat({
 
   return (
     <div
-      className="text-ink flex h-[min(84vh,700px)] w-full overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl"
+      className="text-ink flex h-[min(84vh,700px)] w-full overflow-hidden rounded-[28px] border-[3px] border-[#e6d2ae] bg-[#fffef8] shadow-[0_18px_44px_rgba(74,52,38,0.2)]"
       data-testid="nmchat"
     >
-      <aside className="flex w-44 shrink-0 flex-col gap-1.5 bg-[#235d6e] p-3.5 text-white sm:w-56">
-        <p className="mb-2 text-lg font-black tracking-wide">
-          <RubyText text={t("chat.title")} />
-        </p>
-        <p className="text-xs font-bold text-white/90">
+      {/* 見本準拠の パステルティール左サイドバー */}
+      <aside className="flex w-48 shrink-0 flex-col gap-1.5 bg-[linear-gradient(180deg,#70c1c9_0%,#58acb6_100%)] p-3.5 text-white shadow-[inset_-1px_0_0_rgba(255,255,255,0.28)] sm:w-60">
+        <div className="mb-1 flex items-center justify-between border-b border-white/25 pb-2.5">
+          <p className="flex items-center gap-2 text-lg font-black tracking-wide [text-shadow:0_1px_2px_rgba(20,76,84,0.28)]">
+            <img
+              src={`${BASE}img/ui/menu-chat.webp`}
+              alt=""
+              className="h-7 w-7 object-contain drop-shadow-xs"
+            />
+            <RubyText text={t("chat.title")} />
+          </p>
+          <span
+            aria-hidden
+            className="grid h-7 w-7 place-items-center rounded-lg bg-white/20 text-sm font-bold"
+          >
+            ✎
+          </span>
+        </div>
+        <p className="px-2 pt-1 text-xs font-extrabold tracking-wider text-white/90">
           <RubyText text={t("chat.channels")} />
         </p>
         {channels.map((c) => {
           const unread = mode === "onboarding" && c.id === must && !read;
+          const active = channel === c.id;
           return (
             <button
               key={c.id}
               type="button"
               onClick={() => open(c.id)}
-              className={`flex items-center justify-between rounded-xl px-2.5 py-2 text-left font-extrabold text-white transition ${channel === c.id ? "bg-[#1f9b6c] shadow-sm" : "hover:bg-white/15"} ${unread ? "ring-sun ring-2" : ""}`}
+              className={`flex items-center justify-between rounded-2xl px-3 py-2.5 text-left text-sm font-extrabold text-white transition sm:text-base ${
+                active
+                  ? "bg-white/30 shadow-[inset_0_2px_0_rgba(255,255,255,0.45)] ring-1 ring-white/55"
+                  : "hover:bg-white/16"
+              } ${unread ? "ring-2 ring-[#ffe37a]" : ""}`}
               data-testid={`channel-${c.id}`}
             >
-              <span># {c.name}</span>
+              <span className="truncate [text-shadow:0_1px_1px_rgba(18,74,82,0.25)]">
+                # {c.name}
+              </span>
               {unread && (
-                <span className="rounded-full bg-[#e25868] px-2 py-0.5 text-xs font-extrabold text-white">
+                <span className="shrink-0 rounded-full bg-[#f26476] px-2.5 py-0.5 text-xs font-extrabold text-white shadow-xs">
                   <RubyText text={t("chat.unread")} />
                 </span>
               )}
@@ -86,18 +107,27 @@ export function NMChat({
           );
         })}
       </aside>
-      <section className="flex min-w-0 flex-1 flex-col bg-[#fffdf7]">
+      <section className="flex min-w-0 flex-1 flex-col bg-[#fffef9]">
         {current ? (
           <>
-            <header className="border-b-2 border-[#efe2c6] bg-[#fff9ec] px-4 py-3">
-              <p className="text-lg font-extrabold"># {current.name}</p>
-              <p className="text-cocoa text-sm font-bold">
-                <RubyText text={current.topic} />
-              </p>
+            <header className="flex items-center justify-between gap-3 border-b-2 border-[#f0e3ca] bg-[linear-gradient(90deg,#f5fcfd,#fffaf0)] px-5 py-3.5">
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 text-lg font-extrabold text-[#2e6c78]">
+                  <span aria-hidden className="text-xl">
+                    💬
+                  </span>
+                  <span>
+                    <RubyText text={t("chat.title")} /> — #{current.name}
+                  </span>
+                </p>
+                <p className="text-cocoa truncate text-sm font-bold">
+                  <RubyText text={current.topic} />
+                </p>
+              </div>
             </header>
             {/* 文が多いときは、この中だけが動く。下につづきがあるときは「▼」を出す */}
             <div
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
+              className="pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fffef9] px-5 pt-4 pb-6"
               onScroll={(e) => {
                 const el = e.currentTarget;
                 setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 8);
@@ -106,44 +136,56 @@ export function NMChat({
                 if (el && moreBelow === null) setMoreBelow(el.scrollHeight > el.clientHeight + 8);
               }}
             >
-              {current.messages.map((m, i) => (
-                <div key={i} className="mb-4 flex gap-3">
-                  <Avatar who={m.from} />
-                  <div className="min-w-0">
-                    <p className="flex items-baseline gap-2">
-                      <span className="font-extrabold">
-                        <RubyText text={chatName(m.from)} />
-                      </span>
-                      <span className="text-cocoa/70 text-xs font-bold">{m.time}</span>
-                    </p>
-                    {m.lines.map((l, j) => (
-                      <p key={j} className="text-lg leading-[2.05] break-words">
-                        <GlossText text={fill(l, vars)} />
+              {current.messages.map((m, i) => {
+                const isMe = m.from === "me";
+                return (
+                  <div
+                    key={i}
+                    className={`mb-4 flex items-start gap-3 ${isMe ? "flex-row-reverse" : ""}`}
+                  >
+                    <Avatar who={m.from} />
+                    <div
+                      className={`max-w-[84%] min-w-0 rounded-[22px] border px-4 py-2.5 shadow-[0_2px_8px_rgba(74,52,38,0.06)] ${
+                        isMe
+                          ? "rounded-tr-md border-[#bce9e4] bg-[#dcf7f3]"
+                          : "rounded-tl-md border-[#ecdcc0] bg-[#f7efe0]"
+                      }`}
+                    >
+                      <p className="mb-0.5 flex items-baseline gap-2">
+                        <span className="text-sm font-extrabold text-[#2e6c78]">
+                          <RubyText text={chatName(m.from)} />
+                        </span>
+                        <span className="text-cocoa/65 text-xs font-bold">{m.time}</span>
                       </p>
-                    ))}
+                      {m.lines.map((l, j) => (
+                        <p key={j} className="text-lg leading-[2.05] font-medium break-words">
+                          <GlossText text={fill(l, vars)} />
+                        </p>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             {moreBelow && (
-              <div className="pointer-events-none relative -mt-10 h-10 bg-gradient-to-t from-[#fffdf7] to-transparent text-center text-xl leading-10 text-[#1f9b6c]">
+              <div className="pointer-events-none relative -mt-10 h-10 bg-gradient-to-t from-[#fffef9] to-transparent text-center text-xl leading-10 text-[#39b59a]">
                 ▼
               </div>
             )}
           </>
         ) : (
-          <div className="text-cocoa grid flex-1 place-items-center p-6 text-center text-xl font-extrabold">
+          <div className="text-cocoa grid flex-1 place-items-center bg-[#fffef9] p-6 text-center text-xl font-extrabold">
             <RubyText text={t("chat.readHint")} />
           </div>
         )}
-        <footer className="flex items-center justify-between gap-2 border-t-2 border-[#efe2c6] bg-[#fff9ec] px-4 py-3">
-          <span className="text-sm font-extrabold text-[#157a4e]">
+        <footer className="flex items-center justify-between gap-3 border-t-2 border-[#f0e3ca] bg-[#fcf6e8] px-5 py-3">
+          <span className="text-sm font-extrabold text-[#1c8a5e]">
             {mode === "onboarding" && read && <RubyText text={t("chat.readDone")} />}
           </span>
           {read && (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary rounded-full px-6 py-2"
               onClick={onDone}
               data-testid="nmchat-close"
             >

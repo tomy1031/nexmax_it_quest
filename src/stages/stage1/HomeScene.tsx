@@ -10,6 +10,7 @@ import { Prop } from "@/factory/props";
 import { LaptopScreen } from "@/factory/small-parts";
 import { drawWindowTrees } from "@/factory/season-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
+import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { currentSeason, gameDate } from "@/lib/season";
 import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
@@ -164,43 +165,45 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
   );
   const room = useMemo(() => {
     const p = [
-      // 床（部屋・ろうかは 木、おふろ・トイレは 明るい灰色、玄関は タイル）
-      box(3.8, 0.1, 5.0, "#c99a6b", { pos: [-1.3, -0.05, -0.3] }),
-      box(1.3, 0.1, 5.0, "#d1a878", { pos: [1.25, -0.05, -0.3] }),
-      box(1.3, 0.1, 1.9, "#dfe8ec", { pos: [2.55, -0.05, -1.85] }),
-      box(1.3, 0.1, 1.4, "#eef0ea", { pos: [2.55, -0.05, -0.2] }),
-      box(1.3, 0.1, 1.7, "#b9b4ab", { pos: [2.55, -0.09, 1.35] }),
-      box(1.3, 0.04, 0.06, "#8f8a80", { pos: [2.55, 0.0, 0.52] }),
+      // 床の下地（部屋と廊下は WoodFloor に木目フローリングを貼る。おふろ・トイレ・玄関はそのまま）
+      box(5.1, 0.1, 5.0, "#e2b270", { pos: [-0.65, -0.052, -0.3] }),
+      box(1.3, 0.1, 1.9, "#e6f2f7", { pos: [2.55, -0.05, -1.85] }),
+      box(1.3, 0.1, 1.4, "#f4f6f0", { pos: [2.55, -0.05, -0.2] }),
+      box(1.3, 0.1, 1.7, "#c9c4ba", { pos: [2.55, -0.09, 1.35] }),
+      box(1.3, 0.04, 0.06, "#9f998e", { pos: [2.55, 0.0, 0.52] }),
       // 外の かべ（おく・左・右は 高く、手前は ひくい）
-      box(6.55, WALL, 0.15, "#f7eee0", { pos: [0, WALL / 2, -2.875] }),
-      box(0.15, WALL, 5.15, "#f9f1e4", { pos: [-3.275, WALL / 2, -0.3] }),
-      box(0.15, WALL, 5.15, "#f9f1e4", { pos: [3.275, WALL / 2, -0.3] }),
-      box(6.55, 0.32, 0.15, "#f2e6d4", { pos: [0, 0.16, 2.275] }),
+      box(6.55, WALL, 0.15, "#fff8e8", { pos: [0, WALL / 2, -2.875] }),
+      box(0.15, WALL, 5.15, "#fffaef", { pos: [-3.275, WALL / 2, -0.3] }),
+      box(0.15, WALL, 5.15, "#fffaef", { pos: [3.275, WALL / 2, -0.3] }),
+      box(6.55, 0.32, 0.15, "#faefdb", { pos: [0, 0.16, 2.275] }),
+      // 白い幅木（かべの下のふちどり。立体感を出す）
+      box(5.1, 0.07, 0.025, "#f4ead8", { pos: [-0.65, 0.035, -2.79] }),
+      box(0.025, 0.07, 5.0, "#f4ead8", { pos: [-3.19, 0.035, -0.3] }),
       // 部屋と ろうかの あいだ（x=0.6。ドアの所は あける）
-      box(0.12, LOW, 1.3, "#f3e8d8", { pos: [0.6, LOW / 2, -2.15] }),
-      box(0.12, LOW, 3.55, "#f3e8d8", { pos: [0.6, LOW / 2, 0.475] }),
+      box(0.12, LOW, 1.3, "#fcf4e6", { pos: [0.6, LOW / 2, -2.15] }),
+      box(0.12, LOW, 3.55, "#fcf4e6", { pos: [0.6, LOW / 2, 0.475] }),
       // おふろ・トイレの かべ（x=1.9。ドアの所は あける）
-      box(0.12, LOW, 0.75, "#eef2f4", { pos: [1.9, LOW / 2, -2.42] }),
-      box(0.12, LOW, 1.15, "#eef2f4", { pos: [1.9, LOW / 2, -1.02] }),
-      box(0.12, LOW, 0.4, "#eef2f4", { pos: [1.9, LOW / 2, 0.3] }),
-      box(1.3, LOW, 0.12, "#eef2f4", { pos: [2.55, LOW / 2, -0.9] }),
-      box(1.3, LOW, 0.12, "#eef2f4", { pos: [2.55, LOW / 2, 0.5] }),
-      // 窓（おくの かべ。つくえの上）と カーテン
+      box(0.12, LOW, 0.75, "#f3f7f9", { pos: [1.9, LOW / 2, -2.42] }),
+      box(0.12, LOW, 1.15, "#f3f7f9", { pos: [1.9, LOW / 2, -1.02] }),
+      box(0.12, LOW, 0.4, "#f3f7f9", { pos: [1.9, LOW / 2, 0.3] }),
+      box(1.3, LOW, 0.12, "#f3f7f9", { pos: [2.55, LOW / 2, -0.9] }),
+      box(1.3, LOW, 0.12, "#f3f7f9", { pos: [2.55, LOW / 2, 0.5] }),
+      // 窓（おくの かべ。つくえの上）と さわやかな セージ色の カーテン
       box(1.7, 0.08, 0.1, "#ffffff", { pos: [-0.3, 2.12, -2.78] }),
       box(1.7, 0.08, 0.1, "#ffffff", { pos: [-0.3, 0.98, -2.78] }),
       box(0.06, 1.1, 0.08, "#ffffff", { pos: [-0.3, 1.55, -2.76] }),
-      box(2.1, 0.05, 0.08, "#d8d0c4", { pos: [-0.3, 2.22, -2.72] }),
-      box(0.35, 1.25, 0.05, "#b9dcc3", { pos: [-1.28, 1.6, -2.7] }),
-      box(0.35, 1.25, 0.05, "#b9dcc3", { pos: [0.68 - 0.1, 1.6, -2.7] }),
+      box(2.1, 0.05, 0.08, "#dfd6c8", { pos: [-0.3, 2.22, -2.72] }),
+      box(0.35, 1.25, 0.05, "#9cdbb0", { pos: [-1.28, 1.6, -2.7] }),
+      box(0.35, 1.25, 0.05, "#9cdbb0", { pos: [0.68 - 0.1, 1.6, -2.7] }),
       // ベッドの横の台（目覚ましを置く）
-      block(0.44, 0.5, 0.42, "#a8754e", { pos: [-1.45, 0, -2.56] }),
+      block(0.44, 0.5, 0.42, "#d8a468", { pos: [-1.45, 0, -2.56] }),
       // かがみ（クローゼットの横）
       box(0.04, 1.4, 0.55, "#d8eef8", { pos: [-3.17, 1.2, 0.85] }),
-      box(0.05, 1.5, 0.65, "#d6bb93", { pos: [-3.19, 1.2, 0.85] }),
+      box(0.05, 1.5, 0.65, "#e6c38d", { pos: [-3.19, 1.2, 0.85] }),
       // テレビ台
-      block(0.38, 0.4, 1.0, "#b98a5e", { pos: [0.4, 0, 0.9] }),
+      block(0.38, 0.4, 1.0, "#d8a26c", { pos: [0.4, 0, 0.9] }),
       // せんたく機（白い箱と まるい ふた）
-      block(0.6, 0.85, 0.6, "#f4f4f2", { pos: [1.57, 0, -2.47] }),
+      block(0.6, 0.85, 0.6, "#f7f7f5", { pos: [1.57, 0, -2.47] }),
       cyl(0.2, 0.04, "#cfe3ee", { pos: [1.57, 0.87, -2.47] }),
       // おふろ: 湯ぶね・お湯・せんめん台
       block(1.2, 0.55, 0.72, "#ffffff", { pos: [2.57, 0, -2.42] }),
@@ -210,17 +213,13 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
       // トイレの紙
       cyl(0.06, 0.1, "#ffffff", { pos: [3.15, 0.7, 0.15], rot: [Math.PI / 2, 0, 0] }),
       // 玄関: くつばこ・くつ・ドア（東の かべ）
-      block(0.9, 0.85, 0.32, "#c9a37a", { pos: [2.55, -0.05, 0.68] }),
+      block(0.9, 0.85, 0.32, "#e4bc8a", { pos: [2.55, -0.05, 0.68] }),
       block(0.12, 0.08, 0.26, "#ffffff", { pos: [2.45, -0.05, 1.7] }),
       block(0.12, 0.08, 0.26, "#ffffff", { pos: [2.6, -0.05, 1.7] }),
       block(0.11, 0.07, 0.24, "#3b2a24", { pos: [2.9, -0.05, 1.05] }),
       block(0.11, 0.07, 0.24, "#3b2a24", { pos: [3.03, -0.05, 1.05] }),
-      box(0.07, 2.05, 0.95, "#8a6a4e", { pos: [3.17, 1.0, 1.4] }),
-      box(0.05, 0.05, 0.14, "#e0c060", { pos: [3.12, 1.0, 1.08] }),
-      // 床の板の目（部屋）
-      ...Array.from({ length: 8 }, (_, i) =>
-        box(0.02, 0.004, 5.0, "#b5875b", { pos: [-3.0 + i * 0.48, 0.002, -0.3] }),
-      ),
+      box(0.07, 2.05, 0.95, "#b58b62", { pos: [3.17, 1.0, 1.4] }),
+      box(0.05, 0.05, 0.14, "#e6c45c", { pos: [3.12, 1.0, 1.08] }),
     ];
     return merge(p);
   }, []);
@@ -228,8 +227,73 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={["#e8f2f6"]} />
+      <color attach="background" args={["#d8f3ff"]} />
       <mesh geometry={room} material={FLAT} />
+      {/* 軽量な木目フローリング（部屋＋ろうか） */}
+      <WoodFloor
+        variant="maple"
+        size={[3.8, 5.0]}
+        position={[-1.3, 0.001, -0.3]}
+        repeat={[2.2, 2.6]}
+      />
+      <WoodFloor
+        variant="maple"
+        size={[1.3, 5.0]}
+        position={[1.25, 0.001, -0.3]}
+        repeat={[0.8, 2.6]}
+      />
+      {/* かべの根元のやわらかな陰影（AO） */}
+      <WallAoStrip
+        position={[-0.65, -2.79]}
+        length={5.1}
+        depth={0.34}
+        rotationY={0}
+        opacity={0.42}
+      />
+      <WallAoStrip
+        position={[-3.19, -0.3]}
+        length={5.0}
+        depth={0.34}
+        rotationY={Math.PI / 2}
+        opacity={0.38}
+      />
+      <WallAoStrip
+        position={[0.53, 0.45]}
+        length={3.55}
+        depth={0.28}
+        rotationY={-Math.PI / 2}
+        opacity={0.34}
+      />
+      <WallAoStrip
+        position={[0.67, 0.45]}
+        length={3.55}
+        depth={0.28}
+        rotationY={Math.PI / 2}
+        opacity={0.3}
+      />
+      {/* 朝の窓からの明るい日だまり（雨の朝は消す） */}
+      {!rain && (
+        <SunbeamPatch
+          position={[-0.45, -1.15]}
+          size={[2.3, 2.7]}
+          rotationY={-0.18}
+          color="#fff0bc"
+          opacity={0.2}
+        />
+      )}
+      {/* 家具の下のやわらかい接地影（コンタクトシャドウ） */}
+      <ContactShadow position={[BED[0], BED[1] + 0.05]} size={[1.8, 2.4]} opacity={0.44} />
+      <ContactShadow position={[-1.45, -2.56]} size={[0.64, 0.6]} opacity={0.38} />
+      <ContactShadow position={[-0.3, -2.4]} size={[1.68, 0.96]} opacity={0.38} />
+      <ContactShadow position={[-0.3, -1.75]} size={[0.78, 0.78]} opacity={0.34} />
+      <ContactShadow position={[-2.9, 0.02]} size={[0.88, 1.38]} opacity={0.46} />
+      <ContactShadow position={[-1.3, 0.9]} size={[1.1, 1.7]} opacity={0.42} />
+      <ContactShadow position={[-0.35, 0.9]} size={[0.65, 0.98]} opacity={0.34} />
+      <ContactShadow position={[0.4, 0.9]} size={[0.58, 1.22]} opacity={0.42} />
+      <ContactShadow position={[0.92, -2.4]} size={[0.88, 0.88]} opacity={0.42} />
+      <ContactShadow position={[1.57, -2.47]} size={[0.8, 0.8]} opacity={0.38} />
+      <ContactShadow position={[0.86, 1.0]} size={[0.75, 1.54]} opacity={0.38} />
+      <ContactShadow position={[0.35, -1.75]} size={[0.55, 0.55]} opacity={0.34} />
       <WalkSurface size={[6.4, 5.0]} center={[0, -0.3]} />
       <Prop url="home/bed" position={[BED[0], 0, BED[1]]} />
       <Prop url="home/desk" position={[-0.3, 0, -2.4]} />
@@ -357,40 +421,73 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
   );
 }
 
-/** 窓の外（朝の空と、遠くの家とビルと、手前の木）。窓のガラスの所に貼る（かべより前）。 */
+/** 窓の外（朝の空とふわふわ雲、遠くの街並み、手前の季節の木）。窓のガラスの所に貼る（かべより前）。 */
 function WindowView({ rain }: { rain: boolean }) {
   return (
     <CanvasPanel
       width={1.6}
       height={1.1}
-      ppm={220}
+      ppm={240}
       position={[-0.3, 1.55, -2.797]}
       emissive
       draw={(ctx, w, h) => {
         const g = ctx.createLinearGradient(0, 0, 0, h);
-        // 雨の 朝は くもり空（はい色の 水色。黒く しない）
-        g.addColorStop(0, rain ? "#9aa9b8" : "#7cc4f5");
-        g.addColorStop(1, rain ? "#d6dde4" : "#e3f4ff");
+        // 雨の 朝は くもり空（はい色の 水色。黒く しない）。晴れは 澄んだ 春の 青空
+        g.addColorStop(0, rain ? "#96a8ba" : "#56c7ff");
+        g.addColorStop(0.65, rain ? "#bcc8d4" : "#9fe3ff");
+        g.addColorStop(1, rain ? "#dce3ea" : "#e6f8ff");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
-        const cols = ["#c9ccd2", "#b8bec8", "#d8d2c6", "#a9b3bf"];
+
+        // 晴れの日はふわふわの白い雲とやさしい朝日の光
+        if (!rain) {
+          const sun = ctx.createRadialGradient(w * 0.16, h * 0.24, 4, w * 0.16, h * 0.24, w * 0.28);
+          sun.addColorStop(0, "rgba(255, 252, 224, 0.92)");
+          sun.addColorStop(0.35, "rgba(255, 245, 200, 0.35)");
+          sun.addColorStop(1, "rgba(255, 245, 200, 0)");
+          ctx.fillStyle = sun;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+          for (const [cx, cy, r] of [
+            [w * 0.26, h * 0.28, w * 0.085],
+            [w * 0.35, h * 0.24, w * 0.105],
+            [w * 0.45, h * 0.29, w * 0.08],
+            [w * 0.72, h * 0.25, w * 0.08],
+            [w * 0.81, h * 0.22, w * 0.095],
+            [w * 0.89, h * 0.27, w * 0.07],
+          ] as const) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 遠くの明るいパステル調の街並み
+        const cols = ["#dce4ee", "#cfd8e4", "#e8e3da", "#c5d1df"];
         for (let i = 0; i < 9; i += 1) {
-          const bw = w * (0.08 + ((i * 7) % 5) * 0.02);
-          const bh = h * (0.2 + ((i * 13) % 7) * 0.06);
+          const bw = w * (0.085 + ((i * 7) % 5) * 0.018);
+          const bh = h * (0.2 + ((i * 13) % 7) * 0.055);
           const x = (i / 9) * w + ((i * 17) % 11);
           ctx.fillStyle = cols[i % cols.length]!;
-          ctx.fillRect(x, h * 0.78 - bh, bw, bh + h * 0.3);
-          ctx.fillStyle = "rgba(60,80,110,0.35)";
-          for (let y = h * 0.78 - bh + 8; y < h * 0.76; y += 14) ctx.fillRect(x + 4, y, bw - 8, 4);
+          ctx.fillRect(x, h * 0.8 - bh, bw, bh + h * 0.25);
+          ctx.fillStyle = "rgba(110, 140, 175, 0.24)";
+          for (let y = h * 0.8 - bh + 8; y < h * 0.78; y += 13) ctx.fillRect(x + 4, y, bw - 8, 4);
         }
-        if (!rain) {
-          ctx.fillStyle = "#e9c15a";
-          ctx.beginPath();
-          ctx.arc(w * 0.12, h * 0.6, w * 0.05, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        // 手前の木（季節で色が変わる。春は桜）
+
+        // 手前の木（季節で色が変わる。春はパステル桜）
         drawWindowTrees(ctx, w, h, currentSeason());
+
+        // うっすら斜めのガラス光沢
+        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.08, 0);
+        ctx.lineTo(w * 0.22, 0);
+        ctx.lineTo(0, h * 0.55);
+        ctx.lineTo(0, h * 0.34);
+        ctx.closePath();
+        ctx.fill();
+
         if (rain) drawRainOnGlass(ctx, w, h);
       }}
     />

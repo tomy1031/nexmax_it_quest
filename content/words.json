@@ -14,6 +14,7 @@
       "id": "nyusha",
       "word": "入社",
       "icon": "🏢",
+      "img": "nyusha.webp",
       "easy": "会社に 入って、働きはじめる ことです。",
       "en": "joining a company",
       "kind": "work"
@@ -85,6 +86,7 @@
       "id": "aoshingo",
       "word": "青信号",
       "icon": "🟢",
+      "img": "aoshingo.webp",
       "easy": "「進んで いい」の 信号です。",
       "en": "green light",
       "kind": "life"
@@ -93,6 +95,7 @@
       "id": "akashingo",
       "word": "赤信号",
       "icon": "🔴",
+      "img": "akashingo.webp",
       "easy": "「止まって ください」の 信号です。",
       "en": "red light",
       "kind": "life"
@@ -119,6 +122,7 @@
       "id": "yajirushi",
       "word": "矢印",
       "icon": "↗️",
+      "img": "yajirushi.webp",
       "easy": "行く ほうを 教える マークです。",
       "en": "arrow",
       "kind": "life"
@@ -127,6 +131,7 @@
       "id": "tenmetsu",
       "word": "点滅",
       "icon": "✨",
+      "img": "tenmetsu.webp",
       "easy": "ライトが ついたり、消えたり する ことです。",
       "en": "blinking / flashing",
       "kind": "life"
@@ -144,6 +149,7 @@
       "id": "kanban",
       "word": "看板",
       "icon": "🪧",
+      "img": "kanban.webp",
       "easy": "駅や 店の 名前を 書いた ものです。",
       "en": "sign / signboard",
       "kind": "life"
@@ -152,6 +158,7 @@
       "id": "denkokeijiban",
       "word": "電光掲示板",
       "icon": "📟",
+      "img": "denkokeijiban.webp",
       "easy": "次の 電車の 時間が 出る ところです。",
       "en": "electronic departure board",
       "kind": "life"
@@ -160,6 +167,7 @@
       "id": "chikatetsu",
       "word": "地下鉄",
       "icon": "🚇",
+      "img": "chikatetsu.webp",
       "easy": "地面の 下を 走る 電車です。",
       "en": "subway",
       "kind": "life"
@@ -168,6 +176,7 @@
       "id": "kukan",
       "word": "区間",
       "icon": "↔️",
+      "img": "kukan.webp",
       "easy": "乗る 駅から 降りる 駅までです。",
       "en": "section (between two stations)",
       "kind": "life"
@@ -194,6 +203,7 @@
       "id": "ikikata",
       "word": "行き方",
       "icon": "🧭",
+      "img": "ikikata.webp",
       "easy": "どうやって 行くか、です。",
       "en": "how to get there",
       "kind": "life"
@@ -202,6 +212,7 @@
       "id": "tsukin",
       "word": "通勤",
       "icon": "🚃",
+      "img": "tsukin.webp",
       "easy": "家から 会社へ 行く ことです。",
       "en": "commuting to work",
       "kind": "life"
@@ -210,6 +221,7 @@
       "id": "rushhour",
       "word": "ラッシュアワー",
       "icon": "👥",
+      "img": "rushhour.webp",
       "easy": "朝と 夕方の、電車に 人が 多い 時間です。",
       "en": "rush hour",
       "kind": "life"
@@ -218,6 +230,7 @@
       "id": "mannermode",
       "word": "マナーモード",
       "icon": "📵",
+      "img": "mannermode.webp",
       "easy": "スマホの 音が 出ない モードです。",
       "en": "silent mode",
       "kind": "life"
@@ -226,6 +239,7 @@
       "id": "shumatsu",
       "word": "週末",
       "icon": "📆",
+      "img": "shumatsu.webp",
       "easy": "土曜日と 日曜日です。",
       "en": "weekend",
       "kind": "life"
@@ -234,6 +248,7 @@
       "id": "basho",
       "word": "場所",
       "icon": "📍",
+      "img": "basho.webp",
       "easy": "「ところ」と 同じです。",
       "en": "place",
       "kind": "life"
@@ -242,6 +257,7 @@
       "id": "hoko",
       "word": "方向",
       "icon": "🧭",
+      "img": "hoko.webp",
       "easy": "行く ほう・向いて いる ほうです。",
       "en": "direction",
       "kind": "life"
@@ -260,6 +276,7 @@
       "word": "光る",
       "forms": ["光って", "光り", "光った"],
       "icon": "💡",
+      "img": "hikaru.webp",
       "easy": "ライトが ついて、明るく なる ことです。",
       "en": "to light up / shine",
       "kind": "life"
@@ -269,6 +286,7 @@
       "word": "変わる",
       "forms": ["変わり", "変わって", "変わった"],
       "icon": "🔀",
+      "img": "kawaru.webp",
       "easy": "ちがう ものに なる ことです。",
       "en": "to change (by itself)",
       "kind": "life"
@@ -278,6 +296,7 @@
       "word": "変える",
       "forms": ["変え"],
       "icon": "🔧",
+      "img": "kaeru.webp",
       "easy": "ちがう ものに する ことです。",
       "en": "to change (something)",
       "kind": "life"
@@ -287,6 +306,7 @@
       "word": "選ぶ",
       "forms": ["選び", "選んで", "選ん"],
       "icon": "👉",
+      "img": "erabu.webp",
       "easy": "いくつかの 中から、1つに 決める ことです。",
       "en": "to choose",
       "kind": "life"
@@ -296,6 +316,7 @@
       "word": "決まる",
       "forms": ["決まり", "決まって", "決まった"],
       "icon": "📌",
+      "img": "kimaru.webp",
       "easy": "「これに する」と なる ことです。",
       "en": "to be decided",
       "kind": "work"
@@ -305,6 +326,7 @@
       "word": "見つける",
       "forms": ["見つけ"],
       "icon": "🔍",
+      "img": "mitsukeru.webp",
       "easy": "さがして、「あった！」と なる ことです。",
       "en": "to find",
       "kind": "work"
@@ -314,6 +336,7 @@
       "word": "探す",
       "forms": ["探し", "探して"],
       "icon": "🔎",
+      "img": "sagasu.webp",
       "easy": "どこに あるか、見て 回る ことです。",
       "en": "to look for",
       "kind": "work"
@@ -322,6 +345,7 @@
       "id": "seikai",
       "word": "正解",
       "icon": "⭕",
+      "img": "seikai.webp",
       "easy": "正しい 答えです。",
       "en": "correct answer",
       "kind": "life"
@@ -330,6 +354,7 @@
       "id": "fuseikai",
       "word": "不正解",
       "icon": "❌",
+      "img": "fuseikai.webp",
       "easy": "正しくない 答えです。",
       "en": "wrong answer",
       "kind": "life"
@@ -356,6 +381,7 @@
       "id": "hokokusho",
       "word": "報告書",
       "icon": "📝",
+      "img": "hokokusho.webp",
       "easy": "報告を 書いた ものです。",
       "en": "written report",
       "kind": "work"
@@ -382,6 +408,7 @@
       "id": "junbi",
       "word": "準備",
       "icon": "🎒",
+      "img": "junbi.webp",
       "easy": "する 前に、いる ものを そろえる ことです。",
       "en": "preparation",
       "kind": "work"
@@ -417,6 +444,7 @@
       "id": "honjitsu",
       "word": "本日",
       "icon": "📅",
+      "img": "honjitsu.webp",
       "easy": "「今日」の ていねいな 言い方です。",
       "en": "today (formal)",
       "kind": "work"
@@ -425,6 +453,7 @@
       "id": "moshimasu",
       "word": "申します",
       "icon": "🙇",
+      "img": "moshimasu.webp",
       "easy": "名前を 言う ときの、ていねいな「言います」です。",
       "en": "my name is ... (humble 'to say')",
       "kind": "work"
@@ -433,6 +462,7 @@
       "id": "yoroshii",
       "word": "よろしい",
       "icon": "🙆",
+      "img": "yoroshii.webp",
       "easy": "「いい」の ていねいな 言い方です。",
       "en": "all right / OK (polite)",
       "kind": "work"
@@ -459,6 +489,7 @@
       "id": "orei",
       "word": "お礼",
       "icon": "🙏",
+      "img": "orei.webp",
       "easy": "「ありがとうございます」と 言う ことです。",
       "en": "thanks (expressing gratitude)",
       "kind": "work"
@@ -467,6 +498,7 @@
       "id": "jikoshokai",
       "word": "自己紹介",
       "icon": "🙋",
+      "img": "jikoshokai.webp",
       "easy": "自分の 名前や 好きな ことを 話す ことです。",
       "en": "self-introduction",
       "kind": "work"
@@ -476,6 +508,7 @@
       "word": "話しかける",
       "forms": ["話しかけ"],
       "icon": "🗨️",
+      "img": "hanashikakeru.webp",
       "easy": "自分から 人に 話しはじめる ことです。",
       "en": "to start talking to someone",
       "kind": "work"
@@ -485,6 +518,7 @@
       "word": "伝える",
       "forms": ["伝え"],
       "icon": "📣",
+      "img": "tsutaeru.webp",
       "easy": "話したり 書いたり して、知らせる ことです。",
       "en": "to tell / convey",
       "kind": "work"
@@ -502,6 +536,7 @@
       "id": "daiji",
       "word": "大事",
       "icon": "⭐",
+      "img": "daiji.webp",
       "easy": "とても 大切な ことです。",
       "en": "important",
       "kind": "work"
@@ -510,6 +545,7 @@
       "id": "anshin",
       "word": "安心",
       "icon": "😌",
+      "img": "anshin.webp",
       "easy": "しんぱいが ない ことです。",
       "en": "feeling safe / no worry",
       "kind": "life"
@@ -518,6 +554,7 @@
       "id": "senpai",
       "word": "先輩",
       "icon": "🧑‍🏫",
+      "img": "senpai.webp",
       "easy": "自分より 先に 会社に 入った 人です。",
       "en": "senior colleague",
       "kind": "work"
@@ -526,6 +563,7 @@
       "id": "kongo",
       "word": "今後",
       "icon": "⏭️",
+      "img": "kongo.webp",
       "easy": "これから 先の ことです。",
       "en": "from now on",
       "kind": "work"
@@ -534,6 +572,7 @@
       "id": "timing",
       "word": "タイミング",
       "icon": "⏱️",
+      "img": "timing.webp",
       "easy": "それを するのに いい 時です。",
       "en": "timing",
       "kind": "work"
@@ -542,6 +581,7 @@
       "id": "denwachu",
       "word": "電話中",
       "icon": "📞",
+      "img": "denwachu.webp",
       "easy": "今、電話で 話して いる ことです。",
       "en": "on the phone",
       "kind": "work"
@@ -560,6 +600,7 @@
       "id": "hontowa",
       "word": "本当は",
       "icon": "💡",
+      "img": "hontowa.webp",
       "easy": "「正しいのは こちらです」と 言う ときに 使います。",
       "en": "actually / it should be ...",
       "kind": "work"
@@ -604,6 +645,7 @@
       "id": "joken",
       "word": "条件",
       "icon": "📋",
+      "img": "joken.webp",
       "easy": "「これが できる 人」などの きまりです。",
       "en": "requirements / conditions",
       "kind": "work"
@@ -612,6 +654,7 @@
       "id": "yosan",
       "word": "予算",
       "icon": "💰",
+      "img": "yosan.webp",
       "easy": "その 仕事に 使える お金です。",
       "en": "budget",
       "kind": "work"
@@ -620,6 +663,7 @@
       "id": "noki",
       "word": "納期",
       "icon": "⏰",
+      "img": "noki.webp",
       "easy": "作った ものを お客さまに わたす 日付です。",
       "en": "delivery deadline",
       "kind": "work"
@@ -628,6 +672,7 @@
       "id": "mitsumori",
       "word": "見積もり",
       "icon": "⏱️",
+      "img": "mitsumori.webp",
       "easy": "仕事に 何時間 かかるかを、始める 前に 考える ことです。",
       "en": "estimate (how long a task will take)",
       "kind": "work"
@@ -636,6 +681,7 @@
       "id": "hourensou",
       "word": "報連相",
       "icon": "📣",
+      "img": "hourensou.webp",
       "easy": "報告・連絡・相談です。早く 伝える ことが 大事です。",
       "en": "ho-ren-so: report, inform, consult (tell your team early)",
       "kind": "work"
@@ -644,6 +690,7 @@
       "id": "kenmei",
       "word": "件名",
       "icon": "🏷️",
+      "img": "kenmei.webp",
       "easy": "メールの 題です。何の メールかを 短く 書きます。",
       "en": "email subject",
       "kind": "work"
@@ -652,6 +699,7 @@
       "id": "honban",
       "word": "本番",
       "icon": "🌐",
+      "img": "honban.webp",
       "easy": "お客さまが 本当に 使って いる サイトです。",
       "en": "production (the live site)",
       "kind": "it"
@@ -660,6 +708,7 @@
       "id": "shogai",
       "word": "障害",
       "icon": "🚨",
+      "img": "shogai.webp",
       "easy": "本番で 起きた エラーです。",
       "en": "incident (an error on the live system)",
       "kind": "it"
@@ -668,6 +717,7 @@
       "id": "saigen",
       "word": "再現",
       "icon": "🔁",
+      "img": "saigen.webp",
       "easy": "同じ 手順で、もう一度 起こす ことです。",
       "en": "reproduce (make the error happen again)",
       "kind": "it"
@@ -676,6 +726,7 @@
       "id": "juyodo",
       "word": "重要度",
       "icon": "🔺",
+      "img": "juyodo.webp",
       "easy": "どれくらい 大事かです。高い ものから 直します。",
       "en": "priority (how important)",
       "kind": "it"
@@ -684,6 +735,7 @@
       "id": "owabi",
       "word": "おわび",
       "icon": "🙇",
+      "img": "owabi.webp",
       "easy": "「すみません」と、ていねいに あやまる ことです。",
       "en": "apology",
       "kind": "work"
@@ -692,6 +744,7 @@
       "id": "meiwaku",
       "word": "迷惑",
       "icon": "😣",
+      "img": "meiwaku.webp",
       "easy": "ほかの 人を 困らせる ことです。",
       "en": "trouble (to others)",
       "kind": "work"
@@ -700,6 +753,7 @@
       "id": "haba",
       "word": "幅",
       "icon": "↔️",
+      "img": "haba.webp",
       "easy": "よこの 長さです。スマホの 画面は 幅が せまいです。",
       "en": "width",
       "kind": "it"
@@ -708,6 +762,7 @@
       "id": "atena",
       "word": "宛名",
       "icon": "📮",
+      "img": "atena.webp",
       "easy": "メールの はじめに 書く、相手の 会社と 名前です。",
       "en": "addressee (the name at the top of an email or letter)",
       "kind": "work"
@@ -716,6 +771,7 @@
       "id": "shomei",
       "word": "署名",
       "icon": "✍️",
+      "img": "shomei.webp",
       "easy": "メールの 最後に 書く、自分の 会社と 名前です。",
       "en": "email signature",
       "kind": "work"
@@ -725,6 +781,7 @@
       "word": "様",
       "forms": ["〇〇様", "山本様"],
       "icon": "🙇",
+      "img": "sama.webp",
       "easy": "「さん」より ていねいな 言い方です。お客さまに 使います。",
       "en": "-sama: a very polite way to say Mr./Ms. (used for clients)",
       "kind": "work"
@@ -734,6 +791,7 @@
       "word": "いたします",
       "forms": ["お願いいたします"],
       "icon": "🙏",
+      "img": "itashimasu.webp",
       "easy": "「します」の、もっと ていねいな 言い方です。",
       "en": "itashimasu: a humble, very polite form of 'shimasu' (do)",
       "kind": "work"
@@ -742,6 +800,7 @@
       "id": "haizoku",
       "word": "配属",
       "icon": "🧩",
+      "img": "haizoku.webp",
       "easy": "会社で、入る チームが 決まる ことです。",
       "en": "assignment to a team",
       "kind": "work"
@@ -759,6 +818,7 @@
       "id": "project",
       "word": "プロジェクト",
       "icon": "📁",
+      "img": "project.webp",
       "easy": "チームで する、1つの 大きい 仕事です。",
       "en": "project",
       "kind": "work"
@@ -776,6 +836,7 @@
       "id": "kaigishitsu",
       "word": "会議室",
       "icon": "🚪",
+      "img": "kaigishitsu.webp",
       "easy": "会議を する 部屋です。",
       "en": "meeting room",
       "kind": "work"
@@ -784,6 +845,7 @@
       "id": "kaigi",
       "word": "会議",
       "icon": "👥",
+      "img": "kaigi.webp",
       "easy": "人が 集まって、仕事の 話を する ことです。",
       "en": "meeting",
       "kind": "work"
@@ -792,6 +854,7 @@
       "id": "seiri",
       "word": "整理",
       "icon": "🗂️",
+      "img": "seiri.webp",
       "easy": "ばらばらの ものを、わかりやすく ならべる ことです。",
       "en": "organize / sort out",
       "kind": "work"
@@ -809,6 +872,7 @@
       "id": "tencho",
       "word": "店長",
       "icon": "🧑‍🍳",
+      "img": "tencho.webp",
       "easy": "店で いちばん 上の 人です。",
       "en": "shop manager",
       "kind": "work"
@@ -817,6 +881,7 @@
       "id": "honsha",
       "word": "本社",
       "icon": "🏢",
+      "img": "honsha.webp",
       "easy": "会社の メインの オフィスです。",
       "en": "head office",
       "kind": "work"
@@ -825,6 +890,7 @@
       "id": "kabushikigaisha",
       "word": "株式会社",
       "icon": "🏢",
+      "img": "kabushikigaisha.webp",
       "easy": "会社の 名前に つく 言葉です。",
       "en": "Co., Ltd. / Inc.",
       "kind": "work"
@@ -833,6 +899,7 @@
       "id": "sado",
       "word": "茶道",
       "icon": "🍵",
+      "img": "sado.webp",
       "easy": "お茶を いれて 出す、日本の 昔からの やり方です。",
       "en": "tea ceremony",
       "kind": "work"
@@ -841,6 +908,7 @@
       "id": "matcha",
       "word": "抹茶",
       "icon": "🍵",
+      "img": "matcha.webp",
       "easy": "みどり色の、こなの お茶です。",
       "en": "matcha (powdered green tea)",
       "kind": "work"
@@ -849,6 +917,7 @@
       "id": "shohin",
       "word": "商品",
       "icon": "🛍️",
+      "img": "shohin.webp",
       "easy": "店で 売る ものです。",
       "en": "product / item for sale",
       "kind": "work"
@@ -857,6 +926,7 @@
       "id": "yoyaku",
       "word": "予約",
       "icon": "📅",
+      "img": "yoyaku.webp",
       "easy": "行く 日付と 時間を、先に 決める ことです。",
       "en": "reservation / booking",
       "kind": "work"
@@ -865,6 +935,7 @@
       "id": "chumon",
       "word": "注文",
       "icon": "🧾",
+      "img": "chumon.webp",
       "easy": "「これを ください」と たのむ ことです。",
       "en": "order",
       "kind": "work"
@@ -873,6 +944,7 @@
       "id": "gokei",
       "word": "合計",
       "icon": "➕",
+      "img": "gokei.webp",
       "easy": "ぜんぶ 足した 数です。",
       "en": "total",
       "kind": "work"
@@ -881,6 +953,7 @@
       "id": "kingaku",
       "word": "金額",
       "icon": "💴",
+      "img": "kingaku.webp",
       "easy": "お金の 数です。「いくら」の ことです。",
       "en": "amount of money",
       "kind": "work"
@@ -889,6 +962,7 @@
       "id": "mokuteki",
       "word": "目的",
       "icon": "🎯",
+      "img": "mokuteki.webp",
       "easy": "「何の ために するか」です。",
       "en": "purpose / goal",
       "kind": "work"
@@ -897,6 +971,7 @@
       "id": "kyomi",
       "word": "興味",
       "icon": "👀",
+      "img": "kyomi.webp",
       "easy": "「おもしろそう」「知りたい」と 思う 気持ちです。",
       "en": "interest",
       "kind": "work"
@@ -905,6 +980,7 @@
       "id": "shikaku",
       "word": "資格",
       "icon": "📜",
+      "img": "shikaku.webp",
       "easy": "テストに 合格して もらう、「できます」の しるしです。",
       "en": "qualification / certificate",
       "kind": "work"
@@ -913,6 +989,7 @@
       "id": "kyuryo",
       "word": "給料",
       "icon": "💵",
+      "img": "kyuryo.webp",
       "easy": "働いて、会社から もらう お金です。",
       "en": "salary / pay",
       "kind": "work"
@@ -921,6 +998,7 @@
       "id": "rirekisho",
       "word": "履歴書",
       "icon": "📄",
+      "img": "rirekisho.webp",
       "easy": "自分の 学校や 仕事を 書いた 紙です。",
       "en": "resume / CV",
       "kind": "work"
@@ -929,6 +1007,7 @@
       "id": "mensetsu",
       "word": "面接",
       "icon": "🧑‍⚖️",
+      "img": "mensetsu.webp",
       "easy": "会社の 人と 会って、質問に 答える テストです。",
       "en": "job interview",
       "kind": "work"
@@ -937,6 +1016,7 @@
       "id": "egao",
       "word": "笑顔",
       "icon": "😊",
+      "img": "egao.webp",
       "easy": "にこにこ 笑った 顔です。",
       "en": "smile",
       "kind": "work"
@@ -945,6 +1025,7 @@
       "id": "naiyo",
       "word": "内容",
       "icon": "📦",
+      "img": "naiyo.webp",
       "easy": "中に 書いて ある ことです。",
       "en": "content",
       "kind": "work"
@@ -953,6 +1034,7 @@
       "id": "komoku",
       "word": "項目",
       "icon": "🔖",
+      "img": "komoku.webp",
       "easy": "リストの 1つ 1つです。",
       "en": "item (in a list / form)",
       "kind": "work"
@@ -961,6 +1043,7 @@
       "id": "task",
       "word": "タスク",
       "icon": "☑️",
+      "img": "task.webp",
       "easy": "やる ことの 1つ 1つです。",
       "en": "task",
       "kind": "it"
@@ -1005,6 +1088,7 @@
       "id": "test",
       "word": "テスト",
       "icon": "🧪",
+      "img": "test.webp",
       "easy": "正しく 動くか、ためす ことです。",
       "en": "test",
       "kind": "it"
@@ -1022,6 +1106,7 @@
       "id": "ugoki",
       "word": "動き",
       "icon": "🎞️",
+      "img": "ugoki.webp",
       "easy": "どう 動くか、です。",
       "en": "behavior / how it works",
       "kind": "it"
@@ -1030,6 +1115,7 @@
       "id": "kensaku",
       "word": "検索",
       "icon": "🔍",
+      "img": "kensaku.webp",
       "easy": "言葉を 入れて、さがす ことです。",
       "en": "search",
       "kind": "it"
@@ -1038,6 +1124,7 @@
       "id": "soshin",
       "word": "送信",
       "icon": "📤",
+      "img": "soshin.webp",
       "easy": "メッセージや データを 送る ことです。",
       "en": "send / submit",
       "kind": "it"
@@ -1046,6 +1133,7 @@
       "id": "hozon",
       "word": "保存",
       "icon": "💾",
+      "img": "hozon.webp",
       "easy": "データを のこす ことです。",
       "en": "save",
       "kind": "it"
@@ -1054,6 +1142,7 @@
       "id": "shuryobi",
       "word": "終了日",
       "icon": "⏹️",
+      "img": "shuryobi.webp",
       "easy": "終わる 日付です。",
       "en": "end date",
       "kind": "it"
@@ -1062,6 +1151,7 @@
       "id": "kaishibi",
       "word": "開始日",
       "icon": "▶️",
+      "img": "kaishibi.webp",
       "easy": "始まる 日付です。",
       "en": "start date",
       "kind": "it"
@@ -1070,6 +1160,7 @@
       "id": "henshu",
       "word": "編集",
       "icon": "✏️",
+      "img": "henshu.webp",
       "easy": "書いた ものを 直す ことです。",
       "en": "edit",
       "kind": "it"
@@ -1078,6 +1169,7 @@
       "id": "kanri",
       "word": "管理",
       "icon": "🗄️",
+      "img": "kanri.webp",
       "easy": "まちがいが ないように、見て おく ことです。",
       "en": "manage / management",
       "kind": "it"
@@ -1086,6 +1178,7 @@
       "id": "login",
       "word": "ログイン",
       "icon": "🔑",
+      "img": "login.webp",
       "easy": "名前と パスワードを 入れて、中に 入る ことです。",
       "en": "log in",
       "kind": "it"
@@ -1094,6 +1187,7 @@
       "id": "password",
       "word": "パスワード",
       "icon": "🔒",
+      "img": "password.webp",
       "easy": "自分だけが 知って いる、ひみつの 文字です。",
       "en": "password",
       "kind": "it"
@@ -1102,6 +1196,7 @@
       "id": "cart",
       "word": "カート",
       "icon": "🛒",
+      "img": "cart.webp",
       "easy": "買う ものを 入れて おく ところです。",
       "en": "shopping cart",
       "kind": "it"
@@ -1110,6 +1205,7 @@
       "id": "profile",
       "word": "プロフィール",
       "icon": "🪪",
+      "img": "profile.webp",
       "easy": "名前など、自分の ことを 書いた ページです。",
       "en": "profile",
       "kind": "it"
@@ -1118,6 +1214,7 @@
       "id": "category",
       "word": "カテゴリー",
       "icon": "🗃️",
+      "img": "category.webp",
       "easy": "同じ しゅるいの グループです。",
       "en": "category",
       "kind": "it"
@@ -1126,6 +1223,7 @@
       "id": "form",
       "word": "フォーム",
       "icon": "📝",
+      "img": "form.webp",
       "easy": "名前などを 入れて 送る 画面です。",
       "en": "form",
       "kind": "it"
@@ -1134,6 +1232,7 @@
       "id": "toiawase",
       "word": "問い合わせ",
       "icon": "❓",
+      "img": "toiawase.webp",
       "easy": "会社に 質問を 送る ことです。",
       "en": "inquiry / contact us",
       "kind": "it"
@@ -1142,6 +1241,7 @@
       "id": "suji",
       "word": "数字",
       "icon": "🔢",
+      "img": "suji.webp",
       "easy": "1・2・3 などの 字です。",
       "en": "number / digit",
       "kind": "it"
@@ -1150,6 +1250,7 @@
       "id": "teishoku",
       "word": "定食",
       "icon": "🍱",
+      "img": "teishoku.webp",
       "easy": "ごはん・みそしる・おかずが 1つに なった 料理です。",
       "en": "set meal",
       "kind": "life"
@@ -1158,6 +1259,7 @@
       "id": "tenin",
       "word": "店員",
       "icon": "🧑‍🍳",
+      "img": "tenin.webp",
       "easy": "店で 働く 人です。",
       "en": "shop staff / waiter",
       "kind": "life"
@@ -1166,6 +1268,7 @@
       "id": "osusume",
       "word": "おすすめ",
       "icon": "👍",
+      "img": "osusume.webp",
       "easy": "「これが いいですよ」と 人に 言う 物です。",
       "en": "recommendation",
       "kind": "life"
@@ -1174,6 +1277,7 @@
       "id": "muryo",
       "word": "無料",
       "icon": "🆓",
+      "img": "muryo.webp",
       "easy": "お金が 要りません。0円です。",
       "en": "free (no charge)",
       "kind": "life"
@@ -1182,6 +1286,7 @@
       "id": "itadakimasu",
       "word": "いただきます",
       "icon": "🙏",
+      "img": "itadakimasu.webp",
       "easy": "食べる 前に 言う あいさつです。",
       "en": "said before eating",
       "kind": "life"
@@ -1190,6 +1295,7 @@
       "id": "gochisosama",
       "word": "ごちそうさまでした",
       "icon": "😋",
+      "img": "gochisosama.webp",
       "easy": "食べた あとに 言う あいさつです。",
       "en": "said after eating (thank you for the meal)",
       "kind": "life"
@@ -1198,6 +1304,7 @@
       "id": "kaikei",
       "word": "会計",
       "icon": "💴",
+      "img": "kaikei.webp",
       "easy": "店で お金を はらう ことです。",
       "en": "paying the bill",
       "kind": "life"
@@ -1206,6 +1313,7 @@
       "id": "shokuhin-sample",
       "word": "食品サンプル",
       "icon": "🍽️",
+      "img": "shokuhin-sample.webp",
       "easy": "店の 入口に ならぶ、料理の 見本です。",
       "en": "plastic food model",
       "kind": "life"
@@ -1214,6 +1322,7 @@
       "id": "honmono",
       "word": "本物",
       "icon": "✅",
+      "img": "honmono.webp",
       "easy": "見本では ない、本当の 物です。",
       "en": "the real thing",
       "kind": "life"
@@ -1222,6 +1331,7 @@
       "id": "betsubetsu",
       "word": "別々",
       "icon": "👛",
+      "img": "betsubetsu.webp",
       "easy": "1人ずつ 分ける ことです。",
       "en": "separately",
       "kind": "life"
@@ -1231,6 +1341,7 @@
       "word": "おどろく",
       "forms": ["おどろき", "おどろいた"],
       "icon": "😲",
+      "img": "odoroku.webp",
       "easy": "思って いなかった ことに、びっくり する ことです。",
       "en": "to be surprised",
       "kind": "life"
@@ -1239,6 +1350,7 @@
       "id": "kotowaru",
       "word": "断る",
       "icon": "🙇",
+      "img": "kotowaru.webp",
       "easy": "さそいに「いいえ」と 言う ことです。",
       "en": "to decline (an invitation)",
       "kind": "life"
@@ -1247,6 +1359,7 @@
       "id": "issho",
       "word": "一緒",
       "icon": "🤝",
+      "img": "issho.webp",
       "easy": "1つに まとめる ことです。",
       "en": "together",
       "kind": "life"
@@ -1255,6 +1368,7 @@
       "id": "urikire",
       "word": "売り切れ",
       "icon": "🚫",
+      "img": "urikire.webp",
       "easy": "全部 売れて、もう 無い ことです。",
       "en": "sold out",
       "kind": "life"
@@ -1263,6 +1377,7 @@
       "id": "higawari",
       "word": "日替わり",
       "icon": "📅",
+      "img": "higawari.webp",
       "easy": "毎日 かわる 料理です。",
       "en": "daily special",
       "kind": "life"
@@ -1271,6 +1386,7 @@
       "id": "shitashirabe",
       "word": "下調べ",
       "icon": "🔍",
+      "img": "shitashirabe.webp",
       "easy": "会う 前に、相手の ことを 調べて おく ことです。",
       "en": "research in advance",
       "kind": "work"
@@ -1279,6 +1395,7 @@
       "id": "issue",
       "word": "イシュー",
       "icon": "🎫",
+      "img": "issue.webp",
       "easy": "直す こと・作る ことを 1つずつ 書いた チケットです。",
       "en": "issue (ticket)",
       "kind": "it"
@@ -1287,6 +1404,7 @@
       "id": "pull-request",
       "word": "プルリクエスト",
       "icon": "🔀",
+      "img": "pull-request.webp",
       "easy": "直した コードを 見て もらう お願いです。",
       "en": "pull request (PR)",
       "kind": "it"
@@ -1295,6 +1413,7 @@
       "id": "review",
       "word": "レビュー",
       "icon": "🔍",
+      "img": "review.webp",
       "easy": "ほかの 人の コードを 読んで、意見を 書く ことです。",
       "en": "code review",
       "kind": "it"
@@ -1303,6 +1422,7 @@
       "id": "shiteki",
       "word": "指摘",
       "icon": "👉",
+      "img": "shiteki.webp",
       "easy": "「ここを 直した ほうが いい」と 教える ことです。",
       "en": "pointing out (a problem)",
       "kind": "work"
@@ -1311,6 +1431,7 @@
       "id": "shusei",
       "word": "修正",
       "icon": "🔧",
+      "img": "shusei.webp",
       "easy": "まちがいを 直す ことです。",
       "en": "fix / correction",
       "kind": "work"
@@ -1319,6 +1440,7 @@
       "id": "teisu",
       "word": "定数",
       "icon": "📌",
+      "img": "teisu.webp",
       "easy": "変わらない 数に、名前を 付けた ものです。",
       "en": "constant (in code)",
       "kind": "it"
@@ -1327,6 +1449,7 @@
       "id": "riyu",
       "word": "理由",
       "icon": "💡",
+      "img": "riyu.webp",
       "easy": "「なぜ」の 答えです。",
       "en": "reason",
       "kind": "life"
@@ -1335,6 +1458,7 @@
       "id": "comment",
       "word": "コメント",
       "icon": "💬",
+      "img": "comment.webp",
       "easy": "イシューの 下に 書く、短い 文です。",
       "en": "comment",
       "kind": "it"
@@ -1343,6 +1467,7 @@
       "id": "chorei",
       "word": "朝礼",
       "icon": "🌅",
+      "img": "chorei.webp",
       "easy": "朝の 短い ミーティングです。今日 する ことを 話します。",
       "en": "morning meeting",
       "kind": "work"
@@ -1351,6 +1476,7 @@
       "id": "nomikai",
       "word": "飲み会",
       "icon": "🍻",
+      "img": "nomikai.webp",
       "easy": "会社の 人と、夜に 食べたり 飲んだり する 会です。",
       "en": "drinking party with coworkers",
       "kind": "life"
@@ -1359,6 +1485,7 @@
       "id": "izakaya",
       "word": "居酒屋",
       "icon": "🏮",
+      "img": "izakaya.webp",
       "easy": "料理と 飲み物を 楽しむ、日本の 店です。",
       "en": "Japanese pub",
       "kind": "life"
@@ -1367,6 +1494,7 @@
       "id": "kamiza",
       "word": "上座",
       "icon": "🪑",
+      "img": "kamiza.webp",
       "easy": "入口から いちばん 遠い、上の 人の 席です。",
       "en": "seat of honor",
       "kind": "life"
@@ -1375,6 +1503,7 @@
       "id": "toriaezu",
       "word": "とりあえず",
       "icon": "☝️",
+      "img": "toriaezu.webp",
       "easy": "「まず」「始めに」の 意味です。",
       "en": "for now / to start with",
       "kind": "life"
@@ -1383,6 +1512,7 @@
       "id": "kanpai",
       "word": "乾杯",
       "icon": "🥂",
+      "img": "kanpai.webp",
       "easy": "飲む 前に、みんなで グラスを 上げて 言う 言葉です。",
       "en": "cheers / a toast",
       "kind": "life"
@@ -1392,6 +1522,7 @@
       "word": "気が つく",
       "forms": ["気が つきます", "気づく", "気づいたら"],
       "icon": "👀",
+      "img": "kizuku.webp",
       "easy": "ほかの 人が 困って いる ことを、早く 見つける ことです。",
       "en": "to notice (and care for others)",
       "kind": "life"
@@ -1400,6 +1531,7 @@
       "id": "torizara",
       "word": "取り皿",
       "icon": "🍽️",
+      "img": "torizara.webp",
       "easy": "大きい 皿の 料理を 入れる、自分の 小さい 皿です。",
       "en": "small plate for your share",
       "kind": "life"
@@ -1409,6 +1541,7 @@
       "word": "取り分ける",
       "forms": ["取り分けて", "取り分け"],
       "icon": "🥗",
+      "img": "toriwakeru.webp",
       "easy": "大きい 皿の 料理を、みんなの 皿に 分ける ことです。",
       "en": "to serve out a shared dish into portions",
       "kind": "life"
@@ -1417,6 +1550,7 @@
       "id": "tablet",
       "word": "タブレット",
       "icon": "📱",
+      "img": "tablet.webp",
       "easy": "画面を 押して 使う、うすい 機械です。店で 注文に 使います。",
       "en": "tablet (used for ordering at the table)",
       "kind": "life"
@@ -1425,6 +1559,7 @@
       "id": "toribashi",
       "word": "取りばし",
       "icon": "🥢",
+      "img": "toribashi.webp",
       "easy": "大きい 皿の 料理を 取る ための はしです。",
       "en": "serving chopsticks",
       "kind": "life"
@@ -1433,6 +1568,7 @@
       "id": "enryo",
       "word": "遠慮",
       "icon": "🙅",
+      "img": "enryo.webp",
       "easy": "「どうぞ」と 人に ゆずって、自分は しない ことです。",
       "en": "holding back out of politeness",
       "kind": "life"
@@ -1441,6 +1577,7 @@
       "id": "warikan",
       "word": "割り勘",
       "icon": "💴",
+      "img": "warikan.webp",
       "easy": "みんなで 同じ お金を 払う ことです。",
       "en": "splitting the bill",
       "kind": "life"
@@ -1449,6 +1586,7 @@
       "id": "nijikai",
       "word": "二次会",
       "icon": "🎤",
+      "img": "nijikai.webp",
       "easy": "飲み会の あとで 行く、もう 1つの 会です。",
       "en": "after-party (second round)",
       "kind": "life"
@@ -1457,6 +1595,7 @@
       "id": "osakini",
       "word": "お先に 失礼します",
       "icon": "👋",
+      "img": "osakini.webp",
       "easy": "ほかの 人より 先に 帰る ときの あいさつです。",
       "en": "Excuse me for leaving before you",
       "kind": "life"
@@ -1465,6 +1604,7 @@
       "id": "bucho",
       "word": "部長",
       "icon": "👔",
+      "img": "bucho.webp",
       "easy": "会社で、上の 人です。チームの 上の 人です。",
       "en": "department manager",
       "kind": "work"
@@ -1473,6 +1613,7 @@
       "id": "oshaku",
       "word": "お酌",
       "icon": "🍶",
+      "img": "oshaku.webp",
       "easy": "ほかの 人の グラスに 飲み物を 入れる ことです。",
       "en": "pouring a drink for someone",
       "kind": "life"
@@ -1482,6 +1623,7 @@
       "word": "注ぐ",
       "forms": ["注ぎ"],
       "icon": "🫗",
+      "img": "tsugu.webp",
       "easy": "グラスに 飲み物を 入れる ことです。",
       "en": "to pour",
       "kind": "life"
@@ -1490,6 +1632,7 @@
       "id": "ryote",
       "word": "両手",
       "icon": "🙌",
+      "img": "ryote.webp",
       "easy": "右の 手と 左の 手、2つの 手です。",
       "en": "both hands",
       "kind": "life"
@@ -1498,6 +1641,7 @@
       "id": "last-order",
       "word": "ラストオーダー",
       "icon": "⏰",
+      "img": "last-order.webp",
       "easy": "店が 閉まる 前の、最後の 注文です。",
       "en": "last order",
       "kind": "life"
@@ -1506,6 +1650,7 @@
       "id": "heiten",
       "word": "閉店",
       "icon": "🔒",
+      "img": "heiten.webp",
       "easy": "店が 閉まる ことです。",
       "en": "closing (of a shop)",
       "kind": "life"
@@ -1514,6 +1659,7 @@
       "id": "denpyo",
       "word": "伝票",
       "icon": "🧾",
+      "img": "denpyo.webp",
       "easy": "食べた 物と 合計の お金が 書いて ある 紙です。",
       "en": "the bill (check)",
       "kind": "life"
@@ -1522,6 +1668,7 @@
       "id": "kanji-host",
       "word": "幹事",
       "icon": "📋",
+      "img": "kanji-host.webp",
       "easy": "飲み会の 店を 予約して、お金を 集める 人です。",
       "en": "organizer of a party",
       "kind": "life"
@@ -1531,6 +1678,7 @@
       "word": "お疲れさまでした",
       "forms": ["お疲れさまです"],
       "icon": "🙇",
+      "img": "otsukaresama.webp",
       "easy": "仕事や 会の 終わりに 言う あいさつです。",
       "en": "thank you for your hard work (said at the end)",
       "kind": "work"
@@ -1539,6 +1687,7 @@
       "id": "nippo",
       "word": "日報",
       "icon": "📝",
+      "img": "nippo.webp",
       "easy": "1日の 仕事の おわりに 書く、短い 報告です。",
       "en": "daily report",
       "kind": "work"
@@ -1547,6 +1696,7 @@
       "id": "teiji",
       "word": "定時",
       "icon": "🕠",
+      "img": "teiji.webp",
       "easy": "会社で、仕事が 終わる 時間です。",
       "en": "regular closing time (end of the workday)",
       "kind": "work"
@@ -1555,6 +1705,7 @@
       "id": "ashita",
       "word": "明日",
       "icon": "📅",
+      "img": "ashita.webp",
       "easy": "今日から 1日 あとです。",
       "en": "tomorrow",
       "kind": "life"
@@ -1564,6 +1715,7 @@
       "word": "困る",
       "forms": ["困って", "困った", "困り"],
       "icon": "😣",
+      "img": "komaru.webp",
       "easy": "どう したら いいか 分からない ことです。",
       "en": "to have trouble / to be stuck",
       "kind": "work"
@@ -1572,6 +1724,7 @@
       "id": "denwa",
       "word": "電話",
       "icon": "☎️",
+      "img": "denwa.webp",
       "easy": "遠くの 人と 声で 話す 物です。",
       "en": "telephone / phone call",
       "kind": "work"
@@ -1580,6 +1733,7 @@
       "id": "dengon",
       "word": "伝言",
       "icon": "📝",
+      "img": "dengon.webp",
       "easy": "いない 人に、ほかの 人が 話を 伝える ことです。",
       "en": "message (left for someone)",
       "kind": "work"
@@ -1589,6 +1743,7 @@
       "word": "折り返し",
       "forms": ["折り返します", "折り返す"],
       "icon": "🔁",
+      "img": "orikaeshi.webp",
       "easy": "電話を くれた 人に、あとで こちらから 電話する ことです。",
       "en": "calling back",
       "kind": "work"
@@ -1597,6 +1752,7 @@
       "id": "kaigichu",
       "word": "会議中",
       "icon": "🚪",
+      "img": "kaigichu.webp",
       "easy": "今、会議を して いる ことです。",
       "en": "in a meeting",
       "kind": "work"
@@ -1605,6 +1761,7 @@
       "id": "bango",
       "word": "番号",
       "icon": "🔢",
+      "img": "bango.webp",
       "easy": "1、2、3の ような 数字の ならびです。",
       "en": "number",
       "kind": "life"
@@ -1613,6 +1770,7 @@
       "id": "kankyo",
       "word": "環境",
       "icon": "🧰",
+      "img": "kankyo.webp",
       "easy": "パソコンで 開発を する ための ソフトや 設定です。",
       "en": "environment (dev setup)",
       "kind": "it"
@@ -1621,6 +1779,7 @@
       "id": "error",
       "word": "エラー",
       "icon": "⛔",
+      "img": "error.webp",
       "easy": "プログラムが うまく 動かない ときの 知らせです。",
       "en": "error",
       "kind": "it"
@@ -1630,6 +1789,7 @@
       "word": "試す",
       "forms": ["試しました", "試して", "試した", "試しましょう"],
       "icon": "🧪",
+      "img": "tamesu.webp",
       "easy": "うまく いくか、1回 やって みる ことです。",
       "en": "to try",
       "kind": "work"
@@ -1638,6 +1798,7 @@
       "id": "shitsumon",
       "word": "質問",
       "icon": "🙋",
+      "img": "shitsumon.webp",
       "easy": "分からない ことを 人に 聞く ことです。",
       "en": "question",
       "kind": "work"
@@ -1647,6 +1808,7 @@
       "word": "解決",
       "forms": ["解決しました", "解決して", "解決したら"],
       "icon": "✅",
+      "img": "kaiketsu.webp",
       "easy": "こまった ことが なくなる ことです。",
       "en": "solving / solved",
       "kind": "work"
@@ -1655,6 +1817,7 @@
       "id": "konbini",
       "word": "コンビニ",
       "icon": "🏪",
+      "img": "konbini.webp",
       "easy": "朝も 夜も、いつでも 買える 小さい 店です。",
       "en": "convenience store",
       "kind": "life"
@@ -1663,6 +1826,7 @@
       "id": "supermarket",
       "word": "スーパー",
       "icon": "🛒",
+      "img": "supermarket.webp",
       "easy": "肉・魚・野菜など、毎日の 食べ物を 安く 買える 店です。",
       "en": "supermarket",
       "kind": "life"
@@ -1671,6 +1835,7 @@
       "id": "kago",
       "word": "かご",
       "icon": "🧺",
+      "img": "kago.webp",
       "easy": "店で、買う 物を 入れて 運ぶ 入れ物です。",
       "en": "shopping basket",
       "kind": "life"
@@ -1679,6 +1844,7 @@
       "id": "zeikomi",
       "word": "税込",
       "icon": "🧾",
+      "img": "zeikomi.webp",
       "easy": "税金が 入った 値段です。レジで はらう 値段です。",
       "en": "tax included",
       "kind": "life"
@@ -1687,6 +1853,7 @@
       "id": "kaze",
       "word": "風邪",
       "icon": "🤧",
+      "img": "kaze.webp",
       "easy": "せきが 出たり、熱が 出たり する 病気です。",
       "en": "a cold",
       "kind": "life"
@@ -1695,6 +1862,7 @@
       "id": "netsu",
       "word": "熱",
       "icon": "🌡️",
+      "img": "netsu.webp",
       "easy": "体の 温度が いつもより 高い ことです。",
       "en": "fever",
       "kind": "life"
@@ -1703,6 +1871,7 @@
       "id": "drugstore",
       "word": "ドラッグストア",
       "icon": "🧴",
+      "img": "drugstore.webp",
       "easy": "薬や マスクなどを 売る 店です。",
       "en": "drugstore",
       "kind": "life"
@@ -1711,6 +1880,7 @@
       "id": "kusuri",
       "word": "薬",
       "icon": "💊",
+      "img": "kusuri.webp",
       "easy": "病気の とき、よく なる ために 飲む 物です。",
       "en": "medicine",
       "kind": "life"
@@ -1719,6 +1889,7 @@
       "id": "itai",
       "word": "痛い",
       "icon": "🤕",
+      "img": "itai.webp",
       "easy": "けがや 病気で、体が つらい ことです。",
       "en": "it hurts / painful",
       "kind": "life"
@@ -1727,6 +1898,7 @@
       "id": "yakuzaishi",
       "word": "薬剤師",
       "icon": "🧑‍⚕️",
+      "img": "yakuzaishi.webp",
       "easy": "薬に ついて よく 知って いる 人です。",
       "en": "pharmacist",
       "kind": "life"
@@ -1735,6 +1907,7 @@
       "id": "shokugo",
       "word": "食後",
       "icon": "🍚",
+      "img": "shokugo.webp",
       "easy": "ご飯を 食べた あとです。",
       "en": "after meals",
       "kind": "life"
@@ -1743,6 +1916,7 @@
       "id": "jo",
       "word": "錠",
       "icon": "💊",
+      "img": "jo.webp",
       "easy": "薬の 数え方です。1錠・2錠と 数えます。",
       "en": "counter for tablets",
       "kind": "life"
@@ -1751,6 +1925,7 @@
       "id": "byoin",
       "word": "病院",
       "icon": "🏥",
+      "img": "byoin.webp",
       "easy": "病気の 人を 医者が 見る 所です。",
       "en": "hospital / clinic",
       "kind": "life"
@@ -1759,6 +1934,7 @@
       "id": "kazegusuri",
       "word": "風邪薬",
       "icon": "💊",
+      "img": "kazegusuri.webp",
       "easy": "風邪の ときに 飲む 薬です。",
       "en": "cold medicine",
       "kind": "life"
@@ -1767,6 +1943,7 @@
       "id": "kuyakusho",
       "word": "区役所",
       "icon": "🏛️",
+      "img": "kuyakusho.webp",
       "easy": "区の 仕事を する 所です。住所の 届け出も ここで します。",
       "en": "ward office",
       "kind": "life"
@@ -1775,6 +1952,7 @@
       "id": "madoguchi",
       "word": "窓口",
       "icon": "🪟",
+      "img": "madoguchi.webp",
       "easy": "区役所などで、人と 話して 手続きを する 所です。",
       "en": "service window / counter",
       "kind": "life"
@@ -1783,6 +1961,7 @@
       "id": "bangofuda",
       "word": "番号札",
       "icon": "🎫",
+      "img": "bangofuda.webp",
       "easy": "順番を 待つ ための、番号が 書いて ある 紙です。",
       "en": "number ticket (for waiting your turn)",
       "kind": "life"
@@ -1791,6 +1970,7 @@
       "id": "jusho",
       "word": "住所",
       "icon": "🏠",
+      "img": "jusho.webp",
       "easy": "住んで いる 所です。",
       "en": "address",
       "kind": "life"
@@ -1799,6 +1979,7 @@
       "id": "shinseisho",
       "word": "申請書",
       "icon": "📝",
+      "img": "shinseisho.webp",
       "easy": "お願いする ことを 書いて 出す 紙です。",
       "en": "application form",
       "kind": "life"
@@ -1807,6 +1988,7 @@
       "id": "kokuseki",
       "word": "国籍",
       "icon": "🌏",
+      "img": "kokuseki.webp",
       "easy": "その 人の 国です。",
       "en": "nationality",
       "kind": "life"
@@ -1815,6 +1997,7 @@
       "id": "tennyu-todoke",
       "word": "転入届",
       "icon": "📮",
+      "img": "tennyu-todoke.webp",
       "easy": "引っこして きた ことを、区役所に 知らせる 紙です。",
       "en": "moving-in notification",
       "kind": "life"
@@ -1823,6 +2006,7 @@
       "id": "zairyu-card",
       "word": "在留カード",
       "icon": "🪪",
+      "img": "zairyu-card.webp",
       "easy": "日本に 長く 住む 外国の 人が 持つ カードです。",
       "en": "residence card",
       "kind": "life"
@@ -1831,6 +2015,7 @@
       "id": "my-number",
       "word": "マイナンバー",
       "icon": "🔢",
+      "img": "my-number.webp",
       "easy": "日本に 住む 人に 1つずつ ある、12けたの 番号です。",
       "en": "My Number (12-digit personal number)",
       "kind": "life"
@@ -1839,6 +2024,7 @@
       "id": "juminhyo",
       "word": "住民票",
       "icon": "📄",
+      "img": "juminhyo.webp",
       "easy": "どこに 住んで いるかを 区役所が 書いた 紙です。",
       "en": "certificate of residence (juminhyo)",
       "kind": "life"
@@ -1847,6 +2033,7 @@
       "id": "koza",
       "word": "口座",
       "icon": "🏦",
+      "img": "koza.webp",
       "easy": "銀行に ある、自分の お金を 入れて おく 所です。",
       "en": "bank account",
       "kind": "life"
@@ -1855,6 +2042,7 @@
       "id": "tsucho",
       "word": "通帳",
       "icon": "📘",
+      "img": "tsucho.webp",
       "easy": "口座の お金の 出入りが 書かれる、小さい 本です。",
       "en": "bankbook (passbook)",
       "kind": "life"
@@ -1863,6 +2051,7 @@
       "id": "ansho-bango",
       "word": "暗証番号",
       "icon": "🔢",
+      "img": "ansho-bango.webp",
       "easy": "カードを 使う ときの、自分だけの 4けたの 番号です。",
       "en": "PIN (personal identification number)",
       "kind": "life"
@@ -1871,6 +2060,7 @@
       "id": "inkan",
       "word": "印鑑",
       "icon": "🔴",
+      "img": "inkan.webp",
       "easy": "名前が ほって ある はんこです。サインの 代わりに 使います。",
       "en": "personal seal (hanko)",
       "kind": "life"
@@ -1880,6 +2070,7 @@
       "word": "振込",
       "forms": ["振り込み", "振り込みます", "振り込む"],
       "icon": "💸",
+      "img": "furikomi.webp",
       "easy": "銀行で、ほかの 人の 口座に お金を 送る ことです。",
       "en": "bank transfer",
       "kind": "life"
@@ -1888,6 +2079,7 @@
       "id": "zeinuki",
       "word": "税抜",
       "icon": "🏷️",
+      "img": "zeinuki.webp",
       "easy": "税金が 入って いない 値段です。",
       "en": "before tax (tax not included)",
       "kind": "life"
@@ -1896,6 +2088,7 @@
       "id": "tamago",
       "word": "卵",
       "icon": "🥚",
+      "img": "tamago.webp",
       "easy": "スーパーでは、10こ 入りの パックで 売って います。",
       "en": "egg",
       "kind": "life"
@@ -1904,6 +2097,7 @@
       "id": "yugata",
       "word": "夕方",
       "icon": "🌇",
+      "img": "yugata.webp",
       "easy": "昼の あとで、夜の 前の 時間です。",
       "en": "early evening",
       "kind": "life"
@@ -1912,6 +2106,7 @@
       "id": "hangaku",
       "word": "半額",
       "icon": "🔖",
+      "img": "hangaku.webp",
       "easy": "値段の 半分です。500円なら 250円です。",
       "en": "half price",
       "kind": "life"
@@ -1920,6 +2115,7 @@
       "id": "waribiki",
       "word": "割引",
       "icon": "📉",
+      "img": "waribiki.webp",
       "easy": "値段を 安く する ことです。「2割引」は 20% 安いです。",
       "en": "discount",
       "kind": "life"
@@ -1928,6 +2124,7 @@
       "id": "self-regi",
       "word": "セルフレジ",
       "icon": "🖥️",
+      "img": "self-regi.webp",
       "easy": "自分で 商品の バーコードを 読んで、はらう レジです。",
       "en": "self-checkout",
       "kind": "life"
@@ -1936,6 +2133,7 @@
       "id": "point-card",
       "word": "ポイントカード",
       "icon": "💳",
+      "img": "point-card.webp",
       "easy": "買い物を すると、ポイントが たまる カードです。",
       "en": "loyalty point card",
       "kind": "life"
@@ -1944,6 +2142,7 @@
       "id": "sacker",
       "word": "サッカー台",
       "icon": "🛍️",
+      "img": "sacker.webp",
       "easy": "買った 物を、自分で 袋に 入れる 台です。",
       "en": "bagging counter",
       "kind": "life"
@@ -1952,6 +2151,7 @@
       "id": "bento",
       "word": "お弁当",
       "icon": "🍱",
+      "img": "bento.webp",
       "easy": "箱に 入った ご飯と おかずです。",
       "en": "boxed meal",
       "kind": "life"
@@ -1960,6 +2160,7 @@
       "id": "nedan",
       "word": "値段",
       "icon": "🏷️",
+      "img": "nedan.webp",
       "easy": "物を 買う ときに はらう お金の 数です。",
       "en": "price",
       "kind": "life"
@@ -1968,6 +2169,7 @@
       "id": "reji",
       "word": "レジ",
       "icon": "🧾",
+      "img": "reji.webp",
       "easy": "店で お金を はらう 場所です。",
       "en": "cash register / checkout",
       "kind": "life"
@@ -1976,6 +2178,7 @@
       "id": "atatameru",
       "word": "温める",
       "icon": "♨️",
+      "img": "atatameru.webp",
       "easy": "食べ物を 熱く する ことです。",
       "en": "to heat up",
       "kind": "life"
@@ -1984,6 +2187,7 @@
       "id": "fukuro",
       "word": "袋",
       "icon": "🛍️",
+      "img": "fukuro.webp",
       "easy": "買った 物を 入れて 持つ 物です。",
       "en": "bag",
       "kind": "life"
@@ -1992,6 +2196,7 @@
       "id": "genkin",
       "word": "現金",
       "icon": "💴",
+      "img": "genkin.webp",
       "easy": "紙の お金と コインの ことです。",
       "en": "cash",
       "kind": "life"
@@ -2000,6 +2205,7 @@
       "id": "eat-in",
       "word": "イートイン",
       "icon": "🪑",
+      "img": "eat-in.webp",
       "easy": "店の 中で 座って 食べる 席です。",
       "en": "eat-in corner",
       "kind": "life"
@@ -2008,6 +2214,7 @@
       "id": "yakitori",
       "word": "やきとり",
       "icon": "🍢",
+      "img": "yakitori.webp",
       "easy": "とり肉を くしに さして 焼いた 料理です。",
       "en": "grilled chicken skewers",
       "kind": "life"
@@ -2016,6 +2223,7 @@
       "id": "onigiri",
       "word": "おにぎり",
       "icon": "🍙",
+      "img": "onigiri.webp",
       "easy": "ごはんを 三角や まるの 形に した 食べ物です。",
       "en": "rice ball",
       "kind": "life"
@@ -2024,6 +2232,7 @@
       "id": "deguchi",
       "word": "出口",
       "icon": "🚪",
+      "img": "deguchi.webp",
       "easy": "外に 出る ところです。",
       "en": "exit",
       "kind": "life"
@@ -2032,6 +2241,7 @@
       "id": "kippu",
       "word": "きっぷ",
       "icon": "🎫",
+      "img": "kippu.webp",
       "easy": "電車に 乗る ための 紙の 券です。",
       "en": "(train) ticket",
       "kind": "life"
@@ -2040,6 +2250,7 @@
       "id": "shuden",
       "word": "終電",
       "icon": "🌙",
+      "img": "shuden.webp",
       "easy": "夜 いちばん 最後の 電車です。",
       "en": "last train (of the day)",
       "kind": "life"
@@ -2048,6 +2259,7 @@
       "id": "saishu",
       "word": "最終",
       "icon": "🔚",
+      "img": "saishu.webp",
       "easy": "いちばん 最後です。電光掲示板では、最後の 電車です。",
       "en": "last; final (on a station board: the last train)",
       "kind": "life"
@@ -2056,6 +2268,7 @@
       "id": "ooame",
       "word": "大雨",
       "icon": "🌧️",
+      "img": "ooame.webp",
       "easy": "雨が とても たくさん 降る ことです。",
       "en": "heavy rain",
       "kind": "life"
@@ -2064,6 +2277,7 @@
       "id": "kasa",
       "word": "傘",
       "icon": "☂️",
+      "img": "kasa.webp",
       "easy": "雨の とき、さして 使う 物です。",
       "en": "umbrella",
       "kind": "life"
@@ -2072,6 +2286,7 @@
       "id": "chien",
       "word": "遅延",
       "icon": "⏰",
+      "img": "chien.webp",
       "easy": "電車が おくれる ことです。",
       "en": "delay (of a train)",
       "kind": "life"
@@ -2080,6 +2295,7 @@
       "id": "chien-shomeisho",
       "word": "遅延証明書",
       "icon": "🧾",
+      "img": "chien-shomeisho.webp",
       "easy": "電車が おくれた ことが 分かる 紙や ページです。",
       "en": "delay certificate (shows the train was late)",
       "kind": "life"
@@ -2088,6 +2304,7 @@
       "id": "ikisaki",
       "word": "行き先",
       "icon": "🏁",
+      "img": "ikisaki.webp",
       "easy": "電車が 最後に 着く 駅です。",
       "en": "destination (where the train ends)",
       "kind": "life"
@@ -2096,6 +2313,7 @@
       "id": "kakekomi",
       "word": "駆け込み乗車",
       "icon": "🏃",
+      "img": "kakekomi.webp",
       "easy": "閉まる ドアに、走って 乗る ことです。危ないです。",
       "en": "rushing onto a train as the doors close",
       "kind": "life"
@@ -2104,6 +2322,7 @@
       "id": "karaage",
       "word": "からあげ",
       "icon": "🍗",
+      "img": "karaage.webp",
       "easy": "とり肉を 油で あげた 料理です。",
       "en": "Japanese fried chicken",
       "kind": "life"
@@ -2112,6 +2331,7 @@
       "id": "edamame",
       "word": "えだまめ",
       "icon": "🫛",
+      "img": "edamame.webp",
       "easy": "みどりの 豆です。塩で ゆでて 食べます。",
       "en": "boiled green soybeans",
       "kind": "life"
@@ -2120,6 +2340,7 @@
       "id": "eigyochu",
       "word": "営業中",
       "icon": "🚪",
+      "img": "eigyochu.webp",
       "easy": "今、店に 入る ことが できます。",
       "en": "open (for business)",
       "kind": "life"
@@ -2129,6 +2350,7 @@
       "word": "座敷",
       "forms": ["お座敷"],
       "icon": "🍶",
+      "img": "zashiki.webp",
       "easy": "たたみの 部屋です。くつを ぬいで 上がります。",
       "en": "a tatami room (in a restaurant) where you sit on the floor",
       "kind": "life"
@@ -2137,6 +2359,7 @@
       "id": "getabako",
       "word": "げた箱",
       "icon": "👞",
+      "img": "getabako.webp",
       "easy": "くつを 入れる たなです。",
       "en": "shoe cupboard",
       "kind": "life"
@@ -2145,6 +2368,7 @@
       "id": "fuda",
       "word": "札",
       "icon": "🔢",
+      "img": "fuda.webp",
       "easy": "番号が 書いて ある 小さい 板です。",
       "en": "a small tag with a number (for a shoe cupboard, it is also the key)",
       "kind": "life"
@@ -2153,6 +2377,7 @@
       "id": "zabuton",
       "word": "座布団",
       "icon": "🟥",
+      "img": "zabuton.webp",
       "easy": "床に 座る ときに しく、四角い クッションです。",
       "en": "floor cushion (zabuton)",
       "kind": "life"
@@ -2161,6 +2386,7 @@
       "id": "koshitsu",
       "word": "個室",
       "icon": "🚪",
+      "img": "koshitsu.webp",
       "easy": "自分たちだけが 入る、戸の ある 部屋です。",
       "en": "private room (only your group is inside)",
       "kind": "life"
@@ -2169,6 +2395,7 @@
       "id": "seiza",
       "word": "正座",
       "icon": "🧎",
+      "img": "seiza.webp",
       "easy": "ひざを まげて、足の 上に 座る 座り方です。",
       "en": "seiza (formal kneeling posture)",
       "kind": "life"
@@ -2178,8 +2405,911 @@
       "word": "足を くずして",
       "forms": ["足を くずす", "足を くずします"],
       "icon": "🦵",
+      "img": "kuzusu.webp",
       "easy": "正座を やめて、楽に 座る ことです。",
       "en": "to sit comfortably (stop sitting in seiza)",
+      "kind": "life"
+    },
+    {
+      "id": "shitsurei",
+      "word": "失礼",
+      "forms": ["失礼します", "失礼いたしました"],
+      "icon": "🙇",
+      "img": "shitsurei.webp",
+      "easy": "部屋に 入る ときや 帰る ときに 言う、ていねいな ことばです。",
+      "en": "excuse me / pardon me",
+      "kind": "work"
+    },
+    {
+      "id": "henji",
+      "word": "返事",
+      "icon": "💬",
+      "img": "henji.webp",
+      "easy": "呼ばれたり 聞かれたり した ときに、答える ことです。",
+      "en": "reply / answer",
+      "kind": "work"
+    },
+    {
+      "id": "mihon",
+      "word": "見本",
+      "forms": ["お手本"],
+      "icon": "📄",
+      "img": "mihon.webp",
+      "easy": "まねして 作る ための、よい 例です。",
+      "en": "sample / model example",
+      "kind": "work"
+    },
+    {
+      "id": "uchiawase",
+      "word": "打ち合わせ",
+      "icon": "🤝",
+      "img": "uchiawase.webp",
+      "easy": "仕事の 前に、みんなで 話し合って 決める ことです。",
+      "en": "meeting / briefing",
+      "kind": "work"
+    },
+    {
+      "id": "imi",
+      "word": "意味",
+      "icon": "💡",
+      "img": "imi.webp",
+      "easy": "その ことばや ことが 何を 表して いるか です。",
+      "en": "meaning",
+      "kind": "work"
+    },
+    {
+      "id": "taisetsu",
+      "word": "大切",
+      "icon": "💛",
+      "img": "taisetsu.webp",
+      "easy": "とても 大事で、わすれては いけない ことです。",
+      "en": "important / precious",
+      "kind": "life"
+    },
+    {
+      "id": "settei",
+      "word": "設定",
+      "icon": "⚙️",
+      "img": "settei.webp",
+      "easy": "アプリや 機械を、使いやすい ように 決める ことです。",
+      "en": "settings / configuration",
+      "kind": "it"
+    },
+    {
+      "id": "junban",
+      "word": "順番",
+      "icon": "🚶",
+      "img": "junban.webp",
+      "easy": "1番・2番と、決まった ならびで 進む ことです。",
+      "en": "order / turn",
+      "kind": "life"
+    },
+    {
+      "id": "jokyu",
+      "word": "上級",
+      "icon": "👑",
+      "img": "jokyu.webp",
+      "easy": "少し むずかしい、上の レベルの ことです。",
+      "en": "advanced level",
+      "kind": "work"
+    },
+    {
+      "id": "bamen",
+      "word": "場面",
+      "icon": "🎬",
+      "img": "bamen.webp",
+      "easy": "話や 仕事の、1つの ところ です。",
+      "en": "scene / situation",
+      "kind": "work"
+    },
+    {
+      "id": "shinpai",
+      "word": "心配",
+      "icon": "😟",
+      "img": "shinpai.webp",
+      "easy": "「大丈夫かな」と 心が 落ちつかない ことです。",
+      "en": "worry / anxious",
+      "kind": "life"
+    },
+    {
+      "id": "kekka",
+      "word": "結果",
+      "icon": "✨",
+      "img": "kekka.webp",
+      "easy": "やって みた あとに 出た 答えや ことです。",
+      "en": "result / outcome",
+      "kind": "work"
+    },
+    {
+      "id": "honbun",
+      "word": "本文",
+      "icon": "📃",
+      "img": "honbun.webp",
+      "easy": "メールや 手紙の、いちばん 大事な 中の 文です。",
+      "en": "main text / body",
+      "kind": "work"
+    },
+    {
+      "id": "kaiwa",
+      "word": "会話",
+      "icon": "🗣️",
+      "img": "kaiwa.webp",
+      "easy": "人と 人が ことばで 話し合う ことです。",
+      "en": "conversation",
+      "kind": "life"
+    },
+    {
+      "id": "gokaku",
+      "word": "合格",
+      "icon": "🎉",
+      "img": "gokaku.webp",
+      "easy": "テストや チェックに 通って、OKに なる ことです。",
+      "en": "pass (a test)",
+      "kind": "work"
+    },
+    {
+      "id": "fugokaku",
+      "word": "不合格",
+      "icon": "❌",
+      "img": "fugokaku.webp",
+      "easy": "テストや チェックに まだ 通らない ことです。",
+      "en": "fail (a test)",
+      "kind": "work"
+    },
+    {
+      "id": "shuryosho",
+      "word": "修了証",
+      "forms": ["修了"],
+      "icon": "📜",
+      "img": "shuryosho.webp",
+      "easy": "さいごまで 学びおわった ことを 示す 紙です。",
+      "en": "certificate of completion",
+      "kind": "work"
+    },
+    {
+      "id": "kanrisha",
+      "word": "管理者",
+      "icon": "🔑",
+      "img": "kanrisha.webp",
+      "easy": "アプリや チーム 全体を 見て まとめる 人です。",
+      "en": "administrator / manager",
+      "kind": "it"
+    },
+    {
+      "id": "ketsuron",
+      "word": "結論",
+      "icon": "⭐",
+      "img": "ketsuron.webp",
+      "easy": "いちばん 伝えたい、さいごの 答えです。",
+      "en": "conclusion",
+      "kind": "work"
+    },
+    {
+      "id": "ninzu",
+      "word": "人数",
+      "icon": "👥",
+      "img": "ninzu.webp",
+      "easy": "人が 何人 いるか の 数です。",
+      "en": "number of people",
+      "kind": "life"
+    },
+    {
+      "id": "kaihatsu",
+      "word": "開発",
+      "icon": "💻",
+      "img": "kaihatsu.webp",
+      "easy": "新しい アプリや サイトを 作る 仕事です。",
+      "en": "software development",
+      "kind": "it"
+    },
+    {
+      "id": "shitagaki",
+      "word": "下書き",
+      "icon": "✏️",
+      "img": "shitagaki.webp",
+      "easy": "送る 前に、まず 書いて みる 文です。",
+      "en": "draft",
+      "kind": "work"
+    },
+    {
+      "id": "aite",
+      "word": "相手",
+      "icon": "🧑",
+      "img": "aite.webp",
+      "easy": "いっしょに 話したり 仕事を したり する 人です。",
+      "en": "the other person / partner",
+      "kind": "work"
+    },
+    {
+      "id": "keisan",
+      "word": "計算",
+      "icon": "🧮",
+      "img": "keisan.webp",
+      "easy": "数を 足したり 引いたり して 答えを 出す ことです。",
+      "en": "calculation",
+      "kind": "it"
+    },
+    {
+      "id": "moji",
+      "word": "文字",
+      "icon": "🔤",
+      "img": "moji.webp",
+      "easy": "ひらがな・カタカナ・漢字・英語の 1つ 1つの 字です。",
+      "en": "character / letter",
+      "kind": "work"
+    },
+    {
+      "id": "shomeisho",
+      "word": "証明書",
+      "forms": ["証明"],
+      "icon": "🔖",
+      "img": "shomeisho.webp",
+      "easy": "「ほんとうです」と 会社や 役所が 出す 大事な 紙です。",
+      "en": "official certificate",
+      "kind": "life"
+    },
+    {
+      "id": "taihen",
+      "word": "大変",
+      "icon": "💦",
+      "img": "taihen.webp",
+      "easy": "とても むずかしくて、力や 時間が 要る ことです。",
+      "en": "hard / tough / serious",
+      "kind": "life"
+    },
+    {
+      "id": "hitokoto",
+      "word": "一言",
+      "icon": "💭",
+      "img": "hitokoto.webp",
+      "easy": "短い ことばを 1つ だけ 伝える ことです。",
+      "en": "a brief word",
+      "kind": "work"
+    },
+    {
+      "id": "kangeikai",
+      "word": "歓迎会",
+      "forms": ["歓迎"],
+      "icon": "🎊",
+      "img": "kangeikai.webp",
+      "easy": "新しい 人を「ようこそ」と むかえる パーティーです。",
+      "en": "welcome party",
+      "kind": "work"
+    },
+    {
+      "id": "tejun",
+      "word": "手順",
+      "icon": "🪜",
+      "img": "tejun.webp",
+      "easy": "1番から じゅんに 進める やり方です。",
+      "en": "procedure / steps",
+      "kind": "it"
+    },
+    {
+      "id": "guai",
+      "word": "具合",
+      "icon": "🌡️",
+      "img": "guai.webp",
+      "easy": "体や 機械の ちょうしが どうか です。",
+      "en": "condition / state",
+      "kind": "life"
+    },
+    {
+      "id": "gyomu",
+      "word": "業務",
+      "icon": "💼",
+      "img": "gyomu.webp",
+      "easy": "会社で 毎日 おこなう 仕事の ことです。",
+      "en": "business duties / work",
+      "kind": "work"
+    },
+    {
+      "id": "gazo",
+      "word": "画像",
+      "icon": "🖼️",
+      "img": "gazo.webp",
+      "easy": "パソコンや スマホに 出る 写真や 絵の ことです。",
+      "en": "image / picture",
+      "kind": "it"
+    },
+    {
+      "id": "setsumei",
+      "word": "説明",
+      "icon": "📊",
+      "img": "setsumei.webp",
+      "easy": "相手に 分かる ように、くわしく 話す ことです。",
+      "en": "explanation",
+      "kind": "work"
+    },
+    {
+      "id": "ichiran",
+      "word": "一覧",
+      "icon": "📋",
+      "img": "ichiran.webp",
+      "easy": "たくさん ある ものを、1つの 表に ならべて 見る ことです。",
+      "en": "list / overview",
+      "kind": "it"
+    },
+    {
+      "id": "kankei",
+      "word": "関係",
+      "icon": "🧩",
+      "img": "kankei.webp",
+      "easy": "2つの ものが どう つながって いるか です。",
+      "en": "relationship / connection",
+      "kind": "work"
+    },
+    {
+      "id": "tetsuzuki",
+      "word": "手続き",
+      "icon": "🗂️",
+      "img": "tetsuzuki.webp",
+      "easy": "役所や 銀行で、紙を 出して 決まった ことを 進める ことです。",
+      "en": "official procedure",
+      "kind": "life"
+    },
+    {
+      "id": "taiken",
+      "word": "体験",
+      "icon": "🥽",
+      "img": "taiken.webp",
+      "easy": "自分の 体で じっさいに やって みる ことです。",
+      "en": "hands-on experience",
+      "kind": "work"
+    },
+    {
+      "id": "kotsuhi",
+      "word": "交通費",
+      "icon": "🚃",
+      "img": "kotsuhi.webp",
+      "easy": "会社へ 行く 電車や バスに かかる お金です。",
+      "en": "transportation expenses",
+      "kind": "work"
+    },
+    {
+      "id": "kimochi",
+      "word": "気持ち",
+      "icon": "💗",
+      "img": "kimochi.webp",
+      "easy": "うれしい・こわい など、心の 中の 感じです。",
+      "en": "feelings / mood",
+      "kind": "life"
+    },
+    {
+      "id": "annai",
+      "word": "案内",
+      "forms": ["案内板"],
+      "icon": "🪧",
+      "img": "annai.webp",
+      "easy": "行き方や やり方を やさしく 教える ことです。",
+      "en": "guidance / guide",
+      "kind": "life"
+    },
+    {
+      "id": "yosu",
+      "word": "様子",
+      "icon": "👀",
+      "img": "yosu.webp",
+      "easy": "いま どんな 感じか、見て 分かる ことです。",
+      "en": "state / how things look",
+      "kind": "work"
+    },
+    {
+      "id": "fukushu",
+      "word": "復習",
+      "icon": "📖",
+      "img": "fukushu.webp",
+      "easy": "一度 習った ことを、もう 一度 見て 覚える ことです。",
+      "en": "review (study)",
+      "kind": "work"
+    },
+    {
+      "id": "tensen",
+      "word": "点線",
+      "icon": "✨",
+      "img": "tensen.webp",
+      "easy": "小さい 点が ならんだ 線です。押すと 意味が 出ます。",
+      "en": "dotted line",
+      "kind": "it"
+    },
+    {
+      "id": "shogai-taio",
+      "word": "障害対応",
+      "icon": "🚨",
+      "img": "shogai-taio.webp",
+      "easy": "サイトや システムが 止まった ときに、急いで 直す 仕事です。",
+      "en": "incident response",
+      "kind": "it"
+    },
+    {
+      "id": "yoken",
+      "word": "用件",
+      "icon": "☎️",
+      "img": "yoken.webp",
+      "easy": "電話や メールで 伝えたい、いちばん 大事な 用事です。",
+      "en": "business matter / reason",
+      "kind": "work"
+    },
+    {
+      "id": "kikan",
+      "word": "期間",
+      "icon": "📅",
+      "img": "kikan.webp",
+      "easy": "いつから いつまで の あいだ か です。",
+      "en": "period / duration",
+      "kind": "work"
+    },
+    {
+      "id": "shiharai",
+      "word": "支払い",
+      "icon": "💳",
+      "img": "shiharai.webp",
+      "easy": "買った ものの お金を 出す ことです。",
+      "en": "payment",
+      "kind": "life"
+    },
+    {
+      "id": "hitsuyo",
+      "word": "必要",
+      "icon": "🎒",
+      "img": "hitsuyo.webp",
+      "easy": "これが 無いと こまる、かならず 要る ことです。",
+      "en": "necessary / needed",
+      "kind": "work"
+    },
+    {
+      "id": "chui",
+      "word": "注意",
+      "icon": "⚠️",
+      "img": "chui.webp",
+      "easy": "まちがえない ように、よく 気を つける ことです。",
+      "en": "caution / attention",
+      "kind": "work"
+    },
+    {
+      "id": "osewa",
+      "word": "お世話",
+      "icon": "🍵",
+      "img": "osewa.webp",
+      "easy": "だれかに 助けて もらう ことです。あいさつで よく 使います。",
+      "en": "help / being taken care of",
+      "kind": "work"
+    },
+    {
+      "id": "tokubetsu",
+      "word": "特別",
+      "icon": "🎁",
+      "img": "tokubetsu.webp",
+      "easy": "いつもと ちがう、とても 大事な ことです。",
+      "en": "special",
+      "kind": "life"
+    },
+    {
+      "id": "genin",
+      "word": "原因",
+      "icon": "🔍",
+      "img": "genin.webp",
+      "easy": "エラーや 問題が 起きた、ほんとうの わけです。",
+      "en": "cause / root cause",
+      "kind": "it"
+    },
+    {
+      "id": "tokui",
+      "word": "得意",
+      "icon": "🌟",
+      "img": "tokui.webp",
+      "easy": "とても 上手に できて、じしんが ある ことです。",
+      "en": "good at / strong point",
+      "kind": "work"
+    },
+    {
+      "id": "hoho",
+      "word": "方法",
+      "icon": "🗺️",
+      "img": "hoho.webp",
+      "easy": "どう すれば よいか の やり方です。",
+      "en": "method / way",
+      "kind": "work"
+    },
+    {
+      "id": "kokai",
+      "word": "公開",
+      "icon": "🌐",
+      "img": "kokai.webp",
+      "easy": "作った サイトを、みんなが 見られる ように する ことです。",
+      "en": "publish / make public",
+      "kind": "it"
+    },
+    {
+      "id": "buji",
+      "word": "無事",
+      "icon": "🌈",
+      "img": "buji.webp",
+      "easy": "じこや 問題が なく、安心に 終わる ことです。",
+      "en": "safely / without trouble",
+      "kind": "life"
+    },
+    {
+      "id": "iken",
+      "word": "意見",
+      "icon": "💡",
+      "img": "iken.webp",
+      "easy": "「わたしは こう 思います」と 言う 考えです。",
+      "en": "opinion / idea",
+      "kind": "work"
+    },
+    {
+      "id": "ryokai",
+      "word": "了解",
+      "icon": "👍",
+      "img": "ryokai.webp",
+      "easy": "「分かりました」と 短く 伝える ことばです。",
+      "en": "understood / got it",
+      "kind": "work"
+    },
+    {
+      "id": "shochi",
+      "word": "承知",
+      "icon": "🙇",
+      "img": "shochi.webp",
+      "easy": "「分かりました」を、とても ていねいに 言う ことばです。",
+      "en": "certainly / understood (polite)",
+      "kind": "work"
+    },
+    {
+      "id": "senmonka",
+      "word": "専門家",
+      "forms": ["専門"],
+      "icon": "🏅",
+      "img": "senmonka.webp",
+      "easy": "1つの 仕事を とても くわしく 知って いる 人です。",
+      "en": "specialist / expert",
+      "kind": "work"
+    },
+    {
+      "id": "nichiji",
+      "word": "日時",
+      "icon": "🗓️",
+      "img": "nichiji.webp",
+      "easy": "何月 何日の 何時か、日と 時間を 合わせた ものです。",
+      "en": "date and time",
+      "kind": "work"
+    },
+    {
+      "id": "hantei",
+      "word": "判定",
+      "icon": "⭕",
+      "img": "hantei.webp",
+      "easy": "合って いるか まちがって いるかを 決める ことです。",
+      "en": "judgment / check result",
+      "kind": "it"
+    },
+    {
+      "id": "hakko",
+      "word": "発行",
+      "icon": "💳",
+      "img": "hakko.webp",
+      "easy": "カードや 紙を 新しく 作って 渡す ことです。",
+      "en": "issue (a card/document)",
+      "kind": "life"
+    },
+    {
+      "id": "chosen",
+      "word": "挑戦",
+      "icon": "🧗",
+      "img": "chosen.webp",
+      "easy": "むずかしい ことにも、がんばって やって みる ことです。",
+      "en": "challenge",
+      "kind": "work"
+    },
+    {
+      "id": "keiken",
+      "word": "経験",
+      "icon": "🏆",
+      "img": "keiken.webp",
+      "easy": "まえに 自分で やって、知って いる ことです。",
+      "en": "experience",
+      "kind": "work"
+    },
+    {
+      "id": "gekkyu",
+      "word": "月給",
+      "forms": ["給与"],
+      "icon": "💰",
+      "img": "gekkyu.webp",
+      "easy": "1か月 働いて、会社から もらう お金です。",
+      "en": "monthly salary",
+      "kind": "work"
+    },
+    {
+      "id": "hiyo",
+      "word": "費用",
+      "icon": "⚖️",
+      "img": "hiyo.webp",
+      "easy": "何かを する ために かかる お金です。",
+      "en": "cost / expense",
+      "kind": "life"
+    },
+    {
+      "id": "kansei",
+      "word": "完成",
+      "icon": "🏰",
+      "img": "kansei.webp",
+      "easy": "作って いた ものが、さいごまで できあがる ことです。",
+      "en": "completion / finished",
+      "kind": "work"
+    },
+    {
+      "id": "funiki",
+      "word": "雰囲気",
+      "icon": "☀️",
+      "img": "funiki.webp",
+      "easy": "その 部屋や 会社の、あたたかい・しずか などの 空気です。",
+      "en": "atmosphere / vibe",
+      "kind": "work"
+    },
+    {
+      "id": "torihiki",
+      "word": "取引",
+      "icon": "🤝",
+      "img": "torihiki.webp",
+      "easy": "会社と 会社で、ものや お金を やりとり する ことです。",
+      "en": "business transaction",
+      "kind": "work"
+    },
+    {
+      "id": "kinmusaki",
+      "word": "勤務先",
+      "forms": ["勤務"],
+      "icon": "🏢",
+      "img": "kinmusaki.webp",
+      "easy": "自分が 働いて いる 会社の ことです。",
+      "en": "workplace / employer",
+      "kind": "work"
+    },
+    {
+      "id": "kyoka",
+      "word": "許可",
+      "icon": "🟢",
+      "img": "kyoka.webp",
+      "easy": "「やっても いいですよ」と OKを もらう ことです。",
+      "en": "permission / approval",
+      "kind": "work"
+    },
+    {
+      "id": "chumoku",
+      "word": "注目",
+      "icon": "👀",
+      "img": "chumoku.webp",
+      "easy": "いちばん 大事な 所を みんなで よく 見る ことです。",
+      "en": "attention / focus",
+      "kind": "work"
+    },
+    {
+      "id": "midoku",
+      "word": "未読",
+      "icon": "📩",
+      "img": "midoku.webp",
+      "easy": "届いた メッセージを、まだ 読んで いない ことです。",
+      "en": "unread (message)",
+      "kind": "it"
+    },
+    {
+      "id": "sashidashinin",
+      "word": "差出人",
+      "icon": "📮",
+      "img": "sashidashinin.webp",
+      "easy": "メールや 手紙を 送った 人の ことです。",
+      "en": "sender",
+      "kind": "work"
+    },
+    {
+      "id": "atesaki",
+      "word": "宛先",
+      "icon": "📬",
+      "img": "atesaki.webp",
+      "easy": "メールや 手紙を 送る 相手の ところです。",
+      "en": "recipient / address",
+      "kind": "work"
+    },
+    {
+      "id": "jushin",
+      "word": "受信",
+      "icon": "📥",
+      "img": "jushin.webp",
+      "easy": "相手からの メールや メッセージを 受け取る ことです。",
+      "en": "receiving (email)",
+      "kind": "it"
+    },
+    {
+      "id": "shainsho",
+      "word": "社員証",
+      "icon": "🪪",
+      "img": "shainsho.webp",
+      "easy": "この 会社の 社員だと 示す カードです。",
+      "en": "employee ID badge",
+      "kind": "work"
+    },
+    {
+      "id": "kettei",
+      "word": "決定",
+      "icon": "🟢",
+      "img": "kettei.webp",
+      "easy": "「これに する」と はっきり 決める ことです。",
+      "en": "decision / confirm",
+      "kind": "work"
+    },
+    {
+      "id": "shurui",
+      "word": "種類",
+      "icon": "📦",
+      "img": "shurui.webp",
+      "easy": "形や 中身が ちがう ものの 分け方です。",
+      "en": "kind / type / variety",
+      "kind": "life"
+    },
+    {
+      "id": "koza-kaisetsu",
+      "word": "口座開設",
+      "forms": ["開設"],
+      "icon": "🏦",
+      "img": "koza-kaisetsu.webp",
+      "easy": "銀行で、自分の 新しい 口座を 作る ことです。",
+      "en": "opening a bank account",
+      "kind": "life"
+    },
+    {
+      "id": "yubin",
+      "word": "郵便",
+      "icon": "📮",
+      "img": "yubin.webp",
+      "easy": "手紙や はがきを 届ける 仕組みです。",
+      "en": "postal mail",
+      "kind": "life"
+    },
+    {
+      "id": "shokuzen",
+      "word": "食前",
+      "icon": "💊",
+      "img": "shokuzen.webp",
+      "easy": "ご飯を 食べる 前に、くすりを 飲む ことです。",
+      "en": "before meals",
+      "kind": "life"
+    },
+    {
+      "id": "shokkan",
+      "word": "食間",
+      "icon": "💊",
+      "img": "shokkan.webp",
+      "easy": "ご飯と ご飯の あいだに、くすりを 飲む ことです。",
+      "en": "between meals",
+      "kind": "life"
+    },
+    {
+      "id": "koza-bango",
+      "word": "口座番号",
+      "icon": "🔢",
+      "img": "koza-bango.webp",
+      "easy": "自分の 銀行の 口座を 表す 番号です。",
+      "en": "bank account number",
+      "kind": "life"
+    },
+    {
+      "id": "josha",
+      "word": "乗車",
+      "icon": "🚃",
+      "img": "josha.webp",
+      "easy": "電車や バスに 乗る ことです。",
+      "en": "boarding (a train/bus)",
+      "kind": "life"
+    },
+    {
+      "id": "hoken",
+      "word": "保険",
+      "icon": "☂️",
+      "img": "hoken.webp",
+      "easy": "病気や けがの ときに 助けて もらえる 仕組みです。",
+      "en": "insurance",
+      "kind": "life"
+    },
+    {
+      "id": "nenkin",
+      "word": "年金",
+      "icon": "🐷",
+      "img": "nenkin.webp",
+      "easy": "年を とった あとの ために ためて おく お金です。",
+      "en": "pension",
+      "kind": "life"
+    },
+    {
+      "id": "chika",
+      "word": "地下",
+      "icon": "🚇",
+      "img": "chika.webp",
+      "easy": "地面の 下に ある 階や 通路の ことです。",
+      "en": "underground / basement",
+      "kind": "life"
+    },
+    {
+      "id": "tatemono",
+      "word": "建物",
+      "icon": "🏢",
+      "img": "tatemono.webp",
+      "easy": "家や 会社や 店など、建てて ある ものです。",
+      "en": "building",
+      "kind": "life"
+    },
+    {
+      "id": "yakkyoku",
+      "word": "薬局",
+      "icon": "🏥",
+      "img": "yakkyoku.webp",
+      "easy": "くすりを 買ったり もらったり する 店です。",
+      "en": "pharmacy / drugstore",
+      "kind": "life"
+    },
+    {
+      "id": "hokosha",
+      "word": "歩行者",
+      "icon": "🚶",
+      "img": "hokosha.webp",
+      "easy": "道を 歩いて いる 人の ことです。",
+      "en": "pedestrian",
+      "kind": "life"
+    },
+    {
+      "id": "jukyochi",
+      "word": "住居地",
+      "forms": ["住居"],
+      "icon": "🏠",
+      "img": "jukyochi.webp",
+      "easy": "いま 住んで いる 場所・住所の ことです。",
+      "en": "residential address",
+      "kind": "life"
+    },
+    {
+      "id": "inai",
+      "word": "以内",
+      "icon": "⏳",
+      "img": "inai.webp",
+      "easy": "決まった 時間や 数を こえない 中の ことです。",
+      "en": "within (time/limit)",
+      "kind": "life"
+    },
+    {
+      "id": "ijo",
+      "word": "以上",
+      "icon": "⬆️",
+      "img": "ijo.webp",
+      "easy": "その 数と 同じか、それより 多い ことです。",
+      "en": "more than / at least",
+      "kind": "life"
+    },
+    {
+      "id": "ozara",
+      "word": "大皿",
+      "icon": "🍽️",
+      "img": "ozara.webp",
+      "easy": "みんなで 分けて 食べる、大きな お皿です。",
+      "en": "large shared platter",
+      "kind": "life"
+    },
+    {
+      "id": "zandaka",
+      "word": "残高",
+      "icon": "💰",
+      "img": "zandaka.webp",
+      "easy": "カードや 口座に いま 残って いる お金です。",
+      "en": "remaining balance",
+      "kind": "life"
+    },
+    {
+      "id": "keiyu",
+      "word": "経由",
+      "icon": "🚉",
+      "img": "keiyu.webp",
+      "easy": "とちゅうの 駅や 場所を 通って 行く ことです。",
+      "en": "via / passing through",
       "kind": "life"
     },
     {
@@ -2207,28 +3337,12 @@
       "kind": "work"
     },
     {
-      "id": "keiken",
-      "word": "経験",
-      "icon": "🧗",
-      "easy": "今まで した ことです。",
-      "en": "experience",
-      "kind": "work"
-    },
-    {
       "id": "gengo",
       "word": "言語",
       "icon": "⌨️",
       "easy": "Javaや PHPなど、プログラムの ことばです。",
       "en": "programming language",
       "kind": "it"
-    },
-    {
-      "id": "tokui",
-      "word": "得意",
-      "icon": "💪",
-      "easy": "上手に できる ことです。",
-      "en": "good at",
-      "kind": "work"
     },
     {
       "id": "jiko-pr",

@@ -47,7 +47,16 @@ export const SPRING_GINKGO: Recolor = (r, g, b) => {
 export const SPRING_PETALS: Recolor = (r, g, b) => {
   if (g > r * 1.08 && g > b * 1.15) {
     const v = (r + g + b) / 3;
-    return v > 0.4 ? [1.0, 0.8, 0.86] : [0.98, 0.7, 0.8];
+    return v > 0.4 ? [1.0, 0.84, 0.9] : [0.98, 0.74, 0.84];
+  }
+  return null;
+};
+
+/** 春の桜並木: 濃いピンクをやさしいパステル桜色に（tomy さん好みの明るい春色）。 */
+export const PASTEL_SAKURA: Recolor = (r, g, b) => {
+  if (r > g * 1.08 && r > 0.35 && b > 0.25) {
+    const v = (r + g + b) / 3;
+    return v > 0.58 ? [1.0, 0.82, 0.9] : [0.97, 0.69, 0.82];
   }
   return null;
 };
@@ -66,7 +75,7 @@ export const SUMMER_CHERRY: Recolor = (r, g, b) => {
  * 色の うすい（灰色・白っぽい）明るめの面だけを、明るさを残したまま その色に寄せる。窓・屋根・看板の こい色は そのまま。
  */
 const pastelWalls = new Map<string, Recolor>();
-export const WALL_PASTELS = ["#ffe3c2", "#d8f0dc", "#fbd5d2", "#d6e8fa", "#efe0f7", "#fff2b8"];
+export const WALL_PASTELS = ["#ffdfc2", "#ccf3da", "#ffd6e6", "#cceaff", "#e8d8ff", "#fff3b8"];
 export function pastelWall(hex: string): Recolor {
   const hit = pastelWalls.get(hex);
   if (hit) return hit;
@@ -187,9 +196,9 @@ export function Many({ url, at, recolor }: { url: string; at: Place[]; recolor?:
 
 /** 空（上が青く、地平線が白っぽい大きな球）。 */
 export function SkyDome({
-  // パステルの空（どう森の色彩感。tomy さん 2026-11-23）
-  top = "#8fd3f7",
-  bottom = "#f4fbff",
+  // 明るく澄んだ パステルの空（nanobanana 3 色彩ガイド準拠）
+  top = "#68c9ff",
+  bottom = "#f0faff",
 }: {
   top?: string;
   bottom?: string;

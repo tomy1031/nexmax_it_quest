@@ -101,7 +101,7 @@ export function Panels() {
       )}
       {panel.id === "food-book" && (
         <div
-          className="glass-light pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[28px] p-4 sm:p-5"
+          className="glass-rainbow pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[30px] p-4 sm:p-5"
           data-testid="food-book-panel"
         >
           <h3 className="text-center text-2xl font-extrabold">
@@ -122,7 +122,7 @@ export function Panels() {
         </div>
       )}
       {panel.id === "memo" && (
-        <div className="glass pop flex w-full max-w-xl flex-col gap-3 rounded-[28px] p-5">
+        <div className="glass-rainbow pop flex w-full max-w-xl flex-col gap-3 rounded-[30px] p-5">
           <MemoList />
           <button type="button" className="btn btn-primary self-end" onClick={close}>
             <RubyText text={t("hud.close")} />

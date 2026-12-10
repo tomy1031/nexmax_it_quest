@@ -102,6 +102,7 @@ npm run furigana:suggest  # 付け忘れた漢字の読みの候補を出す（k
 npm run lint:secrets   # 秘密の値が混ざっていないか
 npm test               # 単体テスト（Vitest）
 npm run e2e            # ブラウザで最初から最後まで通すテスト（Playwright）
+npm run audit:ui       # タイトルを含む全主要画面のズレ・ふりがな詰まり・切れ・飾り画像の自動チェック（要 npm run build）
 npm run assets:fetch   # polyfork の 3D モデルを取り寄せる
 ```
 
@@ -111,6 +112,7 @@ npm run assets:fetch   # polyfork の 3D モデルを取り寄せる
 ## 確かめ方
 
 - tomy さんは動作確認をしない。最初から最後まで動くかは機械が確かめる（`npm run e2e`。画面の写真も残る）。
+- 画面の見た目や配置を変えたときは、タイトル画面を含む全主要画面を `npm run build && npm run audit:ui` で自動チェックし、撮れた画面の写真を自分の目で確かめてから PR にする。
 - 「変えた所が動く」ことに加えて、「変えていない所が変わっていない」ことも PR に書く。
 - 不具合を指摘されたら、まず自分の変更が原因かもしれない、という所から調べる。
 - tomy さんの PC で、確かめるためにアプリを立てない。
