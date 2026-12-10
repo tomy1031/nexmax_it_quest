@@ -279,11 +279,9 @@ function QuizRound({
               </span>
             )}
           </div>
-          <span
-            className="text-ink rounded-full border border-[#e3d1b2] bg-[#fff6e2] px-3 py-0.5 text-sm font-extrabold"
-            data-testid="word-quiz-count"
-          >
-            ✨ {t("check.count", { n: index + 1, total })}
+          <span className="text-ink inline-flex items-center gap-1 rounded-full border border-[#e3d1b2] bg-[#fff6e2] px-3 py-0.5 text-sm font-extrabold">
+            <span aria-hidden>✨</span>
+            <span data-testid="word-quiz-count">{t("check.count", { n: index + 1, total })}</span>
           </span>
         </div>
         {/* 進み具合の ミント・レインボーバー */}

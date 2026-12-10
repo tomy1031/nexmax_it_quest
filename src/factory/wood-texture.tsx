@@ -290,6 +290,7 @@ export function WallAoStrip({
   depth = 0.42,
   rotationY = 0,
   opacity = 0.45,
+  y = 0.004,
 }: {
   position: [number, number];
   length: number;
@@ -297,10 +298,11 @@ export function WallAoStrip({
   /** 0 = -z側の壁から +z 方向へ影が伸びる */
   rotationY?: number;
   opacity?: number;
+  y?: number;
 }) {
   const map = useMemo(() => getWallAoTexture(), []);
   return (
-    <group position={[position[0], 0.004, position[1]]} rotation={[0, rotationY, 0]}>
+    <group position={[position[0], y, position[1]]} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 0, depth / 2]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
         <planeGeometry args={[length, depth]} />
         <meshBasicMaterial map={map} transparent opacity={opacity} depthWrite={false} />

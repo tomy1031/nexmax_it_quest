@@ -4,6 +4,7 @@ import {
   AUTUMN_GINKGO,
   AUTUMN_MAPLE,
   Many,
+  PASTEL_SAKURA,
   pastelWall,
   Prop,
   WALL_PASTELS,
@@ -14,6 +15,7 @@ import {
 import { PetalFall } from "@/factory/season-parts";
 import { currentSeason } from "@/lib/season";
 import { Noren, VSign } from "@/factory/town-parts";
+import { ContactShadow, WallAoStrip } from "@/factory/wood-texture";
 
 /**
  * 町なみ（polyfork の Little Tokyo の部品で組む）。
@@ -91,23 +93,23 @@ const BUILDINGS: B[] = [
   ["street/shop-wide", 54.8, 5.6, RPI],
 ];
 
-/** 地面（歩道・道・点字ブロック・タイルの目地）。 */
+/** 地面（あたたかいクリーム歩道・やわらかラベンダースレート車道・点字ブロック・タイルの目地）。 */
 function Ground() {
   const geo = useMemo(() => {
-    const walk = "#d9d3c5";
-    const curb = "#a19d94";
-    const road = "#4a4b4f";
+    const walk = "#f2ead8";
+    const curb = "#cdc7bc";
+    const road = "#767b90";
     const parts = [
-      box(260, 0.1, 200, "#bdb8aa", { pos: [20, -0.06, 0] }),
-      // 道
+      box(260, 0.1, 200, "#dbd5c8", { pos: [20, -0.06, 0] }),
+      // 車道（やわらかなパステルスレート＋ほんのり明るい中央ハイライト）
       box(48, 0.04, 7.4, road, { pos: [3.7, -0.02, 7.0] }),
-      box(8.6, 0.04, 92, "#45464a", { pos: [32, -0.02, 0] }),
-      box(44, 0.05, 0.12, "#f2f2f2", { pos: [3.7, 0.0, 7.0] }),
-      box(0.12, 0.05, 34, "#f2f2f2", { pos: [32, 0.0, 28] }),
-      box(0.12, 0.05, 40, "#f2f2f2", { pos: [32, 0.0, -24] }),
+      box(8.6, 0.04, 92, "#6f7489", { pos: [32, -0.02, 0] }),
+      box(44, 0.05, 0.12, "#fafcff", { pos: [3.7, 0.0, 7.0] }),
+      box(0.12, 0.05, 34, "#fafcff", { pos: [32, 0.0, 28] }),
+      box(0.12, 0.05, 40, "#fafcff", { pos: [32, 0.0, -24] }),
       // 停止線
-      box(4, 0.05, 0.3, "#f2f2f2", { pos: [30, 0.0, 4.6] }),
-      box(4, 0.05, 0.3, "#f2f2f2", { pos: [34, 0.0, -1.2] }),
+      box(4, 0.05, 0.3, "#fafcff", { pos: [30, 0.0, 4.6] }),
+      box(4, 0.05, 0.3, "#fafcff", { pos: [34, 0.0, -1.2] }),
       // 歩道
       box(48, 0.14, 3.6, walk, { pos: [3.7, 0.0, 1.4] }),
       box(48, 0.14, 3.0, walk, { pos: [3.7, 0.0, 12.2] }),
@@ -120,19 +122,22 @@ function Ground() {
       box(48, 0.18, 0.15, curb, { pos: [3.7, 0.02, 3.22] }),
       box(48, 0.18, 0.15, curb, { pos: [3.7, 0.02, 10.72] }),
     ];
-    // 歩道のタイルの目地（手前の歩道だけ。いちばん目に入る）
+    // 歩道のタイルの目地（手前の歩道とメトロ前。やわらかいベージュの線）
     for (let x = -20; x <= 27; x += 1.2) {
-      parts.push(box(0.04, 0.02, 3.5, shade(walk, 0.86), { pos: [x, 0.075, 1.4] }));
+      parts.push(box(0.04, 0.02, 3.5, shade(walk, 0.87), { pos: [x, 0.075, 1.4] }));
     }
-    parts.push(box(48, 0.02, 0.04, shade(walk, 0.86), { pos: [3.7, 0.075, 0.2] }));
-    parts.push(box(48, 0.02, 0.04, shade(walk, 0.86), { pos: [3.7, 0.075, 2.6] }));
-    // 点字ブロック（黄色い線）: 手前の歩道 → 横断歩道 → 向こう → メトロの入口へ
-    const yellow = "#f2c21b";
+    for (let x = 38; x <= 56; x += 1.2) {
+      parts.push(box(0.04, 0.02, 3.8, shade(walk, 0.87), { pos: [x, 0.075, 1.6] }));
+    }
+    parts.push(box(48, 0.02, 0.04, shade(walk, 0.87), { pos: [3.7, 0.075, 0.2] }));
+    parts.push(box(48, 0.02, 0.04, shade(walk, 0.87), { pos: [3.7, 0.075, 2.6] }));
+    // 点字ブロック（あたたかい黄色い線）: 手前の歩道 → 横断歩道 → 向こう → メトロの入口へ
+    const yellow = "#f7cb3d";
     const strip = (x0: number, x1: number, z: number) => {
       parts.push(box(x1 - x0, 0.03, 0.3, yellow, { pos: [(x0 + x1) / 2, 0.08, z] }));
       for (let k = -1; k <= 1; k += 1) {
         parts.push(
-          box(x1 - x0, 0.015, 0.03, shade(yellow, 0.8), {
+          box(x1 - x0, 0.015, 0.03, shade(yellow, 0.82), {
             pos: [(x0 + x1) / 2, 0.1, z + k * 0.09],
           }),
         );
@@ -143,7 +148,7 @@ function Ground() {
       for (let i = 0; i < 4; i += 1) {
         for (let j = 0; j < 4; j += 1) {
           parts.push(
-            box(0.05, 0.02, 0.05, shade(yellow, 0.8), {
+            box(0.05, 0.02, 0.05, shade(yellow, 0.82), {
               pos: [x - 0.21 + i * 0.14, 0.105, z - 0.21 + j * 0.14],
             }),
           );
@@ -160,7 +165,39 @@ function Ground() {
   return <mesh geometry={geo} material={FLAT} raycast={() => null} />;
 }
 
-/** 遠くのビル（霞の向こうに見える高い建物）。数を決めて毎回同じ並びにする。 */
+/** 建物・縁石・駐車車両・桜並木の足元に落ちる やわらかい軽量コンタクト影。 */
+function StreetContactShadows() {
+  return (
+    <group>
+      {/* 手前の建物の足元影 */}
+      <WallAoStrip position={[3.7, -0.35]} length={48} depth={0.75} y={0.082} opacity={0.34} />
+      {/* 車道がわ縁石の影 */}
+      <WallAoStrip position={[3.7, 3.25]} length={48} depth={0.95} y={0.008} opacity={0.38} />
+      {/* 向かいの縁石の影 */}
+      <WallAoStrip
+        position={[3.7, 10.7]}
+        length={48}
+        depth={0.95}
+        rotationY={Math.PI}
+        y={0.008}
+        opacity={0.34}
+      />
+      {/* 駐車中の軽バン・タクシーの下のやわらかい影 */}
+      <ContactShadow position={[8, 5.2]} size={[3.6, 1.9]} y={0.015} opacity={0.34} />
+      <ContactShadow position={[-9, 8.8]} size={[4.0, 2.0]} y={0.015} opacity={0.34} />
+      {/* 家の前の植木・桜の木の足元影 */}
+      <ContactShadow position={[-2.2, 0.1]} size={[1.1, 1.1]} y={0.085} opacity={0.28} />
+      <ContactShadow position={[2.2, 0.1]} size={[1.1, 1.1]} y={0.085} opacity={0.28} />
+      <ContactShadow position={[10, 2.95]} size={[2.2, 2.0]} y={0.085} opacity={0.28} />
+      <ContactShadow position={[20, 2.95]} size={[2.2, 2.0]} y={0.085} opacity={0.28} />
+      {[-10, -2, 6, 14, 22].map((x) => (
+        <ContactShadow key={x} position={[x, 11.6]} size={[2.6, 2.4]} y={0.085} opacity={0.26} />
+      ))}
+    </group>
+  );
+}
+
+/** 遠くのビル（霞の向こうに見える明るいパステル調の高い建物）。数を決めて毎回同じ並びにする。 */
 function Skyline() {
   const geo = useMemo(() => {
     let s = 7;
@@ -168,7 +205,7 @@ function Skyline() {
       s = (s * 16807) % 2147483647;
       return s / 2147483647;
     };
-    const colors = ["#c9ccd2", "#b8bec8", "#d8d2c6", "#a9b3bf", "#e2ddd2", "#9aa5b1", "#cfc6b8"];
+    const colors = ["#d8e6f2", "#cde0f0", "#ebe4d8", "#c8daf0", "#f2ece2", "#d0dff0", "#e6dfd2"];
     const parts = [];
     for (let i = 0; i < 70; i += 1) {
       const ang = (i / 70) * Math.PI * 2 + rnd() * 0.05;
@@ -182,11 +219,11 @@ function Skyline() {
       parts.push(block(w, h, d, c, { pos: [cx, 0, cz] }));
       // 窓の帯
       for (let y = 3; y < h - 1.5; y += 3.2) {
-        parts.push(box(w + 0.12, 1.1, d + 0.12, shade(c, 0.72), { pos: [cx, y + 0.9, cz] }));
+        parts.push(box(w + 0.12, 1.1, d + 0.12, shade(c, 0.82), { pos: [cx, y + 0.9, cz] }));
       }
       // 屋上の機械
       if (rnd() > 0.4)
-        parts.push(block(w * 0.3, 2, d * 0.3, shade(c, 0.85), { pos: [cx + w * 0.15, h, cz] }));
+        parts.push(block(w * 0.3, 2, d * 0.3, shade(c, 0.9), { pos: [cx + w * 0.15, h, cz] }));
     }
     return merge(parts);
   }, []);
@@ -239,14 +276,14 @@ const CHERRY: Place[] = [
 function SeasonTrees() {
   const season = currentSeason();
   if (season === "spring") {
-    // 桜並木（桜の模型はイチョウより小さいので、大きめに置く）
+    // パステル桜並木（桜の模型はイチョウより小さいので、大きめに置く）
     const rows = [
       ...GINKGO.map((g) => ({ ...g, s: (g.s ?? 1) * 1.75 })),
       ...CHERRY.map((c) => ({ ...c, s: (c.s ?? 1) * 1.3 })),
     ];
     return (
       <>
-        <Many url="street/cherry" at={rows} />
+        <Many url="street/cherry" at={rows} recolor={PASTEL_SAKURA} />
         <Many url="street/ginkgo-litter" at={LITTER} recolor={SPRING_PETALS} />
         <PetalFall trees={rows.map((r) => r.p)} />
       </>
@@ -277,6 +314,7 @@ export function Town() {
   return (
     <>
       <Ground />
+      <StreetContactShadows />
       <Skyline />
       {BUILDINGS.map(([url, x, z, r], i) => (
         <Prop
