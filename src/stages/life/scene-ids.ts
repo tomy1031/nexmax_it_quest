@@ -10,6 +10,7 @@ const LIFE_SCENES = [
   "drugstore",
   "kuyakusho",
   "ginko",
+  "gomi",
 ] as const;
 
 export function isLifeScene(id: SceneId): boolean {

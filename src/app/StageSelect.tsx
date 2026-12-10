@@ -16,6 +16,7 @@ import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
+import gomi from "@content/stages/gomi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -57,6 +58,7 @@ type StageTab =
   | "kusuri"
   | "yakusho"
   | "ginko"
+  | "gomi"
   | "ame"
   | "shogai"
   | "nippo"
@@ -84,6 +86,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   kusuri: "life",
   yakusho: "life",
   ginko: "life",
+  gomi: "life",
 };
 
 /**
@@ -216,6 +219,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressGinko?.cleared || progressGinko?.section);
   const ginkoNew = ginkoOpen && !progressGinko;
+  // ごみの 日と 分別（マンションの ごみ置き場）。銀行を クリアすると 開く
+  const progressGomi = useGame((s) => s.stages.gomi);
+  const gomiOpen =
+    Boolean(progressGinko?.cleared) ||
+    unlockParam ||
+    Boolean(progressGomi?.cleared || progressGomi?.section);
+  const gomiNew = gomiOpen && !progressGomi;
   // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
   const progressAme = useGame((s) => s.stages.ame);
   const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
@@ -522,6 +532,19 @@ export function StageSelect() {
           cleared: Boolean(progressGinko?.cleared),
           locked: !ginkoOpen,
           isNew: ginkoNew,
+        },
+        {
+          id: "gomi",
+          order: 19,
+          words: shopWords("gomi"),
+          kind: "flat",
+          label: t("select.tabGomi"),
+          icon: "♻️",
+          roof: "#4f9a6a",
+          wall: "#fbf6e6",
+          cleared: Boolean(progressGomi?.cleared),
+          locked: !gomiOpen,
+          isNew: gomiNew,
         },
       ],
     },
@@ -1316,6 +1339,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* ごみの 曜日と 分別（docs/design/08_ランチと飲み会.md §5-4） */}
+              {tab === "gomi" && (
+                <StageTicketCard
+                  stageNo="gomi"
+                  badgeKey="select.gomi"
+                  stageId="gomi"
+                  stage={gomi}
+                  stops={GOMI_STOPS}
+                  lockedKey="gomi.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#dcf3e2_0%,#f6f3ea_55%,#fff1c2_100%)]"
+                  badgeBg="bg-[#357a52]"
+                  unlocked={gomiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/gomi?from=${section}` : "/stage/gomi")
+                  }
+                />
+              )}
+
               {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
               {tab === "supermarket" && (
                 <StageTicketCard
@@ -1505,6 +1548,12 @@ const GINKO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ticket", key: "ginko.stop1" },
   { img: "memo", key: "ginko.stop2" },
   { img: "pin", key: "ginko.stop3" },
+];
+
+const GOMI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "gomi.stop1" },
+  { img: "bento", key: "gomi.stop2" },
+  { img: "speak", key: "gomi.stop3" },
 ];
 
 const KUSURI_STOPS: readonly { img: string; key: UiKey }[] = [

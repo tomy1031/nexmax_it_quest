@@ -1,0 +1,1354 @@
+{
+  "id": "gomi",
+  "title": "日本の 生活：ごみの 曜日と 分別",
+  "subtitle": "ごみの 曜日の 表を 読んで、ごみを 分けて 出します。電池の 出し方も 聞きます。",
+  "day": "04-13",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "曜日の 表を 読む"
+    },
+    {
+      "no": 2,
+      "title": "管理人さんに あいさつ"
+    },
+    {
+      "no": 3,
+      "title": "分別 する"
+    },
+    {
+      "no": 4,
+      "title": "朝に 出す"
+    }
+  ],
+  "words": [
+    {
+      "word": "ごみ",
+      "en": "garbage"
+    },
+    {
+      "word": "分別",
+      "en": "sorting (garbage)"
+    },
+    {
+      "word": "燃える",
+      "en": "to burn"
+    },
+    {
+      "word": "資源",
+      "en": "resources (recyclables)"
+    },
+    {
+      "word": "曜日",
+      "en": "day of the week"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-hyo",
+      "chapter": 1,
+      "title": "ごみの 表を 読む",
+      "scene": "gomi",
+      "spawn": "start",
+      "words": ["gomi", "yobi"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "朝 7時40分。ごみ袋が 3つ あります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "日本では、ごみを 出す 曜日が 決まって います。",
+          "pose": "hello"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "町に よって、曜日は ちがいます。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "gomi"
+        },
+        {
+          "t": "todo-add",
+          "id": "gomi",
+          "text": "ごみを 出してから 会社へ 行く"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "入口の 掲示板に、ごみの 表が あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "掲示板の ごみの 表を 見よう",
+          "target": "keijiban",
+          "arrow": true,
+          "hints": ["入口の 左の 緑の 板です。", "上に「ごみの 曜日」と 書いて あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:keijiban"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "keijiban"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "どの ごみを 何曜日に 出すか、書いて あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "缶・びん・ペットボトルは、何曜日ですか。",
+          "options": [
+            {
+              "text": "水曜日",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。水曜日は プラスチックです。"
+                }
+              ]
+            },
+            {
+              "text": "木曜日",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。木曜日は 古紙・衣類です。"
+                }
+              ]
+            },
+            {
+              "text": "月曜日",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "focus",
+          "target": "keijiban-low"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "下の 行は、この マンションの 決まりです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ごみの 曜日の 朝 8時30分 までに 出します。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "では、今日は 何曜日 でしょう。",
+          "pose": "listen"
+        },
+        {
+          "t": "fx",
+          "id": "phone"
+        },
+        {
+          "t": "focus",
+          "target": "phone"
+        },
+        {
+          "t": "choice",
+          "prompt": "スマホを 見て ください。今日は 何曜日ですか。",
+          "options": [
+            {
+              "text": "月曜日",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。スマホの 曜日を 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "水曜日",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。スマホの 曜日を 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "火曜日",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "fx",
+          "id": "phone-off"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "袋は 中が 見えます。何が 入って いますか。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "今日 出せる 袋を クリックしよう",
+          "hints": ["表で 火曜日の ごみを さがしましょう。", "袋の 中を 見ましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bag-futsu",
+          "else": {
+            "click:bag-pura": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。プラスチックは 水曜日です。"
+              }
+            ],
+            "click:bag-koshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。古紙は 木曜日です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hold-bag"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。火曜日は 普通ごみです。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "普通ごみの 袋を 持ちました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ごみ置き場へ 行きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "ごみ置き場へ 行こう",
+          "target": "okiba",
+          "arrow": true,
+          "hints": ["右の 屋根の 下です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:okiba"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "s02-aisatsu",
+      "chapter": 2,
+      "title": "管理人さんに あいさつ",
+      "scene": "gomi",
+      "spawn": "okiba",
+      "words": ["bunbetsu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "bag-down"
+        },
+        {
+          "t": "focus",
+          "target": "kanrinin"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "管理人さんが そうじを して います。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "朝の あいさつを 声で 言いましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "gomi-aisatsu"
+        },
+        {
+          "t": "say",
+          "who": "kanrinin",
+          "text": "おはよう ございます。早いですね。"
+        },
+        {
+          "t": "say",
+          "who": "kanrinin",
+          "text": "あれ？ その 袋、ペットボトルが 見えますよ。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "えっ、本当だ。"
+        },
+        {
+          "t": "focus",
+          "target": "bag"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "袋は、中が 見える 物を 使います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "袋の「？」を 押して みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ごみを 分けましょう。これが 分別です。",
+          "pose": "cheer"
+        },
+        {
+          "t": "objective",
+          "text": "分別の 台に 袋を 置こう",
+          "target": "dai",
+          "arrow": true,
+          "hints": ["かごの 前の 台です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:dai"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "open-bag"
+        },
+        {
+          "t": "focus",
+          "target": "dai"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ペットボトル、缶、びん、電池も…。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-bunbetsu",
+      "chapter": 3,
+      "title": "分別 する",
+      "scene": "gomi",
+      "spawn": "dai",
+      "words": ["shigen", "moeru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "kago"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "かごは 4つ。札を 読んで 入れます。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ペットボトルを 持とう",
+          "target": "item-pet",
+          "arrow": true,
+          "hints": ["台の 上の ペットボトルです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:item-pet"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hold-pet"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ペットボトルは、3つに 分けます。",
+          "pose": "guide"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "split-pet"
+        },
+        {
+          "t": "focus",
+          "target": "split"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "キャップ、ラベル、ボトル！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "hold-cap"
+        },
+        {
+          "t": "objective",
+          "text": "キャップを かごに 入れよう",
+          "hints": ["かごの 上の 札を 読みましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bin-pura",
+          "else": {
+            "click:bin-futsu": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。キャップは プラスチックです。"
+              }
+            ],
+            "click:bin-shigen": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。キャップは 外して、ちがう かごへ。"
+              }
+            ],
+            "click:bin-koshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。キャップは 紙では ありません。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "drop-cap"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。キャップは この かごです。"
+        },
+        {
+          "t": "fx",
+          "id": "hold-label"
+        },
+        {
+          "t": "objective",
+          "text": "ラベルを かごに 入れよう",
+          "hints": ["かごの 上の 札を 読みましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bin-pura",
+          "else": {
+            "click:bin-futsu": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ラベルは プラスチックです。"
+              }
+            ],
+            "click:bin-shigen": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ラベルは 外して、ちがう かごへ。"
+              }
+            ],
+            "click:bin-koshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ラベルは 紙では ありません。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "drop-label"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。ラベルは この かごです。"
+        },
+        {
+          "t": "fx",
+          "id": "hold-bottle"
+        },
+        {
+          "t": "objective",
+          "text": "ボトルを かごに 入れよう",
+          "hints": ["かごの 上の 札を 読みましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bin-shigen",
+          "else": {
+            "click:bin-futsu": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ペットボトルは 資源ごみです。"
+              }
+            ],
+            "click:bin-pura": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ボトルは 缶・びんと 同じ かごです。"
+              }
+            ],
+            "click:bin-koshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ボトルは 紙では ありません。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "drop-bottle"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。ボトルは この かごです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "キャップの かごの「？」も 見て みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "弁当の 容器を 持とう",
+          "target": "item-bento",
+          "arrow": true,
+          "hints": ["台の 上の 弁当の 容器です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:item-bento"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hold-bento"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "容器は、洗って あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "弁当の 容器を かごに 入れよう",
+          "hints": ["かごの 上の 札を 読みましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bin-pura",
+          "else": {
+            "click:bin-futsu": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。プラスチックの 容器です。"
+              }
+            ],
+            "click:bin-shigen": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。缶・びん・ペットボトルでは ありません。"
+              }
+            ],
+            "click:bin-koshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。紙では ありません。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "drop-bento"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。弁当の 容器は この かごです。"
+        },
+        {
+          "t": "objective",
+          "text": "空き缶を 持とう",
+          "target": "item-can",
+          "arrow": true,
+          "hints": ["台の 上の 空き缶です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:item-can"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hold-can"
+        },
+        {
+          "t": "objective",
+          "text": "空き缶を かごに 入れよう",
+          "hints": ["かごの 上の 札を 読みましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bin-shigen",
+          "else": {
+            "click:bin-futsu": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。缶は 資源ごみです。"
+              }
+            ],
+            "click:bin-pura": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。缶は プラスチックでは ありません。"
+              }
+            ],
+            "click:bin-koshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。缶は 紙では ありません。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "drop-can"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。空き缶は この かごです。"
+        },
+        {
+          "t": "objective",
+          "text": "びんを 持とう",
+          "target": "item-bin",
+          "arrow": true,
+          "hints": ["台の 上の びんです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:item-bin"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hold-bin"
+        },
+        {
+          "t": "objective",
+          "text": "びんを かごに 入れよう",
+          "hints": ["かごの 上の 札を 読みましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bin-shigen",
+          "else": {
+            "click:bin-futsu": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。びんは 資源ごみです。"
+              }
+            ],
+            "click:bin-pura": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。びんは ガラスです。"
+              }
+            ],
+            "click:bin-koshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。びんは 紙では ありません。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "drop-bin"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。びんは この かごです。"
+        },
+        {
+          "t": "objective",
+          "text": "紙パックを 持とう",
+          "target": "item-pack",
+          "arrow": true,
+          "hints": ["台の 上の 紙パックです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:item-pack"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hold-pack"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "洗って、開いて あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "紙パックを かごに 入れよう",
+          "hints": ["かごの 上の 札を 読みましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bin-koshi",
+          "else": {
+            "click:bin-futsu": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。紙パックは 古紙です。"
+              }
+            ],
+            "click:bin-pura": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。紙パックは 紙です。"
+              }
+            ],
+            "click:bin-shigen": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。紙パックは 紙です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "drop-pack"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。紙パックは この かごです。"
+        },
+        {
+          "t": "objective",
+          "text": "生ごみを 持とう",
+          "target": "item-nama",
+          "arrow": true,
+          "hints": ["台の 上の 生ごみです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:item-nama"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hold-nama"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "水を よく 切って あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "生ごみを かごに 入れよう",
+          "hints": ["かごの 上の 札を 読みましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bin-futsu",
+          "else": {
+            "click:bin-pura": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。生ごみは 普通ごみです。"
+              }
+            ],
+            "click:bin-shigen": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。生ごみは 普通ごみです。"
+              }
+            ],
+            "click:bin-koshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。生ごみは 普通ごみです。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "drop-nama"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。生ごみは この かごです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ほかの 町では「燃える ごみ」とも 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "電池を 持とう",
+          "target": "item-denchi",
+          "arrow": true,
+          "hints": ["台の 上の 電池です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:item-denchi"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hold-denchi"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "電池は…どの かご？"
+        },
+        {
+          "t": "objective",
+          "text": "電池を どう しますか",
+          "hints": ["かごの 札に「電池」は ありません。", "わからない ときは、人に 聞きます。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kanrinin",
+          "else": {
+            "click:bin-futsu": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。電池は、この かごに 入れません。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "わからない ときは、聞きましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:bin-pura": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。電池は、この かごに 入れません。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "わからない ときは、聞きましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:bin-shigen": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。電池は、この かごに 入れません。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "わからない ときは、聞きましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:bin-koshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。電池は、この かごに 入れません。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "わからない ときは、聞きましょう。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kanrinin"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "電池を どこに 出すか、聞きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "gomi-denchi"
+        },
+        {
+          "t": "say",
+          "who": "kanrinin",
+          "text": "電池は、ごみ置き場には 出しません。"
+        },
+        {
+          "t": "say",
+          "who": "kanrinin",
+          "text": "スーパーや 区役所の 回収ボックスに 入れます。"
+        },
+        {
+          "t": "choice",
+          "prompt": "電池は、どこに 出しますか。",
+          "options": [
+            {
+              "text": "普通ごみの かご",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。管理人さんは「出しません」と 言いました。"
+                }
+              ]
+            },
+            {
+              "text": "缶・びん・ペットボトルの かご",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。管理人さんは「出しません」と 言いました。"
+                }
+              ]
+            },
+            {
+              "text": "スーパーや 区役所の 回収ボックス",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ありがとう ございます。"
+        },
+        {
+          "t": "fx",
+          "id": "pocket-denchi"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "電池は、かばんに 入れて おきましょう。",
+          "pose": "cheer"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "bunbetsu"
+        }
+      ]
+    },
+    {
+      "id": "s04-asa",
+      "chapter": 4,
+      "title": "朝に 出す",
+      "scene": "gomi",
+      "spawn": "okiba",
+      "words": ["gomi"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "最後に、普通ごみの 袋を 出します。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "袋を 普通ごみの 所に 置こう",
+          "target": "bin-futsu",
+          "arrow": true,
+          "hints": ["左の「普通ごみ」の 札の 下です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bin-futsu"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "put-bag"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カラスが 来ないように、ネットを かけます。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "緑の ネットを かけよう",
+          "target": "net",
+          "arrow": true,
+          "hints": ["袋の 横の 緑の ネットです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:net"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "net"
+        },
+        {
+          "t": "fx",
+          "id": "crow"
+        },
+        {
+          "t": "focus",
+          "target": "crow"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あっ、カラス！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんは、前の 夜に ごみを 出しました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "朝、カラスが 袋を やぶりました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "道に ごみが 散らかりました。",
+          "pose": "listen"
+        },
+        {
+          "t": "focus",
+          "target": "kanrinin"
+        },
+        {
+          "t": "say",
+          "who": "kanrinin",
+          "text": "ごみは、朝に 出して くださいね。"
+        },
+        {
+          "t": "focus",
+          "target": "keijiban-low"
+        },
+        {
+          "t": "choice",
+          "prompt": "この マンションでは、ごみを いつ 出しますか。",
+          "options": [
+            {
+              "text": "前の 夜",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。夜に 出すと、カラスが 来ます。"
+                }
+              ]
+            },
+            {
+              "text": "ごみの 曜日の 昼",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。掲示板の 下の 行を 読みましょう。"
+                }
+              ]
+            },
+            {
+              "text": "ごみの 曜日の 朝 8時30分 まで",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ネットの「？」も 見て みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "kanrinin"
+        },
+        {
+          "t": "say",
+          "who": "kanrinin",
+          "text": "いって らっしゃい。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "いって きます！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "done"
+        },
+        {
+          "t": "todo-done",
+          "id": "gomi"
+        },
+        {
+          "t": "objective",
+          "text": "会社へ 行こう",
+          "target": "gate",
+          "arrow": true,
+          "hints": ["道の 方の 門です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:gate"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "曜日・分別・電池、ぜんぶ できました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "引っこしたら、まず ごみの 表を 見ましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}
