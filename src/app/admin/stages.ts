@@ -18,6 +18,7 @@ import ginkoJson from "@content/stages/ginko.json";
 import gomiJson from "@content/stages/gomi.json";
 import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
+import yubinJson from "@content/stages/yubin.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
@@ -66,6 +67,7 @@ const LIFE = [
   ginkoJson,
   gomiJson,
   bosaiJson,
+  yubinJson,
   kyuryoJson,
   kaerimichiJson,
   ameJson,

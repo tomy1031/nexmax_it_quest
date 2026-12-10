@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -9,6 +10,7 @@ import {
   kuukiDone,
   markKuukiDone,
 } from "@/lib/library-kuuki";
+import { GATE_ASK_TYPE, GATE_OPEN_TYPE } from "@/lib/library-gate";
 
 /**
  * ライブラリの 空気読みゲーム（public/tools/kuuki-yomi/。academy から そのまま 写した もの）を 機械で 見る。
@@ -50,6 +52,22 @@ describe("写した ゲームの 形", () => {
     const bridge = html.indexOf('<script src="nexmax-bridge.js"></script>');
     expect(main).toBeGreaterThan(0);
     expect(bridge).toBeGreaterThan(main);
+  });
+
+  it("足した ものは 見張りの 1行だけ（<meta charset> の 次。ほかの 読みこみより 先）", () => {
+    const tag = '<script src="nexmax-gate.js"></script>';
+    expect(html.split(tag)).toHaveLength(2);
+    const firstScript = html.indexOf("<script");
+    expect(firstScript).toBe(html.indexOf(tag));
+    expect(html.indexOf(tag)).toBeGreaterThan(html.indexOf('<meta charset="utf-8">'));
+    expect(html.indexOf(tag)).toBeLessThan(html.indexOf("<link"));
+    // 1行を 抜くと academy の index.html と 同じ（指紋は 写した ときに SOURCE.json へ 残した もの）
+    const stripped = html
+      .split("\n")
+      .filter((line) => line.trim() !== tag)
+      .join("\n");
+    const source = JSON.parse(read("SOURCE.json")) as { academy: { indexSha256: string } };
+    expect(createHash("sha256").update(stripped).digest("hex")).toBe(source.academy.indexSha256);
   });
 
   it("どの 版を 写したかが SOURCE.json に ある（ゲームの 版と academy の 版）", () => {
@@ -131,6 +149,81 @@ describe("合図を 動かして みる（nexmax-bridge.js）", () => {
     const [{ data, origin }] = posted as [{ data: unknown; origin: string }];
     expect(origin).toBe(ORIGIN);
     expect(isKuukiDoneMessage({ origin, data, source }, { origin: ORIGIN, source })).toBe(true);
+  });
+});
+
+describe("見張りを 動かして みる（nexmax-gate.js）", () => {
+  const GATE = read("nexmax-gate.js");
+  const ORIGIN = "https://quest.example";
+  const GAME = `${ORIGIN}/nexmax_it_quest/tools/kuuki-yomi/index.html`;
+
+  /** 見張りを にせの 窓で 動かす。mode: top（URL を 直に 開いた）・frame（アプリの iframe）・foreign（よその iframe）。 */
+  function run(mode: "top" | "frame" | "foreign") {
+    const replaced: string[] = [];
+    const appReplaced: string[] = [];
+    const asked: unknown[] = [];
+    const timers: (() => void)[] = [];
+    let listener: ((e: { source: unknown; origin: string; data: unknown }) => void) | null = null;
+    const loc = (href: string, sink = replaced) => ({
+      href,
+      origin: new URL(href).origin,
+      replace: (url: string) => sink.push(url),
+    });
+    const docEl = { style: {} as Record<string, string>, innerHTML: "game" };
+    const win: Record<string, unknown> = {
+      location: loc(GAME),
+      document: { documentElement: docEl },
+      addEventListener: (_: string, fn: typeof listener) => (listener = fn),
+      setTimeout: (fn: () => void) => timers.push(fn),
+      stop: () => undefined,
+    };
+    const app = {
+      location:
+        mode === "foreign"
+          ? {
+              get origin(): string {
+                throw new Error("cross-origin");
+              },
+            }
+          : loc(`${ORIGIN}/nexmax_it_quest/library`, appReplaced),
+      postMessage: (data: unknown) => asked.push(data),
+    };
+    win.top = mode === "top" ? win : app;
+    win.parent = mode === "top" ? win : app;
+    new Function("window", GATE)(win);
+    const tick = (n: number) => {
+      for (let i = 0; i < n && timers.length; i += 1) timers.shift()!();
+    };
+    const open = () => listener?.({ source: app, origin: ORIGIN, data: { type: GATE_OPEN_TYPE } });
+    return { replaced, appReplaced, asked, tick, open, docEl };
+  }
+
+  it("URL を 直に 開くと、すぐ ライブラリへ 置きかえる（置き場の 頭の 下でも）", () => {
+    const { replaced } = run("top");
+    expect(replaced).toEqual([`${ORIGIN}/nexmax_it_quest/library`]);
+  });
+
+  it("アプリの iframe で「どうぞ」が 来れば そのまま 遊べる", () => {
+    const { replaced, appReplaced, asked, tick, open } = run("frame");
+    expect(asked[0]).toEqual({ type: GATE_ASK_TYPE });
+    open();
+    tick(10);
+    expect([...replaced, ...appReplaced]).toEqual([]);
+  });
+
+  it("「どうぞ」が 1.5秒 来なければ、アプリの 窓ごと ライブラリへ", () => {
+    const { replaced, appReplaced, asked, tick } = run("frame");
+    tick(10);
+    expect(asked.length).toBeGreaterThan(1);
+    // 置きかえたのは いちばん 上の 窓（アプリ）。ゲームの iframe の 中に アプリを 開かない
+    expect(appReplaced).toEqual([`${ORIGIN}/nexmax_it_quest/library`]);
+    expect(replaced).toEqual([]);
+  });
+
+  it("よその 置き場の iframe では 中身を 消す", () => {
+    const { replaced, docEl } = run("foreign");
+    expect(replaced).toEqual([]);
+    expect(docEl.innerHTML).toBe("");
   });
 });
 

@@ -15,6 +15,7 @@ import ginkoJson from "@content/stages/ginko.json";
 import gomiJson from "@content/stages/gomi.json";
 import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
+import yubinJson from "@content/stages/yubin.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
 import ameJson from "@content/stages/ame.json";
@@ -59,6 +60,7 @@ const STAGES: Record<string, StageFile> = {
   ginko: ginkoJson as StageFile,
   gomi: gomiJson as StageFile,
   bosai: bosaiJson as StageFile,
+  yubin: yubinJson as StageFile,
   kyuryo: kyuryoJson as StageFile,
   kaerimichi: kaerimichiJson as StageFile,
   ame: ameJson as StageFile,

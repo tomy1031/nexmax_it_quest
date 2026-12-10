@@ -45,6 +45,9 @@ import {
   shitsumonFile,
   questFile,
   libraryArticleFile,
+  libraryDirectionFile,
+  libraryFramesFile,
+  libraryFramesFixFile,
   libraryIndexFile,
   libraryMangaFile,
   nitteiFile,
@@ -414,7 +417,7 @@ const nitteiIds = new Set<string>();
   }
   collect(readJson(path), path, undefined, NITTEI_SKIP);
 }
-// ── 給料明細（content/kyuryo.json。docs/design/08_ランチと飲み会.md §5-7） ──
+// ── 給料明細（content/kyuryo.json。docs/design/08_ランチと飲み会.md §5-8） ──
 // 行の id・row・slip・show・step・yen・max・value は 学生が 読まない（数は 画面が 円の 形に する）。
 const KYURYO_SKIP = new Set(["$comment", "id", "row", "rows", "slip", "show", "icon", "correct"]);
 {
@@ -634,6 +637,50 @@ if (existsSync(join(ROOT, "content/library/index.json"))) {
       errors.push(
         `content/library/index.json: 絵が 無い ${pic}（npm run sync:academy で 写し直す）`,
       );
+
+  // まんがを アニメで 読む ための コマの 四角と 演出の 表（§10）。全部の 行に コマが あり、番号が コマの 数の 中
+  const framesPath = "content/library/frames.json";
+  const directionPath = "content/library/direction.json";
+  const frames = existsSync(join(ROOT, framesPath))
+    ? check(framesPath, libraryFramesFile)
+    : (errors.push(`${framesPath}: 無い（npm run manga:frames で 作る）`), null);
+  const direction = existsSync(join(ROOT, directionPath))
+    ? check(directionPath, libraryDirectionFile)
+    : (errors.push(`${directionPath}: 無い（絵を 見て 書く）`), null);
+  if (existsSync(join(ROOT, "content/library/frames-fix.json")))
+    check("content/library/frames-fix.json", libraryFramesFixFile);
+  if (frames && direction && existsSync(join(ROOT, "content/library/manga"))) {
+    for (const f of readdirSync(join(ROOT, "content/library/manga"))) {
+      if (!f.endsWith(".json")) continue;
+      const manga = readJson(`content/library/manga/${f}`) as z.infer<typeof libraryMangaFile>;
+      const units = manga.pages.flatMap((p) => p.panels);
+      const plan = direction.manga[manga.id];
+      if (!plan) {
+        errors.push(`${directionPath}: ${manga.id} の 演出が 無い`);
+        continue;
+      }
+      if (plan.length !== units.length)
+        errors.push(
+          `${directionPath}: ${manga.id} の ページの 数 ${plan.length} が まんがの ${units.length} と ちがう`,
+        );
+      units.forEach((unit, i) => {
+        const where = `${directionPath}: ${manga.id} の ${i + 1} ページめ`;
+        const img = unit.image ? frames.images[unit.image] : undefined;
+        if (unit.image && !img) errors.push(`${framesPath}: ${unit.image} の コマが 無い`);
+        const row = plan[i];
+        if (!row) return;
+        if (row.length !== unit.lines.length)
+          errors.push(`${where}: 行の 数 ${row.length} が セリフの ${unit.lines.length} と ちがう`);
+        row.forEach((n, j) => {
+          if (n !== null && img && n >= img.frames.length)
+            errors.push(`${where} ${j + 1} 行め: コマ ${n} は 無い（コマは ${img.frames.length}）`);
+        });
+      });
+    }
+    for (const id of Object.keys(direction.manga))
+      if (!existsSync(join(ROOT, `content/library/manga/${id}.json`)))
+        errors.push(`${directionPath}: ${id} という まんがは 無い`);
+  }
 }
 
 // ── 台本の中の参照 ──

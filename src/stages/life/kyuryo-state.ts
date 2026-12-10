@@ -1,5 +1,5 @@
 /**
- * はじめての 給料明細（ステージ id "kyuryo"。docs/design/08_ランチと飲み会.md §5-7）の 3D の 様子。画面に よらない 形（tests/kyuryo.test.ts）。
+ * はじめての 給料明細（ステージ id "kyuryo"。docs/design/08_ランチと飲み会.md §5-8）の 3D の 様子。画面に よらない 形（tests/kyuryo.test.ts）。
  * 台本の fx を 1つずつ 当てて 変わる。復習で とちゅうの 場面から 始めた ときは KYURYO_DONE_AT の fx を 先に 当てる。
  */
 

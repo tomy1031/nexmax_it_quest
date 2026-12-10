@@ -14,6 +14,7 @@ import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
+import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
@@ -53,6 +54,7 @@ export const PLACES = [
   "ginko",
   "gomi",
   "bosai",
+  "yubin",
   "other",
 ] as const;
 export type PlaceId = (typeof PLACES)[number];
@@ -83,6 +85,8 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   ginko: "ginko",
   gomi: "gomi",
   "bosai-machi": "bosai",
+  yubin: "yubin",
+  "home-yubin": "yubin",
   "awaza-night": "station",
   "train-chuo-night": "station",
   "hommachi-night": "station",
@@ -131,6 +135,7 @@ const STAGES = [
   ginko,
   gomi,
   bosai,
+  yubin,
   kyuryo,
   kaerimichi,
   ame,
@@ -186,6 +191,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   ginko: [ginko],
   gomi: [gomi],
   bosai: [bosai],
+  yubin: [yubin],
   kyuryo: [kyuryo],
 };
 
@@ -202,6 +208,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   ginko: ["furikomi", "koza", "bangofuda", "inkan", "ansho-bango", "tsucho"],
   gomi: ["gomi", "yobi", "shigen", "bunbetsu"],
   bosai: ["hinan-basho", "hinanjo", "tsunami"],
+  yubin: ["fuzaihyo", "kakitome", "kigen", "saihaitatsu"],
   kyuryo: ["meisai"],
 };
 

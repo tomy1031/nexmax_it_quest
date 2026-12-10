@@ -3,7 +3,7 @@ import type { KyuryoFile, Payslip } from "@/content/schema";
 import { t, type UiKey } from "@/lib/t";
 
 /**
- * 給料明細の 計算と 判定（docs/design/08_ランチと飲み会.md §5-7）。画面に よらない 形（tests/kyuryo.test.ts）。
+ * 給料明細の 計算と 判定（docs/design/08_ランチと飲み会.md §5-8）。画面に よらない 形（tests/kyuryo.test.ts）。
  * 明細の 金額は 全部 例（content/kyuryo.json）。合計は ここで 計算する（データに 合計を 書かない ＝ ずれない）。
  */
 

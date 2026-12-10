@@ -1,7 +1,7 @@
 import type { Shot, V3 } from "@/three/layout";
 
 /**
- * はじめての 給料明細（ステージ id "kyuryo"。docs/design/08_ランチと飲み会.md §5-7）の オフィスの 物の 場所。
+ * はじめての 給料明細（ステージ id "kyuryo"。docs/design/08_ランチと飲み会.md §5-8）の オフィスの 物の 場所。
  * kyuryo-parts.tsx と カメラで 同じ 値を 使う。自分の 机は OfficeFloorScene の MY_DESK と 同じ。
  */
 export const KYURYO_MY_DESK: [number, number] = [1.8, 0.4];

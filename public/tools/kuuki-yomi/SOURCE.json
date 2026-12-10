@@ -5,6 +5,8 @@
   "academy": {
     "note": "scripts/sync_kuuki_yomi.mjs（IT Quest）が academy の public/tools/kuuki-yomi/ を そのまま 写した 版。",
     "commit": "75559e3c341f31abb85ab93715124d717f700fa1",
-    "head": "75559e3c341f31abb85ab93715124d717f700fa1"
+    "head": "75559e3c341f31abb85ab93715124d717f700fa1",
+    "indexSha256": "40855f441e0e5896668c0f9b592b37acc93cfd0579c82e0a2ea0d6b2bcdb904e",
+    "gate": "nexmax-gate.js と index.html の 1行（<script src=\"nexmax-gate.js\"></script>）だけ 足した（ログインの 見張り）。"
   }
 }

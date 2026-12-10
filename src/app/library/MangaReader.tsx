@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
+import { BookOpen } from "@/app/library/BookOpen";
+import { calmMotion, takeBook } from "@/app/library/book-open";
+import { MangaStage } from "@/app/library/MangaStage";
+import { LIBRARY_PATH, LIBRARY_SHELVES_PATH } from "@/app/library/paths";
 import { DoneMark, R, ReadingsProvider, Zoom } from "@/app/library/parts";
 import type { LibraryManga } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
@@ -10,7 +14,11 @@ import { RubyText } from "@/ui/RubyText";
 const BASE = import.meta.env.BASE_URL;
 
 /**
- * まんがを 読む（/library/manga/:id）。academy の 読み方（manga-slides.tsx）と 同じ く、1コマずつ めくる。
+ * まんがを 読む（/library/manga/:id）。はじめは アニメで 読む 見方（MangaStage。§10）。
+ * 「ページ全体を 見る」で、下の 1ページずつ めくる 見方（Reader）に 切りかえる（?view=page でも 開ける）。
+ * 本だなから 来た ときは 本が 開く 動き（BookOpen）を 重ねる。
+ *
+ * ページ全体の 見方: academy の 読み方（manga-slides.tsx）と 同じ く、1コマずつ めくる。
  * 次へ 進むのに 1回 押す ので、その コマの セリフを 読んだ ことに なる。
  * セリフは 絵の 下（PC では 右）に ふりがな つきで 出す（絵の 中の 字は 小さく、ふりがなの 切りかえも 効かない）。
  * めくり方: 「つぎ」「まえ」・← → キー・絵の 左右の 矢印・指で 横に スワイプ。絵を 押すと 大きく なる。
@@ -26,8 +34,73 @@ export default function MangaReader({ id }: { id: string }) {
   if (manga === null) return <NotFound />;
   return (
     <ReadingsProvider readings={manga.furigana}>
-      <Reader manga={manga} />
+      <Book key={manga.id} manga={manga} />
     </ReadingsProvider>
+  );
+}
+
+/** 見方の 切りかえと、本が 開く・とじる 動き。しおりは どちらの 見方でも 同じ（ページ 単位）。 */
+function Book({ manga }: { manga: LibraryManga }) {
+  const [, navigate] = useLocation();
+  const search = useSearch();
+  const [view, setView] = useState<"anime" | "page">(() =>
+    new URLSearchParams(search).get("view") === "page" ? "page" : "anime",
+  );
+  const count = useMemo(() => manga.pages.reduce((n, p) => n + p.panels.length, 0), [manga.pages]);
+  const at = useRef(startPanel(useLibrary.getState().bookmark[manga.id], count));
+  const onIndex = useCallback((i: number) => {
+    at.current = i;
+  }, []);
+  const [from] = useState(() => takeBook(manga.id));
+  const [opening, setOpening] = useState(() => !calmMotion());
+  const [closing, setClosing] = useState(false);
+  const firstImage = manga.pages[0]?.panels[0]?.image ?? null;
+  // 2D の 本だなから 来た ときは 本だなへ、ほか（3D の 図書館・URL）は ライブラリの 入口へ もどる
+  const backTo = from ? LIBRARY_SHELVES_PATH : LIBRARY_PATH;
+  const close = useCallback(() => {
+    if (calmMotion()) navigate(backTo);
+    else setClosing(true);
+  }, [navigate, backTo]);
+
+  return (
+    <>
+      {view === "anime" ? (
+        <MangaStage
+          manga={manga}
+          initial={at.current}
+          onIndex={onIndex}
+          onPageView={() => setView("page")}
+          onBack={close}
+        />
+      ) : (
+        <Reader
+          manga={manga}
+          initial={at.current}
+          onIndex={onIndex}
+          onAnime={() => setView("anime")}
+        />
+      )}
+      {opening && (
+        <BookOpen
+          mode="open"
+          title={manga.title}
+          own={manga.furigana}
+          firstImage={firstImage}
+          from={from}
+          onDone={() => setOpening(false)}
+        />
+      )}
+      {closing && (
+        <BookOpen
+          mode="close"
+          title={manga.title}
+          own={manga.furigana}
+          firstImage={firstImage}
+          from={from}
+          onDone={() => navigate(backTo)}
+        />
+      )}
+    </>
   );
 }
 
@@ -60,7 +133,17 @@ interface Slide {
   firstOfPage: boolean;
 }
 
-function Reader({ manga }: { manga: LibraryManga }) {
+function Reader({
+  manga,
+  initial,
+  onIndex,
+  onAnime,
+}: {
+  manga: LibraryManga;
+  initial: number;
+  onIndex: (i: number) => void;
+  onAnime: () => void;
+}) {
   const [, navigate] = useLocation();
   const markDone = useLibrary((s) => s.markDone);
   const setBookmark = useLibrary((s) => s.setBookmark);
@@ -72,9 +155,7 @@ function Reader({ manga }: { manga: LibraryManga }) {
     [manga.pages],
   );
   const last = slides.length - 1;
-  const [index, setIndex] = useState(() =>
-    startPanel(useLibrary.getState().bookmark[manga.id], slides.length),
-  );
+  const [index, setIndex] = useState(() => Math.min(initial, slides.length - 1));
   const [zoom, setZoom] = useState(false);
   const textRef = useRef<HTMLDivElement>(null);
 
@@ -100,9 +181,10 @@ function Reader({ manga }: { manga: LibraryManga }) {
   // しおりと「読んだ」。最後の コマまで 来たら 読んだ ことに する
   useEffect(() => {
     setBookmark(manga.id, index);
+    onIndex(index);
     if (index >= last) markDone(`manga:${manga.id}`);
     textRef.current?.scrollTo({ top: 0 });
-  }, [index, last, manga.id, markDone, setBookmark]);
+  }, [index, last, manga.id, markDone, setBookmark, onIndex]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -148,6 +230,14 @@ function Reader({ manga }: { manga: LibraryManga }) {
         >
           {t("library.count", { i: index + 1, n: slides.length })}
         </span>
+        <button
+          type="button"
+          className="btn btn-sub shrink-0 px-3 py-1.5 text-xs"
+          onClick={onAnime}
+          data-testid="manga-mode-anime"
+        >
+          🎬 <RubyText text={t("library.anime.animeView")} />
+        </button>
       </header>
 
       {/* 進み具合の 虹の バー */}

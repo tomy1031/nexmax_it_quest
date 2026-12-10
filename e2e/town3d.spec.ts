@@ -105,9 +105,9 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "normal");
 
-  // 全 23 ステージが 4 エリアに 整理されている
+  // 全 24 ステージが 5 エリアに 整理されている
   const all = await allSpots(page);
-  expect(all).toHaveLength(23);
+  expect(all).toHaveLength(24);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   expect(all.find((s) => s.id === "life")!.words!.found).toBe(2);
@@ -125,7 +125,7 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   }
 
   // 進み具合バーが 表示される
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 23");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 24");
 
   await page.waitForTimeout(1200);
   await page.screenshot({ path: "e2e-screens/town3d-area1.png" });
@@ -146,26 +146,30 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   await page.waitForTimeout(600);
   await page.screenshot({ path: "e2e-screens/town3d-area2.png" });
 
-  // エリア4（日本の 生活）に 切り替え → 10けんが 3D に 出る → ロック中の コンビニも 押せる
+  // エリア4（町の 店と 病院）に 切り替え → 5けんが 3D に 出る → ロック中の コンビニも 押せる
   await page.getByTestId("area-tab-life").click();
   await expect
     .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual([
-      "life2",
-      "konbini",
-      "supermarket",
-      "kusuri",
-      "byoin",
-      "yakusho",
-      "ginko",
-      "gomi",
-      "bosai",
-      "kyuryo",
-    ]);
+    .toEqual(["life2", "konbini", "supermarket", "kusuri", "byoin"]);
   await clickBuilding(page, "konbini");
   await expect(page.getByTestId("stage-card-konbini")).toBeVisible();
   await page.waitForTimeout(600);
   await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
+
+  // エリア5（手続きと そなえ）に 切り替え → 6けんが 3D に 出る。エリアの 札は 5つとも 画面の 中に 入る
+  await page.getByTestId("area-tab-kurashi").click();
+  await expect
+    .poll(async () => (await spots(page)).map((s) => s.id))
+    .toEqual(["yakusho", "ginko", "gomi", "yubin", "bosai", "kyuryo"]);
+  for (const id of ["onboarding", "work", "team", "life", "kurashi"]) {
+    const box = await page.getByTestId(`area-tab-${id}`).boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(1280);
+  }
+  await clickBuilding(page, "yubin");
+  await expect(page.getByTestId("stage-card-yubin")).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "e2e-screens/town3d-area5.png" });
 
   // 右の 縦型一覧から ランチを 押すと、エリア1 に 自動で 戻って ランチの カードが 開く
   await page.getByTestId("stage-tab-life").click();

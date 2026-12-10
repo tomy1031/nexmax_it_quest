@@ -23,7 +23,7 @@ const RED = "#b03a2e";
 const GREEN = "#1f7a4d";
 
 /**
- * 給料明細（台本の panel "meisai"。docs/design/08_ランチと飲み会.md §5-7）。明細は content/kyuryo.json の データで 作る。
+ * 給料明細（台本の panel "meisai"。docs/design/08_ランチと飲み会.md §5-8）。明細は content/kyuryo.json の データで 作る。
  * - read: 明細を 見ながら 読む 確認（選択式で よい）。1問ずつ。まちがえたら「不正解。」と 次に 見る 所 1つ。
  * - keisan: 差引支給額を かくして、自分で 計算して 数字を 入れる（選択式に しない）。
  * - machigai: 山田さん（登場人物で ない 人）の 明細と メモを くらべて、まちがって いる 行を 押す。

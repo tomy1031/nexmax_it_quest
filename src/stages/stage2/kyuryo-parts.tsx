@@ -26,7 +26,7 @@ import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 
 /**
- * はじめての 給料明細（ステージ id "kyuryo"。docs/design/08_ランチと飲み会.md §5-7）だけで オフィスに 足す 物。
+ * はじめての 給料明細（ステージ id "kyuryo"。docs/design/08_ランチと飲み会.md §5-8）だけで オフィスに 足す 物。
  * 机の 上の スマホ（銀行の 振込の 知らせ → 予算の アプリ）・給与明細の 紙（content/kyuryo.json の データで 描く）・
  * 小さい カレンダー（25日に まる）。進むのに 要る 字（振込の 金額・明細）は 3D の 中にも 置く（必ず守るルール10）。
  * クリックは どれも Interactable。polyfork の 新しい モデルは 足して いない。

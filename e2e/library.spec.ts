@@ -60,6 +60,9 @@ test("タイトルから ライブラリ → まんがを 最後まで → 読�
   // まんが（空気を 読む。ページの 絵）
   const manga = INDEX.manga.find((m) => m.id === "kuuki_manga") ?? INDEX.manga[0]!;
   await page.getByTestId(`library-manga-${manga.id}`).click();
+  // はじめは アニメで 読む 見方。ここでは「ページ全体を 見る」に 切りかえて めくる（アニメは e2e/library-manga.spec.ts）
+  await expect(page.getByTestId("manga-stage")).toBeVisible();
+  await page.getByTestId("manga-mode-page").click();
   const reader = page.getByTestId("manga-reader");
   await expect(reader).toBeVisible();
   await expect(reader).toHaveAttribute("data-index", "0");
@@ -136,7 +139,7 @@ test("せまい 画面でも まんがと 読みものが 読める", async ({ p
   await expect(page.getByTestId("library")).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}/library-09-narrow-shelf.png` });
-  await page.goto("/library/manga/renraku_manga");
+  await page.goto("/library/manga/renraku_manga?view=page");
   await expect(page.getByTestId("manga-reader")).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}/library-10-narrow-manga.png` });

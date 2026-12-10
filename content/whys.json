@@ -443,6 +443,24 @@
       "pose": "guide"
     },
     {
+      "id": "kakitome-box",
+      "title": "なぜ 宅配ボックスに 入って いませんか？",
+      "text": "書留は、手で わたして、サインを もらう 郵便 だからです。",
+      "more": "宅配ボックスに 入れるには、決まった 形の ボックスと、申し込みが 要ります。",
+      "en": "Registered mail is handed to the receiver, who signs or stamps for it, so the post office has a record that it was delivered. Japan Post can put registered mail into a delivery box only if the box meets its conditions and you apply first. It is never left in front of the door.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "jikantai",
+      "title": "なぜ 時間を 細かく えらべますか？",
+      "text": "1回で 届けて、再配達を へらす ためです。",
+      "more": "国の 調べでは、荷物の 約 8%が 再配達です（2025年）。",
+      "en": "Japan has fewer delivery drivers than before, and every redelivery means extra work, fuel and CO2. In a 2025 government survey, about 8% of parcels had to be delivered again. Choosing a time slot when you are surely at home helps the carrier deliver on the first try.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "kyuryo-koza",
       "title": "なぜ 給料は 口座に 入りますか？",
       "text": "働く 人が いいと 言えば、会社は 口座に 振り込めます。",

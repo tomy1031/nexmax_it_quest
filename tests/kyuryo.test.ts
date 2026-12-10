@@ -15,7 +15,7 @@ import { applyKyuryoFx, initialKyuryo, KYURYO_DONE_AT } from "@/stages/life/kyur
 
 const stage = kyuryoStage as unknown as StageFile;
 
-describe("はじめての 給料明細（docs/design/08_ランチと飲み会.md §5-7）", () => {
+describe("はじめての 給料明細（docs/design/08_ランチと飲み会.md §5-8）", () => {
   const me = slipOf("me");
   const tt = totals(me);
 

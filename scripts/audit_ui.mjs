@@ -750,16 +750,40 @@ async function main() {
       }
     }
 
-    // 15〜17. ネクストメイクライブラリ（たな・まんが・読みもの）
-    await page.goto(`${baseUrl}/library`, { waitUntil: "networkidle" });
+    // 15〜18. ネクストメイクライブラリ（たな・まんが・読みもの・3D の 図書館）
+    // 2D の 本だなは /library/shelf（/library は 3D の 図書館。docs/design/11 §9）
+    await page.goto(`${baseUrl}/library/shelf`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-testid="library"]');
     await checkScreen("15_library");
     await page.goto(`${baseUrl}/library/manga/kuuki_manga`, { waitUntil: "networkidle" });
-    await page.waitForSelector('[data-testid="manga-reader"]');
+    // はじめは アニメで 読む 見方（docs/design/11 §10）。本が 開く 動きが 終わってから、読みはじめて 止めた 所を 見る
+    await page.waitForSelector('[data-testid="manga-stage"]');
+    await page.waitForSelector('[data-testid="book-open"]', { state: "detached", timeout: 5000 });
+    await page.click('[data-testid="manga-start"]');
+    await page.click('[data-testid="manga-play"]');
+    await page.waitForTimeout(1400);
     await checkScreen("16_library_manga");
+    await page.goto(`${baseUrl}/library/manga/kuuki_manga?view=page`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="manga-reader"]');
+    await page.waitForSelector('[data-testid="book-open"]', { state: "detached", timeout: 5000 });
+    await checkScreen("16b_library_manga_page");
     await page.goto(`${baseUrl}/library/article/renraku_lecture`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-testid="article-view"]');
     await checkScreen("17_library_article");
+    // 3D の 図書館は 画質「ふつう」の ときだけ（「かるい」では 2D の たな）
+    await page.evaluate(() => {
+      const key = "nexmax-it-quest:settings";
+      const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+      saved.state = { ...saved.state, quality: "normal" };
+      localStorage.setItem(key, JSON.stringify(saved));
+    });
+    await page.goto(`${baseUrl}/library`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="library-world"]', { timeout: 60000 });
+    await page
+      .waitForSelector('[data-testid="loading-cover"]', { state: "detached", timeout: 90000 })
+      .catch(() => {});
+    await page.waitForTimeout(2500);
+    await checkScreen("18_library_world");
 
     console.log(
       `\n合計: ${allIssues.length} 件の問題が見つかりました。スクリーンショット: ${OUT_DIR}`,
