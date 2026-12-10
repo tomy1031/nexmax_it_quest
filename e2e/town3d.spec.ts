@@ -146,7 +146,7 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   await page.waitForTimeout(600);
   await page.screenshot({ path: "e2e-screens/town3d-area2.png" });
 
-  // エリア4（日本の 生活）に 切り替え → 8けんが 3D に 出る → ロック中の コンビニも 押せる
+  // エリア4（日本の 生活）に 切り替え → 9けんが 3D に 出る → ロック中の コンビニも 押せる
   await page.getByTestId("area-tab-life").click();
   await expect
     .poll(async () => (await spots(page)).map((s) => s.id))

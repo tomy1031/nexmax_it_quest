@@ -481,9 +481,14 @@ function drawSlip(
       ctx.fillStyle = "#fde3df";
       ctx.fillRect(L - w * 0.02, y - h * 0.052, R - L + w * 0.04, h * 0.068);
     }
-    drawRuby(ctx, label, L, y, { size: h * 0.028, color: "#4d7a62" });
+    const lo = { size: h * 0.028, color: "#4d7a62" };
+    drawRuby(ctx, label, L, y, lo);
+    // 見出しと 重ならない ように、入らない ときは 字を 小さく する
+    const room = R - L - measureRuby(ctx, label, lo) - w * 0.04;
+    const vs = h * 0.038;
+    const vw = measureRuby(ctx, value, { size: vs, color: INK });
     drawRuby(ctx, value, R, y, {
-      size: h * 0.038,
+      size: vw > room ? (vs * room) / vw : vs,
       color: i === 3 ? "#b03a2e" : INK,
       align: "right",
     });

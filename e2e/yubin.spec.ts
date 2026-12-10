@@ -277,9 +277,12 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
         ["インターホンだ", "home"],
         ["配達の 人が 見えます", "monitor"],
         ["ありがとう ございました！", "genkan"],
-        ["キャッシュカードだ！", "card"],
+        ["^キャッシュカードだ！", "card"],
       ] as const)
-        if (text.includes(mark) && !seen.has(name)) {
+        if (
+          (mark.startsWith("^") ? text.startsWith(mark.slice(1)) : text.includes(mark)) &&
+          !seen.has(name)
+        ) {
           seen.add(name);
           await page.waitForTimeout(1500);
           await page.screenshot({ path: `${SHOTS}/yubin-fx-${name}.png` });
