@@ -125,7 +125,7 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   }
 
   // 進み具合バーが 表示される
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 22");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 23");
 
   await page.waitForTimeout(1200);
   await page.screenshot({ path: "e2e-screens/town3d-area1.png" });
