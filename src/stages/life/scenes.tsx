@@ -8,6 +8,7 @@ import { DrugstoreScene } from "@/stages/life/DrugstoreScene";
 import { KuyakushoScene } from "@/stages/life/KuyakushoScene";
 import { GinkoScene } from "@/stages/life/GinkoScene";
 import { GomiScene } from "@/stages/life/GomiScene";
+import { BosaiScene } from "@/stages/life/BosaiScene";
 
 /** 台本の scene の名前 → 3D の場面（生活の ステージ）。 */
 export function LifeScene({ id }: { id: SceneId }) {
@@ -30,6 +31,8 @@ export function LifeScene({ id }: { id: SceneId }) {
       return <GinkoScene />;
     case "gomi":
       return <GomiScene />;
+    case "bosai-machi":
+      return <BosaiScene />;
     default:
       return null;
   }

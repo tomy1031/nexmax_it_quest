@@ -17,6 +17,7 @@ import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
+import bosai from "@content/stages/bosai.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -59,6 +60,7 @@ type StageTab =
   | "yakusho"
   | "ginko"
   | "gomi"
+  | "bosai"
   | "ame"
   | "shogai"
   | "nippo"
@@ -87,6 +89,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   yakusho: "life",
   ginko: "life",
   gomi: "life",
+  bosai: "life",
 };
 
 /**
@@ -226,6 +229,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressGomi?.cleared || progressGomi?.section);
   const gomiNew = gomiOpen && !progressGomi;
+  // 地震と 台風の そなえ（会社で ゆれる → 公園に 避難）。ごみ出しを クリアすると 開く
+  const progressBosai = useGame((s) => s.stages.bosai);
+  const bosaiOpen =
+    Boolean(progressGomi?.cleared) ||
+    unlockParam ||
+    Boolean(progressBosai?.cleared || progressBosai?.section);
+  const bosaiNew = bosaiOpen && !progressBosai;
   // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
   const progressAme = useGame((s) => s.stages.ame);
   const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
@@ -545,6 +555,19 @@ export function StageSelect() {
           cleared: Boolean(progressGomi?.cleared),
           locked: !gomiOpen,
           isNew: gomiNew,
+        },
+        {
+          id: "bosai",
+          order: 20,
+          words: shopWords("bosai"),
+          kind: "flat",
+          label: t("select.tabBosai"),
+          icon: "⛑️",
+          roof: "#e0803a",
+          wall: "#fbf6ea",
+          cleared: Boolean(progressBosai?.cleared),
+          locked: !bosaiOpen,
+          isNew: bosaiNew,
         },
       ],
     },
@@ -1372,6 +1395,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-5） */}
+              {tab === "bosai" && (
+                <StageTicketCard
+                  stageNo="bosai"
+                  badgeKey="select.bosai"
+                  stageId="bosai"
+                  stage={bosai}
+                  stops={BOSAI_STOPS}
+                  lockedKey="bosai.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#ffe7d1_0%,#f6f3ea_55%,#dcf3e2_100%)]"
+                  badgeBg="bg-[#b8541c]"
+                  unlocked={bosaiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/bosai?from=${section}` : "/stage/bosai")
+                  }
+                />
+              )}
+
               {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
               {tab === "supermarket" && (
                 <StageTicketCard
@@ -1561,6 +1604,12 @@ const GINKO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ticket", key: "ginko.stop1" },
   { img: "memo", key: "ginko.stop2" },
   { img: "pin", key: "ginko.stop3" },
+];
+
+const BOSAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "smartphone", key: "bosai.stop1" },
+  { img: "pin", key: "bosai.stop2" },
+  { img: "memo", key: "bosai.stop3" },
 ];
 
 const GOMI_STOPS: readonly { img: string; key: UiKey }[] = [

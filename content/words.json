@@ -3352,6 +3352,63 @@
       "easy": "月曜日・火曜日・水曜日 などです。",
       "en": "day of the week",
       "kind": "life"
+    },
+    {
+      "id": "jishin",
+      "word": "地震",
+      "icon": "🌏",
+      "easy": "地面が 大きく ゆれる ことです。",
+      "en": "earthquake",
+      "kind": "life"
+    },
+    {
+      "id": "yure",
+      "word": "ゆれ",
+      "forms": ["ゆれる", "ゆれて"],
+      "icon": "〰️",
+      "easy": "物や 地面が 左右に 動く ことです。",
+      "en": "shaking / tremor",
+      "kind": "life"
+    },
+    {
+      "id": "hinan",
+      "word": "避難",
+      "icon": "🏃",
+      "easy": "あぶない 所から、安全な 所へ にげる ことです。",
+      "en": "evacuation",
+      "kind": "life"
+    },
+    {
+      "id": "hinan-basho",
+      "word": "避難場所",
+      "icon": "🌳",
+      "easy": "あぶない とき、すぐに にげる 公園や 広場です。",
+      "en": "evacuation area (where you run to first)",
+      "kind": "life"
+    },
+    {
+      "id": "hinanjo",
+      "word": "避難所",
+      "icon": "🏫",
+      "easy": "家に 住めない 人が、しばらく 生活する 所です。学校が 多いです。",
+      "en": "evacuation shelter (where you stay for a while)",
+      "kind": "life"
+    },
+    {
+      "id": "tsunami",
+      "word": "津波",
+      "icon": "🌊",
+      "easy": "地震の あとに、海から 来る 大きな 波です。",
+      "en": "tsunami",
+      "kind": "life"
+    },
+    {
+      "id": "anpi",
+      "word": "安否",
+      "icon": "📨",
+      "easy": "無事か どうか です。",
+      "en": "safety status (whether someone is safe)",
+      "kind": "life"
     }
   ]
 }

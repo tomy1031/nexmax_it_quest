@@ -80,6 +80,8 @@ export const sceneId = z.enum([
   "ginko",
   /** マンションの ごみ置き場（ごみの 日と 分別。docs/design/08_ランチと飲み会.md §5-4）。 */
   "gomi",
+  /** 会社の 前の 通りと 公園（地震の そなえ: 避難の 看板・安否の 連絡。docs/design/08_ランチと飲み会.md §5-5）。 */
+  "bosai-machi",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -127,6 +129,8 @@ export const panelId = z.enum([
   "shitsumon",
   /** 銀行の 暗証番号を 自分で 決める（docs/design/08_ランチと飲み会.md §5-3）。 */
   "pin",
+  /** 会社の 安否確認に 自分で 返事を 書く（地震の そなえ。docs/design/08_ランチと飲み会.md §5-5）。 */
+  "anpi",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
