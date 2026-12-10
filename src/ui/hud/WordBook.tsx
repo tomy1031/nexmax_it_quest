@@ -22,8 +22,12 @@ const PLACE_LABEL: Record<PlaceId, UiKey> = {
   konbini: "place.konbini",
   supermarket: "place.supermarket",
   kusuri: "place.kusuri",
+  byoin: "place.byoin",
   yakusho: "place.yakusho",
   ginko: "place.ginko",
+  gomi: "place.gomi",
+  bosai: "place.bosai",
+  yubin: "place.yubin",
   other: "place.other",
 };
 const PLACE_ICON: Record<PlaceId, string> = {
@@ -35,8 +39,12 @@ const PLACE_ICON: Record<PlaceId, string> = {
   konbini: "🏪",
   supermarket: "🛒",
   kusuri: "💊",
+  byoin: "🏥",
   yakusho: "🏛️",
   ginko: "🏦",
+  gomi: "♻️",
+  bosai: "⛑️",
+  yubin: "📮",
   other: "📒",
 };
 

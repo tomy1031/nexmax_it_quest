@@ -12,7 +12,7 @@ import { usePlay } from "@/stages/play-store";
  *   ステージ3: はじめは To Do、チケットを 受ける（aoba-take）→ Doing、下調べの 報告（aoba-done）→ Done
  *   本番で エラー: イシューを 書く → To Do、プルリクエストを 見る → Doing、イシューを 閉じる → Done。
  *     プルリクエストを 見るまでは、本番の エラーが 出て いる（CI の 画面が 赤い。docs/design/09 §8）
- *   夕方の 日報（と 会社の 電話。同じ 付せんを 使う）: 動かない。今日 した 付せん（Done）と 明日 する 付せん（To Do）が、はじめから はって ある（docs/design/09 §9）
+ *   夕方の 日報（と 会社の 電話・日程の メール。同じ 付せんを 使う）: 動かない。今日 した 付せん（Done）と 明日 する 付せん（To Do）が、はじめから はって ある（docs/design/09 §9）
  */
 
 export type Column = 0 | 1 | 2;
@@ -53,7 +53,7 @@ function boardOf(stageId: string) {
         ? "aoba-take"
         : stageId === "shogai" || stageId === "nippo"
           ? stageId
-          : stageId === "denwa"
+          : stageId === "denwa" || stageId === "denwa-adv" || stageId === "mail"
             ? "nippo"
             : null;
   return TICKET_BOARDS.find((b) => b.id === id) ?? null;
@@ -90,7 +90,7 @@ export function kanbanView(
     }));
   const own = board.issues.find((i) => i.mine);
   let mine: KanbanCard | null = null;
-  if (stageId === "nippo" || stageId === "denwa") {
+  if (stageId === "nippo" || stageId === "denwa" || stageId === "denwa-adv" || stageId === "mail") {
     // 夕方の 日報: 自分の 付せんは 全部 はじめから 決まった 列（閉じた = Done、開いて いる = To Do）
     const cols = board.issues
       .filter((i) => i.mine)

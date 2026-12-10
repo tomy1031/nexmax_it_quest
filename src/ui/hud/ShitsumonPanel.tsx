@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import type { ShitsumonField, ShitsumonTask } from "@/content/schema";
-import { judgeShitsumon } from "@/lib/ai/shitsumon-decision";
+import { judgeShitsumon, judgeShitsumonFollow } from "@/lib/ai/shitsumon-decision";
 import { playSfx } from "@/lib/audio";
 import {
+  freeFixOne,
+  freePassed,
+  freeTexts,
   lastError,
   parseShitsumonMode,
+  pickFollow,
   SHITSUMON_FIELD_MAX,
   shitsumonFixOne,
   termBefore,
   termLines,
   useShitsumon,
+  type ShitsumonFollow,
   type ShitsumonJudgeResult,
   type ShitsumonStatus,
   type ShitsumonStep,
@@ -41,6 +46,8 @@ const LINE_MS = 70;
  */
 export function ShitsumonPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
   const { task, step } = parseShitsumonMode(mode);
+  // 上級: 1つの 箱で 質問を 書き、先輩が 1つ 聞き返す（docs/design/09_チケットと朝礼.md §12-8）
+  if (step === "ask" && task.ask.free) return <FreeAskStep task={task} onDone={onDone} />;
   return step === "ask" || step === "thanks" ? (
     <WriteStep task={task} step={step} onDone={onDone} />
   ) : (
@@ -240,7 +247,10 @@ function TermStep({
   const [phase, setPhase] = useState<"choose" | "rerun" | "done">("choose");
   const [wrong, setWrong] = useState<Set<number>>(new Set());
   const [hint, setHint] = useState<{ ok: boolean; text: string } | null>(null);
-  const spec = step === "fix" ? task.fix : step === "setup" ? task.setup : null;
+  const base = step === "fix" ? task.fix : step === "setup" ? task.setup : null;
+  // 上級: 正しい コマンドの あとに、もう 1回 選ぶ（lsof で 調べて から kill）
+  const [round, setRound] = useState<0 | 1>(0);
+  const spec = round === 1 && base?.then ? base.then : base;
 
   const finish = () => {
     setPhase("done");
@@ -266,6 +276,11 @@ function TermStep({
     if (opt.ok) {
       setHint({ ok: true, text: t("shitsumon.cmdOk") });
       playSfx("ok");
+      if (round === 0 && base?.then) {
+        setRound(1);
+        setWrong(new Set());
+        return;
+      }
       // 自分で 直した あとは、もう 一度 npm run dev を 押す
       setPhase("rerun");
     } else {
@@ -339,6 +354,18 @@ function rerunOut(task: ShitsumonTask, step: ShitsumonStep): readonly string[] {
   return step === "setup" ? task.setup.rerun : task.fix.rerun;
 }
 
+/** お礼を AI で 見る ときの 場面の 説明（先輩の 返事の とおりに して 直った こと。AI だけが 読む 英語）。 */
+function thanksContext(task: ShitsumonTask): string {
+  if (!task.setup.then)
+    return `${task.ask.context} Hendy then told them to run \`nvm install 20\` and \`npm run dev\` again, and the dev server started. Now the learner writes a short thank-you reply.`;
+  const cmds = [task.setup.options, task.setup.then.options]
+    .map((opts) => opts.find((o) => o.ok)?.cmd)
+    .filter(Boolean)
+    .map((c) => `\`${c}\``)
+    .join(" and ");
+  return `${task.ask.context} Hendy then told them to run ${cmds} and \`${task.run.cmd}\` again, and the server started. Now the learner writes a short thank-you reply.`;
+}
+
 // ── チャット（NMChat の ダイレクト メッセージ） ──
 
 /** `…` を コードに して 出す。 */
@@ -393,25 +420,32 @@ function Msg({
 
 /** 質問の 部分を 1つの メッセージに する（エラーの 文は コードの 箱）。 */
 function QuestionBody({ task, texts }: { task: ShitsumonTask; texts: Record<string, string> }) {
+  // 上級は 1つの 箱（free）に 全部 書いて ある
+  const ids = task.ask.free ? ["free"] : task.ask.fields.map((f) => f.id);
+  const lines = (v: string, key: string) =>
+    v
+      .split("\n")
+      .filter((l) => l.trim())
+      .map((l, i) => <ChatLine key={`${key}-${i}`} text={l.trim()} />);
   return (
     <>
-      {task.ask.fields.map((f) => {
-        const v = (texts[f.id] ?? "").trim();
+      {ids.map((id) => {
+        const v = (texts[id] ?? "").trim();
         if (!v) return null;
         const err = lastError(termBefore(task, "ask"));
         if (err && v.includes(err)) {
           const [before, after] = v.split(err);
           return (
-            <div key={f.id}>
-              {before?.trim() && <ChatLine text={before.trim()} />}
+            <div key={id}>
+              {before?.trim() && lines(before, `${id}-b`)}
               <pre className="my-1 rounded-lg bg-[#1f2328] px-3 py-2 font-mono text-sm font-bold whitespace-pre-wrap text-white">
                 {err}
               </pre>
-              {after?.trim() && <ChatLine text={after.trim()} />}
+              {after?.trim() && lines(after, `${id}-a`)}
             </div>
           );
         }
-        return v.split("\n").map((l, i) => <ChatLine key={`${f.id}-${i}`} text={l} />);
+        return lines(v, id);
       })}
     </>
   );
@@ -422,6 +456,7 @@ function ChatPane({
   upto,
   sent,
   replyShown,
+  followShown,
   children,
 }: {
   task: ShitsumonTask;
@@ -430,10 +465,18 @@ function ChatPane({
   /** この step で 送った 文（書いて いる 間は null）。 */
   sent?: boolean;
   replyShown?: boolean;
+  /** 上級: 先輩の 聞き返しを 出したか（質問の step の 間だけ 使う）。 */
+  followShown?: boolean;
   children?: React.ReactNode;
 }) {
   const question = useShitsumon((s) => s.question);
+  const follow = useShitsumon((s) => s.follow);
   const thanks = useShitsumon((s) => s.thanks);
+  const adv = Boolean(task.ask.free);
+  const showFollow = adv && follow !== null && (upto !== "ask" || Boolean(followShown));
+  const typingAsk = adv
+    ? Boolean(sent) && (!followShown || (Boolean(follow?.answer) && !replyShown))
+    : Boolean(sent) && !replyShown;
   const nickname = useGame((s) => s.profile.nickname || s.profile.name) || t("ticket.you");
   const hendy = t("speaker.hendy");
   const box = useRef<HTMLDivElement>(null);
@@ -444,7 +487,7 @@ function ChatPane({
   useEffect(() => {
     const el = box.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [showQuestion, showReply, showThanks, showThanksReply, upto]);
+  }, [showQuestion, showReply, showThanks, showThanksReply, upto, showFollow, follow?.answer]);
   return (
     <section className="flex min-h-0 flex-col bg-[#fffdf7]" data-testid="shitsumon-chat">
       <header className="flex items-center gap-2 border-b-2 border-[#efe2c6] bg-[#fff9ec] px-4 py-2">
@@ -470,7 +513,19 @@ function ChatPane({
             <QuestionBody task={task} texts={question} />
           </Msg>
         )}
-        {upto === "ask" && sent && !replyShown && (
+        {showFollow && follow && (
+          <Msg who="hendy" name={hendy} time={task.ask.time} testId="shitsumon-follow">
+            <ChatLine text={follow.ask} />
+          </Msg>
+        )}
+        {showFollow && follow?.answer && (
+          <Msg who="me" name={nickname} time={task.ask.time} testId="shitsumon-follow-answer">
+            {follow.answer.split("\n").map((l, i) => (
+              <ChatLine key={i} text={l} />
+            ))}
+          </Msg>
+        )}
+        {upto === "ask" && typingAsk && (
           <p className="text-cocoa mb-2 text-sm font-bold" data-testid="shitsumon-typing">
             <RubyText text={t("shitsumon.typing", { who: hendy })} />
           </p>
@@ -535,10 +590,7 @@ function WriteStep({
   const check = async () => {
     setPhase("checking");
     // お礼の ときは、先輩の 返事の とおりに して 直った ことを 足して わたす（AI だけが 読む 英語）
-    const context =
-      step === "ask"
-        ? task.ask.context
-        : `${task.ask.context} Hendy then told them to run \`nvm install 20\` and \`npm run dev\` again, and the dev server started. Now the learner writes a short thank-you reply.`;
+    const context = step === "ask" ? task.ask.context : thanksContext(task);
     const res = await judgeShitsumon(useSettings.getState().geminiKey, context, fields, texts);
     setResult(res);
     if (res.passed) {
@@ -651,7 +703,7 @@ function WriteStep({
           copied={copied}
         />
         {/* よく ない 質問の 例（架空の 山田さん。名前の ある 社員には させない） */}
-        {step === "ask" && (
+        {step === "ask" && task.ask.draft && (
           <section
             className="shrink-0 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-3 py-2"
             data-testid="shitsumon-draft"
@@ -736,6 +788,246 @@ function WriteStep({
                 </div>
               );
             })}
+          </div>
+        )}
+      </ChatPane>
+    </Frame>
+  );
+}
+
+// ── 上級: 1つの 箱で 質問を 書く → 先輩が 聞き返す → 答える（docs/design/09_チケットと朝礼.md §12-8） ──
+
+/**
+ * write:    質問 全体を 1つの 箱に 書く（5つの 部分の 欄は 出さない）
+ * sent:     送った。先輩が 入力中
+ * follow:   先輩の 聞き返しに 答えを 書く
+ * done:     答えを 送った。先輩の 返事（直し方）が 来る
+ */
+type FreePhase = "write" | "checking" | "sent" | "follow" | "done";
+
+function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void }) {
+  const free = task.ask.free!;
+  const fields = task.ask.fields;
+  const [text, setText] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [phase, setPhase] = useState<FreePhase>("write");
+  const [verdict, setVerdict] = useState<{
+    ok: boolean;
+    fix: string | null;
+    source: "ai" | "rule";
+  } | null>(null);
+  const [followShown, setFollowShown] = useState(false);
+  const [replyShown, setReplyShown] = useState(false);
+  const [copied, setCopied] = useState("");
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((x) => window.clearTimeout(x)), []);
+  const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
+  const lines = termBefore(task, "ask");
+  const follow = useShitsumon((s) => s.follow);
+  const followItem = useRef<ShitsumonFollow | null>(null);
+
+  const sendQuestion = async () => {
+    setPhase("checking");
+    const res = await judgeShitsumon(
+      useSettings.getState().geminiKey,
+      task.ask.context,
+      fields,
+      freeTexts(text, fields),
+    );
+    if (!freePassed(res, free)) {
+      const fix = freeFixOne(res, fields, free);
+      setVerdict({
+        ok: false,
+        fix: fix ? (fix.item.impolite ? t("shitsumon.politeFix") : fix.item.fix) : null,
+        source: res.source,
+      });
+      setPhase("write");
+      playSfx("ng");
+      return;
+    }
+    // いちばん 弱い 部分を 先輩が 聞き返す
+    const f = pickFollow(res, text, free);
+    followItem.current = f;
+    useShitsumon.setState({ question: { free: text }, follow: { ask: f.ask, answer: null } });
+    setVerdict({ ok: true, fix: null, source: res.source });
+    setPhase("sent");
+    playSfx("ok");
+    later(() => {
+      setFollowShown(true);
+      setPhase("follow");
+      setVerdict(null);
+    }, 1100);
+  };
+
+  const sendAnswer = async () => {
+    const f = followItem.current;
+    if (!f) return;
+    setPhase("checking");
+    const res = await judgeShitsumonFollow(
+      useSettings.getState().geminiKey,
+      task.ask.context,
+      f,
+      text,
+      answer,
+    );
+    if (res.status !== "ok") {
+      setVerdict({
+        ok: false,
+        fix: res.impolite ? t("shitsumon.politeFix") : res.fix,
+        source: res.source,
+      });
+      setPhase("follow");
+      playSfx("ng");
+      return;
+    }
+    useShitsumon.setState({ follow: { ask: f.ask, answer } });
+    setVerdict({ ok: true, fix: null, source: res.source });
+    setPhase("done");
+    playSfx("ok");
+    later(() => setReplyShown(true), 1100);
+  };
+
+  const copy = (v: string) => {
+    setCopied(v);
+    void navigator.clipboard?.writeText(v).catch(() => undefined);
+  };
+  const paste = () => {
+    if (!copied) return;
+    setText((cur) => (cur ? `${cur.replace(/\s+$/, "")}\n${copied}\n` : `${copied}\n`));
+    if (verdict && !verdict.ok) setVerdict(null);
+  };
+
+  const busy = phase === "checking";
+  const writingQ = phase === "write" || (busy && !followShown);
+  const writingA = phase === "follow" || (busy && followShown);
+  const value = writingQ ? text : answer;
+  const setValue = (v: string) => {
+    if (writingQ) setText(v);
+    else setAnswer(v);
+    if (verdict && !verdict.ok) setVerdict(null);
+  };
+
+  return (
+    <Frame
+      task={task}
+      ask={
+        writingA || phase === "done" ? t("shitsumonAdv.answerFollow") : t("shitsumonAdv.compose")
+      }
+      phase={phase}
+      footer={
+        <>
+          <div className="min-w-0 flex-1">
+            {busy && (
+              <p className="font-extrabold">
+                <RubyText text={t("mail.checking")} />
+              </p>
+            )}
+            {verdict && !busy && (
+              <div className="flex flex-col">
+                <p className="font-extrabold">
+                  <span
+                    className={`text-lg ${verdict.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+                    data-testid="shitsumon-verdict"
+                    data-ok={String(verdict.ok)}
+                  >
+                    <RubyText text={verdict.ok ? t("shitsumon.pass") : t("shitsumon.fail")} />
+                  </span>{" "}
+                  <span
+                    className="text-sm font-bold text-[#57606a]"
+                    data-testid="shitsumon-source"
+                    data-source={verdict.source}
+                  >
+                    <RubyText text={verdict.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
+                  </span>
+                </p>
+                {verdict.fix && (
+                  <p className="font-extrabold" data-testid="shitsumon-fix">
+                    <RubyText text={t("mail.fixLabel")} />
+                    {"："}
+                    <GlossText text={verdict.fix} />
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+          {phase === "done" || phase === "sent" ? (
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!replyShown}
+              onClick={onDone}
+              data-testid="shitsumon-next"
+            >
+              <RubyText text={t("hud.next")} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busy || !value.trim()}
+              onClick={() => void (writingQ ? sendQuestion() : sendAnswer())}
+              data-testid="shitsumon-send"
+            >
+              <span aria-hidden>📨</span> <RubyText text={t("shitsumon.send")} />
+            </button>
+          )}
+        </>
+      }
+    >
+      <div className="flex min-h-0 flex-col">
+        <Terminal
+          lines={lines}
+          repo={task.repo}
+          onCopy={writingQ ? copy : undefined}
+          copied={copied}
+        />
+      </div>
+
+      <ChatPane
+        task={task}
+        upto="ask"
+        sent={phase !== "write" && !(busy && !followShown)}
+        replyShown={replyShown}
+        followShown={followShown}
+      >
+        {(writingQ || writingA) && (
+          <div
+            className="shrink-0 border-t-2 border-[#efe2c6] bg-white px-3 py-2"
+            data-testid="shitsumon-compose"
+            data-target={writingQ ? "question" : "follow"}
+          >
+            {writingA && follow && (
+              <p className="mb-1 text-sm font-extrabold text-[#235d6e]">
+                ↩ <GlossText text={follow.ask} />
+              </p>
+            )}
+            <span className="flex items-start gap-1">
+              <textarea
+                className="input w-full !bg-white !py-1"
+                maxLength={writingQ ? 600 : SHITSUMON_FIELD_MAX}
+                rows={writingQ ? 6 : 2}
+                value={value}
+                disabled={busy}
+                onChange={(e) => setValue(e.target.value)}
+                data-testid={writingQ ? "shitsumon-input-free" : "shitsumon-input-follow"}
+              />
+              {writingQ && (
+                <button
+                  type="button"
+                  className="btn btn-sub shrink-0 !px-2 !py-1 text-sm"
+                  disabled={!copied}
+                  onClick={paste}
+                  data-testid="shitsumon-paste-free"
+                >
+                  📋 <RubyText text={t("shitsumon.paste")} />
+                </button>
+              )}
+            </span>
+            {writingQ && (
+              <p className="text-sm leading-[1.9] font-bold text-[#57606a]">
+                <RubyText text={t("shitsumonAdv.pasteNote")} />
+              </p>
+            )}
           </div>
         )}
       </ChatPane>

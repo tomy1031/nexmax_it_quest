@@ -7,6 +7,7 @@ import type { Expression } from "@/three/chibi";
 import type { Season } from "@/lib/season";
 import { HubTown } from "@/three/HubTown";
 import { NexmaxModel } from "@/three/Nexmax";
+import { usePhotoFace } from "@/three/photo-face";
 import type { AreaTheme, TownArea } from "@/three/town-layout";
 
 const BASE = import.meta.env.BASE_URL;
@@ -39,6 +40,7 @@ export function StageHubScene<Id extends string | number>({
 }) {
   const low = useSettings((s) => s.quality) === "low";
   const night = Boolean(town?.night);
+  const photoFace = usePhotoFace();
 
   return (
     <Canvas
@@ -95,7 +97,7 @@ export function StageHubScene<Id extends string | number>({
         }}
       >
         <Suspense fallback={null}>
-          <Chibi config={avatar} motion={motion} expression={expression} />
+          <Chibi config={avatar} motion={motion} expression={expression} photoFace={photoFace} />
         </Suspense>
       </group>
 

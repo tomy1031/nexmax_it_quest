@@ -39,6 +39,31 @@ function tone(
   o.stop(t0 + dur + 0.05);
 }
 
+/** 紙の 音（白い ざわざわを 帯の フィルターに 通す）。ライブラリの 本・ページ（§10）。 */
+function rustle(start: number, dur: number, from: number, to: number, gain = 0.08) {
+  const a = ac();
+  if (!a) return;
+  const len = Math.max(1, Math.floor(a.sampleRate * dur));
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const bp = a.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 0.9;
+  const t0 = a.currentTime + start;
+  bp.frequency.setValueAtTime(from, t0);
+  bp.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + dur * 0.25);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(bp).connect(g).connect(a.destination);
+  src.start(t0);
+  src.stop(t0 + dur + 0.02);
+}
+
 let alarmTimer: number | null = null;
 let vibrateTimer: number | null = null;
 
@@ -57,7 +82,12 @@ export type SfxId =
   | "card"
   | "star"
   | "found"
-  | "cheer";
+  | "cheer"
+  | "book-open"
+  | "book-close"
+  | "page"
+  | "eew"
+  | "doorbell";
 
 export function playSfx(id: SfxId | string): void {
   switch (id) {
@@ -102,6 +132,22 @@ export function playSfx(id: SfxId | string): void {
     case "chime":
       [659, 523, 587, 392].forEach((f, i) => tone(f, i * 0.32, 0.5, "sine", 0.08));
       return;
+    case "eew":
+      // 緊急地震速報が 来た ことを 知らせる、やわらかい 自作の 合図（地震の そなえ。docs/design/08 §5-6）。
+      // 本物の 緊急地震速報の 音は 使わない・まねない。ブザーに しない（必ず守るルール1）。
+      // ぽろん・ぽろん（まるい 音を 上へ 2つ）を 2回。
+      [0, 0.9].forEach((s) => {
+        tone(587, s, 0.45, "sine", 0.07);
+        tone(880, s + 0.16, 0.6, "sine", 0.06);
+      });
+      return;
+    case "doorbell":
+      // インターホンの「ピンポーン」（2回）
+      [0, 1.1].forEach((t0) => {
+        tone(784, t0, 0.5, "sine", 0.1);
+        tone(622, t0 + 0.45, 0.7, "sine", 0.1);
+      });
+      return;
     case "card":
       tone(523, 0, 0.1, "triangle", 0.07);
       tone(784, 0.08, 0.14, "triangle", 0.07);
@@ -120,6 +166,19 @@ export function playSfx(id: SfxId | string): void {
       // 区切りの カード（やさしい 和音を 3つ）
       [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.3, "triangle", 0.06));
       tone(1047, 0.3, 0.4, "sine", 0.05);
+      return;
+    // ライブラリの 本（§10）。本が 開く「ぱらっ」＋ 小さな 鈴、とじる「ぱたん」、ページを めくる「ぺらっ」
+    case "book-open":
+      rustle(0, 0.35, 900, 3200, 0.07);
+      tone(1047, 0.32, 0.3, "sine", 0.045);
+      tone(1568, 0.4, 0.35, "sine", 0.035);
+      return;
+    case "book-close":
+      rustle(0, 0.22, 2600, 700, 0.07);
+      tone(196, 0.18, 0.14, "triangle", 0.07);
+      return;
+    case "page":
+      rustle(0, 0.26, 1400, 4200, 0.06);
       return;
     case "dive": {
       const a = ac();

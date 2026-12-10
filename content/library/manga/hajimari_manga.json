@@ -1,0 +1,327 @@
+{
+  "kind": "manga",
+  "id": "hajimari_manga",
+  "format": "story",
+  "title": "はじまりの ものがたり",
+  "description": "ネクストメイクのヘンディさんからビデオメッセージが届きました。",
+  "speechInImage": false,
+  "characters": [
+    {
+      "id": "hendy",
+      "name": "ヘンディ",
+      "role": "先輩"
+    }
+  ],
+  "furigana": [
+    ["社員", "しゃいん"],
+    ["体験", "たいけん"],
+    ["アプリ", "あぷり"],
+    ["日本語", "にほんご"],
+    ["勉強", "べんきょう"],
+    ["準備", "じゅんび"],
+    ["仕事", "しごと"],
+    ["進", "すす"],
+    ["画面", "がめん"],
+    ["途中", "とちゅう"],
+    ["国", "くに"],
+    ["ビジネス", "びじねす"],
+    ["本当", "ほんとう"],
+    ["サポート", "さぽーと"],
+    ["ネクマックス", "ねくまっくす"],
+    ["Zoom", "ずーむ"],
+    ["ミーティング", "みーてぃんぐ"],
+    ["教", "おし"],
+    ["中", "なか"],
+    ["作って", "つくって"],
+    ["見える", "みえる"],
+    ["予約", "よやく"],
+    ["先", "さき"],
+    ["字", "じ"],
+    ["絵", "え"],
+    ["年間", "ねんかん"],
+    ["日本", "にほん"],
+    ["会社", "かいしゃ"],
+    ["先輩", "せんぱい"],
+    ["出発", "しゅっぱつ"],
+    ["目指", "めざ"],
+    ["色々", "いろいろ"],
+    ["働", "はたら"],
+    ["道", "みち"],
+    ["時", "とき"],
+    ["行", "い"],
+    ["来", "き"],
+    ["私", "わたし"],
+    ["届", "とど"],
+    ["待", "ま"],
+    ["聞", "き"],
+    ["見", "み"],
+    ["人", "ひと"],
+    ["前", "まえ"],
+    ["始", "はじ"],
+    ["体", "からだ"],
+    ["金", "かね"],
+    ["上手", "じょうず"]
+  ],
+  "vocab": [
+    {
+      "term": "社員",
+      "reading": "しゃいん",
+      "meaning": "その 会社で はたらいて いる 人の ことです。",
+      "en": "Employee"
+    },
+    {
+      "term": "体験",
+      "reading": "たいけん",
+      "meaning": "じぶんの 体で やって みる ことです。",
+      "en": "Experience"
+    },
+    {
+      "term": "アプリ",
+      "reading": "あぷり",
+      "meaning": "スマホや パソコンの 中で うごく もの。ちずや ゲームなど",
+      "en": "app"
+    },
+    {
+      "term": "日本語",
+      "reading": "にほんご",
+      "meaning": "日本で つかわれて いる ことばです。",
+      "en": "Japanese language"
+    },
+    {
+      "term": "勉強",
+      "reading": "べんきょう",
+      "meaning": "あたらしい ことばや やりかたを おぼえる ことです。",
+      "en": "Study"
+    },
+    {
+      "term": "準備",
+      "reading": "じゅんび",
+      "meaning": "始める 前に、いる ものを そろえる ことです。",
+      "en": "preparation"
+    },
+    {
+      "term": "仕事",
+      "reading": "しごと",
+      "meaning": "work / job"
+    },
+    {
+      "term": "進",
+      "reading": "すす",
+      "meaning": "to go forward（進みます）"
+    },
+    {
+      "term": "画面",
+      "reading": "がめん",
+      "meaning": "パソコンや スマホの、字や 絵が 見える ところです。",
+      "en": "Screen / Display"
+    },
+    {
+      "term": "途中",
+      "reading": "とちゅう",
+      "meaning": "はじめてから おわるまでの あいだ",
+      "en": "partway"
+    },
+    {
+      "term": "国",
+      "reading": "くに",
+      "meaning": "country"
+    },
+    {
+      "term": "ビジネス",
+      "reading": "びじねす",
+      "meaning": "お金を もらって する、しごとの ことです。",
+      "en": "Business"
+    },
+    {
+      "term": "本当",
+      "reading": "ほんとう",
+      "meaning": "うそでは ない こと。じっさいに あった こと",
+      "en": "real, true"
+    },
+    {
+      "term": "サポート",
+      "reading": "さぽーと",
+      "meaning": "support — たすける こと",
+      "en": "Support"
+    },
+    {
+      "term": "ネクマックス",
+      "reading": "ねくまっくす",
+      "meaning": "NexMax — あなたを たすける ロボット"
+    },
+    {
+      "term": "Zoom",
+      "reading": "ずーむ",
+      "meaning": "Zoom — インターネットで かおを みて はなす アプリ"
+    },
+    {
+      "term": "ミーティング",
+      "reading": "みーてぃんぐ",
+      "meaning": "meeting — あつまって はなす こと",
+      "en": "Meeting"
+    },
+    {
+      "term": "教",
+      "reading": "おし",
+      "meaning": "to teach（教えます）"
+    }
+  ],
+  "pages": [
+    {
+      "title": "ビデオメッセージが 届きました",
+      "panels": [
+        {
+          "size": "wide",
+          "image": "library/img/manga/hajimari_manga/v2c01.webp",
+          "caption": "ネクストメイクのヘンディさんからビデオメッセージが届きました。",
+          "lines": []
+        },
+        {
+          "size": "normal",
+          "image": "library/img/manga/hajimari_manga/v2c02.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "みなさんはじめまして、ヘンディです。"
+            }
+          ]
+        },
+        {
+          "size": "normal",
+          "image": "library/img/manga/hajimari_manga/v2c03.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "私はインドネシアから来ました。ネクストメイクの社員です。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ネクマックスアカデミーへ ようこそ",
+      "panels": [
+        {
+          "size": "wide",
+          "image": "library/img/manga/hajimari_manga/v2c04.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "NexmaxAcademy(ネクマックスアカデミー)へようこそ！"
+            }
+          ]
+        },
+        {
+          "size": "normal",
+          "image": "library/img/manga/hajimari_manga/v2c05.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "ネクマックスアカデミーはネクストメイクの社員を体験できるアプリです。"
+            }
+          ]
+        },
+        {
+          "size": "normal",
+          "image": "library/img/manga/hajimari_manga/v2c06.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "１年間日本語の勉強がんばりましたね"
+            }
+          ]
+        },
+        {
+          "size": "normal",
+          "image": "library/img/manga/hajimari_manga/v2c07.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "これからは　日本で働くための準備です。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "日本への 道",
+      "panels": [
+        {
+          "size": "normal",
+          "image": "library/img/manga/hajimari_manga/v2c08.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "このアプリでは、日本で仕事をする道（Japanese IT Pathway）を進んでいきます。"
+            }
+          ]
+        },
+        {
+          "size": "normal",
+          "image": "library/img/manga/hajimari_manga/v2c09.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "マップ画面では、アンコールワットから出発してみなさんのゴール 日本を目指します。"
+            }
+          ]
+        },
+        {
+          "size": "normal",
+          "image": "library/img/manga/hajimari_manga/v2c10.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "途中の国で、日本に行くビジネスの色々なことを勉強します。"
+            }
+          ]
+        },
+        {
+          "size": "wide",
+          "image": "library/img/manga/hajimari_manga/v2c11.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "日本についた時には、あなたは 本当のITワーカーになっています。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "みんなで サポートします",
+      "panels": [
+        {
+          "size": "wide",
+          "image": "library/img/manga/hajimari_manga/v2c12.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "わたしたちネクストメイクの社員やネクマックスが　あなたたちをサポートします。"
+            }
+          ]
+        },
+        {
+          "size": "normal",
+          "image": "library/img/manga/hajimari_manga/p4c5.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "これから 私と Zoomミーティングを しましょう。"
+            }
+          ]
+        },
+        {
+          "size": "normal",
+          "image": "library/img/manga/hajimari_manga/p4c6.webp",
+          "lines": [
+            {
+              "speaker": "hendy",
+              "text": "あなたの ことを 教えて ください！"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,10 @@ import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
+import gomi from "@content/stages/gomi.json";
+import byoin from "@content/stages/byoin.json";
+import bosai from "@content/stages/bosai.json";
+import yubin from "@content/stages/yubin.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -16,12 +20,15 @@ import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
+import mail from "@content/stages/mail.json";
+import denwaAdv from "@content/stages/denwa-adv.json";
+import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { drawRuby, ensureFont, makeCanvas, roundRect } from "@/factory/text-canvas";
 import { RubyText } from "@/ui/RubyText";
-import { usePhotoUrl } from "@/ui/use-photo";
+import { useMyFace } from "@/ui/use-photo";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -34,10 +41,17 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
   denwa: { stage: "denwa.certStage", body: "denwa.certBody", words: denwa.words },
+  mail: { stage: "nittei.certStage", body: "nittei.certBody", words: mail.words },
   shitsumon: {
     stage: "shitsumon.certStage",
     body: "shitsumon.certBody",
     words: shitsumon.words,
+  },
+  "denwa-adv": { stage: "denwaAdv.certStage", body: "denwaAdv.certBody", words: denwaAdv.words },
+  "shitsumon-adv": {
+    stage: "shitsumonAdv.certStage",
+    body: "shitsumonAdv.certBody",
+    words: shitsumonAdv.words,
   },
   nomikai: { stage: "nomikai.certStage", body: "nomikai.certBody", words: nomikai.words },
   "nomikai-adv": {
@@ -52,8 +66,12 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     words: supermarket.words,
   },
   kusuri: { stage: "kusuri.certStage", body: "kusuri.certBody", words: kusuri.words },
+  byoin: { stage: "byoin.certStage", body: "byoin.certBody", words: byoin.words },
   yakusho: { stage: "yakusho.certStage", body: "yakusho.certBody", words: yakusho.words },
   ginko: { stage: "ginko.certStage", body: "ginko.certBody", words: ginko.words },
+  gomi: { stage: "gomi.certStage", body: "gomi.certBody", words: gomi.words },
+  bosai: { stage: "bosai.certStage", body: "bosai.certBody", words: bosai.words },
+  yubin: { stage: "yubin.certStage", body: "yubin.certBody", words: yubin.words },
   kaerimichi: {
     stage: "kaerimichi.certStage",
     body: "kaerimichi.certBody",
@@ -89,7 +107,9 @@ export function Certificate({
 }) {
   const profile = useGame((s) => s.profile);
   const progress = useGame((s) => s.stages[stageId]);
-  const photo = usePhotoUrl();
+  // 自分の 顔（設定の「自分の 顔」に したがう。はじめは アバターの 顔）
+  const face = useMyFace();
+  const photo = face.url;
   const [saving, setSaving] = useState(false);
   const date = dateText(progress?.clearedAt);
   const cert = certOf(stageId);
@@ -154,7 +174,13 @@ export function Certificate({
           <div className="flex flex-col items-center gap-1.5">
             <div className="grid h-34 w-34 place-items-center overflow-hidden rounded-full border-[4px] border-[#e8c362] bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#dff5ff_55%,#dcf7ea_100%)] shadow-[0_8px_18px_rgba(180,132,32,0.2)] ring-[5px] ring-[#fdf5df]">
               {photo ? (
-                <img src={photo} alt="" className="h-full w-full object-cover" />
+                <img
+                  src={photo}
+                  alt=""
+                  data-testid="cert-face"
+                  data-face={face.kind}
+                  className="h-full w-full scale-110 object-contain pt-1"
+                />
               ) : (
                 <img
                   src={`${BASE}img/nexmax/hello.webp`}
@@ -306,6 +332,9 @@ async function renderCertificate(o: {
     ctx.save();
     roundRect(ctx, 120, 300, 260, 260, 36);
     ctx.clip();
+    // アバターの 顔の 絵は うしろが すきとおって いるので、パステルの 色を しく
+    ctx.fillStyle = "#e4f4ff";
+    ctx.fillRect(120, 300, 260, 260);
     ctx.drawImage(photo, 120, 300, 260, 260);
     ctx.restore();
   }

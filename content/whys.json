@@ -263,6 +263,33 @@
       "pose": "guide"
     },
     {
+      "id": "monshinhyo",
+      "title": "なぜ 問診票を 書きますか？",
+      "text": "診察の 前に、医者が 症状や 飲んで いる 薬を 知る ためです。",
+      "more": "アレルギーも 書きます。医者は、それを 見て 質問します。",
+      "en": "You fill in a questionnaire (monshinhyo) so that the doctor knows your symptoms, when they started, your allergies and the medicine you take before the examination. It makes the examination smoother and safer.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "odaijini",
+      "title": "なぜ「お大事に」と 言いますか？",
+      "text": "「体を 大切に して ください」と いう 気持ちの あいさつです。",
+      "more": "病院や 薬局で、帰る ときに よく 言われます。会社の 人も 言います。",
+      "en": "'Odaiji ni' is a greeting that shows you care about someone's health: 'please take care of yourself'. Clinic and pharmacy staff often say it when you leave, and coworkers say it when you are sick.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yakkyoku",
+      "title": "なぜ 薬は 薬局で もらいますか？",
+      "text": "医者が 処方せんを 書いて、薬剤師が 薬を 用意します。",
+      "more": "薬剤師は、ほかの 薬と いっしょに 飲んで いいかも 見ます。病院の 中で 薬を くれる 所も あります。",
+      "en": "In Japan the doctor usually writes a prescription and a pharmacist prepares the medicine (iyaku bungyo, separation of prescribing and dispensing). The pharmacist also checks that it is safe with other medicine you take. Some clinics give medicine inside the clinic.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "chien-web",
       "title": "なぜ 遅延証明書を スマホで 見ますか？",
       "text": "大阪メトロは、駅で 紙の 遅延証明書を 出して いません。ホームページに 出します。",
@@ -304,6 +331,132 @@
       "text": "直した あと、もう一度 見て ほしい ことを 伝える ためです。書かないと、相手は 直した ことに 気づきません。",
       "more": "「ご確認」は「確認」の ていねいな 言い方です。",
       "en": "It tells the reviewer that you finished and want them to look again. If you do not write it, they may not notice your fix. 'Go-kakunin' is the polite form of 'kakunin' (check).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "fukuro-mieru",
+      "title": "なぜ 中が 見える 袋ですか？",
+      "text": "中が 見えないと、分別が 正しいか 分からない からです。",
+      "more": "大阪市は、透明か 半透明の 袋で 出します。",
+      "en": "Cities ask for transparent or semi-transparent bags so that the collectors can see whether the garbage is sorted correctly. Nagoya even stopped accepting semi-transparent bags for recyclables in 2024, because it could not see what was inside.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "mail-kenmei",
+      "title": "なぜ 件名だけで 用件が 分かるように しますか？",
+      "text": "お客さまは、毎日 たくさんの メールを 読むからです。",
+      "more": "件名を 見て、すぐ 開くか 決めます。あとで さがす ときも、件名で さがします。",
+      "en": "Clients read many emails every day. They decide from the subject whether to open an email now, and later they search their inbox by subject. A subject like 'こんにちは' or no subject at all gets lost.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "cap",
+      "title": "なぜ キャップを 外しますか？",
+      "text": "キャップや ラベルは、ボトルと ちがう 物で できて いる からです。",
+      "more": "リサイクルの ために、同じ 物ごとに 分けます。",
+      "en": "The cap and the label are made of a different plastic from the PET bottle itself. To recycle them, each material must be collected separately. In Osaka City, caps and labels go to plastics, and the bottle goes with cans and glass bottles.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "mail-kouho3",
+      "title": "なぜ 候補日を 3つ 書きますか？",
+      "text": "1回の 返事で 決まるように する ためです。",
+      "more": "1つだけだと、だめな とき また メールが 要ります。相手に えらんで もらうのも、ていねいです。",
+      "en": "With three candidate dates, the client can pick one in a single reply. With only one date, or with 'when is good for you?', the emails go back and forth many times. Letting the client choose is also polite.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "asa",
+      "title": "なぜ 朝に 出しますか？",
+      "text": "夜から 出すと、カラスなどが ごみを あらす からです。",
+      "more": "大阪市は、ごみを 集める 時間の すぐ 前に 出す ように 言って います。",
+      "en": "If you put garbage out the night before, crows and other animals tear the bags and scatter the garbage on the street. Osaka City asks people to put garbage out just before their area's collection time, and lends crow nets for collection points.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "mail-sama",
+      "title": "なぜ お客さまに「様」を 使いますか？",
+      "text": "「様」は「さん」より ていねいだからです。",
+      "more": "電話では、自分の 会社の 人に「さん」を 付けませんでした。お客さまを 高く、自分の がわを 低く 言います。",
+      "en": "-sama is more polite than -san, so business emails to clients use it. It is the same idea as on the phone, where you drop -san for your own coworkers: raise the client, lower your own side.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "denwa-fukusho",
+      "title": "なぜ 番号を くり返して 言いますか？",
+      "text": "電話の 声は 聞きまちがえやすいからです。くり返すと、相手が まちがいに 気づけます。",
+      "more": "これを「復唱」と 言います。日本の 会社では、番号・時間・名前を 必ず 復唱します。",
+      "en": "Phone voices are easy to mishear. When you repeat the number, the caller can notice a mistake (yours or theirs). Japanese offices always repeat numbers, times and names back. This is called fukushō.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shitsumon-matomeru",
+      "title": "なぜ 質問を 1つの メッセージに まとめますか？",
+      "text": "短い メッセージが 何回も 来ると、相手の 仕事が 何回も 止まるからです。",
+      "more": "「お疲れさまです」だけの メッセージは 送らないで、質問と いっしょに 書きます。",
+      "en": "If many short messages arrive one by one, the other person's work is interrupted many times. Put the greeting and the whole question in one message.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "eew",
+      "title": "なぜ ゆれる 前に スマホが 鳴りますか？",
+      "text": "地震の はやい 波を 見つけて、強い ゆれより 先に 知らせる からです。",
+      "more": "震源に 近い 所では、間に合わない ことも あります。",
+      "en": "An earthquake sends out a fast wave (P-wave) with weak shaking and a slower wave (S-wave) with strong shaking. Seismometers near the source catch the fast wave, and the Japan Meteorological Agency sends the Earthquake Early Warning before the strong shaking arrives. Near the source, the warning may come too late.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "elevator",
+      "title": "なぜ エレベーターを 使いませんか？",
+      "text": "地震で 止まって、中に 閉じこめられる ことが ある からです。",
+      "more": "点検の ため、また 動くまで 時間が かかる ことも あります。",
+      "en": "Elevators stop automatically when they sense an earthquake, and people can get trapped inside. Even if the building is fine, power cuts and safety checks can keep them stopped for a long time. Use the stairs.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kunren",
+      "title": "なぜ 避難訓練を しますか？",
+      "text": "体で 覚えて おくと、本当の ときに あわてない からです。",
+      "more": "9月1日は「防災の日」です。",
+      "en": "Companies and schools in Japan hold evacuation drills so that people can move without panicking in a real disaster. September 1st is Disaster Prevention Day, in memory of the Great Kanto Earthquake of 1923.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "jishin-ooi",
+      "title": "なぜ 日本は 地震が 多いですか？",
+      "text": "日本は、プレートと プレートの 境目の 上に ある からです。",
+      "more": "世界の 大きな 地震の 約2割が、日本の 近くで 起きます。",
+      "en": "Japan sits where several tectonic plates meet. One plate sinks under another and the strain is released as earthquakes. About 20% of the world's earthquakes of magnitude 6 or more happen around Japan.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kakitome-box",
+      "title": "なぜ 宅配ボックスに 入って いませんか？",
+      "text": "書留は、手で わたして、サインを もらう 郵便 だからです。",
+      "more": "宅配ボックスに 入れるには、決まった 形の ボックスと、申し込みが 要ります。",
+      "en": "Registered mail is handed to the receiver, who signs or stamps for it, so the post office has a record that it was delivered. Japan Post can put registered mail into a delivery box only if the box meets its conditions and you apply first. It is never left in front of the door.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "jikantai",
+      "title": "なぜ 時間を 細かく えらべますか？",
+      "text": "1回で 届けて、再配達を へらす ためです。",
+      "more": "国の 調べでは、荷物の 約 8%が 再配達です（2025年）。",
+      "en": "Japan has fewer delivery drivers than before, and every redelivery means extra work, fuel and CO2. In a 2025 government survey, about 8% of parcels had to be delivered again. Choosing a time slot when you are surely at home helps the carrier deliver on the first try.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     }

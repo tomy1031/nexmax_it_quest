@@ -3234,6 +3234,86 @@
       "example": "ドラッグストアで かんたんな 風邪薬を 買います。"
     },
     {
+      "id": "hokensho",
+      "word": "保険証",
+      "icon": "🪪",
+      "easy": "健康保険に 入って いる ことが 分かる カードです。",
+      "en": "health insurance card (e.g. My Number card)",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "受付で 保険証を 出す",
+        "where": "病院"
+      },
+      "example": "病院へ 行く ときは、保険証を 持って 行きます。"
+    },
+    {
+      "id": "monshinhyo",
+      "word": "問診票",
+      "icon": "📋",
+      "easy": "診察の 前に、自分の 症状を 書く 紙です。",
+      "en": "medical questionnaire",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "初めての 方は、問診票を お願いします。",
+        "where": "病院"
+      },
+      "example": "問診票に、名前と 症状を 書きます。"
+    },
+    {
+      "id": "shojo",
+      "word": "症状",
+      "icon": "🤒",
+      "easy": "病気の とき、体に 出る ようすです。熱・せき など。",
+      "en": "symptom",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "症状を、自分の 言葉で 伝えましょう。",
+        "where": "病院"
+      },
+      "example": "どんな 症状か、医者に 話します。"
+    },
+    {
+      "id": "shinsatsu",
+      "word": "診察",
+      "icon": "🩺",
+      "easy": "医者が 体を 見て、病気を 調べる ことです。",
+      "en": "medical examination",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "呼ばれて、診察を 受ける",
+        "where": "病院"
+      },
+      "example": "診察の 前に、熱を はかります。"
+    },
+    {
+      "id": "shohosen",
+      "word": "処方せん",
+      "icon": "📄",
+      "easy": "医者が 書く、薬の 紙です。薬局に 出します。",
+      "en": "prescription",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "薬を 出します。処方せんを 出しますね。",
+        "where": "病院"
+      },
+      "example": "処方せんを 薬局に 持って 行きます。"
+    },
+    {
+      "id": "naika",
+      "word": "内科",
+      "icon": "🏥",
+      "easy": "風邪や 熱など、体の 中の 病気を 見る 所です。",
+      "en": "internal medicine",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "かぜの ときは、内科に 行きます。"
+    },
+    {
       "id": "kuyakusho",
       "word": "区役所",
       "icon": "🏛️",
@@ -5379,6 +5459,345 @@
       "kind": "life",
       "jlpt": "N2",
       "example": "本町 経由で 阿波座駅へ 行きます。"
+    },
+    {
+      "id": "gomi",
+      "word": "ごみ",
+      "icon": "🗑️",
+      "easy": "いらなく なって、すてる 物です。",
+      "en": "garbage / trash",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "日本では、ごみを 出す 曜日が 決まって います。",
+        "where": "ごみ出し"
+      },
+      "example": "ごみは、朝 8時までに 出します。"
+    },
+    {
+      "id": "bunbetsu",
+      "word": "分別",
+      "icon": "♻️",
+      "easy": "ごみを 種類ごとに 分ける ことです。",
+      "en": "sorting (garbage by type)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ごみを 分けましょう。これが 分別です。",
+        "where": "ごみ出し"
+      },
+      "example": "ペットボトルと 缶を 分別します。"
+    },
+    {
+      "id": "moeru",
+      "word": "燃える",
+      "forms": ["燃えない"],
+      "icon": "🔥",
+      "easy": "火で 焼けて、なくなる ことです。",
+      "en": "to burn",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ほかの 町では「燃える ごみ」とも 言います。",
+        "where": "ごみ出し"
+      },
+      "example": "この ごみは 燃える ごみです。"
+    },
+    {
+      "id": "shigen",
+      "word": "資源",
+      "icon": "🔄",
+      "easy": "もう 一度 使える 物です。缶や びんや 紙です。",
+      "en": "resources (recyclables)",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "不正解。ペットボトルは 資源ごみです。",
+        "where": "ごみ出し"
+      },
+      "example": "古い 新聞は、資源に なります。"
+    },
+    {
+      "id": "yobi",
+      "word": "曜日",
+      "icon": "📅",
+      "easy": "月曜日・火曜日・水曜日 などです。",
+      "en": "day of the week",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "日本では、ごみを 出す 曜日が 決まって います。",
+        "where": "ごみ出し"
+      },
+      "example": "今日は 何曜日ですか。"
+    },
+    {
+      "id": "nittei",
+      "word": "日程",
+      "icon": "📅",
+      "easy": "何日の 何時に するか という 予定です。",
+      "en": "schedule (the date and time of an event)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "日程を 決める メールを お願いします。",
+        "where": "日程の メール"
+      },
+      "example": "会議の 日程を メールで 送ります。"
+    },
+    {
+      "id": "tsugou",
+      "word": "都合",
+      "forms": ["ご都合"],
+      "icon": "🗓️",
+      "easy": "その 時間に できるか どうか です。",
+      "en": "whether a time works for someone (availability)",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "山本社長の 都合も 入れました。",
+        "where": "日程の メール"
+      },
+      "example": "来週の 都合は いかがですか。"
+    },
+    {
+      "id": "kouho",
+      "word": "候補",
+      "forms": ["候補日"],
+      "icon": "🗳️",
+      "easy": "えらぶ 前の、いくつかの 案です。",
+      "en": "candidate / option to choose from",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "見つけました！ これが 候補日です。",
+        "where": "日程の メール"
+      },
+      "example": "候補を 3つ 書いて、相手に 選んで もらいます。"
+    },
+    {
+      "id": "gaishutsu",
+      "word": "外出",
+      "icon": "🚶",
+      "easy": "仕事で 会社の 外に 出かけて いる ことです。",
+      "en": "out of the office (on business)",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "ヘンディさんは 外出して います。5時に 帰ります。"
+    },
+    {
+      "id": "keitai",
+      "word": "携帯",
+      "icon": "📱",
+      "easy": "いつも 持って いる 電話（スマホ）です。",
+      "en": "mobile phone",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "6時までに、携帯ですね。",
+        "where": "会社の 電話（上級）"
+      },
+      "example": "携帯の 番号を メモに 書きます。"
+    },
+    {
+      "id": "fukusho",
+      "word": "復唱",
+      "forms": ["復唱して"],
+      "icon": "🔁",
+      "easy": "聞いた ことを、もう一度 言って 確かめる ことです。",
+      "en": "repeating back to confirm",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "電話番号を 聞いたら、復唱して 確かめます。"
+    },
+    {
+      "id": "henko",
+      "word": "変更",
+      "icon": "🔄",
+      "easy": "決めた ことを 変える ことです。",
+      "en": "change (of a plan)",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "会議の 時間が 変更に なりました。"
+    },
+    {
+      "id": "port",
+      "word": "ポート",
+      "icon": "🔌",
+      "easy": "サーバーが 使う、番号の ついた 入り口です。",
+      "en": "port (network)",
+      "kind": "it",
+      "jlpt": "N1",
+      "example": "この アプリは、ポート 3000 を 使います。"
+    },
+    {
+      "id": "process",
+      "word": "プロセス",
+      "icon": "⚙️",
+      "easy": "パソコンの 中で 今 動いて いる プログラムです。",
+      "en": "process (a running program)",
+      "kind": "it",
+      "jlpt": "N1",
+      "example": "動いて いる プロセスを 調べます。"
+    },
+    {
+      "id": "tomeru",
+      "word": "止める",
+      "forms": ["止めて", "止めました", "止めると"],
+      "icon": "✋",
+      "easy": "動いて いる ものを、動かない ように する ことです。",
+      "en": "to stop (something)",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "古い サーバーを 止めてから、もう 一度 動かします。"
+    },
+    {
+      "id": "kikikaesu",
+      "word": "聞き返す",
+      "forms": ["聞き返されて", "聞き返して", "聞き返されても"],
+      "icon": "↩️",
+      "easy": "相手の 話に、もう一度 質問する ことです。",
+      "en": "to ask back",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "聞き返しにも 答えられましたね！",
+        "where": "チャットで 質問（上級）"
+      },
+      "example": "分からない ときは、聞き返しても いいです。"
+    },
+    {
+      "id": "jishin",
+      "word": "地震",
+      "icon": "🌏",
+      "easy": "地面が 大きく ゆれる ことです。",
+      "en": "earthquake",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "日本は 地震が 多い 国です。"
+    },
+    {
+      "id": "yure",
+      "word": "ゆれ",
+      "forms": ["ゆれる", "ゆれて"],
+      "icon": "〰️",
+      "easy": "物や 地面が 左右に 動く ことです。",
+      "en": "shaking / tremor",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ゆれて いる 間は、どう しますか。",
+        "where": "地震の そなえ"
+      },
+      "example": "ゆれが 止まるまで、机の 下に います。"
+    },
+    {
+      "id": "hinan",
+      "word": "避難",
+      "icon": "🏃",
+      "easy": "あぶない 所から、安全な 所へ にげる ことです。",
+      "en": "evacuation",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "あぶない ときは、すぐに 避難します。"
+    },
+    {
+      "id": "hinan-basho",
+      "word": "避難場所",
+      "icon": "🌳",
+      "easy": "あぶない とき、すぐに にげる 公園や 広場です。",
+      "en": "evacuation area (where you run to first)",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "近くの 避難場所を 地図で 調べます。"
+    },
+    {
+      "id": "hinanjo",
+      "word": "避難所",
+      "icon": "🏫",
+      "easy": "家に 住めない 人が、しばらく 生活する 所です。学校が 多いです。",
+      "en": "evacuation shelter (where you stay for a while)",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "近くの 小学校が 避難所に なります。"
+    },
+    {
+      "id": "tsunami",
+      "word": "津波",
+      "icon": "🌊",
+      "easy": "地震の あとに、海から 来る 大きな 波です。",
+      "en": "tsunami",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "津波が 来ます。どこへ にげますか。",
+        "where": "地震の そなえ"
+      },
+      "example": "津波の ときは、高い 所へ 行きます。"
+    },
+    {
+      "id": "anpi",
+      "word": "安否",
+      "icon": "📨",
+      "easy": "無事か どうか です。",
+      "en": "safety status (whether someone is safe)",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "地震の あと、会社に 安否を 連絡します。"
+    },
+    {
+      "id": "fuzaihyo",
+      "word": "不在票",
+      "icon": "📄",
+      "easy": "るすの とき、郵便受けに 入る 紙です。",
+      "en": "missed-delivery notice",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "郵便受けに 不在票が 入って いました。"
+    },
+    {
+      "id": "saihaitatsu",
+      "word": "再配達",
+      "icon": "🚚",
+      "easy": "もう 一度 届けて もらう ことです。",
+      "en": "redelivery",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "再配達を たのむ とき、何が 要りますか。",
+        "where": "不在票と 再配達"
+      },
+      "example": "スマホで 再配達を たのみます。"
+    },
+    {
+      "id": "kakitome",
+      "word": "書留",
+      "icon": "✉️",
+      "easy": "サインを して 受け取る 郵便です。",
+      "en": "registered mail",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "大事な カードは、書留で 届きます。"
+    },
+    {
+      "id": "kigen",
+      "word": "期限",
+      "icon": "⏳",
+      "easy": "「いつ まで」と 決まって いる 日付です。",
+      "en": "deadline / time limit",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "期限は 来週の 金曜日です。"
+    },
+    {
+      "id": "jikantai",
+      "word": "時間帯",
+      "icon": "🕖",
+      "easy": "「19時から 21時」の ような 時間の 区切りです。",
+      "en": "time slot",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "夜の 時間帯を 選びます。"
     }
   ]
 }

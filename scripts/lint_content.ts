@@ -43,6 +43,14 @@ import {
   incidentsFile,
   dengonFile,
   shitsumonFile,
+  questFile,
+  libraryArticleFile,
+  libraryDirectionFile,
+  libraryFramesFile,
+  libraryFramesFixFile,
+  libraryIndexFile,
+  libraryMangaFile,
+  nitteiFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -277,6 +285,11 @@ const DENGON_SKIP = new Set([
   "digits",
   "nums",
   "time",
+  // 電話の 上級（calls）: 決まりの ことば・AI の 声と 役
+  "anyOf",
+  "persona",
+  "voice",
+  "callerNo",
 ]);
 const dengonIds = new Set<string>();
 {
@@ -290,6 +303,13 @@ const dengonIds = new Set<string>();
       const ids = m.fields.map((f) => f.id);
       if (new Set(ids).size !== ids.length)
         errors.push(`${path}: 「${m.id}」の 欄の id が 重なって いる`);
+    }
+    // 電話の 上級は mode「call:id」
+    for (const c of data.calls ?? []) {
+      if (dengonIds.has(`call:${c.id}`))
+        errors.push(`${path}: 電話の id「${c.id}」が 重なって いる`);
+      dengonIds.add(`call:${c.id}`);
+      if (c.turns.at(-1)?.you) errors.push(`${path}: 「${c.id}」の さいごは 相手の 文だけに する`);
     }
   }
   collect(readJson(path), path, undefined, DENGON_SKIP);
@@ -309,6 +329,10 @@ const SHITSUMON_SKIP = new Set([
   "context",
   "check",
   "time",
+  // 上級の 聞き返しを 選ぶ 決まり（学生は 読まない）
+  "unless",
+  "core",
+  "field",
 ]);
 const SHITSUMON_STEPS = ["run", "fix", "ask", "setup", "thanks"];
 const shitsumonIds = new Set<string>();
@@ -323,6 +347,7 @@ const shitsumonIds = new Set<string>();
       for (const [name, step] of [
         ["fix", task.fix],
         ["setup", task.setup],
+        ...(task.setup.then ? ([["setup.then", task.setup.then]] as const) : []),
       ] as const)
         if (step.options.filter((o) => o.ok).length !== 1)
           errors.push(`${path}: 「${task.id}」の ${name} の 正しい コマンドは 1つだけに する`);
@@ -333,6 +358,70 @@ const shitsumonIds = new Set<string>();
   }
   collect(readJson(path), path, undefined, SHITSUMON_SKIP);
 }
+
+// ── 会議の 日を 決める（content/nittei.json。docs/design/09_チケットと朝礼.md §13） ──
+// slots・busy の day・slot・color・address・casual（決まりの 判定）は 学生が 読まない。name・label・what・at は 学生が 読む。
+const NITTEI_SKIP = new Set([
+  "$comment",
+  "weekChars",
+  "id",
+  "weekAfter",
+  "start",
+  "end",
+  "color",
+  "address",
+  "casual",
+  "why",
+  "subject",
+  "from",
+]);
+const NITTEI_STEPS = ["find", "sample", "yamada", "reply"];
+const nitteiIds = new Set<string>();
+{
+  const path = "content/nittei.json";
+  const data = check(path, nitteiFile);
+  const whyIds = new Set(
+    ((parsed.get("content/whys.json") as z.infer<typeof whysFile> | undefined)?.whys ?? []).map(
+      (w) => w.id,
+    ),
+  );
+  if (data) {
+    parsed.set(path, data);
+    for (const task of data.tasks) {
+      if (nitteiIds.has(task.id)) errors.push(`${path}: 「${task.id}」が 重なって いる`);
+      nitteiIds.add(task.id);
+      const slotIds = new Set(task.slots.map((x) => x.id));
+      const cells = [
+        ...task.people.flatMap((p) => p.busy),
+        ...task.sample.parts.flatMap((p) => p.cells ?? []),
+      ];
+      for (const c of cells)
+        if (!slotIds.has(c.slot))
+          errors.push(`${path}: 「${task.id}」の こま「${c.slot}」が slots に 無い`);
+      // 2人とも 空いて いる こまが need より 少ないと、候補日が 書けない
+      let free = 0;
+      for (let day = 1; day <= 5; day += 1)
+        for (const sl of task.slots)
+          if (!task.people.some((p) => p.busy.some((b) => b.day === day && b.slot === sl.id)))
+            free += 1;
+      if (free < task.need)
+        errors.push(
+          `${path}: 「${task.id}」の 2人とも 空いて いる こまが ${free}つ（${task.need}つ 要る）`,
+        );
+      for (const p of task.sample.parts)
+        if (p.why && !whyIds.has(p.why))
+          errors.push(`${path}: 「${task.id}」の なぜ？「${p.why}」が content/whys.json に 無い`);
+    }
+  }
+  collect(readJson(path), path, undefined, NITTEI_SKIP);
+}
+// メールの 予定の 表（calendar）が ある こと
+for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> | undefined)
+  ?.mails ?? [])
+  if (m.calendar && !nitteiIds.has(m.calendar))
+    errors.push(
+      `content/mails.json: 「${m.id}」の 予定の 表「${m.calendar}」が content/nittei.json に 無い`,
+    );
 
 // ── リスニング（content/listenings/*.json。docs/design/02_リスニング.md） ──
 /** リスニングの 中で 学生の 目に 入らない 値（label は 学生が 読むので、ここでは 調べる）。 */
@@ -418,6 +507,148 @@ for (const { where, text } of texts) {
   }
 }
 
+// ── ライブラリの ゲーム「ウォーターフォール クエスト」（academy から 写した 教材。scripts/sync_quest.mjs） ──
+// 形を 確かめ、教材の 読み方（furigana）を 先に、無い 言葉は content/furigana.json で ふりがなの 付け忘れを 見る。
+// academy の 文なので 分かち書きの 注意は 出さない（手で 直さない。直すときは academy で 直して 写し直す）。
+{
+  const path = "content/library/quests/waterfall_quest.json";
+  const quest = check(path, questFile);
+  if (quest) {
+    const questIndex = buildFuriganaIndex([...(quest.furigana ?? []), ...entries]);
+    // collect は texts に 積むので、積んだ ぶんを すぐ 引きとる（上の content/furigana.json だけの 検査には 入れない）
+    const start = texts.length;
+    collect(quest, path, undefined, new Set(["kind", "id", "type", "art", "speaker", "furigana"]));
+    for (const { where, text } of texts.splice(start)) {
+      const missing = uncoveredKanji(text, questIndex);
+      if (missing.length > 0)
+        errors.push(
+          `${where}: ふりがなが付かない漢字 ${missing.join("・")} — 「${text}」（academy の 教材の furigana に 足して 写し直す）`,
+        );
+      if (/(?<![ァ-ヶー])タイ(?![ァ-ヶー])|Thailand|Thai\b/.test(text))
+        errors.push(
+          `${where}: 「タイ」という国名は使わない（AGENTS.md 必ず守るルール7） — 「${text}」`,
+        );
+    }
+  }
+}
+
+// ── ネクストメイクライブラリ（content/library/。academy から 写した まんがと 読みもの） ──
+// 写した 教材は 手で 直さない（scripts/sync_academy.mjs）。ふりがなは「教材の 読み方（先）＋ 読み方のデータ」で 見る（画面と 同じ）。
+// 読みが 足りない ときは content/furigana.json に 足す。
+const LIBRARY_SKIP = new Set([
+  "$comment",
+  "id",
+  "kind",
+  "format",
+  "speaker",
+  "size",
+  "image",
+  "images",
+  "src",
+  "cover",
+  "furigana",
+  "reading",
+  "en",
+  "url",
+  "to",
+  "tone",
+  "panels",
+]);
+function checkLibraryFile(path: string, schema: z.ZodType<unknown>) {
+  const data = check(path, schema) as { furigana?: FuriganaEntry[] } | null;
+  const raw = readJson(path) as { furigana?: FuriganaEntry[] };
+  const own = raw.furigana ?? data?.furigana ?? [];
+  const merged = new Map<string, string>();
+  for (const [s, r] of [...entries, ...own]) merged.set(s, r);
+  const libIndex = buildFuriganaIndex([...merged.entries()]);
+  const found: { where: string; text: string }[] = [];
+  const before = texts.length;
+  collect(raw, path, undefined, LIBRARY_SKIP);
+  found.push(...texts.splice(before));
+  for (const { where, text } of found) {
+    const missing = uncoveredKanji(text, libIndex);
+    if (missing.length > 0)
+      errors.push(
+        `${where}: ふりがなが付かない漢字 ${missing.join("・")} — 「${text}」（写した 教材は 直さない。content/furigana.json に 読みを 足す）`,
+      );
+    if (/(?<![ァ-ヶー])タイ(?![ァ-ヶー])|Thailand|Thai\b/.test(text))
+      errors.push(
+        `${where}: 「タイ」という国名は使わない（AGENTS.md 必ず守るルール7） — 「${text}」`,
+      );
+  }
+  return data;
+}
+if (existsSync(join(ROOT, "content/library/index.json"))) {
+  const libIndexFile = check("content/library/index.json", libraryIndexFile);
+  for (const [dir, schema] of [
+    ["content/library/manga", libraryMangaFile],
+    ["content/library/articles", libraryArticleFile],
+  ] as const) {
+    if (!existsSync(join(ROOT, dir))) continue;
+    for (const f of readdirSync(join(ROOT, dir))) {
+      if (!f.endsWith(".json")) continue;
+      const data = checkLibraryFile(`${dir}/${f}`, schema) as { id?: string } | null;
+      if (data && `${data.id}.json` !== f)
+        errors.push(`${dir}/${f}: id「${data.id}」と ファイルの 名前が ちがう`);
+    }
+  }
+  // index.json の 題と 説明は、まんが・記事の ファイルの 題と 説明の 写し（上で 調べた）。形だけ 見る
+  // 写した 絵が ある こと
+  const pics = [
+    ...(libIndexFile?.manga ?? []).map((m) => m.cover),
+    ...(libIndexFile?.articles ?? []).map((a) => a.cover),
+  ];
+  for (const pic of pics)
+    if (pic && !existsSync(join(ROOT, "public", pic)))
+      errors.push(
+        `content/library/index.json: 絵が 無い ${pic}（npm run sync:academy で 写し直す）`,
+      );
+
+  // まんがを アニメで 読む ための コマの 四角と 演出の 表（§10）。全部の 行に コマが あり、番号が コマの 数の 中
+  const framesPath = "content/library/frames.json";
+  const directionPath = "content/library/direction.json";
+  const frames = existsSync(join(ROOT, framesPath))
+    ? check(framesPath, libraryFramesFile)
+    : (errors.push(`${framesPath}: 無い（npm run manga:frames で 作る）`), null);
+  const direction = existsSync(join(ROOT, directionPath))
+    ? check(directionPath, libraryDirectionFile)
+    : (errors.push(`${directionPath}: 無い（絵を 見て 書く）`), null);
+  if (existsSync(join(ROOT, "content/library/frames-fix.json")))
+    check("content/library/frames-fix.json", libraryFramesFixFile);
+  if (frames && direction && existsSync(join(ROOT, "content/library/manga"))) {
+    for (const f of readdirSync(join(ROOT, "content/library/manga"))) {
+      if (!f.endsWith(".json")) continue;
+      const manga = readJson(`content/library/manga/${f}`) as z.infer<typeof libraryMangaFile>;
+      const units = manga.pages.flatMap((p) => p.panels);
+      const plan = direction.manga[manga.id];
+      if (!plan) {
+        errors.push(`${directionPath}: ${manga.id} の 演出が 無い`);
+        continue;
+      }
+      if (plan.length !== units.length)
+        errors.push(
+          `${directionPath}: ${manga.id} の ページの 数 ${plan.length} が まんがの ${units.length} と ちがう`,
+        );
+      units.forEach((unit, i) => {
+        const where = `${directionPath}: ${manga.id} の ${i + 1} ページめ`;
+        const img = unit.image ? frames.images[unit.image] : undefined;
+        if (unit.image && !img) errors.push(`${framesPath}: ${unit.image} の コマが 無い`);
+        const row = plan[i];
+        if (!row) return;
+        if (row.length !== unit.lines.length)
+          errors.push(`${where}: 行の 数 ${row.length} が セリフの ${unit.lines.length} と ちがう`);
+        row.forEach((n, j) => {
+          if (n !== null && img && n >= img.frames.length)
+            errors.push(`${where} ${j + 1} 行め: コマ ${n} は 無い（コマは ${img.frames.length}）`);
+        });
+      });
+    }
+    for (const id of Object.keys(direction.manga))
+      if (!existsSync(join(ROOT, `content/library/manga/${id}.json`)))
+        errors.push(`${directionPath}: ${id} という まんがは 無い`);
+  }
+}
+
 // ── 台本の中の参照 ──
 const myPullModes = new Set(
   (
@@ -470,6 +701,13 @@ for (const [path, data] of parsed) {
         if (!shitsumonIds.has(task ?? "") || !SHITSUMON_STEPS.includes(step ?? ""))
           errors.push(
             `${w}: 質問の 画面「${b.mode}」が content/shitsumon.json に 無い（id:run・fix・ask・setup・thanks）`,
+          );
+      }
+      if (b.t === "panel" && b.id === "nittei") {
+        const [task, step] = (b.mode ?? "").split(":");
+        if (!nitteiIds.has(task ?? "") || !NITTEI_STEPS.includes(step ?? ""))
+          errors.push(
+            `${w}: 日程の 画面「${b.mode}」が content/nittei.json に 無い（id:find・sample・yamada・reply）`,
           );
       }
       if (b.t === "eat")

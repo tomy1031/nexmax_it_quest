@@ -57,6 +57,17 @@ export function canSpeak(): boolean {
   return synth() !== null;
 }
 
+/** 読み上げが 実際に 聞こえるか（声が あって、設定で 音を 消して いない。e2e の 作り物の 声も 入る）。 */
+export function speechAudible(): boolean {
+  if (fakeSpeak()) return true;
+  const settings = useSettings.getState();
+  if (!settings.sound) return false;
+  // Gemini の キーが あれば その 声で 読む。無ければ ブラウザに 日本語の 声が ある ときだけ 聞こえる
+  if (settings.geminiKey.trim()) return true;
+  const s = synth();
+  return s !== null && pickJaBrowserVoice(s.getVoices(), "f") !== null;
+}
+
 /** 音声の 再生ボタンを 出せるか（voiceschanged や Gemini キーの 変更に 追従する）。 */
 export function useCanSpeak(): boolean {
   const geminiKey = useSettings((s) => s.geminiKey);

@@ -14,14 +14,19 @@ import nomikai from "@content/stages/nomikai.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
+import byoin from "@content/stages/byoin.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
+import gomi from "@content/stages/gomi.json";
+import bosai from "@content/stages/bosai.json";
+import yubin from "@content/stages/yubin.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
+import mail from "@content/stages/mail.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
@@ -56,14 +61,19 @@ type StageTab =
   | "konbini"
   | "supermarket"
   | "kusuri"
+  | "byoin"
   | "yakusho"
   | "ginko"
+  | "gomi"
+  | "bosai"
+  | "yubin"
   | "ame"
   | "shogai"
   | "nippo"
   | "review"
   | "denwa"
-  | "shitsumon";
+  | "shitsumon"
+  | "mail";
 
 /** ステージ id から 所属エリアを 引く。 */
 const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
@@ -76,6 +86,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   review: "work",
   shitsumon: "work",
   denwa: "work",
+  mail: "work",
   ame: "team",
   3: "team",
   shogai: "team",
@@ -83,8 +94,12 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   konbini: "life",
   supermarket: "life",
   kusuri: "life",
-  yakusho: "life",
-  ginko: "life",
+  byoin: "life",
+  yakusho: "kurashi",
+  ginko: "kurashi",
+  gomi: "kurashi",
+  bosai: "kurashi",
+  yubin: "kurashi",
 };
 
 /**
@@ -163,6 +178,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressShitsumon?.cleared || progressShitsumon?.section);
   const shitsumonNew = shitsumonOpen && !progressShitsumon;
+  // 日程の メール（会議の 日を 決める）。ステージ2を クリアすると 開く
+  const progressMail = useGame((s) => s.stages.mail);
+  const mailOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressMail?.cleared || progressMail?.section);
+  const mailNew = mailOpen && !progressMail;
   // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く
   const progressLunch = useGame((s) => s.stages.lunch);
   const lunchOpen =
@@ -170,6 +192,9 @@ export function StageSelect() {
   const lunchNew = lunchOpen && !progressLunch;
   const advCleared = useGame((s) => Boolean(s.stages["lunch-adv"]?.cleared));
   const nomikaiAdvCleared = useGame((s) => Boolean(s.stages["nomikai-adv"]?.cleared));
+  // 仕事の 上級（電話・質問。docs/design/09_チケットと朝礼.md §11-7・§12-8）
+  const denwaAdvCleared = useGame((s) => Boolean(s.stages["denwa-adv"]?.cleared));
+  const shitsumonAdvCleared = useGame((s) => Boolean(s.stages["shitsumon-adv"]?.cleared));
   // 食品サンプルの 店（2日目の 昼）。ステージ2を クリアすると 開く
   const progressLunch2 = useGame((s) => s.stages.lunch2);
   const lunch2Open =
@@ -203,6 +228,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressKusuri?.cleared || progressKusuri?.section);
   const kusuriNew = kusuriOpen && !progressKusuri;
+  // 病院（クリニックの 受付と 診察）。薬局を クリアすると 開く
+  const progressByoin = useGame((s) => s.stages.byoin);
+  const byoinOpen =
+    Boolean(progressKusuri?.cleared) ||
+    unlockParam ||
+    Boolean(progressByoin?.cleared || progressByoin?.section);
+  const byoinNew = byoinOpen && !progressByoin;
   // 区役所（住所の 届け出）。ステージ2を クリアすると 開く
   const progressYakusho = useGame((s) => s.stages.yakusho);
   const yakushoOpen =
@@ -217,6 +249,27 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressGinko?.cleared || progressGinko?.section);
   const ginkoNew = ginkoOpen && !progressGinko;
+  // ごみの 日と 分別（マンションの ごみ置き場）。銀行を クリアすると 開く
+  const progressGomi = useGame((s) => s.stages.gomi);
+  const gomiOpen =
+    Boolean(progressGinko?.cleared) ||
+    unlockParam ||
+    Boolean(progressGomi?.cleared || progressGomi?.section);
+  const gomiNew = gomiOpen && !progressGomi;
+  // 地震と 台風の そなえ（会社で ゆれる → 公園に 避難）。ごみ出しを クリアすると 開く
+  const progressBosai = useGame((s) => s.stages.bosai);
+  const bosaiOpen =
+    Boolean(progressGomi?.cleared) ||
+    unlockParam ||
+    Boolean(progressBosai?.cleared || progressBosai?.section);
+  const bosaiNew = bosaiOpen && !progressBosai;
+  // 不在票と 再配達（マンションの 郵便受け）。ごみ出しを クリアすると 開く
+  const progressYubin = useGame((s) => s.stages.yubin);
+  const yubinOpen =
+    Boolean(progressGomi?.cleared) ||
+    unlockParam ||
+    Boolean(progressYubin?.cleared || progressYubin?.section);
+  const yubinNew = yubinOpen && !progressYubin;
   // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
   const progressAme = useGame((s) => s.stages.ame);
   const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
@@ -377,6 +430,7 @@ export function StageSelect() {
           cleared: Boolean(progressShitsumon?.cleared),
           locked: !shitsumonOpen,
           isNew: shitsumonNew,
+          adv: { cleared: shitsumonAdvCleared },
         },
         {
           id: "denwa",
@@ -389,6 +443,19 @@ export function StageSelect() {
           cleared: Boolean(progressDenwa?.cleared),
           locked: !denwaOpen,
           isNew: denwaNew,
+          adv: { cleared: denwaAdvCleared },
+        },
+        {
+          id: "mail",
+          order: 10,
+          kind: "flat",
+          label: t("select.tabMail"),
+          icon: "✉️",
+          roof: "#c2577a",
+          wall: "#fdeef3",
+          cleared: Boolean(progressMail?.cleared),
+          locked: !mailOpen,
+          isNew: mailNew,
         },
       ],
     },
@@ -402,7 +469,7 @@ export function StageSelect() {
       spots: [
         {
           id: "ame",
-          order: 10,
+          order: 11,
           kind: "flat",
           label: t("select.tabAme"),
           icon: "☔",
@@ -414,7 +481,7 @@ export function StageSelect() {
         },
         {
           id: 3,
-          order: 11,
+          order: 12,
           kind: "shop",
           label: t("select.tabStage3"),
           icon: "🍵",
@@ -426,7 +493,7 @@ export function StageSelect() {
         },
         {
           id: "shogai",
-          order: 12,
+          order: 13,
           kind: "tall",
           label: t("select.tabShogai"),
           icon: "🚨",
@@ -448,7 +515,7 @@ export function StageSelect() {
       spots: [
         {
           id: "life2",
-          order: 13,
+          order: 14,
           words: shopWords("lunch2"),
           kind: "shop",
           label: t("select.tabSample"),
@@ -461,7 +528,7 @@ export function StageSelect() {
         },
         {
           id: "konbini",
-          order: 14,
+          order: 15,
           words: shopWords("konbini"),
           kind: "flat",
           label: t("select.tabKonbini"),
@@ -474,7 +541,7 @@ export function StageSelect() {
         },
         {
           id: "supermarket",
-          order: 15,
+          order: 16,
           words: shopWords("supermarket"),
           kind: "flat",
           label: t("select.tabSuper"),
@@ -487,7 +554,7 @@ export function StageSelect() {
         },
         {
           id: "kusuri",
-          order: 16,
+          order: 17,
           words: shopWords("kusuri"),
           kind: "shop",
           label: t("select.tabKusuri"),
@@ -499,8 +566,31 @@ export function StageSelect() {
           isNew: kusuriNew,
         },
         {
+          id: "byoin",
+          order: 18,
+          words: shopWords("byoin"),
+          kind: "shop",
+          label: t("select.tabByoin"),
+          icon: "🏥",
+          roof: "#5bb8b0",
+          wall: "#f3fbfa",
+          cleared: Boolean(progressByoin?.cleared),
+          locked: !byoinOpen,
+          isNew: byoinNew,
+        },
+      ],
+    },
+    {
+      id: "kurashi",
+      badgeKey: "select.area5",
+      subKey: "select.area5Sub",
+      iconImg: "img/ui/area-life.webp",
+      tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]",
+      accent: "#7a5bd0",
+      spots: [
+        {
           id: "yakusho",
-          order: 17,
+          order: 19,
           words: shopWords("yakusho"),
           kind: "tall",
           label: t("select.tabYakusho"),
@@ -513,7 +603,7 @@ export function StageSelect() {
         },
         {
           id: "ginko",
-          order: 18,
+          order: 20,
           words: shopWords("ginko"),
           kind: "tall",
           label: t("select.tabGinko"),
@@ -524,6 +614,45 @@ export function StageSelect() {
           locked: !ginkoOpen,
           isNew: ginkoNew,
         },
+        {
+          id: "gomi",
+          order: 21,
+          words: shopWords("gomi"),
+          kind: "flat",
+          label: t("select.tabGomi"),
+          icon: "♻️",
+          roof: "#4f9a6a",
+          wall: "#fbf6e6",
+          cleared: Boolean(progressGomi?.cleared),
+          locked: !gomiOpen,
+          isNew: gomiNew,
+        },
+        {
+          id: "yubin",
+          order: 22,
+          words: shopWords("yubin"),
+          kind: "flat",
+          label: t("select.tabYubin"),
+          icon: "📮",
+          roof: "#3f6fa3",
+          wall: "#f4f6fa",
+          cleared: Boolean(progressYubin?.cleared),
+          locked: !yubinOpen,
+          isNew: yubinNew,
+        },
+        {
+          id: "bosai",
+          order: 23,
+          words: shopWords("bosai"),
+          kind: "flat",
+          label: t("select.tabBosai"),
+          icon: "⛑️",
+          roof: "#e0803a",
+          wall: "#fbf6ea",
+          cleared: Boolean(progressBosai?.cleared),
+          locked: !bosaiOpen,
+          isNew: bosaiNew,
+        },
       ],
     },
   ];
@@ -531,7 +660,6 @@ export function StageSelect() {
   const allSpots = townAreas.flatMap((a) => a.spots);
   const totalCleared = allSpots.filter((s) => s.cleared).length;
   const totalStages = allSpots.length;
-  const currentAreaObj = townAreas.find((a) => a.id === activeArea) ?? townAreas[0]!;
 
   const selectStage = (id: StageTab) => {
     setTab(id);
@@ -606,6 +734,19 @@ export function StageSelect() {
             </div>
 
             <div className="flex items-center gap-2">
+              {/* ネクストメイクライブラリ（docs/design/11_ネクストメイクライブラリ.md） */}
+              <button
+                type="button"
+                className="btn btn-sky px-3.5 py-2 text-sm"
+                onClick={() => {
+                  playSfx("click");
+                  navigate("/library?from=/stages");
+                }}
+                data-testid="select-library"
+              >
+                <span aria-hidden>📚</span>
+                <RubyText text={t("library.entry")} />
+              </button>
               {/* 修了証の たな（メニューと 同じ もの。07 の E3） */}
               <button
                 type="button"
@@ -654,28 +795,16 @@ export function StageSelect() {
                   text={t("select.progressCount", { done: totalCleared, total: totalStages })}
                 />
               </span>
-              {/* いまの エリアの 進み具合ドット */}
-              <div className="hidden items-center gap-1 sm:flex" aria-hidden>
-                {currentAreaObj.spots.map((s, idx) => (
-                  <span key={s.id} className="flex items-center">
-                    {idx > 0 && (
-                      <span
-                        className={`h-0.5 w-2 ${s.cleared ? "bg-[#22b073]" : "bg-[#e2cfa9]"}`}
-                      />
-                    )}
-                    <span
-                      className={`grid h-4 w-4 place-items-center rounded-full border text-[9px] font-black ${
-                        s.cleared
-                          ? "border-[#188c5b] bg-[#22b073] text-white"
-                          : s.id === tab
-                            ? "border-[#258be0] bg-[#e3f4ff] text-[#1c66a6]"
-                            : "text-cocoa border-[#d8c3a0] bg-[#fffaf0]"
-                      }`}
-                    >
-                      {s.cleared ? "✓" : ""}
-                    </span>
-                  </span>
-                ))}
+              {/* 全体の 進み具合の 短い 棒（ステージが 増えても はばが 変わらない） */}
+              <div
+                className="hidden h-2.5 w-16 overflow-hidden rounded-full border border-[#d8c3a0] bg-[#fffaf0] sm:block"
+                aria-hidden
+                data-testid="progress-bar"
+              >
+                <div
+                  className="h-full rounded-full bg-[#22b073] transition-[width]"
+                  style={{ width: `${totalStages ? (totalCleared / totalStages) * 100 : 0}%` }}
+                />
               </div>
             </div>
 
@@ -1207,6 +1336,49 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 日程の メール（会議の 日を 決める。docs/design/09_チケットと朝礼.md §13） */}
+              {tab === "mail" && (
+                <StageTicketCard
+                  stageNo="mail"
+                  badgeKey="select.mail"
+                  stageId="mail"
+                  stage={mail}
+                  stops={MAIL_STOPS}
+                  lockedKey="nittei.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#f8d7e3_0%,#fbeef3_55%,#e6f0fa_100%)]"
+                  badgeBg="bg-[#a3375f]"
+                  unlocked={mailOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/mail?from=${section}` : "/stage/mail")
+                  }
+                />
+              )}
+              {/* 電話 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §11-7） */}
+              {tab === "denwa" && (
+                <button
+                  type="button"
+                  className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
+                  disabled={!denwaOpen}
+                  onClick={() => navigate("/stage/denwa-adv")}
+                  data-testid="denwa-adv-start"
+                >
+                  <span className="flex flex-col">
+                    <span className="text-ink text-lg font-extrabold">
+                      🔥 <RubyText text={t("life.adv")} />
+                      {denwaAdvCleared && " ✓"}
+                    </span>
+                    <span className="text-cocoa text-sm font-bold">
+                      <RubyText text={t("denwa.advLead")} />
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-2xl">
+                    ▶
+                  </span>
+                </button>
+              )}
+
               {/* チャットで 質問（開発の 環境の エラー。docs/design/09_チケットと朝礼.md §12） */}
               {tab === "shitsumon" && (
                 <StageTicketCard
@@ -1225,6 +1397,30 @@ export function StageSelect() {
                     navigate(section ? `/stage/shitsumon?from=${section}` : "/stage/shitsumon")
                   }
                 />
+              )}
+
+              {/* 質問 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §12-8） */}
+              {tab === "shitsumon" && (
+                <button
+                  type="button"
+                  className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
+                  disabled={!shitsumonOpen}
+                  onClick={() => navigate("/stage/shitsumon-adv")}
+                  data-testid="shitsumon-adv-start"
+                >
+                  <span className="flex flex-col">
+                    <span className="text-ink text-lg font-extrabold">
+                      🔥 <RubyText text={t("life.adv")} />
+                      {shitsumonAdvCleared && " ✓"}
+                    </span>
+                    <span className="text-cocoa text-sm font-bold">
+                      <RubyText text={t("shitsumon.advLead")} />
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-2xl">
+                    ▶
+                  </span>
+                </button>
               )}
 
               {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
@@ -1285,6 +1481,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 病院（クリニックの 受付と 診察。docs/design/08_ランチと飲み会.md §5-5） */}
+              {tab === "byoin" && (
+                <StageTicketCard
+                  stageNo="byoin"
+                  badgeKey="select.byoin"
+                  stageId="byoin"
+                  stage={byoin}
+                  stops={BYOIN_STOPS}
+                  lockedKey="byoin.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#d4f1ee_0%,#f2fbfa_55%,#e3f7d6_100%)]"
+                  badgeBg="bg-[#2f8f9a]"
+                  unlocked={byoinOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/byoin?from=${section}` : "/stage/byoin")
+                  }
+                />
+              )}
+
               {/* 区役所（住所の 届け出。docs/design/08_ランチと飲み会.md §5-2） */}
               {tab === "yakusho" && (
                 <StageTicketCard
@@ -1321,6 +1537,66 @@ export function StageSelect() {
                   onHover={setHoverStart}
                   go={(section) =>
                     navigate(section ? `/stage/ginko?from=${section}` : "/stage/ginko")
+                  }
+                />
+              )}
+
+              {/* ごみの 曜日と 分別（docs/design/08_ランチと飲み会.md §5-4） */}
+              {tab === "gomi" && (
+                <StageTicketCard
+                  stageNo="gomi"
+                  badgeKey="select.gomi"
+                  stageId="gomi"
+                  stage={gomi}
+                  stops={GOMI_STOPS}
+                  lockedKey="gomi.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#dcf3e2_0%,#f6f3ea_55%,#fff1c2_100%)]"
+                  badgeBg="bg-[#357a52]"
+                  unlocked={gomiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/gomi?from=${section}` : "/stage/gomi")
+                  }
+                />
+              )}
+
+              {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-6） */}
+              {tab === "bosai" && (
+                <StageTicketCard
+                  stageNo="bosai"
+                  badgeKey="select.bosai"
+                  stageId="bosai"
+                  stage={bosai}
+                  stops={BOSAI_STOPS}
+                  lockedKey="bosai.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#ffe7d1_0%,#f6f3ea_55%,#dcf3e2_100%)]"
+                  badgeBg="bg-[#b8541c]"
+                  unlocked={bosaiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/bosai?from=${section}` : "/stage/bosai")
+                  }
+                />
+              )}
+
+              {/* 不在票と 再配達（docs/design/08_ランチと飲み会.md §5-7） */}
+              {tab === "yubin" && (
+                <StageTicketCard
+                  stageNo="yubin"
+                  badgeKey="select.yubin"
+                  stageId="yubin"
+                  stage={yubin}
+                  stops={YUBIN_STOPS}
+                  lockedKey="yubin.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#dde8f7_0%,#f4f6fa_55%,#e3f3ea_100%)]"
+                  badgeBg="bg-[#2f5f93]"
+                  unlocked={yubinOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/yubin?from=${section}` : "/stage/yubin")
                   }
                 />
               )}
@@ -1492,6 +1768,12 @@ const DENWA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "bow", key: "denwa.stop3" },
 ];
 
+const MAIL_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "clock", key: "nittei.stop1" },
+  { img: "mail", key: "nittei.stop2" },
+  { img: "handshake", key: "nittei.stop3" },
+];
+
 const SHITSUMON_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "stop", key: "shitsumon.stop1" },
   { img: "chat", key: "shitsumon.stop2" },
@@ -1514,6 +1796,30 @@ const GINKO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ticket", key: "ginko.stop1" },
   { img: "memo", key: "ginko.stop2" },
   { img: "pin", key: "ginko.stop3" },
+];
+
+const BOSAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "smartphone", key: "bosai.stop1" },
+  { img: "pin", key: "bosai.stop2" },
+  { img: "memo", key: "bosai.stop3" },
+];
+
+const GOMI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "gomi.stop1" },
+  { img: "bento", key: "gomi.stop2" },
+  { img: "speak", key: "gomi.stop3" },
+];
+
+const BYOIN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "magnifier", key: "byoin.stop1" },
+  { img: "memo", key: "byoin.stop2" },
+  { img: "medicine", key: "byoin.stop3" },
+];
+
+const YUBIN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "mail", key: "yubin.stop1" },
+  { img: "smartphone", key: "yubin.stop2" },
+  { img: "receipt", key: "yubin.stop3" },
 ];
 
 const KUSURI_STOPS: readonly { img: string; key: UiKey }[] = [

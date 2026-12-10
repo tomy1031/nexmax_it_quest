@@ -623,6 +623,33 @@
       "pose": "guide"
     },
     {
+      "id": "shinryoka",
+      "title": "病院は 科で 分かれます",
+      "text": "風邪や 熱の ときは 内科です。歯は 歯科、目は 眼科へ 行きます。",
+      "more": "骨や こしが 痛い ときは 整形外科です。どこへ 行くか 分からない ときも、まず 内科で 聞けます。",
+      "en": "Clinics are divided by department. For a cold or fever, go to naika (internal medicine). Teeth: shika (dentist). Eyes: ganka. Bones or back pain: seikei-geka (orthopedics). If you are not sure where to go, you can start at naika.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "hokensho",
+      "title": "マイナ保険証を 見せます",
+      "text": "病院の 受付では、マイナ保険証か 資格確認書を 見せます。",
+      "more": "保険が あると、多くの 人は 全部の お金の 3割を 払います。初めての 病院では「初めてです」と 言います。",
+      "en": "At the clinic reception, show your My Number card registered as a health insurance card (or a 'shikaku kakuninsho' certificate). With insurance, most people pay 30% of the cost. At a clinic you visit for the first time, say 'hajimete desu'.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shohosen",
+      "title": "処方せんは 4日 以内に",
+      "text": "処方せんは、4日 以内に 薬局へ 出します。",
+      "more": "もらった 今日が 1日目です。土曜日と 日曜日も 数えます。薬局にも、マイナ保険証を 持って 行きます。",
+      "en": "A prescription can be used within 4 days, counting the day you got it. Weekends and holidays count too. Take it to a pharmacy with your insurance card.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "waribiki",
       "title": "「半額」と「割引」",
       "text": "「半額」は、値段の 半分です。「2割引」は、値段が 20% 安く なります。",
@@ -763,6 +790,96 @@
       "text": "会社は、給料を 口座に 振り込みます。会社に 口座番号を 知らせます。",
       "more": "通帳か キャッシュカードで、入った お金を 見られます。",
       "en": "Japanese companies usually pay salaries by bank transfer (furikomi). Tell your company your bank name, branch number and account number. You can check the payment in your bankbook or at an ATM with your cash card.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "gomi",
+      "title": "ごみの 曜日",
+      "text": "ごみは、決まった 曜日の 朝に 出します。曜日は 町で ちがいます。",
+      "more": "大阪市は、普通ごみが 週2回。ほかの ごみは 週1回です。",
+      "en": "In Japan you put out each kind of garbage only on its own collection day. The days are different in each area, even inside Osaka City (check the city's garbage map or the notice board of your building). In Osaka City, ordinary garbage is collected twice a week; plastics, cans/bottles/PET bottles, and paper/clothes once a week each.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "bunbetsu",
+      "title": "大阪市の 分別",
+      "text": "普通ごみ・プラスチック・缶 びん ペットボトル・古紙 衣類に 分けます。",
+      "more": "電池は、スーパーや 区役所の 回収ボックスに 入れます。",
+      "en": "Osaka City sorts household garbage into ordinary garbage (kitchen waste etc.), plastics (including PET bottle caps and labels), cans/bottles/PET bottles, and paper/clothes. Rinse containers and open milk cartons. Dry-cell batteries go into the collection boxes at ward offices and supermarkets, not into the garbage.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nittei-mail",
+      "title": "日程を 決める メールの 形",
+      "text": "件名で 用件を 伝え、候補日を 3つ 書きます。",
+      "more": "候補日は「〇月〇日（〇）10:00〜11:00」の 形です。曜日も 書くと、日付の まちがいに 気づけます。",
+      "en": "An email to set a meeting date has a fixed shape: a subject that already says the purpose, the client's company and name with -sama, the greeting 'itsumo osewa ni natte orimasu', your name, the purpose, three candidate dates, and a polite closing. Write each date as month, day, (weekday) and time range, for example 4月20日（火）10:00〜11:00. The weekday helps both sides notice a wrong date.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shakeout",
+      "title": "まず 低く・頭を 守り・動かない",
+      "text": "ゆれたら、机の 下などで、この 3つを します。",
+      "more": "会社では、窓や たなから はなれて、机の 下に 入ります。",
+      "en": "When the ground shakes: DROP (get low), COVER (protect your head, for example under a desk), HOLD ON (do not move until the shaking stops). At work, move away from windows, lockers and shelves and get under a desk. This is the 'safety action 1-2-3' practised in ShakeOut drills.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kitaku",
+      "title": "すぐに 帰らない",
+      "text": "電車が 止まったら、会社など 安全な 所に います。",
+      "more": "みんなが 一度に 帰ると、駅が とても こみます。",
+      "en": "After a big earthquake, trains may stop. Osaka City asks people to stay at a safe place such as their workplace, instead of all walking home at once: crowds at stations, falling objects on the way and blocking emergency vehicles are dangerous. Go home after trains restart and things calm down.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "dengon171",
+      "title": "災害用伝言ダイヤル 171",
+      "text": "電話が つながらない とき、171で 声の 伝言を 残せます。",
+      "more": "毎月 2回、練習で 使えます。",
+      "en": "After a big disaster, phone lines get very busy. Call 171 to record a voice message (up to 30 seconds) for your family's phone number, and they can play it back. You can try it for practice on the 1st and 15th of every month.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "sonae",
+      "title": "家の そなえ",
+      "text": "飲む 水は、ひとり 1日 3リットルが 目安です。",
+      "more": "食べ物・ライト・モバイルバッテリーも 用意します。",
+      "en": "Keep drinking water at home: about 3 liters per person per day is the guide. Also keep food you can store, a flashlight and a phone charger or mobile battery. Osaka City suggests preparing to live on your own supplies until help arrives.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "fuzaihyo",
+      "title": "不在票",
+      "text": "るすの とき、郵便局は 郵便を 持って 帰ります。",
+      "more": "郵便局に ある のは 1週間です。過ぎると、送った 人に もどります。",
+      "en": "When nobody is home, the carrier takes the item back and leaves a missed-delivery notice (fuzai-hyo) in your mailbox. Japan Post keeps it for 7 days from the first delivery. If you do not ask for redelivery or pick it up by then, it goes back to the sender. Bank cash cards are often sent as registered mail that cannot be forwarded, so do not ignore the notice.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "okihai",
+      "title": "置き配",
+      "text": "荷物を 玄関の 前などに 置いて もらう 方法です。",
+      "more": "書留は、玄関の 前には 置きません。",
+      "en": "'Okihai' means the carrier leaves a parcel at a place you choose, such as in front of your door, so you do not need to be home. It helps reduce redeliveries. Registered mail (kakitome) is not left in front of the door, because someone must receive it and sign.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "honnin",
+      "title": "本人限定受取",
+      "text": "本人だけが 受け取れる 郵便も あります。",
+      "more": "受け取る とき、在留カード などを 見せます。",
+      "en": "Some mail, such as some credit cards, comes as 'honnin-gentei uketori' (restricted delivery). Only the person whose name is on it can receive it, and you must show an official ID such as your residence card (zairyu card). The name and address on the ID must match.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     }

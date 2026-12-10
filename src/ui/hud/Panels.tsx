@@ -28,6 +28,10 @@ import { PaperFormPanel } from "@/ui/hud/PaperFormPanel";
 import { PinPanel } from "@/ui/hud/PinPanel";
 import { DengonPanel } from "@/ui/hud/DengonPanel";
 import { ShitsumonPanel } from "@/ui/hud/ShitsumonPanel";
+import { NitteiPanel } from "@/ui/hud/NitteiPanel";
+import { AnpiPanel } from "@/ui/hud/AnpiPanel";
+import { RedeliverPanel } from "@/ui/hud/RedeliverPanel";
+import { SignPanel } from "@/ui/hud/SignPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -57,6 +61,8 @@ export function Panels() {
   // 本番の エラー（障害）の 画面も、パソコンを 画面 いっぱいに 出す（docs/design/09 §8）
   if (panel.id === "incident")
     return <IncidentPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
+  // 再配達の スマホは 右に 出し、左の 3D の 不在票（番号）を 見ながら 打てる ように する（画面を 暗くしない）
+  if (panel.id === "redeliver") return <RedeliverPanel onDone={close} />;
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
       {panel.id === "nmchat" && (
@@ -91,9 +97,14 @@ export function Panels() {
       {panel.id === "mail" && <MailPanel mailId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "form" && <PaperFormPanel key={panel.mode} mode={panel.mode} onDone={close} />}
       {panel.id === "pin" && <PinPanel onDone={close} />}
+      {panel.id === "anpi" && <AnpiPanel onDone={close} />}
+      {panel.id === "sign" && <SignPanel onDone={close} />}
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "shitsumon" && (
         <ShitsumonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
+      {panel.id === "nittei" && (
+        <NitteiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}
       {panel.id === "food-book" && (
         <div
