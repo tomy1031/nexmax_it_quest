@@ -57,6 +57,9 @@ function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
 }
 
+/** 机の 下で 体を 小さく まるめる（頭が 机の 板より 下に 入る 大きさ）。 */
+const UNDER_SCALE = 0.66;
+
 export function BosaiParts() {
   const [st, setSt] = useState<BosaiState>(() =>
     (BOSAI_DONE_AT[usePlay.getState().sectionId] ?? []).reduce(applyBosaiFx, initialBosai()),
@@ -71,10 +74,12 @@ export function BosaiParts() {
           player.target = null;
           player.path = [];
           player.floor = "seiza";
+          player.scale = UNDER_SCALE;
           player.pose = { kind: "sit", pos: BOSAI_UNDER, yaw: 0 };
         }
         if (id === "stand") {
           player.floor = null;
+          player.scale = 1;
           player.pose = null;
           placePlayer(BOSAI_MY_DESK[0], 1.95, Math.PI);
         }
@@ -84,6 +89,7 @@ export function BosaiParts() {
   useEffect(
     () => () => {
       player.floor = null;
+      player.scale = 1;
       cameraShake.amp = 0;
     },
     [],
@@ -143,7 +149,7 @@ export function BosaiParts() {
       {/* ヘンディさん（ゆれの 間は 自分の 机の 下で 低く なる） */}
       <Suspense fallback={null}>
         {st.under ? (
-          <group position={BOSAI_HENDY_UNDER}>
+          <group position={BOSAI_HENDY_UNDER} scale={UNDER_SCALE}>
             <Chibi config={HENDY} motion="sitting" floor="seiza" expression="thinking" />
           </group>
         ) : (
@@ -160,7 +166,12 @@ export function BosaiParts() {
         )}
         {COWORKERS.map((c) =>
           st.under ? (
-            <group key={c.x} position={[c.x, 0, -0.42]} rotation={[0, Math.PI, 0]}>
+            <group
+              key={c.x}
+              position={[c.x, 0, -0.42]}
+              rotation={[0, Math.PI, 0]}
+              scale={UNDER_SCALE}
+            >
               <Chibi
                 config={{ ...npcLook(c.i, "suit"), bag: false }}
                 motion="sitting"
@@ -339,10 +350,19 @@ export function PhoneScreenPanel({
             ctx.stroke();
           }
         }
-        drawRuby(ctx, body, w / 2, h * 0.7, { size: h * 0.06, color: WHITE, align: "center" });
+        // 画面の はばに 入る 大きさ（字の 数で 小さく する）
+        const bodySize = Math.min(h * 0.06, (w * 0.9) / [...body.replace(/ /g, "")].length);
+        drawRuby(ctx, body, w / 2, h * 0.7, { size: bodySize, color: WHITE, align: "center" });
         if (body2) {
-          drawRuby(ctx, body2, w / 2, h * 0.86, {
-            size: h * 0.04,
+          // 画面の はばに 入る ように 2行に 分ける（はじめの ことば ／ のこり）
+          const [first, ...rest] = body2.split(" ");
+          drawRuby(ctx, first!, w / 2, h * 0.82, {
+            size: h * 0.045,
+            color: WHITE,
+            align: "center",
+          });
+          drawRuby(ctx, rest.join(" "), w / 2, h * 0.93, {
+            size: h * 0.045,
             color: WHITE,
             align: "center",
           });

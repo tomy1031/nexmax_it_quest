@@ -24,6 +24,11 @@ export const player = {
   floor: null as null | "seiza" | "kuzusu",
   /** くつを ぬいで いる（くつしたの 足。座敷で げた箱に くつを 入れて から 出すまで）。 */
   socks: false,
+  /**
+   * 体を 小さく まるめる 大きさ（1 = ふつう）。机の 下に 入る とき
+   * （地震の そなえ。docs/design/08_ランチと飲み会.md §5-6）。場面が 1 に もどす。
+   */
+  scale: 1,
   /** みじかい 動き（おじぎ）。until（performance.now の ミリ秒）まで する。 */
   emote: null as null | { kind: "bow" | "raise"; until: number },
 };

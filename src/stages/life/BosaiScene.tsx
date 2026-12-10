@@ -137,14 +137,14 @@ export function BosaiScene() {
     walk: WALK,
     blocks: BLOCKS,
     shots: {
-      annai: sideShot(boardFace, 2.3, 0.1, 0.42),
+      annai: sideShot(boardFace, 3.1, 0.15, 0.36),
       "annai-basho": sideShot([ROW_X, (rowY(0) + rowY(1)) / 2, BOARD.z + 0.05], 1.25, 0.05, 0.4),
       "annai-jo": sideShot([ROW_X, rowY(2), BOARD.z + 0.05], 1.05, 0.05, 0.4),
       "annai-tsunami": sideShot([ROW_X, rowY(3), BOARD.z + 0.05], 1.05, 0.05, 0.4),
       phone: {
-        pos: [PHONE_POS[0] - 0.15, PHONE_POS[1] + 0.05, PHONE_POS[2] + 0.75],
+        pos: [PHONE_POS[0] + 0.12, PHONE_POS[1] + 0.06, PHONE_POS[2] + 0.95],
         look: [PHONE_POS[0], PHONE_POS[1] - 0.02, PHONE_POS[2]],
-        fov: 44,
+        fov: 40,
       },
       hendy: {
         pos: [HENDY_POS[0] - 1.4, 1.6, HENDY_POS[2] + 2.6],
