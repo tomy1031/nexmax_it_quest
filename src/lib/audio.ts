@@ -58,7 +58,8 @@ export type SfxId =
   | "star"
   | "found"
   | "cheer"
-  | "eew";
+  | "eew"
+  | "doorbell";
 
 export function playSfx(id: SfxId | string): void {
   switch (id) {
@@ -110,6 +111,13 @@ export function playSfx(id: SfxId | string): void {
       [0, 0.9].forEach((s) => {
         tone(587, s, 0.45, "sine", 0.07);
         tone(880, s + 0.16, 0.6, "sine", 0.06);
+      });
+      return;
+    case "doorbell":
+      // インターホンの「ピンポーン」（2回）
+      [0, 1.1].forEach((t0) => {
+        tone(784, t0, 0.5, "sine", 0.1);
+        tone(622, t0 + 0.45, 0.7, "sine", 0.1);
       });
       return;
     case "card":

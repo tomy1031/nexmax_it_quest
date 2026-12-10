@@ -855,6 +855,33 @@
       "en": "Keep drinking water at home: about 3 liters per person per day is the guide. Also keep food you can store, a flashlight and a phone charger or mobile battery. Osaka City suggests preparing to live on your own supplies until help arrives.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "fuzaihyo",
+      "title": "不在票",
+      "text": "るすの とき、郵便局は 郵便を 持って 帰ります。",
+      "more": "郵便局に ある のは 1週間です。過ぎると、送った 人に もどります。",
+      "en": "When nobody is home, the carrier takes the item back and leaves a missed-delivery notice (fuzai-hyo) in your mailbox. Japan Post keeps it for 7 days from the first delivery. If you do not ask for redelivery or pick it up by then, it goes back to the sender. Bank cash cards are often sent as registered mail that cannot be forwarded, so do not ignore the notice.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "okihai",
+      "title": "置き配",
+      "text": "荷物を 玄関の 前などに 置いて もらう 方法です。",
+      "more": "書留は、玄関の 前には 置きません。",
+      "en": "'Okihai' means the carrier leaves a parcel at a place you choose, such as in front of your door, so you do not need to be home. It helps reduce redeliveries. Registered mail (kakitome) is not left in front of the door, because someone must receive it and sign.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "honnin",
+      "title": "本人限定受取",
+      "text": "本人だけが 受け取れる 郵便も あります。",
+      "more": "受け取る とき、在留カード などを 見せます。",
+      "en": "Some mail, such as some credit cards, comes as 'honnin-gentei uketori' (restricted delivery). Only the person whose name is on it can receive it, and you must show an official ID such as your residence card (zairyu card). The name and address on the ID must match.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

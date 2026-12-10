@@ -5744,6 +5744,60 @@
       "kind": "life",
       "jlpt": "N1",
       "example": "地震の あと、会社に 安否を 連絡します。"
+    },
+    {
+      "id": "fuzaihyo",
+      "word": "不在票",
+      "icon": "📄",
+      "easy": "るすの とき、郵便受けに 入る 紙です。",
+      "en": "missed-delivery notice",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "郵便受けに 不在票が 入って いました。"
+    },
+    {
+      "id": "saihaitatsu",
+      "word": "再配達",
+      "icon": "🚚",
+      "easy": "もう 一度 届けて もらう ことです。",
+      "en": "redelivery",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "再配達を たのむ とき、何が 要りますか。",
+        "where": "不在票と 再配達"
+      },
+      "example": "スマホで 再配達を たのみます。"
+    },
+    {
+      "id": "kakitome",
+      "word": "書留",
+      "icon": "✉️",
+      "easy": "サインを して 受け取る 郵便です。",
+      "en": "registered mail",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "大事な カードは、書留で 届きます。"
+    },
+    {
+      "id": "kigen",
+      "word": "期限",
+      "icon": "⏳",
+      "easy": "「いつ まで」と 決まって いる 日付です。",
+      "en": "deadline / time limit",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "期限は 来週の 金曜日です。"
+    },
+    {
+      "id": "jikantai",
+      "word": "時間帯",
+      "icon": "🕖",
+      "easy": "「19時から 21時」の ような 時間の 区切りです。",
+      "en": "time slot",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "夜の 時間帯を 選びます。"
     }
   ]
 }

@@ -19,6 +19,7 @@ import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
+import yubin from "@content/stages/yubin.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -65,6 +66,7 @@ type StageTab =
   | "ginko"
   | "gomi"
   | "bosai"
+  | "yubin"
   | "ame"
   | "shogai"
   | "nippo"
@@ -93,10 +95,11 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   supermarket: "life",
   kusuri: "life",
   byoin: "life",
-  yakusho: "life",
-  ginko: "life",
-  gomi: "life",
-  bosai: "life",
+  yakusho: "kurashi",
+  ginko: "kurashi",
+  gomi: "kurashi",
+  bosai: "kurashi",
+  yubin: "kurashi",
 };
 
 /**
@@ -260,6 +263,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressBosai?.cleared || progressBosai?.section);
   const bosaiNew = bosaiOpen && !progressBosai;
+  // 不在票と 再配達（マンションの 郵便受け）。ごみ出しを クリアすると 開く
+  const progressYubin = useGame((s) => s.stages.yubin);
+  const yubinOpen =
+    Boolean(progressGomi?.cleared) ||
+    unlockParam ||
+    Boolean(progressYubin?.cleared || progressYubin?.section);
+  const yubinNew = yubinOpen && !progressYubin;
   // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
   const progressAme = useGame((s) => s.stages.ame);
   const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
@@ -568,6 +578,16 @@ export function StageSelect() {
           locked: !byoinOpen,
           isNew: byoinNew,
         },
+      ],
+    },
+    {
+      id: "kurashi",
+      badgeKey: "select.area5",
+      subKey: "select.area5Sub",
+      iconImg: "img/ui/area-life.webp",
+      tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]",
+      accent: "#7a5bd0",
+      spots: [
         {
           id: "yakusho",
           order: 19,
@@ -608,8 +628,21 @@ export function StageSelect() {
           isNew: gomiNew,
         },
         {
-          id: "bosai",
+          id: "yubin",
           order: 22,
+          words: shopWords("yubin"),
+          kind: "flat",
+          label: t("select.tabYubin"),
+          icon: "📮",
+          roof: "#3f6fa3",
+          wall: "#f4f6fa",
+          cleared: Boolean(progressYubin?.cleared),
+          locked: !yubinOpen,
+          isNew: yubinNew,
+        },
+        {
+          id: "bosai",
+          order: 23,
           words: shopWords("bosai"),
           kind: "flat",
           label: t("select.tabBosai"),
@@ -627,7 +660,6 @@ export function StageSelect() {
   const allSpots = townAreas.flatMap((a) => a.spots);
   const totalCleared = allSpots.filter((s) => s.cleared).length;
   const totalStages = allSpots.length;
-  const currentAreaObj = townAreas.find((a) => a.id === activeArea) ?? townAreas[0]!;
 
   const selectStage = (id: StageTab) => {
     setTab(id);
@@ -763,28 +795,16 @@ export function StageSelect() {
                   text={t("select.progressCount", { done: totalCleared, total: totalStages })}
                 />
               </span>
-              {/* いまの エリアの 進み具合ドット */}
-              <div className="hidden items-center gap-1 sm:flex" aria-hidden>
-                {currentAreaObj.spots.map((s, idx) => (
-                  <span key={s.id} className="flex items-center">
-                    {idx > 0 && (
-                      <span
-                        className={`h-0.5 w-2 ${s.cleared ? "bg-[#22b073]" : "bg-[#e2cfa9]"}`}
-                      />
-                    )}
-                    <span
-                      className={`grid h-4 w-4 place-items-center rounded-full border text-[9px] font-black ${
-                        s.cleared
-                          ? "border-[#188c5b] bg-[#22b073] text-white"
-                          : s.id === tab
-                            ? "border-[#258be0] bg-[#e3f4ff] text-[#1c66a6]"
-                            : "text-cocoa border-[#d8c3a0] bg-[#fffaf0]"
-                      }`}
-                    >
-                      {s.cleared ? "✓" : ""}
-                    </span>
-                  </span>
-                ))}
+              {/* 全体の 進み具合の 短い 棒（ステージが 増えても はばが 変わらない） */}
+              <div
+                className="hidden h-2.5 w-16 overflow-hidden rounded-full border border-[#d8c3a0] bg-[#fffaf0] sm:block"
+                aria-hidden
+                data-testid="progress-bar"
+              >
+                <div
+                  className="h-full rounded-full bg-[#22b073] transition-[width]"
+                  style={{ width: `${totalStages ? (totalCleared / totalStages) * 100 : 0}%` }}
+                />
               </div>
             </div>
 
@@ -1561,6 +1581,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 不在票と 再配達（docs/design/08_ランチと飲み会.md §5-7） */}
+              {tab === "yubin" && (
+                <StageTicketCard
+                  stageNo="yubin"
+                  badgeKey="select.yubin"
+                  stageId="yubin"
+                  stage={yubin}
+                  stops={YUBIN_STOPS}
+                  lockedKey="yubin.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#dde8f7_0%,#f4f6fa_55%,#e3f3ea_100%)]"
+                  badgeBg="bg-[#2f5f93]"
+                  unlocked={yubinOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/yubin?from=${section}` : "/stage/yubin")
+                  }
+                />
+              )}
+
               {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
               {tab === "supermarket" && (
                 <StageTicketCard
@@ -1774,6 +1814,12 @@ const BYOIN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "magnifier", key: "byoin.stop1" },
   { img: "memo", key: "byoin.stop2" },
   { img: "medicine", key: "byoin.stop3" },
+];
+
+const YUBIN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "mail", key: "yubin.stop1" },
+  { img: "smartphone", key: "yubin.stop2" },
+  { img: "receipt", key: "yubin.stop3" },
 ];
 
 const KUSURI_STOPS: readonly { img: string; key: UiKey }[] = [

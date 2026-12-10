@@ -366,6 +366,7 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "ginko", label: "ginko.certStage" },
   { id: "gomi", label: "gomi.certStage" },
   { id: "bosai", label: "bosai.certStage" },
+  { id: "yubin", label: "yubin.certStage" },
 ];
 
 /**
