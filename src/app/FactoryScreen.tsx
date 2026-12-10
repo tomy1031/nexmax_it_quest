@@ -1,6 +1,6 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { useSearch } from "wouter";
 import { ShotStage } from "@/app/shots";
 import * as THREE from "three";
@@ -18,12 +18,23 @@ import { TicketMachine } from "@/factory/TicketMachine";
 import { Chibi } from "@/three/Chibi";
 import { Lights } from "@/three/helpers";
 
+/** 3D の 図書館の 見本（/factory?world=library。App.tsx に 図書館の 道を つなぐまでの 開発の 道具）。 */
+const LibraryWorldHarness = lazy(() => import("@/app/library/LibraryWorldHarness"));
+
 /**
  * グラフィック工場の見本の部屋（/factory）。工場で作った部品と polyfork の人を並べて、見た目と大きさをそろえる。
  * 豆知識の絵を撮るときもここを使う（scripts/shots.mjs）。学生は使わない画面。
  */
 export default function FactoryScreen() {
-  const shot = new URLSearchParams(useSearch()).get("shot");
+  const search = new URLSearchParams(useSearch());
+  const shot = search.get("shot");
+  if (search.get("world") === "library") {
+    return (
+      <Suspense fallback={null}>
+        <LibraryWorldHarness />
+      </Suspense>
+    );
+  }
   if (shot) {
     return (
       <main className="h-full w-full" style={{ background: "transparent" }}>

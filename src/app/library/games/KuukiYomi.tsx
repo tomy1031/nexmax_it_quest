@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "wouter";
+import { useExitGame, useGameHost } from "@/app/library/game-host";
+import { GameLoginGate } from "@/app/library/LoginGate";
 import { BASE_URL } from "@/lib/env";
-import { isKuukiDoneMessage, kuukiDone, markKuukiDone } from "@/lib/library-kuuki";
+import { GATE_ASK_TYPE, GATE_OPEN_TYPE } from "@/lib/library-gate";
+import { isKuukiDoneMessage, markKuukiDone, useKuukiDone } from "@/lib/library-kuuki";
 import { t } from "@/lib/t";
 import { IconCheck } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
@@ -12,26 +14,47 @@ const GAME_URL = `${BASE_URL}tools/kuuki-yomi/index.html`;
 /**
  * 空気読み〜IT業界編〜（docs/design/11_ネクストメイクライブラリ.md §ゲーム: 空気読み）。
  * ゲームの 中身は academy と 同じ ものを そのまま 出す（画面・文は 変えない）。
- * 上に もどる ボタンの 帯、のこりは ぜんぶ ゲーム。
+ * ゲームだけの 画面では 上に もどる ボタンの 帯、のこりは ぜんぶ ゲーム。
+ * 3D の 図書館の ゲーム機の 中（GameCabinet）では 帯を 出さない（やめる・ヒント・クリアの 印は ゲーム機の ボタンの 帯）。
+ * ログインして いない 人には ゲームを 読みこまない（GameLoginGate。§9）。
  */
 export default function KuukiYomi() {
-  const [, navigate] = useLocation();
+  return (
+    <GameLoginGate>
+      <KuukiGame />
+    </GameLoginGate>
+  );
+}
+
+function KuukiGame() {
+  const exit = useExitGame();
+  const inCabinet = Boolean(useGameHost());
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [slow, setSlow] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [done, setDone] = useState(kuukiDone);
+  const done = useKuukiDone();
 
-  // 50の 場面を ぜんぶ 遊んだ 合図（ゲームの nexmax-bridge.js）。同じ 置き場の この iframe からだけ 受ける
+  // 50の 場面を ぜんぶ 遊んだ 合図（ゲームの nexmax-bridge.js）。同じ 置き場の この iframe からだけ 受ける。
+  // ゲームの 見張り（nexmax-gate.js）が「開いて いい？」と 聞いたら、ここまで 来た（見張りを 通った）ので OPEN を 返す
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
+      const win = frame.current?.contentWindow;
+      if (
+        win &&
+        event.source === win &&
+        event.origin === window.location.origin &&
+        (event.data as { type?: unknown } | null)?.type === GATE_ASK_TYPE
+      ) {
+        win.postMessage({ type: GATE_OPEN_TYPE }, window.location.origin);
+        return;
+      }
       const ok = isKuukiDoneMessage(event, {
         origin: window.location.origin,
-        source: frame.current?.contentWindow,
+        source: win,
       });
       if (!ok) return;
       markKuukiDone();
-      setDone(true);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -50,6 +73,21 @@ export default function KuukiYomi() {
     if (doc && (doc.URL === "about:blank" || doc.readyState !== "complete")) return;
     setLoaded(true);
     setSlow(false);
+    // 見張りへの OPEN（聞かれる 前に 読みおえた ときの 念の ため）
+    frame.current?.contentWindow?.postMessage({ type: GATE_OPEN_TYPE }, window.location.origin);
+    // ゲーム機の 中では、ゲームの 中の Esc を ゲーム機（GameCabinet の「やめる」）へ わたす。
+    // ゲームの 辞書（.dict）が 開いて いる ときの Esc は ゲームが 辞書を 閉じるのに 使うので わたさない
+    const win = frame.current?.contentWindow;
+    if (inCabinet && win) {
+      win.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.key !== "Escape" || win.document.querySelector(".dict")) return;
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        },
+        true,
+      );
+    }
     // キーボード（Enter・スペース）が すぐ ゲームに 届く ように
     frame.current?.focus();
     frame.current?.contentWindow?.focus();
@@ -57,33 +95,35 @@ export default function KuukiYomi() {
 
   return (
     <div className="flex h-full flex-col bg-white" data-testid="kuuki-yomi">
-      <header className="glass-rainbow relative z-10 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-none px-3 py-2">
-        <button
-          type="button"
-          className="btn btn-ghost px-3.5 py-1.5 text-sm"
-          onClick={() => navigate("/library")}
-          data-testid="kuuki-back"
-        >
-          <span aria-hidden>←</span>
-          <RubyText text={t("library.kuuki.back")} />
-        </button>
-        <h1 className="text-ink text-lg font-extrabold sm:text-xl">
-          <span aria-hidden>🎮 </span>
-          <RubyText text={t("library.kuuki.title")} />
-        </h1>
-        {done && (
-          <span
-            className="inline-flex items-center gap-1 rounded-full bg-[#2f8f5b] px-3 pt-1.5 pb-1 text-xs font-extrabold text-white shadow sm:text-sm"
-            data-testid="kuuki-done"
+      {!inCabinet && (
+        <header className="glass-rainbow relative z-10 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-none px-3 py-2">
+          <button
+            type="button"
+            className="btn btn-ghost px-3.5 py-1.5 text-sm"
+            onClick={exit}
+            data-testid="kuuki-back"
           >
-            <IconCheck className="h-4 w-4" />
-            <RubyText text={t("library.kuuki.done")} />
-          </span>
-        )}
-        <p className="text-ink/80 ml-auto hidden text-xs font-bold md:block">
-          <RubyText text={t("library.kuuki.hint")} />
-        </p>
-      </header>
+            <span aria-hidden>←</span>
+            <RubyText text={t("library.kuuki.back")} />
+          </button>
+          <h1 className="text-ink text-lg font-extrabold sm:text-xl">
+            <span aria-hidden>🎮 </span>
+            <RubyText text={t("library.kuuki.title")} />
+          </h1>
+          {done && (
+            <span
+              className="inline-flex items-center gap-1 rounded-full bg-[#2f8f5b] px-3 pt-1.5 pb-1 text-xs font-extrabold text-white shadow sm:text-sm"
+              data-testid="kuuki-done"
+            >
+              <IconCheck className="h-4 w-4" />
+              <RubyText text={t("library.kuuki.done")} />
+            </span>
+          )}
+          <p className="text-ink/80 ml-auto hidden text-xs font-bold md:block">
+            <RubyText text={t("library.kuuki.hint")} />
+          </p>
+        </header>
+      )}
 
       <div className="relative min-h-0 flex-1">
         <iframe

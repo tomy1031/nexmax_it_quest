@@ -10,6 +10,8 @@
  * - ゲームの 中の 遊んだ 記録は、ゲームが 自分で `kuukiyomi-it.v2` に 置いて いる（ここでは さわらない）。
  */
 
+import { useSyncExternalStore } from "react";
+
 export const KUUKI_STORAGE_KEY = "nexmax-it-quest:library-kuuki";
 /** 合図の 種類と、academy での この ゲームの id（nexmax-bridge.js の LINK_ID）。 */
 export const KUUKI_DONE_TYPE = "nexmax:link-done";
@@ -42,6 +44,24 @@ export function markKuukiDone(now = new Date()): void {
   } catch {
     // 保存できない 端末（プライベートの 窓など）では 残さない
   }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(KUUKI_EVENT));
+}
+
+/** 記録が 変わった 合図（ゲーム機の 札・ゲーム機の ボタンの 帯が 読み直す）。 */
+export const KUUKI_EVENT = "nexmax-library-kuuki";
+
+function subscribe(onChange: () => void): () => void {
+  window.addEventListener(KUUKI_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(KUUKI_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/** 50の 場面を ぜんぶ 遊んだか（変わると 描き直す）。 */
+export function useKuukiDone(): boolean {
+  return useSyncExternalStore(subscribe, kuukiDone, () => false);
 }
 
 /**
