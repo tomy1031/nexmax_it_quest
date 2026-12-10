@@ -229,3 +229,36 @@ export const IconGearSolid = ({ className, style }: P) => (
     </g>
   </svg>
 );
+
+export const IconUtensils = ({ className }: P) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2z" />
+    <path d="M8 7v2M12 6v3M16 7v2" />
+    <path d="M3 11h18" />
+  </svg>
+);
+
+export const IconAward = ({ className }: P) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <circle cx="12" cy="9" r="5.5" />
+    <path d="M8.5 13.8L7 21l5-2.5L17 21l-1.5-7.2" />
+  </svg>
+);
