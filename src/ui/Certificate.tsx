@@ -161,7 +161,7 @@ export function Certificate({
                   alt=""
                   data-testid="cert-face"
                   data-face={face.kind}
-                  className={`h-full w-full ${face.kind === "avatar" ? "scale-110 object-contain pt-1" : "object-cover"}`}
+                  className="h-full w-full scale-110 object-contain pt-1"
                 />
               ) : (
                 <img

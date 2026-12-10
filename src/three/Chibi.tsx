@@ -7,6 +7,7 @@ import { faceTexture, type Expression } from "@/three/chibi";
 import { AVATAR_URL, DRACO_URL, pickParts, socksColorOf, softMaterial } from "@/three/avatar-parts";
 import { AvatarBodyExtras, AvatarHeadExtras } from "@/three/avatar-extras";
 import { isDevTools } from "@/lib/env";
+import { PHOTO_SHAPE } from "@/three/photo-face";
 
 /** 頭の半径（tools/blender/build_avatar.py の R と同じ）。 */
 const HEAD_R = 0.29;
@@ -553,24 +554,20 @@ function deformHead(g: THREE.BufferGeometry, grow = 1): THREE.BufferGeometry {
 
 /**
  * 写真の 顔を 貼る 面（頭の 前の 半分を 少しだけ ふくらませた 皮）。
- * 絵は 正面から まっすぐ 投げる 形で 貼る（UV = 前から 見た x・y）。絵の まるの 外は すきとおる。
+ * 絵は 正面から まっすぐ 投げる 形で 貼る（UV = 前から 見た x・y）。形の 外は すきとおる（src/three/photo-face.ts の PHOTO_SHAPE）。
  */
-const PHOTO_FACE = {
-  /** まるの 中心の 高さ（頭の 中心から。目が 前の アバターの 目と 近い 高さに 来る）。 */
-  y: -0.28 * HEAD_R,
-  /** まるの 半径。 */
-  r: 0.74 * HEAD_R,
-};
 let sharedPhotoGeo: THREE.BufferGeometry | null = null;
 function getPhotoFaceGeo(): THREE.BufferGeometry {
   if (sharedPhotoGeo) return sharedPhotoGeo;
   // 前の 半分（z > 0）だけ。three の 球は phi = 0〜π で z が + に なる
-  const g = deformHead(new THREE.SphereGeometry(HEAD_R, 40, 28, 0, Math.PI), 1.012);
+  const g = deformHead(new THREE.SphereGeometry(HEAD_R, 48, 32, 0, Math.PI), 1.012);
   const p = g.getAttribute("position") as THREE.BufferAttribute;
   const uv = g.getAttribute("uv") as THREE.BufferAttribute;
-  const side = PHOTO_FACE.r * 2;
+  const cy = PHOTO_SHAPE.y * HEAD_R;
+  const w = PHOTO_SHAPE.rx * HEAD_R * 2;
+  const h = PHOTO_SHAPE.ry * HEAD_R * 2;
   for (let i = 0; i < p.count; i += 1) {
-    uv.setXY(i, 0.5 + p.getX(i) / side, 0.5 + (p.getY(i) - PHOTO_FACE.y) / side);
+    uv.setXY(i, 0.5 + p.getX(i) / w, 0.5 + (p.getY(i) - cy) / h);
   }
   uv.needsUpdate = true;
   sharedPhotoGeo = g;

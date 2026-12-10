@@ -221,7 +221,7 @@ export function Avatar({ who }: { who: string }) {
       alt=""
       data-face={me ? face.kind : undefined}
       className={`h-11 w-11 shrink-0 rounded-xl border border-[#e6d4b3] object-cover ${
-        me && face.kind === "avatar" ? "bg-[#fde8f0]" : "bg-[#e9f7ef]"
+        me ? "bg-[#fde8f0]" : "bg-[#e9f7ef]"
       }`}
     />
   );

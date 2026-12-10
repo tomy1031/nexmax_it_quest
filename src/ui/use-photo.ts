@@ -58,12 +58,14 @@ export function useAvatarPortrait(photo: string | null = null): string | null {
 
 /**
  * 自分の 顔の アイコン（チャット・修了証・設定の 見本）。設定の「自分の 顔」に したがう。
+ * 写真の 顔の ときも、3D と 同じ 見え方（ちびキャラの 顔に 写真を はめた 絵）に する。
  * kind = いま 出す 顔。url が null の ときは、まだ 絵が できて いない（ネクマックスの 絵で 待つ）。
  */
 export function useMyFace(): { kind: FaceMode; url: string | null } {
   const kind = useGame((s) => faceModeOf(s.profile));
   const photo = usePhotoUrl();
-  const portrait = useAvatarPortrait();
-  if (kind === "photo" && photo) return { kind, url: photo };
-  return { kind: "avatar", url: portrait };
+  const avatar = useAvatarPortrait();
+  const withPhoto = useAvatarPortrait(kind === "photo" ? photo : null);
+  if (kind === "photo" && photo) return { kind, url: withPhoto };
+  return { kind: "avatar", url: avatar };
 }
