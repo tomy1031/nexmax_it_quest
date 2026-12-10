@@ -104,7 +104,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
           <IconClose className="h-5 w-5" />
         </button>
 
-        <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-1 pt-2 pb-1">
+        <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-3 pt-3 pb-4">
           {view === "list" && (
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
               <Tile

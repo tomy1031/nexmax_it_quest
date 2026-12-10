@@ -29,7 +29,7 @@ export function FoodPicture({
   if (hidden) {
     return (
       <span
-        className={`${box} grid shrink-0 place-items-center rounded-2xl border-2 border-[#4a3610] bg-[#7a5a1e] ${emoji} font-extrabold text-white`}
+        className={`${box} grid shrink-0 place-items-center rounded-2xl border-2 border-dashed border-[#dcc6a0] bg-[#faf2e2] ${emoji} font-extrabold text-[#c2a984]`}
         aria-hidden
         data-testid="food-hidden"
       >
