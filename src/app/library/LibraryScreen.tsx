@@ -119,7 +119,7 @@ export default function LibraryScreen() {
                     rememberBook(
                       m.id,
                       e.currentTarget.querySelector(`[data-testid="library-cover-${m.id}"]`),
-                      BOOK_COVERS[i % BOOK_COVERS.length]!,
+                      `${BASE}library/covers/${m.id}.webp`,
                     );
                   }}
                 >

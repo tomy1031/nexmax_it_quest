@@ -85,6 +85,7 @@ function Book({ manga }: { manga: LibraryManga }) {
           mode="open"
           title={manga.title}
           own={manga.furigana}
+          coverImage={`${BASE}library/covers/${manga.id}.webp`}
           firstImage={firstImage}
           from={from}
           onDone={() => setOpening(false)}
@@ -95,6 +96,7 @@ function Book({ manga }: { manga: LibraryManga }) {
           mode="close"
           title={manga.title}
           own={manga.furigana}
+          coverImage={`${BASE}library/covers/${manga.id}.webp`}
           firstImage={firstImage}
           from={from}
           onDone={() => navigate(backTo)}
