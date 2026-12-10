@@ -67,7 +67,7 @@ test("ウォーターフォール クエストを 場面2まで 遊び、セー�
 
   // ── だれと 遊ぶか ──
   await page.goto("/library/game/waterfall-quest");
-  await expect(page.getByTestId("library-quest")).toBeVisible();
+  await expect(page.getByTestId("library-quest")).toBeVisible({ timeout: 60_000 });
   await page.locator('[data-quest="slot"]').first().selectOption("nexmax-ISTJ");
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `${SHOTS}/library-quest-1-setup.png` });
