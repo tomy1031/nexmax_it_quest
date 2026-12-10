@@ -14,6 +14,7 @@ import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
+import yubin from "@content/stages/yubin.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -52,6 +53,7 @@ export const PLACES = [
   "ginko",
   "gomi",
   "bosai",
+  "yubin",
   "other",
 ] as const;
 export type PlaceId = (typeof PLACES)[number];
@@ -82,6 +84,8 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   ginko: "ginko",
   gomi: "gomi",
   "bosai-machi": "bosai",
+  yubin: "yubin",
+  "home-yubin": "yubin",
   "awaza-night": "station",
   "train-chuo-night": "station",
   "hommachi-night": "station",
@@ -130,6 +134,7 @@ const STAGES = [
   ginko,
   gomi,
   bosai,
+  yubin,
   kaerimichi,
   ame,
 ] as {
@@ -184,6 +189,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   ginko: [ginko],
   gomi: [gomi],
   bosai: [bosai],
+  yubin: [yubin],
 };
 
 /** 店の 中の 字（src/stages/life の WordSpot と はり紙）。台本の 予告に ない ことばも ここで 数える。 */
@@ -199,6 +205,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   ginko: ["furikomi", "koza", "bangofuda", "inkan", "ansho-bango", "tsucho"],
   gomi: ["gomi", "yobi", "shigen", "bunbetsu"],
   bosai: ["hinan-basho", "hinanjo", "tsunami"],
+  yubin: ["fuzaihyo", "kakitome", "kigen", "saihaitatsu"],
 };
 
 /** 店の ことばの id（known = ことばの 助けに ある か）。店で ない ステージは 空。 */

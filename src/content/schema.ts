@@ -54,6 +54,8 @@ export const speakerId = z.enum([
   "doctor",
   /** りさ先生（女性の 少し 高めの 可愛らしい 声。tomy さん 2026-12-10）。 */
   "teacher",
+  /** 郵便の 配達の 人（名前の 無い 人。不在票と 再配達の ステージ）。 */
+  "haitatsu",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -88,6 +90,10 @@ export const sceneId = z.enum([
   "clinic",
   /** 会社の 前の 通りと 公園（地震の そなえ: 避難の 看板・安否の 連絡。docs/design/08_ランチと飲み会.md §5-6）。 */
   "bosai-machi",
+  /** マンションの 郵便受け（夜。不在票と 再配達。docs/design/08_ランチと飲み会.md §5-7）。 */
+  "yubin",
+  /** 自分の 部屋（夜。再配達を 受け取る。ステージ1の 家を 夜に して 使い回す。§5-7）。 */
+  "home-yubin",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -139,6 +145,10 @@ export const panelId = z.enum([
   "nittei",
   /** 会社の 安否確認に 自分で 返事を 書く（地震の そなえ。docs/design/08_ランチと飲み会.md §5-6）。 */
   "anpi",
+  /** スマホで 再配達を たのむ（番号を 打つ・日と 時間帯を 選ぶ。docs/design/08_ランチと飲み会.md §5-7）。 */
+  "redeliver",
+  /** 郵便を 受け取る サイン（指で 書く。§5-7）。 */
+  "sign",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -2006,3 +2016,44 @@ export const libraryIndexFile = z.object({
   articles: z.array(libraryShelfItem),
 });
 export type LibraryIndex = z.infer<typeof libraryIndexFile>;
+
+/**
+ * まんがの コマの 四角（scripts/detect_manga_frames.mjs が 作る。手で 直さない。
+ * docs/design/11_ネクストメイクライブラリ.md §10）。四角は [x, y, 幅, 高さ]（絵の 幅・高さに 対する 割合）。
+ */
+const frameRect = z
+  .tuple([z.number().min(0).max(1), z.number().min(0).max(1), z.number().gt(0), z.number().gt(0)])
+  .refine(([x, y, w, h]) => x + w <= 1.0001 && y + h <= 1.0001, "絵の 外に はみ出して いる");
+export const libraryFramesFile = z.object({
+  $comment: z.string().optional(),
+  rules: z.record(z.string(), z.number()),
+  images: z.record(
+    z.string(),
+    z.object({
+      w: z.number().int().positive(),
+      h: z.number().int().positive(),
+      frames: z.array(frameRect).min(1),
+      fixed: z.literal(true).optional(),
+    }),
+  ),
+});
+export type LibraryFrames = z.infer<typeof libraryFramesFile>;
+
+/** 機械で 取れない ページの 直し（IT Quest が 持つ。理由を 1行）。 */
+export const libraryFramesFixFile = z.object({
+  $comment: z.string().optional(),
+  pages: z.record(
+    z.string(),
+    z.object({ reason: z.string().min(1), frames: z.array(frameRect).min(1) }),
+  ),
+});
+
+/**
+ * まんがの 演出の 表（IT Quest が 持つ。目で 見て 書く）。
+ * まんが id → 読む 単位（ページ。1コマ 1枚の 絵なら その コマ）→ 行ごとの コマの 番号（null は ページ 全体）。
+ */
+export const libraryDirectionFile = z.object({
+  $comment: z.string().optional(),
+  manga: z.record(z.string(), z.array(z.array(z.number().int().min(0).nullable()))),
+});
+export type LibraryDirection = z.infer<typeof libraryDirectionFile>;

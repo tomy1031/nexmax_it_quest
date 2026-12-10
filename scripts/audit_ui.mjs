@@ -756,8 +756,17 @@ async function main() {
     await page.waitForSelector('[data-testid="library"]');
     await checkScreen("15_library");
     await page.goto(`${baseUrl}/library/manga/kuuki_manga`, { waitUntil: "networkidle" });
-    await page.waitForSelector('[data-testid="manga-reader"]');
+    // はじめは アニメで 読む 見方（docs/design/11 §10）。本が 開く 動きが 終わってから、読みはじめて 止めた 所を 見る
+    await page.waitForSelector('[data-testid="manga-stage"]');
+    await page.waitForSelector('[data-testid="book-open"]', { state: "detached", timeout: 5000 });
+    await page.click('[data-testid="manga-start"]');
+    await page.click('[data-testid="manga-play"]');
+    await page.waitForTimeout(1400);
     await checkScreen("16_library_manga");
+    await page.goto(`${baseUrl}/library/manga/kuuki_manga?view=page`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="manga-reader"]');
+    await page.waitForSelector('[data-testid="book-open"]', { state: "detached", timeout: 5000 });
+    await checkScreen("16b_library_manga_page");
     await page.goto(`${baseUrl}/library/article/renraku_lecture`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-testid="article-view"]');
     await checkScreen("17_library_article");
