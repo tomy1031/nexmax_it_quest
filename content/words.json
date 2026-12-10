@@ -3352,6 +3352,46 @@
       "easy": "月曜日・火曜日・水曜日 などです。",
       "en": "day of the week",
       "kind": "life"
+    },
+    {
+      "id": "fuzaihyo",
+      "word": "不在票",
+      "icon": "📄",
+      "easy": "るすの とき、郵便受けに 入る 紙です。",
+      "en": "missed-delivery notice",
+      "kind": "life"
+    },
+    {
+      "id": "saihaitatsu",
+      "word": "再配達",
+      "icon": "🚚",
+      "easy": "もう 一度 届けて もらう ことです。",
+      "en": "redelivery",
+      "kind": "life"
+    },
+    {
+      "id": "kakitome",
+      "word": "書留",
+      "icon": "✉️",
+      "easy": "サインを して 受け取る 郵便です。",
+      "en": "registered mail",
+      "kind": "life"
+    },
+    {
+      "id": "kigen",
+      "word": "期限",
+      "icon": "⏳",
+      "easy": "「いつ まで」と 決まって いる 日付です。",
+      "en": "deadline / time limit",
+      "kind": "life"
+    },
+    {
+      "id": "jikantai",
+      "word": "時間帯",
+      "icon": "🕖",
+      "easy": "「19時から 21時」の ような 時間の 区切りです。",
+      "en": "time slot",
+      "kind": "life"
     }
   ]
 }

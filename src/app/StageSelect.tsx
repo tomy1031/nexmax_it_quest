@@ -17,6 +17,7 @@ import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
+import yubin from "@content/stages/yubin.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -59,6 +60,7 @@ type StageTab =
   | "yakusho"
   | "ginko"
   | "gomi"
+  | "yubin"
   | "ame"
   | "shogai"
   | "nippo"
@@ -87,6 +89,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   yakusho: "life",
   ginko: "life",
   gomi: "life",
+  yubin: "life",
 };
 
 /**
@@ -226,6 +229,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressGomi?.cleared || progressGomi?.section);
   const gomiNew = gomiOpen && !progressGomi;
+  // 不在票と 再配達（マンションの 郵便受け）。ごみ出しを クリアすると 開く
+  const progressYubin = useGame((s) => s.stages.yubin);
+  const yubinOpen =
+    Boolean(progressGomi?.cleared) ||
+    unlockParam ||
+    Boolean(progressYubin?.cleared || progressYubin?.section);
+  const yubinNew = yubinOpen && !progressYubin;
   // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
   const progressAme = useGame((s) => s.stages.ame);
   const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
@@ -545,6 +555,19 @@ export function StageSelect() {
           cleared: Boolean(progressGomi?.cleared),
           locked: !gomiOpen,
           isNew: gomiNew,
+        },
+        {
+          id: "yubin",
+          order: 20,
+          words: shopWords("yubin"),
+          kind: "flat",
+          label: t("select.tabYubin"),
+          icon: "📮",
+          roof: "#3f6fa3",
+          wall: "#f4f6fa",
+          cleared: Boolean(progressYubin?.cleared),
+          locked: !yubinOpen,
+          isNew: yubinNew,
         },
       ],
     },
@@ -1372,6 +1395,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 不在票と 再配達（docs/design/08_ランチと飲み会.md §5-5） */}
+              {tab === "yubin" && (
+                <StageTicketCard
+                  stageNo="yubin"
+                  badgeKey="select.yubin"
+                  stageId="yubin"
+                  stage={yubin}
+                  stops={YUBIN_STOPS}
+                  lockedKey="yubin.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#dde8f7_0%,#f4f6fa_55%,#e3f3ea_100%)]"
+                  badgeBg="bg-[#2f5f93]"
+                  unlocked={yubinOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/yubin?from=${section}` : "/stage/yubin")
+                  }
+                />
+              )}
+
               {/* 日曜日の スーパー（休みの 日。docs/design/08_ランチと飲み会.md §5） */}
               {tab === "supermarket" && (
                 <StageTicketCard
@@ -1567,6 +1610,12 @@ const GOMI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "gomi.stop1" },
   { img: "bento", key: "gomi.stop2" },
   { img: "speak", key: "gomi.stop3" },
+];
+
+const YUBIN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "mail", key: "yubin.stop1" },
+  { img: "smartphone", key: "yubin.stop2" },
+  { img: "receipt", key: "yubin.stop3" },
 ];
 
 const KUSURI_STOPS: readonly { img: string; key: UiKey }[] = [

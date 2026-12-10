@@ -23,6 +23,7 @@ const PLACE_LABEL: Record<PlaceId, UiKey> = {
   yakusho: "place.yakusho",
   ginko: "place.ginko",
   gomi: "place.gomi",
+  yubin: "place.yubin",
   other: "place.other",
 };
 const PLACE_ICON: Record<PlaceId, string> = {
@@ -37,6 +38,7 @@ const PLACE_ICON: Record<PlaceId, string> = {
   yakusho: "🏛️",
   ginko: "🏦",
   gomi: "♻️",
+  yubin: "📮",
   other: "📒",
 };
 

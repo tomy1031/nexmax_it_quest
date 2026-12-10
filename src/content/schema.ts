@@ -50,6 +50,8 @@ export const speakerId = z.enum([
   "clerk",
   /** マンションの 管理人さん（名前の 無い 人。ごみの ステージ）。 */
   "kanrinin",
+  /** 郵便の 配達の 人（名前の 無い 人。不在票と 再配達の ステージ）。 */
+  "haitatsu",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -80,6 +82,10 @@ export const sceneId = z.enum([
   "ginko",
   /** マンションの ごみ置き場（ごみの 日と 分別。docs/design/08_ランチと飲み会.md §5-4）。 */
   "gomi",
+  /** マンションの 郵便受け（夜。不在票と 再配達。docs/design/08_ランチと飲み会.md §5-5）。 */
+  "yubin",
+  /** 自分の 部屋（夜。再配達を 受け取る。ステージ1の 家を 夜に して 使い回す。§5-5）。 */
+  "home-yubin",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -127,6 +133,10 @@ export const panelId = z.enum([
   "shitsumon",
   /** 銀行の 暗証番号を 自分で 決める（docs/design/08_ランチと飲み会.md §5-3）。 */
   "pin",
+  /** スマホで 再配達を たのむ（番号を 打つ・日と 時間帯を 選ぶ。docs/design/08_ランチと飲み会.md §5-5）。 */
+  "redeliver",
+  /** 郵便を 受け取る サイン（指で 書く。§5-5）。 */
+  "sign",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 

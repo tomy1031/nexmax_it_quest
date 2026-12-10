@@ -1,0 +1,645 @@
+import { useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { CanvasPanel } from "@/factory/CanvasPanel";
+import { FLAT } from "@/factory/kit";
+import { Prop } from "@/factory/props";
+import { drawRuby, FONT_FAMILY, measureRuby } from "@/factory/text-canvas";
+import { currentSeason } from "@/lib/season";
+import { useGame } from "@/lib/store";
+import { t, type UiKey } from "@/lib/t";
+import { onFx } from "@/stages/events";
+import {
+  BINS,
+  BIN_Z,
+  binGeometry,
+  ENTRANCE_X,
+  entranceGeometry,
+  FRONT_Z,
+  GATE_X,
+  gateGeometry,
+  groundGeometry,
+  OKIBA,
+  okibaGeometry,
+  PLAZA,
+  ROAD_Z,
+  ROOF_Y,
+} from "@/stages/life/gomi-parts";
+import {
+  BOX_H,
+  BOX_X,
+  boxGeometry,
+  DOOR_H,
+  DOOR_W,
+  doorGeometry,
+  doorPos,
+  flyersGeometry,
+  GATE_STAND,
+  LAMP_POS,
+  MY_ROOM,
+  PHONE_POS,
+  POST_STAND,
+  postGeometry,
+  ROOMS,
+  type RoomNo,
+  SLIP_H,
+  SLIP_POS,
+  SLIP_W,
+  YUBIN_BLOCKS,
+} from "@/stages/life/yubin-parts";
+import {
+  applyYubinFx,
+  initialYubin,
+  YUBIN_DONE_AT,
+  type YubinState,
+} from "@/stages/life/yubin-state";
+import { usePlay } from "@/stages/play-store";
+import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
+import { WordSpot } from "@/three/WordSpot";
+import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import type { Shot, V3 } from "@/three/layout";
+
+/**
+ * マンションの 郵便受け（不在票と 再配達。docs/design/08_ランチと飲み会.md §5-5）。
+ * ごみの ステージと 同じ「コーポさくら」の 1階の 前。夜 7時20分（仕事の 帰り）。形は yubin-parts.ts。
+ * 進むのに 要る 字（郵便受けの 部屋の 番号・不在票の 中身）は 3D の 中に 書く（必ず守るルール10）。
+ *
+ * 台本との 約束:
+ *   地点: gate（門の 中）・posuto（郵便受けの 前）
+ *   アップ: posuto・slip・slip-read（不在票を 右に）・slip-left（不在票を 左に。右に スマホの 画面）・phone
+ *   押せる 物: posuto-<部屋>・slip・entrance
+ *   演出（fx）: open-posuto・take-slip・phone-done
+ */
+
+const WHITE = "#ffffff";
+const INK = "#2d3a33";
+const GREEN = "#2f7d5b";
+
+/** 札の アップ（札を 画面の 右か 左の 3分の1 に 出す）。angle が 正 = 右、負 = 左。ごみ・銀行と 同じ 考え方。 */
+function sideShot(tag: V3, d: number, angle: number, fov = 46): Shot {
+  const side = d * Math.tan(angle);
+  return { pos: [tag[0], tag[1], tag[2] + d], look: [tag[0] - side, tag[1], tag[2]], fov };
+}
+
+export function YubinScene() {
+  const door = doorPos(MY_ROOM);
+  useSceneLayout({
+    anchors: {
+      gate: { pos: GATE_STAND, yaw: Math.PI },
+      posuto: { pos: POST_STAND, yaw: Math.PI },
+    },
+    walk: [PLAZA],
+    blocks: YUBIN_BLOCKS,
+    shots: {
+      posuto: {
+        pos: [door[0] + 0.15, door[1] + 0.3, door[2] + 1.2],
+        look: [door[0], door[1] - 0.05, door[2]],
+        fov: 44,
+      },
+      slip: { pos: [SLIP_POS[0], SLIP_POS[1], SLIP_POS[2] + 1.3], look: SLIP_POS, fov: 46 },
+      "slip-read": sideShot(SLIP_POS, 1.35, 0.42),
+      "slip-left": sideShot(SLIP_POS, 1.35, -0.42),
+      phone: {
+        pos: [PHONE_POS[0] - 0.05, PHONE_POS[1] + 0.02, PHONE_POS[2] + 0.85],
+        look: PHONE_POS,
+        fov: 42,
+      },
+    },
+    camera: { mode: "follow", distance: 4.0, height: 2.7 },
+    bounds: { minX: -9, maxX: 9, minZ: FRONT_Z + 0.4, maxZ: 14, maxY: 8 },
+    showPlayer: true,
+  });
+
+  const [st, setSt] = useState<YubinState>(() =>
+    (YUBIN_DONE_AT[usePlay.getState().sectionId] ?? []).reduce(applyYubinFx, initialYubin()),
+  );
+  useEffect(() => onFx((id) => setSt((s) => applyYubinFx(s, id))), []);
+  const waiting = usePlay((s) => s.waitingFor);
+  const postsOn = waiting === `click:posuto-${MY_ROOM}`;
+
+  const ground = useMemo(() => groundGeometry(), []);
+  const okiba = useMemo(() => okibaGeometry(), []);
+  const entrance = useMemo(() => entranceGeometry(), []);
+  const gate = useMemo(() => gateGeometry(), []);
+  const bins = useMemo(
+    () =>
+      BINS.filter((b) => b.id !== "futsu").map((b) => ({ ...b, geo: binGeometry(b.id, b.color) })),
+    [],
+  );
+  const post = useMemo(() => postGeometry(), []);
+  const takuhai = useMemo(() => boxGeometry(), []);
+  const flyers = useMemo(() => flyersGeometry(), []);
+  useEffect(
+    () => () => {
+      for (const g of [
+        ground,
+        okiba,
+        entrance,
+        gate,
+        post,
+        takuhai,
+        flyers,
+        ...bins.map((b) => b.geo),
+      ])
+        g.dispose();
+    },
+    [ground, okiba, entrance, gate, post, takuhai, flyers, bins],
+  );
+
+  const season = currentSeason();
+  const tree =
+    season === "spring"
+      ? "street/cherry"
+      : season === "winter"
+        ? "street/bare-tree"
+        : "street/ginkgo";
+  const signName = t("gomi.sign");
+  const boxName = t("yubin.box");
+
+  return (
+    <>
+      <Lights preset="night" />
+      <color attach="background" args={["#4a5585"]} />
+      {/* 入口の あかりと 門の 街灯（あたたかい 色） */}
+      <pointLight position={LAMP_POS} intensity={5} distance={7} color="#ffe2a8" />
+      <pointLight
+        position={[-4.0, 2.4, FRONT_Z + 1.4]}
+        intensity={3.2}
+        distance={5}
+        color="#fff1cf"
+      />
+      <mesh position={LAMP_POS} raycast={() => null}>
+        <cylinderGeometry args={[0.13, 0.13, 0.05, 16]} />
+        <meshBasicMaterial color="#fff3c4" />
+      </mesh>
+      <mesh geometry={ground} material={FLAT} raycast={() => null} />
+      <WalkSurface
+        size={[PLAZA.maxX - PLAZA.minX + 2, PLAZA.maxZ - PLAZA.minZ + 2]}
+        center={[0, (PLAZA.minZ + PLAZA.maxZ) / 2]}
+      />
+
+      {/* 建物（コーポさくら）と 入口 */}
+      <Suspense fallback={null}>
+        <Prop url="street/apartment" position={[0, 0, FRONT_Z - 2]} />
+      </Suspense>
+      <mesh geometry={entrance} material={FLAT} raycast={() => null} />
+      <Interactable
+        id="entrance"
+        approach={[ENTRANCE_X, FRONT_Z + 1.1]}
+        marker={[ENTRANCE_X, 2.1, FRONT_Z + 0.3]}
+        disabled={waiting !== "click:entrance"}
+      >
+        <mesh position={[ENTRANCE_X, 1.12, FRONT_Z + 0.05]}>
+          <boxGeometry args={[1.8, 2.2, 0.06]} />
+          <meshStandardMaterial
+            color="#ffe9b8"
+            emissive="#ffd98a"
+            emissiveIntensity={0.45}
+            transparent
+            opacity={0.55}
+          />
+        </mesh>
+      </Interactable>
+      <CanvasPanel
+        width={1.7}
+        height={0.34}
+        position={[ENTRANCE_X, 2.86, FRONT_Z + 1.12]}
+        fontText={signName}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#7a5a44";
+          ctx.fillRect(0, 0, w, h);
+          drawRuby(ctx, signName, w / 2, h * 0.82, {
+            size: h * 0.44,
+            color: WHITE,
+            align: "center",
+          });
+        }}
+      />
+
+      {/* 郵便受け（9部屋）。押せるのは 自分の 部屋を さがす 間だけ（ちがう 部屋も 押せる） */}
+      <mesh geometry={post} material={FLAT} raycast={() => null} />
+      {ROOMS.map((r) => (
+        <PostDoor
+          key={r}
+          room={r}
+          open={r === MY_ROOM && st.posuto === "open"}
+          clickable={postsOn}
+        />
+      ))}
+      {st.posuto === "open" && <mesh geometry={flyers} material={FLAT} raycast={() => null} />}
+      <WhySpot
+        why="kakitome-box"
+        position={[BOX_X, 0.9, FRONT_Z + 0.6]}
+        size={[0.9, 1.6, 0.3]}
+        markerUp={0.15}
+      />
+
+      {/* 宅配ボックス */}
+      <mesh geometry={takuhai} material={FLAT} raycast={() => null} />
+      <CanvasPanel
+        width={0.8}
+        height={0.18}
+        position={[BOX_X, BOX_H - 0.14, FRONT_Z + 0.59]}
+        fontText={boxName}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#3c4a5a";
+          ctx.fillRect(0, 0, w, h);
+          drawRuby(ctx, boxName, w / 2, h * 0.84, {
+            size: h * 0.46,
+            color: WHITE,
+            align: "center",
+          });
+        }}
+      />
+
+      {/* 不在票（郵便受けの 中 → 手に 取ると 目の 前に うかぶ） */}
+      <Slip st={st} clickable={waiting === "click:slip"} />
+      {st.slip === "float" && <SlipSpots />}
+      {st.phone && <Phone />}
+      {st.phone && (
+        <WhySpot
+          why="jikantai"
+          position={[PHONE_POS[0], PHONE_POS[1], PHONE_POS[2] + 0.02]}
+          size={[0.26, 0.5, 0.06]}
+        />
+      )}
+
+      {/* ごみ置き場（今日は 夜。かごだけ） */}
+      <mesh geometry={okiba} material={FLAT} raycast={() => null} />
+      {bins.map((b) => (
+        <mesh
+          key={b.id}
+          geometry={b.geo}
+          material={FLAT}
+          position={[b.x, 0, BIN_Z]}
+          raycast={() => null}
+        />
+      ))}
+      <mesh
+        position={[(OKIBA.x0 + OKIBA.x1) / 2, ROOF_Y - 0.14, OKIBA.z1 + 0.3]}
+        raycast={() => null}
+      >
+        <boxGeometry args={[1.6, 0.24, 0.02]} />
+        <meshStandardMaterial color="#3f7656" />
+      </mesh>
+
+      {/* 門 */}
+      <mesh geometry={gate} material={FLAT} raycast={() => null} />
+
+      {/* まわり: 自転車置き場・植え込み・街灯・自動販売機・向かいの 店と 郵便ポスト・配達の バイク */}
+      <Suspense fallback={null}>
+        <Prop url="street/bike-rack" position={[-6.5, 0, FRONT_Z + 0.6]} />
+        <Prop url="street/bicycle" position={[-6.9, 0.31, FRONT_Z + 0.75]} rotationY={0.1} />
+        <Prop url="street/planter" position={[-0.9, 0, ROAD_Z - 0.85]} />
+        <Prop url="street/planter" position={[1.4, 0, ROAD_Z - 0.85]} />
+        <Prop url="street/shrub" position={[4.0, 0, ROAD_Z - 0.85]} />
+        <Prop url="street/vending" position={[-6.9, 0.18, 5.7]} rotationY={Math.PI / 2} />
+        <Prop url="street/lamp" position={[GATE_X - 1.4, 0, ROAD_Z + 0.4]} />
+        <Prop url="street/pole" position={[7.6, 0, ROAD_Z + 0.4]} />
+        <Prop url={tree} position={[-3, 0, ROAD_Z + 6.4]} />
+        <Prop url={tree} position={[4, 0, ROAD_Z + 6.4]} />
+        <Prop url="street/post-box" position={[2.6, 0, ROAD_Z + 5.6]} rotationY={Math.PI} />
+        <Prop url="street/moped" position={[5.6, 0, ROAD_Z + 1.6]} rotationY={-Math.PI / 2} />
+        <Prop url="street/shop2" position={[-6, 0, ROAD_Z + 10]} rotationY={Math.PI} />
+        <Prop url="street/shop3" position={[1, 0, ROAD_Z + 10]} rotationY={Math.PI} />
+        <Prop url="street/shop2" position={[8, 0, ROAD_Z + 10]} rotationY={Math.PI} />
+      </Suspense>
+      <Ready />
+    </>
+  );
+}
+
+/** 郵便受けの ふた 1つ（部屋の 番号の 札つき）。開く と 前に たおれる。 */
+function PostDoor({ room, open, clickable }: { room: RoomNo; open: boolean; clickable: boolean }) {
+  const geo = useMemo(() => doorGeometry(), []);
+  useEffect(() => () => geo.dispose(), [geo]);
+  const ref = useRef<THREE.Group>(null);
+  useFrame(() => {
+    const g = ref.current;
+    if (!g) return;
+    g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, open ? 1.45 : 0, 0.15);
+  });
+  const [x, y, z] = doorPos(room);
+  return (
+    <Interactable
+      id={`posuto-${room}`}
+      approach={room === MY_ROOM ? [POST_STAND[0], POST_STAND[2]] : undefined}
+      marker={[x, y + DOOR_H / 2 + 0.08, z + 0.05]}
+      disabled={!clickable}
+    >
+      <group position={[x, y - DOOR_H / 2, z]}>
+        <group ref={ref}>
+          <mesh geometry={geo} material={FLAT} />
+          <CanvasPanel
+            width={0.12}
+            height={0.05}
+            ppm={1400}
+            position={[0, DOOR_H * 0.6, 0.02]}
+            draw={(ctx, w, h) => {
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = "#2d3a44";
+              ctx.font = `800 ${h * 0.78}px ${FONT_FAMILY}`;
+              ctx.textAlign = "center";
+              ctx.fillText(room, w / 2, h * 0.8);
+            }}
+          />
+        </group>
+        <mesh position={[0, DOOR_H / 2, 0.02]}>
+          <boxGeometry args={[DOOR_W, DOOR_H, 0.06]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </group>
+    </Interactable>
+  );
+}
+
+/** 不在票の 中身の 行（見出しと 中身）。 */
+const SLIP_ROWS: { label: UiKey; value: UiKey; hot?: boolean }[] = [
+  { label: "yubin.slip.from", value: "yubin.slip.fromValue" },
+  { label: "yubin.slip.kind", value: "yubin.slip.kindValue" },
+  { label: "yubin.slip.came", value: "yubin.slip.cameValue" },
+  { label: "yubin.slip.kigen", value: "yubin.slip.kigenValue", hot: true },
+];
+/** 行の 位置（紙の 高さの 割合。字の 下の はし）。 */
+const ROW_Y0 = 0.3;
+const ROW_DY = 0.075;
+
+/** 不在票（作り物の 見た目。本物と 同じ 項目を 並べる。実在の 会社の しるしは 描かない）。 */
+function Slip({ st, clickable }: { st: YubinState; clickable: boolean }) {
+  const name = useGame((s) => s.profile.name) || t("yubin.slip.youName");
+  const ref = useRef<THREE.Group>(null);
+  const door = doorPos(MY_ROOM);
+  // 郵便受けの 中（ふたの 入れ口から 少し 見える）。小さく たおして 入れて おく
+  const inside: V3 = [door[0], door[1] - 0.02, door[2] - 0.08];
+  const float = st.slip === "float";
+  const first = useRef(true);
+  useFrame(({ clock }) => {
+    const g = ref.current;
+    if (!g) return;
+    const to = float ? SLIP_POS : inside;
+    if (first.current) {
+      g.position.set(...to);
+      g.scale.setScalar(float ? 1 : 0.3);
+      first.current = false;
+    }
+    g.position.lerp(new THREE.Vector3(...to), 0.1);
+    if (float) g.position.y += Math.sin(clock.elapsedTime * 1.6) * 0.002;
+    g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, float ? 1 : 0.3, 0.1));
+    g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, float ? 0 : -0.5, 0.1);
+  });
+  const rows = SLIP_ROWS.map((r) => [t(r.label), t(r.value)] as const);
+  const texts = {
+    title: t("yubin.slip.title"),
+    to: t("yubin.slip.to"),
+    sama: t("yubin.slip.sama"),
+    addr: t("yubin.slip.addr"),
+    no: t("yubin.slip.no"),
+    number: t("yubin.slip.number"),
+    how: t("yubin.slip.how"),
+    tel: t("yubin.slip.tel"),
+    telNo: t("yubin.slip.telNo"),
+    net: t("yubin.slip.net"),
+    back: t("yubin.slip.back"),
+  };
+  const all = Object.values(texts).join("") + rows.flat().join("") + name;
+  return (
+    <>
+      <group ref={ref} position={inside} scale={0.3} visible={st.posuto === "open" || float}>
+        <mesh position={[0, 0, -0.006]} raycast={() => null}>
+          <boxGeometry args={[SLIP_W + 0.01, SLIP_H + 0.01, 0.008]} />
+          <meshStandardMaterial color="#e3f1e8" />
+        </mesh>
+        <CanvasPanel
+          width={SLIP_W}
+          height={SLIP_H}
+          ppm={1150}
+          emissive={float}
+          deps={[name]}
+          fontText={all}
+          draw={(ctx, w, h) => drawSlip(ctx, w, h, texts, rows, name)}
+        />
+      </group>
+      {!float && st.posuto === "open" && (
+        <Interactable
+          id="slip"
+          marker={[door[0], door[1] + 0.12, door[2] + 0.1]}
+          disabled={!clickable}
+        >
+          <mesh position={[door[0], door[1] - 0.05, door[2] - 0.02]}>
+            <boxGeometry args={[0.3, 0.3, 0.2]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        </Interactable>
+      )}
+    </>
+  );
+}
+
+function drawSlip(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  x: Record<string, string>,
+  rows: readonly (readonly [string, string])[],
+  name: string,
+) {
+  // 紙（うすい 緑）と ふち
+  ctx.fillStyle = "#f2fbf5";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = GREEN;
+  ctx.lineWidth = w * 0.012;
+  ctx.strokeRect(w * 0.015, h * 0.01, w * 0.97, h * 0.98);
+  // 見出しの 帯（こい 緑に 白い 字）
+  ctx.fillStyle = GREEN;
+  ctx.fillRect(w * 0.015, h * 0.01, w * 0.97, h * 0.1);
+  drawRuby(ctx, x.title!, w / 2, h * 0.09, {
+    size: h * 0.05,
+    color: WHITE,
+    rubyColor: WHITE,
+    align: "center",
+  });
+  // お届け先（自分の 名前と 部屋）
+  const L = w * 0.06;
+  const R = w * 0.94;
+  drawRuby(ctx, x.to!, L, h * 0.165, { size: h * 0.026, color: "#4d7a62" });
+  const nm = `${name} ${x.sama}`;
+  const base = h * 0.042;
+  const wide = measureRuby(ctx, nm, { size: base, color: INK });
+  drawRuby(ctx, nm, L, h * 0.215, {
+    size: wide > w * 0.86 ? (base * w * 0.86) / wide : base,
+    color: INK,
+  });
+  drawRuby(ctx, x.addr!, R, h * 0.165, { size: h * 0.026, color: "#4d7a62", align: "right" });
+  ctx.fillStyle = "#b9dcc7";
+  ctx.fillRect(L, h * 0.232, R - L, h * 0.003);
+  // 行（差出人・種類・来た 日・保管期限）
+  rows.forEach(([label, value], i) => {
+    const y = h * (ROW_Y0 + i * ROW_DY);
+    if (i === 3) {
+      ctx.fillStyle = "#fde3df";
+      ctx.fillRect(L - w * 0.02, y - h * 0.052, R - L + w * 0.04, h * 0.068);
+    }
+    drawRuby(ctx, label, L, y, { size: h * 0.028, color: "#4d7a62" });
+    drawRuby(ctx, value, R, y, {
+      size: h * 0.038,
+      color: i === 3 ? "#b03a2e" : INK,
+      align: "right",
+    });
+  });
+  // お問い合わせ番号（白い 箱に 大きく）
+  const by = h * 0.585;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(L - w * 0.02, by, R - L + w * 0.04, h * 0.13);
+  ctx.strokeStyle = GREEN;
+  ctx.lineWidth = w * 0.006;
+  ctx.strokeRect(L - w * 0.02, by, R - L + w * 0.04, h * 0.13);
+  drawRuby(ctx, x.no!, L, by + h * 0.042, { size: h * 0.026, color: "#4d7a62" });
+  ctx.fillStyle = INK;
+  ctx.font = `800 ${h * 0.055}px ui-monospace, Menlo, Consolas, monospace`;
+  ctx.textAlign = "center";
+  ctx.fillText(x.number!, w / 2, by + h * 0.112);
+  // 再配達の たのみ方（帯は こい 緑に 白）
+  const hy = h * 0.73;
+  ctx.fillStyle = GREEN;
+  ctx.fillRect(w * 0.015, hy, w * 0.97, h * 0.055);
+  drawRuby(ctx, x.how!, w / 2, hy + h * 0.045, {
+    size: h * 0.032,
+    color: WHITE,
+    rubyColor: WHITE,
+    align: "center",
+  });
+  drawRuby(ctx, x.tel!, L, h * 0.84, { size: h * 0.026, color: "#4d7a62" });
+  ctx.fillStyle = INK;
+  ctx.font = `800 ${h * 0.036}px ${FONT_FAMILY}`;
+  ctx.textAlign = "left";
+  ctx.fillText(x.telNo!, L, h * 0.885);
+  drawRuby(ctx, x.net!, L, h * 0.935, { size: h * 0.026, color: "#4d7a62" });
+  drawQr(ctx, R - h * 0.15, h * 0.795, h * 0.15);
+  // 期限の 注意（小さく）
+  drawRuby(ctx, x.back!, w / 2, h * 0.978, { size: h * 0.02, color: "#b03a2e", align: "center" });
+}
+
+/** QR コードの 形（作り物。読んでも 何も 出ない）。 */
+function drawQr(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
+  const n = 21;
+  const c = s / n;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x - c, y - c, s + 2 * c, s + 2 * c);
+  ctx.fillStyle = "#1f2a24";
+  for (let i = 0; i < n; i += 1)
+    for (let j = 0; j < n; j += 1)
+      if (((i * 7 + j * 13 + i * j) * 37) % 11 < 5) ctx.fillRect(x + i * c, y + j * c, c, c);
+  for (const [fx, fy] of [
+    [0, 0],
+    [n - 7, 0],
+    [0, n - 7],
+  ] as const) {
+    ctx.fillStyle = "#1f2a24";
+    ctx.fillRect(x + fx * c, y + fy * c, 7 * c, 7 * c);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(x + (fx + 1) * c, y + (fy + 1) * c, 5 * c, 5 * c);
+    ctx.fillStyle = "#1f2a24";
+    ctx.fillRect(x + (fx + 2) * c, y + (fy + 2) * c, 3 * c, 3 * c);
+  }
+}
+
+/** 不在票の ことばの 印（うかんで いる 間だけ）。 */
+function SlipSpots() {
+  const top = SLIP_POS[1] + SLIP_H / 2;
+  const z = SLIP_POS[2] + 0.02;
+  const at = (frac: number): number => top - frac * SLIP_H;
+  const right = SLIP_POS[0] + SLIP_W / 2;
+  return (
+    <>
+      <WordSpot
+        word="fuzaihyo"
+        position={[SLIP_POS[0], at(0.065), z]}
+        size={[0.4, 0.07]}
+        marker={[right + 0.06, at(0.06), z]}
+      />
+      <WordSpot
+        word="kakitome"
+        position={[SLIP_POS[0] + 0.15, at(ROW_Y0 + ROW_DY - 0.015), z]}
+        size={[0.3, 0.05]}
+        marker={[right + 0.06, at(ROW_Y0 + ROW_DY - 0.02), z]}
+      />
+      <WordSpot
+        word="kigen"
+        position={[SLIP_POS[0] - 0.18, at(ROW_Y0 + 3 * ROW_DY - 0.015), z]}
+        size={[0.22, 0.05]}
+        marker={[SLIP_POS[0] - SLIP_W / 2 - 0.06, at(ROW_Y0 + 3 * ROW_DY - 0.02), z]}
+      />
+      <WordSpot
+        word="saihaitatsu"
+        position={[SLIP_POS[0], at(0.757), z]}
+        size={[0.34, 0.045]}
+        marker={[SLIP_POS[0] - SLIP_W / 2 - 0.06, at(0.757), z]}
+      />
+    </>
+  );
+}
+
+/** スマホの 画面（再配達の 受付 完了。こい 地に 白い 字）。 */
+function Phone() {
+  const head = t("yubin.phone.done");
+  const when = t("yubin.phone.when");
+  const date = t("yubin.date.0");
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (ref.current)
+      ref.current.position.y = PHONE_POS[1] + Math.sin(clock.elapsedTime * 2) * 0.008;
+  });
+  return (
+    <group ref={ref} position={PHONE_POS}>
+      <mesh position={[0, 0, -0.012]} raycast={() => null}>
+        <boxGeometry args={[0.27, 0.52, 0.02]} />
+        <meshStandardMaterial color="#e9eef5" />
+      </mesh>
+      <CanvasPanel
+        width={0.24}
+        height={0.48}
+        ppm={1400}
+        emissive
+        fontText={head + when + date}
+        draw={(ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, "#2f7d5b");
+          g.addColorStop(1, "#36507a");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "rgba(255,255,255,0.95)";
+          ctx.beginPath();
+          ctx.arc(w / 2, h * 0.22, w * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = GREEN;
+          ctx.lineWidth = w * 0.04;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.42, h * 0.22);
+          ctx.lineTo(w * 0.48, h * 0.26);
+          ctx.lineTo(w * 0.59, h * 0.17);
+          ctx.stroke();
+          drawRuby(ctx, head, w / 2, h * 0.42, {
+            size: h * 0.06,
+            color: WHITE,
+            rubyColor: WHITE,
+            align: "center",
+          });
+          drawRuby(ctx, date, w / 2, h * 0.6, {
+            size: h * 0.055,
+            color: WHITE,
+            rubyColor: WHITE,
+            align: "center",
+          });
+          drawRuby(ctx, when, w / 2, h * 0.72, {
+            size: h * 0.06,
+            color: WHITE,
+            rubyColor: WHITE,
+            align: "center",
+          });
+        }}
+      />
+    </group>
+  );
+}
