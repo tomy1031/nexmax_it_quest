@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
+import { stopSpeak } from "@/lib/speak";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
+import { SpeakButton } from "@/ui/SpeakButton";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -19,6 +21,13 @@ export function StoryScreen() {
   const [page, setPage] = useState(0);
   const p = PAGES[page] ?? PAGES[0]!;
   const last = page === PAGES.length - 1;
+  const text = t(p.key);
+
+  useEffect(() => {
+    stopSpeak();
+  }, [page]);
+  useEffect(() => () => stopSpeak(), []);
+
   return (
     <main
       className="bg-pastel-page relative grid h-full place-items-center overflow-hidden p-4"
@@ -46,7 +55,7 @@ export function StoryScreen() {
 
         {/* 左: 公式の ネクマックス */}
         <div className="relative flex shrink-0 flex-col items-center">
-          <span className="mb-2 rounded-full bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-4 py-0.5 text-xs font-extrabold text-white shadow-xs">
+          <span className="mb-2 rounded-full bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-4 pt-1 pb-0.5 text-xs leading-snug font-extrabold text-white shadow-xs">
             <RubyText text={t("story.title")} />
           </span>
           <img
@@ -56,12 +65,12 @@ export function StoryScreen() {
           />
         </div>
 
-        {/* 右: メッセージ・ステップ・次へボタン */}
+        {/* 右: メッセージ・ステップ・聞く＆次へボタン */}
         <div className="flex min-w-0 flex-1 flex-col items-center gap-5 text-center sm:items-start sm:text-left">
           <p className="text-ink text-2xl leading-[2.15] font-extrabold sm:text-[1.65rem]">
-            <RubyText text={t(p.key)} />
+            <RubyText text={text} />
           </p>
-          <div className="flex w-full flex-wrap items-center justify-between gap-4 pt-1">
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 pt-1">
             <div className="flex items-center gap-2">
               {PAGES.map((_, i) => (
                 <span
@@ -76,13 +85,16 @@ export function StoryScreen() {
                 />
               ))}
             </div>
-            <button
-              type="button"
-              className="btn btn-primary min-w-44 rounded-full px-7 text-lg"
-              onClick={() => (last ? navigate("/") : setPage(page + 1))}
-            >
-              <RubyText text={t(last ? "story.close" : "story.next")} />
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <SpeakButton text={text} who="nexmax" testid="story-speak" />
+              <button
+                type="button"
+                className="btn btn-primary min-w-40 rounded-full px-7 text-lg"
+                onClick={() => (last ? navigate("/") : setPage(page + 1))}
+              >
+                <RubyText text={t(last ? "story.close" : "story.next")} />
+              </button>
+            </div>
           </div>
         </div>
       </div>

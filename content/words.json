@@ -8,7 +8,13 @@
       "img": "nyushashiki.webp",
       "easy": "新しい 人が 会社に 入る ときの 会です。",
       "en": "company entrance ceremony",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "入社式の 会場は 7階です。エレベーターで どうぞ。",
+        "where": "入社初日"
+      },
+      "example": "4月1日に 会社の 入社式が あります。"
     },
     {
       "id": "nyusha",
@@ -17,7 +23,13 @@
       "img": "nyusha.webp",
       "easy": "会社に 入って、働きはじめる ことです。",
       "en": "joining a company",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "入社式の 会場は 7階です。エレベーターで どうぞ。",
+        "where": "入社初日"
+      },
+      "example": "春に 日本の IT会社へ 入社しました。"
     },
     {
       "id": "teikiken",
@@ -26,7 +38,13 @@
       "img": "teikiken.webp",
       "easy": "同じ 駅の 間を、何回も 乗れる カードです。",
       "en": "commuter pass",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "天王寺から 阿波座まで、3か月の 定期券だ。",
+        "where": "入社初日"
+      },
+      "example": "ICOCAの 定期券を 駅で 買いました。"
     },
     {
       "id": "kaisatsu",
@@ -35,7 +53,13 @@
       "img": "kaisatsu.webp",
       "easy": "駅の 入口です。カードを タッチして 入ります。",
       "en": "ticket gate",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "「遅延証明書」です。改札の 横を 見ましょう。",
+        "where": "雨の 朝"
+      },
+      "example": "改札に カードを タッチして 通ります。"
     },
     {
       "id": "kenbaiki",
@@ -44,7 +68,13 @@
       "img": "kenbaiki.webp",
       "easy": "きっぷや 定期券を 買う ところです。",
       "en": "ticket machine",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "定期券は、ピンクの 券売機で 買えます。",
+        "where": "入社初日"
+      },
+      "example": "券売機で きっぷと 定期券を 買えます。"
     },
     {
       "id": "homen",
@@ -53,7 +83,13 @@
       "img": "homen.webp",
       "easy": "電車が 行く ほうです。",
       "en": "direction (bound for ...)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "2番線の なんば・梅田 方面です。",
+        "where": "雨の 朝"
+      },
+      "example": "本町 方面の 電車に 乗ります。"
     },
     {
       "id": "norikae",
@@ -62,7 +98,14 @@
       "img": "norikae.webp",
       "easy": "電車を 降りて、べつの 電車に 乗る ことです。",
       "en": "transfer (change trains)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 16,
+      "used": {
+        "text": "朝、乗りかえた 駅を 思い出しましょう。",
+        "where": "終電"
+      },
+      "example": "本町駅で 中央線に 乗りかえます。"
     },
     {
       "id": "bansen",
@@ -71,7 +114,13 @@
       "img": "bansen.webp",
       "easy": "ホームの 番号です。",
       "en": "track / platform number",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "2番線の なんば・梅田 方面です。",
+        "where": "雨の 朝"
+      },
+      "example": "1番線の ホームで 電車を 待ちます。"
     },
     {
       "id": "oshibotan",
@@ -80,7 +129,13 @@
       "img": "oshibotan.webp",
       "easy": "手で 押す ボタンです。",
       "en": "push button",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "「おしてください」…… 押しボタンだ！",
+        "where": "入社初日"
+      },
+      "example": "信号の 押しボタンを 押して 待ちます。"
     },
     {
       "id": "aoshingo",
@@ -89,7 +144,13 @@
       "img": "aoshingo.webp",
       "easy": "「進んで いい」の 信号です。",
       "en": "green light",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "色は 緑だ。でも「青信号」と 言う。",
+        "where": "入社初日"
+      },
+      "example": "青信号に なってから 道を わたります。"
     },
     {
       "id": "akashingo",
@@ -98,7 +159,13 @@
       "img": "akashingo.webp",
       "easy": "「止まって ください」の 信号です。",
       "en": "red light",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "赤信号でも、緑の 矢印の 方向へは 車が 進めます。",
+        "where": "豆知識"
+      },
+      "example": "赤信号の ときは 止まって 待ちます。"
     },
     {
       "id": "shingo",
@@ -107,7 +174,14 @@
       "img": "shingo.webp",
       "easy": "道に ある、赤と 青の ライトです。",
       "en": "traffic light",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 23,
+      "used": {
+        "text": "今日は 信号が 青です。そのまま 行きましょう。",
+        "where": "雨の 朝"
+      },
+      "example": "次の 信号を 左に 曲がります。"
     },
     {
       "id": "odanhodo",
@@ -116,7 +190,13 @@
       "img": "odanhodo.webp",
       "easy": "人が 道を わたる ところです。",
       "en": "pedestrian crossing",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "横断歩道を わたろう",
+        "where": "入社初日"
+      },
+      "example": "横断歩道を わたって 駅へ 行きます。"
     },
     {
       "id": "yajirushi",
@@ -125,7 +205,13 @@
       "img": "yajirushi.webp",
       "easy": "行く ほうを 教える マークです。",
       "en": "arrow",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "赤に なった。でも、緑の 矢印が 出た！",
+        "where": "入社初日"
+      },
+      "example": "青い 矢印の 方向に 進みます。"
     },
     {
       "id": "tenmetsu",
@@ -134,7 +220,13 @@
       "img": "tenmetsu.webp",
       "easy": "ライトが ついたり、消えたり する ことです。",
       "en": "blinking / flashing",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "あっ、点滅して いる！",
+        "where": "入社初日"
+      },
+      "example": "青信号が 点滅したら、渡りません。"
     },
     {
       "id": "rosenzu",
@@ -143,7 +235,13 @@
       "img": "rosenzu.webp",
       "easy": "電車の 線と 駅の 地図です。",
       "en": "route map",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "まず、路線図で 行き方を 調べましょう。",
+        "where": "入社初日"
+      },
+      "example": "駅の 路線図で 乗りかえを 確認します。"
     },
     {
       "id": "kanban",
@@ -152,7 +250,13 @@
       "img": "kanban.webp",
       "easy": "駅や 店の 名前を 書いた ものです。",
       "en": "sign / signboard",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "御堂筋線の マークを、上の 看板で 探しましょう。",
+        "where": "入社初日"
+      },
+      "example": "出口の 看板を 見ながら 歩きます。"
     },
     {
       "id": "denkokeijiban",
@@ -161,7 +265,13 @@
       "img": "denkokeijiban.webp",
       "easy": "次の 電車の 時間が 出る ところです。",
       "en": "electronic departure board",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "電光掲示板の 下に、字が 出て いる。",
+        "where": "雨の 朝"
+      },
+      "example": "電光掲示板で 次の 電車を 見ます。"
     },
     {
       "id": "chikatetsu",
@@ -170,7 +280,14 @@
       "img": "chikatetsu.webp",
       "easy": "地面の 下を 走る 電車です。",
       "en": "subway",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 5,
+      "used": {
+        "text": "今日は 地下鉄に 乗ります。",
+        "where": "入社初日"
+      },
+      "example": "毎朝 地下鉄で 会社へ 通います。"
     },
     {
       "id": "kukan",
@@ -179,7 +296,13 @@
       "img": "kukan.webp",
       "easy": "乗る 駅から 降りる 駅までです。",
       "en": "section (between two stations)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "定期券の 区間の 中では、どの 駅でも 乗り降りできます。",
+        "where": "豆知識"
+      },
+      "example": "天王寺から 阿波座までの 区間です。"
     },
     {
       "id": "charge",
@@ -188,7 +311,13 @@
       "img": "charge.webp",
       "easy": "カードに お金を 入れる ことです。",
       "en": "top up (add money to the card)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "では、チャージを しましょう。",
+        "where": "入社初日"
+      },
+      "example": "ICOCAに 3,000円 チャージしました。"
     },
     {
       "id": "touch",
@@ -197,7 +326,13 @@
       "img": "touch.webp",
       "easy": "カードを かるく つける ことです。",
       "en": "tap (the card)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "改札では、ICOCAを 光って いる 所に タッチします。",
+        "where": "豆知識"
+      },
+      "example": "改札に カードを タッチします。"
     },
     {
       "id": "ikikata",
@@ -206,7 +341,13 @@
       "img": "ikikata.webp",
       "easy": "どうやって 行くか、です。",
       "en": "how to get there",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "家の 駅と 行き方を、メモに 書きました。",
+        "where": "入社初日"
+      },
+      "example": "会社までの 行き方を メモしました。"
     },
     {
       "id": "tsukin",
@@ -215,7 +356,13 @@
       "img": "tsukin.webp",
       "easy": "家から 会社へ 行く ことです。",
       "en": "commuting to work",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "日本の 会社は、通勤の 交通費を 出す ことが 多いです。",
+        "where": "豆知識"
+      },
+      "example": "毎朝 電車で 30分 通勤します。"
     },
     {
       "id": "rushhour",
@@ -224,7 +371,13 @@
       "img": "rushhour.webp",
       "easy": "朝と 夕方の、電車に 人が 多い 時間です。",
       "en": "rush hour",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "すごい 人……。朝の ラッシュアワーだ。",
+        "where": "入社初日"
+      },
+      "example": "朝の 8時は ラッシュアワーで こみます。"
     },
     {
       "id": "mannermode",
@@ -233,7 +386,13 @@
       "img": "mannermode.webp",
       "easy": "スマホの 音が 出ない モードです。",
       "en": "silent mode",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "マナーモードに します。降りてから 電話します。",
+        "where": "豆知識"
+      },
+      "example": "電車の 中では スマホを マナーモードに します。"
     },
     {
       "id": "shumatsu",
@@ -242,7 +401,14 @@
       "img": "shumatsu.webp",
       "easy": "土曜日と 日曜日です。",
       "en": "weekend",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 29,
+      "used": {
+        "text": "週末は どこに 行こうかな。楽しみ！",
+        "where": "入社初日"
+      },
+      "example": "週末に 友だちと 大阪を 歩きます。"
     },
     {
       "id": "basho",
@@ -251,7 +417,14 @@
       "img": "basho.webp",
       "easy": "「ところ」と 同じです。",
       "en": "place",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 29,
+      "used": {
+        "text": "座って 食べる 場所を 選びましょう。",
+        "where": "コンビニ"
+      },
+      "example": "会議室の 場所を 先輩に 聞きました。"
     },
     {
       "id": "hoko",
@@ -260,7 +433,13 @@
       "img": "hoko.webp",
       "easy": "行く ほう・向いて いる ほうです。",
       "en": "direction",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "矢印の 方向だけ、車は 進んで いい。",
+        "where": "入社初日"
+      },
+      "example": "出口の 方向を 看板で 確認します。"
     },
     {
       "id": "hantai",
@@ -269,7 +448,14 @@
       "img": "hantai.webp",
       "easy": "ぎゃくの ほうです。",
       "en": "opposite",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 39,
+      "used": {
+        "text": "朝と 反対の 道です。自分で 考えましょう。",
+        "where": "終電"
+      },
+      "example": "反対の 電車に 乗って しまいました。"
     },
     {
       "id": "hikaru",
@@ -279,7 +465,13 @@
       "img": "hikaru.webp",
       "easy": "ライトが ついて、明るく なる ことです。",
       "en": "to light up / shine",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "「おまちください」が 光った。",
+        "where": "入社初日"
+      },
+      "example": "ボタンが 赤く 光ったら 待ちます。"
     },
     {
       "id": "kawaru",
@@ -289,7 +481,14 @@
       "img": "kawaru.webp",
       "easy": "ちがう ものに なる ことです。",
       "en": "to change (by itself)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 23,
+      "used": {
+        "text": "住所が 変わると、カードの 裏に 新しい 住所が 書かれます。",
+        "where": "豆知識"
+      },
+      "example": "信号が 赤から 青に 変わりました。"
     },
     {
       "id": "kaeru",
@@ -299,7 +498,14 @@
       "img": "kaeru.webp",
       "easy": "ちがう ものに する ことです。",
       "en": "to change (something)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 26,
+      "used": {
+        "text": "変えた ものと、変わらなかった ものを 書きましょう。",
+        "where": "テスター業務"
+      },
+      "example": "設定画面で 文字の 大きさを 変えます。"
     },
     {
       "id": "erabu",
@@ -309,7 +515,14 @@
       "img": "erabu.webp",
       "easy": "いくつかの 中から、1つに 決める ことです。",
       "en": "to choose",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 27,
+      "used": {
+        "text": "ざんねんですね。ほかの 料理を 選びましょう。",
+        "where": "ランチ（上級）"
+      },
+      "example": "メニューから 好きな 料理を 選びます。"
     },
     {
       "id": "kimaru",
@@ -319,7 +532,14 @@
       "img": "kimaru.webp",
       "easy": "「これに する」と なる ことです。",
       "en": "to be decided",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 31,
+      "used": {
+        "text": "ソクさんの はじめての 仕事が 決まりました。",
+        "where": "テスター業務"
+      },
+      "example": "来週の 会議の 時間が 決まりました。"
     },
     {
       "id": "mitsukeru",
@@ -329,7 +549,14 @@
       "img": "mitsukeru.webp",
       "easy": "さがして、「あった！」と なる ことです。",
       "en": "to find",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 27,
+      "used": {
+        "text": "テストする 画面を 使って、バグを 見つけます。",
+        "where": "テスター業務"
+      },
+      "example": "画面の 中で バグを 見つけました。"
     },
     {
       "id": "sagasu",
@@ -339,7 +566,14 @@
       "img": "sagasu.webp",
       "easy": "どこに あるか、見て 回る ことです。",
       "en": "to look for",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 26,
+      "used": {
+        "text": "御堂筋線の マークを、上の 看板で 探しましょう。",
+        "where": "入社初日"
+      },
+      "example": "地図で 会社の 近くの 駅を 探します。"
     },
     {
       "id": "seikai",
@@ -348,7 +582,13 @@
       "img": "seikai.webp",
       "easy": "正しい 答えです。",
       "en": "correct answer",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "不正解。看板に「天王寺・あびこ 方面」と あります。",
+        "where": "終電"
+      },
+      "example": "よく 考えて、正解を 選びました。"
     },
     {
       "id": "fuseikai",
@@ -357,7 +597,13 @@
       "img": "fuseikai.webp",
       "easy": "正しくない 答えです。",
       "en": "wrong answer",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "不正解。看板に「天王寺・あびこ 方面」と あります。",
+        "where": "終電"
+      },
+      "example": "不正解でも、もう一度 挑戦できます。"
     },
     {
       "id": "renraku",
@@ -366,7 +612,14 @@
       "img": "renraku.webp",
       "easy": "電話や チャットで 知らせる ことです。",
       "en": "contact / let someone know",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 26,
+      "used": {
+        "text": "おくれる ときは、先に 連絡。よく できました！",
+        "where": "雨の 朝"
+      },
+      "example": "おくれる ときは、すぐ 会社に 連絡します。"
     },
     {
       "id": "sodan",
@@ -375,7 +628,14 @@
       "img": "sodan.webp",
       "easy": "こまった とき、人に 聞いて 話す ことです。",
       "en": "ask for advice / consult",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 37,
+      "used": {
+        "text": "3つ目は、相談です。",
+        "where": "リスニング"
+      },
+      "example": "困った ことは 先輩に 相談します。"
     },
     {
       "id": "hokokusho",
@@ -384,7 +644,13 @@
       "img": "hokokusho.webp",
       "easy": "報告を 書いた ものです。",
       "en": "written report",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "見つけたら、パソコンで「バグ報告書」に まとめて ください。",
+        "where": "NMChat"
+      },
+      "example": "見つけた バグを 報告書に まとめます。"
     },
     {
       "id": "hokoku",
@@ -393,7 +659,13 @@
       "img": "hokoku.webp",
       "easy": "した ことや 見た ことを、会社の 人に 話す ことです。",
       "en": "report",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ミーティングの 結果を、チームに 報告しましょう。",
+        "where": "チーム配属"
+      },
+      "example": "仕事が 終わったら 先輩に 報告します。"
     },
     {
       "id": "kakunin",
@@ -402,7 +674,13 @@
       "img": "kakunin.webp",
       "easy": "正しいか、もう一度 見る ことです。",
       "en": "check / confirm",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "バグを 直しました。確認して ください。",
+        "where": "テスター業務"
+      },
+      "example": "メールを 送る 前に 宛名を 確認します。"
     },
     {
       "id": "junbi",
@@ -411,7 +689,14 @@
       "img": "junbi.webp",
       "easy": "する 前に、いる ものを そろえる ことです。",
       "en": "preparation",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 30,
+      "used": {
+        "text": "自分の 席で 開発の 準備を しよう",
+        "where": "チャットで 質問"
+      },
+      "example": "会議の 前に 資料を 準備します。"
     },
     {
       "id": "uketsuke",
@@ -420,7 +705,14 @@
       "img": "uketsuke.webp",
       "easy": "ビルに 入って、はじめに 話す ところです。",
       "en": "reception desk",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 19,
+      "used": {
+        "text": "まず、受付で 名前を 言いましょう。",
+        "where": "入社初日"
+      },
+      "example": "ビルの 1階の 受付で 名前を 言います。"
     },
     {
       "id": "kaijo",
@@ -429,7 +721,13 @@
       "img": "kaijo.webp",
       "easy": "式や イベントを する ところです。",
       "en": "venue (place for an event)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "入社式の 会場は 7階です。エレベーターで どうぞ。",
+        "where": "入社初日"
+      },
+      "example": "入社式の 会場は 7階に あります。"
     },
     {
       "id": "seki",
@@ -438,7 +736,14 @@
       "img": "seki.webp",
       "easy": "すわる ところです。",
       "en": "seat",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 38,
+      "used": {
+        "text": "新しい 人は、入口に 近い 席に 座ります。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "会議室の 前の 席に 座りました。"
     },
     {
       "id": "honjitsu",
@@ -447,7 +752,13 @@
       "img": "honjitsu.webp",
       "easy": "「今日」の ていねいな 言い方です。",
       "en": "today (formal)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "山本社長、本日は お時間を いただき、ありがとうございます。",
+        "where": "リスニング"
+      },
+      "example": "本日は お時間を いただき ありがとうございます。"
     },
     {
       "id": "moshimasu",
@@ -456,7 +767,14 @@
       "img": "moshimasu.webp",
       "easy": "名前を 言う ときの、ていねいな「言います」です。",
       "en": "my name is ... (humble 'to say')",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 50,
+      "used": {
+        "text": "わたくし、本日 入社する ソクと 申します。よろしく お願いいたします。",
+        "where": "会話"
+      },
+      "example": "ネクストメイクの ソクと 申します。"
     },
     {
       "id": "yoroshii",
@@ -465,7 +783,14 @@
       "img": "yoroshii.webp",
       "easy": "「いい」の ていねいな 言い方です。",
       "en": "all right / OK (polite)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 49,
+      "used": {
+        "text": "「〜 よろしいですか」の 形で 聞きましょう。",
+        "where": "チャットで 質問"
+      },
+      "example": "今 お時間 よろしいでしょうか。"
     },
     {
       "id": "aisatsu",
@@ -474,7 +799,14 @@
       "img": "aisatsu.webp",
       "easy": "「おはようございます」などを 言う ことです。",
       "en": "greeting",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 34,
+      "used": {
+        "text": "あいさつを すると、みんなと 話しやすく なります。",
+        "where": "リスニング"
+      },
+      "example": "朝 会社に 着いたら 元気に あいさつします。"
     },
     {
       "id": "ojigi",
@@ -483,7 +815,13 @@
       "img": "ojigi.webp",
       "easy": "頭を 下げて する あいさつです。",
       "en": "bow",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "あいさつの あとは、おじぎを しましょう。",
+        "where": "入社初日"
+      },
+      "example": "あいさつを しながら ていねいに おじぎします。"
     },
     {
       "id": "orei",
@@ -492,7 +830,14 @@
       "img": "orei.webp",
       "easy": "「ありがとうございます」と 言う ことです。",
       "en": "thanks (expressing gratitude)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 41,
+      "used": {
+        "text": "明日の 朝、もう一度 お礼を 言いましょう。",
+        "where": "終電"
+      },
+      "example": "手伝って くれた 先輩に お礼を 言います。"
     },
     {
       "id": "jikoshokai",
@@ -501,7 +846,13 @@
       "img": "jikoshokai.webp",
       "easy": "自分の 名前や 好きな ことを 話す ことです。",
       "en": "self-introduction",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "名前や 自己紹介を 変えて、「保存する」を 押した あとの 表示を 確認して ください。",
+        "where": "テスター業務"
+      },
+      "example": "チームのみんなに 日本語で 自己紹介しました。"
     },
     {
       "id": "hanashikakeru",
@@ -511,7 +862,13 @@
       "img": "hanashikakeru.webp",
       "easy": "自分から 人に 話しはじめる ことです。",
       "en": "to start talking to someone",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "レジの 店員さんに 話しかけよう",
+        "where": "コンビニ"
+      },
+      "example": "先輩が あいて いる ときに 話しかけます。"
     },
     {
       "id": "tsutaeru",
@@ -521,7 +878,14 @@
       "img": "tsutaeru.webp",
       "easy": "話したり 書いたり して、知らせる ことです。",
       "en": "to tell / convey",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 42,
+      "used": {
+        "text": "かしこまりました。ヘンディに 伝えます。",
+        "where": "会社の 電話"
+      },
+      "example": "電話の 伝言を 正しく 伝えます。"
     },
     {
       "id": "oshirase",
@@ -530,7 +894,14 @@
       "img": "oshirase.webp",
       "easy": "みんなに 知らせる ことを 書いた ものです。",
       "en": "notice / announcement",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 39,
+      "used": {
+        "text": "マイナンバーは、あとで 紙で お知らせします。",
+        "where": "区役所"
+      },
+      "example": "チャットで 大事な お知らせを 読みました。"
     },
     {
       "id": "daiji",
@@ -539,7 +910,14 @@
       "img": "daiji.webp",
       "easy": "とても 大切な ことです。",
       "en": "important",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 17,
+      "used": {
+        "text": "わかりました。では、大事な ことから 聞きます。",
+        "where": "リスニング"
+      },
+      "example": "仕事では 報連相が とても 大事です。"
     },
     {
       "id": "anshin",
@@ -548,7 +926,14 @@
       "img": "anshin.webp",
       "easy": "しんぱいが ない ことです。",
       "en": "feeling safe / no worry",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 39,
+      "used": {
+        "text": "連絡 できましたね！ これで 安心です。",
+        "where": "雨の 朝"
+      },
+      "example": "メモを 見て、場所が 分かって 安心しました。"
     },
     {
       "id": "senpai",
@@ -557,7 +942,14 @@
       "img": "senpai.webp",
       "easy": "自分より 先に 会社に 入った 人です。",
       "en": "senior colleague",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 28,
+      "used": {
+        "text": "わからない ことは、すぐ 先輩に 聞いて ください。",
+        "where": "リスニング"
+      },
+      "example": "分からない ことは 先輩に 質問します。"
     },
     {
       "id": "kongo",
@@ -566,7 +958,13 @@
       "img": "kongo.webp",
       "easy": "これから 先の ことです。",
       "en": "from now on",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "今後の ことは、冨永先生から お話が あります。",
+        "where": "入社初日"
+      },
+      "example": "今後の 仕事の 予定を 確認します。"
     },
     {
       "id": "timing",
@@ -575,7 +973,13 @@
       "img": "timing.webp",
       "easy": "それを するのに いい 時です。",
       "en": "timing",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "バグを 見つけて 報告書に まとめ、よい タイミングで 声で 報告できました。",
+        "where": "画面の 案内"
+      },
+      "example": "先輩に 話しかける タイミングを 見ます。"
     },
     {
       "id": "denwachu",
@@ -584,7 +988,13 @@
       "img": "denwachu.webp",
       "easy": "今、電話で 話して いる ことです。",
       "en": "on the phone",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "電話中や、だれかと 話して いる ときは、終わるまで 待ちます。",
+        "where": "豆知識"
+      },
+      "example": "先輩は 今 電話中なので、少し 待ちます。"
     },
     {
       "id": "isogashii",
@@ -594,7 +1004,14 @@
       "img": "isogashii.webp",
       "easy": "する ことが 多くて、時間が ない ことです。",
       "en": "busy",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N5",
+      "minna": 8,
+      "used": {
+        "text": "山本社長は、とても いそがしい 人です。",
+        "where": "チーム配属"
+      },
+      "example": "今日は 仕事が 多くて いそがしいです。"
     },
     {
       "id": "hontowa",
@@ -603,7 +1020,13 @@
       "img": "hontowa.webp",
       "easy": "「正しいのは こちらです」と 言う ときに 使います。",
       "en": "actually / it should be ...",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "本当は 何が 開く はずかを 書きましょう。",
+        "where": "本番で エラー"
+      },
+      "example": "本当は 合計が 1,000円に なる はずです。"
     },
     {
       "id": "okyakusama",
@@ -612,7 +1035,14 @@
       "img": "okyakusama.webp",
       "easy": "仕事を たのむ 人や、店で 買う 人です。",
       "en": "client / customer",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 49,
+      "used": {
+        "text": "お客さまは Aobaです。抹茶の カフェの 会社です。",
+        "where": "チーム配属"
+      },
+      "example": "お客さまには ていねいな 言葉で 話します。"
     },
     {
       "id": "saiyo-page",
@@ -621,7 +1051,13 @@
       "img": "saiyo-page.webp",
       "easy": "「いっしょに 働きませんか」と 書いた ページです。",
       "en": "recruitment page",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "採用ページを 作る ために、質問しましょう。",
+        "where": "チーム配属"
+      },
+      "example": "新しい お店の 採用ページを 作ります。"
     },
     {
       "id": "obo",
@@ -630,7 +1066,13 @@
       "img": "obo.webp",
       "easy": "「その 仕事を したいです」と 会社に 送る ことです。",
       "en": "to apply (for a job)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "Webフォームから 応募して ほしいです。",
+        "where": "リスニング"
+      },
+      "example": "採用ページから 仕事に 応募できます。"
     },
     {
       "id": "boshu",
@@ -639,7 +1081,13 @@
       "img": "boshu.webp",
       "easy": "働く 人を さがして、「来て ください」と 知らせる ことです。",
       "en": "looking for people to hire",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "わかりました。何人 募集しますか。",
+        "where": "リスニング"
+      },
+      "example": "新しい スタッフを 3人 募集します。"
     },
     {
       "id": "joken",
@@ -648,7 +1096,13 @@
       "img": "joken.webp",
       "easy": "「これが できる 人」などの きまりです。",
       "en": "requirements / conditions",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "お金・日にち・条件は、聞かないと 出て きません。",
+        "where": "豆知識"
+      },
+      "example": "応募の 条件を メモに 書きました。"
     },
     {
       "id": "yosan",
@@ -657,7 +1111,9 @@
       "img": "yosan.webp",
       "easy": "その 仕事に 使える お金です。",
       "en": "budget",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "プロジェクトの 予算は 500,000円です。"
     },
     {
       "id": "noki",
@@ -666,7 +1122,13 @@
       "img": "noki.webp",
       "easy": "作った ものを お客さまに わたす 日付です。",
       "en": "delivery deadline",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "チームは 納期の すぐ 前に 知って、とても 困りました。早く 言えば、ほかの 人が 助けて くれます。これが「報連相」です。",
+        "where": "豆知識"
+      },
+      "example": "納期の 前に テストを 終わらせます。"
     },
     {
       "id": "mitsumori",
@@ -675,7 +1137,13 @@
       "img": "mitsumori.webp",
       "easy": "仕事に 何時間 かかるかを、始める 前に 考える ことです。",
       "en": "estimate (how long a task will take)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "見積もりを 答えましょう。時間を 選んで、理由を 1文で 書きます。",
+        "where": "チケット"
+      },
+      "example": "仕事の 時間の 見積もりを 出します。"
     },
     {
       "id": "hourensou",
@@ -684,7 +1152,13 @@
       "img": "hourensou.webp",
       "easy": "報告・連絡・相談です。早く 伝える ことが 大事です。",
       "en": "ho-ren-so: report, inform, consult (tell your team early)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "これが「報連相」の「連絡」です。",
+        "where": "雨の 朝"
+      },
+      "example": "日本の 会社では 報連相が 大切です。"
     },
     {
       "id": "kenmei",
@@ -693,7 +1167,13 @@
       "img": "kenmei.webp",
       "easy": "メールの 題です。何の メールかを 短く 書きます。",
       "en": "email subject",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "件名 → 宛名 → 名乗り → 本文 → 結び → 署名 の 順に 書きます。",
+        "where": "豆知識"
+      },
+      "example": "メールの 件名は 短く 分かりやすく 書きます。"
     },
     {
       "id": "honban",
@@ -702,7 +1182,13 @@
       "img": "honban.webp",
       "easy": "お客さまが 本当に 使って いる サイトです。",
       "en": "production (the live site)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "お客さまが 使う サイトを「本番」と 言います。",
+        "where": "本番で エラー"
+      },
+      "example": "本番の サイトで エラーが 起きました。"
     },
     {
       "id": "shogai",
@@ -711,7 +1197,13 @@
       "img": "shogai.webp",
       "easy": "本番で 起きた エラーです。",
       "en": "incident (an error on the live system)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "正解です。障害の ときは、まず チームに 報告します。",
+        "where": "本番で エラー"
+      },
+      "example": "本番の 障害を チームで すぐ 直します。"
     },
     {
       "id": "saigen",
@@ -720,7 +1212,13 @@
       "img": "saigen.webp",
       "easy": "同じ 手順で、もう一度 起こす ことです。",
       "en": "reproduce (make the error happen again)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "再現 できたら、イシューに 書きます。",
+        "where": "本番で エラー"
+      },
+      "example": "同じ 手順で バグを 再現しました。"
     },
     {
       "id": "juyodo",
@@ -729,7 +1227,13 @@
       "img": "juyodo.webp",
       "easy": "どれくらい 大事かです。高い ものから 直します。",
       "en": "priority (how important)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "イシューには、重要度も 付けます。",
+        "where": "本番で エラー"
+      },
+      "example": "この バグの 重要度は 高いです。"
     },
     {
       "id": "owabi",
@@ -738,7 +1242,13 @@
       "img": "owabi.webp",
       "easy": "「すみません」と、ていねいに あやまる ことです。",
       "en": "apology",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "おわびと、直した ことの 報告です。",
+        "where": "本番で エラー"
+      },
+      "example": "お客さまに おわびの メールを 送ります。"
     },
     {
       "id": "meiwaku",
@@ -747,7 +1257,13 @@
       "img": "meiwaku.webp",
       "easy": "ほかの 人を 困らせる ことです。",
       "en": "trouble (to others)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "はじめに、ていねいに あやまりましょう（ご迷惑を 〜、申し訳 〜。）。",
+        "where": "ビジネスメール"
+      },
+      "example": "ご迷惑を おかけして、すみません。"
     },
     {
       "id": "haba",
@@ -756,7 +1272,13 @@
       "img": "haba.webp",
       "easy": "よこの 長さです。スマホの 画面は 幅が せまいです。",
       "en": "width",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "スマホの 幅だけ ですね。すぐ 直します。",
+        "where": "本番で エラー"
+      },
+      "example": "スマホの 画面の 幅に 合わせます。"
     },
     {
       "id": "atena",
@@ -765,7 +1287,13 @@
       "img": "atena.webp",
       "easy": "メールの はじめに 書く、相手の 会社と 名前です。",
       "en": "addressee (the name at the top of an email or letter)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "件名 → 宛名 → 名乗り → 本文 → 結び → 署名 の 順に 書きます。",
+        "where": "豆知識"
+      },
+      "example": "メールの 宛名に 会社の 名前を 書きます。"
     },
     {
       "id": "shomei",
@@ -774,7 +1302,13 @@
       "img": "shomei.webp",
       "easy": "メールの 最後に 書く、自分の 会社と 名前です。",
       "en": "email signature",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "件名 → 宛名 → 名乗り → 本文 → 結び → 署名 の 順に 書きます。",
+        "where": "豆知識"
+      },
+      "example": "メールの 最後に 自分の 署名を 入れます。"
     },
     {
       "id": "sama",
@@ -784,7 +1318,14 @@
       "img": "sama.webp",
       "easy": "「さん」より ていねいな 言い方です。お客さまに 使います。",
       "en": "-sama: a very polite way to say Mr./Ms. (used for clients)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 49,
+      "used": {
+        "text": "会社の 名前 〇〇様",
+        "where": "ビジネスメール"
+      },
+      "example": "お客さまの 名前の うしろに 様を 付けます。"
     },
     {
       "id": "itashimasu",
@@ -794,7 +1335,14 @@
       "img": "itashimasu.webp",
       "easy": "「します」の、もっと ていねいな 言い方です。",
       "en": "itashimasu: a humble, very polite form of 'shimasu' (do)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 50,
+      "used": {
+        "text": "わたくし、本日 入社する ソクと 申します。よろしく お願いいたします。",
+        "where": "会話"
+      },
+      "example": "これからも よろしく お願いいたします。"
     },
     {
       "id": "haizoku",
@@ -803,7 +1351,9 @@
       "img": "haizoku.webp",
       "easy": "会社で、入る チームが 決まる ことです。",
       "en": "assignment to a team",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "来週から 新しい チームに 配属されます。"
     },
     {
       "id": "jutakukaihatsu",
@@ -812,7 +1362,13 @@
       "img": "jutakukaihatsu.webp",
       "easy": "お客さまが たのんだ ものを 作る 仕事です。",
       "en": "contract development",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "「受託開発チーム」です。",
+        "where": "チーム配属"
+      },
+      "example": "ネクストメイクは 受託開発の 会社です。"
     },
     {
       "id": "project",
@@ -821,7 +1377,13 @@
       "img": "project.webp",
       "easy": "チームで する、1つの 大きい 仕事です。",
       "en": "project",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "次は、新しい プロジェクトに 入りましょう。",
+        "where": "テスター業務"
+      },
+      "example": "チームで Webの プロジェクトを 進めます。"
     },
     {
       "id": "meeting",
@@ -830,7 +1392,13 @@
       "img": "meeting.webp",
       "easy": "集まって 話す ことです。「会議」と 同じです。",
       "en": "meeting",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "ミーティングの 結果を、チームに 報告しましょう。",
+        "where": "チーム配属"
+      },
+      "example": "14時から 30分 ミーティングが あります。"
     },
     {
       "id": "kaigishitsu",
@@ -839,7 +1407,14 @@
       "img": "kaigishitsu.webp",
       "easy": "会議を する 部屋です。",
       "en": "meeting room",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N5",
+      "minna": 3,
+      "used": {
+        "text": "場所は 会議室Aです。チームで あつまりましょう。",
+        "where": "NMChat"
+      },
+      "example": "会議室Aで 山本社長と 話します。"
     },
     {
       "id": "kaigi",
@@ -848,7 +1423,14 @@
       "img": "kaigi.webp",
       "easy": "人が 集まって、仕事の 話を する ことです。",
       "en": "meeting",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 21,
+      "used": {
+        "text": "あいにく ヘンディは 会議中で ございます。",
+        "where": "会社の 電話"
+      },
+      "example": "会議は 2時30分まで つづきます。"
     },
     {
       "id": "seiri",
@@ -857,7 +1439,13 @@
       "img": "seiri.webp",
       "easy": "ばらばらの ものを、わかりやすく ならべる ことです。",
       "en": "organize / sort out",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "次は、聞いた ことを 整理して、ページの 形を 考えます。",
+        "where": "チーム配属"
+      },
+      "example": "聞いた ことを メモに 整理します。"
     },
     {
       "id": "shacho",
@@ -866,7 +1454,14 @@
       "img": "shacho.webp",
       "easy": "会社で いちばん 上の 人です。",
       "en": "company president",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 49,
+      "used": {
+        "text": "書いて いない ことを、山本社長に 聞きましょう。",
+        "where": "チーム配属"
+      },
+      "example": "山本社長に プロジェクトの 質問を します。"
     },
     {
       "id": "tencho",
@@ -875,7 +1470,13 @@
       "img": "tencho.webp",
       "easy": "店で いちばん 上の 人です。",
       "en": "shop manager",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "もう 一人は、店長です。",
+        "where": "リスニング"
+      },
+      "example": "新しい お店の 店長を 募集します。"
     },
     {
       "id": "honsha",
@@ -884,7 +1485,13 @@
       "img": "honsha.webp",
       "easy": "会社の メインの オフィスです。",
       "en": "head office",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "書いて いない ことを、山本社長に 聞きましょう。",
+        "where": "チーム配属"
+      },
+      "example": "会社の 本社は 大阪の 阿波座に あります。"
     },
     {
       "id": "kabushikigaisha",
@@ -893,7 +1500,13 @@
       "img": "kabushikigaisha.webp",
       "easy": "会社の 名前に つく 言葉です。",
       "en": "Co., Ltd. / Inc.",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "お客さま：Aoba株式会社（抹茶の カフェの 会社）",
+        "where": "NMChat"
+      },
+      "example": "株式会社 Aobaの サイトを 作ります。"
     },
     {
       "id": "sado",
@@ -902,7 +1515,13 @@
       "img": "sado.webp",
       "easy": "お茶を いれて 出す、日本の 昔からの やり方です。",
       "en": "tea ceremony",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "一人は、茶道の 先生です。",
+        "where": "リスニング"
+      },
+      "example": "日本の 茶道を 体験して みたいです。"
     },
     {
       "id": "matcha",
@@ -911,7 +1530,13 @@
       "img": "matcha.webp",
       "easy": "みどり色の、こなの お茶です。",
       "en": "matcha (powdered green tea)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "お客さまは Aobaです。抹茶の カフェの 会社です。",
+        "where": "チーム配属"
+      },
+      "example": "カフェで 温かい 抹茶を 飲みました。"
     },
     {
       "id": "shohin",
@@ -920,7 +1545,13 @@
       "img": "shohin.webp",
       "easy": "店で 売る ものです。",
       "en": "product / item for sale",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "セルフレジでは、自分で 商品の バーコードを 読んで、お金を はらいます。",
+        "where": "豆知識"
+      },
+      "example": "お店の 新しい 商品を 画面に 出します。"
     },
     {
       "id": "yoyaku",
@@ -929,7 +1560,14 @@
       "img": "yoyaku.webp",
       "easy": "行く 日付と 時間を、先に 決める ことです。",
       "en": "reservation / booking",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 30,
+      "used": {
+        "text": "昨日、Aobaの 予約の ページが 公開されました。",
+        "where": "本番で エラー"
+      },
+      "example": "レストランの 席を 電話で 予約しました。"
     },
     {
       "id": "chumon",
@@ -938,7 +1576,14 @@
       "img": "chumon.webp",
       "easy": "「これを ください」と たのむ ことです。",
       "en": "order",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 44,
+      "used": {
+        "text": "字だけの メニューで、注文できましたね。",
+        "where": "ランチ（上級）"
+      },
+      "example": "タブレットで 好きな 料理を 注文します。"
     },
     {
       "id": "gokei",
@@ -947,7 +1592,13 @@
       "img": "gokei.webp",
       "easy": "ぜんぶ 足した 数です。",
       "en": "total",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "伝票の 合計を、もう一度 見ましょう。",
+        "where": "飲み会（上級）"
+      },
+      "example": "買った ものの 合計を 計算します。"
     },
     {
       "id": "kingaku",
@@ -956,7 +1607,9 @@
       "img": "kingaku.webp",
       "easy": "お金の 数です。「いくら」の ことです。",
       "en": "amount of money",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "レシートの 金額を もう一度 確認します。"
     },
     {
       "id": "mokuteki",
@@ -965,7 +1618,9 @@
       "img": "mokuteki.webp",
       "easy": "「何の ために するか」です。",
       "en": "purpose / goal",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "会議の 目的を はじめに 共有します。"
     },
     {
       "id": "kyomi",
@@ -974,7 +1629,10 @@
       "img": "kyomi.webp",
       "easy": "「おもしろそう」「知りたい」と 思う 気持ちです。",
       "en": "interest",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 28,
+      "example": "日本の ITの 仕事に 興味が あります。"
     },
     {
       "id": "shikaku",
@@ -983,7 +1641,9 @@
       "img": "shikaku.webp",
       "easy": "テストに 合格して もらう、「できます」の しるしです。",
       "en": "qualification / certificate",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "ITの 資格を 取る ために 勉強します。"
     },
     {
       "id": "kyuryo",
@@ -992,7 +1652,13 @@
       "img": "kyuryo.webp",
       "easy": "働いて、会社から もらう お金です。",
       "en": "salary / pay",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "会社は、この 口座に 給料を 振り込みます。",
+        "where": "銀行"
+      },
+      "example": "毎月の 給料は 銀行の 口座に 入ります。"
     },
     {
       "id": "rirekisho",
@@ -1001,7 +1667,9 @@
       "img": "rirekisho.webp",
       "easy": "自分の 学校や 仕事を 書いた 紙です。",
       "en": "resume / CV",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "応募する ときに 履歴書を 出します。"
     },
     {
       "id": "mensetsu",
@@ -1010,7 +1678,9 @@
       "img": "mensetsu.webp",
       "easy": "会社の 人と 会って、質問に 答える テストです。",
       "en": "job interview",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "来週 会社で 面接が あります。"
     },
     {
       "id": "egao",
@@ -1019,7 +1689,9 @@
       "img": "egao.webp",
       "easy": "にこにこ 笑った 顔です。",
       "en": "smile",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "笑顔で 元気に あいさつしましょう。"
     },
     {
       "id": "naiyo",
@@ -1028,7 +1700,9 @@
       "img": "naiyo.webp",
       "easy": "中に 書いて ある ことです。",
       "en": "content",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "チケットの 内容を よく 読んで 始めます。"
     },
     {
       "id": "komoku",
@@ -1037,7 +1711,13 @@
       "img": "komoku.webp",
       "easy": "リストの 1つ 1つです。",
       "en": "item (in a list / form)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "「ぜんぶ 入れてから 送信します」と 書いて あります。空の 項目が ある ときも ためしましょう。",
+        "where": "テスター業務"
+      },
+      "example": "申込書の 項目を 1つずつ 書きます。"
     },
     {
       "id": "task",
@@ -1046,7 +1726,13 @@
       "img": "task.webp",
       "easy": "やる ことの 1つ 1つです。",
       "en": "task",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "タスクの チェックを 入れたり、外したり して、上の 数字を 確認して ください。",
+        "where": "テスター業務"
+      },
+      "example": "今日の タスクを チケットで 確認します。"
     },
     {
       "id": "gamen",
@@ -1055,7 +1741,13 @@
       "img": "gamen.webp",
       "easy": "パソコンや スマホの、見る ところです。",
       "en": "screen",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "テストする 画面を 使って、バグを 見つけます。",
+        "where": "テスター業務"
+      },
+      "example": "テストする 画面を パソコンで 開きます。"
     },
     {
       "id": "hyoji",
@@ -1064,7 +1756,13 @@
       "img": "hyoji.webp",
       "easy": "画面に 出る ことです。",
       "en": "display / shown on screen",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "＿＿は 表示されないで、＿＿して しまいました",
+        "where": "テスター業務"
+      },
+      "example": "ボタンを押すと 合計が 表示されます。"
     },
     {
       "id": "bug",
@@ -1073,7 +1771,13 @@
       "img": "bug.webp",
       "easy": "プログラムの まちがいです。動きが おかしく なります。",
       "en": "bug",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "テストする 画面を 使って、バグを 見つけます。",
+        "where": "テスター業務"
+      },
+      "example": "注文の 画面で バグを 見つけました。"
     },
     {
       "id": "tester",
@@ -1082,7 +1786,13 @@
       "img": "tester.webp",
       "easy": "画面を 使って、バグを さがす 人です。",
       "en": "tester",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "テスターの 仕事が 終わりました。",
+        "where": "チーム配属"
+      },
+      "example": "テスターとして 画面の 動きを 確認します。"
     },
     {
       "id": "test",
@@ -1091,7 +1801,14 @@
       "img": "test.webp",
       "easy": "正しく 動くか、ためす ことです。",
       "en": "test",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N5",
+      "minna": 13,
+      "used": {
+        "text": "だから、前の テストでは 見つかりませんでした。",
+        "where": "本番で エラー"
+      },
+      "example": "新しい 画面を 1つずつ テストします。"
     },
     {
       "id": "sosa",
@@ -1100,7 +1817,9 @@
       "img": "sosa.webp",
       "easy": "ボタンを 押したり、文字を 入れたり する ことです。",
       "en": "operation (using the screen)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "example": "正しい 手順で 画面を 操作します。"
     },
     {
       "id": "ugoki",
@@ -1109,7 +1828,13 @@
       "img": "ugoki.webp",
       "easy": "どう 動くか、です。",
       "en": "behavior / how it works",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "動きました！ Aobaの 画面です。",
+        "where": "チャットで 質問"
+      },
+      "example": "ボタンを 押した ときの 動きを 見ます。"
     },
     {
       "id": "kensaku",
@@ -1118,7 +1843,13 @@
       "img": "kensaku.webp",
       "easy": "言葉を 入れて、さがす ことです。",
       "en": "search",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "「＿＿」と 入れて（＿＿を 選んで）、「検索」を 押しました",
+        "where": "テスター業務"
+      },
+      "example": "商品の 名前を 入れて 検索します。"
     },
     {
       "id": "soshin",
@@ -1127,7 +1858,13 @@
       "img": "soshin.webp",
       "easy": "メッセージや データを 送る ことです。",
       "en": "send / submit",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "＿＿が 空の ときは、送信できない はずです",
+        "where": "テスター業務"
+      },
+      "example": "内容を 確認してから メールを 送信します。"
     },
     {
       "id": "hozon",
@@ -1136,7 +1873,13 @@
       "img": "hozon.webp",
       "easy": "データを のこす ことです。",
       "en": "save",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "名前や 自己紹介を 変えて、「保存する」を 押した あとの 表示を 確認して ください。",
+        "where": "テスター業務"
+      },
+      "example": "直した ファイルを 忘れずに 保存します。"
     },
     {
       "id": "shuryobi",
@@ -1145,7 +1888,13 @@
       "img": "shuryobi.webp",
       "easy": "終わる 日付です。",
       "en": "end date",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "終了日が 開始日より 前でも 予約できて しまう。",
+        "where": "テスター業務"
+      },
+      "example": "定期券の 終了日を 確認しましょう。"
     },
     {
       "id": "kaishibi",
@@ -1154,7 +1903,13 @@
       "img": "kaishibi.webp",
       "easy": "始まる 日付です。",
       "en": "start date",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "終了日が 開始日より 前でも 予約できて しまう。",
+        "where": "テスター業務"
+      },
+      "example": "仕事の 開始日は 4月1日です。"
     },
     {
       "id": "henshu",
@@ -1163,7 +1918,13 @@
       "img": "henshu.webp",
       "easy": "書いた ものを 直す ことです。",
       "en": "edit",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "プロフィール編集画面",
+        "where": "テスター業務"
+      },
+      "example": "プロフィールの 名前を 編集します。"
     },
     {
       "id": "kanri",
@@ -1172,7 +1933,13 @@
       "img": "kanri.webp",
       "easy": "まちがいが ないように、見て おく ことです。",
       "en": "manage / management",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "タスク管理画面",
+        "where": "テスター業務"
+      },
+      "example": "チケットで チームの 仕事を 管理します。"
     },
     {
       "id": "login",
@@ -1181,7 +1948,13 @@
       "img": "login.webp",
       "easy": "名前と パスワードを 入れて、中に 入る ことです。",
       "en": "log in",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N4",
+      "used": {
+        "text": "「パスワードを 表示」や「ログイン」を 使って みて ください。",
+        "where": "テスター業務"
+      },
+      "example": "メールアドレスで アプリに ログインします。"
     },
     {
       "id": "password",
@@ -1190,7 +1963,13 @@
       "img": "password.webp",
       "easy": "自分だけが 知って いる、ひみつの 文字です。",
       "en": "password",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N4",
+      "used": {
+        "text": "「パスワードを 表示」や「ログイン」を 使って みて ください。",
+        "where": "テスター業務"
+      },
+      "example": "安全な パスワードを 自分で 決めます。"
     },
     {
       "id": "cart",
@@ -1199,7 +1978,13 @@
       "img": "cart.webp",
       "easy": "買う ものを 入れて おく ところです。",
       "en": "shopping cart",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N4",
+      "used": {
+        "text": "＿＿を カートに 入れて、＿＿を 押しました",
+        "where": "テスター業務"
+      },
+      "example": "欲しい 商品を カートに 入れます。"
     },
     {
       "id": "profile",
@@ -1208,7 +1993,13 @@
       "img": "profile.webp",
       "easy": "名前など、自分の ことを 書いた ページです。",
       "en": "profile",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N4",
+      "used": {
+        "text": "プロフィール編集画面",
+        "where": "テスター業務"
+      },
+      "example": "設定の 画面で プロフィールを 書きます。"
     },
     {
       "id": "category",
@@ -1217,7 +2008,13 @@
       "img": "category.webp",
       "easy": "同じ しゅるいの グループです。",
       "en": "category",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "ことばの 検索（rice など）と カテゴリーの 検索（Drink など）を、べつべつに ためしましょう。",
+        "where": "テスター業務"
+      },
+      "example": "ことばを カテゴリごとに 分けて 見ます。"
     },
     {
       "id": "form",
@@ -1226,7 +2023,13 @@
       "img": "form.webp",
       "easy": "名前などを 入れて 送る 画面です。",
       "en": "form",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "Webフォームから 応募して ほしいです。",
+        "where": "リスニング"
+      },
+      "example": "お問い合わせフォームに 名前を 入れます。"
     },
     {
       "id": "toiawase",
@@ -1235,7 +2038,13 @@
       "img": "toiawase.webp",
       "easy": "会社に 質問を 送る ことです。",
       "en": "inquiry / contact us",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "お問い合わせ画面の バグを 直しました。",
+        "where": "レビュー"
+      },
+      "example": "お客さまからの 問い合わせを 確認します。"
     },
     {
       "id": "suji",
@@ -1244,7 +2053,13 @@
       "img": "suji.webp",
       "easy": "1・2・3 などの 字です。",
       "en": "number / digit",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "この 機械に、4けたの 数字を 入れます。",
+        "where": "銀行"
+      },
+      "example": "通帳の 口座番号の 数字を 読みます。"
     },
     {
       "id": "teishoku",
@@ -1253,7 +2068,13 @@
       "img": "teishoku.webp",
       "easy": "ごはん・みそしる・おかずが 1つに なった 料理です。",
       "en": "set meal",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "からあげ定食の 写真を 指で さして ください。",
+        "where": "食品サンプルの 店"
+      },
+      "example": "お昼ご飯に からあげ定食を 頼みました。"
     },
     {
       "id": "tenin",
@@ -1262,7 +2083,14 @@
       "img": "tenin.webp",
       "easy": "店で 働く 人です。",
       "en": "shop staff / waiter",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 3,
+      "used": {
+        "text": "日本の 店では、店員さんを 自分で 呼びます。",
+        "where": "先輩と ランチ"
+      },
+      "example": "お店の 店員さんに おすすめを 聞きました。"
     },
     {
       "id": "osusume",
@@ -1271,7 +2099,13 @@
       "img": "osusume.webp",
       "easy": "「これが いいですよ」と 人に 言う 物です。",
       "en": "recommendation",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "わたしの おすすめは、からあげ定食です。",
+        "where": "先輩と ランチ"
+      },
+      "example": "今日の おすすめの ランチは 何ですか。"
     },
     {
       "id": "muryo",
@@ -1280,7 +2114,14 @@
       "img": "muryo.webp",
       "easy": "お金が 要りません。0円です。",
       "en": "free (no charge)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 35,
+      "used": {
+        "text": "日本の 食堂では、お水と おしぼりが 無料で 出ます。",
+        "where": "豆知識"
+      },
+      "example": "日本の 食堂では お水が 無料です。"
     },
     {
       "id": "itadakimasu",
@@ -1289,7 +2130,14 @@
       "img": "itadakimasu.webp",
       "easy": "食べる 前に 言う あいさつです。",
       "en": "said before eating",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 1,
+      "used": {
+        "text": "食べる 前に「いただきます」と 言います。",
+        "where": "先輩と ランチ"
+      },
+      "example": "食べる 前に「いただきます」と 言います。"
     },
     {
       "id": "gochisosama",
@@ -1298,7 +2146,14 @@
       "img": "gochisosama.webp",
       "easy": "食べた あとに 言う あいさつです。",
       "en": "said after eating (thank you for the meal)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 1,
+      "used": {
+        "text": "食べた あとは「ごちそうさまでした」と 言います。",
+        "where": "先輩と ランチ"
+      },
+      "example": "食べ終わったら「ごちそうさまでした」と 言います。"
     },
     {
       "id": "kaikei",
@@ -1307,7 +2162,13 @@
       "img": "kaikei.webp",
       "easy": "店で お金を はらう ことです。",
       "en": "paying the bill",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "会計は、出口の 近くの レジで します。",
+        "where": "先輩と ランチ"
+      },
+      "example": "食べ終わったら レジで 会計します。"
     },
     {
       "id": "shokuhin-sample",
@@ -1316,7 +2177,13 @@
       "img": "shokuhin-sample.webp",
       "easy": "店の 入口に ならぶ、料理の 見本です。",
       "en": "plastic food model",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "これは 食品サンプルです。本物では ありません。",
+        "where": "食品サンプルの 店"
+      },
+      "example": "店の 前の 食品サンプルを 見て 選びます。"
     },
     {
       "id": "honmono",
@@ -1325,7 +2192,13 @@
       "img": "honmono.webp",
       "easy": "見本では ない、本当の 物です。",
       "en": "the real thing",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "これは 食品サンプルです。本物では ありません。",
+        "where": "食品サンプルの 店"
+      },
+      "example": "本物の 料理と 同じ 見た目の サンプルです。"
     },
     {
       "id": "betsubetsu",
@@ -1334,7 +2207,13 @@
       "img": "betsubetsu.webp",
       "easy": "1人ずつ 分ける ことです。",
       "en": "separately",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "「別々」は、1人ずつ 払う ことです。",
+        "where": "食品サンプルの 店"
+      },
+      "example": "会計は みんな 別々で お願いします。"
     },
     {
       "id": "odoroku",
@@ -1344,7 +2223,14 @@
       "img": "odoroku.webp",
       "easy": "思って いなかった ことに、びっくり する ことです。",
       "en": "to be surprised",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 39,
+      "used": {
+        "text": "先に 飲むと、みんなが おどろきます。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "日本の 食品サンプルを 見て おどろきました。"
     },
     {
       "id": "kotowaru",
@@ -1353,7 +2239,13 @@
       "img": "kotowaru.webp",
       "easy": "さそいに「いいえ」と 言う ことです。",
       "en": "to decline (an invitation)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "断る ときの 言い方を、声で 言いましょう。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "行けない ときは ていねいに 断ります。"
     },
     {
       "id": "issho",
@@ -1362,7 +2254,14 @@
       "img": "issho.webp",
       "easy": "1つに まとめる ことです。",
       "en": "together",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 6,
+      "used": {
+        "text": "今日は 一緒に 会社まで 行きましょう。",
+        "where": "入社初日"
+      },
+      "example": "先輩と 一緒に ランチへ 行きます。"
     },
     {
       "id": "urikire",
@@ -1371,7 +2270,13 @@
       "img": "urikire.webp",
       "easy": "全部 売れて、もう 無い ことです。",
       "en": "sold out",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "「売り切れ」は、もう 無いと いう 意味です。",
+        "where": "ランチ（上級）"
+      },
+      "example": "人気の ランチは もう 売り切れでした。"
     },
     {
       "id": "higawari",
@@ -1380,7 +2285,13 @@
       "img": "higawari.webp",
       "easy": "毎日 かわる 料理です。",
       "en": "daily special",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "今日の 日替わりは、さばの みそ煮定食です。",
+        "where": "ランチ（上級）"
+      },
+      "example": "今日の 日替わりランチは カレーです。"
     },
     {
       "id": "shitashirabe",
@@ -1389,7 +2300,13 @@
       "img": "shitashirabe.webp",
       "easy": "会う 前に、相手の ことを 調べて おく ことです。",
       "en": "research in advance",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "下調べの 仕事が、イシューに 入って います。",
+        "where": "チーム配属"
+      },
+      "example": "会議の 前に 会社の サイトを 下調べします。"
     },
     {
       "id": "issue",
@@ -1398,7 +2315,13 @@
       "img": "issue.webp",
       "easy": "直す こと・作る ことを 1つずつ 書いた チケットです。",
       "en": "issue (ticket)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "下調べの 仕事が、イシューに 入って います。",
+        "where": "チーム配属"
+      },
+      "example": "見つけた バグを イシューに 書きます。"
     },
     {
       "id": "pull-request",
@@ -1407,7 +2330,13 @@
       "img": "pull-request.webp",
       "easy": "直した コードを 見て もらう お願いです。",
       "en": "pull request (PR)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "はじめての プルリクエストが マージされました！",
+        "where": "レビュー"
+      },
+      "example": "コードを 直したら プルリクエストを 出します。"
     },
     {
       "id": "review",
@@ -1416,7 +2345,13 @@
       "img": "review.webp",
       "easy": "ほかの 人の コードを 読んで、意見を 書く ことです。",
       "en": "code review",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "ヘンディさんから レビューが 来て います！",
+        "where": "レビュー"
+      },
+      "example": "先輩に コードの レビューを お願いします。"
     },
     {
       "id": "shiteki",
@@ -1425,7 +2360,13 @@
       "img": "shiteki.webp",
       "easy": "「ここを 直した ほうが いい」と 教える ことです。",
       "en": "pointing out (a problem)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "まず、1つ目の 指摘を 修正しましょう。",
+        "where": "レビュー"
+      },
+      "example": "レビューの 指摘を 読んで コードを 直します。"
     },
     {
       "id": "shusei",
@@ -1434,7 +2375,13 @@
       "img": "shusei.webp",
       "easy": "まちがいを 直す ことです。",
       "en": "fix / correction",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "まず、1つ目の 指摘を 修正しましょう。",
+        "where": "レビュー"
+      },
+      "example": "エラーの 原因を 見つけて 修正しました。"
     },
     {
       "id": "teisu",
@@ -1443,7 +2390,13 @@
       "img": "teisu.webp",
       "easy": "変わらない 数に、名前を 付けた ものです。",
       "en": "constant (in code)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "ここの 数字は、定数に した ほうが いいと 思います。",
+        "where": "レビュー"
+      },
+      "example": "変わらない 数字は 定数に まとめます。"
     },
     {
       "id": "riyu",
@@ -1452,7 +2405,14 @@
       "img": "riyu.webp",
       "easy": "「なぜ」の 答えです。",
       "en": "reason",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 26,
+      "used": {
+        "text": "理由と お礼を 言うと、やさしく なります。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "おくれた 理由を チャットで 伝えます。"
     },
     {
       "id": "comment",
@@ -1461,7 +2421,13 @@
       "img": "comment.webp",
       "easy": "イシューの 下に 書く、短い 文です。",
       "en": "comment",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "直したら、コメントに 返事を 書きます。",
+        "where": "レビュー"
+      },
+      "example": "プルリクエストに 返事の コメントを 書きます。"
     },
     {
       "id": "chorei",
@@ -1470,7 +2436,13 @@
       "img": "chorei.webp",
       "easy": "朝の 短い ミーティングです。今日 する ことを 話します。",
       "en": "morning meeting",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "朝礼では、昨日と 今日の 仕事を 話します。",
+        "where": "チーム配属"
+      },
+      "example": "毎朝 10時に チームで 朝礼を します。"
     },
     {
       "id": "nomikai",
@@ -1479,7 +2451,13 @@
       "img": "nomikai.webp",
       "easy": "会社の 人と、夜に 食べたり 飲んだり する 会です。",
       "en": "drinking party with coworkers",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "会社の 人と 行く 食事を「飲み会」と 言います。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "入社の 日の 夜に 飲み会が あります。"
     },
     {
       "id": "izakaya",
@@ -1488,7 +2466,13 @@
       "img": "izakaya.webp",
       "easy": "料理と 飲み物を 楽しむ、日本の 店です。",
       "en": "Japanese pub",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "居酒屋では、大きい 皿の 料理を みんなで 食べます。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "仕事が 終わってから 居酒屋へ 行きます。"
     },
     {
       "id": "kamiza",
@@ -1497,7 +2481,13 @@
       "img": "kamiza.webp",
       "easy": "入口から いちばん 遠い、上の 人の 席です。",
       "en": "seat of honor",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "入口から 遠い 席を「上座」と 言います。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "日本の 席では おくの 席が 上座です。"
     },
     {
       "id": "toriaezu",
@@ -1506,7 +2496,13 @@
       "img": "toriaezu.webp",
       "easy": "「まず」「始めに」の 意味です。",
       "en": "for now / to start with",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "とりあえず、生で。4つ お願いします。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "「とりあえず ウーロン茶を お願いします。」"
     },
     {
       "id": "kanpai",
@@ -1515,7 +2511,13 @@
       "img": "kanpai.webp",
       "easy": "飲む 前に、みんなで グラスを 上げて 言う 言葉です。",
       "en": "cheers / a toast",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "乾杯の あとで、飲みます。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "みんなの グラスが そろったら 乾杯します。"
     },
     {
       "id": "kizuku",
@@ -1525,7 +2527,13 @@
       "img": "kizuku.webp",
       "easy": "ほかの 人が 困って いる ことを、早く 見つける ことです。",
       "en": "to notice (and care for others)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ありがとう。ソクさんは、気が つきますね。",
+        "where": "飲み会（上級）"
+      },
+      "example": "空の グラスに 気が ついて 声を かけます。"
     },
     {
       "id": "torizara",
@@ -1534,7 +2542,13 @@
       "img": "torizara.webp",
       "easy": "大きい 皿の 料理を 入れる、自分の 小さい 皿です。",
       "en": "small plate for your share",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "サラダです。取り皿も どうぞ。",
+        "where": "飲み会（上級）"
+      },
+      "example": "大皿の 料理を 取り皿に 分けます。"
     },
     {
       "id": "toriwakeru",
@@ -1544,7 +2558,13 @@
       "img": "toriwakeru.webp",
       "easy": "大きい 皿の 料理を、みんなの 皿に 分ける ことです。",
       "en": "to serve out a shared dish into portions",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ソクさん、取り分けて くれますか。",
+        "where": "飲み会（上級）"
+      },
+      "example": "サラダを みんなの 皿に 取り分けます。"
     },
     {
       "id": "tablet",
@@ -1553,7 +2573,13 @@
       "img": "tablet.webp",
       "easy": "画面を 押して 使う、うすい 機械です。店で 注文に 使います。",
       "en": "tablet (used for ordering at the table)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "この 店は、タブレットで 注文します。",
+        "where": "飲み会（上級）"
+      },
+      "example": "席の タブレットで 飲み物を 注文します。"
     },
     {
       "id": "toribashi",
@@ -1562,7 +2588,13 @@
       "img": "toribashi.webp",
       "easy": "大きい 皿の 料理を 取る ための はしです。",
       "en": "serving chopsticks",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "取りばしで、サラダを 取ります。",
+        "where": "飲み会（上級）"
+      },
+      "example": "大皿の 料理は 取りばしで 取ります。"
     },
     {
       "id": "enryo",
@@ -1571,7 +2603,14 @@
       "img": "enryo.webp",
       "easy": "「どうぞ」と 人に ゆずって、自分は しない ことです。",
       "en": "holding back out of politeness",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 34,
+      "used": {
+        "text": "みんなが 遠慮して、最後の 1つが 皿に 残ります。",
+        "where": "豆知識"
+      },
+      "example": "「遠慮しないで、たくさん 食べて ください。」"
     },
     {
       "id": "warikan",
@@ -1580,7 +2619,13 @@
       "img": "warikan.webp",
       "easy": "みんなで 同じ お金を 払う ことです。",
       "en": "splitting the bill",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "みんなで 割り勘に しましょう。",
+        "where": "飲み会（上級）"
+      },
+      "example": "飲み会の 会計は みんなで 割り勘にします。"
     },
     {
       "id": "nijikai",
@@ -1589,7 +2634,13 @@
       "img": "nijikai.webp",
       "easy": "飲み会の あとで 行く、もう 1つの 会です。",
       "en": "after-party (second round)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "二次会は、行っても、行かなくても いいです。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "一次会の あとで 二次会に 行きます。"
     },
     {
       "id": "osakini",
@@ -1598,7 +2649,14 @@
       "img": "osakini.webp",
       "easy": "ほかの 人より 先に 帰る ときの あいさつです。",
       "en": "Excuse me for leaving before you",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 15,
+      "used": {
+        "text": "お先に 失礼します。",
+        "where": "夕方の 日報"
+      },
+      "example": "先に 帰る ときは「お先に 失礼します」と 言います。"
     },
     {
       "id": "bucho",
@@ -1607,7 +2665,14 @@
       "img": "bucho.webp",
       "easy": "会社で、上の 人です。チームの 上の 人です。",
       "en": "department manager",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 49,
+      "used": {
+        "text": "部長に 声を かけましょう。見本は ありません。",
+        "where": "飲み会（上級）"
+      },
+      "example": "部長の グラスに 声を かけてから 注ぎます。"
     },
     {
       "id": "oshaku",
@@ -1616,7 +2681,13 @@
       "img": "oshaku.webp",
       "easy": "ほかの 人の グラスに 飲み物を 入れる ことです。",
       "en": "pouring a drink for someone",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "注ぐ 前に「お注ぎします。」と 聞きます。もう 飲まない 人には 注ぎません。自分が お茶でも、お酌は できます。",
+        "where": "豆知識"
+      },
+      "example": "両手で びんを 持って お酌します。"
     },
     {
       "id": "tsugu",
@@ -1626,7 +2697,13 @@
       "img": "tsugu.webp",
       "easy": "グラスに 飲み物を 入れる ことです。",
       "en": "to pour",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ビールの びんは、両手で 持って 注ぎます。",
+        "where": "豆知識"
+      },
+      "example": "「お注ぎしましょうか」と 聞いてから 注ぎます。"
     },
     {
       "id": "ryote",
@@ -1635,7 +2712,13 @@
       "img": "ryote.webp",
       "easy": "右の 手と 左の 手、2つの 手です。",
       "en": "both hands",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ビールの びんは、両手で 持って 注ぎます。",
+        "where": "豆知識"
+      },
+      "example": "名刺は 両手で ていねいに 渡します。"
     },
     {
       "id": "last-order",
@@ -1644,7 +2727,13 @@
       "img": "last-order.webp",
       "easy": "店が 閉まる 前の、最後の 注文です。",
       "en": "last order",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "失礼します。そろそろ ラストオーダーです。",
+        "where": "飲み会（上級）"
+      },
+      "example": "ラストオーダーの 前に デザートを 頼みます。"
     },
     {
       "id": "heiten",
@@ -1653,7 +2742,13 @@
       "img": "heiten.webp",
       "easy": "店が 閉まる ことです。",
       "en": "closing (of a shop)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "この 店は、10時に 閉店です。",
+        "where": "飲み会（上級）"
+      },
+      "example": "この お店は 夜 11時に 閉店します。"
     },
     {
       "id": "denpyo",
@@ -1662,7 +2757,13 @@
       "img": "denpyo.webp",
       "easy": "食べた 物と 合計の お金が 書いて ある 紙です。",
       "en": "the bill (check)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "伝票の 合計を、もう一度 見ましょう。",
+        "where": "飲み会（上級）"
+      },
+      "example": "レジに 伝票を 持って 行って 払います。"
     },
     {
       "id": "kanji-host",
@@ -1671,7 +2772,13 @@
       "img": "kanji-host.webp",
       "easy": "飲み会の 店を 予約して、お金を 集める 人です。",
       "en": "organizer of a party",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "今日の 幹事は、わたしです。",
+        "where": "飲み会（上級）"
+      },
+      "example": "今日の 飲み会の 幹事は ヘンディさんです。"
     },
     {
       "id": "otsukaresama",
@@ -1681,7 +2788,14 @@
       "img": "otsukaresama.webp",
       "easy": "仕事や 会の 終わりに 言う あいさつです。",
       "en": "thank you for your hard work (said at the end)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 15,
+      "used": {
+        "text": "はじめての 飲み会、お疲れさまでした。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "仕事が 終わったら「お疲れさまでした」と 言います。"
     },
     {
       "id": "nippo",
@@ -1690,7 +2804,13 @@
       "img": "nippo.webp",
       "easy": "1日の 仕事の おわりに 書く、短い 報告です。",
       "en": "daily report",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "最後に、日報を NMChatに 書きましょう。",
+        "where": "テスター業務"
+      },
+      "example": "定時に なったら 今日の 日報を 書きます。"
     },
     {
       "id": "teiji",
@@ -1699,7 +2819,13 @@
       "img": "teiji.webp",
       "easy": "会社で、仕事が 終わる 時間です。",
       "en": "regular closing time (end of the workday)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "この 会社の 定時は 17時30分です。",
+        "where": "夕方の 日報"
+      },
+      "example": "この 会社の 定時は 17時30分です。"
     },
     {
       "id": "ashita",
@@ -1708,7 +2834,14 @@
       "img": "ashita.webp",
       "easy": "今日から 1日 あとです。",
       "en": "tomorrow",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 4,
+      "used": {
+        "text": "明日の 朝、#43を いっしょに 見ましょう。",
+        "where": "夕方の 日報"
+      },
+      "example": "明日は 10時から チームで 会議が あります。"
     },
     {
       "id": "komaru",
@@ -1718,7 +2851,14 @@
       "img": "komaru.webp",
       "easy": "どう したら いいか 分からない ことです。",
       "en": "to have trouble / to be stuck",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N5",
+      "minna": 14,
+      "used": {
+        "text": "昨日 した こと、今日 する こと、困って いる ことを 話します。",
+        "where": "豆知識"
+      },
+      "example": "エラーが 直らなくて 困って います。"
     },
     {
       "id": "denwa",
@@ -1727,7 +2867,14 @@
       "img": "denwa.webp",
       "easy": "遠くの 人と 声で 話す 物です。",
       "en": "telephone / phone call",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N5",
+      "minna": 4,
+      "used": {
+        "text": "会社の 電話は、3コールの 間に 出ます。",
+        "where": "会社の 電話"
+      },
+      "example": "会社の 電話は 3コール 以内に 出ます。"
     },
     {
       "id": "dengon",
@@ -1736,7 +2883,13 @@
       "img": "dengon.webp",
       "easy": "いない 人に、ほかの 人が 話を 伝える ことです。",
       "en": "message (left for someone)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "机に 伝言メモを 置きました。",
+        "where": "会社の 電話"
+      },
+      "example": "会議中の 先輩に 伝言メモを 書きます。"
     },
     {
       "id": "orikaeshi",
@@ -1746,7 +2899,13 @@
       "img": "orikaeshi.webp",
       "easy": "電話を くれた 人に、あとで こちらから 電話する ことです。",
       "en": "calling back",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "すぐ 折り返します。",
+        "where": "会社の 電話"
+      },
+      "example": "会議が 終わったら 折り返し 電話します。"
     },
     {
       "id": "kaigichu",
@@ -1755,7 +2914,13 @@
       "img": "kaigichu.webp",
       "easy": "今、会議を して いる ことです。",
       "en": "in a meeting",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "あいにく ヘンディは 会議中で ございます。",
+        "where": "会社の 電話"
+      },
+      "example": "ヘンディさんは 今 会議中です。"
     },
     {
       "id": "bango",
@@ -1764,7 +2929,14 @@
       "img": "bango.webp",
       "easy": "1、2、3の ような 数字の ならびです。",
       "en": "number",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 4,
+      "used": {
+        "text": "番号札・申込書・暗証番号、ぜんぶ できました。",
+        "where": "銀行"
+      },
+      "example": "折り返しの 電話の 番号を メモします。"
     },
     {
       "id": "kankyo",
@@ -1773,7 +2945,13 @@
       "img": "kankyo.webp",
       "easy": "パソコンで 開発を する ための ソフトや 設定です。",
       "en": "environment (dev setup)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "今日は パソコンで 開発の 環境を 作ります。",
+        "where": "チャットで 質問"
+      },
+      "example": "自分の パソコンに 開発の 環境を 作ります。"
     },
     {
       "id": "error",
@@ -1782,7 +2960,13 @@
       "img": "error.webp",
       "easy": "プログラムが うまく 動かない ときの 知らせです。",
       "en": "error",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N4",
+      "used": {
+        "text": "Node.jsの バージョンの エラーです。",
+        "where": "チャットで 質問"
+      },
+      "example": "画面に 赤い エラーが 出ました。"
     },
     {
       "id": "tamesu",
@@ -1792,7 +2976,13 @@
       "img": "tamesu.webp",
       "easy": "うまく いくか、1回 やって みる ことです。",
       "en": "to try",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ヘンディさんの 方法を 試しましょう。",
+        "where": "チャットで 質問"
+      },
+      "example": "質問する 前に 自分で 15分 試します。"
     },
     {
       "id": "shitsumon",
@@ -1801,7 +2991,14 @@
       "img": "shitsumon.webp",
       "easy": "分からない ことを 人に 聞く ことです。",
       "en": "question",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N5",
+      "minna": 22,
+      "used": {
+        "text": "採用ページを 作る ために、質問しましょう。",
+        "where": "チーム配属"
+      },
+      "example": "分からない ことを 先輩に 質問します。"
     },
     {
       "id": "kaiketsu",
@@ -1811,7 +3008,13 @@
       "img": "kaiketsu.webp",
       "easy": "こまった ことが なくなる ことです。",
       "en": "solving / solved",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "解決したら、お礼を 書きます。",
+        "where": "チャットで 質問"
+      },
+      "example": "先輩の アドバイスで エラーが 解決しました。"
     },
     {
       "id": "konbini",
@@ -1820,7 +3023,14 @@
       "img": "konbini.webp",
       "easy": "朝も 夜も、いつでも 買える 小さい 店です。",
       "en": "convenience store",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 10,
+      "used": {
+        "text": "コンビニは、朝も 夜も、いつでも 買える 店です。",
+        "where": "コンビニ"
+      },
+      "example": "忙しい 日は コンビニで お弁当を 買います。"
     },
     {
       "id": "supermarket",
@@ -1829,7 +3039,14 @@
       "img": "supermarket.webp",
       "easy": "肉・魚・野菜など、毎日の 食べ物を 安く 買える 店です。",
       "en": "supermarket",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 5,
+      "used": {
+        "text": "スーパーでは、自分で 袋に 入れます。",
+        "where": "スーパー"
+      },
+      "example": "日曜日に スーパーで 1週間分の 食べ物を 買います。"
     },
     {
       "id": "kago",
@@ -1838,7 +3055,13 @@
       "img": "kago.webp",
       "easy": "店で、買う 物を 入れて 運ぶ 入れ物です。",
       "en": "shopping basket",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "かごに 入れて、最後に レジで はらいます。",
+        "where": "スーパー"
+      },
+      "example": "スーパーで 卵と 牛乳を かごに 入れます。"
     },
     {
       "id": "zeikomi",
@@ -1847,7 +3070,13 @@
       "img": "zeikomi.webp",
       "easy": "税金が 入った 値段です。レジで はらう 値段です。",
       "en": "tax included",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "レジでは 税込の 値段を はらいます。",
+        "where": "スーパー"
+      },
+      "example": "レジで 払うのは 税込の 値段です。"
     },
     {
       "id": "kaze",
@@ -1856,7 +3085,14 @@
       "img": "kaze.webp",
       "easy": "せきが 出たり、熱が 出たり する 病気です。",
       "en": "a cold",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 17,
+      "used": {
+        "text": "日本で 風邪を ひいても、もう 大丈夫です。",
+        "where": "薬局"
+      },
+      "example": "風邪を ひいたので 薬を 買います。"
     },
     {
       "id": "netsu",
@@ -1865,7 +3101,14 @@
       "img": "netsu.webp",
       "easy": "体の 温度が いつもより 高い ことです。",
       "en": "fever",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 17,
+      "used": {
+        "text": "熱も ある みたい。のども 痛い。",
+        "where": "薬局"
+      },
+      "example": "朝から 熱が 少し あります。"
     },
     {
       "id": "drugstore",
@@ -1874,7 +3117,13 @@
       "img": "drugstore.webp",
       "easy": "薬や マスクなどを 売る 店です。",
       "en": "drugstore",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "近くの ドラッグストアへ 行きましょう。",
+        "where": "薬局"
+      },
+      "example": "駅の 近くの ドラッグストアで 薬を 買います。"
     },
     {
       "id": "kusuri",
@@ -1883,7 +3132,14 @@
       "img": "kusuri.webp",
       "easy": "病気の とき、よく なる ために 飲む 物です。",
       "en": "medicine",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 17,
+      "used": {
+        "text": "分からない ときは、薬剤師さんに 聞きましょう。",
+        "where": "薬局"
+      },
+      "example": "ご飯の あとで 薬を 飲みます。"
     },
     {
       "id": "itai",
@@ -1892,7 +3148,14 @@
       "img": "itai.webp",
       "easy": "けがや 病気で、体が つらい ことです。",
       "en": "it hurts / painful",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 17,
+      "used": {
+        "text": "熱も ある みたい。のども 痛い。",
+        "where": "薬局"
+      },
+      "example": "のどが 痛いので 温かい お茶を 飲みます。"
     },
     {
       "id": "yakuzaishi",
@@ -1901,7 +3164,13 @@
       "img": "yakuzaishi.webp",
       "easy": "薬に ついて よく 知って いる 人です。",
       "en": "pharmacist",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "分からない ときは、薬剤師さんに 聞きましょう。",
+        "where": "薬局"
+      },
+      "example": "ドラッグストアの 薬剤師さんに 相談します。"
     },
     {
       "id": "shokugo",
@@ -1910,7 +3179,13 @@
       "img": "shokugo.webp",
       "easy": "ご飯を 食べた あとです。",
       "en": "after meals",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "田中さんは「食後」が 読めませんでした。",
+        "where": "薬局"
+      },
+      "example": "この 薬は 食後 30分 以内に 飲みます。"
     },
     {
       "id": "jo",
@@ -1919,7 +3194,13 @@
       "img": "jo.webp",
       "easy": "薬の 数え方です。1錠・2錠と 数えます。",
       "en": "counter for tablets",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "不正解。30錠は、箱の 中の 全部の 数です。",
+        "where": "薬局"
+      },
+      "example": "1回に 2錠、水と 一緒に 飲みます。"
     },
     {
       "id": "byoin",
@@ -1928,7 +3209,14 @@
       "img": "byoin.webp",
       "easy": "病気の 人を 医者が 見る 所です。",
       "en": "hospital / clinic",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 4,
+      "used": {
+        "text": "よく ならない ときは、病院へ 行きましょう。",
+        "where": "薬局"
+      },
+      "example": "熱が 高い ときは 病院へ 行きます。"
     },
     {
       "id": "kazegusuri",
@@ -1937,7 +3225,13 @@
       "img": "kazegusuri.webp",
       "easy": "風邪の ときに 飲む 薬です。",
       "en": "cold medicine",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "では、この 風邪薬が いいですよ。",
+        "where": "薬局"
+      },
+      "example": "ドラッグストアで かんたんな 風邪薬を 買います。"
     },
     {
       "id": "hokensho",
@@ -1945,7 +3239,13 @@
       "icon": "🪪",
       "easy": "健康保険に 入って いる ことが 分かる カードです。",
       "en": "health insurance card (e.g. My Number card)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "受付で 保険証を 出す",
+        "where": "病院"
+      },
+      "example": "病院へ 行く ときは、保険証を 持って 行きます。"
     },
     {
       "id": "monshinhyo",
@@ -1953,7 +3253,13 @@
       "icon": "📋",
       "easy": "診察の 前に、自分の 症状を 書く 紙です。",
       "en": "medical questionnaire",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "初めての 方は、問診票を お願いします。",
+        "where": "病院"
+      },
+      "example": "問診票に、名前と 症状を 書きます。"
     },
     {
       "id": "shojo",
@@ -1961,7 +3267,13 @@
       "icon": "🤒",
       "easy": "病気の とき、体に 出る ようすです。熱・せき など。",
       "en": "symptom",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "症状を、自分の 言葉で 伝えましょう。",
+        "where": "病院"
+      },
+      "example": "どんな 症状か、医者に 話します。"
     },
     {
       "id": "shinsatsu",
@@ -1969,7 +3281,13 @@
       "icon": "🩺",
       "easy": "医者が 体を 見て、病気を 調べる ことです。",
       "en": "medical examination",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "呼ばれて、診察を 受ける",
+        "where": "病院"
+      },
+      "example": "診察の 前に、熱を はかります。"
     },
     {
       "id": "shohosen",
@@ -1977,7 +3295,13 @@
       "icon": "📄",
       "easy": "医者が 書く、薬の 紙です。薬局に 出します。",
       "en": "prescription",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "薬を 出します。処方せんを 出しますね。",
+        "where": "病院"
+      },
+      "example": "処方せんを 薬局に 持って 行きます。"
     },
     {
       "id": "naika",
@@ -1985,7 +3309,9 @@
       "icon": "🏥",
       "easy": "風邪や 熱など、体の 中の 病気を 見る 所です。",
       "en": "internal medicine",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "かぜの ときは、内科に 行きます。"
     },
     {
       "id": "kuyakusho",
@@ -1994,7 +3320,13 @@
       "img": "kuyakusho.webp",
       "easy": "区の 仕事を する 所です。住所の 届け出も ここで します。",
       "en": "ward office",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "区役所には、在留カードを 持って 行きましょう。",
+        "where": "区役所"
+      },
+      "example": "引っ越したら 区役所で 住所を 届け出ます。"
     },
     {
       "id": "madoguchi",
@@ -2003,7 +3335,13 @@
       "img": "madoguchi.webp",
       "easy": "区役所などで、人と 話して 手続きを する 所です。",
       "en": "service window / counter",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "窓口の 前の はんこの 「？」を 押して みましょう。",
+        "where": "銀行"
+      },
+      "example": "番号を 呼ばれたら 窓口へ 行きます。"
     },
     {
       "id": "bangofuda",
@@ -2012,7 +3350,13 @@
       "img": "bangofuda.webp",
       "easy": "順番を 待つ ための、番号が 書いて ある 紙です。",
       "en": "number ticket (for waiting your turn)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "番号札・申込書・暗証番号、ぜんぶ できました。",
+        "where": "銀行"
+      },
+      "example": "入口の 機械で 番号札を 取って 待ちます。"
     },
     {
       "id": "jusho",
@@ -2021,7 +3365,14 @@
       "img": "jusho.webp",
       "easy": "住んで いる 所です。",
       "en": "address",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 15,
+      "used": {
+        "text": "カードの 裏に、新しい 住所を 書きました。",
+        "where": "区役所"
+      },
+      "example": "申請書に 新しい 住所を 書きます。"
     },
     {
       "id": "shinseisho",
@@ -2030,7 +3381,13 @@
       "img": "shinseisho.webp",
       "easy": "お願いする ことを 書いて 出す 紙です。",
       "en": "application form",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "番号札・申請書・住民票、ぜんぶ できました。",
+        "where": "区役所"
+      },
+      "example": "待って いる 間に 申請書を 書きます。"
     },
     {
       "id": "kokuseki",
@@ -2039,7 +3396,9 @@
       "img": "kokuseki.webp",
       "easy": "その 人の 国です。",
       "en": "nationality",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "申請書の 国籍の 欄に カンボジアと 書きます。"
     },
     {
       "id": "tennyu-todoke",
@@ -2048,7 +3407,13 @@
       "img": "tennyu-todoke.webp",
       "easy": "引っこして きた ことを、区役所に 知らせる 紙です。",
       "en": "moving-in notification",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "あなたは 案内板と 番号の 画面を 読み、申請書を 自分で 書き、窓口で 声で 転入届を 出して、住民票の 写しを もらう ことが できました。",
+        "where": "画面の 案内"
+      },
+      "example": "新しい 町に 住む ときに 転入届を 出します。"
     },
     {
       "id": "zairyu-card",
@@ -2057,7 +3422,13 @@
       "img": "zairyu-card.webp",
       "easy": "日本に 長く 住む 外国の 人が 持つ カードです。",
       "en": "residence card",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "区役所には、在留カードを 持って 行きましょう。",
+        "where": "区役所"
+      },
+      "example": "区役所の 手続きには 在留カードが 要ります。"
     },
     {
       "id": "my-number",
@@ -2066,7 +3437,13 @@
       "img": "my-number.webp",
       "easy": "日本に 住む 人に 1つずつ ある、12けたの 番号です。",
       "en": "My Number (12-digit personal number)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "マイナンバーは、あとで 紙で お知らせします。",
+        "where": "区役所"
+      },
+      "example": "日本に 住む 人は 12けたの マイナンバーを 持ちます。"
     },
     {
       "id": "juminhyo",
@@ -2075,7 +3452,13 @@
       "img": "juminhyo.webp",
       "easy": "どこに 住んで いるかを 区役所が 書いた 紙です。",
       "en": "certificate of residence (juminhyo)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "番号札・申請書・住民票、ぜんぶ できました。",
+        "where": "区役所"
+      },
+      "example": "銀行の 口座を 作る ために 住民票を 取ります。"
     },
     {
       "id": "koza",
@@ -2084,7 +3467,13 @@
       "img": "koza.webp",
       "easy": "銀行に ある、自分の お金を 入れて おく 所です。",
       "en": "bank account",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "会社は、この 口座に 給料を 振り込みます。",
+        "where": "銀行"
+      },
+      "example": "給料を 受け取る 銀行の 口座を 作ります。"
     },
     {
       "id": "tsucho",
@@ -2093,7 +3482,13 @@
       "img": "tsucho.webp",
       "easy": "口座の お金の 出入りが 書かれる、小さい 本です。",
       "en": "bankbook (passbook)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "通帳は 今日 お渡しします。どうぞ。",
+        "where": "銀行"
+      },
+      "example": "銀行の 窓口で 通帳を もらいました。"
     },
     {
       "id": "ansho-bango",
@@ -2102,7 +3497,13 @@
       "img": "ansho-bango.webp",
       "easy": "カードを 使う ときの、自分だけの 4けたの 番号です。",
       "en": "PIN (personal identification number)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "番号札・申込書・暗証番号、ぜんぶ できました。",
+        "where": "銀行"
+      },
+      "example": "ATMで 使う 4けたの 暗証番号を 決めます。"
     },
     {
       "id": "inkan",
@@ -2111,7 +3512,13 @@
       "img": "inkan.webp",
       "easy": "名前が ほって ある はんこです。サインの 代わりに 使います。",
       "en": "personal seal (hanko)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "印鑑が ない ときは、サインで いいか 聞きます。",
+        "where": "銀行"
+      },
+      "example": "日本では 申込書に 印鑑を 押す ことが あります。"
     },
     {
       "id": "furikomi",
@@ -2121,7 +3528,13 @@
       "img": "furikomi.webp",
       "easy": "銀行で、ほかの 人の 口座に お金を 送る ことです。",
       "en": "bank transfer",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "会社は、この 口座に 給料を 振り込みます。",
+        "where": "銀行"
+      },
+      "example": "給料の 振込を 通帳で 確認します。"
     },
     {
       "id": "zeinuki",
@@ -2130,7 +3543,13 @@
       "img": "zeinuki.webp",
       "easy": "税金が 入って いない 値段です。",
       "en": "before tax (tax not included)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "「税抜」と「税込」も 読みましょう。",
+        "where": "スーパー"
+      },
+      "example": "300円は 税抜なので、レジで 税金が 足されます。"
     },
     {
       "id": "tamago",
@@ -2139,7 +3558,14 @@
       "img": "tamago.webp",
       "easy": "スーパーでは、10こ 入りの パックで 売って います。",
       "en": "egg",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 6,
+      "used": {
+        "text": "重い 物は 下、卵は 上に 入れます。",
+        "where": "スーパー"
+      },
+      "example": "スーパーで 10こ 入りの 卵を 買いました。"
     },
     {
       "id": "yugata",
@@ -2148,7 +3574,14 @@
       "img": "yugata.webp",
       "easy": "昼の あとで、夜の 前の 時間です。",
       "en": "early evening",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 35,
+      "used": {
+        "text": "もう 夕方です。1日の 仕事が 終わります。",
+        "where": "テスター業務"
+      },
+      "example": "夕方 17時30分に 仕事が 終わります。"
     },
     {
       "id": "hangaku",
@@ -2157,7 +3590,13 @@
       "img": "hangaku.webp",
       "easy": "値段の 半分です。500円なら 250円です。",
       "en": "half price",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "不正解。「半額」は、値段の 半分です。",
+        "where": "スーパー"
+      },
+      "example": "夕方の スーパーでは お弁当が 半額に なります。"
     },
     {
       "id": "waribiki",
@@ -2166,7 +3605,13 @@
       "img": "waribiki.webp",
       "easy": "値段を 安く する ことです。「2割引」は 20% 安いです。",
       "en": "discount",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "不正解。398円は「2割引」の 値段です。",
+        "where": "スーパー"
+      },
+      "example": "赤い シールが 貼って ある ものは 割引です。"
     },
     {
       "id": "self-regi",
@@ -2175,7 +3620,13 @@
       "img": "self-regi.webp",
       "easy": "自分で 商品の バーコードを 読んで、はらう レジです。",
       "en": "self-checkout",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "セルフレジでは、自分で 商品の バーコードを 読んで、お金を はらいます。",
+        "where": "豆知識"
+      },
+      "example": "セルフレジで 自分で バーコードを 読み取ります。"
     },
     {
       "id": "point-card",
@@ -2184,7 +3635,13 @@
       "img": "point-card.webp",
       "easy": "買い物を すると、ポイントが たまる カードです。",
       "en": "loyalty point card",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "ポイントカードは ありますか。",
+        "where": "会話"
+      },
+      "example": "ポイントカードを 出すと ポイントが たまります。"
     },
     {
       "id": "sacker",
@@ -2193,7 +3650,13 @@
       "img": "sacker.webp",
       "easy": "買った 物を、自分で 袋に 入れる 台です。",
       "en": "bagging counter",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "サッカー台で 袋に 入れよう",
+        "where": "スーパー"
+      },
+      "example": "会計の あと サッカー台で 袋に 入れます。"
     },
     {
       "id": "bento",
@@ -2202,7 +3665,14 @@
       "img": "bento.webp",
       "easy": "箱に 入った ご飯と おかずです。",
       "en": "boxed meal",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 22,
+      "used": {
+        "text": "お弁当に シールが はって あります。",
+        "where": "スーパー"
+      },
+      "example": "コンビニで お弁当と お茶を 買いました。"
     },
     {
       "id": "nedan",
@@ -2211,7 +3681,14 @@
       "img": "nedan.webp",
       "easy": "物を 買う ときに はらう お金の 数です。",
       "en": "price",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 26,
+      "used": {
+        "text": "2こ 買う ときの 値段を 見ましょう。",
+        "where": "スーパー"
+      },
+      "example": "買う 前に 値段の 札を よく 見ます。"
     },
     {
       "id": "reji",
@@ -2220,7 +3697,13 @@
       "img": "reji.webp",
       "easy": "店で お金を はらう 場所です。",
       "en": "cash register / checkout",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "かごに 入れて、最後に レジで はらいます。",
+        "where": "スーパー"
+      },
+      "example": "かごを レジに 持って 行って 払います。"
     },
     {
       "id": "atatameru",
@@ -2229,7 +3712,13 @@
       "img": "atatameru.webp",
       "easy": "食べ物を 熱く する ことです。",
       "en": "to heat up",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "不正解。「温める」は、熱く する ことです。",
+        "where": "コンビニ"
+      },
+      "example": "コンビニの 店員さんが お弁当を 温めて くれます。"
     },
     {
       "id": "fukuro",
@@ -2238,7 +3727,13 @@
       "img": "fukuro.webp",
       "easy": "買った 物を 入れて 持つ 物です。",
       "en": "bag",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "スーパーでは、自分で 袋に 入れます。",
+        "where": "スーパー"
+      },
+      "example": "スーパーへ 行く ときは 自分の 袋を 持ちます。"
     },
     {
       "id": "genkin",
@@ -2247,7 +3742,13 @@
       "img": "genkin.webp",
       "easy": "紙の お金と コインの ことです。",
       "en": "cash",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "今日は 現金だけ 持って います。",
+        "where": "スーパー"
+      },
+      "example": "現金か カードで 会計を 払います。"
     },
     {
       "id": "eat-in",
@@ -2256,7 +3757,13 @@
       "img": "eat-in.webp",
       "easy": "店の 中で 座って 食べる 席です。",
       "en": "eat-in corner",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "店の 中の 席（イートイン）で 食べる。",
+        "where": "コンビニ"
+      },
+      "example": "コンビニの イートインで ゆっくり 食べます。"
     },
     {
       "id": "yakitori",
@@ -2265,7 +3772,13 @@
       "img": "yakitori.webp",
       "easy": "とり肉を くしに さして 焼いた 料理です。",
       "en": "grilled chicken skewers",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "からあげと えだまめと やきとりです。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "居酒屋で やきとりを 2本 頼みました。"
     },
     {
       "id": "onigiri",
@@ -2274,7 +3787,13 @@
       "img": "onigiri.webp",
       "easy": "ごはんを 三角や まるの 形に した 食べ物です。",
       "en": "rice ball",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "コンビニには、いろいろな おにぎりが ありますよ。",
+        "where": "食べ物ずかん"
+      },
+      "example": "朝ご飯に さけの おにぎりを 食べました。"
     },
     {
       "id": "deguchi",
@@ -2283,7 +3802,14 @@
       "img": "deguchi.webp",
       "easy": "外に 出る ところです。",
       "en": "exit",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 14,
+      "used": {
+        "text": "会計は、出口の 近くの レジで します。",
+        "where": "先輩と ランチ"
+      },
+      "example": "阿波座駅の 2番出口から 外へ 出ます。"
     },
     {
       "id": "kippu",
@@ -2292,7 +3818,14 @@
       "img": "kippu.webp",
       "easy": "電車に 乗る ための 紙の 券です。",
       "en": "(train) ticket",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 5,
+      "used": {
+        "text": "この 券売機は きっぷだけだ。",
+        "where": "入社初日"
+      },
+      "example": "券売機で 240円の きっぷを 買いました。"
     },
     {
       "id": "shuden",
@@ -2301,7 +3834,13 @@
       "img": "shuden.webp",
       "easy": "夜 いちばん 最後の 電車です。",
       "en": "last train (of the day)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "これが 終電です。乗りおくれないで ください。",
+        "where": "終電"
+      },
+      "example": "終電の 時間を スマホで 確認します。"
     },
     {
       "id": "saishu",
@@ -2310,7 +3849,13 @@
       "img": "saishu.webp",
       "easy": "いちばん 最後です。電光掲示板では、最後の 電車です。",
       "en": "last; final (on a station board: the last train)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "「最終」は、いちばん 最後と いう 意味です。",
+        "where": "終電"
+      },
+      "example": "最終電車は 0時2分の あびこ行きです。"
     },
     {
       "id": "ooame",
@@ -2319,7 +3864,13 @@
       "img": "ooame.webp",
       "easy": "雨が とても たくさん 降る ことです。",
       "en": "heavy rain",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ただいま、大雨の ため、電車が おくれて います。",
+        "where": "雨の 朝"
+      },
+      "example": "大雨の 日は 電車が おくれる ことが あります。"
     },
     {
       "id": "kasa",
@@ -2328,7 +3879,14 @@
       "img": "kasa.webp",
       "easy": "雨の とき、さして 使う 物です。",
       "en": "umbrella",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 2,
+      "used": {
+        "text": "みんな 傘を さして 歩いて います。",
+        "where": "雨の 朝"
+      },
+      "example": "雨が 降って いるので 傘を 持って 出ます。"
     },
     {
       "id": "chien",
@@ -2337,7 +3895,13 @@
       "img": "chien.webp",
       "easy": "電車が おくれる ことです。",
       "en": "delay (of a train)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "「遅延証明書」です。改札の 横を 見ましょう。",
+        "where": "雨の 朝"
+      },
+      "example": "大雨で 地下鉄が 15分 遅延して います。"
     },
     {
       "id": "chien-shomeisho",
@@ -2346,7 +3910,13 @@
       "img": "chien-shomeisho.webp",
       "easy": "電車が おくれた ことが 分かる 紙や ページです。",
       "en": "delay certificate (shows the train was late)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "「遅延証明書」です。改札の 横を 見ましょう。",
+        "where": "雨の 朝"
+      },
+      "example": "電車が おくれたら 遅延証明書を 会社に 出します。"
     },
     {
       "id": "ikisaki",
@@ -2355,7 +3925,13 @@
       "img": "ikisaki.webp",
       "easy": "電車が 最後に 着く 駅です。",
       "en": "destination (where the train ends)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "降りる 駅と、行き先は ちがう ことが あります。",
+        "where": "終電"
+      },
+      "example": "乗る 前に 電車の 行き先を 確かめます。"
     },
     {
       "id": "kakekomi",
@@ -2364,7 +3940,13 @@
       "img": "kakekomi.webp",
       "easy": "閉まる ドアに、走って 乗る ことです。危ないです。",
       "en": "rushing onto a train as the doors close",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "「駆け込み乗車」と 言います。次の 電車を 待ちましょう。",
+        "where": "豆知識"
+      },
+      "example": "あぶないので 駆け込み乗車は しません。"
     },
     {
       "id": "karaage",
@@ -2373,7 +3955,13 @@
       "img": "karaage.webp",
       "easy": "とり肉を 油で あげた 料理です。",
       "en": "Japanese fried chicken",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "からあげ定食の 写真を 指で さして ください。",
+        "where": "食品サンプルの 店"
+      },
+      "example": "食堂の からあげ定食が 大好きです。"
     },
     {
       "id": "edamame",
@@ -2382,7 +3970,13 @@
       "img": "edamame.webp",
       "easy": "みどりの 豆です。塩で ゆでて 食べます。",
       "en": "boiled green soybeans",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "からあげと えだまめと やきとりです。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "居酒屋で まず えだまめを 頼みます。"
     },
     {
       "id": "eigyochu",
@@ -2391,7 +3985,9 @@
       "img": "eigyochu.webp",
       "easy": "今、店に 入る ことが できます。",
       "en": "open (for business)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "店の 前に「営業中」の 看板が 出て います。"
     },
     {
       "id": "zashiki",
@@ -2401,7 +3997,13 @@
       "img": "zashiki.webp",
       "easy": "たたみの 部屋です。くつを ぬいで 上がります。",
       "en": "a tatami room (in a restaurant) where you sit on the floor",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "ネクストメイクさまの 席は、お座敷です。",
+        "where": "飲み会（上級）"
+      },
+      "example": "座敷の 店では 入口で くつを ぬぎます。"
     },
     {
       "id": "getabako",
@@ -2410,7 +4012,13 @@
       "img": "getabako.webp",
       "easy": "くつを 入れる たなです。",
       "en": "shoe cupboard",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "げた箱の 札の 番号を 思い出しましょう。",
+        "where": "飲み会（上級）"
+      },
+      "example": "くつを ぬいで 入口の げた箱に 入れます。"
     },
     {
       "id": "fuda",
@@ -2419,7 +4027,13 @@
       "img": "fuda.webp",
       "easy": "番号が 書いて ある 小さい 板です。",
       "en": "a small tag with a number (for a shoe cupboard, it is also the key)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "「遅延証明書」です。改札の 横を 見ましょう。",
+        "where": "雨の 朝"
+      },
+      "example": "げた箱の 木の 札は 帰るまで 持ちます。"
     },
     {
       "id": "zabuton",
@@ -2428,7 +4042,13 @@
       "img": "zabuton.webp",
       "easy": "床に 座る ときに しく、四角い クッションです。",
       "en": "floor cushion (zabuton)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "座布団に 座りました。",
+        "where": "飲み会（上級）"
+      },
+      "example": "座敷の 座布団の 上に 座ります。"
     },
     {
       "id": "koshitsu",
@@ -2437,7 +4057,13 @@
       "img": "koshitsu.webp",
       "easy": "自分たちだけが 入る、戸の ある 部屋です。",
       "en": "private room (only your group is inside)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "くつしたで、個室まで 歩きます。",
+        "where": "飲み会（上級）"
+      },
+      "example": "今夜の 飲み会は 静かな 個室です。"
     },
     {
       "id": "seiza",
@@ -2446,7 +4072,13 @@
       "img": "seiza.webp",
       "easy": "ひざを まげて、足の 上に 座る 座り方です。",
       "en": "seiza (formal kneeling posture)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "正座は 大変でしょう。楽に して くださいね。",
+        "where": "会話"
+      },
+      "example": "はじめは 座布団の 上で 正座します。"
     },
     {
       "id": "kuzusu",
@@ -2456,7 +4088,13 @@
       "img": "kuzusu.webp",
       "easy": "正座を やめて、楽に 座る ことです。",
       "en": "to sit comfortably (stop sitting in seiza)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ソクさん、どうぞ 足を くずして ください。",
+        "where": "飲み会（上級）"
+      },
+      "example": "「どうぞ 足を くずして、楽に 座って ください。」"
     },
     {
       "id": "shitsurei",
@@ -2466,7 +4104,14 @@
       "img": "shitsurei.webp",
       "easy": "部屋に 入る ときや 帰る ときに 言う、ていねいな ことばです。",
       "en": "excuse me / pardon me",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 15,
+      "used": {
+        "text": "失礼します。そろそろ ラストオーダーです。",
+        "where": "飲み会（上級）"
+      },
+      "example": "部屋に 入る ときに「失礼します」と 言います。"
     },
     {
       "id": "henji",
@@ -2475,7 +4120,14 @@
       "img": "henji.webp",
       "easy": "呼ばれたり 聞かれたり した ときに、答える ことです。",
       "en": "reply / answer",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 31,
+      "used": {
+        "text": "直したら、コメントに 返事を 書きます。",
+        "where": "レビュー"
+      },
+      "example": "山本社長から すぐ 返事の メールが 来ました。"
     },
     {
       "id": "mihon",
@@ -2485,7 +4137,13 @@
       "img": "mihon.webp",
       "easy": "まねして 作る ための、よい 例です。",
       "en": "sample / model example",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "見本は ありません。自分の 言葉で 答えましょう。",
+        "where": "飲み会（上級）"
+      },
+      "example": "見本を 見ながら 申込書を 書きます。"
     },
     {
       "id": "uchiawase",
@@ -2494,7 +4152,9 @@
       "img": "uchiawase.webp",
       "easy": "仕事の 前に、みんなで 話し合って 決める ことです。",
       "en": "meeting / briefing",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "午後から チームで 打ち合わせが あります。"
     },
     {
       "id": "imi",
@@ -2503,7 +4163,14 @@
       "img": "imi.webp",
       "easy": "その ことばや ことが 何を 表して いるか です。",
       "en": "meaning",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N5",
+      "minna": 7,
+      "used": {
+        "text": "「最終」は、いちばん 最後と いう 意味です。",
+        "where": "終電"
+      },
+      "example": "分からない 言葉の 意味を ことばノートで 調べます。"
     },
     {
       "id": "taisetsu",
@@ -2512,7 +4179,14 @@
       "img": "taisetsu.webp",
       "easy": "とても 大事で、わすれては いけない ことです。",
       "en": "important / precious",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 17,
+      "used": {
+        "text": "日本の ITの 会社で 働く ときに、大切な ことです。",
+        "where": "リスニング"
+      },
+      "example": "チームで 話す ことは とても 大切です。"
     },
     {
       "id": "settei",
@@ -2521,7 +4195,13 @@
       "img": "settei.webp",
       "easy": "アプリや 機械を、使いやすい ように 決める ことです。",
       "en": "settings / configuration",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "設定の 名前と 同じに しましょう",
+        "where": "画面の 案内"
+      },
+      "example": "はじめに 設定画面で 名前を 入れます。"
     },
     {
       "id": "junban",
@@ -2530,7 +4210,13 @@
       "img": "junban.webp",
       "easy": "1番・2番と、決まった ならびで 進む ことです。",
       "en": "order / turn",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "そうです。朝と 反対の 順番です。",
+        "where": "終電"
+      },
+      "example": "1番から 順番に テストを 進めます。"
     },
     {
       "id": "jokyu",
@@ -2539,7 +4225,13 @@
       "img": "jokyu.webp",
       "easy": "少し むずかしい、上の レベルの ことです。",
       "en": "advanced level",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "飲み会の 上級、お疲れさまでした。",
+        "where": "飲み会（上級）"
+      },
+      "example": "慣れたら 上級の ステージにも 挑戦します。"
     },
     {
       "id": "bamen",
@@ -2548,7 +4240,13 @@
       "img": "bamen.webp",
       "easy": "話や 仕事の、1つの ところ です。",
       "en": "scene / situation",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "場面を 押すと、その 場面から はじめます。何回でも 復習できます。",
+        "where": "画面の 案内"
+      },
+      "example": "むずかしい 場面は 何度でも 復習できます。"
     },
     {
       "id": "shinpai",
@@ -2557,7 +4255,14 @@
       "img": "shinpai.webp",
       "easy": "「大丈夫かな」と 心が 落ちつかない ことです。",
       "en": "worry / anxious",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 17,
+      "used": {
+        "text": "財布を 落とした とき、とても 心配しました。",
+        "where": "銀行"
+      },
+      "example": "何も 連絡しないと 会社の 人が 心配します。"
     },
     {
       "id": "kekka",
@@ -2566,7 +4271,13 @@
       "img": "kekka.webp",
       "easy": "やって みた あとに 出た 答えや ことです。",
       "en": "result / outcome",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ミーティングの 結果を、チームに 報告しましょう。",
+        "where": "チーム配属"
+      },
+      "example": "テストの 結果を 報告書に 書きます。"
     },
     {
       "id": "honbun",
@@ -2575,7 +4286,13 @@
       "img": "honbun.webp",
       "easy": "メールや 手紙の、いちばん 大事な 中の 文です。",
       "en": "main text / body",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "件名 → 宛名 → 名乗り → 本文 → 結び → 署名 の 順に 書きます。",
+        "where": "豆知識"
+      },
+      "example": "メールの 本文は 短く 分かりやすく 書きます。"
     },
     {
       "id": "kaiwa",
@@ -2584,7 +4301,14 @@
       "img": "kaiwa.webp",
       "easy": "人と 人が ことばで 話し合う ことです。",
       "en": "conversation",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 28,
+      "used": {
+        "text": "座敷・お酌・部長との 会話・割り勘の 計算。",
+        "where": "画面の 案内"
+      },
+      "example": "毎日 先輩と 日本語で 会話を 練習します。"
     },
     {
       "id": "gokaku",
@@ -2593,7 +4317,9 @@
       "img": "gokaku.webp",
       "easy": "テストや チェックに 通って、OKに なる ことです。",
       "en": "pass (a test)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "日本語の テストに 合格して うれしいです。"
     },
     {
       "id": "fugokaku",
@@ -2602,7 +4328,9 @@
       "img": "fugokaku.webp",
       "easy": "テストや チェックに まだ 通らない ことです。",
       "en": "fail (a test)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "不合格でも、やり直して 次で 合格します。"
     },
     {
       "id": "shuryosho",
@@ -2612,7 +4340,13 @@
       "img": "shuryosho.webp",
       "easy": "さいごまで 学びおわった ことを 示す 紙です。",
       "en": "certificate of completion",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "チャットの アイコンと 修了証に 使います。",
+        "where": "画面の 案内"
+      },
+      "example": "ステージを クリアして 修了証を もらいました。"
     },
     {
       "id": "kanrisha",
@@ -2621,7 +4355,9 @@
       "img": "kanrisha.webp",
       "easy": "アプリや チーム 全体を 見て まとめる 人です。",
       "en": "administrator / manager",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "example": "管理者の 画面で クラスの 進み具合を 見ます。"
     },
     {
       "id": "ketsuron",
@@ -2630,7 +4366,9 @@
       "img": "ketsuron.webp",
       "easy": "いちばん 伝えたい、さいごの 答えです。",
       "en": "conclusion",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "仕事の 報告は まず 結論から 話します。"
     },
     {
       "id": "ninzu",
@@ -2639,7 +4377,13 @@
       "img": "ninzu.webp",
       "easy": "人が 何人 いるか の 数です。",
       "en": "number of people",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "店に 入ると、店員さんが 人数を 聞きます。",
+        "where": "先輩と ランチ"
+      },
+      "example": "店の 入口で 店員さんに 人数を 伝えます。"
     },
     {
       "id": "kaihatsu",
@@ -2648,7 +4392,13 @@
       "img": "kaihatsu.webp",
       "easy": "新しい アプリや サイトを 作る 仕事です。",
       "en": "software development",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "今日は パソコンで 開発の 環境を 作ります。",
+        "where": "チャットで 質問"
+      },
+      "example": "チームで 新しい Webアプリを 開発します。"
     },
     {
       "id": "shitagaki",
@@ -2657,7 +4407,13 @@
       "img": "shitagaki.webp",
       "easy": "送る 前に、まず 書いて みる 文です。",
       "en": "draft",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "田中さんが 下書きを 書きました。",
+        "where": "本番で エラー"
+      },
+      "example": "メールを 送る 前に 下書きを 確認します。"
     },
     {
       "id": "aite",
@@ -2666,7 +4422,13 @@
       "img": "aite.webp",
       "easy": "いっしょに 話したり 仕事を したり する 人です。",
       "en": "the other person / partner",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "直した あと、もう一度 見て ほしい ことを 伝える ためです。書かないと、相手は 直した ことに 気づきません。",
+        "where": "日本の なぜ？"
+      },
+      "example": "相手の 顔を見て ていねいに 話します。"
     },
     {
       "id": "keisan",
@@ -2675,7 +4437,13 @@
       "img": "keisan.webp",
       "easy": "数を 足したり 引いたり して 答えを 出す ことです。",
       "en": "calculation",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "スーパーの レジの 人は、商品を 読んで お金を 計算します。袋に 入れるのは、客が 台で します。",
+        "where": "日本の なぜ？"
+      },
+      "example": "割り勘の 金額を みんなで 計算します。"
     },
     {
       "id": "moji",
@@ -2684,7 +4452,9 @@
       "img": "moji.webp",
       "easy": "ひらがな・カタカナ・漢字・英語の 1つ 1つの 字です。",
       "en": "character / letter",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "画面の 文字が 小さいときは 大きく できます。"
     },
     {
       "id": "shomeisho",
@@ -2694,7 +4464,13 @@
       "img": "shomeisho.webp",
       "easy": "「ほんとうです」と 会社や 役所が 出す 大事な 紙です。",
       "en": "official certificate",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "「遅延証明書」です。改札の 横を 見ましょう。",
+        "where": "雨の 朝"
+      },
+      "example": "区役所で 必要な 証明書を もらいます。"
     },
     {
       "id": "taihen",
@@ -2703,7 +4479,14 @@
       "img": "taihen.webp",
       "easy": "とても むずかしくて、力や 時間が 要る ことです。",
       "en": "hard / tough / serious",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 12,
+      "used": {
+        "text": "おはよう。大雨、大変でしたね。",
+        "where": "雨の 朝"
+      },
+      "example": "初めての 仕事は 大変ですが、楽しいです。"
     },
     {
       "id": "hitokoto",
@@ -2712,7 +4495,13 @@
       "img": "hitokoto.webp",
       "easy": "短い ことばを 1つ だけ 伝える ことです。",
       "en": "a brief word",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "おしい。注ぐ 前に、一言 聞きます。",
+        "where": "飲み会（上級）"
+      },
+      "example": "注ぐ 前に「お注ぎします」と 一言 声を かけます。"
     },
     {
       "id": "kangeikai",
@@ -2722,7 +4511,13 @@
       "img": "kangeikai.webp",
       "easy": "新しい 人を「ようこそ」と むかえる パーティーです。",
       "en": "welcome party",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "今日は 歓迎会ですから、大丈夫ですよ。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "新しい メンバーの 歓迎会を 開きます。"
     },
     {
       "id": "tejun",
@@ -2731,7 +4526,13 @@
       "img": "tejun.webp",
       "easy": "1番から じゅんに 進める やり方です。",
       "en": "procedure / steps",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "同じ 手順で、もう一度 エラーを 起こす ことを「再現」と 言います。",
+        "where": "豆知識"
+      },
+      "example": "バグを 再現する 手順を 順番に 書きます。"
     },
     {
       "id": "guai",
@@ -2740,7 +4541,14 @@
       "img": "guai.webp",
       "easy": "体や 機械の ちょうしが どうか です。",
       "en": "condition / state",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 32,
+      "used": {
+        "text": "体の 具合が 悪くて 休む ときは、仕事が 始まる 前に 会社に 連絡します。",
+        "where": "豆知識"
+      },
+      "example": "熱が あって 体の 具合が 悪いです。"
     },
     {
       "id": "gyomu",
@@ -2749,7 +4557,9 @@
       "img": "gyomu.webp",
       "easy": "会社で 毎日 おこなう 仕事の ことです。",
       "en": "business duties / work",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "今週から テスター業務を 担当します。"
     },
     {
       "id": "gazo",
@@ -2758,7 +4568,13 @@
       "img": "gazo.webp",
       "easy": "パソコンや スマホに 出る 写真や 絵の ことです。",
       "en": "image / picture",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "画像で 保存",
+        "where": "画面の 案内"
+      },
+      "example": "設定で 自分の 顔の 画像を 選べます。"
     },
     {
       "id": "setsumei",
@@ -2767,7 +4583,14 @@
       "img": "setsumei.webp",
       "easy": "相手に 分かる ように、くわしく 話す ことです。",
       "en": "explanation",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 22,
+      "used": {
+        "text": "たのんだ 料理は、押すと 絵と 説明が 出ます。",
+        "where": "画面の 案内"
+      },
+      "example": "画面を 見せながら バグを 説明します。"
     },
     {
       "id": "ichiran",
@@ -2776,7 +4599,9 @@
       "img": "ichiran.webp",
       "easy": "たくさん ある ものを、1つの 表に ならべて 見る ことです。",
       "en": "list / overview",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "example": "ステージ一覧から 今日の 課題を 選びます。"
     },
     {
       "id": "kankei",
@@ -2785,7 +4610,10 @@
       "img": "kankei.webp",
       "easy": "2つの ものが どう つながって いるか です。",
       "en": "relationship / connection",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 35,
+      "example": "チームと いい 関係を 作る ために あいさつします。"
     },
     {
       "id": "tetsuzuki",
@@ -2794,7 +4622,13 @@
       "img": "tetsuzuki.webp",
       "easy": "役所や 銀行で、紙を 出して 決まった ことを 進める ことです。",
       "en": "official procedure",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "口座開設・お手続き",
+        "where": "銀行"
+      },
+      "example": "区役所で 住所の 届け出の 手続きを します。"
     },
     {
       "id": "taiken",
@@ -2803,7 +4637,9 @@
       "img": "taiken.webp",
       "easy": "自分の 体で じっさいに やって みる ことです。",
       "en": "hands-on experience",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "VRの 空間で 日本の 会社を 体験します。"
     },
     {
       "id": "kotsuhi",
@@ -2812,7 +4648,13 @@
       "img": "kotsuhi.webp",
       "easy": "会社へ 行く 電車や バスに かかる お金です。",
       "en": "transportation expenses",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "日本の 会社は、通勤の 交通費を 出す ことが 多いです。",
+        "where": "豆知識"
+      },
+      "example": "通勤の 交通費は 会社が 出して くれます。"
     },
     {
       "id": "kimochi",
@@ -2821,7 +4663,14 @@
       "img": "kimochi.webp",
       "easy": "うれしい・こわい など、心の 中の 感じです。",
       "en": "feelings / mood",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 32,
+      "used": {
+        "text": "「先に 帰って ごめんなさい」と「今日は ありがとう」の 気持ちが 入って います。残る 人は「お疲れさまでした」と 返します。",
+        "where": "日本の なぜ？"
+      },
+      "example": "お礼の 気持ちを メールで 伝えます。"
     },
     {
       "id": "annai",
@@ -2831,7 +4680,14 @@
       "img": "annai.webp",
       "easy": "行き方や やり方を やさしく 教える ことです。",
       "en": "guidance / guide",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 20,
+      "used": {
+        "text": "まず、入口の 案内板を 見ましょう。",
+        "where": "区役所"
+      },
+      "example": "受付の 人が 会議室まで 案内して くれます。"
     },
     {
       "id": "yosu",
@@ -2840,7 +4696,9 @@
       "img": "yosu.webp",
       "easy": "いま どんな 感じか、見て 分かる ことです。",
       "en": "state / how things look",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "先輩の 様子を 見てから 話しかけます。"
     },
     {
       "id": "fukushu",
@@ -2849,7 +4707,14 @@
       "img": "fukushu.webp",
       "easy": "一度 習った ことを、もう 一度 見て 覚える ことです。",
       "en": "review (study)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 30,
+      "used": {
+        "text": "場面を 押すと、その 場面から はじめます。何回でも 復習できます。",
+        "where": "画面の 案内"
+      },
+      "example": "家で 今日の 言葉を 復習しました。"
     },
     {
       "id": "tensen",
@@ -2858,7 +4723,13 @@
       "img": "tensen.webp",
       "easy": "小さい 点が ならんだ 線です。押すと 意味が 出ます。",
       "en": "dotted line",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "点線の ことばは、押すと 絵と 意味が 出ます。",
+        "where": "画面の 案内"
+      },
+      "example": "点線の 言葉を 押すと 絵と 意味が 出ます。"
     },
     {
       "id": "shogai-taio",
@@ -2867,7 +4738,9 @@
       "img": "shogai-taio.webp",
       "easy": "サイトや システムが 止まった ときに、急いで 直す 仕事です。",
       "en": "incident response",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "example": "本番の エラーが 起きたら すぐ 障害対応します。"
     },
     {
       "id": "yoken",
@@ -2876,7 +4749,9 @@
       "img": "yoken.webp",
       "easy": "電話や メールで 伝えたい、いちばん 大事な 用事です。",
       "en": "business matter / reason",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "電話で 相手の 名前と 用件を 聞きます。"
     },
     {
       "id": "kikan",
@@ -2885,7 +4760,9 @@
       "img": "kikan.webp",
       "easy": "いつから いつまで の あいだ か です。",
       "en": "period / duration",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "定期券の 期間を 3か月に しました。"
     },
     {
       "id": "shiharai",
@@ -2894,7 +4771,13 @@
       "img": "shiharai.webp",
       "easy": "買った ものの お金を 出す ことです。",
       "en": "payment",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "お支払いは どう しますか。",
+        "where": "会話"
+      },
+      "example": "コンビニの 支払いは カードでも できます。"
     },
     {
       "id": "hitsuyo",
@@ -2903,7 +4786,14 @@
       "img": "hitsuyo.webp",
       "easy": "これが 無いと こまる、かならず 要る ことです。",
       "en": "necessary / needed",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 20,
+      "used": {
+        "text": "お年寄りや、体の 不自由な 人などの ための 席です。必要な 人に 席を あけます。",
+        "where": "日本の なぜ？"
+      },
+      "example": "口座を 作るのに 在留カードが 必要です。"
     },
     {
       "id": "chui",
@@ -2912,7 +4802,14 @@
       "img": "chui.webp",
       "easy": "まちがえない ように、よく 気を つける ことです。",
       "en": "caution / attention",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 32,
+      "used": {
+        "text": "約15分の おくれです。ご注意 ください。",
+        "where": "雨の 朝"
+      },
+      "example": "反対の 電車に 乗らないように 注意します。"
     },
     {
       "id": "osewa",
@@ -2921,7 +4818,14 @@
       "img": "osewa.webp",
       "easy": "だれかに 助けて もらう ことです。あいさつで よく 使います。",
       "en": "help / being taken care of",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 26,
+      "used": {
+        "text": "いつも お世話に なって おります。",
+        "where": "会社の 電話"
+      },
+      "example": "「いつも お世話に なって おります。」"
     },
     {
       "id": "tokubetsu",
@@ -2930,7 +4834,14 @@
       "img": "tokubetsu.webp",
       "easy": "いつもと ちがう、とても 大事な ことです。",
       "en": "special",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 19,
+      "used": {
+        "text": "おいしい！ 最後の 1つは、特別です。",
+        "where": "はじめての 飲み会"
+      },
+      "example": "入社式の 日は 特別な 1日です。"
     },
     {
       "id": "genin",
@@ -2939,7 +4850,13 @@
       "img": "genin.webp",
       "easy": "エラーや 問題が 起きた、ほんとうの わけです。",
       "en": "cause / root cause",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "エラーの 文には、原因の ヒントが 全部 あるからです。",
+        "where": "日本の なぜ？"
+      },
+      "example": "ログを 見て エラーの 原因を 探します。"
     },
     {
       "id": "tokui",
@@ -2948,7 +4865,13 @@
       "img": "tokui.webp",
       "easy": "とても 上手に できて、じしんが ある ことです。",
       "en": "good at / strong point",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ITは あなたの 得意な ことです。",
+        "where": "チャットで 質問"
+      },
+      "example": "プログラムを 書く ことが 得意です。"
     },
     {
       "id": "hoho",
@@ -2957,7 +4880,13 @@
       "img": "hoho.webp",
       "easy": "どう すれば よいか の やり方です。",
       "en": "method / way",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ヘンディさんの 方法を 試しましょう。",
+        "where": "チャットで 質問"
+      },
+      "example": "エラーを 直す 方法を チームで 考えます。"
     },
     {
       "id": "kokai",
@@ -2966,7 +4895,13 @@
       "img": "kokai.webp",
       "easy": "作った サイトを、みんなが 見られる ように する ことです。",
       "en": "publish / make public",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "昨日、Aobaの 予約の ページが 公開されました。",
+        "where": "本番で エラー"
+      },
+      "example": "テストが 終わったら サイトを 公開します。"
     },
     {
       "id": "buji",
@@ -2975,7 +4910,13 @@
       "img": "buji.webp",
       "easy": "じこや 問題が なく、安心に 終わる ことです。",
       "en": "safely / without trouble",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "無事に 阿波座駅に 着きました！",
+        "where": "入社初日"
+      },
+      "example": "道に 迷わず、無事に 会社に 着きました。"
     },
     {
       "id": "iken",
@@ -2984,7 +4925,10 @@
       "img": "iken.webp",
       "easy": "「わたしは こう 思います」と 言う 考えです。",
       "en": "opinion / idea",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 21,
+      "example": "会議で 自分の 意見を 話しました。"
     },
     {
       "id": "ryokai",
@@ -2993,7 +4937,13 @@
       "img": "ryokai.webp",
       "easy": "「分かりました」と 短く 伝える ことばです。",
       "en": "understood / got it",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "ページの こと、了解です。",
+        "where": "ビジネスメール"
+      },
+      "example": "同僚の チャットに「了解です」と 返します。"
     },
     {
       "id": "shochi",
@@ -3002,7 +4952,13 @@
       "img": "shochi.webp",
       "easy": "「分かりました」を、とても ていねいに 言う ことばです。",
       "en": "certainly / understood (polite)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "前に 山田さんは、お客さまに「了解です」と 書きました。お客さまには「承知しました」と 書きます。宛名は「〇〇様」です。",
+        "where": "豆知識"
+      },
+      "example": "お客さまには「承知しました」と 返します。"
     },
     {
       "id": "senmonka",
@@ -3012,7 +4968,13 @@
       "img": "senmonka.webp",
       "easy": "1つの 仕事を とても くわしく 知って いる 人です。",
       "en": "specialist / expert",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "薬剤師さんは、薬の 専門家です。どの 薬が いいか、相談 できます。",
+        "where": "豆知識"
+      },
+      "example": "分からない ことは 専門家に 相談します。"
     },
     {
       "id": "nichiji",
@@ -3021,7 +4983,9 @@
       "img": "nichiji.webp",
       "easy": "何月 何日の 何時か、日と 時間を 合わせた ものです。",
       "en": "date and time",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "入社式の 日時を チャットで 確認します。"
     },
     {
       "id": "hantei",
@@ -3030,7 +4994,9 @@
       "img": "hantei.webp",
       "easy": "合って いるか まちがって いるかを 決める ことです。",
       "en": "judgment / check result",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "example": "テストの 判定を 画面で 確認します。"
     },
     {
       "id": "hakko",
@@ -3039,7 +5005,9 @@
       "img": "hakko.webp",
       "easy": "カードや 紙を 新しく 作って 渡す ことです。",
       "en": "issue (a card/document)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "窓口で 新しい カードを 発行します。"
     },
     {
       "id": "chosen",
@@ -3048,7 +5016,9 @@
       "img": "chosen.webp",
       "easy": "むずかしい ことにも、がんばって やって みる ことです。",
       "en": "challenge",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "上級の ステージにも 挑戦して みます。"
     },
     {
       "id": "keiken",
@@ -3057,7 +5027,10 @@
       "img": "keiken.webp",
       "easy": "まえに 自分で やって、知って いる ことです。",
       "en": "experience",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 28,
+      "example": "日本での インターンは 大切な 経験です。"
     },
     {
       "id": "gekkyu",
@@ -3067,7 +5040,9 @@
       "img": "gekkyu.webp",
       "easy": "1か月 働いて、会社から もらう お金です。",
       "en": "monthly salary",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "募集の ページで 月給を 確認します。"
     },
     {
       "id": "hiyo",
@@ -3076,7 +5051,9 @@
       "img": "hiyo.webp",
       "easy": "何かを する ために かかる お金です。",
       "en": "cost / expense",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "プロジェクトの 費用を 予算と くらべます。"
     },
     {
       "id": "kansei",
@@ -3085,7 +5062,9 @@
       "img": "kansei.webp",
       "easy": "作って いた ものが、さいごまで できあがる ことです。",
       "en": "completion / finished",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "みんなで 協力して サイトが 完成しました。"
     },
     {
       "id": "funiki",
@@ -3094,7 +5073,9 @@
       "img": "funiki.webp",
       "easy": "その 部屋や 会社の、あたたかい・しずか などの 空気です。",
       "en": "atmosphere / vibe",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "ネクストメイクは 明るい 雰囲気の 会社です。"
     },
     {
       "id": "torihiki",
@@ -3103,7 +5084,9 @@
       "img": "torihiki.webp",
       "easy": "会社と 会社で、ものや お金を やりとり する ことです。",
       "en": "business transaction",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "銀行の 取引の 記録が 通帳に 残ります。"
     },
     {
       "id": "kinmusaki",
@@ -3113,7 +5096,9 @@
       "img": "kinmusaki.webp",
       "easy": "自分が 働いて いる 会社の ことです。",
       "en": "workplace / employer",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "申込書に 勤務先の 会社の 名前を 書きます。"
     },
     {
       "id": "kyoka",
@@ -3122,7 +5107,9 @@
       "img": "kyoka.webp",
       "easy": "「やっても いいですよ」と OKを もらう ことです。",
       "en": "permission / approval",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "先輩の 許可を もらってから 公開します。"
     },
     {
       "id": "chumoku",
@@ -3131,7 +5118,9 @@
       "img": "chumoku.webp",
       "easy": "いちばん 大事な 所を みんなで よく 見る ことです。",
       "en": "attention / focus",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "大事な 数字に 注目して 読みましょう。"
     },
     {
       "id": "midoku",
@@ -3140,7 +5129,9 @@
       "img": "midoku.webp",
       "easy": "届いた メッセージを、まだ 読んで いない ことです。",
       "en": "unread (message)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "example": "未読の チャットが 1件 あります。"
     },
     {
       "id": "sashidashinin",
@@ -3149,7 +5140,9 @@
       "img": "sashidashinin.webp",
       "easy": "メールや 手紙を 送った 人の ことです。",
       "en": "sender",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "メールの 差出人の 名前を 確認します。"
     },
     {
       "id": "atesaki",
@@ -3158,7 +5151,9 @@
       "img": "atesaki.webp",
       "easy": "メールや 手紙を 送る 相手の ところです。",
       "en": "recipient / address",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "送る 前に メールの 宛先を 確かめます。"
     },
     {
       "id": "jushin",
@@ -3167,7 +5162,9 @@
       "img": "jushin.webp",
       "easy": "相手からの メールや メッセージを 受け取る ことです。",
       "en": "receiving (email)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N2",
+      "example": "新しい メールを 1件 受信しました。"
     },
     {
       "id": "shainsho",
@@ -3176,7 +5173,9 @@
       "img": "shainsho.webp",
       "easy": "この 会社の 社員だと 示す カードです。",
       "en": "employee ID badge",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "会社に 入る ときは 社員証を 付けます。"
     },
     {
       "id": "kettei",
@@ -3185,7 +5184,9 @@
       "img": "kettei.webp",
       "easy": "「これに する」と はっきり 決める ことです。",
       "en": "decision / confirm",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "内容が 合って いれば 決定を 押します。"
     },
     {
       "id": "shurui",
@@ -3194,7 +5195,9 @@
       "img": "shurui.webp",
       "easy": "形や 中身が ちがう ものの 分け方です。",
       "en": "kind / type / variety",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "薬には いろいろな 種類が あります。"
     },
     {
       "id": "koza-kaisetsu",
@@ -3204,7 +5207,13 @@
       "img": "koza-kaisetsu.webp",
       "easy": "銀行で、自分の 新しい 口座を 作る ことです。",
       "en": "opening a bank account",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "番号札の 機械で「口座開設」を 押そう",
+        "where": "銀行"
+      },
+      "example": "銀行で 口座開設の 番号札を 取ります。"
     },
     {
       "id": "yubin",
@@ -3213,7 +5222,14 @@
       "img": "yubin.webp",
       "easy": "手紙や はがきを 届ける 仕組みです。",
       "en": "postal mail",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 11,
+      "used": {
+        "text": "なぜ 郵便か、封筒の 「？」で 調べましょう。",
+        "where": "銀行"
+      },
+      "example": "キャッシュカードは あとで 郵便で 届きます。"
     },
     {
       "id": "shokuzen",
@@ -3222,7 +5238,13 @@
       "img": "shokuzen.webp",
       "easy": "ご飯を 食べる 前に、くすりを 飲む ことです。",
       "en": "before meals",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "「食前」は 前、「食後」は あとです。",
+        "where": "薬局"
+      },
+      "example": "この 薬は ご飯の 前の 食前に 飲みます。"
     },
     {
       "id": "shokkan",
@@ -3231,7 +5253,13 @@
       "img": "shokkan.webp",
       "easy": "ご飯と ご飯の あいだに、くすりを 飲む ことです。",
       "en": "between meals",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "「食間」は、食べて いる 間では ありません。ご飯と ご飯の 間（ご飯の 2時間 あと くらい）です。",
+        "where": "豆知識"
+      },
+      "example": "食間は ご飯と ご飯の 間の ことです。"
     },
     {
       "id": "koza-bango",
@@ -3240,7 +5268,13 @@
       "img": "koza-bango.webp",
       "easy": "自分の 銀行の 口座を 表す 番号です。",
       "en": "bank account number",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "会社は、給料を 口座に 振り込みます。会社に 口座番号を 知らせます。",
+        "where": "豆知識"
+      },
+      "example": "振込の ときに 口座番号を 使います。"
     },
     {
       "id": "josha",
@@ -3249,7 +5283,13 @@
       "img": "josha.webp",
       "easy": "電車や バスに 乗る ことです。",
       "en": "boarding (a train/bus)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "「駆け込み乗車」と 言います。次の 電車を 待ちましょう。",
+        "where": "豆知識"
+      },
+      "example": "ICOCAを タッチして 電車に 乗車します。"
     },
     {
       "id": "hoken",
@@ -3258,7 +5298,13 @@
       "img": "hoken.webp",
       "easy": "病気や けがの ときに 助けて もらえる 仕組みです。",
       "en": "insurance",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "不正解。4番・5番は、保険と 年金です。",
+        "where": "区役所"
+      },
+      "example": "日本で 安心して 暮らす ために 保険に 入ります。"
     },
     {
       "id": "nenkin",
@@ -3267,7 +5313,13 @@
       "img": "nenkin.webp",
       "easy": "年を とった あとの ために ためて おく お金です。",
       "en": "pension",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "不正解。4番・5番は、保険と 年金です。",
+        "where": "区役所"
+      },
+      "example": "日本で 働く 人は 年金の 手続きも します。"
     },
     {
       "id": "chika",
@@ -3276,7 +5328,14 @@
       "img": "chika.webp",
       "easy": "地面の 下に ある 階や 通路の ことです。",
       "en": "underground / basement",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 3,
+      "used": {
+        "text": "今日は 地下鉄に 乗ります。",
+        "where": "入社初日"
+      },
+      "example": "階段を 下りて 地下の ホームへ 行きます。"
     },
     {
       "id": "tatemono",
@@ -3285,7 +5344,10 @@
       "img": "tatemono.webp",
       "easy": "家や 会社や 店など、建てて ある ものです。",
       "en": "building",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 27,
+      "example": "駅の 近くに 高い 建物が 並んでいます。"
     },
     {
       "id": "yakkyoku",
@@ -3294,7 +5356,9 @@
       "img": "yakkyoku.webp",
       "easy": "くすりを 買ったり もらったり する 店です。",
       "en": "pharmacy / drugstore",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "風邪を ひいたので 薬局で 薬を 買います。"
     },
     {
       "id": "hokosha",
@@ -3303,7 +5367,13 @@
       "img": "hokosha.webp",
       "easy": "道を 歩いて いる 人の ことです。",
       "en": "pedestrian",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "歩行者の 信号が 青に なった！",
+        "where": "入社初日"
+      },
+      "example": "歩行者用の 信号が 青に なりました。"
     },
     {
       "id": "jukyochi",
@@ -3313,7 +5383,13 @@
       "img": "jukyochi.webp",
       "easy": "いま 住んで いる 場所・住所の ことです。",
       "en": "residential address",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "不正解。「住居地」の 所を 読みましょう。",
+        "where": "区役所"
+      },
+      "example": "在留カードの うらに 住居地が 書かれます。"
     },
     {
       "id": "inai",
@@ -3322,7 +5398,14 @@
       "img": "inai.webp",
       "easy": "決まった 時間や 数を こえない 中の ことです。",
       "en": "within (time/limit)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 36,
+      "used": {
+        "text": "また 引っこしたら、2週間 以内に 来ましょう。",
+        "where": "区役所"
+      },
+      "example": "電話は 3コール 以内に 出ましょう。"
     },
     {
       "id": "ijo",
@@ -3331,7 +5414,14 @@
       "img": "ijo.webp",
       "easy": "その 数と 同じか、それより 多い ことです。",
       "en": "more than / at least",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "minna": 36,
+      "used": {
+        "text": "日本には、飲み物の 自動販売機が 200万台 以上 あります（2023年）。夜でも、すぐ 飲み物が 買えます。",
+        "where": "日本の なぜ？"
+      },
+      "example": "電車が 5分 以上 おくれたら 証明書が 出ます。"
     },
     {
       "id": "ozara",
@@ -3340,7 +5430,13 @@
       "img": "ozara.webp",
       "easy": "みんなで 分けて 食べる、大きな お皿です。",
       "en": "large shared platter",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "大皿の 料理は、取り皿に 同じくらい 分けます。",
+        "where": "豆知識"
+      },
+      "example": "大皿の サラダを 取り皿に 分けます。"
     },
     {
       "id": "zandaka",
@@ -3349,7 +5445,9 @@
       "img": "zandaka.webp",
       "easy": "カードや 口座に いま 残って いる お金です。",
       "en": "remaining balance",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "ICOCAの 残高を 券売機で 確認します。"
     },
     {
       "id": "keiyu",
@@ -3358,7 +5456,9 @@
       "img": "keiyu.webp",
       "easy": "とちゅうの 駅や 場所を 通って 行く ことです。",
       "en": "via / passing through",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "本町 経由で 阿波座駅へ 行きます。"
     },
     {
       "id": "gomi",
@@ -3366,7 +5466,13 @@
       "icon": "🗑️",
       "easy": "いらなく なって、すてる 物です。",
       "en": "garbage / trash",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "日本では、ごみを 出す 曜日が 決まって います。",
+        "where": "ごみ出し"
+      },
+      "example": "ごみは、朝 8時までに 出します。"
     },
     {
       "id": "bunbetsu",
@@ -3374,7 +5480,13 @@
       "icon": "♻️",
       "easy": "ごみを 種類ごとに 分ける ことです。",
       "en": "sorting (garbage by type)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ごみを 分けましょう。これが 分別です。",
+        "where": "ごみ出し"
+      },
+      "example": "ペットボトルと 缶を 分別します。"
     },
     {
       "id": "moeru",
@@ -3383,7 +5495,13 @@
       "icon": "🔥",
       "easy": "火で 焼けて、なくなる ことです。",
       "en": "to burn",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ほかの 町では「燃える ごみ」とも 言います。",
+        "where": "ごみ出し"
+      },
+      "example": "この ごみは 燃える ごみです。"
     },
     {
       "id": "shigen",
@@ -3391,7 +5509,13 @@
       "icon": "🔄",
       "easy": "もう 一度 使える 物です。缶や びんや 紙です。",
       "en": "resources (recyclables)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "不正解。ペットボトルは 資源ごみです。",
+        "where": "ごみ出し"
+      },
+      "example": "古い 新聞は、資源に なります。"
     },
     {
       "id": "yobi",
@@ -3399,7 +5523,13 @@
       "icon": "📅",
       "easy": "月曜日・火曜日・水曜日 などです。",
       "en": "day of the week",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "日本では、ごみを 出す 曜日が 決まって います。",
+        "where": "ごみ出し"
+      },
+      "example": "今日は 何曜日ですか。"
     },
     {
       "id": "nittei",
@@ -3407,7 +5537,13 @@
       "icon": "📅",
       "easy": "何日の 何時に するか という 予定です。",
       "en": "schedule (the date and time of an event)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "日程を 決める メールを お願いします。",
+        "where": "日程の メール"
+      },
+      "example": "会議の 日程を メールで 送ります。"
     },
     {
       "id": "tsugou",
@@ -3416,7 +5552,13 @@
       "icon": "🗓️",
       "easy": "その 時間に できるか どうか です。",
       "en": "whether a time works for someone (availability)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "山本社長の 都合も 入れました。",
+        "where": "日程の メール"
+      },
+      "example": "来週の 都合は いかがですか。"
     },
     {
       "id": "kouho",
@@ -3425,7 +5567,13 @@
       "icon": "🗳️",
       "easy": "えらぶ 前の、いくつかの 案です。",
       "en": "candidate / option to choose from",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "見つけました！ これが 候補日です。",
+        "where": "日程の メール"
+      },
+      "example": "候補を 3つ 書いて、相手に 選んで もらいます。"
     },
     {
       "id": "gaishutsu",
@@ -3433,7 +5581,9 @@
       "icon": "🚶",
       "easy": "仕事で 会社の 外に 出かけて いる ことです。",
       "en": "out of the office (on business)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "ヘンディさんは 外出して います。5時に 帰ります。"
     },
     {
       "id": "keitai",
@@ -3441,7 +5591,13 @@
       "icon": "📱",
       "easy": "いつも 持って いる 電話（スマホ）です。",
       "en": "mobile phone",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "6時までに、携帯ですね。",
+        "where": "会社の 電話（上級）"
+      },
+      "example": "携帯の 番号を メモに 書きます。"
     },
     {
       "id": "fukusho",
@@ -3450,7 +5606,9 @@
       "icon": "🔁",
       "easy": "聞いた ことを、もう一度 言って 確かめる ことです。",
       "en": "repeating back to confirm",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "電話番号を 聞いたら、復唱して 確かめます。"
     },
     {
       "id": "henko",
@@ -3458,7 +5616,9 @@
       "icon": "🔄",
       "easy": "決めた ことを 変える ことです。",
       "en": "change (of a plan)",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "会議の 時間が 変更に なりました。"
     },
     {
       "id": "port",
@@ -3466,7 +5626,9 @@
       "icon": "🔌",
       "easy": "サーバーが 使う、番号の ついた 入り口です。",
       "en": "port (network)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N1",
+      "example": "この アプリは、ポート 3000 を 使います。"
     },
     {
       "id": "process",
@@ -3474,7 +5636,9 @@
       "icon": "⚙️",
       "easy": "パソコンの 中で 今 動いて いる プログラムです。",
       "en": "process (a running program)",
-      "kind": "it"
+      "kind": "it",
+      "jlpt": "N1",
+      "example": "動いて いる プロセスを 調べます。"
     },
     {
       "id": "tomeru",
@@ -3483,7 +5647,9 @@
       "icon": "✋",
       "easy": "動いて いる ものを、動かない ように する ことです。",
       "en": "to stop (something)",
-      "kind": "life"
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "古い サーバーを 止めてから、もう 一度 動かします。"
     },
     {
       "id": "kikikaesu",
@@ -3492,7 +5658,13 @@
       "icon": "↩️",
       "easy": "相手の 話に、もう一度 質問する ことです。",
       "en": "to ask back",
-      "kind": "work"
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "聞き返しにも 答えられましたね！",
+        "where": "チャットで 質問（上級）"
+      },
+      "example": "分からない ときは、聞き返しても いいです。"
     }
   ]
 }

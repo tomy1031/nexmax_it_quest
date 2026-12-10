@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { supabaseClient } from "@/lib/auth";
 import { setRuntimeReadings } from "@/lib/furigana-index";
+import { setRuntimeSpeakReadings } from "@/lib/speak-text";
 import { t } from "@/lib/t";
 import { validateAppSettings, type AppSettings } from "@/lib/app-settings-rules";
 import { fakeProgress } from "@/lib/progress-fake";
@@ -147,9 +148,12 @@ export async function saveAppSettings(v: AppSettings): Promise<SaveResult> {
   }
 }
 
-/** 先生の名前の読みを、画面のふりがなに足す（はじめの値も、DB から読んだ値も）。 */
+/** 先生の名前の読みを、画面のふりがなと読み上げに足す（はじめの値も、DB から読んだ値も）。 */
 export function syncTeacherReading(): void {
-  const apply = (s: AppSettings) => setRuntimeReadings([[s.teacherName, s.teacherReading]]);
+  const apply = (s: AppSettings) => {
+    setRuntimeReadings([[s.teacherName, s.teacherReading]]);
+    setRuntimeSpeakReadings([[s.teacherName, s.teacherReading]]);
+  };
   apply(useAppSettings.getState());
   useAppSettings.subscribe(apply);
 }

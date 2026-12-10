@@ -677,10 +677,15 @@ async function main() {
     if (await openMenu()) {
       await checkScreen("09_menu");
 
-      // 10. ことばノート
+      // 10. ことばノート ＆ 文法ノート（N4以上）
       await page.getByTestId("menu-words").click();
       await page.waitForSelector('[data-testid="wordbook"]', { timeout: 5000 });
       await checkScreen("10_word_book");
+      await page.getByTestId("wordbook-tab-grammar").click();
+      await page.waitForSelector('[data-testid="grammar-book"]', { timeout: 5000 });
+      await checkScreen("10b_grammar_book");
+      await page.getByTestId("wordbook-tab-words").click();
+      await page.waitForTimeout(150);
 
       // 11. ことばテスト
       const quizBtn = page.getByTestId("wordbook-quiz");

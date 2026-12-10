@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { canBack, dialogueNext, goBack, shownLine, useDialogueBack } from "@/lib/dialogue-back";
-import { speakJa, stopSpeak, useCanSpeak } from "@/lib/speak";
+import { stopSpeak } from "@/lib/speak";
 import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
 import { useAppSettings } from "@/lib/app-settings";
 import { usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
+import { SpeakButton } from "@/ui/SpeakButton";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -20,12 +21,13 @@ function speakerBadgeColor(who: string): string {
   if (who === "nexmax") return "bg-[#1e80cf]";
   if (who === "hendy") return "bg-[#d66838]";
   if (who === "yamamoto") return "bg-[#2f6b4f]";
+  if (who === "teacher") return "bg-[#d4578a]";
   if (who === "announce") return "bg-[#8f6626]";
   return "bg-[#6e5648]";
 }
 
 const sideBtn =
-  "flex min-h-11 items-center justify-center gap-1 rounded-2xl border-2 border-[#3b2c23] bg-[#4a382c] px-3 py-2 text-base font-extrabold text-white";
+  "flex min-h-11 items-center justify-center gap-1 rounded-2xl border-2 border-[#3b2c23] bg-[#4a382c] px-3 pt-2.5 pb-1.5 text-base leading-snug font-extrabold text-white shadow-[0_3px_0_#3b2c23]";
 
 /**
  * セリフの 枠（1画面 1文）。枠の どこを 押しても 次へ 進む。
@@ -36,8 +38,6 @@ export function Dialogue() {
   const current = usePlay((s) => s.line);
   const log = usePlay((s) => s.log);
   const back = useDialogueBack((s) => s.back);
-  const canSpeak = useCanSpeak();
-  const [spokenText, setSpokenText] = useState("");
   const nickname = useGame((s) => s.profile.nickname);
   // 台本の 変数（メニューで 決めた 料理の %food% など）
   const vars = usePlay((s) => s.vars);
@@ -57,7 +57,6 @@ export function Dialogue() {
   if (!line) return null;
   const earlier = back > 0;
   const text = fill(line.text, { ...vars, nickname, name, teacher });
-  const speaking = spokenText === text;
   // 撮った顔写真はキャラのセリフに出さない（tomy さん 2026-12-04）
   const face =
     line.who === "nexmax"
@@ -85,13 +84,13 @@ export function Dialogue() {
         <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
           <span className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center rounded-full border border-white/60 px-3.5 py-0.5 text-sm font-extrabold text-white shadow-xs ${speakerBadgeColor(line.who)}`}
+              className={`inline-flex items-center rounded-full border border-white/60 px-3.5 pt-1.5 pb-0.5 text-sm leading-snug font-extrabold text-white shadow-xs ${speakerBadgeColor(line.who)}`}
             >
               <RubyText text={speakerName(line.who, nickname)} />
             </span>
             {earlier ? (
               <span
-                className="inline-flex items-center rounded-full bg-[#8a5a0c] px-3 py-0.5 text-sm font-extrabold text-white"
+                className="inline-flex items-center rounded-full bg-[#8a5a0c] px-3 pt-1.5 pb-0.5 text-sm leading-snug font-extrabold text-white"
                 data-testid="dialogue-back-badge"
               >
                 <RubyText text={t("hud.backBadge")} />
@@ -116,21 +115,7 @@ export function Dialogue() {
               ◀ <RubyText text={t("hud.back")} />
             </button>
           ) : null}
-          {canSpeak ? (
-            <button
-              type="button"
-              aria-pressed={speaking}
-              className={`${sideBtn} ${speaking ? "bg-[#8a5a0c] ring-2 ring-[#e0a020]" : ""}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSpokenText(text);
-                speakJa(text, { onEnd: () => setSpokenText("") });
-              }}
-              data-testid="dialogue-speak"
-            >
-              🔊 <RubyText text={t("hud.speak")} />
-            </button>
-          ) : null}
+          <SpeakButton text={text} who={line.who} stopPropagation testid="dialogue-speak" />
           {/* つぎへ（大きめ。枠の どこを押しても 進む） */}
           <button
             type="button"

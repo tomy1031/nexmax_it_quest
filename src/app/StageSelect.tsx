@@ -41,6 +41,7 @@ import { WordQuiz, type QuizMode } from "@/ui/hud/WordQuiz";
 import { CertShelf } from "@/ui/hud/Menu";
 import { WHYS } from "@/lib/whys";
 import { RubyText } from "@/ui/RubyText";
+import { SpeakButton } from "@/ui/SpeakButton";
 import { IconCheck, IconPlay, IconShirt } from "@/ui/icons";
 
 const BASE = import.meta.env.BASE_URL;
@@ -819,8 +820,16 @@ export function StageSelect() {
           {/* 左下：ネクマックスの案内・今日の5問・日本のなぜ？（コンパクトに抑えて3Dマップとアバターを広く見せる） */}
           <div className="pointer-events-auto flex flex-col items-start gap-1.5 pt-28 lg:sticky lg:bottom-0.5 lg:pt-0">
             <div className="glass-rainbow pop max-w-[272px] rounded-[22px] px-3.5 py-2.5">
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#235d6e] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-                <RubyText text={t("speaker.nexmax")} />
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#235d6e] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                  <RubyText text={t("speaker.nexmax")} />
+                </span>
+                <SpeakButton
+                  text={t("select.welcome")}
+                  who="nexmax"
+                  variant="icon"
+                  testid="select-welcome-speak"
+                />
               </div>
               <p className="text-ink text-sm leading-relaxed font-extrabold">
                 <RubyText text={t("select.welcome")} />
