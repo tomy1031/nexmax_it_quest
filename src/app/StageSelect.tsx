@@ -712,10 +712,13 @@ export function StageSelect() {
               </div>
             </div>
 
-            {/* 複数エリアの タブ（横スクロール可能で 何エリアでも 増やせる） */}
+            {/*
+              複数エリアの タブ（横スクロール可能で 何エリアでも 増やせる）。
+              エリア5 を 足したので、1280px の 画面に 5つが 切れずに 入る 大きさに した（アイコンと すき間を 少し 小さく）。
+            */}
             <nav
               aria-label={t("select.areaNav")}
-              className="pretty-scroll flex min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-0.5"
+              className="pretty-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
             >
               {townAreas.map((area) => {
                 const on = area.id === activeArea;
@@ -727,7 +730,11 @@ export function StageSelect() {
                     aria-pressed={on}
                     onClick={() => selectArea(area.id)}
                     data-testid={`area-tab-${area.id}`}
-                    className={`flex shrink-0 items-center gap-2 rounded-[20px] border-2 px-3 py-1.5 text-left transition ${
+                    ref={(el) => {
+                      // えらんだ エリアの タブが 画面の 外に ある ときは、見える 所まで 動かす（せまい 画面）
+                      if (el && on) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+                    }}
+                    className={`flex shrink-0 items-center gap-1.5 rounded-[20px] border-2 px-2.5 py-1.5 text-left transition ${
                       on
                         ? "border-white bg-[linear-gradient(180deg,#30c286,#1c9565)] text-white shadow-[0_3px_0_#136848,0_6px_14px_rgba(28,149,101,0.3)]"
                         : `${area.tint} text-ink shadow-xs hover:-translate-y-0.5`
@@ -736,7 +743,7 @@ export function StageSelect() {
                     <img
                       src={`${BASE}${area.iconImg}`}
                       alt=""
-                      className="h-9 w-9 shrink-0 drop-shadow-[0_2px_4px_rgba(74,52,38,0.18)]"
+                      className="h-7 w-7 shrink-0 drop-shadow-[0_2px_4px_rgba(74,52,38,0.18)]"
                     />
                     <span className="flex flex-col leading-tight">
                       <span className="flex items-center gap-1.5 text-xs font-black">
