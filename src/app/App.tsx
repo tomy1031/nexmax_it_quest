@@ -14,6 +14,10 @@ const DiveScreen = lazy(() => import("@/app/DiveScreen"));
 const StageScreen = lazy(() => import("@/app/StageScreen"));
 const CertificatePage = lazy(() => import("@/app/CertificatePage"));
 const FactoryScreen = lazy(() => import("@/app/FactoryScreen"));
+const LibraryScreen = lazy(() => import("@/app/library/LibraryScreen"));
+const LibraryGameScreen = lazy(() =>
+  import("@/app/library/LibraryScreen").then((m) => ({ default: m.LibraryGameScreen })),
+);
 const AdminScreen = lazy(() =>
   import("@/app/AdminScreen").then((m) => ({ default: m.AdminScreen })),
 );
@@ -68,6 +72,9 @@ export function App() {
           <Route path="/certificate/:id">
             {(params) => <CertificatePage stageId={params.id} />}
           </Route>
+          {/* ネクストメイクライブラリ（docs/design/11_ネクストメイクライブラリ.md。まんが・読みものの 道は L1 が 足す） */}
+          <Route path="/library" component={LibraryScreen} />
+          <Route path="/library/game/:id">{(params) => <LibraryGameScreen id={params.id} />}</Route>
           <Route path="/admin" component={AdminScreen} />
           <Route path="/factory" component={FactoryScreen} />
           <Route>
