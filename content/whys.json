@@ -405,6 +405,42 @@
       "en": "If many short messages arrive one by one, the other person's work is interrupted many times. Put the greeting and the whole question in one message.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "eew",
+      "title": "なぜ ゆれる 前に スマホが 鳴りますか？",
+      "text": "地震の はやい 波を 見つけて、強い ゆれより 先に 知らせる からです。",
+      "more": "震源に 近い 所では、間に合わない ことも あります。",
+      "en": "An earthquake sends out a fast wave (P-wave) with weak shaking and a slower wave (S-wave) with strong shaking. Seismometers near the source catch the fast wave, and the Japan Meteorological Agency sends the Earthquake Early Warning before the strong shaking arrives. Near the source, the warning may come too late.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "elevator",
+      "title": "なぜ エレベーターを 使いませんか？",
+      "text": "地震で 止まって、中に 閉じこめられる ことが ある からです。",
+      "more": "点検の ため、また 動くまで 時間が かかる ことも あります。",
+      "en": "Elevators stop automatically when they sense an earthquake, and people can get trapped inside. Even if the building is fine, power cuts and safety checks can keep them stopped for a long time. Use the stairs.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kunren",
+      "title": "なぜ 避難訓練を しますか？",
+      "text": "体で 覚えて おくと、本当の ときに あわてない からです。",
+      "more": "9月1日は「防災の日」です。",
+      "en": "Companies and schools in Japan hold evacuation drills so that people can move without panicking in a real disaster. September 1st is Disaster Prevention Day, in memory of the Great Kanto Earthquake of 1923.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "jishin-ooi",
+      "title": "なぜ 日本は 地震が 多いですか？",
+      "text": "日本は、プレートと プレートの 境目の 上に ある からです。",
+      "more": "世界の 大きな 地震の 約2割が、日本の 近くで 起きます。",
+      "en": "Japan sits where several tectonic plates meet. One plate sinks under another and the strain is released as earthquakes. About 20% of the world's earthquakes of magnitude 6 or more happen around Japan.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

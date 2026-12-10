@@ -5665,6 +5665,85 @@
         "where": "チャットで 質問（上級）"
       },
       "example": "分からない ときは、聞き返しても いいです。"
+    },
+    {
+      "id": "jishin",
+      "word": "地震",
+      "icon": "🌏",
+      "easy": "地面が 大きく ゆれる ことです。",
+      "en": "earthquake",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "日本は 地震が 多い 国です。"
+    },
+    {
+      "id": "yure",
+      "word": "ゆれ",
+      "forms": ["ゆれる", "ゆれて"],
+      "icon": "〰️",
+      "easy": "物や 地面が 左右に 動く ことです。",
+      "en": "shaking / tremor",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ゆれて いる 間は、どう しますか。",
+        "where": "地震の そなえ"
+      },
+      "example": "ゆれが 止まるまで、机の 下に います。"
+    },
+    {
+      "id": "hinan",
+      "word": "避難",
+      "icon": "🏃",
+      "easy": "あぶない 所から、安全な 所へ にげる ことです。",
+      "en": "evacuation",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "あぶない ときは、すぐに 避難します。"
+    },
+    {
+      "id": "hinan-basho",
+      "word": "避難場所",
+      "icon": "🌳",
+      "easy": "あぶない とき、すぐに にげる 公園や 広場です。",
+      "en": "evacuation area (where you run to first)",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "近くの 避難場所を 地図で 調べます。"
+    },
+    {
+      "id": "hinanjo",
+      "word": "避難所",
+      "icon": "🏫",
+      "easy": "家に 住めない 人が、しばらく 生活する 所です。学校が 多いです。",
+      "en": "evacuation shelter (where you stay for a while)",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "近くの 小学校が 避難所に なります。"
+    },
+    {
+      "id": "tsunami",
+      "word": "津波",
+      "icon": "🌊",
+      "easy": "地震の あとに、海から 来る 大きな 波です。",
+      "en": "tsunami",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "津波が 来ます。どこへ にげますか。",
+        "where": "地震の そなえ"
+      },
+      "example": "津波の ときは、高い 所へ 行きます。"
+    },
+    {
+      "id": "anpi",
+      "word": "安否",
+      "icon": "📨",
+      "easy": "無事か どうか です。",
+      "en": "safety status (whether someone is safe)",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "地震の あと、会社に 安否を 連絡します。"
     }
   ]
 }

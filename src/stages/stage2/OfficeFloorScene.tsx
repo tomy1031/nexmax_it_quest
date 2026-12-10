@@ -23,6 +23,8 @@ import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/w
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { BosaiParts } from "@/stages/stage2/bosai-parts";
+import { BOSAI_ANCHORS, BOSAI_SHOTS } from "@/stages/stage2/bosai-shots";
 import { DenwaParts } from "@/stages/stage2/denwa-parts";
 import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
 import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
@@ -198,6 +200,8 @@ export function OfficeFloorScene() {
   useSceneLayout({
     anchors: {
       elevator: { pos: [3.2, 0, 2.1], yaw: -Math.PI / 2 },
+      // 地震の そなえ（自分の 席）
+      ...BOSAI_ANCHORS,
     },
     walk: WALK,
     blocks: BLOCKS,
@@ -212,6 +216,8 @@ export function OfficeFloorScene() {
       ...SHITSUMON_SHOTS,
       // 日程の メール（かべの 画面の 来週の 予定）
       ...MAIL_SHOTS,
+      // 地震の そなえ（机の 上の スマホ・机の 下・ゆれの あとの 部屋）
+      ...BOSAI_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -231,6 +237,8 @@ export function OfficeFloorScene() {
   const sectionId = usePlay((s) => s.sectionId);
   const denwaStage = stageId === "denwa" || stageId === "denwa-adv";
   const hendyAway = denwaStage && sectionId !== "s03-modoru";
+  // 地震の そなえ: ヘンディさんと 社員は bosai-parts.tsx が 出す（ゆれの 間は 机の 下）
+  const bosai = stageId === "bosai";
   const hendyCalling = useHendyCalling();
   // チャットで 質問: ヘンディさんは 自分の 仕事で いそがしい（解決の 場面までは パソコンを 打って いる）
   const shitsumonStage = stageId === "shitsumon" || stageId === "shitsumon-adv";
@@ -453,28 +461,30 @@ export function OfficeFloorScene() {
       <Many url="office/planter-divider" at={AT_PLANTER} />
       <Many url="home/wall-art" at={AT_ART} />
 
-      {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人） */}
-      <Suspense fallback={null}>
-        {[
-          { x: ISLANDS[0]! + DESK_DX[0]!, i: 4 },
-          { x: ISLANDS[1]! + DESK_DX[0]!, i: 7 },
-        ].map((p) => (
-          <group key={p.x} position={[p.x, 0, BACK_Z - 0.85]}>
-            <Chibi
-              config={{ ...npcLook(p.i, "suit"), bag: false }}
-              motion="sitting"
-              phase={p.i * 0.2}
-            />
-          </group>
-        ))}
-        <Strolling />
-        {/* ヘンディさんと 話して いる 社員（話し中の ときだけ 出る） */}
-        {testerActive && hendyState === "talking" && (
-          <group position={[HENDY_DESK[0] - 0.88, 0, 1.65]} rotation={[0, 1.35, 0]}>
-            <Chibi config={coworkerLook} motion="talking" expression="happy" phase={0.7} />
-          </group>
-        )}
-      </Suspense>
+      {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人）。地震の そなえでは bosai-parts.tsx */}
+      {!bosai && (
+        <Suspense fallback={null}>
+          {[
+            { x: ISLANDS[0]! + DESK_DX[0]!, i: 4 },
+            { x: ISLANDS[1]! + DESK_DX[0]!, i: 7 },
+          ].map((p) => (
+            <group key={p.x} position={[p.x, 0, BACK_Z - 0.85]}>
+              <Chibi
+                config={{ ...npcLook(p.i, "suit"), bag: false }}
+                motion="sitting"
+                phase={p.i * 0.2}
+              />
+            </group>
+          ))}
+          <Strolling />
+          {/* ヘンディさんと 話して いる 社員（話し中の ときだけ 出る） */}
+          {testerActive && hendyState === "talking" && (
+            <group position={[HENDY_DESK[0] - 0.88, 0, 1.65]} rotation={[0, 1.35, 0]}>
+              <Chibi config={coworkerLook} motion="talking" expression="happy" phase={0.7} />
+            </group>
+          )}
+        </Suspense>
+      )}
 
       <Prop url="home/plant" position={[-6.4, 0, -4.4]} />
       <Prop url="home/plant" position={[6.5, 0, -4.45]} scale={0.85} />
@@ -503,7 +513,7 @@ export function OfficeFloorScene() {
       />
 
       {/* ヘンディさん（自分の 席の 横に 立って いる。会社の 電話では 会議中で いない） */}
-      {!hendyAway && (
+      {!hendyAway && !bosai && (
         <Interactable
           id="hendy"
           approach={[HENDY_DESK[0] + 0.2, 2.35]}
@@ -704,6 +714,7 @@ export function OfficeFloorScene() {
       {denwaStage && <DenwaParts adv={stageId === "denwa-adv"} />}
       {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
       {stageId === "mail" && <MailParts />}
+      {bosai && <BosaiParts />}
       <Ready />
     </>
   );

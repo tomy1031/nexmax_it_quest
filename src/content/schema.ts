@@ -86,6 +86,8 @@ export const sceneId = z.enum([
   "gomi",
   /** クリニック（病院の 受付と 診察。docs/design/08_ランチと飲み会.md §5-5）。 */
   "clinic",
+  /** 会社の 前の 通りと 公園（地震の そなえ: 避難の 看板・安否の 連絡。docs/design/08_ランチと飲み会.md §5-6）。 */
+  "bosai-machi",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -135,6 +137,8 @@ export const panelId = z.enum([
   "pin",
   /** 会議の 日を 決める（予定の 表で 空いて いる 時間を さがす・見本の メール・山田さんの メール・返事と 予定に 入れる。content/nittei.json。docs/design/09 §13）。 */
   "nittei",
+  /** 会社の 安否確認に 自分で 返事を 書く（地震の そなえ。docs/design/08_ランチと飲み会.md §5-6）。 */
+  "anpi",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
