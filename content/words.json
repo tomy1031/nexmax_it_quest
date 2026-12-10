@@ -3311,6 +3311,47 @@
       "easy": "とちゅうの 駅や 場所を 通って 行く ことです。",
       "en": "via / passing through",
       "kind": "life"
+    },
+    {
+      "id": "gomi",
+      "word": "ごみ",
+      "icon": "🗑️",
+      "easy": "いらなく なって、すてる 物です。",
+      "en": "garbage / trash",
+      "kind": "life"
+    },
+    {
+      "id": "bunbetsu",
+      "word": "分別",
+      "icon": "♻️",
+      "easy": "ごみを 種類ごとに 分ける ことです。",
+      "en": "sorting (garbage by type)",
+      "kind": "life"
+    },
+    {
+      "id": "moeru",
+      "word": "燃える",
+      "forms": ["燃えない"],
+      "icon": "🔥",
+      "easy": "火で 焼けて、なくなる ことです。",
+      "en": "to burn",
+      "kind": "life"
+    },
+    {
+      "id": "shigen",
+      "word": "資源",
+      "icon": "🔄",
+      "easy": "もう 一度 使える 物です。缶や びんや 紙です。",
+      "en": "resources (recyclables)",
+      "kind": "life"
+    },
+    {
+      "id": "yobi",
+      "word": "曜日",
+      "icon": "📅",
+      "easy": "月曜日・火曜日・水曜日 などです。",
+      "en": "day of the week",
+      "kind": "life"
     }
   ]
 }

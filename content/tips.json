@@ -765,6 +765,24 @@
       "en": "Japanese companies usually pay salaries by bank transfer (furikomi). Tell your company your bank name, branch number and account number. You can check the payment in your bankbook or at an ATM with your cash card.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "gomi",
+      "title": "ごみの 曜日",
+      "text": "ごみは、決まった 曜日の 朝に 出します。曜日は 町で ちがいます。",
+      "more": "大阪市は、普通ごみが 週2回。ほかの ごみは 週1回です。",
+      "en": "In Japan you put out each kind of garbage only on its own collection day. The days are different in each area, even inside Osaka City (check the city's garbage map or the notice board of your building). In Osaka City, ordinary garbage is collected twice a week; plastics, cans/bottles/PET bottles, and paper/clothes once a week each.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "bunbetsu",
+      "title": "大阪市の 分別",
+      "text": "普通ごみ・プラスチック・缶 びん ペットボトル・古紙 衣類に 分けます。",
+      "more": "電池は、スーパーや 区役所の 回収ボックスに 入れます。",
+      "en": "Osaka City sorts household garbage into ordinary garbage (kitchen waste etc.), plastics (including PET bottle caps and labels), cans/bottles/PET bottles, and paper/clothes. Rinse containers and open milk cartons. Dry-cell batteries go into the collection boxes at ward offices and supermarkets, not into the garbage.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

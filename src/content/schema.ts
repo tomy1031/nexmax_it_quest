@@ -48,6 +48,8 @@ export const speakerId = z.enum([
   "pharmacist",
   /** 区役所の 窓口の 人（名前の 無い 人。区役所の ステージ）。 */
   "clerk",
+  /** マンションの 管理人さん（名前の 無い 人。ごみの ステージ）。 */
+  "kanrinin",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -76,6 +78,8 @@ export const sceneId = z.enum([
   "kuyakusho",
   /** 銀行（休みの日: 口座を 作る。docs/design/08_ランチと飲み会.md §5-3）。 */
   "ginko",
+  /** マンションの ごみ置き場（ごみの 日と 分別。docs/design/08_ランチと飲み会.md §5-4）。 */
+  "gomi",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -1194,6 +1198,13 @@ export const talk = z.object({
   steps: z.array(talkStep).min(1),
   /** true なら、Gemini の キーが 無い ときは 出さずに 先へ 進む（書く 形だけで 進める 練習。朝礼の 報告）。 */
   optional: z.boolean().optional(),
+  /**
+   * optional の 会話で、キーが 無い ときに 代わりに 出す「書いて 伝える」形（選択式に しない。必ず守るルール3）。
+   * 学生が 自分で 文を 書き、check の ことばの 組が need こ 入って いれば 伝わる（docs/design/08_ランチと飲み会.md §5-4）。
+   */
+  write: talkAsk
+    .extend({ check: z.array(checkGroup).min(1), need: z.number().int().min(1) })
+    .optional(),
   /** さいごに 相手が 言う 文。 */
   closing: learnerText.optional(),
   /** 見本なしの 会話（上級）。あれば、会話の はじめに「見本なしで 話す」ボタンが 出る。 */
