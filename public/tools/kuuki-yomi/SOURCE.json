@@ -1,0 +1,10 @@
+{
+  "note": "scripts/sync_kuuki_yomi.mjs が 写した ゲームの 版。中身は 手で 直さず、ゲームの リポジトリで 直して 写し直す。",
+  "branch": "claude/japanese-business-etiquette-polish-62f29d",
+  "commit": "30d519f1db4be9b2ff735883909a4924cdf452a4",
+  "academy": {
+    "note": "scripts/sync_kuuki_yomi.mjs（IT Quest）が academy の public/tools/kuuki-yomi/ を そのまま 写した 版。",
+    "commit": "75559e3c341f31abb85ab93715124d717f700fa1",
+    "head": "75559e3c341f31abb85ab93715124d717f700fa1"
+  }
+}
