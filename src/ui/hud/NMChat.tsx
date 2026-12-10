@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import chatJson from "@content/nmchat.json";
 import type { ChatFile } from "@/content/schema";
+import { stopSpeak } from "@/lib/speak";
 import { useGame } from "@/lib/store";
 import { usePlay } from "@/stages/play-store";
 import { dateJa, fill, t } from "@/lib/t";
@@ -8,6 +9,7 @@ import { gameDate } from "@/lib/season";
 import { questEvents } from "@/stages/events";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
+import { SpeakButton } from "@/ui/SpeakButton";
 import { useMyFace } from "@/ui/use-photo";
 
 const CHAT = chatJson as ChatFile;
@@ -28,6 +30,7 @@ export function NMChat({
   channel?: string;
 }) {
   const [channel, setChannel] = useState<string | null>(mode === "view" ? must : null);
+  useEffect(() => () => stopSpeak(), [channel]);
   const stage2 = useGame((s) => Boolean(s.stages.stage2));
   const stage3 = useGame((s) => Boolean(s.stages.stage3));
   const shogai = useGame((s) => Boolean(s.stages.shogai));
@@ -138,6 +141,8 @@ export function NMChat({
             >
               {current.messages.map((m, i) => {
                 const isMe = m.from === "me";
+                const filledLines = m.lines.map((l) => fill(l, vars));
+                const fullText = filledLines.join(" ");
                 return (
                   <div
                     key={i}
@@ -151,15 +156,23 @@ export function NMChat({
                           : "rounded-tl-md border-[#ecdcc0] bg-[#f7efe0]"
                       }`}
                     >
-                      <p className="mb-0.5 flex items-baseline gap-2">
-                        <span className="text-sm font-extrabold text-[#2e6c78]">
-                          <RubyText text={chatName(m.from)} />
-                        </span>
-                        <span className="text-cocoa/65 text-xs font-bold">{m.time}</span>
-                      </p>
-                      {m.lines.map((l, j) => (
+                      <div className="mb-0.5 flex items-center justify-between gap-2">
+                        <p className="flex items-baseline gap-2">
+                          <span className="text-sm font-extrabold text-[#2e6c78]">
+                            <RubyText text={chatName(m.from)} />
+                          </span>
+                          <span className="text-cocoa/65 text-xs font-bold">{m.time}</span>
+                        </p>
+                        <SpeakButton
+                          text={fullText}
+                          who={m.from}
+                          variant="icon"
+                          testid={`nmchat-speak-${i}`}
+                        />
+                      </div>
+                      {filledLines.map((l, j) => (
                         <p key={j} className="text-lg leading-[2.05] font-medium break-words">
-                          <GlossText text={fill(l, vars)} />
+                          <GlossText text={l} />
                         </p>
                       ))}
                     </div>

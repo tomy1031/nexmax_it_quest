@@ -1,13 +1,15 @@
 import { useEffect, useRef } from "react";
 import type { WordEntry } from "@/content/schema";
 import { FURIGANA } from "@/lib/furigana-index";
+import { jlptBadgeColor, kindBadgeColor, kindIcon } from "@/lib/grammar";
 import { speakJa, useCanSpeak } from "@/lib/speak";
 import { useGame } from "@/lib/store";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import { kanaOf } from "@/lib/text/furigana";
 import { wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
+import { SpeakButton } from "@/ui/SpeakButton";
 import { IconClose } from "@/ui/icons";
 
 const BASE = import.meta.env.BASE_URL;
@@ -143,7 +145,7 @@ export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: b
 /** ことばの 絵（絵本風の 絵。無ければ 絵文字）。 */
 export function WordPicture({ word, size }: { word: WordEntry; size: "lg" | "md" | "sm" }) {
   const box =
-    size === "lg" ? "h-40 w-40 sm:h-44 sm:w-44" : size === "md" ? "h-28 w-28" : "h-11 w-11";
+    size === "lg" ? "h-32 w-32 sm:h-36 sm:w-36" : size === "md" ? "h-28 w-28" : "h-11 w-11";
   const emoji = size === "lg" ? "text-7xl" : size === "md" ? "text-6xl" : "text-3xl";
   if (word.img) {
     return (
@@ -164,7 +166,8 @@ export function WordPicture({ word, size }: { word: WordEntry; size: "lg" | "md"
 }
 
 /**
- * ことばの 助け（カードと ことばノートで 同じ 物を 使う）。絵 → ことば → やさしい 日本語 → 英語を 1度に 出す。
+ * ことばの 助け（カードと ことばノートで 同じ 物を 使う）。
+ * 絵 → ことば＋JLPTレベル・カテゴリ・みんなの日本語の課 → やさしい 日本語・英語 → 使われた文・例文を 出す。
  * 文の 全訳は 出さない（その ことばだけ）。
  */
 export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
@@ -192,15 +195,44 @@ export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
             </button>
           )}
         </div>
-        {ok && (
-          <p
-            className="mt-0.5 flex items-center gap-1.5 rounded-full bg-[#8f6626] px-3.5 pt-2 pb-1 text-xs leading-snug font-extrabold text-white"
-            data-testid="word-card-star"
+        {/* JLPT レベル・カテゴリ（IT用語／ビジネス用語／日本の生活）・みんなの日本語の課 */}
+        <div
+          className="mt-1 flex flex-wrap items-center justify-center gap-1.5"
+          data-testid="word-meta"
+        >
+          {word.jlpt && (
+            <span
+              className={`inline-flex items-center rounded-full px-3 py-1 text-xs leading-none font-black text-white shadow-2xs ${jlptBadgeColor(word.jlpt)}`}
+              data-testid="word-jlpt"
+            >
+              JLPT {word.jlpt}
+            </span>
+          )}
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-3 pt-2 pb-1 text-xs leading-snug font-extrabold text-white shadow-2xs ${kindBadgeColor(word.kind)}`}
+            data-testid="word-kind"
           >
-            <span aria-hidden>★</span>
-            <RubyText text={t("word.starred")} />
-          </p>
-        )}
+            <span aria-hidden>{kindIcon(word.kind)}</span>
+            <RubyText text={t(`word.kind.${word.kind}` as UiKey)} />
+          </span>
+          {word.minna && (
+            <span
+              className="inline-flex items-center rounded-full bg-[#5c463a] px-3 pt-2 pb-1 text-xs leading-snug font-extrabold text-white shadow-2xs"
+              data-testid="word-minna"
+            >
+              <RubyText text={t("word.minna", { n: word.minna })} />
+            </span>
+          )}
+          {ok && (
+            <span
+              className="inline-flex items-center gap-1 rounded-full bg-[#8f6626] px-3 pt-2 pb-1 text-xs leading-snug font-extrabold text-white shadow-2xs"
+              data-testid="word-card-star"
+            >
+              <span aria-hidden>★</span>
+              <RubyText text={t("word.starred")} />
+            </span>
+          )}
+        </div>
       </section>
       <section
         className="cream-box flex w-full flex-col items-center gap-1 rounded-[20px] px-5 py-2.5"
@@ -222,6 +254,46 @@ export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
           </p>
         )}
       </section>
+      {(word.used || word.example) && (
+        <section
+          className="flex w-full flex-col gap-2 rounded-[20px] border-2 border-[#e6d4b3] bg-white/95 px-4 py-3 text-left"
+          data-testid="word-examples"
+        >
+          {word.used && (
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                  <span className="inline-block rounded-full bg-[#235d6e] px-2.5 pt-2.5 pb-0.5 text-[11px] leading-snug font-extrabold text-white">
+                    <RubyText text={t("word.used")} />
+                  </span>
+                  <span className="inline-block rounded-full bg-[#6e5648] px-2.5 pt-2.5 pb-0.5 text-[11px] leading-snug font-extrabold text-white">
+                    <RubyText text={word.used.where} />
+                  </span>
+                </div>
+                <p className="text-ink text-base leading-[2.05] font-bold">
+                  <RubyText text={word.used.text} />
+                </p>
+              </div>
+              <SpeakButton text={word.used.text} who="nexmax" variant="icon" />
+            </div>
+          )}
+          {word.example && (
+            <div
+              className={`flex items-start justify-between gap-2 ${word.used ? "border-t border-[#f0e3ca] pt-2" : ""}`}
+            >
+              <div className="min-w-0 flex-1">
+                <span className="mb-1 inline-block rounded-full bg-[#1f8a5e] px-2.5 pt-2.5 pb-0.5 text-[11px] leading-snug font-extrabold text-white">
+                  <RubyText text={t("word.example")} />
+                </span>
+                <p className="text-ink text-base leading-[2.05] font-bold">
+                  <RubyText text={word.example} />
+                </p>
+              </div>
+              <SpeakButton text={word.example} who="nexmax" variant="icon" />
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

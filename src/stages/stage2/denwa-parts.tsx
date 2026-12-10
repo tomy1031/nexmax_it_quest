@@ -5,11 +5,13 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge } from "@/factory/kit";
 import { drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
+import { DENGON_CALLS } from "@/lib/denwa-call";
 import { DENGON_MEMOS, useDengonMemo } from "@/lib/dengon";
 import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import {
+  DENWA_BOARD,
   DENWA_DOOR_A_X,
   DENWA_HENDY_DESK_X,
   DENWA_MEMO,
@@ -28,6 +30,11 @@ import { WhySpot } from "@/three/WhySpot";
 const MEMO = DENGON_MEMOS[0]!;
 /** 電話の 画面に 出る 番号（伝言メモの 正しい 番号と 同じ。数字だけ）。 */
 const CALLER_NO = MEMO.call.join("").match(/\d{2,4}-\d{3,4}-\d{3,4}/)?.[0] ?? "";
+/** 上級（denwa-adv）の 電話と 伝言メモ（docs/design/09_チケットと朝礼.md §11-7）。 */
+const ADV_CALL = DENGON_CALLS[0];
+const ADV_MEMO = DENGON_MEMOS.find((m) => m.noCrib) ?? MEMO;
+/** 上級: ヘンディさんが もどる 時間（行き先 ボード。台本の「5時」と 同じ）。 */
+const ADV_BACK = "17:00";
 /** 会議が 終わる 時間（3D の 札。台本の「2時30分まで」と 同じ）。 */
 const MEETING_END = "14:30";
 
@@ -35,11 +42,18 @@ function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
 }
 
-export function DenwaParts() {
+/**
+ * adv: 上級（denwa-adv）。会議中の 札の 代わりに、ヘンディさんの 机に 行き先 ボード（外出・17:00 もどり）。
+ * 電話の 画面には、店の 電話の 番号だけ（折り返しの 携帯の 番号は 電話で 聞く）。
+ */
+export function DenwaParts({ adv = false }: { adv?: boolean }) {
   const sectionId = usePlay((s) => s.sectionId);
   const ringing = useWaiting("phone");
   const showDesk = useWaiting("hendy-desk");
+  const showBoard = useWaiting("ikisaki");
   const back = sectionId === "s03-modoru";
+  const memo = adv ? ADV_MEMO : MEMO;
+  const callerNo = adv ? (ADV_CALL?.callerNo ?? "") : CALLER_NO;
 
   // 電話を 取った あとは、受話器を 耳に 当てた ことに して 台から 外す。番号は 画面に 残す
   const [answered, setAnswered] = useState(false);
@@ -128,8 +142,14 @@ export function DenwaParts() {
 
   const plate = t("denwa.meetingPlate");
   const memoTexts = useDengonMemo((s) => s.texts);
-  const memoTitle = MEMO.title;
-  const memoTo = t("denwa.memoTo", { who: MEMO.to });
+  const memoTitle = memo.title;
+  const memoTo = t("denwa.memoTo", { who: memo.to });
+  const board = [
+    t("denwaAdv.board"),
+    t("denwaAdv.boardOut"),
+    t("denwaAdv.boardBack"),
+    t("denwaAdv.boardName"),
+  ];
   const memoLines = memoTexts
     ? [memoTexts.dare, memoTexts.ken, memoTexts.bango, memoTexts.jikan]
     : [];
@@ -173,9 +193,10 @@ export function DenwaParts() {
                 ctx.fillStyle = "#ffffff";
                 ctx.textAlign = "center";
                 ctx.font = `800 ${h * 0.3}px ${FONT_FAMILY}`;
-                ctx.fillText("Aoba", w / 2, h * 0.38);
+                // 上級は 登録の ない 番号（だれからかは 電話で 聞く）
+                ctx.fillText(adv ? "TEL" : "Aoba", w / 2, h * 0.38);
                 ctx.font = `800 ${h * 0.3}px ${FONT_FAMILY}`;
-                ctx.fillText(CALLER_NO, w / 2, h * 0.8);
+                ctx.fillText(callerNo, w / 2, h * 0.8);
                 ctx.textAlign = "left";
               }}
             />
@@ -188,7 +209,7 @@ export function DenwaParts() {
       </Interactable>
 
       {/* 会議室A の 戸の「会議中」の 札（ヘンディさんが もどると はずす） */}
-      {!back && (
+      {!back && !adv && (
         <CanvasPanel
           width={0.7}
           height={0.34}
@@ -213,6 +234,68 @@ export function DenwaParts() {
             ctx.textAlign = "left";
           }}
         />
+      )}
+
+      {/* 上級: ヘンディさんの 机の 行き先 ボード（外出・17:00 もどり。濃い 字は 白い 地に 黒。もどると しまう） */}
+      {adv && !back && (
+        <Interactable
+          id="ikisaki"
+          approach={[DENWA_HENDY_DESK_X + 0.15, 1.75]}
+          marker={[DENWA_BOARD[0], 1.25, DENWA_BOARD[2]]}
+          disabled={!showBoard}
+        >
+          <group position={DENWA_BOARD} rotation={[-0.12, 0.18, 0]}>
+            {/* 台と 足（書類の 山に かくれない ように、少し 高く する） */}
+            <mesh position={[0, -0.075, -0.03]}>
+              <boxGeometry args={[0.2, 0.012, 0.09]} />
+              <meshStandardMaterial color="#8a8f98" />
+            </mesh>
+            <mesh position={[0, -0.035, -0.02]}>
+              <boxGeometry args={[0.03, 0.08, 0.02]} />
+              <meshStandardMaterial color="#8a8f98" />
+            </mesh>
+            <mesh position={[0, 0.125, -0.012]}>
+              <boxGeometry args={[0.38, 0.25, 0.014]} />
+              <meshStandardMaterial color="#c4c9d0" />
+            </mesh>
+            <CanvasPanel
+              width={0.36}
+              height={0.23}
+              ppm={1500}
+              position={[0, 0.125, -0.004]}
+              fontText={board.join("")}
+              draw={(ctx, w, h) => {
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, w, h);
+                // 見出しの 帯（濃い 地に 白い 字）
+                ctx.fillStyle = "#1d3557";
+                ctx.fillRect(0, 0, w, h * 0.3);
+                drawRuby(ctx, board[0]!, w / 2, h * 0.24, {
+                  size: h * 0.14,
+                  color: "#ffffff",
+                  align: "center",
+                });
+                // ヘンディ ｜ 外出（赤い 磁石）｜ 17:00 もどり
+                drawRuby(ctx, board[3]!, w * 0.05, h * 0.64, { size: h * 0.14, color: "#1f2328" });
+                ctx.fillStyle = "#c0392b";
+                ctx.beginPath();
+                ctx.arc(w * 0.44, h * 0.55, h * 0.07, 0, Math.PI * 2);
+                ctx.fill();
+                drawRuby(ctx, board[1]!, w * 0.53, h * 0.64, { size: h * 0.15, color: "#b03a2e" });
+                ctx.strokeStyle = "#d0d7de";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.04, h * 0.72);
+                ctx.lineTo(w * 0.96, h * 0.72);
+                ctx.stroke();
+                ctx.fillStyle = "#1f2328";
+                ctx.font = `800 ${h * 0.13}px ${FONT_FAMILY}`;
+                ctx.fillText(ADV_BACK, w * 0.18, h * 0.93);
+                drawRuby(ctx, board[2]!, w * 0.55, h * 0.93, { size: h * 0.12, color: "#1f2328" });
+              }}
+            />
+          </group>
+        </Interactable>
       )}
 
       {/* ヘンディさんの 机（伝言メモを 置く 所） */}
@@ -269,17 +352,29 @@ export function DenwaParts() {
         />
       )}
 
+      {/* 日本の なぜ？（上級は 電話の 横に「復唱」だけ。初級で 見た 説明は 出さない） */}
+      {adv && (
+        <WhySpot
+          why="denwa-fukusho"
+          position={[DENWA_PHONE[0] + 0.35, 0.85, DENWA_PHONE[2]]}
+          size={[0.25, 0.25, 0.25]}
+        />
+      )}
       {/* 日本の なぜ？（電話の 横・会議中の 札の 横） */}
-      <WhySpot
-        why="denwa-3call"
-        position={[DENWA_PHONE[0] + 0.35, 0.85, DENWA_PHONE[2]]}
-        size={[0.25, 0.25, 0.25]}
-      />
-      <WhySpot
-        why="denwa-uchi-san"
-        position={[DENWA_DOOR_A_X - 0.85, 1.6, -4.8]}
-        size={[0.3, 0.3, 0.2]}
-      />
+      {!adv && (
+        <>
+          <WhySpot
+            why="denwa-3call"
+            position={[DENWA_PHONE[0] + 0.35, 0.85, DENWA_PHONE[2]]}
+            size={[0.25, 0.25, 0.25]}
+          />
+          <WhySpot
+            why="denwa-uchi-san"
+            position={[DENWA_DOOR_A_X - 0.85, 1.6, -4.8]}
+            size={[0.3, 0.3, 0.2]}
+          />
+        </>
+      )}
     </>
   );
 }

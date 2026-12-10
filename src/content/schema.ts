@@ -52,6 +52,8 @@ export const speakerId = z.enum([
   "kanrinin",
   /** クリニックの 医者（名前の 無い 人。病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）。 */
   "doctor",
+  /** りさ先生（女性の 少し 高めの 可愛らしい 声。tomy さん 2026-12-10）。 */
+  "teacher",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -333,6 +335,9 @@ export const whysFile = z.object({ $comment: z.string().optional(), whys: z.arra
  * 文の 中の ことばを 押すと 出る 助け。1回 押すと、絵・読み方・やさしい 日本語・英語が 全部 出る。
  * 文の 全訳は 出さない（tomy さんの 改善点まとめ 2026-12-07）。
  */
+export const jlptLevel = z.enum(["N5", "N4", "N3", "N2", "N1"]);
+export type JlptLevel = z.infer<typeof jlptLevel>;
+
 export const wordEntry = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   /** 文に 出る 形（この字の ままで 文を さがす）。 */
@@ -353,11 +358,57 @@ export const wordEntry = z.object({
   km: z.string().min(1).optional(),
   /** ことばノートの 分け方（生活・駅／仕事／IT）。 */
   kind: z.enum(["life", "work", "it"]),
+  /** JLPT レベル目安（N5〜N1）。 */
+  jlpt: jlptLevel.optional(),
+  /** みんなの日本語（初級I・II）で 習う 課（1〜50課。該当する ものだけ）。 */
+  minna: z.number().int().min(1).max(50).optional(),
+  /** アプリの 中で 実際に 使われた 文と 場面。 */
+  used: z
+    .object({
+      text: learnerText,
+      where: learnerText,
+    })
+    .optional(),
+  /** レベルに 合った 例文（N4 学習中の 学生向け）。 */
+  example: learnerText.optional(),
 });
 export type WordEntry = z.infer<typeof wordEntry>;
 export const wordsFile = z.object({
   $comment: z.string().optional(),
   words: z.array(wordEntry).min(1),
+});
+
+// ── 文法ノート（content/grammar.json。N4 以上の 文法表現・みんなの日本語の 課つき） ──
+
+export const grammarCategory = z.enum(["polite", "work", "condition", "action", "state"]);
+export type GrammarCategory = z.infer<typeof grammarCategory>;
+
+export const grammarEntry = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** 文法の 形（例: 「〜ので」「お〜します」）。 */
+  pattern: learnerText,
+  /** JLPT レベル（N4 以上）。 */
+  jlpt: z.enum(["N4", "N3", "N2"]),
+  /** みんなの日本語（初級I・II）の 課番号（1〜50課）。 */
+  minna: z.number().int().min(1).max(50).optional(),
+  /** 使い方の カテゴリ（敬語・ていねい／仕事・説明／条件・理由／動き・順番／ようす・予定）。 */
+  category: grammarCategory,
+  /** やさしい 日本語での 説明。 */
+  easy: learnerText,
+  /** 英語での 意味。 */
+  en: z.string().min(1),
+  /** アプリの 中で 実際に 使われた 文と 場面。 */
+  used: z.object({
+    text: learnerText,
+    where: learnerText,
+  }),
+  /** レベルに 合った 例文。 */
+  example: learnerText,
+});
+export type GrammarEntry = z.infer<typeof grammarEntry>;
+export const grammarFile = z.object({
+  $comment: z.string().optional(),
+  items: z.array(grammarEntry).min(1),
 });
 
 // ── 料理（content/foods.json。docs/design/08_ランチと飲み会.md） ──
@@ -763,16 +814,61 @@ export const dengonTask = z.object({
   time: z.string().regex(/^\d{1,2}:\d{2}$/),
   /** 電話で 聞いた こと（相手の 言った 文。台本の say と 同じ 文）。 */
   call: z.array(learnerText).min(1),
-  /** 失敗の 例（架空の 山田さんの メモ）。 */
-  draft: z.object({ who: learnerText, text: learnerText, note: learnerText }),
+  /** 失敗の 例（架空の 山田さんの メモ）。上級（noCrib）では 出さない。 */
+  draft: z.object({ who: learnerText, text: learnerText, note: learnerText }).optional(),
+  /**
+   * 上級: 左の「電話で 聞いた こと」と 失敗の 例を 出さない（聞いて 覚えた ことと、電話の 間に 書いた 自分の メモだけで 書く）。
+   * docs/design/09_チケットと朝礼.md §11-7。
+   */
+  noCrib: z.boolean().optional(),
   /** AI に わたす 場面の 説明（英語）。 */
   context: z.string().min(1),
   fields: z.array(dengonField).length(4),
 });
 export type DengonTask = z.infer<typeof dengonTask>;
+
+/** 電話の 上級で、学生が 言う・書く 1回分の 決まり（どれか 1つ 要る ことばの 組と、無い ときの 直す こと）。 */
+const callNeed = z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learnerText });
+const callTurn = z.object({
+  /** この 番の 前に 相手が 言う 文（聞く 文。はじめは 字を かくす）。 */
+  lines: z.array(learnerText),
+  /** 学生の 番（無ければ、相手が 言い おわって 電話が 切れる）。 */
+  you: z
+    .object({
+      /** する ことの 目じるし（文の 見本では なく、する ことの 名前だけ）。 */
+      task: learnerText,
+      need: z.array(callNeed).optional(),
+      /** 入って いたら だめな ことば（ヘンディ「さん」など）。 */
+      ng: z.array(callNeed).optional(),
+      /** 数字を 全部 つなげた 中に、どれかが 入って いれば よい（復唱）。 */
+      digits: z
+        .object({ anyOf: z.array(z.string().regex(/^\d+$/)).min(1), fix: learnerText })
+        .optional(),
+    })
+    .optional(),
+});
+export type CallTurn = z.infer<typeof callTurn>;
+export type CallYou = NonNullable<CallTurn["you"]>;
+/**
+ * 電話の 上級（台本の panel "dengon"、mode「call:id」）。相手が 伝言を 声で 言う（Gemini Live か ブラウザの 声）。
+ * 学生は 字を 見ないで 聞き、言う か 書いて 答える（選択式に しない）。docs/design/09_チケットと朝礼.md §11-7。
+ */
+export const dengonCall = z.object({
+  id: z.string().min(1),
+  /** 相手の 名前（画面の ふきだしの 上。会社と 役だけ。名前の ある 人を 作らない）。 */
+  caller: learnerText,
+  /** 電話の 画面に 出る 番号（店の 電話。折り返しの 番号とは 別）。 */
+  callerNo: z.string().regex(/^[\d-]+$/),
+  /** Gemini Live の 声と 役（英語。学生は 読まない）。 */
+  voice: z.string().optional(),
+  persona: z.string().min(1),
+  turns: z.array(callTurn).min(2),
+});
+export type DengonCall = z.infer<typeof dengonCall>;
 export const dengonFile = z.object({
   $comment: z.string().optional(),
   memos: z.array(dengonTask).min(1),
+  calls: z.array(dengonCall).optional(),
 });
 
 // ── 会議の 日を 決める（content/nittei.json。docs/design/09_チケットと朝礼.md §13） ──
@@ -889,6 +985,8 @@ const termStep = z.object({
   options: z.array(termOption).min(2),
   /** 正しい コマンドの あと、もう 一度 npm run dev した ときの 出力。 */
   rerun: z.array(termLine).min(1),
+  /** 正しい コマンドの あとに、もう 1回 コマンドを 選ぶ（上級: lsof で 調べて から kill）。 */
+  then: z.object({ ask: learnerText, options: z.array(termOption).min(2) }).optional(),
 });
 /** 決まりの ことばの 組（どれか 1つ あれば よい）と、無い ときの 直す こと。 */
 const shitsumonNeed = z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learnerText });
@@ -922,13 +1020,39 @@ export const shitsumonTask = z.object({
   ask: z.object({
     to: learnerText,
     time: z.string().regex(/^\d{1,2}:\d{2}$/),
-    /** 失敗の 例（架空の 山田さん。名前の ある 社員には させない）。 */
-    draft: z.object({ who: learnerText, text: learnerText, reply: learnerText, note: learnerText }),
+    /** 失敗の 例（架空の 山田さん。名前の ある 社員には させない）。上級では 出さない。 */
+    draft: z
+      .object({ who: learnerText, text: learnerText, reply: learnerText, note: learnerText })
+      .optional(),
     /** AI に わたす 場面の 説明（英語）。 */
     context: z.string().min(1),
     fields: z.array(shitsumonField).min(1),
     /** 合格した あとの 先輩の 返事（`…` は コード）。 */
     reply: z.array(learnerText).min(1),
+    /**
+     * 上級: 欄に 分けず、1つの 箱に 質問 全体を 書く。5つの 部分は 文の どこに あっても よい。
+     * core の 部分が ✕なら 送れない。ほかの 部分が 足りない・弱い ときは、先輩が 1つ 聞き返す（follows）。
+     * docs/design/09_チケットと朝礼.md §12-8。
+     */
+    free: z
+      .object({
+        core: z.array(z.string().min(1)).min(1),
+        follows: z
+          .array(
+            z.object({
+              /** この 部分（fields の id）が ○で ない ときに 聞く。無ければ、ほかに 聞く ことが ない ときに 聞く。 */
+              field: z.string().min(1).optional(),
+              /** 質問に この ことばが もう あれば、聞かない（「いつから」に「今朝」など）。 */
+              unless: z.array(z.string().min(1)).min(1).optional(),
+              ask: learnerText,
+              need: z.array(shitsumonNeed).min(1),
+              /** AI に たずねる こと（英語）。 */
+              check: z.string().min(1),
+            }),
+          )
+          .min(2),
+      })
+      .optional(),
   }),
   /** 先輩の 返事の とおりに 直す（コマンドを 選ぶ）。 */
   setup: termStep,

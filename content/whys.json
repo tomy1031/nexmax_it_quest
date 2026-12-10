@@ -387,6 +387,24 @@
       "en": "-sama is more polite than -san, so business emails to clients use it. It is the same idea as on the phone, where you drop -san for your own coworkers: raise the client, lower your own side.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "denwa-fukusho",
+      "title": "なぜ 番号を くり返して 言いますか？",
+      "text": "電話の 声は 聞きまちがえやすいからです。くり返すと、相手が まちがいに 気づけます。",
+      "more": "これを「復唱」と 言います。日本の 会社では、番号・時間・名前を 必ず 復唱します。",
+      "en": "Phone voices are easy to mishear. When you repeat the number, the caller can notice a mistake (yours or theirs). Japanese offices always repeat numbers, times and names back. This is called fukushō.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shitsumon-matomeru",
+      "title": "なぜ 質問を 1つの メッセージに まとめますか？",
+      "text": "短い メッセージが 何回も 来ると、相手の 仕事が 何回も 止まるからです。",
+      "more": "「お疲れさまです」だけの メッセージは 送らないで、質問と いっしょに 書きます。",
+      "en": "If many short messages arrive one by one, the other person's work is interrupted many times. Put the greeting and the whole question in one message.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

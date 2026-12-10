@@ -14,8 +14,10 @@ import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-c
 import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
 import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
 import { usePlay } from "@/stages/play-store";
+import { speakText } from "@/lib/speak-text";
 import { RubyText } from "@/ui/RubyText";
 import { TalkWrite } from "@/ui/hud/TalkWrite";
+import { SpeakButton } from "@/ui/SpeakButton";
 
 const TALKS = (talksJson as unknown as { talks: Talk[] }).talks;
 const BASE = import.meta.env.BASE_URL;
@@ -129,7 +131,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     freeReply.current = false;
     setPartnerLines((ls) => [...ls, line].slice(-2));
     setPhaseBoth("partner");
-    conn.current?.prompt(`${english} 「${line}」`);
+    conn.current?.prompt(`${english} 「${speakText(line)}」`);
   }, []);
 
   /** 見本なしの 会話の i 往復目へ（0 = はじめの 質問。more を こえたら しめくくり）。 */
@@ -524,19 +526,32 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 </span>
               )}
             </p>
-            <div className="flex min-h-[2.4em] flex-col" data-testid="talk-partner">
-              {partnerLines.map((line, i) => (
-                <p
-                  key={`${partnerLines.length}-${i}`}
-                  className={
-                    i === partnerLines.length - 1
-                      ? "text-ink text-xl leading-[2.3] font-extrabold sm:text-2xl"
-                      : "text-cocoa text-base leading-[2.1] font-bold"
-                  }
-                >
-                  <RubyText text={line} />
-                </p>
-              ))}
+            <div className="flex items-start justify-between gap-2">
+              <div
+                className="flex min-h-[2.4em] min-w-0 flex-1 flex-col"
+                data-testid="talk-partner"
+              >
+                {partnerLines.map((line, i) => (
+                  <p
+                    key={`${partnerLines.length}-${i}`}
+                    className={
+                      i === partnerLines.length - 1
+                        ? "text-ink text-xl leading-[2.3] font-extrabold sm:text-2xl"
+                        : "text-cocoa text-base leading-[2.1] font-bold"
+                    }
+                  >
+                    <RubyText text={line} />
+                  </p>
+                ))}
+              </div>
+              {partnerLines.length > 0 && !speaking && (
+                <SpeakButton
+                  text={partnerLines[partnerLines.length - 1] ?? ""}
+                  who={talk.partner}
+                  variant="icon"
+                  testid="talk-partner-speak"
+                />
+              )}
             </div>
           </div>
         </div>
@@ -582,9 +597,17 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
           <div className="cream-box rounded-2xl p-3.5">
             {step.kind === "repeat" ? (
               <>
-                <p className="mb-1 inline-flex rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
-                  <RubyText text={t("talk.say")} />
-                </p>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <p className="inline-flex rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
+                    <RubyText text={t("talk.say")} />
+                  </p>
+                  <SpeakButton
+                    text={own ?? fill(step.say, vars)}
+                    who="me"
+                    variant="icon"
+                    testid="talk-model-speak"
+                  />
+                </div>
                 <p
                   className="text-ink text-2xl leading-[2.3] font-extrabold"
                   data-testid="talk-line"

@@ -1,0 +1,448 @@
+{
+  "$comment": "N4 以上の 文法表現（tomy さん 2026-12-10）。みんなの日本語の 課番号は 第2版の 正式な 課のみ 記載。used は アプリの 中で 実際に 使われた 文、example は N4 学習中の 学生に 合った 例文。",
+  "items": [
+    {
+      "id": "te-kureru",
+      "pattern": "〜て くれます",
+      "jlpt": "N4",
+      "minna": 24,
+      "category": "polite",
+      "easy": "だれかが 自分の ために して くれる ときに 使います。",
+      "en": "someone kindly does ... for me/us",
+      "used": {
+        "text": "早く 言えば、ほかの 人が 助けて くれます。",
+        "where": "豆知識"
+      },
+      "example": "先輩が 日本語の メールを 直して くれました。"
+    },
+    {
+      "id": "tara",
+      "pattern": "〜たら",
+      "jlpt": "N4",
+      "minna": 25,
+      "category": "condition",
+      "easy": "「もし 〜に なったら」「〜の あとで」を 表します。",
+      "en": "when / if ...",
+      "used": {
+        "text": "画面に 23番が 出たら、呼ばれます。",
+        "where": "銀行"
+      },
+      "example": "駅に 着いたら、チャットで 連絡します。"
+    },
+    {
+      "id": "temo",
+      "pattern": "〜ても / 〜でも",
+      "jlpt": "N4",
+      "minna": 25,
+      "category": "condition",
+      "easy": "「〜でも 結果は 変わらない」と 言いたい ときに 使います。",
+      "en": "even if / even though ...",
+      "used": {
+        "text": "大雨でも、ちゃんと 会社に 着きました。",
+        "where": "雨の 朝"
+      },
+      "example": "日本語が むずかしくても、あきらめません。"
+    },
+    {
+      "id": "nakutemo",
+      "pattern": "〜なくても 大丈夫（いい）",
+      "jlpt": "N4",
+      "minna": 17,
+      "category": "condition",
+      "easy": "「〜しなくても 問題 ない」と 安心させる 表現です。",
+      "en": "you don't have to ... / it's fine even without ...",
+      "used": {
+        "text": "読めなくても 大丈夫です。絵を 押して みましょう。",
+        "where": "先輩と ランチ"
+      },
+      "example": "全部 おぼえなくても、メモを 見れば 大丈夫です。"
+    },
+    {
+      "id": "te-itadakemasuka",
+      "pattern": "〜て いただけますか",
+      "jlpt": "N4",
+      "minna": 26,
+      "category": "polite",
+      "easy": "先輩や お客さまに、ていねいに お願いする 表現です。",
+      "en": "could you please ...? (very polite request)",
+      "used": {
+        "text": "もう一度 教えて いただけますか。",
+        "where": "会話"
+      },
+      "example": "この 画面を 確認して いただけますか。"
+    },
+    {
+      "id": "kanoukei",
+      "pattern": "可能形（〜られる / 〜える）",
+      "jlpt": "N4",
+      "minna": 27,
+      "category": "state",
+      "easy": "「〜する ことが できる」を 短く 言う 形です。",
+      "en": "can do ... (potential form)",
+      "used": {
+        "text": "メモは 右上で いつでも 見られます。",
+        "where": "入社初日"
+      },
+      "example": "この チケットは スマホでも 確認できます。"
+    },
+    {
+      "id": "shika-nai",
+      "pattern": "〜しか 〜ない",
+      "jlpt": "N4",
+      "minna": 27,
+      "category": "state",
+      "easy": "「これだけで 少ない」と いう 気持ちを 伝えます。",
+      "en": "only ... (less than expected)",
+      "used": {
+        "text": "30分しか 時間が なくて、すみません。",
+        "where": "リスニング"
+      },
+      "example": "あと 5分しか ないので、急ぎましょう。"
+    },
+    {
+      "id": "nagara",
+      "pattern": "〜ながら",
+      "jlpt": "N4",
+      "minna": 28,
+      "category": "action",
+      "easy": "2つの 動きを 同じ 時間に いっしょに する ことです。",
+      "en": "while doing ...",
+      "used": {
+        "text": "日本では、歩きながら あまり 食べません。",
+        "where": "コンビニ"
+      },
+      "example": "メモを 見ながら、会議の 報告を 書きました。"
+    },
+    {
+      "id": "te-shimau",
+      "pattern": "〜て しまう",
+      "jlpt": "N4",
+      "minna": 29,
+      "category": "action",
+      "easy": "うっかり 失敗した ときや、全部 終わった ときに 使います。",
+      "en": "end up doing ... / accidentally do ... / finish completely",
+      "used": {
+        "text": "名前や メールアドレスが 空でも、送信できて しまう。",
+        "where": "テスター業務"
+      },
+      "example": "反対の 電車に 乗って しまいました。"
+    },
+    {
+      "id": "te-oku",
+      "pattern": "〜て おく",
+      "jlpt": "N4",
+      "minna": 30,
+      "category": "action",
+      "easy": "次の ために、先に 準備して おく ことを 表します。",
+      "en": "do ... in advance / keep ... as is",
+      "used": {
+        "text": "会う 前に、相手の ことを 調べて おく ことです。",
+        "where": "ことばノート"
+      },
+      "example": "会議の 前に、質問を メモして おきます。"
+    },
+    {
+      "id": "te-aru",
+      "pattern": "〜て ある",
+      "jlpt": "N4",
+      "minna": 30,
+      "category": "state",
+      "easy": "だれかが した 結果が、今も 残って いる ようすです。",
+      "en": "has been done (and remains in that state)",
+      "used": {
+        "text": "遅延証明書に、何分と 書いて ありますか？",
+        "where": "雨の 朝"
+      },
+      "example": "チケットに 仕事の 手順が 書いて あります。"
+    },
+    {
+      "id": "ikoukei",
+      "pattern": "意向形（〜よう / 〜おう）",
+      "jlpt": "N4",
+      "minna": 31,
+      "category": "action",
+      "easy": "「〜しよう」と 自分の 気持ちや 誘いを 短く 言う 形です。",
+      "en": "let's ... / I think I will ... (volitional form)",
+      "used": {
+        "text": "スーツに 着がえよう。",
+        "where": "入社初日"
+      },
+      "example": "エラーの 原因を 一緒に 探そう。"
+    },
+    {
+      "id": "ta-houga-ii",
+      "pattern": "〜た ほうが いい",
+      "jlpt": "N4",
+      "minna": 32,
+      "category": "work",
+      "easy": "相手に おすすめや アドバイスを 伝える 表現です。",
+      "en": "it is better to ... / you should ...",
+      "used": {
+        "text": "レビューで「ここを 直した ほうが いい」と 言われる ことを「指摘」と 言います。",
+        "where": "豆知識"
+      },
+      "example": "おくれそうな ときは、早く 連絡した ほうが いいです。"
+    },
+    {
+      "id": "deshou",
+      "pattern": "〜でしょう / 〜でしょうか",
+      "jlpt": "N4",
+      "minna": 32,
+      "category": "polite",
+      "easy": "予想を 言う ときや、とても ていねいに 聞く ときに 使います。",
+      "en": "probably ... / polite question (would it be ...?)",
+      "used": {
+        "text": "今 お時間 よろしいでしょうか？",
+        "where": "テスター業務"
+      },
+      "example": "こちらの 内容で よろしいでしょうか。"
+    },
+    {
+      "id": "ba-joken",
+      "pattern": "条件形（〜ば）",
+      "jlpt": "N4",
+      "minna": 35,
+      "category": "condition",
+      "easy": "「もし 〜なら、うまく いく」と 条件を 言う 形です。",
+      "en": "if ... (conditional -ba form)",
+      "used": {
+        "text": "よければ Approve を 押します。",
+        "where": "豆知識"
+      },
+      "example": "分からない ことが あれば、すぐ 聞いて ください。"
+    },
+    {
+      "id": "youni",
+      "pattern": "〜ように",
+      "jlpt": "N4",
+      "minna": 36,
+      "category": "work",
+      "easy": "「〜できる ために」「〜と 同じ かたちで」を 表します。",
+      "en": "so that ... / in the same way as ...",
+      "used": {
+        "text": "3つ とも 確かめる ように 直しました。",
+        "where": "レビュー"
+      },
+      "example": "だれでも 分かる ように、短く 書きます。"
+    },
+    {
+      "id": "ukemi",
+      "pattern": "受身（〜られる）",
+      "jlpt": "N4",
+      "minna": 37,
+      "category": "state",
+      "easy": "ほかの 人から 〜される ことを 表す 形です。",
+      "en": "passive form (be done by someone)",
+      "used": {
+        "text": "画面に 23番が 出たら、呼ばれます。",
+        "where": "銀行"
+      },
+      "example": "日本の 会社では、報連相が 大切に されて います。"
+    },
+    {
+      "id": "node",
+      "pattern": "〜ので",
+      "jlpt": "N4",
+      "minna": 39,
+      "category": "condition",
+      "easy": "「〜から」より ていねいに 理由を 伝える 言葉です。",
+      "en": "because / since ... (polite, objective reason)",
+      "used": {
+        "text": "Approve したので、マージして ください。",
+        "where": "レビュー"
+      },
+      "example": "電車が おくれて いるので、10分 ほど おくれます。"
+    },
+    {
+      "id": "te-miru",
+      "pattern": "〜て みる",
+      "jlpt": "N4",
+      "minna": 40,
+      "category": "action",
+      "easy": "ためしに 1回 やって みる ときに 使います。",
+      "en": "try doing ...",
+      "used": {
+        "text": "山田さんの メモを 見て みましょう。",
+        "where": "会社の 電話"
+      },
+      "example": "新しい ボタンを 押して みました。"
+    },
+    {
+      "id": "kadouka",
+      "pattern": "〜かどうか",
+      "jlpt": "N4",
+      "minna": 40,
+      "category": "work",
+      "easy": "「〜か、〜でないか」を 確かめたり 聞いたり する 表現です。",
+      "en": "whether or not ...",
+      "used": {
+        "text": "メッセージだけ 空かどうかを 見て いる。",
+        "where": "テスター業務"
+      },
+      "example": "この 電車が 本町に 止まるかどうか、確認します。"
+    },
+    {
+      "id": "te-itadaku",
+      "pattern": "〜て いただく",
+      "jlpt": "N4",
+      "minna": 41,
+      "category": "polite",
+      "easy": "目上の 人に して もらった ことを、ていねいに 言う 形です。",
+      "en": "humbly receive the favor of ... (from a senior/client)",
+      "used": {
+        "text": "山本社長、本日は お時間を いただき、ありがとうございます。",
+        "where": "リスニング"
+      },
+      "example": "先輩に コードを レビューして いただきました。"
+    },
+    {
+      "id": "souda-yousu",
+      "pattern": "〜そうです（ようす）",
+      "jlpt": "N4",
+      "minna": 43,
+      "category": "state",
+      "easy": "見た 感じから「もうすぐ 〜に なりそうだ」と 思う ときに 使います。",
+      "en": "looks like / seems about to ...",
+      "used": {
+        "text": "会社に おくれそうです。どう しますか？",
+        "where": "雨の 朝"
+      },
+      "example": "今日の 仕事は、定時までに 終わりそうです。"
+    },
+    {
+      "id": "yasui-nikui",
+      "pattern": "〜やすい / 〜にくい",
+      "jlpt": "N4",
+      "minna": 44,
+      "category": "state",
+      "easy": "「〜するのが かんたん・よく 起きる」または「むずかしい」を 表します。",
+      "en": "easy to ... / hard to ...",
+      "used": {
+        "text": "テーブルの 上だと、忘れやすいです。",
+        "where": "飲み会（上級）"
+      },
+      "example": "この 画面の ボタンは 押しやすいです。"
+    },
+    {
+      "id": "hazu",
+      "pattern": "〜はず",
+      "jlpt": "N4",
+      "minna": 46,
+      "category": "work",
+      "easy": "決まりや 計算から「本当は 〜に なる」と 伝える 表現です。",
+      "en": "should be ... / is supposed to be ...",
+      "used": {
+        "text": "本当は、合計は $11.00に なる はずです。",
+        "where": "テスター業務"
+      },
+      "example": "保存を 押したら、名前が 変わる はずです。"
+    },
+    {
+      "id": "o-kudasai",
+      "pattern": "お〜ください（尊敬語）",
+      "jlpt": "N4",
+      "minna": 49,
+      "category": "polite",
+      "easy": "お客さまや 相手に、とても ていねいに お願いする 表現です。",
+      "en": "please ... (very polite / honorific)",
+      "used": {
+        "text": "約15分の おくれです。ご注意 ください。",
+        "where": "雨の 朝"
+      },
+      "example": "こちらの 席に お座り ください。"
+    },
+    {
+      "id": "o-shimasu",
+      "pattern": "お〜します（謙譲語）",
+      "jlpt": "N4",
+      "minna": 50,
+      "category": "polite",
+      "easy": "自分の 行動を ひくく して、相手を うやまう 言い方です。",
+      "en": "I will humbly ... (humble polite form)",
+      "used": {
+        "text": "通帳は 今日 お渡しします。どうぞ。",
+        "where": "銀行"
+      },
+      "example": "あとで テストの 結果を お送りします。"
+    },
+    {
+      "id": "to-moushimasu",
+      "pattern": "〜と 申します / いたします",
+      "jlpt": "N4",
+      "minna": 50,
+      "category": "polite",
+      "easy": "「言います」「します」を 仕事で とても ていねいに 言う 表現です。",
+      "en": "my name is ... / I humbly do ... (business humble form)",
+      "used": {
+        "text": "お客さまには「承知しました」と 書きます。",
+        "where": "豆知識"
+      },
+      "example": "ネクストメイクの ソクと 申します。よろしく お願いいたします。"
+    },
+    {
+      "id": "koto-ni-naru",
+      "pattern": "〜ことに なります",
+      "jlpt": "N4",
+      "category": "work",
+      "easy": "会社や ルールで「〜と 決まった」ことを 伝える 表現です。",
+      "en": "it has been decided that ...",
+      "used": {
+        "text": "それで、もう 一度 来る ことに なりました。",
+        "where": "区役所"
+      },
+      "example": "来週から 新しい チームで 働く ことに なりました。"
+    },
+    {
+      "id": "aida-ni",
+      "pattern": "〜間に",
+      "jlpt": "N4",
+      "category": "action",
+      "easy": "ある 時間が つづいて いる 途中で、別の ことを する 表現です。",
+      "en": "while / during the time ...",
+      "used": {
+        "text": "会社の 電話は、3コールの 間に 出ます。",
+        "where": "会社の 電話"
+      },
+      "example": "待って いる 間に、申込書を 書きました。"
+    },
+    {
+      "id": "ni-tsuite",
+      "pattern": "〜に ついて",
+      "jlpt": "N3",
+      "category": "work",
+      "easy": "「〜の こと」「〜を テーマに して」と 話題を 出す 表現です。",
+      "en": "about / regarding ...",
+      "used": {
+        "text": "ヘンディさんが、バグに ついて もう少し 聞きます。",
+        "where": "テスター業務"
+      },
+      "example": "今日の 会議に ついて、日報に 書きました。"
+    },
+    {
+      "id": "zutsu",
+      "pattern": "〜ずつ",
+      "jlpt": "N3",
+      "category": "state",
+      "easy": "同じ 数や 量で 少しずつ 分けたり 進めたり する 言葉です。",
+      "en": "... at a time / ... each",
+      "used": {
+        "text": "でも、毎日 少しずつ 上手に なりました。",
+        "where": "リスニング"
+      },
+      "example": "変えた ところを 1つずつ 確認しましょう。"
+    },
+    {
+      "id": "dake",
+      "pattern": "〜だけ",
+      "jlpt": "N4",
+      "category": "state",
+      "easy": "「それ 1つ、ほかの ものは ない」と 範囲を しぼる 言葉です。",
+      "en": "only / just ...",
+      "used": {
+        "text": "ミーティングは 30分だけです。",
+        "where": "チーム配属"
+      },
+      "example": "分からない 言葉だけ、ノートに 入れました。"
+    }
+  ]
+}

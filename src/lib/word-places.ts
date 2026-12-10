@@ -21,6 +21,8 @@ import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
+import denwaAdv from "@content/stages/denwa-adv.json";
+import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -107,6 +109,8 @@ const STAGES = [
   denwa,
   mail,
   shitsumon,
+  denwaAdv,
+  shitsumonAdv,
   stage3,
   review,
   shogai,
