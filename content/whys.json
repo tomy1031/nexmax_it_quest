@@ -344,6 +344,15 @@
       "pose": "guide"
     },
     {
+      "id": "mail-kenmei",
+      "title": "なぜ 件名だけで 用件が 分かるように しますか？",
+      "text": "お客さまは、毎日 たくさんの メールを 読むからです。",
+      "more": "件名を 見て、すぐ 開くか 決めます。あとで さがす ときも、件名で さがします。",
+      "en": "Clients read many emails every day. They decide from the subject whether to open an email now, and later they search their inbox by subject. A subject like 'こんにちは' or no subject at all gets lost.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "cap",
       "title": "なぜ キャップを 外しますか？",
       "text": "キャップや ラベルは、ボトルと ちがう 物で できて いる からです。",
@@ -353,11 +362,29 @@
       "pose": "guide"
     },
     {
+      "id": "mail-kouho3",
+      "title": "なぜ 候補日を 3つ 書きますか？",
+      "text": "1回の 返事で 決まるように する ためです。",
+      "more": "1つだけだと、だめな とき また メールが 要ります。相手に えらんで もらうのも、ていねいです。",
+      "en": "With three candidate dates, the client can pick one in a single reply. With only one date, or with 'when is good for you?', the emails go back and forth many times. Letting the client choose is also polite.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "asa",
       "title": "なぜ 朝に 出しますか？",
       "text": "夜から 出すと、カラスなどが ごみを あらす からです。",
       "more": "大阪市は、ごみを 集める 時間の すぐ 前に 出す ように 言って います。",
       "en": "If you put garbage out the night before, crows and other animals tear the bags and scatter the garbage on the street. Osaka City asks people to put garbage out just before their area's collection time, and lends crow nets for collection points.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "mail-sama",
+      "title": "なぜ お客さまに「様」を 使いますか？",
+      "text": "「様」は「さん」より ていねいだからです。",
+      "more": "電話では、自分の 会社の 人に「さん」を 付けませんでした。お客さまを 高く、自分の がわを 低く 言います。",
+      "en": "-sama is more polite than -san, so business emails to clients use it. It is the same idea as on the phone, where you drop -san for your own coworkers: raise the client, lower your own side.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     }

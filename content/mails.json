@@ -240,6 +240,107 @@
           "Aoba株式会社 山本"
         ]
       }
+    },
+    {
+      "id": "aoba-nittei",
+      "title": "打ち合わせの 日程の メール",
+      "ask": "候補日を 3つ 書いて、山本社長に 送りましょう。",
+      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. Their senior Hendy and President Yamamoto of Aoba株式会社 (a client, a matcha cafe company) need a one-hour meeting next week about the reservation screen of Aoba's website. The learner checked both calendars and now writes the email that proposes three candidate dates. The greeting, self-introduction and purpose lines are already written; the learner writes the subject, the addressee line, the three candidate dates (checked by rules, not by you) and the closing line.",
+      "to": { "name": "山本社長（Aoba）", "address": "yamamoto@aoba.example" },
+      "from": "intern@nextmake.example",
+      "calendar": "aoba-meeting",
+      "preset": [
+        { "after": "atena", "label": "あいさつ", "text": "いつも お世話に なって おります。" },
+        { "after": "atena", "label": "名乗り", "text": "ネクストメイクの %name%です。" },
+        {
+          "after": "atena",
+          "label": "用件",
+          "text": "予約の 画面の 打ち合わせの 日程を ご相談 させて ください。次の 日時は いかがでしょうか。"
+        }
+      ],
+      "fields": [
+        {
+          "id": "subject",
+          "label": "件名",
+          "frame": "〜の 〜の ご相談",
+          "fix": "件名だけで 用件が 分かるように、何の 日程かを 書きましょう（〜の 〜の ご相談）。",
+          "min": 4,
+          "must": ["打ち合わせ", "打合せ", "会議", "ミーティング", "日程", "予約"],
+          "good": [["日程", "日時", "候補", "相談", "調整"]],
+          "check": "Is the [subject] a short, clear email subject line that tells the client, without opening the email, that it is about scheduling the meeting (for example: 予約の画面の打ち合わせの日程のご相談)?"
+        },
+        {
+          "id": "atena",
+          "label": "宛名",
+          "frame": "会社の 名前 〇〇様",
+          "fix": "宛名は「会社の 名前 〇〇様」の 形に しましょう。お客さまには「さん」では なく「様」です。",
+          "min": 3,
+          "must": ["様", "さま"],
+          "good": [
+            ["Aoba", "AOBA", "aoba", "あおば", "アオバ", "株式会社"],
+            ["山本", "やまもと"]
+          ],
+          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba株式会社) and the person's name (Yamamoto) followed by -sama (様), not -san?"
+        },
+        {
+          "id": "kouho1",
+          "label": "候補日 1",
+          "frame": "〇月〇日（〇） 〇〇:〇〇〜〇〇:〇〇",
+          "fix": "予定の 表を 見て、2人とも 空いて いる 日時を 書きましょう。",
+          "kind": "slot",
+          "min": 1,
+          "must": [],
+          "good": [],
+          "check": "(checked by rules)"
+        },
+        {
+          "id": "kouho2",
+          "label": "候補日 2",
+          "frame": "〇月〇日（〇） 〇〇:〇〇〜〇〇:〇〇",
+          "fix": "予定の 表を 見て、2人とも 空いて いる 日時を 書きましょう。",
+          "kind": "slot",
+          "min": 1,
+          "must": [],
+          "good": [],
+          "check": "(checked by rules)"
+        },
+        {
+          "id": "kouho3",
+          "label": "候補日 3",
+          "frame": "〇月〇日（〇） 〇〇:〇〇〜〇〇:〇〇",
+          "fix": "予定の 表を 見て、2人とも 空いて いる 日時を 書きましょう。",
+          "kind": "slot",
+          "min": 1,
+          "must": [],
+          "good": [],
+          "check": "(checked by rules)"
+        },
+        {
+          "id": "musubi",
+          "label": "結び",
+          "frame": "よろしく 〜。",
+          "fix": "結びは「よろしく 〜。」の 形で 書きましょう。「いたします」は、もっと ていねいです。",
+          "min": 4,
+          "must": ["お願い", "おねがい"],
+          "good": [["いたします", "申し上げます"]],
+          "check": "Is the [musubi] a proper polite closing line of a Japanese business email (yoroshiku onegai itashimasu is best; yoroshiku onegai shimasu is a little less formal)?"
+        }
+      ],
+      "casual": [
+        "了解",
+        "りょうかい",
+        "っす",
+        "じゃ、",
+        "じゃあ",
+        "またね",
+        "だよ",
+        "おつかれ",
+        "お疲れ",
+        "オッケー",
+        "OK",
+        "どうも"
+      ],
+      "signature": ["ネクストメイク", "%name%"]
     }
   ]
 }
