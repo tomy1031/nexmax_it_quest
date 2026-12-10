@@ -176,37 +176,42 @@ export function drawWoodSign(
   });
 }
 
-/** ゲームコーナーの 看板（こい 紺の 地に ネオンの ふち）。 */
+/** ゲームコーナーの 看板（nanobanana 3 の 看板わくが あれば 貼り、中に 白い 字と ふりがなを 描く）。 */
 export function drawNeonSign(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
   text: string,
   sub: string,
+  frame?: HTMLImageElement | null,
 ) {
-  roundRect(ctx, 6, 6, w - 12, h - 12, h * 0.2);
-  ctx.fillStyle = "#24224a";
-  ctx.fill();
-  ctx.shadowColor = "#ff7ad9";
-  ctx.shadowBlur = 18;
-  ctx.lineWidth = 7;
-  ctx.strokeStyle = "#ff8fe0";
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-  roundRect(ctx, 20, 20, w - 40, h - 40, h * 0.15);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#7ff6ff";
-  ctx.stroke();
-  const size = fitSize(ctx, text, w * 0.8, h * 0.34);
-  drawRuby(ctx, text, w / 2, h * 0.56, {
+  if (frame) {
+    ctx.drawImage(frame, 0, 0, w, h);
+  } else {
+    roundRect(ctx, 6, 6, w - 12, h - 12, h * 0.2);
+    ctx.fillStyle = "#24224a";
+    ctx.fill();
+    ctx.shadowColor = "#ff7ad9";
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = "#ff8fe0";
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    roundRect(ctx, 20, 20, w - 40, h - 40, h * 0.15);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#7ff6ff";
+    ctx.stroke();
+  }
+  const size = fitSize(ctx, text, w * 0.72, h * 0.31);
+  drawRuby(ctx, text, w / 2, h * 0.54, {
     size,
     color: "#ffffff",
     rubyColor: "#ffffff",
     align: "center",
     shadow: "#ff7ad9",
   });
-  const s2 = fitSize(ctx, sub, w * 0.8, h * 0.13);
-  drawRuby(ctx, sub, w / 2, h * 0.84, {
+  const s2 = fitSize(ctx, sub, w * 0.72, h * 0.12);
+  drawRuby(ctx, sub, w / 2, h * 0.78, {
     size: s2,
     color: "#ffffff",
     rubyColor: "#ffffff",
@@ -215,8 +220,8 @@ export function drawNeonSign(
 }
 
 /**
- * 本の 表紙。上に 本の 絵（まんがの 1コマ目・読みものの 絵。L1 が 写した もの。無ければ ネクマックス）、
- * 下に こい 色の 帯と 白い 題。読みおえた 本には 緑の「読んだ」。
+ * 本の 表紙（nanobanana 3 で 作った 表紙の 絵を 全面に 描き、上 1/3 の 静かな 地に 色の 帯と 白い 題を 重ねる）。
+ * 絵が 読みこめる までは 色の 地に 題だけ 描く。読みおえた 本には 緑の「読んだ」。
  */
 export function drawCover(
   ctx: CanvasRenderingContext2D,
@@ -226,25 +231,40 @@ export function drawCover(
   color: string,
   kind: "manga" | "reading",
   readLabel: string | null,
+  art?: HTMLImageElement | null,
 ) {
-  // 題だけの 表紙（こい 地に 白い 字。絵は あとで 作る）
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, w, h);
-  const shine = ctx.createLinearGradient(0, 0, w, h);
-  shine.addColorStop(0, "rgba(255, 255, 255, 0.22)");
-  shine.addColorStop(1, "rgba(0, 0, 0, 0.12)");
-  ctx.fillStyle = shine;
-  ctx.fillRect(0, 0, w, h);
+  if (art && art.width > 0 && art.height > 0) {
+    // 縦横比を 保って 表紙 いっぱいに 描く（object-cover）
+    const scale = Math.max(w / art.width, h / art.height);
+    const dw = art.width * scale;
+    const dh = art.height * scale;
+    ctx.drawImage(art, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    // 上 1/3 の 静かな 地に こい 半透明の 帯（こい 地の上は 白い 字・白い ふりがな）
+    const band = ctx.createLinearGradient(0, 0, 0, h * 0.44);
+    band.addColorStop(0, "rgba(38, 28, 52, 0.88)");
+    band.addColorStop(0.7, "rgba(38, 28, 52, 0.76)");
+    band.addColorStop(1, "rgba(38, 28, 52, 0)");
+    ctx.fillStyle = band;
+    ctx.fillRect(0, 0, w, h * 0.44);
+  } else {
+    const shine = ctx.createLinearGradient(0, 0, w, h);
+    shine.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+    shine.addColorStop(1, "rgba(0, 0, 0, 0.12)");
+    ctx.fillStyle = shine;
+    ctx.fillRect(0, 0, w, h);
+  }
   // 背の 帯（左）と、内側の 細い わく
   ctx.fillStyle = kind === "manga" ? "rgba(0, 0, 0, 0.22)" : "rgba(255, 255, 255, 0.3)";
-  ctx.fillRect(0, 0, w * 0.06, h);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.fillRect(0, 0, w * 0.055, h);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
   ctx.lineWidth = 4;
-  ctx.strokeRect(w * 0.12, h * 0.06, w * 0.82, h * 0.88);
-  const size = Math.round(w * 0.12);
-  const lines = wrapWords(ctx, title, w * 0.72, size).slice(0, 3);
-  const lh = size * 1.85;
-  const top = (h - lines.length * lh) / 2 + size * 1.4;
+  ctx.strokeRect(w * 0.09, h * 0.04, w * 0.86, h * 0.92);
+  const size = Math.round(w * 0.115);
+  const lines = wrapWords(ctx, title, w * 0.74, size).slice(0, 3);
+  const lh = size * 1.8;
+  const top = art ? h * 0.1 + size * 1.15 : (h - lines.length * lh) / 2 + size * 1.4;
   lines.forEach((line, i) => {
     drawRuby(ctx, line, w * 0.53, top + i * lh, {
       size: fitSize(ctx, line, w * 0.74, size),
@@ -254,9 +274,9 @@ export function drawCover(
     });
   });
   if (readLabel) {
-    const r = w * 0.15;
-    const cx = w - r - 10;
-    const cy = r + 10;
+    const r = w * 0.14;
+    const cx = w - r - 12;
+    const cy = h - r - 12;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fillStyle = "#2f8f5b";

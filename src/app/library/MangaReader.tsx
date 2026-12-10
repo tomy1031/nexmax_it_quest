@@ -158,191 +158,208 @@ function Reader({ manga }: { manga: LibraryManga }) {
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 md:px-5 lg:flex-row lg:overflow-hidden">
-        {/* 絵 */}
-        <div
-          className="relative flex min-h-[46vh] flex-1 items-center justify-center overflow-hidden rounded-[22px] border-[3px] border-white bg-[#2d2622] shadow-[0_8px_22px_rgba(74,52,38,0.2)] lg:min-h-0"
-          onTouchStart={(e) => {
-            touch.current = e.touches[0]?.clientX ?? null;
-          }}
-          onTouchEnd={(e) => {
-            const start = touch.current;
-            const end = e.changedTouches[0]?.clientX;
-            touch.current = null;
-            if (start == null || end == null) return;
-            if (end - start < -50) go(index + 1);
-            if (end - start > 50) go(index - 1);
-          }}
-        >
-          {slide.panel.image ? (
-            <button
-              type="button"
-              className="flex h-full w-full cursor-zoom-in items-center justify-center"
-              onClick={() => setZoom(true)}
-              aria-label={t("library.zoom")}
-              data-testid="manga-image"
+      {/* 開いた 本の わく（見開きの 紙・ページの 厚み・中央の しおりひも） */}
+      <div className="flex min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-3 md:px-5 lg:overflow-hidden">
+        <div className="relative mx-auto flex min-h-0 w-full max-w-[1220px] flex-1 flex-col rounded-[24px] border-[4px] border-[#e4b9b0] bg-[linear-gradient(180deg,#f5dcd4,#ecd0c7)] p-2 shadow-[0_8px_0_#c6978d,0_18px_34px_rgba(74,52,38,0.2)] lg:flex-row lg:p-2.5">
+          {/* 見開きの 紙（左右 50/50 の 2ページ・ページの 厚みの すじ） */}
+          <div className="relative flex min-h-0 flex-1 flex-col gap-3 rounded-[18px] border-2 border-[#e5d5bc] bg-[linear-gradient(90deg,#f3e8d2_0px,#fffdf7_14px,#fffdf7_calc(50%_-_18px),#efe2c8_50%,#fffdf7_calc(50%_+_18px),#fffdf7_calc(100%_-_14px),#f3e8d2_100%)] p-2.5 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.8)] lg:grid lg:grid-cols-2 lg:gap-8 lg:px-6 lg:py-3.5">
+            {/* 中央の しおりの ひも（PC の 見開きで 背の すきまに たれる） */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute top-[-10px] bottom-[-14px] left-1/2 z-20 hidden w-4 -translate-x-1/2 flex-col items-center lg:flex"
             >
-              <img
-                key={slide.panel.image}
-                src={libraryImg(slide.panel.image)}
-                alt=""
-                className="pop max-h-full max-w-full object-contain"
-                draggable={false}
+              <div
+                className="h-full w-3 rounded-t-sm bg-[linear-gradient(90deg,#e48a94,#ffafb8_45%,#d97582)] shadow-[2px_3px_6px_rgba(74,52,38,0.22)]"
+                style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 96%, 0 100%)" }}
               />
-            </button>
-          ) : (
-            <img src={`${BASE}img/nexmax/book.webp`} alt="" className="h-32 w-32 opacity-80" />
-          )}
-          <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-3 pt-2 pb-1 text-xs font-extrabold text-white">
-            🔍 <RubyText text={t("library.zoom")} />
-          </span>
-          {/* 絵の 左右の めくり */}
-          {index > 0 && (
-            <button
-              type="button"
-              aria-label={t("library.prev")}
-              className="absolute top-1/2 left-2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-white/80 text-2xl font-black text-[#5c463a] shadow transition hover:bg-white"
-              onClick={() => go(index - 1)}
-            >
-              ‹
-            </button>
-          )}
-          {!finished && (
-            <button
-              type="button"
-              aria-label={t("library.next")}
-              className="absolute top-1/2 right-2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-[#f472a8]/90 text-2xl font-black text-white shadow transition hover:bg-[#f472a8]"
-              onClick={() => go(index + 1)}
-            >
-              ›
-            </button>
-          )}
-        </div>
+            </div>
 
-        {/* セリフ（PC では 右、せまい 画面では 下） */}
-        <aside className="flex shrink-0 flex-col gap-2.5 lg:w-[440px]">
-          <div
-            ref={textRef}
-            className="glass-rainbow pretty-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[22px] px-4 py-3.5"
-            data-testid="manga-lines"
-          >
-            {slide.firstOfPage && page.title && (
-              <p className="inline-flex items-center gap-1 self-start rounded-2xl border-2 border-[#f5bf3b] bg-[#fff8de] px-3.5 pt-2 pb-1 text-sm font-extrabold">
-                🎬 <R text={page.title} />
-              </p>
-            )}
-            {slide.panel.caption && (
-              <Line
-                speaker={speakers.get("narration")}
-                text={slide.panel.caption}
-                fallback="narration"
-              />
-            )}
-            {slide.panel.lines.map((line, i) => (
-              <Line
-                key={i}
-                speaker={speakers.get(line.speaker)}
-                text={line.text}
-                fallback={line.speaker}
-              />
-            ))}
-            {slide.firstOfPage && page.note && (
-              <p className="cream-box rounded-2xl px-3.5 py-2 text-sm leading-relaxed font-bold">
-                💡 <R text={page.note} />
-              </p>
-            )}
-            {panelWords.length > 0 && (
-              <dl className="flex flex-col gap-1 rounded-2xl border-2 border-dashed border-[#c8e3f5] bg-[#f2f9ff] px-3 py-2">
-                {panelWords.map((w) => (
-                  <div key={w.term} className="flex flex-wrap items-baseline gap-x-2">
-                    <dt className="text-base font-black text-[#1c66a6]">
-                      <R text={w.term} />
-                    </dt>
-                    <dd className="text-cocoa min-w-0 flex-1 text-sm font-bold">
-                      {w.en && <span className="text-[#1c66a6]">{w.en} — </span>}
-                      <R text={w.meaning} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {finished && (
-              <section
-                className="pop flex flex-col items-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#fff7df,#ffeec4)] px-3 py-3 text-center"
-                data-testid="manga-finish"
-              >
-                <img src={`${BASE}img/nexmax/cheer.webp`} alt="" className="bob h-16 w-16" />
-                <p className="text-ink text-lg font-black">
-                  <RubyText text={t("library.finish")} />
-                </p>
-                {manga.vocab.length > 0 && (
-                  <div className="mt-1 w-full text-left">
-                    <p className="text-cocoa text-xs font-extrabold">
-                      <RubyText text={t("library.words")} />
-                    </p>
-                    <ul className="mt-1 flex flex-wrap gap-1.5">
-                      {manga.vocab.map((w) => (
-                        <li
-                          key={w.term}
-                          className="rounded-full border border-[#e3d1b2] bg-white px-2.5 pt-1 pb-0.5 text-sm font-extrabold"
-                          title={w.en}
-                        >
-                          <R text={w.term} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+            {/* 左ページ: まんがの 絵（たて長 2:3 の 絵が おさまる 枠） */}
+            <div
+              className="relative flex min-h-[46vh] min-w-0 items-center justify-center overflow-hidden rounded-[16px] border-[3px] border-[#e8dac2] bg-[#2d2622] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_4px_12px_rgba(74,52,38,0.16)] lg:min-h-0"
+              onTouchStart={(e) => {
+                touch.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                const start = touch.current;
+                const end = e.changedTouches[0]?.clientX;
+                touch.current = null;
+                if (start == null || end == null) return;
+                if (end - start < -50) go(index + 1);
+                if (end - start > 50) go(index - 1);
+              }}
+            >
+              {slide.panel.image ? (
                 <button
                   type="button"
-                  className="btn btn-sky mt-1 px-4 py-2 text-sm"
-                  onClick={() => go(0)}
+                  className="flex h-full w-full cursor-zoom-in items-center justify-center p-1"
+                  onClick={() => setZoom(true)}
+                  aria-label={t("library.zoom")}
+                  data-testid="manga-image"
                 >
-                  <RubyText text={t("library.again")} />
+                  <img
+                    key={slide.panel.image}
+                    src={libraryImg(slide.panel.image)}
+                    alt=""
+                    className="pop max-h-full max-w-full rounded-lg object-contain"
+                    draggable={false}
+                  />
                 </button>
-              </section>
-            )}
-          </div>
-
-          {/* めくる ボタン */}
-          <nav className="glass flex shrink-0 items-center justify-between gap-2 rounded-[22px] px-3 py-2.5">
-            <button
-              type="button"
-              className="btn btn-sub px-4 py-2 text-sm"
-              onClick={() => go(index - 1)}
-              disabled={index === 0}
-              data-testid="manga-prev"
-            >
-              ← <RubyText text={t("library.prev")} />
-            </button>
-            {finished ? (
-              <DoneMark label={t("library.read")} testId="manga-read-mark" />
-            ) : (
-              <span className="text-cocoa hidden text-[11px] font-bold sm:inline">
-                <RubyText text={t("library.keys")} />
+              ) : (
+                <img src={`${BASE}img/nexmax/book.webp`} alt="" className="h-32 w-32 opacity-80" />
+              )}
+              <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 pt-2 pb-1 text-xs font-extrabold text-white [&_rt]:text-white">
+                🔍 <RubyText text={t("library.zoom")} />
               </span>
-            )}
-            {finished ? (
-              <button
-                type="button"
-                className="btn btn-primary px-4 py-2 text-sm"
-                onClick={() => navigate("/library")}
-                data-testid="manga-finish-shelf"
+              {/* 絵の 左右の めくり */}
+              {index > 0 && (
+                <button
+                  type="button"
+                  aria-label={t("library.prev")}
+                  className="absolute top-1/2 left-2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-white/85 text-2xl font-black text-[#5c463a] shadow transition hover:bg-white"
+                  onClick={() => go(index - 1)}
+                >
+                  ‹
+                </button>
+              )}
+              {!finished && (
+                <button
+                  type="button"
+                  aria-label={t("library.next")}
+                  className="absolute top-1/2 right-2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-[#f472a8]/92 text-2xl font-black text-white shadow transition hover:bg-[#f472a8]"
+                  onClick={() => go(index + 1)}
+                >
+                  ›
+                </button>
+              )}
+            </div>
+
+            {/* 右ページ: セリフと ページめくり（PC では 右、せまい 画面では 下） */}
+            <aside className="flex min-h-0 min-w-0 flex-col gap-2.5">
+              <div
+                ref={textRef}
+                className="pretty-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[16px] border-2 border-[#efe2c8] bg-[#fffef9] px-4 py-3.5 shadow-[inset_0_2px_6px_rgba(160,130,90,0.08)]"
+                data-testid="manga-lines"
               >
-                <RubyText text={t("library.toShelf")} /> →
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-coral px-5 py-2 text-sm"
-                onClick={() => go(index + 1)}
-                data-testid="manga-next"
-              >
-                <RubyText text={t("library.next")} /> →
-              </button>
-            )}
-          </nav>
-        </aside>
+                {slide.firstOfPage && page.title && (
+                  <p className="inline-flex items-center gap-1 self-start rounded-2xl border-2 border-[#f5bf3b] bg-[#fff8de] px-3.5 pt-2.5 pb-1 text-sm font-extrabold">
+                    🎬 <R text={page.title} />
+                  </p>
+                )}
+                {slide.panel.caption && (
+                  <Line
+                    speaker={speakers.get("narration")}
+                    text={slide.panel.caption}
+                    fallback="narration"
+                  />
+                )}
+                {slide.panel.lines.map((line, i) => (
+                  <Line
+                    key={i}
+                    speaker={speakers.get(line.speaker)}
+                    text={line.text}
+                    fallback={line.speaker}
+                  />
+                ))}
+                {slide.firstOfPage && page.note && (
+                  <p className="cream-box rounded-2xl px-3.5 py-2 text-sm leading-relaxed font-bold">
+                    💡 <R text={page.note} />
+                  </p>
+                )}
+                {panelWords.length > 0 && (
+                  <dl className="flex flex-col gap-1 rounded-2xl border-2 border-dashed border-[#c8e3f5] bg-[#f2f9ff] px-3 py-2">
+                    {panelWords.map((w) => (
+                      <div key={w.term} className="flex flex-wrap items-baseline gap-x-2">
+                        <dt className="text-base font-black text-[#1c66a6]">
+                          <R text={w.term} />
+                        </dt>
+                        <dd className="text-cocoa min-w-0 flex-1 text-sm font-bold">
+                          {w.en && <span className="text-[#1c66a6]">{w.en} — </span>}
+                          <R text={w.meaning} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {finished && (
+                  <section
+                    className="pop flex flex-col items-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#fff7df,#ffeec4)] px-3 py-3 text-center"
+                    data-testid="manga-finish"
+                  >
+                    <img src={`${BASE}img/nexmax/cheer.webp`} alt="" className="bob h-16 w-16" />
+                    <p className="text-ink text-lg font-black">
+                      <RubyText text={t("library.finish")} />
+                    </p>
+                    {manga.vocab.length > 0 && (
+                      <div className="mt-1 w-full text-left">
+                        <p className="text-cocoa text-xs font-extrabold">
+                          <RubyText text={t("library.words")} />
+                        </p>
+                        <ul className="mt-1 flex flex-wrap gap-1.5">
+                          {manga.vocab.map((w) => (
+                            <li
+                              key={w.term}
+                              className="rounded-full border border-[#e3d1b2] bg-white px-2.5 pt-2 pb-1 text-sm font-extrabold"
+                              title={w.en}
+                            >
+                              <R text={w.term} />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-sky mt-1 px-4 py-2 text-sm"
+                      onClick={() => go(0)}
+                    >
+                      <RubyText text={t("library.again")} />
+                    </button>
+                  </section>
+                )}
+              </div>
+
+              {/* めくる ボタン */}
+              <nav className="flex shrink-0 items-center justify-between gap-2 rounded-[16px] border-2 border-[#efe2c8] bg-[#fff9ec] px-3 py-2">
+                <button
+                  type="button"
+                  className="btn btn-sub px-4 py-2 text-sm"
+                  onClick={() => go(index - 1)}
+                  disabled={index === 0}
+                  data-testid="manga-prev"
+                >
+                  ← <RubyText text={t("library.prev")} />
+                </button>
+                {finished ? (
+                  <DoneMark label={t("library.read")} testId="manga-read-mark" />
+                ) : (
+                  <span className="text-cocoa hidden text-[11px] font-bold sm:inline">
+                    <RubyText text={t("library.keys")} />
+                  </span>
+                )}
+                {finished ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary px-4 py-2 text-sm"
+                    onClick={() => navigate("/library")}
+                    data-testid="manga-finish-shelf"
+                  >
+                    <RubyText text={t("library.toShelf")} /> →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-coral px-5 py-2 text-sm"
+                    onClick={() => go(index + 1)}
+                    data-testid="manga-next"
+                  >
+                    <RubyText text={t("library.next")} /> →
+                  </button>
+                )}
+              </nav>
+            </aside>
+          </div>
+        </div>
       </div>
 
       {zoom && slide.panel.image && (
@@ -365,7 +382,7 @@ function Line({
   return (
     <div className="flex flex-col items-start gap-1">
       <span
-        className="inline-flex items-center gap-1.5 rounded-full px-2.5 pt-1 pb-0.5 text-xs font-black text-white"
+        className="inline-flex items-center gap-1.5 rounded-full px-2.5 pt-2 pb-1 text-xs font-black text-white [&_rt]:text-white"
         style={{ background: speaker?.color ?? NARRATION }}
       >
         <R text={speaker?.name ?? fallback} />
