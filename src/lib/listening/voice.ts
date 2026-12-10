@@ -16,6 +16,8 @@ import { LIVE_MODELS, mintAuth } from "@/lib/ai/live";
 import { FURIGANA } from "@/lib/furigana-index";
 import { kanaOf, type FuriganaIndex } from "@/lib/text/furigana";
 import { normalizeJa } from "@/lib/voice-check";
+import { speakText } from "@/lib/speak-text";
+import { pickJaBrowserVoice, voiceProfileFor } from "@/lib/speaker-voices";
 import { base64ToBytes, concatBytes, pcmToWav } from "@/lib/listening/wav";
 
 export type VoiceError = "noKey" | "key" | "model" | "network";
@@ -291,13 +293,13 @@ async function speakWithFallback(
 }
 
 /** 1行を 作る。読み返しが 大きく ずれたら 1回だけ 作り直し、ずれの 小さい ほうを 使う。 */
-async function generateLine(
+export async function synthesizeLinePcm(
   apiKey: string,
   voice: string | undefined,
   text: string,
   memo: { model?: string },
 ): Promise<Uint8Array> {
-  const sendText = stripSpacing(text);
+  const sendText = speakText(text);
   const first = await speakWithFallback(apiKey, voice, sendText, memo);
   const check1 = readingDrift(text, first.transcript);
   if (check1.ok) return first.pcm;
@@ -369,7 +371,7 @@ export function createLineVoice(opts: LineVoiceOptions): LineVoice {
     const line = opts.lines[index];
     if (!line) return Promise.reject(new VoiceFailure("model"));
     if (!opts.apiKey.trim()) return Promise.reject(new VoiceFailure("noKey"));
-    const job = generateLine(opts.apiKey, opts.voices[line.speaker], line.text, memo)
+    const job = synthesizeLinePcm(opts.apiKey, opts.voices[line.speaker], line.text, memo)
       .then((pcm) => {
         const url = URL.createObjectURL(pcmToWav(pcm));
         if (disposed) {
@@ -437,10 +439,12 @@ export function createLineVoice(opts: LineVoiceOptions): LineVoice {
         finish();
         return;
       }
-      const u = new SpeechSynthesisUtterance(stripSpacing(line.text));
+      const profile = voiceProfileFor(line.speaker);
+      const u = new SpeechSynthesisUtterance(speakText(line.text));
       u.lang = "ja-JP";
-      const v = jaVoice();
+      const v = pickJaBrowserVoice(s.getVoices(), profile.gender) ?? jaVoice();
       if (v) u.voice = v;
+      u.pitch = profile.pitch;
       u.rate = rate;
       u.onend = finish;
       u.onerror = finish;

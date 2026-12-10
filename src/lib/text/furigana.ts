@@ -140,6 +140,34 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
         continue;
       }
     }
+    // 前の かな・数字で 読みが 変わる 連濁・助数詞（辞書は 漢字から 始まる 形しか 持てないため、ここで 決める）
+    const prefixReading =
+      text[i] === "箱" && (text.endsWith("げた", i) || text.endsWith("ごみ", i))
+        ? "ばこ"
+        : text[i] === "方" && text.endsWith("やり", i)
+          ? "かた"
+          : text[i] === "中" && text.endsWith("じゅんび", i)
+            ? "ちゅう"
+            : text[i] === "袋" && text.endsWith("レジ", i)
+              ? "ぶくろ"
+              : text[i] === "口" && (text.endsWith("のりかえ", i) || text.endsWith("ねこ", i))
+                ? "ぐち"
+                : text[i] === "時" && (text.endsWith("いい ", i) || text.endsWith("いい", i))
+                  ? "とき"
+                  : text[i] === "日" &&
+                      (text.endsWith("な ", i) || text.endsWith("な", i)) &&
+                      !KANJI.test(text[i + 1] ?? "")
+                    ? "ひ"
+                    : text[i] === "人" && i > 0 && /[3-9３-９]/.test(text[i - 1] ?? "")
+                      ? "にん"
+                      : null;
+    if (prefixReading) {
+      flushPlain(i);
+      segments.push({ text: text[i]!, reading: prefixReading });
+      i += 1;
+      plainStart = i;
+      continue;
+    }
     const hit = index.entries.find(
       ([surface]) =>
         surface.length <= index.maxLength && text.startsWith(surface, i) && surface.length > 0,

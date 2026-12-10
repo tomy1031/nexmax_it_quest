@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { dialogueNext } from "@/lib/dialogue-back";
+import { stopSpeak } from "@/lib/speak";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { playActions, usePlay } from "@/stages/play-store";
@@ -7,6 +8,7 @@ import { questEvents } from "@/stages/events";
 import { player } from "@/three/player";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
+import { SpeakButton } from "@/ui/SpeakButton";
 import { IconBulb, IconCheck, IconClose, IconMenu } from "@/ui/icons";
 import { Menu } from "@/ui/hud/Menu";
 import { LineMark } from "@/ui/LineMark";
@@ -246,12 +248,15 @@ function HintBubble() {
   return (
     <div className="pop absolute bottom-6 left-4 flex items-end gap-2" key={level}>
       <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
-      <div className="glass-light text-ink pointer-events-auto max-w-sm rounded-[24px] rounded-bl-sm px-4 py-3 text-lg font-bold">
-        <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
-          <IconBulb className="h-3.5 w-3.5" />
-          <RubyText text={t("hud.hint")} />
-        </span>
-        <GlossText text={hint} />
+      <div className="glass-light text-ink pointer-events-auto flex max-w-sm items-start gap-2 rounded-[24px] rounded-bl-sm px-4 py-3 text-lg font-bold">
+        <div className="min-w-0 flex-1">
+          <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
+            <IconBulb className="h-3.5 w-3.5" />
+            <RubyText text={t("hud.hint")} />
+          </span>
+          <GlossText text={hint} />
+        </div>
+        <SpeakButton text={hint} who="nexmax" variant="icon" stopPropagation testid="hint-speak" />
       </div>
     </div>
   );
@@ -280,6 +285,7 @@ function ChapterBanner() {
 
 function Choice() {
   const choice = usePlay((s) => s.choice);
+  useEffect(() => () => stopSpeak(), [choice?.prompt]);
   if (!choice) return null;
   return (
     <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/40 p-4">
@@ -287,15 +293,21 @@ function Choice() {
         className="glass-rainbow pop text-ink flex w-full max-w-xl flex-col gap-4 rounded-[30px] p-6"
         data-testid="choice"
       >
-        <p className="text-center text-2xl leading-loose font-extrabold">
-          <RubyText text={choice.prompt} />
-        </p>
+        <div className="flex flex-col items-center gap-2">
+          <p className="text-center text-2xl leading-loose font-extrabold">
+            <RubyText text={choice.prompt} />
+          </p>
+          <SpeakButton text={choice.prompt} who="nexmax" testid="choice-speak" />
+        </div>
         {choice.options.map((o, i) => (
           <button
             key={o}
             type="button"
             className="btn btn-ghost py-4 text-xl"
-            onClick={() => playActions.choose(i)}
+            onClick={() => {
+              stopSpeak();
+              playActions.choose(i);
+            }}
             data-testid={`choice-${i}`}
           >
             <RubyText text={o} />
@@ -308,13 +320,17 @@ function Choice() {
 
 function Verdict() {
   const verdict = usePlay((s) => s.verdict);
+  useEffect(() => () => stopSpeak(), [verdict?.text]);
   if (!verdict) return null;
   return (
     <div className="pointer-events-auto absolute inset-x-0 top-[18%] flex justify-center p-4">
-      <button
-        type="button"
-        className={`pop flex max-w-2xl items-center gap-4 rounded-[28px] border-4 px-6 py-5 text-left shadow-2xl ${verdict.ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
-        onClick={() => playActions.advance()}
+      <div
+        role="group"
+        className={`pop flex max-w-2xl cursor-pointer items-center gap-4 rounded-[28px] border-4 px-6 py-5 text-left shadow-2xl ${verdict.ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
+        onClick={() => {
+          stopSpeak();
+          playActions.advance();
+        }}
         data-testid="verdict"
       >
         <span
@@ -322,7 +338,7 @@ function Verdict() {
         >
           {verdict.ok ? <IconCheck className="h-9 w-9" /> : <IconClose className="h-8 w-8" />}
         </span>
-        <span className="flex flex-col">
+        <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-sm font-extrabold">
             <RubyText text={t(verdict.ok ? "hud.correct" : "hud.wrong")} />
           </span>
@@ -330,12 +346,21 @@ function Verdict() {
             <RubyText text={verdict.text} />
           </span>
         </span>
-        <span
-          className={`ml-2 shrink-0 rounded-full px-3.5 py-1.5 text-sm font-extrabold text-white ${verdict.ok ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
-        >
-          <RubyText text={t("hud.next")} /> ▶
+        <span className="flex shrink-0 items-center gap-2">
+          <SpeakButton text={verdict.text} who="nexmax" stopPropagation testid="verdict-speak" />
+          <button
+            type="button"
+            className={`shrink-0 rounded-full px-3.5 pt-2 pb-1 text-sm leading-snug font-extrabold text-white ${verdict.ok ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              stopSpeak();
+              playActions.advance();
+            }}
+          >
+            <RubyText text={t("hud.next")} /> ▶
+          </button>
         </span>
-      </button>
+      </div>
     </div>
   );
 }

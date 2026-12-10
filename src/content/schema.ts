@@ -52,6 +52,8 @@ export const speakerId = z.enum([
   "risa",
   "okuda",
   "kimura",
+  /** りさ先生（女性の 少し 高めの 可愛らしい 声。tomy さん 2026-12-10）。 */
+  "teacher",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
