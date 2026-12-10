@@ -46,6 +46,20 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   people: { geminiVoice: "Fenrir", gender: "m", pitch: 0.95, rate: 0.86 },
   yamada: { geminiVoice: "Fenrir", gender: "m", pitch: 0.98, rate: 0.86 },
   tanaka: { geminiVoice: "Orus", gender: "m", pitch: 0.95, rate: 0.86 },
+  // ライブラリの まんが（academy の 登場人物。docs/design/11_ネクストメイクライブラリ.md §10）。
+  // 同じ 人は いつも 同じ 声。説明（ナレーション）と 画面の 字は 落ち着いた 声。部長は boss と 同じ 声
+  soka: { geminiVoice: "Leda", gender: "f", pitch: 1.1, rate: 0.86 },
+  okuda: { geminiVoice: "Orus", gender: "m", pitch: 0.9, rate: 0.85 },
+  shirai: { geminiVoice: "Fenrir", gender: "m", pitch: 1.0, rate: 0.86 },
+  shinjin: { geminiVoice: "Puck", gender: "m", pitch: 1.04, rate: 0.86 },
+  customer: { geminiVoice: "Aoede", gender: "f", pitch: 1.02, rate: 0.84 },
+  anata: { geminiVoice: "Leda", gender: "f", pitch: 1.14, rate: 0.86 },
+  couple: { geminiVoice: "Aoede", gender: "f", pitch: 1.12, rate: 0.86 },
+  senpai: { geminiVoice: "Kore", gender: "f", pitch: 1.04, rate: 0.85 },
+  bucho: { geminiVoice: "Charon", gender: "m", pitch: 0.82, rate: 0.84 },
+  obaasan: { geminiVoice: "Kore", gender: "f", pitch: 0.92, rate: 0.82 },
+  narration: { geminiVoice: "Charon", gender: "m", pitch: 0.94, rate: 0.84 },
+  gamen: { geminiVoice: "Kore", gender: "f", pitch: 1.0, rate: 0.86 },
 };
 
 export const AVATAR_VOICE_PROFILES: Record<Figure, SpeakerVoiceProfile> = {

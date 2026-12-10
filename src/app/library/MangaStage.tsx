@@ -7,7 +7,6 @@ import {
   isNarrator,
   readMs,
   unionRect,
-  voiceFor,
   type Beat,
   type Rect,
   type Unit,
@@ -16,7 +15,8 @@ import { DoneMark, R, Zoom } from "@/app/library/parts";
 import type { LibraryManga } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { LIBRARY, libraryImg, useLibrary } from "@/lib/library";
-import { SPEAK_RATE, speakJa, stopSpeak, useCanSpeak } from "@/lib/speak";
+import { speakJa, speechAudible, stopSpeak, useCanSpeak, useSpeakState } from "@/lib/speak";
+import { voiceProfileFor } from "@/lib/speaker-voices";
 import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
@@ -30,8 +30,8 @@ const NARRATION = "#7a6457";
 
 /** academy から 写した 人物の 顔の 絵（あれば）。無い 人は 名前の 1字目（かな）か 人の しるし。 */
 const FACES: Record<string, { src: string; pos: string; size: string }> = {
-  hendy: { src: "library/img/characters/hendy/portrait.webp", pos: "52% 20%", size: "260%" },
-  okuda: { src: "library/img/characters/okuda/portrait.webp", pos: "52% 20%", size: "260%" },
+  hendy: { src: "library/img/characters/hendy/portrait.webp", pos: "56% 17%", size: "250%" },
+  okuda: { src: "library/img/characters/okuda/portrait.webp", pos: "56% 17%", size: "250%" },
   nexmax: { src: "img/nexmax/hello.webp", pos: "50% 30%", size: "135%" },
 };
 
@@ -100,7 +100,7 @@ export function MangaStage({
   const unit = units[pos.unit]!;
   const beat: Beat = unit.beats[pos.beat] ?? unit.beats[0]!;
   const page = manga.pages[unit.pageIndex]!;
-  const voiceUsable = voiceOn && sound && canSpeak;
+  const voiceUsable = voiceOn && sound && canSpeak && speechAudible();
 
   const speakers = useMemo(() => {
     const map = new Map<string, Speaker>();
@@ -224,7 +224,24 @@ export function MangaStage({
   nextRef.current = next;
   const beatKey = `${pos.unit}:${pos.beat}`;
   const runKey = `${beatKey}:${playing ? 1 : 0}:${speed}`;
-  const speaking = started && !finished && Boolean(beat.line) && endedKey !== runKey;
+  const voiceKey = `manga:${manga.id}:${runKey}`;
+  const voiceNow = Boolean(beat.line) && voiceUsable;
+  const speakState = useSpeakState();
+  const speaking =
+    started &&
+    !finished &&
+    Boolean(beat.line) &&
+    (voiceNow
+      ? speakState.activeKey === voiceKey && speakState.status === "playing"
+      : endedKey !== runKey);
+  /** 名前の 読みは まんがの 読み方で 声に わたす（ほかの 字は 声の 読み替え speakText に まかせる）。 */
+  const nameReadings = useMemo(() => {
+    const own = new Map(manga.furigana.map(([w, r]) => [w, r] as const));
+    return manga.characters.flatMap((c) => {
+      const r = own.get(c.name);
+      return r ? [[c.name, r] as const] : [];
+    });
+  }, [manga.furigana, manga.characters]);
   useEffect(() => {
     if (!started || finished) return;
     const text = beat.line?.text ?? null;
@@ -236,10 +253,17 @@ export function MangaStage({
       setEndedKey(runKey);
       if (playing) timer = window.setTimeout(() => alive && nextRef.current(), text ? 420 : 0);
     };
-    const useVoice = Boolean(text) && voiceUsable;
+    const useVoice = voiceNow;
     if (useVoice) {
-      const v = voiceFor(beat.line!.speaker);
-      speakJa(text!, { rate: SPEAK_RATE * v.rate * f, pitch: v.pitch, onEnd: after });
+      const who = beat.line!.speaker;
+      let spoken = text!;
+      for (const [w, r] of nameReadings) spoken = spoken.replaceAll(w, r);
+      speakJa(spoken, {
+        who,
+        key: voiceKey,
+        rate: voiceProfileFor(who).rate * f,
+        onEnd: after,
+      });
     } else timer = window.setTimeout(after, readMs(text, f));
     return () => {
       alive = false;
@@ -349,7 +373,7 @@ export function MangaStage({
         {/* 舞台（カメラが コマに 寄る） */}
         <div
           ref={stageRef}
-          className="relative min-h-[200px] flex-1 cursor-pointer overflow-hidden rounded-[22px] border-[3px] border-white bg-[#2d2622] shadow-[0_8px_22px_rgba(74,52,38,0.2)] select-none"
+          className="relative min-h-[200px] flex-1 cursor-pointer overflow-clip rounded-[22px] border-[3px] border-white bg-[#2d2622] shadow-[0_8px_22px_rgba(74,52,38,0.2)] select-none"
           onClick={() => {
             if (!started) {
               setStarted(true);
@@ -467,14 +491,14 @@ export function MangaStage({
                     alt=""
                     className="bob h-20 w-20 shrink-0"
                   />
-                  <p className="glass-rainbow text-ink mb-3 rounded-[18px] rounded-bl-md px-3 py-2 text-left text-sm leading-relaxed font-extrabold">
+                  <p className="glass-rainbow text-ink mb-3 rounded-[18px] rounded-bl-md px-3 py-2 text-left text-sm leading-relaxed font-extrabold [word-break:keep-all]">
                     <RubyText text={t("library.anime.finishSay")} />
                   </p>
                 </div>
                 <DoneMark label={t("library.read")} testId="manga-read-mark" />
                 {manga.vocab.length > 0 && (
-                  <ul className="flex max-h-24 flex-wrap justify-center gap-1.5 overflow-y-auto">
-                    {manga.vocab.map((w) => (
+                  <ul className="flex flex-wrap justify-center gap-1.5">
+                    {manga.vocab.slice(0, 8).map((w) => (
                       <li
                         key={w.term}
                         className="rounded-full border border-[#e3d1b2] bg-white px-2.5 pt-1 pb-0.5 text-sm font-extrabold"
@@ -483,6 +507,11 @@ export function MangaStage({
                         <R text={w.term} />
                       </li>
                     ))}
+                    {manga.vocab.length > 8 && (
+                      <li className="text-cocoa px-1 pt-1 text-sm font-extrabold">
+                        +{manga.vocab.length - 8}
+                      </li>
+                    )}
                   </ul>
                 )}
                 {nextBook ? (
@@ -530,7 +559,7 @@ export function MangaStage({
 
         {/* セリフの 枠 */}
         <section
-          className={`relative flex max-h-[34vh] min-h-[104px] shrink-0 gap-3 overflow-hidden rounded-[22px] border-[3px] px-3 py-2.5 md:px-4 ${
+          className={`relative flex max-h-[28vh] min-h-[104px] shrink-0 gap-3 overflow-hidden rounded-[22px] border-[3px] px-3 py-2.5 md:px-4 ${
             who?.narrator
               ? "border-[#e6d4b3] bg-[linear-gradient(180deg,#fffaf0,#f8eedb)]"
               : "border-white bg-white/95 shadow-[0_6px_18px_rgba(74,52,38,0.14)]"
@@ -811,21 +840,75 @@ function Layer({
             <img src={`${BASE}img/nexmax/book.webp`} alt="" className="h-32 w-32 opacity-80" />
           </div>
         )}
-        {spot && (
-          <div
-            className="pointer-events-none absolute rounded-[4px]"
-            style={{
-              left: `${spot[0] * 100}%`,
-              top: `${spot[1] * 100}%`,
-              width: `${spot[2] * 100}%`,
-              height: `${spot[3] * 100}%`,
-              boxShadow: `0 0 0 ${3 / camera.s}px rgba(255,255,255,0.95), 0 0 0 4000px rgba(30,20,14,0.5)`,
-              transition: ms > 0 ? `all ${ms}ms ${ease}` : "none",
-            }}
-          />
-        )}
+        {spot && <Spot rect={spot} s={camera.s} transition={ms > 0 ? `${ms}ms ${ease}` : null} />}
       </div>
     </div>
+  );
+}
+
+/** いまの コマの まわりを 暗く する 4枚の 板と、コマを かこむ 白い 線（大きな 影は 描かれない ことが ある ため）。 */
+function Spot({ rect, s, transition }: { rect: Rect; s: number; transition: string | null }) {
+  const [x, y, w, h] = rect.map((v) => v * 100) as [number, number, number, number];
+  const tr = transition
+    ? `left ${transition}, top ${transition}, width ${transition}, height ${transition}`
+    : "none";
+  const dim = "pointer-events-none absolute bg-[rgba(30,20,14,0.52)]";
+  const out = 400; // 絵の 外にも のばす（%）
+  return (
+    <>
+      <div
+        className={dim}
+        style={{
+          left: `-${out}%`,
+          right: `-${out}%`,
+          top: `-${out}%`,
+          height: `${y + out}%`,
+          transition: tr,
+        }}
+      />
+      <div
+        className={dim}
+        style={{
+          left: `-${out}%`,
+          right: `-${out}%`,
+          top: `${y + h}%`,
+          bottom: `-${out}%`,
+          transition: tr,
+        }}
+      />
+      <div
+        className={dim}
+        style={{
+          left: `-${out}%`,
+          width: `${x + out}%`,
+          top: `${y}%`,
+          height: `${h}%`,
+          transition: tr,
+        }}
+      />
+      <div
+        className={dim}
+        style={{
+          left: `${x + w}%`,
+          right: `-${out}%`,
+          top: `${y}%`,
+          height: `${h}%`,
+          transition: tr,
+        }}
+      />
+      <div
+        className="pointer-events-none absolute rounded-[3px]"
+        style={{
+          left: `${x}%`,
+          top: `${y}%`,
+          width: `${w}%`,
+          height: `${h}%`,
+          outline: `${3 / s}px solid rgba(255,255,255,0.95)`,
+          transition: tr,
+        }}
+        data-testid="manga-spot"
+      />
+    </>
   );
 }
 

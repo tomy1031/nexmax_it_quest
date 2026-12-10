@@ -179,17 +179,6 @@ export function readMs(text: string | null | undefined, speed = 1): number {
   return Math.round((1300 + chars * 120) / speed);
 }
 
-/** 話す 人ごとの 声（同じ 人は いつも 同じ 高さ・速さ）。 */
-export function voiceFor(speaker: string): { pitch: number; rate: number } {
-  if (speaker === "narration" || speaker === "gamen") return { pitch: 1, rate: 1 };
-  if (speaker === "nexmax") return { pitch: 1.45, rate: 1.05 };
-  let h = 2166136261;
-  for (const ch of speaker) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
-  const pitch = 0.8 + ((h % 1000) / 1000) * 0.5; // 0.8〜1.3
-  const rate = 0.93 + (((h >>> 10) % 1000) / 1000) * 0.12; // 0.93〜1.05
-  return { pitch: Math.round(pitch * 100) / 100, rate: Math.round(rate * 100) / 100 };
-}
-
 /** 人では ない 話し手（説明・画面の 字）。 */
 export function isNarrator(speaker: string): boolean {
   return speaker === "narration" || speaker === "gamen";

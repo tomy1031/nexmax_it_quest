@@ -9,8 +9,8 @@ import {
   FRAMES,
   readMs,
   unionRect,
-  voiceFor,
 } from "@/app/library/manga-direction";
+import { SPEAKER_VOICES } from "@/lib/speaker-voices";
 import type { LibraryManga } from "@/content/schema";
 
 /**
@@ -134,12 +134,13 @@ describe("カメラ", () => {
 });
 
 describe("声と 時間", () => {
-  it("同じ 人は いつも 同じ 声。人ごとに ちがう", () => {
-    expect(voiceFor("soka")).toEqual(voiceFor("soka"));
-    expect(voiceFor("soka")).not.toEqual(voiceFor("okuda"));
-    const v = voiceFor("hendy");
-    expect(v.pitch).toBeGreaterThanOrEqual(0.8);
-    expect(v.pitch).toBeLessThanOrEqual(1.3);
+  it("まんがの 話し手は みんな 声が 決まって いる（同じ 人は いつも 同じ 声）", () => {
+    const speakers = new Set(
+      ALL.flatMap((m) =>
+        m.pages.flatMap((p) => p.panels.flatMap((c) => c.lines.map((l) => l.speaker))),
+      ),
+    );
+    for (const s of speakers) expect(SPEAKER_VOICES[s], s).toBeDefined();
   });
   it("長い 文ほど 長く 見せる。はやいと 短い", () => {
     expect(readMs("ながい ながい ながい 文です")).toBeGreaterThan(readMs("はい"));
