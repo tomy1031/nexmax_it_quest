@@ -882,6 +882,42 @@
       "en": "Some mail, such as some credit cards, comes as 'honnin-gentei uketori' (restricted delivery). Only the person whose name is on it can receive it, and you must show an official ID such as your residence card (zairyu card). The name and address on the ID must match.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "kyuryobi",
+      "title": "給料日",
+      "text": "この 会社は、毎月 25日に 給料を 払います。",
+      "more": "4月の 仕事の 分は、5月25日に 口座に 入ります。",
+      "en": "Payday at this (made-up) company is the 25th of every month: the work you did in April is paid into your bank account on May 25. If the 25th is a holiday, this company pays on the day before. Paydays and these rules differ from company to company, so check your company's work rules. Japanese labour law says wages must be paid at least once a month on a fixed day.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kojo",
+      "title": "控除",
+      "text": "給料から 引かれる お金を、控除と 言います。",
+      "more": "保険・年金・税金です。金額は、人や 会社で ちがいます。",
+      "en": "Deductions are amounts taken out of your pay before it reaches you: health insurance, employees' pension, employment insurance, income tax and (from the second year, usually) resident tax. The company pays them for you. The amounts depend on your pay, your city and the year, so the numbers in this pay slip are only an example.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nenkin",
+      "title": "厚生年金",
+      "text": "年を とった ときの ための、年金の 保険です。",
+      "more": "会社も 同じ ぐらい 払って います。",
+      "en": "Employees' pension insurance (kosei nenkin): the premium is split, and your company pays about the same amount as you. If you leave Japan, you may be able to claim part of it back as a lump-sum withdrawal payment (there are conditions and a time limit; check the Japan Pension Service website).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shoyo",
+      "title": "賞与（ボーナス）",
+      "text": "賞与が ある 会社も あります。",
+      "more": "賞与からも、保険と 税金が 引かれます。",
+      "en": "Some companies pay a bonus (shoyo). Insurance premiums and income tax are deducted from the bonus too, so the money you receive is less than the bonus amount.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

@@ -149,6 +149,8 @@ export const panelId = z.enum([
   "redeliver",
   /** 郵便を 受け取る サイン（指で 書く。§5-7）。 */
   "sign",
+  /** 給料明細（mode: read = 読む 確認・keisan = 手取りを 計算・machigai = 山田さんの まちがい・kakei = 予算。docs/design/08_ランチと飲み会.md §5-8）。 */
+  "meisai",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -981,6 +983,73 @@ export const nitteiFile = z.object({
   weekChars: z.string().length(7),
   tasks: z.array(nitteiTask).min(1),
 });
+
+// ── 給料明細（content/kyuryo.json。docs/design/08_ランチと飲み会.md §5-8） ──
+
+/** 明細の 1行（勤怠は 数と 単位、支給・控除は 円）。id は 問いと 3D の 紙から 指す。 */
+const slipRow = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  label: learnerText,
+});
+export const payslip = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** 名前（無い ときは 学生の 名前を 出す）。 */
+  name: learnerText.optional(),
+  /** 「4月分」など。 */
+  month: learnerText,
+  /** 「5月25日 支給」など。 */
+  payday: learnerText,
+  kintai: z.array(slipRow.extend({ value: z.number().min(0), unit: learnerText })).min(1),
+  shikyu: z.array(slipRow.extend({ yen: z.number().int().min(0) })).min(1),
+  kojo: z.array(slipRow.extend({ yen: z.number().int().min(0) })).min(1),
+});
+export type Payslip = z.infer<typeof payslip>;
+/** 明細の 行の id（合計の 行も 指せる）。 */
+export const SLIP_TOTALS = ["total-shikyu", "total-kojo", "tedori"] as const;
+const slipQuiz = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  ask: learnerText,
+  /** 答えの 見せ方（金額か 行の 名前か）。 */
+  show: z.enum(["yen", "label"]),
+  options: z.array(z.object({ row: z.string(), correct: z.boolean().optional() })).min(2),
+  /** まちがえた ときの 次に する こと 1つ（「不正解。」の あとに 出す）。 */
+  ng: learnerText,
+  /** 正解の あとの 一言。 */
+  ok: learnerText,
+});
+export const kyuryoFile = z.object({
+  $comment: z.string().optional(),
+  slips: z.array(payslip).min(1),
+  /** 読む 確認（選択式。明細を 見ながら 答える）。 */
+  quiz: z.array(slipQuiz).min(1),
+  /** 自分で 計算して 手取りを 入れる（slip の id）。 */
+  keisan: z.object({ slip: z.string(), ng: learnerText, ok: learnerText, hint: learnerText }),
+  /** 山田さんの 明細の まちがいを 見つける（メモと くらべる）。rows の どれを 押しても 正解。 */
+  machigai: z.object({
+    slip: z.string(),
+    memo: z.array(z.object({ label: learnerText, value: learnerText })).min(1),
+    rows: z.array(z.string()).min(1),
+    ng: learnerText,
+    ok: learnerText,
+  }),
+  /** 家計の つまみ（手取りから 分ける）。 */
+  budget: z.object({
+    slip: z.string(),
+    step: z.number().int().min(100),
+    items: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          label: learnerText,
+          icon: z.string().min(1),
+          yen: z.number().int().min(0),
+          max: z.number().int().min(1000),
+        }),
+      )
+      .min(3),
+  }),
+});
+export type KyuryoFile = z.infer<typeof kyuryoFile>;
 
 // ── チャットで 先輩に 質問する（content/shitsumon.json。docs/design/09_チケットと朝礼.md §12） ──
 

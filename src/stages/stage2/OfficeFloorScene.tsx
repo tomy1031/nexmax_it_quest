@@ -26,6 +26,8 @@ import { usePlay } from "@/stages/play-store";
 import { BosaiParts } from "@/stages/stage2/bosai-parts";
 import { BOSAI_ANCHORS, BOSAI_SHOTS } from "@/stages/stage2/bosai-shots";
 import { DenwaParts } from "@/stages/stage2/denwa-parts";
+import { KyuryoParts } from "@/stages/stage2/kyuryo-parts";
+import { KYURYO_ANCHORS, KYURYO_SHOTS } from "@/stages/stage2/kyuryo-shots";
 import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
 import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
 import { MailParts } from "@/stages/stage2/mail-parts";
@@ -202,6 +204,8 @@ export function OfficeFloorScene() {
       elevator: { pos: [3.2, 0, 2.1], yaw: -Math.PI / 2 },
       // 地震の そなえ（自分の 席）
       ...BOSAI_ANCHORS,
+      // はじめての 給料明細（自分の 席）
+      ...KYURYO_ANCHORS,
     },
     walk: WALK,
     blocks: BLOCKS,
@@ -218,6 +222,8 @@ export function OfficeFloorScene() {
       ...MAIL_SHOTS,
       // 地震の そなえ（机の 上の スマホ・机の 下・ゆれの あとの 部屋）
       ...BOSAI_SHOTS,
+      // はじめての 給料明細（机の 上の スマホ・給与明細の 紙）
+      ...KYURYO_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -715,6 +721,7 @@ export function OfficeFloorScene() {
       {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
       {stageId === "mail" && <MailParts />}
       {bosai && <BosaiParts />}
+      {stageId === "kyuryo" && <KyuryoParts />}
       <Ready />
     </>
   );

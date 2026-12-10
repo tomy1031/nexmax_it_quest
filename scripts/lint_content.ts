@@ -51,6 +51,8 @@ import {
   libraryIndexFile,
   libraryMangaFile,
   nitteiFile,
+  kyuryoFile,
+  SLIP_TOTALS,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -414,6 +416,38 @@ const nitteiIds = new Set<string>();
     }
   }
   collect(readJson(path), path, undefined, NITTEI_SKIP);
+}
+// ── 給料明細（content/kyuryo.json。docs/design/08_ランチと飲み会.md §5-8） ──
+// 行の id・row・slip・show・step・yen・max・value は 学生が 読まない（数は 画面が 円の 形に する）。
+const KYURYO_SKIP = new Set(["$comment", "id", "row", "rows", "slip", "show", "icon", "correct"]);
+{
+  const path = "content/kyuryo.json";
+  const data = check(path, kyuryoFile);
+  if (data) {
+    parsed.set(path, data);
+    const slipIds = new Set(data.slips.map((x) => x.id));
+    for (const ref of [data.keisan.slip, data.machigai.slip, data.budget.slip])
+      if (!slipIds.has(ref)) errors.push(`${path}: 明細「${ref}」が slips に 無い`);
+    const rowIds = (id: string) => {
+      const sl = data.slips.find((x) => x.id === id);
+      return new Set([
+        ...SLIP_TOTALS,
+        ...(sl ? [...sl.kintai, ...sl.shikyu, ...sl.kojo].map((r) => r.id) : []),
+      ]);
+    };
+    const mine = rowIds(data.slips[0]!.id);
+    for (const q of data.quiz) {
+      const n = q.options.filter((o) => o.correct).length;
+      if (n !== 1) errors.push(`${path}: 問い「${q.id}」の 正解が ${n}つ（1つ に する）`);
+      for (const o of q.options)
+        if (!mine.has(o.row))
+          errors.push(`${path}: 問い「${q.id}」の 行「${o.row}」が 明細に 無い`);
+    }
+    const yRows = rowIds(data.machigai.slip);
+    for (const r of data.machigai.rows)
+      if (!yRows.has(r)) errors.push(`${path}: まちがいの 行「${r}」が 明細に 無い`);
+  }
+  collect(readJson(path), path, undefined, KYURYO_SKIP);
 }
 // メールの 予定の 表（calendar）が ある こと
 for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> | undefined)

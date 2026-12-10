@@ -1,0 +1,117 @@
+{
+  "$comment": "給料明細（docs/design/08_ランチと飲み会.md §5-8）。金額は 全部 例（作り物）。保険料率・税額は 年と 会社で 変わるので、率は 書かない（docs/research/日本の生活.md）。合計（総支給額・控除合計・差引支給額）は 画面が 計算する。lint:content が 問いの 行と 正解の 数を 見る。",
+  "slips": [
+    {
+      "id": "me",
+      "month": "4月分",
+      "payday": "5月25日 支給",
+      "kintai": [
+        { "id": "shukkin", "label": "出勤日数", "value": 20, "unit": "日" },
+        { "id": "zangyo-h", "label": "残業時間", "value": 8, "unit": "時間" },
+        { "id": "yukyu", "label": "有給休暇", "value": 0, "unit": "日" }
+      ],
+      "shikyu": [
+        { "id": "kihon", "label": "基本給", "yen": 220000 },
+        { "id": "zangyo", "label": "残業手当", "yen": 13750 },
+        { "id": "tsukin", "label": "通勤手当", "yen": 9480 }
+      ],
+      "kojo": [
+        { "id": "kenko", "label": "健康保険", "yen": 11220 },
+        { "id": "kosei", "label": "厚生年金", "yen": 20130 },
+        { "id": "koyo", "label": "雇用保険", "yen": 1216 },
+        { "id": "shotoku", "label": "所得税", "yen": 4770 },
+        { "id": "jumin", "label": "住民税", "yen": 0 }
+      ]
+    },
+    {
+      "id": "yamada",
+      "name": "山田 さん",
+      "month": "4月分",
+      "payday": "5月25日 支給",
+      "kintai": [
+        { "id": "shukkin", "label": "出勤日数", "value": 20, "unit": "日" },
+        { "id": "zangyo-h", "label": "残業時間", "value": 2, "unit": "時間" },
+        { "id": "yukyu", "label": "有給休暇", "value": 0, "unit": "日" }
+      ],
+      "shikyu": [
+        { "id": "kihon", "label": "基本給", "yen": 220000 },
+        { "id": "zangyo", "label": "残業手当", "yen": 3438 },
+        { "id": "tsukin", "label": "通勤手当", "yen": 10330 }
+      ],
+      "kojo": [
+        { "id": "kenko", "label": "健康保険", "yen": 11220 },
+        { "id": "kosei", "label": "厚生年金", "yen": 20130 },
+        { "id": "koyo", "label": "雇用保険", "yen": 1169 },
+        { "id": "shotoku", "label": "所得税", "yen": 4560 },
+        { "id": "jumin", "label": "住民税", "yen": 0 }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "tedori",
+      "ask": "手取りは いくらですか。",
+      "show": "yen",
+      "options": [
+        { "row": "total-shikyu" },
+        { "row": "tedori", "correct": true },
+        { "row": "total-kojo" }
+      ],
+      "ng": "「差引支給額」を 見ましょう。",
+      "ok": "差引支給額が 手取りです。"
+    },
+    {
+      "id": "ookii",
+      "ask": "いちばん 大きい 控除は どれですか。",
+      "show": "label",
+      "options": [{ "row": "shotoku" }, { "row": "kenko" }, { "row": "kosei", "correct": true }],
+      "ng": "控除の 金額を 1つずつ くらべましょう。",
+      "ok": "厚生年金です。会社も 同じ ぐらい 払います。"
+    },
+    {
+      "id": "tsukin",
+      "ask": "通勤手当は いくらですか。",
+      "show": "yen",
+      "options": [{ "row": "tsukin", "correct": true }, { "row": "zangyo" }, { "row": "kihon" }],
+      "ng": "支給の 中の「通勤手当」を さがしましょう。",
+      "ok": "定期券の 1か月の 値段と 同じです。"
+    },
+    {
+      "id": "jumin",
+      "ask": "住民税は いくらですか。",
+      "show": "yen",
+      "options": [{ "row": "shotoku" }, { "row": "kenko" }, { "row": "jumin", "correct": true }],
+      "ng": "控除の いちばん 下を 見ましょう。",
+      "ok": "0円です。今は まだ 引かれません。"
+    }
+  ],
+  "keisan": {
+    "slip": "me",
+    "ng": "総支給額 − 控除合計 を もう 一度 計算しましょう。",
+    "ok": "これが 手取りです。銀行の 知らせと 同じですね。",
+    "hint": "総支給額 − 控除合計 ＝ 差引支給額"
+  },
+  "machigai": {
+    "slip": "yamada",
+    "memo": [
+      { "label": "出勤", "value": "20日" },
+      { "label": "残業", "value": "10時間" }
+    ],
+    "rows": ["zangyo-h", "zangyo"],
+    "ng": "山田さんの メモと 1つずつ くらべましょう。",
+    "ok": "残業は 10時間ですが、明細は 2時間です。"
+  },
+  "budget": {
+    "slip": "me",
+    "step": 1000,
+    "items": [
+      { "id": "yachin", "label": "家賃", "icon": "🏠", "yen": 45000, "max": 120000 },
+      { "id": "kounetsu", "label": "電気・ガス・水道", "icon": "💡", "yen": 9000, "max": 40000 },
+      { "id": "shokuhi", "label": "食費", "icon": "🍙", "yen": 36000, "max": 100000 },
+      { "id": "sumaho", "label": "スマホ", "icon": "📱", "yen": 3000, "max": 20000 },
+      { "id": "shiokuri", "label": "国の 家族へ 仕送り", "icon": "💌", "yen": 0, "max": 150000 },
+      { "id": "chokin", "label": "貯金", "icon": "🐷", "yen": 0, "max": 150000 },
+      { "id": "asobi", "label": "遊び・買い物", "icon": "🎮", "yen": 0, "max": 80000 }
+    ]
+  }
+}

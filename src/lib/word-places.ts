@@ -15,6 +15,7 @@ import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
+import kyuryo from "@content/stages/kyuryo.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -135,6 +136,7 @@ const STAGES = [
   gomi,
   bosai,
   yubin,
+  kyuryo,
   kaerimichi,
   ame,
 ] as {
@@ -190,6 +192,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   gomi: [gomi],
   bosai: [bosai],
   yubin: [yubin],
+  kyuryo: [kyuryo],
 };
 
 /** 店の 中の 字（src/stages/life の WordSpot と はり紙）。台本の 予告に ない ことばも ここで 数える。 */
@@ -206,6 +209,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   gomi: ["gomi", "yobi", "shigen", "bunbetsu"],
   bosai: ["hinan-basho", "hinanjo", "tsunami"],
   yubin: ["fuzaihyo", "kakitome", "kigen", "saihaitatsu"],
+  kyuryo: ["meisai"],
 };
 
 /** 店の ことばの id（known = ことばの 助けに ある か）。店で ない ステージは 空。 */
