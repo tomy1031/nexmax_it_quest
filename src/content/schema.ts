@@ -1206,7 +1206,12 @@ export const talk = z.object({
    */
   deepOf: z.string().min(1).optional(),
 });
-export const talksFile = z.object({ $comment: z.string().optional(), talks: z.array(talk) });
+export const talksFile = z.object({
+  $comment: z.string().optional(),
+  /** 声の 聞きとりで 別の 似た 音に なりやすい 固有名詞の 言い換え（例: ヘンディ → ヘンリー 等）。 */
+  heardAliases: z.record(z.string().min(1), z.array(z.string().min(1))).optional(),
+  talks: z.array(talk),
+});
 export type Talk = z.infer<typeof talk>;
 
 // ── 章の おわりの 報告（docs/design/06_報告と復習.md） ──

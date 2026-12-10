@@ -117,31 +117,37 @@ export function PlatformScene({ placeId }: { placeId: string }) {
     [place],
   );
 
-  useEffect(
-    () =>
-      onFx((id) => {
-        if (id === "trains-arrive") {
-          window.setTimeout(() => playSfx("chime"), 300);
-          setTrainsIn(true);
-        }
-        if (id === "trains-leave") {
-          setLeaving(true);
-          window.setTimeout(() => {
-            setTrainsIn(false);
-            setLeaving(false);
-            setRound((r) => r + 1);
-          }, 3200);
-        }
-        if (id === "board" || id === "board-wrong") {
-          const side = lastClicked.current;
-          const x = side === "left" ? -TRACK_X : TRACK_X;
-          placePlayer(x, player.pos.z, side === "left" ? -Math.PI / 2 : Math.PI / 2);
-          useLayout.setState({ showPlayer: false });
-          window.setTimeout(() => setBoarded(side), 600);
-        }
-      }),
-    [],
-  );
+  useEffect(() => {
+    const timers: number[] = [];
+    const later = (fn: () => void, ms: number) => {
+      timers.push(window.setTimeout(fn, ms));
+    };
+    const off = onFx((id) => {
+      if (id === "trains-arrive") {
+        later(() => playSfx("chime"), 300);
+        setTrainsIn(true);
+      }
+      if (id === "trains-leave") {
+        setLeaving(true);
+        later(() => {
+          setTrainsIn(false);
+          setLeaving(false);
+          setRound((r) => r + 1);
+        }, 3200);
+      }
+      if (id === "board" || id === "board-wrong") {
+        const side = lastClicked.current;
+        const x = side === "left" ? -TRACK_X : TRACK_X;
+        placePlayer(x, player.pos.z, side === "left" ? -Math.PI / 2 : Math.PI / 2);
+        useLayout.setState({ showPlayer: false });
+        later(() => setBoarded(side), 600);
+      }
+    });
+    return () => {
+      off();
+      for (const id of timers) window.clearTimeout(id);
+    };
+  }, []);
 
   const [led1, led2] = [
     place.tracks.find((tr) => tr.side === "left"),

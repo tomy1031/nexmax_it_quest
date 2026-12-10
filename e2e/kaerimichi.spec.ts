@@ -14,6 +14,7 @@ mkdirSync(SHOTS, { recursive: true });
 type Play = {
   stageId: string;
   sectionId: string;
+  sceneKey: number;
   line: { text: string } | null;
   verdict: unknown;
   choice: { prompt: string; options: string[] } | null;
@@ -41,6 +42,18 @@ const targets = (page: Page) =>
         .targets,
     ),
   );
+const playerState = (page: Page) =>
+  page.evaluate(() => {
+    const q = (
+      window as unknown as {
+        __quest: {
+          layout: () => { showPlayer: boolean };
+          player: { pos: { x: number; z: number } };
+        };
+      }
+    ).__quest;
+    return { showPlayer: q.layout().showPlayer, x: q.player.pos.x, z: q.player.pos.z };
+  });
 
 /** 3D の 中の ことばの 印を 押して、カードが 出て、ことばノートに 入るのを 確かめる。台本は 進まない。 */
 async function pressWord(page: Page, word: string, waiting: string) {
@@ -95,6 +108,9 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
   const wrongChoice = new Set<string>();
   let choices = 0;
   let wrongTrain = false;
+  let wrongTrainKey = 0;
+  let wrongLastTrain = false;
+  let wrongLastTrainKey = 0;
   const deadline = Date.now() + 11 * 60 * 1000;
 
   while (Date.now() < deadline) {
@@ -130,6 +146,7 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
         expect(tips).toEqual(["shuden", "kakekomi"]);
         expect(choices).toBe(6);
         expect(wrongTrain).toBe(true);
+        expect(wrongLastTrain).toBe(true);
         expect([...new Set(sections)]).toEqual([
           "k01-plan",
           "k02-board",
@@ -250,9 +267,36 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
       // 阿波座で 1回だけ 反対の 電車に 乗る → 不正解 → ホームから やり直し
       if (p.sectionId === "k02-board" && !wrongTrain) {
         wrongTrain = true;
+        wrongTrainKey = p.sceneKey;
         await quest(page, "emit", "click:train-2");
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(700);
         continue;
+      }
+      if (p.sectionId === "k02-board" && wrongTrain) {
+        expect(p.sceneKey).toBeGreaterThan(wrongTrainKey);
+        const ps = await playerState(page);
+        expect(ps.showPlayer).toBe(true);
+        expect(Math.abs(ps.x)).toBeLessThan(3.5);
+        await expect
+          .poll(() => targets(page))
+          .toEqual(expect.arrayContaining(["train-1", "train-2"]));
+      }
+      // 終電（御堂筋線）でも 1回だけ 反対の 電車に 乗る → 不正解 → ホームから やり直し（動けなくならないこと）
+      if (p.sectionId === "k05-midosuji" && !wrongLastTrain) {
+        wrongLastTrain = true;
+        wrongLastTrainKey = p.sceneKey;
+        await quest(page, "emit", "click:train-2");
+        await page.waitForTimeout(700);
+        continue;
+      }
+      if (p.sectionId === "k05-midosuji" && wrongLastTrain) {
+        expect(p.sceneKey).toBeGreaterThan(wrongLastTrainKey);
+        const ps = await playerState(page);
+        expect(ps.showPlayer).toBe(true);
+        expect(Math.abs(ps.x)).toBeLessThan(3.5);
+        await expect
+          .poll(() => targets(page))
+          .toEqual(expect.arrayContaining(["train-1", "train-2"]));
       }
       await quest(page, "emit", w);
       await page.waitForTimeout(300);

@@ -124,11 +124,11 @@ describe("場面の 予告と ことば チェック（runner）", () => {
     const runner = new StageRunner({ stage, fast: true });
     const seen = { preview: 0, check: [] as string[][] };
     const off = usePlay.subscribe((s, prev) => {
+      if (s.sceneKey !== prev.sceneKey) queueMicrotask(() => questEvents.emit("scene:ready"));
       if (s.wordPreview && !prev.wordPreview) seen.preview += 1;
       if (s.wordCheck && !prev.wordCheck) seen.check.push(s.wordCheck);
     });
     const done = runner.run();
-    queueMicrotask(() => questEvents.emit("scene:ready"));
     const tick = () => new Promise((r) => setTimeout(r, 120));
     return { runner, done, seen, off, usePlay, playActions, waits, tick };
   }
@@ -159,8 +159,11 @@ describe("場面の 予告と ことば チェック（runner）", () => {
     expect(ctx.usePlay.getState().wordPreview).toEqual(["seki", "aisatsu"]);
     ctx.playActions.closeWords();
     await ctx.tick();
+    const beforeKey = ctx.usePlay.getState().sceneKey;
     ctx.playActions.choose(0); // まちがえて 場面ごと やり直し
     await ctx.tick();
+    // 同じ 場面への jump でも sceneKey が 増えて 3D を 作り直す
+    expect(ctx.usePlay.getState().sceneKey).toBeGreaterThan(beforeKey);
     expect(ctx.usePlay.getState().wordPreview).toBeNull();
     expect(ctx.usePlay.getState().choice).not.toBeNull();
     ctx.playActions.choose(1);

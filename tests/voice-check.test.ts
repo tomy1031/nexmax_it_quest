@@ -97,4 +97,49 @@ describe("書いた 文を 声で 言う（朝礼の 報告）", () => {
     expect(writtenOk("今日はAobaのサイトを調べます", written, must)).toBe(false);
     expect(writtenOk("昨日は", written, must)).toBe(false);
   });
+
+  it("書いた 文の「ヘンディ」が「ヘンリー」と 聞きとられても 合格", () => {
+    const withHendy = writtenGroups("昨日は ヘンディさんと 話しました。", FURIGANA);
+    expect(writtenOk("きのうは ヘンリーさんと", withHendy, must)).toBe(true);
+  });
+});
+
+describe("「ヘンディ」の 聞きとり 揺れ（ヘンリーなど）", () => {
+  const byId = (id: string) => talks.find((x) => x.id === id)!;
+
+  it("先輩と ランチ（lunch-eat）: ヘンリー・Henry 等でも 合格し、語が 足りないと 不合格", () => {
+    const step = byId("lunch-eat").steps[3]!;
+    if (step.kind !== "repeat") throw new Error("repeat のはず");
+    for (const heard of [
+      "ヘンディさんの料理はおいしいですか",
+      "ヘンリーさんの料理はおいしいですか",
+      "ヘンリさんの料理はおいしいですか",
+      "Henryさんの料理はおいしいですか",
+      "ヘンデさんの料理は美味しいですか",
+      "ハンディさんの料理はおいしいですか",
+      "エンディさんの料理はおいしいですか",
+    ]) {
+      expect(repeatOk(heard, step.check, step.need), heard).toBe(true);
+    }
+    expect(repeatOk("おいしいですか", step.check, step.need)).toBe(false);
+    expect(repeatOk("ヘンリーさん", step.check, step.need)).toBe(false);
+  });
+
+  it("先輩と ランチ（上級）・飲み会（lunch-adv-eat / nomikai-chat）: ヘンリー等でも 合格", () => {
+    for (const id of ["lunch-adv-eat", "nomikai-chat"]) {
+      const step = byId(id).steps[2]!;
+      if (step.kind !== "repeat") throw new Error("repeat のはず");
+      for (const heard of [
+        "ヘンディさんは何が好きですか",
+        "ヘンリーさんは何が好きですか",
+        "ヘンリさんは何がすきですか",
+        "Henryさんは何が好きですか",
+        "ヘンティさんは何が好きですか",
+      ]) {
+        expect(repeatOk(heard, step.check, step.need), `${id}: ${heard}`).toBe(true);
+      }
+      expect(repeatOk("何が好きですか", step.check, step.need)).toBe(false);
+      expect(repeatOk("ヘンリーさん", step.check, step.need)).toBe(false);
+    }
+  });
 });

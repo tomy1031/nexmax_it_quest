@@ -122,6 +122,7 @@ export class StageRunner {
       }
     }
     let lastChapter = 0;
+    let jumped = false;
     while (index < stage.sections.length && !this.stopped) {
       const section = stage.sections[index]!;
       try {
@@ -136,7 +137,9 @@ export class StageRunner {
           usePlay.setState({ lock: null });
         }
         this.check();
-        await this.enterSection(section, section.chapter !== lastChapter);
+        const reset = jumped;
+        jumped = false;
+        await this.enterSection(section, section.chapter !== lastChapter, reset);
         lastChapter = section.chapter;
         await this.runBeats(section.beats);
         // 台本に word-check が なければ、場面の 終わりに 出す
@@ -148,6 +151,7 @@ export class StageRunner {
           const to = stage.sections.findIndex((s) => s.id === e.to);
           index = to >= 0 ? to : index;
           lastChapter = 0;
+          jumped = true;
           continue;
         }
         if (e instanceof Stopped) return;
@@ -156,15 +160,22 @@ export class StageRunner {
     }
   }
 
-  private async enterSection(section: Section, newChapter: boolean): Promise<void> {
+  private async enterSection(
+    section: Section,
+    newChapter: boolean,
+    forceReset = false,
+  ): Promise<void> {
     const game = useGame.getState();
     this.section = section;
     this.checked = false;
+    this.clearHints();
     game.setSection(this.opts.stage.id, section.id);
     for (const item of section.requires ?? []) game.give(item);
     this.eventQueue = [];
     const prev = usePlay.getState();
-    const sameScene = prev.scene === section.scene && prev.spawn === section.spawn;
+    // jump で やり直す ときは、同じ 場面でも sceneKey を 増やして 3D を 作り直す（board-wrong 後の 位置・表示・電車を 戻す）
+    const sameScene = !forceReset && prev.scene === section.scene && prev.spawn === section.spawn;
+    if (!sameScene) this.sceneReady = false;
     usePlay.setState({
       sectionId: section.id,
       chapter: section.chapter,
@@ -172,12 +183,12 @@ export class StageRunner {
       spawn: section.spawn,
       sceneKey: sameScene ? prev.sceneKey : prev.sceneKey + 1,
       objective: null,
+      hintLevel: 0,
       focus: null,
       line: null,
       chapterBanner: newChapter ? section.chapter : null,
     });
     if (!sameScene) {
-      this.sceneReady = false;
       await this.waitScene();
     }
     if (newChapter) {

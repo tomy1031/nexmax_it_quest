@@ -3,6 +3,7 @@
  * 聞きとった 文字（Gemini Live の 文字起こし）を、決まった ことばの 組と くらべる。
  * 漢字でも かなでも 聞きとられるので、組には 両方を 書く（content/talks.json）。
  */
+import talksJson from "@content/talks.json";
 import { annotateRuby, type FuriganaIndex } from "@/lib/text/furigana";
 
 /** カタカナを ひらがなに し、空白・記号を 取る（くらべやすく する）。 */
@@ -17,11 +18,36 @@ export function normalizeJa(text: string): string {
     .toLowerCase();
 }
 
+/**
+ * 声の 聞きとり（Gemini Live）で 別の 似た 音に なりやすい 固有名詞の 言い換え（content/talks.json の heardAliases）。
+ * 例: 「ヘンディ」は「ヘンリー」「ヘンデ」「ハンディ」などに 聞きとられる ことが ある。
+ */
+const HEARD_ALIASES: ReadonlyMap<string, readonly string[]> = (() => {
+  const raw = (talksJson as { heardAliases?: Record<string, readonly string[]> }).heardAliases;
+  const map = new Map<string, readonly string[]>();
+  if (!raw) return map;
+  for (const [k, vals] of Object.entries(raw)) {
+    const key = normalizeJa(k);
+    if (!key) continue;
+    const normalized = vals.map(normalizeJa).filter(Boolean);
+    if (normalized.length > 0) map.set(key, normalized);
+  }
+  return map;
+})();
+
+function matchesCandidate(normalizedHeard: string, candidate: string): boolean {
+  const c = normalizeJa(candidate);
+  if (!c) return false;
+  if (normalizedHeard.includes(c)) return true;
+  const aliases = HEARD_ALIASES.get(c);
+  return aliases ? aliases.some((alias) => normalizedHeard.includes(alias)) : false;
+}
+
 /** 組の うち、いくつが 聞きとった 文に 入っているか。 */
 export function matchedGroups(heard: string, groups: readonly (readonly string[])[]): number {
   const h = normalizeJa(heard);
   if (!h) return 0;
-  return groups.filter((alts) => alts.some((a) => h.includes(normalizeJa(a)))).length;
+  return groups.filter((alts) => alts.some((a) => matchesCandidate(h, a))).length;
 }
 
 /** 決まった セリフを 言えたか。 */
