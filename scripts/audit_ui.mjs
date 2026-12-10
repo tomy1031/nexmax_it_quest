@@ -756,10 +756,17 @@ async function main() {
     await page.goto(`${baseUrl}/library/article/renraku_lecture`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-testid="article-view"]');
     await checkScreen("17_library_article");
+    // 3D の 図書館は 画質「ふつう」の ときだけ（「かるい」では 2D の たな）
+    await page.evaluate(() => {
+      const key = "nexmax-it-quest:settings";
+      const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+      saved.state = { ...saved.state, quality: "normal" };
+      localStorage.setItem(key, JSON.stringify(saved));
+    });
     await page.goto(`${baseUrl}/library`, { waitUntil: "networkidle" });
-    await page.waitForSelector('[data-testid="library-world"]');
+    await page.waitForSelector('[data-testid="library-world"]', { timeout: 60000 });
     await page
-      .waitForSelector('[data-testid="loading-cover"]', { state: "detached", timeout: 30000 })
+      .waitForSelector('[data-testid="loading-cover"]', { state: "detached", timeout: 90000 })
       .catch(() => {});
     await page.waitForTimeout(2500);
     await checkScreen("18_library_world");

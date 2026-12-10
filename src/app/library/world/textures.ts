@@ -224,44 +224,30 @@ export function drawCover(
   h: number,
   title: string,
   color: string,
-  cover: HTMLImageElement | null,
-  art: HTMLImageElement | null,
   kind: "manga" | "reading",
   readLabel: string | null,
 ) {
-  const band = h * 0.3;
-  const picH = h - band;
-  ctx.fillStyle = "#fff8ee";
-  ctx.fillRect(0, 0, w, h);
-  if (cover) {
-    // 上を そろえて 幅いっぱいに（はみ出す 下は 切る）
-    const sc = Math.max(w / cover.width, picH / cover.height);
-    const dw = cover.width * sc;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, w, picH);
-    ctx.clip();
-    ctx.drawImage(cover, (w - dw) / 2, 0, dw, cover.height * sc);
-    ctx.restore();
-  } else if (art) {
-    const s = picH * 0.8;
-    ctx.drawImage(art, (w - s) / 2, picH * 0.1, s, s);
-  }
-  // 題の 帯
+  // 題だけの 表紙（こい 地に 白い 字。絵は あとで 作る）
   ctx.fillStyle = color;
-  ctx.fillRect(0, picH, w, band);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
-  ctx.fillRect(0, picH, w, 5);
-  // 背の 帯（左）
-  ctx.fillStyle = kind === "manga" ? "rgba(0, 0, 0, 0.22)" : "rgba(255, 255, 255, 0.35)";
-  ctx.fillRect(0, 0, w * 0.05, h);
-  const size = Math.round(w * 0.095);
-  const lines = wrapWords(ctx, title, w * 0.84, size).slice(0, 2);
-  const lh = size * 1.7;
-  const top = picH + (band - lines.length * lh) / 2 + size * 1.32;
+  ctx.fillRect(0, 0, w, h);
+  const shine = ctx.createLinearGradient(0, 0, w, h);
+  shine.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+  shine.addColorStop(1, "rgba(0, 0, 0, 0.12)");
+  ctx.fillStyle = shine;
+  ctx.fillRect(0, 0, w, h);
+  // 背の 帯（左）と、内側の 細い わく
+  ctx.fillStyle = kind === "manga" ? "rgba(0, 0, 0, 0.22)" : "rgba(255, 255, 255, 0.3)";
+  ctx.fillRect(0, 0, w * 0.06, h);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(w * 0.12, h * 0.06, w * 0.82, h * 0.88);
+  const size = Math.round(w * 0.12);
+  const lines = wrapWords(ctx, title, w * 0.72, size).slice(0, 3);
+  const lh = size * 1.85;
+  const top = (h - lines.length * lh) / 2 + size * 1.4;
   lines.forEach((line, i) => {
-    drawRuby(ctx, line, w / 2 + w * 0.02, top + i * lh, {
-      size: fitSize(ctx, line, w * 0.86, size),
+    drawRuby(ctx, line, w * 0.53, top + i * lh, {
+      size: fitSize(ctx, line, w * 0.74, size),
       color: "#ffffff",
       rubyColor: "#ffffff",
       align: "center",

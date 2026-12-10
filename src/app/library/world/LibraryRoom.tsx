@@ -5,7 +5,7 @@ import { FLAT } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { BASE_URL } from "@/lib/env";
-import { LIBRARY, libraryImg, useLibrary } from "@/lib/library";
+import { useLibrary } from "@/lib/library";
 import { useKuukiDone } from "@/lib/library-kuuki";
 import { t } from "@/lib/t";
 import { Interactable } from "@/three/Interactable";
@@ -323,27 +323,16 @@ function Cover({
   pulling: boolean;
 }) {
   const title = t(book.label);
-  const entry =
-    kind === "manga"
-      ? LIBRARY.manga.find((m) => m.id === book.id)
-      : LIBRARY.articles.find((a) => a.id === book.id);
   const read = useLibrary((s) =>
     Boolean(s.done[`${kind === "manga" ? "manga" : "article"}:${book.id}`]),
   );
   const readLabel = read ? t("library.read") : null;
+  // 表紙は 題だけ（絵は あとで。tomy さん 2026-12-11）
   const tex = useDrawnTexture(
     360,
     490,
-    (ctx, w, h, [cover, art]) =>
-      drawCover(ctx, w, h, title, book.color, cover ?? null, art ?? null, kind, readLabel),
-    {
-      fontText: title + (readLabel ?? ""),
-      images: [
-        entry?.cover ? libraryImg(entry.cover) : "",
-        `${BASE_URL}img/nexmax/${book.art}.webp`,
-      ],
-      deps: [title, readLabel],
-    },
+    (ctx, w, h) => drawCover(ctx, w, h, title, book.color, kind, readLabel),
+    { fontText: title + (readLabel ?? ""), deps: [title, readLabel] },
   );
   const holder = useMemo(() => standGeometry(), []);
   useEffect(() => () => holder.dispose(), [holder]);
