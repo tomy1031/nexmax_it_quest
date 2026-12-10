@@ -4,18 +4,19 @@ import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import {
-  IconAward,
-  IconBag,
-  IconBookOpen,
   IconBulb,
-  IconChat,
   IconClose,
-  IconExit,
-  IconGear,
-  IconMap,
-  IconMemo,
-  IconShirt,
-  IconUtensils,
+  MenuIconAvatar,
+  MenuIconBag,
+  MenuIconCerts,
+  MenuIconChat,
+  MenuIconExit,
+  MenuIconFoods,
+  MenuIconMap,
+  MenuIconMemo,
+  MenuIconSettings,
+  MenuIconTips,
+  MenuIconWords,
 } from "@/ui/icons";
 import { NMChat } from "@/ui/hud/NMChat";
 import { RouteMap } from "@/ui/hud/RouteMap";
@@ -73,20 +74,20 @@ export function Menu({ onClose }: { onClose: () => void }) {
       )}
       {/* 見本準拠：やわらかな二重パステル虹の縁＋コンパクトなクリームカード */}
       <div
-        className={`pop text-ink relative mt-8 flex max-h-[86vh] w-full flex-col gap-3 overflow-visible rounded-[34px] border-[5px] border-transparent px-5 pt-11 pb-6 shadow-[inset_0_0_0_2px_rgba(230,212,179,0.55),0_18px_42px_rgba(92,118,148,0.18)] ${view === "avatar" ? "max-w-6xl" : view === "list" ? "max-w-[700px]" : "max-w-4xl"}`}
+        className={`pop text-ink relative mt-10 flex max-h-[85vh] w-full flex-col gap-3 overflow-visible rounded-[34px] border-[5px] border-transparent px-5 pt-11 pb-6 shadow-[inset_0_0_0_2px_rgba(230,212,179,0.55),0_18px_42px_rgba(92,118,148,0.18)] ${view === "avatar" ? "max-w-6xl" : view === "list" ? "max-w-[700px]" : "max-w-4xl"}`}
         style={{
           background:
             "linear-gradient(180deg,#fffef9 0%,#fff9ee 100%) padding-box, linear-gradient(135deg,#ffc4de 0%,#ffe5a8 28%,#b2f0d4 58%,#a9dbff 80%,#d9bfff 100%) border-box",
         }}
       >
-        {/* 上部中央：虹とふわふわ雲のアーチ。雲のあいだに「メニュー」を自然に配置 */}
-        <div className="pointer-events-none absolute -top-16 left-1/2 flex -translate-x-1/2 flex-col items-center">
+        {/* 上部中央：ゆったり幅広の虹と左右の雲。雲のあいだのクリーム余白に「メニュー」を落ち着かせて配置 */}
+        <div className="pointer-events-none absolute -top-[62px] left-1/2 flex w-[310px] -translate-x-1/2 flex-col items-center sm:w-[350px]">
           <img
             src={`${import.meta.env.BASE_URL}img/ui/menu-rainbow-arch.webp`}
             alt=""
-            className="h-24 w-auto drop-shadow-[0_3px_8px_rgba(74,52,38,0.12)]"
+            className="h-auto w-full drop-shadow-[0_4px_8px_rgba(74,52,38,0.1)]"
           />
-          <h2 className="text-ink relative z-10 -mt-8 text-2xl font-black tracking-wider">
+          <h2 className="text-ink relative z-10 -mt-[34px] text-[22px] font-black tracking-[0.14em] sm:-mt-[38px] sm:text-2xl">
             <RubyText text={t("menu.title")} />
           </h2>
         </div>
@@ -107,71 +108,71 @@ export function Menu({ onClose }: { onClose: () => void }) {
           {view === "list" && (
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
               <Tile
-                icon={<IconChat className="h-10 w-10" />}
+                icon={<MenuIconChat className="h-12 w-12" />}
                 label={t("menu.nmchat")}
                 tone="bg-[linear-gradient(180deg,#86e5e0_0%,#59ccd0_62%,#46bcc4_100%)] border-[#a8f2ee] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(32,134,142,0.22),0_6px_14px_rgba(70,188,196,0.28)]"
                 onClick={() => setView("nmchat")}
               />
               <Tile
-                icon={<IconMap className="h-10 w-10" />}
+                icon={<MenuIconMap className="h-12 w-12" />}
                 label={t("menu.routemap")}
                 tone="bg-[linear-gradient(180deg,#88d4ff_0%,#5eb6fa_62%,#4da0ef_100%)] border-[#b3e4ff] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(36,112,188,0.22),0_6px_14px_rgba(77,160,239,0.28)]"
                 onClick={() => setView("routemap")}
               />
               <Tile
-                icon={<IconMemo className="h-10 w-10" />}
+                icon={<MenuIconMemo className="h-12 w-12" />}
                 label={t("menu.memo")}
                 tone="bg-[linear-gradient(180deg,#ffe684_0%,#f8cc58_62%,#f0ba41_100%)] border-[#fff1b5] shadow-[inset_0_3px_6px_rgba(255,255,255,0.72),inset_0_-3px_0_rgba(176,120,22,0.22),0_6px_14px_rgba(240,186,65,0.28)]"
                 onClick={() => setView("memo")}
               />
               <Tile
-                icon={<IconBag className="h-10 w-10" />}
+                icon={<MenuIconBag className="h-12 w-12" />}
                 label={t("menu.items")}
                 tone="bg-[linear-gradient(180deg,#88eab5_0%,#5cd494_62%,#48c484_100%)] border-[#b3f5d0] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(32,136,80,0.22),0_6px_14px_rgba(72,196,132,0.28)]"
                 onClick={() => setView("items")}
               />
               <Tile
-                icon={<IconBulb className="h-10 w-10" />}
+                icon={<MenuIconTips className="h-12 w-12" />}
                 label={t("menu.tips")}
                 tone="bg-[linear-gradient(180deg,#ffafb6_0%,#f78893_62%,#ed7583_100%)] border-[#ffd1d6] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(176,58,74,0.22),0_6px_14px_rgba(237,117,131,0.28)]"
                 onClick={() => setView("tips")}
                 testid="menu-tips"
               />
               <Tile
-                icon={<IconBookOpen className="h-10 w-10" />}
+                icon={<MenuIconWords className="h-12 w-12" />}
                 label={t("menu.words")}
                 tone="bg-[linear-gradient(180deg,#ffe07d_0%,#f6c352_62%,#ebb03c_100%)] border-[#ffedb0] shadow-[inset_0_3px_6px_rgba(255,255,255,0.72),inset_0_-3px_0_rgba(172,114,20,0.22),0_6px_14px_rgba(235,176,60,0.28)]"
                 onClick={() => setView("words")}
                 testid="menu-words"
               />
               <Tile
-                icon={<IconUtensils className="h-10 w-10" />}
+                icon={<MenuIconFoods className="h-12 w-12" />}
                 label={t("menu.foods")}
                 tone="bg-[linear-gradient(180deg,#ffbe84_0%,#f89c5d_62%,#ed8749_100%)] border-[#ffd8b5] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(174,84,28,0.22),0_6px_14px_rgba(237,135,73,0.28)]"
                 onClick={() => setView("foods")}
                 testid="menu-foods"
               />
               <Tile
-                icon={<IconAward className="h-10 w-10" />}
+                icon={<MenuIconCerts className="h-12 w-12" />}
                 label={t("certShelf.title")}
                 tone="bg-[linear-gradient(180deg,#ffe38a_0%,#f6c258_62%,#e8aa3a_100%)] border-[#fff0b8] shadow-[inset_0_3px_6px_rgba(255,255,255,0.72),inset_0_-3px_0_rgba(166,108,20,0.22),0_6px_14px_rgba(232,170,58,0.28)]"
                 onClick={() => setView("certs")}
                 testid="menu-certs"
               />
               <Tile
-                icon={<IconShirt className="h-10 w-10" />}
+                icon={<MenuIconAvatar className="h-12 w-12" />}
                 label={t("menu.avatar")}
                 tone="bg-[linear-gradient(180deg,#d6b6ff_0%,#b78ef7_62%,#a276ec_100%)] border-[#e8d6ff] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(104,66,178,0.22),0_6px_14px_rgba(162,118,236,0.28)]"
                 onClick={() => setView("avatar")}
               />
               <Tile
-                icon={<IconGear className="h-10 w-10" />}
+                icon={<MenuIconSettings className="h-12 w-12" />}
                 label={t("menu.settings")}
                 tone="bg-[linear-gradient(180deg,#9dd4ff_0%,#72b8f7_62%,#5ca3ec_100%)] border-[#c4e6ff] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(44,108,180,0.22),0_6px_14px_rgba(92,163,236,0.28)]"
                 onClick={() => setSettings(true)}
               />
               <Tile
-                icon={<IconExit className="h-10 w-10" />}
+                icon={<MenuIconExit className="h-11 w-11" />}
                 label={t("menu.quit")}
                 tone="bg-[linear-gradient(180deg,#ffb4c4_0%,#f58ba3_62%,#e8748f_100%)] border-[#ffd4de] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(168,56,82,0.22),0_6px_14px_rgba(232,116,143,0.28)]"
                 onClick={() => navigate("/stages")}

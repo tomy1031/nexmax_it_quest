@@ -58,14 +58,14 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
               "linear-gradient(180deg,#fffef9 0%,#fff8ec 100%) padding-box, linear-gradient(135deg,#ffc4de 0%,#ffe5a8 28%,#b2f0d4 58%,#a9dbff 80%,#d9bfff 100%) border-box",
           }}
         >
-          <div className="pointer-events-none absolute -top-10 left-1/2 flex -translate-x-1/2 items-center justify-center">
+          <div className="pointer-events-none absolute -top-11 left-1/2 flex -translate-x-1/2 items-center justify-center">
             <img
               src={`${BASE}img/ui/ribbon-blue.webp`}
               alt=""
-              className="h-20 w-auto max-w-[340px] drop-shadow-[0_6px_12px_rgba(32,118,200,0.28)]"
+              className="h-22 w-auto max-w-[360px] drop-shadow-[0_6px_12px_rgba(32,118,200,0.28)]"
             />
-            <h1 className="absolute -mt-1.5 flex items-center gap-1.5 text-xl font-black tracking-wide text-white [text-shadow:0_2px_4px_rgba(16,74,136,0.55)]">
-              <span aria-hidden className="text-lg">
+            <h1 className="absolute top-[14px] flex items-center gap-1.5 text-[20px] leading-tight font-black tracking-wide text-white [text-shadow:0_2px_4px_rgba(16,74,136,0.55)]">
+              <span aria-hidden className="mt-1 text-lg">
                 ⚙
               </span>
               <RubyText text={t("settings.title")} />

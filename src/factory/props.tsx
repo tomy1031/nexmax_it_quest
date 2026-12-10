@@ -47,7 +47,16 @@ export const SPRING_GINKGO: Recolor = (r, g, b) => {
 export const SPRING_PETALS: Recolor = (r, g, b) => {
   if (g > r * 1.08 && g > b * 1.15) {
     const v = (r + g + b) / 3;
-    return v > 0.4 ? [1.0, 0.8, 0.86] : [0.98, 0.7, 0.8];
+    return v > 0.4 ? [1.0, 0.84, 0.9] : [0.98, 0.74, 0.84];
+  }
+  return null;
+};
+
+/** 春の桜並木: 濃いピンクをやさしいパステル桜色に（tomy さん好みの明るい春色）。 */
+export const PASTEL_SAKURA: Recolor = (r, g, b) => {
+  if (r > g * 1.08 && r > 0.35 && b > 0.25) {
+    const v = (r + g + b) / 3;
+    return v > 0.58 ? [1.0, 0.82, 0.9] : [0.97, 0.69, 0.82];
   }
   return null;
 };
