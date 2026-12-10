@@ -1420,110 +1420,110 @@ function RouteLine({ color }: { color: string }) {
   return <span className="mb-4 h-1 flex-1 rounded-full" style={{ backgroundColor: color }} />;
 }
 
-const STAGE2_TESTER_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "💻", key: "s2t.stop1" },
-  { icon: "📝", key: "s2t.stop2" },
-  { icon: "⏳", key: "s2t.stop3" },
-  { icon: "🎤", key: "s2t.stop4" },
+const STAGE2_TESTER_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "laptop", key: "s2t.stop1" },
+  { img: "memo", key: "s2t.stop2" },
+  { img: "hourglass", key: "s2t.stop3" },
+  { img: "mic", key: "s2t.stop4" },
 ];
 
-const STAGE3_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🏢", key: "s2.stop1" },
-  { icon: "🤝", key: "s2.stop2" },
-  { icon: "👂", key: "s2.stop3" },
-  { icon: "🎤", key: "s2.stop4" },
+const STAGE3_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "office", key: "s2.stop1" },
+  { img: "handshake", key: "s2.stop2" },
+  { img: "ear", key: "s2.stop3" },
+  { img: "mic", key: "s2.stop4" },
 ];
 
-const LUNCH_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🚪", key: "life.stop1" },
-  { icon: "📋", key: "life.stop2" },
-  { icon: "🍱", key: "life.stop3" },
-  { icon: "💴", key: "life.stop4" },
+const LUNCH_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "door", key: "life.stop1" },
+  { img: "menu", key: "life.stop2" },
+  { img: "bento", key: "life.stop3" },
+  { img: "yen", key: "life.stop4" },
 ];
 
-const NOMIKAI_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🪑", key: "nomikai.stop1" },
-  { icon: "🥂", key: "nomikai.stop2" },
-  { icon: "🍗", key: "nomikai.stop3" },
-  { icon: "👋", key: "nomikai.stop4" },
+const NOMIKAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "chair", key: "nomikai.stop1" },
+  { img: "toast", key: "nomikai.stop2" },
+  { img: "karaage", key: "nomikai.stop3" },
+  { img: "wave", key: "nomikai.stop4" },
 ];
-const KONBINI_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🍙", key: "konbini.stop1" },
-  { icon: "🧾", key: "konbini.stop2" },
-  { icon: "🪑", key: "konbini.stop3" },
-];
-
-const HOME_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🚉", key: "kaerimichi.stop1" },
-  { icon: "🔁", key: "kaerimichi.stop2" },
-  { icon: "🌙", key: "kaerimichi.stop3" },
+const KONBINI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "onigiri", key: "konbini.stop1" },
+  { img: "receipt", key: "konbini.stop2" },
+  { img: "chair", key: "konbini.stop3" },
 ];
 
-const SHOGAI_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "💬", key: "shogai.stop1" },
-  { icon: "🔍", key: "shogai.stop2" },
-  { icon: "✉️", key: "shogai.stop3" },
+const HOME_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "station", key: "kaerimichi.stop1" },
+  { img: "transfer", key: "kaerimichi.stop2" },
+  { img: "moon", key: "kaerimichi.stop3" },
 ];
 
-const NIPPO_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🕠", key: "nippo.stop1" },
-  { icon: "📝", key: "nippo.stop2" },
-  { icon: "👋", key: "nippo.stop3" },
+const SHOGAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "chat", key: "shogai.stop1" },
+  { img: "magnifier", key: "shogai.stop2" },
+  { img: "mail", key: "shogai.stop3" },
 ];
 
-const REVIEW_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🔍", key: "review.stop1" },
-  { icon: "🔧", key: "review.stop2" },
-  { icon: "💬", key: "review.stop3" },
+const NIPPO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "clock", key: "nippo.stop1" },
+  { img: "memo", key: "nippo.stop2" },
+  { img: "wave", key: "nippo.stop3" },
 ];
 
-const DENWA_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "☎️", key: "denwa.stop1" },
-  { icon: "📝", key: "denwa.stop2" },
-  { icon: "🙇", key: "denwa.stop3" },
+const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "magnifier", key: "review.stop1" },
+  { img: "wrench", key: "review.stop2" },
+  { img: "chat", key: "review.stop3" },
 ];
 
-const SHITSUMON_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "⛔", key: "shitsumon.stop1" },
-  { icon: "💬", key: "shitsumon.stop2" },
-  { icon: "🙇", key: "shitsumon.stop3" },
+const DENWA_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "phone", key: "denwa.stop1" },
+  { img: "memo", key: "denwa.stop2" },
+  { img: "bow", key: "denwa.stop3" },
 ];
 
-const AME_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "☂️", key: "ame.stop1" },
-  { icon: "🚉", key: "ame.stop2" },
-  { icon: "📱", key: "ame.stop3" },
+const SHITSUMON_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "stop", key: "shitsumon.stop1" },
+  { img: "chat", key: "shitsumon.stop2" },
+  { img: "bow", key: "shitsumon.stop3" },
 ];
 
-const YAKUSHO_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🎫", key: "yakusho.stop1" },
-  { icon: "📝", key: "yakusho.stop2" },
-  { icon: "🪪", key: "yakusho.stop3" },
+const AME_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "umbrella", key: "ame.stop1" },
+  { img: "station", key: "ame.stop2" },
+  { img: "smartphone", key: "ame.stop3" },
 ];
 
-const GINKO_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🎫", key: "ginko.stop1" },
-  { icon: "📝", key: "ginko.stop2" },
-  { icon: "🔢", key: "ginko.stop3" },
+const YAKUSHO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "ticket", key: "yakusho.stop1" },
+  { img: "memo", key: "yakusho.stop2" },
+  { img: "idcard", key: "yakusho.stop3" },
 ];
 
-const KUSURI_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "📱", key: "kusuri.stop1" },
-  { icon: "🗣️", key: "kusuri.stop2" },
-  { icon: "💊", key: "kusuri.stop3" },
+const GINKO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "ticket", key: "ginko.stop1" },
+  { img: "memo", key: "ginko.stop2" },
+  { img: "pin", key: "ginko.stop3" },
 ];
 
-const SUPER_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🏷️", key: "supermarket.stop1" },
-  { icon: "🥚", key: "supermarket.stop2" },
-  { icon: "🧾", key: "supermarket.stop3" },
+const KUSURI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "smartphone", key: "kusuri.stop1" },
+  { img: "speak", key: "kusuri.stop2" },
+  { img: "medicine", key: "kusuri.stop3" },
 ];
 
-const LUNCH2_STOPS: readonly { icon: string; key: UiKey }[] = [
-  { icon: "🍝", key: "life2.stop1" },
-  { icon: "👉", key: "life.stop2" },
-  { icon: "🍽️", key: "life.stop3" },
-  { icon: "💴", key: "life.stop4" },
+const SUPER_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "tag", key: "supermarket.stop1" },
+  { img: "egg", key: "supermarket.stop2" },
+  { img: "receipt", key: "supermarket.stop3" },
+];
+
+const LUNCH2_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "pasta", key: "life2.stop1" },
+  { img: "point", key: "life.stop2" },
+  { img: "plate", key: "life.stop3" },
+  { img: "yen", key: "life.stop4" },
 ];
 
 /** ステージ2・3の 行き先チケットカード（ステージ1と 同じ 形）。 */
@@ -1555,7 +1555,7 @@ function StageTicketCard({
     words: { word: string; en: string }[];
     sections: { id: string; chapter: number; title: string; words?: string[] }[];
   };
-  stops: readonly { icon: string; key: UiKey }[];
+  stops: readonly { img: string; key: UiKey }[];
   lockedKey: UiKey;
   mascot: string;
   headerBg: string;
@@ -1621,17 +1621,29 @@ function StageTicketCard({
             <RubyText text={stage.subtitle} />
           </p>
         </div>
-        <div className="cream-box rounded-2xl px-3.5 py-2">
-          <p className="text-cocoa mb-1 text-xs font-extrabold">
+        <div className="flex items-center gap-2 rounded-[22px] border-[1.5px] border-[#e8d5b0] bg-[linear-gradient(180deg,#fbf3e1,#f5e7ca)] px-2.5 py-2 shadow-2xs">
+          <span className="text-cocoa flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-full bg-[#eddcba] px-1 pt-1 text-center text-[10px] leading-[1.65] font-extrabold">
             <RubyText text={t("s2.flowLabel")} />
-          </p>
-          <div className="flex items-center justify-between gap-1 text-xs font-extrabold">
+          </span>
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-1 text-xs font-extrabold">
             {stops.map((stop, i) => (
               <span key={stop.key} className="contents">
-                {i > 0 && <RouteLine color="#9fd3b6" />}
-                <span className="flex flex-col items-center gap-0.5">
-                  <span className="text-lg leading-none">{stop.icon}</span>
-                  <span className="text-ink whitespace-nowrap">
+                {i > 0 && (
+                  <svg
+                    viewBox="0 0 12 14"
+                    className="h-3.5 w-2.5 shrink-0 text-[#f0b838]"
+                    aria-hidden
+                  >
+                    <path d="M2 1.5 L10.5 7 L2 12.5 Z" fill="currentColor" />
+                  </svg>
+                )}
+                <span className="flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl border border-[#efe2c6] bg-white/95 px-1 py-1.5 shadow-2xs">
+                  <img
+                    src={`${import.meta.env.BASE_URL}img/ui/flow/${stop.img}.webp`}
+                    alt=""
+                    className="h-9 w-9 object-contain"
+                  />
+                  <span className="text-ink text-[11px] leading-snug whitespace-nowrap">
                     <RubyText text={t(stop.key)} />
                   </span>
                 </span>
