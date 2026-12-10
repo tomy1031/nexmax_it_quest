@@ -2016,3 +2016,44 @@ export const libraryIndexFile = z.object({
   articles: z.array(libraryShelfItem),
 });
 export type LibraryIndex = z.infer<typeof libraryIndexFile>;
+
+/**
+ * まんがの コマの 四角（scripts/detect_manga_frames.mjs が 作る。手で 直さない。
+ * docs/design/11_ネクストメイクライブラリ.md §10）。四角は [x, y, 幅, 高さ]（絵の 幅・高さに 対する 割合）。
+ */
+const frameRect = z
+  .tuple([z.number().min(0).max(1), z.number().min(0).max(1), z.number().gt(0), z.number().gt(0)])
+  .refine(([x, y, w, h]) => x + w <= 1.0001 && y + h <= 1.0001, "絵の 外に はみ出して いる");
+export const libraryFramesFile = z.object({
+  $comment: z.string().optional(),
+  rules: z.record(z.string(), z.number()),
+  images: z.record(
+    z.string(),
+    z.object({
+      w: z.number().int().positive(),
+      h: z.number().int().positive(),
+      frames: z.array(frameRect).min(1),
+      fixed: z.literal(true).optional(),
+    }),
+  ),
+});
+export type LibraryFrames = z.infer<typeof libraryFramesFile>;
+
+/** 機械で 取れない ページの 直し（IT Quest が 持つ。理由を 1行）。 */
+export const libraryFramesFixFile = z.object({
+  $comment: z.string().optional(),
+  pages: z.record(
+    z.string(),
+    z.object({ reason: z.string().min(1), frames: z.array(frameRect).min(1) }),
+  ),
+});
+
+/**
+ * まんがの 演出の 表（IT Quest が 持つ。目で 見て 書く）。
+ * まんが id → 読む 単位（ページ。1コマ 1枚の 絵なら その コマ）→ 行ごとの コマの 番号（null は ページ 全体）。
+ */
+export const libraryDirectionFile = z.object({
+  $comment: z.string().optional(),
+  manga: z.record(z.string(), z.array(z.array(z.number().int().min(0).nullable()))),
+});
+export type LibraryDirection = z.infer<typeof libraryDirectionFile>;

@@ -121,7 +121,11 @@ test("図書館を 歩き、ゲーム機の 中で ゲームを 遊んで やめ
   await ready(page);
   await click3d(page, "book", "hajimari_manga");
   await expect(page).toHaveURL(/\/library\/manga\/hajimari_manga$/, { timeout: 45_000 });
-  await expect(page.getByTestId("manga-reader")).toBeVisible();
+  // まんがは アニメで 読む 見方で 開き、引き出した 本が そのまま 開く（§10）
+  await expect(page.getByTestId("manga-stage")).toBeVisible();
+  await expect(page.getByTestId("book-open")).toBeVisible();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: "e2e-screens/library-world-book-open.png" });
 
   // ── 出口（入口が ステージ選択なら ステージ選択へ）──
   await page.goto("/library");
