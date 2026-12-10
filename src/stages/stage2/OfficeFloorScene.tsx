@@ -225,10 +225,12 @@ export function OfficeFloorScene() {
   const evening = stageId === "nippo";
   // 会社の 電話: ヘンディさんは 会議中（もどる 場面まで 席に いない）。もどったら 折り返しの 電話を かける
   const sectionId = usePlay((s) => s.sectionId);
-  const hendyAway = stageId === "denwa" && sectionId !== "s03-modoru";
+  const denwaStage = stageId === "denwa" || stageId === "denwa-adv";
+  const hendyAway = denwaStage && sectionId !== "s03-modoru";
   const hendyCalling = useHendyCalling();
   // チャットで 質問: ヘンディさんは 自分の 仕事で いそがしい（解決の 場面までは パソコンを 打って いる）
-  const hendyTyping = stageId === "shitsumon" && sectionId !== "s03-kaiketsu";
+  const shitsumonStage = stageId === "shitsumon" || stageId === "shitsumon-adv";
+  const hendyTyping = shitsumonStage && sectionId !== "s03-kaiketsu";
 
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
 
@@ -674,8 +676,8 @@ export function OfficeFloorScene() {
         </mesh>
       </Interactable>
       {evening && <NippoEvening myDesk={MY_DESK} />}
-      {stageId === "denwa" && <DenwaParts />}
-      {stageId === "shitsumon" && <ShitsumonParts />}
+      {denwaStage && <DenwaParts adv={stageId === "denwa-adv"} />}
+      {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
       <Ready />
     </>
   );

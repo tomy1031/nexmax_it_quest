@@ -53,7 +53,7 @@ function boardOf(stageId: string) {
         ? "aoba-take"
         : stageId === "shogai" || stageId === "nippo"
           ? stageId
-          : stageId === "denwa"
+          : stageId === "denwa" || stageId === "denwa-adv"
             ? "nippo"
             : null;
   return TICKET_BOARDS.find((b) => b.id === id) ?? null;
@@ -90,7 +90,7 @@ export function kanbanView(
     }));
   const own = board.issues.find((i) => i.mine);
   let mine: KanbanCard | null = null;
-  if (stageId === "nippo" || stageId === "denwa") {
+  if (stageId === "nippo" || stageId === "denwa" || stageId === "denwa-adv") {
     // 夕方の 日報: 自分の 付せんは 全部 はじめから 決まった 列（閉じた = Done、開いて いる = To Do）
     const cols = board.issues
       .filter((i) => i.mine)

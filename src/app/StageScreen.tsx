@@ -20,6 +20,8 @@ import nippoJson from "@content/stages/nippo.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
+import denwaAdvJson from "@content/stages/denwa-adv.json";
+import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -56,6 +58,8 @@ const STAGES: Record<string, StageFile> = {
   review: reviewJson as StageFile,
   denwa: denwaJson as StageFile,
   shitsumon: shitsumonJson as StageFile,
+  "denwa-adv": denwaAdvJson as StageFile,
+  "shitsumon-adv": shitsumonAdvJson as StageFile,
 };
 
 function webglOk(): boolean {

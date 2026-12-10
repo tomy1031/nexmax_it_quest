@@ -57,6 +57,12 @@ export function canSpeak(): boolean {
   return jaVoice() !== null;
 }
 
+/** 読み上げが 実際に 聞こえるか（声が あって、設定で 音を 消して いない。e2e の 作り物の 声も 入る）。 */
+export function speechAudible(): boolean {
+  if (fakeSpeak()) return true;
+  return jaVoice() !== null && useSettings.getState().sound;
+}
+
 /** 声の 一覧は あとから 読みこまれる ことが あるので、変わったら 見直す。無い ときは「聞く」を 出さない。 */
 export function useCanSpeak(): boolean {
   const [ok, setOk] = useState(canSpeak);

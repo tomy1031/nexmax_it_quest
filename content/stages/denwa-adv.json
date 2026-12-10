@@ -1,0 +1,153 @@
+{
+  "id": "denwa-adv",
+  "title": "会社の 電話（上級）：聞いて メモする",
+  "subtitle": "ヘンディさんは 外出中。声だけで 伝言を 聞いて、番号を 確かめ、伝言メモを 書きます。",
+  "day": "04-21",
+  "chapters": [
+    { "no": 1, "title": "電話を 聞く" },
+    { "no": 2, "title": "伝言メモを 書く" },
+    { "no": 3, "title": "ヘンディさんに 伝える" }
+  ],
+  "words": [
+    { "word": "外出", "en": "out of the office" },
+    { "word": "携帯", "en": "mobile phone" },
+    { "word": "復唱", "en": "repeating back (to confirm)" },
+    { "word": "店長", "en": "shop manager" },
+    { "word": "変更", "en": "change" }
+  ],
+  "sections": [
+    {
+      "id": "s01-denwa",
+      "chapter": 1,
+      "title": "電話を 聞く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["gaishutsu", "keitai", "fukusho"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "午後 3時です。上級の 電話です。" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 席を 見よう",
+          "target": "ikisaki",
+          "arrow": true,
+          "hints": ["左の 島の、だれも いない 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:ikisaki" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "ikisaki" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "行き先 ボードを 見ましょう。" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "あっ、電話です！" },
+        {
+          "t": "objective",
+          "text": "電話に 出よう",
+          "target": "phone",
+          "arrow": true,
+          "hints": ["自分の 席の 電話を クリックしましょう。赤い 光が 光って います。"]
+        },
+        { "t": "wait", "event": "click:phone" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "phone" },
+        { "t": "panel", "id": "dengon", "mode": "call:umeda-tencho" },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "番号も 時間も、とちゅうで 変わりましたね。"
+        }
+      ]
+    },
+    {
+      "id": "s02-memo",
+      "chapter": 2,
+      "title": "伝言メモを 書く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["tencho", "henko", "bango"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "objective",
+          "text": "自分の 席で 伝言メモを 書こう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["電話が ある 自分の 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "dengon", "mode": "umeda-tencho" },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 机に メモを 置こう",
+          "target": "hendy-desk",
+          "arrow": true,
+          "hints": ["左の 島の、だれも いない 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:hendy-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy-desk" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "もどったら すぐ 見える 所に 置きました。"
+        },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s03-modoru",
+      "chapter": 3,
+      "title": "ヘンディさんに 伝える",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["dengon", "keitai"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "5時。ヘンディさんが もどりました。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 伝えよう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["自分の 席に もどった ヘンディさんを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "me", "text": "ヘンディさん、お電話が ありました。" },
+        { "t": "say", "who": "me", "text": "梅田店の 店長からです。" },
+        { "t": "say", "who": "hendy", "text": "ありがとう ございます。" },
+        { "t": "say", "who": "hendy", "text": "6時までに、携帯ですね。" },
+        { "t": "say", "who": "hendy", "text": "番号を 確かめて くれて、助かります。" },
+        { "t": "fx", "id": "hendy-call" },
+        { "t": "say", "who": "hendy", "text": "ネクストメイクの ヘンディです。" },
+        { "t": "unfocus" },
+        {
+          "t": "memo-add",
+          "id": "denwa-adv-flow",
+          "title": "電話の 復唱",
+          "text": "聞いた 番号は くり返して 確かめる（「〜ですね。」）→ とちゅうで 変わった ことは、最後の 形を メモに 書く → 携帯か 会社の 電話かも 書く。"
+        },
+        { "t": "word-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「会社の 電話（上級）」 クリアです！"
+        },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}
