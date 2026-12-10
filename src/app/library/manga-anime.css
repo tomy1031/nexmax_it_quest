@@ -1,0 +1,169 @@
+/*
+ * まんがを アニメで 読む 画面と、本が 開く 動き（docs/design/11_ネクストメイクライブラリ.md §10）。
+ * 動きを 弱く したい 人（prefers-reduced-motion）と、設定で 3D を 軽く した 人（.manga-calm）には 動きを 止める。
+ */
+
+/* コマに 寄った あと、ゆっくり 息を する（止まって 見えない ように） */
+@keyframes manga-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.035);
+  }
+}
+/* 1コマ 1枚の 絵は ゆっくり 寄る（ケン・バーンズ） */
+@keyframes manga-kenburns {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.14) translate(-1.5%, -1%);
+  }
+}
+.manga-breathe {
+  animation: manga-breathe 5.5s ease-in-out infinite alternate;
+}
+.manga-kenburns {
+  animation: manga-kenburns 9s ease-out forwards;
+}
+
+/* 話して いる 人の 顔が 小さく はずむ */
+@keyframes manga-talk {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(1px) rotate(1.5deg);
+  }
+}
+.manga-talking {
+  animation: manga-talk 0.42s ease-in-out infinite;
+}
+
+/* 口ぱくの しるし（3本の 棒が 上下する） */
+@keyframes manga-mouth {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.manga-mouth > i {
+  display: block;
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: center;
+  transform: scaleY(0.3);
+}
+.manga-mouth.on > i {
+  animation: manga-mouth 0.36s ease-in-out infinite;
+}
+.manga-mouth.on > i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.manga-mouth.on > i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+/* セリフが 出る */
+@keyframes manga-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.manga-line-in {
+  animation: manga-line-in 0.28s ease-out both;
+}
+
+/* ページが めくれる（前の ページが 左へ めくれて 消える） */
+@keyframes manga-flip {
+  0% {
+    transform: perspective(1800px) rotateY(0deg);
+    filter: brightness(1);
+  }
+  100% {
+    transform: perspective(1800px) rotateY(-96deg);
+    filter: brightness(0.55);
+  }
+}
+.manga-flip {
+  transform-origin: left center;
+  animation: manga-flip 0.62s cubic-bezier(0.55, 0.05, 0.7, 0.4) forwards;
+}
+@keyframes manga-flip-back {
+  0% {
+    transform: perspective(1800px) rotateY(0deg);
+  }
+  100% {
+    transform: perspective(1800px) rotateY(96deg);
+  }
+}
+.manga-flip-back {
+  transform-origin: right center;
+  animation: manga-flip-back 0.5s ease-in forwards;
+}
+
+/* ページの 題の 札 */
+@keyframes manga-ribbon {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+.manga-ribbon {
+  animation: manga-ribbon 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+/* 本が 開く・とじる */
+.book-scene {
+  perspective: 1800px;
+}
+.book-body,
+.book-cover {
+  transform-style: preserve-3d;
+}
+.book-cover {
+  transform-origin: left center;
+}
+.book-face {
+  backface-visibility: hidden;
+}
+
+.manga-calm .manga-breathe,
+.manga-calm .manga-kenburns,
+.manga-calm .manga-talking,
+.manga-calm .manga-mouth.on > i,
+.manga-calm .manga-flip,
+.manga-calm .manga-flip-back {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .manga-breathe,
+  .manga-kenburns,
+  .manga-talking,
+  .manga-mouth.on > i,
+  .manga-flip,
+  .manga-flip-back,
+  .manga-line-in,
+  .manga-ribbon {
+    animation: none !important;
+  }
+}

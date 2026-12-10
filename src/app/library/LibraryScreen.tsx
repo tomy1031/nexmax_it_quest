@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { LIBRARY_GAMES } from "@/app/library/games";
+import { rememberBook } from "@/app/library/book-open";
 import { DoneMark } from "@/app/library/parts";
 import { playSfx } from "@/lib/audio";
 import { LIBRARY, libraryBack, rememberLibraryBack, useLibrary } from "@/lib/library";
@@ -89,7 +90,15 @@ export default function LibraryScreen() {
                   href={`/library/manga/${m.id}`}
                   className="group relative flex flex-col overflow-hidden rounded-[18px] border-[3px] border-white bg-white shadow-[0_4px_0_#e2cfa9,0_10px_22px_rgba(74,52,38,0.16)] transition hover:-translate-y-1 hover:rotate-[-0.6deg]"
                   data-testid={`library-manga-${m.id}`}
-                  onClick={() => playSfx("click")}
+                  onClick={(e) => {
+                    playSfx("click");
+                    // 本が たなから 出て 開く 動きの 出発点（MangaReader の BookOpen）
+                    rememberBook(
+                      m.id,
+                      e.currentTarget.querySelector(`[data-testid="library-cover-${m.id}"]`),
+                      BOOK_COVERS[i % BOOK_COVERS.length]!,
+                    );
+                  }}
                 >
                   {/* 本の 背（左の 色の 帯） */}
                   <span

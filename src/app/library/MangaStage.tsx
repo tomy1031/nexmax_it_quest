@@ -1,0 +1,870 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link } from "wouter";
+import { calmMotion } from "@/app/library/book-open";
+import {
+  buildUnits,
+  cameraFor,
+  isNarrator,
+  readMs,
+  unionRect,
+  voiceFor,
+  type Beat,
+  type Rect,
+  type Unit,
+} from "@/app/library/manga-direction";
+import { DoneMark, R, Zoom } from "@/app/library/parts";
+import type { LibraryManga } from "@/content/schema";
+import { playSfx } from "@/lib/audio";
+import { LIBRARY, libraryImg, useLibrary } from "@/lib/library";
+import { SPEAK_RATE, speakJa, stopSpeak, useCanSpeak } from "@/lib/speak";
+import { useSettings } from "@/lib/store";
+import { t, type UiKey } from "@/lib/t";
+import { RubyText } from "@/ui/RubyText";
+import "./manga-anime.css";
+
+const BASE = import.meta.env.BASE_URL;
+
+/** 話す 人の 札の 色（登場人物の 並びの 順。濃い 地なので 字と ふりがなは 白）。 */
+const ACCENTS = ["#258be0", "#1f9e68", "#d9821a", "#e25868", "#8a5cd1", "#2a9bb0", "#b8577f"];
+const NARRATION = "#7a6457";
+
+/** academy から 写した 人物の 顔の 絵（あれば）。無い 人は 名前の 1字目（かな）か 人の しるし。 */
+const FACES: Record<string, { src: string; pos: string; size: string }> = {
+  hendy: { src: "library/img/characters/hendy/portrait.webp", pos: "52% 20%", size: "260%" },
+  okuda: { src: "library/img/characters/okuda/portrait.webp", pos: "52% 20%", size: "260%" },
+  nexmax: { src: "img/nexmax/hello.webp", pos: "50% 30%", size: "135%" },
+};
+
+const SPEEDS: { key: UiKey; f: number }[] = [
+  { key: "library.anime.slow", f: 0.8 },
+  { key: "library.anime.normal", f: 1 },
+  { key: "library.anime.fast", f: 1.35 },
+];
+
+const VOICE_KEY = "nexmax-it-quest:manga-voice";
+
+interface Speaker {
+  name: string;
+  role?: string;
+  color: string;
+  narrator: boolean;
+  /** 画面の 字（パソコン・スマホ・ノート）。 */
+  screen?: boolean;
+  face?: { src: string; pos: string; size: string };
+  initial: string;
+}
+
+/**
+ * まんがを アニメで 読む（/library/manga/:id の はじめの 見方。docs/design/11_ネクストメイクライブラリ.md §10）。
+ * 1コマずつ カメラが 寄り、その コマの セリフを 1行ずつ 出して、声で 読む。オートで 進む・手で 進める。
+ */
+export function MangaStage({
+  manga,
+  initial,
+  onIndex,
+  onPageView,
+  onBack,
+}: {
+  manga: LibraryManga;
+  initial: number;
+  onIndex: (unit: number) => void;
+  onPageView: () => void;
+  onBack: () => void;
+}) {
+  const units = useMemo(() => buildUnits(manga), [manga]);
+  const lastUnit = units.length - 1;
+  const markDone = useLibrary((s) => s.markDone);
+  const setBookmark = useLibrary((s) => s.setBookmark);
+  const done = useLibrary((s) => s.done);
+  const sound = useSettings((s) => s.sound);
+  const canSpeak = useCanSpeak();
+  const [calm] = useState(calmMotion);
+
+  const [pos, setPos] = useState({ unit: Math.min(initial, lastUnit), beat: 0 });
+  const [started, setStarted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [finished, setFinished] = useState(false);
+  /** 読み終えた ひと間（これと ちがう 間は「話して いる」）。 */
+  const [endedKey, setEndedKey] = useState("");
+  const [speed, setSpeed] = useState(1);
+  const [voiceOn, setVoiceOn] = useState(() => localStorage.getItem(VOICE_KEY) !== "off");
+  const [zoom, setZoom] = useState(false);
+  const [showWords, setShowWords] = useState(false);
+  const [flip, setFlip] = useState<{
+    key: number;
+    unit: Unit;
+    cam: CamState;
+    back: boolean;
+  } | null>(null);
+
+  const unit = units[pos.unit]!;
+  const beat: Beat = unit.beats[pos.beat] ?? unit.beats[0]!;
+  const page = manga.pages[unit.pageIndex]!;
+  const voiceUsable = voiceOn && sound && canSpeak;
+
+  const speakers = useMemo(() => {
+    const map = new Map<string, Speaker>();
+    manga.characters.forEach((c, i) =>
+      map.set(c.id, {
+        name: c.name,
+        role: c.role,
+        color: ACCENTS[i % ACCENTS.length]!,
+        narrator: isNarrator(c.id),
+        screen: c.id === "gamen",
+        face: FACES[c.id],
+        initial: /^[ぁ-んァ-ヶ]/.test(c.name) ? c.name[0]! : "",
+      }),
+    );
+    if (!map.has("narration"))
+      map.set("narration", {
+        name: t("library.narration"),
+        color: NARRATION,
+        narrator: true,
+        initial: "",
+      });
+    if (!map.has("gamen"))
+      map.set("gamen", {
+        name: t("library.anime.screen"),
+        color: NARRATION,
+        narrator: true,
+        screen: true,
+        initial: "",
+      });
+    return map;
+  }, [manga.characters]);
+
+  // ── カメラ ───────────────────────────────────────
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 800, h: 450 });
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const update = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  /** いまの ひと間で 映す 四角と、たて長の コマを 流す 位置。 */
+  const shot = useMemo(() => shotOf(unit, pos.beat), [unit, pos.beat]);
+  const [cam, setCam] = useState<CamState>({ rect: shot.rect, progress: shot.progress, ms: 0 });
+  const prevShot = useRef({ unit: pos.unit, rect: shot.rect });
+  useEffect(() => {
+    const prev = prevShot.current;
+    prevShot.current = { unit: pos.unit, rect: shot.rect };
+    if (prev.unit !== pos.unit || calm) {
+      setCam({ rect: shot.rect, progress: shot.progress, ms: 0 });
+      return;
+    }
+    if (sameRect(prev.rect, shot.rect)) {
+      setCam({ rect: shot.rect, progress: shot.progress, ms: 700 });
+      return;
+    }
+    // 次の コマへ: いったん 少し 引いて（両方が 入る 所）、それから 寄る
+    setCam({ rect: unionRect(prev.rect, shot.rect), progress: undefined, ms: 380 });
+    const id = window.setTimeout(
+      () => setCam({ rect: shot.rect, progress: shot.progress, ms: 720 }),
+      400,
+    );
+    return () => window.clearTimeout(id);
+  }, [shot, pos.unit, calm]);
+
+  // ── 進む・もどる ──────────────────────────────────
+  const turnPage = useCallback(
+    (to: number, back: boolean) => {
+      if (!calm) setFlip({ key: Date.now(), unit: units[pos.unit]!, cam: { ...cam, ms: 0 }, back });
+      playSfx("page");
+      setPos({ unit: to, beat: back ? units[to]!.beats.length - 1 : 0 });
+    },
+    [calm, units, pos.unit, cam],
+  );
+
+  const next = useCallback(() => {
+    setStarted(true);
+    if (finished) return;
+    if (pos.beat < unit.beats.length - 1) {
+      setPos({ unit: pos.unit, beat: pos.beat + 1 });
+    } else if (pos.unit < lastUnit) {
+      turnPage(pos.unit + 1, false);
+    } else {
+      setPlaying(false);
+      setFinished(true);
+      playSfx("cheer");
+    }
+  }, [finished, pos, unit.beats.length, lastUnit, turnPage]);
+
+  const prev = useCallback(() => {
+    setStarted(true);
+    if (finished) {
+      setFinished(false);
+      return;
+    }
+    if (pos.beat > 0) setPos({ unit: pos.unit, beat: pos.beat - 1 });
+    else if (pos.unit > 0) turnPage(pos.unit - 1, true);
+  }, [finished, pos, turnPage]);
+
+  const restart = () => {
+    setFinished(false);
+    setPos({ unit: 0, beat: 0 });
+    setPlaying(true);
+  };
+
+  // しおり（ページ 単位）と「読んだ」
+  useEffect(() => {
+    setBookmark(manga.id, pos.unit);
+    onIndex(pos.unit);
+  }, [pos.unit, manga.id, setBookmark, onIndex]);
+  useEffect(() => {
+    if (finished) markDone(`manga:${manga.id}`);
+  }, [finished, manga.id, markDone]);
+
+  // ── 声と オート ───────────────────────────────────
+  const nextRef = useRef(next);
+  nextRef.current = next;
+  const beatKey = `${pos.unit}:${pos.beat}`;
+  const runKey = `${beatKey}:${playing ? 1 : 0}:${speed}`;
+  const speaking = started && !finished && Boolean(beat.line) && endedKey !== runKey;
+  useEffect(() => {
+    if (!started || finished) return;
+    const text = beat.line?.text ?? null;
+    const f = SPEEDS[speed]!.f;
+    let alive = true;
+    let timer = 0;
+    const after = () => {
+      if (!alive) return;
+      setEndedKey(runKey);
+      if (playing) timer = window.setTimeout(() => alive && nextRef.current(), text ? 420 : 0);
+    };
+    const useVoice = Boolean(text) && voiceUsable;
+    if (useVoice) {
+      const v = voiceFor(beat.line!.speaker);
+      speakJa(text!, { rate: SPEAK_RATE * v.rate * f, pitch: v.pitch, onEnd: after });
+    } else timer = window.setTimeout(after, readMs(text, f));
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+      if (useVoice) stopSpeak();
+    };
+    // beat は beatKey で 決まる
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [beatKey, started, playing, finished, speed, voiceUsable]);
+  useEffect(() => () => stopSpeak(), []);
+
+  // キー: → つぎ・← もどる・スペース オート
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (zoom) return;
+      if (e.key === "ArrowRight") next();
+      else if (e.key === "ArrowLeft") prev();
+      else if (e.key === " " && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        setStarted(true);
+        setPlaying((p) => !p);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [next, prev, zoom]);
+
+  const touch = useRef<{ x: number; y: number } | null>(null);
+
+  // ── 見た目に 要る もの ────────────────────────────
+  const camera = cameraFor(cam.rect, unit, box, { progress: cam.progress });
+  const line = beat.line;
+  const who = line ? (speakers.get(line.speaker) ?? fallbackSpeaker(line.speaker)) : null;
+  const lineWords = line ? manga.vocab.filter((v) => line.text.includes(v.term)) : [];
+  const unitText = unit.beats.map((b) => b.line?.text ?? "").join("");
+  const unitWords = manga.vocab.filter((v) => unitText.includes(v.term));
+  const frameNo = beat.frame === null ? null : beat.frame + 1;
+  const nextBook = useMemo(() => {
+    const i = LIBRARY.manga.findIndex((m) => m.id === manga.id);
+    const order = [...LIBRARY.manga.slice(i + 1), ...LIBRARY.manga.slice(0, i)];
+    return order.find((m) => !done[`manga:${m.id}`]) ?? null;
+  }, [manga.id, done]);
+
+  return (
+    <main
+      className={`bg-pastel-page flex h-full flex-col overflow-hidden ${calm ? "manga-calm" : ""}`}
+      data-testid="manga-stage"
+      data-index={pos.unit}
+      data-count={units.length}
+      data-beat={pos.beat}
+      data-beats={unit.beats.length}
+      data-frame={beat.frame ?? "page"}
+      data-playing={playing ? "1" : "0"}
+      data-finished={finished ? "1" : "0"}
+    >
+      {/* 上の 帯: とじる・題・どこを 読んで いるか・ページ全体を 見る */}
+      <header className="flex shrink-0 flex-wrap items-center gap-2 px-3 pt-2.5 pb-1.5 md:px-5">
+        <button
+          type="button"
+          className="btn btn-ghost shrink-0 px-3.5 py-1.5 text-sm"
+          onClick={onBack}
+          data-testid="manga-back"
+        >
+          ← <RubyText text={t("library.anime.close")} />
+        </button>
+        <h1 className="text-ink min-w-0 flex-1 truncate pt-1 text-base font-black md:text-lg">
+          📖 <R text={manga.title} />
+        </h1>
+        <span
+          className="glass shrink-0 rounded-full px-3 pt-1.5 pb-1 text-xs font-extrabold"
+          data-testid="manga-count"
+        >
+          <RubyText text={t("library.anime.page", { p: pos.unit + 1, n: units.length })} />
+          {unit.frames.length > 1 && (
+            <span className="text-cocoa ml-1.5 hidden sm:inline">
+              ·
+              <RubyText
+                text={t("library.anime.frame", {
+                  f: frameNo ?? "-",
+                  m: unit.frames.length,
+                })}
+              />
+            </span>
+          )}
+        </span>
+        <button
+          type="button"
+          className="btn btn-sub shrink-0 px-3 py-1.5 text-xs"
+          onClick={onPageView}
+          data-testid="manga-mode-page"
+        >
+          🗒 <RubyText text={t("library.anime.pageView")} />
+        </button>
+      </header>
+
+      {/* 進み具合（ページ と ひと間） */}
+      <div className="mx-3 h-2 shrink-0 overflow-hidden rounded-full border border-[#e3d1b2] bg-[#f7efe0] md:mx-5">
+        <div
+          className="h-full rounded-full bg-[linear-gradient(90deg,#ff9ec4,#39a8f0,#5ce0a8)] transition-all duration-500"
+          style={{
+            width: `${((pos.unit + (finished ? 1 : (pos.beat + 1) / unit.beats.length)) / units.length) * 100}%`,
+          }}
+        />
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-2 p-2.5 md:gap-2.5 md:px-5">
+        {/* 舞台（カメラが コマに 寄る） */}
+        <div
+          ref={stageRef}
+          className="relative min-h-[200px] flex-1 cursor-pointer overflow-hidden rounded-[22px] border-[3px] border-white bg-[#2d2622] shadow-[0_8px_22px_rgba(74,52,38,0.2)] select-none"
+          onClick={() => {
+            if (!started) {
+              setStarted(true);
+              setPlaying(true);
+              return;
+            }
+            next();
+          }}
+          onTouchStart={(e) => {
+            const p = e.touches[0];
+            touch.current = p ? { x: p.clientX, y: p.clientY } : null;
+          }}
+          onTouchEnd={(e) => {
+            const s = touch.current;
+            const p = e.changedTouches[0];
+            touch.current = null;
+            if (!s || !p) return;
+            const dx = p.clientX - s.x;
+            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(p.clientY - s.y)) return;
+            e.preventDefault();
+            if (dx < 0) next();
+            else prev();
+          }}
+          data-testid="manga-camera"
+        >
+          <Layer
+            unit={unit}
+            camera={camera}
+            ms={cam.ms}
+            focus={beat.frame === null ? null : (unit.frames[beat.frame] ?? null)}
+            breathe={!calm}
+            keyName={`u${pos.unit}`}
+          />
+          {flip && (
+            <div
+              key={flip.key}
+              className={`pointer-events-none absolute inset-0 bg-[#2d2622] ${flip.back ? "manga-flip-back" : "manga-flip"}`}
+              onAnimationEnd={() => setFlip(null)}
+            >
+              <Layer
+                unit={flip.unit}
+                camera={cameraFor(flip.cam.rect, flip.unit, box, { progress: flip.cam.progress })}
+                ms={0}
+                focus={flip.cam.rect}
+                breathe={false}
+                keyName="flip"
+              />
+              <span className="absolute inset-y-0 right-0 w-16 bg-[linear-gradient(90deg,transparent,rgba(0,0,0,0.35))]" />
+            </div>
+          )}
+
+          {/* ページの 題（ページの はじめ） */}
+          {unit.firstOfPage && pos.beat === 0 && page.title && started && (
+            <p
+              key={`title-${pos.unit}`}
+              className="manga-ribbon absolute top-3 left-1/2 z-10 inline-flex max-w-[92%] items-center gap-1 rounded-2xl border-2 border-[#f5bf3b] bg-[#fff8de] px-3.5 pt-2 pb-1 text-sm font-extrabold shadow-[0_4px_12px_rgba(0,0,0,0.25)]"
+            >
+              🎬 <R text={page.title} />
+            </p>
+          )}
+
+          {/* 大きく 見る */}
+          {unit.image && (
+            <button
+              type="button"
+              className="absolute right-2.5 bottom-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 pt-2 pb-1 text-xs font-extrabold text-white hover:bg-black/75"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPlaying(false);
+                setZoom(true);
+              }}
+              data-testid="manga-zoom"
+            >
+              🔍 <RubyText text={t("library.zoom")} />
+            </button>
+          )}
+
+          {/* はじめに 押す（声の 自動再生は 押して から） */}
+          {!started && (
+            <div className="absolute inset-0 z-20 grid place-items-center bg-[radial-gradient(circle,rgba(36,26,20,0.35),rgba(36,26,20,0.7))]">
+              <button
+                type="button"
+                className="pop flex flex-col items-center gap-2 rounded-[26px] border-[3px] border-white bg-[linear-gradient(180deg,#ff8fbd,#f0609c)] px-7 pt-4 pb-3 text-white shadow-[0_6px_0_#c4447a,0_16px_30px_rgba(0,0,0,0.35)] transition hover:-translate-y-0.5"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setStarted(true);
+                  setPlaying(true);
+                }}
+                data-testid="manga-start"
+              >
+                <span className="text-4xl leading-none">▶</span>
+                <span className="text-lg font-black">
+                  <RubyText text={t("library.anime.start")} />
+                </span>
+                <span className="text-xs font-bold opacity-95">
+                  <RubyText text={t("library.anime.startHint")} />
+                </span>
+              </button>
+            </div>
+          )}
+
+          {/* 読みおわり */}
+          {finished && (
+            <div
+              className="absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[rgba(36,26,20,0.55)] p-3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <section
+                className="pop flex w-full max-w-[460px] flex-col items-center gap-2 rounded-[24px] border-[3px] border-white bg-[linear-gradient(180deg,#fff7df,#ffeec4)] px-4 py-3.5 text-center shadow-[0_14px_30px_rgba(0,0,0,0.3)]"
+                data-testid="manga-finish"
+              >
+                <div className="flex items-end gap-2">
+                  <img
+                    src={`${BASE}img/nexmax/cheer.webp`}
+                    alt=""
+                    className="bob h-20 w-20 shrink-0"
+                  />
+                  <p className="glass-rainbow text-ink mb-3 rounded-[18px] rounded-bl-md px-3 py-2 text-left text-sm leading-relaxed font-extrabold">
+                    <RubyText text={t("library.anime.finishSay")} />
+                  </p>
+                </div>
+                <DoneMark label={t("library.read")} testId="manga-read-mark" />
+                {manga.vocab.length > 0 && (
+                  <ul className="flex max-h-24 flex-wrap justify-center gap-1.5 overflow-y-auto">
+                    {manga.vocab.map((w) => (
+                      <li
+                        key={w.term}
+                        className="rounded-full border border-[#e3d1b2] bg-white px-2.5 pt-1 pb-0.5 text-sm font-extrabold"
+                        title={w.en}
+                      >
+                        <R text={w.term} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {nextBook ? (
+                  <Link
+                    href={`/library/manga/${nextBook.id}`}
+                    className="flex w-full items-center gap-2 rounded-2xl border-2 border-[#f5bf3b] bg-white px-3 pt-2 pb-1.5 text-left shadow-[0_3px_0_#f0d58a]"
+                    data-testid="manga-next-book"
+                    onClick={() => playSfx("click")}
+                  >
+                    <span className="shrink-0 rounded-full bg-[#f5a524] px-2.5 pt-1 pb-0.5 text-xs font-black text-white">
+                      <RubyText text={t("library.nextUp")} />
+                    </span>
+                    <span className="text-ink min-w-0 flex-1 text-sm font-black">
+                      📖 <RubyText text={nextBook.title} own={nextBook.furigana} />
+                    </span>
+                    <span aria-hidden>→</span>
+                  </Link>
+                ) : (
+                  <p className="text-cocoa text-sm font-extrabold">
+                    <RubyText text={t("library.anime.allRead")} />
+                  </p>
+                )}
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-sky px-4 py-2 text-sm"
+                    onClick={restart}
+                    data-testid="manga-again"
+                  >
+                    <RubyText text={t("library.again")} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary px-4 py-2 text-sm"
+                    onClick={onBack}
+                    data-testid="manga-finish-shelf"
+                  >
+                    <RubyText text={t("library.toShelf")} /> →
+                  </button>
+                </div>
+              </section>
+            </div>
+          )}
+        </div>
+
+        {/* セリフの 枠 */}
+        <section
+          className={`relative flex max-h-[34vh] min-h-[104px] shrink-0 gap-3 overflow-hidden rounded-[22px] border-[3px] px-3 py-2.5 md:px-4 ${
+            who?.narrator
+              ? "border-[#e6d4b3] bg-[linear-gradient(180deg,#fffaf0,#f8eedb)]"
+              : "border-white bg-white/95 shadow-[0_6px_18px_rgba(74,52,38,0.14)]"
+          }`}
+          data-testid="manga-line"
+          data-speaker={line?.speaker ?? ""}
+        >
+          {line && who ? (
+            <>
+              <Face who={who} talking={speaking} />
+              <div
+                key={beatKey}
+                className="manga-line-in pretty-scroll flex min-w-0 flex-1 flex-col gap-1 overflow-y-auto"
+              >
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 pt-1 pb-0.5 text-xs font-black text-white"
+                    style={{ background: who.color }}
+                  >
+                    <R text={who.name} />
+                    {who.role && !who.narrator && (
+                      <span className="hidden font-bold opacity-90 sm:inline">
+                        <R text={who.role} />
+                      </span>
+                    )}
+                  </span>
+                  {!who.narrator && (
+                    <span
+                      className={`manga-mouth inline-flex items-center gap-[3px] ${speaking && !calm ? "on" : ""}`}
+                      style={{ color: who.color }}
+                      aria-hidden
+                    >
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  )}
+                </div>
+                <p
+                  className={`text-ink pl-0.5 text-[17px] leading-loose font-bold break-words whitespace-pre-line md:text-lg ${who.narrator ? "text-[#5c463a]" : ""}`}
+                  data-testid="manga-line-text"
+                >
+                  <R text={line.text} />
+                </p>
+                {lineWords.length > 0 && (
+                  <ul className="flex flex-wrap gap-1.5 pb-0.5">
+                    {lineWords.map((w) => (
+                      <li
+                        key={w.term}
+                        className="inline-flex items-baseline gap-1 rounded-full border border-[#c8e3f5] bg-[#f2f9ff] px-2.5 pt-1 pb-0.5 text-xs font-extrabold text-[#1c66a6]"
+                      >
+                        <R text={w.term} />
+                        {w.en && <span className="font-bold">{w.en}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="text-cocoa grid flex-1 place-items-center text-3xl" aria-hidden>
+              👀
+            </div>
+          )}
+        </section>
+
+        {/* 操作 */}
+        <nav className="glass flex shrink-0 flex-wrap items-center justify-center gap-1.5 rounded-[20px] px-2 py-2 md:justify-between md:px-3">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              className="btn btn-sub px-3.5 py-2 text-sm"
+              onClick={prev}
+              disabled={pos.unit === 0 && pos.beat === 0 && !finished}
+              data-testid="manga-prev"
+              aria-label={t("library.prev")}
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              className={`btn ${playing ? "btn-sky" : "btn-coral"} min-w-[92px] px-3.5 py-2 text-sm`}
+              onClick={() => {
+                setStarted(true);
+                if (finished) restart();
+                else setPlaying((p) => !p);
+              }}
+              data-testid="manga-play"
+            >
+              {playing ? "⏸" : "▶"}{" "}
+              <RubyText text={t(playing ? "library.anime.pause" : "library.anime.auto")} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary px-4 py-2 text-sm"
+              onClick={next}
+              disabled={finished}
+              data-testid="manga-next"
+            >
+              <RubyText text={t("library.next")} /> →
+            </button>
+          </div>
+          <span className="text-cocoa hidden text-[11px] font-bold lg:inline">
+            <RubyText text={t("library.anime.keys")} />
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              className="btn btn-sub px-3 py-2 text-xs"
+              onClick={() => setSpeed((s) => (s + 1) % SPEEDS.length)}
+              data-testid="manga-speed"
+            >
+              ⏩ <RubyText text={t(SPEEDS[speed]!.key)} />
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sub px-3 py-2 text-xs ${voiceUsable ? "" : "opacity-70"}`}
+              onClick={() => {
+                const v = !voiceOn;
+                setVoiceOn(v);
+                localStorage.setItem(VOICE_KEY, v ? "on" : "off");
+                if (!v) stopSpeak();
+              }}
+              title={!canSpeak ? t("library.anime.noVoice") : undefined}
+              aria-pressed={voiceOn}
+              data-testid="manga-voice"
+              data-usable={voiceUsable ? "1" : "0"}
+            >
+              {voiceOn && sound ? "🔊" : "🔇"} <RubyText text={t("library.anime.voice")} />
+            </button>
+            {(unitWords.length > 0 || page.note) && (
+              <button
+                type="button"
+                className="btn btn-sub px-3 py-2 text-xs"
+                onClick={() => setShowWords((v) => !v)}
+                aria-expanded={showWords}
+                data-testid="manga-words"
+              >
+                📒 <RubyText text={t("library.anime.words")} /> {unitWords.length || ""}
+              </button>
+            )}
+          </div>
+        </nav>
+      </div>
+
+      {/* この ページの ことば・メモ */}
+      {showWords && (
+        <div
+          className="fixed inset-0 z-40 flex items-end justify-center bg-black/25 p-3 md:items-center"
+          onClick={() => setShowWords(false)}
+        >
+          <div
+            className="glass-rainbow pop pretty-scroll flex max-h-[70vh] w-full max-w-[520px] flex-col gap-2 overflow-y-auto rounded-[22px] px-4 py-3"
+            onClick={(e) => e.stopPropagation()}
+            data-testid="manga-words-panel"
+          >
+            {page.note && (
+              <p className="cream-box rounded-2xl px-3.5 py-2 text-sm leading-relaxed font-bold">
+                💡 <R text={page.note} />
+              </p>
+            )}
+            {unitWords.length > 0 && (
+              <dl className="flex flex-col gap-1 rounded-2xl border-2 border-dashed border-[#c8e3f5] bg-[#f2f9ff] px-3 py-2">
+                {unitWords.map((w) => (
+                  <div key={w.term} className="flex flex-wrap items-baseline gap-x-2">
+                    <dt className="text-base font-black text-[#1c66a6]">
+                      <R text={w.term} />
+                    </dt>
+                    <dd className="text-cocoa min-w-0 flex-1 text-sm font-bold">
+                      {w.en && <span className="text-[#1c66a6]">{w.en} — </span>}
+                      <R text={w.meaning} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <button
+              type="button"
+              className="btn btn-sub self-end px-4 py-1.5 text-sm"
+              onClick={() => setShowWords(false)}
+            >
+              ✕ <RubyText text={t("library.close")} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {zoom && unit.image && <Zoom src={libraryImg(unit.image)} onClose={() => setZoom(false)} />}
+    </main>
+  );
+}
+
+interface CamState {
+  rect: Rect | null;
+  progress: number | undefined;
+  ms: number;
+}
+
+function sameRect(a: Rect | null, b: Rect | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.every((v, i) => v === b[i]);
+}
+
+/** ひと間で 映す 四角。null（ページ 全体）でも コマが 1つなら その コマ。たて長の コマは 行の 順に 上から 下へ。 */
+function shotOf(unit: Unit, beatIndex: number): { rect: Rect | null; progress?: number } {
+  const beat = unit.beats[beatIndex];
+  const frame = beat?.frame ?? null;
+  const rect =
+    frame !== null
+      ? (unit.frames[frame] ?? null)
+      : unit.frames.length === 1
+        ? unit.frames[0]!
+        : null;
+  const same = unit.beats.map((b, i) => ({ b, i })).filter(({ b }) => (b.frame ?? null) === frame);
+  const k = same.findIndex(({ i }) => i === beatIndex);
+  const progress = same.length > 1 ? k / (same.length - 1) : 0;
+  return { rect, progress };
+}
+
+function fallbackSpeaker(id: string): Speaker {
+  return {
+    name: id,
+    color: NARRATION,
+    narrator: isNarrator(id),
+    screen: id === "gamen",
+    initial: "",
+  };
+}
+
+/** 絵（カメラの 中）。いまの コマの まわりを 少し 暗く して、コマを 白い 線で かこむ。 */
+function Layer({
+  unit,
+  camera,
+  ms,
+  focus,
+  breathe,
+  keyName,
+}: {
+  unit: Unit;
+  camera: ReturnType<typeof cameraFor>;
+  ms: number;
+  focus: Rect | null;
+  breathe: boolean;
+  keyName: string;
+}) {
+  const ease = "cubic-bezier(0.45,0.05,0.25,1)";
+  const spot = focus && unit.frames.length > 1 ? focus : null;
+  const origin = spot
+    ? `${(spot[0] + spot[2] / 2) * 100}% ${(spot[1] + spot[3] / 2) * 100}%`
+    : "50% 45%";
+  return (
+    <div
+      className="absolute top-0 left-0 origin-top-left will-change-transform"
+      style={{
+        width: camera.bw,
+        height: camera.bh,
+        transform: `translate(${camera.tx}px, ${camera.ty}px) scale(${camera.s})`,
+        transition: ms > 0 ? `transform ${ms}ms ${ease}` : "none",
+      }}
+      data-testid={keyName === "flip" ? undefined : "manga-layer"}
+      data-scale={camera.s.toFixed(3)}
+    >
+      <div
+        key={`${keyName}-${unit.single ? "kb" : "br"}`}
+        className={`relative h-full w-full ${breathe ? (unit.single ? "manga-kenburns" : "manga-breathe") : ""}`}
+        style={{ transformOrigin: origin }}
+      >
+        {unit.image ? (
+          <img
+            src={libraryImg(unit.image)}
+            alt=""
+            className="h-full w-full"
+            draggable={false}
+            data-testid={keyName === "flip" ? undefined : "manga-image"}
+          />
+        ) : (
+          <div className="grid h-full w-full place-items-center bg-[#fffaf0]">
+            <img src={`${BASE}img/nexmax/book.webp`} alt="" className="h-32 w-32 opacity-80" />
+          </div>
+        )}
+        {spot && (
+          <div
+            className="pointer-events-none absolute rounded-[4px]"
+            style={{
+              left: `${spot[0] * 100}%`,
+              top: `${spot[1] * 100}%`,
+              width: `${spot[2] * 100}%`,
+              height: `${spot[3] * 100}%`,
+              boxShadow: `0 0 0 ${3 / camera.s}px rgba(255,255,255,0.95), 0 0 0 4000px rgba(30,20,14,0.5)`,
+              transition: ms > 0 ? `all ${ms}ms ${ease}` : "none",
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** 話す 人の 顔（話して いる 間は 小さく はずむ）。説明・画面の 字は 人で ない しるし。 */
+function Face({ who, talking }: { who: Speaker; talking: boolean }) {
+  if (who.narrator)
+    return (
+      <span
+        className="grid h-14 w-14 shrink-0 place-items-center self-start rounded-2xl border-2 border-[#e6d4b3] bg-[#fffdf6] text-2xl md:h-16 md:w-16"
+        aria-hidden
+      >
+        {who.screen ? "🖥" : "📜"}
+      </span>
+    );
+  return (
+    <span
+      className={`relative grid h-14 w-14 shrink-0 place-items-center self-start rounded-full border-[3px] bg-white md:h-16 md:w-16 ${talking ? "manga-talking" : ""}`}
+      style={{ borderColor: who.color, boxShadow: `0 3px 0 ${who.color}55` }}
+      aria-hidden
+      data-testid="manga-face"
+      data-talking={talking ? "1" : "0"}
+    >
+      {who.face ? (
+        <span
+          className="h-full w-full rounded-full bg-no-repeat"
+          style={{
+            backgroundImage: `url(${BASE}${who.face.src})`,
+            backgroundSize: who.face.size,
+            backgroundPosition: who.face.pos,
+          }}
+        />
+      ) : (
+        <span
+          className="grid h-full w-full place-items-center rounded-full text-xl font-black text-white"
+          style={{ background: who.color }}
+        >
+          {who.initial || "👤"}
+        </span>
+      )}
+    </span>
+  );
+}
