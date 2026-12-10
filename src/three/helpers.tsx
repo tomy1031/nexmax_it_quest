@@ -242,10 +242,10 @@ export function Lights({ preset }: { preset: LightPreset }) {
     case "room":
       return (
         <>
-          <hemisphereLight args={["#fffaf2", "#edd8c2", 2.0]} />
-          <directionalLight position={[-3, 5, 2]} intensity={1.95} color="#fff6e2" />
-          <pointLight position={[0, 2.4, 0]} intensity={7.2} distance={9.5} color="#fff7eb" />
-          <ambientLight intensity={0.42} color="#fff9f2" />
+          <hemisphereLight args={["#fffaf0", "#ebd2b6", 1.82]} />
+          <directionalLight position={[-4, 5.5, 2.5]} intensity={1.72} color="#fff3dc" />
+          <pointLight position={[0, 2.5, 0]} intensity={5.2} distance={10.5} color="#fff4e2" />
+          <ambientLight intensity={0.34} color="#fff7ec" />
         </>
       );
     case "underground":

@@ -255,7 +255,7 @@ function PortalArch() {
 
 /** 季節の まるくてかわいい 広場の 大きい 木。 */
 const PLAZA_TREE: Record<Season, [string, string, string]> = {
-  spring: ["#ff9ac4", "#ff80b5", "#ffb8d8"],
+  spring: ["#ffd4e7", "#ffc0dc", "#ffe8f3"],
   summer: ["#70cc64", "#5bc058", "#8ce078"],
   autumn: ["#f6c445", "#f0a93a", "#f8d572"],
   winter: ["#f4f7fb", "#e6edf5", "#ffffff"],

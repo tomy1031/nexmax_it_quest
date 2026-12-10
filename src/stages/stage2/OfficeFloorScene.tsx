@@ -1,5 +1,5 @@
 import { Suspense, useMemo, useRef } from "react";
-import { Billboard } from "@react-three/drei";
+import { Billboard, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
@@ -15,9 +15,11 @@ import {
   ServerRack,
   type ScreenSpec,
 } from "@/factory/office-parts";
+import { OfficeWelfareCorner } from "@/factory/office-perks";
 import { Many, Prop, type Place } from "@/factory/props";
 import { LAPTOP_SCREEN, LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
+import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
@@ -68,15 +70,16 @@ const BLOCKS: Rect[] = [
     { minX: cx - 1.6, maxX: cx + 1.6, minZ: 0.85, maxZ: 1.35 },
     { minX: cx - 1.6, maxX: cx + 1.6, minZ: -1.35, maxZ: -0.85 },
   ]),
-  // おくの かべ: 書類の たな・お茶の コーナー
+  // おくの かべ: 書類の たな・お茶の コーナー（オフィスグリコ・エスプレッソマシン・ウォーターサーバー）
   { minX: -5.95, maxX: -3.45, minZ: -4.5, maxZ: -4.3 },
-  { minX: 0.85, maxX: 2.95, minZ: -4.5, maxZ: -4.0 },
+  { minX: 0.85, maxX: 3.45, minZ: -4.5, maxZ: -4.0 },
   // 右の かべ: ロッカー・分別の ごみ箱・シュレッダー・プリンター
   { minX: 5.95, maxX: 6.5, minZ: -3.45, maxZ: 2.2 },
   // 右の おくの すみ: サーバーの たなと 植木
   { minX: 5.45, maxX: 6.5, minZ: -4.5, maxZ: -4.05 },
-  // 手前の かべ: ソファと 植木の 仕切り
+  // 手前の かべ: ソファ・植木の 仕切り・福利厚生リフレッシュコーナー
   { minX: -5.5, maxX: -2.0, minZ: 4.0, maxZ: 4.5 },
+  { minX: -0.35, maxX: 1.55, minZ: 4.1, maxZ: 4.5 },
 ];
 
 /** つくえ（2人が 向かい合う 机）の まん中（x）。 */
@@ -109,8 +112,7 @@ const AT_MUG: Place[] = [
   { p: [BENCH_X[0]! + 0.55, 0.72, -0.45], r: 2.2 },
   { p: [BENCH_X[3]! - 0.55, 0.72, -0.4], r: 1.0 },
   // お茶の コーナーの 台の 上
-  { p: [1.15, 0.9, -4.55], r: 0.6 },
-  { p: [1.32, 0.9, -4.64], r: 2.4 },
+  { p: [1.1, 0.9, -4.52], r: 0.6 },
 ];
 const AT_PAPER: Place[] = [
   { p: [HENDY_DESK[0] - 0.5, 0.72, 0.5], r: 0.2 },
@@ -127,10 +129,10 @@ const AT_PLANTER: Place[] = [
   // ソファの 横
   { p: [-2.9, 0, 4.68], r: Math.PI },
 ];
-const AT_BIN: Place[] = [{ p: [2.75, 0, -4.65] }, { p: [6.6, 0, 1.95] }];
+const AT_BIN: Place[] = [{ p: [3.3, 0, -4.65] }, { p: [6.6, 0, 1.95] }];
 const AT_ART: Place[] = [
-  { p: [0.6, 0, 4.87], r: Math.PI },
-  { p: [1.4, 0, 4.87], r: Math.PI },
+  { p: [0.35, 0.25, 4.87], r: Math.PI },
+  { p: [1.15, 0.25, 4.87], r: Math.PI },
   { p: [3.3, 0, -4.87] },
   { p: [6.87, 0.15, -1.25], r: -HALF },
   { p: [6.87, 0.15, -0.55], r: -HALF },
@@ -174,6 +176,20 @@ const STICKY_MONITORS = [0, 2, 3];
 
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
+}
+
+/** 大きな窓の外に貼る青空とふわふわ雲（bg-sky-clouds.webp をそのまま活かす軽量背景）。 */
+function OfficeWindowSky({ evening }: { evening: boolean }) {
+  const sky = useTexture(`${import.meta.env.BASE_URL}img/ui/bg-sky-clouds.webp`);
+  useMemo(() => {
+    sky.colorSpace = THREE.SRGBColorSpace;
+  }, [sky]);
+  return (
+    <mesh position={[-7.16, 1.85, 0]} rotation={[0, Math.PI / 2, 0]} raycast={() => null}>
+      <planeGeometry args={[10.4, 2.05]} />
+      <meshBasicMaterial map={sky} color={evening ? "#ffbe8c" : "#ffffff"} />
+    </mesh>
+  );
 }
 
 export function OfficeFloorScene() {
@@ -261,29 +277,30 @@ export function OfficeFloorScene() {
   const geo = useMemo(
     () =>
       merge([
-        box(14, 0.1, 10, "#f2cc92", { pos: [0, -0.05, 0] }),
-        ...Array.from({ length: 13 }, (_, i) =>
-          box(14, 0.004, 0.03, "#dcb070", { pos: [0, 0.002, -4.5 + i * 0.75] }),
-        ),
-        box(14, 0.1, 10, "#fffdf5", { pos: [0, 3.3, 0] }),
+        // 床の下地（表面は WoodFloor のゴールデンバーチ木目フローリング）
+        box(14, 0.1, 10, "#e2b87c", { pos: [0, -0.052, 0] }),
+        box(14, 0.1, 10, "#fffdf7", { pos: [0, 3.3, 0] }),
         // おくの かべ（会議室A の 戸の 所は あける）
-        box(DOOR_A_X - 0.55 + 7, 3.3, 0.2, "#fff9ed", {
+        box(DOOR_A_X - 0.55 + 7, 3.3, 0.2, "#fffaf0", {
           pos: [(-7 + DOOR_A_X - 0.55) / 2, 1.65, -5],
         }),
-        box(7 - DOOR_A_X - 0.55, 3.3, 0.2, "#fff9ed", {
+        box(7 - DOOR_A_X - 0.55, 3.3, 0.2, "#fffaf0", {
           pos: [(7 + DOOR_A_X + 0.55) / 2, 1.65, -5],
         }),
-        box(1.1, 1.1, 0.2, "#fff9ed", { pos: [DOOR_A_X, 2.75, -5] }),
-        box(0.2, 3.3, 10, "#fff9ed", { pos: [7, 1.65, 0] }),
-        // 左の かべ（窓）
-        box(0.2, 0.9, 10, "#fff9ed", { pos: [-7, 0.45, 0] }),
-        box(0.2, 0.6, 10, "#fff9ed", { pos: [-7, 3.0, 0] }),
-        ...[-3.4, -1, 1.4, 3.8].map((z) => box(0.22, 1.8, 0.2, "#f0e8da", { pos: [-7, 1.8, z] })),
+        box(1.1, 1.1, 0.2, "#fffaf0", { pos: [DOOR_A_X, 2.75, -5] }),
+        box(0.2, 3.3, 10, "#fffaf0", { pos: [7, 1.65, 0] }),
+        // 左の かべ（大きな窓と白枠・窓台）
+        box(0.2, 0.9, 10, "#fffaf0", { pos: [-7, 0.45, 0] }),
+        box(0.24, 0.06, 10, "#f5efe4", { pos: [-6.98, 0.91, 0] }),
+        box(0.2, 0.6, 10, "#fffaf0", { pos: [-7, 3.0, 0] }),
+        ...[-3.4, -1, 1.4, 3.8].map((z) => box(0.22, 1.8, 0.16, "#ffffff", { pos: [-7, 1.8, z] })),
         // 手前の かべ（エレベーター）
-        box(14, 3.3, 0.2, "#fff9ed", { pos: [0, 1.65, 5] }),
-        // 床の 通路
-        box(12.6, 0.01, 1.2, "#f7daa8", { pos: [0, 0.006, 2.6] }),
-        box(1.2, 0.01, 4.0, "#f7daa8", { pos: [DOOR_A_X, 0.006, -2.6] }),
+        box(14, 3.3, 0.2, "#fffaf0", { pos: [0, 1.65, 5] }),
+        // きれいな白い幅木（壁の下端の縁取り）
+        box(14, 0.09, 0.03, "#f2ebe0", { pos: [0, 0.045, -4.89] }),
+        box(14, 0.09, 0.03, "#f2ebe0", { pos: [0, 0.045, 4.89] }),
+        box(0.03, 0.09, 10, "#f2ebe0", { pos: [-6.89, 0.045, 0] }),
+        box(0.03, 0.09, 10, "#f2ebe0", { pos: [6.89, 0.045, 0] }),
       ]),
     [],
   );
@@ -305,15 +322,79 @@ export function OfficeFloorScene() {
       <Lights preset="room" />
       <color attach="background" args={[evening ? "#ffe5cc" : "#d8f2ff"]} />
       <mesh geometry={geo} material={FLAT} />
+      {/* 軽量なゴールデンバーチ木目フローリング＋壁の陰影（AO）＋窓の日だまり＋家具の接地影 */}
+      <WoodFloor
+        variant="birch"
+        size={[14, 10]}
+        position={[0, 0.001, 0]}
+        repeat={[4.5, 4.2]}
+        rotatePlanks
+      />
+      <WallAoStrip position={[0, -4.88]} length={14} depth={0.46} rotationY={0} opacity={0.44} />
+      <WallAoStrip
+        position={[0, 4.88]}
+        length={14}
+        depth={0.46}
+        rotationY={Math.PI}
+        opacity={0.44}
+      />
+      <WallAoStrip
+        position={[-6.88, 0]}
+        length={10}
+        depth={0.42}
+        rotationY={Math.PI / 2}
+        opacity={0.34}
+      />
+      <WallAoStrip
+        position={[6.88, 0]}
+        length={10}
+        depth={0.46}
+        rotationY={-Math.PI / 2}
+        opacity={0.42}
+      />
+      {/* 左の大きな窓から床へ差し込むやわらかな日だまり（夕方はオレンジ色） */}
+      {[-2.2, 0.2, 2.6].map((z) => (
+        <SunbeamPatch
+          key={z}
+          position={[-3.4, z]}
+          size={[6.4, 2.1]}
+          rotationY={0.04}
+          color={evening ? "#ffd094" : "#fff2c2"}
+          opacity={evening ? 0.24 : 0.2}
+        />
+      ))}
+      <SunbeamPatch
+        position={[1.8, 2.2]}
+        size={[4.4, 2.2]}
+        rotationY={0.04}
+        color={evening ? "#ffd094" : "#fff2c2"}
+        opacity={0.16}
+      />
+      {/* 机の島・引き出し・ソファ・棚・福利厚生コーナーのやわらかい接地影 */}
+      <ContactShadow position={[ISLANDS[0]!, 0]} size={[4.3, 2.3]} opacity={0.4} />
+      <ContactShadow position={[ISLANDS[1]!, 0]} size={[4.3, 2.3]} opacity={0.4} />
+      <ContactShadow position={[-4.7, -4.6]} size={[2.75, 1.0]} opacity={0.4} />
+      <ContactShadow position={[2.0, -4.55]} size={[2.8, 1.0]} opacity={0.4} />
+      <ContactShadow position={[-4.6, 4.4]} size={[2.45, 1.3]} opacity={0.4} />
+      <ContactShadow position={[0.55, 4.5]} size={[2.25, 1.0]} opacity={0.42} />
+      <ContactShadow position={[5.8, -4.45]} size={[1.15, 1.05]} opacity={0.4} />
+      <ContactShadow position={[6.55, -1.2]} size={[1.0, 5.2]} opacity={0.38} />
+
       <mesh geometry={clutter} material={FLAT} />
       <ScreenBank items={SCREENS} />
       <WalkSurface size={[14, 10]} center={[0, 0]} />
 
-      {/* 窓の 外（春の 青空） */}
-      <mesh position={[-7.15, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[10, 1.8]} />
-        <meshBasicMaterial color={evening ? "#ffc08a" : "#78d4ff"} />
-      </mesh>
+      {/* 窓の 外（bg-sky-clouds.webp の青空とふわふわ雲） */}
+      <Suspense
+        fallback={
+          <mesh position={[-7.16, 1.85, 0]} rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[10.4, 2.05]} />
+            <meshBasicMaterial color={evening ? "#ffc08a" : "#78d4ff"} />
+          </mesh>
+        }
+      >
+        <OfficeWindowSky evening={evening} />
+      </Suspense>
 
       {/* つくえの 島（手前の 列は 人が +z 側、おくの 列は -z 側）。向かい合う 机の 間に 布の 仕切り */}
       <Many url="office/bench-desk" at={AT_BENCH} />
@@ -331,17 +412,22 @@ export function OfficeFloorScene() {
 
       {/*
         おくの かべ: 書類の たな（上に 技術書）・カンバン（ホワイトボードに 付せん）・CI の 大きい 画面・
-        お茶の コーナー（上に 時計）・カレンダー
+        お茶の コーナー（エスプレッソマシン・ウォーターサーバー・上に 時計）・カレンダー
       */}
       <Many url="office/cupboard" at={AT_CUPBOARD} />
       <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
       <KanbanBoard position={[-2.3, 0, -4.84]} />
       <CiBoard position={[-0.3, 0, -4.82]} />
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
-      <Prop url="office/coffee-machine" position={[2.2, 0.9, -4.62]} />
+      <Prop url="office/coffee-machine" position={[2.18, 0.9, -4.6]} />
+      <Prop url="home/mug" position={[1.38, 0.9, -4.56]} rotationY={1.8} />
+      <Prop url="home/mug" position={[1.56, 0.9, -4.62]} rotationY={0.4} />
       {/* 夕方の 日報では、5時30分を さす 時計に 置きかえる（nippo-parts.tsx） */}
       {!evening && <Prop url="station/wall-clock" position={[1.55, 0.2, -4.88]} />}
       <WallCalendar position={[2.72, 1.55, -4.885]} />
+
+      {/* 手前の 入口ラウンジ壁: 社員の 福利厚生リフレッシュコーナー（オフィスグリコ・エスプレッソマシン・ウォーターサーバー） */}
+      <OfficeWelfareCorner position={[0.6, 0, 4.56]} rotationY={Math.PI} />
 
       {/* 右の おくの すみ: サーバーの たな（ランプが ちかちか） */}
       <ServerRack position={[5.8, 0, -4.5]} />

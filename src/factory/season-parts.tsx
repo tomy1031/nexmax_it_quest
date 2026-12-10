@@ -72,7 +72,7 @@ export function drawWindowTrees(
   season: Season,
 ) {
   const leaves: Record<Season, string[]> = {
-    spring: ["#ffc4d4", "#ffd9e3", "#f7a9c0"],
+    spring: ["#ffd4e7", "#ffe8f3", "#ffbdd9"],
     summer: ["#5f9e4a", "#78b45c", "#4b8a3c"],
     autumn: ["#e8a22a", "#d9622b", "#f0c14a"],
     winter: [],

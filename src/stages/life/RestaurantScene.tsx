@@ -6,6 +6,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
+import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { foodById, menuFoods } from "@/lib/foods";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -134,11 +135,8 @@ export function RestaurantScene() {
   const geo = useMemo(
     () =>
       merge([
-        // 床（あたたかい ハニーオークの 木の板）・天井・かべ
-        box(8, 0.1, 7, "#ecc382", { pos: [0, -0.05, 0] }),
-        ...Array.from({ length: 9 }, (_, i) =>
-          box(8, 0.004, 0.03, "#d4a35c", { pos: [0, 0.002, -3.2 + i * 0.8] }),
-        ),
+        // 床の下地（表面は WoodFloor のハニーオーク木目フローリング）・天井・かべ
+        box(8, 0.1, 7, "#daa962", { pos: [0, -0.052, 0] }),
         box(8, 0.1, 7, "#fff9ea", { pos: [0, 3.0, 0] }),
         box(8, 3.0, 0.2, "#fff5d8", { pos: [0, 1.5, -3.6] }),
         box(0.2, 3.0, 7, "#fff5d8", { pos: [4.1, 1.5, 0] }),
@@ -155,8 +153,7 @@ export function RestaurantScene() {
         box(0.07, 0.06, 7, "#8bb891", { pos: [-3.96, 0.93, 0] }),
         // 天井の 木の はり（3本）
         ...[-2.2, 0, 2.2].map((z) => box(8, 0.16, 0.18, "#a67448", { pos: [0, 2.87, z] })),
-        // 左の かべの 窓（明るい 外の 光）と 木の わく
-        box(0.04, 1.0, 1.8, "#c2ebff", { pos: [-3.98, 1.85, -1.3] }),
+        // 左の かべの 窓枠（ガラス部分は CanvasPanel で青空と雲を描く）
         box(0.06, 0.07, 1.94, "#a67448", { pos: [-3.96, 2.38, -1.3] }),
         box(0.06, 0.07, 1.94, "#a67448", { pos: [-3.96, 1.32, -1.3] }),
         ...[-2.24, -1.3, -0.36].map((z) =>
@@ -201,6 +198,90 @@ export function RestaurantScene() {
       <Lights preset="room" />
       <color attach="background" args={["#fff2da"]} />
       <mesh geometry={geo} material={FLAT} />
+      {/* ハニーオークの木目フローリング＋かべの陰影＋窓の日だまり＋家具の接地影 */}
+      <WoodFloor
+        variant="oak"
+        size={[8, 7]}
+        position={[0, 0.001, 0]}
+        repeat={[3.2, 2.8]}
+        rotatePlanks
+      />
+      <WallAoStrip position={[0, -3.45]} length={8} depth={0.38} rotationY={0} opacity={0.42} />
+      <WallAoStrip
+        position={[0, 3.45]}
+        length={8}
+        depth={0.38}
+        rotationY={Math.PI}
+        opacity={0.38}
+      />
+      <WallAoStrip
+        position={[-3.95, 0]}
+        length={7}
+        depth={0.38}
+        rotationY={Math.PI / 2}
+        opacity={0.38}
+      />
+      <WallAoStrip
+        position={[3.95, 0]}
+        length={7}
+        depth={0.38}
+        rotationY={-Math.PI / 2}
+        opacity={0.38}
+      />
+      <SunbeamPatch
+        position={[-1.95, -1.1]}
+        size={[3.0, 2.2]}
+        rotationY={-0.12}
+        color="#fff3cc"
+        opacity={0.3}
+      />
+      <ContactShadow position={[0, TABLE_Z]} size={[1.45, 1.45]} opacity={0.32} />
+      <ContactShadow position={[-1.0, TABLE_Z]} size={[0.7, 0.7]} opacity={0.26} />
+      <ContactShadow position={[1.0, TABLE_Z]} size={[0.7, 0.7]} opacity={0.26} />
+      <ContactShadow position={[-2.95, -2.3]} size={[1.7, 1.3]} opacity={0.28} />
+      <ContactShadow position={[-2.95, -0.3]} size={[1.7, 1.3]} opacity={0.28} />
+      <ContactShadow position={[2.9, -2.25]} size={[1.6, 1.2]} opacity={0.28} />
+      <ContactShadow position={[0.1, -3.05]} size={[3.8, 0.95]} opacity={0.32} />
+      <ContactShadow position={[-2.9, 2.5]} size={[1.8, 0.95]} opacity={0.3} />
+      {/* 左のかべの窓（青空とふわふわ雲＋やわらかなパステル桜） */}
+      <CanvasPanel
+        width={1.82}
+        height={1.0}
+        ppm={180}
+        position={[-3.94, 1.85, -1.3]}
+        rotation={[0, Math.PI / 2, 0]}
+        emissive
+        draw={(ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, "#62ccff");
+          g.addColorStop(1, "#dcf6ff");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          for (const [cx, cy, r] of [
+            [w * 0.25, h * 0.34, h * 0.19],
+            [w * 0.36, h * 0.3, h * 0.22],
+            [w * 0.48, h * 0.36, h * 0.16],
+            [w * 0.76, h * 0.38, h * 0.18],
+            [w * 0.86, h * 0.34, h * 0.15],
+          ] as const) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // 窓の下からのぞくパステル桜の梢
+          for (const [cx, cy, r, col] of [
+            [w * 0.16, h * 0.88, h * 0.24, "#ffd4e7"],
+            [w * 0.3, h * 0.94, h * 0.2, "#ffe6f2"],
+            [w * 0.84, h * 0.9, h * 0.23, "#ffc6df"],
+          ] as const) {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }}
+      />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
 
       {/* 店の 名前（おくの かべ） */}

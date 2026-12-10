@@ -262,7 +262,7 @@ function ChapterBanner() {
   const stageId = usePlay((s) => s.stageId);
   if (!no) return null;
   return (
-    <div className="absolute inset-0 grid place-items-center bg-[#3b2c23]/35">
+    <div className="absolute inset-0 grid place-items-center bg-[#fffdf8]/16">
       <div
         className="pop glass-rainbow text-ink rounded-[34px] px-12 py-6 text-center"
         data-testid="chapter-banner"
