@@ -21,7 +21,7 @@ import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { drawRuby, ensureFont, makeCanvas, roundRect } from "@/factory/text-canvas";
 import { RubyText } from "@/ui/RubyText";
-import { usePhotoUrl } from "@/ui/use-photo";
+import { useMyFace } from "@/ui/use-photo";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -89,7 +89,9 @@ export function Certificate({
 }) {
   const profile = useGame((s) => s.profile);
   const progress = useGame((s) => s.stages[stageId]);
-  const photo = usePhotoUrl();
+  // 自分の 顔（設定の「自分の 顔」に したがう。はじめは アバターの 顔）
+  const face = useMyFace();
+  const photo = face.url;
   const [saving, setSaving] = useState(false);
   const date = dateText(progress?.clearedAt);
   const cert = certOf(stageId);
@@ -154,7 +156,13 @@ export function Certificate({
           <div className="flex flex-col items-center gap-1.5">
             <div className="grid h-34 w-34 place-items-center overflow-hidden rounded-full border-[4px] border-[#e8c362] bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#dff5ff_55%,#dcf7ea_100%)] shadow-[0_8px_18px_rgba(180,132,32,0.2)] ring-[5px] ring-[#fdf5df]">
               {photo ? (
-                <img src={photo} alt="" className="h-full w-full object-cover" />
+                <img
+                  src={photo}
+                  alt=""
+                  data-testid="cert-face"
+                  data-face={face.kind}
+                  className={`h-full w-full ${face.kind === "avatar" ? "scale-110 object-contain pt-1" : "object-cover"}`}
+                />
               ) : (
                 <img
                   src={`${BASE}img/nexmax/hello.webp`}
@@ -306,6 +314,9 @@ async function renderCertificate(o: {
     ctx.save();
     roundRect(ctx, 120, 300, 260, 260, 36);
     ctx.clip();
+    // アバターの 顔の 絵は うしろが すきとおって いるので、パステルの 色を しく
+    ctx.fillStyle = "#e4f4ff";
+    ctx.fillRect(120, 300, 260, 260);
     ctx.drawImage(photo, 120, 300, 260, 260);
     ctx.restore();
   }
