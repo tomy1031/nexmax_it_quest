@@ -249,7 +249,7 @@ function QuizRound({
 
   return (
     <div
-      className="mx-auto flex w-full max-w-xl flex-col gap-3"
+      className="mx-auto flex w-full max-w-xl flex-col gap-3 px-1 pt-2 pb-3"
       data-testid="word-quiz"
       data-mode={mode}
       data-type={q.type}
@@ -261,9 +261,9 @@ function QuizRound({
           <img
             src={`${import.meta.env.BASE_URL}img/ui/ribbon-rainbow.webp`}
             alt=""
-            className="h-16 w-auto max-w-[320px] drop-shadow-[0_4px_8px_rgba(74,52,38,0.16)]"
+            className="h-18 w-auto max-w-[330px] drop-shadow-[0_4px_8px_rgba(74,52,38,0.16)]"
           />
-          <span className="text-ink absolute -mt-1.5 text-lg font-extrabold">
+          <span className="text-ink absolute top-[13px] text-[17px] leading-tight font-black whitespace-nowrap">
             {weekly && "🏆 "}
             <RubyText text={t(daily ? "daily.title" : weekly ? "weekly.title" : "wquiz.title")} />
           </span>

@@ -86,7 +86,7 @@ export function WordBook() {
     return (
       <div className="flex flex-col gap-3" data-testid="wordbook">
         <div
-          className="cream-box pop mx-auto flex w-full max-w-lg flex-col gap-3 rounded-[24px] bg-white p-4"
+          className="cream-box pop mx-auto flex w-full max-w-lg flex-col gap-3 rounded-[26px] bg-white px-6 py-5"
           data-testid="wordbook-card"
           data-word={opened.word.id}
         >

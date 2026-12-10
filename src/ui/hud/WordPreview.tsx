@@ -57,28 +57,32 @@ export function WordPreview() {
       }}
     >
       <div
-        className="glass-rainbow pop text-ink relative mt-8 flex max-h-[88vh] w-full max-w-3xl flex-col gap-5 overflow-visible rounded-[34px] px-6 pt-12 pb-6"
+        className="pop text-ink relative mt-10 flex max-h-[86vh] w-full max-w-3xl flex-col gap-4 overflow-visible rounded-[34px] border-[5px] border-transparent px-6 pt-13 pb-6 shadow-[0_18px_42px_rgba(74,98,132,0.18)] sm:px-8"
+        style={{
+          background:
+            "linear-gradient(180deg,#fffef9 0%,#fff9ee 100%) padding-box, linear-gradient(135deg,#ffc4de 0%,#ffe5a8 28%,#b2f0d4 58%,#a9dbff 80%,#d9bfff 100%) border-box",
+        }}
         data-testid="word-preview"
       >
-        {/* 上部中央：nanobanana 3 の 虹＋ふわふわ雲アーチ＋タイトル */}
-        <div className="pointer-events-none absolute -top-15 left-1/2 flex -translate-x-1/2 flex-col items-center">
+        {/* 上部中央：ゆったり幅広の虹と左右の雲。雲のあいだのクリーム余白にタイトルを落ち着かせて配置 */}
+        <div className="pointer-events-none absolute -top-[70px] left-1/2 flex w-[340px] -translate-x-1/2 flex-col items-center sm:w-[400px]">
           <img
             src={`${BASE}img/ui/menu-rainbow-arch.webp`}
             alt=""
-            className="h-24 w-auto drop-shadow-[0_4px_10px_rgba(74,52,38,0.16)]"
+            className="h-auto w-full drop-shadow-[0_4px_8px_rgba(74,52,38,0.1)]"
           />
-          <h3 className="text-ink relative z-10 -mt-9 rounded-full bg-[#fffdf8]/95 px-6 py-0.5 text-xl font-black whitespace-nowrap shadow-xs sm:text-2xl">
+          <h3 className="text-ink relative z-10 -mt-[34px] text-xl font-black tracking-wide whitespace-nowrap sm:-mt-[42px] sm:text-2xl">
             <RubyText text={t("preview.title")} />
           </h3>
         </div>
 
-        <div className="pretty-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
+        <div className="pretty-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 pt-2 pb-4">
           {/* 公式ネクマックスの 案内吹き出し */}
           <div className="mx-auto flex items-center gap-3 rounded-full border-2 border-[#cce8fa] bg-[linear-gradient(90deg,#f0faff,#fffcf2)] px-4 py-2 shadow-2xs">
             <img
               src={`${BASE}img/nexmax/guide.webp`}
               alt=""
-              className="bob h-14 w-14 shrink-0 drop-shadow-[0_4px_8px_rgba(32,110,170,0.2)]"
+              className="bob h-13 w-13 shrink-0 drop-shadow-[0_4px_8px_rgba(32,110,170,0.2)]"
             />
             <p className="text-ink pr-2 text-base leading-relaxed font-extrabold sm:text-lg">
               <RubyText text={t("preview.lead")} />
@@ -86,7 +90,7 @@ export function WordPreview() {
           </div>
 
           {/* ぷっくり絵本風 ことばカード（3〜5枚） */}
-          <div className="flex flex-wrap justify-center gap-4 py-1">
+          <div className="flex flex-wrap justify-center gap-4 px-1 py-2">
             {words.map((w, idx) => {
               const st = cardStyles[idx % cardStyles.length]!;
               return (
@@ -103,7 +107,7 @@ export function WordPreview() {
                   >
                     <WordPicture word={w} size="md" />
                   </div>
-                  <span className="text-ink text-center text-2xl leading-[1.85] font-black">
+                  <span className="text-ink text-center text-2xl leading-[1.7] font-black">
                     <RubyText text={w.word} />
                   </span>
                 </button>
@@ -115,10 +119,10 @@ export function WordPreview() {
             <RubyText text={t("preview.tap")} />
           </p>
 
-          <div className="flex justify-center pt-1 pb-1">
+          <div className="flex justify-center pt-1 pb-2">
             <button
               type="button"
-              className="btn btn-primary min-w-52 rounded-full py-3 text-xl"
+              className="btn btn-primary min-w-52 rounded-full py-2.5 text-xl"
               onClick={() => playActions.closeWords()}
               data-testid="word-preview-go"
             >
