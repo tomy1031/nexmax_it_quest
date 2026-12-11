@@ -373,7 +373,8 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
       if (!wrongChoice.has(prompt)) {
         wrongChoice.add(prompt);
         choices += 1;
-        await page.waitForTimeout(2500);
+        // カメラが 止まって から 撮る（CI は 1秒に 数コマなので 長めに 待つ）
+        await page.waitForTimeout(5000);
         await page.screenshot({ path: `${SHOTS}/skillsheet-choice-${choices}.png` });
         // 1回目は わざと まちがえる
         await page.getByTestId(`choice-${right === 0 ? 1 : 0}`).click();
@@ -426,7 +427,8 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
       const w = p.waitingFor;
       if (!seen.has(`wait-${w}`)) {
         seen.add(`wait-${w}`);
-        await page.waitForTimeout(900);
+        // カメラが 回りおわって から 撮る
+        await page.waitForTimeout(5000);
         await page.screenshot({ path: `${SHOTS}/skillsheet-wait-${w.replace(":", "-")}.png` });
       }
       await quest(page, "emit", w);

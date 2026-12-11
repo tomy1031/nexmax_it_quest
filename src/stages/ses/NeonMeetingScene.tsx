@@ -506,7 +506,8 @@ export function NeonMeetingScene() {
       <Interactable
         id="chair-me"
         approach={[STAND_ME[0], STAND_ME[2]]}
-        marker={[CHAIR_ME[0], 1.25, CHAIR_ME[2]]}
+        // いすの 背（0.85m）の すぐ 上。高いと、矢印が 奥の 机や 向かいの いすを さして 見える
+        marker={[CHAIR_ME[0], 0.9, CHAIR_ME[2]]}
         disabled={!showChair}
       >
         <mesh position={[CHAIR_ME[0], 0.5, CHAIR_ME[2]]}>

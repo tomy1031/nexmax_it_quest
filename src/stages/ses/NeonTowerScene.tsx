@@ -174,7 +174,7 @@ export function NeonTowerScene() {
   const shots = useMemo<Record<string, Shot>>(
     () => ({
       // 看板（画面の 上の 方に 出す。まん中の 選ぶ 窓に かくれない）
-      "tower-sign": { pos: [0.6, 2.2, -1.5], look: [0, 3.15, SIGN.z], fov: 50 },
+      "tower-sign": { pos: [0, 2.2, 0], look: [0, 2.6, SIGN.z], fov: 50 },
       "look-up": cineShot(LOOK_UP),
       // 広場の 時計（plaza-clock で この アップの 形を 書きかえて 寄る。さいごは CLOCK_SHOT）
       clock: { pos: [...CLOCK_SHOT.pos], look: [...CLOCK_SHOT.look], fov: CLOCK_SHOT.fov },
