@@ -3,7 +3,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # 基本の ブランチは claude/friendly-darwin-6uwkf1（main は 無い）。マージの あとも 動く ように
+    branches: [main, claude/friendly-darwin-6uwkf1]
 
 # 同じ プルリクエストに 続けて push した ときは、古い 実行を 止めて 新しい 方だけ 走らせる
 concurrency:
