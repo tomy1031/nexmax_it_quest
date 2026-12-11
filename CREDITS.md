@@ -122,3 +122,4 @@
 - ネクマックス 3D モデル（public/models/nexmax/nexmax.glb）: https://github.com/tomy1031/lab/tree/97c6823/yokohama-roll/nexmax — ネクストメイクのキャラクター。持ち主（tomy さん）の lab リポジトリの「ハマころ！」のモデルを、持ち主の指示（2026-11-22）で使う。
 - アバターの部品（体・服・髪型・かざり）（public/models/avatar/avatar.glb）: tools/blender/build_avatar.py — このリポジトリで作った。ブレンダー（4.2）でスクリプトを動かして書き出す。ほかの作品のモデルは使っていない。
 - ライブラリの本の表紙（public/library/covers/_.webp）と本だな・開いた本・ゲームコーナー・読みものの飾り絵（public/img/ui/lib-_.webp）: nanobanana 3（Gemini の画像生成）で作った（docs/gemini/ライブラリの見た目の相談.md）。キャラクターの見た目は academy の基準の絵を参照している。
+- ステージ選択のエリア別背景（public/img/ui/bg-area-_.webp）・エリア5アイコン（area-kurashi.webp）・ステージ台座（stage-pad.webp）・9-slice ゲームボタンとカード枠（btn-_.webp・ui-panel-frame.webp）・メニューと状態アイコン（icon-*.webp）: nanobanana（Gemini の画像生成）で作った。

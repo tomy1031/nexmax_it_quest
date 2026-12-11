@@ -512,6 +512,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.screenshot({ path: `${SHOTS}/zz-certificate.png` });
           await page.getByTestId("cert-close").click();
           await page.waitForURL("**/stages");
+          await page.getByTestId("area-tab-onboarding").click();
           await expect(page.getByTestId("stage-card-1")).toContainText("クリア");
           await page.screenshot({ path: `${SHOTS}/zz-stages-cleared.png` });
           await expectWordsDone(page, words);

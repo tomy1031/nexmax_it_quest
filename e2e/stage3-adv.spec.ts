@@ -216,7 +216,7 @@ test("ミーティングの 上級: 入口から 修了証まで（チームは 
 
   // 入口: ステージ3の カードの 下の「上級に 挑戦する」（初級を 終えて いなくても 押せる）
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-work").click();
+  await page.getByTestId("area-tab-team").click();
   await page.getByTestId("stage-tab-3").click();
   const start = page.getByTestId("stage3-adv-start");
   await expect(start).toBeEnabled();
@@ -348,7 +348,7 @@ test("ミーティングの 上級: 入口から 修了証まで（チームは 
   ]);
 
   // ステージを 選ぶ 画面の「上級に 挑戦する」に ✓
-  await page.getByTestId("area-tab-work").click();
+  await page.getByTestId("area-tab-team").click();
   await page.getByTestId("stage-tab-3").click();
   await expect(page.getByTestId("stage3-adv-start")).toContainText("✓");
   expect(errors).toEqual([]);
