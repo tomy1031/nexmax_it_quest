@@ -611,6 +611,54 @@ input:focus-visible {
   }
 }
 
+/* 「？」の 料理を めくる（src/ui/hud/FoodMenu.tsx の FlipCard。docs/design/12_1日目の流れ.md §1-4） */
+.food-flip {
+  perspective: 900px;
+  cursor: pointer;
+}
+.food-flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.food-flip[data-flipped="true"] .food-flip-inner {
+  transform: rotateY(180deg);
+}
+.food-flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.food-flip-back {
+  transform: rotateY(180deg);
+}
+@keyframes food-wobble {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  76% {
+    transform: rotate(-4deg);
+  }
+  84% {
+    transform: rotate(4deg);
+  }
+  92% {
+    transform: rotate(-2deg);
+  }
+}
+.food-wobble {
+  animation: food-wobble 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .food-flip-inner {
+    transition: none;
+  }
+  .food-wobble {
+    animation: none !important;
+  }
+}
+
 /* 3段の ヒント（src/ui/hud/HintLadder.tsx。docs/design/12_1日目の流れ.md §3）。こはく色＝ヒント */
 @keyframes hint-wiggle {
   0%,
