@@ -22,6 +22,7 @@ type Play = {
   wordPreview: string[] | null;
   wordCheck: string[] | null;
   vars: Record<string, string>;
+  wordCard: string | null;
 };
 
 const play = (page: Page) =>
@@ -185,7 +186,10 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
           await expect(page.getByTestId("food-ordered")).toContainText("納豆");
           await expect(page.getByTestId("food-easy")).toHaveCount(0);
           await page.screenshot({ path: `${SHOTS}/lunch-serve-01-covered.png` });
-          await page.getByTestId("food-open").click();
+          // 「？」の カードを 押すと めくれる（12 §1-4）。めくり おわると 絵と 説明に 進む
+          await page.getByTestId("food-flip").click();
+          await page.screenshot({ path: `${SHOTS}/lunch-serve-01b-flip.png` });
+          await expect(page.getByTestId("food-serve")).toHaveAttribute("data-flipped", "true");
           await expect(page.getByTestId("food-easy")).toBeVisible();
           await expect(page.getByTestId("food-in-book")).toBeVisible();
           await page.waitForTimeout(400);
@@ -255,6 +259,15 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
         seen.add(`wait-${w}`);
         await page.waitForTimeout(600);
         await page.screenshot({ path: `${SHOTS}/lunch-wait-${w.replace(":", "-")}.png` });
+        if (w === "click:waiter") {
+          // 入口の 近くの 黒板（本日の おすすめ・春だけ）。桜もちの 字を 押すと ことばの カード（12 §1-4）
+          await quest(page, "emit", "click:word-sakuramochi");
+          await expect.poll(async () => (await play(page)).wordCard).toBe("sakuramochi");
+          await page.waitForTimeout(400);
+          await page.screenshot({ path: `${SHOTS}/lunch-board-word.png` });
+          await page.keyboard.press("Escape");
+          await expect.poll(async () => (await play(page)).wordCard).toBeNull();
+        }
       }
       await quest(page, "emit", w);
       await page.waitForTimeout(200);
