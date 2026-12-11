@@ -36,6 +36,9 @@ import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
 import { MailParts } from "@/stages/stage2/mail-parts";
 import { MAIL_SHOTS } from "@/stages/stage2/mail-shots";
 import { NippoEvening } from "@/stages/stage2/nippo-parts";
+import { drawSecurityLaptop, SecurityParts } from "@/stages/stage2/security-parts";
+import { SECURITY_SHOTS } from "@/stages/stage2/security-shots";
+import { useSecurity } from "@/lib/security";
 import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
 import { ShitsumonParts } from "@/stages/stage2/shitsumon-parts";
 import { SHITSUMON_SHOTS } from "@/stages/stage2/shitsumon-shots";
@@ -229,6 +232,8 @@ export function OfficeFloorScene() {
       ...IRAI_SHOTS,
       // 日程の メール（かべの 画面の 来週の 予定）
       ...MAIL_SHOTS,
+      // セキュリティの 研修（机の 札・紙・引き出し・山田さんの 席・スマホ・USB・ポスター）
+      ...SECURITY_SHOTS,
       // 地震の そなえ（机の 上の スマホ・机の 下・ゆれの あとの 部屋）
       ...BOSAI_SHOTS,
       // はじめての 給料明細（机の 上の スマホ・給与明細の 紙）
@@ -264,6 +269,9 @@ export function OfficeFloorScene() {
   // チャットで 質問: ヘンディさんは 自分の 仕事で いそがしい（解決の 場面までは パソコンを 打って いる）
   const shitsumonStage = stageId === "shitsumon" || stageId === "shitsumon-adv";
   const hendyTyping = shitsumonStage && sectionId !== "s03-kaiketsu";
+  // セキュリティの 研修: 自分の パソコンの 画面の ロック（台本の fx で 変わる）
+  const secLocked = useSecurity((s) => s.locked);
+  const security = stageId === "security";
 
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
 
@@ -594,11 +602,14 @@ export function OfficeFloorScene() {
         {/* 勤怠と 退勤では、勤怠の 画面と ロックの 画面を kintai-parts.tsx が 出す */}
         {!kintai && (
           <LaptopScreen
-            key={stageId}
+            key={security ? `${stageId}-${String(secLocked)}-${sectionId}` : stageId}
             position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
+            fontText={security ? `${t("sec.3d.locked")}${t("sec.lock.file")}` : undefined}
             ppm={900}
             draw={(ctx, w, h) => {
-              if (stageId === "review") {
+              if (security) {
+                drawSecurityLaptop(ctx, w, h, secLocked, sectionId);
+              } else if (stageId === "review") {
                 // 自分の プルリクエスト（Changes requested の 赤い 帯と、コードの 行）
                 ctx.fillStyle = "#ffffff";
                 ctx.fillRect(0, 0, w, h);
@@ -738,6 +749,7 @@ export function OfficeFloorScene() {
       {denwaStage && <DenwaParts adv={stageId === "denwa-adv"} />}
       {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
       {stageId === "mail" && <MailParts />}
+      {security && <SecurityParts />}
       {bosai && <BosaiParts />}
       {stageId === "kyuryo" && <KyuryoParts />}
       {stageId === "irai" && <IraiParts />}

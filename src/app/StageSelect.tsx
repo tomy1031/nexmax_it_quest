@@ -39,6 +39,7 @@ import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
+import security from "@content/stages/security.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
@@ -100,6 +101,7 @@ export function StageSelect() {
   const states = stageStates(savedStages, unlockParam);
   const isOpen = (tab: StageTab) => states.find((s) => s.node.tab === tab)?.open ?? false;
   const stage2Open = isOpen(2);
+  const securityOpen = isOpen("security");
   const iraiOpen = isOpen("irai");
   const kintaiOpen = isOpen("kintai");
   const stage3Open = isOpen(3);
@@ -932,6 +934,24 @@ export function StageSelect() {
                   }
                 />
               )}
+              {/* 情報セキュリティの 研修（1日目の 午後。docs/design/12_1日目の流れ.md §5-2） */}
+              {tab === "security" && (
+                <StageTicketCard
+                  stageNo="security"
+                  badgeKey="select.security"
+                  stageId="security"
+                  stage={security}
+                  stops={SECURITY_STOPS}
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#d6e2f0_0%,#eef3f9_55%,#fff3e3_100%)]"
+                  badgeBg="bg-[#2b4a6f]"
+                  unlocked={securityOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/security?from=${section}` : "/stage/security")
+                  }
+                />
+              )}
               {/* 電話 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §11-7） */}
               {tab === "denwa" && (
                 <button
@@ -1362,6 +1382,13 @@ const DENWA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "phone", key: "denwa.stop1" },
   { img: "memo", key: "denwa.stop2" },
   { img: "bow", key: "denwa.stop3" },
+];
+
+const SECURITY_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "laptop", key: "security.stop1" },
+  { img: "mail", key: "security.stop2" },
+  { img: "smartphone", key: "security.stop3" },
+  { img: "chat", key: "security.stop4" },
 ];
 
 const MAIL_STOPS: readonly { img: string; key: UiKey }[] = [

@@ -26,11 +26,12 @@ describe("ステージの 並び（docs/design/12_1日目の流れ.md §2）", (
     expect(areaIdx).toEqual([...areaIdx].sort((a, b) => a - b));
   });
 
-  it("1日目は ステージ1 → ランチ → ステージ2 → 依頼 → 勤怠 → コンビニ の 順（最後は コンビニ。tomy さん 2026-12-11）", () => {
-    expect(STAGE_ORDER.slice(0, 6).map((s) => s.tab)).toEqual([
+  it("1日目は ステージ1 → ランチ → ステージ2 → セキュリティ → 依頼 → 勤怠 → コンビニ の 順（最後は コンビニ。tomy さん 2026-12-11）", () => {
+    expect(STAGE_ORDER.slice(0, 7).map((s) => s.tab)).toEqual([
       1,
       "life",
       2,
+      "security",
       "irai",
       "kintai",
       "konbini",
@@ -70,13 +71,23 @@ describe("開く 条件", () => {
     expect([...open].filter(([, o]) => o).map(([t]) => t)).toEqual([1]);
   });
 
-  it("1つ前を クリアすると 開く（ランチ → ステージ2 → 依頼 → 勤怠 → コンビニ → サンプルの 店・スーパー）", () => {
+  it("1つ前を クリアすると 開く（ランチ → ステージ2 → セキュリティ → 依頼 → 勤怠 → コンビニ → サンプルの 店・スーパー）", () => {
     expect(openOf({ stage1: done }).get("life")).toBe(true);
     expect(openOf({ stage1: done }).get(2)).toBe(false);
     expect(openOf({ stage1: done, lunch: done }).get(2)).toBe(true);
-    expect(openOf({ stage1: done, lunch: done, stage2: done }).get("irai")).toBe(true);
+    expect(openOf({ stage1: done, lunch: done, stage2: done }).get("security")).toBe(true);
+    expect(openOf({ stage1: done, lunch: done, stage2: done }).get("irai")).toBe(false);
+    expect(openOf({ stage1: done, lunch: done, stage2: done, security: done }).get("irai")).toBe(
+      true,
+    );
     expect(openOf({ stage1: done, lunch: done, stage2: done }).get("konbini")).toBe(false);
-    const afterIrai = openOf({ stage1: done, lunch: done, stage2: done, irai: done });
+    const afterIrai = openOf({
+      stage1: done,
+      lunch: done,
+      stage2: done,
+      security: done,
+      irai: done,
+    });
     expect(afterIrai.get("kintai")).toBe(true);
     expect(afterIrai.get("konbini")).toBe(false);
     expect(openOf({ stage2: done, irai: done, kintai: done }).get("konbini")).toBe(true);
@@ -84,6 +95,7 @@ describe("開く 条件", () => {
       stage1: done,
       lunch: done,
       stage2: done,
+      security: done,
       irai: done,
       kintai: done,
       konbini: done,
@@ -162,6 +174,7 @@ describe("はじめに 開く エリアと ステージ", () => {
         stage1: done,
         lunch: done,
         stage2: done,
+        security: done,
         irai: done,
         kintai: done,
         konbini: { section: "x" },
@@ -171,7 +184,15 @@ describe("はじめに 開く エリアと ステージ", () => {
   });
   it("その エリアを 全部 クリアして いれば、次に 遊ぶ ステージの エリア", () => {
     expect(
-      first({ stage1: done, lunch: done, stage2: done, irai: done, kintai: done, konbini: done }),
+      first({
+        stage1: done,
+        lunch: done,
+        stage2: done,
+        security: done,
+        irai: done,
+        kintai: done,
+        konbini: done,
+      }),
     ).toEqual(["week1", "life2"]);
   });
 });

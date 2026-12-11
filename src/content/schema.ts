@@ -162,6 +162,8 @@ export const panelId = z.enum([
   "sign",
   /** 給料明細（mode: read = 読む 確認・keisan = 手取りを 計算・machigai = 山田さんの まちがい・kakei = 予算。docs/design/08_ランチと飲み会.md §5-8）。 */
   "meisai",
+  /** 情報セキュリティの 研修（mode: lock・inbox・report・password・code・yamada・promise。content/security.json。docs/design/09 §14）。 */
+  "security",
   /** 先輩の 依頼を 聞き取る（mode: kiku = 声で 聞く・hatena = 足りない 所に「？」・memo = 依頼メモを うめる・tanaka = 田中さんの 話・ai = AI に たのむ。content/irai.json。docs/design/12_1日目の流れ.md §5-3）。 */
   "irai",
   /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4）。 */
@@ -1278,6 +1280,88 @@ export const shitsumonFile = z.object({
   $comment: z.string().optional(),
   tasks: z.array(shitsumonTask).min(1),
 });
+
+// ── 情報セキュリティの 研修（content/security.json。docs/design/09_チケットと朝礼.md §14） ──
+
+/** 怪しい メールの 見分ける 所（差出人・あわてさせる 言葉・リンクの 行き先・添付）。 */
+export const SECURITY_CHECK_KINDS = ["from", "urgent", "link", "attach"] as const;
+export type SecurityCheckKind = (typeof SECURITY_CHECK_KINDS)[number];
+const securityCheckKind = z.enum(SECURITY_CHECK_KINDS);
+/** メールの 押せる 所（from・subject・body-0〜・link・attach）。 */
+const securityPart = z.string().regex(/^(from|subject|link|attach|body-\d+)$/);
+const securityMail = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    /** 作り物の 怪しい メールか。 */
+    fake: z.boolean(),
+    fromName: learnerText,
+    /** 作り物の アドレス（.example だけ。実在の 会社の アドレスを 使わない）。 */
+    address: z.string().regex(/^[a-z0-9._-]+@[a-z0-9.-]+\.example$/),
+    time: z.string().regex(/^\d{2}:\d{2}$/),
+    subject: learnerText,
+    body: z.array(learnerText).min(1),
+    /** 見える 字（text）と 本当の 行き先（href）。本当には 開かない。 */
+    link: z
+      .object({
+        text: z.string().regex(/^https?:\/\/[\x21-\x7e]+$/),
+        href: z.string().regex(/^https?:\/\/[\x21-\x7e]+$/),
+      })
+      .optional(),
+    attach: z.object({ name: z.string().regex(/^[\x20-\x7e]+$/), size: z.string() }).optional(),
+    /** 怪しい 所（怪しい メールだけ）。同じ kind の 所は どれか 1つ 押せば よい。 */
+    spots: z.array(z.object({ part: securityPart, kind: securityCheckKind, note: learnerText })),
+    /** 怪しい メールを「だいじょうぶ」に した ときの 直す こと。 */
+    safeWrong: learnerText.optional(),
+    /** 本物の メールを「怪しい」に した ときの 直す こと。 */
+    realNote: learnerText.optional(),
+  })
+  .refine(
+    (m) => (m.fake ? m.spots.length > 0 && !!m.safeWrong : m.spots.length === 0 && !!m.realNote),
+    {
+      message: "怪しい メールは spots と safeWrong、本物は realNote が 要る",
+    },
+  );
+export type SecurityMail = z.infer<typeof securityMail>;
+export const securityFile = z.object({
+  $comment: z.string().optional(),
+  inbox: z.object({
+    owner: z.string(),
+    checks: z.array(z.object({ id: securityCheckKind, title: learnerText, text: learnerText })),
+    mails: z.array(securityMail).min(2),
+    /** 怪しい 所を さがす ときの 3段の ヒント（docs/design/12_1日目の流れ.md §5-2）。 */
+    ladder: hintLadder,
+  }),
+  /** 怪しい メールを 先輩に チャットで 報告する（欄ごとに 自分で 書く。判定は shitsumon と 同じ 決まり）。 */
+  report: z.object({
+    time: z.string().regex(/^\d{2}:\d{2}$/),
+    /** AI に 渡す 場面の 説明（英語。学生は 読まない）。 */
+    context: z.string().min(1),
+    fields: z.array(shitsumonField).min(1),
+    reply: z.array(learnerText).min(1),
+  }),
+  password: z.object({
+    service: learnerText,
+    user: z.string(),
+    /** 総務省「国民のための サイバーセキュリティサイト」の「最低でも 10文字 以上」（docs/research/情報セキュリティ.md）。 */
+    min: z.number().int().min(8),
+    /** 入れては いけない 言葉（名前・会社・続いた 字。小文字で 見る）。 */
+    bad: z.array(z.string().regex(/^[a-z0-9]+$/)).min(1),
+  }),
+  /** 架空の 山田さんが すぐ 報告した 話（チャットの 記録と 時間の 流れ）。 */
+  yamada: z.object({
+    log: z.array(
+      z.object({
+        time: z.string().regex(/^\d{2}:\d{2}$/),
+        who: z.enum(["yamada", "hendy"]),
+        text: learnerText,
+      }),
+    ),
+    steps: z.array(z.object({ time: z.string(), text: learnerText })).min(2),
+  }),
+  /** 研修の おわりに 書く 約束（1文）。 */
+  promise: z.object({ context: z.string().min(1), field: shitsumonField }),
+});
+export type SecurityData = z.infer<typeof securityFile>;
 
 // ── 本番の エラー（content/incidents.json。docs/design/09_チケットと朝礼.md §8） ──
 

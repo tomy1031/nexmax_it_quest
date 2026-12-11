@@ -8,6 +8,7 @@ import nippoJson from "@content/stages/nippo.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import mailJson from "@content/stages/mail.json";
+import securityJson from "@content/stages/security.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
@@ -406,6 +407,7 @@ const STAGE_DAY: Record<string, string | undefined> = {
   review: (reviewJson as { day?: string }).day,
   denwa: (denwaJson as { day?: string }).day,
   mail: (mailJson as { day?: string }).day,
+  security: (securityJson as { day?: string }).day,
   shitsumon: (shitsumonJson as { day?: string }).day,
 };
 const MONTHS = [
