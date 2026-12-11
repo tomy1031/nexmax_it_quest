@@ -87,7 +87,8 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
   await expect(stage(page)).toHaveAttribute("data-playing", "0");
   await expect(stage(page)).toHaveAttribute("data-beat", "1");
   await expect(stage(page)).toHaveAttribute("data-frame", "1");
-  expect(await page.getByTestId("manga-line-text").innerText()).not.toBe(first);
+  // 行の 字は 印（data-beat）より 少し 後に 変わる ことが あるので、変わるまで 待つ
+  await expect(page.getByTestId("manga-line-text")).not.toHaveText(first);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/library-manga-05-auto-frame1.png` });
 

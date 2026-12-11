@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
@@ -492,9 +492,9 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
             if (await micReady(mic)) {
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(300);
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(900);
               const shot = `talk-${p.panel.mode}-${i}`;
               if (!seen.has(shot) && i < 6) {

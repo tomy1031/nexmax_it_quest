@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Talk } from "@/content/schema";
+import { logAnswer } from "@/lib/answers";
 import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
 import { repeatOk } from "@/lib/voice-check";
@@ -20,7 +21,15 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
   const [result, setResult] = useState<"ok" | "retry" | null>(null);
 
   const check = () => {
-    setResult(repeatOk(text, w.check, w.need) ? "ok" : "retry");
+    const ok = repeatOk(text, w.check, w.need);
+    logAnswer({
+      kind: "write",
+      itemId: `talkwrite:${talk.id}:text`,
+      label: fill(w.ask, vars),
+      answer: text,
+      result: ok ? "ok" : "ng",
+    });
+    setResult(ok ? "ok" : "retry");
   };
 
   return (

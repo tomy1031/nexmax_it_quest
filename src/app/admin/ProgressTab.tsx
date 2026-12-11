@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { Picker } from "@/app/admin/parts";
 import { ADMIN_STAGES, sectionTitle } from "@/app/admin/stages";
-import { fetchClassProgress } from "@/lib/progress";
+import type { ProgressLoad } from "@/app/admin/use-class-data";
 import {
   buildClassTable,
   hardWords,
@@ -8,58 +9,20 @@ import {
   type Cell,
   type ClassRow,
 } from "@/lib/progress-rules";
-import { COHORTS, UNIVERSITIES } from "@/lib/school";
 import { t } from "@/lib/t";
 import { wordById } from "@/lib/words";
 import { RubyText } from "@/ui/RubyText";
 
-/** 読み直す 間かく（画面を 出して いる 間だけ）。 */
-const RELOAD_MS = 30_000;
-
-type Load =
-  { key: string; state: "error" } | { key: string; state: "ok"; rows: ClassRow[]; at: Date };
-
 const NO_ROWS: ClassRow[] = [];
 
 /**
- * クラスの 進み具合（docs/design/05_先生の画面.md §3）。
- * 学校・期生・ステージを 選ぶと、学生 × 場面の 表・止まって いる 人・つまずいた 言葉が 出る。
+ * 進み具合の タブ（docs/design/05_先生の画面.md §3・§8）。
+ * 学校・期生は 上の 帯で 選ぶ。読むのは 管理者の 画面（30秒ごと）。ここでは ステージを 選ぶと、
+ * 学生 × 場面の 表・止まって いる 人・つまずいた 言葉が 出る。
  */
-export function ClassProgress() {
-  const [university, setUniversity] = useState<string>(UNIVERSITIES[0]);
-  const [cohort, setCohort] = useState<number>(COHORTS[0]);
+export function ProgressTab({ load, now }: { load: ProgressLoad | null; now: number }) {
   const [stageNo, setStageNo] = useState(1);
-  const [loaded, setLoaded] = useState<Load | null>(null);
-  const key = `${university}:${cohort}`;
-  // 学校・期生を かえた 直後は、前の クラスの 表を 出さない（読み終わるまで 何も 出さない）
-  const load = loaded?.key === key ? loaded : null;
-  const [now, setNow] = useState(() => Date.now());
   const stage = ADMIN_STAGES.find((s) => s.no === stageNo) ?? ADMIN_STAGES[0]!;
-
-  const reload = useCallback(
-    () =>
-      fetchClassProgress(university, cohort).then((res) => {
-        const k = `${university}:${cohort}`;
-        setNow(Date.now());
-        setLoaded(
-          res.ok
-            ? { key: k, state: "ok", rows: res.rows, at: new Date() }
-            : { key: k, state: "error" },
-        );
-      }),
-    [university, cohort],
-  );
-
-  useEffect(() => {
-    const first = window.setTimeout(() => void reload(), 0);
-    const id = window.setInterval(() => {
-      if (document.visibilityState === "visible") void reload();
-    }, RELOAD_MS);
-    return () => {
-      window.clearTimeout(first);
-      window.clearInterval(id);
-    };
-  }, [reload]);
 
   const rows = load?.state === "ok" ? load.rows : NO_ROWS;
   const ids = useMemo(() => stage.sections.map((s) => s.id), [stage]);
@@ -81,23 +44,6 @@ export function ClassProgress() {
 
       <div className="flex flex-wrap items-end gap-3">
         <Picker
-          label={t("settings.school")}
-          value={university}
-          onChange={setUniversity}
-          options={UNIVERSITIES.map((u) => ({ value: u, label: u }))}
-          testid="admin-class-school"
-        />
-        <Picker
-          label={t("settings.cohort")}
-          value={String(cohort)}
-          onChange={(v) => setCohort(Number(v))}
-          options={COHORTS.map((c) => ({
-            value: String(c),
-            label: t("settings.cohortN", { n: c }),
-          }))}
-          testid="admin-class-cohort"
-        />
-        <Picker
           label={t("admin.classStage")}
           value={String(stageNo)}
           onChange={(v) => setStageNo(Number(v))}
@@ -107,24 +53,13 @@ export function ClassProgress() {
           }))}
           testid="admin-class-stage"
         />
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => void reload()}
-          data-testid="admin-class-reload"
-        >
-          <RubyText text={t("admin.classReload")} />
-        </button>
-        {load?.state === "ok" && (
-          <span className="text-cocoa text-sm font-bold" data-testid="admin-class-updated">
-            <RubyText
-              text={t("admin.classUpdated", {
-                time: load.at.toLocaleTimeString("ja-JP", { hour12: false }),
-              })}
-            />
-          </span>
-        )}
       </div>
+
+      {!load && (
+        <p className="text-cocoa font-bold" role="status">
+          <RubyText text={t("admin.loading")} />
+        </p>
+      )}
 
       {load?.state === "error" && (
         <p className="font-extrabold text-[#c43a4b]" data-testid="admin-class-error">
@@ -263,39 +198,5 @@ function CellView({ cell }: { cell: Cell }) {
         </div>
       )}
     </td>
-  );
-}
-
-function Picker({
-  label,
-  value,
-  onChange,
-  options,
-  testid,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: { value: string; label: string }[];
-  testid: string;
-}) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="text-sm font-bold">
-        <RubyText text={label} />
-      </span>
-      <select
-        className="input py-2"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        data-testid={testid}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }

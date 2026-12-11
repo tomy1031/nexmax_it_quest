@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FOOD_TOTAL, micReady } from "./helpers";
+import { FOOD_TOTAL, micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -149,9 +149,9 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
                 await page.screenshot({ path: `${SHOTS}/lunch-talk-order.png` });
               }
               firstMic = false;
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(300);
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(900);
               await checkRetry();
             }

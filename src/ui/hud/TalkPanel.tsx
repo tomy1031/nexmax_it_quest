@@ -5,6 +5,7 @@ import type { Talk, TalkStep } from "@/content/schema";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { liveAvailable, openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { useAppSettings } from "@/lib/app-settings";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
@@ -240,17 +241,28 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const judge = useCallback(() => {
     if (!talk || phaseRef.current !== "judging") return;
     const said = heardRef.current;
+    /** 先生の 画面へ: 1回 言うごとに 1行（見本・質問の 文 = label、聞きとった 文字 = answer）。 */
+    const record = (key: string, label: string, ok: boolean) =>
+      logAnswer({
+        kind: "speak",
+        itemId: `talk:${talk.id}:${key}`,
+        label,
+        answer: said,
+        result: ok ? "ok" : "ng",
+      });
     if (deepRef.current && talk.deep) {
       const d = talk.deep;
       const round = deepRoundRef.current;
       // はじめの 答え: 大事な ことばが 入って いるか（朝礼なら「昨日」「今日」）
       if (round === 0 && d.check) {
         if (!repeatOk(said, fillFoodCheck(d.check, varsRef.current), d.need ?? d.check.length)) {
+          record(`deep${round}`, deepAsk.current, false);
           setResult("retry");
           setPhaseBoth("listen");
           return;
         }
       } else if (!looksJapanese(said)) {
+        record(`deep${round}`, deepAsk.current, false);
         setResult("unclear");
         partnerSays(
           deepAsk.current,
@@ -258,6 +270,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         );
         return;
       }
+      record(`deep${round}`, deepAsk.current, true);
       setResult("ok");
       playSfx("ok");
       deepAnswers.current.push(said);
@@ -272,6 +285,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       const ok = own
         ? writtenOk(said, writtenGroups(own, FURIGANA), groups)
         : repeatOk(said, groups, Math.min(step.need, groups.length));
+      record(`${stepRef.current}`, fill(own ?? step.say, varsRef.current), Boolean(ok));
       if (ok) {
         setResult("ok");
         playSfx("ok");
@@ -284,7 +298,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     }
     // 言葉が 入っているかを 見る 質問（ヘンディさんの お話の あとの「大切な ことは 何でしたか」）
     if (step.check) {
-      if (repeatOk(said, fillFoodCheck(step.check, varsRef.current), step.need ?? 1)) {
+      const checked = repeatOk(said, fillFoodCheck(step.check, varsRef.current), step.need ?? 1);
+      record(`${stepRef.current}`, fill(step.ask, varsRef.current), checked);
+      if (checked) {
         setResult("ok");
         playSfx("ok");
         goStep(stepRef.current + 1);
@@ -294,7 +310,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       }
       return;
     }
-    if (looksJapanese(said)) {
+    const japanese = looksJapanese(said);
+    record(`${stepRef.current}`, fill(step.ask, varsRef.current), japanese);
+    if (japanese) {
       setResult("ok");
       goStep(stepRef.current + 1);
     } else {

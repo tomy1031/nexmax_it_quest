@@ -45,6 +45,15 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # --fully-parallel: ファイルでは なく テスト 1本ずつで 4台に 分ける（重い ステージが 1台に 集まらない ように）
       - run: npm run e2e -- --fully-parallel --shard=${{ matrix.shard }}/4
+      # 落ちた テストの その ときの 画面の ようす（ARIA の 写し）を ログに 出す。成果物を 開かなくても 原因が 読める
+      - name: 落ちた テストの 画面の ようす
+        if: failure()
+        run: |
+          find test-results -name error-context.md -print0 | while IFS= read -r -d '' f; do
+            echo "::group::$f"
+            cat "$f"
+            echo "::endgroup::"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

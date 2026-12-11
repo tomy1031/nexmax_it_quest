@@ -538,6 +538,11 @@ function LoginSection() {
           <RubyText text={t("settings.login")} />
         </button>
       )}
+      {isSupabaseConfigured && (
+        <p className="text-cocoa text-sm font-bold" data-testid="settings-send-notice">
+          <RubyText text={t("settings.sendNotice")} />
+        </p>
+      )}
     </Section>
   );
 }

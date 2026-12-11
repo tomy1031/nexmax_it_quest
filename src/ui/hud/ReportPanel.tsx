@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -93,8 +94,17 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
   const [error, setError] = useState(false);
 
   const send = () => {
+    const log = (ok: boolean) =>
+      logAnswer({
+        kind: "write",
+        itemId: `report:${mode ?? "arrive"}:text`,
+        label: t(tx.help),
+        answer: text,
+        result: ok ? "ok" : "ng",
+      });
     if (delay) {
       const r = delayReportCheck(text);
+      log(r === "ok");
       if (r !== "ok") {
         setDelayError(r);
         playSfx("ng");
@@ -104,7 +114,9 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
       playSfx("ok");
       return;
     }
-    if (!(tx.ok ?? reportOk)(text)) {
+    const pass = (tx.ok ?? reportOk)(text);
+    log(pass);
+    if (!pass) {
       setError(true);
       playSfx("ng");
       return;

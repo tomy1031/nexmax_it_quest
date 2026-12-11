@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FOOD_TOTAL, micReady } from "./helpers";
+import { FOOD_TOTAL, micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -186,9 +186,9 @@ async function runLunchAdv(page: Page, route: Route) {
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
             if (await micReady(mic)) {
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(300);
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(900);
             }
           }

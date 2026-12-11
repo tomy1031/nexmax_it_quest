@@ -63,26 +63,29 @@ function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
       <p className="text-cocoa font-bold">
         <RubyText text={t("admin.lockHelp")} />
       </p>
-      {ADMIN_STAGES.map((st) => (
-        <label key={st.id} className="flex flex-col gap-1">
-          <span className="font-bold">
-            <RubyText text={st.label ? `${st.label}  ${st.title}` : st.title} />
-          </span>
-          <select
-            className="input py-2"
-            value={value[st.id] ?? ""}
-            onChange={(e) => pick(st.id, e.target.value)}
-            data-testid={`admin-lock-${st.id}`}
-          >
-            <option value="">{t("admin.lockNone")}</option>
-            {st.sections.map((s, i) => (
-              <option key={s.id} value={s.id}>
-                {`${i + 1}. ${s.title}`}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
+      {/* ステージが 多いので 2列に 並べる（場面の 名前の 高さが ちがっても 選ぶ 所は 下で そろう） */}
+      <div className="grid gap-x-5 gap-y-3 md:grid-cols-2">
+        {ADMIN_STAGES.map((st) => (
+          <label key={st.id} className="flex min-w-0 flex-col justify-end gap-1">
+            <span className="font-bold">
+              <RubyText text={st.label ? `${st.label}  ${st.title}` : st.title} />
+            </span>
+            <select
+              className="input py-2"
+              value={value[st.id] ?? ""}
+              onChange={(e) => pick(st.id, e.target.value)}
+              data-testid={`admin-lock-${st.id}`}
+            >
+              <option value="">{t("admin.lockNone")}</option>
+              {st.sections.map((s, i) => (
+                <option key={s.id} value={s.id}>
+                  {`${i + 1}. ${s.title}`}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"

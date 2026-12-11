@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { allPassed, type FieldResult } from "@/lib/paper-form";
 import { t, type UiKey } from "@/lib/t";
@@ -30,6 +31,28 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
   const check = () => {
     const r = checkRedeliver({ number, date, slot });
     setResult(r);
+    // 先生の 画面へ: 番号は 書く 答え、日と 時間帯は 選ぶ 答え
+    logAnswer({
+      kind: "write",
+      itemId: "redeliver:form:number",
+      label: t("rd.number"),
+      answer: number,
+      result: r.number.ok ? "ok" : "ng",
+    });
+    logAnswer({
+      kind: "choice",
+      itemId: "redeliver:form:date",
+      label: t("rd.date"),
+      answer: date === null ? "" : t(REDELIVER_DATES[date] as UiKey),
+      result: r.date.ok ? "ok" : "ng",
+    });
+    logAnswer({
+      kind: "choice",
+      itemId: "redeliver:form:slot",
+      label: t("rd.slot"),
+      answer: slot === null ? "" : t(`rd.slot.${slot}` as UiKey),
+      result: r.slot.ok ? "ok" : "ng",
+    });
     if (allPassed(r)) {
       playSfx("ok");
       setStep("confirm");
