@@ -763,6 +763,31 @@ input:focus-visible {
       0 0 12px 6px rgb(245 191 59 / 0.45);
   }
 }
+/* セキュリティの 受信箱: 怪しい 所を 見つけた ときの 虫めがねの ぴかっ（1回だけ） */
+@keyframes sec-pika {
+  0% {
+    transform: scale(0.3) rotate(-20deg);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.25) rotate(8deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 10px #fff3a0);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 0;
+  }
+}
+.sec-pika {
+  animation: sec-pika 0.9s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sec-pika {
+    animation: none;
+    opacity: 0;
+  }
+}
 
 /* バグ探しの なぞの カードの「解決！」スタンプ（src/ui/hud/BugDeskPanel.tsx。解いた ときに 1回だけ ぽんと 押す） */
 @keyframes bug-stamp {

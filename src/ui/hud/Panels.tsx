@@ -35,6 +35,7 @@ import { AnpiPanel } from "@/ui/hud/AnpiPanel";
 import { RedeliverPanel } from "@/ui/hud/RedeliverPanel";
 import { SignPanel } from "@/ui/hud/SignPanel";
 import { KyuryoPanel } from "@/ui/hud/KyuryoPanel";
+import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
 import { KintaiPanel } from "@/ui/hud/KintaiPanel";
 
@@ -110,6 +111,9 @@ export function Panels() {
       {panel.id === "sign" && <SignPanel onDone={close} />}
       {panel.id === "meisai" && (
         <KyuryoPanel key={panel.mode} mode={panel.mode ?? "read"} onDone={close} />
+      )}
+      {panel.id === "security" && (
+        <SecurityPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}
       {panel.id === "irai" && <IraiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />}
       {panel.id === "kintai" && (

@@ -452,6 +452,15 @@
       "pose": "guide"
     },
     {
+      "id": "sec-cafe",
+      "title": "なぜ カフェでは 画面に 気を つけますか？",
+      "text": "うしろの 人に、画面を 見られる からです。",
+      "more": "お客さまの 名前や データが 見えて しまいます。かべを 背に して すわり、席を 立つ ときは ロックします。",
+      "en": "In a cafe or on a train, people behind you can read your screen (shoulder surfing). Customer names and data can leak this way. Sit with your back to a wall, keep the screen small or use a privacy filter, and lock it whenever you leave the seat.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "jikantai",
       "title": "なぜ 時間を 細かく えらべますか？",
       "text": "1回で 届けて、再配達を へらす ためです。",
@@ -484,6 +493,15 @@
       "text": "住民税は、去年の 日本での 給料で 決まります。",
       "more": "だから、来年の 6月ごろから 引かれます。",
       "en": "Resident tax is based on your income in Japan in the previous year (January to December) and on where you lived on January 1. For people paid by a company, it is usually taken from pay from June to the next May. So in your first year in Japan, it is often 0 yen.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "sec-wifi",
+      "title": "なぜ 外の Wi-Fi に 気を つけますか？",
+      "text": "通信を 見られる ことが ある からです。",
+      "more": "だれでも 使える Wi-Fi は、守りが 弱い ことが あります。会社の 決まりの つなぎ方で、仕事を します。",
+      "en": "Free public Wi-Fi may have weak or no protection, and the Japanese government warns that your communication can be read if you do not take precautions. For work, use only the connection method your company allows.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },

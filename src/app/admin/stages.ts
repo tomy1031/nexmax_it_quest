@@ -26,6 +26,7 @@ import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
 import iraiJson from "@content/stages/irai.json";
 import mailJson from "@content/stages/mail.json";
+import securityJson from "@content/stages/security.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import { STAGE_ORDER } from "@/app/stage-order";
@@ -47,6 +48,7 @@ const FILES: Record<string, unknown> = {
   stage1: stage1Json,
   stage2: stage2Json,
   stage3: stage3Json,
+  security: securityJson,
   irai: iraiJson,
   kintai: kintaiJson,
   lunch: lunchJson,
