@@ -454,3 +454,5 @@ academy の `docs/constraints.md` を見る。
   → GitHub Actions「セリフの音声づくり」（`.github/workflows/voice.yml`）と、Antigravity 用のスキル（`.agents/skills/making-quest-voices/`）を足した。元にした Actions は nexmax-academy の `meeting-audio.yml`。
   → Antigravity のエージェントは音声を直接聞けない（公式の説明で、入力は文字と絵だけ）。だから、音を聞いて判定するのは音声を入力できる Gemini のモデル（Actions の中）、動かす・結果を読む・読みを直すのは Antigravity、と分けた（`docs/design/14_音声づくり.md`）。
   → 作り置きの音声があるセリフは、Gemini のキーが無い学生にも同じ声で聞こえる。無いセリフは今までどおり。
+- 「お医者さん・管理人さん・配達の人の声を決めてください。」
+  → 声の会話ですでに使っている声にそろえた。お医者さんと管理人さんは `Charon`（落ち着いた声）、配達の人は `Puck`（明るい声）。今までセリフだけネクマックスの声（`Zephyr`）で鳴っていた。
