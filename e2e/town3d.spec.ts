@@ -105,9 +105,9 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "normal");
 
-  // 全 25 ステージが 6 エリアに 整理されている（docs/design/12_1日目の流れ.md §2）
+  // 全 26 ステージが 6 エリアに 整理されている（docs/design/12_1日目の流れ.md §2）
   const all = await allSpots(page);
-  expect(all).toHaveLength(25);
+  expect(all).toHaveLength(26);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   expect(all.find((s) => s.id === "life")!.words!.found).toBe(2);
@@ -130,7 +130,7 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   }
 
   // 進み具合バーが 表示される
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 25");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 26");
 
   await page.waitForTimeout(1200);
   await page.screenshot({ path: "e2e-screens/town3d-area1.png" });
@@ -151,9 +151,11 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   await page.waitForTimeout(600);
   await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
 
-  // エリア2（1日目の 午後。今は 依頼と コンビニ）→ ロック中の コンビニも 押せる
+  // エリア2（1日目の 午後。今は 依頼・勤怠・コンビニ）→ ロック中の コンビニも 押せる
   await page.getByTestId("area-tab-day1pm").click();
-  await expect.poll(async () => (await spots(page)).map((s) => s.id)).toEqual(["irai", "konbini"]);
+  await expect
+    .poll(async () => (await spots(page)).map((s) => s.id))
+    .toEqual(["irai", "kintai", "konbini"]);
   await clickBuilding(page, "konbini");
   await expect(page.getByTestId("stage-card-konbini")).toBeVisible();
   await expect(page.getByTestId("stage-card-konbini")).toContainText("クリアすると");

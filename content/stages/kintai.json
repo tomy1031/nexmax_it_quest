@@ -1,0 +1,291 @@
+{
+  "id": "kintai",
+  "title": "仕事：勤怠と 退勤",
+  "subtitle": "1日目の 夕方です。勤怠を 入力して、かたづけて、退勤します。",
+  "day": "04-01",
+  "chapters": [
+    { "no": 1, "title": "17時30分" },
+    { "no": 2, "title": "勤怠の 画面" },
+    { "no": 3, "title": "帰る 前に" },
+    { "no": 4, "title": "退勤" }
+  ],
+  "words": [
+    { "word": "勤怠", "en": "attendance record (work hours)" },
+    { "word": "出勤", "en": "arriving at work / clock in" },
+    { "word": "退勤", "en": "leaving work / clock out" },
+    { "word": "定時", "en": "regular closing time" }
+  ],
+  "sections": [
+    {
+      "id": "s01-teiji",
+      "chapter": 1,
+      "title": "17時30分",
+      "scene": "office-floor",
+      "spawn": "kintai-stand",
+      "words": ["teiji", "kintai"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
+        { "t": "sfx", "id": "chime" },
+        { "t": "say", "who": "me", "text": "あ、チャイムが 鳴った。" },
+        {
+          "t": "objective",
+          "text": "かべの 時計を 見よう",
+          "target": "clock",
+          "arrow": true,
+          "ladder": {
+            "words": ["teiji"],
+            "look": { "target": "clock", "text": "おくの かべの 上を 見ましょう。" },
+            "near": "コーヒーの 機械の 上に あります。"
+          }
+        },
+        { "t": "wait", "event": "click:clock" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "clock" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "17時30分。定時です。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "仕事が 終わる 時間です。" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "1日目、お疲れさまでした。" },
+        { "t": "say", "who": "hendy", "text": "今日は ここまでです。" },
+        { "t": "say", "who": "hendy", "text": "帰る 前に、勤怠を 入力して ください。" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "me", "text": "勤怠…？" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "来た 時間と 帰る 時間の 記録です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "給料は、この 記録で 計算します。"
+        },
+        { "t": "tip", "id": "kintai-dakoku" }
+      ]
+    },
+    {
+      "id": "s02-gamen",
+      "chapter": 2,
+      "title": "勤怠の 画面",
+      "scene": "office-floor",
+      "spawn": "kintai-stand",
+      "words": ["shukkin", "taikin", "kyukei", "dakoku"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
+        {
+          "t": "objective",
+          "text": "パソコンで 勤怠の 画面を 開こう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["kintai"],
+            "look": { "target": "my-desk", "text": "自分の 机の パソコンを 見ましょう。" },
+            "near": "光って いる パソコンです。"
+          }
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "kintai-desk" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "まず、見本の 表を 読みましょう。"
+        },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "山田さんの 先週の 勤怠です。" },
+        { "t": "panel", "id": "kintai", "mode": "yomu" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "赤い 所は「打刻もれ」です。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は、あなたの 今日の 勤怠です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "今日、何時に 会社に 着きましたか。"
+        },
+        { "t": "panel", "id": "kintai", "mode": "nyuryoku" },
+        { "t": "fx", "id": "kintai-input" },
+        { "t": "say", "who": "me", "text": "出勤と 休けい、入りました！" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "退勤は、帰る ときに 押します。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s03-katazuke",
+      "chapter": 3,
+      "title": "帰る 前に",
+      "scene": "office-floor",
+      "spawn": "kintai-stand",
+      "words": ["shorui", "rokku"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "帰る 前に、机を かたづけます。" },
+        { "t": "focus", "target": "kintai-desk" },
+        {
+          "t": "choice",
+          "prompt": "机の 上の 書類、どう しますか。",
+          "options": [
+            {
+              "text": "机の 上に 置いて 帰ります。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。夜、だれでも 見られます。しまいましょう。"
+                }
+              ]
+            },
+            {
+              "text": "家に 持って 帰ります。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。会社の 書類は、外に 出しません。"
+                }
+              ]
+            },
+            {
+              "text": "引き出しに しまって、かぎを かけます。",
+              "correct": true,
+              "then": [{ "t": "verdict", "ok": true, "text": "正解です。会社の 情報を 守ります。" }]
+            }
+          ]
+        },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "書類を 引き出しに しまおう",
+          "target": "kintai-papers",
+          "arrow": true,
+          "ladder": {
+            "words": ["shorui"],
+            "look": { "target": "kintai-papers", "text": "パソコンの 左を 見ましょう。" },
+            "near": "白い 紙です。"
+          }
+        },
+        { "t": "wait", "event": "click:kintai-papers" },
+        { "t": "clear-objective" },
+        { "t": "fx", "id": "kintai-papers" },
+        { "t": "sfx", "id": "ok" },
+        {
+          "t": "objective",
+          "text": "パソコンの 画面を ロックしよう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["rokku"],
+            "look": { "target": "my-desk", "text": "自分の パソコンを 見ましょう。" },
+            "near": "席を 立つ 前に、画面を ロックします。"
+          }
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "fx", "id": "kintai-lock" },
+        { "t": "focus", "target": "kintai-desk" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "画面が ロックされました。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "Windows キーと L で、すぐ できます。"
+        },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "かばんを 持とう",
+          "target": "my-bag",
+          "arrow": true,
+          "ladder": {
+            "words": ["kaban"],
+            "look": { "target": "my-bag", "text": "いすの 横の 床を 見ましょう。" },
+            "near": "紺色の かばんです。"
+          }
+        },
+        { "t": "wait", "event": "click:my-bag" },
+        { "t": "clear-objective" }
+      ]
+    },
+    {
+      "id": "s04-taikin",
+      "chapter": 4,
+      "title": "退勤",
+      "scene": "office-floor",
+      "spawn": "kintai-stand",
+      "words": ["taikin", "osakini"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "最後に、退勤を 押します。" },
+        {
+          "t": "objective",
+          "text": "エレベーターの 横の 機械で 退勤しよう",
+          "target": "time-recorder",
+          "arrow": true,
+          "ladder": {
+            "words": ["taikin"],
+            "look": {
+              "target": "time-recorder",
+              "text": "エレベーターの 左の かべを 見ましょう。"
+            },
+            "near": "社員証を かざす 機械です。"
+          }
+        },
+        { "t": "wait", "event": "click:time-recorder" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "kintai-recorder" },
+        { "t": "panel", "id": "kintai", "mode": "dakoku" },
+        { "t": "fx", "id": "kintai-out" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "退勤 しました！ 外は 夕方です。" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "goodbye" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "ヘンディさんたちは、まだ 仕事を します。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "先に 帰る ときの あいさつを 言いましょう。"
+        },
+        { "t": "panel", "id": "talk", "mode": "kintai-osakini" },
+        { "t": "say", "who": "people", "text": "お疲れさまでした！" },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "エレベーターで 帰ろう",
+          "target": "exit",
+          "arrow": true,
+          "ladder": {
+            "words": ["taikin"],
+            "look": { "target": "exit", "text": "手前の エレベーターを 見ましょう。" },
+            "near": "機械の 右の 戸です。"
+          }
+        },
+        { "t": "wait", "event": "click:exit" },
+        { "t": "clear-objective" },
+        {
+          "t": "memo-add",
+          "id": "kintai-flow",
+          "title": "帰る 前の 順番",
+          "text": "定時 → 勤怠（出勤・休けい）→ 書類を 引き出しに → 画面を ロック → 退勤を 押す → 「お先に 失礼します」"
+        },
+        { "t": "word-check" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「勤怠と 退勤」 クリアです！" },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

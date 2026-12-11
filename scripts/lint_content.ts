@@ -54,6 +54,7 @@ import {
   nitteiFile,
   kyuryoFile,
   iraiFile,
+  kintaiFile,
   SLIP_TOTALS,
   type Beat,
 } from "../src/content/schema";
@@ -486,6 +487,49 @@ const IRAI_SKIP = new Set([
       if (!c.correct && !c.miss) errors.push(`${path}: 札「${c.id}」に miss（理由）が 無い`);
   }
   collect(readJson(path), path, undefined, IRAI_SKIP);
+}
+// ── 勤怠と 退勤（content/kintai.json。docs/design/12_1日目の流れ.md §5-4） ──
+// 時刻・長さ・絵文字・system（作り物の 画面の 名前。英字）は 学生が 読む 日本語では ない。
+{
+  const path = "content/kintai.json";
+  const data = check(path, kintaiFile);
+  if (data) {
+    parsed.set(path, data);
+    if (!data.yamada.rows.some((r) => !r.out))
+      errors.push(`${path}: 見本の 表に 打刻もれ（out が 空）が 無い`);
+    if (data.today.events.filter((e) => e.kind === "gate").length !== 1)
+      errors.push(`${path}: 1日の 線に ゲート（kind: gate）が 1つで ない`);
+    const gate = data.today.events.find((e) => e.kind === "gate");
+    if (gate && gate.at !== data.today.gate)
+      errors.push(
+        `${path}: ゲートの 時刻（${gate.at}）と today.gate（${data.today.gate}）が ちがう`,
+      );
+    if (!data.today.events.some((e) => e.kind === "rest" && e.to))
+      errors.push(`${path}: 1日の 線に 休けい（kind: rest・to）が 無い`);
+    for (const q of data.yomu.questions)
+      if (q.options.filter((o) => o.correct).length !== 1)
+        errors.push(`${path}: 問い「${q.id}」の 正解が 1つで ない`);
+  }
+  collect(
+    readJson(path),
+    path,
+    undefined,
+    new Set([
+      "$comment",
+      "system",
+      "teiji",
+      "at",
+      "to",
+      "icon",
+      "kind",
+      "in",
+      "out",
+      "gate",
+      "rest",
+      "id",
+      "correct",
+    ]),
+  );
 }
 // メールの 予定の 表（calendar）が ある こと
 for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> | undefined)

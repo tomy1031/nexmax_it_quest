@@ -13,6 +13,7 @@ export type StageTab =
   | 2
   | 3
   | "irai"
+  | "kintai"
   | "life"
   | "life2"
   | "nomikai"
@@ -161,7 +162,7 @@ export const STAGE_ORDER: readonly StageNode[] = [
     wall: "#e8f3fd",
     kind: "tall",
   },
-  // エリア2 1日目：午後の 仕事と 帰り道（security → irai → kintai → コンビニ。今は 依頼と コンビニ。tomy さん 2026-12-11 §8-1）
+  // エリア2 1日目：午後の 仕事と 帰り道（security → irai → kintai → コンビニ。今は 依頼・勤怠・コンビニ。tomy さん 2026-12-11 §8-1）
   {
     tab: "irai",
     save: "irai",
@@ -175,11 +176,21 @@ export const STAGE_ORDER: readonly StageNode[] = [
     kind: "flat",
   },
   {
+    tab: "kintai",
+    save: "kintai",
+    area: "day1pm",
+    after: ["irai"],
+    labelKey: "select.tabKintai",
+    icon: "⏰",
+    roof: "#d9772b",
+    wall: "#fff1e2",
+    kind: "flat",
+  },
+  {
     tab: "konbini",
     save: "konbini",
     area: "day1pm",
-    // kintai が 入ったら ["kintai"]
-    after: ["irai"],
+    after: ["kintai"],
     labelKey: "select.tabKonbini",
     icon: "🏪",
     roof: "#1fa39a",

@@ -31,6 +31,7 @@ import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import kintai from "@content/stages/kintai.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -100,6 +101,7 @@ export function StageSelect() {
   const isOpen = (tab: StageTab) => states.find((s) => s.node.tab === tab)?.open ?? false;
   const stage2Open = isOpen(2);
   const iraiOpen = isOpen("irai");
+  const kintaiOpen = isOpen("kintai");
   const stage3Open = isOpen(3);
   const shogaiOpen = isOpen("shogai");
   const nippoOpen = isOpen("nippo");
@@ -836,6 +838,25 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 勤怠と 退勤（1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） */}
+              {tab === "kintai" && (
+                <StageTicketCard
+                  stageNo="kintai"
+                  badgeKey="select.kintai"
+                  stageId="kintai"
+                  stage={kintai}
+                  stops={KINTAI_STOPS}
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#ffe6cc_0%,#fff6ea_55%,#e3ecfb_100%)]"
+                  badgeBg="bg-[#1d3557]"
+                  unlocked={kintaiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/kintai?from=${section}` : "/stage/kintai")
+                  }
+                />
+              )}
+
               {/* 夕方の 日報（お先に 失礼します。docs/design/09_チケットと朝礼.md §9） */}
               {tab === "nippo" && (
                 <StageTicketCard
@@ -1317,6 +1338,12 @@ const SHOGAI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "chat", key: "shogai.stop1" },
   { img: "magnifier", key: "shogai.stop2" },
   { img: "mail", key: "shogai.stop3" },
+];
+
+const KINTAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "laptop", key: "kintai.stop1" },
+  { img: "chair", key: "kintai.stop2" },
+  { img: "idcard", key: "kintai.stop3" },
 ];
 
 const NIPPO_STOPS: readonly { img: string; key: UiKey }[] = [
