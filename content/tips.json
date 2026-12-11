@@ -963,6 +963,24 @@
       "en": "In Japanese companies you record the time you start and finish work (dakoku) in an attendance system yourself, every day. The company uses these records to calculate your pay, including overtime pay, so the times must be correct. If you forget, you ask to correct it as soon as you notice. (The attendance system in this app is fictional.)",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "konbini-hot",
+      "title": "レジの 横の 温かい 物",
+      "text": "レジの 横の ケースに、あげた とり肉や 肉まんが あります。1つから 買えます。",
+      "more": "ほしい 物を、店員さんに 言って 買います。ケースの 札の 名前を 言えば 大丈夫です。",
+      "en": "Next to the register, Japanese convenience stores have a warm case with fried chicken, karaage and steamed buns (nikuman). You can buy just one piece. Tell the clerk the name on the case's tag.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "konbini-ninki",
+      "title": "日本の コンビニで 人気の 物",
+      "text": "あげた とり肉は「ファミチキ」（ファミリーマート）や「からあげクン」（ローソン）が 有名です。",
+      "more": "おにぎりは ツナマヨが いちばん 人気です。たまごサンドや プリンも 人気です。",
+      "en": "In a 2025 survey, tuna-mayo was the No.1 onigiri at all four big convenience store chains. Egg sandwiches and pudding are popular too. For fried chicken, the famous real products are 'Famichiki' (FamilyMart) and 'Karaage-kun' (Lawson). (The store in this app, Nekumart, is fictional.)",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
     }
   ]
 }
