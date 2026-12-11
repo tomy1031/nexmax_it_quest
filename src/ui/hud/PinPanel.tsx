@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { pinProblem } from "@/lib/ginko-form";
 import { t, type UiKey } from "@/lib/t";
@@ -33,6 +34,14 @@ export function PinPanel({ onDone }: { onDone: () => void }) {
       if (code.length < 4) return;
       if (first === null) {
         const p = pinProblem(code);
+        // 先生の 画面へ: 暗証番号の 数字は 送らない（分かりやすい 番号か どうかの 判定の 文だけ）
+        logAnswer({
+          kind: "choice",
+          itemId: "pin:set:strength",
+          label: t("pin.first"),
+          answer: p ? t(p === "same" ? "pin.e.same" : "pin.e.seq") : t("pin.second"),
+          result: p ? "ng" : "ok",
+        });
         if (p) {
           setMsg(p === "same" ? "pin.e.same" : "pin.e.seq");
           setCode("");
@@ -44,6 +53,13 @@ export function PinPanel({ onDone }: { onDone: () => void }) {
         playSfx("pi");
         return;
       }
+      logAnswer({
+        kind: "choice",
+        itemId: "pin:set:confirm",
+        label: t("pin.second"),
+        answer: code !== first ? t("pin.e.diff") : t("pin.okText"),
+        result: code !== first ? "ng" : "ok",
+      });
       if (code !== first) {
         setMsg("pin.e.diff");
         setFirst(null);

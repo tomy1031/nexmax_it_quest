@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { DengonFieldId } from "@/content/schema";
 import { judgeDengon } from "@/lib/ai/dengon-decision";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   DENGON_FIELD_MAX,
@@ -58,6 +59,18 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
     setPhase("checking");
     const res = await judgeDengon(useSettings.getState().geminiKey, memo, texts);
     setResult(res);
+    // 先生の 画面へ: 欄ごとに 1行
+    for (const f of memo.fields) {
+      const st = res.items[f.id];
+      logAnswer({
+        kind: "write",
+        itemId: `dengon:${memo.id}:${f.id}`,
+        label: f.label,
+        answer: texts[f.id] ?? "",
+        result: st === "ok" ? "ok" : st === "partial" ? "part" : "ng",
+        ...(res.source === "ai" ? { judge: "ai" as const } : {}),
+      });
+    }
     if (res.passed) {
       useDengonMemo.setState({ texts });
       setPhase("passed");

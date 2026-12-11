@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { judgeReviewQuestion } from "@/lib/ai/decisions";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { judgePullLine, PULL_REQUESTS, REVIEW_MAX, type ReviewJudgeResult } from "@/lib/pullreqs";
 import { useGame, useSettings } from "@/lib/store";
@@ -83,11 +84,26 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
     }
     if (!question || verdict?.ok) return;
     const ok = judgePullLine(question.answer, no);
+    logAnswer({
+      kind: "choice",
+      itemId: `pullreq:${pull.id}:${question.id}`,
+      label: question.ask,
+      answer: `${no}: ${pull.diff.find((l) => l.no === no)?.code ?? ""}`,
+      result: ok ? "ok" : "ng",
+    });
     playSfx(ok ? "ok" : "click");
     setVerdict({ ok, no });
   };
   const send = () => {
-    if (!judgeTicketComment(text, pull.comment.keywords)) {
+    const commentOk = judgeTicketComment(text, pull.comment.keywords);
+    logAnswer({
+      kind: "write",
+      itemId: `pullreq:${pull.id}:comment`,
+      label: pull.comment.ask,
+      answer: text,
+      result: commentOk ? "ok" : "ng",
+    });
+    if (!commentOk) {
       playSfx("click");
       setMiss(true);
       return;
@@ -109,6 +125,14 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
     });
     setJudging(false);
     setRv(res);
+    logAnswer({
+      kind: "write",
+      itemId: `pullreq:${pull.id}:review-question`,
+      label: review.ask,
+      answer: ask,
+      result: res.passed ? "ok" : "ng",
+      ...(res.source === "ai" ? { judge: "ai" as const } : {}),
+    });
     if (!res.passed) {
       playSfx("ng");
       return;

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { formOf } from "@/lib/forms";
@@ -21,6 +22,15 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
   const check = () => {
     const r = checkFields(spec, texts);
     setResult(r);
+    // 先生の 画面へ: 欄ごとに 1行
+    for (const f of spec.fields)
+      logAnswer({
+        kind: "write",
+        itemId: `form:${mode ?? "tennyu"}:${f.id}`,
+        label: t(f.label),
+        answer: texts[f.id] ?? "",
+        result: r[f.id]?.ok ? "ok" : "ng",
+      });
     playSfx(allPassed(r) ? "ok" : "ng");
   };
 

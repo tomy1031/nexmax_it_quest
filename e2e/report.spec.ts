@@ -12,7 +12,18 @@ import { mkdirSync } from "node:fs";
 const SHOTS = "e2e-screens";
 mkdirSync(SHOTS, { recursive: true });
 
+type AnswerRow = { kind: string; item_id: string; result: string; try: number; judge: string };
+/** 答えの 記録（10秒に 1回 まとめて にせの DB に 送られる ので、少し 待って から 取る）。 */
+const answers = async (page: Page): Promise<AnswerRow[]> => {
+  await page.waitForTimeout(11000);
+  return (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as AnswerRow[];
+};
+
 const open = async (page: Page, fake?: unknown) => {
+  // にせの DB（答えの 記録が ここに 入る）
+  await page.addInitScript(() => {
+    window.__fakeProgress = { rows: [] } as never;
+  });
   await page.goto("/");
   await page.evaluate(() => {
     localStorage.setItem(
@@ -79,6 +90,18 @@ test("3文: 理由を 空で 送ると 不合格、書き足すと 合格", asyn
   });
   expect(saved).toBe("three");
   expect(errors).toEqual([]);
+
+  // 先生の 画面へ: 3つの 欄ごとに 1行。理由は 1回目 ✕・2回目 ○。同じ 答えが 重なって いない
+  const rows = await answers(page);
+  expect(rows.every((r) => r.kind === "write" && r.judge === "rule")).toBe(true);
+  const reason = rows.filter((r) => r.item_id === "wrap:stage2-day:reason");
+  expect(reason.map((r) => [r.try, r.result])).toEqual([
+    [1, "ng"],
+    [2, "ok"],
+  ]);
+  expect(rows.filter((r) => r.item_id === "wrap:stage2-day:result")).toHaveLength(2);
+  expect(rows.filter((r) => r.item_id === "wrap:stage2-day:next")).toHaveLength(2);
+  expect(rows).toHaveLength(6);
 });
 
 test("にせの AI の 答えの とおりに 出る", async ({ page }) => {
@@ -113,6 +136,14 @@ test("にせの AI の 答えの とおりに 出る", async ({ page }) => {
   await page.getByTestId("wrap-send").click();
   await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("wrap-source")).toHaveAttribute("data-source", "ai");
+
+  // AI が 判定した ことが 記録に 残る（理由は 1回目 △ → 2回目 ○）
+  const rows = await answers(page);
+  expect(rows.every((r) => r.judge === "ai")).toBe(true);
+  expect(rows.filter((r) => r.item_id === "wrap:stage2-day:reason").map((r) => r.result)).toEqual([
+    "part",
+    "ok",
+  ]);
 });
 
 test("1文: キーワードの 無い 文は 不合格、直すと 合格して 3文にも チャレンジ できる", async ({
@@ -131,6 +162,13 @@ test("1文: キーワードの 無い 文は 不合格、直すと 合格して 
   await page.getByTestId("wrap-send").click();
   await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("wrap-try-three")).toBeVisible();
+  {
+    const rows = await answers(page);
+    expect(rows.map((r) => [r.item_id, r.kind, r.result, r.try])).toEqual([
+      ["wrap:stage2-day:one", "write", "ng", 1],
+      ["wrap:stage2-day:one", "write", "ok", 2],
+    ]);
+  }
   await page.screenshot({ path: `${SHOTS}/report-one-pass.png` });
 
   await page.getByTestId("wrap-try-three").click();
