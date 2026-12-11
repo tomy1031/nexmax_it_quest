@@ -5911,6 +5911,20 @@
         "where": "今月の 予算"
       },
       "example": "旅行の ために 貯金を します。"
+    },
+    {
+      "id": "sakuramochi",
+      "word": "桜もち",
+      "icon": "🌸",
+      "easy": "桜の 葉っぱで まいた、ピンクの おもちです。",
+      "en": "sakura mochi (pink rice cake in a cherry leaf)",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "春だけ 桜もち",
+        "where": "先輩と ランチ（黒板）"
+      },
+      "example": "桜もちの 葉っぱも 食べられます。"
     }
   ]
 }
