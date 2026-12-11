@@ -28,6 +28,9 @@ import { BOSAI_ANCHORS, BOSAI_SHOTS } from "@/stages/stage2/bosai-shots";
 import { DenwaParts } from "@/stages/stage2/denwa-parts";
 import { KyuryoParts } from "@/stages/stage2/kyuryo-parts";
 import { KYURYO_ANCHORS, KYURYO_SHOTS } from "@/stages/stage2/kyuryo-shots";
+import { KintaiParts } from "@/stages/stage2/kintai-parts";
+import { KINTAI_ANCHORS, KINTAI_SHOTS } from "@/stages/stage2/kintai-shots";
+import { useKintaiScene } from "@/stages/stage2/kintai-state";
 import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
 import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
 import { MailParts } from "@/stages/stage2/mail-parts";
@@ -39,6 +42,8 @@ import { useSecurity } from "@/lib/security";
 import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
 import { ShitsumonParts } from "@/stages/stage2/shitsumon-parts";
 import { SHITSUMON_SHOTS } from "@/stages/stage2/shitsumon-shots";
+import { IraiParts } from "@/stages/stage2/irai-parts";
+import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
@@ -209,6 +214,8 @@ export function OfficeFloorScene() {
       ...BOSAI_ANCHORS,
       // はじめての 給料明細（自分の 席）
       ...KYURYO_ANCHORS,
+      // 勤怠と 退勤（自分の 席）
+      ...KINTAI_ANCHORS,
     },
     walk: WALK,
     blocks: BLOCKS,
@@ -221,6 +228,8 @@ export function OfficeFloorScene() {
       ...DENWA_SHOTS,
       // チャットで 質問（自分の 席の ターミナルの 画面）
       ...SHITSUMON_SHOTS,
+      // 先輩の 依頼（自分の 席の 画面の 見本と 依頼メモ）
+      ...IRAI_SHOTS,
       // 日程の メール（かべの 画面の 来週の 予定）
       ...MAIL_SHOTS,
       // セキュリティの 研修（机の 札・紙・引き出し・山田さんの 席・スマホ・USB・ポスター）
@@ -229,6 +238,8 @@ export function OfficeFloorScene() {
       ...BOSAI_SHOTS,
       // はじめての 給料明細（机の 上の スマホ・給与明細の 紙）
       ...KYURYO_SHOTS,
+      // 勤怠と 退勤（退勤の 機械・机の 上）
+      ...KINTAI_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -243,7 +254,11 @@ export function OfficeFloorScene() {
   const showDesk = useWaiting("my-desk");
   const showDoor = useWaiting("door-a");
   // 夕方の 日報: 17時30分の 夕やけ（窓の 外が オレンジ色）
-  const evening = stageId === "nippo";
+  // 勤怠と 退勤（1日目の 17時30分）: 時計・かばん・戸は 日報と 同じ。窓は 退勤を 押すと 夕方に なる
+  const kintai = stageId === "kintai";
+  const kintaiOut = useKintaiScene((s) => s.out);
+  const evening = stageId === "nippo" || (kintai && kintaiOut);
+  const closing = stageId === "nippo" || kintai;
   // 会社の 電話: ヘンディさんは 会議中（もどる 場面まで 席に いない）。もどったら 折り返しの 電話を かける
   const sectionId = usePlay((s) => s.sectionId);
   const denwaStage = stageId === "denwa" || stageId === "denwa-adv";
@@ -452,7 +467,7 @@ export function OfficeFloorScene() {
       <Prop url="home/mug" position={[1.38, 0.9, -4.56]} rotationY={1.8} />
       <Prop url="home/mug" position={[1.56, 0.9, -4.62]} rotationY={0.4} />
       {/* 夕方の 日報では、5時30分を さす 時計に 置きかえる（nippo-parts.tsx） */}
-      {!evening && <Prop url="station/wall-clock" position={[1.55, 0.2, -4.88]} />}
+      {!closing && <Prop url="station/wall-clock" position={[1.55, 0.2, -4.88]} />}
       <WallCalendar position={[2.72, 1.55, -4.885]} />
 
       {/* 手前の 入口ラウンジ壁: 社員の 福利厚生リフレッシュコーナー（オフィスグリコ・エスプレッソマシン・ウォーターサーバー） */}
@@ -584,93 +599,96 @@ export function OfficeFloorScene() {
         disabled={!showDesk}
       >
         <Prop url="home/laptop" position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]} />
-        <LaptopScreen
-          key={security ? `${stageId}-${String(secLocked)}-${sectionId}` : stageId}
-          position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
-          fontText={security ? `${t("sec.3d.locked")}${t("sec.lock.file")}` : undefined}
-          ppm={900}
-          draw={(ctx, w, h) => {
-            if (security) {
-              drawSecurityLaptop(ctx, w, h, secLocked, sectionId);
-            } else if (stageId === "review") {
-              // 自分の プルリクエスト（Changes requested の 赤い 帯と、コードの 行）
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(0, 0, w, h);
-              ctx.fillStyle = "#24292f";
-              ctx.fillRect(0, 0, w, h * 0.2);
-              ctx.fillStyle = "#ffffff";
-              ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
-              ctx.fillText("PR #15", w * 0.05, h * 0.14);
-              ctx.fillStyle = "#cf222e";
-              ctx.fillRect(w * 0.05, h * 0.27, w * 0.6, h * 0.13);
-              ctx.fillStyle = "#ffffff";
-              ctx.font = `800 ${h * 0.085}px ${FONT_FAMILY}`;
-              ctx.fillText("Changes requested", w * 0.08, h * 0.37);
-              const rows = ["#ffffff", "#dafbe1", "#dafbe1", "#ffffff", "#ffebe9", "#dafbe1"];
-              rows.forEach((c, i) => {
-                ctx.fillStyle = c;
-                ctx.fillRect(w * 0.05, h * (0.46 + i * 0.085), w * 0.9, h * 0.075);
-                ctx.fillStyle = "#8c959f";
-                ctx.fillRect(
-                  w * 0.12,
-                  h * (0.48 + i * 0.085),
-                  w * (0.3 + ((i * 37) % 40) / 100),
-                  h * 0.03,
-                );
-              });
-            } else if (stageId === "mail") {
-              // 新しい メール（紺の 帯・宛先・件名・本文の 行・送信の 青い ボタン）
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(0, 0, w, h);
-              ctx.fillStyle = "#1d3557";
-              ctx.fillRect(0, 0, w, h * 0.18);
-              ctx.fillStyle = "#ffffff";
-              ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
-              ctx.fillText("Mail", w * 0.05, h * 0.13);
-              ctx.fillStyle = "#e7eef7";
-              ctx.fillRect(w * 0.05, h * 0.25, w * 0.6, h * 0.08);
-              ctx.fillRect(w * 0.05, h * 0.37, w * 0.75, h * 0.08);
-              [0.52, 0.61, 0.7].forEach((y, i) => {
+        {/* 勤怠と 退勤では、勤怠の 画面と ロックの 画面を kintai-parts.tsx が 出す */}
+        {!kintai && (
+          <LaptopScreen
+            key={security ? `${stageId}-${String(secLocked)}-${sectionId}` : stageId}
+            position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
+            fontText={security ? `${t("sec.3d.locked")}${t("sec.lock.file")}` : undefined}
+            ppm={900}
+            draw={(ctx, w, h) => {
+              if (security) {
+                drawSecurityLaptop(ctx, w, h, secLocked, sectionId);
+              } else if (stageId === "review") {
+                // 自分の プルリクエスト（Changes requested の 赤い 帯と、コードの 行）
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#24292f";
+                ctx.fillRect(0, 0, w, h * 0.2);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
+                ctx.fillText("PR #15", w * 0.05, h * 0.14);
+                ctx.fillStyle = "#cf222e";
+                ctx.fillRect(w * 0.05, h * 0.27, w * 0.6, h * 0.13);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * 0.085}px ${FONT_FAMILY}`;
+                ctx.fillText("Changes requested", w * 0.08, h * 0.37);
+                const rows = ["#ffffff", "#dafbe1", "#dafbe1", "#ffffff", "#ffebe9", "#dafbe1"];
+                rows.forEach((c, i) => {
+                  ctx.fillStyle = c;
+                  ctx.fillRect(w * 0.05, h * (0.46 + i * 0.085), w * 0.9, h * 0.075);
+                  ctx.fillStyle = "#8c959f";
+                  ctx.fillRect(
+                    w * 0.12,
+                    h * (0.48 + i * 0.085),
+                    w * (0.3 + ((i * 37) % 40) / 100),
+                    h * 0.03,
+                  );
+                });
+              } else if (stageId === "mail") {
+                // 新しい メール（紺の 帯・宛先・件名・本文の 行・送信の 青い ボタン）
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#1d3557";
+                ctx.fillRect(0, 0, w, h * 0.18);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
+                ctx.fillText("Mail", w * 0.05, h * 0.13);
+                ctx.fillStyle = "#e7eef7";
+                ctx.fillRect(w * 0.05, h * 0.25, w * 0.6, h * 0.08);
+                ctx.fillRect(w * 0.05, h * 0.37, w * 0.75, h * 0.08);
+                [0.52, 0.61, 0.7].forEach((y, i) => {
+                  ctx.fillStyle = "#1f9b6c";
+                  ctx.fillRect(w * 0.05, h * y, w * 0.04, h * 0.05);
+                  ctx.fillStyle = "#8c959f";
+                  ctx.fillRect(w * 0.12, h * y + h * 0.01, w * (0.45 - i * 0.05), h * 0.03);
+                });
+                ctx.fillStyle = "#2d87d0";
+                ctx.fillRect(w * 0.72, h * 0.8, w * 0.22, h * 0.12);
+              } else if (stageId === "stage2") {
+                // テスター業務の テスト画面 プレビュー
+                ctx.fillStyle = "#fffdf6";
+                ctx.fillRect(0, 0, w, h);
                 ctx.fillStyle = "#1f9b6c";
-                ctx.fillRect(w * 0.05, h * y, w * 0.04, h * 0.05);
-                ctx.fillStyle = "#8c959f";
-                ctx.fillRect(w * 0.12, h * y + h * 0.01, w * (0.45 - i * 0.05), h * 0.03);
-              });
-              ctx.fillStyle = "#2d87d0";
-              ctx.fillRect(w * 0.72, h * 0.8, w * 0.22, h * 0.12);
-            } else if (stageId === "stage2") {
-              // テスター業務の テスト画面 プレビュー
-              ctx.fillStyle = "#fffdf6";
-              ctx.fillRect(0, 0, w, h);
-              ctx.fillStyle = "#1f9b6c";
-              ctx.fillRect(0, 0, w, h * 0.22);
-              ctx.fillStyle = "#ffffff";
-              ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
-              ctx.fillText("TEST APP", w * 0.06, h * 0.15);
-              ctx.fillStyle = "#ffe5e8";
-              ctx.fillRect(w * 0.06, h * 0.3, w * 0.52, h * 0.58);
-              ctx.fillStyle = "#e25868";
-              ctx.font = `800 ${h * 0.24}px ${FONT_FAMILY}`;
-              ctx.fillText("BUG", w * 0.14, h * 0.66);
-              ctx.fillStyle = "#e6f5ee";
-              ctx.fillRect(w * 0.64, h * 0.3, w * 0.3, h * 0.58);
-            } else {
-              ctx.fillStyle = "#1b2a5c";
-              ctx.fillRect(0, 0, w, h);
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(w * 0.32, h * 0.1, w * 0.62, h * 0.8);
-              ctx.fillStyle = "#38e1ff";
-              ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
-              ctx.fillText("NMChat", w * 0.035, h * 0.2);
-              ctx.fillStyle = "#ffd23f";
-              ctx.fillRect(w * 0.04, h * 0.36, w * 0.24, h * 0.08);
-              ctx.fillStyle = "#e25868";
-              ctx.beginPath();
-              ctx.arc(w * 0.9, h * 0.16, h * 0.06, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }}
-        />
+                ctx.fillRect(0, 0, w, h * 0.22);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
+                ctx.fillText("TEST APP", w * 0.06, h * 0.15);
+                ctx.fillStyle = "#ffe5e8";
+                ctx.fillRect(w * 0.06, h * 0.3, w * 0.52, h * 0.58);
+                ctx.fillStyle = "#e25868";
+                ctx.font = `800 ${h * 0.24}px ${FONT_FAMILY}`;
+                ctx.fillText("BUG", w * 0.14, h * 0.66);
+                ctx.fillStyle = "#e6f5ee";
+                ctx.fillRect(w * 0.64, h * 0.3, w * 0.3, h * 0.58);
+              } else {
+                ctx.fillStyle = "#1b2a5c";
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(w * 0.32, h * 0.1, w * 0.62, h * 0.8);
+                ctx.fillStyle = "#38e1ff";
+                ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
+                ctx.fillText("NMChat", w * 0.035, h * 0.2);
+                ctx.fillStyle = "#ffd23f";
+                ctx.fillRect(w * 0.04, h * 0.36, w * 0.24, h * 0.08);
+                ctx.fillStyle = "#e25868";
+                ctx.beginPath();
+                ctx.arc(w * 0.9, h * 0.16, h * 0.06, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }}
+          />
+        )}
         <mesh position={[MY_DESK[0], 0.95, MY_DESK[1]]}>
           <boxGeometry args={[1.2, 0.5, 0.8]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -727,13 +745,15 @@ export function OfficeFloorScene() {
           <meshStandardMaterial color="#e0c27a" metalness={0.5} roughness={0.3} />
         </mesh>
       </Interactable>
-      {evening && <NippoEvening myDesk={MY_DESK} />}
+      {closing && <NippoEvening myDesk={MY_DESK} />}
       {denwaStage && <DenwaParts adv={stageId === "denwa-adv"} />}
       {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
       {stageId === "mail" && <MailParts />}
       {security && <SecurityParts />}
       {bosai && <BosaiParts />}
       {stageId === "kyuryo" && <KyuryoParts />}
+      {stageId === "irai" && <IraiParts />}
+      {kintai && <KintaiParts />}
       <Ready />
     </>
   );

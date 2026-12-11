@@ -164,6 +164,10 @@ export const panelId = z.enum([
   "meisai",
   /** 情報セキュリティの 研修（mode: lock・inbox・report・password・code・yamada・promise。content/security.json。docs/design/09 §14）。 */
   "security",
+  /** 先輩の 依頼を 聞き取る（mode: kiku = 声で 聞く・hatena = 足りない 所に「？」・memo = 依頼メモを うめる・tanaka = 田中さんの 話・ai = AI に たのむ。content/irai.json。docs/design/12_1日目の流れ.md §5-3）。 */
+  "irai",
+  /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4）。 */
+  "kintai",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -1066,6 +1070,119 @@ export const kyuryoFile = z.object({
   }),
 });
 export type KyuryoFile = z.infer<typeof kyuryoFile>;
+
+// ── 先輩の 小さな 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
+
+/** 依頼メモの 欄（何を・どこに・いつまで・どう なれば OK）。 */
+export const IRAI_FIELDS = ["nani", "doko", "itsu", "ok"] as const;
+export type IraiFieldId = (typeof IRAI_FIELDS)[number];
+const iraiField = z.object({
+  id: z.enum(IRAI_FIELDS),
+  label: learnerText,
+  /** 下書きの メモ（依頼の 文だけで 書いた もの。分かった つもりの 所も ある）。無ければ 空の 欄。 */
+  draft: learnerText.optional(),
+  /** 依頼の 文だけで 分かるか（false の 欄に「？」を 置くのが 正解）。 */
+  known: z.boolean(),
+  /** ？の 置き方が ちがう ときの 理由（次に 見る こと 1つ）。 */
+  miss: learnerText,
+  /** ヘンディさんの 答え（質問の あとの セリフ。メモの 🔊 でも 言う）。known の 欄には 無い。 */
+  answer: learnerText.optional(),
+});
+const iraiChip = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** どの 欄の 答えの 候補か。 */
+  field: z.enum(IRAI_FIELDS),
+  text: learnerText,
+  correct: z.boolean().optional(),
+  /** まちがえた ときの 理由（correct で ない 札だけ）。 */
+  miss: learnerText.optional(),
+});
+export const iraiFile = z.object({
+  $comment: z.string().optional(),
+  /** ヘンディさんの 依頼（声で 聞く。字は 1回 聞いた あとに 出る）。 */
+  request: learnerText,
+  /** 画面の 見本（作り物の 社内の お知らせの 画面。実在の 製品の 名前は 使わない）。 */
+  portal: z.object({
+    title: learnerText,
+    items: z.array(learnerText).min(2).max(4),
+    /** 「どこ？」の 候補（光る 所）。right が ヘンディさんの 答え。 */
+    spots: z.array(z.object({ id: z.string().regex(/^[a-z]+$/), label: learnerText })).length(3),
+    right: z.string(),
+    /** 足す ボタンの 字と、押すと 出る 画面の 題。 */
+    button: learnerText,
+    form: learnerText,
+  }),
+  fields: z.array(iraiField).length(4),
+  hatena: z.object({ ok: learnerText, ladder: hintLadder }),
+  memo: z.object({ chips: z.array(iraiChip).min(6), ok: learnerText }),
+  /** 田中さん（登場人物で ない 人）の 話。先月の 依頼と、チャットの 記録。 */
+  tanaka: z.object({
+    request: learnerText,
+    log: z.array(z.object({ who: z.enum(["tanaka", "hendy"]), text: learnerText })).min(3),
+  }),
+  /** AI に たのむ（遊び心の 1手。依頼の 文だけ と 4つの メモ の どちらを わたすか）。 */
+  ai: z.object({
+    ask: learnerText,
+    wrong: learnerText,
+    ng: learnerText,
+    right: learnerText,
+    ok: learnerText,
+    done: learnerText,
+  }),
+});
+export type IraiFile = z.infer<typeof iraiFile>;
+// ── 勤怠と 退勤（content/kintai.json。1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） ──
+
+/** 時刻（「08:54」）。空は 打刻もれ。 */
+const kintaiTime = z.string().regex(/^(\d{2}:\d{2})?$/);
+/** 長さ（「1:00」）。 */
+const kintaiDur = z.string().regex(/^\d:\d{2}$/);
+export const kintaiFile = z.object({
+  $comment: z.string().optional(),
+  /** 勤怠の 画面の 名前（作り物。実在の 製品の 名前は 使わない。英字）。 */
+  system: z.string().regex(/^[\x20-\x7e]+$/),
+  teiji: z.object({ start: hhmm, end: hhmm, rest: kintaiDur }),
+  /** 今日（入社式の 日）。gate = 出勤（ビルの ゲート）・rest = 休けいの 長さ・out = 退勤の 機械を 押す 時刻。 */
+  today: z.object({
+    gate: hhmm,
+    rest: kintaiDur,
+    out: hhmm,
+    /** 1日の 線の 図に 置く 出来事（時刻の 順）。kind: gate = 出勤の 手がかり・rest = 休けいの 手がかり。 */
+    events: z
+      .array(
+        z.object({
+          at: hhmm,
+          to: hhmm.optional(),
+          icon: z.string().min(1),
+          label: learnerText,
+          kind: z.enum(["gate", "rest"]).optional(),
+        }),
+      )
+      .min(3),
+  }),
+  /** 見本の 表（山田さんは 架空の 人）。out が 空 = 打刻もれ。 */
+  yamada: z.object({
+    rows: z.array(z.object({ day: learnerText, in: kintaiTime, out: kintaiTime })).min(3),
+  }),
+  /** 見本の 表を 読む 確認（選択式。読む 確認なので 選ぶ 形で よい）。 */
+  yomu: z.object({
+    questions: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          ask: learnerText,
+          options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
+          ok: learnerText,
+          ng: learnerText,
+        }),
+      )
+      .min(1),
+    ladder: hintLadder,
+  }),
+  /** 今日の 出勤と 休けいを 自分で 入れる（選択式に しない）。 */
+  nyuryoku: z.object({ ladder: hintLadder }),
+});
+export type KintaiData = z.infer<typeof kintaiFile>;
 
 // ── チャットで 先輩に 質問する（content/shitsumon.json。docs/design/09_チケットと朝礼.md §12） ──
 

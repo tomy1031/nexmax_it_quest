@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
+import irai from "@content/stages/irai.json";
 import stage3 from "@content/stages/stage3.json";
 import lunch from "@content/stages/lunch.json";
 import lunch2 from "@content/stages/lunch2.json";
@@ -21,6 +22,7 @@ import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import kintai from "@content/stages/kintai.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -56,6 +58,7 @@ type StageTab =
   | 1
   | 2
   | 3
+  | "irai"
   | "life"
   | "life2"
   | "nomikai"
@@ -70,6 +73,7 @@ type StageTab =
   | "bosai"
   | "yubin"
   | "kyuryo"
+  | "kintai"
   | "ame"
   | "shogai"
   | "nippo"
@@ -86,6 +90,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   nomikai: "onboarding",
   kaerimichi: "onboarding",
   2: "work",
+  irai: "work",
   nippo: "work",
   review: "work",
   shitsumon: "work",
@@ -106,6 +111,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   bosai: "kurashi",
   yubin: "kurashi",
   kyuryo: "kurashi",
+  kintai: "work",
 };
 
 /**
@@ -146,6 +152,14 @@ export function StageSelect() {
   const progress3 = useGame((s) => s.stages.stage3);
   const stage2Open = cleared || unlockParam || Boolean(progress2?.cleared || progress2?.section);
   const stage2New = stage2Open && !progress2;
+  // 先輩の 依頼（1日目の 午後。docs/design/12_1日目の流れ.md §5-3）。ステージ2を クリアすると 開く
+  // （セキュリティの ステージが 入ったら、セキュリティの クリアで 開く 形に する）
+  const progressIrai = useGame((s) => s.stages.irai);
+  const iraiOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressIrai?.cleared || progressIrai?.section);
+  const iraiNew = iraiOpen && !progressIrai;
   const stage3Open =
     Boolean(progress2?.cleared) || unlockParam || Boolean(progress3?.cleared || progress3?.section);
   const stage3New = stage3Open && !progress3;
@@ -290,6 +304,15 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressKyuryo?.cleared || progressKyuryo?.section);
   const kyuryoNew = kyuryoOpen && !progressKyuryo;
+  // 勤怠と 退勤（1日目の 夕方。docs/design/12_1日目の流れ.md §5-4）。ステージ2を クリアすると 開く
+  // （1日目の 新しい 並び（§2）が 入ったら、1つ前の ステージ（先輩の 依頼）の クリアに かえる）
+  const progressKintai = useGame((s) => s.stages.kintai);
+  // 勤怠と 退勤は 先輩の 依頼の 次（docs/design/12_1日目の流れ.md §2）
+  const kintaiOpen =
+    Boolean(progressIrai?.cleared) ||
+    unlockParam ||
+    Boolean(progressKintai?.cleared || progressKintai?.section);
+  const kintaiNew = kintaiOpen && !progressKintai;
   // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
   const progressAme = useGame((s) => s.stages.ame);
   const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
@@ -417,7 +440,6 @@ export function StageSelect() {
         },
         {
           id: "security",
-          order: 6,
           kind: "flat",
           label: t("select.tabSecurity"),
           icon: "🔒",
@@ -428,8 +450,30 @@ export function StageSelect() {
           isNew: securityNew,
         },
         {
+          id: "irai",
+          kind: "flat",
+          label: t("select.tabIrai"),
+          icon: "📋",
+          roof: "#2f5f8f",
+          wall: "#eef4fb",
+          cleared: Boolean(progressIrai?.cleared),
+          locked: !iraiOpen,
+          isNew: iraiNew,
+        },
+        {
+          id: "kintai",
+          kind: "flat",
+          label: t("select.tabKintai"),
+          icon: "⏰",
+          roof: "#d9772b",
+          wall: "#fff1e2",
+          cleared: Boolean(progressKintai?.cleared),
+          locked: !kintaiOpen,
+          isNew: kintaiNew,
+        },
+        {
           id: "nippo",
-          order: 7,
+          order: 6,
           kind: "flat",
           label: t("select.tabNippo"),
           icon: "📝",
@@ -441,7 +485,7 @@ export function StageSelect() {
         },
         {
           id: "review",
-          order: 8,
+          order: 7,
           kind: "flat",
           label: t("select.tabReview"),
           icon: "🔍",
@@ -453,7 +497,7 @@ export function StageSelect() {
         },
         {
           id: "shitsumon",
-          order: 9,
+          order: 8,
           kind: "flat",
           label: t("select.tabShitsumon"),
           icon: "💬",
@@ -466,7 +510,7 @@ export function StageSelect() {
         },
         {
           id: "denwa",
-          order: 10,
+          order: 9,
           kind: "flat",
           label: t("select.tabDenwa"),
           icon: "☎️",
@@ -479,7 +523,7 @@ export function StageSelect() {
         },
         {
           id: "mail",
-          order: 11,
+          order: 10,
           kind: "flat",
           label: t("select.tabMail"),
           icon: "✉️",
@@ -501,7 +545,7 @@ export function StageSelect() {
       spots: [
         {
           id: "ame",
-          order: 12,
+          order: 11,
           kind: "flat",
           label: t("select.tabAme"),
           icon: "☔",
@@ -513,7 +557,7 @@ export function StageSelect() {
         },
         {
           id: 3,
-          order: 13,
+          order: 12,
           kind: "shop",
           label: t("select.tabStage3"),
           icon: "🍵",
@@ -525,7 +569,7 @@ export function StageSelect() {
         },
         {
           id: "shogai",
-          order: 14,
+          order: 13,
           kind: "tall",
           label: t("select.tabShogai"),
           icon: "🚨",
@@ -547,7 +591,7 @@ export function StageSelect() {
       spots: [
         {
           id: "life2",
-          order: 15,
+          order: 14,
           words: shopWords("lunch2"),
           kind: "shop",
           label: t("select.tabSample"),
@@ -560,7 +604,7 @@ export function StageSelect() {
         },
         {
           id: "konbini",
-          order: 16,
+          order: 15,
           words: shopWords("konbini"),
           kind: "flat",
           label: t("select.tabKonbini"),
@@ -573,7 +617,7 @@ export function StageSelect() {
         },
         {
           id: "supermarket",
-          order: 17,
+          order: 16,
           words: shopWords("supermarket"),
           kind: "flat",
           label: t("select.tabSuper"),
@@ -586,7 +630,7 @@ export function StageSelect() {
         },
         {
           id: "kusuri",
-          order: 18,
+          order: 17,
           words: shopWords("kusuri"),
           kind: "shop",
           label: t("select.tabKusuri"),
@@ -599,7 +643,7 @@ export function StageSelect() {
         },
         {
           id: "byoin",
-          order: 19,
+          order: 18,
           words: shopWords("byoin"),
           kind: "shop",
           label: t("select.tabByoin"),
@@ -622,7 +666,7 @@ export function StageSelect() {
       spots: [
         {
           id: "yakusho",
-          order: 20,
+          order: 19,
           words: shopWords("yakusho"),
           kind: "tall",
           label: t("select.tabYakusho"),
@@ -635,7 +679,7 @@ export function StageSelect() {
         },
         {
           id: "ginko",
-          order: 21,
+          order: 20,
           words: shopWords("ginko"),
           kind: "tall",
           label: t("select.tabGinko"),
@@ -648,7 +692,7 @@ export function StageSelect() {
         },
         {
           id: "gomi",
-          order: 22,
+          order: 21,
           words: shopWords("gomi"),
           kind: "flat",
           label: t("select.tabGomi"),
@@ -661,7 +705,7 @@ export function StageSelect() {
         },
         {
           id: "yubin",
-          order: 23,
+          order: 22,
           words: shopWords("yubin"),
           kind: "flat",
           label: t("select.tabYubin"),
@@ -674,7 +718,7 @@ export function StageSelect() {
         },
         {
           id: "bosai",
-          order: 24,
+          order: 23,
           words: shopWords("bosai"),
           kind: "flat",
           label: t("select.tabBosai"),
@@ -687,7 +731,7 @@ export function StageSelect() {
         },
         {
           id: "kyuryo",
-          order: 25,
+          order: 24,
           words: shopWords("kyuryo"),
           kind: "tall",
           label: t("select.tabKyuryo"),
@@ -1171,6 +1215,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 先輩の 依頼（1日目の 午後。docs/design/12_1日目の流れ.md §5-3） */}
+              {tab === "irai" && (
+                <StageTicketCard
+                  stageNo="irai"
+                  badgeKey="select.irai"
+                  stageId="irai"
+                  stage={irai}
+                  stops={IRAI_STOPS}
+                  lockedKey="irai.locked"
+                  mascot="listen.webp"
+                  headerBg="bg-[linear-gradient(135deg,#dce8f6_0%,#eef4fb_55%,#fff3e3_100%)]"
+                  badgeBg="bg-[#2f5f8f]"
+                  unlocked={iraiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/irai?from=${section}` : "/stage/irai")
+                  }
+                />
+              )}
+
               {/* 日本の 生活（先輩と ランチ。docs/design/08_ランチと飲み会.md） */}
               {tab === "life" && (
                 <StageTicketCard
@@ -1317,6 +1381,26 @@ export function StageSelect() {
                   onHover={setHoverStart}
                   go={(section) =>
                     navigate(section ? `/stage/kaerimichi?from=${section}` : "/stage/kaerimichi")
+                  }
+                />
+              )}
+
+              {/* 勤怠と 退勤（1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） */}
+              {tab === "kintai" && (
+                <StageTicketCard
+                  stageNo="kintai"
+                  badgeKey="select.kintai"
+                  stageId="kintai"
+                  stage={kintai}
+                  stops={KINTAI_STOPS}
+                  lockedKey="kintai.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#ffe6cc_0%,#fff6ea_55%,#e3ecfb_100%)]"
+                  badgeBg="bg-[#1d3557]"
+                  unlocked={kintaiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/kintai?from=${section}` : "/stage/kintai")
                   }
                 />
               )}
@@ -1796,6 +1880,12 @@ const STAGE2_TESTER_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mic", key: "s2t.stop4" },
 ];
 
+const IRAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "ear", key: "irai.stop1" },
+  { img: "magnifier", key: "irai.stop2" },
+  { img: "chat", key: "irai.stop3" },
+  { img: "memo", key: "irai.stop4" },
+];
 const STAGE3_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "office", key: "s2.stop1" },
   { img: "handshake", key: "s2.stop2" },
@@ -1832,6 +1922,12 @@ const SHOGAI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "chat", key: "shogai.stop1" },
   { img: "magnifier", key: "shogai.stop2" },
   { img: "mail", key: "shogai.stop3" },
+];
+
+const KINTAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "laptop", key: "kintai.stop1" },
+  { img: "chair", key: "kintai.stop2" },
+  { img: "idcard", key: "kintai.stop3" },
 ];
 
 const NIPPO_STOPS: readonly { img: string; key: UiKey }[] = [

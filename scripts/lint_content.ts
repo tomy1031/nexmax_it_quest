@@ -53,6 +53,8 @@ import {
   libraryMangaFile,
   nitteiFile,
   kyuryoFile,
+  iraiFile,
+  kintaiFile,
   SLIP_TOTALS,
   securityFile,
   type Beat,
@@ -504,7 +506,84 @@ const SECURITY_MODES = ["lock", "inbox", "report", "password", "code", "yamada",
   for (const m of raw.inbox?.mails ?? []) if (m.link) delete m.link.text;
   collect(raw, path, undefined, SECURITY_SKIP);
 }
-
+// ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
+// 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。
+const IRAI_SKIP = new Set([
+  "$comment",
+  "id",
+  "field",
+  "right",
+  "correct",
+  "known",
+  "who",
+  "target",
+  "words",
+]);
+{
+  const path = "content/irai.json";
+  const data = check(path, iraiFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = data.fields.map((f) => f.id);
+    if (new Set(ids).size !== ids.length) errors.push(`${path}: 欄の id が 重なる`);
+    if (!data.portal.spots.some((x) => x.id === data.portal.right))
+      errors.push(`${path}: portal.right「${data.portal.right}」が spots に 無い`);
+    for (const f of data.fields) {
+      // 分からない 欄には ヘンディさんの 答えと、正解の 札が 1つずつ 要る（質問の あとに うめる）
+      if (f.known) continue;
+      if (!f.answer) errors.push(`${path}: 欄「${f.id}」に answer（ヘンディさんの 答え）が 無い`);
+      const right = data.memo.chips.filter((c) => c.field === f.id && c.correct).length;
+      if (right !== 1)
+        errors.push(`${path}: 欄「${f.id}」の 正解の 札が ${right}つ（1つ に する）`);
+    }
+    for (const c of data.memo.chips)
+      if (!c.correct && !c.miss) errors.push(`${path}: 札「${c.id}」に miss（理由）が 無い`);
+  }
+  collect(readJson(path), path, undefined, IRAI_SKIP);
+}
+// ── 勤怠と 退勤（content/kintai.json。docs/design/12_1日目の流れ.md §5-4） ──
+// 時刻・長さ・絵文字・system（作り物の 画面の 名前。英字）は 学生が 読む 日本語では ない。
+{
+  const path = "content/kintai.json";
+  const data = check(path, kintaiFile);
+  if (data) {
+    parsed.set(path, data);
+    if (!data.yamada.rows.some((r) => !r.out))
+      errors.push(`${path}: 見本の 表に 打刻もれ（out が 空）が 無い`);
+    if (data.today.events.filter((e) => e.kind === "gate").length !== 1)
+      errors.push(`${path}: 1日の 線に ゲート（kind: gate）が 1つで ない`);
+    const gate = data.today.events.find((e) => e.kind === "gate");
+    if (gate && gate.at !== data.today.gate)
+      errors.push(
+        `${path}: ゲートの 時刻（${gate.at}）と today.gate（${data.today.gate}）が ちがう`,
+      );
+    if (!data.today.events.some((e) => e.kind === "rest" && e.to))
+      errors.push(`${path}: 1日の 線に 休けい（kind: rest・to）が 無い`);
+    for (const q of data.yomu.questions)
+      if (q.options.filter((o) => o.correct).length !== 1)
+        errors.push(`${path}: 問い「${q.id}」の 正解が 1つで ない`);
+  }
+  collect(
+    readJson(path),
+    path,
+    undefined,
+    new Set([
+      "$comment",
+      "system",
+      "teiji",
+      "at",
+      "to",
+      "icon",
+      "kind",
+      "in",
+      "out",
+      "gate",
+      "rest",
+      "id",
+      "correct",
+    ]),
+  );
+}
 // メールの 予定の 表（calendar）が ある こと
 for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> | undefined)
   ?.mails ?? [])

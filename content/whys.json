@@ -504,6 +504,24 @@
       "en": "Free public Wi-Fi may have weak or no protection, and the Japanese government warns that your communication can be read if you do not take precautions. For work, use only the connection method your company allows.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "irai-mijikai",
+      "title": "なぜ 依頼は 短いですか？",
+      "text": "日本の 会社では、短い 依頼が 多いです。",
+      "more": "「言わなくても 分かる」と 思う 人も います。だから、聞く 人が 大切です。",
+      "en": "Japanese workplaces are often 'high context': people give short requests and expect the listener to fill in details. That is why a newcomer who asks good questions is valued, not seen as slow.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kintai-gate",
+      "title": "なぜ ゲートの 時間を 見ますか？",
+      "text": "会社に 来た 時間が、正しく 分かるからです。",
+      "more": "勤怠の 時間は、記録と 合う ように 書きます。",
+      "en": "Many office buildings record when your ID card passes the gate. When you enter or correct your working time by hand, you write a time that matches such records. Japan's labor guidelines also ask companies to check working time against objective records like entry and exit logs or PC usage logs.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

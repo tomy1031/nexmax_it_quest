@@ -17,6 +17,7 @@ import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
 import yubinJson from "@content/stages/yubin.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
+import kintaiJson from "@content/stages/kintai.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
 import ameJson from "@content/stages/ame.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
@@ -25,6 +26,7 @@ import nippoJson from "@content/stages/nippo.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
+import iraiJson from "@content/stages/irai.json";
 import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
@@ -63,6 +65,7 @@ const STAGES: Record<string, StageFile> = {
   bosai: bosaiJson as StageFile,
   yubin: yubinJson as StageFile,
   kyuryo: kyuryoJson as StageFile,
+  kintai: kintaiJson as StageFile,
   kaerimichi: kaerimichiJson as StageFile,
   ame: ameJson as StageFile,
   shogai: shogaiJson as StageFile,
@@ -70,6 +73,7 @@ const STAGES: Record<string, StageFile> = {
   review: reviewJson as StageFile,
   denwa: denwaJson as StageFile,
   shitsumon: shitsumonJson as StageFile,
+  irai: iraiJson as StageFile,
   mail: mailJson as StageFile,
   security: securityJson as StageFile,
   "denwa-adv": denwaAdvJson as StageFile,

@@ -34,6 +34,8 @@ import { RedeliverPanel } from "@/ui/hud/RedeliverPanel";
 import { SignPanel } from "@/ui/hud/SignPanel";
 import { KyuryoPanel } from "@/ui/hud/KyuryoPanel";
 import { SecurityPanel } from "@/ui/hud/SecurityPanel";
+import { IraiPanel } from "@/ui/hud/IraiPanel";
+import { KintaiPanel } from "@/ui/hud/KintaiPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -106,6 +108,10 @@ export function Panels() {
       )}
       {panel.id === "security" && (
         <SecurityPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
+      {panel.id === "irai" && <IraiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "kintai" && (
+        <KintaiPanel key={panel.mode} mode={panel.mode ?? "yomu"} onDone={close} />
       )}
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "shitsumon" && (
