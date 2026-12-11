@@ -37,8 +37,12 @@ export type TownRow<Id extends string | number> = {
   spots: readonly TownSpot<Id>[];
 };
 
-/** 複数エリアの テーマ（今後 エリアが 増えても そのまま 足せる）。 */
-export type AreaTheme = "onboarding" | "work" | "team" | "life" | "kurashi";
+/**
+ * 複数エリアの テーマ（今後 エリアが 増えても そのまま 足せる）。並びは src/app/stage-order.ts の AREAS。
+ * day1 = 1日目：入社の 日・day1pm = 1日目：午後の 仕事と 帰り道・week1 = 1週目・aoba = Aoba の 仕事・
+ * town = 町の 生活・kurashi = 暮らしと そなえ（docs/design/12_1日目の流れ.md §2）。
+ */
+export type AreaTheme = "day1" | "day1pm" | "week1" | "aoba" | "town" | "kurashi";
 
 export type TownArea<Id extends string | number> = {
   id: AreaTheme;
