@@ -34,3 +34,4 @@ codex_out/foods/
 # 事前音声の チェック結果と 不合格の 音（GitHub Actions の 成果物として 残す）
 /audio-verify-report.json
 /audio-ng/
+/.cache/

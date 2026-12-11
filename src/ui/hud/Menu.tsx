@@ -23,7 +23,7 @@ import { RouteMap } from "@/ui/hud/RouteMap";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
-import { WHYS, whyById } from "@/lib/whys";
+import { BASHO, isBasho, NAZE, whyById } from "@/lib/whys";
 import { WordBook } from "@/ui/hud/WordBook";
 import { FoodBook } from "@/ui/hud/FoodMenu";
 import { SettingsScreen } from "@/app/SettingsScreen";
@@ -218,7 +218,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
               <div className="grid place-items-center">
                 <TipView
                   tip={whyById(openWhy)!}
-                  label={t("why.label")}
+                  label={t(isBasho(openWhy) ? "basho.label" : "why.label")}
                   testid="why"
                   onClose={() => setOpenWhy(null)}
                 />
@@ -229,7 +229,8 @@ export function Menu({ onClose }: { onClose: () => void }) {
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                <WhyShelf onOpen={setOpenWhy} />
+                <WhyShelf onOpen={setOpenWhy} kind="basho" />
+                <WhyShelf onOpen={setOpenWhy} kind="why" />
                 {tipsSeen.length === 0 && (
                   <p className="text-cocoa font-bold">
                     <RubyText text={t("menu.empty")} />
@@ -295,33 +296,44 @@ function Tile({
   );
 }
 
-/** 豆知識ずかんの 上に 出す「日本の なぜ？」の たな。見つけた ものは 開ける。まだの ものは「？？？」。 */
-function WhyShelf({ onOpen }: { onOpen: (id: string) => void }) {
-  const found = useGame((s) => s.whys);
+/**
+ * 豆知識ずかんの 上に 出す たな。kind = why は「日本の なぜ？」（むらさき）、basho は「町の 場所」（桃色。スタンプ帳のように、
+ * 見つけた 場所に 色が つく。docs/design/12_日本の3D素材.md §8）。見つけた ものは 開ける。まだの ものは「？？？」。
+ */
+function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" | "basho" }) {
+  const basho = kind === "basho";
+  const list = basho ? BASHO : NAZE;
+  const all = useGame((s) => s.whys);
+  const found = all.filter((w) => isBasho(w) === basho);
   return (
     <div
-      className="col-span-full flex flex-col gap-2 rounded-2xl border-2 border-[#d9c3f0] bg-[#f6eeff] p-3"
-      data-testid="why-shelf"
+      className={`col-span-full flex flex-col gap-2 rounded-2xl border-2 p-3 ${
+        basho ? "border-[#f5bcd8] bg-[#fff0f7]" : "border-[#d9c3f0] bg-[#f6eeff]"
+      }`}
+      data-testid={basho ? "basho-shelf" : "why-shelf"}
       data-found={found.length}
     >
       <div className="flex flex-wrap items-baseline gap-x-3">
         <span className="text-lg font-extrabold">
-          <RubyText text={t("why.label")} />
+          {basho && <span aria-hidden="true">📍 </span>}
+          <RubyText text={t(basho ? "basho.label" : "why.label")} />
         </span>
         <span className="text-cocoa font-extrabold">
-          <RubyText text={t("why.found", { n: found.length, all: WHYS.length })} />
+          <RubyText
+            text={t(basho ? "basho.found" : "why.found", { n: found.length, all: list.length })}
+          />
         </span>
       </div>
       <p className="text-cocoa text-sm font-bold">
-        <RubyText text={t("why.hint")} />
+        <RubyText text={t(basho ? "basho.hint" : "why.hint")} />
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {WHYS.map((w) =>
+        {list.map((w) =>
           found.includes(w.id) ? (
             <button
               key={w.id}
               type="button"
-              className="btn btn-ghost justify-start text-left"
+              className={`btn justify-start text-left ${basho ? "bg-[#ffd3e8] text-[#5a2340]" : "btn-ghost"}`}
               onClick={() => onOpen(w.id)}
               data-testid={`why-open-${w.id}`}
             >
@@ -330,7 +342,9 @@ function WhyShelf({ onOpen }: { onOpen: (id: string) => void }) {
           ) : (
             <span
               key={w.id}
-              className="text-cocoa/60 grid min-h-11 place-items-center rounded-xl border-2 border-dashed border-[#d9c3f0] font-extrabold"
+              className={`text-cocoa/60 grid min-h-11 place-items-center rounded-xl border-2 border-dashed font-extrabold ${
+                basho ? "border-[#f5bcd8]" : "border-[#d9c3f0]"
+              }`}
             >
               {t("why.unknown")}
             </span>

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { questEvents } from "@/stages/events";
 import { playActions, usePlay } from "@/stages/play-store";
-import { Interactable } from "@/three/Interactable";
+import { Interactable, type MarkerTone } from "@/three/Interactable";
 import type { V3 } from "@/three/layout";
 
 /**
@@ -15,6 +15,7 @@ export function WhySpot({
   position,
   size = [0.4, 0.4, 0.4],
   markerUp = 0.12,
+  tone = "why",
 }: {
   /** content/whys.json の id。 */
   why: string;
@@ -24,6 +25,8 @@ export function WhySpot({
   size?: V3;
   /** 印を、押せる 箱の 上から どれだけ 上に 出すか。 */
   markerUp?: number;
+  /** 印の 形と 色。why = むらさきの 印（日本の なぜ？）／basho = 桃色の ピン（町の 場所。id は basho- で 始まる）。 */
+  tone?: Extract<MarkerTone, "why" | "basho">;
 }) {
   const id = `why-${why}`;
   const busy = usePlay((s) =>
@@ -40,7 +43,7 @@ export function WhySpot({
     <Interactable
       id={id}
       marker={[position[0], position[1] + size[1] / 2 + markerUp, position[2]]}
-      tone="why"
+      tone={tone}
       disabled={busy}
     >
       <mesh position={position}>
