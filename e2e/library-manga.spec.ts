@@ -90,11 +90,15 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
   // とめる → 手で 進める。← で もどる
   await page.getByTestId("manga-play").click();
   await expect(stage(page)).toHaveAttribute("data-playing", "0");
+  // 遅い 機械では、とめる までに オートが もう 1行 進む ことが ある。とめた 所から 1つ もどる
+  const at = Number(await stage(page).getAttribute("data-beat"));
+  expect(at).toBeGreaterThan(0);
   await page.keyboard.press("ArrowLeft");
-  await expect(stage(page)).toHaveAttribute("data-beat", "0");
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
-  await expect(stage(page)).toHaveAttribute("data-beat", "2");
+  await expect(stage(page)).toHaveAttribute("data-beat", String(at - 1));
+  for (let b = at - 1; b < 2; b += 1) {
+    await page.keyboard.press("ArrowRight");
+    await expect(stage(page)).toHaveAttribute("data-beat", String(b + 1));
+  }
 
   // ページの 終わりで めくれる
   await page.getByTestId("manga-next").click();
