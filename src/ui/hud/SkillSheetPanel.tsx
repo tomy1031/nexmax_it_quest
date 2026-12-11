@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import type { SkillFieldId, SkillLevel } from "@/content/schema";
 import { judgePr, judgeTokui } from "@/lib/ai/skillsheet-decision";
+import { logAnswer, logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   addCustom,
@@ -349,6 +350,17 @@ function ExampleSheet({ onDone }: { onDone: () => void }) {
 
 type Verdict = { ok: boolean } | null;
 
+/** 先生の 画面に 出す 問題の 名前（「スキルシート：自己PR」）。 */
+const sheetLabel = (id: SkillFieldId) => `${t("sheet.title")}：${fieldName(id)}`;
+
+/** 選んだ 札の 中身（先生の 画面に 出す。「言語: Java ★★★ / ツール: Git ★」）。 */
+function chosenText(sheet: SkillSheet, id: "skill" | "keiken"): string {
+  if (id === "keiken") return keikenTexts(sheet).join(" / ");
+  return skillRows(sheet)
+    .map((r) => `${r.name}: ${r.items.map((it) => `${it.name} ${stars(it.level)}`).join("、")}`)
+    .join(" / ");
+}
+
 /** 7-2. 自分で 書く。1画面に 1つの 欄。上に 進み具合の 点。右に できて いく 自分の 紙。 */
 function WriteSheet({ onDone }: { onDone: () => void }) {
   const saved = useSkillSheet((s) => s.sheet);
@@ -398,11 +410,31 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
         : await judgePr(key, sheet.pr, sheet.prMode);
     setChecking(false);
     setVerdict({ ok: res.ok });
+    // 先生の 画面へ: 1回 たしかめる ごとに、書いた 文と 判定を 1行
+    if (id === "tokui" || id === "pr")
+      logAnswer({
+        kind: "write",
+        itemId: `sheet:${id}`,
+        label: sheetLabel(id),
+        answer: id === "tokui" ? sheet.tokui : sheet.pr.filter((l) => l?.trim()).join(" / "),
+        result: res.ok ? "ok" : "ng",
+        ...(res.source === "ai" ? { judge: "ai" as const } : {}),
+      });
     if (res.ok && id) setPassed((p) => ({ ...p, [id]: true }));
     playSfx(res.ok ? "ok" : "ng");
   };
 
+  // 前に 送った 中身（もどって また 進んだ だけなら、同じ 中身を 送らない）
+  const sent = useRef<Partial<Record<SkillFieldId, string>>>({});
+
   const go = (to: number) => {
+    // 先生の 画面へ: 選んだ 札は、次の 欄へ 進む ときに 1行（正解は ない）
+    if (to > step && (id === "skill" || id === "keiken")) {
+      const answer = chosenText(sheet, id);
+      if (sent.current[id] !== answer)
+        logInput({ kind: "write", itemId: `sheet:${id}`, label: sheetLabel(id), answer });
+      sent.current[id] = answer;
+    }
     playSfx("click");
     setVerdict(null);
     setStep(to);

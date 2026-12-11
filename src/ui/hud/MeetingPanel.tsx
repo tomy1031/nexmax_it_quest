@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/live";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   applyTurn,
@@ -234,6 +235,16 @@ function Tips({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
   );
 }
 
+/** 質問の 見方 → 先生の 画面の 判定（もう 分かって いる こと・まだ 決まって いない ことは △）。 */
+const ASK_RESULT = {
+  new: "ok",
+  bonus: "ok",
+  known: "part",
+  undecided: "part",
+  offTopic: "ng",
+  unclear: "ng",
+} as const;
+
 function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
   const [i, setI] = useState(0);
   const [answer, setAnswer] = useState<boolean | null>(null);
@@ -241,6 +252,18 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
   const tip = m.lesson.tips.find((x) => x.id === ex.tip);
   const last = i === m.lesson.examples.length - 1;
   const ok = answer !== null && answer === ex.good;
+  const pick = (good: boolean) => {
+    const right = good === ex.good;
+    setAnswer(good);
+    playSfx(right ? "ok" : "card");
+    logAnswer({
+      kind: "choice",
+      itemId: `meeting:${m.id}:quiz${i}`,
+      label: ex.text,
+      answer: t(good ? "meet.good" : "meet.bad"),
+      result: right ? "ok" : "ng",
+    });
+  };
   return (
     <Dock testId="meeting-quiz">
       <div className="glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
@@ -268,8 +291,7 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
               type="button"
               className="btn btn-primary min-h-14 px-6 text-xl"
               onClick={() => {
-                setAnswer(true);
-                playSfx(ex.good ? "ok" : "card");
+                pick(true);
               }}
               data-testid="meeting-quiz-good"
             >
@@ -279,8 +301,7 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
               type="button"
               className="btn btn-sub min-h-14 px-6 text-xl"
               onClick={() => {
-                setAnswer(false);
-                playSfx(!ex.good ? "ok" : "card");
+                pick(false);
               }}
               data-testid="meeting-quiz-bad"
             >
@@ -414,6 +435,15 @@ function Rounds({
     if (a) lines.push({ who: "client", text: a });
     const result = j.result === "pending" ? "unclear" : j.result;
     lines.push({ who: "note", text: fb, result });
+    // 先生の 画面へ: 質問 1回に 1行（声の 聞きとりの 文字だけ。音は 送らない）
+    if (q)
+      logAnswer({
+        kind: "speak",
+        itemId: `meeting:${m.id}:ask`,
+        label: t("meet.askLabel"),
+        answer: q,
+        result: ASK_RESULT[result],
+      });
     if (deep) lines.push({ who: "note", text: deep, result: "new" });
     setLast({ j, fb, deep });
     if (result === "new" || result === "bonus") playSfx("ok");

@@ -5,7 +5,7 @@ import type { SkillLevel, SkillsheetData } from "@/content/schema";
 
 /**
  * スキルシート（docs/design/12_スキルシートと面接.md §7）。
- * 学生が 書いた 中身は この 端末に だけ 保存する（DB には 送らない。docs/design/05_先生の画面.md の 決まり）。
+ * 読み直す ための 保存は この 端末に だけ 置く。書いた 中身は、答えの 記録として 先生の 画面にも 送る（SkillSheetPanel。docs/design/05_先生の画面.md §7）。
  * 面接の 練習・面接・あとの ステージ（帰社日）で 読む。判定は 決まりで 見る（AI は src/lib/ai/skillsheet-decision.ts）。
  * 画面に よらない 計算だけ（tests/skillsheet.test.ts）。
  */
@@ -53,7 +53,7 @@ interface SheetStore {
   save: (sheet: SkillSheet) => void;
 }
 
-/** 端末の 保存（ステージの 進み具合とは 別の 所。DB に 送る 同期の 外）。 */
+/** 端末の 保存（ステージの 進み具合とは 別の 所。これは DB と 同期しない）。 */
 export const useSkillSheet = create<SheetStore>()(
   persist(
     (set) => ({

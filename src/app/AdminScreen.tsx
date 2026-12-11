@@ -9,7 +9,7 @@ import { SummaryTab } from "@/app/admin/SummaryTab";
 import { TextsTab } from "@/app/admin/TextsTab";
 import { useClassAnswers, useClassProgress, type AnswersLoad } from "@/app/admin/use-class-data";
 import { useAuth } from "@/lib/auth";
-import { ANSWER_ROW_LIMIT, playerCount, type Period } from "@/lib/class-answers";
+import { playerCount, type Period } from "@/lib/class-answers";
 import { COHORTS, UNIVERSITIES } from "@/lib/school";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
@@ -109,7 +109,7 @@ function Teacher() {
     [answers.load, progress.load],
   );
   const readAt = answers.load?.state === "ok" ? answers.load.at : null;
-  const full = answers.load?.state === "ok" && answers.load.rows.length >= ANSWER_ROW_LIMIT;
+  const full = answers.load?.state === "ok" && answers.load.full;
 
   // 答えの タブを 開いた ときに、少し 前（1分より 前）に 読んだ 分なら 読み直す（30秒ごとには 読まない）
   const openTab = (id: Tab) => {

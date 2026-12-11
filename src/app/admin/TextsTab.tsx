@@ -2,14 +2,16 @@ import { useMemo, useState } from "react";
 import {
   KIND_KEY,
   RESULT_STYLE,
+  shownResult,
   stageName,
   stagesWithAnswers,
   whereName,
+  type ShownResult,
 } from "@/app/admin/labels";
 import { AnswersNotice, Card, Picker } from "@/app/admin/parts";
 import { AnswerLine } from "@/app/admin/StudentsTab";
 import type { AnswersLoad } from "@/app/admin/use-class-data";
-import type { AnswerResult, ClassAnswerRow } from "@/lib/answers-rules";
+import type { ClassAnswerRow } from "@/lib/answers-rules";
 import { byNewest, nameOf, toCsv } from "@/lib/class-answers";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
@@ -47,7 +49,7 @@ export function TextsTab({ answers }: { answers: AnswersLoad | null }) {
         (r) =>
           (stage === ALL || r.stage_id === stage) &&
           (kind === ALL || r.kind === kind) &&
-          (result === ALL || r.result === result) &&
+          (result === ALL || shownResult(r) === result) &&
           (student === ALL || r.profile_id === student),
       ),
     [texts, stage, kind, result, student],
@@ -73,7 +75,7 @@ export function TextsTab({ answers }: { answers: AnswersLoad | null }) {
       t(KIND_KEY[r.kind]),
       r.label,
       r.answer,
-      `${RESULT_STYLE[r.result].mark} ${t(RESULT_STYLE[r.result].key)}`,
+      `${RESULT_STYLE[shownResult(r)].mark} ${t(RESULT_STYLE[shownResult(r)].key)}`,
       r.try,
     ]);
     const blob = new Blob([toCsv([head, ...body])], { type: "text/csv;charset=utf-8" });
@@ -139,7 +141,7 @@ export function TextsTab({ answers }: { answers: AnswersLoad | null }) {
               onChange={setResult}
               options={[
                 all,
-                ...(["ok", "part", "ng"] as AnswerResult[]).map((r) => ({
+                ...(["ok", "part", "ng", "free"] as ShownResult[]).map((r) => ({
                   value: r,
                   label: `${RESULT_STYLE[r].mark} ${t(RESULT_STYLE[r].key)}`,
                 })),

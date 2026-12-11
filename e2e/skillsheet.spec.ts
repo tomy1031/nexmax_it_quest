@@ -70,6 +70,10 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
   test.setTimeout(18 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // にせの DB（答えの 記録が ここに 入る）
+  await page.addInitScript(() => {
+    window.__fakeProgress = { rows: [] } as never;
+  });
 
   await page.goto("/");
   await page.evaluate(() => {
@@ -157,6 +161,17 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
         });
         expect(saved.state.sheet.custom).toEqual([{ name: "React", level: 3 }]);
         expect(saved.state.sheet.keiken).toEqual(["test-bug"]);
+        // 先生の 画面へ 送る 答えの 記録: 書いた スキルシートが 入る（場面が かわった ときに 送りおえて いる）
+        const sent = (await page.evaluate(() =>
+          (window.__fakeProgress?.answers ?? []).filter((r) => r.item_id.includes("sheet:")),
+        )) as { item_id: string; answer: string; result: string }[];
+        const of = (id: string) => sent.filter((r) => r.item_id === id);
+        expect(of("free:sheet:skill")).toHaveLength(1);
+        expect(of("free:sheet:skill")[0]!.answer).toContain("React ★★★");
+        expect(of("free:sheet:keiken")[0]!.answer).toContain("バグを 報告しました");
+        expect(of("sheet:tokui").map((r) => r.result)).toEqual(["ng", "ok"]);
+        expect(of("sheet:pr").at(-1)).toMatchObject({ result: "ok" });
+        expect(of("sheet:pr").at(-1)!.answer).toContain("日本語を がんばります。");
         expect(errors).toEqual([]);
         return;
       }
