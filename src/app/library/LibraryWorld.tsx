@@ -226,8 +226,11 @@ export default function LibraryWorld({
     >
       {/* クエストの ドットの 字（ゲーム機の 画面の 絵に 使う。ゲームの 画面と 同じ ファイル） */}
       <link rel="stylesheet" href={DOT_CSS} precedence="default" />
+      {/* ゲームで 遊んで いる 間は、うしろの 図書館を 止まった 絵に する（カメラも 止まって いて 見た目は 同じ）。
+          弱い PC で、ゲームの 動きが 3D の 描画に 負けない ように する。大きさが 変わった ときだけ 描き直す */}
       <Canvas
         className="!absolute inset-0"
+        frameloop={phase === "open" ? "demand" : "always"}
         dpr={low ? [0.75, 1] : [1, 1.5]}
         gl={{ antialias: !low, toneMapping: THREE.NoToneMapping, preserveDrawingBuffer: true }}
         camera={{ fov: 55, near: 0.05, far: 120, position: [0, 2.4, 6] }}
