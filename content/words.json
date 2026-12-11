@@ -6040,6 +6040,20 @@
         "where": "勤怠と 退勤"
       },
       "example": "かばんに 本を 入れます。"
+    },
+    {
+      "id": "sakuramochi",
+      "word": "桜もち",
+      "icon": "🌸",
+      "easy": "桜の 葉っぱで まいた、ピンクの おもちです。",
+      "en": "sakura mochi (pink rice cake in a cherry leaf)",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "春だけ 桜もち",
+        "where": "先輩と ランチ（黒板）"
+      },
+      "example": "桜もちの 葉っぱも 食べられます。"
     }
   ]
 }

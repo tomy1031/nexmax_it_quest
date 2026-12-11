@@ -27,7 +27,7 @@ const BASE = import.meta.env.BASE_URL;
 type Phase = "to-desk" | "desk" | "timing-tip" | "to-hendy" | "report";
 
 /**
- * テスター業務（ステージ2 第2章）の 3D オフィス進行コントローラ。
+ * テスター業務（ステージ2 第2章。1日目の 午後の バグ探しの なぞ解き）の 3D オフィス進行コントローラ。
  *
  * 流れ:
  * 1. to-desk: 自分の 席（my-desk）へ 歩いて クリック
@@ -45,6 +45,8 @@ export function TesterController({ onDone }: { onDone: () => void }) {
   const [moreTip, setMoreTip] = useState(false);
   const [warnKey, setWarnKey] = useState<"tester.warnPhone" | "tester.warnTalking" | null>(null);
   const [fading, setFading] = useState(false);
+  // いま 解いた ばかりの なぞ（パソコンを 開いた ときに「解決！」の スタンプを ぽんと 押す）
+  const [freshId, setFreshId] = useState<string | null>(null);
 
   const hendyState = useTester((s) => s.hendyState);
   const myIssues = useMyIssues((s) => s.issues);
@@ -166,6 +168,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
       ? completedIds
       : [...completedIds, task.id];
     setCompletedIds(nextCompleted);
+    setFreshId(task.id);
     if (finish) {
       onDone();
       return;
@@ -233,6 +236,8 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           task={task}
           completedIds={completedIds}
           requiredCount={BUG_DATA.requiredCount}
+          freshId={freshId}
+          onFreshSeen={() => setFreshId(null)}
           draft={draft}
           onSelectTask={(id) => setTaskId(id)}
           onChangeDraft={(next) => setDrafts((prev) => ({ ...prev, [task.id]: next }))}
