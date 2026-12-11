@@ -68,6 +68,8 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
   await page.screenshot({ path: `${SHOTS}/library-manga-03-start.png` });
   await page.getByTestId("manga-start").click();
   await expect(stage(page)).toHaveAttribute("data-playing", "1");
+  // 1行めは すぐ 読む（遅い 機械だと、下の 写真を 撮る 間に 自動で 2行めへ 進む）
+  const first = await page.getByTestId("manga-line-text").innerText();
 
   // 1行め: コマ 0 に 寄って、ヘンディさんが 話す
   await expect(stage(page)).toHaveAttribute("data-frame", "0");
@@ -77,7 +79,6 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
   expect(scale).toBeGreaterThan(1.3);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/library-manga-04-zoom-frame0.png` });
-  const first = await page.getByTestId("manga-line-text").innerText();
 
   // オートで 次の 行（次の コマ）へ 進む（声なしの 時間で）
   await expect(stage(page)).toHaveAttribute("data-beat", "1", { timeout: 12000 });

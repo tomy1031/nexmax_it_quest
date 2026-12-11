@@ -27,7 +27,8 @@ test("空気読み: ゲームが 開いて 最初の 場面を 遊べ、ライ�
 
   // 1-1「朝の オフィス」: 場面の 説明を 押して 始め、歩いて いる うちに 赤い 人を 押して あいさつ
   await game.locator('.st-chip[data-id="1-1"]').click();
-  await game.locator("#scr-play .intro").click();
+  // 「タップして スタート」を 押す。まん中を 押すと、説明の 文の ことば（点線）に 当たって 辞書が 開き、場面が 始まらない
+  await game.locator("#scr-play .intro-go").click();
   const me = game.getByRole("button", { name: "You (tap to greet)" });
   await expect(me).toBeVisible();
   // 歩いて 動いて いるので、止まるのを 待たずに 押す（すわる 前に 押すと「よくできた」）
