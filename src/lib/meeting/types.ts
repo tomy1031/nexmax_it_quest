@@ -14,6 +14,18 @@ export interface TurnLog {
   result: TurnResult;
   cardId?: string;
   deep?: boolean;
+  /** 上級の 深掘りの 段（first = 1回目の 答え ／ opened = 深掘りで 開いた ／ followMiss・handoff = 深掘りに 要る 言葉が 無い）。 */
+  adv?: AdvStep;
+}
+
+/** 上級の 深掘りの 段（03_ステージ2.md §9-1）。 */
+export type AdvStep = "first" | "opened" | "followMiss" | "handoff";
+
+/** 上級: 1回目の 答えの あと、同じ 人が 続けて 深掘りする カード。 */
+export interface AdvFollow {
+  cardId: string;
+  /** 深掘りに 要る 言葉が 入らなかった 回数。 */
+  tries: number;
 }
 
 export interface TeamMeetingState {
@@ -32,6 +44,10 @@ export interface TeamMeetingState {
   undecided: string[];
   log: TurnLog[];
   done: boolean;
+  /** 上級: 1回目の 答えだけ 聞いた「半分」の カード。 */
+  half?: string[];
+  /** 上級: いま 深掘りを 待って いる カード（同じ 人が 続けて 言う）。 */
+  follow?: AdvFollow | null;
 }
 
 export interface Judgement {
@@ -41,4 +57,6 @@ export interface Judgement {
   knownId?: string;
   undecidedId?: string;
   deep: boolean;
+  /** 上級の 深掘りの 段（上級の ときだけ）。 */
+  step?: AdvStep;
 }

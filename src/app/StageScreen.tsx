@@ -27,6 +27,7 @@ import shitsumonJson from "@content/stages/shitsumon.json";
 import mailJson from "@content/stages/mail.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
+import stage3AdvJson from "@content/stages/stage3-adv.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -70,6 +71,7 @@ const STAGES: Record<string, StageFile> = {
   mail: mailJson as StageFile,
   "denwa-adv": denwaAdvJson as StageFile,
   "shitsumon-adv": shitsumonAdvJson as StageFile,
+  "stage3-adv": stage3AdvJson as StageFile,
 };
 
 function webglOk(): boolean {

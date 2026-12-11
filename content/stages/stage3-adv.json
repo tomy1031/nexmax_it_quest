@@ -1,0 +1,269 @@
+{
+  "id": "stage3-adv",
+  "title": "ミーティングの 上級：深掘りと 議事録",
+  "subtitle": "質問は 8回。あいまいな 答えを 確かめて、議事録を 書きます。",
+  "day": "04-08",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "上級の 準備"
+    },
+    {
+      "no": 2,
+      "title": "質問の 時間"
+    },
+    {
+      "no": 3,
+      "title": "議事録を 書く"
+    }
+  ],
+  "words": [
+    {
+      "word": "あいまい",
+      "en": "vague"
+    },
+    {
+      "word": "具体的",
+      "en": "concrete / specific"
+    },
+    {
+      "word": "理由",
+      "en": "reason"
+    },
+    {
+      "word": "確認",
+      "en": "check / confirm"
+    },
+    {
+      "word": "相談中",
+      "en": "still under discussion"
+    },
+    {
+      "word": "議事録",
+      "en": "meeting minutes"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-junbi",
+      "chapter": 1,
+      "title": "上級の 準備",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["aimai", "gutaiteki", "riyu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は 上級の ミーティングです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "山本社長の 時間は 24分だけです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "質問は 8回まで。見本は ありません。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "答えが あいまいな ときは、確かめます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "理由も 聞くと、カードが 開きます。"
+        },
+        {
+          "t": "panel",
+          "id": "team"
+        },
+        {
+          "t": "objective",
+          "text": "席に 座ろう",
+          "target": "my-seat",
+          "arrow": true,
+          "hints": ["光って いる 席を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-seat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        }
+      ]
+    },
+    {
+      "id": "s02-question",
+      "chapter": 2,
+      "title": "質問の 時間",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["kakunin", "sodanchu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "board-known"
+        },
+        {
+          "t": "focus",
+          "target": "board"
+        },
+        {
+          "t": "say",
+          "who": "yamamoto",
+          "text": "今日も よろしく お願いします。"
+        },
+        {
+          "t": "panel",
+          "id": "meeting",
+          "mode": "aoba-kickoff-adv"
+        },
+        {
+          "t": "say",
+          "who": "yamamoto",
+          "text": "写真は、まだ 相談中です。"
+        },
+        {
+          "t": "say",
+          "who": "yamamoto",
+          "text": "来週、メールで お返事します。"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "focus",
+          "target": "yamamoto-seat"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "yamamoto-close"
+        },
+        {
+          "t": "objective",
+          "text": "おじぎを しよう",
+          "hints": ["下の「おじぎ」の ボタンを 押しましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "emote:bow"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-gijiroku",
+      "chapter": 3,
+      "title": "議事録を 書く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["gijiroku", "kimaru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "会議の あとは、議事録を 書きます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "決まった ことと、まだの ことを 分けます。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で 議事録を 書こう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["パソコンが 光って いる 自分の 席を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "minutes",
+          "mode": "aoba-kickoff-adv"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いい 議事録です。お客さまにも 送ります。"
+        },
+        {
+          "t": "tip",
+          "id": "gijiroku-sugu"
+        },
+        {
+          "t": "memo-add",
+          "id": "aoba-minutes",
+          "title": "Aobaの 議事録",
+          "text": "%minutes%"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "ミーティングの 上級、クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

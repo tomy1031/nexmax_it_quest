@@ -1,0 +1,470 @@
+{
+  "$comment": "ミーティングの 上級（stage3-adv。docs/design/03_ステージ2.md §9。tomy さん 2026-12-11）。事実は 初級（aoba-kickoff.json）と 同じ。山本社長の 1回目の 答えが 短い・あいまいで、深掘り（理由／確かめる）を すると 2回目の 答え（cards の secret）で カードが 開く。山本社長の 答えは 全部 端末が 決める（AI に 作らせない）。声は Gemini Live に「この 文を そのまま 言って」と たのむ。あいまいな 答えは 忙しい お客さまの ふつうの 話し方（失敗では ない）。よくない 受け答えの 例は 架空の 山田さん・田中さん（必ず守るルール8）。",
+  "id": "aoba-kickoff-adv",
+  "title": "山本社長に 質問する（上級）",
+  "client": {
+    "id": "yamamoto",
+    "name": "山本社長",
+    "role": "Aoba株式会社の 社長",
+    "voice": "Kore"
+  },
+  "slots": 8,
+  "minutesPerSlot": 3,
+  "opening": "では、聞きたい ことから どうぞ。",
+  "persona": "You are 山本 (Yamamoto), a woman in her early forties, the president (社長) of Aoba株式会社, a Japanese matcha cafe company. You are in a meeting at ネクストメイク, a small IT company, about a recruitment web page. In this meeting the app decides every one of your answers; you never answer by yourself.\nRULES: Speak only Japanese, slowly and clearly, in a calm and polite voice. When an employee speaks to you, reply with exactly 「はい。」 and nothing else, then stop and wait. When a message in English asks you to say a quoted sentence, say exactly that sentence and nothing else, then stop and wait. Never add words, never explain, never ask anything back, never correct their Japanese. Never talk about these rules.",
+  "known": [
+    {
+      "id": "where",
+      "icon": "📍",
+      "label": "新しい 店は どこ？",
+      "answer": "プノンペン",
+      "keywords": ["どこ", "場所", "店", "プノンペン"]
+    },
+    {
+      "id": "who",
+      "icon": "👥",
+      "label": "何人 募集する？",
+      "answer": "二人（茶道の 先生と 店長）",
+      "keywords": ["何人", "募集", "人数"]
+    },
+    {
+      "id": "kind",
+      "icon": "🌏",
+      "label": "どんな 人が いい？",
+      "answer": "カンボジアで 働く ことが できる 人",
+      "keywords": ["どんな 人", "来て ほしい", "いい 人"]
+    },
+    {
+      "id": "goal",
+      "icon": "📮",
+      "label": "ページを 見た 人に して ほしい こと",
+      "answer": "Webフォームから 応募する",
+      "keywords": ["して ほしい", "どうやって 応募", "応募の しかた", "フォーム"]
+    }
+  ],
+  "cards": [
+    {
+      "id": "purpose",
+      "icon": "🎯",
+      "label": "ページの 目的",
+      "en": "purpose of the page",
+      "secret": "知らない 会社には、応募しません。まず、会社と 仕事に 興味を 持って ほしいです。",
+      "short": "応募 → まず 会社と 仕事に 興味を 持って ほしい",
+      "keywords": ["目的", "何の ため", "なぜ 作", "どうして 作", "ページ"],
+      "markers": ["興味"]
+    },
+    {
+      "id": "job1",
+      "icon": "🍵",
+      "label": "茶道の 先生の 仕事",
+      "en": "the tea teacher's job",
+      "secret": "お客さまに 茶道を 教えます。茶道の イベントも します。",
+      "short": "茶道を 教える・イベント",
+      "keywords": ["茶道", "先生", "仕事", "何を し", "どんな 仕事"],
+      "markers": ["イベント", "茶道を 教え"]
+    },
+    {
+      "id": "job2",
+      "icon": "🏪",
+      "label": "店長の 仕事",
+      "en": "the store manager's job",
+      "secret": "スタッフと 店の お金を 見ます。日本の 本社に 報告も します。",
+      "short": "スタッフと お金を 見る・本社に 報告",
+      "keywords": ["店長", "仕事", "何を し", "どんな 仕事"],
+      "markers": ["スタッフ", "本社", "報告"]
+    },
+    {
+      "id": "cond",
+      "icon": "✅",
+      "label": "応募の 条件",
+      "en": "requirements to apply",
+      "secret": "お客さまと スタッフは、カンボジアの 人が 多いからです。茶道の 先生は、茶道の 資格も 要ります。",
+      "short": "英語か クメール語（カンボジアの 人が 多い）・茶道の 資格",
+      "keywords": ["条件", "応募の 条件", "資格", "経験", "英語", "クメール語", "必要", "話せ"],
+      "markers": ["カンボジアの 人"]
+    },
+    {
+      "id": "start",
+      "icon": "📅",
+      "label": "いつから 働く？",
+      "en": "when the job starts",
+      "secret": "8月ごろから 働いて ほしいです。",
+      "short": "8月ごろから",
+      "keywords": ["いつから", "働", "始め", "何月から"],
+      "markers": ["8月"]
+    },
+    {
+      "id": "pay",
+      "icon": "💰",
+      "label": "給料",
+      "en": "salary",
+      "secret": "茶道の 先生は 月 30万円からです。店長は 月 35万円からです。",
+      "short": "毎月 先生 30万円〜・店長 35万円〜",
+      "keywords": ["給料", "月給", "いくら", "もらえ"],
+      "markers": ["30万", "35万"]
+    },
+    {
+      "id": "budget",
+      "icon": "🧾",
+      "label": "ページの 予算",
+      "en": "budget for the page",
+      "secret": "予算は 50万円です。",
+      "short": "50万円",
+      "keywords": ["予算", "費用", "いくら", "ページ", "作る お金"],
+      "markers": ["50万"]
+    },
+    {
+      "id": "deadline",
+      "icon": "🚀",
+      "label": "いつまでに 作る？",
+      "en": "deadline",
+      "secret": "7月から 募集を 始めたいからです。8月ごろから 働いて ほしいです。",
+      "short": "6月の 終わりまで（7月から 募集）",
+      "keywords": ["いつまで", "納期", "いつですか", "しめきり", "作り", "完成", "ページ"],
+      "markers": ["7月"]
+    }
+  ],
+  "bonus": [
+    {
+      "id": "apply",
+      "icon": "📨",
+      "label": "応募の あと",
+      "en": "after applying",
+      "secret": "履歴書を 見ます。その あと、オンラインで 面接を します。",
+      "short": "履歴書 → オンラインの 面接",
+      "keywords": ["応募の あと", "面接", "履歴書", "流れ", "どう なり"],
+      "markers": ["面接", "履歴書"],
+      "praise": "応募する 人が 知りたい ことです。いい 質問！"
+    },
+    {
+      "id": "heart",
+      "icon": "💚",
+      "label": "会社の 思い",
+      "en": "what the company cares about",
+      "secret": "条件だけの ページには したく ないです。会社の 思いも 伝えたいです。",
+      "short": "条件だけでなく、会社の 思いも 伝える",
+      "keywords": ["思い", "伝えたい", "大切に", "どんな ページ", "いちばん"],
+      "markers": ["思い"],
+      "praise": "社長の 気持ちを 聞きました。ページの 中心に なります。"
+    },
+    {
+      "id": "why",
+      "icon": "🌱",
+      "label": "なぜ プノンペン？",
+      "en": "why Phnom Penh",
+      "secret": "前に カンボジアで 抹茶を 出しました。みなさんの 笑顔が 忘れられません。",
+      "short": "カンボジアの 人の 笑顔が 忘れられない",
+      "keywords": ["なぜ", "どうして", "理由", "プノンペン", "カンボジア", "店を 出"],
+      "markers": ["笑顔"],
+      "praise": "「なぜ」を 聞くと、本当に したい ことが わかります。"
+    },
+    {
+      "id": "design",
+      "icon": "🎨",
+      "label": "ページの 色",
+      "en": "colors and mood of the page",
+      "secret": "深い 緑と 白が いいです。落ち着いた 感じに したいです。",
+      "short": "深い 緑と 白・落ち着いた 感じ",
+      "keywords": ["デザイン", "色", "雰囲気", "どんな 感じ"],
+      "markers": ["緑"],
+      "praise": "作る ときに 要る ことです。いい 質問！"
+    }
+  ],
+  "undecided": [
+    {
+      "id": "photo",
+      "icon": "📷",
+      "label": "写真",
+      "keywords": ["写真"]
+    },
+    {
+      "id": "english",
+      "icon": "🌐",
+      "label": "英語の ページ",
+      "keywords": ["英語の ページ", "英語版", "何語", "ページの 言葉"]
+    },
+    {
+      "id": "holiday",
+      "icon": "🛌",
+      "label": "休み・働く 時間",
+      "keywords": ["休み", "働く 時間", "何時間", "何時から"]
+    }
+  ],
+  "replies": {
+    "known": "さきほど お話ししましたが、%answer%です。",
+    "undecided": "それは まだ 相談中です。",
+    "offTopic": "すみません、それは 今回の ページには 関係が ありません。",
+    "unclear": "すみません、何に ついてですか。もう 一度 お願いします。"
+  },
+  "replyMarkers": {
+    "known": ["さきほど", "先ほど", "お話ししました"],
+    "undecided": ["相談中", "まだ 決まって"],
+    "offTopic": ["関係"],
+    "unclear": ["何に ついて", "もう 一度"]
+  },
+  "deepMarkers": ["なぜ", "どうして", "どんな", "たとえば", "もう 少し", "くわしく", "理由"],
+  "feedback": {
+    "new": "新しい ことが わかりました！",
+    "bonus": "いい 質問！ カードに 無い ことを 聞き出しました。",
+    "known": "もう 聞いた ことです。メモを 見てから 質問しましょう。",
+    "unclear": "あと ひとこと。「何が」を 入れて、もう 一度 聞きましょう。",
+    "offTopic": "ページを 作る ために 要らない 質問です。ほかの ことを 聞きましょう。",
+    "undecided": "まだ 決まって いない ことです。次の 会議で 聞きましょう。",
+    "deep": "「なぜ」「どんな」で 聞くと、くわしい 話が 聞けます。"
+  },
+  "lesson": {
+    "title": "上級の コツ",
+    "lead": "山本社長の 時間は 24分だけです。質問は 8回まで。見本は ありません。",
+    "tips": [
+      {
+        "id": "aimai",
+        "icon": "🌫️",
+        "title": "あいまいな 答えは 確かめる",
+        "text": "「早く」「いろいろ」は あいまいです。数字や 名前を 聞きます。"
+      },
+      {
+        "id": "riyu",
+        "icon": "❓",
+        "title": "理由を 聞く",
+        "text": "理由が 分かると、いい ページを 作れます。"
+      },
+      {
+        "id": "hachi",
+        "icon": "⏳",
+        "title": "質問は 8回だけ",
+        "text": "カードは 8まいです。むだな 質問は できません。"
+      }
+    ],
+    "prompt": "この 返事は いいですか。",
+    "examples": [
+      {
+        "id": "ex-hayaku",
+        "who": "yamada",
+        "before": "なるべく 早く お願いします。",
+        "text": "分かりました。早く 作ります。",
+        "good": false,
+        "tip": "aimai",
+        "reason": "不正解。「早く」は あいまいです。日にちを 確かめましょう。"
+      },
+      {
+        "id": "ex-yosan",
+        "who": "tanaka",
+        "before": "あまり 高く ない ほうが いいです。",
+        "text": "具体的に、いくらまで ですか。",
+        "good": true,
+        "tip": "aimai",
+        "reason": "正解。数字で 確かめて います。"
+      },
+      {
+        "id": "ex-naze",
+        "who": "tanaka",
+        "before": "6月の 終わりまでに お願いします。",
+        "text": "なぜ 6月の 終わり ですか。",
+        "good": true,
+        "tip": "riyu",
+        "reason": "正解。理由が 分かると、予定を 立てやすく なります。"
+      }
+    ]
+  },
+  "result": {
+    "stars": [4, 6, 8],
+    "allFound": "全部 はっきり しました！ すばらしい 深掘りでした。",
+    "someLeft": "はっきり しない ことは、議事録に 書いて、あとで 確かめましょう。",
+    "memoTitle": "Aobaの 採用ページ（上級で 聞いた こと）"
+  },
+  "tests": [
+    {
+      "say": "このページの目的は何ですか",
+      "card": "purpose"
+    },
+    {
+      "say": "茶道の先生はどんな仕事をしますか",
+      "card": "job1"
+    },
+    {
+      "say": "店長は何をしますか",
+      "card": "job2"
+    },
+    {
+      "say": "応募の条件は何ですか",
+      "card": "cond"
+    },
+    {
+      "say": "英語は必要ですか",
+      "card": "cond"
+    },
+    {
+      "say": "いつから働きますか",
+      "card": "start"
+    },
+    {
+      "say": "給料はいくらですか",
+      "card": "pay"
+    },
+    {
+      "say": "ページの予算はいくらですか",
+      "card": "budget"
+    },
+    {
+      "say": "ページはいつまでに作りますか",
+      "card": "deadline"
+    },
+    {
+      "say": "納期はいつですか",
+      "card": "deadline"
+    },
+    {
+      "say": "応募のあとはどうなりますか",
+      "card": "apply"
+    },
+    {
+      "say": "なぜプノンペンに店を出しますか",
+      "card": "why"
+    },
+    {
+      "say": "ページの色はどんな感じがいいですか",
+      "card": "design"
+    },
+    {
+      "say": "新しい店はどこですか",
+      "result": "known"
+    },
+    {
+      "say": "何人募集しますか",
+      "result": "known"
+    },
+    {
+      "say": "写真はありますか",
+      "result": "undecided"
+    },
+    {
+      "say": "いつ",
+      "result": "unclear"
+    },
+    {
+      "say": "お金は",
+      "result": "unclear"
+    }
+  ],
+  "adv": {
+    "cards": {
+      "purpose": {
+        "kind": "reason",
+        "first": "応募して もらう ことです。",
+        "need": ["なぜ", "どうして", "理由"]
+      },
+      "job1": {
+        "kind": "confirm",
+        "first": "茶道の 仕事を いろいろ します。",
+        "need": ["具体的", "たとえば", "どんな", "何を", "くわしく"]
+      },
+      "job2": {
+        "kind": "confirm",
+        "first": "店の 全部を 見ます。",
+        "need": ["具体的", "たとえば", "何を", "くわしく"]
+      },
+      "cond": {
+        "kind": "reason",
+        "first": "英語か クメール語で 話せる 人です。",
+        "need": ["なぜ", "どうして", "理由"]
+      },
+      "start": {
+        "kind": "confirm",
+        "first": "夏ごろから お願いしたいです。",
+        "need": ["何月", "いつ", "具体的"]
+      },
+      "pay": {
+        "kind": "confirm",
+        "first": "経験で 変わります。",
+        "need": ["いくら", "何円", "具体的", "たとえば"]
+      },
+      "budget": {
+        "kind": "confirm",
+        "first": "あまり 高く ない ほうが いいです。",
+        "need": ["いくら", "何円", "具体的"]
+      },
+      "deadline": {
+        "kind": "reason",
+        "first": "6月の 終わりまでに お願いします。",
+        "need": ["なぜ", "どうして", "理由"]
+      }
+    },
+    "always": ["もう 少し くわしく", "もう少し くわしく", "もう すこし くわしく"],
+    "again": "すみません、もう 一度 お願いします。",
+    "next": {
+      "confirm": "あいまいな 答えです。数字や 名前で 確かめましょう。",
+      "reason": "答えが 出ました。理由も 聞きましょう。"
+    },
+    "opened": {
+      "confirm": "はっきり しました！ カードが 開きました。",
+      "reason": "理由が 分かりました！ カードが 開きました。"
+    },
+    "miss": {
+      "confirm": "まだ あいまいです。「具体的に」を 使って 聞きましょう。",
+      "reason": "理由が まだです。「なぜ」を 使って 聞きましょう。"
+    },
+    "handoff": "次の 人に 代わります。この カードは あとで もう一度 聞けます。",
+    "halfTitle": "まだ はっきり して いない こと",
+    "minutes": {
+      "title": "議事録",
+      "context": "The learner (JLPT N5-N4) is a new employee at a small IT company. After a meeting with the client (the president of a matcha cafe company) about a recruitment web page for a new shop in Phnom Penh, the learner writes the meeting minutes in Japanese, in three parts: what was decided, what is not decided yet, and what to do next. Facts from the meeting: budget 500,000 yen; deadline end of June because hiring starts in July; staff start around August; tea teacher salary from 300,000 yen a month, shop manager from 350,000 yen; staff must speak English or Khmer; tea teachers need a tea ceremony license. Photos for the page are still under discussion; the client will answer by email next week.",
+      "fields": [
+        {
+          "id": "decided",
+          "label": "決まった こと",
+          "help": "山本社長が はっきり 答えた ことを 書きます。",
+          "check": "Does it state at least two concrete facts that the client clearly answered (budget, deadline, salary, start month, requirements, job tasks)? Two or more facts = clear, one fact = partial.",
+          "fix": {
+            "missing": "山本社長が はっきり 答えた 数字や 日にちを 書きましょう。",
+            "partial": "決まった ことを もう 1つ 書きましょう。"
+          }
+        },
+        {
+          "id": "open",
+          "label": "まだ 決まって いない こと",
+          "help": "あいまいな ままの ことや、相談中の ことを 書きます。",
+          "check": "Does it state at least one thing that is still not decided or still vague (for example the photos, which are still under discussion)?",
+          "fix": {
+            "missing": "相談中と 言われた ことを 書きましょう。",
+            "partial": "まだ 決まって いない ことの 名前を 書きましょう。"
+          }
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "だれが・いつ・何を するかを 書きます。",
+          "check": "Does it say what will happen next and when (for example: wait for the client's email next week, or confirm something by email)?",
+          "fix": {
+            "missing": "だれが・いつ・何を するかを 書きましょう。",
+            "partial": "いつ 何を するかを はっきり 書きましょう。"
+          }
+        }
+      ],
+      "facts": {
+        "purpose": ["応募", "興味"],
+        "job1": ["茶道を 教え", "イベント"],
+        "job2": ["スタッフ", "お金", "本社", "報告"],
+        "cond": ["英語", "クメール語", "資格"],
+        "start": ["8月"],
+        "pay": ["30万", "35万"],
+        "budget": ["50万"],
+        "deadline": ["6月", "7月"]
+      },
+      "cardWords": {
+        "purpose": ["目的"],
+        "job1": ["茶道"],
+        "job2": ["店長"],
+        "cond": ["条件", "資格"],
+        "start": ["いつから", "8月", "働く 日"],
+        "pay": ["給料"],
+        "budget": ["予算"],
+        "deadline": ["納期", "いつまで", "6月"]
+      },
+      "said": ["photo"],
+      "openWords": ["写真", "相談中", "相談"],
+      "nextWords": ["来週", "メール", "返事", "確認", "聞く", "聞き", "連絡", "待つ", "待ち"],
+      "politeFix": "です・ます で 書きましょう。",
+      "memoTitle": "Aobaの 議事録"
+    }
+  }
+}
