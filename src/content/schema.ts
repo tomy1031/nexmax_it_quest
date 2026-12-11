@@ -17,6 +17,17 @@ export const learnerText = z
     "学生が読む文に < > { } | は使えない（ふりがなは辞書で付ける）",
   );
 
+/** 3段の ヒント（docs/design/12_1日目の流れ.md §3）。点は 引かない。何段まで 見たかは hintLevel（0〜3）に 記録する。 */
+export const hintLadder = z.object({
+  /** 1段目: 言葉の 意味だけ（content/words.json の id。1〜3つ）。ことばカードを 出す。 */
+  words: z.array(z.string()).min(1).max(3),
+  /** 2段目: 見る 所。target は 光らせる 所（HTML の data-hint-target か 3D の Interactable の id）。 */
+  look: z.object({ target: z.string().min(1), text: learnerText }),
+  /** 3段目: 答えに 近い ヒント（答えそのもの＝正解の 選択肢の 文・書く 文の 見本は 書かない）。 */
+  near: learnerText,
+});
+export type HintLadder = z.infer<typeof hintLadder>;
+
 export const furiganaEntry = z.tuple([z.string().min(1), z.string().regex(/^[ぁ-ゖー・\s]+$/)]);
 export const furiganaFile = z.object({
   $comment: z.string().optional(),
@@ -165,6 +176,8 @@ type BeatShape =
       target?: string;
       arrow?: boolean;
       hints?: string[];
+      /** 3段の ヒント。あれば hints の 代わりに 25・45・70秒で 1段ずつ 出す。 */
+      ladder?: HintLadder;
       /** 文の前に出す線のマーク（御堂筋線なら ["M"]）。 */
       lines?: string[];
     }
@@ -211,6 +224,7 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
       target: z.string().optional(),
       arrow: z.boolean().optional(),
       hints: z.array(learnerText).max(3).optional(),
+      ladder: hintLadder.optional(),
       lines: z.array(z.string()).optional(),
     }),
     z.object({ t: z.literal("clear-objective") }),
@@ -1022,8 +1036,8 @@ export const kyuryoFile = z.object({
   slips: z.array(payslip).min(1),
   /** 読む 確認（選択式。明細を 見ながら 答える）。 */
   quiz: z.array(slipQuiz).min(1),
-  /** 自分で 計算して 手取りを 入れる（slip の id）。 */
-  keisan: z.object({ slip: z.string(), ng: learnerText, ok: learnerText, hint: learnerText }),
+  /** 自分で 計算して 手取りを 入れる（slip の id）。ヒントは 3段（§3-3: 1 総支給額・控除 → 2 合計の 行を 光らせる → 3 式）。 */
+  keisan: z.object({ slip: z.string(), ng: learnerText, ok: learnerText, ladder: hintLadder }),
   /** 山田さんの 明細の まちがいを 見つける（メモと くらべる）。rows の どれを 押しても 正解。 */
   machigai: z.object({
     slip: z.string(),
