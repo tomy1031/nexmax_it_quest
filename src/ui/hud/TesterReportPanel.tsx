@@ -12,6 +12,7 @@ import {
   type BugReportJudgeResult,
 } from "@/lib/ai/decisions";
 import { LiveError, liveAvailable, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings } from "@/lib/store";
 import { bugReportLine } from "@/lib/bug-report";
@@ -135,6 +136,15 @@ export function TesterReportPanel({
       audioWavBase64: wav,
     });
     setGrade(result);
+    // 先生の 画面へ: 声で 言った 報告の 文字（聞きとれた 文だけ。声の 音は 送らない）
+    logAnswer({
+      kind: "speak",
+      itemId: `tester:${task.id}:report`,
+      label: t("tester.liveMic"),
+      answer: spoken,
+      result: result.passed ? "ok" : "ng",
+      ...(result.source === "decision" ? { judge: "ai" as const } : {}),
+    });
     if (result.passed) {
       playSfx("ok");
       setLivePhase("done");

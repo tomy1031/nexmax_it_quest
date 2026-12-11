@@ -1,0 +1,113 @@
+import { supabaseClient, useAuth } from "@/lib/auth";
+import {
+  ANSWER_BATCH,
+  ANSWER_QUEUE_MAX,
+  ANSWER_SEND_GAP_MS,
+  nextTry,
+  toAnswerPayload,
+  type AnswerInput,
+  type AnswerPayload,
+} from "@/lib/answers-rules";
+import { FAKE_PROFILE_ID, fakeProgress } from "@/lib/progress-fake";
+import { usePlay } from "@/stages/play-store";
+
+/**
+ * 学生の 答えを DB（itquest_answers）に 送る（docs/design/05_先生の画面.md §7）。
+ * 先生が「どの 問題で・どんな 答えが 多いか」を 見て、授業の 方針を 決める ために 使う（tomy さん 2026-12-11）。
+ *
+ * - 画面の 部品は、答えを 判定した 所で logAnswer を 呼ぶだけ（送る・ためる・止めるは ここが 決める）。
+ * - ログインして いる 人だけ 送る（にせの DB＝window.__fakeProgress が ある ときは それに 書く）。
+ * - 10秒に 1回、または 20こ たまったら まとめて 送る。場面が かわった・ステージが 終わった・ページを 閉じる ときにも 送る。
+ * - 表が まだ DB に 無い・サーバーが 止まって いる ときは、何も 言わずに やめる（エラーを 画面に 出さない。遊ぶのは 止めない）。
+ * - 送るのは 文字だけ。**声（音）は 送らない。**
+ */
+
+/** 表・列が 無い ときの 合図（Postgres・PostgREST）。来たら その ページでは もう 送らない。 */
+const MISSING = new Set(["42P01", "42703", "PGRST204", "PGRST205"]);
+
+let started = false;
+let disabled = false;
+let queue: AnswerPayload[] = [];
+const tries = new Map<string, number>();
+let timer: number | null = null;
+let sending: Promise<void> = Promise.resolve();
+
+function loggedIn(): boolean {
+  return Boolean(fakeProgress()) || Boolean(useAuth.getState().session);
+}
+
+async function send(rows: AnswerPayload[]): Promise<void> {
+  if (disabled || rows.length === 0) return;
+  const fake = fakeProgress();
+  if (fake) {
+    fake.answers ??= [];
+    fake.answers.push(...rows.map((r) => ({ ...r, profile_id: FAKE_PROFILE_ID })));
+    return;
+  }
+  const uid = useAuth.getState().session?.user.id;
+  if (!uid) return;
+  try {
+    const supabase = await supabaseClient();
+    const { error, status } = await supabase
+      .from("itquest_answers")
+      .insert(rows.map((r) => ({ ...r, profile_id: uid })));
+    if (error && (MISSING.has(error.code) || status === 404)) disabled = true;
+    // ほかの エラー（決まりに 合わない 行など）は、その 分を 捨てる。同じ 行を 何度も 送らない。
+  } catch {
+    // つながらない ときは 次の 回に もう一度 送る（ためすぎない）
+    queue = [...rows, ...queue].slice(0, ANSWER_QUEUE_MAX);
+  }
+}
+
+/** たまった 分を すぐ 送る（前の 送信が 終わってから。順番を くずさない）。 */
+export function flushAnswers(): Promise<void> {
+  if (timer !== null) window.clearTimeout(timer);
+  timer = null;
+  if (queue.length === 0 || disabled || !loggedIn()) return sending;
+  const rows = queue;
+  queue = [];
+  sending = sending.then(() => send(rows));
+  return sending;
+}
+
+/**
+ * 学生が 1回 答えた ことを 知らせる。判定が 出た 所で 呼ぶ（1回の 答えに 1回。画面を 描きなおす たびに 呼ばない）。
+ * ログインして いない ときは 何も しない。失敗しても 何も 投げない（遊ぶのを 止めない）。
+ */
+export function logAnswer(a: AnswerInput): void {
+  try {
+    if (typeof window === "undefined" || disabled || !loggedIn()) return;
+    const play = usePlay.getState();
+    const where = a.where ?? { stageId: play.stageId, sectionId: play.sectionId };
+    const key = `${where.stageId}/${where.sectionId}/${a.itemId}`;
+    const row = toAnswerPayload(a, where, nextTry(tries, key));
+    if (!row) return;
+    if (queue.length >= ANSWER_QUEUE_MAX) queue.shift();
+    queue.push(row);
+    if (queue.length >= ANSWER_BATCH) {
+      void flushAnswers();
+      return;
+    }
+    timer ??= window.setTimeout(() => {
+      timer = null;
+      void flushAnswers();
+    }, ANSWER_SEND_GAP_MS);
+  } catch {
+    // 記録の 失敗で 遊ぶのを 止めない
+  }
+}
+
+/** アプリの 起動で 1回 呼ぶ（src/main.tsx）。 */
+export function startAnswers(): void {
+  if (started || typeof window === "undefined") return;
+  started = true;
+  usePlay.subscribe((s, prev) => {
+    // 場面が かわった・ステージが 終わった ときは、たまった 分を 送る（先生の 画面に 早く 出す）
+    if (s.sectionId !== prev.sectionId || s.stageId !== prev.stageId || (s.ended && !prev.ended)) {
+      void flushAnswers();
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") void flushAnswers();
+  });
+}

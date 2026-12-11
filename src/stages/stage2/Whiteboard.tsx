@@ -1,6 +1,6 @@
-import meetingJson from "@content/meetings/aoba-kickoff.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { drawRuby, FONT_FAMILY, measureRuby, roundRect } from "@/factory/text-canvas";
+import { meetingContent } from "@/lib/meeting/content";
 import { t } from "@/lib/t";
 import { pickCard, useBoard } from "@/stages/stage2/board-store";
 
@@ -8,20 +8,11 @@ import { pickCard, useBoard } from "@/stages/stage2/board-store";
  * 会議室A の かべの ホワイトボード（3D。VR でも 読める ように、質問に 要る ことは ここにも 出す。AGENTS.md ルール10）。
  * 左「わかった こと」（緑。fx: board-known で 入る）・右「まだ わからない こと」（「？」の カード 8まい）。
  * カードは 押すと えらべる（CanvasPanel の onPick。VR では コントローラーの 光線）。開くと 絵文字と 短い 答えに なる。
+ * 上級（03_ステージ2.md §9）は、1回目の 答えだけ 聞いた カードが「半分」（🌫️ 確かめる ／ 💬 理由を 聞く の 印）。
  */
 
-interface CardLike {
-  id: string;
-  icon: string;
-  label: string;
-  short?: string;
-  answer?: string;
-}
-const MEETING = meetingJson as unknown as {
-  known: CardLike[];
-  cards: CardLike[];
-  bonus: CardLike[];
-};
+/** カードの 並びは 初級も 上級も 同じ（押した 所の 判定に 使う）。 */
+const MEETING = meetingContent("aoba-kickoff")!;
 
 export const BOARD_W = 3.2;
 export const BOARD_H = 1.7;
@@ -120,14 +111,17 @@ export function Whiteboard({ position }: { position: [number, number, number] })
   const opened = useBoard((s) => s.opened);
   const selected = useBoard((s) => s.selected);
   const pickable = useBoard((s) => s.pickable);
+  const half = useBoard((s) => s.half);
+  const meetingId = useBoard((s) => s.meetingId);
+  const m = meetingContent(meetingId) ?? MEETING;
   const fontText = [
     t("s2.boardKnown"),
     t("s2.boardUnknown"),
     t("s2.boardWaiting"),
     t("s2.boardBonus"),
-    ...MEETING.known.map((k) => k.label + (k.answer ?? "")),
-    ...MEETING.cards.map((c) => c.label + (c.short ?? "")),
-    ...MEETING.bonus.map((c) => c.label + (c.short ?? "")),
+    ...m.known.map((k) => k.label + k.answer),
+    ...m.cards.map((c) => c.label + c.short),
+    ...m.bonus.map((c) => c.label + c.short),
   ].join("");
 
   return (
@@ -146,7 +140,7 @@ export function Whiteboard({ position }: { position: [number, number, number] })
         height={BOARD_H}
         ppm={PPM}
         fontText={fontText}
-        deps={[known, opened.join(","), selected, pickable]}
+        deps={[known, opened.join(","), selected, pickable, half.join(","), m.id]}
         draw={(ctx, w, h) => {
           ctx.fillStyle = "#fdfdfb";
           ctx.fillRect(0, 0, w, h);
@@ -167,7 +161,7 @@ export function Whiteboard({ position }: { position: [number, number, number] })
             );
           } else {
             const rowH = h * 0.135;
-            MEETING.known.forEach((k, i) => {
+            m.known.forEach((k, i) => {
               const y = h * 0.17 + i * rowH;
               ctx.fillStyle = "#e3f5ea";
               roundRect(ctx, pad, y, lw - pad, rowH - h * 0.015, 18);
@@ -175,7 +169,7 @@ export function Whiteboard({ position }: { position: [number, number, number] })
               emoji(ctx, k.icon, pad + rowH * 0.45, y + rowH * 0.46, rowH * 0.5);
               drawBlock(
                 ctx,
-                k.answer ?? k.label,
+                k.answer,
                 pad + rowH * 0.95,
                 y - 4,
                 lw - pad - rowH * 1.0,
@@ -187,7 +181,7 @@ export function Whiteboard({ position }: { position: [number, number, number] })
             });
           }
           // ボーナス（カードに 無い ことを 聞き出した とき）
-          const bonus = MEETING.bonus.filter((b) => opened.includes(b.id));
+          const bonus = m.bonus.filter((b) => opened.includes(b.id));
           if (bonus.length > 0) {
             const by = h * 0.72;
             pill(ctx, `⭐ ${t("s2.boardBonus")}`, pad, by, h * 0.075, "#b8741a");
@@ -202,7 +196,7 @@ export function Whiteboard({ position }: { position: [number, number, number] })
               emoji(ctx, b.icon, x + chipH * 0.35, y + chipH * 0.45, chipH * 0.45);
               drawBlock(
                 ctx,
-                b.short ?? b.label,
+                b.short,
                 x + chipH * 0.7,
                 y - 6,
                 cw - chipH * 0.75,
@@ -219,20 +213,22 @@ export function Whiteboard({ position }: { position: [number, number, number] })
           // ── 右: まだ わからない こと ──
           pill(ctx, t("s2.boardUnknown"), w * 0.385, h * 0.04, h * 0.1, "#5c463a");
           for (const r of cardRects(w, h)) {
-            const c = MEETING.cards.find((x) => x.id === r.id)!;
+            const c =
+              m.cards.find((x) => x.id === r.id) ?? MEETING.cards.find((x) => x.id === r.id)!;
             const open = opened.includes(c.id);
             const sel = selected === c.id && !open;
-            ctx.fillStyle = open ? "#1f8a5c" : sel ? "#fff3c4" : "#fff8ea";
+            const halfKind = !open && half.includes(c.id) ? m.adv?.cards[c.id]?.kind : undefined;
+            ctx.fillStyle = open ? "#1f8a5c" : sel ? "#fff3c4" : halfKind ? "#e6ecfb" : "#fff8ea";
             roundRect(ctx, r.x, r.y, r.w, r.h, 22);
             ctx.fill();
-            ctx.lineWidth = sel ? 10 : 4;
-            ctx.strokeStyle = sel ? "#e08a1e" : open ? "#16704a" : "#e2cfae";
+            ctx.lineWidth = sel ? 10 : halfKind ? 6 : 4;
+            ctx.strokeStyle = sel ? "#e08a1e" : open ? "#16704a" : halfKind ? "#6d7fc4" : "#e2cfae";
             ctx.stroke();
             emoji(ctx, c.icon, r.x + r.w / 2, r.y + r.h * 0.2, r.h * 0.22);
             if (open) {
               drawBlock(
                 ctx,
-                c.short ?? c.label,
+                c.short,
                 r.x + r.w / 2,
                 r.y + r.h * 0.34,
                 r.w - 20,
@@ -251,11 +247,22 @@ export function Whiteboard({ position }: { position: [number, number, number] })
                 30,
                 "#47352b",
               );
-              ctx.font = `900 ${r.h * 0.2}px ${FONT_FAMILY}`;
-              ctx.fillStyle = sel ? "#e08a1e" : "#c9a56a";
-              ctx.textAlign = "center";
-              ctx.fillText("？", r.x + r.w / 2, r.y + r.h * 0.93);
-              ctx.textAlign = "left";
+              if (halfKind) {
+                // 半分: 1回目の 答えだけ 聞いた（🌫️ あいまい ／ 💬 理由が まだ）
+                emoji(
+                  ctx,
+                  halfKind === "confirm" ? "🌫️" : "💬",
+                  r.x + r.w / 2,
+                  r.y + r.h * 0.86,
+                  r.h * 0.17,
+                );
+              } else {
+                ctx.font = `900 ${r.h * 0.2}px ${FONT_FAMILY}`;
+                ctx.fillStyle = sel ? "#e08a1e" : "#c9a56a";
+                ctx.textAlign = "center";
+                ctx.fillText("？", r.x + r.w / 2, r.y + r.h * 0.93);
+                ctx.textAlign = "left";
+              }
             }
           }
         }}
