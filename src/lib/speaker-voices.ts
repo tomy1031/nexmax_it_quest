@@ -65,9 +65,10 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   gamen: { geminiVoice: "Kore", gender: "f", pitch: 1.0, rate: 0.86 },
 };
 
+// 大学生の アバターの 声（tomy さん 2026-12-11: 若くて 元気な 男性・女性の 声）
 export const AVATAR_VOICE_PROFILES: Record<Figure, SpeakerVoiceProfile> = {
-  m: { geminiVoice: "Orus", gender: "m", pitch: 0.96, rate: 0.86 },
-  f: { geminiVoice: "Leda", gender: "f", pitch: 1.08, rate: 0.86 },
+  m: { geminiVoice: "Fenrir", gender: "m", pitch: 1.04, rate: 0.88 },
+  f: { geminiVoice: "Leda", gender: "f", pitch: 1.12, rate: 0.88 },
 };
 
 const DEFAULT_PROFILE: SpeakerVoiceProfile = SPEAKER_VOICES.nexmax!;

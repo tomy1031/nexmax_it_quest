@@ -25,7 +25,8 @@
     "prepare": "husky",
     "shots": "node scripts/shots.mjs",
     "audit:ui": "node scripts/audit_ui.mjs",
-    "audit:speech": "tsx scripts/audit_speech.ts"
+    "audit:speech": "tsx scripts/audit_speech.ts",
+    "audio:generate": "tsx scripts/generate_audio.ts"
   },
   "dependencies": {
     "@google/genai": "^2.16.0",
