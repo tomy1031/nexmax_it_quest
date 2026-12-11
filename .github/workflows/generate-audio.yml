@@ -6,12 +6,12 @@ on:
       batch_size:
         description: "1回で作る音声の件数（0 で未生成をぜんぶ）"
         required: false
-        default: "200"
+        default: "300"
         type: string
       concurrency:
-        description: "同時実行数（レート制限を避けるため 2〜4 推奨）"
+        description: "同時実行数（レート制限を避けるため 2 推奨）"
         required: false
-        default: "3"
+        default: "2"
         type: string
       verify:
         description: "音声認識（ASR）で読みの正しさを自動チェック・リトライする"
@@ -56,6 +56,7 @@ jobs:
           npm run audio:generate -- \
             --limit "${{ inputs.batch_size }}" \
             --concurrency "${{ inputs.concurrency }}" \
+            --max-minutes 48 \
             --allow-partial \
             $VERIFY_FLAG
 

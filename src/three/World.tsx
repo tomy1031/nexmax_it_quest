@@ -11,6 +11,7 @@ import { LifeScene } from "@/stages/life/scenes";
 import { isSesScene } from "@/stages/ses/scene-ids";
 import { SesScene } from "@/stages/ses/scenes";
 import { CameraRig } from "@/three/CameraRig";
+import { FpsWatch } from "@/three/FpsWatch";
 import { ClickRing, Companion, ObjectiveMarker } from "@/three/helpers";
 import { Player } from "@/three/Player";
 
@@ -53,6 +54,7 @@ export function World() {
       <ObjectiveMarker />
       <ClickRing />
       <CameraRig />
+      <FpsWatch />
     </Canvas>
   );
 }
