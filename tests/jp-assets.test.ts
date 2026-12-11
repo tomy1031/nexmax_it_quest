@@ -96,7 +96,8 @@ describe("日本の 3D 素材", () => {
       files.add(m.file);
       // 1ファイル 1.5MB まで（大きい建物だけ 2.5MB まで。docs/design/12_日本の3D素材.md §3）
       expect(m.maxKB).toBeLessThanOrEqual(2500);
-      expect([512, 1024]).toContain(m.tex);
+      // 絵は 512・1024 px（食べ物と 小さい 物だけ 256 px。§6「食べ物」）
+      expect([256, 512, 1024]).toContain(m.tex);
     }
   });
 

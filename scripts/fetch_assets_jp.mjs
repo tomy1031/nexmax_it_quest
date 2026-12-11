@@ -15,6 +15,7 @@
  *
  * --force      元の GLB も、できたファイルも、作り直す。
  * --list slug  キットの中の形（ノードの名前・寸法・三角形の数）を並べるだけ（pick を決めるため）。
+ * --only 先頭   file がその先頭で始まる行だけを作る（例: --only food/。ほかの行の素材は取りに行かない）。
  */
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
@@ -53,6 +54,8 @@ const OUT = join(ROOT, "public/models/jp");
 const UA = "curl/8.5.0";
 const force = process.argv.includes("--force");
 const listAt = process.argv.indexOf("--list");
+const onlyAt = process.argv.indexOf("--only");
+const only = onlyAt > 0 ? process.argv[onlyAt + 1] : null;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lastFetch = 0;
@@ -294,6 +297,7 @@ const rows = [];
 let failed = false;
 
 for (const a of manifest.models) {
+  if (only && !a.file.startsWith(only)) continue;
   const out = join(OUT, `${a.file}.glb`);
   const stamp = JSON.stringify(a);
   if (!force && built[a.file]?.stamp === stamp && (await exists(out))) {

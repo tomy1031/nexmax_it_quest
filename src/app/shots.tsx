@@ -28,6 +28,7 @@ import charactersJson from "@content/characters.json";
 import { CarPanel } from "@/stages/stage1/OfficeScenes";
 import { npcLook } from "@/three/Crowd";
 import { WHY_SHOTS } from "@/app/why-shots";
+import { FOOD_SHOTS } from "@/app/food-shots";
 import type { AvatarConfig, HairStyle } from "@/lib/store";
 
 const PLACES = placesJson as PlacesFile;
@@ -1253,3 +1254,6 @@ SHOTS.yamamoto = {
 
 /** 日本の なぜ？の カードの 絵（src/app/why-shots.tsx）。 */
 Object.assign(SHOTS, WHY_SHOTS);
+
+/** 日本の 3D 素材の 料理と 店の 見本（src/app/food-shots.tsx。開発用）。 */
+Object.assign(SHOTS, FOOD_SHOTS);
