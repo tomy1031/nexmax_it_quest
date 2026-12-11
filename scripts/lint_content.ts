@@ -55,6 +55,7 @@ import {
   kyuryoFile,
   iraiFile,
   kintaiFile,
+  dressCodeFile,
   SLIP_TOTALS,
   type Beat,
 } from "../src/content/schema";
@@ -177,6 +178,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/pullreqs.json", pullreqsFile],
   ["content/my-pulls.json", myPullsFile],
   ["content/incidents.json", incidentsFile],
+  ["content/dress-code.json", dressCodeFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -843,6 +845,10 @@ for (const [path, data] of parsed) {
       }
       if (b.t === "wait" && b.else)
         for (const [k, v] of Object.entries(b.else)) walk(v, `${w}.else.${k}`);
+      if (b.t === "by-outfit") {
+        walk(b.suit, `${w}.suit`);
+        walk(b.other, `${w}.other`);
+      }
     });
   };
   for (const s of stage.sections) {
@@ -871,6 +877,10 @@ for (const [path, data] of parsed) {
         b.options.forEach((o, j) => o.then && sayLength(o.then, `${w}.options[${j}]`));
       if (b.t === "wait" && b.else)
         for (const [k, v] of Object.entries(b.else)) sayLength(v, `${w}.else.${k}`);
+      if (b.t === "by-outfit") {
+        sayLength(b.suit, `${w}.suit`);
+        sayLength(b.other, `${w}.other`);
+      }
     });
   };
   for (const s of stage.sections) sayLength(s.beats, `${path}#${s.id}`);

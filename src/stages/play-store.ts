@@ -58,6 +58,8 @@ export interface PlayState {
   dream: { text: string; icon: string; x?: number; y?: number }[] | null;
   /** 思いうかべる場面の絵（なければ絵文字を出す）。 */
   dreamImage: string | null;
+  /** 思いうかべる 場面の 見出し（無ければ いつもの 見出し）。 */
+  dreamTitle: string | null;
   focus: string | null;
   chapterBanner: number | null;
   log: Line[];
@@ -102,6 +104,7 @@ export const initialPlay: PlayState = {
   verdict: null,
   dream: null,
   dreamImage: null,
+  dreamTitle: null,
   focus: null,
   chapterBanner: null,
   log: [],

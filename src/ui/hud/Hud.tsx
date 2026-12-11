@@ -390,6 +390,7 @@ function Verdict() {
 function Dream() {
   const dream = usePlay((s) => s.dream);
   const dreamImage = usePlay((s) => s.dreamImage);
+  const dreamTitle = usePlay((s) => s.dreamTitle);
   const [imgOk, setImgOk] = useState(true);
   if (!dream) return null;
   const showImg = Boolean(dreamImage) && imgOk;
@@ -405,7 +406,7 @@ function Dream() {
         data-testid="dream"
       >
         <p className="text-xl font-extrabold">
-          <RubyText text={t("hud.dream")} />
+          <RubyText text={dreamTitle ?? t("hud.dream")} />
         </p>
         {showImg && dreamImage && (
           <div className="@container relative w-[min(80vw,760px,calc((100vh-15rem)*1.5))]">

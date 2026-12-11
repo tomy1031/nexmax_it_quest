@@ -4,6 +4,8 @@ import { onFx } from "@/stages/events";
 import { playActions, usePlay } from "@/stages/play-store";
 import { NMChat } from "@/ui/hud/NMChat";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
+import { DressCodePanel } from "@/ui/hud/DressCodePanel";
+import { JugyoPanel } from "@/ui/hud/JugyoPanel";
 import { RouteMapQuiz } from "@/ui/hud/RouteMapQuiz";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { RubyText } from "@/ui/RubyText";
@@ -75,7 +77,7 @@ export function Panels() {
       )}
       {panel.id === "avatar" && (
         <AvatarEditor
-          mode={panel.mode === "suit" ? "suit" : "free"}
+          mode={panel.mode === "today" || panel.mode === "suit" ? "today" : "free"}
           onDone={() => {
             questEvents.emit("avatar:done");
             close();
@@ -83,6 +85,10 @@ export function Panels() {
         />
       )}
       {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
+      {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
+      {panel.id === "jugyo" && (
+        <JugyoPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
       {panel.id === "food-menu" && (
         <FoodMenuPanel
           level={panel.mode?.startsWith("advanced") ? "advanced" : "basic"}

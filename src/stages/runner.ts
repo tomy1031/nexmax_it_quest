@@ -107,9 +107,12 @@ export class StageRunner {
     // 最初の場面から始めるときは、前に遊んだときの 持ち物（定期券など）を消す
     // （「最初から」で定期券が残り、券売機で チャージしか えらべなかった。tomy さん 2026-11-23）
     if (index === 0) useGame.getState().resetRun();
-    // 着がえ（スーツ）の場面より あとから始めたのに 寝巻きのままなら、スーツにする（駅で寝巻きにならないように）
+    // 着がえの場面より あとから始めたのに 寝巻きのままなら、スーツにする（駅で寝巻きにならないように）。
+    // 着がえで 自分で 選んだ 服は そのまま（服は どれでも 選べる。tomy さん 2026-12-11）
     const dressAt = stage.sections.findIndex((sec) =>
-      sec.beats.some((b) => b.t === "panel" && b.id === "avatar" && b.mode === "suit"),
+      sec.beats.some(
+        (b) => b.t === "panel" && b.id === "avatar" && (b.mode === "suit" || b.mode === "today"),
+      ),
     );
     if (dressAt >= 0 && index > dressAt && useGame.getState().avatar.outfit === "pajama")
       useGame.getState().setAvatar({ outfit: "suit" });
@@ -417,6 +420,9 @@ export class StageRunner {
       case "wear":
         useGame.getState().setAvatar({ outfit: beat.outfit });
         return;
+      case "by-outfit":
+        await this.runBeats(useGame.getState().avatar.outfit === "suit" ? beat.suit : beat.other);
+        return;
       case "pose": {
         if (beat.pose === "bow") {
           player.emote = { kind: "bow", until: performance.now() + 1400 };
@@ -456,10 +462,14 @@ export class StageRunner {
         return;
       }
       case "dream": {
-        usePlay.setState({ dream: beat.items, dreamImage: beat.image ?? null });
+        usePlay.setState({
+          dream: beat.items,
+          dreamImage: beat.image ?? null,
+          dreamTitle: beat.title ?? null,
+        });
         await this.waitFor("next");
         this.check();
-        usePlay.setState({ dream: null, dreamImage: null });
+        usePlay.setState({ dream: null, dreamImage: null, dreamTitle: null });
         return;
       }
       case "word-check":

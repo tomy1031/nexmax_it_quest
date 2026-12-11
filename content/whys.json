@@ -504,6 +504,15 @@
       "en": "Many office buildings record when your ID card passes the gate. When you enter or correct your working time by hand, you write a time that matches such records. Japan's labor guidelines also ask companies to check working time against objective records like entry and exit logs or PC usage logs.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "nyushashiki-suit",
+      "title": "なぜ 入社式は みんな 同じような スーツ？",
+      "text": "入社式は 会社の 大事な 式です。みんな きちんと した 服で 来ます。",
+      "more": "黒・紺・グレーの スーツが 多いです。次の 日から、服は 会社の きまりで 決めます。",
+      "en": "The entrance ceremony is a formal company event, so most new staff wear a dark suit (black, navy or gray). From the next day, people follow the company's own dress code.",
+      "image": "/img/tips/suit.webp",
+      "pose": "guide"
     }
   ]
 }

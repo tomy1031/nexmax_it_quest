@@ -160,6 +160,10 @@ export const panelId = z.enum([
   "redeliver",
   /** 郵便を 受け取る サイン（指で 書く。§5-7）。 */
   "sign",
+  /** 服装の きまりの 謎解き（カレンダーに 服の カードを 置く → 理由を 1文で 書く。content/dress-code.json。docs/design/12_1日目の流れ.md §1-2）。 */
+  "dress-code",
+  /** 授業の 受け方を その場で やって みる（mode: hint = 💡の 練習・stop = 場面で 止まる。docs/design/12_1日目の流れ.md §1-3）。 */
+  "jugyo",
   /** 給料明細（mode: read = 読む 確認・keisan = 手取りを 計算・machigai = 山田さんの まちがい・kakei = 予算。docs/design/08_ランチと飲み会.md §5-8）。 */
   "meisai",
   /** 先輩の 依頼を 聞き取る（mode: kiku = 声で 聞く・hatena = 足りない 所に「？」・memo = 依頼メモを うめる・tanaka = 田中さんの 話・ai = AI に たのむ。content/irai.json。docs/design/12_1日目の流れ.md §5-3）。 */
@@ -209,8 +213,14 @@ type BeatShape =
   | { t: "todo-done"; id: string }
   | { t: "memo-add"; id: string; title: string; text: string }
   | { t: "wear"; outfit: "suit" | "casual" | "kigurumi" | "pajama" }
+  | { t: "by-outfit"; suit: BeatShape[]; other: BeatShape[] }
   | { t: "pose"; pose: "bow" | "sit" | "stand"; anchor?: string }
-  | { t: "dream"; image?: string; items: { text: string; icon: string; x?: number; y?: number }[] }
+  | {
+      t: "dream";
+      image?: string;
+      title?: string;
+      items: { text: string; icon: string; x?: number; y?: number }[];
+    }
   | { t: "word-check" }
   | { t: "end" };
 
@@ -282,6 +292,11 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({ t: z.literal("memo-add"), id: z.string(), title: learnerText, text: learnerText }),
     /** 服を着せる（朝は 寝巻きで 起きる）。 */
     z.object({ t: z.literal("wear"), outfit: z.enum(["suit", "casual", "kigurumi", "pajama"]) }),
+    /**
+     * 自分の 服で 分かれる 台本（スーツなら suit、ほかの 服なら other を 流す）。
+     * 服は どれでも 選べる（tomy さん 2026-12-11）ので、叱らずに 言い方だけ 変える。
+     */
+    z.object({ t: z.literal("by-outfit"), suit: z.array(beat), other: z.array(beat) }),
     /** 自分の しせい（おじぎ・席に すわる・立つ）。sit は anchor の 場所に すわる。 */
     z.object({
       t: z.literal("pose"),
@@ -292,6 +307,8 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
       t: z.literal("dream"),
       /** 思いうかべる場面の絵（public/ からの道。例 "/img/dream/weekend.webp"）。あれば絵文字の代わりに出す。 */
       image: z.string().optional(),
+      /** 上に 出す 見出し（無ければ「週末に 行って みたいな……」）。授業の 受け方の「今日の 流れ」など。 */
+      title: learnerText.optional(),
       /** x・y は、絵の中で その名前を出す所（絵の左上からの %）。 */
       items: z
         .array(
@@ -2259,3 +2276,58 @@ export const libraryDirectionFile = z.object({
   manga: z.record(z.string(), z.array(z.array(z.number().int().min(0).nullable()))),
 });
 export type LibraryDirection = z.infer<typeof libraryDirectionFile>;
+
+// ── 服装の きまりの 謎解き（content/dress-code.json。docs/design/12_1日目の流れ.md §1-2） ──
+
+export const dressCodeFile = z.object({
+  $comment: z.string().optional(),
+  /** きまりの 表（ヘンディさんの 話。絵文字と 短い 文）。 */
+  rules: z
+    .array(
+      z.object({
+        id: z.string(),
+        icon: z.string(),
+        when: learnerText,
+        wear: learnerText,
+        ng: z.boolean().optional(),
+      }),
+    )
+    .min(2),
+  /** 服の カード。 */
+  cards: z.array(z.object({ id: z.string(), icon: z.string(), label: learnerText })).min(3),
+  /** カレンダーの 日。ok は 置いて よい カード、why は まちがえた ときの 1文。 */
+  days: z
+    .array(
+      z.object({
+        id: z.string(),
+        date: learnerText,
+        icon: z.string(),
+        what: learnerText,
+        ok: z.array(z.string()).min(1),
+        why: learnerText,
+      }),
+    )
+    .min(2),
+  ladder: hintLadder,
+  /** 理由を 1文で 書く（書く 練習。選ぶ 形に しない）。 */
+  write: z.object({
+    day: z.string(),
+    prompt: learnerText,
+    /** どれか 1つが 入って いれば 正解（キーが 無くても 動く 判定）。 */
+    keys: z.array(z.string()).min(1),
+    /** 文の 型（初級の 助け。答えの 全文は 書かない）。 */
+    pattern: learnerText,
+    ng: learnerText,
+    ok: learnerText,
+  }),
+  /** 💡の 練習（入社式の 授業の 受け方）。 */
+  hintQuiz: z.object({
+    question: learnerText,
+    /** 見る 物（お知らせの 小さな カード。id は 2段目で 光らせる 所）。 */
+    card: z.array(z.object({ id: z.string(), text: learnerText })).min(1),
+    options: z.array(learnerText).min(2),
+    answer: z.number().int().min(0),
+    ladder: hintLadder,
+  }),
+});
+export type DressCode = z.infer<typeof dressCodeFile>;
