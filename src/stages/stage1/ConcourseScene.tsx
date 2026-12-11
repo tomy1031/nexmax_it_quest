@@ -13,6 +13,8 @@ import {
 } from "@/factory/station-parts";
 import { LINE, STATION } from "@/factory/signs";
 import { Many, Prop } from "@/factory/props";
+import { JpProp } from "@/factory/jp-props";
+import { useSettings } from "@/lib/store";
 import { Poster, PosterRow } from "@/factory/subway-parts";
 import { TicketMachine } from "@/factory/TicketMachine";
 import { Interactable } from "@/three/Interactable";
@@ -58,6 +60,7 @@ export function ConcourseScene() {
   });
 
   const focus = usePlay((s) => s.focus);
+  const low = useSettings((st) => st.quality) === "low";
   const [gateOpen, setGateOpen] = useState(false);
 
   useEffect(
@@ -160,8 +163,15 @@ export function ConcourseScene() {
           r: Math.PI / 2,
         }))}
       />
-      <Many url="street/vending" at={[{ p: [8.7, 0, -7.55] }, { p: [9.85, 0, -7.55] }]} />
-      <Prop url="street/bin" position={[10.9, 0, -7.6]} />
+      {/* 日本の 3D 素材（docs/design/12_日本の3D素材.md §6 の 3）: 自動販売機 2台・分別の ごみ箱・案内の 地図板・公衆電話 */}
+      <JpProp url="station/vending-pair" position={[9.28, 0, -7.58]} />
+      {!low && (
+        <>
+          <JpProp url="station/recycle-sort" position={[11.3, 0, -7.66]} />
+          <JpProp url="station/map-board" position={[-7.2, 0, -7.75]} />
+          <JpProp url="station/phone" position={[-4.4, 0, -7.7]} />
+        </>
+      )}
       <Prop url="station/extinguisher" position={[-9, 0, -1.6]} />
       <Prop url="station/extinguisher" position={[9, 0, 4.4]} />
       <Prop url="station/wall-clock" position={[0, 0.7, -2.62]} />
