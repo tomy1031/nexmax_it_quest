@@ -1,15 +1,67 @@
 {
-  "memo-wo-toru": { "out": "public/img/tips/memo-wo-toru.webp", "width": 1280, "height": 960 },
+  "memo-wo-toru": {
+    "out": "public/img/tips/memo-wo-toru.webp",
+    "width": 1280,
+    "height": 960
+  },
   "jutaku-kaihatsu": {
     "out": "public/img/tips/jutaku-kaihatsu.webp",
     "width": 1280,
     "height": 960
   },
-  "aoba": { "out": "public/img/tips/aoba.webp", "width": 1280, "height": 960 },
-  "kikanai-to": { "out": "public/img/tips/kikanai-to.webp", "width": 1280, "height": 960 },
-  "listening-aisatsu": { "out": "public/img/listening/aisatsu.webp", "width": 800, "height": 800 },
-  "listening-jikan": { "out": "public/img/listening/jikan.webp", "width": 800, "height": 800 },
-  "listening-renraku": { "out": "public/img/listening/renraku.webp", "width": 800, "height": 800 },
-  "listening-soudan": { "out": "public/img/listening/soudan.webp", "width": 800, "height": 800 },
-  "yamamoto": { "out": "public/img/people/yamamoto.webp", "width": 512, "height": 512 }
+  "aoba": {
+    "out": "public/img/tips/aoba.webp",
+    "width": 1280,
+    "height": 960
+  },
+  "kikanai-to": {
+    "out": "public/img/tips/kikanai-to.webp",
+    "width": 1280,
+    "height": 960
+  },
+  "listening-aisatsu": {
+    "out": "public/img/listening/aisatsu.webp",
+    "width": 800,
+    "height": 800
+  },
+  "listening-jikan": {
+    "out": "public/img/listening/jikan.webp",
+    "width": 800,
+    "height": 800
+  },
+  "listening-renraku": {
+    "out": "public/img/listening/renraku.webp",
+    "width": 800,
+    "height": 800
+  },
+  "listening-soudan": {
+    "out": "public/img/listening/soudan.webp",
+    "width": 800,
+    "height": 800
+  },
+  "yamamoto": {
+    "out": "public/img/people/yamamoto.webp",
+    "width": 512,
+    "height": 512
+  },
+  "why-basho-jinja": {
+    "out": "public/img/tips/basho-jinja.webp",
+    "width": 640,
+    "height": 480
+  },
+  "why-basho-koban": {
+    "out": "public/img/tips/basho-koban.webp",
+    "width": 640,
+    "height": 480
+  },
+  "why-basho-konbini": {
+    "out": "public/img/tips/basho-konbini.webp",
+    "width": 640,
+    "height": 480
+  },
+  "why-basho-basutei": {
+    "out": "public/img/tips/basho-basutei.webp",
+    "width": 640,
+    "height": 480
+  }
 }

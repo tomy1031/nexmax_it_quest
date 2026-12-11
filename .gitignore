@@ -33,3 +33,4 @@ codex_out/foods/
 
 # 事前音声の 音声認識 チェック結果（GitHub Actions の 成果物として 残す）
 /audio-verify-report.json
+/.cache/
