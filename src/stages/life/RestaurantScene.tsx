@@ -474,33 +474,35 @@ export function RestaurantScene() {
         </group>
       </Interactable>
 
-      {/* テーブルの メニュー（押すと 絵つきの メニューが 開く） */}
+      {/* テーブルの メニュー（押すと 絵つきの メニューが 開く。座った まま 押すので approach は 付けない） */}
       {!menuGone && (
-        <Interactable
-          id="menu"
-          approach={[MY_SEAT.pos[0], TABLE_Z]}
-          marker={[0.22, 1.15, TABLE_Z]}
-          disabled={!showMenu}
-        >
-          <group position={[0.22, 0.86, TABLE_Z]} rotation={[-0.35, -Math.PI / 2, 0]}>
+        <Interactable id="menu" marker={[0.1, 1.2, TABLE_Z]} disabled={!showMenu}>
+          <group position={[0.1, 0.9, TABLE_Z]} rotation={[-0.35, Math.PI / 2, 0, "YXZ"]}>
             <mesh position={[0, 0, -0.012]}>
-              <boxGeometry args={[0.34, 0.26, 0.02]} />
+              <boxGeometry args={[0.36, 0.28, 0.02]} />
               <meshStandardMaterial color="#7a2e2e" />
             </mesh>
             <CanvasPanel
-              width={0.3}
-              height={0.22}
+              width={0.32}
+              height={0.24}
               fontText={t("food.menuSign")}
               draw={(ctx, w, h) => {
                 ctx.fillStyle = "#fffaf0";
                 ctx.fillRect(0, 0, w, h);
-                drawRuby(ctx, t("food.menuSign"), w / 2, h * 0.6, {
-                  size: h * 0.3,
+                drawRuby(ctx, t("food.menuSign"), w / 2, h * 0.44, {
+                  size: h * 0.28,
                   color: "#3b2c23",
                   align: "center",
                 });
+                ctx.fillStyle = "#d9c2a6";
+                ctx.fillRect(w * 0.16, h * 0.62, w * 0.68, h * 0.05);
+                ctx.fillRect(w * 0.22, h * 0.74, w * 0.56, h * 0.05);
               }}
             />
+            <mesh position={[0, 0.03, 0.02]}>
+              <boxGeometry args={[0.38, 0.36, 0.16]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
           </group>
         </Interactable>
       )}
