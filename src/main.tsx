@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "@/app/App";
+import { startAnswers } from "@/lib/answers";
 import { loadAppSettings, syncTeacherReading } from "@/lib/app-settings";
 import { initAuth } from "@/lib/auth";
 import { startProfileSync } from "@/lib/profile-sync";
@@ -10,6 +11,7 @@ import "@/styles/app.css";
 void initAuth();
 startProfileSync();
 startProgress();
+startAnswers();
 syncTeacherReading();
 void loadAppSettings();
 
