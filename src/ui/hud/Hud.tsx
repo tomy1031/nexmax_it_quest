@@ -19,6 +19,7 @@ import { Dialogue } from "@/ui/hud/Dialogue";
 import { TipCard } from "@/ui/hud/TipCard";
 import { WhyCard } from "@/ui/hud/WhyCard";
 import { WordCard } from "@/ui/hud/WordCard";
+import { HintGlow, LadderSteps } from "@/ui/hud/HintLadder";
 import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
 import { WordCheck } from "@/ui/hud/WordCheck";
@@ -73,6 +74,7 @@ export function Hud() {
       </button>
       <MemoBox />
       <HintBubble />
+      <HintGlow />
       <ChapterBanner />
       <Dialogue />
       <EmoteButton />
@@ -238,11 +240,31 @@ function TodoList() {
   );
 }
 
+/**
+ * 目当て（objective）の ヒント。25・45・70秒で 自動に 1段ずつ 出る（2026-12-07 の 決まりの まま）。
+ * 3段の ヒント（ladder）が あれば、中身は 1 言葉 → 2 見る所（光る）→ 3 答えに 近い（docs/design/12_1日目の流れ.md §3）。
+ * パネルが 開いて いる 間は 出さない（パネルの 💡 と 重ならない）。
+ */
 function HintBubble() {
   const objective = usePlay((s) => s.objective);
   const level = usePlay((s) => s.hintLevel);
   const line = usePlay((s) => s.line);
-  if (!objective || level === 0 || line) return null;
+  const panel = usePlay((s) => s.panel);
+  if (!objective || level === 0 || line || panel) return null;
+  if (objective.ladder) {
+    return (
+      <div
+        className="pop pointer-events-auto absolute bottom-6 left-4 flex items-end gap-2"
+        data-testid="hint-bubble"
+        data-level={Math.min(level, 3)}
+      >
+        <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
+        <div className="glass-light text-ink w-[24rem] max-w-[calc(100vw-8rem)] rounded-[24px] rounded-bl-sm p-2">
+          <LadderSteps ladder={objective.ladder} level={Math.min(level, 3)} />
+        </div>
+      </div>
+    );
+  }
   const hint = objective.hints[level - 1];
   if (!hint) return null;
   return (

@@ -89,7 +89,11 @@
     "slip": "me",
     "ng": "総支給額 − 控除合計 を もう 一度 計算しましょう。",
     "ok": "これが 手取りです。銀行の 知らせと 同じですね。",
-    "hint": "総支給額 − 控除合計 ＝ 差引支給額"
+    "ladder": {
+      "words": ["soshikyu", "kojo", "tedori"],
+      "look": { "target": "kyuryo-totals", "text": "総支給額と 控除合計の 行を 見ましょう。" },
+      "near": "総支給額 − 控除合計 ＝ 差引支給額"
+    }
   },
   "machigai": {
     "slip": "yamada",

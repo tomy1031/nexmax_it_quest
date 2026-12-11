@@ -16,6 +16,7 @@ import {
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
+import { HintLadder } from "@/ui/hud/HintLadder";
 
 /** 見出しの 帯（こい 緑。字は 白）。 */
 const BAND = "#2f6f5b";
@@ -139,7 +140,7 @@ export function SlipView({
               right={yen(r.yen)}
             />
           ))}
-          <div className="mt-1 rounded-lg bg-[#eef7ef]">
+          <div className="mt-1 rounded-lg bg-[#eef7ef]" data-hint-target="kyuryo-totals">
             <SlipRow
               onPick={onPick}
               marks={marks}
@@ -163,7 +164,7 @@ export function SlipView({
               right={yen(r.yen)}
             />
           ))}
-          <div className="mt-1 rounded-lg bg-[#fbefe6]">
+          <div className="mt-1 rounded-lg bg-[#fbefe6]" data-hint-target="kyuryo-totals">
             <SlipRow
               onPick={onPick}
               marks={marks}
@@ -340,7 +341,6 @@ function Keisan({ onDone }: { onDone: () => void }) {
   const slip = slipOf(KYURYO.keisan.slip);
   const [text, setText] = useState("");
   const [fb, setFb] = useState<{ ok: boolean; text: string } | null>(null);
-  const [hint, setHint] = useState(false);
   const check = () => {
     const r = checkKeisan(slip, text);
     setFb({ ok: r.ok, text: r.ok ? KYURYO.keisan.ok : r.fix ? t(r.fix) : KYURYO.keisan.ng });
@@ -354,19 +354,8 @@ function Keisan({ onDone }: { onDone: () => void }) {
           <p className="text-xl font-extrabold">
             <RubyText text={t("kyuryo.keisan.ask")} />
           </p>
-          <button
-            type="button"
-            className="btn btn-ghost min-h-9 self-start px-3 py-1 text-sm"
-            onClick={() => setHint((h) => !h)}
-            data-testid="meisai-hint"
-          >
-            <RubyText text={t("kyuryo.hint")} />
-          </button>
-          {hint && (
-            <p className="text-lg font-bold" data-testid="meisai-hint-text">
-              <RubyText text={KYURYO.keisan.hint} />
-            </p>
-          )}
+          {/* 3段の ヒント（docs/design/12_1日目の流れ.md §3-3: 1 総支給額・控除 → 2 合計の 行が 光る → 3 式） */}
+          {!fb?.ok && <HintLadder ladder={KYURYO.keisan.ladder} />}
           <div className="flex items-center gap-2">
             <input
               inputMode="numeric"

@@ -9,6 +9,7 @@
  * 6. 台本の中の参照（豆知識の id・jump 先・場面の ことば）が実在するか
  * 7. セリフ（say）が 30字を こえて いないか（1画面 1文。こえたら 2つに 分ける）
  * 8. ことばの 助け（content/words.json）の 形・重なり。文に 出て こない ことばは 注意
+ * 9. 3段の ヒント（ladder）の ことばの id・答えを 与えすぎて いないか・1日目の 目当てに ladder が あるか（無ければ 注意）
  *
  * 分かち書きが無い長い文は「注意」として出す（止めない）。
  */
@@ -57,6 +58,7 @@ import {
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
 import { checkFuriganaEntries } from "../src/lib/text/furigana-checks";
+import { answersIn, checkLadder, findLadders, isDayOne } from "../src/lib/text/hint-ladder-checks";
 
 const ROOT = join(import.meta.dirname, "..");
 const errors: string[] = [];
@@ -522,6 +524,12 @@ for (const f of readdirSync(join(ROOT, "content/listenings"))) {
   listeningIds.add(data.id);
 }
 
+// 3段の ヒントの「見る 所」の 文（look は SKIP_KEYS に あるので、ここで 足す。kyuryo.json は look も 集めて いる）
+for (const [path, data] of parsed)
+  if (path !== "content/kyuryo.json")
+    for (const f of findLadders(data, path))
+      texts.push({ where: `${f.where}.look.text`, text: f.ladder.look.text });
+
 for (const { where, text } of texts) {
   const missing = uncoveredKanji(text, index);
   if (missing.length > 0) {
@@ -786,6 +794,53 @@ for (const [path, data] of parsed) {
     });
   };
   for (const s of stage.sections) sayLength(s.beats, `${path}#${s.id}`);
+}
+
+// ── 3段の ヒント（ladder。docs/design/12_1日目の流れ.md §3-2） ──
+{
+  for (const [path, data] of parsed) {
+    if (path.startsWith("content/stages/")) {
+      const stage = data as z.infer<typeof stageFile>;
+      const missing: string[] = [];
+      // 目当て（objective）で、時間で 出す ヒントが あるのに ladder が 無い もの
+      const walkObjectives = (beats: Beat[], where: string) =>
+        beats.forEach((b, i) => {
+          if (b.t === "objective" && (b.hints?.length ?? 0) > 0 && !b.ladder)
+            missing.push(`${where}[${i}]`);
+          if (b.t === "choice")
+            b.options.forEach((o) => o.then && walkObjectives(o.then, `${where}[${i}]`));
+          if (b.t === "wait" && b.else)
+            for (const v of Object.values(b.else)) walkObjectives(v, `${where}[${i}]`);
+        });
+      for (const s of stage.sections) {
+        // 答え＝この 場面の 正解の 選択肢の 文
+        const answers = answersIn(s.beats);
+        for (const f of findLadders(s.beats, `${path}#${s.id}`))
+          errors.push(...checkLadder(f.ladder, f.where, { wordIds, answers }));
+        walkObjectives(s.beats, s.id);
+      }
+      if (isDayOne(stage.day) && missing.length > 0)
+        warnings.push(
+          `${path}: 1日目の 目当て ${missing.length}か所に 3段の ヒント（ladder）が まだ 無い（${missing.slice(0, 3).join("・")} など）`,
+        );
+      continue;
+    }
+    const extra: string[] = [];
+    if (path === "content/kyuryo.json") {
+      // 手取りの 計算の 答え（数）を 3段目に 書かない
+      const k = data as z.infer<typeof kyuryoFile>;
+      const slip = k.slips.find((x) => x.id === k.keisan.slip);
+      if (slip) {
+        const sum = (rows: { yen: number }[]) => rows.reduce((a, r) => a + r.yen, 0);
+        const tedori = sum(slip.shikyu) - sum(slip.kojo);
+        extra.push(String(tedori), tedori.toLocaleString("en-US"));
+      }
+    }
+    for (const f of findLadders(data, path))
+      errors.push(
+        ...checkLadder(f.ladder, f.where, { wordIds, answers: [...answersIn(f.parent), ...extra] }),
+      );
+  }
 }
 
 // ── 料理（content/foods.json） ──
