@@ -6002,6 +6002,63 @@
         "where": "スキルシートと 面接"
       },
       "example": "走って、電車に 間に 合いました。"
+    },
+    {
+      "id": "aimai",
+      "word": "あいまい",
+      "icon": "🌫️",
+      "easy": "はっきり しない ことです。",
+      "en": "vague / unclear",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "答えが あいまいな ときは、確かめます。",
+        "where": "ミーティングの 上級"
+      },
+      "example": "「早く」は あいまいな 言葉です。"
+    },
+    {
+      "id": "gutaiteki",
+      "word": "具体的",
+      "forms": ["具体的に"],
+      "icon": "🔍",
+      "easy": "数字や 名前で、はっきり 言う ことです。",
+      "en": "concrete / specific",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "具体的に、いくらまで ですか。",
+        "where": "ミーティングの 上級"
+      },
+      "example": "具体的な 日にちを 聞きます。"
+    },
+    {
+      "id": "sodanchu",
+      "word": "相談中",
+      "icon": "💭",
+      "easy": "まだ 話して いて、決まって いない ことです。",
+      "en": "still under discussion",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "写真は、まだ 相談中です。",
+        "where": "ミーティングの 上級"
+      },
+      "example": "旅行の 日は まだ 相談中です。"
+    },
+    {
+      "id": "gijiroku",
+      "word": "議事録",
+      "icon": "📝",
+      "easy": "会議で 話した ことを 書いた 紙です。",
+      "en": "meeting minutes",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "会議の あとは、議事録を 書きます。",
+        "where": "ミーティングの 上級"
+      },
+      "example": "会議の あと、議事録を チームに 送ります。"
     }
   ]
 }

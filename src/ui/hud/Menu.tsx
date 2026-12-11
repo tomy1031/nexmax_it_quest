@@ -346,6 +346,7 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "stage1", label: "cert.stage" },
   { id: "stage2", label: "s2t.certStage" },
   { id: "stage3", label: "s2.certStage" },
+  { id: "stage3-adv", label: "meetAdv.certStage" },
   { id: "nippo", label: "nippo.certStage" },
   { id: "review", label: "review.certStage" },
   { id: "denwa", label: "denwa.certStage" },

@@ -126,6 +126,8 @@ export const panelId = z.enum([
   "talk",
   "team",
   "meeting",
+  /** ミーティングの あとに 議事録を 書く（mode は ミーティングの id。03_ステージ2.md §9-4）。 */
+  "minutes",
   "listening",
   "tester",
   "wrap-report",
@@ -1665,6 +1667,77 @@ export const meetingCard = z.object({
 });
 export type MeetingCard = z.infer<typeof meetingCard>;
 
+/** 上級（03_ステージ2.md §9-1）: カードごとの 1回目の 答えと 深掘りの 形。2回目の 答えは カードの secret。 */
+export const meetingAdvCard = z.object({
+  /** reason = 理由を 聞く ／ confirm = あいまいな 答えを 確かめる。 */
+  kind: z.enum(["reason", "confirm"]),
+  /** 山本社長の 1回目の 答え（短い・あいまい）。 */
+  first: learnerText,
+  /** 深掘りに 要る 言葉（どれか 1つ。学生は 見ない）。 */
+  need: keywordList.min(1),
+});
+export type MeetingAdvCard = z.infer<typeof meetingAdvCard>;
+
+const byKind = z.object({ reason: learnerText, confirm: learnerText });
+
+/** 議事録の 欄（03_ステージ2.md §9-4）。 */
+export const minutesFieldId = z.enum(["decided", "open", "next"]);
+export type MinutesFieldId = z.infer<typeof minutesFieldId>;
+
+export const meetingMinutes = z.object({
+  title: learnerText,
+  /** AI に わたす 場面の 説明（英語。学生は 読まない）。 */
+  context: z.string(),
+  fields: z
+    .array(
+      z.object({
+        id: minutesFieldId,
+        label: learnerText,
+        /** 欄の 説明（書く 助けは これだけ。文の 型・お手本は 出さない）。 */
+        help: learnerText,
+        /** AI への 問い（英語）。 */
+        check: z.string(),
+        /** 欄が ✕・△の ときに 次に する こと。 */
+        fix: z.object({ missing: learnerText, partial: learnerText }),
+      }),
+    )
+    .length(3),
+  /** 開いた カードの 事実の 言葉（決まった こと）。 */
+  facts: z.record(z.string(), keywordList.min(1)),
+  /** 半分・開いて いない カードの 言葉（まだ 決まって いない こと）。 */
+  cardWords: z.record(z.string(), keywordList.min(1)),
+  /** ミーティングの おわりに 山本社長が 台本で「相談中」と 言う こと（undecided の id。メモに いつも 出す）。 */
+  said: z.array(z.string()),
+  /** まだ 決まって いない ことの 言葉（写真・相談中 など）。 */
+  openWords: keywordList.min(1),
+  /** 次に する ことの 言葉（来週・メール・返事 など）。 */
+  nextWords: keywordList.min(1),
+  /** です・ます で 書いて いない ときの 次に する こと。 */
+  politeFix: learnerText,
+  memoTitle: learnerText,
+});
+export type MeetingMinutes = z.infer<typeof meetingMinutes>;
+
+export const meetingAdv = z.object({
+  cards: z.record(z.string(), meetingAdvCard),
+  /** どの 形でも 通す 深掘りの 言葉（「もう 少し くわしく」）。 */
+  always: keywordList,
+  /** 深掘りに 要る 言葉が 無い ときの 山本社長の 返事。 */
+  again: learnerText,
+  /** 1回目の 答えの あとに 出す 次に する こと。 */
+  next: byKind,
+  /** カードが 開いた ときの ひとこと。 */
+  opened: byKind,
+  /** 深掘りに 要る 言葉が 無い ときの ひとこと。 */
+  miss: byKind,
+  /** 2回 続けて 入らなかった ときの ひとこと。 */
+  handoff: learnerText,
+  /** 結果の 画面の 見出し（まだ はっきり して いない こと）。 */
+  halfTitle: learnerText,
+  minutes: meetingMinutes,
+});
+export type MeetingAdv = z.infer<typeof meetingAdv>;
+
 export const meetingFile = z.object({
   $comment: z.string().optional(),
   id: z.string(),
@@ -1732,6 +1805,8 @@ export const meetingFile = z.object({
         good: z.boolean(),
         tip: z.string(),
         reason: learnerText,
+        /** 上級: 新人の 返事の 前の 山本社長の 文。 */
+        before: learnerText.optional(),
       }),
     ),
   }),
@@ -1749,6 +1824,8 @@ export const meetingFile = z.object({
       result: z.enum(["new", "bonus", "known", "undecided", "offTopic", "unclear"]).optional(),
     }),
   ),
+  /** 上級の 決まり（あれば 上級の 形。03_ステージ2.md §9）。 */
+  adv: meetingAdv.optional(),
 });
 export type MeetingFile = z.infer<typeof meetingFile>;
 

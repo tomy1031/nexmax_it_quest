@@ -150,7 +150,13 @@ export function MeetingRoomScene() {
   // 山本社長: まだ いない → 戸から 入って くる → 立って あいさつ → 席に 座る
   const [entered, setEntered] = useState(() => usePlay.getState().sectionId !== "s02-team");
   useEffect(() => {
-    useBoard.setState({ known: usePlay.getState().sectionId === "s04-question" });
+    const adv = usePlay.getState().stageId === "stage3-adv";
+    useBoard.setState({
+      known: usePlay.getState().sectionId === "s04-question",
+      // 上級（stage3-adv）は 開いた ときの 短い 答えが ちがう。半分の カードは 毎回 はじめから
+      meetingId: adv ? "aoba-kickoff-adv" : "aoba-kickoff",
+      half: [],
+    });
     return onFx((id) => {
       if (id === "yamamoto-enter") setEntered(true);
       if (id === "board-known") useBoard.setState({ known: true });

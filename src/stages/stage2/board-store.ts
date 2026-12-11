@@ -7,6 +7,8 @@ import { create } from "zustand";
  * - selected: いま えらんでいる「？」カード（質問の 時間）
  * - pickable: ホワイトボードの カードを 押して えらべるか（質問の 時間の 番の とき）
  * - talking: いま 話している 人（"hendy" / "yamamoto" / チームの 人の id）。席の 人が「話す 動き」に なる
+ * - meetingId: ホワイトボードに 出す ミーティング（上級は 開いた ときの 短い 答えが ちがう）
+ * - half: 上級で 1回目の 答えだけ 聞いた「半分」の カード（🌫️ か 💬 の 印）
  */
 export interface BoardState {
   known: boolean;
@@ -16,6 +18,8 @@ export interface BoardState {
   talking: string | null;
   /** 質問の 時間で、いま 番の 人の id（その 人が 手を あげる）。 */
   turnId: string | null;
+  meetingId: string;
+  half: string[];
 }
 
 export const initialBoard: BoardState = {
@@ -25,6 +29,8 @@ export const initialBoard: BoardState = {
   pickable: false,
   talking: null,
   turnId: null,
+  meetingId: "aoba-kickoff",
+  half: [],
 };
 
 export const useBoard = create<BoardState>(() => initialBoard);

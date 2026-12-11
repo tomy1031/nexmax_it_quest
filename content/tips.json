@@ -47,6 +47,15 @@
       "pose": "guide"
     },
     {
+      "id": "gijiroku-sugu",
+      "title": "議事録は その 日の うちに",
+      "text": "会議の あと、すぐ 書きます。忘れる 前に 書きます。",
+      "more": "決まった こと・まだの こと・次に する ことを 分けて 書きます。",
+      "en": "Write the minutes on the same day, before you forget. Separate what was decided, what is still open, and what to do next.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "nmchat",
       "title": "会社の チャット",
       "text": "日本の 会社では、チャットで 連絡する ことが 多いです。",

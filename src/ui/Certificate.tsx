@@ -24,6 +24,7 @@ import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
+import stage3Adv from "@content/stages/stage3-adv.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -38,6 +39,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   stage1: { stage: "cert.stage", body: "cert.body", words: stage1.words },
   stage2: { stage: "s2t.certStage", body: "s2t.certBody", words: stage2.words },
   stage3: { stage: "s2.certStage", body: "s2.certBody", words: stage3.words },
+  "stage3-adv": {
+    stage: "meetAdv.certStage",
+    body: "meetAdv.certBody",
+    words: stage3Adv.words,
+  },
   review: { stage: "review.certStage", body: "review.certBody", words: review.words },
   shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },

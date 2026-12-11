@@ -198,6 +198,7 @@ export function StageSelect() {
   // 仕事の 上級（電話・質問。docs/design/09_チケットと朝礼.md §11-7・§12-8）
   const denwaAdvCleared = useGame((s) => Boolean(s.stages["denwa-adv"]?.cleared));
   const shitsumonAdvCleared = useGame((s) => Boolean(s.stages["shitsumon-adv"]?.cleared));
+  const stage3AdvCleared = useGame((s) => Boolean(s.stages["stage3-adv"]?.cleared));
   // 食品サンプルの 店（2日目の 昼）。ステージ2を クリアすると 開く
   const progressLunch2 = useGame((s) => s.stages.lunch2);
   const lunch2Open =
@@ -1700,6 +1701,29 @@ export function StageSelect() {
                     navigate(section ? `/stage/stage3?from=${section}` : "/stage/stage3")
                   }
                 />
+              )}
+              {/* ミーティングの 上級（自分で 選ぶ。初級を 終えて いなくても 選べる。docs/design/03_ステージ2.md §9） */}
+              {tab === 3 && (
+                <button
+                  type="button"
+                  className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
+                  disabled={!stage3Open}
+                  onClick={() => navigate("/stage/stage3-adv")}
+                  data-testid="stage3-adv-start"
+                >
+                  <span className="flex flex-col">
+                    <span className="text-ink text-lg font-extrabold">
+                      🔥 <RubyText text={t("life.adv")} />
+                      {stage3AdvCleared && " ✓"}
+                    </span>
+                    <span className="text-cocoa text-sm font-bold">
+                      <RubyText text={t("meet.advLead")} />
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-2xl">
+                    ▶
+                  </span>
+                </button>
               )}
             </div>
           </div>
