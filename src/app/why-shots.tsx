@@ -2,6 +2,7 @@ import type { ShotDef } from "@/app/shots";
 import { block, FLAT, merge } from "@/factory/kit";
 import { PedSignal, Prop } from "@/factory/street-parts";
 import { JpProp } from "@/factory/jp-props";
+import { Noren } from "@/factory/town-parts";
 import { SkyDome } from "@/factory/props";
 import {
   CardHolder,
@@ -88,6 +89,42 @@ export const WHY_SHOTS: Record<string, ShotDef> = {
         <BashoBack />
         <JpProp url="town/bus-stop" position={[0, 0, 0]} />
         <JpProp url="town/bus-bench" position={[-1.6, 0, -0.4]} />
+      </>
+    ),
+  },
+  "why-basho-sento": {
+    camera: { pos: [9.0, 3.4, 25.0], look: [-0.8, 4.6, 4.0], fov: 50 },
+    light: "day",
+    scene: () => (
+      <>
+        <BashoBack />
+        <JpProp url="town/sento" position={[0, 0, 0]} />
+        <Noren position={[-1.2, 2.55, 12.95]} text="town.yu" />
+      </>
+    ),
+  },
+  "why-basho-shotengai": {
+    camera: { pos: [5.5, 2.4, 17.0], look: [0, 3.8, 0], fov: 50 },
+    light: "day",
+    scene: () => (
+      <>
+        <BashoBack />
+        <JpProp url="town/arcade" position={[0, 0, 0]} />
+        <JpProp url="town/kanban1" position={[-5.9, 0, 0]} />
+        <JpProp url="town/kanban1" position={[5.9, 0, 0]} />
+        <JpProp url="town/kanban2" position={[0, 0, -10]} />
+      </>
+    ),
+  },
+  "why-basho-koen": {
+    camera: { pos: [5.0, 2.4, 7.0], look: [0, 0.9, 0], fov: 46 },
+    light: "day",
+    scene: () => (
+      <>
+        <BashoBack ground="#d8c9a6" />
+        <JpProp url="town/park-play" position={[0, 0, 0]} />
+        <JpProp url="town/park-bench" position={[-2.2, 0, 3.2]} rotationY={Math.PI / 6} />
+        <JpProp url="town/park-clock" position={[-4.2, 0, -1.2]} />
       </>
     ),
   },

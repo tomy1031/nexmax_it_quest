@@ -21,6 +21,12 @@ export interface JpAsset {
   rotY?: number;
   /** 絵の名前の一部 → [元の色, 新しい色] の並び。絵の色を置きかえる（例: コンビニの帯の色）。 */
   retex?: Record<string, [string, string][]>;
+  /** 絵の名前の一部 → 色。絵を1色にぬる（字の入ったポスターを消す）。 */
+  fill?: Record<string, string>;
+  /** 素材の名前の一部 → 色。絵のむらを残して色合いを変える（灰色の なみ板を パステルに）。 */
+  tint?: Record<string, string>;
+  /** false なら、絵を1枚にまとめない（アトラスにしない）。 */
+  atlas?: boolean;
   /** 名前の先頭 → 動かす量（m）。キットの中で離れて置かれた形を寄せるとき。 */
   move?: Record<string, [number, number, number]>;
   /** メモ（何の形か）。 */
@@ -140,6 +146,57 @@ export function replaceJpSection(text: string, section: string): string {
   const old = extractJpSection(text);
   if (old) return text.replace(old, section);
   return `${text.replace(/\n*$/, "")}\n\n${section}\n`;
+}
+
+/** 1枚にまとめた絵（アトラス）の中の、1つの絵の場所（px。まわりの のりしろは ふくまない）。 */
+export interface AtlasRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * 建物の絵を1枚にまとめる（描く回数を減らす）ための並べ方。高い絵から順に、棚のように左から並べる。
+ * 絵のまわりには pad（px）の のりしろを付ける（くり返しの絵の つなぎ目が にじまないように。のりしろは絵の反対がわの写し）。
+ * 幅は、全部の面積の平方根（いちばん広い絵より狭くしない）。幅と高さは 4 の倍数にする。
+ */
+export function packAtlas(
+  tiles: readonly { w: number; h: number }[],
+  pad: number,
+): { width: number; height: number; rects: AtlasRect[] } {
+  const area = tiles.reduce((s, t) => s + (t.w + pad * 2) * (t.h + pad * 2), 0);
+  const widest = Math.max(0, ...tiles.map((t) => t.w + pad * 2));
+  const width = Math.ceil(Math.max(widest, Math.sqrt(area)) / 4) * 4;
+  const order = tiles.map((_, i) => i).sort((a, b) => tiles[b]!.h - tiles[a]!.h);
+  const rects: AtlasRect[] = new Array(tiles.length);
+  let x = 0;
+  let y = 0;
+  let row = 0;
+  for (const i of order) {
+    const t = tiles[i]!;
+    const w = t.w + pad * 2;
+    const h = t.h + pad * 2;
+    if (x + w > width) {
+      x = 0;
+      y += row;
+      row = 0;
+    }
+    rects[i] = { x: x + pad, y: y + pad, w: t.w, h: t.h };
+    x += w;
+    row = Math.max(row, h);
+  }
+  const height = Math.ceil((y + row) / 4) * 4;
+  return { width, height, rects };
+}
+
+/** アトラスの中の場所を、UV の [左, 上, 幅, 高さ]（0〜1）にする。絵の UV は (u, v) → 左上 + fract(u, v) × 幅高さ。 */
+export function atlasUv(
+  r: AtlasRect,
+  width: number,
+  height: number,
+): [number, number, number, number] {
+  return [r.x / width, r.y / height, r.w / width, r.h / height];
 }
 
 /** 大きさの表（ファイル・KB・寸法 m）。 */

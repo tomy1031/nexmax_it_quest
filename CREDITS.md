@@ -132,24 +132,37 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 取り寄せたあと、使う形だけを切り出して小さくし、`public/models/jp/` に置いている。
 
 - public/models/jp/town/pole.glb: japan-town-utility-pole-kit-astra-v001（https://3d.freegameui.net/models/japan-town-utility-pole-kit-astra-v001）
+- public/models/jp/neon/meeting-chair.glb: office-meeting-chair-kit（https://3d.freegameui.net/models/office-meeting-chair-kit）
+- public/models/jp/neon/meeting-table.glb: office-meeting-table-kit（https://3d.freegameui.net/models/office-meeting-table-kit）
+- public/models/jp/neon/sofa1.glb・public/models/jp/neon/sofa3.glb: office-reception-sofa-kit（https://3d.freegameui.net/models/office-reception-sofa-kit）
+- public/models/jp/neon/gate-flap.glb・public/models/jp/neon/gate-swing.glb: office-security-gate-kit（https://3d.freegameui.net/models/office-security-gate-kit）
 - public/models/jp/town/konbini.glb: tokyo-convenience-store-kit（https://3d.freegameui.net/models/tokyo-convenience-store-kit）
+- public/models/jp/town/depart.glb: tokyo-department-store-building-kit（https://3d.freegameui.net/models/tokyo-department-store-building-kit）
+- public/models/jp/neon/glass-tower.glb: tokyo-highrise-glass-office-tower-kit（https://3d.freegameui.net/models/tokyo-highrise-glass-office-tower-kit）
+- public/models/jp/neon/grid-tower.glb: tokyo-highrise-grid-facade-tower-kit（https://3d.freegameui.net/models/tokyo-highrise-grid-facade-tower-kit）
+- public/models/jp/neon/podium-tower.glb: tokyo-highrise-mixeduse-podium-tower-kit（https://3d.freegameui.net/models/tokyo-highrise-mixeduse-podium-tower-kit）
 - public/models/jp/town/kanban1.glb・public/models/jp/town/kanban2.glb: tokyo-kanban-kenchiku-shophouse-kit（https://3d.freegameui.net/models/tokyo-kanban-kenchiku-shophouse-kit）
 - public/models/jp/town/apartment.glb: tokyo-midrise-apartment-kit（https://3d.freegameui.net/models/tokyo-midrise-apartment-kit）
-- public/models/jp/town/office-far.glb: tokyo-office-facade-kit（https://3d.freegameui.net/models/tokyo-office-facade-kit）
+- public/models/jp/neon/office-facade.glb・public/models/jp/town/office-far.glb: tokyo-office-facade-kit（https://3d.freegameui.net/models/tokyo-office-facade-kit）
+- public/models/jp/town/arcade.glb: tokyo-shotengai-arcade-kit（https://3d.freegameui.net/models/tokyo-shotengai-arcade-kit）
 - public/models/jp/town/streetlight.glb: tokyo-streetlight-kit（https://3d.freegameui.net/models/tokyo-streetlight-kit）
 - public/models/jp/town/taxi.glb: tokyo-taxi-sedan-kit（https://3d.freegameui.net/models/tokyo-taxi-sedan-kit）
 - public/models/jp/town/zakkyo1.glb・public/models/jp/town/zakkyo2.glb: tokyo-zakkyo-building-kit（https://3d.freegameui.net/models/tokyo-zakkyo-building-kit）
 - public/models/jp/town/bus-bench.glb・public/models/jp/town/bus-stop.glb: town-bus-stop-kit（https://3d.freegameui.net/models/town-bus-stop-kit）
 - public/models/jp/town/koban.glb: town-koban-police-box（https://3d.freegameui.net/models/town-koban-police-box）
+- public/models/jp/town/park-play.glb: town-neighborhood-park-play-kit（https://3d.freegameui.net/models/town-neighborhood-park-play-kit）
 - public/models/jp/shrine/torii.glb: town-neighborhood-shrine-torii-kit（https://3d.freegameui.net/models/town-neighborhood-shrine-torii-kit）
+- public/models/jp/town/park-bench.glb・public/models/jp/town/park-clock.glb: town-park-furniture-kit（https://3d.freegameui.net/models/town-park-furniture-kit）
 - public/models/jp/town/bicycle.glb: town-parked-bicycle-kit（https://3d.freegameui.net/models/town-parked-bicycle-kit）
 - public/models/jp/town/kei-car.glb: town-parked-kei-car（https://3d.freegameui.net/models/town-parked-kei-car）
 - public/models/jp/town/guardrail.glb: town-pedestrian-guard-fence-kit（https://3d.freegameui.net/models/town-pedestrian-guard-fence-kit）
+- public/models/jp/town/sento.glb: town-sento-bathhouse-kit（https://3d.freegameui.net/models/town-sento-bathhouse-kit）
 - public/models/jp/town/diner.glb: town-shitamachi-diner-shopfront（https://3d.freegameui.net/models/town-shitamachi-diner-shopfront）
 - public/models/jp/shrine/komainu.glb: town-shrine-komainu-pair（https://3d.freegameui.net/models/town-shrine-komainu-pair）
 - public/models/jp/shrine/hall.glb: town-shrine-small-hall-kit（https://3d.freegameui.net/models/town-shrine-small-hall-kit）
 - public/models/jp/shrine/chozubachi.glb・public/models/jp/shrine/lantern.glb: town-shrine-stone-lantern-chozubachi（https://3d.freegameui.net/models/town-shrine-stone-lantern-chozubachi）
 - public/models/jp/town/post-round.glb: town-street-post-box-kit（https://3d.freegameui.net/models/town-street-post-box-kit）
 - public/models/jp/town/vending-red.glb: town-vending-machine（https://3d.freegameui.net/models/town-vending-machine）
+- public/models/jp/neon/elevator.glb: vehicle-passenger-elevator-kit（https://3d.freegameui.net/models/vehicle-passenger-elevator-kit）
 
 <!-- free-game-3d-assets:end -->
