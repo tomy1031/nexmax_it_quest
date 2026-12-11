@@ -204,8 +204,9 @@ export const STAGE_ORDER: readonly StageNode[] = [
     after: ["kintai"],
     labelKey: "select.tabKonbini",
     icon: "🏪",
-    roof: "#1fa39a",
-    wall: "#f2fbfb",
+    // コンビニの 店の 色（空色。konbini-parts の BRAND と 同じ。セブン-イレブンの 色に しない）
+    roof: "#2f8fd6",
+    wall: "#f2f8fd",
     kind: "flat",
     words: true,
   },

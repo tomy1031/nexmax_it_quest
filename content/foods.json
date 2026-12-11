@@ -366,6 +366,42 @@
       "surprise": "オレンジの やわらかい 物は、海の 生き物です！",
       "odoroki": 3,
       "cambodia": "カンボジアでも、海の 物を 生で 食べますか？"
+    },
+    {
+      "id": "konbini-chicken",
+      "name": "フライドチキン",
+      "icon": "🍗",
+      "easy": "骨の ない とり肉を 油で あげました。「ファミチキ」が 有名です。",
+      "en": "boneless fried chicken from the warm case by the register (the famous one is FamilyMart's 'Famichiki')",
+      "price": 240,
+      "tastes": ["あつい", "おいしい"],
+      "heard": ["フライドチキン", "チキン", "ちきん"],
+      "senpai": "コンビニの チキンは、温かい うちに どうぞ。",
+      "level": "konbini"
+    },
+    {
+      "id": "tamago-sando",
+      "name": "たまごサンド",
+      "icon": "🥪",
+      "easy": "ゆでた たまごと マヨネーズを、やわらかい パンで はさみます。",
+      "en": "egg salad sandwich (soft bread, egg and mayonnaise)",
+      "price": 300,
+      "tastes": ["やわらかい", "おいしい"],
+      "heard": ["たまごサンド", "卵サンド"],
+      "senpai": "たまごサンドは、外国の 人にも 人気ですよ。",
+      "level": "konbini"
+    },
+    {
+      "id": "purin",
+      "name": "プリン",
+      "icon": "🍮",
+      "easy": "たまごと 牛乳で 作る、あまくて やわらかい デザートです。",
+      "en": "custard pudding with caramel sauce",
+      "price": 220,
+      "tastes": ["あまい", "つめたい"],
+      "heard": ["プリン", "ぷりん"],
+      "senpai": "コンビニの プリンは、とても 人気ですよ。",
+      "level": "konbini"
     }
   ]
 }

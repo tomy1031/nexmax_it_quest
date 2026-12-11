@@ -5,7 +5,8 @@ import type { Rect, V3 } from "@/three/layout";
 /**
  * コンビニの 3D の 形（KonbiniScene が 使う）。polyfork には コンビニの 中の 部品（たな・冷蔵の ケース・レジ）が
  * 無いので、工場の 道具（箱・円柱）で 作る。たなの 商品は、決まった 乱数で ならべる（毎回 同じ ならび）。
- * 店の 色（みどりと 黄色の 線）は、どの 会社の 店とも ちがう 色に した。
+ * 店の 色は 明るい 空色と 若草色の 線（白い 店に 青と みどり。明るい 感じ）。セブン-イレブンの 色の 組み合わせ
+ * （白地に オレンジ・緑・赤の 帯）に しない。実在の 店の 名前・ロゴは 使わない（docs/design/12_1日目の流れ.md §1-9）。
  *
  * 部屋: x -5〜5・z -4〜4・高さ 3。入口は 手前（+z）の ガラスの かべ。
  *   左の かべ = 冷蔵の ケース（おにぎり・弁当）／おくの かべ = 飲み物の 冷蔵庫／右 = レジの 台と 店員
@@ -80,8 +81,12 @@ const WHITE = "#fbfcfd";
 const PANEL = "#f1f4f7";
 const STEEL = "#cfd6dd";
 const DARK = "#3b4350";
-const BRAND = "#1fa39a";
-const BRAND_SUB = "#ffd23f";
+/** 店の 色（看板・制服・線）。KonbiniScene の 看板と 札も これを 使う。 */
+export const BRAND = "#2f8fd6";
+/** 店の 2つ目の 色（看板の 下の 線・かべの 細い 線）。 */
+export const BRAND_SUB = "#6cc04a";
+/** 看板の 地の 色（白い 字が 読める こい 青）。 */
+export const BRAND_DARK = "#1f6fb4";
 const PRODUCT = [
   "#e8453c",
   "#ff8a3d",
@@ -334,12 +339,12 @@ function item(
 
 // ── 選べる 商品（冷蔵の ケース） ──
 export const KONBINI_ITEMS = [
-  { id: "onigiri-sake", price: 150 },
-  { id: "onigiri-ume", price: 140 },
+  { id: "onigiri-tunamayo", price: 150 },
+  { id: "onigiri-sake", price: 160 },
   { id: "bento", price: 550 },
-  { id: "sandwich", price: 320 },
+  { id: "tamago-sando", price: 300 },
   { id: "tea", price: 160 },
-  { id: "pudding", price: 180 },
+  { id: "pudding", price: 220 },
 ] as const;
 export type KonbiniItemId = (typeof KONBINI_ITEMS)[number]["id"];
 
@@ -348,7 +353,7 @@ export function itemPos(i: number): V3 {
   return [CASE_ITEM_X, CASE_SHELF_Y[Math.floor(i / 3)]!, CASE_Z + (1 - (i % 3)) * CASE_COL];
 }
 
-function onigiri(fill: "sake" | "ume"): THREE.BufferGeometry[] {
+function onigiri(fill: "sake" | "tunamayo"): THREE.BufferGeometry[] {
   const parts = [
     tri(0.05, 0.036, "#fffdf5"),
     // のり（下の 帯）
@@ -361,8 +366,11 @@ function onigiri(fill: "sake" | "ume"): THREE.BufferGeometry[] {
       box(0.024, 0.016, 0.006, "#f58c6e", { pos: [0, 0.046, 0.018] }),
     );
   } else {
-    // 梅干し（赤い 玉）
-    parts.push(blob(0.012, 0.012, 0.008, "#c8283c", [0, 0.046, 0.018]));
+    // ツナマヨ（うすい 茶色の 具。のりの 上に 少し 見える）
+    parts.push(
+      blob(0.017, 0.012, 0.014, "#e9d6a8", [0, 0.07, 0]),
+      box(0.026, 0.016, 0.006, "#dcc38c", { pos: [0, 0.046, 0.018] }),
+    );
   }
   return parts;
 }
@@ -383,13 +391,11 @@ function bento(): THREE.BufferGeometry[] {
 }
 
 function sandwich(): THREE.BufferGeometry[] {
-  // 三角の サンドイッチ（パン・レタス・ハム・たまご・パン）。切り口の しまが 見える ように、少し 回す
+  // 三角の たまごサンド（白い パン・たっぷりの たまご・白い パン）。切り口の しまが 見える ように、少し 回す
   const layers: [number, string][] = [
-    [0.016, "#fff6e0"],
-    [0.007, "#6cbf4b"],
-    [0.007, "#f2a0a0"],
-    [0.01, "#ffd95a"],
-    [0.016, "#fff6e0"],
+    [0.014, "#fff8ea"],
+    [0.022, "#ffe066"],
+    [0.014, "#fff8ea"],
   ];
   const total = layers.reduce((a, [t]) => a + t, 0);
   let z = total / 2;
@@ -425,10 +431,10 @@ const ITEM_SHAPES: Record<
   KonbiniItemId,
   { make: () => THREE.BufferGeometry[]; scale: number; tilt?: number; across: number; gap: number }
 > = {
+  "onigiri-tunamayo": { make: () => onigiri("tunamayo"), scale: 2.6, across: 3, gap: 0.25 },
   "onigiri-sake": { make: () => onigiri("sake"), scale: 2.6, across: 3, gap: 0.25 },
-  "onigiri-ume": { make: () => onigiri("ume"), scale: 2.6, across: 3, gap: 0.25 },
   bento: { make: bento, scale: 1.55, tilt: 0.6, across: 2, gap: 0.37 },
-  sandwich: { make: sandwich, scale: 2.2, across: 3, gap: 0.25 },
+  "tamago-sando": { make: sandwich, scale: 2.2, across: 3, gap: 0.25 },
   tea: { make: tea, scale: 1.2, across: 5, gap: 0.14 },
   pudding: { make: pudding, scale: 2.3, across: 3, gap: 0.25 },
 };
@@ -460,6 +466,16 @@ export function itemFacing(id: KonbiniItemId): THREE.BufferGeometry {
     }
   one.dispose();
   return merge(copies);
+}
+
+/** レジの 横で 買った フライドチキン（紙の 小さい ふくろから、あげた とり肉が 見える）。下の 面が y=0。 */
+export function chickenGeometry(): THREE.BufferGeometry {
+  return merge([
+    block(0.11, 0.1, 0.035, "#f3e3c3"),
+    box(0.112, 0.014, 0.037, BRAND, { pos: [0, 0.075, 0] }),
+    blob(0.05, 0.035, 0.016, "#d89a3c", [0, 0.11, 0]),
+    blob(0.02, 0.014, 0.012, "#c88a30", [0.025, 0.125, 0.006]),
+  ]);
 }
 
 /** レジぶくろ（白い ふくろと 2つの 持ち手）。下の 面が y=0。 */
@@ -669,7 +685,7 @@ function hotCase(): THREE.BufferGeometry[] {
     box(0.44, 0.012, 0.58, "#e9c07a", { pos: [x, y + 0.2, z] }),
     box(0.44, 0.012, 0.58, "#e9c07a", { pos: [x, y + 0.39, z] }),
   ];
-  // 下: から揚げ／中: コロッケ／上: 肉まん
+  // 下: からあげ／中: フライドチキン／上: 肉まん（札は KonbiniScene の HotCaseSign。上から 順に 同じ ならび）
   for (let i = 0; i < 5; i += 1) {
     const zz = z - 0.22 + i * 0.11;
     parts.push(
@@ -941,12 +957,13 @@ export function doorLeafGeometry(): THREE.BufferGeometry {
   ]);
 }
 
-/** 窓の 外（夜の 道・ビルの 明かり・街灯）。 */
+/** 窓の 外（日が しずんだ すぐ あとの 道。1日目の 退勤の あと。空の 下の 方が まだ 夕焼けの 色・ビルの 明かり・街灯）。 */
 export function drawNightStreet(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, "#0e1638");
-  sky.addColorStop(0.7, "#27336b");
-  sky.addColorStop(1, "#33407a");
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.74);
+  sky.addColorStop(0, "#16204a");
+  sky.addColorStop(0.45, "#3b3f84");
+  sky.addColorStop(0.8, "#a1648f");
+  sky.addColorStop(1, "#f0a067");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = "#ffffff";
