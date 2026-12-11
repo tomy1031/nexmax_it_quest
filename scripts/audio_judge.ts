@@ -182,11 +182,14 @@ export async function makeUntilPass(
   }
 }
 
-/** 上限の 答え（429）から、1日の 上限か どうかと、何の 上限かを 読む。 */
-export function readQuota(body: string): { daily: boolean; detail: string } {
+/** 上限の 答え（429）から、1日の 上限か どうか・待つ 時間・何の 上限かを 読む。 */
+export function readQuota(body: string): { daily: boolean; retryMs: number; detail: string } {
   const ids = [...body.matchAll(/"quotaId"\s*:\s*"([^"]+)"/g)].map((m) => m[1]!);
   const values = [...body.matchAll(/"quotaValue"\s*:\s*"?(\d+)/g)].map((m) => m[1]!);
   return {
+    retryMs: Math.ceil(
+      Number(body.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/)?.[1] ?? 0) * 1000,
+    ),
     daily: ids.some((id) => /PerDay/i.test(id)),
     detail: ids.length
       ? ids.map((id, i) => `${id}${values[i] ? `=${values[i]}` : ""}`).join(", ")
@@ -215,8 +218,10 @@ export function geminiAsk(apiKey: string): Ask {
         } catch (e) {
           const message = String(e);
           const busy = /\b(429|5\d\d)\b|RESOURCE_EXHAUSTED|UNAVAILABLE/.test(message);
-          if (busy && !readQuota(message).daily && attempt < 3) {
-            await new Promise((done) => setTimeout(done, 4000 * 2 ** attempt));
+          const { daily, retryMs } = readQuota(message);
+          if (busy && !daily && attempt < 3) {
+            const wait = Math.max(retryMs ? retryMs + 1500 : 0, 4000 * 2 ** attempt);
+            await new Promise((done) => setTimeout(done, Math.min(65_000, wait)));
             continue;
           }
           errors.push(`${model}: ${busy ? readQuota(message).detail : message.slice(0, 200)}`);

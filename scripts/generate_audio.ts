@@ -330,7 +330,7 @@ async function synthesizePcm(
   const prompt = `${task.styleHint} Read ONLY the following Japanese text aloud verbatim, with no greetings, comments, or answers:\n${target}`;
 
   let lastQuota = "";
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
@@ -346,9 +346,14 @@ async function synthesizePcm(
     if (res.status === 429) {
       const body = await res.text();
       const quota = readQuota(body);
-      if (quota.daily) throw new QuotaExhaustedError(quota.detail);
+      if (quota.daily) throw new QuotaExhaustedError(`日次上限: ${quota.detail}`);
       lastQuota = quota.detail;
-      const waitMs = Math.min(35_000, 2000 * 2 ** attempt + Math.floor(Math.random() * 800));
+      const waitMs = Math.min(
+        70_000,
+        Math.max(quota.retryMs ? quota.retryMs + 1500 : 0, 3000 * 2 ** Math.min(attempt, 4)) +
+          Math.floor(Math.random() * 900),
+      );
+      console.warn(`[TTS 429 RPM] ${(waitMs / 1000).toFixed(1)}s 待機 (${quota.detail})`);
       await new Promise((r) => setTimeout(r, waitMs));
       continue;
     }
@@ -438,7 +443,10 @@ async function main() {
   const rawLimit = limitIdx >= 0 ? Number(args[limitIdx + 1]) : 0;
   const limit = rawLimit > 0 ? rawLimit : Infinity;
   const concIdx = args.indexOf("--concurrency");
-  const concurrency = Math.max(1, concIdx >= 0 ? Number(args[concIdx + 1]) : 3);
+  const concurrency = Math.max(1, concIdx >= 0 ? Number(args[concIdx + 1]) : 2);
+  const maxMinIdx = args.indexOf("--max-minutes");
+  const maxMinutes = maxMinIdx >= 0 ? Number(args[maxMinIdx + 1]) : 48;
+  const maxMs = maxMinutes > 0 ? maxMinutes * 60_000 : Infinity;
 
   const tasks = collectAllTasks();
   const byVoice = new Map<string, number>();
@@ -498,6 +506,11 @@ async function main() {
 
   const worker = async () => {
     while (cursor < queue.length && !quotaStopped) {
+      if (Date.now() - started >= maxMs) {
+        quotaStopped = true;
+        console.warn(`実行時間の上限（${maxMinutes}分）に達したため途中保存して終了します。`);
+        break;
+      }
       const idx = cursor++;
       const task = queue[idx]!;
       const outPath = join(AUDIO_DIR, `${task.key}.mp3`);

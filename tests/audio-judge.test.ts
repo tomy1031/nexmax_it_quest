@@ -81,9 +81,10 @@ describe("音声の チェック（audio_judge）", () => {
 
   it("上限が 1日の ものか、1分の ものかを 見分ける", () => {
     const body = (id: string, v: string) =>
-      `{"error":{"message":"check per day limits","details":[{"violations":[{"quotaId":"${id}","quotaValue":"${v}"}]}]}}`;
+      `{"error":{"message":"check per day limits","details":[{"violations":[{"quotaId":"${id}","quotaValue":"${v}"}]},{"retryDelay":"7.5s"}]}}`;
     expect(readQuota(body("RequestsPerDayPerProject", "10"))).toEqual({
       daily: true,
+      retryMs: 7500,
       detail: "RequestsPerDayPerProject=10",
     });
     expect(readQuota(body("RequestsPerMinutePerProject", "3")).daily).toBe(false);
