@@ -306,7 +306,22 @@ input:focus-visible {
   animation: shake 0.12s linear infinite;
 }
 
+/* 次に 遊ぶ ステージの 水色の 光（ステージ選択。1つだけ。docs/design/12_1日目の流れ.md §7） */
+@keyframes next-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(56 189 248 / 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgb(56 189 248 / 0);
+  }
+}
+.next-glow {
+  animation: next-glow 1.8s ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .next-glow,
   .pop,
   .bob,
   .shake {

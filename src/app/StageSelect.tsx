@@ -3,7 +3,16 @@ import { currentSeason } from "@/lib/season";
 import { shopWordCount } from "@/lib/word-places";
 import { wordById } from "@/lib/words";
 import { areaProgress, isAreasNight, type AreaTheme, type TownArea } from "@/three/town-layout";
-import { useEffect, useState } from "react";
+import {
+  AREAS,
+  areaOfTab,
+  initialAreaOf,
+  initialTabOf,
+  lockedTextOf,
+  stageStates,
+  type StageTab,
+} from "@/app/stage-order";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
@@ -50,61 +59,6 @@ import { IconCheck, IconPlay, IconShirt } from "@/ui/icons";
 const BASE = import.meta.env.BASE_URL;
 const REACTIONS: ChibiMotion[] = ["wave", "cheer", "twirl"];
 
-/** 町の 建物（= ステージの カード）の id。 */
-type StageTab =
-  | 1
-  | 2
-  | 3
-  | "life"
-  | "life2"
-  | "nomikai"
-  | "kaerimichi"
-  | "konbini"
-  | "supermarket"
-  | "kusuri"
-  | "byoin"
-  | "yakusho"
-  | "ginko"
-  | "gomi"
-  | "bosai"
-  | "yubin"
-  | "kyuryo"
-  | "ame"
-  | "shogai"
-  | "nippo"
-  | "review"
-  | "denwa"
-  | "shitsumon"
-  | "mail";
-
-/** ステージ id から 所属エリアを 引く。 */
-const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
-  1: "onboarding",
-  life: "onboarding",
-  nomikai: "onboarding",
-  kaerimichi: "onboarding",
-  2: "work",
-  nippo: "work",
-  review: "work",
-  shitsumon: "work",
-  denwa: "work",
-  mail: "work",
-  ame: "team",
-  3: "team",
-  shogai: "team",
-  life2: "life",
-  konbini: "life",
-  supermarket: "life",
-  kusuri: "life",
-  byoin: "life",
-  yakusho: "kurashi",
-  ginko: "kurashi",
-  gomi: "kurashi",
-  bosai: "kurashi",
-  yubin: "kurashi",
-  kyuryo: "kurashi",
-};
-
 /**
  * ステージ選択（複数エリア・バーチャル大阪プラザ。docs/design/10_ステージ選択と今後のステージ.md）。
  * 今後のコンテンツ増加を見据えて、エリアごとに 3〜6 ステージを 3D の曲がり道に大きく配置し、
@@ -139,163 +93,41 @@ export function StageSelect() {
   // 管理者（DB の profiles.is_admin）は、全部の ステージを はじめから 開ける（tomy さん 2026-12-09）
   const isAdmin = useAuth((s) => s.isAdmin);
   const unlockParam = isAdmin || (isDevTools && new URLSearchParams(search).get("unlock") === "1");
-  const progress2 = useGame((s) => s.stages.stage2);
-  const progress3 = useGame((s) => s.stages.stage3);
-  const stage2Open = cleared || unlockParam || Boolean(progress2?.cleared || progress2?.section);
-  const stage2New = stage2Open && !progress2;
-  const stage3Open =
-    Boolean(progress2?.cleared) || unlockParam || Boolean(progress3?.cleared || progress3?.section);
-  const stage3New = stage3Open && !progress3;
-  // 本番で エラー（障害対応）。ステージ3を クリアすると 開く
-  const progressShogai = useGame((s) => s.stages.shogai);
-  const shogaiOpen =
-    Boolean(progress3?.cleared) ||
-    unlockParam ||
-    Boolean(progressShogai?.cleared || progressShogai?.section);
-  const shogaiNew = shogaiOpen && !progressShogai;
-  // 夕方の 日報（お先に 失礼します）。ステージ2を クリアすると 開く
-  const progressNippo = useGame((s) => s.stages.nippo);
-  const nippoOpen =
-    Boolean(progress2?.cleared) ||
-    unlockParam ||
-    Boolean(progressNippo?.cleared || progressNippo?.section);
-  const nippoNew = nippoOpen && !progressNippo;
-  // レビューの コメント（自分の プルリクエスト）。ステージ2を クリアすると 開く
-  const progressReview = useGame((s) => s.stages.review);
-  const reviewOpen =
-    Boolean(progress2?.cleared) ||
-    unlockParam ||
-    Boolean(progressReview?.cleared || progressReview?.section);
-  const reviewNew = reviewOpen && !progressReview;
-  // 会社の 電話（伝言メモ）。ステージ2を クリアすると 開く
-  const progressDenwa = useGame((s) => s.stages.denwa);
-  const denwaOpen =
-    Boolean(progress2?.cleared) ||
-    unlockParam ||
-    Boolean(progressDenwa?.cleared || progressDenwa?.section);
-  const denwaNew = denwaOpen && !progressDenwa;
-  // チャットで 質問（開発の 環境の エラー）。ステージ2を クリアすると 開く
-  const progressShitsumon = useGame((s) => s.stages.shitsumon);
-  const shitsumonOpen =
-    Boolean(progress2?.cleared) ||
-    unlockParam ||
-    Boolean(progressShitsumon?.cleared || progressShitsumon?.section);
-  const shitsumonNew = shitsumonOpen && !progressShitsumon;
-  // 日程の メール（会議の 日を 決める）。ステージ2を クリアすると 開く
-  const progressMail = useGame((s) => s.stages.mail);
-  const mailOpen =
-    Boolean(progress2?.cleared) ||
-    unlockParam ||
-    Boolean(progressMail?.cleared || progressMail?.section);
-  const mailNew = mailOpen && !progressMail;
-  // 日本の 生活（先輩と ランチ）。入社式の あとの 話なので、ステージ1を クリアすると 開く
-  const progressLunch = useGame((s) => s.stages.lunch);
-  const lunchOpen =
-    cleared || unlockParam || Boolean(progressLunch?.cleared || progressLunch?.section);
-  const lunchNew = lunchOpen && !progressLunch;
-  const advCleared = useGame((s) => Boolean(s.stages["lunch-adv"]?.cleared));
-  const nomikaiAdvCleared = useGame((s) => Boolean(s.stages["nomikai-adv"]?.cleared));
-  // 仕事の 上級（電話・質問。docs/design/09_チケットと朝礼.md §11-7・§12-8）
-  const denwaAdvCleared = useGame((s) => Boolean(s.stages["denwa-adv"]?.cleared));
-  const shitsumonAdvCleared = useGame((s) => Boolean(s.stages["shitsumon-adv"]?.cleared));
-  // 食品サンプルの 店（2日目の 昼）。ステージ2を クリアすると 開く
-  const progressLunch2 = useGame((s) => s.stages.lunch2);
-  const lunch2Open =
-    Boolean(progress2?.cleared) ||
-    unlockParam ||
-    Boolean(progressLunch2?.cleared || progressLunch2?.section);
-  const lunch2New = lunch2Open && !progressLunch2;
-  // はじめての 飲み会（入社の 日の 夜）。ステージ1を クリアすると 開く
-  const progressNomikai = useGame((s) => s.stages.nomikai);
-  const nomikaiOpen =
-    cleared || unlockParam || Boolean(progressNomikai?.cleared || progressNomikai?.section);
-  const nomikaiNew = nomikaiOpen && !progressNomikai;
-  // コンビニで 昼ご飯（忙しい 日）。ステージ2を クリアすると 開く
-  const progressKonbini = useGame((s) => s.stages.konbini);
-  const konbiniOpen =
-    Boolean(progress2?.cleared) ||
-    unlockParam ||
-    Boolean(progressKonbini?.cleared || progressKonbini?.section);
-  const konbiniNew = konbiniOpen && !progressKonbini;
-  // 日曜日の スーパー（休みの 日）。ステージ2を クリアすると 開く
-  const progressSuper = useGame((s) => s.stages.supermarket);
-  const superOpen =
-    Boolean(progress2?.cleared) ||
-    unlockParam ||
-    Boolean(progressSuper?.cleared || progressSuper?.section);
-  const superNew = superOpen && !progressSuper;
-  // 風邪を ひいた 朝（薬局）。ステージ2を クリアすると 開く
-  const progressKusuri = useGame((s) => s.stages.kusuri);
-  const kusuriOpen =
-    Boolean(progress2?.cleared) ||
-    unlockParam ||
-    Boolean(progressKusuri?.cleared || progressKusuri?.section);
-  const kusuriNew = kusuriOpen && !progressKusuri;
-  // 病院（クリニックの 受付と 診察）。薬局を クリアすると 開く
-  const progressByoin = useGame((s) => s.stages.byoin);
-  const byoinOpen =
-    Boolean(progressKusuri?.cleared) ||
-    unlockParam ||
-    Boolean(progressByoin?.cleared || progressByoin?.section);
-  const byoinNew = byoinOpen && !progressByoin;
-  // 区役所（住所の 届け出）。ステージ2を クリアすると 開く
-  const progressYakusho = useGame((s) => s.stages.yakusho);
-  const yakushoOpen =
-    Boolean(progress2?.cleared) ||
-    unlockParam ||
-    Boolean(progressYakusho?.cleared || progressYakusho?.section);
-  const yakushoNew = yakushoOpen && !progressYakusho;
-  // 銀行（口座を 作る）。区役所を クリアすると 開く
-  const progressGinko = useGame((s) => s.stages.ginko);
-  const ginkoOpen =
-    Boolean(progressYakusho?.cleared) ||
-    unlockParam ||
-    Boolean(progressGinko?.cleared || progressGinko?.section);
-  const ginkoNew = ginkoOpen && !progressGinko;
-  // ごみの 日と 分別（マンションの ごみ置き場）。銀行を クリアすると 開く
-  const progressGomi = useGame((s) => s.stages.gomi);
-  const gomiOpen =
-    Boolean(progressGinko?.cleared) ||
-    unlockParam ||
-    Boolean(progressGomi?.cleared || progressGomi?.section);
-  const gomiNew = gomiOpen && !progressGomi;
-  // 地震と 台風の そなえ（会社で ゆれる → 公園に 避難）。ごみ出しを クリアすると 開く
-  const progressBosai = useGame((s) => s.stages.bosai);
-  const bosaiOpen =
-    Boolean(progressGomi?.cleared) ||
-    unlockParam ||
-    Boolean(progressBosai?.cleared || progressBosai?.section);
-  const bosaiNew = bosaiOpen && !progressBosai;
-  // 不在票と 再配達（マンションの 郵便受け）。ごみ出しを クリアすると 開く
-  const progressYubin = useGame((s) => s.stages.yubin);
-  const yubinOpen =
-    Boolean(progressGomi?.cleared) ||
-    unlockParam ||
-    Boolean(progressYubin?.cleared || progressYubin?.section);
-  const yubinNew = yubinOpen && !progressYubin;
-  // はじめての 給料明細（会社の 席で 給料日）。銀行を クリアすると 開く
-  const progressKyuryo = useGame((s) => s.stages.kyuryo);
-  const kyuryoOpen =
-    Boolean(progressGinko?.cleared) ||
-    unlockParam ||
-    Boolean(progressKyuryo?.cleared || progressKyuryo?.section);
-  const kyuryoNew = kyuryoOpen && !progressKyuryo;
-  // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
-  const progressAme = useGame((s) => s.stages.ame);
-  const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
-  const ameNew = ameOpen && !progressAme;
-  // 帰りの 電車（飲み会の あと）。飲み会を クリアすると 開く
-  const progressHome = useGame((s) => s.stages.kaerimichi);
-  const homeOpen =
-    Boolean(progressNomikai?.cleared) ||
-    unlockParam ||
-    Boolean(progressHome?.cleared || progressHome?.section);
-  const homeNew = homeOpen && !progressHome;
+  // 開く 条件・次に 遊ぶ ステージ（docs/design/12_1日目の流れ.md §2。画面に よらない 計算は stage-order.ts）
+  const savedStages = useGame((s) => s.stages);
+  const states = stageStates(savedStages, unlockParam);
+  const isOpen = (tab: StageTab) => states.find((s) => s.node.tab === tab)?.open ?? false;
+  const stage2Open = isOpen(2);
+  const stage3Open = isOpen(3);
+  const shogaiOpen = isOpen("shogai");
+  const nippoOpen = isOpen("nippo");
+  const reviewOpen = isOpen("review");
+  const denwaOpen = isOpen("denwa");
+  const shitsumonOpen = isOpen("shitsumon");
+  const mailOpen = isOpen("mail");
+  const lunchOpen = isOpen("life");
+  const lunch2Open = isOpen("life2");
+  const nomikaiOpen = isOpen("nomikai");
+  const konbiniOpen = isOpen("konbini");
+  const superOpen = isOpen("supermarket");
+  const kusuriOpen = isOpen("kusuri");
+  const byoinOpen = isOpen("byoin");
+  const yakushoOpen = isOpen("yakusho");
+  const ginkoOpen = isOpen("ginko");
+  const gomiOpen = isOpen("gomi");
+  const bosaiOpen = isOpen("bosai");
+  const yubinOpen = isOpen("yubin");
+  const kyuryoOpen = isOpen("kyuryo");
+  const ameOpen = isOpen("ame");
+  const homeOpen = isOpen("kaerimichi");
+  const advCleared = Boolean(savedStages["lunch-adv"]?.cleared);
+  const nomikaiAdvCleared = Boolean(savedStages["nomikai-adv"]?.cleared);
+  const denwaAdvCleared = Boolean(savedStages["denwa-adv"]?.cleared);
+  const shitsumonAdvCleared = Boolean(savedStages["shitsumon-adv"]?.cleared);
 
-  // 始めて いる ステージの タブと エリアを 開く（3 → 2 → 1）
-  const initialTab: StageTab = progress3 ? 3 : progress2 ? 2 : 1;
-  const [tab, setTab] = useState<StageTab>(initialTab);
-  const [activeArea, setActiveArea] = useState<AreaTheme>(() => AREA_BY_STAGE[initialTab]);
+  // はじめは 始めて いる いちばん 後ろの エリアと、その エリアで 次に 遊ぶ ステージを 開く
+  const [activeArea, setActiveArea] = useState<AreaTheme>(() => initialAreaOf(states));
+  const [tab, setTab] = useState<StageTab>(() => initialTabOf(states, initialAreaOf(states)));
 
   // 広場に着いた直後は手をふり、少ししたら自然な立ちポーズへ
   useEffect(() => {
@@ -320,365 +152,28 @@ export function StageSelect() {
     return c.total > 0 ? c : undefined;
   };
 
-  // 複数エリアの 定義（3〜6 ステージずつ。今後 エリア5・6 を そのまま 足せる）
-  const townAreas: TownArea<StageTab>[] = [
-    {
-      id: "onboarding",
-      badgeKey: "select.area1",
-      subKey: "select.area1Sub",
-      iconImg: "img/ui/area-onboarding.webp",
-      tint: "bg-[#fff1f6]/92 border-[#f4bfd4]",
-      accent: "#e25884",
-      spots: [
-        {
-          id: 1,
-          order: 1,
-          kind: "flat",
-          label: t("select.tabStage1"),
-          icon: "🚉",
-          roof: "#e0745f",
-          wall: "#fff4df",
-          cleared,
-          locked: false,
-          isNew: false,
-        },
-        {
-          id: "life",
-          order: 2,
-          words: shopWords("lunch"),
-          kind: "shop",
-          label: t("select.tabLunch"),
-          icon: "🍱",
-          roof: "#d15a42",
-          wall: "#fdecd4",
-          cleared: Boolean(progressLunch?.cleared),
-          locked: !lunchOpen,
-          isNew: lunchNew,
-          adv: { cleared: advCleared },
-        },
-        {
-          id: "nomikai",
-          order: 3,
-          lanterns: true,
-          words: shopWords("nomikai"),
-          kind: "shop",
-          label: t("select.tabNomikai"),
-          icon: "🏮",
-          roof: "#593b2e",
-          wall: "#f5dec0",
-          cleared: Boolean(progressNomikai?.cleared),
-          locked: !nomikaiOpen,
-          isNew: nomikaiNew,
-          adv: { cleared: nomikaiAdvCleared },
-        },
-        {
-          id: "kaerimichi",
-          order: 4,
-          kind: "flat",
-          label: t("select.tabKaerimichi"),
-          icon: "🌙",
-          roof: "#3a4d82",
-          wall: "#e8eefc",
-          cleared: Boolean(progressHome?.cleared),
-          locked: !homeOpen,
-          isNew: homeNew,
-        },
-      ],
-    },
-    {
-      id: "work",
-      badgeKey: "select.area2",
-      subKey: "select.area2Sub",
-      iconImg: "img/ui/area-work.webp",
-      tint: "bg-[#eef7ff]/92 border-[#b8dcfa]",
-      accent: "#2d87d0",
-      spots: [
-        {
-          id: 2,
-          order: 5,
-          kind: "tall",
-          label: t("select.tabStage2"),
-          icon: "🏢",
-          roof: "#4e8bc9",
-          wall: "#e8f3fd",
-          cleared: Boolean(progress2?.cleared),
-          locked: !stage2Open,
-          isNew: stage2New,
-        },
-        {
-          id: "nippo",
-          order: 6,
-          kind: "flat",
-          label: t("select.tabNippo"),
-          icon: "📝",
-          roof: "#e08a3c",
-          wall: "#fff4e6",
-          cleared: Boolean(progressNippo?.cleared),
-          locked: !nippoOpen,
-          isNew: nippoNew,
-        },
-        {
-          id: "review",
-          order: 7,
-          kind: "flat",
-          label: t("select.tabReview"),
-          icon: "🔍",
-          roof: "#725ec0",
-          wall: "#f1ecfc",
-          cleared: Boolean(progressReview?.cleared),
-          locked: !reviewOpen,
-          isNew: reviewNew,
-        },
-        {
-          id: "shitsumon",
-          order: 8,
-          kind: "flat",
-          label: t("select.tabShitsumon"),
-          icon: "💬",
-          roof: "#3f82c4",
-          wall: "#eaf2fc",
-          cleared: Boolean(progressShitsumon?.cleared),
-          locked: !shitsumonOpen,
-          isNew: shitsumonNew,
-          adv: { cleared: shitsumonAdvCleared },
-        },
-        {
-          id: "denwa",
-          order: 9,
-          kind: "flat",
-          label: t("select.tabDenwa"),
-          icon: "☎️",
-          roof: "#3394a3",
-          wall: "#e6f6f8",
-          cleared: Boolean(progressDenwa?.cleared),
-          locked: !denwaOpen,
-          isNew: denwaNew,
-          adv: { cleared: denwaAdvCleared },
-        },
-        {
-          id: "mail",
-          order: 10,
-          kind: "flat",
-          label: t("select.tabMail"),
-          icon: "✉️",
-          roof: "#c2577a",
-          wall: "#fdeef3",
-          cleared: Boolean(progressMail?.cleared),
-          locked: !mailOpen,
-          isNew: mailNew,
-        },
-      ],
-    },
-    {
-      id: "team",
-      badgeKey: "select.area3",
-      subKey: "select.area3Sub",
-      iconImg: "img/ui/area-team.webp",
-      tint: "bg-[#eefbf3]/92 border-[#b5e6c8]",
-      accent: "#219c6a",
-      spots: [
-        {
-          id: "ame",
-          order: 11,
-          kind: "flat",
-          label: t("select.tabAme"),
-          icon: "☔",
-          roof: "#4c84b8",
-          wall: "#eef5fc",
-          cleared: Boolean(progressAme?.cleared),
-          locked: !ameOpen,
-          isNew: ameNew,
-        },
-        {
-          id: 3,
-          order: 12,
-          kind: "shop",
-          label: t("select.tabStage3"),
-          icon: "🍵",
-          roof: "#479e6c",
-          wall: "#eaf8e5",
-          cleared: Boolean(progress3?.cleared),
-          locked: !stage3Open,
-          isNew: stage3New,
-        },
-        {
-          id: "shogai",
-          order: 13,
-          kind: "tall",
-          label: t("select.tabShogai"),
-          icon: "🚨",
-          roof: "#c74336",
-          wall: "#fdedec",
-          cleared: Boolean(progressShogai?.cleared),
-          locked: !shogaiOpen,
-          isNew: shogaiNew,
-        },
-      ],
-    },
-    {
-      id: "life",
-      badgeKey: "select.area4",
-      subKey: "select.area4Sub",
-      iconImg: "img/ui/area-life.webp",
-      tint: "bg-[#fff8ec]/92 border-[#f0d3a5]",
-      accent: "#d97a26",
-      spots: [
-        {
-          id: "life2",
-          order: 14,
-          words: shopWords("lunch2"),
-          kind: "shop",
-          label: t("select.tabSample"),
-          icon: "🍝",
-          roof: "#e8a13a",
-          wall: "#fff7dc",
-          cleared: Boolean(progressLunch2?.cleared),
-          locked: !lunch2Open,
-          isNew: lunch2New,
-        },
-        {
-          id: "konbini",
-          order: 15,
-          words: shopWords("konbini"),
-          kind: "flat",
-          label: t("select.tabKonbini"),
-          icon: "🏪",
-          roof: "#1fa39a",
-          wall: "#f2fbfb",
-          cleared: Boolean(progressKonbini?.cleared),
-          locked: !konbiniOpen,
-          isNew: konbiniNew,
-        },
-        {
-          id: "supermarket",
-          order: 16,
-          words: shopWords("supermarket"),
-          kind: "flat",
-          label: t("select.tabSuper"),
-          icon: "🛒",
-          roof: "#de5a54",
-          wall: "#fff4ed",
-          cleared: Boolean(progressSuper?.cleared),
-          locked: !superOpen,
-          isNew: superNew,
-        },
-        {
-          id: "kusuri",
-          order: 17,
-          words: shopWords("kusuri"),
-          kind: "shop",
-          label: t("select.tabKusuri"),
-          icon: "💊",
-          roof: "#3aa0d8",
-          wall: "#f0fbff",
-          cleared: Boolean(progressKusuri?.cleared),
-          locked: !kusuriOpen,
-          isNew: kusuriNew,
-        },
-        {
-          id: "byoin",
-          order: 18,
-          words: shopWords("byoin"),
-          kind: "shop",
-          label: t("select.tabByoin"),
-          icon: "🏥",
-          roof: "#5bb8b0",
-          wall: "#f3fbfa",
-          cleared: Boolean(progressByoin?.cleared),
-          locked: !byoinOpen,
-          isNew: byoinNew,
-        },
-      ],
-    },
-    {
-      id: "kurashi",
-      badgeKey: "select.area5",
-      subKey: "select.area5Sub",
-      iconImg: "img/ui/area-life.webp",
-      tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]",
-      accent: "#7a5bd0",
-      spots: [
-        {
-          id: "yakusho",
-          order: 19,
-          words: shopWords("yakusho"),
-          kind: "tall",
-          label: t("select.tabYakusho"),
-          icon: "🏛️",
-          roof: "#376796",
-          wall: "#f5f2e9",
-          cleared: Boolean(progressYakusho?.cleared),
-          locked: !yakushoOpen,
-          isNew: yakushoNew,
-        },
-        {
-          id: "ginko",
-          order: 20,
-          words: shopWords("ginko"),
-          kind: "tall",
-          label: t("select.tabGinko"),
-          icon: "🏦",
-          roof: "#2f8560",
-          wall: "#f4f2ea",
-          cleared: Boolean(progressGinko?.cleared),
-          locked: !ginkoOpen,
-          isNew: ginkoNew,
-        },
-        {
-          id: "gomi",
-          order: 21,
-          words: shopWords("gomi"),
-          kind: "flat",
-          label: t("select.tabGomi"),
-          icon: "♻️",
-          roof: "#4f9a6a",
-          wall: "#fbf6e6",
-          cleared: Boolean(progressGomi?.cleared),
-          locked: !gomiOpen,
-          isNew: gomiNew,
-        },
-        {
-          id: "yubin",
-          order: 22,
-          words: shopWords("yubin"),
-          kind: "flat",
-          label: t("select.tabYubin"),
-          icon: "📮",
-          roof: "#3f6fa3",
-          wall: "#f4f6fa",
-          cleared: Boolean(progressYubin?.cleared),
-          locked: !yubinOpen,
-          isNew: yubinNew,
-        },
-        {
-          id: "bosai",
-          order: 23,
-          words: shopWords("bosai"),
-          kind: "flat",
-          label: t("select.tabBosai"),
-          icon: "⛑️",
-          roof: "#e0803a",
-          wall: "#fbf6ea",
-          cleared: Boolean(progressBosai?.cleared),
-          locked: !bosaiOpen,
-          isNew: bosaiNew,
-        },
-        {
-          id: "kyuryo",
-          order: 24,
-          words: shopWords("kyuryo"),
-          kind: "tall",
-          label: t("select.tabKyuryo"),
-          icon: "💴",
-          roof: "#3f8f7a",
-          wall: "#f4f8ee",
-          cleared: Boolean(progressKyuryo?.cleared),
-          locked: !kyuryoOpen,
-          isNew: kyuryoNew,
-        },
-      ],
-    },
-  ];
+  // 町の エリアと 建物（並び・開く 条件は src/app/stage-order.ts の データ 1か所）
+  const townAreas: TownArea<StageTab>[] = AREAS.map((area) => ({
+    ...area,
+    spots: states
+      .filter((s) => s.node.area === area.id)
+      .map((s) => ({
+        id: s.node.tab,
+        order: s.order,
+        kind: s.node.kind,
+        label: t(s.node.labelKey),
+        icon: s.node.icon,
+        roof: s.node.roof,
+        wall: s.node.wall,
+        cleared: s.cleared,
+        locked: !s.open,
+        // 「次は これ」の 印は 1つだけ（§7）
+        isNew: s.next,
+        ...(s.node.words ? { words: shopWords(s.node.save) } : {}),
+        ...(s.node.adv ? { adv: { cleared: Boolean(savedStages[s.node.adv]?.cleared) } } : {}),
+        ...(s.node.lanterns ? { lanterns: true } : {}),
+      })),
+  }));
 
   const allSpots = townAreas.flatMap((a) => a.spots);
   const totalCleared = allSpots.filter((s) => s.cleared).length;
@@ -686,8 +181,19 @@ export function StageSelect() {
 
   const selectStage = (id: StageTab) => {
     setTab(id);
-    setActiveArea(AREA_BY_STAGE[id]);
+    setActiveArea(areaOfTab(id));
   };
+
+  // 選んで いる エリアの タブを 横の 帯の 見える 所へ（6つ 以上でも、はじめに 開く エリア5・6 が 見える）
+  const areaTabRefs = useRef<Partial<Record<AreaTheme, HTMLButtonElement | null>>>({});
+  useEffect(() => {
+    const el = areaTabRefs.current[activeArea];
+    const nav = el?.parentElement;
+    if (!el || !nav) return;
+    const left = el.offsetLeft - nav.offsetLeft;
+    if (left < nav.scrollLeft || left + el.offsetWidth > nav.scrollLeft + nav.clientWidth)
+      nav.scrollTo({ left: Math.max(0, left - 8), behavior: "smooth" });
+  }, [activeArea]);
 
   const selectArea = (areaId: AreaTheme) => {
     playSfx("click");
@@ -839,14 +345,20 @@ export function StageSelect() {
               {townAreas.map((area) => {
                 const on = area.id === activeArea;
                 const prog = areaProgress(area);
+                // 次に 遊ぶ ステージが ある エリアに 水色の 印（1つだけ）
+                const hasNext = area.spots.some((s) => s.isNew && !s.cleared);
                 return (
                   <button
                     key={area.id}
                     type="button"
                     aria-pressed={on}
+                    ref={(el) => {
+                      areaTabRefs.current[area.id] = el;
+                    }}
                     onClick={() => selectArea(area.id)}
                     data-testid={`area-tab-${area.id}`}
-                    className={`flex shrink-0 items-center gap-2 rounded-[20px] border-2 px-3 py-1.5 text-left transition ${
+                    data-next={hasNext}
+                    className={`relative flex shrink-0 items-center gap-2 rounded-[20px] border-2 px-3 py-1.5 text-left transition ${
                       on
                         ? "border-white bg-[linear-gradient(180deg,#30c286,#1c9565)] text-white shadow-[0_3px_0_#136848,0_6px_14px_rgba(28,149,101,0.3)]"
                         : `${area.tint} text-ink shadow-xs hover:-translate-y-0.5`
@@ -857,6 +369,14 @@ export function StageSelect() {
                       alt=""
                       className="h-9 w-9 shrink-0 drop-shadow-[0_2px_4px_rgba(74,52,38,0.18)]"
                     />
+                    {hasNext && (
+                      <span
+                        aria-hidden
+                        className="next-glow absolute -top-1 -left-1 grid h-4 w-4 place-items-center rounded-full border-2 border-white bg-[#0ea5e9] text-[9px] text-white"
+                      >
+                        ✦
+                      </span>
+                    )}
                     <span className="flex flex-col leading-tight">
                       <span className="flex items-center gap-1.5 text-xs font-black">
                         <RubyText text={t(area.badgeKey)} />
@@ -1137,7 +657,6 @@ export function StageSelect() {
                   stageId="stage2"
                   stage={stage2}
                   stops={STAGE2_TESTER_STOPS}
-                  lockedKey="s2.locked"
                   mascot="build.webp"
                   headerBg="bg-[linear-gradient(135deg,#fff0d6_0%,#d6f5e3_55%,#d4f1ff_100%)]"
                   badgeBg="bg-[#1e6a7a]"
@@ -1157,7 +676,6 @@ export function StageSelect() {
                   stageId="lunch"
                   stage={lunch}
                   stops={LUNCH_STOPS}
-                  lockedKey="life.locked"
                   mascot="cheer.webp"
                   headerBg="bg-[linear-gradient(135deg,#ffe9c9_0%,#ffd9d2_55%,#fff4d6_100%)]"
                   badgeBg="bg-[#c05a2b]"
@@ -1202,7 +720,6 @@ export function StageSelect() {
                   stageId="lunch2"
                   stage={lunch2}
                   stops={LUNCH2_STOPS}
-                  lockedKey="life2.locked"
                   mascot="hello.webp"
                   headerBg="bg-[linear-gradient(135deg,#d6f5e3_0%,#fff4d6_55%,#ffd9d2_100%)]"
                   badgeBg="bg-[#2f7d5b]"
@@ -1223,7 +740,6 @@ export function StageSelect() {
                   stageId="nomikai"
                   stage={nomikai}
                   stops={NOMIKAI_STOPS}
-                  lockedKey="nomikai.locked"
                   mascot="cheer.webp"
                   headerBg="bg-[linear-gradient(135deg,#ffe2b8_0%,#ffd0c2_55%,#e6d3ff_100%)]"
                   badgeBg="bg-[#a3352c]"
@@ -1267,7 +783,6 @@ export function StageSelect() {
                   stageId="konbini"
                   stage={konbini}
                   stops={KONBINI_STOPS}
-                  lockedKey="konbini.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#d9f2ff_0%,#e3f7d6_55%,#fff3c4_100%)]"
                   badgeBg="bg-[#2c7a55]"
@@ -1287,7 +802,6 @@ export function StageSelect() {
                   stageId="kaerimichi"
                   stage={kaerimichi}
                   stops={HOME_STOPS}
-                  lockedKey="kaerimichi.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#c9d3f2_0%,#e3e8f5_55%,#ffe9b8_100%)]"
                   badgeBg="bg-[#2b3a67]"
@@ -1307,7 +821,6 @@ export function StageSelect() {
                   stageId="nippo"
                   stage={nippo}
                   stops={NIPPO_STOPS}
-                  lockedKey="nippo.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#ffe0c2_0%,#fff3e3_55%,#e3f0fb_100%)]"
                   badgeBg="bg-[#a8551c]"
@@ -1327,7 +840,6 @@ export function StageSelect() {
                   stageId="review"
                   stage={review}
                   stops={REVIEW_STOPS}
-                  lockedKey="review.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#e6defc_0%,#f6f8fa_55%,#dafbe1_100%)]"
                   badgeBg="bg-[#5a46a3]"
@@ -1347,7 +859,6 @@ export function StageSelect() {
                   stageId="denwa"
                   stage={denwa}
                   stops={DENWA_STOPS}
-                  lockedKey="denwa.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#cdeef2_0%,#e4f4f6_55%,#fff3e3_100%)]"
                   badgeBg="bg-[#1f6b78]"
@@ -1367,7 +878,6 @@ export function StageSelect() {
                   stageId="mail"
                   stage={mail}
                   stops={MAIL_STOPS}
-                  lockedKey="nittei.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#f8d7e3_0%,#fbeef3_55%,#e6f0fa_100%)]"
                   badgeBg="bg-[#a3375f]"
@@ -1410,7 +920,6 @@ export function StageSelect() {
                   stageId="shitsumon"
                   stage={shitsumon}
                   stops={SHITSUMON_STOPS}
-                  lockedKey="shitsumon.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#d6e6f7_0%,#e6f0fa_55%,#fff3e3_100%)]"
                   badgeBg="bg-[#2f6aa3]"
@@ -1454,7 +963,6 @@ export function StageSelect() {
                   stageId="shogai"
                   stage={shogai}
                   stops={SHOGAI_STOPS}
-                  lockedKey="shogai.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#fde0dc_0%,#fff3e6_55%,#e3f0fb_100%)]"
                   badgeBg="bg-[#b03a2e]"
@@ -1474,7 +982,6 @@ export function StageSelect() {
                   stageId="ame"
                   stage={ame}
                   stops={AME_STOPS}
-                  lockedKey="ame.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#d3e4f5_0%,#eef4fa_55%,#e3f7d6_100%)]"
                   badgeBg="bg-[#3b6f9e]"
@@ -1492,7 +999,6 @@ export function StageSelect() {
                   stageId="kusuri"
                   stage={kusuri}
                   stops={KUSURI_STOPS}
-                  lockedKey="kusuri.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#d6efff_0%,#effaff_55%,#e3f7d6_100%)]"
                   badgeBg="bg-[#2477a8]"
@@ -1512,7 +1018,6 @@ export function StageSelect() {
                   stageId="byoin"
                   stage={byoin}
                   stops={BYOIN_STOPS}
-                  lockedKey="byoin.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#d4f1ee_0%,#f2fbfa_55%,#e3f7d6_100%)]"
                   badgeBg="bg-[#2f8f9a]"
@@ -1532,7 +1037,6 @@ export function StageSelect() {
                   stageId="yakusho"
                   stage={yakusho}
                   stops={YAKUSHO_STOPS}
-                  lockedKey="yakusho.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#dbe6f3_0%,#f6f3ea_55%,#fff1c2_100%)]"
                   badgeBg="bg-[#2f5d8a]"
@@ -1552,7 +1056,6 @@ export function StageSelect() {
                   stageId="ginko"
                   stage={ginko}
                   stops={GINKO_STOPS}
-                  lockedKey="ginko.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#d7efe2_0%,#f6f3ea_55%,#fff1c2_100%)]"
                   badgeBg="bg-[#2f7d5b]"
@@ -1572,7 +1075,6 @@ export function StageSelect() {
                   stageId="gomi"
                   stage={gomi}
                   stops={GOMI_STOPS}
-                  lockedKey="gomi.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#dcf3e2_0%,#f6f3ea_55%,#fff1c2_100%)]"
                   badgeBg="bg-[#357a52]"
@@ -1592,7 +1094,6 @@ export function StageSelect() {
                   stageId="bosai"
                   stage={bosai}
                   stops={BOSAI_STOPS}
-                  lockedKey="bosai.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#ffe7d1_0%,#f6f3ea_55%,#dcf3e2_100%)]"
                   badgeBg="bg-[#b8541c]"
@@ -1612,7 +1113,6 @@ export function StageSelect() {
                   stageId="yubin"
                   stage={yubin}
                   stops={YUBIN_STOPS}
-                  lockedKey="yubin.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#dde8f7_0%,#f4f6fa_55%,#e3f3ea_100%)]"
                   badgeBg="bg-[#2f5f93]"
@@ -1632,7 +1132,6 @@ export function StageSelect() {
                   stageId="kyuryo"
                   stage={kyuryo}
                   stops={KYURYO_STOPS}
-                  lockedKey="kyuryo.locked"
                   mascot="guide.webp"
                   headerBg="bg-[linear-gradient(135deg,#dff3e6_0%,#f6f3ea_55%,#fff1cf_100%)]"
                   badgeBg="bg-[#2f6f5b]"
@@ -1652,7 +1151,6 @@ export function StageSelect() {
                   stageId="supermarket"
                   stage={supermarket}
                   stops={SUPER_STOPS}
-                  lockedKey="supermarket.locked"
                   mascot="hello.webp"
                   headerBg="bg-[linear-gradient(135deg,#ffe0d6_0%,#fff3c4_55%,#dff5e1_100%)]"
                   badgeBg="bg-[#b8402f]"
@@ -1672,7 +1170,6 @@ export function StageSelect() {
                   stageId="stage3"
                   stage={stage3}
                   stops={STAGE3_STOPS}
-                  lockedKey="s3.locked"
                   mascot="hello.webp"
                   headerBg="bg-[linear-gradient(135deg,#d6f5e3_0%,#fff4d6_55%,#ffe0ec_100%)]"
                   badgeBg="bg-[#2f5d50]"
@@ -1898,7 +1395,6 @@ function StageTicketCard({
   stageId,
   stage,
   stops,
-  lockedKey,
   mascot,
   headerBg,
   badgeBg,
@@ -1920,7 +1416,6 @@ function StageTicketCard({
     sections: { id: string; chapter: number; title: string; words?: string[] }[];
   };
   stops: readonly { img: string; key: UiKey }[];
-  lockedKey: UiKey;
   mascot: string;
   headerBg: string;
   badgeBg: string;
@@ -1966,7 +1461,7 @@ function StageTicketCard({
           )}
           {!unlocked && (
             <span className="rounded-full bg-[#6b5344] px-3 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
-              🔒 <RubyText text={t(lockedKey)} />
+              🔒 <RubyText text={lockedTextOf(stageNo as StageTab) ?? ""} />
             </span>
           )}
         </div>

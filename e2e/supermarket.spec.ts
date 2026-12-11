@@ -64,7 +64,7 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // 町の 地図の 生活の 通りに、コンビニの となりの スーパーが ある。ステージ2を クリアする 前は 開かない
+  // 町の 生活の エリアの 先頭に スーパーが ある。1日目の 最後（コンビニ）を クリアする 前は 開かない
   await page.goto("/stages");
   await expect(page.getByTestId("stage-tab-supermarket")).toBeVisible();
   await page.getByTestId("stage-tab-supermarket").click();

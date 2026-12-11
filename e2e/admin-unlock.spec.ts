@@ -72,7 +72,9 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   expect(all.find((s) => s.id === "ginko")?.locked).toBe(true);
   expect(all.find((s) => s.id === "gomi")?.locked).toBe(true);
   expect(all.find((s) => s.id === "byoin")?.locked).toBe(true);
-  // 日程の メールも ステージ2を クリアするまで 開かない
+  // ランチ・コンビニ・日程の メールも まだ 開かない（docs/design/12_1日目の流れ.md §2）
+  expect(all.find((s) => s.id === "life")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "konbini")?.locked).toBe(true);
   expect(all.find((s) => s.id === "mail")?.locked).toBe(true);
   expect(all.find((s) => s.id === "bosai")?.locked).toBe(true);
   expect(all.find((s) => s.id === "yubin")?.locked).toBe(true);
