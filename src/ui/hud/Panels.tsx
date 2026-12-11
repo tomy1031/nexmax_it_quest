@@ -14,6 +14,7 @@ import { ListeningPanel } from "@/ui/hud/ListeningPanel";
 import { WrapReportPanel } from "@/ui/hud/WrapReportPanel";
 import { TeamPanel } from "@/ui/hud/TeamPanel";
 import { MeetingPanel } from "@/ui/hud/MeetingPanel";
+import { MinutesPanel } from "@/ui/hud/MinutesPanel";
 import { TesterController } from "@/ui/hud/TesterController";
 import { Certificate } from "@/ui/Certificate";
 import { questEvents } from "@/stages/events";
@@ -56,6 +57,8 @@ export function Panels() {
     return <ListeningPanel listeningId={panel.mode ?? ""} onDone={close} />;
   // 質問の 時間（ステージ3）も、ホワイトボードと 山本社長が 見える ように 下に 出す
   if (panel.id === "meeting") return <MeetingPanel meetingId={panel.mode ?? ""} onDone={close} />;
+  // 議事録（ミーティングの 上級）は 作業の 画面なので、画面 いっぱいに 出す
+  if (panel.id === "minutes") return <MinutesPanel meetingId={panel.mode ?? ""} onDone={close} />;
   // テスター業務（ステージ2）は 3D オフィスと 行き来する ので 画面を 暗くしない
   if (panel.id === "tester") return <TesterController onDone={close} />;
   // 本番の エラー（障害）の 画面も、パソコンを 画面 いっぱいに 出す（docs/design/09 §8）
