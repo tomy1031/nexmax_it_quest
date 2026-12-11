@@ -1,47 +1,139 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BugTask } from "@/content/schema";
+import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { myIssueNo, myIssueTitle, OWN_BOARD, useMyIssues } from "@/lib/tickets";
+import { hintTargetOf, usePlay } from "@/stages/play-store";
 import type { BugReportDraft } from "@/stages/stage2/tester-store";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
+import { HintLadder } from "@/ui/hud/HintLadder";
 
 const BASE = import.meta.env.BASE_URL;
 
 /**
- * 自分の 席の パソコン画面（テスター業務）。
+ * テスト画面（iframe）の 中に 付ける 光（3段の ヒントの 2段目。src/styles/app.css の [data-hint-on] と 同じ 見た目）。
+ * テスト画面は 別の ページ なので、親の CSS は 届かない。同じ オリジンの ページに style を 1つ 足す。
+ */
+const FRAME_GLOW_ID = "nq-hint-glow";
+const FRAME_GLOW_CSS = `
+@keyframes nq-hint-glow {
+  0%, 100% { box-shadow: 0 0 0 3px #f5bf3b, 0 0 0 6px rgb(245 191 59 / 0.25); }
+  50% { box-shadow: 0 0 0 3px #f5bf3b, 0 0 14px 8px rgb(245 191 59 / 0.55); }
+}
+[data-hint-on="1"] { position: relative; z-index: 1; border-radius: 10px; animation: nq-hint-glow 1.3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  [data-hint-on="1"] { animation: none; box-shadow: 0 0 0 3px #f5bf3b, 0 0 12px 6px rgb(245 191 59 / 0.45); }
+}`;
+
+/** テスト画面の 中の lookAt を 光らせる（on の 間だけ。iframe を 読み直しても、あとから 出た 物にも 付ける）。 */
+function useFrameGlow(
+  frame: React.RefObject<HTMLIFrameElement | null>,
+  selector: string,
+  on: boolean,
+  /** iframe を 作り直した ときに 変わる 値（やり直す・カードを かえる）。 */
+  frameKey: string,
+) {
+  useEffect(() => {
+    const el = frame.current;
+    if (!el || !on) return;
+    let mo: MutationObserver | null = null;
+    // 光った 所を 1回だけ 見える 所へ（パソコンの 画面を 下へ、テスト画面の 中も その 所へ）
+    let shown = false;
+    const apply = () => {
+      const doc = el.contentDocument;
+      if (!doc?.body) return;
+      if (!doc.getElementById(FRAME_GLOW_ID)) {
+        const st = doc.createElement("style");
+        st.id = FRAME_GLOW_ID;
+        st.textContent = FRAME_GLOW_CSS;
+        doc.head.appendChild(st);
+      }
+      doc.querySelectorAll(selector).forEach((x) => {
+        if (x.getAttribute("data-hint-on") !== "1") x.setAttribute("data-hint-on", "1");
+      });
+      const first = doc.querySelector(selector);
+      if (first && !shown) {
+        shown = true;
+        el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        first.scrollIntoView({ block: "center", inline: "nearest" });
+      }
+      if (!mo) {
+        mo = new MutationObserver(apply);
+        mo.observe(doc.body, { childList: true, subtree: true });
+      }
+    };
+    const onLoad = () => {
+      mo?.disconnect();
+      mo = null;
+      apply();
+    };
+    apply();
+    el.addEventListener("load", onLoad);
+    return () => {
+      el.removeEventListener("load", onLoad);
+      mo?.disconnect();
+      el.contentDocument
+        ?.querySelectorAll("[data-hint-on]")
+        .forEach((x) => x.removeAttribute("data-hint-on"));
+    };
+  }, [frame, selector, on, frameKey]);
+}
+
+/**
+ * 自分の 席の パソコン画面（テスター業務。1日目の 午後の なぞ解き。docs/design/12_1日目の流れ.md §1-5）。
  * 画面 いっぱいに 出す（tomy さん 2026-12-08「バグの画面が小さすぎてテストしにくい」）。
- * 初めは テストする Webサイト（iframe。やり直しボタンつき）だけを 全画面で 出し、
- * 「報告書を 書く」を 押すと、右に バグ報告書（4項目）が 出る（サイトは 左に 見えた まま）。
- * 書く 練習なので 選択式に せず、自分の 言葉で 整理する（AGENTS.md 必ず守るルール3）。
+ * - 上の 段は「なぞ」の カード。はじめの requiredCount まいが 今日の なぞ。解くと「解決！」の スタンプ。
+ *   今日の なぞを 解くと、残りの カード（おまけ）が 開く（「もっと さがす」）。
+ * - 左は なぞの カード（画面の きまり）と テストする Webサイト（iframe）。きまりと 動きを 見くらべて、自分で バグを 見つける。
+ *   💡 は 3段の ヒント（1 言葉 → 2 テスト画面の 中の 見る 所が 光る → 3 考え方の 1文）。答えは 出さない。
+ * - 「報告書を 書く」を 押すと、右に バグ報告書（4項目）が 出る（サイトは 左に 見えた まま）。
+ *   書く 練習なので 選択式に せず、自分の 言葉で 整理する（AGENTS.md 必ず守るルール3）。
  */
 export function BugDeskPanel({
   tasks,
   task,
   completedIds,
   requiredCount,
+  freshId,
   draft,
   onSelectTask,
   onChangeDraft,
   onSubmitReport,
   onFinishStage,
+  onFreshSeen,
   onClose,
 }: {
   tasks: BugTask[];
   task: BugTask;
   completedIds: string[];
   requiredCount: number;
+  /** いま 解いた ばかりの なぞ（スタンプを ぽんと 押す 動きを 1回だけ 出す）。 */
+  freshId?: string | null;
   draft: BugReportDraft;
   onSelectTask: (id: string) => void;
   onChangeDraft: (next: BugReportDraft) => void;
   onSubmitReport: () => void;
   onFinishStage: () => void;
+  onFreshSeen?: () => void;
   onClose: () => void;
 }) {
   const [iframeKey, setIframeKey] = useState(0);
-  const [showHint, setShowHint] = useState(false);
   // バグ報告書を 出して いるか。初めは 出さない（サイトを 全画面で テストする）
   const [writing, setWriting] = useState(false);
+  // スタンプの 動きを 出す なぞ（開いた ときに 1回だけ）
+  const [stampId] = useState(() => freshId ?? null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const lookOn = usePlay(hintTargetOf) === task.ladder.look.target;
+  useFrameGlow(frameRef, task.lookAt, lookOn, `${task.id}-${iframeKey}`);
+
+  useEffect(() => {
+    if (!stampId) return;
+    playSfx("ok");
+    onFreshSeen?.();
+    // 開いた ときに 1回だけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const filled =
     draft.where.trim().length > 0 &&
@@ -49,7 +141,16 @@ export function BugDeskPanel({
     draft.actual.trim().length > 0 &&
     draft.expected.trim().length > 0;
 
+  const solvedToday = tasks
+    .slice(0, requiredCount)
+    .filter((x) => completedIds.includes(x.id)).length;
   const canFinish = completedIds.length >= requiredCount;
+  const solved = completedIds.includes(task.id);
+  const taskIdx = tasks.findIndex((x) => x.id === task.id);
+  const isBonus = taskIdx >= requiredCount;
+  // 今日の なぞを 解くまで、おまけの カードは しまって おく（次に 押す 所を 1つに する）
+  const showBonus = canFinish || isBonus;
+  const cards = showBonus ? tasks : tasks.slice(0, requiredCount);
 
   const update = (field: keyof BugReportDraft, value: string) => {
     onChangeDraft({ ...draft, [field]: value });
@@ -68,16 +169,33 @@ export function BugDeskPanel({
               💻 <RubyText text={t("tester.pcTitle")} />
             </span>
             <span
-              className="rounded-full bg-[#3b2c23]/55 px-3 py-0.5 text-sm font-extrabold text-white"
+              className="flex items-center gap-1.5 rounded-full bg-[#3b2c23]/55 px-3 py-0.5 text-sm font-extrabold text-white"
               data-testid="tester-progress"
+              data-done={solvedToday}
             >
               <RubyText
                 text={t("tester.progress", {
-                  done: completedIds.length,
+                  done: solvedToday,
                   need: requiredCount,
                 })}
               />
+              <span className="flex gap-1" aria-hidden>
+                {Array.from({ length: requiredCount }, (_, i) => (
+                  <span
+                    key={i}
+                    className={`h-2.5 w-2.5 rounded-full ${i < solvedToday ? "bg-[#7be0a8]" : "bg-white/30"}`}
+                  />
+                ))}
+              </span>
             </span>
+            {canFinish && (
+              <span
+                className="pop rounded-full bg-[#f2b53a] px-3 py-0.5 text-sm font-extrabold text-[#3b2c23]"
+                data-testid="tester-today-done"
+              >
+                🎉 <RubyText text={t("tester.todayDone")} />
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-2">
             {canFinish && (
@@ -101,64 +219,120 @@ export function BugDeskPanel({
           </div>
         </header>
 
-        {/* 8画面の 切り替えタブ */}
-        <div className="flex gap-1.5 overflow-x-auto border-b-2 border-[#efe2c6] bg-[#fff8ea] px-3 py-1.5">
-          {tasks.map((item, idx) => {
+        {/* なぞの カード（今日の 2まい。解くと おまけが 開く）。見つけた バグが ずかんの ように 集まる */}
+        <div
+          className="flex items-stretch gap-2 overflow-x-auto border-b-2 border-[#efe2c6] bg-[#fff8ea] px-3 py-2"
+          data-testid="bug-cards"
+        >
+          {cards.map((item, idx) => {
             const active = item.id === task.id;
             const done = completedIds.includes(item.id);
+            const bonus = idx >= requiredCount;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => {
-                  setShowHint(false);
                   setIframeKey((n) => n + 1);
                   onSelectTask(item.id);
                 }}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold transition sm:text-sm ${
+                className={`relative flex shrink-0 items-center gap-2 rounded-2xl border-2 py-1 pr-3 pl-1.5 text-left transition hover:-translate-y-0.5 ${
                   active
-                    ? "bg-[#1f9b6c] text-white shadow-xs"
+                    ? "border-[#235d6e] bg-white shadow-[0_3px_0_#235d6e]"
                     : done
-                      ? "bg-[#2f5d50] text-white opacity-90 hover:opacity-100"
-                      : "bg-[#5c463a] text-white opacity-80 hover:opacity-100"
+                      ? "border-[#9fd5b8] bg-[#effaf3]"
+                      : "border-[#e6d4b3] bg-white/70"
                 }`}
                 data-testid={`bug-tab-${item.id}`}
+                data-done={done ? "1" : "0"}
+                data-active={active ? "1" : "0"}
               >
-                <span>{done ? "✓" : `${idx + 1}.`}</span>
-                <RubyText text={item.screen} />
+                <span
+                  className={`grid h-10 w-10 place-items-center rounded-xl text-2xl ${done ? "bg-[#d7f2e2]" : "bg-[#f3e6cc]"}`}
+                  aria-hidden
+                >
+                  {item.icon}
+                </span>
+                <span className="flex flex-col leading-tight">
+                  <span
+                    className={`self-start rounded-full px-2 text-[11px] font-extrabold text-white ${bonus ? "bg-[#8a6bbf]" : "bg-[#235d6e]"}`}
+                  >
+                    <RubyText text={bonus ? t("tester.bonus") : t("tester.nazo", { n: idx + 1 })} />
+                  </span>
+                  <span className="text-sm font-extrabold">
+                    <RubyText text={item.screen} />
+                  </span>
+                </span>
+                {done ? (
+                  <span
+                    className={`pointer-events-none ml-0.5 inline-block rotate-[-12deg] rounded-md border-2 border-[#1f883d] bg-white px-1.5 text-xs leading-5 font-extrabold text-[#1f883d] ${item.id === stampId ? "bug-stamp" : ""}`}
+                    data-testid={`bug-stamp-${item.id}`}
+                  >
+                    ✓ <RubyText text={t("tester.solved")} />
+                  </span>
+                ) : (
+                  <span className="text-lg font-extrabold text-[#c9b48f]" aria-hidden>
+                    ?
+                  </span>
+                )}
               </button>
             );
           })}
+          {!showBonus && tasks.length > requiredCount && (
+            <span
+              className="flex shrink-0 items-center gap-1 self-center rounded-full bg-[#5c463a]/15 px-3 py-1 text-xs font-extrabold text-[#5c463a]"
+              data-testid="bug-more-locked"
+            >
+              🔒 <RubyText text={t("tester.moreNazo", { n: tasks.length - requiredCount })} />
+            </span>
+          )}
         </div>
 
-        {/* メイン領域: 左=テストする画面、右=バグ報告書 */}
+        {/* メイン領域: 左=なぞの カード＋テストする画面、右=バグ報告書 */}
         <div
           className={`grid min-h-0 flex-1 gap-2.5 overflow-y-auto p-2 ${writing ? "lg:grid-cols-[1.6fr_1fr]" : ""}`}
           data-writing={writing}
         >
-          {/* 左: テストする Webサイト */}
+          {/* 左: なぞの カード と テストする Webサイト */}
           <section className="flex min-h-[360px] flex-col gap-2 rounded-2xl border-2 border-[#e6d4b3] bg-white p-2.5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-extrabold">
-                  🐞 <RubyText text={task.screen} />
-                </h2>
-                <p className="text-cocoa text-base leading-relaxed font-bold">
-                  <GlossText text={task.about} />
-                </p>
-                <p className="text-ink/85 mt-0.5 text-base leading-relaxed font-bold">
-                  <RubyText text={t("tester.usageLabel")} /> <GlossText text={task.usage} />
-                </p>
+            <div
+              className="flex flex-wrap items-start justify-between gap-2"
+              data-testid="bug-nazo"
+            >
+              <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                <span
+                  className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#f3e6cc] text-3xl"
+                  aria-hidden
+                >
+                  {task.icon}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="flex flex-wrap items-center gap-2 text-xl font-extrabold">
+                    <span
+                      className={`rounded-full px-2.5 text-xs leading-6 font-extrabold text-white ${isBonus ? "bg-[#8a6bbf]" : "bg-[#235d6e]"}`}
+                    >
+                      🕵️{" "}
+                      <RubyText
+                        text={isBonus ? t("tester.bonus") : t("tester.nazo", { n: taskIdx + 1 })}
+                      />
+                    </span>
+                    <RubyText text={task.screen} />
+                  </h2>
+                  {solved ? (
+                    <p
+                      className="mt-0.5 inline-block rotate-[-3deg] rounded-lg border-[3px] border-[#1f883d] px-2 text-lg font-extrabold text-[#1f883d]"
+                      data-testid="bug-nazo-solved"
+                    >
+                      ✓ <RubyText text={t("tester.solved")} />
+                    </p>
+                  ) : (
+                    <p className="text-ink mt-0.5 text-base leading-relaxed font-extrabold">
+                      🐞 <RubyText text={t("tester.nazoLead", { n: task.bugs.length })} />
+                    </p>
+                  )}
+                </div>
               </div>
               <div className="flex shrink-0 gap-1.5">
-                <button
-                  type="button"
-                  className="btn btn-sub min-h-9 px-3 py-1 text-xs"
-                  onClick={() => setShowHint((v) => !v)}
-                  data-testid="bug-hint-btn"
-                >
-                  💡 <RubyText text={t("tester.hintBtn")} />
-                </button>
                 <button
                   type="button"
                   className="btn btn-ghost min-h-9 px-3 py-1 text-xs"
@@ -179,22 +353,31 @@ export function BugDeskPanel({
               </div>
             </div>
 
-            {showHint && (
-              <div
-                className="rounded-xl border-2 border-[#e6c46a] bg-[#fff8dc] px-3 py-2 text-sm leading-relaxed font-bold"
-                data-testid="bug-hint-box"
-              >
-                <GlossText text={task.hint} />
-              </div>
-            )}
+            {/* 画面の きまり（この きまりと 動きが ちがう 所が バグ） */}
+            <p
+              className="flex flex-wrap items-start gap-x-2 rounded-xl border-2 border-[#b9d8e0] bg-[#eef7f9] px-3 py-1.5 text-base leading-relaxed font-bold"
+              data-testid="bug-rules"
+            >
+              <span className="shrink-0 rounded-full bg-[#235d6e] px-2.5 text-sm leading-7 font-extrabold text-white">
+                📋 <RubyText text={t("tester.rules")} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <GlossText text={task.about} />
+              </span>
+            </p>
+
+            {/* 3段の ヒント（解いた なぞでは 出さない） */}
+            {!solved && <HintLadder key={task.id} ladder={task.ladder} />}
 
             <div className="min-h-[260px] flex-1 overflow-hidden rounded-xl border-2 border-[#d5c5a6] bg-white">
               <iframe
+                ref={frameRef}
                 key={`${task.id}-${iframeKey}`}
                 src={`${BASE}${task.site}`}
                 title={task.screen}
                 className="h-full min-h-[260px] w-full border-0 bg-white"
                 data-testid="bug-iframe"
+                data-look={lookOn ? "1" : "0"}
               />
             </div>
           </section>
