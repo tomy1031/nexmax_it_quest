@@ -55,6 +55,7 @@ import {
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
 import { checkFuriganaEntries } from "../src/lib/text/furigana-checks";
+import { collectAllTexts } from "./lib/collect_texts";
 
 const ROOT = join(import.meta.dirname, "..");
 const errors: string[] = [];
@@ -850,6 +851,14 @@ for (const file of srcFiles) {
     ts.forEachChild(node, visit);
   };
   visit(source);
+}
+
+// ── 未登録の content JSON ファイルが無いか（collect_texts.ts との同期チェック） ──
+const { unhandledFiles } = collectAllTexts(ROOT);
+for (const f of unhandledFiles) {
+  errors.push(
+    `${f}: scripts/lib/collect_texts.ts に 未登録（ふりがな監査から 漏れるため 登録する）`,
+  );
 }
 
 // ── 結果 ──

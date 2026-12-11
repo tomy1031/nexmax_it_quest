@@ -41,6 +41,13 @@ describe("speakText（声に わたす 文）", () => {
     expect(speakText("「税抜」と「税込」")).toBe("「ぜいぬき」と「ぜいこみ」");
   });
 
+  it("複合語が 短い語（間に・の間・様・箱を）に 壊されない", () => {
+    expect(speakText("間に合わない ことも あります。")).toBe("まにあわないこともあります。");
+    expect(speakText("すべての 間違いを 理解できた。")).toBe("すべてのまちがいを理解できた。");
+    expect(speakText("仕様変更に ついての 相談")).toBe("しよう変更についての相談");
+    expect(speakText("げた箱を 押して")).toBe("げたばこを押して");
+  });
+
   it("実行時の 先生の 名前の 読みも 反映される", () => {
     setRuntimeSpeakReadings([["冨永", "とみなが"]]);
     expect(speakText("今後の ことは、冨永先生から お話が あります。")).toBe(
