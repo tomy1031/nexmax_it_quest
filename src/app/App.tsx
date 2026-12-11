@@ -42,6 +42,17 @@ export function App() {
     document.documentElement.style.fontSize = `${16 * textScale}px`;
   }, [textScale]);
 
+  useEffect(() => {
+    const b = import.meta.env.BASE_URL;
+    const s = document.documentElement.style;
+    s.setProperty("--ui-btn-primary", `url("${b}img/ui/btn-primary.webp")`);
+    s.setProperty("--ui-btn-sub", `url("${b}img/ui/btn-sub.webp")`);
+    s.setProperty("--ui-btn-sky", `url("${b}img/ui/btn-sky.webp")`);
+    s.setProperty("--ui-btn-gold", `url("${b}img/ui/btn-gold.webp")`);
+    s.setProperty("--ui-btn-coral", `url("${b}img/ui/btn-coral.webp")`);
+    s.setProperty("--ui-panel-frame", `url("${b}img/ui/ui-panel-frame.webp")`);
+  }, []);
+
   // GitHub Pages では URL の頭にリポジトリの名前が付く（/nexmax_it_quest/stages など）
   return (
     <Router base={ROUTER_BASE}>

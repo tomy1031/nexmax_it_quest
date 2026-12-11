@@ -8,6 +8,7 @@ import { ListeningBoard3D } from "@/factory/ListeningBoard3D";
 import { block, box, FLAT, merge } from "@/factory/kit";
 import { mergeAt, podiumMicGeo, Projector } from "@/factory/office-parts";
 import { Many, Prop, type Place } from "@/factory/props";
+import { JpMany, JpProp } from "@/factory/jp-props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { useListeningStage } from "@/lib/listening/stage-store";
@@ -70,8 +71,19 @@ const UMBRELLA_STAND: [number, number, number] = [1.25, 0, 4.55];
 /** 待つ 所の 低い テーブルの 上の 名刺入れ。 */
 const CARD_HOLDER: [number, number, number] = [4.25, 0.4, 2.02];
 const HALF = Math.PI / 2;
-/** 受付の カウンター（1.6m の 部品を 2つ。はばと 高さを 少し ちぢめて、受付の 人が 見える ように）。 */
-const COUNTER_SCALE: [number, number, number] = [0.875, 0.85, 0.875];
+/**
+ * 受付の カウンター（日本の 3D 素材の 1.8m の 部品を 2つ。はば 1.4m・高さ 0.84m に ちぢめて、受付の 人が 見える ように）。
+ * 素材の 正面（+z）は 閉じた 板、うしろ（-z）は 受付の 人の がわの たな。
+ */
+const COUNTER_SCALE: [number, number, number] = [0.78, 0.8, 0.9];
+/** 観葉植物（日本の 3D 素材。高さ 1.32m を 1.15 倍）。 */
+const LOBBY_PLANTS: Place[] = [
+  { p: [-5.4, 0, -4.4], s: 1.15 },
+  { p: [2.6, 0, 4.4], s: 1.15 },
+  { p: [-2.6, 0, 4.4], s: 1.15 },
+  { p: [5.35, 0, 0.55], s: 1.15 },
+  { p: [5.4, 0, -4.4], s: 1.0 },
+];
 const LOBBY_PLANTERS: Place[] = [
   { p: [-5.68, 0, 2.0], r: HALF },
   { p: [-5.68, 0, 3.7], r: HALF },
@@ -239,15 +251,14 @@ export function OfficeLobbyScene() {
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       </Interactable>
-      <Prop url="home/plant" position={[-5.4, 0, -4.4]} />
-      <Prop url="home/plant" position={[2.6, 0, 4.4]} />
-      <Prop url="home/plant" position={[-2.6, 0, 4.4]} />
+      {/* 観葉植物・受付の カウンター・ソファは 日本の 3D 素材（docs/design/12_日本の3D素材.md §6 の 4） */}
+      <JpMany url="office/plant" at={LOBBY_PLANTS} />
       {/* 受付の カウンター */}
-      <Prop url="office/reception-counter" position={[-3.9, 0, -0.6]} scale={COUNTER_SCALE} />
-      <Prop url="office/reception-counter" position={[-2.5, 0, -0.6]} scale={COUNTER_SCALE} />
+      <JpProp url="office/reception-counter" position={[-3.9, 0, -0.6]} scale={COUNTER_SCALE} />
+      <JpProp url="office/reception-counter" position={[-2.5, 0, -0.6]} scale={COUNTER_SCALE} />
       {/* 待つ 所（ソファ・ラグ・低い テーブル・ランプ・植木・かべの 絵） */}
       <Prop url="home/rug" position={[4.55, 0, 2]} rotationY={HALF} />
-      <Prop url="home/sofa" position={[5.35, 0, 2]} rotationY={-HALF} />
+      <JpProp url="office/sofa" position={[5.45, 0, 2]} rotationY={-HALF} />
       <Prop url="home/coffee-table" position={[4.3, 0, 2]} rotationY={HALF} />
       <Prop url="home/mug" position={[4.3, 0.4, 1.75]} rotationY={0.8} />
       <Prop url="office/paper-stack" position={[4.3, 0.4, 2.25]} rotationY={0.3} />
@@ -266,8 +277,6 @@ export function OfficeLobbyScene() {
         size={[0.25, 0.1, 0.25]}
         markerUp={0.2}
       />
-      <Prop url="home/plant" position={[5.35, 0, 0.55]} />
-      <Prop url="home/plant" position={[5.4, 0, -4.4]} scale={0.85} />
       <Many url="office/planter-divider" at={LOBBY_PLANTERS} />
       <Many url="home/wall-art" at={LOBBY_ART} />
       {/* 時計の 模型は 高さ 1.9〜2.2m を 持って いる（y は その 上に 足す 分） */}
@@ -466,6 +475,13 @@ const HALL_MUGS: Place[] = [
   { p: [-1.75, 0.9, 6.06], r: 3.6 },
 ];
 const HALL_RACKS: Place[] = [{ p: [-4.4, 0, 5.9] }, { p: [-3.85, 0, 5.9], r: 0.6 }];
+/** 観葉植物（前の 台の 上に 2つ、すみに 2つ）。 */
+const HALL_PLANTS: Place[] = [
+  { p: [-2.1, 0.25, -5.4], s: 1.15 },
+  { p: [2.1, 0.25, -5.4], s: 1.15 },
+  { p: [-4.4, 0, -5.5], s: 1.15 },
+  { p: [4.4, 0, -5.5], s: 1.15 },
+];
 const HALL_ART: Place[] = [
   { p: [-0.75, 0.1, 6.27], r: Math.PI },
   { p: [1.95, 0.1, 6.27], r: Math.PI },
@@ -473,6 +489,18 @@ const HALL_ART: Place[] = [
 ];
 /** いすの 向き（モデルは +z が 前。π まわして、座る 面が 前の 台＝-z を 向くように）。 */
 const CHAIR_YAW = Math.PI;
+/**
+ * 会場の いす（キャスターの 無い 会議の いす。日本の 3D 素材を まとめて 描く）。
+ * 素材の 座面は 高さ 約0.56m。すわる 人（ちびキャラ）に 合う 前の いすの 座面 0.46m に そろえるため 0.83 倍。
+ */
+const HALL_CHAIR_SCALE = 0.83;
+const HALL_CHAIRS: Place[] = ROWS.flatMap((z) =>
+  COLS.map((x) => ({
+    p: [x, 0, z] as [number, number, number],
+    r: CHAIR_YAW,
+    s: HALL_CHAIR_SCALE,
+  })),
+);
 const HENDY_START: [number, number, number] = [2.4, 0, 3.9];
 /** 話す 台の マイク（話す 人の 方＝-z へ 首を のばす）。 */
 const PODIUM_MIC = mergeAt(podiumMicGeo(), [{ p: [-1.08, 1.2, -4.38], r: Math.PI }]);
@@ -623,33 +651,21 @@ export function OfficeHallScene() {
       <Projector position={[0, 2.95, -1.2]} ceiling={3.35} />
       <Prop url="home/laptop" position={[-1.38, 1.2, -4.52]} rotationY={Math.PI} />
       <mesh geometry={PODIUM_MIC} material={FLAT} />
-      <Prop url="home/plant" position={[-2.1, 0.25, -5.4]} />
-      <Prop url="home/plant" position={[2.1, 0.25, -5.4]} />
-      <Prop url="home/plant" position={[-4.4, 0, -5.5]} />
-      <Prop url="home/plant" position={[4.4, 0, -5.5]} />
+      <JpMany url="office/plant" at={HALL_PLANTS} />
 
       {/* 後ろの かべ: お茶の 台（コーヒーの 機械）・ソファ・コートかけ。右の かべ: 植木の 仕切りと 時計 */}
       <Prop url="office/tea-counter" position={[-2.4, 0, 6.0]} rotationY={Math.PI} />
       <Prop url="office/coffee-machine" position={[-2.9, 0.9, 6.02]} rotationY={Math.PI} />
       <Many url="home/mug" at={HALL_MUGS} />
-      <Prop url="office/bin" position={[-1.35, 0, 6.05]} />
-      <Prop url="office/sofa" position={[0.6, 0, 5.9]} rotationY={Math.PI} />
-      <Many url="office/coat-rack" at={HALL_RACKS} />
+      <JpProp url="office/bin" position={[-1.35, 0, 6.05]} />
+      <JpProp url="office/sofa" position={[0.6, 0, 5.85]} rotationY={Math.PI} />
+      <JpMany url="office/coat-rack" at={HALL_RACKS} />
       <Many url="office/planter-divider" at={HALL_PLANTERS} />
       <Many url="home/wall-art" at={HALL_ART} />
       <Prop url="station/wall-clock" position={[4.87, 0.4, -3.6]} rotationY={-HALF} />
 
       {/* いす（キャスターの 無い いす。tomy さん 2026-11-23）と、すわっている 人 */}
-      {ROWS.flatMap((z) =>
-        COLS.map((x) => (
-          <Prop
-            key={`${x},${z}`}
-            url="office/seminar-chair"
-            position={[x, 0, z]}
-            rotationY={CHAIR_YAW}
-          />
-        )),
-      )}
+      <JpMany url="office/meeting-chair" at={HALL_CHAIRS} />
       <Suspense fallback={null}>
         {people.map((p, i) => (
           <group key={i} position={p.pos}>

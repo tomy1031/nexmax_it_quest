@@ -6,6 +6,8 @@ import { block, FLAT, merge } from "@/factory/kit";
 import { GateRow, Hall, HangingSign } from "@/factory/station-parts";
 import { LINE, STATION } from "@/factory/signs";
 import { Prop } from "@/factory/props";
+import { JpProp } from "@/factory/jp-props";
+import { useSettings } from "@/lib/store";
 import { PosterRow } from "@/factory/subway-parts";
 import { ChienPhone, ChienPoster, WetGround } from "@/factory/rain-parts";
 import { Interactable } from "@/three/Interactable";
@@ -57,6 +59,7 @@ export function AwazaGateScene() {
 
   const [shown, setShown] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
+  const low = useSettings((st) => st.quality) === "low";
 
   useEffect(
     () =>
@@ -122,6 +125,8 @@ export function AwazaGateScene() {
       />
       <PosterRow kinds={["osaka", "cafe"]} x={7.97} zs={[1.8, 3.6, 5.4]} rotationY={-Math.PI / 2} />
       <Prop url="station/extinguisher" position={[-7.5, 0, 6.6]} />
+      {/* 改札の 外（出口の 方）の かべに、町の 案内の 地図板（日本の 3D 素材。画質「軽い」では 置かない） */}
+      {!low && <JpProp url="station/map-board" position={[4.6, 0, -7.75]} />}
 
       {/* 改札の 上の 駅の 名前と、外の 出口の 看板（出口の 番号は 書かない） */}
       <HangingSign

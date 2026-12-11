@@ -1,19 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * ステージ選択の 複数エリア 3D マップ（docs/design/10_ステージ選択と今後のステージ.md）。
- * エリアを 切りかえ、3D の 曲がり道の 建物を 本当に クリックして カードが 開く ことを 確かめる。
+ * エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ）→
+ * ステージ選択（nanobanana イラスト背景 ＋ 3D アバター ＋ ステージ道 ＋ 右の詳細カード）。
  */
-type Spot = {
-  id: string;
-  areaId: string;
-  x: number;
-  y: number;
-  cleared: boolean;
-  locked: boolean;
-  words: { found: number; total: number } | null;
-};
-
 type AllSpot = {
   id: string;
   areaId: string;
@@ -21,9 +11,6 @@ type AllSpot = {
   locked: boolean;
   words: { found: number; total: number } | null;
 };
-
-const spots = (page: Page) =>
-  page.evaluate(() => (window as unknown as { __town: { spots: () => Spot[] } }).__town.spots());
 
 const allSpots = (page: Page) =>
   page.evaluate(() =>
@@ -39,7 +26,6 @@ async function setup(page: Page, quality: "normal" | "low") {
       JSON.stringify({
         state: {
           profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: false },
-          // ステージ1と ランチを クリア（ランチの 店で ことばを 2つ 見つけた）
           stages: {
             stage1: { cleared: true, clearedAt: at },
             lunch: { cleared: true, clearedAt: at },
@@ -77,33 +63,17 @@ async function setup(page: Page, quality: "normal" | "low") {
   await page.waitForFunction(() => Boolean((window as unknown as { __town?: unknown }).__town));
 }
 
-/** 建物を 3D の 画素で クリックする（HTML が 上に 重なって いない ことも 確かめる）。 */
-async function clickBuilding(page: Page, id: string) {
-  for (let i = 0; i < 20; i += 1) {
-    const s = (await spots(page)).find((p) => p.id === id);
-    if (!s) {
-      await page.waitForTimeout(200);
-      continue;
-    }
-    const onCanvas = await page.evaluate(
-      ([x, y]) => document.elementFromPoint(x!, y!)?.tagName === "CANVAS",
-      [s.x, s.y],
-    );
-    expect(onCanvas).toBe(true);
-    await page.mouse.click(s.x, s.y);
-    if ((await page.getByTestId(`stage-tab-${id}`).getAttribute("aria-selected")) === "true")
-      return;
-    await page.waitForTimeout(300);
-  }
-  throw new Error(`建物 ${id} を 押せなかった`);
-}
-
-test("複数エリアの 3D マップで 建物を 押すと カードが 開き、エリア切り替えも 動く", async ({
+test("3D 大阪球体マップを回してエリアを選び、ステージ選択画面と全エリア切り替えが動く", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "normal");
+
+  // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
+  await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
+  await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 24");
 
   // 全 24 ステージが 6 エリアに 整理されている
   const all = await allSpots(page);
@@ -114,83 +84,83 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   expect(all.find((s) => s.id === "life")!.words!.total).toBeGreaterThan(2);
   expect(all.find((s) => s.id === "1")!.words).toBeNull();
 
-  // 初期表示は エリア1（4けん）。右の ステージ一覧より 左の 3D 領域に 見やすく 並ぶ
-  const area1 = await spots(page);
-  expect(area1.map((s) => s.id)).toEqual(["1", "life", "nomikai", "kaerimichi"]);
-  const listBox = await page.getByTestId("town-map").boundingBox();
-  for (const s of area1) {
-    expect(s.x).toBeGreaterThan(0);
-    expect(s.x).toBeLessThan(listBox!.x);
-    expect(s.y).toBeGreaterThan(110);
-  }
-
-  // 進み具合バーが 表示される
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 24");
-
-  await page.waitForTimeout(1200);
-  await page.screenshot({ path: "e2e-screens/town3d-area1.png" });
-
-  // エリア1 の ランチ建物を 3D クリック → ランチの カード（ことば数つき）
-  await clickBuilding(page, "life");
-  await expect(page.getByTestId("stage-card-life")).toBeVisible();
-  await expect(page.getByTestId("shop-words-lunch")).toHaveAttribute("data-found", "2");
-  await expect(page.getByTestId("shop-words-lunch")).toContainText("2 /");
-
-  // エリア2（IT の 仕事）に 切り替え → 6けんが 3D に 出る → ステージ2 を クリック
-  await page.getByTestId("area-tab-work").click();
-  await expect
-    .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual(["2", "nippo", "review", "shitsumon", "denwa", "mail"]);
-  await clickBuilding(page, "2");
-  await expect(page.getByTestId("stage-card-2")).toBeVisible();
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: "e2e-screens/town3d-area2.png" });
-
-  // エリア4（町の 店と 病院）に 切り替え → 5けんが 3D に 出る → ロック中の コンビニも 押せる
-  await page.getByTestId("area-tab-life").click();
-  await expect
-    .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual(["life2", "konbini", "supermarket", "kusuri", "byoin"]);
-  await clickBuilding(page, "konbini");
-  await expect(page.getByTestId("stage-card-konbini")).toBeVisible();
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
-
-  // エリア5（手続きと そなえ）に 切り替え → 5けんが 3D に 出る。エリアの 札は 6つとも 画面の 中に 入る
-  await page.getByTestId("area-tab-kurashi").click();
-  await expect
-    .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual(["yakusho", "ginko", "gomi", "yubin", "bosai"]);
+  // 6エリアのボタンがすべて画面内に収まる
   for (const id of ["onboarding", "work", "team", "life", "kurashi", "ses"]) {
     const box = await page.getByTestId(`area-tab-${id}`).boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(1280);
   }
-  await clickBuilding(page, "yubin");
-  await expect(page.getByTestId("stage-card-yubin")).toBeVisible();
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: "e2e-screens/town3d-area5.png" });
 
-  // 右の 縦型一覧から ランチを 押すと、エリア1 に 自動で 戻って ランチの カードが 開く
+  // ドラッグで 3D 球体を回せる
+  const before = await page.evaluate(
+    () =>
+      (window as unknown as { __planet: { rotation: () => { rotY: number } } }).__planet.rotation()
+        .rotY,
+  );
+  await page.mouse.move(640, 360);
+  await page.mouse.down();
+  await page.mouse.move(780, 350, { steps: 6 });
+  await page.mouse.up();
+  const after = await page.evaluate(
+    () =>
+      (window as unknown as { __planet: { rotation: () => { rotY: number } } }).__planet.rotation()
+        .rotY,
+  );
+  expect(Math.abs(after - before)).toBeGreaterThan(0.2);
+
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: "e2e-screens/town3d-planet.png" });
+
+  // 2. エリア1 を選ぶとズームしてステージ選択画面（イラスト背景＋3Dアバター＋ステージ道）へ移る
+  await page.getByTestId("area-tab-onboarding").click();
+  await expect(page.getByTestId("stage-select-screen")).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId("area-bg-image")).toBeVisible();
+  await expect(page.getByTestId("stage-path-map")).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "e2e-screens/town3d-area1.png" });
+
+  // ランチのノードを押す → ランチカード（ことば数つき）が開く
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("stage-card-life")).toBeVisible();
-  await expect
-    .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual(["1", "life", "nomikai", "kaerimichi"]);
+  await expect(page.getByTestId("shop-words-lunch")).toHaveAttribute("data-found", "2");
+  await expect(page.getByTestId("shop-words-lunch")).toContainText("2 /");
 
-  // 縦型一覧・カード・左下の 札が 重ならない
-  const map = await page.getByTestId("town-map").boundingBox();
-  const lifeCard = await page.getByTestId("stage-card-life").boundingBox();
-  const whys = await page.getByTestId("select-whys").boundingBox();
-  expect(map!.x + map!.width).toBeLessThanOrEqual(lifeCard!.x + 1);
-  expect(whys!.x + whys!.width).toBeLessThanOrEqual(map!.x + 1);
+  // 3. エリア2〜5 への切り替えとステージ選択
+  await page.getByTestId("area-tab-work").click();
+  await page.getByTestId("stage-tab-2").click();
+  await expect(page.getByTestId("stage-card-2")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "e2e-screens/town3d-area2.png" });
 
-  // 画質 low でも 3D マップが 出て、押せる
+  await page.getByTestId("area-tab-life").click();
+  await page.getByTestId("stage-tab-konbini").click();
+  await expect(page.getByTestId("stage-card-konbini")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
+
+  await page.getByTestId("area-tab-kurashi").click();
+  await page.getByTestId("stage-tab-yubin").click();
+  await expect(page.getByTestId("stage-card-yubin")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "e2e-screens/town3d-area5.png" });
+
+  // 4. 全ステージ一覧ドロワーからランチを押すとエリア1に戻ってランチカードが開く
+  await page.getByTestId("toggle-all-list").click();
+  await expect(page.getByTestId("town-map")).toBeVisible();
+  await page.getByTestId("list-stage-tab-life").click();
+  await expect(page.getByTestId("stage-card-life")).toBeVisible();
+
+  // 5. 「エリア選択にもどる」で 3D 球体マップに戻る
+  await page.getByTestId("back-to-areas").click();
+  await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
+
+  // 6. 画質 low でも 球体→ステージ選択が動く
   await setup(page, "low");
   await page.getByTestId("area-tab-life").click();
-  await clickBuilding(page, "life2");
+  await expect(page.getByTestId("stage-select-screen")).toBeVisible({ timeout: 15000 });
+  await page.getByTestId("stage-tab-life2").click();
   await expect(page.getByTestId("stage-card-life2")).toBeVisible();
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-low.png" });
 
   expect(errors).toEqual([]);

@@ -64,10 +64,12 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
 
   // ステージ1を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
+  await page.getByTestId("area-tab-onboarding").click();
   await page.getByTestId("stage-tab-nomikai").click();
   await expect(page.getByTestId("stage-card-nomikai")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("nomikai-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-onboarding").click();
   await page.getByTestId("stage-tab-nomikai").click();
   await expect(page.getByTestId("nomikai-start")).toBeEnabled();
   await page.waitForTimeout(1200);
