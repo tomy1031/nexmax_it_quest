@@ -206,6 +206,113 @@
       "tex": 512,
       "maxKB": 400,
       "note": "手水鉢"
+    },
+    {
+      "file": "station/bench",
+      "slug": "railway-platform-bench-kit",
+      "pick": ["B3_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "ホームのベンチ（3人がけ・背もたれつき）"
+    },
+    {
+      "file": "station/waiting-room",
+      "slug": "railway-platform-waiting-room-kit",
+      "pick": ["SG_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "ホームの待合室（ガラス）"
+    },
+    {
+      "file": "station/map-board",
+      "slug": "town-area-wayfinding-map-board",
+      "pick": ["AMB_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "周辺の案内地図板"
+    },
+    {
+      "file": "station/phone",
+      "slug": "town-public-phone-booth-kit",
+      "pick": ["PGS_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "公衆電話（緑・台つき）"
+    },
+    {
+      "file": "station/vending-pair",
+      "slug": "town-vending-machine",
+      "pick": ["VMB_", "VMW_"],
+      "tex": 512,
+      "maxKB": 900,
+      "note": "自動販売機（青と白を2台ならべる）",
+      "move": {
+        "VMW_": [1.4, 0, 0]
+      }
+    },
+    {
+      "file": "station/recycle-sort",
+      "slug": "town-recycling-bin-kit",
+      "pick": ["SORT_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "分別のごみ箱（缶・びん・ペットボトル）"
+    },
+    {
+      "file": "station/recycle-box",
+      "slug": "town-recycling-bin-kit",
+      "pick": ["RBX_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "ごみ箱（1つ）"
+    },
+    {
+      "file": "office/reception-counter",
+      "slug": "office-reception-counter-kit",
+      "pick": ["RC_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "受付のカウンター"
+    },
+    {
+      "file": "office/sofa",
+      "slug": "office-reception-sofa-kit",
+      "pick": ["S3_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "応接のソファ（3人がけ）"
+    },
+    {
+      "file": "office/plant",
+      "slug": "room-houseplant-kit",
+      "pick": ["HPF_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "観葉植物（大きい鉢）"
+    },
+    {
+      "file": "office/meeting-chair",
+      "slug": "office-meeting-chair-kit",
+      "pick": ["MTG_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "会議のいす（キャスターの無い4本脚）"
+    },
+    {
+      "file": "office/bin",
+      "slug": "room-trash-bin-kit",
+      "pick": ["BOR_"],
+      "tex": 512,
+      "maxKB": 200,
+      "note": "ごみ箱（丸）"
+    },
+    {
+      "file": "office/coat-rack",
+      "slug": "room-coat-rack-kit",
+      "pick": ["CRP_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "コートかけ（ポール）"
     }
   ]
 }

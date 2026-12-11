@@ -132,6 +132,14 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 取り寄せたあと、使う形だけを切り出して小さくし、`public/models/jp/` に置いている。
 
 - public/models/jp/town/pole.glb: japan-town-utility-pole-kit-astra-v001（https://3d.freegameui.net/models/japan-town-utility-pole-kit-astra-v001）
+- public/models/jp/office/meeting-chair.glb: office-meeting-chair-kit（https://3d.freegameui.net/models/office-meeting-chair-kit）
+- public/models/jp/office/reception-counter.glb: office-reception-counter-kit（https://3d.freegameui.net/models/office-reception-counter-kit）
+- public/models/jp/office/sofa.glb: office-reception-sofa-kit（https://3d.freegameui.net/models/office-reception-sofa-kit）
+- public/models/jp/station/bench.glb: railway-platform-bench-kit（https://3d.freegameui.net/models/railway-platform-bench-kit）
+- public/models/jp/station/waiting-room.glb: railway-platform-waiting-room-kit（https://3d.freegameui.net/models/railway-platform-waiting-room-kit）
+- public/models/jp/office/coat-rack.glb: room-coat-rack-kit（https://3d.freegameui.net/models/room-coat-rack-kit）
+- public/models/jp/office/plant.glb: room-houseplant-kit（https://3d.freegameui.net/models/room-houseplant-kit）
+- public/models/jp/office/bin.glb: room-trash-bin-kit（https://3d.freegameui.net/models/room-trash-bin-kit）
 - public/models/jp/town/konbini.glb: tokyo-convenience-store-kit（https://3d.freegameui.net/models/tokyo-convenience-store-kit）
 - public/models/jp/town/kanban1.glb・public/models/jp/town/kanban2.glb: tokyo-kanban-kenchiku-shophouse-kit（https://3d.freegameui.net/models/tokyo-kanban-kenchiku-shophouse-kit）
 - public/models/jp/town/apartment.glb: tokyo-midrise-apartment-kit（https://3d.freegameui.net/models/tokyo-midrise-apartment-kit）
@@ -139,17 +147,20 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/town/streetlight.glb: tokyo-streetlight-kit（https://3d.freegameui.net/models/tokyo-streetlight-kit）
 - public/models/jp/town/taxi.glb: tokyo-taxi-sedan-kit（https://3d.freegameui.net/models/tokyo-taxi-sedan-kit）
 - public/models/jp/town/zakkyo1.glb・public/models/jp/town/zakkyo2.glb: tokyo-zakkyo-building-kit（https://3d.freegameui.net/models/tokyo-zakkyo-building-kit）
+- public/models/jp/station/map-board.glb: town-area-wayfinding-map-board（https://3d.freegameui.net/models/town-area-wayfinding-map-board）
 - public/models/jp/town/bus-bench.glb・public/models/jp/town/bus-stop.glb: town-bus-stop-kit（https://3d.freegameui.net/models/town-bus-stop-kit）
 - public/models/jp/town/koban.glb: town-koban-police-box（https://3d.freegameui.net/models/town-koban-police-box）
 - public/models/jp/shrine/torii.glb: town-neighborhood-shrine-torii-kit（https://3d.freegameui.net/models/town-neighborhood-shrine-torii-kit）
 - public/models/jp/town/bicycle.glb: town-parked-bicycle-kit（https://3d.freegameui.net/models/town-parked-bicycle-kit）
 - public/models/jp/town/kei-car.glb: town-parked-kei-car（https://3d.freegameui.net/models/town-parked-kei-car）
 - public/models/jp/town/guardrail.glb: town-pedestrian-guard-fence-kit（https://3d.freegameui.net/models/town-pedestrian-guard-fence-kit）
+- public/models/jp/station/phone.glb: town-public-phone-booth-kit（https://3d.freegameui.net/models/town-public-phone-booth-kit）
+- public/models/jp/station/recycle-box.glb・public/models/jp/station/recycle-sort.glb: town-recycling-bin-kit（https://3d.freegameui.net/models/town-recycling-bin-kit）
 - public/models/jp/town/diner.glb: town-shitamachi-diner-shopfront（https://3d.freegameui.net/models/town-shitamachi-diner-shopfront）
 - public/models/jp/shrine/komainu.glb: town-shrine-komainu-pair（https://3d.freegameui.net/models/town-shrine-komainu-pair）
 - public/models/jp/shrine/hall.glb: town-shrine-small-hall-kit（https://3d.freegameui.net/models/town-shrine-small-hall-kit）
 - public/models/jp/shrine/chozubachi.glb・public/models/jp/shrine/lantern.glb: town-shrine-stone-lantern-chozubachi（https://3d.freegameui.net/models/town-shrine-stone-lantern-chozubachi）
 - public/models/jp/town/post-round.glb: town-street-post-box-kit（https://3d.freegameui.net/models/town-street-post-box-kit）
-- public/models/jp/town/vending-red.glb: town-vending-machine（https://3d.freegameui.net/models/town-vending-machine）
+- public/models/jp/station/vending-pair.glb・public/models/jp/town/vending-red.glb: town-vending-machine（https://3d.freegameui.net/models/town-vending-machine）
 
 <!-- free-game-3d-assets:end -->
