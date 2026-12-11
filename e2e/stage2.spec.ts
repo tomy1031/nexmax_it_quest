@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
 
@@ -664,9 +664,9 @@ async function talkUntilDone(page: Page, shot: string): Promise<string[]> {
         }),
       );
       await page.screenshot({ path: `${SHOTS}/${shot}-${asks.length}-ask.png` });
-      await mic.click();
+      await tapMic(mic);
       await page.waitForTimeout(300);
-      await mic.click();
+      await tapMic(mic);
       await page.waitForTimeout(900);
     }
   }

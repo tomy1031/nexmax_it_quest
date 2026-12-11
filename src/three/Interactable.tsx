@@ -25,6 +25,24 @@ export function isDrag(e: ThreeEvent<MouseEvent>): boolean {
 }
 
 /**
+ * クリックできる物を押したときの処理。
+ * アップ（focus）や 座って いる・寝て いる（pose）の 間は 自分が 歩けない（Player.tsx）ので、
+ * approach が 付いて いても 歩かずに その場で 合図を 出す。
+ */
+export function triggerInteractableClick(id: string, approach?: [number, number]): boolean {
+  const play = usePlay.getState();
+  if (play.line || play.panel) return false;
+  playSfx("click");
+  const fire = () => questEvents.emit(`click:${id}`);
+  if (approach && !play.focus && !player.pose) {
+    const d = Math.hypot(player.pos.x - approach[0], player.pos.z - approach[1]);
+    if (d < 0.25) fire();
+    else walkTo(approach[0], approach[1], fire);
+  } else fire();
+  return true;
+}
+
+/**
  * クリックできる物。クリックすると、approach の地点まで歩いてから「click:<id>」を出す。
  * R3F の onClick だけで作る（VR ではコントローラーの光線が同じ合図になる。docs/design/00_全体設計.md）。
  * 光の玉（クリックできる印）を上に出す。marker の位置は目印（矢印）にも使う。
@@ -72,17 +90,7 @@ export function Interactable({
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     if (disabled || isDrag(e)) return;
     e.stopPropagation();
-    const play = usePlay.getState();
-    if (play.line || play.panel) return;
-    playSfx("click");
-    const fire = () => questEvents.emit(`click:${id}`);
-    // アップ（focus）の 間は 自分が 歩けない（Player.tsx）。歩かずに その場で 合図を 出す
-    // （山本社長を クリックしても 会話が 始まらなかった。tomy さん 2026-11-26）
-    if (approach && !play.focus) {
-      const d = Math.hypot(player.pos.x - approach[0], player.pos.z - approach[1]);
-      if (d < 0.25) fire();
-      else walkTo(approach[0], approach[1], fire);
-    } else fire();
+    triggerInteractableClick(id, approach);
   };
 
   return (

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 import { expectWordsDone, PARTNER, play, runStage3, setupStage3, SHOTS } from "./stage3-common";
 
 /**
@@ -133,9 +133,9 @@ async function talkUntilDone(page: Page, shot: string): Promise<string[]> {
         }),
       );
       await page.screenshot({ path: `${SHOTS}/${shot}-${asks.length}-ask.png` });
-      await mic.click();
+      await tapMic(mic);
       await page.waitForTimeout(300);
-      await mic.click();
+      await tapMic(mic);
       await page.waitForTimeout(900);
     }
   }

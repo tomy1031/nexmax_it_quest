@@ -228,6 +228,9 @@ export default function LibraryWorld({
       <link rel="stylesheet" href={DOT_CSS} precedence="default" />
       <Canvas
         className="!absolute inset-0"
+        // ゲーム機の わくが 開いて いる 間は、うしろの 図書館を 毎こま 描かない（止まった 絵の まま）。
+        // 遅い PC では 3D と ゲームが 取り合って ゲームが 重く なる（CI の 空気読みの テストが 落ちた 原因）
+        frameloop={phase === "open" ? "demand" : "always"}
         dpr={low ? [0.75, 1] : [1, 1.5]}
         gl={{ antialias: !low, toneMapping: THREE.NoToneMapping, preserveDrawingBuffer: true }}
         camera={{ fov: 55, near: 0.05, far: 120, position: [0, 2.4, 6] }}
