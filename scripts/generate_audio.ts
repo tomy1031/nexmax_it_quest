@@ -1,6 +1,6 @@
 /**
  * アプリ全体の「聞く」ボタン用 事前音声ファイル（public/audio/<voice>/<hash>.mp3）を
- * Gemini TTS（gemini-2.5-flash-preview-tts）で一括生成し、Gemini に聞かせて確かめるスクリプト
+ * Gemini Live（scripts/audio_live.ts）で一括生成し、Gemini に聞かせて確かめるスクリプト
  * （チェックの中身は scripts/audio_judge.ts。不合格の音声はアプリに入れない）。
  *
  * 使い方:
@@ -41,11 +41,11 @@ import {
   JudgeUnavailableError,
   judgeSound,
   makeUntilPass,
-  readQuota,
   type Ask,
   type JudgeLine,
   type Verdict,
 } from "./audio_judge";
+import { createLiveReader, LiveUnavailableError } from "./audio_live";
 
 const ROOT = join(import.meta.dirname, "..");
 const AUDIO_DIR = join(ROOT, "public/audio");
@@ -53,7 +53,6 @@ const MANIFEST_PATH = join(AUDIO_DIR, "manifest.json");
 /** 不合格の音（アプリには入れない。人が聞けるように Actions の成果物に残す）。 */
 const NG_DIR = join(ROOT, "audio-ng");
 const REPORT_PATH = join(ROOT, "audio-verify-report.json");
-const TTS_MODEL = process.env.GEMINI_TTS_MODEL ?? "gemini-2.5-flash-preview-tts";
 
 interface AudioTask {
   key: string;
@@ -312,75 +311,6 @@ function collectAllTasks(): AudioTask[] {
   return [...map.values()].sort((a, b) => a.priority - b.priority || a.key.localeCompare(b.key));
 }
 
-class QuotaExhaustedError extends Error {
-  constructor(msg: string) {
-    super(msg);
-    this.name = "QuotaExhaustedError";
-  }
-}
-
-/** Gemini 2.5 Flash TTS REST API で 1文を 24kHz 16-bit mono PCM として合成する。 */
-async function synthesizePcm(
-  apiKey: string,
-  task: AudioTask,
-  textOverride?: string,
-): Promise<Buffer> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent`;
-  const target = textOverride ?? task.spoken;
-  const prompt = `${task.styleHint} Read ONLY the following Japanese text aloud verbatim, with no greetings, comments, or answers:\n${target}`;
-
-  let lastQuota = "";
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: task.voice } } },
-        },
-      }),
-    });
-
-    if (res.status === 429) {
-      const body = await res.text();
-      const quota = readQuota(body);
-      if (quota.daily) throw new QuotaExhaustedError(`日次上限: ${quota.detail}`);
-      lastQuota = quota.detail;
-      const waitMs = Math.min(
-        70_000,
-        Math.max(quota.retryMs ? quota.retryMs + 1500 : 0, 3000 * 2 ** Math.min(attempt, 4)) +
-          Math.floor(Math.random() * 900),
-      );
-      console.warn(`[TTS 429 RPM] ${(waitMs / 1000).toFixed(1)}s 待機 (${quota.detail})`);
-      await new Promise((r) => setTimeout(r, waitMs));
-      continue;
-    }
-    if (res.status >= 500) {
-      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
-      continue;
-    }
-    if (!res.ok) {
-      const body = await res.text();
-      throw new Error(`TTS HTTP ${res.status}: ${body.slice(0, 250)}`);
-    }
-    const json = (await res.json()) as {
-      candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] } }[];
-    };
-    const b64 = json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-    if (!b64) {
-      if (attempt < 2) {
-        await new Promise((r) => setTimeout(r, 1000));
-        continue;
-      }
-      throw new Error(`Empty audio data for ${task.key}`);
-    }
-    return Buffer.from(b64, "base64");
-  }
-  throw new QuotaExhaustedError(`TTS rate-limited after retries (${task.key}) ${lastQuota}`);
-}
-
 /** 24kHz s16le mono PCM → 48kbps MP3 へ変換して保存し、MP3 バイト列を返す。 */
 function encodeMp3(pcm: Buffer, outPath: string): Buffer {
   mkdirSync(join(outPath, ".."), { recursive: true });
@@ -483,6 +413,7 @@ async function main() {
     process.exit(1);
   }
 
+  const live = createLiveReader(apiKey);
   const ask: Ask | null = doVerify || verifyOnly ? geminiAsk(apiKey) : null;
   const queue = (verifyOnly ? tasks.filter((t) => existing.has(t.key)) : pending).slice(0, limit);
   if (queue.length === 0) {
@@ -531,10 +462,10 @@ async function main() {
         // 一時ファイルに作り、合格した音だけを public/audio に入れる
         const tmpPath = join(tmpDir, `${task.key}.mp3`);
         const make = async (useKana: boolean) => {
-          const pcm = await synthesizePcm(
-            apiKey,
-            task,
-            useKana ? speakText(task.expectedKana) : undefined,
+          const pcm = await live.read(
+            task.voice,
+            task.styleHint,
+            useKana ? speakText(task.expectedKana) : task.spoken,
           );
           return { pcm, mp3: encodeMp3(pcm, tmpPath) };
         };
@@ -565,7 +496,7 @@ async function main() {
           );
         }
       } catch (err) {
-        if (err instanceof QuotaExhaustedError || err instanceof JudgeUnavailableError) {
+        if (err instanceof LiveUnavailableError || err instanceof JudgeUnavailableError) {
           quotaStopped = true;
           console.warn(`これ以上は作れない・確かめられないため、ここで止めます: ${err.message}`);
           break;
@@ -591,6 +522,7 @@ async function main() {
           checked: report.length,
           passed: report.length - flagged.length,
           flaggedCount: flagged.length,
+          model: verifyOnly ? undefined : live.model(),
           stopped: quotaStopped,
           retriedAndFixed: report.filter((r) => r.ok && r.attempts > 1).length,
           flagged,

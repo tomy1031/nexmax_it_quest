@@ -635,7 +635,7 @@ function ViewSection() {
           ["low", t("settings.qualityLow")],
         ]}
         value={s.quality}
-        onChange={(v) => s.setSettings({ quality: v })}
+        onChange={(v) => s.setSettings({ quality: v, qualityChosen: true })}
       />
       <Toggle
         label={t("settings.textSize")}
