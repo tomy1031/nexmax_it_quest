@@ -64,6 +64,26 @@ describe("写した 教材", () => {
       expect(f).not.toMatch(/reference|photo/);
     }
   });
+
+  it("まんが4冊・読みもの18冊の 表紙と、ライブラリの 飾りの 絵が ぜんぶ ある", () => {
+    for (const { id } of [...LIBRARY.manga, ...LIBRARY.articles]) {
+      expect(existsSync(join(ROOT, "public/library/covers", `${id}.webp`))).toBe(true);
+    }
+    for (const name of [
+      "lib-lamp",
+      "lib-plant",
+      "lib-bookend",
+      "lib-note-ornament",
+      "lib-arcade-kuuki",
+      "lib-arcade-quest",
+      "lib-game-noren",
+      "lib-open-book",
+      "lib-game-sign",
+      "lib-article-header",
+    ]) {
+      expect(existsSync(join(ROOT, "public/img/ui", `${name}.webp`))).toBe(true);
+    }
+  });
 });
 
 describe("ふりがな（教材の 読みが 先）", () => {

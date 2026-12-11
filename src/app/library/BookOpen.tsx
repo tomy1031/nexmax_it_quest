@@ -25,6 +25,7 @@ export function BookOpen({
   mode,
   title,
   own,
+  coverImage,
   firstImage,
   from,
   onDone,
@@ -32,6 +33,7 @@ export function BookOpen({
   mode: "open" | "close";
   title: string;
   own?: readonly FuriganaEntry[];
+  coverImage?: string;
   firstImage: string | null;
   from: BookFrom | null;
   onDone: () => void;
@@ -139,14 +141,36 @@ export function BookOpen({
           }}
         >
           <div
-            className="book-face absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-hidden rounded-l-[3px] rounded-r-[10px] border-[3px] border-white px-6 text-center shadow-[0_10px_26px_rgba(74,52,38,0.28)]"
-            style={{ background: from?.cover ?? DEFAULT_COVER }}
+            className="book-face absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-hidden rounded-l-[3px] rounded-r-[10px] border-[3px] border-white bg-[#f8f0e4] text-center shadow-[0_10px_26px_rgba(74,52,38,0.28)]"
+            style={
+              coverImage || from?.cover?.includes("/")
+                ? undefined
+                : { background: from?.cover ?? DEFAULT_COVER }
+            }
           >
-            <span className="absolute inset-y-0 left-0 w-3 bg-[linear-gradient(180deg,#ff9ec4,#c88cf5)]" />
-            <span className="text-4xl">📖</span>
-            <span className="text-ink text-xl leading-relaxed font-black [overflow-wrap:anywhere] [word-break:keep-all]">
-              <RubyText text={title} own={own} />
-            </span>
+            <span className="absolute inset-y-0 left-0 z-20 w-3 bg-[linear-gradient(180deg,#ff9ec4,#c88cf5)]" />
+            {coverImage || from?.cover?.includes("/") ? (
+              <>
+                <img
+                  src={coverImage ?? from?.cover}
+                  alt=""
+                  className="h-full w-full object-cover"
+                  draggable={false}
+                />
+                <div className="absolute inset-x-0 top-0 z-10 bg-[linear-gradient(180deg,rgba(255,253,248,0.95)_0%,rgba(255,253,248,0.88)_64%,rgba(255,253,248,0)_100%)] pt-4 pr-4 pb-8 pl-6 text-center">
+                  <span className="text-ink block text-lg leading-snug font-black [overflow-wrap:anywhere] [word-break:keep-all]">
+                    <RubyText text={title} own={own} />
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <span className="text-4xl">📖</span>
+                <span className="text-ink px-6 text-xl leading-relaxed font-black [overflow-wrap:anywhere] [word-break:keep-all]">
+                  <RubyText text={title} own={own} />
+                </span>
+              </>
+            )}
           </div>
           {/* 表紙の 裏（開くと 左に 見える） */}
           <div

@@ -74,17 +74,30 @@ function Article({ article }: { article: LibraryArticle }) {
       </header>
 
       <article className="mx-auto flex max-w-[960px] flex-col gap-4 px-3 pt-4 pb-12 md:px-5">
-        {!hasHero && (
-          <div className="glass-rainbow rounded-[26px] px-5 py-4">
-            <h1 className="text-ink text-2xl font-black">
+        {/* 読みものの 見出しの 飾り（新聞・ノートの 切れはし＋マスキングテープ） */}
+        <div className="relative mx-auto flex w-full max-w-[780px] items-center justify-center">
+          <img
+            src={`${BASE}img/ui/lib-article-header.webp`}
+            alt=""
+            className="h-auto w-full drop-shadow-[0_4px_10px_rgba(74,52,38,0.14)]"
+          />
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-10 py-3 text-center sm:px-16">
+            <h1 className="text-ink text-lg leading-snug font-black sm:text-2xl">
               <R text={article.title} />
             </h1>
-            <p className="text-cocoa mt-1 font-bold">
-              <R text={article.description} />
-            </p>
+            {!hasHero && (
+              <p className="text-cocoa mt-1 line-clamp-2 text-xs font-bold sm:text-sm">
+                <R text={article.description} />
+              </p>
+            )}
           </div>
-        )}
-        <div className="glass flex flex-col gap-4 rounded-[26px] px-4 py-5 md:px-7">
+          <img
+            src={`${BASE}img/ui/lib-note-ornament.webp`}
+            alt=""
+            className="pointer-events-none absolute -right-2 -bottom-4 hidden h-14 w-auto drop-shadow-[0_3px_5px_rgba(74,52,38,0.16)] md:block"
+          />
+        </div>
+        <div className="glass flex flex-col gap-4 rounded-[26px] border-2 border-[#e9dbc4] px-4 py-5 md:px-7">
           {article.blocks.map((b, i) => (
             <Block key={i} block={b} onZoom={setZoom} />
           ))}

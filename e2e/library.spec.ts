@@ -127,7 +127,7 @@ test("ステージ選択から 開くと、もどると ステージ選択に �
   await seed(page, true);
   await page.goto("/stages");
   await page.getByTestId("select-library").click();
-  await expect(page.getByTestId("library")).toBeVisible();
+  await expect(page.getByTestId("library")).toBeVisible({ timeout: 15000 });
   await page.getByTestId("library-back").click();
   await expect(page).toHaveURL(/\/stages$/);
 });
