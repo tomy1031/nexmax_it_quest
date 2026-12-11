@@ -448,11 +448,20 @@ academy の `docs/constraints.md` を見る。
   「社長の答えがあいまい → 確認し直す」は、ミーティングの上級に入れる（`docs/design/03_ステージ2.md` §9）。
 - DB の変更は、これからも tomy さんの OK をもらってから入れる（今回の OK は、上に書いた表・関数・列の分）。
 
-## 2026-12-11 セリフの音声を GitHub Actions で作る・Gemini が音声をチェックする
+## 2026-12-11 事前音声データと大学生アバターの声・音声認識チェック
 
-- 「naxtmake_onboardingで作ってたgithubactionsのGeminiLive音声生成をこちらのリポジトリでも同じように使えるようにactions登録したいです。こちらの作業については、antigravityのGeminiに対応させて、音声のチェックをgeminiのエージェントでしたいと思ってます。」
-  → GitHub Actions「セリフの音声づくり」（`.github/workflows/voice.yml`）と、Antigravity 用のスキル（`.agents/skills/making-quest-voices/`）を足した。元にした Actions は nexmax-academy の `meeting-audio.yml`。
-  → Antigravity のエージェントは音声を直接聞けない（公式の説明で、入力は文字と絵だけ）。だから、音を聞いて判定するのは音声を入力できる Gemini のモデル（Actions の中）、動かす・結果を読む・読みを直すのは Antigravity、と分けた（`docs/design/14_音声づくり.md`）。
-  → 作り置きの音声があるセリフは、Gemini のキーが無い学生にも同じ声で聞こえる。無いセリフは今までどおり。
+- 「『聞く』ボタンはその場で音声生成していますか？そうでないのであれば事前に音声データを保管しててすぐ再生できるのが望ましいのですが。」
+- 「Aで行きたいです。男性女性をあらかじめ選択してあるので、男性の声、女性の声を決めておきます。（大学生なので若くて元気な声だといいです！）」
+- 「githubActionにキーを使ってl音声生成するものを作りました。こちら使えますか？」「できればantigravityが音声認識で声の正しさをチェックして欲しいですができますか？」
+  → 事前生成した MP3 音声（`public/audio/<voice>/<hash>.mp3` と目録 `public/audio/manifest.json`）があればキー不要・待ち時間ゼロで即再生し、未生成の文（ユーザー名入りなど）だけ既存の Gemini Live／ブラウザ音声へフォールバックする仕組みにした（`src/lib/audio-hash.ts`・`src/lib/speak.ts`・`scripts/generate_audio.ts`）。
+  → アバター（`me`）の声は大学生らしい若くて元気な男性（`Fenrir`）・女性（`Leda`）に設定し、`me` のセリフは男女両方の音声を事前生成する。
+  → GitHub Actions（`.github/workflows/generate-audio.yml`）でリポジトリのシークレット `GEMINI_API_KEY` を使って一括生成し、1件ごとに音声認識（Gemini ASR＋kuromoji かな照合）で読み間違いを自動検出・ひらがな指定で自動リトライする。生成後は Antigravity が直接 MP3 を聴取・再検品して確認する。
+
+## 2026-12-11 音声づくりを1つにまとめる・Gemini が音声を聞いてチェックする
+
+- 「こちらの作業については、antigravityのGeminiに対応させて、音声のチェックをgeminiのエージェントでしたいと思ってます。」「23を土台に1つにする」
+  → 同じ目的の音声づくりが2つ（PR 22・PR 23）できたので、上の「事前音声データ」の仕組み（PR 23）1つにまとめた。PR 22 の別の Actions と置き場所は外した。
+  → チェックは、上に書いた「Gemini ASR＋kuromoji かな照合」から、Gemini に音を聞かせる2つの役（原稿を見せずに書き取る役・原稿を見せて発音や雑音を見る役）に入れかえた（`scripts/audio_judge.ts`）。**不合格の音声はアプリに入れない。**
+  → Antigravity のエージェントは音声を直接聞けない（公式の説明で、入力は文字と絵だけ）。上の「Antigravity が直接 MP3 を聴取」はできないので、聞くのは Actions の中の Gemini、動かす・結果を読む・読みを直すのは Antigravity、と分けた（`docs/design/14_音声づくり.md`・`.agents/skills/making-quest-voices/`）。
 - 「お医者さん・管理人さん・配達の人の声を決めてください。」
-  → 声の会話ですでに使っている声にそろえた。お医者さんと管理人さんは `Charon`（落ち着いた声）、配達の人は `Puck`（明るい声）。今までセリフだけネクマックスの声（`Zephyr`）で鳴っていた。
+  → 声の会話ですでに使っている声にそろえた。お医者さんと管理人さんは `Charon`（落ち着いた声）、配達の人は `Puck`（明るい声）。

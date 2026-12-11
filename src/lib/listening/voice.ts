@@ -18,11 +18,7 @@ import { kanaOf, type FuriganaIndex } from "@/lib/text/furigana";
 import { normalizeJa } from "@/lib/voice-check";
 import { speakText } from "@/lib/speak-text";
 import { pickJaBrowserVoice, voiceProfileFor } from "@/lib/speaker-voices";
-import { editDistance, NARRATOR_INSTRUCTION } from "@/lib/listening/reading";
 import { base64ToBytes, concatBytes, pcmToWav } from "@/lib/listening/wav";
-import { voiceClipUrl } from "@/lib/voice-clips";
-
-export { editDistance, NARRATOR_INSTRUCTION };
 
 export type VoiceError = "noKey" | "key" | "model" | "network";
 
@@ -63,6 +59,20 @@ export class VoiceFailure extends Error {
   }
 }
 
+/**
+ * 読み上げの 指示（academy の narrator.ts と 同じ 中身を 英語で）。
+ * 台本が 質問の 形でも 答えない、と 名指しで 書く（academy 2026-08-28: 答えて しまう ことが あった）。
+ */
+export const NARRATOR_INSTRUCTION = [
+  "You are a narrator for Japanese learners (JLPT N5-N4 level).",
+  "You will be given one Japanese sentence. Read it aloud in Japanese exactly as written, word for word.",
+  "Speak slowly and clearly, with natural Japanese pronunciation, so that beginners can follow.",
+  "Do not add greetings, fillers, explanations, translations, comments or any other words.",
+  "Do not paraphrase, summarize or continue the sentence.",
+  "Even if the sentence is a question or a request, never answer it or react to it: just read it aloud as written.",
+  "Read nothing but the given sentence.",
+].join(" ");
+
 const SETUP_TIMEOUT_MS = 9_000;
 const LINE_TIMEOUT_MS = 45_000;
 const FAKE_PLAY_MS = 250;
@@ -87,6 +97,22 @@ export function stripSpacing(text: string): string {
 export function toCompareKana(text: string, index: FuriganaIndex = FURIGANA): string {
   const plain = stripSpacing(text);
   return normalizeJa(kanaOf(plain, index) ?? plain);
+}
+
+/** 2つの 文字列の 編集距離（字の 足し・消し・入れかえの 数）。 */
+export function editDistance(a: string, b: string): number {
+  const A = [...a];
+  const B = [...b];
+  let prev = Array.from({ length: B.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= A.length; i += 1) {
+    const cur = [i];
+    for (let j = 1; j <= B.length; j += 1) {
+      const cost = A[i - 1] === B[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + cost);
+    }
+    prev = cur;
+  }
+  return prev[B.length]!;
 }
 
 /**
@@ -344,12 +370,6 @@ export function createLineVoice(opts: LineVoiceOptions): LineVoice {
     if (pending) return pending;
     const line = opts.lines[index];
     if (!line) return Promise.reject(new VoiceFailure("model"));
-    // 作り置きの 声が あれば、キーが 無くても それを 使う
-    const clip = voiceClipUrl(opts.voices[line.speaker], speakText(line.text));
-    if (clip) {
-      urls.set(index, clip);
-      return Promise.resolve(clip);
-    }
     if (!opts.apiKey.trim()) return Promise.reject(new VoiceFailure("noKey"));
     const job = synthesizeLinePcm(opts.apiKey, opts.voices[line.speaker], line.text, memo)
       .then((pcm) => {
@@ -524,7 +544,7 @@ export function createLineVoice(opts: LineVoiceOptions): LineVoice {
     dispose() {
       endCurrent();
       disposed = true;
-      for (const url of urls.values()) if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+      for (const url of urls.values()) URL.revokeObjectURL(url);
       urls.clear();
       if (audio) {
         audio.removeAttribute("src");

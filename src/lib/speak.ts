@@ -1,24 +1,24 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
-import { isDevTools } from "@/lib/env";
+import { hasLoadedPrebuiltAudio, loadAudioManifest, prebuiltAudioUrl } from "@/lib/audio-hash";
+import { BASE_URL, isDevTools } from "@/lib/env";
 import { synthesizeLinePcm } from "@/lib/listening/voice";
 import { pcmToWav } from "@/lib/listening/wav";
 import { setRuntimeSpeakReadings, speakText } from "@/lib/speak-text";
 import { avatarVoiceGender, pickJaBrowserVoice, voiceProfileFor } from "@/lib/speaker-voices";
-import { voiceClipUrl } from "@/lib/voice-clips";
 import { useGame, useSettings, type Figure } from "@/lib/store";
 
 export { setRuntimeSpeakReadings, speakText };
 
 /**
- * すべての セリフ・ことばの「聞く」（docs/design/04_ことばと読む補助.md §6・tomy さん 2026-12-10）。
+ * すべての セリフ・ことばの「聞く」（docs/design/04_ことばと読む補助.md §6・tomy さん 2026-12-10 / 2026-12-11）。
  *
- * - 登場人物ごとに 声（Gemini Live の 声 ＋ ブラウザの 声の 性別・高さ）を 分ける。
- * - 作り置きの 声（public/audio/voices/。docs/design/14_音声づくり.md）が ある 文は、それを 鳴らす。
- * - 無い 文は、使う人の Gemini キーが ある ときは、Gemini Live で キャラクターの 声を その場で 作り、
- *   WAV の Blob URL を キャッシュして 鳴らす（AGENTS.md ルール4: 共有キーは 置かない）。
- * - Gemini キーが 無い・オフライン・失敗した ときは、自動で ブラウザの 日本語の 声（speechSynthesis）で
- *   キャラクターごとの 声の 高さ・性別に 合わせて 読み上げる（無料・キー不要）。
+ * - 登場人物ごとに 声（Gemini の 声 ＋ ブラウザの 声の 性別・高さ）を 分ける。
+ * - まず 事前生成した 音声ファイル（public/audio/<voice>/<hash>.mp3）が あれば 即再生する
+ *   （キー不要・待ち時間なし）。
+ * - 事前音声が 無い 文（ユーザーの 名前入りなど）は、使う人の Gemini キーが あれば Gemini Live で
+ *   その場で 作って WAV キャッシュ再生し、キーが 無い・失敗した ときは ブラウザの 日本語の 声
+ *   （speechSynthesis）で 読み上げる（AGENTS.md ルール4: 共有キーは 置かない）。
  */
 
 /** 少し ゆっくり（N4 学習中の 学生が 聞きとれる 速さ）。 */
@@ -52,9 +52,10 @@ function synth(): SpeechSynthesis | null {
     : null;
 }
 
-/** 音声の 再生機能が 使えるか（ブラウザの 声 または Gemini キーが あれば true）。 */
+/** 音声の 再生機能が 使えるか（事前音声・ブラウザの 声・Gemini キーの いずれかが あれば true）。 */
 export function canSpeak(): boolean {
   if (fakeSpeak()) return true;
+  if (hasLoadedPrebuiltAudio()) return true;
   if (useSettings.getState().geminiKey.trim()) return true;
   return synth() !== null;
 }
@@ -64,23 +65,37 @@ export function speechAudible(): boolean {
   if (fakeSpeak()) return true;
   const settings = useSettings.getState();
   if (!settings.sound) return false;
+  if (hasLoadedPrebuiltAudio()) return true;
   // Gemini の キーが あれば その 声で 読む。無ければ ブラウザに 日本語の 声が ある ときだけ 聞こえる
   if (settings.geminiKey.trim()) return true;
   const s = synth();
   return s !== null && pickJaBrowserVoice(s.getVoices(), "f") !== null;
 }
 
-/** 音声の 再生ボタンを 出せるか（voiceschanged や Gemini キーの 変更に 追従する）。 */
+/** 音声の 再生ボタンを 出せるか（事前音声の 目録・voiceschanged・Gemini キーの 変更に 追従する）。 */
 export function useCanSpeak(): boolean {
   const geminiKey = useSettings((s) => s.geminiKey);
-  const [browserOk, setBrowserOk] = useState(() => Boolean(fakeSpeak() || synth()));
+  const [browserOk, setBrowserOk] = useState(() =>
+    Boolean(fakeSpeak() || hasLoadedPrebuiltAudio() || synth()),
+  );
   useEffect(() => {
+    let alive = true;
+    void loadAudioManifest(BASE_URL).then((set) => {
+      if (alive && set.size > 0) setBrowserOk(true);
+    });
     const s = synth();
-    if (!s) return;
-    const update = () => setBrowserOk(Boolean(fakeSpeak() || synth()));
+    if (!s) {
+      return () => {
+        alive = false;
+      };
+    }
+    const update = () => setBrowserOk(Boolean(fakeSpeak() || hasLoadedPrebuiltAudio() || synth()));
     s.getVoices();
     s.addEventListener?.("voiceschanged", update);
-    return () => s.removeEventListener?.("voiceschanged", update);
+    return () => {
+      alive = false;
+      s.removeEventListener?.("voiceschanged", update);
+    };
   }, []);
   return browserOk || Boolean(geminiKey.trim());
 }
@@ -209,6 +224,54 @@ function playAudioUrl(
   });
 }
 
+function speakLiveOrBrowser(
+  text: string,
+  spoken: string,
+  profile: ReturnType<typeof voiceProfileFor>,
+  rate: number,
+  seq: number,
+  activeKey: string,
+  opts?: SpeakOptions,
+): void {
+  if (seq !== speakSeq) return;
+  const apiKey = useSettings.getState().geminiKey.trim();
+  if (!apiKey) {
+    playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
+    return;
+  }
+
+  const cacheKey = `${profile.geminiVoice}::${spoken}`;
+  const cached = audioCache.get(cacheKey);
+  if (cached) {
+    void playAudioUrl(cached, rate, seq, activeKey, opts).then((ok) => {
+      if (!ok && seq === speakSeq) {
+        playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
+      }
+    });
+    return;
+  }
+
+  useSpeakState.setState({ activeKey, status: "loading" });
+  opts?.onLoading?.();
+
+  void synthesizeLinePcm(apiKey, profile.geminiVoice, text, liveMemo)
+    .then(async (pcm) => {
+      const url = URL.createObjectURL(pcmToWav(pcm));
+      cachePut(cacheKey, url);
+      if (seq !== speakSeq) return;
+      const ok = await playAudioUrl(url, rate, seq, activeKey, opts);
+      if (!ok && seq === speakSeq) {
+        playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
+      }
+    })
+    .catch(() => {
+      // Gemini が 使えない（オフライン・制限・キー違い）ときは ブラウザの 声へ 自動で 切りかえる
+      if (seq === speakSeq) {
+        playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
+      }
+    });
+}
+
 /** 読み上げる（前の 声は 止める）。設定で 音を 消して いる ときは 鳴らさない。 */
 export function speakJa(text: string, opts?: SpeakOptions): void {
   const spoken = speakText(text);
@@ -229,55 +292,18 @@ export function speakJa(text: string, opts?: SpeakOptions): void {
   const genderForMe = opts?.voiceGender ?? avatarVoiceGender(useGame.getState().avatar);
   const profile = voiceProfileFor(opts?.who, genderForMe);
   const rate = opts?.rate ?? profile.rate;
-  const apiKey = useSettings.getState().geminiKey.trim();
 
-  /** 作り置きの 声が 無い とき: キーが あれば Gemini Live、無ければ ブラウザの 声。 */
-  const speakLive = () => {
-    if (!apiKey) {
-      playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
-      return;
+  // 1. 事前生成した 音声ファイルが あれば 即再生（キー不要・待ち時間なし）
+  void prebuiltAudioUrl(BASE_URL, profile.geminiVoice, spoken).then(async (staticUrl) => {
+    if (seq !== speakSeq) return;
+    if (staticUrl) {
+      // 事前音声は N4 向けの 速さで 収録済みなので 等倍（指定 rate が あれば rate / profile.rate）で 鳴らす
+      const playRate = opts?.rate ? opts.rate / profile.rate : 1.0;
+      const ok = await playAudioUrl(staticUrl, playRate, seq, activeKey, opts);
+      if (ok || seq !== speakSeq) return;
     }
-
-    const cacheKey = `${profile.geminiVoice}::${spoken}`;
-    const cached = audioCache.get(cacheKey);
-    if (cached) {
-      void playAudioUrl(cached, rate, seq, activeKey, opts).then((ok) => {
-        if (!ok && seq === speakSeq) {
-          playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
-        }
-      });
-      return;
-    }
-
-    useSpeakState.setState({ activeKey, status: "loading" });
-    opts?.onLoading?.();
-
-    void synthesizeLinePcm(apiKey, profile.geminiVoice, text, liveMemo)
-      .then(async (pcm) => {
-        const url = URL.createObjectURL(pcmToWav(pcm));
-        cachePut(cacheKey, url);
-        if (seq !== speakSeq) return;
-        const ok = await playAudioUrl(url, rate, seq, activeKey, opts);
-        if (!ok && seq === speakSeq) {
-          playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
-        }
-      })
-      .catch(() => {
-        // Gemini が 使えない（オフライン・制限・キー違い）ときは ブラウザの 声へ 自動で 切りかえる
-        if (seq === speakSeq) {
-          playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
-        }
-      });
-  };
-
-  // 作り置きの 声（GitHub Actions で 作って 確かめた もの）が あれば、キーが 無くても それを 鳴らす
-  const clip = voiceClipUrl(profile.geminiVoice, spoken);
-  if (!clip) {
-    speakLive();
-    return;
-  }
-  void playAudioUrl(clip, rate, seq, activeKey, opts).then((ok) => {
-    if (!ok && seq === speakSeq) speakLive();
+    // 2. 事前音声が 無い 文は Gemini Live（キーあり時）または ブラウザの 声で 読む
+    speakLiveOrBrowser(text, spoken, profile, rate, seq, activeKey, opts);
   });
 }
 

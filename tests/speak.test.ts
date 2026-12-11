@@ -88,6 +88,22 @@ describe("登場人物の 声（speaker-voices）", () => {
     const femaleMe = voiceProfileFor("me", "f");
     expect(maleMe.gender).toBe("m");
     expect(femaleMe.gender).toBe("f");
+    expect(maleMe.geminiVoice).toBe("Fenrir");
+    expect(femaleMe.geminiVoice).toBe("Leda");
     expect(maleMe.geminiVoice).not.toBe(femaleMe.geminiVoice);
+  });
+});
+
+import { audioEntryKey, hashSpeakKey } from "@/lib/audio-hash";
+
+describe("事前音声の 鍵（audio-hash）", () => {
+  it("同じ 声と 文なら 常に 同じ 16桁の ハッシュに なる", () => {
+    const k1 = audioEntryKey("Puck", "おはようございます！");
+    const k2 = audioEntryKey("Puck", "おはようございます！");
+    const k3 = audioEntryKey("Aoede", "おはようございます！");
+    expect(k1).toBe(k2);
+    expect(k1).toMatch(/^Puck\/[0-9a-f]{16}$/);
+    expect(k1).not.toBe(k3);
+    expect(hashSpeakKey("Fenrir", "はい")).toHaveLength(16);
   });
 });
