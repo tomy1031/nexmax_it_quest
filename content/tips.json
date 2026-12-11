@@ -936,6 +936,15 @@
       "en": "After asking your questions, repeat the whole request back in one message and ask 'Is this all right?' (〜で よろしいですか). Any misunderstanding shows up now, before you build anything.",
       "image": "/img/nexmax/cheer.webp",
       "pose": "cheer"
+    },
+    {
+      "id": "kintai-dakoku",
+      "title": "打刻は 自分で",
+      "text": "来た 時間と 帰る 時間は、自分で 記録します。",
+      "more": "この 記録で、給料を 計算します。",
+      "en": "In Japanese companies you record the time you start and finish work (dakoku) in an attendance system yourself, every day. The company uses these records to calculate your pay, including overtime pay, so the times must be correct. If you forget, you ask to correct it as soon as you notice. (The attendance system in this app is fictional.)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }
