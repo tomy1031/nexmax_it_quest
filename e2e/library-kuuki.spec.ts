@@ -29,7 +29,8 @@ test("空気読み: ゲームが 開いて 最初の 場面を 遊べ、ライ�
   await game.locator('.st-chip[data-id="1-1"]').click();
   await game.locator("#scr-play .intro").click();
   const me = game.getByRole("button", { name: "You (tap to greet)" });
-  await expect(me).toBeVisible();
+  // うしろで 3D の 図書館が 動いて いて、遅い 機械では 5秒では 出ない ことが ある
+  await expect(me).toBeVisible({ timeout: 30_000 });
   // 歩いて 動いて いるので、止まるのを 待たずに 押す（すわる 前に 押すと「よくできた」）
   await me.click({ force: true });
   await expect(game.locator(".verdict")).toBeVisible({ timeout: 10_000 });
