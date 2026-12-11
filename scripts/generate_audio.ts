@@ -330,6 +330,40 @@ class QuotaExhaustedError extends Error {
   }
 }
 
+function parse429(body: string): { isDaily: boolean; retryMs: number; summary: string } {
+  const quotaIds: string[] = [];
+  let retryMs = 0;
+  let message: string;
+  try {
+    const parsed = JSON.parse(body) as {
+      error?: {
+        message?: string;
+        details?: {
+          retryDelay?: string;
+          violations?: { quotaId?: string; quotaMetric?: string }[];
+        }[];
+      };
+    };
+    message = parsed.error?.message ?? "";
+    for (const d of parsed.error?.details ?? []) {
+      if (d.retryDelay) {
+        const m = d.retryDelay.match(/(\d+(?:\.\d+)?)s/);
+        if (m) retryMs = Math.max(retryMs, Math.ceil(Number(m[1]) * 1000));
+      }
+      for (const v of d.violations ?? []) {
+        if (v.quotaId) quotaIds.push(v.quotaId);
+      }
+    }
+  } catch {
+    message = body.slice(0, 200);
+  }
+  const joined = `${quotaIds.join(",")} ${message}`;
+  const isDaily = /PerDay|per.?day|daily|\bRPD\b/i.test(joined);
+  const summary =
+    quotaIds.length > 0 ? `${quotaIds.join(", ")} (retry=${retryMs}ms)` : message.slice(0, 180);
+  return { isDaily, retryMs, summary };
+}
+
 /** Gemini 2.5 Flash TTS REST API で 1文を 24kHz 16-bit mono PCM として合成する。 */
 async function synthesizePcm(
   apiKey: string,
@@ -340,7 +374,7 @@ async function synthesizePcm(
   const target = textOverride ?? task.spoken;
   const prompt = `${task.styleHint} Read ONLY the following Japanese text aloud verbatim, with no greetings, comments, or answers:\n${target}`;
 
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
@@ -355,8 +389,14 @@ async function synthesizePcm(
 
     if (res.status === 429) {
       const body = await res.text();
-      if (/per.?day|daily|RPD/i.test(body)) throw new QuotaExhaustedError(body.slice(0, 200));
-      const waitMs = Math.min(35_000, 2000 * 2 ** attempt + Math.floor(Math.random() * 800));
+      const info = parse429(body);
+      if (info.isDaily) throw new QuotaExhaustedError(`日次上限: ${info.summary}`);
+      const waitMs = Math.min(
+        70_000,
+        Math.max(info.retryMs ? info.retryMs + 1500 : 0, 3000 * 2 ** Math.min(attempt, 4)) +
+          Math.floor(Math.random() * 900),
+      );
+      console.warn(`[TTS 429 RPM] ${(waitMs / 1000).toFixed(1)}s 待機 (${info.summary})`);
       await new Promise((r) => setTimeout(r, waitMs));
       continue;
     }
@@ -416,12 +456,12 @@ function encodeMp3(pcm: Buffer, outPath: string): Buffer {
   return mp3;
 }
 
-/** Gemini ASR（gemini-2.5-flash）で MP3 を文字起こしして、実際に読まれた日本語を返す。 */
+/** Gemini ASR（gemini-2.5-flash）で MP3 をひらがなで文字起こしして、実際に読まれた音を返す。 */
 async function transcribeMp3(apiKey: string, mp3: Buffer): Promise<string> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${ASR_MODEL}:generateContent`;
   const b64 = mp3.toString("base64");
 
-  for (let attempt = 0; attempt < 4; attempt += 1) {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
@@ -430,7 +470,7 @@ async function transcribeMp3(apiKey: string, mp3: Buffer): Promise<string> {
           {
             parts: [
               {
-                text: "Transcribe ONLY the exact Japanese speech heard in this audio clip, verbatim in Japanese (hiragana/katakana/kanji). Do not add quotes, notes, romaji, or English explanations.",
+                text: "Listen carefully to the Japanese speech in this audio clip and transcribe ONLY the exact spoken pronunciation in pure HIRAGANA (ひらがな only; write all kanji, katakana, numbers, and English letters strictly as pronounced in hiragana, e.g. せんにちまえせん, にじゅうよんぷん, あいてぃー). Do not add spaces, punctuation, quotes, notes, or explanations.",
               },
               { inlineData: { mimeType: "audio/mp3", data: b64 } },
             ],
@@ -439,8 +479,19 @@ async function transcribeMp3(apiKey: string, mp3: Buffer): Promise<string> {
         generationConfig: { temperature: 0 },
       }),
     });
-    if (res.status === 429 || res.status >= 500) {
-      await new Promise((r) => setTimeout(r, 1800 * 2 ** attempt));
+    if (res.status === 429) {
+      const body = await res.text();
+      const info = parse429(body);
+      if (info.isDaily) throw new QuotaExhaustedError(`ASR日次上限: ${info.summary}`);
+      const waitMs = Math.min(
+        65_000,
+        Math.max(info.retryMs ? info.retryMs + 1500 : 0, 2000 * 2 ** attempt),
+      );
+      await new Promise((r) => setTimeout(r, waitMs));
+      continue;
+    }
+    if (res.status >= 500) {
+      await new Promise((r) => setTimeout(r, 1800 * (attempt + 1)));
       continue;
     }
     if (!res.ok) {
@@ -534,7 +585,10 @@ async function main() {
   const rawLimit = limitIdx >= 0 ? Number(args[limitIdx + 1]) : 0;
   const limit = rawLimit > 0 ? rawLimit : Infinity;
   const concIdx = args.indexOf("--concurrency");
-  const concurrency = Math.max(1, concIdx >= 0 ? Number(args[concIdx + 1]) : 3);
+  const concurrency = Math.max(1, concIdx >= 0 ? Number(args[concIdx + 1]) : 2);
+  const maxMinIdx = args.indexOf("--max-minutes");
+  const maxMinutes = maxMinIdx >= 0 ? Number(args[maxMinIdx + 1]) : 48;
+  const maxMs = maxMinutes > 0 ? maxMinutes * 60_000 : Infinity;
 
   const tasks = collectAllTasks();
   const byVoice = new Map<string, number>();
@@ -588,6 +642,11 @@ async function main() {
 
   const worker = async () => {
     while (cursor < queue.length && !quotaStopped) {
+      if (Date.now() - started >= maxMs) {
+        quotaStopped = true;
+        console.warn(`実行時間の上限（${maxMinutes}分）に達したため途中保存して終了します。`);
+        break;
+      }
       const idx = cursor++;
       const task = queue[idx]!;
       const outPath = join(AUDIO_DIR, `${task.key}.mp3`);
