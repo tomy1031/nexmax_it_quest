@@ -486,6 +486,15 @@
       "en": "Resident tax is based on your income in Japan in the previous year (January to December) and on where you lived on January 1. For people paid by a company, it is usually taken from pay from June to the next May. So in your first year in Japan, it is often 0 yen.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "irai-mijikai",
+      "title": "なぜ 依頼は 短いですか？",
+      "text": "日本の 会社では、短い 依頼が 多いです。",
+      "more": "「言わなくても 分かる」と 思う 人も います。だから、聞く 人が 大切です。",
+      "en": "Japanese workplaces are often 'high context': people give short requests and expect the listener to fill in details. That is why a newcomer who asks good questions is valued, not seen as slow.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

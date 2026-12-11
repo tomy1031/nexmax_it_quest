@@ -36,6 +36,8 @@ import { NippoEvening } from "@/stages/stage2/nippo-parts";
 import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
 import { ShitsumonParts } from "@/stages/stage2/shitsumon-parts";
 import { SHITSUMON_SHOTS } from "@/stages/stage2/shitsumon-shots";
+import { IraiParts } from "@/stages/stage2/irai-parts";
+import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
@@ -218,6 +220,8 @@ export function OfficeFloorScene() {
       ...DENWA_SHOTS,
       // チャットで 質問（自分の 席の ターミナルの 画面）
       ...SHITSUMON_SHOTS,
+      // 先輩の 依頼（自分の 席の 画面の 見本と 依頼メモ）
+      ...IRAI_SHOTS,
       // 日程の メール（かべの 画面の 来週の 予定）
       ...MAIL_SHOTS,
       // 地震の そなえ（机の 上の スマホ・机の 下・ゆれの あとの 部屋）
@@ -722,6 +726,7 @@ export function OfficeFloorScene() {
       {stageId === "mail" && <MailParts />}
       {bosai && <BosaiParts />}
       {stageId === "kyuryo" && <KyuryoParts />}
+      {stageId === "irai" && <IraiParts />}
       <Ready />
     </>
   );

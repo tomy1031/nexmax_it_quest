@@ -1,0 +1,260 @@
+{
+  "id": "irai",
+  "title": "先輩の 依頼：聞いて、質問して、メモ",
+  "subtitle": "ヘンディさんから 小さな 仕事。足りない 所を 見つけて、作る 前に 質問します。",
+  "day": "04-01",
+  "chapters": [
+    { "no": 1, "title": "依頼を 聞く" },
+    { "no": 2, "title": "足りない 所を さがす" },
+    { "no": 3, "title": "質問する" },
+    { "no": 4, "title": "確かめて メモ" },
+    { "no": 5, "title": "田中さんの 話" }
+  ],
+  "words": [
+    { "word": "依頼", "en": "request (a task someone asks you to do)" },
+    { "word": "質問", "en": "question" },
+    { "word": "締め切り", "en": "deadline" },
+    { "word": "確認", "en": "check / confirm" }
+  ],
+  "sections": [
+    {
+      "id": "s01-kiku",
+      "chapter": 1,
+      "title": "依頼を 聞く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["irai", "botan", "gamen"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "午後 4時です。" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "ヘンディさんが 呼んで います。" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 所へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["senpai"],
+            "look": { "target": "hendy", "text": "光って いる 人を 見ましょう。" },
+            "near": "席の 横に 立って いる 人です。"
+          }
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "irai-hendy" },
+        { "t": "say", "who": "hendy", "text": "%nickname%さん、ちょっと いいですか。" },
+        { "t": "say", "who": "me", "text": "はい。何ですか。" },
+        { "t": "say", "who": "hendy", "text": "小さい 仕事を 1つ、お願いします。" },
+        { "t": "panel", "id": "irai", "mode": "kiku" },
+        {
+          "t": "choice",
+          "prompt": "ヘンディさんは 何を たのみましたか。",
+          "options": [
+            {
+              "text": "お知らせを 1つ 書く。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。「書いて」では なく「足して」と 言いました。"
+                }
+              ]
+            },
+            {
+              "text": "お知らせの 画面に ボタンを 足す。",
+              "correct": true,
+              "then": [{ "t": "verdict", "ok": true, "text": "正解です。ボタンを 1つ 足します。" }]
+            },
+            {
+              "text": "画面の 色を 変える。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。色の 話は ありませんでした。"
+                }
+              ]
+            }
+          ]
+        },
+        { "t": "say", "who": "me", "text": "はい、分かりました。" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "ちょっと 待って ください。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "これで、すぐ 作れますか？" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "作る 前に、メモを 書きましょう。" }
+      ]
+    },
+    {
+      "id": "s02-hatena",
+      "chapter": 2,
+      "title": "足りない 所を さがす",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["irai", "shimekiri", "basho"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "objective",
+          "text": "自分の 席で 依頼メモを 書こう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": { "target": "my-desk", "text": "パソコンが ある 席を 見ましょう。" },
+            "near": "光って いる 机です。"
+          }
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "irai-screen" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "依頼メモの 欄は 4つです。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "何を・どこに・いつまで・OK。" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "下書きを 書きました。でも……。" },
+        { "t": "panel", "id": "irai", "mode": "hatena" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "3つも 分かりませんでした！" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "分からない まま 作りません。" },
+        { "t": "unfocus" },
+        { "t": "tip", "id": "irai-kiku" }
+      ]
+    },
+    {
+      "id": "s03-shitsumon",
+      "chapter": 3,
+      "title": "質問する",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shitsumon", "shimekiri", "basho"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 質問しよう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["shitsumon"],
+            "look": { "target": "hendy", "text": "光って いる 人を 見ましょう。" },
+            "near": "依頼を くれた 人に 聞きます。"
+          }
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "irai-hendy" },
+        { "t": "say", "who": "me", "text": "すみません、質問しても いいですか。" },
+        { "t": "say", "who": "hendy", "text": "はい、どうぞ。" },
+        { "t": "objective", "text": "📍「どこに」を 聞こう" },
+        { "t": "panel", "id": "talk", "mode": "irai-doko" },
+        { "t": "clear-objective" },
+        { "t": "say", "who": "hendy", "text": "お知らせの 一覧の 右上です。" },
+        { "t": "fx", "id": "irai-ans-doko" },
+        { "t": "objective", "text": "🕐「いつまで」を 聞こう" },
+        { "t": "panel", "id": "talk", "mode": "irai-itsu" },
+        { "t": "clear-objective" },
+        { "t": "say", "who": "hendy", "text": "あしたの 3時までに お願いします。" },
+        { "t": "fx", "id": "irai-ans-itsu" },
+        { "t": "objective", "text": "✅「どう なれば OK」を 聞こう" },
+        { "t": "panel", "id": "talk", "mode": "irai-ok" },
+        { "t": "clear-objective" },
+        { "t": "say", "who": "hendy", "text": "押すと、お知らせを 書く 画面が 出ます。" },
+        { "t": "fx", "id": "irai-ans-ok" },
+        { "t": "say", "who": "hendy", "text": "いい 質問ですね！" },
+        { "t": "say", "who": "hendy", "text": "聞いて くれて、ありがとう。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s04-memo",
+      "chapter": 4,
+      "title": "確かめて メモ",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["kakunin", "issue", "yoroshii"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "irai-screen" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "聞いた ことを メモに 書きます。" },
+        { "t": "panel", "id": "irai", "mode": "memo" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "イシューに 書いて、確認します。" },
+        { "t": "panel", "id": "tickets", "mode": "irai" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「よろしいですか」で 確認！" },
+        { "t": "tip", "id": "irai-kakunin" }
+      ]
+    },
+    {
+      "id": "s05-tanaka",
+      "chapter": 5,
+      "title": "田中さんの 話",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shitsumon", "irai"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "irai-hendy" },
+        { "t": "say", "who": "hendy", "text": "先月の、田中さんの 話です。" },
+        { "t": "panel", "id": "irai", "mode": "tanaka" },
+        {
+          "t": "choice",
+          "prompt": "田中さんは 何を すれば よかったですか。",
+          "options": [
+            {
+              "text": "もっと 早く 作る。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。早く 作っても、場所が ちがいます。"
+                }
+              ]
+            },
+            {
+              "text": "作る 前に、ヘンディさんに 聞く。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。分からない 所は、作る 前に 聞きます。"
+                }
+              ]
+            },
+            {
+              "text": "自分で 考えて 作る。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。田中さんも 自分で 考えました。でも、ちがいました。"
+                }
+              ]
+            }
+          ]
+        },
+        { "t": "say", "who": "hendy", "text": "作り直しは、時間が かかります。" },
+        { "t": "say", "who": "hendy", "text": "だから、質問は うれしいです。" },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今は AI に 作って もらう ことも あります。"
+        },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "AI に たのむ ときも、同じです。" },
+        { "t": "focus", "target": "irai-screen" },
+        { "t": "panel", "id": "irai", "mode": "ai" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "聞いて、そろえて、たのむ！" },
+        {
+          "t": "memo-add",
+          "id": "irai-kata",
+          "title": "依頼の 聞き方",
+          "text": "依頼メモは 4つ: 何を・どこに・いつまで・どう なれば OK。分からない 所は、作る 前に 質問する。最後に「〜で よろしいですか」で 確認する。AI に たのむ ときも、同じ 4つを わたす。"
+        },
+        { "t": "word-check" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「先輩の 依頼」 クリアです！" },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

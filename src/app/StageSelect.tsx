@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
+import irai from "@content/stages/irai.json";
 import stage3 from "@content/stages/stage3.json";
 import lunch from "@content/stages/lunch.json";
 import lunch2 from "@content/stages/lunch2.json";
@@ -98,6 +99,7 @@ export function StageSelect() {
   const states = stageStates(savedStages, unlockParam);
   const isOpen = (tab: StageTab) => states.find((s) => s.node.tab === tab)?.open ?? false;
   const stage2Open = isOpen(2);
+  const iraiOpen = isOpen("irai");
   const stage3Open = isOpen(3);
   const shogaiOpen = isOpen("shogai");
   const nippoOpen = isOpen("nippo");
@@ -664,6 +666,25 @@ export function StageSelect() {
                   onHover={setHoverStart}
                   go={(section) =>
                     navigate(section ? `/stage/stage2?from=${section}` : "/stage/stage2")
+                  }
+                />
+              )}
+
+              {/* 先輩の 依頼（1日目の 午後。docs/design/12_1日目の流れ.md §5-3） */}
+              {tab === "irai" && (
+                <StageTicketCard
+                  stageNo="irai"
+                  badgeKey="select.irai"
+                  stageId="irai"
+                  stage={irai}
+                  stops={IRAI_STOPS}
+                  mascot="listen.webp"
+                  headerBg="bg-[linear-gradient(135deg,#dce8f6_0%,#eef4fb_55%,#fff3e3_100%)]"
+                  badgeBg="bg-[#2f5f8f]"
+                  unlocked={iraiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/irai?from=${section}` : "/stage/irai")
                   }
                 />
               )}
@@ -1252,6 +1273,12 @@ const STAGE2_TESTER_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mic", key: "s2t.stop4" },
 ];
 
+const IRAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "ear", key: "irai.stop1" },
+  { img: "magnifier", key: "irai.stop2" },
+  { img: "chat", key: "irai.stop3" },
+  { img: "memo", key: "irai.stop4" },
+];
 const STAGE3_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "office", key: "s2.stop1" },
   { img: "handshake", key: "s2.stop2" },

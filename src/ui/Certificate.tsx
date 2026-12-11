@@ -21,6 +21,7 @@ import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
+import irai from "@content/stages/irai.json";
 import mail from "@content/stages/mail.json";
 import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
@@ -43,6 +44,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
   denwa: { stage: "denwa.certStage", body: "denwa.certBody", words: denwa.words },
   mail: { stage: "nittei.certStage", body: "nittei.certBody", words: mail.words },
+  irai: { stage: "irai.certStage", body: "irai.certBody", words: irai.words },
   shitsumon: {
     stage: "shitsumon.certStage",
     body: "shitsumon.certBody",
