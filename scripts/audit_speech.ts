@@ -29,6 +29,7 @@ function normalizeDigits(s: string): string {
   return s
     .replace(/じゅうごふん/g, "15ふん")
     .replace(/さんじゅっぷん/g, "30ぷん")
+    .replace(/にじゅうよんぷん/g, "24ぷん")
     .replace(/にじゅっぷん/g, "20ぷん")
     .replace(/じゅっぷん/g, "10ぷん")
     .replace(/ごふん/g, "5ふん")
