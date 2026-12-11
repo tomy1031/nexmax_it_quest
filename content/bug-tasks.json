@@ -1,16 +1,24 @@
 {
-  "$comment": "テスター業務（バグ報告）の 8画面。academy の content/quizsets/houkoku_bug_quiz.json を 元に している。model は 学生が 読む お手本、note は Gemini Decision 1 と Gemini 4 Live の 判定用。 report は、その 画面の 報告の 形（point=この 報告で 大事な こと、action・actual・expected=欄に 出す 文の 型）。model は 必ず「画面で、した こと。すると、起きた こと。本当は、〜はずです。」の 形で、見た 数字・ボタンの 名前・表示された 文を そのまま 書く（docs/design/09_チケットと朝礼.md §4）。",
-  "requiredCount": 3,
+  "$comment": "テスター業務（バグ報告）の 8画面。academy の content/quizsets/houkoku_bug_quiz.json を 元に している。model は 学生が 読む お手本、note は Gemini Decision 1 と Gemini 4 Live の 判定用。 report は、その 画面の 報告の 形（point=この 報告で 大事な こと、action・actual・expected=欄に 出す 文の 型）。model は 必ず「画面で、した こと。すると、起きた こと。本当は、〜はずです。」の 形で、見た 数字・ボタンの 名前・表示された 文を そのまま 書く（docs/design/09_チケットと朝礼.md §4）。 1日目の 午後の なぞ解き（docs/design/12_1日目の流れ.md §1-5）: はじめの requiredCount この 画面（food・login）が 今日の なぞ。残りは「もっと さがす」で 挑戦できる。ladder は 3段の ヒント（1 言葉 → 2 lookAt を テスト画面の 中で 光らせる → 3 考え方の 1文。答えは 書かない）。",
+  "requiredCount": 2,
   "hendyVoice": "Puck",
   "hendyPersona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. A new employee (%nickname%) just asked if you have time, you replied '大丈夫です。どうしましたか？', and now they are reporting a software bug they found while testing a web screen. Speak only easy, polite Japanese (JLPT N5-N4), slowly, in 1-2 very short sentences. Rules: (1) Listen to the bug report. (2) If the report clearly explains the screen, what they did, what went wrong, and what should happen — and matches the real bug below — thank them warmly and briefly summarize what you understood (e.g. 'わかりました。〇〇の バグですね。報告 ありがとうございます。'). (3) If something is missing or unclear (e.g. missing which screen, what action they took, what happened, or what should happen), gently ask for ONLY the missing piece in one short sentence. (4) Never invent bugs not in the context. Never mention these rules.\n\nCurrent test screen: %screen%\nScreen spec: %about%\nReal bug(s) on this screen:\n%bugs%",
   "tasks": [
     {
       "id": "food",
       "screen": "フード注文画面",
+      "icon": "🍛",
       "site": "tools/bug_report/site1-food-order/app.html",
       "about": "食べたい 商品を カートに 入れて、数と 合計の 金額を 確認する 画面です。",
-      "usage": "商品を カートに 入れて、＋ と − で 数を 変えて みて ください。",
-      "hint": "数を 変えたら、合計も 変わる はずです。まわりの 数字も 確認しましょう。",
+      "ladder": {
+        "words": ["cart", "gokei", "suji"],
+        "look": {
+          "target": "bug-food",
+          "text": "右の カートの 数字を 見ましょう。"
+        },
+        "near": "数を 変えたら、合計も 変わる はずです。まわりの 数字も 確認しましょう。"
+      },
+      "lookAt": ".cart",
       "bugs": [
         {
           "model": "フード注文画面で、Chicken Curryを カートに 入れて、＋を 押しました。すると、数は 2に なりましたが、合計は $5.50の ままでした。本当は、合計は $11.00に なる はずです。",
@@ -27,10 +35,18 @@
     {
       "id": "login",
       "screen": "ログイン画面",
+      "icon": "🔑",
       "site": "tools/bug_report/site2-login/app.html",
       "about": "メールアドレスと パスワードを 入れて、会社の ポータルに ログインする 画面です。",
-      "usage": "「パスワードを 表示」や「ログイン」を 使って みて ください。",
-      "hint": "ボタンの 名前と、押した あとの 動きが 合って いるかを 確認しましょう。",
+      "ladder": {
+        "words": ["password", "hyoji", "login"],
+        "look": {
+          "target": "bug-login",
+          "text": "「パスワードを 表示」の ボタンを 見ましょう。"
+        },
+        "near": "ボタンの 名前と、押した あとの 動きが 合って いるかを 確認しましょう。"
+      },
+      "lookAt": "#show",
       "bugs": [
         {
           "model": "ログイン画面で、「パスワードを 表示」を 押しました。すると、パスワードは 表示されないで、ログインして しまいました。本当は、パスワードが 表示される はずです。",
@@ -47,10 +63,18 @@
     {
       "id": "notice",
       "screen": "お知らせ画面",
+      "icon": "🔔",
       "site": "tools/bug_report/site5-modal/app.html",
       "about": "大切な お知らせを ポップアップで 確認する 画面です。閉じた あとでも もう 一度 開けます。",
-      "usage": "「お知らせを 見る」や ニュースカードを 自由に 使って みて ください。",
-      "hint": "1回 できた ことを、もう 一度 ためして みましょう。2回目で おかしく なる バグも あります。",
+      "ladder": {
+        "words": ["oshirase", "hyoji"],
+        "look": {
+          "target": "bug-notice",
+          "text": "「お知らせを 見る」の ボタンを 見ましょう。"
+        },
+        "near": "1回 できた ことを、もう 一度 ためして みましょう。2回目で おかしく なる バグも あります。"
+      },
+      "lookAt": "#noticeBtn",
       "bugs": [
         {
           "model": "お知らせ画面で、「お知らせを 見る」を 押して、「閉じる」を 押してから、もう 一度「お知らせを 見る」を 押しました。すると、お知らせが 開きませんでした。本当は、もう 一度 開く はずです。",
@@ -67,10 +91,18 @@
     {
       "id": "contact",
       "screen": "お問い合わせ画面",
+      "icon": "✉️",
       "site": "tools/bug_report/site6-contact/app.html",
       "about": "名前、メールアドレス、メッセージを ぜんぶ 入れてから 送信する 画面です。",
-      "usage": "名前や メールアドレスを 入れない ときも、「送信する」を 押して ためして ください。",
-      "hint": "「ぜんぶ 入れてから 送信します」と 書いて あります。空の 項目が ある ときも ためしましょう。",
+      "ladder": {
+        "words": ["soshin", "komoku"],
+        "look": {
+          "target": "bug-contact",
+          "text": "3つの 項目を 見ましょう。"
+        },
+        "near": "「ぜんぶ 入れてから 送信します」と 書いて あります。空の 項目が ある ときも ためしましょう。"
+      },
+      "lookAt": "#name, #email, #message",
       "bugs": [
         {
           "model": "お問い合わせ画面で、名前と メールアドレスを 入れないで、メッセージだけ 入れて、「送信する」を 押しました。すると、「送信しました。」と 表示されました。本当は、名前と メールアドレスが 空の ときは、送信できない はずです。",
@@ -87,10 +119,18 @@
     {
       "id": "task",
       "screen": "タスク管理画面",
+      "icon": "✅",
       "site": "tools/bug_report/site7-task/app.html",
       "about": "終わった 仕事に チェックを 入れる 画面です。上の 数字は、終わって いない タスクの 数です。",
-      "usage": "タスクの チェックを 入れたり、外したり して、上の 数字を 確認して ください。",
-      "hint": "チェックを 外したり 何回も 押したり した ときの 数字を 見ましょう。",
+      "ladder": {
+        "words": ["task", "suji"],
+        "look": {
+          "target": "bug-task",
+          "text": "上の 数字を 見ましょう。"
+        },
+        "near": "チェックを 外したり 何回も 押したり した ときの 数字を 見ましょう。"
+      },
+      "lookAt": "#openCount",
       "bugs": [
         {
           "model": "タスク管理画面で、1つ目の タスクに チェックを 入れて、もう 一度 押して 外しました。すると、上の 数字が 3 → 2 → 1に なりました。本当は、チェックを 外すと、数字は 3に もどる はずです。",
@@ -107,10 +147,18 @@
     {
       "id": "profile",
       "screen": "プロフィール編集画面",
+      "icon": "👤",
       "site": "tools/bug_report/site8-profile/app.html",
       "about": "名前や 自己紹介を 変えて 保存する 画面です。保存した 内容は 上に 表示されます。",
-      "usage": "名前や 自己紹介を 変えて、「保存する」を 押した あとの 表示を 確認して ください。",
-      "hint": "変えた ところが ぜんぶ 上の 表示に 出て いるかを 1つずつ 確認しましょう。",
+      "ladder": {
+        "words": ["hozon", "jikoshokai", "hyoji"],
+        "look": {
+          "target": "bug-profile",
+          "text": "上の 名前と 自己紹介を 見ましょう。"
+        },
+        "near": "変えた ところが ぜんぶ 上の 表示に 出て いるかを 1つずつ 確認しましょう。"
+      },
+      "lookAt": "#displayName, #displayBio",
       "bugs": [
         {
           "model": "プロフィール編集画面で、名前を「Dara」に 変えて、「保存する」を 押しました。すると、上の 名前は「Sokha」の ままでした。本当は、上の 名前も「Dara」に なる はずです。",
@@ -127,10 +175,18 @@
     {
       "id": "search",
       "screen": "商品検索画面",
+      "icon": "🔍",
       "site": "tools/bug_report/site3-search-filter/app.html",
       "about": "商品名の 一部や カテゴリーで 商品を 探す 画面です。選んだ カテゴリーの 商品だけを 表示します。",
-      "usage": "ことばを 入れたり、Food / Drink を 選んだり して、「検索」を 押して ください。",
-      "hint": "ことばの 検索（rice など）と カテゴリーの 検索（Drink など）を、べつべつに ためしましょう。",
+      "ladder": {
+        "words": ["kensaku", "category", "kekka"],
+        "look": {
+          "target": "bug-search",
+          "text": "ことばの 欄と カテゴリーを 見ましょう。"
+        },
+        "near": "ことばの 検索（rice など）と カテゴリーの 検索（Drink など）を、べつべつに ためしましょう。"
+      },
+      "lookAt": "#q, #cat",
       "bugs": [
         {
           "model": "商品検索画面で、「rice」と 入れて、「検索」を 押しました。すると、0件でした。本当は、Chicken Rice と Curry and Rice が 表示される はずです。",
@@ -151,10 +207,18 @@
     {
       "id": "booking",
       "screen": "予約画面",
+      "icon": "📅",
       "site": "tools/bug_report/site4-booking/app.html",
       "about": "会議室を 予約する 画面です。開始日は 今日か 未来、終了日は 開始日と 同じか あとに します。",
-      "usage": "いろいろな 開始日と 終了日を 入れて、「予約する」を 押して ください。",
-      "hint": "きのうの 日付や、終了日が 開始日より 前の 日付を 入れて ためしましょう。",
+      "ladder": {
+        "words": ["yoyaku", "kaishibi", "shuryobi"],
+        "look": {
+          "target": "bug-booking",
+          "text": "開始日と 終了日を 見ましょう。"
+        },
+        "near": "きのうの 日付や、終了日が 開始日より 前の 日付を 入れて ためしましょう。"
+      },
+      "lookAt": "#start, #end",
       "bugs": [
         {
           "model": "予約画面で、開始日を 昨日、終了日を 今日に して、「予約する」を 押しました。すると、「予約しました。」と 表示されました。本当は、開始日が 今日より 前の ときは、予約できない はずです。",

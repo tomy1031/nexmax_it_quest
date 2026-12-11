@@ -1813,12 +1813,14 @@ export const bugTask = z.object({
   screen: learnerText,
   /** public/ からの 相対パス（例: "tools/bug_report/site1-food-order/app.html"）。 */
   site: z.string().regex(/^tools\/bug_report\/[a-z0-9-]+\/app\.html$/),
-  /** どんな 画面かの 説明。 */
+  /** なぞの カードの 絵（絵文字 1つ）。 */
+  icon: z.string().min(1),
+  /** どんな 画面かの 説明（なぞの カードの「きまり」。画面の 動きと 見くらべる）。 */
   about: learnerText,
-  /** テストの しかた。 */
-  usage: learnerText,
-  /** ヒント。 */
-  hint: learnerText,
+  /** 3段の ヒント（docs/design/12_1日目の流れ.md §1-5・§3）。look.target は bug-<id>。 */
+  ladder: hintLadder,
+  /** 2段目で 光らせる 所（テストする 画面の 中の CSS セレクタ。テスト画面は iframe なので、パネルが 中に 光を 付ける）。 */
+  lookAt: z.string().min(1),
   /** この 画面の 報告の 形。point は 大事な こと 1つ。action・actual・expected は 欄に 出す 文の 型（＿＿ を うめる）。 */
   report: z.object({
     point: learnerText,
@@ -1840,7 +1842,7 @@ export type BugTask = z.infer<typeof bugTask>;
 
 export const bugTasksFile = z.object({
   $comment: z.string().optional(),
-  /** ステージ2 クリアに 必要な 報告の 数。 */
+  /** ステージ2 クリアに 必要な 報告の 数（はじめの requiredCount この 画面が 今日の なぞ。残りは「もっと さがす」）。 */
   requiredCount: z.number().int().min(1),
   /** Gemini Live で ヘンディさんが バグ報告を 聞く ときの 指示文（英語）。 */
   hendyPersona: z.string().min(1),
