@@ -173,7 +173,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("飲み会の 上級を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(23 * 60 * 1000);
+  test.setTimeout(26 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -199,8 +199,9 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
   let closeRetry = false;
   let bossLines = 0;
   const wrongPick = new Set<string>();
-  // 遅い 機械（CI）で 13〜15分 かかる（2026-12-11。2つの ブランチで 15分を こえて 落ち、もう 1つは 13.4分で 通った）
-  const deadline = Date.now() + 22 * 60 * 1000;
+  // CI では ふつう 9〜13分。遅い 機械に 当たると ほかの テストも 1.6倍 ほど 遅く なり、15分を こえる ことが ある
+  // （2026-12-10〜11 の 失敗 5回は ぜんぶ 15.3〜15.5分で 時間切れ）。持ち時間は 24分に する
+  const deadline = Date.now() + 24 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);

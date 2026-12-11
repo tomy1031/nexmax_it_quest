@@ -30,7 +30,8 @@ test("空気読み: ゲームが 開いて 最初の 場面を 遊べ、ライ�
   // 「タップして スタート」を 押す。まん中を 押すと、説明の 文の ことば（点線）に 当たって 辞書が 開き、場面が 始まらない
   await game.locator("#scr-play .intro-go").click();
   const me = game.getByRole("button", { name: "You (tap to greet)" });
-  await expect(me).toBeVisible();
+  // うしろで 3D の 図書館が 動いて いて、遅い 機械では 5秒では 出ない ことが ある
+  await expect(me).toBeVisible({ timeout: 30_000 });
   // 歩いて 動いて いるので、止まるのを 待たずに 押す（すわる 前に 押すと「よくできた」）
   await me.click({ force: true });
   // 判定は 押してから ゲームの 時間で 2.9秒 あと（46コマ 以上）。CI は うしろの 3D の 図書館も 描くので 1秒に 数コマ しか 進まない
