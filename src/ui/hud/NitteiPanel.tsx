@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { NitteiCell, NitteiTask } from "@/content/schema";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   busyAt,
@@ -102,6 +103,16 @@ function Find({ task, year, onDone }: { task: NitteiTask; year: number; onDone: 
     if (done) return;
     const key = cellKey(cell);
     const busy = busyAt(task, cell);
+    if (!found.includes(key)) {
+      // 先生の 画面へ: 押した こまが 空いて いるか（もう 見つけた こまを 押しなおした ときは 記録しない）
+      logAnswer({
+        kind: "choice",
+        itemId: `nittei:${task.id}:find`,
+        label: task.find.ask,
+        answer: formatCell(task, task.weekAfter, cell, year),
+        result: busy.length > 0 ? "ng" : "ok",
+      });
+    }
     if (busy.length > 0) {
       setMsg({
         ok: false,
@@ -339,6 +350,13 @@ function Reply({ task, year, onDone }: { task: NitteiTask; year: number; onDone:
 
   const press = (cell: NitteiCell) => {
     if (added) return;
+    logAnswer({
+      kind: "choice",
+      itemId: `nittei:${task.id}:add`,
+      label: task.reply.addAsk,
+      answer: formatCell(task, task.weekAfter, cell, year),
+      result: cellKey(cell) === cellKey(picked) ? "ok" : "ng",
+    });
     if (cellKey(cell) !== cellKey(picked)) {
       setAddMsg({ ok: false, text: t("nittei.wrongAdd") });
       playSfx("ng");
@@ -351,6 +369,13 @@ function Reply({ task, year, onDone }: { task: NitteiTask; year: number; onDone:
   const send = () => {
     const r = judgeReply(text, task, picked, year);
     setRes(r);
+    logAnswer({
+      kind: "write",
+      itemId: `nittei:${task.id}:reply`,
+      label: task.reply.writeAsk,
+      answer: text,
+      result: r.status === "ok" ? "ok" : r.status === "partial" ? "part" : "ng",
+    });
     playSfx(r.status === "missing" ? "ng" : "ok");
   };
 

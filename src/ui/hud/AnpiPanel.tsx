@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { logAnswer } from "@/lib/answers";
 import { ANPI_MISS_KEY, anpiMiss, type AnpiMiss } from "@/lib/anpi";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -27,6 +28,13 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
   const send = () => {
     const m = anpiMiss(text);
     setMiss(m);
+    logAnswer({
+      kind: "write",
+      itemId: "anpi:safety:reply",
+      label: t("anpi.help"),
+      answer: text,
+      result: m ? "ng" : "ok",
+    });
     if (m) {
       playSfx("ng");
       return;
