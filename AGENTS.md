@@ -96,6 +96,7 @@ npm run typecheck      # 型チェック
 npm run lint           # ESLint
 npm run format         # Prettier で整形
 npm run lint:content   # 教材のチェック（形・ふりがなの付け忘れ・「タイ」・読み方のデータの壊れ）
+npm run audit:furigana # 全教材のふりがなの読み間違い・助数詞・声の読みとのズレを一括チェック（--query=語 / --counters も可）
 npm run furigana:suggest  # 付け忘れた漢字の読みの候補を出す（kuromoji）
 npm run lint:secrets   # 秘密の値が混ざっていないか
 npm test               # 単体テスト（Vitest）

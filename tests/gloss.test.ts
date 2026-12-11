@@ -121,11 +121,12 @@ describe("groupRuby（ふりがなは 文 全体と 同じ）", () => {
           const whole = annotateRuby(b.text, FURIGANA);
           const groups = groupRuby(b.text, whole);
           expect(merge(groups.flatMap((g) => g.parts))).toEqual(merge(whole));
-          // 1つずつ ふりがなを 付けても 同じ（ことばの 所で 切っても 読みが 変わらない）
-          const each = glossSegments(b.text).flatMap((g) => annotateRuby(g.text, FURIGANA));
-          expect(each.map((x) => x.reading ?? x.text).join("")).toBe(
-            whole.map((x) => x.reading ?? x.text).join(""),
-          );
+          // ことばの 所で 切っても、裸の 漢字が 生まれない（連濁は groupRuby が 文 全体の 読みを そのまま 守る）
+          for (const g of glossSegments(b.text)) {
+            expect(
+              annotateRuby(g.text, FURIGANA).every((x) => x.reading || !/[㐀-鿿々]/.test(x.text)),
+            ).toBe(true);
+          }
           checked += 1;
         }
     }

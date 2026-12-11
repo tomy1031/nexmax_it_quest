@@ -21,10 +21,11 @@
     "manga:frames": "node scripts/detect_manga_frames.mjs",
     "test": "vitest run",
     "e2e": "playwright test --trace off",
-    "check": "npm run typecheck && npm run lint && npm run lint:content && npm test",
+    "check": "npm run typecheck && npm run lint && npm run lint:content && npm run audit:furigana && npm test",
     "prepare": "husky",
     "shots": "node scripts/shots.mjs",
     "audit:ui": "node scripts/audit_ui.mjs",
+    "audit:furigana": "tsx scripts/audit_furigana.ts",
     "audit:speech": "tsx scripts/audit_speech.ts"
   },
   "dependencies": {
