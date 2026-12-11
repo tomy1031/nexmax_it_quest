@@ -131,7 +131,8 @@ function collectAllTasks(): AudioTask[] {
     if (typeof text !== "string" || !text.trim()) return;
     if (/\{[a-zA-Z0-9_]+\}|%[a-zA-Z0-9_]+%/.test(text)) return;
     const spoken = speakText(text);
-    if (!spoken) return;
+    // 「……！」の ように 読む ことばが 無い 文は 作らない
+    if (!/[\p{L}\p{N}]/u.test(spoken)) return;
 
     if (who === "me" && !forceGender) {
       add(text, "me", priority, index, "m");
