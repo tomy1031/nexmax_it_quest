@@ -68,10 +68,12 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
 
   // ステージ1を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
+  await page.getByTestId("area-tab-onboarding").click();
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("stage-card-life")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("lunch-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-onboarding").click();
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("lunch-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -199,6 +201,7 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
           await page.screenshot({ path: `${SHOTS}/lunch-zz-book.png` });
           await page.getByTestId("food-book-done").click();
           await page.waitForURL("**/stages");
+          await page.getByTestId("area-tab-onboarding").click();
           await page.getByTestId("stage-tab-life").click();
           await expect(page.getByTestId("stage-card-life")).toContainText("クリア");
           expect(panels).toEqual([

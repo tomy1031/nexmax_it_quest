@@ -66,11 +66,13 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
 
   // 町の 地図の 生活の 通りに、コンビニの となりの スーパーが ある。ステージ2を クリアする 前は 開かない
   await page.goto("/stages");
+  await page.getByTestId("area-tab-life").click();
   await expect(page.getByTestId("stage-tab-supermarket")).toBeVisible();
   await page.getByTestId("stage-tab-supermarket").click();
   await expect(page.getByTestId("stage-card-supermarket")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("supermarket-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-life").click();
   await page.getByTestId("stage-tab-supermarket").click();
   await expect(page.getByTestId("supermarket-start")).toBeEnabled();
   await page.waitForTimeout(1200);
