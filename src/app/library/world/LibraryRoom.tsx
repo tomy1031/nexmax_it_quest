@@ -218,20 +218,44 @@ function WoodSign({ x, text, accent }: { x: number; text: string; accent: string
   );
 }
 
-/** ゲームコーナーの ネオンの 看板（＋ ログインした 人だけ の 決まり）。 */
+/** ゲームコーナーの ネオンの 看板（＋ ログインした 人だけ の 決まり）と パステル虹の のれん。 */
 function NeonSign() {
   const text = t("library.world.sign.games");
   const sub = t("library.world.loginOnly");
-  const tex = useDrawnTexture(900, 300, (ctx, w, h) => drawNeonSign(ctx, w, h, text, sub), {
-    fontText: text + sub,
-    deps: [text, sub],
-  });
+  const tex = useDrawnTexture(
+    900,
+    270,
+    (ctx, w, h, [frame]) => drawNeonSign(ctx, w, h, text, sub, frame ?? null),
+    {
+      fontText: text + sub,
+      images: [`${BASE_URL}img/ui/lib-game-sign.webp`],
+      deps: [text, sub],
+    },
+  );
+  const norenTex = useDrawnTexture(
+    520,
+    350,
+    (ctx, w, h, [art]) => {
+      if (art) ctx.drawImage(art, 0, 0, w, h);
+    },
+    { images: [`${BASE_URL}img/ui/lib-game-noren.webp`] },
+  );
   const x = (CABINET_XS.kuuki + CABINET_XS.quest) / 2;
   return (
-    <mesh position={[x, CABINET.h + 0.52, BACK_Z + 0.03]} raycast={() => null}>
-      <planeGeometry args={[2.1, 0.7]} />
-      <meshBasicMaterial map={tex} transparent toneMapped={false} />
-    </mesh>
+    <group>
+      <mesh position={[x, CABINET.h + 0.48, BACK_Z + 0.03]} raycast={() => null}>
+        <planeGeometry args={[2.2, 0.66]} />
+        <meshBasicMaterial map={tex} transparent toneMapped={false} />
+      </mesh>
+      <mesh
+        position={[ROOM.maxX - 0.14, 1.95, -2.2]}
+        rotation={[0, -Math.PI / 2, 0]}
+        raycast={() => null}
+      >
+        <planeGeometry args={[1.5, 1.0]} />
+        <meshBasicMaterial map={norenTex} transparent toneMapped={false} />
+      </mesh>
+    </group>
   );
 }
 
@@ -327,12 +351,13 @@ function Cover({
     Boolean(s.done[`${kind === "manga" ? "manga" : "article"}:${book.id}`]),
   );
   const readLabel = read ? t("library.read") : null;
-  // 表紙は 題だけ（絵は あとで。tomy さん 2026-12-11）
+  // 表紙の 絵（nanobanana 3 で 作成。public/library/covers/<id>.webp）
+  const coverUrl = `${BASE_URL}library/covers/${book.id}.webp`;
   const tex = useDrawnTexture(
     360,
     490,
-    (ctx, w, h) => drawCover(ctx, w, h, title, book.color, kind, readLabel),
-    { fontText: title + (readLabel ?? ""), deps: [title, readLabel] },
+    (ctx, w, h, [art]) => drawCover(ctx, w, h, title, book.color, kind, readLabel, art ?? null),
+    { fontText: title + (readLabel ?? ""), images: [coverUrl], deps: [title, readLabel] },
   );
   const holder = useMemo(() => standGeometry(), []);
   useEffect(() => () => holder.dispose(), [holder]);
