@@ -115,17 +115,22 @@ export function TownMap<Id extends string | number>({
                       role="tab"
                       aria-selected={on}
                       className={`relative flex w-full items-center gap-1.5 rounded-2xl border-2 px-2 py-1.5 text-left text-xs leading-tight font-extrabold transition-transform ${
+                        s.isNew && !s.cleared ? "next-glow" : ""
+                      } ${
                         on
                           ? "border-[#7cf2c0] bg-[linear-gradient(180deg,#2bb980,#1d8e61)] text-white shadow-sm"
-                          : night
-                            ? "border-[#3c4d87] bg-[#2f3e75] text-white hover:bg-[#3a4b88]"
-                            : s.locked
-                              ? "text-cocoa/85 border-[#e8dcc7] bg-[#f7f1e5] hover:bg-[#efe6d6]"
-                              : "text-ink border-[#e7d6b8] bg-[#fffdf8] hover:-translate-y-0.5 hover:border-[#7cd6b0]"
+                          : s.isNew && !s.cleared
+                            ? "text-ink border-[#38bdf8] bg-[#effaff] hover:-translate-y-0.5"
+                            : night
+                              ? "border-[#3c4d87] bg-[#2f3e75] text-white hover:bg-[#3a4b88]"
+                              : s.locked
+                                ? "text-cocoa/85 border-[#e8dcc7] bg-[#f7f1e5] hover:bg-[#efe6d6]"
+                                : "text-ink border-[#e7d6b8] bg-[#fffdf8] hover:-translate-y-0.5 hover:border-[#7cd6b0]"
                       }`}
                       onClick={() => onSelect(s.id)}
                       data-testid={`stage-tab-${s.id}`}
                       data-cleared={s.cleared}
+                      data-next={s.isNew && !s.cleared}
                     >
                       {/* 状態まるバッジ（✓ / ▶ / 🔒 / 番号） */}
                       <span
@@ -176,7 +181,7 @@ export function TownMap<Id extends string | number>({
                       {s.isNew && (
                         <span
                           aria-hidden
-                          className="absolute -top-1 -right-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-[#e25868] text-[9px] text-white"
+                          className="absolute -top-1 -right-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-[#0ea5e9] text-[9px] text-white"
                         >
                           ✦
                         </span>
