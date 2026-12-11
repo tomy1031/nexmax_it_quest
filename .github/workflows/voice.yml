@@ -1,0 +1,96 @@
+# セリフの音声を Gemini Live で作り、別の Gemini が聞いて確かめる（docs/design/14_音声づくり.md）。
+# 合格した音声だけを新しい枝（voice/…）に入れる。ふだんの枝には直接入れない。
+# 元は nexmax-academy の meeting-audio.yml。
+#
+#   gh workflow run voice.yml -f target=stage:ame -f limit=5      まず5文だけ作る
+#   gh workflow run voice.yml -f target=stage:ame                 残りを全部作る
+#   gh workflow run voice.yml -f target=stage:ame -f mode=check   入っている音声を聞き直す
+#   直したあとの続きは、--ref voice/… を付けると同じ枝に足していく
+#
+# キーはリポジトリの Secrets の GEMINI_API_KEY。音を作る所にだけ渡し、ビルドには渡さない。
+name: セリフの音声づくり
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "教材（例 stage:ame、listening:aoba-kickoff）"
+        type: string
+        required: true
+      mode:
+        description: "make = 作って確かめる / check = 入っている音声を聞き直すだけ"
+        type: choice
+        options: [make, check]
+        default: make
+      only:
+        description: "この id の文だけ（コンマ区切り。もうある文も作り直す）"
+        type: string
+        default: ""
+      limit:
+        description: "作る文の数の上限（空なら全部）"
+        type: string
+        default: ""
+
+# 無料枠は同時につなげる数が少ないので、1つずつ動かす
+concurrency:
+  group: voice
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      TARGET: ${{ inputs.target }}
+      MODE: ${{ inputs.mode }}
+      ONLY: ${{ inputs.only }}
+      LIMIT: ${{ inputs.limit }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: ffmpeg を用意する
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: 音声を作って、Gemini が聞いて確かめる
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run voice -- "$MODE" --target="$TARGET" --only="$ONLY" --limit="$LIMIT" --minutes=100
+
+      - name: 結果を画面に出す
+        if: always()
+        run: if [ -f voice-report/report.md ]; then cat voice-report/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-report
+          path: voice-report/
+          if-no-files-found: ignore
+
+      - name: 合格した音声を枝に入れる
+        if: inputs.mode == 'make'
+        env:
+          BASE: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git add content/voices public/audio/voices 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "新しく入れる音声はありません" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          case "$BASE" in
+            voice/*) BRANCH="$BASE" ;;
+            *) BRANCH="voice/${TARGET//:/-}-${GITHUB_RUN_ID}"; git switch -c "$BRANCH" ;;
+          esac
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "セリフの音声を足す（${TARGET}。Gemini が聞いて合格したものだけ）"
+          git push origin "HEAD:refs/heads/$BRANCH"
+          echo "音声を入れた枝: \`$BRANCH\`" >> "$GITHUB_STEP_SUMMARY"

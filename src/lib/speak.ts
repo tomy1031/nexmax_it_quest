@@ -5,6 +5,7 @@ import { synthesizeLinePcm } from "@/lib/listening/voice";
 import { pcmToWav } from "@/lib/listening/wav";
 import { setRuntimeSpeakReadings, speakText } from "@/lib/speak-text";
 import { avatarVoiceGender, pickJaBrowserVoice, voiceProfileFor } from "@/lib/speaker-voices";
+import { voiceClipUrl } from "@/lib/voice-clips";
 import { useGame, useSettings, type Figure } from "@/lib/store";
 
 export { setRuntimeSpeakReadings, speakText };
@@ -13,7 +14,8 @@ export { setRuntimeSpeakReadings, speakText };
  * すべての セリフ・ことばの「聞く」（docs/design/04_ことばと読む補助.md §6・tomy さん 2026-12-10）。
  *
  * - 登場人物ごとに 声（Gemini Live の 声 ＋ ブラウザの 声の 性別・高さ）を 分ける。
- * - 使う人の Gemini キーが ある ときは、Gemini Live で キャラクターの 声を その場で 作り、
+ * - 作り置きの 声（public/audio/voices/。docs/design/14_音声づくり.md）が ある 文は、それを 鳴らす。
+ * - 無い 文は、使う人の Gemini キーが ある ときは、Gemini Live で キャラクターの 声を その場で 作り、
  *   WAV の Blob URL を キャッシュして 鳴らす（AGENTS.md ルール4: 共有キーは 置かない）。
  * - Gemini キーが 無い・オフライン・失敗した ときは、自動で ブラウザの 日本語の 声（speechSynthesis）で
  *   キャラクターごとの 声の 高さ・性別に 合わせて 読み上げる（無料・キー不要）。
@@ -229,41 +231,54 @@ export function speakJa(text: string, opts?: SpeakOptions): void {
   const rate = opts?.rate ?? profile.rate;
   const apiKey = useSettings.getState().geminiKey.trim();
 
-  if (!apiKey) {
-    playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
+  /** 作り置きの 声が 無い とき: キーが あれば Gemini Live、無ければ ブラウザの 声。 */
+  const speakLive = () => {
+    if (!apiKey) {
+      playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
+      return;
+    }
+
+    const cacheKey = `${profile.geminiVoice}::${spoken}`;
+    const cached = audioCache.get(cacheKey);
+    if (cached) {
+      void playAudioUrl(cached, rate, seq, activeKey, opts).then((ok) => {
+        if (!ok && seq === speakSeq) {
+          playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
+        }
+      });
+      return;
+    }
+
+    useSpeakState.setState({ activeKey, status: "loading" });
+    opts?.onLoading?.();
+
+    void synthesizeLinePcm(apiKey, profile.geminiVoice, text, liveMemo)
+      .then(async (pcm) => {
+        const url = URL.createObjectURL(pcmToWav(pcm));
+        cachePut(cacheKey, url);
+        if (seq !== speakSeq) return;
+        const ok = await playAudioUrl(url, rate, seq, activeKey, opts);
+        if (!ok && seq === speakSeq) {
+          playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
+        }
+      })
+      .catch(() => {
+        // Gemini が 使えない（オフライン・制限・キー違い）ときは ブラウザの 声へ 自動で 切りかえる
+        if (seq === speakSeq) {
+          playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
+        }
+      });
+  };
+
+  // 作り置きの 声（GitHub Actions で 作って 確かめた もの）が あれば、キーが 無くても それを 鳴らす
+  const clip = voiceClipUrl(profile.geminiVoice, spoken);
+  if (!clip) {
+    speakLive();
     return;
   }
-
-  const cacheKey = `${profile.geminiVoice}::${spoken}`;
-  const cached = audioCache.get(cacheKey);
-  if (cached) {
-    void playAudioUrl(cached, rate, seq, activeKey, opts).then((ok) => {
-      if (!ok && seq === speakSeq) {
-        playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
-      }
-    });
-    return;
-  }
-
-  useSpeakState.setState({ activeKey, status: "loading" });
-  opts?.onLoading?.();
-
-  void synthesizeLinePcm(apiKey, profile.geminiVoice, text, liveMemo)
-    .then(async (pcm) => {
-      const url = URL.createObjectURL(pcmToWav(pcm));
-      cachePut(cacheKey, url);
-      if (seq !== speakSeq) return;
-      const ok = await playAudioUrl(url, rate, seq, activeKey, opts);
-      if (!ok && seq === speakSeq) {
-        playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
-      }
-    })
-    .catch(() => {
-      // Gemini が 使えない（オフライン・制限・キー違い）ときは ブラウザの 声へ 自動で 切りかえる
-      if (seq === speakSeq) {
-        playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
-      }
-    });
+  void playAudioUrl(clip, rate, seq, activeKey, opts).then((ok) => {
+    if (!ok && seq === speakSeq) speakLive();
+  });
 }
 
 export function stopSpeak(): void {

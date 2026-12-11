@@ -447,3 +447,10 @@ academy の `docs/constraints.md` を見る。
   → 改善点まとめの C-2（ミーティングの上級ルール）と C-5（想定外の出来事）も作る。C-5 の「電車が遅れた → 遅刻の連絡」は「雨の 朝」で できている。
   「社長の答えがあいまい → 確認し直す」は、ミーティングの上級に入れる（`docs/design/03_ステージ2.md` §9）。
 - DB の変更は、これからも tomy さんの OK をもらってから入れる（今回の OK は、上に書いた表・関数・列の分）。
+
+## 2026-12-11 セリフの音声を GitHub Actions で作る・Gemini が音声をチェックする
+
+- 「naxtmake_onboardingで作ってたgithubactionsのGeminiLive音声生成をこちらのリポジトリでも同じように使えるようにactions登録したいです。こちらの作業については、antigravityのGeminiに対応させて、音声のチェックをgeminiのエージェントでしたいと思ってます。」
+  → GitHub Actions「セリフの音声づくり」（`.github/workflows/voice.yml`）と、Antigravity 用のスキル（`.agents/skills/making-quest-voices/`）を足した。元にした Actions は nexmax-academy の `meeting-audio.yml`。
+  → Antigravity のエージェントは音声を直接聞けない（公式の説明で、入力は文字と絵だけ）。だから、音を聞いて判定するのは音声を入力できる Gemini のモデル（Actions の中）、動かす・結果を読む・読みを直すのは Antigravity、と分けた（`docs/design/14_音声づくり.md`）。
+  → 作り置きの音声があるセリフは、Gemini のキーが無い学生にも同じ声で聞こえる。無いセリフは今までどおり。
