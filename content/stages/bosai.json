@@ -1,0 +1,784 @@
+{
+  "id": "bosai",
+  "title": "日本の 生活：地震の そなえ",
+  "subtitle": "会社で 地震が 来ました。身を 守って、避難場所へ 行って、安否を 伝えます。",
+  "day": "11-12",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "地震が 来た"
+    },
+    {
+      "no": 2,
+      "title": "ゆれが 止まったら"
+    },
+    {
+      "no": 3,
+      "title": "避難の 看板を 読む"
+    },
+    {
+      "no": 4,
+      "title": "安否を 伝える"
+    }
+  ],
+  "words": [
+    {
+      "word": "地震",
+      "en": "earthquake"
+    },
+    {
+      "word": "ゆれ",
+      "en": "shaking"
+    },
+    {
+      "word": "避難",
+      "en": "evacuation"
+    },
+    {
+      "word": "避難場所",
+      "en": "evacuation area"
+    },
+    {
+      "word": "避難所",
+      "en": "evacuation shelter"
+    },
+    {
+      "word": "津波",
+      "en": "tsunami"
+    },
+    {
+      "word": "安否",
+      "en": "safety (whether someone is safe)"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-yure",
+      "chapter": 1,
+      "title": "地震が 来た",
+      "scene": "office-floor",
+      "spawn": "bosai-stand",
+      "words": ["jishin", "yure"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "bosai-chair"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "午後。席で 仕事を して います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は、地震の とき 何を するか 学びます。",
+          "pose": "hello"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "順番を 知って いれば、大丈夫です。",
+          "pose": "guide"
+        },
+        {
+          "t": "fx",
+          "id": "eew"
+        },
+        {
+          "t": "sfx",
+          "id": "eew"
+        },
+        {
+          "t": "focus",
+          "target": "phone"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あれ？ スマホが 鳴って いる。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "緊急地震速報です。もうすぐ ゆれます。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "机の 下に 入って ください！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "机の 下に 入ろう",
+          "target": "desk-under",
+          "arrow": true,
+          "hints": ["自分の 机です。", "机を クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:desk-under"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "under"
+        },
+        {
+          "t": "focus",
+          "target": "under-desk"
+        },
+        {
+          "t": "fx",
+          "id": "shake"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "まず 低く。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "頭を 守って。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ゆれが 止まるまで、動かない。",
+          "pose": "guide"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "fx",
+          "id": "shake-stop"
+        },
+        {
+          "t": "fx",
+          "id": "fallen"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "…ゆれが 止まった。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "けがは ありませんか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、大丈夫です。"
+        },
+        {
+          "t": "tip",
+          "id": "shakeout"
+        },
+        {
+          "t": "choice",
+          "prompt": "ゆれて いる 間は、どう しますか。",
+          "options": [
+            {
+              "text": "すぐ 外へ 走って 出る",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。外は、上から 物が 落ちて きます。"
+                }
+              ]
+            },
+            {
+              "text": "エレベーターで 下へ 行く",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。ゆれて いる 間は、動きません。"
+                }
+              ]
+            },
+            {
+              "text": "まず 低く・頭を 守り・動かない",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、ゆれて いる 間に 外へ 走りました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ビルの 窓の ガラスが 落ちて きました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "あぶなかったですね。ゆれて いる 間は 動きません。",
+          "pose": "guide"
+        }
+      ]
+    },
+    {
+      "id": "s02-ato",
+      "chapter": 2,
+      "title": "ゆれが 止まったら",
+      "scene": "office-floor",
+      "spawn": "bosai-stand",
+      "words": ["hinan"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "stand"
+        },
+        {
+          "t": "focus",
+          "target": "room"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "書類が 落ちて います…。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "まず、火を 確かめましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "スマホの「？」も 押して みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "ストーブを 消そう",
+          "target": "stove",
+          "arrow": true,
+          "hints": ["ソファの 横の ストーブです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:stove"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "stove-off"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ストーブを 消しました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "火は、ゆれが 止まってから 消します。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、ドアを 開けて、出口を 作ります。"
+        },
+        {
+          "t": "objective",
+          "text": "非常口の ドアを 開けよう",
+          "target": "kaidan-door",
+          "arrow": true,
+          "hints": ["緑の「非常口」の マークの ドアです。", "右の 手前の すみです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kaidan-door"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "door-open"
+        },
+        {
+          "t": "sfx",
+          "id": "chime"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "こちらは、ビルの 防災センターです。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "ビルの 安全を 確かめます。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "外の 公園に 集まって ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "みんなで 公園へ 行きましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "エレベーターの「？」も 見て みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "1階へ 下りよう",
+          "hints": ["地震の あとは、どちらを 使いますか。", "非常口の 階段です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kaidan",
+          "else": {
+            "click:elevator": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。地震の あとは、エレベーターを 使いません。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "止まって、中に 閉じこめられる ことが あります。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。階段で 下ります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "あわてないで、ゆっくり 下りましょう。"
+        }
+      ]
+    },
+    {
+      "id": "s03-kanban",
+      "chapter": 3,
+      "title": "避難の 看板を 読む",
+      "scene": "bosai-machi",
+      "spawn": "biru",
+      "words": ["hinan-basho", "hinanjo", "tsunami"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ビルの 外に 出ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "町には、避難の 看板が あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "避難の 案内板を 見よう",
+          "target": "annai",
+          "arrow": true,
+          "hints": ["公園の 入口の 横の 大きい 板です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:annai"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "annai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "緑の マークは、にげる 所の しるしです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "避難場所と 避難所は、ちがいます。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "annai-basho"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "避難場所は、すぐに にげる 所です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "公園や 広場が 多いです。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "annai-jo"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "避難所は、しばらく 生活する 所です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "家に 住めない ときに 行きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "annai"
+        },
+        {
+          "t": "choice",
+          "prompt": "家が こわれました。しばらく どこで 生活しますか。",
+          "options": [
+            {
+              "text": "一時避難場所（公園）",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。公園は、すぐに にげる 所です。"
+                }
+              ]
+            },
+            {
+              "text": "津波避難ビル",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。津波の ときに、上へ にげる ビルです。"
+                }
+              ]
+            },
+            {
+              "text": "災害時避難所（小学校）",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "choice",
+          "prompt": "大きな 火事が 広がりました。どこへ にげますか。",
+          "options": [
+            {
+              "text": "ビルの 中",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。大きな 火事の ときは、広い 所へ にげます。"
+                }
+              ]
+            },
+            {
+              "text": "災害時避難所（小学校）",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。案内板の「大きな 火事」の 行を 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "広域避難場所（靱公園）",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "focus",
+          "target": "annai-tsunami"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "波の マークは、津波避難ビルです。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "津波が 来ます。どこへ にげますか。",
+          "options": [
+            {
+              "text": "海の 近くの 公園",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。津波の ときは、高い 所へ にげます。"
+                }
+              ]
+            },
+            {
+              "text": "1階の 店の 中",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。1階は 水が 来ます。高い 所へ。"
+                }
+              ]
+            },
+            {
+              "text": "じょうぶな ビルの 3階 より 上",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "わたしたちが 集まる 所は、この 公園です。"
+        },
+        {
+          "t": "objective",
+          "text": "公園に 入ろう",
+          "target": "koen",
+          "arrow": true,
+          "hints": ["緑の「一時避難場所」の 看板の 入口です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:koen"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "s04-anpi",
+      "chapter": 4,
+      "title": "安否を 伝える",
+      "scene": "bosai-machi",
+      "spawn": "koen",
+      "words": ["anpi", "buji"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会社の みんなが 公園に 集まりました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "倉庫の「？」も 見て みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "fx",
+          "id": "anpi-phone"
+        },
+        {
+          "t": "sfx",
+          "id": "card"
+        },
+        {
+          "t": "focus",
+          "target": "phone"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "会社から 連絡が 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "安否確認です。無事か どうかを 聞いて います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "自分で 返事を 書きましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "いま いる 所も 書きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "スマホを 開こう",
+          "target": "phone",
+          "arrow": true,
+          "hints": ["うかんで いる スマホです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:phone"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "anpi"
+        },
+        {
+          "t": "fx",
+          "id": "anpi-sent"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "返事、見ましたよ。無事で よかった。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "電車が 止まって います。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "すぐに 帰らないで、会社で 待ちましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "kitaku"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "家族には、171で 声の 伝言を 残せます。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "dengon171"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "家でも、水や 食べ物を そなえましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "sonae"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "身を 守る・避難・連絡、ぜんぶ できました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会社と 家の 近くの 避難場所も、見て おきましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

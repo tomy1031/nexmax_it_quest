@@ -5,11 +5,11 @@ import { checkGeminiKey } from "@/lib/ai/key-check";
 import { signInWithGoogle, signOut, useAuth } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { deletePhoto, savePhoto, shrinkToSquare } from "@/lib/photo";
-import { isKatakanaName, useGame, useSettings } from "@/lib/store";
+import { faceModeOf, isKatakanaName, useGame, useSettings, type FaceMode } from "@/lib/store";
 import { avatarVoiceGender } from "@/lib/speaker-voices";
 import { COHORTS, UNIVERSITIES } from "@/lib/school";
 import { t, type UiKey } from "@/lib/t";
-import { usePhotoUrl } from "@/ui/use-photo";
+import { useAvatarPortrait, usePhotoUrl } from "@/ui/use-photo";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { IconCamera, IconCheck } from "@/ui/icons";
@@ -114,6 +114,7 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
             </Field>
             <SchoolField />
             <PhotoField />
+            <FaceField />
           </div>
         </section>
 
@@ -263,9 +264,11 @@ function PhotoField() {
             <button
               type="button"
               className="btn btn-sub rounded-full px-4 py-2 text-sm"
+              data-testid="settings-photo-delete"
               onClick={async () => {
                 await deletePhoto();
-                setProfile({ hasPhoto: false });
+                // 写真を 消したら アバターの 顔に もどす
+                setProfile({ hasPhoto: false, faceMode: "avatar" });
                 window.dispatchEvent(new Event("nexmax-photo"));
               }}
             >
@@ -285,6 +288,89 @@ function PhotoField() {
         <RubyText text={t("settings.photoNote")} />
       </p>
       {camera && <CameraModal onClose={() => setCamera(false)} onShot={store} />}
+    </div>
+  );
+}
+
+/**
+ * 自分の 顔（3D の 自分・チャット・修了証）。はじめは アバターの 顔、写真が あれば 写真の 顔も 選べる。
+ * tomy さん 2026-12-10「自分のキャラクターの顔はデフォルトはアバターの顔、設定で写真の顔にもできます。」
+ */
+function FaceField() {
+  const profile = useGame((s) => s.profile);
+  const setProfile = useGame((s) => s.setProfile);
+  const mode = faceModeOf(profile);
+  const photo = usePhotoUrl();
+  // 見本は どちらも 3D の 自分（写真の 顔は、3D で どう 見えるかを 見せる）
+  const portrait = useAvatarPortrait();
+  const photoPortrait = useAvatarPortrait(photo);
+  const choices: { id: FaceMode; label: string; img: string | null; ok: boolean }[] = [
+    { id: "avatar", label: t("settings.faceAvatar"), img: portrait, ok: true },
+    {
+      id: "photo",
+      label: t("settings.facePhoto"),
+      img: photo ? photoPortrait : null,
+      ok: Boolean(profile.hasPhoto),
+    },
+  ];
+  return (
+    <div className="flex flex-col gap-2" data-testid="settings-face">
+      <span className="font-extrabold">
+        <RubyText text={t("settings.face")} />
+      </span>
+      <span className="text-cocoa text-sm font-bold">
+        <RubyText text={t("settings.faceHelp")} />
+      </span>
+      <div className="flex flex-wrap gap-3" role="radiogroup" aria-label={t("settings.face")}>
+        {choices.map((c) => {
+          const on = mode === c.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              disabled={!c.ok}
+              data-testid={`settings-face-${c.id}`}
+              onClick={() => setProfile({ faceMode: c.id })}
+              className={`relative flex w-44 flex-col items-center gap-2 rounded-[22px] border-[3px] px-3 pt-3 pb-2.5 font-extrabold transition ${
+                on
+                  ? "border-[#1f9b6c] bg-[#e9fbf1] shadow-md"
+                  : c.ok
+                    ? "border-[#e6d4b3] bg-[#fffaf0] hover:border-[#9fd9bd]"
+                    : "cursor-not-allowed border-dashed border-[#e6d4b3] bg-[#fffaf0]/70"
+              }`}
+            >
+              {on && (
+                <span className="absolute top-2 right-2 grid h-7 w-7 place-items-center rounded-full bg-[#1f9b6c] text-white shadow-sm">
+                  <IconCheck className="h-4 w-4" />
+                </span>
+              )}
+              <span
+                className={`grid h-24 w-24 place-items-center overflow-hidden rounded-full border-4 border-white shadow-[0_4px_10px_rgba(110,86,72,0.18)] ${
+                  c.ok
+                    ? "bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#ffe4ef_60%,#e4f4ff_100%)]"
+                    : "bg-[#f4ece0]"
+                }`}
+              >
+                {c.img ? (
+                  <img src={c.img} alt="" className="h-full w-full scale-110 object-contain pt-1" />
+                ) : (
+                  <IconCamera className="text-cocoa/40 h-9 w-9" />
+                )}
+              </span>
+              <span className={c.ok ? "text-ink" : "text-cocoa/70"}>
+                <RubyText text={c.label} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {!profile.hasPhoto && (
+        <p className="text-cocoa text-xs font-bold" data-testid="settings-face-hint">
+          <RubyText text={t("settings.faceNeedPhoto")} />
+        </p>
+      )}
     </div>
   );
 }

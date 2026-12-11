@@ -18,6 +18,7 @@ import { usePlay } from "@/stages/play-store";
 import { SkillSheetPaper } from "@/ui/hud/SkillSheetPanel";
 import { speakText } from "@/lib/speak-text";
 import { RubyText } from "@/ui/RubyText";
+import { TalkWrite } from "@/ui/hud/TalkWrite";
 import { SpeakButton } from "@/ui/SpeakButton";
 
 const TALKS = (talksJson as unknown as { talks: Talk[] }).talks;
@@ -469,15 +470,20 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     [],
   );
 
-  // キーが 無い ときは 出さない 会話（optional）は、すぐ 先へ 進む（書く 形だけで 進める）
+  // キーが 無い ときは 出さない 会話（optional）は、すぐ 先へ 進む（書く 形だけで 進める）。
+  // 「書いて 伝える」形（write）が ある 会話は、代わりに それを 出す（選択式に しない。必ず守るルール3）
   const skip = Boolean(talk?.optional) && !liveAvailable(useSettings.getState().geminiKey);
+  const writeInstead = skip && Boolean(talk?.write);
   const skipped = useRef(false);
   useEffect(() => {
-    if (!skip || skipped.current) return;
+    if (!skip || writeInstead || skipped.current) return;
     skipped.current = true;
+    // 声の 代わりに 書いて 答える 台本（panel の ifVar "nolive"。病院の 診察）が 読む 印
+    usePlay.setState((s) => ({ vars: { ...s.vars, nolive: "1" } }));
     onDone();
-  }, [skip, onDone]);
+  }, [skip, writeInstead, onDone]);
 
+  if (talk && writeInstead) return <TalkWrite talk={talk} onDone={onDone} />;
   if (!talk || skip) return null;
   const step: TalkStep | undefined = talk.steps[stepIndex];
   const own = writtenLine(step);

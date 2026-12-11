@@ -38,8 +38,8 @@ export type TownRow<Id extends string | number> = {
 };
 
 /** 複数エリアの テーマ（今後 エリアが 増えても そのまま 足せる）。 */
-/** ses = エリア5「お客さまの 会社で 働く」（docs/design/11_三つの働き方.md・12_スキルシートと面接.md）。 */
-export type AreaTheme = "onboarding" | "work" | "team" | "life" | "ses";
+/** ses = エリア6「お客さまの 会社で 働く」（docs/design/11_三つの働き方.md・12_スキルシートと面接.md）。 */
+export type AreaTheme = "onboarding" | "work" | "team" | "life" | "kurashi" | "ses";
 
 export type TownArea<Id extends string | number> = {
   id: AreaTheme;
@@ -126,9 +126,9 @@ export function layoutAreaPath(n: number): PathPlacement[] {
     5: [
       [-5.5, 0.02, -3.5, 0.28],
       [-2.4, 0.1, -4.6, 0.14],
-      [-5.6, 0.28, -6.7, 0.22],
-      [-1.9, 0.38, -7.9, 0.1],
-      [-4.4, 0.52, -9.9, 0.16],
+      [-6.0, 0.55, -7.0, 0.22],
+      [-1.5, 0.8, -8.3, 0.1],
+      [-4.0, 1.15, -10.6, 0.16],
     ],
     6: [
       [-5.7, 0.02, -3.5, 0.28],

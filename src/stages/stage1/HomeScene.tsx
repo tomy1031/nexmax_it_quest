@@ -15,6 +15,9 @@ import { currentSeason, gameDate } from "@/lib/season";
 import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
+import yubinJson from "@content/stages/yubin.json";
+import { YubinHomeExtras } from "@/stages/life/YubinHome";
+import { YUBIN_HOME_ANCHORS, YUBIN_HOME_SHOTS } from "@/stages/life/yubin-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
@@ -75,18 +78,30 @@ const BLOCKS: Rect[] = [
 
 /** 雨の 朝（ステージ ame）の 日。カレンダーに 出す。 */
 const AME_DAY = (ameJson as { day?: string }).day ?? "04-10";
+/** 再配達を 受け取る 日（不在票の ステージの 次の 日）。カレンダーに 出す。 */
+const YUBIN_DAY = nextDay((yubinJson as { day?: string }).day ?? "04-21");
+function nextDay(md: string): string {
+  const [m, d] = md.split("-").map(Number) as [number, number];
+  const x = new Date(2001, m - 1, d + 1);
+  return `${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+}
 /** 玄関の 傘立て（雨の 朝。ドアの 手前の すみ）。 */
 const UMBRELLA_STAND: [number, number, number] = [2.35, 0, 2.0];
 
 /**
  * rain: 雨の 朝（ステージ「雨の 朝：電車が おくれる」）。目覚ましは 鳴らず、窓の 外は 雨。
+ * yubin: 次の 日の 夜（ステージ「不在票と 再配達」。インターホン・配達の 人。src/stages/life/YubinHome.tsx）。
  * 玄関に 傘立てを 置き、押すと 傘を 持つ（fx take-umbrella）。カレンダーは 雨の 朝の 日（入社式の 印は 無し）。
  */
-export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
+export function HomeScene({
+  rain = false,
+  yubin = false,
+}: { rain?: boolean; yubin?: boolean } = {}) {
   useSceneLayout({
     anchors: {
       bed: { pos: [-1.35, 0, -1.3], yaw: Math.PI / 2 },
       desk: { pos: [-0.3, 0, -1.1], yaw: Math.PI },
+      ...(yubin ? YUBIN_HOME_ANCHORS : {}),
     },
     walk: WALK,
     blocks: BLOCKS,
@@ -99,6 +114,9 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
       window: { pos: [-0.3, 1.45, -1.0], look: [-0.3, 1.55, -2.8], fov: 50 },
       // 玄関の 傘立て（雨の 朝。傘を 取った あと）
       genkan: { pos: [1.85, 1.3, 3.4], look: [2.4, 0.5, 1.95], fov: 40 },
+      // 体温計の アップ（病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）
+      thermo: { pos: [-1.18, 0.92, -2.12], look: [-1.42, 0.5, -2.42], fov: 34 },
+      ...(yubin ? YUBIN_HOME_SHOTS : {}),
     },
     // 手前の上から ななめに見下ろす（向きは かえない）
     camera: { mode: "follow", distance: 3.4, height: 4.4, yaw: 0 },
@@ -119,6 +137,7 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
     [],
   );
   const focus = usePlay((s) => s.focus);
+  const stageId = usePlay((s) => s.stageId);
   const [umbrellaTaken, setUmbrellaTaken] = useState(false);
   useEffect(
     () =>
@@ -227,7 +246,7 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={["#d8f3ff"]} />
+      <color attach="background" args={[yubin ? "#3d4a72" : "#d8f3ff"]} />
       <mesh geometry={room} material={FLAT} />
       {/* 軽量な木目フローリング（部屋＋ろうか） */}
       <WoodFloor
@@ -272,7 +291,7 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
         opacity={0.3}
       />
       {/* 朝の窓からの明るい日だまり（雨の朝は消す） */}
-      {!rain && (
+      {!rain && !yubin && (
         <SunbeamPatch
           position={[-0.45, -1.15]}
           size={[2.3, 2.7]}
@@ -327,8 +346,9 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
       <Prop url="home/kitchen" position={[0.86, 0, 1.0]} rotationY={Math.PI / 2} scale={0.85} />
       <Prop url="home/toilet" position={[2.95, 0, -0.2]} rotationY={-Math.PI / 2} />
       <Poster kind="osaka" position={[-2.45, 1.75, -2.79]} />
-      <WindowView rain={rain} />
-      <Calendar day={rain ? AME_DAY : undefined} />
+      <WindowView rain={rain} night={yubin} />
+      <Calendar day={rain ? AME_DAY : yubin ? YUBIN_DAY : undefined} />
+      {yubin && <YubinHomeExtras />}
       {rain && (
         <Interactable
           id="umbrella"
@@ -374,6 +394,9 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
           />
         </group>
       </Interactable>
+
+      {/* 体温計（病院の ステージだけ。ベッドの 横の 台の 目覚ましの 手前） */}
+      {stageId === "byoin" && <Thermometer focus={focus} />}
 
       <Interactable id="pc" approach={[-0.3, -1.1]} marker={[-0.3, 1.15, -2.45]}>
         <Prop url="home/laptop" position={[-0.3, 0.72, -2.45]} />
@@ -421,8 +444,62 @@ export function HomeScene({ rain = false }: { rain?: boolean } = {}) {
   );
 }
 
+/**
+ * 体温計（病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）。台の 上に ねかせて 置き、画面は 上を 向く。
+ * 押すと（fx thermo）ピッと 鳴って 37.8℃ が 出る（読める ように 本物より 少し 大きい）。字は 数字と ℃ だけ。
+ */
+const THERMO_POS: [number, number, number] = [-1.45, 0.5, -2.4];
+function Thermometer({ focus }: { focus: string | null }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => onFx((id) => id === "thermo" && setShown(true)), []);
+  const body = useMemo(
+    () =>
+      merge([
+        box(0.22, 0.03, 0.05, "#f7f9fb", { pos: [0, 0.015, 0] }),
+        cyl(0.008, 0.05, "#c7cfd8", { pos: [-0.125, 0.015, 0], rot: [0, 0, Math.PI / 2] }),
+        box(0.03, 0.032, 0.052, "#6fb7e6", { pos: [0.09, 0.016, 0] }),
+      ]),
+    [],
+  );
+  useEffect(() => () => body.dispose(), [body]);
+  return (
+    <Interactable
+      id="thermometer"
+      approach={focus === "thermo" ? undefined : [-1.45, -1.95]}
+      marker={[THERMO_POS[0], 0.75, THERMO_POS[2]]}
+    >
+      <group position={THERMO_POS} rotation={[0, 0.25, 0]}>
+        <mesh geometry={body} material={FLAT} />
+        <CanvasPanel
+          width={0.12}
+          height={0.04}
+          ppm={2400}
+          position={[0, 0.032, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          emissive
+          deps={[shown]}
+          draw={(ctx, w, h) => {
+            ctx.fillStyle = shown ? "#cfe8d2" : "#b9c3bb";
+            ctx.fillRect(0, 0, w, h);
+            if (!shown) return;
+            ctx.fillStyle = "#1b2a22";
+            ctx.font = `800 ${h * 0.78}px monospace`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("37.8℃", w / 2, h * 0.54);
+          }}
+        />
+        <mesh position={[0, 0.03, 0]}>
+          <boxGeometry args={[0.3, 0.1, 0.14]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </group>
+    </Interactable>
+  );
+}
+
 /** 窓の外（朝の空とふわふわ雲、遠くの街並み、手前の季節の木）。窓のガラスの所に貼る（かべより前）。 */
-function WindowView({ rain }: { rain: boolean }) {
+function WindowView({ rain, night = false }: { rain: boolean; night?: boolean }) {
   return (
     <CanvasPanel
       width={1.6}
@@ -433,14 +510,16 @@ function WindowView({ rain }: { rain: boolean }) {
       draw={(ctx, w, h) => {
         const g = ctx.createLinearGradient(0, 0, 0, h);
         // 雨の 朝は くもり空（はい色の 水色。黒く しない）。晴れは 澄んだ 春の 青空
-        g.addColorStop(0, rain ? "#96a8ba" : "#56c7ff");
-        g.addColorStop(0.65, rain ? "#bcc8d4" : "#9fe3ff");
-        g.addColorStop(1, rain ? "#dce3ea" : "#e6f8ff");
+        // 夜（再配達の 日）は こい 紺から むらさき（黒く しない）
+        g.addColorStop(0, night ? "#2f3d6b" : rain ? "#96a8ba" : "#56c7ff");
+        g.addColorStop(0.65, night ? "#56508a" : rain ? "#bcc8d4" : "#9fe3ff");
+        g.addColorStop(1, night ? "#8a76a8" : rain ? "#dce3ea" : "#e6f8ff");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
 
         // 晴れの日はふわふわの白い雲とやさしい朝日の光
-        if (!rain) {
+        if (night) drawNightSky(ctx, w, h);
+        if (!rain && !night) {
           const sun = ctx.createRadialGradient(w * 0.16, h * 0.24, 4, w * 0.16, h * 0.24, w * 0.28);
           sun.addColorStop(0, "rgba(255, 252, 224, 0.92)");
           sun.addColorStop(0.35, "rgba(255, 245, 200, 0.35)");
@@ -464,14 +543,17 @@ function WindowView({ rain }: { rain: boolean }) {
         }
 
         // 遠くの明るいパステル調の街並み
-        const cols = ["#dce4ee", "#cfd8e4", "#e8e3da", "#c5d1df"];
+        const cols = night
+          ? ["#6f7aa3", "#626d96", "#7a7fa8", "#5d6890"]
+          : ["#dce4ee", "#cfd8e4", "#e8e3da", "#c5d1df"];
         for (let i = 0; i < 9; i += 1) {
           const bw = w * (0.085 + ((i * 7) % 5) * 0.018);
           const bh = h * (0.2 + ((i * 13) % 7) * 0.055);
           const x = (i / 9) * w + ((i * 17) % 11);
           ctx.fillStyle = cols[i % cols.length]!;
           ctx.fillRect(x, h * 0.8 - bh, bw, bh + h * 0.25);
-          ctx.fillStyle = "rgba(110, 140, 175, 0.24)";
+          // 夜は 窓に あかり（黄色）
+          ctx.fillStyle = night ? "rgba(255, 226, 140, 0.8)" : "rgba(110, 140, 175, 0.24)";
           for (let y = h * 0.8 - bh + 8; y < h * 0.78; y += 13) ctx.fillRect(x + 4, y, bw - 8, 4);
         }
 
@@ -492,6 +574,20 @@ function WindowView({ rain }: { rain: boolean }) {
       }}
     />
   );
+}
+
+/** 夜の 空（月と 小さい 星）。 */
+function drawNightSky(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = "rgba(255, 246, 214, 0.95)";
+  ctx.beginPath();
+  ctx.arc(w * 0.8, h * 0.2, w * 0.045, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+  for (let i = 0; i < 18; i += 1) {
+    const x = (((i * 37) % 100) / 100) * w;
+    const y = (((i * 23) % 45) / 100) * h;
+    ctx.fillRect(x, y, 2, 2);
+  }
 }
 
 /** 窓の 雨（ななめの 雨の 線と、ガラスに ついた しずく）。 */

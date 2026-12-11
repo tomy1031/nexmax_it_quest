@@ -9,8 +9,12 @@ import nomikaiAdv from "@content/stages/nomikai-adv.json";
 import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
+import byoin from "@content/stages/byoin.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
+import gomi from "@content/stages/gomi.json";
+import bosai from "@content/stages/bosai.json";
+import yubin from "@content/stages/yubin.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -18,6 +22,9 @@ import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
+import mail from "@content/stages/mail.json";
+import denwaAdv from "@content/stages/denwa-adv.json";
+import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
@@ -42,8 +49,12 @@ export const PLACES = [
   "konbini",
   "supermarket",
   "kusuri",
+  "byoin",
   "yakusho",
   "ginko",
+  "gomi",
+  "bosai",
+  "yubin",
   "other",
 ] as const;
 export type PlaceId = (typeof PLACES)[number];
@@ -69,8 +80,13 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   konbini: "konbini",
   supermarket: "supermarket",
   drugstore: "kusuri",
+  clinic: "byoin",
   kuyakusho: "yakusho",
   ginko: "ginko",
+  gomi: "gomi",
+  "bosai-machi": "bosai",
+  yubin: "yubin",
+  "home-yubin": "yubin",
   "awaza-night": "station",
   "train-chuo-night": "station",
   "hommachi-night": "station",
@@ -102,7 +118,10 @@ const STAGES = [
   stage2,
   nippo,
   denwa,
+  mail,
   shitsumon,
+  denwaAdv,
+  shitsumonAdv,
   stage3,
   review,
   shogai,
@@ -114,8 +133,12 @@ const STAGES = [
   konbini,
   supermarket,
   kusuri,
+  byoin,
   yakusho,
   ginko,
+  gomi,
+  bosai,
+  yubin,
   kaerimichi,
   ame,
   skillsheet,
@@ -166,8 +189,12 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   konbini: [konbini],
   supermarket: [supermarket],
   kusuri: [kusuri],
+  byoin: [byoin],
   yakusho: [yakusho],
   ginko: [ginko],
+  gomi: [gomi],
+  bosai: [bosai],
+  yubin: [yubin],
 };
 
 /** 店の 中の 字（src/stages/life の WordSpot と はり紙）。台本の 予告に ない ことばも ここで 数える。 */
@@ -178,8 +205,12 @@ const SHOP_SPOTS: Record<string, string[]> = {
   konbini: ["reji", "atatameru", "fukuro", "onigiri"],
   supermarket: ["supermarket", "tamago", "self-regi", "zeikomi", "hangaku"],
   kusuri: ["drugstore", "kazegusuri", "yakuzaishi", "shokugo"],
+  byoin: ["naika", "uketsuke", "hokensho", "monshinhyo", "shinsatsu", "shohosen"],
   yakusho: ["kuyakusho", "madoguchi", "bangofuda", "zairyu-card"],
   ginko: ["furikomi", "koza", "bangofuda", "inkan", "ansho-bango", "tsucho"],
+  gomi: ["gomi", "yobi", "shigen", "bunbetsu"],
+  bosai: ["hinan-basho", "hinanjo", "tsunami"],
+  yubin: ["fuzaihyo", "kakitome", "kigen", "saihaitatsu"],
 };
 
 /** 店の ことばの id（known = ことばの 助けに ある か）。店で ない ステージは 空。 */

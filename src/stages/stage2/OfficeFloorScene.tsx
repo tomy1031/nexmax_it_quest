@@ -23,9 +23,13 @@ import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/w
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { BosaiParts } from "@/stages/stage2/bosai-parts";
+import { BOSAI_ANCHORS, BOSAI_SHOTS } from "@/stages/stage2/bosai-shots";
 import { DenwaParts } from "@/stages/stage2/denwa-parts";
 import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
 import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
+import { MailParts } from "@/stages/stage2/mail-parts";
+import { MAIL_SHOTS } from "@/stages/stage2/mail-shots";
 import { NippoEvening } from "@/stages/stage2/nippo-parts";
 import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
 import { ShitsumonParts } from "@/stages/stage2/shitsumon-parts";
@@ -196,6 +200,8 @@ export function OfficeFloorScene() {
   useSceneLayout({
     anchors: {
       elevator: { pos: [3.2, 0, 2.1], yaw: -Math.PI / 2 },
+      // 地震の そなえ（自分の 席）
+      ...BOSAI_ANCHORS,
     },
     walk: WALK,
     blocks: BLOCKS,
@@ -208,6 +214,10 @@ export function OfficeFloorScene() {
       ...DENWA_SHOTS,
       // チャットで 質問（自分の 席の ターミナルの 画面）
       ...SHITSUMON_SHOTS,
+      // 日程の メール（かべの 画面の 来週の 予定）
+      ...MAIL_SHOTS,
+      // 地震の そなえ（机の 上の スマホ・机の 下・ゆれの あとの 部屋）
+      ...BOSAI_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -225,10 +235,14 @@ export function OfficeFloorScene() {
   const evening = stageId === "nippo";
   // 会社の 電話: ヘンディさんは 会議中（もどる 場面まで 席に いない）。もどったら 折り返しの 電話を かける
   const sectionId = usePlay((s) => s.sectionId);
-  const hendyAway = stageId === "denwa" && sectionId !== "s03-modoru";
+  const denwaStage = stageId === "denwa" || stageId === "denwa-adv";
+  const hendyAway = denwaStage && sectionId !== "s03-modoru";
+  // 地震の そなえ: ヘンディさんと 社員は bosai-parts.tsx が 出す（ゆれの 間は 机の 下）
+  const bosai = stageId === "bosai";
   const hendyCalling = useHendyCalling();
   // チャットで 質問: ヘンディさんは 自分の 仕事で いそがしい（解決の 場面までは パソコンを 打って いる）
-  const hendyTyping = stageId === "shitsumon" && sectionId !== "s03-kaiketsu";
+  const shitsumonStage = stageId === "shitsumon" || stageId === "shitsumon-adv";
+  const hendyTyping = shitsumonStage && sectionId !== "s03-kaiketsu";
 
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
 
@@ -417,7 +431,8 @@ export function OfficeFloorScene() {
       <Many url="office/cupboard" at={AT_CUPBOARD} />
       <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
       <KanbanBoard position={[-2.3, 0, -4.84]} />
-      <CiBoard position={[-0.3, 0, -4.82]} />
+      {/* 日程の メールでは、同じ 画面に 来週の 予定の 表を 出す（mail-parts.tsx） */}
+      {stageId !== "mail" && <CiBoard position={[-0.3, 0, -4.82]} />}
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.18, 0.9, -4.6]} />
       <Prop url="home/mug" position={[1.38, 0.9, -4.56]} rotationY={1.8} />
@@ -446,28 +461,30 @@ export function OfficeFloorScene() {
       <Many url="office/planter-divider" at={AT_PLANTER} />
       <Many url="home/wall-art" at={AT_ART} />
 
-      {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人） */}
-      <Suspense fallback={null}>
-        {[
-          { x: ISLANDS[0]! + DESK_DX[0]!, i: 4 },
-          { x: ISLANDS[1]! + DESK_DX[0]!, i: 7 },
-        ].map((p) => (
-          <group key={p.x} position={[p.x, 0, BACK_Z - 0.85]}>
-            <Chibi
-              config={{ ...npcLook(p.i, "suit"), bag: false }}
-              motion="sitting"
-              phase={p.i * 0.2}
-            />
-          </group>
-        ))}
-        <Strolling />
-        {/* ヘンディさんと 話して いる 社員（話し中の ときだけ 出る） */}
-        {testerActive && hendyState === "talking" && (
-          <group position={[HENDY_DESK[0] - 0.88, 0, 1.65]} rotation={[0, 1.35, 0]}>
-            <Chibi config={coworkerLook} motion="talking" expression="happy" phase={0.7} />
-          </group>
-        )}
-      </Suspense>
+      {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人）。地震の そなえでは bosai-parts.tsx */}
+      {!bosai && (
+        <Suspense fallback={null}>
+          {[
+            { x: ISLANDS[0]! + DESK_DX[0]!, i: 4 },
+            { x: ISLANDS[1]! + DESK_DX[0]!, i: 7 },
+          ].map((p) => (
+            <group key={p.x} position={[p.x, 0, BACK_Z - 0.85]}>
+              <Chibi
+                config={{ ...npcLook(p.i, "suit"), bag: false }}
+                motion="sitting"
+                phase={p.i * 0.2}
+              />
+            </group>
+          ))}
+          <Strolling />
+          {/* ヘンディさんと 話して いる 社員（話し中の ときだけ 出る） */}
+          {testerActive && hendyState === "talking" && (
+            <group position={[HENDY_DESK[0] - 0.88, 0, 1.65]} rotation={[0, 1.35, 0]}>
+              <Chibi config={coworkerLook} motion="talking" expression="happy" phase={0.7} />
+            </group>
+          )}
+        </Suspense>
+      )}
 
       <Prop url="home/plant" position={[-6.4, 0, -4.4]} />
       <Prop url="home/plant" position={[6.5, 0, -4.45]} scale={0.85} />
@@ -496,7 +513,7 @@ export function OfficeFloorScene() {
       />
 
       {/* ヘンディさん（自分の 席の 横に 立って いる。会社の 電話では 会議中で いない） */}
-      {!hendyAway && (
+      {!hendyAway && !bosai && (
         <Interactable
           id="hendy"
           approach={[HENDY_DESK[0] + 0.2, 2.35]}
@@ -605,6 +622,26 @@ export function OfficeFloorScene() {
               ctx.beginPath();
               ctx.arc(w * 0.9, h * 0.1, h * 0.06, 0, Math.PI * 2);
               ctx.fill();
+            } else if (stageId === "mail") {
+              // 新しい メール（紺の 帯・宛先・件名・本文の 行・送信の 青い ボタン）
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = "#1d3557";
+              ctx.fillRect(0, 0, w, h * 0.18);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
+              ctx.fillText("Mail", w * 0.05, h * 0.13);
+              ctx.fillStyle = "#e7eef7";
+              ctx.fillRect(w * 0.05, h * 0.25, w * 0.6, h * 0.08);
+              ctx.fillRect(w * 0.05, h * 0.37, w * 0.75, h * 0.08);
+              [0.52, 0.61, 0.7].forEach((y, i) => {
+                ctx.fillStyle = "#1f9b6c";
+                ctx.fillRect(w * 0.05, h * y, w * 0.04, h * 0.05);
+                ctx.fillStyle = "#8c959f";
+                ctx.fillRect(w * 0.12, h * y + h * 0.01, w * (0.45 - i * 0.05), h * 0.03);
+              });
+              ctx.fillStyle = "#2d87d0";
+              ctx.fillRect(w * 0.72, h * 0.8, w * 0.22, h * 0.12);
             } else if (stageId === "stage2") {
               // テスター業務の テスト画面 プレビュー
               ctx.fillStyle = "#fffdf6";
@@ -695,8 +732,10 @@ export function OfficeFloorScene() {
         </mesh>
       </Interactable>
       {evening && <NippoEvening myDesk={MY_DESK} />}
-      {stageId === "denwa" && <DenwaParts />}
-      {stageId === "shitsumon" && <ShitsumonParts />}
+      {denwaStage && <DenwaParts adv={stageId === "denwa-adv"} />}
+      {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
+      {stageId === "mail" && <MailParts />}
+      {bosai && <BosaiParts />}
       <Ready />
     </>
   );

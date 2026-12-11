@@ -13,6 +13,11 @@ export default defineConfig({
       "@content": fileURLToPath(new URL("./content", import.meta.url)),
     },
   },
+  server: {
+    // 並行の 作業用の 写し（.claude/worktrees/）は 見張らない。
+    // 写しが 増える・写しの tsconfig.json が 変わると、開いて いる ページが 全部 読み直されて e2e が 落ちる
+    watch: { ignored: ["**/.claude/**"] },
+  },
   build: {
     target: "es2022",
     chunkSizeWarningLimit: 1600,

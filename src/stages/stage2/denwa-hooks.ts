@@ -13,5 +13,5 @@ export function useHendyCalling(): boolean {
       }),
     [],
   );
-  return stageId === "denwa" && calling;
+  return (stageId === "denwa" || stageId === "denwa-adv") && calling;
 }

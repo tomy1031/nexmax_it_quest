@@ -1,0 +1,70 @@
+import { useLocation } from "wouter";
+import { useExitGame, useGameHost } from "@/app/library/game-host";
+import { BASE_URL } from "@/lib/env";
+import { useLibraryGate } from "@/lib/library-gate";
+import { t } from "@/lib/t";
+import { IconGear } from "@/ui/icons";
+import { RubyText } from "@/ui/RubyText";
+
+/**
+ * ゲームコーナーの 入口（ログインした 人だけ。docs/design/11_ネクストメイクライブラリ.md §9）。
+ * 通らない ときは ゲームの 部品を 出さない（iframe も 作らない）。
+ * ゲームの 部品（KuukiYomi・WaterfallQuest）が 自分の いちばん 外で 使うので、どの 道から 開いても 止まる。
+ */
+export function GameLoginGate({ children }: { children: React.ReactNode }) {
+  const gate = useLibraryGate();
+  if (gate === "open") return <>{children}</>;
+  if (gate === "checking")
+    return (
+      <div
+        className="bg-pastel-page grid h-full place-items-center"
+        data-testid="library-gate-checking"
+      >
+        <p className="text-ink animate-pulse text-lg font-extrabold">
+          <RubyText text={t("library.gate.checking")} />
+        </p>
+      </div>
+    );
+  return <LoginNeeded />;
+}
+
+function LoginNeeded() {
+  const [, navigate] = useLocation();
+  const exit = useExitGame();
+  const inCabinet = Boolean(useGameHost());
+  return (
+    <div
+      className="bg-pastel-page grid h-full place-items-center overflow-y-auto p-4"
+      data-testid="library-login-gate"
+    >
+      <div className="glass-rainbow pop flex max-w-[34rem] flex-col items-center gap-4 rounded-[34px] px-8 py-7 text-center">
+        <img src={`${BASE_URL}img/nexmax/hello.webp`} alt="" className="bob h-24 w-24" />
+        <h2 className="text-ink text-2xl font-black">
+          <RubyText text={t("library.gate.title")} />
+        </h2>
+        <p className="text-ink/85 text-base leading-relaxed font-bold">
+          <RubyText text={t("library.gate.body")} />
+        </p>
+        <div className="mt-1 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => navigate("/settings")}
+            data-testid="library-gate-settings"
+          >
+            <IconGear className="h-5 w-5" />
+            <RubyText text={t("library.gate.settings")} />
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={exit}
+            data-testid="library-gate-back"
+          >
+            <RubyText text={t(inCabinet ? "library.gate.leave" : "library.gate.back")} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

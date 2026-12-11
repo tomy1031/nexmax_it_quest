@@ -48,12 +48,18 @@ export const speakerId = z.enum([
   "pharmacist",
   /** 区役所の 窓口の 人（名前の 無い 人。区役所の ステージ）。 */
   "clerk",
+  /** マンションの 管理人さん（名前の 無い 人。ごみの ステージ）。 */
+  "kanrinin",
+  /** クリニックの 医者（名前の 無い 人。病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）。 */
+  "doctor",
   /** 営業の りささん・先輩の プログラマーの 奥田さん・ネオンモールの 木村さん（架空。docs/design/12_スキルシートと面接.md §3）。 */
   "risa",
   "okuda",
   "kimura",
   /** りさ先生（女性の 少し 高めの 可愛らしい 声。tomy さん 2026-12-10）。 */
   "teacher",
+  /** 郵便の 配達の 人（名前の 無い 人。不在票と 再配達の ステージ）。 */
+  "haitatsu",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -82,6 +88,16 @@ export const sceneId = z.enum([
   "kuyakusho",
   /** 銀行（休みの日: 口座を 作る。docs/design/08_ランチと飲み会.md §5-3）。 */
   "ginko",
+  /** マンションの ごみ置き場（ごみの 日と 分別。docs/design/08_ランチと飲み会.md §5-4）。 */
+  "gomi",
+  /** クリニック（病院の 受付と 診察。docs/design/08_ランチと飲み会.md §5-5）。 */
+  "clinic",
+  /** 会社の 前の 通りと 公園（地震の そなえ: 避難の 看板・安否の 連絡。docs/design/08_ランチと飲み会.md §5-6）。 */
+  "bosai-machi",
+  /** マンションの 郵便受け（夜。不在票と 再配達。docs/design/08_ランチと飲み会.md §5-7）。 */
+  "yubin",
+  /** 自分の 部屋（夜。再配達を 受け取る。ステージ1の 家を 夜に して 使い回す。§5-7）。 */
+  "home-yubin",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -132,6 +148,14 @@ export const panelId = z.enum([
   "shitsumon",
   /** 銀行の 暗証番号を 自分で 決める（docs/design/08_ランチと飲み会.md §5-3）。 */
   "pin",
+  /** 会議の 日を 決める（予定の 表で 空いて いる 時間を さがす・見本の メール・山田さんの メール・返事と 予定に 入れる。content/nittei.json。docs/design/09 §13）。 */
+  "nittei",
+  /** 会社の 安否確認に 自分で 返事を 書く（地震の そなえ。docs/design/08_ランチと飲み会.md §5-6）。 */
+  "anpi",
+  /** スマホで 再配達を たのむ（番号を 打つ・日と 時間帯を 選ぶ。docs/design/08_ランチと飲み会.md §5-7）。 */
+  "redeliver",
+  /** 郵便を 受け取る サイン（指で 書く。§5-7）。 */
+  "sign",
   /** スキルシート（mode: example = 奥田さんの 見本を 読む・write = 自分で 書く。content/skillsheet.json。docs/design/12 §7）。 */
   "skillsheet",
 ]);
@@ -693,6 +717,10 @@ export const MAIL_FIELD_IDS = [
   "hokoku",
   "orei",
   "yotei",
+  /** 候補日 3つ（会議の 日を 決める メール。予定の 表で 判定する。docs/design/09 §13）。 */
+  "kouho1",
+  "kouho2",
+  "kouho3",
   "musubi",
 ] as const;
 export type MailFieldId = (typeof MAIL_FIELD_IDS)[number];
@@ -711,6 +739,11 @@ export const mailField = z.object({
   must: z.array(z.string().min(1)),
   good: z.array(z.array(z.string().min(1)).min(1)),
   check: z.string().min(1),
+  /**
+   * slot = 候補日（「4月20日（火）10:00〜11:00」の 形）。must・good では なく、メールの calendar（content/nittei.json）の
+   * 予定の 表で 見る（日付・曜日・時間・2人とも 空いて いるか・重なり。src/lib/nittei.ts）。AI には 聞かない。
+   */
+  kind: z.enum(["text", "slot"]).optional(),
 });
 export type MailField = z.infer<typeof mailField>;
 
@@ -725,13 +758,21 @@ export const mailTask = z.object({
   context: z.string().min(1),
   to: z.object({ name: learnerText, address: mailAddress }),
   from: mailAddress,
-  /** 架空の 山田さんの 下書き（ていねいで ない 例。名前の ある 登場人物には 書かせない）。 */
-  draft: z.object({
-    who: learnerText,
-    address: mailAddress,
-    subject: z.string(),
-    body: z.array(learnerText).min(1),
-  }),
+  /** 架空の 山田さんの 下書き（ていねいで ない 例。名前の ある 登場人物には 書かせない）。無い ときは 左に 予定の 表を 出す。 */
+  draft: z
+    .object({
+      who: learnerText,
+      address: mailAddress,
+      subject: z.string(),
+      body: z.array(learnerText).min(1),
+    })
+    .optional(),
+  /** 予定の 表（content/nittei.json の id）。候補日の 欄（kind slot）の 判定と、左の 表に 使う。 */
+  calendar: z.string().min(1).optional(),
+  /** 書かなくて よい 決まった 行（あいさつ・名乗り・用件）。after の 欄の 次に 出す。%name% は 学生の 名前。 */
+  preset: z
+    .array(z.object({ after: z.enum(MAIL_FIELD_IDS), label: learnerText, text: learnerText }))
+    .optional(),
   /** 使う 欄（件名を 必ず 入れる。同じ 欄を 2回 入れない）。 */
   fields: z
     .array(mailField)
@@ -742,12 +783,14 @@ export const mailTask = z.object({
   casual: z.array(z.string().min(1)).min(1),
   /** 署名（%name% は 学生の 名前）。 */
   signature: z.array(learnerText).min(1),
-  /** 合格すると 届く 返事（決まった 文。ふりがなを 付けるため AI に 作らせない）。 */
-  reply: z.object({
-    who: learnerText,
-    address: mailAddress,
-    body: z.array(learnerText).min(1),
-  }),
+  /** 合格すると 届く 返事（決まった 文。ふりがなを 付けるため AI に 作らせない）。無い ときは 送って おわり（返事は 次の 画面）。 */
+  reply: z
+    .object({
+      who: learnerText,
+      address: mailAddress,
+      body: z.array(learnerText).min(1),
+    })
+    .optional(),
 });
 export type MailTask = z.infer<typeof mailTask>;
 export const mailsFile = z.object({
@@ -794,16 +837,158 @@ export const dengonTask = z.object({
   time: z.string().regex(/^\d{1,2}:\d{2}$/),
   /** 電話で 聞いた こと（相手の 言った 文。台本の say と 同じ 文）。 */
   call: z.array(learnerText).min(1),
-  /** 失敗の 例（架空の 山田さんの メモ）。 */
-  draft: z.object({ who: learnerText, text: learnerText, note: learnerText }),
+  /** 失敗の 例（架空の 山田さんの メモ）。上級（noCrib）では 出さない。 */
+  draft: z.object({ who: learnerText, text: learnerText, note: learnerText }).optional(),
+  /**
+   * 上級: 左の「電話で 聞いた こと」と 失敗の 例を 出さない（聞いて 覚えた ことと、電話の 間に 書いた 自分の メモだけで 書く）。
+   * docs/design/09_チケットと朝礼.md §11-7。
+   */
+  noCrib: z.boolean().optional(),
   /** AI に わたす 場面の 説明（英語）。 */
   context: z.string().min(1),
   fields: z.array(dengonField).length(4),
 });
 export type DengonTask = z.infer<typeof dengonTask>;
+
+/** 電話の 上級で、学生が 言う・書く 1回分の 決まり（どれか 1つ 要る ことばの 組と、無い ときの 直す こと）。 */
+const callNeed = z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learnerText });
+const callTurn = z.object({
+  /** この 番の 前に 相手が 言う 文（聞く 文。はじめは 字を かくす）。 */
+  lines: z.array(learnerText),
+  /** 学生の 番（無ければ、相手が 言い おわって 電話が 切れる）。 */
+  you: z
+    .object({
+      /** する ことの 目じるし（文の 見本では なく、する ことの 名前だけ）。 */
+      task: learnerText,
+      need: z.array(callNeed).optional(),
+      /** 入って いたら だめな ことば（ヘンディ「さん」など）。 */
+      ng: z.array(callNeed).optional(),
+      /** 数字を 全部 つなげた 中に、どれかが 入って いれば よい（復唱）。 */
+      digits: z
+        .object({ anyOf: z.array(z.string().regex(/^\d+$/)).min(1), fix: learnerText })
+        .optional(),
+    })
+    .optional(),
+});
+export type CallTurn = z.infer<typeof callTurn>;
+export type CallYou = NonNullable<CallTurn["you"]>;
+/**
+ * 電話の 上級（台本の panel "dengon"、mode「call:id」）。相手が 伝言を 声で 言う（Gemini Live か ブラウザの 声）。
+ * 学生は 字を 見ないで 聞き、言う か 書いて 答える（選択式に しない）。docs/design/09_チケットと朝礼.md §11-7。
+ */
+export const dengonCall = z.object({
+  id: z.string().min(1),
+  /** 相手の 名前（画面の ふきだしの 上。会社と 役だけ。名前の ある 人を 作らない）。 */
+  caller: learnerText,
+  /** 電話の 画面に 出る 番号（店の 電話。折り返しの 番号とは 別）。 */
+  callerNo: z.string().regex(/^[\d-]+$/),
+  /** Gemini Live の 声と 役（英語。学生は 読まない）。 */
+  voice: z.string().optional(),
+  persona: z.string().min(1),
+  turns: z.array(callTurn).min(2),
+});
+export type DengonCall = z.infer<typeof dengonCall>;
 export const dengonFile = z.object({
   $comment: z.string().optional(),
   memos: z.array(dengonTask).min(1),
+  calls: z.array(dengonCall).optional(),
+});
+
+// ── 会議の 日を 決める（content/nittei.json。docs/design/09_チケットと朝礼.md §13） ──
+
+const hhmm = z.string().regex(/^\d{2}:\d{2}$/);
+/** 予定の 表の 1こま（day は 月曜日=1 〜 金曜日=5。slot は slots の id）。 */
+const nitteiCell = z.object({ day: z.number().int().min(1).max(5), slot: z.string().min(1) });
+export type NitteiCell = z.infer<typeof nitteiCell>;
+
+export const NITTEI_PARTS = [
+  "kenmei",
+  "atena",
+  "aisatsu",
+  "nanori",
+  "yoken",
+  "kouho",
+  "musubi",
+  "shomei",
+] as const;
+
+export const nitteiTask = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** この 日の 次の 月曜日から 金曜日が「来週」。年は ゲームの 中の 年（曜日は 年で かわるので 計算で 出す）。 */
+  weekAfter: z.string().regex(/^\d{2}-\d{2}$/),
+  title: learnerText,
+  /** 1日の こま（はじめと おわりの 時間）。 */
+  slots: z.array(z.object({ id: z.string().min(1), start: hhmm, end: hhmm })).min(2),
+  /** 予定の 表に 出る 2人（自分の がわ・お客さま）。busy は 予定が ある こま。 */
+  people: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        name: learnerText,
+        short: learnerText,
+        color: z.string().regex(/^#[0-9a-f]{6}$/),
+        busy: z.array(nitteiCell.extend({ what: learnerText })),
+      }),
+    )
+    .length(2),
+  /** さがす こまの 数（候補日の 数）。 */
+  need: z.number().int().min(1).max(5),
+  find: z.object({ ask: learnerText, done: learnerText, hint: learnerText }),
+  /** 見本の メール（ヘンディさんが 前に 書いた。形だけを 読む）。候補日は weekAfter の 次の 週で 計算する。 */
+  sample: z.object({
+    who: learnerText,
+    address: z.string().regex(/^[a-z0-9.]+@[a-z0-9.]+\.example$/),
+    weekAfter: z.string().regex(/^\d{2}-\d{2}$/),
+    ask: learnerText,
+    parts: z
+      .array(
+        z.object({
+          part: z.enum(NITTEI_PARTS),
+          label: learnerText,
+          lines: z.array(learnerText).optional(),
+          cells: z.array(nitteiCell).optional(),
+          /** なぜ？（content/whys.json の id）。 */
+          why: z.string().min(1).optional(),
+        }),
+      )
+      .min(5),
+  }),
+  /** 失敗の 例（架空の 山田さん。件名なし・「いつが いいですか？」だけ → 山本社長が 2回 書き直す）。 */
+  yamada: z.object({
+    ask: learnerText,
+    mails: z
+      .array(
+        z.object({
+          from: z.enum(["yamada", "yamamoto"]),
+          at: learnerText,
+          subject: z.string(),
+          body: z.array(learnerText).min(1),
+        }),
+      )
+      .min(3),
+    count: learnerText,
+    mine: learnerText,
+  }),
+  /** 山本社長の 返事（%slot% は 学生の 候補日の 2つ目、%name% は 学生の 名前）と、学生の 1行の 返信。 */
+  reply: z.object({
+    who: learnerText,
+    address: z.string().regex(/^[a-z0-9.]+@[a-z0-9.]+\.example$/),
+    body: z.array(learnerText).min(1),
+    addAsk: learnerText,
+    writeAsk: learnerText,
+    frame: learnerText,
+    /** くだけた ことば（あると 不合格）。 */
+    casual: z.array(z.string().min(1)).min(1),
+  }),
+  /** 決まった こまに 入る 予定の 名前（3D の かべの 画面にも 出る）。 */
+  event: learnerText,
+});
+export type NitteiTask = z.infer<typeof nitteiTask>;
+export const nitteiFile = z.object({
+  $comment: z.string().optional(),
+  /** 曜日の 字（日曜日から。計算に 使う。学生は この 並びを 読まない）。 */
+  weekChars: z.string().length(7),
+  tasks: z.array(nitteiTask).min(1),
 });
 
 // ── チャットで 先輩に 質問する（content/shitsumon.json。docs/design/09_チケットと朝礼.md §12） ──
@@ -823,6 +1008,8 @@ const termStep = z.object({
   options: z.array(termOption).min(2),
   /** 正しい コマンドの あと、もう 一度 npm run dev した ときの 出力。 */
   rerun: z.array(termLine).min(1),
+  /** 正しい コマンドの あとに、もう 1回 コマンドを 選ぶ（上級: lsof で 調べて から kill）。 */
+  then: z.object({ ask: learnerText, options: z.array(termOption).min(2) }).optional(),
 });
 /** 決まりの ことばの 組（どれか 1つ あれば よい）と、無い ときの 直す こと。 */
 const shitsumonNeed = z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learnerText });
@@ -856,13 +1043,39 @@ export const shitsumonTask = z.object({
   ask: z.object({
     to: learnerText,
     time: z.string().regex(/^\d{1,2}:\d{2}$/),
-    /** 失敗の 例（架空の 山田さん。名前の ある 社員には させない）。 */
-    draft: z.object({ who: learnerText, text: learnerText, reply: learnerText, note: learnerText }),
+    /** 失敗の 例（架空の 山田さん。名前の ある 社員には させない）。上級では 出さない。 */
+    draft: z
+      .object({ who: learnerText, text: learnerText, reply: learnerText, note: learnerText })
+      .optional(),
     /** AI に わたす 場面の 説明（英語）。 */
     context: z.string().min(1),
     fields: z.array(shitsumonField).min(1),
     /** 合格した あとの 先輩の 返事（`…` は コード）。 */
     reply: z.array(learnerText).min(1),
+    /**
+     * 上級: 欄に 分けず、1つの 箱に 質問 全体を 書く。5つの 部分は 文の どこに あっても よい。
+     * core の 部分が ✕なら 送れない。ほかの 部分が 足りない・弱い ときは、先輩が 1つ 聞き返す（follows）。
+     * docs/design/09_チケットと朝礼.md §12-8。
+     */
+    free: z
+      .object({
+        core: z.array(z.string().min(1)).min(1),
+        follows: z
+          .array(
+            z.object({
+              /** この 部分（fields の id）が ○で ない ときに 聞く。無ければ、ほかに 聞く ことが ない ときに 聞く。 */
+              field: z.string().min(1).optional(),
+              /** 質問に この ことばが もう あれば、聞かない（「いつから」に「今朝」など）。 */
+              unless: z.array(z.string().min(1)).min(1).optional(),
+              ask: learnerText,
+              need: z.array(shitsumonNeed).min(1),
+              /** AI に たずねる こと（英語）。 */
+              check: z.string().min(1),
+            }),
+          )
+          .min(2),
+      })
+      .optional(),
   }),
   /** 先輩の 返事の とおりに 直す（コマンドを 選ぶ）。 */
   setup: termStep,
@@ -1273,6 +1486,13 @@ export const talk = z.object({
   steps: z.array(talkStep).min(1),
   /** true なら、Gemini の キーが 無い ときは 出さずに 先へ 進む（書く 形だけで 進める 練習。朝礼の 報告）。 */
   optional: z.boolean().optional(),
+  /**
+   * optional の 会話で、キーが 無い ときに 代わりに 出す「書いて 伝える」形（選択式に しない。必ず守るルール3）。
+   * 学生が 自分で 文を 書き、check の ことばの 組が need こ 入って いれば 伝わる（docs/design/08_ランチと飲み会.md §5-4）。
+   */
+  write: talkAsk
+    .extend({ check: z.array(checkGroup).min(1), need: z.number().int().min(1) })
+    .optional(),
   /** さいごに 相手が 言う 文。 */
   closing: learnerText.optional(),
   /** 見本なしの 会話（上級）。あれば、会話の はじめに「見本なしで 話す」ボタンが 出る。 */
@@ -1577,6 +1797,296 @@ export const bugTasksFile = z.object({
 });
 export type BugTasksFile = z.infer<typeof bugTasksFile>;
 
+/* ------------------------------------------------------------------ *
+ * ライブラリの ゲーム「ウォーターフォール クエスト」（academy から 写した 教材）
+ * docs/design/11_ネクストメイクライブラリ.md § ゲーム: ウォーターフォール クエスト。
+ * 形は academy の src/content/schema.ts の questSchema と 同じ（写した JSON を 手で 直さないので、こちらが 合わせる）。
+ * 読み方は 教材の 中の furigana を 先に 使い、無い 言葉は content/furigana.json を 使う。
+ * ------------------------------------------------------------------ */
+
+/** クエストの 1手（4つの えらびかたの うちの 1つ）。critical＝いちばん 良い 手／hit＝良い 手／miss＝外れ。 */
+export const questOption = z.object({
+  text: learnerText,
+  type: z.enum(["critical", "hit", "miss"]),
+  /** 隠れリスク（たまった バグ）の 増減。 */
+  risk: z.number().int(),
+  /** 外した ときの 体力の 減り（連続ミスの 回数を かける）。 */
+  hpCost: z.number().int().min(0),
+  /** お金の 増減（0 か 負の 数）。 */
+  moneyCost: z.number().int().max(0),
+  /** えらんだ あとに 必ず 読ませる 説明。 */
+  explanation: learnerText,
+  /** えらんだ 直後の ひとこと。 */
+  resultText: learnerText,
+});
+export type QuestOption = z.infer<typeof questOption>;
+
+export const questPhase = z.object({
+  id: z.number().int().min(1),
+  chapter: learnerText,
+  name: learnerText,
+  desc: learnerText,
+  enemy: z.object({
+    name: learnerText,
+    art: z.enum(["angel", "yamada", "engineer"]),
+  }),
+  /** 場面の 前の 会話。hero は 遊ぶ 人に 順番で 割り当てる。 */
+  dialogue: z
+    .array(
+      z.object({
+        speaker: z.enum(["hero", "god", "yamada", "engineer", "system"]),
+        text: learnerText,
+      }),
+    )
+    .default([]),
+  question: learnerText,
+  options: z.array(questOption).length(4),
+});
+export type QuestPhase = z.infer<typeof questPhase>;
+
+export const questFile = z
+  .object({
+    kind: z.literal("quest"),
+    id: z.string().regex(/^[a-z0-9_-]+$/),
+    title: learnerText,
+    description: learnerText,
+    focus: learnerText,
+    budgetBase: z.number().int().positive().default(2000),
+    budgetPerMember: z.number().int().min(0).default(500),
+    turnCostPerMember: z.number().int().min(0).default(5),
+    startHp: z.number().int().positive().default(100),
+    phases: z.array(questPhase).min(1),
+    /** この 教材だけの 読み方（content/furigana.json より 先に 使う）。 */
+    furigana: z.array(furiganaEntry).optional(),
+  })
+  .superRefine((quest, ctx) => {
+    // 1場面に critical 1つと hit 1つ。どちらかが 欠けると その 場面から 出られない（academy と 同じ 検査）
+    quest.phases.forEach((phase, i) => {
+      const count = (type: string) => phase.options.filter((o) => o.type === type).length;
+      if (count("critical") !== 1 || count("hit") !== 1) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["phases", i, "options"],
+          message: `場面 ${phase.id}: critical と hit を 1つずつ 置く（いまは critical ${count("critical")} / hit ${count("hit")}）`,
+        });
+      }
+    });
+  });
+export type Quest = z.infer<typeof questFile>;
+
+/* ------------------------------------------------------------------ *
+ * ネクストメイクライブラリ（docs/design/11_ネクストメイクライブラリ.md）。
+ * academy から scripts/sync_academy.mjs で 写した まんがと 読みもの。形は 写す ときに 画面に 要る ものだけに しぼる。
+ * 読み方は academy の 形（教材ごとの furigana）の まま 持つ（かたかなの 読みも ある ので、ここでは 字の 種類を 見ない）。
+ * ------------------------------------------------------------------ */
+const libraryReading = z.tuple([z.string().min(1), z.string().min(1)]);
+const libraryImage = z.object({ src: z.string().min(1) });
+const libraryVocab = z.object({
+  term: z.string().min(1),
+  reading: z.string().min(1),
+  meaning: z.string().min(1),
+  en: z.string().optional(),
+});
+
+export const libraryMangaFile = z.object({
+  kind: z.literal("manga"),
+  id: z.string().regex(/^[a-z0-9_-]+$/),
+  format: z.enum(["yonkoma", "story"]),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  speechInImage: z.boolean(),
+  characters: z.array(
+    z.object({ id: z.string().min(1), name: z.string().min(1), role: z.string() }),
+  ),
+  furigana: z.array(libraryReading),
+  vocab: z.array(libraryVocab),
+  pages: z
+    .array(
+      z.object({
+        title: z.string().optional(),
+        note: z.string().optional(),
+        panels: z
+          .array(
+            z.object({
+              size: z.enum(["normal", "wide", "tall", "page"]),
+              image: z.string().min(1).optional(),
+              caption: z.string().optional(),
+              lines: z.array(z.object({ speaker: z.string().min(1), text: z.string().min(1) })),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .min(1),
+});
+export type LibraryManga = z.infer<typeof libraryMangaFile>;
+
+const libraryCard = z.object({
+  icon: z.string().optional(),
+  label: z.string().optional(),
+  title: z.string().min(1),
+  text: z.string().optional(),
+  items: z.array(z.string()).optional(),
+  image: libraryImage.optional(),
+});
+
+export const libraryBlock = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("heading"),
+    level: z.union([z.literal(2), z.literal(3)]),
+    text: z.string(),
+  }),
+  z.object({ kind: z.literal("paragraph"), text: z.string() }),
+  z.object({
+    kind: z.literal("image"),
+    src: z.string().min(1),
+    caption: z.string().optional(),
+    size: z.enum(["normal", "wide"]).optional(),
+  }),
+  z.object({ kind: z.literal("callout"), tone: z.enum(["point", "care"]), text: z.string() }),
+  z.object({ kind: z.literal("list"), items: z.array(z.string()).min(1) }),
+  z.object({
+    kind: z.literal("steps"),
+    items: z.array(z.string()).min(1),
+    images: z.array(libraryImage.nullable()).optional(),
+  }),
+  z.object({ kind: z.literal("vocab"), items: z.array(libraryVocab).min(1) }),
+  z.object({
+    kind: z.literal("link"),
+    to: z.string().regex(/^(manga|article)\/[a-z0-9_-]+$/),
+    label: z.string(),
+  }),
+  z.object({
+    kind: z.literal("extlink"),
+    url: z.string().url(),
+    label: z.string(),
+    note: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal("characters"),
+    items: z
+      .array(
+        z.object({
+          name: z.string(),
+          role: z.string(),
+          note: z.string(),
+          image: z.string().optional(),
+        }),
+      )
+      .min(1),
+  }),
+  z.object({
+    kind: z.literal("hero"),
+    eyebrow: z.string().optional(),
+    title: z.string(),
+    lead: z.string().optional(),
+    note: z.string().optional(),
+    image: libraryImage.optional(),
+  }),
+  z.object({
+    kind: z.literal("cards"),
+    tone: z.enum(["plain", "dark", "step"]).default("plain"),
+    columns: z.number().int().min(2).max(5).optional(),
+    reveal: z.boolean().optional(),
+    items: z.array(libraryCard).min(1),
+  }),
+  z.object({
+    kind: z.literal("missions"),
+    items: z
+      .array(
+        z.object({
+          badge: z.string().optional(),
+          title: z.string(),
+          where: z.string().optional(),
+          points: z.array(z.string()).min(1),
+          hint: z.string().optional(),
+          note: z.string().optional(),
+          focus: z.boolean().optional(),
+          image: libraryImage.optional(),
+        }),
+      )
+      .min(1),
+  }),
+  z.object({
+    kind: z.literal("compare"),
+    before: z.object({ title: z.string(), lines: z.array(z.string()).min(1) }),
+    after: z.object({ title: z.string(), lines: z.array(z.string()).min(1) }),
+  }),
+  z.object({
+    kind: z.literal("banner"),
+    tone: z.enum(["goal", "message", "quote"]).default("message"),
+    icon: z.string().optional(),
+    title: z.string().optional(),
+    text: z.string(),
+    badges: z.array(z.string()).optional(),
+  }),
+]);
+export type LibraryBlock = z.infer<typeof libraryBlock>;
+
+export const libraryArticleFile = z.object({
+  kind: z.literal("article"),
+  id: z.string().regex(/^[a-z0-9_-]+$/),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  furigana: z.array(libraryReading),
+  blocks: z.array(libraryBlock).min(1),
+});
+export type LibraryArticle = z.infer<typeof libraryArticleFile>;
+
+const libraryShelfItem = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  cover: z.string().nullable(),
+  furigana: z.array(libraryReading),
+});
+export const libraryIndexFile = z.object({
+  $comment: z.string().optional(),
+  manga: z.array(libraryShelfItem.extend({ panels: z.number().int().min(1) })),
+  articles: z.array(libraryShelfItem),
+});
+export type LibraryIndex = z.infer<typeof libraryIndexFile>;
+
+/**
+ * まんがの コマの 四角（scripts/detect_manga_frames.mjs が 作る。手で 直さない。
+ * docs/design/11_ネクストメイクライブラリ.md §10）。四角は [x, y, 幅, 高さ]（絵の 幅・高さに 対する 割合）。
+ */
+const frameRect = z
+  .tuple([z.number().min(0).max(1), z.number().min(0).max(1), z.number().gt(0), z.number().gt(0)])
+  .refine(([x, y, w, h]) => x + w <= 1.0001 && y + h <= 1.0001, "絵の 外に はみ出して いる");
+export const libraryFramesFile = z.object({
+  $comment: z.string().optional(),
+  rules: z.record(z.string(), z.number()),
+  images: z.record(
+    z.string(),
+    z.object({
+      w: z.number().int().positive(),
+      h: z.number().int().positive(),
+      frames: z.array(frameRect).min(1),
+      fixed: z.literal(true).optional(),
+    }),
+  ),
+});
+export type LibraryFrames = z.infer<typeof libraryFramesFile>;
+
+/** 機械で 取れない ページの 直し（IT Quest が 持つ。理由を 1行）。 */
+export const libraryFramesFixFile = z.object({
+  $comment: z.string().optional(),
+  pages: z.record(
+    z.string(),
+    z.object({ reason: z.string().min(1), frames: z.array(frameRect).min(1) }),
+  ),
+});
+
+/**
+ * まんがの 演出の 表（IT Quest が 持つ。目で 見て 書く）。
+ * まんが id → 読む 単位（ページ。1コマ 1枚の 絵なら その コマ）→ 行ごとの コマの 番号（null は ページ 全体）。
+ */
+export const libraryDirectionFile = z.object({
+  $comment: z.string().optional(),
+  manga: z.record(z.string(), z.array(z.array(z.number().int().min(0).nullable()))),
+});
+export type LibraryDirection = z.infer<typeof libraryDirectionFile>;
 // ── スキルシート（content/skillsheet.json。docs/design/12_スキルシートと面接.md §7） ──
 
 /** スキルの 星: 1 = ★ 勉強して います・3 = ★★★ できます。 */

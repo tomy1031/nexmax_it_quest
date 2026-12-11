@@ -1,0 +1,702 @@
+{
+  "id": "yubin",
+  "title": "日本の 生活：不在票と 再配達",
+  "subtitle": "郵便受けの 不在票を 読んで、再配達を たのみます。次の 夜、サインを して 受け取ります。",
+  "day": "04-21",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "郵便受けを 見る"
+    },
+    {
+      "no": 2,
+      "title": "不在票を 読む"
+    },
+    {
+      "no": 3,
+      "title": "再配達を たのむ"
+    },
+    {
+      "no": 4,
+      "title": "受け取る"
+    }
+  ],
+  "words": [
+    {
+      "word": "不在票",
+      "en": "missed-delivery notice"
+    },
+    {
+      "word": "再配達",
+      "en": "redelivery"
+    },
+    {
+      "word": "書留",
+      "en": "registered mail"
+    },
+    {
+      "word": "期限",
+      "en": "deadline"
+    },
+    {
+      "word": "時間帯",
+      "en": "time slot"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-posuto",
+      "chapter": 1,
+      "title": "郵便受けを 見る",
+      "scene": "yubin",
+      "spawn": "gate",
+      "words": ["fuzaihyo"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "夜 7時20分。仕事から 帰りました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "おかえりなさい。郵便受けを 見ましょう。",
+          "pose": "hello"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 郵便受けを 開けよう",
+          "target": "posuto-203",
+          "arrow": true,
+          "hints": ["入口の 左の 銀色の 箱です。", "自分の 部屋は 203です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:posuto-203",
+          "else": {
+            "click:posuto-101": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。それは ほかの 部屋の 郵便受けです。"
+              }
+            ],
+            "click:posuto-102": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。それは ほかの 部屋の 郵便受けです。"
+              }
+            ],
+            "click:posuto-103": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。それは ほかの 部屋の 郵便受けです。"
+              }
+            ],
+            "click:posuto-201": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。それは ほかの 部屋の 郵便受けです。"
+              }
+            ],
+            "click:posuto-202": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。それは ほかの 部屋の 郵便受けです。"
+              }
+            ],
+            "click:posuto-301": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。それは ほかの 部屋の 郵便受けです。"
+              }
+            ],
+            "click:posuto-302": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。それは ほかの 部屋の 郵便受けです。"
+              }
+            ],
+            "click:posuto-303": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。それは ほかの 部屋の 郵便受けです。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "click"
+        },
+        {
+          "t": "fx",
+          "id": "open-posuto"
+        },
+        {
+          "t": "focus",
+          "target": "posuto"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "チラシと…緑の 紙？"
+        },
+        {
+          "t": "objective",
+          "text": "緑の 紙を 取ろう",
+          "target": "slip",
+          "arrow": true,
+          "hints": ["郵便受けの 中の 紙です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:slip"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "card"
+        },
+        {
+          "t": "fx",
+          "id": "take-slip"
+        },
+        {
+          "t": "focus",
+          "target": "slip"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "これは「不在票」です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "るすの 間に、郵便が 来ました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "えっ、るすだったから…？"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "郵便局が 持って 帰りました。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "fuzaihyo"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-yomu",
+      "chapter": 2,
+      "title": "不在票を 読む",
+      "scene": "yubin",
+      "spawn": "posuto",
+      "words": ["kakitome", "kigen"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "slip-read"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "不在票を 読みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "だれが 送りましたか。",
+          "options": [
+            {
+              "text": "郵便局",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。郵便局は 届ける 所です。"
+                }
+              ]
+            },
+            {
+              "text": "ネクストメイク",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。「差出人」の 所を 読みましょう。"
+                }
+              ]
+            },
+            {
+              "text": "こもれび銀行",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "銀行の キャッシュカードだ！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "種類は「簡易書留」です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "書留は、サインを して 受け取ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "だから、郵便受けには 入れません。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "いつまで 郵便局に ありますか。",
+          "options": [
+            {
+              "text": "4月21日",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。それは 郵便局が 来た 日時です。"
+                }
+              ]
+            },
+            {
+              "text": "4月30日",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。「保管期限」を 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "4月28日",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "保管期限は、1週間です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、不在票を 忘れました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "期限が 過ぎて、郵便は 銀行に もどりました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カードが 届くのが、とても おそく なりました。",
+          "pose": "listen"
+        },
+        {
+          "t": "choice",
+          "prompt": "再配達を たのむ とき、何が 要りますか。",
+          "options": [
+            {
+              "text": "在留カードの 番号",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。不在票に 書いて ある 番号です。"
+                }
+              ]
+            },
+            {
+              "text": "銀行の 口座番号",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。不在票に 書いて ある 番号です。"
+                }
+              ]
+            },
+            {
+              "text": "お問い合わせ番号",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "申し込みの 方法は 3つ。電話、ネット、QR コード です。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "郵便受けの 横の「？」も 見て みましょう。",
+          "pose": "guide"
+        }
+      ]
+    },
+    {
+      "id": "s03-saihaitatsu",
+      "chapter": 3,
+      "title": "再配達を たのむ",
+      "scene": "yubin",
+      "spawn": "posuto",
+      "words": ["saihaitatsu", "jikantai"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "slip-read"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "明日も 仕事です。9時から 18時まで。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "家に 着くのは、19時ごろです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "では、明日の 夜に 受け取りましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "todo-add",
+          "id": "yubin",
+          "text": "明日 キャッシュカードを 受け取る"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "スマホで QRコードを 読みます。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "slip-left"
+        },
+        {
+          "t": "panel",
+          "id": "redeliver"
+        },
+        {
+          "t": "fx",
+          "id": "phone-done"
+        },
+        {
+          "t": "focus",
+          "target": "phone"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "再配達の 申し込みが できました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "明日の 19時から 21時に 来ます。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "okihai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "スマホの「？」も 見て みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "部屋に 帰ろう",
+          "target": "entrance",
+          "arrow": true,
+          "hints": ["ガラスの ドアの 入口です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:entrance"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "s04-uketoru",
+      "chapter": 4,
+      "title": "サインを して 受け取る",
+      "scene": "home-yubin",
+      "spawn": "living",
+      "words": ["kakitome"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "次の 夜、7時30分です。"
+        },
+        {
+          "t": "fx",
+          "id": "ring"
+        },
+        {
+          "t": "sfx",
+          "id": "doorbell"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ピンポーン…インターホンだ！"
+        },
+        {
+          "t": "objective",
+          "text": "インターホンに 出よう",
+          "target": "intercom",
+          "arrow": true,
+          "hints": ["かべの 小さい 画面です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:intercom"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "intercom-on"
+        },
+        {
+          "t": "focus",
+          "target": "intercom"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "画面に、配達の 人が 見えます。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "yubin-intercom"
+        },
+        {
+          "t": "say",
+          "who": "haitatsu",
+          "text": "はい、お願いします。"
+        },
+        {
+          "t": "fx",
+          "id": "intercom-off"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "玄関の ドアを 開けよう",
+          "target": "door",
+          "arrow": true,
+          "hints": ["右の 玄関の ドアです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "open-door"
+        },
+        {
+          "t": "focus",
+          "target": "genkan-yubin"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "yubin-genkan"
+        },
+        {
+          "t": "say",
+          "who": "haitatsu",
+          "text": "はい、サインで 大丈夫です。"
+        },
+        {
+          "t": "panel",
+          "id": "sign"
+        },
+        {
+          "t": "fx",
+          "id": "receive"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "haitatsu",
+          "text": "ありがとう ございました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ありがとう ございました！"
+        },
+        {
+          "t": "fx",
+          "id": "close-door"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "honnin"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "封筒を 開けて みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "封筒を 開けよう",
+          "target": "envelope",
+          "arrow": true,
+          "hints": ["手に 持って いる 白い 封筒です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:envelope"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "card"
+        },
+        {
+          "t": "fx",
+          "id": "open-envelope"
+        },
+        {
+          "t": "focus",
+          "target": "card"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "キャッシュカードだ！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "不在票を 読んで、再配達も たのめました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "todo-done",
+          "id": "yubin"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "不在票を 見たら、すぐ たのみましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

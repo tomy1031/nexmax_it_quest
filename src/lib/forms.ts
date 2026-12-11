@@ -1,3 +1,4 @@
+import { MONSHIN_FORM, SHINSATSU_FORM } from "@/lib/byoin-form";
 import { KOZA_FORM } from "@/lib/ginko-form";
 import type { FormSpec } from "@/lib/paper-form";
 import { TENNYU_FORM } from "@/lib/yakusho-form";
@@ -6,6 +7,8 @@ import { TENNYU_FORM } from "@/lib/yakusho-form";
 export const FORMS: Record<string, FormSpec> = {
   tennyu: TENNYU_FORM,
   koza: KOZA_FORM,
+  monshin: MONSHIN_FORM,
+  shinsatsu: SHINSATSU_FORM,
 };
 
 export function formOf(mode: string | undefined): FormSpec {

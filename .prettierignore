@@ -7,3 +7,5 @@ test-results
 playwright-report
 e2e-screens
 *.glb
+content/library/quests/waterfall_quest.json
+content/library/frames.json

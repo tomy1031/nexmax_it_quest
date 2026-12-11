@@ -209,10 +209,15 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   pants: "#3a3d44",
 };
 
+/** 自分の 顔（3D の 自分・チャットの アイコン・修了証）。avatar = アバターの 顔、photo = 写真の 顔。 */
+export type FaceMode = "avatar" | "photo";
+
 export interface Profile {
   name: string;
   nickname: string;
   hasPhoto: boolean;
+  /** 自分の 顔（はじめは アバター。tomy さん 2026-12-10）。写真が 無いときは photo でも アバターに なる。 */
+  faceMode?: FaceMode;
   /** 学校（AUPP / CADT）。空は まだ えらんでいない。academy の profiles.university と同じ値。 */
   university?: "" | "AUPP" | "CADT";
   /** 何期生（1〜5）。0 は まだ えらんでいない。academy の profiles.cohort と同じ値。 */
@@ -340,10 +345,37 @@ interface GameState extends PersistedState {
   markCheered: (key: string) => void;
 }
 
+/**
+ * 前の 版の 保存を 今の 形に そろえる（版を 上げたら ここに 足す）。
+ * 版1 → 2: アバターに身長が増えた（無い人は決まった値）
+ */
+export function migrateGame(persisted: unknown, version: number): PersistedState {
+  const s = persisted as PersistedState;
+  // 版2 → 3: ちびキャラの目とほっぺが増えた
+  if (version < 3 && s?.avatar) s.avatar = { ...DEFAULT_AVATAR, ...s.avatar };
+  // 版3 → 4: ことばノートが 増えた
+  if (s && !s.words) s.words = {};
+  if (s && !s.foods) s.foods = [];
+  if (s && !s.foodNotes) s.foodNotes = [];
+  if (s && !s.whys) s.whys = [];
+  // 版4 → 5: 章の おわりの 報告が 増えた
+  if (s && !s.wrapReports) s.wrapReports = {};
+  // 版5 → 6: 自分の 顔を 選べる ように なった。前から 写真が ある 人も、はじめは アバターの 顔
+  if (version < 6 && s?.profile) s.profile = { ...s.profile, faceMode: "avatar" };
+  return s;
+}
+
 export const useGame = create<GameState>()(
   persist(
     (set, get) => ({
-      profile: { name: "", nickname: "", hasPhoto: false, university: "", cohort: 0 },
+      profile: {
+        name: "",
+        nickname: "",
+        hasPhoto: false,
+        faceMode: "avatar",
+        university: "",
+        cohort: 0,
+      },
       avatar: DEFAULT_AVATAR,
       stages: {},
       inventory: [],
@@ -498,22 +530,9 @@ export const useGame = create<GameState>()(
     }),
     {
       name: "nexmax-it-quest:game",
-      version: 5,
+      version: 6,
       storage: createJSONStorage(() => localStorage),
-      // 版1 → 2: アバターに身長が増えた（無い人は決まった値）
-      migrate: (persisted, version) => {
-        const s = persisted as PersistedState;
-        // 版2 → 3: ちびキャラの目とほっぺが増えた
-        if (version < 3 && s?.avatar) s.avatar = { ...DEFAULT_AVATAR, ...s.avatar };
-        // 版3 → 4: ことばノートが 増えた
-        if (s && !s.words) s.words = {};
-        if (s && !s.foods) s.foods = [];
-        if (s && !s.foodNotes) s.foodNotes = [];
-        if (s && !s.whys) s.whys = [];
-        // 版4 → 5: 章の おわりの 報告が 増えた
-        if (s && !s.wrapReports) s.wrapReports = {};
-        return s;
-      },
+      migrate: migrateGame,
       partialize: (s): PersistedState => ({
         profile: s.profile,
         avatar: s.avatar,
@@ -575,6 +594,11 @@ export const useSettings = create<SettingsState>()(
     },
   ),
 );
+
+/** いま 使う 自分の 顔。写真の 顔を 選んで いても、写真が 無ければ アバターの 顔。 */
+export function faceModeOf(profile: Pick<Profile, "faceMode" | "hasPhoto">): FaceMode {
+  return profile.faceMode === "photo" && profile.hasPhoto ? "photo" : "avatar";
+}
 
 /** カタカナ（と長音・中黒・空白）だけか。名前の欄のチェック。 */
 export function isKatakanaName(name: string): boolean {

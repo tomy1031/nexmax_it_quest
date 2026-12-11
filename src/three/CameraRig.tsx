@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { usePlay } from "@/stages/play-store";
 import { useLayout } from "@/three/layout";
-import { cameraAim, cameraSnap, player } from "@/three/player";
+import { cameraAim, cameraShake, cameraSnap, player } from "@/three/player";
 
 /** カメラの左右の向き（キーで歩くときの向きにも使う）。 */
 export const cameraYaw = { value: 0 };
@@ -72,12 +72,16 @@ export function CameraRig() {
   }, [gl]);
 
   const desired = useRef(new THREE.Vector3());
+  /** 前の フレームで 足した ゆれ（次の フレームの はじめに もどす）。 */
+  const shakeOff = useRef(new THREE.Vector3());
   const desiredLook = useRef(new THREE.Vector3());
 
-  useFrame((_, rawDt) => {
+  useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const layout = useLayout.getState();
     const cam = camera as THREE.PerspectiveCamera;
+    camera.position.sub(shakeOff.current);
+    shakeOff.current.set(0, 0, 0);
     liveCamera.current = camera;
     // 場面から「この向きを見せて」と頼まれたとき（例: 横断歩道を渡ったら、正面のメトロの入口）
     if (cameraAim.yaw !== null) {
@@ -153,6 +157,17 @@ export function CameraRig() {
       const k = 1 - Math.exp(-dt * (shot ? 4.5 : 4.5));
       camera.position.lerp(desired.current, k);
       look.current.lerp(desiredLook.current, k);
+    }
+    // 地震の ゆれ（小さく。いくつかの 速さの sin を 足して、決まった 形に 見えない ように）
+    if (cameraShake.amp > 0) {
+      const tt = clock.elapsedTime;
+      const a = cameraShake.amp;
+      shakeOff.current.set(
+        (Math.sin(tt * 21) + Math.sin(tt * 13.7 + 1) * 0.6) * a * 0.6,
+        Math.sin(tt * 27 + 2) * a * 0.25,
+        (Math.sin(tt * 17 + 0.5) + Math.sin(tt * 11.3 + 2) * 0.5) * a * 0.5,
+      );
+      camera.position.add(shakeOff.current);
     }
     cam.fov += (fov - cam.fov) * Math.min(1, dt * 4);
     cam.updateProjectionMatrix();
