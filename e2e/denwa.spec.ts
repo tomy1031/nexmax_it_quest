@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -160,9 +160,9 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
             if (await micReady(mic)) {
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(300);
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(900);
             }
           }

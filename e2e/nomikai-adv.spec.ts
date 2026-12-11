@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -287,9 +287,9 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
         if (await page.getByTestId("talk-next").isVisible()) break;
         const mic = page.getByTestId("talk-mic");
         if (await micReady(mic)) {
-          await mic.click();
+          await tapMic(mic);
           await page.waitForTimeout(300);
-          await mic.click();
+          await tapMic(mic);
           await page.waitForTimeout(900);
           if (mode === "nomikai-adv-close" && (await page.getByTestId("talk-retry").isVisible()))
             closeRetry = true;

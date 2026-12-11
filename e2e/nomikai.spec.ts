@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -168,9 +168,9 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
         if (await page.getByTestId("talk-next").isVisible()) break;
         const mic = page.getByTestId("talk-mic");
         if (await micReady(mic)) {
-          await mic.click();
+          await tapMic(mic);
           await page.waitForTimeout(300);
-          await mic.click();
+          await tapMic(mic);
           await page.waitForTimeout(900);
           if (mode === "nomikai-drink" && (await page.getByTestId("talk-retry").isVisible()))
             drinkRetry = true;
