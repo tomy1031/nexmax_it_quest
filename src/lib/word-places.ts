@@ -16,6 +16,7 @@ import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import kintai from "@content/stages/kintai.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -113,6 +114,7 @@ type SectionLike = { scene?: string; words?: string[] };
 const STAGES = [
   stage1,
   stage2,
+  kintai,
   nippo,
   denwa,
   mail,

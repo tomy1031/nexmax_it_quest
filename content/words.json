@@ -5925,6 +5925,121 @@
         "where": "給料明細"
       },
       "example": "総支給額から 税金が 引かれます。"
+    },
+    {
+      "id": "kintai",
+      "word": "勤怠",
+      "icon": "🗓️",
+      "easy": "会社に 来た 時間と 帰った 時間の 記録です。",
+      "en": "attendance record (work hours and days off)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "帰る 前に、勤怠を 入力して ください。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "毎日、勤怠の 画面に 時間を 入れます。"
+    },
+    {
+      "id": "shukkin",
+      "word": "出勤",
+      "icon": "☀️",
+      "easy": "仕事を しに 会社へ 来る ことです。",
+      "en": "arriving at work / clock in",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "出勤と 休けい、入りました！",
+        "where": "勤怠と 退勤"
+      },
+      "example": "明日は 8時50分に 出勤します。"
+    },
+    {
+      "id": "taikin",
+      "word": "退勤",
+      "icon": "🌙",
+      "easy": "仕事が 終わって 会社を 出る ことです。",
+      "en": "leaving work / clock out",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "退勤は、帰る ときに 押します。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "帰る 前に、退勤の ボタンを 押します。"
+    },
+    {
+      "id": "dakoku",
+      "word": "打刻",
+      "forms": ["打刻もれ"],
+      "icon": "⏱️",
+      "easy": "来た 時間や 帰る 時間を 記録する ことです。",
+      "en": "clocking in / out (recording the time)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "赤い 所は「打刻もれ」です。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "会社に 着いたら、すぐ 打刻します。"
+    },
+    {
+      "id": "kyukei",
+      "word": "休けい",
+      "icon": "☕",
+      "easy": "仕事の 間に 休む 時間です。",
+      "en": "break / rest time",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "出勤と 休けい、入りました！",
+        "where": "勤怠と 退勤"
+      },
+      "example": "12時から 1時間 休けいします。"
+    },
+    {
+      "id": "shorui",
+      "word": "書類",
+      "icon": "📄",
+      "easy": "仕事で 使う 紙です。",
+      "en": "documents / papers",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "机の 上の 書類、どう しますか。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "大事な 書類は 引き出しに しまいます。"
+    },
+    {
+      "id": "rokku",
+      "word": "ロック",
+      "forms": ["ロックしよう", "ロックします", "ロックされました"],
+      "icon": "🔒",
+      "easy": "かぎを かけて、ほかの 人が 使えない ように する ことです。",
+      "en": "lock (a screen or a door)",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "画面が ロックされました。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "席を 立つ ときは、画面を ロックします。"
+    },
+    {
+      "id": "kaban",
+      "word": "かばん",
+      "icon": "👜",
+      "easy": "物を 入れて 持って 行く 入れ物です。",
+      "en": "bag",
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 2,
+      "used": {
+        "text": "かばんを 持とう",
+        "where": "勤怠と 退勤"
+      },
+      "example": "かばんに 本を 入れます。"
     }
   ]
 }

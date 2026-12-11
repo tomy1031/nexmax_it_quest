@@ -486,6 +486,15 @@
       "en": "Resident tax is based on your income in Japan in the previous year (January to December) and on where you lived on January 1. For people paid by a company, it is usually taken from pay from June to the next May. So in your first year in Japan, it is often 0 yen.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "kintai-gate",
+      "title": "なぜ ゲートの 時間を 見ますか？",
+      "text": "会社に 来た 時間が、正しく 分かるからです。",
+      "more": "勤怠の 時間は、記録と 合う ように 書きます。",
+      "en": "Many office buildings record when your ID card passes the gate. When you enter or correct your working time by hand, you write a time that matches such records. Japan's labor guidelines also ask companies to check working time against objective records like entry and exit logs or PC usage logs.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

@@ -21,6 +21,7 @@ import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import kintai from "@content/stages/kintai.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -69,6 +70,7 @@ type StageTab =
   | "bosai"
   | "yubin"
   | "kyuryo"
+  | "kintai"
   | "ame"
   | "shogai"
   | "nippo"
@@ -103,6 +105,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   bosai: "kurashi",
   yubin: "kurashi",
   kyuryo: "kurashi",
+  kintai: "work",
 };
 
 /**
@@ -280,6 +283,14 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressKyuryo?.cleared || progressKyuryo?.section);
   const kyuryoNew = kyuryoOpen && !progressKyuryo;
+  // 勤怠と 退勤（1日目の 夕方。docs/design/12_1日目の流れ.md §5-4）。ステージ2を クリアすると 開く
+  // （1日目の 新しい 並び（§2）が 入ったら、1つ前の ステージ（先輩の 依頼）の クリアに かえる）
+  const progressKintai = useGame((s) => s.stages.kintai);
+  const kintaiOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressKintai?.cleared || progressKintai?.section);
+  const kintaiNew = kintaiOpen && !progressKintai;
   // 雨の 朝（電車が おくれる）。ステージ1を クリアすると 開く
   const progressAme = useGame((s) => s.stages.ame);
   const ameOpen = cleared || unlockParam || Boolean(progressAme?.cleared || progressAme?.section);
@@ -404,6 +415,17 @@ export function StageSelect() {
           cleared: Boolean(progress2?.cleared),
           locked: !stage2Open,
           isNew: stage2New,
+        },
+        {
+          id: "kintai",
+          kind: "flat",
+          label: t("select.tabKintai"),
+          icon: "⏰",
+          roof: "#d9772b",
+          wall: "#fff1e2",
+          cleared: Boolean(progressKintai?.cleared),
+          locked: !kintaiOpen,
+          isNew: kintaiNew,
         },
         {
           id: "nippo",
@@ -1299,6 +1321,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 勤怠と 退勤（1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） */}
+              {tab === "kintai" && (
+                <StageTicketCard
+                  stageNo="kintai"
+                  badgeKey="select.kintai"
+                  stageId="kintai"
+                  stage={kintai}
+                  stops={KINTAI_STOPS}
+                  lockedKey="kintai.locked"
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#ffe6cc_0%,#fff6ea_55%,#e3ecfb_100%)]"
+                  badgeBg="bg-[#1d3557]"
+                  unlocked={kintaiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/kintai?from=${section}` : "/stage/kintai")
+                  }
+                />
+              )}
+
               {/* 夕方の 日報（お先に 失礼します。docs/design/09_チケットと朝礼.md §9） */}
               {tab === "nippo" && (
                 <StageTicketCard
@@ -1791,6 +1833,12 @@ const SHOGAI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "chat", key: "shogai.stop1" },
   { img: "magnifier", key: "shogai.stop2" },
   { img: "mail", key: "shogai.stop3" },
+];
+
+const KINTAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "laptop", key: "kintai.stop1" },
+  { img: "chair", key: "kintai.stop2" },
+  { img: "idcard", key: "kintai.stop3" },
 ];
 
 const NIPPO_STOPS: readonly { img: string; key: UiKey }[] = [

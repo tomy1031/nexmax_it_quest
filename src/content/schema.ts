@@ -162,6 +162,8 @@ export const panelId = z.enum([
   "sign",
   /** 給料明細（mode: read = 読む 確認・keisan = 手取りを 計算・machigai = 山田さんの まちがい・kakei = 予算。docs/design/08_ランチと飲み会.md §5-8）。 */
   "meisai",
+  /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4）。 */
+  "kintai",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -1064,6 +1066,59 @@ export const kyuryoFile = z.object({
   }),
 });
 export type KyuryoFile = z.infer<typeof kyuryoFile>;
+
+// ── 勤怠と 退勤（content/kintai.json。1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） ──
+
+/** 時刻（「08:54」）。空は 打刻もれ。 */
+const kintaiTime = z.string().regex(/^(\d{2}:\d{2})?$/);
+/** 長さ（「1:00」）。 */
+const kintaiDur = z.string().regex(/^\d:\d{2}$/);
+export const kintaiFile = z.object({
+  $comment: z.string().optional(),
+  /** 勤怠の 画面の 名前（作り物。実在の 製品の 名前は 使わない。英字）。 */
+  system: z.string().regex(/^[\x20-\x7e]+$/),
+  teiji: z.object({ start: hhmm, end: hhmm, rest: kintaiDur }),
+  /** 今日（入社式の 日）。gate = 出勤（ビルの ゲート）・rest = 休けいの 長さ・out = 退勤の 機械を 押す 時刻。 */
+  today: z.object({
+    gate: hhmm,
+    rest: kintaiDur,
+    out: hhmm,
+    /** 1日の 線の 図に 置く 出来事（時刻の 順）。kind: gate = 出勤の 手がかり・rest = 休けいの 手がかり。 */
+    events: z
+      .array(
+        z.object({
+          at: hhmm,
+          to: hhmm.optional(),
+          icon: z.string().min(1),
+          label: learnerText,
+          kind: z.enum(["gate", "rest"]).optional(),
+        }),
+      )
+      .min(3),
+  }),
+  /** 見本の 表（山田さんは 架空の 人）。out が 空 = 打刻もれ。 */
+  yamada: z.object({
+    rows: z.array(z.object({ day: learnerText, in: kintaiTime, out: kintaiTime })).min(3),
+  }),
+  /** 見本の 表を 読む 確認（選択式。読む 確認なので 選ぶ 形で よい）。 */
+  yomu: z.object({
+    questions: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          ask: learnerText,
+          options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
+          ok: learnerText,
+          ng: learnerText,
+        }),
+      )
+      .min(1),
+    ladder: hintLadder,
+  }),
+  /** 今日の 出勤と 休けいを 自分で 入れる（選択式に しない）。 */
+  nyuryoku: z.object({ ladder: hintLadder }),
+});
+export type KintaiData = z.infer<typeof kintaiFile>;
 
 // ── チャットで 先輩に 質問する（content/shitsumon.json。docs/design/09_チケットと朝礼.md §12） ──
 
