@@ -63,5 +63,20 @@
     "out": "public/img/tips/basho-basutei.webp",
     "width": 640,
     "height": 480
+  },
+  "why-basho-sento": {
+    "out": "public/img/tips/basho-sento.webp",
+    "width": 640,
+    "height": 480
+  },
+  "why-basho-shotengai": {
+    "out": "public/img/tips/basho-shotengai.webp",
+    "width": 640,
+    "height": 480
+  },
+  "why-basho-koen": {
+    "out": "public/img/tips/basho-koen.webp",
+    "width": 640,
+    "height": 480
   }
 }

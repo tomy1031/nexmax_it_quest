@@ -7,7 +7,10 @@
       "pick": ["FCU", "SG_", "SU_", "RF_"],
       "tex": 512,
       "maxKB": 1500,
-      "note": "看板建築の商店 1けん（緑の正面）"
+      "note": "看板建築の商店 1けん（緑の正面）",
+      "tint": {
+        "_tin": "#e8c7a6"
+      }
     },
     {
       "file": "town/kanban2",
@@ -15,7 +18,10 @@
       "pick": ["FMO", "FTL", "RPT_"],
       "tex": 512,
       "maxKB": 1500,
-      "note": "看板建築の商店 2けん（白と黄色の正面）"
+      "note": "看板建築の商店 2けん（白と黄色の正面）",
+      "tint": {
+        "_tin": "#b9d6c4"
+      }
     },
     {
       "file": "town/zakkyo2",
@@ -568,6 +574,148 @@
       "tex": 512,
       "maxKB": 500,
       "note": "縦型の洗濯機"
+    },
+    {
+      "file": "town/sento",
+      "slug": "town-sento-bathhouse-kit",
+      "pick": ["KH_", "MH_", "MR_", "CH_", "BH_", "BS_", "FW_", "SN_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "銭湯（唐破風の入口・本体・煙突・ボイラー室。横の棟は 幅を とるので 入れない）"
+    },
+    {
+      "file": "town/arcade",
+      "slug": "tokyo-shotengai-arcade-kit",
+      "pick": ["AGT_", "AEN_", "ASP_"],
+      "rotY": 90,
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "商店街のアーケードの入口（門と屋根2つ分）"
+    },
+    {
+      "file": "town/park-play",
+      "slug": "town-neighborhood-park-play-kit",
+      "pick": ["SWG_", "SLD_", "SND_"],
+      "move": {
+        "SND_": [-10.7, 0, -3.2]
+      },
+      "tex": 512,
+      "maxKB": 800,
+      "note": "公園の遊具（ぶらんこ・すべり台・砂場）"
+    },
+    {
+      "file": "town/park-bench",
+      "slug": "town-park-furniture-kit",
+      "pick": ["BND_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "公園のベンチ"
+    },
+    {
+      "file": "town/park-clock",
+      "slug": "town-park-furniture-kit",
+      "pick": ["CLK_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "公園の時計の柱"
+    },
+    {
+      "file": "town/depart",
+      "slug": "tokyo-department-store-building-kit",
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "駅前の大きな商業ビル（天王寺の駅前。遠景）。字の入ったポスターは無地にする",
+      "fill": {
+        "art-frontleft": "#f3d9c4",
+        "art-frontright": "#cfe3d6",
+        "art-left": "#e9dcef",
+        "art-roof": "#e8e2d6"
+      }
+    },
+    {
+      "file": "neon/glass-tower",
+      "slug": "tokyo-highrise-glass-office-tower-kit",
+      "tex": 1024,
+      "maxKB": 2500,
+      "note": "ネオンモール本社のガラスの高いビル（170m）"
+    },
+    {
+      "file": "neon/grid-tower",
+      "slug": "tokyo-highrise-grid-facade-tower-kit",
+      "tex": 512,
+      "maxKB": 2500,
+      "note": "となりの格子の高いビル（160m）"
+    },
+    {
+      "file": "neon/podium-tower",
+      "slug": "tokyo-highrise-mixeduse-podium-tower-kit",
+      "tex": 512,
+      "maxKB": 2500,
+      "note": "遠くの複合ビル（低層が商業・148m）"
+    },
+    {
+      "file": "neon/office-facade",
+      "slug": "tokyo-office-facade-kit",
+      "pick": ["RPT_"],
+      "tex": 1024,
+      "maxKB": 1500,
+      "note": "となりのオフィスビル（近くで映す用。town/office-far の 1024px 版）"
+    },
+    {
+      "file": "neon/gate-flap",
+      "slug": "office-security-gate-kit",
+      "pick": ["FC_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "ロビーのフラップ式ゲート（1台）"
+    },
+    {
+      "file": "neon/gate-swing",
+      "slug": "office-security-gate-kit",
+      "pick": ["SW_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "ロビーのスイング式ゲート（広い通路）"
+    },
+    {
+      "file": "neon/elevator",
+      "slug": "vehicle-passenger-elevator-kit",
+      "pick": ["ELL_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "エレベーターの乗り場（扉とわく）"
+    },
+    {
+      "file": "neon/meeting-table",
+      "slug": "office-meeting-table-kit",
+      "pick": ["BOAT_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "面接の部屋の舟形の会議テーブル"
+    },
+    {
+      "file": "neon/meeting-chair",
+      "slug": "office-meeting-chair-kit",
+      "pick": ["MTG_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "会議いす"
+    },
+    {
+      "file": "neon/sofa3",
+      "slug": "office-reception-sofa-kit",
+      "pick": ["S3_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "応接ソファ（3人がけ）"
+    },
+    {
+      "file": "neon/sofa1",
+      "slug": "office-reception-sofa-kit",
+      "pick": ["S1_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "応接ソファ（1人がけ）"
     }
   ]
 }
