@@ -1,0 +1,1026 @@
+{
+  "id": "security",
+  "title": "情報セキュリティの 研修：会社の データを 守ろう",
+  "subtitle": "1日目の 午後。お客さまの 大事な データを 守る 約束を、オフィスで やって 覚えます。",
+  "day": "04-01",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "席を 立つ とき"
+    },
+    {
+      "no": 2,
+      "title": "怪しい メール"
+    },
+    {
+      "no": 3,
+      "title": "パスワード"
+    },
+    {
+      "no": 4,
+      "title": "すぐ 報告"
+    }
+  ],
+  "words": [
+    {
+      "word": "研修",
+      "en": "training (for new employees)"
+    },
+    {
+      "word": "情報",
+      "en": "information / data"
+    },
+    {
+      "word": "怪しい",
+      "en": "suspicious"
+    },
+    {
+      "word": "添付",
+      "en": "attachment (a file sent with an email)"
+    },
+    {
+      "word": "報告",
+      "en": "report"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-seki",
+      "chapter": 1,
+      "title": "席を 立つ とき",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["kenshu", "jouhou", "seki"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "reset"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "午後 3時。バグ探し、おつかれさまでした！"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんと 話そう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"],
+          "ladder": {
+            "words": ["kenshu"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 島の、ヘンディさんを クリックしましょう。"
+            },
+            "near": "頭の 上に 印が ある 人が、ヘンディさんです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おつかれさまです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は セキュリティの 研修です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お客さまの 大事な データを 守る 仕事です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "読むだけでは ありません。やって 覚えます。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、よろしく お願いします。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "sec-poster"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "右の かべの ポスターが、今日の 約束です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "1つ目は「席を 立つ ときは ロック」。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "研修の 前に、トイレに 行って きます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はい。席を 立つ 前に、何を しますか？"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ポスターの 1つ目ですね。自分の 席へ！"
+        },
+        {
+          "t": "objective",
+          "text": "自分の パソコンを ロックしよう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-desk",
+              "text": "右の 島の、パソコンが 光って いる 席を クリックしましょう。"
+            },
+            "near": "水色に 光って いる 机が、あなたの 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "sec-pc"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "机の 上の 札を 見て ください。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "Windows は、ウィンドウズキーと L です。"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "lock"
+        },
+        {
+          "t": "fx",
+          "id": "lock"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "ロックしました！ もう だれも 見られません。"
+        },
+        {
+          "t": "focus",
+          "target": "sec-paper"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あれ？ 机に 紙が あります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "お客さまの 名前と 電話番号です。"
+        },
+        {
+          "t": "choice",
+          "prompt": "席を 立つ とき、この 紙は どう しますか。",
+          "options": [
+            {
+              "text": "あとで 使うので、机の 上に 置いて おく。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。通る 人が みんな 読めます。しまう 所を 考えましょう。"
+                }
+              ]
+            },
+            {
+              "text": "引き出しに しまって、かぎを かける。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。机の 上には、何も 置きません。"
+                }
+              ]
+            },
+            {
+              "text": "ごみ箱に 捨てる。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。まだ 使う 紙です。それに、ごみ箱は だれでも 見られます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "紙を 引き出しに しまおう",
+          "target": "sec-paper",
+          "arrow": true,
+          "hints": ["自分の 机の 上の、白い 紙を クリックしましょう。"],
+          "ladder": {
+            "words": ["okyakusama"],
+            "look": {
+              "target": "sec-paper",
+              "text": "自分の 机の 上の、白い 紙を クリックしましょう。"
+            },
+            "near": "パソコンの 左に、紙が 1まい あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:sec-paper"
+        },
+        {
+          "t": "fx",
+          "id": "paper-hold"
+        },
+        {
+          "t": "objective",
+          "text": "引き出しに 入れて、かぎを かけよう",
+          "target": "sec-drawer",
+          "arrow": true,
+          "hints": ["机の 右の はしの、引き出しを クリックしましょう。"],
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "sec-drawer",
+              "text": "机の 右の はしの、引き出しを クリックしましょう。"
+            },
+            "near": "机の 右の はしの、小さい 箱です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:sec-drawer"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "paper-away"
+        },
+        {
+          "t": "focus",
+          "target": "sec-drawer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "かぎを かけました！ 机は 空っぽです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "yamada-desk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "前の 席は、山田さんの 席です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "山田さんは、画面を ロックして いません。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "お客さまの リストが、だれでも 見えます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ロックも 紙も、よく できました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "もどったら、メールを 見て ください。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-mail",
+      "chapter": 2,
+      "title": "怪しい メール",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["ayashii", "sashidashinin", "tenpu", "hokoku", "shikyu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "back"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "トイレから もどりました。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で メールを 見よう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["ayashii"],
+            "look": {
+              "target": "my-desk",
+              "text": "右の 島の、パソコンが 光って いる 席を クリックしましょう。"
+            },
+            "near": "水色に 光って いる 机が、あなたの 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "unlock"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "メールが 5つ 来て います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "この 中に、怪しい メールが あります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "怪しい 所を、自分で 押して 見つけます。"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "inbox"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "怪しい メールを 2つ 見つけました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「至急」は、人を あわてさせる 言葉です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "開かない。押さない。そして、すぐ 報告です。"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "report"
+        },
+        {
+          "t": "choice",
+          "prompt": "怪しい メールを 見つけたら、だれに 言いますか。",
+          "options": [
+            {
+              "text": "だれにも 言わないで、消す。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。ほかの 人にも 来て いるかも。先輩に 報告しましょう。"
+                }
+              ]
+            },
+            {
+              "text": "先輩と、システムの 担当の 人。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。早く 言えば、みんなを 守れます。"
+                }
+              ]
+            },
+            {
+              "text": "メールの 差出人に 返信して 聞く。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。返信すると、相手に 自分の アドレスが 本物だと 分かります。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "ayashii-mail"
+        }
+      ]
+    },
+    {
+      "id": "s03-password",
+      "chapter": 3,
+      "title": "パスワード",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["password", "ninsho"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "back"
+        },
+        {
+          "t": "fx",
+          "id": "unlock"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は パスワードです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "山田さんの モニターに、何か 貼って あります。"
+        },
+        {
+          "t": "objective",
+          "text": "山田さんの 付せんを 見よう",
+          "target": "sec-sticky",
+          "arrow": true,
+          "hints": ["前の 列の、山田さんの モニターの 黄色い 付せんを クリックしましょう。"],
+          "ladder": {
+            "words": ["password"],
+            "look": {
+              "target": "sec-sticky",
+              "text": "前の 列の、山田さんの モニターの 黄色い 付せんを クリックしましょう。"
+            },
+            "near": "あなたの 席の 向かいの モニターです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:sec-sticky"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "sec-sticky"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "山田さんの パスワードです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あぶない 所が 3つ あります。"
+        },
+        {
+          "t": "choice",
+          "prompt": "「yamada0415」の いちばん 弱い ところは？",
+          "options": [
+            {
+              "text": "英語の 字が 入って いる。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。英語の 字は いいです。何の 字か 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "名前と 誕生日で、すぐ 分かる。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。名前や 誕生日は、ほかの 人も 知って います。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "2つ目。メールも ポータルも 同じです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "1つ もれると、全部 開けられます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "3つ目。付せんは、だれでも 読めます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で パスワードを 作ろう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["password"],
+            "look": {
+              "target": "my-desk",
+              "text": "右の 島の、パソコンが 光って いる 席を クリックしましょう。"
+            },
+            "near": "水色に 光って いる 机が、あなたの 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "NM ポータルの パスワードを 作ります。"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "password"
+        },
+        {
+          "t": "focus",
+          "target": "sec-phone"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "スマホに 6けたの コードが 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "これが 2段階認証です。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "code"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "ログイン できました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "パスワードが もれても、スマホが ないと 入れません。"
+        },
+        {
+          "t": "tip",
+          "id": "password-tsuyoi"
+        }
+      ]
+    },
+    {
+      "id": "s04-hokoku",
+      "chapter": 4,
+      "title": "すぐ 報告",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["mochidasu", "hokoku", "okyakusama"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "back"
+        },
+        {
+          "t": "fx",
+          "id": "unlock"
+        },
+        {
+          "t": "fx",
+          "id": "usb"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "最後は「すぐ 報告」です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あれ？ 通路に 何か 落ちて います。"
+        },
+        {
+          "t": "objective",
+          "text": "落ちて いる 物を 見よう",
+          "target": "sec-usb",
+          "arrow": true,
+          "hints": ["2つの 島の 間の 通路の、青い 小さい 物を クリックしましょう。"],
+          "ladder": {
+            "words": ["hokoku"],
+            "look": {
+              "target": "sec-usb",
+              "text": "2つの 島の 間の 通路の、青い 小さい 物を クリックしましょう。"
+            },
+            "near": "青くて 小さい 物が、床に 落ちて います。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:sec-usb"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "sec-usb"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "USB メモリです。だれの でしょう。"
+        },
+        {
+          "t": "choice",
+          "prompt": "落ちて いた USB メモリ。どう しますか。",
+          "options": [
+            {
+              "text": "自分の パソコンに さして、中を 見る。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。ウイルスが 入って いるかも しれません。パソコンに さしません。"
+                }
+              ]
+            },
+            {
+              "text": "ごみ箱に 捨てる。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。だれかの 大事な データかも しれません。捨てません。"
+                }
+              ]
+            },
+            {
+              "text": "さして 見ないで、総務に 届ける。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。中は 見ないで、会社の 担当に わたします。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "usb-taken"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "通路に 落ちて いました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう。総務に 届けますね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あ、仕事が 少し 残って います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "家で 続きを したいですね。"
+        },
+        {
+          "t": "choice",
+          "prompt": "お客さまの データを、自分の メールに 送っても いいですか。",
+          "options": [
+            {
+              "text": "はい。自分の メールなら いいです。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。会社の 外に 出た データは、会社が 守れません。"
+                }
+              ]
+            },
+            {
+              "text": "USB メモリに 入れて、持って 帰る。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。USB メモリは 小さくて、なくしやすいです。"
+                }
+              ]
+            },
+            {
+              "text": "送らない。明日、会社で する。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。お客さまの データは、会社の 外に 持ち出しません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "会社の 外で 仕事を する ときも あります。"
+        },
+        {
+          "t": "focus",
+          "target": "sec-poster"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ポスターの むらさきの「なぜ？」も 押せます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "山田さんの 話を します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "先月、山田さんは 怪しい リンクを 押しました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "でも、5分で 報告しました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "すぐ パソコンを ネットから はずしました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "だから、被害は 小さかったです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "yamada"
+        },
+        {
+          "t": "choice",
+          "prompt": "山田さんの いちばん よかった ことは？",
+          "options": [
+            {
+              "text": "自分で パソコンを 直した こと。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。自分で 直そうと しないで、まず 報告です。"
+                }
+              ]
+            },
+            {
+              "text": "まちがえても、かくさず すぐ 報告した こと。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。早い 報告が、いちばん 大事です。"
+                }
+              ]
+            },
+            {
+              "text": "次の 日に、まとめて 報告した こと。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。次の 日まで 待つと、被害が 広がります。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "まちがいは、だれでも あります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "かくさないで、すぐ 言って くださいね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日の 約束を 1文で 書きましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "promise"
+        },
+        {
+          "t": "memo-add",
+          "id": "security-yakusoku",
+          "title": "情報セキュリティの 約束",
+          "text": "席を 立つ ときは ロック（Windows：ウィンドウズキー ＋ L ／ Mac：control ＋ command ＋ Q）→ 紙は 引き出しに しまって かぎ → 怪しい メールは 開かない・リンクを 押さない・すぐ 報告 → パスワードは 10文字 以上・使い回さない・付せんに 書かない → 2段階認証 → 落ちて いた USB は さして 見ない → お客さまの データは 持ち出さない → まちがえたら かくさず すぐ 報告"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「セキュリティの 研修」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

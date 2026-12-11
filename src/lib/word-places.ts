@@ -24,6 +24,7 @@ import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
+import security from "@content/stages/security.json";
 import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import type { SceneId, WordEntry } from "@/content/schema";
@@ -116,6 +117,7 @@ const STAGES = [
   nippo,
   denwa,
   mail,
+  security,
   shitsumon,
   denwaAdv,
   shitsumonAdv,

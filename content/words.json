@@ -5925,6 +5925,107 @@
         "where": "給料明細"
       },
       "example": "総支給額から 税金が 引かれます。"
+    },
+    {
+      "id": "kenshu",
+      "word": "研修",
+      "icon": "🧑‍🏫",
+      "easy": "仕事を 始める 前などに、会社で 習う ことです。",
+      "en": "training (for new employees)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "今日は セキュリティの 研修です。",
+        "where": "セキュリティの 研修"
+      },
+      "example": "入社した 週に、研修が あります。"
+    },
+    {
+      "id": "jouhou",
+      "word": "情報",
+      "icon": "🗂️",
+      "easy": "知らせや データの ことです。",
+      "en": "information / data",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "情報セキュリティの 約束",
+        "where": "セキュリティの 研修"
+      },
+      "example": "お客さまの 情報を 大事に します。"
+    },
+    {
+      "id": "ayashii",
+      "word": "怪しい",
+      "forms": ["怪しく"],
+      "icon": "🕵️",
+      "easy": "本当か どうか 分からなくて、気に なる ようすです。",
+      "en": "suspicious",
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "この 中に、怪しい メールが あります。",
+        "where": "セキュリティの 研修"
+      },
+      "example": "怪しい メールは 開きません。"
+    },
+    {
+      "id": "tenpu",
+      "word": "添付",
+      "icon": "📎",
+      "easy": "メールに 付けて 送る ファイルです。",
+      "en": "attachment (a file sent with an email)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "請求書を 添付で お送りします。",
+        "where": "セキュリティの 研修"
+      },
+      "example": "資料を メールに 添付します。"
+    },
+    {
+      "id": "ninsho",
+      "word": "認証",
+      "forms": ["2段階認証"],
+      "icon": "🔐",
+      "easy": "本当に その 人か、確かめる ことです。",
+      "en": "authentication (checking that it is really you)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "これが 2段階認証です。",
+        "where": "セキュリティの 研修"
+      },
+      "example": "スマホの コードで 認証します。"
+    },
+    {
+      "id": "mochidasu",
+      "word": "持ち出す",
+      "forms": ["持ち出さない", "持ち出しません", "持ち出し"],
+      "icon": "🧳",
+      "easy": "中に ある 物を、外へ 持って 行く ことです。",
+      "en": "to take (something) out (of the office)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "お客さまの データは、会社の 外に 持ち出しません。",
+        "where": "セキュリティの 研修"
+      },
+      "example": "会社の 資料を 家に 持ち出しません。"
+    },
+    {
+      "id": "shikyu",
+      "word": "至急",
+      "icon": "⏰",
+      "easy": "とても 急ぐ ことです。",
+      "en": "urgent / as soon as possible",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "【至急】 アカウントが 止まります",
+        "where": "セキュリティの 研修"
+      },
+      "example": "至急、電話を ください。"
     }
   ]
 }

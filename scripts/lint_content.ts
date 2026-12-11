@@ -54,6 +54,7 @@ import {
   nitteiFile,
   kyuryoFile,
   SLIP_TOTALS,
+  securityFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -451,6 +452,59 @@ const KYURYO_SKIP = new Set(["$comment", "id", "row", "rows", "slip", "show", "i
   }
   collect(readJson(path), path, undefined, KYURYO_SKIP);
 }
+// ── 情報セキュリティの 研修（content/security.json。docs/design/09_チケットと朝礼.md §14） ──
+// アドレス・リンク・添付の 名前は 英字（学生は 見るが ふりがなは 要らない）。anyOf・context・check・bad（決まりと AI の 英語）は 学生が 読まない。
+const SECURITY_SKIP = new Set([
+  "$comment",
+  "id",
+  "owner",
+  "address",
+  "href",
+  "name",
+  "size",
+  "part",
+  "kind",
+  "anyOf",
+  "context",
+  "check",
+  "bad",
+  "user",
+  "time",
+  "who",
+]);
+const SECURITY_MODES = ["lock", "inbox", "report", "password", "code", "yamada", "promise"];
+{
+  const path = "content/security.json";
+  const data = check(path, securityFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = new Set<string>();
+    for (const m of data.inbox.mails) {
+      if (ids.has(m.id)) errors.push(`${path}: メール「${m.id}」が 重なって いる`);
+      ids.add(m.id);
+      const parts = new Set(["from", "subject", ...m.body.map((_, i) => `body-${i}`)]);
+      if (m.link) parts.add("link");
+      if (m.attach) parts.add("attach");
+      for (const sp of m.spots)
+        if (!parts.has(sp.part))
+          errors.push(`${path}: メール「${m.id}」の 怪しい 所「${sp.part}」が メールに 無い`);
+    }
+    if (!data.inbox.mails.some((m) => m.fake) || !data.inbox.mails.some((m) => !m.fake))
+      errors.push(`${path}: 本物と 怪しい メールの 両方が 要る`);
+    // 報告の 差出人は、怪しい メールの アドレスの どれか
+    const fakeAddr = data.inbox.mails.filter((m) => m.fake).map((m) => m.address);
+    for (const f of data.report.fields)
+      for (const n of f.need)
+        for (const w of n.anyOf)
+          if (w.includes("@") && !fakeAddr.includes(w))
+            errors.push(`${path}: 報告の「${w}」が 怪しい メールの アドレスに 無い`);
+  }
+  const raw = readJson(path) as { inbox?: { mails?: { link?: { text?: string } }[] } };
+  // リンクの 見える 字（text）も 英字だけなので 見ない
+  for (const m of raw.inbox?.mails ?? []) if (m.link) delete m.link.text;
+  collect(raw, path, undefined, SECURITY_SKIP);
+}
+
 // メールの 予定の 表（calendar）が ある こと
 for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> | undefined)
   ?.mails ?? [])
@@ -745,6 +799,10 @@ for (const [path, data] of parsed) {
             `${w}: 質問の 画面「${b.mode}」が content/shitsumon.json に 無い（id:run・fix・ask・setup・thanks）`,
           );
       }
+      if (b.t === "panel" && b.id === "security" && !SECURITY_MODES.includes(b.mode ?? ""))
+        errors.push(
+          `${w}: セキュリティの 画面「${b.mode}」が 無い（${SECURITY_MODES.join("・")}）`,
+        );
       if (b.t === "panel" && b.id === "nittei") {
         const [task, step] = (b.mode ?? "").split(":");
         if (!nitteiIds.has(task ?? "") || !NITTEI_STEPS.includes(step ?? ""))

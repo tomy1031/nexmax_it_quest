@@ -24,6 +24,7 @@ import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
 import mailJson from "@content/stages/mail.json";
+import securityJson from "@content/stages/security.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import type { StageFile } from "@/content/schema";
@@ -42,13 +43,14 @@ export interface StageInfo {
 /** 仕事（ステージ1〜3）の あとに、生活の ステージ（ランチ・飲み会・コンビニ・スーパー・帰りの 電車・雨の 朝）を 並べる。
  * 進み具合を 送る 所（src/lib/progress.ts）と 止める 所（src/stages/lock-gate.ts）は、ステージの id を 問わない。 */
 const WORK = [stage1Json, stage2Json, stage3Json];
-/** 番号の ない 仕事の ステージ（夕方の 日報・レビューの コメント・会社の 電話と 上級・日程の メール・チャットで 質問と 上級・本番で エラー）。 */
+/** 番号の ない 仕事の ステージ（夕方の 日報・レビューの コメント・会社の 電話と 上級・日程の メール・セキュリティの 研修・チャットで 質問と 上級・本番で エラー）。 */
 const MORE_WORK = [
   nippoJson,
   reviewJson,
   denwaJson,
   denwaAdvJson,
   mailJson,
+  securityJson,
   shitsumonJson,
   shitsumonAdvJson,
   shogaiJson,

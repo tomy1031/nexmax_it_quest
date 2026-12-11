@@ -866,6 +866,15 @@
       "pose": "guide"
     },
     {
+      "id": "ayashii-mail",
+      "title": "怪しい メールの 見分け方",
+      "text": "差出人の アドレス・あわてさせる 言葉・リンクの 行き先・添付を 見ます。",
+      "more": "怪しいと 思ったら、開かない・押さない・返信しない。そして すぐ 先輩に 報告します。",
+      "en": "Fake emails often copy a real sender with one letter changed (o → 0, m → n), push you with words like 'urgent' or 'your account will stop', hide a different destination behind a link, or attach a zip file. Do not open, click or reply. Report it to your senior and the IT team right away, because other people may have received it too.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "okihai",
       "title": "置き配",
       "text": "荷物を 玄関の 前などに 置いて もらう 方法です。",
@@ -916,6 +925,15 @@
       "text": "賞与が ある 会社も あります。",
       "more": "賞与からも、保険と 税金が 引かれます。",
       "en": "Some companies pay a bonus (shoyo). Insurance premiums and income tax are deducted from the bonus too, so the money you receive is less than the bonus amount.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "password-tsuyoi",
+      "title": "強い パスワードと 2段階認証",
+      "text": "長く、まぜて、使い回さない。付せんに 書いて 貼らない。",
+      "more": "名前・誕生日・1234 は すぐ 分かります。2段階認証が あれば、パスワードが もれても 入れません。",
+      "en": "Japan's Ministry of Internal Affairs and Communications suggests at least 10 characters mixing upper and lower case letters, numbers and symbols, and warns against names, birthdays, phone numbers, simple words and keyboard patterns. Use a different password for each service, and do not stick it on your monitor. Turn on two-step (multi-factor) verification when the service offers it.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     }
