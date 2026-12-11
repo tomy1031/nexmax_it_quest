@@ -539,6 +539,9 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.screenshot({ path: `${SHOTS}/zz-certificate.png` });
           await page.getByTestId("cert-close").click();
           await page.waitForURL("**/stages");
+          // クリアすると 次の ステージ（ランチ）が 選ばれるので、入社初日を 選び直して 見る
+          await expect(page.getByTestId("stage-tab-1")).toHaveAttribute("data-cleared", "true");
+          await page.getByTestId("stage-tab-1").click();
           await expect(page.getByTestId("stage-card-1")).toContainText("クリア");
           await page.screenshot({ path: `${SHOTS}/zz-stages-cleared.png` });
           await expectWordsDone(page, words);
