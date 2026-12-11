@@ -53,6 +53,7 @@ import {
   libraryMangaFile,
   nitteiFile,
   kyuryoFile,
+  iraiFile,
   SLIP_TOTALS,
   type Beat,
 } from "../src/content/schema";
@@ -450,6 +451,41 @@ const KYURYO_SKIP = new Set(["$comment", "id", "row", "rows", "slip", "show", "i
       if (!yRows.has(r)) errors.push(`${path}: まちがいの 行「${r}」が 明細に 無い`);
   }
   collect(readJson(path), path, undefined, KYURYO_SKIP);
+}
+// ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
+// 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。
+const IRAI_SKIP = new Set([
+  "$comment",
+  "id",
+  "field",
+  "right",
+  "correct",
+  "known",
+  "who",
+  "target",
+  "words",
+]);
+{
+  const path = "content/irai.json";
+  const data = check(path, iraiFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = data.fields.map((f) => f.id);
+    if (new Set(ids).size !== ids.length) errors.push(`${path}: 欄の id が 重なる`);
+    if (!data.portal.spots.some((x) => x.id === data.portal.right))
+      errors.push(`${path}: portal.right「${data.portal.right}」が spots に 無い`);
+    for (const f of data.fields) {
+      // 分からない 欄には ヘンディさんの 答えと、正解の 札が 1つずつ 要る（質問の あとに うめる）
+      if (f.known) continue;
+      if (!f.answer) errors.push(`${path}: 欄「${f.id}」に answer（ヘンディさんの 答え）が 無い`);
+      const right = data.memo.chips.filter((c) => c.field === f.id && c.correct).length;
+      if (right !== 1)
+        errors.push(`${path}: 欄「${f.id}」の 正解の 札が ${right}つ（1つ に する）`);
+    }
+    for (const c of data.memo.chips)
+      if (!c.correct && !c.miss) errors.push(`${path}: 札「${c.id}」に miss（理由）が 無い`);
+  }
+  collect(readJson(path), path, undefined, IRAI_SKIP);
 }
 // メールの 予定の 表（calendar）が ある こと
 for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> | undefined)

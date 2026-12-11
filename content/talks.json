@@ -1550,6 +1550,84 @@
         "need": 2,
         "retry": "「サイン」で いいか、聞きましょう。"
       }
+    },
+    {
+      "id": "irai-doko",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is 4 p.m. on the first day of the new employee %nickname%. You just asked %nickname% to add one button to the in-house news page, and %nickname% is now asking you questions about your request. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never answer the question yourself and never explain the request: the app shows your answer after the talk. When the new employee asks something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい、何ですか。",
+          "hint": "「〜は どこに 〜ますか。」",
+          "check": [["どこ", "どちら", "場所", "ばしょ"]],
+          "need": 1,
+          "retry": "「どこ」を 使って、場所を 聞きましょう。"
+        }
+      ],
+      "write": {
+        "ask": "はい、何ですか。",
+        "hint": "「〜は どこに 〜ますか。」",
+        "check": [["どこ", "どちら", "場所", "ばしょ"]],
+        "need": 1,
+        "retry": "「どこ」を 使って、場所を 聞きましょう。"
+      }
+    },
+    {
+      "id": "irai-itsu",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is 4 p.m. on the first day of the new employee %nickname%. You just asked %nickname% to add one button to the in-house news page, and %nickname% is now asking you questions about your request. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never answer the question yourself and never explain the request: the app shows your answer after the talk. When the new employee asks something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい。ほかには？",
+          "hint": "「〜は いつまでですか。」",
+          "check": [["いつ", "締め切り", "しめきり", "何時", "なんじ", "何日", "なんにち"]],
+          "need": 1,
+          "retry": "「いつまで」を 使って、日と 時間を 聞きましょう。"
+        }
+      ],
+      "write": {
+        "ask": "はい。ほかには？",
+        "hint": "「〜は いつまでですか。」",
+        "check": [["いつ", "締め切り", "しめきり", "何時", "なんじ", "何日", "なんにち"]],
+        "need": 1,
+        "retry": "「いつまで」を 使って、日と 時間を 聞きましょう。"
+      }
+    },
+    {
+      "id": "irai-ok",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is 4 p.m. on the first day of the new employee %nickname%. You just asked %nickname% to add one button to the in-house news page, and %nickname% is now asking you questions about your request. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never answer the question yourself and never explain the request: the app shows your answer after the talk. When the new employee asks something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい。まだ ありますか。",
+          "hint": "「〜を 押すと、どう 〜ますか。」",
+          "check": [
+            ["押し", "押す", "おし", "おす", "おした", "クリック"],
+            ["どう", "何", "なに", "なん"]
+          ],
+          "need": 2,
+          "retry": "「押すと」と「どう」を 入れて、聞きましょう。"
+        }
+      ],
+      "write": {
+        "ask": "はい。まだ ありますか。",
+        "hint": "「〜を 押すと、どう 〜ますか。」",
+        "check": [
+          ["押し", "押す", "おし", "おす", "おした", "クリック"],
+          ["どう", "何", "なに", "なん"]
+        ],
+        "need": 2,
+        "retry": "「押すと」と「どう」を 入れて、聞きましょう。"
+      }
     }
   ]
 }

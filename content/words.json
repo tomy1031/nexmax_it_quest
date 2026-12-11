@@ -5925,6 +5925,49 @@
         "where": "給料明細"
       },
       "example": "総支給額から 税金が 引かれます。"
+    },
+    {
+      "id": "irai",
+      "word": "依頼",
+      "icon": "📋",
+      "easy": "「〜して ください」と 仕事を たのむ ことです。",
+      "en": "request (a task someone asks you to do)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "ヘンディさんの 依頼を 聞きます。",
+        "where": "先輩の 依頼"
+      },
+      "example": "先輩から 小さな 依頼が 来ました。"
+    },
+    {
+      "id": "shimekiri",
+      "word": "締め切り",
+      "icon": "⏰",
+      "easy": "いつまでに 終わらせるか、の 日と 時間です。",
+      "en": "deadline",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "締め切りは あしたの 3時です。",
+        "where": "先輩の 依頼"
+      },
+      "example": "締め切りは 金曜日の 5時です。"
+    },
+    {
+      "id": "botan",
+      "word": "ボタン",
+      "icon": "🔘",
+      "easy": "画面で 押す ところです。",
+      "en": "button",
+      "kind": "it",
+      "jlpt": "N5",
+      "minna": 23,
+      "used": {
+        "text": "お知らせの 画面に、ボタンを 1つ 足して ください。",
+        "where": "先輩の 依頼"
+      },
+      "example": "この ボタンを 押すと、画面が 変わります。"
     }
   ]
 }

@@ -918,6 +918,24 @@
       "en": "Some companies pay a bonus (shoyo). Insurance premiums and income tax are deducted from the bonus too, so the money you receive is less than the bonus amount.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "irai-kiku",
+      "title": "分からない ときは、作る 前に 聞く",
+      "text": "依頼は、いつも 少し 足りません。",
+      "more": "作る 前に 聞けば、作り直しが いりません。",
+      "en": "Requests at work are almost always missing something (where, by when, what 'done' looks like). Asking before you start is not rude; it saves everyone from rework. In Japan, juniors are expected to confirm unclear points early.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "irai-kakunin",
+      "title": "最後に「〜で よろしいですか」",
+      "text": "聞いた ことを まとめて、相手に 確認します。",
+      "more": "まちがいが あれば、ここで 分かります。",
+      "en": "After asking your questions, repeat the whole request back in one message and ask 'Is this all right?' (〜で よろしいですか). Any misunderstanding shows up now, before you build anything.",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
     }
   ]
 }

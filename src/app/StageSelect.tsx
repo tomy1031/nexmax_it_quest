@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
+import irai from "@content/stages/irai.json";
 import stage3 from "@content/stages/stage3.json";
 import lunch from "@content/stages/lunch.json";
 import lunch2 from "@content/stages/lunch2.json";
@@ -55,6 +56,7 @@ type StageTab =
   | 1
   | 2
   | 3
+  | "irai"
   | "life"
   | "life2"
   | "nomikai"
@@ -84,6 +86,7 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   nomikai: "onboarding",
   kaerimichi: "onboarding",
   2: "work",
+  irai: "work",
   nippo: "work",
   review: "work",
   shitsumon: "work",
@@ -143,6 +146,14 @@ export function StageSelect() {
   const progress3 = useGame((s) => s.stages.stage3);
   const stage2Open = cleared || unlockParam || Boolean(progress2?.cleared || progress2?.section);
   const stage2New = stage2Open && !progress2;
+  // 先輩の 依頼（1日目の 午後。docs/design/12_1日目の流れ.md §5-3）。ステージ2を クリアすると 開く
+  // （セキュリティの ステージが 入ったら、セキュリティの クリアで 開く 形に する）
+  const progressIrai = useGame((s) => s.stages.irai);
+  const iraiOpen =
+    Boolean(progress2?.cleared) ||
+    unlockParam ||
+    Boolean(progressIrai?.cleared || progressIrai?.section);
+  const iraiNew = iraiOpen && !progressIrai;
   const stage3Open =
     Boolean(progress2?.cleared) || unlockParam || Boolean(progress3?.cleared || progress3?.section);
   const stage3New = stage3Open && !progress3;
@@ -404,6 +415,17 @@ export function StageSelect() {
           cleared: Boolean(progress2?.cleared),
           locked: !stage2Open,
           isNew: stage2New,
+        },
+        {
+          id: "irai",
+          kind: "flat",
+          label: t("select.tabIrai"),
+          icon: "📋",
+          roof: "#2f5f8f",
+          wall: "#eef4fb",
+          cleared: Boolean(progressIrai?.cleared),
+          locked: !iraiOpen,
+          isNew: iraiNew,
         },
         {
           id: "nippo",
@@ -1149,6 +1171,26 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 先輩の 依頼（1日目の 午後。docs/design/12_1日目の流れ.md §5-3） */}
+              {tab === "irai" && (
+                <StageTicketCard
+                  stageNo="irai"
+                  badgeKey="select.irai"
+                  stageId="irai"
+                  stage={irai}
+                  stops={IRAI_STOPS}
+                  lockedKey="irai.locked"
+                  mascot="listen.webp"
+                  headerBg="bg-[linear-gradient(135deg,#dce8f6_0%,#eef4fb_55%,#fff3e3_100%)]"
+                  badgeBg="bg-[#2f5f8f]"
+                  unlocked={iraiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/irai?from=${section}` : "/stage/irai")
+                  }
+                />
+              )}
+
               {/* 日本の 生活（先輩と ランチ。docs/design/08_ランチと飲み会.md） */}
               {tab === "life" && (
                 <StageTicketCard
@@ -1755,6 +1797,12 @@ const STAGE2_TESTER_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mic", key: "s2t.stop4" },
 ];
 
+const IRAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "ear", key: "irai.stop1" },
+  { img: "magnifier", key: "irai.stop2" },
+  { img: "chat", key: "irai.stop3" },
+  { img: "memo", key: "irai.stop4" },
+];
 const STAGE3_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "office", key: "s2.stop1" },
   { img: "handshake", key: "s2.stop2" },

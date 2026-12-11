@@ -23,6 +23,7 @@ import kyuryoJson from "@content/stages/kyuryo.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
+import iraiJson from "@content/stages/irai.json";
 import mailJson from "@content/stages/mail.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
@@ -44,6 +45,8 @@ export interface StageInfo {
 const WORK = [stage1Json, stage2Json, stage3Json];
 /** 番号の ない 仕事の ステージ（夕方の 日報・レビューの コメント・会社の 電話と 上級・日程の メール・チャットで 質問と 上級・本番で エラー）。 */
 const MORE_WORK = [
+  // 先輩の 依頼（1日目の 午後。ステージ2の あと。docs/design/12_1日目の流れ.md §5-3）
+  iraiJson,
   nippoJson,
   reviewJson,
   denwaJson,
