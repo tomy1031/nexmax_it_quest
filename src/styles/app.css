@@ -680,3 +680,27 @@ input:focus-visible {
       0 0 12px 6px rgb(245 191 59 / 0.45);
   }
 }
+
+/* バグ探しの なぞの カードの「解決！」スタンプ（src/ui/hud/BugDeskPanel.tsx。解いた ときに 1回だけ ぽんと 押す） */
+@keyframes bug-stamp {
+  0% {
+    transform: scale(2.4) rotate(-30deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.9) rotate(-10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-12deg);
+    opacity: 1;
+  }
+}
+.bug-stamp {
+  animation: bug-stamp 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) 0.25s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bug-stamp {
+    animation: none !important;
+  }
+}
