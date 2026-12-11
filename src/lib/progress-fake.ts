@@ -1,4 +1,5 @@
 import { isDevTools } from "@/lib/env";
+import type { AnswerPayload, ClassAnswerRow } from "@/lib/answers-rules";
 import type { ClassRow, ProgressPayload } from "@/lib/progress-rules";
 
 /**
@@ -8,12 +9,16 @@ import type { ClassRow, ProgressPayload } from "@/lib/progress-rules";
  * - classRows: 先生の 画面が 読む クラスの 行（itquest_class_progress の 代わり）
  * - openUntil: 「今日は ここまで」（itquest_settings.open_until の 代わり。テストが 書きかえて よい）
  * - admin: true なら 管理者として あつかう（ログイン しなくても 管理者の 画面が 開く）
+ * - answers: 学生の 端末が 送った 答えが 足されて いく（itquest_answers の 代わり。テストが 見る）
+ * - classAnswers: 先生の 画面が 読む クラスの 答え（itquest_class_answers の 代わり）
  */
 export interface FakeProgress {
   rows: (ProgressPayload & { profile_id: string })[];
   classRows?: ClassRow[];
   openUntil?: Record<string, unknown>;
   admin?: boolean;
+  answers?: (AnswerPayload & { profile_id: string })[];
+  classAnswers?: ClassAnswerRow[];
 }
 
 declare global {
