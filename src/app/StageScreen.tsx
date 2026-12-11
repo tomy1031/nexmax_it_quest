@@ -40,6 +40,7 @@ import { liveCamera } from "@/three/CameraRig";
 import { useLayout } from "@/three/layout";
 import { World } from "@/three/World";
 import { Hud } from "@/ui/hud/Hud";
+import { QualityCard } from "@/ui/hud/QualityCard";
 import { RubyText } from "@/ui/RubyText";
 import { LoadingCover } from "@/ui/LoadingCover";
 
@@ -143,6 +144,7 @@ export default function StageScreen({ stageId }: { stageId: string }) {
     <main className="relative h-full w-full overflow-hidden bg-[#dff3fa]">
       <World />
       <Hud />
+      <QualityCard />
       <LoadingCover />
       <p className="pointer-events-none absolute bottom-1 left-2 z-0 rounded-full bg-[#3b2c23]/55 px-2.5 pt-1.5 pb-0.5 text-[10px] leading-snug font-bold text-white">
         <RubyText text={t("hud.disclaimer")} />
