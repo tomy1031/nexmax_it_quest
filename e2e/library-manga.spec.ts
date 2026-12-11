@@ -82,14 +82,16 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
 
   // オートで 次の 行（次の コマ）へ 進む（声なしの 時間で）
   await expect(stage(page)).toHaveAttribute("data-beat", "1", { timeout: 12000 });
+  // すぐ とめる（2行めは 4秒ほど。遅い 機械だと、下の 写真を 撮る 間に 自動で 3行めへ 進む）
+  await page.getByTestId("manga-play").click();
+  await expect(stage(page)).toHaveAttribute("data-playing", "0");
+  await expect(stage(page)).toHaveAttribute("data-beat", "1");
   await expect(stage(page)).toHaveAttribute("data-frame", "1");
   expect(await page.getByTestId("manga-line-text").innerText()).not.toBe(first);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/library-manga-05-auto-frame1.png` });
 
-  // とめる → 手で 進める。← で もどる
-  await page.getByTestId("manga-play").click();
-  await expect(stage(page)).toHaveAttribute("data-playing", "0");
+  // とめたら 手で 進める。← で もどる
   await page.keyboard.press("ArrowLeft");
   await expect(stage(page)).toHaveAttribute("data-beat", "0");
   await page.keyboard.press("ArrowRight");
