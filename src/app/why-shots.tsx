@@ -20,6 +20,8 @@ import {
   Zabuton,
 } from "@/factory/why-parts";
 import { lowTableGeo, tatamiGeo } from "@/factory/zashiki";
+import { sampleGeometry } from "@/factory/food-samples";
+import { sampleMaterial } from "@/factory/noodles";
 import { DEFAULT_AVATAR } from "@/lib/store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -55,6 +57,11 @@ export const WHY_SHOTS: Record<string, ShotDef> = {
     camera: { pos: [0.05, 0.32, 0.32], look: [0.02, 0.0, 0], fov: 40 },
     light: "room",
     scene: () => <CoinTray position={[0, 0, 0]} />,
+  },
+  "why-uku-fork": {
+    camera: { pos: [0.36, 0.38, 0.8], look: [0, 0.21, 0.03], fov: 36 },
+    light: "room",
+    scene: () => <mesh geometry={sampleGeometry("napolitan")} material={sampleMaterial()} />,
   },
   "why-door-chime": {
     camera: { pos: [0, 0.05, 1.5], look: [0, 0, 0], fov: 40 },

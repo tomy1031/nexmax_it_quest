@@ -4,11 +4,12 @@ import type * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { sampleGeometry } from "@/factory/food-samples";
+import { sampleMaterial } from "@/factory/noodles";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
 import { foodById, menuFoods } from "@/lib/foods";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { FOOD_CHOSEN, useSamplePick } from "@/stages/life/sample-store";
@@ -68,6 +69,13 @@ const SAMPLES = menuFoods("sample");
 function samplePos(i: number): V3 {
   return [CASE_X - 0.05, SHELF_Y[Math.floor(i / 3)]!, CASE_Z + ((i % 3) - 1) * 0.82];
 }
+/** 空中に 浮く フォークの 見本（ナポリタン）の 場所。日本の なぜ？の 印を そばに 置く。 */
+const FORK_AT = samplePos(
+  Math.max(
+    0,
+    SAMPLES.findIndex((f) => f.id === "napolitan"),
+  ),
+);
 
 const WALK: Rect[] = [{ minX: -3.7, maxX: 3.7, minZ: -3.2, maxZ: 3.2 }];
 const BLOCKS: Rect[] = [
@@ -216,7 +224,8 @@ export function SampleShopScene() {
 
   const waiterAt = atTable ? WAITER_TABLE : WAITER_DOOR;
   const food = foodId ? foodById(foodId) : undefined;
-  const servedGeo = served && food ? sampleGeometry(food.id) : undefined;
+  const quality = useSettings((s) => s.quality);
+  const servedGeo = served && food ? sampleGeometry(food.id, quality) : undefined;
 
   return (
     <>
@@ -274,6 +283,13 @@ export function SampleShopScene() {
         position={[REGISTER[0] + 0.45, 1.0, REGISTER[2] - 0.18]}
         size={[0.28, 0.1, 0.2]}
         markerUp={0.2}
+      />
+      {/* 日本の なぜ？（ナポリタンの 空中に 浮く フォーク。§8-2）。フォークの 柄の 右（上の 札に かからない 高さ） */}
+      <WhySpot
+        why="uku-fork"
+        position={[FORK_AT[0] - 0.25, FORK_AT[1] + 0.46, FORK_AT[2] + 0.18]}
+        size={[0.12, 0.1, 0.14]}
+        markerUp={-0.05}
       />
       <WordSpot
         word="reji"
@@ -433,7 +449,7 @@ export function SampleShopScene() {
             <boxGeometry args={[0.36, 0.02, 0.46]} />
             <meshStandardMaterial color="#a8794c" />
           </mesh>
-          <mesh geometry={servedGeo} material={FLAT} position={[0, 0.02, 0]} />
+          <mesh geometry={servedGeo} material={sampleMaterial()} position={[0, 0.02, 0]} />
         </group>
       )}
 
@@ -513,7 +529,8 @@ function Sign({
 /** ケースの 中の 食品サンプル。見て いる 物は 少し 大きく して、ゆっくり 回す。 */
 function SampleModel({ id, position, active }: { id: string; position: V3; active: boolean }) {
   const ref = useRef<THREE.Mesh>(null);
-  const geo = useMemo(() => sampleGeometry(id), [id]);
+  const quality = useSettings((s) => s.quality);
+  const geo = useMemo(() => sampleGeometry(id, quality), [id, quality]);
   useFrame((_, dt) => {
     const m = ref.current;
     if (!m) return;
@@ -527,7 +544,7 @@ function SampleModel({ id, position, active }: { id: string; position: V3; activ
     <mesh
       ref={ref}
       geometry={geo}
-      material={FLAT}
+      material={sampleMaterial()}
       position={position}
       rotation={[0, -Math.PI / 2, 0]}
       scale={SAMPLE_SCALE}

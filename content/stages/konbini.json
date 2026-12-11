@@ -1,8 +1,8 @@
 {
   "id": "konbini",
-  "title": "日本の 生活：コンビニで 昼ご飯",
-  "subtitle": "忙しい ときに、コンビニで 昼ご飯を 買います。",
-  "day": "04-08",
+  "title": "1日目：帰りに コンビニ",
+  "subtitle": "仕事の 帰りに、コンビニで 晩ご飯を 買います。",
+  "day": "04-01",
   "chapters": [
     {
       "no": 1,
@@ -14,7 +14,7 @@
     },
     {
       "no": 3,
-      "title": "食べる 場所"
+      "title": "どこで 食べる"
     }
   ],
   "words": [
@@ -43,7 +43,7 @@
     {
       "id": "s01-choose",
       "chapter": 1,
-      "title": "昼ご飯を 選ぶ",
+      "title": "晩ご飯を 選ぶ",
       "scene": "konbini",
       "spawn": "door",
       "words": ["konbini", "bento", "nedan"],
@@ -55,27 +55,23 @@
         {
           "t": "say",
           "who": "me",
-          "text": "今日は 仕事が 多いです。"
+          "text": "今日は 疲れました。"
         },
         {
           "t": "say",
-          "who": "hendy",
-          "text": "昼ご飯は コンビニで 買いましょう。"
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "1日目、お疲れさまでした！"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "コンビニは、朝も 夜も、いつでも 買える 店です。"
+          "text": "晩ご飯は、コンビニで 買いましょう。"
         },
         {
           "t": "tip",
           "id": "konbini"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "私は お弁当に します。"
         },
         {
           "t": "focus",
@@ -85,21 +81,25 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "たなに 値段が 書いて あります。"
+          "text": "日本人に 人気の 物が たくさん あります。"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "好きな 物を 1つ 選びましょう。"
+          "text": "札に 名前と 値段が 書いて あります。"
         },
         {
           "t": "objective",
-          "text": "昼ご飯を 1つ 選ぼう",
-          "hints": [
-            "たなの 食べ物を クリックしましょう。",
-            "おにぎり・お弁当・サンドイッチなどが あります。"
-          ]
+          "text": "晩ご飯を 1つ 選ぼう",
+          "ladder": {
+            "words": ["bento", "nedan"],
+            "look": {
+              "target": "item-onigiri-tunamayo",
+              "text": "左の かべの 冷たい ケースを 見ましょう。"
+            },
+            "near": "好きな 物を クリックします。どれでも 大丈夫です。"
+          }
         },
         {
           "t": "wait",
@@ -137,11 +137,41 @@
           "outfit": "suit"
         },
         {
+          "t": "focus",
+          "target": "hotcase"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "レジの 横に、温かい 物が あります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "あげた とり肉は、とても 人気です。"
+        },
+        {
+          "t": "tip",
+          "id": "konbini-hot"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
           "t": "objective",
           "text": "レジの 店員さんに 話しかけよう",
           "target": "clerk",
           "arrow": true,
-          "hints": ["レジに いる 店員さんを クリックしましょう。"]
+          "ladder": {
+            "words": ["reji", "tenin"],
+            "look": {
+              "target": "clerk",
+              "text": "「レジ」の 札の 下を 見ましょう。"
+            },
+            "near": "レジの 中に いる 人を クリックします。"
+          }
         },
         {
           "t": "wait",
@@ -159,7 +189,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "先に ヘンディさんが 買います。聞きましょう。"
+          "text": "先に 前の 人が 買います。聞きましょう。"
         },
         {
           "t": "focus",
@@ -172,7 +202,7 @@
         },
         {
           "t": "say",
-          "who": "hendy",
+          "who": "people",
           "text": "はい、お願いします。"
         },
         {
@@ -242,6 +272,10 @@
           "id": "atatame"
         },
         {
+          "t": "fx",
+          "id": "customer-leave"
+        },
+        {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
@@ -257,9 +291,23 @@
           "text": "%item%が 1点ですね。"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "チキンも 声で たのみましょう。"
+        },
+        {
           "t": "panel",
           "id": "talk",
           "mode": "konbini-register"
+        },
+        {
+          "t": "fx",
+          "id": "chicken"
+        },
+        {
+          "t": "eat",
+          "foods": ["konbini-chicken"]
         },
         {
           "t": "tip",
@@ -272,7 +320,7 @@
         {
           "t": "say",
           "who": "waiter",
-          "text": "%price%円です。"
+          "text": "%total%円です。"
         },
         {
           "t": "say",
@@ -305,7 +353,7 @@
         {
           "t": "say",
           "who": "me",
-          "text": "昼ご飯を 買いました。"
+          "text": "晩ご飯と チキンを 買いました。"
         },
         {
           "t": "say",
@@ -315,7 +363,7 @@
         },
         {
           "t": "choice",
-          "prompt": "買った 昼ご飯を、どこで 食べますか。",
+          "prompt": "買った 晩ご飯を、どこで 食べますか。",
           "options": [
             {
               "text": "歩きながら 食べる。",
@@ -334,11 +382,11 @@
               ]
             },
             {
-              "text": "会社に もどって、自分の 席で 食べる。",
+              "text": "店の 中の 席（イートイン）で 食べる。",
               "correct": true
             },
             {
-              "text": "店の 中の 席（イートイン）で 食べる。",
+              "text": "家に 帰って 食べる。",
               "correct": true
             }
           ]
@@ -348,16 +396,28 @@
           "id": "arukitabe"
         },
         {
+          "t": "tip",
+          "id": "konbini-ninki"
+        },
+        {
           "t": "say",
-          "who": "hendy",
-          "text": "会社に もどって、いっしょに 食べましょう。"
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "温かい うちに、チキンも どうぞ。"
         },
         {
           "t": "objective",
           "text": "店を 出よう",
           "target": "door-out",
           "arrow": true,
-          "hints": ["出口の ドアを クリックしましょう。"]
+          "ladder": {
+            "words": ["deguchi"],
+            "look": {
+              "target": "door-out",
+              "text": "手前の ガラスの ドアを 見ましょう。"
+            },
+            "near": "入って きた ドアから 出ます。"
+          }
         },
         {
           "t": "wait",
@@ -378,13 +438,13 @@
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
-          "text": "コンビニで、自分で 買う ことが できました。"
+          "text": "1日目、全部 できました！"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
-          "text": "忙しい ときも、昼ご飯は 食べましょう。"
+          "text": "明日も がんばりましょう。"
         },
         {
           "t": "end"
