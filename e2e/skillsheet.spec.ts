@@ -289,6 +289,8 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
 
         // できた 紙 → りささんに 出す
         await expect(page.getByTestId("sheet-final")).toContainText("がんばります");
+        // 大きい 紙の 顔（3D）が 描かれるまで 待ってから 写す
+        await page.waitForTimeout(5000);
         await page.screenshot({ path: `${SHOTS}/skillsheet-write-5-final.png` });
         await page.getByTestId("sheet-submit").click();
         await page.waitForTimeout(300);
