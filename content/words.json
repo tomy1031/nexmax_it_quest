@@ -5913,6 +5913,20 @@
       "example": "旅行の ために 貯金を します。"
     },
     {
+      "id": "soshikyu",
+      "word": "総支給額",
+      "icon": "💴",
+      "easy": "引かれる 前の、全部の 給料です。",
+      "en": "gross pay (before deductions)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "総支給額と 控除合計の 行を 見ましょう。",
+        "where": "給料明細"
+      },
+      "example": "総支給額から 税金が 引かれます。"
+    },
+    {
       "id": "sakuramochi",
       "word": "桜もち",
       "icon": "🌸",
