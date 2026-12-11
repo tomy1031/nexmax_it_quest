@@ -138,6 +138,7 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/food/sushi.glb: food-sushi-kit（https://3d.freegameui.net/models/food-sushi-kit）
 - public/models/jp/food/tempura-udon.glb・public/models/jp/food/tsukimi-udon.glb・public/models/jp/food/zarusoba.glb: food-udon-soba-kit（https://3d.freegameui.net/models/food-udon-soba-kit）
 - public/models/jp/food/yakitori.glb: food-yakitori-kit（https://3d.freegameui.net/models/food-yakitori-kit）
+- public/models/jp/apartment/house.glb: house-suburban-a-kit（https://3d.freegameui.net/models/house-suburban-a-kit）
 - public/models/jp/town/pole.glb: japan-town-utility-pole-kit-astra-v001（https://3d.freegameui.net/models/japan-town-utility-pole-kit-astra-v001）
 - public/models/jp/office/meeting-chair.glb: office-meeting-chair-kit（https://3d.freegameui.net/models/office-meeting-chair-kit）
 - public/models/jp/office/reception-counter.glb: office-reception-counter-kit（https://3d.freegameui.net/models/office-reception-counter-kit）
@@ -150,8 +151,12 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/food/geta.glb: restaurant-tableware（https://3d.freegameui.net/models/restaurant-tableware）
 - public/models/jp/office/coat-rack.glb: room-coat-rack-kit（https://3d.freegameui.net/models/room-coat-rack-kit）
 - public/models/jp/food/chawan.glb・public/models/jp/food/owan.glb・public/models/jp/food/plate.glb・public/models/jp/food/plate-square.glb: room-dishes-kit（https://3d.freegameui.net/models/room-dishes-kit）
+- public/models/jp/home/genkan.glb: room-genkan-kit（https://3d.freegameui.net/models/room-genkan-kit）
 - public/models/jp/office/plant.glb: room-houseplant-kit（https://3d.freegameui.net/models/room-houseplant-kit）
+- public/models/jp/home/kotatsu.glb: room-kotatsu-kit（https://3d.freegameui.net/models/room-kotatsu-kit）
+- public/models/jp/home/rice-cooker.glb: room-rice-cooker-kit（https://3d.freegameui.net/models/room-rice-cooker-kit）
 - public/models/jp/office/bin.glb: room-trash-bin-kit（https://3d.freegameui.net/models/room-trash-bin-kit）
+- public/models/jp/home/washer.glb: room-washing-machine-kit（https://3d.freegameui.net/models/room-washing-machine-kit）
 - public/models/jp/town/konbini.glb: tokyo-convenience-store-kit（https://3d.freegameui.net/models/tokyo-convenience-store-kit）
 - public/models/jp/town/kanban1.glb・public/models/jp/town/kanban2.glb: tokyo-kanban-kenchiku-shophouse-kit（https://3d.freegameui.net/models/tokyo-kanban-kenchiku-shophouse-kit）
 - public/models/jp/town/apartment.glb: tokyo-midrise-apartment-kit（https://3d.freegameui.net/models/tokyo-midrise-apartment-kit）
@@ -161,9 +166,13 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/town/zakkyo1.glb・public/models/jp/town/zakkyo2.glb: tokyo-zakkyo-building-kit（https://3d.freegameui.net/models/tokyo-zakkyo-building-kit）
 - public/models/jp/station/map-board.glb: town-area-wayfinding-map-board（https://3d.freegameui.net/models/town-area-wayfinding-map-board）
 - public/models/jp/town/bus-bench.glb・public/models/jp/town/bus-stop.glb: town-bus-stop-kit（https://3d.freegameui.net/models/town-bus-stop-kit）
+- public/models/jp/bosai/notice-board.glb: town-community-notice-board（https://3d.freegameui.net/models/town-community-notice-board）
+- public/models/jp/apartment/block-gate.glb・public/models/jp/apartment/block-wall.glb: town-concrete-block-wall-kit（https://3d.freegameui.net/models/town-concrete-block-wall-kit）
 - public/models/jp/shop/chochin.glb・public/models/jp/shop/noren.glb: town-izakaya-shopfront-dressing-kit（https://3d.freegameui.net/models/town-izakaya-shopfront-dressing-kit）
 - public/models/jp/town/koban.glb: town-koban-police-box（https://3d.freegameui.net/models/town-koban-police-box）
+- public/models/jp/bosai/slide.glb: town-neighborhood-park-play-kit（https://3d.freegameui.net/models/town-neighborhood-park-play-kit）
 - public/models/jp/shrine/torii.glb: town-neighborhood-shrine-torii-kit（https://3d.freegameui.net/models/town-neighborhood-shrine-torii-kit）
+- public/models/jp/bosai/bench.glb・public/models/jp/bosai/clock.glb: town-park-furniture-kit（https://3d.freegameui.net/models/town-park-furniture-kit）
 - public/models/jp/town/bicycle.glb: town-parked-bicycle-kit（https://3d.freegameui.net/models/town-parked-bicycle-kit）
 - public/models/jp/town/kei-car.glb: town-parked-kei-car（https://3d.freegameui.net/models/town-parked-kei-car）
 - public/models/jp/town/guardrail.glb: town-pedestrian-guard-fence-kit（https://3d.freegameui.net/models/town-pedestrian-guard-fence-kit）

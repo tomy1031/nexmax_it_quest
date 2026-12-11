@@ -479,6 +479,95 @@
       "tex": 512,
       "maxKB": 400,
       "note": "木の いす（ウィンザー。明るい 木の 色）"
+    },
+    {
+      "file": "apartment/house",
+      "slug": "house-suburban-a-kit",
+      "pick": ["House"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "2階建ての家（外装だけ）。アパートの前の道の向かい"
+    },
+    {
+      "file": "apartment/block-wall",
+      "slug": "town-concrete-block-wall-kit",
+      "pick": ["BW4L_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "ブロック塀（4段・1.6m）。アパートの前と道の間"
+    },
+    {
+      "file": "apartment/block-gate",
+      "slug": "town-concrete-block-wall-kit",
+      "pick": ["BWG_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "ブロックの門柱（2本）"
+    },
+    {
+      "file": "bosai/bench",
+      "slug": "town-park-furniture-kit",
+      "pick": ["BNP_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "公園のベンチ（背もたれつき）"
+    },
+    {
+      "file": "bosai/clock",
+      "slug": "town-park-furniture-kit",
+      "pick": ["CLK_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "公園の時計の柱"
+    },
+    {
+      "file": "bosai/slide",
+      "slug": "town-neighborhood-park-play-kit",
+      "pick": ["SLD_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "すべり台"
+    },
+    {
+      "file": "bosai/notice-board",
+      "slug": "town-community-notice-board",
+      "pick": ["NBCA_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "町内会の掲示板（屋根つき）"
+    },
+    {
+      "file": "home/genkan",
+      "slug": "room-genkan-kit",
+      "pick": ["G12_Doma", "G12_Kamachi", "G12_Riser"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "玄関の土間と上がりかまち（1.2m。上がった先の床は使わない）",
+      "drop": ["G12_DomaBase"]
+    },
+    {
+      "file": "home/kotatsu",
+      "slug": "room-kotatsu-kit",
+      "pick": ["KTSQF_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "こたつ（ふとんつき・四角）。冬だけ"
+    },
+    {
+      "file": "home/rice-cooker",
+      "slug": "room-rice-cooker-kit",
+      "pick": ["RC5_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "炊飯器（5合）"
+    },
+    {
+      "file": "home/washer",
+      "slug": "room-washing-machine-kit",
+      "pick": ["WTO_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "縦型の洗濯機"
     }
   ]
 }

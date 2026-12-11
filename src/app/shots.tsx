@@ -29,6 +29,7 @@ import { CarPanel } from "@/stages/stage1/OfficeScenes";
 import { npcLook } from "@/three/Crowd";
 import { WHY_SHOTS } from "@/app/why-shots";
 import { FOOD_SHOTS } from "@/app/food-shots";
+import { SCENE_SHOTS } from "@/app/scene-shots";
 import type { AvatarConfig, HairStyle } from "@/lib/store";
 
 const PLACES = placesJson as PlacesFile;
@@ -41,7 +42,8 @@ const north = PLACES.platforms[0]!.tracks[1]!;
  */
 export interface ShotDef {
   camera: { pos: [number, number, number]; look: [number, number, number]; fov: number };
-  light: LightPreset;
+  /** あかり（場面が自分で あかりを 置く ときは 無し）。 */
+  light?: LightPreset;
   scene: () => React.ReactNode;
   /** 背景の色（無ければ透明）。顔の絵（public/img/people/）は hendy.webp に合わせて色を付ける。 */
   bg?: string;
@@ -319,7 +321,7 @@ export function ShotStage({ id }: { id: string }) {
   return def ? (
     <>
       {def.bg && <color attach="background" args={[def.bg]} />}
-      <Lights preset={def.light} />
+      {def.light && <Lights preset={def.light} />}
       <Suspense fallback={null}>
         {def.scene()}
         <ShotCamera def={def} />
@@ -1257,3 +1259,5 @@ Object.assign(SHOTS, WHY_SHOTS);
 
 /** 日本の 3D 素材の 料理と 店の 見本（src/app/food-shots.tsx。開発用）。 */
 Object.assign(SHOTS, FOOD_SHOTS);
+/** 場面を 好きな 所から 見る（日本の 3D 素材の 置きかえの 確かめ。src/app/scene-shots.tsx）。 */
+Object.assign(SHOTS, SCENE_SHOTS);
