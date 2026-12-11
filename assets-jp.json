@@ -1,0 +1,211 @@
+{
+  "$comment": "日本の 3D 素材（Free Game 3D Assets・CC0）。npm run assets:fetch:jp が取り寄せて小さくし、public/models/jp/<file>.glb に置く。1行 = キットの中の1つの形。pick/drop はノードの名前の先頭。move は形を寄せる量（m）。rotY は正面を +z に向ける回し（度）。docs/design/12_日本の3D素材.md",
+  "models": [
+    {
+      "file": "town/kanban1",
+      "slug": "tokyo-kanban-kenchiku-shophouse-kit",
+      "pick": ["FCU", "SG_", "SU_", "RF_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "看板建築の商店 1けん（緑の正面）"
+    },
+    {
+      "file": "town/kanban2",
+      "slug": "tokyo-kanban-kenchiku-shophouse-kit",
+      "pick": ["FMO", "FTL", "RPT_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "看板建築の商店 2けん（白と黄色の正面）"
+    },
+    {
+      "file": "town/zakkyo2",
+      "slug": "tokyo-zakkyo-building-kit",
+      "pick": ["RPT_"],
+      "tex": 512,
+      "maxKB": 2500,
+      "note": "雑居ビル 2むね（高い・低い）"
+    },
+    {
+      "file": "town/zakkyo1",
+      "slug": "tokyo-zakkyo-building-kit",
+      "pick": ["GF_", "UB_", "UO_", "RF_", "VS_", "VSC_"],
+      "move": {
+        "RF_": [0, -3.2, 0],
+        "VSC_": [0, -3.2, 0]
+      },
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "雑居ビル 1むね（1階・2階・3階・屋上を重ねる）"
+    },
+    {
+      "file": "town/diner",
+      "slug": "town-shitamachi-diner-shopfront",
+      "pick": ["DN_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "下町の定食屋（2階建て）"
+    },
+    {
+      "file": "town/apartment",
+      "slug": "tokyo-midrise-apartment-kit",
+      "pick": ["BXL_", "BN_", "BXR_"],
+      "move": {
+        "BXL_": [5.4, 0, 0],
+        "BXR_": [-5.4, 0, 0]
+      },
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "5階建てのアパート（端・入口・端の3つを寄せる）"
+    },
+    {
+      "file": "town/konbini",
+      "slug": "tokyo-convenience-store-kit",
+      "pick": ["CVS_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "コンビニ（独立の店）。外の帯は青と緑にする（本物の店に見えないように）",
+      "retex": {
+        "lamps-BaseColor": [
+          ["#595d61", "#2f7fd1"],
+          ["#ce8b6c", "#3aa36a"]
+        ],
+        "lamps-Emission": [
+          ["#161719", "#102c49"],
+          ["#4d3124", "#143925"]
+        ]
+      }
+    },
+    {
+      "file": "town/koban",
+      "slug": "town-koban-police-box",
+      "pick": ["KBN_", "KUP_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "交番"
+    },
+    {
+      "file": "town/office-far",
+      "slug": "tokyo-office-facade-kit",
+      "pick": ["RPT_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "遠くのオフィスビル"
+    },
+    {
+      "file": "town/pole",
+      "slug": "japan-town-utility-pole-kit-astra-v001",
+      "tex": 512,
+      "maxKB": 600,
+      "note": "電柱"
+    },
+    {
+      "file": "town/streetlight",
+      "slug": "tokyo-streetlight-kit",
+      "pick": ["RL_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "住宅街の街灯"
+    },
+    {
+      "file": "town/vending-red",
+      "slug": "town-vending-machine",
+      "pick": ["VMR_"],
+      "tex": 512,
+      "maxKB": 600,
+      "note": "自動販売機（赤）"
+    },
+    {
+      "file": "town/post-round",
+      "slug": "town-street-post-box-kit",
+      "pick": ["PBR_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "丸いポスト"
+    },
+    {
+      "file": "town/taxi",
+      "slug": "tokyo-taxi-sedan-kit",
+      "tex": 512,
+      "maxKB": 800,
+      "note": "タクシー"
+    },
+    {
+      "file": "town/kei-car",
+      "slug": "town-parked-kei-car",
+      "pick": ["KCA_"],
+      "tex": 512,
+      "maxKB": 800,
+      "note": "軽自動車（白）"
+    },
+    {
+      "file": "town/bicycle",
+      "slug": "town-parked-bicycle-kit",
+      "pick": ["MCB_"],
+      "tex": 512,
+      "maxKB": 600,
+      "note": "自転車（ママチャリ）"
+    },
+    {
+      "file": "town/guardrail",
+      "slug": "town-pedestrian-guard-fence-kit",
+      "pick": ["GR4_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "歩道のガードレール（4m）"
+    },
+    {
+      "file": "town/bus-stop",
+      "slug": "town-bus-stop-kit",
+      "pick": ["POLE_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "バス停の標識（時刻表つき）"
+    },
+    {
+      "file": "town/bus-bench",
+      "slug": "town-bus-stop-kit",
+      "pick": ["BENCH_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "バス停のベンチ"
+    },
+    {
+      "file": "shrine/torii",
+      "slug": "town-neighborhood-shrine-torii-kit",
+      "pick": ["MJM_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "鳥居（赤）"
+    },
+    {
+      "file": "shrine/hall",
+      "slug": "town-shrine-small-hall-kit",
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "小さい社殿（拝殿と本殿）"
+    },
+    {
+      "file": "shrine/komainu",
+      "slug": "town-shrine-komainu-pair",
+      "tex": 512,
+      "maxKB": 800,
+      "note": "狛犬（一対）"
+    },
+    {
+      "file": "shrine/lantern",
+      "slug": "town-shrine-stone-lantern-chozubachi",
+      "pick": ["KSL_"],
+      "tex": 512,
+      "maxKB": 600,
+      "note": "石灯籠"
+    },
+    {
+      "file": "shrine/chozubachi",
+      "slug": "town-shrine-stone-lantern-chozubachi",
+      "pick": ["CZB_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "手水鉢"
+    }
+  ]
+}
