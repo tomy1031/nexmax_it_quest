@@ -67,7 +67,7 @@ const RIGHT: Record<string, string> = {
 };
 
 test("SES スキルシートと 面接の ステージを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(12 * 60 * 1000);
+  test.setTimeout(18 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -97,7 +97,7 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
   const tips: string[] = [];
   const wrongChoice = new Set<string>();
   let choices = 0;
-  const deadline = Date.now() + 11 * 60 * 1000;
+  const deadline = Date.now() + 17 * 60 * 1000; // 遅い 機械（CI）で 10分 かかった ことが ある
 
   while (Date.now() < deadline) {
     const p = await play(page);

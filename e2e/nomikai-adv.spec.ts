@@ -173,7 +173,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("飲み会の 上級を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(16 * 60 * 1000);
+  test.setTimeout(23 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -199,8 +199,8 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
   let closeRetry = false;
   let bossLines = 0;
   const wrongPick = new Set<string>();
-  // 遅い 機械（CI）で 5分半ほど（座敷を 足した）。持ち時間は その 2倍ちかく
-  const deadline = Date.now() + 15 * 60 * 1000;
+  // 遅い 機械（CI）で 13〜15分 かかる（2026-12-11。2つの ブランチで 15分を こえて 落ち、もう 1つは 13.4分で 通った）
+  const deadline = Date.now() + 22 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
