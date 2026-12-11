@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { reportWordCheck } from "@/lib/progress";
 import { useGame } from "@/lib/store";
@@ -75,6 +76,14 @@ function CheckCard({ ids }: { ids: string[] }) {
   const choose = (id: string) => {
     if (answered) return;
     setPicked(id);
+    // 先生の 画面へ: 答えた ことばを 1回 記録する
+    logAnswer({
+      kind: "word",
+      itemId: `word:${q.id}`,
+      label: word?.word ?? q.id,
+      answer: wordById(id)?.word ?? id,
+      result: id === q.id ? "ok" : "ng",
+    });
     if (id === q.id) {
       setOkCount((n) => n + 1);
       useGame.getState().passWord(q.id);
