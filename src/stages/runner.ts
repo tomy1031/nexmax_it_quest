@@ -320,11 +320,13 @@ export class StageRunner {
             target: beat.target,
             arrow: beat.arrow ?? true,
             hints: beat.hints ?? [],
+            ladder: beat.ladder,
             lines: beat.lines ?? [],
           },
           hintLevel: 0,
         });
-        this.startHints(beat.hints?.length ?? 0);
+        // 3段の ヒント（ladder）が あれば 3段、無ければ 今までの hints の 数（docs/design/12_1日目の流れ.md §3-1）
+        this.startHints(beat.ladder ? 3 : (beat.hints?.length ?? 0));
         return;
       case "clear-objective":
         this.clearHints();

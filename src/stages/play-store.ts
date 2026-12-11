@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { SceneId, SpeakerId, PanelId } from "@/content/schema";
+import type { HintLadder, SceneId, SpeakerId, PanelId } from "@/content/schema";
 
 /**
  * いま遊んでいるステージの画面の状態（保存しない）。runner が書き、画面の部品と 3D の場面が読む。
@@ -16,6 +16,8 @@ export interface Objective {
   target?: string;
   arrow: boolean;
   hints: string[];
+  /** 3段の ヒント（あれば hints の 代わりに 使う。docs/design/12_1日目の流れ.md §3）。 */
+  ladder?: HintLadder;
   lines: string[];
 }
 
@@ -44,6 +46,11 @@ export interface PlayState {
   line: Line | null;
   objective: Objective | null;
   hintLevel: number;
+  /**
+   * パネルの 💡（HintLadder）が 2段目で 光らせて いる 所（data-hint-target か Interactable の id）。
+   * 目当て（objective）の ladder の 光は ここに 入れず、hintTargetOf() が hintLevel から 出す。
+   */
+  hintTarget: string | null;
   choice: { prompt: string; options: string[] } | null;
   tip: string | null;
   panel: { id: PanelId; mode?: string } | null;
@@ -88,6 +95,7 @@ export const initialPlay: PlayState = {
   line: null,
   objective: null,
   hintLevel: 0,
+  hintTarget: null,
   choice: null,
   tip: null,
   panel: null,
@@ -175,3 +183,12 @@ export const playActions = {
     usePlay.setState({ why: null });
   },
 };
+
+/** いま ヒントで 光らせる 所。パネルが 開いて いる 間は パネルの 💡 の 物だけ、ほかは 目当ての ladder の 2段目。 */
+export function hintTargetOf(
+  s: Pick<PlayState, "panel" | "hintTarget" | "objective" | "hintLevel">,
+) {
+  if (s.panel || s.hintTarget) return s.hintTarget;
+  const ladder = s.objective?.ladder;
+  return ladder && s.hintLevel >= 2 ? ladder.look.target : null;
+}
