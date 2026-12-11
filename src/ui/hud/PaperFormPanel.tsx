@@ -6,6 +6,9 @@ import { formOf } from "@/lib/forms";
 import { allPassed, checkFields, type FieldResult } from "@/lib/paper-form";
 import { RubyText } from "@/ui/RubyText";
 
+/** 本人の ことを 書く 欄。先生の 画面へ 文字を 送らない。 */
+const PRIVATE_FIELDS = new Set(["name", "kana", "birth"]);
+
 /**
  * 自分で 書く 申込書（台本の panel "form"。mode が どの 申込書かを 決める。src/lib/forms.ts）。
  * - tennyu: 区役所の 転入届（docs/design/08_ランチと飲み会.md §5-2）。家の メモは 小さい 所から 書いて あり、
@@ -22,13 +25,13 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
   const check = () => {
     const r = checkFields(spec, texts);
     setResult(r);
-    // 先生の 画面へ: 欄ごとに 1行
+    // 先生の 画面へ: 欄ごとに 1行。本人の 名前・ふりがな・生年月日は 文字を 送らない（○✕だけ）
     for (const f of spec.fields)
       logAnswer({
         kind: "write",
         itemId: `form:${mode ?? "tennyu"}:${f.id}`,
         label: t(f.label),
-        answer: texts[f.id] ?? "",
+        answer: PRIVATE_FIELDS.has(f.id) ? "" : (texts[f.id] ?? ""),
         result: r[f.id]?.ok ? "ok" : "ng",
       });
     playSfx(allPassed(r) ? "ok" : "ng");
