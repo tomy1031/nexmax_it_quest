@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { Incident, IncidentDevice } from "@/content/schema";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   allTried,
   EMPTY_ISSUE,
+  ISSUE_FIELDS,
   judgeIssue,
   parseIncidentMode,
   PRIORITIES,
@@ -380,6 +382,13 @@ function CheckSteps({
                 className={`rounded-xl border-2 px-3 py-1 text-left text-lg leading-[2] font-extrabold ${picked === i ? "border-[#235d6e] bg-[#e3f1f4]" : "border-[#d9c49d] bg-white hover:bg-[#fff8ea]"}`}
                 onClick={() => {
                   playSfx(o.correct ? "ok" : "ng");
+                  logAnswer({
+                    kind: "choice",
+                    itemId: `incident:${incident.id}:repro`,
+                    label: q.ask,
+                    answer: o.text,
+                    result: o.correct ? "ok" : "ng",
+                  });
                   setPicked(i);
                 }}
                 data-testid={`incident-option-${i}`}
@@ -452,6 +461,29 @@ function IssueForm({
   const submit = () => {
     const r = judgeIssue(spec, texts, priority);
     setRes(r);
+    // 先生の 画面へ: 欄ごとに 1行（重要度は 選ぶ 答え）
+    for (const id of ISSUE_FIELDS)
+      logAnswer({
+        kind: "write",
+        itemId: `incident:${incident.id}:${id}`,
+        label: t(id === "title" ? "incident.issueTitle" : FIELD_LABEL[id]),
+        answer: texts[id],
+        result: r.items[id] ? "ok" : "ng",
+      });
+    logAnswer({
+      kind: "choice",
+      itemId: `incident:${incident.id}:priority`,
+      label: spec.priority.ask,
+      answer: priority ? t(PRIORITY_LABEL[priority]) : "",
+      result: r.priority ? "ok" : "ng",
+    });
+    logAnswer({
+      kind: "write",
+      itemId: `incident:${incident.id}:why`,
+      label: spec.priority.why.ask,
+      answer: texts.why,
+      result: r.why ? "ok" : "ng",
+    });
     if (!r.passed) {
       playSfx("ng");
       return;

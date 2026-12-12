@@ -17,6 +17,17 @@ export const learnerText = z
     "学生が読む文に < > { } | は使えない（ふりがなは辞書で付ける）",
   );
 
+/** 3段の ヒント（docs/design/12_1日目の流れ.md §3）。点は 引かない。何段まで 見たかは hintLevel（0〜3）に 記録する。 */
+export const hintLadder = z.object({
+  /** 1段目: 言葉の 意味だけ（content/words.json の id。1〜3つ）。ことばカードを 出す。 */
+  words: z.array(z.string()).min(1).max(3),
+  /** 2段目: 見る 所。target は 光らせる 所（HTML の data-hint-target か 3D の Interactable の id）。 */
+  look: z.object({ target: z.string().min(1), text: learnerText }),
+  /** 3段目: 答えに 近い ヒント（答えそのもの＝正解の 選択肢の 文・書く 文の 見本は 書かない）。 */
+  near: learnerText,
+});
+export type HintLadder = z.infer<typeof hintLadder>;
+
 export const furiganaEntry = z.tuple([z.string().min(1), z.string().regex(/^[ぁ-ゖー・\s]+$/)]);
 export const furiganaFile = z.object({
   $comment: z.string().optional(),
@@ -106,6 +117,10 @@ export const sceneId = z.enum([
   "street-rain",
   "tennoji-rain",
   "awaza-gate",
+  /** JR 京都駅の 改札の 中（週末の 京都: 停車駅の 表を 読んで 電車を 選ぶ。docs/design/13_週ごとの並び.md §6-1）。 */
+  "kyoto-eki",
+  /** 稲荷駅の 前から 伏見稲荷大社（大きい 鳥居・手水舎・本殿・千本鳥居・おみやげの 店。§6-1）。 */
+  "inari",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -119,6 +134,8 @@ export const panelId = z.enum([
   "talk",
   "team",
   "meeting",
+  /** ミーティングの あとに 議事録を 書く（mode は ミーティングの id。03_ステージ2.md §9-4）。 */
+  "minutes",
   "listening",
   "tester",
   "wrap-report",
@@ -149,8 +166,18 @@ export const panelId = z.enum([
   "redeliver",
   /** 郵便を 受け取る サイン（指で 書く。§5-7）。 */
   "sign",
+  /** 服装の きまりの 謎解き（カレンダーに 服の カードを 置く → 理由を 1文で 書く。content/dress-code.json。docs/design/12_1日目の流れ.md §1-2）。 */
+  "dress-code",
+  /** 授業の 受け方を その場で やって みる（mode: hint = 💡の 練習・stop = 場面で 止まる。docs/design/12_1日目の流れ.md §1-3）。 */
+  "jugyo",
   /** 給料明細（mode: read = 読む 確認・keisan = 手取りを 計算・machigai = 山田さんの まちがい・kakei = 予算。docs/design/08_ランチと飲み会.md §5-8）。 */
   "meisai",
+  /** 情報セキュリティの 研修（mode: lock・inbox・report・password・code・yamada・promise。content/security.json。docs/design/09 §14）。 */
+  "security",
+  /** 先輩の 依頼を 聞き取る（mode: kiku = 声で 聞く・hatena = 足りない 所に「？」・memo = 依頼メモを うめる・tanaka = 田中さんの 話・ai = AI に たのむ。content/irai.json。docs/design/12_1日目の流れ.md §5-3）。 */
+  "irai",
+  /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4。有給 yukyu では morau = もらえる 月・yotei = 休む 日・shimekiri = 申請の 締め切り・shonin = 承認の 知らせ。content/yukyu.json）。 */
+  "kintai",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -165,6 +192,8 @@ type BeatShape =
       target?: string;
       arrow?: boolean;
       hints?: string[];
+      /** 3段の ヒント。あれば hints の 代わりに 25・45・70秒で 1段ずつ 出す。 */
+      ladder?: HintLadder;
       /** 文の前に出す線のマーク（御堂筋線なら ["M"]）。 */
       lines?: string[];
     }
@@ -192,9 +221,16 @@ type BeatShape =
   | { t: "todo-done"; id: string }
   | { t: "memo-add"; id: string; title: string; text: string }
   | { t: "wear"; outfit: "suit" | "casual" | "kigurumi" | "pajama" }
+  | { t: "by-outfit"; suit: BeatShape[]; other: BeatShape[] }
   | { t: "pose"; pose: "bow" | "sit" | "stand"; anchor?: string }
-  | { t: "dream"; image?: string; items: { text: string; icon: string; x?: number; y?: number }[] }
+  | {
+      t: "dream";
+      image?: string;
+      title?: string;
+      items: { text: string; icon: string; x?: number; y?: number }[];
+    }
   | { t: "word-check" }
+  | { t: "day-clock"; mode: "today" | "complete" }
   | { t: "end" };
 
 export const beat: z.ZodType<BeatShape> = z.lazy(() =>
@@ -211,6 +247,7 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
       target: z.string().optional(),
       arrow: z.boolean().optional(),
       hints: z.array(learnerText).max(3).optional(),
+      ladder: hintLadder.optional(),
       lines: z.array(z.string()).optional(),
     }),
     z.object({ t: z.literal("clear-objective") }),
@@ -264,6 +301,11 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({ t: z.literal("memo-add"), id: z.string(), title: learnerText, text: learnerText }),
     /** 服を着せる（朝は 寝巻きで 起きる）。 */
     z.object({ t: z.literal("wear"), outfit: z.enum(["suit", "casual", "kigurumi", "pajama"]) }),
+    /**
+     * 自分の 服で 分かれる 台本（スーツなら suit、ほかの 服なら other を 流す）。
+     * 服は どれでも 選べる（tomy さん 2026-12-11）ので、叱らずに 言い方だけ 変える。
+     */
+    z.object({ t: z.literal("by-outfit"), suit: z.array(beat), other: z.array(beat) }),
     /** 自分の しせい（おじぎ・席に すわる・立つ）。sit は anchor の 場所に すわる。 */
     z.object({
       t: z.literal("pose"),
@@ -274,6 +316,8 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
       t: z.literal("dream"),
       /** 思いうかべる場面の絵（public/ からの道。例 "/img/dream/weekend.webp"）。あれば絵文字の代わりに出す。 */
       image: z.string().optional(),
+      /** 上に 出す 見出し（無ければ「週末に 行って みたいな……」）。授業の 受け方の「今日の 流れ」など。 */
+      title: learnerText.optional(),
       /** x・y は、絵の中で その名前を出す所（絵の左上からの %）。 */
       items: z
         .array(
@@ -288,6 +332,11 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     }),
     /** 場面の「ことば チェック」を ここで 出す（書かなければ 場面の 終わりに 出る）。 */
     z.object({ t: z.literal("word-check") }),
+    /**
+     * 1日の 時計（content/day-clock.json。docs/design/12_1日目の流れ.md §7-2）を 大きく 出して「つぎへ」を 待つ。
+     * today = 今日の 流れ（今の ステージに 印）。complete = その 日の 最後（スタンプが 全部 そろう 動き）。
+     */
+    z.object({ t: z.literal("day-clock"), mode: z.enum(["today", "complete"]) }),
     z.object({ t: z.literal("end") }),
   ]),
 );
@@ -839,7 +888,12 @@ export const dengonTask = z.object({
   noCrib: z.boolean().optional(),
   /** AI に わたす 場面の 説明（英語）。 */
   context: z.string().min(1),
-  fields: z.array(dengonField).length(4),
+  /** 欄（はじめの 取り次ぎ（toritsugi）は だれから・用件の 2つ。伝言メモは 4つ）。id は 重ならない。 */
+  fields: z
+    .array(dengonField)
+    .min(2)
+    .max(4)
+    .refine((fs) => new Set(fs.map((f) => f.id)).size === fs.length),
 });
 export type DengonTask = z.infer<typeof dengonTask>;
 
@@ -1022,8 +1076,8 @@ export const kyuryoFile = z.object({
   slips: z.array(payslip).min(1),
   /** 読む 確認（選択式。明細を 見ながら 答える）。 */
   quiz: z.array(slipQuiz).min(1),
-  /** 自分で 計算して 手取りを 入れる（slip の id）。 */
-  keisan: z.object({ slip: z.string(), ng: learnerText, ok: learnerText, hint: learnerText }),
+  /** 自分で 計算して 手取りを 入れる（slip の id）。ヒントは 3段（§3-3: 1 総支給額・控除 → 2 合計の 行を 光らせる → 3 式）。 */
+  keisan: z.object({ slip: z.string(), ng: learnerText, ok: learnerText, ladder: hintLadder }),
   /** 山田さんの 明細の まちがいを 見つける（メモと くらべる）。rows の どれを 押しても 正解。 */
   machigai: z.object({
     slip: z.string(),
@@ -1050,6 +1104,168 @@ export const kyuryoFile = z.object({
   }),
 });
 export type KyuryoFile = z.infer<typeof kyuryoFile>;
+
+// ── 先輩の 小さな 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
+
+/** 依頼メモの 欄（何を・どこに・いつまで・どう なれば OK）。 */
+export const IRAI_FIELDS = ["nani", "doko", "itsu", "ok"] as const;
+export type IraiFieldId = (typeof IRAI_FIELDS)[number];
+const iraiField = z.object({
+  id: z.enum(IRAI_FIELDS),
+  label: learnerText,
+  /** 下書きの メモ（依頼の 文だけで 書いた もの。分かった つもりの 所も ある）。無ければ 空の 欄。 */
+  draft: learnerText.optional(),
+  /** 依頼の 文だけで 分かるか（false の 欄に「？」を 置くのが 正解）。 */
+  known: z.boolean(),
+  /** ？の 置き方が ちがう ときの 理由（次に 見る こと 1つ）。 */
+  miss: learnerText,
+  /** ヘンディさんの 答え（質問の あとの セリフ。メモの 🔊 でも 言う）。known の 欄には 無い。 */
+  answer: learnerText.optional(),
+});
+const iraiChip = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** どの 欄の 答えの 候補か。 */
+  field: z.enum(IRAI_FIELDS),
+  text: learnerText,
+  correct: z.boolean().optional(),
+  /** まちがえた ときの 理由（correct で ない 札だけ）。 */
+  miss: learnerText.optional(),
+});
+export const iraiFile = z.object({
+  $comment: z.string().optional(),
+  /** ヘンディさんの 依頼（声で 聞く。字は 1回 聞いた あとに 出る）。 */
+  request: learnerText,
+  /** 画面の 見本（作り物の 社内の お知らせの 画面。実在の 製品の 名前は 使わない）。 */
+  portal: z.object({
+    title: learnerText,
+    items: z.array(learnerText).min(2).max(4),
+    /** 「どこ？」の 候補（光る 所）。right が ヘンディさんの 答え。 */
+    spots: z.array(z.object({ id: z.string().regex(/^[a-z]+$/), label: learnerText })).length(3),
+    right: z.string(),
+    /** 足す ボタンの 字と、押すと 出る 画面の 題。 */
+    button: learnerText,
+    form: learnerText,
+  }),
+  fields: z.array(iraiField).length(4),
+  hatena: z.object({ ok: learnerText, ladder: hintLadder }),
+  memo: z.object({ chips: z.array(iraiChip).min(6), ok: learnerText }),
+  /** 田中さん（登場人物で ない 人）の 話。先月の 依頼と、チャットの 記録。 */
+  tanaka: z.object({
+    request: learnerText,
+    log: z.array(z.object({ who: z.enum(["tanaka", "hendy"]), text: learnerText })).min(3),
+  }),
+  /** AI に たのむ（遊び心の 1手。依頼の 文だけ と 4つの メモ の どちらを わたすか）。 */
+  ai: z.object({
+    ask: learnerText,
+    wrong: learnerText,
+    ng: learnerText,
+    right: learnerText,
+    ok: learnerText,
+    done: learnerText,
+  }),
+});
+export type IraiFile = z.infer<typeof iraiFile>;
+// ── 勤怠と 退勤（content/kintai.json。1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） ──
+
+/** 時刻（「08:54」）。空は 打刻もれ。 */
+const kintaiTime = z.string().regex(/^(\d{2}:\d{2})?$/);
+/** 長さ（「1:00」）。 */
+const kintaiDur = z.string().regex(/^\d:\d{2}$/);
+export const kintaiFile = z.object({
+  $comment: z.string().optional(),
+  /** 勤怠の 画面の 名前（作り物。実在の 製品の 名前は 使わない。英字）。 */
+  system: z.string().regex(/^[\x20-\x7e]+$/),
+  teiji: z.object({ start: hhmm, end: hhmm, rest: kintaiDur }),
+  /** 今日（入社式の 日）。gate = 出勤（ビルの ゲート）・rest = 休けいの 長さ・out = 退勤の 機械を 押す 時刻。 */
+  today: z.object({
+    gate: hhmm,
+    rest: kintaiDur,
+    out: hhmm,
+    /** 1日の 線の 図に 置く 出来事（時刻の 順）。kind: gate = 出勤の 手がかり・rest = 休けいの 手がかり。 */
+    events: z
+      .array(
+        z.object({
+          at: hhmm,
+          to: hhmm.optional(),
+          icon: z.string().min(1),
+          label: learnerText,
+          kind: z.enum(["gate", "rest"]).optional(),
+        }),
+      )
+      .min(3),
+  }),
+  /** 見本の 表（山田さんは 架空の 人）。out が 空 = 打刻もれ。 */
+  yamada: z.object({
+    rows: z.array(z.object({ day: learnerText, in: kintaiTime, out: kintaiTime })).min(3),
+  }),
+  /** 見本の 表を 読む 確認（選択式。読む 確認なので 選ぶ 形で よい）。 */
+  yomu: z.object({
+    questions: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          ask: learnerText,
+          options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
+          ok: learnerText,
+          ng: learnerText,
+        }),
+      )
+      .min(1),
+    ladder: hintLadder,
+  }),
+  /** 今日の 出勤と 休けいを 自分で 入れる（選択式に しない）。 */
+  nyuryoku: z.object({ ladder: hintLadder }),
+});
+export type KintaiData = z.infer<typeof kintaiFile>;
+
+// ── 有給休暇（content/yukyu.json。2日目以降。docs/design/12_1日目の流れ.md §6 の 11・12_付録_yukyuの材料.md） ──
+
+export const yukyuFile = z.object({
+  $comment: z.string().optional(),
+  /** 有給が もらえる 決まり（入社から months か月で days 日。労働基準法 39条。docs/research/有給休暇.md）。 */
+  grant: z.object({ months: z.number().int().min(1).max(12), days: z.number().int().min(1) }),
+  /** 申請の 締め切り（休む 日の 何日 前まで。会社の 決まり。作り物）。 */
+  noticeDays: z.number().int().min(1).max(60),
+  /** 有給が もらえる 月を 選ぶ（読む・考える 確認。選ぶ 形で よい）。 */
+  morau: z.object({
+    ask: learnerText,
+    rule: learnerText,
+    ok: learnerText,
+    early: learnerText,
+    late: learnerText,
+    ladder: hintLadder,
+  }),
+  /** 休む 日を 選ぶ（11月の 第2週の 月〜金。day は 月曜日=1）。why が ある 予定の 日は 休めない。 */
+  yotei: z.object({
+    ask: learnerText,
+    need: z.number().int().min(1).max(5),
+    rows: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          icon: z.string().min(1),
+          name: learnerText,
+          color: z.string().regex(/^#[0-9a-f]{6}$/),
+          busy: z.array(
+            z.object({
+              day: z.number().int().min(1).max(5),
+              what: learnerText,
+              why: learnerText.optional(),
+            }),
+          ),
+        }),
+      )
+      .min(2),
+    ok: learnerText,
+    done: learnerText,
+    ladder: hintLadder,
+  }),
+  /** 申請の 締め切りの 日を 自分で 書く（選択式に しない）。 */
+  shimekiri: z.object({ ask: learnerText, rule: learnerText, ok: learnerText, ladder: hintLadder }),
+  /** 承認の 知らせ。 */
+  shonin: z.object({ title: learnerText, body: learnerText, by: learnerText }),
+});
+export type YukyuData = z.infer<typeof yukyuFile>;
 
 // ── チャットで 先輩に 質問する（content/shitsumon.json。docs/design/09_チケットと朝礼.md §12） ──
 
@@ -1147,6 +1363,88 @@ export const shitsumonFile = z.object({
   $comment: z.string().optional(),
   tasks: z.array(shitsumonTask).min(1),
 });
+
+// ── 情報セキュリティの 研修（content/security.json。docs/design/09_チケットと朝礼.md §14） ──
+
+/** 怪しい メールの 見分ける 所（差出人・あわてさせる 言葉・リンクの 行き先・添付）。 */
+export const SECURITY_CHECK_KINDS = ["from", "urgent", "link", "attach"] as const;
+export type SecurityCheckKind = (typeof SECURITY_CHECK_KINDS)[number];
+const securityCheckKind = z.enum(SECURITY_CHECK_KINDS);
+/** メールの 押せる 所（from・subject・body-0〜・link・attach）。 */
+const securityPart = z.string().regex(/^(from|subject|link|attach|body-\d+)$/);
+const securityMail = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    /** 作り物の 怪しい メールか。 */
+    fake: z.boolean(),
+    fromName: learnerText,
+    /** 作り物の アドレス（.example だけ。実在の 会社の アドレスを 使わない）。 */
+    address: z.string().regex(/^[a-z0-9._-]+@[a-z0-9.-]+\.example$/),
+    time: z.string().regex(/^\d{2}:\d{2}$/),
+    subject: learnerText,
+    body: z.array(learnerText).min(1),
+    /** 見える 字（text）と 本当の 行き先（href）。本当には 開かない。 */
+    link: z
+      .object({
+        text: z.string().regex(/^https?:\/\/[\x21-\x7e]+$/),
+        href: z.string().regex(/^https?:\/\/[\x21-\x7e]+$/),
+      })
+      .optional(),
+    attach: z.object({ name: z.string().regex(/^[\x20-\x7e]+$/), size: z.string() }).optional(),
+    /** 怪しい 所（怪しい メールだけ）。同じ kind の 所は どれか 1つ 押せば よい。 */
+    spots: z.array(z.object({ part: securityPart, kind: securityCheckKind, note: learnerText })),
+    /** 怪しい メールを「だいじょうぶ」に した ときの 直す こと。 */
+    safeWrong: learnerText.optional(),
+    /** 本物の メールを「怪しい」に した ときの 直す こと。 */
+    realNote: learnerText.optional(),
+  })
+  .refine(
+    (m) => (m.fake ? m.spots.length > 0 && !!m.safeWrong : m.spots.length === 0 && !!m.realNote),
+    {
+      message: "怪しい メールは spots と safeWrong、本物は realNote が 要る",
+    },
+  );
+export type SecurityMail = z.infer<typeof securityMail>;
+export const securityFile = z.object({
+  $comment: z.string().optional(),
+  inbox: z.object({
+    owner: z.string(),
+    checks: z.array(z.object({ id: securityCheckKind, title: learnerText, text: learnerText })),
+    mails: z.array(securityMail).min(2),
+    /** 怪しい 所を さがす ときの 3段の ヒント（docs/design/12_1日目の流れ.md §5-2）。 */
+    ladder: hintLadder,
+  }),
+  /** 怪しい メールを 先輩に チャットで 報告する（欄ごとに 自分で 書く。判定は shitsumon と 同じ 決まり）。 */
+  report: z.object({
+    time: z.string().regex(/^\d{2}:\d{2}$/),
+    /** AI に 渡す 場面の 説明（英語。学生は 読まない）。 */
+    context: z.string().min(1),
+    fields: z.array(shitsumonField).min(1),
+    reply: z.array(learnerText).min(1),
+  }),
+  password: z.object({
+    service: learnerText,
+    user: z.string(),
+    /** 総務省「国民のための サイバーセキュリティサイト」の「最低でも 10文字 以上」（docs/research/情報セキュリティ.md）。 */
+    min: z.number().int().min(8),
+    /** 入れては いけない 言葉（名前・会社・続いた 字。小文字で 見る）。 */
+    bad: z.array(z.string().regex(/^[a-z0-9]+$/)).min(1),
+  }),
+  /** 架空の 山田さんが すぐ 報告した 話（チャットの 記録と 時間の 流れ）。 */
+  yamada: z.object({
+    log: z.array(
+      z.object({
+        time: z.string().regex(/^\d{2}:\d{2}$/),
+        who: z.enum(["yamada", "hendy"]),
+        text: learnerText,
+      }),
+    ),
+    steps: z.array(z.object({ time: z.string(), text: learnerText })).min(2),
+  }),
+  /** 研修の おわりに 書く 約束（1文）。 */
+  promise: z.object({ context: z.string().min(1), field: shitsumonField }),
+});
+export type SecurityData = z.infer<typeof securityFile>;
 
 // ── 本番の エラー（content/incidents.json。docs/design/09_チケットと朝礼.md §8） ──
 
@@ -1704,6 +2002,77 @@ export const meetingCard = z.object({
 });
 export type MeetingCard = z.infer<typeof meetingCard>;
 
+/** 上級（03_ステージ2.md §9-1）: カードごとの 1回目の 答えと 深掘りの 形。2回目の 答えは カードの secret。 */
+export const meetingAdvCard = z.object({
+  /** reason = 理由を 聞く ／ confirm = あいまいな 答えを 確かめる。 */
+  kind: z.enum(["reason", "confirm"]),
+  /** 山本社長の 1回目の 答え（短い・あいまい）。 */
+  first: learnerText,
+  /** 深掘りに 要る 言葉（どれか 1つ。学生は 見ない）。 */
+  need: keywordList.min(1),
+});
+export type MeetingAdvCard = z.infer<typeof meetingAdvCard>;
+
+const byKind = z.object({ reason: learnerText, confirm: learnerText });
+
+/** 議事録の 欄（03_ステージ2.md §9-4）。 */
+export const minutesFieldId = z.enum(["decided", "open", "next"]);
+export type MinutesFieldId = z.infer<typeof minutesFieldId>;
+
+export const meetingMinutes = z.object({
+  title: learnerText,
+  /** AI に わたす 場面の 説明（英語。学生は 読まない）。 */
+  context: z.string(),
+  fields: z
+    .array(
+      z.object({
+        id: minutesFieldId,
+        label: learnerText,
+        /** 欄の 説明（書く 助けは これだけ。文の 型・お手本は 出さない）。 */
+        help: learnerText,
+        /** AI への 問い（英語）。 */
+        check: z.string(),
+        /** 欄が ✕・△の ときに 次に する こと。 */
+        fix: z.object({ missing: learnerText, partial: learnerText }),
+      }),
+    )
+    .length(3),
+  /** 開いた カードの 事実の 言葉（決まった こと）。 */
+  facts: z.record(z.string(), keywordList.min(1)),
+  /** 半分・開いて いない カードの 言葉（まだ 決まって いない こと）。 */
+  cardWords: z.record(z.string(), keywordList.min(1)),
+  /** ミーティングの おわりに 山本社長が 台本で「相談中」と 言う こと（undecided の id。メモに いつも 出す）。 */
+  said: z.array(z.string()),
+  /** まだ 決まって いない ことの 言葉（写真・相談中 など）。 */
+  openWords: keywordList.min(1),
+  /** 次に する ことの 言葉（来週・メール・返事 など）。 */
+  nextWords: keywordList.min(1),
+  /** です・ます で 書いて いない ときの 次に する こと。 */
+  politeFix: learnerText,
+  memoTitle: learnerText,
+});
+export type MeetingMinutes = z.infer<typeof meetingMinutes>;
+
+export const meetingAdv = z.object({
+  cards: z.record(z.string(), meetingAdvCard),
+  /** どの 形でも 通す 深掘りの 言葉（「もう 少し くわしく」）。 */
+  always: keywordList,
+  /** 深掘りに 要る 言葉が 無い ときの 山本社長の 返事。 */
+  again: learnerText,
+  /** 1回目の 答えの あとに 出す 次に する こと。 */
+  next: byKind,
+  /** カードが 開いた ときの ひとこと。 */
+  opened: byKind,
+  /** 深掘りに 要る 言葉が 無い ときの ひとこと。 */
+  miss: byKind,
+  /** 2回 続けて 入らなかった ときの ひとこと。 */
+  handoff: learnerText,
+  /** 結果の 画面の 見出し（まだ はっきり して いない こと）。 */
+  halfTitle: learnerText,
+  minutes: meetingMinutes,
+});
+export type MeetingAdv = z.infer<typeof meetingAdv>;
+
 export const meetingFile = z.object({
   $comment: z.string().optional(),
   id: z.string(),
@@ -1771,6 +2140,8 @@ export const meetingFile = z.object({
         good: z.boolean(),
         tip: z.string(),
         reason: learnerText,
+        /** 上級: 新人の 返事の 前の 山本社長の 文。 */
+        before: learnerText.optional(),
       }),
     ),
   }),
@@ -1788,6 +2159,8 @@ export const meetingFile = z.object({
       result: z.enum(["new", "bonus", "known", "undecided", "offTopic", "unclear"]).optional(),
     }),
   ),
+  /** 上級の 決まり（あれば 上級の 形。03_ステージ2.md §9）。 */
+  adv: meetingAdv.optional(),
 });
 export type MeetingFile = z.infer<typeof meetingFile>;
 
@@ -1799,12 +2172,14 @@ export const bugTask = z.object({
   screen: learnerText,
   /** public/ からの 相対パス（例: "tools/bug_report/site1-food-order/app.html"）。 */
   site: z.string().regex(/^tools\/bug_report\/[a-z0-9-]+\/app\.html$/),
-  /** どんな 画面かの 説明。 */
+  /** なぞの カードの 絵（絵文字 1つ）。 */
+  icon: z.string().min(1),
+  /** どんな 画面かの 説明（なぞの カードの「きまり」。画面の 動きと 見くらべる）。 */
   about: learnerText,
-  /** テストの しかた。 */
-  usage: learnerText,
-  /** ヒント。 */
-  hint: learnerText,
+  /** 3段の ヒント（docs/design/12_1日目の流れ.md §1-5・§3）。look.target は bug-<id>。 */
+  ladder: hintLadder,
+  /** 2段目で 光らせる 所（テストする 画面の 中の CSS セレクタ。テスト画面は iframe なので、パネルが 中に 光を 付ける）。 */
+  lookAt: z.string().min(1),
   /** この 画面の 報告の 形。point は 大事な こと 1つ。action・actual・expected は 欄に 出す 文の 型（＿＿ を うめる）。 */
   report: z.object({
     point: learnerText,
@@ -1826,12 +2201,17 @@ export type BugTask = z.infer<typeof bugTask>;
 
 export const bugTasksFile = z.object({
   $comment: z.string().optional(),
-  /** ステージ2 クリアに 必要な 報告の 数。 */
+  /** ステージ2 クリアに 必要な 報告の 数（はじめの requiredCount この 画面が 今日の なぞ。残りは「もっと さがす」）。 */
   requiredCount: z.number().int().min(1),
   /** Gemini Live で ヘンディさんが バグ報告を 聞く ときの 指示文（英語）。 */
   hendyPersona: z.string().min(1),
   /** ヘンディさんの 声。 */
   hendyVoice: z.string().min(1),
+  /** 3D の オフィスを 歩く 目当て（自分の 席へ・ヘンディさんへ）の 3段の ヒント（docs/design/12_1日目の流れ.md §3-4）。 */
+  walk: z.object({
+    desk: z.object({ ladder: hintLadder }),
+    hendy: z.object({ ladder: hintLadder }),
+  }),
   tasks: z.array(bugTask).min(1),
 });
 export type BugTasksFile = z.infer<typeof bugTasksFile>;
@@ -2126,3 +2506,85 @@ export const libraryDirectionFile = z.object({
   manga: z.record(z.string(), z.array(z.array(z.number().int().min(0).nullable()))),
 });
 export type LibraryDirection = z.infer<typeof libraryDirectionFile>;
+
+// ── 服装の きまりの 謎解き（content/dress-code.json。docs/design/12_1日目の流れ.md §1-2） ──
+
+export const dressCodeFile = z.object({
+  $comment: z.string().optional(),
+  /** きまりの 表（ヘンディさんの 話。絵文字と 短い 文）。 */
+  rules: z
+    .array(
+      z.object({
+        id: z.string(),
+        icon: z.string(),
+        when: learnerText,
+        wear: learnerText,
+        ng: z.boolean().optional(),
+      }),
+    )
+    .min(2),
+  /** 服の カード。 */
+  cards: z.array(z.object({ id: z.string(), icon: z.string(), label: learnerText })).min(3),
+  /** カレンダーの 日。ok は 置いて よい カード、why は まちがえた ときの 1文。 */
+  days: z
+    .array(
+      z.object({
+        id: z.string(),
+        date: learnerText,
+        icon: z.string(),
+        what: learnerText,
+        ok: z.array(z.string()).min(1),
+        why: learnerText,
+      }),
+    )
+    .min(2),
+  ladder: hintLadder,
+  /** 理由を 1文で 書く（書く 練習。選ぶ 形に しない）。 */
+  write: z.object({
+    day: z.string(),
+    prompt: learnerText,
+    /** どれか 1つが 入って いれば 正解（キーが 無くても 動く 判定）。 */
+    keys: z.array(z.string()).min(1),
+    /** 文の 型（初級の 助け。答えの 全文は 書かない）。 */
+    pattern: learnerText,
+    ng: learnerText,
+    ok: learnerText,
+  }),
+  /** 💡の 練習（入社式の 授業の 受け方）。 */
+  hintQuiz: z.object({
+    question: learnerText,
+    /** 見る 物（お知らせの 小さな カード。id は 2段目で 光らせる 所）。 */
+    card: z.array(z.object({ id: z.string(), text: learnerText })).min(1),
+    options: z.array(learnerText).min(2),
+    answer: z.number().int().min(0),
+    ladder: hintLadder,
+  }),
+});
+export type DressCode = z.infer<typeof dressCodeFile>;
+
+// ── 1日の 時計（content/day-clock.json。docs/design/12_1日目の流れ.md §7-2） ──
+
+export const dayClockFile = z.object({
+  $comment: z.string().optional(),
+  days: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        /** 日の 名前（content/ui.json の キー。例「1日目」）。 */
+        dayKey: z.string(),
+        /** この 日に 並べる エリア（stage-order.ts の AREAS の id）。並びは STAGE_ORDER の 順。 */
+        areas: z.array(z.string()).min(1),
+        /** ステージ（保存の id）ごとの 時刻（H:MM・24時間）・絵（public/img/ui/flow/ の 名前）・短い 題（ui.json の キー）。 */
+        steps: z.record(
+          z.string(),
+          z.object({
+            time: z.string().regex(/^([01]?\d|2[0-3]):[0-5]\d$/),
+            img: z.string().regex(/^[a-z-]+$/),
+            labelKey: z.string(),
+          }),
+        ),
+      }),
+    )
+    .min(1),
+});
+export type DayClockData = z.infer<typeof dayClockFile>;

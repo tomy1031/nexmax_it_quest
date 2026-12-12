@@ -211,7 +211,7 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
           ? "かた"
           : text[i] === "中" && text.endsWith("じゅんび", i)
             ? "ちゅう"
-            : text[i] === "袋" && text.endsWith("レジ", i)
+            : text[i] === "袋" && (text.endsWith("レジ", i) || text.endsWith("ごみ", i))
               ? "ぶくろ"
               : text[i] === "口" && (text.endsWith("のりかえ", i) || text.endsWith("ねこ", i))
                 ? "ぐち"
@@ -223,7 +223,9 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
                         text.endsWith("の ", i) ||
                         text.endsWith("の", i) ||
                         text.endsWith("い ", i) ||
-                        text.endsWith("い", i)) &&
+                        text.endsWith("い", i) ||
+                        // 「会う 日」「来る 日」「行く 日」（動詞の あとの 日は ひ）
+                        /[うるくすつむぶぐ] ?$/.test(text.slice(Math.max(0, i - 2), i))) &&
                       !KANJI.test(text[i + 1] ?? "")
                     ? "ひ"
                     : text[i] === "人" && i > 0 && /[3-9３-９]/.test(text[i - 1] ?? "")

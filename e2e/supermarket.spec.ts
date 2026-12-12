@@ -48,7 +48,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("日曜日の スーパーを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(11 * 60 * 1000);
+  test.setTimeout(17 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -64,13 +64,15 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // 町の 地図の 生活の 通りに、コンビニの となりの スーパーが ある。ステージ2を クリアする 前は 開かない
+  // 1週目の 日曜日に スーパーが ある。帰りの 電車を クリアする 前は 開かない
   await page.goto("/stages");
+  await page.getByTestId("area-tab-week1end").click();
   await expect(page.getByTestId("stage-tab-supermarket")).toBeVisible();
   await page.getByTestId("stage-tab-supermarket").click();
   await expect(page.getByTestId("stage-card-supermarket")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("supermarket-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-week1end").click();
   await page.getByTestId("stage-tab-supermarket").click();
   await expect(page.getByTestId("supermarket-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -84,7 +86,8 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
   const tips: string[] = [];
   const wrongChoice = new Set<string>();
   let choices = 0;
-  const deadline = Date.now() + 10 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
+  const deadline = Date.now() + 16 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);

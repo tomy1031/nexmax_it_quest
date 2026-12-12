@@ -1,6 +1,7 @@
 import { useState } from "react";
 import researchJson from "@content/research.json";
 import type { ResearchSite } from "@/content/schema";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
@@ -29,6 +30,17 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
   const answer = (blockId: string | null) => {
     if (!question || verdict?.ok) return;
     const ok = question.answer === blockId;
+    // 先生の 画面へ: 押した 文を 1回 記録する（「サイトに 書いて いない」も 答えの 1つ）
+    logAnswer({
+      kind: "choice",
+      itemId: `research:${site.id}:${question.id}`,
+      label: question.ask,
+      answer:
+        blockId === null
+          ? t("research.none")
+          : (site.pages.flatMap((p) => p.blocks).find((b) => b.id === blockId)?.text ?? blockId),
+      result: ok ? "ok" : "ng",
+    });
     playSfx(ok ? "ok" : "click");
     const key = ok
       ? blockId === null

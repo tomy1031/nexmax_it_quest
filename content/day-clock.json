@@ -1,0 +1,19 @@
+{
+  "$comment": "1日の 時計（docs/design/12_1日目の流れ.md §7-2）。日ごとに、どの エリアの ステージを 並べるか（areas）と、ステージごとの 時刻・絵・短い 題（steps。キーは 保存の id = stage-order.ts の save）。並びは src/app/stage-order.ts の STAGE_ORDER の 順を そのまま 使う（ここでは 並べない）。img は public/img/ui/flow/ の 絵の 名前。labelKey / dayKey は content/ui.json の キー。2日目・2週目などの 日を 足す ときは days に 1つ 足す。",
+  "days": [
+    {
+      "id": "day1",
+      "dayKey": "clock.day1",
+      "areas": ["day1", "day1pm"],
+      "steps": {
+        "stage1": { "time": "8:30", "img": "station", "labelKey": "clock.stage1" },
+        "lunch": { "time": "12:00", "img": "bento", "labelKey": "clock.lunch" },
+        "security": { "time": "13:00", "img": "idcard", "labelKey": "clock.security" },
+        "stage2": { "time": "14:00", "img": "magnifier", "labelKey": "clock.stage2" },
+        "irai": { "time": "15:30", "img": "memo", "labelKey": "clock.irai" },
+        "kintai": { "time": "17:30", "img": "clock", "labelKey": "clock.kintai" },
+        "konbini": { "time": "18:00", "img": "onigiri", "labelKey": "clock.konbini" }
+      }
+    }
+  ]
+}

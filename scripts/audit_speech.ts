@@ -29,6 +29,7 @@ function normalizeDigits(s: string): string {
   return s
     .replace(/じゅうごふん/g, "15ふん")
     .replace(/さんじゅっぷん/g, "30ぷん")
+    .replace(/にじゅうよんぷん/g, "24ぷん")
     .replace(/にじゅっぷん/g, "20ぷん")
     .replace(/じゅっぷん/g, "10ぷん")
     .replace(/ごふん/g, "5ふん")
@@ -56,6 +57,8 @@ type Beat = {
   hints?: string[];
   options?: { text: string; then?: Beat[] }[];
   else?: Record<string, Beat[]>;
+  suit?: Beat[];
+  other?: Beat[];
 };
 
 for (const f of fs.readdirSync("content/stages").filter((x) => x.endsWith(".json"))) {
@@ -78,6 +81,10 @@ for (const f of fs.readdirSync("content/stages").filter((x) => x.endsWith(".json
         }
       }
       if (b.t === "wait" && b.else) for (const arr of Object.values(b.else)) walk(arr, ctx);
+      if (b.t === "by-outfit") {
+        walk(b.suit, ctx);
+        walk(b.other, ctx);
+      }
     }
   };
   for (const s of j.sections) walk(s.beats, s.id);

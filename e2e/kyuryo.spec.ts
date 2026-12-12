@@ -22,6 +22,7 @@ type Play = {
   waitingFor: string | null;
   wordPreview: string[] | null;
   wordCheck: string[] | null;
+  hintLevel: number;
 };
 
 type StageJson = {
@@ -80,20 +81,65 @@ async function readQuiz(page: Page) {
   await page.getByTestId("meisai-done").click();
 }
 
+/**
+ * 3段の ヒント（docs/design/12_1日目の流れ.md §3）。止まると 💡 が ゆれる → 1 ことば（カードが 開く）→
+ * 2 総支給額と 控除合計の 行が 光る → 3 式。先生の 画面の 💡（hintLevel）は 3。
+ */
+async function hintLadder(page: Page) {
+  const ladder = page.getByTestId("hint-ladder");
+  const btn = page.getByTestId("hint-ladder-btn");
+  await expect(ladder).toHaveAttribute("data-level", "0");
+  // ?fast=1 では 25秒 → 0.25秒
+  await expect(ladder).toHaveAttribute("data-nudge", "1");
+  await expect(page.getByTestId("hint-ladder-nudge")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/kyuryo-hint-0-nudge.png` });
+  await btn.click();
+  await expect(ladder).toHaveAttribute("data-level", "1");
+  await expect(page.getByTestId("hint-step-1")).toBeVisible();
+  await expect(page.getByTestId("hint-step-2")).toHaveCount(0);
+  await expect(page.locator("[data-hint-on]")).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/kyuryo-hint-1-words.png` });
+  // 1段目: ことばの カード（今の カードの 部品）
+  await page.getByTestId("hint-word-soshikyu").click();
+  await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "soshikyu");
+  await page.screenshot({ path: `${SHOTS}/kyuryo-hint-1-card.png` });
+  await page.getByTestId("word-card-know").click();
+  await expect(page.getByTestId("word-card")).toHaveCount(0);
+  // 2段目: 見る 所（総支給額と 控除合計の 2行）が 光る
+  await expect(ladder).toHaveAttribute("data-ready", "1");
+  await btn.click();
+  await expect(ladder).toHaveAttribute("data-level", "2");
+  await expect(page.getByTestId("hint-step-2")).toContainText("見");
+  await expect(page.locator('[data-hint-on="1"]')).toHaveCount(2);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/kyuryo-hint-2-look.png` });
+  // 3段目: 答えに 近い（式。数は 出さない）
+  await expect(ladder).toHaveAttribute("data-ready", "1");
+  await btn.click();
+  await expect(ladder).toHaveAttribute("data-level", "3");
+  await expect(page.getByTestId("hint-step-3")).toContainText("差引支給額");
+  await expect(page.getByTestId("hint-step-3")).not.toContainText("205");
+  await expect(btn).toBeDisabled();
+  expect((await play(page)).hintLevel).toBe(3);
+  await page.screenshot({ path: `${SHOTS}/kyuryo-hint-3-near.png` });
+}
+
 async function keisan(page: Page) {
   await expect(page.getByTestId("slip-tedori")).toHaveText("？円");
   await page.screenshot({ path: `${SHOTS}/kyuryo-keisan-0.png` });
+  await hintLadder(page);
   await page.getByTestId("meisai-keisan-input").fill("243,230");
   await page.getByTestId("meisai-keisan-check").click();
   await expect(page.getByTestId("meisai-fb")).toHaveAttribute("data-ok", "0");
   await expect(page.getByTestId("meisai-fb")).toContainText("総支給額");
-  await page.getByTestId("meisai-hint").click();
-  await expect(page.getByTestId("meisai-hint-text")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/kyuryo-keisan-1-wrong.png` });
   await page.getByTestId("meisai-keisan-input").fill("２０５８９４");
   await page.getByTestId("meisai-keisan-check").click();
   await expect(page.getByTestId("meisai-fb")).toHaveAttribute("data-ok", "1");
   await expect(page.getByTestId("slip-tedori")).toHaveText("205,894円");
+  // 正解の あとは 💡 も 光も 消える
+  await expect(page.getByTestId("hint-ladder")).toHaveCount(0);
+  await expect(page.locator("[data-hint-on]")).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/kyuryo-keisan-2-ok.png` });
   await page.getByTestId("meisai-done").click();
 }
@@ -135,7 +181,7 @@ async function kakei(page: Page) {
 }
 
 test("はじめての 給料明細の ステージを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(10 * 60 * 1000);
+  test.setTimeout(19 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -160,7 +206,8 @@ test("はじめての 給料明細の ステージを 最初から 最後まで 
   const wrongChoice = new Set<string>();
   const verdicts: string[] = [];
   let choices = 0;
-  const deadline = Date.now() + 9 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
+  const deadline = Date.now() + 18 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);

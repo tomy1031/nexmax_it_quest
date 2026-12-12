@@ -13,10 +13,14 @@ import kusuriJson from "@content/stages/kusuri.json";
 import yakushoJson from "@content/stages/yakusho.json";
 import ginkoJson from "@content/stages/ginko.json";
 import gomiJson from "@content/stages/gomi.json";
+import kyotoJson from "@content/stages/kyoto.json";
 import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
 import yubinJson from "@content/stages/yubin.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
+import kintaiJson from "@content/stages/kintai.json";
+import yukyuJson from "@content/stages/yukyu.json";
+import toritsugiJson from "@content/stages/toritsugi.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
 import ameJson from "@content/stages/ame.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
@@ -25,9 +29,12 @@ import nippoJson from "@content/stages/nippo.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
+import iraiJson from "@content/stages/irai.json";
 import mailJson from "@content/stages/mail.json";
+import securityJson from "@content/stages/security.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
+import stage3AdvJson from "@content/stages/stage3-adv.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -40,6 +47,7 @@ import { liveCamera } from "@/three/CameraRig";
 import { useLayout } from "@/three/layout";
 import { World } from "@/three/World";
 import { Hud } from "@/ui/hud/Hud";
+import { QualityCard } from "@/ui/hud/QualityCard";
 import { RubyText } from "@/ui/RubyText";
 import { LoadingCover } from "@/ui/LoadingCover";
 
@@ -59,9 +67,13 @@ const STAGES: Record<string, StageFile> = {
   yakusho: yakushoJson as StageFile,
   ginko: ginkoJson as StageFile,
   gomi: gomiJson as StageFile,
+  kyoto: kyotoJson as StageFile,
   bosai: bosaiJson as StageFile,
   yubin: yubinJson as StageFile,
   kyuryo: kyuryoJson as StageFile,
+  kintai: kintaiJson as StageFile,
+  yukyu: yukyuJson as StageFile,
+  toritsugi: toritsugiJson as StageFile,
   kaerimichi: kaerimichiJson as StageFile,
   ame: ameJson as StageFile,
   shogai: shogaiJson as StageFile,
@@ -69,9 +81,12 @@ const STAGES: Record<string, StageFile> = {
   review: reviewJson as StageFile,
   denwa: denwaJson as StageFile,
   shitsumon: shitsumonJson as StageFile,
+  irai: iraiJson as StageFile,
   mail: mailJson as StageFile,
+  security: securityJson as StageFile,
   "denwa-adv": denwaAdvJson as StageFile,
   "shitsumon-adv": shitsumonAdvJson as StageFile,
+  "stage3-adv": stage3AdvJson as StageFile,
 };
 
 function webglOk(): boolean {
@@ -143,6 +158,7 @@ export default function StageScreen({ stageId }: { stageId: string }) {
     <main className="relative h-full w-full overflow-hidden bg-[#dff3fa]">
       <World />
       <Hud />
+      <QualityCard />
       <LoadingCover />
       <p className="pointer-events-none absolute bottom-1 left-2 z-0 rounded-full bg-[#3b2c23]/55 px-2.5 pt-1.5 pb-0.5 text-[10px] leading-snug font-bold text-white">
         <RubyText text={t("hud.disclaimer")} />

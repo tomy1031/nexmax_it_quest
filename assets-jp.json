@@ -1,0 +1,742 @@
+{
+  "$comment": "日本の 3D 素材（Free Game 3D Assets・CC0）。npm run assets:fetch:jp が取り寄せて小さくし、public/models/jp/<file>.glb に置く。1行 = キットの中の1つの形。pick/drop はノードの名前の先頭。move は形を寄せる量（m）。rotY は正面を +z に向ける回し（度）。docs/design/12_日本の3D素材.md",
+  "models": [
+    {
+      "file": "town/kanban1",
+      "slug": "tokyo-kanban-kenchiku-shophouse-kit",
+      "pick": ["FCU", "SG_", "SU_", "RF_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "看板建築の商店 1けん（緑の正面）",
+      "tint": {
+        "_tin": "#e8c7a6"
+      }
+    },
+    {
+      "file": "town/kanban2",
+      "slug": "tokyo-kanban-kenchiku-shophouse-kit",
+      "pick": ["FMO", "FTL", "RPT_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "看板建築の商店 2けん（白と黄色の正面）",
+      "tint": {
+        "_tin": "#b9d6c4"
+      }
+    },
+    {
+      "file": "town/zakkyo2",
+      "slug": "tokyo-zakkyo-building-kit",
+      "pick": ["RPT_"],
+      "tex": 512,
+      "maxKB": 2500,
+      "note": "雑居ビル 2むね（高い・低い）"
+    },
+    {
+      "file": "town/zakkyo1",
+      "slug": "tokyo-zakkyo-building-kit",
+      "pick": ["GF_", "UB_", "UO_", "RF_", "VS_", "VSC_"],
+      "move": {
+        "RF_": [0, -3.2, 0],
+        "VSC_": [0, -3.2, 0]
+      },
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "雑居ビル 1むね（1階・2階・3階・屋上を重ねる）"
+    },
+    {
+      "file": "town/diner",
+      "slug": "town-shitamachi-diner-shopfront",
+      "pick": ["DN_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "下町の定食屋（2階建て）"
+    },
+    {
+      "file": "town/apartment",
+      "slug": "tokyo-midrise-apartment-kit",
+      "pick": ["BXL_", "BN_", "BXR_"],
+      "move": {
+        "BXL_": [5.4, 0, 0],
+        "BXR_": [-5.4, 0, 0]
+      },
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "5階建てのアパート（端・入口・端の3つを寄せる）"
+    },
+    {
+      "file": "town/konbini",
+      "slug": "tokyo-convenience-store-kit",
+      "pick": ["CVS_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "コンビニ（独立の店）。外の帯は青と緑にする（本物の店に見えないように）",
+      "retex": {
+        "lamps-BaseColor": [
+          ["#595d61", "#2f7fd1"],
+          ["#ce8b6c", "#3aa36a"]
+        ],
+        "lamps-Emission": [
+          ["#161719", "#102c49"],
+          ["#4d3124", "#143925"]
+        ]
+      }
+    },
+    {
+      "file": "town/koban",
+      "slug": "town-koban-police-box",
+      "pick": ["KBN_", "KUP_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "交番"
+    },
+    {
+      "file": "town/office-far",
+      "slug": "tokyo-office-facade-kit",
+      "pick": ["RPT_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "遠くのオフィスビル"
+    },
+    {
+      "file": "town/pole",
+      "slug": "japan-town-utility-pole-kit-astra-v001",
+      "tex": 512,
+      "maxKB": 600,
+      "note": "電柱"
+    },
+    {
+      "file": "town/streetlight",
+      "slug": "tokyo-streetlight-kit",
+      "pick": ["RL_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "住宅街の街灯"
+    },
+    {
+      "file": "town/vending-red",
+      "slug": "town-vending-machine",
+      "pick": ["VMR_"],
+      "tex": 512,
+      "maxKB": 600,
+      "note": "自動販売機（赤）"
+    },
+    {
+      "file": "town/post-round",
+      "slug": "town-street-post-box-kit",
+      "pick": ["PBR_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "丸いポスト"
+    },
+    {
+      "file": "town/taxi",
+      "slug": "tokyo-taxi-sedan-kit",
+      "tex": 512,
+      "maxKB": 800,
+      "note": "タクシー"
+    },
+    {
+      "file": "town/kei-car",
+      "slug": "town-parked-kei-car",
+      "pick": ["KCA_"],
+      "tex": 512,
+      "maxKB": 800,
+      "note": "軽自動車（白）"
+    },
+    {
+      "file": "town/bicycle",
+      "slug": "town-parked-bicycle-kit",
+      "pick": ["MCB_"],
+      "tex": 512,
+      "maxKB": 600,
+      "note": "自転車（ママチャリ）"
+    },
+    {
+      "file": "town/guardrail",
+      "slug": "town-pedestrian-guard-fence-kit",
+      "pick": ["GR4_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "歩道のガードレール（4m）"
+    },
+    {
+      "file": "town/bus-stop",
+      "slug": "town-bus-stop-kit",
+      "pick": ["POLE_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "バス停の標識（時刻表つき）"
+    },
+    {
+      "file": "town/bus-bench",
+      "slug": "town-bus-stop-kit",
+      "pick": ["BENCH_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "バス停のベンチ"
+    },
+    {
+      "file": "shrine/torii",
+      "slug": "town-neighborhood-shrine-torii-kit",
+      "pick": ["MJM_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "鳥居（赤）"
+    },
+    {
+      "file": "shrine/hall",
+      "slug": "town-shrine-small-hall-kit",
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "小さい社殿（拝殿と本殿）"
+    },
+    {
+      "file": "shrine/komainu",
+      "slug": "town-shrine-komainu-pair",
+      "tex": 512,
+      "maxKB": 800,
+      "note": "狛犬（一対）"
+    },
+    {
+      "file": "shrine/lantern",
+      "slug": "town-shrine-stone-lantern-chozubachi",
+      "pick": ["KSL_"],
+      "tex": 512,
+      "maxKB": 600,
+      "note": "石灯籠"
+    },
+    {
+      "file": "shrine/chozubachi",
+      "slug": "town-shrine-stone-lantern-chozubachi",
+      "pick": ["CZB_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "手水鉢"
+    },
+    {
+      "file": "station/bench",
+      "slug": "railway-platform-bench-kit",
+      "pick": ["B3_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "ホームのベンチ（3人がけ・背もたれつき）"
+    },
+    {
+      "file": "station/waiting-room",
+      "slug": "railway-platform-waiting-room-kit",
+      "pick": ["SG_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "ホームの待合室（ガラス）"
+    },
+    {
+      "file": "station/map-board",
+      "slug": "town-area-wayfinding-map-board",
+      "pick": ["AMB_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "周辺の案内地図板"
+    },
+    {
+      "file": "station/phone",
+      "slug": "town-public-phone-booth-kit",
+      "pick": ["PGS_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "公衆電話（緑・台つき）"
+    },
+    {
+      "file": "station/vending-pair",
+      "slug": "town-vending-machine",
+      "pick": ["VMB_", "VMW_"],
+      "tex": 512,
+      "maxKB": 900,
+      "note": "自動販売機（青と白を2台ならべる）",
+      "move": {
+        "VMW_": [1.4, 0, 0]
+      }
+    },
+    {
+      "file": "station/recycle-sort",
+      "slug": "town-recycling-bin-kit",
+      "pick": ["SORT_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "分別のごみ箱（缶・びん・ペットボトル）"
+    },
+    {
+      "file": "station/recycle-box",
+      "slug": "town-recycling-bin-kit",
+      "pick": ["RBX_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "ごみ箱（1つ）"
+    },
+    {
+      "file": "office/reception-counter",
+      "slug": "office-reception-counter-kit",
+      "pick": ["RC_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "受付のカウンター"
+    },
+    {
+      "file": "office/sofa",
+      "slug": "office-reception-sofa-kit",
+      "pick": ["S3_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "応接のソファ（3人がけ）"
+    },
+    {
+      "file": "office/plant",
+      "slug": "room-houseplant-kit",
+      "pick": ["HPF_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "観葉植物（大きい鉢）"
+    },
+    {
+      "file": "office/meeting-chair",
+      "slug": "office-meeting-chair-kit",
+      "pick": ["MTG_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "会議のいす（キャスターの無い4本脚）"
+    },
+    {
+      "file": "office/bin",
+      "slug": "room-trash-bin-kit",
+      "pick": ["BOR_"],
+      "tex": 512,
+      "maxKB": 200,
+      "note": "ごみ箱（丸）"
+    },
+    {
+      "file": "office/coat-rack",
+      "slug": "room-coat-rack-kit",
+      "pick": ["CRP_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "コートかけ（ポール）"
+    },
+    {
+      "file": "office/steel-bookcase",
+      "slug": "office-steel-bookcase-kit",
+      "pick": ["SL_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "スチールの書庫（引き違いのガラス戸。ミーティングルームの書類のたな）"
+    },
+    {
+      "file": "food/karaage",
+      "slug": "food-fried-cutlet-kit",
+      "pick": ["KR_"],
+      "tex": 256,
+      "maxKB": 150,
+      "note": "からあげ 1こ（皿に いくつも ならべて 使う）"
+    },
+    {
+      "file": "food/tonkatsu",
+      "slug": "food-fried-cutlet-kit",
+      "pick": ["TK_"],
+      "tex": 256,
+      "maxKB": 150,
+      "note": "とんかつ（切った 1まい）"
+    },
+    {
+      "file": "food/yakitori",
+      "slug": "food-yakitori-kit",
+      "tex": 256,
+      "maxKB": 150,
+      "note": "やきとり 4本（もも・ねぎま・つくね・皮）"
+    },
+    {
+      "file": "food/onigiri",
+      "slug": "food-onigiri-kit",
+      "pick": ["TR_"],
+      "tex": 256,
+      "maxKB": 150,
+      "note": "おにぎり（三角・のり）"
+    },
+    {
+      "file": "food/tempura-udon",
+      "slug": "food-udon-soba-kit",
+      "pick": ["KU_Bowl", "KU_Broth", "KU_Noodles", "KU_Scallion", "TS_Tempura", "TS_ShrimpTail"],
+      "move": {
+        "TS_": [-0.42, 0, 0]
+      },
+      "tex": 256,
+      "maxKB": 150,
+      "note": "天ぷらうどん（かけうどんに、天ぷらそばの えびの 天ぷらを のせる）"
+    },
+    {
+      "file": "food/tsukimi-udon",
+      "slug": "food-udon-soba-kit",
+      "pick": ["KU_Bowl", "KU_Broth", "KU_Noodles", "KU_Scallion", "TM_EggWhite", "TM_Yolk"],
+      "move": {
+        "TM_": [-0.63, 0, 0]
+      },
+      "tex": 256,
+      "maxKB": 150,
+      "note": "月見うどん（かけうどんに、月見そばの たまごを のせる）"
+    },
+    {
+      "file": "food/zarusoba",
+      "slug": "food-udon-soba-kit",
+      "pick": ["ZS_"],
+      "tex": 256,
+      "maxKB": 150,
+      "note": "ざるそば（ざると つゆ）"
+    },
+    {
+      "file": "food/aji-hiraki",
+      "slug": "food-fish-kit",
+      "pick": ["HMN_"],
+      "tex": 256,
+      "maxKB": 150,
+      "note": "あじの 開き（焼き魚）"
+    },
+    {
+      "file": "food/sushi",
+      "slug": "food-sushi-kit",
+      "pick": ["MG_", "SA_", "EB_", "TA_", "IK_", "UN_"],
+      "move": {
+        "MG_": [-0.06, 0, -0.018],
+        "SA_": [-0.082, 0, -0.018],
+        "EB_": [-0.104, 0, -0.018],
+        "TA_": [-0.306, 0, 0.018],
+        "IK_": [-0.328, 0, 0.018],
+        "UN_": [-0.432, 0, 0.018]
+      },
+      "tex": 256,
+      "maxKB": 150,
+      "note": "にぎりずし 6こ（2れつ。すしげたに のせる）"
+    },
+    {
+      "file": "food/plate",
+      "slug": "room-dishes-kit",
+      "pick": ["DP6_"],
+      "tex": 256,
+      "maxKB": 60,
+      "note": "白い まるい 皿（26cm）"
+    },
+    {
+      "file": "food/plate-square",
+      "slug": "room-dishes-kit",
+      "pick": ["DSQ_"],
+      "tex": 256,
+      "maxKB": 60,
+      "note": "白い 四角い 皿（20cm）"
+    },
+    {
+      "file": "food/chawan",
+      "slug": "room-dishes-kit",
+      "pick": ["DCW_"],
+      "tex": 256,
+      "maxKB": 60,
+      "note": "茶わん（ごはんは 工場の 形で 入れる）"
+    },
+    {
+      "file": "food/owan",
+      "slug": "room-dishes-kit",
+      "pick": ["DWN_"],
+      "tex": 256,
+      "maxKB": 60,
+      "note": "おわん（赤い ぬり。みそしるは 工場の 形で 入れる）"
+    },
+    {
+      "file": "food/geta",
+      "slug": "restaurant-tableware",
+      "pick": ["SG_"],
+      "tex": 256,
+      "maxKB": 60,
+      "note": "すしげた（木の 台）"
+    },
+    {
+      "file": "shop/noren",
+      "slug": "town-izakaya-shopfront-dressing-kit",
+      "pick": ["NRW_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "こん色の のれん（4まい。字なし）"
+    },
+    {
+      "file": "shop/chochin",
+      "slug": "town-izakaya-shopfront-dressing-kit",
+      "pick": ["CHL_"],
+      "drop": ["CHL_Arm", "CHL_Stay", "CHL_WallPlate"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "赤ちょうちん（かべの うでを 外して、天井から つるす）"
+    },
+    {
+      "file": "shop/counter",
+      "slug": "restaurant-bar-counter",
+      "pick": ["BC1200S_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "木の カウンター（1.2m。おくに 料理を 置く 台）"
+    },
+    {
+      "file": "shop/stool-crate",
+      "slug": "restaurant-counter-stools",
+      "pick": ["BCS_"],
+      "tex": 256,
+      "maxKB": 200,
+      "note": "ビールケースの いす（座ぶとんつき。字なし）"
+    },
+    {
+      "file": "shop/chair",
+      "slug": "restaurant-dining-chairs",
+      "pick": ["WC_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "木の いす（ウィンザー。明るい 木の 色）"
+    },
+    {
+      "file": "apartment/house",
+      "slug": "house-suburban-a-kit",
+      "pick": ["House"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "2階建ての家（外装だけ）。アパートの前の道の向かい"
+    },
+    {
+      "file": "apartment/block-wall",
+      "slug": "town-concrete-block-wall-kit",
+      "pick": ["BW4L_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "ブロック塀（4段・1.6m）。アパートの前と道の間"
+    },
+    {
+      "file": "apartment/block-gate",
+      "slug": "town-concrete-block-wall-kit",
+      "pick": ["BWG_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "ブロックの門柱（2本）"
+    },
+    {
+      "file": "apartment/apartment-3f",
+      "slug": "tokyo-midrise-apartment-kit",
+      "pick": ["BXL_", "BN_", "BXR_"],
+      "move": {
+        "BXL_": [5.4, 0, 0],
+        "BXR_": [-5.4, 0, 0]
+      },
+      "cutY": [8.7, 14.3],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "3階建てのアパート（town/apartment の 4・5階を抜く）。郵便受けの 3階×3部屋に合わせる。アパートの前"
+    },
+    {
+      "file": "bosai/bench",
+      "slug": "town-park-furniture-kit",
+      "pick": ["BNP_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "公園のベンチ（背もたれつき）"
+    },
+    {
+      "file": "bosai/clock",
+      "slug": "town-park-furniture-kit",
+      "pick": ["CLK_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "公園の時計の柱"
+    },
+    {
+      "file": "bosai/slide",
+      "slug": "town-neighborhood-park-play-kit",
+      "pick": ["SLD_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "すべり台"
+    },
+    {
+      "file": "bosai/notice-board",
+      "slug": "town-community-notice-board",
+      "pick": ["NBCA_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "町内会の掲示板（屋根つき）"
+    },
+    {
+      "file": "home/genkan",
+      "slug": "room-genkan-kit",
+      "pick": ["G12_Doma", "G12_Kamachi", "G12_Riser"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "玄関の土間と上がりかまち（1.2m。上がった先の床は使わない）",
+      "drop": ["G12_DomaBase"]
+    },
+    {
+      "file": "home/kotatsu",
+      "slug": "room-kotatsu-kit",
+      "pick": ["KTSQF_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "こたつ（ふとんつき・四角）。冬だけ"
+    },
+    {
+      "file": "home/rice-cooker",
+      "slug": "room-rice-cooker-kit",
+      "pick": ["RC5_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "炊飯器（5合）"
+    },
+    {
+      "file": "home/washer",
+      "slug": "room-washing-machine-kit",
+      "pick": ["WTO_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "縦型の洗濯機"
+    },
+    {
+      "file": "town/sento",
+      "slug": "town-sento-bathhouse-kit",
+      "pick": ["KH_", "MH_", "MR_", "CH_", "BH_", "BS_", "FW_", "SN_"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "銭湯（唐破風の入口・本体・煙突・ボイラー室。横の棟は 幅を とるので 入れない）"
+    },
+    {
+      "file": "town/arcade",
+      "slug": "tokyo-shotengai-arcade-kit",
+      "pick": ["AGT_", "AEN_", "ASP_"],
+      "rotY": 90,
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "商店街のアーケードの入口（門と屋根2つ分）"
+    },
+    {
+      "file": "town/park-play",
+      "slug": "town-neighborhood-park-play-kit",
+      "pick": ["SWG_", "SLD_", "SND_"],
+      "move": {
+        "SND_": [-10.7, 0, -3.2]
+      },
+      "tex": 512,
+      "maxKB": 800,
+      "note": "公園の遊具（ぶらんこ・すべり台・砂場）"
+    },
+    {
+      "file": "town/park-bench",
+      "slug": "town-park-furniture-kit",
+      "pick": ["BND_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "公園のベンチ"
+    },
+    {
+      "file": "town/park-clock",
+      "slug": "town-park-furniture-kit",
+      "pick": ["CLK_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "公園の時計の柱"
+    },
+    {
+      "file": "town/depart",
+      "slug": "tokyo-department-store-building-kit",
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "駅前の大きな商業ビル（天王寺の駅前。遠景）。字の入ったポスターは無地にする",
+      "fill": {
+        "art-frontleft": "#f3d9c4",
+        "art-frontright": "#cfe3d6",
+        "art-left": "#e9dcef",
+        "art-roof": "#e8e2d6"
+      }
+    },
+    {
+      "file": "neon/glass-tower",
+      "slug": "tokyo-highrise-glass-office-tower-kit",
+      "tex": 1024,
+      "maxKB": 2500,
+      "note": "ネオンモール本社のガラスの高いビル（170m）"
+    },
+    {
+      "file": "neon/grid-tower",
+      "slug": "tokyo-highrise-grid-facade-tower-kit",
+      "tex": 512,
+      "maxKB": 2500,
+      "note": "となりの格子の高いビル（160m）"
+    },
+    {
+      "file": "neon/podium-tower",
+      "slug": "tokyo-highrise-mixeduse-podium-tower-kit",
+      "tex": 512,
+      "maxKB": 2500,
+      "note": "遠くの複合ビル（低層が商業・148m）"
+    },
+    {
+      "file": "neon/office-facade",
+      "slug": "tokyo-office-facade-kit",
+      "pick": ["RPT_"],
+      "tex": 1024,
+      "maxKB": 1500,
+      "note": "となりのオフィスビル（近くで映す用。town/office-far の 1024px 版）"
+    },
+    {
+      "file": "neon/gate-flap",
+      "slug": "office-security-gate-kit",
+      "pick": ["FC_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "ロビーのフラップ式ゲート（1台）"
+    },
+    {
+      "file": "neon/gate-swing",
+      "slug": "office-security-gate-kit",
+      "pick": ["SW_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "ロビーのスイング式ゲート（広い通路）"
+    },
+    {
+      "file": "neon/elevator",
+      "slug": "vehicle-passenger-elevator-kit",
+      "pick": ["ELL_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "エレベーターの乗り場（扉とわく）"
+    },
+    {
+      "file": "neon/meeting-table",
+      "slug": "office-meeting-table-kit",
+      "pick": ["BOAT_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "面接の部屋の舟形の会議テーブル"
+    },
+    {
+      "file": "neon/meeting-chair",
+      "slug": "office-meeting-chair-kit",
+      "pick": ["MTG_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "会議いす"
+    },
+    {
+      "file": "neon/sofa3",
+      "slug": "office-reception-sofa-kit",
+      "pick": ["S3_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "応接ソファ（3人がけ）"
+    },
+    {
+      "file": "neon/sofa1",
+      "slug": "office-reception-sofa-kit",
+      "pick": ["S1_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "応接ソファ（1人がけ）"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { ListeningBoard3D } from "@/factory/ListeningBoard3D";
 import { block, box, FLAT, merge } from "@/factory/kit";
 import { mergeAt, podiumMicGeo, Projector } from "@/factory/office-parts";
 import { Many, Prop, type Place } from "@/factory/props";
+import { JpMany, JpProp } from "@/factory/jp-props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { useListeningStage } from "@/lib/listening/stage-store";
@@ -20,6 +21,7 @@ import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
+import { WordSpot } from "@/three/WordSpot";
 import { CardHolder, UmbrellaStand } from "@/factory/why-parts";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect } from "@/three/layout";
@@ -70,8 +72,19 @@ const UMBRELLA_STAND: [number, number, number] = [1.25, 0, 4.55];
 /** 待つ 所の 低い テーブルの 上の 名刺入れ。 */
 const CARD_HOLDER: [number, number, number] = [4.25, 0.4, 2.02];
 const HALF = Math.PI / 2;
-/** 受付の カウンター（1.6m の 部品を 2つ。はばと 高さを 少し ちぢめて、受付の 人が 見える ように）。 */
-const COUNTER_SCALE: [number, number, number] = [0.875, 0.85, 0.875];
+/**
+ * 受付の カウンター（日本の 3D 素材の 1.8m の 部品を 2つ。はば 1.4m・高さ 0.84m に ちぢめて、受付の 人が 見える ように）。
+ * 素材の 正面（+z）は 閉じた 板、うしろ（-z）は 受付の 人の がわの たな。
+ */
+const COUNTER_SCALE: [number, number, number] = [0.78, 0.8, 0.9];
+/** 観葉植物（日本の 3D 素材。高さ 1.32m を 1.15 倍）。 */
+const LOBBY_PLANTS: Place[] = [
+  { p: [-5.4, 0, -4.4], s: 1.15 },
+  { p: [2.6, 0, 4.4], s: 1.15 },
+  { p: [-2.6, 0, 4.4], s: 1.15 },
+  { p: [5.35, 0, 0.55], s: 1.15 },
+  { p: [5.4, 0, -4.4], s: 1.0 },
+];
 const LOBBY_PLANTERS: Place[] = [
   { p: [-5.68, 0, 2.0], r: HALF },
   { p: [-5.68, 0, 3.7], r: HALF },
@@ -239,15 +252,14 @@ export function OfficeLobbyScene() {
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       </Interactable>
-      <Prop url="home/plant" position={[-5.4, 0, -4.4]} />
-      <Prop url="home/plant" position={[2.6, 0, 4.4]} />
-      <Prop url="home/plant" position={[-2.6, 0, 4.4]} />
+      {/* 観葉植物・受付の カウンター・ソファは 日本の 3D 素材（docs/design/12_日本の3D素材.md §6 の 4） */}
+      <JpMany url="office/plant" at={LOBBY_PLANTS} />
       {/* 受付の カウンター */}
-      <Prop url="office/reception-counter" position={[-3.9, 0, -0.6]} scale={COUNTER_SCALE} />
-      <Prop url="office/reception-counter" position={[-2.5, 0, -0.6]} scale={COUNTER_SCALE} />
+      <JpProp url="office/reception-counter" position={[-3.9, 0, -0.6]} scale={COUNTER_SCALE} />
+      <JpProp url="office/reception-counter" position={[-2.5, 0, -0.6]} scale={COUNTER_SCALE} />
       {/* 待つ 所（ソファ・ラグ・低い テーブル・ランプ・植木・かべの 絵） */}
       <Prop url="home/rug" position={[4.55, 0, 2]} rotationY={HALF} />
-      <Prop url="home/sofa" position={[5.35, 0, 2]} rotationY={-HALF} />
+      <JpProp url="office/sofa" position={[5.45, 0, 2]} rotationY={-HALF} />
       <Prop url="home/coffee-table" position={[4.3, 0, 2]} rotationY={HALF} />
       <Prop url="home/mug" position={[4.3, 0.4, 1.75]} rotationY={0.8} />
       <Prop url="office/paper-stack" position={[4.3, 0.4, 2.25]} rotationY={0.3} />
@@ -266,8 +278,6 @@ export function OfficeLobbyScene() {
         size={[0.25, 0.1, 0.25]}
         markerUp={0.2}
       />
-      <Prop url="home/plant" position={[5.35, 0, 0.55]} />
-      <Prop url="home/plant" position={[5.4, 0, -4.4]} scale={0.85} />
       <Many url="office/planter-divider" at={LOBBY_PLANTERS} />
       <Many url="home/wall-art" at={LOBBY_ART} />
       {/* 時計の 模型は 高さ 1.9〜2.2m を 持って いる（y は その 上に 足す 分） */}
@@ -466,6 +476,13 @@ const HALL_MUGS: Place[] = [
   { p: [-1.75, 0.9, 6.06], r: 3.6 },
 ];
 const HALL_RACKS: Place[] = [{ p: [-4.4, 0, 5.9] }, { p: [-3.85, 0, 5.9], r: 0.6 }];
+/** 観葉植物（前の 台の 上に 2つ、すみに 2つ）。 */
+const HALL_PLANTS: Place[] = [
+  { p: [-2.1, 0.25, -5.4], s: 1.15 },
+  { p: [2.1, 0.25, -5.4], s: 1.15 },
+  { p: [-4.4, 0, -5.5], s: 1.15 },
+  { p: [4.4, 0, -5.5], s: 1.15 },
+];
 const HALL_ART: Place[] = [
   { p: [-0.75, 0.1, 6.27], r: Math.PI },
   { p: [1.95, 0.1, 6.27], r: Math.PI },
@@ -473,6 +490,18 @@ const HALL_ART: Place[] = [
 ];
 /** いすの 向き（モデルは +z が 前。π まわして、座る 面が 前の 台＝-z を 向くように）。 */
 const CHAIR_YAW = Math.PI;
+/**
+ * 会場の いす（キャスターの 無い 会議の いす。日本の 3D 素材を まとめて 描く）。
+ * 素材の 座面は 高さ 約0.56m。すわる 人（ちびキャラ）に 合う 前の いすの 座面 0.46m に そろえるため 0.83 倍。
+ */
+const HALL_CHAIR_SCALE = 0.83;
+const HALL_CHAIRS: Place[] = ROWS.flatMap((z) =>
+  COLS.map((x) => ({
+    p: [x, 0, z] as [number, number, number],
+    r: CHAIR_YAW,
+    s: HALL_CHAIR_SCALE,
+  })),
+);
 const HENDY_START: [number, number, number] = [2.4, 0, 3.9];
 /** 話す 台の マイク（話す 人の 方＝-z へ 首を のばす）。 */
 const PODIUM_MIC = mergeAt(podiumMicGeo(), [{ p: [-1.08, 1.2, -4.38], r: Math.PI }]);
@@ -494,6 +523,8 @@ export function OfficeHallScene() {
       stage: { pos: [1.3, 1.75, -0.9], look: [0, 1.0, -4.7], fov: 46 },
       // リスニングの 間: 前の 台の ヘンディさんと 大きな 画面が 上の 55% に 入る（下は カード）
       speech: { pos: [0, 2.0, 0.6], look: [0, 0.3, -5.4], fov: 56 },
+      // 授業の 受け方（s16-jugyo）: 前の 画面の 5つの 丸と、前の 台の むらさきの 印が 入る
+      screen: { pos: [0.7, 1.85, -0.6], look: [0, 1.95, -6], fov: 52 },
     },
     camera: { mode: "follow", distance: 4.0, height: 2.7 },
     bounds: { minX: -4.8, maxX: 4.8, minZ: -5.8, maxZ: 7.5, maxY: 3.6 },
@@ -514,6 +545,20 @@ export function OfficeHallScene() {
   const listenTalking = useListeningStage((s) => s.speaking && s.speaker === "hendy");
   const hendyTalking = line?.who === "hendy" || listenTalking;
   const showHendy = useWaiting("hendy");
+  const lightWaiting = useWaiting("jugyo-light");
+  // 授業の 受け方と 服の きまりの 場面は、前の 画面を 5つの 丸に する
+  const sectionId = usePlay((s) => s.sectionId);
+  const jugyo = sectionId === "s16-jugyo" || sectionId === "s17-fukuso";
+  const [jugyoDone, setJugyoDone] = useState(0);
+  useEffect(
+    () =>
+      onFx((id) => {
+        const m = /^jugyo-([1-5])$/.exec(id);
+        if (m) setJugyoDone((n) => Math.max(n, Number(m[1])));
+        if (id === "jugyo-end") setJugyoDone(5);
+      }),
+    [],
+  );
   const showSeats = useWaiting("seat-front");
 
   const geo = useMemo(
@@ -563,17 +608,18 @@ export function OfficeHallScene() {
     if (mates && mates.length > 0) {
       return assignSeats(seats, mates).map(({ seat, who }) => ({
         pos: [seat[0], 0, seat[1] + 0.05] as [number, number, number],
-        look: classmateLook(who),
+        look: classmateLook(who, { keepOutfit: true }),
         name: who.name,
       }));
     }
     if (mates === null) return [];
-    // 名前の 無い 人（ログインしていない・同じ 期生の 人が いない とき）。前の 4列だけ
+    // 名前の 無い 人（ログインしていない・同じ 期生の 人が いない とき）。前の 4列だけ。
+    // 服は 自由に 選べるので、スーツの 人が 多いが、私服や 着ぐるみの 人も 少し いる（tomy さん 2026-12-11）
     return seats
       .filter(([, z]) => z !== ROWS[4])
       .map(([x, z], i) => ({
         pos: [x, 0, z + 0.05] as [number, number, number],
-        look: { ...npcLook(i + 3, "suit"), bag: false },
+        look: anonymousLook(i),
         name: "",
       }));
   }, [mates]);
@@ -591,9 +637,11 @@ export function OfficeHallScene() {
         <meshBasicMaterial color="#bfe3fb" />
       </mesh>
 
-      {/* 前の 画面（リスニングの 間は、いま 読んでいる 文を 虫食いで 出す） */}
+      {/* 前の 画面（リスニングの 間は、いま 読んでいる 文を 虫食いで 出す。授業の 受け方の 間は 5つの 丸） */}
       {listening ? (
         <ListeningBoard3D width={4.2} height={1.5} position={[0, 2.35, -5.98]} />
+      ) : jugyo ? (
+        <JugyoBoard done={jugyoDone} />
       ) : (
         <CanvasPanel
           width={4.2}
@@ -623,33 +671,21 @@ export function OfficeHallScene() {
       <Projector position={[0, 2.95, -1.2]} ceiling={3.35} />
       <Prop url="home/laptop" position={[-1.38, 1.2, -4.52]} rotationY={Math.PI} />
       <mesh geometry={PODIUM_MIC} material={FLAT} />
-      <Prop url="home/plant" position={[-2.1, 0.25, -5.4]} />
-      <Prop url="home/plant" position={[2.1, 0.25, -5.4]} />
-      <Prop url="home/plant" position={[-4.4, 0, -5.5]} />
-      <Prop url="home/plant" position={[4.4, 0, -5.5]} />
+      <JpMany url="office/plant" at={HALL_PLANTS} />
 
       {/* 後ろの かべ: お茶の 台（コーヒーの 機械）・ソファ・コートかけ。右の かべ: 植木の 仕切りと 時計 */}
       <Prop url="office/tea-counter" position={[-2.4, 0, 6.0]} rotationY={Math.PI} />
       <Prop url="office/coffee-machine" position={[-2.9, 0.9, 6.02]} rotationY={Math.PI} />
       <Many url="home/mug" at={HALL_MUGS} />
-      <Prop url="office/bin" position={[-1.35, 0, 6.05]} />
-      <Prop url="office/sofa" position={[0.6, 0, 5.9]} rotationY={Math.PI} />
-      <Many url="office/coat-rack" at={HALL_RACKS} />
+      <JpProp url="office/bin" position={[-1.35, 0, 6.05]} />
+      <JpProp url="office/sofa" position={[0.6, 0, 5.85]} rotationY={Math.PI} />
+      <JpMany url="office/coat-rack" at={HALL_RACKS} />
       <Many url="office/planter-divider" at={HALL_PLANTERS} />
       <Many url="home/wall-art" at={HALL_ART} />
       <Prop url="station/wall-clock" position={[4.87, 0.4, -3.6]} rotationY={-HALF} />
 
       {/* いす（キャスターの 無い いす。tomy さん 2026-11-23）と、すわっている 人 */}
-      {ROWS.flatMap((z) =>
-        COLS.map((x) => (
-          <Prop
-            key={`${x},${z}`}
-            url="office/seminar-chair"
-            position={[x, 0, z]}
-            rotationY={CHAIR_YAW}
-          />
-        )),
-      )}
+      <JpMany url="office/meeting-chair" at={HALL_CHAIRS} />
       <Suspense fallback={null}>
         {people.map((p, i) => (
           <group key={i} position={p.pos}>
@@ -696,6 +732,24 @@ export function OfficeHallScene() {
         </mesh>
       </Interactable>
 
+      {/* 授業の 受け方（s16-jugyo）: 水色の 丸・オレンジの ことばの 印・むらさきの「なぜ？」 */}
+      {jugyo && (
+        <>
+          <Interactable
+            id="jugyo-light"
+            marker={[JUGYO_X[0]!, JUGYO_Y + 0.42, -5.9]}
+            disabled={!lightWaiting}
+          >
+            <mesh position={[JUGYO_X[0]!, JUGYO_Y, -5.9]}>
+              <boxGeometry args={[0.6, 0.6, 0.1]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+          </Interactable>
+          <WordSpot word="nyushashiki" position={[0, JUGYO_TITLE_Y, -5.9]} size={[1.0, 0.34]} />
+        </>
+      )}
+      <WhySpot why="nyushashiki-suit" position={[1.75, 0.95, -4.55]} size={[0.4, 0.4, 0.4]} />
+
       {/* ヘンディさん */}
       <Interactable
         id="hendy"
@@ -718,6 +772,86 @@ export function OfficeHallScene() {
       </Interactable>
       <Ready />
     </>
+  );
+}
+
+/** 名前の 無い 人の 見た目（スーツが 多い。5人に 1人くらい 私服、1人は 着ぐるみ）。 */
+function anonymousLook(i: number): AvatarConfig {
+  if (i === 9)
+    return { ...npcLook(i + 3, "casual"), outfit: "kigurumi", kigurumi: "shiba", bag: false };
+  return { ...npcLook(i + 3, i % 5 === 2 ? "casual" : "suit"), bag: false };
+}
+
+// ── 授業の 受け方の 画面（s16-jugyo。docs/design/12_1日目の流れ.md §1-3） ──
+
+const JUGYO_W = 4.2;
+const JUGYO_H = 1.5;
+const JUGYO_TOP = 2.35 + JUGYO_H / 2;
+/** 丸の たての 位置（画面の 上から 64%）と、横の 位置（5つ）。 */
+const JUGYO_Y = JUGYO_TOP - JUGYO_H * 0.64;
+const JUGYO_X = [0, 1, 2, 3, 4].map((i) => ((i + 0.5) / 5 - 0.5) * JUGYO_W);
+/** 「入社式」の 字の たての 位置（画面の 上から 20%）。 */
+const JUGYO_TITLE_Y = JUGYO_TOP - JUGYO_H * 0.2;
+/** 5つの 丸の 色と 絵（水色＝進む・オレンジ＝ことば・こはく色＝ヒント・止まる・むらさき＝なぜ？。§7-1 の 色の 決まり）。 */
+const JUGYO_MARKS: { color: string; icon: string }[] = [
+  { color: "#38b6e8", icon: "👆" },
+  { color: "#f08a24", icon: "📖" },
+  { color: "#c47a14", icon: "💡" },
+  { color: "#4f9d69", icon: "✋" },
+  { color: "#9b5fc0", icon: "?" },
+];
+
+/** 前の 画面: 上に「入社式」、下に 5つの 丸。できた 丸は 色が 付いて ✓ が 出る。全部 そろうと 拍手の 絵。 */
+function JugyoBoard({ done }: { done: number }) {
+  const title = t("office.ceremony");
+  return (
+    <CanvasPanel
+      width={JUGYO_W}
+      height={JUGYO_H}
+      position={[0, 2.35, -5.98]}
+      fontText={title}
+      deps={[done]}
+      draw={(ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#2f5fb0");
+        g.addColorStop(1, "#4f8fd8");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        drawRuby(ctx, title, w / 2, h * 0.27, {
+          size: h * 0.16,
+          color: "#ffffff",
+          align: "center",
+        });
+        const r = h * 0.17;
+        JUGYO_MARKS.forEach((m, i) => {
+          const x = ((i + 0.5) / 5) * w;
+          const y = h * 0.64;
+          const on = i < done;
+          const next = i === done;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fillStyle = on ? m.color : "rgba(255,255,255,0.18)";
+          ctx.fill();
+          ctx.lineWidth = next ? r * 0.16 : r * 0.08;
+          ctx.strokeStyle = next ? "#ffffff" : on ? "#ffffff" : m.color;
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `800 ${r * 0.95}px ${FONT_FAMILY}`;
+          ctx.fillText(m.icon, x, y + r * 0.04);
+          if (on) {
+            ctx.font = `800 ${r * 0.6}px ${FONT_FAMILY}`;
+            ctx.fillText("✓", x + r * 0.78, y - r * 0.78);
+          }
+        });
+        if (done >= 5) {
+          ctx.font = `800 ${h * 0.14}px ${FONT_FAMILY}`;
+          ctx.textAlign = "right";
+          ctx.fillText("👏👏👏", w * 0.97, h * 0.16);
+        }
+      }}
+    />
   );
 }
 

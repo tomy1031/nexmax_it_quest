@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FOOD_TOTAL, micReady } from "./helpers";
+import { FOOD_TOTAL, micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -109,7 +109,7 @@ test("ランチの 上級で、思って いなかった 料理（うに丼）�
 });
 
 async function runLunchAdv(page: Page, route: Route) {
-  test.setTimeout(6 * 60 * 1000);
+  test.setTimeout(11 * 60 * 1000);
   const S = `${SHOTS}/${route.shot}`;
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -129,6 +129,7 @@ async function runLunchAdv(page: Page, route: Route) {
 
   // 上級は、はじめから 選べる（初級を 終えて いなくても よい）
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-day1").click();
   await page.getByTestId("stage-tab-life").click();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${S}-00-stages.png` });
@@ -141,7 +142,8 @@ async function runLunchAdv(page: Page, route: Route) {
   const panels: string[] = [];
   let surprised = false;
   let lastKey: string | null = null;
-  const deadline = Date.now() + 5 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
+  const deadline = Date.now() + 10 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -186,9 +188,9 @@ async function runLunchAdv(page: Page, route: Route) {
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
             if (await micReady(mic)) {
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(300);
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(900);
             }
           }
@@ -288,6 +290,7 @@ async function runLunchAdv(page: Page, route: Route) {
           await page.screenshot({ path: `${S}-zz-book.png` });
           await page.getByTestId("food-book-done").click();
           await page.waitForURL("**/stages");
+          await page.getByTestId("area-tab-day1").click();
           await page.getByTestId("stage-tab-life").click();
           await expect(page.getByTestId("lunch-adv-start")).toContainText("✓");
           expect(panels).toEqual(route.panels);
@@ -341,6 +344,23 @@ async function runLunchAdv(page: Page, route: Route) {
         seen.add(`wait-${w}`);
         await page.waitForTimeout(600);
         await page.screenshot({ path: `${S}-wait-${w.replace(":", "-")}.png` });
+      }
+      if (w === "click:menu") {
+        // テーブルの 上の メニューを 実際に クリックして 開く ことを 確かめる
+        const pt = await page.evaluate(() =>
+          (
+            window as unknown as {
+              __quest: {
+                project: (x: number, y: number, z: number) => { x: number; y: number } | null;
+              };
+            }
+          ).__quest.project(0.1, 0.9, -0.6),
+        );
+        expect(pt).not.toBeNull();
+        await page.mouse.click(pt!.x, pt!.y);
+        await page.waitForTimeout(500);
+        expect((await play(page)).waitingFor).not.toBe("click:menu");
+        continue;
       }
       await quest(page, "emit", w);
       await page.waitForTimeout(200);

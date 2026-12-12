@@ -9,7 +9,8 @@ import { Stage2Scene } from "@/stages/stage2/scenes";
 import { isLifeScene } from "@/stages/life/scene-ids";
 import { LifeScene } from "@/stages/life/scenes";
 import { CameraRig } from "@/three/CameraRig";
-import { ClickRing, Companion, ObjectiveMarker } from "@/three/helpers";
+import { FpsWatch } from "@/three/FpsWatch";
+import { ClickRing, Companion, HintMarker, ObjectiveMarker } from "@/three/helpers";
 import { Player } from "@/three/Player";
 
 /**
@@ -47,8 +48,10 @@ export function World() {
         <Companion />
       </Suspense>
       <ObjectiveMarker />
+      <HintMarker />
       <ClickRing />
       <CameraRig />
+      <FpsWatch />
     </Canvas>
   );
 }

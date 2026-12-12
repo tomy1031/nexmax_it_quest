@@ -1,6 +1,7 @@
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { playSfx } from "@/lib/audio";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
@@ -25,6 +26,24 @@ export function isDrag(e: ThreeEvent<MouseEvent>): boolean {
 }
 
 /**
+ * クリックできる物を押したときの処理。
+ * アップ（focus）や 座って いる・寝て いる（pose）の 間は 自分が 歩けない（Player.tsx）ので、
+ * approach が 付いて いても 歩かずに その場で 合図を 出す。
+ */
+export function triggerInteractableClick(id: string, approach?: [number, number]): boolean {
+  const play = usePlay.getState();
+  if (play.line || play.panel) return false;
+  playSfx("click");
+  const fire = () => questEvents.emit(`click:${id}`);
+  if (approach && !play.focus && !player.pose) {
+    const d = Math.hypot(player.pos.x - approach[0], player.pos.z - approach[1]);
+    if (d < 0.25) fire();
+    else walkTo(approach[0], approach[1], fire);
+  } else fire();
+  return true;
+}
+
+/**
  * クリックできる物。クリックすると、approach の地点まで歩いてから「click:<id>」を出す。
  * R3F の onClick だけで作る（VR ではコントローラーの光線が同じ合図になる。docs/design/00_全体設計.md）。
  * 光の玉（クリックできる印）を上に出す。marker の位置は目印（矢印）にも使う。
@@ -44,8 +63,11 @@ export function Interactable({
   marker: V3;
   children: React.ReactNode;
   disabled?: boolean;
-  /** 印の 色。act = 進むのに 押す 物（水色）／word = 押すと ことばの カードが 出る 字（オレンジ色。WordSpot）。 */
-  tone?: "act" | "word" | "why";
+  /**
+   * 印の 色。act = 進むのに 押す 物（水色）／word = 押すと ことばの カードが 出る 字（オレンジ色。WordSpot）／
+   * why = 日本の なぜ？（むらさき）／basho = 町の 場所（桃色の ピン。遠くからも 見えるように 大きい）。
+   */
+  tone?: MarkerTone;
 }) {
   const [hover, setHover] = useState(false);
 
@@ -72,17 +94,7 @@ export function Interactable({
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     if (disabled || isDrag(e)) return;
     e.stopPropagation();
-    const play = usePlay.getState();
-    if (play.line || play.panel) return;
-    playSfx("click");
-    const fire = () => questEvents.emit(`click:${id}`);
-    // アップ（focus）の 間は 自分が 歩けない（Player.tsx）。歩かずに その場で 合図を 出す
-    // （山本社長を クリックしても 会話が 始まらなかった。tomy さん 2026-11-26）
-    if (approach && !play.focus) {
-      const d = Math.hypot(player.pos.x - approach[0], player.pos.z - approach[1]);
-      if (d < 0.25) fire();
-      else walkTo(approach[0], approach[1], fire);
-    } else fire();
+    triggerInteractableClick(id, approach);
   };
 
   return (
@@ -123,17 +135,35 @@ const whySparkleMat = new THREE.MeshBasicMaterial({
   transparent: true,
   opacity: 0.95,
 });
-const TONE_MAT = { act: sparkleMat, word: wordSparkleMat, why: whySparkleMat };
+/** 「町の 場所」の 印（桃色の ピン。docs/design/12_日本の3D素材.md §8）。 */
+const bashoSparkleMat = new THREE.MeshBasicMaterial({
+  color: "#ff7fbf",
+  toneMapped: false,
+  transparent: true,
+  opacity: 0.95,
+});
+const TONE_MAT = {
+  act: sparkleMat,
+  word: wordSparkleMat,
+  why: whySparkleMat,
+  basho: bashoSparkleMat,
+};
 
-function Sparkle({
-  position,
-  hot,
-  tone,
-}: {
-  position: V3;
-  hot: boolean;
-  tone: "act" | "word" | "why";
-}) {
+export type MarkerTone = "act" | "word" | "why" | "basho";
+
+/** ピンの 形（丸い 頭と、下を 向いた 先）。原点は 頭の まん中。 */
+const pinGeo = (() => {
+  const head = new THREE.SphereGeometry(0.16, 14, 10);
+  const tip = new THREE.ConeGeometry(0.1, 0.3, 12);
+  tip.rotateX(Math.PI);
+  tip.translate(0, -0.2, 0);
+  const merged = mergeGeometries([head.toNonIndexed(), tip.toNonIndexed()]);
+  return merged ?? head;
+})();
+const pinDotMat = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
+const pinDotGeo = new THREE.SphereGeometry(0.06, 10, 8);
+
+function Sparkle({ position, hot, tone }: { position: V3; hot: boolean; tone: MarkerTone }) {
   const ref = useRef<THREE.Mesh>(null);
   useFrame((s) => {
     const m = ref.current;
@@ -142,8 +172,25 @@ function Sparkle({
     m.rotation.y = tt * 2;
     m.position.y = position[1] + Math.sin(tt * 3) * 0.04;
     const k = hot ? 1.8 : 1 + Math.sin(tt * 4) * 0.15;
-    m.scale.setScalar(tone === "word" ? k * 0.7 : k);
+    m.scale.setScalar(tone === "word" ? k * 0.7 : tone === "basho" ? k * 1.6 : k);
   });
+  if (tone === "basho")
+    return (
+      <mesh
+        ref={ref}
+        geometry={pinGeo}
+        material={bashoSparkleMat}
+        position={position}
+        raycast={() => null}
+      >
+        <mesh
+          geometry={pinDotGeo}
+          material={pinDotMat}
+          position={[0, 0.02, 0.12]}
+          raycast={() => null}
+        />
+      </mesh>
+    );
   return (
     <mesh
       ref={ref}

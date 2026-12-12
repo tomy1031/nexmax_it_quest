@@ -188,6 +188,10 @@ test("今日の ことば 5問: ステージ選択から 開いて、終える�
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // にせの DB（学生の 答えの 記録が ここに 足される）
+  await page.addInitScript(() => {
+    (window as unknown as { __fakeProgress: unknown }).__fakeProgress = { rows: [] } as never;
+  });
   await page.addInitScript(() => {
     localStorage.setItem(
       "nexmax-it-quest:settings",
@@ -243,6 +247,29 @@ test("今日の ことば 5問: ステージ選択から 開いて、終える�
   await page.screenshot({ path: `${SHOTS}/daily-result.png` });
   await page.getByTestId("word-quiz-close").click();
   await expect(open).toHaveAttribute("data-done", "1");
+  // 答えの 記録: 5問が「word」で 1行ずつ、置き場は「words / daily」。重なって いない
+  await page.waitForTimeout(11000);
+  const answers = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          __fakeProgress?: {
+            answers?: {
+              kind: string;
+              item_id: string;
+              stage_id: string;
+              section_id: string;
+              result: string;
+              try: number;
+            }[];
+          };
+        }
+      ).__fakeProgress?.answers ?? [],
+  );
+  expect(answers.filter((a) => a.kind === "word")).toHaveLength(5);
+  expect(answers.every((a) => a.stage_id === "words" && a.section_id === "daily")).toBe(true);
+  expect(answers.every((a) => /^word:[a-z0-9-]+$/.test(a.item_id) && a.result === "ok")).toBe(true);
+  expect(new Set(answers.map((a) => a.item_id)).size).toBe(5);
   expect(errors).toEqual([]);
 });
 

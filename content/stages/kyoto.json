@@ -1,0 +1,999 @@
+{
+  "id": "kyoto",
+  "title": "週末：京都の 伏見稲荷大社",
+  "subtitle": "2週目の 土曜日。電車を 選んで、神社で お参り。月曜日に 週末の 話を します。",
+  "day": "04-13",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "稲荷に 止まる 電車"
+    },
+    {
+      "no": 2,
+      "title": "神社で お参り"
+    },
+    {
+      "no": 3,
+      "title": "千本鳥居と おみやげ"
+    },
+    {
+      "no": 4,
+      "title": "月曜日に 話す"
+    }
+  ],
+  "words": [
+    {
+      "word": "神社",
+      "en": "Shinto shrine"
+    },
+    {
+      "word": "鳥居",
+      "en": "shrine gate"
+    },
+    {
+      "word": "快速",
+      "en": "rapid train"
+    },
+    {
+      "word": "停車駅",
+      "en": "stations where a train stops"
+    },
+    {
+      "word": "お参り",
+      "en": "visiting a shrine to pray"
+    },
+    {
+      "word": "おみやげ",
+      "en": "souvenir (often sweets for coworkers)"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-eki",
+      "chapter": 1,
+      "title": "京都駅で 電車を 選ぶ",
+      "scene": "kyoto-eki",
+      "spawn": "start",
+      "words": ["kaisoku", "teishaeki", "homen"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "2週目の 土曜日。今日は 休みです！"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "京都駅に 着きました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今日は 伏見稲荷大社へ 行きます。"
+        },
+        {
+          "t": "tip",
+          "id": "fushimi-inari"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "稲荷駅に 止まる 電車に 乗ります。"
+        },
+        {
+          "t": "objective",
+          "text": "停車駅の 表を 見よう",
+          "target": "hyo",
+          "arrow": true,
+          "ladder": {
+            "words": ["teishaeki"],
+            "look": {
+              "target": "hyo",
+              "text": "掲示板の 右の 白い 表を 見ましょう。"
+            },
+            "near": "電車が 止まる 駅が 書いて ある 表です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hyo"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hyo"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "● の 駅に、電車が 止まります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "─ の 駅は、止まらないで 通ります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "快速は、止まる 駅が 少ない 電車です。"
+        },
+        {
+          "t": "focus",
+          "target": "both"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "掲示板で、乗る 電車を 押しましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "稲荷に 止まる 次の 電車を、掲示板で 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["kaisoku", "teishaeki", "homen"],
+            "look": {
+              "target": "hyo",
+              "text": "表の 稲荷の 行を 見ましょう。"
+            },
+            "near": "稲荷に ● が ある 電車の 中で、いちばん 早い 時間です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:train-2",
+          "else": {
+            "click:train-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。新快速は JR京都線です。稲荷へは 行きません。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "表の 上の 線の 名前を 見ましょう。"
+              }
+            ],
+            "click:train-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。普通も 止まりますが、もっと 早い 電車が あります。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "快速の 列も 見ましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 10時5分の みやこ路快速です。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "快速でも、稲荷には 止まります！"
+        },
+        {
+          "t": "tip",
+          "id": "inari-kaisoku"
+        },
+        {
+          "t": "objective",
+          "text": "奈良線の のりばへ 行こう",
+          "target": "stairs-nara",
+          "arrow": true,
+          "ladder": {
+            "words": ["homen"],
+            "look": {
+              "target": "stairs-nara",
+              "text": "上の 看板の 字を 見ましょう。"
+            },
+            "near": "みやこ路快速は、どの 線の 電車でしたか。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:stairs-nara",
+          "else": {
+            "click:stairs-kyoto": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。そこは JR京都線の のりばです。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "go-stairs"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "稲荷駅まで、約9分です。"
+        },
+        {
+          "t": "pause",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "s02-torii",
+      "chapter": 2,
+      "title": "大きい 鳥居の 前で",
+      "scene": "inari",
+      "spawn": "station",
+      "words": ["jinja", "torii", "ojigi"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "稲荷駅に 着きました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "駅の 前に、大きい 赤い 鳥居が あります。"
+        },
+        {
+          "t": "objective",
+          "text": "大きい 鳥居の 前まで 行こう",
+          "target": "torii-big",
+          "arrow": true,
+          "ladder": {
+            "words": ["torii"],
+            "look": {
+              "target": "torii-big",
+              "text": "道の 先の 赤い 門を 見ましょう。"
+            },
+            "near": "駅を 出て、まっすぐ 進みます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:torii-big"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "torii-big"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "鳥居は、神社の 入口です。"
+        },
+        {
+          "t": "choice",
+          "prompt": "鳥居が あるのは、どこ ですか。",
+          "options": [
+            {
+              "text": "お寺",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。お寺の 入口は、山門です。"
+                }
+              ]
+            },
+            {
+              "text": "神社",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "torii-rei"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "鳥居の 前で、おじぎを しよう",
+          "ladder": {
+            "words": ["ojigi", "torii"],
+            "look": {
+              "target": "emote-bow",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "神社に 入る 前の、あいさつです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:bow"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "いい おじぎです！ 入りましょう。"
+        }
+      ]
+    },
+    {
+      "id": "s03-temizu",
+      "chapter": 2,
+      "title": "手水舎で 手を 洗う",
+      "scene": "inari",
+      "spawn": "torii",
+      "words": ["temizu", "tejun"],
+      "beats": [
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "お参りの 前に、手と 口を 洗います。"
+        },
+        {
+          "t": "objective",
+          "text": "手水舎へ 行こう",
+          "target": "chozuya",
+          "arrow": true,
+          "ladder": {
+            "words": ["temizu"],
+            "look": {
+              "target": "chozuya",
+              "text": "左の 水の ある 屋根を 見ましょう。"
+            },
+            "near": "手を 洗う 所です。水が 出て います。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:chozuya"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "chozuya-sign"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "手順が、札に 書いて あります。"
+        },
+        {
+          "t": "tip",
+          "id": "temizu"
+        },
+        {
+          "t": "choice",
+          "prompt": "はじめに、ひしゃくを どちらの 手で 持ちますか。",
+          "options": [
+            {
+              "text": "左手",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。札の ① を もう一度 読みましょう。"
+                }
+              ]
+            },
+            {
+              "text": "右手",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "choice",
+          "prompt": "口を すすぐ とき、水を どこに 入れますか。",
+          "options": [
+            {
+              "text": "左手に 入れる",
+              "correct": true
+            },
+            {
+              "text": "ひしゃくから 口に 入れる",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。ひしゃくに 口を つけません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "focus",
+          "target": "chozuya"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "では、やって みましょう！"
+        },
+        {
+          "t": "objective",
+          "text": "① 右手で ひしゃくを 持って、左手を 洗おう",
+          "target": "hishaku",
+          "arrow": true,
+          "ladder": {
+            "words": ["temizu"],
+            "look": {
+              "target": "chozuya-sign",
+              "text": "札の ① を 見ましょう。"
+            },
+            "near": "水の 上の ひしゃくを 押します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hishaku"
+        },
+        {
+          "t": "fx",
+          "id": "wash-left"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "objective",
+          "text": "② 左手に 持ちかえて、右手を 洗おう",
+          "target": "hishaku",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:hishaku"
+        },
+        {
+          "t": "fx",
+          "id": "wash-right"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "objective",
+          "text": "③ 左手に 水を 入れて、口を すすごう",
+          "target": "hishaku",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:hishaku"
+        },
+        {
+          "t": "fx",
+          "id": "wash-mouth"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "wash-done"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "きれいに なりました！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-omairi",
+      "chapter": 2,
+      "title": "本殿で お参り",
+      "scene": "inari",
+      "spawn": "chozuya",
+      "words": ["omairi", "negai", "ojigi"],
+      "beats": [
+        {
+          "t": "objective",
+          "text": "本殿の 前へ 行こう",
+          "target": "honden",
+          "arrow": true,
+          "ladder": {
+            "words": ["omairi"],
+            "look": {
+              "target": "honden",
+              "text": "おくの 大きい 赤い 建物を 見ましょう。"
+            },
+            "near": "お参りを する 所です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:honden"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "honden"
+        },
+        {
+          "t": "tip",
+          "id": "sanpai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "まず、お賽銭を 入れます。"
+        },
+        {
+          "t": "objective",
+          "text": "お賽銭を 入れよう",
+          "target": "saisen",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:saisen"
+        },
+        {
+          "t": "fx",
+          "id": "coin"
+        },
+        {
+          "t": "objective",
+          "text": "鈴を 鳴らそう",
+          "target": "suzu",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:suzu"
+        },
+        {
+          "t": "fx",
+          "id": "bell"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は、おじぎを 2回です。"
+        },
+        {
+          "t": "objective",
+          "text": "おじぎを しよう（1回目）",
+          "ladder": {
+            "words": ["ojigi"],
+            "look": {
+              "target": "emote-bow",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "札の 順番の、はじめです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:bow"
+        },
+        {
+          "t": "objective",
+          "text": "おじぎを しよう（2回目）"
+        },
+        {
+          "t": "wait",
+          "event": "emote:bow"
+        },
+        {
+          "t": "objective",
+          "text": "手を たたこう（1回目）",
+          "ladder": {
+            "words": ["omairi"],
+            "look": {
+              "target": "emote-clap",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "おじぎの 次は、手の 音です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:clap"
+        },
+        {
+          "t": "objective",
+          "text": "手を たたこう（2回目）"
+        },
+        {
+          "t": "wait",
+          "event": "emote:clap"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "手を 合わせて、願いごとを します。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "kyoto-negai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "最後に、もう 1回 おじぎです。"
+        },
+        {
+          "t": "objective",
+          "text": "最後の おじぎを しよう"
+        },
+        {
+          "t": "wait",
+          "event": "emote:bow"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "はじめての お参り、できました！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s05-senbon",
+      "chapter": 3,
+      "title": "千本鳥居で 写真",
+      "scene": "inari",
+      "spawn": "honden",
+      "words": ["torii", "shashin", "omiyage"],
+      "beats": [
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "おくに、千本鳥居が あります！"
+        },
+        {
+          "t": "objective",
+          "text": "千本鳥居の 入口へ 行こう",
+          "target": "senbon",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:senbon"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "tanaka"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "ここで 写真！ ちょっと 待って！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あの 人は 田中さんです。"
+        },
+        {
+          "t": "choice",
+          "prompt": "田中さんの 何が よくない ですか。",
+          "options": [
+            {
+              "text": "鳥居の 写真を 撮って いる",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。鳥居の 写真は 撮って いいです。"
+                }
+              ]
+            },
+            {
+              "text": "道の まん中で 止まって いる",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "うしろの 人が 通れません。"
+        },
+        {
+          "t": "tip",
+          "id": "shashin-manner"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "人の じゃまに ならない 所で、写真を 撮ろう",
+          "arrow": false,
+          "ladder": {
+            "words": ["shashin"],
+            "look": {
+              "target": "walkers",
+              "text": "歩いて いる 人を 見ましょう。"
+            },
+            "near": "人が 通らない 所は、どこでしょう。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:photo-side",
+          "else": {
+            "click:photo-mid": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。まん中では、うしろの 人が 通れません。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "photo"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ はしで、さっと 撮りました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "赤い 鳥居が ずっと 続いて います！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "帰りに、会社の おみやげを 買いましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "おみやげの 店へ 行こう",
+          "target": "omiyage",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:omiyage"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "omiyage"
+        },
+        {
+          "t": "say",
+          "who": "staff",
+          "text": "いらっしゃいませ。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "この お菓子を 1つ ください。"
+        },
+        {
+          "t": "fx",
+          "id": "buy"
+        },
+        {
+          "t": "say",
+          "who": "staff",
+          "text": "ありがとう ございました。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s06-getsuyo",
+      "chapter": 4,
+      "title": "月曜日：週末の 話",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shumatsu", "omiyage"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "月曜日の 朝です。会社に 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "週末の 話を、先輩に して みましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに あいさつしよう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["shumatsu"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 島の 席を 見ましょう。"
+            },
+            "near": "いつも 教えて くれる 先輩です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "おはよう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おはよう ございます、%nickname%さん！"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "kyoto-shumatsu"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "伏見稲荷、いいですね！"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "これ、京都の おみやげです。"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう！ みんなで いただきます。"
+        },
+        {
+          "t": "tip",
+          "id": "omiyage"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "週末の 話が、日本語で できました！"
+        },
+        {
+          "t": "memo-add",
+          "id": "kyoto-omairi",
+          "title": "神社の お参り",
+          "text": "鳥居の 前で おじぎ → 手水舎で 手と 口（右手で ひしゃく → 左手 → 右手 → 左手に 水で 口）→ お賽銭 → 鈴 → おじぎ 2回 → 手を 2回 たたく → 願いごと → おじぎ 1回。神社に よって ちがう ことも あります。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「京都の 週末」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

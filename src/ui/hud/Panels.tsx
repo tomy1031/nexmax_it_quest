@@ -4,6 +4,8 @@ import { onFx } from "@/stages/events";
 import { playActions, usePlay } from "@/stages/play-store";
 import { NMChat } from "@/ui/hud/NMChat";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
+import { DressCodePanel } from "@/ui/hud/DressCodePanel";
+import { JugyoPanel } from "@/ui/hud/JugyoPanel";
 import { RouteMapQuiz } from "@/ui/hud/RouteMapQuiz";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { RubyText } from "@/ui/RubyText";
@@ -14,6 +16,7 @@ import { ListeningPanel } from "@/ui/hud/ListeningPanel";
 import { WrapReportPanel } from "@/ui/hud/WrapReportPanel";
 import { TeamPanel } from "@/ui/hud/TeamPanel";
 import { MeetingPanel } from "@/ui/hud/MeetingPanel";
+import { MinutesPanel } from "@/ui/hud/MinutesPanel";
 import { TesterController } from "@/ui/hud/TesterController";
 import { Certificate } from "@/ui/Certificate";
 import { questEvents } from "@/stages/events";
@@ -33,6 +36,10 @@ import { AnpiPanel } from "@/ui/hud/AnpiPanel";
 import { RedeliverPanel } from "@/ui/hud/RedeliverPanel";
 import { SignPanel } from "@/ui/hud/SignPanel";
 import { KyuryoPanel } from "@/ui/hud/KyuryoPanel";
+import { SecurityPanel } from "@/ui/hud/SecurityPanel";
+import { IraiPanel } from "@/ui/hud/IraiPanel";
+import { KintaiPanel } from "@/ui/hud/KintaiPanel";
+import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -57,6 +64,8 @@ export function Panels() {
     return <ListeningPanel listeningId={panel.mode ?? ""} onDone={close} />;
   // 質問の 時間（ステージ3）も、ホワイトボードと 山本社長が 見える ように 下に 出す
   if (panel.id === "meeting") return <MeetingPanel meetingId={panel.mode ?? ""} onDone={close} />;
+  // 議事録（ミーティングの 上級）は 作業の 画面なので、画面 いっぱいに 出す
+  if (panel.id === "minutes") return <MinutesPanel meetingId={panel.mode ?? ""} onDone={close} />;
   // テスター業務（ステージ2）は 3D オフィスと 行き来する ので 画面を 暗くしない
   if (panel.id === "tester") return <TesterController onDone={close} />;
   // 本番の エラー（障害）の 画面も、パソコンを 画面 いっぱいに 出す（docs/design/09 §8）
@@ -73,7 +82,7 @@ export function Panels() {
       )}
       {panel.id === "avatar" && (
         <AvatarEditor
-          mode={panel.mode === "suit" ? "suit" : "free"}
+          mode={panel.mode === "today" || panel.mode === "suit" ? "today" : "free"}
           onDone={() => {
             questEvents.emit("avatar:done");
             close();
@@ -81,6 +90,10 @@ export function Panels() {
         />
       )}
       {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
+      {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
+      {panel.id === "jugyo" && (
+        <JugyoPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
       {panel.id === "food-menu" && (
         <FoodMenuPanel
           level={panel.mode?.startsWith("advanced") ? "advanced" : "basic"}
@@ -102,6 +115,13 @@ export function Panels() {
       {panel.id === "sign" && <SignPanel onDone={close} />}
       {panel.id === "meisai" && (
         <KyuryoPanel key={panel.mode} mode={panel.mode ?? "read"} onDone={close} />
+      )}
+      {panel.id === "security" && (
+        <SecurityPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
+      {panel.id === "irai" && <IraiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "kintai" && (
+        <KintaiPanel key={panel.mode} mode={panel.mode ?? "yomu"} onDone={close} />
       )}
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "shitsumon" && (
@@ -144,24 +164,28 @@ export function Panels() {
       {panel.id === "wrap-report" && <WrapReportPanel reportId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "team" && <TeamPanel onDone={close} />}
       {panel.id === "certificate" && (
-        <Certificate
-          stageId={stageId}
-          onClose={() => {
-            close();
-            navigate("/stages");
-          }}
-          next={
-            NEXT_STAGE[stageId]
-              ? {
-                  key: NEXT_STAGE[stageId].key,
-                  go: () => {
-                    close();
-                    navigate(`/stage/${NEXT_STAGE[stageId]!.stage}`);
-                  },
-                }
-              : undefined
-          }
-        />
+        // 1日目などの ステージは、修了証の 上に 1日の 時計（今 クリアした 所に スタンプ・次が 光る。12 §7-2）
+        <div className="flex w-full flex-col items-center gap-2">
+          <DayClockAfter stageId={stageId} />
+          <Certificate
+            stageId={stageId}
+            onClose={() => {
+              close();
+              navigate("/stages");
+            }}
+            next={
+              NEXT_STAGE[stageId]
+                ? {
+                    key: NEXT_STAGE[stageId].key,
+                    go: () => {
+                      close();
+                      navigate(`/stage/${NEXT_STAGE[stageId]!.stage}`);
+                    },
+                  }
+                : undefined
+            }
+          />
+        </div>
       )}
     </div>
   );

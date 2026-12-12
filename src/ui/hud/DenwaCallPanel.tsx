@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DengonCall } from "@/content/schema";
 import { liveAvailable, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   CALL_REPLAYS_BEFORE_TEXT,
@@ -152,6 +153,14 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
       if (!you) return;
       const r = judgeCallTurn(text, you);
       setResult(r);
+      // 先生の 画面へ: 1回 答えるごとに 1行（する ことの 名前 = label、言った・書いた 文 = answer）
+      logAnswer({
+        kind: "speak",
+        itemId: `denwa:${call.id}:${turnRef.current}`,
+        label: you.task,
+        answer: text.trim(),
+        result: r.ok ? "ok" : "ng",
+      });
       if (!r.ok) {
         playSfx("ng");
         setPhaseBoth("you");

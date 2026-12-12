@@ -30,3 +30,7 @@ codex_out/foods/
 
 # 並行の作業用の 写し（AI の 道具が 作る）
 /.claude/worktrees/
+
+# 事前音声の 音声認識 チェック結果（GitHub Actions の 成果物として 残す）
+/audio-verify-report.json
+/.cache/

@@ -1,0 +1,363 @@
+{
+  "$comment": "情報セキュリティの 研修（ステージ security。docs/design/09_チケットと朝礼.md §14）。メールは 全部 作り物（実在の 会社・サービスの 名前は 使わない。.example の アドレス）。リンクは 本当には 開かない。",
+  "inbox": {
+    "owner": "intern@nextmake.example",
+    "checks": [
+      {
+        "id": "from",
+        "title": "差出人の アドレス",
+        "text": "いつもの アドレスと、1字ずつ くらべます。"
+      },
+      {
+        "id": "urgent",
+        "title": "「至急」「止まります」",
+        "text": "あわてさせる 言葉に 気を つけます。"
+      },
+      {
+        "id": "link",
+        "title": "リンクの 行き先",
+        "text": "押さないで、マウスを のせて 見ます。"
+      },
+      {
+        "id": "attach",
+        "title": "添付の zip",
+        "text": "知らない zip は 開きません。"
+      }
+    ],
+    "mails": [
+      {
+        "id": "fake-portal",
+        "fake": true,
+        "fromName": "NM ポータル",
+        "address": "portal@nextnake.example",
+        "time": "15:02",
+        "subject": "【至急】 アカウントが 止まります",
+        "body": [
+          "NM ポータルを 使って いる みなさん",
+          "パスワードの 期限が 切れました。",
+          "今日の 17時までに、下の リンクから ログインして ください。",
+          "ログインしないと、アカウントが 止まります。"
+        ],
+        "link": {
+          "text": "https://portal.nextmake.example/login",
+          "href": "http://nm-portal-login.example.net/p?id=8812"
+        },
+        "spots": [
+          {
+            "part": "from",
+            "kind": "from",
+            "note": "nextmake では なく、nextnake です。1字 ちがいます。"
+          },
+          {
+            "part": "subject",
+            "kind": "urgent",
+            "note": "「至急」で、あわてさせて います。"
+          },
+          {
+            "part": "body-2",
+            "kind": "urgent",
+            "note": "時間を 決めて、あわてさせて います。"
+          },
+          {
+            "part": "body-3",
+            "kind": "urgent",
+            "note": "「止まります」で、あわてさせて います。"
+          },
+          {
+            "part": "link",
+            "kind": "link",
+            "note": "見える 字と、本当の 行き先が ちがいます。"
+          }
+        ],
+        "safeWrong": "不正解です。差出人の アドレスを 1字ずつ 見ましょう。"
+      },
+      {
+        "id": "hendy",
+        "fake": false,
+        "fromName": "ヘンディ",
+        "address": "hendy@nextmake.example",
+        "time": "14:40",
+        "subject": "今日の 研修の 資料",
+        "body": [
+          "%nickname%さん",
+          "今日の 研修の 資料です。",
+          "時間が ある ときに 読んで ください。"
+        ],
+        "link": {
+          "text": "https://portal.nextmake.example/kenshu",
+          "href": "https://portal.nextmake.example/kenshu"
+        },
+        "spots": [],
+        "realNote": "不正解です。これは 本物です。アドレスも、リンクの 行き先も 会社の ものです。"
+      },
+      {
+        "id": "fake-aoba",
+        "fake": true,
+        "fromName": "Aoba株式会社 山本",
+        "address": "yamamoto@a0ba.example",
+        "time": "13:58",
+        "subject": "請求書の ご確認（至急）",
+        "body": [
+          "いつも お世話に なって おります。",
+          "請求書を 添付で お送りします。",
+          "すぐに 開いて、ご確認 ください。",
+          "パスワードは 次の メールで 送ります。"
+        ],
+        "attach": {
+          "name": "seikyusho.zip",
+          "size": "212 KB"
+        },
+        "spots": [
+          {
+            "part": "from",
+            "kind": "from",
+            "note": "aoba では なく、a0ba です。o が 0（ゼロ）です。"
+          },
+          {
+            "part": "subject",
+            "kind": "urgent",
+            "note": "「至急」で、あわてさせて います。"
+          },
+          {
+            "part": "body-2",
+            "kind": "urgent",
+            "note": "「すぐに 開いて」と、あわてさせて います。"
+          },
+          {
+            "part": "attach",
+            "kind": "attach",
+            "note": "知らない zip は、ウイルスの ことが あります。"
+          }
+        ],
+        "safeWrong": "不正解です。差出人の アドレスを、いつもの 山本社長の アドレスと くらべましょう。"
+      },
+      {
+        "id": "aoba",
+        "fake": false,
+        "fromName": "Aoba株式会社 山本",
+        "address": "yamamoto@aoba.example",
+        "time": "10:15",
+        "subject": "予約の 画面、ありがとう ございました",
+        "body": [
+          "いつも お世話に なって おります。",
+          "予約の 画面、見ました。とても 使いやすいです。",
+          "来週の 打ち合わせも、よろしく お願いいたします。"
+        ],
+        "spots": [],
+        "realNote": "不正解です。これは 本物です。いつもの 山本社長の アドレスです。"
+      },
+      {
+        "id": "soumu",
+        "fake": false,
+        "fromName": "総務部",
+        "address": "soumu@nextmake.example",
+        "time": "09:30",
+        "subject": "健康診断の お知らせ",
+        "body": [
+          "新しい 社員の みなさん",
+          "健康診断は 4月20日の 朝です。",
+          "朝ご飯は 食べないで 来て ください。"
+        ],
+        "spots": [],
+        "realNote": "不正解です。これは 本物です。会社の 総務部の アドレスです。"
+      }
+    ],
+    "ladder": {
+      "words": ["sashidashinin", "tenpu", "shikyu"],
+      "look": {
+        "target": "sec-from",
+        "text": "差出人の アドレスの 行を 見ましょう。"
+      },
+      "near": "アドレスの 中の 会社の 名前を、ゆっくり 読みましょう。"
+    }
+  },
+  "report": {
+    "time": "15:10",
+    "context": "A new employee found a phishing email in the office inbox (sender portal@nextnake.example, one letter different from the real nextmake.example; or yamamoto@a0ba.example with a zip attachment). They did not open the link. They are reporting it to their senior Hendy in the team chat.",
+    "fields": [
+      {
+        "id": "yobikake",
+        "label": "声を かける",
+        "frame": "〇〇さん、お疲れさまです。",
+        "polite": false,
+        "need": [
+          {
+            "anyOf": ["ヘンディ"],
+            "fix": "はじめに「ヘンディさん、」と 名前を 書きましょう。"
+          }
+        ],
+        "good": [
+          {
+            "anyOf": ["お疲れ", "おつかれ"],
+            "fix": "「お疲れさまです。」も 書くと ていねいです。"
+          }
+        ],
+        "check": "Does it call Hendy by name, politely?"
+      },
+      {
+        "id": "nani",
+        "label": "何が 来たか",
+        "frame": "怪しい 〜が 来ました。",
+        "polite": true,
+        "need": [
+          {
+            "anyOf": ["怪しい", "あやしい", "不審", "フィッシング"],
+            "fix": "「怪しい」と、何が 問題か 書きましょう。"
+          },
+          {
+            "anyOf": ["メール"],
+            "fix": "何が 来たか（メール）を 書きましょう。"
+          }
+        ],
+        "check": "Does it clearly say a suspicious email arrived?"
+      },
+      {
+        "id": "sashidashi",
+        "label": "差出人",
+        "frame": "差出人は 〜です。",
+        "polite": false,
+        "need": [
+          {
+            "anyOf": ["portal@nextnake.example", "yamamoto@a0ba.example"],
+            "fix": "差出人の アドレスを、メールから そのまま 書きましょう（コピーが 使えます）。"
+          }
+        ],
+        "good": [
+          {
+            "anyOf": ["差出人"],
+            "fix": "「差出人は」と 書くと 分かりやすいです。"
+          }
+        ],
+        "check": "Does it give the exact sender address of the suspicious email?"
+      },
+      {
+        "id": "shita",
+        "label": "した こと",
+        "frame": "リンクは 〜て いません。",
+        "polite": true,
+        "need": [
+          {
+            "anyOf": [
+              "押していません",
+              "押してません",
+              "おしていません",
+              "押しませんでした",
+              "クリックしていません",
+              "クリックしてません",
+              "クリックしませんでした",
+              "開いていません",
+              "開いてません",
+              "開きませんでした",
+              "ひらいていません"
+            ],
+            "fix": "リンクや 添付を 押したか どうかを 書きましょう（押して いません）。"
+          }
+        ],
+        "check": "Does it say whether they clicked the link or opened the attachment (they did not)?"
+      }
+    ],
+    "reply": [
+      "報告 ありがとう ございます！",
+      "リンクを 押さなかったのは、とても いいです。",
+      "システムの 担当に 伝えます。",
+      "みんなにも、注意の メッセージを 出しますね。"
+    ]
+  },
+  "password": {
+    "service": "NM ポータル",
+    "user": "intern@nextmake.example",
+    "min": 10,
+    "bad": [
+      "password",
+      "passw0rd",
+      "qwerty",
+      "asdf",
+      "1234",
+      "abcd",
+      "0000",
+      "1111",
+      "aaaa",
+      "nextmake",
+      "nexmax",
+      "yamada",
+      "aoba",
+      "admin",
+      "0415"
+    ]
+  },
+  "yamada": {
+    "log": [
+      {
+        "time": "14:00",
+        "who": "yamada",
+        "text": "あ、リンクを 押して しまった…。"
+      },
+      {
+        "time": "14:05",
+        "who": "yamada",
+        "text": "ヘンディさん、すみません。怪しい メールの リンクを 押して しまいました。"
+      },
+      {
+        "time": "14:05",
+        "who": "yamada",
+        "text": "パスワードは 入れて いません。LAN ケーブルを ぬきました。"
+      },
+      {
+        "time": "14:06",
+        "who": "hendy",
+        "text": "すぐ 報告 ありがとう ございます！ 担当に 伝えます。"
+      },
+      {
+        "time": "14:30",
+        "who": "hendy",
+        "text": "調べました。データは もれて いません。"
+      }
+    ],
+    "steps": [
+      {
+        "time": "14:00",
+        "text": "リンクを 押した"
+      },
+      {
+        "time": "14:05",
+        "text": "すぐ 報告した"
+      },
+      {
+        "time": "14:30",
+        "text": "被害は 小さかった"
+      }
+    ]
+  },
+  "promise": {
+    "context": "At the end of an information-security training for new employees (lock the screen when leaving the seat, clear desk, spot phishing emails and report them, strong unique passwords and two-step verification, do not plug in found USB sticks, do not take customer data outside the company, report mistakes quickly without hiding them), the learner writes one sentence about a promise they will keep.",
+    "field": {
+      "id": "yakusoku",
+      "label": "今日の 約束",
+      "frame": "席を 立つ ときは、〜ます。",
+      "polite": true,
+      "need": [
+        {
+          "anyOf": [
+            "ロック",
+            "パスワード",
+            "報告",
+            "リンク",
+            "添付",
+            "データ",
+            "情報",
+            "USB",
+            "付せん",
+            "使い回",
+            "持ち出",
+            "引き出し",
+            "メール",
+            "認証",
+            "かぎ"
+          ],
+          "fix": "今日 やった ことを 1つ 入れましょう（ロック・パスワード・報告 など）。"
+        }
+      ],
+      "check": "Is it one clear, polite sentence about a concrete information-security promise from today's training?"
+    }
+  }
+}

@@ -194,6 +194,10 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
   test.setTimeout(6 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // にせの DB（答えの 記録が ここに 入る）
+  await page.addInitScript(() => {
+    window.__fakeProgress = { rows: [] } as never;
+  });
 
   await page.goto("/");
   await page.evaluate(() => {
@@ -260,6 +264,38 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
             "click:hendy",
           ]);
           expect(choices).toBe(3);
+          // 先生の 画面へ 送る 答えの 記録（10秒に 1回 まとめて 送る）
+          await page.waitForTimeout(11000);
+          {
+            const rows = (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as {
+              kind: string;
+              item_id: string;
+              result: string;
+              try: number;
+            }[];
+            const writes = rows.filter((r) => r.kind === "write");
+            expect(writes.length).toBeGreaterThan(0);
+            // メールの 欄ごとに 1行（わざと 2回 まちがえて、3回目で 合格）
+            const subject = rows.filter((r) => r.item_id === "mail:aoba-nittei:subject");
+            expect(subject.map((r) => r.try)).toEqual([1, 2, 3]);
+            expect(subject.at(-1)?.result).toBe("ok");
+            expect(
+              rows.some((r) => r.item_id.startsWith("mail:aoba-nittei:") && r.result === "ng"),
+            ).toBe(true);
+            // 予定の 表で こまを 選ぶ（1回 まちがえて 3つ 見つける）・予定に 入れる・1行の 返信
+            expect(rows.filter((r) => r.item_id === "nittei:aoba-meeting:find")).toHaveLength(4);
+            expect(
+              rows.filter((r) => r.item_id === "nittei:aoba-meeting:add").map((r) => r.result),
+            ).toEqual(["ng", "ok"]);
+            const replies = rows.filter((r) => r.item_id === "nittei:aoba-meeting:reply");
+            expect(replies.length).toBeGreaterThanOrEqual(2);
+            expect(replies.at(-1)?.kind).toBe("write");
+            expect(replies.at(-1)?.result).not.toBe("ng");
+            // 同じ 答えが 重なって 入って いない（問題ごとの 回数が 1,2,3…と 続く）
+            const byItem = new Map<string, number[]>();
+            for (const r of rows) byItem.set(r.item_id, [...(byItem.get(r.item_id) ?? []), r.try]);
+            for (const [, tries] of byItem) tries.forEach((n, i) => expect(n).toBe(i + 1));
+          }
           expect(errors).toEqual([]);
           return;
         case "nittei:aoba-meeting:find":

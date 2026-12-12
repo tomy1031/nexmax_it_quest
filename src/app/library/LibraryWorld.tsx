@@ -226,10 +226,10 @@ export default function LibraryWorld({
     >
       {/* クエストの ドットの 字（ゲーム機の 画面の 絵に 使う。ゲームの 画面と 同じ ファイル） */}
       <link rel="stylesheet" href={DOT_CSS} precedence="default" />
-      {/* ゲームで 遊んで いる 間は、うしろの 図書館を 止まった 絵に する（カメラも 止まって いて 見た目は 同じ）。
-          弱い PC で、ゲームの 動きが 3D の 描画に 負けない ように する。大きさが 変わった ときだけ 描き直す */}
       <Canvas
         className="!absolute inset-0"
+        // ゲーム機の わくが 開いて いる 間は、うしろの 図書館を 毎こま 描かない（止まった 絵の まま）。
+        // 遅い PC では 3D と ゲームが 取り合って ゲームが 重く なる（CI の 空気読みの テストが 落ちた 原因）
         frameloop={phase === "open" ? "demand" : "always"}
         dpr={low ? [0.75, 1] : [1, 1.5]}
         gl={{ antialias: !low, toneMapping: THREE.NoToneMapping, preserveDrawingBuffer: true }}

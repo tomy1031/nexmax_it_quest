@@ -15,7 +15,9 @@ import {
   StationNameBoard,
   TrainExterior,
 } from "@/factory/station-parts";
-import { Many, Prop } from "@/factory/props";
+import { Prop } from "@/factory/props";
+import { JpMany, JpProp } from "@/factory/jp-props";
+import { useSettings } from "@/lib/store";
 import { LINE } from "@/factory/signs";
 import { Escalator, WomenOnlyFloor, WomenOnlySign } from "@/factory/why-parts";
 import { DelayTicker } from "@/factory/rain-parts";
@@ -29,6 +31,14 @@ import { placePlayer, player } from "@/three/player";
 import { useLayout } from "@/three/layout";
 
 const PLACES = placesJson as PlacesFile;
+/** ホームの ベンチ（日本の 3D 素材。3人がけ）。 */
+const BENCHES = [
+  { p: [-1.5, 0, -6] as [number, number, number], r: Math.PI / 2 },
+  { p: [1.5, 0, -14] as [number, number, number], r: -Math.PI / 2 },
+  { p: [-1.5, 0, -14] as [number, number, number], r: Math.PI / 2 },
+];
+/** ガラスの 待合室（ホームの おくの はし。柱 x=±2.55 の あいだ）。 */
+const WAITING_ROOM: [number, number, number] = [0, 0, -18.6];
 const WIDTH = 8;
 const LENGTH = 44;
 const TRACK_X = WIDTH / 2 + 1.6;
@@ -157,6 +167,7 @@ export function PlatformScene({ placeId }: { placeId: string }) {
   const ledRows = (tr: NonNullable<typeof led1>) =>
     tr.led.slice(round, round + 2).map((r) => ({ ...r, track: String(tr.track) }));
   const nightWord = NIGHT_WORD[placeId];
+  const low = useSettings((st) => st.quality) === "low";
 
   return (
     <>
@@ -284,15 +295,17 @@ export function PlatformScene({ placeId }: { placeId: string }) {
         </>
       )}
 
-      <Prop url="station/bench" position={[-1.5, 0, -6]} rotationY={Math.PI / 2} />
-      <Prop url="station/bench" position={[1.5, 0, -14]} rotationY={-Math.PI / 2} />
-      <Prop url="station/bench" position={[-1.5, 0, -14]} rotationY={Math.PI / 2} />
+      {/* 日本の 3D 素材（docs/design/12_日本の3D素材.md §6 の 3）: ベンチ・ごみ箱・待合室 */}
+      <JpMany url="station/bench" at={BENCHES} />
+      {!low && (
+        <JpProp url="station/waiting-room" position={WAITING_ROOM} rotationY={Math.PI / 2} />
+      )}
       <Prop url="station/clock" position={[0, 0, -10]} />
       <Prop url="station/extinguisher" position={[-2.55, 0, -1.55]} rotationY={0} />
       <Prop url="station/extinguisher" position={[2.55, 0, 10.45]} rotationY={0} />
       <Prop url="station/wall-clock" position={[2.55, 0.6, -1.68]} />
       <Prop url="station/wall-clock" position={[-2.55, 0.6, 9.68]} rotationY={Math.PI} />
-      <Many url="street/bin" at={[{ p: [0.9, 0, 9.6] }, { p: [-0.9, 0, -17.6] }]} />
+      <JpMany url="station/recycle-box" at={[{ p: [0.9, 0, 9.6] }, { p: [-1.6, 0, -16.1] }]} />
       {night && <Crowd people={NIGHT_PEOPLE} />}
       {!arrival && !night && (
         <Crowd
@@ -310,8 +323,8 @@ export function PlatformScene({ placeId }: { placeId: string }) {
       <Walkers
         people={[
           {
-            // ごみ箱（z=-17.6）・ベンチ・時計の柱の あいだを歩く
-            from: [-0.95, -16.8],
+            // 待合室（z<-16.6）の 手前から、ごみ箱・ベンチ・時計の柱の あいだを歩く
+            from: [-0.95, -16.0],
             to: [-0.95, 13],
             speed: 0.85,
             at: 0.35,

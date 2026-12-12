@@ -1,6 +1,9 @@
 import type { Beat, Section, StageFile } from "@/content/schema";
+import { logAnswer } from "@/lib/answers";
+import { hashText } from "@/lib/answers-rules";
 import { playSfx, stopAllSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
+import { objectiveHintLevel } from "@/lib/hint-ladder";
 import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
 import { WORDS } from "@/lib/words";
@@ -23,9 +26,6 @@ class Jump {
   constructor(readonly to: string) {}
 }
 class Stopped {}
-
-/** ヒントを出すまでの時間（秒）。止まって考えている時間を取ってから、少しずつ出す。 */
-const HINT_AFTER = [25, 45, 70];
 
 export interface RunnerOptions {
   stage: StageFile;
@@ -66,6 +66,8 @@ export class StageRunner {
   /** いまの 場面で、ことば チェックを もう 出したか（場面に 入る たびに もどす）。 */
   private checked = false;
   private section: Section | null = null;
+  /** 選択の 答えの あとの 台本（then）を 進めて いる 間は 1以上。その 中の 判定は、選択の 記録と 重なるので 記録しない。 */
+  private inChoice = 0;
 
   constructor(private readonly opts: RunnerOptions) {
     this.offEvents = questEvents.on((name) => {
@@ -107,9 +109,12 @@ export class StageRunner {
     // 最初の場面から始めるときは、前に遊んだときの 持ち物（定期券など）を消す
     // （「最初から」で定期券が残り、券売機で チャージしか えらべなかった。tomy さん 2026-11-23）
     if (index === 0) useGame.getState().resetRun();
-    // 着がえ（スーツ）の場面より あとから始めたのに 寝巻きのままなら、スーツにする（駅で寝巻きにならないように）
+    // 着がえの場面より あとから始めたのに 寝巻きのままなら、スーツにする（駅で寝巻きにならないように）。
+    // 着がえで 自分で 選んだ 服は そのまま（服は どれでも 選べる。tomy さん 2026-12-11）
     const dressAt = stage.sections.findIndex((sec) =>
-      sec.beats.some((b) => b.t === "panel" && b.id === "avatar" && b.mode === "suit"),
+      sec.beats.some(
+        (b) => b.t === "panel" && b.id === "avatar" && (b.mode === "suit" || b.mode === "today"),
+      ),
     );
     if (dressAt >= 0 && index > dressAt && useGame.getState().avatar.outfit === "pajama")
       useGame.getState().setAvatar({ outfit: "suit" });
@@ -283,12 +288,11 @@ export class StageRunner {
     this.clearHints();
     if (count === 0) return;
     const started = Date.now();
-    const scale = this.opts.fast ? 0.01 : 1;
+    // ヒントを 出すまでの 時間（止まって 考えて いる 時間を 取ってから、少しずつ 出す。src/lib/hint-ladder.ts）
     this.hintTimer = window.setInterval(() => {
       const sec = (Date.now() - started) / 1000;
-      const level = HINT_AFTER.filter((s) => sec >= s * scale).length;
-      if (level > usePlay.getState().hintLevel)
-        usePlay.setState({ hintLevel: Math.min(level, count) });
+      const level = objectiveHintLevel(sec, count, !!this.opts.fast);
+      if (level > usePlay.getState().hintLevel) usePlay.setState({ hintLevel: level });
     }, 500);
   }
 
@@ -320,11 +324,13 @@ export class StageRunner {
             target: beat.target,
             arrow: beat.arrow ?? true,
             hints: beat.hints ?? [],
+            ladder: beat.ladder,
             lines: beat.lines ?? [],
           },
           hintLevel: 0,
         });
-        this.startHints(beat.hints?.length ?? 0);
+        // 3段の ヒント（ladder）が あれば 3段、無ければ 今までの hints の 数（docs/design/12_1日目の流れ.md §3-1）
+        this.startHints(beat.ladder ? 3 : (beat.hints?.length ?? 0));
         return;
       case "clear-objective":
         this.clearHints();
@@ -362,7 +368,24 @@ export class StageRunner {
           usePlay.setState({ choice: null });
           const option = beat.options[i];
           if (!option) continue;
-          if (option.then) await this.runBeats(option.then);
+          // 先生の 画面へ: 正解の ある 問題だけ 記録する（どれを 選んでも 進む 選択＝好みは 問題では ない）
+          if (beat.options.some((o) => !o.correct)) {
+            logAnswer({
+              kind: "choice",
+              itemId: `choice:${hashText(beat.prompt)}`,
+              label: beat.prompt,
+              answer: option.text,
+              result: option.correct ? "ok" : "ng",
+            });
+          }
+          if (option.then) {
+            this.inChoice += 1;
+            try {
+              await this.runBeats(option.then);
+            } finally {
+              this.inChoice -= 1;
+            }
+          }
           if (option.correct) return;
         }
       }
@@ -415,6 +438,9 @@ export class StageRunner {
       case "wear":
         useGame.getState().setAvatar({ outfit: beat.outfit });
         return;
+      case "by-outfit":
+        await this.runBeats(useGame.getState().avatar.outfit === "suit" ? beat.suit : beat.other);
+        return;
       case "pose": {
         if (beat.pose === "bow") {
           player.emote = { kind: "bow", until: performance.now() + 1400 };
@@ -446,6 +472,17 @@ export class StageRunner {
         return;
       }
       case "verdict": {
+        // 先生の 画面へ: 3D の 中で した ことの 判定（ちがう 電車に 乗った など）。「いま する こと」の 文を 問題の 名前に する
+        if (this.inChoice === 0) {
+          const doing = usePlay.getState().objective?.text ?? "";
+          logAnswer({
+            kind: "task",
+            itemId: `task:${hashText(doing || beat.text)}`,
+            label: doing,
+            answer: beat.text,
+            result: beat.ok ? "ok" : "ng",
+          });
+        }
         usePlay.setState({ verdict: { ok: beat.ok, text: beat.text } });
         playSfx(beat.ok ? "ok" : "ng");
         await this.waitFor("next");
@@ -454,10 +491,21 @@ export class StageRunner {
         return;
       }
       case "dream": {
-        usePlay.setState({ dream: beat.items, dreamImage: beat.image ?? null });
+        usePlay.setState({
+          dream: beat.items,
+          dreamImage: beat.image ?? null,
+          dreamTitle: beat.title ?? null,
+        });
         await this.waitFor("next");
         this.check();
-        usePlay.setState({ dream: null, dreamImage: null });
+        usePlay.setState({ dream: null, dreamImage: null, dreamTitle: null });
+        return;
+      }
+      case "day-clock": {
+        usePlay.setState({ dream: [], dreamImage: null, dreamTitle: null, dayClock: beat.mode });
+        await this.waitFor("next");
+        this.check();
+        usePlay.setState({ dream: null, dayClock: null });
         return;
       }
       case "word-check":

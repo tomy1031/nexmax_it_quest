@@ -1,8 +1,11 @@
 import { useTexture } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { SERVED, ServedFood } from "@/factory/jp-food";
+import { JpMany, JpProp } from "@/factory/jp-props";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
@@ -11,6 +14,7 @@ import { foodById, menuFoods } from "@/lib/foods";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
+import { RestaurantBoard } from "@/stages/life/RestaurantBoard";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
@@ -23,7 +27,8 @@ import type { Rect, V3 } from "@/three/layout";
  * さくら食堂（docs/design/08_ランチと飲み会.md §2）。2人がけの テーブル・かべの メニューの 札・出口の 近くの レジ。
  * 席: ヘンディさん（左）と 自分（右）が 向かい合う。店員は 入口の 近くに 立ち、fx: waiter-come で テーブルの 横へ 来る。
  * 進むのに 要る 物（メニュー・料理・レジ）は 3D の 中に 置く（VR でも 困らない。必ず守るルール10）。
- * いまは 箱で 作った 仮の 店。polyfork の 部品に 置きかえるのは 次の 作業（設計書 §4 の 4）。
+ * 店の 飾りの 一部（のれん・いす・おくの カウンター）と、3D の 料理が ある 料理（からあげ・とんかつ・焼き魚の 定食・
+ * 天ぷらうどん・月見うどん）は、日本の 3D 素材（docs/design/12_日本の3D素材.md §10）。ほかの 料理は 絵の 板で 出す。
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
@@ -171,22 +176,18 @@ export function RestaurantScene() {
         block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [0.3, 0.74, TABLE_Z + 0.3] }),
         block(0.08, 0.03, 0.18, "#ffffff", { pos: [-0.32, 0.74, TABLE_Z - 0.32] }),
         block(0.08, 0.03, 0.18, "#ffffff", { pos: [0.32, 0.74, TABLE_Z - 0.32] }),
-        // ヘンディさんの 料理（おぼんと 皿）
+        // ヘンディさんの おぼん（料理は 日本の 素材の とんかつ定食）
         block(0.34, 0.02, 0.44, "#5b4030", { pos: [-0.26, 0.74, TABLE_Z] }),
-        block(0.2, 0.03, 0.2, "#fffaf0", { pos: [-0.26, 0.76, TABLE_Z] }),
-        block(0.14, 0.05, 0.14, "#c98a3c", { pos: [-0.26, 0.79, TABLE_Z] }),
         // テーブルの 上の 明かり（紙の かさ。天井から 下げる）
         ...LAMPS.flatMap(([x, z]) => [
           cyl(0.008, 0.45, "#5b4030", { pos: [x, 2.72, z] }),
           cyl(0.17, 0.2, "#fff1cf", { pos: [x, 2.42, z] }, 10),
           cyl(0.1, 0.03, "#7d5a3a", { pos: [x, 2.53, z] }, 10),
         ]),
-        // 入口: 木の 引き戸と、のれん（こん色の 布 3まい）
+        // 入口: 木の 引き戸（のれんは 日本の 素材）
         box(1.5, 2.15, 0.05, "#ead9b6", { pos: [2.3, 1.08, 3.48] }),
         ...[1.55, 2.3, 3.05].map((x) => box(0.06, 2.15, 0.07, "#7d5a3a", { pos: [x, 1.08, 3.46] })),
         box(1.5, 0.06, 0.07, "#7d5a3a", { pos: [2.3, 1.1, 3.46] }),
-        block(1.6, 0.05, 0.05, "#5b4030", { pos: [2.3, 2.25, 3.4] }),
-        ...[1.82, 2.3, 2.78].map((x) => box(0.45, 0.5, 0.02, "#2f4a6b", { pos: [x, 2.0, 3.4] })),
       ]),
     [],
   );
@@ -368,7 +369,8 @@ export function RestaurantScene() {
       <Prop url="home/plant" position={[3.6, 0, 3.0]} scale={0.8} />
       <Prop url="home/plant" position={[0.9, 0, 3.1]} scale={0.7} />
       <Prop url="station/wall-clock" position={[3.98, 0, -0.5]} rotationY={-Math.PI / 2} />
-      <Prop url="cafe/menu-board" position={[3.95, 0, 1.0]} rotationY={-Math.PI / 2} />
+      {/* 入口の 近くの 黒板（本日の おすすめ・春だけ）。docs/design/12_1日目の流れ.md §1-4 */}
+      <RestaurantBoard />
       <Many
         url="cafe/sconce"
         at={[
@@ -379,13 +381,18 @@ export function RestaurantScene() {
         ]}
       />
 
-      {/* おくの カウンター（料理が 出て くる 所）と、その 上の 物 */}
-      <Many
-        url="cafe/counter"
-        at={[
-          { p: [-0.9, 0, -3.08], r: 0 },
-          { p: [1.1, 0, -3.08], r: 0 },
-        ]}
+      {/* 入口の のれん（こん色。日本の 素材） */}
+      <JpProp
+        url="shop/noren"
+        position={[2.3, 1.7, 3.47]}
+        rotationY={Math.PI}
+        scale={[0.82, 1, 1]}
+      />
+
+      {/* おくの カウンター（料理が 出て くる 所。木の カウンター 3つ。上の 面を 0.95 m に そろえる）と、その 上の 物 */}
+      <JpMany
+        url="shop/counter"
+        at={[{ p: [-1.3, -0.05, -3.08] }, { p: [-0.1, -0.05, -3.08] }, { p: [1.1, -0.05, -3.08] }]}
       />
       <Prop url="cafe/tray" position={[-1.3, 0.95, -3.05]} />
       <Prop url="cafe/carafe" position={[-0.5, 0.95, -3.0]} />
@@ -402,9 +409,20 @@ export function RestaurantScene() {
       <Prop url="cafe/caddy" position={[0, 0.74, TABLE_Z - 0.4]} />
       <Prop url="cafe/carafe" position={[0, 0.74, TABLE_Z + 0.4]} />
 
-      {/* いす */}
-      <Prop url="cafe/bistro-chair" position={HENDY_SEAT.pos} rotationY={Math.PI / 2} />
-      <Prop url="cafe/bistro-chair" position={MY_SEAT.pos} rotationY={-Math.PI / 2} />
+      {/* いす（木の いす。日本の 素材。ほかの テーブルの いすも 同じ） */}
+      <JpMany
+        url="shop/chair"
+        at={[
+          { p: HENDY_SEAT.pos, r: Math.PI / 2 },
+          { p: MY_SEAT.pos, r: -Math.PI / 2 },
+          { p: [-2.3, 0, -2.3], r: -Math.PI / 2 },
+          { p: [-2.3, 0, -0.3], r: -Math.PI / 2 },
+          { p: [2.25, 0, -2.25], r: Math.PI / 2 },
+          { p: [3.55, 0, -2.25], r: -Math.PI / 2 },
+        ]}
+      />
+      {/* ヘンディさんの 料理（とんかつ定食） */}
+      <ServedFood foodId="tonkatsu" position={[-0.26, 0.76, TABLE_Z]} rotationY={-Math.PI / 2} />
 
       {/* 左の かべの 長いすの 席（2つ）と、右の おくの テーブル */}
       <Many
@@ -420,15 +438,6 @@ export function RestaurantScene() {
           { p: [-2.95, 0, -2.3], r: 0 },
           { p: [-2.95, 0, -0.3], r: 0 },
           { p: [2.9, 0, -2.25], r: 0 },
-        ]}
-      />
-      <Many
-        url="cafe/bistro-chair"
-        at={[
-          { p: [-2.3, 0, -2.3], r: -Math.PI / 2 },
-          { p: [-2.3, 0, -0.3], r: -Math.PI / 2 },
-          { p: [2.25, 0, -2.25], r: Math.PI / 2 },
-          { p: [3.55, 0, -2.25], r: -Math.PI / 2 },
         ]}
       />
       <Many
@@ -474,50 +483,55 @@ export function RestaurantScene() {
         </group>
       </Interactable>
 
-      {/* テーブルの メニュー（押すと 絵つきの メニューが 開く） */}
+      {/* テーブルの メニュー（押すと 絵つきの メニューが 開く。座った まま 押すので approach は 付けない） */}
       {!menuGone && (
-        <Interactable
-          id="menu"
-          approach={[MY_SEAT.pos[0], TABLE_Z]}
-          marker={[0.22, 1.15, TABLE_Z]}
-          disabled={!showMenu}
-        >
-          <group position={[0.22, 0.86, TABLE_Z]} rotation={[-0.35, -Math.PI / 2, 0]}>
+        <Interactable id="menu" marker={[0.1, 1.2, TABLE_Z]} disabled={!showMenu}>
+          <group position={[0.1, 0.9, TABLE_Z]} rotation={[-0.35, Math.PI / 2, 0, "YXZ"]}>
             <mesh position={[0, 0, -0.012]}>
-              <boxGeometry args={[0.34, 0.26, 0.02]} />
+              <boxGeometry args={[0.36, 0.28, 0.02]} />
               <meshStandardMaterial color="#7a2e2e" />
             </mesh>
             <CanvasPanel
-              width={0.3}
-              height={0.22}
+              width={0.32}
+              height={0.24}
               fontText={t("food.menuSign")}
               draw={(ctx, w, h) => {
                 ctx.fillStyle = "#fffaf0";
                 ctx.fillRect(0, 0, w, h);
-                drawRuby(ctx, t("food.menuSign"), w / 2, h * 0.6, {
-                  size: h * 0.3,
+                drawRuby(ctx, t("food.menuSign"), w / 2, h * 0.44, {
+                  size: h * 0.28,
                   color: "#3b2c23",
                   align: "center",
                 });
+                ctx.fillStyle = "#d9c2a6";
+                ctx.fillRect(w * 0.16, h * 0.62, w * 0.68, h * 0.05);
+                ctx.fillRect(w * 0.22, h * 0.74, w * 0.56, h * 0.05);
               }}
             />
+            <mesh position={[0, 0.03, 0.02]}>
+              <boxGeometry args={[0.38, 0.36, 0.16]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
           </group>
         </Interactable>
       )}
 
-      {/* 自分の 料理（来た あと。絵が 無い 間は 絵文字の 板） */}
+      {/* 自分の 料理（来た あと。日本の 素材の 料理が ある 物は 3D、ほかは 絵。絵が 無い 間は 絵文字の 板） */}
       {served && food && (
-        <group position={[0.26, 0.74, TABLE_Z]}>
+        <PopIn position={[0.26, 0.74, TABLE_Z]}>
           <mesh position={[0, 0.01, 0]}>
             <boxGeometry args={[0.34, 0.02, 0.44]} />
             <meshStandardMaterial color="#5b4030" />
           </mesh>
-          {food.img && (
+          {SERVED[food.id] && (
+            <ServedFood foodId={food.id} position={[0, 0.02, 0]} rotationY={Math.PI / 2} />
+          )}
+          {!SERVED[food.id] && food.img && (
             <Suspense fallback={null}>
               <FoodPhoto img={food.img} />
             </Suspense>
           )}
-          {!food.img && (
+          {!SERVED[food.id] && !food.img && (
             <CanvasPanel
               width={0.3}
               height={0.3}
@@ -539,7 +553,7 @@ export function RestaurantScene() {
               }}
             />
           )}
-        </group>
+        </PopIn>
       )}
 
       {/* 自分の 席 */}
@@ -597,5 +611,28 @@ function FoodPhoto({ img }: { img: string }) {
       <planeGeometry args={[0.42, 0.42]} />
       <meshBasicMaterial map={tex} toneMapped={false} />
     </mesh>
+  );
+}
+
+/**
+ * 料理が テーブルに「ぽん」と 出る 小さな 動き（0.45秒。docs/design/12_1日目の流れ.md §7 の 小さな ごほうび）。
+ * 少し 大きく なって から もとの 大きさに もどる。
+ */
+function PopIn({ position, children }: { position: V3; children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const age = useRef(0);
+  useFrame((_, dt) => {
+    const g = ref.current;
+    if (!g || age.current >= 0.45) return;
+    age.current = Math.min(0.45, age.current + dt);
+    const k = age.current / 0.45;
+    // 0 → 1.15 → 1（はねる 形）
+    const sc = k < 0.6 ? 0.3 + (1.15 - 0.3) * (k / 0.6) : 1.15 - 0.15 * ((k - 0.6) / 0.4);
+    g.scale.setScalar(sc);
+  });
+  return (
+    <group ref={ref} position={position} scale={0.3}>
+      {children}
+    </group>
   );
 }

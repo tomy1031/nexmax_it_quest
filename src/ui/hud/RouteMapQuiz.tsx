@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { t, type UiKey } from "@/lib/t";
-import { LINE, METRO } from "@/factory/signs";
+import { LINE, METRO, STATION } from "@/factory/signs";
 import { RubyText } from "@/ui/RubyText";
 import { RouteMap } from "@/ui/hud/RouteMap";
 
@@ -35,6 +36,14 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
 
   const answer = (id: string) => {
     if (!q || result === "ok") return;
+    // 先生の 画面へ: 答えを 1回 記録する（駅・線の 名前を 文字で）
+    logAnswer({
+      kind: "choice",
+      itemId: `route:${q.key}`,
+      label: t(q.key),
+      answer: (q.kind === "station" ? STATION[id]?.name : LINE[id]?.name) ?? id,
+      result: id === q.answer ? "ok" : "ng",
+    });
     if (id === q.answer) {
       playSfx("ok");
       setResult("ok");

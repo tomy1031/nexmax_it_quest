@@ -1,9 +1,13 @@
 import { useState } from "react";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { formOf } from "@/lib/forms";
 import { allPassed, checkFields, type FieldResult } from "@/lib/paper-form";
 import { RubyText } from "@/ui/RubyText";
+
+/** 本人の ことを 書く 欄。先生の 画面へ 文字を 送らない。 */
+const PRIVATE_FIELDS = new Set(["name", "kana", "birth"]);
 
 /**
  * 自分で 書く 申込書（台本の panel "form"。mode が どの 申込書かを 決める。src/lib/forms.ts）。
@@ -21,6 +25,15 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
   const check = () => {
     const r = checkFields(spec, texts);
     setResult(r);
+    // 先生の 画面へ: 欄ごとに 1行。本人の 名前・ふりがな・生年月日は 文字を 送らない（○✕だけ）
+    for (const f of spec.fields)
+      logAnswer({
+        kind: "write",
+        itemId: `form:${mode ?? "tennyu"}:${f.id}`,
+        label: t(f.label),
+        answer: PRIVATE_FIELDS.has(f.id) ? "" : (texts[f.id] ?? ""),
+        result: r[f.id]?.ok ? "ok" : "ng",
+      });
     playSfx(allPassed(r) ? "ok" : "ng");
   };
 
@@ -71,7 +84,7 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
                   <RubyText text={t(a.key)} />
                 </dt>
                 <dd>
-                  <RubyText text={t(a.value)} />
+                  <RubyText text={typeof a.value === "function" ? a.value() : t(a.value)} />
                 </dd>
               </div>
             ))}

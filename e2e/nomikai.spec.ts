@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -62,12 +62,14 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // ステージ1を クリアする 前は 開かない。開発の ?unlock=1 で 開く
+  // ステージ3（配属）を クリアする 前は 開かない（1週目の 金曜日）。開発の ?unlock=1 で 開く
   await page.goto("/stages");
+  await page.getByTestId("area-tab-week1end").click();
   await page.getByTestId("stage-tab-nomikai").click();
   await expect(page.getByTestId("stage-card-nomikai")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("nomikai-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-week1end").click();
   await page.getByTestId("stage-tab-nomikai").click();
   await expect(page.getByTestId("nomikai-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -168,9 +170,9 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
         if (await page.getByTestId("talk-next").isVisible()) break;
         const mic = page.getByTestId("talk-mic");
         if (await micReady(mic)) {
-          await mic.click();
+          await tapMic(mic);
           await page.waitForTimeout(300);
-          await mic.click();
+          await tapMic(mic);
           await page.waitForTimeout(900);
           if (mode === "nomikai-drink" && (await page.getByTestId("talk-retry").isVisible()))
             drinkRetry = true;

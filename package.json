@@ -25,7 +25,9 @@
     "prepare": "husky",
     "shots": "node scripts/shots.mjs",
     "audit:ui": "node scripts/audit_ui.mjs",
-    "audit:speech": "tsx scripts/audit_speech.ts"
+    "audit:speech": "tsx scripts/audit_speech.ts",
+    "audio:generate": "tsx scripts/generate_audio.ts",
+    "assets:fetch:jp": "node scripts/fetch_assets_jp.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.16.0",
@@ -41,6 +43,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/kuromoji": "^0.1.3",
@@ -57,9 +62,11 @@
     "husky": "^9.1.7",
     "kuromoji": "^0.1.2",
     "lint-staged": "^17.6.1",
+    "meshoptimizer": "^1.3.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "secretlint": "^14.0.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",

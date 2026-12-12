@@ -104,6 +104,18 @@ rt {
     0 3px 0 rgb(216 195 160 / 0.7);
 }
 
+/* nanobanana の 9-slice クリーム木枠ゲームカード（ステージ詳細カード等） */
+.game-card {
+  background: linear-gradient(180deg, rgb(255 254 249 / 0.98), rgb(255 248 236 / 0.98));
+  color: var(--color-ink);
+  border: 2px solid #d4b07e;
+  border-image-source: var(--ui-panel-frame);
+  border-image-slice: 44 44 44 44 fill;
+  border-image-width: 24px;
+  border-image-repeat: stretch;
+  box-shadow: 0 14px 34px rgb(74 52 38 / 0.22);
+}
+
 /* クリームカードの中の やさしい区切り箱 */
 .cream-box {
   background: linear-gradient(180deg, #faf2e2, #f5e9d3);
@@ -133,125 +145,101 @@ rt {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    border-radius: 22px;
-    padding: 0.65rem 1.35rem;
+    gap: 0.48rem;
+    border-radius: 9999px;
+    padding: 0.62rem 1.3rem;
     font-weight: 800;
+    border: 2px solid transparent;
+    border-image-slice: 20 44 20 44 fill;
+    border-image-width: 14px 22px 14px 22px;
+    border-image-repeat: stretch;
     transition:
-      transform 0.08s ease,
+      transform 0.09s ease,
       box-shadow 0.16s ease,
-      background 0.16s ease,
       filter 0.16s ease;
     cursor: pointer;
     user-select: none;
   }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.06) saturate(1.04);
+  }
   .btn:active:not(:disabled) {
     transform: translateY(2px);
+    filter: brightness(0.97);
   }
   .btn:disabled {
     cursor: not-allowed;
-    opacity: 0.48;
+    opacity: 0.5;
   }
-  /* 見本に合わせた、上辺ハイライトとぷっくり下縁のある 3D クッションボタン（濃い地＋白文字・白ふりがな） */
-  .btn-primary {
-    background: linear-gradient(180deg, #5ce0a8 0%, #36c489 48%, #22a36d 100%);
+  /* nanobanana 9-slice リーフグリーン 立体ゲームボタン（濃い地＋白文字・白ふりがな） */
+  .btn-primary,
+  .btn-ok {
+    background: linear-gradient(180deg, #4fd99e 0%, #2ab87c 50%, #1d9663 100%);
+    border-image-source: var(--ui-btn-primary);
     color: #ffffff;
-    text-shadow: 0 1px 2px rgb(12 78 50 / 0.35);
-    border: 2px solid #1b8c5c;
+    text-shadow: 0 1px 2px rgb(10 72 46 / 0.52);
     box-shadow:
-      inset 0 3px 0 rgb(255 255 255 / 0.52),
-      inset 0 -2px 0 rgb(12 86 54 / 0.16),
-      0 4px 0 #15734b,
-      0 8px 18px rgb(34 163 109 / 0.28);
+      0 3px 0 rgb(18 102 68 / 0.85),
+      0 7px 16px rgb(28 148 98 / 0.28);
   }
-  .btn-primary:hover:not(:disabled) {
-    filter: brightness(1.05);
-    box-shadow:
-      inset 0 3px 0 rgb(255 255 255 / 0.6),
-      inset 0 -2px 0 rgb(12 86 54 / 0.14),
-      0 4px 0 #15734b,
-      0 10px 22px rgb(34 163 109 / 0.36);
+  .btn-primary:active:not(:disabled),
+  .btn-ok:active:not(:disabled) {
+    box-shadow: 0 1px 0 rgb(18 102 68 / 0.85);
   }
-  .btn-primary:active:not(:disabled) {
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 0.4),
-      0 2px 0 #15734b,
-      0 4px 10px rgb(34 163 109 / 0.24);
-  }
-  /* あたたかいココアブラウンの 3D サブボタン（白文字・見本の「カメラで撮る」「画像で保存」準拠） */
+  /* nanobanana 9-slice ココアウッド サブゲームボタン（濃い地＋白文字・白ふりがな） */
   .btn-sub,
   .btn-ghost {
-    background: linear-gradient(180deg, #8e6c56 0%, #735542 52%, #5e4434 100%);
+    background: linear-gradient(180deg, #8b6953 0%, #6f5240 52%, #594031 100%);
+    border-image-source: var(--ui-btn-sub);
     color: #ffffff;
-    text-shadow: 0 1px 2px rgb(38 24 16 / 0.35);
-    border: 2px solid #4c3628;
+    text-shadow: 0 1px 2px rgb(34 20 12 / 0.52);
     box-shadow:
-      inset 0 3px 0 rgb(255 255 255 / 0.34),
-      inset 0 -2px 0 rgb(40 24 14 / 0.2),
-      0 4px 0 #402d22,
-      0 7px 14px rgb(64 45 34 / 0.22);
-  }
-  .btn-sub:hover:not(:disabled),
-  .btn-ghost:hover:not(:disabled) {
-    filter: brightness(1.07);
+      0 3px 0 rgb(58 40 28 / 0.85),
+      0 6px 14px rgb(64 45 34 / 0.24);
   }
   .btn-sub:active:not(:disabled),
   .btn-ghost:active:not(:disabled) {
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 0.26),
-      0 2px 0 #402d22;
+    box-shadow: 0 1px 0 rgb(58 40 28 / 0.85);
   }
-  .btn-ok {
-    background: linear-gradient(180deg, #63e59e 0%, #39c97b 50%, #24a861 100%);
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgb(12 78 44 / 0.35);
-    border: 2px solid #1b8c4f;
-    box-shadow:
-      inset 0 3px 0 rgb(255 255 255 / 0.52),
-      inset 0 -2px 0 rgb(12 86 44 / 0.16),
-      0 4px 0 #157340,
-      0 7px 16px rgb(36 168 97 / 0.26);
-  }
+  /* nanobanana 9-slice スカイブルー ゲームボタン（濃い地＋白文字・白ふりがな） */
   .btn-sky {
-    background: linear-gradient(180deg, #6ecbff 0%, #44a8f5 50%, #2687dc 100%);
+    background: linear-gradient(180deg, #5cc2ff 0%, #3498e8 50%, #2078cc 100%);
+    border-image-source: var(--ui-btn-sky);
     color: #ffffff;
-    text-shadow: 0 1px 2px rgb(16 68 122 / 0.34);
-    border: 2px solid #1e71bd;
+    text-shadow: 0 1px 2px rgb(12 58 108 / 0.52);
     box-shadow:
-      inset 0 3px 0 rgb(255 255 255 / 0.54),
-      inset 0 -2px 0 rgb(16 68 122 / 0.16),
-      0 4px 0 #175c9c,
-      0 7px 16px rgb(38 135 220 / 0.26);
-  }
-  .btn-sky:hover:not(:disabled) {
-    filter: brightness(1.06);
+      0 3px 0 rgb(20 82 146 / 0.85),
+      0 7px 16px rgb(36 128 212 / 0.28);
   }
   .btn-sky:active:not(:disabled) {
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 0.4),
-      0 2px 0 #175c9c;
+    box-shadow: 0 1px 0 rgb(20 82 146 / 0.85);
   }
+  /* nanobanana 9-slice コーラルローズ ゲームボタン（濃い地＋白文字・白ふりがな） */
   .btn-coral {
-    background: linear-gradient(180deg, #ff9fae 0%, #f57285 50%, #df5268 100%);
+    background: linear-gradient(180deg, #f57a8e 0%, #e0526a 50%, #c73c54 100%);
+    border-image-source: var(--ui-btn-coral);
     color: #ffffff;
-    text-shadow: 0 1px 2px rgb(122 28 44 / 0.34);
-    border: 2px solid #c43f54;
+    text-shadow: 0 1px 2px rgb(108 20 38 / 0.52);
     box-shadow:
-      inset 0 3px 0 rgb(255 255 255 / 0.54),
-      inset 0 -2px 0 rgb(122 28 44 / 0.16),
-      0 4px 0 #a33245,
-      0 7px 16px rgb(223 82 104 / 0.26);
+      0 3px 0 rgb(146 38 58 / 0.85),
+      0 7px 16px rgb(212 68 92 / 0.28);
   }
+  .btn-coral:active:not(:disabled) {
+    box-shadow: 0 1px 0 rgb(146 38 58 / 0.85);
+  }
+  /* nanobanana 9-slice ハニーゴールド ゲームボタン（濃いオレンジ金地＋白文字・白ふりがな） */
   .btn-gold {
-    background: linear-gradient(180deg, #ffe270 0%, #f5be3b 50%, #de9c1b 100%);
+    background: linear-gradient(180deg, #f5b93b 0%, #e08f1b 50%, #c2720c 100%);
+    border-image-source: var(--ui-btn-gold);
     color: #ffffff;
-    text-shadow: 0 1px 2px rgb(118 72 10 / 0.4);
-    border: 2px solid #bf8211;
+    text-shadow: 0 1px 2px rgb(104 54 6 / 0.56);
     box-shadow:
-      inset 0 3px 0 rgb(255 255 255 / 0.56),
-      inset 0 -2px 0 rgb(118 72 10 / 0.16),
-      0 4px 0 #9c680c,
-      0 7px 16px rgb(222 156 27 / 0.26);
+      0 3px 0 rgb(144 82 10 / 0.85),
+      0 7px 16px rgb(212 138 22 / 0.3);
+  }
+  .btn-gold:active:not(:disabled) {
+    box-shadow: 0 1px 0 rgb(144 82 10 / 0.85);
   }
 }
 
@@ -306,9 +294,44 @@ input:focus-visible {
   animation: shake 0.12s linear infinite;
 }
 
+/* 次に 遊ぶ ステージの 水色の 光（ステージ選択。1つだけ。docs/design/12_1日目の流れ.md §7） */
+@keyframes next-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(56 189 248 / 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgb(56 189 248 / 0);
+  }
+}
+.next-glow {
+  animation: next-glow 1.8s ease-out infinite;
+}
+
+/* 正解の スタンプが ぽんと 押される（docs/design/12_1日目の流れ.md §7-1 の 小さな ごほうび） */
+@keyframes stamp {
+  0% {
+    transform: scale(1.8) rotate(-14deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.92) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-6deg);
+    opacity: 1;
+  }
+}
+.stamp {
+  animation: stamp 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .next-glow,
   .pop,
   .bob,
+  .stamp,
   .shake {
     animation: none !important;
   }
@@ -607,6 +630,173 @@ input:focus-visible {
   .cheer-why,
   .cheer-confetti,
   .cheer-card {
+    animation: none !important;
+  }
+}
+
+/* 「？」の 料理を めくる（src/ui/hud/FoodMenu.tsx の FlipCard。docs/design/12_1日目の流れ.md §1-4） */
+.food-flip {
+  perspective: 900px;
+  cursor: pointer;
+}
+.food-flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.food-flip[data-flipped="true"] .food-flip-inner {
+  transform: rotateY(180deg);
+}
+.food-flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.food-flip-back {
+  transform: rotateY(180deg);
+}
+@keyframes food-wobble {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  76% {
+    transform: rotate(-4deg);
+  }
+  84% {
+    transform: rotate(4deg);
+  }
+  92% {
+    transform: rotate(-2deg);
+  }
+}
+.food-wobble {
+  animation: food-wobble 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .food-flip-inner {
+    transition: none;
+  }
+  .food-wobble {
+    animation: none !important;
+  }
+}
+
+/* 3段の ヒント（src/ui/hud/HintLadder.tsx。docs/design/12_1日目の流れ.md §3）。こはく色＝ヒント */
+@keyframes hint-wiggle {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30%,
+  50% {
+    transform: rotate(-9deg) scale(1.06);
+  }
+  20%,
+  40% {
+    transform: rotate(9deg) scale(1.06);
+  }
+}
+.hint-wiggle {
+  animation: hint-wiggle 1.4s ease-in-out infinite;
+}
+@keyframes hint-step-in {
+  0% {
+    transform: translateY(-6px) scale(0.96);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(1px) scale(1.01);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+.hint-step-in {
+  animation: hint-step-in 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+/* 2段目の「見る 所」の 光（data-hint-target に HintGlow が 付ける） */
+@keyframes hint-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px #f5bf3b,
+      0 0 0 6px rgb(245 191 59 / 0.25);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #f5bf3b,
+      0 0 14px 8px rgb(245 191 59 / 0.55);
+  }
+}
+[data-hint-on="1"] {
+  position: relative;
+  z-index: 1;
+  border-radius: 10px;
+  animation: hint-glow 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hint-wiggle,
+  .hint-step-in {
+    animation: none !important;
+  }
+  [data-hint-on="1"] {
+    animation: none !important;
+    box-shadow:
+      0 0 0 3px #f5bf3b,
+      0 0 12px 6px rgb(245 191 59 / 0.45);
+  }
+}
+/* セキュリティの 受信箱: 怪しい 所を 見つけた ときの 虫めがねの ぴかっ（1回だけ） */
+@keyframes sec-pika {
+  0% {
+    transform: scale(0.3) rotate(-20deg);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.25) rotate(8deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 10px #fff3a0);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 0;
+  }
+}
+.sec-pika {
+  animation: sec-pika 0.9s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sec-pika {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* バグ探しの なぞの カードの「解決！」スタンプ（src/ui/hud/BugDeskPanel.tsx。解いた ときに 1回だけ ぽんと 押す） */
+@keyframes bug-stamp {
+  0% {
+    transform: scale(2.4) rotate(-30deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.9) rotate(-10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-12deg);
+    opacity: 1;
+  }
+}
+.bug-stamp {
+  animation: bug-stamp 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) 0.25s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bug-stamp {
     animation: none !important;
   }
 }

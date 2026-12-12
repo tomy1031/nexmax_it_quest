@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { WordEntry } from "@/content/schema";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { FURIGANA } from "@/lib/furigana-index";
 import { speakJa, useCanSpeak } from "@/lib/speak";
@@ -222,6 +223,15 @@ function QuizRound({
   const choose = (id: string) => {
     if (answered) return;
     setPicked(id);
+    // 先生の 画面へ: 答えた ことばを 1回 記録する。ステージの 外（選択画面・メニュー）で 開くので 置き場を 書く
+    logAnswer({
+      kind: "word",
+      itemId: `word:${q.id}`,
+      label: word?.word ?? q.id,
+      answer: wordById(id)?.word ?? id,
+      result: id === q.id ? "ok" : "ng",
+      where: { stageId: "words", sectionId: mode === "book" ? "quiz" : mode },
+    });
     if (id === q.id) {
       setOkCount((n) => n + 1);
       setStreak((n) => n + 1);

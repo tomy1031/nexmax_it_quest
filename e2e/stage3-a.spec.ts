@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 import { expectWordsDone, PARTNER, play, runStage3, setupStage3, SHOTS } from "./stage3-common";
 
 /**
@@ -8,19 +8,22 @@ import { expectWordsDone, PARTNER, play, runStage3, setupStage3, SHOTS } from ".
  * つづきは e2e/stage3-b.spec.ts（s03 から 修了証まで）。部品は e2e/stage3-common.ts。
  */
 test("ステージ3 その1: 配属から 山本社長に あいさつして 席に 座るまで", async ({ page }) => {
-  test.setTimeout(14 * 60 * 1000);
+  // 日本の 3D 素材に 置きかえた 場面は、CI の 遅い 機械で 前の 2倍 ほど かかる（2026-12-12。確かめる 中身は 同じ）
+  test.setTimeout(24 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setupStage3(page);
 
-  // ステージ選択（ステージ2を クリアする 前は 3は 開かない。開発の ?unlock=1 で 開く）
+  // ステージ選択（質問を クリアする 前は 3は 開かない。開発の ?unlock=1 で 開く）
   await page.goto("/stages");
+  await page.getByTestId("area-tab-week1end").click();
   await page.getByTestId("stage-tab-3").click();
   await expect(page.getByTestId("stage-card-3")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("stage3-start")).toBeDisabled();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${SHOTS}/s3-stages-locked.png` });
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-week1end").click();
   await page.getByTestId("stage-tab-3").click();
   await expect(page.getByTestId("stage3-start")).toBeEnabled();
   await page.waitForTimeout(1500);
@@ -30,7 +33,7 @@ test("ステージ3 その1: 配属から 山本社長に あいさつして 席
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 
   // 遅い 機械（CI）で 6分ほど。持ち時間は その 2倍
-  const log = await runStage3(page, { stopAt: "s03-listen", minutes: 12 });
+  const log = await runStage3(page, { stopAt: "s03-listen", minutes: 22 });
 
   expect(log.sections).toEqual(["s01-haizoku", "s02-team"]);
   // 場面の 画面を 1つも 飛ばして いない
@@ -133,9 +136,9 @@ async function talkUntilDone(page: Page, shot: string): Promise<string[]> {
         }),
       );
       await page.screenshot({ path: `${SHOTS}/${shot}-${asks.length}-ask.png` });
-      await mic.click();
+      await tapMic(mic);
       await page.waitForTimeout(300);
-      await mic.click();
+      await tapMic(mic);
       await page.waitForTimeout(900);
     }
   }

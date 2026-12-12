@@ -53,7 +53,8 @@ async function draw(page: Page, points: [number, number][]) {
 }
 
 test("不在票と 再配達の ステージを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(9 * 60 * 1000);
+  // 日本の 3D 素材に 置きかえた 場面は、CI の 遅い 機械で 前の 2倍 ほど かかる（2026-12-12。確かめる 中身は 同じ）
+  test.setTimeout(21 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -86,7 +87,7 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
   let pendingWrong: string | null = null;
   const verdicts: string[] = [];
   let choices = 0;
-  const deadline = Date.now() + 8 * 60 * 1000;
+  const deadline = Date.now() + 20 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);

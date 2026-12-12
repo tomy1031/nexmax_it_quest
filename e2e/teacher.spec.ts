@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 先生の 画面（docs/design/05_先生の画面.md）。にせの DB（window.__fakeProgress）で 確かめる。
- * 1. 管理者の 画面に クラスの 進み具合の 表・止まって いる 人・つまずいた 言葉が 出る。「今日は ここまで」を 保存できる。
+ * 1. 管理者の 画面の「進み具合」の タブに 表・止まって いる 人・つまずいた 言葉が 出る。「設定」の タブで「今日は ここまで」を 保存できる。
  * 2. 「今日は ここまで」で 次の 場面の 入口で 止まり、先生が 開けると「もう一度 たしかめる」で 進む。
  *    進むと、にせの DB に 場面の 始めと 終わりの 行が 入る。
  */
@@ -125,6 +125,8 @@ test("管理者の 画面に クラスの 進み具合が 出て、今日は こ
   });
 
   await page.goto("/admin");
+  // 進み具合は「進み具合」の タブ、「今日は ここまで」は「設定」の タブ
+  await page.getByTestId("admin-tab-progress").click();
   const table = page.getByTestId("admin-class-table");
   await expect(table).toBeVisible();
   await expect(page.getByTestId("admin-class-row")).toHaveCount(3);
@@ -144,7 +146,8 @@ test("管理者の 画面に クラスの 進み具合が 出て、今日は こ
   await expect(dara).not.toContainText("💡");
   await expect(dara).not.toContainText("✕");
   const rina = page.getByTestId("admin-class-row").filter({ hasText: "リナ" });
-  await expect(rina.locator('[data-state="none"]')).toHaveCount(15);
+  // ステージ1の 節の 数（s16-jugyo・s17-fukuso を 足して 17）
+  await expect(rina.locator('[data-state="none"]')).toHaveCount(17);
 
   // 止まって いる 人: ソク（12分）だけ。ダラ（1分）は 出ない
   const stuck = page.getByTestId("admin-class-stuck-item");
@@ -165,6 +168,7 @@ test("管理者の 画面に クラスの 進み具合が 出て、今日は こ
   await page.getByTestId("admin-class").screenshot({ path: `${SHOTS}/teacher-class.png` });
 
   // 今日は ここまで: ステージ1を s12 まで にして 保存
+  await page.getByTestId("admin-tab-settings").click();
   await page.getByTestId("admin-lock-stage1").selectOption("s12-train-chuo");
   await page.getByTestId("admin-lock-save").click();
   await expect(page.getByTestId("admin-lock-message")).toBeVisible();

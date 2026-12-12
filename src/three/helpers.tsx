@@ -2,7 +2,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { questEvents } from "@/stages/events";
-import { usePlay } from "@/stages/play-store";
+import { hintTargetOf, usePlay } from "@/stages/play-store";
 import { isDrag } from "@/three/Interactable";
 import { emptyLayout, useLayout, type Layout } from "@/three/layout";
 import { player, walkTo } from "@/three/player";
@@ -124,6 +124,40 @@ export function ObjectiveMarker() {
       </group>
       {onGround && <GroundBeacon x={target[0]} z={target[2]} />}
     </>
+  );
+}
+
+/**
+ * ヒントの 2段目の「見る 所」（docs/design/12_1日目の流れ.md §3-2）。目当ての 矢印と 同じ 動きで、こはく色。
+ * 目当てと 同じ 所なら 出さない（矢印が もう 出て いる）。VR の レーザーでも 同じ 物を 見る。
+ */
+export function HintMarker() {
+  const hint = usePlay(hintTargetOf);
+  const objective = usePlay((s) => s.objective);
+  const targets = useLayout((s) => s.targets);
+  const anchors = useLayout((s) => s.anchors);
+  const shots = useLayout((s) => s.shots);
+  const arrow = useRef<THREE.Group>(null);
+  const same = objective?.arrow && objective.target === hint;
+  // クリックできる 物 → 地点 → アップの カメラが 見る 所（看板・電光掲示板 など、押さない 物を 指す とき）
+  const target =
+    hint && !same ? (targets[hint] ?? anchors[hint]?.pos ?? shots[hint]?.look) : undefined;
+
+  useFrame((s) => {
+    const a = arrow.current;
+    if (!a || !target) return;
+    a.position.set(target[0], target[1] + 0.5 + Math.sin(s.clock.elapsedTime * 4) * 0.1, target[2]);
+    a.rotation.y = -s.clock.elapsedTime * 1.5;
+  });
+
+  if (!target) return null;
+  return (
+    <group ref={arrow}>
+      <mesh rotation={[Math.PI, 0, 0]} raycast={() => null}>
+        <coneGeometry args={[0.16, 0.34, 4]} />
+        <meshBasicMaterial color="#ffb02e" toneMapped={false} />
+      </mesh>
+    </group>
   );
 }
 

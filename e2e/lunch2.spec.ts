@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FOOD_TOTAL, micReady } from "./helpers";
+import { FOOD_TOTAL, micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -58,12 +58,14 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // ステージ2を クリアする 前は 開かない。開発の ?unlock=1 で 開く
+  // 2日目の 朝（電話の 取り次ぎ）を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
+  await page.getByTestId("area-tab-week1").click();
   await page.getByTestId("stage-tab-life2").click();
   await expect(page.getByTestId("stage-card-life2")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("lunch2-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-week1").click();
   await page.getByTestId("stage-tab-life2").click();
   await expect(page.getByTestId("lunch2-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -116,9 +118,9 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
             if (await micReady(mic)) {
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(300);
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(900);
               if (mode === "lunch2-order" && (await page.getByTestId("talk-retry").isVisible()))
                 orderRetry = true;
@@ -142,15 +144,23 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
           await page.screenshot({ path: `${SHOTS}/lunch2-zz-book.png` });
           await page.getByTestId("food-book-done").click();
           await page.waitForURL("**/stages");
+          await page.getByTestId("area-tab-week1").click();
           await page.getByTestId("stage-tab-life2").click();
           await expect(page.getByTestId("stage-card-life2")).toContainText("クリア");
-          // 町の 地図: クリアした 店の 窓に 明かりが つく
-          await expect(page.getByTestId("town-map")).toBeVisible();
           await expect(page.getByTestId("stage-tab-life2")).toHaveAttribute("data-cleared", "true");
-          await expect(page.getByTestId("stage-tab-konbini")).toHaveAttribute(
-            "data-cleared",
-            "false",
-          );
+          // コンビニ（1日目の 午後の エリア）は まだ クリアして いない
+          expect(
+            await page.evaluate(
+              () =>
+                (
+                  window as unknown as {
+                    __town: { allSpots: () => { id: string; cleared: boolean }[] };
+                  }
+                ).__town
+                  .allSpots()
+                  .find((x) => x.id === "konbini")?.cleared,
+            ),
+          ).toBe(false);
           await page.screenshot({ path: `${SHOTS}/lunch2-zz-town-map.png` });
           expect(panels).toEqual([
             "talk:lunch2-enter",
@@ -281,15 +291,12 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
   throw new Error("時間切れ");
 });
 
-/** ステージ一覧が 右の カード（行き先チケット）と 重ならない・左の 列とも 重ならない（1280×720）。 */
+/** ステージカードと 左下の 札が 重ならない（1280×720）。 */
 async function checkNoOverlap(page: Page, card: string) {
-  const map = await page.getByTestId("town-map").boundingBox();
   const c = await page.getByTestId(card).boundingBox();
   const whys = await page.getByTestId("select-whys").boundingBox();
-  expect(map && c && whys).toBeTruthy();
-  const separated = map!.x + map!.width <= c!.x + 1 || map!.y + map!.height <= c!.y + 1;
-  expect(separated).toBe(true);
-  expect(whys!.x + whys!.width).toBeLessThanOrEqual(map!.x + 1);
+  expect(c && whys).toBeTruthy();
+  expect(whys!.x + whys!.width).toBeLessThanOrEqual(c!.x + 1);
 }
 
 /**
@@ -297,15 +304,17 @@ async function checkNoOverlap(page: Page, card: string) {
  * ランチ 2を クリアした ところから 始めて、保存の データを 書きかえて 先の 様子も 見る。
  */
 async function checkTownGrows(page: Page) {
-  // A6: 上級の ある 店（食堂・居酒屋）に 🔥。まだ 上級は クリアして いない
+  // 全ステージ一覧を開いて A6・E1 を 確かめる
+  await page.getByTestId("toggle-all-list").click();
+  await expect(page.getByTestId("town-map")).toBeVisible();
   await expect(page.getByTestId("town-adv-life")).toHaveAttribute("data-cleared", "false");
   await expect(page.getByTestId("town-adv-nomikai")).toHaveAttribute("data-cleared", "false");
   await expect(page.getByTestId("town-adv-life2")).toHaveCount(0);
-  // E1: クリアした 店（サンプル）の 前に ネクマックス。まだの 店には いない
   await expect(page.getByTestId("town-nexmax-life2")).toBeVisible();
   await expect(page.getByTestId("town-nexmax-konbini")).toHaveCount(0);
   await expect(page.getByTestId("town-map")).toHaveAttribute("data-night", "false");
   await expect(page.getByTestId("town-map")).toHaveAttribute("data-season", "spring");
+  await page.getByTestId("town-map-close").click();
   // A8: お店で 見つけた 日本の なぜ？（皿）の 数
   await expect(page.getByTestId("select-whys")).toHaveAttribute("data-found", "1");
   await expect(page.getByTestId("select-whys")).toContainText(/1 \/ \d+/);
@@ -326,14 +335,15 @@ async function checkTownGrows(page: Page) {
     g.state.stages["nomikai-adv"] = { cleared: true, clearedAt: at };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
-  await page.goto("/stages");
+  // 飲み会は 1週目の 金曜日の エリア、ランチは 1日目の エリア
+  await page.goto("/stages?area=week1end");
   await expect(page.getByTestId("town-adv-nomikai")).toHaveAttribute("data-cleared", "true");
   await expect(page.getByTestId("town-adv-nomikai")).toContainText("✓");
-  await expect(page.getByTestId("town-adv-life")).toHaveAttribute("data-cleared", "false");
-  await expect(page.getByTestId("town-nexmax-1")).toBeVisible();
   await page.getByTestId("stage-tab-nomikai").click();
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(600);
   await page.screenshot({ path: `${SHOTS}/lunch2-zz-town-map-adv.png` });
+  await page.getByTestId("area-tab-day1").click();
+  await expect(page.getByTestId("town-adv-life")).toHaveAttribute("data-cleared", "false");
   await page.getByTestId("select-certs").click();
   await expect(page.getByTestId("cert-shelf")).toHaveAttribute("data-got", "2");
   await expect(page.getByTestId("cert-shelf-stage2")).toHaveText("？");
@@ -349,7 +359,7 @@ async function checkTownGrows(page: Page) {
   await page.getByTestId("select-certs-close").click();
   await expect(page.getByTestId("select-certs-panel")).toHaveCount(0);
 
-  // E1: 全部の 建物を クリアすると 夜に なる（全部の 窓に 明かり）
+  // E1: 全部の 建物を クリアすると 夜に なる
   await page.evaluate(() => {
     const g = JSON.parse(localStorage.getItem("nexmax-it-quest:game")!);
     for (const id of [
@@ -370,9 +380,15 @@ async function checkTownGrows(page: Page) {
       "yakusho",
       "ginko",
       "gomi",
+      "kyoto",
       "yubin",
       "bosai",
       "kyuryo",
+      "kintai",
+      "toritsugi",
+      "yukyu",
+      "irai",
+      "security",
       "review",
       "denwa",
       "shitsumon",
@@ -381,19 +397,21 @@ async function checkTownGrows(page: Page) {
       g.state.stages[id] = { cleared: true, clearedAt: "2027-04-01T09:00:00.000Z" };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
-  await page.goto("/stages");
-  await expect(page.getByTestId("town-map")).toHaveAttribute("data-night", "true");
+  await page.goto("/stages?view=area");
+  await expect(page.getByTestId("stage-select-screen")).toHaveAttribute("data-night", "true");
   await expect(page.getByTestId("town-night")).toBeVisible();
+  // 全部 クリアした 人は いちばん 後ろの エリア（5月から 秋へ）が 開く。ステージ3の カードを 選んで 重なりを 見る
+  await expect(page.getByTestId("area-tab-later")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("area-tab-week1end").click();
+  await page.getByTestId("stage-tab-3").click();
   await page.waitForTimeout(1200);
   await checkNoOverlap(page, "stage-card-3");
   await page.screenshot({ path: `${SHOTS}/lunch2-zz-town-map-night.png` });
   // 季節で 木の 色が かわる（?season= で 見た目を 確かめる）
   for (const season of ["autumn", "winter"]) {
-    await page.goto(`/stages?season=${season}`);
-    await expect(page.getByTestId("town-map")).toHaveAttribute("data-season", season);
-    await page.waitForTimeout(800);
-    await page
-      .getByTestId("town-map")
-      .screenshot({ path: `${SHOTS}/lunch2-zz-town-map-${season}.png` });
+    await page.goto(`/stages?area=day1&season=${season}`);
+    await expect(page.getByTestId("stage-select-screen")).toHaveAttribute("data-season", season);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${SHOTS}/lunch2-zz-town-map-${season}.png` });
   }
 }

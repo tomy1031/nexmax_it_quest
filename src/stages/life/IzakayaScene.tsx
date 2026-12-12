@@ -4,6 +4,8 @@ import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import ui from "@content/ui.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { JpDish } from "@/factory/jp-food";
+import { JpMany, JpProp } from "@/factory/jp-props";
 import { block, box, cyl, FLAT, glowMaterial, merge, paint, pastelize } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
@@ -17,7 +19,7 @@ import {
   ZABUTON_TOP,
   zabutonGeo,
 } from "@/factory/zashiki";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
@@ -263,6 +265,23 @@ const LANTERNS: [number, number][] = [
   [-4.3, 1.3],
   [4.4, 1.9],
 ];
+/** 赤ちょうちん（日本の 素材 shop/chochin）の 大きさと、下の はしの 高さ（ちょうちんの まん中が LANTERN_Y）。 */
+const CHOCHIN_S = 0.85;
+const CHOCHIN_Y = LANTERN_Y - 0.28 * CHOCHIN_S;
+/** ちょうちんの 上の はし（つるす ひもの 下の はし）。 */
+const CHOCHIN_TOP = CHOCHIN_Y + 0.72 * CHOCHIN_S;
+/** おくの カウンター（shop/counter は 1.2 m。横に のばして 3つで x 0.9〜4.9）。 */
+const COUNTER_SX = 4.0 / 3.6;
+const COUNTER_X = [0, 1, 2].map((i) => 0.9 + 1.2 * COUNTER_SX * (i + 0.5));
+/** ほかの 客の テーブルと カウンターの 料理。 */
+const OTHER_DISHES: { dish: "yakitori" | "karaage"; p: V3; r: number }[] = [
+  { dish: "karaage", p: [-3.52, 0.75, 2.68], r: 0 },
+  { dish: "yakitori", p: [3.78, 0.75, 0.98], r: Math.PI / 2 },
+  { dish: "yakitori", p: [-4.07, 0.75, -2.12], r: Math.PI / 2 },
+  { dish: "karaage", p: [-4.07, 0.75, -0.02], r: 0 },
+  { dish: "yakitori", p: [1.2, 0.95, -2.2], r: 0 },
+  { dish: "karaage", p: [3.0, 0.95, -2.2], r: 0 },
+];
 /** 長い テーブルの 上の 明かり（紙の かさ）。 */
 const LAMP_Z = [0.5, -0.6, -1.7];
 
@@ -317,28 +336,6 @@ function teaGeo(): THREE.BufferGeometry {
     box(0.03, 0.02, 0.03, "#f4fbff", { pos: [0.005, 0.146, 0.004], rot: [0, 0.5, 0] }),
   ]);
 }
-/** から揚げの 大皿（n 個）。レタスと レモンも のせる。 */
-function karaageGeo(n: number): THREE.BufferGeometry {
-  const parts = [
-    cyl(0.18, 0.02, "#fffaf0", { pos: [0, 0.01, 0] }, 16),
-    cyl(0.13, 0.012, "#f1ead8", { pos: [0, 0.024, 0] }, 16),
-    box(0.16, 0.012, 0.1, "#8fcf6a", { pos: [-0.06, 0.034, -0.07], rot: [0, 0.4, 0] }),
-    box(0.06, 0.03, 0.035, "#ffe14d", { pos: [-0.11, 0.045, 0.06], rot: [0, 0.7, 0] }),
-  ];
-  for (let i = 0; i < n; i += 1) {
-    const a = n === 1 ? 0 : (i / n) * Math.PI * 2 + 0.4;
-    const r = n === 1 ? 0.02 : 0.075;
-    parts.push(
-      lump(
-        0.048,
-        i % 2 === 0 ? "#c9842e" : "#b9772a",
-        [Math.cos(a) * r, 0.07, Math.sin(a) * r],
-        [1.1, 0.85, 1],
-      ),
-    );
-  }
-  return merge(parts);
-}
 /** えだまめ（青い 小さい はち）。 */
 function edamameGeo(): THREE.BufferGeometry {
   return merge([
@@ -352,21 +349,6 @@ function edamameGeo(): THREE.BufferGeometry {
         rot: [0, a * 1.3, 0.15],
       });
     }),
-  ]);
-}
-/** やきとり（長い 皿に くしが 4本）。 */
-function yakitoriGeo(): THREE.BufferGeometry {
-  return merge([
-    box(0.4, 0.018, 0.2, "#4a3f3a", { pos: [0, 0.009, 0] }),
-    box(0.36, 0.006, 0.16, "#5d514a", { pos: [0, 0.02, 0] }),
-    ...[-0.06, -0.02, 0.02, 0.06].flatMap((z, k) => [
-      cyl(0.004, 0.3, "#e0c79a", { pos: [0.02, 0.036, z], rot: [0, 0, Math.PI / 2] }, 5),
-      ...[-0.1, -0.055, -0.01].map((x, j) =>
-        box(0.036, 0.028, 0.03, (j + k) % 3 === 1 ? "#a8d76a" : "#a55a22", {
-          pos: [x, 0.038, z],
-        }),
-      ),
-    ]),
   ]);
 }
 /** 取りばし（赤い はし 2本と、白い はしおき）。 */
@@ -731,15 +713,7 @@ export function IzakayaScene() {
   const pickTablet = useWaiting("tablet-ginger");
 
   const geo = useMemo(() => roomGeometry(zashiki), [zashiki]);
-  const lanternGeo = useMemo(
-    () => merge(LANTERNS.map(([x, z]) => ball(0.17, "#e2442c", [x, LANTERN_Y, z], 1.2))),
-    [],
-  );
-  const lanternMat = useMemo(() => {
-    const m = glowMaterial("#e8452c", 0.85);
-    m.flatShading = true;
-    return m;
-  }, []);
+  const low = useSettings((st) => st.quality) === "low";
   const lampGeo = useMemo(
     () => merge(LAMP_Z.map((z) => cyl(0.2, 0.22, "#ffe9b8", { pos: [TX, 2.38, z] }, 10))),
     [],
@@ -751,17 +725,13 @@ export function IzakayaScene() {
   }, []);
   useEffect(
     () => () => {
-      lanternMat.dispose();
       lampMat.dispose();
     },
-    [lanternMat, lampMat],
+    [lampMat],
   );
   const beer = useMemo(() => beerGeo(), []);
   const tea = useMemo(() => teaGeo(), []);
-  const karaage5 = useMemo(() => karaageGeo(5), []);
-  const karaage1 = useMemo(() => karaageGeo(1), []);
   const edamame = useMemo(() => edamameGeo(), []);
-  const yakitori = useMemo(() => yakitoriGeo(), []);
   const toribashi = useMemo(() => toribashiGeo(), []);
   const emptyGlass = useMemo(() => emptyGlassGeo(), []);
   const beerBottle = useMemo(() => bottleGeo(), []);
@@ -804,7 +774,18 @@ export function IzakayaScene() {
       <pointLight position={[DOOR_X, 2.2, 2.8]} intensity={5} distance={6} color="#ffb070" />
       <color attach="background" args={["#2a1c18"]} />
       <mesh geometry={geo} material={FLAT} />
-      <mesh geometry={lanternGeo} material={lanternMat} raycast={() => null} />
+      {/* 赤ちょうちん（日本の 素材。天井から つるす） */}
+      <JpMany
+        url="shop/chochin"
+        at={LANTERNS.map(([x, z]) => ({ p: [x, CHOCHIN_Y, z] as V3, s: CHOCHIN_S }))}
+      />
+      {/* 入口の のれん（こん色。日本の 素材） */}
+      <JpProp
+        url="shop/noren"
+        position={[DOOR_X, 1.56, 3.92]}
+        rotationY={Math.PI}
+        scale={[0.87, 1, 1]}
+      />
       <mesh geometry={lampGeo} material={lampMat} raycast={() => null} />
       <WalkSurface size={[10, 8]} center={[0, 0]} />
 
@@ -883,27 +864,33 @@ export function IzakayaScene() {
           { p: [3.9, 0, -3.66], r: 0 },
         ]}
       />
-      <Many
-        url="cafe/counter"
-        at={[
-          { p: [1.9, 0, -2.4], r: 0 },
-          { p: [3.9, 0, -2.4], r: 0 },
-          // レジの 台
-          { p: [REGISTER[0], 0, REGISTER[2]], r: Math.PI },
-        ]}
-      />
-      <Many
-        url="cafe/bistro-chair"
+      {/* おくの カウンター（木の カウンター 3つ。日本の 素材。上の 面を 0.95 m に そろえ、x 0.9〜4.9 に のばす） */}
+      {COUNTER_X.map((x) => (
+        <JpProp key={x} url="shop/counter" position={[x, -0.05, -2.4]} scale={[COUNTER_SX, 1, 1]} />
+      ))}
+      {/* レジの 台 */}
+      <Prop url="cafe/counter" position={[REGISTER[0], 0, REGISTER[2]]} rotationY={Math.PI} />
+      {/* いす（木の いす）と、カウンターの ビールケースの いす（日本の 素材） */}
+      <JpMany
+        url="shop/chair"
         at={[
           // 座敷（上級）には いすを 置かない（座布団は 店の 形の 中）
           ...(zashiki ? [] : SEATS.map((s) => ({ p: s.pos, r: s.yaw }))),
-          ...[1.3, 2.2, 3.1, 4.0].map((x) => ({ p: [x, 0, -1.75] as V3, r: Math.PI })),
           { p: [-4.05, 0, 2.6], r: Math.PI / 2 },
           { p: [-2.75, 0, 2.6], r: -Math.PI / 2 },
           { p: [3.9, 0, 0.3], r: 0 },
           { p: [3.9, 0, 1.5], r: Math.PI },
         ]}
       />
+      <JpMany
+        url="shop/stool-crate"
+        at={[1.3, 2.2, 3.1, 4.0].map((x) => ({ p: [x, 0, -1.75] as V3, r: Math.PI }))}
+      />
+      {/* ほかの 客の 料理（やきとり・からあげ。画質「軽い」では 置かない） */}
+      {!low &&
+        OTHER_DISHES.map((d, i) => (
+          <JpDish key={i} dish={d.dish} position={d.p} rotationY={d.r} scale={0.95} count={3} />
+        ))}
       <Many
         url="cafe/carafe"
         at={[
@@ -1123,8 +1110,8 @@ export function IzakayaScene() {
       {/* 料理（fx: food-come。大皿の から揚げ・えだまめ・やきとり・取りばし） */}
       {food && (
         <>
-          <mesh geometry={lastOne ? karaage1 : karaage5} material={FLAT} position={KARAAGE_POS} />
-          <mesh geometry={yakitori} material={FLAT} position={YAKITORI_POS} />
+          <JpDish dish="karaage" position={KARAAGE_POS} count={lastOne ? 1 : 5} scale={1.35} />
+          <JpDish dish="yakitori" position={YAKITORI_POS} scale={1.25} />
           <mesh geometry={edamame} material={FLAT} position={EDAMAME_POS} />
           <mesh geometry={toribashi} material={FLAT} position={TORIBASHI_POS} />
         </>
@@ -1763,14 +1750,12 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
       cyl(0.008, 0.5, DARK, { pos: [TX, 2.75, z] }),
       cyl(0.11, 0.03, DARK, { pos: [TX, 2.5, z] }, 10),
     ]),
-    // 赤ちょうちんの ひも・上と 下の 黒い ふた
-    ...LANTERNS.flatMap(([x, z]) => [
-      cyl(0.006, 3.0 - LANTERN_Y - 0.2, "#2b2422", { pos: [x, (3.0 + LANTERN_Y + 0.2) / 2, z] }),
-      cyl(0.09, 0.05, "#2b2422", { pos: [x, LANTERN_Y + 0.2, z] }, 10),
-      cyl(0.09, 0.05, "#2b2422", { pos: [x, LANTERN_Y - 0.2, z] }, 10),
-    ]),
+    // 赤ちょうちんの ひも（ちょうちんは 日本の 素材）
+    ...LANTERNS.map(([x, z]) =>
+      cyl(0.006, 3.0 - CHOCHIN_TOP, "#2b2422", { pos: [x, (3.0 + CHOCHIN_TOP) / 2, z] }),
+    ),
 
-    // 入口: 木の 格子の 引き戸と、のれん（こん色の 布 3まい）
+    // 入口: 木の 格子の 引き戸（のれんは 日本の 素材）
     box(1.6, 2.15, 0.05, "#f1e3c2", { pos: [DOOR_X, 1.08, 3.96] }),
     ...Array.from({ length: 9 }, (_, i) =>
       box(i % 4 === 0 ? 0.07 : 0.03, 2.15, 0.07, DARK, {
@@ -1779,13 +1764,6 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
     ),
     box(1.7, 0.08, 0.08, DARK, { pos: [DOOR_X, 2.19, 3.94] }),
     box(1.6, 0.05, 0.07, DARK, { pos: [DOOR_X, 0.75, 3.94] }),
-    block(1.8, 0.05, 0.05, DARK, { pos: [DOOR_X, 2.1, 3.85] }),
-    ...[-0.56, 0, 0.56].map((x) =>
-      box(0.52, 0.5, 0.02, "#27375a", { pos: [DOOR_X + x, 1.86, 3.85] }),
-    ),
-    ...[-0.56, 0, 0.56].map((x) =>
-      cyl(0.09, 0.022, "#ffffff", { pos: [DOOR_X + x, 1.84, 3.85], rot: [Math.PI / 2, 0, 0] }, 12),
-    ),
     // かさ立て（入口の 左）
     // （上級は げた箱が 入口の 左に あるので、少し 右へ）
     cyl(0.15, 0.5, "#4a4a52", { pos: [-0.75 + umb, 0.25, 3.7] }, 10),
@@ -1841,7 +1819,7 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
     ...Array.from({ length: 6 }, (_, i) =>
       box(0.62, 0.32, 0.02, "#8c2f2a", { pos: [1.2 + i * 0.68, 2.14, -2.75] }),
     ),
-    // 左の テーブルと 右の テーブルの 上の 皿と グラス（ほかの 客の 物）
+    // 左の テーブルと 右の テーブルの 上の グラス（ほかの 客の 物。料理は 日本の 素材）
     ...(
       [
         [-3.4, 2.6],
@@ -1849,16 +1827,12 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
         [-3.95, -2.2],
         [-3.95, -0.1],
       ] as [number, number][]
-    ).flatMap(([x, z], i) => [
-      cyl(0.1, 0.014, "#fffaf0", { pos: [x - 0.12, 0.757, z + 0.08] }, 12),
-      lump(0.04, i % 2 === 0 ? "#c9842e" : "#6fbf4a", [x - 0.12, 0.79, z + 0.08], [1.3, 0.6, 1.1]),
+    ).flatMap(([x, z]) => [
       cyl(0.04, 0.11, "#f2ad2e", { pos: [x + 0.15, 0.805, z - 0.1] }, 8),
       cyl(0.042, 0.025, "#fffdf5", { pos: [x + 0.15, 0.872, z - 0.1] }, 8),
     ]),
-    // カウンターの 客の 前の 皿と ジョッキ
+    // カウンターの 客の 前の ジョッキ（料理は 日本の 素材）
     ...[1.3, 3.1].flatMap((x) => [
-      cyl(0.09, 0.014, "#fffaf0", { pos: [x - 0.1, 0.957, -2.2] }, 12),
-      lump(0.035, "#a55a22", [x - 0.1, 0.985, -2.2], [1.4, 0.6, 1]),
       cyl(0.04, 0.11, "#f2ad2e", { pos: [x + 0.16, 1.005, -2.18] }, 8),
       cyl(0.042, 0.025, "#fffdf5", { pos: [x + 0.16, 1.072, -2.18] }, 8),
     ]),

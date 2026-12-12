@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ShitsumonField, ShitsumonTask } from "@/content/schema";
 import { judgeShitsumon, judgeShitsumonFollow } from "@/lib/ai/shitsumon-decision";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   freeFixOne,
@@ -272,6 +273,13 @@ function TermStep({
       return;
     }
     const opt = spec!.options[i]!;
+    logAnswer({
+      kind: "choice",
+      itemId: `shitsumon:${task.id}:${step}-${round}`,
+      label: spec!.ask,
+      answer: c,
+      result: opt.ok ? "ok" : "ng",
+    });
     push([cmdLine(c), ...termLines(opt.out)]);
     if (opt.ok) {
       setHint({ ok: true, text: t("shitsumon.cmdOk") });
@@ -593,6 +601,18 @@ function WriteStep({
     const context = step === "ask" ? task.ask.context : thanksContext(task);
     const res = await judgeShitsumon(useSettings.getState().geminiKey, context, fields, texts);
     setResult(res);
+    // 先生の 画面へ: 欄ごとに 1行
+    for (const f of fields) {
+      const st = res.items[f.id]?.status;
+      logAnswer({
+        kind: "write",
+        itemId: `shitsumon:${task.id}:${step}-${f.id}`,
+        label: f.label,
+        answer: texts[f.id] ?? "",
+        result: st === "ok" ? "ok" : st === "partial" ? "part" : "ng",
+        ...(res.source === "ai" ? { judge: "ai" as const } : {}),
+      });
+    }
     if (res.passed) {
       if (step === "ask") useShitsumon.setState({ question: texts });
       else useShitsumon.setState({ thanks: texts[task.thanks.id] ?? "" });
@@ -834,6 +854,14 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
       fields,
       freeTexts(text, fields),
     );
+    logAnswer({
+      kind: "write",
+      itemId: `shitsumon:${task.id}:free`,
+      label: t("shitsumonAdv.compose"),
+      answer: text,
+      result: freePassed(res, free) ? "ok" : "ng",
+      ...(res.source === "ai" ? { judge: "ai" as const } : {}),
+    });
     if (!freePassed(res, free)) {
       const fix = freeFixOne(res, fields, free);
       setVerdict({
@@ -870,6 +898,14 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
       text,
       answer,
     );
+    logAnswer({
+      kind: "write",
+      itemId: `shitsumon:${task.id}:follow`,
+      label: f.ask,
+      answer,
+      result: res.status === "ok" ? "ok" : res.status === "partial" ? "part" : "ng",
+      ...(res.source === "ai" ? { judge: "ai" as const } : {}),
+    });
     if (res.status !== "ok") {
       setVerdict({
         ok: false,
