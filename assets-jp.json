@@ -511,6 +511,19 @@
       "note": "ブロックの門柱（2本）"
     },
     {
+      "file": "apartment/apartment-3f",
+      "slug": "tokyo-midrise-apartment-kit",
+      "pick": ["BXL_", "BN_", "BXR_"],
+      "move": {
+        "BXL_": [5.4, 0, 0],
+        "BXR_": [-5.4, 0, 0]
+      },
+      "cutY": [8.7, 14.3],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "3階建てのアパート（town/apartment の 4・5階を抜く）。郵便受けの 3階×3部屋に合わせる。アパートの前"
+    },
+    {
       "file": "bosai/bench",
       "slug": "town-park-furniture-kit",
       "pick": ["BNP_"],

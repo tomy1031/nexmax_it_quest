@@ -165,7 +165,7 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/neon/grid-tower.glb: tokyo-highrise-grid-facade-tower-kit（https://3d.freegameui.net/models/tokyo-highrise-grid-facade-tower-kit）
 - public/models/jp/neon/podium-tower.glb: tokyo-highrise-mixeduse-podium-tower-kit（https://3d.freegameui.net/models/tokyo-highrise-mixeduse-podium-tower-kit）
 - public/models/jp/town/kanban1.glb・public/models/jp/town/kanban2.glb: tokyo-kanban-kenchiku-shophouse-kit（https://3d.freegameui.net/models/tokyo-kanban-kenchiku-shophouse-kit）
-- public/models/jp/town/apartment.glb: tokyo-midrise-apartment-kit（https://3d.freegameui.net/models/tokyo-midrise-apartment-kit）
+- public/models/jp/apartment/apartment-3f.glb・public/models/jp/town/apartment.glb: tokyo-midrise-apartment-kit（https://3d.freegameui.net/models/tokyo-midrise-apartment-kit）
 - public/models/jp/neon/office-facade.glb・public/models/jp/town/office-far.glb: tokyo-office-facade-kit（https://3d.freegameui.net/models/tokyo-office-facade-kit）
 - public/models/jp/town/arcade.glb: tokyo-shotengai-arcade-kit（https://3d.freegameui.net/models/tokyo-shotengai-arcade-kit）
 - public/models/jp/town/streetlight.glb: tokyo-streetlight-kit（https://3d.freegameui.net/models/tokyo-streetlight-kit）

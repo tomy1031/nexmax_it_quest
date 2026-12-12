@@ -35,6 +35,7 @@ import { MeshoptEncoder, MeshoptDecoder } from "meshoptimizer";
 import sharp from "sharp";
 import {
   atlasUv,
+  cutBand,
   footOffset,
   glbFileOf,
   hexRgb,
@@ -421,6 +422,37 @@ async function atlasify(doc) {
   }
 }
 
+/** 残した形の高さ lo〜hi を抜く（cutBand）。ノードは動かしていない物だけ（キットの形は原点のまま）。 */
+function cutFloors(doc, nodes, [lo, hi]) {
+  const done = new Set();
+  const visit = (n) => {
+    const t = n.getTranslation();
+    const r = n.getRotation();
+    const s = n.getScale();
+    if (t[1] !== 0 || r[0] || r[1] || r[2] || s.some((v) => v !== 1))
+      throw new Error(`cutY は 高さを動かした・回した ノードに 使えない: ${n.getName()}`);
+    for (const p of n.getMesh()?.listPrimitives() ?? []) {
+      const pos = p.getAttribute("POSITION");
+      if (done.has(pos)) throw new Error(`cutY: 点を ほかの形と 共有している: ${n.getName()}`);
+      done.add(pos);
+      const uv = p.getAttribute("TEXCOORD_0");
+      const pa = Array.from(pos.getArray());
+      const ua = uv ? Array.from(uv.getArray()) : null;
+      const old = p.getIndices();
+      const idx = old ? Array.from(old.getArray()) : [...Array(pos.getCount()).keys()];
+      const next = cutBand(pa, ua, idx, lo, hi);
+      pos.setArray(new Float32Array(pa));
+      if (uv) uv.setArray(new Float32Array(ua));
+      const acc = doc.createAccessor().setType("SCALAR").setArray(new Uint32Array(next));
+      const buf = doc.getRoot().listBuffers()[0];
+      if (buf) acc.setBuffer(buf);
+      p.setIndices(acc);
+    }
+    n.listChildren().forEach(visit);
+  };
+  nodes.forEach(visit);
+}
+
 const dims = (b) => [0, 1, 2].map((i) => +(b.max[i] - b.min[i]).toFixed(2));
 
 if (listAt > 0) {
@@ -488,6 +520,8 @@ for (const a of manifest.models) {
     n.setTranslation([t[0] + mv[0], t[1] + mv[1], t[2] + mv[2]]);
   }
   if (keep.length === 0) throw new Error(`pick に合う形が無い: ${a.file} (${a.pick})`);
+  // 階を抜く（cutY。例: 5階建てのアパートの 4・5階を抜いて 3階建てにする）
+  if (a.cutY) cutFloors(doc, keep, a.cutY);
   // 法線・凹凸・金属の絵は使わない（JpProp が捨てる）ので、ここで外して小さくする
   for (const m of root.listMaterials()) {
     m.setNormalTexture(null);

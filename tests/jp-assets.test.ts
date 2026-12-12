@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import {
   atlasUv,
+  cutBand,
   extractJpSection,
   footOffset,
   glbFileOf,
@@ -33,6 +34,20 @@ describe("日本の 3D 素材", () => {
     expect(moveOf("RF_Xtra", move)).toEqual([1, 0, 0]);
     expect(moveOf("GF_A", move)).toBeNull();
     expect(moveOf("GF_A")).toBeNull();
+  });
+
+  it("階を 抜くと 間の 三角形は 消え、上は 下がり、たての かべは 絵が のびない", () => {
+    // 0: たての かべ（y 0〜10）／1: 抜く 階の 窓（y 5〜6）／2: 屋根（y 10）
+    const pos = [
+      0, 0, 0, 0, 10, 0, 1, 0, 0, 0, 5, 1, 0, 6, 1, 1, 5, 1, 0, 10, 2, 1, 10, 2, 0, 10, 3,
+    ];
+    const uv = [0, 1, 0, -9, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const idx = cutBand(pos, uv, [0, 1, 2, 3, 4, 5, 6, 7, 8], 4, 10);
+    expect(idx).toEqual([0, 1, 2, 6, 7, 8]);
+    expect(pos[4]).toBeCloseTo(4); // かべの 上は 屋根の 高さへ
+    expect(uv[3]).toBeCloseTo(-3); // v は 高さあたり -1 の まま
+    expect(pos[19]).toBeCloseTo(4); // 屋根は 6 下がる
+    expect(pos[1]).toBe(0); // 下の 点は そのまま
   });
 
   it("足もとの まん中を 原点に する", () => {
