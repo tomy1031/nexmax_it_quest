@@ -3,7 +3,7 @@ import { dialogueNext } from "@/lib/dialogue-back";
 import { stopSpeak } from "@/lib/speak";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
-import { playActions, usePlay } from "@/stages/play-store";
+import { panelCovers, playActions, usePlay } from "@/stages/play-store";
 import { questEvents } from "@/stages/events";
 import { player } from "@/three/player";
 import { GlossText } from "@/ui/GlossText";
@@ -127,6 +127,7 @@ function EmoteButton() {
           }, 1300);
         }}
         data-testid={`emote-${kind}`}
+        data-hint-target={`emote-${kind}`}
       >
         {kind === "bow" ? "🙇" : "✋"}{" "}
         <RubyText text={t(kind === "bow" ? "emote.bow" : "emote.raise")} />
@@ -250,11 +251,13 @@ function HintBubble() {
   const level = usePlay((s) => s.hintLevel);
   const line = usePlay((s) => s.line);
   const panel = usePlay((s) => s.panel);
-  if (!objective || level === 0 || line || panel) return null;
+  if (!objective || level === 0 || line || panelCovers(panel)) return null;
+  // 3D を 歩かせる パネル（テスターの 仕事）は 下に 案内の 帯が あるので、その 上に 出す
+  const bottom = panel ? "bottom-40" : "bottom-6";
   if (objective.ladder) {
     return (
       <div
-        className="pop pointer-events-auto absolute bottom-6 left-4 flex items-end gap-2"
+        className={`pop pointer-events-auto absolute ${bottom} left-4 flex items-end gap-2`}
         data-testid="hint-bubble"
         data-level={Math.min(level, 3)}
       >
@@ -268,7 +271,7 @@ function HintBubble() {
   const hint = objective.hints[level - 1];
   if (!hint) return null;
   return (
-    <div className="pop absolute bottom-6 left-4 flex items-end gap-2" key={level}>
+    <div className={`pop absolute ${bottom} left-4 flex items-end gap-2`} key={level}>
       <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
       <div className="glass-light text-ink pointer-events-auto flex max-w-sm items-start gap-2 rounded-[24px] rounded-bl-sm px-4 py-3 text-lg font-bold">
         <div className="min-w-0 flex-1">

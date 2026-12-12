@@ -1,6 +1,7 @@
 import type { Beat, Section, StageFile } from "@/content/schema";
 import { playSfx, stopAllSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
+import { objectiveHintLevel } from "@/lib/hint-ladder";
 import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
 import { WORDS } from "@/lib/words";
@@ -23,9 +24,6 @@ class Jump {
   constructor(readonly to: string) {}
 }
 class Stopped {}
-
-/** ヒントを出すまでの時間（秒）。止まって考えている時間を取ってから、少しずつ出す。 */
-const HINT_AFTER = [25, 45, 70];
 
 export interface RunnerOptions {
   stage: StageFile;
@@ -286,12 +284,11 @@ export class StageRunner {
     this.clearHints();
     if (count === 0) return;
     const started = Date.now();
-    const scale = this.opts.fast ? 0.01 : 1;
+    // ヒントを 出すまでの 時間（止まって 考えて いる 時間を 取ってから、少しずつ 出す。src/lib/hint-ladder.ts）
     this.hintTimer = window.setInterval(() => {
       const sec = (Date.now() - started) / 1000;
-      const level = HINT_AFTER.filter((s) => sec >= s * scale).length;
-      if (level > usePlay.getState().hintLevel)
-        usePlay.setState({ hintLevel: Math.min(level, count) });
+      const level = objectiveHintLevel(sec, count, !!this.opts.fast);
+      if (level > usePlay.getState().hintLevel) usePlay.setState({ hintLevel: level });
     }, 500);
   }
 
