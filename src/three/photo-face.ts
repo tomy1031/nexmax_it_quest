@@ -16,7 +16,7 @@ import { usePhotoUrl } from "@/ui/use-photo";
  */
 export const PHOTO_SHAPE = { y: -0.3, rx: 0.84, ry: 0.7 };
 /** 角の まるい 形の 強さ（2 = だ円。大きいほど 四角に 近い）。 */
-const SQUIRCLE = 2.6;
+export const SQUIRCLE = 2.6;
 /** 顔が 見つからない ときの 切り方: 写真の 横の うち 形に 入れる わりあいと、中心の 高さ（上寄り。証明写真の ように 頭が 上に ある 写真が 多い）。 */
 const FALLBACK = { zoom: 0.7, y: 0.42 };
 

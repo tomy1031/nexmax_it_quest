@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { AvatarConfig } from "@/lib/store";
 import { useGLTF } from "@react-three/drei";
@@ -7,7 +7,7 @@ import { faceTexture, type Expression } from "@/three/chibi";
 import { AVATAR_URL, DRACO_URL, pickParts, socksColorOf, softMaterial } from "@/three/avatar-parts";
 import { AvatarBodyExtras, AvatarHeadExtras } from "@/three/avatar-extras";
 import { isDevTools } from "@/lib/env";
-import { PHOTO_SHAPE } from "@/three/photo-face";
+import { PHOTO_SHAPE, SQUIRCLE } from "@/three/photo-face";
 
 /** 頭の半径（tools/blender/build_avatar.py の R と同じ）。 */
 const HEAD_R = 0.29;
@@ -166,6 +166,16 @@ export function Chibi({
     [photoFace],
   );
   useEffect(() => () => photoMat?.dispose(), [photoMat]);
+  // 写真の 顔の ときは、写真の 前に かかる 髪（前髪・顔の 横の 毛）を けずる。顔はめパネルの 穴と 同じ
+  useLayoutEffect(() => {
+    for (const m of parts.head) {
+      if (!m.name.startsWith("hair_")) continue;
+      const base =
+        (m.userData.baseMat as THREE.Material | undefined) ?? (m.material as THREE.Material);
+      m.userData.baseMat = base;
+      m.material = photoMat ? photoHoleMaterial(base, m.position) : base;
+    }
+  }, [parts, photoMat]);
   // テストの 道具: 自分の 3D の 顔が 写真か アバターか（e2e/face-mode.spec.ts）
   useEffect(() => {
     if (!isDevTools || !probe || photoFace === undefined) return;
@@ -557,6 +567,46 @@ function deformHead(g: THREE.BufferGeometry, grow = 1): THREE.BufferGeometry {
  * 絵は 正面から まっすぐ 投げる 形で 貼る（UV = 前から 見た x・y）。形の 外は すきとおる（src/three/photo-face.ts の PHOTO_SHAPE）。
  */
 let sharedPhotoGeo: THREE.BufferGeometry | null = null;
+const photoHoleCache = new Map<THREE.Material, THREE.Material>();
+/**
+ * 髪の 材質の うち、写真の 顔の 形（PHOTO_SHAPE）の 前に ある 所を 描かない もの。
+ * offset は 髪の 部品の 位置（頭の 中心から 見た 位置に なおす 分）。髪の 部品は 全部 同じ 位置なので、材質ごとに 1つ 作って 使い回す。
+ */
+function photoHoleMaterial(base: THREE.Material, offset: THREE.Vector3): THREE.Material {
+  const hit = photoHoleCache.get(base);
+  if (hit) return hit;
+  const m = base.clone();
+  const baseCompile = base.onBeforeCompile.bind(base);
+  const baseKey = base.customProgramCacheKey.bind(base);
+  // 白い ふちの 内がわ（paintPhotoFace の ふちと 合わせる）
+  const hx = PHOTO_SHAPE.rx * HEAD_R * 0.98;
+  const hy = PHOTO_SHAPE.ry * HEAD_R * 0.98;
+  const cy = PHOTO_SHAPE.y * HEAD_R;
+  const f = (n: number) => n.toFixed(5);
+  m.onBeforeCompile = (shader, renderer) => {
+    baseCompile(shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", "varying vec3 vPhotoHole;\nvoid main() {")
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        vPhotoHole = transformed + vec3(${f(offset.x)}, ${f(offset.y)}, ${f(offset.z)});`,
+      );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "void main() {",
+      `varying vec3 vPhotoHole;
+      void main() {
+        if (vPhotoHole.z > 0.0) {
+          vec2 q = abs(vec2(vPhotoHole.x / ${f(hx)}, (vPhotoHole.y - ${f(cy)}) / ${f(hy)}));
+          if (pow(q.x, ${f(SQUIRCLE)}) + pow(q.y, ${f(SQUIRCLE)}) < 1.0) discard;
+        }`,
+    );
+  };
+  m.customProgramCacheKey = () => `${baseKey()}-photohole`;
+  photoHoleCache.set(base, m);
+  return m;
+}
+
 function getPhotoFaceGeo(): THREE.BufferGeometry {
   if (sharedPhotoGeo) return sharedPhotoGeo;
   // 前の 半分（z > 0）だけ。three の 球は phi = 0〜π で z が + に なる

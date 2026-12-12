@@ -46,6 +46,8 @@ test("ステージ選択で「場面を えらぶ（復習）」を押すと、�
   });
 
   await page.goto("/stages");
+  // はじめは 大阪の 地図（エリアを えらぶ 画面）。エリア1 に 入ると ステージ1の カードが 出る
+  await page.getByTestId("area-tab-onboarding").click();
   await page.getByTestId("stage1-chapters").click();
   await expect(page.getByTestId("chapter-1")).toBeVisible();
 
