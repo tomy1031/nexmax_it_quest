@@ -5,7 +5,9 @@ import { block, FLAT, merge } from "@/factory/kit";
 import { useSettings } from "@/lib/store";
 import { questEvents } from "@/stages/events";
 import { IzakayaScene } from "@/stages/life/IzakayaScene";
+import { KonbiniScene } from "@/stages/life/KonbiniScene";
 import { RestaurantScene } from "@/stages/life/RestaurantScene";
+import { SampleShopScene } from "@/stages/life/SampleShopScene";
 import { usePlay } from "@/stages/play-store";
 
 /**
@@ -13,6 +15,8 @@ import { usePlay } from "@/stages/play-store";
  * /factory?shot=food-view                       料理を 木の 台に ならべる
  * /factory?shot=shop-view&scene=izakaya&stage=nomikai&fx=food-come,drinks-come&food=karaage&cam=x,y,z&look=x,y,z&low=1
  *   店の 場面を 好きな 所から 見る（fx は 台本の 演出を 送る。low=1 は 画質「軽い」）。
+ *   scene: izakaya・lunch（さくら食堂）・sample（食品サンプルの 店。section=s03-eat で 席の 場面）・
+ *   konbini（コンビニ。section=s03-eat で 台の 上に 商品と ふくろ。item=onigiri-sake で 選んだ 商品）。
  */
 
 type V3 = [number, number, number];
@@ -39,12 +43,20 @@ const TABLE = merge([block(2.4, 0.05, 1.3, "#c98d52", { pos: [0, -0.05, 0.1] })]
 function ShopStage() {
   const p = q();
   const scene = p.get("scene") ?? "izakaya";
+  const DEFAULT_STAGE: Record<string, string> = {
+    izakaya: "nomikai",
+    sample: "lunch2",
+    konbini: "konbini",
+  };
   const fx = (p.get("fx") ?? "").split(",").filter(Boolean);
   // 場面の 前に 台本の 状態を 作る（料理の id・ステージ）
   usePlay.setState({
-    stageId: p.get("stage") ?? (scene === "izakaya" ? "nomikai" : "lunch"),
+    stageId: p.get("stage") ?? DEFAULT_STAGE[scene] ?? "lunch",
     sectionId: p.get("section") ?? "",
-    vars: { foodid: p.get("food") ?? "karaage" },
+    vars: {
+      foodid: p.get("food") ?? "karaage",
+      ...(p.get("item") ? { itemid: p.get("item")! } : {}),
+    },
   });
   useSettings.setState({ quality: p.get("low") ? "low" : "normal" });
   useEffect(() => {
@@ -52,7 +64,10 @@ function ShopStage() {
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return scene === "izakaya" ? <IzakayaScene /> : <RestaurantScene />;
+  if (scene === "izakaya") return <IzakayaScene />;
+  if (scene === "sample") return <SampleShopScene />;
+  if (scene === "konbini") return <KonbiniScene />;
+  return <RestaurantScene />;
 }
 
 export const FOOD_SHOTS: Record<string, ShotDef> = {

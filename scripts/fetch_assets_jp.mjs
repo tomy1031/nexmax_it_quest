@@ -304,6 +304,48 @@ async function retexture(doc, retex, fill) {
   }
 }
 
+/**
+ * 絵の一部をぬる・青をほかの色にする（2026-12-12。コンビニの ATM）。
+ * patch: 絵の名前の一部 → [[u0, v0, u1, v1, 色], …]（0〜1 の 割合。焼きこまれた漢字の 字を 消す）。
+ * blueTo: 絵の名前の一部 → 色（青い 所＝青が 赤・緑より 40 以上 強い 画素を、明るさを 残して その色にする。
+ * 実在の 店・銀行に 見える 青を 店の 色に 変える）。
+ */
+async function patchTextures(doc, patch, blueTo) {
+  if (!patch && !blueTo) return;
+  for (const t of doc.getRoot().listTextures()) {
+    const rects = Object.entries(patch ?? {}).find(([k]) => t.getName().includes(k))?.[1];
+    const blue = Object.entries(blueTo ?? {}).find(([k]) => t.getName().includes(k))?.[1];
+    if (!rects && !blue) continue;
+    const { data, info } = await sharp(t.getImage())
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const { width: w, height: h } = info;
+    if (blue) {
+      const to = hexRgb(blue);
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+        if (b - Math.max(r, g) < 40) continue;
+        // ふつうの 青（明るさ 約 90）が ちょうど その色に なる
+        const k = (0.299 * r + 0.587 * g + 0.114 * b) / 90;
+        for (let c = 0; c < 3; c += 1) data[i + c] = Math.min(255, Math.round(to[c] * k));
+      }
+    }
+    for (const [u0, v0, u1, v1, color] of rects ?? []) {
+      const [r, g, b] = hexRgb(color);
+      for (let y = Math.floor(v0 * h); y < Math.ceil(v1 * h); y += 1)
+        for (let x = Math.floor(u0 * w); x < Math.ceil(u1 * w); x += 1) {
+          const i = (y * w + x) * 4;
+          data[i] = r;
+          data[i + 1] = g;
+          data[i + 2] = b;
+        }
+    }
+    const png = await sharp(data, { raw: info }).png().toBuffer();
+    t.setImage(new Uint8Array(png)).setMimeType("image/png");
+  }
+}
+
 /** アトラスの のりしろ（px）。 */
 const PAD = 8;
 
@@ -546,6 +588,7 @@ for (const a of manifest.models) {
   const size = dims(getBounds(scene));
   // 3) 素材をまとめる（色は頂点の色に移し、同じ絵の素材は1つにする）
   await retexture(doc, a.retex, a.fill);
+  await patchTextures(doc, a.patch, a.blueTo);
   await tintTextures(doc, a.tint);
   unifyMaterials(doc);
   // 4) 絵を小さくして WebP にし、1枚にまとめる（アトラス。a.atlas が false の物は しない）

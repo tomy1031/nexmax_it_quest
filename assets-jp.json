@@ -737,6 +737,46 @@
       "tex": 512,
       "maxKB": 400,
       "note": "応接ソファ（1人がけ）"
+    },
+    {
+      "file": "shop/cake-showcase",
+      "slug": "restaurant-cake-showcase",
+      "pick": ["CS_"],
+      "tex": 512,
+      "maxKB": 200,
+      "note": "ケーキの ケース（ガラスの 前と 2まいの たな。食品サンプルの 店の 左の かべ）"
+    },
+    {
+      "file": "konbini/microwave",
+      "slug": "room-microwave-kit",
+      "pick": ["MWS_"],
+      "tex": 256,
+      "maxKB": 120,
+      "note": "白い 電子レンジ（コンビニの レジの うしろ）"
+    },
+    {
+      "file": "konbini/atm",
+      "slug": "town-standalone-atm-kiosk",
+      "pick": ["ATM_"],
+      "tex": 512,
+      "maxKB": 250,
+      "note": "ATM（上の 板と 青い 所は 店の 青に そろえる。画面と 下の 板の 漢字の 字は 消す）",
+      "tint": {
+        "Artwork_sign": "#1f6fb4"
+      },
+      "fill": {
+        "screen-default": "#dfe8ef"
+      },
+      "blueTo": {
+        "atm_BaseColor": "#2f8fd6"
+      },
+      "patch": {
+        "atm_BaseColor": [
+          [0.42, 0.82, 0.443, 0.874, "#505153"],
+          [0.474, 0.83, 0.493, 0.85, "#505153"],
+          [0.447, 0.885, 0.467, 0.928, "#505153"]
+        ]
+      }
     }
   ]
 }

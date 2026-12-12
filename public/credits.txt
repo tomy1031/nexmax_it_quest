@@ -150,6 +150,7 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/station/bench.glb: railway-platform-bench-kit（https://3d.freegameui.net/models/railway-platform-bench-kit）
 - public/models/jp/station/waiting-room.glb: railway-platform-waiting-room-kit（https://3d.freegameui.net/models/railway-platform-waiting-room-kit）
 - public/models/jp/shop/counter.glb: restaurant-bar-counter（https://3d.freegameui.net/models/restaurant-bar-counter）
+- public/models/jp/shop/cake-showcase.glb: restaurant-cake-showcase（https://3d.freegameui.net/models/restaurant-cake-showcase）
 - public/models/jp/shop/stool-crate.glb: restaurant-counter-stools（https://3d.freegameui.net/models/restaurant-counter-stools）
 - public/models/jp/shop/chair.glb: restaurant-dining-chairs（https://3d.freegameui.net/models/restaurant-dining-chairs）
 - public/models/jp/food/geta.glb: restaurant-tableware（https://3d.freegameui.net/models/restaurant-tableware）
@@ -158,6 +159,7 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/home/genkan.glb: room-genkan-kit（https://3d.freegameui.net/models/room-genkan-kit）
 - public/models/jp/office/plant.glb: room-houseplant-kit（https://3d.freegameui.net/models/room-houseplant-kit）
 - public/models/jp/home/kotatsu.glb: room-kotatsu-kit（https://3d.freegameui.net/models/room-kotatsu-kit）
+- public/models/jp/konbini/microwave.glb: room-microwave-kit（https://3d.freegameui.net/models/room-microwave-kit）
 - public/models/jp/home/rice-cooker.glb: room-rice-cooker-kit（https://3d.freegameui.net/models/room-rice-cooker-kit）
 - public/models/jp/office/bin.glb: room-trash-bin-kit（https://3d.freegameui.net/models/room-trash-bin-kit）
 - public/models/jp/home/washer.glb: room-washing-machine-kit（https://3d.freegameui.net/models/room-washing-machine-kit）
@@ -192,6 +194,7 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/shrine/komainu.glb: town-shrine-komainu-pair（https://3d.freegameui.net/models/town-shrine-komainu-pair）
 - public/models/jp/shrine/hall.glb: town-shrine-small-hall-kit（https://3d.freegameui.net/models/town-shrine-small-hall-kit）
 - public/models/jp/shrine/chozubachi.glb・public/models/jp/shrine/lantern.glb: town-shrine-stone-lantern-chozubachi（https://3d.freegameui.net/models/town-shrine-stone-lantern-chozubachi）
+- public/models/jp/konbini/atm.glb: town-standalone-atm-kiosk（https://3d.freegameui.net/models/town-standalone-atm-kiosk）
 - public/models/jp/town/post-round.glb: town-street-post-box-kit（https://3d.freegameui.net/models/town-street-post-box-kit）
 - public/models/jp/station/vending-pair.glb・public/models/jp/town/vending-red.glb: town-vending-machine（https://3d.freegameui.net/models/town-vending-machine）
 - public/models/jp/neon/elevator.glb: vehicle-passenger-elevator-kit（https://3d.freegameui.net/models/vehicle-passenger-elevator-kit）
