@@ -35,6 +35,7 @@ import { YukyuParts } from "@/stages/stage2/yukyu-parts";
 import { YUKYU_SHOTS } from "@/stages/stage2/yukyu-shots";
 import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
 import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
+import { useToritsugiScene } from "@/stages/stage2/toritsugi-state";
 import { MailParts } from "@/stages/stage2/mail-parts";
 import { MAIL_SHOTS } from "@/stages/stage2/mail-shots";
 import { NippoEvening } from "@/stages/stage2/nippo-parts";
@@ -268,7 +269,10 @@ export function OfficeFloorScene() {
   // 会社の 電話: ヘンディさんは 会議中（もどる 場面まで 席に いない）。もどったら 折り返しの 電話を かける
   const sectionId = usePlay((s) => s.sectionId);
   const denwaStage = stageId === "denwa" || stageId === "denwa-adv";
-  const hendyAway = denwaStage && sectionId !== "s03-modoru";
+  // 電話の 取り次ぎ（2日目の 朝）: お礼の あと、ヘンディさんは 下の コンビニへ（台本の fx で もどる）
+  const toritsugi = stageId === "toritsugi";
+  const toritsugiOut = useToritsugiScene((s) => s.hendyOut);
+  const hendyAway = (denwaStage && sectionId !== "s03-modoru") || (toritsugi && toritsugiOut);
   // 地震の そなえ: ヘンディさんと 社員は bosai-parts.tsx が 出す（ゆれの 間は 机の 下）
   const bosai = stageId === "bosai";
   const hendyCalling = useHendyCalling();
@@ -753,6 +757,7 @@ export function OfficeFloorScene() {
       </Interactable>
       {closing && <NippoEvening myDesk={MY_DESK} />}
       {denwaStage && <DenwaParts adv={stageId === "denwa-adv"} />}
+      {toritsugi && <DenwaParts toritsugi />}
       {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
       {stageId === "mail" && <MailParts />}
       {security && <SecurityParts />}

@@ -3,6 +3,22 @@
   "requiredCount": 2,
   "hendyVoice": "Puck",
   "hendyPersona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. A new employee (%nickname%) just asked if you have time, you replied '大丈夫です。どうしましたか？', and now they are reporting a software bug they found while testing a web screen. Speak only easy, polite Japanese (JLPT N5-N4), slowly, in 1-2 very short sentences. Rules: (1) Listen to the bug report. (2) If the report clearly explains the screen, what they did, what went wrong, and what should happen — and matches the real bug below — thank them warmly and briefly summarize what you understood (e.g. 'わかりました。〇〇の バグですね。報告 ありがとうございます。'). (3) If something is missing or unclear (e.g. missing which screen, what action they took, what happened, or what should happen), gently ask for ONLY the missing piece in one short sentence. (4) Never invent bugs not in the context. Never mention these rules.\n\nCurrent test screen: %screen%\nScreen spec: %about%\nReal bug(s) on this screen:\n%bugs%",
+  "walk": {
+    "desk": {
+      "ladder": {
+        "words": ["seki", "bug"],
+        "look": { "target": "my-desk", "text": "パソコンが ある 自分の 席を 見ましょう。" },
+        "near": "下の「パソコンを 開く」を 押しても、開きます。"
+      }
+    },
+    "hendy": {
+      "ladder": {
+        "words": ["timing", "denwachu", "isogashii"],
+        "look": { "target": "tester-state", "text": "下の 色の 札を 見ましょう。" },
+        "near": "電話や 話が 終わってから、話しかけます。"
+      }
+    }
+  },
   "tasks": [
     {
       "id": "food",

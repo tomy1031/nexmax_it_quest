@@ -24,7 +24,7 @@
 - ステージ id `yukyu`（題「仕事：有給休暇」）。台本 `content/stages/yukyu.json`、データ `content/yukyu.json`（形は `src/content/schema.ts` の `yukyuFile`）、計算 `src/lib/yukyu.ts`（`tests/yukyu.test.ts`）、画面 `src/ui/hud/YukyuPanel.tsx`、3D `src/stages/stage2/yukyu-parts.tsx`・`yukyu-shots.ts`。e2e は `e2e/yukyu.spec.ts`。
 - **置く日（案）**: 台本の `day` は 04-06（2週目の はじめ。週末に 家族と 電話した 朝）。章3から「それから 半年。今は 10月です。」で 10月の 第2水曜日に とぶ（かべの カレンダーも 10月に なる）。
   入社してすぐは 有給が 0日（法律では 6か月 働いて から）なので、4月に「いつ もらえるか・いつ 休むか・いつまでに 申請するか」を 計画し、10月に 相談と 申請を する 形に した。止まった作業の「10月の 1日だけ」より、有給の しくみ（半年）が 体で 分かる。
-- **ステージ選択**: 1週目（エリア3）の 最後。開く 条件は 帰りの 電車 クリア（`after: ["kaerimichi"]`）。次の エリア4（Aoba の 仕事）は 今までどおり 日報の あとに 開く（有給は 寄り道で、ほかを 止めない。だから 後ろの `after` は 変えて いない）。印は 🌴。
+- **ステージ選択**: `13_週ごとの並び.md` §8 の★のとおり、エリア7（5月から 秋へ）の 給料明細のあと・地震の前（`after: ["kyuryo"]`。地震の after を `["yukyu"]` に直した）。台本の中で4月から10月へ飛ぶので、10月の並びに置くのが合う。印は 🌴。
 - **勤怠の 画面は 作り直さず 広げた**: panel `kintai` に mode を 4つ 足した（`KintaiPanel` が 見出しを「🌴 有給休暇」に かえて `YukyuPanel` を 出す）。判子・正解の 帯・次へ の ボタンは `src/ui/hud/kintai-ui.tsx` に 出して 2つで 使う（1日目の 見た目は 同じ）。書類は 今の `PaperFormPanel`（form `yukyu`）。メモの 値を 計算で 出す 変更（下の 差分）を 入れた。
 
 | 章  | 場面（id）                   | すること                                                                                                                                                                                                                                                                                                                      | 判定・ヒント                                                                                                                                                                     |

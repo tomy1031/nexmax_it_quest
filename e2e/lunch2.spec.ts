@@ -58,7 +58,7 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // 1日目の 最後（コンビニ）を クリアする 前は 開かない。開発の ?unlock=1 で 開く
+  // 2日目の 朝（電話の 取り次ぎ）を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
   await page.getByTestId("stage-tab-life2").click();
   await expect(page.getByTestId("stage-card-life2")).toHaveAttribute("data-locked", "true");
@@ -374,6 +374,8 @@ async function checkTownGrows(page: Page) {
       "bosai",
       "kyuryo",
       "kintai",
+      "toritsugi",
+      "yukyu",
       "irai",
       "security",
       "review",
@@ -387,8 +389,8 @@ async function checkTownGrows(page: Page) {
   await page.goto("/stages");
   await expect(page.getByTestId("town-map")).toHaveAttribute("data-night", "true");
   await expect(page.getByTestId("town-night")).toBeVisible();
-  // 全部 クリアした 人は いちばん 後ろの エリア（暮らし）が 開く。ステージ3の カードを 選んで 重なりを 見る
-  await expect(page.getByTestId("area-tab-kurashi")).toHaveAttribute("aria-pressed", "true");
+  // 全部 クリアした 人は いちばん 後ろの エリア（5月から 秋へ）が 開く。ステージ3の カードを 選んで 重なりを 見る
+  await expect(page.getByTestId("area-tab-later")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("stage-tab-3").click();
   await page.waitForTimeout(1200);
   await checkNoOverlap(page, "stage-card-3");

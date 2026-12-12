@@ -18,6 +18,7 @@ import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
 import yukyu from "@content/stages/yukyu.json";
+import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -120,6 +121,7 @@ const STAGES = [
   irai,
   kintai,
   yukyu,
+  toritsugi,
   nippo,
   denwa,
   mail,

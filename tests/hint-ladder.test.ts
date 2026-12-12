@@ -5,6 +5,7 @@ import {
   initialLadder,
   ladderTarget,
   ladderTiming,
+  objectiveHintLevel,
   pressLadder,
   shouldNudge,
   STEP_GAP_MS,
@@ -141,5 +142,19 @@ describe("見本: 給料明細の 計算の ヒント（§3-3）", () => {
     const tedori = totals(slipOf(KYURYO.keisan.slip)).tedori;
     expect(nearGivesAnswer(l.near, String(tedori))).toBe(false);
     expect(nearGivesAnswer(l.near, tedori.toLocaleString("en-US"))).toBe(false);
+  });
+});
+
+describe("3D の 目当ての 自動の 段（runner と TesterController で 同じ）", () => {
+  it("25・45・70秒で 1段ずつ。段の 数より 上には ならない", () => {
+    expect(objectiveHintLevel(24, 3, false)).toBe(0);
+    expect(objectiveHintLevel(25, 3, false)).toBe(1);
+    expect(objectiveHintLevel(45, 3, false)).toBe(2);
+    expect(objectiveHintLevel(70, 3, false)).toBe(3);
+    expect(objectiveHintLevel(999, 1, false)).toBe(1);
+  });
+  it("テスト（?fast=1）では 100分の1", () => {
+    expect(objectiveHintLevel(0.25, 3, true)).toBe(1);
+    expect(objectiveHintLevel(0.71, 3, true)).toBe(3);
   });
 });

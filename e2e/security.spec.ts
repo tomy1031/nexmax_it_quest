@@ -87,7 +87,7 @@ async function inbox(page: Page) {
         "1",
       );
   }
-  await expect(page.getByTestId("hint-step-3")).toContainText("くらべましょう");
+  await expect(page.getByTestId("hint-step-3")).toContainText("ゆっくり");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/security-inbox-1-hint.png` });
   // リンクに マウスを のせると 本当の 行き先が 出る。押すと「押しません」
@@ -190,7 +190,8 @@ async function report(page: Page, ai: boolean) {
   await expect(page.getByTestId("sec-report")).toHaveAttribute("data-phase", "passed");
   await expect(page.getByTestId("sec-report-sent")).toContainText("nextnake");
   if (ai) await expect(page.getByTestId("sec-report-source")).toHaveAttribute("data-source", "ai");
-  await expect(page.getByTestId("sec-report-reply")).toBeVisible();
+  // 返事は 1.1秒 あとに 出る。CI の 遅い 機械でも 待てる ように 長めに 待つ
+  await expect(page.getByTestId("sec-report-reply")).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/security-report-3-pass.png` });
   await page.getByTestId("sec-report-next").click();

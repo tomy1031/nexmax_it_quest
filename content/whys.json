@@ -542,6 +542,15 @@
       "pose": "guide"
     },
     {
+      "id": "toritsugi-horyu",
+      "title": "なぜ 保留ボタンを 押しますか？",
+      "text": "会社の 中の 声を、相手に 聞かせない ためです。",
+      "more": "保留中、相手には 音楽が 聞こえます。長く 待たせない ように します。",
+      "en": "While a call is on hold, the caller cannot hear the office (people talking about the call, other customers' names). They usually hear music instead, so they know the line is still connected. Do not keep them waiting long.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "yukyu-riyu",
       "title": "なぜ 理由は「私用のため」で いいですか？",
       "text": "有給休暇を どう 使うかは、自分で 決めて いいからです。",

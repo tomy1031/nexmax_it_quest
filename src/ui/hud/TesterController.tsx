@@ -7,6 +7,7 @@ import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { myIssueNo, OWN_BOARD, resetMyIssues, saveMyIssue, useMyIssues } from "@/lib/tickets";
 import { questEvents } from "@/stages/events";
+import { useObjectiveHintClock } from "@/stages/objective-hint-clock";
 import { usePlay } from "@/stages/play-store";
 import {
   EMPTY_DRAFT,
@@ -80,6 +81,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           target: "my-desk",
           arrow: true,
           hints: [t("tester.hintDesk")],
+          ladder: BUG_DATA.walk.desk.ladder,
           lines: [],
         },
       });
@@ -96,6 +98,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           target: "hendy",
           arrow: true,
           hints: [t("tester.hintHendy")],
+          ladder: BUG_DATA.walk.hendy.ladder,
           lines: [],
         },
       });
@@ -103,6 +106,12 @@ export function TesterController({ onDone }: { onDone: () => void }) {
       usePlay.setState({ focus: "hendy", waitingFor: null, objective: null });
     }
   }, [phase]);
+
+  // 3D の 目当ての 3段の ヒント（25・45・70秒で 自動。台本の 目当てと 同じ）。歩く 間だけ 数える
+  useObjectiveHintClock(
+    phase === "to-desk" || phase === "to-hendy" ? `${phase}:${taskId}` : null,
+    3,
+  );
 
   // 3D の クリック合図（click:my-desk / click:hendy）を 受け取る
   useEffect(() => {
@@ -309,6 +318,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span
+                  data-hint-target="tester-state"
                   className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white ${
                     hendyState === "phone"
                       ? "bg-[#1f3b6e]"

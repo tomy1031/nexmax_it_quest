@@ -876,7 +876,12 @@ export const dengonTask = z.object({
   noCrib: z.boolean().optional(),
   /** AI に わたす 場面の 説明（英語）。 */
   context: z.string().min(1),
-  fields: z.array(dengonField).length(4),
+  /** 欄（はじめの 取り次ぎ（toritsugi）は だれから・用件の 2つ。伝言メモは 4つ）。id は 重ならない。 */
+  fields: z
+    .array(dengonField)
+    .min(2)
+    .max(4)
+    .refine((fs) => new Set(fs.map((f) => f.id)).size === fs.length),
 });
 export type DengonTask = z.infer<typeof dengonTask>;
 
@@ -2115,6 +2120,11 @@ export const bugTasksFile = z.object({
   hendyPersona: z.string().min(1),
   /** ヘンディさんの 声。 */
   hendyVoice: z.string().min(1),
+  /** 3D の オフィスを 歩く 目当て（自分の 席へ・ヘンディさんへ）の 3段の ヒント（docs/design/12_1日目の流れ.md §3-4）。 */
+  walk: z.object({
+    desk: z.object({ ladder: hintLadder }),
+    hendy: z.object({ ladder: hintLadder }),
+  }),
   tasks: z.array(bugTask).min(1),
 });
 export type BugTasksFile = z.infer<typeof bugTasksFile>;

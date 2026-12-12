@@ -332,6 +332,13 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
       }
       if (p.panel.id === "tester" && !ranTester) {
         ranTester = true;
+        // 3D の 目当て（自分の 席へ）にも 3段の ヒントが 出る（?fast=1 では 0.7秒で 3段。案内の 帯の 上）
+        await expect(page.getByTestId("hint-bubble")).toHaveAttribute("data-level", "3", {
+          timeout: 8000,
+        });
+        await expect(page.getByTestId("hint-word-seki")).toBeVisible();
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${SHOTS}/s2-tester-ladder-desk.png` });
         // ── 1回目: フード注文画面（電話中 → 待つ → 話し中 → 待つ → OK） ──
         await page.getByTestId("tester-open-pc").click();
         await expect(page.getByTestId("bug-desk-panel")).toBeVisible();
@@ -372,6 +379,16 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
           "data-hendy-state",
           "phone",
         );
+        // ヘンディさんへの 目当ての 3段の ヒント: 2段目で ヘンディさんの 様子の 札が 光る
+        await expect(page.getByTestId("hint-bubble")).toHaveAttribute("data-level", "3", {
+          timeout: 8000,
+        });
+        await expect(page.locator('[data-hint-target="tester-state"]')).toHaveAttribute(
+          "data-hint-on",
+          "1",
+        );
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${SHOTS}/s2-tester-ladder-hendy.png` });
         await quest(page, "emit", "click:hendy");
         await expect(page.getByTestId("tester-timing-warn")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/s2-tester-hendy-phone.png` });

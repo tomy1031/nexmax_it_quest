@@ -15,6 +15,18 @@ const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unkn
 const SHOTS = "e2e-screens";
 mkdirSync(SHOTS, { recursive: true });
 
+/** 3段の ヒントが 出るのを 確かめて 写真を 撮る 目当て（台本の 待つ 合図）。 */
+const LADDER_SHOTS = new Set([
+  "click:alarm",
+  "click:pass-machine",
+  "click:gate-M",
+  "click:stairs-C",
+  "click:train-2",
+  "emote:bow",
+  "floor:7",
+  "click:seat-front",
+]);
+
 type Play = {
   sectionId: string;
   scene: string | null;
@@ -602,6 +614,24 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
         "floor:7": "floor:wrong",
         "click:seat-front": "click:seat-back",
       };
+      // 3段の ヒント（目当ての ladder。docs/design/12_1日目の流れ.md §3-4）: ?fast=1 では 0.7秒で 3段 全部 出る。
+      // 2段目の「見る 所」は 3D なら こはく色の 矢印、画面の ボタンなら 光る 枠
+      const ladderKey = `ladder:${p.sectionId}:${w}`;
+      if (LADDER_SHOTS.has(w) && !seen.has(ladderKey)) {
+        seen.add(ladderKey);
+        const bubble = page.getByTestId("hint-bubble");
+        await expect(bubble).toHaveAttribute("data-level", "3", { timeout: 8000 });
+        await expect(bubble.getByTestId("hint-step-1")).toBeVisible();
+        await expect(bubble.getByTestId("hint-step-2")).toBeVisible();
+        await expect(bubble.getByTestId("hint-step-3")).toBeVisible();
+        if (w === "emote:bow")
+          await expect(page.locator('[data-hint-target="emote-bow"]')).toHaveAttribute(
+            "data-hint-on",
+            "1",
+          );
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: `${SHOTS}/ladder-${p.sectionId}.png` });
+      }
       if (w === "emote:bow") {
         await page.screenshot({ path: `${SHOTS}/emote-bow.png` });
         await page.getByTestId("emote-bow").click();

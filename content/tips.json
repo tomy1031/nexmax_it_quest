@@ -983,6 +983,15 @@
       "pose": "cheer"
     },
     {
+      "id": "toritsugi-seki",
+      "title": "どこへ 行ったかは 言いません",
+      "text": "いない 人の ことは「席を 外して おります」と 言います。",
+      "more": "コンビニ・トイレ・休けいは 言いません。「折り返し お電話 いたしましょうか」と 次を 聞きます。",
+      "en": "When the person the caller wants is away from the desk, say 'seki o hazushite orimasu' (he is away from his desk). Do not say where he went (convenience store, restroom, break). Then offer the next step: 'Shall we call you back?'",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "yukyu-kenri",
       "title": "有給休暇は 働く 人の 権利",
       "text": "6か月 働くと、10日の 有給休暇が もらえます。",

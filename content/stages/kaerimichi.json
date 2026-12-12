@@ -46,11 +46,7 @@
       "title": "帰り方を 考える",
       "scene": "awaza-night",
       "spawn": "stairs",
-      "words": [
-        "shuden",
-        "ikisaki",
-        "denkokeijiban"
-      ],
+      "words": ["shuden", "ikisaki", "denkokeijiban"],
       "beats": [
         {
           "t": "wear",
@@ -244,10 +240,7 @@
       "title": "本町へ 行く 電車",
       "scene": "awaza-night",
       "spawn": "stairs",
-      "words": [
-        "homen",
-        "hantai"
-      ],
+      "words": ["homen", "hantai"],
       "beats": [
         {
           "t": "wear",
@@ -261,7 +254,15 @@
             "看板の「本町・長田 方面」を 探しましょう。",
             "電光掲示板の 行き先は「長田」です。",
             "1番線の 電車です。"
-          ]
+          ],
+          "ladder": {
+            "words": ["homen", "hantai", "bansen"],
+            "look": {
+              "target": "led-boards",
+              "text": "電光掲示板の 行き先を 見ましょう。"
+            },
+            "near": "朝 乗った 電車と、反対の 方面です。"
+          }
         },
         {
           "t": "fx",
@@ -347,9 +348,15 @@
           "t": "objective",
           "text": "本町で 降りよう",
           "target": "door",
-          "hints": [
-            "開いて いる ドアを クリックしましょう。"
-          ]
+          "hints": ["開いて いる ドアを クリックしましょう。"],
+          "ladder": {
+            "words": ["norikae"],
+            "look": {
+              "target": "door",
+              "text": "開いて いる ドアを 見ましょう。"
+            },
+            "near": "本町で 乗りかえます。開いて いる ドアから 出ます。"
+          }
         },
         {
           "t": "wait",
@@ -366,10 +373,7 @@
       "title": "御堂筋線へ 乗りかえ",
       "scene": "hommachi-night",
       "spawn": "train-door",
-      "words": [
-        "norikae",
-        "kanban"
-      ],
+      "words": ["norikae", "kanban"],
       "beats": [
         {
           "t": "wear",
@@ -391,14 +395,20 @@
           "t": "objective",
           "text": "御堂筋線の のりかえ口を 探そう",
           "arrow": false,
-          "lines": [
-            "M"
-          ],
+          "lines": ["M"],
           "hints": [
             "上の 看板を 見ましょう。",
             "御堂筋線は 赤い「M」の マークです。",
             "赤い「M」の 看板の 階段です。"
-          ]
+          ],
+          "ladder": {
+            "words": ["norikae", "kanban"],
+            "look": {
+              "target": "signs",
+              "text": "ホームの 上の 看板を 見ましょう。"
+            },
+            "near": "朝 乗った 御堂筋線の 色と マークを 思い出しましょう。"
+          }
         },
         {
           "t": "wait",
@@ -448,10 +458,7 @@
       "title": "最終の 電車",
       "scene": "hommachi-midosuji-night",
       "spawn": "stairs",
-      "words": [
-        "saishu",
-        "kakekomi"
-      ],
+      "words": ["saishu", "kakekomi"],
       "beats": [
         {
           "t": "wear",
@@ -620,7 +627,15 @@
             "1番線の 電光掲示板を 見ましょう。",
             "行き先は「あびこ」です。",
             "「天王寺・あびこ 方面」の 電車です。"
-          ]
+          ],
+          "ladder": {
+            "words": ["shuden", "ikisaki"],
+            "look": {
+              "target": "led-boards",
+              "text": "電光掲示板の 行き先を 見ましょう。"
+            },
+            "near": "朝、天王寺から 乗った 電車と、反対の 方面です。"
+          }
         },
         {
           "t": "fx",
@@ -712,9 +727,15 @@
           "t": "objective",
           "text": "天王寺で 降りよう",
           "target": "door",
-          "hints": [
-            "開いて いる ドアを クリックしましょう。"
-          ]
+          "hints": ["開いて いる ドアを クリックしましょう。"],
+          "ladder": {
+            "words": ["deguchi"],
+            "look": {
+              "target": "door",
+              "text": "開いて いる ドアを 見ましょう。"
+            },
+            "near": "天王寺に 着きました。開いて いる ドアから 出ます。"
+          }
         },
         {
           "t": "wait",
@@ -731,9 +752,7 @@
       "title": "家の 駅に 着いた",
       "scene": "tennoji-night",
       "spawn": "train-door",
-      "words": [
-        "renraku"
-      ],
+      "words": ["renraku"],
       "beats": [
         {
           "t": "wear",

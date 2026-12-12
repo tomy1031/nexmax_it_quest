@@ -65,3 +65,15 @@ export function shouldNudge(s: LadderState, now: number, t: LadderTiming): boole
 export function ladderTarget(ladder: HintLadder | undefined, level: number): string | null {
   return ladder && level >= 2 ? ladder.look.target : null;
 }
+
+/**
+ * 3D の 目当て（objective）の ヒントが 自動で 1段ずつ 出る 時間（秒。2026-12-07 の 決まりの まま）。
+ * 台本の 目当ては src/stages/runner.ts、台本の 外で 目当てを 出す 所（TesterController）は useObjectiveHintClock が 使う。
+ */
+export const OBJECTIVE_HINT_AFTER = [25, 45, 70];
+
+/** 目当てを 出してから sec 秒 たった ときの 段（0〜count）。 */
+export function objectiveHintLevel(sec: number, count: number, fast: boolean): number {
+  const k = fast ? FAST_SCALE : 1;
+  return Math.min(OBJECTIVE_HINT_AFTER.filter((s) => sec >= s * k).length, count);
+}
