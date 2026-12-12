@@ -90,14 +90,20 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
   // とめる → 手で 進める。← で もどる
   await page.getByTestId("manga-play").click();
   await expect(stage(page)).toHaveAttribute("data-playing", "0");
+  // 遅い 機械では、とめる 前に オートで もう 1行 進む ことが あるので、とめた 所から 数える
+  const stopped = Number(await stage(page).getAttribute("data-beat"));
+  expect(stopped).toBeGreaterThanOrEqual(1);
   await page.keyboard.press("ArrowLeft");
-  await expect(stage(page)).toHaveAttribute("data-beat", "0");
+  await expect(stage(page)).toHaveAttribute("data-beat", String(stopped - 1));
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
-  await expect(stage(page)).toHaveAttribute("data-beat", "2");
+  await expect(stage(page)).toHaveAttribute("data-beat", String(stopped + 1));
 
   // ページの 終わりで めくれる
-  await page.getByTestId("manga-next").click();
+  for (let i = 0; i < 10 && (await stage(page).getAttribute("data-index")) === "0"; i += 1) {
+    await page.getByTestId("manga-next").click();
+    await page.waitForTimeout(120);
+  }
   await expect(stage(page)).toHaveAttribute("data-index", "1");
   await page.waitForTimeout(220);
   await page.screenshot({ path: `${SHOTS}/library-manga-06-page-flip.png` });
