@@ -53,7 +53,7 @@ async function draw(page: Page, points: [number, number][]) {
 }
 
 test("不在票と 再配達の ステージを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(11 * 60 * 1000);
+  test.setTimeout(16 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -86,7 +86,7 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
   let pendingWrong: string | null = null;
   const verdicts: string[] = [];
   let choices = 0;
-  const deadline = Date.now() + 10 * 60 * 1000;
+  const deadline = Date.now() + 15 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);

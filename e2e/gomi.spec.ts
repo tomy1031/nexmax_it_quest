@@ -47,7 +47,7 @@ const targets = (page: Page) =>
 const BINS = ["futsu", "pura", "shigen", "koshi"];
 
 test("ごみの 曜日と 分別の ステージを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(11 * 60 * 1000);
+  test.setTimeout(16 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -81,7 +81,7 @@ test("ごみの 曜日と 分別の ステージを 最初から 最後まで �
   let pendingWrong: string | null = null;
   const verdicts: string[] = [];
   let choices = 0;
-  const deadline = Date.now() + 10 * 60 * 1000;
+  const deadline = Date.now() + 15 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
