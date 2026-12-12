@@ -107,16 +107,19 @@ const threeFace = (page: Page) =>
 async function townFace(page: Page, want: "photo" | "avatar") {
   await page.goto("/stages");
   await page.waitForFunction(() => Boolean((window as unknown as { __town?: unknown }).__town));
+  // はじめは 大阪の 球体マップ。3D アバターは エリアに 入った ステージ選択画面の 左下に 立つ
+  await page.getByTestId("area-tab-onboarding").click();
+  await expect(page.getByTestId("stage-select-screen")).toBeVisible({ timeout: 15000 });
   await expect.poll(() => threeFace(page), { timeout: 20000 }).toBe(want);
   await page.waitForTimeout(1500);
 }
 
-/** 町の 手前の 自分（アバター）の まわりを 大きく 写す。 */
+/** ステージ選択画面の 左下に 立つ 自分（アバター）の まわりを 大きく 写す。 */
 async function shootMe(page: Page, name: string) {
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
   await page.screenshot({
     path: `${SHOTS}/${name}-up.png`,
-    clip: { x: 340, y: 430, width: 230, height: 200 },
+    clip: { x: 0, y: 400, width: 230, height: 260 },
   });
 }
 
