@@ -9,9 +9,12 @@ import {
   initialAreaOf,
   initialTabOf,
   lockedTextOf,
+  STAGE_ORDER,
   stageStates,
   type StageTab,
 } from "@/app/stage-order";
+import { dayClockOfArea, stepMarks } from "@/app/day-clock";
+import { DayClock } from "@/ui/DayClock";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
@@ -218,6 +221,9 @@ export function StageSelect() {
     }
   };
 
+  // 今の エリアの 日の 時計（無い エリアでは 出さない）
+  const activeDay = dayClockOfArea(activeArea);
+
   const season = currentSeason();
   const night = isAreasNight(townAreas);
 
@@ -422,6 +428,21 @@ export function StageSelect() {
               })}
             </nav>
           </div>
+          {/* 1日の 時計（今の エリアが 1日目などの 日に 入る とき。押すと その ステージを 選ぶ。12 §7-2） */}
+          {activeDay && (
+            <div
+              className="glass pop pointer-events-auto w-full max-w-[560px] rounded-[22px] px-3 py-1"
+              key={activeDay.id}
+            >
+              <DayClock
+                day={activeDay}
+                marks={stepMarks(activeDay, savedStages)}
+                selected={STAGE_ORDER.find((n) => n.tab === tab)?.save}
+                onPick={(step) => selectStage(step.node.tab)}
+                testid="select-day-clock"
+              />
+            </div>
+          )}
         </div>
 
         {/* メイン領域：左下に案内・ことば5問、右に「縦型ステージ一覧」＋「ステージ詳細カード」 */}

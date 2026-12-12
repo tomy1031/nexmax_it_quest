@@ -60,6 +60,11 @@ export interface PlayState {
   dreamImage: string | null;
   /** 思いうかべる 場面の 見出し（無ければ いつもの 見出し）。 */
   dreamTitle: string | null;
+  /**
+   * 1日の 時計を 大きく 出して いる（台本の day-clock）。出して いる 間は dream を 空の 配列に して、
+   * 「つぎへ」で 進む・歩けない などの 決まりを 思いうかべる 場面と 同じに する。
+   */
+  dayClock: "today" | "complete" | null;
   focus: string | null;
   chapterBanner: number | null;
   log: Line[];
@@ -105,6 +110,7 @@ export const initialPlay: PlayState = {
   dream: null,
   dreamImage: null,
   dreamTitle: null,
+  dayClock: null,
   focus: null,
   chapterBanner: null,
   log: [],

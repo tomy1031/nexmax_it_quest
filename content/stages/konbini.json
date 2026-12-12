@@ -435,6 +435,10 @@
           "t": "word-check"
         },
         {
+          "t": "day-clock",
+          "mode": "complete"
+        },
+        {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
