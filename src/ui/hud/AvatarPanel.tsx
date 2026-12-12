@@ -60,8 +60,9 @@ import { IconCheck } from "@/ui/icons";
  * めがね・クロマー・着ぐるみ・バッグ・ポーズ確認で、自分だけの個性を 楽しく作れる。
  *
  * mode="today": 入社式の 日の 朝の 着がえ。服は どれでも 選べる（tomy さん 2026-12-11「どんな服でも選べるようにする。
- * みんなが何を選ぶか（変な服も）を見るのも楽しい」）。2026-12-12 の 見直しで、案内は「服： 自由です。」に した
- * （docs/design/12_1日目の流れ.md §1-1-1）。おまかせは 服だけを 変える（体の 形・顔・髪は そのまま。男女で コーデが ちがう）。
+ * みんなが何を選ぶか（変な服も）を見るのも楽しい」）。案内の「スーツで 来て ください。」を 上に 出すだけで、止めない。
+ * スーツ以外は 決めた あとの 台本で「不正解」と はっきり 言う（tomy さん 2026-12-12「スーツ以外を選ぶのはあくまで間違い。
+ * でも間違えるのも面白い」。docs/design/12_1日目の流れ.md §1-1-1）。おまかせは 服だけを 変える（男女で コーデが ちがう）。
  */
 
 type Category = "presets" | "face" | "hair" | "outfit" | "items";
@@ -671,10 +672,10 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   const curBag = bagStyleOf(avatar);
   const curCheek = cheekOf(avatar);
   const curCasual = casualStyleOf(avatar);
-  // 朝の 着がえでも、スーツを 先に しない（服は 自由。2026-12-12）。スーツの おすすめは あとに 足す
+  // 朝の 着がえでは、スーツの おすすめを 先に（ほかの 服の おすすめも 選べる）
   const presets =
     mode === "today"
-      ? [...FREE_PRESETS, ...SUIT_PRESETS.filter((p) => !FREE_PRESETS.some((q) => q.id === p.id))]
+      ? [...SUIT_PRESETS, ...FREE_PRESETS.filter((p) => !SUIT_PRESETS.some((q) => q.id === p.id))]
       : FREE_PRESETS;
 
   /** 色の見本＋自由カラーピッカー（はだ・スーツは 見本だけ）。 */
@@ -1534,7 +1535,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           )}
         </div>
 
-        {/* 朝の 着がえ: NMChat の 案内（服： 自由です）。選ぶのは 自由 */}
+        {/* 朝の 着がえ: NMChat の 案内（スーツで 来て ください）。選ぶのは 自由（スーツ以外は あとで 不正解） */}
         {mode === "today" && (
           <p
             className="flex items-center gap-2 rounded-2xl border-2 border-[#9cc7e8] bg-[#eef7ff] px-4 py-2 text-base font-extrabold text-[#2c4a66]"

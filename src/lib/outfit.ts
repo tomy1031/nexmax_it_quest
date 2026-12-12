@@ -3,7 +3,8 @@ import type { Outfit } from "@/lib/store";
 /**
  * 服の 分け（docs/design/12_1日目の流れ.md §1-1-1）。
  * 変な服（寝巻き・着ぐるみ・アロハ・サンタ）は、会場で ツッコミが 入り、服の きまりの 話に つながる。
- * どの服でも 進める。スーツを「正解」に しない。
+ * どの服でも 進める（止めない）。入社式の 日の 正解は スーツ。ほかの 服は「不正解」と はっきり 言う
+ * （tomy さん 2026-12-12「スーツはスーツ。何を選ぶかは自由。スーツ以外を選ぶのはあくまで間違い」）。
  */
 export const FUNNY_OUTFITS: readonly Outfit[] = ["pajama", "kigurumi", "aloha", "santa"];
 

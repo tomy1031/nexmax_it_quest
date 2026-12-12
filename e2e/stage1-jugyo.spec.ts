@@ -56,20 +56,23 @@ async function open(page: Page, from: string) {
 }
 
 /** 朝の 着がえで 選ぶ 服と、そのときの ネクマックスの 一言（docs/design/12_1日目の流れ.md §1-1-1）。 */
-const MORNING: { outfit: string; line: string; omakase?: boolean }[] = [
-  { outfit: "aloha", line: "アロハシャツ！？", omakase: true },
-  { outfit: "kigurumi", line: "着ぐるみ！？" },
-  { outfit: "casual", line: "ふだんの 服ですね" },
-  { outfit: "suit", line: "スーツですね" },
+const MORNING: { outfit: string; line: string; ok: boolean; omakase?: boolean }[] = [
+  { outfit: "aloha", line: "アロハシャツ！？", ok: false, omakase: true },
+  { outfit: "kigurumi", line: "着ぐるみ！？", ok: false },
+  { outfit: "casual", line: "あれ？ 今日は スーツの 日", ok: false },
+  { outfit: "suit", line: "よく にあって", ok: true },
 ];
 
 for (const m of MORNING) {
-  test(`朝の 着がえ: ${m.outfit} でも 止まらず、服ごとに 一言が 変わる`, async ({ page }) => {
+  test(`朝の 着がえ: ${m.outfit} でも 止まらず、服ごとの 一言と 判定（スーツだけ 正解）`, async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await open(page, "s03-dress");
     const end = Date.now() + 120_000;
     let chose = false;
+    let saw = false;
     while (Date.now() < end) {
       const p = await play(page);
       if (p.wordPreview || p.wordCheck) {
@@ -77,8 +80,8 @@ for (const m of MORNING) {
         continue;
       }
       if (p.panel?.id === "avatar") {
-        // 案内は「服： 自由です。」（スーツで 来て、とは 頼まない）
-        await expect(page.getByTestId("avatar-today-note")).toContainText("自由");
+        // 案内は「スーツで 来て ください。」（選ぶのは 自由）
+        await expect(page.getByTestId("avatar-today-note")).toContainText("スーツ");
         if (m.omakase) {
           // おまかせは 服だけ 変える（体の 形は そのまま）。何回か 押して 写真を 撮る
           const figure = await page.evaluate(
@@ -106,11 +109,22 @@ for (const m of MORNING) {
         chose = true;
         continue;
       }
-      if (chose && p.line) {
-        // 叱らない。服ごとの 一言（スーツだけを ほめない）
+      if (chose && p.line && !saw) {
+        // 服ごとの 一言（ツッコミ・ほめる）
         expect(p.line.text).toContain(m.line);
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${SHOTS}/dress-line-${m.outfit}.png` });
+        saw = true;
+        await quest(page, "advance");
+        continue;
+      }
+      if (chose && p.verdict) {
+        // 判定は はっきり（スーツだけ 正解。ほかは 不正解。止めずに 先へ 進む）
+        expect((p.verdict as { ok: boolean }).ok).toBe(m.ok);
+        await expect(page.getByText(m.ok ? "正解" : "不正解").first()).toBeVisible();
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${SHOTS}/dress-verdict-${m.outfit}.png` });
+        expect(saw).toBe(true);
         const outfit = await page.evaluate(
           () =>
             JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.avatar.outfit,

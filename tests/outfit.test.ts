@@ -26,7 +26,7 @@ describe("服の 分けと 台本の 分かれ方", () => {
     expect(isFunnyOutfit("casual")).toBe(false);
   });
 
-  it("ステージ1の 服の 台本は、どの 服でも 進める（スーツだけを ほめない・変な服には それぞれ ツッコミ）", () => {
+  it("ステージ1の 服の 台本: どの 服でも 進める。朝は スーツが 正解、ほかは 不正解。変な服には それぞれ ツッコミ", () => {
     type B = { t: string; [k: string]: unknown };
     const all: B[] = [];
     for (const s of (stage1 as { sections: { beats: B[] }[] }).sections)
@@ -35,8 +35,19 @@ describe("服の 分けと 台本の 分かれ方", () => {
     for (const b of all)
       for (const o of ["pajama", "kigurumi", "aloha", "santa"] as const)
         expect(Array.isArray(b[o]), `by-outfit に ${o} が ある`).toBe(true);
-    // お知らせは「服は 自由」。スーツで 来て ください、と 頼まない
-    expect(JSON.stringify(stage1)).not.toContain("スーツで 来て ください");
+    // 朝の 着がえ（s03）: スーツは 正解、ほかの 服は 不正解の 判定が はっきり 出る
+    const dress = (stage1 as { sections: { id: string; beats: B[] }[] }).sections
+      .find((x) => x.id === "s03-dress")!
+      .beats.find((b) => b.t === "by-outfit")!;
+    const verdicts = (arr: unknown) => (arr as B[]).filter((b) => b.t === "verdict");
+    expect(verdicts(dress.suit).map((v) => v.ok)).toEqual([true]);
+    for (const o of ["other", "pajama", "kigurumi", "aloha", "santa"])
+      expect(
+        verdicts(dress[o]).map((v) => v.ok),
+        o,
+      ).toEqual([false]);
+    // お知らせは「スーツで 来て ください」
+    expect(JSON.stringify(stage1)).toContain("スーツで 来て ください");
   });
 });
 
