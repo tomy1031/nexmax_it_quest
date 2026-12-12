@@ -40,9 +40,10 @@ export type TownRow<Id extends string | number> = {
 /**
  * 複数エリアの テーマ（今後 エリアが 増えても そのまま 足せる）。並びは src/app/stage-order.ts の AREAS。
  * day1 = 1日目：入社と 研修・day1pm = 1日目：はじめての 仕事・week1 = 1週目・week1end = 1週目の 金曜日と 週末・
- * week2 = 2週目・week3 = 3週目・later = 5月から 秋へ（docs/design/13_週ごとの並び.md §3）。
+ * week2 = 2週目・weekend2 = 2週目の 週末（観光）・week3 = 3週目・later = 5月から 秋へ（docs/design/13_週ごとの並び.md §3）。
  */
-export type AreaTheme = "day1" | "day1pm" | "week1" | "week1end" | "week2" | "week3" | "later";
+export type AreaTheme =
+  "day1" | "day1pm" | "week1" | "week1end" | "week2" | "weekend2" | "week3" | "later";
 
 export type TownArea<Id extends string | number> = {
   id: AreaTheme;

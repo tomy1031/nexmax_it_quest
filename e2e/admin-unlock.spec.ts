@@ -64,6 +64,7 @@ test("管理者は 全部の ステージを はじめから 開ける", async (
   expect((await spots(page)).find((s) => s.id === "mail")?.locked).toBe(false);
   expect((await spots(page)).find((s) => s.id === "security")?.locked).toBe(false);
   expect((await spots(page)).find((s) => s.id === "yukyu")?.locked).toBe(false);
+  expect((await spots(page)).find((s) => s.id === "kyoto")?.locked).toBe(false);
 });
 
 test("管理者で ない 人は、ステージ1 だけ 開いて いる", async ({ page }) => {
@@ -90,4 +91,6 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   expect(all.find((s) => s.id === "kintai")?.locked).toBe(true);
   // 有給休暇も まだ 開かない（給料明細の あと）
   expect(all.find((s) => s.id === "yukyu")?.locked).toBe(true);
+  // 週末の 京都も まだ 開かない（2週目の ごみの あと）
+  expect(all.find((s) => s.id === "kyoto")?.locked).toBe(true);
 });

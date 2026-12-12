@@ -92,6 +92,7 @@
 - Speakerphone Puck by Polyfork (https://polyfork.dev/asset/speakerphone-puck-e3eb0d), CC BY 4.0
 - Station Clock Post by Polyfork (https://polyfork.dev/asset/station-clock-post-eaaf63), CC BY 4.0
 - Sticky Note Patch by Polyfork (https://polyfork.dev/asset/sticky-note-patch-009df5), CC BY 4.0
+- Stone Lantern by Polyfork (https://polyfork.dev/asset/stone-lantern-d56d0a), CC BY 4.0
 - Street Bin by Polyfork (https://polyfork.dev/asset/street-bin-770173), CC BY 4.0
 - Street Lamp by Polyfork (https://polyfork.dev/asset/street-lamp-29f365), CC BY 4.0
 - Suspended Ceiling Tile by Polyfork (https://polyfork.dev/asset/suspended-ceiling-tile-018d2e), CC BY 4.0
@@ -99,6 +100,7 @@
 - Table Herb Pot by Polyfork (https://polyfork.dev/asset/table-herb-pot-3c0cf4), CC BY 4.0
 - Table Lamp by Polyfork (https://polyfork.dev/asset/table-lamp-e25998), CC BY 4.0
 - Table Menu Holder by Polyfork (https://polyfork.dev/asset/table-menu-holder-1a61dc), CC BY 4.0
+- Tall Pine Tree by Polyfork (https://polyfork.dev/asset/tall-pine-tree-ab4108), CC BY 4.0
 - Tambour Storage Cupboard by Polyfork (https://polyfork.dev/asset/tambour-storage-cupboard-cebe40), CC BY 4.0
 - Task Chair by Polyfork (https://polyfork.dev/asset/task-chair-ccd944), CC BY 4.0
 - Tea Point Counter Module by Polyfork (https://polyfork.dev/asset/tea-point-counter-module-1ad43e), CC BY 4.0
@@ -116,6 +118,7 @@
 - Wide Shophouse by Polyfork (https://polyfork.dev/asset/wide-shophouse-089f20), CC BY 4.0
 - Wooden Bench by Polyfork (https://polyfork.dev/asset/wooden-bench-661da4), CC BY 4.0
 - Woven Storage Basket by Polyfork (https://polyfork.dev/asset/woven-storage-basket-983d80), CC BY 4.0
+- Young Pine by Polyfork (https://polyfork.dev/asset/young-pine-0d7695), CC BY 4.0
 
 ## そのほか
 

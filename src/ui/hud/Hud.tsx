@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { playSfx } from "@/lib/audio";
 import { dialogueNext } from "@/lib/dialogue-back";
 import { stopSpeak } from "@/lib/speak";
 import { useSettings } from "@/lib/store";
@@ -108,7 +109,9 @@ function EmoteButton() {
         ? "bow"
         : s.waitingFor === "emote:raise"
           ? "raise"
-          : null,
+          : s.waitingFor === "emote:clap"
+            ? "clap"
+            : null,
   );
   const [busy, setBusy] = useState(false);
   if (!kind) return null;
@@ -121,6 +124,9 @@ function EmoteButton() {
         onClick={() => {
           setBusy(true);
           player.emote = { kind, until: performance.now() + 1400 };
+          // 手を たたく ときは、手が 合わさる 時に「ぱん」と 鳴らす
+          if (kind === "clap")
+            [260, 780].forEach((ms) => window.setTimeout(() => playSfx("clap"), ms));
           window.setTimeout(() => {
             setBusy(false);
             questEvents.emit(`emote:${kind}`);
@@ -129,8 +135,10 @@ function EmoteButton() {
         data-testid={`emote-${kind}`}
         data-hint-target={`emote-${kind}`}
       >
-        {kind === "bow" ? "🙇" : "✋"}{" "}
-        <RubyText text={t(kind === "bow" ? "emote.bow" : "emote.raise")} />
+        {kind === "bow" ? "🙇" : kind === "clap" ? "👏" : "✋"}{" "}
+        <RubyText
+          text={t(kind === "bow" ? "emote.bow" : kind === "clap" ? "emote.clap" : "emote.raise")}
+        />
       </button>
     </div>
   );

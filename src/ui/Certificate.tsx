@@ -10,6 +10,7 @@ import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
+import kyoto from "@content/stages/kyoto.json";
 import byoin from "@content/stages/byoin.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
@@ -78,6 +79,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   yakusho: { stage: "yakusho.certStage", body: "yakusho.certBody", words: yakusho.words },
   ginko: { stage: "ginko.certStage", body: "ginko.certBody", words: ginko.words },
   gomi: { stage: "gomi.certStage", body: "gomi.certBody", words: gomi.words },
+  kyoto: { stage: "kyoto.certStage", body: "kyoto.certBody", words: kyoto.words },
   bosai: { stage: "bosai.certStage", body: "bosai.certBody", words: bosai.words },
   yubin: { stage: "yubin.certStage", body: "yubin.certBody", words: yubin.words },
   kyuryo: { stage: "kyuryo.certStage", body: "kyuryo.certBody", words: kyuryo.words },

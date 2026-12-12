@@ -28,6 +28,7 @@ import byoin from "@content/stages/byoin.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
+import kyoto from "@content/stages/kyoto.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
@@ -125,6 +126,7 @@ export function StageSelect() {
   const yakushoOpen = isOpen("yakusho");
   const ginkoOpen = isOpen("ginko");
   const gomiOpen = isOpen("gomi");
+  const kyotoOpen = isOpen("kyoto");
   const bosaiOpen = isOpen("bosai");
   const yubinOpen = isOpen("yubin");
   const kyuryoOpen = isOpen("kyuryo");
@@ -369,7 +371,9 @@ export function StageSelect() {
                     data-testid={`area-tab-${area.id}`}
                     data-next={hasNext}
                     title={t(area.subKey)}
-                    className={`relative flex shrink-0 items-center gap-1.5 rounded-[20px] border-2 px-2.5 py-1.5 text-left transition ${
+                    className={`relative flex shrink-0 items-center rounded-[20px] border-2 py-1.5 text-left transition ${
+                      on ? "gap-1.5 px-2.5" : "gap-1 px-2"
+                    } ${
                       on
                         ? "border-white bg-[linear-gradient(180deg,#30c286,#1c9565)] text-white shadow-[0_3px_0_#136848,0_6px_14px_rgba(28,149,101,0.3)]"
                         : `${area.tint} text-ink shadow-xs hover:-translate-y-0.5`
@@ -378,7 +382,8 @@ export function StageSelect() {
                     <img
                       src={`${BASE}${area.iconImg}`}
                       alt=""
-                      className="h-8 w-8 shrink-0 drop-shadow-[0_2px_4px_rgba(74,52,38,0.18)]"
+                      // 選んで いない 札は 絵を 少し 小さく する（8つの 札が 1280 の はばに 入る）
+                      className={`${on ? "h-8 w-8" : "h-6 w-6"} shrink-0 drop-shadow-[0_2px_4px_rgba(74,52,38,0.18)]`}
                     />
                     {hasNext && (
                       <span
@@ -1198,6 +1203,25 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 2週目の 週末: 京都の 伏見稲荷大社（docs/design/13_週ごとの並び.md §6-1） */}
+              {tab === "kyoto" && (
+                <StageTicketCard
+                  stageNo="kyoto"
+                  badgeKey="select.kyoto"
+                  stageId="kyoto"
+                  stage={kyoto}
+                  stops={KYOTO_STOPS}
+                  mascot="hello.webp"
+                  headerBg="bg-[linear-gradient(135deg,#ffe3da_0%,#fff6ec_55%,#e4f4ff_100%)]"
+                  badgeBg="bg-[#c2452f]"
+                  unlocked={kyotoOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/kyoto?from=${section}` : "/stage/kyoto")
+                  }
+                />
+              )}
+
               {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-6） */}
               {tab === "bosai" && (
                 <StageTicketCard
@@ -1497,6 +1521,12 @@ const GOMI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "gomi.stop1" },
   { img: "bento", key: "gomi.stop2" },
   { img: "speak", key: "gomi.stop3" },
+];
+
+const KYOTO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "station", key: "kyoto.stop1" },
+  { img: "bow", key: "kyoto.stop2" },
+  { img: "speak", key: "kyoto.stop3" },
 ];
 
 const BYOIN_STOPS: readonly { img: string; key: UiKey }[] = [
