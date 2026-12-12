@@ -38,6 +38,7 @@ import { KyuryoPanel } from "@/ui/hud/KyuryoPanel";
 import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
 import { KintaiPanel } from "@/ui/hud/KintaiPanel";
+import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -160,24 +161,28 @@ export function Panels() {
       {panel.id === "wrap-report" && <WrapReportPanel reportId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "team" && <TeamPanel onDone={close} />}
       {panel.id === "certificate" && (
-        <Certificate
-          stageId={stageId}
-          onClose={() => {
-            close();
-            navigate("/stages");
-          }}
-          next={
-            NEXT_STAGE[stageId]
-              ? {
-                  key: NEXT_STAGE[stageId].key,
-                  go: () => {
-                    close();
-                    navigate(`/stage/${NEXT_STAGE[stageId]!.stage}`);
-                  },
-                }
-              : undefined
-          }
-        />
+        // 1日目などの ステージは、修了証の 上に 1日の 時計（今 クリアした 所に スタンプ・次が 光る。12 §7-2）
+        <div className="flex w-full flex-col items-center gap-2">
+          <DayClockAfter stageId={stageId} />
+          <Certificate
+            stageId={stageId}
+            onClose={() => {
+              close();
+              navigate("/stages");
+            }}
+            next={
+              NEXT_STAGE[stageId]
+                ? {
+                    key: NEXT_STAGE[stageId].key,
+                    go: () => {
+                      close();
+                      navigate(`/stage/${NEXT_STAGE[stageId]!.stage}`);
+                    },
+                  }
+                : undefined
+            }
+          />
+        </div>
       )}
     </div>
   );

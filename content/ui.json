@@ -2428,6 +2428,18 @@
     "yukyu.form.handHint": "だれに・何を（1文）",
     "yukyu.form.ok": "合格です。申請を 出せます。",
     "yukyu.form.go": "申請する",
-    "yukyu.form.submit": "出す 前に たしかめる"
+    "yukyu.form.submit": "出す 前に たしかめる",
+    "clock.title": "%day%の 時計",
+    "clock.day1": "1日目",
+    "clock.stage1": "電車と 入社式",
+    "clock.lunch": "ランチ",
+    "clock.security": "セキュリティ",
+    "clock.stage2": "バグ 探し",
+    "clock.irai": "先輩の 依頼",
+    "clock.kintai": "勤怠と 退勤",
+    "clock.konbini": "帰りに コンビニ",
+    "clock.now": "今",
+    "clock.next": "次",
+    "clock.allDone": "%day% クリア！"
   }
 }

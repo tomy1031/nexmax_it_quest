@@ -252,6 +252,10 @@ test("入社式の あと: 授業の 受け方を やって みて、服の き�
     }
     if (p.dream && !done.has("dream")) {
       done.add("dream");
+      // 「今日の 流れ」は 1日の 時計（12 §7-2）。今の ステージ1に「今」、7つの ステップ
+      await expect(page.getByTestId("day-clock-overlay")).toHaveAttribute("data-mode", "today");
+      await expect(page.getByTestId("day-clock-big-now")).toHaveAttribute("data-stage", "stage1");
+      await expect(page.getByTestId("day-clock-big")).toHaveAttribute("data-total", "7");
       await page.waitForTimeout(600);
       await page.screenshot({ path: `${SHOTS}/jugyo-flow.png` });
     }

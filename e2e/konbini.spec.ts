@@ -23,6 +23,7 @@ type Play = {
   wordPreview: string[] | null;
   wordCheck: string[] | null;
   vars: Record<string, string>;
+  dayClock: string | null;
 };
 
 const play = (page: Page) =>
@@ -100,6 +101,17 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/konbini-zz-certificate.png` });
+        // 修了証の 上の 1日の 時計: コンビニに スタンプ。ほかは まだなので、次は ステージ1が 光る
+        expect(seen.has("day-clock")).toBe(true);
+        await expect(page.getByTestId("day-clock-cert")).toBeVisible();
+        await expect(page.getByTestId("day-clock-cert-step-konbini")).toHaveAttribute(
+          "data-mark",
+          "done",
+        );
+        await expect(page.getByTestId("day-clock-cert-now")).toHaveAttribute(
+          "data-stage",
+          "stage1",
+        );
         expect(panels).toEqual(["talk:konbini-register", "certificate:"]);
         expect(tips).toEqual([
           "konbini",
@@ -171,6 +183,23 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
         await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
         await page.waitForTimeout(300);
       }
+      continue;
+    }
+    // 1日目の 最後: 1日の 時計が 全部 そろう（かるい 設定なので 動きは 無く、すぐ そろう。12 §7-2）
+    if (p.dayClock) {
+      expect(p.dayClock).toBe("complete");
+      const big = page.getByTestId("day-clock-big");
+      await expect(big).toHaveAttribute("data-complete", "1");
+      await expect(big).toHaveAttribute("data-day", "day1");
+      await expect(big).toHaveAttribute("data-done", "7");
+      await expect(page.getByTestId("day-clock-big-stamp")).toHaveCount(7);
+      await expect(page.getByTestId("day-clock-big-clear")).toContainText("クリア");
+      await expect(page.getByTestId("day-clock-next")).toBeEnabled();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${SHOTS}/konbini-day-clock.png` });
+      seen.add("day-clock");
+      await page.getByTestId("day-clock-next").click();
+      await page.waitForTimeout(200);
       continue;
     }
     if (p.verdict || p.line) {

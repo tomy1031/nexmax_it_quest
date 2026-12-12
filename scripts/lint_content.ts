@@ -57,6 +57,7 @@ import {
   kintaiFile,
   yukyuFile,
   dressCodeFile,
+  dayClockFile,
   SLIP_TOTALS,
   securityFile,
   type Beat,
@@ -181,6 +182,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/my-pulls.json", myPullsFile],
   ["content/incidents.json", incidentsFile],
   ["content/dress-code.json", dressCodeFile],
+  ["content/day-clock.json", dayClockFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -601,7 +603,9 @@ const IRAI_SKIP = new Set([
     if (free.length !== data.yotei.need)
       errors.push(`${path}: 休める 日が ${free.length}日（${data.yotei.need}日 要る）`);
     if (4 + data.grant.months > 12)
-      errors.push(`${path}: 有給が もらえる 月が 年を こえる（入社 4月 + ${data.grant.months}か月）`);
+      errors.push(
+        `${path}: 有給が もらえる 月が 年を こえる（入社 4月 + ${data.grant.months}か月）`,
+      );
   }
   collect(
     readJson(path),

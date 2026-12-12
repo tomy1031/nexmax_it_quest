@@ -224,6 +224,7 @@ type BeatShape =
       items: { text: string; icon: string; x?: number; y?: number }[];
     }
   | { t: "word-check" }
+  | { t: "day-clock"; mode: "today" | "complete" }
   | { t: "end" };
 
 export const beat: z.ZodType<BeatShape> = z.lazy(() =>
@@ -325,6 +326,11 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     }),
     /** 場面の「ことば チェック」を ここで 出す（書かなければ 場面の 終わりに 出る）。 */
     z.object({ t: z.literal("word-check") }),
+    /**
+     * 1日の 時計（content/day-clock.json。docs/design/12_1日目の流れ.md §7-2）を 大きく 出して「つぎへ」を 待つ。
+     * today = 今日の 流れ（今の ステージに 印）。complete = その 日の 最後（スタンプが 全部 そろう 動き）。
+     */
+    z.object({ t: z.literal("day-clock"), mode: z.enum(["today", "complete"]) }),
     z.object({ t: z.literal("end") }),
   ]),
 );
@@ -2474,3 +2480,30 @@ export const dressCodeFile = z.object({
   }),
 });
 export type DressCode = z.infer<typeof dressCodeFile>;
+
+// ── 1日の 時計（content/day-clock.json。docs/design/12_1日目の流れ.md §7-2） ──
+
+export const dayClockFile = z.object({
+  $comment: z.string().optional(),
+  days: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        /** 日の 名前（content/ui.json の キー。例「1日目」）。 */
+        dayKey: z.string(),
+        /** この 日に 並べる エリア（stage-order.ts の AREAS の id）。並びは STAGE_ORDER の 順。 */
+        areas: z.array(z.string()).min(1),
+        /** ステージ（保存の id）ごとの 時刻（H:MM・24時間）・絵（public/img/ui/flow/ の 名前）・短い 題（ui.json の キー）。 */
+        steps: z.record(
+          z.string(),
+          z.object({
+            time: z.string().regex(/^([01]?\d|2[0-3]):[0-5]\d$/),
+            img: z.string().regex(/^[a-z-]+$/),
+            labelKey: z.string(),
+          }),
+        ),
+      }),
+    )
+    .min(1),
+});
+export type DayClockData = z.infer<typeof dayClockFile>;
