@@ -33,7 +33,7 @@ import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
-import { QUIZ_MIN, dateKey, weeklyDue } from "@/lib/word-quiz";
+import { QUIZ_MIN, WEEKLY_COUNT, dateKey, retryFor, weeklyDue } from "@/lib/word-quiz";
 import type { ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
 import { OsakaPlanetScene } from "@/three/OsakaPlanetScene";
@@ -203,6 +203,16 @@ export function StageSelect() {
   // 大きい テスト（D4）: 前から 7日 たつと 出る。まちがえた ことばは 次の 日の 5問に 先に 入る
   const weekly = useGame((s) => s.weekly);
   const weeklyShow = weeklyDue(weekly, today, wordCount);
+  const retryToday = useGame((s) => retryFor(s.retry, today).length > 0);
+  // 札の 下の 小さい 1行: 何が 出るか・つづけて 何回目かを 学生に 見せる
+  const dailySub = !dailyReady
+    ? t("quiz.need")
+    : dailyDone
+      ? t("daily.streak", { n: daily?.streak ?? 1 })
+      : retryToday
+        ? t("daily.retry")
+        : t("daily.lead");
+  const weeklySub = t("weekly.lead", { n: Math.min(WEEKLY_COUNT, wordCount) });
   const [reactionIdx, setReactionIdx] = useState(0);
   const [motion, setMotion] = useState<ChibiMotion>("wave");
   const [hoverStart, setHoverStart] = useState(false);
@@ -1034,7 +1044,7 @@ export function StageSelect() {
                   </div>
                   <button
                     type="button"
-                    className="glass flex items-center gap-2 rounded-full px-3.5 pt-2 pb-1.5 text-left transition hover:-translate-y-0.5 disabled:opacity-75"
+                    className="glass flex items-center gap-2 rounded-2xl px-3.5 pt-2 pb-1.5 text-left transition hover:-translate-y-0.5 disabled:opacity-75"
                     disabled={!dailyReady}
                     onClick={() => {
                       playSfx("click");
@@ -1043,11 +1053,19 @@ export function StageSelect() {
                     data-testid="daily-quiz-open"
                     data-done={dailyDone ? "1" : "0"}
                   >
-                    <GameIcon name="quiz" className="h-5 w-5 translate-y-[1px]" />
-                    <span className="text-ink text-xs font-extrabold sm:text-sm">
-                      <RubyText text={t("daily.title")} />
+                    <GameIcon name="quiz" className="h-5 w-5 shrink-0 translate-y-[1px]" />
+                    <span className="flex flex-col leading-snug">
+                      <span className="text-ink text-xs font-extrabold sm:text-sm">
+                        <RubyText text={t("daily.title")} />
+                      </span>
+                      <span
+                        className="text-ink/75 text-[10px] font-bold"
+                        data-testid="daily-quiz-sub"
+                      >
+                        <RubyText text={dailySub} />
+                      </span>
                     </span>
-                    {dailyDone && <GameIcon name="check" className="h-4 w-4" />}
+                    {dailyDone && <GameIcon name="check" className="h-4 w-4 shrink-0" />}
                   </button>
                   {weeklyShow && (
                     <button
@@ -1059,8 +1077,16 @@ export function StageSelect() {
                       }}
                       data-testid="weekly-quiz-open"
                     >
-                      <GameIcon name="trophy" className="h-4 w-4 translate-y-[1px]" />
-                      <RubyText text={t("weekly.title")} />
+                      <GameIcon name="trophy" className="h-4 w-4 shrink-0 translate-y-[1px]" />
+                      <span className="flex flex-col text-left leading-snug">
+                        <RubyText text={t("weekly.title")} />
+                        <span
+                          className="text-[10px] font-bold text-white/95"
+                          data-testid="weekly-quiz-sub"
+                        >
+                          <RubyText text={weeklySub} />
+                        </span>
+                      </span>
                     </button>
                   )}
                   <div
@@ -1467,7 +1493,7 @@ export function StageSelect() {
 
                   <button
                     type="button"
-                    className="glass flex items-center gap-1.5 rounded-full px-3 pt-2 pb-1.5 text-left transition hover:-translate-y-0.5 disabled:opacity-75"
+                    className="glass flex items-center gap-1.5 rounded-2xl px-3 pt-2 pb-1.5 text-left transition hover:-translate-y-0.5 disabled:opacity-75"
                     disabled={!dailyReady}
                     onClick={() => {
                       playSfx("click");
@@ -1476,11 +1502,19 @@ export function StageSelect() {
                     data-testid="daily-quiz-open"
                     data-done={dailyDone ? "1" : "0"}
                   >
-                    <GameIcon name="quiz" className="h-4 w-4 translate-y-[1px]" />
-                    <span className="text-ink text-xs font-extrabold">
-                      <RubyText text={t("daily.title")} />
+                    <GameIcon name="quiz" className="h-4 w-4 shrink-0 translate-y-[1px]" />
+                    <span className="flex flex-col leading-snug">
+                      <span className="text-ink text-xs font-extrabold">
+                        <RubyText text={t("daily.title")} />
+                      </span>
+                      <span
+                        className="text-ink/75 text-[10px] font-bold"
+                        data-testid="daily-quiz-sub"
+                      >
+                        <RubyText text={dailySub} />
+                      </span>
                     </span>
-                    {dailyDone && <GameIcon name="check" className="h-4 w-4" />}
+                    {dailyDone && <GameIcon name="check" className="h-4 w-4 shrink-0" />}
                   </button>
 
                   {weeklyShow && (
@@ -1493,8 +1527,16 @@ export function StageSelect() {
                       }}
                       data-testid="weekly-quiz-open"
                     >
-                      <GameIcon name="trophy" className="h-4 w-4 translate-y-[1px]" />
-                      <RubyText text={t("weekly.title")} />
+                      <GameIcon name="trophy" className="h-4 w-4 shrink-0 translate-y-[1px]" />
+                      <span className="flex flex-col text-left leading-snug">
+                        <RubyText text={t("weekly.title")} />
+                        <span
+                          className="text-[10px] font-bold text-white/95"
+                          data-testid="weekly-quiz-sub"
+                        >
+                          <RubyText text={weeklySub} />
+                        </span>
+                      </span>
                     </button>
                   )}
 
