@@ -775,10 +775,23 @@ export function OfficeHallScene() {
   );
 }
 
-/** 名前の 無い 人の 見た目（スーツが 多い。5人に 1人くらい 私服、1人は 着ぐるみ）。 */
+/**
+ * 名前の 無い 人の 見た目（スーツが 多い。5人に 1人くらい 私服、1人は 着ぐるみ、1人は アロハ）。
+ * 変な服を 着て 来るのは 名前の 無い 人だけ（docs/design/12_1日目の流れ.md §1-1-1）。
+ */
 function anonymousLook(i: number): AvatarConfig {
   if (i === 9)
     return { ...npcLook(i + 3, "casual"), outfit: "kigurumi", kigurumi: "shiba", bag: false };
+  if (i === 4)
+    return {
+      ...npcLook(i + 3, "casual"),
+      outfit: "aloha",
+      coat: "#2f6fb5",
+      pants: "#c9b79c",
+      shoeType: "sandal",
+      bag: false,
+      bagStyle: "none",
+    };
   return { ...npcLook(i + 3, i % 5 === 2 ? "casual" : "suit"), bag: false };
 }
 

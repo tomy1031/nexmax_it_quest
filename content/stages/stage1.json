@@ -213,7 +213,7 @@
         {
           "t": "say",
           "who": "me",
-          "text": "「スーツで 来て ください」か。"
+          "text": "服は 自由か。何を 着よう？"
         },
         {
           "t": "todo-add",
@@ -239,7 +239,7 @@
           "t": "memo-add",
           "id": "ceremony",
           "title": "入社式",
-          "text": "4月1日 10:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツで 来て ください。"
+          "text": "4月1日 10:00から。場所は ネクストメイク（阿波座駅の 近く）。服は 自由（スーツの 人が 多い）。"
         },
         {
           "t": "say",
@@ -304,8 +304,8 @@
             {
               "t": "say",
               "who": "nexmax",
-              "pose": "cheer",
-              "text": "スーツ、よく にあって いますね！"
+              "text": "スーツですね！ きりっと して います。",
+              "pose": "cheer"
             },
             {
               "t": "tip",
@@ -316,16 +316,68 @@
             {
               "t": "say",
               "who": "nexmax",
-              "pose": "cheer",
-              "text": "その 服で 行くんですね！ いいですね。"
-            },
+              "text": "ふだんの 服ですね。動きやすそう！",
+              "pose": "cheer"
+            }
+          ],
+          "pajama": [
             {
               "t": "say",
               "who": "nexmax",
-              "pose": "guide",
-              "text": "会場で、みんなの 服も 見て みましょう。"
+              "text": "えっ！ パジャマの まま 行くんですか！？",
+              "pose": "cheer"
+            },
+            {
+              "t": "say",
+              "who": "me",
+              "text": "今日は 服が 自由だから！"
+            }
+          ],
+          "kigurumi": [
+            {
+              "t": "say",
+              "who": "nexmax",
+              "text": "着ぐるみ！？ 電車で みんな 見ますよ〜！",
+              "pose": "cheer"
+            },
+            {
+              "t": "say",
+              "who": "me",
+              "text": "今日は 服が 自由だから！"
+            }
+          ],
+          "aloha": [
+            {
+              "t": "say",
+              "who": "nexmax",
+              "text": "アロハシャツ！？ 夏休みみたいですね！",
+              "pose": "cheer"
+            },
+            {
+              "t": "say",
+              "who": "me",
+              "text": "今日は 服が 自由だから！"
+            }
+          ],
+          "santa": [
+            {
+              "t": "say",
+              "who": "nexmax",
+              "text": "サンタさん！？ まだ 4月ですよ！",
+              "pose": "cheer"
+            },
+            {
+              "t": "say",
+              "who": "me",
+              "text": "今日は 服が 自由だから！"
             }
           ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会場で、みんなの 服も 見て みましょう。",
+          "pose": "guide"
         },
         {
           "t": "say",
@@ -1886,6 +1938,65 @@
           "text": "みんなの 服は、いろいろだ。"
         },
         {
+          "t": "by-outfit",
+          "suit": [],
+          "other": [
+            {
+              "t": "say",
+              "who": "me",
+              "text": "スーツの 人が 多いな。"
+            }
+          ],
+          "pajama": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "%nickname%さん、それ… パジャマ！？"
+            },
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "服の 話は、最後に しますね！"
+            }
+          ],
+          "kigurumi": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "%nickname%さん、着ぐるみ！？ かわいい！"
+            },
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "服の 話は、最後に しますね！"
+            }
+          ],
+          "aloha": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "%nickname%さん、アロハ！？ 夏ですね！"
+            },
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "服の 話は、最後に しますね！"
+            }
+          ],
+          "santa": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "サンタさん！？ 4月 なのに！"
+            },
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "服の 話は、最後に しますね！"
+            }
+          ]
+        },
+        {
           "t": "focus",
           "target": "stage"
         },
@@ -2215,6 +2326,11 @@
         {
           "t": "say",
           "who": "hendy",
+          "text": "今日は、服が 自由でした。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
           "text": "最後に、明日からの 服の 話です。"
         },
         {
@@ -2257,6 +2373,51 @@
           "t": "say",
           "who": "hendy",
           "text": "%nickname%さん、ばっちりです！"
+        },
+        {
+          "t": "by-outfit",
+          "suit": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "スーツは、お客さまに 会う 日に 着ましょう。"
+            }
+          ],
+          "other": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "明日は、今日の 服で 大丈夫ですよ。"
+            }
+          ],
+          "pajama": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "パジャマは、家で 着て くださいね！"
+            }
+          ],
+          "kigurumi": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "着ぐるみは、休みの 日に どうぞ！"
+            }
+          ],
+          "aloha": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "アロハは、休みの 日に どうぞ！"
+            }
+          ],
+          "santa": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "サンタは、クリスマスに どうぞ！"
+            }
+          ]
         },
         {
           "t": "say",

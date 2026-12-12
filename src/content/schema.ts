@@ -220,8 +220,18 @@ type BeatShape =
   | { t: "todo-add"; id: string; text: string }
   | { t: "todo-done"; id: string }
   | { t: "memo-add"; id: string; title: string; text: string }
-  | { t: "wear"; outfit: "suit" | "casual" | "kigurumi" | "pajama" }
-  | { t: "by-outfit"; suit: BeatShape[]; other: BeatShape[] }
+  | { t: "wear"; outfit: "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa" }
+  | {
+      t: "by-outfit";
+      suit: BeatShape[];
+      other: BeatShape[];
+      funny?: BeatShape[];
+      casual?: BeatShape[];
+      pajama?: BeatShape[];
+      kigurumi?: BeatShape[];
+      aloha?: BeatShape[];
+      santa?: BeatShape[];
+    }
   | { t: "pose"; pose: "bow" | "sit" | "stand"; anchor?: string }
   | {
       t: "dream";
@@ -300,12 +310,26 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     /** メモに足す（自動で書くメモ。tomy さん 2026-11-23「メモは自分でするのではなく、参考としていつでもみれるように自動生成させて」）。 */
     z.object({ t: z.literal("memo-add"), id: z.string(), title: learnerText, text: learnerText }),
     /** 服を着せる（朝は 寝巻きで 起きる）。 */
-    z.object({ t: z.literal("wear"), outfit: z.enum(["suit", "casual", "kigurumi", "pajama"]) }),
+    z.object({
+      t: z.literal("wear"),
+      outfit: z.enum(["suit", "casual", "kigurumi", "pajama", "aloha", "santa"]),
+    }),
     /**
-     * 自分の 服で 分かれる 台本（スーツなら suit、ほかの 服なら other を 流す）。
-     * 服は どれでも 選べる（tomy さん 2026-12-11）ので、叱らずに 言い方だけ 変える。
+     * 自分の 服で 分かれる 台本。選ぶ 順は「スーツ → 服の 名前の 台本 → 変な服なら funny → other」
+     * （src/lib/outfit.ts の outfitBranch）。服は どれでも 選べる（tomy さん 2026-12-11・12-12）ので、
+     * 叱らずに 言い方だけ 変える。変な服には 明るい ツッコミ（docs/design/12_1日目の流れ.md §1-1-1）。
      */
-    z.object({ t: z.literal("by-outfit"), suit: z.array(beat), other: z.array(beat) }),
+    z.object({
+      t: z.literal("by-outfit"),
+      suit: z.array(beat),
+      other: z.array(beat),
+      funny: z.array(beat).optional(),
+      casual: z.array(beat).optional(),
+      pajama: z.array(beat).optional(),
+      kigurumi: z.array(beat).optional(),
+      aloha: z.array(beat).optional(),
+      santa: z.array(beat).optional(),
+    }),
     /** 自分の しせい（おじぎ・席に すわる・立つ）。sit は anchor の 場所に すわる。 */
     z.object({
       t: z.literal("pose"),
