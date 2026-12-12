@@ -5,17 +5,23 @@ import {
   STAGE_ORDER,
   initialAreaOf,
   initialTabOf,
+  LEGACY_ORDER,
+  LEGACY_UNTIL,
+  legacyOpenSaves,
   stageStates,
   type SavedStages,
   type StageTab,
 } from "@/app/stage-order";
 
-const done = { cleared: true };
+/** 新しい 並びに した あとの クリア（LEGACY_UNTIL より 後）。 */
+const done = { cleared: true, clearedAt: "2027-04-01T09:00:00.000Z" };
+/** 前の 並びの ころの クリア。 */
+const oldDone = { cleared: true, clearedAt: "2026-12-10T09:00:00.000Z" };
 const openOf = (saved: SavedStages, unlockAll = false) =>
   new Map(stageStates(saved, unlockAll).map((s) => [s.node.tab, s.open]));
 const nextOf = (saved: SavedStages) => stageStates(saved, false).filter((s) => s.next);
 
-describe("ステージの 並び（docs/design/12_1日目の流れ.md §2）", () => {
+describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）", () => {
   it("1つの エリアは 6けんまで。エリアの 順に 並び、どの エリアにも 1けん 以上ある", () => {
     for (const a of AREAS) {
       const n = STAGE_ORDER.filter((s) => s.area === a.id).length;
@@ -26,19 +32,33 @@ describe("ステージの 並び（docs/design/12_1日目の流れ.md §2）", (
     expect(areaIdx).toEqual([...areaIdx].sort((a, b) => a - b));
   });
 
-  it("1日目は ステージ1 → ランチ → ステージ2 → セキュリティ → 依頼 → 勤怠 → コンビニ の 順（最後は コンビニ。tomy さん 2026-12-11）", () => {
+  it("1日目は ステージ1 → ランチ → セキュリティ → ステージ2（バグ探し）→ 依頼 → 勤怠 → コンビニ の 順（tomy さん 2026-12-12）", () => {
     expect(STAGE_ORDER.slice(0, 7).map((s) => s.tab)).toEqual([
       1,
       "life",
-      2,
       "security",
+      2,
       "irai",
       "kintai",
       "konbini",
     ]);
     expect(STAGE_ORDER.filter((s) => s.area === "day1pm").at(-1)?.tab).toBe("konbini");
-    // 町の 生活の 先頭は スーパー
-    expect(STAGE_ORDER.find((s) => s.area === "town")?.tab).toBe("supermarket");
+  });
+
+  it("週ごと: 歓迎会は 1週目の 金曜日の 夜（配属の あと）、日曜日の スーパーで 1週目が 終わる", () => {
+    const tabs = (area: string) => STAGE_ORDER.filter((s) => s.area === area).map((s) => s.tab);
+    expect(tabs("week1")).toEqual(["life2", "nippo", "review", "shitsumon"]);
+    expect(tabs("week1end")).toEqual([3, "nomikai", "kaerimichi", "supermarket"]);
+    expect(tabs("week2")).toEqual(["ame", "mail", "denwa", "yakusho", "ginko", "gomi"]);
+    expect(tabs("week3")).toEqual(["kusuri", "byoin", "yubin"]);
+    expect(tabs("later")).toEqual(["shogai", "kyuryo", "bosai"]);
+  });
+
+  it("1本道: 2つ目からは どれも「1つ 前」を クリアすると 開く", () => {
+    STAGE_ORDER.forEach((s, i) => {
+      if (i === 0) return;
+      expect(s.after).toEqual([STAGE_ORDER[i - 1]!.tab]);
+    });
   });
 
   it("保存の id は 今までと 同じで、重ならない", () => {
@@ -71,13 +91,14 @@ describe("開く 条件", () => {
     expect([...open].filter(([, o]) => o).map(([t]) => t)).toEqual([1]);
   });
 
-  it("1つ前を クリアすると 開く（ランチ → ステージ2 → セキュリティ → 依頼 → 勤怠 → コンビニ → サンプルの 店・スーパー）", () => {
+  it("1つ前を クリアすると 開く（ランチ → セキュリティ → ステージ2 → 依頼 → 勤怠 → コンビニ → サンプルの 店）", () => {
     expect(openOf({ stage1: done }).get("life")).toBe(true);
-    expect(openOf({ stage1: done }).get(2)).toBe(false);
-    expect(openOf({ stage1: done, lunch: done }).get(2)).toBe(true);
-    expect(openOf({ stage1: done, lunch: done, stage2: done }).get("security")).toBe(true);
-    expect(openOf({ stage1: done, lunch: done, stage2: done }).get("irai")).toBe(false);
-    expect(openOf({ stage1: done, lunch: done, stage2: done, security: done }).get("irai")).toBe(
+    expect(openOf({ stage1: done }).get("security")).toBe(false);
+    expect(openOf({ stage1: done, lunch: done }).get("security")).toBe(true);
+    expect(openOf({ stage1: done, lunch: done }).get(2)).toBe(false);
+    expect(openOf({ stage1: done, lunch: done, security: done }).get(2)).toBe(true);
+    expect(openOf({ stage1: done, lunch: done, security: done }).get("irai")).toBe(false);
+    expect(openOf({ stage1: done, lunch: done, security: done, stage2: done }).get("irai")).toBe(
       true,
     );
     expect(openOf({ stage1: done, lunch: done, stage2: done }).get("konbini")).toBe(false);
@@ -90,7 +111,7 @@ describe("開く 条件", () => {
     });
     expect(afterIrai.get("kintai")).toBe(true);
     expect(afterIrai.get("konbini")).toBe(false);
-    expect(openOf({ stage2: done, irai: done, kintai: done }).get("konbini")).toBe(true);
+    expect(openOf({ irai: done, kintai: done }).get("konbini")).toBe(true);
     const day1 = openOf({
       stage1: done,
       lunch: done,
@@ -101,19 +122,20 @@ describe("開く 条件", () => {
       konbini: done,
     });
     expect(day1.get("life2")).toBe(true);
-    expect(day1.get("supermarket")).toBe(true);
-    expect(day1.get("ame")).toBe(true);
-    expect(day1.get("yakusho")).toBe(true);
     expect(day1.get("nippo")).toBe(false);
-    expect(day1.get("kusuri")).toBe(false);
-    expect(openOf({ supermarket: done }).get("kusuri")).toBe(true);
+    // 生活の 店も 1本道の 中（スーパーは 1週目の 日曜日）
+    expect(day1.get("supermarket")).toBe(false);
+    expect(day1.get("yakusho")).toBe(false);
   });
 
-  it("Aoba の 仕事は 日報の あと。ステージ3は 質問の あと", () => {
-    expect(openOf({ nippo: done }).get("review")).toBe(true);
-    expect(openOf({ nippo: done }).get("shitsumon")).toBe(true);
-    expect(openOf({ nippo: done }).get(3)).toBe(false);
-    expect(openOf({ nippo: done, shitsumon: done }).get(3)).toBe(true);
+  it("配属（ステージ3）は 質問の あと → 歓迎会 → 帰りの 電車 → 日曜日の スーパー → 2週目の 雨の 朝", () => {
+    expect(openOf({ shitsumon: done }).get(3)).toBe(true);
+    expect(openOf({ shitsumon: done }).get("nomikai")).toBe(false);
+    expect(openOf({ stage3: done }).get("nomikai")).toBe(true);
+    expect(openOf({ nomikai: done }).get("kaerimichi")).toBe(true);
+    expect(openOf({ kaerimichi: done }).get("supermarket")).toBe(true);
+    expect(openOf({ supermarket: done }).get("ame")).toBe(true);
+    expect(openOf({ supermarket: done }).get("mail")).toBe(false);
   });
 
   it("始めた・クリアした ステージは 開いた まま（今までの 人が 困らない）", () => {
@@ -122,21 +144,60 @@ describe("開く 条件", () => {
   });
 
   it("順番が 後ろの ステージを 1つでも クリアして いれば、それより 前は 全部 開く", () => {
-    // 前の 並びで ステージ2の あと すぐ 区役所を クリアした 人（ランチは まだ）
-    const open = openOf({ stage1: done, stage2: done, yakusho: done });
-    for (const n of STAGE_ORDER) {
-      const i = STAGE_ORDER.indexOf(n);
-      const k = STAGE_ORDER.findIndex((s) => s.tab === "yakusho");
+    const open = openOf({ stage1: done, yakusho: done });
+    const k = STAGE_ORDER.findIndex((s) => s.tab === "yakusho");
+    STAGE_ORDER.forEach((n, i) => {
       if (i < k) expect(open.get(n.tab)).toBe(true);
-    }
-    expect(open.get("life")).toBe(true);
-    // 後ろの 物は 開かない（銀行は 区役所の あとなので 開く。ごみ出しは まだ）
+    });
+    // 後ろの 物は 1つ 先（銀行）だけ 開く
     expect(open.get("ginko")).toBe(true);
     expect(open.get("gomi")).toBe(false);
   });
 
   it("同じ エリアでも、前の ステージを クリアしただけでは 後ろは 開かない", () => {
-    expect(openOf({ stage1: done }).get(2)).toBe(false);
+    expect(openOf({ stage1: done }).get("security")).toBe(false);
+  });
+});
+
+describe("前の 並び（2026-12-11）で 進んで いた 人の 所は 閉じない", () => {
+  /** 前の 並びの 開く 条件（after か、並びで 後ろの クリア）。1つの クリアだけで 考える。 */
+  const oldOpens = (x: string, y: string) => {
+    const i = LEGACY_ORDER.findIndex(([s]) => s === x);
+    const j = LEGACY_ORDER.findIndex(([s]) => s === y);
+    return Boolean(LEGACY_ORDER[i]![1]?.includes(y)) || j > i;
+  };
+
+  it("前の 並びで 開いて いた 所は、新しい 並びでも 全部 開いて いる（どの 1つの クリアでも）", () => {
+    // 開く 条件は「どれか 1つの クリア」の 足し算なので、1つずつ 見れば 全部の 組み合わせを 見た ことに なる
+    for (const [y] of LEGACY_ORDER) {
+      const open = openOf({ [y]: oldDone });
+      for (const [x] of LEGACY_ORDER) {
+        if (x === y || !oldOpens(x, y)) continue;
+        const tab = STAGE_ORDER.find((n) => n.save === x)!.tab;
+        expect(open.get(tab), `${y} → ${x}`).toBe(true);
+      }
+    }
+  });
+
+  it("例: 前の 並びで ランチまで クリアした 人は、ステージ2も 開いた まま（次に 光るのは セキュリティ）", () => {
+    const saved = { stage1: oldDone, lunch: oldDone };
+    expect(openOf(saved).get(2)).toBe(true);
+    expect(nextOf(saved).map((s) => s.node.tab)).toEqual(["security"]);
+  });
+
+  it("新しく 始めた 人（LEGACY_UNTIL より 後の クリア）には 前の 並びを 使わない", () => {
+    expect(openOf({ stage1: done, lunch: done }).get(2)).toBe(false);
+    expect(legacyOpenSaves({ konbini: done }).size).toBe(0);
+    expect(legacyOpenSaves({ konbini: oldDone }).has("supermarket")).toBe(true);
+    expect(done.clearedAt > LEGACY_UNTIL && oldDone.clearedAt < LEGACY_UNTIL).toBe(true);
+  });
+
+  it("前の 並びの id は 全部 今の 並びに ある", () => {
+    const saves = new Set(STAGE_ORDER.map((n) => n.save));
+    for (const [save, after] of LEGACY_ORDER) {
+      expect(saves.has(save)).toBe(true);
+      for (const a of after ?? []) expect(saves.has(a)).toBe(true);
+    }
   });
 
   it("管理者は 全部 開く", () => {
@@ -148,7 +209,7 @@ describe("次に 遊ぶ ステージ（1つだけ 光る）", () => {
   it("開いて いて まだ クリアして いない、いちばん 前の ステージ", () => {
     expect(nextOf({}).map((s) => s.node.tab)).toEqual([1]);
     expect(nextOf({ stage1: done }).map((s) => s.node.tab)).toEqual(["life"]);
-    expect(nextOf({ stage1: done, lunch: done }).map((s) => s.node.tab)).toEqual([2]);
+    expect(nextOf({ stage1: done, lunch: done }).map((s) => s.node.tab)).toEqual(["security"]);
   });
 
   it("全部 クリアすると 無い", () => {
@@ -167,8 +228,11 @@ describe("はじめに 開く エリアと ステージ", () => {
     expect(first({})).toEqual(["day1", 1]);
   });
   it("始めて いる いちばん 後ろの エリア", () => {
-    expect(first({ stage1: done, lunch: done })).toEqual(["day1", 2]);
-    expect(first({ stage1: done, lunch: done, stage2: { section: "x" } })).toEqual(["day1", 2]);
+    expect(first({ stage1: done, lunch: done })).toEqual(["day1", "security"]);
+    expect(first({ stage1: done, lunch: done, security: { section: "x" } })).toEqual([
+      "day1",
+      "security",
+    ]);
     expect(
       first({
         stage1: done,
@@ -180,7 +244,7 @@ describe("はじめに 開く エリアと ステージ", () => {
         konbini: { section: "x" },
       }),
     ).toEqual(["day1pm", "konbini"]);
-    expect(first({ stage1: done, gomi: { section: "g01" } })).toEqual(["kurashi", "gomi"]);
+    expect(first({ stage1: done, gomi: { section: "g01" } })).toEqual(["week2", "gomi"]);
   });
   it("その エリアを 全部 クリアして いれば、次に 遊ぶ ステージの エリア", () => {
     expect(

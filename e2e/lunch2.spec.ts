@@ -387,8 +387,8 @@ async function checkTownGrows(page: Page) {
   await page.goto("/stages");
   await expect(page.getByTestId("town-map")).toHaveAttribute("data-night", "true");
   await expect(page.getByTestId("town-night")).toBeVisible();
-  // 全部 クリアした 人は いちばん 後ろの エリア（暮らし）が 開く。ステージ3の カードを 選んで 重なりを 見る
-  await expect(page.getByTestId("area-tab-kurashi")).toHaveAttribute("aria-pressed", "true");
+  // 全部 クリアした 人は いちばん 後ろの エリア（5月から 秋へ）が 開く。ステージ3の カードを 選んで 重なりを 見る
+  await expect(page.getByTestId("area-tab-later")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("stage-tab-3").click();
   await page.waitForTimeout(1200);
   await checkNoOverlap(page, "stage-card-3");
