@@ -16,7 +16,7 @@ import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
-import { player } from "@/three/player";
+import { cameraAim, player, walkTo } from "@/three/player";
 
 /**
  * 稲荷駅の 前から 伏見稲荷大社（週末の 京都。docs/design/13_週ごとの並び.md §6-1）。
@@ -93,7 +93,8 @@ const STAFF_LOOK: AvatarConfig = {
 export function InariScene() {
   useSceneLayout({
     anchors: {
-      station: { pos: [0, 0, 8.6], yaw: Math.PI },
+      // 駅の 前。うしろの 駅の 建物に カメラが ぶつからない 所（鳥居が 画面に 入る）
+      station: { pos: [0, 0, 6.2], yaw: Math.PI },
       torii: { pos: [0, 0, 1.6], yaw: Math.PI },
       chozuya: { pos: [-3.7, 0, -4.2], yaw: Math.PI },
       honden: { pos: [3.4, 0, -10.6], yaw: Math.PI * 0.8 },
@@ -118,18 +119,21 @@ export function InariScene() {
     ],
     shots: {
       "torii-big": { pos: [1.4, 1.5, TORII_Z + 6.2], look: [0, 3.6, TORII_Z], fov: 55 },
-      chozuya: { pos: [-2.6, 2.1, -2.4], look: [CHOZU[0] + 0.2, 1.0, CHOZU[2]], fov: 50 },
+      // 札の 正面から（屋根の 柱が 札の 字に かからない）
+      chozuya: { pos: [-2.3, 2.0, -4.2], look: [CHOZU[0] - 0.4, 1.15, CHOZU[2]], fov: 52 },
       "chozuya-sign": {
         pos: [CHOZU_SIGN[0] + 2.1, 1.6, CHOZU_SIGN[2] + 0.35],
         look: [CHOZU_SIGN[0], 1.5, CHOZU_SIGN[2]],
         fov: 46,
       },
-      honden: { pos: [2.6, 2.1, -8.4], look: [0, 2.2, -14.6], fov: 54 },
+      // お賽銭の 箱（下）と 鈴（上）の 両方が、セリフの 枠の 上に 入る
+      honden: { pos: [3.0, 2.2, -7.0], look: [0, 1.0, -13.4], fov: 58 },
       tanaka: { pos: [SENBON_X + 2.2, 1.7, -9.2], look: [SENBON_X, 1.1, -13.8], fov: 46 },
       walkers: { pos: [SENBON_X + 2.0, 1.8, -9.0], look: [SENBON_X, 1.0, -14.6], fov: 50 },
       omiyage: { pos: [SHOP[0] + 3.4, 1.8, SHOP[2] + 1.7], look: [SHOP[0], 1.1, SHOP[2]], fov: 48 },
     },
-    camera: { mode: "follow", distance: 4.4, height: 2.6 },
+    // 低めの カメラ（遠くの 鳥居・本殿が 画面の 上で 切れない）
+    camera: { mode: "follow", distance: 4.2, height: 1.9 },
     bounds: { minX: -9, maxX: 11, minZ: -14, maxZ: 10.4, maxY: 12 },
     showPlayer: true,
   });
@@ -153,6 +157,17 @@ export function InariScene() {
       }),
     [],
   );
+
+  // おみやげの 店は 千本鳥居の うしろ（駅の 近く）。目当てが 出たら、カメラを 店の 方へ 向ける（店が 画面に 入る）
+  useEffect(() => {
+    if (waiting !== "click:omiyage") return;
+    const aim = () => {
+      cameraAim.yaw = Math.atan2(SHOP[0] - player.pos.x, SHOP[2] - player.pos.z);
+    };
+    aim();
+    // 千本鳥居の よこの しげみから 広い 所へ 出る（カメラが しげみの 中に 入らない）
+    walkTo(4.2, -5.0, aim);
+  }, [waiting]);
 
   const ground = useMemo(() => groundGeometry(), []);
   const bigTorii = useMemo(() => toriiGeometry(TORII_HALF * 2, 6.2, 0.3, true), []);

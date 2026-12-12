@@ -131,17 +131,14 @@
           "text": "快速は、止まる 駅が 少ない 電車です。"
         },
         {
-          "t": "unfocus"
+          "t": "focus",
+          "target": "both"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "掲示板で、乗る 電車を 押しましょう。"
-        },
-        {
-          "t": "focus",
-          "target": "both"
         },
         {
           "t": "objective",

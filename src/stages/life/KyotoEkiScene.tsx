@@ -94,7 +94,7 @@ const rowY = (i: number) => BOARD.top - HEAD_H - ROW_H * (i + 0.5);
 export function KyotoEkiScene() {
   useSceneLayout({
     anchors: {
-      start: { pos: [0.4, 0, 4.4], yaw: Math.PI },
+      start: { pos: [0.4, 0, 2.2], yaw: Math.PI },
     },
     walk: [WALK],
     blocks: [
@@ -115,9 +115,10 @@ export function KyotoEkiScene() {
     shots: {
       hyo: { pos: [HYO[0] - 0.1, 1.6, HYO[2] + 2.0], look: [HYO[0], 1.4, HYO[2]], fov: 46 },
       // 掲示板と 表を いっしょに（左に 掲示板・右に 表。下の 選ぶ 窓に かからない 高さ）
-      both: { pos: [0.7, 1.75, 3.6], look: [0.7, 2.05, -1.6], fov: 50 },
+      both: { pos: [0.7, 1.75, 3.6], look: [0.7, 1.67, -1.6], fov: 50 },
     },
-    camera: { mode: "follow", distance: 4.0, height: 2.3 },
+    // 低めの カメラで、おくの かべの 方を 向く（天井の 掲示板・のりばの 看板が 画面の 上で 切れない）
+    camera: { mode: "follow", distance: 4.4, height: 1.75, yaw: 0 },
     bounds: { minX: -8.6, maxX: 8.6, minZ: -6.6, maxZ: 6.6, maxY: 3.2 },
     showPlayer: true,
   });
