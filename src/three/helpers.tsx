@@ -136,9 +136,12 @@ export function HintMarker() {
   const objective = usePlay((s) => s.objective);
   const targets = useLayout((s) => s.targets);
   const anchors = useLayout((s) => s.anchors);
+  const shots = useLayout((s) => s.shots);
   const arrow = useRef<THREE.Group>(null);
   const same = objective?.arrow && objective.target === hint;
-  const target = hint && !same ? (targets[hint] ?? anchors[hint]?.pos) : undefined;
+  // クリックできる 物 → 地点 → アップの カメラが 見る 所（看板・電光掲示板 など、押さない 物を 指す とき）
+  const target =
+    hint && !same ? (targets[hint] ?? anchors[hint]?.pos ?? shots[hint]?.look) : undefined;
 
   useFrame((s) => {
     const a = arrow.current;

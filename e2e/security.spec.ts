@@ -87,7 +87,7 @@ async function inbox(page: Page) {
         "1",
       );
   }
-  await expect(page.getByTestId("hint-step-3")).toContainText("くらべましょう");
+  await expect(page.getByTestId("hint-step-3")).toContainText("ゆっくり");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/security-inbox-1-hint.png` });
   // リンクに マウスを のせると 本当の 行き先が 出る。押すと「押しません」

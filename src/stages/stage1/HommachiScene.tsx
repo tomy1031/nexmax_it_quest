@@ -28,7 +28,8 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
   useSceneLayout({
     anchors: { "train-door": { pos: [2.4, 0, 4], yaw: Math.PI } },
     walk: [{ minX: -3.5, maxX: 3.5, minZ: -19, maxZ: 19 }],
-    shots: {},
+    // のりかえ口の 2つの 看板の 間（ヒントの 2段目「上の 看板を 見ましょう」の こはく色の 矢印が ここを 指す）
+    shots: { signs: { pos: [0, 1.7, -6], look: [0, 1.9, -13], fov: 50 } },
     triggers: [],
     camera: { mode: "follow", distance: 4.6, height: 2.6 },
     bounds: { minX: -3.7, maxX: 3.7, minZ: -21.5, maxZ: 21.5, maxY: 3.3 },

@@ -187,11 +187,22 @@ export const playActions = {
   },
 };
 
+/**
+ * 3D の 中を 歩かせる パネル（画面を ふさがず、自分で 3D の 目当てを 出す 物。TesterController）。
+ * この パネルの 間も、3D の 目当ての ヒント（吹き出し・光）を 出す。
+ */
+export const WALK_PANELS: ReadonlySet<PanelId> = new Set<PanelId>(["tester"]);
+
+/** パネルが 画面を ふさいで いるか（3D の 目当ての ヒントを 出さない）。 */
+export function panelCovers(panel: PlayState["panel"]): boolean {
+  return !!panel && !WALK_PANELS.has(panel.id);
+}
+
 /** いま ヒントで 光らせる 所。パネルが 開いて いる 間は パネルの 💡 の 物だけ、ほかは 目当ての ladder の 2段目。 */
 export function hintTargetOf(
   s: Pick<PlayState, "panel" | "hintTarget" | "objective" | "hintLevel">,
 ) {
-  if (s.panel || s.hintTarget) return s.hintTarget;
+  if (panelCovers(s.panel) || s.hintTarget) return s.hintTarget;
   const ladder = s.objective?.ladder;
   return ladder && s.hintLevel >= 2 ? ladder.look.target : null;
 }

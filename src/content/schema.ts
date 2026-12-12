@@ -2066,6 +2066,11 @@ export const bugTasksFile = z.object({
   hendyPersona: z.string().min(1),
   /** ヘンディさんの 声。 */
   hendyVoice: z.string().min(1),
+  /** 3D の オフィスを 歩く 目当て（自分の 席へ・ヘンディさんへ）の 3段の ヒント（docs/design/12_1日目の流れ.md §3-4）。 */
+  walk: z.object({
+    desk: z.object({ ladder: hintLadder }),
+    hendy: z.object({ ladder: hintLadder }),
+  }),
   tasks: z.array(bugTask).min(1),
 });
 export type BugTasksFile = z.infer<typeof bugTasksFile>;

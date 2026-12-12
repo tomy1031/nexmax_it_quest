@@ -88,7 +88,15 @@
           "text": "店員さんに 話しかけよう",
           "target": "waiter",
           "arrow": true,
-          "hints": ["入口の 近くの 店員さんを クリックしましょう。"]
+          "hints": ["入口の 近くの 店員さんを クリックしましょう。"],
+          "ladder": {
+            "words": ["tenin", "yoyaku"],
+            "look": {
+              "target": "waiter",
+              "text": "入口の 近くを 見ましょう。"
+            },
+            "near": "入口の 近くに 立って いる 人に 話しかけます。"
+          }
         },
         {
           "t": "wait",
@@ -144,7 +152,15 @@
           "hints": [
             "入口から 遠い 席は、だれの 席でしょうか。",
             "新しい 人は、入口に 近い 席に 座ります。"
-          ]
+          ],
+          "ladder": {
+            "words": ["kamiza", "bucho"],
+            "look": {
+              "target": "seat-back",
+              "text": "いちばん おくの 席を 見ましょう。"
+            },
+            "near": "おくの 席は、上の 人の 席です。あなたは 新しい 人です。"
+          }
         },
         {
           "t": "wait",
@@ -735,7 +751,15 @@
           "text": "出口へ 行こう",
           "target": "register",
           "arrow": true,
-          "hints": ["入口の 近くの レジを クリックしましょう。"]
+          "hints": ["入口の 近くの レジを クリックしましょう。"],
+          "ladder": {
+            "words": ["kaikei"],
+            "look": {
+              "target": "register",
+              "text": "入口の 近くを 見ましょう。"
+            },
+            "near": "店を 出る 前に、レジの 前を 通ります。"
+          }
         },
         {
           "t": "wait",
