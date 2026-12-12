@@ -5,10 +5,11 @@ import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { drawHinanBasho, drawHinanjo, drawTsunamiBldg, SIGN_GREEN } from "@/factory/bosai-signs";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { JpProp } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { currentSeason } from "@/lib/season";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import {
@@ -167,6 +168,7 @@ export function BosaiScene() {
   const line = usePlay((s) => s.line);
   const sectionId = usePlay((s) => s.sectionId);
   const inPark = sectionId === "s04-anpi";
+  const low = useSettings((v) => v.quality) === "low";
 
   const ground = useMemo(() => groundGeometry(), []);
   const building = useMemo(() => buildingGeometry(), []);
@@ -261,7 +263,15 @@ export function BosaiScene() {
       {/* 公園の 中: 木・ベンチ・防災倉庫 */}
       <Suspense fallback={null}>
         <Many url={tree} at={trees} />
-        <Prop url="station/bench" position={[9.5, 0, -5.2]} rotationY={Math.PI} />
+        {/* 日本の 公園の 物（docs/design/12_日本の3D素材.md §6 の 順 2）。ベンチは 今の 当たりの 四角の 中 */}
+        <JpProp url="bosai/bench" position={[9.5, 0, -5.2]} />
+        <JpProp url="bosai/slide" position={[6.6, 0, -6.55]} scale={0.75} />
+        {!low && (
+          <>
+            <JpProp url="bosai/clock" position={[10.7, 0, -4.1]} scale={0.8} />
+            <JpProp url="bosai/notice-board" position={[8.4, 0, PARK.z1 - 0.3]} scale={0.8} />
+          </>
+        )}
         <Prop url="street/shrub" position={[PARK.x0 + 0.4, 0, PARK.z1]} />
         <Prop url="street/shrub" position={[PARK.x1 - 0.4, 0, PARK.z1]} />
         <Prop url="street/lamp" position={[PARK.x1 - 1.5, 0, PARK.z1 - 0.4]} />
@@ -310,14 +320,28 @@ export function BosaiScene() {
       {/* 通りの 向かい: 小学校（災害時避難所）と 津波避難ビルの 看板の ある ビル */}
       <AcrossSigns />
       <Suspense fallback={null}>
-        <Prop url="street/taxi" position={[-4.5, 0, 4.6]} rotationY={Math.PI / 2} />
-        <Prop url="street/kei-van" position={[7.5, 0, 6.6]} rotationY={-Math.PI / 2} />
-        <Prop url="street/pole" position={[-8.4, 0, CURB_Z - 0.3]} />
-        <Prop url="street/vending" position={[0.6, 0, FRONT_Z + 0.4]} />
-        <Prop url="street/bike-rack" position={[-7.3, 0, FRONT_Z + 0.6]} />
-        <Prop url="street/bicycle" position={[-7.6, 0.31, FRONT_Z + 0.75]} rotationY={0.1} />
-        <Prop url="street/planter" position={[-1.2, 0, FRONT_Z + 0.35]} />
-        <Prop url="street/planter" position={[-5.2, 0, FRONT_Z + 0.35]} />
+        <JpProp url="town/taxi" position={[-4.5, 0, 4.6]} rotationY={Math.PI / 2} />
+        <JpProp url="town/kei-car" position={[7.5, 0, 6.6]} rotationY={-Math.PI / 2} />
+        <JpProp
+          url="town/pole"
+          position={[-8.4, 0, CURB_Z - 0.3]}
+          rotationY={Math.PI / 2}
+          scale={0.82}
+        />
+        <JpProp url="town/vending-red" position={[0.6, 0, FRONT_Z + 0.4]} />
+        {!low && (
+          <>
+            <Prop url="street/bike-rack" position={[-7.3, 0, FRONT_Z + 0.6]} />
+            <JpProp
+              url="town/bicycle"
+              position={[-7.6, 0, FRONT_Z + 0.95]}
+              rotationY={0.1}
+              scale={0.8}
+            />
+            <Prop url="street/planter" position={[-1.2, 0, FRONT_Z + 0.35]} />
+            <Prop url="street/planter" position={[-5.2, 0, FRONT_Z + 0.35]} />
+          </>
+        )}
         <Prop url={tree} position={[-6, 0, 11.2]} />
         <Prop url={tree} position={[9, 0, 11.2]} />
       </Suspense>

@@ -313,6 +313,261 @@
       "tex": 512,
       "maxKB": 300,
       "note": "コートかけ（ポール）"
+    },
+    {
+      "file": "food/karaage",
+      "slug": "food-fried-cutlet-kit",
+      "pick": ["KR_"],
+      "tex": 256,
+      "maxKB": 150,
+      "note": "からあげ 1こ（皿に いくつも ならべて 使う）"
+    },
+    {
+      "file": "food/tonkatsu",
+      "slug": "food-fried-cutlet-kit",
+      "pick": ["TK_"],
+      "tex": 256,
+      "maxKB": 150,
+      "note": "とんかつ（切った 1まい）"
+    },
+    {
+      "file": "food/yakitori",
+      "slug": "food-yakitori-kit",
+      "tex": 256,
+      "maxKB": 150,
+      "note": "やきとり 4本（もも・ねぎま・つくね・皮）"
+    },
+    {
+      "file": "food/onigiri",
+      "slug": "food-onigiri-kit",
+      "pick": ["TR_"],
+      "tex": 256,
+      "maxKB": 150,
+      "note": "おにぎり（三角・のり）"
+    },
+    {
+      "file": "food/tempura-udon",
+      "slug": "food-udon-soba-kit",
+      "pick": ["KU_Bowl", "KU_Broth", "KU_Noodles", "KU_Scallion", "TS_Tempura", "TS_ShrimpTail"],
+      "move": {
+        "TS_": [-0.42, 0, 0]
+      },
+      "tex": 256,
+      "maxKB": 150,
+      "note": "天ぷらうどん（かけうどんに、天ぷらそばの えびの 天ぷらを のせる）"
+    },
+    {
+      "file": "food/tsukimi-udon",
+      "slug": "food-udon-soba-kit",
+      "pick": ["KU_Bowl", "KU_Broth", "KU_Noodles", "KU_Scallion", "TM_EggWhite", "TM_Yolk"],
+      "move": {
+        "TM_": [-0.63, 0, 0]
+      },
+      "tex": 256,
+      "maxKB": 150,
+      "note": "月見うどん（かけうどんに、月見そばの たまごを のせる）"
+    },
+    {
+      "file": "food/zarusoba",
+      "slug": "food-udon-soba-kit",
+      "pick": ["ZS_"],
+      "tex": 256,
+      "maxKB": 150,
+      "note": "ざるそば（ざると つゆ）"
+    },
+    {
+      "file": "food/aji-hiraki",
+      "slug": "food-fish-kit",
+      "pick": ["HMN_"],
+      "tex": 256,
+      "maxKB": 150,
+      "note": "あじの 開き（焼き魚）"
+    },
+    {
+      "file": "food/sushi",
+      "slug": "food-sushi-kit",
+      "pick": ["MG_", "SA_", "EB_", "TA_", "IK_", "UN_"],
+      "move": {
+        "MG_": [-0.06, 0, -0.018],
+        "SA_": [-0.082, 0, -0.018],
+        "EB_": [-0.104, 0, -0.018],
+        "TA_": [-0.306, 0, 0.018],
+        "IK_": [-0.328, 0, 0.018],
+        "UN_": [-0.432, 0, 0.018]
+      },
+      "tex": 256,
+      "maxKB": 150,
+      "note": "にぎりずし 6こ（2れつ。すしげたに のせる）"
+    },
+    {
+      "file": "food/plate",
+      "slug": "room-dishes-kit",
+      "pick": ["DP6_"],
+      "tex": 256,
+      "maxKB": 60,
+      "note": "白い まるい 皿（26cm）"
+    },
+    {
+      "file": "food/plate-square",
+      "slug": "room-dishes-kit",
+      "pick": ["DSQ_"],
+      "tex": 256,
+      "maxKB": 60,
+      "note": "白い 四角い 皿（20cm）"
+    },
+    {
+      "file": "food/chawan",
+      "slug": "room-dishes-kit",
+      "pick": ["DCW_"],
+      "tex": 256,
+      "maxKB": 60,
+      "note": "茶わん（ごはんは 工場の 形で 入れる）"
+    },
+    {
+      "file": "food/owan",
+      "slug": "room-dishes-kit",
+      "pick": ["DWN_"],
+      "tex": 256,
+      "maxKB": 60,
+      "note": "おわん（赤い ぬり。みそしるは 工場の 形で 入れる）"
+    },
+    {
+      "file": "food/geta",
+      "slug": "restaurant-tableware",
+      "pick": ["SG_"],
+      "tex": 256,
+      "maxKB": 60,
+      "note": "すしげた（木の 台）"
+    },
+    {
+      "file": "shop/noren",
+      "slug": "town-izakaya-shopfront-dressing-kit",
+      "pick": ["NRW_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "こん色の のれん（4まい。字なし）"
+    },
+    {
+      "file": "shop/chochin",
+      "slug": "town-izakaya-shopfront-dressing-kit",
+      "pick": ["CHL_"],
+      "drop": ["CHL_Arm", "CHL_Stay", "CHL_WallPlate"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "赤ちょうちん（かべの うでを 外して、天井から つるす）"
+    },
+    {
+      "file": "shop/counter",
+      "slug": "restaurant-bar-counter",
+      "pick": ["BC1200S_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "木の カウンター（1.2m。おくに 料理を 置く 台）"
+    },
+    {
+      "file": "shop/stool-crate",
+      "slug": "restaurant-counter-stools",
+      "pick": ["BCS_"],
+      "tex": 256,
+      "maxKB": 200,
+      "note": "ビールケースの いす（座ぶとんつき。字なし）"
+    },
+    {
+      "file": "shop/chair",
+      "slug": "restaurant-dining-chairs",
+      "pick": ["WC_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "木の いす（ウィンザー。明るい 木の 色）"
+    },
+    {
+      "file": "apartment/house",
+      "slug": "house-suburban-a-kit",
+      "pick": ["House"],
+      "tex": 512,
+      "maxKB": 1500,
+      "note": "2階建ての家（外装だけ）。アパートの前の道の向かい"
+    },
+    {
+      "file": "apartment/block-wall",
+      "slug": "town-concrete-block-wall-kit",
+      "pick": ["BW4L_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "ブロック塀（4段・1.6m）。アパートの前と道の間"
+    },
+    {
+      "file": "apartment/block-gate",
+      "slug": "town-concrete-block-wall-kit",
+      "pick": ["BWG_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "ブロックの門柱（2本）"
+    },
+    {
+      "file": "bosai/bench",
+      "slug": "town-park-furniture-kit",
+      "pick": ["BNP_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "公園のベンチ（背もたれつき）"
+    },
+    {
+      "file": "bosai/clock",
+      "slug": "town-park-furniture-kit",
+      "pick": ["CLK_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "公園の時計の柱"
+    },
+    {
+      "file": "bosai/slide",
+      "slug": "town-neighborhood-park-play-kit",
+      "pick": ["SLD_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "すべり台"
+    },
+    {
+      "file": "bosai/notice-board",
+      "slug": "town-community-notice-board",
+      "pick": ["NBCA_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "町内会の掲示板（屋根つき）"
+    },
+    {
+      "file": "home/genkan",
+      "slug": "room-genkan-kit",
+      "pick": ["G12_Doma", "G12_Kamachi", "G12_Riser"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "玄関の土間と上がりかまち（1.2m。上がった先の床は使わない）",
+      "drop": ["G12_DomaBase"]
+    },
+    {
+      "file": "home/kotatsu",
+      "slug": "room-kotatsu-kit",
+      "pick": ["KTSQF_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "こたつ（ふとんつき・四角）。冬だけ"
+    },
+    {
+      "file": "home/rice-cooker",
+      "slug": "room-rice-cooker-kit",
+      "pick": ["RC5_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "炊飯器（5合）"
+    },
+    {
+      "file": "home/washer",
+      "slug": "room-washing-machine-kit",
+      "pick": ["WTO_"],
+      "tex": 512,
+      "maxKB": 500,
+      "note": "縦型の洗濯機"
     }
   ]
 }

@@ -3,10 +3,11 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
+import { JpProp } from "@/factory/jp-props";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby } from "@/factory/text-canvas";
 import { currentSeason } from "@/lib/season";
-import { useGame } from "@/lib/store";
+import { useGame, useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import {
@@ -25,6 +26,7 @@ import {
   ROAD_Z,
   ROOF_Y,
 } from "@/stages/life/gomi-parts";
+import { ApartmentFront } from "@/stages/life/apartment-front";
 import {
   BOX_H,
   BOX_X,
@@ -154,6 +156,7 @@ export function YubinScene() {
       : season === "winter"
         ? "street/bare-tree"
         : "street/ginkgo";
+  const low = useSettings((v) => v.quality) === "low";
   const signName = t("gomi.sign");
   const boxName = t("yubin.box");
 
@@ -180,9 +183,7 @@ export function YubinScene() {
       />
 
       {/* 建物（コーポさくら）と 入口 */}
-      <Suspense fallback={null}>
-        <Prop url="street/apartment" position={[0, 0, FRONT_Z - 2]} />
-      </Suspense>
+      <ApartmentFront />
       <mesh geometry={entrance} material={FLAT} raycast={() => null} />
       <Interactable
         id="entrance"
@@ -287,23 +288,34 @@ export function YubinScene() {
       {/* 門 */}
       <mesh geometry={gate} material={FLAT} raycast={() => null} />
 
-      {/* まわり: 自転車置き場・植え込み・街灯・自動販売機・向かいの 店と 郵便ポスト・配達の バイク */}
+      {/* まわり: 自転車置き場・植え込み・街灯・自動販売機・向かいの 郵便ポスト・配達の バイク（画質「軽い」では 小物を 置かない） */}
       <Suspense fallback={null}>
-        <Prop url="street/bike-rack" position={[-6.5, 0, FRONT_Z + 0.6]} />
-        <Prop url="street/bicycle" position={[-6.9, 0.31, FRONT_Z + 0.75]} rotationY={0.1} />
-        <Prop url="street/planter" position={[-0.9, 0, ROAD_Z - 0.85]} />
-        <Prop url="street/planter" position={[1.4, 0, ROAD_Z - 0.85]} />
-        <Prop url="street/shrub" position={[4.0, 0, ROAD_Z - 0.85]} />
-        <Prop url="street/vending" position={[-6.9, 0.18, 5.7]} rotationY={Math.PI / 2} />
+        <JpProp url="town/vending-red" position={[-6.9, 0, 5.7]} rotationY={Math.PI / 2} />
         <Prop url="street/lamp" position={[GATE_X - 1.4, 0, ROAD_Z + 0.4]} />
-        <Prop url="street/pole" position={[7.6, 0, ROAD_Z + 0.4]} />
+        <JpProp
+          url="town/pole"
+          position={[7.6, 0, ROAD_Z + 0.4]}
+          rotationY={Math.PI / 2}
+          scale={0.82}
+        />
         <Prop url={tree} position={[-3, 0, ROAD_Z + 6.4]} />
         <Prop url={tree} position={[4, 0, ROAD_Z + 6.4]} />
-        <Prop url="street/post-box" position={[2.6, 0, ROAD_Z + 5.6]} rotationY={Math.PI} />
+        <JpProp url="town/post-round" position={[2.6, 0, ROAD_Z + 5.6]} rotationY={Math.PI} />
         <Prop url="street/moped" position={[5.6, 0, ROAD_Z + 1.6]} rotationY={-Math.PI / 2} />
-        <Prop url="street/shop2" position={[-6, 0, ROAD_Z + 10]} rotationY={Math.PI} />
-        <Prop url="street/shop3" position={[1, 0, ROAD_Z + 10]} rotationY={Math.PI} />
-        <Prop url="street/shop2" position={[8, 0, ROAD_Z + 10]} rotationY={Math.PI} />
+        {!low && (
+          <>
+            <Prop url="street/bike-rack" position={[-6.5, 0, FRONT_Z + 0.6]} />
+            <JpProp
+              url="town/bicycle"
+              position={[-6.9, 0, FRONT_Z + 0.95]}
+              rotationY={0.1}
+              scale={0.8}
+            />
+            <Prop url="street/planter" position={[-0.9, 0, ROAD_Z - 0.85]} />
+            <Prop url="street/planter" position={[1.4, 0, ROAD_Z - 0.85]} />
+            <Prop url="street/shrub" position={[4.0, 0, ROAD_Z - 0.85]} />
+          </>
+        )}
       </Suspense>
       <Ready />
     </>

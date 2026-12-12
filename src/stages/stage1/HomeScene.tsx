@@ -6,12 +6,14 @@ import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { JpProp } from "@/factory/jp-props";
 import { Prop } from "@/factory/props";
 import { LaptopScreen } from "@/factory/small-parts";
 import { drawWindowTrees } from "@/factory/season-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { currentSeason, gameDate } from "@/lib/season";
+import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
@@ -85,6 +87,15 @@ function nextDay(md: string): string {
   const x = new Date(2001, m - 1, d + 1);
   return `${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 }
+/** 炊飯器（キッチンの 台の 上。手前の はし）。 */
+const RICE_COOKER: [number, number, number] = [0.86, 0.78, 0.55];
+/**
+ * 玄関の 土間（home/genkan）の まん中の x。素材は 上がりかまちが 奥（-x）・土間が 手前（+x）に なるように 回す。
+ * 上がりかまちの 奥の はしを ろうかとの さかい（x = 1.9）に 合わせる（素材の 奥行き 1.02m の 半分 × 1.25 倍）。
+ * 高さは 0.3 倍に して、かまちの 上を 床の 高さ・土間を 今と 同じ 4cm 下に する（歩く 高さは 変えない）。
+ */
+const GENKAN_X = 1.9 + 0.51 * 1.25;
+
 /** 玄関の 傘立て（雨の 朝。ドアの 手前の すみ）。 */
 const UMBRELLA_STAND: [number, number, number] = [2.35, 0, 2.0];
 
@@ -137,6 +148,8 @@ export function HomeScene({
     [],
   );
   const focus = usePlay((s) => s.focus);
+  const low = useSettings((v) => v.quality) === "low";
+  const winter = currentSeason() === "winter";
   const stageId = usePlay((s) => s.stageId);
   const [umbrellaTaken, setUmbrellaTaken] = useState(false);
   useEffect(
@@ -188,7 +201,8 @@ export function HomeScene({
       box(5.1, 0.1, 5.0, "#e2b270", { pos: [-0.65, -0.052, -0.3] }),
       box(1.3, 0.1, 1.9, "#e6f2f7", { pos: [2.55, -0.05, -1.85] }),
       box(1.3, 0.1, 1.4, "#f4f6f0", { pos: [2.55, -0.05, -0.2] }),
-      box(1.3, 0.1, 1.7, "#c9c4ba", { pos: [2.55, -0.09, 1.35] }),
+      // 玄関の 土間は 日本の 3D 素材（home/genkan。下の JpProp）。ここは その 下の 下地（すきまから 外が 見えないように）
+      box(1.45, 0.1, 1.75, "#bdb8ae", { pos: [2.6, -0.11, 1.35] }),
       box(1.3, 0.04, 0.06, "#9f998e", { pos: [2.55, 0.0, 0.52] }),
       // 外の かべ（おく・左・右は 高く、手前は ひくい）
       box(6.55, WALL, 0.15, "#fff8e8", { pos: [0, WALL / 2, -2.875] }),
@@ -221,9 +235,7 @@ export function HomeScene({
       box(0.05, 1.5, 0.65, "#e6c38d", { pos: [-3.19, 1.2, 0.85] }),
       // テレビ台
       block(0.38, 0.4, 1.0, "#d8a26c", { pos: [0.4, 0, 0.9] }),
-      // せんたく機（白い箱と まるい ふた）
-      block(0.6, 0.85, 0.6, "#f7f7f5", { pos: [1.57, 0, -2.47] }),
-      cyl(0.2, 0.04, "#cfe3ee", { pos: [1.57, 0.87, -2.47] }),
+      // せんたく機は 日本の 3D 素材（home/washer。下の JpProp）
       // おふろ: 湯ぶね・お湯・せんめん台
       block(1.2, 0.55, 0.72, "#ffffff", { pos: [2.57, 0, -2.42] }),
       box(1.05, 0.04, 0.58, "#a8dcf0", { pos: [2.57, 0.5, -2.42] }),
@@ -328,12 +340,17 @@ export function HomeScene({
       {/* ソファ・テーブル・テレビ（テレビは 部屋の 右の かべの前） */}
       <Prop url="home/rug" position={[-0.55, 0, 0.9]} rotationY={Math.PI / 2} scale={0.95} />
       <Prop url="home/sofa" position={[-1.3, 0, 0.9]} rotationY={Math.PI / 2} scale={0.75} />
-      <Prop
-        url="home/coffee-table"
-        position={[-0.35, 0, 0.9]}
-        rotationY={Math.PI / 2}
-        scale={0.68}
-      />
+      {/* テーブル（冬は こたつ。日本の 3D 素材 home/kotatsu。当たりの 四角は テーブルと 同じ） */}
+      {winter ? (
+        <JpProp url="home/kotatsu" position={[-0.35, 0, 0.9]} scale={0.5} />
+      ) : (
+        <Prop
+          url="home/coffee-table"
+          position={[-0.35, 0, 0.9]}
+          rotationY={Math.PI / 2}
+          scale={0.68}
+        />
+      )}
       <Prop url="home/tv" position={[0.42, 0.4, 0.9]} rotationY={-Math.PI / 2} scale={0.85} />
       {/* ろうか: 冷蔵庫と電子レンジ・キッチン */}
       <Prop url="home/fridge" position={[0.92, 0, -2.4]} rotationY={Math.PI / 2} scale={0.8} />
@@ -344,6 +361,22 @@ export function HomeScene({
         scale={0.8}
       />
       <Prop url="home/kitchen" position={[0.86, 0, 1.0]} rotationY={Math.PI / 2} scale={0.85} />
+      {/* 日本の 3D 素材（docs/design/12_日本の3D素材.md §6 の 順 6）: 炊飯器・せんたく機・玄関の 土間 */}
+      {!low && (
+        <JpProp
+          url="home/rice-cooker"
+          position={[RICE_COOKER[0], RICE_COOKER[1], RICE_COOKER[2]]}
+          rotationY={Math.PI / 2}
+          scale={0.9}
+        />
+      )}
+      <JpProp url="home/washer" position={[1.57, 0, -2.47]} scale={[1.05, 0.92, 1.0]} />
+      <JpProp
+        url="home/genkan"
+        position={[GENKAN_X, -0.045, 1.35]}
+        rotationY={Math.PI / 2}
+        scale={[1.42, 0.3, 1.25]}
+      />
       <Prop url="home/toilet" position={[2.95, 0, -0.2]} rotationY={-Math.PI / 2} />
       <Poster kind="osaka" position={[-2.45, 1.75, -2.79]} />
       <WindowView rain={rain} night={yubin} />
