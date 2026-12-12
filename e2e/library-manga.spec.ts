@@ -111,8 +111,11 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
   await page.keyboard.press("ArrowRight");
   await expect(stage(page)).toHaveAttribute("data-beat", "2");
 
-  // ページの 終わりで めくれる
-  await page.getByTestId("manga-next").click();
+  // ページの 終わりで めくれる（1ページの 行の 数に よらず、めくれるまで 押す）
+  for (let i = 0; i < 10 && (await stage(page).getAttribute("data-index")) === "0"; i += 1) {
+    await page.getByTestId("manga-next").click();
+    await page.waitForTimeout(120);
+  }
   await expect(stage(page)).toHaveAttribute("data-index", "1");
   await page.waitForTimeout(220);
   await page.screenshot({ path: `${SHOTS}/library-manga-06-page-flip.png` });

@@ -62,6 +62,9 @@ test("管理者は 全部の ステージを はじめから 開ける", async (
     .toEqual([]);
   expect((await spots(page)).length).toBeGreaterThan(10);
   expect((await spots(page)).find((s) => s.id === "mail")?.locked).toBe(false);
+  expect((await spots(page)).find((s) => s.id === "security")?.locked).toBe(false);
+  expect((await spots(page)).find((s) => s.id === "yukyu")?.locked).toBe(false);
+  expect((await spots(page)).find((s) => s.id === "kyoto")?.locked).toBe(false);
 });
 
 test("管理者で ない 人は、ステージ1 だけ 開いて いる", async ({ page }) => {
@@ -72,8 +75,22 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   expect(all.find((s) => s.id === "ginko")?.locked).toBe(true);
   expect(all.find((s) => s.id === "gomi")?.locked).toBe(true);
   expect(all.find((s) => s.id === "byoin")?.locked).toBe(true);
-  // 日程の メールも ステージ2を クリアするまで 開かない
+  // ランチ・コンビニ・日程の メールも まだ 開かない
+  expect(all.find((s) => s.id === "life")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "konbini")?.locked).toBe(true);
   expect(all.find((s) => s.id === "mail")?.locked).toBe(true);
+  // 情報セキュリティの 研修も ランチを クリアするまで 開かない（docs/design/13_週ごとの並び.md）
+  expect(all.find((s) => s.id === "security")?.locked).toBe(true);
+  // 2日目の 電話の 取り次ぎも、1日目の 最後（コンビニ）を クリアするまで 開かない
+  expect(all.find((s) => s.id === "toritsugi")?.locked).toBe(true);
   expect(all.find((s) => s.id === "bosai")?.locked).toBe(true);
   expect(all.find((s) => s.id === "yubin")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "kyuryo")?.locked).toBe(true);
+  // 先輩の 依頼も まだ 開かない（ステージ2（バグ探し）の あと）
+  expect(all.find((s) => s.id === "irai")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "kintai")?.locked).toBe(true);
+  // 有給休暇も まだ 開かない（給料明細の あと）
+  expect(all.find((s) => s.id === "yukyu")?.locked).toBe(true);
+  // 週末の 京都も まだ 開かない（2週目の ごみの あと）
+  expect(all.find((s) => s.id === "kyoto")?.locked).toBe(true);
 });

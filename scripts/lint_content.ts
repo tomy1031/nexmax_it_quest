@@ -9,6 +9,7 @@
  * 6. 台本の中の参照（豆知識の id・jump 先・場面の ことば）が実在するか
  * 7. セリフ（say）が 30字を こえて いないか（1画面 1文。こえたら 2つに 分ける）
  * 8. ことばの 助け（content/words.json）の 形・重なり。文に 出て こない ことばは 注意
+ * 9. 3段の ヒント（ladder）の ことばの id・答えを 与えすぎて いないか・1日目の 目当てに ladder が あるか（無ければ 注意）
  *
  * 分かち書きが無い長い文は「注意」として出す（止めない）。
  */
@@ -51,10 +52,19 @@ import {
   libraryIndexFile,
   libraryMangaFile,
   nitteiFile,
+  kyuryoFile,
+  iraiFile,
+  kintaiFile,
+  yukyuFile,
+  dressCodeFile,
+  dayClockFile,
+  SLIP_TOTALS,
+  securityFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
 import { checkFuriganaEntries } from "../src/lib/text/furigana-checks";
+import { answersIn, checkLadder, findLadders, isDayOne } from "../src/lib/text/hint-ladder-checks";
 
 const ROOT = join(import.meta.dirname, "..");
 const errors: string[] = [];
@@ -182,6 +192,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/pullreqs.json", pullreqsFile],
   ["content/my-pulls.json", myPullsFile],
   ["content/incidents.json", incidentsFile],
+  ["content/dress-code.json", dressCodeFile],
+  ["content/day-clock.json", dayClockFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -444,6 +456,193 @@ const nitteiIds = new Set<string>();
   }
   collect(readJson(path), path, undefined, NITTEI_SKIP);
 }
+// ── 給料明細（content/kyuryo.json。docs/design/08_ランチと飲み会.md §5-8） ──
+// 行の id・row・slip・show・step・yen・max・value は 学生が 読まない（数は 画面が 円の 形に する）。
+const KYURYO_SKIP = new Set(["$comment", "id", "row", "rows", "slip", "show", "icon", "correct"]);
+{
+  const path = "content/kyuryo.json";
+  const data = check(path, kyuryoFile);
+  if (data) {
+    parsed.set(path, data);
+    const slipIds = new Set(data.slips.map((x) => x.id));
+    for (const ref of [data.keisan.slip, data.machigai.slip, data.budget.slip])
+      if (!slipIds.has(ref)) errors.push(`${path}: 明細「${ref}」が slips に 無い`);
+    const rowIds = (id: string) => {
+      const sl = data.slips.find((x) => x.id === id);
+      return new Set([
+        ...SLIP_TOTALS,
+        ...(sl ? [...sl.kintai, ...sl.shikyu, ...sl.kojo].map((r) => r.id) : []),
+      ]);
+    };
+    const mine = rowIds(data.slips[0]!.id);
+    for (const q of data.quiz) {
+      const n = q.options.filter((o) => o.correct).length;
+      if (n !== 1) errors.push(`${path}: 問い「${q.id}」の 正解が ${n}つ（1つ に する）`);
+      for (const o of q.options)
+        if (!mine.has(o.row))
+          errors.push(`${path}: 問い「${q.id}」の 行「${o.row}」が 明細に 無い`);
+    }
+    const yRows = rowIds(data.machigai.slip);
+    for (const r of data.machigai.rows)
+      if (!yRows.has(r)) errors.push(`${path}: まちがいの 行「${r}」が 明細に 無い`);
+  }
+  collect(readJson(path), path, undefined, KYURYO_SKIP);
+}
+// ── 情報セキュリティの 研修（content/security.json。docs/design/09_チケットと朝礼.md §14） ──
+// アドレス・リンク・添付の 名前は 英字（学生は 見るが ふりがなは 要らない）。anyOf・context・check・bad（決まりと AI の 英語）は 学生が 読まない。
+const SECURITY_SKIP = new Set([
+  "$comment",
+  "id",
+  "owner",
+  "address",
+  "href",
+  "name",
+  "size",
+  "part",
+  "kind",
+  "anyOf",
+  "context",
+  "check",
+  "bad",
+  "user",
+  "time",
+  "who",
+]);
+const SECURITY_MODES = ["lock", "inbox", "report", "password", "code", "yamada", "promise"];
+{
+  const path = "content/security.json";
+  const data = check(path, securityFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = new Set<string>();
+    for (const m of data.inbox.mails) {
+      if (ids.has(m.id)) errors.push(`${path}: メール「${m.id}」が 重なって いる`);
+      ids.add(m.id);
+      const parts = new Set(["from", "subject", ...m.body.map((_, i) => `body-${i}`)]);
+      if (m.link) parts.add("link");
+      if (m.attach) parts.add("attach");
+      for (const sp of m.spots)
+        if (!parts.has(sp.part))
+          errors.push(`${path}: メール「${m.id}」の 怪しい 所「${sp.part}」が メールに 無い`);
+    }
+    if (!data.inbox.mails.some((m) => m.fake) || !data.inbox.mails.some((m) => !m.fake))
+      errors.push(`${path}: 本物と 怪しい メールの 両方が 要る`);
+    // 報告の 差出人は、怪しい メールの アドレスの どれか
+    const fakeAddr = data.inbox.mails.filter((m) => m.fake).map((m) => m.address);
+    for (const f of data.report.fields)
+      for (const n of f.need)
+        for (const w of n.anyOf)
+          if (w.includes("@") && !fakeAddr.includes(w))
+            errors.push(`${path}: 報告の「${w}」が 怪しい メールの アドレスに 無い`);
+  }
+  const raw = readJson(path) as { inbox?: { mails?: { link?: { text?: string } }[] } };
+  // リンクの 見える 字（text）も 英字だけなので 見ない
+  for (const m of raw.inbox?.mails ?? []) if (m.link) delete m.link.text;
+  collect(raw, path, undefined, SECURITY_SKIP);
+}
+// ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
+// 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。
+const IRAI_SKIP = new Set([
+  "$comment",
+  "id",
+  "field",
+  "right",
+  "correct",
+  "known",
+  "who",
+  "target",
+  "words",
+]);
+{
+  const path = "content/irai.json";
+  const data = check(path, iraiFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = data.fields.map((f) => f.id);
+    if (new Set(ids).size !== ids.length) errors.push(`${path}: 欄の id が 重なる`);
+    if (!data.portal.spots.some((x) => x.id === data.portal.right))
+      errors.push(`${path}: portal.right「${data.portal.right}」が spots に 無い`);
+    for (const f of data.fields) {
+      // 分からない 欄には ヘンディさんの 答えと、正解の 札が 1つずつ 要る（質問の あとに うめる）
+      if (f.known) continue;
+      if (!f.answer) errors.push(`${path}: 欄「${f.id}」に answer（ヘンディさんの 答え）が 無い`);
+      const right = data.memo.chips.filter((c) => c.field === f.id && c.correct).length;
+      if (right !== 1)
+        errors.push(`${path}: 欄「${f.id}」の 正解の 札が ${right}つ（1つ に する）`);
+    }
+    for (const c of data.memo.chips)
+      if (!c.correct && !c.miss) errors.push(`${path}: 札「${c.id}」に miss（理由）が 無い`);
+  }
+  collect(readJson(path), path, undefined, IRAI_SKIP);
+}
+// ── 勤怠と 退勤（content/kintai.json。docs/design/12_1日目の流れ.md §5-4） ──
+// 時刻・長さ・絵文字・system（作り物の 画面の 名前。英字）は 学生が 読む 日本語では ない。
+{
+  const path = "content/kintai.json";
+  const data = check(path, kintaiFile);
+  if (data) {
+    parsed.set(path, data);
+    if (!data.yamada.rows.some((r) => !r.out))
+      errors.push(`${path}: 見本の 表に 打刻もれ（out が 空）が 無い`);
+    if (data.today.events.filter((e) => e.kind === "gate").length !== 1)
+      errors.push(`${path}: 1日の 線に ゲート（kind: gate）が 1つで ない`);
+    const gate = data.today.events.find((e) => e.kind === "gate");
+    if (gate && gate.at !== data.today.gate)
+      errors.push(
+        `${path}: ゲートの 時刻（${gate.at}）と today.gate（${data.today.gate}）が ちがう`,
+      );
+    if (!data.today.events.some((e) => e.kind === "rest" && e.to))
+      errors.push(`${path}: 1日の 線に 休けい（kind: rest・to）が 無い`);
+    for (const q of data.yomu.questions)
+      if (q.options.filter((o) => o.correct).length !== 1)
+        errors.push(`${path}: 問い「${q.id}」の 正解が 1つで ない`);
+  }
+  collect(
+    readJson(path),
+    path,
+    undefined,
+    new Set([
+      "$comment",
+      "system",
+      "teiji",
+      "at",
+      "to",
+      "icon",
+      "kind",
+      "in",
+      "out",
+      "gate",
+      "rest",
+      "id",
+      "correct",
+    ]),
+  );
+}
+// ── 有給休暇（content/yukyu.json。docs/design/12_1日目の流れ.md §6 の 11） ──
+// 色・id・絵文字・数は 学生が 読む 日本語では ない。
+{
+  const path = "content/yukyu.json";
+  const data = check(path, yukyuFile);
+  if (data) {
+    parsed.set(path, data);
+    // 休める 日が need と 同じ 数 ない と、申請の 日が 決まらない
+    const free = [1, 2, 3, 4, 5].filter(
+      (d) => !data.yotei.rows.some((r) => r.busy.some((b) => b.day === d && b.why)),
+    );
+    if (free.length !== data.yotei.need)
+      errors.push(`${path}: 休める 日が ${free.length}日（${data.yotei.need}日 要る）`);
+    if (4 + data.grant.months > 12)
+      errors.push(
+        `${path}: 有給が もらえる 月が 年を こえる（入社 4月 + ${data.grant.months}か月）`,
+      );
+  }
+  collect(
+    readJson(path),
+    path,
+    undefined,
+    new Set(["$comment", "grant", "noticeDays", "id", "icon", "color", "day", "need"]),
+  );
+}
 // メールの 予定の 表（calendar）が ある こと
 for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> | undefined)
   ?.mails ?? [])
@@ -516,6 +715,12 @@ for (const f of readdirSync(join(ROOT, "content/listenings"))) {
   }
   listeningIds.add(data.id);
 }
+
+// 3段の ヒントの「見る 所」の 文（look は SKIP_KEYS に あるので、ここで 足す。kyuryo.json は look も 集めて いる）
+for (const [path, data] of parsed)
+  if (path !== "content/kyuryo.json")
+    for (const f of findLadders(data, path))
+      texts.push({ where: `${f.where}.look.text`, text: f.ladder.look.text });
 
 for (const { where, text } of texts) {
   const missing = uncoveredKanji(text, index);
@@ -734,6 +939,10 @@ for (const [path, data] of parsed) {
             `${w}: 質問の 画面「${b.mode}」が content/shitsumon.json に 無い（id:run・fix・ask・setup・thanks）`,
           );
       }
+      if (b.t === "panel" && b.id === "security" && !SECURITY_MODES.includes(b.mode ?? ""))
+        errors.push(
+          `${w}: セキュリティの 画面「${b.mode}」が 無い（${SECURITY_MODES.join("・")}）`,
+        );
       if (b.t === "panel" && b.id === "nittei") {
         const [task, step] = (b.mode ?? "").split(":");
         if (!nitteiIds.has(task ?? "") || !NITTEI_STEPS.includes(step ?? ""))
@@ -752,6 +961,10 @@ for (const [path, data] of parsed) {
       }
       if (b.t === "wait" && b.else)
         for (const [k, v] of Object.entries(b.else)) walk(v, `${w}.else.${k}`);
+      if (b.t === "by-outfit") {
+        walk(b.suit, `${w}.suit`);
+        walk(b.other, `${w}.other`);
+      }
     });
   };
   for (const s of stage.sections) {
@@ -780,9 +993,60 @@ for (const [path, data] of parsed) {
         b.options.forEach((o, j) => o.then && sayLength(o.then, `${w}.options[${j}]`));
       if (b.t === "wait" && b.else)
         for (const [k, v] of Object.entries(b.else)) sayLength(v, `${w}.else.${k}`);
+      if (b.t === "by-outfit") {
+        sayLength(b.suit, `${w}.suit`);
+        sayLength(b.other, `${w}.other`);
+      }
     });
   };
   for (const s of stage.sections) sayLength(s.beats, `${path}#${s.id}`);
+}
+
+// ── 3段の ヒント（ladder。docs/design/12_1日目の流れ.md §3-2） ──
+{
+  for (const [path, data] of parsed) {
+    if (path.startsWith("content/stages/")) {
+      const stage = data as z.infer<typeof stageFile>;
+      const missing: string[] = [];
+      // 目当て（objective）で、時間で 出す ヒントが あるのに ladder が 無い もの
+      const walkObjectives = (beats: Beat[], where: string) =>
+        beats.forEach((b, i) => {
+          if (b.t === "objective" && (b.hints?.length ?? 0) > 0 && !b.ladder)
+            missing.push(`${where}[${i}]`);
+          if (b.t === "choice")
+            b.options.forEach((o) => o.then && walkObjectives(o.then, `${where}[${i}]`));
+          if (b.t === "wait" && b.else)
+            for (const v of Object.values(b.else)) walkObjectives(v, `${where}[${i}]`);
+        });
+      for (const s of stage.sections) {
+        // 答え＝この 場面の 正解の 選択肢の 文
+        const answers = answersIn(s.beats);
+        for (const f of findLadders(s.beats, `${path}#${s.id}`))
+          errors.push(...checkLadder(f.ladder, f.where, { wordIds, answers }));
+        walkObjectives(s.beats, s.id);
+      }
+      if (isDayOne(stage.day) && missing.length > 0)
+        warnings.push(
+          `${path}: 1日目の 目当て ${missing.length}か所に 3段の ヒント（ladder）が まだ 無い（${missing.slice(0, 3).join("・")} など）`,
+        );
+      continue;
+    }
+    const extra: string[] = [];
+    if (path === "content/kyuryo.json") {
+      // 手取りの 計算の 答え（数）を 3段目に 書かない
+      const k = data as z.infer<typeof kyuryoFile>;
+      const slip = k.slips.find((x) => x.id === k.keisan.slip);
+      if (slip) {
+        const sum = (rows: { yen: number }[]) => rows.reduce((a, r) => a + r.yen, 0);
+        const tedori = sum(slip.shikyu) - sum(slip.kojo);
+        extra.push(String(tedori), tedori.toLocaleString("en-US"));
+      }
+    }
+    for (const f of findLadders(data, path))
+      errors.push(
+        ...checkLadder(f.ladder, f.where, { wordIds, answers: [...answersIn(f.parent), ...extra] }),
+      );
+  }
 }
 
 // ── 料理（content/foods.json） ──

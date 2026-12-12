@@ -16,7 +16,10 @@ import {
   DENWA_HENDY_DESK_X,
   DENWA_MEMO,
   DENWA_PHONE,
+  TORITSUGI_CARD,
 } from "@/stages/stage2/denwa-shots";
+import { applyToritsugiFx, toritsugiAt, useToritsugiScene } from "@/stages/stage2/toritsugi-state";
+import { onFx } from "@/stages/events";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 
@@ -45,26 +48,49 @@ function useWaiting(id: string): boolean {
 /**
  * adv: 上級（denwa-adv）。会議中の 札の 代わりに、ヘンディさんの 机に 行き先 ボード（外出・17:00 もどり）。
  * 電話の 画面には、店の 電話の 番号だけ（折り返しの 携帯の 番号は 電話で 聞く）。
+ * toritsugi: 2日目の 朝の 電話の 取り次ぎ（docs/design/12_1日目の流れ.md §1-10-1）。会議中の 札の 代わりに、
+ * 電話の 横の「電話の ことば」の 札と、保留（オレンジの 光・受話器を 置く・保留の 音楽・「保留中」の 札）。電話は 3回 押す（出る・保留・もどる）。
  */
-export function DenwaParts({ adv = false }: { adv?: boolean }) {
+export function DenwaParts({
+  adv = false,
+  toritsugi = false,
+}: {
+  adv?: boolean;
+  toritsugi?: boolean;
+}) {
   const sectionId = usePlay((s) => s.sectionId);
-  const ringing = useWaiting("phone");
+  const phoneOn = useWaiting("phone");
   const showDesk = useWaiting("hendy-desk");
   const showBoard = useWaiting("ikisaki");
   const back = sectionId === "s03-modoru";
+  const hold = useToritsugiScene((s) => s.hold) && toritsugi;
+
+  // 取り次ぎ: 場面の はじめの 様子（とちゅうから 始めた ときは もう 終わった fx を 当てる）
+  useEffect(() => {
+    if (!toritsugi) return;
+    useToritsugiScene.setState(toritsugiAt(usePlay.getState().sectionId));
+    const off = onFx((id) => useToritsugiScene.setState((st) => applyToritsugiFx(st, id)));
+    return () => {
+      off();
+      useToritsugiScene.setState(toritsugiAt(""));
+    };
+  }, [toritsugi]);
   const memo = adv ? ADV_MEMO : MEMO;
   const callerNo = adv ? (ADV_CALL?.callerNo ?? "") : CALLER_NO;
 
   // 電話を 取った あとは、受話器を 耳に 当てた ことに して 台から 外す。番号は 画面に 残す
   const [answered, setAnswered] = useState(false);
   const [placed, setPlaced] = useState(false);
+  // 鳴るのは 出る 前だけ（取り次ぎでは 保留の あとにも 電話を 押す）
+  const ringing = phoneOn && !answered;
   useEffect(
     () =>
       questEvents.on((name) => {
         if (name === "click:phone") setAnswered(true);
-        if (name === "click:hendy-desk") setPlaced(true);
+        // 取り次ぎでは 席を 見る だけ（メモは 置かない）
+        if (name === "click:hendy-desk" && !toritsugi) setPlaced(true);
       }),
-    [],
+    [toritsugi],
   );
 
   // 鳴って いる 間だけ「プルル」と 鳴らす（2回 ずつ）。場面を 出ると 止まる
@@ -130,12 +156,21 @@ export function DenwaParts({ adv = false }: { adv?: boolean }) {
     [baseGeo, deckGeo, handsetGeo],
   );
 
-  // 赤い 光の 点めつと、受話器の ふるえ
+  // 保留の 間は、保留の 音楽を くり返す（場面を 出ると 止まる）
+  useEffect(() => {
+    if (!hold) return;
+    playSfx("hold");
+    const id = window.setInterval(() => playSfx("hold"), 4200);
+    return () => window.clearInterval(id);
+  }, [hold]);
+
+  // 赤い 光の 点めつ（鳴って いる）・オレンジの ゆっくりした 点めつ（保留中）と、受話器の ふるえ
   const lamp = useRef<THREE.MeshBasicMaterial>(null);
   const handset = useRef<THREE.Group>(null);
   useFrame((s) => {
     const on = ringing && Math.floor(s.clock.elapsedTime * 4) % 2 === 0;
-    if (lamp.current) lamp.current.color.set(on ? "#ff3b3b" : "#5a2222");
+    const holdOn = hold && Math.floor(s.clock.elapsedTime * 1.5) % 2 === 0;
+    if (lamp.current) lamp.current.color.set(on ? "#ff3b3b" : holdOn ? "#ffa31a" : "#5a2222");
     if (handset.current)
       handset.current.rotation.z = ringing ? Math.sin(s.clock.elapsedTime * 60) * 0.05 : 0;
   });
@@ -162,14 +197,14 @@ export function DenwaParts({ adv = false }: { adv?: boolean }) {
         id="phone"
         approach={[DENWA_PHONE[0] - 0.1, 1.65]}
         marker={[DENWA_PHONE[0], 1.2, DENWA_PHONE[2]]}
-        disabled={!ringing}
+        disabled={!phoneOn}
       >
         <group position={DENWA_PHONE} rotation={[0, -0.25, 0]}>
           <mesh geometry={baseGeo} material={FLAT} />
           {/* 手前に かたむいた 上の 板（奥が 高い） */}
           <group position={[0, 0.07, 0]} rotation={[0.2, 0, 0]}>
             <mesh geometry={deckGeo} material={FLAT} />
-            {!answered && (
+            {(!answered || hold) && (
               <group ref={handset} position={[-0.08, 0.034, 0]}>
                 <mesh geometry={handsetGeo} material={FLAT} />
               </group>
@@ -208,8 +243,32 @@ export function DenwaParts({ adv = false }: { adv?: boolean }) {
         </group>
       </Interactable>
 
+      {/* 取り次ぎ: 電話の 横の「電話の ことば」の 札・保留中の 札 */}
+      {toritsugi && <ToritsugiCard />}
+      {hold && (
+        <CanvasPanel
+          width={0.26}
+          height={0.09}
+          ppm={1200}
+          position={[DENWA_PHONE[0], 0.98, DENWA_PHONE[2] - 0.05]}
+          fontText={t("toritsugi.hold")}
+          draw={(ctx, w, h) => {
+            ctx.fillStyle = "#b86a00";
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = Math.max(3, h * 0.05);
+            ctx.strokeRect(4, 4, w - 8, h - 8);
+            drawRuby(ctx, `⏸ ${t("toritsugi.hold")}`, w / 2, h * 0.8, {
+              size: h * 0.42,
+              color: "#ffffff",
+              align: "center",
+            });
+          }}
+        />
+      )}
+
       {/* 会議室A の 戸の「会議中」の 札（ヘンディさんが もどると はずす） */}
-      {!back && !adv && (
+      {!back && !adv && !toritsugi && (
         <CanvasPanel
           width={0.7}
           height={0.34}
@@ -360,8 +419,16 @@ export function DenwaParts({ adv = false }: { adv?: boolean }) {
           size={[0.25, 0.25, 0.25]}
         />
       )}
+      {/* 日本の なぜ？（取り次ぎ: 電話の 横に「保留」） */}
+      {toritsugi && (
+        <WhySpot
+          why="toritsugi-horyu"
+          position={[DENWA_PHONE[0] + 0.35, 0.85, DENWA_PHONE[2]]}
+          size={[0.25, 0.25, 0.25]}
+        />
+      )}
       {/* 日本の なぜ？（電話の 横・会議中の 札の 横） */}
-      {!adv && (
+      {!adv && !toritsugi && (
         <>
           <WhySpot
             why="denwa-3call"
@@ -376,5 +443,51 @@ export function DenwaParts({ adv = false }: { adv?: boolean }) {
         </>
       )}
     </>
+  );
+}
+
+/** 取り次ぎ: 電話の 左に 立てた「電話の ことば」の 札（白い 地に 濃い 字。4つの 決まった 言い方と 絵）。 */
+function ToritsugiCard() {
+  const title = t("toritsugi.card");
+  const lines = [
+    ["📞", t("toritsugi.card1")],
+    ["⏸", t("toritsugi.card2")],
+    ["🚶", t("toritsugi.card3")],
+    ["🔁", t("toritsugi.card4")],
+  ] as const;
+  return (
+    <group position={TORITSUGI_CARD} rotation={[-0.25, 0.35, 0]}>
+      <mesh position={[0, 0, -0.006]}>
+        <boxGeometry args={[0.36, 0.25, 0.008]} />
+        <meshStandardMaterial color="#2a9d8f" />
+      </mesh>
+      <CanvasPanel
+        width={0.34}
+        height={0.23}
+        ppm={2000}
+        position={[0, 0, 0]}
+        fontText={[title, ...lines.map((l) => l[1])].join("")}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          // 見出しの 帯（濃い 地に 白い 字）
+          ctx.fillStyle = "#1f6f66";
+          ctx.fillRect(0, 0, w, h * 0.22);
+          drawRuby(ctx, title, w / 2, h * 0.185, {
+            size: h * 0.095,
+            color: "#ffffff",
+            align: "center",
+          });
+          lines.forEach(([icon, text], i) => {
+            const y = h * (0.395 + i * 0.185);
+            ctx.font = `${h * 0.08}px ${FONT_FAMILY}`;
+            ctx.textAlign = "left";
+            ctx.fillText(icon, w * 0.03, y);
+            drawRuby(ctx, text, w * 0.13, y, { size: h * 0.068, color: "#1f2328" });
+          });
+          ctx.textAlign = "left";
+        }}
+      />
+    </group>
   );
 }

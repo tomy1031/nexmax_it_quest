@@ -209,14 +209,14 @@ async function runMinutes(page: Page) {
 }
 
 test("ミーティングの 上級: 入口から 修了証まで（チームは 2人）", async ({ page }) => {
-  test.setTimeout(10 * 60 * 1000);
+  test.setTimeout(15 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setupStage3(page);
 
   // 入口: ステージ3の カードの 下の「上級に 挑戦する」（初級を 終えて いなくても 押せる）
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-team").click();
+  await page.getByTestId("area-tab-week1end").click();
   await page.getByTestId("stage-tab-3").click();
   const start = page.getByTestId("stage3-adv-start");
   await expect(start).toBeEnabled();
@@ -232,7 +232,8 @@ test("ミーティングの 上級: 入口から 修了証まで（チームは 
   const seen = new Set<string>();
   const panels: string[] = [];
   const sections: string[] = [];
-  const deadline = Date.now() + 8 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
+  const deadline = Date.now() + 14 * 60 * 1000;
   let done = false;
   while (!done && Date.now() < deadline) {
     const p = await play(page);
@@ -348,7 +349,7 @@ test("ミーティングの 上級: 入口から 修了証まで（チームは 
   ]);
 
   // ステージを 選ぶ 画面の「上級に 挑戦する」に ✓
-  await page.getByTestId("area-tab-team").click();
+  await page.getByTestId("area-tab-week1end").click();
   await page.getByTestId("stage-tab-3").click();
   await expect(page.getByTestId("stage3-adv-start")).toContainText("✓");
   expect(errors).toEqual([]);

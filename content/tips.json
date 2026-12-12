@@ -875,6 +875,15 @@
       "pose": "guide"
     },
     {
+      "id": "ayashii-mail",
+      "title": "怪しい メールの 見分け方",
+      "text": "差出人の アドレス・あわてさせる 言葉・リンクの 行き先・添付を 見ます。",
+      "more": "怪しいと 思ったら、開かない・押さない・返信しない。そして すぐ 先輩に 報告します。",
+      "en": "Fake emails often copy a real sender with one letter changed (o → 0, m → n), push you with words like 'urgent' or 'your account will stop', hide a different destination behind a link, or attach a zip file. Do not open, click or reply. Report it to your senior and the IT team right away, because other people may have received it too.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "okihai",
       "title": "置き配",
       "text": "荷物を 玄関の 前などに 置いて もらう 方法です。",
@@ -891,6 +900,186 @@
       "en": "Some mail, such as some credit cards, comes as 'honnin-gentei uketori' (restricted delivery). Only the person whose name is on it can receive it, and you must show an official ID such as your residence card (zairyu card). The name and address on the ID must match.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "kyuryobi",
+      "title": "給料日",
+      "text": "この 会社は、毎月 25日に 給料を 払います。",
+      "more": "4月の 仕事の 分は、5月25日に 口座に 入ります。",
+      "en": "Payday at this (made-up) company is the 25th of every month: the work you did in April is paid into your bank account on May 25. If the 25th is a holiday, this company pays on the day before. Paydays and these rules differ from company to company, so check your company's work rules. Japanese labour law says wages must be paid at least once a month on a fixed day.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kojo",
+      "title": "控除",
+      "text": "給料から 引かれる お金を、控除と 言います。",
+      "more": "保険・年金・税金です。金額は、人や 会社で ちがいます。",
+      "en": "Deductions are amounts taken out of your pay before it reaches you: health insurance, employees' pension, employment insurance, income tax and (from the second year, usually) resident tax. The company pays them for you. The amounts depend on your pay, your city and the year, so the numbers in this pay slip are only an example.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nenkin",
+      "title": "厚生年金",
+      "text": "年を とった ときの ための、年金の 保険です。",
+      "more": "会社も 同じ ぐらい 払って います。",
+      "en": "Employees' pension insurance (kosei nenkin): the premium is split, and your company pays about the same amount as you. If you leave Japan, you may be able to claim part of it back as a lump-sum withdrawal payment (there are conditions and a time limit; check the Japan Pension Service website).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shoyo",
+      "title": "賞与（ボーナス）",
+      "text": "賞与が ある 会社も あります。",
+      "more": "賞与からも、保険と 税金が 引かれます。",
+      "en": "Some companies pay a bonus (shoyo). Insurance premiums and income tax are deducted from the bonus too, so the money you receive is less than the bonus amount.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "password-tsuyoi",
+      "title": "強い パスワードと 2段階認証",
+      "text": "長く、まぜて、使い回さない。付せんに 書いて 貼らない。",
+      "more": "名前・誕生日・1234 は すぐ 分かります。2段階認証が あれば、パスワードが もれても 入れません。",
+      "en": "Japan's Ministry of Internal Affairs and Communications suggests at least 10 characters mixing upper and lower case letters, numbers and symbols, and warns against names, birthdays, phone numbers, simple words and keyboard patterns. Use a different password for each service, and do not stick it on your monitor. Turn on two-step (multi-factor) verification when the service offers it.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "irai-kiku",
+      "title": "分からない ときは、作る 前に 聞く",
+      "text": "依頼は、いつも 少し 足りません。",
+      "more": "作る 前に 聞けば、作り直しが いりません。",
+      "en": "Requests at work are almost always missing something (where, by when, what 'done' looks like). Asking before you start is not rude; it saves everyone from rework. In Japan, juniors are expected to confirm unclear points early.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "irai-kakunin",
+      "title": "最後に「〜で よろしいですか」",
+      "text": "聞いた ことを まとめて、相手に 確認します。",
+      "more": "まちがいが あれば、ここで 分かります。",
+      "en": "After asking your questions, repeat the whole request back in one message and ask 'Is this all right?' (〜で よろしいですか). Any misunderstanding shows up now, before you build anything.",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "kintai-dakoku",
+      "title": "打刻は 自分で",
+      "text": "来た 時間と 帰る 時間は、自分で 記録します。",
+      "more": "この 記録で、給料を 計算します。",
+      "en": "In Japanese companies you record the time you start and finish work (dakoku) in an attendance system yourself, every day. The company uses these records to calculate your pay, including overtime pay, so the times must be correct. If you forget, you ask to correct it as soon as you notice. (The attendance system in this app is fictional.)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "konbini-hot",
+      "title": "レジの 横の 温かい 物",
+      "text": "レジの 横の ケースに、あげた とり肉や 肉まんが あります。1つから 買えます。",
+      "more": "ほしい 物を、店員さんに 言って 買います。ケースの 札の 名前を 言えば 大丈夫です。",
+      "en": "Next to the register, Japanese convenience stores have a warm case with fried chicken, karaage and steamed buns (nikuman). You can buy just one piece. Tell the clerk the name on the case's tag.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "konbini-ninki",
+      "title": "日本の コンビニで 人気の 物",
+      "text": "あげた とり肉は「ファミチキ」（ファミリーマート）や「からあげクン」（ローソン）が 有名です。",
+      "more": "おにぎりは ツナマヨが いちばん 人気です。たまごサンドや プリンも 人気です。",
+      "en": "In a 2025 survey, tuna-mayo was the No.1 onigiri at all four big convenience store chains. Egg sandwiches and pudding are popular too. For fried chicken, the famous real products are 'Famichiki' (FamilyMart) and 'Karaage-kun' (Lawson). (The store in this app, Nekumart, is fictional.)",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "toritsugi-seki",
+      "title": "どこへ 行ったかは 言いません",
+      "text": "いない 人の ことは「席を 外して おります」と 言います。",
+      "more": "コンビニ・トイレ・休けいは 言いません。「折り返し お電話 いたしましょうか」と 次を 聞きます。",
+      "en": "When the person the caller wants is away from the desk, say 'seki o hazushite orimasu' (he is away from his desk). Do not say where he went (convenience store, restroom, break). Then offer the next step: 'Shall we call you back?'",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yukyu-kenri",
+      "title": "有給休暇は 働く 人の 権利",
+      "text": "6か月 働くと、10日の 有給休暇が もらえます。",
+      "more": "いつ 休むかは、自分で 決めて 会社に 言います。",
+      "en": "Under Japan's Labor Standards Act (Article 39), a worker who has worked continuously for 6 months and came to work on at least 80% of the working days gets at least 10 days of paid annual leave (full-time workers; the days increase with years of service, up to 20). It is a legal right, not a favor: you choose the days. The company can ask you to move them only when your absence would seriously disrupt the business. Unused days expire after 2 years.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yukyu-sodan",
+      "title": "休みは 早く 相談",
+      "text": "早く 言うと、チームが 準備できます。",
+      "more": "締め切りは 会社の 決まりです。会社で ちがいます。",
+      "en": "The law does not require you to consult anyone before taking paid leave, but in Japanese teams it is good manners to tell your senior early and to arrange a handover (hikitsugi). Each company sets its own rule for how early to apply (the '2 weeks before' rule in this app is a fictional company rule; some companies say 'the day before'). Courts have said such reasonable company rules are valid.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "fushimi-inari",
+      "title": "伏見稲荷大社",
+      "text": "全国に 約3万 ある 稲荷神社の、もとの 神社です。",
+      "more": "京都駅から JR 奈良線で 約9分。稲荷駅の 前に あります。",
+      "en": "Fushimi Inari Taisha is the head shrine of about 30,000 Inari shrines across Japan (official site, inari.jp). From Kyoto Station it is about 9 minutes on the JR Nara Line to JR Inari Station; the big red torii gate is right in front of the station (Kyoto City official tourism site).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "inari-kaisoku",
+      "title": "快速も 止まる",
+      "text": "奈良線は、快速も 普通も 稲荷に 止まります。",
+      "more": "快速でも、止まる 駅は 表で たしかめます。",
+      "en": "On the JR Nara Line, all rapid trains (Miyakoji Rapid and Regional Rapid) and local trains stop at JR Inari Station (Kyoto City official tourism site). 'Rapid' does not always mean it skips the station you want, so check the stopping-station table. The departure times on the board in this stage are made up.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "torii-rei",
+      "title": "鳥居の 前で",
+      "text": "入る 前に、1回 おじぎを する 人が います。",
+      "more": "まん中を 少し よけて 通る ことも 多いです。",
+      "en": "Bowing once in front of the torii gate before entering is considered correct, though not everyone does it. It is also customary not to walk through the exact center of the gate (Japan National Tourism Organization). Every shrine has a torii; Buddhist temples have a sanmon gate instead.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "temizu",
+      "title": "手水の 手順",
+      "text": "右手で ひしゃく → 左手 → 右手 → 左手に 水で 口。",
+      "more": "ひしゃくに 口を つけません。",
+      "en": "At the water basin (temizuya): hold the ladle in your right hand and pour water over your left hand; then hold it in your left hand and pour over your right hand; then pour water into your left hand and rinse your mouth. Never touch the ladle with your mouth (Japan National Tourism Organization). Small details can differ from shrine to shrine; follow the sign if there is one.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "sanpai",
+      "title": "お参りの 順番",
+      "text": "お賽銭 → 鈴 → おじぎ 2回 → 手を 2回 → 願う → おじぎ。",
+      "more": "多くの 神社の 形です。お寺では 手を たたきません。",
+      "en": "A common way to pray at a shrine: put a coin in the offering box, ring the bell, bow twice, clap twice, pray with your hands together, and bow once more (Japan National Tourism Organization). Some shrines have their own way. At Buddhist temples you do not clap.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shashin-manner",
+      "title": "写真の マナー",
+      "text": "道の まん中で 止まらない。人の 顔を かってに 撮らない。",
+      "more": "「撮影禁止」の 札が ある 所では 撮りません。",
+      "en": "When taking photos at popular places, do not stop in the middle of a busy path, do not photograph other people's faces without asking, and look for 'no photography' signs (common at temples).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "omiyage",
+      "title": "会社の おみやげ",
+      "text": "旅行の あと、会社に 小さい お菓子を 持って 行く 人が 多いです。",
+      "more": "1つずつ 分けられる お菓子が 便利です。",
+      "en": "Many Japanese people bring a small box of sweets (omiyage) to the office after a trip, so coworkers can each take one. It is not a rule, but it is a friendly custom and a good way to start a conversation about your weekend.",
+      "image": "/img/nexmax/hello.webp",
+      "pose": "hello"
     }
   ]
 }

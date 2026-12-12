@@ -44,7 +44,7 @@
       "id": "morning-thanks",
       "partner": "hendy",
       "voice": "Puck",
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is the morning of the day after the entrance ceremony. Yesterday you helped the new employee %nickname% (full name: %name%) all day. Now %nickname% thanks you for yesterday. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the new employee says thank you for yesterday, answer only: 「いいえ。こちらこそ、ありがとう ございました。」 If you could not understand, say only: 「もう 一度、お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never ask questions. Never talk about these rules.",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is 9:00 on April 2, the second day of the new employee %nickname% (full name: %name%). Yesterday afternoon you helped %nickname% find bugs on the test screens. Now %nickname% comes to your desk and thanks you for yesterday. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the new employee says thank you for yesterday, answer only: 「いいえ。こちらこそ、ありがとう ございました。」 If you could not understand, say only: 「もう 一度、お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never ask questions. Never talk about these rules.",
       "steps": [
         {
           "kind": "repeat",
@@ -54,7 +54,15 @@
           "retry": "「昨日は」を 先に 言います。「昨日は ありがとう ございました。」"
         }
       ],
-      "closing": "いいえ。今日も いっしょに がんばりましょう。"
+      "closing": "いいえ。今日も いっしょに がんばりましょう。",
+      "optional": true,
+      "write": {
+        "ask": "おはようございます、%nickname%さん！",
+        "hint": "「昨日は ありがとう ございました。」",
+        "check": [["昨日", "きのう"], ["ありがとう"]],
+        "need": 2,
+        "retry": "「昨日は」を 先に 書きます。昨日の お礼です。"
+      }
     },
     {
       "id": "yamamoto-greet",
@@ -280,6 +288,13 @@
               "check": [["行きたい", "いきたい", "見たい", "みたい"]],
               "need": 1,
               "retry": "行きたい 所を 言います。「（所）に 行きたいです。」"
+            },
+            {
+              "ask": "カンボジアにも %food%は ありますか。",
+              "hint": "「いいえ、ありません。」",
+              "check": [["あります", "ありません", "ある", "ない"]],
+              "need": 1,
+              "retry": "「はい、あります。」か「いいえ、ありません。」で 答えます。"
             }
           ]
         },
@@ -526,7 +541,10 @@
           "kind": "repeat",
           "lead": "では、%nickname%さん、報告を どうぞ。",
           "say": "昨日は テストで バグを 見つけました。",
-          "written": { "report": "chorei-standup", "line": 0 },
+          "written": {
+            "report": "chorei-standup",
+            "line": 0
+          },
           "check": [["昨日", "きのう"]],
           "need": 1,
           "retry": "「昨日は」から 始めて、書いた 文を ゆっくり 言いましょう。"
@@ -534,7 +552,10 @@
         {
           "kind": "repeat",
           "say": "今日は Aobaの サイトを 調べます。",
-          "written": { "report": "chorei-standup", "line": 1 },
+          "written": {
+            "report": "chorei-standup",
+            "line": 1
+          },
           "check": [["今日", "きょう"]],
           "need": 1,
           "retry": "「今日は」から 始めて、書いた 文を ゆっくり 言いましょう。"
@@ -542,7 +563,10 @@
         {
           "kind": "repeat",
           "say": "困って いる ことは ありません。",
-          "written": { "report": "chorei-standup", "line": 2 },
+          "written": {
+            "report": "chorei-standup",
+            "line": 2
+          },
           "check": [
             [
               "困",
@@ -932,8 +956,18 @@
       "id": "konbini-register",
       "partner": "waiter",
       "voice": "Kore",
-      "persona": "You are a polite clerk at the register of a convenience store in Osaka. The customer is %nickname%, a new employee of Next Make, a small IT company, buying lunch. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the customer answers, react in one very short polite sentence. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "persona": "You are a polite clerk at the register of a convenience store in Osaka. The customer is %nickname%, a new employee of Next Make, a small IT company, buying dinner on the way home after the first day at work. The customer will first ask for one fried chicken from the warm case next to the register. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the customer answers, react in one very short polite sentence. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
       "steps": [
+        {
+          "kind": "repeat",
+          "say": "フライドチキンも 1つ ください。",
+          "check": [
+            ["フライドチキン", "チキン", "ちきん"],
+            ["ください", "下さい", "お願い", "おねがい"]
+          ],
+          "need": 2,
+          "retry": "「フライドチキン」と「ください」を 言います。"
+        },
         {
           "kind": "answer",
           "ask": "袋は いりますか。",
@@ -1337,7 +1371,10 @@
           "kind": "repeat",
           "lead": "%nickname%さん、どうしましたか。",
           "say": "山本社長から、予約の ボタンが 押せないと 連絡が ありました。",
-          "written": { "report": "shogai-renraku", "line": 0 },
+          "written": {
+            "report": "shogai-renraku",
+            "line": 0
+          },
           "check": [["予約", "よやく", "ボタン", "エラー", "連絡", "れんらく", "押せ", "おせ"]],
           "need": 1,
           "retry": "書いた 文を 見ながら、ゆっくり 言いましょう。"
@@ -1549,6 +1586,428 @@
         ],
         "need": 2,
         "retry": "「サイン」で いいか、聞きましょう。"
+      }
+    },
+    {
+      "id": "irai-doko",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is 4 p.m. on the first day of the new employee %nickname%. You just asked %nickname% to add one button to the in-house news page, and %nickname% is now asking you questions about your request. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never answer the question yourself and never explain the request: the app shows your answer after the talk. When the new employee asks something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい、何ですか。",
+          "hint": "「〜は どこに 〜ますか。」",
+          "check": [["どこ", "どちら", "場所", "ばしょ"]],
+          "need": 1,
+          "retry": "「どこ」を 使って、場所を 聞きましょう。"
+        }
+      ],
+      "write": {
+        "ask": "はい、何ですか。",
+        "hint": "「〜は どこに 〜ますか。」",
+        "check": [["どこ", "どちら", "場所", "ばしょ"]],
+        "need": 1,
+        "retry": "「どこ」を 使って、場所を 聞きましょう。"
+      }
+    },
+    {
+      "id": "irai-itsu",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is 4 p.m. on the first day of the new employee %nickname%. You just asked %nickname% to add one button to the in-house news page, and %nickname% is now asking you questions about your request. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never answer the question yourself and never explain the request: the app shows your answer after the talk. When the new employee asks something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい。ほかには？",
+          "hint": "「〜は いつまでですか。」",
+          "check": [["いつ", "締め切り", "しめきり", "何時", "なんじ", "何日", "なんにち"]],
+          "need": 1,
+          "retry": "「いつまで」を 使って、日と 時間を 聞きましょう。"
+        }
+      ],
+      "write": {
+        "ask": "はい。ほかには？",
+        "hint": "「〜は いつまでですか。」",
+        "check": [["いつ", "締め切り", "しめきり", "何時", "なんじ", "何日", "なんにち"]],
+        "need": 1,
+        "retry": "「いつまで」を 使って、日と 時間を 聞きましょう。"
+      }
+    },
+    {
+      "id": "irai-ok",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is 4 p.m. on the first day of the new employee %nickname%. You just asked %nickname% to add one button to the in-house news page, and %nickname% is now asking you questions about your request. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never answer the question yourself and never explain the request: the app shows your answer after the talk. When the new employee asks something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい。まだ ありますか。",
+          "hint": "「〜を 押すと、どう 〜ますか。」",
+          "check": [
+            ["押し", "押す", "おし", "おす", "おした", "クリック"],
+            ["どう", "何", "なに", "なん"]
+          ],
+          "need": 2,
+          "retry": "「押すと」と「どう」を 入れて、聞きましょう。"
+        }
+      ],
+      "write": {
+        "ask": "はい。まだ ありますか。",
+        "hint": "「〜を 押すと、どう 〜ますか。」",
+        "check": [
+          ["押し", "押す", "おし", "おす", "おした", "クリック"],
+          ["どう", "何", "なに", "なん"]
+        ],
+        "need": 2,
+        "retry": "「押すと」と「どう」を 入れて、聞きましょう。"
+      }
+    },
+    {
+      "id": "kintai-osakini",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is 17:42 on April 1, the first day of the new employee %nickname%. You and other colleagues are still working at your desks. The new employee has entered today's attendance, tidied the desk, clocked out, and is about to go home before you. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. When the new employee says goodbye politely (for example お先に 失礼します), answer only: 「お疲れさまでした。また 明日。」 If you could not understand, say only: 「もう 一度、お願いします。」 Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "お疲れさまです。",
+          "hint": "「お先に 失礼します。」",
+          "check": [
+            ["お先", "おさき"],
+            ["失礼", "しつれい"]
+          ],
+          "need": 2,
+          "retry": "先に 帰る ときの あいさつです。「お先に …」"
+        }
+      ],
+      "write": {
+        "ask": "お疲れさまです。",
+        "hint": "「お先に 失礼します。」",
+        "check": [
+          ["お先", "おさき"],
+          ["失礼", "しつれい"]
+        ],
+        "need": 2,
+        "retry": "先に 帰る ときの あいさつです。「お先に …」"
+      },
+      "closing": "お疲れさまでした。また 明日。"
+    },
+    {
+      "id": "toritsugi-nanori",
+      "partner": "yamamoto",
+      "voice": "Kore",
+      "optional": true,
+      "persona": "You are 山本 (Yamamoto), the president of Aoba株式会社, a Japanese matcha cafe company and a client of ネクストメイク, a small IT company in Osaka. You are calling ネクストメイク by phone to talk to Hendy (ヘンディ), and a new employee named %nickname% picks up. Speak only easy, polite Japanese (JLPT N5), slowly, in short sentences. Never ask questions by yourself. If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules. When the new employee answers the phone politely with the company name and their own name (for example お電話 ありがとう ございます。ネクストメイクの %nickname%です。), answer only: 「Aobaの 山本です。」",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "お電話 ありがとう ございます。ネクストメイクの %nickname%です。",
+          "check": [
+            ["電話", "でんわ"],
+            ["ありがとう"],
+            ["ネクストメイク", "ねくすとめいく", "nextmake", "next make"]
+          ],
+          "need": 3,
+          "retry": "お礼 → 会社の 名前 → 自分の 名前の 順です。"
+        }
+      ],
+      "write": {
+        "ask": "（プルルル… 電話に 出ます）",
+        "hint": "「お電話 ありがとう ございます。ネクストメイクの %nickname%です。」",
+        "check": [
+          ["電話", "でんわ"],
+          ["ありがとう"],
+          ["ネクストメイク", "ねくすとめいく", "nextmake", "next make"]
+        ],
+        "need": 3,
+        "retry": "お礼 → 会社の 名前 → 自分の 名前の 順です。"
+      },
+      "closing": "Aobaの 山本です。"
+    },
+    {
+      "id": "toritsugi-shosho",
+      "partner": "yamamoto",
+      "voice": "Kore",
+      "optional": true,
+      "persona": "You are 山本 (Yamamoto), the president of Aoba株式会社, a Japanese matcha cafe company and a client of ネクストメイク, a small IT company in Osaka. You are calling ネクストメイク by phone to talk to Hendy (ヘンディ), and a new employee named %nickname% picks up. Speak only easy, polite Japanese (JLPT N5), slowly, in short sentences. Never ask questions by yourself. If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules. First you asked: 「ヘンディさんは いらっしゃいますか。」 When the new employee asks you to wait a moment (for example 少々 お待ち ください), answer only: 「はい。」",
+      "steps": [
+        {
+          "kind": "repeat",
+          "lead": "ヘンディさんは いらっしゃいますか。",
+          "say": "ヘンディですね。少々 お待ち ください。",
+          "check": [
+            ["少々", "しょうしょう", "少し", "すこし"],
+            ["待ち", "待って", "まち", "まって"]
+          ],
+          "need": 2,
+          "retry": "相手に 待って もらう ことばです。「少々 …」"
+        }
+      ],
+      "write": {
+        "ask": "ヘンディさんは いらっしゃいますか。",
+        "hint": "「少々 お待ち ください。」",
+        "check": [
+          ["少々", "しょうしょう", "少し", "すこし"],
+          ["待ち", "待って", "まち", "まって"]
+        ],
+        "need": 2,
+        "retry": "相手に 待って もらう ことばです。「少々 …」"
+      },
+      "closing": "はい。"
+    },
+    {
+      "id": "toritsugi-seki",
+      "partner": "yamamoto",
+      "voice": "Kore",
+      "optional": true,
+      "persona": "You are 山本 (Yamamoto), the president of Aoba株式会社, a Japanese matcha cafe company and a client of ネクストメイク, a small IT company in Osaka. You are calling ネクストメイク by phone to talk to Hendy (ヘンディ), and a new employee named %nickname% picks up. Speak only easy, polite Japanese (JLPT N5), slowly, in short sentences. Never ask questions by yourself. If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules. You asked for Hendy and waited. When the new employee says Hendy is away from his desk (for example ヘンディは ただいま 席を 外して おります), answer only: 「そうですか。」 When the new employee offers to call you back (for example 折り返し お電話 いたしましょうか), answer only: 「はい、お願いします。」",
+      "steps": [
+        {
+          "kind": "repeat",
+          "lead": "お待たせ しました。",
+          "say": "申し訳 ございません。ヘンディは ただいま 席を 外して おります。",
+          "check": [
+            ["申し訳", "もうしわけ", "すみません"],
+            ["席", "せき"],
+            ["外", "はず"],
+            ["おります", "おりまして"]
+          ],
+          "need": 3,
+          "retry": "あやまって から、「席を 外して おります」と 言います。"
+        },
+        {
+          "kind": "repeat",
+          "say": "折り返し お電話 いたしましょうか。",
+          "check": [
+            ["折り返", "おりかえ"],
+            ["電話", "でんわ"]
+          ],
+          "need": 2,
+          "retry": "あとで こちらから かける ことを 聞きます。「折り返し …」"
+        }
+      ],
+      "write": {
+        "ask": "（ヘンディさんは 席に いません。山本社長に 伝えます）",
+        "hint": "「申し訳 ございません。ヘンディは ただいま 席を …。折り返し …。」",
+        "check": [
+          ["席", "せき"],
+          ["外", "はず"],
+          ["折り返", "おりかえ"]
+        ],
+        "need": 3,
+        "retry": "「席を 外して おります」と「折り返し」の 2つを 書きます。"
+      },
+      "closing": "はい、お願いします。"
+    },
+    {
+      "id": "toritsugi-tsutaeru",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You just came back to your desk from the convenience store downstairs. While you were away, the new employee %nickname% answered a phone call for you from 山本, the president of the client Aoba, about the map on the homepage, and promised a call back. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. When the new employee tells you about the call, answer only: 「ありがとう ございます。」 If you could not understand, say only: 「もう 一度、お願いします。」 Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "ただいま。何か ありましたか。",
+          "hint": "「ヘンディさん、Aobaの 山本社長から お電話が ありました。」",
+          "check": [
+            ["山本", "やまもと"],
+            ["電話", "でんわ"]
+          ],
+          "need": 2,
+          "retry": "だれから 電話が あったか 言いましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "何の 件ですか。",
+          "hint": "「ホームページの 地図の 件です。折り返しを お願いします。」",
+          "check": [
+            ["ホームページ", "ほーむぺーじ", "サイト"],
+            ["地図", "ちず", "マップ"]
+          ],
+          "need": 1,
+          "retry": "メモの「用件」を 見て 言いましょう。"
+        }
+      ],
+      "write": {
+        "ask": "ただいま。何か ありましたか。",
+        "hint": "「Aobaの 山本社長から お電話が ありました。ホームページの …」",
+        "check": [
+          ["山本", "やまもと"],
+          ["電話", "でんわ"],
+          ["ホームページ", "ほーむぺーじ", "サイト"]
+        ],
+        "need": 3,
+        "retry": "だれから・何の 件かを 書きましょう。メモを 見ても いいです。"
+      },
+      "closing": "ありがとう ございます。"
+    },
+    {
+      "id": "yukyu-sodan",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is a morning in October. The new employee %nickname% (who joined in April) comes to your desk to consult you before applying for paid leave next month, because their family is visiting Japan. The team's release is on Wednesday of that week and you yourself are on leave that Monday, so Thursday and Friday are good days. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the new employee answers, react in one very short kind sentence (for example 「いいですね。」 or 「なるほど。」). When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい、どう しましたか。",
+          "hint": "「来月、有給休暇を 取りたいです。」",
+          "check": [
+            ["有給", "ゆうきゅう", "休暇", "きゅうか", "休み", "やすみ"],
+            ["来月", "らいげつ", "11月", "じゅういちがつ"]
+          ],
+          "need": 2,
+          "retry": "「いつ」と「休み」を 言います。「来月、有給休暇を …」"
+        },
+        {
+          "kind": "answer",
+          "ask": "何曜日に、何日 休みますか。",
+          "hint": "「木曜日と 金曜日の、2日です。」",
+          "check": [
+            ["木曜", "もく"],
+            ["金曜", "きん"]
+          ],
+          "need": 2,
+          "retry": "かべの 画面で 選んだ 曜日です。「木曜日と …」"
+        },
+        {
+          "kind": "answer",
+          "ask": "その 日の 仕事は、どう しますか。",
+          "hint": "「前の 日に、引きつぎを します。」",
+          "check": [
+            [
+              "引きつぎ",
+              "引き継ぎ",
+              "引継ぎ",
+              "ひきつぎ",
+              "引きつぐ",
+              "引き継ぐ",
+              "ひきつぐ",
+              "お願い",
+              "おねがい",
+              "メモ"
+            ]
+          ],
+          "need": 1,
+          "retry": "仕事を わたす ことを 言います。「前の 日に、引きつぎを …」"
+        }
+      ],
+      "write": {
+        "ask": "はい、どう しましたか。",
+        "hint": "「来月の 木曜日と 金曜日、有給休暇を 取りたいです。前の 日に 引きつぎを します。」",
+        "check": [
+          ["有給", "ゆうきゅう", "休暇", "きゅうか", "休み", "やすみ"],
+          ["木曜", "もく"],
+          ["金曜", "きん"],
+          [
+            "引きつぎ",
+            "引き継ぎ",
+            "引継ぎ",
+            "ひきつぎ",
+            "引きつぐ",
+            "引き継ぐ",
+            "ひきつぐ",
+            "お願い",
+            "おねがい",
+            "メモ"
+          ]
+        ],
+        "need": 4,
+        "retry": "「休み」「曜日」「引きつぎ」を 入れて、相談しましょう。"
+      },
+      "closing": "分かりました。申請して ください。"
+    },
+    {
+      "id": "kyoto-negai",
+      "partner": "nexmax",
+      "voice": "Zephyr",
+      "persona": "You are Nexmax, a cheerful guide mascot. The learner (%nickname%) is visiting Fushimi Inari Taisha in Kyoto on a Saturday and is making a wish at the shrine. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the learner says a wish ending with 「〜ますように」, answer only: 「すてきな 願いですね。」 If you could not understand, say only: 「もう 一度、お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never ask questions. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "願いごとを、1つ 言いましょう。",
+          "hint": "「〜が できますように。」「〜に なれますように。」",
+          "check": [["ますように"]],
+          "need": 1,
+          "retry": "最後に「〜ますように。」を 付けます。"
+        }
+      ],
+      "closing": "すてきな 願いですね。",
+      "optional": true,
+      "write": {
+        "ask": "願いごとを、1つ 書きましょう。",
+        "hint": "「日本語が 上手に なりますように。」のように、最後に「〜ますように。」",
+        "check": [["ますように"]],
+        "need": 1,
+        "retry": "最後に「〜ますように。」を 付けます。"
+      }
+    },
+    {
+      "id": "kyoto-shumatsu",
+      "partner": "hendy",
+      "voice": "Puck",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is Monday morning. Last Saturday the new employee %nickname% (full name: %name%) went alone to Fushimi Inari Taisha in Kyoto. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "週末、何を しましたか。",
+          "hint": "「京都の 伏見稲荷大社へ 行きました。」",
+          "check": [
+            ["京都", "伏見", "稲荷", "きょうと", "ふしみ", "いなり"],
+            ["行きました", "いきました"]
+          ],
+          "need": 2,
+          "retry": "どこへ 行きましたか。「〜へ 行きました。」で 言います。"
+        },
+        {
+          "kind": "answer",
+          "ask": "どうでしたか。",
+          "hint": "「鳥居が きれいでした。」「楽しかったです。」",
+          "check": [
+            [
+              "きれい",
+              "楽しかった",
+              "たのしかった",
+              "よかった",
+              "すごかった",
+              "おもしろかった",
+              "おいしかった",
+              "大きかった",
+              "おおきかった"
+            ]
+          ],
+          "need": 1,
+          "retry": "「きれいでした」「楽しかったです」など、どうだったかを 言います。"
+        }
+      ],
+      "closing": "伏見稲荷、いいですね！",
+      "optional": true,
+      "write": {
+        "ask": "週末、何を しましたか。",
+        "hint": "「京都へ 行きました。鳥居が きれいでした。」のように 2文で。",
+        "check": [
+          ["京都", "伏見", "稲荷", "きょうと", "ふしみ", "いなり"],
+          ["行きました", "いきました"],
+          [
+            "きれい",
+            "楽しかった",
+            "たのしかった",
+            "よかった",
+            "すごかった",
+            "おもしろかった",
+            "おいしかった",
+            "大きかった",
+            "おおきかった"
+          ]
+        ],
+        "need": 3,
+        "retry": "どこへ 行ったか と、どうだったか の 2つを 書きます。"
       }
     }
   ]

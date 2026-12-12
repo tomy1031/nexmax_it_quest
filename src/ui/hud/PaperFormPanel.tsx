@@ -84,7 +84,7 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
                   <RubyText text={t(a.key)} />
                 </dt>
                 <dd>
-                  <RubyText text={t(a.value)} />
+                  <RubyText text={typeof a.value === "function" ? a.value() : t(a.value)} />
                 </dd>
               </div>
             ))}

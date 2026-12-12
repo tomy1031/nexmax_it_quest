@@ -1,0 +1,86 @@
+{
+  "$comment": "服装の きまりの 謎解き（ステージ1の 入社式の あと）と、入社式の 授業の 受け方の 💡の 練習。docs/design/12_1日目の流れ.md §1-2・§1-3。ネクストメイクの ふだんの 服は オフィスカジュアル（ジャケットは いらない・パーカーの 人も いる）。お客さまに 会う 日は スーツか、お客さまが 来る ときは オフィスカジュアル＋ジャケット（tomy さん 2026-12-11）。",
+  "rules": [
+    {
+      "id": "rule-normal",
+      "icon": "🙂",
+      "when": "ふだん",
+      "wear": "オフィスカジュアル（パーカーも OK）"
+    },
+    {
+      "id": "rule-come",
+      "icon": "🏢",
+      "when": "お客さまが 会社に 来る 日",
+      "wear": "ジャケットを 着る"
+    },
+    { "id": "rule-visit", "icon": "🚃", "when": "お客さまの 会社へ 行く 日", "wear": "スーツ" },
+    {
+      "id": "rule-ng",
+      "icon": "🚫",
+      "when": "いつでも",
+      "wear": "短パンと サンダルは 着ない",
+      "ng": true
+    }
+  ],
+  "cards": [
+    { "id": "suit", "icon": "🤵", "label": "スーツ" },
+    { "id": "jacket", "icon": "🧥", "label": "ジャケット" },
+    { "id": "oc", "icon": "👔", "label": "シャツ" },
+    { "id": "hoodie", "icon": "👕", "label": "パーカー" },
+    { "id": "tanpan", "icon": "🩳", "label": "短パンと サンダル" }
+  ],
+  "days": [
+    {
+      "id": "day-normal",
+      "date": "4月3日",
+      "icon": "🍻",
+      "what": "ふつうの 日。夜は 歓迎会",
+      "ok": ["oc", "hoodie", "jacket", "suit"],
+      "why": "短パンと サンダルは、会社では 着ません。"
+    },
+    {
+      "id": "day-come",
+      "date": "4月8日",
+      "icon": "🏢",
+      "what": "お客さまが 会社に 来る",
+      "ok": ["jacket", "suit"],
+      "why": "お客さまに 会う 日は、ジャケットを 着ます。"
+    },
+    {
+      "id": "day-visit",
+      "date": "4月10日",
+      "icon": "🚃",
+      "what": "お客さまの 会社へ 行く",
+      "ok": ["suit"],
+      "why": "お客さまの 会社へ 行く 日は、スーツです。"
+    }
+  ],
+  "ladder": {
+    "words": ["fukuso", "okyakusama", "jacket"],
+    "look": { "target": "rule-visit", "text": "きまりの 表の 3行目を 見ましょう。" },
+    "near": "お客さまの 会社へ 行く 日が、いちばん きちんと した 服です。"
+  },
+  "write": {
+    "day": "day-visit",
+    "prompt": "なぜ 4月10日は スーツですか？",
+    "keys": ["お客", "おきゃく", "客", "customer", "client"],
+    "pattern": "〜から、スーツです。",
+    "ng": "「お客さま」の 言葉を 使って、もう一度 書きましょう。",
+    "ok": "正解です。自分の 言葉で 書けました！"
+  },
+  "hintQuiz": {
+    "question": "入社式は 何時から でしたか？",
+    "card": [
+      { "id": "q-date", "text": "■ 日時： 4月1日 10:00から" },
+      { "id": "q-place", "text": "■ 場所： ネクストメイク 7F" },
+      { "id": "q-wear", "text": "■ 服： スーツで 来て ください。" }
+    ],
+    "options": ["9:00", "10:00", "11:00"],
+    "answer": 1,
+    "ladder": {
+      "words": ["nyushashiki"],
+      "look": { "target": "q-date", "text": "お知らせの 1行目を 見ましょう。" },
+      "near": "「日時」の ところに、時間が 書いて あります。"
+    }
+  }
+}

@@ -291,7 +291,7 @@ test("電話の 上級（キーなし・ブラウザの 声）を 最初から �
   await run(page, "denwa-adv", false);
   // ステージを 選ぶ 画面の「上級に 挑戦する」に ✓
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-work").click();
+  await page.getByTestId("area-tab-week2").click();
   await page.getByTestId("stage-tab-denwa").click();
   await expect(page.getByTestId("denwa-adv-start")).toBeEnabled();
   await expect(page.getByTestId("denwa-adv-start")).toContainText("✓");

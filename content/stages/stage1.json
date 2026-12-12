@@ -11,6 +11,10 @@
     {
       "no": 2,
       "title": "会社に 着いてから（入社式）"
+    },
+    {
+      "no": 3,
+      "title": "授業の 受け方と 服の きまり"
     }
   ],
   "words": [
@@ -79,7 +83,15 @@
           "hints": [
             "光って いる 時計を クリックしましょう。",
             "時計の 上の 光る ところを クリックしても 止まります。"
-          ]
+          ],
+          "ladder": {
+            "words": ["tomeru"],
+            "look": {
+              "target": "alarm",
+              "text": "ベッドの 近くを 見ましょう。"
+            },
+            "near": "鳴って いる 時計を クリックすると、止まります。"
+          }
         },
         {
           "t": "wait",
@@ -137,7 +149,15 @@
           "hints": [
             "床を クリックすると、そこへ 歩きます。",
             "光って いる パソコンを クリックしましょう。"
-          ]
+          ],
+          "ladder": {
+            "words": ["oshirase"],
+            "look": {
+              "target": "pc",
+              "text": "つくえの 上を 見ましょう。"
+            },
+            "near": "会社の お知らせは、パソコンで 見ます。"
+          }
         },
         {
           "t": "wait",
@@ -193,12 +213,12 @@
         {
           "t": "say",
           "who": "me",
-          "text": "スーツを 着て 行こう。"
+          "text": "「スーツで 来て ください」か。"
         },
         {
           "t": "todo-add",
           "id": "suit",
-          "text": "スーツを 着る"
+          "text": "服を 着がえる"
         },
         {
           "t": "say",
@@ -219,7 +239,7 @@
           "t": "memo-add",
           "id": "ceremony",
           "title": "入社式",
-          "text": "4月1日 10:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツで 行く。"
+          "text": "4月1日 10:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツで 来て ください。"
         },
         {
           "t": "say",
@@ -239,13 +259,21 @@
         {
           "t": "say",
           "who": "me",
-          "text": "スーツに 着がえよう。"
+          "text": "服を 着がえよう。"
         },
         {
           "t": "objective",
           "text": "クローゼットを クリックしよう",
           "target": "closet",
-          "hints": ["部屋の 右に クローゼットが あります。"]
+          "hints": ["部屋の 右に クローゼットが あります。"],
+          "ladder": {
+            "words": ["fukuso"],
+            "look": {
+              "target": "closet",
+              "text": "服を しまう 大きな 戸を 見ましょう。"
+            },
+            "near": "服は、クローゼットの 中に あります。"
+          }
         },
         {
           "t": "wait",
@@ -261,7 +289,7 @@
         {
           "t": "panel",
           "id": "avatar",
-          "mode": "suit"
+          "mode": "today"
         },
         {
           "t": "todo-done",
@@ -271,14 +299,33 @@
           "t": "unfocus"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "スーツ、よく にあって いますね！"
-        },
-        {
-          "t": "tip",
-          "id": "suit"
+          "t": "by-outfit",
+          "suit": [
+            {
+              "t": "say",
+              "who": "nexmax",
+              "pose": "cheer",
+              "text": "スーツ、よく にあって いますね！"
+            },
+            {
+              "t": "tip",
+              "id": "suit"
+            }
+          ],
+          "other": [
+            {
+              "t": "say",
+              "who": "nexmax",
+              "pose": "cheer",
+              "text": "その 服で 行くんですね！ いいですね。"
+            },
+            {
+              "t": "say",
+              "who": "nexmax",
+              "pose": "guide",
+              "text": "会場で、みんなの 服も 見て みましょう。"
+            }
+          ]
         },
         {
           "t": "say",
@@ -290,7 +337,15 @@
           "t": "objective",
           "text": "ドアから 外に 出よう",
           "target": "door",
-          "hints": ["部屋の 入口に ドアが あります。"]
+          "hints": ["部屋の 入口に ドアが あります。"],
+          "ladder": {
+            "words": ["junbi"],
+            "look": {
+              "target": "door",
+              "text": "部屋の 入口を 見ましょう。"
+            },
+            "near": "くつが ある 所の ドアです。"
+          }
         },
         {
           "t": "wait",
@@ -325,7 +380,15 @@
           "t": "objective",
           "text": "左へ まっすぐ 歩こう",
           "target": "crosswalk-stop",
-          "hints": ["道の 先に 信号が あります。", "光って いる 輪を クリックしましょう。"]
+          "hints": ["道の 先に 信号が あります。", "光って いる 輪を クリックしましょう。"],
+          "ladder": {
+            "words": ["shingo", "hoko"],
+            "look": {
+              "target": "crosswalk-stop",
+              "text": "道の 先の 信号を 見ましょう。"
+            },
+            "near": "信号の 前の 光る 輪まで 歩きます。"
+          }
         },
         {
           "t": "wait",
@@ -398,7 +461,15 @@
           "t": "objective",
           "text": "ボタンを 押そう",
           "target": "push-button",
-          "hints": ["黄色い 箱の 赤い ボタンを クリックしましょう。"]
+          "hints": ["黄色い 箱の 赤い ボタンを クリックしましょう。"],
+          "ladder": {
+            "words": ["oshibotan"],
+            "look": {
+              "target": "push-button",
+              "text": "信号の 柱の 黄色い 箱を 見ましょう。"
+            },
+            "near": "箱の「おしてください」の 所を クリックします。"
+          }
         },
         {
           "t": "wait",
@@ -485,7 +556,15 @@
           "t": "objective",
           "text": "横断歩道を わたろう",
           "target": "across",
-          "hints": ["わたると、まっすぐ 前に 地下鉄の 入口が あります。"]
+          "hints": ["わたると、まっすぐ 前に 地下鉄の 入口が あります。"],
+          "ladder": {
+            "words": ["odanhodo", "aoshingo"],
+            "look": {
+              "target": "across",
+              "text": "白い 線の 先を 見ましょう。"
+            },
+            "near": "青の 間に、まっすぐ わたります。"
+          }
         },
         {
           "t": "wait",
@@ -507,7 +586,15 @@
           "t": "objective",
           "text": "階段を 下りよう",
           "target": "metro-entrance",
-          "hints": ["入口の 階段を クリックしましょう。"]
+          "hints": ["入口の 階段を クリックしましょう。"],
+          "ladder": {
+            "words": ["chikatetsu"],
+            "look": {
+              "target": "metro-entrance",
+              "text": "前の 階段の 入口を 見ましょう。"
+            },
+            "near": "地下鉄の 駅は、下に あります。"
+          }
         },
         {
           "t": "wait",
@@ -541,7 +628,15 @@
           "t": "objective",
           "text": "路線図を クリックしよう",
           "target": "route-map",
-          "hints": ["券売機の 上に 大きな 路線図が あります。"]
+          "hints": ["券売機の 上に 大きな 路線図が あります。"],
+          "ladder": {
+            "words": ["rosenzu"],
+            "look": {
+              "target": "route-map",
+              "text": "券売機の 上の かべを 見ましょう。"
+            },
+            "near": "色の 線が たくさん ある、大きな 地図です。"
+          }
         },
         {
           "t": "wait",
@@ -619,7 +714,15 @@
             "券売機が ならんで います。",
             "ピンクの 券売機を 探しましょう。",
             "いちばん 右の ピンクの 券売機です。"
-          ]
+          ],
+          "ladder": {
+            "words": ["teikiken", "kenbaiki"],
+            "look": {
+              "target": "ticket-machine",
+              "text": "ならんで いる 券売機の 色を 見ましょう。"
+            },
+            "near": "ネクマックスは「ピンク」と 言いました。"
+          }
         },
         {
           "t": "wait",
@@ -787,7 +890,15 @@
             "路線図で 御堂筋線の 色と マークを 思い出しましょう。",
             "御堂筋線は 赤い「M」の マークです。"
           ],
-          "lines": ["M"]
+          "lines": ["M"],
+          "ladder": {
+            "words": ["kaisatsu", "kanban"],
+            "look": {
+              "target": "route-map",
+              "text": "路線図で、御堂筋線の 色と マークを 見ましょう。"
+            },
+            "near": "看板の マークと、路線図の マークが 同じ 改札です。"
+          }
         },
         {
           "t": "wait",
@@ -871,7 +982,15 @@
           "t": "objective",
           "text": "階段を 下りて、ホームへ 行こう",
           "target": "platform-stairs",
-          "hints": ["改札の 先に 階段が あります。"]
+          "hints": ["改札の 先に 階段が あります。"],
+          "ladder": {
+            "words": ["yajirushi"],
+            "look": {
+              "target": "platform-stairs",
+              "text": "改札の 先の 看板の 矢印を 見ましょう。"
+            },
+            "near": "下の 矢印の 方へ 行きます。"
+          }
         },
         {
           "t": "wait",
@@ -926,7 +1045,15 @@
             "路線図で、本町は 天王寺の 北でした。",
             "看板の「なんば・梅田 方面」を 探しましょう。",
             "2番線の 電車です。"
-          ]
+          ],
+          "ladder": {
+            "words": ["homen", "denkokeijiban", "bansen"],
+            "look": {
+              "target": "led-boards",
+              "text": "電光掲示板と 看板を 見ましょう。"
+            },
+            "near": "本町は 天王寺の 北でした。北へ 行く 方面を 選びます。"
+          }
         },
         {
           "t": "fx",
@@ -1099,7 +1226,15 @@
           "t": "objective",
           "text": "ドアから 降りよう",
           "target": "door",
-          "hints": ["開いて いる ドアを クリックしましょう。"]
+          "hints": ["開いて いる ドアを クリックしましょう。"],
+          "ladder": {
+            "words": ["deguchi"],
+            "look": {
+              "target": "door",
+              "text": "開いて いる ドアを 見ましょう。"
+            },
+            "near": "電車の 横の ドアから、ホームに 出ます。"
+          }
         },
         {
           "t": "wait",
@@ -1139,7 +1274,15 @@
             "中央線は 緑の「C」の マークです。",
             "緑の「C」の 看板の 階段です。"
           ],
-          "lines": ["C"]
+          "lines": ["C"],
+          "ladder": {
+            "words": ["norikae", "kanban"],
+            "look": {
+              "target": "signs",
+              "text": "ホームの 上の 看板を 見ましょう。"
+            },
+            "near": "中央線の 色と マークを、路線図で 思い出しましょう。"
+          }
         },
         {
           "t": "wait",
@@ -1222,7 +1365,15 @@
             "路線図で、阿波座は 本町の 西でした。",
             "看板の「阿波座・コスモスクエア 方面」を 探しましょう。",
             "2番線の 電車です。"
-          ]
+          ],
+          "ladder": {
+            "words": ["homen", "denkokeijiban", "bansen"],
+            "look": {
+              "target": "led-boards",
+              "text": "電光掲示板と 看板を 見ましょう。"
+            },
+            "near": "阿波座は 本町の 西でした。西へ 行く 方面を 選びます。"
+          }
         },
         {
           "t": "fx",
@@ -1300,7 +1451,15 @@
           "t": "objective",
           "text": "阿波座で 降りよう",
           "target": "door",
-          "hints": ["開いて いる ドアを クリックしましょう。"]
+          "hints": ["開いて いる ドアを クリックしましょう。"],
+          "ladder": {
+            "words": ["deguchi"],
+            "look": {
+              "target": "door",
+              "text": "開いて いる ドアを 見ましょう。"
+            },
+            "near": "阿波座に 着きました。開いて いる ドアから 出ます。"
+          }
         },
         {
           "t": "wait",
@@ -1367,7 +1526,12 @@
           "pose": "cheer",
           "text": "連絡 できましたね！"
         },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "では、会社へ 行きましょう。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "では、会社へ 行きましょう。"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -1405,7 +1569,15 @@
           "text": "受付へ 行こう",
           "target": "reception",
           "arrow": true,
-          "hints": ["入口の 左に 受付が あります。"]
+          "hints": ["入口の 左に 受付が あります。"],
+          "ladder": {
+            "words": ["uketsuke"],
+            "look": {
+              "target": "reception",
+              "text": "入口の 左を 見ましょう。"
+            },
+            "near": "カウンターに 人が いる 所です。"
+          }
         },
         {
           "t": "wait",
@@ -1443,7 +1615,15 @@
         {
           "t": "objective",
           "text": "おじぎを しよう",
-          "hints": ["下の「おじぎ」の ボタンを 押しましょう。"]
+          "hints": ["下の「おじぎ」の ボタンを 押しましょう。"],
+          "ladder": {
+            "words": ["ojigi"],
+            "look": {
+              "target": "emote-bow",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "あいさつの あとで、頭を 下げます。"
+          }
         },
         {
           "t": "wait",
@@ -1476,7 +1656,15 @@
           "text": "エレベーターで 7階へ 行こう",
           "target": "elevator",
           "arrow": true,
-          "hints": ["右の おくに エレベーターが あります。"]
+          "hints": ["右の おくに エレベーターが あります。"],
+          "ladder": {
+            "words": ["kaijo"],
+            "look": {
+              "target": "elevator",
+              "text": "右の おくを 見ましょう。"
+            },
+            "near": "ボタンを 押すと、ドアが 開きます。"
+          }
         },
         {
           "t": "wait",
@@ -1517,7 +1705,15 @@
         {
           "t": "objective",
           "text": "7階の ボタンを 押そう",
-          "hints": ["会場は 7階でした。「7」の ボタンです。"]
+          "hints": ["会場は 7階でした。「7」の ボタンです。"],
+          "ladder": {
+            "words": ["kaijo", "botan"],
+            "look": {
+              "target": "elevator-panel",
+              "text": "ドアの 横の ボタンの 板を 見ましょう。"
+            },
+            "near": "受付の 人は、会場は 何階と 言いましたか。"
+          }
         },
         {
           "t": "wait",
@@ -1559,7 +1755,12 @@
           "who": "me",
           "text": "7階に 着いた。ここが 入社式の 会場だ。"
         },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "ヘンディさんが います。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんが います。"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -1572,7 +1773,12 @@
           "pose": "hello",
           "text": "ここからは、ヘンディさんと 声で 話します。"
         },
-        { "t": "say", "who": "nexmax", "pose": "hello", "text": "質問に 答えましょう。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "質問に 答えましょう。"
+        },
         {
           "t": "objective",
           "text": "ヘンディさんに 元気に あいさつしよう",
@@ -1581,7 +1787,15 @@
           "hints": [
             "ヘンディさんを クリックしましょう。",
             "マイクで「おはようございます！」と 言いましょう。"
-          ]
+          ],
+          "ladder": {
+            "words": ["aisatsu"],
+            "look": {
+              "target": "hendy",
+              "text": "ドアの 近くの 人を 見ましょう。"
+            },
+            "near": "朝の あいさつを、大きな 声で 言いましょう。"
+          }
         },
         {
           "t": "wait",
@@ -1615,7 +1829,15 @@
         {
           "t": "objective",
           "text": "席に 座ろう",
-          "hints": ["あいて いる 席を クリックしましょう。", "前の 席に 座りましょう。"]
+          "hints": ["あいて いる 席を クリックしましょう。", "前の 席に 座りましょう。"],
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "stage",
+              "text": "前の 台を 見ましょう。"
+            },
+            "near": "話が よく 聞こえる 席は、どちらでしょうか。"
+          }
         },
         {
           "t": "wait",
@@ -1659,6 +1881,11 @@
           "id": "mae-no-seki"
         },
         {
+          "t": "say",
+          "who": "me",
+          "text": "みんなの 服は、いろいろだ。"
+        },
+        {
           "t": "focus",
           "target": "stage"
         },
@@ -1692,7 +1919,12 @@
           "pose": "guide",
           "text": "ヘンディさんの 声を 聞きましょう。"
         },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "聞こえた 言葉を 入れましょう。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "聞こえた 言葉を 入れましょう。"
+        },
         {
           "t": "focus",
           "target": "speech"
@@ -1720,7 +1952,323 @@
           "t": "todo-done",
           "id": "ceremony"
         },
-        { "t": "word-check" },
+        {
+          "t": "word-check"
+        }
+      ]
+    },
+    {
+      "id": "s16-jugyo",
+      "chapter": 3,
+      "title": "授業の 受け方",
+      "scene": "office-hall",
+      "spawn": "door",
+      "words": ["hikaru", "imi", "senpai"],
+      "beats": [
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "seat-front"
+        },
+        {
+          "t": "fx",
+          "id": "hendy-front"
+        },
+        {
+          "t": "focus",
+          "target": "screen"
+        },
+        {
+          "t": "fx",
+          "id": "jugyo-start"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "%teacher%です。授業の 受け方を 話します。"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "1つ 話したら、1回 やって みましょう。"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "水色に 光る 物を 押すと、進みます。"
+        },
+        {
+          "t": "objective",
+          "text": "画面の 水色の 丸を 押そう",
+          "target": "jugyo-light",
+          "hints": ["前の 画面を 見ましょう。", "水色に 光る 丸を クリックしましょう。"],
+          "ladder": {
+            "words": ["hikaru"],
+            "look": {
+              "target": "jugyo-light",
+              "text": "前の 画面の 丸を 見ましょう。"
+            },
+            "near": "いちばん 左の 丸が 光って います。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:jugyo-light"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "jugyo-1"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "そうです！ 1つ目 できました。"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "オレンジの 印は、ことばです。"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "押すと、絵と 意味が 出ます。"
+        },
+        {
+          "t": "objective",
+          "text": "オレンジの 印を 押そう",
+          "hints": [
+            "画面の「入社式」の 字を 見ましょう。",
+            "字の 上の オレンジの 印を クリックしましょう。"
+          ],
+          "ladder": {
+            "words": ["imi"],
+            "look": {
+              "target": "word-nyushashiki",
+              "text": "画面の「入社式」の 字を 見ましょう。"
+            },
+            "near": "字の 上に、オレンジの 印が あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:word-nyushashiki"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "jugyo-2"
+        },
+        {
+          "t": "pause",
+          "ms": 600
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "💡は ヒントです。3つ あります。"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "言葉 → 見る 所 → 答えに 近い こと。"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "ヒントを 見ても、点は 引きません。"
+        },
+        {
+          "t": "panel",
+          "id": "jugyo",
+          "mode": "hint"
+        },
+        {
+          "t": "fx",
+          "id": "jugyo-3"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "場面の おわりで、止まる ことが あります。"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "となりの 人と、日本語で 話します。"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "分かる 人は 先輩役です。"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "先輩役は、答えを 言わないで ください。"
+        },
+        {
+          "t": "panel",
+          "id": "jugyo",
+          "mode": "stop"
+        },
+        {
+          "t": "fx",
+          "id": "jugyo-4"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "むらさきの 印は「日本の なぜ？」です。"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "いつもは、押さなくても 進みます。"
+        },
+        {
+          "t": "objective",
+          "text": "むらさきの 印を 押そう",
+          "hints": ["前の 台の 近くを 見ましょう。", "むらさきの「？」を クリックしましょう。"],
+          "ladder": {
+            "words": ["imi"],
+            "look": {
+              "target": "why-nyushashiki-suit",
+              "text": "前の 台の 右を 見ましょう。"
+            },
+            "near": "台の 右に、むらさきの 印が あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:why-nyushashiki-suit"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "jugyo-5"
+        },
+        {
+          "t": "pause",
+          "ms": 600
+        },
+        {
+          "t": "sfx",
+          "id": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "5つ 全部 できました！"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "今日の 流れです。"
+        },
+        {
+          "t": "day-clock",
+          "mode": "today"
+        },
+        {
+          "t": "say",
+          "who": "teacher",
+          "text": "午後は、仕事を 体験します。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s17-fukuso",
+      "chapter": 3,
+      "title": "服の きまり",
+      "scene": "office-hall",
+      "spawn": "door",
+      "words": ["fukuso", "okyakusama", "jacket"],
+      "beats": [
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "seat-front"
+        },
+        {
+          "t": "fx",
+          "id": "hendy-front"
+        },
+        {
+          "t": "focus",
+          "target": "stage"
+        },
+        {
+          "t": "fx",
+          "id": "jugyo-end"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "最後に、明日からの 服の 話です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ふだんは オフィスカジュアルです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ジャケットは いりません。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "パーカーの 人も いますよ。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "でも、お客さまに 会う 日は ちがいます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "カレンダーに 服を 置いて ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "dress-code"
+        },
+        {
+          "t": "focus",
+          "target": "stage"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さん、ばっちりです！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "明日から、よろしく お願いします。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
         {
           "t": "say",
           "who": "nexmax",

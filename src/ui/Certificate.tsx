@@ -10,9 +10,14 @@ import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
+import kyoto from "@content/stages/kyoto.json";
 import byoin from "@content/stages/byoin.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
+import kyuryo from "@content/stages/kyuryo.json";
+import kintai from "@content/stages/kintai.json";
+import yukyu from "@content/stages/yukyu.json";
+import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -20,7 +25,9 @@ import nippo from "@content/stages/nippo.json";
 import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
+import irai from "@content/stages/irai.json";
 import mail from "@content/stages/mail.json";
+import security from "@content/stages/security.json";
 import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
@@ -48,6 +55,8 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
   denwa: { stage: "denwa.certStage", body: "denwa.certBody", words: denwa.words },
   mail: { stage: "nittei.certStage", body: "nittei.certBody", words: mail.words },
+  security: { stage: "security.certStage", body: "security.certBody", words: security.words },
+  irai: { stage: "irai.certStage", body: "irai.certBody", words: irai.words },
   shitsumon: {
     stage: "shitsumon.certStage",
     body: "shitsumon.certBody",
@@ -76,8 +85,17 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   yakusho: { stage: "yakusho.certStage", body: "yakusho.certBody", words: yakusho.words },
   ginko: { stage: "ginko.certStage", body: "ginko.certBody", words: ginko.words },
   gomi: { stage: "gomi.certStage", body: "gomi.certBody", words: gomi.words },
+  kyoto: { stage: "kyoto.certStage", body: "kyoto.certBody", words: kyoto.words },
   bosai: { stage: "bosai.certStage", body: "bosai.certBody", words: bosai.words },
   yubin: { stage: "yubin.certStage", body: "yubin.certBody", words: yubin.words },
+  kyuryo: { stage: "kyuryo.certStage", body: "kyuryo.certBody", words: kyuryo.words },
+  kintai: { stage: "kintai.certStage", body: "kintai.certBody", words: kintai.words },
+  yukyu: { stage: "yukyu.certStage", body: "yukyu.certBody", words: yukyu.words },
+  toritsugi: {
+    stage: "toritsugi.certStage",
+    body: "toritsugi.certBody",
+    words: toritsugi.words,
+  },
   kaerimichi: {
     stage: "kaerimichi.certStage",
     body: "kaerimichi.certBody",

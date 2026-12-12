@@ -232,7 +232,9 @@ export function Player() {
       : bowing
         ? player.emote?.kind === "raise"
           ? "raise"
-          : "bow"
+          : player.emote?.kind === "clap"
+            ? "clap"
+            : "bow"
         : "idle";
     g.position.copy(player.pos);
     g.rotation.set(0, player.yaw, 0);

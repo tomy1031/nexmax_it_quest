@@ -13,8 +13,10 @@ permissions:
   pages: write
   id-token: write
 
+# 枝ごとに 分ける。前は 1つの 組（pages）だったので、作業用の 枝（claude/**）への push が、
+# ふだんの 枝の 公開の 途中を 止めて しまった（2026-12-11。PR #13 を マージした 直後）。
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

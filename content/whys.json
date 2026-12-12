@@ -452,11 +452,119 @@
       "pose": "guide"
     },
     {
+      "id": "sec-cafe",
+      "title": "なぜ カフェでは 画面に 気を つけますか？",
+      "text": "うしろの 人に、画面を 見られる からです。",
+      "more": "お客さまの 名前や データが 見えて しまいます。かべを 背に して すわり、席を 立つ ときは ロックします。",
+      "en": "In a cafe or on a train, people behind you can read your screen (shoulder surfing). Customer names and data can leak this way. Sit with your back to a wall, keep the screen small or use a privacy filter, and lock it whenever you leave the seat.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "jikantai",
       "title": "なぜ 時間を 細かく えらべますか？",
       "text": "1回で 届けて、再配達を へらす ためです。",
       "more": "国の 調べでは、荷物の 約 8%が 再配達です（2025年）。",
       "en": "Japan has fewer delivery drivers than before, and every redelivery means extra work, fuel and CO2. In a 2025 government survey, about 8% of parcels had to be delivered again. Choosing a time slot when you are surely at home helps the carrier deliver on the first try.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kyuryo-koza",
+      "title": "なぜ 給料は 口座に 入りますか？",
+      "text": "働く 人が いいと 言えば、会社は 口座に 振り込めます。",
+      "more": "給料は、毎月 決まった 日に 払う 決まりです。",
+      "en": "Under Japanese labour law, wages are paid in cash, directly and in full, at least once a month on a fixed day. With the worker's consent, the company may pay into a bank account instead, and that is what most companies do.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "hikareru",
+      "title": "なぜ 税金と 保険が 引かれますか？",
+      "text": "病院で 3割だけ 払うのは、健康保険の おかげです。",
+      "more": "会社が 給料から 引いて、代わりに 払います。",
+      "en": "Because you are in the company's health insurance, you pay only 30% at the clinic (under age 70). The company takes your share of insurance premiums and income tax out of your pay and pays them for you, so you do not have to go and pay them yourself.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "juminzei",
+      "title": "なぜ 住民税が 0円ですか？",
+      "text": "住民税は、去年の 日本での 給料で 決まります。",
+      "more": "だから、来年の 6月ごろから 引かれます。",
+      "en": "Resident tax is based on your income in Japan in the previous year (January to December) and on where you lived on January 1. For people paid by a company, it is usually taken from pay from June to the next May. So in your first year in Japan, it is often 0 yen.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "sec-wifi",
+      "title": "なぜ 外の Wi-Fi に 気を つけますか？",
+      "text": "通信を 見られる ことが ある からです。",
+      "more": "だれでも 使える Wi-Fi は、守りが 弱い ことが あります。会社の 決まりの つなぎ方で、仕事を します。",
+      "en": "Free public Wi-Fi may have weak or no protection, and the Japanese government warns that your communication can be read if you do not take precautions. For work, use only the connection method your company allows.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "irai-mijikai",
+      "title": "なぜ 依頼は 短いですか？",
+      "text": "日本の 会社では、短い 依頼が 多いです。",
+      "more": "「言わなくても 分かる」と 思う 人も います。だから、聞く 人が 大切です。",
+      "en": "Japanese workplaces are often 'high context': people give short requests and expect the listener to fill in details. That is why a newcomer who asks good questions is valued, not seen as slow.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kintai-gate",
+      "title": "なぜ ゲートの 時間を 見ますか？",
+      "text": "会社に 来た 時間が、正しく 分かるからです。",
+      "more": "勤怠の 時間は、記録と 合う ように 書きます。",
+      "en": "Many office buildings record when your ID card passes the gate. When you enter or correct your working time by hand, you write a time that matches such records. Japan's labor guidelines also ask companies to check working time against objective records like entry and exit logs or PC usage logs.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "uku-fork",
+      "title": "なぜ フォークが 浮いて いますか？",
+      "text": "食品サンプルの めんは、かたい プラスチックで 作ります。持ち上げた めんが 柱に なって、フォークを 支えて います。",
+      "more": "料理を 楽しく 見せる 工夫です。日本の 食品サンプルは、外国の 人の おみやげにも 人気です。",
+      "en": "Food samples are made of hard plastic. The lifted noodles work like a pillar and hold the fork up in the air. It is a fun way to show the dish. Japanese food samples are also popular souvenirs with visitors from abroad.",
+      "image": "/img/tips/why-uku-fork.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nyushashiki-suit",
+      "title": "なぜ 入社式は みんな 同じような スーツ？",
+      "text": "入社式は 会社の 大事な 式です。みんな きちんと した 服で 来ます。",
+      "more": "黒・紺・グレーの スーツが 多いです。次の 日から、服は 会社の きまりで 決めます。",
+      "en": "The entrance ceremony is a formal company event, so most new staff wear a dark suit (black, navy or gray). From the next day, people follow the company's own dress code.",
+      "image": "/img/tips/suit.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "toritsugi-horyu",
+      "title": "なぜ 保留ボタンを 押しますか？",
+      "text": "会社の 中の 声を、相手に 聞かせない ためです。",
+      "more": "保留中、相手には 音楽が 聞こえます。長く 待たせない ように します。",
+      "en": "While a call is on hold, the caller cannot hear the office (people talking about the call, other customers' names). They usually hear music instead, so they know the line is still connected. Do not keep them waiting long.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yukyu-riyu",
+      "title": "なぜ 理由は「私用のため」で いいですか？",
+      "text": "有給休暇を どう 使うかは、自分で 決めて いいからです。",
+      "more": "くわしく 言いたい ときは、言っても いいです。",
+      "en": "Japan's Supreme Court has said that how a worker uses paid annual leave is the worker's own free choice, and the employer may not interfere (Shiraishi Eirinsho case, 1973). So many people simply write 「私用のため」 (for personal reasons) on the form. You may tell your team more if you want to, but you do not have to.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yukyu-hikitsugi",
+      "title": "なぜ 休む 前に 引きつぎを しますか？",
+      "text": "休んで いる 間も、チームの 仕事が 止まらない ためです。",
+      "more": "だれが 何を するか、メモに 書いて わたします。",
+      "en": "Before a day off, Japanese teams expect a short handover (hikitsugi): what you are working on, what is not finished yet, and who will take care of it while you are away. A good handover lets you rest without being called, and lets the team keep working.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },

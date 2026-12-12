@@ -16,13 +16,35 @@ export type PlanetPinState = {
   depth: number;
 };
 
-/** 5エリアの 球面座標（lat: 緯度 deg, lon: 経度 deg）。ぐるぐる回すと全周に大阪のエリアが現れる。 */
+/**
+ * 8エリアの 球面座標（lat: 緯度 deg, lon: 経度 deg）。ぐるぐる回すと全周に大阪のエリアが現れる。
+ * エリアの 並び（src/app/stage-order.ts の AREAS。1日目 → 1週目 → … → 5月から）の 順に、
+ * 西へ 45° ずつ 1周 する（星を 同じ 向きに 回すと、次の 日・次の 週が 出て くる）。
+ */
 export const AREA_GLOBE_COORDS: Record<AreaTheme, { lat: number; lon: number; color: string }> = {
-  onboarding: { lat: -10, lon: 28, color: "#ff8fb3" },
-  work: { lat: -12, lon: -30, color: "#38a8e8" },
-  team: { lat: 24, lon: -56, color: "#2ec28b" },
-  life: { lat: 22, lon: 64, color: "#f59d36" },
-  kurashi: { lat: 8, lon: 174, color: "#8c6be0" },
+  day1: { lat: -10, lon: 28, color: "#ff8fb3" },
+  day1pm: { lat: 18, lon: -17, color: "#f5a04a" },
+  week1: { lat: -14, lon: -62, color: "#2ec28b" },
+  week1end: { lat: 24, lon: -100, color: "#f59d36" },
+  week2: { lat: -10, lon: -152, color: "#38a8e8" },
+  weekend2: { lat: 16, lon: 163, color: "#e2543c" },
+  week3: { lat: -8, lon: 110, color: "#8c6be0" },
+  later: { lat: 22, lon: 73, color: "#2a9a8c" },
+};
+
+/** エリアの ミニチュア（絵の 種類は 5つ＋京都。同じ 種類を 2つの エリアで 使う 所が ある）。 */
+const AREA_MINIATURE: Record<
+  AreaTheme,
+  "onboarding" | "work" | "team" | "life" | "kurashi" | "kyoto"
+> = {
+  day1: "onboarding",
+  day1pm: "work",
+  week1: "team",
+  week1end: "life",
+  week2: "kurashi",
+  weekend2: "kyoto",
+  week3: "life",
+  later: "work",
 };
 
 function latLonToVec3(latDeg: number, lonDeg: number, radius: number): THREE.Vector3 {
@@ -47,7 +69,7 @@ function surfaceTransform(latDeg: number, lonDeg: number, radius = PLANET_RADIUS
 /**
  * 地球のようにドラッグで360度ぐるぐる回せる 3D「バーチャル空間 Osaka」惑星マップ。
  * 大きな湖は置かず、大阪をイメージした街・細い川・大阪城・通天閣風タワー・電車・桜並木と
- * 5つのエリアを球面いっぱいに配置。選んだエリアへカメラがズームしてステージ選択へ移る。
+ * 8つのエリアを球面いっぱいに配置。選んだエリアへカメラがズームしてステージ選択へ移る。
  */
 export function OsakaPlanetScene<Id extends string | number>({
   areas,
@@ -282,7 +304,7 @@ function OsakaPlanetRig<Id extends string | number>({
     g.position.y = reduced ? 0.14 : 0.14 + Math.sin(state.clock.elapsedTime * 1.1) * 0.045;
     g.updateMatrixWorld(true);
 
-    // 5つのエリアピンを 3D → 2D 画面座標へ同期（React 再描画ゼロで 60fps）
+    // エリアのピンを 3D → 2D 画面座標へ同期（React 再描画ゼロで 60fps）
     tmpCamDir.copy(camera.position).normalize();
     for (const area of areas) {
       const btn = pinElsRef.current[area.id];
@@ -337,7 +359,7 @@ function OsakaPlanetRig<Id extends string | number>({
           <meshStandardMaterial map={surfaceTex} roughness={0.86} metalness={0.02} />
         </mesh>
 
-        {/* 5つの大阪エリアのミニチュア 3D ランドマーク */}
+        {/* 大阪の各エリアのミニチュア 3D ランドマーク */}
         {areas.map((area) => (
           <AreaDistrict3D
             key={area.id}
@@ -365,7 +387,7 @@ function OsakaPlanetRig<Id extends string | number>({
   );
 }
 
-/** 大きな湖を置かず、明るい芝生・細い大阪の川・環状道路・5エリアの広場を描いたパステル地表テクスチャ。 */
+/** 大きな湖を置かず、明るい芝生・細い大阪の川・環状道路・8エリアの広場を描いたパステル地表テクスチャ。 */
 function createOsakaPlanetTexture(night: boolean, season: Season): THREE.CanvasTexture {
   const w = 1024;
   const h = 512;
@@ -457,13 +479,16 @@ function createOsakaPlanetTexture(night: boolean, season: Season): THREE.CanvasT
   }
   ctx.restore();
 
-  // 4. 5エリアそれぞれのパステル広場パッチ（座標に一致）
+  // 4. エリアそれぞれのパステル広場パッチ（座標に一致）
   const areaTints: Record<AreaTheme, string> = {
-    onboarding: night ? "#664d75" : "#ffe6ef",
-    work: night ? "#44608c" : "#dff3ff",
-    team: night ? "#3c6870" : "#dbf7ea",
-    life: night ? "#6e5c52" : "#fff0d6",
-    kurashi: night ? "#564c80" : "#ece4ff",
+    day1: night ? "#664d75" : "#ffe6ef",
+    day1pm: night ? "#6e5c52" : "#fff1de",
+    week1: night ? "#3c6870" : "#dbf7ea",
+    week1end: night ? "#6e5c52" : "#fff0d6",
+    week2: night ? "#44608c" : "#dff3ff",
+    weekend2: night ? "#704a50" : "#ffe5de",
+    week3: night ? "#564c80" : "#ece4ff",
+    later: night ? "#3c6870" : "#ddf6f2",
   };
   for (const [id, coord] of Object.entries(AREA_GLOBE_COORDS) as [
     AreaTheme,
@@ -515,6 +540,7 @@ function AreaDistrict3D<Id extends string | number>({
   onHover: (on: boolean) => void;
 }) {
   const coord = AREA_GLOBE_COORDS[area.id];
+  const mini = AREA_MINIATURE[area.id];
   const { position, quaternion } = useMemo(
     () => surfaceTransform(coord.lat, coord.lon, PLANET_RADIUS - 0.02),
     [coord.lat, coord.lon],
@@ -584,11 +610,12 @@ function AreaDistrict3D<Id extends string | number>({
         </mesh>
 
         {/* エリアごとの特徴的なミニチュア建物 */}
-        {area.id === "onboarding" && <OnboardingMiniature night={night} treeColor={treeColor} />}
-        {area.id === "work" && <WorkMiniature night={night} treeColor={treeColor} />}
-        {area.id === "team" && <TeamMiniature night={night} treeColor={treeColor} />}
-        {area.id === "life" && <LifeMiniature night={night} treeColor={treeColor} />}
-        {area.id === "kurashi" && <KurashiMiniature night={night} treeColor={treeColor} />}
+        {mini === "onboarding" && <OnboardingMiniature night={night} treeColor={treeColor} />}
+        {mini === "work" && <WorkMiniature night={night} treeColor={treeColor} />}
+        {mini === "team" && <TeamMiniature night={night} treeColor={treeColor} />}
+        {mini === "life" && <LifeMiniature night={night} treeColor={treeColor} />}
+        {mini === "kurashi" && <KurashiMiniature night={night} treeColor={treeColor} />}
+        {mini === "kyoto" && <KyotoMiniature treeColor={treeColor} />}
       </group>
     </group>
   );
@@ -803,6 +830,50 @@ function KurashiMiniature({ night, treeColor }: { night: boolean; treeColor: str
         <meshStandardMaterial color="#e84848" roughness={0.6} />
       </mesh>
       <MiniTree position={[-0.28, 0.04, 0.16]} color={treeColor} scale={0.9} />
+    </group>
+  );
+}
+
+/** 2週目の 週末：京都の 伏見稲荷（赤い 鳥居が 何本も 続く 道と 小さな お社） */
+function KyotoMiniature({ treeColor }: { treeColor: string }) {
+  const red = "#e2543c";
+  return (
+    <group>
+      {/* 千本鳥居（奥へ 少しずつ 小さく） */}
+      {[0, 1, 2, 3].map((i) => {
+        const z = 0.2 - i * 0.12;
+        const k = 1 - i * 0.08;
+        return (
+          <group key={i} position={[-0.08, 0, z]} scale={k}>
+            <mesh position={[-0.09, 0.12, 0]}>
+              <cylinderGeometry args={[0.016, 0.018, 0.24, 6]} />
+              <meshStandardMaterial color={red} roughness={0.7} />
+            </mesh>
+            <mesh position={[0.09, 0.12, 0]}>
+              <cylinderGeometry args={[0.016, 0.018, 0.24, 6]} />
+              <meshStandardMaterial color={red} roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.245, 0]}>
+              <boxGeometry args={[0.28, 0.03, 0.04]} />
+              <meshStandardMaterial color="#3b2a24" roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.2, 0]}>
+              <boxGeometry args={[0.22, 0.02, 0.03]} />
+              <meshStandardMaterial color={red} roughness={0.7} />
+            </mesh>
+          </group>
+        );
+      })}
+      {/* 小さな お社 */}
+      <mesh position={[0.2, 0.1, -0.08]}>
+        <boxGeometry args={[0.16, 0.14, 0.14]} />
+        <meshStandardMaterial color="#fff3e6" roughness={0.85} />
+      </mesh>
+      <mesh position={[0.2, 0.2, -0.08]} rotation={[0, Math.PI / 4, 0]}>
+        <coneGeometry args={[0.14, 0.08, 4]} />
+        <meshStandardMaterial color={red} roughness={0.75} />
+      </mesh>
+      <MiniTree position={[0.24, 0.04, 0.16]} color={treeColor} scale={0.85} />
     </group>
   );
 }

@@ -3,9 +3,10 @@ import { micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
- * 日本の 生活「コンビニで 昼ご飯」（docs/design/08_ランチと飲み会.md §4）を 最初から 最後まで 通す。
- * たなから 1つ 選ぶ → 店員さんの「温めますか」を 聞く → 袋と はらい方を 声で 答える →
- * どこで 食べるかを 選ぶ → 店を 出る → 修了証。選ぶ 問題は、1回目に わざと まちがえる。
+ * 1日目の 最後「帰りに コンビニ」（docs/design/12_1日目の流れ.md §1-9）を 最初から 最後まで 通す。
+ * ケースから 晩ご飯を 1つ 選ぶ → レジの 横の 温かい ケースを 見る → 前の 人への「温めますか」を 聞く →
+ * フライドチキンを 声で たのみ、袋と はらい方を 声で 答える → どこで 食べるかを 選ぶ → 店を 出る → 修了証。
+ * 選ぶ 問題は、1回目に わざと まちがえる。
  */
 
 const SHOTS = "e2e-screens";
@@ -22,6 +23,7 @@ type Play = {
   wordPreview: string[] | null;
   wordCheck: string[] | null;
   vars: Record<string, string>;
+  dayClock: string | null;
 };
 
 const play = (page: Page) =>
@@ -34,10 +36,10 @@ const quest = (page: Page, fn: string, arg?: string) =>
   );
 
 const ANSWERS: Record<string, string[]> = {
-  "konbini-register": ["いいえ、大丈夫です", "現金でお願いします"],
+  "konbini-register": ["フライドチキンも1つください", "いいえ、大丈夫です", "現金でお願いします"],
 };
 
-test("コンビニで 昼ご飯を 最初から 最後まで 通す", async ({ page }) => {
+test("1日目の 帰りの コンビニを 最初から 最後まで 通す", async ({ page }) => {
   test.setTimeout(9 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -54,14 +56,14 @@ test("コンビニで 昼ご飯を 最初から 最後まで 通す", async ({ p
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // ステージ2を クリアする 前は 開かない。開発の ?unlock=1 で 開く
+  // 1日目の 最後の 店。勤怠を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
-  await page.getByTestId("area-tab-life").click();
+  await page.getByTestId("area-tab-day1pm").click();
   await page.getByTestId("stage-tab-konbini").click();
   await expect(page.getByTestId("stage-card-konbini")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("konbini-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-life").click();
+  await page.getByTestId("area-tab-day1pm").click();
   await page.getByTestId("stage-tab-konbini").click();
   await expect(page.getByTestId("konbini-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -101,12 +103,36 @@ test("コンビニで 昼ご飯を 最初から 最後まで 通す", async ({ p
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/konbini-zz-certificate.png` });
+        // 修了証の 上の 1日の 時計: コンビニに スタンプ。ほかは まだなので、次は ステージ1が 光る
+        expect(seen.has("day-clock")).toBe(true);
+        await expect(page.getByTestId("day-clock-cert")).toBeVisible();
+        await expect(page.getByTestId("day-clock-cert-step-konbini")).toHaveAttribute(
+          "data-mark",
+          "done",
+        );
+        await expect(page.getByTestId("day-clock-cert-now")).toHaveAttribute(
+          "data-stage",
+          "stage1",
+        );
         expect(panels).toEqual(["talk:konbini-register", "certificate:"]);
-        expect(tips).toEqual(["konbini", "atatame", "rejibukuro", "arukitabe"]);
+        expect(tips).toEqual([
+          "konbini",
+          "konbini-hot",
+          "atatame",
+          "rejibukuro",
+          "arukitabe",
+          "konbini-ninki",
+        ]);
         expect(choices).toBe(2);
-        // 選んだ 物（お弁当・550円）が セリフに 入った
+        // 選んだ 物（お弁当・550円）と、声で たのんだ フライドチキン（240円）の 合計が セリフに 入った
         expect(p.vars.itemid).toBe("bento");
         expect(p.vars.price).toBe("550");
+        expect(p.vars.total).toBe("790");
+        // 食べ物ずかんに フライドチキンが 入った（お弁当は 入らない）
+        const foods = await page.evaluate(
+          () => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.foods,
+        );
+        expect(foods).toContain("konbini-chicken");
         expect(errors).toEqual([]);
         return;
       }
@@ -161,6 +187,23 @@ test("コンビニで 昼ご飯を 最初から 最後まで 通す", async ({ p
       }
       continue;
     }
+    // 1日目の 最後: 1日の 時計が 全部 そろう（かるい 設定なので 動きは 無く、すぐ そろう。12 §7-2）
+    if (p.dayClock) {
+      expect(p.dayClock).toBe("complete");
+      const big = page.getByTestId("day-clock-big");
+      await expect(big).toHaveAttribute("data-complete", "1");
+      await expect(big).toHaveAttribute("data-day", "day1");
+      await expect(big).toHaveAttribute("data-done", "7");
+      await expect(page.getByTestId("day-clock-big-stamp")).toHaveCount(7);
+      await expect(page.getByTestId("day-clock-big-clear")).toContainText("クリア");
+      await expect(page.getByTestId("day-clock-next")).toBeEnabled();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${SHOTS}/konbini-day-clock.png` });
+      seen.add("day-clock");
+      await page.getByTestId("day-clock-next").click();
+      await page.waitForTimeout(200);
+      continue;
+    }
     if (p.verdict || p.line) {
       const text = p.line?.text ?? "";
       if (text.includes("%")) await expect(page.getByTestId("dialogue")).not.toContainText("%");
@@ -172,8 +215,10 @@ test("コンビニで 昼ご飯を 最初から 最後まで 通す", async ({ p
       // 場面の 見どころ（たな・レンジ・レジの 上の 物・袋）を 写真に 残す
       for (const [mark, name] of [
         ["値段が 書いて", "case"],
+        ["温かい 物が あります", "hotcase"],
         ["お弁当を 温めます", "microwave"],
         ["1点ですね", "counter"],
+        ["はい。お願いします。", "chicken"],
         ["ありがとうございました。", "bag"],
       ] as const)
         if (text.includes(mark) && !seen.has(name)) {

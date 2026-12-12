@@ -15,6 +15,18 @@ const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unkn
 const SHOTS = "e2e-screens";
 mkdirSync(SHOTS, { recursive: true });
 
+/** 3段の ヒントが 出るのを 確かめて 写真を 撮る 目当て（台本の 待つ 合図）。 */
+const LADDER_SHOTS = new Set([
+  "click:alarm",
+  "click:pass-machine",
+  "click:gate-M",
+  "click:stairs-C",
+  "click:train-2",
+  "emote:bow",
+  "floor:7",
+  "click:seat-front",
+]);
+
 type Play = {
   sectionId: string;
   scene: string | null;
@@ -27,6 +39,8 @@ type Play = {
   waitingFor: string | null;
   wordPreview: string[] | null;
   wordCheck: string[] | null;
+  wordCard: string | null;
+  why: string | null;
   chapterBanner: number | null;
   ended: boolean;
 };
@@ -203,7 +217,7 @@ async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
 }
 
 test("ステージ1を最初から修了証まで通す（第2章の 声の 会話は にせの 相手）", async ({ page }) => {
-  test.setTimeout(27 * 60 * 1000);
+  test.setTimeout(34 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -266,7 +280,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
   const wrongDone = new Set<string>();
   let lastSection = "";
   // 遅い 機械（CPU 4つ）でも 最後まで 通るように（2026-11-26 に 7分、2026-12-08 に 13分では 足りなかった。CI の 遅い 機械で 15分）
-  const deadline = Date.now() + 24 * 60 * 1000;
+  // 2026-12-11 に 入社式の あと（授業の 受け方・服の きまり）を 足して、さらに のばした
+  const deadline = Date.now() + 31 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -315,14 +330,38 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.getByTestId("nmchat-close").click();
           break;
         case "avatar":
+          // 服は どれでも 選べる（案内は「スーツで 来て ください。」）。ここでは スーツを 選ぶ
+          await expect(page.getByTestId("avatar-today-note")).toBeVisible();
           await page.getByTestId("avatar-outfit-casual").click();
-          await page.getByTestId("avatar-done").click();
-          await expect(page.getByTestId("avatar-warn")).toBeVisible();
+          await expect(page.getByTestId("avatar-warn")).toHaveCount(0);
           await page.getByTestId("avatar-outfit-suit").click();
           await page.waitForTimeout(1500);
           await page.screenshot({ path: `${SHOTS}/panel-avatar-suit.png` });
           await page.getByTestId("avatar-done").click();
           break;
+        case "jugyo":
+          if (p.panel.mode === "stop") {
+            await page.getByTestId("jugyo-stop-done").click();
+          } else {
+            await page.getByTestId("hint-ladder-btn").click();
+            await page.getByTestId("jugyo-option-1").click();
+            await page.getByTestId("jugyo-next").click();
+          }
+          break;
+        case "dress-code": {
+          const put = async (card: string, day: string) => {
+            await page.getByTestId(`dress-card-${card}`).click();
+            await page.getByTestId(`dress-day-${day}`).click();
+          };
+          await put("oc", "day-normal");
+          await put("jacket", "day-come");
+          await put("suit", "day-visit");
+          await page.getByTestId("dress-check").click();
+          await page.getByTestId("dress-input").fill("お客さまの 会社へ 行くから です。");
+          await page.getByTestId("dress-send").click();
+          await page.getByTestId("dress-done").click();
+          break;
+        }
         case "routemap-quiz":
           await expect(page.getByTestId("quiz-problem")).toBeVisible();
           // ① 今の 駅は？ ② 行きたい 駅は？（路線図の上で さがす）
@@ -512,7 +551,11 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.screenshot({ path: `${SHOTS}/zz-certificate.png` });
           await page.getByTestId("cert-close").click();
           await page.waitForURL("**/stages");
-          await page.getByTestId("area-tab-onboarding").click();
+          // ステージ選択は 大阪の 星から 始まる。1日目の エリアに 入る
+          await page.getByTestId("area-tab-day1").click();
+          // クリアすると 次の ステージ（ランチ）が 選ばれるので、入社初日を 選び直して 見る
+          await expect(page.getByTestId("stage-tab-1")).toHaveAttribute("data-cleared", "true");
+          await page.getByTestId("stage-tab-1").click();
           await expect(page.getByTestId("stage-card-1")).toContainText("クリア");
           await page.screenshot({ path: `${SHOTS}/zz-stages-cleared.png` });
           await expectWordsDone(page, words);
@@ -520,6 +563,15 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           return;
       }
       await page.waitForTimeout(300);
+      continue;
+    }
+    // 授業の 受け方（s16-jugyo）で 押した ことばの カードと「日本の なぜ？」の カードを 閉じる
+    if (p.wordCard) {
+      await page.getByTestId("word-card-know").click();
+      continue;
+    }
+    if (p.why) {
+      await page.getByTestId("why-close").click();
       continue;
     }
     if (p.tip) {
@@ -564,6 +616,24 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
         "floor:7": "floor:wrong",
         "click:seat-front": "click:seat-back",
       };
+      // 3段の ヒント（目当ての ladder。docs/design/12_1日目の流れ.md §3-4）: ?fast=1 では 0.7秒で 3段 全部 出る。
+      // 2段目の「見る 所」は 3D なら こはく色の 矢印、画面の ボタンなら 光る 枠
+      const ladderKey = `ladder:${p.sectionId}:${w}`;
+      if (LADDER_SHOTS.has(w) && !seen.has(ladderKey)) {
+        seen.add(ladderKey);
+        const bubble = page.getByTestId("hint-bubble");
+        await expect(bubble).toHaveAttribute("data-level", "3", { timeout: 8000 });
+        await expect(bubble.getByTestId("hint-step-1")).toBeVisible();
+        await expect(bubble.getByTestId("hint-step-2")).toBeVisible();
+        await expect(bubble.getByTestId("hint-step-3")).toBeVisible();
+        if (w === "emote:bow")
+          await expect(page.locator('[data-hint-target="emote-bow"]')).toHaveAttribute(
+            "data-hint-on",
+            "1",
+          );
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: `${SHOTS}/ladder-${p.sectionId}.png` });
+      }
       if (w === "emote:bow") {
         await page.screenshot({ path: `${SHOTS}/emote-bow.png` });
         await page.getByTestId("emote-bow").click();
