@@ -68,8 +68,6 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
   await page.screenshot({ path: `${SHOTS}/library-manga-03-start.png` });
   await page.getByTestId("manga-start").click();
   await expect(stage(page)).toHaveAttribute("data-playing", "1");
-  // 1行めは すぐ 読む（遅い 機械だと、下の 写真を 撮る 間に 自動で 2行めへ 進む）
-  const first = await page.getByTestId("manga-line-text").innerText();
 
   // 1行め: コマ 0 に 寄って、ヘンディさんが 話す
   await expect(stage(page)).toHaveAttribute("data-frame", "0");
@@ -80,22 +78,36 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/library-manga-04-zoom-frame0.png` });
 
-  // オートで 次の 行（次の コマ）へ 進む（声なしの 時間で）
+  // オートで 次の 行（次の コマ）へ 進む（声なしの 時間で）。進んだら すぐ とめる
   await expect(stage(page)).toHaveAttribute("data-beat", "1", { timeout: 12000 });
-  // すぐ とめる（2行めは 4秒ほど。遅い 機械だと、下の 写真を 撮る 間に 自動で 3行めへ 進む）
   await page.getByTestId("manga-play").click();
   await expect(stage(page)).toHaveAttribute("data-playing", "0");
+
+  // 遅い 機械では、とめる までに オートが 先へ 進み、次の ページに 入る ことも ある
+  // （2026-12-12 の CI では 2ページめの 1行めで 止まった）。← で 1ページめの 1行めまで もどる
+  const where = async () => {
+    const b = await beatOf(page);
+    return `${b.unit}:${b.beat}`;
+  };
+  for (let i = 0; i < 8 && (await where()) !== "0:0"; i += 1) {
+    const was = await where();
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(where).not.toBe(was);
+  }
+  expect(await where()).toBe("0:0");
+  // 1行めの 字は、止めて もどした あとに 読む（先に 読むと、遅い 機械では もう 2行めに なって いる）
+  // （行の 字は 印より 少し 後に 変わるので、落ち着くまで 待つ）
+  await expect(page.getByTestId("manga-line")).toHaveAttribute("data-speaker", "hendy");
+  await page.waitForTimeout(1200);
+  const first = await page.getByTestId("manga-line-text").innerText();
+
+  // → で 2行め（次の コマ）へ。行の 字も 変わる（印より 少し 後に 変わる ことが あるので、変わるまで 待つ）
+  await page.keyboard.press("ArrowRight");
   await expect(stage(page)).toHaveAttribute("data-beat", "1");
   await expect(stage(page)).toHaveAttribute("data-frame", "1");
-  // 行の 字は 印（data-beat）より 少し 後に 変わる ことが あるので、変わるまで 待つ
   await expect(page.getByTestId("manga-line-text")).not.toHaveText(first);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/library-manga-05-auto-frame1.png` });
-
-  // とめたら 手で 進める。← で もどる
-  await page.keyboard.press("ArrowLeft");
-  await expect(stage(page)).toHaveAttribute("data-beat", "0");
-  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect(stage(page)).toHaveAttribute("data-beat", "2");
 

@@ -12,10 +12,11 @@ import {
   teaBottleGeo,
   type ScreenSpec,
 } from "@/factory/office-parts";
+import { JpMany, JpProp } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
 import { LAPTOP_SCREEN } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
@@ -39,6 +40,7 @@ import { SES_SHOTS, useSesState } from "@/stages/stage2/ses-meeting-state";
  * 山本社長は fx: yamamoto-enter で 戸から 入って くる。話して いる 人は「話す 動き」に なる。
  * インテリア（docs/design/00_全体設計.md「オフィスの インテリア」）: 天井の プロジェクターと 巻いた スクリーン・
  * 席ごとの ペットボトルの お茶・ヘンディさんの ノートパソコン（Aoba の 画面の 下書き）・フリップチャートの サイトの 図。
+ * 机・いす・観葉植物・ごみ箱・コートかけ・書類の たなは 日本の 3D 素材（docs/design/12_日本の3D素材.md §10）。
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
@@ -68,9 +70,36 @@ const BLOCKS: Rect[] = [
 ];
 
 const HALF = Math.PI / 2;
-/** 会議の テーブル（2.4m × 1.2m）を 2つ ならべて、TABLE の 大きさに 合わせる。 */
-const TABLE_LEN = (TABLE.maxZ - TABLE.minZ) / 2;
-const TABLE_SCALE: [number, number, number] = [TABLE_LEN / 2.4, 1, (TABLE.maxX - TABLE.minX) / 1.2];
+/**
+ * 会議の 机（日本の 素材 neon/meeting-table。舟の 形 3.0m × 1.2m・天板の 上の 面 0.722m）を 1つ、
+ * TABLE の 大きさ（長さ 3.8m・はば 1.1m）に のばす。天板は 前の 机と 同じ 0.73m（上の 紙・お茶・パソコンが 浮かない）。
+ */
+const TABLE_TOP = 0.73;
+const TABLE_AT: [number, number, number] = [0, 0, (TABLE.minZ + TABLE.maxZ) / 2];
+const TABLE_SCALE: [number, number, number] = [
+  (TABLE.maxZ - TABLE.minZ) / 3.0,
+  TABLE_TOP / 0.722,
+  (TABLE.maxX - TABLE.minX) / 1.2,
+];
+/**
+ * いす（キャスターの 無い 会議の いす。入社式の 会場と 同じ 素材）。素材の 座面 約0.56m を、
+ * 前の いすの 座面 0.46m に そろえて 0.83 倍（座る 人の 位置は SEATS の まま）。素材は +z が 前。
+ */
+const CHAIR_SCALE = 0.83;
+const AT_CHAIR: Place[] = ROWS.flatMap((z) => [
+  { p: [LEFT_X, 0, z] as [number, number, number], r: HALF, s: CHAIR_SCALE },
+  { p: [RIGHT_X, 0, z] as [number, number, number], r: -HALF, s: CHAIR_SCALE },
+]);
+/** 窓ぎわの 観葉植物（前の 植木の 仕切りの 所に 3つ）。 */
+const AT_WINDOW_PLANT: Place[] = [-1.5, -0.9, -0.3].map((z, i) => ({
+  p: [-3.74, 0, z] as [number, number, number],
+  r: i * 1.7,
+}));
+/** すみの 観葉植物（画質「軽い」では 置かない）。 */
+const AT_CORNER_PLANT: Place[] = [
+  { p: [3.6, 0, -3.1], s: 1.15 },
+  { p: [-3.6, 0, -3.1], r: 2.2, s: 0.95 },
+];
 const AT_MUG: Place[] = [
   { p: [-0.1, 0.73, -1.25], r: 0.5 },
   { p: [0.1, 0.73, -0.9], r: 2.6 },
@@ -164,6 +193,7 @@ export function MeetingRoomScene() {
   }, []);
   const seated = sectionId !== "s02-team";
 
+  const low = useSettings((s) => s.quality) === "low";
   const showYamamoto = useWaiting("yamamoto");
   const showSeat = useWaiting("my-seat");
 
@@ -272,20 +302,11 @@ export function MeetingRoomScene() {
         )}
       </group>
 
-      <Prop url="home/plant" position={[3.6, 0, -3.1]} />
-      <Prop url="home/plant" position={[-3.6, 0, -3.1]} scale={0.8} />
+      {!low && <JpMany url="office/plant" at={AT_CORNER_PLANT} />}
       <Prop url="station/wall-clock" position={[3.98, 0, 0.5]} rotationY={-Math.PI / 2} />
 
-      {/* 長い テーブル（会議の テーブルを 2つ ならべる）と、上の スピーカーフォン・マグカップ */}
-      {[TABLE.minZ + TABLE_LEN / 2, TABLE.maxZ - TABLE_LEN / 2].map((z) => (
-        <Prop
-          key={z}
-          url="office/boardroom-table"
-          position={[0, 0, z]}
-          rotationY={HALF}
-          scale={TABLE_SCALE}
-        />
-      ))}
+      {/* 長い 会議の 机（舟の 形）と、上の スピーカーフォン・マグカップ */}
+      <JpProp url="neon/meeting-table" position={TABLE_AT} rotationY={HALF} scale={TABLE_SCALE} />
       <Prop url="office/speakerphone" position={[0, 0.73, -0.15]} />
       <group position={HENDY_LAPTOP} rotation={[0, HALF, 0]}>
         <Prop url="home/laptop" position={[0, 0, 0]} />
@@ -296,33 +317,20 @@ export function MeetingRoomScene() {
       {/* 右の かべ: お茶の 台（コーヒーの 機械）・書類の たな・フリップチャート */}
       <Prop url="office/tea-counter" position={[3.7, 0, -1.9]} rotationY={-HALF} />
       <Prop url="office/coffee-machine" position={[3.72, 0.9, -1.4]} rotationY={-HALF} />
-      <Prop url="office/bin" position={[3.55, 0, -0.85]} />
-      <Prop url="office/cupboard" position={[3.77, 0, 1.7]} rotationY={-HALF} />
+      {!low && <JpProp url="office/bin" position={[3.55, 0, -0.85]} />}
+      <JpProp url="office/steel-bookcase" position={[3.8, 0, 1.7]} rotationY={-HALF} scale={0.85} />
       <group position={[3.25, 0, 2.85]} rotation={[0, -2.4, 0]}>
         <Prop url="office/flipchart" position={[0, 0, 0]} />
         <FlipchartSketch />
       </group>
 
-      {/* 窓ぎわの 植木の 仕切りと、戸の 横の コートかけ・かべの 絵 */}
-      <Prop url="office/planter-divider" position={[-3.78, 0, -0.9]} rotationY={HALF} />
-      <Prop url="office/coat-rack" position={[-3.5, 0, 2.65]} />
+      {/* 窓ぎわの 観葉植物と、戸の 横の コートかけ・かべの 絵 */}
+      <JpMany url="office/plant" at={AT_WINDOW_PLANT} />
+      {!low && <JpProp url="office/coat-rack" position={[-3.5, 0, 2.65]} />}
       <Many url="home/wall-art" at={AT_ART} />
 
       {/* いす（キャスターの 無い いす。入社式と 同じ） */}
-      {ROWS.flatMap((z) => [
-        <Prop
-          key={`l${z}`}
-          url="office/seminar-chair"
-          position={[LEFT_X, 0, z]}
-          rotationY={Math.PI / 2}
-        />,
-        <Prop
-          key={`r${z}`}
-          url="office/seminar-chair"
-          position={[RIGHT_X, 0, z]}
-          rotationY={-Math.PI / 2}
-        />,
-      ])}
+      <JpMany url="office/meeting-chair" at={AT_CHAIR} />
 
       {/* ヘンディさん（はじめから 席に いる） */}
       <Seated seat={SEATS.hendy!} look={HENDY} talking={hendyTalking} />

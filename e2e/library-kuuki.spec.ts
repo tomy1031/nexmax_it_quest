@@ -34,7 +34,9 @@ test("空気読み: ゲームが 開いて 最初の 場面を 遊べ、ライ�
   await expect(me).toBeVisible({ timeout: 30_000 });
   // 歩いて 動いて いるので、止まるのを 待たずに 押す（すわる 前に 押すと「よくできた」）
   await me.click({ force: true });
-  // 判定は 押してから ゲームの 時間で 2.9秒 あと（46コマ 以上）。CI は うしろの 3D の 図書館も 描くので 1秒に 数コマ しか 進まない
+  // ゲームの 時計は 1こま 64ms までしか 進まない。CI の 遅い 機械で こまが 落ちると、ゲームの 中の
+  // 時間も 遅れて 判定が 出るまで 10秒を こえる ことが ある（2026-12-11 の CI で 2回）。
+  // 判定は 押してから ゲームの 時間で 2.9秒 あと（46コマ 以上）。うしろの 3D の 図書館も 描くので、長めに 待つ
   await expect(game.locator(".verdict")).toBeVisible({ timeout: 60_000 });
   await expect(game.locator(".verdict")).toHaveClass(/great/);
   await page.screenshot({ path: `${SHOTS}/library-kuuki-verdict.png` });

@@ -7,7 +7,8 @@ import { ENTRANCE_X, FRONT_Z, GATE_X, ROAD_Z } from "@/stages/life/gomi-parts";
 /**
  * マンション「コーポさくら」の 前の 建物と へい（ごみの ステージ・不在票の ステージで 同じ。docs/design/12_日本の3D素材.md §6 の 順 2）。
  * 日本の 3D 素材（Free Game 3D Assets・CC0）で 見た目だけを 置く。歩ける 範囲・当たり・押せる 物は gomi-parts.ts と 各場面の まま。
- * - 建物: 町の道（ステージ1）の「家」と 同じ 5階建ての アパート（town/apartment）。入口の まん中を ENTRANCE_X に 合わせる。
+ * - 建物: 町の道（ステージ1）の「家」と 同じ アパートの 4・5階を 抜いた 3階建て（apartment/apartment-3f）。
+ *   郵便受けの 3階×3部屋（301〜303）に 合わせ、1階ごとに 3部屋ぶんの ベランダと 窓が ある。入口の まん中を ENTRANCE_X に 合わせる。
  * - 道との 間: ブロック塀（apartment/block-wall）と ブロックの 門柱（apartment/block-gate）。門の あきは 今の 門と 同じ。
  * - 広場の 左右: ブロック塀。その 向こうに となりの 家（建物の 横の 空を うめる）。
  * - 道の 向かい: 2階建ての 家（apartment/house。外装だけ）が 3けん。
@@ -74,7 +75,7 @@ export function ApartmentFront() {
     <Suspense fallback={null}>
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
       <JpProp
-        url="town/apartment"
+        url="apartment/apartment-3f"
         position={[ENTRANCE_X, 0, FRONT_Z - (APT_D * APT_S) / 2]}
         scale={APT_S}
       />

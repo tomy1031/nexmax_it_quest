@@ -17,6 +17,9 @@ import { useSettings } from "@/lib/store";
 import { Noren, VSign } from "@/factory/town-parts";
 import { ContactShadow, WallAoStrip } from "@/factory/wood-texture";
 import { WhySpot } from "@/three/WhySpot";
+import { CanvasPanel } from "@/factory/CanvasPanel";
+import { AR_RUBY, FONT_FAMILY, drawRuby } from "@/factory/text-canvas";
+import { t } from "@/lib/t";
 
 /**
  * 町なみ。駅前の通りの「家の前〜交差点〜メトロの入口」のまわりに、店・看板・電柱・イチョウ並木・遠くのビルを置く。
@@ -52,6 +55,8 @@ const SIZE: Record<string, [number, number]> = {
   "town/apartment": [16.26, 12.15],
   "town/konbini": [21.04, 14.5],
   "town/koban": [8.99, 7.41],
+  "town/sento": [13.5, 25.9],
+  "town/arcade": [7.0, 9.87],
 };
 
 type B = [url: string, scale: number, rot: number, front: number, mid: number];
@@ -66,6 +71,15 @@ function place([url, s, r, front, mid]: B): Place {
 }
 
 const K = 0.88;
+/** 銭湯（向かいの列。前は看板建築だった所）。 */
+const SENTO_X = 11;
+const SENTO_S = 0.8;
+/** 商店街の入口（交差する道の西の列の北）。 */
+const ARCADE_Z = 27;
+/** 小さい公園（交差する道の東の列の北。x=39〜47・z=12.6〜20.6）。 */
+const PARK = { x: 43, z: 16.6 };
+/** 駅前の大きな商業ビル（メトロの入口の通りの つきあたりの 南。遠景）。 */
+const DEPART: Place = { p: [86, 0, -26], r: RE, s: 0.75 };
 const BUILDINGS: B[] = [
   // 手前の列（家の側）: 看板建築の商店・5階建てのアパート（家）・定食屋・看板建築・角の雑居ビル
   ["town/kanban1", K, R0, -0.4, -18],
@@ -75,9 +89,9 @@ const BUILDINGS: B[] = [
   ["town/kanban1", K, R0, -0.4, 12],
   ["town/kanban2", K, R0, -0.4, 18],
   ["town/zakkyo1", 0.75, R0, -0.4, 25],
-  // 向かいの列（まん中は神社）
+  // 向かいの列（まん中は神社。となりは銭湯。煙突は うしろ）
   ["town/zakkyo2", K, RPI, 13.7, -14],
-  ["town/kanban2", K, RPI, 13.7, 12],
+  ["town/sento", SENTO_S, RPI, 13.7, SENTO_X],
   ["town/diner", 1, RPI, 13.7, 18],
   ["town/kanban2", K, RPI, 13.7, 23.8],
   // 交差する道の西の列
@@ -85,14 +99,15 @@ const BUILDINGS: B[] = [
   ["town/kanban1", K, RW, 25.2, -16.8],
   ["town/zakkyo2", K, RW, 25.2, -24.1],
   ["town/kanban2", K, RW, 25.2, -33.6],
-  ["town/kanban2", K, RW, 25.2, 27],
+  // 商店街の入口（アーケードの門。交差する道から 西へ 入る）
+  ["town/arcade", 0.85, RW, 25.2, ARCADE_Z],
   ["town/zakkyo1", K, RW, 25.2, 33.9],
   // 交差する道の東の列（横断歩道を わたった 角に 交番。信号の 向こうに 見える）
   ["town/koban", K, RE, 38.8, -4.35],
   ["town/kanban2", K, RE, 38.8, -13],
   ["town/zakkyo2", K, RE, 38.8, -22.5],
   ["town/kanban1", K, RE, 38.8, -30],
-  ["town/kanban2", K, RE, 38.8, 16.6],
+  // （z=12〜21 は 小さい 公園。Park）
   ["town/zakkyo2", K, RE, 38.8, 26.1],
   ["town/kanban1", K, RE, 38.8, 33.6],
   // メトロの入口のある通り（南はコンビニ・北の列）
@@ -255,6 +270,9 @@ const GINKGO: Place[] = [
     s: 0.7,
     r: z,
   })),
+  // 小さい 公園の 木
+  { p: [PARK.x + 3.2, 0, PARK.z - 3.0], s: 0.75, r: 6 },
+  { p: [PARK.x - 1.0, 0, PARK.z - 3.3], s: 0.7, r: 7 },
   // 神社の 森（社殿の まわり）
   { p: [SHRINE_X - 6.2, 0, 19.5], s: 0.85, r: 3 },
   { p: [SHRINE_X - 5.6, 0, 27.5], s: 0.95, r: 4 },
@@ -324,8 +342,9 @@ export function Town() {
     <>
       <Ground />
       <StreetContactShadows />
-      {/* 遠くのビル（画質「軽い」では置かない） */}
+      {/* 遠くのビル・駅前の大きな商業ビル（画質「軽い」では置かない） */}
       {!low && <JpMany url="town/office-far" at={FAR} />}
+      {!low && <JpMany url="town/depart" at={[DEPART]} />}
       {BUILDING_GROUPS.map(([url, at]) => (
         <JpMany key={url} url={url} at={at} />
       ))}
@@ -390,6 +409,10 @@ export function Town() {
 
       <Shrine />
       <BusStop low={low} />
+      <Park low={low} />
+      <KobanSign />
+      {/* 銭湯の のれん（かなの「ゆ」。入口の 唐破風の 下） */}
+      <Noren position={[SENTO_X + 0.96, 2.05, 13.75]} rotationY={Math.PI} text="town.yu" />
 
       {/* 店先の物（自動販売機・ポスト・自転車・のれん・看板など） */}
       <StoreFronts low={low} />
@@ -427,6 +450,27 @@ export function Town() {
         markerUp={0.5}
       />
       <WhySpot
+        why="basho-sento"
+        tone="basho"
+        position={[SENTO_X + 0.96, 1.6, 13.9]}
+        size={[3.2, 3.2, 0.6]}
+        markerUp={0.6}
+      />
+      <WhySpot
+        why="basho-shotengai"
+        tone="basho"
+        position={[25.0, 2.2, ARCADE_Z]}
+        size={[0.6, 4.4, 5.6]}
+        markerUp={1.0}
+      />
+      <WhySpot
+        why="basho-koen"
+        tone="basho"
+        position={[39.6, 1.6, PARK.z - 2.4]}
+        size={[0.6, 3.2, 1.2]}
+        markerUp={0.4}
+      />
+      <WhySpot
         why="basho-basutei"
         tone="basho"
         position={[-12.3, 1.1, 11.15]}
@@ -458,6 +502,79 @@ function Shrine() {
         rotationY={RPI}
         scale={0.9}
       />
+    </>
+  );
+}
+
+/** 交番の ひさしの 板の 字（「交番」。こい 紺の 板に 白い 字・白い ふりがな）。交番の 素材と 同じ 置き方の 中に 貼る。 */
+function KobanSign() {
+  const at = place(BUILDINGS.find((b) => b[0] === "town/koban")!);
+  const label = t("town.koban");
+  return (
+    <group position={at.p} rotation={[0, at.r ?? 0, 0]} scale={at.s ?? 1}>
+      <CanvasPanel
+        width={3.3}
+        height={0.56}
+        ppm={260}
+        position={[0.37, 3.4, 3.63]}
+        fontText={label + "KOBAN"}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#23395d";
+          ctx.fillRect(0, 0, w, h);
+          drawRuby(ctx, label, w * 0.36, h * 0.86, {
+            size: h * 0.56,
+            color: "#ffffff",
+            rubyColor: AR_RUBY,
+            align: "center",
+          });
+          ctx.font = `800 ${h * 0.3}px ${FONT_FAMILY}`;
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "alphabetic";
+          ctx.fillText("KOBAN", w * 0.72, h * 0.8);
+        }}
+      />
+    </group>
+  );
+}
+
+/**
+ * 小さい 公園（交差する道の 東の 列の 北。ぶらんこ・すべり台・砂場・ベンチ・時計の 柱）。
+ * 道（x=38.8）に 向く。木は GINKGO（季節で 入れかわる）に ある。low のときは ベンチと 時計を 置かない。
+ */
+function Park({ low }: { low: boolean }) {
+  const { x, z } = PARK;
+  const ground = useMemo(
+    () =>
+      merge([
+        box(8.2, 0.06, 7.8, "#e6d7b8", { pos: [x, 0.0, z] }),
+        // 低い さく（道の がわは 入口を あける）
+        box(0.08, 0.5, 2.6, "#9cb79a", { pos: [x - 4.05, 0.25, z - 2.6] }),
+        box(0.08, 0.5, 2.6, "#9cb79a", { pos: [x - 4.05, 0.25, z + 2.6] }),
+      ]),
+    [x, z],
+  );
+  return (
+    <>
+      <mesh geometry={ground} material={FLAT} raycast={() => null} />
+      <JpProp
+        url="town/park-play"
+        position={[x + 1.0, 0.03, z + 0.4]}
+        rotationY={RE}
+        scale={0.85}
+      />
+      {!low && (
+        <>
+          <JpMany
+            url="town/park-bench"
+            at={[
+              { p: [x - 2.6, 0.03, z + 3.3], r: RPI, s: 0.85 },
+              { p: [x + 1.6, 0.03, z + 3.3], r: RPI, s: 0.85 },
+            ]}
+          />
+          <JpProp url="town/park-clock" position={[x - 3.3, 0.03, z - 3.2]} scale={0.8} />
+        </>
+      )}
     </>
   );
 }
@@ -539,7 +656,7 @@ function StoreFronts({ low }: { low: boolean }) {
           <Prop url="street/sandwich-board" position={[17.4, 1.07, 0.55]} rotationY={0.2} />
           <Many url="street/planter" at={[{ p: [14.9, 0.07, 0.0] }, { p: [21.2, 0.07, 0.0] }]} />
           <Prop url="street/bike-rack" position={[19.0, 0.07, 0.25]} />
-          <Prop url="street/bike-rack" position={[14.3, 0.07, 13.0]} rotationY={Math.PI} />
+          <Prop url="street/bike-rack" position={[16.4, 0.07, 13.0]} rotationY={Math.PI} />
           <Prop url="street/bike-rack" position={[52, 0.07, 0.3]} />
           <JpMany
             url="town/bicycle"
@@ -548,7 +665,7 @@ function StoreFronts({ low }: { low: boolean }) {
                 p: [x, 0.07, 0.35] as [number, number, number],
                 r: i % 2 ? 0.08 : -0.06,
               })),
-              ...[13.5, 14.05, 14.6, 15.15].map((x, i) => ({
+              ...[15.6, 16.15, 16.7, 17.25].map((x, i) => ({
                 p: [x, 0.07, 12.95] as [number, number, number],
                 r: Math.PI + (i % 2 ? 0.08 : -0.06),
               })),
