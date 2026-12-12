@@ -773,8 +773,9 @@ test("見本なしの バグの 会話: キーが 無い ときは 出ず、つ�
   await openTalkPanel(page, "stage2-bug-deep");
   await expect.poll(async () => (await play(page)).panel, { timeout: 5000 }).toBeNull();
   await expect(page.getByTestId("talk-panel")).toHaveCount(0);
-  // ステージ2の ほかの 声の 会話は 今までどおり 出て、「見本なしで 話す」は 出ない
-  await openTalkPanel(page, "morning-thanks");
+  // ほかの 声の 会話（optional で ない もの）は 今までどおり 出て、「見本なしで 話す」は 出ない
+  // （morning-thanks は 取り次ぎの ステージへ 移り、キーが 無い ときは 書く 形に なった）
+  await openTalkPanel(page, "hendy");
   await expect(page.getByTestId("talk-start")).toBeVisible();
   await expect(page.getByTestId("talk-deep-start")).toHaveCount(0);
   await quest(page, "closePanel");
