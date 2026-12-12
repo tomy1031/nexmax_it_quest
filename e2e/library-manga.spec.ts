@@ -79,26 +79,33 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
   await page.screenshot({ path: `${SHOTS}/library-manga-04-zoom-frame0.png` });
   const first = await page.getByTestId("manga-line-text").innerText();
 
-  // オートで 次の 行（次の コマ）へ 進む（声なしの 時間で）
+  // オートで 次の 行（次の コマ）へ 進む（声なしの 時間で）。進んだら すぐ とめる
   await expect(stage(page)).toHaveAttribute("data-beat", "1", { timeout: 12000 });
+  await page.getByTestId("manga-play").click();
+  await expect(stage(page)).toHaveAttribute("data-playing", "0");
+
+  // 遅い 機械では、とめる までに オートが 先へ 進み、次の ページに 入る ことも ある
+  // （2026-12-12 の CI では 2ページめの 1行めで 止まった）。← で 1ページめの 1行めまで もどる
+  const where = async () => {
+    const b = await beatOf(page);
+    return `${b.unit}:${b.beat}`;
+  };
+  for (let i = 0; i < 8 && (await where()) !== "0:0"; i += 1) {
+    const was = await where();
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(where).not.toBe(was);
+  }
+  expect(await where()).toBe("0:0");
+
+  // → で 2行め（次の コマ）へ。行の 字も 変わる（印より 少し 後に 変わる ことが あるので、変わるまで 待つ）
+  await page.keyboard.press("ArrowRight");
+  await expect(stage(page)).toHaveAttribute("data-beat", "1");
   await expect(stage(page)).toHaveAttribute("data-frame", "1");
-  // 行の 字は 印（data-beat）より 少し 後に 変わる ことが あるので、変わるまで 待つ
   await expect(page.getByTestId("manga-line-text")).not.toHaveText(first);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/library-manga-05-auto-frame1.png` });
-
-  // とめる → 手で 進める。← で もどる
-  await page.getByTestId("manga-play").click();
-  await expect(stage(page)).toHaveAttribute("data-playing", "0");
-  // 遅い 機械では、とめる までに オートが もう 1行 進む ことが ある。とめた 所から 1つ もどる
-  const at = Number(await stage(page).getAttribute("data-beat"));
-  expect(at).toBeGreaterThan(0);
-  await page.keyboard.press("ArrowLeft");
-  await expect(stage(page)).toHaveAttribute("data-beat", String(at - 1));
-  for (let b = at - 1; b < 2; b += 1) {
-    await page.keyboard.press("ArrowRight");
-    await expect(stage(page)).toHaveAttribute("data-beat", String(b + 1));
-  }
+  await page.keyboard.press("ArrowRight");
+  await expect(stage(page)).toHaveAttribute("data-beat", "2");
 
   // ページの 終わりで めくれる
   await page.getByTestId("manga-next").click();
