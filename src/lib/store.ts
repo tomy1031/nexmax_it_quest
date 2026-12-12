@@ -15,7 +15,11 @@ import { createJSONStorage, persist } from "zustand/middleware";
  * 版（version）を上げたら migrate を足す。保存のキーは変えない（学生の進み具合が消える）。
  */
 
-export type Outfit = "suit" | "casual" | "kigurumi" | "pajama";
+/**
+ * 服の 種類。aloha（アロハシャツと 短パン）・santa（サンタ）は、変な服の 楽しみ（tomy さん 2026-12-12
+ * 「変な服の人がいたほうが面白い」）。変な服の 分けは src/lib/outfit.ts。
+ */
+export type Outfit = "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa";
 /** 着ぐるみの どうぶつ（tomy さん 2026-11-23「服の中に着ぐるみをつくって」＋パンダ・かえる・しば犬）。 */
 export type Kigurumi = "bear" | "cat" | "rabbit" | "panda" | "frog" | "shiba";
 export type EyebrowStyle = "soft" | "thick" | "straight" | "gentle" | "arch" | "sharp";

@@ -330,7 +330,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.getByTestId("nmchat-close").click();
           break;
         case "avatar":
-          // 服は どれでも 選べる（案内は「スーツで 来て ください。」）。ここでは スーツを 選ぶ
+          // 服は 自由（案内は「服： 自由です。」）。ここでは スーツを 選ぶ
           await expect(page.getByTestId("avatar-today-note")).toBeVisible();
           await page.getByTestId("avatar-outfit-casual").click();
           await expect(page.getByTestId("avatar-warn")).toHaveCount(0);

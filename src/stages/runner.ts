@@ -3,6 +3,7 @@ import { logAnswer } from "@/lib/answers";
 import { hashText } from "@/lib/answers-rules";
 import { playSfx, stopAllSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
+import { outfitBranch } from "@/lib/outfit";
 import { objectiveHintLevel } from "@/lib/hint-ladder";
 import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
@@ -439,7 +440,7 @@ export class StageRunner {
         useGame.getState().setAvatar({ outfit: beat.outfit });
         return;
       case "by-outfit":
-        await this.runBeats(useGame.getState().avatar.outfit === "suit" ? beat.suit : beat.other);
+        await this.runBeats(outfitBranch(beat, useGame.getState().avatar.outfit));
         return;
       case "pose": {
         if (beat.pose === "bow") {
