@@ -876,7 +876,12 @@ export const dengonTask = z.object({
   noCrib: z.boolean().optional(),
   /** AI に わたす 場面の 説明（英語）。 */
   context: z.string().min(1),
-  fields: z.array(dengonField).length(4),
+  /** 欄（はじめの 取り次ぎ（toritsugi）は だれから・用件の 2つ。伝言メモは 4つ）。id は 重ならない。 */
+  fields: z
+    .array(dengonField)
+    .min(2)
+    .max(4)
+    .refine((fs) => new Set(fs.map((f) => f.id)).size === fs.length),
 });
 export type DengonTask = z.infer<typeof dengonTask>;
 

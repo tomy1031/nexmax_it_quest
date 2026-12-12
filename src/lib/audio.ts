@@ -87,7 +87,8 @@ export type SfxId =
   | "book-close"
   | "page"
   | "eew"
-  | "doorbell";
+  | "doorbell"
+  | "hold";
 
 export function playSfx(id: SfxId | string): void {
   switch (id) {
@@ -128,6 +129,12 @@ export function playSfx(id: SfxId | string): void {
     case "ng":
       tone(392, 0, 0.18, "triangle", 0.08);
       tone(330, 0.16, 0.25, "triangle", 0.08);
+      return;
+    case "hold":
+      // 電話の 保留の 音楽（オルゴールの ような 短い 曲。ベートーベン「エリーゼのために」の はじめ。著作権の 切れた 曲）
+      [659, 622, 659, 622, 659, 494, 587, 523, 440].forEach((f, i) =>
+        tone(f, i * 0.26, i === 8 ? 0.9 : 0.3, "triangle", 0.05),
+      );
       return;
     case "chime":
       [659, 523, 587, 392].forEach((f, i) => tone(f, i * 0.32, 0.5, "sine", 0.08));

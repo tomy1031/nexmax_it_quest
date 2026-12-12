@@ -6226,6 +6226,60 @@
         "where": "入社式"
       },
       "example": "会議の 日は ジャケットを 着ます。"
+    },
+    {
+      "id": "shosho",
+      "word": "少々",
+      "icon": "⏳",
+      "easy": "少しです。ていねいな 言い方です。",
+      "en": "a little (polite) — as in 'shōshō omachi kudasai' (one moment, please)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "少々 お待ち ください。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "電話で「少々 お待ち ください」と 言います。"
+    },
+    {
+      "id": "horyu",
+      "word": "保留",
+      "icon": "⏸️",
+      "easy": "電話を つないだ まま、相手に 少し 待って もらう ことです。",
+      "en": "putting a call on hold",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "保留ボタンを 押しましょう。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "席を 見に 行く 前に、保留ボタンを 押します。"
+    },
+    {
+      "id": "toritsugi",
+      "word": "取り次ぎ",
+      "forms": ["取り次ぐ", "取り次ぎます"],
+      "icon": "🔀",
+      "easy": "電話を 受けて、その 人に つなぐ ことです。",
+      "en": "passing a call on to the right person",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "ヘンディさんへの 電話を 取り次ぎます。"
+    },
+    {
+      "id": "hazusu",
+      "word": "外す",
+      "forms": ["外して", "外します"],
+      "icon": "🚶",
+      "easy": "「席を 外す」は、少しの 間 席に いない ことです。",
+      "en": "to step away (seki o hazusu = be away from one's desk)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ヘンディは ただいま 席を 外して おります。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "先輩は 今 席を 外して います。"
     }
   ]
 }
