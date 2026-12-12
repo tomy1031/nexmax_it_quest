@@ -14,9 +14,14 @@ on:
         default: "2"
         type: string
       verify:
-        description: "音声認識（ASR）で読みの正しさを自動チェック・リトライする"
+        description: "Gemini に聞かせて確かめる（不合格の音声は入れない。外さないこと）"
         required: false
         default: true
+        type: boolean
+      recheck:
+        description: "新しく作らず、入っている音声を聞き直して、不合格のものを外す"
+        required: false
+        default: false
         type: boolean
 
 permissions:
@@ -53,6 +58,9 @@ jobs:
           if [ "${{ inputs.verify }}" = "true" ]; then
             VERIFY_FLAG="--verify"
           fi
+          if [ "${{ inputs.recheck }}" = "true" ]; then
+            VERIFY_FLAG="--verify-only"
+          fi
           npm run audio:generate -- \
             --limit "${{ inputs.batch_size }}" \
             --concurrency "${{ inputs.concurrency }}" \
@@ -60,12 +68,14 @@ jobs:
             --allow-partial \
             $VERIFY_FLAG
 
-      - name: Upload ASR verification report
+      - name: Upload verification report and rejected audio
         if: always() && hashFiles('audio-verify-report.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: audio-verify-report
-          path: audio-verify-report.json
+          path: |
+            audio-verify-report.json
+            audio-ng/
 
       - name: Commit and push generated audio
         run: |

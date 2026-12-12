@@ -36,6 +36,10 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   clerk: { geminiVoice: "Kore", gender: "m", pitch: 0.94, rate: 0.85 },
   pharmacist: { geminiVoice: "Kore", gender: "f", pitch: 1.0, rate: 0.85 },
   phone: { geminiVoice: "Kore", gender: "m", pitch: 0.94, rate: 0.85 },
+  // 声の 会話（content/talks.json）と 同じ 声（2026-12-11）。お医者さん・管理人さんは 落ち着いた 声、配達の 人は 明るい 声
+  doctor: { geminiVoice: "Charon", gender: "m", pitch: 0.92, rate: 0.85 },
+  kanrinin: { geminiVoice: "Charon", gender: "m", pitch: 0.84, rate: 0.84 },
+  haitatsu: { geminiVoice: "Puck", gender: "m", pitch: 1.0, rate: 0.85 },
   // りさ先生: 女性の 少しだけ 高めの 可愛らしい 声
   teacher: { geminiVoice: "Aoede", gender: "f", pitch: 1.16, rate: 0.86 },
   risa: { geminiVoice: "Aoede", gender: "f", pitch: 1.16, rate: 0.86 },

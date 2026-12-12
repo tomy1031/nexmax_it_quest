@@ -1,7 +1,7 @@
 /**
  * アプリ全体の「聞く」ボタン用 事前音声ファイル（public/audio/<voice>/<hash>.mp3）を
- * Gemini TTS（gemini-2.5-flash-preview-tts）で一括生成し、音声認識（ASR）で読みの正しさを
- * 自動検証・リトライするスクリプト。
+ * Gemini Live（scripts/audio_live.ts）で一括生成し、Gemini に聞かせて確かめるスクリプト
+ * （チェックの中身は scripts/audio_judge.ts。不合格の音声はアプリに入れない）。
  *
  * 使い方:
  *   npm run audio:generate -- --dry-run
@@ -17,13 +17,14 @@ import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
-import kuromoji from "kuromoji";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { audioEntryKey } from "../src/lib/audio-hash";
 import { speakText } from "../src/lib/speak-text";
 import { AVATAR_VOICE_PROFILES, voiceProfileFor } from "../src/lib/speaker-voices";
@@ -35,12 +36,23 @@ import {
   type FuriganaIndex,
 } from "../src/lib/text/furigana";
 
+import {
+  geminiAsk,
+  JudgeUnavailableError,
+  judgeSound,
+  makeUntilPass,
+  type Ask,
+  type JudgeLine,
+  type Verdict,
+} from "./audio_judge";
+import { createLiveReader, LiveUnavailableError } from "./audio_live";
+
 const ROOT = join(import.meta.dirname, "..");
 const AUDIO_DIR = join(ROOT, "public/audio");
 const MANIFEST_PATH = join(AUDIO_DIR, "manifest.json");
+/** 不合格の音（アプリには入れない。人が聞けるように Actions の成果物に残す）。 */
+const NG_DIR = join(ROOT, "audio-ng");
 const REPORT_PATH = join(ROOT, "audio-verify-report.json");
-const TTS_MODEL = process.env.GEMINI_TTS_MODEL ?? "gemini-2.5-flash-preview-tts";
-const ASR_MODEL = process.env.GEMINI_ASR_MODEL ?? "gemini-2.5-flash";
 
 interface AudioTask {
   key: string;
@@ -59,14 +71,28 @@ interface VerifyItem {
   who: string;
   rawText: string;
   expectedKana: string;
-  asrText: string;
-  asrKana: string;
-  dist: number;
-  maxAllowed: number;
+  heard: string;
+  reasons: string[];
   ok: boolean;
   attempts: number;
-  usedKanaFallback: boolean;
 }
+
+const judgeLineOf = (task: AudioTask): JudgeLine => ({
+  text: task.rawText,
+  kana: speakText(task.expectedKana),
+});
+
+const verifyItem = (task: AudioTask, v: Verdict, attempts: number): VerifyItem => ({
+  key: task.key,
+  voice: task.voice,
+  who: task.who,
+  rawText: task.rawText,
+  expectedKana: speakText(task.expectedKana),
+  heard: v.heard,
+  reasons: v.reasons,
+  ok: v.ok,
+  attempts,
+});
 
 /** 声のキャラクターごとの演出メモ（大学生の元気さ・りさ先生の可愛らしさなど）。 */
 function styleHintFor(who: string | undefined, voice: string): string {
@@ -89,44 +115,6 @@ function readJson<T>(relPath: string): T {
   return JSON.parse(readFileSync(join(ROOT, relPath), "utf8")) as T;
 }
 
-function kataToHira(s: string): string {
-  return s.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
-}
-
-function normKana(s: string): string {
-  return kataToHira(s)
-    .toLowerCase()
-    .replace(/[\s\u3000「」『』（）()、。.,!?！？・…ー―〜~：:／/-]/g, "")
-    .replace(/づ/g, "ず")
-    .replace(/ぢ/g, "じ")
-    .replace(/を/g, "お")
-    .replace(/0/g, "ぜろ")
-    .replace(/1/g, "いち")
-    .replace(/2/g, "に")
-    .replace(/3/g, "さん")
-    .replace(/4/g, "よん")
-    .replace(/5/g, "ご")
-    .replace(/6/g, "ろく")
-    .replace(/7/g, "なな")
-    .replace(/8/g, "はち")
-    .replace(/9/g, "きゅう");
-}
-
-function editDistance(a: string, b: string): number {
-  const A = [...a];
-  const B = [...b];
-  let prev = Array.from({ length: B.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= A.length; i += 1) {
-    const cur = [i];
-    for (let j = 1; j <= B.length; j += 1) {
-      const cost = A[i - 1] === B[j - 1] ? 0 : 1;
-      cur[j] = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + cost);
-    }
-    prev = cur;
-  }
-  return prev[B.length]!;
-}
-
 /** 優先度つきで全コンテンツから読み上げ対象 (voice, spoken) を重複排除して集める。 */
 function collectAllTasks(): AudioTask[] {
   const map = new Map<string, AudioTask>();
@@ -143,7 +131,8 @@ function collectAllTasks(): AudioTask[] {
     if (typeof text !== "string" || !text.trim()) return;
     if (/\{[a-zA-Z0-9_]+\}|%[a-zA-Z0-9_]+%/.test(text)) return;
     const spoken = speakText(text);
-    if (!spoken) return;
+    // 「……！」の ように 読む ことばが 無い 文は 作らない
+    if (!/[\p{L}\p{N}]/u.test(spoken)) return;
 
     if (who === "me" && !forceGender) {
       add(text, "me", priority, index, "m");
@@ -323,107 +312,6 @@ function collectAllTasks(): AudioTask[] {
   return [...map.values()].sort((a, b) => a.priority - b.priority || a.key.localeCompare(b.key));
 }
 
-class QuotaExhaustedError extends Error {
-  constructor(msg: string) {
-    super(msg);
-    this.name = "QuotaExhaustedError";
-  }
-}
-
-function parse429(body: string): { isDaily: boolean; retryMs: number; summary: string } {
-  const quotaIds: string[] = [];
-  let retryMs = 0;
-  let message: string;
-  try {
-    const parsed = JSON.parse(body) as {
-      error?: {
-        message?: string;
-        details?: {
-          retryDelay?: string;
-          violations?: { quotaId?: string; quotaMetric?: string }[];
-        }[];
-      };
-    };
-    message = parsed.error?.message ?? "";
-    for (const d of parsed.error?.details ?? []) {
-      if (d.retryDelay) {
-        const m = d.retryDelay.match(/(\d+(?:\.\d+)?)s/);
-        if (m) retryMs = Math.max(retryMs, Math.ceil(Number(m[1]) * 1000));
-      }
-      for (const v of d.violations ?? []) {
-        if (v.quotaId) quotaIds.push(v.quotaId);
-      }
-    }
-  } catch {
-    message = body.slice(0, 200);
-  }
-  const joined = `${quotaIds.join(",")} ${message}`;
-  const isDaily = /PerDay|per.?day|daily|\bRPD\b/i.test(joined);
-  const summary =
-    quotaIds.length > 0 ? `${quotaIds.join(", ")} (retry=${retryMs}ms)` : message.slice(0, 180);
-  return { isDaily, retryMs, summary };
-}
-
-/** Gemini 2.5 Flash TTS REST API で 1文を 24kHz 16-bit mono PCM として合成する。 */
-async function synthesizePcm(
-  apiKey: string,
-  task: AudioTask,
-  textOverride?: string,
-): Promise<Buffer> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent`;
-  const target = textOverride ?? task.spoken;
-  const prompt = `${task.styleHint} Read ONLY the following Japanese text aloud verbatim, with no greetings, comments, or answers:\n${target}`;
-
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: task.voice } } },
-        },
-      }),
-    });
-
-    if (res.status === 429) {
-      const body = await res.text();
-      const info = parse429(body);
-      if (info.isDaily) throw new QuotaExhaustedError(`日次上限: ${info.summary}`);
-      const waitMs = Math.min(
-        70_000,
-        Math.max(info.retryMs ? info.retryMs + 1500 : 0, 3000 * 2 ** Math.min(attempt, 4)) +
-          Math.floor(Math.random() * 900),
-      );
-      console.warn(`[TTS 429 RPM] ${(waitMs / 1000).toFixed(1)}s 待機 (${info.summary})`);
-      await new Promise((r) => setTimeout(r, waitMs));
-      continue;
-    }
-    if (res.status >= 500) {
-      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
-      continue;
-    }
-    if (!res.ok) {
-      const body = await res.text();
-      throw new Error(`TTS HTTP ${res.status}: ${body.slice(0, 250)}`);
-    }
-    const json = (await res.json()) as {
-      candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] } }[];
-    };
-    const b64 = json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-    if (!b64) {
-      if (attempt < 2) {
-        await new Promise((r) => setTimeout(r, 1000));
-        continue;
-      }
-      throw new Error(`Empty audio data for ${task.key}`);
-    }
-    return Buffer.from(b64, "base64");
-  }
-  throw new QuotaExhaustedError(`TTS rate-limited after retries (${task.key})`);
-}
-
 /** 24kHz s16le mono PCM → 48kbps MP3 へ変換して保存し、MP3 バイト列を返す。 */
 function encodeMp3(pcm: Buffer, outPath: string): Buffer {
   mkdirSync(join(outPath, ".."), { recursive: true });
@@ -454,105 +342,6 @@ function encodeMp3(pcm: Buffer, outPath: string): Buffer {
     throw new Error(`Encoded MP3 too small (${mp3.length} bytes)`);
   }
   return mp3;
-}
-
-/** Gemini ASR（gemini-2.5-flash）で MP3 をひらがなで文字起こしして、実際に読まれた音を返す。 */
-async function transcribeMp3(apiKey: string, mp3: Buffer): Promise<string> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${ASR_MODEL}:generateContent`;
-  const b64 = mp3.toString("base64");
-
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: "Listen carefully to the Japanese speech in this audio clip and transcribe ONLY the exact spoken pronunciation in pure HIRAGANA (ひらがな only; write all kanji, katakana, numbers, and English letters strictly as pronounced in hiragana, e.g. せんにちまえせん, にじゅうよんぷん, あいてぃー). Do not add spaces, punctuation, quotes, notes, or explanations.",
-              },
-              { inlineData: { mimeType: "audio/mp3", data: b64 } },
-            ],
-          },
-        ],
-        generationConfig: { temperature: 0 },
-      }),
-    });
-    if (res.status === 429) {
-      const body = await res.text();
-      const info = parse429(body);
-      if (info.isDaily) throw new QuotaExhaustedError(`ASR日次上限: ${info.summary}`);
-      const waitMs = Math.min(
-        65_000,
-        Math.max(info.retryMs ? info.retryMs + 1500 : 0, 2000 * 2 ** attempt),
-      );
-      await new Promise((r) => setTimeout(r, waitMs));
-      continue;
-    }
-    if (res.status >= 500) {
-      await new Promise((r) => setTimeout(r, 1800 * (attempt + 1)));
-      continue;
-    }
-    if (!res.ok) {
-      const body = await res.text();
-      throw new Error(`ASR HTTP ${res.status}: ${body.slice(0, 200)}`);
-    }
-    const json = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    return (json.candidates?.[0]?.content?.parts?.[0]?.text ?? "").trim();
-  }
-  throw new Error("ASR retries exhausted");
-}
-
-let cachedTokenizer: kuromoji.Tokenizer<kuromoji.IpadicFeatures> | null = null;
-async function getTokenizer(): Promise<kuromoji.Tokenizer<kuromoji.IpadicFeatures>> {
-  if (cachedTokenizer) return cachedTokenizer;
-  const tok = await new Promise<kuromoji.Tokenizer<kuromoji.IpadicFeatures>>((res, rej) =>
-    kuromoji
-      .builder({ dicPath: join(ROOT, "node_modules/kuromoji/dict") })
-      .build((e, t) => (e ? rej(e) : res(t))),
-  );
-  cachedTokenizer = tok;
-  return tok;
-}
-
-function toReadingKana(tok: kuromoji.Tokenizer<kuromoji.IpadicFeatures>, s: string): string {
-  const spoken = speakText(s);
-  const tokens = tok.tokenize(spoken);
-  const raw = tokens.map((t) => t.reading || t.surface_form).join("");
-  return normKana(raw);
-}
-
-/** 音声認識で MP3 の読みを検証する。 */
-async function verifyMp3(
-  apiKey: string,
-  tok: kuromoji.Tokenizer<kuromoji.IpadicFeatures>,
-  task: AudioTask,
-  mp3: Buffer,
-  attempts: number,
-  usedKanaFallback: boolean,
-): Promise<VerifyItem> {
-  const asrText = await transcribeMp3(apiKey, mp3);
-  const expKana = normKana(speakText(task.expectedKana));
-  const asrKana = toReadingKana(tok, asrText);
-  const dist = editDistance(expKana, asrKana);
-  const maxAllowed = expKana.length <= 4 ? 1 : Math.max(2, Math.floor(expKana.length * 0.18));
-  return {
-    key: task.key,
-    voice: task.voice,
-    who: task.who,
-    rawText: task.rawText,
-    expectedKana: expKana,
-    asrText,
-    asrKana,
-    dist,
-    maxAllowed,
-    ok: dist <= maxAllowed && asrKana.length > 0,
-    attempts,
-    usedKanaFallback,
-  };
 }
 
 function scanExistingKeys(): string[] {
@@ -625,7 +414,8 @@ async function main() {
     process.exit(1);
   }
 
-  const tok = doVerify || verifyOnly ? await getTokenizer() : null;
+  const live = createLiveReader(apiKey);
+  const ask: Ask | null = doVerify || verifyOnly ? geminiAsk(apiKey) : null;
   const queue = (verifyOnly ? tasks.filter((t) => existing.has(t.key)) : pending).slice(0, limit);
   if (queue.length === 0) {
     const total = writeManifest();
@@ -636,6 +426,12 @@ async function main() {
   let cursor = 0;
   let done = 0;
   let failed = 0;
+  let rejected = 0;
+  const tmpDir = mkdtempSync(join(tmpdir(), "quest-audio-"));
+  const keepNg = (task: AudioTask, mp3: Uint8Array) => {
+    mkdirSync(NG_DIR, { recursive: true });
+    writeFileSync(join(NG_DIR, `${task.key.replace("/", "-")}.mp3`), mp3);
+  };
   let quotaStopped = false;
   const report: VerifyItem[] = [];
   const started = Date.now();
@@ -653,46 +449,57 @@ async function main() {
       try {
         if (verifyOnly) {
           const mp3 = readFileSync(outPath);
-          const v = await verifyMp3(apiKey, tok!, task, mp3, 1, false);
-          report.push(v);
-          done += 1;
+          const v = await judgeSound(judgeLineOf(task), { data: mp3, mime: "audio/mp3" }, ask!);
+          report.push(verifyItem(task, v, 1));
           if (!v.ok) {
-            console.warn(
-              `[ASR不一致] ${task.key} exp="${v.expectedKana}" asr="${v.asrText}" (${v.asrKana}) dist=${v.dist}`,
-            );
+            keepNg(task, mp3);
+            unlinkSync(outPath);
+            console.warn(`[不合格・外しました] ${task.key} ${v.reasons.join(" / ")}`);
           }
+          done += 1;
           continue;
         }
 
-        // 生成（--verify 時は音声認識で自動検証し、ズレがあればひらがな指定で最大2回自動リトライ）
-        let lastVerify: VerifyItem | null = null;
-        for (let tryNum = 1; tryNum <= (doVerify ? 3 : 1); tryNum += 1) {
-          const useKana = tryNum >= 2;
-          const override = useKana ? speakText(task.expectedKana) : undefined;
-          const pcm = await synthesizePcm(apiKey, task, override);
-          const mp3 = encodeMp3(pcm, outPath);
-          if (!doVerify) break;
-          lastVerify = await verifyMp3(apiKey, tok!, task, mp3, tryNum, useKana);
-          if (lastVerify.ok) break;
-          console.warn(
-            `[ASRリトライ ${tryNum}/3] ${task.key} exp="${lastVerify.expectedKana}" asr="${lastVerify.asrText}" dist=${lastVerify.dist}`,
+        // 一時ファイルに作り、合格した音だけを public/audio に入れる
+        const tmpPath = join(tmpDir, `${task.key}.mp3`);
+        const make = async (useKana: boolean) => {
+          const pcm = await live.read(
+            task.voice,
+            task.styleHint,
+            useKana ? speakText(task.expectedKana) : task.spoken,
           );
+          return { pcm, mp3: encodeMp3(pcm, tmpPath) };
+        };
+        let mp3: Uint8Array;
+        if (ask) {
+          const made = await makeUntilPass(judgeLineOf(task), make, ask);
+          report.push(verifyItem(task, made.verdict, made.attempts));
+          mp3 = made.mp3;
+          if (!made.verdict.ok) {
+            keepNg(task, mp3);
+            rejected += 1;
+            console.warn(`[不合格・入れません] ${task.key} ${made.verdict.reasons.join(" / ")}`);
+            continue;
+          }
+        } else {
+          mp3 = (await make(false)).mp3;
         }
-        if (lastVerify) report.push(lastVerify);
+        mkdirSync(dirname(outPath), { recursive: true });
+        writeFileSync(outPath, mp3);
         done += 1;
         if (done % 20 === 0 || done === queue.length) {
           const total = writeManifest();
           const sec = ((Date.now() - started) / 1000).toFixed(1);
           const okCount = report.filter((r) => r.ok).length;
-          const asrStat = doVerify ? ` / ASR合格 ${okCount}/${report.length}` : "";
+          const passStat = doVerify ? ` / 合格 ${okCount}/${report.length}` : "";
           console.log(
-            `[${done}/${queue.length}] ${sec}s 経過 / 失敗 ${failed} 件${asrStat} / manifest ${total} 件`,
+            `[${done}/${queue.length}] ${sec}s 経過 / 失敗 ${failed} 件${passStat} / manifest ${total} 件`,
           );
         }
       } catch (err) {
-        if (err instanceof QuotaExhaustedError) {
+        if (err instanceof LiveUnavailableError || err instanceof JudgeUnavailableError) {
           quotaStopped = true;
-          console.warn(`クォータ上限に達したため安全に中断します: ${err.message}`);
+          console.warn(`これ以上は作れない・確かめられないため、ここで止めます: ${err.message}`);
           break;
         }
         failed += 1;
@@ -716,6 +523,8 @@ async function main() {
           checked: report.length,
           passed: report.length - flagged.length,
           flaggedCount: flagged.length,
+          model: verifyOnly ? undefined : live.model(),
+          stopped: quotaStopped,
           retriedAndFixed: report.filter((r) => r.ok && r.attempts > 1).length,
           flagged,
         },
@@ -724,12 +533,12 @@ async function main() {
       )}\n`,
     );
     console.log(
-      `音声認識チェック: 合格 ${report.length - flagged.length}/${report.length} 件（自動リトライ修正 ${report.filter((r) => r.ok && r.attempts > 1).length} 件 / 要確認 ${flagged.length} 件）`,
+      `音声のチェック: 合格 ${report.length - flagged.length}/${report.length} 件（自動リトライ修正 ${report.filter((r) => r.ok && r.attempts > 1).length} 件 / 不合格 ${flagged.length} 件）`,
     );
   }
 
   console.log(
-    `完了: 新規 ${done} 件 / 失敗 ${failed} 件 / 合計 manifest ${total} 件${quotaStopped ? "（上限到達のため途中保存）" : ""}`,
+    `完了: 新規 ${done} 件 / 不合格 ${rejected} 件 / 失敗 ${failed} 件 / 合計 manifest ${total} 件${quotaStopped ? "（途中で止まりました。もう一度動かすと続きから作ります）" : ""}`,
   );
   if (failed > 0 && !allowPartial) process.exitCode = 1;
 }

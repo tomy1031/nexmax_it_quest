@@ -34,6 +34,7 @@ PC のブラウザで遊ぶのが基本。VR（WebXR）は後で足す。
 | `docs/design/08_ランチと飲み会.md`     | 生活のステージ（先輩とランチ・飲み会・食べ物ずかん・メニューの画面）に触る前                                        |
 | `docs/design/09_チケットと朝礼.md`     | チケットの画面（イシュー）・朝礼・テストの画面に触る前                                                              |
 | `docs/design/12_日本の3D素材.md`       | 3D の場面の建物・家具を日本の素材（Free Game 3D Assets）に置きかえる前、場所の紹介（「ここは 神社です。」）に触る前 |
+| `docs/design/14_音声づくり.md`         | 「聞く」の音声（GitHub Actions で作る・Gemini が聞いて確かめる・Antigravity で動かす）に触る前                      |
 | `docs/授業の進め方.md`                 | 教室での使い方（場面ごとに止まる・先輩役）を考える前                                                                |
 | `docs/research/大阪メトロ.md`          | 駅・路線・番線・ねだんを書く前（確かめた事実と、確かめていない事実を分けてある）                                    |
 | `docs/企画メモ/`                       | tomy さんの元の企画メモ（ここに書いてある流れが正）                                                                 |
@@ -105,6 +106,7 @@ npm test               # 単体テスト（Vitest）
 npm run e2e            # ブラウザで最初から最後まで通すテスト（Playwright）
 npm run audit:ui       # タイトルを含む全主要画面のズレ・ふりがな詰まり・切れ・飾り画像の自動チェック（要 npm run build）
 npm run assets:fetch   # polyfork の 3D モデルを取り寄せる
+npm run audio:generate -- --dry-run  # 「聞く」の音声の残りの数を見る（作るのは GitHub Actions「Generate Prebuilt Audio」）
 ```
 
 コミットのときは husky と lint-staged が、整形・eslint --fix・secretlint・lint:content を自動で実行する。
