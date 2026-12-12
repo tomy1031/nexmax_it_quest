@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import stage2Json from "../content/stages/stage2.json";
 import { bugReportLine } from "../src/lib/bug-report";
@@ -36,9 +38,38 @@ describe("ステージ2（テスター業務）の 台本と 教材データ", (
     expect(beats.some((b) => b.t === "panel" && b.id === "tester")).toBe(true);
   });
 
+  it("1日目の 午後の なぞ解き: 日報と 次の 朝の お礼は 無い・今日の なぞは 2つ（docs/design/12 §1-5）", () => {
+    expect(stage.day).toBe("04-01");
+    const panels = beats.flatMap((b) => (b.t === "panel" ? [`${b.id}:${b.mode ?? ""}`] : []));
+    expect(panels.some((x) => x.startsWith("wrap-report"))).toBe(false);
+    expect(panels).not.toContain("talk:morning-thanks");
+    expect(beats.some((b) => b.t === "tip" && b.id === "yokujitsu-orei")).toBe(false);
+    // PR と イシューの 確認は 残す
+    expect(panels).toContain("pullreq:stage2-fix");
+    expect(panels).toContain("tickets:stage2-bug");
+    expect(bugs.tasks.slice(0, bugs.requiredCount).map((x) => x.id)).toEqual(["food", "login"]);
+  });
+
+  it("どの なぞにも 3段の ヒントが あり、2段目の 光る 所が テスト画面に ある", () => {
+    for (const task of bugs.tasks) {
+      expect(task.ladder.look.target).toBe(`bug-${task.id}`);
+      const html = readFileSync(join("public", task.site), "utf8");
+      for (const sel of task.lookAt.split(",").map((x) => x.trim())) {
+        // #id か .class だけを 使う（テスト画面の HTML に その 名前が ある）
+        const m = /^([#.])([\w-]+)$/.exec(sel);
+        expect(m, sel).not.toBeNull();
+        const re =
+          m![1] === "#"
+            ? new RegExp(`id="${m![2]}"`)
+            : new RegExp(`class="[^"]*\\b${m![2]}\\b[^"]*"`);
+        expect(re.test(html), `${task.id}: ${sel}`).toBe(true);
+      }
+    }
+  });
+
   it("8つの バグ報告 テスト画面が そろって いる", () => {
     expect(bugs.tasks).toHaveLength(8);
-    expect(bugs.requiredCount).toBe(3);
+    expect(bugs.requiredCount).toBe(2);
     expect(bugs.tasks.map((t) => t.id)).toEqual([
       "food",
       "login",

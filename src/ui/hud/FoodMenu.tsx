@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import type { FoodEntry } from "@/content/schema";
 import { FOODS, foodBookCount, foodById, isHidden, menuFoods, researchKey } from "@/lib/foods";
+import { playSfx } from "@/lib/audio";
 import { speakJa, useCanSpeak } from "@/lib/speak";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -292,7 +293,7 @@ export function FoodMenuPanel({
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {list.map((food) => (
+              {list.map((food, i) => (
                 <button
                   key={food.id}
                   type="button"
@@ -300,7 +301,13 @@ export function FoodMenuPanel({
                   onClick={() => setOpenId(food.id)}
                   data-testid={`food-item-${food.id}`}
                 >
-                  <FoodPicture food={food} size="md" hidden={isHidden(food, eaten)} />
+                  {/* 「？」は ときどき ゆれる（何だろう？と 押したく なる。1つずつ ずらす） */}
+                  <span
+                    className={isHidden(food, eaten) ? "food-wobble" : ""}
+                    style={{ animationDelay: `${i * 0.45}s` }}
+                  >
+                    <FoodPicture food={food} size="md" hidden={isHidden(food, eaten)} />
+                  </span>
                   <span className="text-lg leading-[1.9] font-extrabold">
                     <RubyText text={food.name} />
                   </span>
@@ -310,6 +317,75 @@ export function FoodMenuPanel({
             </div>
           )}
         </>
+      )}
+    </div>
+  );
+}
+
+/** めくる 時間（ms）。CSS の .food-flip-inner の transition と そろえる。 */
+const FLIP_MS = 750;
+/** めくった ときに 飛ぶ 紙ふぶき（少しだけ・1秒）。 */
+const CONFETTI = ["#ff9fbf", "#ffd36e", "#8fd8ff", "#9be3b4", "#c9a6ff", "#ffb38a"];
+
+/**
+ * 「？」の カード。押すと くるっと めくれて、料理の 絵が 出る（小さな ごほうび。docs/design/12_1日目の流れ.md §7）。
+ * めくる 前は ときどき ゆれて「押せる」と 知らせる。動きを 減らす 設定では、めくらずに 切りかわる。
+ */
+function FlipCard({
+  food,
+  flipped,
+  onFlip,
+}: {
+  food: FoodEntry;
+  flipped: boolean;
+  onFlip: () => void;
+}) {
+  return (
+    <div className="relative grid place-items-center">
+      <button
+        type="button"
+        className={`food-flip ${flipped ? "" : "food-wobble"}`}
+        onClick={onFlip}
+        disabled={flipped}
+        data-flipped={flipped}
+        data-testid="food-flip"
+        aria-label={food.name}
+      >
+        <span className="food-flip-inner">
+          {/* おもての「？」: パステルの 虹の カード（めくりたく なる 形） */}
+          <span
+            className="food-flip-face grid h-52 w-52 place-items-center rounded-2xl border-4 border-white bg-gradient-to-br from-[#ffc7dc] via-[#ffe9b0] to-[#bfe6ff] text-9xl font-extrabold text-white shadow-[0_6px_0_#e6c3cf] [text-shadow:0_4px_0_rgb(160_110_130/0.35)] sm:h-60 sm:w-60"
+            data-testid="food-hidden"
+          >
+            ？
+          </span>
+          <span className="food-flip-face food-flip-back">
+            <FoodPicture food={food} size="lg" />
+          </span>
+        </span>
+      </button>
+      {flipped && (
+        <span className="pointer-events-none absolute top-1/2 left-1/2" aria-hidden>
+          {CONFETTI.flatMap((c, i) =>
+            [0, 1].map((k) => {
+              const a = ((i * 2 + k) / (CONFETTI.length * 2)) * Math.PI * 2;
+              const style = {
+                background: c,
+                animationDelay: "0.35s",
+                "--cx": `${Math.round(Math.cos(a) * 150)}px`,
+                "--cy": `${Math.round(Math.sin(a) * 110 - 30)}px`,
+                "--rot": `${(i * 2 + k) % 2 ? 260 : -220}deg`,
+              } as CSSProperties;
+              return (
+                <span
+                  key={`${i}-${k}`}
+                  className="cheer-confetti absolute h-3 w-2 rounded-sm"
+                  style={style}
+                />
+              );
+            }),
+          )}
+        </span>
       )}
     </div>
   );
@@ -331,6 +407,7 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState<"covered" | "surprise" | "open">(() =>
     food && isHidden(food, useGame.getState().foods) ? "covered" : "open",
   );
+  const [flipping, setFlipping] = useState(false);
 
   const finish = useCallback(
     (kind: "eat" | "change") => {
@@ -348,6 +425,13 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
   }, [food, step, finish]);
 
   if (!food) return null;
+  // 「？」を めくる（docs/design/12_1日目の流れ.md §1-4・§7）。めくり おわってから 絵と 説明に 進む
+  const reveal = () => {
+    if (flipping) return;
+    setFlipping(true);
+    playSfx("ok");
+    window.setTimeout(() => setStep(food.surprise ? "surprise" : "open"), FLIP_MS);
+  };
   const orderOther = () => {
     usePlay.setState((s) => ({
       vars: { ...s.vars, passed: [s.vars.passed, food.id].filter(Boolean).join(",") },
@@ -360,19 +444,19 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
       data-testid="food-serve"
       data-food={food.id}
       data-step={step}
+      data-flipped={flipping}
     >
       <p className="text-center text-xl leading-[2.1] font-extrabold" data-testid="food-ordered">
         <RubyText text={t("food.ordered", { food: food.name })} />
       </p>
       {step === "covered" && (
         <>
-          <div className="grid place-items-center">
-            <FoodPicture food={food} size="lg" hidden />
-          </div>
+          <FlipCard food={food} flipped={flipping} onFlip={reveal} />
           <button
             type="button"
             className="btn btn-primary min-h-14 self-center px-8 text-xl"
-            onClick={() => setStep(food.surprise ? "surprise" : "open")}
+            onClick={reveal}
+            disabled={flipping}
             data-testid="food-open"
           >
             <RubyText text={t("food.open")} />

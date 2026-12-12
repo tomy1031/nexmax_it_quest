@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import foodsJson from "../content/foods.json";
 import konbiniJson from "../content/stages/konbini.json";
 import talksJson from "../content/talks.json";
 import tipsJson from "../content/tips.json";
@@ -11,7 +12,7 @@ const beats = stage.sections.flatMap((s) => s.beats);
 type Choice = Extract<Beat, { t: "choice" }>;
 const choices = beats.filter((b): b is Choice => b.t === "choice");
 
-describe("コンビニで 昼ご飯（content/stages/konbini.json）", () => {
+describe("1日目の 帰りの コンビニ（content/stages/konbini.json）", () => {
   it("3つの 場面が あり、全部 コンビニの 場面", () => {
     expect(stage.sections.map((s) => s.id)).toEqual(["s01-choose", "s02-register", "s03-eat"]);
     expect(stage.sections.every((s) => s.scene === "konbini")).toBe(true);
@@ -45,22 +46,49 @@ describe("コンビニで 昼ご飯（content/stages/konbini.json）", () => {
     }
   });
 
-  it("食べる 場所は、会社の 席も イートインも 正解", () => {
+  it("食べる 場所は、イートインも 家も 正解", () => {
     const where = choices.find((c) => c.prompt.includes("どこで"))!;
     expect(where.options.filter((o) => o.correct)).toHaveLength(2);
   });
 
   it("たなの 6つの 物に、名前の 言葉が ある", () => {
     const text = uiJson.text as Record<string, string>;
-    for (const id of ["onigiri-sake", "onigiri-ume", "bento", "sandwich", "tea", "pudding"])
+    for (const id of [
+      "onigiri-tunamayo",
+      "onigiri-sake",
+      "bento",
+      "tamago-sando",
+      "tea",
+      "pudding",
+    ])
       expect(text[`konbini.item.${id}`], id).toBeTruthy();
   });
 
-  it("レジの 会話は、袋と はらい方の 2つを 聞く", () => {
+  it("レジの 会話は、フライドチキンを 声で たのんでから、袋と はらい方の 2つを 聞く", () => {
     const talk = talksJson.talks.find((x) => x.id === "konbini-register")!;
+    expect(talk.steps[0]).toMatchObject({ kind: "repeat", say: "フライドチキンも 1つ ください。" });
     expect(talk.steps.map((s) => ("ask" in s ? s.ask : undefined))).toEqual([
+      undefined,
       "袋は いりますか。",
       "お支払いは どう しますか。",
     ]);
+  });
+
+  it("1日目の 帰り（4月1日）。晩ご飯を 買い、食べ物ずかんに フライドチキンが 入る", () => {
+    expect(stage.day).toBe("04-01");
+    expect(beats.some((b) => b.t === "eat" && b.foods.includes("konbini-chicken"))).toBe(true);
+    const foods = new Set(foodsJson.foods.map((f) => f.id));
+    for (const id of ["konbini-chicken", "tamago-sando", "purin", "onigiri"])
+      expect(foods.has(id), id).toBe(true);
+  });
+
+  it("作り物の 店の 札（画面の 言葉）には、本物の 商品の 名前を 書かない。豆知識でだけ 紹介する", () => {
+    const text = uiJson.text as Record<string, string>;
+    const shop = Object.entries(text).filter(([k]) => k.startsWith("konbini."));
+    for (const [k, v] of shop)
+      expect(v, k).not.toMatch(/ファミチキ|からあげクン|ファミリーマート|ローソン/);
+    const tip = tipsJson.tips.find((x) => x.id === "konbini-ninki")!;
+    expect(tip.text).toContain("ファミチキ");
+    expect(tip.text).toContain("からあげクン");
   });
 });

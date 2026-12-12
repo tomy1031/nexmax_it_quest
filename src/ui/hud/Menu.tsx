@@ -359,12 +359,17 @@ function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" 
 const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "stage1", label: "cert.stage" },
   { id: "stage2", label: "s2t.certStage" },
+  { id: "kintai", label: "kintai.certStage" },
+  { id: "yukyu", label: "yukyu.certStage" },
+  { id: "toritsugi", label: "toritsugi.certStage" },
   { id: "stage3", label: "s2.certStage" },
   { id: "stage3-adv", label: "meetAdv.certStage" },
   { id: "nippo", label: "nippo.certStage" },
   { id: "review", label: "review.certStage" },
   { id: "denwa", label: "denwa.certStage" },
   { id: "mail", label: "nittei.certStage" },
+  { id: "security", label: "security.certStage" },
+  { id: "irai", label: "irai.certStage" },
   { id: "shitsumon", label: "shitsumon.certStage" },
   { id: "denwa-adv", label: "denwaAdv.certStage" },
   { id: "shitsumon-adv", label: "shitsumonAdv.certStage" },
@@ -380,8 +385,10 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "yakusho", label: "yakusho.certStage" },
   { id: "ginko", label: "ginko.certStage" },
   { id: "gomi", label: "gomi.certStage" },
+  { id: "kyoto", label: "kyoto.certStage" },
   { id: "bosai", label: "bosai.certStage" },
   { id: "yubin", label: "yubin.certStage" },
+  { id: "kyuryo", label: "kyuryo.certStage" },
 ];
 
 /**

@@ -1,8 +1,8 @@
 {
   "id": "stage2",
-  "title": "はじめての 仕事：バグを 報告しよう！",
-  "subtitle": "テスターとして バグを 見つけて、ヘンディさんに 報告します。",
-  "day": "04-02",
+  "title": "はじめての 仕事：バグを さがそう！",
+  "subtitle": "テスト画面の なぞを 解いて、バグを 見つけます。",
+  "day": "04-01",
   "chapters": [
     {
       "no": 1,
@@ -10,7 +10,7 @@
     },
     {
       "no": 2,
-      "title": "バグを 見つけて 報告しよう"
+      "title": "バグの なぞを 解こう"
     }
   ],
   "words": [
@@ -55,33 +55,34 @@
         {
           "t": "say",
           "who": "me",
-          "text": "昨日は 入社式でした。"
+          "text": "研修が おわりました。"
         },
         {
           "t": "say",
-          "who": "me",
-          "text": "今日から 仕事が 始まります。"
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "いよいよ はじめての 仕事です！"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "ヘンディさんが 席に います。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "まず、元気に あいさつしましょう。"
+          "text": "ヘンディさんの 席へ 行きましょう。"
         },
         {
           "t": "objective",
-          "text": "ヘンディさんに あいさつしよう",
+          "text": "ヘンディさんの 席へ 行こう",
           "target": "hendy",
           "arrow": true,
-          "hints": [
-            "ヘンディさんを クリックして、マイクで「おはようございます！」と 言いましょう。"
-          ]
+          "hints": ["光って いる ヘンディさんを クリックしましょう。"],
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "hendy",
+              "text": "矢印の 下の 人を 見ましょう。"
+            },
+            "near": "ヘンディさんを クリックすると、話が 聞けます。"
+          }
         },
         {
           "t": "wait",
@@ -95,35 +96,9 @@
           "target": "hendy"
         },
         {
-          "t": "panel",
-          "id": "talk",
-          "mode": "morning"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "昨日、ヘンディさんが たくさん 教えて くれました。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "次の 朝は、もう一度 お礼を 言います。"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "morning-thanks"
-        },
-        {
-          "t": "tip",
-          "id": "yokujitsu-orei"
-        },
-        {
           "t": "say",
           "who": "hendy",
-          "text": "%nickname%さんの はじめての 仕事が 決まりました。"
+          "text": "%nickname%さんの はじめての 仕事です。"
         },
         {
           "t": "say",
@@ -131,13 +106,18 @@
           "text": "「テスター」の 仕事です。"
         },
         {
-          "t": "say",
-          "who": "hendy",
-          "text": "テストする 画面を 使って、バグを 見つけます。"
-        },
-        {
           "t": "tip",
           "id": "tester"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "テスト画面に バグが かくれて います。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "なぞを 解く ように 見つけて ください。"
         },
         {
           "t": "say",
@@ -157,7 +137,15 @@
           "text": "自分の 席で NMChatを 読もう",
           "target": "my-desk",
           "arrow": true,
-          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
+          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-desk",
+              "text": "パソコンが ある 席を 見ましょう。"
+            },
+            "near": "自分の 席を クリックすると、パソコンが 開きます。"
+          }
         },
         {
           "t": "wait",
@@ -182,12 +170,12 @@
           "t": "memo-add",
           "id": "tester-job",
           "title": "テスターの 仕事",
-          "text": "自分の パソコンで 画面を テストする。バグを 見つけたら 報告書に 書いて、ヘンディさんに 声で 報告する。"
+          "text": "画面の きまりと、本当の 動きを くらべる。バグを 見つけたら 報告書に 書いて、ヘンディさんに 声で 報告する。"
         },
         {
           "t": "todo-add",
           "id": "find-bug",
-          "text": "パソコンで バグを 見つけて 報告書を 書く"
+          "text": "パソコンで バグを 2つ 見つけて 報告書を 書く"
         },
         {
           "t": "todo-add",
@@ -199,7 +187,7 @@
     {
       "id": "s02-bug-work",
       "chapter": 2,
-      "title": "バグを 見つけて 報告しよう",
+      "title": "バグの なぞを 解こう",
       "scene": "office-floor",
       "spawn": "elevator",
       "words": ["gamen", "sosa", "hyoji", "kakunin", "issue"],
@@ -212,7 +200,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "自分の 席の パソコンで、テストする 画面を 開きましょう。"
+          "text": "パソコンで なぞの カードを 開きましょう。"
         },
         {
           "t": "panel",
@@ -242,7 +230,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "バグを 直しました。確認して ください。"
+          "text": "すぐ 直しました。確認して ください。"
         },
         {
           "t": "say",
@@ -263,10 +251,18 @@
         },
         {
           "t": "objective",
-          "text": "自分の 席で イシューを 見よう",
+          "text": "自分の 席で プルリクエストを 見よう",
           "target": "my-desk",
           "arrow": true,
-          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
+          "hints": ["パソコンが ある 自分の 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["seki", "pull-request"],
+            "look": {
+              "target": "my-desk",
+              "text": "パソコンが ある 席を 見ましょう。"
+            },
+            "near": "自分の 席を クリックすると、パソコンが 開きます。"
+          }
         },
         {
           "t": "wait",
@@ -314,33 +310,8 @@
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "もう 夕方です。1日の 仕事が 終わります。"
-        },
-        {
-          "t": "say",
           "who": "hendy",
-          "text": "最後に、日報を NMChatに 書きましょう。"
-        },
-        {
-          "t": "tip",
-          "id": "nippo"
-        },
-        {
-          "t": "panel",
-          "id": "wrap-report",
-          "mode": "stage2-nippo"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "次は、新しい プロジェクトに 入りましょう。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "お客さまと ミーティングを します。"
+          "text": "あとで、小さい 仕事も お願いしますね。"
         },
         {
           "t": "unfocus"

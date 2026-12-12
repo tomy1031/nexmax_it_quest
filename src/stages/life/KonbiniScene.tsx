@@ -11,7 +11,11 @@ import { t } from "@/lib/t";
 import { onFx, questEvents } from "@/stages/events";
 import {
   bagGeometry,
+  BRAND,
+  BRAND_DARK,
+  BRAND_SUB,
   CASE_Z,
+  chickenGeometry,
   CLERK_POS,
   COUNTER_X,
   COUNTER_Y,
@@ -22,6 +26,7 @@ import {
   doorLeafGeometry,
   drawNightStreet,
   fridgeGlassGeometry,
+  HOT_CASE_Z,
   itemFacing,
   itemGeometry,
   itemPos,
@@ -48,17 +53,21 @@ import type { Rect, V3 } from "@/three/layout";
 import { player } from "@/three/player";
 
 /**
- * コンビニ（帰り道。夜の 店）。部屋: x -5〜5・z -4〜4。入口は 手前（+z）の ガラスの かべの 自動ドア。
- *   左の かべ = 冷蔵の ケース（おにぎり・弁当・サンドイッチ・お茶・プリン。6つを 1つずつ 押せる）
+ * コンビニ（1日目の 帰り道。夕方の 店。docs/design/12_1日目の流れ.md §1-9）。部屋: x -5〜5・z -4〜4。
+ * 入口は 手前（+z）の ガラスの かべの 自動ドア。
+ *   左の かべ = 冷蔵の ケース（ツナマヨ・さけの おにぎり・弁当・たまごサンド・お茶・プリン。6つを 1つずつ 押せる）
  *   おくの かべ = 飲み物の 冷蔵庫／まん中 = 商品の たな 2つ／右 = レジの 台・店員・電子レンジ・温かい 食べ物の ケース
  * 進むのに 要る 物（商品・名前と ねだんの 札・レジの 画面・店の 名前）は 3D の 中に 置く（必ず守るルール10）。
  * 形は konbini-parts.ts（工場の 道具で 作る）。
  *
  * 台本との 約束:
- *   地点: door・shelf・aisle・register／アップ: case・clerk・microwave
+ *   地点: door・shelf・aisle・register／アップ: case・hotcase・clerk・microwave
  *   押せる 物: item-<id>（item:chosen を 待つ 間）・clerk・door-out
- *   演出（fx）: item-on-counter・microwave-on・bag・register-total
- *   商品を 押すと、変数 item（名前）・itemid・price を 入れて「item:chosen」を 出す。
+ *   演出（fx）: customer-leave（前の 客が 帰る）・item-on-counter・microwave-on・chicken（声で たのんだ
+ *     フライドチキンが 台に 出る）・bag・register-total
+ *   商品を 押すと、変数 item（名前）・itemid・price・total（＋フライドチキン）を 入れて「item:chosen」を 出す。
+ * 店は 作り物（ネクマート）。札には 一般の 名前だけを 書く。本物の 商品の 名前（ファミチキ など）は
+ * 豆知識（konbini-ninki）と 食べ物ずかんでだけ 出す（docs/research/コンビニの食べ物.md）。
  */
 
 /** 台本が 待つ 合図（ケースから 商品を 1つ 決めた）。 */
@@ -76,12 +85,36 @@ const itemName = (id: string): string => label(`konbini.item.${id}`);
  */
 const DONE_AT: Record<string, string[]> = {
   "s02-register": [],
-  "s03-eat": ["item-on-counter", "register-total", "bag"],
+  "s03-eat": ["customer-leave", "item-on-counter", "chicken", "register-total", "bag"],
 };
+/** レジの 横の フライドチキンの ねだん（声で たのむ。合計 %total% に 足す）。 */
+const CHICKEN_PRICE = 240;
+/** 温かい ケースの 札（上の 段から 順に。konbini-parts の hotCase と 同じ ならび）。 */
+const HOT_ROWS: { key: string; price: number }[] = [
+  { key: "konbini.hot.nikuman", price: 180 },
+  { key: "konbini.hot.chicken", price: CHICKEN_PRICE },
+  { key: "konbini.hot.karaage", price: 250 },
+];
+/** 選んだ 商品が 食べ物ずかんに 入る ときの 料理（content/foods.json の id）。お茶と お弁当は 入らない。 */
+const FOOD_OF: Partial<Record<KonbiniItemId, string>> = {
+  "onigiri-tunamayo": "onigiri",
+  "onigiri-sake": "onigiri",
+  "tamago-sando": "tamago-sando",
+  pudding: "purin",
+};
+/** 選んだ 商品の 台本の 変数。 */
+function itemVars(id: KonbiniItemId, price: number): Record<string, string> {
+  return {
+    item: itemName(id),
+    itemid: id,
+    price: String(price),
+    total: String(price + CHICKEN_PRICE),
+  };
+}
 /** とちゅうの 場面から 始めた ときに、選んだ ことに する 商品（セリフの %item%・%price% と、台の 上の 物に 使う）。 */
 const DEFAULT_ITEM: KonbiniItemId = KONBINI_ITEMS[0]!.id;
 
-/** 店員（名前の 無い 人）。店の 色の 制服。 */
+/** 店員（名前の 無い 人）。店の 色の 制服（空色の 上着に 若草色の ネクタイ）。 */
 const CLERK: AvatarConfig = {
   ...DEFAULT_AVATAR,
   outfit: "suit",
@@ -90,9 +123,9 @@ const CLERK: AvatarConfig = {
   hairStyle: "bob",
   height: 160,
   eyes: "smile",
-  suit: "#1fa39a",
+  suit: BRAND,
   shirt: "#ffffff",
-  tie: "#ffd23f",
+  tie: BRAND_SUB,
   pants: "#2c2f36",
   bag: false,
 } as AvatarConfig;
@@ -101,6 +134,13 @@ const CUSTOMERS: { look: AvatarConfig; pos: V3; yaw: number }[] = [
   { look: { ...npcLook(2, "casual"), bag: false }, pos: [-0.6, 0, -2.72], yaw: Math.PI },
   { look: { ...npcLook(7, "suit"), bag: true }, pos: [-2.4, 0, 3.02], yaw: 0 },
 ];
+
+/** レジに 並んで いた 前の 客（名前の 無い 人）。お弁当を 温めて もらう 間、台の はしで 待つ。 */
+const LINE_CUSTOMER = {
+  look: { ...npcLook(4, "suit"), bag: true } as AvatarConfig,
+  pos: [2.85, 0, 1.65] as V3,
+  yaw: Math.atan2(CLERK_POS[0] - 2.85, CLERK_POS[2] - 1.65),
+};
 
 /** ケースの 前で 立つ 所（ケースの 手前の はし。アップの カメラと 商品の 間に 立たない）。 */
 const SHELF_STAND: V3 = [-3.4, 0, 0.8];
@@ -114,6 +154,10 @@ const REGISTER_STAND: V3 = [2.75, 0, CLERK_POS[2]];
 const DOOR_STAND: V3 = [DOOR_X, 0, 1.5];
 /** レジの 台の 上で、商品と レジぶくろを 置く 所。 */
 const ON_COUNTER: V3 = [COUNTER_X - 0.08, COUNTER_Y, CLERK_POS[2]];
+/** 声で たのんだ フライドチキンを 置く 所（商品の 横）。 */
+const CHICKEN_ON_COUNTER: V3 = [COUNTER_X - 0.1, COUNTER_Y, CLERK_POS[2] + 0.24];
+/** 温かい ケースの 上の 札（名前と ねだん）。客の ほう（-x）を 向く。 */
+const HOT_SIGN: V3 = [COUNTER_X - 0.05, COUNTER_Y + 0.82, HOT_CASE_Z];
 /** 客に 見せる レジの 画面。 */
 const SCREEN_POS: V3 = [COUNTER_X - 0.158, COUNTER_Y + 0.5, REGISTER_Z - 0.3];
 
@@ -157,6 +201,8 @@ export function KonbiniScene() {
     shots: {
       // ケースの 6つの 商品と 札が 全部 入る
       case: { pos: [-2.25, 1.5, CASE_Z], look: [-4.6, 1.17, CASE_Z], fov: 52 },
+      // レジの 横の 温かい ケースと、上の 札（名前と ねだん）。セリフの 枠に かくれない ように、少し 下から 引いて 見る
+      hotcase: { pos: [1.75, 1.5, HOT_CASE_Z], look: [3.5, 1.25, HOT_CASE_Z], fov: 48 },
       // レジの 台ごしに、店員と レジの 画面（自分は 画面の 右の 外に いる）
       clerk: { pos: [2.55, 1.55, -1.15], look: [3.9, 1.22, -0.85], fov: 46 },
       microwave: { pos: [2.7, 1.5, -2.1], look: [4.6, 1.12, MICROWAVE_POS[2]], fov: 36 },
@@ -168,7 +214,7 @@ export function KonbiniScene() {
 
   const line = usePlay((s) => s.line);
   const itemId = usePlay((s) => s.vars.itemid) as KonbiniItemId | undefined;
-  const price = usePlay((s) => s.vars.price) ?? "";
+  const total = usePlay((s) => s.vars.total) ?? "";
   const picking = usePlay((s) => s.waitingFor === ITEM_CHOSEN);
   const showClerk = useWaiting("clerk");
   const showDoor = useWaiting("door-out");
@@ -176,7 +222,9 @@ export function KonbiniScene() {
   const done = useMemo(() => DONE_AT[usePlay.getState().sectionId] ?? [], []);
   const [onCounter, setOnCounter] = useState(() => done.includes("item-on-counter"));
   const [bag, setBag] = useState(() => done.includes("bag"));
-  const [total, setTotal] = useState(() => done.includes("register-total"));
+  const [showTotal, setShowTotal] = useState(() => done.includes("register-total"));
+  const [chicken, setChicken] = useState(() => done.includes("chicken"));
+  const [customerGone, setCustomerGone] = useState(() => done.includes("customer-leave"));
   const [heating, setHeating] = useState(false);
 
   // とちゅうの 場面から 始めた ときは、商品が まだ 決まって いない。はじめの 商品を 選んだ ことに する
@@ -184,9 +232,7 @@ export function KonbiniScene() {
     const s = usePlay.getState();
     if (!(s.sectionId in DONE_AT) || s.vars.itemid) return;
     const item = KONBINI_ITEMS.find((i) => i.id === DEFAULT_ITEM)!;
-    usePlay.setState({
-      vars: { ...s.vars, item: itemName(item.id), itemid: item.id, price: String(item.price) },
-    });
+    usePlay.setState({ vars: { ...s.vars, ...itemVars(item.id, item.price) } });
   }, []);
 
   useEffect(() => {
@@ -194,7 +240,9 @@ export function KonbiniScene() {
     const off = onFx((id) => {
       if (id === "item-on-counter") setOnCounter(true);
       if (id === "bag") setBag(true);
-      if (id === "register-total") setTotal(true);
+      if (id === "register-total") setShowTotal(true);
+      if (id === "chicken") setChicken(true);
+      if (id === "customer-leave") setCustomerGone(true);
       if (id === "microwave-on") {
         setHeating(true);
         window.clearTimeout(timer);
@@ -216,11 +264,10 @@ export function KonbiniScene() {
         const id = name.slice("click:item-".length);
         const hit = KONBINI_ITEMS.find((i) => i.id === id);
         if (!hit) return;
-        usePlay.setState((s) => ({
-          vars: { ...s.vars, item: itemName(hit.id), itemid: hit.id, price: String(hit.price) },
-        }));
-        // おにぎりを 選んだら、食べ物ずかんに 入る（ずかんから「調べる」が できる。content/foods.json の onigiri）
-        if (hit.id.startsWith("onigiri")) useGame.getState().eatFood("onigiri");
+        usePlay.setState((s) => ({ vars: { ...s.vars, ...itemVars(hit.id, hit.price) } }));
+        // おにぎり・たまごサンド・プリンを 選んだら、食べ物ずかんに 入る（content/foods.json の level: konbini）
+        const food = FOOD_OF[hit.id];
+        if (food) useGame.getState().eatFood(food);
         // 台本は いま「click:item-…」を 受け取って、待ち直す ところ。待ち直した あとに 合図を 出す
         // （すぐ 出すと、台本が まだ 待って いないので 合図が すてられ、商品を 押しても 進まなかった）
         window.setTimeout(() => questEvents.emit(ITEM_CHOSEN), 0);
@@ -234,6 +281,7 @@ export function KonbiniScene() {
   const glass = useMemo(() => fridgeGlassGeometry(), []);
   const facings = useMemo(() => KONBINI_ITEMS.map((i) => itemFacing(i.id)), []);
   const bagGeo = useMemo(() => bagGeometry(), []);
+  const chickenGeo = useMemo(() => chickenGeometry(), []);
   const chosenGeo = useMemo(
     () => (itemId && KONBINI_ITEMS.some((i) => i.id === itemId) ? itemGeometry(itemId) : undefined),
     [itemId],
@@ -253,12 +301,12 @@ export function KonbiniScene() {
   );
   useEffect(
     () => () => {
-      for (const g of [room, lights, warm, glass, bagGeo, ...facings]) g.dispose();
+      for (const g of [room, lights, warm, glass, bagGeo, chickenGeo, ...facings]) g.dispose();
       lightMat.dispose();
       warmMat.dispose();
       glassMat.dispose();
     },
-    [room, lights, warm, glass, bagGeo, facings, lightMat, warmMat, glassMat],
+    [room, lights, warm, glass, bagGeo, chickenGeo, facings, lightMat, warmMat, glassMat],
   );
   useEffect(() => () => chosenGeo?.dispose(), [chosenGeo]);
 
@@ -312,10 +360,10 @@ export function KonbiniScene() {
         fontText={sign}
         deps={[sign]}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#0f6f66";
+          ctx.fillStyle = BRAND_DARK;
           ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = "#ffd23f";
-          ctx.fillRect(0, h * 0.92, w, h * 0.08);
+          ctx.fillStyle = BRAND_SUB;
+          ctx.fillRect(0, h * 0.86, w, h * 0.14);
           if (sign)
             drawRuby(ctx, sign, w / 2, h * 0.7, {
               size: h * 0.42,
@@ -333,7 +381,7 @@ export function KonbiniScene() {
         doubleSide
         fontText={t("food.register")}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#0f6f66";
+          ctx.fillStyle = BRAND_DARK;
           ctx.fillRect(0, 0, w, h);
           drawRuby(ctx, t("food.register"), w / 2, h * 0.64, {
             size: h * 0.42,
@@ -435,6 +483,7 @@ export function KonbiniScene() {
                 });
               }}
             />
+            {item.id === NO1_ITEM && <No1Badge position={[pos[0] + 0.1, pos[1] + 0.3, pos[2]]} />}
           </group>
         );
       })}
@@ -456,14 +505,14 @@ export function KonbiniScene() {
         position={SCREEN_POS}
         rotation={[0, -Math.PI / 2, 0]}
         emissive
-        deps={[total, price]}
+        deps={[showTotal, total]}
         draw={(ctx, w, h) => {
           ctx.fillStyle = "#10151c";
           ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = "#1fa39a";
+          ctx.fillStyle = BRAND;
           ctx.fillRect(w * 0.06, h * 0.84, w * 0.88, h * 0.04);
-          if (total && price)
-            drawRuby(ctx, `¥${price}`, w / 2, h * 0.7, {
+          if (showTotal && total)
+            drawRuby(ctx, `¥${total}`, w / 2, h * 0.7, {
               size: h * 0.56,
               color: "#ffffff",
               align: "center",
@@ -484,6 +533,16 @@ export function KonbiniScene() {
           raycast={() => null}
         />
       )}
+      {chicken && !bag && (
+        <mesh
+          geometry={chickenGeo}
+          material={FLAT}
+          position={CHICKEN_ON_COUNTER}
+          rotation={[0, -Math.PI / 2, 0]}
+          raycast={() => null}
+        />
+      )}
+      <HotCaseSign />
       {bag && (
         <mesh
           geometry={bagGeo}
@@ -516,6 +575,19 @@ export function KonbiniScene() {
         </group>
       </Interactable>
 
+      {/* レジに 並んで いた 前の 客（お弁当を 温めて もらって、帰る） */}
+      {!customerGone && (
+        <group position={LINE_CUSTOMER.pos} rotation={[0, LINE_CUSTOMER.yaw, 0]}>
+          <Suspense fallback={null}>
+            <Chibi
+              config={LINE_CUSTOMER.look}
+              motion={line?.who === "people" ? "talking" : "idle"}
+              phase={0.6}
+            />
+          </Suspense>
+        </group>
+      )}
+
       {/* ほかの 客 */}
       {CUSTOMERS.map((c, i) => (
         <group key={i} position={c.pos} rotation={[0, c.yaw, 0]}>
@@ -542,7 +614,89 @@ export function KonbiniScene() {
   );
 }
 
-/** 小さい 札（こい 緑の 地に 白い 字。客の ほう＝-x を 向く）。 */
+/** 人気 1位の 商品（ツナマヨの おにぎり。4つの 大きい コンビニで 1位。docs/research/コンビニの食べ物.md の 4）。 */
+const NO1_ITEM: KonbiniItemId = "onigiri-tunamayo";
+
+/** 「人気 No.1」の 小さい 札（商品の 上に 立つ。赤い 地に 白い 字。客の ほう＝+x を 向く）。 */
+function No1Badge({ position }: { position: V3 }) {
+  const text = label("konbini.no1");
+  return (
+    <CanvasPanel
+      width={0.34}
+      height={0.12}
+      ppm={600}
+      position={position}
+      rotation={[0, Math.PI / 2, 0]}
+      fontText={text}
+      deps={[text]}
+      draw={(ctx, w, h) => {
+        ctx.fillStyle = "#d9433a";
+        ctx.beginPath();
+        ctx.roundRect(0, 0, w, h, h * 0.3);
+        ctx.fill();
+        if (text)
+          drawRuby(ctx, `★ ${text}`, w / 2, h * 0.8, {
+            size: h * 0.42,
+            color: "#ffffff",
+            rubyColor: "#ffffff",
+            align: "center",
+          });
+      }}
+    />
+  );
+}
+
+/** 温かい ケースの 上の 札（上から 肉まん・フライドチキン・からあげ。名前と ねだん）。 */
+function HotCaseSign() {
+  const title = label("konbini.hot.title");
+  const rows = HOT_ROWS.map((r) => ({ name: label(r.key), price: r.price }));
+  const all = [title, ...rows.map((r) => r.name)].join(" ");
+  return (
+    <CanvasPanel
+      width={0.62}
+      height={0.4}
+      ppm={600}
+      position={HOT_SIGN}
+      rotation={[0, -Math.PI / 2, 0]}
+      fontText={all}
+      deps={[all]}
+      draw={(ctx, w, h) => {
+        ctx.fillStyle = "#fffaf0";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = BRAND_DARK;
+        ctx.fillRect(0, 0, w, h * 0.27);
+        if (title)
+          drawRuby(ctx, title, w / 2, h * 0.22, {
+            size: h * 0.12,
+            color: "#ffffff",
+            rubyColor: "#ffffff",
+            align: "center",
+          });
+        rows.forEach((r, i) => {
+          const y = h * (0.47 + i * 0.22);
+          ctx.fillStyle = i % 2 ? "#fff1d6" : "#fffaf0";
+          ctx.fillRect(0, y - h * 0.17, w, h * 0.22);
+          if (r.name)
+            drawRuby(ctx, r.name, w * 0.05, y, {
+              size: h * 0.11,
+              color: "#3b2c23",
+              align: "left",
+            });
+          drawRuby(ctx, `¥${r.price}`, w * 0.95, y, {
+            size: h * 0.12,
+            color: "#c8382e",
+            align: "right",
+          });
+        });
+        ctx.strokeStyle = "#8f6626";
+        ctx.lineWidth = h * 0.02;
+        ctx.strokeRect(0, 0, w, h);
+      }}
+    />
+  );
+}
+
+/** 小さい 札（こい 青の 地に 白い 字。客の ほう＝-x を 向く）。 */
 function SmallSign({
   position,
   width,
@@ -564,9 +718,9 @@ function SmallSign({
       fontText={text}
       deps={[text]}
       draw={(ctx, w, h) => {
-        ctx.fillStyle = "#0f6f66";
+        ctx.fillStyle = BRAND_DARK;
         ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#ffd23f";
+        ctx.fillStyle = BRAND_SUB;
         ctx.fillRect(0, h * 0.9, w, h * 0.1);
         if (text)
           drawRuby(ctx, text, w / 2, h * 0.74, {

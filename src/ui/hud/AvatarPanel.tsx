@@ -58,7 +58,8 @@ import { IconCheck } from "@/ui/icons";
  * どうぶつの森のような、明るくパステルな 着がえスタジオと、目・まゆ・鼻・口・ほっぺ・ぼうし・
  * めがね・クロマー・着ぐるみ・バッグ・ポーズ確認で、自分だけの個性を 楽しく作れる。
  *
- * mode="suit": 入社式の日。スーツでないと決定できない（企画メモ「スーツ着用とあるので、着替えをする」）。
+ * mode="today": 入社式の 日の 朝の 着がえ。服は どれでも 選べる（tomy さん 2026-12-11「どんな服でも選べるようにする。
+ * みんなが何を選ぶか（変な服も）を見るのも楽しい」）。案内の「スーツで 来て ください。」を 上に 出すだけで、止めない。
  */
 
 type Category = "presets" | "face" | "hair" | "outfit" | "items";
@@ -517,14 +518,14 @@ const FOCUS: Record<SubTab, { y: number; d: number }> = {
   accessory: { y: 0.93, d: 1.76 },
 };
 
-export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: () => void }) {
+export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone: () => void }) {
   const avatar = useGame((s) => s.avatar);
   const nickname = useGame((s) => s.profile.nickname);
   const setAvatar = useGame((s) => s.setAvatar);
 
-  // 入社式（mode="suit"）は 服タブから 開く（e2e と 流れに 合わせる）。自由着がえは おすすめから！
-  const [cat, setCat] = useState<Category>(mode === "suit" ? "outfit" : "presets");
-  const [sub, setSub] = useState<SubTab>(mode === "suit" ? "outfit" : "presets");
+  // 入社式の 朝（mode="today"）は 服タブから 開く（e2e と 流れに 合わせる）。自由着がえは おすすめから！
+  const [cat, setCat] = useState<Category>(mode === "today" ? "outfit" : "presets");
+  const [sub, setSub] = useState<SubTab>(mode === "today" ? "outfit" : "presets");
   const [hairGroup, setHairGroup] = useState<HairGroup>("all");
   const [backdrop, setBackdrop] = useState<BackdropId>("rainbow");
   const [pose, setPose] = useState<ChibiMotion>("idle");
@@ -623,7 +624,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
     setHistory((h) => [...h.slice(-19), avatar]);
     setAvatar(
       buildRandomAvatar(
-        mode,
+        "free",
         HAIR_STYLES.map(([hs]) => hs),
       ),
     );
@@ -631,13 +632,6 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
   };
 
   const finish = () => {
-    if (mode === "suit" && avatar.outfit !== "suit") {
-      setWarn("avatar.needSuit");
-      setCat("outfit");
-      setSub("outfit");
-      playSfx("ng");
-      return;
-    }
     playSfx("ok");
     onDone();
   };
@@ -656,7 +650,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
   const curBag = bagStyleOf(avatar);
   const curCheek = cheekOf(avatar);
   const curCasual = casualStyleOf(avatar);
-  const presets = mode === "suit" ? SUIT_PRESETS : FREE_PRESETS;
+  // 朝の 着がえでは、スーツの おすすめを 先に（ほかの 服の おすすめも 選べる）
+  const presets =
+    mode === "today"
+      ? [...SUIT_PRESETS, ...FREE_PRESETS.filter((p) => !SUIT_PRESETS.some((q) => q.id === p.id))]
+      : FREE_PRESETS;
 
   /** 色の見本＋自由カラーピッカー（はだ・スーツは 見本だけ）。 */
   const swatches = (
@@ -1500,6 +1498,19 @@ export function AvatarEditor({ mode, onDone }: { mode: "suit" | "free"; onDone: 
             </div>
           )}
         </div>
+
+        {/* 朝の 着がえ: NMChat の 案内（スーツで 来て ください）。選ぶのは 自由 */}
+        {mode === "today" && (
+          <p
+            className="flex items-center gap-2 rounded-2xl border-2 border-[#9cc7e8] bg-[#eef7ff] px-4 py-2 text-base font-extrabold text-[#2c4a66]"
+            data-testid="avatar-today-note"
+          >
+            <span aria-hidden className="text-xl">
+              📩
+            </span>
+            <RubyText text={t("avatar.todayNote")} />
+          </p>
+        )}
 
         {/* 注意メッセージ */}
         {warn && (

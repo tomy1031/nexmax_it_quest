@@ -12,7 +12,7 @@ const NEXMAX_POSES = ["hello.webp", "cheer.webp", "guide.webp"] as const;
 
 /**
  * ステージ選択の 縦型「全ステージ 一覧（順番）」（docs/design/10_ステージ選択と今後のステージ.md）。
- * 全 23 ステージを エリアごとに 順番に 見渡せ、押すと そのエリアと ステージカードが 同時に 切り替わる。
+ * 全ステージを エリアごとに 順番に 見渡せ、押すと そのエリアと ステージカードが 同時に 切り替わる。
  */
 export function TownMap<Id extends string | number>({
   areas,
@@ -129,17 +129,22 @@ export function TownMap<Id extends string | number>({
                       role="tab"
                       aria-selected={on}
                       className={`relative flex w-full items-center gap-1.5 rounded-2xl border-2 px-2 py-1.5 text-left text-xs leading-tight font-extrabold transition-transform ${
+                        s.isNew && !s.cleared ? "next-glow" : ""
+                      } ${
                         on
                           ? "border-[#7cf2c0] bg-[linear-gradient(180deg,#2bb980,#1d8e61)] text-white shadow-sm"
-                          : night
-                            ? "border-[#3c4d87] bg-[#2f3e75] text-white hover:bg-[#3a4b88]"
-                            : s.locked
-                              ? "text-cocoa/85 border-[#e8dcc7] bg-[#f7f1e5] hover:bg-[#efe6d6]"
-                              : "text-ink border-[#e7d6b8] bg-[#fffdf8] hover:-translate-y-0.5 hover:border-[#7cd6b0]"
+                          : s.isNew && !s.cleared
+                            ? "text-ink border-[#38bdf8] bg-[#effaff] hover:-translate-y-0.5"
+                            : night
+                              ? "border-[#3c4d87] bg-[#2f3e75] text-white hover:bg-[#3a4b88]"
+                              : s.locked
+                                ? "text-cocoa/85 border-[#e8dcc7] bg-[#f7f1e5] hover:bg-[#efe6d6]"
+                                : "text-ink border-[#e7d6b8] bg-[#fffdf8] hover:-translate-y-0.5 hover:border-[#7cd6b0]"
                       }`}
                       onClick={() => onSelect(s.id)}
                       data-testid={`list-stage-tab-${s.id}`}
                       data-cleared={s.cleared}
+                      data-next={s.isNew && !s.cleared}
                     >
                       {/* 状態バッジ（nanobanana アイコン / 番号） */}
                       <span

@@ -5,23 +5,24 @@ import { micReady, tapMic } from "./helpers";
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
 
 /**
- * ステージ2「はじめての 仕事：バグを 報告しよう！」（テスター業務）を 最初から 修了証まで 通す。
+ * ステージ2「はじめての 仕事：バグを さがそう！」（1日目の 午後の バグ探しの なぞ解き。docs/design/12_1日目の流れ.md §1-5）を
+ * 最初から 修了証まで 通す。
  * - 顔写真を 保存した 状態で、自分の セリフ枠に 顔写真が 表示されない こと（tomy さん 2026-12-04）
- * - 第1章: ヘンディさんに あいさつ → 豆知識（テスター）→ NMChat #tester-project
+ * - 第1章: ヘンディさんの 席へ → 豆知識（テスター）→ NMChat #tester-project（朝の あいさつ・次の 朝の お礼は 無い）
  * - 第2章:
+ *   なぞの カードは 今日の 2まい だけ（おまけは しまって ある）。3段の ヒント（1 ことば → 2 テスト画面の 中の カートが 光る → 3 考え方）
  *   1回目（food）: テスト画面の iframe 表示 → バグ報告書 記入 → 最初の 1回だけ タイミングの 豆知識
  *     → ヘンディさん 電話中（クリックで 注意）→ 「待つ」暗転 → 話し中 → 「待つ」暗転 → OK
  *     → Gemini Decision 1 声かけ 失敗→やり直し→合格 → 「大丈夫です。どうしましたか？」＋報告テンプレート＋Live API 接続
  *     → バグ報告 採点 失敗→やり直し→合格
  *   2回目（login）: タイミング豆知識は 出ない → ヘンディさん いそがしい → 声かけ合格 → 「5分待ってください」
  *     → 「5分待つ」暗転 → 必ず 話しかけOK → 声かけ合格 → バグ報告 合格
- *   3回目（notice）: いきなり 話しかけOK → 声かけ合格 → バグ報告 合格 → テスターの 仕事を おわる
- *   報告書の 4つの 欄は、そのまま イシュー（#12〜#14）に なる（B1）
- *   プルリクエスト（#15）: 読む 確認 → 行を 選んで 質問（ていねいで ない → 不合格 → 合格・ヘンディさんの 返事。B3）→ Approve
- *   イシュー: 自分が 作った イシューが 一覧に 出る → #12 に コメントして 閉じる
- *   夕方の 日報（B4）: 明日 する ことが 無い → 不合格 → 書き足して 合格 → 修了証
+ *   2つ 解くと「今日の なぞ クリア！」・解決の スタンプ・おまけの カードが 開く（「もっと さがす」）→ パソコンの 上から おわる
+ *   報告書の 4つの 欄は、そのまま イシュー（#12・#13）に なる（B1）
+ *   プルリクエスト（#14）: 読む 確認 → 行を 選んで 質問（ていねいで ない → 不合格 → 合格・ヘンディさんの 返事。B3）→ Approve
+ *   イシュー: 自分が 作った イシューが 一覧に 出る → #12 に コメントして 閉じる → 修了証（日報は 出ない。2日目以降）
  *   1回目の 報告の 合格の あと「🔥 見本なしで 話す」（上級。09 §7-7）: ヘンディさんが 答えに 合わせて もう1つ 聞く（2往復）。
- *   2回目・3回目は 押さない（押さなければ 今までと 同じ）
+ *   2回目は 押さない（押さなければ 今までと 同じ）
  */
 
 const SHOTS = "e2e-screens";
@@ -29,6 +30,7 @@ mkdirSync(SHOTS, { recursive: true });
 
 type Play = {
   sectionId: string;
+  hintLevel: number;
   line: { who: string; text: string } | null;
   verdict: { ok: boolean } | null;
   tip: string | null;
@@ -236,13 +238,13 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
 
   // ステージ選択: ステージ2は 最初 ロック、?unlock=1 で 開く
   await page.goto("/stages");
-  await page.getByTestId("area-tab-work").click();
+  await page.getByTestId("area-tab-day1pm").click();
   await page.getByTestId("stage-tab-2").click();
   await expect(page.getByTestId("stage-card-2")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("stage2-start")).toBeDisabled();
 
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-work").click();
+  await page.getByTestId("area-tab-day1pm").click();
   await page.getByTestId("stage-tab-2").click();
   await expect(page.getByTestId("stage2-start")).toBeEnabled();
   await page.waitForTimeout(800);
@@ -257,16 +259,12 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
     ({ passGrade, failGrade }) => {
       (window as unknown as { __fakeLive: unknown }).__fakeLive = {
         answers: [
-          "おはようございます！",
-          // 次の 朝の お礼（morning-thanks）
-          "昨日はありがとうございました",
           "フード注文画面で押しました",
           "フード注文画面でカートに入れてプラスを押しました。すると合計の金額が変わりませんでした。本当は合計も変わるはずです。",
           // 1回目の 合格の あとの 見本なしの 会話（2往復）
           "はい、いつも起きます。3回やりました。",
           "いいえ、この画面だけです。",
           "ログイン画面でパスワードを表示を押しました。するとログインしてしまいました。本当はパスワードが表示されるはずです。",
-          "お知らせ画面でお知らせを見るを閉じたあともう一度押しました。すると開きませんでした。本当はもう一度開くはずです。",
         ],
         reply: "わかりました。確認しますね。",
       };
@@ -276,13 +274,11 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
           "ok", // 1回目: 合格
           "ok", // 2回目（busy）: 合格 → 「5分待ってください」
           "ok", // 2回目（5分待ったあと free）: 合格
-          "ok", // 3回目（いきなり free）: 合格
         ],
         bugReport: [
           failGrade, // 1回目: 不合格 → やり直し
           passGrade, // 1回目: 合格
           passGrade, // 2回目: 合格
-          passGrade, // 3回目: 合格
         ],
       };
     },
@@ -292,6 +288,7 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
   let checkedNoFacePhoto = false;
   const words = newWordsLog();
   let ranTester = false;
+  let sawNippo = false;
   // 重い 機械（ほかの テストと 同時に 動く とき）では 5分を こえる ので、長めに とる（1本の 持ち時間は 22分）
   const deadline = Date.now() + 15 * 60 * 1000;
 
@@ -337,13 +334,29 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
       }
       if (p.panel.id === "tester" && !ranTester) {
         ranTester = true;
+        // 3D の 目当て（自分の 席へ）にも 3段の ヒントが 出る（?fast=1 では 0.7秒で 3段。案内の 帯の 上）
+        await expect(page.getByTestId("hint-bubble")).toHaveAttribute("data-level", "3", {
+          timeout: 8000,
+        });
+        await expect(page.getByTestId("hint-word-seki")).toBeVisible();
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${SHOTS}/s2-tester-ladder-desk.png` });
         // ── 1回目: フード注文画面（電話中 → 待つ → 話し中 → 待つ → OK） ──
         await page.getByTestId("tester-open-pc").click();
         await expect(page.getByTestId("bug-desk-panel")).toBeVisible();
         await expect(page.getByTestId("bug-iframe")).toBeVisible();
         // 初めは サイトだけを 全画面で 出す。「報告書を 書く」で 右に 報告書が 出る
         await expect(page.getByTestId("bug-report-form")).toBeHidden();
+        // なぞの カードは 今日の 2まい だけ（おまけは しまって ある）
+        await expect(page.getByTestId("bug-tab-food")).toHaveAttribute("data-active", "1");
+        await expect(page.getByTestId("bug-tab-login")).toBeVisible();
+        await expect(page.getByTestId("bug-tab-notice")).toHaveCount(0);
+        await expect(page.getByTestId("bug-more-locked")).toBeVisible();
+        await expect(page.getByTestId("tester-progress")).toHaveAttribute("data-done", "0");
+        await expect(page.getByTestId("bug-rules")).toBeVisible();
+        await expect(page.getByTestId("bug-nazo")).toContainText("かくれて");
         await page.screenshot({ path: `${SHOTS}/s2-tester-desk-full.png` });
+        await bugHintLadder(page);
         await page.getByTestId("bug-write-toggle").click();
         await page.getByTestId("bug-fill-screen").click();
         await page.getByTestId("bug-input-action").fill("商品をカートに入れて＋を押しました");
@@ -368,6 +381,16 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
           "data-hendy-state",
           "phone",
         );
+        // ヘンディさんへの 目当ての 3段の ヒント: 2段目で ヘンディさんの 様子の 札が 光る
+        await expect(page.getByTestId("hint-bubble")).toHaveAttribute("data-level", "3", {
+          timeout: 8000,
+        });
+        await expect(page.locator('[data-hint-target="tester-state"]')).toHaveAttribute(
+          "data-hint-on",
+          "1",
+        );
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${SHOTS}/s2-tester-ladder-hendy.png` });
         await quest(page, "emit", "click:hendy");
         await expect(page.getByTestId("tester-timing-warn")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/s2-tester-hendy-phone.png` });
@@ -485,36 +508,33 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         });
         // 2回目は「見本なしで 話す」を 押さない（今までと 同じ 流れ）
         await expect(page.getByTestId("tester-deep-start")).toBeVisible();
+        // 今日の なぞ 2つ を 解いた: おわる ボタンと「もっと さがす（おまけ）」が 出る
+        await expect(page.getByTestId("tester-pass-finish")).toBeVisible();
         await page.getByTestId("tester-next-bug").click();
 
-        // ── 3回目: お知らせ画面（いきなり話しかけて OK！） ──
+        // ── もっと さがす: おまけの カードが 開き、解いた 2まいに「解決！」の スタンプ ──
         await page.getByTestId("tester-open-pc").click();
-        await page.getByTestId("bug-write-toggle").click();
-        await page.getByTestId("bug-fill-screen").click();
-        await page.getByTestId("bug-input-action").fill("お知らせを閉じたあともう一度押しました");
-        await page.getByTestId("bug-input-actual").fill("お知らせが開きませんでした");
-        await page.getByTestId("bug-input-expected").fill("もう一度開くはずです");
-        await page.getByTestId("bug-go-report").click();
-
-        await expect(page.getByTestId("tester-timing-bar")).toHaveAttribute(
-          "data-hendy-state",
-          "free",
-        );
-        await page.getByTestId("tester-talk-btn").click();
-        await page.getByTestId("tester-approach-mic").click();
-        await page.waitForTimeout(80);
-        await page.getByTestId("tester-approach-mic").click();
-        await expect(page.getByTestId("tester-live-mic")).toBeEnabled({ timeout: 10000 });
-        await page.getByTestId("tester-live-mic").click();
-        await page.waitForTimeout(80);
-        await page.getByTestId("tester-live-mic").click();
-        await expect(page.getByTestId("tester-grade")).toHaveAttribute("data-passed", "true", {
-          timeout: 10000,
-        });
-        await page.getByTestId("tester-pass-finish").click();
+        await expect(page.getByTestId("tester-today-done")).toBeVisible();
+        await expect(page.getByTestId("tester-progress")).toHaveAttribute("data-done", "2");
+        await expect(page.getByTestId("bug-stamp-food")).toBeVisible();
+        await expect(page.getByTestId("bug-stamp-login")).toBeVisible();
+        await expect(page.getByTestId("bug-more-locked")).toHaveCount(0);
+        await expect(page.getByTestId("bug-tab-notice")).toHaveAttribute("data-active", "1");
+        await expect(page.getByTestId("bug-tab-booking")).toBeVisible();
+        await expect(page.getByTestId("hint-ladder")).toBeVisible();
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: `${SHOTS}/s2-tester-desk-bonus.png` });
+        // 解いた なぞを 開くと、ヒントは 出ず「解決！」
+        await page.getByTestId("bug-tab-food").click();
+        await expect(page.getByTestId("bug-nazo-solved")).toBeVisible();
+        await expect(page.getByTestId("hint-ladder")).toHaveCount(0);
+        // おまけは 先へ 進む 条件では ない。パソコンの 上から おわる
+        await page.getByTestId("tester-finish-stage").click();
         continue;
       }
       if (p.panel.id === "wrap-report") {
+        // 日報は 2日目以降（docs/design/12_1日目の流れ.md §1-10）。ステージ2では 出ない
+        sawNippo = true;
         // 夕方の 日報（B4。docs/design/06_報告と復習.md）: 朝礼の 報告と 同じ 画面。選ぶ 画面は 出ず、3つの 欄から。
         // 明日 する ことを 書かずに 送る → 不合格（✕）→ 書き足して 合格（キーが 無いので きまり）
         expect(p.panel.mode).toBe("stage2-nippo");
@@ -557,8 +577,8 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await expect(pr).toHaveAttribute("data-step", "1");
         await page.getByTestId("pr-line-9").click();
         await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
-        // 学生が 作った イシュー（#12 フード注文・#13・#14）の あとの 番号。直すのは #12
-        await expect(page.getByTestId("pr-no")).toHaveText("#15");
+        // 学生が 作った イシュー（#12 フード注文・#13）の あとの 番号。直すのは #12
+        await expect(page.getByTestId("pr-no")).toHaveText("#14");
         await expect(page.getByTestId("pr-issue")).toContainText("#12");
         // 行を 選んで、ヘンディさんに 質問を 書く（B3）
         await expect(pr).toHaveAttribute("data-phase", "review");
@@ -597,8 +617,8 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         // チケット（イシュー）: ほかの 人の イシューも 読める → 自分の イシューで コメント → 閉じる
         await expect(page.getByTestId("tickets")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/s2-tickets-01-list.png` });
-        // 学生が 作った イシュー（#12〜#14）が 一覧に 出る。#12（フード注文）が 直した バグ
-        for (const no of [12, 13, 14])
+        // 学生が 作った イシュー（#12・#13）が 一覧に 出る。#12（フード注文）が 直した バグ
+        for (const no of [12, 13])
           await expect(page.getByTestId(`ticket-row-${no}`)).toHaveAttribute("data-own", "true");
         // ふりがな（rt）を のぞいた 字で 確かめる
         expect(await plainText(page, "ticket-row-12")).toContain("合計の金額が変わりませんでした");
@@ -629,6 +649,7 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/s2-tester-certificate.png` });
         expect(checkedNoFacePhoto).toBe(true);
+        expect(sawNippo).toBe(false);
         await expectWordsDone(page, words);
         expect(errors).toEqual([]);
         return;
@@ -645,6 +666,42 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
   }
   throw new Error("ステージ2（テスター業務）テストが 時間切れに なりました");
 });
+
+/**
+ * バグ探しの 3段の ヒント（docs/design/12_1日目の流れ.md §1-5・§3）: 1 ことば → 2 テスト画面（iframe）の 中の
+ * カートが 光る → 3 考え方の 1文（答えの 文は 出さない）。先生の 画面の 💡（hintLevel）は 3。
+ */
+async function bugHintLadder(page: Page) {
+  const ladder = page.getByTestId("hint-ladder");
+  const btn = page.getByTestId("hint-ladder-btn");
+  await expect(ladder).toHaveAttribute("data-level", "0");
+  await btn.click();
+  await expect(ladder).toHaveAttribute("data-level", "1");
+  await expect(page.getByTestId("hint-word-cart")).toBeVisible();
+  await expect(page.getByTestId("hint-word-gokei")).toBeVisible();
+  await expect(page.getByTestId("bug-iframe")).toHaveAttribute("data-look", "0");
+  await page.screenshot({ path: `${SHOTS}/s2-bug-hint-1-words.png` });
+  await expect(ladder).toHaveAttribute("data-ready", "1");
+  await btn.click();
+  await expect(ladder).toHaveAttribute("data-level", "2");
+  await expect(page.getByTestId("bug-iframe")).toHaveAttribute("data-look", "1");
+  const site = page.frameLocator('[data-testid="bug-iframe"]');
+  await expect(site.locator(".cart")).toHaveAttribute("data-hint-on", "1");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/s2-bug-hint-2-look.png` });
+  await expect(ladder).toHaveAttribute("data-ready", "1");
+  await btn.click();
+  await expect(ladder).toHaveAttribute("data-level", "3");
+  await expect(page.getByTestId("hint-step-3")).toContainText("合計");
+  // 答えの 数（$11.00）は 出さない
+  await expect(page.getByTestId("hint-step-3")).not.toContainText("11.00");
+  await expect(btn).toBeDisabled();
+  expect((await play(page)).hintLevel).toBe(3);
+  await page.screenshot({ path: `${SHOTS}/s2-bug-hint-3-near.png` });
+  // やり直すと（iframe を 読み直しても）光は 付いた まま
+  await page.getByTestId("bug-reset-btn").click();
+  await expect(site.locator(".cart")).toHaveAttribute("data-hint-on", "1");
+}
 
 /**
  * 声の 会話を、会話が おわる（「つぎへ」が 出る）まで 進める。言うたびに 写真を とる。
@@ -721,8 +778,9 @@ test("見本なしの バグの 会話: キーが 無い ときは 出ず、つ�
   await openTalkPanel(page, "stage2-bug-deep");
   await expect.poll(async () => (await play(page)).panel, { timeout: 5000 }).toBeNull();
   await expect(page.getByTestId("talk-panel")).toHaveCount(0);
-  // ステージ2の ほかの 声の 会話は 今までどおり 出て、「見本なしで 話す」は 出ない
-  await openTalkPanel(page, "morning-thanks");
+  // ほかの 声の 会話（optional で ない もの）は 今までどおり 出て、「見本なしで 話す」は 出ない
+  // （morning-thanks は 取り次ぎの ステージへ 移り、キーが 無い ときは 書く 形に なった）
+  await openTalkPanel(page, "hendy");
   await expect(page.getByTestId("talk-start")).toBeVisible();
   await expect(page.getByTestId("talk-deep-start")).toHaveCount(0);
   await quest(page, "closePanel");

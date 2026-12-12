@@ -50,7 +50,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("区役所で 住所の 届け出を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(11 * 60 * 1000);
+  test.setTimeout(15 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -74,7 +74,8 @@ test("区役所で 住所の 届け出を 最初から 最後まで 通す", asy
   const tips: string[] = [];
   const wrongChoice = new Set<string>();
   let choices = 0;
-  const deadline = Date.now() + 10 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
+  const deadline = Date.now() + 14 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);

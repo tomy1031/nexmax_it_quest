@@ -7,6 +7,7 @@ import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { myIssueNo, OWN_BOARD, resetMyIssues, saveMyIssue, useMyIssues } from "@/lib/tickets";
 import { questEvents } from "@/stages/events";
+import { useObjectiveHintClock } from "@/stages/objective-hint-clock";
 import { usePlay } from "@/stages/play-store";
 import {
   EMPTY_DRAFT,
@@ -27,7 +28,7 @@ const BASE = import.meta.env.BASE_URL;
 type Phase = "to-desk" | "desk" | "timing-tip" | "to-hendy" | "report";
 
 /**
- * テスター業務（ステージ2 第2章）の 3D オフィス進行コントローラ。
+ * テスター業務（ステージ2 第2章。1日目の 午後の バグ探しの なぞ解き）の 3D オフィス進行コントローラ。
  *
  * 流れ:
  * 1. to-desk: 自分の 席（my-desk）へ 歩いて クリック
@@ -45,6 +46,8 @@ export function TesterController({ onDone }: { onDone: () => void }) {
   const [moreTip, setMoreTip] = useState(false);
   const [warnKey, setWarnKey] = useState<"tester.warnPhone" | "tester.warnTalking" | null>(null);
   const [fading, setFading] = useState(false);
+  // いま 解いた ばかりの なぞ（パソコンを 開いた ときに「解決！」の スタンプを ぽんと 押す）
+  const [freshId, setFreshId] = useState<string | null>(null);
 
   const hendyState = useTester((s) => s.hendyState);
   const myIssues = useMyIssues((s) => s.issues);
@@ -78,6 +81,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           target: "my-desk",
           arrow: true,
           hints: [t("tester.hintDesk")],
+          ladder: BUG_DATA.walk.desk.ladder,
           lines: [],
         },
       });
@@ -94,6 +98,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           target: "hendy",
           arrow: true,
           hints: [t("tester.hintHendy")],
+          ladder: BUG_DATA.walk.hendy.ladder,
           lines: [],
         },
       });
@@ -101,6 +106,12 @@ export function TesterController({ onDone }: { onDone: () => void }) {
       usePlay.setState({ focus: "hendy", waitingFor: null, objective: null });
     }
   }, [phase]);
+
+  // 3D の 目当ての 3段の ヒント（25・45・70秒で 自動。台本の 目当てと 同じ）。歩く 間だけ 数える
+  useObjectiveHintClock(
+    phase === "to-desk" || phase === "to-hendy" ? `${phase}:${taskId}` : null,
+    3,
+  );
 
   // 3D の クリック合図（click:my-desk / click:hendy）を 受け取る
   useEffect(() => {
@@ -166,6 +177,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
       ? completedIds
       : [...completedIds, task.id];
     setCompletedIds(nextCompleted);
+    setFreshId(task.id);
     if (finish) {
       onDone();
       return;
@@ -233,6 +245,8 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           task={task}
           completedIds={completedIds}
           requiredCount={BUG_DATA.requiredCount}
+          freshId={freshId}
+          onFreshSeen={() => setFreshId(null)}
           draft={draft}
           onSelectTask={(id) => setTaskId(id)}
           onChangeDraft={(next) => setDrafts((prev) => ({ ...prev, [task.id]: next }))}
@@ -304,6 +318,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span
+                  data-hint-target="tester-state"
                   className={`rounded-full px-3.5 py-1 text-sm font-extrabold text-white ${
                     hendyState === "phone"
                       ? "bg-[#1f3b6e]"

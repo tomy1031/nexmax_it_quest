@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { SceneId, SpeakerId, PanelId } from "@/content/schema";
+import type { HintLadder, SceneId, SpeakerId, PanelId } from "@/content/schema";
 
 /**
  * いま遊んでいるステージの画面の状態（保存しない）。runner が書き、画面の部品と 3D の場面が読む。
@@ -16,6 +16,8 @@ export interface Objective {
   target?: string;
   arrow: boolean;
   hints: string[];
+  /** 3段の ヒント（あれば hints の 代わりに 使う。docs/design/12_1日目の流れ.md §3）。 */
+  ladder?: HintLadder;
   lines: string[];
 }
 
@@ -44,6 +46,11 @@ export interface PlayState {
   line: Line | null;
   objective: Objective | null;
   hintLevel: number;
+  /**
+   * パネルの 💡（HintLadder）が 2段目で 光らせて いる 所（data-hint-target か Interactable の id）。
+   * 目当て（objective）の ladder の 光は ここに 入れず、hintTargetOf() が hintLevel から 出す。
+   */
+  hintTarget: string | null;
   choice: { prompt: string; options: string[] } | null;
   tip: string | null;
   panel: { id: PanelId; mode?: string } | null;
@@ -51,6 +58,13 @@ export interface PlayState {
   dream: { text: string; icon: string; x?: number; y?: number }[] | null;
   /** 思いうかべる場面の絵（なければ絵文字を出す）。 */
   dreamImage: string | null;
+  /** 思いうかべる 場面の 見出し（無ければ いつもの 見出し）。 */
+  dreamTitle: string | null;
+  /**
+   * 1日の 時計を 大きく 出して いる（台本の day-clock）。出して いる 間は dream を 空の 配列に して、
+   * 「つぎへ」で 進む・歩けない などの 決まりを 思いうかべる 場面と 同じに する。
+   */
+  dayClock: "today" | "complete" | null;
   focus: string | null;
   chapterBanner: number | null;
   log: Line[];
@@ -88,12 +102,15 @@ export const initialPlay: PlayState = {
   line: null,
   objective: null,
   hintLevel: 0,
+  hintTarget: null,
   choice: null,
   tip: null,
   panel: null,
   verdict: null,
   dream: null,
   dreamImage: null,
+  dreamTitle: null,
+  dayClock: null,
   focus: null,
   chapterBanner: null,
   log: [],
@@ -175,3 +192,23 @@ export const playActions = {
     usePlay.setState({ why: null });
   },
 };
+
+/**
+ * 3D の 中を 歩かせる パネル（画面を ふさがず、自分で 3D の 目当てを 出す 物。TesterController）。
+ * この パネルの 間も、3D の 目当ての ヒント（吹き出し・光）を 出す。
+ */
+export const WALK_PANELS: ReadonlySet<PanelId> = new Set<PanelId>(["tester"]);
+
+/** パネルが 画面を ふさいで いるか（3D の 目当ての ヒントを 出さない）。 */
+export function panelCovers(panel: PlayState["panel"]): boolean {
+  return !!panel && !WALK_PANELS.has(panel.id);
+}
+
+/** いま ヒントで 光らせる 所。パネルが 開いて いる 間は パネルの 💡 の 物だけ、ほかは 目当ての ladder の 2段目。 */
+export function hintTargetOf(
+  s: Pick<PlayState, "panel" | "hintTarget" | "objective" | "hintLevel">,
+) {
+  if (panelCovers(s.panel) || s.hintTarget) return s.hintTarget;
+  const ladder = s.objective?.ladder;
+  return ladder && s.hintLevel >= 2 ? ladder.look.target : null;
+}

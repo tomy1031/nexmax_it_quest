@@ -358,6 +358,65 @@
         "miss": "まだ 足りません。「テストしました」と 書きましょう。"
       },
       "reply": { "who": "hendy", "text": "ありがとう ございます。" }
+    },
+    {
+      "id": "irai",
+      "repo": "nextmake / nm-portal",
+      "goal": 9,
+      "issues": [
+        {
+          "no": 7,
+          "title": "ログインの ボタンの 場所を 直す",
+          "state": "closed",
+          "label": "task",
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "ボタンは 上に お願いします。"
+            },
+            {
+              "who": "tanaka",
+              "text": "上に 作り直しました。"
+            }
+          ]
+        },
+        {
+          "no": 8,
+          "title": "お知らせの 字を 大きく する",
+          "state": "open",
+          "label": "design",
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "今、作って います。"
+            }
+          ]
+        },
+        {
+          "no": 9,
+          "title": "お知らせの 画面に ボタンを 足す",
+          "state": "open",
+          "label": "task",
+          "mine": true,
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "お知らせの 画面に、ボタンを 1つ 足して ください。"
+            }
+          ]
+        }
+      ],
+      "steps": ["open", "comment"],
+      "comment": {
+        "ask": "メモの ことを 書いて、確認しましょう。",
+        "frame": "（どこ）に、ボタンを 足します。（いつ）までです。これで よろしいですか。",
+        "keywords": [["右上", "みぎうえ"], ["あした", "明日"], ["よろしい"]],
+        "miss": "まだ 足りません。「どこ」「いつまで」と「よろしいですか」を 書きましょう。"
+      },
+      "reply": {
+        "who": "hendy",
+        "text": "はい、それで お願いします！ 確認、ありがとう。"
+      }
     }
   ]
 }
