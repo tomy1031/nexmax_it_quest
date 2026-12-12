@@ -329,6 +329,46 @@
       "note": "スチールの書庫（引き違いのガラス戸。ミーティングルームの書類のたな）"
     },
     {
+      "file": "office/steel-desk",
+      "slug": "office-steel-desk-kit",
+      "pick": ["ODF_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "スチールの平机（オフィスの島の机）"
+    },
+    {
+      "file": "office/desk-wagon",
+      "slug": "office-steel-desk-kit",
+      "pick": ["ODW_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "袖机（デスクワゴン。引き出し3段）"
+    },
+    {
+      "file": "office/oa-chair",
+      "slug": "office-oa-chair-kit",
+      "pick": ["MB_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "OAチェア（メッシュの背・キャスター）"
+    },
+    {
+      "file": "office/desk-panel",
+      "slug": "office-desktop-screen-kit",
+      "pick": ["CLP_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "卓上パーティション（向かい合う机の間）"
+    },
+    {
+      "file": "office/locker",
+      "slug": "office-locker-kit",
+      "pick": ["L6_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "スチールロッカー"
+    },
+    {
       "file": "food/karaage",
       "slug": "food-fried-cutlet-kit",
       "pick": ["KR_"],
