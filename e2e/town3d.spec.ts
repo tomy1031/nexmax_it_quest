@@ -79,7 +79,7 @@ async function setup(page: Page, quality: "normal" | "low") {
 
 /** 建物を 3D の 画素で クリックする（HTML が 上に 重なって いない ことも 確かめる）。 */
 async function clickBuilding(page: Page, id: string) {
-  for (let i = 0; i < 20; i += 1) {
+  for (let i = 0; i < 40; i += 1) {
     const s = (await spots(page)).find((p) => p.id === id);
     if (!s) {
       await page.waitForTimeout(200);

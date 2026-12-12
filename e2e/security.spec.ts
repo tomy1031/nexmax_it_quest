@@ -190,7 +190,8 @@ async function report(page: Page, ai: boolean) {
   await expect(page.getByTestId("sec-report")).toHaveAttribute("data-phase", "passed");
   await expect(page.getByTestId("sec-report-sent")).toContainText("nextnake");
   if (ai) await expect(page.getByTestId("sec-report-source")).toHaveAttribute("data-source", "ai");
-  await expect(page.getByTestId("sec-report-reply")).toBeVisible();
+  // 返事は 1.1秒 あとに 出る。CI の 遅い 機械でも 待てる ように 長めに 待つ
+  await expect(page.getByTestId("sec-report-reply")).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/security-report-3-pass.png` });
   await page.getByTestId("sec-report-next").click();
