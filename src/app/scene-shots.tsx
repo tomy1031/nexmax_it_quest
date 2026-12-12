@@ -4,12 +4,13 @@ import { BosaiScene } from "@/stages/life/BosaiScene";
 import { GomiScene } from "@/stages/life/GomiScene";
 import { YubinScene } from "@/stages/life/YubinScene";
 import { HomeScene } from "@/stages/stage1/HomeScene";
+import { MeetingRoomScene } from "@/stages/stage2/MeetingRoomScene";
 import { Chibi } from "@/three/Chibi";
 
 /**
  * 見本（開発用）: 生活の 場面を 好きな 所から 見る（日本の 3D 素材の 置きかえを 写真で 確かめる。docs/design/12_日本の3D素材.md §9）。
  * /factory?shot=scene-view&scene=gomi&cam=x,y,z&look=x,y,z&fov=50&me=x,z
- * scene: gomi・yubin・bosai・home・home-rain・home-yubin。冬は &season=winter（こたつ）。
+ * scene: gomi・yubin・bosai・home・home-rain・home-yubin・meeting（ステージ2の ミーティングルーム）。冬は &season=winter（こたつ）。
  * me: ちびキャラ（大きさを くらべる）を 立たせる 所。画質「軽い」は 設定（localStorage）で 切りかえる。
  */
 const q = () => new URLSearchParams(typeof location === "undefined" ? "" : location.search);
@@ -30,6 +31,8 @@ function Scene({ id }: { id: string }) {
       return <HomeScene rain />;
     case "home-yubin":
       return <HomeScene yubin />;
+    case "meeting":
+      return <MeetingRoomScene />;
     default:
       return <GomiScene />;
   }

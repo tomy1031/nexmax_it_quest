@@ -145,6 +145,7 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/office/reception-counter.glb: office-reception-counter-kit（https://3d.freegameui.net/models/office-reception-counter-kit）
 - public/models/jp/neon/sofa1.glb・public/models/jp/neon/sofa3.glb・public/models/jp/office/sofa.glb: office-reception-sofa-kit（https://3d.freegameui.net/models/office-reception-sofa-kit）
 - public/models/jp/neon/gate-flap.glb・public/models/jp/neon/gate-swing.glb: office-security-gate-kit（https://3d.freegameui.net/models/office-security-gate-kit）
+- public/models/jp/office/steel-bookcase.glb: office-steel-bookcase-kit（https://3d.freegameui.net/models/office-steel-bookcase-kit）
 - public/models/jp/station/bench.glb: railway-platform-bench-kit（https://3d.freegameui.net/models/railway-platform-bench-kit）
 - public/models/jp/station/waiting-room.glb: railway-platform-waiting-room-kit（https://3d.freegameui.net/models/railway-platform-waiting-room-kit）
 - public/models/jp/shop/counter.glb: restaurant-bar-counter（https://3d.freegameui.net/models/restaurant-bar-counter）
