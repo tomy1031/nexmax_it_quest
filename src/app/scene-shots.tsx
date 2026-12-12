@@ -2,6 +2,8 @@ import type { ShotDef } from "@/app/shots";
 import { DEFAULT_AVATAR } from "@/lib/store";
 import { BosaiScene } from "@/stages/life/BosaiScene";
 import { GomiScene } from "@/stages/life/GomiScene";
+import { KonbiniScene } from "@/stages/life/KonbiniScene";
+import { SampleShopScene } from "@/stages/life/SampleShopScene";
 import { YubinScene } from "@/stages/life/YubinScene";
 import { HomeScene } from "@/stages/stage1/HomeScene";
 import { MeetingRoomScene } from "@/stages/stage2/MeetingRoomScene";
@@ -10,7 +12,9 @@ import { Chibi } from "@/three/Chibi";
 /**
  * 見本（開発用）: 生活の 場面を 好きな 所から 見る（日本の 3D 素材の 置きかえを 写真で 確かめる。docs/design/12_日本の3D素材.md §9）。
  * /factory?shot=scene-view&scene=gomi&cam=x,y,z&look=x,y,z&fov=50&me=x,z
- * scene: gomi・yubin・bosai・home・home-rain・home-yubin・meeting（ステージ2の ミーティングルーム）。冬は &season=winter（こたつ）。
+ * scene: gomi・yubin・bosai・home・home-rain・home-yubin・meeting（ステージ2の ミーティングルーム）・
+ * sample（食品サンプルの 店）・konbini（コンビニ）。冬は &season=winter（こたつ）。
+ * 店の 演出（料理が 来る・台の 上の 商品）まで 見る ときは shop-view（src/app/food-shots.tsx）。
  * me: ちびキャラ（大きさを くらべる）を 立たせる 所。画質「軽い」は 設定（localStorage）で 切りかえる。
  */
 const q = () => new URLSearchParams(typeof location === "undefined" ? "" : location.search);
@@ -33,6 +37,10 @@ function Scene({ id }: { id: string }) {
       return <HomeScene yubin />;
     case "meeting":
       return <MeetingRoomScene />;
+    case "sample":
+      return <SampleShopScene />;
+    case "konbini":
+      return <KonbiniScene />;
     default:
       return <GomiScene />;
   }

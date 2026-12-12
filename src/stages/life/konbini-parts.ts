@@ -7,6 +7,8 @@ import type { Rect, V3 } from "@/three/layout";
  * 無いので、工場の 道具（箱・円柱）で 作る。たなの 商品は、決まった 乱数で ならべる（毎回 同じ ならび）。
  * 店の 色は 明るい 空色と 若草色の 線（白い 店に 青と みどり。明るい 感じ）。セブン-イレブンの 色の 組み合わせ
  * （白地に オレンジ・緑・赤の 帯）に しない。実在の 店の 名前・ロゴは 使わない（docs/design/12_1日目の流れ.md §1-9）。
+ * 電子レンジ・ATM・リサイクルの 箱・おにぎり・からあげは 日本の 3D 素材（KonbiniScene が JpProp で 置く。
+ * docs/design/12_日本の3D素材.md §10）。たな・冷蔵の ケース・飲み物の 冷蔵庫・レジの 台は 合う 素材が 無いので 工場の 形。
  *
  * 部屋: x -5〜5・z -4〜4・高さ 3。入口は 手前（+z）の ガラスの かべ。
  *   左の かべ = 冷蔵の ケース（おにぎり・弁当）／おくの かべ = 飲み物の 冷蔵庫／右 = レジの 台と 店員
@@ -49,6 +51,23 @@ export const REGISTER_Z = -1.05;
 export const CLERK_POS: V3 = [4.15, 0, -0.3];
 export const MICROWAVE_POS: V3 = [4.72, 0.97, -1.9];
 export const HOT_CASE_Z = 0.8;
+/** ATM（右の 手前の すみ。-x を 向く。日本の 素材 konbini/atm）。当たりは KONBINI_BLOCKS の ATM。 */
+export const ATM_POS: V3 = [4.65, 0, 3.0];
+
+/** 温かい ケースの 下の 段の からあげ（日本の 素材 food/karaage。10こ。y は 段の 上の 面）。 */
+export const HOT_KARAAGE: { p: V3; r: number; s: number }[] = Array.from({ length: 10 }, (_, i) => {
+  const k = Math.floor(i / 2);
+  const back = i % 2 === 1;
+  return {
+    p: [
+      COUNTER_X + (back ? 0.03 : -0.09),
+      COUNTER_Y + 0.06,
+      HOT_CASE_Z - 0.22 + k * 0.11 + (back ? 0.03 : 0),
+    ],
+    r: i * 1.3,
+    s: 1.35,
+  };
+});
 
 /** 入口の 自動ドア（手前の かべ）。 */
 export const DOOR_X = 2.5;
@@ -658,20 +677,7 @@ function chilledCase(): THREE.BufferGeometry[] {
   return parts;
 }
 
-// ── レジの 台・うしろの たな・電子レンジ・温かい 食べ物の ケース ──
-function microwave(): THREE.BufferGeometry[] {
-  const [x, y, z] = MICROWAVE_POS;
-  return [
-    box(0.4, 0.3, 0.54, "#f1f3f5", { pos: [x, y + 0.15, z] }),
-    box(0.012, 0.21, 0.32, "#2a2d33", { pos: [x - 0.2, y + 0.15, z - 0.08] }),
-    box(0.012, 0.25, 0.11, STEEL, { pos: [x - 0.2, y + 0.15, z + 0.2] }),
-    box(0.02, 0.2, 0.02, "#8f99a5", { pos: [x - 0.215, y + 0.15, z + 0.115] }),
-    box(0.014, 0.04, 0.07, "#2a2d33", { pos: [x - 0.203, y + 0.23, z + 0.2] }),
-    cyl(0.022, 0.012, BRAND, { pos: [x - 0.206, y + 0.12, z + 0.2], rot: [0, 0, Math.PI / 2] }),
-    cyl(0.014, 0.012, "#e8453c", { pos: [x - 0.206, y + 0.06, z + 0.2], rot: [0, 0, Math.PI / 2] }),
-  ];
-}
-
+// ── レジの 台・うしろの たな・温かい 食べ物の ケース（電子レンジは 日本の 素材。KonbiniScene） ──
 function hotCase(): THREE.BufferGeometry[] {
   const x = COUNTER_X;
   const y = COUNTER_Y;
@@ -685,14 +691,8 @@ function hotCase(): THREE.BufferGeometry[] {
     box(0.44, 0.012, 0.58, "#e9c07a", { pos: [x, y + 0.2, z] }),
     box(0.44, 0.012, 0.58, "#e9c07a", { pos: [x, y + 0.39, z] }),
   ];
-  // 下: からあげ／中: フライドチキン／上: 肉まん（札は KonbiniScene の HotCaseSign。上から 順に 同じ ならび）
-  for (let i = 0; i < 5; i += 1) {
-    const zz = z - 0.22 + i * 0.11;
-    parts.push(
-      lump(0.034, i % 2 ? "#b9772f" : "#a8672a", [x - 0.1, y + 0.09, zz]),
-      lump(0.03, "#c08535", [x + 0.02, y + 0.085, zz + 0.03]),
-    );
-  }
+  // 下: からあげ（日本の 素材。HOT_KARAAGE を KonbiniScene が 置く）／中: フライドチキン／上: 肉まん
+  // （札は KonbiniScene の HotCaseSign。上から 順に 同じ ならび）
   for (let i = 0; i < 4; i += 1) {
     const zz = z - 0.2 + i * 0.13;
     parts.push(blob(0.05, 0.022, 0.04, "#d89a3c", [x - 0.08, y + 0.228, zz]));
@@ -764,7 +764,7 @@ function checkout(): THREE.BufferGeometry[] {
     block(0.26, 0.1, 0.34, "#e9d9b8", { pos: [4.72, COUNTER_Y, -0.95] }),
     block(0.24, 0.14, 0.2, "#dff3ff", { pos: [4.72, COUNTER_Y, -1.35] }),
   );
-  return [...parts, ...microwave(), ...hotCase()];
+  return [...parts, ...hotCase()];
 }
 
 // ── 入口・窓・かご・雑誌・ATM・かべの たな ──
@@ -827,14 +827,7 @@ function front(): THREE.BufferGeometry[] {
     ring(0.13, 0.01, "#2a2d33", { pos: [1.17, 0.37, 3.59] }, 10),
   );
 
-  // ATM（右の 手前の すみ。-x を 向く）
-  parts.push(
-    block(0.6, 1.25, 0.7, "#e9edf1", { pos: [4.65, 0, 3.0] }),
-    block(0.6, 0.45, 0.7, BRAND, { pos: [4.65, 1.25, 3.0] }),
-    box(0.02, 0.3, 0.42, "#2a2d33", { pos: [4.345, 1.42, 3.0] }),
-    box(0.16, 0.03, 0.5, STEEL, { pos: [4.3, 1.05, 3.0], rot: [0, 0, 0.35] }),
-    box(0.02, 0.05, 0.3, "#2a2d33", { pos: [4.345, 0.8, 3.0] }),
-  );
+  // ATM（右の 手前の すみ）は 日本の 素材（KonbiniScene の ATM_POS）
 
   // 左の かべの たな（日用品。+x を 向く）
   const wz0 = 2.05;

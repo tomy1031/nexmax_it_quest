@@ -3,13 +3,15 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import ui from "@content/ui.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { FLAT, glowMaterial } from "@/factory/kit";
+import { JpMany, JpProp } from "@/factory/jp-props";
+import { box, FLAT, glowMaterial, merge } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, type AvatarConfig, useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx, questEvents } from "@/stages/events";
 import {
+  ATM_POS,
   bagGeometry,
   BRAND,
   BRAND_DARK,
@@ -27,6 +29,7 @@ import {
   drawNightStreet,
   fridgeGlassGeometry,
   HOT_CASE_Z,
+  HOT_KARAAGE,
   itemFacing,
   itemGeometry,
   itemPos,
@@ -58,7 +61,8 @@ import { player } from "@/three/player";
  *   左の かべ = 冷蔵の ケース（ツナマヨ・さけの おにぎり・弁当・たまごサンド・お茶・プリン。6つを 1つずつ 押せる）
  *   おくの かべ = 飲み物の 冷蔵庫／まん中 = 商品の たな 2つ／右 = レジの 台・店員・電子レンジ・温かい 食べ物の ケース
  * 進むのに 要る 物（商品・名前と ねだんの 札・レジの 画面・店の 名前）は 3D の 中に 置く（必ず守るルール10）。
- * 形は konbini-parts.ts（工場の 道具で 作る）。
+ * 形は konbini-parts.ts（工場の 道具で 作る）。電子レンジ・ATM・リサイクルの 箱・おにぎり・からあげは 日本の 3D 素材
+ * （JpProp／JpMany。docs/design/12_日本の3D素材.md §10）。押せる 物の 当たりの 箱と 場所は 前と 同じ。
  *
  * 台本との 約束:
  *   地点: door・shelf・aisle・register／アップ: case・hotcase・clerk・microwave
@@ -446,12 +450,16 @@ export function KonbiniScene() {
               marker={[pos[0] + 0.22, pos[1] + 0.26, pos[2]]}
               disabled={!picking}
             >
-              <mesh
-                geometry={facings[i]}
-                material={FLAT}
-                position={pos}
-                rotation={[0, Math.PI / 2, 0]}
-              />
+              {isOnigiri(item.id) ? (
+                <OnigiriFacing id={item.id} index={i} />
+              ) : (
+                <mesh
+                  geometry={facings[i]}
+                  material={FLAT}
+                  position={pos}
+                  rotation={[0, Math.PI / 2, 0]}
+                />
+              )}
               <mesh position={[pos[0] - 0.08, pos[1] + 0.16, pos[2]]}>
                 <boxGeometry args={[0.6, 0.34, 0.84]} />
                 <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -488,7 +496,7 @@ export function KonbiniScene() {
         );
       })}
 
-      {/* コピー機・コーヒーの 機械・時計・リサイクルの 箱 */}
+      {/* コピー機・コーヒーの 機械・時計 */}
       <Prop url="office/printer" position={[-4.55, 0, 1.35]} rotationY={Math.PI / 2} />
       <Prop
         url="office/coffee-machine"
@@ -496,7 +504,23 @@ export function KonbiniScene() {
         rotationY={-Math.PI / 2}
       />
       <Prop url="station/wall-clock" position={[4.98, 0, 1.95]} rotationY={-Math.PI / 2} />
-      <Prop url="office/recycling" position={[4.62, 0, 1.95]} rotationY={-Math.PI / 2} />
+      {/* 日本の 素材: リサイクルの 箱（駅と 同じ 白い 箱）・ATM・電子レンジ・温かい ケースの からあげ */}
+      <Suspense fallback={null}>
+        <JpProp
+          url="station/recycle-box"
+          position={[4.68, 0, 1.95]}
+          rotationY={-Math.PI / 2}
+          scale={0.9}
+        />
+        <JpProp url="konbini/atm" position={ATM_POS} rotationY={-Math.PI / 2} scale={0.85} />
+        <JpProp
+          url="konbini/microwave"
+          position={MICROWAVE_POS}
+          rotationY={-Math.PI / 2}
+          scale={MICROWAVE_SCALE}
+        />
+        <JpMany url="food/karaage" at={HOT_KARAAGE} />
+      </Suspense>
 
       {/* レジの 画面（fx: register-total で、ねだんを 大きい 数字で 出す） */}
       <CanvasPanel
@@ -524,7 +548,24 @@ export function KonbiniScene() {
       {heating && <MicrowaveGlow />}
 
       {/* 台の 上の 商品（fx: item-on-counter）と レジぶくろ（fx: bag） */}
-      {showChosen && chosenGeo && (
+      {showChosen && itemId && isOnigiri(itemId) && (
+        <Suspense fallback={null}>
+          <JpProp
+            url="food/onigiri"
+            position={ON_COUNTER}
+            rotationY={-Math.PI / 2}
+            scale={ONIGIRI_SCALE}
+          />
+          <mesh
+            geometry={onigiriLabel(itemId)}
+            material={FLAT}
+            position={ON_COUNTER}
+            rotation={[0, -Math.PI / 2, 0]}
+            raycast={() => null}
+          />
+        </Suspense>
+      )}
+      {showChosen && chosenGeo && !(itemId && isOnigiri(itemId)) && (
         <mesh
           geometry={chosenGeo}
           material={FLAT}
@@ -779,8 +820,12 @@ function MicrowaveGlow() {
   const [x, y, z] = MICROWAVE_POS;
   return (
     <>
-      <mesh position={[x - 0.209, y + 0.15, z - 0.08]} material={mat} raycast={() => null}>
-        <boxGeometry args={[0.006, 0.19, 0.3]} />
+      <mesh
+        position={[x - MICROWAVE_FRONT, y + 0.15, z - 0.06]}
+        material={mat}
+        raycast={() => null}
+      >
+        <boxGeometry args={[0.006, 0.17, 0.3]} />
       </mesh>
       <pointLight
         ref={light}
@@ -788,6 +833,73 @@ function MicrowaveGlow() {
         distance={1.6}
         color="#ffb347"
       />
+    </>
+  );
+}
+
+/** 電子レンジ（日本の 素材 konbini/microwave。0.46 × 0.27 × 0.38 m）の 倍率と、まん中から 前の 面（-x）までの 長さ。 */
+const MICROWAVE_SCALE = 1.15;
+const MICROWAVE_FRONT = 0.19 * MICROWAVE_SCALE + 0.006;
+
+/** おにぎり（日本の 素材 food/onigiri）の 倍率（工場の 形の おにぎりと 同じ 大きさ）。 */
+const ONIGIRI_SCALE = 2.6;
+
+function isOnigiri(id: string): id is "onigiri-tunamayo" | "onigiri-sake" {
+  return id === "onigiri-tunamayo" || id === "onigiri-sake";
+}
+
+/**
+ * おにぎりの 前の 小さい ラベル（具の 色。さけ = だいだい色、ツナマヨ = クリーム色）。コンビニの おにぎりの
+ * フィルムに はる シールの 代わり（2つの おにぎりの 形は 同じ なので、色で 見分ける）。+z が 前。下の 面が y=0。
+ */
+const labelCache = new Map<string, THREE.BufferGeometry>();
+function onigiriLabel(id: "onigiri-tunamayo" | "onigiri-sake"): THREE.BufferGeometry {
+  const hit = labelCache.get(id);
+  if (hit) return hit;
+  const k = ONIGIRI_SCALE;
+  const color = id === "onigiri-sake" ? "#f58c6e" : "#f4e2a8";
+  const g = merge([
+    box(0.05 * k, 0.016 * k, 0.003, "#ffffff", { pos: [0, 0.05 * k, 0.019 * k + 0.002] }),
+    box(0.042 * k, 0.01 * k, 0.003, color, { pos: [0, 0.05 * k, 0.019 * k + 0.004] }),
+  ]);
+  labelCache.set(id, g);
+  return g;
+}
+
+/** ケースの 中の おにぎりの ならび（3つ × 2列。工場の 形と 同じ 間かく）。+x（店の 中）を 向く。 */
+const ONIGIRI_ROW: [number, number][] = [-1, 0, 1].flatMap((i) =>
+  [0, 1].map((r) => [i * 0.25, -r * 0.2] as [number, number]),
+);
+function OnigiriFacing({ id, index }: { id: "onigiri-tunamayo" | "onigiri-sake"; index: number }) {
+  // 工場の 形と 同じ 向き（形の +z が 世界の +x）: 形の (dx, dz) → 世界の (dz, -dx)
+  const position = useMemo(() => itemPos(index), [index]);
+  const at = useMemo(
+    () =>
+      ONIGIRI_ROW.map(([dx, dz]) => ({
+        p: [position[0] + dz, position[1], position[2] - dx] as V3,
+        r: Math.PI / 2,
+        s: ONIGIRI_SCALE,
+      })),
+    [position],
+  );
+  const labels = useMemo(() => {
+    const one = onigiriLabel(id);
+    return merge(
+      ONIGIRI_ROW.filter(([, dz]) => dz === 0).map(([dx]) => {
+        const g = one.clone();
+        g.rotateY(Math.PI / 2);
+        g.translate(position[0], position[1], position[2] - dx);
+        return g;
+      }),
+    );
+  }, [id, position]);
+  useEffect(() => () => labels.dispose(), [labels]);
+  return (
+    <>
+      <Suspense fallback={null}>
+        <JpMany url="food/onigiri" at={at} />
+      </Suspense>
+      <mesh geometry={labels} material={FLAT} raycast={() => null} />
     </>
   );
 }

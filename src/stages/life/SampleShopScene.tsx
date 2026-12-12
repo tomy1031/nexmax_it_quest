@@ -4,6 +4,8 @@ import type * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { sampleGeometry } from "@/factory/food-samples";
+import { JpDish, type DishId } from "@/factory/jp-food";
+import { JpMany, JpProp } from "@/factory/jp-props";
 import { sampleMaterial } from "@/factory/noodles";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
@@ -26,6 +28,8 @@ import { useLayout, type Rect, type V3 } from "@/three/layout";
  * 入口を 入って すぐ 右の かべに、食品サンプルの ケース（3D の サンプル 6つ）。サンプルは 1つずつ 押せる。
  * 席と 店員と レジの 場所は、さくら食堂と 同じ 考え方（ヘンディさんが 左、自分が 右）。
  * 進むのに 要る 物（サンプル・名前と ねだんの 札・料理・レジ）は 3D の 中に 置く（必ず守るルール10）。
+ * 日本の 3D 素材（docs/design/12_日本の3D素材.md §10）: ざるそばの サンプル（JP_SAMPLES）・レジの 木の カウンター・
+ * 木の いす・ケーキの ケース・観葉植物。ほかの サンプルは 合う 素材が 無いので 工場の 形（food-samples.ts）。
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
@@ -69,6 +73,13 @@ const CASE_Z = 0.7;
 const SHELF_Y = [1.6, 0.845];
 const SAMPLE_SCALE = 1.5;
 const SAMPLES = menuFoods("sample");
+/**
+ * 日本の 3D 素材の 料理で 見せる サンプル（料理の id → 皿と 倍率）。工場の 形と 同じ くらいの 大きさに する。
+ * 素材に ある 料理だけ（ほかは 工場の 形のまま）。
+ */
+const JP_SAMPLES: Partial<Record<string, { dish: DishId; scale: number }>> = {
+  zarusoba: { dish: "zarusoba", scale: 1.6 },
+};
 /** i 番目の サンプルの 場所（世界の 座標）。 */
 function samplePos(i: number): V3 {
   return [CASE_X - 0.05, SHELF_Y[Math.floor(i / 3)]!, CASE_Z + ((i % 3) - 1) * 0.82];
@@ -79,6 +90,27 @@ const FORK_AT = samplePos(
     0,
     SAMPLES.findIndex((f) => f.id === "napolitan"),
   ),
+);
+
+/**
+ * 左の かべの ケーキの ケース（日本の 素材。前の 面が 店の 中 = +x）。素材の たなの 高さ（0.52・0.735・0.955 m）に
+ * 合わせて、工場の 形の 小さい ケーキを ならべる（素材の ケースは 中が 空なので）。
+ */
+const CAKE_CASE: V3 = [-3.5, 0, -0.3];
+const CAKE_CASE_SCALE = 1.2;
+const CAKE_TOPS = ["#fffaf0", "#7a4a2e", "#ffe9a8", "#9cc46a"];
+const CAKES = [0.52, 0.735, 0.955].flatMap((ly, lv) =>
+  [-0.36, -0.12, 0.12, 0.36].flatMap((lx, i) => {
+    const x = CAKE_CASE[0] + CAKE_CASE_SCALE * -0.06;
+    const y = CAKE_CASE_SCALE * ly;
+    const z = CAKE_CASE[2] - CAKE_CASE_SCALE * lx;
+    const top = CAKE_TOPS[(i + lv) % CAKE_TOPS.length]!;
+    return [
+      cyl(0.07, 0.06, top === "#7a4a2e" ? "#5e3622" : "#fff3d6", { pos: [x, y + 0.03, z] }, 10),
+      cyl(0.072, 0.014, top, { pos: [x, y + 0.067, z] }, 10),
+      cyl(0.014, 0.016, "#e8453c", { pos: [x, y + 0.082, z] }, 6),
+    ];
+  }),
 );
 
 const WALK: Rect[] = [{ minX: -3.7, maxX: 3.7, minZ: -3.2, maxZ: 3.2 }];
@@ -226,6 +258,8 @@ export function SampleShopScene() {
         ...[-1.35, 1.35].map((dz) =>
           box(0.05, 1.36, 0.05, "#8f6626", { pos: [CASE_X - 0.22, 1.48, CASE_Z + dz] }),
         ),
+        // ケーキの ケース（日本の 素材 shop/cake-showcase）の 中の ケーキ
+        ...CAKES,
         // ケースの 上の 日よけ（赤と 白の しま）
         ...Array.from({ length: 8 }, (_, i) =>
           box(0.75, 0.03, 0.34, i % 2 === 0 ? "#e8453c" : "#fffaf0", {
@@ -240,7 +274,8 @@ export function SampleShopScene() {
   const waiterAt = atTable ? WAITER_TABLE : WAITER_DOOR;
   const food = foodId ? foodById(foodId) : undefined;
   const quality = useSettings((s) => s.quality);
-  const servedGeo = served && food ? sampleGeometry(food.id, quality) : undefined;
+  const servedJp = served && food ? JP_SAMPLES[food.id] : undefined;
+  const servedGeo = served && food && !servedJp ? sampleGeometry(food.id, quality) : undefined;
 
   return (
     <>
@@ -360,11 +395,32 @@ export function SampleShopScene() {
 
       {/* 植物・時計・かべの 明かり・ケーキの ケース・レジ */}
       <Prop url="cafe/olive-tree" position={[3.4, 0, -1.2]} scale={0.8} />
-      <Prop url="home/plant" position={[0.55, 0, 3.1]} scale={0.75} />
-      <Prop url="home/plant" position={[-3.6, 0, 0.95]} scale={0.75} />
       <Prop url="station/wall-clock" position={[-3.98, 0, 1.6]} rotationY={Math.PI / 2} />
-      <Prop url="cafe/display-case" position={[-3.5, 0, -0.3]} rotationY={Math.PI / 2} />
       <Prop url="cafe/menu-board" position={[-3.95, 0, -2.3]} rotationY={Math.PI / 2} />
+      {/* 日本の 素材: 観葉植物（入口の 横・ケーキの ケースの 横）・ケーキの ケース（左の かべ。当たりの 四角の 中）・
+          レジの 木の カウンター（2つを 横に ならべて、前の 台と 同じ はば 2m・上の 面 0.95m） */}
+      <Suspense fallback={null}>
+        <JpMany
+          url="office/plant"
+          at={[
+            { p: [0.55, 0, 3.1], s: 0.8 },
+            { p: [-3.6, 0, 0.95], s: 0.8 },
+          ]}
+        />
+        <JpProp
+          url="shop/cake-showcase"
+          position={CAKE_CASE}
+          rotationY={Math.PI / 2}
+          scale={CAKE_CASE_SCALE}
+        />
+        <JpMany
+          url="shop/counter"
+          at={[
+            { p: [REGISTER[0] - 0.5, -0.05, REGISTER[2]], r: Math.PI },
+            { p: [REGISTER[0] + 0.5, -0.05, REGISTER[2]], r: Math.PI },
+          ]}
+        />
+      </Suspense>
       <Many
         url="cafe/sconce"
         at={[
@@ -374,14 +430,22 @@ export function SampleShopScene() {
           { p: [-1.6, 0, 3.45], r: Math.PI },
         ]}
       />
-      <Prop url="cafe/counter" position={[REGISTER[0], 0, REGISTER[2]]} rotationY={Math.PI} />
       <Prop url="cafe/pos" position={[REGISTER[0], 0.95, REGISTER[2]]} rotationY={Math.PI} />
       <Prop url="cafe/lantern" position={[REGISTER[0] - 0.75, 0.95, REGISTER[2]]} />
       <Prop url="cafe/herb-pot" position={[0, 0.74, TABLE_Z + 0.02]} />
 
-      {/* いす・おくの かべの 長いすの 席 */}
-      <Prop url="cafe/bistro-chair" position={HENDY_SEAT.pos} rotationY={Math.PI / 2} />
-      <Prop url="cafe/bistro-chair" position={MY_SEAT.pos} rotationY={-Math.PI / 2} />
+      {/* いす（木の いす。日本の 素材。おくの 席の いすも 同じ）・おくの かべの 長いすの 席 */}
+      <Suspense fallback={null}>
+        <JpMany
+          url="shop/chair"
+          at={[
+            { p: HENDY_SEAT.pos, r: Math.PI / 2 },
+            { p: MY_SEAT.pos, r: -Math.PI / 2 },
+            { p: [-2.9, 0, -1.82], r: Math.PI },
+            { p: [2.05, 0, -1.82], r: Math.PI },
+          ]}
+        />
+      </Suspense>
       <Many
         url="cafe/banquette"
         at={[
@@ -394,13 +458,6 @@ export function SampleShopScene() {
         at={[
           { p: [-2.9, 0, -2.45], r: 0 },
           { p: [2.05, 0, -2.45], r: 0 },
-        ]}
-      />
-      <Many
-        url="cafe/bistro-chair"
-        at={[
-          { p: [-2.9, 0, -1.82], r: Math.PI },
-          { p: [2.05, 0, -1.82], r: Math.PI },
         ]}
       />
       <Many
@@ -458,13 +515,20 @@ export function SampleShopScene() {
       </Interactable>
 
       {/* 自分の 料理（来た あと）: 入口の サンプルと 同じ 形 */}
-      {servedGeo && (
+      {(servedGeo || servedJp) && (
         <group position={[0.26, 0.74, TABLE_Z]}>
           <mesh position={[0, 0.01, 0]}>
             <boxGeometry args={[0.36, 0.02, 0.46]} />
             <meshStandardMaterial color="#a8794c" />
           </mesh>
-          <mesh geometry={servedGeo} material={sampleMaterial()} position={[0, 0.02, 0]} />
+          {servedGeo && (
+            <mesh geometry={servedGeo} material={sampleMaterial()} position={[0, 0.02, 0]} />
+          )}
+          {servedJp && (
+            <Suspense fallback={null}>
+              <JpDish dish={servedJp.dish} position={[0, 0.02, 0]} rotationY={Math.PI / 2} />
+            </Suspense>
+          )}
         </group>
       )}
 
@@ -543,9 +607,10 @@ function Sign({
 
 /** ケースの 中の 食品サンプル。見て いる 物は 少し 大きく して、ゆっくり 回す。 */
 function SampleModel({ id, position, active }: { id: string; position: V3; active: boolean }) {
-  const ref = useRef<THREE.Mesh>(null);
+  const ref = useRef<THREE.Object3D>(null);
   const quality = useSettings((s) => s.quality);
-  const geo = useMemo(() => sampleGeometry(id, quality), [id, quality]);
+  const jp = JP_SAMPLES[id];
+  const geo = useMemo(() => (jp ? undefined : sampleGeometry(id, quality)), [id, quality, jp]);
   useFrame((_, dt) => {
     const m = ref.current;
     if (!m) return;
@@ -554,6 +619,14 @@ function SampleModel({ id, position, active }: { id: string; position: V3; activ
     if (active) m.rotation.y += dt * 1.2;
     else m.rotation.y += (-Math.PI / 2 - m.rotation.y) * Math.min(1, dt * 6);
   });
+  if (jp)
+    return (
+      <group ref={ref} position={position} rotation={[0, -Math.PI / 2, 0]} scale={SAMPLE_SCALE}>
+        <Suspense fallback={null}>
+          <JpDish dish={jp.dish} position={[0, 0, 0]} scale={jp.scale} />
+        </Suspense>
+      </group>
+    );
   if (!geo) return null;
   return (
     <mesh
