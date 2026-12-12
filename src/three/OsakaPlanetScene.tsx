@@ -7,7 +7,7 @@ import type { AreaTheme, TownArea } from "@/three/town-layout";
 import { AreaDistrict3D } from "@/three/planet/areas";
 import { BoxBuildings } from "@/three/planet/buildings";
 import { createOsakaPlanetTexture } from "@/three/planet/ground-texture";
-import { KasugaTorii } from "@/three/planet/kansai";
+import { KansaiSide } from "@/three/planet/kansai";
 import { Merged } from "@/three/planet/merge";
 import { OsakaSide, type PlanetLook } from "@/three/planet/osaka";
 import { AREA_GLOBE_COORDS, latLonToVec3, PLANET_RADIUS } from "@/three/planet/planet-layout";
@@ -334,7 +334,7 @@ function OsakaPlanetRig<Id extends string | number>({
         {/* 表＝大阪・裏＝京都・神戸・奈良の 名所と 箱ビル（docs/design/14_地球儀の配置.md） */}
         <BoxBuildings night={night} low={low} />
         <OsakaSide {...look} />
-        <KasugaTorii />
+        <KansaiSide {...look} />
       </group>
 
       {/* まわりをゆっくり回るふわふわ雲＆桜の花びら */}
