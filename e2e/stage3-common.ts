@@ -732,6 +732,9 @@ export async function runStage3(
           await page.screenshot({ path: `${SHOTS}/s2-zz-certificate.png` });
           await page.getByTestId("cert-close").click();
           await page.waitForURL("**/stages");
+          // クリアすると 次の ステージが 選ばれるので、ステージ3を 選び直して 見る
+          await expect(page.getByTestId("stage-tab-3")).toHaveAttribute("data-cleared", "true");
+          await page.getByTestId("stage-tab-3").click();
           await expect(page.getByTestId("stage-card-3")).toContainText("クリア");
           await page.waitForTimeout(1500);
           await page.screenshot({ path: `${SHOTS}/s2-zz-stages-cleared.png` });
