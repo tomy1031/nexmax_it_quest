@@ -70,9 +70,17 @@ test("町の 場所の ピンを 押すと カードが 出て、ずかんに �
     .poll(() => targets(page), { timeout: 120000 })
     .toEqual(expect.arrayContaining(BASHO.map(([id]) => `why-basho-${id}`)));
   // 「この 場面の ことば」が 出て いたら 閉じて、町だけの 写真に する
+  // 遅い CI では 札が あとから 出る ことが あるので、出たら 閉じる を しばらく くり返す
   const preview = page.getByTestId("word-preview-go");
-  if (await preview.isVisible()) await preview.click();
-  await expect(page.getByTestId("word-preview")).toHaveCount(0);
+  await expect
+    .poll(
+      async () => {
+        if (await preview.isVisible()) await preview.click().catch(() => {});
+        return page.getByTestId("word-preview").count();
+      },
+      { timeout: 30000, intervals: [1000] },
+    )
+    .toBe(0);
   await page.waitForTimeout(3000);
   await page.screenshot({ path: `${SHOTS}/town-basho-low.png` });
   const before = await waitingFor(page);
