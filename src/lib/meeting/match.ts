@@ -22,13 +22,13 @@ export function readingOf(text: string): string {
   return normalizeJa(kana);
 }
 
-interface Norm {
+export interface Norm {
   raw: string;
   kana: string;
 }
-const norm = (text: string): Norm => ({ raw: normalizeJa(text), kana: readingOf(text) });
+export const norm = (text: string): Norm => ({ raw: normalizeJa(text), kana: readingOf(text) });
 
-function hit(h: Norm, keyword: string): boolean {
+export function hit(h: Norm, keyword: string): boolean {
   const k = norm(keyword);
   return (
     (k.raw.length > 0 && h.raw.includes(k.raw)) || (k.kana.length > 0 && h.kana.includes(k.kana))

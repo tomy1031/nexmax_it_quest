@@ -565,6 +565,13 @@ interface SettingsState {
   geminiOk: boolean;
   furigana: boolean;
   quality: Quality;
+  /**
+   * 学生が 設定の 画面で 画質を 自分で 選んだ（または「軽く する」の カードに 答えた）。
+   * true の 間は 自動で 画質を 変えない（docs/design/12_日本の3D素材.md「画質の切りかえ」）。古い 保存データでは false。
+   */
+  qualityChosen?: boolean;
+  /** はじめて 開いた ときの 自動の 画質の 判定を、もう した。 */
+  qualityAuto?: boolean;
   textScale: 1 | 1.15 | 1.3;
   sound: boolean;
   /** やることリストで、できたものを かくす。 */
@@ -583,6 +590,8 @@ export const useSettings = create<SettingsState>()(
       geminiOk: false,
       furigana: true,
       quality: "normal",
+      qualityChosen: false,
+      qualityAuto: false,
       textScale: 1,
       sound: true,
       setSettings: (s) => set(s),

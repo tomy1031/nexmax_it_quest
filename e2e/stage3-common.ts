@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
@@ -600,9 +600,9 @@ export async function runStage3(
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
             if (await micReady(mic)) {
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(300);
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(900);
               if (
                 p.panel.mode === "yamamoto-greet" &&
@@ -732,6 +732,8 @@ export async function runStage3(
           await page.screenshot({ path: `${SHOTS}/s2-zz-certificate.png` });
           await page.getByTestId("cert-close").click();
           await page.waitForURL("**/stages");
+          // ステージ選択は 大阪の 星から 始まる。ステージ3の ある エリア（1週目の 金曜日）に 入る
+          await page.getByTestId("area-tab-week1end").click();
           // クリアすると 次の ステージが 選ばれるので、ステージ3を 選び直して 見る
           await expect(page.getByTestId("stage-tab-3")).toHaveAttribute("data-cleared", "true");
           await page.getByTestId("stage-tab-3").click();

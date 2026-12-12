@@ -3,10 +3,11 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge, paint } from "@/factory/kit";
+import { JpMany, JpProp } from "@/factory/jp-props";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
 import { currentSeason } from "@/lib/season";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import {
@@ -45,6 +46,7 @@ import {
   ROOF_Y,
   SIGN_Y,
 } from "@/stages/life/gomi-parts";
+import { ApartmentFront } from "@/stages/life/apartment-front";
 import {
   applyGomiFx,
   GOMI_DONE_AT,
@@ -257,6 +259,7 @@ export function GomiScene() {
       : season === "winter"
         ? "street/bare-tree"
         : "street/ginkgo";
+  const low = useSettings((v) => v.quality) === "low";
   const signName = t("gomi.sign");
   const okibaName = t("gomi.okiba");
 
@@ -273,9 +276,7 @@ export function GomiScene() {
       />
 
       {/* 建物（コーポさくら）と 入口 */}
-      <Suspense fallback={null}>
-        <Prop url="street/apartment" position={[0, 0, FRONT_Z - 2]} />
-      </Suspense>
+      <ApartmentFront />
       <mesh geometry={entrance} material={FLAT} raycast={() => null} />
       <mesh position={[ENTRANCE_X, 1.12, FRONT_Z + 0.04]} material={glass} raycast={() => null}>
         <boxGeometry args={[1.8, 2.2, 0.02]} />
@@ -515,23 +516,34 @@ export function GomiScene() {
         </mesh>
       </Interactable>
 
-      {/* まわり: 自転車置き場・植え込み・電柱と カーブミラー・自動販売機・向かいの 並木と 店 */}
+      {/* まわり: 自転車置き場・植え込み・電柱と カーブミラー・自動販売機（画質「軽い」では 小物を 置かない） */}
       <Suspense fallback={null}>
-        <Prop url="street/bike-rack" position={[-6.5, 0, FRONT_Z + 0.6]} />
-        <Prop url="street/bicycle" position={[-6.9, 0.31, FRONT_Z + 0.75]} rotationY={0.1} />
-        <Prop url="street/bicycle" position={[-6.15, 0.31, FRONT_Z + 0.75]} rotationY={-0.05} />
-        <Prop url="street/planter" position={[-0.9, 0, ROAD_Z - 0.85]} />
-        <Prop url="street/planter" position={[1.4, 0, ROAD_Z - 0.85]} />
-        <Prop url="street/shrub" position={[4.0, 0, ROAD_Z - 0.85]} />
-        <Prop url="street/shrub" position={[5.4, 0, ROAD_Z - 0.85]} />
-        <Prop url="street/vending" position={[-6.9, 0.18, 5.7]} rotationY={Math.PI / 2} />
-        <Prop url="street/pole" position={[7.6, 0, ROAD_Z + 0.4]} />
-        <Prop url="street/mirror" position={[-8.2, 0, ROAD_Z + 0.4]} rotationY={0.6} />
+        <JpProp url="town/vending-red" position={[-6.9, 0, 5.7]} rotationY={Math.PI / 2} />
+        <JpProp
+          url="town/pole"
+          position={[7.6, 0, ROAD_Z + 0.4]}
+          rotationY={Math.PI / 2}
+          scale={0.82}
+        />
         <Prop url={tree} position={[-3, 0, ROAD_Z + 6.4]} />
         <Prop url={tree} position={[4, 0, ROAD_Z + 6.4]} />
-        <Prop url="street/shop2" position={[-6, 0, ROAD_Z + 10]} rotationY={Math.PI} />
-        <Prop url="street/shop3" position={[1, 0, ROAD_Z + 10]} rotationY={Math.PI} />
-        <Prop url="street/shop2" position={[8, 0, ROAD_Z + 10]} rotationY={Math.PI} />
+        {!low && (
+          <>
+            <Prop url="street/bike-rack" position={[-6.5, 0, FRONT_Z + 0.6]} />
+            <JpMany
+              url="town/bicycle"
+              at={[
+                { p: [-6.9, 0, FRONT_Z + 0.95], r: 0.1, s: 0.8 },
+                { p: [-6.15, 0, FRONT_Z + 0.95], r: -0.05, s: 0.8 },
+              ]}
+            />
+            <Prop url="street/planter" position={[-0.9, 0, ROAD_Z - 0.85]} />
+            <Prop url="street/planter" position={[1.4, 0, ROAD_Z - 0.85]} />
+            <Prop url="street/shrub" position={[4.0, 0, ROAD_Z - 0.85]} />
+            <Prop url="street/shrub" position={[5.4, 0, ROAD_Z - 0.85]} />
+            <Prop url="street/mirror" position={[-8.2, 0, ROAD_Z + 0.4]} rotationY={0.6} />
+          </>
+        )}
       </Suspense>
       <Ready />
     </>

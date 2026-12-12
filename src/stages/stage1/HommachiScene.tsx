@@ -11,6 +11,7 @@ import {
 import { LINE } from "@/factory/signs";
 import { t } from "@/lib/t";
 import { Prop } from "@/factory/props";
+import { JpProp } from "@/factory/jp-props";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
 import { Crowd, Walkers } from "@/three/Crowd";
@@ -66,7 +67,7 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
           [2.55, z] as [number, number],
         ])}
       />
-      <Prop url="station/bench" position={[-1.4, 0, 4]} rotationY={Math.PI / 2} />
+      <JpProp url="station/bench" position={[-1.4, 0, 4]} rotationY={Math.PI / 2} />
       <Prop url="station/extinguisher" position={[2.55, 0, 0.4]} />
       <Prop url="station/lockers" position={[-3.65, 0, 11]} rotationY={Math.PI / 2} />
       <Prop url="station/lockers" position={[-3.65, 0, 12]} rotationY={Math.PI / 2} />

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -58,10 +58,12 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
 
   // 1日目の 最後の 店。勤怠を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
+  await page.getByTestId("area-tab-day1pm").click();
   await page.getByTestId("stage-tab-konbini").click();
   await expect(page.getByTestId("stage-card-konbini")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("konbini-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-day1pm").click();
   await page.getByTestId("stage-tab-konbini").click();
   await expect(page.getByTestId("konbini-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -148,9 +150,9 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
         if (await page.getByTestId("talk-next").isVisible()) break;
         const mic = page.getByTestId("talk-mic");
         if (await micReady(mic)) {
-          await mic.click();
+          await tapMic(mic);
           await page.waitForTimeout(300);
-          await mic.click();
+          await tapMic(mic);
           await page.waitForTimeout(900);
         }
       }

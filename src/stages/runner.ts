@@ -1,4 +1,6 @@
 import type { Beat, Section, StageFile } from "@/content/schema";
+import { logAnswer } from "@/lib/answers";
+import { hashText } from "@/lib/answers-rules";
 import { playSfx, stopAllSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { objectiveHintLevel } from "@/lib/hint-ladder";
@@ -64,6 +66,8 @@ export class StageRunner {
   /** いまの 場面で、ことば チェックを もう 出したか（場面に 入る たびに もどす）。 */
   private checked = false;
   private section: Section | null = null;
+  /** 選択の 答えの あとの 台本（then）を 進めて いる 間は 1以上。その 中の 判定は、選択の 記録と 重なるので 記録しない。 */
+  private inChoice = 0;
 
   constructor(private readonly opts: RunnerOptions) {
     this.offEvents = questEvents.on((name) => {
@@ -364,7 +368,24 @@ export class StageRunner {
           usePlay.setState({ choice: null });
           const option = beat.options[i];
           if (!option) continue;
-          if (option.then) await this.runBeats(option.then);
+          // 先生の 画面へ: 正解の ある 問題だけ 記録する（どれを 選んでも 進む 選択＝好みは 問題では ない）
+          if (beat.options.some((o) => !o.correct)) {
+            logAnswer({
+              kind: "choice",
+              itemId: `choice:${hashText(beat.prompt)}`,
+              label: beat.prompt,
+              answer: option.text,
+              result: option.correct ? "ok" : "ng",
+            });
+          }
+          if (option.then) {
+            this.inChoice += 1;
+            try {
+              await this.runBeats(option.then);
+            } finally {
+              this.inChoice -= 1;
+            }
+          }
           if (option.correct) return;
         }
       }
@@ -451,6 +472,17 @@ export class StageRunner {
         return;
       }
       case "verdict": {
+        // 先生の 画面へ: 3D の 中で した ことの 判定（ちがう 電車に 乗った など）。「いま する こと」の 文を 問題の 名前に する
+        if (this.inChoice === 0) {
+          const doing = usePlay.getState().objective?.text ?? "";
+          logAnswer({
+            kind: "task",
+            itemId: `task:${hashText(doing || beat.text)}`,
+            label: doing,
+            answer: beat.text,
+            result: beat.ok ? "ok" : "ng",
+          });
+        }
         usePlay.setState({ verdict: { ok: beat.ok, text: beat.text } });
         playSfx(beat.ok ? "ok" : "ng");
         await this.waitFor("next");

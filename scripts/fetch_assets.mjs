@@ -12,6 +12,7 @@
  */
 import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { extractJpSection } from "./jp_assets_lib.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const BASE = "https://polyfork.dev";
@@ -46,9 +47,10 @@ async function exists(path) {
 
 const manifest = JSON.parse(await readFile(join(ROOT, "assets.json"), "utf8"));
 const credits = new Map();
-const oldCredits = (await readFile(join(ROOT, "CREDITS.md"), "utf8").catch(() => ""))
-  .split("\n")
-  .filter((l) => l.startsWith("- "));
+const oldText = await readFile(join(ROOT, "CREDITS.md"), "utf8").catch(() => "");
+// Free Game 3D Assets の節（scripts/fetch_assets_jp.mjs が書く）は、そのまま残す
+const jpSection = extractJpSection(oldText);
+const oldCredits = oldText.split("\n").filter((l) => l.startsWith("- "));
 
 for (const model of manifest.models) {
   const out = join(ROOT, "public/models", `${model.file}.glb`);
@@ -112,6 +114,7 @@ const lines = [
     (o) => `- ${o.title}（public/models/${o.file}）: ${o.source} — ${o.note}`,
   ),
   "",
+  ...(jpSection ? [jpSection, ""] : []),
 ];
 await writeFile(join(ROOT, "CREDITS.md"), lines.join("\n"));
 // タイトルの「クレジット」から見られるように、同じものを配るファイルにも置く

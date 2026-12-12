@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   judgeCommentLine,
@@ -98,12 +99,26 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
   const pickLine = (no: number) => {
     if (!current || verdict?.ok) return;
     const ok = judgeCommentLine(current, no);
+    logAnswer({
+      kind: "choice",
+      itemId: `mypull:${pull.id}:${current.id}:line`,
+      label: current.text,
+      answer: `${no}: ${diff.find((l) => l.no === no)?.code ?? ""}`,
+      result: ok ? "ok" : "ng",
+    });
     playSfx(ok ? "ok" : "click");
     setVerdict({ ok, no });
   };
   const pickFix = (i: number) => {
     if (fixed) return;
     const opt = pull.fix.options[i]!;
+    logAnswer({
+      kind: "choice",
+      itemId: `mypull:${pull.id}:fix`,
+      label: pull.fix.ask,
+      answer: opt.code.join(" "),
+      result: opt.correct ? "ok" : "ng",
+    });
     if (!opt.correct) {
       playSfx("ng");
       setFixMiss(i);
@@ -119,6 +134,13 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
     const text = (drafts[id] ?? "").trim();
     const res = judgeReply(text, c.checks);
     setResults((r) => ({ ...r, [id]: res }));
+    logAnswer({
+      kind: "write",
+      itemId: `mypull:${pull.id}:${id}:reply`,
+      label: c.text,
+      answer: text,
+      result: res.passed ? "ok" : "ng",
+    });
     if (!res.passed) {
       playSfx("ng");
       return;

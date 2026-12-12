@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FOOD_TOTAL, micReady } from "./helpers";
+import { FOOD_TOTAL, micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -69,10 +69,12 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
 
   // ステージ1を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
+  await page.getByTestId("area-tab-day1").click();
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("stage-card-life")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("lunch-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-day1").click();
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("lunch-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -150,9 +152,9 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
                 await page.screenshot({ path: `${SHOTS}/lunch-talk-order.png` });
               }
               firstMic = false;
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(300);
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(900);
               await checkRetry();
             }
@@ -203,6 +205,7 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
           await page.screenshot({ path: `${SHOTS}/lunch-zz-book.png` });
           await page.getByTestId("food-book-done").click();
           await page.waitForURL("**/stages");
+          await page.getByTestId("area-tab-day1").click();
           await page.getByTestId("stage-tab-life").click();
           await expect(page.getByTestId("stage-card-life")).toContainText("クリア");
           expect(panels).toEqual([
@@ -268,6 +271,23 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
           await page.keyboard.press("Escape");
           await expect.poll(async () => (await play(page)).wordCard).toBeNull();
         }
+      }
+      if (w === "click:menu") {
+        // テーブルの 上の メニューを 実際に クリックして 開く ことを 確かめる
+        const pt = await page.evaluate(() =>
+          (
+            window as unknown as {
+              __quest: {
+                project: (x: number, y: number, z: number) => { x: number; y: number } | null;
+              };
+            }
+          ).__quest.project(0.1, 0.9, -0.6),
+        );
+        expect(pt).not.toBeNull();
+        await page.mouse.click(pt!.x, pt!.y);
+        await page.waitForTimeout(500);
+        expect((await play(page)).waitingFor).not.toBe("click:menu");
+        continue;
       }
       await quest(page, "emit", w);
       await page.waitForTimeout(200);

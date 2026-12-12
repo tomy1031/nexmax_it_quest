@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
 
@@ -238,11 +238,13 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
 
   // ステージ選択: ステージ2は 最初 ロック、?unlock=1 で 開く
   await page.goto("/stages");
+  await page.getByTestId("area-tab-day1pm").click();
   await page.getByTestId("stage-tab-2").click();
   await expect(page.getByTestId("stage-card-2")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("stage2-start")).toBeDisabled();
 
   await page.goto("/stages?unlock=1");
+  await page.getByTestId("area-tab-day1pm").click();
   await page.getByTestId("stage-tab-2").click();
   await expect(page.getByTestId("stage2-start")).toBeEnabled();
   await page.waitForTimeout(800);
@@ -721,9 +723,9 @@ async function talkUntilDone(page: Page, shot: string): Promise<string[]> {
         }),
       );
       await page.screenshot({ path: `${SHOTS}/${shot}-${asks.length}-ask.png` });
-      await mic.click();
+      await tapMic(mic);
       await page.waitForTimeout(300);
-      await mic.click();
+      await tapMic(mic);
       await page.waitForTimeout(900);
     }
   }

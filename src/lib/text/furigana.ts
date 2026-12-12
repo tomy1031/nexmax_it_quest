@@ -211,7 +211,7 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
           ? "かた"
           : text[i] === "中" && text.endsWith("じゅんび", i)
             ? "ちゅう"
-            : text[i] === "袋" && text.endsWith("レジ", i)
+            : text[i] === "袋" && (text.endsWith("レジ", i) || text.endsWith("ごみ", i))
               ? "ぶくろ"
               : text[i] === "口" && (text.endsWith("のりかえ", i) || text.endsWith("ねこ", i))
                 ? "ぐち"

@@ -567,6 +567,69 @@
       "en": "Before a day off, Japanese teams expect a short handover (hikitsugi): what you are working on, what is not finished yet, and who will take care of it while you are away. A good handover lets you rest without being called, and lets the team keep working.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "basho-jinja",
+      "title": "ここは 神社です。",
+      "text": "神様の 家です。お正月や お祭りの 日に、たくさんの 人が 来ます。",
+      "more": "赤い 門の 名前は「鳥居」です。入る 前に、少し 頭を 下げます。",
+      "en": "This is a shrine (jinja), a home for the kami (gods). Many people visit at New Year and on festival days. The red gate is called a torii; people bow a little before they walk through it.",
+      "image": "/img/tips/basho-jinja.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "basho-koban",
+      "title": "ここは 交番です。",
+      "text": "警察官が います。道が 分からない とき、ここで 聞く ことが できます。",
+      "more": "落とし物を 拾った ときも、交番に 持って 行きます。",
+      "en": "This is a koban, a small police box. Police officers are here, and you can ask them for directions when you are lost. If you find something someone dropped, you take it to the koban too.",
+      "image": "/img/tips/basho-koban.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "basho-konbini",
+      "title": "ここは コンビニです。",
+      "text": "24時間 開いて いる 店が 多いです。食べ物や 飲み物を 買う ことが できます。",
+      "more": "荷物を 送ったり、お金を 払ったり する ことも できます。",
+      "en": "This is a convenience store (konbini). Many are open 24 hours, and you can buy food and drinks. You can also send packages and pay bills there.",
+      "image": "/img/tips/basho-konbini.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "basho-basutei",
+      "title": "ここは バス停です。",
+      "text": "ここで バスを 待ちます。来る 時間は、時刻表に 書いて あります。",
+      "more": "並んで 待ちます。先に 来た 人が、先に 乗ります。",
+      "en": "This is a bus stop. You wait for the bus here, and the timetable shows when it comes. People wait in line, and whoever came first gets on first.",
+      "image": "/img/tips/basho-basutei.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "basho-sento",
+      "title": "ここは 銭湯です。",
+      "text": "町の 大きい おふろです。お金を 払って 入ります。",
+      "more": "入る 前に、体を 洗います。タオルは おふろの 中に 入れません。",
+      "en": "This is a sento, a public bath for the neighborhood. You pay at the entrance and go in. Wash your body before you get into the bath, and keep your towel out of the water.",
+      "image": "/img/tips/basho-sento.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "basho-shotengai",
+      "title": "ここは 商店街です。",
+      "text": "小さい 店が たくさん 並んで います。屋根が あるので、雨の 日も 歩きやすいです。",
+      "more": "大阪には、長い 商店街が たくさん あります。",
+      "en": "This is a shotengai, a shopping street. Many small shops stand side by side. It has a roof, so it is easy to walk here even on rainy days. Osaka has many long shopping streets.",
+      "image": "/img/tips/basho-shotengai.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "basho-koen",
+      "title": "ここは 公園です。",
+      "text": "だれでも 入る ことが できます。子どもが 遊んだり、人が 休んだり します。",
+      "more": "地震の ときに 集まる 場所に なって いる 公園も あります。",
+      "en": "This is a park. Anyone can come in. Children play here and people take a rest. Some parks are also the meeting place for an earthquake.",
+      "image": "/img/tips/basho-koen.webp",
+      "pose": "guide"
     }
   ]
 }

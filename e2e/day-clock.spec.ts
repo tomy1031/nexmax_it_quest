@@ -44,7 +44,9 @@ async function setup(page: Page, quality: "normal" | "low") {
       }),
     );
   }, quality);
-  await page.goto("/stages");
+  // ステージ選択は 大阪の 星から 始まる。時計は エリアの 画面に 出るので、エリアの 画面を 直接 開く
+  // （はじめに 開く エリアは、始めて いる いちばん 後ろの エリア＝1日目）
+  await page.goto("/stages?view=area");
   await page.waitForFunction(() => Boolean((window as unknown as { __town?: unknown }).__town));
 }
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady } from "./helpers";
+import { micReady, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -78,6 +78,10 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
+  // にせの DB（学生の 答えの 記録が ここに 足される）
+  await page.addInitScript(() => {
+    (window as unknown as { __fakeProgress: unknown }).__fakeProgress = { rows: [] } as never;
+  });
   await page.goto("/");
   await page.evaluate(() => {
     localStorage.setItem(
@@ -141,6 +145,30 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
             "click:hendy",
           ]);
           expect(choices).toBe(3);
+          {
+            // 答えの 記録: 声で 話した 分が「speak」で 入って いて、同じ 答えが 重なって いない
+            await page.waitForTimeout(11000);
+            const answers = await page.evaluate(
+              () =>
+                (
+                  window as unknown as {
+                    __fakeProgress?: {
+                      answers?: {
+                        kind: string;
+                        item_id: string;
+                        section_id: string;
+                        try: number;
+                      }[];
+                    };
+                  }
+                ).__fakeProgress?.answers ?? [],
+            );
+            const spoken = answers.filter((a) => a.kind === "speak");
+            expect(spoken.length).toBeGreaterThanOrEqual(2);
+            expect(spoken.every((a) => a.item_id.startsWith("talk:denwa-uketsuke:"))).toBe(true);
+            const keys = answers.map((a) => `${a.section_id}/${a.item_id}/${a.try}`);
+            expect(new Set(keys).size).toBe(keys.length);
+          }
           expect(errors).toEqual([]);
           return;
         case "dengon":
@@ -160,9 +188,9 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
             if (await micReady(mic)) {
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(300);
-              await mic.click();
+              await tapMic(mic);
               await page.waitForTimeout(900);
             }
           }

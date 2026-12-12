@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import reportsJson from "@content/reports.json";
 import type { WrapReportData } from "@/content/schema";
 import { judgeWrapReport } from "@/lib/ai/decisions";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -83,6 +84,13 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
   const sendOne = () => {
     if (!report.one) return;
     const ok = judgeWrapOne(oneText, report.one.keywords, report.one.need);
+    logAnswer({
+      kind: "write",
+      itemId: `wrap:${report.id}:one`,
+      label: report.one.help,
+      answer: oneText,
+      result: ok ? "ok" : "ng",
+    });
     if (ok) pass("one", [oneText.trim()]);
     else {
       setPhase("checked");
@@ -94,6 +102,18 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
     setPhase("checking");
     const res = await judgeWrapReport(useSettings.getState().geminiKey, report, texts);
     setResult(res);
+    // 先生の 画面へ: 3つの 欄ごとに 1行
+    for (const item of report.three) {
+      const st = res.items[item.id];
+      logAnswer({
+        kind: "write",
+        itemId: `wrap:${report.id}:${item.id}`,
+        label: item.label,
+        answer: texts[item.id],
+        result: st === "ok" ? "ok" : st === "partial" ? "part" : "ng",
+        ...(res.source === "ai" ? { judge: "ai" as const } : {}),
+      });
+    }
     if (res.passed)
       pass(
         "three",

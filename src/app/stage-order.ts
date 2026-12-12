@@ -91,7 +91,7 @@ export const AREAS: readonly AreaDef[] = [
     id: "week2",
     badgeKey: "select.area5",
     subKey: "select.area5Sub",
-    iconImg: "img/ui/area-work.webp",
+    iconImg: "img/ui/area-kurashi.webp",
     tint: "bg-[#eef7ff]/92 border-[#b8dcfa]",
     accent: "#2d87d0",
   },
@@ -306,6 +306,7 @@ export const STAGE_ORDER: readonly StageNode[] = [
     roof: "#479e6c",
     wall: "#eaf8e5",
     kind: "shop",
+    adv: "stage3-adv",
   },
   {
     tab: "nomikai",

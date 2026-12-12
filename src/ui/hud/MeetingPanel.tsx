@@ -2,15 +2,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/live";
+import { logAnswer } from "@/lib/answers";
+import type { AnswerResult } from "@/lib/answers-rules";
 import { playSfx } from "@/lib/audio";
 import {
+  advCard,
+  advFeedback,
+  advReplyText,
+  applyAdvTurn,
   applyTurn,
   askedCount,
   cardById,
   currentMember,
   deepNote,
   feedbackText,
+  halfCards,
   initMeeting,
+  judgeAdv,
   judgeQuestion,
   judgeReply,
   meetingContent,
@@ -20,6 +28,7 @@ import {
   replyText,
   slotsLeft,
   stars,
+  useMeetingNotes,
   type Judgement,
   type MeetingFile,
   type TeamMeetingState,
@@ -43,6 +52,13 @@ const BASE = import.meta.env.BASE_URL;
  * - 見かたは 端末の 中で 決める（src/lib/meeting。AI には 決めさせない）。会話に 出す お客さまの 文は content の 文（ふりがなが 付く）。
  * - 3D は ホワイトボードと 山本社長が 上に 見える 向き（台本の focus: board）。この 画面は 下に カードを 2つ 出す。
  * - チームの 状態は 1回ごとに 端末へ、おわりに DB へ（src/lib/team/sync.ts）。
+ *
+ * 上級（content の adv が ある とき。03_ステージ2.md §9）:
+ * - 文の 型・お手本・「ヒント」を 出さない。カードは 1回目の 答え → 同じ 人が 深掘り → 開く（src/lib/meeting/adv.ts）。
+ * - 山本社長の 答えは 端末が 決めた 文が 正。Gemini Live の 山本社長は 学生の 声には「はい。」だけ 返し、
+ *   答えは「この 文を そのまま 言って」と たのんで 同じ 声（Kore）で 読む（AI に 答えを 作らせない）。
+ *
+ * 答えの 記録（logAnswer。docs/design/05_先生の画面.md §7）: コツの 読む 確認・質問・深掘りを 1回に 1回 送る。
  */
 
 type Phase = "tips" | "quiz" | "rounds" | "result";
@@ -55,7 +71,12 @@ interface LogLine {
   name?: string;
   text: string;
   result?: TurnResult;
+  /** ひとことの 絵（無ければ result の 絵）。 */
+  icon?: string;
 }
+
+/** 上級の 半分の カードの 印（🌫️ あいまい → 確かめる ／ 💬 理由を 聞く）。 */
+const HALF_ICON = { confirm: "🌫️", reason: "💬" } as const;
 
 const RESULT_ICON: Record<TurnResult, string> = {
   new: "✨",
@@ -73,6 +94,13 @@ const RESULT_COLOR: Record<TurnResult, string> = {
   offTopic: "text-[#b45a0c]",
   undecided: "text-[#4d5fa8]",
 };
+
+/** 質問の 答えの 記録の 判定（新しい・ボーナス・相談中 → ok ／ あと ひとこと → part ／ もう 聞いた・関係ない → ng）。 */
+function questionResult(r: TurnResult): AnswerResult {
+  if (r === "new" || r === "bonus" || r === "undecided") return "ok";
+  if (r === "unclear") return "part";
+  return "ng";
+}
 
 export function MeetingPanel({ meetingId, onDone }: { meetingId: string; onDone: () => void }) {
   const m = useMemo(() => meetingContent(meetingId), [meetingId]);
@@ -111,15 +139,31 @@ function Meeting({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
 
   // ホワイトボード（3D）に 開いた カードと えらべるかを 伝える
   useEffect(() => {
-    useBoard.setState({ opened: Object.keys(state.opened) });
-  }, [state.opened]);
+    useBoard.setState({
+      opened: Object.keys(state.opened),
+      half: state.half ?? [],
+      meetingId: m.id,
+    });
+  }, [state.opened, state.half, m.id]);
+  const following = Boolean(state.follow);
   useEffect(() => {
     const live = phase === "rounds" && !state.done;
     useBoard.setState({
-      pickable: live,
+      // 上級で 深掘りを 待って いる 間は、ほかの カードを 選ばない（同じ 人が 続けて 言う）
+      pickable: live && !following,
       turnId: live ? (state.members[state.turn % state.members.length]?.id ?? null) : null,
     });
-  }, [phase, state.done, state.turn, state.members]);
+  }, [phase, state.done, state.turn, state.members, following]);
+  // 上級の 議事録の 横に 出す メモ（開いた カード・半分の カード・相談中の こと）
+  useEffect(() => {
+    if (!m.adv) return;
+    useMeetingNotes.setState({
+      meetingId: m.id,
+      opened: Object.keys(state.opened),
+      half: state.half ?? [],
+      undecided: state.undecided,
+    });
+  }, [m, state.opened, state.half, state.undecided]);
   useEffect(
     () => () => useBoard.setState({ pickable: false, selected: null, talking: null, turnId: null }),
     [],
@@ -176,9 +220,33 @@ function rebuildLog(m: MeetingFile, s: TeamMeetingState): LogLine[] {
   for (const l of s.log) {
     out.push({ who: "member", name: name(l.by), text: l.q });
     if (l.a) out.push({ who: "client", text: l.a });
-    out.push({ who: "note", text: m.feedback[l.result], result: l.result });
+    if (m.adv) {
+      const j: Judgement = {
+        result: l.result,
+        cardId: l.cardId,
+        deep: Boolean(l.deep),
+        step: l.adv,
+      };
+      for (const text of advFeedback(m, j))
+        out.push({ who: "note", text, result: noteResult(j), icon: noteIcon(m, j) });
+    } else {
+      out.push({ who: "note", text: m.feedback[l.result], result: l.result });
+    }
   }
   return out;
+}
+
+/** 上級の 1回目の 答えの あとの ひとことの 絵（半分の 印）。 */
+function noteIcon(m: MeetingFile, j: Judgement): string | undefined {
+  const kind = advCard(m, j.cardId)?.kind;
+  return j.step === "first" && kind ? HALF_ICON[kind] : undefined;
+}
+
+/** 会話の ひとことの 色と 絵（上級の 1回目の 答えは「⏳ 相談中」と 同じ 青、深掘りが 外れたら「✏️」）。 */
+function noteResult(j: Judgement): TurnResult {
+  if (j.step === "first") return "undecided";
+  if (j.step === "followMiss" || j.step === "handoff") return "unclear";
+  return j.result === "pending" ? "unclear" : j.result;
 }
 
 // ── コツ ─────────────────────────────────────────────
@@ -227,7 +295,7 @@ function Tips({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
           onClick={onNext}
           data-testid="meeting-lesson-go"
         >
-          <RubyText text={t("meet.lessonGo")} /> ▶
+          <RubyText text={t(m.adv ? "meet.advLessonGo" : "meet.lessonGo")} /> ▶
         </button>
       </div>
     </Dock>
@@ -241,6 +309,20 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
   const tip = m.lesson.tips.find((x) => x.id === ex.tip);
   const last = i === m.lesson.examples.length - 1;
   const ok = answer !== null && answer === ex.good;
+  // 上級の 例は 新人の 返事（山本社長の 文の あと）。ボタンも「いい 返事」に する
+  const goodKey: UiKey = m.adv ? "meet.advGood" : "meet.good";
+  const badKey: UiKey = m.adv ? "meet.advBad" : "meet.bad";
+  const pick = (good: boolean) => {
+    setAnswer(good);
+    playSfx(good === ex.good ? "ok" : "card");
+    logAnswer({
+      kind: "choice",
+      itemId: `meeting:${m.id}:lesson:${ex.id}`,
+      label: ex.text,
+      answer: t(good ? goodKey : badKey),
+      result: good === ex.good ? "ok" : "ng",
+    });
+  };
   return (
     <Dock testId="meeting-quiz">
       <div className="glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[28px] p-4 sm:p-5">
@@ -252,6 +334,16 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
             {t("meet.quizCount", { n: i + 1, total: m.lesson.examples.length })}
           </span>
         </div>
+        {ex.before && (
+          <div className="flex items-center gap-3 px-1" data-testid="meeting-quiz-before">
+            <span className="shrink-0 rounded-full bg-[#2f6b4f] px-3 py-0.5 text-sm font-extrabold text-white">
+              <RubyText text={t("speaker.yamamoto")} />
+            </span>
+            <p className="text-xl leading-[2.2] font-bold">
+              <RubyText text={`「${ex.before}」`} />
+            </p>
+          </div>
+        )}
         <div className="cream-box flex items-center gap-3 rounded-2xl p-3">
           <span
             className={`shrink-0 rounded-full px-3 py-0.5 text-sm font-extrabold text-white ${ex.who === "hendy" ? "bg-[#d66838]" : "bg-[#6e5648]"}`}
@@ -267,24 +359,18 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
             <button
               type="button"
               className="btn btn-primary min-h-14 px-6 text-xl"
-              onClick={() => {
-                setAnswer(true);
-                playSfx(ex.good ? "ok" : "card");
-              }}
+              onClick={() => pick(true)}
               data-testid="meeting-quiz-good"
             >
-              <RubyText text={t("meet.good")} />
+              <RubyText text={t(goodKey)} />
             </button>
             <button
               type="button"
               className="btn btn-sub min-h-14 px-6 text-xl"
-              onClick={() => {
-                setAnswer(false);
-                playSfx(!ex.good ? "ok" : "card");
-              }}
+              onClick={() => pick(false)}
               data-testid="meeting-quiz-bad"
             >
-              <RubyText text={t("meet.bad")} />
+              <RubyText text={t(badKey)} />
             </button>
           </div>
         ) : (
@@ -304,7 +390,7 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
               {/* 正解・不正解は 学生の 答えで 決める（文は「よい 質問か」の 理由） */}
               <RubyText text={t(ok ? "hud.correct" : "hud.wrong")} />
               {" — "}
-              <RubyText text={ex.reason.replace(/^(正解！?|不正解。)\s*/, "")} />
+              <RubyText text={ex.reason.replace(/^(正解[！。]?|不正解。)\s*/, "")} />
             </p>
             {tip && (
               <span className="cream-box flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-extrabold">
@@ -402,24 +488,84 @@ function Rounds({
     const s = stateRef.current;
     const q = heardRef.current.trim();
     const opened = Object.keys(s.opened);
-    let j = judgeQuestion(m, q, { selected: useBoard.getState().selected, opened });
-    if (j.result === "pending")
-      j = { ...judgeReply(m, replyRef.current, { opened }), deep: j.deep };
-    const a = replyText(m, j);
+    const selectedNow = useBoard.getState().selected;
     const who = currentMember(s);
-    const next = applyTurn(s, m, { q, a, j });
-    const fb = feedbackText(m, j);
-    const deep = deepNote(m, j);
     const lines: LogLine[] = [{ who: "member", name: who.name, text: q || "…" }];
-    if (a) lines.push({ who: "client", text: a });
+    let j: Judgement;
+    let a: string;
+    let next: TeamMeetingState;
+    let fb: string;
+    let deep: string | null = null;
+    if (m.adv) {
+      // 上級: 答えは 端末が 決める（お客さまの 返事では 決めない）
+      j = judgeAdv(m, q, {
+        selected: selectedNow,
+        opened,
+        half: s.half ?? [],
+        follow: s.follow ?? null,
+      });
+      a = advReplyText(m, j);
+      next = applyAdvTurn(s, m, { q, a, j });
+      const notes = advFeedback(m, j);
+      fb = notes.join(" ");
+      if (a) lines.push({ who: "client", text: a });
+      for (const text of notes)
+        lines.push({ who: "note", text, result: noteResult(j), icon: noteIcon(m, j) });
+    } else {
+      j = judgeQuestion(m, q, { selected: selectedNow, opened });
+      if (j.result === "pending")
+        j = { ...judgeReply(m, replyRef.current, { opened }), deep: j.deep };
+      a = replyText(m, j);
+      next = applyTurn(s, m, { q, a, j });
+      fb = feedbackText(m, j);
+      deep = deepNote(m, j);
+      if (a) lines.push({ who: "client", text: a });
+      lines.push({ who: "note", text: fb, result: j.result === "pending" ? "unclear" : j.result });
+      if (deep) lines.push({ who: "note", text: deep, result: "new" });
+    }
     const result = j.result === "pending" ? "unclear" : j.result;
-    lines.push({ who: "note", text: fb, result });
-    if (deep) lines.push({ who: "note", text: deep, result: "new" });
+
+    // 答えの 記録（1回の 答えに 1回）。深掘りは 1回目の 答えに 対する 返事として 別に 数える
+    const followed = Boolean(
+      m.adv && s.follow && s.follow.cardId === j.cardId && j.step !== "first",
+    );
+    if (followed) {
+      logAnswer({
+        kind: "speak",
+        itemId: `meeting:${m.id}:follow:${j.cardId}`,
+        label: advCard(m, j.cardId)?.first ?? "",
+        answer: q,
+        result: j.step === "opened" ? "ok" : "ng",
+      });
+    } else {
+      const card = j.cardId ? cardById(m, j.cardId) : undefined;
+      logAnswer({
+        kind: "speak",
+        itemId: `meeting:${m.id}:q:${card?.id ?? "free"}`,
+        label: card?.label ?? t("meet.topicNone"),
+        answer: q,
+        result: questionResult(result),
+      });
+    }
+
     setLast({ j, fb, deep });
     if (result === "new" || result === "bonus") playSfx("ok");
-    if (result !== "unclear") useBoard.setState({ selected: null });
+    if (m.adv && next.follow) {
+      // 深掘りを 待つ 間は、その カードを 選んだ ままに する
+      useBoard.setState({ selected: next.follow.cardId });
+    } else if (result !== "unclear" || j.step === "handoff") {
+      useBoard.setState({ selected: null });
+    }
     useBoard.setState({ talking: null });
-    setMicBoth("listen");
+    if (m.adv && a && conn.current) {
+      // 山本社長が 決まった 文を 声で 言う（言い おわると マイクが もどる）
+      setMicBoth("partner");
+      conn.current.prompt(
+        `Now say exactly this sentence to the new employees, then stop and wait: 「${a}」`,
+      );
+    } else {
+      setMicBoth("listen");
+    }
     onTurn(next, lines);
   }, [m, onTurn]);
 
@@ -530,6 +676,14 @@ function Rounds({
   const errKey: UiKey | null = err ? (`talk.err.${err}` as UiKey) : null;
   const left = slotsLeft(state, m);
   const turnResult = last ? (last.j.result === "pending" ? "unclear" : last.j.result) : null;
+  const adv = Boolean(m.adv);
+  const follow = state.follow ?? null;
+  const half = state.half ?? [];
+  // 上級: いま 次に する こと（1回目の 答えの あと・深掘りが 外れた あと）。1文で 出す
+  const advice =
+    adv && last && last.j.step && (follow || last.j.step === "handoff" || last.j.step === "opened")
+      ? advFeedback(m, last.j)
+      : [];
 
   return (
     <>
@@ -579,9 +733,15 @@ function Rounds({
           {/* 聞く こと（ホワイトボードと 同じ 札） */}
           <div className="flex flex-wrap items-center gap-2" data-testid="meeting-topic">
             <span className="text-cocoa text-sm font-extrabold">
-              <RubyText text={t("meet.topic")} />:
+              <RubyText text={t(follow ? "meet.followTopic" : "meet.topic")} />:
             </span>
-            {card ? (
+            {follow ? (
+              <span className="text-lg font-extrabold" data-testid="meeting-follow">
+                {cardById(m, follow.cardId)?.icon}{" "}
+                <RubyText text={cardById(m, follow.cardId)?.label ?? ""} />{" "}
+                {HALF_ICON[advCard(m, follow.cardId)?.kind ?? "confirm"]}
+              </span>
+            ) : card ? (
               <>
                 <span className="text-lg font-extrabold">
                   {card.icon} <RubyText text={card.label} />
@@ -603,60 +763,86 @@ function Rounds({
           <div className="flex flex-wrap gap-1.5">
             {m.cards.map((c) => {
               const open = Boolean(state.opened[c.id]);
+              const halfKind = !open && half.includes(c.id) ? advCard(m, c.id)?.kind : undefined;
               return (
                 <button
                   key={c.id}
                   type="button"
-                  disabled={open}
+                  disabled={open || Boolean(follow)}
                   title={c.label}
                   onClick={() => useBoard.setState({ selected: selected === c.id ? null : c.id })}
-                  className={`grid h-10 w-10 place-items-center rounded-xl border-2 text-xl ${open ? "border-[#16704a] bg-[#1f8a5c]" : selected === c.id ? "border-[#e08a1e] bg-[#fff3c4]" : "border-[#e2cfae] bg-[#fff8ea] hover:bg-[#fff1d0]"}`}
+                  className={`relative grid h-10 w-10 place-items-center rounded-xl border-2 text-xl ${open ? "border-[#16704a] bg-[#1f8a5c]" : selected === c.id ? "border-[#e08a1e] bg-[#fff3c4]" : halfKind ? "border-[#6d7fc4] bg-[#e6ecfb]" : "border-[#e2cfae] bg-[#fff8ea] hover:bg-[#fff1d0]"} disabled:cursor-default`}
                   data-testid={`meeting-card-${c.id}`}
+                  data-half={halfKind ?? ""}
                 >
                   {open ? "✓" : c.icon}
+                  {halfKind && (
+                    <span className="absolute -top-2 -right-2 text-base leading-none" aria-hidden>
+                      {HALF_ICON[halfKind]}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
 
-          {/* ヒント（押した 分だけ 出る。点は へらさない） */}
-          <div className="flex flex-wrap items-start gap-2">
-            <button
-              type="button"
-              className="btn btn-sub min-h-9 shrink-0 px-3 py-1 text-sm"
-              onClick={() => setHintFor({ card: selected, n: Math.min(3, hint + 1) })}
-              disabled={!card || hint >= 3}
-              data-testid="meeting-hint"
-            >
-              💡 <RubyText text={t("meet.hint")} /> {card ? `${hint}/3` : ""}
-            </button>
+          {/* 上級: 次に する こと（1文）。文の 型・お手本・ヒントは 出さない */}
+          {adv && (
             <div
-              className="min-w-0 flex-1 text-base leading-[1.9] font-bold"
-              data-testid="meeting-hint-text"
+              className="flex min-h-11 items-start gap-2 rounded-2xl bg-[#e6ecfb] px-3 py-1.5 text-base leading-[1.9] font-extrabold text-[#33437f]"
+              data-testid="meeting-advice"
+              data-step={last?.j.step ?? ""}
             >
-              {!card && (
+              {advice.length > 0 ? (
+                <RubyText text={advice.join(" ")} />
+              ) : (
                 <span className="text-cocoa">
-                  <RubyText text={t("meet.hintNoCard")} />
+                  <RubyText text={t("meet.advPick")} />
                 </span>
               )}
-              {card && hint >= 1 && (
-                <p>
-                  {card.icon} <RubyText text={card.label} />{" "}
-                  <span className="text-cocoa/80 text-sm">({card.en})</span>
-                </p>
-              )}
-              {card && hint >= 2 && card.frame && (
-                <p>
-                  <RubyText text={`${t("meet.hintFrame")} ${card.frame}`} />
-                </p>
-              )}
-              {card && hint >= 3 && card.example && (
-                <p className="text-[#157a4e]">
-                  <RubyText text={`${t("meet.hintExample")} ${card.example}`} />
-                </p>
-              )}
             </div>
-          </div>
+          )}
+
+          {/* ヒント（押した 分だけ 出る。点は へらさない） */}
+          {!adv && (
+            <div className="flex flex-wrap items-start gap-2">
+              <button
+                type="button"
+                className="btn btn-sub min-h-9 shrink-0 px-3 py-1 text-sm"
+                onClick={() => setHintFor({ card: selected, n: Math.min(3, hint + 1) })}
+                disabled={!card || hint >= 3}
+                data-testid="meeting-hint"
+              >
+                💡 <RubyText text={t("meet.hint")} /> {card ? `${hint}/3` : ""}
+              </button>
+              <div
+                className="min-w-0 flex-1 text-base leading-[1.9] font-bold"
+                data-testid="meeting-hint-text"
+              >
+                {!card && (
+                  <span className="text-cocoa">
+                    <RubyText text={t("meet.hintNoCard")} />
+                  </span>
+                )}
+                {card && hint >= 1 && (
+                  <p>
+                    {card.icon} <RubyText text={card.label} />{" "}
+                    <span className="text-cocoa/80 text-sm">({card.en})</span>
+                  </p>
+                )}
+                {card && hint >= 2 && card.frame && (
+                  <p>
+                    <RubyText text={`${t("meet.hintFrame")} ${card.frame}`} />
+                  </p>
+                )}
+                {card && hint >= 3 && card.example && (
+                  <p className="text-[#157a4e]">
+                    <RubyText text={`${t("meet.hintExample")} ${card.example}`} />
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* マイク */}
           <div className="flex flex-wrap items-center gap-2">
@@ -688,6 +874,7 @@ function Rounds({
                 disabled={mic === "judging"}
                 onClick={() => (mic === "talking" ? talkEnd() : talkStart())}
                 data-testid="meeting-mic"
+                data-mic={mic}
               >
                 🎤
                 <RubyText
@@ -780,7 +967,7 @@ function Rounds({
                   data-testid="meeting-feedback"
                   data-result={l.result}
                 >
-                  {RESULT_ICON[l.result ?? "new"]} <RubyText text={l.text} />
+                  {l.icon ?? RESULT_ICON[l.result ?? "new"]} <RubyText text={l.text} />
                 </p>
               ) : (
                 <p key={i} className="text-lg leading-[2.1] font-bold">
@@ -796,7 +983,13 @@ function Rounds({
             <div ref={logEnd} />
           </div>
           {turnResult && last && (
-            <span className="sr-only" data-testid="meeting-last" data-result={turnResult}>
+            <span
+              className="sr-only"
+              data-testid="meeting-last"
+              data-result={turnResult}
+              data-step={last.j.step ?? ""}
+              data-card={last.j.cardId ?? ""}
+            >
               {last.fb}
             </span>
           )}
@@ -836,6 +1029,10 @@ function Result({
   const bonus = m.bonus.filter((c) => state.opened[c.id]);
   const undecided = m.undecided.filter((u) => state.undecided.includes(u.id));
   const counts = askedCount(state);
+  // 上級: 半分の カード（まだ はっきり して いない こと）と、まだ 聞いて いない カード（次の 会議で 聞く こと）
+  const adv = m.adv;
+  const halves = adv ? halfCards(state, m) : [];
+  const unasked = adv ? missed.filter((c) => !halves.some((h) => h.id === c.id)) : [];
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/35 p-3">
       <div
@@ -882,7 +1079,27 @@ function Result({
             )}
           </section>
           <section className="flex flex-col gap-3">
-            {missed.length > 0 && (
+            {adv && halves.length > 0 && (
+              <div
+                className="cream-box flex flex-col gap-1.5 rounded-2xl p-3"
+                data-testid="meeting-half"
+                data-half={halves.map((c) => c.id).join(",")}
+              >
+                <p className="text-sm font-extrabold text-[#33437f]">
+                  <RubyText text={adv.halfTitle} />
+                </p>
+                {halves.map((c) => (
+                  <p key={c.id} className="text-base leading-[1.9] font-bold">
+                    {HALF_ICON[adv.cards[c.id]!.kind]} {c.icon} <RubyText text={c.label} />
+                    {" — "}
+                    <span className="text-[#33437f]">
+                      <RubyText text={`「${adv.cards[c.id]!.first}」`} />
+                    </span>
+                  </p>
+                ))}
+              </div>
+            )}
+            {!adv && missed.length > 0 && (
               <div
                 className="cream-box flex flex-col gap-1.5 rounded-2xl p-3"
                 data-testid="meeting-missed"
@@ -901,13 +1118,16 @@ function Result({
                 ))}
               </div>
             )}
-            {undecided.length > 0 && (
-              <div className="cream-box flex flex-col gap-1 rounded-2xl p-3">
+            {(undecided.length > 0 || unasked.length > 0) && (
+              <div
+                className="cream-box flex flex-col gap-1 rounded-2xl p-3"
+                data-testid="meeting-next-meeting"
+              >
                 <p className="text-sm font-extrabold text-[#4d5fa8]">
                   ⏳ <RubyText text={t("meet.nextMeeting")} />
                 </p>
                 <p className="text-base font-bold">
-                  {undecided.map((u) => (
+                  {[...undecided, ...unasked].map((u) => (
                     <span key={u.id} className="mr-3 inline-block">
                       {u.icon} <RubyText text={u.label} />
                     </span>

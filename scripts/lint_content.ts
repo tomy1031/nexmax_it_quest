@@ -148,6 +148,17 @@ const MEETING_SKIP_KEYS = new Set([
   "tests",
   "who",
   "tip",
+  // 上級（adv）の 決まり: 深掘りに 要る 言葉・議事録の 判定の 言葉・AI への 英語（学生は 読まない）
+  "kind",
+  "need",
+  "always",
+  "facts",
+  "cardWords",
+  "openWords",
+  "nextWords",
+  "said",
+  "context",
+  "check",
 ]);
 
 const texts: { where: string; text: string }[] = [];
@@ -194,11 +205,29 @@ for (const [path, schema] of contentFiles) {
   if (data) parsed.set(path, data);
   collect(readJson(path), path);
 }
+/** 議事録（上級）が ある ミーティングの id（台本の panel "minutes" の mode）。 */
+const minutesIds = new Set<string>();
 for (const f of readdirSync(join(ROOT, "content/meetings"))) {
   if (!f.endsWith(".json")) continue;
   const path = `content/meetings/${f}`;
   const data = check(path, meetingFile);
   if (data) parsed.set(path, data);
+  if (data?.adv) {
+    // 上級: 必ず 聞く カード 全部に 1回目の 答えと 深掘りの 形が 要る（ボーナスは 深掘り なし）
+    const cardIds = new Set(data.cards.map((c) => c.id));
+    for (const c of data.cards)
+      if (!data.adv.cards[c.id])
+        errors.push(`${path}: 上級の カード「${c.id}」に 1回目の 答えが 無い`);
+    for (const id of Object.keys(data.adv.cards))
+      if (!cardIds.has(id)) errors.push(`${path}: 上級の「${id}」は カードに 無い`);
+    const mn = data.adv.minutes;
+    for (const id of [...Object.keys(mn.facts), ...Object.keys(mn.cardWords)])
+      if (!cardIds.has(id)) errors.push(`${path}: 議事録の「${id}」は カードに 無い`);
+    for (const id of mn.said)
+      if (!data.undecided.some((u) => u.id === id))
+        errors.push(`${path}: 議事録の said「${id}」は undecided に 無い`);
+    minutesIds.add(data.id);
+  }
   collect(readJson(path), path, undefined, MEETING_SKIP_KEYS);
 }
 
@@ -891,6 +920,8 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: 豆知識「${b.id}」が content/tips.json に無い`);
       if (b.t === "panel" && b.id === "listening" && !listeningIds.has(b.mode ?? ""))
         errors.push(`${w}: リスニング「${b.mode}」が content/listenings に 無い`);
+      if (b.t === "panel" && b.id === "minutes" && !minutesIds.has(b.mode ?? ""))
+        errors.push(`${w}: 議事録「${b.mode}」の ミーティング（adv）が content/meetings に 無い`);
       if (b.t === "panel" && b.id === "wrap-report" && !reportIds.has(b.mode ?? ""))
         errors.push(`${w}: 報告「${b.mode}」が content/reports.json に 無い`);
       if (b.t === "panel" && b.id === "mail" && !mailIds.has(b.mode ?? ""))

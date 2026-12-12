@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import type { MailFieldId } from "@/content/schema";
 import { judgeMail } from "@/lib/ai/decisions";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   EMPTY_MAIL,
@@ -64,6 +65,18 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
     setPhase("checking");
     const res = await judgeMail(useSettings.getState().geminiKey, mail, texts);
     setResult(res);
+    // 先生の 画面へ: 欄ごとに 1行（送信1回に つき 判定した 欄の 数だけ）
+    for (const f of mail.fields) {
+      const st = res.items[f.id];
+      logAnswer({
+        kind: "write",
+        itemId: `mail:${mail.id}:${f.id}`,
+        label: f.label,
+        answer: texts[f.id] ?? "",
+        result: st === "ok" ? "ok" : st === "partial" ? "part" : "ng",
+        ...(res.source === "ai" ? { judge: "ai" as const } : {}),
+      });
+    }
     if (res.passed) {
       // 送った 候補日は、次の 画面（山本社長の 返事）と 3D の かべの 画面で 使う
       if (res.cells) useNittei.setState({ kouho: res.cells });

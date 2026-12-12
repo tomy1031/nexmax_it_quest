@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { fill, t } from "@/lib/t";
@@ -112,7 +113,15 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
     if (no === goal && phase === "open") setPhase("comment");
   };
   const send = () => {
-    if (!judgeTicketComment(text, board.comment.keywords)) {
+    const commentOk = judgeTicketComment(text, board.comment.keywords);
+    logAnswer({
+      kind: "write",
+      itemId: `ticket:${board.id}:comment`,
+      label: board.comment.ask,
+      answer: text,
+      result: commentOk ? "ok" : "ng",
+    });
+    if (!commentOk) {
       playSfx("click");
       setMiss(true);
       return;
@@ -126,12 +135,20 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
   const sendEstimate = () => {
     const est = board.estimate;
     if (!est || hours === null) return;
+    const reasonOk = hours <= est.max && judgeTicketComment(text, est.keywords);
+    logAnswer({
+      kind: "write",
+      itemId: `ticket:${board.id}:estimate`,
+      label: est.ask,
+      answer: `${t("ticket.estimateLine", { h: hours })} ${text}`,
+      result: reasonOk ? "ok" : "ng",
+    });
     if (hours > est.max) {
       playSfx("click");
       setEstMiss("long");
       return;
     }
-    if (!judgeTicketComment(text, est.keywords)) {
+    if (!reasonOk) {
       playSfx("click");
       setEstMiss("reason");
       return;

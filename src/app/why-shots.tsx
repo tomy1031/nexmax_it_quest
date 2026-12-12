@@ -1,6 +1,9 @@
 import type { ShotDef } from "@/app/shots";
 import { block, FLAT, merge } from "@/factory/kit";
 import { PedSignal, Prop } from "@/factory/street-parts";
+import { JpProp } from "@/factory/jp-props";
+import { Noren } from "@/factory/town-parts";
+import { SkyDome } from "@/factory/props";
 import {
   CardHolder,
   CoinTray,
@@ -31,7 +34,102 @@ import { npcLook } from "@/three/Crowd";
  * scripts/shots.mjs が 撮って public/img/tips/why-<id>.webp に 保存する。
  * 場面の 中と 同じ 物（src/factory/why-parts.tsx）を、近くから 1つだけ 撮る。字は 焼かない（札の 字だけは 物の 一部）。
  */
+/** 町の 場所の 写真の 背景（パステルの 空と、明るい 地面）。 */
+function BashoBack({ ground = "#b8b6a4" }: { ground?: string }) {
+  return (
+    <>
+      <SkyDome />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
+        <planeGeometry args={[200, 200]} />
+        <meshStandardMaterial color={ground} roughness={1} />
+      </mesh>
+    </>
+  );
+}
+
 export const WHY_SHOTS: Record<string, ShotDef> = {
+  // 町の 場所（docs/design/12_日本の3D素材.md §7）。日本の 3D 素材（CC0）を 撮る。
+  "why-basho-jinja": {
+    camera: { pos: [3.2, 2.2, -7.5], look: [0, 2.2, 3.5], fov: 46 },
+    light: "day",
+    scene: () => (
+      <>
+        <BashoBack />
+        <JpProp url="shrine/torii" position={[0, 0, 0]} rotationY={Math.PI} />
+        <JpProp url="shrine/lantern" position={[-2.7, 0, 1.1]} rotationY={Math.PI} scale={0.9} />
+        <JpProp url="shrine/lantern" position={[2.7, 0, 1.1]} rotationY={Math.PI} scale={0.9} />
+        <JpProp url="shrine/komainu" position={[0, 0, 2.9]} rotationY={Math.PI} scale={0.9} />
+        <JpProp url="shrine/hall" position={[0, 0, 5.3 + 5.55]} rotationY={Math.PI} scale={0.9} />
+      </>
+    ),
+  },
+  "why-basho-koban": {
+    camera: { pos: [5.5, 2.4, 9.5], look: [0, 2.2, 0], fov: 44 },
+    light: "day",
+    scene: () => (
+      <>
+        <BashoBack />
+        <JpProp url="town/koban" position={[0, 0, 0]} />
+      </>
+    ),
+  },
+  "why-basho-konbini": {
+    camera: { pos: [12, 4.2, 23], look: [0, 2.0, 0], fov: 44 },
+    light: "day",
+    scene: () => (
+      <>
+        <BashoBack />
+        <JpProp url="town/konbini" position={[0, 0, 0]} />
+      </>
+    ),
+  },
+  "why-basho-basutei": {
+    camera: { pos: [2.0, 1.4, 3.4], look: [-0.5, 1.0, 0], fov: 44 },
+    light: "day",
+    scene: () => (
+      <>
+        <BashoBack />
+        <JpProp url="town/bus-stop" position={[0, 0, 0]} />
+        <JpProp url="town/bus-bench" position={[-1.6, 0, -0.4]} />
+      </>
+    ),
+  },
+  "why-basho-sento": {
+    camera: { pos: [9.0, 3.4, 25.0], look: [-0.8, 4.6, 4.0], fov: 50 },
+    light: "day",
+    scene: () => (
+      <>
+        <BashoBack />
+        <JpProp url="town/sento" position={[0, 0, 0]} />
+        <Noren position={[-1.2, 2.55, 12.95]} text="town.yu" />
+      </>
+    ),
+  },
+  "why-basho-shotengai": {
+    camera: { pos: [5.5, 2.4, 17.0], look: [0, 3.8, 0], fov: 50 },
+    light: "day",
+    scene: () => (
+      <>
+        <BashoBack />
+        <JpProp url="town/arcade" position={[0, 0, 0]} />
+        <JpProp url="town/kanban1" position={[-5.9, 0, 0]} />
+        <JpProp url="town/kanban1" position={[5.9, 0, 0]} />
+        <JpProp url="town/kanban2" position={[0, 0, -10]} />
+      </>
+    ),
+  },
+  "why-basho-koen": {
+    camera: { pos: [5.0, 2.4, 7.0], look: [0, 0.9, 0], fov: 46 },
+    light: "day",
+    scene: () => (
+      <>
+        <BashoBack ground="#d8c9a6" />
+        <JpProp url="town/park-play" position={[0, 0, 0]} />
+        <JpProp url="town/park-bench" position={[-2.2, 0, 3.2]} rotationY={Math.PI / 6} />
+        <JpProp url="town/park-clock" position={[-4.2, 0, -1.2]} />
+      </>
+    ),
+  },
   "why-oshibori": {
     camera: { pos: [0.35, 0.42, 0.45], look: [0.05, 0.02, 0], fov: 38 },
     light: "room",

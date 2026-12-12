@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { ListeningFile, ListeningWork } from "@/content/schema";
 import { SettingsScreen } from "@/app/SettingsScreen";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useFuriganaIndex } from "@/lib/furigana-index";
 import {
@@ -333,6 +334,18 @@ function ListeningRun({ file, onDone }: { file: ListeningFile; onDone: () => voi
               onRestart={() => void playFrom(0, true)}
               submit={submit}
               onReview={() => {
+                // 先生の 画面へ: 答え合わせ。空欄（キーワード）ごとに 1行（label = 正しい 言葉、answer = 入れた 言葉）
+                file.keywords.forEach((kw, k) => {
+                  const found = state.foundKeywords.includes(kw);
+                  const entry = state.log.find((e) => e.keywords.includes(kw));
+                  logAnswer({
+                    kind: "listen",
+                    itemId: `listen:${file.id}:${k}`,
+                    label: kw,
+                    answer: found ? (entry?.input ?? kw) : "",
+                    result: found ? "ok" : "ng",
+                  });
+                });
                 stop();
                 setLine(0);
                 setPhase("review");
@@ -1162,6 +1175,13 @@ function MatchWork({
   const all = matched.length === work.pairs.length;
   const tryImage = (label: string) => {
     if (!pick || matched.includes(label)) return;
+    logAnswer({
+      kind: "choice",
+      itemId: `listen:${file.id}:match:${work.pairs.findIndex((p) => p.label === label)}`,
+      label,
+      answer: pick,
+      result: pick === label ? "ok" : "ng",
+    });
     if (pick === label) {
       setMatched((m) => [...m, label]);
       setPick(null);
@@ -1241,10 +1261,12 @@ function MatchWork({
 
 function SituationWork({
   work,
+  file,
   playLine,
   speaking,
   onNext,
 }: {
+  file: ListeningFile;
   work: Extract<ListeningWork, { kind: "situation" }>;
   playLine: (i: number) => Promise<void>;
   speaking: boolean;
@@ -1274,6 +1296,13 @@ function SituationWork({
               className="btn btn-ghost min-h-16 px-3 py-2 text-lg leading-snug"
               disabled={result === "ok" || (result === "ng" && speaking)}
               onClick={() => {
+                logAnswer({
+                  kind: "choice",
+                  itemId: `listen:${file.id}:situation:${item.id}`,
+                  label: item.text,
+                  answer: o.text,
+                  result: o.correct ? "ok" : "ng",
+                });
                 if (o.correct) {
                   setResult("ok");
                   playSfx("ok");
@@ -1322,8 +1351,10 @@ function SituationWork({
 
 function SortWork({
   work,
+  file,
   onNext,
 }: {
+  file: ListeningFile;
   work: Extract<ListeningWork, { kind: "sort" }>;
   onNext: () => void;
 }) {
@@ -1365,6 +1396,13 @@ function SortWork({
               className={`flex flex-col items-start gap-1 rounded-xl border-2 border-dashed p-2 text-left ${done ? "border-[#23a86b] bg-[#ecfdf3]" : "border-[#c9b48c]"}`}
               onClick={() => {
                 if (!pick || done) return;
+                logAnswer({
+                  kind: "choice",
+                  itemId: `listen:${file.id}:sort:${s.id}`,
+                  label: s.label,
+                  answer: cards.find((c) => c.id === pick)?.text ?? "",
+                  result: pick === s.id ? "ok" : "ng",
+                });
                 if (pick === s.id) {
                   setPlaced((p) => [...p, s.id]);
                   setPick(null);
