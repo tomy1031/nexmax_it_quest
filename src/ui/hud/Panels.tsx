@@ -33,6 +33,7 @@ import { NitteiPanel } from "@/ui/hud/NitteiPanel";
 import { AnpiPanel } from "@/ui/hud/AnpiPanel";
 import { RedeliverPanel } from "@/ui/hud/RedeliverPanel";
 import { SignPanel } from "@/ui/hud/SignPanel";
+import { SkillSheetPanel } from "@/ui/hud/SkillSheetPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -66,6 +67,9 @@ export function Panels() {
     return <IncidentPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
   // 再配達の スマホは 右に 出し、左の 3D の 不在票（番号）を 見ながら 打てる ように する（画面を 暗くしない）
   if (panel.id === "redeliver") return <RedeliverPanel onDone={close} />;
+  // スキルシートを 書く・見本を 読む（作業の 画面なので 画面 いっぱい。docs/design/12 §7）
+  if (panel.id === "skillsheet")
+    return <SkillSheetPanel key={panel.mode} mode={panel.mode} onDone={close} />;
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
       {panel.id === "nmchat" && (

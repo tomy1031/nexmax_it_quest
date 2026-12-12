@@ -13,6 +13,7 @@ import gomi from "@content/stages/gomi.json";
 import byoin from "@content/stages/byoin.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
+import skillsheet from "@content/stages/skillsheet.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -84,6 +85,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     words: kaerimichi.words,
   },
   ame: { stage: "ame.certStage", body: "ame.certBody", words: ame.words },
+  skillsheet: {
+    stage: "skillsheet.certStage",
+    body: "skillsheet.certBody",
+    words: skillsheet.words,
+  },
 };
 function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;

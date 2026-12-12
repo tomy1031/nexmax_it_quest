@@ -51,6 +51,7 @@ import {
   libraryIndexFile,
   libraryMangaFile,
   nitteiFile,
+  skillsheetFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -182,6 +183,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/pullreqs.json", pullreqsFile],
   ["content/my-pulls.json", myPullsFile],
   ["content/incidents.json", incidentsFile],
+  // スキルシートの 画面（docs/design/12_スキルシートと面接.md §7）
+  ["content/skillsheet.json", skillsheetFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);

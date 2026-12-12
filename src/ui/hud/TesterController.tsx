@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import bugTasksJson from "@content/bug-tasks.json";
 import tipsJson from "@content/tips.json";
 import type { BugTasksFile, Tip } from "@/content/schema";
+import { logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import { myIssueNo, OWN_BOARD, resetMyIssues, saveMyIssue, useMyIssues } from "@/lib/tickets";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
@@ -23,6 +24,14 @@ import { TesterReportPanel } from "@/ui/hud/TesterReportPanel";
 const BUG_DATA = bugTasksJson as unknown as BugTasksFile;
 const TIMING_TIP = (tipsJson.tips as Tip[]).find((x) => x.id === "report-timing");
 const BASE = import.meta.env.BASE_URL;
+
+/** バグ報告書の 欄と その 名前。 */
+const DRAFT_FIELDS: readonly [keyof BugReportDraft, UiKey][] = [
+  ["where", "tester.fieldWhere"],
+  ["action", "tester.fieldAction"],
+  ["actual", "tester.fieldActual"],
+  ["expected", "tester.fieldExpected"],
+];
 
 type Phase = "to-desk" | "desk" | "timing-tip" | "to-hendy" | "report";
 
@@ -147,6 +156,14 @@ export function TesterController({ onDone }: { onDone: () => void }) {
   const handleSubmitReport = () => {
     // 報告書の 4つの 欄が、そのまま イシューに なる（docs/design/09_チケットと朝礼.md §2-3）
     saveMyIssue({ task: task.id, screen: task.screen, draft });
+    // 先生の 画面へ: 書いた 欄ごとに 1行（判定は あとの 報告で する）
+    for (const [field, label] of DRAFT_FIELDS)
+      logInput({
+        kind: "write",
+        itemId: `bug:${task.id}:${field}`,
+        label: `${task.screen}：${t(label)}`,
+        answer: draft[field],
+      });
     const nextState = initialHendyState(completedCount);
     useTester.setState({ hendyState: nextState });
     setWarnKey(null);

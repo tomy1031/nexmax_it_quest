@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Billboard, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -42,6 +42,7 @@ import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
+import { cameraAim, player } from "@/three/player";
 
 /**
  * ネクストメイクの オフィス（7階。docs/design/03_ステージ2.md §6）。明るい 春の 朝。
@@ -231,6 +232,12 @@ export function OfficeFloorScene() {
   const showHendy = useWaiting("hendy");
   const showDesk = useWaiting("my-desk");
   const showDoor = useWaiting("door-a");
+  // SES の ステージ: 「会議室Aへ 行こう」に なったら、戸の 方を 見せる
+  // （席で チケットを 読んだ あと、カメラが 窓を 向いた ままで、戸が 画面の 外だった。ほかの ステージは 変えない）
+  const aimDoor = showDoor && stageId === "skillsheet";
+  useEffect(() => {
+    if (aimDoor) cameraAim.yaw = Math.atan2(DOOR_A_X - player.pos.x, -4.9 - player.pos.z);
+  }, [aimDoor]);
   // 夕方の 日報: 17時30分の 夕やけ（窓の 外が オレンジ色）
   const evening = stageId === "nippo";
   // 会社の 電話: ヘンディさんは 会議中（もどる 場面まで 席に いない）。もどったら 折り返しの 電話を かける
@@ -601,6 +608,27 @@ export function OfficeFloorScene() {
                   h * 0.03,
                 );
               });
+            } else if (stageId === "skillsheet") {
+              // 新しい チケットの 知らせ（SES の ステージ。docs/design/12 §6 場面1）
+              ctx.fillStyle = "#f6f8fa";
+              ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = "#24292f";
+              ctx.fillRect(0, 0, w, h * 0.2);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
+              ctx.fillText("Issues", w * 0.05, h * 0.14);
+              ctx.fillStyle = "#1f883d";
+              ctx.fillRect(w * 0.05, h * 0.3, w * 0.9, h * 0.22);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
+              ctx.fillText("NEW  #51", w * 0.09, h * 0.45);
+              ctx.fillStyle = "#d0d7de";
+              ctx.fillRect(w * 0.05, h * 0.6, w * 0.7, h * 0.06);
+              ctx.fillRect(w * 0.05, h * 0.74, w * 0.5, h * 0.06);
+              ctx.fillStyle = "#e25868";
+              ctx.beginPath();
+              ctx.arc(w * 0.9, h * 0.1, h * 0.06, 0, Math.PI * 2);
+              ctx.fill();
             } else if (stageId === "mail") {
               // 新しい メール（紺の 帯・宛先・件名・本文の 行・送信の 青い ボタン）
               ctx.fillStyle = "#ffffff";

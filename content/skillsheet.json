@@ -1,0 +1,168 @@
+{
+  "$comment": "スキルシートの 画面（台本の panel「skillsheet」。mode example = 奥田さんの 見本を 読む・write = 自分で 書く）。docs/design/12_スキルシートと面接.md §7。学生が 書いた 中身は 端末に 保存し（src/lib/skillsheet.ts）、答えの 記録として 先生の 画面にも 送る（docs/design/05_先生の画面.md §7）。得意な こと・自己PR は 書く 形（選択式に しない）。文の 見本（答え）は 置かず、型（frame）だけ 出す。keiken.cards の when は、その ステージの どれかを 終えた 人に 出す（無い カードは だれにでも 出る。当てはまる カードが 1つも 無い 人には 全部 出す）。defaults は 途中の 場面から 始めた 人の 仮の 中身。skills は スキルの 欄（種類ごとの 札と、自分で 足す 札。§7-2）。",
+  "skills": {
+    "lead": "できない ことは『勉強して います』に します。",
+    "kinds": [
+      {
+        "id": "gengo",
+        "name": "言語",
+        "icon": "💻",
+        "items": [
+          { "id": "java", "name": "Java" },
+          { "id": "python", "name": "Python" },
+          { "id": "javascript", "name": "JavaScript" },
+          { "id": "typescript", "name": "TypeScript" },
+          { "id": "php", "name": "PHP" },
+          { "id": "csharp", "name": "C#" },
+          { "id": "html-css", "name": "HTML/CSS" },
+          { "id": "sql", "name": "SQL" }
+        ]
+      },
+      {
+        "id": "tool",
+        "name": "ツール",
+        "icon": "🧰",
+        "items": [
+          { "id": "git", "name": "Git" },
+          { "id": "github", "name": "GitHub" },
+          { "id": "vscode", "name": "VS Code" },
+          { "id": "excel", "name": "Excel" },
+          { "id": "figma", "name": "Figma" },
+          { "id": "linux", "name": "Linux" }
+        ]
+      },
+      {
+        "id": "kotoba",
+        "name": "ことば",
+        "icon": "🗣️",
+        "items": [
+          { "id": "ja", "name": "日本語" },
+          { "id": "en", "name": "英語" },
+          { "id": "km", "name": "クメール語" },
+          { "id": "zh", "name": "中国語" }
+        ]
+      },
+      {
+        "id": "shigoto",
+        "name": "仕事",
+        "icon": "🧪",
+        "items": [
+          { "id": "programming", "name": "プログラミング" },
+          { "id": "test", "name": "テスト" },
+          { "id": "review", "name": "レビュー" },
+          { "id": "sekkei", "name": "設計" },
+          { "id": "shiryo", "name": "資料を 作る" }
+        ]
+      }
+    ],
+    "custom": {
+      "name": "自分で 足す",
+      "icon": "➕",
+      "paperName": "そのほか",
+      "lead": "ここに 無い ことは、名前を 書いて 足します。5つまで です。",
+      "placeholder": "React・Photoshop・タイピング",
+      "max": 5,
+      "maxLength": 20
+    }
+  },
+  "levels": { "study": "勉強して います", "can": "できます" },
+  "fields": [
+    { "id": "skill", "name": "スキル", "explain": "できる ことです。言語や ツールを 書きます。" },
+    { "id": "keiken", "name": "経験", "explain": "今まで した 仕事です。" },
+    { "id": "tokui", "name": "得意な こと", "explain": "上手に できる ことです。" },
+    { "id": "pr", "name": "自己PR", "explain": "自分の いい 所を 伝える 文です。" }
+  ],
+  "example": {
+    "skills": [
+      { "kind": "gengo", "id": "php", "level": 3 },
+      { "kind": "gengo", "id": "javascript", "level": 3 },
+      { "kind": "gengo", "id": "java", "level": 1 },
+      { "kind": "tool", "id": "git", "level": 3 },
+      { "kind": "tool", "id": "excel", "level": 3 },
+      { "kind": "kotoba", "id": "ja", "level": 3 },
+      { "kind": "kotoba", "id": "en", "level": 1 }
+    ],
+    "keiken": ["会社の サイトを 作りました。", "古い システムを 直しました。"],
+    "tokui": ["ていねいに テストする ことが 得意です。"],
+    "pr": ["分からない ことは、すぐ 聞きます。", "毎日、新しい ことを 勉強します。"]
+  },
+  "keiken": {
+    "lead": "した ことの カードを 選びましょう。1枚から 3枚まで です。",
+    "max": 3,
+    "cards": [
+      {
+        "id": "test-bug",
+        "icon": "🐞",
+        "text": "テストを して、バグを 報告しました。",
+        "when": ["stage2"]
+      },
+      {
+        "id": "kyaku-shitsumon",
+        "icon": "🗣️",
+        "text": "お客さまの 話を 聞いて、質問しました。",
+        "when": ["stage3"]
+      },
+      {
+        "id": "code-fix",
+        "icon": "🔧",
+        "text": "コードを 読んで、バグを 直しました。",
+        "when": ["review", "shogai"]
+      },
+      { "id": "school-app", "icon": "🎓", "text": "学校で アプリを 作りました。" }
+    ]
+  },
+  "tokui": {
+    "lead": "上手に できる ことを、1文で 書きましょう。",
+    "frames": ["〜が 得意です。", "〜する ことが 得意です。"],
+    "hints": [
+      { "icon": "🧪", "text": "テスト" },
+      { "icon": "🔍", "text": "調べる こと" },
+      { "icon": "💬", "text": "チームで 話す こと" },
+      { "icon": "🎨", "text": "デザイン" },
+      { "icon": "⚡", "text": "早く 作る こと" }
+    ],
+    "keywords": ["得意", "とくい", "好き", "すき", "できます"],
+    "longer": 4,
+    "miss": "不正解。『〜が 得意です。』の 形で 書きましょう。",
+    "check": "This is the 'what I am good at' line of a junior programmer's skill sheet, written in Japanese by a JLPT N5-N4 learner. Does it clearly say one thing the learner is good at (a skill or a way of working), about the learner themself?"
+  },
+  "pr": {
+    "lead": "自分の いい 所を 書きましょう。「1文で」か「3文で」を 選びます。",
+    "one": { "frame": "私は 〜ます。" },
+    "three": [
+      { "name": "いい 所", "frame": "私は 〜が 得意です。" },
+      { "name": "仕事の しかた", "frame": "分からない ことは 〜ます。" },
+      { "name": "気持ち", "frame": "〜を がんばります。" }
+    ],
+    "keywords": [
+      "得意",
+      "とくい",
+      "好き",
+      "すき",
+      "聞き",
+      "きき",
+      "調べ",
+      "しらべ",
+      "がんば",
+      "勉強",
+      "べんきょう",
+      "相談",
+      "そうだん"
+    ],
+    "miss": "まだ 足りません。型を 見て、自分の ことを 書きましょう。",
+    "check": "This is the self-promotion part of a junior programmer's skill sheet, written in Japanese by a JLPT N5-N4 learner. Does it describe the learner's own good points or the way they work (for example asking questions, looking things up, studying, working hard)?"
+  },
+  "defaults": {
+    "skills": [
+      { "kind": "gengo", "id": "html-css", "level": 3 },
+      { "kind": "gengo", "id": "javascript", "level": 1 },
+      { "kind": "tool", "id": "vscode", "level": 3 },
+      { "kind": "tool", "id": "git", "level": 1 },
+      { "kind": "kotoba", "id": "km", "level": 3 },
+      { "kind": "kotoba", "id": "ja", "level": 1 }
+    ],
+    "keiken": ["school-app"],
+    "tokui": "調べる ことが 得意です。",
+    "pr": ["私は 分からない ことを すぐ 聞きます。"]
+  }
+}

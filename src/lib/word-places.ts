@@ -25,6 +25,7 @@ import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
+import skillsheet from "@content/stages/skillsheet.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
@@ -97,6 +98,9 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "street-rain": "town",
   "tennoji-rain": "station",
   "awaza-gate": "station",
+  // SES: お客さまの 会社（ネオンモール）も「会社」に 入れる（docs/design/12 §10）
+  "neon-tower": "office",
+  "neon-meeting": "office",
 };
 
 export function placeOfScene(scene: string | null | undefined): PlaceId | undefined {
@@ -139,6 +143,7 @@ const STAGES = [
   yubin,
   kaerimichi,
   ame,
+  skillsheet,
 ] as {
   sections: SectionLike[];
 }[];

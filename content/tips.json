@@ -891,6 +891,24 @@
       "en": "Some mail, such as some credit cards, comes as 'honnin-gentei uketori' (restricted delivery). Only the person whose name is on it can receive it, and you must show an official ID such as your residence card (zairyu card). The name and address on the ID must match.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "skillsheet-honest",
+      "title": "スキルシートは 正直に",
+      "text": "できない ことは『勉強して います』と 書きます。",
+      "more": "お客さまは、スキルシートを 見て 仕事を 決めます。",
+      "en": "Write your skill sheet honestly. If you cannot do something yet, write \"benkyou shite imasu\" (I am studying it). The client decides your work by reading the sheet, so writing \"I can\" for everything causes big trouble later.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "jikan-mamoru",
+      "title": "時間を 守る",
+      "text": "日本では、時間を 守る ことが 何よりも 大事です。約束の 時間の 10分 前に 着きましょう。",
+      "more": "1分でも 遅れたら 遅刻です。遅れる ときは、分かった ときに すぐ 連絡します。『何分 遅れるか』も 言います。",
+      "en": "In Japan, being on time matters more than almost anything. Arrive 10 minutes before the appointed time. Even 1 minute late is late. If you will be late, contact the person as soon as you know, and say how many minutes late you will be.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

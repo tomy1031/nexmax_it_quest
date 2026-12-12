@@ -5801,6 +5801,210 @@
       "example": "夜の 時間帯を 選びます。"
     },
     {
+      "id": "eigyo",
+      "word": "営業",
+      "icon": "💼",
+      "easy": "お客さまと 話して、仕事を もらう 人です。",
+      "en": "sales",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "営業の りささんを 紹介します。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "営業の 人は、お客さまの 会社へ よく 行きます。"
+    },
+    {
+      "id": "ses",
+      "word": "SES",
+      "icon": "🏙️",
+      "easy": "お客さまの 会社へ 行って 働く 仕事です。",
+      "en": "SES",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "SESは、お客さまの 会社で 働きます。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "SESの 仕事では、先輩と 一緒に 行きます。"
+    },
+    {
+      "id": "skillsheet",
+      "word": "スキルシート",
+      "icon": "📄",
+      "easy": "自分が できる ことを 書いた 紙です。",
+      "en": "skill sheet",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "スキルシートは、あなたの 紹介の 紙です。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "面接の 前に、スキルシートを 書きます。"
+    },
+    {
+      "id": "gengo",
+      "word": "言語",
+      "icon": "⌨️",
+      "easy": "Javaや PHPなど、プログラムの ことばです。",
+      "en": "programming language",
+      "kind": "it",
+      "jlpt": "N2",
+      "example": "Javaは プログラムの 言語です。"
+    },
+    {
+      "id": "tool",
+      "word": "ツール",
+      "icon": "🧰",
+      "easy": "仕事で 使う 道具や アプリです。",
+      "en": "tool (software used for work)",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "できる ことです。言語や ツールを 書きます。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "Gitは チームで 使う ツールです。"
+    },
+    {
+      "id": "jiko-pr",
+      "word": "自己PR",
+      "icon": "🌟",
+      "easy": "自分の いい 所を 伝える ことです。",
+      "en": "self-promotion",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "スキルシートに 自己PRを 書きました。"
+    },
+    {
+      "id": "yaku",
+      "word": "役",
+      "icon": "🎭",
+      "easy": "練習で、ほかの 人に なる ことです。",
+      "en": "role",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "私が お客さまの 役を します。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "練習で、先輩が お客さまの 役を しました。"
+    },
+    {
+      "id": "shiraberu",
+      "word": "調べる",
+      "forms": ["調べます", "調べて", "調べ"],
+      "icon": "🔍",
+      "easy": "本や ネットで 見て、答えを 見つける ことです。",
+      "en": "to look up",
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 20,
+      "used": {
+        "text": "分からない ときは、まず 調べます。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "分からない 言葉を インターネットで 調べます。"
+    },
+    {
+      "id": "tanto",
+      "word": "担当",
+      "icon": "🧑‍💼",
+      "easy": "その 仕事を する 人です。",
+      "en": "person in charge",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "システムの 担当を して います。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "この 仕事の 担当は 奥田さんです。"
+    },
+    {
+      "id": "kino",
+      "word": "機能",
+      "icon": "⚙️",
+      "easy": "アプリで できる ことです。",
+      "en": "feature",
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "この アプリの 新しい 機能を 作ります。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "アプリに 新しい 機能が 入りました。"
+    },
+    {
+      "id": "point",
+      "word": "ポイント",
+      "icon": "🪙",
+      "easy": "買い物を すると たまる 点です。",
+      "en": "points",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "買い物で ポイントが たまります。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "この 店で 買うと、ポイントが もらえます。"
+    },
+    {
+      "id": "raigetsu",
+      "word": "来月",
+      "icon": "📅",
+      "easy": "今の 月の 次の 月です。",
+      "en": "next month",
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 5,
+      "used": {
+        "text": "来月から、よろしく お願いします。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "来月、新しい 仕事が 始まります。"
+    },
+    {
+      "id": "chikoku",
+      "word": "遅刻",
+      "icon": "⏰",
+      "easy": "約束の 時間に 遅れる ことです。",
+      "en": "being late",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "1分でも 遅れたら、遅刻です。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "遅刻しないように、早く 家を 出ます。"
+    },
+    {
+      "id": "mamoru",
+      "word": "守る",
+      "icon": "🤝",
+      "easy": "決めた ことの とおりに します。",
+      "en": "to keep (time, a rule)",
+      "kind": "work",
+      "jlpt": "N3",
+      "minna": 33,
+      "example": "約束の 時間を 守ります。"
+    },
+    {
+      "id": "maniau",
+      "word": "間に合う",
+      "forms": ["間に 合い", "間に 合う"],
+      "icon": "🏃",
+      "easy": "時間の 前に 着きます。",
+      "en": "to be in time",
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 26,
+      "used": {
+        "text": "今、9時40分です。間に 合いました。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "走って、電車に 間に 合いました。"
+    },
+    {
       "id": "aimai",
       "word": "あいまい",
       "icon": "🌫️",

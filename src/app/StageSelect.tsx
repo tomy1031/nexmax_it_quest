@@ -28,6 +28,7 @@ import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
+import skillsheet from "@content/stages/skillsheet.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -58,6 +59,8 @@ const AREA_BG_IMG: Record<AreaTheme, string> = {
   team: "img/ui/bg-area-team.webp",
   life: "img/ui/bg-area-life.webp",
   kurashi: "img/ui/bg-area-kurashi.webp",
+  // SES（エリア6）の 背景は まだ 無いので、会社の エリア（エリア2）の 絵を 使う
+  ses: "img/ui/bg-area-work.webp",
 };
 
 /** 町の 建物（= ステージの カード）の id。 */
@@ -84,7 +87,8 @@ type StageTab =
   | "review"
   | "denwa"
   | "shitsumon"
-  | "mail";
+  | "mail"
+  | "skillsheet";
 
 /** 各ステージのアイコン画像（public/img/ui/flow/*.webp）。 */
 const STAGE_NODE_IMG: Record<StageTab, string> = {
@@ -111,11 +115,14 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   gomi: "clock",
   yubin: "receipt",
   bosai: "smartphone",
+  skillsheet: "handshake",
 };
 
 /** ステージ数ごとの 曲がり道ノード座標（%）。左下の 3D アバターと重ならない 芝生エリアに 配置。 */
 function stagePathCoords(count: number): { x: number; y: number }[] {
   const presets: Record<number, { x: number; y: number }[]> = {
+    // ステージが 1つの エリア（SES）: まん中に 置く
+    1: [{ x: 50, y: 58 }],
     3: [
       { x: 35, y: 66 },
       { x: 58, y: 49 },
@@ -175,9 +182,10 @@ const AREA_BY_STAGE: Record<StageTab, AreaTheme> = {
   gomi: "kurashi",
   bosai: "kurashi",
   yubin: "kurashi",
+  skillsheet: "ses",
 };
 
-const VALID_AREAS: readonly AreaTheme[] = ["onboarding", "work", "team", "life", "kurashi"];
+const VALID_AREAS: readonly AreaTheme[] = ["onboarding", "work", "team", "life", "kurashi", "ses"];
 
 /**
  * エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ）→
@@ -358,6 +366,13 @@ export function StageSelect() {
     unlockParam ||
     Boolean(progressHome?.cleared || progressHome?.section);
   const homeNew = homeOpen && !progressHome;
+  // SES: スキルシートと 面接（エリア6 の 1つ目）。銀行を クリアすると 開く
+  const progressSkill = useGame((s) => s.stages.skillsheet);
+  const skillOpen =
+    Boolean(progressGinko?.cleared) ||
+    unlockParam ||
+    Boolean(progressSkill?.cleared || progressSkill?.section);
+  const skillNew = skillOpen && !progressSkill;
 
   // 始めて いる ステージの タブと エリアを 開く（3 → 2 → 1）
   const initialTab: StageTab = progress3 ? 3 : progress2 ? 2 : 1;
@@ -750,6 +765,30 @@ export function StageSelect() {
         },
       ],
     },
+    {
+      // エリア6: お客さまの 会社で 働く（docs/design/11_三つの働き方.md。アイコンは エリア2 の 絵を 使う）
+      id: "ses",
+      badgeKey: "select.area6",
+      subKey: "select.area6Sub",
+      iconImg: "img/ui/area-work.webp",
+      tint: "bg-[#eef3fb]/92 border-[#bccbe6]",
+      accent: "#3d5a8a",
+      spots: [
+        {
+          id: "skillsheet",
+          order: 24,
+          words: shopWords("skillsheet"),
+          kind: "tall",
+          label: t("select.tabSkillsheet"),
+          icon: "📄",
+          roof: "#3d5a8a",
+          wall: "#f1f4fa",
+          cleared: Boolean(progressSkill?.cleared),
+          locked: !skillOpen,
+          isNew: skillNew,
+        },
+      ],
+    },
   ];
 
   const allSpots = townAreas.flatMap((a) => a.spots);
@@ -1086,7 +1125,7 @@ export function StageSelect() {
               {/* 5エリアのクイック選択バー（ホバーで地球が回転・クリックでズームイン） */}
               <nav
                 aria-label={t("select.areaNav")}
-                className="pointer-events-auto grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+                className="pointer-events-auto grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
               >
                 {townAreas.map((area) => {
                   const prog = areaProgress(area);
@@ -2112,6 +2151,28 @@ export function StageSelect() {
                     />
                   )}
 
+                  {/* SES: スキルシートと 面接（docs/design/12_スキルシートと面接.md） */}
+                  {tab === "skillsheet" && (
+                    <StageTicketCard
+                      stageNo="skillsheet"
+                      badgeKey="select.skillsheet"
+                      stageId="skillsheet"
+                      stage={skillsheet}
+                      stops={SKILLSHEET_STOPS}
+                      lockedKey="skillsheet.locked"
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dbe4f3_0%,#f6f3ea_55%,#fff1c2_100%)]"
+                      badgeBg="bg-[#3d5a8a]"
+                      unlocked={skillOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(
+                          section ? `/stage/skillsheet?from=${section}` : "/stage/skillsheet",
+                        )
+                      }
+                    />
+                  )}
+
                   {/* ごみの 曜日と 分別（docs/design/08_ランチと飲み会.md §5-4） */}
                   {tab === "gomi" && (
                     <StageTicketCard
@@ -2394,6 +2455,12 @@ const GINKO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ticket", key: "ginko.stop1" },
   { img: "memo", key: "ginko.stop2" },
   { img: "pin", key: "ginko.stop3" },
+];
+
+const SKILLSHEET_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "skillsheet.stop1" },
+  { img: "speak", key: "skillsheet.stop2" },
+  { img: "office", key: "skillsheet.stop3" },
 ];
 
 const BOSAI_STOPS: readonly { img: string; key: UiKey }[] = [

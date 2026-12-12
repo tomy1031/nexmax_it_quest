@@ -73,19 +73,19 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 23");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 24");
 
-  // 全 23 ステージが 5 エリアに 整理されている
+  // 全 24 ステージが 6 エリアに 整理されている
   const all = await allSpots(page);
-  expect(all).toHaveLength(23);
+  expect(all).toHaveLength(24);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   expect(all.find((s) => s.id === "life")!.words!.found).toBe(2);
   expect(all.find((s) => s.id === "life")!.words!.total).toBeGreaterThan(2);
   expect(all.find((s) => s.id === "1")!.words).toBeNull();
 
-  // 5エリアのボタンがすべて画面内に収まる
-  for (const id of ["onboarding", "work", "team", "life", "kurashi"]) {
+  // 6エリアのボタンがすべて画面内に収まる
+  for (const id of ["onboarding", "work", "team", "life", "kurashi", "ses"]) {
     const box = await page.getByTestId(`area-tab-${id}`).boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(1280);

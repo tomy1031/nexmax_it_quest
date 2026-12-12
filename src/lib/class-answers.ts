@@ -1,4 +1,9 @@
-import type { AnswerKind, AnswerResult, ClassAnswerRow } from "@/lib/answers-rules";
+import {
+  isFree,
+  type AnswerKind,
+  type AnswerResult,
+  type ClassAnswerRow,
+} from "@/lib/answers-rules";
 import { supabaseClient, useAuth } from "@/lib/auth";
 import { fakeProgress } from "@/lib/progress-fake";
 import { currentOf, groupStudents, type ClassRow } from "@/lib/progress-rules";
@@ -8,7 +13,7 @@ import { currentOf, groupStudents, type ClassRow } from "@/lib/progress-rules";
  * 読むのは fetchClassAnswers だけ。ほかは 画面も DB も 使わない 計算（tests/class-answers.test.ts）。
  */
 
-/** DB の 関数が 返す 行の 上限（これに 届いたら「新しい 分だけ」と 出す）。 */
+/** DB の 関数が 1回に 返す 行の 上限（こえる ときは ステージごとに 分けて 読む）。 */
 export const ANSWER_ROW_LIMIT = 10_000;
 /** 「つまずいた 問題」に 出す 問題の 答えた 人数（クラスが 小さい ときは SMALL）。 */
 export const HARD_MIN_STUDENTS = 3;
@@ -19,36 +24,128 @@ export const HARD_ITEMS_MAX = 8;
 
 // ── 読む ──
 
+/** 1回に 読む 行の 数（Supabase は 1回に 1,000行までしか 返さない のが ふつうなので、分けて 読む）。 */
+export const ANSWER_PAGE = 1000;
+
+/** 読んだ 答え。full = 1つの ステージだけで 上限に 届き、古い 分を 出せて いない。 */
+export interface ClassAnswers {
+  rows: ClassAnswerRow[];
+  full: boolean;
+}
+
+/** 1ページずつ、上限まで 読む。どこかで 読めなければ null。 */
+export async function readPages(
+  readPage: (from: number, to: number) => Promise<ClassAnswerRow[] | null>,
+): Promise<ClassAnswerRow[] | null> {
+  const out: ClassAnswerRow[] = [];
+  for (let from = 0; from < ANSWER_ROW_LIMIT; from += ANSWER_PAGE) {
+    const page = await readPage(from, from + ANSWER_PAGE - 1);
+    if (!page) return null;
+    out.push(...page);
+    if (page.length < ANSWER_PAGE) break;
+  }
+  return out;
+}
+
+/** 読んだ 分を 合わせる（同じ 行は 1つに。新しい 順）。 */
+export function mergeAnswers(...lists: readonly (readonly ClassAnswerRow[])[]): ClassAnswerRow[] {
+  const byId = new Map<number, ClassAnswerRow>();
+  for (const list of lists) for (const r of list) byId.set(r.id, r);
+  return [...byId.values()].sort(byNewest);
+}
+
+/**
+ * 期間の 答えを 全部 読む。まとめて 読んで 上限に 届いたら、ステージごとに 分けて 読み足す。
+ * read = 1つの ステージ（null なら 全部）を 上限まで 読む。
+ */
+export async function readAllStages(
+  read: (stageId: string | null) => Promise<ClassAnswerRow[] | null>,
+  stageIds: readonly string[],
+): Promise<ClassAnswers | null> {
+  const first = await read(null);
+  if (!first) return null;
+  if (first.length < ANSWER_ROW_LIMIT) return { rows: mergeAnswers(first), full: false };
+  const lists = [first];
+  let full = false;
+  for (const id of stageIds) {
+    const rows = await read(id);
+    if (!rows) return null;
+    if (rows.length >= ANSWER_ROW_LIMIT) full = true;
+    lists.push(rows);
+  }
+  return { rows: mergeAnswers(...lists), full };
+}
+
+/** 前に 読んだ 分（この ページを 開いて いる 間だけ。端末には 残さない）。 */
+interface Kept extends ClassAnswers {
+  since: string | null;
+}
+const kept = new Map<string, Kept>();
+/** 読み足す ときに 少し 戻る 時間（ほとんど 同時に 入った 行を 落とさない）。 */
+const OVERLAP_MS = 60_000;
+
+/** 前に 読んだ 分で 足りるか（前の 期間が、いま 見たい 期間を ふくむ）。 */
+export function covers(keptSince: string | null, since: string | null): boolean {
+  if (keptSince === null) return true;
+  return since !== null && Date.parse(keptSince) <= Date.parse(since);
+}
+
 /**
  * 学校 × 期生の 答え（管理者だけ。DB の 関数 itquest_class_answers。新しい 順）。
- * stageId が null なら 全部の ステージ。sinceIso が null なら 全部の 期間。読めなければ null。
+ * sinceIso が null なら 全部の 期間。読めなければ null。
+ *
+ * 無料の 枠（1か月に 読める 量）の ために、1回 読んだ 答えは もう 読まない。
+ * 答えは 足すだけで 書きかわらないので、2回目からは 新しい 分だけ 読み足す。
  */
 export async function fetchClassAnswers(
   university: string,
   cohort: number,
-  stageId: string | null,
+  stageIds: readonly string[],
   sinceIso: string | null,
-): Promise<ClassAnswerRow[] | null> {
-  const fake = fakeProgress();
-  if (fake) {
+): Promise<ClassAnswers | null> {
+  const inPeriod = (rows: readonly ClassAnswerRow[]) => {
     const since = sinceIso ? Date.parse(sinceIso) : null;
-    return (fake.classAnswers ?? [])
-      .filter((r) => (stageId ? r.stage_id === stageId : true))
-      .filter((r) => (since === null ? true : Date.parse(r.created_at) >= since))
-      .sort(byNewest)
-      .slice(0, ANSWER_ROW_LIMIT);
-  }
-  if (!useAuth.getState().session) return null;
+    return rows.filter((r) => since === null || Date.parse(r.created_at) >= since);
+  };
+  const fake = fakeProgress();
+  if (fake) return { rows: inPeriod(fake.classAnswers ?? []).sort(byNewest), full: false };
+  const uid = useAuth.getState().session?.user.id;
+  if (!uid) return null;
+  const key = `${uid}:${university}:${cohort}`;
+  const old = kept.get(key);
+  const reuse = old && !old.full && covers(old.since, sinceIso) ? old : null;
+  const newest = reuse?.rows[0] ? Date.parse(reuse.rows[0].created_at) : null;
+  const from = reuse
+    ? newest === null
+      ? reuse.since
+      : new Date(newest - OVERLAP_MS).toISOString()
+    : sinceIso;
   try {
     const supabase = await supabaseClient();
-    const { data, error } = await supabase.rpc("itquest_class_answers", {
-      p_university: university,
-      p_cohort: cohort,
-      p_stage: stageId,
-      p_since: sinceIso,
-    });
-    if (error || !Array.isArray(data)) return null;
-    return data as ClassAnswerRow[];
+    const got = await readAllStages(
+      (stage) =>
+        readPages(async (a, b) => {
+          const { data, error } = await supabase
+            .rpc("itquest_class_answers", {
+              p_university: university,
+              p_cohort: cohort,
+              p_stage: stage,
+              p_since: from,
+            })
+            .order("id", { ascending: false })
+            .range(a, b);
+          return error || !Array.isArray(data) ? null : (data as ClassAnswerRow[]);
+        }),
+      stageIds,
+    );
+    if (!got) return null;
+    const next: Kept = {
+      since: reuse ? reuse.since : sinceIso,
+      rows: reuse ? mergeAnswers(reuse.rows, got.rows) : got.rows,
+      full: got.full,
+    };
+    kept.set(key, next);
+    return { rows: inPeriod(next.rows), full: next.full };
   } catch {
     return null;
   }
@@ -89,11 +186,12 @@ export const nameOf = (r: { display_name: string | null }) => (r.display_name ??
 
 /**
  * 1回目の 正解の 割合（0〜1）。学生 × 問題ごとに、いちばん 古い 答えが ok なら 正解と 数える。
- * part（△）は 正解に 数えない。答えが 無ければ null。
+ * part（△）は 正解に 数えない。正解の ない 入力（free:）は 入れない。答えが 無ければ null。
  */
 export function firstTryRate(rows: readonly ClassAnswerRow[]): number | null {
   const first = new Map<string, ClassAnswerRow>();
   for (const r of rows) {
+    if (isFree(r.item_id)) continue;
     const k = `${r.profile_id}|${itemKey(r)}`;
     const prev = first.get(k);
     if (!prev || byOldest(r, prev) < 0) first.set(k, r);
@@ -125,7 +223,8 @@ export interface ItemSummary {
   label: string;
   /** 答えた 学生の 数。 */
   students: number;
-  firstOkRate: number;
+  /** 正解の ない 入力（free:）は null。 */
+  firstOkRate: number | null;
   /** 学生 1人が 答えた 回数の 平均。 */
   avgTries: number;
   /** 答えごとの 人数（多い 順）。 */
@@ -172,7 +271,7 @@ export function summarizeItems(rows: readonly ClassAnswerRow[]): ItemSummary[] {
       itemId: first.item_id,
       label: latest.label,
       students: n,
-      firstOkRate: firstTryRate(sorted) ?? 0,
+      firstOkRate: firstTryRate(sorted),
       avgTries: n === 0 ? 0 : sorted.length / n,
       answers: [...answers.entries()]
         .map(([answer, a]) => ({
@@ -217,12 +316,16 @@ export function hardItems(
 ): ItemSummary[] {
   const min = hardMinStudents(players);
   return items
-    .filter((i) => i.students >= min && i.firstOkRate < 1)
-    .sort(
-      (a, b) =>
-        a.firstOkRate - b.firstOkRate || b.students - a.students || a.key.localeCompare(b.key),
+    .flatMap((i) =>
+      i.firstOkRate !== null && i.firstOkRate < 1 && i.students >= min
+        ? [{ i, rate: i.firstOkRate }]
+        : [],
     )
-    .slice(0, limit);
+    .sort(
+      (a, b) => a.rate - b.rate || b.i.students - a.i.students || a.i.key.localeCompare(b.i.key),
+    )
+    .slice(0, limit)
+    .map((x) => x.i);
 }
 
 // ── 学生ごと ──
@@ -281,7 +384,9 @@ export function summarizeStudents(
   return ids.map((id) => {
     const p = prog.find((x) => x.id === id);
     const rows = [...(byId.get(id) ?? [])].sort(byOldest);
-    const out = rows.filter((r) => r.kind === "write" || r.kind === "speak");
+    const out = rows.filter(
+      (r) => (r.kind === "write" || r.kind === "speak") && !isFree(r.item_id),
+    );
     const cur = p ? currentOf(p.rows) : null;
     const lastAnswer = rows.length ? ms(rows[rows.length - 1]!.created_at) : 0;
     const lastProgress = Math.max(0, ...(p?.rows ?? []).map((r) => ms(r.updated_at)));

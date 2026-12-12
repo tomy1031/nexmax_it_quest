@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import type { ClassAnswerRow } from "@/lib/answers-rules";
-import { fetchClassAnswers, periodSince, type Period } from "@/lib/class-answers";
+import { ANSWER_STAGE_IDS } from "@/app/admin/labels";
+import {
+  fetchClassAnswers,
+  periodSince,
+  type ClassAnswers,
+  type Period,
+} from "@/lib/class-answers";
 import { fetchClassProgress } from "@/lib/progress";
 import type { ClassRow } from "@/lib/progress-rules";
 
@@ -11,7 +16,7 @@ export type ProgressLoad =
   { key: string; state: "error" } | { key: string; state: "ok"; rows: ClassRow[]; at: Date };
 
 export type AnswersLoad =
-  { key: string; state: "error" } | { key: string; state: "ok"; rows: ClassAnswerRow[]; at: Date };
+  { key: string; state: "error" } | ({ key: string; state: "ok"; at: Date } & ClassAnswers);
 
 /** クラスの 進み具合（30秒ごと）。学校・期生を かえた 直後は、前の クラスの 分を 出さない。 */
 export function useClassProgress(university: string, cohort: number) {
@@ -53,8 +58,11 @@ export function useClassAnswers(university: string, cohort: number, period: Peri
 
   const reload = useCallback(() => {
     const k = `${university}:${cohort}:${period}`;
-    return fetchClassAnswers(university, cohort, null, periodSince(period)).then((rows) =>
-      setLoaded(rows ? { key: k, state: "ok", rows, at: new Date() } : { key: k, state: "error" }),
+    return fetchClassAnswers(university, cohort, ANSWER_STAGE_IDS, periodSince(period)).then(
+      (got) =>
+        setLoaded(
+          got ? { key: k, state: "ok", ...got, at: new Date() } : { key: k, state: "error" },
+        ),
     );
   }, [university, cohort, period]);
 

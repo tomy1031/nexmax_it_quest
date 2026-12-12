@@ -1,5 +1,5 @@
 {
-  "$comment": "主要キャラの見た目（学生のアバターと同じ形の設定。ちびキャラ工場で作る）。ヘンディさんは academy の設定画（紺のスーツ・紺のネクタイ・黒い短い髪）に合わせ、よこわけの髪にした。",
+  "$comment": "主要キャラの見た目（学生のアバターと同じ形の設定。ちびキャラ工場で作る）。ヘンディさんは academy の設定画（紺のスーツ・紺のネクタイ・黒い短い髪）に合わせ、よこわけの髪にした。 奥田さん・りささんは academy の 人物カード（顔・髪・めがね）に 合わせた（docs/design/12_スキルシートと面接.md §3）。奥田さんは ふだん 濃い 緑の パーカー（okuda）、面接の 日だけ 紺の スーツ（okuda-suit）。りささんは いつも 紺の スーツ。木村さんは 架空の 人（ネオンモールの システムの 担当）。",
   "characters": [
     {
       "id": "hendy",
@@ -43,6 +43,115 @@
         "coat": "#2f5d50",
         "pants": "#2f5d50",
         "bag": false,
+        "accessory": "none"
+      }
+    },
+    {
+      "id": "okuda",
+      "name": "奥田さん",
+      "look": {
+        "outfit": "casual",
+        "casualStyle": "hoodie",
+        "figure": "m",
+        "skin": "#f2cfb0",
+        "hair": "#1d1a19",
+        "hairStyle": "messy",
+        "glasses": true,
+        "glassesStyle": "square",
+        "glassesColor": "#141414",
+        "height": 172,
+        "eyes": "calm",
+        "eyebrow": "thick",
+        "mouth": "smile",
+        "blush": true,
+        "accessory": "none",
+        "bag": false,
+        "bagStyle": "none",
+        "suit": "#2E4034",
+        "shirt": "#f4f4f0",
+        "tie": "#2E4034",
+        "coat": "#2E4034",
+        "pants": "#3b3f4a",
+        "shoeType": "sneaker"
+      }
+    },
+    {
+      "id": "okuda-suit",
+      "name": "奥田さん",
+      "look": {
+        "outfit": "suit",
+        "figure": "m",
+        "skin": "#f2cfb0",
+        "hair": "#1d1a19",
+        "hairStyle": "messy",
+        "glasses": true,
+        "glassesStyle": "square",
+        "glassesColor": "#141414",
+        "height": 172,
+        "eyes": "calm",
+        "eyebrow": "thick",
+        "mouth": "smile",
+        "blush": true,
+        "accessory": "none",
+        "bag": false,
+        "bagStyle": "none",
+        "suit": "#25304f",
+        "shirt": "#ffffff",
+        "tie": "#3d5a8a",
+        "coat": "#25304f",
+        "pants": "#25304f",
+        "shoeType": "leather"
+      }
+    },
+    {
+      "id": "risa",
+      "name": "りささん",
+      "look": {
+        "outfit": "suit",
+        "figure": "f",
+        "bottom": "pants",
+        "skin": "#f6d6bb",
+        "hair": "#191515",
+        "hairStyle": "lowpony",
+        "glasses": false,
+        "height": 160,
+        "eyes": "lashes",
+        "mouth": "smile",
+        "blush": true,
+        "suit": "#26314f",
+        "shirt": "#ffffff",
+        "tie": "#26314f",
+        "coat": "#26314f",
+        "pants": "#26314f",
+        "bag": false,
+        "bagStyle": "none",
+        "accessory": "none"
+      }
+    },
+    {
+      "id": "kimura",
+      "name": "木村さん",
+      "look": {
+        "outfit": "suit",
+        "figure": "m",
+        "skin": "#efc8a6",
+        "hair": "#3a3330",
+        "hairStyle": "side",
+        "glasses": true,
+        "glassesStyle": "square",
+        "glassesColor": "#5a5a5a",
+        "height": 175,
+        "eyes": "calm",
+        "eyebrow": "straight",
+        "mouth": "smile",
+        "blush": false,
+        "suit": "#7d8088",
+        "shirt": "#ffffff",
+        "tie": "#4b6a8f",
+        "coat": "#7d8088",
+        "pants": "#7d8088",
+        "bag": false,
+        "bagStyle": "none",
         "accessory": "none"
       }
     }

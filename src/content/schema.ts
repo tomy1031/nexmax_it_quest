@@ -52,6 +52,10 @@ export const speakerId = z.enum([
   "kanrinin",
   /** クリニックの 医者（名前の 無い 人。病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）。 */
   "doctor",
+  /** 営業の りささん・先輩の プログラマーの 奥田さん・ネオンモールの 木村さん（架空。docs/design/12_スキルシートと面接.md §3）。 */
+  "risa",
+  "okuda",
+  "kimura",
   /** りさ先生（女性の 少し 高めの 可愛らしい 声。tomy さん 2026-12-10）。 */
   "teacher",
   /** 郵便の 配達の 人（名前の 無い 人。不在票と 再配達の ステージ）。 */
@@ -106,6 +110,9 @@ export const sceneId = z.enum([
   "street-rain",
   "tennoji-rain",
   "awaza-gate",
+  /** SES: お客さまの ビルの 前の 広場と、30階の 会議室（docs/design/12_スキルシートと面接.md §6・§10）。 */
+  "neon-tower",
+  "neon-meeting",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -151,6 +158,8 @@ export const panelId = z.enum([
   "redeliver",
   /** 郵便を 受け取る サイン（指で 書く。§5-7）。 */
   "sign",
+  /** スキルシート（mode: example = 奥田さんの 見本を 読む・write = 自分で 書く。content/skillsheet.json。docs/design/12 §7）。 */
+  "skillsheet",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -1346,7 +1355,19 @@ export const charactersFile = z.object({
         figure: z.enum(["m", "f"]),
         skin: z.string(),
         hair: z.string(),
-        hairStyle: z.enum(["model", "spiky", "side", "bob", "long", "ponytail", "twin", "bun"]),
+        hairStyle: z.enum([
+          "model",
+          "spiky",
+          "side",
+          "bob",
+          "long",
+          "ponytail",
+          "twin",
+          "bun",
+          /** 奥田さんの くせの ある 髪・りささんの 低い 位置で 結んだ 髪（docs/design/12 §3）。 */
+          "messy",
+          "lowpony",
+        ]),
         glasses: z.boolean(),
         height: z.number().min(140).max(200),
         eyes: z.enum(["round", "smile", "sparkle", "calm", "lashes"]).optional(),
@@ -1414,6 +1435,13 @@ export const talkStep = z.discriminatedUnion("kind", [
      * docs/design/08_ランチと飲み会.md「先輩の 質問が 毎回 変わる」）。URL の ?q=<番号> で 決められる（テスト用）。
      */
     alts: z.array(talkAsk).min(1).optional(),
+    /**
+     * 見本（ヒント）を 学生の データから 作る。"skillsheet-exp" = 自分の スキルシートの「経験」の 1つ目の 文
+     * （無い ときは hint。docs/design/12_スキルシートと面接.md §8）。
+     */
+    hintFrom: z.literal("skillsheet-exp").optional(),
+    /** ヒントの ほかの 見本（hint の 下に ならべて 出す）。 */
+    moreHints: z.array(learnerText).min(1).optional(),
   }),
 ]);
 export type TalkStep = z.infer<typeof talkStep>;
@@ -1478,6 +1506,8 @@ export const talk = z.object({
    * 見本なしの 形を、元の 会話の データを 変えずに 足せる。
    */
   deepOf: z.string().min(1).optional(),
+  /** true なら、会話の 横に 自分の スキルシートを 出す（面接の 練習と 面接。docs/design/12 §6）。 */
+  sheet: z.boolean().optional(),
 });
 export const talksFile = z.object({
   $comment: z.string().optional(),
@@ -2134,3 +2164,114 @@ export const libraryDirectionFile = z.object({
   manga: z.record(z.string(), z.array(z.array(z.number().int().min(0).nullable()))),
 });
 export type LibraryDirection = z.infer<typeof libraryDirectionFile>;
+// ── スキルシート（content/skillsheet.json。docs/design/12_スキルシートと面接.md §7） ──
+
+/** スキルの 星: 1 = ★ 勉強して います・3 = ★★★ できます。 */
+export const skillLevel = z.union([z.literal(1), z.literal(3)]);
+export type SkillLevel = z.infer<typeof skillLevel>;
+
+const skillFieldId = z.enum(["skill", "keiken", "tokui", "pr"]);
+export type SkillFieldId = z.infer<typeof skillFieldId>;
+
+/** 見本・仮の 中身の スキル（kind の 種類の id の 札に、星 level）。 */
+const skillPick = z.object({ kind: z.string(), id: z.string(), level: skillLevel });
+
+/**
+ * スキルシートの 画面の データ。見本（奥田さん）・書く 欄の 型と ヒント・経験の カード・判定の ことば。
+ * 学生が 書いた 中身は 端末に だけ 保存する（src/lib/skillsheet.ts。DB には 送らない）。
+ * 文の 見本（答え）は 置かない。型（frame）だけ（必ず守るルール3）。
+ */
+export const skillsheetFile = z.object({
+  $comment: z.string().optional(),
+  /** スキルの 欄（§7-2 の 1）。種類ごとの 札と、自分で 足す 札。 */
+  skills: z.object({
+    /** 欄の 上の 1文。 */
+    lead: learnerText,
+    /** 種類（タブ）。1画面に 出すのは 1つの 種類だけ。 */
+    kinds: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          name: learnerText,
+          icon: z.string().min(1),
+          /** 札（言語・ツールの 名前は 英語の まま）。 */
+          items: z
+            .array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), name: learnerText }))
+            .min(2),
+        }),
+      )
+      .min(1),
+    /** 自分で 名前を 書いて 足す 札（max 個まで・名前は maxLength 字まで）。 */
+    custom: z.object({
+      name: learnerText,
+      icon: z.string().min(1),
+      /** 紙の 上の 行の 名前。 */
+      paperName: learnerText,
+      lead: learnerText,
+      /** 書く 所に うすく 出す 例（ふりがなを 付けられない ので 漢字を 使わない）。 */
+      placeholder: learnerText.refine((s) => !/\p{Script=Han}/u.test(s), "漢字を 使わない"),
+      max: z.number().int().min(1),
+      maxLength: z.number().int().min(1),
+    }),
+  }),
+  /** 星の 意味（★ と ★★★）。 */
+  levels: z.object({ study: learnerText, can: learnerText }),
+  /** 4つの 欄の 名前と、見本を 読む ときの 説明（1文）。 */
+  fields: z
+    .array(z.object({ id: skillFieldId, name: learnerText, explain: learnerText }))
+    .length(4),
+  /** 奥田さんの 見本（V3）。 */
+  example: z.object({
+    skills: z.array(skillPick).min(1),
+    keiken: z.array(learnerText).min(1),
+    tokui: z.array(learnerText).min(1),
+    pr: z.array(learnerText).min(1),
+  }),
+  /** 経験の カード。when の ステージの どれかを 終えた 人に 出す（無ければ だれにでも 出る）。 */
+  keiken: z.object({
+    lead: learnerText,
+    max: z.number().int().min(1),
+    cards: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          icon: z.string().min(1),
+          text: learnerText,
+          when: z.array(z.string().min(1)).min(1).optional(),
+        }),
+      )
+      .min(2),
+  }),
+  /** 得意な こと（1文。書く）。 */
+  tokui: z.object({
+    lead: learnerText,
+    frames: z.array(learnerText).min(1),
+    /** ことばの ヒント（押しても 文は 入らない）。 */
+    hints: z.array(z.object({ icon: z.string().min(1), text: learnerText })).min(1),
+    /** どれか 1つ 要る ことば。 */
+    keywords: z.array(z.string().min(1)).min(1),
+    /** この 字の 数より 長い こと（空白・句読点は 数えない）。 */
+    longer: z.number().int().min(1),
+    miss: learnerText,
+    /** AI に たずねる こと（英語。学生は 読まない）。 */
+    check: z.string().min(1),
+  }),
+  /** 自己PR（「1文で」か「3文で」を 自分で 選ぶ。書く）。 */
+  pr: z.object({
+    lead: learnerText,
+    one: z.object({ frame: learnerText }),
+    three: z.array(z.object({ name: learnerText, frame: learnerText })).length(3),
+    /** 型の ことば（どれか 1つ 要る）。 */
+    keywords: z.array(z.string().min(1)).min(1),
+    miss: learnerText,
+    check: z.string().min(1),
+  }),
+  /** 途中の 場面から 始めた 人の 仮の 中身（書いて いない ときだけ 使う）。 */
+  defaults: z.object({
+    skills: z.array(skillPick).min(1),
+    keiken: z.array(z.string()).min(1),
+    tokui: learnerText,
+    pr: z.array(learnerText).min(1),
+  }),
+});
+export type SkillsheetData = z.infer<typeof skillsheetFile>;

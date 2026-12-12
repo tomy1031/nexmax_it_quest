@@ -23,6 +23,8 @@ export const AREA_GLOBE_COORDS: Record<AreaTheme, { lat: number; lon: number; co
   team: { lat: 24, lon: -56, color: "#2ec28b" },
   life: { lat: 22, lon: 64, color: "#f59d36" },
   kurashi: { lat: 8, lon: 174, color: "#8c6be0" },
+  // エリア6（SES。お客さまの 会社で 働く）: チームと くらしの 間の 空いた 所
+  ses: { lat: -8, lon: -120, color: "#5b7fc0" },
 };
 
 function latLonToVec3(latDeg: number, lonDeg: number, radius: number): THREE.Vector3 {
@@ -464,6 +466,7 @@ function createOsakaPlanetTexture(night: boolean, season: Season): THREE.CanvasT
     team: night ? "#3c6870" : "#dbf7ea",
     life: night ? "#6e5c52" : "#fff0d6",
     kurashi: night ? "#564c80" : "#ece4ff",
+    ses: night ? "#3e4f78" : "#e2eaf8",
   };
   for (const [id, coord] of Object.entries(AREA_GLOBE_COORDS) as [
     AreaTheme,
@@ -589,6 +592,7 @@ function AreaDistrict3D<Id extends string | number>({
         {area.id === "team" && <TeamMiniature night={night} treeColor={treeColor} />}
         {area.id === "life" && <LifeMiniature night={night} treeColor={treeColor} />}
         {area.id === "kurashi" && <KurashiMiniature night={night} treeColor={treeColor} />}
+        {area.id === "ses" && <SesMiniature night={night} treeColor={treeColor} />}
       </group>
     </group>
   );
@@ -684,6 +688,40 @@ function WorkMiniature({ night, treeColor }: { night: boolean; treeColor: string
         <meshStandardMaterial color="#ff7a8a" />
       </mesh>
       <MiniTree position={[-0.26, 0.04, 0.12]} color={treeColor} scale={0.95} />
+    </group>
+  );
+}
+
+/** エリア6：お客さまの 会社（SES）。紺色の 高い ビルと 入館の ゲート */
+function SesMiniature({ night, treeColor }: { night: boolean; treeColor: string }) {
+  const winCol = night ? "#fff0a8" : "#9cc8ff";
+  return (
+    <group>
+      {/* 高い オフィスビル */}
+      <mesh position={[-0.04, 0.3, -0.04]}>
+        <boxGeometry args={[0.26, 0.52, 0.24]} />
+        <meshStandardMaterial color="#eef2fa" roughness={0.7} />
+      </mesh>
+      {/* 紺の 屋根 */}
+      <mesh position={[-0.04, 0.58, -0.04]}>
+        <boxGeometry args={[0.29, 0.04, 0.27]} />
+        <meshStandardMaterial color="#3d5a8a" roughness={0.6} />
+      </mesh>
+      {/* 窓の 列 */}
+      {[0.16, 0.28, 0.4].map((y, i) => (
+        <mesh key={i} position={[-0.04, y, 0.085]}>
+          <boxGeometry args={[0.19, 0.06, 0.02]} />
+          <meshBasicMaterial color={winCol} />
+        </mesh>
+      ))}
+      {/* 入館の ゲート */}
+      {[0.16, 0.3].map((x, i) => (
+        <mesh key={i} position={[x, 0.06, 0.16]}>
+          <boxGeometry args={[0.04, 0.1, 0.1]} />
+          <meshStandardMaterial color="#5b7fc0" roughness={0.6} />
+        </mesh>
+      ))}
+      <MiniTree position={[0.26, 0.04, -0.14]} color={treeColor} scale={0.85} />
     </group>
   );
 }

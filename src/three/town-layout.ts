@@ -38,7 +38,8 @@ export type TownRow<Id extends string | number> = {
 };
 
 /** 複数エリアの テーマ（今後 エリアが 増えても そのまま 足せる）。 */
-export type AreaTheme = "onboarding" | "work" | "team" | "life" | "kurashi";
+/** ses = エリア6「お客さまの 会社で 働く」（docs/design/11_三つの働き方.md・12_スキルシートと面接.md）。 */
+export type AreaTheme = "onboarding" | "work" | "team" | "life" | "kurashi" | "ses";
 
 export type TownArea<Id extends string | number> = {
   id: AreaTheme;

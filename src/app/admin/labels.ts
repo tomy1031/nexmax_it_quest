@@ -1,17 +1,29 @@
 import { ADMIN_STAGES, sectionTitle } from "@/app/admin/stages";
-import type { AnswerKind, AnswerResult, ClassAnswerRow } from "@/lib/answers-rules";
+import {
+  isFree,
+  type AnswerKind,
+  type AnswerResult,
+  type ClassAnswerRow,
+} from "@/lib/answers-rules";
 import { t, type UiKey } from "@/lib/t";
 
 /**
  * 先生の 画面の 名前と 色の 決まり（部品は parts.tsx）。
- * 札と ボタンは 濃い 地に 白い 字。○ 緑・△ 黄土・✕ 赤（記号と 字も 出す）。
+ * 札と ボタンは 濃い 地に 白い 字。○ 緑・△ 黄土・✕ 赤・判定なし こげ茶（記号と 字も 出す）。
  * 棒は 1つの 色（青）の 濃い・うすいだけ。数と 字は いつも 文字の 色（こげ茶）。
  */
 
-export const RESULT_STYLE: Record<AnswerResult, { mark: string; key: UiKey; bg: string }> = {
+/** 先生の 画面に 出す 判定。free = 正解の ない 入力（判定なし）。 */
+export type ShownResult = AnswerResult | "free";
+
+export const shownResult = (r: Pick<ClassAnswerRow, "item_id" | "result">): ShownResult =>
+  isFree(r.item_id) ? "free" : r.result;
+
+export const RESULT_STYLE: Record<ShownResult, { mark: string; key: UiKey; bg: string }> = {
   ok: { mark: "○", key: "admin.resultOk", bg: "#1f8a5a" },
   part: { mark: "△", key: "admin.resultPart", bg: "#94660a" },
   ng: { mark: "✕", key: "admin.resultNg", bg: "#c43a4b" },
+  free: { mark: "–", key: "admin.resultFree", bg: "#6e5648" },
 };
 
 export const KIND_KEY: Record<AnswerKind, UiKey> = {
@@ -38,9 +50,19 @@ export function timeLabel(ms: number): string {
   return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-/** ステージの 名前（「ステージ1 …」・生活は 題だけ・ステージの 外は「今日の ことば」）。 */
+/** ステージの 外の 置き場（今日の ことば・ライブラリの ゲーム）。 */
+const OUTSIDE: Record<string, UiKey> = { words: "admin.stageWords", library: "library.title" };
+
+/** 答えの ある 置き場の id 全部（答えが 多い とき、これごとに 分けて 読む）。 */
+export const ANSWER_STAGE_IDS: readonly string[] = [
+  ...ADMIN_STAGES.map((s) => s.id),
+  ...Object.keys(OUTSIDE),
+];
+
+/** ステージの 名前（「ステージ1 …」・生活は 題だけ・ステージの 外は 置き場の 名前）。 */
 export function stageName(stageId: string): string {
-  if (stageId === "words") return t("admin.stageWords");
+  const outside = OUTSIDE[stageId];
+  if (outside) return t(outside);
   const st = ADMIN_STAGES.find((s) => s.id === stageId);
   if (!st) return stageId;
   return st.label ? `${st.label}  ${st.title}` : st.title;
@@ -48,7 +70,8 @@ export function stageName(stageId: string): string {
 
 /** ステージの 短い 名前（仕事は「ステージ1」。番号の ない ステージは 題）。 */
 export function stageShort(stageId: string): string {
-  if (stageId === "words") return t("admin.stageWords");
+  const outside = OUTSIDE[stageId];
+  if (outside) return t(outside);
   const st = ADMIN_STAGES.find((s) => s.id === stageId);
   return st ? st.label || st.title : stageId;
 }
@@ -59,7 +82,9 @@ export function sectionOrder(stageId: string): string[] {
 }
 
 export function whereName(stageId: string, sectionId: string): string {
-  if (stageId === "words") return t("admin.stageWords");
+  if (stageId === "library") return t("library.quest.title");
+  const outside = OUTSIDE[stageId];
+  if (outside) return t(outside);
   return sectionTitle(stageId, sectionId);
 }
 

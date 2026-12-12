@@ -25,6 +25,7 @@ import shitsumonJson from "@content/stages/shitsumon.json";
 import mailJson from "@content/stages/mail.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
+import skillsheetJson from "@content/stages/skillsheet.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
@@ -53,6 +54,7 @@ const MORE_WORK = [
   shitsumonAdvJson,
   stage3AdvJson,
   shogaiJson,
+  skillsheetJson,
 ];
 const LIFE = [
   lunchJson,

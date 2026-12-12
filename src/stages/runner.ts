@@ -1,5 +1,5 @@
 import type { Beat, Section, StageFile } from "@/content/schema";
-import { logAnswer } from "@/lib/answers";
+import { logAnswer, logInput } from "@/lib/answers";
 import { hashText } from "@/lib/answers-rules";
 import { playSfx, stopAllSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -366,11 +366,13 @@ export class StageRunner {
           usePlay.setState({ choice: null });
           const option = beat.options[i];
           if (!option) continue;
-          // 先生の 画面へ: 正解の ある 問題だけ 記録する（どれを 選んでも 進む 選択＝好みは 問題では ない）
-          if (beat.options.some((o) => !o.correct)) {
+          // 先生の 画面へ: どれを 選んでも 進む 選択（好み）は「判定なし」で 残す
+          const asked = { kind: "choice" as const, itemId: `choice:${hashText(beat.prompt)}` };
+          if (beat.options.every((o) => o.correct)) {
+            logInput({ ...asked, label: beat.prompt, answer: option.text });
+          } else {
             logAnswer({
-              kind: "choice",
-              itemId: `choice:${hashText(beat.prompt)}`,
+              ...asked,
               label: beat.prompt,
               answer: option.text,
               result: option.correct ? "ok" : "ng",
