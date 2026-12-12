@@ -77,7 +77,6 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
   expect(scale).toBeGreaterThan(1.3);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/library-manga-04-zoom-frame0.png` });
-  const first = await page.getByTestId("manga-line-text").innerText();
 
   // オートで 次の 行（次の コマ）へ 進む（声なしの 時間で）。進んだら すぐ とめる
   await expect(stage(page)).toHaveAttribute("data-beat", "1", { timeout: 12000 });
@@ -96,6 +95,11 @@ test("本だなから 開いて、アニメで 最後まで 読む", async ({ pa
     await expect.poll(where).not.toBe(was);
   }
   expect(await where()).toBe("0:0");
+  // 1行めの 字は、止めて もどした あとに 読む（先に 読むと、遅い 機械では もう 2行めに なって いる）
+  // （行の 字は 印より 少し 後に 変わるので、落ち着くまで 待つ）
+  await expect(page.getByTestId("manga-line")).toHaveAttribute("data-speaker", "hendy");
+  await page.waitForTimeout(1200);
+  const first = await page.getByTestId("manga-line-text").innerText();
 
   // → で 2行め（次の コマ）へ。行の 字も 変わる（印より 少し 後に 変わる ことが あるので、変わるまで 待つ）
   await page.keyboard.press("ArrowRight");
