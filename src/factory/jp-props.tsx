@@ -61,7 +61,49 @@ export function makeJpMaterial(src: THREE.Material, vertexColors: boolean): THRE
     m.emissiveMap = s.emissiveMap ?? null;
     m.emissiveIntensity = s.emissiveIntensity ?? 1;
   }
-  return pastelize(m);
+  pastelize(m);
+  if (isAtlas(s.name ?? "")) atlasShader(m);
+  return m;
+}
+
+/** 絵を1枚にまとめた素材か（npm run assets:fetch:jp が作る。名前は JpAtlas／JpAtlasMask）。 */
+export function isAtlas(name: string): boolean {
+  return name.startsWith("JpAtlas");
+}
+
+/**
+ * 1枚にまとめた絵（アトラス）の描き方。形の頂点が「絵の場所」（jpAtlas: 左・上・幅・高さ）と「光の色」（jpEmit）を持つ。
+ * 絵はくり返して貼られているので、UV を fract で場所の中に折りかえし、ぼかしの段（mip）は元の UV の変わり方で選ぶ（textureGrad）。
+ */
+function atlasShader(m: THREE.MeshStandardMaterial): void {
+  const before = m.onBeforeCompile;
+  m.onBeforeCompile = (shader, renderer) => {
+    before.call(m, shader, renderer);
+    shader.vertexShader = shader.vertexShader.replace(
+      "void main() {",
+      "attribute vec4 jpAtlas;\nattribute vec3 jpEmit;\nvarying vec4 vJpAtlas;\nvarying vec3 vJpEmit;\nvoid main() {\n  vJpAtlas = jpAtlas;\n  vJpEmit = jpEmit;",
+    );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "void main() {",
+        "varying vec4 vJpAtlas;\nvarying vec3 vJpEmit;\nvoid main() {\n  vec3 jpTexel = vec3(1.0);",
+      )
+      .replace(
+        "#include <map_fragment>",
+        `#ifdef USE_MAP
+          vec2 jpUv = vJpAtlas.xy + fract(vMapUv) * vJpAtlas.zw;
+          vec4 sampledDiffuseColor = textureGrad(map, jpUv, dFdx(vMapUv) * vJpAtlas.zw, dFdy(vMapUv) * vJpAtlas.zw);
+          jpTexel = sampledDiffuseColor.rgb;
+          diffuseColor *= sampledDiffuseColor;
+        #endif`,
+      )
+      .replace(
+        "#include <emissivemap_fragment>",
+        "#include <emissivemap_fragment>\n  totalEmissiveRadiance += vJpEmit * jpTexel;",
+      );
+  };
+  const key = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => `${key()}-jp-atlas`;
 }
 
 /** 同じ元の素材は1回だけ作る（使う物の数を数え、だれも使わなくなったら dispose）。 */
@@ -110,6 +152,17 @@ function useParts(url: string): Part[] {
       if (!m.isMesh) return;
       const srcs = Array.isArray(m.material) ? m.material : [m.material];
       const vc = Boolean(m.geometry.getAttribute("color"));
+      // アトラスの頂点の情報（GLB では _ATLAS・_EMIT。GLTFLoader は小文字にする）を、描き方の名前にする
+      for (const [from, to] of [
+        ["_atlas", "jpAtlas"],
+        ["_emit", "jpEmit"],
+      ] as const) {
+        const a = m.geometry.getAttribute(from);
+        if (a) {
+          m.geometry.setAttribute(to, a);
+          m.geometry.deleteAttribute(from);
+        }
+      }
       // 1つの形に素材が いくつも ある物は、グループごとに分ける
       if (srcs.length > 1 && m.geometry.groups.length > 0) {
         for (const g of m.geometry.groups) {

@@ -495,6 +495,33 @@
       "en": "This is a bus stop. You wait for the bus here, and the timetable shows when it comes. People wait in line, and whoever came first gets on first.",
       "image": "/img/tips/basho-basutei.webp",
       "pose": "guide"
+    },
+    {
+      "id": "basho-sento",
+      "title": "ここは 銭湯です。",
+      "text": "町の 大きい おふろです。お金を 払って 入ります。",
+      "more": "入る 前に、体を 洗います。タオルは おふろの 中に 入れません。",
+      "en": "This is a sento, a public bath for the neighborhood. You pay at the entrance and go in. Wash your body before you get into the bath, and keep your towel out of the water.",
+      "image": "/img/tips/basho-sento.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "basho-shotengai",
+      "title": "ここは 商店街です。",
+      "text": "小さい 店が たくさん 並んで います。屋根が あるので、雨の 日も 歩きやすいです。",
+      "more": "大阪には、長い 商店街が たくさん あります。",
+      "en": "This is a shotengai, a shopping street. Many small shops stand side by side. It has a roof, so it is easy to walk here even on rainy days. Osaka has many long shopping streets.",
+      "image": "/img/tips/basho-shotengai.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "basho-koen",
+      "title": "ここは 公園です。",
+      "text": "だれでも 入る ことが できます。子どもが 遊んだり、人が 休んだり します。",
+      "more": "地震の ときに 集まる 場所に なって いる 公園も あります。",
+      "en": "This is a park. Anyone can come in. Children play here and people take a rest. Some parks are also the meeting place for an earthquake.",
+      "image": "/img/tips/basho-koen.webp",
+      "pose": "guide"
     }
   ]
 }

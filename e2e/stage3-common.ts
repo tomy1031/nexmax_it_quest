@@ -732,6 +732,7 @@ export async function runStage3(
           await page.screenshot({ path: `${SHOTS}/s2-zz-certificate.png` });
           await page.getByTestId("cert-close").click();
           await page.waitForURL("**/stages");
+          await page.getByTestId("area-tab-team").click();
           await expect(page.getByTestId("stage-card-3")).toContainText("クリア");
           await page.waitForTimeout(1500);
           await page.screenshot({ path: `${SHOTS}/s2-zz-stages-cleared.png` });

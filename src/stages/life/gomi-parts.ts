@@ -212,19 +212,13 @@ export function entranceGeometry(): THREE.BufferGeometry {
   return merge(parts);
 }
 
-/** 門（2本の 門柱。道へ 出る 所）と、建物の まわりの ひくい 植え込み。 */
+/**
+ * 建物の まわりの ひくい 植え込みの 土（道との 間）。
+ * 門柱と ブロック塀は 日本の 3D 素材（apartment-front.tsx の ApartmentFront）で 置く。
+ */
 export function gateGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  for (const dx of [-0.9, 0.9]) {
-    parts.push(block(0.32, 1.25, 0.32, "#c7b9a3", { pos: [GATE_X + dx, 0, ROAD_Z - 0.35] }));
-    parts.push(block(0.38, 0.06, 0.38, "#a99a84", { pos: [GATE_X + dx, 1.25, ROAD_Z - 0.35] }));
-  }
-  // 道との 間の ひくい へい（門の ところは あける）
-  parts.push(block(1.8, 0.55, 0.2, "#d5d0c6", { pos: [-7.4, 0, ROAD_Z - 0.35] }));
-  parts.push(block(10.3, 0.55, 0.2, "#d5d0c6", { pos: [1.0, 0, ROAD_Z - 0.35] }));
-  // 植え込みの 土
-  parts.push(block(10.3, 0.12, 0.6, "#b89b7a", { pos: [1.0, 0.0, ROAD_Z - 0.8] }));
-  return merge(parts);
+  // 植え込みの 土（門の ところは あける）
+  return block(10.3, 0.12, 0.6, "#b89b7a", { pos: [1.0, 0.0, ROAD_Z - 0.8] });
 }
 
 /** 半透明の ごみ袋（ふくらんだ 形と、上の むすび目）。 */

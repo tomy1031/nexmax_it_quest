@@ -15,6 +15,7 @@
  *
  * --force      元の GLB も、できたファイルも、作り直す。
  * --list slug  キットの中の形（ノードの名前・寸法・三角形の数）を並べるだけ（pick を決めるため）。
+ * --only 先頭   file がその先頭で始まる行だけを作る（例: --only food/。ほかの行の素材は取りに行かない）。
  */
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
@@ -33,6 +34,8 @@ import {
 import { MeshoptEncoder, MeshoptDecoder } from "meshoptimizer";
 import sharp from "sharp";
 import {
+  atlasUv,
+  cutBand,
   footOffset,
   glbFileOf,
   hexRgb,
@@ -41,6 +44,7 @@ import {
   jpCreditSection,
   keepName,
   moveOf,
+  packAtlas,
   replaceJpSection,
   sizeTable,
 } from "./jp_assets_lib.ts";
@@ -52,7 +56,11 @@ const OUT = join(ROOT, "public/models/jp");
 // 一般的な名前にする（個人の情報を入れない。python-urllib の名前は 403 になった）
 const UA = "curl/8.5.0";
 const force = process.argv.includes("--force");
+/** 作り方の版（2: 絵を1枚にまとめる＝アトラス）。 */
+const PIPELINE = 4;
 const listAt = process.argv.indexOf("--list");
+const onlyAt = process.argv.indexOf("--only");
+const only = onlyAt > 0 ? process.argv[onlyAt + 1] : null;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lastFetch = 0;
@@ -229,7 +237,49 @@ function bakeColor(doc, prim, f) {
  * 絵の色を置きかえる（retex: 絵の名前の一部 → [元の色, 新しい色] の並び）。
  * 例: コンビニの帯（オレンジと灰色）を、青と緑にする（本物の店に見えないように）。
  */
-async function retexture(doc, retex) {
+/**
+ * 絵の色合いを変える（tint: 素材の名前の一部 → 色）。絵の明るさのむらは残し、平均が その色になるようにする。
+ * 例: 看板建築の横と後ろの 灰色の なみ板を、パステルの色に ぬった なみ板にする（広く見えて さびしいので）。
+ */
+async function tintTextures(doc, tint) {
+  if (!tint) return;
+  const done = new Set();
+  for (const m of doc.getRoot().listMaterials()) {
+    const hit = Object.entries(tint).find(([k]) => m.getName().includes(k));
+    const t = m.getBaseColorTexture();
+    if (!hit || !t || done.has(t)) continue;
+    done.add(t);
+    const { data, info } = await sharp(t.getImage())
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const lum = (i) => 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4) sum += lum(i);
+    const mean = Math.max(1, sum / (data.length / 4));
+    const to = hexRgb(hit[1]);
+    for (let i = 0; i < data.length; i += 4) {
+      const k = lum(i) / mean;
+      for (let c = 0; c < 3; c += 1) data[i + c] = Math.min(255, Math.round(to[c] * k));
+    }
+    const png = await sharp(data, { raw: info }).png().toBuffer();
+    t.setImage(new Uint8Array(png)).setMimeType("image/png");
+  }
+}
+
+async function retexture(doc, retex, fill) {
+  // fill: 絵の名前の一部 → 色。絵を1色にぬる（字の入ったポスターなど。ふりがなの付けられない漢字・本物の店に見える字を消す）
+  for (const t of doc.getRoot().listTextures()) {
+    const hit = Object.entries(fill ?? {}).find(([k]) => t.getName().includes(k));
+    if (!hit) continue;
+    const [r, g, b] = hexRgb(hit[1]);
+    const png = await sharp({
+      create: { width: 16, height: 16, channels: 3, background: { r, g, b } },
+    })
+      .png()
+      .toBuffer();
+    t.setImage(new Uint8Array(png)).setMimeType("image/png");
+  }
   if (!retex) return;
   for (const t of doc.getRoot().listTextures()) {
     const rule = Object.entries(retex).find(([k]) => t.getName().includes(k));
@@ -252,6 +302,155 @@ async function retexture(doc, retex) {
     const png = await sharp(data, { raw: info }).png().toBuffer();
     t.setImage(new Uint8Array(png)).setMimeType("image/png");
   }
+}
+
+/** アトラスの のりしろ（px）。 */
+const PAD = 8;
+
+/**
+ * 絵を1枚にまとめる（アトラス）。ガラス・半透明の物のほかは、全部 1つの素材「JpAtlas」（切り抜きは「JpAtlasMask」）にする。
+ * - 素材ごとの絵（無ければ白）を1枚の絵に並べ、形ごとに「絵の場所」を頂点の _ATLAS（左・上・幅・高さ）に持たせる。
+ *   絵はくり返して貼られている（UV が 0〜1 をこえる）ので、JpProp の描き方が fract で場所の中に折りかえす。
+ * - 光る素材は、光の色を頂点の _EMIT に持たせる（絵がある物は 絵の色 × 光の色）。
+ * これで 1つの建物は「絵の素材 1つ ＋ ガラス 1つ」になり、描く回数が減る（docs/design/12_日本の3D素材.md §10）。
+ */
+async function atlasify(doc) {
+  const root = doc.getRoot();
+  const buf = root.listBuffers()[0];
+  const groups = new Map(); // alphaMode|cutoff → [{prim, mat}]
+  for (const mesh of root.listMeshes()) {
+    for (const prim of mesh.listPrimitives()) {
+      const m = prim.getMaterial();
+      if (!m || m.getName() === "Glass" || m.getAlphaMode() === "BLEND") continue;
+      const ti = m.getBaseColorTextureInfo();
+      if (ti && ti.getTexCoord() !== 0) continue;
+      if (m.getBaseColorTexture() && m.getExtension("KHR_texture_transform")) continue;
+      const key = `${m.getAlphaMode()}|${m.getAlphaCutoff()}`;
+      groups.set(key, [...(groups.get(key) ?? []), { prim, mat: m }]);
+    }
+  }
+  if (groups.size === 0) return;
+  // 1) 使う絵（白を1つ足す）
+  const textures = [];
+  const texOf = (m) => m.getBaseColorTexture() ?? m.getEmissiveTexture() ?? null;
+  for (const list of groups.values())
+    for (const { mat } of list) {
+      const t = texOf(mat);
+      if (t && !textures.includes(t)) textures.push(t);
+    }
+  const tiles = [];
+  for (const t of textures) {
+    const { data, info } = await sharp(t.getImage())
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    tiles.push({ w: info.width, h: info.height, data, info });
+  }
+  const white = {
+    w: 8,
+    h: 8,
+    data: Buffer.alloc(8 * 8 * 4, 255),
+    info: { width: 8, height: 8, channels: 4 },
+  };
+  tiles.push(white);
+  const { width, height, rects } = packAtlas(tiles, PAD);
+  // 2) 絵を並べる（のりしろは、くり返しの写し）
+  const parts = [];
+  for (let i = 0; i < tiles.length; i += 1) {
+    const t = tiles[i];
+    const r = rects[i];
+    const padded = await sharp(t.data, { raw: t.info })
+      .extend({ top: PAD, bottom: PAD, left: PAD, right: PAD, extendWith: "repeat" })
+      .png()
+      .toBuffer();
+    parts.push({ input: padded, left: r.x - PAD, top: r.y - PAD });
+  }
+  const img = await sharp({
+    create: { width, height, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } },
+  })
+    .composite(parts)
+    .webp({ quality: 80 })
+    .toBuffer();
+  const atlasTex = doc
+    .createTexture("JpAtlas")
+    .setImage(new Uint8Array(img))
+    .setMimeType("image/webp");
+  // 3) 形ごとに、絵の場所と光の色を頂点に持たせ、素材を1つにする
+  for (const [key, list] of groups) {
+    const [mode, cutoff] = key.split("|");
+    const mat = doc
+      .createMaterial(mode === "MASK" ? "JpAtlasMask" : "JpAtlas")
+      .setBaseColorTexture(atlasTex)
+      .setBaseColorFactor([1, 1, 1, 1])
+      .setAlphaMode(mode)
+      .setAlphaCutoff(Number(cutoff))
+      .setDoubleSided(true)
+      .setRoughnessFactor(0.85)
+      .setMetallicFactor(0);
+    mat.getBaseColorTextureInfo().setWrapS(33071).setWrapT(33071); // CLAMP_TO_EDGE（折りかえしは JpProp がする）
+    for (const { prim, mat: m } of list) {
+      const n = prim.getAttribute("POSITION").getCount();
+      const t = texOf(m);
+      const uvRect = atlasUv(rects[t ? textures.indexOf(t) : tiles.length - 1], width, height);
+      const ef = m.getEmissiveFactor();
+      const emit = ef[0] + ef[1] + ef[2] > 0 ? ef : [0, 0, 0];
+      const atl = new Float32Array(n * 4);
+      const em = new Float32Array(n * 3);
+      for (let i = 0; i < n; i += 1) {
+        atl.set(uvRect, i * 4);
+        em.set(emit, i * 3);
+      }
+      prim.setAttribute(
+        "_ATLAS",
+        doc.createAccessor().setType("VEC4").setArray(atl).setBuffer(buf),
+      );
+      prim.setAttribute("_EMIT", doc.createAccessor().setType("VEC3").setArray(em).setBuffer(buf));
+      if (!prim.getAttribute("TEXCOORD_0") || !texOf(m))
+        prim.setAttribute(
+          "TEXCOORD_0",
+          doc
+            .createAccessor()
+            .setType("VEC2")
+            .setArray(new Float32Array(n * 2))
+            .setBuffer(buf),
+        );
+      for (const s of prim.listSemantics())
+        if (/^(TEXCOORD_[1-9]|COLOR_[1-9]|TANGENT)$/.test(s)) prim.setAttribute(s, null);
+      if (!prim.getAttribute("COLOR_0")) bakeColor(doc, prim, [1, 1, 1, 1]);
+      prim.setMaterial(mat);
+    }
+  }
+}
+
+/** 残した形の高さ lo〜hi を抜く（cutBand）。ノードは動かしていない物だけ（キットの形は原点のまま）。 */
+function cutFloors(doc, nodes, [lo, hi]) {
+  const done = new Set();
+  const visit = (n) => {
+    const t = n.getTranslation();
+    const r = n.getRotation();
+    const s = n.getScale();
+    if (t[1] !== 0 || r[0] || r[1] || r[2] || s.some((v) => v !== 1))
+      throw new Error(`cutY は 高さを動かした・回した ノードに 使えない: ${n.getName()}`);
+    for (const p of n.getMesh()?.listPrimitives() ?? []) {
+      const pos = p.getAttribute("POSITION");
+      if (done.has(pos)) throw new Error(`cutY: 点を ほかの形と 共有している: ${n.getName()}`);
+      done.add(pos);
+      const uv = p.getAttribute("TEXCOORD_0");
+      const pa = Array.from(pos.getArray());
+      const ua = uv ? Array.from(uv.getArray()) : null;
+      const old = p.getIndices();
+      const idx = old ? Array.from(old.getArray()) : [...Array(pos.getCount()).keys()];
+      const next = cutBand(pa, ua, idx, lo, hi);
+      pos.setArray(new Float32Array(pa));
+      if (uv) uv.setArray(new Float32Array(ua));
+      const acc = doc.createAccessor().setType("SCALAR").setArray(new Uint32Array(next));
+      const buf = doc.getRoot().listBuffers()[0];
+      if (buf) acc.setBuffer(buf);
+      p.setIndices(acc);
+    }
+    n.listChildren().forEach(visit);
+  };
+  nodes.forEach(visit);
 }
 
 const dims = (b) => [0, 1, 2].map((i) => +(b.max[i] - b.min[i]).toFixed(2));
@@ -294,8 +493,10 @@ const rows = [];
 let failed = false;
 
 for (const a of manifest.models) {
+  if (only && !a.file.startsWith(only)) continue;
   const out = join(OUT, `${a.file}.glb`);
-  const stamp = JSON.stringify(a);
+  // 作り方を変えたら PIPELINE を上げる（できたファイルを作り直す。元の GLB は取り直さない）
+  const stamp = JSON.stringify({ pipeline: PIPELINE, ...a });
   if (!force && built[a.file]?.stamp === stamp && (await exists(out))) {
     const kb = Math.round((await stat(out)).size / 1024);
     rows.push({ file: a.file, kb, size: built[a.file].size, maxKB: a.maxKB });
@@ -319,11 +520,15 @@ for (const a of manifest.models) {
     n.setTranslation([t[0] + mv[0], t[1] + mv[1], t[2] + mv[2]]);
   }
   if (keep.length === 0) throw new Error(`pick に合う形が無い: ${a.file} (${a.pick})`);
+  // 階を抜く（cutY。例: 5階建てのアパートの 4・5階を抜いて 3階建てにする）
+  if (a.cutY) cutFloors(doc, keep, a.cutY);
   // 法線・凹凸・金属の絵は使わない（JpProp が捨てる）ので、ここで外して小さくする
   for (const m of root.listMaterials()) {
     m.setNormalTexture(null);
     m.setOcclusionTexture(null);
     m.setMetallicRoughnessTexture(null);
+    // てかり・透過などの拡張（KHR_materials_*）も JpProp は使わない
+    for (const ext of m.listExtensions()) m.setExtension(ext.extensionName, null);
   }
   // 2) 正面を +z に回し、足もとのまん中を原点にする
   const top = doc.createNode(a.file.split("/").pop());
@@ -340,23 +545,33 @@ for (const a of manifest.models) {
   top.setTranslation(footOffset(b0.min, b0.max));
   const size = dims(getBounds(scene));
   // 3) 素材をまとめる（色は頂点の色に移し、同じ絵の素材は1つにする）
-  await retexture(doc, a.retex);
+  await retexture(doc, a.retex, a.fill);
+  await tintTextures(doc, a.tint);
   unifyMaterials(doc);
-  // 4) 同じ素材の形を1つにまとめ（描く回数を減らす。キットは小さい部品が何百もある）、小さくする
+  // 4) 絵を小さくして WebP にし、1枚にまとめる（アトラス。a.atlas が false の物は しない）
   await doc.transform(
-    flatten(),
-    joinPrims({ keepNamed: false }),
     dedup(),
     prune(),
-    weld(),
     textureCompress({
       encoder: sharp,
       targetFormat: "webp",
       resize: [a.tex, a.tex],
       quality: 80,
     }),
+  );
+  if (a.atlas !== false) await atlasify(doc);
+  // 5) 同じ素材の形を1つにまとめ（描く回数を減らす。キットは小さい部品が何百もある）、小さくする
+  await doc.transform(
+    flatten(),
+    joinPrims({ keepNamed: false }),
+    dedup(),
+    prune(),
+    weld(),
     meshopt({ encoder: MeshoptEncoder, level: "medium" }),
   );
+  // どこからも使われない絵（拡張が持っていた絵など）を捨てる
+  for (const t of root.listTextures())
+    if (!t.listParents().some((p) => p.propertyType === "Material")) t.dispose();
   await mkdir(dirname(out), { recursive: true });
   await io.write(out, doc);
   const kb = Math.round((await stat(out)).size / 1024);

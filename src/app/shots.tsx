@@ -24,10 +24,13 @@ import { Crowd } from "@/three/Crowd";
 import { Lights, type LightPreset } from "@/three/helpers";
 import { Clouds, SkyDome } from "@/factory/props";
 import { Town } from "@/stages/stage1/town";
+import { JpProp } from "@/factory/jp-props";
 import charactersJson from "@content/characters.json";
 import { CarPanel } from "@/stages/stage1/OfficeScenes";
 import { npcLook } from "@/three/Crowd";
 import { WHY_SHOTS } from "@/app/why-shots";
+import { FOOD_SHOTS } from "@/app/food-shots";
+import { SCENE_SHOTS } from "@/app/scene-shots";
 import type { AvatarConfig, HairStyle } from "@/lib/store";
 
 const PLACES = placesJson as PlacesFile;
@@ -40,7 +43,8 @@ const north = PLACES.platforms[0]!.tracks[1]!;
  */
 export interface ShotDef {
   camera: { pos: [number, number, number]; look: [number, number, number]; fov: number };
-  light: LightPreset;
+  /** あかり（場面が自分で あかりを 置く ときは 無し）。 */
+  light?: LightPreset;
   scene: () => React.ReactNode;
   /** 背景の色（無ければ透明）。顔の絵（public/img/people/）は hendy.webp に合わせて色を付ける。 */
   bg?: string;
@@ -318,7 +322,7 @@ export function ShotStage({ id }: { id: string }) {
   return def ? (
     <>
       {def.bg && <color attach="background" args={[def.bg]} />}
-      <Lights preset={def.light} />
+      {def.light && <Lights preset={def.light} />}
       <Suspense fallback={null}>
         {def.scene()}
         <ShotCamera def={def} />
@@ -332,13 +336,25 @@ function ShotCamera({ def }: { def: ShotDef }) {
   useEffect(() => {
     (window as unknown as { __shotReady?: boolean }).__shotReady = false;
   }, []);
-  useFrame(({ camera }) => {
+  useFrame(({ camera, gl, scene }) => {
     const cam = camera as THREE.PerspectiveCamera;
     cam.position.set(...def.camera.pos);
     cam.fov = def.camera.fov;
     cam.updateProjectionMatrix();
     cam.lookAt(...def.camera.look);
     frames.current += 1;
+    // 描く回数（前のコマの renderer.info.render.calls）と、そのうち日本の素材の分（jp- の素材の形の数）を測る
+    if (frames.current === 89) {
+      let jp = 0;
+      scene.traverseVisible((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh && !Array.isArray(m.material) && m.material.name.startsWith("jp-")) jp += 1;
+      });
+      (window as unknown as { __drawCalls?: unknown }).__drawCalls = {
+        calls: gl.info.render.calls,
+        jp,
+      };
+    }
     // 字体と動きの読みこみを待つ（はじめの数十フレームは捨てる）
     if (frames.current === 90) (window as unknown as { __shotReady?: boolean }).__shotReady = true;
   });
@@ -378,6 +394,33 @@ SHOTS["town-view"] = {
       </>
     );
   },
+};
+
+/**
+ * 見本（開発用）: 日本の 3D 素材を 1つだけ 見る（形が こわれて いないかを 確かめる）。
+ * /factory?shot=jp-model&url=neon/glass-tower&cam=x,y,z&look=x,y,z&fov=50
+ */
+SHOTS["jp-model"] = {
+  get camera() {
+    const q = townQuery();
+    return {
+      pos: vec(q.get("cam"), [4, 2, 6]),
+      look: vec(q.get("look"), [0, 1, 0]),
+      fov: Number(q.get("fov") ?? 50),
+    };
+  },
+  light: "day",
+  scene: () => (
+    <>
+      <color attach="background" args={["#b8e8ff"]} />
+      <SkyDome />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
+        <planeGeometry args={[600, 600]} />
+        <meshStandardMaterial color="#d9d4c6" roughness={1} />
+      </mesh>
+      <JpProp url={townQuery().get("url") ?? "town/koban"} position={[0, 0, 0]} />
+    </>
+  ),
 };
 
 /** 見本（開発用）: 町の看板（かなの字）を近くで見る。/factory?shot=town-signs */
@@ -1253,3 +1296,8 @@ SHOTS.yamamoto = {
 
 /** 日本の なぜ？の カードの 絵（src/app/why-shots.tsx）。 */
 Object.assign(SHOTS, WHY_SHOTS);
+
+/** 日本の 3D 素材の 料理と 店の 見本（src/app/food-shots.tsx。開発用）。 */
+Object.assign(SHOTS, FOOD_SHOTS);
+/** 場面を 好きな 所から 見る（日本の 3D 素材の 置きかえの 確かめ。src/app/scene-shots.tsx）。 */
+Object.assign(SHOTS, SCENE_SHOTS);
