@@ -71,7 +71,7 @@ describe("開く 条件", () => {
     expect([...open].filter(([, o]) => o).map(([t]) => t)).toEqual([1]);
   });
 
-  it("1つ前を クリアすると 開く（ランチ → ステージ2 → セキュリティ → 依頼 → 勤怠 → コンビニ → サンプルの 店・スーパー）", () => {
+  it("1つ前を クリアすると 開く（ランチ → ステージ2 → セキュリティ → 依頼 → 勤怠 → コンビニ → 電話の 取り次ぎ・スーパー → サンプルの 店）", () => {
     expect(openOf({ stage1: done }).get("life")).toBe(true);
     expect(openOf({ stage1: done }).get(2)).toBe(false);
     expect(openOf({ stage1: done, lunch: done }).get(2)).toBe(true);
@@ -100,7 +100,9 @@ describe("開く 条件", () => {
       kintai: done,
       konbini: done,
     });
-    expect(day1.get("life2")).toBe(true);
+    expect(day1.get("toritsugi")).toBe(true);
+    expect(day1.get("life2")).toBe(false);
+    expect(openOf({ konbini: done, toritsugi: done }).get("life2")).toBe(true);
     expect(day1.get("supermarket")).toBe(true);
     expect(day1.get("ame")).toBe(true);
     expect(day1.get("yakusho")).toBe(true);
@@ -193,7 +195,7 @@ describe("はじめに 開く エリアと ステージ", () => {
         kintai: done,
         konbini: done,
       }),
-    ).toEqual(["week1", "life2"]);
+    ).toEqual(["week1", "toritsugi"]);
   });
 });
 

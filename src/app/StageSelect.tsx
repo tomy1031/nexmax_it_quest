@@ -32,6 +32,7 @@ import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
+import toritsugi from "@content/stages/toritsugi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -104,6 +105,7 @@ export function StageSelect() {
   const securityOpen = isOpen("security");
   const iraiOpen = isOpen("irai");
   const kintaiOpen = isOpen("kintai");
+  const toritsugiOpen = isOpen("toritsugi");
   const stage3Open = isOpen(3);
   const shogaiOpen = isOpen("shogai");
   const nippoOpen = isOpen("nippo");
@@ -737,6 +739,25 @@ export function StageSelect() {
                     ▶
                   </span>
                 </button>
+              )}
+
+              {/* 2日目の 朝: 電話の 取り次ぎ（docs/design/12_1日目の流れ.md §1-10） */}
+              {tab === "toritsugi" && (
+                <StageTicketCard
+                  stageNo="toritsugi"
+                  badgeKey="select.toritsugi"
+                  stageId="toritsugi"
+                  stage={toritsugi}
+                  stops={TORITSUGI_STOPS}
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#d3f1ec_0%,#eef9f6_55%,#fff3e3_100%)]"
+                  badgeBg="bg-[#1f6f66]"
+                  unlocked={toritsugiOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/toritsugi?from=${section}` : "/stage/toritsugi")
+                  }
+                />
               )}
 
               {/* 日本の 生活 2（食品サンプルの 店。docs/design/08_ランチと飲み会.md §2-2） */}
@@ -1376,6 +1397,12 @@ const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "magnifier", key: "review.stop1" },
   { img: "wrench", key: "review.stop2" },
   { img: "chat", key: "review.stop3" },
+];
+
+const TORITSUGI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "bow", key: "toritsugi.stop1" },
+  { img: "phone", key: "toritsugi.stop2" },
+  { img: "memo", key: "toritsugi.stop3" },
 ];
 
 const DENWA_STOPS: readonly { img: string; key: UiKey }[] = [

@@ -58,7 +58,7 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // 1日目の 最後（コンビニ）を クリアする 前は 開かない。開発の ?unlock=1 で 開く
+  // 2日目の 朝（電話の 取り次ぎ）を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
   await page.getByTestId("stage-tab-life2").click();
   await expect(page.getByTestId("stage-card-life2")).toHaveAttribute("data-locked", "true");
@@ -374,6 +374,7 @@ async function checkTownGrows(page: Page) {
       "bosai",
       "kyuryo",
       "kintai",
+      "toritsugi",
       "irai",
       "security",
       "review",

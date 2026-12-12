@@ -540,6 +540,15 @@
       "en": "The entrance ceremony is a formal company event, so most new staff wear a dark suit (black, navy or gray). From the next day, people follow the company's own dress code.",
       "image": "/img/tips/suit.webp",
       "pose": "guide"
+    },
+    {
+      "id": "toritsugi-horyu",
+      "title": "なぜ 保留ボタンを 押しますか？",
+      "text": "会社の 中の 声を、相手に 聞かせない ためです。",
+      "more": "保留中、相手には 音楽が 聞こえます。長く 待たせない ように します。",
+      "en": "While a call is on hold, the caller cannot hear the office (people talking about the call, other customers' names). They usually hear music instead, so they know the line is still connected. Do not keep them waiting long.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

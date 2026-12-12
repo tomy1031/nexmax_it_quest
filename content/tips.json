@@ -981,6 +981,15 @@
       "en": "In a 2025 survey, tuna-mayo was the No.1 onigiri at all four big convenience store chains. Egg sandwiches and pudding are popular too. For fried chicken, the famous real products are 'Famichiki' (FamilyMart) and 'Karaage-kun' (Lawson). (The store in this app, Nekumart, is fictional.)",
       "image": "/img/nexmax/cheer.webp",
       "pose": "cheer"
+    },
+    {
+      "id": "toritsugi-seki",
+      "title": "どこへ 行ったかは 言いません",
+      "text": "いない 人の ことは「席を 外して おります」と 言います。",
+      "more": "コンビニ・トイレ・休けいは 言いません。「折り返し お電話 いたしましょうか」と 次を 聞きます。",
+      "en": "When the person the caller wants is away from the desk, say 'seki o hazushite orimasu' (he is away from his desk). Do not say where he went (convenience store, restroom, break). Then offer the next step: 'Shall we call you back?'",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

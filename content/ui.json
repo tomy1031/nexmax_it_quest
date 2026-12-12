@@ -2345,6 +2345,19 @@
     "jugyo.stop.say": "となりの 人に「よろしく お願いします」と 言いましょう。",
     "jugyo.stop.senpai": "先輩役は、答えを 言わないで 助けます。",
     "jugyo.stop.done": "言いました！",
-    "jugyo.next": "つぎへ"
+    "jugyo.next": "つぎへ",
+    "select.toritsugi": "2日目：電話の 取り次ぎ",
+    "select.tabToritsugi": "電話の 取り次ぎ",
+    "toritsugi.stop1": "朝の お礼",
+    "toritsugi.stop2": "電話に 出る",
+    "toritsugi.stop3": "メモして 伝える",
+    "toritsugi.certStage": "電話の 取り次ぎ",
+    "toritsugi.certBody": "あなたは 先輩に 昨日の お礼を 言い、会社の 電話に 出て「少々 お待ち ください」「席を 外して おります」と 決まった ことばで 取り次ぎ、名前と 用件を 先輩に 伝える ことが できました。",
+    "toritsugi.card": "電話の ことば",
+    "toritsugi.card1": "お電話 ありがとう ございます",
+    "toritsugi.card2": "少々 お待ち ください",
+    "toritsugi.card3": "席を 外して おります",
+    "toritsugi.card4": "折り返し お電話 いたしましょうか",
+    "toritsugi.hold": "保留中"
   }
 }

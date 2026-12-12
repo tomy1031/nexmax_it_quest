@@ -15,6 +15,7 @@ export type StageTab =
   | "security"
   | "irai"
   | "kintai"
+  | "toritsugi"
   | "life"
   | "life2"
   | "nomikai"
@@ -123,7 +124,7 @@ export interface StageNode {
 
 /**
  * ステージの 並び（docs/design/12_1日目の流れ.md §2 の 表の 順）。
- * まだ 無い ステージ（toritsugi・yukyu）は、それぞれの PR で ここに 足す。
+ * まだ 無い ステージ（yukyu）は、それぞれの PR で ここに 足す。
  * 足す ときは、その ステージの after と、その 次の ステージの after を 表の とおりに 直す。
  */
 export const STAGE_ORDER: readonly StageNode[] = [
@@ -211,12 +212,23 @@ export const STAGE_ORDER: readonly StageNode[] = [
     words: true,
   },
 
-  // エリア3 1週目：仕事に なれる（toritsugi が 入ったら、サンプルの 店の after は ["toritsugi"]）
+  // エリア3 1週目：仕事に なれる（2日目の 朝の 電話の 取り次ぎ → サンプルの 店）
+  {
+    tab: "toritsugi",
+    save: "toritsugi",
+    area: "week1",
+    after: ["konbini"],
+    labelKey: "select.tabToritsugi",
+    icon: "📞",
+    roof: "#2a9d8f",
+    wall: "#e7f7f4",
+    kind: "flat",
+  },
   {
     tab: "life2",
     save: "lunch2",
     area: "week1",
-    after: ["konbini"],
+    after: ["toritsugi"],
     labelKey: "select.tabSample",
     icon: "🍝",
     roof: "#e8a13a",
