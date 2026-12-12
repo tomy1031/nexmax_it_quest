@@ -321,6 +321,14 @@
       "note": "コートかけ（ポール）"
     },
     {
+      "file": "office/steel-bookcase",
+      "slug": "office-steel-bookcase-kit",
+      "pick": ["SL_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "スチールの書庫（引き違いのガラス戸。ミーティングルームの書類のたな）"
+    },
+    {
       "file": "food/karaage",
       "slug": "food-fried-cutlet-kit",
       "pick": ["KR_"],
