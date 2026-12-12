@@ -15,6 +15,7 @@ export type StageTab =
   | "security"
   | "irai"
   | "kintai"
+  | "yukyu"
   | "life"
   | "life2"
   | "nomikai"
@@ -123,7 +124,7 @@ export interface StageNode {
 
 /**
  * ステージの 並び（docs/design/12_1日目の流れ.md §2 の 表の 順）。
- * まだ 無い ステージ（toritsugi・yukyu）は、それぞれの PR で ここに 足す。
+ * まだ 無い ステージ（toritsugi）は、それぞれの PR で ここに 足す。
  * 足す ときは、その ステージの after と、その 次の ステージの after を 表の とおりに 直す。
  */
 export const STAGE_ORDER: readonly StageNode[] = [
@@ -258,6 +259,19 @@ export const STAGE_ORDER: readonly StageNode[] = [
     icon: "🌙",
     roof: "#3a4d82",
     wall: "#e8eefc",
+    kind: "flat",
+  },
+  // 有給休暇（2日目以降。1週目の 終わり近くに 置いた。週ごとの 並びが 決まったら、取りこむ 人が 動かす。
+  // 次の エリア4 は 今までどおり 日報の あとに 開く（有給は 寄り道で、ほかの ステージを 止めない）
+  {
+    tab: "yukyu",
+    save: "yukyu",
+    area: "week1",
+    after: ["kaerimichi"],
+    labelKey: "select.tabYukyu",
+    icon: "🌴",
+    roof: "#2f6f5e",
+    wall: "#eef8f2",
     kind: "flat",
   },
   // エリア4 Aoba の 仕事
@@ -402,7 +416,7 @@ export const STAGE_ORDER: readonly StageNode[] = [
     kind: "tall",
     words: true,
   },
-  // エリア6 暮らしと そなえ（yukyu が 入ったら 給料明細の あとに 足す）
+  // エリア6 暮らしと そなえ
   {
     tab: "gomi",
     save: "gomi",

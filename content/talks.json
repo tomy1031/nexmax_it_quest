@@ -1688,6 +1688,82 @@
         "retry": "先に 帰る ときの あいさつです。「お先に …」"
       },
       "closing": "お疲れさまでした。また 明日。"
+    },
+    {
+      "id": "yukyu-sodan",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is a morning in October. The new employee %nickname% (who joined in April) comes to your desk to consult you before applying for paid leave next month, because their family is visiting Japan. The team's release is on Wednesday of that week and you yourself are on leave that Monday, so Thursday and Friday are good days. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the new employee answers, react in one very short kind sentence (for example 「いいですね。」 or 「なるほど。」). When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい、どう しましたか。",
+          "hint": "「来月、有給休暇を 取りたいです。」",
+          "check": [
+            ["有給", "ゆうきゅう", "休暇", "きゅうか", "休み", "やすみ"],
+            ["来月", "らいげつ", "11月", "じゅういちがつ"]
+          ],
+          "need": 2,
+          "retry": "「いつ」と「休み」を 言います。「来月、有給休暇を …」"
+        },
+        {
+          "kind": "answer",
+          "ask": "何曜日に、何日 休みますか。",
+          "hint": "「木曜日と 金曜日の、2日です。」",
+          "check": [
+            ["木曜", "もく"],
+            ["金曜", "きん"]
+          ],
+          "need": 2,
+          "retry": "かべの 画面で 選んだ 曜日です。「木曜日と …」"
+        },
+        {
+          "kind": "answer",
+          "ask": "その 日の 仕事は、どう しますか。",
+          "hint": "「前の 日に、引きつぎを します。」",
+          "check": [
+            [
+              "引きつぎ",
+              "引き継ぎ",
+              "引継ぎ",
+              "ひきつぎ",
+              "引きつぐ",
+              "引き継ぐ",
+              "ひきつぐ",
+              "お願い",
+              "おねがい",
+              "メモ"
+            ]
+          ],
+          "need": 1,
+          "retry": "仕事を わたす ことを 言います。「前の 日に、引きつぎを …」"
+        }
+      ],
+      "write": {
+        "ask": "はい、どう しましたか。",
+        "hint": "「来月の 木曜日と 金曜日、有給休暇を 取りたいです。前の 日に 引きつぎを します。」",
+        "check": [
+          ["有給", "ゆうきゅう", "休暇", "きゅうか", "休み", "やすみ"],
+          ["木曜", "もく"],
+          ["金曜", "きん"],
+          [
+            "引きつぎ",
+            "引き継ぎ",
+            "引継ぎ",
+            "ひきつぎ",
+            "引きつぐ",
+            "引き継ぐ",
+            "ひきつぐ",
+            "お願い",
+            "おねがい",
+            "メモ"
+          ]
+        ],
+        "need": 4,
+        "retry": "「休み」「曜日」「引きつぎ」を 入れて、相談しましょう。"
+      },
+      "closing": "分かりました。申請して ください。"
     }
   ]
 }

@@ -63,6 +63,7 @@ test("管理者は 全部の ステージを はじめから 開ける", async (
   expect((await spots(page)).length).toBeGreaterThan(10);
   expect((await spots(page)).find((s) => s.id === "mail")?.locked).toBe(false);
   expect((await spots(page)).find((s) => s.id === "security")?.locked).toBe(false);
+  expect((await spots(page)).find((s) => s.id === "yukyu")?.locked).toBe(false);
 });
 
 test("管理者で ない 人は、ステージ1 だけ 開いて いる", async ({ page }) => {
@@ -85,4 +86,6 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   // 先輩の 依頼も まだ 開かない（セキュリティの あと）
   expect(all.find((s) => s.id === "irai")?.locked).toBe(true);
   expect(all.find((s) => s.id === "kintai")?.locked).toBe(true);
+  // 有給休暇も まだ 開かない（帰りの 電車の あと）
+  expect(all.find((s) => s.id === "yukyu")?.locked).toBe(true);
 });

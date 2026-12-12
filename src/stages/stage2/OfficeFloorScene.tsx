@@ -31,6 +31,8 @@ import { KYURYO_ANCHORS, KYURYO_SHOTS } from "@/stages/stage2/kyuryo-shots";
 import { KintaiParts } from "@/stages/stage2/kintai-parts";
 import { KINTAI_ANCHORS, KINTAI_SHOTS } from "@/stages/stage2/kintai-shots";
 import { useKintaiScene } from "@/stages/stage2/kintai-state";
+import { YukyuParts } from "@/stages/stage2/yukyu-parts";
+import { YUKYU_SHOTS } from "@/stages/stage2/yukyu-shots";
 import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
 import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
 import { MailParts } from "@/stages/stage2/mail-parts";
@@ -240,6 +242,8 @@ export function OfficeFloorScene() {
       ...KYURYO_SHOTS,
       // 勤怠と 退勤（退勤の 機械・机の 上）
       ...KINTAI_SHOTS,
+      // 有給休暇（かべの 画面の 11月の 予定）
+      ...YUKYU_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -256,6 +260,8 @@ export function OfficeFloorScene() {
   // 夕方の 日報: 17時30分の 夕やけ（窓の 外が オレンジ色）
   // 勤怠と 退勤（1日目の 17時30分）: 時計・かばん・戸は 日報と 同じ。窓は 退勤を 押すと 夕方に なる
   const kintai = stageId === "kintai";
+  // 有給休暇: パソコンの 画面と かべの 画面は yukyu-parts.tsx が 出す
+  const yukyu = stageId === "yukyu";
   const kintaiOut = useKintaiScene((s) => s.out);
   const evening = stageId === "nippo" || (kintai && kintaiOut);
   const closing = stageId === "nippo" || kintai;
@@ -461,7 +467,7 @@ export function OfficeFloorScene() {
       <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
       <KanbanBoard position={[-2.3, 0, -4.84]} />
       {/* 日程の メールでは、同じ 画面に 来週の 予定の 表を 出す（mail-parts.tsx） */}
-      {stageId !== "mail" && <CiBoard position={[-0.3, 0, -4.82]} />}
+      {stageId !== "mail" && !yukyu && <CiBoard position={[-0.3, 0, -4.82]} />}
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.18, 0.9, -4.6]} />
       <Prop url="home/mug" position={[1.38, 0.9, -4.56]} rotationY={1.8} />
@@ -600,7 +606,7 @@ export function OfficeFloorScene() {
       >
         <Prop url="home/laptop" position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]} />
         {/* 勤怠と 退勤では、勤怠の 画面と ロックの 画面を kintai-parts.tsx が 出す */}
-        {!kintai && (
+        {!kintai && !yukyu && (
           <LaptopScreen
             key={security ? `${stageId}-${String(secLocked)}-${sectionId}` : stageId}
             position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
@@ -754,6 +760,7 @@ export function OfficeFloorScene() {
       {stageId === "kyuryo" && <KyuryoParts />}
       {stageId === "irai" && <IraiParts />}
       {kintai && <KintaiParts />}
+      {yukyu && <YukyuParts />}
       <Ready />
     </>
   );

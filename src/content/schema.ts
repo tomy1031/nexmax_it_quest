@@ -170,7 +170,7 @@ export const panelId = z.enum([
   "security",
   /** 先輩の 依頼を 聞き取る（mode: kiku = 声で 聞く・hatena = 足りない 所に「？」・memo = 依頼メモを うめる・tanaka = 田中さんの 話・ai = AI に たのむ。content/irai.json。docs/design/12_1日目の流れ.md §5-3）。 */
   "irai",
-  /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4）。 */
+  /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4。有給 yukyu では morau = もらえる 月・yotei = 休む 日・shimekiri = 申請の 締め切り・shonin = 承認の 知らせ。content/yukyu.json）。 */
   "kintai",
 ]);
 export type PanelId = z.infer<typeof panelId>;
@@ -1200,6 +1200,55 @@ export const kintaiFile = z.object({
   nyuryoku: z.object({ ladder: hintLadder }),
 });
 export type KintaiData = z.infer<typeof kintaiFile>;
+
+// ── 有給休暇（content/yukyu.json。2日目以降。docs/design/12_1日目の流れ.md §6 の 11・12_付録_yukyuの材料.md） ──
+
+export const yukyuFile = z.object({
+  $comment: z.string().optional(),
+  /** 有給が もらえる 決まり（入社から months か月で days 日。労働基準法 39条。docs/research/有給休暇.md）。 */
+  grant: z.object({ months: z.number().int().min(1).max(12), days: z.number().int().min(1) }),
+  /** 申請の 締め切り（休む 日の 何日 前まで。会社の 決まり。作り物）。 */
+  noticeDays: z.number().int().min(1).max(60),
+  /** 有給が もらえる 月を 選ぶ（読む・考える 確認。選ぶ 形で よい）。 */
+  morau: z.object({
+    ask: learnerText,
+    rule: learnerText,
+    ok: learnerText,
+    early: learnerText,
+    late: learnerText,
+    ladder: hintLadder,
+  }),
+  /** 休む 日を 選ぶ（11月の 第2週の 月〜金。day は 月曜日=1）。why が ある 予定の 日は 休めない。 */
+  yotei: z.object({
+    ask: learnerText,
+    need: z.number().int().min(1).max(5),
+    rows: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          icon: z.string().min(1),
+          name: learnerText,
+          color: z.string().regex(/^#[0-9a-f]{6}$/),
+          busy: z.array(
+            z.object({
+              day: z.number().int().min(1).max(5),
+              what: learnerText,
+              why: learnerText.optional(),
+            }),
+          ),
+        }),
+      )
+      .min(2),
+    ok: learnerText,
+    done: learnerText,
+    ladder: hintLadder,
+  }),
+  /** 申請の 締め切りの 日を 自分で 書く（選択式に しない）。 */
+  shimekiri: z.object({ ask: learnerText, rule: learnerText, ok: learnerText, ladder: hintLadder }),
+  /** 承認の 知らせ。 */
+  shonin: z.object({ title: learnerText, body: learnerText, by: learnerText }),
+});
+export type YukyuData = z.infer<typeof yukyuFile>;
 
 // ── チャットで 先輩に 質問する（content/shitsumon.json。docs/design/09_チケットと朝礼.md §12） ──
 

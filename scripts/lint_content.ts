@@ -55,6 +55,7 @@ import {
   kyuryoFile,
   iraiFile,
   kintaiFile,
+  yukyuFile,
   dressCodeFile,
   SLIP_TOTALS,
   securityFile,
@@ -584,6 +585,29 @@ const IRAI_SKIP = new Set([
       "id",
       "correct",
     ]),
+  );
+}
+// ── 有給休暇（content/yukyu.json。docs/design/12_1日目の流れ.md §6 の 11） ──
+// 色・id・絵文字・数は 学生が 読む 日本語では ない。
+{
+  const path = "content/yukyu.json";
+  const data = check(path, yukyuFile);
+  if (data) {
+    parsed.set(path, data);
+    // 休める 日が need と 同じ 数 ない と、申請の 日が 決まらない
+    const free = [1, 2, 3, 4, 5].filter(
+      (d) => !data.yotei.rows.some((r) => r.busy.some((b) => b.day === d && b.why)),
+    );
+    if (free.length !== data.yotei.need)
+      errors.push(`${path}: 休める 日が ${free.length}日（${data.yotei.need}日 要る）`);
+    if (4 + data.grant.months > 12)
+      errors.push(`${path}: 有給が もらえる 月が 年を こえる（入社 4月 + ${data.grant.months}か月）`);
+  }
+  collect(
+    readJson(path),
+    path,
+    undefined,
+    new Set(["$comment", "grant", "noticeDays", "id", "icon", "color", "day", "need"]),
   );
 }
 // メールの 予定の 表（calendar）が ある こと

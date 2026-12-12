@@ -6226,6 +6226,78 @@
         "where": "入社式"
       },
       "example": "会議の 日は ジャケットを 着ます。"
+    },
+    {
+      "id": "yukyu",
+      "word": "有給休暇",
+      "forms": ["有給"],
+      "icon": "🌴",
+      "easy": "休んでも 給料が 出る 休みです。",
+      "en": "paid leave / paid holiday",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "有給休暇を 使って、休みましょう。",
+        "where": "有給休暇"
+      },
+      "example": "夏に 有給休暇を 取って、国に 帰ります。"
+    },
+    {
+      "id": "shinsei",
+      "word": "申請",
+      "icon": "📨",
+      "easy": "「〜したいです」と 書いて 出す ことです。",
+      "en": "application / request (formal)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "申請は、休む 日の 2週間 前までです。",
+        "where": "有給休暇"
+      },
+      "example": "休みの 申請を 出しました。"
+    },
+    {
+      "id": "shonin",
+      "word": "承認",
+      "icon": "✅",
+      "easy": "上の 人が「いいです」と 決める ことです。",
+      "en": "approval",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "有給休暇の 申請が 承認されました。",
+        "where": "有給休暇"
+      },
+      "example": "部長が 申請を 承認しました。"
+    },
+    {
+      "id": "hikitsugi",
+      "word": "引きつぎ",
+      "forms": ["引きつぐ", "引きつぎます"],
+      "icon": "🤝",
+      "easy": "自分の 仕事を、ほかの 人に わたす ことです。",
+      "en": "handover (passing your work to a coworker)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "休む 前の 日に、引きつぎを します。",
+        "where": "有給休暇"
+      },
+      "example": "テストの 仕事を 田中さんに 引きつぎます。"
+    },
+    {
+      "id": "shiyo",
+      "word": "私用",
+      "icon": "👜",
+      "easy": "自分の 用事です。会社の 仕事では ありません。",
+      "en": "personal business / private matter",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "理由は「私用のため」で いいです。",
+        "where": "有給休暇"
+      },
+      "example": "私用で、午後から 休みます。"
     }
   ]
 }

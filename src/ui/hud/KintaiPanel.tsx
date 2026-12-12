@@ -14,25 +14,32 @@ import { allPassed, checkFields, type FieldResult } from "@/lib/paper-form";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
-
-/** 見出しの 帯（紺。字は 白）。 */
-const NAVY = "#1d3557";
-const RED = "#b03a2e";
-const GREEN = "#1f7a4d";
-/** 出勤の ボタン（緑）と 退勤の ボタン（オレンジ）。3D の 機械と 同じ 色。 */
-const IN_COLOR = "#2f9e6e";
-const OUT_COLOR = "#d9772b";
+import {
+  DoneButton,
+  Feedback,
+  GREEN,
+  IN_COLOR,
+  NAVY,
+  OUT_COLOR,
+  RED,
+  Stamp,
+} from "@/ui/hud/kintai-ui";
+import { isYukyuMode, yukyuHelp } from "@/lib/yukyu";
+import { YukyuBody } from "@/ui/hud/YukyuPanel";
 
 /**
  * 勤怠の 画面（台本の panel "kintai"。docs/design/12_1日目の流れ.md §5-4）。作り物の 勤怠の システム（content/kintai.json）。
  * - yomu: 見本の 表（山田さん。架空の 人）を 読む 確認（選択式で よい）。赤い「打刻もれ」の 意味を 考える。3段の ヒント。
  * - nyuryoku: 1日の 線の 図を 見て、今日の 出勤と 休けいを 自分で 入れる（選択式に しない）。✕の 欄には 直す こと 1つ。3段の ヒント。
  * - dakoku: 退勤の 機械。出勤と 退勤の ボタンから 選んで 押し、社員証を かざす → 退勤の 時刻と 今日 働いた 時間。
+ * - 有給（2日目以降の yukyu）の morau・yotei・shimekiri・shonin は YukyuPanel.tsx（同じ 勤怠の 画面の 中に 出す）。
  * 字は 少なく、図と 色で 見せる（§7: 緑＝出勤・オレンジ＝退勤・赤＝打刻もれ）。
  */
 export function KintaiPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
-  const help: UiKey =
-    mode === "dakoku"
+  const yukyu = isYukyuMode(mode);
+  const help: UiKey = yukyu
+    ? yukyuHelp(mode)
+    : mode === "dakoku"
       ? "kintai.dakoku.help"
       : mode === "nyuryoku"
         ? "kintai.nyuryoku.help"
@@ -45,17 +52,23 @@ export function KintaiPanel({ mode, onDone }: { mode: string; onDone: () => void
     >
       <header className="flex items-center gap-3 px-4 py-2 text-white" style={{ background: NAVY }}>
         <span aria-hidden className="text-2xl">
-          {mode === "dakoku" ? "🪪" : "🕐"}
+          {yukyu ? "🌴" : mode === "dakoku" ? "🪪" : "🕐"}
         </span>
         <span className="text-xl font-extrabold">
-          <RubyText text={t(mode === "dakoku" ? "kintai.dakoku.title" : "kintai.title")} />
+          <RubyText
+            text={t(
+              yukyu ? "yukyu.title" : mode === "dakoku" ? "kintai.dakoku.title" : "kintai.title",
+            )}
+          />
         </span>
         <span className="ml-auto text-sm font-bold sm:mr-32">{KINTAI.system}</span>
       </header>
       <p className="border-b border-[#d6deea] bg-[#eef3fa] px-4 py-1 text-lg font-extrabold">
         <RubyText text={t(help)} />
       </p>
-      {mode === "dakoku" ? (
+      {yukyu ? (
+        <YukyuBody mode={mode} onDone={onDone} />
+      ) : mode === "dakoku" ? (
         <Dakoku onDone={onDone} />
       ) : mode === "nyuryoku" ? (
         <Nyuryoku onDone={onDone} />
@@ -63,46 +76,6 @@ export function KintaiPanel({ mode, onDone }: { mode: string; onDone: () => void
         <Yomu onDone={onDone} />
       )}
     </div>
-  );
-}
-
-function Feedback({ ok, text }: { ok: boolean; text: string }) {
-  return (
-    <p
-      className="rounded-xl bg-white px-3 py-2 text-lg font-extrabold"
-      style={{ color: ok ? GREEN : RED }}
-      data-testid="kintai-fb"
-      data-ok={ok ? "1" : "0"}
-    >
-      <RubyText text={`${ok ? "✓" : "✕"} ${text}`} />
-    </p>
-  );
-}
-
-function DoneButton({ onDone }: { onDone: () => void }) {
-  return (
-    <button
-      type="button"
-      className="btn btn-primary min-h-12 self-end px-6 text-lg"
-      onClick={onDone}
-      data-testid="kintai-done"
-    >
-      <RubyText text={t("kintai.next")} />
-    </button>
-  );
-}
-
-/** 判子（正解・できた ときに ぽんと 押す）。 */
-function Stamp({ text }: { text: string }) {
-  return (
-    <span
-      className="pop inline-grid h-20 w-20 -rotate-12 place-items-center rounded-full border-4 text-center text-lg leading-tight font-black"
-      style={{ borderColor: RED, color: RED }}
-      data-testid="kintai-stamp"
-      aria-hidden
-    >
-      <RubyText text={text} />
-    </span>
   );
 }
 

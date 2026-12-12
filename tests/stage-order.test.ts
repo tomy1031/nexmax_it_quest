@@ -41,6 +41,16 @@ describe("ステージの 並び（docs/design/12_1日目の流れ.md §2）", (
     expect(STAGE_ORDER.find((s) => s.area === "town")?.tab).toBe("supermarket");
   });
 
+  it("有給休暇は 1週目（エリア3）の 終わり。帰りの 電車の あとに 開く", () => {
+    const week1 = STAGE_ORDER.filter((s) => s.area === "week1").map((s) => s.tab);
+    expect(week1.at(-1)).toBe("yukyu");
+    expect(STAGE_ORDER.find((s) => s.tab === "yukyu")?.after).toEqual(["kaerimichi"]);
+    expect(openOf({ nomikai: done }).get("yukyu")).toBe(false);
+    expect(openOf({ nomikai: done, kaerimichi: done }).get("yukyu")).toBe(true);
+    // 有給は 寄り道。Aoba の 仕事は 今までどおり 日報の あとに 開く
+    expect(openOf({ nippo: done }).get("review")).toBe(true);
+  });
+
   it("保存の id は 今までと 同じで、重ならない", () => {
     const saves = STAGE_ORDER.map((s) => s.save);
     expect(new Set(saves).size).toBe(saves.length);

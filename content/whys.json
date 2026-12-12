@@ -540,6 +540,24 @@
       "en": "The entrance ceremony is a formal company event, so most new staff wear a dark suit (black, navy or gray). From the next day, people follow the company's own dress code.",
       "image": "/img/tips/suit.webp",
       "pose": "guide"
+    },
+    {
+      "id": "yukyu-riyu",
+      "title": "なぜ 理由は「私用のため」で いいですか？",
+      "text": "有給休暇を どう 使うかは、自分で 決めて いいからです。",
+      "more": "くわしく 言いたい ときは、言っても いいです。",
+      "en": "Japan's Supreme Court has said that how a worker uses paid annual leave is the worker's own free choice, and the employer may not interfere (Shiraishi Eirinsho case, 1973). So many people simply write 「私用のため」 (for personal reasons) on the form. You may tell your team more if you want to, but you do not have to.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yukyu-hikitsugi",
+      "title": "なぜ 休む 前に 引きつぎを しますか？",
+      "text": "休んで いる 間も、チームの 仕事が 止まらない ためです。",
+      "more": "だれが 何を するか、メモに 書いて わたします。",
+      "en": "Before a day off, Japanese teams expect a short handover (hikitsugi): what you are working on, what is not finished yet, and who will take care of it while you are away. A good handover lets you rest without being called, and lets the team keep working.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

@@ -10,10 +10,12 @@ import denwaJson from "@content/stages/denwa.json";
 import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
+import yukyuStageJson from "@content/stages/yukyu.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby, roundRect } from "@/factory/text-canvas";
 import { gameDate } from "@/lib/season";
+import { dayKey, octToday, useYukyuScene } from "@/lib/yukyu";
 import { useGame } from "@/lib/store";
 import { usePlay } from "@/stages/play-store";
 import { COLUMNS, useKanban, type KanbanCard, type KanbanView } from "@/stages/stage2/kanban";
@@ -428,8 +430,15 @@ const MONTHS = [
 /** かべかけの カレンダー（今日＝台本の day に 赤い 丸）。年は ゲームの 中の 年（src/lib/season.ts）。 */
 export function WallCalendar({ position, rotationY = 0 }: { position: V3; rotationY?: number }) {
   const stageId = usePlay((s) => s.stageId);
-  const day = STAGE_DAY[stageId] ?? "04-01";
   const year = useMemo(() => gameDate().getFullYear(), []);
+  // 有給休暇は とちゅうで 半年 進む（10月の 相談と 申請の 日）
+  const october = useYukyuScene((s) => s.october);
+  const day =
+    stageId === "yukyu"
+      ? october
+        ? dayKey(octToday(year))
+        : yukyuStageJson.day
+      : (STAGE_DAY[stageId] ?? "04-01");
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 0.27, -0.004]}>

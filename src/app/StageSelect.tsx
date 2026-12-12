@@ -32,6 +32,7 @@ import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
+import yukyu from "@content/stages/yukyu.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -104,6 +105,7 @@ export function StageSelect() {
   const securityOpen = isOpen("security");
   const iraiOpen = isOpen("irai");
   const kintaiOpen = isOpen("kintai");
+  const yukyuOpen = isOpen("yukyu");
   const stage3Open = isOpen(3);
   const shogaiOpen = isOpen("shogai");
   const nippoOpen = isOpen("nippo");
@@ -859,6 +861,25 @@ export function StageSelect() {
                 />
               )}
 
+              {/* 有給休暇（2日目以降。docs/design/12_1日目の流れ.md §6 の 11） */}
+              {tab === "yukyu" && (
+                <StageTicketCard
+                  stageNo="yukyu"
+                  badgeKey="select.yukyu"
+                  stageId="yukyu"
+                  stage={yukyu}
+                  stops={YUKYU_STOPS}
+                  mascot="guide.webp"
+                  headerBg="bg-[linear-gradient(135deg,#dff3ea_0%,#f4fbf6_55%,#fff1e2_100%)]"
+                  badgeBg="bg-[#2f6f5e]"
+                  unlocked={yukyuOpen}
+                  onHover={setHoverStart}
+                  go={(section) =>
+                    navigate(section ? `/stage/yukyu?from=${section}` : "/stage/yukyu")
+                  }
+                />
+              )}
+
               {/* 夕方の 日報（お先に 失礼します。docs/design/09_チケットと朝礼.md §9） */}
               {tab === "nippo" && (
                 <StageTicketCard
@@ -1364,6 +1385,12 @@ const KINTAI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "laptop", key: "kintai.stop1" },
   { img: "chair", key: "kintai.stop2" },
   { img: "idcard", key: "kintai.stop3" },
+];
+
+const YUKYU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "hourglass", key: "yukyu.stop1" },
+  { img: "pin", key: "yukyu.stop2" },
+  { img: "handshake", key: "yukyu.stop3" },
 ];
 
 const NIPPO_STOPS: readonly { img: string; key: UiKey }[] = [

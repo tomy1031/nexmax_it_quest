@@ -981,6 +981,24 @@
       "en": "In a 2025 survey, tuna-mayo was the No.1 onigiri at all four big convenience store chains. Egg sandwiches and pudding are popular too. For fried chicken, the famous real products are 'Famichiki' (FamilyMart) and 'Karaage-kun' (Lawson). (The store in this app, Nekumart, is fictional.)",
       "image": "/img/nexmax/cheer.webp",
       "pose": "cheer"
+    },
+    {
+      "id": "yukyu-kenri",
+      "title": "有給休暇は 働く 人の 権利",
+      "text": "6か月 働くと、10日の 有給休暇が もらえます。",
+      "more": "いつ 休むかは、自分で 決めて 会社に 言います。",
+      "en": "Under Japan's Labor Standards Act (Article 39), a worker who has worked continuously for 6 months and came to work on at least 80% of the working days gets at least 10 days of paid annual leave (full-time workers; the days increase with years of service, up to 20). It is a legal right, not a favor: you choose the days. The company can ask you to move them only when your absence would seriously disrupt the business. Unused days expire after 2 years.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yukyu-sodan",
+      "title": "休みは 早く 相談",
+      "text": "早く 言うと、チームが 準備できます。",
+      "more": "締め切りは 会社の 決まりです。会社で ちがいます。",
+      "en": "The law does not require you to consult anyone before taking paid leave, but in Japanese teams it is good manners to tell your senior early and to arrange a handover (hikitsugi). Each company sets its own rule for how early to apply (the '2 weeks before' rule in this app is a fictional company rule; some companies say 'the day before'). Courts have said such reasonable company rules are valid.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }
