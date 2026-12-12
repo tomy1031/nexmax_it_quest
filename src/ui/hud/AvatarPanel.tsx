@@ -33,6 +33,7 @@ import {
   HAIR_GROUPS,
   SUIT_PRESETS,
   buildRandomAvatar,
+  pickCoord,
   type AvatarPreset,
   type HairGroup,
 } from "@/three/avatar-presets";
@@ -60,6 +61,8 @@ import { IconCheck } from "@/ui/icons";
  *
  * mode="today": 入社式の 日の 朝の 着がえ。服は どれでも 選べる（tomy さん 2026-12-11「どんな服でも選べるようにする。
  * みんなが何を選ぶか（変な服も）を見るのも楽しい」）。案内の「スーツで 来て ください。」を 上に 出すだけで、止めない。
+ * スーツ以外は 決めた あとの 台本で「不正解」と はっきり 言う（tomy さん 2026-12-12「スーツ以外を選ぶのはあくまで間違い。
+ * でも間違えるのも面白い」。docs/design/12_1日目の流れ.md §1-1-1）。おまかせは 服だけを 変える（男女で コーデが ちがう）。
  */
 
 type Category = "presets" | "face" | "hair" | "outfit" | "items";
@@ -410,6 +413,20 @@ const PANTS = [
   "#8a3a3a",
   "#f2efe8",
 ];
+/** アロハシャツの 地の 色（花の 模様が のる）。 */
+const ALOHAS = ["#2f6fb5", "#d9483b", "#2c8a7a", "#f28aa6", "#f6c445", "#5fc3c9", "#24201f"];
+/** 服を 選んだ ときの 変え方。アロハは 明るい 地の 色と サンダル、サンタは 黒い ブーツに そろえる。 */
+function outfitPatch(o: AvatarConfig["outfit"], cur: AvatarConfig): Partial<AvatarConfig> {
+  if (o === "aloha")
+    return {
+      outfit: o,
+      coat: ALOHAS.includes(cur.coat) ? cur.coat : ALOHAS[0]!,
+      shoeType: "sandal",
+      shoes: "#5b4a3f",
+    };
+  if (o === "santa") return { outfit: o, shoeType: "leather", shoes: "#24201f" };
+  return { outfit: o };
+}
 const PAJAMAS = ["#a9cdeb", "#f4c7c3", "#cfe3c4", "#e6d8f2", "#f6e3a8", "#f2f2f2", "#9fb8d8"];
 const SHOES_SUIT = ["#24201f", "#4a2e20", "#2a2f3a", "#6b4430", "#8a5a3b"];
 const SHOES_CASUAL = [
@@ -447,6 +464,8 @@ const OUTFIT_LABEL: Record<AvatarConfig["outfit"], UiKey> = {
   casual: "avatar.casual",
   kigurumi: "avatar.kigurumi",
   pajama: "avatar.pajama",
+  aloha: "avatar.aloha",
+  santa: "avatar.santa",
 };
 
 const FIGURES = [
@@ -622,11 +641,14 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
     playSfx("ok");
     setWarn(null);
     setHistory((h) => [...h.slice(-19), avatar]);
+    // 朝の 着がえは 服だけ（体の 形と 髪に 合う コーデ）。アバターづくりは 全部
     setAvatar(
-      buildRandomAvatar(
-        "free",
-        HAIR_STYLES.map(([hs]) => hs),
-      ),
+      mode === "today"
+        ? pickCoord(avatar.figure, avatar.hairStyle).patch
+        : buildRandomAvatar(
+            "free",
+            HAIR_STYLES.map(([hs]) => hs),
+          ),
     );
     triggerJoy();
   };
@@ -1186,12 +1208,12 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {sub === "outfit" && (
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap gap-2.5">
-                {(["suit", "casual", "kigurumi", "pajama"] as const).map((o) => (
+                {(["suit", "casual", "kigurumi", "pajama", "aloha", "santa"] as const).map((o) => (
                   <button
                     key={o}
                     type="button"
                     className={`btn ${avatar.outfit === o ? "btn-primary" : "btn-ghost"} text-base`}
-                    onClick={() => set({ outfit: o })}
+                    onClick={() => set(outfitPatch(o, avatar))}
                     data-testid={`avatar-outfit-${o}`}
                   >
                     {avatar.outfit === o && <IconCheck className="h-5 w-5" />}
@@ -1244,6 +1266,9 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
 
               {avatar.outfit === "pajama" &&
                 swatches(PAJAMAS, "pajama", { label: "avatar.pajamaColor", fallback: "#a9cdeb" })}
+
+              {avatar.outfit === "aloha" &&
+                swatches(ALOHAS, "coat", { label: "avatar.alohaColor" })}
             </div>
           )}
 
@@ -1338,6 +1363,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
               )}
               {avatar.outfit === "pajama" &&
                 swatches(PAJAMAS, "pajama", { label: "avatar.pajamaColor", fallback: "#a9cdeb" })}
+              {avatar.outfit === "aloha" && (
+                <>
+                  {swatches(ALOHAS, "coat", { label: "avatar.alohaColor" })}
+                  {swatches(PANTS, "pants", { label: "avatar.shorts" })}
+                </>
+              )}
+              {avatar.outfit === "santa" && (
+                <p className="text-ink text-sm font-extrabold">
+                  <RubyText text={t("avatar.santaNote")} />
+                </p>
+              )}
               {avatar.outfit === "kigurumi" && (
                 <div className="flex flex-wrap gap-2">
                   {KIGURUMI.map(([k, key]) => (
@@ -1499,7 +1535,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           )}
         </div>
 
-        {/* 朝の 着がえ: NMChat の 案内（スーツで 来て ください）。選ぶのは 自由 */}
+        {/* 朝の 着がえ: NMChat の 案内（スーツで 来て ください）。選ぶのは 自由（スーツ以外は あとで 不正解） */}
         {mode === "today" && (
           <p
             className="flex items-center gap-2 rounded-2xl border-2 border-[#9cc7e8] bg-[#eef7ff] px-4 py-2 text-base font-extrabold text-[#2c4a66]"

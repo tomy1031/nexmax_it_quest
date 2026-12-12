@@ -16,6 +16,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
+import { OUTFIT_BRANCH_KEYS } from "../src/lib/outfit";
 import type { z } from "zod";
 import {
   bugTasksFile,
@@ -962,8 +963,10 @@ for (const [path, data] of parsed) {
       if (b.t === "wait" && b.else)
         for (const [k, v] of Object.entries(b.else)) walk(v, `${w}.else.${k}`);
       if (b.t === "by-outfit") {
-        walk(b.suit, `${w}.suit`);
-        walk(b.other, `${w}.other`);
+        for (const k of OUTFIT_BRANCH_KEYS) {
+          const arr = b[k];
+          if (arr) walk(arr, `${w}.${k}`);
+        }
       }
     });
   };
@@ -994,8 +997,10 @@ for (const [path, data] of parsed) {
       if (b.t === "wait" && b.else)
         for (const [k, v] of Object.entries(b.else)) sayLength(v, `${w}.else.${k}`);
       if (b.t === "by-outfit") {
-        sayLength(b.suit, `${w}.suit`);
-        sayLength(b.other, `${w}.other`);
+        for (const k of OUTFIT_BRANCH_KEYS) {
+          const arr = b[k];
+          if (arr) sayLength(arr, `${w}.${k}`);
+        }
       }
     });
   };

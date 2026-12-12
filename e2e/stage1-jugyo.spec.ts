@@ -3,7 +3,8 @@ import { mkdirSync } from "node:fs";
 
 /**
  * ステージ1の 入社式の あと（docs/design/12_1日目の流れ.md §1-2・§1-3）と、朝の 着がえ（服は どれでも 選べる）。
- * - s03-dress: 着ぐるみを 選んでも 止まらない（叱らない）。ネクマックスの 言い方が 変わる
+ * - s03-dress: 服は 自由。アロハ・着ぐるみ・ふだんの 服・スーツの どれでも 止まらない。服ごとに 一言が 変わる（§1-1-1）
+ * - s15-hall: 変な服（サンタ）だと ヘンディさんが 明るく ツッコミ
  * - s16-jugyo: 授業の 受け方を 1つずつ やって みる（水色の 丸・オレンジの 印・💡・止まる・むらさきの 印）
  * - s17-fukuso: カレンダーに 服を 置く 謎解き → 理由を 1文で 書く → 修了証
  * 台本の 待ち（3D の クリック）は window.__quest.emit で 合図を 送る（stage1.spec.ts と 同じ）。
@@ -54,56 +55,162 @@ async function open(page: Page, from: string) {
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 }
 
-test("朝の 着がえ: 服は どれでも 選べて、止まらない（着ぐるみでも 進む）", async ({ page }) => {
+/** 朝の 着がえで 選ぶ 服と、そのときの ネクマックスの 一言（docs/design/12_1日目の流れ.md §1-1-1）。 */
+const MORNING: { outfit: string; line: string; ok: boolean; omakase?: boolean }[] = [
+  { outfit: "aloha", line: "アロハシャツ！？", ok: false, omakase: true },
+  { outfit: "kigurumi", line: "着ぐるみ！？", ok: false },
+  { outfit: "casual", line: "あれ？ 今日は スーツの 日", ok: false },
+  { outfit: "suit", line: "よく にあって", ok: true },
+];
+
+for (const m of MORNING) {
+  test(`朝の 着がえ: ${m.outfit} でも 止まらず、服ごとの 一言と 判定（スーツだけ 正解）`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await open(page, "s03-dress");
+    const end = Date.now() + 120_000;
+    let chose = false;
+    let saw = false;
+    while (Date.now() < end) {
+      const p = await play(page);
+      if (p.wordPreview || p.wordCheck) {
+        await quest(page, "closeWords");
+        continue;
+      }
+      if (p.panel?.id === "avatar") {
+        // 案内は「スーツで 来て ください。」（選ぶのは 自由）
+        await expect(page.getByTestId("avatar-today-note")).toContainText("スーツ");
+        if (m.omakase) {
+          // おまかせは 服だけ 変える（体の 形は そのまま）。何回か 押して 写真を 撮る
+          const figure = await page.evaluate(
+            () =>
+              JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.avatar.figure,
+          );
+          for (let i = 0; i < 4; i += 1) {
+            await page.getByTestId("avatar-random").click();
+            await page.waitForTimeout(900);
+            await page.screenshot({ path: `${SHOTS}/dress-omakase-${i + 1}.png` });
+            const now = await page.evaluate(
+              () =>
+                JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.avatar
+                  .figure,
+            );
+            expect(now).toBe(figure);
+          }
+        }
+        await page.getByTestId(`avatar-outfit-${m.outfit}`).click();
+        await page.waitForTimeout(1200);
+        await page.screenshot({ path: `${SHOTS}/dress-avatar-${m.outfit}.png` });
+        await page.getByTestId("avatar-done").click();
+        await expect(page.getByTestId("avatar-warn")).toHaveCount(0);
+        await expect(page.getByTestId("avatar-editor")).toHaveCount(0);
+        chose = true;
+        continue;
+      }
+      if (chose && p.line && !saw) {
+        // 服ごとの 一言（ツッコミ・ほめる）
+        expect(p.line.text).toContain(m.line);
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: `${SHOTS}/dress-line-${m.outfit}.png` });
+        saw = true;
+        await quest(page, "advance");
+        continue;
+      }
+      if (chose && p.verdict) {
+        // 判定は はっきり（スーツだけ 正解。ほかは 不正解。止めずに 先へ 進む）
+        expect((p.verdict as { ok: boolean }).ok).toBe(m.ok);
+        await expect(page.getByText(m.ok ? "正解" : "不正解").first()).toBeVisible();
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${SHOTS}/dress-verdict-${m.outfit}.png` });
+        expect(saw).toBe(true);
+        const outfit = await page.evaluate(
+          () =>
+            JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.avatar.outfit,
+        );
+        expect(outfit).toBe(m.outfit);
+        expect(errors).toEqual([]);
+        return;
+      }
+      if (p.line || p.tip) {
+        if (p.tip) await page.getByTestId("tip-close").click();
+        else await quest(page, "advance");
+        await page.waitForTimeout(80);
+        continue;
+      }
+      if (p.waitingFor) {
+        await quest(page, "emit", p.waitingFor);
+        await page.waitForTimeout(200);
+        continue;
+      }
+      await page.waitForTimeout(150);
+    }
+    throw new Error("時間切れ");
+  });
+}
+
+test("入社式の 会場: サンタの 服だと ヘンディさんが ツッコミ、服の 話に つなぐ", async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await open(page, "s03-dress");
-  const end = Date.now() + 120_000;
-  let chose = false;
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "normal" }, version: 1 }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    g.state.avatar = { ...(g.state.avatar ?? {}), outfit: "santa", figure: "f", bottom: "skirt" };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+  await page.goto("/stages");
+  await page.goto(`/stage/stage1?fast=1&from=s15-hall`);
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  const end = Date.now() + 150_000;
+  const said: string[] = [];
   while (Date.now() < end) {
     const p = await play(page);
     if (p.wordPreview || p.wordCheck) {
       await quest(page, "closeWords");
       continue;
     }
-    if (p.panel?.id === "avatar") {
-      await expect(page.getByTestId("avatar-today-note")).toBeVisible();
-      await expect(page.getByTestId("avatar-today-note")).toContainText("スーツ");
-      await page.getByTestId("avatar-outfit-kigurumi").click();
-      await page.waitForTimeout(1200);
-      await page.screenshot({ path: `${SHOTS}/dress-avatar-kigurumi.png` });
-      await page.getByTestId("avatar-done").click();
-      await expect(page.getByTestId("avatar-warn")).toHaveCount(0);
-      await expect(page.getByTestId("avatar-editor")).toHaveCount(0);
-      chose = true;
+    if (p.panel) {
+      await quest(page, "closePanel");
+      await page.waitForTimeout(200);
       continue;
     }
-    if (chose && p.line) {
-      // スーツでは ない ので「その 服で 行くんですね！」（叱らない）
-      expect(p.line.text).toContain("その 服で");
-      await page.waitForTimeout(500);
-      await page.screenshot({ path: `${SHOTS}/dress-other-outfit.png` });
-      const outfit = await page.evaluate(
-        () => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.avatar.outfit,
-      );
-      expect(outfit).toBe("kigurumi");
-      expect(errors).toEqual([]);
-      return;
+    if (p.line) {
+      if (said[said.length - 1] !== p.line.text) said.push(p.line.text);
+      if (p.line.text.includes("4月 なのに")) {
+        expect(p.line.who).toBe("hendy");
+        await page.waitForTimeout(700);
+        await page.screenshot({ path: `${SHOTS}/dress-hall-santa.png` });
+      }
+      if (p.line.text.includes("服の 話は、最後に")) {
+        expect(said.some((t) => t.includes("4月 なのに"))).toBe(true);
+        expect(errors).toEqual([]);
+        return;
+      }
+      await quest(page, "advance");
+      await page.waitForTimeout(60);
+      continue;
     }
-    if (p.line || p.tip) {
-      if (p.tip) await page.getByTestId("tip-close").click();
-      else await quest(page, "advance");
-      await page.waitForTimeout(80);
+    if (p.tip) {
+      await page.getByTestId("tip-close").click();
       continue;
     }
     if (p.waitingFor) {
       await quest(page, "emit", p.waitingFor);
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(250);
       continue;
     }
     await page.waitForTimeout(150);
   }
-  throw new Error("時間切れ");
+  throw new Error(`時間切れ ${said.slice(-3).join(" / ")}`);
 });
 
 test("入社式の あと: 授業の 受け方を やって みて、服の きまりの 謎解きで 修了証まで", async ({

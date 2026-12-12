@@ -41,7 +41,9 @@ export interface AvatarParts {
 
 /** くつの形（tomy さん 2026-11-23「靴もかわぐつ、スニーカー、サンダルを選べるように」）。 */
 export function shoeTypeOf(cfg: AvatarConfig): "leather" | "sneaker" | "sandal" {
-  return cfg.shoeType ?? (cfg.outfit === "suit" ? "leather" : "sneaker");
+  if (cfg.shoeType) return cfg.shoeType;
+  if (cfg.outfit === "suit" || cfg.outfit === "santa") return "leather";
+  return cfg.outfit === "aloha" ? "sandal" : "sneaker";
 }
 
 /** めがねの形（古い保存データの glasses: boolean とも互換）。 */
@@ -73,7 +75,7 @@ const SHOE_DEFAULT = { leather: "#24201f", sneaker: "#f4f4f2", sandal: "#5b4a3f"
 export function bottomOf(cfg: AvatarConfig): "pants" | "skirt" {
   if (cfg.figure !== "f" || cfg.outfit === "kigurumi") return "pants";
   if (cfg.bottom) return cfg.bottom;
-  return cfg.outfit === "suit" ? "skirt" : "pants";
+  return cfg.outfit === "suit" || cfg.outfit === "santa" ? "skirt" : "pants";
 }
 
 /**
@@ -88,7 +90,83 @@ export function socksColorOf(cfg: AvatarConfig): string {
     return k.limb ?? k.main;
   }
   if (cfg.outfit === "suit") return bottomOf(cfg) === "skirt" ? "#3b302c" : "#2b303c";
+  if (cfg.outfit === "santa") return bottomOf(cfg) === "skirt" ? SANTA_TIGHTS : SANTA_RED;
+  if (cfg.outfit === "aloha") return cfg.skin;
   return "#efede6";
+}
+
+/** サンタの 服の 赤と、スカートの ときの 白い タイツ（tomy さん 2026-12-12「変な服」）。 */
+export const SANTA_RED = "#d33b3b";
+export const SANTA_TIGHTS = "#f6f1e8";
+
+const alohaTexCache = new Map<string, THREE.CanvasTexture>();
+
+/**
+ * アロハシャツの 花の 模様（Canvas で 描く。色は 上着の 色）。
+ * ハイビスカスの 花（白・黄・ピンク）と 葉っぱを、くり返す 1まいに ちらす。
+ */
+function alohaTexture(base: string): THREE.CanvasTexture {
+  const hit = alohaTexCache.get(base);
+  if (hit) return hit;
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const g = c.getContext("2d");
+  if (g) {
+    g.fillStyle = base;
+    g.fillRect(0, 0, 128, 128);
+    const leaf = (x: number, y: number, r: number) => {
+      g.fillStyle = "#3f9a5a";
+      g.beginPath();
+      g.ellipse(x, y, r * 1.5, r * 0.55, r, 0, Math.PI * 2);
+      g.fill();
+    };
+    const flower = (x: number, y: number, r: number, petal: string) => {
+      g.fillStyle = petal;
+      for (let i = 0; i < 5; i += 1) {
+        const a = (i / 5) * Math.PI * 2;
+        g.beginPath();
+        g.arc(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.55, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.fillStyle = "#c8323c";
+      g.beginPath();
+      g.arc(x, y, r * 0.28, 0, Math.PI * 2);
+      g.fill();
+    };
+    // 端で 切れても つながるよう、はみ出す 花は 反対がわにも 描く
+    const spots: [number, number, number, string][] = [
+      [22, 24, 13, "#fff6e8"],
+      [86, 18, 10, "#ffd65a"],
+      [60, 66, 14, "#ff9fb5"],
+      [112, 78, 11, "#fff6e8"],
+      [24, 102, 12, "#ffd65a"],
+      [92, 116, 9, "#ff9fb5"],
+    ];
+    for (const [x, y, r] of spots) leaf(x + r * 0.9, y + r * 0.8, r * 0.7);
+    for (const [x, y, r, col] of spots)
+      for (const dx of [-128, 0, 128])
+        for (const dy of [-128, 0, 128]) flower(x + dx, y + dy, r, col);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1.6, 1.6);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  alohaTexCache.set(base, tex);
+  return tex;
+}
+
+const alohaMatCache = new Map<string, THREE.Material>();
+/** アロハシャツの 素材（模様の 絵を そのまま 色に 使う。陰は ほかの 服と 同じ 4だん）。 */
+function alohaMaterial(base: string): THREE.Material {
+  const hit = alohaMatCache.get(base);
+  if (hit) return hit;
+  const ref = softMaterial("#ffffff") as THREE.MeshToonMaterial;
+  const m = new THREE.MeshToonMaterial({ map: alohaTexture(base), gradientMap: ref.gradientMap });
+  pastelize(m, PASTEL_CLOTH);
+  alohaMatCache.set(base, m);
+  return m;
 }
 
 const matCache = new Map<string, THREE.Material>();
@@ -309,10 +387,12 @@ function colorFor(name: string, cfg: AvatarConfig): string | null {
     if (sd === "skin_foot") return st === "sandal" ? cfg.skin : null;
   }
   const suit = cfg.outfit === "suit";
-  const hoodie = !suit && casualStyleOf(cfg) === "hoodie";
+  const santa = cfg.outfit === "santa";
+  const aloha = cfg.outfit === "aloha";
+  const hoodie = cfg.outfit === "casual" && casualStyleOf(cfg) === "hoodie";
   const bottom = bottomOf(cfg);
-  const top = suit ? cfg.suit : cfg.coat;
-  const pants = suit ? cfg.suit : cfg.pants;
+  const top = suit ? cfg.suit : santa ? SANTA_RED : cfg.coat;
+  const pants = suit ? cfg.suit : santa ? SANTA_RED : cfg.pants;
   const female = cfg.figure === "f";
   const side = name.replace(/_[LR]$/, "");
   switch (side) {
@@ -344,9 +424,12 @@ function colorFor(name: string, cfg: AvatarConfig): string | null {
     case "bottom_hips":
       return bottom === "pants" ? pants : null;
     case "bottom_skirt":
-      return bottom === "skirt" ? (suit ? cfg.suit : cfg.pants) : null;
+      return bottom === "skirt" ? pants : null;
     case "leg":
-      return bottom === "skirt" ? (suit ? "#3b302c" : cfg.skin) : pants;
+      // アロハは 短パン（足は はだ）。サンタの スカートは 白い タイツ
+      if (aloha) return cfg.skin;
+      if (bottom === "skirt") return suit ? "#3b302c" : santa ? SANTA_TIGHTS : cfg.skin;
+      return pants;
     case "hand":
     case "ear":
       return cfg.skin;
@@ -374,6 +457,14 @@ function fabricFor(name: string, cfg: AvatarConfig): Fabric | undefined {
   if (cfg.outfit === "pajama") return "check";
   const suit = cfg.outfit === "suit";
   const side = name.replace(/_[LR]$/, "");
+  // アロハの 上着は 花の 模様（alohaMaterial）。サンタは ふわっと した ニット
+  if (
+    cfg.outfit === "aloha" &&
+    (side === "top_torso" || side === "top_torsoF" || side === "sleeve")
+  )
+    return undefined;
+  if (cfg.outfit === "santa")
+    return side === "leg" && bottomOf(cfg) === "skirt" ? undefined : "knit";
   if (
     side === "top_torso" ||
     side === "top_torsoF" ||
@@ -409,11 +500,14 @@ export function pickParts(scene: THREE.Object3D, cfg: AvatarConfig): AvatarParts
     if (!color) return;
     // 髪は頂点の色（つやの帯。ふつうの所は 0.8）を使うので、色を明るくしておく
     const isHair = name.startsWith("hair_");
+    const alohaTop = cfg.outfit === "aloha" && /^(top_torsoF?|sleeve_[LR])$/.test(name);
     const m = new THREE.Mesh(
       src.geometry,
       isHair
         ? softMaterial(boost(color, 1.25), true, undefined, "hair")
-        : softMaterial(color, false, fabricFor(name, cfg), color === cfg.skin ? "skin" : "cloth"),
+        : alohaTop
+          ? alohaMaterial(color)
+          : softMaterial(color, false, fabricFor(name, cfg), color === cfg.skin ? "skin" : "cloth"),
     );
     m.name = name;
     if (/^(sleeve|hand|cuff)_L$/.test(name)) {
