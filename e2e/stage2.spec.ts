@@ -715,6 +715,9 @@ async function talkUntilDone(page: Page, shot: string): Promise<string[]> {
     if (await page.getByTestId("talk-next").isVisible()) return asks;
     if (await micReady(mic)) {
       await page.waitForTimeout(300);
+      // 遅い CI では おわりの あいさつの 間に マイクが 一瞬 出る ことが あるので、もう一度 たしかめる
+      if (await page.getByTestId("talk-next").isVisible()) return asks;
+      if (!(await micReady(mic))) continue;
       asks.push(
         await page.getByTestId("talk-partner").evaluate((el) => {
           const c = el.cloneNode(true) as HTMLElement;
