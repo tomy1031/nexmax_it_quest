@@ -22,6 +22,7 @@ import { WordCard } from "@/ui/hud/WordCard";
 import { HintGlow, LadderSteps } from "@/ui/hud/HintLadder";
 import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
+import { DayClockOverlay } from "@/ui/hud/DayClockPanels";
 import { WordCheck } from "@/ui/hud/WordCheck";
 import { LockScreen } from "@/ui/hud/LockScreen";
 
@@ -392,9 +393,12 @@ function Verdict() {
 
 function Dream() {
   const dream = usePlay((s) => s.dream);
+  // 1日の 時計（台本の day-clock）は 同じ「つぎへ」の 待ちで、絵だけ ちがう
+  const dayClock = usePlay((s) => s.dayClock);
   const dreamImage = usePlay((s) => s.dreamImage);
   const dreamTitle = usePlay((s) => s.dreamTitle);
   const [imgOk, setImgOk] = useState(true);
+  if (dayClock) return <DayClockOverlay />;
   if (!dream) return null;
   const showImg = Boolean(dreamImage) && imgOk;
   // 絵があり、位置の決まった名前は絵の中に。それ以外は下に絵文字つきで並べる。

@@ -469,6 +469,13 @@ export class StageRunner {
         usePlay.setState({ dream: null, dreamImage: null, dreamTitle: null });
         return;
       }
+      case "day-clock": {
+        usePlay.setState({ dream: [], dreamImage: null, dreamTitle: null, dayClock: beat.mode });
+        await this.waitFor("next");
+        this.check();
+        usePlay.setState({ dream: null, dayClock: null });
+        return;
+      }
       case "word-check":
         await this.wordCheck();
         return;
