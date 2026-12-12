@@ -1,0 +1,140 @@
+import * as THREE from "three";
+import type { Season } from "@/lib/season";
+import type { AreaTheme } from "@/three/town-layout";
+import { AREA_GLOBE_COORDS } from "@/three/planet/planet-layout";
+
+/** 大きな湖を置かず、明るい芝生・細い大阪の川・環状道路・8エリアの広場を描いたパステル地表テクスチャ。 */
+export function createOsakaPlanetTexture(night: boolean, season: Season): THREE.CanvasTexture {
+  const w = 1024;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+
+  // 1. 季節ごとの明るくやさしい芝生ベース
+  const baseGreen = night
+    ? "#38527a"
+    : season === "winter"
+      ? "#e8f2f5"
+      : season === "autumn"
+        ? "#a8d668"
+        : "#97df66";
+  const patchLight = night
+    ? "#43608c"
+    : season === "winter"
+      ? "#f4fafc"
+      : season === "autumn"
+        ? "#bde07a"
+        : "#ade978";
+  const patchWarm = night
+    ? "#31496e"
+    : season === "winter"
+      ? "#d9e9f0"
+      : season === "autumn"
+        ? "#d6cf72"
+        : "#84d257";
+
+  ctx.fillStyle = baseGreen;
+  ctx.fillRect(0, 0, w, h);
+
+  // やわらかい丘の模様
+  const hills = [
+    [140, 140, 130, 70, patchLight],
+    [420, 350, 160, 80, patchWarm],
+    [760, 180, 150, 75, patchLight],
+    [920, 340, 130, 70, patchWarm],
+    [280, 260, 120, 60, patchLight],
+    [600, 120, 130, 65, patchWarm],
+  ] as const;
+  for (const [cx, cy, rx, ry, col] of hills) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 2. 細い大阪の川（淀川・堂島川イメージの細いキラキラした川。大きな湖にしない）
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = night ? "#4a6fa8" : "#dceeff";
+  ctx.lineWidth = 28;
+  ctx.beginPath();
+  ctx.moveTo(0, 290);
+  ctx.bezierCurveTo(220, 230, 380, 350, 560, 275);
+  ctx.bezierCurveTo(730, 205, 860, 330, 1024, 290);
+  ctx.stroke();
+
+  ctx.strokeStyle = night ? "#355d9e" : "#5cc6f7";
+  ctx.lineWidth = 18;
+  ctx.stroke();
+
+  // 川面の白いキラキラハイライト
+  ctx.strokeStyle = night ? "rgba(210,232,255,0.45)" : "rgba(255,255,255,0.72)";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([16, 22]);
+  ctx.stroke();
+  ctx.restore();
+
+  // 3. 大阪環状線・御堂筋イメージのあたたかいクリーム色の道
+  ctx.save();
+  ctx.strokeStyle = night ? "#707898" : "#f7ecd2";
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.moveTo(0, 236);
+  ctx.bezierCurveTo(260, 265, 510, 205, 760, 255);
+  ctx.bezierCurveTo(880, 275, 960, 245, 1024, 236);
+  ctx.stroke();
+
+  // 縦の連絡道
+  for (const x of [170, 390, 610, 840]) {
+    ctx.beginPath();
+    ctx.moveTo(x, 70);
+    ctx.quadraticCurveTo(x + 28, 256, x - 18, 435);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 4. エリアそれぞれのパステル広場パッチ（座標に一致）
+  const areaTints: Record<AreaTheme, string> = {
+    day1: night ? "#664d75" : "#ffe6ef",
+    day1pm: night ? "#6e5c52" : "#fff1de",
+    week1: night ? "#3c6870" : "#dbf7ea",
+    week1end: night ? "#6e5c52" : "#fff0d6",
+    week2: night ? "#44608c" : "#dff3ff",
+    weekend2: night ? "#704a50" : "#ffe5de",
+    week3: night ? "#564c80" : "#ece4ff",
+    later: night ? "#3c6870" : "#ddf6f2",
+  };
+  for (const [id, coord] of Object.entries(AREA_GLOBE_COORDS) as [
+    AreaTheme,
+    { lat: number; lon: number },
+  ][]) {
+    // Three.js SphereGeometry の UV に対応（u = (lon+180)/360 付近）
+    const u = ((((coord.lon + 90) % 360) + 360) % 360) / 360;
+    const v = 0.5 - coord.lat / 180;
+    const px = u * w;
+    const py = v * h;
+    ctx.fillStyle = areaTints[id];
+    ctx.beginPath();
+    ctx.ellipse(px, py, 52, 42, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 5. 小さな花や桜の花びらドット
+  const flowerCols = night ? ["#ffe89c", "#b8d0ff"] : ["#ffb8d6", "#fff2a8", "#ffffff", "#c4ecff"];
+  for (let i = 0; i < 140; i += 1) {
+    const fx = (i * 73.1) % w;
+    const fy = 45 + ((i * 41.7) % (h - 90));
+    ctx.fillStyle = flowerCols[i % flowerCols.length]!;
+    ctx.beginPath();
+    ctx.arc(fx, fy, 2.6 + (i % 3) * 0.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
