@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { Season } from "@/lib/season";
 import type { TownArea } from "@/three/town-layout";
+import { Merged } from "@/three/planet/merge";
 import {
   AREA_GLOBE_COORDS,
   AREA_MINIATURE,
@@ -15,6 +16,7 @@ export function AreaDistrict3D<Id extends string | number>({
   area,
   season,
   night,
+  low,
   highlighted,
   onClick,
   onHover,
@@ -22,6 +24,7 @@ export function AreaDistrict3D<Id extends string | number>({
   area: TownArea<Id>;
   season: Season;
   night: boolean;
+  low: boolean;
   highlighted: boolean;
   onClick: () => void;
   onHover: (on: boolean) => void;
@@ -80,29 +83,31 @@ export function AreaDistrict3D<Id extends string | number>({
           onHover(false);
         }}
       >
-        {/* 地面のあたたかい円形プラザ台座 */}
-        <mesh position={[0, 0.015, 0]}>
-          <cylinderGeometry args={[0.38, 0.41, 0.04, 24]} />
-          <meshStandardMaterial color={highlighted ? "#fff6cc" : "#fff8eb"} roughness={0.85} />
-        </mesh>
-        {/* 選択・ホバー時の繊細な光るリング */}
-        <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.042, 0]}>
-          <ringGeometry args={[0.37, 0.43, 32]} />
-          <meshBasicMaterial
-            color={highlighted ? "#ffe26a" : coord.color}
-            transparent
-            opacity={highlighted ? 0.95 : 0.78}
-            toneMapped={false}
-          />
-        </mesh>
+        <Merged deps={[night, season, low, highlighted]}>
+          {/* 地面のあたたかい円形プラザ台座 */}
+          <mesh position={[0, 0.015, 0]}>
+            <cylinderGeometry args={[0.38, 0.41, 0.04, 24]} />
+            <meshStandardMaterial color={highlighted ? "#fff6cc" : "#fff8eb"} roughness={0.85} />
+          </mesh>
+          {/* 選択・ホバー時の繊細な光るリング */}
+          <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.042, 0]}>
+            <ringGeometry args={[0.37, 0.43, 32]} />
+            <meshBasicMaterial
+              color={highlighted ? "#ffe26a" : coord.color}
+              transparent
+              opacity={highlighted ? 0.95 : 0.78}
+              toneMapped={false}
+            />
+          </mesh>
 
-        {/* エリアごとの特徴的なミニチュア建物 */}
-        {mini === "onboarding" && <OnboardingMiniature night={night} treeColor={treeColor} />}
-        {mini === "work" && <WorkMiniature night={night} treeColor={treeColor} />}
-        {mini === "team" && <TeamMiniature night={night} treeColor={treeColor} />}
-        {mini === "life" && <LifeMiniature night={night} treeColor={treeColor} />}
-        {mini === "kurashi" && <KurashiMiniature night={night} treeColor={treeColor} />}
-        {mini === "kyoto" && <KyotoMiniature treeColor={treeColor} />}
+          {/* エリアごとの特徴的なミニチュア建物（台座と 合わせて 1つの 形に まとめて 描く。リングは 半透明なので 別） */}
+          {mini === "onboarding" && <OnboardingMiniature night={night} treeColor={treeColor} />}
+          {mini === "work" && <WorkMiniature night={night} treeColor={treeColor} />}
+          {mini === "team" && <TeamMiniature night={night} treeColor={treeColor} />}
+          {mini === "life" && <LifeMiniature night={night} treeColor={treeColor} />}
+          {mini === "kurashi" && <KurashiMiniature night={night} treeColor={treeColor} />}
+          {mini === "kyoto" && <KyotoMiniature treeColor={treeColor} low={low} />}
+        </Merged>
       </group>
     </group>
   );
@@ -321,15 +326,15 @@ function KurashiMiniature({ night, treeColor }: { night: boolean; treeColor: str
   );
 }
 
-/** 2週目の 週末：京都の 伏見稲荷（赤い 鳥居が 何本も 続く 道と 小さな お社） */
-function KyotoMiniature({ treeColor }: { treeColor: string }) {
+/** 2週目の 週末：京都の 伏見稲荷（K1）（赤い 鳥居が 何本も 続く 道と 小さな お社） */
+function KyotoMiniature({ treeColor, low }: { treeColor: string; low: boolean }) {
   const red = "#e2543c";
   return (
     <group>
-      {/* 千本鳥居（奥へ 少しずつ 小さく） */}
-      {[0, 1, 2, 3].map((i) => {
-        const z = 0.2 - i * 0.12;
-        const k = 1 - i * 0.08;
+      {/* 千本鳥居 7本（奥へ 少しずつ 小さく。低画質は 半分） */}
+      {(low ? [0, 2, 4, 6] : [0, 1, 2, 3, 4, 5, 6]).map((i) => {
+        const z = 0.24 - i * 0.075;
+        const k = 1 - i * 0.05;
         return (
           <group key={i} position={[-0.08, 0, z]} scale={k}>
             <mesh position={[-0.09, 0.12, 0]}>

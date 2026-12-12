@@ -5,15 +5,11 @@ import { useSettings } from "@/lib/store";
 import type { Season } from "@/lib/season";
 import type { AreaTheme, TownArea } from "@/three/town-layout";
 import { AreaDistrict3D } from "@/three/planet/areas";
-import { KasugaTorii } from "@/three/planet/kansai";
+import { BoxBuildings } from "@/three/planet/buildings";
 import { createOsakaPlanetTexture } from "@/three/planet/ground-texture";
-import {
-  AmbientTownDetails,
-  FerrisWheelLandmark,
-  OrbitingOsakaTrain,
-  OsakaCastleLandmark,
-  OsakaTowerLandmark,
-} from "@/three/planet/osaka";
+import { KasugaTorii } from "@/three/planet/kansai";
+import { Merged } from "@/three/planet/merge";
+import { OsakaSide, type PlanetLook } from "@/three/planet/osaka";
 import { AREA_GLOBE_COORDS, latLonToVec3, PLANET_RADIUS } from "@/three/planet/planet-layout";
 
 const BASE = import.meta.env.BASE_URL;
@@ -293,7 +289,11 @@ function OsakaPlanetRig<Id extends string | number>({
     }
   });
 
-  const surfaceTex = useMemo(() => createOsakaPlanetTexture(night, season), [night, season]);
+  const surfaceTex = useMemo(
+    () => createOsakaPlanetTexture(night, season, low),
+    [night, season, low],
+  );
+  const look: PlanetLook = { night, season, low, still: reduced };
   useEffect(() => () => surfaceTex.dispose(), [surfaceTex]);
 
   return (
@@ -324,18 +324,16 @@ function OsakaPlanetRig<Id extends string | number>({
             area={area}
             season={season}
             night={night}
+            low={low}
             highlighted={hoveredArea === area.id || enteringArea === area.id}
             onClick={() => onSelectArea(area.id)}
             onHover={(on) => onHoverArea(on ? area.id : null)}
           />
         ))}
 
-        {/* 大阪らしいミニチュア名所（北極に大阪城、南に通天閣風タワー＆観覧車、赤道に電車、街並み） */}
-        <OsakaCastleLandmark season={season} />
-        <OsakaTowerLandmark />
-        <FerrisWheelLandmark />
-        <OrbitingOsakaTrain />
-        <AmbientTownDetails season={season} />
+        {/* 表＝大阪・裏＝京都・神戸・奈良の 名所と 箱ビル（docs/design/14_地球儀の配置.md） */}
+        <BoxBuildings night={night} low={low} />
+        <OsakaSide {...look} />
         <KasugaTorii />
       </group>
 
@@ -361,22 +359,25 @@ function OrbitingClouds({ night }: { night: boolean }) {
   ];
   return (
     <group ref={ref}>
-      {clouds.map(([x, y, z, s], i) => (
-        <group key={i} position={[x, y, z]} scale={s}>
-          <mesh>
-            <sphereGeometry args={[0.7, 10, 8]} />
-            <meshBasicMaterial color={col} transparent opacity={0.92} />
-          </mesh>
-          <mesh position={[-0.56, -0.12, 0]}>
-            <sphereGeometry args={[0.5, 10, 8]} />
-            <meshBasicMaterial color={col} transparent opacity={0.92} />
-          </mesh>
-          <mesh position={[0.58, -0.1, 0]}>
-            <sphereGeometry args={[0.52, 10, 8]} />
-            <meshBasicMaterial color={col} transparent opacity={0.92} />
-          </mesh>
-        </group>
-      ))}
+      {/* 雲 4つ（球 12こ）を 1つの 形に まとめて 描く */}
+      <Merged deps={[night]}>
+        {clouds.map(([x, y, z, s], i) => (
+          <group key={i} position={[x, y, z]} scale={s}>
+            <mesh>
+              <sphereGeometry args={[0.7, 10, 8]} />
+              <meshBasicMaterial color={col} toneMapped={false} />
+            </mesh>
+            <mesh position={[-0.56, -0.12, 0]}>
+              <sphereGeometry args={[0.5, 10, 8]} />
+              <meshBasicMaterial color={col} toneMapped={false} />
+            </mesh>
+            <mesh position={[0.58, -0.1, 0]}>
+              <sphereGeometry args={[0.52, 10, 8]} />
+              <meshBasicMaterial color={col} toneMapped={false} />
+            </mesh>
+          </group>
+        ))}
+      </Merged>
     </group>
   );
 }

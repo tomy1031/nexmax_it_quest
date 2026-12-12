@@ -1,205 +1,472 @@
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { Season } from "@/lib/season";
-import { MiniTree } from "@/three/planet/areas";
-import { PLANET_RADIUS, surfaceTransform } from "@/three/planet/planet-layout";
+import { JpProp } from "@/factory/jp-props";
+import { At, Merged, SignQuads } from "@/three/planet/merge";
+import { quadAt } from "@/three/planet/quads";
+import {
+  frameMatrix,
+  HOUSES,
+  LANDMARK,
+  PLANET_RADIUS,
+  seasonTreeColor,
+  TREES,
+} from "@/three/planet/planet-layout";
+import { Bl, Bx, Cn, Cy, Rod, Tree } from "@/three/planet/prims";
 
-/** 北極付近のミニチュア大阪城（パステルミントの瓦と金のしゃちほこ） */
-export function OsakaCastleLandmark({ season }: { season: Season }) {
-  const { position, quaternion } = useMemo(() => surfaceTransform(52, 4, PLANET_RADIUS - 0.03), []);
-  const treeColor = season === "spring" ? "#ffc2df" : "#78d674";
+/**
+ * 地球儀の 表＝大阪（docs/design/14_地球儀の配置.md §2。番号 O1〜O16 は 表の 番号）。
+ * 動かない 物は Merged で 1つの 形に まとめる。動く 物（観覧車・たこの 足・電車）だけ 別に 描く。
+ */
+
+export type PlanetLook = { night: boolean; season: Season; low: boolean; still: boolean };
+
+const RAD30 = Math.PI / 6;
+
+export function OsakaSide(look: PlanetLook) {
+  const { night, season, low, still } = look;
   return (
-    <group position={position} quaternion={quaternion}>
-      {/* 石垣 */}
-      <mesh position={[0, 0.08, 0]}>
-        <cylinderGeometry args={[0.28, 0.36, 0.16, 8]} />
-        <meshStandardMaterial color="#d8d2c5" roughness={0.92} />
-      </mesh>
-      {/* 1層目 */}
-      <mesh position={[0, 0.22, 0]}>
-        <boxGeometry args={[0.3, 0.16, 0.3]} />
-        <meshStandardMaterial color="#fffcf5" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 0.31, 0]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[0.28, 0.09, 4]} />
-        <meshStandardMaterial color="#58bfa0" roughness={0.75} />
-      </mesh>
-      {/* 2層目 */}
-      <mesh position={[0, 0.39, 0]}>
-        <boxGeometry args={[0.19, 0.12, 0.19]} />
-        <meshStandardMaterial color="#fffcf5" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 0.48, 0]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[0.19, 0.1, 4]} />
-        <meshStandardMaterial color="#4cb596" roughness={0.75} />
-      </mesh>
-      {/* 金の飾り */}
-      <mesh position={[0, 0.55, 0]}>
-        <sphereGeometry args={[0.042, 8, 8]} />
-        <meshStandardMaterial color="#ffd44f" roughness={0.4} />
-      </mesh>
-      <MiniTree position={[0.32, 0.02, 0.16]} color={treeColor} scale={0.85} />
-      <MiniTree position={[-0.32, 0.02, -0.12]} color={treeColor} scale={0.85} />
+    <group>
+      <Merged deps={[night, season, low]}>
+        <OsakaStatic night={night} season={season} low={low} />
+      </Merged>
+      <OsakaSigns night={night} low={low} />
+      <RedWheel night={night} still={still || low} />
+      <BayWheel night={night} still={still || low} />
+      <TakoSign still={still || low} />
+      <LoopTrain />
+      {!low && (
+        <Suspense fallback={null}>
+          <OsakaGlbs />
+        </Suspense>
+      )}
     </group>
   );
 }
 
-/** 大阪のシンボルのミニチュアタワー（通天閣イメージ） */
-export function OsakaTowerLandmark() {
-  const { position, quaternion } = useMemo(
-    () => surfaceTransform(-44, 4, PLANET_RADIUS - 0.02),
-    [],
-  );
+/** 動かない 大阪の 名所（1つの 形に まとまる）。 */
+function OsakaStatic({ night, season, low }: { night: boolean; season: Season; low: boolean }) {
+  const treeColor = seasonTreeColor(season);
+  const sakura = season === "spring" ? "#ffc2df" : "#78d674";
+  const L = LANDMARK;
+  const windowCol = night ? "#ffe99e" : "#9fd8f0";
+  const glassKind = night ? "glow" : "lit";
   return (
-    <group position={position} quaternion={quaternion}>
-      <mesh position={[0, 0.16, 0]}>
-        <cylinderGeometry args={[0.08, 0.16, 0.32, 6]} />
-        <meshStandardMaterial color="#ff9d8a" roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 0.36, 0]}>
-        <boxGeometry args={[0.17, 0.11, 0.17]} />
-        <meshStandardMaterial color="#fff8e8" roughness={0.75} />
-      </mesh>
-      <mesh position={[0, 0.52, 0]}>
-        <cylinderGeometry args={[0.02, 0.06, 0.22, 8]} />
-        <meshStandardMaterial color="#ff7a70" roughness={0.65} />
-      </mesh>
-      <mesh position={[0, 0.65, 0]}>
-        <sphereGeometry args={[0.045, 8, 8]} />
-        <meshBasicMaterial color="#ffe46b" toneMapped={false} />
-      </mesh>
-    </group>
-  );
-}
-
-/** ゆっくり回るパステル観覧車 */
-export function FerrisWheelLandmark() {
-  const { position, quaternion } = useMemo(
-    () => surfaceTransform(-36, -68, PLANET_RADIUS - 0.02),
-    [],
-  );
-  const wheelRef = useRef<THREE.Group>(null);
-  useFrame((_, d) => {
-    if (wheelRef.current) wheelRef.current.rotation.z += Math.min(d, 0.05) * 0.5;
-  });
-  const podColors = ["#ff9ec8", "#ffe47a", "#8ae6ff", "#98f0b8", "#d6b8ff", "#ffb88a"];
-  return (
-    <group position={position} quaternion={quaternion}>
-      <mesh position={[0, 0.15, 0]}>
-        <cylinderGeometry args={[0.03, 0.1, 0.3, 6]} />
-        <meshStandardMaterial color="#fff4df" roughness={0.85} />
-      </mesh>
-      <group ref={wheelRef} position={[0, 0.34, 0.04]}>
-        <mesh>
-          <torusGeometry args={[0.22, 0.02, 8, 24]} />
-          <meshStandardMaterial color="#ffd56b" roughness={0.6} />
-        </mesh>
-        {podColors.map((col, i) => {
-          const a = (i / podColors.length) * Math.PI * 2;
+    <group>
+      {/* O1 大阪城（1.15倍・石垣 2段・桜 6本。堀は 地表の 絵） */}
+      <At {...L.O1_castle} lift={-0.01} scale={1.15}>
+        <Cy
+          p={[0, 0.04, 0]}
+          rt={0.3}
+          rb={0.34}
+          h={0.08}
+          c="#d8d2c5"
+          seg={4}
+          r={[0, Math.PI / 4, 0]}
+        />
+        <Cy
+          p={[0, 0.12, 0]}
+          rt={0.24}
+          rb={0.28}
+          h={0.08}
+          c="#e4ded2"
+          seg={4}
+          r={[0, Math.PI / 4, 0]}
+        />
+        <Bx p={[0, 0.24, 0]} s={[0.3, 0.16, 0.3]} c="#fffcf5" />
+        <Cn p={[0, 0.33, 0]} rad={0.28} h={0.09} c="#58bfa0" />
+        <Bx p={[0, 0.41, 0]} s={[0.19, 0.12, 0.19]} c="#fffcf5" />
+        <Cn p={[0, 0.5, 0]} rad={0.19} h={0.1} c="#4cb596" />
+        <Bl p={[0, 0.57, 0]} d={0.084} c="#ffd44f" />
+        {[0, 1, 2, 3, 4, 5].map((i) => {
+          const a = (i / 6) * Math.PI * 2 + 0.5;
           return (
-            <mesh key={i} position={[Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0]}>
-              <sphereGeometry args={[0.042, 8, 8]} />
-              <meshStandardMaterial color={col} roughness={0.7} />
-            </mesh>
+            <Tree
+              key={i}
+              p={[Math.cos(a) * 0.43, 0.0, Math.sin(a) * 0.43]}
+              color={sakura}
+              scale={0.6}
+            />
           );
         })}
+      </At>
+
+      {/* O2 梅田の グリッドの 高い ビル（低画質は 箱で 代用） */}
+      {low && (
+        <At {...L.O2_gridTower}>
+          <Bx p={[0, 0.31, 0]} s={[0.15, 0.62, 0.12]} c="#bcd9f5" />
+        </At>
+      )}
+
+      {/* O3 赤い 観覧車ビル（土台の 箱。輪は RedWheel） */}
+      <At {...L.O3_redWheel}>
+        <Bx p={[0, 0.09, 0]} s={[0.2, 0.2, 0.2]} c="#e8384a" />
+        <Bx p={[0, 0.1, 0.101]} s={[0.16, 0.03, 0.004]} c={windowCol} kind={glassKind} />
+      </At>
+
+      {/* O4 大阪駅（白い 箱＋ななめの 大屋根＋ガラス） */}
+      <At {...L.O4_station}>
+        <Bx p={[0, 0.05, 0]} s={[0.34, 0.1, 0.16]} c="#f4f4f0" />
+        <Bx p={[0, 0.045, 0.081]} s={[0.3, 0.04, 0.004]} c={windowCol} kind={glassKind} />
+        <Bx p={[0, 0.125, -0.01]} s={[0.4, 0.012, 0.24]} r={[-0.22, 0, 0]} c="#dff1fa" />
+        <Rod a={[-0.18, 0, 0.1]} b={[-0.18, 0.1, 0.1]} rad={0.006} c="#e0e0dc" />
+        <Rod a={[0.18, 0, 0.1]} b={[0.18, 0.1, 0.1]} rad={0.006} c="#e0e0dc" />
+      </At>
+
+      {/* O7 戎橋 */}
+      <At {...L.O7_bridge} lift={0.01}>
+        <Bx p={[0, 0.02, 0]} s={[0.035, 0.01, 0.1]} c="#e9e2d2" />
+        <Bx p={[-0.016, 0.031, 0]} s={[0.004, 0.012, 0.1]} c="#d9cfb8" />
+        <Bx p={[0.016, 0.031, 0]} s={[0.004, 0.012, 0.1]} c="#d9cfb8" />
+      </At>
+
+      {/* O9 走る 人の 大看板の わく（板の 絵は OsakaSigns） */}
+      <At {...L.O9_runner}>
+        <group position={[0, 0.23, 0]} rotation={[-RAD30, 0, 0]}>
+          <Bx p={[0, 0, -0.008]} s={[0.178, 0.238, 0.01]} c="#1f4fa8" />
+        </group>
+        <Rod a={[-0.05, 0.1, 0]} b={[-0.05, 0.16, -0.02]} rad={0.006} c="#8a96a8" />
+        <Rod a={[0.05, 0.1, 0]} b={[0.05, 0.16, -0.02]} rad={0.006} c="#8a96a8" />
+      </At>
+
+      {/* O10 動く たこ看板の 体（足は TakoSign） */}
+      <At {...L.O10_tako}>
+        <Bl p={[0, 0.135, 0.05]} d={0.07} s={[1, 1.1, 1]} c="#e8483c" />
+        <Bl p={[-0.014, 0.14, 0.083]} d={0.016} c="#ffffff" />
+        <Bl p={[0.014, 0.14, 0.083]} d={0.016} c="#ffffff" />
+        <Bl p={[0, 0.118, 0.085]} d={0.014} c="#b8302a" />
+      </At>
+
+      {/* O11 たこ焼きの 屋台（箱＋赤白の ひさし＋玉 3こ。のれんの 絵は OsakaSigns） */}
+      <At {...L.O11_takoyaki}>
+        <Bx p={[0, 0.03, 0]} s={[0.1, 0.06, 0.06]} c="#f5e3c2" />
+        <Bx p={[0, 0.062, 0.006]} s={[0.104, 0.006, 0.05]} c="#c8a070" />
+        {[-0.045, 0.045].map((x) => (
+          <Rod key={x} a={[x, 0.06, 0.028]} b={[x, 0.1, 0.028]} rad={0.004} c="#9c7154" />
+        ))}
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Bx
+            key={i}
+            p={[-0.048 + i * 0.024, 0.104, 0.012]}
+            s={[0.024, 0.006, 0.07]}
+            r={[0.35, 0, 0]}
+            c={i % 2 === 0 ? "#e8383a" : "#ffffff"}
+          />
+        ))}
+        {[-0.02, 0, 0.02].map((x) => (
+          <Bl key={x} p={[x, 0.072, 0.012]} d={0.018} c="#c98a42" />
+        ))}
+      </At>
+
+      {/* O12 通天閣（ななめの 足 4本＋2段の 展望台＋先の 丸い 灯り） */}
+      <At {...L.O12_tsutenkaku}>
+        {[
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ].map(([sx, sz], i) => (
+          <Rod
+            key={i}
+            a={[sx! * 0.1, 0, sz! * 0.1]}
+            b={[sx! * 0.032, 0.3, sz! * 0.032]}
+            rad={0.012}
+            c="#ff9d8a"
+          />
+        ))}
+        <Bx p={[0, 0.39, 0]} s={[0.07, 0.2, 0.07]} c="#ffb3a3" />
+        <Bx p={[0, 0.3, 0]} s={[0.14, 0.05, 0.14]} c="#fff8e8" />
+        <Bx p={[0, 0.52, 0]} s={[0.12, 0.06, 0.12]} c="#fff8e8" />
+        <Bx p={[0, 0.555, 0]} s={[0.13, 0.01, 0.13]} c="#ff7a70" />
+        <Cy p={[0, 0.62, 0]} rt={0.012} rb={0.03} h={0.12} c="#ff7a70" />
+        <Bl p={[0, 0.69, 0]} d={0.05} c="#ffe46b" kind="glow" />
+      </At>
+
+      {/* O13 新世界の 赤ちょうちんの 列（低画質は 半分） */}
+      <At {...L.O12_tsutenkaku}>
+        {Array.from({ length: low ? 9 : 18 }, (_, i) => {
+          const n = low ? 9 : 18;
+          const a = (i / n) * Math.PI * 2;
+          return (
+            <Bl
+              key={i}
+              p={[Math.cos(a) * 0.15, 0.06, Math.sin(a) * 0.15]}
+              d={0.022}
+              s={[1, 1.3, 1]}
+              c={night ? "#ff6a4a" : "#e8483c"}
+              kind={night ? "glow" : "lit"}
+            />
+          );
+        })}
+      </At>
+
+      {/* O14 あべのの 高い ガラスビル（低画質は 箱で 代用） */}
+      {low && (
+        <At {...L.O14_abeno}>
+          <Bx p={[0, 0.4, 0]} s={[0.13, 0.8, 0.12]} c="#bfe0f2" />
+        </At>
+      )}
+
+      {/* O15 商店街の アーケード（半分の 筒の 屋根。南の 入口は GLB、低画質は 門の 箱） */}
+      <At {...L.O15_shotengai}>
+        <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.06, 0.06, 0.42, 10, 1, true, -Math.PI / 2, Math.PI]} />
+          <meshStandardMaterial color="#d8eef6" side={THREE.DoubleSide} />
+        </mesh>
+        {low && (
+          <>
+            <Bx p={[-0.05, 0.06, 0.23]} s={[0.012, 0.12, 0.012]} c="#c8462c" />
+            <Bx p={[0.05, 0.06, 0.23]} s={[0.012, 0.12, 0.012]} c="#c8462c" />
+            <Bx p={[0, 0.125, 0.23]} s={[0.12, 0.03, 0.014]} c="#c8462c" />
+          </>
+        )}
+      </At>
+
+      {/* O16 ベイエリアの 観覧車の 柱（輪は BayWheel） */}
+      <At {...L.O16_bayWheel}>
+        <Cy p={[0, 0.15, 0]} rt={0.03} rb={0.1} h={0.3} c="#fff4df" seg={6} />
+      </At>
+
+      {/* 今までの 家 7軒と 木 12本 */}
+      {HOUSES.map(([lat, lon, wall, roof]) => (
+        <At key={`h${lat},${lon}`} lat={lat} lon={lon}>
+          <Bx p={[0, 0.09, 0]} s={[0.17, 0.14, 0.15]} c={wall} />
+          <Cn p={[0, 0.19, 0]} rad={0.14} h={0.09} c={roof} />
+        </At>
+      ))}
+      {TREES.map(([lat, lon]) => (
+        <At key={`t${lat},${lon}`} lat={lat} lon={lon}>
+          <Tree p={[0, 0, 0]} color={treeColor} scale={0.9} />
+        </At>
+      ))}
+
+      {/* O5 環状線の 細い 線路の 輪（電車の 軌道に 合わせる） */}
+      <group rotation={[0.38, 0, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[PLANET_RADIUS + 0.018, 0.006, 4, 128]} />
+          <meshStandardMaterial color="#b9a58c" />
+        </mesh>
       </group>
     </group>
   );
 }
 
-/** 惑星の赤道付近をぐるっと走るミニ大阪メトロ電車 */
-export function OrbitingOsakaTrain() {
+/** 大阪の 看板の 絵（①③④⑤⑥。②は 箱ビルの 正面）。低画質は ①だけ。夜は ①〜④が 光る。 */
+function OsakaSigns({ night, low }: { night: boolean; low: boolean }) {
+  const L = LANDMARK;
+  const q = useMemo(() => {
+    const runner = frameMatrix(L.O9_runner.lat, L.O9_runner.lon);
+    const tower = frameMatrix(L.O12_tsutenkaku.lat, L.O12_tsutenkaku.lon);
+    const shoten = frameMatrix(L.O15_shotengai.lat, L.O15_shotengai.lon);
+    const stall = frameMatrix(L.O11_takoyaki.lat, L.O11_takoyaki.lon);
+    const station = frameMatrix(L.O4_station.lat, L.O4_station.lon);
+    return {
+      runner: [{ m: quadAt(runner, 0, 0.23, 0, 0.16, 0.22, { tilt: RAD30 }) }],
+      tsutenkaku: [
+        { m: quadAt(tower, 0, 0.39, 0.0365, 0.05, 0.18) },
+        { m: quadAt(tower, 0, 0.39, -0.0365, 0.05, 0.18, { yaw: Math.PI }) },
+      ],
+      shotengai: [{ m: quadAt(shoten, 0, 0.13, 0.31, 0.16, 0.04) }],
+      takoyaki: [{ m: quadAt(stall, 0, 0.078, 0.032, 0.08, 0.04) }],
+      station: [{ m: quadAt(station, 0, 0.088, 0.0825, 0.1, 0.05) }],
+    };
+  }, [L]);
+  return (
+    <>
+      <SignQuads file="runner-sign.webp" quads={q.runner} glow={night} />
+      {!low && (
+        <>
+          <SignQuads file="tsutenkaku-sign.webp" quads={q.tsutenkaku} glow={night} />
+          <SignQuads file="shotengai-banner.webp" quads={q.shotengai} glow={night} />
+          <SignQuads file="takoyaki-noren.webp" quads={q.takoyaki} />
+          <SignQuads file="osaka-station-sign.webp" quads={q.station} />
+        </>
+      )}
+    </>
+  );
+}
+
+/** 観覧車の 輪（輪・スポーク・かご。夜は かごが 光る）。 */
+function Wheel({
+  radius,
+  pods,
+  night,
+  ring,
+}: {
+  radius: number;
+  pods: string[];
+  night: boolean;
+  ring: string;
+}) {
+  return (
+    <Merged deps={[night]}>
+      <mesh>
+        <torusGeometry args={[radius, radius * 0.07, 6, 28]} />
+        <meshStandardMaterial color={ring} />
+      </mesh>
+      {pods.map((col, i) => {
+        const a = (i / pods.length) * Math.PI * 2;
+        return (
+          <group key={i}>
+            <Rod
+              a={[0, 0, 0]}
+              b={[Math.cos(a) * radius, Math.sin(a) * radius, 0]}
+              rad={radius * 0.025}
+              c="#fff8ee"
+            />
+            <Bl
+              p={[Math.cos(a) * radius, Math.sin(a) * radius, 0]}
+              d={radius * 0.36}
+              c={night ? "#ffe9a0" : col}
+              kind={night ? "glow" : "lit"}
+            />
+          </group>
+        );
+      })}
+    </Merged>
+  );
+}
+
+function useSpin(ref: React.RefObject<THREE.Group | null>, speed: number, still: boolean) {
+  useFrame((_, d) => {
+    if (ref.current && !still) ref.current.rotation.z += Math.min(d, 0.05) * speed;
+  });
+}
+
+/** O3 赤い 観覧車（半径 0.12、ゆっくり 回る）。 */
+function RedWheel({ night, still }: { night: boolean; still: boolean }) {
+  const ref = useRef<THREE.Group>(null);
+  useSpin(ref, 0.3, still);
+  return (
+    <At {...LANDMARK.O3_redWheel}>
+      <group ref={ref} position={[0, 0.3, 0.02]}>
+        <Wheel
+          radius={0.12}
+          night={night}
+          ring="#e8384a"
+          pods={[
+            "#ffffff",
+            "#ffe47a",
+            "#ffffff",
+            "#ffd0d6",
+            "#ffffff",
+            "#ffe47a",
+            "#ffffff",
+            "#ffd0d6",
+          ]}
+        />
+      </group>
+    </At>
+  );
+}
+
+/** O16 ベイエリアの 観覧車（今までの もの。夜は かごが 光る）。 */
+function BayWheel({ night, still }: { night: boolean; still: boolean }) {
+  const ref = useRef<THREE.Group>(null);
+  useSpin(ref, 0.5, still);
+  return (
+    <At {...LANDMARK.O16_bayWheel}>
+      <group ref={ref} position={[0, 0.34, 0.04]}>
+        <Wheel
+          radius={0.22}
+          night={night}
+          ring="#ffd56b"
+          pods={["#ff9ec8", "#ffe47a", "#8ae6ff", "#98f0b8", "#d6b8ff", "#ffb88a"]}
+        />
+      </group>
+    </At>
+  );
+}
+
+/** O10 たこ看板の 足 8本（±0.25 rad で ゆれる。1回で 描く）。 */
+function TakoSign({ still }: { still: boolean }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const base = useMemo(() => {
+    const m = frameMatrix(LANDMARK.O10_tako.lat, LANDMARK.O10_tako.lon);
+    return m.multiply(new THREE.Matrix4().makeTranslation(0, 0.12, 0.055));
+  }, []);
+  const geo = useMemo(() => {
+    const g = new THREE.CylinderGeometry(0.006, 0.009, 0.075, 5);
+    g.translate(0, -0.0375, 0);
+    return g;
+  }, []);
+  useLayoutEffect(() => () => geo.dispose(), [geo]);
+  const tmp = useMemo(
+    () => ({ m: new THREE.Matrix4(), r: new THREE.Matrix4(), e: new THREE.Euler() }),
+    [],
+  );
+  const place = (t: number) => {
+    const im = ref.current;
+    if (!im) return;
+    for (let i = 0; i < 8; i += 1) {
+      const a = -1.35 + (i / 7) * 2.7;
+      const sway = still ? 0 : Math.sin(t * 2.2 + i * 0.9) * 0.25;
+      tmp.e.set(0.35, 0, a + sway);
+      tmp.r.makeRotationFromEuler(tmp.e);
+      tmp.m.copy(base).multiply(tmp.r);
+      im.setMatrixAt(i, tmp.m);
+    }
+    im.instanceMatrix.needsUpdate = true;
+  };
+  useLayoutEffect(() => place(0));
+  useFrame((state) => {
+    if (!still) place(state.clock.elapsedTime);
+  });
+  return (
+    <instancedMesh ref={ref} args={[geo, undefined, 8]} frustumCulled={false} raycast={() => {}}>
+      <meshStandardMaterial color="#e8483c" roughness={0.8} />
+    </instancedMesh>
+  );
+}
+
+/** O5 環状線の 電車（3両・オレンジの 帯。今までの 軌道を 走る）。 */
+function LoopTrain() {
   const ref = useRef<THREE.Group>(null);
   useFrame((state) => {
     if (ref.current) ref.current.rotation.y = state.clock.elapsedTime * 0.28;
   });
   const r = PLANET_RADIUS + 0.07;
   return (
-    <group ref={ref} rotation={[0.38, 0, -0.22]}>
-      <group position={[0, 0, r]}>
-        <mesh>
-          <boxGeometry args={[0.26, 0.1, 0.11]} />
-          <meshStandardMaterial color="#f8fbff" roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 0, 0.058]}>
-          <boxGeometry args={[0.26, 0.03, 0.01]} />
-          <meshStandardMaterial color="#e84848" />
-        </mesh>
+    <group rotation={[0.38, 0, 0]}>
+      <group ref={ref}>
+        <Merged deps={[]}>
+          {[0, 1, 2].map((i) => {
+            const a = -i * 0.15;
+            return (
+              <group key={i} position={[Math.sin(a) * r, 0, Math.cos(a) * r]} rotation={[0, a, 0]}>
+                <Bx p={[0, 0, 0]} s={[0.24, 0.09, 0.1]} c="#f8fbff" />
+                <Bx p={[0, -0.01, 0.0505]} s={[0.24, 0.024, 0.004]} c="#f08a2c" />
+                <Bx p={[0, -0.01, -0.0505]} s={[0.24, 0.024, 0.004]} c="#f08a2c" />
+                <Bx p={[0, 0.018, 0.0505]} s={[0.2, 0.022, 0.003]} c="#9fd8f0" />
+              </group>
+            );
+          })}
+        </Merged>
       </group>
     </group>
   );
 }
 
-/** 球体いっぱいにパステルの家々・赤い鳥居・桜並木を散らしてにぎやかな大阪の星にする */
-export function AmbientTownDetails({ season }: { season: Season }) {
-  const treeColor =
-    season === "spring"
-      ? "#ffc4e0"
-      : season === "summer"
-        ? "#74d670"
-        : season === "autumn"
-          ? "#f5be3d"
-          : "#edf4fa";
-  const houses = useMemo(
-    (): [number, number, string, string][] => [
-      [18, 2, "#fff5df", "#ff8c78"],
-      [-26, 56, "#f2f8ff", "#6db6f5"],
-      [42, -98, "#fff4e6", "#f2a65a"],
-      [40, 108, "#f0fbf4", "#5bc28c"],
-      [-18, 128, "#f7f1ff", "#9b80e0"],
-      [-24, -124, "#fff2f6", "#f07da0"],
-      [26, -152, "#eef8ff", "#5fa8e6"],
-      [14, -118, "#fff7e2", "#e88b52"],
-    ],
-    [],
-  );
-  const trees = useMemo(
-    () => [
-      [34, 34],
-      [32, -28],
-      [-28, 22],
-      [-28, -22],
-      [6, 58],
-      [4, -62],
-      [36, 136],
-      [-34, 146],
-      [-32, -142],
-      [46, 168],
-      [-48, 88],
-      [-48, -110],
-    ],
-    [],
-  );
-
+/** 大阪の GLB（高画質だけ。梅田の グリッドの ビル・あべのの ガラスビル・道頓堀の 雑居ビル 2・商店街の 入口）。 */
+function OsakaGlbs() {
+  const L = LANDMARK;
   return (
-    <group>
-      {/* パステルのミニチュア住宅・お店 */}
-      {houses.map(([lat, lon, wall, roof], i) => {
-        const tf = surfaceTransform(lat, lon, PLANET_RADIUS - 0.02);
-        return (
-          <group key={`h-${i}`} position={tf.position} quaternion={tf.quaternion}>
-            <mesh position={[0, 0.09, 0]}>
-              <boxGeometry args={[0.17, 0.14, 0.15]} />
-              <meshStandardMaterial color={wall} roughness={0.85} />
-            </mesh>
-            <mesh position={[0, 0.19, 0]} rotation={[0, Math.PI / 4, 0]}>
-              <coneGeometry args={[0.14, 0.09, 4]} />
-              <meshStandardMaterial color={roof} roughness={0.75} />
-            </mesh>
-          </group>
-        );
-      })}
-      {/* 季節の木・桜並木 */}
-      {trees.map(([lat, lon], i) => {
-        const tf = surfaceTransform(lat!, lon!, PLANET_RADIUS - 0.02);
-        return (
-          <group key={`t-${i}`} position={tf.position} quaternion={tf.quaternion}>
-            <MiniTree position={[0, 0, 0]} color={treeColor} scale={0.9} />
-          </group>
-        );
-      })}
-    </group>
+    <>
+      <At {...L.O2_gridTower} lift={-0.01}>
+        <JpProp url="neon/grid-tower" position={[0, 0, 0]} scale={0.62 / 160} />
+      </At>
+      <At {...L.O14_abeno} lift={-0.01}>
+        <JpProp url="neon/glass-tower" position={[0, 0, 0]} scale={0.8 / 170} />
+      </At>
+      {[-29.5, -18].map((lon) => (
+        <At key={lon} lat={-27} lon={lon} flip lift={-0.02}>
+          <JpProp url="town/zakkyo1" position={[0, 0, 0]} scale={0.012} />
+        </At>
+      ))}
+      <At {...L.O15_shotengai}>
+        <JpProp url="town/arcade" position={[0, 0, 0.25]} scale={0.0128} />
+      </At>
+    </>
   );
 }

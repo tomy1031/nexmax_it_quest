@@ -1,16 +1,23 @@
 import * as THREE from "three";
 import type { Season } from "@/lib/season";
 import type { AreaTheme } from "@/three/town-layout";
-import { AREA_GLOBE_COORDS } from "@/three/planet/planet-layout";
+import { AREA_GLOBE_COORDS, LANDMARK, texturePoint } from "@/three/planet/planet-layout";
 
 /** 大きな湖を置かず、明るい芝生・細い大阪の川・環状道路・8エリアの広場を描いたパステル地表テクスチャ。 */
-export function createOsakaPlanetTexture(night: boolean, season: Season): THREE.CanvasTexture {
+export function createOsakaPlanetTexture(
+  night: boolean,
+  season: Season,
+  low = false,
+): THREE.CanvasTexture {
+  // 絵は 1024×512 の 座標で 描き、高画質は 2倍（2048×1024）に 広げる（14章 §5）
   const w = 1024;
   const h = 512;
+  const k = low ? 1 : 2;
   const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = w * k;
+  canvas.height = h * k;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(k, k);
 
   // 1. 季節ごとの明るくやさしい芝生ベース
   const baseGreen = night
@@ -132,9 +139,102 @@ export function createOsakaPlanetTexture(night: boolean, season: Season): THREE.
     ctx.fill();
   }
 
+  drawLandmarkGround(ctx, night, w, h);
+
   const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = low ? 1 : 4;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.needsUpdate = true;
   return tex;
+}
+
+/**
+ * 名所の 足もとの 地面（14章 §2〜§4）: 大阪城の 堀・道頓堀川・金閣の 池・神戸の 港・ネオンモールの 駐車場。
+ * 球の 上の 大きさを 合わせるため、横の 長さは 緯度で 広げる（1/cos 緯度）。
+ */
+function drawLandmarkGround(ctx: CanvasRenderingContext2D, night: boolean, w: number, h: number) {
+  const L = LANDMARK;
+  const water = night ? "#2a4f96" : "#5cc6f7";
+  const waterEdge = night ? "#6f7fa8" : "#e9e2d2";
+  const P = (lat: number, lon: number) => texturePoint(lat, lon, w, h);
+  const wide = (lat: number) => 1 / Math.cos(THREE.MathUtils.degToRad(lat));
+  const ellipse = (lat: number, lon: number, rx: number, ry: number) => {
+    const [x, y] = P(lat, lon);
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx * wide(lat), ry, 0, 0, Math.PI * 2);
+  };
+
+  // 大阪城の 堀（石垣の まわりの 水の 輪）
+  ctx.save();
+  ellipse(L.O1_castle.lat, L.O1_castle.lon, 50, 50);
+  ctx.strokeStyle = waterEdge;
+  ctx.lineWidth = 11;
+  ctx.stroke();
+  ctx.strokeStyle = water;
+  ctx.lineWidth = 7;
+  ctx.stroke();
+  ctx.restore();
+
+  // 道頓堀川（-30, 経度 -34〜-10。幅 0.07 ≒ 6.5px）
+  ctx.save();
+  ctx.lineCap = "round";
+  const [x0, y0] = P(L.O6_river.lat, L.O6_river.lon0);
+  const [x1] = P(L.O6_river.lat, L.O6_river.lon1);
+  for (const [col, lw] of [
+    [waterEdge, 11],
+    [water, 6.5],
+  ] as const) {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y0);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 金閣の 池（だ円 26×16px）と 小さな 島
+  ctx.fillStyle = waterEdge;
+  ellipse(L.K2_kinkaku.lat, L.K2_kinkaku.lon + 1, 16, 10);
+  ctx.fill();
+  ctx.fillStyle = water;
+  ellipse(L.K2_kinkaku.lat, L.K2_kinkaku.lon + 1, 13, 8);
+  ctx.fill();
+  ctx.fillStyle = night ? "#3d5a6e" : "#8ccf6a";
+  ellipse(L.K2_kinkaku.lat - 1, L.K2_kinkaku.lon + 4, 3, 2);
+  ctx.fill();
+
+  // 神戸の 港（だ円 60×36px）と 突堤
+  ctx.fillStyle = waterEdge;
+  ellipse(L.B2_harbor.lat, L.B2_harbor.lon, 33, 20);
+  ctx.fill();
+  ctx.fillStyle = water;
+  ellipse(L.B2_harbor.lat, L.B2_harbor.lon, 30, 18);
+  ctx.fill();
+  ctx.strokeStyle = waterEdge;
+  ctx.lineWidth = 3;
+  const [hx, hy] = P(L.B2_harbor.lat, L.B2_harbor.lon);
+  ctx.beginPath();
+  ctx.moveTo(hx + 18, hy - 16);
+  ctx.lineTo(hx + 12, hy + 2);
+  ctx.moveTo(hx - 20, hy - 14);
+  ctx.lineTo(hx - 26, hy - 2);
+  ctx.stroke();
+
+  // ネオンモールの 駐車場（正面＝北の 側。灰色の 地に 白い 線）
+  const [px0, py0] = P(L.K7_neonMall.lat + 9.5, L.K7_neonMall.lon - 9);
+  const [px1, py1] = P(L.K7_neonMall.lat + 4.5, L.K7_neonMall.lon + 9);
+  ctx.fillStyle = night ? "#4a4e66" : "#d9dbe2";
+  ctx.fillRect(px0, py0, px1 - px0, py1 - py0);
+  ctx.strokeStyle = night ? "#8a8fae" : "#ffffff";
+  ctx.lineWidth = 1;
+  for (let x = px0 + 3; x < px1; x += 4) {
+    ctx.beginPath();
+    ctx.moveTo(x, py0 + 1);
+    ctx.lineTo(x, py0 + (py1 - py0) * 0.4);
+    ctx.moveTo(x, py1 - 1);
+    ctx.lineTo(x, py1 - (py1 - py0) * 0.4);
+    ctx.stroke();
+  }
 }
