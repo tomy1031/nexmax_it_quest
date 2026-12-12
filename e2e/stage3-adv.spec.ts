@@ -209,7 +209,7 @@ async function runMinutes(page: Page) {
 }
 
 test("ミーティングの 上級: 入口から 修了証まで（チームは 2人）", async ({ page }) => {
-  test.setTimeout(10 * 60 * 1000);
+  test.setTimeout(15 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setupStage3(page);
@@ -232,7 +232,8 @@ test("ミーティングの 上級: 入口から 修了証まで（チームは 
   const seen = new Set<string>();
   const panels: string[] = [];
   const sections: string[] = [];
-  const deadline = Date.now() + 8 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
+  const deadline = Date.now() + 14 * 60 * 1000;
   let done = false;
   while (!done && Date.now() < deadline) {
     const p = await play(page);

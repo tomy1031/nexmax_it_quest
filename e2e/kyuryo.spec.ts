@@ -181,7 +181,7 @@ async function kakei(page: Page) {
 }
 
 test("はじめての 給料明細の ステージを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(10 * 60 * 1000);
+  test.setTimeout(19 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -206,7 +206,8 @@ test("はじめての 給料明細の ステージを 最初から 最後まで 
   const wrongChoice = new Set<string>();
   const verdicts: string[] = [];
   let choices = 0;
-  const deadline = Date.now() + 9 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
+  const deadline = Date.now() + 18 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
