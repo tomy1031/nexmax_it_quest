@@ -62,7 +62,7 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // 日報を クリアする 前は 開かない（1週目）。開発の ?unlock=1 で 開く
+  // ステージ3（配属）を クリアする 前は 開かない（1週目の 金曜日）。開発の ?unlock=1 で 開く
   await page.goto("/stages");
   await page.getByTestId("stage-tab-nomikai").click();
   await expect(page.getByTestId("stage-card-nomikai")).toHaveAttribute("data-locked", "true");

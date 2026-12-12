@@ -55,7 +55,7 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // 1日目の 最後の 店。ステージ2を クリアする 前は 開かない。開発の ?unlock=1 で 開く
+  // 1日目の 最後の 店。勤怠を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
   await page.getByTestId("stage-tab-konbini").click();
   await expect(page.getByTestId("stage-card-konbini")).toHaveAttribute("data-locked", "true");

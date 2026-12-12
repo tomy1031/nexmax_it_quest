@@ -105,22 +105,25 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "normal");
 
-  // 全 28 ステージが 6 エリアに 整理されている（docs/design/12_1日目の流れ.md §2）
+  // 全 28 ステージが 7 エリア（日と 週）に 整理されている（docs/design/13_週ごとの並び.md §3）
   const all = await allSpots(page);
   expect(all).toHaveLength(28);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
+  // ランチの あとは セキュリティ。バグ探し（ステージ2）は まだ 開かない（tomy さん 2026-12-12）
+  expect(all.find((s) => s.id === "security")).toMatchObject({ locked: false });
+  expect(all.find((s) => s.id === "2")).toMatchObject({ locked: true });
   expect(all.find((s) => s.id === "life")!.words!.found).toBe(2);
   expect(all.find((s) => s.id === "life")!.words!.total).toBeGreaterThan(2);
   expect(all.find((s) => s.id === "1")!.words).toBeNull();
 
-  // 初期表示は エリア1（1日目。3けん）。右の ステージ一覧より 左の 3D 領域に 見やすく 並ぶ
+  // 初期表示は エリア1（1日目：入社と 研修。3けん）。右の ステージ一覧より 左の 3D 領域に 見やすく 並ぶ
   const area1 = await spots(page);
-  expect(area1.map((s) => s.id)).toEqual(["1", "life", "2"]);
-  // 次に 遊ぶ ステージ（ステージ2）だけが 光り、はじめから 選ばれて いる
+  expect(area1.map((s) => s.id)).toEqual(["1", "life", "security"]);
+  // 次に 遊ぶ ステージ（セキュリティ）だけが 光り、はじめから 選ばれて いる
   await expect(page.locator('[data-next="true"][data-testid^="stage-tab-"]')).toHaveCount(1);
-  await expect(page.getByTestId("stage-tab-2")).toHaveAttribute("data-next", "true");
-  await expect(page.getByTestId("stage-tab-2")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("stage-tab-security")).toHaveAttribute("data-next", "true");
+  await expect(page.getByTestId("stage-tab-security")).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("area-tab-day1")).toHaveAttribute("data-next", "true");
   const listBox = await page.getByTestId("town-map").boundingBox();
   for (const s of area1) {
@@ -141,53 +144,63 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   await expect(page.getByTestId("shop-words-lunch")).toHaveAttribute("data-found", "2");
   await expect(page.getByTestId("shop-words-lunch")).toContainText("2 /");
 
-  // エリア4（Aoba の 仕事）に 切り替え → 6けんが 3D に 出る → ステージ3 を クリック
-  await page.getByTestId("area-tab-aoba").click();
+  // エリア5（2週目。6けん）に 切り替え → 6けんが 3D に 出る → 電話を クリック
+  await page.getByTestId("area-tab-week2").click();
   await expect
     .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual(["review", "shitsumon", "3", "mail", "denwa", "shogai"]);
-  await clickBuilding(page, "3");
-  await expect(page.getByTestId("stage-card-3")).toBeVisible();
+    .toEqual(["ame", "mail", "denwa", "yakusho", "ginko", "gomi"]);
+  await clickBuilding(page, "denwa");
+  await expect(page.getByTestId("stage-card-denwa")).toBeVisible();
   await page.waitForTimeout(600);
-  await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
+  await page.screenshot({ path: "e2e-screens/town3d-area5.png" });
 
-  // エリア2（1日目の 午後。セキュリティ・依頼・勤怠・コンビニ）→ ロック中の コンビニも 押せる
+  // エリア2（1日目：はじめての 仕事。バグ探し・依頼・勤怠・コンビニ）→ ロック中の コンビニも 押せる
   await page.getByTestId("area-tab-day1pm").click();
   await expect
     .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual(["security", "irai", "kintai", "konbini"]);
+    .toEqual(["2", "irai", "kintai", "konbini"]);
   await clickBuilding(page, "konbini");
   await expect(page.getByTestId("stage-card-konbini")).toBeVisible();
   await expect(page.getByTestId("stage-card-konbini")).toContainText("クリアすると");
-
-  // エリア5（町の 生活）に 切り替え → 6けん。先頭は スーパー
-  await page.getByTestId("area-tab-town").click();
-  await expect
-    .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual(["supermarket", "ame", "kusuri", "byoin", "yakusho", "ginko"]);
   await page.waitForTimeout(600);
-  await page.screenshot({ path: "e2e-screens/town3d-area5.png" });
+  await page.screenshot({ path: "e2e-screens/town3d-area2.png" });
 
   // エリア3（1週目）→ 5けん。先頭は 2日目の 朝の 電話の 取り次ぎ
   await page.getByTestId("area-tab-week1").click();
   await expect
     .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual(["toritsugi", "life2", "nippo", "nomikai", "kaerimichi"]);
+    .toEqual(["toritsugi", "life2", "nippo", "review", "shitsumon"]);
   await page.waitForTimeout(600);
-  await page.screenshot({ path: "e2e-screens/town3d-area2.png" });
+  await page.screenshot({ path: "e2e-screens/town3d-area3.png" });
 
-  // エリア6（暮らしと そなえ）に 切り替え → 4けんが 3D に 出る
-  await page.getByTestId("area-tab-kurashi").click();
+  // エリア4（1週目の 金曜日と 週末）→ 配属・歓迎会・帰りの 電車・日曜日の スーパー
+  await page.getByTestId("area-tab-week1end").click();
   await expect
     .poll(async () => (await spots(page)).map((s) => s.id))
-    .toEqual(["gomi", "yubin", "bosai", "kyuryo"]);
-  // エリアの 札は 6つ。帯は 横に 動き、選んだ 札は 帯の 見える 所に 入る（崩れない）
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(6);
+    .toEqual(["3", "nomikai", "kaerimichi", "supermarket"]);
+  await clickBuilding(page, "3");
+  await expect(page.getByTestId("stage-card-3")).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
+
+  // エリア6（3週目）→ 3けん
+  await page.getByTestId("area-tab-week3").click();
+  await expect
+    .poll(async () => (await spots(page)).map((s) => s.id))
+    .toEqual(["kusuri", "byoin", "yubin"]);
+
+  // エリア7（5月から 秋へ）に 切り替え → 3けんが 3D に 出る
+  await page.getByTestId("area-tab-later").click();
+  await expect
+    .poll(async () => (await spots(page)).map((s) => s.id))
+    .toEqual(["shogai", "kyuryo", "bosai"]);
+  // エリアの 札は 7つ。帯は 横に 動き、選んだ 札は 帯の 見える 所に 入る（崩れない）
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(7);
   const nav = await page
     .locator("nav")
     .filter({ has: page.getByTestId("area-tab-day1") })
     .boundingBox();
-  for (const id of ["kurashi", "day1"]) {
+  for (const id of ["later", "day1"]) {
     if (id === "day1") await page.getByTestId("area-tab-day1").click();
     await page.waitForTimeout(500);
     const box = await page.getByTestId(`area-tab-${id}`).boundingBox();
@@ -195,16 +208,18 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
     expect(box!.x + box!.width).toBeLessThanOrEqual(Math.min(1280, nav!.x + nav!.width) + 1);
     expect(box!.height).toBeLessThan(70);
   }
-  await page.getByTestId("area-tab-kurashi").click();
-  await clickBuilding(page, "yubin");
-  await expect(page.getByTestId("stage-card-yubin")).toBeVisible();
+  await page.getByTestId("area-tab-later").click();
+  await clickBuilding(page, "kyuryo");
+  await expect(page.getByTestId("stage-card-kyuryo")).toBeVisible();
   await page.waitForTimeout(600);
-  await page.screenshot({ path: "e2e-screens/town3d-area6.png" });
+  await page.screenshot({ path: "e2e-screens/town3d-area7.png" });
 
   // 右の 縦型一覧から ランチを 押すと、エリア1 に 自動で 戻って ランチの カードが 開く
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("stage-card-life")).toBeVisible();
-  await expect.poll(async () => (await spots(page)).map((s) => s.id)).toEqual(["1", "life", "2"]);
+  await expect
+    .poll(async () => (await spots(page)).map((s) => s.id))
+    .toEqual(["1", "life", "security"]);
 
   // 縦型一覧・カード・左下の 札が 重ならない
   const map = await page.getByTestId("town-map").boundingBox();

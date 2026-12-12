@@ -386,18 +386,24 @@ export function StageSelect() {
                         ✦
                       </span>
                     )}
-                    <span className="flex flex-col leading-tight">
+                    {/* 選んで いない 札は、クリアの 数を 名前の 下に 置いて はばを せまく する（7つ 以上でも 1280 に 入る） */}
+                    <span
+                      className={`flex leading-tight ${on ? "flex-col" : "flex-col items-start gap-0.5"}`}
+                    >
                       <span className="flex items-center gap-1.5 text-xs font-black">
                         <RubyText text={t(area.badgeKey)} />
-                        <span
-                          className={`py-0.2 rounded-full px-1.5 text-[10px] font-extrabold ${
-                            on ? "bg-white/25 text-white" : "bg-[#5c463a] text-white"
-                          }`}
-                        >
+                        {on && (
+                          <span className="py-0.2 rounded-full bg-white/25 px-1.5 text-[10px] font-extrabold text-white">
+                            {prog.done}/{prog.total}
+                          </span>
+                        )}
+                      </span>
+                      {!on && (
+                        <span className="py-0.2 rounded-full bg-[#5c463a] px-1.5 text-[10px] font-extrabold text-white">
                           {prog.done}/{prog.total}
                         </span>
-                      </span>
-                      {/* エリアの 名前は 選んで いる 札だけ（6つの 札が 1280 の はばに 入る。§7 文字を 減らす） */}
+                      )}
+                      {/* エリアの 名前は 選んで いる 札だけ（7つの 札が 1280 の はばに 入る。§7 文字を 減らす） */}
                       {on && (
                         <span className="text-[11px] font-bold text-white/95">
                           <RubyText text={t(area.subKey)} />
