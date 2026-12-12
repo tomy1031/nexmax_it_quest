@@ -6352,6 +6352,134 @@
         "where": "有給休暇"
       },
       "example": "私用で、午後から 休みます。"
+    },
+    {
+      "id": "kaisoku",
+      "word": "快速",
+      "icon": "🚄",
+      "easy": "止まる 駅が 少ない、速い 電車です。",
+      "en": "rapid train (skips some stations)",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "快速でも、稲荷には 止まります！",
+        "where": "京都の 週末"
+      },
+      "example": "快速に 乗ると、早く 着きます。"
+    },
+    {
+      "id": "teishaeki",
+      "word": "停車駅",
+      "icon": "🚉",
+      "easy": "電車が 止まる 駅です。",
+      "en": "stations where a train stops",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "停車駅の 表を 見よう",
+        "where": "京都の 週末"
+      },
+      "example": "停車駅を 表で 調べます。"
+    },
+    {
+      "id": "jinja",
+      "word": "神社",
+      "icon": "⛩️",
+      "easy": "日本の 神さまの 所です。入口に 鳥居が あります。",
+      "en": "Shinto shrine",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "鳥居は、神社の 入口です。",
+        "where": "京都の 週末"
+      },
+      "example": "週末に 神社へ 行きました。"
+    },
+    {
+      "id": "torii",
+      "word": "鳥居",
+      "icon": "⛩️",
+      "easy": "神社の 入口の 門です。",
+      "en": "shrine gate (torii)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "駅の 前に、大きい 赤い 鳥居が あります。",
+        "where": "京都の 週末"
+      },
+      "example": "鳥居の 前で おじぎを します。"
+    },
+    {
+      "id": "temizu",
+      "word": "手水",
+      "icon": "🚰",
+      "easy": "お参りの 前に、手と 口を 洗う 水です。",
+      "en": "purification water (wash hands and mouth before praying)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "手水舎へ 行こう",
+        "where": "京都の 週末"
+      },
+      "example": "手水で 手を 洗います。"
+    },
+    {
+      "id": "omairi",
+      "word": "お参り",
+      "icon": "🙏",
+      "easy": "神社や お寺で、神さまに あいさつを する ことです。",
+      "en": "visiting a shrine or temple to pray",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "お参りの 前に、手と 口を 洗います。",
+        "where": "京都の 週末"
+      },
+      "example": "お正月に お参りを します。"
+    },
+    {
+      "id": "negai",
+      "word": "願い",
+      "forms": ["願いごと"],
+      "icon": "🌟",
+      "easy": "「〜に なると いいな」と 思う ことです。",
+      "en": "wish",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "手を 合わせて、願いごとを します。",
+        "where": "京都の 週末"
+      },
+      "example": "願いは 日本語が 上手に なる ことです。"
+    },
+    {
+      "id": "shashin",
+      "word": "写真",
+      "icon": "📷",
+      "easy": "カメラや スマホで 撮った 絵です。",
+      "en": "photo",
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 7,
+      "used": {
+        "text": "人の じゃまに ならない 所で、写真を 撮ろう",
+        "where": "京都の 週末"
+      },
+      "example": "スマホで 写真を 撮ります。"
+    },
+    {
+      "id": "omiyage",
+      "word": "おみやげ",
+      "icon": "🎁",
+      "easy": "旅行の 所で 買って、人に あげる 物です。",
+      "en": "souvenir (often sweets for coworkers)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "これ、京都の おみやげです。",
+        "where": "京都の 週末"
+      },
+      "example": "会社に おみやげを 持って 行きます。"
     }
   ]
 }

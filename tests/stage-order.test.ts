@@ -50,6 +50,7 @@ describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）",
     expect(tabs("week1")).toEqual(["toritsugi", "life2", "nippo", "review", "shitsumon"]);
     expect(tabs("week1end")).toEqual([3, "nomikai", "kaerimichi", "supermarket"]);
     expect(tabs("week2")).toEqual(["ame", "mail", "denwa", "yakusho", "ginko", "gomi"]);
+    expect(tabs("weekend2")).toEqual(["kyoto"]);
     expect(tabs("week3")).toEqual(["kusuri", "byoin", "yubin"]);
     expect(tabs("later")).toEqual(["shogai", "kyuryo", "yukyu", "bosai"]);
   });
@@ -61,13 +62,34 @@ describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）",
     });
   });
 
-  it("有給休暇は エリア7（5月から 秋へ）の 給料明細の あと・地震の 前（docs/design/13_週ごとの並び.md §5）", () => {
+  it("有給休暇は エリア8（5月から 秋へ）の 給料明細の あと・地震の 前（docs/design/13_週ごとの並び.md §5）", () => {
     const later = STAGE_ORDER.filter((s) => s.area === "later").map((s) => s.tab);
     expect(later).toEqual(["shogai", "kyuryo", "yukyu", "bosai"]);
     expect(STAGE_ORDER.find((s) => s.tab === "yukyu")?.after).toEqual(["kyuryo"]);
     expect(STAGE_ORDER.find((s) => s.tab === "bosai")?.after).toEqual(["yukyu"]);
     expect(openOf({ shogai: done }).get("yukyu")).toBe(false);
     expect(openOf({ kyuryo: done }).get("yukyu")).toBe(true);
+  });
+
+  it("京都（週末の 観光）は 2週目の あとの エリア6。ごみの あとに 開き、薬局は 京都の あとに 開く（§8）", () => {
+    expect(AREAS.map((a) => a.id)).toEqual([
+      "day1",
+      "day1pm",
+      "week1",
+      "week1end",
+      "week2",
+      "weekend2",
+      "week3",
+      "later",
+    ]);
+    expect(STAGE_ORDER.find((s) => s.tab === "kyoto")?.after).toEqual(["gomi"]);
+    expect(STAGE_ORDER.find((s) => s.tab === "kusuri")?.after).toEqual(["kyoto"]);
+    expect(openOf({ ginko: done }).get("kyoto")).toBe(false);
+    expect(openOf({ gomi: done }).get("kyoto")).toBe(true);
+    expect(openOf({ gomi: done }).get("kusuri")).toBe(false);
+    expect(openOf({ kyoto: done }).get("kusuri")).toBe(true);
+    // 京都は 前の 並びに 無い ので、LEGACY_ORDER に 入れない
+    expect(LEGACY_ORDER.some(([save]) => save === "kyoto")).toBe(false);
   });
 
   it("保存の id は 今までと 同じで、重ならない", () => {

@@ -37,7 +37,8 @@ export type StageTab =
   | "review"
   | "denwa"
   | "shitsumon"
-  | "mail";
+  | "mail"
+  | "kyoto";
 
 export interface AreaDef {
   id: AreaTheme;
@@ -95,17 +96,26 @@ export const AREAS: readonly AreaDef[] = [
     accent: "#2d87d0",
   },
   {
-    id: "week3",
+    id: "weekend2",
     badgeKey: "select.area6",
     subKey: "select.area6Sub",
+    // 鳥居の 絵は まだ 無い（docs/gemini/ に 相談を まとめる）。それまでは 生活の 絵を 使う
+    iconImg: "img/ui/area-life.webp",
+    tint: "bg-[#fff0ec]/92 border-[#f5c3b6]",
+    accent: "#d6533c",
+  },
+  {
+    id: "week3",
+    badgeKey: "select.area7",
+    subKey: "select.area7Sub",
     iconImg: "img/ui/area-life.webp",
     tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]",
     accent: "#7a5bd0",
   },
   {
     id: "later",
-    badgeKey: "select.area7",
-    subKey: "select.area7Sub",
+    badgeKey: "select.area8",
+    subKey: "select.area8Sub",
     iconImg: "img/ui/area-team.webp",
     tint: "bg-[#eefaf8]/92 border-[#b3e3dc]",
     accent: "#2a9a8c",
@@ -136,7 +146,7 @@ export interface StageNode {
 
 /**
  * ステージの 並び（docs/design/13_週ごとの並び.md §3 の 表の 順。日と 週の 順に 1本の 道）。
- * まだ 無い ステージ（週末の 観光）は、それぞれの PR で ここに 1つ 足す（★の コメントの 所）。
+ * まだ 無い ステージ（3週目の 奈良・5月の 神戸）は、それぞれの PR で ここに 1つ 足す（docs/design/13_週ごとの並び.md §8）。
  * 足す ときは、その ステージの after を「1つ 前」に し、その 次の ステージの after を 足した ステージに 直す。
  * 並びを 変えても、前の 並びで 進んで いた 人の 所は 閉じない（LEGACY_ORDER と stageStates）。
  */
@@ -336,7 +346,6 @@ export const STAGE_ORDER: readonly StageNode[] = [
   },
 
   // エリア5 2週目：お客さまと 手続き（仕事は メール・電話。生活は 区役所 → 銀行 → ごみ）
-  // ★ 2週目の 週末の 観光（京都）は、エリア5の あとに 新しい エリア（週末）を 作って 足す（docs/design/13_週ごとの並び.md §5）。
   {
     tab: "ame",
     save: "ame",
@@ -408,12 +417,26 @@ export const STAGE_ORDER: readonly StageNode[] = [
     words: true,
   },
 
-  // エリア6 3週目：体と 家の こと（風邪 → 病院 → 不在票）
+  // エリア6 2週目の 週末（土曜日に 京都へ 日帰り。ひとりで 行き、月曜日の 朝に 先輩へ 話す。docs/design/13_週ごとの並び.md §6-1）
+  {
+    tab: "kyoto",
+    save: "kyoto",
+    area: "weekend2",
+    after: ["gomi"],
+    labelKey: "select.tabKyoto",
+    icon: "⛩️",
+    roof: "#d6533c",
+    wall: "#fff3e6",
+    kind: "shop",
+    words: true,
+  },
+
+  // エリア7 3週目：体と 家の こと（風邪 → 病院 → 不在票）
   {
     tab: "kusuri",
     save: "kusuri",
     area: "week3",
-    after: ["gomi"],
+    after: ["kyoto"],
     labelKey: "select.tabKusuri",
     icon: "💊",
     roof: "#3aa0d8",
@@ -446,7 +469,7 @@ export const STAGE_ORDER: readonly StageNode[] = [
     words: true,
   },
 
-  // エリア7 5月から 秋へ（本番の エラー → はじめての 給料 → 有給休暇（10月）→ 地震の そなえ）
+  // エリア8 5月から 秋へ（本番の エラー → はじめての 給料 → 有給休暇（10月）→ 地震の そなえ）
   {
     tab: "shogai",
     save: "shogai",

@@ -1922,6 +1922,93 @@
         "retry": "「休み」「曜日」「引きつぎ」を 入れて、相談しましょう。"
       },
       "closing": "分かりました。申請して ください。"
+    },
+    {
+      "id": "kyoto-negai",
+      "partner": "nexmax",
+      "voice": "Zephyr",
+      "persona": "You are Nexmax, a cheerful guide mascot. The learner (%nickname%) is visiting Fushimi Inari Taisha in Kyoto on a Saturday and is making a wish at the shrine. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the learner says a wish ending with 「〜ますように」, answer only: 「すてきな 願いですね。」 If you could not understand, say only: 「もう 一度、お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never ask questions. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "願いごとを、1つ 言いましょう。",
+          "hint": "「〜が できますように。」「〜に なれますように。」",
+          "check": [["ますように"]],
+          "need": 1,
+          "retry": "最後に「〜ますように。」を 付けます。"
+        }
+      ],
+      "closing": "すてきな 願いですね。",
+      "optional": true,
+      "write": {
+        "ask": "願いごとを、1つ 書きましょう。",
+        "hint": "「日本語が 上手に なりますように。」のように、最後に「〜ますように。」",
+        "check": [["ますように"]],
+        "need": 1,
+        "retry": "最後に「〜ますように。」を 付けます。"
+      }
+    },
+    {
+      "id": "kyoto-shumatsu",
+      "partner": "hendy",
+      "voice": "Puck",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is Monday morning. Last Saturday the new employee %nickname% (full name: %name%) went alone to Fushimi Inari Taisha in Kyoto. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "週末、何を しましたか。",
+          "hint": "「京都の 伏見稲荷大社へ 行きました。」",
+          "check": [
+            ["京都", "伏見", "稲荷", "きょうと", "ふしみ", "いなり"],
+            ["行きました", "いきました"]
+          ],
+          "need": 2,
+          "retry": "どこへ 行きましたか。「〜へ 行きました。」で 言います。"
+        },
+        {
+          "kind": "answer",
+          "ask": "どうでしたか。",
+          "hint": "「鳥居が きれいでした。」「楽しかったです。」",
+          "check": [
+            [
+              "きれい",
+              "楽しかった",
+              "たのしかった",
+              "よかった",
+              "すごかった",
+              "おもしろかった",
+              "おいしかった",
+              "大きかった",
+              "おおきかった"
+            ]
+          ],
+          "need": 1,
+          "retry": "「きれいでした」「楽しかったです」など、どうだったかを 言います。"
+        }
+      ],
+      "closing": "伏見稲荷、いいですね！",
+      "optional": true,
+      "write": {
+        "ask": "週末、何を しましたか。",
+        "hint": "「京都へ 行きました。鳥居が きれいでした。」のように 2文で。",
+        "check": [
+          ["京都", "伏見", "稲荷", "きょうと", "ふしみ", "いなり"],
+          ["行きました", "いきました"],
+          [
+            "きれい",
+            "楽しかった",
+            "たのしかった",
+            "よかった",
+            "すごかった",
+            "おもしろかった",
+            "おいしかった",
+            "大きかった",
+            "おおきかった"
+          ]
+        ],
+        "need": 3,
+        "retry": "どこへ 行ったか と、どうだったか の 2つを 書きます。"
+      }
     }
   ]
 }

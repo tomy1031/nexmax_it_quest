@@ -18,6 +18,7 @@ import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
 import yukyu from "@content/stages/yukyu.json";
+import kyoto from "@content/stages/kyoto.json";
 import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
@@ -60,6 +61,7 @@ export const PLACES = [
   "gomi",
   "bosai",
   "yubin",
+  "kyoto",
   "other",
 ] as const;
 export type PlaceId = (typeof PLACES)[number];
@@ -102,6 +104,8 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "street-rain": "town",
   "tennoji-rain": "station",
   "awaza-gate": "station",
+  "kyoto-eki": "station",
+  inari: "kyoto",
 };
 
 export function placeOfScene(scene: string | null | undefined): PlaceId | undefined {
@@ -149,6 +153,7 @@ const STAGES = [
   kyuryo,
   kaerimichi,
   ame,
+  kyoto,
 ] as {
   sections: SectionLike[];
 }[];
@@ -203,6 +208,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   bosai: [bosai],
   yubin: [yubin],
   kyuryo: [kyuryo],
+  kyoto: [kyoto],
 };
 
 /** 店の 中の 字（src/stages/life の WordSpot と はり紙）。台本の 予告に ない ことばも ここで 数える。 */
@@ -220,6 +226,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   bosai: ["hinan-basho", "hinanjo", "tsunami"],
   yubin: ["fuzaihyo", "kakitome", "kigen", "saihaitatsu"],
   kyuryo: ["meisai"],
+  kyoto: ["temizu", "torii", "omiyage"],
 };
 
 /** 店の ことばの id（known = ことばの 助けに ある か）。店で ない ステージは 空。 */

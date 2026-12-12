@@ -33,7 +33,9 @@ export type ChibiMotion =
   | "writing"
   | "calling"
   | "raise"
-  | "point";
+  | "point"
+  /** 神社で 手を たたく（両手を 胸の 前で 2回 合わせる）。 */
+  | "clap";
 
 /**
  * 床（座布団）に 座る 形（docs/design/08_ランチと飲み会.md §3-5）。
@@ -340,6 +342,16 @@ export function Chibi({
         headPitch = -0.08;
         headRoll = -0.06;
         break;
+      case "clap": {
+        // 両手を 胸の 前へ 出し、ぱんぱんと 合わせる（beat が 0 の とき 手が 合わさる）
+        const beat = Math.abs(Math.sin(tt * Math.PI * 1.4));
+        aLx = -1.25;
+        aRx = -1.25;
+        aL = -0.18 + beat * 0.45;
+        aR = 0.18 - beat * 0.45;
+        headPitch = 0.08;
+        break;
+      }
       case "point":
         // 少し前に かがんで、右手で前の物（画面など）を指す
         bodyPitch = 0.22;

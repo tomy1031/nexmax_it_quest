@@ -105,9 +105,9 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "normal");
 
-  // 全 29 ステージが 7 エリア（日と 週）に 整理されている（docs/design/13_週ごとの並び.md §3）
+  // 全 30 ステージが 8 エリア（日と 週。2週目の 週末の 京都を 足した）に 整理されている（docs/design/13_週ごとの並び.md §3）
   const all = await allSpots(page);
-  expect(all).toHaveLength(29);
+  expect(all).toHaveLength(30);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // ランチの あとは セキュリティ。バグ探し（ステージ2）は まだ 開かない（tomy さん 2026-12-12）
@@ -133,7 +133,7 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   }
 
   // 進み具合バーが 表示される
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 29");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 30");
 
   await page.waitForTimeout(1200);
   await page.screenshot({ path: "e2e-screens/town3d-area1.png" });
@@ -183,19 +183,28 @@ test("複数エリアの 3D マップで 建物を 押すと カードが 開き
   await page.waitForTimeout(600);
   await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
 
-  // エリア6（3週目）→ 3けん
+  // エリア6（2週目の 週末）→ 京都 1けん。ロック中の カードも 開く
+  await page.getByTestId("area-tab-weekend2").click();
+  await expect.poll(async () => (await spots(page)).map((s) => s.id)).toEqual(["kyoto"]);
+  await clickBuilding(page, "kyoto");
+  await expect(page.getByTestId("stage-card-kyoto")).toBeVisible();
+  await expect(page.getByTestId("stage-card-kyoto")).toContainText("クリアすると");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "e2e-screens/town3d-area6-kyoto.png" });
+
+  // エリア7（3週目）→ 3けん
   await page.getByTestId("area-tab-week3").click();
   await expect
     .poll(async () => (await spots(page)).map((s) => s.id))
     .toEqual(["kusuri", "byoin", "yubin"]);
 
-  // エリア7（5月から 秋へ）に 切り替え → 4けん（給料明細の あとに 有給）が 3D に 出る
+  // エリア8（5月から 秋へ）に 切り替え → 4けん（給料明細の あとに 有給）が 3D に 出る
   await page.getByTestId("area-tab-later").click();
   await expect
     .poll(async () => (await spots(page)).map((s) => s.id))
     .toEqual(["shogai", "kyuryo", "yukyu", "bosai"]);
-  // エリアの 札は 7つ。帯は 横に 動き、選んだ 札は 帯の 見える 所に 入る（崩れない）
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(7);
+  // エリアの 札は 8つ。帯は 横に 動き、選んだ 札は 帯の 見える 所に 入る（崩れない）
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(8);
   const nav = await page
     .locator("nav")
     .filter({ has: page.getByTestId("area-tab-day1") })

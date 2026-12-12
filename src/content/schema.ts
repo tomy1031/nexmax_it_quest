@@ -117,6 +117,10 @@ export const sceneId = z.enum([
   "street-rain",
   "tennoji-rain",
   "awaza-gate",
+  /** JR 京都駅の 改札の 中（週末の 京都: 停車駅の 表を 読んで 電車を 選ぶ。docs/design/13_週ごとの並び.md §6-1）。 */
+  "kyoto-eki",
+  /** 稲荷駅の 前から 伏見稲荷大社（大きい 鳥居・手水舎・本殿・千本鳥居・おみやげの 店。§6-1）。 */
+  "inari",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
