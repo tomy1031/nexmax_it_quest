@@ -16,11 +16,12 @@ import {
   type ScreenSpec,
 } from "@/factory/office-parts";
 import { OfficeWelfareCorner } from "@/factory/office-perks";
+import { JpMany, JpProp, type JpPlace } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
 import { LAPTOP_SCREEN, LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { BosaiParts } from "@/stages/stage2/bosai-parts";
@@ -63,6 +64,8 @@ import type { Rect, V3 } from "@/three/layout";
  * テスター業務（ステージ2）では ヘンディさんの 状態（電話中・話し中・いそがしい・話しかけOK）が 3D で 変わる。
  * IT の 会社らしい インテリア（docs/design/00_全体設計.md「オフィスの インテリア」）: 机の 画面（コード・ターミナル・ブラウザ）・
  * おくの かべの カンバン（学生の チケットの 付せんが 動く）・CI の 大きい 画面・カレンダー・サーバーの たな・技術書・ヘッドホン。
+ * 机・いす・袖机・卓上の 仕切り・書類の たな・ロッカー・分別の ごみ箱・ソファ・観葉植物・ごみ箱・コートかけは
+ * 日本の 3D 素材（docs/design/12_日本の3D素材.md §10）。天板 0.72m・座面・当たりの 四角は 前と 同じ。
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
@@ -103,12 +106,32 @@ const BLOCKS: Rect[] = [
 const BENCH_X = ISLANDS.flatMap((cx) => DESK_DX.map((dx) => cx + dx));
 const HALF = Math.PI / 2;
 
-// 家具（polyfork の Office キット）。同じ 部品は Many で まとめて 置く
-const AT_BENCH: Place[] = BENCH_X.map((x) => ({ p: [x, 0, 0] }));
-const AT_SCREEN: Place[] = BENCH_X.map((x) => ({ p: [x, 0, -0.035] }));
+// 家具（日本の 素材は JpMany で、polyfork の 小物は Many で まとめて 置く）
+/**
+ * 机（日本の 素材 office/steel-desk。スチールの 平机 1.2m × 0.7m・高さ 0.70m。+z が 座る がわ）。
+ * 2人が 向かい合う 前の 机（1.6m × 1.6m・天板 0.72m）の 大きさに 合わせて、1人 1つを 背中あわせに 置く。
+ * 天板は 前と 同じ 0.72m（上の パソコン・マグカップ・紙が 浮かない）。机の 下は あいて いる（地震の そなえで もぐる）。
+ */
+const DESK_SCALE: [number, number, number] = [1.6 / 1.2, 0.72 / 0.7, 0.8 / 0.7];
+const AT_DESK: JpPlace[] = BENCH_X.flatMap((x) => [
+  { p: [x, 0, FRONT_Z] as [number, number, number], s: DESK_SCALE },
+  { p: [x, 0, BACK_Z] as [number, number, number], r: Math.PI, s: DESK_SCALE },
+]);
+/** 向かい合う 机の 間の 卓上の 仕切り（office/desk-panel 0.7m を 2まいで 1.6m。はさむ 金具の 上が 天板 0.72m）。 */
+const AT_SCREEN: JpPlace[] = BENCH_X.flatMap((x) =>
+  [-0.4, 0.4].map((dx) => ({
+    p: [x + dx, 0.64, 0] as [number, number, number],
+    s: [0.8 / 0.7, 1, 1] as [number, number, number],
+  })),
+);
+/**
+ * いす（office/oa-chair。メッシュの 背・キャスター。素材は +z が 前）。素材の 座面 約0.45m を、
+ * 前の いすの 座面 約0.42m に そろえて 0.94 倍（座る 人の 位置は 前と 同じ）。
+ */
+const CHAIR_SCALE = 0.94;
 const AT_CHAIR: Place[] = BENCH_X.flatMap((x) => [
-  { p: [x, 0, FRONT_Z + 0.85], r: Math.PI },
-  { p: [x, 0, BACK_Z - 0.85] },
+  { p: [x, 0, FRONT_Z + 0.85] as [number, number, number], r: Math.PI, s: CHAIR_SCALE },
+  { p: [x, 0, BACK_Z - 0.85] as [number, number, number], s: CHAIR_SCALE },
 ]);
 /** 手前の 列は ノートパソコン（自分の 席は 光る 画面が 要るので 別に 置く）。 */
 const AT_LAPTOP: Place[] = BENCH_X.filter((x) => x !== MY_DESK[0]).map((x) => ({
@@ -118,11 +141,16 @@ const AT_LAPTOP: Place[] = BENCH_X.filter((x) => x !== MY_DESK[0]).map((x) => ({
 const AT_MONITOR: Place[] = BENCH_X.map((x) => ({ p: [x, 0, -0.15], r: Math.PI }));
 const AT_KEYBOARD: Place[] = BENCH_X.map((x) => ({ p: [x, 0.72, -0.52], r: Math.PI }));
 const AT_MOUSE: Place[] = BENCH_X.map((x) => ({ p: [x - 0.33, 0.72, -0.52], r: Math.PI }));
-const AT_PEDESTAL: Place[] = [
-  { p: [ISLANDS[0]! - 1.9, 0, 0.45], r: -HALF },
-  { p: [ISLANDS[0]! - 1.9, 0, -0.45], r: -HALF },
-  { p: [ISLANDS[1]! + 1.9, 0, 0.45], r: HALF },
-  { p: [ISLANDS[1]! + 1.9, 0, -0.45], r: HALF },
+/**
+ * 袖机（office/desk-wagon。0.4 × 0.6 × 0.55m・引き出しは +z）。前の 袖机と 同じ 0.4 × 0.6 × 0.6m に（奥行きだけ 1.08 倍）。
+ * 島の 外がわの はし。右の 島の 手前は セキュリティの 研修の 引き出し（上の 面 0.6m に かぎ・紙・スタンド）。
+ */
+const WAGON_SCALE: [number, number, number] = [1, 1, 0.6 / 0.554];
+const AT_PEDESTAL: JpPlace[] = [
+  { p: [ISLANDS[0]! - 1.9, 0, 0.45], r: -HALF, s: WAGON_SCALE },
+  { p: [ISLANDS[0]! - 1.9, 0, -0.45], r: -HALF, s: WAGON_SCALE },
+  { p: [ISLANDS[1]! + 1.9, 0, 0.45], r: HALF, s: WAGON_SCALE },
+  { p: [ISLANDS[1]! + 1.9, 0, -0.45], r: HALF, s: WAGON_SCALE },
 ];
 const AT_MUG: Place[] = [
   { p: [HENDY_DESK[0] + 0.5, 0.72, HENDY_DESK[1]] },
@@ -137,15 +165,37 @@ const AT_PAPER: Place[] = [
   { p: [BENCH_X[1]! + 0.5, 0.72, -0.5], r: 0.3 },
   { p: [ISLANDS[1]! + 1.9, 0.6, -0.45], r: HALF },
 ];
-const AT_CUPBOARD: Place[] = [-5.5, -4.7, -3.9].map((x) => ({ p: [x, 0, -4.67] }));
-const AT_LOCKER: Place[] = [-3.2, -2.8, -2.4, -2.0].map((z) => ({ p: [6.65, 0, z], r: -HALF }));
-const AT_PLANTER: Place[] = [
-  // 窓ぎわ
-  { p: [-6.68, 0, -2.2], r: HALF },
-  { p: [-6.68, 0, 1.4], r: HALF },
-  // ソファの 横
-  { p: [-2.9, 0, 4.68], r: Math.PI },
+/**
+ * 書類の たな（office/steel-bookcase。引き違いの 書庫 0.9 × 1.8 × 0.4m）を 0.89 倍して、
+ * 前の たなと 同じ はば 0.8m・高さ 1.6m（上に 技術書が のる）。かべに つける。
+ */
+const AT_CUPBOARD: Place[] = [-5.5, -4.7, -3.9].map((x) => ({ p: [x, 0, -4.71], s: 0.8 / 0.9 }));
+/** ロッカー（office/locker。3段の スチールロッカー 0.3m はば）を 前と 同じ 0.4m はばに して 4列。 */
+const AT_LOCKER: JpPlace[] = [-3.2, -2.8, -2.4, -2.0].map((z) => ({
+  p: [6.62, 0, z] as [number, number, number],
+  r: -HALF,
+  s: [0.4 / 0.3, 1, 1] as [number, number, number],
+}));
+/** 観葉植物（office/plant）: 窓ぎわ（前の 植木の 仕切りの 所に 2つずつ）・ソファの 横・へやの すみ。 */
+const AT_PLANT: Place[] = [
+  { p: [-6.62, 0, -2.6], r: 0.4 },
+  { p: [-6.62, 0, -1.8], r: 2.1, s: 0.9 },
+  { p: [-6.62, 0, 1.0], r: 1.2, s: 0.9 },
+  { p: [-6.62, 0, 1.8], r: 3.0 },
+  { p: [-2.9, 0, 4.62], r: 0.8, s: 1.05 },
 ];
+/** へやの すみの 大きい 観葉植物（画質「軽い」では 置かない）。 */
+const AT_CORNER_PLANT: Place[] = [
+  { p: [-6.4, 0, -4.4], s: 1.15 },
+  { p: [6.5, 0, -4.45], r: 1.4 },
+  { p: [-6.4, 0, 4.4], r: 2.6, s: 0.95 },
+];
+/** 分別の ごみ箱（station/recycle-box。駅と 同じ 1つの 箱を 3つ ならべて、前の 分別の ごみ箱と 同じ はば 1.2m）。 */
+const AT_RECYCLE: Place[] = [-1.32, -0.9, -0.48].map((z) => ({
+  p: [6.66, 0, z],
+  r: -HALF,
+  s: 0.95,
+}));
 const AT_BIN: Place[] = [{ p: [3.3, 0, -4.65] }, { p: [6.6, 0, 1.95] }];
 const AT_ART: Place[] = [
   { p: [0.35, 0.25, 4.87], r: Math.PI },
@@ -283,6 +333,7 @@ export function OfficeFloorScene() {
   const secLocked = useSecurity((s) => s.locked);
   const security = stageId === "security";
 
+  const low = useSettings((s) => s.quality) === "low";
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
 
   const hendyMotion: ChibiMotion =
@@ -450,14 +501,14 @@ export function OfficeFloorScene() {
       </Suspense>
 
       {/* つくえの 島（手前の 列は 人が +z 側、おくの 列は -z 側）。向かい合う 机の 間に 布の 仕切り */}
-      <Many url="office/bench-desk" at={AT_BENCH} />
-      <Many url="office/desk-screen" at={AT_SCREEN} />
-      <Many url="office/task-chair" at={AT_CHAIR} />
+      <JpMany url="office/steel-desk" at={AT_DESK} />
+      {!low && <JpMany url="office/desk-panel" at={AT_SCREEN} />}
+      <JpMany url="office/oa-chair" at={AT_CHAIR} />
       <Many url="home/laptop" at={AT_LAPTOP} />
       <Many url="office/monitor-arm" at={AT_MONITOR} />
       <Many url="office/keyboard" at={AT_KEYBOARD} />
       <Many url="office/mouse" at={AT_MOUSE} />
-      <Many url="office/pedestal" at={AT_PEDESTAL} />
+      <JpMany url="office/desk-wagon" at={AT_PEDESTAL} />
       <Many url="home/mug" at={AT_MUG} />
       <Many url="office/paper-stack" at={AT_PAPER} />
       <Many url="cafe/herb-pot" at={AT_HERB} />
@@ -467,7 +518,7 @@ export function OfficeFloorScene() {
         おくの かべ: 書類の たな（上に 技術書）・カンバン（ホワイトボードに 付せん）・CI の 大きい 画面・
         お茶の コーナー（エスプレッソマシン・ウォーターサーバー・上に 時計）・カレンダー
       */}
-      <Many url="office/cupboard" at={AT_CUPBOARD} />
+      <JpMany url="office/steel-bookcase" at={AT_CUPBOARD} />
       <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
       <KanbanBoard position={[-2.3, 0, -4.84]} />
       {/* 日程の メールでは、同じ 画面に 来週の 予定の 表を 出す（mail-parts.tsx） */}
@@ -487,17 +538,17 @@ export function OfficeFloorScene() {
       <ServerRack position={[5.8, 0, -4.5]} />
 
       {/* 右の かべ: ロッカー・分別の ごみ箱・シュレッダー・プリンター */}
-      <Many url="office/locker-bank" at={AT_LOCKER} />
-      <Prop url="office/recycling" position={[6.68, 0, -0.9]} rotationY={-HALF} />
+      <JpMany url="office/locker" at={AT_LOCKER} />
+      <JpMany url="station/recycle-box" at={AT_RECYCLE} />
       <Prop url="office/shredder" position={[6.6, 0, 0.25]} rotationY={-HALF} />
       <Prop url="office/printer" position={[6.45, 0, 1.2]} rotationY={-HALF} />
-      <Many url="office/bin" at={AT_BIN} />
+      {!low && <JpMany url="office/bin" at={AT_BIN} />}
 
       {/* 手前の かべ: 休む 所（ソファ・ラグ）と コートかけ */}
-      <Prop url="office/sofa" position={[-4.6, 0, 4.48]} rotationY={Math.PI} />
+      <JpProp url="office/sofa" position={[-4.6, 0, 4.48]} rotationY={Math.PI} />
       <Prop url="home/rug" position={[-4.6, 0, 3.55]} />
-      <Prop url="office/coat-rack" position={[4.6, 0, 4.6]} />
-      <Many url="office/planter-divider" at={AT_PLANTER} />
+      {!low && <JpProp url="office/coat-rack" position={[4.6, 0, 4.6]} />}
+      <JpMany url="office/plant" at={AT_PLANT} />
       <Many url="home/wall-art" at={AT_ART} />
 
       {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人）。地震の そなえでは bosai-parts.tsx */}
@@ -525,9 +576,7 @@ export function OfficeFloorScene() {
         </Suspense>
       )}
 
-      <Prop url="home/plant" position={[-6.4, 0, -4.4]} />
-      <Prop url="home/plant" position={[6.5, 0, -4.45]} scale={0.85} />
-      <Prop url="home/plant" position={[-6.4, 0, 4.4]} scale={0.8} />
+      {!low && <JpMany url="office/plant" at={AT_CORNER_PLANT} />}
 
       {/* エレベーターの 戸（はじめに 立つ 所の うしろ） */}
       <mesh position={[3.2, 1.1, 4.88]}>
