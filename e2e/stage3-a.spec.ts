@@ -9,7 +9,7 @@ import { expectWordsDone, PARTNER, play, runStage3, setupStage3, SHOTS } from ".
  */
 test("ステージ3 その1: 配属から 山本社長に あいさつして 席に 座るまで", async ({ page }) => {
   // 日本の 3D 素材に 置きかえた 場面は、CI の 遅い 機械で 前の 2倍 ほど かかる（2026-12-12。確かめる 中身は 同じ）
-  test.setTimeout(24 * 60 * 1000);
+  test.setTimeout(38 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setupStage3(page);
@@ -33,7 +33,7 @@ test("ステージ3 その1: 配属から 山本社長に あいさつして 席
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 
   // 遅い 機械（CI）で 6分ほど。持ち時間は その 2倍
-  const log = await runStage3(page, { stopAt: "s03-listen", minutes: 22 });
+  const log = await runStage3(page, { stopAt: "s03-listen", minutes: 36 });
 
   expect(log.sections).toEqual(["s01-haizoku", "s02-team"]);
   // 場面の 画面を 1つも 飛ばして いない

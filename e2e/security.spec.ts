@@ -338,7 +338,8 @@ async function runStage(page: Page, run: Run) {
   const wrongChoice = new Set<string>();
   let choices = 0;
   let whys = 0;
-  const deadline = Date.now() + 15 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
+  const deadline = Date.now() + 23 * 60 * 1000;
 
   while (Date.now() < deadline) {
     // ポスターの「なぜ？」の カード（カフェ・Wi-Fi）が 開いて いたら、写真を とって とじる
@@ -505,7 +506,7 @@ const ALL_PANELS = [
 ];
 
 test("情報セキュリティの 研修を 最初から 最後まで 通す（キー なし）", async ({ page }) => {
-  test.setTimeout(18 * 60 * 1000);
+  test.setTimeout(24 * 60 * 1000);
   await runStage(page, {
     ai: false,
     tag: "",
@@ -527,7 +528,7 @@ test("情報セキュリティの 研修を 最初から 最後まで 通す（�
 });
 
 test("キーを 入れると 報告と 約束を AI も 見る（2章から）", async ({ page }) => {
-  test.setTimeout(18 * 60 * 1000);
+  test.setTimeout(24 * 60 * 1000);
   const asked = await fakeGemini(page);
   await runStage(page, {
     ai: true,
