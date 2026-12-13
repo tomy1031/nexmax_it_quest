@@ -120,7 +120,6 @@ export const LANDMARK = {
   K4_bamboo: { lat: 32, lon: 182 },
   K5_kyotoTower: { lat: -2, lon: 142 },
   K6_machiya: { lat: 6, lon: 134 },
-  K7_neonMall: { lat: -22, lon: 152 },
   B1_portTower: { lat: -34, lon: -130 },
   B2_harbor: { lat: -44, lon: -132 },
   B3_ijinkan: { lat: 34, lon: -130 },

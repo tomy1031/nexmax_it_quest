@@ -150,7 +150,7 @@ export function createOsakaPlanetTexture(
 }
 
 /**
- * 名所の 足もとの 地面（14章 §2〜§4）: 大阪城の 堀・道頓堀川・金閣の 池・神戸の 港・ネオンモールの 駐車場。
+ * 名所の 足もとの 地面（14章 §2〜§4）: 大阪城の 堀・道頓堀川・金閣の 池・神戸の 港。
  * 球の 上の 大きさを 合わせるため、横の 長さは 緯度で 広げる（1/cos 緯度）。
  */
 function drawLandmarkGround(ctx: CanvasRenderingContext2D, night: boolean, w: number, h: number) {
@@ -221,20 +221,4 @@ function drawLandmarkGround(ctx: CanvasRenderingContext2D, night: boolean, w: nu
   ctx.moveTo(hx - 20, hy - 14);
   ctx.lineTo(hx - 26, hy - 2);
   ctx.stroke();
-
-  // ネオンモールの 駐車場（正面＝北の 側。灰色の 地に 白い 線）
-  const [px0, py0] = P(L.K7_neonMall.lat + 9.5, L.K7_neonMall.lon - 9);
-  const [px1, py1] = P(L.K7_neonMall.lat + 4.5, L.K7_neonMall.lon + 9);
-  ctx.fillStyle = night ? "#4a4e66" : "#d9dbe2";
-  ctx.fillRect(px0, py0, px1 - px0, py1 - py0);
-  ctx.strokeStyle = night ? "#8a8fae" : "#ffffff";
-  ctx.lineWidth = 1;
-  for (let x = px0 + 3; x < px1; x += 4) {
-    ctx.beginPath();
-    ctx.moveTo(x, py0 + 1);
-    ctx.lineTo(x, py0 + (py1 - py0) * 0.4);
-    ctx.moveTo(x, py1 - 1);
-    ctx.lineTo(x, py1 - (py1 - py0) * 0.4);
-    ctx.stroke();
-  }
 }

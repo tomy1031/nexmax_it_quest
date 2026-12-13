@@ -12,6 +12,7 @@ import { LINE } from "@/factory/signs";
 import { t } from "@/lib/t";
 import { Prop } from "@/factory/props";
 import { JpProp } from "@/factory/jp-props";
+import { NeonMallAd } from "@/factory/neon-mall";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
 import { Crowd, Walkers } from "@/three/Crowd";
@@ -67,6 +68,11 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
           [2.55, z] as [number, number],
         ])}
       />
+      {/*
+        夜（帰りの 通勤）: 左の かべの、ネオンモールの 光る 広告（So さん 2026-12-13）。
+        駅名の 看板（z=-3）と 柱（z=-8）の あいだ。ここは もともと ポスターが 無い。のりかえ口の 看板の カメラ（z=-6 から おく）には 入らない
+      */}
+      {night && <NeonMallAd position={[-4.03, 1.45, -5.85]} rotationY={Math.PI / 2} />}
       <JpProp url="station/bench" position={[-1.4, 0, 4]} rotationY={Math.PI / 2} />
       <Prop url="station/extinguisher" position={[2.55, 0, 0.4]} />
       <Prop url="station/lockers" position={[-3.65, 0, 11]} rotationY={Math.PI / 2} />

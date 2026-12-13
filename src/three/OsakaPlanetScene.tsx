@@ -9,7 +9,6 @@ import { BoxBuildings } from "@/three/planet/buildings";
 import { createOsakaPlanetTexture } from "@/three/planet/ground-texture";
 import { KansaiSide } from "@/three/planet/kansai";
 import { Merged } from "@/three/planet/merge";
-import { NeonMall } from "@/three/planet/neon-mall";
 import { OsakaSide, type PlanetLook } from "@/three/planet/osaka";
 import { AREA_GLOBE_COORDS, latLonToVec3, PLANET_RADIUS } from "@/three/planet/planet-layout";
 
@@ -336,7 +335,6 @@ function OsakaPlanetRig<Id extends string | number>({
         <BoxBuildings night={night} low={low} />
         <OsakaSide {...look} />
         <KansaiSide {...look} />
-        <NeonMall {...look} />
       </group>
 
       {/* まわりをゆっくり回るふわふわ雲＆桜の花びら */}

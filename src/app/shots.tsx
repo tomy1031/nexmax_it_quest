@@ -352,6 +352,7 @@ function ShotCamera({ def }: { def: ShotDef }) {
       });
       (window as unknown as { __drawCalls?: unknown }).__drawCalls = {
         calls: gl.info.render.calls,
+        triangles: gl.info.render.triangles,
         jp,
       };
     }
