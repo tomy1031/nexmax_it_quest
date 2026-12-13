@@ -67,7 +67,7 @@ const RIGHT: Record<string, string> = {
 };
 
 test("SES スキルシートと 面接の ステージを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(18 * 60 * 1000);
+  test.setTimeout(35 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   // にせの DB（答えの 記録が ここに 入る）
@@ -101,7 +101,8 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
   const tips: string[] = [];
   const wrongChoice = new Set<string>();
   let choices = 0;
-  const deadline = Date.now() + 17 * 60 * 1000; // 遅い 機械（CI）で 10分 かかった ことが ある
+  // 遅い 機械（CI）で 17分を こえた（2026-12-13。オフィスの 日本の 3D 素材で のびた。確かめる 中身は 同じ）
+  const deadline = Date.now() + 34 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
