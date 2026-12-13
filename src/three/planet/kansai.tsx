@@ -9,7 +9,7 @@ import type { PlanetLook } from "@/three/planet/osaka";
 
 /**
  * 地球儀の 裏＝京都・神戸・奈良（docs/design/14_地球儀の配置.md §3。番号 K・B・N は 表の 番号）。
- * 伏見稲荷（K1）は エリアの ミニチュア（areas.tsx）。ネオンモール（K7）は 地球儀から 帰りの 通勤の 夜の 駅へ 移した（src/factory/neon-mall.tsx。So さん 2026-12-13）。
+ * 伏見稲荷（K1）は エリアの ミニチュア（areas.tsx）、ネオンモール（K7）は neon-mall.tsx（地球儀では ネオンを 灯さない。灯る のは 帰りの 通勤の 夜の 駅の 広告）。
  */
 
 const KINKAKU_PINES: [number, number][] = [
