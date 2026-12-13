@@ -217,7 +217,7 @@ async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
 }
 
 test("ステージ1を最初から修了証まで通す（第2章の 声の 会話は にせの 相手）", async ({ page }) => {
-  test.setTimeout(34 * 60 * 1000);
+  test.setTimeout(47 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -281,7 +281,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
   let lastSection = "";
   // 遅い 機械（CPU 4つ）でも 最後まで 通るように（2026-11-26 に 7分、2026-12-08 に 13分では 足りなかった。CI の 遅い 機械で 15分）
   // 2026-12-11 に 入社式の あと（授業の 受け方・服の きまり）を 足して、さらに のばした
-  const deadline = Date.now() + 31 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
+  const deadline = Date.now() + 46 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -554,6 +555,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           // ステージ選択は 大阪の 星から 始まる。1日目の エリアに 入る
           await page.getByTestId("area-tab-day1").click();
           // クリアすると 次の ステージ（ランチ）が 選ばれるので、入社初日を 選び直して 見る
+          // 遅い 機械では、星から エリアの 画面に 切りかわるまで 5秒を こえる ことが ある
+          await expect(page.getByTestId("stage-tab-1")).toBeVisible({ timeout: 30000 });
           await expect(page.getByTestId("stage-tab-1")).toHaveAttribute("data-cleared", "true");
           await page.getByTestId("stage-tab-1").click();
           await expect(page.getByTestId("stage-card-1")).toContainText("クリア");

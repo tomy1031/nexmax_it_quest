@@ -10,7 +10,7 @@ import { expectWordsDone, PARTNER, runStage3, setupStage3 } from "./stage3-commo
  */
 test("ステージ3 その2: リスニングから 修了証まで（チームは 2人）", async ({ page }) => {
   // 日本の 3D 素材に 置きかえた 場面は、CI の 遅い 機械で 前の 2倍 ほど かかる（2026-12-12。確かめる 中身は 同じ）
-  test.setTimeout(24 * 60 * 1000);
+  test.setTimeout(27 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setupStage3(page);
@@ -33,7 +33,7 @@ test("ステージ3 その2: リスニングから 修了証まで（チーム�
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 
   // 遅い 機械（CI）で 7分ほど。持ち時間は その 2倍
-  const log = await runStage3(page, { minutes: 23 });
+  const log = await runStage3(page, { minutes: 25 });
 
   expect(log.sections).toEqual(["s03-listen", "s04-question"]);
   // 場面の 画面を 1つも 飛ばして いない

@@ -23,6 +23,10 @@ function speakerBadgeColor(who: string): string {
   if (who === "yamamoto") return "bg-[#2f6b4f]";
   if (who === "teacher") return "bg-[#d4578a]";
   if (who === "announce") return "bg-[#8f6626]";
+  // SES の ステージ（docs/design/12 §3）: りささん（営業）・奥田さん（先輩）・木村さん（ネオンモール）
+  if (who === "risa") return "bg-[#3d5a8a]";
+  if (who === "okuda") return "bg-[#2E4034]";
+  if (who === "kimura") return "bg-[#5f6570]";
   return "bg-[#6e5648]";
 }
 

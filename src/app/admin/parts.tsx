@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
-import { BAR_DARK, BAR_TRACK, KIND_KEY, RESULT_STYLE, pct } from "@/app/admin/labels";
-import type { AnswerKind, AnswerResult } from "@/lib/answers-rules";
+import {
+  BAR_DARK,
+  BAR_TRACK,
+  KIND_KEY,
+  RESULT_STYLE,
+  pct,
+  type ShownResult,
+} from "@/app/admin/labels";
+import type { AnswerKind } from "@/lib/answers-rules";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
@@ -10,7 +17,7 @@ import { RubyText } from "@/ui/RubyText";
  * 棒は 1つの 色（青）の 濃い・うすいだけ。数と 字は いつも 文字の 色（こげ茶）。
  */
 
-export function ResultMark({ result, small }: { result: AnswerResult; small?: boolean }) {
+export function ResultMark({ result, small }: { result: ShownResult; small?: boolean }) {
   const s = RESULT_STYLE[result];
   return (
     <span

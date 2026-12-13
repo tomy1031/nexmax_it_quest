@@ -3,6 +3,7 @@ import {
   ANSWER_BATCH,
   ANSWER_QUEUE_MAX,
   ANSWER_SEND_GAP_MS,
+  FREE_PREFIX,
   nextTry,
   toAnswerPayload,
   type AnswerInput,
@@ -95,6 +96,11 @@ export function logAnswer(a: AnswerInput): void {
   } catch {
     // 記録の 失敗で 遊ぶのを 止めない
   }
+}
+
+/** 正解の ない 入力を 知らせる（先生の 画面では「判定なし」。正解の 割合に 数えない）。 */
+export function logInput(a: Omit<AnswerInput, "result" | "judge">): void {
+  logAnswer({ ...a, itemId: `${FREE_PREFIX}${a.itemId}`, result: "ok" });
 }
 
 /** アプリの 起動で 1回 呼ぶ（src/main.tsx）。 */

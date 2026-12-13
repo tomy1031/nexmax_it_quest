@@ -209,7 +209,9 @@ async function run(page: Page, tag: string, live: boolean) {
   const seen = new Set<string>();
   const panels: string[] = [];
   const waits: string[] = [];
-  const deadline = Date.now() + 5 * 60 * 1000;
+  // オフィスを 日本の 3D 素材に 置きかえて、CI の 遅い 機械で 時間が のびた（2026-12-13。確かめる 中身は 同じ）
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
+  const deadline = Date.now() + 15 * 60 * 1000;
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
@@ -287,7 +289,7 @@ async function run(page: Page, tag: string, live: boolean) {
 }
 
 test("電話の 上級（キーなし・ブラウザの 声）を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(6 * 60 * 1000);
+  test.setTimeout(16 * 60 * 1000);
   await run(page, "denwa-adv", false);
   // ステージを 選ぶ 画面の「上級に 挑戦する」に ✓
   await page.goto("/stages?unlock=1");
@@ -301,6 +303,6 @@ test("電話の 上級（キーなし・ブラウザの 声）を 最初から �
 });
 
 test("電話の 上級（キーあり・作り物の Gemini Live）を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(6 * 60 * 1000);
+  test.setTimeout(16 * 60 * 1000);
   await run(page, "denwa-adv-live", true);
 });

@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { ClassAnswerRow } from "@/lib/answers-rules";
 import {
+  ANSWER_PAGE,
+  ANSWER_ROW_LIMIT,
   clearedStageIds,
+  covers,
   csvCell,
   firstTryRate,
   hardItems,
   hardMinStudents,
+  mergeAnswers,
   periodSince,
   playerCount,
+  readAllStages,
+  readPages,
   sortItemsBySection,
   sortStudents,
   stageProgress,
@@ -84,6 +90,76 @@ describe("1回目の 正解の 割合", () => {
     ];
     expect(firstTryRate(rows)).toBe(0.5);
     expect(summarizeItems(rows)).toHaveLength(2);
+  });
+});
+
+describe("答えを 全部 読む", () => {
+  const many = (n: number, stage = "stage1", base = 0) =>
+    Array.from({ length: n }, (_, i) =>
+      ans({ id: base + i + 1, profile_id: "a", item_id: "q", stage_id: stage }),
+    );
+
+  it("1,000行ずつ、なくなるまで 読む", async () => {
+    const all = many(2300);
+    const asked: number[] = [];
+    const rows = await readPages(async (a, b) => {
+      asked.push(a);
+      return all.slice(a, b + 1);
+    });
+    expect(rows).toHaveLength(2300);
+    expect(asked).toEqual([0, ANSWER_PAGE, 2 * ANSWER_PAGE]);
+  });
+
+  it("とちゅうで 読めなければ null（半分だけの 結果を 出さない）", async () => {
+    expect(await readPages(async (a) => (a === 0 ? many(ANSWER_PAGE) : null))).toBeNull();
+  });
+
+  it("上限に 届いたら、ステージごとに 分けて 読み足す。同じ 行は 1つに する", async () => {
+    const one = many(ANSWER_ROW_LIMIT, "stage1", 0);
+    const two = many(500, "stage2", ANSWER_ROW_LIMIT);
+    const got = await readAllStages(
+      async (id) =>
+        id === "stage1"
+          ? one.slice(0, 9000)
+          : id === "stage2"
+            ? two
+            : [...one, ...two].slice(0, ANSWER_ROW_LIMIT),
+      ["stage1", "stage2"],
+    );
+    expect(got?.full).toBe(false);
+    expect(got?.rows).toHaveLength(ANSWER_ROW_LIMIT + 500);
+    const few = await readAllStages(async () => two, ["stage1"]);
+    expect(few).toMatchObject({ full: false });
+    expect(few?.rows).toHaveLength(500);
+  });
+
+  it("前に 読んだ 期間が 広ければ、新しい 分だけ 読み足せば よい", () => {
+    expect(covers(null, at(5))).toBe(true);
+    expect(covers(at(1), at(5))).toBe(true);
+    expect(covers(at(5), at(1))).toBe(false);
+    expect(covers(at(1), null)).toBe(false);
+    const a = ans({ id: 1, profile_id: "a", item_id: "q", created_at: at(1) });
+    const b = ans({ id: 2, profile_id: "a", item_id: "q", created_at: at(2) });
+    expect(mergeAnswers([a], [b, a]).map((r) => r.id)).toEqual([2, 1]);
+  });
+});
+
+describe("正解の ない 入力（free:）", () => {
+  it("答えは 出すが、正解の 割合・つまずいた 問題に 数えない", () => {
+    const rows = ["a", "b", "c"].flatMap((p) => [
+      ans({ profile_id: p, item_id: "free:sheet:skill", kind: "write", answer: "Java ★★★" }),
+      ans({ profile_id: p, item_id: "sheet:pr", kind: "write", result: p === "a" ? "ok" : "ng" }),
+    ]);
+    expect(firstTryRate(rows)).toBeCloseTo(1 / 3);
+    const items = summarizeItems(rows);
+    const free = items.find((i) => i.itemId === "free:sheet:skill")!;
+    expect(free.firstOkRate).toBeNull();
+    expect(free.byStudent).toHaveLength(3);
+    expect(hardItems(items, 10).map((i) => i.itemId)).toEqual(["sheet:pr"]);
+    const s = summarizeStudents(rows, [], []).find((x) => x.id === "b")!;
+    expect(s.answers).toBe(2);
+    expect(s.outputAnswers).toBe(1);
+    expect(s.outputOkRate).toBe(0);
   });
 });
 

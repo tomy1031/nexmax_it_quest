@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 30");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 31");
 
-  // 全 30 ステージが 8 エリア（日と 週。2週目の 週末の 京都を 足した）に 整理されている（docs/design/13_週ごとの並び.md §3）
+  // 全 31 ステージが 8 エリア（日と 週。2週目の 週末の 京都・1週目の SES の 面接を 足した）に 整理されている（docs/design/13_週ごとの並び.md §3）
   const all = await allSpots(page);
-  expect(all).toHaveLength(30);
+  expect(all).toHaveLength(31);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // ランチの あとは セキュリティ。バグ探し（ステージ2）は まだ 開かない（tomy さん 2026-12-12）
@@ -159,11 +159,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area2.png" });
 
-  // エリア3（1週目）→ 5けん。先頭は 2日目の 朝の 電話の 取り次ぎ
+  // エリア3（1週目）→ 6けん（レビューの 次に SES の 面接）。先頭は 2日目の 朝の 電話の 取り次ぎ
   await page.getByTestId("area-tab-week1").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["toritsugi", "life2", "nippo", "review", "shitsumon"]);
+    .toEqual(["toritsugi", "life2", "nippo", "review", "skillsheet", "shitsumon"]);
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area3.png" });
 

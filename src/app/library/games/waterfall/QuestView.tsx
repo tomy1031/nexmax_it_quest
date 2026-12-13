@@ -1,10 +1,14 @@
 import { useCallback, useRef, useState } from "react";
 import type { Quest } from "@/content/schema";
+import { logAnswer } from "@/lib/answers";
 import { t } from "@/lib/t";
 import { clearQuestLocal, readQuestLocal, saveQuestLocal } from "@/lib/quest/save";
 import {
   createQuestState,
+  currentPhase,
+  isGoodOption,
   questReducer,
+  reflectionPhase,
   type QuestAction,
   type QuestMember,
   type QuestState,
@@ -23,7 +27,7 @@ import { QuestSetup } from "./QuestSetup";
  *
  * ## 保存（academy から 変えた 所）
  * academy は「1手ごとに 端末・節目だけ DB（quest_saves）」。ライブラリは **端末だけ**（`src/lib/quest/save.ts`）。
- * 遊んだ 記録も DB には 送らない（docs/design/11_ネクストメイクライブラリ.md §3）。
+ * 選んだ 答えだけは、先生の 画面の ために 送る（logPick。docs/design/05_先生の画面.md §7）。
  */
 export function QuestView({ quest }: { quest: Quest }) {
   const [state, setState] = useState<QuestState | null>(null);
@@ -66,6 +70,7 @@ export function QuestView({ quest }: { quest: Quest }) {
       if (!current) return;
       const next = questReducer(quest, current, action);
       if (next === current) return;
+      logPick(quest, current, action);
       stateRef.current = next;
       setState(next);
       // 1手ごとに 端末へ（通信しない）
@@ -105,6 +110,23 @@ export function QuestView({ quest }: { quest: Quest }) {
     );
   }
   return <QuestPlay quest={quest} state={state} dispatch={dispatch} />;
+}
+
+/** 4択・反省クイズで 選んだ 答えを、先生の 画面へ（いい手 = 正解）。 */
+function logPick(quest: Quest, state: QuestState, action: QuestAction) {
+  if (action.type !== "choose" && action.type !== "reflect") return;
+  const reflect = action.type === "reflect";
+  const phase = reflect ? reflectionPhase(quest, state) : currentPhase(quest, state);
+  const option = phase?.options[action.optionIndex];
+  if (!phase || !option) return;
+  logAnswer({
+    kind: "choice",
+    itemId: `quest:${quest.id}:${phase.id}${reflect ? ":again" : ""}`,
+    label: phase.question,
+    answer: option.text,
+    result: isGoodOption(option) ? "ok" : "ng",
+    where: { stageId: "library", sectionId: "quest" },
+  });
 }
 
 /** つづきが 見つかった ときの 分かれ道（同じ 組なら 同じ セーブに 戻る）。 */

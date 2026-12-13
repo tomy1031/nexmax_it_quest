@@ -47,7 +47,14 @@ describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）",
 
   it("週ごと: 歓迎会は 1週目の 金曜日の 夜（配属の あと）、日曜日の スーパーで 1週目が 終わる", () => {
     const tabs = (area: string) => STAGE_ORDER.filter((s) => s.area === area).map((s) => s.tab);
-    expect(tabs("week1")).toEqual(["toritsugi", "life2", "nippo", "review", "shitsumon"]);
+    expect(tabs("week1")).toEqual([
+      "toritsugi",
+      "life2",
+      "nippo",
+      "review",
+      "skillsheet",
+      "shitsumon",
+    ]);
     expect(tabs("week1end")).toEqual([3, "nomikai", "kaerimichi", "supermarket"]);
     expect(tabs("week2")).toEqual(["ame", "mail", "denwa", "yakusho", "ginko", "gomi"]);
     expect(tabs("weekend2")).toEqual(["kyoto"]);
@@ -90,6 +97,22 @@ describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）",
     expect(openOf({ kyoto: done }).get("kusuri")).toBe(true);
     // 京都は 前の 並びに 無い ので、LEGACY_ORDER に 入れない
     expect(LEGACY_ORDER.some(([save]) => save === "kyoto")).toBe(false);
+  });
+
+  it("SES（スキルシートと 面接）は 1週目の レビューの 次。バグを 直す ステージ（ステージ2・レビュー）の あと（tomy さん 2026-12-13。§13）", () => {
+    const order = STAGE_ORDER.map((s) => s.tab);
+    const at = order.indexOf("skillsheet");
+    expect(STAGE_ORDER[at]?.area).toBe("week1");
+    expect(at).toBeGreaterThan(order.indexOf(2));
+    expect(at).toBe(order.indexOf("review") + 1);
+    expect(STAGE_ORDER.find((s) => s.tab === "skillsheet")?.after).toEqual(["review"]);
+    expect(STAGE_ORDER.find((s) => s.tab === "shitsumon")?.after).toEqual(["skillsheet"]);
+    expect(openOf({ nippo: done }).get("skillsheet")).toBe(false);
+    expect(openOf({ review: done }).get("skillsheet")).toBe(true);
+    expect(openOf({ review: done }).get("shitsumon")).toBe(false);
+    expect(openOf({ skillsheet: done }).get("shitsumon")).toBe(true);
+    // 前の 並びに 無い ので、LEGACY_ORDER に 入れない
+    expect(LEGACY_ORDER.some(([save]) => save === "skillsheet")).toBe(false);
   });
 
   it("保存の id は 今までと 同じで、重ならない", () => {

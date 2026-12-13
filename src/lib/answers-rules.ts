@@ -41,6 +41,13 @@ export interface AnswerInput {
   where?: { stageId: string; sectionId: string };
 }
 
+/**
+ * 正解の ない 入力（スキルの 札・好みの 選択・バグ報告書の 下書き など）の しるし。問題の id の 頭に 付ける。
+ * 先生の 画面は、これを 見て「判定なし」と 出し、正解の 割合に 数えない（DB の 列は ふやさない）。
+ */
+export const FREE_PREFIX = "free:";
+export const isFree = (itemId: string) => itemId.startsWith(FREE_PREFIX);
+
 /** DB に 送る 1行（itquest_answers。profile_id は 送る ときに 足す。時刻は DB が 押す）。 */
 export interface AnswerPayload {
   stage_id: string;

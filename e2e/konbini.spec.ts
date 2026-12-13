@@ -40,7 +40,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("1日目の 帰りの コンビニを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(9 * 60 * 1000);
+  test.setTimeout(14 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -77,7 +77,8 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
   const tips: string[] = [];
   const wrongChoice = new Set<string>();
   let choices = 0;
-  const deadline = Date.now() + 8 * 60 * 1000; // 遅い 機械（CI）で 4分半 かかり、4分では 時間切れに なった
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
+  const deadline = Date.now() + 13 * 60 * 1000; // 遅い 機械（CI）で 4分半 かかり、4分では 時間切れに なった
 
   while (Date.now() < deadline) {
     const p = await play(page);

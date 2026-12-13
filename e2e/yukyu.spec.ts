@@ -227,7 +227,8 @@ async function runStage(page: Page, voice: boolean, tag: string) {
   const wrongChoice = new Set<string>();
   const verdicts: string[] = [];
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
-  const deadlineAt = Date.now() + 15 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
+  const deadlineAt = Date.now() + 21 * 60 * 1000;
   while (Date.now() < deadlineAt) {
     const p = await play(page);
     if (p.wordPreview) {
@@ -391,7 +392,7 @@ async function runStage(page: Page, voice: boolean, tag: string) {
 }
 
 test("有給休暇の ステージを 最初から 最後まで 通す（声あり）", async ({ page }) => {
-  test.setTimeout(16 * 60 * 1000);
+  test.setTimeout(22 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, true);
@@ -421,7 +422,8 @@ test("有給休暇の ステージを 最初から 最後まで 通す（声あ�
 });
 
 test("有給休暇: キーが 無い 人は 相談を 書いて 伝える（声なし・半年後から）", async ({ page }) => {
-  test.setTimeout(5 * 60 * 1000);
+  // 有給の 画面の 通しは CI で 5分を こえる ことが ある（2026-12-13。確かめる 中身は 同じ）
+  test.setTimeout(22 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, false, "s03-sodan");
