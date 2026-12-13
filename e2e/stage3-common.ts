@@ -735,6 +735,8 @@ export async function runStage3(
           // ステージ選択は 大阪の 星から 始まる。ステージ3の ある エリア（1週目の 金曜日）に 入る
           await page.getByTestId("area-tab-week1end").click();
           // クリアすると 次の ステージが 選ばれるので、ステージ3を 選び直して 見る
+          // 遅い 機械では、星から エリアの 画面に 切りかわるまで 5秒を こえる ことが ある
+          await expect(page.getByTestId("stage-tab-3")).toBeVisible({ timeout: 30000 });
           await expect(page.getByTestId("stage-tab-3")).toHaveAttribute("data-cleared", "true");
           await page.getByTestId("stage-tab-3").click();
           await expect(page.getByTestId("stage-card-3")).toContainText("クリア");

@@ -554,6 +554,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           // ステージ選択は 大阪の 星から 始まる。1日目の エリアに 入る
           await page.getByTestId("area-tab-day1").click();
           // クリアすると 次の ステージ（ランチ）が 選ばれるので、入社初日を 選び直して 見る
+          // 遅い 機械では、星から エリアの 画面に 切りかわるまで 5秒を こえる ことが ある
+          await expect(page.getByTestId("stage-tab-1")).toBeVisible({ timeout: 30000 });
           await expect(page.getByTestId("stage-tab-1")).toHaveAttribute("data-cleared", "true");
           await page.getByTestId("stage-tab-1").click();
           await expect(page.getByTestId("stage-card-1")).toContainText("クリア");

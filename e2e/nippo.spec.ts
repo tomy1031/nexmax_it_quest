@@ -70,7 +70,7 @@ async function nippo(page: Page) {
 }
 
 test("夕方の 日報を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(6 * 60 * 1000);
+  test.setTimeout(11 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -99,7 +99,8 @@ test("夕方の 日報を 最初から 最後まで 通す", async ({ page }) =>
   const waits: string[] = [];
   const wrongChoice = new Set<string>();
   let choices = 0;
-  const deadline = Date.now() + 5 * 60 * 1000;
+  // オフィスを 日本の 3D 素材に 置きかえて、CI の 遅い 機械で 時間が のびた（2026-12-13。確かめる 中身は 同じ）
+  const deadline = Date.now() + 10 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);

@@ -421,7 +421,8 @@ test("有給休暇の ステージを 最初から 最後まで 通す（声あ�
 });
 
 test("有給休暇: キーが 無い 人は 相談を 書いて 伝える（声なし・半年後から）", async ({ page }) => {
-  test.setTimeout(5 * 60 * 1000);
+  // 有給の 画面の 通しは CI で 5分を こえる ことが ある（2026-12-13。確かめる 中身は 同じ）
+  test.setTimeout(16 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, false, "s03-sodan");
