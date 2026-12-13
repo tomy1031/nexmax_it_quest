@@ -214,8 +214,13 @@ export function JpProp({
   );
 }
 
+/** JpMany の 置く所。Place と 同じだが、倍率は 軸ごとに 変えられる（[x, y, z]。例: 机を 前の 机の 大きさに 合わせる）。 */
+export interface JpPlace extends Omit<Place, "s"> {
+  s?: number | [number, number, number];
+}
+
 /** 同じ日本の素材を たくさん置く（形ごとに1回の描画。InstancedMesh）。 */
-export function JpMany({ url, at }: { url: string; at: Place[] }) {
+export function JpMany({ url, at }: { url: string; at: JpPlace[] }) {
   const parts = useParts(url);
   const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const key = JSON.stringify(at);
@@ -232,7 +237,9 @@ export function JpMany({ url, at }: { url: string; at: Place[] }) {
         e.set(0, pl.r ?? 0, 0);
         q.setFromEuler(e);
         const s = pl.s ?? 1;
-        m.compose(v.set(...pl.p), q, sc.set(s, s, s)).multiply(part.matrix);
+        if (Array.isArray(s)) sc.set(...s);
+        else sc.set(s, s, s);
+        m.compose(v.set(...pl.p), q, sc).multiply(part.matrix);
         im.setMatrixAt(j, m);
       });
       im.instanceMatrix.needsUpdate = true;

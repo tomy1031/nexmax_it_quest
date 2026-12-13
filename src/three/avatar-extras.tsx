@@ -5,6 +5,7 @@ import {
   bagStyleOf,
   casualStyleOf,
   glassesStyleOf,
+  SANTA_RED,
   shade,
   softMaterial,
 } from "@/three/avatar-parts";
@@ -101,17 +102,21 @@ export function AvatarHeadExtras({ config }: { config: AvatarConfig }) {
   const hColor = config.hatColor ?? "#3b6ea5";
   const isKig = config.outfit === "kigurumi";
   const isPajama = config.outfit === "pajama";
+  const isSanta = config.outfit === "santa";
   const kig = config.kigurumi ?? "bear";
   const acc = config.accessory ?? "none";
 
-  // 着ぐるみ時は 頭の上に乗る小物（王冠・花かんむり・ヘッドホン）だけ 出せる
+  // 着ぐるみ時は 頭の上に乗る小物（王冠・花かんむり・ヘッドホン）だけ 出せる。サンタは サンタの ぼうし
   const showHat =
-    hat !== "none" && (!isKig || hat === "crown" || hat === "flowerCrown" || hat === "headphones");
+    !isSanta &&
+    hat !== "none" &&
+    (!isKig || hat === "crown" || hat === "flowerCrown" || hat === "headphones");
 
   return (
     <group>
       {glasses !== "none" && <GlassesMesh style={glasses} color={gColor} />}
       {showHat && <HatMesh style={hat} color={hColor} lifted={isKig} />}
+      {isSanta && <SantaHatMesh />}
       {!isKig && !isPajama && acc !== "none" && <HeadAccessoryMesh style={acc} />}
       {isKig && kig === "panda" && <PandaHeadExtras />}
       {isKig && kig === "frog" && <FrogHoodMesh />}
@@ -155,6 +160,10 @@ export function AvatarBodyExtras({ config }: { config: AvatarConfig }) {
 
       {/* 寝巻きの かわいい えりと ボタン */}
       {isPajama && <PajamaDetails color={config.pajama ?? "#a9cdeb"} />}
+
+      {/* アロハの えりと 花の レイ・サンタの ふわふわと ベルト（tomy さん 2026-12-12「変な服」） */}
+      {config.outfit === "aloha" && <AlohaDetails color={config.coat} />}
+      {config.outfit === "santa" && <SantaDetails />}
 
       {/* 首もとの かざり（クロマー・マフラー・ちょうネクタイ・社員証） */}
       {!isKig && neck !== "none" && <NeckwearMesh style={neck} color={neckColor} />}
@@ -733,6 +742,117 @@ function PajamaDetails({ color }: { color: string }) {
           <sphereGeometry args={[0.012, 10, 8]} />
         </mesh>
       ))}
+    </group>
+  );
+}
+
+// ── 変な服: アロハ・サンタ（docs/design/12_1日目の流れ.md §1-1-1） ──
+
+const LEI_COLORS = ["#ff8fab", "#ffd65a", "#fff3e6", "#ff9e6b", "#c9a0ff"];
+
+function AlohaDetails({ color }: { color: string }) {
+  const collarMat = softMaterial(shade(color, 0.86), false, undefined, "cloth");
+  const btnMat = softMaterial("#fff6e8", false, undefined, "skin");
+  const leiMats = LEI_COLORS.map((c) => softMaterial(c, false, undefined, "cloth"));
+  return (
+    <group>
+      {/* ひらいた えり（開襟） */}
+      {([-1, 1] as const).map((sx) => (
+        <mesh
+          key={sx}
+          position={[sx * 0.058, 0.565, 0.088]}
+          rotation={[0.35, sx * 0.3, -sx * 0.6]}
+          scale={[1.3, 0.7, 0.3]}
+          material={collarMat}
+        >
+          <sphereGeometry args={[0.04, 12, 10]} />
+        </mesh>
+      ))}
+      {[0.47, 0.41, 0.35].map((y) => (
+        <mesh key={y} position={[0, y, 0.117]} material={btnMat}>
+          <sphereGeometry args={[0.011, 10, 8]} />
+        </mesh>
+      ))}
+      {/* 花の レイ（首に かける 花の わ） */}
+      {Array.from({ length: 14 }, (_, i) => {
+        const a = (i / 14) * Math.PI * 2;
+        const front = Math.cos(a);
+        return (
+          <mesh
+            key={i}
+            position={[Math.sin(a) * 0.1, 0.565 - Math.max(0, front) * 0.07, front * 0.085]}
+            material={leiMats[i % leiMats.length]}
+          >
+            <sphereGeometry args={[0.024, 10, 8]} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
+function SantaDetails() {
+  const furMat = softMaterial("#fbf8f2", false, undefined, "skin");
+  const beltMat = softMaterial("#26232a", false, undefined, "cloth");
+  const goldMat = softMaterial("#f4c542", false, undefined, "cloth");
+  return (
+    <group>
+      {/* えりの ふわふわ */}
+      <mesh
+        position={[0, 0.585, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={[1, 0.88, 1]}
+        material={furMat}
+      >
+        <torusGeometry args={[0.08, 0.022, 10, 24]} />
+      </mesh>
+      {/* 前の 白い 線 */}
+      <mesh position={[0, 0.46, 0.116]} material={furMat}>
+        <boxGeometry args={[0.05, 0.22, 0.018]} />
+      </mesh>
+      {/* すその ふわふわ */}
+      <mesh
+        position={[0, 0.315, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={[1.04, 0.86, 0.9]}
+        material={furMat}
+      >
+        <torusGeometry args={[0.124, 0.024, 10, 26]} />
+      </mesh>
+      {/* 黒い ベルトと 金の バックル */}
+      <mesh
+        position={[0, 0.375, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={[1.03, 0.85, 0.6]}
+        material={beltMat}
+      >
+        <torusGeometry args={[0.122, 0.016, 8, 26]} />
+      </mesh>
+      <mesh position={[0, 0.375, 0.118]} material={goldMat}>
+        <boxGeometry args={[0.05, 0.036, 0.014]} />
+      </mesh>
+    </group>
+  );
+}
+
+/** サンタの ぼうし（赤い とんがり・白い ふち・先に ポンポン。少し うしろへ たおれる）。 */
+function SantaHatMesh() {
+  const redMat = softMaterial(SANTA_RED, false, undefined, "cloth");
+  const furMat = softMaterial("#fbf8f2", false, undefined, "skin");
+  return (
+    <group position={[0, 0.17, -0.02]} rotation={[-0.25, 0, 0]}>
+      <mesh scale={[1.08, 0.7, 1.03]} material={redMat}>
+        <sphereGeometry args={[0.34, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+      </mesh>
+      <mesh position={[0.02, 0.32, -0.09]} rotation={[-0.75, 0, -0.15]} material={redMat}>
+        <coneGeometry args={[0.2, 0.36, 22]} />
+      </mesh>
+      <mesh position={[0.05, 0.42, -0.3]} material={furMat}>
+        <sphereGeometry args={[0.065, 16, 12]} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} scale={[1.08, 1.03, 0.9]} material={furMat}>
+        <torusGeometry args={[0.34, 0.055, 12, 30]} />
+      </mesh>
     </group>
   );
 }

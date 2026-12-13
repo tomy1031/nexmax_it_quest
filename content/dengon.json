@@ -114,6 +114,45 @@
           "check": "Does it say Hendy should call back by 6 o'clock (18:00), the changed time (not 5 o'clock)?"
         }
       ]
+    },
+    {
+      "id": "toritsugi-yamamoto",
+      "title": "電話の メモ",
+      "ask": "名前と 用件を 書きましょう。",
+      "to": "ヘンディさん",
+      "time": "9:12",
+      "call": [
+        "Aobaの 山本です。",
+        "ヘンディさんは いらっしゃいますか。",
+        "では、折り返しを お願いします。",
+        "ホームページの 地図の 件です。"
+      ],
+      "draft": {
+        "who": "田中さん",
+        "text": "だれかから 電話。",
+        "note": "これでは、だれからか、何の 話か 分かりません。"
+      },
+      "context": "A new employee at ネクストメイク (an IT company) answered the office phone on the second working day. The caller was 山本, the president of the client company Aoba (a matcha cafe). The senior Hendy had stepped away from his desk, so the employee offered a call back, and 山本 accepted. The call is about the map on the homepage (ホームページの 地図の 件). The employee now writes a very short memo for Hendy: who called and what it is about. Short notes without full sentences are fine.",
+      "fields": [
+        {
+          "id": "dare",
+          "label": "だれから",
+          "frame": "会社の 名前 ＋ 人の 名前",
+          "must": [["山本", "やまもと", "yamamoto"]],
+          "good": [["aoba", "アオバ", "あおば"]],
+          "fix": "会社の 名前と、電話を くれた 人の 名前を 書きましょう。",
+          "check": "Does it say who called: Yamamoto from Aoba? (Missing the company name is partial.)"
+        },
+        {
+          "id": "ken",
+          "label": "用件",
+          "frame": "〇〇の 件",
+          "must": [["ホームページ", "ほーむぺーじ", "hp", "web", "サイト"]],
+          "good": [["地図", "ちず", "マップ", "map"]],
+          "fix": "何の 話か、電話で 聞いた ことばを 書きましょう。",
+          "check": "Does it say what the call was about: the map on the homepage?"
+        }
+      ]
     }
   ],
   "calls": [

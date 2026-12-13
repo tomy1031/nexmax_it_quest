@@ -21,6 +21,7 @@ import { useSettings } from "@/lib/store";
 import { LINE } from "@/factory/signs";
 import { Escalator, WomenOnlyFloor, WomenOnlySign } from "@/factory/why-parts";
 import { DelayTicker } from "@/factory/rain-parts";
+import { NeonMallAd } from "@/factory/neon-mall";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -57,6 +58,15 @@ const NIGHT_WORD: Record<string, string> = {
   "hommachi-midosuji-night": "saishu",
   "tennoji-night": "shuden",
 };
+/**
+ * 夜の ホーム（帰りの 通勤）の 線路の 向こうの かべの、ネオンモールの 光る 広告（So さん 2026-12-13。docs/design/14_地球儀の配置.md）。
+ * 左の かべ（線路が 2本なら 線路の 向こう、着いた ホームなら ホームの すぐ 横）の ポスター 1まいの 所に 置く。
+ * 看板・電光掲示板・押せる 物・カメラの 決まった 向きと 重ならない 所。柱の かげに ならない 所。
+ */
+function neonAdZ(arrival: boolean): number {
+  // 着いた ホーム（天王寺）: 柱（z=-10・-18）の あいだ。2本の ホーム: 階段から 歩き出して 左前に 見える 所
+  return arrival ? -13.8 : 7.2;
+}
 /** 夜の ホームの 人（朝より ずっと 少ない。電車を 待つ 人が 3人だけ）。 */
 const NIGHT_PEOPLE: NpcSpec[] = [
   { pos: [-2.4, 0, -3], yaw: -Math.PI / 2, holding: "phone" },
@@ -178,7 +188,16 @@ export function PlatformScene({ placeId }: { placeId: string }) {
         length={LENGTH}
         tracks={arrival ? ["right"] : ["left", "right"]}
         lineColor={LINE[place.line]?.color}
+        posterGap={
+          night ? { sx: -1, from: neonAdZ(arrival) - 1.6, to: neonAdZ(arrival) + 1.6 } : undefined
+        }
       />
+      {night && (
+        <NeonMallAd
+          position={[arrival ? -WIDTH / 2 - 0.03 : -(TRACK_X + 2.0) + 0.02, 1.45, neonAdZ(arrival)]}
+          rotationY={Math.PI / 2}
+        />
+      )}
       <PlatformEnd lineId={place.line} />
       <WalkSurface size={[WIDTH, LENGTH]} />
       {place.tracks.map((tr) => {

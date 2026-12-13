@@ -2,6 +2,7 @@ import { MONSHIN_FORM, SHINSATSU_FORM } from "@/lib/byoin-form";
 import { KOZA_FORM } from "@/lib/ginko-form";
 import type { FormSpec } from "@/lib/paper-form";
 import { TENNYU_FORM } from "@/lib/yakusho-form";
+import { YUKYU_FORM } from "@/lib/yukyu";
 
 /** 台本の panel "form" の mode → 申込書（src/ui/hud/PaperFormPanel.tsx）。mode が 無い ときは 転入届。 */
 export const FORMS: Record<string, FormSpec> = {
@@ -9,6 +10,7 @@ export const FORMS: Record<string, FormSpec> = {
   koza: KOZA_FORM,
   monshin: MONSHIN_FORM,
   shinsatsu: SHINSATSU_FORM,
+  yukyu: YUKYU_FORM,
 };
 
 export function formOf(mode: string | undefined): FormSpec {

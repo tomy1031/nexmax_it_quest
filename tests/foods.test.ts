@@ -127,6 +127,20 @@ describe("食品サンプルの 店（lunch2）", () => {
     expect(sampleGeometry("natto")).toBeUndefined();
   });
 
+  it("めんの サンプルは、画面の きれいさが かるい とき 三角形が 少ない（形は 1つの まま）", () => {
+    for (const id of ["ramen", "zarusoba", "napolitan"]) {
+      const normal = sampleGeometry(id, "normal")!;
+      const low = sampleGeometry(id, "low")!;
+      // めんの 絵を はる ための uv と、なめらかな 向き（normal）が ある
+      expect(normal.getAttribute("uv")).toBeDefined();
+      expect(normal.getAttribute("normal")).toBeDefined();
+      expect(low.getAttribute("position").count).toBeLessThan(
+        normal.getAttribute("position").count / 2,
+      );
+      expect(Math.abs(low.boundingBox!.min.y)).toBeLessThan(0.001);
+    }
+  });
+
   it("さくら食堂の メニューには サンプルの 料理が まざらない", () => {
     expect(menuFoods("basic").some((f) => f.level === "sample")).toBe(false);
   });

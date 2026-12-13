@@ -1,0 +1,552 @@
+{
+  "id": "kyuryo",
+  "title": "日本の 生活：はじめての 給料明細",
+  "subtitle": "はじめての 給料日です。明細を 読んで、手取りを 計算して、予算を 作ります。",
+  "day": "05-25",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "給料日"
+    },
+    {
+      "no": 2,
+      "title": "明細を 読む"
+    },
+    {
+      "no": 3,
+      "title": "計算と まちがい"
+    },
+    {
+      "no": 4,
+      "title": "今月の 予算"
+    }
+  ],
+  "words": [
+    {
+      "word": "給料",
+      "en": "salary / pay"
+    },
+    {
+      "word": "明細",
+      "en": "pay slip (itemized statement)"
+    },
+    {
+      "word": "控除",
+      "en": "deduction"
+    },
+    {
+      "word": "手取り",
+      "en": "take-home pay"
+    },
+    {
+      "word": "税金",
+      "en": "tax"
+    },
+    {
+      "word": "仕送り",
+      "en": "money sent to family"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-kyuryobi",
+      "chapter": 1,
+      "title": "給料日",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["kyuryo", "furikomi", "koza"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "kyuryo-chair"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "5月25日。席で 仕事を して います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は、給料明細の 読み方を 学びます。",
+          "pose": "hello"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は 給料日ですよ。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はじめての 給料ですね！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "bank"
+        },
+        {
+          "t": "sfx",
+          "id": "chime"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あ、スマホに 知らせが 来た。"
+        },
+        {
+          "t": "objective",
+          "text": "スマホを 見よう",
+          "target": "phone",
+          "arrow": true,
+          "hints": ["机の 上の スマホです。", "スマホを クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:phone"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kyuryo-phone"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "銀行の アプリの 知らせです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "銀行で 作った 口座ですね。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "給料が 振り込まれました！"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "205,894円…。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あれ？ 思ったより 少ない…。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "明細を 見ると、分かりますよ。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "choice",
+          "prompt": "給料は どこに 来ましたか。",
+          "options": [
+            {
+              "text": "会社の 受付で もらった",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。スマホの 銀行の 知らせを 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "銀行の 口座に 振り込まれた",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。会社は、口座に 振り込みます。"
+                }
+              ]
+            },
+            {
+              "text": "家に 郵便で 届いた",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。スマホの 銀行の 知らせを 見ましょう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "この 会社の 給料日は、毎月 25日です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "25日が 休みの 日は、前の 日です。"
+        },
+        {
+          "t": "tip",
+          "id": "kyuryobi"
+        }
+      ]
+    },
+    {
+      "id": "s02-meisai",
+      "chapter": 2,
+      "title": "明細を 読む",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["meisai", "kojo", "zeikin", "hoken", "nenkin"],
+      "beats": [
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "kyuryo-chair"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "総務部から、明細が 来て いますよ。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "slip"
+        },
+        {
+          "t": "objective",
+          "text": "給与明細を 見よう",
+          "target": "meisai",
+          "arrow": true,
+          "hints": ["机の 上の 白い 紙です。", "紙を クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:meisai"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kyuryo-slip"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "明細は、3つに 分かれて います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "勤怠・支給・控除です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "支給は、もらう お金です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "控除は、引かれる お金です。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "meisai",
+          "mode": "read"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "kojo"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "保険と 税金が 引かれて いるんだ。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "病院で 3割だけ 払いましたね。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "それは、健康保険の おかげです。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "nenkin"
+        }
+      ]
+    },
+    {
+      "id": "s03-keisan",
+      "chapter": 3,
+      "title": "計算と まちがい",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["tedori", "zangyo"],
+      "beats": [
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "kyuryo-chair"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "手取りを、自分で 計算して みましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "meisai",
+          "mode": "keisan"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "計算が 合いました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は、山田さんの 例です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、先月 残業を 10時間 しました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "でも、明細を 見ませんでした。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "meisai",
+          "mode": "machigai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "残業手当が 少なく なって いました。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "明細の まちがいを 見つけました。だれに 言いますか。",
+          "options": [
+            {
+              "text": "だれにも 言わない",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。言わないと、お金は 直りません。"
+                }
+              ]
+            },
+            {
+              "text": "銀行の 窓口の 人",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。銀行は 明細を 作りません。"
+                }
+              ]
+            },
+            {
+              "text": "総務部の 人か 上司",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。総務部の 人か 上司に、すぐ 言います。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "わたしも、毎月 明細を 見ますよ。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-yosan",
+      "chapter": 4,
+      "title": "今月の 予算",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["yachin", "shiokuri", "chokin"],
+      "beats": [
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "kyuryo-chair"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はじめての 給料、何に 使いますか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "国の 家族に 送りたいです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いいですね。予算を 作りましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "kakei"
+        },
+        {
+          "t": "objective",
+          "text": "スマホで 予算を 作ろう",
+          "target": "phone",
+          "arrow": true,
+          "hints": ["机の 上の スマホです。", "スマホを クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:phone"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "meisai",
+          "mode": "kakei"
+        },
+        {
+          "t": "fx",
+          "id": "kakei-done"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いい 予算ですね！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会社に よっては、賞与も あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "shoyo"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "明細を 読んで、計算も できました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "毎月、明細を 見る 習慣を つけましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

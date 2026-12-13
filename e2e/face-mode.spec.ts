@@ -105,7 +105,8 @@ const threeFace = (page: Page) =>
   page.evaluate(() => (window as unknown as { __face?: { three?: string } }).__face?.three ?? null);
 
 async function townFace(page: Page, want: "photo" | "avatar") {
-  await page.goto("/stages");
+  // ステージ選択は 大阪の 星から 始まる。自分の アバターは エリアの 画面に 出るので、直接 開く
+  await page.goto("/stages?view=area");
   await page.waitForFunction(() => Boolean((window as unknown as { __town?: unknown }).__town));
   await expect.poll(() => threeFace(page), { timeout: 20000 }).toBe(want);
   await page.waitForTimeout(1500);

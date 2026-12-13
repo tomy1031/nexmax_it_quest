@@ -1,7 +1,6 @@
 import type {
   AvatarConfig,
   BagStyle,
-  CasualStyle,
   CheekStyle,
   EyebrowStyle,
   FaceMark,
@@ -502,18 +501,6 @@ const RAND_NOSES: NoseStyle[] = ["dot", "curve", "triangle", "button", "side"];
 const RAND_MOUTHS: MouthStyle[] = ["smile", "open", "happy", "cat", "grin", "soft"];
 const RAND_CHEEKS: CheekStyle[] = ["round", "oval", "lines", "freckles", "gloss", "heart", "none"];
 const RAND_MARKS: FaceMark[] = ["none", "none", "none", "bandaid", "star", "mole"];
-const RAND_HATS: HatStyle[] = [
-  "none",
-  "none",
-  "cap",
-  "beanie",
-  "beret",
-  "bucket",
-  "headphones",
-  "catears",
-  "crown",
-  "flowerCrown",
-];
 const RAND_GLASSES: GlassesStyle[] = [
   "none",
   "none",
@@ -524,10 +511,6 @@ const RAND_GLASSES: GlassesStyle[] = [
   "star",
   "visor",
 ];
-const RAND_NECKS: NeckwearStyle[] = ["none", "none", "krama", "scarf", "bowtie", "lanyard"];
-const RAND_BAGS: BagStyle[] = ["backpack", "bearBag", "wings", "laptopBag", "none"];
-const RAND_CASUALS: CasualStyle[] = ["hoodie", "cardigan", "tshirt", "jacket"];
-const RAND_KIGS: Kigurumi[] = ["bear", "cat", "rabbit", "panda", "frog", "shiba"];
 const RAND_COLORS = [
   "#3b6ea5",
   "#e8965a",
@@ -541,30 +524,351 @@ const RAND_COLORS = [
   "#6fbf9a",
 ];
 
-/** バランスよく わくわくする ランダムアバターを作る。 */
+/**
+ * おまかせの コーデ（tomy さん 2026-12-12「おまかせの服の種類をもう少し増やすか、男女で違いがあるように」）。
+ * 男性・女性で 表を 分ける。変な服（寝巻き・着ぐるみ・アロハ・サンタ）は 4回に 1回くらい。
+ * docs/design/12_1日目の流れ.md §1-1-1。
+ */
+export interface Coord {
+  id: string;
+  /** どの 体の 形に 出すか（any は 両方。中で 体の 形で 少し 変える）。 */
+  figure: "m" | "f" | "any";
+  /** 変な服（ツッコミが 入る 服）。 */
+  funny?: boolean;
+  /** 選ばれやすさ。 */
+  weight: number;
+  make: (f: "m" | "f") => Partial<AvatarConfig>;
+}
+
+const SHIRTS_LIGHT = ["#f4f6f8", "#dfefff", "#fff2f7", "#fdf3dc"];
+
+export const COORDS: Coord[] = [
+  // ── 男性 ──
+  {
+    id: "m-hoodie",
+    figure: "m",
+    weight: 3,
+    make: () => ({
+      outfit: "casual",
+      casualStyle: "hoodie",
+      coat: pick(["#8a8f99", "#2c3e70", "#6b7a4f", "#e8965a", "#3b6ea5"]),
+      pants: pick(["#2a3550", "#4a6a8a", "#3a3d44"]),
+      shoeType: "sneaker",
+      shoes: pick(["#f4f4f2", "#24201f", "#3b6ea5"]),
+      bagStyle: pick<BagStyle>(["backpack", "laptopBag", "none"]),
+      hat: pick<HatStyle>(["none", "none", "cap", "beanie", "headphones"]),
+    }),
+  },
+  {
+    id: "m-tee",
+    figure: "m",
+    weight: 2,
+    make: () => ({
+      outfit: "casual",
+      casualStyle: "tshirt",
+      coat: pick(["#f4f4f2", "#24201f", "#e8c547", "#6fbf9a", "#c83e4d"]),
+      pants: pick(["#c9b79c", "#6b5a45", "#2a3550"]),
+      shoeType: "sneaker",
+      shoes: pick(["#f4f4f2", "#24201f", "#e8c547"]),
+      bagStyle: pick<BagStyle>(["backpack", "none"]),
+      hat: pick<HatStyle>(["none", "cap", "bucket", "headphones"]),
+    }),
+  },
+  {
+    id: "m-jacket",
+    figure: "m",
+    weight: 2,
+    make: () => ({
+      outfit: "casual",
+      casualStyle: "jacket",
+      coat: pick(["#2c3e70", "#4e5a3a", "#24201f", "#7d8ea8"]),
+      shirt: pick(SHIRTS_LIGHT),
+      pants: pick(["#3a3d44", "#2a3550", "#c9b79c"]),
+      shoeType: pick<"sneaker" | "leather">(["sneaker", "leather"]),
+      shoes: pick(["#24201f", "#4a2e20", "#f4f4f2"]),
+      bagStyle: pick<BagStyle>(["laptopBag", "backpack"]),
+      hat: "none",
+    }),
+  },
+  {
+    id: "m-cardigan",
+    figure: "m",
+    weight: 1,
+    make: () => ({
+      outfit: "casual",
+      casualStyle: "cardigan",
+      coat: pick(["#8a8f99", "#7a5236", "#2c3e70", "#cfe3c4"]),
+      shirt: pick(SHIRTS_LIGHT),
+      pants: pick(["#c9b79c", "#3a3d44", "#6b5a45"]),
+      shoeType: "leather",
+      shoes: pick(["#4a2e20", "#24201f"]),
+      bagStyle: "laptopBag",
+      hat: "none",
+    }),
+  },
+  {
+    id: "m-suit",
+    figure: "m",
+    weight: 2,
+    make: () => ({
+      outfit: "suit",
+      suit: pick(["#1c1e24", "#232f52", "#3a3d45"]),
+      tie: pick(["#1f3f7a", "#8a1c2b", "#2d5e3a", "#5a3e8a"]),
+      shirt: pick(["#f4f6f8", "#dfefff"]),
+      shoeType: "leather",
+      shoes: "#24201f",
+      bagStyle: "none",
+      hat: "none",
+      neckwear: "none",
+    }),
+  },
+  // ── 女性 ──
+  {
+    id: "f-cardigan-skirt",
+    figure: "f",
+    weight: 3,
+    make: () => ({
+      outfit: "casual",
+      casualStyle: "cardigan",
+      bottom: "skirt",
+      coat: pick(["#f4c7c3", "#e6d8f2", "#f6e3a8", "#cfe3c4", "#f4efe6"]),
+      shirt: pick(SHIRTS_LIGHT),
+      pants: pick(["#2a3550", "#c9b79c", "#7d8ea8", "#6b5a45"]),
+      shoeType: pick<"sneaker" | "leather">(["leather", "sneaker"]),
+      shoes: pick(["#f6a6b8", "#f4f4f2", "#8a5a3b"]),
+      bagStyle: pick<BagStyle>(["bearBag", "none", "backpack"]),
+      hat: pick<HatStyle>(["none", "none", "beret"]),
+    }),
+  },
+  {
+    id: "f-jacket-pants",
+    figure: "f",
+    weight: 2,
+    make: () => ({
+      outfit: "casual",
+      casualStyle: "jacket",
+      bottom: "pants",
+      coat: pick(["#e9dcc6", "#f4efe6", "#7d8ea8", "#c7dbef"]),
+      shirt: pick(SHIRTS_LIGHT),
+      pants: pick(["#3a3d44", "#f2efe8", "#2a3550"]),
+      shoeType: "leather",
+      shoes: pick(["#24201f", "#8a5a3b", "#f6a6b8"]),
+      bagStyle: pick<BagStyle>(["laptopBag", "none"]),
+      hat: "none",
+    }),
+  },
+  {
+    id: "f-hoodie-skirt",
+    figure: "f",
+    weight: 2,
+    make: () => ({
+      outfit: "casual",
+      casualStyle: "hoodie",
+      bottom: "skirt",
+      coat: pick(["#e6d8f2", "#c7dbef", "#f4c7c3", "#6fbf9a"]),
+      pants: pick(["#2a3550", "#3a3d44", "#c9b79c"]),
+      shoeType: "sneaker",
+      shoes: pick(["#f4f4f2", "#f6a6b8"]),
+      bagStyle: pick<BagStyle>(["backpack", "bearBag", "wings"]),
+      hat: pick<HatStyle>(["none", "beret", "flowerCrown", "catears"]),
+    }),
+  },
+  {
+    id: "f-tee-pants",
+    figure: "f",
+    weight: 1,
+    make: () => ({
+      outfit: "casual",
+      casualStyle: "tshirt",
+      bottom: "pants",
+      coat: pick(["#f4f4f2", "#f6e3a8", "#f4c7c3", "#24201f"]),
+      pants: pick(["#4a6a8a", "#c9b79c", "#2a3550"]),
+      shoeType: "sneaker",
+      shoes: pick(["#f4f4f2", "#24201f"]),
+      bagStyle: pick<BagStyle>(["backpack", "none"]),
+      hat: pick<HatStyle>(["none", "bucket", "cap"]),
+    }),
+  },
+  {
+    id: "f-suit",
+    figure: "f",
+    weight: 2,
+    make: () => ({
+      outfit: "suit",
+      bottom: pick<"skirt" | "pants">(["skirt", "skirt", "pants"]),
+      suit: pick(["#1c1e24", "#232f52", "#3a3d45"]),
+      tie: pick(["#1f3f7a", "#8a1c2b", "#e85c7a", "#5a3e8a"]),
+      shirt: pick(["#f4f6f8", "#fff2f7"]),
+      shoeType: "leather",
+      shoes: "#24201f",
+      bagStyle: "none",
+      hat: "none",
+      neckwear: "none",
+    }),
+  },
+  // ── 変な服（両方。体の 形で 色や 動物を 少し 変える） ──
+  {
+    id: "pajama",
+    figure: "any",
+    funny: true,
+    weight: 1,
+    make: (f) => ({
+      outfit: "pajama",
+      pajama:
+        f === "f"
+          ? pick(["#f7c6d6", "#e6d8f2", "#fff1b8"])
+          : pick(["#a9cdeb", "#c9d3dc", "#cfe3c4"]),
+      hat: "none",
+      bagStyle: "none",
+    }),
+  },
+  {
+    id: "kigurumi",
+    figure: "any",
+    funny: true,
+    weight: 1,
+    make: (f) => ({
+      outfit: "kigurumi",
+      kigurumi:
+        f === "f"
+          ? pick<Kigurumi>(["cat", "rabbit", "panda"])
+          : pick<Kigurumi>(["bear", "shiba", "frog"]),
+      hat: "none",
+      bagStyle: "none",
+    }),
+  },
+  {
+    id: "aloha",
+    figure: "any",
+    funny: true,
+    weight: 1,
+    make: (f) => ({
+      outfit: "aloha",
+      coat:
+        f === "f"
+          ? pick(["#f28aa6", "#f6c445", "#5fc3c9"])
+          : pick(["#2f6fb5", "#d9483b", "#2c8a7a"]),
+      pants: pick(["#c9b79c", "#f2efe8", "#4a6a8a"]),
+      bottom: "pants",
+      shoeType: "sandal",
+      shoes: pick(["#5b4a3f", "#3b6ea5", "#e8965a"]),
+      bagStyle: "none",
+      hat: "none",
+      accessory: f === "f" ? "flower" : "none",
+    }),
+  },
+  {
+    id: "santa",
+    figure: "any",
+    funny: true,
+    weight: 1,
+    make: (f) => ({
+      outfit: "santa",
+      bottom: f === "f" ? "skirt" : "pants",
+      shoeType: "leather",
+      shoes: "#24201f",
+      bagStyle: "none",
+      hat: "none",
+    }),
+  },
+];
+
+/** 上に まとめた 髪（ぼうしを かぶせると 髪が かくれる・つきぬける）。 */
+const TALL_HAIR = new Set<HairStyle>([
+  "ponytail",
+  "twin",
+  "bun",
+  "twinbun",
+  "topknot",
+  "sidetail",
+  "budtail",
+  "crown",
+  "lowpuff",
+  "osage",
+  "mohawk",
+  "afro",
+]);
+
+let lastCoord = "";
+
+/**
+ * 体の 形と 髪に 合う コーデを 1つ 選ぶ（同じ コーデは 2回 続けない）。
+ * 返すのは 服の ところだけ（顔・髪・体の 形は 変えない）。
+ */
+export function pickCoord(
+  figure: "m" | "f",
+  hairStyle: HairStyle,
+  rnd: () => number = Math.random,
+): { id: string; funny: boolean; patch: Partial<AvatarConfig> } {
+  const list = COORDS.filter(
+    (c) => (c.figure === "any" || c.figure === figure) && c.id !== lastCoord,
+  );
+  const total = list.reduce((n, c) => n + c.weight, 0);
+  let r = rnd() * total;
+  let chosen = list[list.length - 1]!;
+  for (const c of list) {
+    r -= c.weight;
+    if (r < 0) {
+      chosen = c;
+      break;
+    }
+  }
+  lastCoord = chosen.id;
+  const patch: Partial<AvatarConfig> = {
+    bottom: "pants",
+    hat: "none",
+    neckwear: "none",
+    bagStyle: "none",
+    ...chosen.make(figure),
+  };
+  if (figure === "m") patch.bottom = "pants";
+  // ふだんの 服には ときどき 首もとの かざり（クロマー・マフラー・ちょうネクタイ）
+  if (patch.outfit === "casual" && rnd() < 0.3)
+    patch.neckwear = pick<NeckwearStyle>(["krama", "scarf", "bowtie"]);
+  // 上に まとめた 髪には、王冠・花かんむり・ヘッドホン 以外の ぼうしを かぶせない
+  if (
+    TALL_HAIR.has(hairStyle) &&
+    patch.hat &&
+    !["none", "headphones", "flowerCrown"].includes(patch.hat)
+  )
+    patch.hat = "none";
+  patch.bag = patch.bagStyle !== "none";
+  patch.hatColor = pick(RAND_COLORS);
+  patch.bagColor = pick(["#2b2f37", "#8a5a3b", "#f4c7c3", "#ffffff", "#3b6ea5"]);
+  return { id: chosen.id, funny: Boolean(chosen.funny), patch };
+}
+
+const HAIR_M = new Set<HairStyle>(HAIR_GROUPS.find((g) => g.id === "short")?.styles ?? []);
+const HAIR_F = new Set<HairStyle>([
+  ...(HAIR_GROUPS.find((g) => g.id === "medium")?.styles ?? []),
+  ...(HAIR_GROUPS.find((g) => g.id === "long")?.styles ?? []),
+  ...(HAIR_GROUPS.find((g) => g.id === "updo")?.styles ?? []),
+]);
+
+/** バランスよく わくわくする ランダムアバターを作る（服は 体の 形に 合わせた コーデ）。 */
 export function buildRandomAvatar(
   mode: "suit" | "free",
   allHair: HairStyle[],
 ): Partial<AvatarConfig> {
   const female = Math.random() < 0.5;
-  const outfit =
+  const figure = female ? "f" : "m";
+  // 髪は 体の 形に 合わせて 選びやすく（5回に 1回は どれでも）
+  const pool = allHair.filter((h) => (female ? HAIR_F : HAIR_M).has(h));
+  const hairStyle = pick(pool.length > 0 && Math.random() < 0.8 ? pool : allHair);
+  const coord =
     mode === "suit"
-      ? "suit"
-      : pick<AvatarConfig["outfit"]>(["casual", "casual", "casual", "kigurumi", "suit"]);
+      ? COORDS.find((c) => c.id === (female ? "f-suit" : "m-suit"))!.make(figure)
+      : pickCoord(figure, hairStyle).patch;
   const gl =
     mode === "suit" ? pick<GlassesStyle>(["none", "none", "round", "square"]) : pick(RAND_GLASSES);
   const cheek = pick(RAND_CHEEKS);
-  const bagStyle = outfit === "casual" ? pick(RAND_BAGS) : "none";
   return {
-    outfit,
-    kigurumi: pick(RAND_KIGS),
-    casualStyle: pick(RAND_CASUALS),
-    figure: female ? "f" : "m",
-    bottom: female ? (Math.random() < 0.55 ? "skirt" : "pants") : "pants",
-    height: 155 + Math.round(Math.random() * 28),
+    figure,
+    bottom: "pants",
+    height: female ? 152 + Math.round(Math.random() * 16) : 162 + Math.round(Math.random() * 20),
     skin: pick(RAND_SKINS),
     hair: pick(RAND_HAIRS),
-    hairStyle: pick(allHair),
+    hairStyle,
     eyes: pick(RAND_EYES),
     eyeColor: pick(RAND_EYE_COLORS),
     eyebrow: pick(RAND_BROWS),
@@ -573,27 +877,29 @@ export function buildRandomAvatar(
     cheek,
     blush: cheek !== "none",
     faceMark: mode === "suit" ? "none" : pick(RAND_MARKS),
-    hat: mode === "suit" ? "none" : pick(RAND_HATS),
+    hat: "none",
     hatColor: pick(RAND_COLORS),
     glasses: gl !== "none",
     glassesStyle: gl,
     glassesColor: pick(["#2a2d35", "#4a3326", "#c9a227", "#3b6ea5", "#e85c7a"]),
     accessory:
-      mode === "suit"
+      mode === "suit" || !female
         ? pick(["none", "none", "earrings"] as const)
-        : pick(["none", "none", "flower", "ribbon", "starClip", "earrings", "sprout"] as const),
-    neckwear: mode === "suit" ? "none" : pick(RAND_NECKS),
+        : pick(["none", "flower", "ribbon", "starClip", "earrings", "sprout"] as const),
+    neckwear: "none",
     neckColor: pick(["#c83e4d", "#2c3e70", "#6fbf9a", "#9b7fd1", "#e8965a"]),
-    bag: bagStyle !== "none",
-    bagStyle,
+    bagStyle: "none",
+    bag: false,
     bagColor: pick(["#2b2f37", "#8a5a3b", "#f4c7c3", "#ffffff", "#3b6ea5"]),
     suit: pick(["#1c1e24", "#232f52", "#3a3d45", "#5b616c"]),
     tie: pick(["#1f3f7a", "#8a1c2b", "#2d5e3a", "#5a3e8a", "#c9a227", "#e85c7a"]),
-    shirt: pick(["#f4f6f8", "#dfefff", "#fff2f7", "#fdf3dc"]),
+    shirt: pick(SHIRTS_LIGHT),
     coat: pick(RAND_COLORS),
     pants: pick(["#3a3d44", "#2a3550", "#6b5a45", "#4a6a8a", "#c9b79c", "#f2efe8"]),
-    shoeType: outfit === "suit" ? "leather" : pick(["sneaker", "sneaker", "sandal", "leather"]),
-    shoes:
-      outfit === "suit" ? "#24201f" : pick(["#f4f4f2", "#24201f", "#3b6ea5", "#f6a6b8", "#e8c547"]),
+    kigurumi: pick(
+      female ? (["cat", "rabbit", "panda"] as const) : (["bear", "shiba", "frog"] as const),
+    ),
+    ...coord,
+    ...(mode === "suit" ? { hat: "none" as const } : {}),
   };
 }

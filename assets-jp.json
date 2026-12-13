@@ -329,6 +329,46 @@
       "note": "スチールの書庫（引き違いのガラス戸。ミーティングルームの書類のたな）"
     },
     {
+      "file": "office/steel-desk",
+      "slug": "office-steel-desk-kit",
+      "pick": ["ODF_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "スチールの平机（オフィスの島の机）"
+    },
+    {
+      "file": "office/desk-wagon",
+      "slug": "office-steel-desk-kit",
+      "pick": ["ODW_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "袖机（デスクワゴン。引き出し3段）"
+    },
+    {
+      "file": "office/oa-chair",
+      "slug": "office-oa-chair-kit",
+      "pick": ["MB_"],
+      "tex": 512,
+      "maxKB": 400,
+      "note": "OAチェア（メッシュの背・キャスター）"
+    },
+    {
+      "file": "office/desk-panel",
+      "slug": "office-desktop-screen-kit",
+      "pick": ["CLP_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "卓上パーティション（向かい合う机の間）"
+    },
+    {
+      "file": "office/locker",
+      "slug": "office-locker-kit",
+      "pick": ["L6_"],
+      "tex": 512,
+      "maxKB": 300,
+      "note": "スチールロッカー"
+    },
+    {
       "file": "food/karaage",
       "slug": "food-fried-cutlet-kit",
       "pick": ["KR_"],
@@ -737,6 +777,46 @@
       "tex": 512,
       "maxKB": 400,
       "note": "応接ソファ（1人がけ）"
+    },
+    {
+      "file": "shop/cake-showcase",
+      "slug": "restaurant-cake-showcase",
+      "pick": ["CS_"],
+      "tex": 512,
+      "maxKB": 200,
+      "note": "ケーキの ケース（ガラスの 前と 2まいの たな。食品サンプルの 店の 左の かべ）"
+    },
+    {
+      "file": "konbini/microwave",
+      "slug": "room-microwave-kit",
+      "pick": ["MWS_"],
+      "tex": 256,
+      "maxKB": 120,
+      "note": "白い 電子レンジ（コンビニの レジの うしろ）"
+    },
+    {
+      "file": "konbini/atm",
+      "slug": "town-standalone-atm-kiosk",
+      "pick": ["ATM_"],
+      "tex": 512,
+      "maxKB": 250,
+      "note": "ATM（上の 板と 青い 所は 店の 青に そろえる。画面と 下の 板の 漢字の 字は 消す）",
+      "tint": {
+        "Artwork_sign": "#1f6fb4"
+      },
+      "fill": {
+        "screen-default": "#dfe8ef"
+      },
+      "blueTo": {
+        "atm_BaseColor": "#2f8fd6"
+      },
+      "patch": {
+        "atm_BaseColor": [
+          [0.42, 0.82, 0.443, 0.874, "#505153"],
+          [0.474, 0.83, 0.493, 0.85, "#505153"],
+          [0.447, 0.885, 0.467, 0.928, "#505153"]
+        ]
+      }
     }
   ]
 }
