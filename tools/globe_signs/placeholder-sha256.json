@@ -1,0 +1,12 @@
+{
+  "$comment": "仮の画像（scripts/make_globe_placeholders.mjs）のハッシュ。今の絵がこれと同じなら、まだ本物が無い。",
+  "sha256": {
+    "dotonbori-signs.webp": "1d847b10a2e2f4a1d84f29132b0980bb05861ffd257f69b6447fa23a1a4e19e7",
+    "neonmall-logo.webp": "e62482892c665182b763665ad46463eb0bfa6082ffb07e7fd957bc750acad0f8",
+    "osaka-station-sign.webp": "7d2c97aa216b3554f20619e7e588650ec6bd3b35d2edb9ce34889edf346cdb6d",
+    "runner-sign.webp": "b26508eaa648f1c133601d7088148f62e3f022ded461d1b6d3da401c1a6c81ea",
+    "shotengai-banner.webp": "b42b0f08fbc0dd382d67ca76aa6f23207757c7fe973cadfce5023579a31b32fe",
+    "takoyaki-noren.webp": "ba5dd1787aa12e1cbe9f5bdbc74a906197b5950623ca1a30cdc4f371b89ffaea",
+    "tsutenkaku-sign.webp": "f6146d388eced7a9e1e116bfa945fb9570cd34a50379a9e64667bfb24a07f2fd"
+  }
+}

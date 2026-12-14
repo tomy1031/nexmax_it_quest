@@ -1,0 +1,62 @@
+{
+  "$comment": "地球儀の看板の絵（docs/design/14_地球儀の配置.md §6）。node scripts/make_word_pictures.mjs --globe で Codex（gpt-image）が作る。字は かなだけ（ふりがな 不要）。実在の ロゴ・店名・商標・有名な 広告の 人物に 似せない。濃い 地の 字は 白。text は 絵に 入れる 字（このとおり 一字も 変えない）。",
+  "signs": [
+    {
+      "file": "runner-sign.webp",
+      "w": 768,
+      "h": 1024,
+      "gen": "1024x1536",
+      "text": "がんばろう！",
+      "prompt": "A tall rooftop advertising billboard (portrait, 3:4) for a fictional Osaka riverside street. In the center an ORIGINAL cheerful young office worker in a navy suit runs toward the viewer with both arms raised in joy, crossing a finish line tape, big smile, motion lines. Bright sky-blue background with a white sunburst, thick dark-blue frame (#1f4fa8) around the board. At the top, large bold white Japanese kana text with a dark outline. It must NOT resemble any famous real advertising character or pose; no brand, no logo, no other letters or numbers."
+    },
+    {
+      "file": "dotonbori-signs.webp",
+      "w": 1024,
+      "h": 512,
+      "gen": "1536x1024",
+      "text": "たこやき／うどん／くしかつ／おこのみやき／らーめん／カフェ／すし／ぎょうざ",
+      "prompt": "A sheet of 8 small shop signboards for a fictional Osaka food street, arranged in a strict grid of 4 columns x 2 rows, each signboard filling its cell edge to edge with a thin white border (top row left to right, then bottom row: the 8 kana words given, in that order, one word per signboard). Each board: a different bright solid color (red, blue, orange, green, purple, magenta, gold, navy), one large bold white kana word in the center, plus one tiny simple food icon matching the word. Keep ALL boards and text inside the central 2:1 band of the image (top and bottom margins may be cropped). Flat, clean, readable at very small size. No brand names, no logos, no other text or numbers."
+    },
+    {
+      "file": "tsutenkaku-sign.webp",
+      "w": 256,
+      "h": 1024,
+      "gen": "1024x1536",
+      "text": "しんせかい",
+      "prompt": "One very tall, narrow vertical neon-style tower sign (ratio 1:4) standing in the exact center of the image, occupying only the middle quarter of the width (the left and right sides will be cropped away, so put nothing important there; fill the sides with plain dark navy). The sign: deep navy (#1f3f8f) panel with a glowing white-yellow border, the kana text written VERTICALLY top to bottom, one character under another, large bold white letters. Retro friendly Osaka downtown feeling. No other text, no logos, no numbers."
+    },
+    {
+      "file": "shotengai-banner.webp",
+      "w": 1024,
+      "h": 256,
+      "gen": "1536x1024",
+      "text": "しょうてんがい",
+      "prompt": "A long horizontal shopping-arcade entrance banner (ratio 4:1) placed across the vertical center of the image; only the central horizontal band will be kept, so the top and bottom areas will be cropped (fill them with the same warm red). The banner: warm brick-red (#c8462c) with a golden yellow border, small festive decorations (paper lanterns, little flags) at both ends, and the kana text in large bold white letters centered. No other text, no logos, no numbers."
+    },
+    {
+      "file": "takoyaki-noren.webp",
+      "w": 512,
+      "h": 256,
+      "gen": "1536x1024",
+      "text": "たこやき",
+      "prompt": "A short Japanese shop curtain (noren) for a takoyaki street stall, ratio 2:1, filling the central 2:1 band of the image (top and bottom margins may be cropped). Bright red cloth split into 3 panels with slits, a cute round octopus-ball icon, and the kana text in large bold white letters across the panels. Simple, flat, readable at small size. No other text, no logos, no numbers."
+    },
+    {
+      "file": "osaka-station-sign.webp",
+      "w": 512,
+      "h": 256,
+      "gen": "1536x1024",
+      "text": "おおさか",
+      "prompt": "A clean railway station name board, ratio 2:1, filling the central 2:1 band of the image (top and bottom margins may be cropped). Dark navy (#24407a) board with a thin white frame and a thin orange line along the bottom, the kana station name in large bold white letters in the center. Modern, simple, no arrows, no other text, no logos, no numbers."
+    },
+    {
+      "file": "neonmall-logo.webp",
+      "w": 1024,
+      "h": 256,
+      "gen": "1536x1024",
+      "transparent": true,
+      "text": "ネオンモール",
+      "prompt": "A logo wordmark for a fictional modern shopping mall: the katakana text in large, bold, rounded, friendly WHITE letters with a soft magenta-pink glow edge, on a FULLY TRANSPARENT background (PNG with alpha). Wide format: the wordmark spans the central horizontal 4:1 band. A small simple original star-or-sparkle mark may sit at the left. It must not resemble any real mall or company logo or typeface. No other text, no numbers, no background shapes."
+    }
+  ]
+}
