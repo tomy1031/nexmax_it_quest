@@ -38,7 +38,8 @@ export type StageTab =
   | "denwa"
   | "shitsumon"
   | "mail"
-  | "kyoto";
+  | "kyoto"
+  | "skillsheet";
 
 export interface AreaDef {
   id: AreaTheme;
@@ -236,7 +237,7 @@ export const STAGE_ORDER: readonly StageNode[] = [
     words: true,
   },
 
-  // エリア3 1週目：仕事に なれる（2日目の 朝の 電話の 取り次ぎ → サンプルの 店）
+  // エリア3 1週目：仕事に なれる（2日目の 朝の 電話の 取り次ぎ → サンプルの 店 → 日報 → レビュー → SES の 面接 → 質問）
   {
     tab: "toritsugi",
     save: "toritsugi",
@@ -282,11 +283,23 @@ export const STAGE_ORDER: readonly StageNode[] = [
     wall: "#f1ecfc",
     kind: "flat",
   },
+  // SES：スキルシートと 面接（バグ探し・レビューで バグを 直した あとの、いちばん 早い 所。docs/design/13_週ごとの並び.md §13）
+  {
+    tab: "skillsheet",
+    save: "skillsheet",
+    area: "week1",
+    after: ["review"],
+    labelKey: "select.tabSkillsheet",
+    icon: "📄",
+    roof: "#3d5a8a",
+    wall: "#f1f4fa",
+    kind: "tall",
+  },
   {
     tab: "shitsumon",
     save: "shitsumon",
     area: "week1",
-    after: ["review"],
+    after: ["skillsheet"],
     labelKey: "select.tabShitsumon",
     icon: "💬",
     roof: "#3f82c4",

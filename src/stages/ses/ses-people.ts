@@ -1,0 +1,110 @@
+import charactersJson from "@content/characters.json";
+import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import type { Line } from "@/stages/play-store";
+
+/**
+ * 面接の 日に 出る 人の 見た目（docs/design/12_スキルシートと面接.md §3）。
+ * 見た目は content/characters.json の look を 使う。まだ 無い id の ときは、仕様の 見た目に 近い 仮の 見た目で 出す
+ * （止まらない ように。人物の データは 別の 作業で 足す）。
+ */
+
+type Look = Partial<AvatarConfig>;
+const LOOKS = (charactersJson as unknown as { characters: { id: string; look?: Look }[] })
+  .characters;
+
+function lookOf(id: string): Look | undefined {
+  return LOOKS.find((c) => c.id === id)?.look;
+}
+
+/** 仕様の 見た目に 近い 仮の 見た目（characters.json に まだ 無い とき だけ）。 */
+const FALLBACK: Record<"okuda-suit" | "risa" | "kimura", Look> = {
+  // 奥田さん: くせの ある 黒い 髪・黒ぶちの 四角い めがね・紺の スーツ
+  "okuda-suit": {
+    outfit: "suit",
+    figure: "m",
+    skin: "#f1c9a5",
+    hair: "#1f1a17",
+    hairStyle: "perm",
+    glasses: true,
+    glassesStyle: "square",
+    glassesColor: "#1f1f24",
+    height: 172,
+    eyes: "calm",
+    suit: "#26314f",
+    shirt: "#ffffff",
+    tie: "#3b5a8c",
+    pants: "#26314f",
+  },
+  // りささん: 紺の スーツ・低い 位置で 結んだ 長い 黒い 髪・まっすぐの 前髪・めがね 無し
+  risa: {
+    outfit: "suit",
+    figure: "f",
+    bottom: "skirt",
+    skin: "#f5d5b8",
+    hair: "#1d1715",
+    hairStyle: "lowpony",
+    glasses: false,
+    height: 160,
+    eyes: "lashes",
+    suit: "#26314f",
+    shirt: "#ffffff",
+    tie: "#9cc4e8",
+    pants: "#26314f",
+  },
+  // 木村さん（架空の 人）: グレーの スーツ・めがね・40代
+  kimura: {
+    outfit: "suit",
+    figure: "m",
+    skin: "#eec39c",
+    hair: "#3a3330",
+    hairStyle: "side",
+    glasses: true,
+    glassesStyle: "square",
+    glassesColor: "#4a4a52",
+    height: 174,
+    eyes: "calm",
+    suit: "#6b707c",
+    shirt: "#f4f6f8",
+    tie: "#2f5d50",
+    pants: "#5d626d",
+  },
+};
+
+function build(look: Look): AvatarConfig {
+  return { ...DEFAULT_AVATAR, ...look, bag: false, bagStyle: "none" } as AvatarConfig;
+}
+
+/** 面接の 日の 奥田さん（スーツ）。okuda-suit が 無ければ、ふだんの 奥田さんの 顔と 髪に スーツを 着せる。 */
+export function okudaSuitLook(): AvatarConfig {
+  const suit = lookOf("okuda-suit");
+  if (suit) return build(suit);
+  const plain = lookOf("okuda");
+  const f = FALLBACK["okuda-suit"];
+  if (plain)
+    return build({
+      ...plain,
+      outfit: "suit",
+      suit: f.suit,
+      shirt: f.shirt,
+      tie: f.tie,
+      pants: f.pants,
+    });
+  return build(f);
+}
+
+export function risaLook(): AvatarConfig {
+  return build(lookOf("risa") ?? FALLBACK.risa);
+}
+
+export function kimuraLook(): AvatarConfig {
+  return build(lookOf("kimura") ?? FALLBACK.kimura);
+}
+
+/** いま 話して いる 人か（台本の 話す 人の id。奥田さんは okuda でも okuda-suit でも よい）。 */
+export function speaking(line: Line | null, who: "okuda" | "risa" | "kimura"): boolean {
+  if (!line) return false;
+  // 話す 人の id は 別の 作業で 足す ので、文字列として くらべる
+  const id: string = line.who;
+  if (who === "okuda") return id === "okuda" || id === "okuda-suit";
+  return id === who;
+}

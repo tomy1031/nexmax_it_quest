@@ -3,6 +3,7 @@ import {
   BAR_DARK,
   BAR_TRACK,
   sectionOrder,
+  shownResult,
   stageName,
   stagesWithAnswers,
   whereName,
@@ -167,7 +168,10 @@ function Distribution({ it }: { it: ItemSummary }) {
           data-testid="admin-item-choice"
         >
           <span className="flex min-w-0 items-start gap-2">
-            {a.ok ? <ResultMark result="ok" small /> : <ResultMark result={a.result} small />}
+            <ResultMark
+              result={shownResult({ item_id: it.itemId, result: a.ok ? "ok" : a.result })}
+              small
+            />
             <StudentText text={a.answer} className="min-w-0 font-bold" />
           </span>
           <span
@@ -203,7 +207,7 @@ function ByStudent({ it }: { it: ItemSummary }) {
           <ol className="flex min-w-0 flex-col gap-1.5">
             {s.rows.map((r) => (
               <li key={r.id} className="flex items-start gap-2">
-                <ResultMark result={r.result} small />
+                <ResultMark result={shownResult(r)} small />
                 <StudentText text={r.answer} className="min-w-0 flex-1 font-bold" />
                 <span className="text-cocoa shrink-0 text-xs font-bold">
                   <RubyText text={t("admin.tryN", { n: r.try })} />

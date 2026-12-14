@@ -50,7 +50,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("先輩と ランチを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(9 * 60 * 1000);
+  test.setTimeout(11 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -85,7 +85,8 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
 
   const seen = new Set<string>();
   const panels: string[] = [];
-  const deadline = Date.now() + 8 * 60 * 1000; // 遅い 機械（CI）で 4分ちかく。持ち時間は その 2倍
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
+  const deadline = Date.now() + 10 * 60 * 1000; // 遅い 機械（CI）で 4分ちかく。持ち時間は その 2倍
   let orderRetry = false;
   let askedWhere = false;
 

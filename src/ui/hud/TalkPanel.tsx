@@ -14,7 +14,9 @@ import { FURIGANA } from "@/lib/furigana-index";
 import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-check";
 import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
 import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
+import { firstKeiken, keikenTexts, sheetForReading, useSkillSheet } from "@/lib/skillsheet";
 import { usePlay } from "@/stages/play-store";
+import { SkillSheetPaper } from "@/ui/hud/SkillSheetPanel";
 import { speakText } from "@/lib/speak-text";
 import { RubyText } from "@/ui/RubyText";
 import { TalkWrite } from "@/ui/hud/TalkWrite";
@@ -512,12 +514,21 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   // 見本なしの 会話を えらべるか（キーが 無い ときは 今までの 形だけ）
   const canDeep = Boolean(d) && liveAvailable(useSettings.getState().geminiKey);
   const retryText = deep ? d?.retry : step?.retry;
+  // 見本（ヒント）: 自分の スキルシートの 経験から 作る 質問が ある（docs/design/12 §8）
+  const hintText =
+    step?.kind === "answer"
+      ? step.hintFrom === "skillsheet-exp"
+        ? (firstKeiken(useSkillSheet.getState().sheet) ?? step.hint)
+        : step.hint
+      : "";
 
   return (
     <div
       className="pointer-events-auto absolute right-0 bottom-0 left-0 z-20 flex justify-center p-3 sm:p-5"
       data-testid="talk-panel"
     >
+      {/* 面接の 練習と 面接: 会話の 横に 自分の スキルシート（docs/design/12 §6） */}
+      {talk.sheet && <TalkSheet />}
       <div className="glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 overflow-visible rounded-[30px] p-4 sm:p-5">
         <img
           src={`${BASE}img/ui/cloud-sakura.webp`}
@@ -658,9 +669,15 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 </button>
                 {hint && (
                   <p className="text-ink w-full text-lg font-bold">
-                    <RubyText text={`${t("talk.hintLead")} ${fill(step.hint, vars)}`} />
+                    <RubyText text={`${t("talk.hintLead")} ${fill(hintText, vars)}`} />
                   </p>
                 )}
+                {hint &&
+                  step.moreHints?.map((h) => (
+                    <p key={h} className="text-ink w-full text-lg font-bold">
+                      <RubyText text={fill(h, vars)} />
+                    </p>
+                  ))}
               </div>
             )}
           </div>
@@ -824,6 +841,30 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
           />
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * 会話の 横に 出す 自分の スキルシート（小さい 紙。書いて いない ときは 仮の 中身）。
+ * 1280×720 で 全部が 入る 大きさ（小さい 字・せまい すき間）。それでも 入らない ときは、枠の 中で スクロールし、枠は 画面の 中に 収める。
+ */
+function TalkSheet() {
+  const saved = useSkillSheet((s) => s.sheet);
+  const nickname = useGame((s) => s.profile.nickname);
+  const sheet = sheetForReading(saved);
+  return (
+    <div
+      className="pretty-scroll mr-3 hidden max-h-[calc(100dvh-2.5rem)] w-80 shrink-0 self-end overflow-y-auto rounded-[18px] md:block"
+      data-testid="talk-sheet"
+    >
+      <SkillSheetPaper
+        sheet={sheet}
+        owner={t("sheet.mineOwner", { name: nickname || t("talk.you") })}
+        face
+        compact
+        keikenLines={keikenTexts(sheet)}
+      />
     </div>
   );
 }

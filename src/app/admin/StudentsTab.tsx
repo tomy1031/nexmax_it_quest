@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from "react";
-import { stageName, timeLabel, whereName, stageShort } from "@/app/admin/labels";
+import { shownResult, stageName, timeLabel, whereName, stageShort } from "@/app/admin/labels";
 import { AnswersNotice, Card, KindTag, RateBar, ResultMark, StudentText } from "@/app/admin/parts";
 import { ADMIN_STAGES } from "@/app/admin/stages";
 import type { AnswersLoad, ProgressLoad } from "@/app/admin/use-class-data";
@@ -253,7 +253,7 @@ export function AnswerLine({ r, showName }: { r: ClassAnswerRow; showName?: bool
         />
       </span>
       <span className="flex w-24 flex-col items-end gap-1">
-        <ResultMark result={r.result} small />
+        <ResultMark result={shownResult(r)} small />
         <span className="text-cocoa text-xs font-bold whitespace-nowrap">
           <RubyText text={t("admin.tryN", { n: r.try })} />
         </span>

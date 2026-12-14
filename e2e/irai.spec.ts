@@ -241,7 +241,8 @@ async function run(page: Page, voice: boolean, from?: string) {
   const tips: string[] = [];
   const wrongChoice = new Set<string>();
   const verdicts: string[] = [];
-  const deadline = Date.now() + 12 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
+  const deadline = Date.now() + 25 * 60 * 1000;
   const prefix = voice ? "voice" : "write";
 
   while (Date.now() < deadline) {
@@ -358,7 +359,7 @@ async function run(page: Page, voice: boolean, from?: string) {
 }
 
 test("先輩の 依頼を 最初から 最後まで 通す（キーが ある 人: 声で 質問）", async ({ page }) => {
-  test.setTimeout(13 * 60 * 1000);
+  test.setTimeout(26 * 60 * 1000);
   const r = await run(page, true);
   expect(r.panels).toEqual([
     "irai:kiku",

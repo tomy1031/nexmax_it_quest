@@ -48,7 +48,7 @@ const BINS = ["futsu", "pura", "shigen", "koshi"];
 
 test("ごみの 曜日と 分別の ステージを 最初から 最後まで 通す", async ({ page }) => {
   // 日本の 3D 素材に 置きかえた 場面は、CI の 遅い 機械で 前の 2倍 ほど かかる（2026-12-12。確かめる 中身は 同じ）
-  test.setTimeout(21 * 60 * 1000);
+  test.setTimeout(25 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -82,7 +82,8 @@ test("ごみの 曜日と 分別の ステージを 最初から 最後まで �
   let pendingWrong: string | null = null;
   const verdicts: string[] = [];
   let choices = 0;
-  const deadline = Date.now() + 20 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
+  const deadline = Date.now() + 24 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);

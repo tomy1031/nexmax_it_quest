@@ -32,6 +32,7 @@ import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
 import kyoto from "@content/stages/kyoto.json";
+import skillsheet from "@content/stages/skillsheet.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
@@ -121,6 +122,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   toritsugi: "transfer",
   kyuryo: "yen",
   kyoto: "ticket",
+  skillsheet: "handshake",
 };
 
 /** ステージ数ごとの 曲がり道ノード座標（%）。左下の 3D アバターと重ならない 芝生エリアに 配置。 */
@@ -212,6 +214,7 @@ export function StageSelect() {
   const shogaiOpen = isOpen("shogai");
   const nippoOpen = isOpen("nippo");
   const reviewOpen = isOpen("review");
+  const skillOpen = isOpen("skillsheet");
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
@@ -1602,6 +1605,27 @@ export function StageSelect() {
                     />
                   )}
 
+                  {/* SES：スキルシートと 面接（docs/design/12_スキルシートと面接.md） */}
+                  {tab === "skillsheet" && (
+                    <StageTicketCard
+                      stageNo="skillsheet"
+                      badgeKey="select.skillsheet"
+                      stageId="skillsheet"
+                      stage={skillsheet}
+                      stops={SKILLSHEET_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dbe4f3_0%,#f6f3ea_55%,#fff1c2_100%)]"
+                      badgeBg="bg-[#3d5a8a]"
+                      unlocked={skillOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(
+                          section ? `/stage/skillsheet?from=${section}` : "/stage/skillsheet",
+                        )
+                      }
+                    />
+                  )}
+
                   {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
                   {tab === "denwa" && (
                     <StageTicketCard
@@ -2156,6 +2180,12 @@ const NIPPO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "clock", key: "nippo.stop1" },
   { img: "memo", key: "nippo.stop2" },
   { img: "wave", key: "nippo.stop3" },
+];
+
+const SKILLSHEET_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "skillsheet.stop1" },
+  { img: "speak", key: "skillsheet.stop2" },
+  { img: "office", key: "skillsheet.stop3" },
 ];
 
 const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [

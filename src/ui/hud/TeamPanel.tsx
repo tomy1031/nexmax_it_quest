@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { logInput } from "@/lib/answers";
 import { fetchClassmates, type Classmate } from "@/lib/classmates";
 import { ensureTeam, MAX_TEAM, useTeam, type TeamMember } from "@/lib/team/store";
 import { t } from "@/lib/t";
@@ -73,6 +74,12 @@ export function TeamPanel({ onDone }: { onDone: () => void }) {
   const done = () => {
     if (!canDone) return;
     setMembers(team);
+    logInput({
+      kind: "choice",
+      itemId: "team:members",
+      label: t("team.title"),
+      answer: others.length > 0 ? others.map((m) => m.name).join("、") : t("team.solo"),
+    });
     onDone();
   };
 

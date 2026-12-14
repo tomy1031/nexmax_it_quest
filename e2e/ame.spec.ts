@@ -53,7 +53,7 @@ async function pressWord(page: Page, word: string, waiting: string) {
 }
 
 test("雨の 朝を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(12 * 60 * 1000);
+  test.setTimeout(15 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -79,7 +79,8 @@ test("雨の 朝を 最初から 最後まで 通す", async ({ page }) => {
   const wrongChoice = new Set<string>();
   let choices = 0;
   let wrongTrain = false;
-  const deadline = Date.now() + 11 * 60 * 1000;
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
+  const deadline = Date.now() + 14 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);

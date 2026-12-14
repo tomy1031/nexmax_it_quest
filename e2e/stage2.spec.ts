@@ -198,6 +198,7 @@ async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
 test("ステージ2（テスター業務）を 最初から 修了証まで 通し、セリフに 顔写真が 出ないことを 確かめる", async ({
   page,
 }) => {
+  test.setTimeout(32 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -289,8 +290,9 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
   const words = newWordsLog();
   let ranTester = false;
   let sawNippo = false;
-  // 重い 機械（ほかの テストと 同時に 動く とき）では 5分を こえる ので、長めに とる（1本の 持ち時間は 22分）
-  const deadline = Date.now() + 15 * 60 * 1000;
+  // 重い 機械（ほかの テストと 同時に 動く とき）では 5分を こえる ので、長めに とる
+  // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
+  const deadline = Date.now() + 31 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);

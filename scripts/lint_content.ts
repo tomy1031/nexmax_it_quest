@@ -53,6 +53,7 @@ import {
   libraryIndexFile,
   libraryMangaFile,
   nitteiFile,
+  skillsheetFile,
   kyuryoFile,
   iraiFile,
   kintaiFile,
@@ -193,6 +194,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/pullreqs.json", pullreqsFile],
   ["content/my-pulls.json", myPullsFile],
   ["content/incidents.json", incidentsFile],
+  // スキルシートの 画面（docs/design/12_スキルシートと面接.md §7）
+  ["content/skillsheet.json", skillsheetFile],
   ["content/dress-code.json", dressCodeFile],
   ["content/day-clock.json", dayClockFile],
 ];

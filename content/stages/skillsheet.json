@@ -1,0 +1,1305 @@
+{
+  "id": "skillsheet",
+  "title": "SES：スキルシートと 面接",
+  "subtitle": "お客さまの 会社で 働く 準備",
+  "day": "05-20",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "スキルシートを 書く"
+    },
+    {
+      "no": 2,
+      "title": "面接の 練習"
+    },
+    {
+      "no": 3,
+      "title": "面接"
+    }
+  ],
+  "words": [
+    {
+      "word": "営業",
+      "en": "sales"
+    },
+    {
+      "word": "経験",
+      "en": "experience"
+    },
+    {
+      "word": "得意",
+      "en": "good at"
+    },
+    {
+      "word": "面接",
+      "en": "interview"
+    },
+    {
+      "word": "自己紹介",
+      "en": "self-introduction"
+    },
+    {
+      "word": "本社",
+      "en": "head office"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-ticket",
+      "chapter": 1,
+      "title": "新しい 仕事の 話",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["eigyo"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "おはよう ございます。今日も がんばります。"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席の パソコンを クリックしよう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["パソコンに 新しい チケットの 知らせが 来て います。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "tickets",
+          "mode": "ses-hanashi"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "営業は、お客さまと 話す 仕事です。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "会議室Aへ 行こう",
+          "target": "door-a",
+          "arrow": true,
+          "hints": ["おくの かべの 茶色の 戸を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door-a"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "s02-ses",
+      "chapter": 1,
+      "title": "SESと スキルシート",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["ses", "okyakusama", "skillsheet", "keiken"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さん、おはよう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "営業の りささんを 紹介します。"
+        },
+        {
+          "t": "fx",
+          "id": "risa-enter"
+        },
+        {
+          "t": "focus",
+          "target": "risa"
+        },
+        {
+          "t": "pause",
+          "ms": 3600
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "はじめまして。営業の りさです。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "前は カンボジアで 働いて いました。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "AUPPと CADTで 学生に 会いました。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "今は 皆さんの 仕事を さがして います。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "ses-risa-greet"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "新しい 仕事は SESです。"
+        },
+        {
+          "t": "fx",
+          "id": "ses-monitor-1"
+        },
+        {
+          "t": "focus",
+          "target": "monitor"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "SESは、お客さまの 会社で 働きます。"
+        },
+        {
+          "t": "fx",
+          "id": "ses-monitor-2"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "毎日、お客さまの 会社へ 行きます。"
+        },
+        {
+          "t": "fx",
+          "id": "ses-monitor-3"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "一人では ありません。先輩と 行きます。"
+        },
+        {
+          "t": "choice",
+          "prompt": "SESでは、どこで 働きますか。",
+          "options": [
+            {
+              "text": "ネクストメイクの オフィス",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。モニターの 図を 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "お客さまの 会社",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。お客さまの 会社へ 行って 働きます。"
+                }
+              ]
+            },
+            {
+              "text": "自分の 家",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。モニターの 図を 見ましょう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "okuda-enter"
+        },
+        {
+          "t": "focus",
+          "target": "risa"
+        },
+        {
+          "t": "pause",
+          "ms": 3600
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "奥田です。一緒に 行く 先輩です。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "私は 3年、SESで 働いて います。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "分からない ことは、何でも 聞いて ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "お客さまは、ネオンモールです。"
+        },
+        {
+          "t": "fx",
+          "id": "neon-monitor"
+        },
+        {
+          "t": "focus",
+          "target": "monitor"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "えっ、あの 大きい モールですか。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "はい。みんなが 行く あの モールです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "でも、お客さまは あなたを 知りません。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "だから、スキルシートを 書きます。"
+        },
+        {
+          "t": "fx",
+          "id": "sheet-paper"
+        },
+        {
+          "t": "focus",
+          "target": "sheet"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "スキルシートは、あなたの 紹介の 紙です。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "これは 私の スキルシートです。"
+        },
+        {
+          "t": "panel",
+          "id": "skillsheet",
+          "mode": "example"
+        },
+        {
+          "t": "choice",
+          "prompt": "奥田さんは、Javaが できますか。",
+          "options": [
+            {
+              "text": "できます",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。星は 1つです。もう 一度 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "勉強して います",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。星 1つは『勉強して います』です。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "できない ことを『できます』と 書きません。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、全部『できます』と 書きました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "お客さまの 会社で、とても 困りました。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "skillsheet-honest"
+        }
+      ]
+    },
+    {
+      "id": "s03-kaku",
+      "chapter": 1,
+      "title": "スキルシートを 書く",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["gengo", "tool", "tokui", "jiko-pr"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "では、あなたの スキルシートを 書きましょう。"
+        },
+        {
+          "t": "todo-add",
+          "id": "skillsheet",
+          "text": "スキルシートを 書く"
+        },
+        {
+          "t": "objective",
+          "text": "テーブルの パソコンを クリックしよう",
+          "target": "laptop",
+          "arrow": true,
+          "hints": ["自分の 前の ノートパソコンです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:laptop"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "laptop"
+        },
+        {
+          "t": "panel",
+          "id": "skillsheet",
+          "mode": "write"
+        },
+        {
+          "t": "focus",
+          "target": "sheet"
+        },
+        {
+          "t": "pause",
+          "ms": 600
+        },
+        {
+          "t": "fx",
+          "id": "sheet-stamp"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "読みやすい スキルシートです。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "これを ネオンモールに 送ります。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "todo-done",
+          "id": "skillsheet"
+        },
+        {
+          "t": "memo-add",
+          "id": "skillsheet",
+          "title": "スキルシート",
+          "text": "自分の 紹介の 紙。言語や ツールを 書く。できない ことは『勉強して います』と 書く。"
+        }
+      ]
+    },
+    {
+      "id": "s04-renshu",
+      "chapter": 2,
+      "title": "面接の 練習",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["mensetsu", "jikoshokai", "yaku", "shiraberu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "次は 面接の 練習です。"
+        },
+        {
+          "t": "fx",
+          "id": "role-plate-on"
+        },
+        {
+          "t": "focus",
+          "target": "plate"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "私が お客さまの 役を します。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "board-cards"
+        },
+        {
+          "t": "focus",
+          "target": "whiteboard"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "面接で 聞かれる ことです。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "上から 順番に 聞かれます。"
+        },
+        {
+          "t": "fx",
+          "id": "board-card-1"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "まず、私の 答えを 聞いて ください。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "自己紹介を お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "奥田と 申します。プログラマーです。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "どうぞ よろしく お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "『〜と 申します』は、ていねいな 言い方です。",
+          "pose": "guide"
+        },
+        {
+          "t": "fx",
+          "id": "board-card-2"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "次は、スキルシートの 経験を 話します。"
+        },
+        {
+          "t": "fx",
+          "id": "board-card-3"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "分からない ときは、まず 調べます。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "それから、すぐ 先輩に 聞きます。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "一人で 長く 考えません。"
+        },
+        {
+          "t": "fx",
+          "id": "board-card-4"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "最後に、質問が あるか 聞かれます。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "『ありません』より、1つ 聞きましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "では、%nickname%さんの 番です。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-renshu"
+        },
+        {
+          "t": "fx",
+          "id": "role-plate-off"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "練習は おわりです。全部 言えました。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "大きい 声で、はっきり 言えました。"
+        }
+      ]
+    },
+    {
+      "id": "s04-jikan",
+      "chapter": 2,
+      "title": "遅刻を しない",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["chikoku", "renraku", "mamoru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "面接は 明日です。場所は 梅田です。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "明日は スーツで 来て ください。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "私も 明日は スーツです。"
+        },
+        {
+          "t": "todo-add",
+          "id": "suit",
+          "text": "スーツで 面接に 行く"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "もう 1つ、大事な ことが あります。"
+        },
+        {
+          "t": "fx",
+          "id": "time-monitor-1"
+        },
+        {
+          "t": "focus",
+          "target": "monitor"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "面接は 10時からです。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "9時45分に、ビルの 前で 会います。"
+        },
+        {
+          "t": "choice",
+          "prompt": "明日、何時に ビルの 前へ 行きますか。",
+          "options": [
+            {
+              "text": "10時",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。10時は 面接が 始まる 時間です。"
+                }
+              ]
+            },
+            {
+              "text": "9時45分",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。面接の 15分 前に 会います。"
+                }
+              ]
+            },
+            {
+              "text": "10時5分",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。それは 遅刻です。モニターを 見ましょう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "fx",
+          "id": "time-monitor-2"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "1分でも 遅れたら、遅刻です。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "日本では、時間が 何よりも 大事です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんは、面接に 5分 遅刻しました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "その 仕事は、もらえませんでした。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "私は、いつも 15分 前に 着きます。"
+        },
+        {
+          "t": "fx",
+          "id": "time-monitor-3"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "電車が 遅れる ことも あります。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "その ときは、すぐ 私に 電話して ください。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "お客さまも、面接で 時間を 聞きます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "では、もう 一度 確認します。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "jikan-kakunin"
+        },
+        {
+          "t": "tip",
+          "id": "jikan-mamoru"
+        },
+        {
+          "t": "memo-add",
+          "id": "mensetsu",
+          "title": "面接",
+          "text": "明日 10時。9時45分に ビルの 前。梅田の ネオンモール 本社。30階。スーツで 行く。"
+        }
+      ]
+    },
+    {
+      "id": "s05-honsha",
+      "chapter": 3,
+      "title": "梅田の 本社",
+      "scene": "neon-tower",
+      "spawn": "plaza",
+      "words": ["honsha", "uketsuke", "maniau"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "梅田に 着きました。"
+        },
+        {
+          "t": "fx",
+          "id": "plaza-clock"
+        },
+        {
+          "t": "focus",
+          "target": "clock"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今、9時40分です。間に 合いました。"
+        },
+        {
+          "t": "fx",
+          "id": "look-up"
+        },
+        {
+          "t": "pause",
+          "ms": 2500
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わあ、とても 高い ビルです。"
+        },
+        {
+          "t": "fx",
+          "id": "friends-wave"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "おはよう ございます。今日は スーツです。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "奥田さん、スーツも いいですね。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "時間の 前に 来ましたね。いいですね。"
+        },
+        {
+          "t": "focus",
+          "target": "tower-sign"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "ここが ネオンモールの 本社です。"
+        },
+        {
+          "t": "choice",
+          "prompt": "看板を 見て ください。面接は 何階ですか。",
+          "options": [
+            {
+              "text": "3階",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。看板の 数字を もう 一度 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "13階",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。看板の 数字を もう 一度 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "30階",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。30階です。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "今日は、私が 受付で 話します。"
+        },
+        {
+          "t": "objective",
+          "text": "ビルの 入口へ 行こう",
+          "target": "entrance",
+          "arrow": true,
+          "hints": ["ガラスの 戸を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:entrance"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "elevator-up"
+        },
+        {
+          "t": "sfx",
+          "id": "chime"
+        },
+        {
+          "t": "pause",
+          "ms": 3500
+        }
+      ]
+    },
+    {
+      "id": "s06-mensetsu",
+      "chapter": 3,
+      "title": "30階の 面接",
+      "scene": "neon-meeting",
+      "spawn": "door",
+      "words": ["tanto", "kino", "point", "raigetsu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "window-view"
+        },
+        {
+          "t": "focus",
+          "target": "window"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わあ、大阪の 町が 小さく 見えます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "こんにちは。どうぞ、入って ください。"
+        },
+        {
+          "t": "objective",
+          "text": "いすの 前へ 行こう",
+          "target": "chair-me",
+          "arrow": true,
+          "hints": ["テーブルの 自分の いすを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:chair-me"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "choice",
+          "prompt": "いすの 前に 来ました。どう しますか。",
+          "options": [
+            {
+              "text": "すぐ すわる",
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "sit-early"
+                },
+                {
+                  "t": "pause",
+                  "ms": 800
+                },
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。『どうぞ』と 言われてから すわります。"
+                },
+                {
+                  "t": "fx",
+                  "id": "stand-up"
+                }
+              ]
+            },
+            {
+              "text": "立って 待つ",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。『どうぞ』を 待ちます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "どうぞ、おすわり ください。"
+        },
+        {
+          "t": "fx",
+          "id": "all-sit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "chair-me-seat"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "今日は ありがとう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "ネクストメイクの りさです。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "ネオンモールの 木村です。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "システムの 担当を して います。"
+        },
+        {
+          "t": "fx",
+          "id": "sheets-on-table"
+        },
+        {
+          "t": "focus",
+          "target": "sheets"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "スキルシートを 読みました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "では、奥田さんから お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "奥田と 申します。プログラマーです。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "3年、お客さまの 会社で 働きました。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "どうぞ よろしく お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "次は、%nickname%さん、お願いします。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-honban"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "もう 1つ、大事な ことを 聞きます。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "仕事は、毎日 朝 9時からです。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-jikan"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "次に、仕事の 話を します。"
+        },
+        {
+          "t": "fx",
+          "id": "app-screen"
+        },
+        {
+          "t": "focus",
+          "target": "monitor"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "ネオンモールの アプリです。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "買い物で ポイントが たまります。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "プノンペンの 店でも 見ました！"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "この アプリの 新しい 機能を 作ります。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "設計書は、もう 全部 あります。"
+        },
+        {
+          "t": "choice",
+          "prompt": "ネオンモールで、何を 作りますか。",
+          "options": [
+            {
+              "text": "アプリの 新しい 機能",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。アプリの 新しい 機能を 作ります。"
+                }
+              ]
+            },
+            {
+              "text": "新しい 店",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。木村さんは『アプリの 機能』と 言いました。"
+                }
+              ]
+            },
+            {
+              "text": "ポイントの カード",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。木村さんは『アプリの 機能』と 言いました。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-shitsumon"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "来月から、よろしく お願いします。"
+        },
+        {
+          "t": "pose",
+          "pose": "stand"
+        },
+        {
+          "t": "fx",
+          "id": "all-bow"
+        },
+        {
+          "t": "pose",
+          "pose": "bow"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "よろしく お願いします！"
+        },
+        {
+          "t": "fx",
+          "id": "to-hall"
+        },
+        {
+          "t": "pause",
+          "ms": 800
+        },
+        {
+          "t": "fx",
+          "id": "cheer"
+        },
+        {
+          "t": "sfx",
+          "id": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "おめでとう ございます。来月からです。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "一緒に がんばりましょう。"
+        },
+        {
+          "t": "todo-done",
+          "id": "suit"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "panel",
+          "id": "wrap-report",
+          "mode": "skillsheet-day"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は、ネオンモールの 1日目です。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}
