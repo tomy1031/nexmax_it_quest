@@ -14,12 +14,12 @@ on:
         default: "2"
         type: string
       verify:
-        description: "Gemini に聞かせて確かめる（不合格の音声は入れない。外さないこと）"
+        description: "Gemini に聞かせて確かめる（tomy さんが許可していないので、オンにしない。docs/constraints.md 2026-12-14）"
         required: false
-        default: true
+        default: false
         type: boolean
       recheck:
-        description: "新しく作らず、入っている音声を聞き直して、不合格のものを外す"
+        description: "新しく作らず、入っている音声を Gemini に聞き直させる（許可が出るまで使わない）"
         required: false
         default: false
         type: boolean

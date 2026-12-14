@@ -5,6 +5,8 @@ description: NEXMAX IT QUEST の「聞く」ボタンの音声を GitHub Actions
 
 # 「聞く」ボタンの音声を作ってチェックする
 
+> **2026-12-14 から、Gemini に音声を聞かせるチェックはしない（tomy さんが許可していない。`docs/constraints.md`）。** Actions は `verify` を切ったまま、作るだけにする。音の確かめは tomy さんが Gemini に直接頼む。下のチェックの手順は、許可が出たときのために残してある。
+
 先に `AGENTS.md` と `docs/design/15_音声づくり.md` を読む。tomy さんへの文は日本語で、`docs/用語集.md` の「報告の書き方」に従う。
 
 ## 役の分け方
@@ -22,7 +24,7 @@ description: NEXMAX IT QUEST の「聞く」ボタンの音声を GitHub Actions
    npm run audio:generate -- --dry-run
    ```
 
-2. Actions を動かす。教材を大きく変えたあとは、まず5件だけ作る。`verify` は外さない。
+2. Actions を動かす。教材を大きく変えたあとは、まず5件だけ作る。`verify` はオンにしない。
 
    ```bash
    gh workflow run generate-audio.yml -f batch_size=5
