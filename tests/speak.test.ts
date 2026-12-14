@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import talksJson from "../content/talks.json";
 import { setRuntimeSpeakReadings, speakText } from "@/lib/speak";
 import { avatarVoiceGender, SPEAKER_VOICES, voiceProfileFor } from "@/lib/speaker-voices";
 
@@ -60,6 +61,13 @@ describe("登場人物の 声（speaker-voices）", () => {
     expect(SPEAKER_VOICES.clerk?.geminiVoice).toBe("Kore");
     expect(SPEAKER_VOICES.pharmacist?.geminiVoice).toBe("Kore");
     expect(SPEAKER_VOICES.phone?.geminiVoice).toBe("Kore");
+  });
+
+  it("お医者さん・管理人さん・配達の 人の 声は、声の 会話と セリフで 同じ", () => {
+    for (const who of ["doctor", "kanrinin", "haitatsu"]) {
+      const voices = new Set(talksJson.talks.filter((x) => x.partner === who).map((x) => x.voice));
+      expect([...voices], who).toEqual([SPEAKER_VOICES[who]?.geminiVoice]);
+    }
   });
 
   it("りさ先生は 女性の 少し 高めの 可愛らしい 声", () => {
