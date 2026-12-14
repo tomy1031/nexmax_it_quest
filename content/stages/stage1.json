@@ -1860,7 +1860,7 @@
       "title": "入社式の 会場",
       "scene": "office-hall",
       "spawn": "door",
-      "words": ["seki", "aisatsu", "sodan"],
+      "words": ["seki", "aisatsu", "shinrai"],
       "beats": [
         {
           "t": "say",
@@ -2073,7 +2073,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "これから、大事な お話を します。"
+          "text": "はじめに、社長から お話が あります。"
         },
         {
           "t": "say",
@@ -2085,16 +2085,25 @@
           "id": "memo-wo-toru"
         },
         {
+          "t": "fx",
+          "id": "shacho-front"
+        },
+        {
           "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "ヘンディさんの 声を 聞きましょう。"
+          "who": "matsui",
+          "text": "おはようございます。社長の 松井です。"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "聞こえた 言葉を 入れましょう。"
+          "text": "社長の 話を、1文ずつ 聞きます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "聞こえた 言葉を 書きましょう。"
         },
         {
           "t": "focus",
@@ -2102,17 +2111,26 @@
         },
         {
           "t": "panel",
-          "id": "listening",
-          "mode": "hendy-speech"
+          "id": "listening-lines",
+          "mode": "shacho-speech"
         },
         {
           "t": "focus",
           "target": "stage"
         },
         {
+          "t": "fx",
+          "id": "hendy-front"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "社長、ありがとう ございました。"
+        },
+        {
           "t": "panel",
           "id": "talk",
-          "mode": "speech-check"
+          "mode": "shacho-check"
         },
         {
           "t": "say",

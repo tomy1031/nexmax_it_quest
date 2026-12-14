@@ -107,6 +107,9 @@ function styleHintFor(who: string | undefined, voice: string): string {
   if (who === "me" && voice === AVATAR_VOICE_PROFILES.f.geminiVoice) {
     return "Speak in a bright, youthful, energetic Japanese female college student voice at a clear, slightly slow pace for JLPT N4 learners.";
   }
+  if (who === "matsui") {
+    return "Speak as a calm, warm and dignified Japanese company president giving a short welcome speech at an entrance ceremony: steady, slow, clear pace with gentle pauses, for JLPT N5 learners.";
+  }
   if (who === "nexmax") {
     return "Speak in a cheerful, friendly, bright mascot guide voice in clear, slightly slow Japanese for JLPT N4 learners.";
   }
@@ -213,6 +216,21 @@ function collectAllTasks(): AudioTask[] {
     const prio = coreStages.has(file) ? 2 : 3;
     const stage = readJson<{ sections?: { beats?: Beat[] }[] }>(`content/stages/${file}`);
     for (const sec of stage.sections ?? []) walkBeats(sec.beats, prio);
+  }
+
+  // Priority 2: 1文ずつ 聞く リスニング（content/listenings/*.json の うち lines が ある もの。入社式の 社長の 話）。
+  // 学生は 声を 何度も 聞くので、キーが 無くても すぐ 鳴る ように 前もって 作る（src/lib/listening/voice.ts が 先に 使う）
+  const listenDir = join(ROOT, "content/listenings");
+  for (const file of readdirSync(listenDir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()) {
+    const ls = readJson<{
+      participants?: { id: string; voice?: string }[];
+      script?: { speaker: string; text: string }[];
+      lines?: unknown;
+    }>(`content/listenings/${file}`);
+    if (!ls.lines) continue;
+    for (const l of ls.script ?? []) add(l.text, l.speaker, 2);
   }
 
   // Priority 4: ライブラリの まんが（MangaStage.tsx と同じく nameReadings を先に置き換える）

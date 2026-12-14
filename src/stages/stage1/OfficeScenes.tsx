@@ -34,6 +34,8 @@ import { useLayout, type Rect } from "@/three/layout";
  */
 
 const HENDY = charactersJson.characters[0]!.look as AvatarConfig;
+/** 松井社長（入社式で 話す。架空の 人。docs/design/16_社長の話.md）。 */
+const MATSUI = charactersJson.characters.find((c) => c.id === "matsui")!.look as AvatarConfig;
 
 /** 受付の 人（名前の 無い 人。会社の 制服の 色）。 */
 const RECEPTIONIST: AvatarConfig = {
@@ -506,6 +508,10 @@ const HENDY_START: [number, number, number] = [2.4, 0, 3.9];
 /** 話す 台の マイク（話す 人の 方＝-z へ 首を のばす）。 */
 const PODIUM_MIC = mergeAt(podiumMicGeo(), [{ p: [-1.08, 1.2, -4.38], r: Math.PI }]);
 const HENDY_FRONT: [number, number, number] = [0, 0.25, -4.7];
+/** 社長が 話す 間、ヘンディさんが 立つ 所（台の 右の はし）。 */
+const HENDY_ASIDE: [number, number, number] = [1.55, 0.25, -4.6];
+/** 社長の 話の あと、社長が 立つ 所（台の 左の はし。マイクの 台の 後ろ）。 */
+const MATSUI_ASIDE: [number, number, number] = [-1.75, 0.25, -5.1];
 
 export function OfficeHallScene() {
   useSceneLayout({
@@ -532,18 +538,29 @@ export function OfficeHallScene() {
   });
 
   const [hendyAt, setHendyAt] = useState<"door" | "front">("door");
+  // 社長の 話（fx shacho-front で 社長が 前に 出る。hendy-front で ヘンディさんが 前に もどる）
+  const [matsuiAt, setMatsuiAt] = useState<"none" | "front" | "aside">("none");
   useEffect(
     () =>
       onFx((id) => {
-        if (id === "hendy-front") setHendyAt("front");
+        if (id === "hendy-front") {
+          setHendyAt("front");
+          setMatsuiAt((m) => (m === "front" ? "aside" : m));
+        }
+        if (id === "shacho-front") {
+          setHendyAt("front");
+          setMatsuiAt("front");
+        }
       }),
     [],
   );
+  const matsuiTalking = useListeningStage((s) => s.speaking && s.speaker === "matsui");
   const line = usePlay((s) => s.line);
   // リスニングの 声が 鳴っている 間も「話す 動き」
   const listening = useListeningStage((s) => s.id !== null);
   const listenTalking = useListeningStage((s) => s.speaking && s.speaker === "hendy");
   const hendyTalking = line?.who === "hendy" || listenTalking;
+  const shachoTalking = line?.who === "matsui" || matsuiTalking;
   const showHendy = useWaiting("hendy");
   const lightWaiting = useWaiting("jugyo-light");
   // 授業の 受け方と 服の きまりの 場面は、前の 画面を 5つの 丸に する
@@ -758,8 +775,10 @@ export function OfficeHallScene() {
         disabled={!showHendy}
       >
         <group
-          position={hendyAt === "door" ? HENDY_START : HENDY_FRONT}
-          rotation={[0, hendyAt === "door" ? 0.7 : 0, 0]}
+          position={
+            hendyAt === "door" ? HENDY_START : matsuiAt === "front" ? HENDY_ASIDE : HENDY_FRONT
+          }
+          rotation={[0, hendyAt === "door" ? 0.7 : matsuiAt === "front" ? -0.35 : 0, 0]}
         >
           <Suspense fallback={null}>
             <Chibi config={HENDY} motion={hendyTalking ? "talking" : "idle"} expression="happy" />
@@ -770,6 +789,17 @@ export function OfficeHallScene() {
           </mesh>
         </group>
       </Interactable>
+      {/* 松井社長（社長の 話の 間だけ 前に 立つ） */}
+      {matsuiAt !== "none" && (
+        <group
+          position={matsuiAt === "front" ? HENDY_FRONT : MATSUI_ASIDE}
+          rotation={[0, matsuiAt === "front" ? 0 : 0.3, 0]}
+        >
+          <Suspense fallback={null}>
+            <Chibi config={MATSUI} motion={shachoTalking ? "talking" : "idle"} expression="happy" />
+          </Suspense>
+        </group>
+      )}
       <Ready />
     </>
   );

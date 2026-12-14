@@ -9,9 +9,12 @@
  * - 作った 音は 行ごとに 覚えておき（WAV の Blob URL）、聞き直しは 同じ 音を 使う。
  * - マイクは 使わない（マイクの 許可を 聞かない）。
  * - e2e（window.__fakeLive が ある とき）は 声を 作らず、みじかい 時間で「鳴らした」ことに する。
+ * - 前もって 作った 音（public/audio の 目録に ある 文。scripts/generate_audio.ts）が あれば、それを 先に 使う
+ *   （キーが 無くても すぐ 鳴る。無い 文だけ 上の やり方で その場で 作る）。
  */
 import type { Session } from "@google/genai";
-import { isDevTools } from "@/lib/env";
+import { prebuiltAudioUrl } from "@/lib/audio-hash";
+import { BASE_URL, isDevTools } from "@/lib/env";
 import { LIVE_MODELS, mintAuth } from "@/lib/ai/live";
 import { FURIGANA } from "@/lib/furigana-index";
 import { kanaOf, type FuriganaIndex } from "@/lib/text/furigana";
@@ -349,6 +352,8 @@ function jaVoice(): SpeechSynthesisVoice | null {
 export function createLineVoice(opts: LineVoiceOptions): LineVoice {
   const emit = (s: LineVoiceState) => opts.onState?.(s);
   const urls = new Map<number, string>();
+  /** 前もって 作った 音の URL（Blob では ないので 捨てない）。 */
+  const prebuiltUrls = new Set<string>();
   const inFlight = new Map<number, Promise<string>>();
   const memo: { model?: string } = {};
   let disposed = false;
@@ -363,6 +368,14 @@ export function createLineVoice(opts: LineVoiceOptions): LineVoice {
   // ブラウザの 声は あとから 読みこまれる ことが ある
   synth()?.getVoices();
 
+  /** 前もって 作った 音（public/audio。キーが 無くても すぐ 鳴る）の 場所。無ければ null。 */
+  const prebuilt = (line: { speaker: string; text: string }): Promise<string | null> =>
+    prebuiltAudioUrl(
+      BASE_URL,
+      opts.voices[line.speaker] ?? voiceProfileFor(line.speaker).geminiVoice,
+      speakText(line.text),
+    ).catch(() => null);
+
   const ensure = (index: number): Promise<string> => {
     const cached = urls.get(index);
     if (cached) return Promise.resolve(cached);
@@ -370,9 +383,21 @@ export function createLineVoice(opts: LineVoiceOptions): LineVoice {
     if (pending) return pending;
     const line = opts.lines[index];
     if (!line) return Promise.reject(new VoiceFailure("model"));
-    if (!opts.apiKey.trim()) return Promise.reject(new VoiceFailure("noKey"));
-    const job = synthesizeLinePcm(opts.apiKey, opts.voices[line.speaker], line.text, memo)
-      .then((pcm) => {
+    const job = prebuilt(line)
+      .then(async (staticUrl) => {
+        if (staticUrl) {
+          if (disposed) throw new VoiceFailure("model");
+          urls.set(index, staticUrl);
+          prebuiltUrls.add(staticUrl);
+          return staticUrl;
+        }
+        if (!opts.apiKey.trim()) throw new VoiceFailure("noKey");
+        const pcm = await synthesizeLinePcm(
+          opts.apiKey,
+          opts.voices[line.speaker],
+          line.text,
+          memo,
+        );
         const url = URL.createObjectURL(pcmToWav(pcm));
         if (disposed) {
           URL.revokeObjectURL(url);
@@ -520,7 +545,7 @@ export function createLineVoice(opts: LineVoiceOptions): LineVoice {
     prefetch(index) {
       if (disposed || fakeMode() || browser) return;
       if (index < 0 || index >= opts.lines.length) return;
-      if (urls.has(index) || inFlight.has(index) || !opts.apiKey.trim()) return;
+      if (urls.has(index) || inFlight.has(index)) return;
       ensure(index).catch(() => undefined);
     },
     stop() {
@@ -544,7 +569,7 @@ export function createLineVoice(opts: LineVoiceOptions): LineVoice {
     dispose() {
       endCurrent();
       disposed = true;
-      for (const url of urls.values()) URL.revokeObjectURL(url);
+      for (const url of urls.values()) if (!prebuiltUrls.has(url)) URL.revokeObjectURL(url);
       urls.clear();
       if (audio) {
         audio.removeAttribute("src");

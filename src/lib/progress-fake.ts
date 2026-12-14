@@ -11,6 +11,7 @@ import type { ClassRow, ProgressPayload } from "@/lib/progress-rules";
  * - admin: true なら 管理者として あつかう（ログイン しなくても 管理者の 画面が 開く）
  * - answers: 学生の 端末が 送った 答えが 足されて いく（itquest_answers の 代わり。テストが 見る）
  * - classAnswers: 先生の 画面が 読む クラスの 答え（itquest_class_answers の 代わり）
+ * - listenUnlock: 先生の パスワードの しるし（itquest_settings.listen_unlock の 代わり。src/lib/unlock-word.ts）
  */
 export interface FakeProgress {
   rows: (ProgressPayload & { profile_id: string })[];
@@ -19,6 +20,7 @@ export interface FakeProgress {
   admin?: boolean;
   answers?: (AnswerPayload & { profile_id: string })[];
   classAnswers?: ClassAnswerRow[];
+  listenUnlock?: string;
 }
 
 declare global {

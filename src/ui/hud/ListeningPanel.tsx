@@ -32,7 +32,7 @@ import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
-const SPEEDS = [
+export const SPEEDS = [
   { rate: 0.7, key: "listen.speed70" },
   { rate: 0.85, key: "listen.speed85" },
   { rate: 1, key: "listen.speed100" },
@@ -41,7 +41,7 @@ const SPEEDS = [
 const HITS: HitKind[] = ["keyword", "hiragana", "contains", "partial"];
 /** 外れ（入れる 所が ゆれる）の 種類。 */
 const SHAKES: HitKind[] = ["miss", "partway", "romaji", "tooShort", "close"];
-const BADGE_COLOR: Record<HitKind, string> = {
+export const BADGE_COLOR: Record<HitKind, string> = {
   keyword: "bg-[#1f9b6c]",
   hiragana: "bg-[#1978c6]",
   contains: "bg-[#1f9b6c]",
@@ -56,7 +56,7 @@ const BADGE_COLOR: Record<HitKind, string> = {
 /** 光る 時間（ms）。3D の 画面と そろえる。 */
 const GLOW_MS = 900;
 
-type VoiceErr = "noKey" | "key" | "model" | "network";
+export type VoiceErr = "noKey" | "key" | "model" | "network";
 
 /**
  * リスニング（docs/design/02_リスニング.md）。聞こえた 言葉を 入れると、かくれた セリフが 浮かび上がる。
@@ -398,7 +398,7 @@ function ListeningRun({ file, onDone }: { file: ListeningFile; onDone: () => voi
 }
 
 /** 画面の 下に ならべる（3D は 上に 見える）。 */
-function Dock({ children, top = false }: { children: React.ReactNode; top?: boolean }) {
+export function Dock({ children, top = false }: { children: React.ReactNode; top?: boolean }) {
   return (
     <div
       className={`pointer-events-auto absolute right-0 left-0 z-20 flex justify-center px-3 ${top ? "top-20" : "bottom-0 pb-3"}`}
@@ -717,7 +717,7 @@ function MemoCard(props: {
   );
 }
 
-function IconBtn({
+export function IconBtn({
   label,
   onClick,
   children,
@@ -1007,7 +1007,7 @@ function ReviewCard({
 
 // ── 声が 作れない とき ──────────────────────────────────
 
-function VoiceError({
+export function VoiceError({
   reason,
   browserVoice,
   onSettings,
@@ -1122,7 +1122,7 @@ function WorkBody(props: {
 }
 
 /** 絵（まだ 無い ときは ネクマックスの 絵）。 */
-function WorkImage({ src, className }: { src: string; className?: string }) {
+export function WorkImage({ src, className }: { src: string; className?: string }) {
   const [ok, setOk] = useState(true);
   return ok ? (
     <img
@@ -1140,7 +1140,7 @@ function WorkImage({ src, className }: { src: string; className?: string }) {
   );
 }
 
-function Feedback({ ok, text }: { ok: boolean; text: string }) {
+export function Feedback({ ok, text }: { ok: boolean; text: string }) {
   return (
     <p
       className={`pop rounded-2xl border-2 px-3 py-1 text-base font-extrabold ${ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}

@@ -10,6 +10,7 @@ import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
 const BASE = import.meta.env.BASE_URL;
+const MATSUI_DRAFT = "img/people/matsui-3d.webp";
 
 function speakerName(who: string, nickname: string): string {
   if (who === "me") return nickname;
@@ -21,6 +22,7 @@ function speakerBadgeColor(who: string): string {
   if (who === "nexmax") return "bg-[#1e80cf]";
   if (who === "hendy") return "bg-[#d66838]";
   if (who === "yamamoto") return "bg-[#2f6b4f]";
+  if (who === "matsui") return "bg-[#26365e]";
   if (who === "teacher") return "bg-[#d4578a]";
   if (who === "announce") return "bg-[#8f6626]";
   // SES の ステージ（docs/design/12 §3）: りささん（営業）・奥田さん（先輩）・木村さん（ネオンモール）
@@ -65,7 +67,7 @@ export function Dialogue() {
   const face =
     line.who === "nexmax"
       ? `${BASE}img/nexmax/${line.pose ?? "guide"}.webp`
-      : line.who === "hendy" || line.who === "yamamoto"
+      : line.who === "hendy" || line.who === "yamamoto" || line.who === "matsui"
         ? `${BASE}img/people/${line.who}.webp`
         : null;
   const announce = line.who === "announce";
@@ -82,6 +84,12 @@ export function Dialogue() {
           <img
             src={face}
             alt=""
+            // 松井社長の 本物の 絵（docs/codex/社長の話の絵.md）が まだ 無い 間は、3D で 撮った 仮の 絵を 出す
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (line.who === "matsui" && !img.src.endsWith(MATSUI_DRAFT))
+                img.src = `${BASE}${MATSUI_DRAFT}`;
+            }}
             className={`h-20 w-20 shrink-0 rounded-2xl object-cover sm:h-24 sm:w-24 ${line.who === "nexmax" ? "bob" : "border-2 border-[#e6d4b3] bg-[#f8efdc]"}`}
           />
         ) : null}

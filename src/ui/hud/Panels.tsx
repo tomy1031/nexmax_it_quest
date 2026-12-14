@@ -13,6 +13,7 @@ import { t, type UiKey } from "@/lib/t";
 import { ReportPanel } from "@/ui/hud/ReportPanel";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
 import { ListeningPanel } from "@/ui/hud/ListeningPanel";
+import { LineListeningPanel } from "@/ui/hud/LineListeningPanel";
 import { WrapReportPanel } from "@/ui/hud/WrapReportPanel";
 import { TeamPanel } from "@/ui/hud/TeamPanel";
 import { MeetingPanel } from "@/ui/hud/MeetingPanel";
@@ -63,6 +64,8 @@ export function Panels() {
   // リスニングも 3D（話す 人と 大きな 画面）が 上に 見えるように 下に 出す
   if (panel.id === "listening")
     return <ListeningPanel listeningId={panel.mode ?? ""} onDone={close} />;
+  if (panel.id === "listening-lines")
+    return <LineListeningPanel listeningId={panel.mode ?? ""} onDone={close} />;
   // 質問の 時間（ステージ3）も、ホワイトボードと 山本社長が 見える ように 下に 出す
   if (panel.id === "meeting") return <MeetingPanel meetingId={panel.mode ?? ""} onDone={close} />;
   // 議事録（ミーティングの 上級）は 作業の 画面なので、画面 いっぱいに 出す

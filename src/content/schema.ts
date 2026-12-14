@@ -52,6 +52,8 @@ export const speakerId = z.enum([
   "people",
   "phone",
   "yamamoto",
+  /** 松井社長（ネクストメイクの 社長。架空の 人。入社式の 社長の 話。docs/design/16_社長の話.md）。 */
+  "matsui",
   "waiter",
   /** 部長（名前の 無い 上司。飲み会の 上級）。 */
   "boss",
@@ -144,6 +146,7 @@ export const panelId = z.enum([
   /** ミーティングの あとに 議事録を 書く（mode は ミーティングの id。03_ステージ2.md §9-4）。 */
   "minutes",
   "listening",
+  "listening-lines",
   "tester",
   "wrap-report",
   "food-menu",
@@ -2012,6 +2015,65 @@ export const listeningWork = z.discriminatedUnion("kind", [
 ]);
 export type ListeningWork = z.infer<typeof listeningWork>;
 
+/**
+ * 1文ずつ 3段階で 聞く（docs/design/16_社長の話.md）。絵の 問題の 1まい。
+ * 絵は image（public からの 道）・cup（信頼の コップの 水の 量を 左から 順に）・clock（時計と 小さな 印）・icons（絵文字を ならべる）の どれか 1つ。
+ * label は 学生には 出さない（訳を 見せない）。先生の 画面の 答えと、読み上げの 代わりの 文（alt）に 使う。
+ */
+export const linePictureOption = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    label: learnerText,
+    /**
+     * 本物の 絵（Antigravity で 作って 置く。docs/codex/社長の話の絵.md）。まだ 無い ときは
+     * draft（仮の 絵）、それも 無ければ cup・clock・icons を 出す。
+     */
+    image: listeningImage.optional(),
+    /** 仮の 絵（3D の 写真・今 ある 絵）。image が 置かれるまで 出す。 */
+    draft: listeningImage.optional(),
+    cup: z.array(z.number().int().min(0).max(100)).min(1).max(3).optional(),
+    clock: z
+      .string()
+      .regex(/^\d{1,2}:\d{2}$/)
+      .optional(),
+    icons: z.array(z.string().min(1)).min(1).max(6).optional(),
+  })
+  .refine(
+    (o) => [o.image, o.cup, o.clock, o.icons].filter((x) => x !== undefined).length >= 1,
+    "絵（image・cup・clock・icons）の どれかを 書く",
+  );
+export type LinePictureOption = z.infer<typeof linePictureOption>;
+
+export const lineWork = z.object({
+  /** 意味に 合う 絵を 3まいから えらぶ（同じ 文を 聞いて）。 */
+  picture: z.object({
+    options: z.array(linePictureOption).length(3),
+    answer: z.string(),
+  }),
+  /** 行動で 答える（意味の ある 文だけ）。 */
+  action: z
+    .object({
+      question: learnerText,
+      options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
+      ok: learnerText,
+      ng: learnerText,
+    })
+    .optional(),
+});
+export type LineWork = z.infer<typeof lineWork>;
+
+export const listeningLines = z.object({
+  /** 絵の 問題が 開く 割合（%。これを こえたら）。先生の パスワードでも 開く。 */
+  unlockRate: z.number().int().min(1).max(99),
+  /** 信頼の コップを 出す 文（0 から）。 */
+  cupAt: z.number().int().min(0).optional(),
+  /** チャレンジの 言葉（N5 を こえる。文に 出て きたら ヒントの 札を 出す）。 */
+  challenge: z.array(z.object({ word: learnerText, en: z.string() })).default([]),
+  /** 台本と 同じ 数・同じ 順。 */
+  works: z.array(lineWork).min(1),
+});
+export type ListeningLines = z.infer<typeof listeningLines>;
+
 export const listeningFile = z.object({
   $comment: z.string().optional(),
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -2029,6 +2091,8 @@ export const listeningFile = z.object({
   check: z.object({ minLength: z.number().int().min(1), maxMiss: z.number().int().min(1) }),
   glossary: z.array(z.object({ word: learnerText, en: z.string() })).default([]),
   works: z.array(listeningWork).default([]),
+  /** 1文ずつ 3段階で 聞く（あれば panel「listening-lines」で 使う）。 */
+  lines: listeningLines.optional(),
   memo: z.object({ id: z.string(), title: learnerText, text: learnerText }),
 });
 export type ListeningFile = z.infer<typeof listeningFile>;
