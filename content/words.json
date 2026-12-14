@@ -3245,7 +3245,8 @@
         "text": "受付で 保険証を 出す",
         "where": "病院"
       },
-      "example": "病院へ 行く ときは、保険証を 持って 行きます。"
+      "example": "病院へ 行く ときは、保険証を 持って 行きます。",
+      "img": "hokensho.webp"
     },
     {
       "id": "monshinhyo",
@@ -3259,7 +3260,8 @@
         "text": "初めての 方は、問診票を お願いします。",
         "where": "病院"
       },
-      "example": "問診票に、名前と 症状を 書きます。"
+      "example": "問診票に、名前と 症状を 書きます。",
+      "img": "monshinhyo.webp"
     },
     {
       "id": "shojo",
@@ -3273,7 +3275,8 @@
         "text": "症状を、自分の 言葉で 伝えましょう。",
         "where": "病院"
       },
-      "example": "どんな 症状か、医者に 話します。"
+      "example": "どんな 症状か、医者に 話します。",
+      "img": "shojo.webp"
     },
     {
       "id": "shinsatsu",
@@ -3287,7 +3290,8 @@
         "text": "呼ばれて、診察を 受ける",
         "where": "病院"
       },
-      "example": "診察の 前に、熱を はかります。"
+      "example": "診察の 前に、熱を はかります。",
+      "img": "shinsatsu.webp"
     },
     {
       "id": "shohosen",
@@ -3301,7 +3305,8 @@
         "text": "薬を 出します。処方せんを 出しますね。",
         "where": "病院"
       },
-      "example": "処方せんを 薬局に 持って 行きます。"
+      "example": "処方せんを 薬局に 持って 行きます。",
+      "img": "shohosen.webp"
     },
     {
       "id": "naika",
@@ -3311,7 +3316,8 @@
       "en": "internal medicine",
       "kind": "life",
       "jlpt": "N3",
-      "example": "かぜの ときは、内科に 行きます。"
+      "example": "かぜの ときは、内科に 行きます。",
+      "img": "naika.webp"
     },
     {
       "id": "kuyakusho",
@@ -5473,7 +5479,8 @@
         "text": "日本では、ごみを 出す 曜日が 決まって います。",
         "where": "ごみ出し"
       },
-      "example": "ごみは、朝 8時までに 出します。"
+      "example": "ごみは、朝 8時までに 出します。",
+      "img": "gomi.webp"
     },
     {
       "id": "bunbetsu",
@@ -5487,7 +5494,8 @@
         "text": "ごみを 分けましょう。これが 分別です。",
         "where": "ごみ出し"
       },
-      "example": "ペットボトルと 缶を 分別します。"
+      "example": "ペットボトルと 缶を 分別します。",
+      "img": "bunbetsu.webp"
     },
     {
       "id": "moeru",
@@ -5502,7 +5510,8 @@
         "text": "ほかの 町では「燃える ごみ」とも 言います。",
         "where": "ごみ出し"
       },
-      "example": "この ごみは 燃える ごみです。"
+      "example": "この ごみは 燃える ごみです。",
+      "img": "moeru.webp"
     },
     {
       "id": "shigen",
@@ -5516,7 +5525,8 @@
         "text": "不正解。ペットボトルは 資源ごみです。",
         "where": "ごみ出し"
       },
-      "example": "古い 新聞は、資源に なります。"
+      "example": "古い 新聞は、資源に なります。",
+      "img": "shigen.webp"
     },
     {
       "id": "yobi",
@@ -5530,7 +5540,8 @@
         "text": "日本では、ごみを 出す 曜日が 決まって います。",
         "where": "ごみ出し"
       },
-      "example": "今日は 何曜日ですか。"
+      "example": "今日は 何曜日ですか。",
+      "img": "yobi.webp"
     },
     {
       "id": "nittei",
@@ -5544,7 +5555,8 @@
         "text": "日程を 決める メールを お願いします。",
         "where": "日程の メール"
       },
-      "example": "会議の 日程を メールで 送ります。"
+      "example": "会議の 日程を メールで 送ります。",
+      "img": "nittei.webp"
     },
     {
       "id": "tsugou",
@@ -5559,7 +5571,8 @@
         "text": "山本社長の 都合も 入れました。",
         "where": "日程の メール"
       },
-      "example": "来週の 都合は いかがですか。"
+      "example": "来週の 都合は いかがですか。",
+      "img": "tsugou.webp"
     },
     {
       "id": "kouho",
@@ -5574,7 +5587,8 @@
         "text": "見つけました！ これが 候補日です。",
         "where": "日程の メール"
       },
-      "example": "候補を 3つ 書いて、相手に 選んで もらいます。"
+      "example": "候補を 3つ 書いて、相手に 選んで もらいます。",
+      "img": "kouho.webp"
     },
     {
       "id": "gaishutsu",
@@ -5584,7 +5598,8 @@
       "en": "out of the office (on business)",
       "kind": "work",
       "jlpt": "N3",
-      "example": "ヘンディさんは 外出して います。5時に 帰ります。"
+      "example": "ヘンディさんは 外出して います。5時に 帰ります。",
+      "img": "gaishutsu.webp"
     },
     {
       "id": "keitai",
@@ -5598,7 +5613,8 @@
         "text": "6時までに、携帯ですね。",
         "where": "会社の 電話（上級）"
       },
-      "example": "携帯の 番号を メモに 書きます。"
+      "example": "携帯の 番号を メモに 書きます。",
+      "img": "keitai.webp"
     },
     {
       "id": "fukusho",
@@ -5609,7 +5625,8 @@
       "en": "repeating back to confirm",
       "kind": "work",
       "jlpt": "N1",
-      "example": "電話番号を 聞いたら、復唱して 確かめます。"
+      "example": "電話番号を 聞いたら、復唱して 確かめます。",
+      "img": "fukusho.webp"
     },
     {
       "id": "henko",
@@ -5619,7 +5636,8 @@
       "en": "change (of a plan)",
       "kind": "work",
       "jlpt": "N3",
-      "example": "会議の 時間が 変更に なりました。"
+      "example": "会議の 時間が 変更に なりました。",
+      "img": "henko.webp"
     },
     {
       "id": "port",
@@ -5629,7 +5647,8 @@
       "en": "port (network)",
       "kind": "it",
       "jlpt": "N1",
-      "example": "この アプリは、ポート 3000 を 使います。"
+      "example": "この アプリは、ポート 3000 を 使います。",
+      "img": "port.webp"
     },
     {
       "id": "process",
@@ -5639,7 +5658,8 @@
       "en": "process (a running program)",
       "kind": "it",
       "jlpt": "N1",
-      "example": "動いて いる プロセスを 調べます。"
+      "example": "動いて いる プロセスを 調べます。",
+      "img": "process.webp"
     },
     {
       "id": "tomeru",
@@ -5650,7 +5670,8 @@
       "en": "to stop (something)",
       "kind": "life",
       "jlpt": "N4",
-      "example": "古い サーバーを 止めてから、もう 一度 動かします。"
+      "example": "古い サーバーを 止めてから、もう 一度 動かします。",
+      "img": "tomeru.webp"
     },
     {
       "id": "kikikaesu",
@@ -5665,7 +5686,8 @@
         "text": "聞き返しにも 答えられましたね！",
         "where": "チャットで 質問（上級）"
       },
-      "example": "分からない ときは、聞き返しても いいです。"
+      "example": "分からない ときは、聞き返しても いいです。",
+      "img": "kikikaesu.webp"
     },
     {
       "id": "jishin",
@@ -5675,7 +5697,8 @@
       "en": "earthquake",
       "kind": "life",
       "jlpt": "N4",
-      "example": "日本は 地震が 多い 国です。"
+      "example": "日本は 地震が 多い 国です。",
+      "img": "jishin.webp"
     },
     {
       "id": "yure",
@@ -5690,7 +5713,8 @@
         "text": "ゆれて いる 間は、どう しますか。",
         "where": "地震の そなえ"
       },
-      "example": "ゆれが 止まるまで、机の 下に います。"
+      "example": "ゆれが 止まるまで、机の 下に います。",
+      "img": "yure.webp"
     },
     {
       "id": "hinan",
@@ -5700,7 +5724,8 @@
       "en": "evacuation",
       "kind": "life",
       "jlpt": "N2",
-      "example": "あぶない ときは、すぐに 避難します。"
+      "example": "あぶない ときは、すぐに 避難します。",
+      "img": "hinan.webp"
     },
     {
       "id": "hinan-basho",
@@ -5710,7 +5735,8 @@
       "en": "evacuation area (where you run to first)",
       "kind": "life",
       "jlpt": "N2",
-      "example": "近くの 避難場所を 地図で 調べます。"
+      "example": "近くの 避難場所を 地図で 調べます。",
+      "img": "hinan-basho.webp"
     },
     {
       "id": "hinanjo",
@@ -5720,7 +5746,8 @@
       "en": "evacuation shelter (where you stay for a while)",
       "kind": "life",
       "jlpt": "N2",
-      "example": "近くの 小学校が 避難所に なります。"
+      "example": "近くの 小学校が 避難所に なります。",
+      "img": "hinanjo.webp"
     },
     {
       "id": "tsunami",
@@ -5734,7 +5761,8 @@
         "text": "津波が 来ます。どこへ にげますか。",
         "where": "地震の そなえ"
       },
-      "example": "津波の ときは、高い 所へ 行きます。"
+      "example": "津波の ときは、高い 所へ 行きます。",
+      "img": "tsunami.webp"
     },
     {
       "id": "anpi",
@@ -5744,7 +5772,8 @@
       "en": "safety status (whether someone is safe)",
       "kind": "life",
       "jlpt": "N1",
-      "example": "地震の あと、会社に 安否を 連絡します。"
+      "example": "地震の あと、会社に 安否を 連絡します。",
+      "img": "anpi.webp"
     },
     {
       "id": "fuzaihyo",
@@ -5754,7 +5783,8 @@
       "en": "missed-delivery notice",
       "kind": "life",
       "jlpt": "N1",
-      "example": "郵便受けに 不在票が 入って いました。"
+      "example": "郵便受けに 不在票が 入って いました。",
+      "img": "fuzaihyo.webp"
     },
     {
       "id": "saihaitatsu",
@@ -5768,7 +5798,8 @@
         "text": "再配達を たのむ とき、何が 要りますか。",
         "where": "不在票と 再配達"
       },
-      "example": "スマホで 再配達を たのみます。"
+      "example": "スマホで 再配達を たのみます。",
+      "img": "saihaitatsu.webp"
     },
     {
       "id": "kakitome",
@@ -5778,7 +5809,8 @@
       "en": "registered mail",
       "kind": "life",
       "jlpt": "N1",
-      "example": "大事な カードは、書留で 届きます。"
+      "example": "大事な カードは、書留で 届きます。",
+      "img": "kakitome.webp"
     },
     {
       "id": "kigen",
@@ -5788,7 +5820,8 @@
       "en": "deadline / time limit",
       "kind": "life",
       "jlpt": "N3",
-      "example": "期限は 来週の 金曜日です。"
+      "example": "期限は 来週の 金曜日です。",
+      "img": "kigen.webp"
     },
     {
       "id": "jikantai",
@@ -5798,7 +5831,8 @@
       "en": "time slot",
       "kind": "life",
       "jlpt": "N2",
-      "example": "夜の 時間帯を 選びます。"
+      "example": "夜の 時間帯を 選びます。",
+      "img": "jikantai.webp"
     },
     {
       "id": "eigyo",
@@ -5812,7 +5846,8 @@
         "text": "営業の りささんを 紹介します。",
         "where": "スキルシートと 面接"
       },
-      "example": "営業の 人は、お客さまの 会社へ よく 行きます。"
+      "example": "営業の 人は、お客さまの 会社へ よく 行きます。",
+      "img": "eigyo.webp"
     },
     {
       "id": "ses",
@@ -5826,7 +5861,8 @@
         "text": "SESは、お客さまの 会社で 働きます。",
         "where": "スキルシートと 面接"
       },
-      "example": "SESの 仕事では、先輩と 一緒に 行きます。"
+      "example": "SESの 仕事では、先輩と 一緒に 行きます。",
+      "img": "ses.webp"
     },
     {
       "id": "skillsheet",
@@ -5840,7 +5876,8 @@
         "text": "スキルシートは、あなたの 紹介の 紙です。",
         "where": "スキルシートと 面接"
       },
-      "example": "面接の 前に、スキルシートを 書きます。"
+      "example": "面接の 前に、スキルシートを 書きます。",
+      "img": "skillsheet.webp"
     },
     {
       "id": "gengo",
@@ -5850,7 +5887,8 @@
       "en": "programming language",
       "kind": "it",
       "jlpt": "N2",
-      "example": "Javaは プログラムの 言語です。"
+      "example": "Javaは プログラムの 言語です。",
+      "img": "gengo.webp"
     },
     {
       "id": "tool",
@@ -5864,7 +5902,8 @@
         "text": "できる ことです。言語や ツールを 書きます。",
         "where": "スキルシートと 面接"
       },
-      "example": "Gitは チームで 使う ツールです。"
+      "example": "Gitは チームで 使う ツールです。",
+      "img": "tool.webp"
     },
     {
       "id": "jiko-pr",
@@ -5874,7 +5913,8 @@
       "en": "self-promotion",
       "kind": "work",
       "jlpt": "N2",
-      "example": "スキルシートに 自己PRを 書きました。"
+      "example": "スキルシートに 自己PRを 書きました。",
+      "img": "jiko-pr.webp"
     },
     {
       "id": "yaku",

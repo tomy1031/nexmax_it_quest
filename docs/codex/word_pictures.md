@@ -23,7 +23,7 @@ tomy さんの指示（2026-12-08）:「絵を作成する時は、codex経由�
    node scripts/make_word_pictures.mjs shingo   # 1つだけ 作り直す（先に codex_out/words/shingo.png を 消す）
    ```
 
-   中では `codex exec -m gpt-5.6-sol -s workspace-write` を使う（設定の ふだんのモデルは、この使い方では通らない）。
+   中では `codex exec -m gpt-6.2-sol -s workspace-write` を使う（設定の ふだんのモデルは、この使い方では通らない）。
 
 3. できた PNG（`codex_out/words/<id>.png`。Git には入れない）を目で確かめる（下の「受け入れの確認」）。落ちたら直さずに作り直す。
 4. `node scripts/make_word_pictures.mjs --webp` で 768px の webp にして `public/img/words/<id>.webp` に置き、

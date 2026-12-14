@@ -128,7 +128,9 @@ function run(id) {
       [
         "exec",
         "-m",
-        "gpt-5.6-sol",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=low",
         "-s",
         "workspace-write",
         "--skip-git-repo-check",
