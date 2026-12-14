@@ -43,7 +43,9 @@ import {
   makeUntilPass,
   type Ask,
   type JudgeLine,
+  type ReadAs,
   type Verdict,
+  toKatakana,
 } from "./audio_judge";
 import { createLiveReader, LiveUnavailableError } from "./audio_live";
 
@@ -467,12 +469,10 @@ async function main() {
 
         // 一時ファイルに作り、合格した音だけを public/audio に入れる
         const tmpPath = join(tmpDir, `${task.key}.mp3`);
-        const make = async (useKana: boolean) => {
-          const pcm = await live.read(
-            task.voice,
-            task.styleHint,
-            useKana ? speakText(task.expectedKana) : task.spoken,
-          );
+        const make = async (how: ReadAs) => {
+          const kana = speakText(task.expectedKana);
+          const text = how === "text" ? task.spoken : how === "hiragana" ? kana : toKatakana(kana);
+          const pcm = await live.read(task.voice, task.styleHint, text);
           return { pcm, mp3: encodeMp3(pcm, tmpPath) };
         };
         let mp3: Uint8Array;
@@ -487,7 +487,7 @@ async function main() {
             continue;
           }
         } else {
-          mp3 = (await make(false)).mp3;
+          mp3 = (await make("text")).mp3;
         }
         mkdirSync(dirname(outPath), { recursive: true });
         writeFileSync(outPath, mp3);

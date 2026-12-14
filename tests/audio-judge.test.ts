@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import {
   checkPcm,
+  geminiAsk,
   heardMatches,
   judgeSound,
   makeUntilPass,
   readQuota,
+  toKatakana,
   type Ask,
 } from "../scripts/audio_judge";
 
@@ -50,16 +53,19 @@ describe("音声の チェック（audio_judge）", () => {
   });
 
   it("2回目からは ひらがなで 読ませ、3回 だめなら 不合格の まま 返す", async () => {
-    const kana: boolean[] = [];
-    const make = async (useKana: boolean) => {
-      kana.push(useKana);
+    const kana: string[] = [];
+    const make = async (how: string) => {
+      kana.push(how);
       return { pcm: pcm(3), mp3: new Uint8Array([1]) };
     };
     const fixed = await makeUntilPass(line, make, fakeAsk(["ちがう", line.kana]).ask);
     expect(fixed).toMatchObject({ attempts: 2, verdict: { ok: true } });
-    expect(kana).toEqual([false, true]);
+    expect(kana).toEqual(["text", "hiragana"]);
+    kana.length = 0;
     const ng = await makeUntilPass(line, make, fakeAsk(["ちがう"]).ask);
     expect(ng).toMatchObject({ attempts: 3, verdict: { ok: false } });
+    expect(kana).toEqual(["text", "hiragana", "katakana"]);
+    expect(toKatakana("せんにちまえせんは、")).toBe("センニチマエセンハ、");
   });
 
   it("判定が 取れない ときは 合格に せず 投げる", async () => {
@@ -88,5 +94,32 @@ describe("音声の チェック（audio_judge）", () => {
       detail: "RequestsPerDayPerProject=10",
     });
     expect(readQuota(body("RequestsPerMinutePerProject", "3")).daily).toBe(false);
+  });
+
+  it("1分の 上限は 待って 続け、1日の 上限の モデルは 次から 使わない", async () => {
+    const called: string[] = [];
+    const waits: number[] = [];
+    let minuteLeft = 2;
+    const ask = geminiAsk(
+      "test-key",
+      async ({ model }) => {
+        called.push(model);
+        if (model === "gemini-4-hydrogen") throw new Error('429 {"quotaId":"RequestsPerDay"}');
+        if (minuteLeft-- > 0) throw new Error('429 {"quotaId":"RequestsPerMinute"}');
+        return { text: JSON.stringify({ heard: "はい" }) };
+      },
+      async (ms) => void waits.push(ms),
+    );
+    const schema = z.object({ heard: z.string() });
+    expect(await ask("", [], schema)).toEqual({ heard: "はい" });
+    expect(await ask("", [], schema)).toEqual({ heard: "はい" });
+    expect(called).toEqual([
+      "gemini-4-hydrogen",
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash-lite",
+    ]);
+    expect(waits).toHaveLength(2);
   });
 });

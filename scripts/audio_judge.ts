@@ -157,23 +157,32 @@ export async function judgeSound(line: JudgeLine, sound: Sound, ask: Ask): Promi
   return { ok: reasons.length === 0, heard, reasons };
 }
 
+/** 読ませ方。ひらがなで 読み落とす 言葉（例: 千日前線）が あるので、3回目は カタカナに する。 */
+export type ReadAs = "text" | "hiragana" | "katakana";
+
+/** ひらがなを カタカナに する（ほかの 字は そのまま）。 */
+export const toKatakana = (s: string) =>
+  s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+
 export interface MadeSound {
   pcm: Uint8Array;
   mp3: Uint8Array;
 }
 
 /**
- * 合格するまで 作る（1回目は ふつうの 文、2回目からは ひらがなで 読ませる）。
+ * 合格するまで 作る（1回目は ふつうの 文、2回目は ひらがな、3回目からは カタカナで 読ませる）。
  * 不合格の ときも 最後の 音を 返すが、verdict.ok が false の 音を アプリに 入れては いけない。
  */
 export async function makeUntilPass(
   line: JudgeLine,
-  make: (useKana: boolean) => Promise<MadeSound>,
+  make: (how: ReadAs) => Promise<MadeSound>,
   ask: Ask,
   maxTries = 3,
 ): Promise<{ verdict: Verdict; mp3: Uint8Array; attempts: number }> {
   for (let attempts = 1; ; attempts += 1) {
-    const { pcm, mp3 } = await make(attempts >= 2);
+    const { pcm, mp3 } = await make(
+      attempts === 1 ? "text" : attempts === 2 ? "hiragana" : "katakana",
+    );
     const broken = checkPcm(pcm, soundKana(line.kana).length);
     const verdict = broken.length
       ? { ok: false, heard: "", reasons: broken }
@@ -197,15 +206,32 @@ export function readQuota(body: string): { daily: boolean; retryMs: number; deta
   };
 }
 
-/** 本物の Gemini に たずねる。上限の ときは 少し 待って くり返す。 */
-export function geminiAsk(apiKey: string): Ask {
-  const ai = new GoogleGenAI({ apiKey });
+type Generate = (req: {
+  model: string;
+  contents: { role: string; parts: Part[] }[];
+  config: Record<string, unknown>;
+}) => Promise<{ text?: string }>;
+
+/** 1分の 上限の ときに 待って くり返す 回数（1日の 上限なら すぐ 次の モデルへ）。 */
+const MINUTE_TRIES = 8;
+
+/**
+ * 本物の Gemini に たずねる。1分の 上限は 待って くり返し、1日の 上限に なった モデルは
+ * その 実行の 間 使わない（どの モデルも 使えなく なったら 止める）。
+ */
+export function geminiAsk(
+  apiKey: string,
+  generate: Generate = (req) => new GoogleGenAI({ apiKey }).models.generateContent(req),
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms)),
+): Ask {
+  const usedUp = new Set<string>();
   return async (prompt, parts, schema) => {
     const errors: string[] = [];
     for (const model of JUDGE_MODELS) {
-      for (let attempt = 0; attempt < 4; attempt += 1) {
+      if (usedUp.has(model)) continue;
+      for (let attempt = 0; attempt < MINUTE_TRIES; attempt += 1) {
         try {
-          const res = await ai.models.generateContent({
+          const res = await generate({
             model,
             contents: [{ role: "user", parts }],
             config: {
@@ -218,18 +244,19 @@ export function geminiAsk(apiKey: string): Ask {
         } catch (e) {
           const message = String(e);
           const busy = /\b(429|5\d\d)\b|RESOURCE_EXHAUSTED|UNAVAILABLE/.test(message);
-          const { daily, retryMs } = readQuota(message);
-          if (busy && !daily && attempt < 3) {
-            const wait = Math.max(retryMs ? retryMs + 1500 : 0, 4000 * 2 ** attempt);
-            await new Promise((done) => setTimeout(done, Math.min(65_000, wait)));
+          const { daily, retryMs, detail } = readQuota(message);
+          if (busy && daily) usedUp.add(model);
+          if (busy && !daily && attempt < MINUTE_TRIES - 1) {
+            const wait = Math.max(retryMs ? retryMs + 1500 : 0, 4000 * 2 ** Math.min(attempt, 4));
+            await sleep(Math.min(65_000, wait));
             continue;
           }
-          errors.push(`${model}: ${busy ? readQuota(message).detail : message.slice(0, 200)}`);
+          errors.push(`${model}: ${busy ? detail : message.slice(0, 200)}`);
           break;
         }
       }
     }
-    throw new JudgeUnavailableError(errors.join(" / "));
+    throw new JudgeUnavailableError(errors.join(" / ") || "どの モデルも 1日の 上限");
   };
 }
 
