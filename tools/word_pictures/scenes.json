@@ -190,5 +190,409 @@
   "kaikei": [
     "paying the bill at the restaurant",
     "at a small cash register counter near the exit door, the intern hands a few bills and coins to a smiling cashier in an apron. A long curly paper receipt rolls out of the register all the way to the floor. An arrow of little footsteps leads from a dining table to the register."
+  ],
+  "hokensho": [
+    "health insurance card - a card that shows you are in health insurance; you show it at the clinic reception",
+    "at a clinic reception counter the intern, with a slightly red nose, holds up a GIANT pastel-green plastic card (as big as his body) like a hero shield. The card shows only a simple face-photo icon and a heart-in-a-shield symbol, no writing. A big puffy bill-monster made of coins bumps into the card-shield and shrinks into one tiny coin. The receptionist in a pale uniform claps happily. Expression: relieved and proud."
+  ],
+  "monshinhyo": [
+    "medical questionnaire - a paper where you write your symptoms before you see the doctor",
+    "a clinic waiting room. The intern sits on a bench hugging a GIANT clipboard. The paper on it shows only a simple body outline and rows of empty check boxes, each next to a small icon (thermometer, cough cloud, pill, sneezing nose). He ticks the boxes with an enormous pencil, tongue out in concentration, and draws a little star on the throat of the body outline. A nurse at the counter waits with open hands."
+  ],
+  "shojo": [
+    "symptom - how sickness shows in your body, such as a fever or a cough",
+    "the intern stands wrapped in a scarf with rosy hot cheeks. Three big pointing arrows with icon bubbles point at parts of his body: a thermometer with a rising red line at his forehead, a small puffy cough cloud at his mouth, and a spinning little star at his head. He holds his forehead with a wobbly, sorry-for-himself face. Cute and gentle, not gross: no germs, no mess."
+  ],
+  "shinsatsu": [
+    "medical examination - the doctor looks at your body to find out what is wrong",
+    "a small examination room. The intern sits on a round stool with his mouth wide open, tongue out. A kind doctor in a white coat leans in, shining a tiny light into his mouth with one hand and pressing a GIANT stethoscope (its disc as big as a plate) on his chest with the other. A bouncing red heart icon and sound rings come from the stethoscope. The doctor's eyes are huge and careful."
+  ],
+  "shohosen": [
+    "prescription - the paper the doctor writes for your medicine; you hand it in at a pharmacy",
+    "left side: a doctor in a white coat hands the intern a GIANT sheet of paper that shows only pill and capsule icons and a round stamp mark, no writing. A big curved dotted arrow leads to the right side, where a pharmacist behind a counter takes the same paper and gives back a paper bag with colorful medicine peeking out. The intern carries the paper carefully with both hands like a treasure map."
+  ],
+  "naika": [
+    "internal medicine - the kind of clinic for colds, fever and other sickness inside the body",
+    "a friendly doctor holds a big round window frame, like a magic magnifying glass, in front of the intern's chest and tummy. Through the window we see cute sticker-like cartoon insides: a smiling pink stomach, two fluffy lungs, and a tiny sneezing cold character wearing a scarf. The doctor points at the little cold character with a gentle 'found you' smile. The intern looks down in surprise. Cute, simple, not anatomical."
+  ],
+  "gomi": [
+    "garbage / trash - things you do not need any more and throw away",
+    "the intern cleans his small room and tosses things over his shoulder into a GIANT open trash bin: a banana peel, a crumpled paper ball, an empty snack bag, a broken umbrella and an empty can fly through the air in an arc with motion lines. The bin has a cute open-mouth face and catches everything. A fat see-through garbage bag already tied with a bow sits next to it. He looks refreshed."
+  ],
+  "bunbetsu": [
+    "sorting garbage - putting each kind of garbage into its own group",
+    "a messy mixed pile of garbage on the left. In the middle the intern, with several motion-blur ghost arms like a juggler, throws each item into the matching one of three big bins on the right, each bin a different color with a picture on its front: one with a banana peel and paper icon, one with a plastic bottle icon, one with a can and glass bottle icon. Each item lands with a small green check mark. He looks fiercely focused."
+  ],
+  "moeru": [
+    "to burn - fire turns something into smoke and ash until it is gone",
+    "a friendly smiling bonfire in the center with bright orange flames. A crumpled paper ball and a small wooden twig with tiny legs hop into the fire and turn into little puffs of smoke and grey ash flakes. Outside the fire, a metal can and a glass bottle stand with arms crossed, shaking their heads: they do not burn. The intern warms his hands at the fire, cheeks glowing orange."
+  ],
+  "shigen": [
+    "resources (recyclables) - things that can be used again, such as cans, glass bottles and paper",
+    "a big friendly machine with three chasing arrows in a triangle on its front. On the left the intern feeds empty cans, glass bottles and a tied bundle of newspapers into it. On the right the machine pops out shiny brand-new things: a bicycle, a new notebook and a sparkling bottle. One empty can wears a tiny golden crown like a treasure. The intern's eyes sparkle with surprise."
+  ],
+  "yobi": [
+    "day of the week - Monday, Tuesday, Wednesday and so on",
+    "one long week strip of seven big rounded calendar tiles in a row, each a different pastel color, each with one picture character sitting on it and no writing: a sleepy moon, a small fire, a water drop, a tree, a gold coin, a little mound of earth with a sprout, and a smiling sun. The intern hops along the tiles like stepping stones, now standing on the water-drop tile and pointing down at it. A dotted arrow shows the hop order from left to right."
+  ],
+  "nittei": [
+    "schedule - the day and the time when something will happen",
+    "a GIANT wall calendar page (a grid of empty squares, no numbers). The intern stands on a stool and hammers a huge red pushpin into one square. Hanging from the pin on a short string is a round alarm clock with a blank face and two hands, so the day and the time are tied together. Next to the pin a small icon of people around a table. He looks satisfied, wiping his forehead."
+  ],
+  "tsugou": [
+    "availability - whether a certain time works for someone or not",
+    "the intern holds up a big card with a clock icon and one calendar square, like a quiz host asking a question. In front of him two business people answer with their whole bodies: one checks a small pocket planner and makes a big happy CIRCLE with both arms above the head; the other makes a big CROSS with both forearms, with a thought bubble showing a dentist chair. A green glow around the circle person."
+  ],
+  "kouho": [
+    "candidate / option - one of several ideas before you choose",
+    "a small game-show stage with three podiums under spotlights. On each podium stands a calendar page (empty grid, one square circled) with little arms and legs and a contestant ribbon, each a different pastel color, all posing hopefully. The intern as the host presents them with a wide arm sweep. In front, a client in a brown suit strokes his chin, his finger hovering between the three, not yet chosen."
+  ],
+  "gaishutsu": [
+    "out of the office on business - the person is working somewhere outside the company now",
+    "split picture. Left: an office desk with an empty chair and a dotted outline of a person where the worker should be; a small desk card shows only a walking-person icon with an arrow pointing out. Right: the same worker, a coworker in a suit with a briefcase, strides down a sunny city street toward a client's building. A long dotted line connects the empty chair to the walking coworker. The intern at the next desk points at the empty chair while holding a phone."
+  ],
+  "keitai": [
+    "mobile phone - the phone you always carry with you",
+    "the intern walks outdoors holding a GIANT ringing smartphone to his ear, the phone as big as a surfboard, sound waves and musical notes bursting from it. More small copies of him in the background show the same phone going everywhere with him: on a train, in a park, at a noodle shop. Far behind in an office window, an old desk phone tied down by its curly cord watches jealously."
+  ],
+  "fukusho": [
+    "repeating back - you say again what you heard, to check that it is right",
+    "a senior coworker on the left says something: a speech bubble holding three simple icons in a row (a star, a moon and a clock). The intern on the right, phone at his ear and pen in hand, says a speech bubble with exactly the same three icons in the same order. A parrot on his shoulder squawks the same three icons again in a tiny bubble. A big green check mark links the bubbles. The senior nods with a thumbs up."
+  ],
+  "henko": [
+    "change - making a plan different from what was decided before",
+    "a GIANT wall calendar (empty squares, no numbers). The intern has pulled a big red pushpin with a meeting icon out of one square, which is now crossed out with a dotted old outline, and carries the pin in both arms along a big curved arrow to a different square. Below, a coworker who was walking toward the old square skids to a stop with screeching shoes and turns around, surprised."
+  ],
+  "port": [
+    "port (network) - a numbered door that a server uses to let data in and out",
+    "a big server rack drawn as a friendly castle wall with a row of many small doors, each door a different color with a different simple shape on it (circle, triangle, square, star), no writing. Little data packets, cute envelopes with legs, line up in the air on glowing cables and each one walks into exactly its own matching door. One door stands open with a tiny guard checking a packet. The intern watches through a laptop, amazed."
+  ],
+  "process": [
+    "process - a program that is running inside the computer right now",
+    "a GIANT laptop cut open like a dollhouse. Inside, several tiny gear-headed robot workers are busy at the same time: one runs in a hamster wheel, one carries boxes, one stirs a pot, each with a small glowing 'running' light and motion lines. One robot in the corner sleeps on a chair with its light off. The intern peeks in from above through a magnifying glass, counting them on his fingers."
+  ],
+  "tomeru": [
+    "to stop - to make something that is moving not move any more",
+    "a little robot was running wildly on a fast conveyor belt, boxes flying everywhere. The intern, feet planted wide, pulls a GIANT lever down with both arms and holds one palm out flat. The belt screeches to a halt with skid smoke, and the robot and three boxes hang frozen in mid-air in the middle of a step. A big red square stop symbol glows above the lever."
+  ],
+  "kikikaesu": [
+    "to ask back - you ask a question again about what the other person just said",
+    "a senior coworker says something: a speech bubble filled with a blurry grey scribble that is hard to understand. The intern leans forward, one hand cupped behind a comically huge ear, the other hand raising one finger. His own speech bubble holds a question mark and a curved arrow that goes back to the senior's bubble. The senior smiles and gets ready to say it again, a second clearer bubble with a star icon starting to appear."
+  ],
+  "jishin": [
+    "earthquake - the ground shakes strongly",
+    "gentle and calm: the ground is drawn as a wavy wobbling line with soft zigzag shake marks. A small house and a small office building wobble like jelly with round surprised faces, but nothing breaks. In front, the intern crouches safely under a sturdy desk, holding a desk leg with one hand and wearing a white safety helmet, with a calm serious face. On the desk a coffee cup does a little dance."
+  ],
+  "yure": [
+    "shaking / tremor - things or the ground move from side to side",
+    "an office corner where everything sways left and right: a hanging lamp swings in a wide arc with big double-headed curved arrows, the coffee in a cup sloshes like a wave, a potted plant leans and wobbles, and every object has a doubled wobbly outline. The intern holds the edge of the desk with both hands, knees shaking like noodles, eyes round. Gentle and funny, nothing falls or breaks."
+  ],
+  "hinan": [
+    "evacuation - moving away from a dangerous place to a safe place",
+    "a calm line of office workers in white safety helmets walks out of a building door, led by the intern, following big green arrows on the floor toward a sunny safe green area. Above the door a green sign shows only a running-person pictogram. Nobody runs or pushes; one coworker carries a small emergency backpack. At the end of the line a cat with a tiny helmet follows politely."
+  ],
+  "hinan-basho": [
+    "evacuation area - the open place, such as a park, where you run to first when there is danger",
+    "a wide open park with a big sky, seen a little from above, with no tall buildings near it. Big green arrows come from the streets and buildings all around and all point INTO the park. People in helmets, with only small bags, arrive and gather in the open middle, breathing out in relief. The intern has just arrived, hands on knees, giving a thumbs up. A green sign shows only a pictogram of a person inside an open circle."
+  ],
+  "hinanjo": [
+    "evacuation shelter - a place such as a school where people stay and live for a while after a disaster",
+    "the inside of a school gymnasium made cozy: a basketball hoop on the wall, rows of small cardboard partitions, sleeping mats and blankets on the floor. Families rest and chat, a volunteer ladles warm soup from a big pot. The intern sits on his mat wrapped in a blanket, happily holding a steaming bowl, his shoes placed neatly beside him and a small backpack as a pillow. Warm lamp light, a moon in the window."
+  ],
+  "tsunami": [
+    "tsunami - a big wave that comes from the sea after an earthquake",
+    "gentle and reassuring: far out at sea one tall, soft, rounded blue wave rises, drawn like a simple picture-book curl. On the right a high green hill with a sturdy tall building on top. A line of people has already climbed the long stairs and stands safely at the top; the intern climbs the last steps, helping an elderly person by the hand. A big green arrow points UP the hill. The town below is quiet and empty; no damage is shown."
+  ],
+  "anpi": [
+    "safety status - whether a person is safe and okay or not",
+    "the intern, wearing a safety helmet and smiling, holds up a smartphone. From it a big speech bubble with a smiling face and a green check mark flies in a long arc over the sea. On the other side, in front of a wooden house on stilts with palm trees, his family holds a phone with the same bubble arriving; they sigh with relief, hands on their chests, small hearts floating up."
+  ],
+  "fuzaihyo": [
+    "missed-delivery notice - the slip left in your mailbox when a parcel came while you were out",
+    "evening at the row of metal mailboxes in an apartment entrance. The intern, just home with his bag, opens his mailbox and pulls out a long paper slip that shows only a parcel icon, a clock icon and a small square code pattern, no writing. His eyes pop. Above his head a thought bubble shows what happened earlier: a delivery worker with a parcel pressing the doorbell of an empty, dark room."
+  ],
+  "saihaitatsu": [
+    "redelivery - the parcel is brought to your home one more time",
+    "the front door of an apartment. A cheerful delivery worker in a cap hands a big parcel to the intern, who opens the door wide with both arms, overjoyed. Behind the worker, a faint dotted ghost of the same worker shows the first visit, turning away from a closed door. A big circular arrow loops from the ghost around a tiny delivery truck and back to the door: coming again, the second time."
+  ],
+  "kakitome": [
+    "registered mail - important mail that is handed to you directly, and you sign for it",
+    "at an apartment door a postal worker with a shoulder bag holds out an important-looking envelope with a red ribbon seal, passing it carefully from hand to hand. The intern signs on a small handheld pad with a GIANT pen, very serious. Beside the door the ordinary mailbox has a sad little face and an empty open flap: this envelope does not go in there. A sparkle on the envelope."
+  ],
+  "kigen": [
+    "time limit / expiry date - the last day until which something is possible",
+    "a post office counter. On a shelf behind it a parcel with a worried little face sits next to a sand timer whose sand has almost run out. On the wall a calendar grid without numbers has a thick red line drawn after one square; the squares after the line are greyed and crossed out. The intern sprints toward the counter with his slip held out, sliding in on one foot just before the red line. The clerk reaches out to take the slip."
+  ],
+  "jikantai": [
+    "time slot - a block of time, such as from early evening to night",
+    "a GIANT round clock face with no numbers, cut into colored slices like a pizza. Each slice has a small sky icon: a sunrise, a high sun, a sunset, a moon. The intern lifts out the moon slice with both hands like a piece of cake and hands it to a delivery driver who holds a parcel and nods happily. The chosen slice glows in the accent color."
+  ],
+  "eigyo": [
+    "sales - the person who talks with clients and brings work to the company",
+    "a cheerful salesperson in a smart suit stands in the middle like a bridge. On the left she shakes hands warmly with a client in front of the client's building. With her other arm she passes a big rolled blueprint with a ribbon, the new job, to the right, where the intern and two engineers with laptops wait in front of their small company building with open arms. A long arrow runs from the client through her to the team."
+  ],
+  "ses": [
+    "SES - you belong to your own company, but you go to the client's company and work there",
+    "two buildings. On the left a small cozy company building where coworkers wave goodbye from the door. On the right a big client office building cut open like a dollhouse: inside, the intern sits at a desk with his laptop, working together with the client's staff. A long kite string runs from his back all the way to the small company building, where a coworker holds the end. Small footsteps lead from the small building to the big one."
+  ],
+  "skillsheet": [
+    "skill sheet - a paper that introduces you and lists what you can do",
+    "the intern proudly holds up a GIANT sheet like a hero trading card, taller than himself. The sheet shows only pictures: his face-photo icon at the top, then rows of skill icons (a laptop, a gear, a database cylinder, a speech bubble), each followed by a bar gauge filled to a different length and little stars. Across a table a client leans in with a magnifying glass and an impressed round mouth."
+  ],
+  "gengo": [
+    "programming language - the kind of language you write programs in, used to talk to a computer",
+    "the intern talks to a friendly computer with a face on its monitor. From his mouth come three speech bubbles in three different colors; each holds only code symbols in a different style: curly brackets, angle brackets with a slash, round brackets with a semicolon, and no letters or words. The computer nods, its eyes shining, answering with a green check mark and a small gear that starts to turn."
+  ],
+  "tool": [
+    "tool - an app or software that you use to do your work",
+    "a GIANT open metal toolbox on a desk. Instead of hammers, glowing app-shaped tools stand inside: a chat-bubble tile, a folder, a gear, a magnifying glass, a branching-line icon, each a rounded square. The intern wears a tool belt and pulls out one glowing app tile like a wrench, holding it up to his laptop. A real hammer and screwdriver lie outside the box looking confused."
+  ],
+  "jiko-pr": [
+    "self-promotion - telling other people your own good points",
+    "the intern stands on a small stage under a bright spotlight, pointing at himself with both thumbs and a huge confident grin. Around him float shiny golden medals, each showing an icon of a strong point: a laptop, a flexed arm, a light bulb, a smiling face, a running shoe. He wears a ribbon sash with no writing. Below the stage two interviewers clap, one writing a big star on a clipboard."
+  ],
+  "yaku": [
+    "role - in practice, you act as another person",
+    "a meeting room turned into a little theater with a small red curtain. A senior coworker plays the client: she holds a paper mask of a smiling face on a stick in front of her own face, with a borrowed brown jacket over her suit and a paper crown. The intern practices a polite bow and offers a business card to the 'client'. A film clapperboard with no writing lies on the table, and a small star marks the acting."
+  ],
+  "shiraberu": [
+    "to look up - to find the answer by reading a book or searching the internet",
+    "the intern dives head-first into a GIANT open book, only his legs and one arm sticking out, the arm holding a huge magnifying glass. Beside the book an open laptop shows only a search bar with a magnifying-glass icon. On the left a big grey question mark floats; a dotted arrow passes through the book and comes out on the right as a brightly glowing light bulb. Pages flutter around."
+  ],
+  "tanto": [
+    "person in charge - the person whose job a certain task is",
+    "a table with three big task boxes, each with a different icon on the front: a server tower, a smartphone screen, an envelope. On top of each box stands a small flag with the face icon of a different coworker. The intern proudly hugs the server box; the flag on it shows his own face, and he wears a matching armband and points at himself with a thumb. Two coworkers stand behind their own boxes, nodding."
+  ],
+  "kino": [
+    "feature - one thing that an app can do",
+    "a GIANT smartphone built like a pocket multi-tool knife: from its sides fold out many little tools, each one an app function: a camera, a map pin, a shopping cart, a bell, a chat bubble. The intern, with a wrench and a proud face, is just screwing on one more brand-new sparkling tool, a shining star-shaped part. A small coworker claps."
+  ],
+  "point": [
+    "points - what you collect every time you shop, and can use later like money",
+    "at a shop register the intern pays for a shopping bag. Out of the bag and the register, little golden star-coins with tiny wings pop up and fly in a line into his smartphone, where a glass jar drawn on the screen fills up with stars almost to the top. The cashier smiles. The intern looks at the jar with greedy sparkling eyes, tongue slightly out."
+  ],
+  "raigetsu": [
+    "next month - the month after this one",
+    "two GIANT calendar pages (empty grids, no numbers) stand side by side like walls. The intern stands on top of the left page, which is dim and half torn off, with a small map pin showing 'now'. He looks through binoculars over to the right page, which glows brightly in the accent color. A big bouncing arrow jumps from the left page to the right page."
+  ],
+  "chikoku": [
+    "being late - arriving after the promised time",
+    "a meeting room door. Inside, coworkers already sit at the table and all look up at a big wall clock without numbers, whose hand has just passed a thick red mark. At the door an anonymous cartoon sloth in a suit arrives out of breath, tie flying over the shoulder, a piece of toast in the mouth, sweat drops everywhere, one hand raised in apology. Its bag is still half open with papers falling out."
+  ],
+  "mamoru": [
+    "to keep - to do exactly what was decided, such as a time or a rule",
+    "the intern stands like a goalkeeper in front of a GIANT clock without numbers whose hand points exactly at a golden star mark. With arms spread wide and a determined face he blocks three flying temptations that try to pull him away: a game controller with wings, a fluffy pillow with wings and a glowing smartphone with wings. A big golden check mark shines above the clock."
+  ],
+  "maniau": [
+    "to be in time - to arrive before the time limit",
+    "the intern slides feet-first like a baseball player through the closing doors of a cute train, dust cloud behind him, tie and bag flying. On the platform a big clock without numbers shows the hand just BEFORE a red mark. A station attendant in a cap spreads both arms wide in a big 'safe!' gesture. The passengers inside clap with round relieved mouths."
+  ],
+  "meisai": [
+    "itemized statement (pay slip) - a paper that lists the money line by line",
+    "a very long paper slip rolls down from the intern's hands to the floor. At the top is one big money bag. Below it, row after row, each line shows only a small icon and a little stack of coins of a different height: a house, a hospital cross, a town hall, a train. The intern follows the rows with a big magnifying glass, one eye huge, mouth in an 'ooh'. No numbers or writing on the slip."
+  ],
+  "tedori": [
+    "take-home pay - the money you really get after deductions are taken out",
+    "a GIANT bag of coins moves along a conveyor belt from an office building toward the intern. On the way, two friendly hands reach in from above and each take a scoop of coins, one hand from a town hall, one from a hospital. The bag that finally lands in the intern's two open hands is clearly smaller, and it glows in the accent color. He hugs it happily anyway."
+  ],
+  "kojo": [
+    "deduction - money that is taken out of your pay before you get it",
+    "a GIANT pair of scissors cuts a big slice off a huge round stack of gold coins that stands on a pay envelope. The cut-off slice glows in the accent color and flies away on little wings toward two small buildings in the distance, a town hall and a hospital. The intern holds the rest of the stack and watches the flying slice with a round 'oh!' mouth, one hand reaching after it."
+  ],
+  "zeikin": [
+    "tax - money everyone pays to the country and the city",
+    "a GIANT collection box shaped like a friendly town hall with a coin slot in its roof. The intern and other townspeople each drop a coin into the slot. From the bottom of the building, colorful ribbons flow out and turn into things everyone uses: a road with a bus, a school, a park with a slide, a fire engine, a bridge. The intern looks at the park and nods, understanding."
+  ],
+  "zangyo": [
+    "overtime work - working after the regular work time has ended",
+    "a dark office at night with a big moon and stars in the window. Every desk is empty with the chairs pushed in, except one, where an anonymous office worker in rolled-up sleeves still types under a single desk lamp, next to a tall tower of empty coffee cups. On the wall a clock without numbers shows its hand far past a marked green zone. A small cleaning robot rolls by and looks up at the worker with concern."
+  ],
+  "yachin": [
+    "rent - the money you pay every month for the room you live in",
+    "in front of a small apartment room cut open like a dollhouse (a futon, a tiny desk, a rice cooker), the intern hands an envelope with coins peeking out to a smiling elderly landlady who holds a big ring of keys. Above them a calendar page with a circular arrow around it shows that this happens again and again every month. The little room glows warmly; a cat sleeps on the futon."
+  ],
+  "shiokuri": [
+    "sending money to family - you send part of your pay to your family far away",
+    "on the left the intern stands in a Japanese city and opens his wallet; gold coins with little wings and one envelope with a heart seal fly out in a long rainbow arc over the blue sea. On the right they land in the open hands of his smiling family, parents and a little sister, in front of a wooden house on stilts with palm trees. Hearts float along the arc. The intern waves across the sea."
+  ],
+  "chokin": [
+    "savings - money you do not spend but keep for later",
+    "the intern drops one more coin into a GIANT smiling piggy bank that is already so full its belly bulges, as big as he is. Next to the pig, coin stacks stand in a row like stairs growing higher and higher. Above the pig floats a dream bubble with a new laptop and an airplane. Behind him a tempting shopping bag with sparkles waves at him, but he looks away from it, strong-willed."
+  ],
+  "soshikyu": [
+    "gross pay - all of your pay, before anything is taken out",
+    "the intern presents, with both arms spread wide, a GIANT whole round cake made of gold coins on a table: complete and uncut. Dotted lines on the cake already mark where slices will be cut later, and two hands holding cake servers wait at the edges, one from a town hall and one from a hospital, but nothing has been taken yet. A glowing ring runs around the WHOLE cake."
+  ],
+  "kenshu": [
+    "training - lessons at the company for new employees",
+    "a small classroom inside an office. A cheerful trainer stands at a whiteboard that shows only simple pictures: a padlock, an envelope and a check mark. At the desks sit new employees in suits, each wearing a green-and-yellow beginner leaf badge, notebooks open. In the front row the intern takes notes with an enormous pencil, sitting very straight, a small light bulb switching on above his head."
+  ],
+  "jouhou": [
+    "information / data - news, facts and data",
+    "an open laptop from which a glowing cloud of many little icons rises like treasure: face cards, a telephone, a house with a map pin, a bar chart, a letter, a key. The intern gathers them carefully in both arms and puts them into a sturdy treasure chest. Every icon shines like a jewel. He looks careful and serious, like a museum guard carrying something precious."
+  ],
+  "ayashii": [
+    "suspicious - you cannot tell whether it is real, and something feels wrong",
+    "an email envelope with arms and legs sneaks out of a laptop screen on tiptoe. It wears dark sunglasses, a fake moustache and a trench coat with the collar up, and it dangles a shiny gift box from a fishing rod as bait. The intern leans back in his chair with one eyebrow raised very high, eyes narrowed, holding a magnifying glass, a sweat drop on his cheek. A small warning triangle floats above the envelope."
+  ],
+  "tenpu": [
+    "attachment - a file that is sent together with an email",
+    "an email envelope with little wings flies out of the intern's laptop. A GIANT silver paperclip clamps a big document (showing only a bar-chart picture) to the envelope; the document is bigger than the envelope and dangles below it like luggage, so the envelope flaps its wings hard, sweating. The intern waves it off like launching a paper airplane."
+  ],
+  "ninsho": [
+    "authentication - checking that it is really you",
+    "a big vault-like door with a friendly robot guard and two round lock lamps. The intern shows his face inside a square scan frame, and the first lamp turns green with a check mark; he also holds up a smartphone with a glowing key icon, and the second lamp turns green. The door opens for him. Behind him an anonymous cartoon raccoon holding a paper mask of a face on a stick is gently stopped by the robot's flat hand and a cross mark."
+  ],
+  "mochidasu": [
+    "to take out - to carry something from inside to the outside",
+    "an office doorway with a thick dotted line on the floor at the threshold. An anonymous cartoon fox in a suit tiptoes OUT across the line, arms piled high with a laptop, a stack of folders and a small memory stick on a strap. A big arrow points from the inside of the office to the outside. The items have little worried faces and look back at the office. A small ceiling lamp blinks softly."
+  ],
+  "shikyu": [
+    "urgent - it must be done very quickly, right now",
+    "an envelope with rocket boosters, flames shooting from its back and a spinning red siren light on top zooms through the office at top speed and screeches to a stop in front of the intern's face. His hair and tie are blown straight back, his coffee spills, papers fly. Red exclamation marks and speed lines everywhere; a clock with wings tries to keep up. He drops his other work, eyes wide."
+  ],
+  "kintai": [
+    "attendance record - the record of when you came to work, when you left and your days off",
+    "a GIANT wall chart with a row for each day and no writing. In each row a sun stamp on the left (arrived) and a moon stamp on the right (left) are joined by a colored bar; one row has a beach-umbrella stamp instead (a day off). The intern stands on a stool and presses the moon stamp onto today's row with a big rubber stamp, cheeks puffed. A small clock with a blank face ticks beside the chart."
+  ],
+  "shukkin": [
+    "arriving at work - coming to the office to start work",
+    "a bright morning with a smiling rising sun. The intern strides INTO the glass entrance of an office building with a briefcase and a fresh energetic face, tapping his ID card on a reader that lights up with a small sunrise icon. A big arrow on the floor points into the building. Inside, two coworkers wave good morning. Birds sing on the entrance roof."
+  ],
+  "taikin": [
+    "leaving work - going out of the office when work is finished",
+    "an orange sunset sky with the first star. The intern walks OUT of the glass entrance of an office building, loosening his tie with one hand and waving back with the other, tapping his ID card on a reader that lights up with a small moon icon. A big arrow on the floor points out of the building. Behind him his desk lamp is switched off and a coworker waves goodbye. He looks light and relaxed."
+  ],
+  "dakoku": [
+    "clocking in / out - recording the time when you arrive or leave",
+    "close-up of a chunky time-recorder machine on a wall, with a round clock face without numbers on top. The intern pushes a card into its slot with one finger; the machine stamps the card with a loud thump, shown by a star burst, and the card pops back out with a small clock-shaped stamp mark printed on it. The machine has a satisfied little face. The intern nods."
+  ],
+  "kyukei": [
+    "break - a time to rest between work",
+    "an office break corner. The intern leans far back on a soft sofa, eyes closed, with a blissful smile, holding a steaming cup of green tea in one hand and a rice ball in the other. A big 'pause' symbol with two bars floats above his head. In the background his laptop on the desk is resting too, with closed sleepy eyes on its screen and a small pillow under it. A wall clock shows a short shaded slice."
+  ],
+  "shorui": [
+    "documents / papers - papers used for work",
+    "a wobbly tower of papers, folders and binders stands on a desk, taller than the intern. He carries one more tall stack in both arms, chin pressed on top to hold it, peeking around the side with worried eyes. A few sheets flutter away; they show only lines, a small chart and a round red stamp mark, no writing. Paper clips and a stapler lie scattered around."
+  ],
+  "rokku": [
+    "lock - closing something with a key so that other people cannot use it",
+    "a laptop on a desk with a GIANT golden padlock clamped across its screen and a chain around it. The intern walks away toward a coffee machine, spinning the key on his finger and whistling. Behind his back an anonymous nosy cartoon cat sneaks up and tries to peek at the screen, but bonks its nose on the big padlock, stars spinning around its head."
+  ],
+  "kaban": [
+    "bag - a container to put your things in and carry them",
+    "a GIANT business bag, as big as the intern, stands wide open on the floor. He packs it for work, dropping things in one after another along a dotted arc: a laptop, a folding umbrella, a lunch box, a water bottle, a notebook. One strap is already over his shoulder. A small bag-shaped sparkle outline makes the bag clearly the subject."
+  ],
+  "sakuramochi": [
+    "sakura mochi - a pink rice cake wrapped in a cherry leaf, a spring sweet",
+    "a GIANT round pink rice cake with a soft pebbly rice-grain surface, wrapped around its middle with one dark green cherry leaf, sits on a small plate, nearly as big as the intern's head. Cherry blossom petals drift down from a branch above. The intern holds the plate with both hands and leans in for the first bite, cheeks pink, eyes closed in bliss. A cup of green tea steams beside it."
+  ],
+  "irai": [
+    "request - someone asks you to do a task",
+    "a senior coworker holds out a big task card with both hands to the intern; the card shows only pictures: a small screen with one button and a wrench. The senior tilts the head with a friendly 'please' smile, and a small speech bubble shows two hands pressed together. The intern takes the card with both hands, standing straight with shining, eager eyes, and a small star pops between them."
+  ],
+  "shimekiri": [
+    "deadline - the day and time by which the work must be finished",
+    "a submission window in a wall with a metal shutter coming down, already almost closed. On top of the wall an alarm clock without numbers rings wildly, shaking. The intern dives forward flat on his stomach and slides his finished work, a sheet with a big check mark, through the last narrow gap under the shutter, just in time. A hand on the other side catches it. Sweat drops fly."
+  ],
+  "botan": [
+    "button - a place on the screen that you press",
+    "a GIANT smartphone screen showing a simple app page made of plain boxes, no writing, with one big rounded button in the accent color in the middle, with only a small arrow icon on it. The intern holds a huge white mouse-pointer arrow like a spear and pokes the on-screen button with it; the button squishes in and sends out ripple rings and sparkles. He grins."
+  ],
+  "fukuso": [
+    "clothes / dress code - what you wear to the office",
+    "the intern stands in front of a tall mirror like a paper dress-up doll. Around him float outfit pieces: a navy jacket, a white shirt, a tie, neat trousers and leather shoes on one side; a hoodie, shorts and sandals on the other side. He holds the jacket and the hoodie up to his chest in turn, thinking hard, one eyebrow up. In the mirror behind his reflection, a small office building appears, hinting which outfit fits."
+  ],
+  "jacket": [
+    "jacket - a neat piece of clothing you wear over your shirt",
+    "the intern in a white shirt and red tie swings a navy jacket around his shoulders like a superhero cape and slides one arm into the sleeve, a dramatic swoosh line following the jacket. The jacket glows with a sparkle outline so it is clearly the subject; an empty hanger still swings on a coat stand. Through a glass door behind him a client in a brown suit is arriving."
+  ],
+  "shosho": [
+    "a little (polite) - as in 'one moment, please'",
+    "the intern holds a desk-phone handset to his ear and, with a polite small bow and an apologetic smile, shows a tiny gap between his thumb and first finger. Inside that tiny gap floats a very small sand timer. On the other side of the picture the caller, a customer on a phone, waits calmly with a small patient smile. A short curved arrow shows he will be right back."
+  ],
+  "horyu": [
+    "hold - keeping the call connected while the other person waits a little",
+    "a desk phone in the center with one big button glowing in the accent color, showing a pause symbol, pressed down by the intern's finger; the handset rests on the desk. On the left the intern turns away from the phone to whisper to a senior coworker. On the right, connected by the long phone cord, the caller hears only cheerful music notes floating out of the handset and taps a foot to the rhythm."
+  ],
+  "toritsugi": [
+    "passing a call on - you answer the phone and connect it to the right person",
+    "a relay race in the office: on the left, a caller's voice arrives through a phone line as a small speech bubble with a face icon. In the middle the intern, in a runner's pose, has taken the call and stretches his arm far to pass the handset like a relay baton, its curly cord stretching long. On the right a senior coworker reaches back with an open hand to receive it. Motion lines and a small arrow go from left to right."
+  ],
+  "hazusu": [
+    "to step away - to be away from your desk for a short time",
+    "an office desk with an empty chair that is still slowly spinning, a jacket hanging on its back and a cup of coffee still steaming on the desk. A dotted outline shows where the person was sitting a moment ago. Small footprints lead from the chair across the floor and out through a door. Next to the desk the intern, holding a phone handset, gestures at the empty chair with an open hand and an apologetic smile."
+  ],
+  "yukyu": [
+    "paid leave - a day off on which you still get paid",
+    "the intern lies in a beach chair under a parasol, sunglasses on, tie loosened, a fruit drink in his hand and bare feet in the sand, completely relaxed. Far behind him across the water stands his small office building, and from it a line of gold coins with little wings still flies over and drops into a piggy bank next to his chair. The piggy bank wears sunglasses too."
+  ],
+  "shinsei": [
+    "application - you write what you want to do and hand it in to ask for permission",
+    "the intern stands in front of his manager's desk and, with a deep polite bow and both arms stretched out, presents a form sheet. The sheet shows only pictures: a calendar square, a beach-umbrella icon and an empty box waiting for a stamp. A big upward arrow goes from the intern to the manager. The manager reaches out to take it, glasses pushed up, looking interested."
+  ],
+  "shonin": [
+    "approval - the boss decides: yes, this is okay",
+    "a manager at a desk brings down a GIANT round rubber stamp with both hands and a big thump onto a form sheet, leaving a bright red circle with a check symbol inside, no characters. Shock rings and a star burst come from the stamp. In front of the desk the intern jumps into the air with both fists up, overjoyed. The manager smiles warmly."
+  ],
+  "hikitsugi": [
+    "handover - passing your work on to a coworker before you are away",
+    "the intern hands a relay baton and, with the other arm, a neat box of work to a coworker: the box holds folders, a key and a memo sheet with a little checklist of icons and check marks. The coworker takes both with a confident nod. Behind the intern a small suitcase and a sun hat stand ready, and a dotted arrow shows that the work keeps running forward with the coworker."
+  ],
+  "shiyo": [
+    "personal business - a private matter of your own, not company work",
+    "the intern holds a thought bubble above his head that is covered by a small closed curtain with a heart-shaped padlock on it. Under the bottom edge of the curtain a few private things peek out: a shopping bag, a house key and a cat's tail. In front of him his manager kindly looks away with one hand over the eyes and makes an 'okay' sign with the other hand. The intern smiles, relaxed."
+  ],
+  "kaisoku": [
+    "rapid train - a fast train that skips some stations",
+    "a sleek cute train races along a straight track with strong speed lines. It zooms straight PAST two tiny stations where a waiting passenger and a cat have their hair and fur blown sideways, hats flying. Ahead stands one big station with a star on its roof, where the train will stop. Above, a simple line diagram shows dots: small hollow dots being jumped over by a bouncing arrow, and one big filled dot. The intern grins at the front window."
+  ],
+  "teishaeki": [
+    "stations where a train stops",
+    "a train line drawn as a long string of round beads across the picture. At three of the beads, which are big, filled and glowing in the accent color, a cute train is shown stopping with its doors open and people getting on and off. The small pale beads in between have no train and no people. The intern, as a conductor with white gloves, points at the glowing beads one after another with a pointer stick."
+  ],
+  "jinja": [
+    "Shinto shrine - a place for the Japanese gods, with a torii gate at its entrance",
+    "a peaceful shrine among tall green trees: in front a vermilion torii gate, then a stone path with two stone guardian lion-dogs, leading to a wooden shrine hall with a thick straw rope, a big bell and a wooden offering box. Stone lanterns stand along the path. The small intern stands just before the gate and bows lightly. Sparrows hop on the path; sunbeams fall through the trees."
+  ],
+  "torii": [
+    "torii - the gate at the entrance of a shrine",
+    "one GIANT bright vermilion gate fills the whole picture: two thick round pillars and two long crossbeams on top, the upper beam curving up gently at both ends. The tiny intern walks through underneath, looking straight up with his mouth open, about to bow. A stone fox statue with a red bib sits beside one pillar, and three sparrows perch on the top beam. Behind the gate a path leads into green trees."
+  ],
+  "temizu": [
+    "purification water - at a shrine you wash your hands and rinse your mouth before praying",
+    "a stone water basin under a small wooden roof, with clear water pouring from a bamboo spout and long-handled wooden ladles resting across it. The intern holds a ladle in his right hand and carefully pours water over his left hand, with a very serious face, the tip of his tongue out. Water drops sparkle, and little shine marks show the clean hands. A small frog on the basin edge copies him with a tiny leaf."
+  ],
+  "omairi": [
+    "visiting a shrine or temple to pray",
+    "the intern stands in front of a wooden shrine hall, eyes closed, head bowed, palms pressed together in front of his chest. Above him a thick rope with a big round bell still swings and gives off ring lines, and one coin flies in an arc into the slatted wooden offering box in front of him. A sparrow next to him bows its head in the same way. Calm and warm."
+  ],
+  "negai": [
+    "wish - something you hope will come true",
+    "the intern presses his palms together with his eyes shut tight in hope. From his head a big glowing dream bubble rises, holding his wishes as pictures: himself as a confident engineer at a shining laptop with a star, and his smiling family. A shooting star crosses the evening sky. Beside him hangs a rack of small wooden wish plaques with simple drawings only (a heart, a star, a house), no writing."
+  ],
+  "shashin": [
+    "photo - a picture taken with a camera or a smartphone",
+    "the intern holds up a smartphone with both hands, one eye closed, tongue out, and the phone gives a big star-shaped flash. In front of him two friends pose stiffly with peace signs in front of a red gate. From the top of the phone a printed photo with a white border pops out, showing the very same scene in miniature: the two friends and the gate. A picture inside the picture."
+  ],
+  "omiyage": [
+    "souvenir - a gift, often sweets, that you buy on a trip and give to people such as coworkers",
+    "back at the office, the intern, with a small suitcase still at his feet, opens a big gift box with a ribbon and holds it out with both hands. Inside are neat rows of individually wrapped round sweets; the wrapping paper has a tiny red gate pattern, no writing. Coworkers crowd around with sparkling eyes, each reaching in to take one, and one is already chewing happily with a hand on the cheek."
+  ],
+  "aimai": [
+    "vague / unclear - not said clearly",
+    "a client in a brown suit shrugs with a wobbly so-so hand gesture. His speech bubble is a grey foggy cloud, and inside it a shape wobbles between a circle and a square with a blurry outline, impossible to tell which. The intern leans in and squints hard through the fog, pencil hovering over an empty notebook, three small question marks above his head."
+  ],
+  "gutaiteki": [
+    "concrete / specific - said clearly, with numbers and names",
+    "a client in a brown suit speaks with a crisp, sharp-edged speech bubble, one finger raised. Inside it, clear objects in clean outlines: an exactly stacked pile of coins next to a ruler, a calendar square with a red pin, and a name badge with a face icon. Bits of grey fog are blown away at the edges of the picture. The intern writes fast in his notebook with a delighted face, and a big sparkle shines on the sharp bubble."
+  ],
+  "sodanchu": [
+    "still under discussion - people are still talking about it and it is not decided yet",
+    "two coworkers sit at a small table leaning toward each other, both still talking, their two speech bubbles overlapping. Between them floats a photo-frame icon inside a spinning loading circle made of chasing dots, next to an empty check box. A sand timer on the table is still running. At the door the intern waits patiently with a matching empty photo frame under his arm, peeking in."
+  ],
+  "gijiroku": [
+    "meeting minutes - a written record of what was said and decided in a meeting",
+    "a meeting table where four coworkers talk, their speech bubbles (holding only icons: a light bulb, a clock, a check mark, a gear) flying up into the air. The intern runs around with a butterfly net, catches the bubbles one by one and pins them neatly in order onto a GIANT sheet of paper, like a tidy collection. His other hand types on a laptop. He looks busy and proud."
   ]
 }
