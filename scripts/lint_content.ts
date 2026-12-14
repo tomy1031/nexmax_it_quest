@@ -60,6 +60,7 @@ import {
   yukyuFile,
   dressCodeFile,
   dayClockFile,
+  jikoFile,
   SLIP_TOTALS,
   securityFile,
   type Beat,
@@ -198,6 +199,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/skillsheet.json", skillsheetFile],
   ["content/dress-code.json", dressCodeFile],
   ["content/day-clock.json", dayClockFile],
+  // 入社式の 自己紹介（docs/design/17_自己紹介.md）
+  ["content/jiko.json", jikoFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);

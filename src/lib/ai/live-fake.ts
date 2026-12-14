@@ -17,6 +17,11 @@ export interface FakeLiveScript {
    * 1回 使うと 消える（次は つながる）。
    */
   fail?: "network" | "model" | "key";
+  /**
+   * 聞きとった 文字の あとに、相手が この 名前の 処理を 呼ぶ（引数は { answer: 聞きとった 文字 }）。
+   * 自己紹介の 記録の ファンクションコーリング（docs/design/17_自己紹介.md）を ためす。
+   */
+  tool?: string;
 }
 
 export function openFakeLive(script: FakeLiveScript, emit: (e: LiveEvent) => void): LiveConn {
@@ -38,6 +43,8 @@ export function openFakeLive(script: FakeLiveScript, emit: (e: LiveEvent) => voi
       later(() => {
         if (heard) emit({ type: "heard", text: heard });
       }, 40);
+      if (script.tool && heard)
+        later(() => emit({ type: "tool", name: script.tool!, args: { answer: heard } }), 200);
       respond(script.reply ?? "OK");
     },
     prompt(text: string) {

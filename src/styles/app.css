@@ -836,3 +836,28 @@ input:focus-visible {
     animation: none !important;
   }
 }
+
+/* 自己紹介タイムの はくしゅの 画面（紙ふぶきが 上から ふる。docs/design/17_自己紹介.md） */
+@keyframes jiko-confetti {
+  0% {
+    transform: translateY(-20%) rotate(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(520px) rotate(300deg);
+    opacity: 0;
+  }
+}
+.jiko-confetti {
+  top: -2rem;
+  animation: jiko-confetti 2.6s ease-in infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jiko-confetti {
+    animation: none;
+    display: none;
+  }
+}

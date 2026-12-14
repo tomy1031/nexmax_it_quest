@@ -1,6 +1,8 @@
 import { isDevTools } from "@/lib/env";
 import type { AnswerPayload, ClassAnswerRow } from "@/lib/answers-rules";
 import type { ClassRow, ProgressPayload } from "@/lib/progress-rules";
+import type { JikoLive, JikoRecord } from "@/lib/jiko/rules";
+import type { AvatarConfig } from "@/lib/store";
 
 /**
  * にせの DB（e2e の テスト・開発の 道具だけ。isDevTools の ときだけ 見る）。
@@ -12,6 +14,8 @@ import type { ClassRow, ProgressPayload } from "@/lib/progress-rules";
  * - answers: 学生の 端末が 送った 答えが 足されて いく（itquest_answers の 代わり。テストが 見る）
  * - classAnswers: 先生の 画面が 読む クラスの 答え（itquest_class_answers の 代わり）
  * - listenUnlock: 先生の パスワードの しるし（itquest_settings.listen_unlock の 代わり。src/lib/unlock-word.ts）
+ * - jikoLive・jikoRows・jikoRoster: 自己紹介の 今の 様子・学生ごとの 記録・名簿（itquest_jiko_live・itquest_jiko・
+ *   itquest_jiko_roster の 代わり。docs/design/17_自己紹介.md）。jikoMissing なら 表が まだ 無い ときの 動き
  */
 export interface FakeProgress {
   rows: (ProgressPayload & { profile_id: string })[];
@@ -21,6 +25,10 @@ export interface FakeProgress {
   answers?: (AnswerPayload & { profile_id: string })[];
   classAnswers?: ClassAnswerRow[];
   listenUnlock?: string;
+  jikoLive?: Partial<JikoLive> | null;
+  jikoRows?: JikoRecord[];
+  jikoRoster?: { id: string; name: string; avatar: Partial<AvatarConfig> | null }[];
+  jikoMissing?: boolean;
 }
 
 declare global {

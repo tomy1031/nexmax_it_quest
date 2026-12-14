@@ -1860,7 +1860,7 @@
       "title": "入社式の 会場",
       "scene": "office-hall",
       "spawn": "door",
-      "words": ["seki", "aisatsu", "shinrai"],
+      "words": ["seki", "aisatsu", "shinrai", "jikoshokai", "junbi"],
       "beats": [
         {
           "t": "say",
@@ -2131,6 +2131,47 @@
           "t": "panel",
           "id": "talk",
           "mode": "shacho-check"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、みなさんの 自己紹介です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "まず、自己紹介の 準備を しましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "jiko-prep"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "では、新しい 社員の みなさん。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "自己紹介を おねがいします。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "順番に 前に 出て、話します。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "みんなの 自己紹介を 聞きましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "jiko-listen"
         },
         {
           "t": "say",

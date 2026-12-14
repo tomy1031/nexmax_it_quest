@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { micReady, tapMic } from "./helpers";
 import { playShachoLines } from "./shacho-common";
+import { fillJikoPrep } from "./jiko-common";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
@@ -456,6 +457,14 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.getByTestId("talk-next").click();
           break;
         }
+        case "jiko-prep":
+          // 自己紹介の 準備（テンプレートで うめる。docs/design/17_自己紹介.md）
+          await fillJikoPrep(page);
+          break;
+        case "jiko-listen":
+          // 自己紹介タイムを 聞く 画面。先生が 進めなくても「先に 進む」で 進める
+          await page.getByTestId("jiko-listen-skip").click();
+          break;
         case "certificate":
           await page.waitForTimeout(800);
           await page.screenshot({ path: `${SHOTS}/zz-certificate.png` });
