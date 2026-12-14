@@ -887,7 +887,7 @@ function DeskBoards() {
 }
 
 /** 通帳の 1ページ目（作り物の 銀行の 形）。名前は 学生が 申込書に 書いた ローマ字。本物の 様式・ロゴは 描かない。 */
-function Passbook() {
+export function Passbook() {
   const title = t("ginko.tsucho.title");
   const sign = t("ginko.sign");
   const branchL = t("ginko.tsucho.branch");

@@ -636,17 +636,18 @@ export function HangSign({ k, pos, w, bg }: { k: UiKey; pos: V3; w: number; bg: 
 }
 
 /** 呼び出しの 画面。上に「お呼び出し」、下に 番号と 窓口の 表（新しい 番号が いちばん 下）。 */
-function CallBoard({ calls }: { calls: number }) {
+/** still: 自分の 番号を 点めつ させない（日本の なぜ？の 写真。src/app/why-shots.tsx）。 */
+export function CallBoard({ calls, still = false }: { calls: number; still?: boolean }) {
   const title = t("yakusho.call.title");
   const noL = t("yakusho.call.no");
   const madoL = t("yakusho.call.mado");
   const rows = CALLS.slice(Math.max(0, calls - 3), calls);
   const [blink, setBlink] = useState(true);
   useEffect(() => {
-    if (calls < 5) return;
+    if (calls < 5 || still) return;
     const id = window.setInterval(() => setBlink((b) => !b), 500);
     return () => window.clearInterval(id);
-  }, [calls]);
+  }, [calls, still]);
   return (
     <CanvasPanel
       width={1.6}
@@ -739,7 +740,7 @@ function AnnaiBoard() {
 }
 
 /** 番号札の 機械の 画面（「住民登録」の ボタン）。 */
-function HakkenFace() {
+export function HakkenFace() {
   const btn = t("yakusho.hakken.btn");
   return (
     <CanvasPanel
@@ -762,7 +763,7 @@ function HakkenFace() {
 }
 
 /** 機械の 口から 出た 番号札（白い 紙に 大きい 番号）。 */
-function Ticket() {
+export function Ticket() {
   const kind = t("yakusho.ticket.kind");
   const wait = t("yakusho.ticket.wait");
   const sign = t("yakusho.sign");

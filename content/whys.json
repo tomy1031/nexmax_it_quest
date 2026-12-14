@@ -241,7 +241,7 @@
       "text": "お弁当や おそうざいは、今日の うちに 売りたいからです。夕方に なると、値段を 下げます。",
       "more": "シールを はる 時間を 知って いて、その ころに 買いに 来る 人も います。",
       "en": "Boxed meals and ready-made dishes should be sold on the same day, so in the evening the store lowers their prices with stickers. Some people know the sticker time and come shopping then.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-hangaku-sticker.webp",
       "pose": "guide"
     },
     {
@@ -250,7 +250,7 @@
       "text": "スーパーの レジの 人は、商品を 読んで お金を 計算します。袋に 入れるのは、客が 台で します。",
       "more": "こう すると レジが 早く 進み、ならぶ 時間が 短く なります。この 台を「サッカー台」と 呼びます。",
       "en": "At a supermarket the cashier scans the goods and takes the money, and customers pack their own bags at a separate counter. This keeps the line moving quickly. The counter is called a 'sacker-dai'.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-sacker-dai.webp",
       "pose": "guide"
     },
     {
@@ -268,7 +268,7 @@
       "text": "診察の 前に、医者が 症状や 飲んで いる 薬を 知る ためです。",
       "more": "アレルギーも 書きます。医者は、それを 見て 質問します。",
       "en": "You fill in a questionnaire (monshinhyo) so that the doctor knows your symptoms, when they started, your allergies and the medicine you take before the examination. It makes the examination smoother and safer.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-monshinhyo.webp",
       "pose": "guide"
     },
     {
@@ -304,7 +304,7 @@
       "text": "来た 順番に 呼ぶ ためです。画面に 自分の 番号が 出たら、窓口へ 行きます。",
       "more": "英語などの 言葉で 番号札を 出せる 区役所も あります。",
       "en": "Ward offices call people in the order they arrived. Take a number ticket and wait; when your number appears on the screen, go to the window shown next to it. Some ward offices have ticket machines that also work in English and other languages.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-bangofuda.webp",
       "pose": "guide"
     },
     {
@@ -313,7 +313,7 @@
       "text": "日本では、名前の はんこを サインの 代わりに 使う ことが 多いです。",
       "more": "外国の 人は、サインで いい 銀行も あります。",
       "en": "In Japan, people often use a personal seal (inkan / hanko) instead of a signature for contracts and bank accounts. In many other countries a signature is normal. Many banks accept a signature from foreign residents.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-inkan.webp",
       "pose": "guide"
     },
     {
@@ -340,7 +340,7 @@
       "text": "中が 見えないと、分別が 正しいか 分からない からです。",
       "more": "大阪市は、透明か 半透明の 袋で 出します。",
       "en": "Cities ask for transparent or semi-transparent bags so that the collectors can see whether the garbage is sorted correctly. Nagoya even stopped accepting semi-transparent bags for recyclables in 2024, because it could not see what was inside.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-fukuro-mieru.webp",
       "pose": "guide"
     },
     {
@@ -358,7 +358,7 @@
       "text": "キャップや ラベルは、ボトルと ちがう 物で できて いる からです。",
       "more": "リサイクルの ために、同じ 物ごとに 分けます。",
       "en": "The cap and the label are made of a different plastic from the PET bottle itself. To recycle them, each material must be collected separately. In Osaka City, caps and labels go to plastics, and the bottle goes with cans and glass bottles.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-cap.webp",
       "pose": "guide"
     },
     {
@@ -376,7 +376,7 @@
       "text": "夜から 出すと、カラスなどが ごみを あらす からです。",
       "more": "大阪市は、ごみを 集める 時間の すぐ 前に 出す ように 言って います。",
       "en": "If you put garbage out the night before, crows and other animals tear the bags and scatter the garbage on the street. Osaka City asks people to put garbage out just before their area's collection time, and lends crow nets for collection points.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-asa.webp",
       "pose": "guide"
     },
     {
