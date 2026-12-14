@@ -10,6 +10,8 @@ export const DENWA_HENDY_DESK_X = -2.6;
 export const DENWA_DOOR_A_X = 4.6;
 /** 上級: ヘンディさんの 机の 上の 行き先 ボード（外出・もどる 時間）。 */
 export const DENWA_BOARD: [number, number, number] = [-2.95, 0.8, 0.5];
+/** 取り次ぎ: 電話の 左に 立てた「電話の ことば」の 札（docs/design/12_1日目の流れ.md §1-10-1）。 */
+export const TORITSUGI_CARD: [number, number, number] = [2.0, 0.86, 0.55];
 
 /** 台本の focus（アップ）で 使う カメラ。OfficeFloorScene の shots に 足す。 */
 export const DENWA_SHOTS: Record<string, Shot> = {
@@ -19,6 +21,8 @@ export const DENWA_SHOTS: Record<string, Shot> = {
   phone: { pos: [2.5, 1.12, 1.1], look: [DENWA_PHONE[0], 0.77, DENWA_PHONE[2]], fov: 44 },
   // ヘンディさんの 机の 上の 伝言メモ
   "hendy-desk": { pos: [DENWA_HENDY_DESK_X + 0.1, 1.5, 1.55], look: [-2.52, 0.72, 0.55], fov: 40 },
+  // 取り次ぎ: 電話と、左の「電話の ことば」の 札（どちらも 入る）
+  "toritsugi-phone": { pos: [2.5, 1.32, 1.5], look: [2.2, 0.8, 0.5], fov: 48 },
   // 上級: 行き先 ボード
   ikisaki: { pos: [-2.8, 1.18, 1.25], look: [DENWA_BOARD[0], 0.93, DENWA_BOARD[2]], fov: 40 },
 };

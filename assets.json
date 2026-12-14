@@ -456,6 +456,18 @@
     {
       "file": "office/shredder",
       "id": "paper-shredder-5366a6"
+    },
+    {
+      "file": "kyoto/stone-lantern",
+      "id": "stone-lantern-d56d0a"
+    },
+    {
+      "file": "kyoto/tall-pine",
+      "id": "tall-pine-tree-ab4108"
+    },
+    {
+      "file": "kyoto/young-pine",
+      "id": "young-pine-0d7695"
     }
   ],
   "clips": [],

@@ -93,7 +93,15 @@
           "text": "店員さんに 話しかけよう",
           "target": "waiter",
           "arrow": true,
-          "hints": ["エプロンの 店員さんを クリックしましょう。"]
+          "hints": ["エプロンの 店員さんを クリックしましょう。"],
+          "ladder": {
+            "words": ["tenin", "ninzu"],
+            "look": {
+              "target": "waiter",
+              "text": "入口の 近くの、エプロンの 人を 見ましょう。"
+            },
+            "near": "店の 人に、何人か 伝えます。"
+          }
         },
         {
           "t": "wait",
@@ -129,7 +137,15 @@
           "text": "席に 座ろう",
           "target": "my-seat",
           "arrow": true,
-          "hints": ["光って いる 席を クリックしましょう。"]
+          "hints": ["光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-seat",
+              "text": "あいて いる テーブルを 見ましょう。"
+            },
+            "near": "ヘンディさんと 同じ テーブルに 座ります。"
+          }
         },
         {
           "t": "wait",
@@ -197,7 +213,15 @@
           "text": "テーブルの メニューを 見よう",
           "target": "menu",
           "arrow": true,
-          "hints": ["テーブルの 上の メニューを クリックしましょう。"]
+          "hints": ["テーブルの 上の メニューを クリックしましょう。"],
+          "ladder": {
+            "words": ["teishoku", "osusume"],
+            "look": {
+              "target": "menu",
+              "text": "テーブルの 上を 見ましょう。"
+            },
+            "near": "料理の 絵が ある 物です。"
+          }
         },
         {
           "t": "wait",
@@ -228,7 +252,15 @@
         {
           "t": "objective",
           "text": "手を あげて、店員さんを 呼ぼう",
-          "hints": ["下の「手を あげる」の ボタンを 押しましょう。"]
+          "hints": ["下の「手を あげる」の ボタンを 押しましょう。"],
+          "ladder": {
+            "words": ["tenin"],
+            "look": {
+              "target": "emote-raise",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "手を あげると、店員さんが 来て くれます。"
+          }
         },
         {
           "t": "wait",
@@ -385,7 +417,15 @@
           "text": "レジへ 行こう",
           "target": "register",
           "arrow": true,
-          "hints": ["出口の 近くの レジを クリックしましょう。"]
+          "hints": ["出口の 近くの レジを クリックしましょう。"],
+          "ladder": {
+            "words": ["kaikei", "reji"],
+            "look": {
+              "target": "register",
+              "text": "出口の 近くを 見ましょう。"
+            },
+            "near": "お金を 払う 所です。"
+          }
         },
         {
           "t": "wait",

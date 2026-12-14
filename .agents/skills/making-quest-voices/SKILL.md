@@ -5,7 +5,7 @@ description: NEXMAX IT QUEST の「聞く」ボタンの音声を GitHub Actions
 
 # 「聞く」ボタンの音声を作ってチェックする
 
-先に `AGENTS.md` と `docs/design/14_音声づくり.md` を読む。tomy さんへの文は日本語で、`docs/用語集.md` の「報告の書き方」に従う。
+先に `AGENTS.md` と `docs/design/15_音声づくり.md` を読む。tomy さんへの文は日本語で、`docs/用語集.md` の「報告の書き方」に従う。
 
 ## 役の分け方
 

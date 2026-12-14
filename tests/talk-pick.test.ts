@@ -11,12 +11,25 @@ const talks = talksFile.parse(talksJson).talks;
 const byId = (id: string) => talks.find((x) => x.id === id)!;
 
 describe("先輩の 質問が 毎回 変わる（pickTalk）", () => {
-  it("ランチと 飲み会の 会話に、3つから 選ぶ 質問が ある", () => {
-    for (const id of ["lunch-eat", "nomikai-chat"]) {
+  it("ランチは 4つ・飲み会は 3つから 選ぶ 質問が ある", () => {
+    // ランチは「カンボジアにも ありますか」を 足して 4つ（docs/design/12_1日目の流れ.md §1-4）
+    for (const [id, n] of [
+      ["lunch-eat", 3],
+      ["nomikai-chat", 2],
+    ] as const) {
       const alts = byId(id).steps.flatMap((s) => (s.kind === "answer" && s.alts ? [s] : []));
       expect(alts, id).toHaveLength(1);
-      expect(alts[0]!.kind === "answer" && alts[0]!.alts!.length, id).toBe(2);
+      expect(alts[0]!.kind === "answer" && alts[0]!.alts!.length, id).toBe(n);
     }
+  });
+
+  it("ランチの 4つめは「カンボジアにも ありますか」。ある・ないの どちらでも 答えに なる", () => {
+    const step = pickTalk(byId("lunch-eat"), talkQuestionPicker("?q=3")).steps[2]!;
+    if (step.kind !== "answer") throw new Error("answer");
+    expect(step.ask).toBe("カンボジアにも %food%は ありますか。");
+    expect(repeatOk("はい、あります", step.check!, 1)).toBe(true);
+    expect(repeatOk("いいえ、ありません", step.check!, 1)).toBe(true);
+    expect(repeatOk("京都に 行きたいです", step.check!, 1)).toBe(false);
   });
 
   it("番号で 選ぶと、その 質問と その 判定に なる（元の 質問の 判定を 引きつがない）", () => {
@@ -43,7 +56,7 @@ describe("先輩の 質問が 毎回 変わる（pickTalk）", () => {
       const step = pickTalk(byId("lunch-eat"), talkQuestionPicker("")).steps[2]!;
       if (step.kind === "answer") seen.add(step.ask);
     }
-    expect(seen.size).toBe(3);
+    expect(seen.size).toBe(4);
     const plain = byId("nomikai-leave");
     expect(pickTalk(plain, () => 1)).toBe(plain);
   });

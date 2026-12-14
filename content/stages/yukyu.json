@@ -1,0 +1,314 @@
+{
+  "id": "yukyu",
+  "title": "仕事：有給休暇",
+  "subtitle": "有給休暇が いつ もらえるか 調べて、休む 日を 決めて、相談して 申請します。",
+  "day": "04-06",
+  "chapters": [
+    { "no": 1, "title": "有給って 何？" },
+    { "no": 2, "title": "いつ 休む？" },
+    { "no": 3, "title": "先輩に 相談" },
+    { "no": 4, "title": "申請と 承認" }
+  ],
+  "words": [
+    { "word": "有給休暇", "en": "paid leave" },
+    { "word": "申請", "en": "application / request" },
+    { "word": "締め切り", "en": "deadline" },
+    { "word": "引きつぎ", "en": "handover" },
+    { "word": "承認", "en": "approval" }
+  ],
+  "sections": [
+    {
+      "id": "s01-morau",
+      "chapter": 1,
+      "title": "有給って 何？",
+      "scene": "office-floor",
+      "spawn": "kintai-stand",
+      "words": ["yukyu", "kintai"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
+        { "t": "say", "who": "me", "text": "週末、家族と 電話しました。" },
+        { "t": "say", "who": "me", "text": "11月に、家族が 日本に 来ます！" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "いいですね！" },
+        { "t": "say", "who": "hendy", "text": "有給休暇を 使って、休みましょう。" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "me", "text": "有給休暇…？" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "休んでも、給料が 出る 休みです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "でも、すぐには もらえません。"
+        },
+        {
+          "t": "objective",
+          "text": "パソコンで 勤怠の 画面を 開こう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["kintai"],
+            "look": { "target": "my-desk", "text": "自分の 机の パソコンを 見ましょう。" },
+            "near": "光って いる パソコンです。"
+          }
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "kintai-desk" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "今、あなたの 有給は 0日です。" },
+        { "t": "panel", "id": "kintai", "mode": "morau" },
+        { "t": "fx", "id": "yukyu-morau" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "me", "text": "11月なら、使えますね！" },
+        { "t": "tip", "id": "yukyu-kenri" }
+      ]
+    },
+    {
+      "id": "s02-yotei",
+      "chapter": 2,
+      "title": "いつ 休む？",
+      "scene": "office-floor",
+      "spawn": "kintai-stand",
+      "words": ["yukyu", "shimekiri", "shinsei"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "次は、休む 日を 決めます。" },
+        {
+          "t": "objective",
+          "text": "かべの 画面で 11月の 予定を 見よう",
+          "target": "yukyu-cal",
+          "arrow": true,
+          "ladder": {
+            "words": ["yukyu"],
+            "look": { "target": "yukyu-cal", "text": "おくの かべの 大きい 画面を 見ましょう。" },
+            "near": "時計の 左の 画面です。"
+          }
+        },
+        { "t": "wait", "event": "click:yukyu-cal" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "yukyu-cal" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "家族は、この 週に 日本に います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "どの 2日なら、チームが 困りませんか。"
+        },
+        { "t": "panel", "id": "kintai", "mode": "yotei" },
+        { "t": "fx", "id": "yukyu-pick" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "いい 日を 選びましたね！" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "会社の 決まりも あります。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "申請は、休む 日の 2週間 前までです。"
+        },
+        { "t": "panel", "id": "kintai", "mode": "shimekiri" },
+        { "t": "fx", "id": "yukyu-shimekiri" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "me", "text": "10月に なったら、申請します！" }
+      ]
+    },
+    {
+      "id": "s03-sodan",
+      "chapter": 3,
+      "title": "先輩に 相談",
+      "scene": "office-floor",
+      "spawn": "kintai-stand",
+      "words": ["sodan", "hikitsugi"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
+        { "t": "sfx", "id": "chime" },
+        { "t": "fx", "id": "yukyu-october" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "それから 半年。今は 10月です。"
+        },
+        { "t": "focus", "target": "kintai-desk" },
+        { "t": "say", "who": "me", "text": "有給が 10日 あります！" },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "申請の 前に、ヘンディさんに 相談します。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "いつ・何日・仕事を どう するか、です。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 相談しよう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["sodan"],
+            "look": { "target": "hendy", "text": "左の 島の 席を 見ましょう。" },
+            "near": "いつも あなたを 助けて くれる 先輩です。"
+          }
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "me", "text": "ヘンディさん、少し いいですか。" },
+        { "t": "panel", "id": "talk", "mode": "yukyu-sodan" },
+        { "t": "say", "who": "hendy", "text": "先に 言って くれて、助かります。" },
+        { "t": "say", "who": "hendy", "text": "テストの チケットは、私が 見ますね。" },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "山田さんの 話も 聞いて ください。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "山田さんは、相談しないで 休みました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "申請は、休む 前の 日の 夜でした。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "その 日は、リリースの 日でした。"
+        },
+        {
+          "t": "choice",
+          "prompt": "山田さんの 休みで、だれが 困りましたか。",
+          "options": [
+            {
+              "text": "だれも 困りません。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。リリースの 日でした。チームを 考えましょう。"
+                }
+              ]
+            },
+            {
+              "text": "山田さんの 家族",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。会社の 中を 考えましょう。"
+                }
+              ]
+            },
+            {
+              "text": "チームの みんな",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。先に 相談すれば、みんなが 準備できます。"
+                }
+              ]
+            }
+          ]
+        },
+        { "t": "tip", "id": "yukyu-sodan" }
+      ]
+    },
+    {
+      "id": "s04-shinsei",
+      "chapter": 4,
+      "title": "申請と 承認",
+      "scene": "office-floor",
+      "spawn": "kintai-stand",
+      "words": ["shinsei", "shiyo", "shonin"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "objective",
+          "text": "パソコンで 有給休暇を 申請しよう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["shinsei"],
+            "look": { "target": "my-desk", "text": "自分の 机の パソコンを 見ましょう。" },
+            "near": "勤怠の 画面から 申請します。"
+          }
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
+        { "t": "focus", "target": "kintai-desk" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "日付・日数・理由・引きつぎを 書きます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "理由は「私用のため」で いいです。"
+        },
+        { "t": "panel", "id": "form", "mode": "yukyu" },
+        { "t": "fx", "id": "yukyu-applied" },
+        { "t": "unfocus" },
+        { "t": "pause", "ms": 600 },
+        { "t": "sfx", "id": "ok" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "あ、知らせが 来ました！" },
+        { "t": "panel", "id": "kintai", "mode": "shonin" },
+        { "t": "fx", "id": "yukyu-approved" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに お礼を 言おう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["shonin"],
+            "look": { "target": "hendy", "text": "左の 島の 席を 見ましょう。" },
+            "near": "相談した 先輩です。"
+          }
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "me", "text": "承認されました。ありがとう ございます。" },
+        { "t": "say", "who": "hendy", "text": "よかったですね。" },
+        { "t": "say", "who": "hendy", "text": "ご家族と、京都を 楽しんで ください！" },
+        { "t": "unfocus" },
+        {
+          "t": "memo-add",
+          "id": "yukyu-flow",
+          "title": "有給休暇の 取り方",
+          "text": "6か月 働くと 10日 もらえる → チームの 予定を 見て 休む 日を 選ぶ → 締め切り（2週間 前）を 見る → 先に 先輩に 相談（いつ・何日・引きつぎ）→ 申請（理由は「私用のため」で いい）→ 承認 → お礼"
+        },
+        { "t": "word-check" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「有給休暇」 クリアです！" },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

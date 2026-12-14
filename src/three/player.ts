@@ -30,7 +30,7 @@ export const player = {
    */
   scale: 1,
   /** みじかい 動き（おじぎ）。until（performance.now の ミリ秒）まで する。 */
-  emote: null as null | { kind: "bow" | "raise"; until: number },
+  emote: null as null | { kind: "bow" | "raise" | "clap"; until: number },
 };
 
 export function walkTo(x: number, z: number, onArrive?: () => void): void {

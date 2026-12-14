@@ -12,6 +12,7 @@ import { LINE } from "@/factory/signs";
 import { t } from "@/lib/t";
 import { Prop } from "@/factory/props";
 import { JpProp } from "@/factory/jp-props";
+import { NeonMallAd } from "@/factory/neon-mall";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
 import { Crowd, Walkers } from "@/three/Crowd";
@@ -29,7 +30,8 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
   useSceneLayout({
     anchors: { "train-door": { pos: [2.4, 0, 4], yaw: Math.PI } },
     walk: [{ minX: -3.5, maxX: 3.5, minZ: -19, maxZ: 19 }],
-    shots: {},
+    // のりかえ口の 2つの 看板の 間（ヒントの 2段目「上の 看板を 見ましょう」の こはく色の 矢印が ここを 指す）
+    shots: { signs: { pos: [0, 1.7, -6], look: [0, 1.9, -13], fov: 50 } },
     triggers: [],
     camera: { mode: "follow", distance: 4.6, height: 2.6 },
     bounds: { minX: -3.7, maxX: 3.7, minZ: -21.5, maxZ: 21.5, maxY: 3.3 },
@@ -66,6 +68,11 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
           [2.55, z] as [number, number],
         ])}
       />
+      {/*
+        夜（帰りの 通勤）: 左の かべの、ネオンモールの 光る 広告（So さん 2026-12-13）。
+        駅名の 看板（z=-3）と 柱（z=-8）の あいだ。ここは もともと ポスターが 無い。のりかえ口の 看板の カメラ（z=-6 から おく）には 入らない
+      */}
+      {night && <NeonMallAd position={[-4.03, 1.45, -5.85]} rotationY={Math.PI / 2} />}
       <JpProp url="station/bench" position={[-1.4, 0, 4]} rotationY={Math.PI / 2} />
       <Prop url="station/extinguisher" position={[2.55, 0, 0.4]} />
       <Prop url="station/lockers" position={[-3.65, 0, 11]} rotationY={Math.PI / 2} />

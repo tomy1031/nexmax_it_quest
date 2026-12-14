@@ -2,6 +2,7 @@ import fs from "node:fs";
 import kuromoji from "kuromoji";
 import { buildFuriganaIndex, kanaOf } from "../src/lib/text/furigana.ts";
 import { setRuntimeSpeakReadings, speakText } from "../src/lib/speak-text.ts";
+import { OUTFIT_BRANCH_KEYS } from "../src/lib/outfit.ts";
 
 /**
  * 全セリフ・選択肢・判定・豆知識・リスニング・会話・チャット・単語の
@@ -57,6 +58,8 @@ type Beat = {
   hints?: string[];
   options?: { text: string; then?: Beat[] }[];
   else?: Record<string, Beat[]>;
+  suit?: Beat[];
+  other?: Beat[];
 };
 
 for (const f of fs.readdirSync("content/stages").filter((x) => x.endsWith(".json"))) {
@@ -79,6 +82,10 @@ for (const f of fs.readdirSync("content/stages").filter((x) => x.endsWith(".json
         }
       }
       if (b.t === "wait" && b.else) for (const arr of Object.values(b.else)) walk(arr, ctx);
+      if (b.t === "by-outfit") {
+        for (const k of OUTFIT_BRANCH_KEYS)
+          walk((b as unknown as Record<string, Beat[] | undefined>)[k], ctx);
+      }
     }
   };
   for (const s of j.sections) walk(s.beats, s.id);

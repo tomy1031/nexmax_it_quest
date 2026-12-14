@@ -5801,6 +5801,688 @@
       "example": "夜の 時間帯を 選びます。"
     },
     {
+      "id": "meisai",
+      "word": "明細",
+      "icon": "🧾",
+      "easy": "お金の 中身を 1つずつ 書いた 紙です。",
+      "en": "itemized statement (pay slip)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "明細を 見ると、分かりますよ。",
+        "where": "給料明細"
+      },
+      "example": "毎月、給料の 明細を 見ます。"
+    },
+    {
+      "id": "tedori",
+      "word": "手取り",
+      "icon": "👛",
+      "easy": "引かれた あとに、もらう お金です。",
+      "en": "take-home pay",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "手取りは いくらですか。",
+        "where": "給料明細"
+      },
+      "example": "わたしの 手取りは 20万円ぐらいです。"
+    },
+    {
+      "id": "kojo",
+      "word": "控除",
+      "icon": "➖",
+      "easy": "給料から 引かれる お金です。",
+      "en": "deduction",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "控除は、引かれる お金です。",
+        "where": "給料明細"
+      },
+      "example": "控除には、保険と 税金が あります。"
+    },
+    {
+      "id": "zeikin",
+      "word": "税金",
+      "icon": "🏛️",
+      "easy": "国や 町に 払う お金です。",
+      "en": "tax",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "保険と 税金が 引かれて いるんだ。",
+        "where": "給料明細"
+      },
+      "example": "買い物を すると、税金も 払います。"
+    },
+    {
+      "id": "zangyo",
+      "word": "残業",
+      "forms": ["残業手当"],
+      "icon": "🌙",
+      "easy": "決まった 時間の あとも 働く ことです。",
+      "en": "overtime work",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "山田さんは、先月 残業を 10時間 しました。",
+        "where": "給料明細"
+      },
+      "example": "今日は 1時間 残業します。"
+    },
+    {
+      "id": "yachin",
+      "word": "家賃",
+      "icon": "🏠",
+      "easy": "部屋を 借りて、毎月 払う お金です。",
+      "en": "rent",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "家賃",
+        "where": "今月の 予算"
+      },
+      "example": "家賃は 毎月 4万5千円です。"
+    },
+    {
+      "id": "shiokuri",
+      "word": "仕送り",
+      "icon": "💌",
+      "easy": "家族に お金を 送る ことです。",
+      "en": "sending money to family",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "国の 家族へ 仕送り",
+        "where": "今月の 予算"
+      },
+      "example": "毎月、国の 家族に 仕送りを します。"
+    },
+    {
+      "id": "chokin",
+      "word": "貯金",
+      "icon": "🐷",
+      "easy": "使わないで、ためて おく お金です。",
+      "en": "savings",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "貯金",
+        "where": "今月の 予算"
+      },
+      "example": "旅行の ために 貯金を します。"
+    },
+    {
+      "id": "soshikyu",
+      "word": "総支給額",
+      "icon": "💴",
+      "easy": "引かれる 前の、全部の 給料です。",
+      "en": "gross pay (before deductions)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "総支給額と 控除合計の 行を 見ましょう。",
+        "where": "給料明細"
+      },
+      "example": "総支給額から 税金が 引かれます。"
+    },
+    {
+      "id": "kenshu",
+      "word": "研修",
+      "icon": "🧑‍🏫",
+      "easy": "仕事を 始める 前などに、会社で 習う ことです。",
+      "en": "training (for new employees)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "今日は セキュリティの 研修です。",
+        "where": "セキュリティの 研修"
+      },
+      "example": "入社した 週に、研修が あります。"
+    },
+    {
+      "id": "jouhou",
+      "word": "情報",
+      "icon": "🗂️",
+      "easy": "知らせや データの ことです。",
+      "en": "information / data",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "情報セキュリティの 約束",
+        "where": "セキュリティの 研修"
+      },
+      "example": "お客さまの 情報を 大事に します。"
+    },
+    {
+      "id": "ayashii",
+      "word": "怪しい",
+      "forms": ["怪しく"],
+      "icon": "🕵️",
+      "easy": "本当か どうか 分からなくて、気に なる ようすです。",
+      "en": "suspicious",
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "この 中に、怪しい メールが あります。",
+        "where": "セキュリティの 研修"
+      },
+      "example": "怪しい メールは 開きません。"
+    },
+    {
+      "id": "tenpu",
+      "word": "添付",
+      "icon": "📎",
+      "easy": "メールに 付けて 送る ファイルです。",
+      "en": "attachment (a file sent with an email)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "請求書を 添付で お送りします。",
+        "where": "セキュリティの 研修"
+      },
+      "example": "資料を メールに 添付します。"
+    },
+    {
+      "id": "ninsho",
+      "word": "認証",
+      "forms": ["2段階認証"],
+      "icon": "🔐",
+      "easy": "本当に その 人か、確かめる ことです。",
+      "en": "authentication (checking that it is really you)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "これが 2段階認証です。",
+        "where": "セキュリティの 研修"
+      },
+      "example": "スマホの コードで 認証します。"
+    },
+    {
+      "id": "mochidasu",
+      "word": "持ち出す",
+      "forms": ["持ち出さない", "持ち出しません", "持ち出し"],
+      "icon": "🧳",
+      "easy": "中に ある 物を、外へ 持って 行く ことです。",
+      "en": "to take (something) out (of the office)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "お客さまの データは、会社の 外に 持ち出しません。",
+        "where": "セキュリティの 研修"
+      },
+      "example": "会社の 資料を 家に 持ち出しません。"
+    },
+    {
+      "id": "shikyu",
+      "word": "至急",
+      "icon": "⏰",
+      "easy": "とても 急ぐ ことです。",
+      "en": "urgent / as soon as possible",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "【至急】 アカウントが 止まります",
+        "where": "セキュリティの 研修"
+      },
+      "example": "至急、電話を ください。"
+    },
+    {
+      "id": "kintai",
+      "word": "勤怠",
+      "icon": "🗓️",
+      "easy": "会社に 来た 時間と 帰った 時間の 記録です。",
+      "en": "attendance record (work hours and days off)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "帰る 前に、勤怠を 入力して ください。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "毎日、勤怠の 画面に 時間を 入れます。"
+    },
+    {
+      "id": "shukkin",
+      "word": "出勤",
+      "icon": "☀️",
+      "easy": "仕事を しに 会社へ 来る ことです。",
+      "en": "arriving at work / clock in",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "出勤と 休けい、入りました！",
+        "where": "勤怠と 退勤"
+      },
+      "example": "明日は 8時50分に 出勤します。"
+    },
+    {
+      "id": "taikin",
+      "word": "退勤",
+      "icon": "🌙",
+      "easy": "仕事が 終わって 会社を 出る ことです。",
+      "en": "leaving work / clock out",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "退勤は、帰る ときに 押します。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "帰る 前に、退勤の ボタンを 押します。"
+    },
+    {
+      "id": "dakoku",
+      "word": "打刻",
+      "forms": ["打刻もれ"],
+      "icon": "⏱️",
+      "easy": "来た 時間や 帰る 時間を 記録する ことです。",
+      "en": "clocking in / out (recording the time)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "赤い 所は「打刻もれ」です。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "会社に 着いたら、すぐ 打刻します。"
+    },
+    {
+      "id": "kyukei",
+      "word": "休けい",
+      "icon": "☕",
+      "easy": "仕事の 間に 休む 時間です。",
+      "en": "break / rest time",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "出勤と 休けい、入りました！",
+        "where": "勤怠と 退勤"
+      },
+      "example": "12時から 1時間 休けいします。"
+    },
+    {
+      "id": "shorui",
+      "word": "書類",
+      "icon": "📄",
+      "easy": "仕事で 使う 紙です。",
+      "en": "documents / papers",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "机の 上の 書類、どう しますか。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "大事な 書類は 引き出しに しまいます。"
+    },
+    {
+      "id": "rokku",
+      "word": "ロック",
+      "forms": ["ロックしよう", "ロックします", "ロックされました"],
+      "icon": "🔒",
+      "easy": "かぎを かけて、ほかの 人が 使えない ように する ことです。",
+      "en": "lock (a screen or a door)",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "画面が ロックされました。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "席を 立つ ときは、画面を ロックします。"
+    },
+    {
+      "id": "kaban",
+      "word": "かばん",
+      "icon": "👜",
+      "easy": "物を 入れて 持って 行く 入れ物です。",
+      "en": "bag",
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 2,
+      "used": {
+        "text": "かばんを 持とう",
+        "where": "勤怠と 退勤"
+      },
+      "example": "かばんに 本を 入れます。"
+    },
+    {
+      "id": "sakuramochi",
+      "word": "桜もち",
+      "icon": "🌸",
+      "easy": "桜の 葉っぱで まいた、ピンクの おもちです。",
+      "en": "sakura mochi (pink rice cake in a cherry leaf)",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "春だけ 桜もち",
+        "where": "先輩と ランチ（黒板）"
+      },
+      "example": "桜もちの 葉っぱも 食べられます。"
+    },
+    {
+      "id": "irai",
+      "word": "依頼",
+      "icon": "📋",
+      "easy": "「〜して ください」と 仕事を たのむ ことです。",
+      "en": "request (a task someone asks you to do)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "ヘンディさんの 依頼を 聞きます。",
+        "where": "先輩の 依頼"
+      },
+      "example": "先輩から 小さな 依頼が 来ました。"
+    },
+    {
+      "id": "shimekiri",
+      "word": "締め切り",
+      "icon": "⏰",
+      "easy": "いつまでに 終わらせるか、の 日と 時間です。",
+      "en": "deadline",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "締め切りは あしたの 3時です。",
+        "where": "先輩の 依頼"
+      },
+      "example": "締め切りは 金曜日の 5時です。"
+    },
+    {
+      "id": "botan",
+      "word": "ボタン",
+      "icon": "🔘",
+      "easy": "画面で 押す ところです。",
+      "en": "button",
+      "kind": "it",
+      "jlpt": "N5",
+      "minna": 23,
+      "used": {
+        "text": "お知らせの 画面に、ボタンを 1つ 足して ください。",
+        "where": "先輩の 依頼"
+      },
+      "example": "この ボタンを 押すと、画面が 変わります。"
+    },
+    {
+      "id": "fukuso",
+      "word": "服装",
+      "icon": "👔",
+      "easy": "会社などに 着て いく 服の ことです。",
+      "en": "clothes / dress code",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "明日からの 服装の 話を します。",
+        "where": "入社式"
+      },
+      "example": "会社の 服装は オフィスカジュアルです。"
+    },
+    {
+      "id": "jacket",
+      "word": "ジャケット",
+      "icon": "🧥",
+      "easy": "シャツの 上に 着る、きちんと した 服です。",
+      "en": "jacket",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "お客さまが 来る 日は、ジャケットを 着ます。",
+        "where": "入社式"
+      },
+      "example": "会議の 日は ジャケットを 着ます。"
+    },
+    {
+      "id": "shosho",
+      "word": "少々",
+      "icon": "⏳",
+      "easy": "少しです。ていねいな 言い方です。",
+      "en": "a little (polite) — as in 'shōshō omachi kudasai' (one moment, please)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "少々 お待ち ください。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "電話で「少々 お待ち ください」と 言います。"
+    },
+    {
+      "id": "horyu",
+      "word": "保留",
+      "icon": "⏸️",
+      "easy": "電話を つないだ まま、相手に 少し 待って もらう ことです。",
+      "en": "putting a call on hold",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "保留ボタンを 押しましょう。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "席を 見に 行く 前に、保留ボタンを 押します。"
+    },
+    {
+      "id": "toritsugi",
+      "word": "取り次ぎ",
+      "forms": ["取り次ぐ", "取り次ぎます"],
+      "icon": "🔀",
+      "easy": "電話を 受けて、その 人に つなぐ ことです。",
+      "en": "passing a call on to the right person",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "ヘンディさんへの 電話を 取り次ぎます。"
+    },
+    {
+      "id": "hazusu",
+      "word": "外す",
+      "forms": ["外して", "外します"],
+      "icon": "🚶",
+      "easy": "「席を 外す」は、少しの 間 席に いない ことです。",
+      "en": "to step away (seki o hazusu = be away from one's desk)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ヘンディは ただいま 席を 外して おります。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "先輩は 今 席を 外して います。"
+    },
+    {
+      "id": "yukyu",
+      "word": "有給休暇",
+      "forms": ["有給"],
+      "icon": "🌴",
+      "easy": "休んでも 給料が 出る 休みです。",
+      "en": "paid leave / paid holiday",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "有給休暇を 使って、休みましょう。",
+        "where": "有給休暇"
+      },
+      "example": "夏に 有給休暇を 取って、国に 帰ります。"
+    },
+    {
+      "id": "shinsei",
+      "word": "申請",
+      "icon": "📨",
+      "easy": "「〜したいです」と 書いて 出す ことです。",
+      "en": "application / request (formal)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "申請は、休む 日の 2週間 前までです。",
+        "where": "有給休暇"
+      },
+      "example": "休みの 申請を 出しました。"
+    },
+    {
+      "id": "shonin",
+      "word": "承認",
+      "icon": "✅",
+      "easy": "上の 人が「いいです」と 決める ことです。",
+      "en": "approval",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "有給休暇の 申請が 承認されました。",
+        "where": "有給休暇"
+      },
+      "example": "部長が 申請を 承認しました。"
+    },
+    {
+      "id": "hikitsugi",
+      "word": "引きつぎ",
+      "forms": ["引きつぐ", "引きつぎます"],
+      "icon": "🤝",
+      "easy": "自分の 仕事を、ほかの 人に わたす ことです。",
+      "en": "handover (passing your work to a coworker)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "休む 前の 日に、引きつぎを します。",
+        "where": "有給休暇"
+      },
+      "example": "テストの 仕事を 田中さんに 引きつぎます。"
+    },
+    {
+      "id": "shiyo",
+      "word": "私用",
+      "icon": "👜",
+      "easy": "自分の 用事です。会社の 仕事では ありません。",
+      "en": "personal business / private matter",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "理由は「私用のため」で いいです。",
+        "where": "有給休暇"
+      },
+      "example": "私用で、午後から 休みます。"
+    },
+    {
+      "id": "kaisoku",
+      "word": "快速",
+      "icon": "🚄",
+      "easy": "止まる 駅が 少ない、速い 電車です。",
+      "en": "rapid train (skips some stations)",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "快速でも、稲荷には 止まります！",
+        "where": "京都の 週末"
+      },
+      "example": "快速に 乗ると、早く 着きます。"
+    },
+    {
+      "id": "teishaeki",
+      "word": "停車駅",
+      "icon": "🚉",
+      "easy": "電車が 止まる 駅です。",
+      "en": "stations where a train stops",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "停車駅の 表を 見よう",
+        "where": "京都の 週末"
+      },
+      "example": "停車駅を 表で 調べます。"
+    },
+    {
+      "id": "jinja",
+      "word": "神社",
+      "icon": "⛩️",
+      "easy": "日本の 神さまの 所です。入口に 鳥居が あります。",
+      "en": "Shinto shrine",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "鳥居は、神社の 入口です。",
+        "where": "京都の 週末"
+      },
+      "example": "週末に 神社へ 行きました。"
+    },
+    {
+      "id": "torii",
+      "word": "鳥居",
+      "icon": "⛩️",
+      "easy": "神社の 入口の 門です。",
+      "en": "shrine gate (torii)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "駅の 前に、大きい 赤い 鳥居が あります。",
+        "where": "京都の 週末"
+      },
+      "example": "鳥居の 前で おじぎを します。"
+    },
+    {
+      "id": "temizu",
+      "word": "手水",
+      "icon": "🚰",
+      "easy": "お参りの 前に、手と 口を 洗う 水です。",
+      "en": "purification water (wash hands and mouth before praying)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "手水舎へ 行こう",
+        "where": "京都の 週末"
+      },
+      "example": "手水で 手を 洗います。"
+    },
+    {
+      "id": "omairi",
+      "word": "お参り",
+      "icon": "🙏",
+      "easy": "神社や お寺で、神さまに あいさつを する ことです。",
+      "en": "visiting a shrine or temple to pray",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "お参りの 前に、手と 口を 洗います。",
+        "where": "京都の 週末"
+      },
+      "example": "お正月に お参りを します。"
+    },
+    {
+      "id": "negai",
+      "word": "願い",
+      "forms": ["願いごと"],
+      "icon": "🌟",
+      "easy": "「〜に なると いいな」と 思う ことです。",
+      "en": "wish",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "手を 合わせて、願いごとを します。",
+        "where": "京都の 週末"
+      },
+      "example": "願いは 日本語が 上手に なる ことです。"
+    },
+    {
+      "id": "shashin",
+      "word": "写真",
+      "icon": "📷",
+      "easy": "カメラや スマホで 撮った 絵です。",
+      "en": "photo",
+      "kind": "life",
+      "jlpt": "N5",
+      "minna": 7,
+      "used": {
+        "text": "人の じゃまに ならない 所で、写真を 撮ろう",
+        "where": "京都の 週末"
+      },
+      "example": "スマホで 写真を 撮ります。"
+    },
+    {
+      "id": "omiyage",
+      "word": "おみやげ",
+      "icon": "🎁",
+      "easy": "旅行の 所で 買って、人に あげる 物です。",
+      "en": "souvenir (often sweets for coworkers)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "これ、京都の おみやげです。",
+        "where": "京都の 週末"
+      },
+      "example": "会社に おみやげを 持って 行きます。"
+    },
+    {
       "id": "aimai",
       "word": "あいまい",
       "icon": "🌫️",

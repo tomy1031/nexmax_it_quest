@@ -87,7 +87,13 @@ export type SfxId =
   | "book-close"
   | "page"
   | "eew"
-  | "doorbell";
+  | "doorbell"
+  | "hold"
+  | "clap"
+  | "suzu"
+  | "coin"
+  | "shutter"
+  | "water";
 
 export function playSfx(id: SfxId | string): void {
   switch (id) {
@@ -129,6 +135,12 @@ export function playSfx(id: SfxId | string): void {
       tone(392, 0, 0.18, "triangle", 0.08);
       tone(330, 0.16, 0.25, "triangle", 0.08);
       return;
+    case "hold":
+      // 電話の 保留の 音楽（オルゴールの ような 短い 曲。ベートーベン「エリーゼのために」の はじめ。著作権の 切れた 曲）
+      [659, 622, 659, 622, 659, 494, 587, 523, 440].forEach((f, i) =>
+        tone(f, i * 0.26, i === 8 ? 0.9 : 0.3, "triangle", 0.05),
+      );
+      return;
     case "chime":
       [659, 523, 587, 392].forEach((f, i) => tone(f, i * 0.32, 0.5, "sine", 0.08));
       return;
@@ -147,6 +159,26 @@ export function playSfx(id: SfxId | string): void {
         tone(784, t0, 0.5, "sine", 0.1);
         tone(622, t0 + 0.45, 0.7, "sine", 0.1);
       });
+      return;
+    // 週末の 京都（神社）。手を たたく「ぱん」・鈴の「からん」・お賽銭の「ちゃりん」・写真の「かしゃ」・手水の 水
+    case "clap":
+      rustle(0, 0.06, 2400, 1200, 0.16);
+      return;
+    case "suzu":
+      [1319, 1661, 1976].forEach((f, i) => tone(f, i * 0.07, 0.5, "sine", 0.05));
+      tone(1319, 0.28, 0.6, "sine", 0.04);
+      return;
+    case "coin":
+      tone(2637, 0, 0.08, "sine", 0.05);
+      tone(3136, 0.07, 0.14, "sine", 0.04);
+      tone(2349, 0.2, 0.1, "sine", 0.03);
+      return;
+    case "shutter":
+      rustle(0, 0.05, 3000, 1800, 0.12);
+      rustle(0.08, 0.06, 2200, 1200, 0.1);
+      return;
+    case "water":
+      rustle(0, 0.6, 700, 1600, 0.06);
       return;
     case "card":
       tone(523, 0, 0.1, "triangle", 0.07);

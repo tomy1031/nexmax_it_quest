@@ -10,7 +10,7 @@ import { isLifeScene } from "@/stages/life/scene-ids";
 import { LifeScene } from "@/stages/life/scenes";
 import { CameraRig } from "@/three/CameraRig";
 import { FpsWatch } from "@/three/FpsWatch";
-import { ClickRing, Companion, ObjectiveMarker } from "@/three/helpers";
+import { ClickRing, Companion, HintMarker, ObjectiveMarker } from "@/three/helpers";
 import { Player } from "@/three/Player";
 
 /**
@@ -48,6 +48,7 @@ export function World() {
         <Companion />
       </Suspense>
       <ObjectiveMarker />
+      <HintMarker />
       <ClickRing />
       <CameraRig />
       <FpsWatch />

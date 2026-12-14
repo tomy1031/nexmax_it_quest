@@ -4,11 +4,14 @@ import type * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { sampleGeometry } from "@/factory/food-samples";
+import { JpDish, type DishId } from "@/factory/jp-food";
+import { JpMany, JpProp } from "@/factory/jp-props";
+import { sampleMaterial } from "@/factory/noodles";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
 import { foodById, menuFoods } from "@/lib/foods";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { FOOD_CHOSEN, useSamplePick } from "@/stages/life/sample-store";
@@ -18,13 +21,15 @@ import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
-import type { Rect, V3 } from "@/three/layout";
+import { useLayout, type Rect, type V3 } from "@/three/layout";
 
 /**
  * キッチン ひまわり（食品サンプルの 店。docs/design/08_ランチと飲み会.md §2-2）。
  * 入口を 入って すぐ 右の かべに、食品サンプルの ケース（3D の サンプル 6つ）。サンプルは 1つずつ 押せる。
  * 席と 店員と レジの 場所は、さくら食堂と 同じ 考え方（ヘンディさんが 左、自分が 右）。
  * 進むのに 要る 物（サンプル・名前と ねだんの 札・料理・レジ）は 3D の 中に 置く（必ず守るルール10）。
+ * 日本の 3D 素材（docs/design/12_日本の3D素材.md §10）: ざるそばの サンプル（JP_SAMPLES）・レジの 木の カウンター・
+ * 木の いす・ケーキの ケース・観葉植物。ほかの サンプルは 合う 素材が 無いので 工場の 形（food-samples.ts）。
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
@@ -48,9 +53,13 @@ const TABLE: Rect = { minX: -0.5, maxX: 0.5, minZ: -1.1, maxZ: -0.1 };
 const TABLE_Z = -0.6;
 const HENDY_SEAT = { pos: [-1.0, 0, TABLE_Z] as V3, yaw: Math.PI / 2 };
 const MY_SEAT = { pos: [1.0, 0, TABLE_Z] as V3, yaw: -Math.PI / 2 };
-const WAITER_DOOR: V3 = [0.6, 0, 1.6];
+const WAITER_DOOR: V3 = [0.35, 0, 1.35];
 const WAITER_TABLE: V3 = [0, 0, -1.75];
 const REGISTER: V3 = [-2.9, 0, 2.5];
+/** 入口で ケースを 見て いる 間の ヘンディさん。ケースの アップ（showcase）に 入らない 所（入口の すぐ 内がわ）に 立つ。 */
+const HENDY_STAND = { pos: [2.2, 0, 2.75] as V3, yaw: -1.9 };
+/** 席の 前に 立つ 向き（-x から 少し -z へ）。 */
+const SEAT_VIEW_YAW = -Math.PI / 2 - 1.2;
 
 /** ケース: 右の かべに 付けて、店の 中（-x）を 向く。サンプルは 上の 段に 3つ、下の 段に 3つ。 */
 const CASE_X = 3.5;
@@ -64,10 +73,45 @@ const CASE_Z = 0.7;
 const SHELF_Y = [1.6, 0.845];
 const SAMPLE_SCALE = 1.5;
 const SAMPLES = menuFoods("sample");
+/**
+ * 日本の 3D 素材の 料理で 見せる サンプル（料理の id → 皿と 倍率）。工場の 形と 同じ くらいの 大きさに する。
+ * 素材に ある 料理だけ（ほかは 工場の 形のまま）。
+ */
+const JP_SAMPLES: Partial<Record<string, { dish: DishId; scale: number }>> = {
+  zarusoba: { dish: "zarusoba", scale: 1.6 },
+};
 /** i 番目の サンプルの 場所（世界の 座標）。 */
 function samplePos(i: number): V3 {
   return [CASE_X - 0.05, SHELF_Y[Math.floor(i / 3)]!, CASE_Z + ((i % 3) - 1) * 0.82];
 }
+/** 空中に 浮く フォークの 見本（ナポリタン）の 場所。日本の なぜ？の 印を そばに 置く。 */
+const FORK_AT = samplePos(
+  Math.max(
+    0,
+    SAMPLES.findIndex((f) => f.id === "napolitan"),
+  ),
+);
+
+/**
+ * 左の かべの ケーキの ケース（日本の 素材。前の 面が 店の 中 = +x）。素材の たなの 高さ（0.52・0.735・0.955 m）に
+ * 合わせて、工場の 形の 小さい ケーキを ならべる（素材の ケースは 中が 空なので）。
+ */
+const CAKE_CASE: V3 = [-3.5, 0, -0.3];
+const CAKE_CASE_SCALE = 1.2;
+const CAKE_TOPS = ["#fffaf0", "#7a4a2e", "#ffe9a8", "#9cc46a"];
+const CAKES = [0.52, 0.735, 0.955].flatMap((ly, lv) =>
+  [-0.36, -0.12, 0.12, 0.36].flatMap((lx, i) => {
+    const x = CAKE_CASE[0] + CAKE_CASE_SCALE * -0.06;
+    const y = CAKE_CASE_SCALE * ly;
+    const z = CAKE_CASE[2] - CAKE_CASE_SCALE * lx;
+    const top = CAKE_TOPS[(i + lv) % CAKE_TOPS.length]!;
+    return [
+      cyl(0.07, 0.06, top === "#7a4a2e" ? "#5e3622" : "#fff3d6", { pos: [x, y + 0.03, z] }, 10),
+      cyl(0.072, 0.014, top, { pos: [x, y + 0.067, z] }, 10),
+      cyl(0.014, 0.016, "#e8453c", { pos: [x, y + 0.082, z] }, 6),
+    ];
+  }),
+);
 
 const WALK: Rect[] = [{ minX: -3.7, maxX: 3.7, minZ: -3.2, maxZ: 3.2 }];
 const BLOCKS: Rect[] = [
@@ -98,16 +142,19 @@ export function SampleShopScene() {
   useSceneLayout({
     anchors: {
       // 入口から 少し 入った 所（入口の すぐ 前だと、カメラが 手前の かべに 当たって 真上からに なる）
-      door: { pos: [2.0, 0, 1.75], yaw: Math.PI },
+      door: { pos: [2.0, 0, 1.75], yaw: -Math.PI - 0.6 },
       "my-seat": { pos: MY_SEAT.pos, yaw: MY_SEAT.yaw },
-      "my-seat-stand": { pos: [1.7, 0, TABLE_Z], yaw: -Math.PI / 2 },
+      // 席の 前に 立つ 向き。カメラは この 向きの 後ろから 追うので、まっすぐ（-x）だと 右の かべの
+      // サンプルの ケースの 中に カメラが 入って、画面の 左半分が ケースの 木の 台で ふさがって いた。
+      // 少し 左（-z）を 向かせて、カメラを 入口がわ（+z）の ななめ 後ろに 置く（席・テーブル・ヘンディさんが 入る）
+      "my-seat-stand": { pos: [1.7, 0, TABLE_Z], yaw: SEAT_VIEW_YAW },
     },
     walk: WALK,
     blocks: BLOCKS,
     shots: {
-      // ケースの 6つの サンプルが 全部 入る
+      // ケースの 6つの サンプルが 全部 入る。showcase と waiter は 自分の 目で 見る 形（自分の 姿は かくす。下の useEffect）
       showcase: { pos: [0.7, 1.45, CASE_Z], look: [CASE_X, 1.2, CASE_Z], fov: 52 },
-      waiter: { pos: [1.5, 1.45, 2.7], look: [0.6, 1.0, 1.6], fov: 50 },
+      waiter: { pos: [1.4, 1.45, 2.6], look: [0.35, 0.85, 1.35], fov: 50 },
       hendy: { pos: [0.9, 1.3, 0.4], look: [-1.0, 0.8, TABLE_Z], fov: 50 },
       "talk-view": { pos: [0.6, 1.7, 2.2], look: [-0.4, 0.9, -0.8], fov: 55 },
     },
@@ -121,6 +168,14 @@ export function SampleShopScene() {
   const sectionId = usePlay((s) => s.sectionId);
   const picking = usePlay((s) => s.waitingFor === FOOD_CHOSEN);
   const openId = useSamplePick((s) => s.openId);
+  const focus = usePlay((s) => s.focus);
+  // ケースと 店員の アップは 自分の 目で 見る 形。自分の 姿が カメラの すぐ 前に 来て、大きな 頭で
+  // サンプルや 店員を ふさいで いたので、アップの 間だけ 自分の 姿を 出さない（ネクマックスも アップの 間は 出ない）
+  useEffect(() => {
+    if (focus !== "showcase" && focus !== "waiter") return;
+    useLayout.setState({ showPlayer: false });
+    return () => useLayout.setState({ showPlayer: true });
+  }, [focus]);
 
   const [atTable, setAtTable] = useState(() => usePlay.getState().sectionId !== "s01-sample");
   const [served, setServed] = useState(() => usePlay.getState().sectionId === "s04-pay");
@@ -203,6 +258,8 @@ export function SampleShopScene() {
         ...[-1.35, 1.35].map((dz) =>
           box(0.05, 1.36, 0.05, "#8f6626", { pos: [CASE_X - 0.22, 1.48, CASE_Z + dz] }),
         ),
+        // ケーキの ケース（日本の 素材 shop/cake-showcase）の 中の ケーキ
+        ...CAKES,
         // ケースの 上の 日よけ（赤と 白の しま）
         ...Array.from({ length: 8 }, (_, i) =>
           box(0.75, 0.03, 0.34, i % 2 === 0 ? "#e8453c" : "#fffaf0", {
@@ -216,7 +273,9 @@ export function SampleShopScene() {
 
   const waiterAt = atTable ? WAITER_TABLE : WAITER_DOOR;
   const food = foodId ? foodById(foodId) : undefined;
-  const servedGeo = served && food ? sampleGeometry(food.id) : undefined;
+  const quality = useSettings((s) => s.quality);
+  const servedJp = served && food ? JP_SAMPLES[food.id] : undefined;
+  const servedGeo = served && food && !servedJp ? sampleGeometry(food.id, quality) : undefined;
 
   return (
     <>
@@ -275,6 +334,13 @@ export function SampleShopScene() {
         size={[0.28, 0.1, 0.2]}
         markerUp={0.2}
       />
+      {/* 日本の なぜ？（ナポリタンの 空中に 浮く フォーク。§8-2）。フォークの 柄の 右（上の 札に かからない 高さ） */}
+      <WhySpot
+        why="uku-fork"
+        position={[FORK_AT[0] - 0.25, FORK_AT[1] + 0.46, FORK_AT[2] + 0.18]}
+        size={[0.12, 0.1, 0.14]}
+        markerUp={-0.05}
+      />
       <WordSpot
         word="reji"
         position={[REGISTER[0], 1.75, REGISTER[2]]}
@@ -329,11 +395,32 @@ export function SampleShopScene() {
 
       {/* 植物・時計・かべの 明かり・ケーキの ケース・レジ */}
       <Prop url="cafe/olive-tree" position={[3.4, 0, -1.2]} scale={0.8} />
-      <Prop url="home/plant" position={[0.55, 0, 3.1]} scale={0.75} />
-      <Prop url="home/plant" position={[-3.6, 0, 0.95]} scale={0.75} />
       <Prop url="station/wall-clock" position={[-3.98, 0, 1.6]} rotationY={Math.PI / 2} />
-      <Prop url="cafe/display-case" position={[-3.5, 0, -0.3]} rotationY={Math.PI / 2} />
       <Prop url="cafe/menu-board" position={[-3.95, 0, -2.3]} rotationY={Math.PI / 2} />
+      {/* 日本の 素材: 観葉植物（入口の 横・ケーキの ケースの 横）・ケーキの ケース（左の かべ。当たりの 四角の 中）・
+          レジの 木の カウンター（2つを 横に ならべて、前の 台と 同じ はば 2m・上の 面 0.95m） */}
+      <Suspense fallback={null}>
+        <JpMany
+          url="office/plant"
+          at={[
+            { p: [0.55, 0, 3.1], s: 0.8 },
+            { p: [-3.6, 0, 0.95], s: 0.8 },
+          ]}
+        />
+        <JpProp
+          url="shop/cake-showcase"
+          position={CAKE_CASE}
+          rotationY={Math.PI / 2}
+          scale={CAKE_CASE_SCALE}
+        />
+        <JpMany
+          url="shop/counter"
+          at={[
+            { p: [REGISTER[0] - 0.5, -0.05, REGISTER[2]], r: Math.PI },
+            { p: [REGISTER[0] + 0.5, -0.05, REGISTER[2]], r: Math.PI },
+          ]}
+        />
+      </Suspense>
       <Many
         url="cafe/sconce"
         at={[
@@ -343,14 +430,22 @@ export function SampleShopScene() {
           { p: [-1.6, 0, 3.45], r: Math.PI },
         ]}
       />
-      <Prop url="cafe/counter" position={[REGISTER[0], 0, REGISTER[2]]} rotationY={Math.PI} />
       <Prop url="cafe/pos" position={[REGISTER[0], 0.95, REGISTER[2]]} rotationY={Math.PI} />
       <Prop url="cafe/lantern" position={[REGISTER[0] - 0.75, 0.95, REGISTER[2]]} />
       <Prop url="cafe/herb-pot" position={[0, 0.74, TABLE_Z + 0.02]} />
 
-      {/* いす・おくの かべの 長いすの 席 */}
-      <Prop url="cafe/bistro-chair" position={HENDY_SEAT.pos} rotationY={Math.PI / 2} />
-      <Prop url="cafe/bistro-chair" position={MY_SEAT.pos} rotationY={-Math.PI / 2} />
+      {/* いす（木の いす。日本の 素材。おくの 席の いすも 同じ）・おくの かべの 長いすの 席 */}
+      <Suspense fallback={null}>
+        <JpMany
+          url="shop/chair"
+          at={[
+            { p: HENDY_SEAT.pos, r: Math.PI / 2 },
+            { p: MY_SEAT.pos, r: -Math.PI / 2 },
+            { p: [-2.9, 0, -1.82], r: Math.PI },
+            { p: [2.05, 0, -1.82], r: Math.PI },
+          ]}
+        />
+      </Suspense>
       <Many
         url="cafe/banquette"
         at={[
@@ -366,13 +461,6 @@ export function SampleShopScene() {
         ]}
       />
       <Many
-        url="cafe/bistro-chair"
-        at={[
-          { p: [-2.9, 0, -1.82], r: Math.PI },
-          { p: [2.05, 0, -1.82], r: Math.PI },
-        ]}
-      />
-      <Many
         url="cafe/herb-pot"
         at={[
           { p: [-2.9, 0.75, -2.5], r: 0 },
@@ -382,7 +470,7 @@ export function SampleShopScene() {
 
       {/* ヘンディさん（入口では ケースの 前に 立ち、あとは 席に いる） */}
       {hendyStanding ? (
-        <group position={[2.6, 0, 1.9]} rotation={[0, 2.5, 0]}>
+        <group position={HENDY_STAND.pos} rotation={[0, HENDY_STAND.yaw, 0]}>
           <Suspense fallback={null}>
             <Chibi
               config={HENDY}
@@ -407,11 +495,11 @@ export function SampleShopScene() {
       {/* 店員 */}
       <Interactable
         id="waiter"
-        approach={[1.4, 2.2]}
+        approach={[1.15, 1.95]}
         marker={[WAITER_DOOR[0], 1.5, WAITER_DOOR[2]]}
         disabled={!showWaiter}
       >
-        <group position={waiterAt} rotation={[0, atTable ? 0 : 0.95, 0]}>
+        <group position={waiterAt} rotation={[0, atTable ? 0 : 0.7, 0]}>
           <Suspense fallback={null}>
             <Chibi
               config={WAITER}
@@ -427,13 +515,20 @@ export function SampleShopScene() {
       </Interactable>
 
       {/* 自分の 料理（来た あと）: 入口の サンプルと 同じ 形 */}
-      {servedGeo && (
+      {(servedGeo || servedJp) && (
         <group position={[0.26, 0.74, TABLE_Z]}>
           <mesh position={[0, 0.01, 0]}>
             <boxGeometry args={[0.36, 0.02, 0.46]} />
             <meshStandardMaterial color="#a8794c" />
           </mesh>
-          <mesh geometry={servedGeo} material={FLAT} position={[0, 0.02, 0]} />
+          {servedGeo && (
+            <mesh geometry={servedGeo} material={sampleMaterial()} position={[0, 0.02, 0]} />
+          )}
+          {servedJp && (
+            <Suspense fallback={null}>
+              <JpDish dish={servedJp.dish} position={[0, 0.02, 0]} rotationY={Math.PI / 2} />
+            </Suspense>
+          )}
         </group>
       )}
 
@@ -512,8 +607,10 @@ function Sign({
 
 /** ケースの 中の 食品サンプル。見て いる 物は 少し 大きく して、ゆっくり 回す。 */
 function SampleModel({ id, position, active }: { id: string; position: V3; active: boolean }) {
-  const ref = useRef<THREE.Mesh>(null);
-  const geo = useMemo(() => sampleGeometry(id), [id]);
+  const ref = useRef<THREE.Object3D>(null);
+  const quality = useSettings((s) => s.quality);
+  const jp = JP_SAMPLES[id];
+  const geo = useMemo(() => (jp ? undefined : sampleGeometry(id, quality)), [id, quality, jp]);
   useFrame((_, dt) => {
     const m = ref.current;
     if (!m) return;
@@ -522,12 +619,20 @@ function SampleModel({ id, position, active }: { id: string; position: V3; activ
     if (active) m.rotation.y += dt * 1.2;
     else m.rotation.y += (-Math.PI / 2 - m.rotation.y) * Math.min(1, dt * 6);
   });
+  if (jp)
+    return (
+      <group ref={ref} position={position} rotation={[0, -Math.PI / 2, 0]} scale={SAMPLE_SCALE}>
+        <Suspense fallback={null}>
+          <JpDish dish={jp.dish} position={[0, 0, 0]} scale={jp.scale} />
+        </Suspense>
+      </group>
+    );
   if (!geo) return null;
   return (
     <mesh
       ref={ref}
       geometry={geo}
-      material={FLAT}
+      material={sampleMaterial()}
       position={position}
       rotation={[0, -Math.PI / 2, 0]}
       scale={SAMPLE_SCALE}

@@ -56,15 +56,17 @@ function hash(s: string): number {
 }
 
 /**
- * 席に 座る ときの 見た目。アバターを 保存している 人は それを 使い、入社式なので スーツに する。
- * 保存していない 人は、id から 決まった 見た目（せいべつに 合わせる）。
+ * 席に 座る ときの 見た目。アバターを 保存している 人は それを 使い、スーツに する（チームの 仕事の 場面）。
+ * keepOutfit のときは、その人が 選んだ 服の まま（入社式の 会場。服は どれでも 選べる。
+ * みんなが 何を 選んだかを 見るのが 楽しい。tomy さん 2026-12-11）。
+ * 保存していない 人は、id から 決まった 見た目（せいべつに 合わせる。スーツ）。
  */
-export function classmateLook(c: Classmate): AvatarConfig {
+export function classmateLook(c: Classmate, opts: { keepOutfit?: boolean } = {}): AvatarConfig {
   if (c.avatar)
     return {
       ...DEFAULT_AVATAR,
       ...c.avatar,
-      outfit: "suit",
+      ...(opts.keepOutfit ? {} : { outfit: "suit" as const }),
       bag: false,
       bagStyle: "none",
       hat: "none",

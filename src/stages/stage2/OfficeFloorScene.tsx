@@ -16,24 +16,38 @@ import {
   type ScreenSpec,
 } from "@/factory/office-parts";
 import { OfficeWelfareCorner } from "@/factory/office-perks";
+import { JpMany, JpProp, type JpPlace } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
 import { LAPTOP_SCREEN, LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { BosaiParts } from "@/stages/stage2/bosai-parts";
 import { BOSAI_ANCHORS, BOSAI_SHOTS } from "@/stages/stage2/bosai-shots";
 import { DenwaParts } from "@/stages/stage2/denwa-parts";
+import { KyuryoParts } from "@/stages/stage2/kyuryo-parts";
+import { KYURYO_ANCHORS, KYURYO_SHOTS } from "@/stages/stage2/kyuryo-shots";
+import { KintaiParts } from "@/stages/stage2/kintai-parts";
+import { KINTAI_ANCHORS, KINTAI_SHOTS } from "@/stages/stage2/kintai-shots";
+import { useKintaiScene } from "@/stages/stage2/kintai-state";
+import { YukyuParts } from "@/stages/stage2/yukyu-parts";
+import { YUKYU_SHOTS } from "@/stages/stage2/yukyu-shots";
 import { useHendyCalling } from "@/stages/stage2/denwa-hooks";
 import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
+import { useToritsugiScene } from "@/stages/stage2/toritsugi-state";
 import { MailParts } from "@/stages/stage2/mail-parts";
 import { MAIL_SHOTS } from "@/stages/stage2/mail-shots";
 import { NippoEvening } from "@/stages/stage2/nippo-parts";
+import { drawSecurityLaptop, SecurityParts } from "@/stages/stage2/security-parts";
+import { SECURITY_SHOTS } from "@/stages/stage2/security-shots";
+import { useSecurity } from "@/lib/security";
 import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
 import { ShitsumonParts } from "@/stages/stage2/shitsumon-parts";
 import { SHITSUMON_SHOTS } from "@/stages/stage2/shitsumon-shots";
+import { IraiParts } from "@/stages/stage2/irai-parts";
+import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
@@ -50,6 +64,8 @@ import type { Rect, V3 } from "@/three/layout";
  * テスター業務（ステージ2）では ヘンディさんの 状態（電話中・話し中・いそがしい・話しかけOK）が 3D で 変わる。
  * IT の 会社らしい インテリア（docs/design/00_全体設計.md「オフィスの インテリア」）: 机の 画面（コード・ターミナル・ブラウザ）・
  * おくの かべの カンバン（学生の チケットの 付せんが 動く）・CI の 大きい 画面・カレンダー・サーバーの たな・技術書・ヘッドホン。
+ * 机・いす・袖机・卓上の 仕切り・書類の たな・ロッカー・分別の ごみ箱・ソファ・観葉植物・ごみ箱・コートかけは
+ * 日本の 3D 素材（docs/design/12_日本の3D素材.md §10）。天板 0.72m・座面・当たりの 四角は 前と 同じ。
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
@@ -90,12 +106,32 @@ const BLOCKS: Rect[] = [
 const BENCH_X = ISLANDS.flatMap((cx) => DESK_DX.map((dx) => cx + dx));
 const HALF = Math.PI / 2;
 
-// 家具（polyfork の Office キット）。同じ 部品は Many で まとめて 置く
-const AT_BENCH: Place[] = BENCH_X.map((x) => ({ p: [x, 0, 0] }));
-const AT_SCREEN: Place[] = BENCH_X.map((x) => ({ p: [x, 0, -0.035] }));
+// 家具（日本の 素材は JpMany で、polyfork の 小物は Many で まとめて 置く）
+/**
+ * 机（日本の 素材 office/steel-desk。スチールの 平机 1.2m × 0.7m・高さ 0.70m。+z が 座る がわ）。
+ * 2人が 向かい合う 前の 机（1.6m × 1.6m・天板 0.72m）の 大きさに 合わせて、1人 1つを 背中あわせに 置く。
+ * 天板は 前と 同じ 0.72m（上の パソコン・マグカップ・紙が 浮かない）。机の 下は あいて いる（地震の そなえで もぐる）。
+ */
+const DESK_SCALE: [number, number, number] = [1.6 / 1.2, 0.72 / 0.7, 0.8 / 0.7];
+const AT_DESK: JpPlace[] = BENCH_X.flatMap((x) => [
+  { p: [x, 0, FRONT_Z] as [number, number, number], s: DESK_SCALE },
+  { p: [x, 0, BACK_Z] as [number, number, number], r: Math.PI, s: DESK_SCALE },
+]);
+/** 向かい合う 机の 間の 卓上の 仕切り（office/desk-panel 0.7m を 2まいで 1.6m。はさむ 金具の 上が 天板 0.72m）。 */
+const AT_SCREEN: JpPlace[] = BENCH_X.flatMap((x) =>
+  [-0.4, 0.4].map((dx) => ({
+    p: [x + dx, 0.64, 0] as [number, number, number],
+    s: [0.8 / 0.7, 1, 1] as [number, number, number],
+  })),
+);
+/**
+ * いす（office/oa-chair。メッシュの 背・キャスター。素材は +z が 前）。素材の 座面 約0.45m を、
+ * 前の いすの 座面 約0.42m に そろえて 0.94 倍（座る 人の 位置は 前と 同じ）。
+ */
+const CHAIR_SCALE = 0.94;
 const AT_CHAIR: Place[] = BENCH_X.flatMap((x) => [
-  { p: [x, 0, FRONT_Z + 0.85], r: Math.PI },
-  { p: [x, 0, BACK_Z - 0.85] },
+  { p: [x, 0, FRONT_Z + 0.85] as [number, number, number], r: Math.PI, s: CHAIR_SCALE },
+  { p: [x, 0, BACK_Z - 0.85] as [number, number, number], s: CHAIR_SCALE },
 ]);
 /** 手前の 列は ノートパソコン（自分の 席は 光る 画面が 要るので 別に 置く）。 */
 const AT_LAPTOP: Place[] = BENCH_X.filter((x) => x !== MY_DESK[0]).map((x) => ({
@@ -105,11 +141,16 @@ const AT_LAPTOP: Place[] = BENCH_X.filter((x) => x !== MY_DESK[0]).map((x) => ({
 const AT_MONITOR: Place[] = BENCH_X.map((x) => ({ p: [x, 0, -0.15], r: Math.PI }));
 const AT_KEYBOARD: Place[] = BENCH_X.map((x) => ({ p: [x, 0.72, -0.52], r: Math.PI }));
 const AT_MOUSE: Place[] = BENCH_X.map((x) => ({ p: [x - 0.33, 0.72, -0.52], r: Math.PI }));
-const AT_PEDESTAL: Place[] = [
-  { p: [ISLANDS[0]! - 1.9, 0, 0.45], r: -HALF },
-  { p: [ISLANDS[0]! - 1.9, 0, -0.45], r: -HALF },
-  { p: [ISLANDS[1]! + 1.9, 0, 0.45], r: HALF },
-  { p: [ISLANDS[1]! + 1.9, 0, -0.45], r: HALF },
+/**
+ * 袖机（office/desk-wagon。0.4 × 0.6 × 0.55m・引き出しは +z）。前の 袖机と 同じ 0.4 × 0.6 × 0.6m に（奥行きだけ 1.08 倍）。
+ * 島の 外がわの はし。右の 島の 手前は セキュリティの 研修の 引き出し（上の 面 0.6m に かぎ・紙・スタンド）。
+ */
+const WAGON_SCALE: [number, number, number] = [1, 1, 0.6 / 0.554];
+const AT_PEDESTAL: JpPlace[] = [
+  { p: [ISLANDS[0]! - 1.9, 0, 0.45], r: -HALF, s: WAGON_SCALE },
+  { p: [ISLANDS[0]! - 1.9, 0, -0.45], r: -HALF, s: WAGON_SCALE },
+  { p: [ISLANDS[1]! + 1.9, 0, 0.45], r: HALF, s: WAGON_SCALE },
+  { p: [ISLANDS[1]! + 1.9, 0, -0.45], r: HALF, s: WAGON_SCALE },
 ];
 const AT_MUG: Place[] = [
   { p: [HENDY_DESK[0] + 0.5, 0.72, HENDY_DESK[1]] },
@@ -124,15 +165,37 @@ const AT_PAPER: Place[] = [
   { p: [BENCH_X[1]! + 0.5, 0.72, -0.5], r: 0.3 },
   { p: [ISLANDS[1]! + 1.9, 0.6, -0.45], r: HALF },
 ];
-const AT_CUPBOARD: Place[] = [-5.5, -4.7, -3.9].map((x) => ({ p: [x, 0, -4.67] }));
-const AT_LOCKER: Place[] = [-3.2, -2.8, -2.4, -2.0].map((z) => ({ p: [6.65, 0, z], r: -HALF }));
-const AT_PLANTER: Place[] = [
-  // 窓ぎわ
-  { p: [-6.68, 0, -2.2], r: HALF },
-  { p: [-6.68, 0, 1.4], r: HALF },
-  // ソファの 横
-  { p: [-2.9, 0, 4.68], r: Math.PI },
+/**
+ * 書類の たな（office/steel-bookcase。引き違いの 書庫 0.9 × 1.8 × 0.4m）を 0.89 倍して、
+ * 前の たなと 同じ はば 0.8m・高さ 1.6m（上に 技術書が のる）。かべに つける。
+ */
+const AT_CUPBOARD: Place[] = [-5.5, -4.7, -3.9].map((x) => ({ p: [x, 0, -4.71], s: 0.8 / 0.9 }));
+/** ロッカー（office/locker。3段の スチールロッカー 0.3m はば）を 前と 同じ 0.4m はばに して 4列。 */
+const AT_LOCKER: JpPlace[] = [-3.2, -2.8, -2.4, -2.0].map((z) => ({
+  p: [6.62, 0, z] as [number, number, number],
+  r: -HALF,
+  s: [0.4 / 0.3, 1, 1] as [number, number, number],
+}));
+/** 観葉植物（office/plant）: 窓ぎわ（前の 植木の 仕切りの 所に 2つずつ）・ソファの 横・へやの すみ。 */
+const AT_PLANT: Place[] = [
+  { p: [-6.62, 0, -2.6], r: 0.4 },
+  { p: [-6.62, 0, -1.8], r: 2.1, s: 0.9 },
+  { p: [-6.62, 0, 1.0], r: 1.2, s: 0.9 },
+  { p: [-6.62, 0, 1.8], r: 3.0 },
+  { p: [-2.9, 0, 4.62], r: 0.8, s: 1.05 },
 ];
+/** へやの すみの 大きい 観葉植物（画質「軽い」では 置かない）。 */
+const AT_CORNER_PLANT: Place[] = [
+  { p: [-6.4, 0, -4.4], s: 1.15 },
+  { p: [6.5, 0, -4.45], r: 1.4 },
+  { p: [-6.4, 0, 4.4], r: 2.6, s: 0.95 },
+];
+/** 分別の ごみ箱（station/recycle-box。駅と 同じ 1つの 箱を 3つ ならべて、前の 分別の ごみ箱と 同じ はば 1.2m）。 */
+const AT_RECYCLE: Place[] = [-1.32, -0.9, -0.48].map((z) => ({
+  p: [6.66, 0, z],
+  r: -HALF,
+  s: 0.95,
+}));
 const AT_BIN: Place[] = [{ p: [3.3, 0, -4.65] }, { p: [6.6, 0, 1.95] }];
 const AT_ART: Place[] = [
   { p: [0.35, 0.25, 4.87], r: Math.PI },
@@ -202,6 +265,10 @@ export function OfficeFloorScene() {
       elevator: { pos: [3.2, 0, 2.1], yaw: -Math.PI / 2 },
       // 地震の そなえ（自分の 席）
       ...BOSAI_ANCHORS,
+      // はじめての 給料明細（自分の 席）
+      ...KYURYO_ANCHORS,
+      // 勤怠と 退勤（自分の 席）
+      ...KINTAI_ANCHORS,
     },
     walk: WALK,
     blocks: BLOCKS,
@@ -214,10 +281,20 @@ export function OfficeFloorScene() {
       ...DENWA_SHOTS,
       // チャットで 質問（自分の 席の ターミナルの 画面）
       ...SHITSUMON_SHOTS,
+      // 先輩の 依頼（自分の 席の 画面の 見本と 依頼メモ）
+      ...IRAI_SHOTS,
       // 日程の メール（かべの 画面の 来週の 予定）
       ...MAIL_SHOTS,
+      // セキュリティの 研修（机の 札・紙・引き出し・山田さんの 席・スマホ・USB・ポスター）
+      ...SECURITY_SHOTS,
       // 地震の そなえ（机の 上の スマホ・机の 下・ゆれの あとの 部屋）
       ...BOSAI_SHOTS,
+      // はじめての 給料明細（机の 上の スマホ・給与明細の 紙）
+      ...KYURYO_SHOTS,
+      // 勤怠と 退勤（退勤の 機械・机の 上）
+      ...KINTAI_SHOTS,
+      // 有給休暇（かべの 画面の 11月の 予定）
+      ...YUKYU_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -232,18 +309,31 @@ export function OfficeFloorScene() {
   const showDesk = useWaiting("my-desk");
   const showDoor = useWaiting("door-a");
   // 夕方の 日報: 17時30分の 夕やけ（窓の 外が オレンジ色）
-  const evening = stageId === "nippo";
+  // 勤怠と 退勤（1日目の 17時30分）: 時計・かばん・戸は 日報と 同じ。窓は 退勤を 押すと 夕方に なる
+  const kintai = stageId === "kintai";
+  // 有給休暇: パソコンの 画面と かべの 画面は yukyu-parts.tsx が 出す
+  const yukyu = stageId === "yukyu";
+  const kintaiOut = useKintaiScene((s) => s.out);
+  const evening = stageId === "nippo" || (kintai && kintaiOut);
+  const closing = stageId === "nippo" || kintai;
   // 会社の 電話: ヘンディさんは 会議中（もどる 場面まで 席に いない）。もどったら 折り返しの 電話を かける
   const sectionId = usePlay((s) => s.sectionId);
   const denwaStage = stageId === "denwa" || stageId === "denwa-adv";
-  const hendyAway = denwaStage && sectionId !== "s03-modoru";
+  // 電話の 取り次ぎ（2日目の 朝）: お礼の あと、ヘンディさんは 下の コンビニへ（台本の fx で もどる）
+  const toritsugi = stageId === "toritsugi";
+  const toritsugiOut = useToritsugiScene((s) => s.hendyOut);
+  const hendyAway = (denwaStage && sectionId !== "s03-modoru") || (toritsugi && toritsugiOut);
   // 地震の そなえ: ヘンディさんと 社員は bosai-parts.tsx が 出す（ゆれの 間は 机の 下）
   const bosai = stageId === "bosai";
   const hendyCalling = useHendyCalling();
   // チャットで 質問: ヘンディさんは 自分の 仕事で いそがしい（解決の 場面までは パソコンを 打って いる）
   const shitsumonStage = stageId === "shitsumon" || stageId === "shitsumon-adv";
   const hendyTyping = shitsumonStage && sectionId !== "s03-kaiketsu";
+  // セキュリティの 研修: 自分の パソコンの 画面の ロック（台本の fx で 変わる）
+  const secLocked = useSecurity((s) => s.locked);
+  const security = stageId === "security";
 
+  const low = useSettings((s) => s.quality) === "low";
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
 
   const hendyMotion: ChibiMotion =
@@ -411,14 +501,14 @@ export function OfficeFloorScene() {
       </Suspense>
 
       {/* つくえの 島（手前の 列は 人が +z 側、おくの 列は -z 側）。向かい合う 机の 間に 布の 仕切り */}
-      <Many url="office/bench-desk" at={AT_BENCH} />
-      <Many url="office/desk-screen" at={AT_SCREEN} />
-      <Many url="office/task-chair" at={AT_CHAIR} />
+      <JpMany url="office/steel-desk" at={AT_DESK} />
+      {!low && <JpMany url="office/desk-panel" at={AT_SCREEN} />}
+      <JpMany url="office/oa-chair" at={AT_CHAIR} />
       <Many url="home/laptop" at={AT_LAPTOP} />
       <Many url="office/monitor-arm" at={AT_MONITOR} />
       <Many url="office/keyboard" at={AT_KEYBOARD} />
       <Many url="office/mouse" at={AT_MOUSE} />
-      <Many url="office/pedestal" at={AT_PEDESTAL} />
+      <JpMany url="office/desk-wagon" at={AT_PEDESTAL} />
       <Many url="home/mug" at={AT_MUG} />
       <Many url="office/paper-stack" at={AT_PAPER} />
       <Many url="cafe/herb-pot" at={AT_HERB} />
@@ -428,17 +518,17 @@ export function OfficeFloorScene() {
         おくの かべ: 書類の たな（上に 技術書）・カンバン（ホワイトボードに 付せん）・CI の 大きい 画面・
         お茶の コーナー（エスプレッソマシン・ウォーターサーバー・上に 時計）・カレンダー
       */}
-      <Many url="office/cupboard" at={AT_CUPBOARD} />
+      <JpMany url="office/steel-bookcase" at={AT_CUPBOARD} />
       <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
       <KanbanBoard position={[-2.3, 0, -4.84]} />
       {/* 日程の メールでは、同じ 画面に 来週の 予定の 表を 出す（mail-parts.tsx） */}
-      {stageId !== "mail" && <CiBoard position={[-0.3, 0, -4.82]} />}
+      {stageId !== "mail" && !yukyu && <CiBoard position={[-0.3, 0, -4.82]} />}
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.18, 0.9, -4.6]} />
       <Prop url="home/mug" position={[1.38, 0.9, -4.56]} rotationY={1.8} />
       <Prop url="home/mug" position={[1.56, 0.9, -4.62]} rotationY={0.4} />
       {/* 夕方の 日報では、5時30分を さす 時計に 置きかえる（nippo-parts.tsx） */}
-      {!evening && <Prop url="station/wall-clock" position={[1.55, 0.2, -4.88]} />}
+      {!closing && <Prop url="station/wall-clock" position={[1.55, 0.2, -4.88]} />}
       <WallCalendar position={[2.72, 1.55, -4.885]} />
 
       {/* 手前の 入口ラウンジ壁: 社員の 福利厚生リフレッシュコーナー（オフィスグリコ・エスプレッソマシン・ウォーターサーバー） */}
@@ -448,17 +538,17 @@ export function OfficeFloorScene() {
       <ServerRack position={[5.8, 0, -4.5]} />
 
       {/* 右の かべ: ロッカー・分別の ごみ箱・シュレッダー・プリンター */}
-      <Many url="office/locker-bank" at={AT_LOCKER} />
-      <Prop url="office/recycling" position={[6.68, 0, -0.9]} rotationY={-HALF} />
+      <JpMany url="office/locker" at={AT_LOCKER} />
+      <JpMany url="station/recycle-box" at={AT_RECYCLE} />
       <Prop url="office/shredder" position={[6.6, 0, 0.25]} rotationY={-HALF} />
       <Prop url="office/printer" position={[6.45, 0, 1.2]} rotationY={-HALF} />
-      <Many url="office/bin" at={AT_BIN} />
+      {!low && <JpMany url="office/bin" at={AT_BIN} />}
 
       {/* 手前の かべ: 休む 所（ソファ・ラグ）と コートかけ */}
-      <Prop url="office/sofa" position={[-4.6, 0, 4.48]} rotationY={Math.PI} />
+      <JpProp url="office/sofa" position={[-4.6, 0, 4.48]} rotationY={Math.PI} />
       <Prop url="home/rug" position={[-4.6, 0, 3.55]} />
-      <Prop url="office/coat-rack" position={[4.6, 0, 4.6]} />
-      <Many url="office/planter-divider" at={AT_PLANTER} />
+      {!low && <JpProp url="office/coat-rack" position={[4.6, 0, 4.6]} />}
+      <JpMany url="office/plant" at={AT_PLANT} />
       <Many url="home/wall-art" at={AT_ART} />
 
       {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人）。地震の そなえでは bosai-parts.tsx */}
@@ -486,9 +576,7 @@ export function OfficeFloorScene() {
         </Suspense>
       )}
 
-      <Prop url="home/plant" position={[-6.4, 0, -4.4]} />
-      <Prop url="home/plant" position={[6.5, 0, -4.45]} scale={0.85} />
-      <Prop url="home/plant" position={[-6.4, 0, 4.4]} scale={0.8} />
+      {!low && <JpMany url="office/plant" at={AT_CORNER_PLANT} />}
 
       {/* エレベーターの 戸（はじめに 立つ 所の うしろ） */}
       <mesh position={[3.2, 1.1, 4.88]}>
@@ -570,90 +658,96 @@ export function OfficeFloorScene() {
         disabled={!showDesk}
       >
         <Prop url="home/laptop" position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]} />
-        <LaptopScreen
-          key={stageId}
-          position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
-          ppm={900}
-          draw={(ctx, w, h) => {
-            if (stageId === "review") {
-              // 自分の プルリクエスト（Changes requested の 赤い 帯と、コードの 行）
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(0, 0, w, h);
-              ctx.fillStyle = "#24292f";
-              ctx.fillRect(0, 0, w, h * 0.2);
-              ctx.fillStyle = "#ffffff";
-              ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
-              ctx.fillText("PR #15", w * 0.05, h * 0.14);
-              ctx.fillStyle = "#cf222e";
-              ctx.fillRect(w * 0.05, h * 0.27, w * 0.6, h * 0.13);
-              ctx.fillStyle = "#ffffff";
-              ctx.font = `800 ${h * 0.085}px ${FONT_FAMILY}`;
-              ctx.fillText("Changes requested", w * 0.08, h * 0.37);
-              const rows = ["#ffffff", "#dafbe1", "#dafbe1", "#ffffff", "#ffebe9", "#dafbe1"];
-              rows.forEach((c, i) => {
-                ctx.fillStyle = c;
-                ctx.fillRect(w * 0.05, h * (0.46 + i * 0.085), w * 0.9, h * 0.075);
-                ctx.fillStyle = "#8c959f";
-                ctx.fillRect(
-                  w * 0.12,
-                  h * (0.48 + i * 0.085),
-                  w * (0.3 + ((i * 37) % 40) / 100),
-                  h * 0.03,
-                );
-              });
-            } else if (stageId === "mail") {
-              // 新しい メール（紺の 帯・宛先・件名・本文の 行・送信の 青い ボタン）
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(0, 0, w, h);
-              ctx.fillStyle = "#1d3557";
-              ctx.fillRect(0, 0, w, h * 0.18);
-              ctx.fillStyle = "#ffffff";
-              ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
-              ctx.fillText("Mail", w * 0.05, h * 0.13);
-              ctx.fillStyle = "#e7eef7";
-              ctx.fillRect(w * 0.05, h * 0.25, w * 0.6, h * 0.08);
-              ctx.fillRect(w * 0.05, h * 0.37, w * 0.75, h * 0.08);
-              [0.52, 0.61, 0.7].forEach((y, i) => {
+        {/* 勤怠と 退勤では、勤怠の 画面と ロックの 画面を kintai-parts.tsx が 出す */}
+        {!kintai && !yukyu && (
+          <LaptopScreen
+            key={security ? `${stageId}-${String(secLocked)}-${sectionId}` : stageId}
+            position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
+            fontText={security ? `${t("sec.3d.locked")}${t("sec.lock.file")}` : undefined}
+            ppm={900}
+            draw={(ctx, w, h) => {
+              if (security) {
+                drawSecurityLaptop(ctx, w, h, secLocked, sectionId);
+              } else if (stageId === "review") {
+                // 自分の プルリクエスト（Changes requested の 赤い 帯と、コードの 行）
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#24292f";
+                ctx.fillRect(0, 0, w, h * 0.2);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
+                ctx.fillText("PR #15", w * 0.05, h * 0.14);
+                ctx.fillStyle = "#cf222e";
+                ctx.fillRect(w * 0.05, h * 0.27, w * 0.6, h * 0.13);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * 0.085}px ${FONT_FAMILY}`;
+                ctx.fillText("Changes requested", w * 0.08, h * 0.37);
+                const rows = ["#ffffff", "#dafbe1", "#dafbe1", "#ffffff", "#ffebe9", "#dafbe1"];
+                rows.forEach((c, i) => {
+                  ctx.fillStyle = c;
+                  ctx.fillRect(w * 0.05, h * (0.46 + i * 0.085), w * 0.9, h * 0.075);
+                  ctx.fillStyle = "#8c959f";
+                  ctx.fillRect(
+                    w * 0.12,
+                    h * (0.48 + i * 0.085),
+                    w * (0.3 + ((i * 37) % 40) / 100),
+                    h * 0.03,
+                  );
+                });
+              } else if (stageId === "mail") {
+                // 新しい メール（紺の 帯・宛先・件名・本文の 行・送信の 青い ボタン）
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#1d3557";
+                ctx.fillRect(0, 0, w, h * 0.18);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
+                ctx.fillText("Mail", w * 0.05, h * 0.13);
+                ctx.fillStyle = "#e7eef7";
+                ctx.fillRect(w * 0.05, h * 0.25, w * 0.6, h * 0.08);
+                ctx.fillRect(w * 0.05, h * 0.37, w * 0.75, h * 0.08);
+                [0.52, 0.61, 0.7].forEach((y, i) => {
+                  ctx.fillStyle = "#1f9b6c";
+                  ctx.fillRect(w * 0.05, h * y, w * 0.04, h * 0.05);
+                  ctx.fillStyle = "#8c959f";
+                  ctx.fillRect(w * 0.12, h * y + h * 0.01, w * (0.45 - i * 0.05), h * 0.03);
+                });
+                ctx.fillStyle = "#2d87d0";
+                ctx.fillRect(w * 0.72, h * 0.8, w * 0.22, h * 0.12);
+              } else if (stageId === "stage2") {
+                // テスター業務の テスト画面 プレビュー
+                ctx.fillStyle = "#fffdf6";
+                ctx.fillRect(0, 0, w, h);
                 ctx.fillStyle = "#1f9b6c";
-                ctx.fillRect(w * 0.05, h * y, w * 0.04, h * 0.05);
-                ctx.fillStyle = "#8c959f";
-                ctx.fillRect(w * 0.12, h * y + h * 0.01, w * (0.45 - i * 0.05), h * 0.03);
-              });
-              ctx.fillStyle = "#2d87d0";
-              ctx.fillRect(w * 0.72, h * 0.8, w * 0.22, h * 0.12);
-            } else if (stageId === "stage2") {
-              // テスター業務の テスト画面 プレビュー
-              ctx.fillStyle = "#fffdf6";
-              ctx.fillRect(0, 0, w, h);
-              ctx.fillStyle = "#1f9b6c";
-              ctx.fillRect(0, 0, w, h * 0.22);
-              ctx.fillStyle = "#ffffff";
-              ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
-              ctx.fillText("TEST APP", w * 0.06, h * 0.15);
-              ctx.fillStyle = "#ffe5e8";
-              ctx.fillRect(w * 0.06, h * 0.3, w * 0.52, h * 0.58);
-              ctx.fillStyle = "#e25868";
-              ctx.font = `800 ${h * 0.24}px ${FONT_FAMILY}`;
-              ctx.fillText("BUG", w * 0.14, h * 0.66);
-              ctx.fillStyle = "#e6f5ee";
-              ctx.fillRect(w * 0.64, h * 0.3, w * 0.3, h * 0.58);
-            } else {
-              ctx.fillStyle = "#1b2a5c";
-              ctx.fillRect(0, 0, w, h);
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(w * 0.32, h * 0.1, w * 0.62, h * 0.8);
-              ctx.fillStyle = "#38e1ff";
-              ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
-              ctx.fillText("NMChat", w * 0.035, h * 0.2);
-              ctx.fillStyle = "#ffd23f";
-              ctx.fillRect(w * 0.04, h * 0.36, w * 0.24, h * 0.08);
-              ctx.fillStyle = "#e25868";
-              ctx.beginPath();
-              ctx.arc(w * 0.9, h * 0.16, h * 0.06, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }}
-        />
+                ctx.fillRect(0, 0, w, h * 0.22);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
+                ctx.fillText("TEST APP", w * 0.06, h * 0.15);
+                ctx.fillStyle = "#ffe5e8";
+                ctx.fillRect(w * 0.06, h * 0.3, w * 0.52, h * 0.58);
+                ctx.fillStyle = "#e25868";
+                ctx.font = `800 ${h * 0.24}px ${FONT_FAMILY}`;
+                ctx.fillText("BUG", w * 0.14, h * 0.66);
+                ctx.fillStyle = "#e6f5ee";
+                ctx.fillRect(w * 0.64, h * 0.3, w * 0.3, h * 0.58);
+              } else {
+                ctx.fillStyle = "#1b2a5c";
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(w * 0.32, h * 0.1, w * 0.62, h * 0.8);
+                ctx.fillStyle = "#38e1ff";
+                ctx.font = `800 ${h * 0.1}px ${FONT_FAMILY}`;
+                ctx.fillText("NMChat", w * 0.035, h * 0.2);
+                ctx.fillStyle = "#ffd23f";
+                ctx.fillRect(w * 0.04, h * 0.36, w * 0.24, h * 0.08);
+                ctx.fillStyle = "#e25868";
+                ctx.beginPath();
+                ctx.arc(w * 0.9, h * 0.16, h * 0.06, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }}
+          />
+        )}
         <mesh position={[MY_DESK[0], 0.95, MY_DESK[1]]}>
           <boxGeometry args={[1.2, 0.5, 0.8]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -710,11 +804,17 @@ export function OfficeFloorScene() {
           <meshStandardMaterial color="#e0c27a" metalness={0.5} roughness={0.3} />
         </mesh>
       </Interactable>
-      {evening && <NippoEvening myDesk={MY_DESK} />}
+      {closing && <NippoEvening myDesk={MY_DESK} />}
       {denwaStage && <DenwaParts adv={stageId === "denwa-adv"} />}
+      {toritsugi && <DenwaParts toritsugi />}
       {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
       {stageId === "mail" && <MailParts />}
+      {security && <SecurityParts />}
       {bosai && <BosaiParts />}
+      {stageId === "kyuryo" && <KyuryoParts />}
+      {stageId === "irai" && <IraiParts />}
+      {kintai && <KintaiParts />}
+      {yukyu && <YukyuParts />}
       <Ready />
     </>
   );

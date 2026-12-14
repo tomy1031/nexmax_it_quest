@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
+import { playSfx } from "@/lib/audio";
 import { dialogueNext } from "@/lib/dialogue-back";
 import { stopSpeak } from "@/lib/speak";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
-import { playActions, usePlay } from "@/stages/play-store";
+import { panelCovers, playActions, usePlay } from "@/stages/play-store";
 import { questEvents } from "@/stages/events";
 import { player } from "@/three/player";
 import { GlossText } from "@/ui/GlossText";
@@ -19,8 +20,10 @@ import { Dialogue } from "@/ui/hud/Dialogue";
 import { TipCard } from "@/ui/hud/TipCard";
 import { WhyCard } from "@/ui/hud/WhyCard";
 import { WordCard } from "@/ui/hud/WordCard";
+import { HintGlow, LadderSteps } from "@/ui/hud/HintLadder";
 import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
+import { DayClockOverlay } from "@/ui/hud/DayClockPanels";
 import { WordCheck } from "@/ui/hud/WordCheck";
 import { LockScreen } from "@/ui/hud/LockScreen";
 
@@ -73,6 +76,7 @@ export function Hud() {
       </button>
       <MemoBox />
       <HintBubble />
+      <HintGlow />
       <ChapterBanner />
       <Dialogue />
       <EmoteButton />
@@ -106,7 +110,9 @@ function EmoteButton() {
         ? "bow"
         : s.waitingFor === "emote:raise"
           ? "raise"
-          : null,
+          : s.waitingFor === "emote:clap"
+            ? "clap"
+            : null,
   );
   const [busy, setBusy] = useState(false);
   if (!kind) return null;
@@ -119,15 +125,21 @@ function EmoteButton() {
         onClick={() => {
           setBusy(true);
           player.emote = { kind, until: performance.now() + 1400 };
+          // 手を たたく ときは、手が 合わさる 時に「ぱん」と 鳴らす
+          if (kind === "clap")
+            [260, 780].forEach((ms) => window.setTimeout(() => playSfx("clap"), ms));
           window.setTimeout(() => {
             setBusy(false);
             questEvents.emit(`emote:${kind}`);
           }, 1300);
         }}
         data-testid={`emote-${kind}`}
+        data-hint-target={`emote-${kind}`}
       >
-        {kind === "bow" ? "🙇" : "✋"}{" "}
-        <RubyText text={t(kind === "bow" ? "emote.bow" : "emote.raise")} />
+        {kind === "bow" ? "🙇" : kind === "clap" ? "👏" : "✋"}{" "}
+        <RubyText
+          text={t(kind === "bow" ? "emote.bow" : kind === "clap" ? "emote.clap" : "emote.raise")}
+        />
       </button>
     </div>
   );
@@ -238,15 +250,37 @@ function TodoList() {
   );
 }
 
+/**
+ * 目当て（objective）の ヒント。25・45・70秒で 自動に 1段ずつ 出る（2026-12-07 の 決まりの まま）。
+ * 3段の ヒント（ladder）が あれば、中身は 1 言葉 → 2 見る所（光る）→ 3 答えに 近い（docs/design/12_1日目の流れ.md §3）。
+ * パネルが 開いて いる 間は 出さない（パネルの 💡 と 重ならない）。
+ */
 function HintBubble() {
   const objective = usePlay((s) => s.objective);
   const level = usePlay((s) => s.hintLevel);
   const line = usePlay((s) => s.line);
-  if (!objective || level === 0 || line) return null;
+  const panel = usePlay((s) => s.panel);
+  if (!objective || level === 0 || line || panelCovers(panel)) return null;
+  // 3D を 歩かせる パネル（テスターの 仕事）は 下に 案内の 帯が あるので、その 上に 出す
+  const bottom = panel ? "bottom-40" : "bottom-6";
+  if (objective.ladder) {
+    return (
+      <div
+        className={`pop pointer-events-auto absolute ${bottom} left-4 flex items-end gap-2`}
+        data-testid="hint-bubble"
+        data-level={Math.min(level, 3)}
+      >
+        <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
+        <div className="glass-light text-ink w-[24rem] max-w-[calc(100vw-8rem)] rounded-[24px] rounded-bl-sm p-2">
+          <LadderSteps ladder={objective.ladder} level={Math.min(level, 3)} />
+        </div>
+      </div>
+    );
+  }
   const hint = objective.hints[level - 1];
   if (!hint) return null;
   return (
-    <div className="pop absolute bottom-6 left-4 flex items-end gap-2" key={level}>
+    <div className={`pop absolute ${bottom} left-4 flex items-end gap-2`} key={level}>
       <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
       <div className="glass-light text-ink pointer-events-auto flex max-w-sm items-start gap-2 rounded-[24px] rounded-bl-sm px-4 py-3 text-lg font-bold">
         <div className="min-w-0 flex-1">
@@ -367,8 +401,12 @@ function Verdict() {
 
 function Dream() {
   const dream = usePlay((s) => s.dream);
+  // 1日の 時計（台本の day-clock）は 同じ「つぎへ」の 待ちで、絵だけ ちがう
+  const dayClock = usePlay((s) => s.dayClock);
   const dreamImage = usePlay((s) => s.dreamImage);
+  const dreamTitle = usePlay((s) => s.dreamTitle);
   const [imgOk, setImgOk] = useState(true);
+  if (dayClock) return <DayClockOverlay />;
   if (!dream) return null;
   const showImg = Boolean(dreamImage) && imgOk;
   // 絵があり、位置の決まった名前は絵の中に。それ以外は下に絵文字つきで並べる。
@@ -383,7 +421,7 @@ function Dream() {
         data-testid="dream"
       >
         <p className="text-xl font-extrabold">
-          <RubyText text={t("hud.dream")} />
+          <RubyText text={dreamTitle ?? t("hud.dream")} />
         </p>
         {showImg && dreamImage && (
           <div className="@container relative w-[min(80vw,760px,calc((100vh-15rem)*1.5))]">

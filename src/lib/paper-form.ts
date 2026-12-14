@@ -27,7 +27,8 @@ export interface FormSpec {
   icon: string;
   /** 左の メモ（見て 書く もの）。 */
   memoTitle: UiKey;
-  memo: readonly { key: UiKey; value: UiKey }[];
+  /** value は ui.json の キーか、計算で 出す 字（年で かわる 日付 など）。 */
+  memo: readonly { key: UiKey; value: UiKey | (() => string) }[];
   /** メモの 見出しを 中身の 上に 置く（中身が 長い とき）。 */
   memoStack?: boolean;
   /** メモの 下の 一言（住所の 順番 など）。 */

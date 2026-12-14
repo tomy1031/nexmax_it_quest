@@ -425,6 +425,7 @@ export function PlatformSlab({
   lineColor = "#e5171f",
   pillars,
   posters = true,
+  posterGap,
 }: {
   width: number;
   length: number;
@@ -432,6 +433,8 @@ export function PlatformSlab({
   lineColor?: string;
   pillars?: [number, number][];
   posters?: boolean;
+  /** ポスターを 置かない 所（かべの 側 sx と、z の はんい）。ほかの 広告（夜の ネオンモール）を 置く ため。 */
+  posterGap?: { sx: -1 | 1; from: number; to: number };
 }) {
   const pillarList = useMemo<[number, number][]>(
     () =>
@@ -520,7 +523,11 @@ export function PlatformSlab({
             }
             x={sx * (wallX(sx) - 0.02)}
             y={1.35}
-            zs={posterZs}
+            zs={
+              posterGap?.sx === sx
+                ? posterZs.filter((z) => z < posterGap.from || z > posterGap.to)
+                : posterZs
+            }
             rotationY={(-sx * Math.PI) / 2}
           />
         ))}

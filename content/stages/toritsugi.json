@@ -1,0 +1,360 @@
+{
+  "id": "toritsugi",
+  "title": "2日目：電話の 取り次ぎ",
+  "subtitle": "朝、先輩に 昨日の お礼。電話に 出て、決まった ことばで 取り次ぎます。",
+  "day": "04-02",
+  "chapters": [
+    { "no": 1, "title": "朝の お礼" },
+    { "no": 2, "title": "電話に 出る" },
+    { "no": 3, "title": "メモして 伝える" }
+  ],
+  "words": [
+    { "word": "取り次ぎ", "en": "passing a call on to the right person" },
+    { "word": "少々", "en": "a little (polite)" },
+    { "word": "保留", "en": "putting a call on hold" },
+    { "word": "席を 外す", "en": "to be away from one's desk" },
+    { "word": "折り返し", "en": "calling back" },
+    { "word": "用件", "en": "business matter / reason for calling" }
+  ],
+  "sections": [
+    {
+      "id": "s01-orei",
+      "chapter": 1,
+      "title": "朝の お礼",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["orei"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "nexmax", "pose": "hello", "text": "4月2日。2日目の 朝です。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "昨日は ヘンディさんに 助けて もらいました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "次の 朝も、もう一度 お礼を 言います。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに お礼を 言いに 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["orei"],
+            "look": { "target": "hendy", "text": "左の 島の 席を 見ましょう。" },
+            "near": "昨日 バグ探しを 手伝って くれた 人です。"
+          }
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "me", "text": "おはようございます。" },
+        { "t": "say", "who": "hendy", "text": "おはようございます、%nickname%さん！" },
+        { "t": "panel", "id": "talk", "mode": "morning-thanks" },
+        { "t": "say", "who": "hendy", "text": "今日も いっしょに がんばりましょう。" },
+        { "t": "tip", "id": "yokujitsu-orei" },
+        { "t": "say", "who": "hendy", "text": "ちょっと コンビニに 行って きます。" },
+        { "t": "say", "who": "hendy", "text": "すぐ もどります。" },
+        { "t": "fx", "id": "hendy-out" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s02-denwa",
+      "chapter": 2,
+      "title": "電話に 出る",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["denwa", "shosho", "horyu", "hazusu", "orikaeshi"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "fx", "id": "hendy-out" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "あっ、電話が 鳴って います！" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんは いません。あなたが 出ます。"
+        },
+        {
+          "t": "choice",
+          "prompt": "田中さんは「もしもし、田中です。」と 電話に 出ました。何が 足りませんか。",
+          "options": [
+            {
+              "text": "電話番号",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。番号は 言いません。相手は もう 知って います。"
+                }
+              ]
+            },
+            {
+              "text": "会社の 名前",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。お礼 → 会社の 名前 → 自分の 名前です。"
+                }
+              ]
+            },
+            {
+              "text": "今日の 天気",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。会社の 電話は、だれが 出たかを 先に 言います。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "objective",
+          "text": "電話に 出よう",
+          "target": "phone",
+          "arrow": true,
+          "ladder": {
+            "words": ["denwa"],
+            "look": { "target": "phone", "text": "自分の 机の 上を 見ましょう。" },
+            "near": "赤い 光が 光って います。"
+          }
+        },
+        { "t": "wait", "event": "click:phone" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "toritsugi-phone" },
+        { "t": "panel", "id": "talk", "mode": "toritsugi-nanori" },
+        { "t": "say", "who": "yamamoto", "text": "Aobaの 山本です。" },
+        { "t": "say", "who": "me", "text": "いつも お世話に なって おります。" },
+        { "t": "say", "who": "yamamoto", "text": "ヘンディさんは いらっしゃいますか。" },
+        { "t": "panel", "id": "talk", "mode": "toritsugi-shosho" },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "席を 見る 前に、保留ボタンを 押します。"
+        },
+        {
+          "t": "objective",
+          "text": "保留ボタンを 押そう",
+          "target": "phone",
+          "arrow": true,
+          "ladder": {
+            "words": ["horyu"],
+            "look": { "target": "phone", "text": "電話の 右の ボタンを 見ましょう。" },
+            "near": "オレンジ色の ボタンです。"
+          }
+        },
+        { "t": "wait", "event": "click:phone" },
+        { "t": "clear-objective" },
+        { "t": "fx", "id": "hold-on" },
+        { "t": "focus", "target": "toritsugi-phone" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "保留中です。相手には 音楽が 聞こえます。"
+        },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 席を 見よう",
+          "target": "hendy-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": { "target": "hendy-desk", "text": "左の 島を 見ましょう。" },
+            "near": "朝、お礼を 言った 席です。"
+          }
+        },
+        { "t": "wait", "event": "click:hendy-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy-desk" },
+        { "t": "say", "who": "me", "text": "まだ もどって いない…。" },
+        { "t": "unfocus" },
+        {
+          "t": "choice",
+          "prompt": "田中さんは「ヘンディさんは コンビニに 行って います。」と 言いました。山本社長に 何と 言いますか。",
+          "options": [
+            {
+              "text": "ヘンディさんは 席を 外して いらっしゃいます。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。お客さまには、自分の 会社の 人に「さん」を 付けません。"
+                }
+              ]
+            },
+            {
+              "text": "ヘンディは コンビニに 行って おります。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。どこへ 行ったかは 言いません。"
+                }
+              ]
+            },
+            {
+              "text": "ヘンディは ただいま 席を 外して おります。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。「さん」も、行った 所も 言いません。"
+                }
+              ]
+            }
+          ]
+        },
+        { "t": "tip", "id": "toritsugi-seki" },
+        {
+          "t": "objective",
+          "text": "電話に もどろう",
+          "target": "phone",
+          "arrow": true,
+          "ladder": {
+            "words": ["horyu"],
+            "look": { "target": "phone", "text": "自分の 机の 電話を 見ましょう。" },
+            "near": "オレンジ色の 光が 光って います。"
+          }
+        },
+        { "t": "wait", "event": "click:phone" },
+        { "t": "clear-objective" },
+        { "t": "fx", "id": "hold-off" },
+        { "t": "focus", "target": "toritsugi-phone" },
+        { "t": "panel", "id": "talk", "mode": "toritsugi-seki" },
+        { "t": "say", "who": "yamamoto", "text": "では、折り返しを お願いします。" },
+        { "t": "say", "who": "yamamoto", "text": "ホームページの 地図の 件です。" },
+        {
+          "t": "choice",
+          "prompt": "山本社長の 用件は 何ですか。",
+          "options": [
+            {
+              "text": "ホームページの 地図",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。それが 用件です。メモに 書きます。"
+                }
+              ]
+            },
+            {
+              "text": "予約の 画面",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。「〇〇の 件です」の 所を 思い出しましょう。"
+                }
+              ]
+            },
+            {
+              "text": "新しい メニュー",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。「〇〇の 件です」の 所を 思い出しましょう。"
+                }
+              ]
+            }
+          ]
+        },
+        { "t": "say", "who": "me", "text": "かしこまりました。ヘンディに 伝えます。" },
+        { "t": "say", "who": "yamamoto", "text": "よろしく お願いします。" },
+        { "t": "say", "who": "me", "text": "失礼いたします。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s03-tsutaeru",
+      "chapter": 3,
+      "title": "メモして 伝える",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["yoken", "toritsugi"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "fx", "id": "hendy-out" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "名前と 用件を、メモに 書きましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で メモを 書こう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["yoken"],
+            "look": { "target": "my-desk", "text": "電話の ある 机を 見ましょう。" },
+            "near": "さっき 電話に 出た 席です。"
+          }
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "panel", "id": "dengon", "mode": "toritsugi-yamamoto" },
+        { "t": "fx", "id": "hendy-back" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "ヘンディさんが もどりました！" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 伝えよう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["toritsugi"],
+            "look": { "target": "hendy", "text": "左の 島の 席を 見ましょう。" },
+            "near": "メモを 持って、話しに 行きます。"
+          }
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "panel", "id": "talk", "mode": "toritsugi-tsutaeru" },
+        { "t": "say", "who": "hendy", "text": "メモも ありがとう ございます。" },
+        { "t": "say", "who": "hendy", "text": "すぐ 折り返します。" },
+        { "t": "fx", "id": "hendy-call" },
+        { "t": "say", "who": "hendy", "text": "ネクストメイクの ヘンディです。" },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "はじめての 取り次ぎ、できました！"
+        },
+        {
+          "t": "memo-add",
+          "id": "toritsugi-flow",
+          "title": "電話の 取り次ぎ",
+          "text": "「お電話 ありがとう ございます。ネクストメイクの 〇〇です。」→「少々 お待ち ください。」（保留）→ いない ときは「申し訳 ございません。〇〇は ただいま 席を 外して おります。」「折り返し お電話 いたしましょうか。」（さんを 付けない・行った 所は 言わない）→ 名前と 用件を メモ → 伝える"
+        },
+        { "t": "word-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「電話の 取り次ぎ」 クリアです！"
+        },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

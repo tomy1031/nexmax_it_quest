@@ -13,9 +13,14 @@ import kusuriJson from "@content/stages/kusuri.json";
 import yakushoJson from "@content/stages/yakusho.json";
 import ginkoJson from "@content/stages/ginko.json";
 import gomiJson from "@content/stages/gomi.json";
+import kyotoJson from "@content/stages/kyoto.json";
 import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
 import yubinJson from "@content/stages/yubin.json";
+import kyuryoJson from "@content/stages/kyuryo.json";
+import kintaiJson from "@content/stages/kintai.json";
+import yukyuJson from "@content/stages/yukyu.json";
+import toritsugiJson from "@content/stages/toritsugi.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
 import ameJson from "@content/stages/ame.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
@@ -24,7 +29,9 @@ import nippoJson from "@content/stages/nippo.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
+import iraiJson from "@content/stages/irai.json";
 import mailJson from "@content/stages/mail.json";
+import securityJson from "@content/stages/security.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
@@ -60,8 +67,13 @@ const STAGES: Record<string, StageFile> = {
   yakusho: yakushoJson as StageFile,
   ginko: ginkoJson as StageFile,
   gomi: gomiJson as StageFile,
+  kyoto: kyotoJson as StageFile,
   bosai: bosaiJson as StageFile,
   yubin: yubinJson as StageFile,
+  kyuryo: kyuryoJson as StageFile,
+  kintai: kintaiJson as StageFile,
+  yukyu: yukyuJson as StageFile,
+  toritsugi: toritsugiJson as StageFile,
   kaerimichi: kaerimichiJson as StageFile,
   ame: ameJson as StageFile,
   shogai: shogaiJson as StageFile,
@@ -69,7 +81,9 @@ const STAGES: Record<string, StageFile> = {
   review: reviewJson as StageFile,
   denwa: denwaJson as StageFile,
   shitsumon: shitsumonJson as StageFile,
+  irai: iraiJson as StageFile,
   mail: mailJson as StageFile,
+  security: securityJson as StageFile,
   "denwa-adv": denwaAdvJson as StageFile,
   "shitsumon-adv": shitsumonAdvJson as StageFile,
   "stage3-adv": stage3AdvJson as StageFile,

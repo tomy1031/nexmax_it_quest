@@ -73,7 +73,7 @@ describe("3D の 町の 建物の 並べ方（07 の E2・10 複数エリア）"
 
     const areas = (a: boolean, b: boolean): TownArea<string>[] => [
       {
-        id: "onboarding",
+        id: "day1",
         badgeKey: "select.area1",
         subKey: "select.area1Sub",
         iconImg: "img/ui/area-onboarding.webp",

@@ -92,6 +92,7 @@
 - Speakerphone Puck by Polyfork (https://polyfork.dev/asset/speakerphone-puck-e3eb0d), CC BY 4.0
 - Station Clock Post by Polyfork (https://polyfork.dev/asset/station-clock-post-eaaf63), CC BY 4.0
 - Sticky Note Patch by Polyfork (https://polyfork.dev/asset/sticky-note-patch-009df5), CC BY 4.0
+- Stone Lantern by Polyfork (https://polyfork.dev/asset/stone-lantern-d56d0a), CC BY 4.0
 - Street Bin by Polyfork (https://polyfork.dev/asset/street-bin-770173), CC BY 4.0
 - Street Lamp by Polyfork (https://polyfork.dev/asset/street-lamp-29f365), CC BY 4.0
 - Suspended Ceiling Tile by Polyfork (https://polyfork.dev/asset/suspended-ceiling-tile-018d2e), CC BY 4.0
@@ -99,6 +100,7 @@
 - Table Herb Pot by Polyfork (https://polyfork.dev/asset/table-herb-pot-3c0cf4), CC BY 4.0
 - Table Lamp by Polyfork (https://polyfork.dev/asset/table-lamp-e25998), CC BY 4.0
 - Table Menu Holder by Polyfork (https://polyfork.dev/asset/table-menu-holder-1a61dc), CC BY 4.0
+- Tall Pine Tree by Polyfork (https://polyfork.dev/asset/tall-pine-tree-ab4108), CC BY 4.0
 - Tambour Storage Cupboard by Polyfork (https://polyfork.dev/asset/tambour-storage-cupboard-cebe40), CC BY 4.0
 - Task Chair by Polyfork (https://polyfork.dev/asset/task-chair-ccd944), CC BY 4.0
 - Tea Point Counter Module by Polyfork (https://polyfork.dev/asset/tea-point-counter-module-1ad43e), CC BY 4.0
@@ -116,6 +118,7 @@
 - Wide Shophouse by Polyfork (https://polyfork.dev/asset/wide-shophouse-089f20), CC BY 4.0
 - Wooden Bench by Polyfork (https://polyfork.dev/asset/wooden-bench-661da4), CC BY 4.0
 - Woven Storage Basket by Polyfork (https://polyfork.dev/asset/woven-storage-basket-983d80), CC BY 4.0
+- Young Pine by Polyfork (https://polyfork.dev/asset/young-pine-0d7695), CC BY 4.0
 
 ## そのほか
 
@@ -140,15 +143,20 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/food/yakitori.glb: food-yakitori-kit（https://3d.freegameui.net/models/food-yakitori-kit）
 - public/models/jp/apartment/house.glb: house-suburban-a-kit（https://3d.freegameui.net/models/house-suburban-a-kit）
 - public/models/jp/town/pole.glb: japan-town-utility-pole-kit-astra-v001（https://3d.freegameui.net/models/japan-town-utility-pole-kit-astra-v001）
+- public/models/jp/office/desk-panel.glb: office-desktop-screen-kit（https://3d.freegameui.net/models/office-desktop-screen-kit）
+- public/models/jp/office/locker.glb: office-locker-kit（https://3d.freegameui.net/models/office-locker-kit）
 - public/models/jp/neon/meeting-chair.glb・public/models/jp/office/meeting-chair.glb: office-meeting-chair-kit（https://3d.freegameui.net/models/office-meeting-chair-kit）
 - public/models/jp/neon/meeting-table.glb: office-meeting-table-kit（https://3d.freegameui.net/models/office-meeting-table-kit）
+- public/models/jp/office/oa-chair.glb: office-oa-chair-kit（https://3d.freegameui.net/models/office-oa-chair-kit）
 - public/models/jp/office/reception-counter.glb: office-reception-counter-kit（https://3d.freegameui.net/models/office-reception-counter-kit）
 - public/models/jp/neon/sofa1.glb・public/models/jp/neon/sofa3.glb・public/models/jp/office/sofa.glb: office-reception-sofa-kit（https://3d.freegameui.net/models/office-reception-sofa-kit）
 - public/models/jp/neon/gate-flap.glb・public/models/jp/neon/gate-swing.glb: office-security-gate-kit（https://3d.freegameui.net/models/office-security-gate-kit）
 - public/models/jp/office/steel-bookcase.glb: office-steel-bookcase-kit（https://3d.freegameui.net/models/office-steel-bookcase-kit）
+- public/models/jp/office/desk-wagon.glb・public/models/jp/office/steel-desk.glb: office-steel-desk-kit（https://3d.freegameui.net/models/office-steel-desk-kit）
 - public/models/jp/station/bench.glb: railway-platform-bench-kit（https://3d.freegameui.net/models/railway-platform-bench-kit）
 - public/models/jp/station/waiting-room.glb: railway-platform-waiting-room-kit（https://3d.freegameui.net/models/railway-platform-waiting-room-kit）
 - public/models/jp/shop/counter.glb: restaurant-bar-counter（https://3d.freegameui.net/models/restaurant-bar-counter）
+- public/models/jp/shop/cake-showcase.glb: restaurant-cake-showcase（https://3d.freegameui.net/models/restaurant-cake-showcase）
 - public/models/jp/shop/stool-crate.glb: restaurant-counter-stools（https://3d.freegameui.net/models/restaurant-counter-stools）
 - public/models/jp/shop/chair.glb: restaurant-dining-chairs（https://3d.freegameui.net/models/restaurant-dining-chairs）
 - public/models/jp/food/geta.glb: restaurant-tableware（https://3d.freegameui.net/models/restaurant-tableware）
@@ -157,6 +165,7 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/home/genkan.glb: room-genkan-kit（https://3d.freegameui.net/models/room-genkan-kit）
 - public/models/jp/office/plant.glb: room-houseplant-kit（https://3d.freegameui.net/models/room-houseplant-kit）
 - public/models/jp/home/kotatsu.glb: room-kotatsu-kit（https://3d.freegameui.net/models/room-kotatsu-kit）
+- public/models/jp/konbini/microwave.glb: room-microwave-kit（https://3d.freegameui.net/models/room-microwave-kit）
 - public/models/jp/home/rice-cooker.glb: room-rice-cooker-kit（https://3d.freegameui.net/models/room-rice-cooker-kit）
 - public/models/jp/office/bin.glb: room-trash-bin-kit（https://3d.freegameui.net/models/room-trash-bin-kit）
 - public/models/jp/home/washer.glb: room-washing-machine-kit（https://3d.freegameui.net/models/room-washing-machine-kit）
@@ -191,6 +200,7 @@ https://3d.freegameui.net の素材（CC0 1.0。クレジットは義務では�
 - public/models/jp/shrine/komainu.glb: town-shrine-komainu-pair（https://3d.freegameui.net/models/town-shrine-komainu-pair）
 - public/models/jp/shrine/hall.glb: town-shrine-small-hall-kit（https://3d.freegameui.net/models/town-shrine-small-hall-kit）
 - public/models/jp/shrine/chozubachi.glb・public/models/jp/shrine/lantern.glb: town-shrine-stone-lantern-chozubachi（https://3d.freegameui.net/models/town-shrine-stone-lantern-chozubachi）
+- public/models/jp/konbini/atm.glb: town-standalone-atm-kiosk（https://3d.freegameui.net/models/town-standalone-atm-kiosk）
 - public/models/jp/town/post-round.glb: town-street-post-box-kit（https://3d.freegameui.net/models/town-street-post-box-kit）
 - public/models/jp/station/vending-pair.glb・public/models/jp/town/vending-red.glb: town-vending-machine（https://3d.freegameui.net/models/town-vending-machine）
 - public/models/jp/neon/elevator.glb: vehicle-passenger-elevator-kit（https://3d.freegameui.net/models/vehicle-passenger-elevator-kit）

@@ -1,5 +1,6 @@
 import { useTexture } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
@@ -13,6 +14,7 @@ import { foodById, menuFoods } from "@/lib/foods";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
+import { RestaurantBoard } from "@/stages/life/RestaurantBoard";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
@@ -367,7 +369,8 @@ export function RestaurantScene() {
       <Prop url="home/plant" position={[3.6, 0, 3.0]} scale={0.8} />
       <Prop url="home/plant" position={[0.9, 0, 3.1]} scale={0.7} />
       <Prop url="station/wall-clock" position={[3.98, 0, -0.5]} rotationY={-Math.PI / 2} />
-      <Prop url="cafe/menu-board" position={[3.95, 0, 1.0]} rotationY={-Math.PI / 2} />
+      {/* 入口の 近くの 黒板（本日の おすすめ・春だけ）。docs/design/12_1日目の流れ.md §1-4 */}
+      <RestaurantBoard />
       <Many
         url="cafe/sconce"
         at={[
@@ -515,7 +518,7 @@ export function RestaurantScene() {
 
       {/* 自分の 料理（来た あと。日本の 素材の 料理が ある 物は 3D、ほかは 絵。絵が 無い 間は 絵文字の 板） */}
       {served && food && (
-        <group position={[0.26, 0.74, TABLE_Z]}>
+        <PopIn position={[0.26, 0.74, TABLE_Z]}>
           <mesh position={[0, 0.01, 0]}>
             <boxGeometry args={[0.34, 0.02, 0.44]} />
             <meshStandardMaterial color="#5b4030" />
@@ -550,7 +553,7 @@ export function RestaurantScene() {
               }}
             />
           )}
-        </group>
+        </PopIn>
       )}
 
       {/* 自分の 席 */}
@@ -608,5 +611,28 @@ function FoodPhoto({ img }: { img: string }) {
       <planeGeometry args={[0.42, 0.42]} />
       <meshBasicMaterial map={tex} toneMapped={false} />
     </mesh>
+  );
+}
+
+/**
+ * 料理が テーブルに「ぽん」と 出る 小さな 動き（0.45秒。docs/design/12_1日目の流れ.md §7 の 小さな ごほうび）。
+ * 少し 大きく なって から もとの 大きさに もどる。
+ */
+function PopIn({ position, children }: { position: V3; children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const age = useRef(0);
+  useFrame((_, dt) => {
+    const g = ref.current;
+    if (!g || age.current >= 0.45) return;
+    age.current = Math.min(0.45, age.current + dt);
+    const k = age.current / 0.45;
+    // 0 → 1.15 → 1（はねる 形）
+    const sc = k < 0.6 ? 0.3 + (1.15 - 0.3) * (k / 0.6) : 1.15 - 0.15 * ((k - 0.6) / 0.4);
+    g.scale.setScalar(sc);
+  });
+  return (
+    <group ref={ref} position={position} scale={0.3}>
+      {children}
+    </group>
   );
 }

@@ -4,6 +4,8 @@ import { onFx } from "@/stages/events";
 import { playActions, usePlay } from "@/stages/play-store";
 import { NMChat } from "@/ui/hud/NMChat";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
+import { DressCodePanel } from "@/ui/hud/DressCodePanel";
+import { JugyoPanel } from "@/ui/hud/JugyoPanel";
 import { RouteMapQuiz } from "@/ui/hud/RouteMapQuiz";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { RubyText } from "@/ui/RubyText";
@@ -33,6 +35,11 @@ import { NitteiPanel } from "@/ui/hud/NitteiPanel";
 import { AnpiPanel } from "@/ui/hud/AnpiPanel";
 import { RedeliverPanel } from "@/ui/hud/RedeliverPanel";
 import { SignPanel } from "@/ui/hud/SignPanel";
+import { KyuryoPanel } from "@/ui/hud/KyuryoPanel";
+import { SecurityPanel } from "@/ui/hud/SecurityPanel";
+import { IraiPanel } from "@/ui/hud/IraiPanel";
+import { KintaiPanel } from "@/ui/hud/KintaiPanel";
+import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -75,7 +82,7 @@ export function Panels() {
       )}
       {panel.id === "avatar" && (
         <AvatarEditor
-          mode={panel.mode === "suit" ? "suit" : "free"}
+          mode={panel.mode === "today" || panel.mode === "suit" ? "today" : "free"}
           onDone={() => {
             questEvents.emit("avatar:done");
             close();
@@ -83,6 +90,10 @@ export function Panels() {
         />
       )}
       {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
+      {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
+      {panel.id === "jugyo" && (
+        <JugyoPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
       {panel.id === "food-menu" && (
         <FoodMenuPanel
           level={panel.mode?.startsWith("advanced") ? "advanced" : "basic"}
@@ -102,6 +113,16 @@ export function Panels() {
       {panel.id === "pin" && <PinPanel onDone={close} />}
       {panel.id === "anpi" && <AnpiPanel onDone={close} />}
       {panel.id === "sign" && <SignPanel onDone={close} />}
+      {panel.id === "meisai" && (
+        <KyuryoPanel key={panel.mode} mode={panel.mode ?? "read"} onDone={close} />
+      )}
+      {panel.id === "security" && (
+        <SecurityPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
+      {panel.id === "irai" && <IraiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "kintai" && (
+        <KintaiPanel key={panel.mode} mode={panel.mode ?? "yomu"} onDone={close} />
+      )}
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "shitsumon" && (
         <ShitsumonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
@@ -143,24 +164,28 @@ export function Panels() {
       {panel.id === "wrap-report" && <WrapReportPanel reportId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "team" && <TeamPanel onDone={close} />}
       {panel.id === "certificate" && (
-        <Certificate
-          stageId={stageId}
-          onClose={() => {
-            close();
-            navigate("/stages");
-          }}
-          next={
-            NEXT_STAGE[stageId]
-              ? {
-                  key: NEXT_STAGE[stageId].key,
-                  go: () => {
-                    close();
-                    navigate(`/stage/${NEXT_STAGE[stageId]!.stage}`);
-                  },
-                }
-              : undefined
-          }
-        />
+        // 1日目などの ステージは、修了証の 上に 1日の 時計（今 クリアした 所に スタンプ・次が 光る。12 §7-2）
+        <div className="flex w-full flex-col items-center gap-2">
+          <DayClockAfter stageId={stageId} />
+          <Certificate
+            stageId={stageId}
+            onClose={() => {
+              close();
+              navigate("/stages");
+            }}
+            next={
+              NEXT_STAGE[stageId]
+                ? {
+                    key: NEXT_STAGE[stageId].key,
+                    go: () => {
+                      close();
+                      navigate(`/stage/${NEXT_STAGE[stageId]!.stage}`);
+                    },
+                  }
+                : undefined
+            }
+          />
+        </div>
       )}
     </div>
   );
