@@ -789,6 +789,12 @@ export const YAMAMOTO_LOOK: AvatarConfig = {
   accessory: "none",
 };
 
+/** 松井社長（ネクストメイクの社長。架空の人）。見た目は content/characters.json の matsui。 */
+const MATSUI_LOOK: AvatarConfig = {
+  ...DEFAULT_AVATAR,
+  ...(charactersJson.characters.find((c) => c.id === "matsui")?.look as Partial<AvatarConfig>),
+};
+
 /** 新しい社員（自分）。カンボジアの 若い社員の はだと 髪。 */
 const NEWBIE: AvatarConfig = {
   ...DEFAULT_AVATAR,
@@ -808,8 +814,17 @@ const NEWBIE: AvatarConfig = {
 /** 先輩（やさしく 教えてくれる人）。 */
 const SENIOR: AvatarConfig = { ...HENDY, bag: false };
 
-/** 壁の時計（数字なし。目もりと針だけ）。r は文字盤の半径。8時55分（少し早い）を指す。 */
-function WallClock({ position, r = 0.32 }: { position: [number, number, number]; r?: number }) {
+/** 壁の時計（数字なし。目もりと針だけ）。r は文字盤の半径。time を 指す（ふだんは 8時55分＝少し早い）。 */
+function WallClock({
+  position,
+  r = 0.32,
+  time = [8, 55],
+}: {
+  position: [number, number, number];
+  r?: number;
+  time?: [number, number];
+}) {
+  const [hh, mm] = time;
   const geo = useMemo(() => {
     const p = [
       cyl(r * 1.1, 0.05, "#7fb8a4", { rot: [Math.PI / 2, 0, 0] }, 32),
@@ -830,11 +845,11 @@ function WallClock({ position, r = 0.32 }: { position: [number, number, number];
         pos: [(Math.sin(a) * len) / 2, (Math.cos(a) * len) / 2, z],
         rot: [0, 0, -a],
       });
-    p.push(hand(r * 0.5, r * 0.08, ((8 + 55 / 60) / 12) * Math.PI * 2, 0.045));
-    p.push(hand(r * 0.75, r * 0.05, (55 / 60) * Math.PI * 2, 0.055));
+    p.push(hand(r * 0.5, r * 0.08, ((hh + mm / 60) / 12) * Math.PI * 2, 0.045));
+    p.push(hand(r * 0.75, r * 0.05, (mm / 60) * Math.PI * 2, 0.055));
     p.push(cyl(r * 0.07, 0.02, "#e2725b", { pos: [0, 0, 0.06], rot: [Math.PI / 2, 0, 0] }, 12));
     return merge(p);
-  }, [r]);
+  }, [r, hh, mm]);
   return <mesh geometry={geo} material={FLAT} position={position} />;
 }
 
@@ -999,9 +1014,20 @@ SHOTS["listening-aisatsu"] = {
 SHOTS["listening-jikan"] = {
   camera: { pos: [0.2, 1.25, 2.6], look: [0, 0.85, -0.3], fov: 40 },
   light: "room",
-  scene: () => (
+  scene: () => <EarlySeat time={[8, 55]} />,
+};
+
+/** 社長の話「時間を 守る」: 8時50分に もう 席に いる（仕事は 9時から）。 */
+SHOTS["listening-shacho-seki"] = {
+  ...SHOTS["listening-jikan"]!,
+  scene: () => <EarlySeat time={[8, 50]} />,
+};
+
+/** 始まる 前に もう 席に すわって いる（時計は time を 指す）。 */
+function EarlySeat({ time }: { time: [number, number] }) {
+  return (
     <>
-      <WallClock position={[0, 1.55, -1.1]} r={0.3} />
+      <WallClock position={[0, 1.55, -1.1]} r={0.3} time={time} />
       <Prop url="home/coffee-table" position={[0, 0, 0]} scale={[1.2, 1.05, 1.3]} />
       <Prop url="office/seminar-chair" position={[0, 0, -0.62]} />
       {[-0.75, 0.75].flatMap((x) =>
@@ -1018,8 +1044,8 @@ SHOTS["listening-jikan"] = {
         <Chibi config={NEWBIE} motion="writing" holding="notebook" seated />
       </group>
     </>
-  ),
-};
+  );
+}
 
 /** ヘンディさんのお話「連絡」: 電車が 止まった ホームで、会社に 電話する。 */
 SHOTS["listening-renraku"] = {
@@ -1292,6 +1318,59 @@ SHOTS.yamamoto = {
     <group rotation={[0, -0.3, 0]}>
       <Chibi config={YAMAMOTO_LOOK} phase={0.2} />
     </group>
+  ),
+};
+
+/** 松井社長の顔（セリフの枠）。頭と肩。content/characters.json の matsui。 */
+SHOTS.matsui = {
+  camera: { pos: [0, 0.86, 2.0], look: [0, 0.82, 0], fov: 30 },
+  light: "day",
+  bg: "#fdf6ea",
+  scene: () => (
+    <group rotation={[0, -0.3, 0]}>
+      <Chibi config={MATSUI_LOOK} phase={0.2} />
+    </group>
+  ),
+};
+
+/** 社長の話「時間を 守る」の まちがいの 絵: 8時50分なのに、まだ ベッドで 寝ている。 */
+SHOTS["listening-shacho-neru"] = {
+  camera: { pos: [1.9, 1.7, 2.5], look: [0, 0.85, -0.4], fov: 42 },
+  light: "room",
+  scene: () => (
+    <>
+      <Floor w={6} d={6} color="#e8dcc8" />
+      <Prop url="home/bed" position={[0, 0, 0]} />
+      <mesh position={[0, 1.3, -1.3]}>
+        <boxGeometry args={[6, 2.6, 0.1]} />
+        <meshStandardMaterial color="#f3ead9" roughness={0.95} />
+      </mesh>
+      <WallClock position={[0.15, 1.6, -1.22]} r={0.26} time={[8, 50]} />
+      <group position={[-0.02, 0.6, 0.95]} rotation={[-Math.PI / 2, 0, 0, "YXZ"]}>
+        <Chibi config={NEWBIE} motion="sleep" />
+      </group>
+      <mesh position={[-0.02, 0.72, 0.55]}>
+        <boxGeometry args={[1.25, 0.16, 1.05]} />
+        <meshStandardMaterial color="#9cc3e6" roughness={0.9} />
+      </mesh>
+    </>
+  ),
+};
+
+/** 社長の話「時間を 守る」の まちがいの 絵: 9時5分、道を 走って 会社へ 急ぐ（おくれた）。 */
+SHOTS["listening-shacho-hashiru"] = {
+  camera: { pos: [0.4, 1.2, 3.0], look: [0, 1.0, 0], fov: 42 },
+  light: "day",
+  scene: () => (
+    <>
+      <Floor w={10} d={8} color="#b9b5ad" />
+      <Prop url="street/apartment" position={[-1.2, 0, -3.2]} />
+      <Prop url="street/lamp" position={[1.5, 0, -0.9]} />
+      <WallClock position={[0.9, 1.9, -1.1]} r={0.34} time={[9, 5]} />
+      <group rotation={[0, -0.9, 0]}>
+        <Chibi config={NEWBIE} motion="run" expression="surprised" holding="briefcase" />
+      </group>
+    </>
   ),
 };
 

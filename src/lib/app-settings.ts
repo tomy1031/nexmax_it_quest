@@ -6,6 +6,7 @@ import { t } from "@/lib/t";
 import { validateAppSettings, type AppSettings } from "@/lib/app-settings-rules";
 import { fakeProgress } from "@/lib/progress-fake";
 import { cleanOpenUntil } from "@/lib/progress-rules";
+import { hashUnlockWord, isUnlockHash, validUnlockWord } from "@/lib/unlock-word";
 
 export { validateAppSettings, type AppSettings };
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
@@ -29,11 +30,14 @@ export const useAppSettings = create<
     loaded: boolean;
     /** 「今日は ここまで」（ステージ id → 場面 id）。まだ 読めて いない ときは null。 */
     openUntil: Record<string, string> | null;
+    /** 先生の パスワードの しるし（SHA-256 の 16進。決まって いない ときは ""。src/lib/unlock-word.ts）。 */
+    listenUnlock: string;
   }
 >(() => ({
   ...DEFAULT_APP_SETTINGS,
   loaded: false,
   openUntil: null,
+  listenUnlock: "",
 }));
 
 const TABLE = "itquest_settings";
@@ -42,6 +46,7 @@ interface Row {
   teacher_name: string;
   teacher_reading: string;
   open_until?: unknown;
+  listen_unlock?: unknown;
 }
 
 const readRows = (select: string, signal?: AbortSignal) =>
@@ -52,12 +57,18 @@ const readRows = (select: string, signal?: AbortSignal) =>
 
 export async function loadAppSettings(): Promise<void> {
   const fake = fakeProgress();
-  if (fake) useAppSettings.setState({ openUntil: cleanOpenUntil(fake.openUntil) });
+  if (fake)
+    useAppSettings.setState({
+      openUntil: cleanOpenUntil(fake.openUntil),
+      listenUnlock: isUnlockHash(fake.listenUnlock) ? fake.listenUnlock : "",
+    });
   if (!isSupabaseConfigured) return;
   try {
-    // 列 open_until が まだ DB に 無い ときは 400 が 返る。そのときは 今までの 列だけで 読み直す
-    // （先生の 名前まで 読めなく ならないように。supabase/migrations/20261207000000_itquest_progress.sql）
-    let res = await readRows("teacher_name,teacher_reading,open_until");
+    // 列 open_until・listen_unlock が まだ DB に 無い ときは 400 が 返る。そのときは 前の 列だけで 読み直す
+    // （先生の 名前まで 読めなく ならないように。supabase/migrations/20261207000000_itquest_progress.sql・
+    // 20261214000000_itquest_listen_unlock.sql）
+    let res = await readRows("teacher_name,teacher_reading,open_until,listen_unlock");
+    if (!res.ok) res = await readRows("teacher_name,teacher_reading,open_until");
     if (!res.ok) res = await readRows("teacher_name,teacher_reading");
     if (!res.ok) return;
     const rows = (await res.json()) as Row[];
@@ -65,6 +76,10 @@ export async function loadAppSettings(): Promise<void> {
     if (!row) return;
     if (!fake && "open_until" in row)
       useAppSettings.setState({ openUntil: cleanOpenUntil(row.open_until) });
+    if (!fake && "listen_unlock" in row)
+      useAppSettings.setState({
+        listenUnlock: isUnlockHash(row.listen_unlock) ? row.listen_unlock : "",
+      });
     const next = { teacherName: row.teacher_name, teacherReading: row.teacher_reading };
     if (validateAppSettings(next) === null) useAppSettings.setState({ ...next, loaded: true });
   } catch {
@@ -125,7 +140,76 @@ export async function saveOpenUntil(v: Record<string, string>): Promise<SaveResu
   }
 }
 
-export type SaveResult = { ok: true } | { ok: false; reason: "invalid" | "denied" | "network" };
+/**
+ * 先生の パスワードの しるしを 読み直す（学生が パスワードを 入れた とき。先生が あとから 決めても 効くように）。
+ * 読めない ときは 前に 読んだ 値。列が まだ DB に 無い ときは ""（パスワードは 使えない）。
+ */
+export async function fetchListenUnlock(timeoutMs = 2500): Promise<string> {
+  const fake = fakeProgress();
+  if (fake) {
+    const v = isUnlockHash(fake.listenUnlock) ? fake.listenUnlock : "";
+    useAppSettings.setState({ listenUnlock: v });
+    return v;
+  }
+  if (!isSupabaseConfigured) return useAppSettings.getState().listenUnlock;
+  const ctl = new AbortController();
+  const timer = window.setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const res = await readRows("listen_unlock", ctl.signal);
+    if (!res.ok) return useAppSettings.getState().listenUnlock;
+    const rows = (await res.json()) as Row[];
+    const raw = rows[0]?.listen_unlock;
+    const v = isUnlockHash(raw) ? raw : "";
+    useAppSettings.setState({ listenUnlock: v });
+    return v;
+  } catch {
+    return useAppSettings.getState().listenUnlock;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+/**
+ * 先生の パスワードを 決める（管理者だけ。DB の 行の 権限で 止まる）。"" で 消す。
+ * 列が まだ DB に 無い ときは "missing"（マイグレーションを 入れる 前）。
+ */
+export async function saveListenUnlock(word: string): Promise<SaveResult> {
+  const clear = word.trim() === "";
+  if (!clear && !validUnlockWord(word)) return { ok: false, reason: "invalid" };
+  const value = clear ? "" : await hashUnlockWord(word);
+  const fake = fakeProgress();
+  if (fake) {
+    fake.listenUnlock = value;
+    useAppSettings.setState({ listenUnlock: value });
+    return { ok: true };
+  }
+  try {
+    const supabase = await supabaseClient();
+    const { data, error } = await supabase
+      .from(TABLE)
+      .update({ listen_unlock: value })
+      .eq("id", true)
+      .select("id");
+    if (error)
+      return {
+        ok: false,
+        reason:
+          error.code === "PGRST301"
+            ? "denied"
+            : error.code === "PGRST204" || error.code === "42703"
+              ? "missing"
+              : "network",
+      };
+    if (!data || data.length === 0) return { ok: false, reason: "denied" };
+    useAppSettings.setState({ listenUnlock: value });
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: "network" };
+  }
+}
+
+export type SaveResult =
+  { ok: true } | { ok: false; reason: "invalid" | "denied" | "network" | "missing" };
 
 /** 管理者だけが書ける（DB の行の権限で止まる。ここでは 管理者かどうかを見ない）。 */
 export async function saveAppSettings(v: AppSettings): Promise<SaveResult> {

@@ -26,6 +26,7 @@ import { WordPreview } from "@/ui/hud/WordPreview";
 import { DayClockOverlay } from "@/ui/hud/DayClockPanels";
 import { WordCheck } from "@/ui/hud/WordCheck";
 import { LockScreen } from "@/ui/hud/LockScreen";
+import { TrustCupHud } from "@/ui/TrustCup";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -74,6 +75,8 @@ export function Hud() {
         <IconMenu className="h-5 w-5" />
         <RubyText text={t("hud.menu")} />
       </button>
+      {/* 信頼の コップ（社長の 話から 1週目の 間。docs/design/16_社長の話.md） */}
+      <TrustCupHud />
       <MemoBox />
       <HintBubble />
       <HintGlow />

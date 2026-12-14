@@ -204,6 +204,8 @@ for (const f of readdirSync(join(ROOT, "content/stages"))) {
 }
 const parsed = new Map<string, unknown>();
 const listeningIds = new Set<string>();
+/** 1文ずつ 聞く 練習（lines）が ある リスニング。 */
+const linesListeningIds = new Set<string>();
 for (const [path, schema] of contentFiles) {
   const data = check(path, schema);
   if (data) parsed.set(path, data);
@@ -668,6 +670,7 @@ const LISTENING_SKIP = new Set([
   "kind",
   "line",
   "sounds",
+  "draft",
 ]);
 for (const f of readdirSync(join(ROOT, "content/listenings"))) {
   if (!f.endsWith(".json")) continue;
@@ -717,7 +720,34 @@ for (const f of readdirSync(join(ROOT, "content/listenings"))) {
       }
     }
   }
+  // 1文ずつ 聞く 練習（社長の 話。docs/design/16_社長の話.md）
+  if (data.lines) {
+    const ln = data.lines;
+    if (ln.works.length !== data.script.length)
+      errors.push(`${path}: lines.works の 数（${ln.works.length}）と 台本の 文の 数が ちがう`);
+    if (ln.cupAt !== undefined && ln.cupAt >= data.script.length)
+      errors.push(`${path}: lines.cupAt が 台本の 外`);
+    ln.challenge.forEach((c) => inScript(c.word, "lines.challenge"));
+    ln.works.forEach((w, i) => {
+      const ids = w.picture.options.map((o) => o.id);
+      if (new Set(ids).size !== ids.length)
+        errors.push(`${path}: lines.works[${i}] の 絵の id が 重なる`);
+      if (!ids.includes(w.picture.answer))
+        errors.push(`${path}: lines.works[${i}] の answer「${w.picture.answer}」が 絵に 無い`);
+      for (const o of w.picture.options) {
+        // 本物の 絵（image）は まだ 無くて よい（仮の 絵 draft か、画面で 描く 絵が 出る）。仮の 絵は 必ず ある こと
+        if (o.draft && !existsSync(join(ROOT, "public", o.draft)))
+          errors.push(`${path}: lines.works[${i}] の 仮の 絵（draft）${o.draft} が 無い`);
+        const fallback = Boolean(o.draft || o.cup || o.clock || o.icons);
+        if (o.image && !fallback && !existsSync(join(ROOT, "public", o.image)))
+          warnings.push(`${path}: 絵が まだ 無い ${o.image}（無い 間は ネクマックスの 絵が 出る）`);
+      }
+      if (w.action && w.action.options.filter((o) => o.correct).length !== 1)
+        errors.push(`${path}: lines.works[${i}] の action の 正解（correct）は 1つに する`);
+    });
+  }
   listeningIds.add(data.id);
+  if (data.lines) linesListeningIds.add(data.id);
 }
 
 // 3段の ヒントの「見る 所」の 文（look は SKIP_KEYS に あるので、ここで 足す。kyuryo.json は look も 集めて いる）
@@ -924,6 +954,10 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: 豆知識「${b.id}」が content/tips.json に無い`);
       if (b.t === "panel" && b.id === "listening" && !listeningIds.has(b.mode ?? ""))
         errors.push(`${w}: リスニング「${b.mode}」が content/listenings に 無い`);
+      if (b.t === "panel" && b.id === "listening-lines" && !linesListeningIds.has(b.mode ?? ""))
+        errors.push(
+          `${w}: 1文ずつ 聞く 練習「${b.mode}」（lines の ある リスニング）が content/listenings に 無い`,
+        );
       if (b.t === "panel" && b.id === "minutes" && !minutesIds.has(b.mode ?? ""))
         errors.push(`${w}: 議事録「${b.mode}」の ミーティング（adv）が content/meetings に 無い`);
       if (b.t === "panel" && b.id === "wrap-report" && !reportIds.has(b.mode ?? ""))

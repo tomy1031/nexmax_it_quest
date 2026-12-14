@@ -154,6 +154,29 @@
         "bagStyle": "none",
         "accessory": "none"
       }
+    },
+    {
+      "id": "matsui",
+      "name": "松井社長",
+      "look": {
+        "outfit": "suit",
+        "figure": "m",
+        "skin": "#f0c9a3",
+        "hair": "#55504b",
+        "hairStyle": "side",
+        "glasses": true,
+        "height": 172,
+        "eyes": "calm",
+        "mouth": "smile",
+        "blush": true,
+        "suit": "#26365e",
+        "shirt": "#ffffff",
+        "tie": "#3d5a8c",
+        "coat": "#26365e",
+        "pants": "#26365e",
+        "bag": false,
+        "accessory": "none"
+      }
     }
   ]
 }

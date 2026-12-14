@@ -46,6 +46,9 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   // SES の ステージ（docs/design/12_スキルシートと面接.md §3）: 木村さんは 40代の 男性。
   // 奥田さんは 下の ライブラリの まんがと 同じ 人なので、同じ 声（okuda）を 使う
   kimura: { geminiVoice: "Charon", gender: "m", pitch: 0.88, rate: 0.84 },
+  // 松井社長（入社式の 社長の 話。docs/design/16_社長の話.md §3）: 落ち着いた 社長らしい 声。
+  // Live で 使えると 分かって いる 声から えらんだ（読み方の 指示は scripts/generate_audio.ts の styleHintFor）
+  matsui: { geminiVoice: "Charon", gender: "m", pitch: 0.86, rate: 0.82 },
   // ネクマックス: 明るく 親しみやすい マスコットボイス
   nexmax: { geminiVoice: "Zephyr", gender: "f", pitch: 1.12, rate: 0.86 },
   staff: { geminiVoice: "Orus", gender: "m", pitch: 0.92, rate: 0.86 },

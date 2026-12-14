@@ -78,5 +78,25 @@
     "out": "public/img/tips/basho-koen.webp",
     "width": 640,
     "height": 480
+  },
+  "matsui": {
+    "out": "public/img/people/matsui-3d.webp",
+    "width": 512,
+    "height": 512
+  },
+  "listening-shacho-seki": {
+    "out": "public/img/listening/shacho-seki.webp",
+    "width": 800,
+    "height": 800
+  },
+  "listening-shacho-neru": {
+    "out": "public/img/listening/shacho-neru.webp",
+    "width": 800,
+    "height": 800
+  },
+  "listening-shacho-hashiru": {
+    "out": "public/img/listening/shacho-hashiru.webp",
+    "width": 800,
+    "height": 800
   }
 }

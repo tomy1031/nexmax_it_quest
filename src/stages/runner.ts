@@ -2,6 +2,7 @@ import type { Beat, Section, StageFile } from "@/content/schema";
 import { logAnswer, logInput } from "@/lib/answers";
 import { hashText } from "@/lib/answers-rules";
 import { playSfx, stopAllSfx } from "@/lib/audio";
+import { trustFromVerdict } from "@/lib/trust-cup";
 import { useGame } from "@/lib/store";
 import { outfitBranch } from "@/lib/outfit";
 import { objectiveHintLevel } from "@/lib/hint-ladder";
@@ -485,6 +486,11 @@ export class StageRunner {
             answer: beat.text,
             result: beat.ok ? "ok" : "ng",
           });
+        }
+        // 良い 行動は 信頼の コップに 水が 少し 入る（1週目の ステージの 間だけ。docs/design/16_社長の話.md §5）
+        if (beat.ok) {
+          const pl = usePlay.getState();
+          trustFromVerdict(pl.stageId, pl.sectionId, beat.text);
         }
         usePlay.setState({ verdict: { ok: beat.ok, text: beat.text } });
         playSfx(beat.ok ? "ok" : "ng");

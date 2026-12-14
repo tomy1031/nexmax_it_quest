@@ -479,6 +479,42 @@ input:focus-visible {
 .float-up {
   animation: float-up 1.05s ease-out both;
 }
+/* 信頼の コップ（src/ui/TrustCup.tsx）: しずくが 落ちて、水面が ゆれる */
+@keyframes cup-drop {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(70px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(78px);
+    opacity: 0;
+  }
+}
+.cup-drop {
+  animation: cup-drop 0.7s ease-in both;
+}
+@keyframes cup-wave {
+  0%,
+  60% {
+    transform: translateY(6px);
+  }
+  80% {
+    transform: translateY(-2px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.cup-wave {
+  animation: cup-wave 1.1s ease-out both;
+}
 @keyframes glow-in {
   0% {
     color: #f5bf3b;

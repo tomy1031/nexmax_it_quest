@@ -184,6 +184,26 @@
       "closing": "そうです。よく 聞いて いましたね。"
     },
     {
+      "id": "shacho-check",
+      "partner": "hendy",
+      "voice": "Puck",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. At the entrance ceremony, the company president Matsui (松井社長) just gave a short speech. He said three things are important: keep time (時間を 守る: be in your seat by 8:50, contact the company right away if you will be late), ask when you do not understand (わからない ときは 聞く), and do not take company information outside (会社の 情報を 外に 出さない). Now you check that the new employee, %nickname%, understood. They are learning Japanese at JLPT N5-N4 level. Speak only easy Japanese (JLPT N5), slowly, in short sentences, using polite です/ます form. Rules: (1) Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. (2) When the new employee answers with one of the three things, say one very short warm sentence that repeats it (for example 「時間ですね。」) and stop. If the answer is something else, kindly say 「時間、聞く こと、情報の 中から 1つ 言って ください。」 and stop. (3) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (4) Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "lead": "%nickname%さん、1つ 聞いても いいですか。",
+          "ask": "社長の 話で、大事な ことは 何でしたか。1つ 教えて ください。",
+          "hint": "「時間を 守る ことです。」",
+          "check": [
+            ["時間", "じかん", "聞く", "きく", "聞きます", "ききます", "情報", "じょうほう"]
+          ],
+          "need": 1,
+          "retry": "もう 一度 言って みましょう。『時間』『聞く』『情報』の 中から 1つです。"
+        }
+      ],
+      "closing": "そうです。よく 聞いて いましたね。"
+    },
+    {
       "id": "lunch-enter",
       "partner": "waiter",
       "voice": "Leda",
