@@ -1,5 +1,35 @@
 import type { ShotDef } from "@/app/shots";
-import { block, FLAT, merge } from "@/factory/kit";
+import * as THREE from "three";
+import { CanvasPanel } from "@/factory/CanvasPanel";
+import { BagAt, Basket, Sticker } from "@/stages/life/SupermarketScene";
+import {
+  BENTO_Z,
+  bentoGeometry,
+  DELI_DECK_Y,
+  SACKER_X,
+  SACKER_Y,
+  sackerGeometry,
+} from "@/stages/life/supermarket-parts";
+import { CLIP_POS, COUNTER_Y as CLINIC_COUNTER_Y } from "@/stages/life/clinic-parts";
+import { CallBoard, HakkenFace, Ticket } from "@/stages/life/KuyakushoScene";
+import { CALL_POS, HAKKEN_POS, hakkenGeometry, TEAL } from "@/stages/life/kuyakusho-parts";
+import { drawRuby } from "@/factory/text-canvas";
+import { t } from "@/lib/t";
+import { Passbook } from "@/stages/life/GinkoScene";
+import { inkanGeometry } from "@/stages/life/ginko-parts";
+import { BagInside, Net } from "@/stages/life/GomiScene";
+import {
+  BAG_MAT,
+  bagGeometry,
+  BIN_Z,
+  binGeometry,
+  BINS,
+  crowGeometry,
+  DAI_Y,
+  daiGeometry,
+  itemGeometry as gomiItemGeometry,
+} from "@/stages/life/gomi-parts";
+import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { PedSignal, Prop } from "@/factory/street-parts";
 import { JpProp } from "@/factory/jp-props";
 import { Noren } from "@/factory/town-parts";
@@ -315,6 +345,201 @@ export const WHY_SHOTS: Record<string, ShotDef> = {
       </>
     ),
   },
+  // 生活の ステージの 物（docs/design/08_ランチと飲み会.md §5）。場面と 同じ 部品を、場面の 中の 並びの まま 撮る。
+  "why-hangaku-sticker": {
+    camera: { pos: [0.2, 0.62, 0.78], look: [0, 0.05, 0], fov: 40 },
+    light: "room",
+    scene: () => (
+      // 売り場の 前（-x）を カメラ（+z）に 向ける
+      <group rotation={[0, Math.PI / 2, 0]}>
+        <group position={[-5.3, -DELI_DECK_Y, -BENTO_Z]}>
+          <mesh geometry={DELI_DECK} material={FLAT} />
+          {[-0.27, 0, 0.27].map((dz, i) => (
+            <group key={dz}>
+              <mesh
+                geometry={BENTO}
+                material={FLAT}
+                position={[5.3, DELI_DECK_Y, BENTO_Z + dz]}
+                rotation={[0, -Math.PI / 2, 0]}
+              />
+              <Sticker pos={[5.22, DELI_DECK_Y + 0.105, BENTO_Z + dz]} half={i < 2} />
+            </group>
+          ))}
+        </group>
+      </group>
+    ),
+  },
+  "why-sacker-dai": {
+    camera: { pos: [-0.5, 1.65, 2.0], look: [0.45, 0.85, 0], fov: 46 },
+    light: "room",
+    scene: () => (
+      <>
+        {/* 台の 前（+x）を カメラ（+z）に 向ける */}
+        <group rotation={[0, -Math.PI / 2, 0]}>
+          <group position={[-SACKER_X, 0, -2.6]}>
+            <mesh geometry={SACKER} material={FLAT} />
+            <Basket
+              pos={[SACKER_X + 0.12, SACKER_Y, 2.35]}
+              yaw={Math.PI / 2}
+              items={["meat", "eggs"]}
+            />
+            <BagAt pos={[SACKER_X + 0.05, SACKER_Y, 2.8]} yaw={Math.PI / 2} />
+          </group>
+        </group>
+        {/* 自分で 袋に 入れる 客（台の はし） */}
+        <group position={[1.15, 0, 0.25]} rotation={[0, -Math.PI / 2 - 0.3, 0]}>
+          <Chibi config={npcLook(5, "casual")} />
+        </group>
+      </>
+    ),
+  },
+  "why-monshinhyo": {
+    camera: { pos: [0.12, 0.42, 0.6], look: [0.03, 0.12, -0.02], fov: 40 },
+    light: "room",
+    scene: () => (
+      <group position={[-CLIP_POS[0], -CLIP_POS[1], -CLIP_POS[2]]}>
+        <mesh geometry={CLINIC_COUNTER} material={FLAT} />
+        <CanvasPanel
+          width={0.17}
+          height={0.22}
+          ppm={3000}
+          position={[CLIP_POS[0] + 0.12, CLIP_POS[1] + 0.14 + 0.0008, CLIP_POS[2] - 0.01 + 0.0025]}
+          rotation={[-0.2, 0, 0]}
+          draw={drawMonshin}
+        />
+      </group>
+    ),
+  },
+  "why-bangofuda": {
+    camera: { pos: [-0.4, 1.5, 2.05], look: [0.42, 1.4, -0.3], fov: 46 },
+    light: "room",
+    scene: () => (
+      <group position={[-HAKKEN_POS[0], 0, -HAKKEN_POS[2]]}>
+        <mesh geometry={HAKKEN} material={FLAT} />
+        <HakkenFace />
+        <Ticket />
+        <CanvasPanel
+          width={0.5}
+          height={0.24}
+          position={[HAKKEN_POS[0], 2.0, HAKKEN_POS[2] - 0.1]}
+          doubleSide
+          fontText={t("yakusho.hakken")}
+          draw={(ctx, w, h) => {
+            ctx.fillStyle = TEAL;
+            ctx.fillRect(0, 0, w, h);
+            drawRuby(ctx, t("yakusho.hakken"), w / 2, h * 0.8, {
+              size: h * 0.44,
+              color: "#ffffff",
+              align: "center",
+            });
+          }}
+        />
+        {/* 呼び出しの 画面（場面では 窓口の 上。機械の 右の 後ろに 寄せて、小さく する） */}
+        <group position={[HAKKEN_POS[0] + 1.05, 1.65, HAKKEN_POS[2] - 0.45]} scale={0.7}>
+          <group position={[-CALL_POS[0], -CALL_POS[1], -CALL_POS[2]]}>
+            <CallBoard calls={5} still />
+          </group>
+        </group>
+      </group>
+    ),
+  },
+  "why-inkan": {
+    camera: { pos: [0.08, 0.46, 0.38], look: [0.04, 0.0, -0.05], fov: 40 },
+    light: "room",
+    scene: () => (
+      <>
+        <mesh geometry={BANK_COUNTER} material={FLAT} />
+        {/* 通帳（ひらいて 台に ねかせる） */}
+        <group position={[-0.06, 0.006, -0.08]} rotation={[-Math.PI / 2, 0, 0.08]}>
+          <mesh position={[0, 0.11, -0.004]} rotation={[Math.PI / 2, 0, 0]}>
+            <boxGeometry args={[0.35, 0.004, 0.23]} />
+            <meshStandardMaterial color="#2f7d5b" />
+          </mesh>
+          <Passbook />
+        </group>
+        {/* はんこを おした 紙（赤い まるが サインの 代わり） */}
+        <CanvasPanel
+          width={0.16}
+          height={0.11}
+          ppm={3000}
+          position={[0.0, 0.004, 0.07]}
+          rotation={[-Math.PI / 2, 0, -0.08]}
+          draw={drawStamped}
+        />
+        <mesh geometry={INKAN} material={FLAT} position={[0.15, 0, 0.0]} />
+      </>
+    ),
+  },
+  "why-fukuro-mieru": {
+    camera: { pos: [0.15, 0.9, 1.3], look: [0.02, 0.3, 0], fov: 40 },
+    light: "day",
+    scene: () => (
+      <>
+        <mesh geometry={GOMI_FLOOR} material={FLAT} />
+        <mesh geometry={GOMI_MAT} material={FLAT} />
+        <mesh geometry={GOMI_WALL} material={FLAT} />
+        <group position={[-0.24, 0.02, 0]}>
+          <mesh geometry={GOMI_BAG} material={BAG_MAT} />
+          <BagInside kind="futsu" />
+        </group>
+        <group position={[0.28, 0.02, 0.06]} rotation={[0, -0.4, 0]}>
+          <mesh geometry={GOMI_BAG} material={BAG_MAT} />
+          <BagInside kind="pura" />
+        </group>
+      </>
+    ),
+  },
+  "why-cap": {
+    camera: { pos: [0, 1.5, 1.05], look: [0, DAI_Y + 0.04, -0.02], fov: 42 },
+    light: "day",
+    scene: () => (
+      <>
+        <mesh geometry={GOMI_DAI} material={FLAT} />
+        {(
+          [
+            ["pet", -0.45],
+            ["bottle", -0.12],
+            ["cap", 0.15],
+            ["label", 0.4],
+          ] as const
+        ).map(([id, x]) => (
+          <mesh
+            key={id}
+            geometry={GOMI_ITEMS[id]}
+            material={FLAT}
+            position={[x, DAI_Y, 0]}
+            scale={1.35}
+          />
+        ))}
+      </>
+    ),
+  },
+  "why-asa": {
+    camera: { pos: [0.33, 0.95, 1.85], look: [0.33, 0.3, 0], fov: 42 },
+    light: "day",
+    scene: () => (
+      <>
+        <mesh geometry={GOMI_FLOOR} material={FLAT} />
+        <mesh geometry={GOMI_MAT} material={FLAT} />
+        {/* ネットを かけた 袋（カラスが 食べられない） */}
+        <group position={[-BINS[0]!.x, 0, -BIN_Z]}>
+          <Net on />
+        </group>
+        {[-0.2, 0.2].map((x) => (
+          <group key={x} position={[x, 0.02, 0]} scale={0.62}>
+            <mesh geometry={GOMI_BAG} material={BAG_MAT} />
+            <BagInside kind={x < 0 ? "futsu" : "pura"} />
+          </group>
+        ))}
+        <mesh
+          geometry={CROW}
+          material={FLAT}
+          position={[0.85, 0, 0.15]}
+          rotation={[0, -Math.PI / 2 - 0.3, 0.1]}
+        />
+      </>
+    ),
+  },
 };
 
 /** 撮影台だけの 背景（ガラスの 入口の 上の かべ・ホームの 床・電車の 座席・つくえ）。 */
@@ -347,3 +572,125 @@ const NIGHT_SEAT = merge([
   block(1.2, 0.7, 0.02, "#2c3448", { pos: [0, 1.1, 0.01] }),
 ]);
 const DESK_TOP = merge([block(0.8, 0.03, 0.5, "#c9a77c", { pos: [0, -0.03, 0] })]);
+
+/** 生活の ステージの 物（場面と 同じ 形を 作る）。 */
+const BENTO = bentoGeometry();
+const SACKER = sackerGeometry();
+const HAKKEN = hakkenGeometry();
+const INKAN = inkanGeometry();
+const GOMI_MAT = binGeometry("futsu", BINS[0]!.color);
+const GOMI_BAG = bagGeometry();
+const GOMI_DAI = daiGeometry();
+const CROW = crowGeometry();
+const GOMI_ITEMS = {
+  pet: gomiItemGeometry("pet"),
+  bottle: gomiItemGeometry("bottle"),
+  cap: gomiItemGeometry("cap"),
+  label: gomiItemGeometry("label"),
+};
+/** おべんとうの 台（場面の 総菜の ケースの 下の 段）。 */
+const DELI_DECK = merge([
+  box(0.95, 0.02, 1.0, "#e6eef3", { pos: [5.5, DELI_DECK_Y - 0.01, BENTO_Z] }),
+  box(0.012, 0.14, 1.0, "#e8a13a", { pos: [5.0 - 0.004, DELI_DECK_Y - 0.08, BENTO_Z] }),
+]);
+/** 病院の 受付の カウンターと、問診票の クリップボード（clinic-parts.ts の reception と 同じ 形）。 */
+const CLINIC_COUNTER = (() => {
+  const [x, y, z] = CLIP_POS;
+  const parts: THREE.BufferGeometry[] = [
+    box(0.9, 0.05, 0.6, "#fbf7ef", { pos: [x, CLINIC_COUNTER_Y - 0.02, z] }),
+  ];
+  for (let i = 0; i < 3; i += 1)
+    parts.push(
+      box(0.2, 0.28, 0.015, "#b98a5e", {
+        pos: [x - 0.12 + i * 0.12, y + 0.15, z - 0.08 + i * 0.03],
+        rot: [-0.2, 0, 0],
+      }),
+      box(0.17, 0.22, 0.004, "#ffffff", {
+        pos: [x - 0.12 + i * 0.12, y + 0.14, z - 0.07 + i * 0.03],
+        rot: [-0.2, 0, 0],
+      }),
+    );
+  // クリップの 金具と、ボールペン
+  parts.push(
+    box(0.08, 0.025, 0.02, "#9aa3ad", {
+      pos: [x + 0.12, y + 0.275, z - 0.005],
+      rot: [-0.2, 0, 0],
+    }),
+    cyl(0.006, 0.15, "#2d6aa3", {
+      pos: [x + 0.2, y + 0.006, z + 0.08],
+      rot: [0, 0.5, Math.PI / 2],
+    }),
+  );
+  return merge(parts);
+})();
+/** ごみ置き場の 床（コンクリート）。 */
+const GOMI_FLOOR = merge([block(4.0, 0.03, 2.4, "#dcdcd6", { pos: [0.3, -0.03, 0] })]);
+/** ごみ置き場の 横の ブロック塀（袋の 後ろ）。 */
+const GOMI_WALL = merge([block(3.0, 1.8, 0.14, "#d5d3cb", { pos: [0, 0, -0.55] })]);
+/** 銀行の 窓口の 台。 */
+const BANK_COUNTER = merge([block(0.8, 0.03, 0.5, "#efe8da", { pos: [0, -0.03, 0] })]);
+
+/** 問診票（字は 書かない。体の 絵に 赤い まる・チェックの 箱・線）。 */
+function drawMonshin(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#7fcfc3";
+  ctx.fillRect(w * 0.06, h * 0.05, w * 0.88, h * 0.07);
+  // 体の 絵（どこが いたいか）
+  ctx.strokeStyle = "#6b7785";
+  ctx.lineWidth = w * 0.012;
+  ctx.beginPath();
+  ctx.arc(w * 0.24, h * 0.22, w * 0.06, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.roundRect(w * 0.15, h * 0.28, w * 0.18, h * 0.24, w * 0.05);
+  ctx.stroke();
+  ctx.strokeStyle = "#d9534f";
+  ctx.lineWidth = w * 0.016;
+  ctx.beginPath();
+  ctx.arc(w * 0.24, h * 0.4, w * 0.05, 0, Math.PI * 2);
+  ctx.stroke();
+  // チェックの 箱（いくつかに 赤い チェック）
+  for (let r = 0; r < 4; r += 1) {
+    const y = h * (0.2 + r * 0.09);
+    ctx.strokeStyle = "#6b7785";
+    ctx.lineWidth = w * 0.008;
+    ctx.strokeRect(w * 0.45, y - h * 0.025, w * 0.05, w * 0.05);
+    ctx.fillStyle = "#c9d3de";
+    ctx.fillRect(w * 0.54, y - h * 0.005, w * (0.3 - (r % 2) * 0.08), h * 0.012);
+    if (r !== 2) {
+      ctx.strokeStyle = "#d9534f";
+      ctx.lineWidth = w * 0.014;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.455, y - h * 0.005);
+      ctx.lineTo(w * 0.475, y + h * 0.015);
+      ctx.lineTo(w * 0.51, y - h * 0.04);
+      ctx.stroke();
+    }
+  }
+  // 下の 書く 線
+  ctx.fillStyle = "#c9d3de";
+  for (let r = 0; r < 4; r += 1) ctx.fillRect(w * 0.1, h * (0.62 + r * 0.08), w * 0.8, h * 0.008);
+  ctx.fillStyle = "#3b4350";
+  ctx.fillRect(w * 0.1, h * 0.6, w * 0.45, h * 0.01);
+}
+
+/** はんこを おした 紙（字は 書かない。線と、名前の 所の 赤い まる）。 */
+function drawStamped(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#c9d3de";
+  for (let r = 0; r < 4; r += 1) ctx.fillRect(w * 0.08, h * (0.18 + r * 0.14), w * 0.5, h * 0.015);
+  ctx.strokeStyle = "#9aa3ad";
+  ctx.lineWidth = w * 0.008;
+  ctx.strokeRect(w * 0.64, h * 0.42, w * 0.28, h * 0.42);
+  ctx.strokeStyle = "#d9382e";
+  ctx.lineWidth = w * 0.018;
+  ctx.beginPath();
+  ctx.arc(w * 0.78, h * 0.63, h * 0.14, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(217, 56, 46, 0.55)";
+  ctx.beginPath();
+  ctx.arc(w * 0.78, h * 0.63, h * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+}

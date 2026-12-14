@@ -567,6 +567,11 @@ function sackerTable(): THREE.BufferGeometry[] {
   return parts;
 }
 
+/** サッカー台だけ（日本の なぜ？の 写真。src/app/why-shots.tsx）。場面では roomGeometry に 入って いる。 */
+export function sackerGeometry(): THREE.BufferGeometry {
+  return merge(sackerTable());
+}
+
 function basketStack(): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [];
   const [x, , z] = BASKET_STACK;

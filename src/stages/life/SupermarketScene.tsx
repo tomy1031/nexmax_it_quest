@@ -799,7 +799,7 @@ function RegiSign({
 }
 
 /** お弁当の ふたの 上の シール（半額 = 黄色に 赤い 字／2割引 = 赤に 白い 字）。 */
-function Sticker({ pos, half }: { pos: V3; half: boolean }) {
+export function Sticker({ pos, half }: { pos: V3; half: boolean }) {
   const text = t(half ? "supermarket.sticker.half" : "supermarket.sticker.off20");
   return (
     <group position={pos} rotation={[0, -Math.PI / 2, 0]}>
@@ -848,7 +848,7 @@ const IN_BASKET: Record<Item, { pos: V3; rotY: number; scale: number }> = {
 };
 
 /** 置いた かご（中に 買う 物）。 */
-function Basket({ pos, yaw, items }: { pos: V3; yaw: number; items: Item[] }) {
+export function Basket({ pos, yaw, items }: { pos: V3; yaw: number; items: Item[] }) {
   const geo = useMemo(() => basketGeometry(), []);
   const geos = useItemGeos();
   useEffect(() => () => geo.dispose(), [geo]);
@@ -871,7 +871,7 @@ function Basket({ pos, yaw, items }: { pos: V3; yaw: number; items: Item[] }) {
 }
 
 /** 置いた 袋（持って きた エコバッグ）。 */
-function BagAt({ pos, yaw }: { pos: V3; yaw: number }) {
+export function BagAt({ pos, yaw }: { pos: V3; yaw: number }) {
   const geo = useMemo(() => myBagGeometry(), []);
   useEffect(() => () => geo.dispose(), [geo]);
   return (

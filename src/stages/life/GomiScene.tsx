@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, cyl, FLAT, merge, paint } from "@/factory/kit";
+import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
@@ -11,6 +11,7 @@ import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import {
+  BAG_MAT,
   BAG_SPOTS,
   bagGeometry,
   BIN_D,
@@ -36,6 +37,7 @@ import {
   gateGeometry,
   GOMI_BLOCKS,
   groundGeometry,
+  itemGeometry,
   KANRININ_POS,
   koshiGeometry,
   mailboxGeometry,
@@ -557,17 +559,8 @@ function binIndex(st: GomiState, id: ItemId): number {
   return ITEMS.filter((k) => st.items[k] === place).indexOf(id);
 }
 
-/** 半透明の 袋の 素材（中が 見える）。 */
-const BAG_MAT = new THREE.MeshStandardMaterial({
-  color: "#ffffff",
-  transparent: true,
-  opacity: 0.42,
-  roughness: 0.35,
-  depthWrite: false,
-});
-
 /** 袋の 中に 見える 物（ふりがなの 要る 字は 無い）。 */
-function BagInside({ kind }: { kind: "futsu" | "pura" }) {
+export function BagInside({ kind }: { kind: "futsu" | "pura" }) {
   const geo = useMemo(() => {
     if (kind === "pura")
       return merge([
@@ -640,67 +633,6 @@ function BagFutsu({
       {content}
     </Interactable>
   );
-}
-
-/** 物の 形（台に 置く 向き。下が y = 0）。少し 大きめ（読める・押せる ように）。 */
-function itemGeometry(id: ItemId): THREE.BufferGeometry {
-  switch (id) {
-    case "pet":
-      return merge([
-        cyl(0.045, 0.2, "#bfe6f5", { pos: [0, 0.1, 0] }, 12),
-        cyl(0.047, 0.06, "#5fb86a", { pos: [0, 0.1, 0] }, 12),
-        cyl(0.02, 0.03, "#bfe6f5", { pos: [0, 0.215, 0] }),
-        cyl(0.022, 0.03, "#f08a3c", { pos: [0, 0.24, 0] }),
-      ]);
-    case "bottle":
-      return merge([
-        cyl(0.045, 0.2, "#bfe6f5", { pos: [0, 0.1, 0] }, 12),
-        cyl(0.02, 0.03, "#bfe6f5", { pos: [0, 0.215, 0] }),
-      ]);
-    case "cap":
-      return cyl(0.03, 0.04, "#f08a3c", { pos: [0, 0.02, 0] }, 10);
-    case "label":
-      return merge([
-        box(0.15, 0.06, 0.006, "#5fb86a", { pos: [0, 0.03, 0] }),
-        box(0.05, 0.03, 0.008, "#ffffff", { pos: [0, 0.03, 0.002] }),
-      ]);
-    case "bento":
-      return merge([
-        block(0.22, 0.05, 0.15, "#3b3f46", { pos: [0, 0, 0] }),
-        block(0.22, 0.012, 0.15, "#dff1fb", { pos: [0, 0.05, 0] }),
-      ]);
-    case "can":
-      return merge([
-        cyl(0.035, 0.12, "#c8ccd4", { pos: [0, 0.06, 0] }, 12),
-        cyl(0.036, 0.05, "#e0645a", { pos: [0, 0.06, 0] }, 12),
-      ]);
-    case "bin":
-      return merge([
-        cyl(0.04, 0.14, "#a5703f", { pos: [0, 0.07, 0] }, 12),
-        cyl(0.018, 0.06, "#a5703f", { pos: [0, 0.17, 0] }),
-      ]);
-    case "pack":
-      // 洗って 開いた 紙パック（平らな 紙）
-      return merge([
-        block(0.2, 0.008, 0.16, "#ffffff", { pos: [0, 0, 0] }),
-        block(0.2, 0.01, 0.04, "#7fb7e6", { pos: [0, 0, 0.05] }),
-      ]);
-    case "nama": {
-      const g = new THREE.SphereGeometry(0.075, 10, 8);
-      g.scale(1.2, 0.8, 1);
-      g.translate(0, 0.06, 0);
-      return merge([
-        paint(g, "#e8d6b8"),
-        box(0.12, 0.025, 0.03, "#f4d35e", { pos: [0.02, 0.12, 0], rot: [0, 0.3, 0.4] }),
-      ]);
-    }
-    case "denchi":
-      return merge([
-        cyl(0.02, 0.09, "#3b3f46", { pos: [0, 0.02, 0], rot: [0, 0, Math.PI / 2] }, 10),
-        cyl(0.021, 0.03, "#e6b54a", { pos: [0.035, 0.02, 0], rot: [0, 0, Math.PI / 2] }, 10),
-        cyl(0.008, 0.01, "#c9ccd3", { pos: [0.05, 0.02, 0], rot: [0, 0, Math.PI / 2] }),
-      ]);
-  }
 }
 
 /** 1つの 物（場所が 変わると、ふわっと 動く。持って いる 間は ゆれる）。 */
@@ -986,7 +918,7 @@ function Phone() {
 }
 
 /** たたんだ ネット／袋に かけた ネット（緑の 網）。 */
-function Net({ on }: { on: boolean }) {
+export function Net({ on }: { on: boolean }) {
   const folded = useMemo(
     () =>
       merge([
