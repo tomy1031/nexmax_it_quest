@@ -1,0 +1,135 @@
+{
+  "$comment": "入社式の 自己紹介（準備の 画面・自己紹介タイム・聞いて いる 学生の 問題）。docs/design/17_自己紹介.md。質問は tomy さんの「第1週・第2週の 授業の 詳細」の 表の とおり。絵は 本物（image）→ 仮の 絵（draft）→ 絵文字（icon）の 順に 出す。本物の 絵の 指示は docs/codex/自己紹介の絵.md。",
+  "open": "おはようございます。",
+  "close": "どうぞ よろしく おねがいします。",
+  "questions": [
+    {
+      "id": "name",
+      "ask": "お名前は 何ですか。",
+      "template": "%a%と もうします。",
+      "a": { "label": "名前", "kind": "text", "example": "ソク" }
+    },
+    {
+      "id": "major",
+      "ask": "大学で 何を 勉強して いますか。",
+      "template": "%a%を 勉強して います。",
+      "a": {
+        "label": "勉強して いる こと",
+        "kind": "text",
+        "example": "IT",
+        "chips": ["IT", "プログラミング", "コンピューター", "データサイエンス", "デザイン"]
+      }
+    },
+    {
+      "id": "food",
+      "ask": "日本の 食べ物で、何が 好きですか。",
+      "template": "日本の 食べ物では、%a%が 好きです。",
+      "a": { "label": "食べ物", "kind": "card", "cards": "food", "example": "すし" }
+    },
+    {
+      "id": "like",
+      "ask": "日本の もので、何が 好きですか。",
+      "sub": "アニメ、音楽、ゲーム など",
+      "template": "日本の %a%が 好きです。とくに %b%が 好きです。",
+      "a": { "label": "好きな もの", "kind": "card", "cards": "like", "example": "アニメ" },
+      "b": { "label": "とくに 好きな もの（名前）", "kind": "text", "example": "ドラえもん" }
+    },
+    {
+      "id": "place",
+      "ask": "日本で、どこに 行きたいですか。何を したいですか。",
+      "template": "日本で %a%に 行きたいです。%b%を したいです。",
+      "a": { "label": "行きたい 所", "kind": "card", "cards": "place", "example": "京都" },
+      "b": { "label": "したい こと", "kind": "card", "cards": "do", "example": "花見" }
+    }
+  ],
+  "cards": {
+    "food": [
+      { "id": "sushi", "word": "すし", "icon": "🍣", "image": "img/jiko/food-sushi.webp" },
+      { "id": "ramen", "word": "ラーメン", "icon": "🍜", "image": "img/jiko/food-ramen.webp" },
+      {
+        "id": "takoyaki",
+        "word": "たこ焼き",
+        "icon": "🐙",
+        "image": "img/jiko/food-takoyaki.webp"
+      },
+      {
+        "id": "okonomiyaki",
+        "word": "お好み焼き",
+        "icon": "🥞",
+        "image": "img/jiko/food-okonomiyaki.webp"
+      },
+      {
+        "id": "karaage",
+        "word": "からあげ",
+        "icon": "🍗",
+        "image": "img/jiko/food-karaage.webp",
+        "draft": "img/foods/karaage.webp"
+      },
+      {
+        "id": "curry",
+        "word": "カレーライス",
+        "icon": "🍛",
+        "image": "img/jiko/food-curry.webp",
+        "draft": "img/foods/curry.webp"
+      },
+      {
+        "id": "udon",
+        "word": "うどん",
+        "icon": "🍲",
+        "image": "img/jiko/food-udon.webp",
+        "draft": "img/foods/tempura-udon.webp"
+      },
+      {
+        "id": "tonkatsu",
+        "word": "とんかつ",
+        "icon": "🐷",
+        "image": "img/jiko/food-tonkatsu.webp",
+        "draft": "img/foods/tonkatsu.webp"
+      },
+      { "id": "matcha", "word": "抹茶", "icon": "🍵", "image": "img/jiko/food-matcha.webp" }
+    ],
+    "like": [
+      { "id": "anime", "word": "アニメ", "icon": "📺", "image": "img/jiko/like-anime.webp" },
+      { "id": "manga", "word": "まんが", "icon": "📚", "image": "img/jiko/like-manga.webp" },
+      { "id": "music", "word": "音楽", "icon": "🎵", "image": "img/jiko/like-music.webp" },
+      { "id": "game", "word": "ゲーム", "icon": "🎮", "image": "img/jiko/like-game.webp" },
+      { "id": "movie", "word": "映画", "icon": "🎬", "image": "img/jiko/like-movie.webp" },
+      { "id": "sports", "word": "スポーツ", "icon": "⚽", "image": "img/jiko/like-sports.webp" }
+    ],
+    "place": [
+      { "id": "tokyo", "word": "東京", "icon": "🗼", "image": "img/jiko/place-tokyo.webp" },
+      { "id": "kyoto", "word": "京都", "icon": "⛩️", "image": "img/jiko/place-kyoto.webp" },
+      { "id": "osaka", "word": "大阪", "icon": "🏯", "image": "img/jiko/place-osaka.webp" },
+      { "id": "hokkaido", "word": "北海道", "icon": "⛄", "image": "img/jiko/place-hokkaido.webp" },
+      { "id": "okinawa", "word": "沖縄", "icon": "🏖️", "image": "img/jiko/place-okinawa.webp" },
+      { "id": "fuji", "word": "富士山", "icon": "🗻", "image": "img/jiko/place-fuji.webp" },
+      { "id": "nara", "word": "奈良", "icon": "🦌", "image": "img/jiko/place-nara.webp" },
+      { "id": "hiroshima", "word": "広島", "icon": "🕊️", "image": "img/jiko/place-hiroshima.webp" }
+    ],
+    "do": [
+      { "id": "hanami", "word": "花見", "icon": "🌸", "image": "img/jiko/do-hanami.webp" },
+      { "id": "kaimono", "word": "買い物", "icon": "🛍️", "image": "img/jiko/do-kaimono.webp" },
+      { "id": "shashin", "word": "写真", "icon": "📷", "image": "img/jiko/do-shashin.webp" },
+      {
+        "id": "tabearuki",
+        "word": "食べ歩き",
+        "icon": "🍡",
+        "image": "img/jiko/do-tabearuki.webp"
+      },
+      { "id": "kanko", "word": "観光", "icon": "🗺️", "image": "img/jiko/do-kanko.webp" },
+      { "id": "ski", "word": "スキー", "icon": "⛷️", "image": "img/jiko/do-ski.webp" },
+      { "id": "yamanobori", "word": "山登り", "icon": "🥾", "image": "img/jiko/do-yamanobori.webp" }
+    ]
+  },
+  "hendy": {
+    "reactions": ["いいですね。", "そうですか。", "ありがとう ございます。"],
+    "end": "ありがとう ございました！",
+    "again": "もう 一度 おねがいします。"
+  },
+  "listen": {
+    "food": "この 人は、日本の 食べ物で 何が 好きですか。",
+    "place": "この 人は、日本で どこに 行きたいですか。",
+    "like": "この 人は、日本の 何が 好きですか。",
+    "write": "この 人は、何が 好きですか。聞こえた 言葉を 書きましょう。"
+  }
+}

@@ -42,6 +42,7 @@ import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
 import { KintaiPanel } from "@/ui/hud/KintaiPanel";
 import { DayClockAfter } from "@/ui/hud/DayClockPanels";
+import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -80,6 +81,8 @@ export function Panels() {
   // スキルシートを 書く・見本を 読む（作業の 画面なので 画面 いっぱい。docs/design/12 §7）
   if (panel.id === "skillsheet")
     return <SkillSheetPanel key={panel.mode} mode={panel.mode} onDone={close} />;
+  // 自己紹介タイムを 聞く（先生の「次へ 進む」まで 待つ。docs/design/17_自己紹介.md）
+  if (panel.id === "jiko-listen") return <JikoListenPanel onDone={close} />;
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
       {panel.id === "nmchat" && (
@@ -98,6 +101,7 @@ export function Panels() {
       )}
       {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
       {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
+      {panel.id === "jiko-prep" && <JikoPrepPanel onDone={close} />}
       {panel.id === "jugyo" && (
         <JugyoPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}

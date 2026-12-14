@@ -37,3 +37,6 @@ codex_out/globe/
 /audio-verify-report.json
 /audio-ng/
 /.cache/
+
+# Antigravity が 作った 絵の 元の PNG（WebP に してから public/img/ に 置く）
+antigravity_out/

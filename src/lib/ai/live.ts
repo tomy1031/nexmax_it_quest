@@ -39,7 +39,12 @@ export type LiveEvent =
   /** 相手の 声が 鳴っているか。 */
   | { type: "speaking"; on: boolean }
   /** つなぎが 切れた。 */
-  | { type: "closed" };
+  | { type: "closed" }
+  /**
+   * 相手が 決まった 処理を 呼んだ（ファンクションコーリング。自己紹介の 答えを 記録に 残す。docs/design/17_自己紹介.md）。
+   * 返事（ok）は こちらで 自動で 返す。
+   */
+  | { type: "tool"; name: string; args: Record<string, unknown> };
 
 export interface LiveConn {
   /** 話しはじめる（ここから 音を 送る）。 */
@@ -67,6 +72,8 @@ export interface LiveOptions {
   system: string;
   /** 相手の 声（Gemini の 声の 名前）。ヘンディさんは academy と 同じ Puck。 */
   voice?: string;
+  /** 相手が 呼べる 処理（Gemini の functionDeclarations）。無ければ 渡さない。 */
+  functions?: object[];
   onEvent: (e: LiveEvent) => void;
 }
 
@@ -136,6 +143,9 @@ export async function openLive(opts: LiveOptions): Promise<LiveConn> {
           outputAudioTranscription: {},
           // 1回 押す ＝ 1つの 発言（自動の 検出を 切る。academy 2026-08-20）
           realtimeInputConfig: { automaticActivityDetection: { disabled: true } },
+          ...(opts.functions?.length
+            ? { tools: [{ functionDeclarations: opts.functions as never[] }] }
+            : {}),
           speechConfig: {
             languageCode: "ja-JP",
             ...(opts.voice
@@ -146,7 +156,13 @@ export async function openLive(opts: LiveOptions): Promise<LiveConn> {
         callbacks: {
           onmessage: (message: unknown) => {
             if (abandoned) return;
-            handleMessage(message, opts.onEvent, player);
+            handleMessage(message, opts.onEvent, player, (responses) => {
+              try {
+                session?.sendToolResponse({ functionResponses: responses as never[] });
+              } catch {
+                // 返せなくても 会話は 続ける
+              }
+            });
           },
           onclose: () => {
             if (ready && !abandoned && !closedByUs) opts.onEvent({ type: "closed" });
@@ -266,8 +282,29 @@ interface Player {
   clear(): void;
 }
 
-function handleMessage(message: unknown, emit: (e: LiveEvent) => void, player: Player): void {
+function handleMessage(
+  message: unknown,
+  emit: (e: LiveEvent) => void,
+  player: Player,
+  reply: (responses: { id?: string; name: string; response: object }[]) => void,
+): void {
   if (!message || typeof message !== "object") return;
+  // 相手が 処理を 呼んだ（自己紹介の 答えの 記録）。中身は 画面が 受けとり、ここでは「受けとった」と 返す
+  const calls = (message as { toolCall?: { functionCalls?: unknown[] } }).toolCall?.functionCalls;
+  if (Array.isArray(calls) && calls.length > 0) {
+    const responses: { id?: string; name: string; response: object }[] = [];
+    for (const c of calls) {
+      if (!c || typeof c !== "object") continue;
+      const call = c as { id?: string; name?: string; args?: unknown };
+      const name = typeof call.name === "string" ? call.name : "";
+      if (!name) continue;
+      const args =
+        call.args && typeof call.args === "object" ? (call.args as Record<string, unknown>) : {};
+      emit({ type: "tool", name, args });
+      responses.push({ ...(call.id ? { id: call.id } : {}), name, response: { result: "ok" } });
+    }
+    if (responses.length > 0) reply(responses);
+  }
   const content = (message as { serverContent?: Record<string, unknown> }).serverContent;
   if (!content) return;
   const input = content.inputTranscription as { text?: string } | undefined;

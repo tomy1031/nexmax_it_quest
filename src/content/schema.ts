@@ -190,6 +190,10 @@ export const panelId = z.enum([
   "irai",
   /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4。有給 yukyu では morau = もらえる 月・yotei = 休む 日・shimekiri = 申請の 締め切り・shonin = 承認の 知らせ。content/yukyu.json）。 */
   "kintai",
+  /** 入社式の 自己紹介の 準備（5つの 質問 → 自己紹介の 文。content/jiko.json。docs/design/17_自己紹介.md）。 */
+  "jiko-prep",
+  /** 自己紹介タイムを 聞く（今 話して いる 人と 問題を 1つ。先生の「次へ 進む」で 進む。docs/design/17_自己紹介.md）。 */
+  "jiko-listen",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -2817,3 +2821,54 @@ export const dayClockFile = z.object({
     .min(1),
 });
 export type DayClockData = z.infer<typeof dayClockFile>;
+
+// ── 入社式の 自己紹介（content/jiko.json。docs/design/17_自己紹介.md） ──
+
+const jikoCard = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  word: learnerText,
+  icon: z.string().min(1),
+  /** 本物の 絵（public/ からの 場所）。無い 間は draft → icon。 */
+  image: z.string().regex(/^img\/jiko\/[a-z0-9-]+\.webp$/),
+  draft: z.string().optional(),
+});
+const jikoField = z.object({
+  label: learnerText,
+  kind: z.enum(["text", "card"]),
+  /** 例（入れる 所の うすい 字）。 */
+  example: learnerText,
+  /** card の ときの カードの 組（cards の キー）。 */
+  cards: z.string().optional(),
+  /** text の ときの 例の 札（押すと 入る。書きかえて よい）。 */
+  chips: z.array(learnerText).optional(),
+});
+export const jikoFile = z.object({
+  $comment: z.string().optional(),
+  /** 最初と 最後の 文（全員 同じ）。 */
+  open: learnerText,
+  close: learnerText,
+  questions: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z]+$/),
+        /** ヘンディさんが 聞く 文（準備の 画面にも 出す）。 */
+        ask: learnerText,
+        sub: learnerText.optional(),
+        /** テンプレートの 文。%a%・%b% に 答えが 入る。 */
+        template: learnerText,
+        a: jikoField,
+        b: jikoField.optional(),
+      }),
+    )
+    .length(5),
+  cards: z.record(z.string(), z.array(jikoCard).min(3)),
+  hendy: z.object({ reactions: z.array(learnerText).min(1), end: learnerText, again: learnerText }),
+  listen: z.object({
+    food: learnerText,
+    place: learnerText,
+    like: learnerText,
+    write: learnerText,
+  }),
+});
+export type JikoData = z.infer<typeof jikoFile>;
+export type JikoCard = z.infer<typeof jikoCard>;

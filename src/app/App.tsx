@@ -21,6 +21,10 @@ const ArticleView = lazy(() => import("@/app/library/ArticleView"));
 const AdminScreen = lazy(() =>
   import("@/app/AdminScreen").then((m) => ({ default: m.AdminScreen })),
 );
+// 自己紹介タイム（先生の 端末・教室の 大きい 画面。docs/design/17_自己紹介.md）
+const JikoTimeScreen = lazy(() =>
+  import("@/app/admin/JikoTime").then((m) => ({ default: m.JikoTimeScreen })),
+);
 
 function Loading() {
   return (
@@ -92,6 +96,7 @@ export function App() {
           <Route path="/library/shelf" component={LibraryScreen} />
           <Route path="/library/manga/:id">{(params) => <MangaReader id={params.id} />}</Route>
           <Route path="/library/article/:id">{(params) => <ArticleView id={params.id} />}</Route>
+          <Route path="/admin/jiko" component={JikoTimeScreen} />
           <Route path="/admin" component={AdminScreen} />
           <Route path="/factory" component={FactoryScreen} />
           <Route>
