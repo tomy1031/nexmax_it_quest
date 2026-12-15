@@ -15,7 +15,7 @@ import {
 } from "@/app/stage-order";
 import { dayClockOfArea, stepMarks } from "@/app/day-clock";
 import { DayClock } from "@/ui/DayClock";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
@@ -193,6 +193,63 @@ function AreaMark({ area }: { area: TownArea<StageTab> }) {
       <GameIcon name={mark} className="size-4" />
       <span className="sr-only">{label}</span>
     </span>
+  );
+}
+
+/** 両方の ステージ選択で、押せない 理由と 今日の 記録を 同じように 出す。 */
+function DailyQuizShortcut({
+  wide,
+  ready,
+  done,
+  streak,
+  retry,
+  onOpen,
+}: {
+  wide?: boolean;
+  ready: boolean;
+  done: boolean;
+  streak?: number;
+  retry: boolean;
+  onOpen: () => void;
+}) {
+  const statusId = useId();
+  const status = !ready
+    ? t("quiz.need")
+    : done && streak !== undefined
+      ? t("daily.streak", { n: streak })
+      : null;
+  return (
+    <div className="flex max-w-full min-w-0 flex-col items-start gap-1">
+      <button
+        type="button"
+        className={`glass flex max-w-full items-center rounded-full pt-2 pb-1.5 text-left transition hover:-translate-y-0.5 disabled:opacity-75 ${wide ? "gap-2 px-3.5" : "gap-1.5 px-3"}`}
+        disabled={!ready}
+        onClick={onOpen}
+        aria-describedby={status ? statusId : undefined}
+        data-testid="daily-quiz-open"
+        data-done={done ? "1" : "0"}
+      >
+        <GameIcon name="quiz" className={wide ? "size-5 shrink-0" : "size-4 shrink-0"} />
+        <span className={`text-ink text-xs font-extrabold ${wide ? "sm:text-sm" : ""}`}>
+          <RubyText text={t("daily.title")} />
+        </span>
+        {retry && !done && (
+          <span className="rounded-full bg-[#0a84c6] px-2 pt-1 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
+            <RubyText text={t("daily.retry")} />
+          </span>
+        )}
+        {done && <GameIcon name="check" className="size-4 shrink-0" />}
+      </button>
+      {status && (
+        <span
+          id={statusId}
+          className="text-ink max-w-full rounded-lg bg-white/95 px-2 py-0.5 text-[11px] leading-relaxed font-bold"
+          data-testid="daily-quiz-status"
+        >
+          <RubyText text={status} />
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -689,28 +746,17 @@ export function StageSelect() {
                       testid="select-welcome-speak"
                     />
                   </div>
-                  <button
-                    type="button"
-                    className="glass flex items-center gap-2 rounded-full px-3.5 pt-2 pb-1.5 text-left transition hover:-translate-y-0.5 disabled:opacity-75"
-                    disabled={!dailyReady}
-                    onClick={() => {
+                  <DailyQuizShortcut
+                    wide
+                    ready={dailyReady}
+                    done={dailyDone}
+                    streak={daily?.streak}
+                    retry={retryToday}
+                    onOpen={() => {
                       playSfx("click");
                       setQuizOpen("daily");
                     }}
-                    data-testid="daily-quiz-open"
-                    data-done={dailyDone ? "1" : "0"}
-                  >
-                    <GameIcon name="quiz" className="h-5 w-5 translate-y-[1px]" />
-                    <span className="text-ink text-xs font-extrabold sm:text-sm">
-                      <RubyText text={t("daily.title")} />
-                    </span>
-                    {retryToday && !dailyDone && (
-                      <span className="rounded-full bg-[#0a84c6] px-2 pt-1 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
-                        <RubyText text={t("daily.retry")} />
-                      </span>
-                    )}
-                    {dailyDone && <GameIcon name="check" className="h-4 w-4" />}
-                  </button>
+                  />
                   {weeklyShow && (
                     <button
                       type="button"
@@ -1225,28 +1271,16 @@ export function StageSelect() {
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    className="glass flex items-center gap-1.5 rounded-full px-3 pt-2 pb-1.5 text-left transition hover:-translate-y-0.5 disabled:opacity-75"
-                    disabled={!dailyReady}
-                    onClick={() => {
+                  <DailyQuizShortcut
+                    ready={dailyReady}
+                    done={dailyDone}
+                    streak={daily?.streak}
+                    retry={retryToday}
+                    onOpen={() => {
                       playSfx("click");
                       setQuizOpen("daily");
                     }}
-                    data-testid="daily-quiz-open"
-                    data-done={dailyDone ? "1" : "0"}
-                  >
-                    <GameIcon name="quiz" className="h-4 w-4 translate-y-[1px]" />
-                    <span className="text-ink text-xs font-extrabold">
-                      <RubyText text={t("daily.title")} />
-                    </span>
-                    {retryToday && !dailyDone && (
-                      <span className="rounded-full bg-[#0a84c6] px-2 pt-1 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
-                        <RubyText text={t("daily.retry")} />
-                      </span>
-                    )}
-                    {dailyDone && <GameIcon name="check" className="h-4 w-4" />}
-                  </button>
+                  />
 
                   {weeklyShow && (
                     <button
