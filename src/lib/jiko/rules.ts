@@ -227,10 +227,16 @@ export interface JikoLive {
 
 /** 「次へ 進む」が 有効か（6時間 より 前の 合図・始める 前の 合図は 見ない）。 */
 export const RELEASE_TTL_MS = 6 * 60 * 60 * 1000;
+/**
+ * 合図の 時刻は 先生の 端末の 時計で 入る。学生の 端末の 時計が 遅れて いても 進める よう、
+ * 「先の 時刻」は 30分 までは 受けとる（前は 1分。先生の 時計が 1分 以上 進んで いると 学生の 画面が 進まなかった）。
+ */
+export const RELEASE_CLOCK_SKEW_MS = 30 * 60 * 1000;
 export function isReleased(live: JikoLive | null, now: number): boolean {
   if (!live?.releasedAt) return false;
   const rel = Date.parse(live.releasedAt);
-  if (!Number.isFinite(rel) || now - rel > RELEASE_TTL_MS || rel > now + 60_000) return false;
+  if (!Number.isFinite(rel) || now - rel > RELEASE_TTL_MS || rel > now + RELEASE_CLOCK_SKEW_MS)
+    return false;
   const start = live.startedAt ? Date.parse(live.startedAt) : NaN;
   return !Number.isFinite(start) || rel >= start;
 }

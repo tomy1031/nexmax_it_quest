@@ -297,7 +297,7 @@ export async function loadJikoRecords(
       .select("profile_id,status,prep,turns,history,spoke_at,skip_no,live")
       .in("profile_id", [...ids]);
     if (error || !Array.isArray(data)) return { where: "local", records: local };
-    const fromDb = (data as RecordRow[]).map((r) =>
+    const dbRows = (data as RecordRow[]).map((r) =>
       cleanRecord({
         id: r.profile_id,
         status: r.status as JikoStatus,
@@ -309,6 +309,9 @@ export async function loadJikoRecords(
         ...(r.live !== null ? { live: r.live } : {}),
       }),
     );
+    // DB に まだ 無い 学生は、この 端末の 分を 使う（つながらなくて DB に 書けなかった 記録を、開き直しで 失わない）
+    const inDb = new Set(dbRows.map((r) => r.id));
+    const fromDb = [...dbRows, ...local.filter((r) => !inDb.has(r.id) && ids.includes(r.id))];
     return { where: "db", records: fromDb };
   } catch {
     return { where: "local", records: local };
@@ -390,7 +393,11 @@ export async function fetchJikoRoster(
 
 // ── 先生の 端末: 準備の 答え（答えの 記録から 読む） ──
 
-/** 準備の 答えの 行だけを 読む（入社初日の ステージの 答えの うち、新しい 順に 1,000行まで）。読めなければ null。 */
+/**
+ * 準備の 答えの 行だけを 読む（入社初日の ステージの 答えの うち、準備の 行だけを 新しい 順に 1,000行まで）。読めなければ null。
+ * 準備の 行だけに しぼってから 数を 切る（しぼらずに 切ると、学生が 先に 進んで 答えが ふえた あと、準備の 行が 1,000行の 外に 出て
+ * 記録の タブに 準備の 文が 出なく なる）。
+ */
 export async function fetchPrepRows(
   university: string,
   cohort: number,
@@ -409,6 +416,7 @@ export async function fetchPrepRows(
         p_stage: "stage1",
         p_since: null,
       })
+      .like("item_id", "free:jiko:prep:%")
       .order("id", { ascending: false })
       .range(0, 999);
     if (error || !Array.isArray(data)) return null;
