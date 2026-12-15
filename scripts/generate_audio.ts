@@ -174,7 +174,7 @@ function collectAllTasks(): AudioTask[] {
   }
   if (uiText["select.welcome"]) add(uiText["select.welcome"], "nexmax", 1);
   for (const [k, v] of Object.entries(uiText)) {
-    if (/^story\.\d+$/.test(k)) add(v, "nexmax", 1);
+    if (/^story\.(\d+|today)$/.test(k)) add(v, "nexmax", 1);
   }
 
   // Priority 2〜3: 全ステージ（stage1/2/3/3-adv を最優先、続けてその他ステージ）

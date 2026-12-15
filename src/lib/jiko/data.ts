@@ -62,7 +62,6 @@ export const PREP_MODE_ITEM = "jiko:prep:mode";
 
 /** カードの 行の 形（"food=sushi place=kyoto"）。 */
 export function cardsLine(prep: JikoPrep): string {
-  if (prep.mode !== "template") return "";
   const parts: string[] = [];
   for (const [qid, ans] of Object.entries(prep.answers)) {
     if (ans.aCard) parts.push(`${qid}=${ans.aCard}`);
@@ -443,3 +442,28 @@ export const useJikoSettings = create<{
     },
   ),
 );
+
+type JikoField = JikoData["questions"][number]["a"];
+
+/**
+ * 自分で 書く 形で、文から 消えた カードを 外す（聞いて いる 学生の 絵の 問題に、書いて いない 物が 出ない ように）。
+ * テンプレートで 選んだ カードも、自分で 書く に 切りかえた ときに 文に 無ければ 外す。
+ */
+export function syncFreeCards(prep: JikoPrep): JikoPrep {
+  if (prep.mode !== "free") return prep;
+  const answers: JikoPrep["answers"] = {};
+  for (const [qid, ans] of Object.entries(prep.answers)) {
+    const q = JIKO.questions.find((x) => x.id === qid);
+    const text = prep.free[qid] ?? "";
+    const has = (field: JikoField | undefined, id: string | undefined) => {
+      if (!field || !id) return false;
+      const word = (JIKO.cards[field.cards ?? ""] ?? []).find((c) => c.id === id)?.word;
+      return Boolean(word && text.includes(word));
+    };
+    const next = { ...ans };
+    if (!has(q?.a, ans.aCard)) delete next.aCard;
+    if (!has(q?.b, ans.bCard)) delete next.bCard;
+    answers[qid] = next;
+  }
+  return { ...prep, answers };
+}

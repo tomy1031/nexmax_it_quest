@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { logAnswer, logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useAuth } from "@/lib/auth";
@@ -41,7 +41,8 @@ export function JikoPrepPanel({ onDone }: { onDone: () => void }) {
   // 名前は はじめから 入れて おく（書きかえて よい）
   const initial = useMemo<JikoPrep>(() => {
     if (Object.keys(saved.answers).length + Object.keys(saved.free).length > 0) return saved;
-    const p = emptyPrep(saved.mode);
+    // はじめは「自分で 書く」（tomy さん 2026-12-15「デフォは自由入力で」）
+    const p = emptyPrep("free");
     if (nickname.trim()) p.answers = { name: { a: nickname.trim() } };
     return p;
     // 開いた ときに 1回だけ 決める
@@ -50,7 +51,6 @@ export function JikoPrepPanel({ onDone }: { onDone: () => void }) {
   return (
     <JikoPrepForm
       initial={initial}
-      resume={initial === saved}
       onChange={(p) => useJikoPrep.getState().setPrep(p)}
       onDone={(p) => {
         useJikoPrep.getState().setPrep(p);
@@ -93,7 +93,35 @@ function myId(): string | null {
   return useAuth.getState().session?.user.id ?? null;
 }
 
+/** 先生の 端末で 開く 自己紹介タイム（管理者の 画面と 同じ 物。大きいので 開く ときに 読む）。 */
+const JikoTimeInStory = lazy(() =>
+  import("@/app/admin/JikoTime").then((m) => ({ default: m.JikoTimeInStory })),
+);
+
+/**
+ * 台本の panel "jiko-listen"。学生の 端末は 聞く 画面。先生（管理者）の 端末では、その 場で 自己紹介タイムを 開く
+ * （tomy さん 2026-12-15「自己紹介はストーリーの中で行うことです」。docs/design/17_自己紹介.md §3-1）。
+ * 先生が「次へ 進む」を 押すと、先生の ストーリーも 続きへ 進む。
+ */
 export function JikoListenPanel({ onDone }: { onDone: () => void }) {
+  const isAdmin = useAuth((s) => s.isAdmin);
+  const [timeOpen, setTimeOpen] = useState(true);
+  const done = useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    onDone();
+  };
+  if (isAdmin && timeOpen)
+    return (
+      <Suspense fallback={null}>
+        <JikoTimeInStory onReleased={finish} onClose={() => setTimeOpen(false)} />
+      </Suspense>
+    );
+  return <JikoListen onDone={finish} onOpenTime={isAdmin ? () => setTimeOpen(true) : undefined} />;
+}
+
+function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: () => void }) {
   const [live, setLive] = useState<JikoLive | null>(null);
   const [state, setState] = useState<"wait" | "ok" | "missing" | "offline">("wait");
   const [released, setReleased] = useState(false);
@@ -154,6 +182,21 @@ export function JikoListenPanel({ onDone }: { onDone: () => void }) {
           </span>
         </header>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-5">
+          {onOpenTime && (
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#fff1dc] px-4 py-3">
+              <span className="flex-1 text-base font-extrabold">
+                <RubyText text={t("jiko.listenTeacher")} />
+              </span>
+              <button
+                type="button"
+                className="btn btn-primary px-5 py-2"
+                onClick={onOpenTime}
+                data-testid="jiko-listen-open-time"
+              >
+                <RubyText text={t("jiko.open")} />
+              </button>
+            </div>
+          )}
           {released ? (
             <p
               className="pop rounded-2xl bg-[#eefaf3] px-4 py-6 text-center text-2xl font-extrabold text-[#1f7a4d]"

@@ -213,15 +213,10 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   pants: "#3a3d44",
 };
 
-/** 自分の 顔（3D の 自分・チャットの アイコン・修了証）。avatar = アバターの 顔、photo = 写真の 顔。 */
-export type FaceMode = "avatar" | "photo";
-
 export interface Profile {
   name: string;
   nickname: string;
   hasPhoto: boolean;
-  /** 自分の 顔（はじめは アバター。tomy さん 2026-12-10）。写真が 無いときは photo でも アバターに なる。 */
-  faceMode?: FaceMode;
   /** 学校（AUPP / CADT）。空は まだ えらんでいない。academy の profiles.university と同じ値。 */
   university?: "" | "AUPP" | "CADT";
   /** 何期生（1〜5）。0 は まだ えらんでいない。academy の profiles.cohort と同じ値。 */
@@ -365,7 +360,13 @@ export function migrateGame(persisted: unknown, version: number): PersistedState
   // 版4 → 5: 章の おわりの 報告が 増えた
   if (s && !s.wrapReports) s.wrapReports = {};
   // 版5 → 6: 自分の 顔を 選べる ように なった。前から 写真が ある 人も、はじめは アバターの 顔
-  if (version < 6 && s?.profile) s.profile = { ...s.profile, faceMode: "avatar" };
+  // 版6 → 7: 自分の 顔を 選ぶ 所を 消した（キャラクターの 顔は いつも アバター。tomy さん 2026-12-15）。
+  // 版6 で 入れた faceMode は 捨てる（写真そのもの・hasPhoto は 残す）
+  if (version < 7 && s?.profile) {
+    const profile: Partial<Record<string, unknown>> = { ...s.profile };
+    delete profile.faceMode;
+    s.profile = profile as unknown as Profile;
+  }
   return s;
 }
 
@@ -376,7 +377,6 @@ export const useGame = create<GameState>()(
         name: "",
         nickname: "",
         hasPhoto: false,
-        faceMode: "avatar",
         university: "",
         cohort: 0,
       },
@@ -534,7 +534,7 @@ export const useGame = create<GameState>()(
     }),
     {
       name: "nexmax-it-quest:game",
-      version: 6,
+      version: 7,
       storage: createJSONStorage(() => localStorage),
       migrate: migrateGame,
       partialize: (s): PersistedState => ({
@@ -607,11 +607,6 @@ export const useSettings = create<SettingsState>()(
     },
   ),
 );
-
-/** いま 使う 自分の 顔。写真の 顔を 選んで いても、写真が 無ければ アバターの 顔。 */
-export function faceModeOf(profile: Pick<Profile, "faceMode" | "hasPhoto">): FaceMode {
-  return profile.faceMode === "photo" && profile.hasPhoto ? "photo" : "avatar";
-}
 
 /** カタカナ（と長音・中黒・空白）だけか。名前の欄のチェック。 */
 export function isKatakanaName(name: string): boolean {

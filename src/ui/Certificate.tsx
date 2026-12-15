@@ -38,7 +38,7 @@ import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { drawRuby, ensureFont, makeCanvas, roundRect } from "@/factory/text-canvas";
 import { RubyText } from "@/ui/RubyText";
-import { useMyFace } from "@/ui/use-photo";
+import { useAvatarPortrait } from "@/ui/use-photo";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -139,9 +139,8 @@ export function Certificate({
 }) {
   const profile = useGame((s) => s.profile);
   const progress = useGame((s) => s.stages[stageId]);
-  // 自分の 顔（設定の「自分の 顔」に したがう。はじめは アバターの 顔）
-  const face = useMyFace();
-  const photo = face.url;
+  // 自分の 顔は アバターの 顔の 絵（写真は 使わない。tomy さん 2026-12-15）
+  const photo = useAvatarPortrait();
   const [saving, setSaving] = useState(false);
   const date = dateText(progress?.clearedAt);
   const cert = certOf(stageId);
@@ -210,7 +209,6 @@ export function Certificate({
                   src={photo}
                   alt=""
                   data-testid="cert-face"
-                  data-face={face.kind}
                   className="h-full w-full scale-110 object-contain pt-1"
                 />
               ) : (
