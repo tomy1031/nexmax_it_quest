@@ -1,0 +1,39 @@
+name: Hendy Probe
+
+# ヘンディさん（自己紹介タイムの Gemini Live）が 学生の 短い 答えに どう 反応するかを、本物の キーで 試す。
+# 結果は アーティファクト「hendy-probe」（report.md・report.json）。アプリにも リポジトリにも 何も 書きこまない。
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "試す 場面（A,A2,B,B2,C,AF,BF,CF。空で ぜんぶ）"
+        required: false
+        default: ""
+        type: string
+  push:
+    branches: [claude/project-thread-a7zv78]
+    paths: [scripts/hendy_probe.ts, src/lib/jiko/hendy.ts, .github/workflows/hendy-probe.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Talk to Hendy
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npx tsx --tsconfig tsconfig.node.json scripts/hendy_probe.ts --out hendy-probe ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hendy-probe
+          path: hendy-probe/

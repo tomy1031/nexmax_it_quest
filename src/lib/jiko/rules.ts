@@ -293,3 +293,22 @@ export function prepCards(prep: JikoPrep | null): Pick<JikoLive, "food" | "place
     like: prep.answers.like?.aCard ?? null,
   };
 }
+
+/**
+ * 「えーと」「あの」「うーん」だけの 答え（答えに なって いない）か。
+ * 本物の ヘンディさん（Gemini Live）は、これだけの ときに 何も 言わない ことが ある（scripts/hendy_probe.ts）ので、
+ * 画面の 方で 聞きなおす。
+ */
+export function isFiller(text: string): boolean {
+  const core = text.replace(/[\s、。，．,.…!！?？ー〜~っッ]/g, "");
+  return /^(?:え+と?|あ+の?|う+ん?|ん+|エ+ト?|ア+ノ?)?$/.test(core);
+}
+
+/** 同じ 文の くり返し（記録の 呼び出しが 2回 来た ときに、反応も 2回 言う ことが ある）を 1つに する。 */
+export function dedupeReply(text: string): string {
+  const parts = text.trim().match(/[^。！？!?]+[。！？!?]?/g) ?? [];
+  return parts
+    .map((p) => p.trim())
+    .filter((p, i, all) => p && p.replace(/\s/g, "") !== all[i - 1]?.replace(/\s/g, ""))
+    .join("");
+}

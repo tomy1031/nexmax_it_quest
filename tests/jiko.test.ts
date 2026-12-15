@@ -6,6 +6,8 @@ import {
   buildIntro,
   countStatus,
   emptyPrep,
+  dedupeReply,
+  isFiller,
   isReleased,
   listenQuiz,
   mergeRoster,
@@ -234,5 +236,36 @@ describe("聞いて いる 学生", () => {
     expect(isReleased({ ...live, releasedAt: "2027-03-31T12:00:00Z", startedAt: null }, now)).toBe(
       false,
     );
+  });
+});
+
+describe("isFiller（「えーと」だけの 答え）", () => {
+  it("えーと・あの・うーん・無音は 答えに ならない", () => {
+    for (const s of ["えーと", "ええと……", "えっと", "あのー", "うーん", "", " 。"])
+      expect(isFiller(s)).toBe(true);
+  });
+  it("短くても 答えは 答え", () => {
+    for (const s of ["タンです。", "IT", "すし", "ソック", "大阪", "はい", "えび"])
+      expect(isFiller(s)).toBe(false);
+  });
+});
+
+describe("ヘンディさんの 指示文", () => {
+  it("save_answer は 1回だけ・名前には よろしく・えーとには 聞きなおし", async () => {
+    const { hendySystem } = await import("../src/lib/jiko/hendy");
+    for (const fixed of [true, false]) {
+      const s = hendySystem(fixed);
+      expect(s).toMatch(/only one time for each answer/);
+      expect(s).toMatch(/よろしく/);
+      expect(s).toMatch(/filler/);
+    }
+  });
+});
+
+describe("dedupeReply（反応の くり返し）", () => {
+  it("続けて 同じ 文は 1つに する", () => {
+    expect(dedupeReply("いいですね。いいですね。")).toBe("いいですね。");
+    expect(dedupeReply("そうですか。美味しいですね。")).toBe("そうですか。美味しいですね。");
+    expect(dedupeReply("いいですね")).toBe("いいですね");
   });
 });
