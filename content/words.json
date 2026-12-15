@@ -6913,6 +6913,149 @@
         "where": "SES：はじめての 日"
       },
       "example": "高層階の エレベーターで 30階へ 行きます。"
+    },
+    {
+      "id": "kaisha",
+      "word": "会社",
+      "icon": "🏢",
+      "easy": "みんなで 仕事を する 所です。",
+      "en": "company",
+      "kind": "work",
+      "jlpt": "N5",
+      "example": "わたしの 会社は 大阪に あります。"
+    },
+    {
+      "id": "shain",
+      "word": "社員",
+      "icon": "👔",
+      "easy": "会社で 働く 人です。",
+      "en": "employee (company staff)",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "新しい 社員が 3人 来ました。"
+    },
+    {
+      "id": "shigyo",
+      "word": "始業",
+      "icon": "🔔",
+      "easy": "会社の 仕事が 始まる ことです。",
+      "en": "start of the workday",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "始業は 9時です。8時50分に 席に います。"
+    },
+    {
+      "id": "hiruyasumi",
+      "word": "昼休み",
+      "icon": "🍙",
+      "easy": "昼ごはんを 食べる 休みの 時間です。",
+      "en": "lunch break",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "昼休みは 12時から 1時までです。"
+    },
+    {
+      "id": "shigoto",
+      "word": "仕事",
+      "icon": "💼",
+      "easy": "会社で する こと・働く ことです。",
+      "en": "work / job",
+      "kind": "work",
+      "jlpt": "N5",
+      "example": "今日の 仕事は バグ探しです。"
+    },
+    {
+      "id": "namae",
+      "word": "名前",
+      "icon": "📛",
+      "easy": "人や 物を よぶ ときの ことばです。",
+      "en": "name",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "ここに 名前を 書いて ください。"
+    },
+    {
+      "id": "yoroshiku",
+      "word": "よろしく お願いします",
+      "icon": "🤝",
+      "easy": "これから いっしょに する 人への あいさつです。",
+      "en": "nice to work with you (a greeting)",
+      "kind": "work",
+      "jlpt": "N5",
+      "example": "今日から 働きます。よろしく お願いします。"
+    },
+    {
+      "id": "ticket",
+      "word": "チケット",
+      "icon": "🎫",
+      "easy": "する 仕事を 1つ 書いた カードです。",
+      "en": "ticket (one task to do)",
+      "kind": "it",
+      "jlpt": "N3",
+      "example": "ヘンディさんから チケットを もらいました。"
+    },
+    {
+      "id": "tadashii",
+      "word": "正しい",
+      "forms": ["正しく"],
+      "icon": "✅",
+      "easy": "間違いが ない ことです。",
+      "en": "correct / right",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "正しい 金額は 1,100円です。"
+    },
+    {
+      "id": "machigai",
+      "word": "間違い",
+      "icon": "❌",
+      "easy": "正しくない ことです。",
+      "en": "mistake / error",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "ボタンの 字に 間違いが あります。"
+    },
+    {
+      "id": "tochu",
+      "word": "途中",
+      "icon": "⏳",
+      "easy": "始めたけど、まだ 終わって いない ときです。",
+      "en": "in the middle (not finished yet)",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "仕事の 途中でも、日報を 書きます。"
+    },
+    {
+      "id": "kanryo",
+      "word": "完了",
+      "icon": "🏁",
+      "easy": "全部 終わる ことです。",
+      "en": "finished / done",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "チケットの 仕事が 完了しました。"
+    },
+    {
+      "id": "naosu",
+      "word": "直す",
+      "forms": ["直し"],
+      "icon": "🔧",
+      "easy": "間違いを 正しく する ことです。",
+      "en": "to fix / to correct",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "金曜までに バグを 直します。"
+    },
+    {
+      "id": "tashikameru",
+      "word": "確かめる",
+      "forms": ["確かめ"],
+      "icon": "🔍",
+      "easy": "本当に そうか、よく 見る ことです。",
+      "en": "to check / to make sure",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "始める 前に、先輩に 確かめます。"
     }
   ]
 }

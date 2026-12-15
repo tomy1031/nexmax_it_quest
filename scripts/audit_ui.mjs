@@ -18,6 +18,7 @@ import { spawn } from "node:child_process";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { kanaToRomaji } from "../e2e/kana-romaji.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT_DIR = join(ROOT, "e2e-screens", "ui-audit");
@@ -594,7 +595,7 @@ async function main() {
     await page.goto(`${baseUrl}/stages`, { waitUntil: "networkidle" });
     await page.waitForTimeout(800);
     await checkScreen("05_planet");
-    const area1Btn = page.getByTestId("area-tab-day1");
+    const area1Btn = page.getByTestId("area-tab-join");
     if (await area1Btn.isVisible().catch(() => false)) {
       await area1Btn.click();
       await page.waitForSelector('[data-testid="stage-select-screen"]', { timeout: 5000 });
@@ -607,7 +608,7 @@ async function main() {
       await page.waitForTimeout(350);
       await checkScreen("05c_stages_flow");
     }
-    const area2Btn = page.getByTestId("area-tab-day1pm");
+    const area2Btn = page.getByTestId("area-tab-protect");
     if (await area2Btn.isVisible().catch(() => false)) {
       await area2Btn.click();
       await page.waitForTimeout(450);
@@ -615,12 +616,13 @@ async function main() {
     }
     // のこりの エリア（src/app/stage-order.ts の AREAS。エリアごとの 背景の 絵・ステージの 道を 見る）
     for (const [n, id] of [
-      [3, "week1"],
-      [4, "week1end"],
-      [5, "week2"],
-      [6, "weekend2"],
-      [7, "week3"],
-      [8, "later"],
+      [3, "request"],
+      [4, "ses"],
+      [5, "aoba"],
+      [6, "deliver"],
+      [7, "town1"],
+      [8, "town2"],
+      [9, "town3"],
     ]) {
       const btn = page.getByTestId(`area-tab-${id}`);
       if (!(await btn.isVisible().catch(() => false))) continue;
@@ -633,6 +635,37 @@ async function main() {
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "networkidle" });
     await page.waitForTimeout(500);
     await checkScreen("06_certificate");
+
+    // 19. 単語 セット（20語の 一覧・単語 テスト・点。docs/design/04_ことばと読む補助.md §12）
+    await page.goto(`${baseUrl}/words/w1`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="wset-list"]');
+    await checkScreen("19_word_set");
+    await page.goto(`${baseUrl}/words/w2`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="wset-list"][data-set="w2"]');
+    await checkScreen("19b_word_set_w2");
+    await page.click('[data-testid="wset-test-open"]');
+    await page.waitForSelector('[data-testid="wtest-q"]');
+    await checkScreen("19c_word_test");
+    // academy と 同じ 形: 1語ごとに 読みを ローマ字で 打つ → 意味を 4つから 選ぶ。
+    // はじめの 3語は 意味を まちがえる（点と ○× の 一覧を 見る）
+    for (let i = 0; i < 5; i += 1) {
+      const q = page.locator('[data-testid="wtest-q"]');
+      await page.waitForSelector('[data-testid="wtest-q"][data-phase="reading"]');
+      const word = await q.getAttribute("data-word");
+      await page.keyboard.type(kanaToRomaji(await q.getAttribute("data-reading")));
+      await page.keyboard.press("Enter");
+      await page.waitForSelector('[data-testid="wtest-q"][data-phase="meaning"]');
+      if (i === 0) await checkScreen("19e_word_test_meaning");
+      const ids = await q
+        .locator('[data-testid^="wtest-option-"]')
+        .evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
+      const pick = i < 3 ? ids.find((id) => id !== `wtest-option-${word}`) : `wtest-option-${word}`;
+      await q.locator(`[data-testid="${pick}"]`).click();
+      await page.click('[data-testid="wtest-next"]');
+    }
+    await page.waitForSelector('[data-testid="wtest-result"]');
+    await page.waitForTimeout(1800);
+    await checkScreen("19d_word_test_result");
 
     // 07. ステージ1 → この場面のことば（予告）＆ ことばカード（★付き含む）
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {

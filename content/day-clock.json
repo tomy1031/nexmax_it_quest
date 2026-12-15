@@ -4,14 +4,11 @@
     {
       "id": "day1",
       "dayKey": "clock.day1",
-      "areas": ["day1", "day1pm"],
+      "areas": ["join"],
       "steps": {
         "stage1": { "time": "8:30", "img": "station", "labelKey": "clock.stage1" },
         "lunch": { "time": "12:00", "img": "bento", "labelKey": "clock.lunch" },
-        "security": { "time": "13:00", "img": "idcard", "labelKey": "clock.security" },
         "stage2": { "time": "14:00", "img": "magnifier", "labelKey": "clock.stage2" },
-        "irai": { "time": "15:30", "img": "memo", "labelKey": "clock.irai" },
-        "kintai": { "time": "17:30", "img": "clock", "labelKey": "clock.kintai" },
         "konbini": { "time": "18:00", "img": "onigiri", "labelKey": "clock.konbini" }
       }
     }
