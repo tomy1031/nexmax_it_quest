@@ -6512,6 +6512,34 @@
       "img": "jacket.webp"
     },
     {
+      "id": "kagami",
+      "word": "鏡",
+      "icon": "🪞",
+      "easy": "自分の 顔や 服を 見る ガラスです。",
+      "en": "mirror",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "あの 鏡の 前で、着がえられますよ。",
+        "where": "入社式"
+      },
+      "example": "鏡で 服を 見ます。"
+    },
+    {
+      "id": "kakko",
+      "word": "格好",
+      "icon": "🧍",
+      "easy": "服や かみなど、人の 見た目の ことです。",
+      "en": "look / outfit",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "今日は 変わった 格好ですね。",
+        "where": "入社式"
+      },
+      "example": "今日は きれいな 格好ですね。"
+    },
+    {
       "id": "shosho",
       "word": "少々",
       "icon": "⏳",
