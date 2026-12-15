@@ -443,18 +443,52 @@ function civic(c: Craft) {
   c.drum(0, 0.943, 0, 0.025, 0.065, gold, 6);
 }
 
-export const districtLayout: Record<AreaTheme, [number, number, number]> = {
-  join: [0.515, 3, 0.93],
-  tickets: [0.504, 49, 1.22],
-  protect: [0.51, 47, 0.83],
-  request: [0.53, 18, 0.97],
-  ses: [0.55, 24, 1.14],
-  aoba: [0.52, -32, 1],
-  deliver: [0.515, -34, 1.08],
-  town1: [0.55, -24, 1],
-  town2: [0.53, 18, 0.97],
-  town3: [0.504, 49, 1.22],
+/** 建物の 形（#54 で 描いた 8つ。札の 絵 public/img/ui/district-<形>.webp と 同じ）。 */
+export type DistrictLook =
+  "day1" | "day1pm" | "week1" | "week1end" | "week2" | "weekend2" | "week3" | "later";
+/** エリアごとの 建物の 形（src/app/stage-order.ts の AREA_DEFS の iconImg と 合わせる）。 */
+export const districtLookOf: Record<AreaTheme, DistrictLook> = {
+  join: "day1",
+  tickets: "day1pm",
+  protect: "later",
+  request: "day1pm",
+  ses: "week1end",
+  aoba: "day1",
+  deliver: "later",
+  town1: "week1",
+  town2: "week3",
+  town3: "week2",
 };
+/** 形ごとの [大きさ, 札の 高さ]。 */
+const lookSize: Record<DistrictLook, [number, number]> = {
+  day1: [0.515, 0.93],
+  day1pm: [0.504, 1.22],
+  week1: [0.51, 0.83],
+  week1end: [0.53, 0.97],
+  week2: [0.55, 1],
+  weekend2: [0.55, 1.14],
+  week3: [0.52, 1],
+  later: [0.515, 1.08],
+};
+/** 場所ごとの 向き（yaw）。前の 8つの 場所の 向きは そのまま。 */
+const districtYaw: Record<AreaTheme, number> = {
+  join: 3,
+  tickets: 49,
+  protect: 47,
+  request: 18,
+  ses: 24,
+  aoba: -32,
+  deliver: -34,
+  town1: -24,
+  town2: -20,
+  town3: 16,
+};
+export const districtLayout = Object.fromEntries(
+  (Object.keys(districtYaw) as AreaTheme[]).map((id) => {
+    const [size, height] = lookSize[districtLookOf[id]];
+    return [id, [size, districtYaw[id], height]];
+  }),
+) as Record<AreaTheme, [number, number, number]>;
 export function districtAnchor(id: AreaTheme) {
   const { lon, lat } = AREA_GLOBE_COORDS[id];
   const [size, yaw, height] = districtLayout[id];
@@ -470,51 +504,45 @@ export function district(c: Craft, id: AreaTheme) {
   districtFront(c, id);
 }
 export function districtFront(c: Craft, id: AreaTheme) {
-  switch (id) {
-    case "join":
+  switch (districtLookOf[id]) {
+    case "day1":
       office(c, 2, "#425472");
       break;
-    case "tickets":
+    case "day1pm":
       office(c, 3, "#40799b", 1);
       break;
-    case "protect":
-      civic(c);
+    case "week1":
+      shop(c, "#ef3829", "#ffd58a", "#c75435");
+      c.drum(0.32, 0, 0.42, 0.019, 0.142, "#936141", 6);
+      c.drum(0.32, 0.141, 0.42, 0.133, 0.021, ivory, 8);
       break;
-    case "request":
-      office(c, 1, "#258685", 2);
-      c.drum(0.219, 0.669, 0, 0.105, 0.19, "#ef5c35", 8, 0.084);
-      c.drum(0.219, 0.86, 0, 0.11, 0.093, lamp, 8, 0.059);
-      c.drum(0.219, 0.955, 0, 0.016, 0.163, "#2f5464", 6);
-      break;
-    case "ses":
+    case "week1end":
       shop(c, "#d03025", "#ffb958", "#27517b", false);
       c.box(0, 0.64, 0.334, 0.876, 0.185, 0.1, "#e94429");
       for (let i = -2; i <= 2; i++)
         c.pane(i * 0.139, 0.645, 0.387, 0.074, 0.105, i % 2 ? gold : ivory);
       for (const k of [-1, 1]) c.drum(0.441 * k, 0.426, 0.299, 0.087, 0.172, "!#ff6330", 8);
       break;
-    case "aoba":
-      office(c, 2, "#479e6c");
+    case "week2":
+      civic(c);
       break;
-    case "deliver":
-      office(c, 3, "#2a9a8c", 1);
+    case "weekend2":
+      c.m.multiply(new Matrix4().makeTranslation(0, 0, -0.144));
+      pagoda(c, 3);
+      c.m.multiply(new Matrix4().makeTranslation(0, 0, 0.255));
+      torii(c);
       break;
-    case "town1":
-      shop(c, "#ef3829", "#ffd58a", "#c75435");
-      c.drum(0.32, 0, 0.42, 0.019, 0.142, "#936141", 6);
-      c.drum(0.32, 0.141, 0.42, 0.133, 0.021, ivory, 8);
-      break;
-    case "town2":
+    case "week3":
       shop(c, "#198b90", "#fff2bd", "#427194", false);
       c.box(0, 0.701, 0.22, 0.318, 0.305, 0.056, ivory);
       c.pane(0, 0.701, 0.252, 0.218, 0.081, "#e7474b");
       c.pane(0, 0.701, 0.253, 0.081, 0.218, "#e7474b");
       break;
-    case "town3":
-      c.m.multiply(new Matrix4().makeTranslation(0, 0, -0.144));
-      pagoda(c, 3);
-      c.m.multiply(new Matrix4().makeTranslation(0, 0, 0.255));
-      torii(c);
+    case "later":
+      office(c, 1, "#258685", 2);
+      c.drum(0.219, 0.669, 0, 0.105, 0.19, "#ef5c35", 8, 0.084);
+      c.drum(0.219, 0.86, 0, 0.11, 0.093, lamp, 8, 0.059);
+      c.drum(0.219, 0.955, 0, 0.016, 0.163, "#2f5464", 6);
       break;
   }
 }

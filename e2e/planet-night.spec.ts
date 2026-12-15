@@ -81,15 +81,16 @@ test("全クリア後の夜の地球儀が軽量・動きを減らす設定で�
       return true;
     });
   await expect.poll(spin, { timeout: 60000 }).toBe(true);
+  // 裏側の 正面は SES ネオンモール。入社の 日は 地球の 向こうで 押せない
   await expect(page.getByTestId("planet-area-ses")).toBeEnabled();
   await expect(page.getByTestId("planet-area-join")).toBeDisabled();
   await page.screenshot({ path: testInfo.outputPath("globe-night-low.png") });
+  // 京都は 町の 生活2の エリア
   const kyoto = page.getByTestId("area-tab-town2");
   await kyoto.focus();
   await expect(kyoto).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("stage-select-screen")).toHaveAttribute("data-night", "true");
-  // エリア8（町の 生活2）は ごみ出しが 先頭。京都の タブを 押して 開く。
   await page.getByTestId("stage-tab-kyoto").click();
   await expect(page.getByTestId("stage-card-kyoto")).toBeVisible();
   expect(errors).toEqual([]);

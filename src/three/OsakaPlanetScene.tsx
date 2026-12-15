@@ -349,6 +349,7 @@ function OsakaPlanetRig<Id extends string | number>({
             areas.find((a) => a.spots.some((s) => s.isNew && !s.cleared))?.id ??
             "join"
           }
+          active={areas.map((a) => a.id)}
           onHover={onHoverArea}
           onSelect={(id) => {
             if (pinElsRef.current[id]?.disabled === false) onSelectArea(id);
