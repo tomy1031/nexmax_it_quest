@@ -57,6 +57,7 @@ import {
   kyuryoFile,
   iraiFile,
   kintaiFile,
+  horensoFile,
   yukyuFile,
   dressCodeFile,
   dayClockFile,
@@ -633,6 +634,40 @@ const IRAI_SKIP = new Set([
       "id",
       "correct",
     ]),
+  );
+}
+// ── 3つの 伝え方（content/horenso.json。docs/design/19_案件の構成.md §5） ──
+// id・箱の id・答えの 記録の id（parts）・色・絵文字・英語は 学生が 読む 日本語では ない。
+{
+  const path = "content/horenso.json";
+  const data = check(path, horensoFile);
+  if (data) {
+    parsed.set(path, data);
+    const boxIds = data.boxes.map((b) => b.id);
+    if (new Set(boxIds).size !== boxIds.length) errors.push(`${path}: 箱の id が 重なる`);
+    for (const b of data.boxes) {
+      if (!data.cards.some((c) => c.box === b.id))
+        errors.push(`${path}: 箱「${b.id}」に 入る カードが 無い`);
+      // 名前は 場面3まで 出さない（箱の 札・カードの 文には 書かない）
+      if (b.label.includes(b.name)) errors.push(`${path}: 箱「${b.id}」の 札に 名前が 入って いる`);
+    }
+    const names = data.boxes.map((b) => b.name);
+    for (const c of data.cards)
+      if (names.some((n) => c.sample.includes(n) || c.reason.includes(n)))
+        errors.push(`${path}: カード「${c.id}」に 名前（報告・連絡・相談）が 入って いる`);
+    for (const sc of data.scenes) {
+      const name = data.boxes.find((b) => b.id === sc.box)!.name;
+      if (!sc.frame.includes(name))
+        errors.push(`${path}: 場面「${sc.id}」の 型に「${name}」が 無い`);
+    }
+    if (names.some((n) => data.mihon.includes(n)) === false)
+      errors.push(`${path}: 見本の 文に 名前が 無い`);
+  }
+  collect(
+    readJson(path),
+    path,
+    undefined,
+    new Set(["$comment", "id", "icon", "color", "en", "box", "parts", "week", "words", "target"]),
   );
 }
 // ── 有給休暇（content/yukyu.json。docs/design/12_1日目の流れ.md §6 の 11） ──

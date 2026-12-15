@@ -41,6 +41,7 @@ const LEARNER_FILES = [
   "content/bug-tasks.json",
   "content/talks.json",
   "content/reports.json",
+  "content/horenso.json",
   ...dir("content/meetings"),
   ...dir("content/listenings"),
 ];

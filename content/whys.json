@@ -630,6 +630,15 @@
       "en": "This is a park. Anyone can come in. Children play here and people take a rest. Some parks are also the meeting place for an earthquake.",
       "image": "/img/tips/basho-koen.webp",
       "pose": "guide"
+    },
+    {
+      "id": "horenso-naze",
+      "title": "なぜ 日本の 会社は 報連相を しますか？",
+      "text": "チームで 仕事を する からです。",
+      "more": "1人が 知って いる ことを、みんなが 早く 知ると、問題が 小さい うちに 直せます。",
+      "en": "Because work in a Japanese company is done as a team. When what one person knows is shared early, problems can be fixed while they are still small. Ho-ren-so (report, inform, consult) is how the team keeps everyone informed.",
+      "image": "/img/tips/why-horenso-naze.webp",
+      "pose": "guide"
     }
   ]
 }

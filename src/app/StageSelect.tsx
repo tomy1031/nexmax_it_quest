@@ -39,6 +39,7 @@ import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
+import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
 import toritsugi from "@content/stages/toritsugi.json";
 import ame from "@content/stages/ame.json";
@@ -121,6 +122,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   security: "pin",
   irai: "menu",
   kintai: "clock",
+  horenso: "speak",
   yukyu: "wave",
   toritsugi: "transfer",
   kyuryo: "yen",
@@ -301,6 +303,7 @@ export function StageSelect() {
   const securityOpen = isOpen("security");
   const iraiOpen = isOpen("irai");
   const kintaiOpen = isOpen("kintai");
+  const horensoOpen = isOpen("horenso");
   const yukyuOpen = isOpen("yukyu");
   const toritsugiOpen = isOpen("toritsugi");
   const stage3Open = isOpen(3);
@@ -1747,6 +1750,25 @@ export function StageSelect() {
                     />
                   )}
 
+                  {/* 3つの 伝え方（第4週の 金曜の レクチャー。docs/design/19_案件の構成.md §5） */}
+                  {tab === "horenso" && (
+                    <StageTicketCard
+                      stageNo="horenso"
+                      badgeKey="select.horenso"
+                      stageId="horenso"
+                      stage={horenso}
+                      stops={HORENSO_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dce8f6_0%,#eef2f8_55%,#fff1e2_100%)]"
+                      badgeBg="bg-[#1d3557]"
+                      unlocked={horensoOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/horenso?from=${section}` : "/stage/horenso")
+                      }
+                    />
+                  )}
+
                   {/* 有給休暇（2日目以降。docs/design/12_1日目の流れ.md §6 の 11） */}
                   {tab === "yukyu" && (
                     <StageTicketCard
@@ -2304,6 +2326,13 @@ const KINTAI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "laptop", key: "kintai.stop1" },
   { img: "chair", key: "kintai.stop2" },
   { img: "idcard", key: "kintai.stop3" },
+];
+
+const HORENSO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "horenso.stop1" },
+  { img: "memo", key: "horenso.stop2" },
+  { img: "point", key: "horenso.stop3" },
+  { img: "chat", key: "horenso.stop4" },
 ];
 
 const YUKYU_STOPS: readonly { img: string; key: UiKey }[] = [

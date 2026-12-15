@@ -7000,6 +7000,29 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "始める 前に、先輩に 確かめます。"
+    },
+    {
+      "id": "wakeru",
+      "word": "分ける",
+      "forms": ["分け", "分けて", "分けま"],
+      "icon": "🗂️",
+      "easy": "いくつかの 物を、ちがう 所に 入れる ことです。",
+      "en": "to sort / to divide",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": { "text": "前に 書いた 文を 分けよう", "where": "3つの 伝え方" },
+      "example": "書いた 文を 3つの 箱に 分けます。"
+    },
+    {
+      "id": "spec",
+      "word": "仕様",
+      "icon": "📄",
+      "easy": "作る 物が どう 動くかを 決めた ことです。",
+      "en": "specification (how the product should work)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": { "text": "仕様の 文が、2つの 意味に 読めます。", "where": "3つの 伝え方" },
+      "example": "作る 前に 仕様を 読みます。"
     }
   ]
 }
