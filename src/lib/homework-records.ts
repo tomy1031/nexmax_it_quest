@@ -4,7 +4,7 @@ import { fakeProgress } from "@/lib/progress-fake";
 
 /**
  * スキットの 発表の 記録の 読み書き（先生の 端末。docs/design/04_ことばと読む補助.md §13）。
- * DB の 表は マイグレーション supabase/migrations/20261216000000_itquest_skit_records.sql。**入れるのは tomy さんの OK の あと**。
+ * DB の 表は マイグレーション supabase/migrations/20261216000000_itquest_skit_records.sql。tomy さんの OK（2026-12-15）で DB に 入れた。
  * 表が まだ 無い・つながらない ときは、先生の 端末だけに 残す（localStorage。src/lib/jiko/data.ts と 同じ 形）。
  * 声は 残さない（状態と 日時だけ）。
  */
