@@ -18,6 +18,7 @@ export function AreaDistrict3D<Id extends string | number>({
   season,
   night,
   low,
+  still,
   highlighted,
   onClick,
   onHover,
@@ -26,6 +27,7 @@ export function AreaDistrict3D<Id extends string | number>({
   season: Season;
   night: boolean;
   low: boolean;
+  still: boolean;
   highlighted: boolean;
   onClick: () => void;
   onHover: (on: boolean) => void;
@@ -40,6 +42,11 @@ export function AreaDistrict3D<Id extends string | number>({
   const groupRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
+    if (still) {
+      ringRef.current?.scale.setScalar(highlighted ? 1.12 : 1);
+      groupRef.current?.scale.setScalar(1);
+      return;
+    }
     const t = state.clock.elapsedTime;
     if (ringRef.current) {
       const s = highlighted ? 1.18 + Math.sin(t * 5) * 0.06 : 1 + Math.sin(t * 2) * 0.03;

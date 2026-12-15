@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { useEffect, useMemo, useRef, type ReactNode, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { useSettings } from "@/lib/store";
 import type { Season } from "@/lib/season";
@@ -25,6 +25,7 @@ export type PlanetPinState = {
  * 8つのエリアを球面いっぱいに配置。選んだエリアへカメラがズームしてステージ選択へ移る。
  */
 export function OsakaPlanetScene<Id extends string | number>({
+  children,
   areas,
   hoveredArea,
   focusedArea,
@@ -35,6 +36,7 @@ export function OsakaPlanetScene<Id extends string | number>({
   onHoverArea,
   pinElsRef,
 }: {
+  children: ReactNode;
   areas: readonly TownArea<Id>[];
   hoveredArea: AreaTheme | null;
   focusedArea: AreaTheme | null;
@@ -49,6 +51,8 @@ export function OsakaPlanetScene<Id extends string | number>({
   const dragRef = useRef({
     down: false,
     moved: false,
+    startX: 0,
+    startY: 0,
     lastX: 0,
     lastY: 0,
     rotY: -0.05,
@@ -78,13 +82,17 @@ export function OsakaPlanetScene<Id extends string | number>({
 
   return (
     <div
-      className="h-full w-full cursor-grab active:cursor-grabbing"
+      className="relative h-full w-full cursor-grab active:cursor-grabbing"
       style={{ touchAction: "none" }}
       data-testid="osaka-planet-canvas"
       onPointerDown={(e) => {
         if (enteringArea || !e.isPrimary || e.button !== 0) return;
         // 回転中にエリアのピンが指の下を通っても、ドラッグを途中で切らない。
-        if (e.target instanceof Element) e.target.setPointerCapture(e.pointerId);
+        const target =
+          e.target instanceof Element ? (e.target.closest("button") ?? e.target) : e.currentTarget;
+        target.setPointerCapture(e.pointerId);
+        dragRef.current.startX = e.clientX;
+        dragRef.current.startY = e.clientY;
         dragRef.current.down = true;
         dragRef.current.moved = false;
         dragRef.current.lastX = e.clientX;
@@ -98,7 +106,9 @@ export function OsakaPlanetScene<Id extends string | number>({
         if (!e.isPrimary || !dragRef.current.down || enteringArea) return;
         const dx = e.clientX - dragRef.current.lastX;
         const dy = e.clientY - dragRef.current.lastY;
-        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragRef.current.moved = true;
+        // ゆっくり1pxずつ動かしても、押した位置からの距離で判定。
+        if (Math.hypot(e.clientX - dragRef.current.startX, e.clientY - dragRef.current.startY) > 5)
+          dragRef.current.moved = true;
         dragRef.current.lastX = e.clientX;
         dragRef.current.lastY = e.clientY;
         dragRef.current.rotY += dx * 0.0075;
@@ -107,8 +117,18 @@ export function OsakaPlanetScene<Id extends string | number>({
           -0.62,
           0.62,
         );
-        dragRef.current.velY = dx * 0.006;
-        dragRef.current.velX = dy * 0.004;
+        dragRef.current.velY = THREE.MathUtils.clamp(dx * 0.002, -0.055, 0.055);
+        dragRef.current.velX = THREE.MathUtils.clamp(dy * 0.0015, -0.04, 0.04);
+      }}
+      onClickCapture={(e) => {
+        if (dragRef.current.moved && e.detail > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      onPointerCancel={() => {
+        dragRef.current.down = false;
+        dragRef.current.moved = true;
       }}
       onPointerUp={(e) => {
         if (e.isPrimary) dragRef.current.down = false;
@@ -150,6 +170,7 @@ export function OsakaPlanetScene<Id extends string | number>({
           pinElsRef={pinElsRef}
         />
       </Canvas>
+      {children}
     </div>
   );
 }
@@ -234,16 +255,17 @@ function OsakaPlanetRig<Id extends string | number>({
     // ターゲット回転（ドック選択やズーム時）
     if (dr.targetRotY !== null && dr.targetRotX !== null) {
       const k = enteringArea ? 10 : 6;
-      dr.rotY = THREE.MathUtils.lerp(dr.rotY, dr.targetRotY, 1 - Math.exp(-k * d));
-      dr.rotX = THREE.MathUtils.lerp(dr.rotX, dr.targetRotX, 1 - Math.exp(-k * d));
+      dr.rotY = THREE.MathUtils.lerp(dr.rotY, dr.targetRotY, reduced ? 1 : 1 - Math.exp(-k * d));
+      dr.rotX = THREE.MathUtils.lerp(dr.rotX, dr.targetRotX, reduced ? 1 : 1 - Math.exp(-k * d));
       if (Math.abs(dr.rotY - dr.targetRotY) < 0.004 && Math.abs(dr.rotX - dr.targetRotX) < 0.004) {
         dr.targetRotY = null;
         dr.targetRotX = null;
       }
     } else if (!dr.down) {
       // 慣性＋ゆっくり自転（ホバー中や動き軽減設定では止める）
-      dr.rotY += dr.velY;
-      dr.rotX = THREE.MathUtils.clamp(dr.rotX + dr.velX, -0.62, 0.62);
+      if (reduced) dr.velY = dr.velX = 0;
+      dr.rotY += dr.velY * d * 60;
+      dr.rotX = THREE.MathUtils.clamp(dr.rotX + dr.velX * d * 60, -0.62, 0.62);
       dr.velY *= Math.pow(0.06, d);
       dr.velX *= Math.pow(0.06, d);
       if (!reduced && !hoveredArea && !enteringArea && Math.abs(dr.velY) < 0.0005) {
@@ -254,9 +276,18 @@ function OsakaPlanetRig<Id extends string | number>({
     // カメラのズームイン演出（エリア選択時）
     const targetZ = enteringArea ? 4.2 : Math.max(9.6, (8.6 * size.height) / size.width);
     const targetY = enteringArea ? 0.1 : 0.2;
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 1 - Math.exp(-7 * d));
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 1 - Math.exp(-7 * d));
+    camera.position.z = THREE.MathUtils.lerp(
+      camera.position.z,
+      targetZ,
+      reduced ? 1 : 1 - Math.exp(-7 * d),
+    );
+    camera.position.y = THREE.MathUtils.lerp(
+      camera.position.y,
+      targetY,
+      reduced ? 1 : 1 - Math.exp(-7 * d),
+    );
     camera.lookAt(0, -0.04, 0);
+    camera.updateMatrixWorld();
 
     const g = globeRef.current;
     if (!g) return;
@@ -267,7 +298,7 @@ function OsakaPlanetRig<Id extends string | number>({
     g.updateMatrixWorld(true);
 
     // エリアのピンを 3D → 2D 画面座標へ同期（React 再描画ゼロで 60fps）
-    tmpCamDir.copy(camera.position).normalize();
+    tmpCamDir.copy(camera.position).sub(g.position).normalize();
     for (const { area, localAnchor } of anchors) {
       const btn = pinElsRef.current[area.id];
       if (!btn) continue;
@@ -280,19 +311,22 @@ function OsakaPlanetRig<Id extends string | number>({
       const sy =
         (-proj.y * 0.5 + 0.5) * size.height -
         Math.min(38, size.height * 0.054) * Math.max(0, facing);
-      // 球体の表側（facing > 0.14）にあるエリアだけ明るく押せる
-      const front = facing > 0.14;
+      // 遠近投影の地平線。裏の建物は地球の向こうなのでピンも当たり判定も隠す。
+      const horizon = PLANET_RADIUS / camera.position.distanceTo(g.position);
+      const front = facing > horizon;
       const opacity = enteringArea
         ? enteringArea === area.id
           ? 1
           : 0
         : front
-          ? THREE.MathUtils.clamp((facing - 0.14) * 2.6, 0, 1)
+          ? THREE.MathUtils.clamp((facing - horizon) * 4.5, 0, 1)
           : 0;
       const scale = front ? 0.84 + THREE.MathUtils.clamp(facing, 0, 1) * 0.16 : 0.72;
       btn.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -110%) scale(${scale.toFixed(3)})`;
       btn.style.opacity = opacity.toFixed(3);
-      btn.style.pointerEvents = opacity > 0.5 && !enteringArea ? "auto" : "none";
+      const visible = opacity > 0.5 && !enteringArea;
+      btn.style.pointerEvents = visible ? "auto" : "none";
+      if (btn.disabled === visible) btn.disabled = !visible;
       btn.style.zIndex = String(Math.round(20 + facing * 20));
     }
   });
@@ -320,7 +354,7 @@ function OsakaPlanetRig<Id extends string | number>({
 
       {/* 回転する大阪の星本体 */}
       <group ref={globeRef}>
-        <mesh>
+        <mesh onClick={(e) => e.stopPropagation()} onPointerOver={(e) => e.stopPropagation()}>
           <sphereGeometry args={[PLANET_RADIUS, 48, 36]} />
           <meshStandardMaterial map={surfaceTex} roughness={0.86} metalness={0.02} />
         </mesh>
@@ -333,8 +367,11 @@ function OsakaPlanetRig<Id extends string | number>({
             season={season}
             night={night}
             low={low}
+            still={reduced}
             highlighted={hoveredArea === area.id || enteringArea === area.id}
-            onClick={() => onSelectArea(area.id)}
+            onClick={() => {
+              if (pinElsRef.current[area.id]?.disabled === false) onSelectArea(area.id);
+            }}
             onHover={(on) => onHoverArea(on ? area.id : null)}
           />
         ))}
