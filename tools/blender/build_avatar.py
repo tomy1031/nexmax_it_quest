@@ -33,7 +33,7 @@ OUT_BLEND = os.path.join(ROOT, "tools", "blender", "avatar.blend")
 R = 0.29
 HX, HY, HZ = R * 1.08, R * 1.0, R * 0.95
 HEAD_Z = 0.86
-SHOULDER = (0.155, 0.555)  # (x, z)
+SHOULDER = (0.143, 0.542)  # (x, z)
 HIP = (0.062, 0.3)
 FABRIC_TILE = 0.25  # 布の模様の UV の 1 = 0.25m
 
@@ -171,16 +171,36 @@ def empty(name, loc):
 # ---------------------------------------------------------------- 体
 
 
+def tailored_panel(name, points, depth):
+    """えりの表裏を分け、斜めから見たときも厚みを残す。"""
+    bm = bmesh.new()
+    # 肩から胸の曲面へ沿わせる。えりの外端は身頃の中へ戻す。
+    def surface(x, z):
+        shoulder = max(0, (z - .185) / .105)
+        if name == "collar":
+            return depth - .045 * shoulder**2 - 3.65 * x*x
+        return depth - .037 * shoulder**2 - 3.65 * x*x
+    front = [bm.verts.new((x, -surface(x,z), HIP[1] + z)) for x, z in points]
+    back = [bm.verts.new((x, -surface(x,z) + .014, HIP[1] + z)) for x, z in points]
+    bm.faces.new(front)
+    bm.faces.new(list(reversed(back)))
+    for i in range(len(front)):
+        j = (i + 1) % len(front)
+        bm.faces.new((front[i], back[i], back[j], front[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    return new_obj(name, bm, subdiv=0)
+
+
 def build_body():
     hz = HIP[1]
     # 胴（上着）。どの服も この形の上に色をぬる。肩はなで肩・おなかは まるい
     torso = [
         (0.0, hz - 0.01),
-        (0.118, hz),
-        (0.128, hz + 0.06),
-        (0.135, hz + 0.13),
-        (0.138, hz + 0.19),
-        (0.125, hz + 0.25),
+        (0.122, hz),
+        (0.126, hz + 0.06),
+        (0.122, hz + 0.13),
+        (0.128, hz + 0.19),
+        (0.113, hz + 0.25),
         (0.085, hz + 0.29),
         (0.0, hz + 0.31),
     ]
@@ -191,8 +211,8 @@ def build_body():
         (0.112, hz),
         (0.116, hz + 0.05),
         (0.126, hz + 0.12),
-        (0.136, hz + 0.19),
-        (0.12, hz + 0.25),
+        (0.123, hz + 0.19),
+        (0.108, hz + 0.25),
         (0.08, hz + 0.29),
         (0.0, hz + 0.31),
     ]
@@ -200,42 +220,35 @@ def build_body():
     # スーツ: すそが少し ひろがる上着の下の部分
     lathe(
         "top_suitHem",
-        [(0.13, hz - 0.03), (0.142, hz + 0.0), (0.14, hz + 0.06), (0.0001, hz + 0.06)],
+        [(0.132, hz - 0.012), (0.138, hz + 0.0), (0.129, hz + 0.06), (0.0001, hz + 0.06)],
         sy=0.84,
     )
     # シャツの V（スーツ）・ネクタイ・リボン・えり
-    bm = bmesh.new()
-    zf = -0.112
-    pts = [(-0.05, hz + 0.27), (0.05, hz + 0.27), (0.0, hz + 0.15)]
-    vs = [bm.verts.new((x, zf, z)) for x, z in pts]
-    vs2 = [bm.verts.new((x, zf + 0.012, z)) for x, z in pts]
-    bm.faces.new(vs)
-    bm.faces.new(list(reversed(vs2)))
-    for i in range(3):
-        j = (i + 1) % 3
-        bm.faces.new((vs[i], vs2[i], vs2[j], vs[j]))
-    new_obj("shirt_suitV", bm, subdiv=0)
-    lathe("tie_suitTie", [(0.0, hz + 0.1), (0.02, hz + 0.12), (0.016, hz + 0.23), (0.012, hz + 0.26), (0.0, hz + 0.27)],
-          seg=4, sx=1.0, sy=0.35, offset=(0, -0.118), subdiv=0)
+    shirt = [tailored_panel("bib", [(-.068,.268), (0,.279), (.068,.268), (.045,.197), (0,.103), (-.045,.197)], .117)]
+    # 台えりを一周させ、首とシャツの間が斜めからも途切れないようにする。
+    shirt.append(lathe("stand", [(.048,.566),(.081,.574),(.076,.594),(.064,.603),(.048,.601),(.046,.579)], sy=.94, seg=24))
+    lapel = []
+    for sign in (-1, 1):
+        shirt.append(tailored_panel("collar", [(sign*x, z) for x,z in [
+            (.002,.251), (.048,.287), (.067,.261), (.04,.209)]], .135))
+        lapel.append(tailored_panel("lapel", [(sign*x, z) for x,z in [
+            (.055,.287), (.096,.244), (.074,.222), (.098,.21), (.008,.098), (.043,.197)]], .119))
+        lapel.append(tailored_panel("welt", [(sign*x,z) for x,z in [
+            (.054,.059), (.09,.07), (.087,.053), (.053,.045)]], .113))
+    join("shirt_suitV", shirt)
+    join("dark_suitLapel", lapel)
+    knot = tailored_panel("knot", [(-.022,.255),(.022,.255),(.013,.223),(-.013,.223)],.137)
+    blade = tailored_panel("blade", [(-.012,.227),(.012,.227),(.023,.137),(0,.117),(-.023,.137)],.13)
+    join("tie_suitTie", [knot,blade])
+    join("brass_suitButtons", [
+        ellipsoid("brass", (0,-.111,hz+z), (.009,.009,.009), seg=12, rings=8, subdiv=0)
+        for z in (.081,.036)])
     ribbon = [
-        ellipsoid("tie_ribbonL", (-0.028, -0.124, hz + 0.255), (0.026, 0.012, 0.017), subdiv=0),
-        ellipsoid("tie_ribbonR", (0.028, -0.124, hz + 0.255), (0.026, 0.012, 0.017), subdiv=0),
-        ellipsoid("tie_ribbonK", (0.0, -0.128, hz + 0.255), (0.011, 0.012, 0.012), subdiv=0),
+        ellipsoid("tie_ribbonL", (-0.029, -0.122, hz + 0.248), (0.028, 0.016, 0.021), subdiv=0),
+        ellipsoid("tie_ribbonR", (0.029, -0.122, hz + 0.248), (0.028, 0.016, 0.021), subdiv=0),
+        ellipsoid("tie_ribbonK", (0.0, -0.135, hz + 0.248), (0.013, 0.013, 0.015), subdiv=0),
     ]
     join("tie_suitRibbon", ribbon)
-    lapel = []
-    for sx in (-1, 1):
-        bm = bmesh.new()
-        p = [(sx * 0.052, hz + 0.272), (sx * 0.018, hz + 0.19), (sx * 0.06, hz + 0.13)]
-        vs = [bm.verts.new((x, -0.116, z)) for x, z in p]
-        vs2 = [bm.verts.new((x, -0.122, z)) for x, z in p]
-        bm.faces.new(vs)
-        bm.faces.new(list(reversed(vs2)))
-        for i in range(3):
-            j = (i + 1) % 3
-            bm.faces.new((vs[i], vs2[i], vs2[j], vs[j]))
-        lapel.append(new_obj("dark_lapel", bm, subdiv=0))
-    join("dark_suitLapel", lapel)
     # パーカー: フード・ポケット・ひも
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=False, segments=24, radius1=0.1, radius2=0.1, depth=0.01)
@@ -272,7 +285,7 @@ def build_body():
     # 下: ズボンのこし・スカート
     lathe(
         "bottom_hips",
-        [(0.0, hz - 0.06), (0.1, hz - 0.055), (0.12, hz - 0.01), (0.119, hz + 0.03), (0.0, hz + 0.035)],
+        [(0.0, hz - 0.04), (0.1, hz - 0.035), (0.117, hz - 0.01), (0.119, hz + 0.03), (0.0, hz + 0.035)],
         sy=0.82,
     )
     lathe(
@@ -286,7 +299,7 @@ def build_body():
         origin = (sx * HIP[0], 0, HIP[1])
         lathe(
             f"leg_{side}",
-            [(0.0, 0.035), (0.05, 0.04), (0.052, 0.14), (0.055, hz - 0.03), (0.0, hz - 0.01)],
+            [(0.0, 0.035), (0.051, 0.045), (0.054, 0.074), (0.049, 0.088), (0.057, 0.19), (0.059, hz - 0.03), (0.0, hz - 0.01)],
             seg=20,
             offset=(sx * HIP[0], 0.0),
             origin=origin,
@@ -296,14 +309,15 @@ def build_body():
         x = sx * HIP[0]
         # 革ぐつ: 低めで すっきり。かかとに 小さな ヒール（tomy さん 2026-11-23「かわぐつ、スニーカー、サンダルを選べるように」）
         join(f"shoe_leather_{side}", [
-            ellipsoid("lb", (x, -0.03, 0.03), (0.052, 0.09, 0.032), origin=origin),
-            ellipsoid("lh", (x, 0.036, 0.016), (0.044, 0.03, 0.017), origin=origin),
+            ellipsoid("lb", (x, -0.03, 0.03), (0.059, 0.096, 0.038), origin=origin),
+            ellipsoid("lh", (x, 0.036, 0.016), (0.051, 0.044, 0.017), origin=origin),
         ])
         # スニーカー: ふっくら高め・白い くつ底と ひも
         ellipsoid(f"shoe_sneaker_{side}", (x, -0.024, 0.042), (0.06, 0.088, 0.044), origin=origin)
         join(f"white_sneakerSole_{side}", [
             ellipsoid("ss", (x, -0.024, 0.013), (0.065, 0.095, 0.018), origin=origin),
-            ellipsoid("sl", (x, -0.058, 0.074), (0.026, 0.036, 0.01), origin=origin),
+            *[ellipsoid("lace", (x, -.057-.014*i, .083-.005*i), (.038,.0045,.0045),
+                        seg=12, rings=6, origin=origin, subdiv=0) for i in range(3)],
         ])
         # サンダル: うすい くつ底・足（はだ）・2本の ベルト
         ellipsoid(f"dark_sandalSole_{side}", (x, -0.026, 0.009), (0.06, 0.094, 0.011), origin=origin)
@@ -316,15 +330,20 @@ def build_body():
     # 腕（肩が原点）。そで・手（ミトン）・カフス（スーツのシャツ）
     for side, sx in (("L", 1), ("R", -1)):
         origin = (sx * SHOULDER[0], 0, SHOULDER[1])
-        x = sx * (SHOULDER[0] + 0.01)
-        lathe(
+        x = sx * (SHOULDER[0] + 0.005)
+        sleeve = lathe(
             f"sleeve_{side}",
-            [(0.0, SHOULDER[1] - 0.17), (0.04, SHOULDER[1] - 0.165), (0.044, SHOULDER[1] - 0.05),
-             (0.046, SHOULDER[1]), (0.0, SHOULDER[1] + 0.03)],
+            [(0.0, SHOULDER[1] - 0.17), (0.043, SHOULDER[1] - 0.165), (0.044, SHOULDER[1] - 0.135), (0.043, SHOULDER[1] - 0.05),
+             (0.042, SHOULDER[1] - 0.01), (0.031, SHOULDER[1] + 0.011), (0.0, SHOULDER[1] + 0.019)],
             seg=18,
             offset=(x, 0.0),
             origin=origin,
         )
+        # 肩の頂点を首へ寄せ、外側を下げて身頃から袖へ連続する傾斜に。
+        for v in sleeve.data.vertices:
+            weight = smoothstep(-.085, .018, v.co.z)
+            v.co.z += (.006 - .49 * sx * v.co.x) * weight
+            v.co.x -= sx * .013 * weight
         lathe(
             f"cuff_{side}",
             [(0.0, SHOULDER[1] - 0.175), (0.041, SHOULDER[1] - 0.172), (0.041, SHOULDER[1] - 0.15), (0.0, SHOULDER[1] - 0.148)],
@@ -337,7 +356,7 @@ def build_body():
 
     # 耳
     for side, sx in (("L", 1), ("R", -1)):
-        ellipsoid(f"ear_{side}", (sx * HX * 0.98, 0.012, HEAD_Z - 0.03), (0.03, 0.046, 0.05))
+        ellipsoid(f"ear_{side}", (sx * HX * .982, -0.044, HEAD_Z - 0.043), (0.046, 0.034, 0.053))
 
     # めがね
     gl = []
@@ -475,6 +494,24 @@ def cap(name, cut, vol, taper=None, cols=88, rows=30, thick=0.05):
     hd = lambda phi: Vector((math.sin(phi), -math.cos(phi), 0.0))
     center = Vector((0, 0, HEAD_Z))
 
+    # 大きな房を頭頂から毛先まで連続させる。頭頂では凹凸をゼロにし、分け目で流れを変える。
+    base_vol = vol
+    sculpt = name not in ("hair_buzz", "tb_under", "hair_afro", "hair_curly", "hair_twoblock")
+    parted = name in ("hair_side", "hair_model", "hair_shichisan", "hair_clipbob", "hair_longwave")
+    long = name in ("hair_long", "hair_longwave", "hair_bob", "hair_lob", "hair_wavy", "hair_hime", "hair_mash", "hair_halfup")
+    def volume(phi, th):
+        r = base_vol(phi, th)
+        if not sculpt:
+            return r
+        weight = math.sin(th)**1.7
+        flow = phi + (.72 if parted else .15) * (th - 1.17) * max(0, math.cos(phi))
+        phase = (9 if long else 8) * flow + .55 * math.sin(3 * flow)
+        groove = (.5 + .5 * math.cos(phase))**3
+        # 房の頂点は同じ面の上で盛り上げ、前髪の根元に継ぎ目を作らない。
+        crest = max(0, math.cos(phi))**3 * (.5-.5*math.cos(phase))
+        return r + weight * (.027 - .056 * groove + .047 * crest + .009 * math.cos(3 * phi))
+    vol = volume
+
     def outer(phi, s):
         if s <= math.pi / 2:
             k = vol(phi, s)
@@ -485,7 +522,16 @@ def cap(name, cut, vol, taper=None, cols=88, rows=30, thick=0.05):
         d = (s - math.pi / 2) * HZ
         length = max(1e-4, (cut(phi) - math.pi / 2) * HZ)
         w = taper(phi, min(1.2, d / length)) if taper else 1.0
-        return Vector((HX * k * w * math.sin(phi), -HY * k * w * math.cos(phi), HEAD_Z - d))
+        if long:
+            f = min(1, d / length)
+            # 毛先は内に寄せ、外側の面には広いS字のうねりを残す。
+            w += smoothstep(0,.3,f) * (.028 * math.sin(9*phi + 2.5*f) - .065 * f**4)
+            d -= .027 * f**3 * (.5 + .5 * math.cos(9*phi))
+        # あごをまたぐ横髪だけ、頬の下から肩に向けて後ろへ流す。
+        sweep = 0
+        if name in ("hair_long", "hair_longwave", "hair_halfup", "hair_lob"):
+            sweep = .058 * smoothstep(.065, .26, d) * smoothstep(.0, .47, math.cos(phi))
+        return Vector((HX * k * w * math.sin(phi), -HY * k * w * math.cos(phi) + sweep, HEAD_Z - d))
 
     def inner(phi, s):
         p = outer(phi, s)
@@ -584,9 +630,17 @@ def finish_hair(name, parts, shine=True):
     hc = Vector((0, 0, HEAD_Z))
     for i, v in enumerate(me.vertices):
         d = (Vector(v.co) + ob.location - hc).normalized()
-        band = smoothstep(0.5, 0.62, d.z) * (1 - smoothstep(0.74, 0.86, d.z)) if shine else 0.0
+        # 面の向きに沿う大きな光沢。影の中にも暖色を残す。
+        phi = math.atan2(d.x, -d.y)
+        flow = phi + .32 * d.z
+        z = d.z + .045 * math.sin(5 * flow)
+        band = math.exp(-((z - .68) / .115) ** 2) if shine else 0.0
         front = 0.6 + 0.4 * max(0.0, -d.y)
-        val = 0.8 + 0.2 * band * front
+        gloss = band * front * (.73 + .27 * math.cos(9 * flow))
+        soft = smoothstep(-.25, .52, d.z)
+        occlusion = max(0, 1 - v.normal.dot(d))
+        val = .53 + .25 * soft + .06 * math.sin(9 * flow) + .31 * gloss - .18 * occlusion
+        val = min(1, round(val * 32) / 32)
         attr.data[i].color = (val, val, val, 1.0)
     me.color_attributes.active_color = attr
     return ob
@@ -618,14 +672,20 @@ def hair_styles():
 
     def follow(side):
         """たれた所を、頭の丸みに そって 内へ入れる（長いほど 内へ）。"""
-        return lambda p, f: 1 - 0.95 * f * (side(p) - math.pi / 2) * HZ
+        return lambda p, f: 1 - 1.52 * f * (side(p) - math.pi / 2) * HZ
     tied_side = keys(
         [(0.95, Z(0.08)), (1.2, D(0.03)), (1.45, Z(0.2)), (1.78, Z(0.2)), (2.0, D(0.1)), (2.4, D(0.17)), (math.pi, D(0.19))]
     )
 
     # みじかい（大きな毛先が2つ。少し右へ流す）
-    cap("hair_model", hairline(tips(2, 0.8, 0.47, 0.12, 1.6, shift=0.22), short_side),
-        with_part(puff(1.12, 0.07, 0.05), 0.55), taper=follow(short_side))
+    def swept(phi, th):
+        # こめかみから頭頂へ流れる太い房。頭頂で段差が出ないようにする。
+        flow = phi + .48 * (th - 1)
+        crest = .064 * math.cos(8 * flow) + .025 * math.cos(4 * flow)
+        return 1.12 + .102 * max(0, math.cos(th)) + (.046 + crest) * math.sin(th)**2 * max(0, math.cos(phi))
+    bang = keys([(-.94,.065),(-.69,.35),(-.49,.39),(-.22,.51),
+                 (.04,.385),(.34,.62),(.52,.44),(.72,.385),(.95,.12)],sym=False)
+    cap("hair_model", hairline(bang, short_side), with_part(swept,.34,.045), taper=follow(short_side))
     finish_hair("hair_model", [bpy.data.objects["hair_model"]])
 
     # つんつん（上と後ろに、太くて先の まるい とがり）
@@ -638,7 +698,7 @@ def hair_styles():
 
     # よこわけ（右で分けて、左へ大きく流す前髪）
     def side_bang(phi):
-        return lerp(0.62, 0.2, smoothstep(0.75, -0.7, phi)) - 0.05 * math.exp(-(((phi + 0.4) / 0.2) ** 2))
+        return .396 + .24*smoothstep(-.45,.55,phi) - .14*smoothstep(.58,.84,phi)
 
     cut = lambda phi: lerp(Z(side_bang(phi)), short_side(phi), smoothstep(0.72, 1.0, abs(phi)))
     cap("hair_side", cut, with_part(puff(1.12, 0.07, 0.05), 0.75, 0.03), taper=follow(short_side))
@@ -663,13 +723,13 @@ def hair_styles():
 
     # ボブ（まっすぐ切りそろえた前髪・あごの横まで・毛先が内まき）
     bob_side = keys([(0.95, D(0.19)), (1.6, D(0.21)), (math.pi, D(0.2))])
-    cap("hair_bob", hairline(lambda p: 0.3 + 0.06 * (p / 0.8) ** 2, bob_side, 0.72, 0.92),
+    cap("hair_bob", hairline(lambda p: 0.405 + .037*math.cos(10*p), bob_side, 0.84, 1.04),
         puff(1.14, 0.05, 0.05), taper=lambda p, f: 1 - 0.12 * smoothstep(0.5, 1.0, f))
     finish_hair("hair_bob", [bpy.data.objects["hair_bob"]])
 
     # ながい（せなかまで。下へ いくほど体に そう）
     long_side = keys([(0.95, D(0.3)), (1.5, D(0.38)), (2.4, D(0.46)), (math.pi, D(0.48))])
-    cap("hair_long", hairline(tips(2, 0.8, 0.36, 0.06, 1.2), long_side, 0.72, 0.95), puff(1.14, 0.05, 0.05),
+    cap("hair_long", hairline(tips(2, 0.8, 0.51, 0.07, 1.2), long_side, 0.90, 1.10), puff(1.14, 0.05, 0.05),
         taper=lambda p, f: 1 - 0.3 * smoothstep(0.1, 1.0, f))
     finish_hair("hair_long", [bpy.data.objects["hair_long"]])
 
@@ -719,7 +779,7 @@ def hair_styles():
     finish_hair("hair_buzz", [bpy.data.objects["hair_buzz"]])
 
     # センターわけ（まん中で分けて、前髪が左右へ流れる）
-    cap("hair_center", hairline(lambda p: 0.24 + 0.36 * math.exp(-((p / 0.17) ** 2)), short_side),
+    cap("hair_center", hairline(lambda p: 0.39 + 0.22 * math.exp(-((p / 0.17) ** 2)), short_side),
         with_part(puff(1.12, 0.07, 0.05), 0.0, 0.035), taper=follow(short_side))
     finish_hair("hair_center", [bpy.data.objects["hair_center"]])
 
@@ -786,7 +846,7 @@ def lighten():
         tris = sum(len(p.vertices) - 2 for p in me.polygons)
         ev.to_mesh_clear()
         # 髪とかざり（小さな部品の集まり）は へらすと形が くずれるので、へらさない
-        limit = 24000 if ob.name.startswith(("hair_", "acc_")) else 1500
+        limit = 15000 if ob.name.startswith(("hair_", "acc_")) else 1500
         if tris > limit:
             m = ob.modifiers.new("lighten", "DECIMATE")
             m.ratio = limit / tris
@@ -880,8 +940,8 @@ def more_styles(short_side, tied_side, follow):
 
     # ロングウェーブ（せなかまでの ゆるい波）
     wave_side = lambda p: D(0.32 + 0.12 * smoothstep(0.95, 2.4, abs(p)) + 0.02 * math.cos(9 * p))
-    cap("hair_longwave", hairline(tips(2, 0.8, 0.4, 0.08, 1.4, shift=0.3), wave_side, 0.72, 0.95),
-        puff(1.16, 0.06, 0.06), taper=lambda p, f: 1 - 0.2 * f + 0.07 * math.sin(f * 3 * math.pi))
+    cap("hair_longwave", hairline(lambda p: .43+.22*math.exp(-((p-.12)/.32)**2), wave_side, .89, 1.13),
+        puff(1.16, 0.06, 0.06), taper=lambda p, f: 1 - 0.24 * f + 0.045 * math.sin(f * 3 * math.pi))
     finish_hair("hair_longwave", [bpy.data.objects["hair_longwave"]])
 
     # おさげ（左右の かたの前に、2本の みつあみ）
@@ -976,7 +1036,7 @@ def ref_styles(short_side, tied_side, follow):
     # 耳かけ（あごまでの髪を、耳の うしろに かける。センターわけ）
     tuck_side = keys([(0.95, D(0.18)), (1.3, D(0.18)), (1.42, Z(0.2)), (1.8, Z(0.2)), (1.95, D(0.18)),
                       (math.pi, D(0.2))])
-    cap("hair_tucked", hairline(lambda p: 0.24 + 0.36 * math.exp(-((p / 0.2) ** 2)), tuck_side),
+    cap("hair_tucked", hairline(lambda p: 0.39 + 0.22 * math.exp(-((p / 0.2) ** 2)), tuck_side),
         with_part(puff(1.13, 0.06, 0.05), 0.0, 0.03), taper=lambda p, f: 1 - 0.12 * smoothstep(0.4, 1.0, f))
     finish_hair("hair_tucked", [bpy.data.objects["hair_tucked"]])
 
@@ -1148,7 +1208,7 @@ def main():
         export_draco_position_quantization=14,
         export_draco_normal_quantization=10,
         export_draco_texcoord_quantization=12,
-        export_draco_color_quantization=10,
+        export_draco_color_quantization=7,
         export_vertex_color="ACTIVE",
     )
     names = sorted(o.name for o in bpy.data.objects)

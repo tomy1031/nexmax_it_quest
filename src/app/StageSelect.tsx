@@ -169,6 +169,33 @@ const VALID_AREAS: readonly AreaTheme[] = AREAS.map((a) => a.id);
  * エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ）→
  * ステージ選択（nanobanana イラスト背景 ＋ 3D アバター ＋ ステージ道 ＋ 右の詳細カード）。
  */
+// 一覧と地球儀は同じ印。鍵のエリアでも詳細は見られ、開く条件は各ステージで伝える。
+function AreaMark({ area }: { area: TownArea<StageTab> }) {
+  const mark = area.spots.some((s) => s.isNew && !s.cleared)
+    ? "star"
+    : area.spots.every((s) => s.cleared)
+      ? "check"
+      : area.spots.every((s) => s.locked)
+        ? "lock"
+        : null;
+  if (!mark) return null;
+  const label =
+    mark === "star"
+      ? t("select.nextTitle")
+      : mark === "check"
+        ? t("select.cleared")
+        : t("select.locked");
+  return (
+    <span
+      className="pointer-events-none absolute -top-1 -left-1 grid size-5 place-items-center rounded-full bg-white shadow-sm"
+      data-status={mark}
+    >
+      <GameIcon name={mark} className="size-4" />
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
 export function StageSelect() {
   const [, navigate] = useLocation();
   const progress = useGame((s) => s.stages.stage1);
@@ -316,6 +343,8 @@ export function StageSelect() {
   const allSpots = townAreas.flatMap((a) => a.spots);
   const totalCleared = allSpots.filter((s) => s.cleared).length;
   const totalStages = allSpots.length;
+  const nextStage = states.find((s) => s.next)?.node;
+  const selectedArea = enteringArea ?? hoveredArea ?? focusedArea ?? activeArea;
 
   const selectStage = (id: StageTab) => {
     playSfx("click");
@@ -343,7 +372,12 @@ export function StageSelect() {
     if (!el || !nav) return;
     const left = el.offsetLeft - nav.offsetLeft;
     if (left < nav.scrollLeft || left + el.offsetWidth > nav.scrollLeft + nav.clientWidth)
-      nav.scrollTo({ left: Math.max(0, left - 8), behavior: "smooth" });
+      nav.scrollTo({
+        left: Math.max(0, left - 8),
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
   }, [activeArea, view]);
 
   // 今の エリアの 日の 時計（無い エリアでは 出さない）
@@ -409,7 +443,7 @@ export function StageSelect() {
     <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
-        className="btn btn-sky px-3.5 pt-2 pb-1.5 text-sm"
+        className="rounded-full border-2 border-white/90 bg-white/95 px-3.5 py-2 text-sm font-bold text-sky-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-50 active:translate-y-0"
         onClick={() => {
           playSfx("click");
           navigate("/library?from=/stages");
@@ -421,7 +455,7 @@ export function StageSelect() {
       </button>
       <button
         type="button"
-        className="btn btn-sub px-3.5 pt-2 pb-1.5 text-sm"
+        className="rounded-full border-2 border-white/90 bg-white/95 px-3.5 py-2 text-sm font-bold text-sky-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-50 active:translate-y-0"
         onClick={() => {
           playSfx("click");
           setCertsOpen(true);
@@ -433,7 +467,7 @@ export function StageSelect() {
       </button>
       <button
         type="button"
-        className="btn btn-primary px-3.5 pt-2 pb-1.5 text-sm"
+        className="rounded-full border-2 border-white/90 bg-teal-700 px-3.5 py-2 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-teal-800 active:translate-y-0"
         onClick={() => setAvatarOpen(true)}
         data-testid="select-avatar"
       >
@@ -442,7 +476,7 @@ export function StageSelect() {
       </button>
       <button
         type="button"
-        className="btn btn-sub px-3.5 pt-2 pb-1.5 text-sm"
+        className="rounded-full border-2 border-white/90 bg-white/95 px-3.5 py-2 text-sm font-bold text-sky-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-50 active:translate-y-0"
         onClick={() => navigate("/")}
       >
         <GameIcon name="home" className="h-5 w-5 translate-y-[1px]" />
@@ -461,15 +495,58 @@ export function StageSelect() {
       {/* ═══ STEP 1: エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ） ═══ */}
       {view === "planet" && (
         <>
+          <style>{`
+            .osaka-route { border: 1px solid #ffffffcc; border-radius: 26px; padding: 8px;
+              background: #f6fcffeb; box-shadow: 0 8px 30px #12364c30, inset 0 0 0 3px #ffffff85; }
+            .osaka-route { overscroll-behavior:contain; scrollbar-width:thin; }
+            .osaka-route [data-current="true"], .osaka-pins [data-current="true"] {
+              box-shadow: 0 0 0 2px #fff,0 0 0 4px #0b6771,0 6px 10px #12364c28;
+            }
+            .osaka-route button { min-width:0; border-radius: 18px; }
+            .osaka-route button:focus-visible { outline:3px solid #184985; outline-offset:1px; }
+            @media (min-width: 1120px) and (min-height: 650px) {
+              .osaka-globe { right: 318px; }
+              .osaka-route { position:absolute; right:20px; top:76px; bottom:16px;
+                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(60px,1fr); overflow-y:auto;
+                padding:12px; gap:5px; }
+              .osaka-route button { padding: 2px 10px; gap: 12px; }
+              .osaka-route button > img { width: min(6.4vh,52px); height: min(6.4vh,52px); }
+              .osaka-route .route-title { font-size: 14px; }
+              .osaka-route .route-description { font-size: 12px; }
+              .osaka-guide { padding-right: 318px; }
+              .osaka-drag { margin-left: 0; }
+            }
+            @media (max-height: 649px), (max-width: 1119px) {
+              .osaka-globe { top: 12%; bottom: 27%; }
+              .osaka-drag { margin-left: 0; }
+              .osaka-route { gap:4px; padding:5px; max-height:32vh; overflow:auto; }
+              .osaka-route button { padding:4px 6px; gap:4px; }
+              .osaka-route button > img { width:32px; height:32px; }
+              .osaka-route button { min-height:54px; }
+              .osaka-route .route-description { line-height:1.6; }
+              .osaka-pins button { font-size:11px; padding:3px 6px; }
+              .osaka-pins button > img { width:20px;height:20px; }
+              .osaka-guide { row-gap:4px; }
+              .osaka-guide > div { gap:4px; }
+              .osaka-guide button { padding-inline:8px; }
+            }
+            @media (max-width:1119px) and (min-width:930px) {
+              .osaka-heading button { padding-inline:8px;font-size:12px; }
+              .osaka-heading > div { gap:4px; }
+              .osaka-heading > div:first-child > * { padding-inline:7px;font-size:11px; }
+            }
+          `}</style>
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{
+              backgroundImage: night
+                ? "radial-gradient(ellipse at 35% 42%, #445a99, #101b40)"
+                : `linear-gradient(180deg,#0479bd28,transparent 52%,#fff4df52),url(${BASE}img/ui/bg-sky-clouds.webp)`,
+            }}
+          />
           {/* 3D 球体背景（アバターづくり中は一時非表示） */}
           {!avatarOpen && (
-            <div
-              className={`absolute inset-0 transition-colors duration-700 ${
-                night
-                  ? "bg-[radial-gradient(circle_at_50%_40%,#2d3e7c_0%,#19234d_100%)]"
-                  : "bg-[radial-gradient(circle_at_50%_38%,#b8ecff_0%,#7fd4ff_55%,#b8f2dc_100%)]"
-              }`}
-            >
+            <div className="osaka-globe absolute inset-0">
               <OsakaPlanetScene
                 areas={townAreas}
                 hoveredArea={hoveredArea}
@@ -480,56 +557,40 @@ export function StageSelect() {
                 onSelectArea={enterAreaFromPlanet}
                 onHoverArea={setHoveredArea}
                 pinElsRef={pinElsRef}
-              />
-            </div>
-          )}
-
-          {/* 3D 球体の表側のエリアに追従する クリック可能なピンカード */}
-          {!avatarOpen && (
-            <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-              {townAreas.map((area) => {
-                const prog = areaProgress(area);
-                const isHover = hoveredArea === area.id;
-                return (
-                  <button
-                    key={area.id}
-                    ref={(el) => {
-                      pinElsRef.current[area.id] = el;
-                    }}
-                    type="button"
-                    onClick={() => enterAreaFromPlanet(area.id)}
-                    onMouseEnter={() => setHoveredArea(area.id)}
-                    onMouseLeave={() => setHoveredArea(null)}
-                    data-testid={`planet-area-${area.id}`}
-                    style={{ opacity: 0, pointerEvents: "none" }}
-                    className={`glass-rainbow absolute top-0 left-0 flex items-center gap-2 rounded-[22px] px-3 py-1.5 text-left transition-[box-shadow,filter] duration-150 ${
-                      isHover
-                        ? "shadow-[0_0_0_3px_#ffe36e,0_12px_26px_rgba(74,52,38,0.28)] brightness-105"
-                        : "hover:brightness-105"
-                    }`}
-                  >
-                    <img
-                      src={`${BASE}${area.iconImg}`}
-                      alt=""
-                      className="h-10 w-10 shrink-0 drop-shadow-[0_2px_4px_rgba(74,52,38,0.2)]"
-                    />
-                    <span className="flex flex-col leading-tight">
-                      <span className="text-ink flex items-center gap-1.5 text-xs font-black">
+              >
+                <div className="osaka-pins pointer-events-none absolute inset-0 z-10 overflow-hidden">
+                  {townAreas.map((area) => {
+                    const next = area.spots.some((spot) => spot.isNew && !spot.cleared);
+                    const isHover = selectedArea === area.id;
+                    return (
+                      <button
+                        key={area.id}
+                        ref={(el) => {
+                          pinElsRef.current[area.id] = el;
+                        }}
+                        type="button"
+                        onClick={() => enterAreaFromPlanet(area.id)}
+                        onMouseEnter={() => setHoveredArea(area.id)}
+                        onMouseLeave={() => setHoveredArea(null)}
+                        data-testid={`planet-area-${area.id}`}
+                        data-current={isHover}
+                        aria-hidden="true"
+                        tabIndex={-1}
+                        style={{ opacity: 0, pointerEvents: "none" }}
+                        className={`absolute top-0 left-0 flex items-center gap-1 rounded-full border-[3px] bg-white px-2 py-1 text-xs font-black whitespace-nowrap shadow-[0_4px_0_#19537240,0_7px_14px_#10385836] ${next || isHover ? "border-[#ffca47] text-[#164c54]" : "border-white text-[#275065]"}`}
+                      >
+                        <AreaMark area={area} />
+                        <img src={`${BASE}${area.iconImg}`} alt="" className="h-7 w-7" />
                         <RubyText text={t(area.badgeKey)} />
                         <span
-                          className="rounded-full px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-white"
-                          style={{ backgroundColor: area.accent }}
-                        >
-                          {prog.done}/{prog.total}
-                        </span>
-                      </span>
-                      <span className="text-cocoa text-[11px] font-bold whitespace-nowrap">
-                        <RubyText text={t(area.subKey)} />
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
+                          aria-hidden
+                          className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </OsakaPlanetScene>
             </div>
           )}
 
@@ -541,7 +602,7 @@ export function StageSelect() {
           {/* 惑星画面の 上下 HUD */}
           <div className="pointer-events-none relative z-20 flex h-full flex-col justify-between px-4 py-3.5 md:px-6">
             {/* 上部ヘッダー（1280px で 1 行にすっきり収まるレイアウト） */}
-            <header className="pointer-events-auto mx-auto flex w-full max-w-[1260px] flex-wrap items-center justify-between gap-2">
+            <header className="osaka-heading pointer-events-auto mx-auto flex w-full max-w-[1260px] flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <div className="glass flex items-center gap-1.5 rounded-full px-3 pt-2 pb-1.5">
                   <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#24b878]" />
@@ -550,7 +611,10 @@ export function StageSelect() {
                   </h1>
                 </div>
                 {profile.nickname && (
-                  <span className="rounded-full border-2 border-[#fff8e6] bg-[#5c463a] px-2.5 pt-1.5 pb-1 text-xs font-extrabold text-white shadow">
+                  <span
+                    title={profile.nickname}
+                    className="max-w-[11ch] truncate rounded-full border-2 border-[#fff8e6] bg-[#5c463a] px-2.5 pt-1.5 pb-1 text-xs font-extrabold text-white shadow"
+                  >
                     <RubyText text={t("select.player", { name: profile.nickname })} />
                   </span>
                 )}
@@ -580,7 +644,24 @@ export function StageSelect() {
             </header>
 
             {/* ぐるぐる回せる案内ピル（画面上部中央・惑星のじゃまにならない位置） */}
-            <div className="mx-auto mt-1.5 flex items-center gap-2">
+            <div className="osaka-drag mx-auto mt-1.5 flex flex-col items-start gap-2">
+              {nextStage && (
+                <button
+                  type="button"
+                  data-testid="next-stage-shortcut"
+                  className="pointer-events-auto flex items-center gap-2 rounded-2xl border-2 border-white bg-[#fff4cf] px-3 py-2 text-sm font-black text-[#183f50] shadow-md hover:bg-white focus-visible:outline-4 focus-visible:outline-[#184985]"
+                  onClick={() => selectStage(nextStage.tab)}
+                >
+                  <GameIcon name="star" className="size-5" />
+                  <span className="flex flex-col items-start gap-0.5">
+                    <span className="text-[11px] text-[#72501d]">
+                      <RubyText text={t("select.nextTitle")} />
+                    </span>
+                    <RubyText text={t(nextStage.labelKey)} />
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              )}
               <div className="pointer-events-auto flex items-center gap-2 rounded-full border-2 border-white/90 bg-[#235d6e]/90 px-4 pt-2 pb-1.5 text-xs font-extrabold text-white shadow-md">
                 <span aria-hidden>🌏</span>
                 <RubyText text={t("select.planetDrag")} />
@@ -589,7 +670,7 @@ export function StageSelect() {
 
             {/* 下部：エリアのクイックドック ＋ 今日の5問・なぜ？ */}
             <div className="mx-auto mt-auto flex w-full max-w-[1260px] flex-col gap-2">
-              <div className="flex flex-wrap items-end justify-between gap-2">
+              <div className="osaka-guide flex flex-wrap items-end justify-between gap-2">
                 {/* 左下：ネクマックスの案内 ＋ 今日の5問・なぜ？ */}
                 <div className="pointer-events-auto flex flex-wrap items-center gap-2">
                   <div className="glass-rainbow flex items-center gap-2 rounded-full px-3.5 py-1.5">
@@ -671,14 +752,14 @@ export function StageSelect() {
                 </div>
               </div>
 
-              {/* エリアのクイック選択バー（8エリア＝4つずつ 2だん。ホバーで地球が回転・クリックでズームイン） */}
+              {/* エリアのクイック選択バー（広い画面は右側、狭い画面は下。ホバーで地球が回転・クリックでズームイン） */}
               <nav
                 aria-label={t("select.areaNav")}
-                className="pointer-events-auto grid grid-cols-2 gap-2 sm:grid-cols-4"
+                className="osaka-route pointer-events-auto grid grid-cols-2 gap-2 sm:grid-cols-4"
               >
                 {townAreas.map((area) => {
                   const prog = areaProgress(area);
-                  const active = hoveredArea === area.id || focusedArea === area.id;
+                  const active = selectedArea === area.id;
                   // 次に 遊ぶ ステージが ある エリアに 水色の 印（1つだけ）
                   const hasNext = area.spots.some((s) => s.isNew && !s.cleared);
                   return (
@@ -686,6 +767,10 @@ export function StageSelect() {
                       key={area.id}
                       type="button"
                       onClick={() => enterAreaFromPlanet(area.id)}
+                      data-current={active}
+                      aria-current={active ? "location" : undefined}
+                      onFocus={() => setFocusedArea(area.id)}
+                      onBlur={() => setFocusedArea(null)}
                       data-next={hasNext}
                       onMouseEnter={() => {
                         setHoveredArea(area.id);
@@ -695,8 +780,10 @@ export function StageSelect() {
                       data-testid={`area-tab-${area.id}`}
                       className={`relative flex items-center gap-2.5 rounded-[22px] border-2 px-3 py-2 text-left transition ${
                         active
-                          ? "-translate-y-0.5 border-[#ffe36e] bg-[linear-gradient(180deg,#2ec486,#1a9160)] text-white shadow-[0_4px_0_#126643,0_10px_20px_rgba(26,145,96,0.34)]"
-                          : `${area.tint} text-ink shadow-md hover:-translate-y-0.5`
+                          ? "border-[#067c80] bg-[#07696e] text-white shadow-md"
+                          : hasNext
+                            ? "text-ink border-[#eda930] bg-[#fff2c9] shadow-sm"
+                            : "text-ink border-transparent bg-white/80 hover:bg-[#daf6f3]"
                       }`}
                     >
                       <img
@@ -704,31 +791,28 @@ export function StageSelect() {
                         alt=""
                         className="h-11 w-11 shrink-0 drop-shadow-[0_2px_4px_rgba(74,52,38,0.18)]"
                       />
-                      {hasNext && (
-                        <span
-                          aria-hidden
-                          className="next-glow absolute -top-1.5 -left-1.5 grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-[#0ea5e9] text-[10px] text-white"
-                        >
-                          ✦
-                        </span>
-                      )}
+                      <AreaMark area={area} />
                       <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                        <span className="flex items-center gap-1.5 text-xs font-black">
+                        <span className="route-title flex items-center gap-1.5 text-xs font-black">
                           <RubyText text={t(area.badgeKey)} />
                           <span
-                            className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none font-extrabold ${
-                              active ? "bg-white/25 text-white" : "bg-[#5c463a] text-white"
-                            }`}
+                            className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${active ? "bg-white/20 text-white" : "bg-[#e3f2f4] text-[#175765]"}`}
                           >
                             {prog.done}/{prog.total}
                           </span>
                         </span>
                         <span
-                          className={`truncate text-[11px] font-bold ${
-                            active ? "text-white/95" : "text-cocoa"
-                          }`}
+                          className={`route-description text-[11px] leading-[1.6] font-bold ${active ? "text-white" : "text-[#405a66]"}`}
                         >
                           <RubyText text={t(area.subKey)} />
+                        </span>
+                        <span aria-hidden className="mt-1 flex h-1 gap-0.5">
+                          {area.spots.map((spot, index) => (
+                            <span
+                              key={index}
+                              className={`flex-1 rounded-full ${spot.cleared ? "bg-[#56d4a1]" : spot.isNew ? "bg-[#f5ae26]" : active ? "bg-white/30" : "bg-[#deeaec]"}`}
+                            />
+                          ))}
                         </span>
                       </span>
                     </button>
@@ -740,6 +824,26 @@ export function StageSelect() {
         </>
       )}
 
+      <style>{`
+      [data-testid="stage-select-screen"] button:focus-visible {outline:3px solid #123b6c; outline-offset:2px;box-shadow:0 0 0 6px #fff;}
+      .stage-board .game-card { background:#fffcf5; box-shadow:0 0 0 2px #fff,0 12px 30px #172f4540; }
+      @media(min-width:930px) and (max-width:1199px), (min-width:930px) and (max-height:690px) {
+        .stage-board { grid-template-columns:minmax(0,1fr) minmax(350px,38%); }
+        .stage-board .stage-route { min-height:355px; }
+        .stage-board .stage-player {transform:scale(.74); transform-origin:left bottom;}
+        .stage-board .stage-node {width:50px;height:50px;}
+        .stage-board .stage-node > img:first-child {width:36px; height:36px;}
+        .stage-board .stage-label {padding-inline:6px;font-size:11px;}
+        .stage-heading button {font-size:12px;padding-inline:8px;}
+        .stage-heading > div {gap:4px;}
+        .stage-heading [data-testid="current-area-banner"] { padding-inline:6px; }
+        .stage-heading [data-testid="current-area-banner"] span { font-size:12px; }
+        .stage-board article > div {padding-block:8px;}
+      }
+      @media(prefers-reduced-motion: reduce){
+        [data-testid="stage-select-screen"] *,[data-testid="osaka-planet-screen"] * { animation:none!important; transition:none!important; }
+      }
+      `}</style>
       {/* ═══ STEP 2: ステージ選択画面（nanobanana 背景画像 ＋ 3D アバター ＋ ステージ道 ＋ 右の詳細カード） ═══ */}
       {view === "area" && (
         <>
@@ -765,7 +869,7 @@ export function StageSelect() {
           <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between overflow-y-auto px-3 py-3 md:px-5 md:py-3.5">
             {/* 上部バー（エリア選択にもどる・現在のエリア帯・クイック切り替え・トップメニュー） */}
             <div className="mx-auto flex w-full max-w-[1260px] flex-col gap-2">
-              <header className="pointer-events-auto flex flex-wrap items-center justify-between gap-2">
+              <header className="stage-heading pointer-events-auto flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -785,7 +889,7 @@ export function StageSelect() {
                   <div
                     className="flex items-center gap-2 rounded-full border-2 border-white px-3.5 py-1 text-white shadow-[0_3px_0_rgba(18,74,52,0.45),0_6px_14px_rgba(32,56,48,0.22)]"
                     style={{
-                      background: `linear-gradient(180deg, ${currentAreaObj.accent} 0%, #1c6b52 100%)`,
+                      background: "#11666b",
                     }}
                     data-testid="current-area-banner"
                   >
@@ -858,8 +962,8 @@ export function StageSelect() {
                           on ? "gap-1.5 px-2.5" : "gap-1 px-2"
                         } ${
                           on
-                            ? "border-white bg-[linear-gradient(180deg,#2ec286,#1a9160)] text-white shadow"
-                            : `${area.tint} text-ink hover:-translate-y-0.5`
+                            ? "border-white bg-[#11666b] text-white shadow"
+                            : `border-white bg-[#f6fcff] text-[#174e5b] hover:-translate-y-0.5`
                         }`}
                       >
                         {/* 選んで いない 札は 絵を 小さく し、数を 名前の 下に 置く（8つの 札が 1280 の はばに 入る） */}
@@ -868,14 +972,7 @@ export function StageSelect() {
                           alt=""
                           className={`${on ? "h-6 w-6" : "h-5 w-5"} shrink-0`}
                         />
-                        {hasNext && (
-                          <span
-                            aria-hidden
-                            className="next-glow absolute -top-1 -left-1 grid h-4 w-4 place-items-center rounded-full border-2 border-white bg-[#0ea5e9] text-[9px] text-white"
-                          >
-                            ✦
-                          </span>
-                        )}
+                        <AreaMark area={area} />
                         <span
                           className={`flex leading-tight ${on ? "items-center gap-1.5" : "flex-col items-start gap-0.5"}`}
                         >
@@ -911,9 +1008,9 @@ export function StageSelect() {
             </div>
 
             {/* メイン：左〜中央「ステージ道マップ＋3D アバター」、右「ステージ詳細カード（＋一覧）」 */}
-            <div className="mx-auto grid w-full max-w-[1260px] flex-1 items-end gap-3 pt-1 lg:grid-cols-[1fr_minmax(380px,430px)]">
+            <div className="stage-board mx-auto grid w-full max-w-[1260px] flex-1 items-end gap-3 pt-1 lg:grid-cols-[1fr_minmax(380px,430px)]">
               {/* 左〜中央：イラスト背景上の ステージ道 ＋ 3D アバター ＋ 下部進み具合 */}
-              <div className="relative flex h-full min-h-[430px] flex-col justify-end">
+              <div className="stage-route relative flex h-full min-h-[430px] flex-col justify-end">
                 {/* 曲がり道 SVG（点線パス）＋ ステージノード */}
                 <div
                   className="pointer-events-none absolute inset-0 bottom-16"
@@ -965,6 +1062,29 @@ export function StageSelect() {
                         data-testid={`stage-tab-${s.id}`}
                         data-cleared={s.cleared}
                         onClick={() => selectStage(s.id)}
+                        onKeyDown={(event) => {
+                          const n = currentAreaObj.spots.length;
+                          const key = event.key;
+                          const index =
+                            key === "Home"
+                              ? 0
+                              : key === "End"
+                                ? n - 1
+                                : key === "ArrowLeft" || key === "ArrowUp"
+                                  ? (idx + n - 1) % n
+                                  : key === "ArrowRight" || key === "ArrowDown"
+                                    ? (idx + 1) % n
+                                    : null;
+                          if (index === null) return;
+                          event.preventDefault();
+                          const spot = currentAreaObj.spots[index];
+                          if (spot) {
+                            selectStage(spot.id);
+                            event.currentTarget.parentElement
+                              ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+                              [index]?.focus();
+                          }
+                        }}
                         style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
                         className={`group pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-transform duration-150 ${
                           on ? "z-20 scale-108" : "z-10 hover:scale-105"
@@ -974,13 +1094,13 @@ export function StageSelect() {
                         {on && (
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute -top-2 h-20 w-20 animate-pulse rounded-[26px] bg-[#ffe46b]/45 blur-[4px]"
+                            className="pointer-events-none absolute -top-2 h-20 w-20 rounded-[26px] bg-[#ffe46b]/45 blur-[4px]"
                           />
                         )}
 
                         {/* 丸いステージアイコンバッジ */}
                         <span
-                          className={`relative grid h-16 w-16 place-items-center rounded-[22px] border-[3px] shadow-lg transition ${
+                          className={`stage-node relative grid h-16 w-16 place-items-center rounded-[22px] border-[3px] shadow-lg transition ${
                             on
                               ? "border-[#ffe46b] bg-[linear-gradient(180deg,#ffffff,#fff6d6)] shadow-[0_0_0_4px_rgba(255,228,107,0.55),0_8px_18px_rgba(74,52,38,0.28)]"
                               : s.cleared
@@ -1030,7 +1150,7 @@ export function StageSelect() {
 
                         {/* ステージ名ピル（ふりがなつき） */}
                         <span
-                          className={`relative mt-1 flex items-center gap-1 rounded-full border-2 px-2.5 pt-1.5 pb-0.5 text-xs leading-snug font-extrabold whitespace-nowrap shadow ${
+                          className={`stage-label relative mt-1 flex items-center gap-1 rounded-full border-2 px-2.5 pt-1.5 pb-0.5 text-xs leading-snug font-extrabold whitespace-nowrap shadow ${
                             on
                               ? "border-[#ffe36e] bg-[#235d6e] text-white"
                               : "text-ink border-[#e6d4b3] bg-[#fffdf7]/96"
@@ -1045,7 +1165,7 @@ export function StageSelect() {
 
                 {/* 左下前景の 3D アバター ＋ ネクマックス（透過 3D キャンバス ＋ 金の台座） */}
                 {!avatarOpen && (
-                  <div className="pointer-events-none absolute bottom-16 left-1 z-20 flex flex-col items-center">
+                  <div className="stage-player pointer-events-none absolute bottom-16 left-1 z-20 flex flex-col items-center">
                     <div className="relative h-[205px] w-[196px]">
                       <img
                         src={`${BASE}img/ui/stage-pad.webp`}
@@ -1197,9 +1317,9 @@ export function StageSelect() {
                       data-testid="stage-card-1"
                     >
                       {/* チケットヘッダー帯 */}
-                      <div className="relative flex items-center justify-between overflow-hidden bg-[linear-gradient(135deg,#ffd9e9_0%,#d4f1ff_54%,#d6f5e3_100%)] px-5 py-3.5">
+                      <div className="relative flex items-center justify-between overflow-hidden bg-[linear-gradient(115deg,#d3f6e9,#d6effb)] px-5 py-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-[#5c463a] px-3.5 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
+                          <span className="rounded-full bg-[#11666b] px-3.5 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
                             <RubyText text={t("cert.stage")} />
                           </span>
                           {cleared && (
@@ -1218,7 +1338,7 @@ export function StageSelect() {
 
                       <div className="text-ink flex flex-1 flex-col gap-3 p-5">
                         <div>
-                          <h2 className="text-xl leading-relaxed font-extrabold">
+                          <h2 className="text-lg leading-relaxed font-extrabold text-balance">
                             <RubyText text={stage1.title} />
                           </h2>
                           <p className="text-ink/85 text-sm font-bold">

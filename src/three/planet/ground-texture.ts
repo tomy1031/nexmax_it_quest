@@ -1,7 +1,13 @@
 import * as THREE from "three";
 import type { Season } from "@/lib/season";
 import type { AreaTheme } from "@/three/town-layout";
-import { AREA_GLOBE_COORDS, LANDMARK, texturePoint } from "@/three/planet/planet-layout";
+import {
+  AREA_GLOBE_COORDS,
+  HOUSES,
+  TREES,
+  LANDMARK,
+  texturePoint,
+} from "@/three/planet/planet-layout";
 
 /** 大きな湖を置かず、明るい芝生・細い大阪の川・環状道路・8エリアの広場を描いたパステル地表テクスチャ。 */
 export function createOsakaPlanetTexture(
@@ -26,21 +32,21 @@ export function createOsakaPlanetTexture(
       ? "#e8f2f5"
       : season === "autumn"
         ? "#a8d668"
-        : "#97df66";
+        : "#75d8a1";
   const patchLight = night
     ? "#43608c"
     : season === "winter"
       ? "#f4fafc"
       : season === "autumn"
         ? "#bde07a"
-        : "#ade978";
+        : "#9be39c";
   const patchWarm = night
     ? "#31496e"
     : season === "winter"
       ? "#d9e9f0"
       : season === "autumn"
         ? "#d6cf72"
-        : "#84d257";
+        : "#5ac997";
 
   ctx.fillStyle = baseGreen;
   ctx.fillRect(0, 0, w, h);
@@ -61,6 +67,19 @@ export function createOsakaPlanetTexture(
     ctx.fill();
   }
 
+  // 芝の濃淡と小さな葉。回転中の描画は従来と同じ地表1枚。
+  ctx.save();
+  for (let i = 0; i < (low ? 480 : 1250); i++) {
+    const x = (i * 73.13 + 13 * Math.sin(i * 0.73)) % w;
+    const y = 32 + ((i * 37.17 + 21 * Math.sin(i * 2.33)) % (h - 64));
+    ctx.fillStyle = i % 3 ? "rgba(255,255,230,.28)" : "rgba(15,104,89,.17)";
+    ctx.beginPath();
+    ctx.ellipse(x, y, 2.2, 0.95, 0.65, 0, Math.PI * 2);
+    ctx.ellipse(x + 3.4, y, 2.2, 0.95, -0.65, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
   // 2. 細い大阪の川（淀川・堂島川イメージの細いキラキラした川。大きな湖にしない）
   ctx.save();
   ctx.lineCap = "round";
@@ -78,27 +97,39 @@ export function createOsakaPlanetTexture(
 
   // 川面の白いキラキラハイライト
   ctx.strokeStyle = night ? "rgba(210,232,255,0.45)" : "rgba(255,255,255,0.72)";
-  ctx.lineWidth = 4;
-  ctx.setLineDash([16, 22]);
+  ctx.lineWidth = 1.8;
+  ctx.setLineDash([9, 18, 4, 10]);
   ctx.stroke();
   ctx.restore();
 
   // 3. 大阪環状線・御堂筋イメージのあたたかいクリーム色の道
   ctx.save();
-  ctx.strokeStyle = night ? "#707898" : "#f7ecd2";
-  ctx.lineWidth = 14;
+  const road = () => {
+    ctx.strokeStyle = night ? "#435a80" : "#c3b795";
+    ctx.lineWidth = 16;
+    ctx.stroke();
+    ctx.strokeStyle = night ? "#707898" : "#fff1d0";
+    ctx.lineWidth = 13;
+    ctx.stroke();
+    ctx.save();
+    ctx.strokeStyle = night ? "#f5da90" : "#ffffff";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([7, 5]);
+    ctx.stroke();
+    ctx.restore();
+  };
   ctx.beginPath();
   ctx.moveTo(0, 236);
   ctx.bezierCurveTo(260, 265, 510, 205, 760, 255);
   ctx.bezierCurveTo(880, 275, 960, 245, 1024, 236);
-  ctx.stroke();
+  road();
 
   // 縦の連絡道
   for (const x of [170, 390, 610, 840]) {
     ctx.beginPath();
     ctx.moveTo(x, 70);
     ctx.quadraticCurveTo(x + 28, 256, x - 18, 435);
-    ctx.stroke();
+    road();
   }
   ctx.restore();
 
@@ -122,6 +153,11 @@ export function createOsakaPlanetTexture(
     const v = 0.5 - coord.lat / 180;
     const px = u * w;
     const py = v * h;
+    const shade = ctx.createRadialGradient(px, py + 3, 34, px, py + 3, 58);
+    shade.addColorStop(0, "rgba(20,73,79,.34)");
+    shade.addColorStop(1, "rgba(20,73,79,0)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(px - 58, py - 55, 116, 116);
     ctx.fillStyle = areaTints[id];
     ctx.beginPath();
     ctx.ellipse(px, py, 52, 42, 0, 0, Math.PI * 2);
@@ -140,6 +176,23 @@ export function createOsakaPlanetTexture(
   }
 
   drawLandmarkGround(ctx, night, w, h);
+
+  // 名所や街路樹の下にだけ柔らかい陰。回転しても建物に追従する。
+  function softBase(lat: number, lon: number, r: number) {
+    const [x, y] = texturePoint(lat, lon, w, h);
+    ctx.save();
+    ctx.translate(x + 3, y + 2);
+    ctx.scale(1 / Math.cos((lat * Math.PI) / 180), 1);
+    const falloff = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r);
+    falloff.addColorStop(0, "rgba(23,67,75,.36)");
+    falloff.addColorStop(1, "rgba(23,67,75,0)");
+    ctx.fillStyle = falloff;
+    ctx.fillRect(-r, -r, 2 * r, 2 * r);
+    ctx.restore();
+  }
+  for (const [lat, lon] of TREES) softBase(lat, lon, 15);
+  for (const [lat, lon] of HOUSES) softBase(lat, lon, 18);
+  softBase(LANDMARK.O1_castle.lat, LANDMARK.O1_castle.lon, 44);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = low ? 1 : 4;

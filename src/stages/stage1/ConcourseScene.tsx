@@ -83,6 +83,22 @@ export function ConcourseScene() {
   const extra = useMemo(
     () =>
       merge([
+        // 二つの改札を同じ強さで表し、路線の色は既存の案内とそろえる。
+        ...(
+          [
+            [-5, LINE.M?.color],
+            [6, LINE.T?.color],
+          ] as const
+        ).flatMap(([x, color]) => [
+          box(3.65, 0.006, 0.11, color ?? "#748399", { pos: [x, 0.011, -1.95] }),
+          ...[-1.45, -0.48, 0.48, 1.45].flatMap((dx) =>
+            [-1, 1].map((side) =>
+              box(0.05, 0.006, 1.32, color ?? "#748399", {
+                pos: [x + dx + side * 0.34, 0.011, -1.16],
+              }),
+            ),
+          ),
+        ]),
         // 地上からの階段（北西のすみ）
         stairs(10, 2.6, 0.2, 0.32, "#c9cdd3", { pos: [-12, 0, -6.8], rot: [0, Math.PI / 2, 0] }),
         // 改札の線のかべ（改札の外と中を分ける）

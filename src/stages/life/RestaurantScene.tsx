@@ -11,7 +11,7 @@ import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { foodById, menuFoods } from "@/lib/foods";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { RestaurantBoard } from "@/stages/life/RestaurantBoard";
@@ -51,6 +51,56 @@ const WAITER: AvatarConfig = {
 
 const TABLE: Rect = { minX: -0.5, maxX: 0.5, minZ: -1.1, maxZ: -0.1 };
 const TABLE_Z = -0.6;
+
+// 台の高さはそのままに、木地・漆の縁・接地影を同じメッシュにまとめる。
+function tray(x: number, y: number, z: number) {
+  return [
+    block(0.355, 0.003, 0.455, "#925431", { pos: [x, y + 0.001, z] }),
+    block(0.34, 0.016, 0.44, "#593229", { pos: [x, y + 0.004, z] }),
+    block(0.318, 0.003, 0.418, "#94603f", { pos: [x, y + 0.0171, z] }),
+    ...[-1, 1].flatMap((d) => [
+      block(0.009, 0.01, 0.438, "#482721", { pos: [x + d * 0.165, y + 0.02, z] }),
+      block(0.321, 0.01, 0.009, "#482721", { pos: [x, y + 0.02, z + d * 0.214] }),
+    ]),
+  ];
+}
+function MyTray() {
+  const geo = useMemo(() => merge(tray(0, 0, 0)), []);
+  return <mesh geometry={geo} material={FLAT} raycast={() => null} />;
+}
+
+/** 湯気は通常画質の温かい汁物だけ。高さを抑え、顔と選択肢には重ねない。 */
+function Steam({ setMeal }: { setMeal: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const path = useMemo(
+    () =>
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.006, 0.033, 0.01),
+        new THREE.Vector3(-0.004, 0.068, -0.005),
+        new THREE.Vector3(0, 0.105, 0.008),
+      ]),
+    [],
+  );
+  useFrame(({ clock }) => {
+    if (group.current) group.current.rotation.y = Math.sin(clock.elapsedTime * 1.4) * 0.66;
+  });
+  return (
+    <group ref={group} position={setMeal ? [0.1, 0.076, -0.065] : [0, 0.083, 0]}>
+      {[-1, 1].map((d) => (
+        <mesh
+          key={d}
+          position={[0, 0, d * 0.017]}
+          scale={[1, d === 1 ? 0.85 : 1, 1]}
+          raycast={() => null}
+        >
+          <tubeGeometry args={[path, 9, 0.0035, 4, false]} />
+          <meshBasicMaterial transparent opacity={0.29} color="#fffcdf" depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
 const HENDY_SEAT = { pos: [-1.0, 0, TABLE_Z] as V3, yaw: Math.PI / 2 };
 const MY_SEAT = { pos: [1.0, 0, TABLE_Z] as V3, yaw: -Math.PI / 2 };
 // 入口から 入って すぐ 前に 立つ（自分の 頭に かくれない ように、少し 右の おく）。
@@ -93,6 +143,10 @@ function useWaiting(id: string): boolean {
 }
 
 export function RestaurantScene() {
+  const steam =
+    useSettings((s) => s.quality) !== "low" &&
+    typeof window !== "undefined" &&
+    !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   useSceneLayout({
     anchors: {
       // 入口から 少し 入った 所から 始める（入口の すぐ 前だと、カメラが 手前の かべに 当たって
@@ -116,6 +170,7 @@ export function RestaurantScene() {
   const line = usePlay((s) => s.line);
   const foodId = usePlay((s) => s.vars.foodid);
   const food = foodId ? foodById(foodId) : undefined;
+  const dish = food ? SERVED[food.id] : undefined;
 
   // 店員: 入口の 近く → fx: waiter-come で テーブルの 横へ。料理: fx: food-on-table で テーブルに 出る
   const [atTable, setAtTable] = useState(() => usePlay.getState().sectionId !== "s01-enter");
@@ -177,16 +232,22 @@ export function RestaurantScene() {
         block(0.08, 0.03, 0.18, "#ffffff", { pos: [-0.32, 0.74, TABLE_Z - 0.32] }),
         block(0.08, 0.03, 0.18, "#ffffff", { pos: [0.32, 0.74, TABLE_Z - 0.32] }),
         // ヘンディさんの おぼん（料理は 日本の 素材の とんかつ定食）
-        block(0.34, 0.02, 0.44, "#5b4030", { pos: [-0.26, 0.74, TABLE_Z] }),
+        ...tray(-0.26, 0.74, TABLE_Z),
         // テーブルの 上の 明かり（紙の かさ。天井から 下げる）
         ...LAMPS.flatMap(([x, z]) => [
           cyl(0.008, 0.45, "#5b4030", { pos: [x, 2.72, z] }),
           cyl(0.17, 0.2, "#fff1cf", { pos: [x, 2.42, z] }, 10),
+          ...[-0.094, 0.094].map((dy) =>
+            cyl(0.174, 0.015, "#97522a", { pos: [x, 2.42 + dy, z] }, 10),
+          ),
           cyl(0.1, 0.03, "#7d5a3a", { pos: [x, 2.53, z] }, 10),
         ]),
         // 入口: 木の 引き戸（のれんは 日本の 素材）
         box(1.5, 2.15, 0.05, "#ead9b6", { pos: [2.3, 1.08, 3.48] }),
         ...[1.55, 2.3, 3.05].map((x) => box(0.06, 2.15, 0.07, "#7d5a3a", { pos: [x, 1.08, 3.46] })),
+        ...Array.from({ length: 12 }, (_, i) =>
+          box(0.018, 2.07, 0.05, "#aa7146", { pos: [1.61 + 0.125 * i, 1.08, 3.443] }),
+        ),
         box(1.5, 0.06, 0.07, "#7d5a3a", { pos: [2.3, 1.1, 3.46] }),
       ]),
     [],
@@ -519,19 +580,15 @@ export function RestaurantScene() {
       {/* 自分の 料理（来た あと。日本の 素材の 料理が ある 物は 3D、ほかは 絵。絵が 無い 間は 絵文字の 板） */}
       {served && food && (
         <PopIn position={[0.26, 0.74, TABLE_Z]}>
-          <mesh position={[0, 0.01, 0]}>
-            <boxGeometry args={[0.34, 0.02, 0.44]} />
-            <meshStandardMaterial color="#5b4030" />
-          </mesh>
-          {SERVED[food.id] && (
-            <ServedFood foodId={food.id} position={[0, 0.02, 0]} rotationY={Math.PI / 2} />
-          )}
-          {!SERVED[food.id] && food.img && (
+          <MyTray />
+          {steam && dish && <Steam setMeal={dish.teishoku} />}
+          {dish && <ServedFood foodId={food.id} position={[0, 0.02, 0]} rotationY={Math.PI / 2} />}
+          {!dish && food.img && (
             <Suspense fallback={null}>
               <FoodPhoto img={food.img} />
             </Suspense>
           )}
-          {!SERVED[food.id] && !food.img && (
+          {!dish && !food.img && (
             <CanvasPanel
               width={0.3}
               height={0.3}
