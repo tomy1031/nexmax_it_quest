@@ -178,7 +178,7 @@
       "text": "上の 人や チームが、みんなの 仕事と 困って いる ことを 知る ためです。",
       "more": "困って いる ことが 早く 分かると、早く 助けられます。報告・連絡・相談の 1つです。",
       "en": "Your team leader and teammates read the daily reports to know what everyone did and who is stuck. If a problem is found early, someone can help early. It is part of 'ho-ren-so' (report, inform, consult).",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-nippo-mainichi.webp",
       "pose": "guide"
     },
     {
@@ -187,7 +187,7 @@
       "text": "会社には、仕事が 終わる 時間「定時」が あります。定時に なったら、帰って いいです。",
       "more": "日本の 法律では、働く 時間は ふつう 1日 8時間までです。仕事が 終わったら、早く 帰る 人も 多いです。",
       "en": "Every company has a regular closing time called 'teiji'. When it comes, you may go home. Under Japanese law, working hours are normally limited to 8 hours a day. Many people go home as soon as their work is done.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-teiji-kaeru.webp",
       "pose": "guide"
     },
     {
@@ -196,7 +196,7 @@
       "text": "まだ 仕事を して いる 人が いるのに、先に 帰るからです。",
       "more": "「先に 帰って ごめんなさい」と「今日は ありがとう」の 気持ちが 入って います。残る 人は「お疲れさまでした」と 返します。",
       "en": "You say it because you are leaving while others are still working. It carries both 'sorry to leave first' and 'thanks for today'. The people who stay answer 'otsukaresama deshita'.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-osakini-aisatsu.webp",
       "pose": "guide"
     },
     {
@@ -205,7 +205,7 @@
       "text": "お客さまから 見ると、自分の 会社の 人は「自分の がわ」の 人だからです。",
       "more": "自分の がわを 低く 言って、お客さまを 高く します。社長の ことも、お客さまには 名前だけで 言います。",
       "en": "To a client, the people in your company are on 'your side' (uchi). In Japanese politeness you lower your own side and raise the client, so you drop '-san' for your coworkers, even for your own company president.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-denwa-uchi-san.webp",
       "pose": "guide"
     },
     {
@@ -214,7 +214,7 @@
       "text": "お客さまを 待たせない ためです。",
       "more": "長く 鳴って いると「この 会社は だいじょうぶ？」と 思われます。おそく 出た ときは「お待たせ しました」と 言います。",
       "en": "So the caller does not have to wait. A phone that rings for a long time makes the company look careless. If you answer late, say 'omatase shimashita' (sorry to keep you waiting).",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-denwa-3call.webp",
       "pose": "guide"
     },
     {
@@ -223,7 +223,7 @@
       "text": "自分 だけで 何時間も 止まると、チームの 仕事が おくれる からです。",
       "more": "でも、すぐ 聞くと、自分で 考える 練習に なりません。まず 自分で 試して、15分ぐらいで だめなら 相談します。報連相の「相談」です。",
       "en": "If you stay stuck alone for hours, the whole team's work is delayed. But asking right away does not build your skills. So first try by yourself, and if you are still stuck after about 15 minutes, ask (the 'sodan' in hou-ren-sou).",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-shitsumon-15fun.webp",
       "pose": "guide"
     },
     {
@@ -232,7 +232,7 @@
       "text": "エラーの 文には、原因の ヒントが 全部 あるからです。",
       "more": "「動きません」や 自分の ことばでは、大事な 数字や ことばが 消えます。先輩は 文を 見るだけで 分かる ことが 多いです。",
       "en": "The exact error message holds all the clues to the cause. 'It does not work' or your own summary loses the important words and numbers. Seniors can often tell the fix just by reading the message.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-shitsumon-error.webp",
       "pose": "guide"
     },
     {
@@ -259,7 +259,7 @@
       "text": "せきや くしゃみで、まわりの 人に 風邪を うつさない ためです。",
       "more": "電車や 会社など、人が 多い 所で マスクを する 人が 多いです。",
       "en": "People wear a mask when they have a cold so that their coughs and sneezes do not spread the cold to others. Many people wear one in crowded places such as trains and offices.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-mask.webp",
       "pose": "guide"
     },
     {
@@ -277,7 +277,7 @@
       "text": "「体を 大切に して ください」と いう 気持ちの あいさつです。",
       "more": "病院や 薬局で、帰る ときに よく 言われます。会社の 人も 言います。",
       "en": "'Odaiji ni' is a greeting that shows you care about someone's health: 'please take care of yourself'. Clinic and pharmacy staff often say it when you leave, and coworkers say it when you are sick.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-odaijini.webp",
       "pose": "guide"
     },
     {
@@ -286,7 +286,7 @@
       "text": "医者が 処方せんを 書いて、薬剤師が 薬を 用意します。",
       "more": "薬剤師は、ほかの 薬と いっしょに 飲んで いいかも 見ます。病院の 中で 薬を くれる 所も あります。",
       "en": "In Japan the doctor usually writes a prescription and a pharmacist prepares the medicine (iyaku bungyo, separation of prescribing and dispensing). The pharmacist also checks that it is safe with other medicine you take. Some clinics give medicine inside the clinic.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-yakkyoku.webp",
       "pose": "guide"
     },
     {
@@ -295,7 +295,7 @@
       "text": "大阪メトロは、駅で 紙の 遅延証明書を 出して いません。ホームページに 出します。",
       "more": "紙の 証明書は 2021年12月に 終わりました。朝は「7時から 9時」など、時間の はばで 出ます。",
       "en": "Osaka Metro does not hand out paper delay certificates at stations. They are posted on its website instead. Paper certificates ended in December 2021. Each certificate covers a time band, such as 7:00 to 9:00.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-chien-web.webp",
       "pose": "guide"
     },
     {
@@ -322,7 +322,7 @@
       "text": "書いた 住所に 本当に 住んで いるかを、郵便で たしかめる ためです。",
       "more": "ほかの 住所へ 送りなおさない 郵便（転送不要）で 送る 銀行が あります。",
       "en": "Banks mail the cash card to the address you wrote, often as registered mail marked 'tenso fuyo' (do not forward). Japanese anti-money-laundering rules allow this as a way to confirm that you really live at that address. If the address is wrong, the card does not reach you.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-card-mail.webp",
       "pose": "guide"
     },
     {
@@ -331,7 +331,7 @@
       "text": "直した あと、もう一度 見て ほしい ことを 伝える ためです。書かないと、相手は 直した ことに 気づきません。",
       "more": "「ご確認」は「確認」の ていねいな 言い方です。",
       "en": "It tells the reviewer that you finished and want them to look again. If you do not write it, they may not notice your fix. 'Go-kakunin' is the polite form of 'kakunin' (check).",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-go-kakunin.webp",
       "pose": "guide"
     },
     {
@@ -349,7 +349,7 @@
       "text": "お客さまは、毎日 たくさんの メールを 読むからです。",
       "more": "件名を 見て、すぐ 開くか 決めます。あとで さがす ときも、件名で さがします。",
       "en": "Clients read many emails every day. They decide from the subject whether to open an email now, and later they search their inbox by subject. A subject like 'こんにちは' or no subject at all gets lost.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-mail-kenmei.webp",
       "pose": "guide"
     },
     {
@@ -367,7 +367,7 @@
       "text": "1回の 返事で 決まるように する ためです。",
       "more": "1つだけだと、だめな とき また メールが 要ります。相手に えらんで もらうのも、ていねいです。",
       "en": "With three candidate dates, the client can pick one in a single reply. With only one date, or with 'when is good for you?', the emails go back and forth many times. Letting the client choose is also polite.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-mail-kouho3.webp",
       "pose": "guide"
     },
     {
@@ -385,7 +385,7 @@
       "text": "「様」は「さん」より ていねいだからです。",
       "more": "電話では、自分の 会社の 人に「さん」を 付けませんでした。お客さまを 高く、自分の がわを 低く 言います。",
       "en": "-sama is more polite than -san, so business emails to clients use it. It is the same idea as on the phone, where you drop -san for your own coworkers: raise the client, lower your own side.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-mail-sama.webp",
       "pose": "guide"
     },
     {
@@ -394,7 +394,7 @@
       "text": "電話の 声は 聞きまちがえやすいからです。くり返すと、相手が まちがいに 気づけます。",
       "more": "これを「復唱」と 言います。日本の 会社では、番号・時間・名前を 必ず 復唱します。",
       "en": "Phone voices are easy to mishear. When you repeat the number, the caller can notice a mistake (yours or theirs). Japanese offices always repeat numbers, times and names back. This is called fukushō.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-denwa-fukusho.webp",
       "pose": "guide"
     },
     {
@@ -403,7 +403,7 @@
       "text": "短い メッセージが 何回も 来ると、相手の 仕事が 何回も 止まるからです。",
       "more": "「お疲れさまです」だけの メッセージは 送らないで、質問と いっしょに 書きます。",
       "en": "If many short messages arrive one by one, the other person's work is interrupted many times. Put the greeting and the whole question in one message.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-shitsumon-matomeru.webp",
       "pose": "guide"
     },
     {
@@ -412,7 +412,7 @@
       "text": "地震の はやい 波を 見つけて、強い ゆれより 先に 知らせる からです。",
       "more": "震源に 近い 所では、間に合わない ことも あります。",
       "en": "An earthquake sends out a fast wave (P-wave) with weak shaking and a slower wave (S-wave) with strong shaking. Seismometers near the source catch the fast wave, and the Japan Meteorological Agency sends the Earthquake Early Warning before the strong shaking arrives. Near the source, the warning may come too late.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-eew.webp",
       "pose": "guide"
     },
     {
@@ -421,7 +421,7 @@
       "text": "地震で 止まって、中に 閉じこめられる ことが ある からです。",
       "more": "点検の ため、また 動くまで 時間が かかる ことも あります。",
       "en": "Elevators stop automatically when they sense an earthquake, and people can get trapped inside. Even if the building is fine, power cuts and safety checks can keep them stopped for a long time. Use the stairs.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-elevator.webp",
       "pose": "guide"
     },
     {
@@ -430,7 +430,7 @@
       "text": "体で 覚えて おくと、本当の ときに あわてない からです。",
       "more": "9月1日は「防災の日」です。",
       "en": "Companies and schools in Japan hold evacuation drills so that people can move without panicking in a real disaster. September 1st is Disaster Prevention Day, in memory of the Great Kanto Earthquake of 1923.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-kunren.webp",
       "pose": "guide"
     },
     {
@@ -439,7 +439,7 @@
       "text": "日本は、プレートと プレートの 境目の 上に ある からです。",
       "more": "世界の 大きな 地震の 約2割が、日本の 近くで 起きます。",
       "en": "Japan sits where several tectonic plates meet. One plate sinks under another and the strain is released as earthquakes. About 20% of the world's earthquakes of magnitude 6 or more happen around Japan.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-jishin-ooi.webp",
       "pose": "guide"
     },
     {
@@ -448,7 +448,7 @@
       "text": "書留は、手で わたして、サインを もらう 郵便 だからです。",
       "more": "宅配ボックスに 入れるには、決まった 形の ボックスと、申し込みが 要ります。",
       "en": "Registered mail is handed to the receiver, who signs or stamps for it, so the post office has a record that it was delivered. Japan Post can put registered mail into a delivery box only if the box meets its conditions and you apply first. It is never left in front of the door.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-kakitome-box.webp",
       "pose": "guide"
     },
     {
@@ -457,7 +457,7 @@
       "text": "うしろの 人に、画面を 見られる からです。",
       "more": "お客さまの 名前や データが 見えて しまいます。かべを 背に して すわり、席を 立つ ときは ロックします。",
       "en": "In a cafe or on a train, people behind you can read your screen (shoulder surfing). Customer names and data can leak this way. Sit with your back to a wall, keep the screen small or use a privacy filter, and lock it whenever you leave the seat.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-sec-cafe.webp",
       "pose": "guide"
     },
     {
@@ -466,7 +466,7 @@
       "text": "1回で 届けて、再配達を へらす ためです。",
       "more": "国の 調べでは、荷物の 約 8%が 再配達です（2025年）。",
       "en": "Japan has fewer delivery drivers than before, and every redelivery means extra work, fuel and CO2. In a 2025 government survey, about 8% of parcels had to be delivered again. Choosing a time slot when you are surely at home helps the carrier deliver on the first try.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-jikantai.webp",
       "pose": "guide"
     },
     {
@@ -475,7 +475,7 @@
       "text": "働く 人が いいと 言えば、会社は 口座に 振り込めます。",
       "more": "給料は、毎月 決まった 日に 払う 決まりです。",
       "en": "Under Japanese labour law, wages are paid in cash, directly and in full, at least once a month on a fixed day. With the worker's consent, the company may pay into a bank account instead, and that is what most companies do.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-kyuryo-koza.webp",
       "pose": "guide"
     },
     {
@@ -484,7 +484,7 @@
       "text": "病院で 3割だけ 払うのは、健康保険の おかげです。",
       "more": "会社が 給料から 引いて、代わりに 払います。",
       "en": "Because you are in the company's health insurance, you pay only 30% at the clinic (under age 70). The company takes your share of insurance premiums and income tax out of your pay and pays them for you, so you do not have to go and pay them yourself.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-hikareru.webp",
       "pose": "guide"
     },
     {
@@ -493,7 +493,7 @@
       "text": "住民税は、去年の 日本での 給料で 決まります。",
       "more": "だから、来年の 6月ごろから 引かれます。",
       "en": "Resident tax is based on your income in Japan in the previous year (January to December) and on where you lived on January 1. For people paid by a company, it is usually taken from pay from June to the next May. So in your first year in Japan, it is often 0 yen.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-juminzei.webp",
       "pose": "guide"
     },
     {
@@ -502,7 +502,7 @@
       "text": "通信を 見られる ことが ある からです。",
       "more": "だれでも 使える Wi-Fi は、守りが 弱い ことが あります。会社の 決まりの つなぎ方で、仕事を します。",
       "en": "Free public Wi-Fi may have weak or no protection, and the Japanese government warns that your communication can be read if you do not take precautions. For work, use only the connection method your company allows.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-sec-wifi.webp",
       "pose": "guide"
     },
     {
@@ -511,7 +511,7 @@
       "text": "日本の 会社では、短い 依頼が 多いです。",
       "more": "「言わなくても 分かる」と 思う 人も います。だから、聞く 人が 大切です。",
       "en": "Japanese workplaces are often 'high context': people give short requests and expect the listener to fill in details. That is why a newcomer who asks good questions is valued, not seen as slow.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-irai-mijikai.webp",
       "pose": "guide"
     },
     {
@@ -520,7 +520,7 @@
       "text": "会社に 来た 時間が、正しく 分かるからです。",
       "more": "勤怠の 時間は、記録と 合う ように 書きます。",
       "en": "Many office buildings record when your ID card passes the gate. When you enter or correct your working time by hand, you write a time that matches such records. Japan's labor guidelines also ask companies to check working time against objective records like entry and exit logs or PC usage logs.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-kintai-gate.webp",
       "pose": "guide"
     },
     {
@@ -547,7 +547,7 @@
       "text": "会社の 中の 声を、相手に 聞かせない ためです。",
       "more": "保留中、相手には 音楽が 聞こえます。長く 待たせない ように します。",
       "en": "While a call is on hold, the caller cannot hear the office (people talking about the call, other customers' names). They usually hear music instead, so they know the line is still connected. Do not keep them waiting long.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-toritsugi-horyu.webp",
       "pose": "guide"
     },
     {
@@ -556,7 +556,7 @@
       "text": "有給休暇を どう 使うかは、自分で 決めて いいからです。",
       "more": "くわしく 言いたい ときは、言っても いいです。",
       "en": "Japan's Supreme Court has said that how a worker uses paid annual leave is the worker's own free choice, and the employer may not interfere (Shiraishi Eirinsho case, 1973). So many people simply write 「私用のため」 (for personal reasons) on the form. You may tell your team more if you want to, but you do not have to.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-yukyu-riyu.webp",
       "pose": "guide"
     },
     {
@@ -565,7 +565,7 @@
       "text": "休んで いる 間も、チームの 仕事が 止まらない ためです。",
       "more": "だれが 何を するか、メモに 書いて わたします。",
       "en": "Before a day off, Japanese teams expect a short handover (hikitsugi): what you are working on, what is not finished yet, and who will take care of it while you are away. A good handover lets you rest without being called, and lets the team keep working.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/why-yukyu-hikitsugi.webp",
       "pose": "guide"
     },
     {
