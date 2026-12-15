@@ -14,6 +14,7 @@ export type StageTab =
   | 3
   | "security"
   | "irai"
+  | "ticket"
   | "kintai"
   | "yukyu"
   | "toritsugi"
@@ -123,8 +124,11 @@ export const AREAS: readonly AreaDef[] = [
   },
 ];
 
-/** 1つの エリアに 置ける ステージの 数（3D の 曲がり道と 一覧が 崩れない 数）。 */
-export const AREA_MAX = 6;
+/**
+ * 1つの エリアに 置ける ステージの 数（3D の 曲がり道と 一覧が 崩れない 数）。
+ * 2週目に「はじめての チケット」を 足して 7 に した（layoutAreaPath は 8けんまで 並べられる。docs/design/18_はじめてのチケット.md §2）。
+ */
+export const AREA_MAX = 7;
 
 export interface StageNode {
   tab: StageTab;
@@ -359,7 +363,7 @@ export const STAGE_ORDER: readonly StageNode[] = [
     words: true,
   },
 
-  // エリア5 2週目：お客さまと 手続き（仕事は メール・電話。生活は 区役所 → 銀行 → ごみ）
+  // エリア5 2週目：お客さまと 手続き（仕事は チケット・メール・電話。生活は 区役所 → 銀行 → ごみ）
   {
     tab: "ame",
     save: "ame",
@@ -371,11 +375,23 @@ export const STAGE_ORDER: readonly StageNode[] = [
     wall: "#eef5fc",
     kind: "flat",
   },
+  // はじめての チケット（2週目の 月曜日の 朝礼 → 水曜日の レビュー。雨の 朝で 会社に 着いた あと。docs/design/18_はじめてのチケット.md §2）
+  {
+    tab: "ticket",
+    save: "ticket",
+    area: "week2",
+    after: ["ame"],
+    labelKey: "select.tabTicket",
+    icon: "🎫",
+    roof: "#2f5f8f",
+    wall: "#eef4fb",
+    kind: "tall",
+  },
   {
     tab: "mail",
     save: "mail",
     area: "week2",
-    after: ["ame"],
+    after: ["ticket"],
     labelKey: "select.tabMail",
     icon: "✉️",
     roof: "#c2577a",

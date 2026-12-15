@@ -188,6 +188,8 @@ export const panelId = z.enum([
   "security",
   /** 先輩の 依頼を 聞き取る（mode: kiku = 声で 聞く・hatena = 足りない 所に「？」・memo = 依頼メモを うめる・tanaka = 田中さんの 話・ai = AI に たのむ。content/irai.json。docs/design/12_1日目の流れ.md §5-3）。 */
   "irai",
+  /** はじめての チケット（mode: yomu = チケットから 3つを 書く・genin = 画面と 正しい 結果を くらべて 電卓で 試す・betsu = 別の バグを さがす・wakeru = 見た ことと 考えた ことを 分ける・tsutaeru = 伝える 文を 書く・naosu = いらない 行を 消す・review = レビューを 読む・kekka-machigai / kekka-jibun / kekka-nanimo = 選んだ 結果。content/ticket.json。docs/design/18_はじめてのチケット.md）。 */
+  "ticket",
   /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4。有給 yukyu では morau = もらえる 月・yotei = 休む 日・shimekiri = 申請の 締め切り・shonin = 承認の 知らせ。content/yukyu.json）。 */
   "kintai",
   /** 入社式の 自己紹介の 準備（5つの 質問 → 自己紹介の 文。content/jiko.json。docs/design/17_自己紹介.md）。 */
@@ -1205,6 +1207,164 @@ export const iraiFile = z.object({
   }),
 });
 export type IraiFile = z.infer<typeof iraiFile>;
+// ── はじめての チケット（content/ticket.json。docs/design/18_はじめてのチケット.md） ──
+
+/** チケットから 書き出す 3つ（何を 直すか・どの 画面か・いつまでか）。 */
+export const TICKET_FIELDS = ["nani", "doko", "itsu"] as const;
+export type TicketFieldId = (typeof TICKET_FIELDS)[number];
+/** 選んだ 結果の 画面（確かめずに 始めた・自分で 直した・何も しなかった）。 */
+export const TICKET_RESULTS = ["machigai", "jibun", "nanimo"] as const;
+export type TicketResultId = (typeof TICKET_RESULTS)[number];
+const ticketShopRow = z.object({
+  id: z.enum(["shokei", "zei", "gokei"]),
+  label: learnerText,
+  /** 画面に 出て いる 数と、正しい 数（円）。 */
+  shown: z.number().int(),
+  right: z.number().int(),
+});
+export const ticketFile = z.object({
+  $comment: z.string().optional(),
+  repo: z.string().min(1),
+  issue: z.object({
+    no: z.number().int(),
+    title: learnerText,
+    body: z.array(learnerText).min(1).max(3),
+    label: z.string().min(1),
+  }),
+  /** 学生が 自分で 書く 3つ（選択式に しない）。keywords の どれかが 入って いれば ○。frame は 文の 形だけ（答えは 出さない）。 */
+  fields: z
+    .array(
+      z.object({
+        id: z.enum(TICKET_FIELDS),
+        label: learnerText,
+        frame: learnerText,
+        keywords: z.array(z.string().min(1)).min(1),
+        miss: learnerText,
+      }),
+    )
+    .length(3),
+  yomu: z.object({ ok: learnerText, ladder: hintLadder }),
+  /** 作り物の 店の「注文の 確認」の 画面。order は まちがった ボタンの 字（別の バグ）。 */
+  shop: z.object({
+    name: z.string().min(1),
+    page: learnerText,
+    item: learnerText,
+    price: z.number().int(),
+    qty: z.number().int(),
+    rows: z.array(ticketShopRow).length(3),
+    back: learnerText,
+    order: learnerText,
+    orderRight: learnerText,
+  }),
+  genin: z.object({
+    rowAsk: learnerText,
+    rowMiss: learnerText,
+    rowOk: learnerText,
+    calcAsk: learnerText,
+    /** 電卓で 試す 計算（expr は 数字と 記号だけ）。correct の 計算が 画面の 合計に なる。 */
+    calcs: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z]+$/),
+          expr: z.string().min(1),
+          result: z.number().int(),
+          correct: z.boolean().optional(),
+          note: learnerText,
+        }),
+      )
+      .length(3),
+    ok: learnerText,
+    ladder: hintLadder,
+  }),
+  betsu: z.object({
+    ask: learnerText,
+    miss: learnerText,
+    ok: learnerText,
+    note: learnerText,
+    ladder: hintLadder,
+  }),
+  results: z
+    .array(
+      z.object({
+        id: z.enum(TICKET_RESULTS),
+        when: learnerText,
+        /** hendy = ヘンディさんの チャット・customer = 名前の 無い お客さまの メール。 */
+        who: z.enum(["hendy", "customer"]),
+        said: z.array(learnerText).min(1).max(2),
+        result: learnerText,
+        next: learnerText,
+      }),
+    )
+    .length(3),
+  wakeru: z.object({
+    ask: learnerText,
+    chips: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9]+$/),
+          text: learnerText,
+          kind: z.enum(["mita", "kangaeta"]),
+        }),
+      )
+      .min(4),
+    missMita: learnerText,
+    missKangaeta: learnerText,
+    ok: learnerText,
+  }),
+  tsutaeru: z.object({
+    ask: learnerText,
+    mita: z.object({
+      label: learnerText,
+      frame: learnerText,
+      missNumber: learnerText,
+      missOmoi: learnerText,
+      missPolite: learnerText,
+    }),
+    kangaeta: z.object({
+      label: learnerText,
+      frame: learnerText,
+      missCause: learnerText,
+      missOmoi: learnerText,
+    }),
+    ok: learnerText,
+    reply: learnerText,
+    ladder: hintLadder,
+  }),
+  /** いらない 行（extra）を 1つ 消す。コードの 中に 日本語を 入れない。 */
+  naosu: z.object({
+    file: z.string().min(1),
+    ask: learnerText,
+    lines: z
+      .array(
+        z.object({
+          no: z.number().int(),
+          code: z.string().regex(/^[\x20-\x7e]+$/),
+          extra: z.boolean().optional(),
+        }),
+      )
+      .min(4),
+    miss: learnerText,
+    ok: learnerText,
+    test: z.string().regex(/^[\x20-\x7e]+$/),
+  }),
+  review: z.object({
+    pr: z.number().int(),
+    title: learnerText,
+    branch: z.string().regex(/^[a-z0-9/-]+$/),
+    ask: learnerText,
+    comments: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z]+$/),
+          line: z.number().int(),
+          text: learnerText,
+        }),
+      )
+      .length(2),
+    done: learnerText,
+  }),
+});
+export type TicketFile = z.infer<typeof ticketFile>;
 // ── 勤怠と 退勤（content/kintai.json。1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） ──
 
 /** 時刻（「08:54」）。空は 打刻もれ。 */

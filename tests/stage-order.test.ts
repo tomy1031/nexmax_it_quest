@@ -56,7 +56,7 @@ describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）",
       "shitsumon",
     ]);
     expect(tabs("week1end")).toEqual([3, "nomikai", "kaerimichi", "supermarket"]);
-    expect(tabs("week2")).toEqual(["ame", "mail", "denwa", "yakusho", "ginko", "gomi"]);
+    expect(tabs("week2")).toEqual(["ame", "ticket", "mail", "denwa", "yakusho", "ginko", "gomi"]);
     expect(tabs("weekend2")).toEqual(["kyoto"]);
     expect(tabs("week3")).toEqual(["kusuri", "byoin", "yubin"]);
     expect(tabs("later")).toEqual(["shogai", "kyuryo", "yukyu", "bosai"]);
@@ -67,6 +67,17 @@ describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）",
       if (i === 0) return;
       expect(s.after).toEqual([STAGE_ORDER[i - 1]!.tab]);
     });
+  });
+
+  it("はじめての チケットは 2週目の 雨の 朝の あと・メールの 前（docs/design/18_はじめてのチケット.md §2）", () => {
+    expect(STAGE_ORDER.find((s) => s.tab === "ticket")?.after).toEqual(["ame"]);
+    expect(STAGE_ORDER.find((s) => s.tab === "mail")?.after).toEqual(["ticket"]);
+    expect(openOf({ supermarket: done }).get("ticket")).toBe(false);
+    expect(openOf({ ame: done }).get("ticket")).toBe(true);
+    expect(openOf({ ame: done }).get("mail")).toBe(false);
+    expect(openOf({ ticket: done }).get("mail")).toBe(true);
+    // 前の 並びに 無い ので、LEGACY_ORDER に 入れない
+    expect(LEGACY_ORDER.some(([save]) => save === "ticket")).toBe(false);
   });
 
   it("有給休暇は エリア8（5月から 秋へ）の 給料明細の あと・地震の 前（docs/design/13_週ごとの並び.md §5）", () => {

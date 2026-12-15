@@ -6857,6 +6857,49 @@
         "where": "社長の 話"
       },
       "example": "時間を 守ると、信頼が ふえます。"
+    },
+    {
+      "id": "ticket",
+      "word": "チケット",
+      "icon": "🎫",
+      "easy": "仕事を 1つずつ 書いた カードです。",
+      "en": "ticket (one task, written as a card)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "チケット #31 が 来ました！",
+        "where": "はじめての チケット"
+      },
+      "example": "今日は チケットを 2つ 終わらせます。"
+    },
+    {
+      "id": "tashikameru",
+      "word": "確かめる",
+      "forms": ["確かめます", "確かめて", "確かめた", "確かめましょう", "確かめよう"],
+      "icon": "🔎",
+      "easy": "正しいか どうか、もう一度 見たり 聞いたり する ことです。",
+      "en": "to check / to make sure",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "始める 前に、ヘンディさんに 確かめる。",
+        "where": "はじめての チケット"
+      },
+      "example": "時間を もう一度 確かめます。"
+    },
+    {
+      "id": "shohizei",
+      "word": "消費税",
+      "icon": "🧾",
+      "easy": "買い物の ときに はらう 税金です。日本は 10%です。",
+      "en": "consumption tax (sales tax)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "消費税を 2回 計算して います。",
+        "where": "はじめての チケット"
+      },
+      "example": "1,000円の 消費税は 100円です。"
     }
   ]
 }
