@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { AvatarConfig } from "@/lib/store";
 import { useGLTF } from "@react-three/drei";
@@ -7,7 +7,6 @@ import { faceTexture, type Expression } from "@/three/chibi";
 import { AVATAR_URL, DRACO_URL, pickParts, socksColorOf, softMaterial } from "@/three/avatar-parts";
 import { AvatarBodyExtras, AvatarHeadExtras } from "@/three/avatar-extras";
 import { isDevTools } from "@/lib/env";
-import { PHOTO_SHAPE, SQUIRCLE } from "@/three/photo-face";
 
 /** 頭の半径（tools/blender/build_avatar.py の R と同じ）。 */
 const HEAD_R = 0.29;
@@ -87,8 +86,7 @@ export function Chibi({
   floor = null,
   socks = false,
   feetRef,
-  photoFace,
-  probe = true,
+  probe = false,
 }: {
   config: AvatarConfig;
   motion?: ChibiMotion;
@@ -107,12 +105,7 @@ export function Chibi({
   socks?: boolean;
   /** 足の 見た目を 毎フレーム ここから 読む（floor・socks より 強い）。 */
   feetRef?: React.RefObject<ChibiFeet>;
-  /**
-   * 写真の 顔（自分だけ。src/three/photo-face.ts）。絵が あれば 顔の 前に まるく 貼り、アバターの 目と 口は かくす。
-   * 自分の ちびキャラは null（アバターの 顔）か 絵を 渡す。ほかの 人は 渡さない。
-   */
-  photoFace?: THREE.Texture | null;
-  /** テストの 道具（window.__face）に 顔の 様子を 書く（2D の 顔の 絵を 写す ときは 書かない）。 */
+  /** テストの 道具（window.__face）に 自分の 3D の 顔の 様子を 書く（自分の ちびキャラだけ true）。 */
   probe?: boolean;
 }) {
   const key = JSON.stringify(config);
@@ -121,7 +114,7 @@ export function Chibi({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const parts = useMemo(() => pickParts(gltf.scene, config), [gltf, key]);
   const J = parts.joints;
-  const headGeo = getHeadGeo(Boolean(photoFace));
+  const headGeo = getHeadGeo();
   // くつしたの 足・正座の すね（座敷で だけ 見せる。形は 今の 足と サンダルの 足の 部品を 使い回す）
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const feet = useMemo(() => makeFeet(gltf.scene, parts, config), [gltf, parts, key]);
@@ -140,50 +133,12 @@ export function Chibi({
     [faceOpen],
   );
   useEffect(() => () => faceMat.dispose(), [faceMat]);
-  // 写真の 顔: 頭は はだの 色だけに して、前に 写真の まる を 貼る
-  const skinMat = useMemo(
-    () =>
-      photoFace
-        ? new THREE.MeshToonMaterial({
-            color: config.skin,
-            gradientMap: (softMaterial("#ffffff") as THREE.MeshToonMaterial).gradientMap,
-          })
-        : null,
-    [photoFace, config.skin],
-  );
-  useEffect(() => () => skinMat?.dispose(), [skinMat]);
-  const photoMat = useMemo(
-    () =>
-      photoFace
-        ? new THREE.MeshToonMaterial({
-            map: photoFace,
-            transparent: true,
-            alphaTest: 0.02,
-            polygonOffset: true,
-            polygonOffsetFactor: -2,
-            polygonOffsetUnits: -2,
-            gradientMap: (softMaterial("#ffffff") as THREE.MeshToonMaterial).gradientMap,
-          })
-        : null,
-    [photoFace],
-  );
-  useEffect(() => () => photoMat?.dispose(), [photoMat]);
-  // 写真の 顔の ときは、写真の 前に かかる 髪（前髪・顔の 横の 毛）を けずる。顔はめパネルの 穴と 同じ
-  useLayoutEffect(() => {
-    for (const m of parts.head) {
-      if (!m.name.startsWith("hair_")) continue;
-      const base =
-        (m.userData.baseMat as THREE.Material | undefined) ?? (m.material as THREE.Material);
-      m.userData.baseMat = base;
-      m.material = photoMat ? photoHoleMaterial(base, m.position) : base;
-    }
-  }, [parts, photoMat]);
-  // テストの 道具: 自分の 3D の 顔が 写真か アバターか（e2e/face-mode.spec.ts）
+  // テストの 道具: 自分の 3D の 顔は いつも アバターの 顔（写真は 貼らない。tomy さん 2026-12-15。e2e/face-mode.spec.ts）
   useEffect(() => {
-    if (!isDevTools || !probe || photoFace === undefined) return;
+    if (!isDevTools || !probe) return;
     const w = window as unknown as { __face?: Record<string, unknown> };
-    w.__face = { ...w.__face, three: photoMat ? "photo" : "avatar" };
-  }, [photoFace, photoMat, probe]);
+    w.__face = { ...w.__face, three: faceMat.map ? "avatar" : "none" };
+  }, [faceMat, probe]);
 
   const root = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
@@ -470,7 +425,7 @@ export function Chibi({
       bl.next = tt + 2.5 + ((tt * 7.3) % 3);
     }
     const want = m === "sleep" || m === "sit-sleep" || tt < bl.until ? faceClosed : faceOpen;
-    if (!photoMat && faceMat.map !== want) {
+    if (faceMat.map !== want) {
       faceMat.map = want;
       // 両方とも同じ種類のテクスチャなので、材質の再コンパイルは不要。
     }
@@ -492,17 +447,10 @@ export function Chibi({
           <AvatarBodyExtras config={config} />
           <group
             ref={head}
-            position={[
-              J.head.x,
-              J.head.y + (config.outfit === "kigurumi" || photoFace ? 0 : -0.009),
-              J.head.z,
-            ]}
-            scale={
-              photoFace ? 1 : config.outfit === "kigurumi" ? [0.915, 1, 0.965] : [0.85, 0.9, 0.84]
-            }
+            position={[J.head.x, J.head.y + (config.outfit === "kigurumi" ? 0 : -0.009), J.head.z]}
+            scale={config.outfit === "kigurumi" ? [0.915, 1, 0.965] : [0.85, 0.9, 0.84]}
           >
-            <mesh geometry={headGeo} material={skinMat ?? faceMat} />
-            {photoMat && <mesh geometry={getPhotoFaceGeo()} material={photoMat} />}
+            <mesh geometry={headGeo} material={faceMat} />
             {meshes(parts.head)}
             <AvatarHeadExtras config={config} />
           </group>
@@ -583,9 +531,7 @@ function makeFeet(
 
 // 額は髪に合わせたまま、頬からあごまで曲率をゆっくり変える。
 let roundHead: THREE.BufferGeometry | undefined;
-let photoHead: THREE.BufferGeometry | undefined;
-function getHeadGeo(photo: boolean): THREE.BufferGeometry {
-  if (photo) return (photoHead ??= deformHead(new THREE.SphereGeometry(HEAD_R, 48, 32)));
+function getHeadGeo(): THREE.BufferGeometry {
   if (roundHead) return roundHead;
   const g = new THREE.SphereGeometry(HEAD_R, 64, 40);
   const pos = g.getAttribute("position");
@@ -596,7 +542,7 @@ function getHeadGeo(photo: boolean): THREE.BufferGeometry {
     const z = pos.getZ(i) / HEAD_R;
     const lower = THREE.MathUtils.smoothstep(-y, 0, 1);
     // 耳の後ろで短髪の内面を頭が突き抜けないよう、後頭部を襟足に向かって絞る。
-    // 正面と耳の付け根、写真の投影面には触れない。
+    // 正面と耳の付け根には触れない。
     const nape =
       THREE.MathUtils.smoothstep(-z, 0.12, 0.5) *
       THREE.MathUtils.smoothstep(-y, -0.04, 0.29) *
@@ -630,89 +576,6 @@ function getHeadGeo(photo: boolean): THREE.BufferGeometry {
   }
   g.computeVertexNormals();
   roundHead = g;
-  return g;
-}
-
-/** 写真用の球を 顔の ラインに 合わせて 曲げる（頭と 写真の 顔で 同じ 形を 使う）。 */
-function deformHead(g: THREE.BufferGeometry, grow = 1): THREE.BufferGeometry {
-  const p = g.getAttribute("position") as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i += 1) {
-    const x = p.getX(i);
-    const y = p.getY(i);
-    const z = p.getZ(i);
-    const v = y / HEAD_R; // -1（あご）〜 1（頭の上）
-    // ほっぺ: 目の高さより下を 横に広げる（いちばん広いのは v=-0.35 あたり）
-    const cheek = Math.exp(-(((v + 0.35) / 0.38) ** 2));
-    const front = Math.max(0, z / HEAD_R); // 顔の前の方だけ
-    const wx = 1.08 * (1 + 0.075 * cheek);
-    const wz = 1 + 0.05 * cheek * front;
-    // あご: 下を少し平らに（まるいまま）
-    const ny = v < -0.55 ? y * (1 - 0.1 * ((-v - 0.55) / 0.45) ** 1.5) : y;
-    p.setXYZ(i, x * wx * grow, ny * 0.95 * grow, z * wz * grow);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
-/**
- * 写真の 顔を 貼る 面（頭の 前の 半分を 少しだけ ふくらませた 皮）。
- * 絵は 正面から まっすぐ 投げる 形で 貼る（UV = 前から 見た x・y）。形の 外は すきとおる（src/three/photo-face.ts の PHOTO_SHAPE）。
- */
-let sharedPhotoGeo: THREE.BufferGeometry | null = null;
-const photoHoleCache = new Map<THREE.Material, THREE.Material>();
-/**
- * 髪の 材質の うち、写真の 顔の 形（PHOTO_SHAPE）の 前に ある 所を 描かない もの。
- * offset は 髪の 部品の 位置（頭の 中心から 見た 位置に なおす 分）。髪の 部品は 全部 同じ 位置なので、材質ごとに 1つ 作って 使い回す。
- */
-function photoHoleMaterial(base: THREE.Material, offset: THREE.Vector3): THREE.Material {
-  const hit = photoHoleCache.get(base);
-  if (hit) return hit;
-  const m = base.clone();
-  const baseCompile = base.onBeforeCompile.bind(base);
-  const baseKey = base.customProgramCacheKey.bind(base);
-  // 白い ふちの 内がわ（paintPhotoFace の ふちと 合わせる）
-  const hx = PHOTO_SHAPE.rx * HEAD_R * 0.98;
-  const hy = PHOTO_SHAPE.ry * HEAD_R * 0.98;
-  const cy = PHOTO_SHAPE.y * HEAD_R;
-  const f = (n: number) => n.toFixed(5);
-  m.onBeforeCompile = (shader, renderer) => {
-    baseCompile(shader, renderer);
-    shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "varying vec3 vPhotoHole;\nvoid main() {")
-      .replace(
-        "#include <begin_vertex>",
-        `#include <begin_vertex>
-        vPhotoHole = transformed + vec3(${f(offset.x)}, ${f(offset.y)}, ${f(offset.z)});`,
-      );
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "void main() {",
-      `varying vec3 vPhotoHole;
-      void main() {
-        if (vPhotoHole.z > 0.0) {
-          vec2 q = abs(vec2(vPhotoHole.x / ${f(hx)}, (vPhotoHole.y - ${f(cy)}) / ${f(hy)}));
-          if (pow(q.x, ${f(SQUIRCLE)}) + pow(q.y, ${f(SQUIRCLE)}) < 1.0) discard;
-        }`,
-    );
-  };
-  m.customProgramCacheKey = () => `${baseKey()}-photohole`;
-  photoHoleCache.set(base, m);
-  return m;
-}
-
-function getPhotoFaceGeo(): THREE.BufferGeometry {
-  if (sharedPhotoGeo) return sharedPhotoGeo;
-  // 前の 半分（z > 0）だけ。three の 球は phi = 0〜π で z が + に なる
-  const g = deformHead(new THREE.SphereGeometry(HEAD_R, 48, 32, 0, Math.PI), 1.012);
-  const p = g.getAttribute("position") as THREE.BufferAttribute;
-  const uv = g.getAttribute("uv") as THREE.BufferAttribute;
-  const cy = PHOTO_SHAPE.y * HEAD_R;
-  const w = PHOTO_SHAPE.rx * HEAD_R * 2;
-  const h = PHOTO_SHAPE.ry * HEAD_R * 2;
-  for (let i = 0; i < p.count; i += 1) {
-    uv.setXY(i, 0.5 + p.getX(i) / w, 0.5 + (p.getY(i) - cy) / h);
-  }
-  uv.needsUpdate = true;
-  sharedPhotoGeo = g;
   return g;
 }
 

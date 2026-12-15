@@ -27,6 +27,22 @@ export const LIVE_MODELS = [
 const IN_RATE = 16_000;
 const OUT_RATE = 24_000;
 const SETUP_TIMEOUT_MS = 9_000;
+/**
+ * マイクの 設定。押して 話す 形なので、相手の 声が 鳴って いる 間は マイクを 開けない（回りこみは 少ない）。
+ * - echoCancellation: 念の ため 残す（スピーカーの 音を 消す）。
+ * - noiseSuppression: 切る。教室で 先生の PC の マイクから 少し 離れて 話すと、ブラウザの 雑音の 消し方が
+ *   小さい 日本語の 声まで 消して しまう ことが ある（tomy さん 2026-12-15「音声の認識があまり良くなかった」）。
+ * - autoGainControl: 残す（離れた 小さい 声を 大きく する）。
+ */
+export const MIC_CONSTRAINTS: MediaTrackConstraints = {
+  echoCancellation: true,
+  noiseSuppression: false,
+  autoGainControl: true,
+};
+/** 押す 前の 音も 少し 送る（押すのと 話し始めが 同時でも、頭の 音が 切れない）。2048 サンプル ＝ 128ms × 3。 */
+export const PRE_ROLL_CHUNKS = 3;
+/** 離した あとも 少し 音を 送ってから 区切る（言い終わりの 音が 切れない）。 */
+export const POST_ROLL_MS = 500;
 const AUTH_TOKENS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/auth_tokens";
 
 export type LiveEvent =
@@ -104,9 +120,7 @@ export async function openLive(opts: LiveOptions): Promise<LiveConn> {
   // 1. マイク（はじめに 聞く。だめなら つながない）
   let stream: MediaStream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-    });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: MIC_CONSTRAINTS });
   } catch {
     throw new LiveError("noMic");
   }
@@ -195,32 +209,61 @@ export async function openLive(opts: LiveOptions): Promise<LiveConn> {
     throw new LiveError(lastReason);
   }
 
-  // 4. マイク → 16kHz の PCM → 送る（押している あいだだけ）
+  // 4. マイク → 16kHz の PCM → 送る（押している あいだ ＋ 前後の 少しの 音）
+  //    押す 前の 音は 少しだけ 取って おき（PRE_ROLL_CHUNKS）、押したら いっしょに 送る。
+  //    離した あとも POST_ROLL_MS だけ 送ってから 区切る（activityEnd）。押して 話す 形で 頭と 終わりの 音が 切れて、
+  //    認識が 悪く なるのを ふせぐ（tomy さん 2026-12-15）。
   let talking = false;
+  let tail: number | null = null;
+  const pre: Int16Array[] = [];
   const live = session;
-  const capture = await startMicCapture(stream, (pcm) => {
-    if (!talking) return;
+  const send = (pcm: Int16Array) => {
     live.sendRealtimeInput({
       audio: {
         data: bytesToBase64(new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength)),
         mimeType: `audio/pcm;rate=${IN_RATE}`,
       },
     });
+  };
+  const capture = await startMicCapture(stream, (pcm) => {
+    if (talking || tail !== null) {
+      send(pcm);
+      return;
+    }
+    pre.push(pcm);
+    if (pre.length > PRE_ROLL_CHUNKS) pre.shift();
   });
+  const endActivity = () => {
+    if (tail !== null) window.clearTimeout(tail);
+    tail = null;
+    try {
+      live.sendRealtimeInput({ activityEnd: {} });
+    } catch {
+      // もう 閉じている
+    }
+  };
 
   return {
     talkStart() {
       if (talking) return;
       // 相手が 話している ときに マイクを 開けると、スピーカーの 音が 回りこむので 止める
+      // （画面は 相手が 話し終わってから マイクを 押せる ように する。JikoSession）
       player.clear();
       void out.resume();
       talking = true;
+      if (tail !== null) {
+        // 離した すぐ あとに また 押した: 同じ 発言の 続きに する
+        window.clearTimeout(tail);
+        tail = null;
+        return;
+      }
       live.sendRealtimeInput({ activityStart: {} });
+      for (const pcm of pre.splice(0)) send(pcm);
     },
     talkEnd() {
       if (!talking) return;
       talking = false;
-      live.sendRealtimeInput({ activityEnd: {} });
+      tail = window.setTimeout(endActivity, POST_ROLL_MS);
     },
     prompt(text: string) {
       live.sendClientContent({ turns: [{ role: "user", parts: [{ text }] }], turnComplete: true });
@@ -231,6 +274,8 @@ export async function openLive(opts: LiveOptions): Promise<LiveConn> {
     close() {
       closedByUs = true;
       talking = false;
+      if (tail !== null) window.clearTimeout(tail);
+      tail = null;
       capture.stop();
       stream.getTracks().forEach((tr) => tr.stop());
       player.clear();

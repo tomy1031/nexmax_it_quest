@@ -581,11 +581,17 @@ async function main() {
     await page.waitForSelector("h1, h2");
     await checkScreen("03_settings");
 
-    // 04. ストーリー
+    // 04. ストーリー（最初は 仮の ムービー → とばして 絵の 1枚目・アイコンの 8枚目）
     await page.goto(`${baseUrl}/story`, { waitUntil: "networkidle" });
     await checkScreen("04_story");
+    await page.getByTestId("story-movie-skip").click();
+    await page.waitForTimeout(900);
+    await checkScreen("04b_story_page1");
+    for (let n = 1; n < 8; n += 1) await page.getByTestId("story-next").click();
+    await page.waitForTimeout(1400);
+    await checkScreen("04c_story_page8");
 
-    // 05. エリア選択（バーチャル空間 Osaka 3D 球体）→ ステージ選択（画像背景＋3Dアバター＋流れカード）
+    // 05. エリア選択（ネクストシティ大阪の 3D 球体）→ ステージ選択（画像背景＋3Dアバター＋流れカード）
     await page.goto(`${baseUrl}/stages`, { waitUntil: "networkidle" });
     await page.waitForTimeout(800);
     await checkScreen("05_planet");
