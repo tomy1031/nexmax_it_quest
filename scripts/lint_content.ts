@@ -63,6 +63,7 @@ import {
   jikoFile,
   SLIP_TOTALS,
   securityFile,
+  renrakuFile,
   type Beat,
 } from "../src/content/schema";
 import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
@@ -548,6 +549,58 @@ const SECURITY_MODES = ["lock", "inbox", "report", "password", "code", "yamada",
   // リンクの 見える 字（text）も 英字だけなので 見ない
   for (const m of raw.inbox?.mails ?? []) if (m.link) delete m.link.text;
   collect(raw, path, undefined, SECURITY_SKIP);
+}
+// ── 先輩に 伝える ＋ NMチャットで 知らせる（content/renraku.json。docs/design/19_案件の構成.md §3） ──
+// anyOf・context・check（決まりと AI の 英語）・人の id・絵文字・チャンネルの id は 学生が 読まない。label・frame・fix は 読む。
+const RENRAKU_SKIP = new Set([
+  "$comment",
+  "id",
+  "to",
+  "ways",
+  "anyOf",
+  "context",
+  "check",
+  "channel",
+  "time",
+  "who",
+  "emoji",
+  "words",
+  "target",
+]);
+{
+  const path = "content/renraku.json";
+  const data = check(path, renrakuFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = new Set<string>();
+    const chat = parsed.get("content/nmchat.json") as { channels: { id: string }[] } | undefined;
+    const channels = new Set((chat?.channels ?? []).map((c) => c.id));
+    for (const it of data.items) {
+      if (ids.has(it.id)) errors.push(`${path}: 「${it.id}」が 重なって いる`);
+      ids.add(it.id);
+      for (const [name, fields] of [
+        ["tell", it.tell.fields],
+        ["post", it.post.fields],
+      ] as const) {
+        const fids = fields.map((f) => f.id);
+        if (new Set(fids).size !== fids.length)
+          errors.push(`${path}: 「${it.id}」の ${name} の 部分の id が 重なって いる`);
+      }
+      if (chat && !channels.has(it.post.channel))
+        errors.push(
+          `${path}: 「${it.id}」の チャンネル「${it.post.channel}」が nmchat.json に 無い`,
+        );
+      // 見本と 返事は 1画面 1文（セリフと 同じ 30字まで）
+      for (const line of [
+        ...it.tell.model,
+        ...it.tell.reply,
+        ...it.post.replies.map((r) => r.text),
+      ])
+        if ([...line.replace(/\s/g, "")].length > 30)
+          errors.push(`${path}: 「${it.id}」の 文が 30字を こえて いる: ${line}`);
+    }
+  }
+  collect(readJson(path), path, undefined, RENRAKU_SKIP);
 }
 // ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
 // 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。
