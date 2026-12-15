@@ -202,7 +202,8 @@ function collectAllTasks(): AudioTask[] {
         for (const arr of Object.values(b.else)) walkBeats(arr, prio);
       }
       // 服で 分かれる 台本（suit・other・funny・服の 名前。src/lib/outfit.ts）
-      if (b.t === "by-outfit") {
+      // 家を 出る 時間で 分かれる 台本（ontime・late。docs/design/18_行き方を調べる.md）も 同じ
+      if (b.t === "by-outfit" || b.t === "by-arrival") {
         for (const [k, arr] of Object.entries(b))
           if (k !== "t" && Array.isArray(arr)) walkBeats(arr as Beat[], prio);
       }

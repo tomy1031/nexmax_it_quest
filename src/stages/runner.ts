@@ -5,6 +5,7 @@ import { playSfx, stopAllSfx } from "@/lib/audio";
 import { trustFromVerdict } from "@/lib/trust-cup";
 import { useGame } from "@/lib/store";
 import { outfitBranch, outfitEvent } from "@/lib/outfit";
+import { planTrip, tripVars } from "@/lib/commute";
 import { objectiveHintLevel } from "@/lib/hint-ladder";
 import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
@@ -112,6 +113,9 @@ export class StageRunner {
     // 最初の場面から始めるときは、前に遊んだときの 持ち物（定期券など）を消す
     // （「最初から」で定期券が残り、券売機で チャージしか えらべなかった。tomy さん 2026-11-23）
     if (index === 0) useGame.getState().resetRun();
+    // 前の 日の 夜に 決めた 家を 出る 時間（%leave%・%train%・%arrive%。docs/design/18_行き方を調べる.md）
+    const leaveAt = useGame.getState().leaveAt;
+    if (leaveAt) usePlay.setState({ vars: { ...usePlay.getState().vars, ...tripVars(leaveAt) } });
     // 着がえの場面より あとから始めたのに 寝巻きのままなら、スーツにする（駅で寝巻きにならないように）。
     // 着がえで 自分で 選んだ 服は そのまま（服は どれでも 選べる。tomy さん 2026-12-11）
     const dressAt = stage.sections.findIndex((sec) =>
@@ -452,6 +456,14 @@ export class StageRunner {
       case "by-outfit":
         await this.runBeats(outfitBranch(beat, useGame.getState().avatar.outfit));
         return;
+      case "by-arrival": {
+        // 家を 出る 時間を まだ 決めて いない（夜の 場面より 後から 始めた）ときは、どちらも 流さない
+        const leaveAt = useGame.getState().leaveAt;
+        if (!leaveAt) return;
+        usePlay.setState((s) => ({ vars: { ...s.vars, ...tripVars(leaveAt) } }));
+        await this.runBeats(planTrip(leaveAt).late ? beat.late : beat.ontime);
+        return;
+      }
       case "pose": {
         if (beat.pose === "bow") {
           player.emote = { kind: "bow", until: performance.now() + 1400 };

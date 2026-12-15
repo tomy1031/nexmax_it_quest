@@ -46,12 +46,13 @@ describe("勤怠と 退勤（docs/design/12_1日目の流れ.md §5-4）", () =>
   });
 
   it("出勤は ゲートの 時刻。定時・入社式の 時刻には それぞれの 直す こと", () => {
-    expect(checkIn("9:52").ok).toBe(true);
-    expect(checkIn("９時５２分").ok).toBe(true);
+    expect(checkIn("8:38").ok).toBe(true);
+    expect(checkIn("８時３８分").ok).toBe(true);
     expect(fix(checkIn(""))).toBe("kintai.e.inEmpty");
     expect(fix(checkIn("くじ"))).toBe("kintai.e.timeForm");
     expect(fix(checkIn("9:00"))).toBe("kintai.e.inTeiji");
-    expect(fix(checkIn("10:00"))).toBe("kintai.e.inEvent");
+    // 入社式は 9:00（定時と 同じ）。研修の 13:00 は「もう 会社の 中」
+    expect(fix(checkIn("13:00"))).toBe("kintai.e.inEvent");
     expect(fix(checkIn("8:30"))).toBe("kintai.e.inGate");
   });
 
@@ -77,8 +78,9 @@ describe("勤怠と 退勤（docs/design/12_1日目の流れ.md §5-4）", () =>
   });
 
   it("今日 働いた 時間（ゲート〜退勤 − 休けい）", () => {
-    expect(todayWorked()).toBe("6:50");
-    expect(showTime(KINTAI.today.gate)).toBe("9:52");
+    // 8:38〜17:42 から 休けい 1時間 → 8:04（入社式は 9時から。docs/design/18_行き方を調べる.md）
+    expect(todayWorked()).toBe("8:04");
+    expect(showTime(KINTAI.today.gate)).toBe("8:38");
   });
 
   it("1日の 線: 出来事は 時刻の 順で、線の 中に 入る", () => {

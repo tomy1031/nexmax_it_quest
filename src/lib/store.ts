@@ -282,6 +282,11 @@ interface PersistedState {
   reportText: string;
   /** 定期券を買った日（YYYY-MM-DD）。券面の「〜から〜まで」に使う。 */
   passStart?: string;
+  /**
+   * 入社式の 前の 日の 夜に、地図の 画面で 決めた 家を 出る 時間（「8:00」。docs/design/18_行き方を調べる.md）。
+   * 次の 日の 入社式の 会場で、おそく 着いたかどうかを これで 決める。「最初から」で 消す。
+   */
+  leaveAt?: string;
   /** ことばノート（content/words.json の id → 記録）。「最初から」でも 消さない。 */
   words: Record<string, WordNote>;
   /** 章の おわりの 報告（content/reports.json の id → 合格した 文）。「最初から」でも 消さない。 */
@@ -324,6 +329,7 @@ interface GameState extends PersistedState {
   seeTip: (id: string) => void;
   setReport: (text: string) => void;
   setPassStart: (date: string) => void;
+  setLeaveAt: (hm: string) => void;
   /** ことばを 押して 調べた（level は 見た 段）。ことばノートに 入る。 */
   meetWord: (id: string, level: number) => void;
   /** 料理を たのんだ（食べ物ずかんに 入る）。 */
@@ -484,6 +490,7 @@ export const useGame = create<GameState>()(
       markCheered: (key) =>
         set((s) => (s.cheered?.includes(key) ? s : { cheered: [...(s.cheered ?? []), key] })),
       setPassStart: (date) => set({ passStart: date }),
+      setLeaveAt: (hm) => set({ leaveAt: hm }),
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
       setAvatar: (a) => set((s) => ({ avatar: { ...s.avatar, ...a } })),
       setSection: (stageId, section) =>
@@ -523,7 +530,14 @@ export const useGame = create<GameState>()(
           };
         }),
       resetRun: () =>
-        set({ inventory: [], icocaBalance: 0, passStart: undefined, reportText: "", memo: "" }),
+        set({
+          inventory: [],
+          icocaBalance: 0,
+          passStart: undefined,
+          leaveAt: undefined,
+          reportText: "",
+          memo: "",
+        }),
       give: (item) =>
         set((s) => (s.inventory.includes(item) ? s : { inventory: [...s.inventory, item] })),
       has: (item) => get().inventory.includes(item),
@@ -547,6 +561,7 @@ export const useGame = create<GameState>()(
         tipsSeen: s.tipsSeen,
         reportText: s.reportText,
         passStart: s.passStart,
+        leaveAt: s.leaveAt,
         words: s.words,
         foods: s.foods,
         foodNotes: s.foodNotes,

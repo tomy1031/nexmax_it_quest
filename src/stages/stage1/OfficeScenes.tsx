@@ -14,12 +14,12 @@ import { playSfx } from "@/lib/audio";
 import { useListeningStage } from "@/lib/listening/stage-store";
 import { assignSeats, classmateLook, fetchClassmates, type Classmate } from "@/lib/classmates";
 import { ContactShadow, WoodFloor, WallAoStrip, SunbeamPatch } from "@/factory/wood-texture";
-import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx, questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
-import { npcLook } from "@/three/Crowd";
+import { Exclaim, npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
@@ -625,6 +625,12 @@ export function OfficeHallScene() {
       screen: { pos: [0.7, 1.85, -0.6], look: [0, 1.95, -6], fov: 52 },
       // 着がえの 鏡（スーツで 来なかった ときに 見せる）
       kigae: { pos: [1.7, 1.65, 3.6], look: [KIGAE_X, 1.15, KIGAE_Z], fov: 50 },
+      // 前の かべの 時計（着いた 時間。docs/design/18_行き方を調べる.md）
+      "hall-clock": {
+        pos: [-1.7, 1.95, -2.4],
+        look: [HALL_CLOCK[0], HALL_CLOCK[1], HALL_CLOCK[2]],
+        fov: 40,
+      },
     },
     camera: { mode: "follow", distance: 4.0, height: 2.7 },
     bounds: { minX: -4.8, maxX: 4.8, minZ: -5.8, maxZ: 7.5, maxY: 3.6 },
@@ -672,6 +678,20 @@ export function OfficeHallScene() {
   );
   const showSeats = useWaiting("seat-front");
   const kigaeWaiting = useWaiting("kigae");
+  // おそく 着いた ときは、すわって いる みんなが こちらを 見る（fx hall-stare・hall-stare-end。docs/design/18_行き方を調べる.md）
+  const [stare, setStare] = useState(false);
+  useEffect(
+    () =>
+      onFx((id) => {
+        if (id === "hall-stare") setStare(true);
+        if (id === "hall-stare-end") setStare(false);
+      }),
+    [],
+  );
+  // 前の かべの 時計は、前の 日の 夜に 家を 出る 時間を 決めた ときだけ、着いた 時間を 出す（入社式の 会場の 場面の 間）
+  const leaveAt = useGame((s) => s.leaveAt);
+  const arrive = usePlay((s) => s.vars.arrive);
+  const showClock = Boolean(leaveAt && arrive) && sectionId === "s15-hall";
   const low = useSettings((s) => s.quality) === "low";
 
   const geo = useMemo(
@@ -838,13 +858,14 @@ export function OfficeHallScene() {
       <Many url="office/planter-divider" at={HALL_PLANTERS} />
       <Many url="home/wall-art" at={HALL_ART} />
       <Prop url="station/wall-clock" position={[4.87, 0.4, -3.6]} rotationY={-HALF} />
+      {showClock && arrive && <HallClock time={arrive} />}
 
       {/* いす（キャスターの 無い いす。tomy さん 2026-11-23）と、すわっている 人 */}
       <JpMany url="office/meeting-chair" at={HALL_CHAIRS} />
       <Suspense fallback={null}>
         {people.map((p, i) => (
           <group key={i} position={p.pos}>
-            <group rotation={[0, Math.PI, 0]}>
+            <TurnToCamera at={p.pos} stare={stare}>
               {listening ? (
                 // リスニングの 間は、まわりの 人も 聞こえた 言葉を メモする
                 <Chibi
@@ -855,9 +876,15 @@ export function OfficeHallScene() {
                   phase={i * 0.37}
                 />
               ) : (
-                <Chibi config={p.look} motion="sitting" phase={i * 0.37} />
+                <Chibi
+                  config={p.look}
+                  motion="sitting"
+                  phase={i * 0.37}
+                  expression={stare ? "surprised" : "normal"}
+                />
               )}
-            </group>
+            </TurnToCamera>
+            {stare && <Exclaim y={1.25} />}
             {p.name && <NameTag name={p.name} />}
           </group>
         ))}
@@ -954,6 +981,69 @@ export function OfficeHallScene() {
       )}
       <Ready />
     </>
+  );
+}
+
+/** 前の かべの 時計の 位置（左の 窓の 近く。木の 格子より 手前に 出す）。 */
+const HALL_CLOCK: [number, number, number] = [-3.4, 2.55, -5.86];
+
+/**
+ * 前の かべの 時計（数字の 時計。着いた 時間。docs/design/18_行き方を調べる.md）。
+ * こい 紺の 地に 白い 数字（字は 数字だけ）。進むのに 要る「何時に 着いたか」を 3D の 中にも 出す（必ず守るルール10）。
+ */
+function HallClock({ time }: { time: string }) {
+  return (
+    <group position={HALL_CLOCK}>
+      <mesh position={[0, 0, -0.01]}>
+        <boxGeometry args={[1.08, 0.5, 0.03]} />
+        <meshStandardMaterial color="#c9b79a" />
+      </mesh>
+      <CanvasPanel
+        width={1.0}
+        height={0.42}
+        ppm={260}
+        position={[0, 0, 0.01]}
+        emissive
+        deps={[time]}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#1d2b44";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `900 ${h * 0.72}px ${FONT_FAMILY}`;
+          ctx.textAlign = "center";
+          ctx.fillText(time, w / 2, h * 0.78);
+        }}
+      />
+    </group>
+  );
+}
+
+/** すわって いる 人の 向き（ふだんは 前。stare の 間は カメラの 方を 向く）。 */
+function TurnToCamera({
+  at,
+  stare,
+  children,
+}: {
+  at: [number, number, number];
+  stare: boolean;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((s, dt) => {
+    const g = ref.current;
+    if (!g) return;
+    const want = stare
+      ? Math.atan2(s.camera.position.x - at[0], s.camera.position.z - at[2])
+      : Math.PI;
+    let diff = want - g.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    g.rotation.y += diff * Math.min(1, dt * 6);
+  });
+  return (
+    <group ref={ref} rotation={[0, Math.PI, 0]}>
+      {children}
+    </group>
   );
 }
 
