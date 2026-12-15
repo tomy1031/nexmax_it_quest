@@ -715,7 +715,7 @@ async function main() {
       await page.waitForTimeout(300);
     }
 
-    // 08b. 日報（授業の おわりの 3行。どの 場面からでも 開ける。docs/design/05_先生の画面.md §12）
+    // 08b. 日報（授業の おわりの 3行。どの 場面からでも 開ける。docs/design/05_先生の画面.md §14）
     const nippoBtn = page.getByTestId("hud-nippo");
     if (await nippoBtn.isVisible().catch(() => false)) {
       await nippoBtn.click();
