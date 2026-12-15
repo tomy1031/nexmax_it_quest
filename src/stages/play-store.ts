@@ -206,6 +206,34 @@ export const playActions = {
  */
 export const WALK_PANELS: ReadonlySet<PanelId> = new Set<PanelId>(["tester"]);
 
+/**
+ * 暗い 幕（Panels.tsx の 共通の 入れ物）を 使わず、自分の 出し方で 出す パネル。
+ * 3D（話す 人・ホワイトボード・オフィス・不在票）を 見ながら 使う ので、この 間も 3D を 毎こま 描く。
+ * Panels.tsx で 共通の 入れ物より 前に 返す パネルを 足したら、ここにも 足す。
+ */
+export const LIVE_3D_PANELS: ReadonlySet<PanelId> = new Set<PanelId>([
+  "talk",
+  "listening",
+  "listening-lines",
+  "meeting",
+  "minutes",
+  "tester",
+  "incident",
+  "redeliver",
+  "skillsheet",
+  "jiko-listen",
+]);
+
+/**
+ * うしろの 3D を 止めて よいか（暗い 幕の パネルが 開いて いる 間）。
+ * 止めた 間は 変わった ときだけ 描く（frameloop demand）。3D を 毎こま 描くと、遅い PC
+ * （CI の ソフトウェアの 描画）では 入力・通信の 返事の 処理が 何秒も 待たされ、
+ * 「読んで います…」の まま 進まない・文字の 入力が もたつく（2026-12-15）。
+ */
+export function panelFreezes3D(panel: PlayState["panel"]): boolean {
+  return !!panel && !LIVE_3D_PANELS.has(panel.id);
+}
+
 /** パネルが 画面を ふさいで いるか（3D の 目当ての ヒントを 出さない）。 */
 export function panelCovers(panel: PlayState["panel"]): boolean {
   return !!panel && !WALK_PANELS.has(panel.id);

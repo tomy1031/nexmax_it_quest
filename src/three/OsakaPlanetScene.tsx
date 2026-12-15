@@ -4,13 +4,9 @@ import * as THREE from "three";
 import { useSettings } from "@/lib/store";
 import type { Season } from "@/lib/season";
 import type { AreaTheme, TownArea } from "@/three/town-layout";
-import { AreaDistrict3D } from "@/three/planet/areas";
-import { BoxBuildings } from "@/three/planet/buildings";
-import { createOsakaPlanetTexture } from "@/three/planet/ground-texture";
-import { KansaiSide } from "@/three/planet/kansai";
 import { Merged } from "@/three/planet/merge";
-import { NeonMall } from "@/three/planet/neon-mall";
-import { OsakaSide, type PlanetLook } from "@/three/planet/osaka";
+import { RiverTown, labelPoint } from "@/three/planet/RiverTown";
+import { LoopTrain } from "@/three/planet/rail";
 import { AREA_GLOBE_COORDS, latLonToVec3, PLANET_RADIUS } from "@/three/planet/planet-layout";
 
 export type PlanetPinState = {
@@ -55,8 +51,8 @@ export function OsakaPlanetScene<Id extends string | number>({
     startY: 0,
     lastX: 0,
     lastY: 0,
-    rotY: -0.05,
-    rotX: 0.16,
+    rotY: -0.018,
+    rotX: 0.054,
     velY: 0,
     velX: 0,
     targetRotY: null as number | null,
@@ -139,19 +135,20 @@ export function OsakaPlanetScene<Id extends string | number>({
     >
       <Canvas
         camera={{ position: [0, 0.2, 8.15], fov: 36, near: 0.1, far: 100 }}
-        dpr={low ? 1 : [1, 1.5]}
+        dpr={low ? 1 : [1.22, 1.5]}
         gl={{ antialias: !low, alpha: true }}
       >
-        <ambientLight intensity={night ? 0.72 : 0.55} color={night ? "#d2dcff" : "#fffcf5"} />
+        <ambientLight intensity={night ? 0.72 : 0.5} color={night ? "#d2dcff" : "#fffcf5"} />
         <hemisphereLight
           args={[night ? "#9cb0f0" : "#e6f8ff", night ? "#3b4c7a" : "#a6b5d6", 0.84]}
         />
         <directionalLight
           position={[-5, 8, 6]}
-          intensity={night ? 0.6 : 1.78}
+          intensity={night ? 0.6 : 1.72}
           color={night ? "#dfe8ff" : "#fff6e2"}
         />
         <directionalLight position={[4, 3, -5]} intensity={0.65} color="#b6efff" />
+        <directionalLight position={[0, 1.5, 7]} intensity={night ? 0.18 : 0.62} color="#fff4e1" />
 
         {night && <NightStars />}
 
@@ -240,7 +237,11 @@ function OsakaPlanetRig<Id extends string | number>({
     () =>
       areas.map((area) => {
         const coord = AREA_GLOBE_COORDS[area.id];
-        return { area, localAnchor: latLonToVec3(coord.lat, coord.lon, PLANET_RADIUS + 0.54) };
+        return {
+          area,
+          localAnchor: labelPoint(area.id),
+          surfaceNormal: latLonToVec3(coord.lat, coord.lon, 1),
+        };
       }),
     [areas],
   );
@@ -269,12 +270,13 @@ function OsakaPlanetRig<Id extends string | number>({
       dr.velY *= Math.pow(0.06, d);
       dr.velX *= Math.pow(0.06, d);
       if (!reduced && !hoveredArea && !enteringArea && Math.abs(dr.velY) < 0.0005) {
-        dr.rotY += d * 0.1;
+        dr.rotY += d * 0.015;
       }
     }
 
     // カメラのズームイン演出（エリア選択時）
-    const targetZ = enteringArea ? 4.2 : Math.max(9.6, (8.6 * size.height) / size.width);
+    // 学ぶ場所の彫り込みが読める距離。縦長では船や天守が欠けないよう横幅で退く。
+    const targetZ = enteringArea ? 4.2 : Math.max(7.89, (8.5 * size.height) / size.width);
     const targetY = enteringArea ? 0.1 : 0.2;
     camera.position.z = THREE.MathUtils.lerp(
       camera.position.z,
@@ -286,7 +288,7 @@ function OsakaPlanetRig<Id extends string | number>({
       targetY,
       reduced ? 1 : 1 - Math.exp(-7 * d),
     );
-    camera.lookAt(0, -0.04, 0);
+    camera.lookAt(0, enteringArea ? -0.04 : 0.259, 0);
     camera.updateMatrixWorld();
 
     const g = globeRef.current;
@@ -299,18 +301,18 @@ function OsakaPlanetRig<Id extends string | number>({
 
     // エリアのピンを 3D → 2D 画面座標へ同期（React 再描画ゼロで 60fps）
     tmpCamDir.copy(camera.position).sub(g.position).normalize();
-    for (const { area, localAnchor } of anchors) {
+    for (const { area, localAnchor, surfaceNormal } of anchors) {
       const btn = pinElsRef.current[area.id];
       if (!btn) continue;
       tmpPos.copy(localAnchor).applyMatrix4(g.matrixWorld);
-      tmpNorm.copy(localAnchor).normalize().transformDirection(g.matrixWorld);
+      tmpNorm.copy(surfaceNormal).transformDirection(g.matrixWorld);
       const facing = tmpNorm.dot(tmpCamDir);
 
       const proj = tmpPos.project(camera);
       const sx = (proj.x * 0.5 + 0.5) * size.width;
       const sy =
         (-proj.y * 0.5 + 0.5) * size.height -
-        Math.min(38, size.height * 0.054) * Math.max(0, facing);
+        Math.min(9, size.height * 0.011) * Math.max(0, facing);
       // 遠近投影の地平線。裏の建物は地球の向こうなのでピンも当たり判定も隠す。
       const horizon = PLANET_RADIUS / camera.position.distanceTo(g.position);
       const front = facing > horizon;
@@ -319,7 +321,7 @@ function OsakaPlanetRig<Id extends string | number>({
           ? 1
           : 0
         : front
-          ? THREE.MathUtils.clamp((facing - horizon) * 4.5, 0, 1)
+          ? THREE.MathUtils.clamp((facing - horizon - 0.1) * 14, 0, 1)
           : 0;
       const scale = front ? 0.84 + THREE.MathUtils.clamp(facing, 0, 1) * 0.16 : 0.72;
       btn.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -110%) scale(${scale.toFixed(3)})`;
@@ -331,62 +333,67 @@ function OsakaPlanetRig<Id extends string | number>({
     }
   });
 
-  const surfaceTex = useMemo(
-    () => createOsakaPlanetTexture(night, season, low),
-    [night, season, low],
-  );
-  const look: PlanetLook = { night, season, low, still: reduced };
-  useEffect(() => () => surfaceTex.dispose(), [surfaceTex]);
-
   return (
     <group>
-      {/* 惑星の背後のやさしいパステル光の輪 */}
-      <mesh position={[0, 0.14, -0.45]} raycast={() => null}>
-        <ringGeometry args={[PLANET_RADIUS + 0.08, PLANET_RADIUS + 0.34, 64]} />
-        <meshBasicMaterial
-          color={night ? "#7d9cff" : "#e0fbff"}
-          transparent
-          opacity={night ? 0.28 : 0.55}
-          toneMapped={false}
-          depthWrite={false}
-        />
-      </mesh>
+      <PlanetRim night={night} low={low} />
 
       {/* 回転する大阪の星本体 */}
       <group ref={globeRef}>
-        <mesh onClick={(e) => e.stopPropagation()} onPointerOver={(e) => e.stopPropagation()}>
-          <sphereGeometry args={[PLANET_RADIUS, 48, 36]} />
-          <meshStandardMaterial map={surfaceTex} roughness={0.86} metalness={0.02} />
-        </mesh>
-
-        {/* 大阪の各エリアのミニチュア 3D ランドマーク */}
-        {areas.map((area) => (
-          <AreaDistrict3D
-            key={area.id}
-            area={area}
-            season={season}
-            night={night}
-            low={low}
-            still={reduced}
-            highlighted={hoveredArea === area.id || enteringArea === area.id}
-            onClick={() => {
-              if (pinElsRef.current[area.id]?.disabled === false) onSelectArea(area.id);
-            }}
-            onHover={(on) => onHoverArea(on ? area.id : null)}
-          />
-        ))}
-
-        {/* 表＝大阪・裏＝京都・神戸・奈良の 名所と 箱ビル（docs/design/14_地球儀の配置.md） */}
-        <BoxBuildings night={night} low={low} />
-        <OsakaSide {...look} />
-        <KansaiSide {...look} />
-        <NeonMall {...look} />
+        <RiverTown
+          night={night}
+          low={low}
+          season={season}
+          focus={
+            enteringArea ??
+            hoveredArea ??
+            areas.find((a) => a.spots.some((s) => s.isNew && !s.cleared))?.id ??
+            "join"
+          }
+          active={areas.map((a) => a.id)}
+          onHover={onHoverArea}
+          onSelect={(id) => {
+            if (pinElsRef.current[id]?.disabled === false) onSelectArea(id);
+          }}
+        />
+        <LoopTrain still={reduced || low} low={low} />
       </group>
 
       {/* まわりをゆっくり回るふわふわ雲＆桜の花びら */}
       {night && !low && !reduced && <OrbitingClouds night={night} />}
       {!low && !reduced && <OrbitingPetals />}
     </group>
+  );
+}
+
+/** 固い円の境目に見えないよう、光は頂点の透明度で薄くほどけさせる。描画は1回。 */
+function PlanetRim({ night, low }: { night: boolean; low: boolean }) {
+  const geometry = useMemo(() => {
+    const inner = PLANET_RADIUS + 0.026;
+    const outer = PLANET_RADIUS + 0.34;
+    const g = new THREE.RingGeometry(inner, outer, low ? 48 : 64, 4);
+    const pos = g.getAttribute("position");
+    const rgb = new THREE.Color(night ? "#8ea7ff" : "#d7f9ff");
+    const rgba = new Float32Array(pos.count * 4);
+    for (let i = 0; i < pos.count; i += 1) {
+      const t = THREE.MathUtils.clamp(
+        (Math.hypot(pos.getX(i), pos.getY(i)) - inner) / (outer - inner),
+        0,
+        1,
+      );
+      rgba[i * 4] = rgb.r;
+      rgba[i * 4 + 1] = rgb.g;
+      rgba[i * 4 + 2] = rgb.b;
+      rgba[i * 4 + 3] = Math.sin(t * Math.PI) ** 1.7 * (night ? 0.26 : 0.56);
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(rgba, 4));
+    return g;
+  }, [night, low]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  return (
+    <mesh position={[0, 0.14, -0.45]} geometry={geometry} raycast={() => null}>
+      <meshBasicMaterial vertexColors transparent toneMapped={false} depthWrite={false} />
+    </mesh>
   );
 }
 
