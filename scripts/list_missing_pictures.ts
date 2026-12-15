@@ -85,17 +85,22 @@ out.push("| --- | --- | --- |");
 for (const s of signsLeft) out.push(`| ${s.file} | ${s.w}×${s.h} | ${cell(s.text)} |`);
 out.push("");
 // エリアの 札と 背景（src/app/stage-order.ts の AREA_DEFS・src/app/StageSelect.tsx の AREA_BG_IMG）。
-// 2026-12-15 に 案件ごとの エリアに 直した とき、近い 絵を 借りた。専用の 絵が 置かれたら 一覧から 消える（データの 道は 手で 書きかえる）。
+// 札の 絵は 地球儀の 建物と 同じ 形から 描いた district-<形>.webp（src/three/planet/facades.ts の districtLookOf）。
+// 2026-12-16 に 8つの 形を 10の エリアに 割りあてた とき、ほかの エリアと 同じ 形を 借りた エリアが ある。
+// 専用の 絵が 置かれたら 一覧から 消える（建物の 形と 札の 道は 手で 書きかえる）。
 const areaPics: { file: string; what: string }[] = [
   {
-    file: "area-tickets.webp",
-    what: "はじめての チケット: 付せんの ついた チケットの 札と 虫めがね",
+    file: "district-request.webp",
+    what: "たのまれた 仕事: 今は はじめての チケットと 同じ 高い ビル。メモ帳と 時計の 看板の ある 事務所",
   },
-  { file: "area-protect.webp", what: "会社の データを 守る: 鍵の かかった ノートパソコンと 盾" },
-  { file: "area-request.webp", what: "たのまれた 仕事: メモ帳と 時計と 吹き出し" },
-  { file: "area-ses.webp", what: "SES ネオンモール: マゼンタの 帯の 横長の モールと 高い ビル" },
-  { file: "area-aoba.webp", what: "受託 Aoba: お茶の 葉と 小さい 会社の 建物と 握手" },
-  { file: "area-deliver.webp", what: "作って とどける: 設計の 紙と ノートパソコンと 箱" },
+  {
+    file: "district-aoba.webp",
+    what: "受託 Aoba: 今は 入社の 日と 同じ ビル。お茶の 葉の 看板の ある 小さい 会社",
+  },
+  {
+    file: "district-deliver.webp",
+    what: "作って とどける: 今は 会社の データを 守ると 同じ 塔の ある ビル。箱を 運ぶ 出入り口の ある 建物",
+  },
   {
     file: "bg-area-ses.webp",
     what: "SES ネオンモール: モールの 高い 階の 明るい オフィスと 窓の 景色（背景）",
@@ -106,7 +111,7 @@ const areaLeft = areaPics.filter((a) => !existsSync(`public/img/ui/${a.file}`));
 out.push(`## エリアの 札と 背景（${areaLeft.length}）— public/img/ui/`);
 out.push("");
 out.push(
-  "今は 近い 絵を 借りて いる（docs/design/13_週ごとの並び.md §14）。絵柄は 今の `public/img/ui/area-*.webp` に そろえる（透明の 背景・パステル）。",
+  "札の 絵は 地球儀の 建物から 描く（`public/img/ui/district-*.webp` と 同じ 絵柄。建物も src/three/planet/facades.ts に 足す）。背景は 今の `public/img/ui/bg-area-*.webp` に そろえる。今は ほかの エリアの 絵を 借りて いる（docs/design/13_週ごとの並び.md §14）。",
 );
 out.push("");
 out.push("| ファイル | 絵に 入れる 物 |");

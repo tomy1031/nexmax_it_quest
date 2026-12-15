@@ -59,6 +59,12 @@ export const cameraShake = { amp: 0 };
 /** 自分を置きなおしたとき、カメラもすぐ後ろへ移す（なめらかに追いかけない）。 */
 export const cameraSnap = { pending: true };
 
+/**
+ * カメラが 止まって いるか（行きたい 位置と 向きに ほぼ 着いた）。暗い 幕の パネルの 間に
+ * うしろの 3D を 止める とき、寄る 途中の 絵で 止めない ために 見る（World）。
+ */
+export const cameraRest = { settled: false };
+
 export function placePlayer(x: number, z: number, yaw = 0): void {
   player.pose = null;
   player.pos.set(x, 0, z);
