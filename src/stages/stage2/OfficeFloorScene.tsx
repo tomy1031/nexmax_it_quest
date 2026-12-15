@@ -255,7 +255,7 @@ function skyline(low: boolean, evening: boolean) {
   return heights.flatMap((h, i) => {
     const z = (i - 6.5) * 0.72;
     const tower = box(0.06, h, 0.69, colors[i % 3]!, { pos: [-7.07, 0.9 + h / 2, z] });
-    if (low) return [tower];
+    if (low && (!evening || i % 2)) return [tower];
     const floors = Array.from({ length: Math.floor(h / 0.12) }, (_, j) =>
       box(0.012, 0.045, 0.53, evening && (i + j) % 3 === 0 ? "#ffe099" : "#d6edf4", {
         pos: [-7.034, 0.9 + h - 0.08 - j * 0.12, z],
@@ -330,6 +330,14 @@ function officeTrim(low: boolean) {
     box(0.87, 0.0015, 0.43, "#476473", { pos: [x, 0.7205, -0.52] }),
     box(0.12, 0.004, 0.043, "#344a57", { pos: [x + 0.44, 0.723, 0.125] }),
   ]);
+  for (const x of ISLANDS) {
+    // 机の配線を収める横桟と、左右の脚元のアジャスター。
+    pieces.push(box(3.01, 0.094, 0.094, "#77888e", { pos: [x, 0.55, 0] }));
+    for (const dx of [-1.51, 1.51]) {
+      for (const z of [-0.66, 0.66])
+        pieces.push(box(0.115, 0.029, 0.14, "#465964", { pos: [x + dx, 0.015, z] }));
+    }
+  }
   if (low) return pieces;
   for (let n = 0; n < 21; n++) {
     const x = 0.78 + n * 0.15;
@@ -526,18 +534,22 @@ export function OfficeFloorScene() {
 
   // 光のラインと机の上の照明は、光源や反射処理を足さず1回で描く。
   const lightStrips = useMemo(() => {
-    const accent = evening ? "#ffbc82" : "#67f6ea";
-    const white = evening ? "#ffe2ab" : "#f3ffff";
+    const accent = evening ? "#ffc281" : "#8dd5ca";
+    const white = evening ? "#ffe2ab" : "#fff8e9";
     return merge([
       ...(!low ? [box(3.11, 0.018, 0.025, white, { pos: [2.28, 2.61, -4.72] })] : []),
       box(4.06, 0.045, 0.018, accent, { pos: [-1.34, 2.94, -4.87] }),
-      box(0.025, 0.035, 9.78, accent, { pos: [-6.58, 2.75, 0] }),
+      // 机の光は使う一席だけに。島の端にはマットと同じ色の見切りを入れる。
+      box(0.82, 0.018, 0.019, accent, { pos: [MY_DESK[0], 0.716, 0.793] }),
+      ...[-1, 1].map((side) =>
+        box(0.024, 0.005, 0.535, accent, { pos: [MY_DESK[0] + side * 0.413, 0.723, 0.415] }),
+      ),
       ...ISLANDS.flatMap((x) => [
-        box(3.15, 0.024, 0.028, accent, { pos: [x, 0.727, 0.775] }),
+        box(3.15, 0.018, 0.018, "#50606b", { pos: [x, 0.7, 0.775] }),
         ...[-2.4, 0, 2.4].flatMap((z) => [
           box(2.88, 0.065, 0.31, "#537580", { pos: [x, 3.21, z] }),
           box(2.82, 0.021, 0.26, white, { pos: [x, 3.17, z] }),
-          box(2.86, 0.013, 0.32, accent, { pos: [x, 3.2, z] }),
+          box(2.86, 0.013, 0.32, "#ba9679", { pos: [x, 3.2, z] }),
         ]),
       ]),
     ]);
@@ -557,10 +569,10 @@ export function OfficeFloorScene() {
 
   return (
     <>
-      <hemisphereLight args={[evening ? "#ffe3d9" : "#f3faff", "#ffdfc9", 1.92]} />
+      <hemisphereLight args={[evening ? "#ffe3d9" : "#f3faff", "#ffdfc9", evening ? 1.57 : 1.92]} />
       <directionalLight
-        position={[-6, 5, 2]}
-        intensity={1.85}
+        position={[-6, evening ? 2.8 : 5, 2]}
+        intensity={evening ? 1.46 : 1.85}
         color={evening ? "#ffb770" : "#fff1d9"}
       />
       <directionalLight position={[3, 2, -4]} intensity={0.55} color="#e3efff" />
@@ -608,7 +620,7 @@ export function OfficeFloorScene() {
             size={[6.4, 2.1]}
             rotationY={0.04}
             color={evening ? "#ffd094" : "#fff2c2"}
-            opacity={evening ? 0.24 : 0.2}
+            opacity={evening ? 0.28 : 0.2}
           />
         ))}
       {!low && (

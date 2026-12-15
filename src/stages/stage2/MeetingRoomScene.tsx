@@ -14,6 +14,7 @@ import {
 } from "@/factory/office-parts";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
+import { ContactShadow, WoodFloor, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
 import { LAPTOP_SCREEN } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
@@ -200,6 +201,23 @@ export function MeetingRoomScene() {
   const geo = useMemo(
     () =>
       merge([
+        // 資料は壁から3cmの位置。額縁と下の木格子はその奥に収める。
+        box(7.98, 1.26, 0.026, "#394e59", { pos: [0, 0.63, -3.485] }),
+        ...Array.from({ length: low ? 38 : 76 }, (_, i) =>
+          box(low ? 0.134 : 0.068, 0.69, 0.022, i % 3 ? "#b8805d" : "#ce9e75", {
+            pos: [-3.94 + i * (low ? 0.21 : 0.105), 0.35, -3.46],
+          }),
+        ),
+        box(7.94, 0.036, 0.046, "#efcf99", { pos: [0, 0.704, -3.455] }),
+        ...[-2.55, -1.41, -0.27, 0.87, 2.01].map((z, i) =>
+          box(0.052, 1.12, 1.06, i % 2 ? "#568286" : "#3d6771", { pos: [3.965, 1.76, z] }),
+        ),
+        ...[-1, 1].flatMap((side) => [
+          box(0.32, 0.046, 4.3, "#365361", { pos: [side * 1.24, 2.92, -0.12] }),
+          box(0.22, 0.024, 4.21, "#fff2d7", { pos: [side * 1.24, 2.886, -0.12] }),
+          box(0.024, 0.003, 5.13, "#bf9c6d", { pos: [side * 1.63, 0.012, -0.2] }),
+        ]),
+        box(0.14, 0.085, 7, "#c19265", { pos: [-3.965, 0.819, 0] }),
         box(8, 0.1, 7, "#d9cbb4", { pos: [0, -0.05, 0] }),
         box(8, 0.1, 7, "#f7f4ee", { pos: [0, 3.0, 0] }),
         box(8, 3.0, 0.2, "#eef1ec", { pos: [0, 1.5, -3.6] }),
@@ -213,13 +231,13 @@ export function MeetingRoomScene() {
         box(0.5, 3.0, 0.2, "#eef1ec", { pos: [-3.85, 1.5, 3.6] }),
         box(1.1, 0.8, 0.2, "#eef1ec", { pos: [-3.05, 2.6, 3.6] }),
         // 床の じゅうたん
-        box(3.4, 0.01, 5.2, "#c8d8c4", { pos: [0, 0.005, -0.2] }),
+        box(3.4, 0.01, 5.2, "#839d99", { pos: [0, 0.005, -0.2] }),
         // テーブルの 上の 紙
         ...[...ROWS.map((z) => [-0.3, z] as const), ...ROWS.map((z) => [0.3, z] as const)].map(
           ([x, z]) => box(0.24, 0.006, 0.32, "#ffffff", { pos: [x, 0.735, z] }),
         ),
       ]),
-    [],
+    [low],
   );
 
   const extras = useMemo(
@@ -241,6 +259,26 @@ export function MeetingRoomScene() {
       <Lights preset="underground" />
       <color attach="background" args={["#dcf2ff"]} />
       <mesh geometry={geo} material={FLAT} />
+      <WoodFloor
+        variant="birch"
+        size={[8, 7]}
+        position={[0, 0.001, 0]}
+        repeat={[3, 2.6]}
+        rotatePlanks
+      />
+      <WallAoStrip position={[0, -3.44]} length={7.9} />
+      <ContactShadow position={[0, TABLE_AT[2]]} y={0.014} size={[3.2, 5.1]} opacity={0.52} />
+      {!low && <SunbeamPatch position={[-2.92, 0.9]} size={[2, 3.3]} opacity={0.23} />}
+      {!low &&
+        AT_CHAIR.map(({ p }, i) => (
+          <ContactShadow
+            key={i}
+            position={[p[0], p[2]]}
+            size={[0.85, 0.78]}
+            y={0.015}
+            opacity={0.38}
+          />
+        ))}
       <mesh geometry={extras} material={FLAT} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
 
