@@ -78,7 +78,7 @@ export type SpeakerId = z.infer<typeof speakerId>;
 
 export const sceneId = z.enum([
   "home",
-  /** 入社式の 前の 日の 夜の 家（行き方を 調べる。docs/design/18_行き方を調べる.md）。 */
+  /** 入社式の 前の 日の 夜の 家（行き方を 調べる。docs/design/21_行き方を調べる.md）。 */
   "home-night",
   "street",
   "tennoji-concourse",
@@ -139,7 +139,7 @@ export const panelId = z.enum([
   "nmchat",
   "avatar",
   "routemap-quiz",
-  /** 前の 日の 夜に、地図の 画面（Nexmax Map）で 会社までの 行き方を 調べて、家を 出る 時間を 決める（content/commute.json。docs/design/18_行き方を調べる.md）。 */
+  /** 前の 日の 夜に、地図の 画面（Nexmax Map）で 会社までの 行き方を 調べて、家を 出る 時間を 決める（content/commute.json。docs/design/21_行き方を調べる.md）。 */
   "route-search",
   "memo",
   "report",
@@ -352,7 +352,7 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
       santa: z.array(beat).optional(),
     }),
     /**
-     * 前の 日の 夜に 決めた 家を 出る 時間で 分かれる 台本（src/lib/commute.ts。docs/design/18_行き方を調べる.md）。
+     * 前の 日の 夜に 決めた 家を 出る 時間で 分かれる 台本（src/lib/commute.ts。docs/design/21_行き方を調べる.md）。
      * 会社に 着く 時間が 8:45 まで なら ontime、おそければ late。まだ 決めて いない（途中の 場面から 始めた）ときは どちらも 流さない。
      * 流す 前に、台本の 変数 %leave%・%train%・%arrive% を 入れる。
      */
@@ -2810,7 +2810,7 @@ export const dressCodeFile = z.object({
 });
 export type DressCode = z.infer<typeof dressCodeFile>;
 
-// ── 行き方を 調べる（content/commute.json。docs/design/18_行き方を調べる.md） ──
+// ── 行き方を 調べる（content/commute.json。docs/design/21_行き方を調べる.md） ──
 
 const hm = z.string().regex(/^\d{1,2}:\d{2}$/);
 export const commuteFile = z.object({

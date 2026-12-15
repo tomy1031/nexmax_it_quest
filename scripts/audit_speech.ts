@@ -88,7 +88,7 @@ for (const f of fs.readdirSync("content/stages").filter((x) => x.endsWith(".json
         for (const k of OUTFIT_BRANCH_KEYS)
           walk((b as unknown as Record<string, Beat[] | undefined>)[k], ctx);
       }
-      // 家を 出る 時間で 分かれる 台本（docs/design/18_行き方を調べる.md）
+      // 家を 出る 時間で 分かれる 台本（docs/design/21_行き方を調べる.md）
       if (b.t === "by-arrival") {
         walk(b.ontime, ctx);
         walk(b.late, ctx);

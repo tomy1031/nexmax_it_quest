@@ -200,7 +200,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/skillsheet.json", skillsheetFile],
   ["content/dress-code.json", dressCodeFile],
   ["content/day-clock.json", dayClockFile],
-  // 前の 日の 夜に 行き方を 調べる 地図の 画面（docs/design/18_行き方を調べる.md）
+  // 前の 日の 夜に 行き方を 調べる 地図の 画面（docs/design/21_行き方を調べる.md）
   ["content/commute.json", commuteFile],
   // 入社式の 自己紹介（docs/design/17_自己紹介.md）
   ["content/jiko.json", jikoFile],

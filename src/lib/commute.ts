@@ -2,7 +2,7 @@ import commuteJson from "@content/commute.json";
 import type { CommuteData } from "@/content/schema";
 
 /**
- * 家から 会社までの 行き方の 計算（前の 日の 夜の 地図の 画面と、次の 日の 入社式の 分かれ道。docs/design/18_行き方を調べる.md）。
+ * 家から 会社までの 行き方の 計算（前の 日の 夜の 地図の 画面と、次の 日の 入社式の 分かれ道。docs/design/21_行き方を調べる.md）。
  * 画面も 3D も 使わない 計算だけ。時刻・分の 数は content/commute.json（アプリの 中の 作り物）。
  */
 export const COMMUTE = commuteJson as CommuteData;

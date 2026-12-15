@@ -11,7 +11,7 @@ import {
   tripVars,
 } from "@/lib/commute";
 
-describe("行き方の 時間の 計算（docs/design/18_行き方を調べる.md）", () => {
+describe("行き方の 時間の 計算（docs/design/21_行き方を調べる.md）", () => {
   it("時刻と 分を 行き来できる", () => {
     expect(toMin("8:05")).toBe(485);
     expect(toMin("08:05")).toBe(485);

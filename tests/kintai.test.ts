@@ -78,7 +78,7 @@ describe("勤怠と 退勤（docs/design/12_1日目の流れ.md §5-4）", () =>
   });
 
   it("今日 働いた 時間（ゲート〜退勤 − 休けい）", () => {
-    // 8:38〜17:42 から 休けい 1時間 → 8:04（入社式は 9時から。docs/design/18_行き方を調べる.md）
+    // 8:38〜17:42 から 休けい 1時間 → 8:04（入社式は 9時から。docs/design/21_行き方を調べる.md）
     expect(todayWorked()).toBe("8:04");
     expect(showTime(KINTAI.today.gate)).toBe("8:38");
   });

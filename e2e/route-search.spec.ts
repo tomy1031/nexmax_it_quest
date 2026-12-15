@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
 /**
- * 前の 日の 夜に 地図の 画面（Nexmax Map）で 行き方を 調べる（ステージ1の s00-yoru。docs/design/18_行き方を調べる.md）。
+ * 前の 日の 夜に 地図の 画面（Nexmax Map）で 行き方を 調べる（ステージ1の s00-yoru。docs/design/21_行き方を調べる.md）。
  * - 間に 合う 時間（8:00）を 選ぶ → 次の 日の 会場は そのまま（時計は 8:40。だれも ふり向かない）
  * - おそい 時間（8:30）を 選ぶ → 会場で みんなが ふり向く → ヘンディさん「次は 何時に 家を 出ますか。」→ 答えて 今の 流れ（ヘンディさんに あいさつ）へ
  * 3D の クリックは window.__quest.emit で 合図を 送る（stage1.spec.ts と 同じ）。画面の 部品は 本物を 押す。

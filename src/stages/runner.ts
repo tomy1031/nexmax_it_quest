@@ -113,7 +113,7 @@ export class StageRunner {
     // 最初の場面から始めるときは、前に遊んだときの 持ち物（定期券など）を消す
     // （「最初から」で定期券が残り、券売機で チャージしか えらべなかった。tomy さん 2026-11-23）
     if (index === 0) useGame.getState().resetRun();
-    // 前の 日の 夜に 決めた 家を 出る 時間（%leave%・%train%・%arrive%。docs/design/18_行き方を調べる.md）
+    // 前の 日の 夜に 決めた 家を 出る 時間（%leave%・%train%・%arrive%。docs/design/21_行き方を調べる.md）
     const leaveAt = useGame.getState().leaveAt;
     if (leaveAt) usePlay.setState({ vars: { ...usePlay.getState().vars, ...tripVars(leaveAt) } });
     // 着がえの場面より あとから始めたのに 寝巻きのままなら、スーツにする（駅で寝巻きにならないように）。

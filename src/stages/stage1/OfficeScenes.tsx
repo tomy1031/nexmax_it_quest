@@ -625,7 +625,7 @@ export function OfficeHallScene() {
       screen: { pos: [0.7, 1.85, -0.6], look: [0, 1.95, -6], fov: 52 },
       // 着がえの 鏡（スーツで 来なかった ときに 見せる）
       kigae: { pos: [1.7, 1.65, 3.6], look: [KIGAE_X, 1.15, KIGAE_Z], fov: 50 },
-      // 前の かべの 時計（着いた 時間。docs/design/18_行き方を調べる.md）
+      // 前の かべの 時計（着いた 時間。docs/design/21_行き方を調べる.md）
       "hall-clock": {
         pos: [-1.7, 1.95, -2.4],
         look: [HALL_CLOCK[0], HALL_CLOCK[1], HALL_CLOCK[2]],
@@ -678,7 +678,7 @@ export function OfficeHallScene() {
   );
   const showSeats = useWaiting("seat-front");
   const kigaeWaiting = useWaiting("kigae");
-  // おそく 着いた ときは、すわって いる みんなが こちらを 見る（fx hall-stare・hall-stare-end。docs/design/18_行き方を調べる.md）
+  // おそく 着いた ときは、すわって いる みんなが こちらを 見る（fx hall-stare・hall-stare-end。docs/design/21_行き方を調べる.md）
   const [stare, setStare] = useState(false);
   useEffect(
     () =>
@@ -988,7 +988,7 @@ export function OfficeHallScene() {
 const HALL_CLOCK: [number, number, number] = [-3.4, 2.55, -5.86];
 
 /**
- * 前の かべの 時計（数字の 時計。着いた 時間。docs/design/18_行き方を調べる.md）。
+ * 前の かべの 時計（数字の 時計。着いた 時間。docs/design/21_行き方を調べる.md）。
  * こい 紺の 地に 白い 数字（字は 数字だけ）。進むのに 要る「何時に 着いたか」を 3D の 中にも 出す（必ず守るルール10）。
  */
 function HallClock({ time }: { time: string }) {

@@ -103,7 +103,7 @@ const UMBRELLA_STAND: [number, number, number] = [2.35, 0, 2.0];
  * rain: 雨の 朝（ステージ「雨の 朝：電車が おくれる」）。目覚ましは 鳴らず、窓の 外は 雨。
  * yubin: 次の 日の 夜（ステージ「不在票と 再配達」。インターホン・配達の 人。src/stages/life/YubinHome.tsx）。
  * 玄関に 傘立てを 置き、押すと 傘を 持つ（fx take-umbrella）。カレンダーは 雨の 朝の 日（入社式の 印は 無し）。
- * night: 入社式の 前の 日の 夜（ステージ1の s00-yoru。地図の 画面で 行き方を 調べる。docs/design/18_行き方を調べる.md）。
+ * night: 入社式の 前の 日の 夜（ステージ1の s00-yoru。地図の 画面で 行き方を 調べる。docs/design/21_行き方を調べる.md）。
  * ステージ1では、夜に 決めた 家を 出る 時間を 玄関の ドアの メモ（3D）に 出す（朝も 見える。必ず守るルール10）。
  */
 export function HomeScene({
@@ -129,7 +129,7 @@ export function HomeScene({
       window: { pos: [-0.3, 1.45, -1.0], look: [-0.3, 1.55, -2.8], fov: 50 },
       // 玄関の 傘立て（雨の 朝。傘を 取った あと）
       genkan: { pos: [1.85, 1.3, 3.4], look: [2.4, 0.5, 1.95], fov: 40 },
-      // 玄関の ドアの メモ（家を 出る 時間。docs/design/18_行き方を調べる.md）
+      // 玄関の ドアの メモ（家を 出る 時間。docs/design/21_行き方を調べる.md）
       "door-note": { pos: [2.0, 1.55, 1.4], look: [3.1, 1.45, 1.4], fov: 38 },
       // 体温計の アップ（病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）
       thermo: { pos: [-1.18, 0.92, -2.12], look: [-1.42, 0.5, -2.42], fov: 34 },
@@ -516,7 +516,7 @@ export function HomeScene({
 }
 
 /**
- * 玄関の ドアに はった メモ（夜に 地図で 決めた 家を 出る 時間。docs/design/18_行き方を調べる.md）。
+ * 玄関の ドアに はった メモ（夜に 地図で 決めた 家を 出る 時間。docs/design/21_行き方を調べる.md）。
  * 黄色い 紙に こい 字（明るい 地なので こい 字で よい）。字は 時刻と「家を 出る」だけ（ふりがなは text-canvas が 付ける）。
  */
 function LeaveNote({ time }: { time: string }) {
