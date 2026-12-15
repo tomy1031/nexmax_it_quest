@@ -1,8 +1,8 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import * as THREE from "three";
 import { useSettings } from "@/lib/store";
-import { usePlay } from "@/stages/play-store";
+import { panelFreezes3D, usePlay } from "@/stages/play-store";
 import { Stage1Scene } from "@/stages/stage1/scenes";
 import { isStage2Scene } from "@/stages/stage2/scene-ids";
 import { Stage2Scene } from "@/stages/stage2/scenes";
@@ -14,6 +14,10 @@ import { CameraRig } from "@/three/CameraRig";
 import { FpsWatch } from "@/three/FpsWatch";
 import { ClickRing, Companion, HintMarker, ObjectiveMarker } from "@/three/helpers";
 import { Player } from "@/three/Player";
+import { cameraRest } from "@/three/player";
+
+/** パネルが 開いてから、カメラが 止まらなくても うしろの 3D を 止める までの 時間。 */
+const FREEZE_MAX_MS = 8000;
 
 /**
  * 3D の画面（1つの Canvas を使い回し、場面だけを入れかえる）。
@@ -24,10 +28,27 @@ export function World() {
   const scene = usePlay((s) => s.scene);
   const sceneKey = usePlay((s) => s.sceneKey);
   const quality = useSettings((s) => s.quality);
+  // 暗い 幕の パネルの 間は、うしろの 3D を 毎こま 描かない（止まった 絵の まま。play-store の panelFreezes3D）。
+  // 開いて すぐは カメラが アップへ 動いて いる ので、止まる まで（cameraRest。長くても FREEZE_MAX_MS）は 描く
+  const covered = usePlay((s) => panelFreezes3D(s.panel));
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!covered) return;
+    const start = performance.now();
+    const id = window.setInterval(() => {
+      if (cameraRest.settled || performance.now() - start > FREEZE_MAX_MS) setSettled(true);
+    }, 250);
+    return () => {
+      window.clearInterval(id);
+      setSettled(false);
+    };
+  }, [covered]);
+  const frozen = covered && settled;
 
   return (
     <Canvas
       className="!absolute inset-0"
+      frameloop={frozen ? "demand" : "always"}
       dpr={quality === "low" ? [0.75, 1] : [1, 1.5]}
       gl={{
         antialias: quality !== "low",
