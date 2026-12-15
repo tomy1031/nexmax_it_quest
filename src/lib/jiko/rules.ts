@@ -27,7 +27,7 @@ export interface JikoPrep {
   free: Record<string, string>;
 }
 
-export const emptyPrep = (mode: JikoMode = "template"): JikoPrep => ({
+export const emptyPrep = (mode: JikoMode = "free"): JikoPrep => ({
   mode,
   answers: {},
   free: {},
@@ -284,9 +284,13 @@ export function listenQuiz(
   return null;
 }
 
-/** 準備の 答えから、聞いて いる 学生の 問題に 使う カードを 取り出す。 */
+/**
+ * 準備の 答えから、聞いて いる 学生の 問題に 使う カードを 取り出す。
+ * 自分で 書く 形でも、ヒントの 絵を 押して 入れた 言葉が 文に 残って いれば カードが ある
+ * （文から 消えた カードは 準備の 画面が 外す。JikoPrepForm の syncFreeCards）。
+ */
 export function prepCards(prep: JikoPrep | null): Pick<JikoLive, "food" | "place" | "like"> {
-  if (!prep || prep.mode !== "template") return { food: null, place: null, like: null };
+  if (!prep) return { food: null, place: null, like: null };
   return {
     food: prep.answers.food?.aCard ?? null,
     place: prep.answers.place?.aCard ?? null,
