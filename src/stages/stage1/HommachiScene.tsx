@@ -46,12 +46,24 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
   const geo = useMemo(
     () =>
       merge([
+        // 行き先を教えず、左右の案内板と階段の色だけを対応させる。
+        ...(
+          [
+            [-2.2, night ? LINE.M?.color : LINE.C?.color],
+            [2.2, LINE.Y?.color],
+          ] as const
+        ).flatMap(([x, color]) => [
+          box(1.39, 0.006, 0.09, color ?? "#7c8797", { pos: [x, 0.012, -15.3] }),
+          ...[-1, 1].map((side) =>
+            box(0.068, 0.006, 2.57, color ?? "#7c8797", { pos: [x + side * 0.69, 0.012, -13.97] }),
+          ),
+        ]),
         stairs(10, 2.4, 0.24, 0.32, "#c9cdd3", { pos: [-2.2, 0, -16.5] }),
         stairs(10, 2.4, 0.24, 0.32, "#c9cdd3", { pos: [2.2, 0, -16.5] }),
         stairs(10, 2.6, 0.24, 0.32, "#c9cdd3", { pos: [0, 0, 17.0], rot: [0, Math.PI, 0] }),
         box(0.2, 3.4, 4, "#e3e6ea", { pos: [0, 1.7, -18.5] }),
       ]),
-    [],
+    [night],
   );
 
   return (

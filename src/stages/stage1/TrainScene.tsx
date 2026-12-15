@@ -4,7 +4,8 @@ import * as THREE from "three";
 import placesJson from "@content/places.json";
 import type { PlacesFile } from "@/content/schema";
 import { onFx } from "@/stages/events";
-import { box, merge } from "@/factory/kit";
+import { box, FLAT, merge } from "@/factory/kit";
+import { LINE } from "@/factory/signs";
 import { DoorScreen, TrainInterior } from "@/factory/station-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -29,6 +30,9 @@ export function TrainScene({
   /** 夜の 帰りの 電車（駅は 反対の 向き。人が 少なく、寝て いる 人が いる）。 */
   night?: boolean;
 }) {
+  const reduce =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const lineId = line === "midosuji" ? "M" : "C";
   const stops = PLACES.trainNext[night ? `${line}-home` : line] ?? [];
   const [stop, setStop] = useState(0);
@@ -111,7 +115,8 @@ export function TrainScene({
       <Lights preset={night ? "night" : "train"} />
       {/* トンネルの中。まっ黒にせず、こい青みの灰色（パステルの色合いに合わせる） */}
       <color attach="background" args={["#4a5263"]} />
-      <Sway>
+      <Sway still={reduce}>
+        <CarDetails night={night} />
         <TrainInterior lineId={lineId} next={stops[stop] ?? ""} />
         <DoorScreen
           position={[1.0, 2.12, 4.2]}
@@ -120,9 +125,9 @@ export function TrainScene({
           lineId={lineId}
         />
         <Crowd people={people} stare={stare} />
-        <TunnelLights />
+        {!reduce && <TunnelLights />}
         <Interactable id="door" marker={[1.2, 2.0, 1.2]}>
-          <Door open={doorOpen} />
+          <Door open={doorOpen} color={LINE[lineId]?.color ?? "#456078"} />
         </Interactable>
       </Sway>
       {night && (
@@ -145,12 +150,45 @@ export function TrainScene({
   );
 }
 
+/** つり革の支柱・窓枠・天井灯は一つにまとめ、乗客とドアの操作領域を避ける。 */
+function CarDetails({ night }: { night: boolean }) {
+  const geo = useMemo(
+    () =>
+      merge([
+        ...[-1, 1].flatMap((side) => [
+          ...[-6, -2, 2, 6].flatMap((z) => [
+            box(0.064, 0.25, 0.052, "#808d9b", { pos: [side * 0.75, 2.178, z] }),
+            box(0.11, 0.04, 0.18, "#66778e", { pos: [side * 0.75, 2.284, z] }),
+            box(0.19, 0.045, 3.48, night ? "#ffe5b6" : "#fffbdb", { pos: [side * 0.49, 2.282, z] }),
+            ...[-1, 1].map((end) =>
+              box(0.054, 0.048, 2.29, "#738094", {
+                pos: [side * 1.275, 1.45 + end * 0.394, z + 0.6],
+              }),
+            ),
+            box(0.062, 0.078, 2.56, "#4d5867", { pos: [side * 0.798, 0.053, z + 0.6] }),
+          ]),
+          ...Array.from({ length: 26 }, (_, i) =>
+            box(0.043, 0.034, 0.037, "#6d7989", { pos: [side * 0.75, 2.036, -7.4 + 0.6 * i] }),
+          ),
+        ]),
+        box(0.088, 0.008, 1.28, "#efbd50", { pos: [1.11, 0.006, 0.6] }),
+      ]),
+    [night],
+  );
+  return <mesh geometry={geo} material={FLAT} raycast={() => null} />;
+}
+
 /** 電車のゆれ。 */
-function Sway({ children }: { children: React.ReactNode }) {
+function Sway({ children, still }: { children: React.ReactNode; still: boolean }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((s) => {
     const g = ref.current;
     if (!g) return;
+    if (still) {
+      g.rotation.z = 0;
+      g.position.x = 0;
+      return;
+    }
     const tt = s.clock.elapsedTime;
     g.rotation.z = Math.sin(tt * 1.3) * 0.006;
     g.position.x = Math.sin(tt * 0.9) * 0.01;
@@ -185,16 +223,21 @@ function TunnelLights() {
 }
 
 /** 降りるドア（右がわ）。開くと、外が明るく見える。 */
-function Door({ open }: { open: boolean }) {
+function Door({ open, color }: { open: boolean; color: string }) {
   const left = useRef<THREE.Mesh>(null);
   const right = useRef<THREE.Mesh>(null);
   const geo = useMemo(
     () =>
       merge([
-        box(0.05, 1.95, 0.62, "#b5bcc6"),
-        box(0.06, 0.8, 0.4, "#33404f", { pos: [0, 0.35, 0] }),
+        box(0.05, 1.95, 0.628, "#c7cfda"),
+        box(0.06, 0.88, 0.478, "#576577", { pos: [0, 0.35, 0] }),
+        box(0.07, 0.808, 0.414, "#293949", { pos: [0, 0.35, 0] }),
+        box(0.071, 0.06, 0.4, "#486079", { pos: [0, 0.665, 0] }),
+        ...[-1, 1].map((side) => box(0.067, 1.95, 0.022, "#37434d", { pos: [0, 0, side * 0.307] })),
+        box(0.068, 0.044, 0.58, color, { pos: [0, -0.22, 0] }),
+        box(0.068, 0.082, 0.58, "#e4ab44", { pos: [0, -0.93, 0] }),
       ]),
-    [],
+    [color],
   );
   useFrame((_, dt) => {
     const k = Math.min(1, dt * 3);
@@ -204,14 +247,15 @@ function Door({ open }: { open: boolean }) {
       right.current.position.z += ((open ? 2.05 : 1.52) - right.current.position.z) * k;
   });
   return (
-    <group position={[1.32, 0.98, 0]}>
-      <mesh ref={left} geometry={geo} position={[0, 0, 0.88]}>
-        <meshStandardMaterial vertexColors flatShading />
+    // 座席のすき間（z=-0.1〜1.3）に合わせる。従来の判定と合図は残す。
+    <group position={[1.234, 0.98, -0.6]}>
+      <mesh position={[0.006, 0, 1.8]}>
+        <boxGeometry args={[0.06, 1.95, 1.26]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      <mesh ref={right} geometry={geo} position={[0, 0, 1.52]}>
-        <meshStandardMaterial vertexColors flatShading />
-      </mesh>
-      <mesh position={[0.08, 0, 1.2]}>
+      <mesh ref={left} geometry={geo} material={FLAT} position={[0, 0, 0.88]} />
+      <mesh ref={right} geometry={geo} material={FLAT} position={[0, 0, 1.52]} />
+      <mesh position={[0.056, 0, 1.2]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[1.2, 1.95]} />
         <meshBasicMaterial
           color={open ? "#e8eef5" : "#1a222c"}

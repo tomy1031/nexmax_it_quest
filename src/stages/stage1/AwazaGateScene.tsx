@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { t } from "@/lib/t";
 import { playSfx } from "@/lib/audio";
 import { onFx } from "@/stages/events";
-import { block, FLAT, merge } from "@/factory/kit";
+import { block, box, FLAT, merge } from "@/factory/kit";
 import { GateRow, Hall, HangingSign } from "@/factory/station-parts";
 import { LINE, STATION } from "@/factory/signs";
 import { Prop } from "@/factory/props";
@@ -83,6 +83,19 @@ export function AwazaGateScene() {
   const walls = useMemo(
     () =>
       merge([
+        // 出口の階段の段鼻と、改札に並ぶための短いレーン。
+        ...Array.from({ length: 6 }, (_, i) =>
+          box(3.12, 0.008, 0.052, "#ffd779", {
+            pos: [-4.5, 0.18 * (i + 1) + 0.005, -5.47 - i * 0.34],
+          }),
+        ),
+        ...[-1.44, -0.48, 0.48, 1.44].flatMap((x) =>
+          [-1, 1].map((side) =>
+            box(0.055, 0.008, 1.4, LINE.C?.color ?? "#317d65", {
+              pos: [x + side * 0.345, 0.018, 1.8],
+            }),
+          ),
+        ),
         // 改札の 線の かべ（左は ひくい。右は 駅の 事務室の 高い かべ。ポスターを はる）
         block(5.9, 1.1, 0.25, "#c8ced6", { pos: [-4.95, 0, 0] }),
         block(5.9, 3.4, 0.25, "#e3e6ea", { pos: [4.95, 0, 0] }),

@@ -126,7 +126,7 @@ export function Prop({
   scale?: number | [number, number, number];
   recolor?: Recolor;
 }) {
-  const gltf = useGLTF(`${BASE}models/${url}.glb`);
+  const gltf = useGLTF(`${BASE}models/${url}.glb`, `${BASE}draco/`);
   const obj = useMemo(() => {
     const o = gltf.scene.clone(true);
     o.traverse((c) => {
@@ -147,7 +147,7 @@ export interface Place {
 
 /** 同じ部品をたくさん置く（タイル・木・電柱・看板など）。 */
 export function Many({ url, at, recolor }: { url: string; at: Place[]; recolor?: Recolor }) {
-  const gltf = useGLTF(`${BASE}models/${url}.glb`);
+  const gltf = useGLTF(`${BASE}models/${url}.glb`, `${BASE}draco/`);
   const parts = useMemo(() => {
     const src = gltf.scene.clone(true);
     if (recolor) applyRecolor(src, recolor);

@@ -198,7 +198,7 @@ export function PlatformScene({ placeId }: { placeId: string }) {
           rotationY={Math.PI / 2}
         />
       )}
-      <PlatformEnd lineId={place.line} />
+      <PlatformEnd lineId={place.line} arrival={arrival} />
       <WalkSurface size={[WIDTH, LENGTH]} />
       {place.tracks.map((tr) => {
         const sx = tr.side === "left" ? -1 : 1;
@@ -361,17 +361,30 @@ export function PlatformScene({ placeId }: { placeId: string }) {
  * ホームのはし（改札へ上がる階段）。上に黄色の「出口 8」の看板（「8番出口」のオマージュ）。
  * 階段は歩ける所の外（z>19）にあり、見た目だけ。
  */
-function PlatformEnd({ lineId }: { lineId: string }) {
+function PlatformEnd({ lineId, arrival }: { lineId: string; arrival: boolean }) {
   const geo = useMemo(
     () =>
       merge([
+        // TrainExterior の扉中心と一致。黄色線より内側だけに乗車列を描き、降車する人の通路を空ける。
+        ...(arrival ? [1] : [-1, 1]).flatMap((side) =>
+          [-6, -2, 2, 6].flatMap((z) =>
+            [-1, 1].flatMap((d) => [
+              box(0.86, 0.005, 0.07, LINE[lineId]?.color ?? "#69798c", {
+                pos: [side * 2.5, 0.011, z + d * 0.88],
+              }),
+              box(0.075, 0.005, 0.33, LINE[lineId]?.color ?? "#69798c", {
+                pos: [side * 2.9, 0.011, z + d * 1.08],
+              }),
+            ]),
+          ),
+        ),
         stairs(12, 2.6, 0.3, 0.34, "#c9cdd3", { pos: [0, 0, 18.8], rot: [0, Math.PI, 0] }),
         block(0.22, 3.6, 4.2, "#eeeeea", { pos: [-1.42, 0, 20.9] }),
         block(0.22, 3.6, 4.2, "#eeeeea", { pos: [1.42, 0, 20.9] }),
         box(0.06, 0.06, 4.2, "#b9bec6", { pos: [-1.25, 0.95, 20.9] }),
         box(0.06, 0.06, 4.2, "#b9bec6", { pos: [1.25, 0.95, 20.9] }),
       ]),
-    [],
+    [lineId, arrival],
   );
   return (
     <>

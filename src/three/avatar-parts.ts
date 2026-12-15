@@ -207,13 +207,11 @@ export function softMaterial(
   const hit = matCache.get(key);
   if (hit) return hit;
   if (!gradient) {
-    // 立体感のある やわらかい ラベンダー影 → 明るい クリーム光（4だんトゥーン）
-    const d = new Uint8Array([
-      182, 166, 188, 255, 218, 208, 222, 255, 246, 241, 238, 255, 255, 255, 255, 255,
-    ]);
-    gradient = new THREE.DataTexture(d, 4, 1, THREE.RGBAFormat);
-    gradient.minFilter = THREE.NearestFilter;
-    gradient.magFilter = THREE.NearestFilter;
+    // Three.js のトゥーンは赤成分だけを読む。逆光側を絞り、頬や袖の丸みを残す。
+    const d = new Uint8Array([12, 18, 32, 61, 126, 207, 245, 255]);
+    gradient = new THREE.DataTexture(d, d.length, 1, THREE.RedFormat);
+    gradient.minFilter = THREE.LinearFilter;
+    gradient.magFilter = THREE.LinearFilter;
     gradient.needsUpdate = true;
   }
   const m = new THREE.MeshToonMaterial({
@@ -223,6 +221,24 @@ export function softMaterial(
     map: fabric ? fabricTexture(fabric) : null,
   });
   if (tone !== "skin") pastelize(m, tone === "hair" ? PASTEL_HAIR : PASTEL_CLOTH);
+  if (tone === "hair") {
+    // 毛の流れに沿う広い反射と縁の反射。テクスチャや追加の光源は不要。
+    const pastel = m.onBeforeCompile;
+    const baseKey = m.customProgramCacheKey();
+    m.customProgramCacheKey = () => baseKey + "-satin";
+    m.onBeforeCompile = (shader, renderer) => {
+      pastel.call(m, shader, renderer);
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
+        vec3 eyeDir = normalize(vViewPosition);
+        float edge = 1.0 - max(dot(normal, eyeDir), 0.0);
+        float highlight = max(dot(normal, normalize(vec3(-.44, .71, .55))), 0.0);
+        outgoingLight += vec3(1., .81, .64) * (.064 * pow(highlight, 13.) + .041 * edge * edge);
+        #include <opaque_fragment>`,
+      );
+    };
+  }
   matCache.set(key, m);
   return m;
 }
@@ -368,6 +384,15 @@ function pajamaColor(name: string, cfg: AvatarConfig): string | null {
 
 /** 部品の名前 → 色（null なら この設定では使わない）。 */
 function colorFor(name: string, cfg: AvatarConfig): string | null {
+  // 耳をおおう髪型では耳の端が毛先からのぞかないようにする。
+  if (
+    name.startsWith("ear_") &&
+    ["bob", "lob", "hime", "long", "longwave", "halfup", "wavy", "clipbob", "headband"].includes(
+      cfg.hairStyle,
+    )
+  )
+    return null;
+
   // めがねは avatar-extras.tsx で いろいろな形を描く（GLB の 仮めがねは 使わない）
   if (name === "glasses_frame") return null;
   if (cfg.outfit === "kigurumi") return kigurumiColor(name, cfg);
@@ -402,11 +427,17 @@ function colorFor(name: string, cfg: AvatarConfig): string | null {
       return female ? top : null;
     case "sleeve":
       return top;
+    case "brass_suitButtons":
+      return suit ? "#efc287" : null;
     case "top_suitHem":
     case "shirt_suitV":
     case "dark_suitLapel":
       if (!suit) return null;
-      return side === "shirt_suitV" ? cfg.shirt : side === "dark_suitLapel" ? shade(top, 0.8) : top;
+      return side === "shirt_suitV"
+        ? cfg.shirt
+        : side === "dark_suitLapel"
+          ? shade(top, 1.044)
+          : top;
     case "cuff":
       return suit ? cfg.shirt : null;
     case "tie_suitTie":
@@ -523,6 +554,10 @@ export function pickParts(scene: THREE.Object3D, cfg: AvatarConfig): AvatarParts
       out.head.push(m);
     } else {
       m.position.copy(src.position);
+      // 細身の上着でもボタン・結び目の裏が身頃に接するようにする。
+      if (name === "brass_suitButtons") m.position.z -= cfg.figure === "f" ? 0.007 : 0.004;
+      if (name === "tie_suitRibbon") m.position.z -= 0.01;
+      if (name === "tie_suitTie") m.position.z -= 0.002;
       out.body.push(m);
     }
   });
