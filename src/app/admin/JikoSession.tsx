@@ -3,7 +3,7 @@ import { liveAvailable, openLive, LiveError, type LiveConn, type LiveEvent } fro
 import { playSfx } from "@/lib/audio";
 import { JIKO } from "@/lib/jiko/data";
 import { hendySystem, SAVE_ANSWER_FN } from "@/lib/jiko/hendy";
-import { isFiller, type JikoTurn } from "@/lib/jiko/rules";
+import { dedupeReply, isFiller, type JikoTurn } from "@/lib/jiko/rules";
 import { speakJa, stopSpeak } from "@/lib/speak";
 import { speakText } from "@/lib/speak-text";
 import { t } from "@/lib/t";
@@ -134,7 +134,7 @@ export function JikoSession({
         q: qs[i]!.id,
         heard: heardText,
         ...(saved ? { saved } : {}),
-        ...(replyRef.current.trim() ? { reply: replyRef.current.trim() } : {}),
+        ...(replyRef.current.trim() ? { reply: dedupeReply(replyRef.current) } : {}),
       },
     ];
     window.setTimeout(() => {

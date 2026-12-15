@@ -303,3 +303,12 @@ export function isFiller(text: string): boolean {
   const core = text.replace(/[\s、。，．,.…!！?？ー〜~っッ]/g, "");
   return /^(?:え+と?|あ+の?|う+ん?|ん+|エ+ト?|ア+ノ?)?$/.test(core);
 }
+
+/** 同じ 文の くり返し（記録の 呼び出しが 2回 来た ときに、反応も 2回 言う ことが ある）を 1つに する。 */
+export function dedupeReply(text: string): string {
+  const parts = text.trim().match(/[^。！？!?]+[。！？!?]?/g) ?? [];
+  return parts
+    .map((p) => p.trim())
+    .filter((p, i, all) => p && p.replace(/\s/g, "") !== all[i - 1]?.replace(/\s/g, ""))
+    .join("");
+}

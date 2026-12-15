@@ -6,6 +6,7 @@ import {
   buildIntro,
   countStatus,
   emptyPrep,
+  dedupeReply,
   isFiller,
   isReleased,
   listenQuiz,
@@ -258,5 +259,13 @@ describe("ヘンディさんの 指示文", () => {
       expect(s).toMatch(/よろしく/);
       expect(s).toMatch(/filler/);
     }
+  });
+});
+
+describe("dedupeReply（反応の くり返し）", () => {
+  it("続けて 同じ 文は 1つに する", () => {
+    expect(dedupeReply("いいですね。いいですね。")).toBe("いいですね。");
+    expect(dedupeReply("そうですか。美味しいですね。")).toBe("そうですか。美味しいですね。");
+    expect(dedupeReply("いいですね")).toBe("いいですね");
   });
 });
