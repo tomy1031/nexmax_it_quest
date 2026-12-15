@@ -27,6 +27,8 @@ import { DayClockOverlay } from "@/ui/hud/DayClockPanels";
 import { WordCheck } from "@/ui/hud/WordCheck";
 import { LockScreen } from "@/ui/hud/LockScreen";
 import { TrustCupHud } from "@/ui/TrustCup";
+import { useNippoOpen } from "@/lib/class-nippo";
+import { NippoButton, NippoLayer } from "@/ui/nippo/NippoNote";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -40,11 +42,12 @@ export function Hud() {
   const verdict = usePlay((s) => s.verdict);
   const dream = usePlay((s) => s.dream);
   const wordCard = usePlay((s) => Boolean(s.wordCard || s.why));
+  const nippo = useNippoOpen((s) => Boolean(s.open));
 
   // スペース・エンターで「つぎへ」（ことばの カードが 開いて いる 間は 進めない）
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (menu || wordCard) return;
+      if (menu || wordCard || nippo) return;
       if ((e.key === " " || e.key === "Enter") && (line || verdict || dream)) {
         const tag = (e.target as HTMLElement | null)?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
@@ -55,7 +58,7 @@ export function Hud() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [line, verdict, dream, menu, wordCard]);
+  }, [line, verdict, dream, menu, wordCard, nippo]);
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 select-none">
@@ -65,16 +68,20 @@ export function Hud() {
         <TodoList />
       </div>
       {/* メニューは、問題・パネル・豆知識が出ている間も押せる（その上に出す。閉じたら問題にもどる。tomy さん 2026-11-22） */}
-      <button
-        type="button"
-        className="btn btn-ghost pointer-events-auto absolute top-3 right-3 z-[25] px-3"
-        onClick={() => setMenu(true)}
-        data-testid="hud-menu"
-        data-cheer-target
-      >
-        <IconMenu className="h-5 w-5" />
-        <RubyText text={t("hud.menu")} />
-      </button>
+      {/* 日報（授業の おわりの 3行）は、どの 場面からでも 開ける（docs/design/05_先生の画面.md §12） */}
+      <div className="absolute top-3 right-3 z-[25] flex items-center gap-2">
+        <NippoButton />
+        <button
+          type="button"
+          className="btn btn-ghost pointer-events-auto px-3"
+          onClick={() => setMenu(true)}
+          data-testid="hud-menu"
+          data-cheer-target
+        >
+          <IconMenu className="h-5 w-5" />
+          <RubyText text={t("hud.menu")} />
+        </button>
+      </div>
       {/* 信頼の コップ（社長の 話から 1週目の 間。docs/design/16_社長の話.md） */}
       <TrustCupHud />
       <MemoBox />
@@ -92,6 +99,7 @@ export function Hud() {
       <WordPreview />
       <WordCheck />
       <LockScreen />
+      <NippoLayer />
       {menu && <Menu onClose={() => setMenu(false)} />}
       <WordHelp />
       {/* ことばの カードは、メニュー・パネル・豆知識の 上にも 出す */}

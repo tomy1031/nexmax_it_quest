@@ -232,6 +232,11 @@ test("自己紹介: 準備で 文が できる → 聞く 問題 → 先生の�
   await page.screenshot({ path: `${SHOTS}/jiko-listen-05-released.png` });
   // 学生の 画面は 次へ（今後の ことは 先生から）
   await expect(page.getByTestId("jiko-listen")).toHaveCount(0, { timeout: 5000 });
+  // 先生の「次へ 進む」で 日報が 開く（docs/design/05_先生の画面.md §12）。「あとで 書く」で 閉じて 続きへ
+  await expect(page.getByTestId("nippo-day-teacher")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/jiko-listen-06-nippo.png` });
+  await page.getByTestId("nippo-day-later").click();
+  await expect(page.getByTestId("nippo-day")).toHaveCount(0);
   const end = Date.now() + 30_000;
   let next = false;
   while (Date.now() < end && !next) {

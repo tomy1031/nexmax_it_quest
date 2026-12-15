@@ -27,6 +27,7 @@ import { JikoCardImage } from "@/ui/jiko/JikoCardImage";
 import { JikoPrepForm } from "@/ui/jiko/JikoPrepForm";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { openNippo } from "@/lib/class-nippo";
 
 /**
  * 入社式の 自己紹介の 学生の 画面（docs/design/17_自己紹介.md）。
@@ -121,7 +122,10 @@ export function JikoListenPanel({ onDone }: { onDone: () => void }) {
         playSfx("ok");
         window.clearInterval(id);
         window.setTimeout(() => {
-          if (!stop) finish();
+          if (stop) return;
+          finish();
+          // 先生の「次へ 進む」は、全員の 画面を 日報に 進める（授業の 資料。docs/design/05_先生の画面.md §12）
+          openNippo("teacher");
         }, 1600);
       }
     };
