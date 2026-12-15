@@ -3,7 +3,8 @@ import type { AreaTheme } from "@/three/town-layout";
 
 /**
  * ステージ選択の 地球儀（OsakaPlanetScene）の 座標表（docs/design/14_地球儀の配置.md）。
- * 表＝大阪、裏＝京都・神戸・奈良。前からの 8つの 座標は 動かさない（2026-12-15 に エリアを 案件ごとに 直した ときも、同じ 座標を 使い回した）。
+ * 2026-12-16 から 地球儀は 大阪の 川辺の 街（src/three/planet/RiverTown.tsx）。前からの 8つの 座標は 動かさない
+ * （2026-12-15 に エリアを 案件ごとに 直した ときも、同じ 座標を 使い回した）。
  */
 export const PLANET_RADIUS = 1.76;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -11,7 +12,8 @@ const UP = new THREE.Vector3(0, 1, 0);
 /**
  * エリアの 球面座標（lat: 緯度 deg, lon: 経度 deg）。ぐるぐる回すと全周に大阪のエリアが現れる。
  * 仕事の エリア（src/app/stage-order.ts の AREA_DEFS の 順）は、前の 8つの 座標を 西へ 順に 使う。
- * SES ネオンモールは 京都の ネオンモール（-22,152）の 近く。町の 生活は 神戸と、名所から 18°以上 はなれた 2か所（docs/design/13_週ごとの並び.md §14）。
+ * 町の 生活1は 前の 8つの 最後の 座標。町の 生活2・3は 川辺の 街の 裏側の あいた 所
+ * （川から 40°以上、ほかの 建物・お店から 20°以上 はなれた 所。docs/design/13_週ごとの並び.md §14）。
  */
 export const AREA_GLOBE_COORDS: Record<AreaTheme, { lat: number; lon: number; color: string }> = {
   join: { lat: -10, lon: 28, color: "#ff8fb3" },
@@ -22,8 +24,8 @@ export const AREA_GLOBE_COORDS: Record<AreaTheme, { lat: number; lon: number; co
   aoba: { lat: -8, lon: 110, color: "#8c6be0" },
   deliver: { lat: 22, lon: 73, color: "#2a9a8c" },
   town1: { lat: -10, lon: -152, color: "#38a8e8" },
-  town2: { lat: -16, lon: -102, color: "#f2b13d" },
-  town3: { lat: 22, lon: 18, color: "#9b7be8" },
+  town2: { lat: 22, lon: -155, color: "#f2b13d" },
+  town3: { lat: 32, lon: -178, color: "#9b7be8" },
 };
 
 /** エリアの ミニチュア（絵の 種類は 5つ＋京都。同じ 種類を 2つの エリアで 使う 所が ある）。 */
