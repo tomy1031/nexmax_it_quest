@@ -1,16 +1,17 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import type { AvatarConfig } from "@/lib/store";
+import { faceShapeOf, type AvatarConfig } from "@/lib/store";
 import { useGLTF } from "@react-three/drei";
 import { faceTexture, type Expression } from "@/three/chibi";
 import { AVATAR_URL, DRACO_URL, pickParts, socksColorOf, softMaterial } from "@/three/avatar-parts";
 import { AvatarBodyExtras, AvatarHeadExtras } from "@/three/avatar-extras";
 import { isDevTools } from "@/lib/env";
 import { PHOTO_SHAPE, SQUIRCLE } from "@/three/photo-face";
+import { avatarHeadGeometry, AVATAR_HEAD_RADIUS } from "@/three/avatar-head";
 
 /** 頭の半径（tools/blender/build_avatar.py の R と同じ）。 */
-const HEAD_R = 0.29;
+const HEAD_R = AVATAR_HEAD_RADIUS;
 
 export type ChibiMotion =
   | "idle"
@@ -121,7 +122,10 @@ export function Chibi({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const parts = useMemo(() => pickParts(gltf.scene, config), [gltf, key]);
   const J = parts.joints;
-  const headGeo = getHeadGeo(Boolean(photoFace));
+  // 写真の穴やフードの開きはもとの形専用。着替えれば選んだ輪郭に戻る。
+  const headGeo = photoFace
+    ? getPhotoHeadGeo()
+    : avatarHeadGeometry(config.outfit === "kigurumi" ? "classic" : faceShapeOf(config.faceShape));
   // くつしたの 足・正座の すね（座敷で だけ 見せる。形は 今の 足と サンダルの 足の 部品を 使い回す）
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const feet = useMemo(() => makeFeet(gltf.scene, parts, config), [gltf, parts, key]);
@@ -581,56 +585,10 @@ function makeFeet(
   return { shoes: [...l.shoes, ...r.shoes], socks: [l.sock, r.sock], shins: [l.shin, r.shin] };
 }
 
-// 額は髪に合わせたまま、頬からあごまで曲率をゆっくり変える。
-let roundHead: THREE.BufferGeometry | undefined;
 let photoHead: THREE.BufferGeometry | undefined;
-function getHeadGeo(photo: boolean): THREE.BufferGeometry {
-  if (photo) return (photoHead ??= deformHead(new THREE.SphereGeometry(HEAD_R, 48, 32)));
-  if (roundHead) return roundHead;
-  const g = new THREE.SphereGeometry(HEAD_R, 64, 40);
-  const pos = g.getAttribute("position");
-  const uv = g.getAttribute("uv");
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i) / HEAD_R;
-    const y = pos.getY(i) / HEAD_R;
-    const z = pos.getZ(i) / HEAD_R;
-    const lower = THREE.MathUtils.smoothstep(-y, 0, 1);
-    // 耳の後ろで短髪の内面を頭が突き抜けないよう、後頭部を襟足に向かって絞る。
-    // 正面と耳の付け根、写真の投影面には触れない。
-    const nape =
-      THREE.MathUtils.smoothstep(-z, 0.12, 0.5) *
-      THREE.MathUtils.smoothstep(-y, -0.04, 0.29) *
-      (1 - THREE.MathUtils.smoothstep(-y, 0.38, 0.78));
-    const px =
-      x *
-      1.08 *
-      (1 - 0.08 * nape - 0.088 * lower - 0.046 * THREE.MathUtils.smoothstep(-y, 0.52, 1));
-    const py = y * 0.95 * (1 - 0.047 * lower) + 0.045 * lower * x * x;
-    // 下あごの中心を少し前へ。口の下からあご先に丸みを残し、首側へ折り返す。
-    const jaw = THREE.MathUtils.smoothstep(-y, 0.22, 1);
-    const chin = jaw * (1 - 0.78 * x * x);
-    const pz =
-      z * (1 - 0.08 * nape) +
-      0.276 * chin +
-      // 目の中央からこめかみまで曲率を緩め、斜めからも奥の瞳に幅を残す。
-      0.31 *
-        x *
-        x *
-        THREE.MathUtils.smoothstep(z, 0.3, 0.73) *
-        (1 - lower) *
-        (1 - THREE.MathUtils.smoothstep(y, 0.06, 0.42));
-    pos.setXYZ(i, HEAD_R * px, HEAD_R * py, HEAD_R * pz);
-    // 正面は平面投影に近づける。左右の目・口角を球の経線に引きずらせない。
-    const front = THREE.MathUtils.smoothstep(z, 0.24, 0.68);
-    uv.setXY(
-      i,
-      THREE.MathUtils.lerp(uv.getX(i), 0.25 + px / 6.18, front),
-      THREE.MathUtils.lerp(uv.getY(i), 0.5 + py / 2.93, front),
-    );
-  }
-  g.computeVertexNormals();
-  roundHead = g;
-  return g;
+
+function getPhotoHeadGeo(): THREE.BufferGeometry {
+  return (photoHead ??= deformHead(new THREE.SphereGeometry(HEAD_R, 48, 32)));
 }
 
 /** 写真用の球を 顔の ラインに 合わせて 曲げる（頭と 写真の 顔で 同じ 形を 使う）。 */

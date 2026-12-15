@@ -1,9 +1,10 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { ContactShadow } from "@/factory/wood-texture";
 import { playSfx } from "@/lib/audio";
 import {
+  faceShapeOf,
   useGame,
   useSettings,
   type AccessoryStyle,
@@ -12,6 +13,7 @@ import {
   type CheekStyle,
   type EyebrowStyle,
   type FaceMark,
+  type FaceShape,
   type GlassesStyle,
   type HairStyle,
   type HatStyle,
@@ -30,13 +32,13 @@ import {
   shoeTypeOf,
 } from "@/three/avatar-parts";
 import {
-  FREE_PRESETS,
   HAIR_GROUPS,
-  SUIT_PRESETS,
   buildRandomAvatar,
   pickCoord,
+  recommendationsFor,
   type AvatarPreset,
   type HairGroup,
+  type PresetFigure,
 } from "@/three/avatar-presets";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { drawEyePair, type Expression } from "@/three/chibi";
@@ -74,6 +76,7 @@ type Category = "presets" | "face" | "hair" | "outfit" | "items";
 
 type SubTab =
   | "presets"
+  | "faceShape"
   | "skin"
   | "eyes"
   | "eyebrow"
@@ -149,6 +152,33 @@ const POSES: { id: ChibiMotion; label: UiKey; expr?: Expression }[] = [
   { id: "walk", label: "avatar.pose.walk" },
   { id: "bow", label: "avatar.pose.bow" },
   { id: "twirl", label: "avatar.pose.twirl", expr: "happy" },
+];
+
+const FACE_SHAPES: { id: FaceShape; label: UiKey; detail: UiKey; outline: string }[] = [
+  {
+    id: "classic",
+    label: "avatar.faceShape.classic",
+    detail: "avatar.faceShape.classicNote",
+    outline: "M24 4C12 4 5 11 5 23c0 10 9 18 19 19 10-1 19-9 19-19C43 11 36 4 24 4Z",
+  },
+  {
+    id: "oval",
+    label: "avatar.faceShape.oval",
+    detail: "avatar.faceShape.ovalNote",
+    outline: "M24 3C13 3 8 11 8 23c0 10 7 20 16 20s16-10 16-20C40 11 35 3 24 3Z",
+  },
+  {
+    id: "softTaper",
+    label: "avatar.faceShape.softTaper",
+    detail: "avatar.faceShape.softTaperNote",
+    outline: "M24 4C13 4 6 11 6 22c0 9 7 14 13 18 4 2 6 2 10 0 6-4 13-9 13-18C42 11 35 4 24 4Z",
+  },
+];
+
+const PRESET_FILTERS: { id: PresetFigure; label: UiKey }[] = [
+  { id: "all", label: "avatar.presetFigure.all" },
+  { id: "f", label: "avatar.presetFigure.f" },
+  { id: "m", label: "avatar.presetFigure.m" },
 ];
 
 const EYES: [AvatarConfig["eyes"], UiKey][] = [
@@ -545,6 +575,7 @@ const CATEGORIES: { id: Category; label: UiKey }[] = [
 const SUB_TABS: Record<Category, { id: SubTab; label: UiKey }[]> = {
   presets: [{ id: "presets", label: "avatar.cat.presets" }],
   face: [
+    { id: "faceShape", label: "avatar.faceShape" },
     { id: "skin", label: "avatar.skin" },
     { id: "eyes", label: "avatar.eyes" },
     { id: "eyebrow", label: "avatar.eyebrow" },
@@ -574,6 +605,7 @@ const SUB_TABS: Record<Category, { id: SubTab; label: UiKey }[]> = {
 /** サブタブごとの カメラの 寄り（体の高さ・距離）。 */
 const FOCUS: Record<SubTab, { y: number; d: number }> = {
   presets: { y: 0.67, d: 2.75 },
+  faceShape: { y: 0.89, d: 1.72 },
   skin: { y: 0.88, d: 1.56 },
   eyes: { y: 0.87, d: 1.5 },
   eyebrow: { y: 0.9, d: 1.5 },
@@ -640,9 +672,18 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   const set = (patch: Partial<AvatarConfig>, opts?: { quiet?: boolean }) => {
     playSfx("click");
     setWarn(null);
-    setHistory((h) => [...h.slice(-19), { eyeMotif: undefined, eyeColor: undefined, ...avatar }]);
+    setHistory((h) => [
+      ...h.slice(-19),
+      {
+        eyeMotif: undefined,
+        eyeColor: undefined,
+        ...avatar,
+        faceShape: faceShapeOf(avatar.faceShape),
+      },
+    ]);
     setAvatar(patch);
     const isFaceEdit =
+      "faceShape" in patch ||
       "eyes" in patch ||
       "eyeColor" in patch ||
       "eyebrow" in patch ||
@@ -685,6 +726,8 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
 
   // おすすめとおまかせで、気に入った顔や髪を残したまま服を試せる。
   const [clothesOnly, setClothesOnly] = useState(false);
+  const [presetFilter, setPresetFilter] = useState<PresetFigure>("all");
+  const presetGroupId = useId();
   const dress = (patch: Partial<AvatarConfig>) => {
     if (!clothesOnly) {
       if (patch.eyes) patch = { ...patch, eyeMotif: undefined };
@@ -696,6 +739,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
       "height",
       "voiceGender",
       "skin",
+      "faceShape",
       "hair",
       "hairStyle",
       "eyes",
@@ -718,7 +762,15 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   const applyPreset = (p: AvatarPreset) => {
     playSfx("ok");
     setWarn(null);
-    setHistory((h) => [...h.slice(-19), { eyeMotif: undefined, eyeColor: undefined, ...avatar }]);
+    setHistory((h) => [
+      ...h.slice(-19),
+      {
+        eyeMotif: undefined,
+        eyeColor: undefined,
+        ...avatar,
+        faceShape: faceShapeOf(avatar.faceShape),
+      },
+    ]);
     dress(p.patch);
     setPose("cheer");
     triggerJoy(true);
@@ -732,7 +784,15 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   const random = () => {
     playSfx("ok");
     setWarn(null);
-    setHistory((h) => [...h.slice(-19), { eyeMotif: undefined, eyeColor: undefined, ...avatar }]);
+    setHistory((h) => [
+      ...h.slice(-19),
+      {
+        eyeMotif: undefined,
+        eyeColor: undefined,
+        ...avatar,
+        faceShape: faceShapeOf(avatar.faceShape),
+      },
+    ]);
     // 朝の 着がえは 服だけ（体の 形と 髪に 合う コーデ）。アバターづくりは 全部
     dress(
       mode === "today"
@@ -765,10 +825,8 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   const curCheek = cheekOf(avatar);
   const curCasual = casualStyleOf(avatar);
   // 朝の 着がえでは、スーツの おすすめを 先に（ほかの 服の おすすめも 選べる）
-  const presets =
-    mode === "today"
-      ? [...SUIT_PRESETS, ...FREE_PRESETS.filter((p) => !SUIT_PRESETS.some((q) => q.id === p.id))]
-      : FREE_PRESETS;
+  const presets = recommendationsFor(presetFilter, mode === "today");
+  const faceShape = faceShapeOf(avatar.faceShape);
 
   /** 色の見本＋自由カラーピッカー（はだ・スーツは 見本だけ）。 */
   const swatches = (
@@ -1049,6 +1107,34 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
             </label>
           )}
           {sub === "presets" && (
+            <fieldset className="mt-3">
+              <legend className="text-ink mb-2 text-sm font-extrabold">
+                <RubyText text={t("avatar.presetFigure")} />
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {PRESET_FILTERS.map(({ id, label }) => (
+                  <label key={id} className="cursor-pointer">
+                    <input
+                      className="peer sr-only"
+                      type="radio"
+                      name={presetGroupId}
+                      value={id}
+                      checked={presetFilter === id}
+                      onChange={() => {
+                        playSfx("click");
+                        setPresetFilter(id);
+                      }}
+                      data-testid={"avatar-preset-filter-" + id}
+                    />
+                    <span className="text-ink block min-w-16 rounded-full border-2 border-[#e2cfb0] bg-[#fffaf0] px-3 py-1 text-center text-sm font-extrabold peer-checked:border-[#146e4c] peer-checked:bg-[#146e4c] peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#154d70]">
+                      <RubyText text={t(label)} />
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {sub === "presets" && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-4">
               {presets.map((p) => {
                 const iconFile =
@@ -1087,6 +1173,53 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   </button>
                 );
               })}
+            </div>
+          )}
+
+          {sub === "faceShape" && (
+            <div className="flex flex-col gap-3">
+              <p className="text-ink text-sm leading-relaxed font-bold">
+                <RubyText
+                  text={t(
+                    avatar.outfit === "kigurumi"
+                      ? "avatar.faceShape.hood"
+                      : "avatar.faceShape.guide",
+                  )}
+                />
+              </p>
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(115px,1fr))] gap-2.5">
+                {FACE_SHAPES.map(({ id, label, detail, outline }) => {
+                  const on = id === faceShape;
+                  return (
+                    <button
+                      type="button"
+                      key={id}
+                      aria-pressed={on}
+                      className={
+                        "text-ink relative flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 px-2 py-3 text-center focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#154d70] " +
+                        (on
+                          ? "border-[#18795f] bg-[#e6f7ef]"
+                          : "border-[#e2cfb0] bg-white hover:border-[#18795f]")
+                      }
+                      onClick={() => {
+                        if (!on) set({ faceShape: id }, { quiet: true });
+                      }}
+                      data-testid={"avatar-face-shape-" + id}
+                    >
+                      <svg viewBox="0 0 48 46" className="size-12" aria-hidden="true">
+                        <path d={outline} fill="#f3cfad" stroke="#86654f" strokeWidth="1.6" />
+                      </svg>
+                      {on && <IconCheck className="absolute top-2 right-2 size-4 text-[#146e4c]" />}
+                      <span className="text-sm leading-relaxed font-extrabold">
+                        <RubyText text={t(label)} />
+                      </span>
+                      <span className="text-xs leading-relaxed font-semibold">
+                        <RubyText text={t(detail)} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
