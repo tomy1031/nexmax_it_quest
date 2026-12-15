@@ -876,3 +876,27 @@ input:focus-visible {
     background: #fff;
   }
 }
+
+/* 単語 テストで 読みを 外した ときの 入力欄（academy の shake-input と 同じ 0.3秒の 横ゆれ） */
+@keyframes shake-input {
+  0%,
+  100% {
+    translate: 0;
+    border-color: #f2b632;
+  }
+  25% {
+    translate: -10px;
+    border-color: #e25868;
+  }
+  50% {
+    translate: 10px;
+    border-color: #e25868;
+  }
+  75% {
+    translate: -10px;
+    border-color: #e25868;
+  }
+}
+.shake-input {
+  animation: shake-input 0.3s;
+}

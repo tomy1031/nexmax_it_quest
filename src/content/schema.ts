@@ -2875,14 +2875,9 @@ export type JikoCard = z.infer<typeof jikoCard>;
 
 // ── 単語 セットと 単語 テスト（content/word-sets.json。docs/design/04_ことばと読む補助.md §12） ──
 
-/** ひらがなだけ（読み方の 問題の 選択肢）。 */
-const hiraganaOnly = z.string().regex(/^[ぁ-ゖー]+$/);
-
 export const wordSetEntry = z.object({
   /** content/words.json の ことばの id。 */
   id: z.string(),
-  /** 読み方の 問題の まちがいの 選択肢（3つ）。無い ことばは 意味の 問題だけに 出る。 */
-  read: z.array(hiraganaOnly).length(3).optional(),
 });
 
 export const wordSet = z.object({

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Redirect, useLocation } from "wouter";
 import { useSetupComplete } from "@/app/use-setup";
 import type { WordEntry, WordSet } from "@/content/schema";
@@ -8,14 +8,22 @@ import { FURIGANA } from "@/lib/furigana-index";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { kanaOf } from "@/lib/text/furigana";
+import { inspectReadingInput, readingMatches } from "@/lib/text/normalize";
 import {
   buildWordTest,
+  countOk,
+  HAS_KANJI,
+  MEAN_SECONDS,
   needsRetry,
+  PASS_SCORE,
+  pointsToPass,
+  READ_SECONDS,
+  readingOf,
   scoreOf,
   setWords,
   WORD_SETS,
   wordSetById,
-  type WordTestQuestion,
+  type WordTestAnswer,
 } from "@/lib/word-sets";
 import { useWordTests } from "@/lib/word-test-store";
 import { wordById } from "@/lib/words";
@@ -24,22 +32,15 @@ import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { WordPicture } from "@/ui/hud/WordCard";
 import { IconCheck, IconClose } from "@/ui/icons";
+import { ReadingInput } from "@/ui/ReadingInput";
 
 const BASE = import.meta.env.BASE_URL;
-
-/** ことばの 読み（ひらがな。読み方の データから。空白は 取る）。 */
-function readingOf(id: string): string | null {
-  const w = wordById(id);
-  return w ? (kanaOf(w.word, FURIGANA)?.replace(/\s/g, "") ?? null) : null;
-}
-
-/** 漢字の 入って いる ことばか（読み方の 列を 出すか）。 */
-const HAS_KANJI = /[㐀-鿿]/;
 
 /**
  * 単語 セット（1週に 20語）と 単語 テスト（docs/design/04_ことばと読む補助.md §12）。
  * - /words/:set … 20語の 一覧。先生が 授業で 配る（印刷できる）。英語を かくして、自分で 覚えたか 確かめられる。
- * - /words/:set/test … 単語 テスト（10問。読み方 5問 ＋ 意味 5問）。1問ずつ すぐ 答え合わせ。さいごに 点と ○×の 一覧。
+ * - /words/:set/test … 単語 テスト（academy と 同じ 形。5語 × 「読みを ひらがなで 打つ」→「意味を 4つから 選ぶ」）。
+ *   1語ずつ すぐ 答え合わせ。さいごに 合格・不合格と 点と ○×の 一覧。
  * ステージ選択の「単語 セット」から 開く。設定が まだの 人（先生の 印刷）も 開ける。
  */
 export default function WordSetsScreen({ setId, test = false }: { setId: string; test?: boolean }) {
@@ -319,15 +320,58 @@ function WordRow({
 }
 
 // ── 単語 テスト ─────────────────────────────────────
+// academy の 単語テスト（src/components/arcade/arcade-reducer.ts・reading-input.tsx・meaning-choice.tsx・arcade-result.tsx）と
+// 同じ 流れ: 1語ごとに 読みを 打つ → 同じ ことばの 意味を 4つから 選ぶ → 答え合わせ。
 
-interface Answered {
-  q: WordTestQuestion;
-  picked: string;
-}
+/** 1語の 中の 段。 */
+type Phase =
+  | {
+      kind: "reading";
+      shakeKey: number;
+      issue: "kanji" | "latin" | null;
+      /** 最後に 打って 外した 読み（時間ぎれの とき 答え合わせに 出す）。 */
+      last: string | null;
+    }
+  | { kind: "meaning"; readOk: boolean; typed: string | null }
+  | { kind: "explain"; readOk: boolean; typed: string | null; picked: string | null };
 
-/** 選んだ もの・正しい ものを 画面に 出す 文（read は 読み、mean は 英語）。 */
-function optionText(q: WordTestQuestion, value: string): string {
-  return q.type === "read" ? value : (wordById(value)?.en ?? value);
+const READING: Phase = { kind: "reading", shakeKey: 0, issue: null, last: null };
+
+/** ことばの 英語（意味の 選ぶ もの）。 */
+const enOf = (id: string) => wordById(id)?.en ?? id;
+
+/** のこりの 時間の バー。出て いる 間だけ 数え、0に なったら onEnd を 1度 呼ぶ。 */
+function TimerBar({ seconds, onEnd }: { seconds: number; onEnd: () => void }) {
+  const [left, setLeft] = useState(1);
+  const endRef = useRef(onEnd);
+  useEffect(() => {
+    endRef.current = onEnd;
+  });
+  useEffect(() => {
+    const end = performance.now() + seconds * 1000;
+    const id = setInterval(() => {
+      const r = (end - performance.now()) / (seconds * 1000);
+      if (r <= 0) {
+        clearInterval(id);
+        setLeft(0);
+        endRef.current();
+      } else setLeft(r);
+    }, 100);
+    return () => clearInterval(id);
+  }, [seconds]);
+  return (
+    <div
+      className="h-3 w-full overflow-hidden rounded-full border-2 border-[#e3d1b2] bg-[#f7efe0]"
+      role="timer"
+      aria-label={t("wtest.timer")}
+      data-testid="wtest-timer"
+    >
+      <div
+        className="h-full rounded-full transition-[width] duration-100"
+        style={{ width: `${left * 100}%`, background: left < 0.25 ? "#e25868" : "#f2b632" }}
+      />
+    </div>
+  );
 }
 
 function TestPage({ set }: { set: WordSet }) {
@@ -338,10 +382,10 @@ function TestPage({ set }: { set: WordSet }) {
 function TestRound({ set, onAgain }: { set: WordSet; onAgain: () => void }) {
   const [, navigate] = useLocation();
   // 開いた ときに 1度だけ 作る（「もう 一度」で 作り直す）
-  const questions = useMemo(() => buildWordTest(set, readingOf), [set]);
+  const questions = useMemo(() => buildWordTest(set), [set]);
   const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [answers, setAnswers] = useState<Answered[]>([]);
+  const [phase, setPhase] = useState<Phase>(READING);
+  const [answers, setAnswers] = useState<WordTestAnswer[]>([]);
   const total = questions.length;
   const q = questions[index];
   const toList = () => navigate(`/words/${set.id}`);
@@ -349,35 +393,67 @@ function TestRound({ set, onAgain }: { set: WordSet; onAgain: () => void }) {
   if (!q) return <TestResult set={set} answers={answers} onAgain={onAgain} onList={toList} />;
 
   const word = wordById(q.id);
-  const answered = picked !== null;
-  const ok = picked === q.answer;
+  const where = { stageId: "words", sectionId: `test-${set.id}` };
 
-  const choose = (value: string) => {
-    if (answered) return;
-    setPicked(value);
-    const right = value === q.answer;
-    // 先生の 画面へ（ステージの 外なので 置き場を 書く）
+  /** 読みが 決まった（当たり・時間ぎれ）。先生の 画面へ 送って、意味の 段へ。 */
+  const endReading = (readOk: boolean, typed: string | null) => {
     logAnswer({
       kind: "word",
-      itemId: `wtest:${set.id}:${q.type}:${q.id}`,
+      itemId: `wtest:${set.id}:read:${q.id}`,
       label: word?.word ?? q.id,
-      answer: optionText(q, value),
-      result: right ? "ok" : "ng",
-      where: { stageId: "words", sectionId: `test-${set.id}` },
+      answer: typed ?? t("wtest.noAnswer"),
+      result: readOk ? "ok" : "ng",
+      where,
     });
-    // 正解は ことばノートに ★、まちがいは ことばノートに 入れる（今日の 5問に 出る）
-    if (right) useGame.getState().passWord(q.id);
+    playSfx(readOk ? "ok" : "ng");
+    setPhase({ kind: "meaning", readOk, typed });
+  };
+
+  const submitReading = (input: string) => {
+    if (phase.kind !== "reading") return;
+    // 漢字・英字が まざった 入力は 答えに 数えない（注意だけ。academy と 同じ）
+    const issue = inspectReadingInput(input);
+    if (issue === "kanji" || issue === "latin") {
+      setPhase({ ...phase, issue });
+      return;
+    }
+    if (!input.trim()) return;
+    if (readingMatches(input, q.reading)) {
+      endReading(true, input.trim());
+      return;
+    }
+    // 外しても 読みの 番は 終わらない。欄が ゆれて 空に なり、打ち直せる（文は 出さない）
+    setPhase({ ...phase, shakeKey: phase.shakeKey + 1, issue: null, last: input.trim() });
+  };
+
+  const choose = (picked: string | null) => {
+    if (phase.kind !== "meaning") return;
+    const right = picked === q.id;
+    logAnswer({
+      kind: "word",
+      itemId: `wtest:${set.id}:mean:${q.id}`,
+      label: word?.word ?? q.id,
+      answer: picked ? enOf(picked) : t("wtest.noAnswer"),
+      result: right ? "ok" : "ng",
+      where,
+    });
+    // 読みも 意味も 当たれば ことばノートに ★、どちらかを 落とせば ことばノートに 入れる（今日の 5問に 出る）
+    if (right && phase.readOk) useGame.getState().passWord(q.id);
     else useGame.getState().noteWord(q.id);
     playSfx(right ? "ok" : "ng");
+    setPhase({ kind: "explain", readOk: phase.readOk, typed: phase.typed, picked });
   };
 
   const next = () => {
-    const done = [...answers, { q, picked: picked! }];
+    if (phase.kind !== "explain") return;
+    const done = [
+      ...answers,
+      { id: q.id, readOk: phase.readOk, typed: phase.typed, picked: phase.picked },
+    ];
     setAnswers(done);
-    setPicked(null);
+    setPhase(READING);
     if (index + 1 >= total) {
-      const okN = done.filter((a) => a.picked === a.q.answer).length;
-      const score = scoreOf(okN, total);
+      const score = scoreOf(done);
       useWordTests.getState().record(set.id, score);
       logAnswer({
         kind: "word",
@@ -385,15 +461,16 @@ function TestRound({ set, onAgain }: { set: WordSet; onAgain: () => void }) {
         label: t("wset.test", { n: set.test }),
         answer: t("wtest.score", { n: score }),
         result: needsRetry(score) ? "ng" : "ok",
-        where: { stageId: "words", sectionId: `test-${set.id}` },
+        where,
       });
     }
     setIndex((i) => i + 1);
   };
 
-  const stateOf = (v: string) =>
-    !answered ? "" : v === q.answer ? "answer" : v === picked ? "wrong" : "rest";
-  const isRead = q.type === "read";
+  const isRead = phase.kind === "reading";
+  const meanOk = phase.kind === "explain" && phase.picked === q.id;
+  // 問題の 数は 読み・意味で 1語 2問（1 / 10 …）
+  const step = index * 2 + (isRead ? 1 : 2);
 
   return (
     <main className="bg-pastel-page pretty-scroll h-full overflow-y-auto" data-testid="wtest">
@@ -402,9 +479,9 @@ function TestRound({ set, onAgain }: { set: WordSet; onAgain: () => void }) {
         <div
           className="glass-rainbow flex flex-col gap-3 rounded-[30px] p-5"
           data-testid="wtest-q"
-          data-type={q.type}
-          data-answer={q.answer}
+          data-phase={phase.kind}
           data-word={q.id}
+          data-reading={q.reading}
         >
           <div className="flex items-center justify-between gap-2">
             <span
@@ -416,85 +493,146 @@ function TestRound({ set, onAgain }: { set: WordSet; onAgain: () => void }) {
               className="text-ink rounded-full border border-[#e3d1b2] bg-[#fff6e2] px-3 py-0.5 text-sm font-extrabold"
               data-testid="wtest-count"
             >
-              ✨ {t("check.count", { n: index + 1, total })}
+              ✨ {t("check.count", { n: step, total: total * 2 })}
             </span>
           </div>
-          {/* 進み具合の バー */}
-          <div
-            className="h-2.5 w-full overflow-hidden rounded-full border border-[#e3d1b2] bg-[#f7efe0]"
-            aria-hidden
-          >
-            <div
-              className="h-full rounded-full bg-[linear-gradient(90deg,#36c78d,#39a8f0,#c88cf5)] transition-all duration-300"
-              style={{ width: `${Math.round(((index + (answered ? 1 : 0)) / total) * 100)}%` }}
-            />
-          </div>
 
-          <p className="text-center text-lg font-extrabold">
-            <RubyText text={t(isRead ? "wtest.readAsk" : "wtest.meanAsk")} />
-          </p>
           <p
             className="text-ink text-center text-5xl leading-[1.8] font-extrabold"
             data-testid="wtest-word"
           >
-            {/* 読み方の 問題は、答えるまで ふりがなを 出さない（読み方を 聞く 問題なので） */}
-            {isRead && !answered ? (
-              <span lang="ja">{word?.word}</span>
-            ) : (
-              <RubyText text={word?.word ?? ""} />
-            )}
+            {/* 読みの 段は ふりがなを 出さない（読みを 聞く 問題なので。academy の テストと 同じ） */}
+            {isRead ? <span lang="ja">{word?.word}</span> : <RubyText text={word?.word ?? ""} />}
           </p>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {q.options.map((v) => {
-              const state = stateOf(v);
-              const color =
-                state === "answer"
-                  ? "border-[#18825a] bg-[#1f9b6c] text-white shadow-[0_4px_0_#136848]"
-                  : state === "wrong"
-                    ? "border-[#b83a4b] bg-[#d94f61] text-white shadow-[0_4px_0_#9c2f3e]"
-                    : state === "rest"
-                      ? "btn-ghost opacity-80"
-                      : "btn-ghost";
-              return (
-                <button
-                  key={v}
-                  type="button"
-                  className={`btn ${color} justify-between px-4 pt-3 pb-2 ${isRead ? "text-2xl" : "text-lg"}`}
-                  onClick={() => choose(v)}
-                  aria-disabled={answered}
-                  data-testid={`wtest-option-${v}`}
-                  data-state={state}
-                >
-                  <span className="flex-1 text-center leading-snug" lang={isRead ? "ja" : "en"}>
-                    {optionText(q, v)}
+          {phase.kind === "reading" && (
+            <>
+              <p className="text-center text-lg font-extrabold">
+                <RubyText text={t("wtest.readAsk")} />
+              </p>
+              <TimerBar
+                key={`r-${index}`}
+                seconds={READ_SECONDS}
+                onEnd={() => endReading(false, phase.last)}
+              />
+              <ReadingInput
+                key={`i-${index}`}
+                onSubmit={submitReading}
+                shakeKey={phase.shakeKey}
+                accepts={(kana) => readingMatches(kana, q.reading)}
+              />
+              <p
+                className={`text-center text-sm leading-loose font-bold ${phase.issue ? "text-[#9c2f3e]" : "text-cocoa"}`}
+                data-testid="wtest-read-help"
+                data-issue={phase.issue ?? ""}
+                data-miss={phase.last ? "1" : "0"}
+              >
+                {phase.last && !phase.issue && (
+                  <span className="mr-1 text-[#d94f61]" aria-hidden>
+                    ❌
                   </span>
-                  {state === "answer" && <IconCheck className="h-6 w-6 shrink-0" />}
-                  {state === "wrong" && <IconClose className="h-5 w-5 shrink-0" />}
-                </button>
-              );
-            })}
-          </div>
+                )}
+                <RubyText
+                  text={
+                    phase.issue === "kanji"
+                      ? t("wtest.hasKanji")
+                      : phase.issue === "latin"
+                        ? t("wtest.hasLatin")
+                        : t("wtest.readHow")
+                  }
+                />
+              </p>
+            </>
+          )}
 
-          {answered && (
+          {phase.kind !== "reading" && (
+            <p
+              className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-3 py-1.5 text-center text-base leading-loose font-bold ${phase.readOk ? "border-[#bfe8d2] bg-[#f3fcf7] text-[#115235]" : "border-[#f3c2c8] bg-[#fff6f6] text-[#7a1e28]"}`}
+              data-testid="wtest-read-result"
+              data-ok={phase.readOk}
+            >
+              {phase.readOk ? (
+                <IconCheck className="h-5 w-5 shrink-0" />
+              ) : (
+                <span aria-hidden>⏰</span>
+              )}
+              <RubyText
+                text={phase.readOk ? t("wtest.readOk") : t("wtest.readTimeup", { a: q.reading })}
+              />
+            </p>
+          )}
+
+          {phase.kind !== "reading" && (
+            <>
+              <p className="text-center text-lg font-extrabold">
+                <RubyText text={t("wtest.meanAsk")} />
+              </p>
+              {phase.kind === "meaning" && (
+                <TimerBar key={`m-${index}`} seconds={MEAN_SECONDS} onEnd={() => choose(null)} />
+              )}
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {q.choices.map((v) => {
+                  const state =
+                    phase.kind !== "explain"
+                      ? ""
+                      : v === q.id
+                        ? "answer"
+                        : v === phase.picked
+                          ? "wrong"
+                          : "rest";
+                  const color =
+                    state === "answer"
+                      ? "border-[#18825a] bg-[#1f9b6c] text-white shadow-[0_4px_0_#136848]"
+                      : state === "wrong"
+                        ? "border-[#b83a4b] bg-[#d94f61] text-white shadow-[0_4px_0_#9c2f3e]"
+                        : state === "rest"
+                          ? "btn-ghost opacity-80"
+                          : "btn-ghost";
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      className={`btn ${color} justify-between px-4 pt-3 pb-2 text-lg`}
+                      onClick={() => choose(v)}
+                      aria-disabled={phase.kind === "explain"}
+                      data-testid={`wtest-option-${v}`}
+                      data-state={state}
+                    >
+                      <span className="flex-1 text-center leading-snug" lang="en">
+                        {enOf(v)}
+                      </span>
+                      {state === "answer" && <IconCheck className="h-6 w-6 shrink-0" />}
+                      {state === "wrong" && <IconClose className="h-5 w-5 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {phase.kind === "explain" && (
             <div
-              className={`pop flex items-center gap-3 rounded-[22px] border-4 px-4 py-2 ${ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
+              className={`pop flex items-center gap-3 rounded-[22px] border-4 px-4 py-2 ${meanOk ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
               data-testid="wtest-verdict"
-              data-ok={ok}
+              data-ok={meanOk}
             >
               <span
-                className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-white ${ok ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
+                className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-white ${meanOk ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
               >
-                {ok ? <IconCheck className="h-7 w-7" /> : <IconClose className="h-6 w-6" />}
+                {meanOk ? <IconCheck className="h-7 w-7" /> : <IconClose className="h-6 w-6" />}
               </span>
               <span className="flex flex-1 flex-col">
                 <span className="text-lg font-extrabold">
-                  <RubyText text={t(ok ? "hud.correct" : "hud.wrong")} />
+                  <RubyText text={t(meanOk ? "hud.correct" : "hud.wrong")} />
                 </span>
                 <span className="text-base leading-loose font-bold">
                   <RubyText
                     text={
-                      ok ? t("wtest.okNext") : t("wtest.wrongNext", { a: optionText(q, q.answer) })
+                      meanOk
+                        ? t("wtest.okNext")
+                        : phase.picked
+                          ? t("wtest.wrongNext", { a: enOf(q.id) })
+                          : t("wtest.meanTimeup", { a: enOf(q.id) })
                     }
                   />
                 </span>
@@ -522,15 +660,15 @@ function TestResult({
   onList,
 }: {
   set: WordSet;
-  answers: Answered[];
+  answers: WordTestAnswer[];
   onAgain: () => void;
   onList: () => void;
 }) {
   const total = answers.length;
-  const okN = answers.filter((a) => a.picked === a.q.answer).length;
-  const score = scoreOf(okN, total);
+  const ok = countOk(answers);
+  const score = scoreOf(answers);
   const retry = needsRetry(score);
-  const all = okN === total;
+  const all = ok.read + ok.mean === total * 2;
   return (
     <main
       className="bg-pastel-page pretty-scroll h-full overflow-y-auto"
@@ -541,9 +679,18 @@ function TestResult({
         <div
           className="glass-rainbow flex flex-col items-center gap-3 rounded-[30px] p-5 text-center"
           data-score={score}
-          data-ok={okN}
+          data-read={ok.read}
+          data-mean={ok.mean}
           data-retry={retry ? "1" : "0"}
         >
+          {/* 合格・不合格を はっきり 出す（必ず守るルール1。academy の 結果と 同じ） */}
+          <p
+            className={`rounded-full px-6 pt-4 pb-1.5 text-2xl font-black text-white ${retry ? "bg-[#d94f61]" : "bg-[#1f9b6c]"}`}
+            data-testid="wtest-pass"
+          >
+            {retry ? "❌ " : "⭕ "}
+            <RubyText text={t(retry ? "wtest.fail" : "wtest.pass")} />
+          </p>
           <div className="flex items-center gap-4">
             <img
               src={`${BASE}img/nexmax/${retry ? "guide" : "cheer"}.webp`}
@@ -565,15 +712,25 @@ function TestResult({
               )}
             </span>
           </div>
-          <p className="text-2xl font-extrabold">
-            <RubyText text={t("check.result", { ok: okN, total })} />
+          <p className="text-cocoa flex flex-wrap justify-center gap-x-4 text-lg font-extrabold">
+            <RubyText text={t("wtest.line", { n: PASS_SCORE })} />
+            <RubyText text={t("wtest.readCount", { ok: ok.read, total })} />
+            <RubyText text={t("wtest.meanCount", { ok: ok.mean, total })} />
           </p>
           <div
             className={`flex flex-col gap-1 rounded-[22px] border-4 px-5 py-2.5 ${retry ? "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]" : "border-[#23a86b] bg-[#ecfdf3] text-[#115235]"}`}
             data-testid="wtest-message"
           >
             <p className="text-xl leading-loose font-extrabold">
-              <RubyText text={t(retry ? "wtest.retry" : all ? "check.allOk" : "wtest.pass")} />
+              <RubyText
+                text={
+                  retry
+                    ? `${t("wtest.toPass", { n: pointsToPass(score) })} ${t("wtest.retry")}`
+                    : all
+                      ? t("check.allOk")
+                      : t("wtest.okNext")
+                }
+              />
             </p>
             <p className="text-base leading-loose font-bold">
               <RubyText
@@ -607,49 +764,41 @@ function TestResult({
           </div>
         </div>
 
-        {/* 答え合わせ（○×） */}
+        {/* 答え合わせ（1語ごとに 読み・意味の ○×） */}
         <section className="glass flex flex-col gap-2 rounded-[26px] p-4" data-testid="wtest-check">
           <h2 className="text-ink text-lg font-black">
             <RubyText text={t("wtest.check")} />
           </h2>
-          <ol className="flex flex-col gap-1.5">
-            {answers.map(({ q, picked }, i) => {
-              const right = picked === q.answer;
-              const w = wordById(q.id);
+          <ol className="flex flex-col gap-2">
+            {answers.map((a, i) => {
+              const w = wordById(a.id);
+              const meanRight = a.picked === a.id;
               return (
                 <li
-                  key={`${q.type}-${q.id}`}
-                  className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 px-3 py-1.5 ${right ? "border-[#bfe8d2] bg-[#f3fcf7]" : "border-[#f3c2c8] bg-[#fff6f6]"}`}
+                  key={a.id}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 border-[#ead9bd] bg-white/80 px-3 py-1.5"
                   data-testid={`wtest-row-${i}`}
-                  data-ok={right}
+                  data-read-ok={a.readOk}
+                  data-mean-ok={meanRight}
                 >
-                  <span
-                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-xl font-black text-white ${right ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
-                    aria-label={right ? t("hud.correct") : t("hud.wrong")}
-                  >
-                    {right ? "○" : "×"}
+                  <span className="text-ink min-w-28 text-xl leading-[1.9] font-extrabold">
+                    <RubyText text={w?.word ?? a.id} />
                   </span>
-                  <span
-                    className={`rounded-full px-2 pt-2 pb-0.5 text-[11px] leading-tight font-extrabold text-white ${q.type === "read" ? "bg-[#2d6fb0]" : "bg-[#b0487a]"}`}
-                  >
-                    <RubyText text={t(q.type === "read" ? "wtest.readTag" : "wtest.meanTag")} />
-                  </span>
-                  <span className="text-ink min-w-24 text-xl leading-[1.9] font-extrabold">
-                    <RubyText text={w?.word ?? q.id} />
-                  </span>
-                  <span className="flex flex-1 flex-wrap items-center justify-end gap-x-3 text-sm font-bold">
-                    {!right && (
-                      <span className="text-[#9c2f3e]">
-                        <RubyText text={t("wtest.yours")} />
-                        <span className="line-through" lang={q.type === "read" ? "ja" : "en"}>
-                          {optionText(q, picked)}
-                        </span>
-                      </span>
-                    )}
-                    <span className="text-[#136848]">
-                      <RubyText text={t("wtest.right")} />
-                      <span lang={q.type === "read" ? "ja" : "en"}>{optionText(q, q.answer)}</span>
-                    </span>
+                  <span className="flex flex-1 flex-col gap-1">
+                    <CheckLine
+                      tag="wtest.readTag"
+                      right={a.readOk}
+                      yours={a.readOk ? null : (a.typed ?? t("wtest.noAnswer"))}
+                      answer={readingOf(a.id) ?? ""}
+                      lang="ja"
+                    />
+                    <CheckLine
+                      tag="wtest.meanTag"
+                      right={meanRight}
+                      yours={meanRight ? null : a.picked ? enOf(a.picked) : t("wtest.noAnswer")}
+                      answer={enOf(a.id)}
+                      lang="en"
+                    />
                   </span>
                 </li>
               );
@@ -658,5 +807,48 @@ function TestResult({
         </section>
       </div>
     </main>
+  );
+}
+
+/** 答え合わせの 1行（読み か 意味）。 */
+function CheckLine({
+  tag,
+  right,
+  yours,
+  answer,
+  lang,
+}: {
+  tag: "wtest.readTag" | "wtest.meanTag";
+  right: boolean;
+  yours: string | null;
+  answer: string;
+  lang: "ja" | "en";
+}) {
+  return (
+    <span className="flex flex-wrap items-center gap-x-2 text-sm font-bold">
+      <span
+        className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-base font-black text-white ${right ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
+        aria-label={right ? t("hud.correct") : t("hud.wrong")}
+      >
+        {right ? "○" : "×"}
+      </span>
+      <span
+        className={`rounded-full px-2 pt-2 pb-0.5 text-[11px] leading-tight font-extrabold text-white ${tag === "wtest.readTag" ? "bg-[#2d6fb0]" : "bg-[#b0487a]"}`}
+      >
+        <RubyText text={t(tag)} />
+      </span>
+      {yours !== null && (
+        <span className="text-[#9c2f3e]">
+          <RubyText text={t("wtest.yours")} />
+          <span className="line-through" lang={lang}>
+            {yours}
+          </span>
+        </span>
+      )}
+      <span className="text-[#136848]">
+        <RubyText text={t("wtest.right")} />
+        <span lang={lang}>{answer}</span>
+      </span>
+    </span>
   );
 }

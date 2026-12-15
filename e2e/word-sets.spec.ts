@@ -1,8 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { kanaToRomaji } from "./kana-romaji";
 
 /**
  * 単語 セットと 単語 テスト（docs/design/04_ことばと読む補助.md §12）。
- * ステージ選択の「単語 セット」→ 20語の 一覧 → 英語を かくす → 第2週 → 単語 テスト 1（10問）→ 点と ○× の 一覧。
+ * ステージ選択の「単語 セット」→ 20語の 一覧 → 英語を かくす → 第2週 → 単語 テスト 1 → 点と ○× の 一覧。
+ * 単語 テストは academy と 同じ 形: 1語ごとに 読みを ローマ字で 打つ（アプリが ひらがなに する）→ 意味を 4つから 選ぶ。
  */
 
 const gameKey = "nexmax-it-quest:game";
@@ -31,18 +33,34 @@ async function seed(page: Page) {
   );
 }
 
-/** 今の 問題に 答える（right なら 正しい もの、ちがえば ほかの もの）。 */
-async function answer(page: Page, right: boolean) {
+/** 読みを 打つ（ローマ字。PC では アプリが ひらがなに する）。 */
+async function typeReading(page: Page, kana: string) {
+  await expect(page.getByTestId("wtest-input")).toBeFocused();
+  await page.keyboard.type(kanaToRomaji(kana));
+  await expect(page.getByTestId("wtest-input")).toHaveValue(kana);
+  await page.keyboard.press("Enter");
+}
+
+/** 意味を 選ぶ（right なら 正しい もの、ちがえば ほかの もの）。 */
+async function chooseMeaning(page: Page, right: boolean) {
   const q = page.getByTestId("wtest-q");
-  const correct = await q.getAttribute("data-answer");
+  const word = await q.getAttribute("data-word");
   const ids = await q
     .locator('[data-testid^="wtest-option-"]')
     .evaluateAll((els) => els.map((e) => e.getAttribute("data-testid") ?? ""));
-  const target = right
-    ? `wtest-option-${correct}`
-    : ids.find((id) => id !== `wtest-option-${correct}`)!;
+  expect(ids).toHaveLength(4);
+  const target = right ? `wtest-option-${word}` : ids.find((id) => id !== `wtest-option-${word}`)!;
   await q.getByTestId(target).click();
   await expect(page.getByTestId("wtest-verdict")).toHaveAttribute("data-ok", String(right));
+}
+
+/** 1語に 答える（読みは 正しく 打つ。意味は meanRight しだい）。 */
+async function answerWord(page: Page, meanRight: boolean) {
+  const q = page.getByTestId("wtest-q");
+  await expect(q).toHaveAttribute("data-phase", "reading");
+  await typeReading(page, (await q.getAttribute("data-reading"))!);
+  await expect(page.getByTestId("wtest-read-result")).toHaveAttribute("data-ok", "true");
+  await chooseMeaning(page, meanRight);
   await page.getByTestId("wtest-next").click();
 }
 
@@ -81,40 +99,59 @@ test("単語 セットの 一覧を 開いて、単語 テストを 受けると
   await page.getByTestId("wset-tab-w1").click();
   await expect(list).toHaveAttribute("data-set", "w1");
 
-  // 単語 テスト 1: 読み方 5問 → 意味 5問。半分 まちがえる → 50点「もう一度 覚えましょう」
+  // 単語 テスト 1: 5語 × 読み → 意味。読みは 全部 当て、意味を 全部 外す → 50点「もう一度 覚えましょう」
   await page.getByTestId("wset-test-open").click();
   await expect(page.getByTestId("wtest")).toBeVisible();
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 5; i++) {
     const q = page.getByTestId("wtest-q");
-    await expect(page.getByTestId("wtest-count")).toContainText(`${i + 1} / 10`);
-    await expect(q).toHaveAttribute("data-type", i < 5 ? "read" : "mean");
+    await expect(page.getByTestId("wtest-count")).toContainText(`${i * 2 + 1} / 10`);
+    await expect(q).toHaveAttribute("data-phase", "reading");
+    // 読みの 段は ふりがなを 出さない
+    await expect(page.getByTestId("wtest-word").locator("ruby")).toHaveCount(0);
     if (i === 0) {
-      // 読み方の 問題は、答えるまで ふりがなを 出さない
-      await expect(page.getByTestId("wtest-word").locator("ruby")).toHaveCount(0);
       await page.screenshot({ path: "e2e-screens/word-sets-03-read.png" });
+      // 外すと 欄が 空に なり、何度でも 打ち直せる（まだ 不正解には ならない）
+      await page.keyboard.type("aaaa");
+      await page.keyboard.press("Enter");
+      await expect(page.getByTestId("wtest-read-help")).toHaveAttribute("data-miss", "1");
+      await expect(page.getByTestId("wtest-input")).toHaveValue("");
+      await expect(q).toHaveAttribute("data-phase", "reading");
+      await typeReading(page, (await q.getAttribute("data-reading"))!);
+      await expect(page.getByTestId("wtest-read-result")).toHaveAttribute("data-ok", "true");
+      // 意味の 段では ふりがなが 付く
+      await expect(page.getByTestId("wtest-word").locator("ruby").first()).toBeVisible();
+      await expect(page.getByTestId("wtest-count")).toContainText("2 / 10");
+      await page.screenshot({ path: "e2e-screens/word-sets-04-mean.png" });
+      await chooseMeaning(page, false);
+      await page.getByTestId("wtest-next").click();
+      continue;
     }
-    if (i === 5) await page.screenshot({ path: "e2e-screens/word-sets-04-mean.png" });
-    await answer(page, i % 2 === 0);
+    await answerWord(page, false);
   }
   const result = page.getByTestId("wtest-result");
   await expect(result.locator("[data-score]")).toHaveAttribute("data-score", "50");
   await expect(result.locator("[data-score]")).toHaveAttribute("data-retry", "1");
+  await expect(result.locator("[data-score]")).toHaveAttribute("data-read", "5");
+  await expect(result.locator("[data-score]")).toHaveAttribute("data-mean", "0");
+  await expect(page.getByTestId("wtest-pass")).toContainText("❌");
   await expect(page.getByTestId("wtest-score")).toContainText("50");
+  await expect(page.getByTestId("wtest-message")).toContainText("10");
   await expect(page.getByTestId("wtest-message")).toContainText("覚");
-  await expect(page.getByTestId("wtest-check").locator("li")).toHaveCount(10);
-  await expect(page.getByTestId("wtest-check").locator('li[data-ok="false"]')).toHaveCount(5);
+  await expect(page.getByTestId("wtest-check").locator("li")).toHaveCount(5);
+  await expect(page.getByTestId("wtest-check").locator('li[data-mean-ok="false"]')).toHaveCount(5);
+  await expect(page.getByTestId("wtest-check").locator('li[data-read-ok="true"]')).toHaveCount(5);
   await page.screenshot({ path: "e2e-screens/word-sets-05-result-retry.png", fullPage: true });
 
-  // 正解した ことばは ことばノートに ★、まちがえた ことばも ことばノートに 入る
+  // 意味を 外した ことばは ことばノートに 入る
   const words = await page.evaluate(
     (k) => JSON.parse(localStorage.getItem(k) ?? "{}").state.words as Record<string, unknown>,
     gameKey,
   );
-  expect(Object.keys(words)).toHaveLength(10);
+  expect(Object.keys(words)).toHaveLength(5);
 
   // もう 一度 → 全部 正解 → 100点（はなまる）
   await page.getByTestId("wtest-again").click();
-  for (let i = 0; i < 10; i++) await answer(page, true);
+  for (let i = 0; i < 5; i++) await answerWord(page, true);
   await expect(result.locator("[data-score]")).toHaveAttribute("data-score", "100");
   await expect(result.locator("[data-score]")).toHaveAttribute("data-retry", "0");
   await page.screenshot({ path: "e2e-screens/word-sets-06-result-100.png" });
@@ -129,4 +166,26 @@ test("単語 セットの 一覧を 開いて、単語 テストを 受けると
   await expect(page.getByTestId("wset-test-open")).toBeHidden();
   await page.screenshot({ path: "e2e-screens/word-sets-07-print.png", fullPage: true });
   await page.pdf({ path: "e2e-screens/word-sets-07-print.pdf", format: "A4" });
+});
+
+test("単語 テスト: 読みも 意味も 時間ぎれに なると、両方 不正解で 次へ 進む", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await seed(page);
+  await page.goto("/words/w1/test");
+  const q = page.getByTestId("wtest-q");
+  await expect(q).toHaveAttribute("data-phase", "reading");
+  const reading = (await q.getAttribute("data-reading"))!;
+  // 読みの 持ち時間（25秒）が すぎる → 正しい 読みを 出して 意味の 段へ
+  await page.clock.runFor(26_000);
+  await expect(q).toHaveAttribute("data-phase", "meaning");
+  await expect(page.getByTestId("wtest-read-result")).toHaveAttribute("data-ok", "false");
+  await expect(page.getByTestId("wtest-read-result")).toContainText(reading);
+  // 意味の 持ち時間（18秒）が すぎる → 時間ぎれ
+  await page.clock.runFor(19_000);
+  await expect(q).toHaveAttribute("data-phase", "explain");
+  await expect(page.getByTestId("wtest-verdict")).toHaveAttribute("data-ok", "false");
+  await page.screenshot({ path: "e2e-screens/word-sets-08-timeup.png" });
+  await page.getByTestId("wtest-next").click();
+  await expect(page.getByTestId("wtest-count")).toContainText("3 / 10");
 });

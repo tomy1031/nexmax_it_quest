@@ -1159,17 +1159,14 @@ for (const [path, data] of parsed) {
         errors.push(`content/word-sets.json: ${set.id} の「${w.id}」が content/words.json に 無い`);
         continue;
       }
-      if (!w.read) continue;
+      // 漢字の ある ことばは、テストで 読みを 打つ。読み方の データから 読みが 出せる こと
+      if (!/[㐀-鿿]/.test(entry.word)) continue;
       const kana = annotateRuby(entry.word, index)
         .map((seg) => seg.reading ?? seg.text)
         .join("")
         .replace(/\s/g, "");
       if (/[㐀-鿿]/.test(kana))
         errors.push(`content/word-sets.json: 「${entry.word}」の 読みが 読み方の データに 無い`);
-      else if (w.read.includes(kana) || new Set(w.read).size !== w.read.length)
-        errors.push(
-          `content/word-sets.json: 「${entry.word}」の 読み方の 選択肢に 正しい 読み・重なりが ある`,
-        );
     }
     for (const g of set.apart ?? [])
       for (const id of g)

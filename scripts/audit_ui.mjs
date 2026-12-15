@@ -18,6 +18,7 @@ import { spawn } from "node:child_process";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { kanaToRomaji } from "../e2e/kana-romaji.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT_DIR = join(ROOT, "e2e-screens", "ui-audit");
@@ -638,15 +639,20 @@ async function main() {
     await page.click('[data-testid="wset-test-open"]');
     await page.waitForSelector('[data-testid="wtest-q"]');
     await checkScreen("19c_word_test");
-    for (let i = 0; i < 10; i += 1) {
+    // academy と 同じ 形: 1語ごとに 読みを ローマ字で 打つ → 意味を 4つから 選ぶ。
+    // はじめの 3語は 意味を まちがえる（点と ○× の 一覧を 見る）
+    for (let i = 0; i < 5; i += 1) {
       const q = page.locator('[data-testid="wtest-q"]');
-      const answer = await q.getAttribute("data-answer");
-      // はじめの 3問だけ まちがえる（点と ○× の 一覧を 見る）
+      await page.waitForSelector('[data-testid="wtest-q"][data-phase="reading"]');
+      const word = await q.getAttribute("data-word");
+      await page.keyboard.type(kanaToRomaji(await q.getAttribute("data-reading")));
+      await page.keyboard.press("Enter");
+      await page.waitForSelector('[data-testid="wtest-q"][data-phase="meaning"]');
+      if (i === 0) await checkScreen("19e_word_test_meaning");
       const ids = await q
         .locator('[data-testid^="wtest-option-"]')
         .evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
-      const pick =
-        i < 3 ? ids.find((id) => id !== `wtest-option-${answer}`) : `wtest-option-${answer}`;
+      const pick = i < 3 ? ids.find((id) => id !== `wtest-option-${word}`) : `wtest-option-${word}`;
       await q.locator(`[data-testid="${pick}"]`).click();
       await page.click('[data-testid="wtest-next"]');
     }
