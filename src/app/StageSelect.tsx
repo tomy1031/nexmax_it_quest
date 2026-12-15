@@ -789,7 +789,7 @@ export function StageSelect() {
                       <img
                         src={`${BASE}${area.iconImg}`}
                         alt=""
-                        className="h-11 w-11 shrink-0 drop-shadow-[0_2px_4px_rgba(74,52,38,0.18)]"
+                        className="h-11 w-11 shrink-0 object-contain drop-shadow-[0_2px_4px_rgba(74,52,38,0.18)]"
                       />
                       <AreaMark area={area} />
                       <span className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -857,6 +857,16 @@ export function StageSelect() {
               }`}
               data-testid="area-bg-image"
             />
+            {!night && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, #182d4b36, transparent 29%, transparent 67%, #14394b44)",
+                }}
+              />
+            )}
             {night && (
               <div
                 className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_15%,rgba(255,243,184,0.18)_0%,rgba(24,35,82,0.52)_60%,rgba(16,22,56,0.72)_100%)]"
@@ -889,7 +899,11 @@ export function StageSelect() {
                   <div
                     className="flex items-center gap-2 rounded-full border-2 border-white px-3.5 py-1 text-white shadow-[0_3px_0_rgba(18,74,52,0.45),0_6px_14px_rgba(32,56,48,0.22)]"
                     style={{
-                      background: "#11666b",
+                      backgroundColor: "#11666b",
+                      backgroundImage:
+                        "linear-gradient(110deg, color-mix(in srgb, " +
+                        currentAreaObj.accent +
+                        " 45%, #154350), #125b5d)",
                     }}
                     data-testid="current-area-banner"
                   >
