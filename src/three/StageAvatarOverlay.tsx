@@ -5,7 +5,6 @@ import { useSettings, type AvatarConfig } from "@/lib/store";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
 import { NexmaxModel } from "@/three/Nexmax";
-import { usePhotoFace } from "@/three/photo-face";
 
 /**
  * ステージ選択画面のイラスト背景の上に、透過 3D キャンバスで
@@ -24,7 +23,6 @@ export function StageAvatarOverlay({
   onAvatarClick: () => void;
 }) {
   const low = useSettings((s) => s.quality) === "low";
-  const photoFace = usePhotoFace();
 
   return (
     <Canvas
@@ -54,7 +52,7 @@ export function StageAvatarOverlay({
         }}
       >
         <Suspense fallback={null}>
-          <Chibi config={avatar} motion={motion} expression={expression} photoFace={photoFace} />
+          <Chibi config={avatar} motion={motion} expression={expression} probe />
         </Suspense>
       </group>
 

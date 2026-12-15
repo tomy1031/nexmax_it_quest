@@ -1,50 +1,52 @@
 import { describe, expect, it } from "vitest";
-import { faceModeOf, migrateGame, useGame } from "@/lib/store";
+import { migrateGame, useGame } from "@/lib/store";
 
-/** 自分の 顔（はじめは アバター。設定で 写真の 顔。tomy さん 2026-12-10）。 */
-describe("自分の 顔の 設定", () => {
-  it("はじめは アバターの 顔", () => {
-    expect(useGame.getState().profile.faceMode).toBe("avatar");
-    expect(faceModeOf(useGame.getState().profile)).toBe("avatar");
+/**
+ * キャラクターの 顔は いつも アバターの 顔（tomy さん 2026-12-15「アバターはアバターの顔だけを出すようにしてください。」）。
+ * 設定の「自分の 顔」（版6 の faceMode）は 消した。写真そのもの（hasPhoto）は 先生が 学生を 覚える ために 残す。
+ */
+describe("自分の 顔は アバターの 顔だけ", () => {
+  const saved6 = () => ({
+    profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: true, faceMode: "photo" },
+    avatar: {},
+    stages: {},
+    words: {},
+    foods: [],
+    foodNotes: [],
+    whys: [],
+    wrapReports: {},
   });
 
-  it("写真の 顔は 写真が ある ときだけ。写真が 無ければ アバターの 顔", () => {
-    expect(faceModeOf({ faceMode: "photo", hasPhoto: true })).toBe("photo");
-    expect(faceModeOf({ faceMode: "photo", hasPhoto: false })).toBe("avatar");
-    expect(faceModeOf({ faceMode: "avatar", hasPhoto: true })).toBe("avatar");
-    expect(faceModeOf({ hasPhoto: true })).toBe("avatar");
+  it("はじめの 保存に 顔の 選び方は 無い", () => {
+    expect(useGame.getState().profile).not.toHaveProperty("faceMode");
   });
 
-  it("setProfile で 写真の 顔に 変えられる", () => {
-    useGame.getState().setProfile({ hasPhoto: true, faceMode: "photo" });
-    expect(faceModeOf(useGame.getState().profile)).toBe("photo");
-    useGame.getState().setProfile({ hasPhoto: false, faceMode: "avatar" });
-    expect(faceModeOf(useGame.getState().profile)).toBe("avatar");
+  it("版6 で 写真の 顔を 選んで いた 保存も、顔の 選び方を 捨てる。写真が ある ことは 残す", () => {
+    const next = migrateGame(saved6(), 6) as unknown as { profile: Record<string, unknown> };
+    expect(next.profile).not.toHaveProperty("faceMode");
+    expect(next.profile.hasPhoto).toBe(true);
+    expect(next.profile.name).toBe("ソク ピセット");
+    expect(next.profile.nickname).toBe("ソク");
   });
 
-  it("前の 保存（版5）は、写真が あっても アバターの 顔から はじまる", () => {
+  it("版5 の 保存（写真あり）も 読める。顔の 選び方は 足さない", () => {
     const old = {
       profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: true },
       avatar: {},
       stages: {},
     };
-    const next = migrateGame(old, 5) as { profile: { faceMode?: string; hasPhoto: boolean } };
-    expect(next.profile.faceMode).toBe("avatar");
+    const next = migrateGame(old, 5) as unknown as { profile: Record<string, unknown> };
+    expect(next.profile).not.toHaveProperty("faceMode");
     expect(next.profile.hasPhoto).toBe(true);
   });
 
-  it("版6 の 保存で 選んだ 写真の 顔は そのまま", () => {
-    const saved = {
-      profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: true, faceMode: "photo" },
-      avatar: {},
-      stages: {},
-      words: {},
-      foods: [],
-      foodNotes: [],
-      whys: [],
-      wrapReports: {},
+  it("版7 の 保存は そのまま", () => {
+    const s = saved6();
+    const { faceMode: _f, ...profile } = s.profile;
+    expect(_f).toBe("photo");
+    const next = migrateGame({ ...s, profile }, 7) as unknown as {
+      profile: Record<string, unknown>;
     };
-    const next = migrateGame(saved, 6) as { profile: { faceMode?: string } };
-    expect(next.profile.faceMode).toBe("photo");
+    expect(next.profile).toEqual(profile);
   });
 });

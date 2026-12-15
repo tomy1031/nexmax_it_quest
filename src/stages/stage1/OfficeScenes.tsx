@@ -571,6 +571,40 @@ const HENDY_ASIDE: [number, number, number] = [1.55, 0.25, -4.6];
 /** 社長の 話の あと、社長が 立つ 所（台の 左の はし。マイクの 台の 後ろ）。 */
 const MATSUI_ASIDE: [number, number, number] = [-1.75, 0.25, -5.1];
 
+/** 7階の 窓の 外。景色だけを 1まいに 描き、部屋の 光や 当たり判定は 変えない。 */
+function drawHallCityscape(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#a8d5f1");
+  sky.addColorStop(1, "#eef7f9");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = "#f6fbfd";
+  for (const x of [0.12, 0.35, 0.61, 0.86]) {
+    ctx.beginPath();
+    ctx.ellipse(x * w, (0.2 + (x % 0.18)) * h, w * 0.048, h * 0.065, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const colors = ["#8eb0bf", "#a0bcc7", "#b5bec7", "#c0bdc9"];
+  const heights = [0.22, 0.33, 0.41, 0.28, 0.49, 0.3, 0.38, 0.25, 0.43, 0.34];
+  for (let i = 0; i < 22; i += 1) {
+    const step = w / 22;
+    const left = (i - 0.23) * step;
+    const width = step * (0.75 + (i % 4) * 0.13);
+    const height = h * heights[i % heights.length]!;
+    const top = h - height;
+    ctx.fillStyle = colors[i % colors.length]!;
+    ctx.fillRect(left, top, width, height);
+    ctx.fillStyle = "#dcecf1";
+    for (let row = 1; row <= 3; row += 1) {
+      for (let col = 1; col <= 3; col += 1) {
+        ctx.fillRect(left + (col * width) / 4, top + (row * height) / 4, width * 0.08, h * 0.032);
+      }
+    }
+  }
+}
+
 export function OfficeHallScene() {
   useSceneLayout({
     anchors: {
@@ -746,11 +780,17 @@ export function OfficeHallScene() {
       ))}
       <WalkSurface size={[10, 12]} center={[0, 0.6]} />
 
-      {/* 窓の 外（空） */}
-      <mesh position={[-5.15, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[13, 1.8]} />
-        <meshBasicMaterial color="#bfe3fb" />
-      </mesh>
+      {/* 窓の 大きさと 位置は そのまま。「軽い」は 元の 空色の 板。 */}
+      <group position={[-5.15, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}>
+        {low ? (
+          <mesh>
+            <planeGeometry args={[13, 1.8]} />
+            <meshBasicMaterial color="#bfe3fb" />
+          </mesh>
+        ) : (
+          <CanvasPanel width={13} height={1.8} ppm={60} emissive draw={drawHallCityscape} />
+        )}
+      </group>
 
       {/* 前の 画面（リスニングの 間は、いま 読んでいる 文を 虫食いで 出す。授業の 受け方の 間は 5つの 丸） */}
       {listening ? (
