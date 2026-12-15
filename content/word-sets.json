@@ -1,0 +1,77 @@
+{
+  "$comment": "単語 セット（1週に 20語）と 単語 テスト（docs/design/04_ことばと読む補助.md §12）。授業の 資料（第1週・第2週の 授業の 詳細）の 単語の 表から 作った。ことばの 中身（読み・絵・英語）は content/words.json、読みは content/furigana.json から 出す。read は 読み方の 問題の まちがいの 選択肢（ひらがな 3つ。正しい 読みは データから 出す）。read の 無い ことば（カタカナの ことば）は 意味の 問題だけに 出る。apart は 意味の 問題で いっしょに ならべない 組（英語が 近い）。",
+  "sets": [
+    {
+      "id": "w1",
+      "label": "第1週",
+      "title": "会社と あいさつ",
+      "case": "入社の 日",
+      "test": 1,
+      "words": [
+        { "id": "kaisha", "read": ["かいしや", "がいしゃ", "かしゃ"] },
+        { "id": "shain", "read": ["しゃいい", "じゃいん", "しやいん"] },
+        { "id": "shacho", "read": ["しゃちょ", "しゃっちょう", "じゃちょう"] },
+        { "id": "senpai", "read": ["せんばい", "せんぱ", "せいぱい"] },
+        { "id": "nyusha", "read": ["にゅしゃ", "いりしゃ", "にゅうじゃ"] },
+        { "id": "shukkin", "read": ["しゅつきん", "しゅきん", "でっきん"] },
+        { "id": "taikin", "read": ["たいぎん", "だいきん", "たきん"] },
+        { "id": "shigyo", "read": ["しぎょ", "しごう", "はじぎょう"] },
+        { "id": "chikoku", "read": ["ちごく", "ちっこく", "おそこく"] },
+        { "id": "kyukei", "read": ["きゅけい", "やすけい", "きゅうげい"] },
+        { "id": "hiruyasumi", "read": ["ひるやずみ", "ちゅうやすみ", "ひるきゅうみ"] },
+        { "id": "jikoshokai", "read": ["じこしょかい", "じこしょうがい", "じごしょうかい"] },
+        { "id": "shigoto", "read": ["しこと", "しごとう", "じごと"] },
+        { "id": "tanto", "read": ["たんと", "だんとう", "たんどう"] },
+        { "id": "shitsumon", "read": ["しっもん", "しつもう", "しちもん"] },
+        { "id": "kakunin", "read": ["かくいん", "かくに", "がくにん"] },
+        { "id": "gamen", "read": ["かめん", "がめい", "えめん"] },
+        { "id": "namae", "read": ["なまい", "なめえ", "めいぜん"] },
+        { "id": "otsukaresama" },
+        { "id": "yoroshiku" }
+      ],
+      "apart": [
+        ["kyukei", "hiruyasumi"],
+        ["shigyo", "shukkin"],
+        ["kaisha", "shigoto"],
+        ["otsukaresama", "yoroshiku"]
+      ]
+    },
+    {
+      "id": "w2",
+      "label": "第2週",
+      "title": "チケットと バグ",
+      "case": "はじめての チケット",
+      "test": 2,
+      "words": [
+        { "id": "chorei", "read": ["ちょれい", "あされい", "ちょうれ"] },
+        { "id": "nippo", "read": ["にちほう", "にっぽ", "にほう"] },
+        { "id": "ticket" },
+        { "id": "bug" },
+        { "id": "genin", "read": ["げいいん", "げんにん", "けんいん"] },
+        { "id": "shusei", "read": ["しゅせい", "しゅうしょう", "しゅうぜい"] },
+        { "id": "gokei", "read": ["ごけい", "こうけい", "ごうげい"] },
+        { "id": "kingaku", "read": ["きんかく", "かねがく", "きんがっく"] },
+        { "id": "keisan", "read": ["けさん", "けいざん", "けいさい"] },
+        { "id": "tadashii", "read": ["たたしい", "ただじい", "まさしい"] },
+        { "id": "machigai", "read": ["まちかい", "まぢがい", "あいだちがい"] },
+        { "id": "shimekiri", "read": ["しめぎり", "じめきり", "しめっきり"] },
+        { "id": "tochu", "read": ["とちゅ", "どちゅう", "とうちゅう"] },
+        { "id": "kanryo", "read": ["かんりょ", "がんりょう", "かんりゅう"] },
+        { "id": "review" },
+        { "id": "shiteki", "read": ["しでき", "ゆびてき", "してっき"] },
+        { "id": "tsutaeru", "read": ["つだえる", "でんえる", "つたいる"] },
+        { "id": "mitsukeru", "read": ["みづける", "みっける", "けんつける"] },
+        { "id": "naosu", "read": ["なほす", "ちょくす", "なおつ"] },
+        { "id": "tashikameru", "read": ["たしがめる", "かくかめる", "たじかめる"] }
+      ],
+      "apart": [
+        ["shusei", "naosu"],
+        ["shusei", "review"],
+        ["shiteki", "review"],
+        ["gokei", "keisan"],
+        ["machigai", "bug"],
+        ["chorei", "nippo"]
+      ]
+    }
+  ]
+}

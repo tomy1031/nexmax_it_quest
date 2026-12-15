@@ -628,6 +628,32 @@ async function main() {
     await page.waitForTimeout(500);
     await checkScreen("06_certificate");
 
+    // 19. 単語 セット（20語の 一覧・単語 テスト・点。docs/design/04_ことばと読む補助.md §12）
+    await page.goto(`${baseUrl}/words/w1`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="wset-list"]');
+    await checkScreen("19_word_set");
+    await page.goto(`${baseUrl}/words/w2`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="wset-list"][data-set="w2"]');
+    await checkScreen("19b_word_set_w2");
+    await page.click('[data-testid="wset-test-open"]');
+    await page.waitForSelector('[data-testid="wtest-q"]');
+    await checkScreen("19c_word_test");
+    for (let i = 0; i < 10; i += 1) {
+      const q = page.locator('[data-testid="wtest-q"]');
+      const answer = await q.getAttribute("data-answer");
+      // はじめの 3問だけ まちがえる（点と ○× の 一覧を 見る）
+      const ids = await q
+        .locator('[data-testid^="wtest-option-"]')
+        .evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
+      const pick =
+        i < 3 ? ids.find((id) => id !== `wtest-option-${answer}`) : `wtest-option-${answer}`;
+      await q.locator(`[data-testid="${pick}"]`).click();
+      await page.click('[data-testid="wtest-next"]');
+    }
+    await page.waitForSelector('[data-testid="wtest-result"]');
+    await page.waitForTimeout(1800);
+    await checkScreen("19d_word_test_result");
+
     // 07. ステージ1 → この場面のことば（予告）＆ ことばカード（★付き含む）
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {
       waitUntil: "domcontentloaded",

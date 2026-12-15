@@ -861,3 +861,18 @@ input:focus-visible {
     display: none;
   }
 }
+
+/* 単語 セットの 印刷（docs/design/04_ことばと読む補助.md §12）。ページ全体を 紙の 長さに のばし、背景を 白に する */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+}

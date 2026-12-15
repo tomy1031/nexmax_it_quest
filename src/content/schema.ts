@@ -2872,3 +2872,36 @@ export const jikoFile = z.object({
 });
 export type JikoData = z.infer<typeof jikoFile>;
 export type JikoCard = z.infer<typeof jikoCard>;
+
+// ── 単語 セットと 単語 テスト（content/word-sets.json。docs/design/04_ことばと読む補助.md §12） ──
+
+/** ひらがなだけ（読み方の 問題の 選択肢）。 */
+const hiraganaOnly = z.string().regex(/^[ぁ-ゖー]+$/);
+
+export const wordSetEntry = z.object({
+  /** content/words.json の ことばの id。 */
+  id: z.string(),
+  /** 読み方の 問題の まちがいの 選択肢（3つ）。無い ことばは 意味の 問題だけに 出る。 */
+  read: z.array(hiraganaOnly).length(3).optional(),
+});
+
+export const wordSet = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** 「第1週」など。 */
+  label: learnerText,
+  /** セットの 題（「会社と あいさつ」など）。 */
+  title: learnerText,
+  /** どの ケースの ことばか（「入社の 日」など）。 */
+  case: learnerText,
+  /** 単語 テストの 番号。 */
+  test: z.number().int().min(1),
+  words: z.array(wordSetEntry).length(20),
+  /** 意味の 問題で いっしょに ならべない 組（英語が 近い）。 */
+  apart: z.array(z.array(z.string()).min(2)).optional(),
+});
+export type WordSet = z.infer<typeof wordSet>;
+
+export const wordSetsFile = z.object({
+  $comment: z.string().optional(),
+  sets: z.array(wordSet).min(1),
+});
