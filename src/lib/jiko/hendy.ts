@@ -1,5 +1,9 @@
-import { JIKO } from "@/lib/jiko/data";
+import jikoJson from "@content/jiko.json";
+import type { JikoData } from "@/content/schema";
 import { speakText } from "@/lib/speak-text";
+
+// 教材の JSON を 直接 読む（data.ts は DB の 処理も 読みこむので、試す スクリプト scripts/hendy_probe.ts から 使えない）
+const JIKO = jikoJson as JikoData;
 
 /** ヘンディさんが 呼ぶ 処理（ファンクションコーリング）。学生の 答えを 自己紹介の 記録に 残す。 */
 export const SAVE_ANSWER_FN = {
