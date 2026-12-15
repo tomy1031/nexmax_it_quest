@@ -34,6 +34,7 @@ import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import hajimete from "@content/stages/hajimete.json";
+import shokudo from "@content/stages/shokudo.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
@@ -112,6 +113,8 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "neon-lobby": "office",
   "neon-meeting": "office",
   "neon-office": "office",
+  // 社員食堂は「食堂」（さくら食堂と 同じ 場所の 分け方）
+  "neon-shokudo": "shokudo",
   "kyoto-eki": "station",
   inari: "kyoto",
 };
@@ -164,6 +167,7 @@ const STAGES = [
   ame,
   skillsheet,
   hajimete,
+  shokudo,
   kyoto,
 ] as {
   sections: SectionLike[];

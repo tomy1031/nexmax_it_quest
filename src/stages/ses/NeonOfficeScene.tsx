@@ -86,6 +86,11 @@ import { placePlayer } from "@/three/player";
  *   居る 人: okuda（ビジネスカジュアル。入館証）・kimura（はじめは 窓の 横の ホワイトボードの 前）
  * 場面6・7から 始めた ときは、奥田さんは 自分の 席に すわって いて、木村さんは ルールの モニターの 横に いる。
  * 自分の 画面は、場面6から なら ロックした まま（場面5の おわりの 形）、場面7から なら 開いて いる。
+ *
+ * 「SES：社員食堂」（shokudo の 場面1。docs/design/19_案件の構成.md §2-3）でも 使う。その ときは 昼の 前（時計は 11:55 →
+ * fx clock-12 で 12:00）で、奥田さんは 自分の 席・木村さんは モニターの 横・自分の 画面は 開いて いる。
+ * ドアは 部屋の 中から 押す（ロックより 先に 押すと「不正解」）。自分が ロックすると 奥田さんが 立って ドアの 前へ 行く。
+ * fx elevator-up で 30 から 32（社員食堂）へ。
  */
 
 const HALF = Math.PI / 2;
@@ -156,9 +161,11 @@ type Anim = { kind: "in" | "out"; t0: number } | null;
 export function NeonOfficeScene() {
   // 場面5から（とちゅうから）始めた ときは、もう 部屋の 中に いる
   const [startSection] = useState(() => usePlay.getState().sectionId);
-  const inside = startSection !== "s04-mado";
+  // 社員食堂の ステージ（昼の 前。docs/design/19_案件の構成.md §2-3）
+  const [lunch] = useState(() => usePlay.getState().stageId === "shokudo");
+  const inside = lunch || startSection !== "s04-mado";
   // 場面6・7から 始めた ときは、ルールの 話が おわって いる（奥田さんは 席・木村さんは モニターの 横）
-  const late = startSection === "s06-shiryo" || startSection === "s07-kaeru";
+  const late = lunch || startSection === "s06-shiryo" || startSection === "s07-kaeru";
   const sectionId = usePlay((s) => s.sectionId);
   const shots = useMemo<Record<string, Shot>>(
     () => ({
@@ -225,7 +232,8 @@ export function NeonOfficeScene() {
   const [myLocked, setMyLocked] = useState(startSection === "s06-shiryo");
   const [okudaLocked, setOkudaLocked] = useState(false);
   const [okudaSeated, setOkudaSeated] = useState(late);
-  const [lift, setLift] = useState(false);
+  // エレベーター（帰りは 30 から 1 へ。社員食堂へは 30 から 32 へ）
+  const [lift, setLift] = useState<{ from: number; to: number } | null>(null);
   const [okudaRoute, setOkudaRoute] = useState<Route>({ key: 0, pts: [], face: Math.PI });
   const [kimuraRoute, setKimuraRoute] = useState<Route>({
     key: 0,
@@ -234,7 +242,7 @@ export function NeonOfficeScene() {
   });
   const lockerAnim = useRef<Anim>(null);
   // 時計の 時刻（はじめは 9時。場面7の clock-18 で 18時）
-  const [clock, setClock] = useState<[number, number]>([9, 0]);
+  const [clock, setClock] = useState<[number, number]>(lunch ? [11, 55] : [9, 0]);
 
   // ドアが 開いて いる 間だけ、ろうかと 部屋が つながる
   useEffect(() => {
@@ -318,6 +326,16 @@ export function NeonOfficeScene() {
         if (id === "my-lock") {
           setMyLocked(true);
           playSfx("click");
+          if (lunch) {
+            // 社員食堂へ: 奥田さんも 立って、ドアの 前で 待つ
+            setOkudaSeated(false);
+            setOkudaRoute((r) => ({
+              key: r.key + 1,
+              start: [OKUDA_X, SEAT_STAND_Z],
+              pts: [[DOOR_X + 0.6, OFFICE.maxZ - 1.0]],
+              face: 0,
+            }));
+          }
         }
         if (id === "shelf-pan") {
           placePlayer(SHELF_FRONT[0], SHELF_FRONT[2], -HALF);
@@ -327,6 +345,11 @@ export function NeonOfficeScene() {
           setMyLocked(false);
           playSfx("click");
         }
+        if (id === "clock-12") {
+          setClock([12, 0]);
+          playSfx("chime");
+        }
+        if (id === "elevator-up") setLift({ from: 30, to: 32 });
         if (id === "clock-18") {
           setClock([18, 0]);
           playSfx("chime");
@@ -338,9 +361,9 @@ export function NeonOfficeScene() {
             face: yawTo(KIMURA_BYE, LOCKER_STAND),
           }));
         }
-        if (id === "elevator-down") setLift(true);
+        if (id === "elevator-down") setLift({ from: 30, to: 1 });
       }),
-    [playCine],
+    [playCine, lunch],
   );
 
   // 約束の 紙: ペンが 動く 間、名前を 少しずつ 書く（10回だけ 描きなおす）
@@ -382,8 +405,15 @@ export function NeonOfficeScene() {
   const okudaChest = <NyukanshoNeck config={okuda} name={t("neon.okudaName")} />;
   const pcOn = waiting === "click:my-pc" || waiting === "click:shelf";
   // ロックを 先に する 場面: 場面5は 棚、場面7は ロッカーを 先に 押すと「不正解」（自分の パソコンと 両方 押せる）
-  const lockFirst =
-    sectionId === "s05-rule" ? "shelf" : sectionId === "s07-kaeru" ? "locker" : null;
+  // 社員食堂の 場面1は ドアを 先に 押すと「不正解」
+  const lockFirst = lunch
+    ? "door"
+    : sectionId === "s05-rule"
+      ? "shelf"
+      : sectionId === "s07-kaeru"
+        ? "locker"
+        : null;
+  const doorOn = waiting === "click:door" || (lockFirst === "door" && waiting === "click:my-pc");
   const shelfOn = waiting === "click:shelf" || (lockFirst === "shelf" && waiting === "click:my-pc");
   const lockerOn =
     waiting === "click:locker" || (lockFirst === "locker" && waiting === "click:my-pc");
@@ -422,9 +452,9 @@ export function NeonOfficeScene() {
       </mesh>
       <Interactable
         id="door"
-        approach={[DOOR_X + 0.7, OFFICE.maxZ + 0.75]}
+        approach={lunch ? [DOOR_X + 0.3, OFFICE.maxZ - 0.75] : [DOOR_X + 0.7, OFFICE.maxZ + 0.75]}
         marker={[READER[0], READER[1] + 0.4, READER[2] + 0.05]}
-        disabled={waiting !== "click:door"}
+        disabled={!doorOn}
       >
         <mesh position={[READER[0], READER[1], READER[2] + 0.05]}>
           <boxGeometry args={[0.35, 0.45, 0.2]} />
@@ -621,7 +651,7 @@ export function NeonOfficeScene() {
       />
 
       {/* 帰りの エレベーター（30 から 1 へ。カメラの すぐ 前の 暗い 板） */}
-      <ElevatorOverlay active={lift} from={30} to={1} />
+      <ElevatorOverlay active={lift !== null} from={lift?.from ?? 30} to={lift?.to ?? 1} />
 
       <Ready />
     </>

@@ -162,6 +162,13 @@ export function kimuraLook(): AvatarConfig {
   return build(lookOf("kimura") ?? FALLBACK.kimura);
 }
 
+/** ネオンモールの 森さん（木村さんの チームの 若い 人。架空。社員食堂。docs/design/19_案件の構成.md §2）。 */
+export function moriLook(): AvatarConfig {
+  return build(
+    lookOf("mori") ?? { ...FALLBACK["neon-reception"], outfit: "casual", casualStyle: "cardigan" },
+  );
+}
+
 /** いま 話して いる 人か（台本の 話す 人の id。奥田さんは okuda でも okuda-suit でも よい）。 */
 export function speaking(line: Line | null, who: "okuda" | "risa" | "kimura"): boolean {
   if (!line) return false;

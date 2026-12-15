@@ -7168,6 +7168,28 @@
         "where": "SES：はじめての 日"
       },
       "example": "日付を 見て、最新の 物を 読みます。"
+    },
+    {
+      "id": "shainshokudo",
+      "word": "社員食堂",
+      "icon": "🍽️",
+      "easy": "会社の 中の 食堂です。安くて 早いです。",
+      "en": "company cafeteria",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": { "text": "この ビルには、社員食堂が あります。", "where": "SES：社員食堂" },
+      "example": "昼休みに、社員食堂で 食べます。"
+    },
+    {
+      "id": "tore",
+      "word": "トレー",
+      "icon": "🟫",
+      "easy": "料理を のせて 運ぶ 平らな 物です。",
+      "en": "tray",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": { "text": "はじめに、トレーを 取ります。", "where": "SES：社員食堂" },
+      "example": "食べた あと、トレーを 返します。"
     }
   ]
 }

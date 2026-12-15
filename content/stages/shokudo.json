@@ -1,0 +1,704 @@
+{
+  "id": "shokudo",
+  "title": "SES：社員食堂",
+  "subtitle": "入館証で 昼ごはんを 買います。",
+  "day": "07-05",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "食堂へ 行く"
+    },
+    {
+      "no": 2,
+      "title": "選んで 払う"
+    },
+    {
+      "no": 3,
+      "title": "同じ テーブルで 話す"
+    }
+  ],
+  "words": [
+    {
+      "word": "社員食堂",
+      "en": "company cafeteria"
+    },
+    {
+      "word": "日替わり",
+      "en": "daily special"
+    },
+    {
+      "word": "定食",
+      "en": "set meal"
+    },
+    {
+      "word": "トレー",
+      "en": "tray"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-iku",
+      "chapter": 1,
+      "title": "食堂へ 行く",
+      "scene": "neon-office",
+      "spawn": "my-seat-stand",
+      "requires": ["nyukansho"],
+      "words": ["shainshokudo", "rokku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "clock-12"
+        },
+        {
+          "t": "focus",
+          "target": "clock"
+        },
+        {
+          "t": "pause",
+          "ms": 1600
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "12時です。昼休みです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "この ビルには、社員食堂が あります。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "一緒に 行きましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "社員食堂は、会社の 中の 食堂です。",
+          "pose": "guide"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "objective",
+          "text": "奥田さんと 食堂へ 行こう",
+          "target": "door",
+          "arrow": true,
+          "ladder": {
+            "words": ["rokku"],
+            "look": {
+              "target": "my-pc",
+              "text": "自分の パソコンの 画面を 見ましょう。"
+            },
+            "near": "席を 立つ 前に、する ことが あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-pc",
+          "else": {
+            "click:door": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。画面が 開いた ままです。先に ロックしましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "fx",
+          "id": "my-lock"
+        },
+        {
+          "t": "pause",
+          "ms": 1000
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。自分で ロックできました。"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "いいですね。行きましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "ドアから 出よう",
+          "target": "door",
+          "arrow": true,
+          "ladder": {
+            "words": ["shainshokudo"],
+            "look": {
+              "target": "door",
+              "text": "入口の ドアを 見ましょう。"
+            },
+            "near": "奥田さんと 一緒に 部屋を 出ます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:door"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "食堂は 32階です。"
+        },
+        {
+          "t": "fx",
+          "id": "elevator-up"
+        },
+        {
+          "t": "pause",
+          "ms": 2600
+        }
+      ]
+    },
+    {
+      "id": "s02-erabu",
+      "chapter": 2,
+      "title": "選んで 払う",
+      "scene": "neon-shokudo",
+      "spawn": "lift",
+      "requires": ["nyukansho"],
+      "words": ["higawari", "teishoku", "tore"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "fx",
+          "id": "window-view"
+        },
+        {
+          "t": "pause",
+          "ms": 4400
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わあ、大きい 窓です。町が 見えます。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "ここが 社員食堂です。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "ほかの 会社の 人も 使います。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "shainshokudo"
+        },
+        {
+          "t": "focus",
+          "target": "trays"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "はじめに、トレーを 取ります。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "トレーを 取ろう",
+          "target": "trays",
+          "arrow": true,
+          "ladder": {
+            "words": ["tore"],
+            "look": {
+              "target": "trays",
+              "text": "入口の 近くの 台を 見ましょう。"
+            },
+            "near": "料理を のせる 物です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:trays"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "tray-take"
+        },
+        {
+          "t": "pause",
+          "ms": 800
+        },
+        {
+          "t": "focus",
+          "target": "sample-case"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "見本を 見て、選びます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "日替わりは、毎日 変わる 料理です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "今日の 日替わり定食は、からあげです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "タッチの 機械で 選ぼう",
+          "target": "kiosk",
+          "arrow": true,
+          "ladder": {
+            "words": ["higawari", "teishoku"],
+            "look": {
+              "target": "kiosk",
+              "text": "見本の 横の 画面を 見ましょう。"
+            },
+            "near": "画面に タッチして、料理を 選びます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:kiosk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "food-menu",
+          "mode": "shokudo"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "%food%ですね。いいですね。"
+        },
+        {
+          "t": "fx",
+          "id": "food-on-tray"
+        },
+        {
+          "t": "focus",
+          "target": "counter"
+        },
+        {
+          "t": "pause",
+          "ms": 1400
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "はい、どうぞ。"
+        },
+        {
+          "t": "panel",
+          "id": "food-serve"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "次は レジです。"
+        },
+        {
+          "t": "fx",
+          "id": "customer-pay"
+        },
+        {
+          "t": "focus",
+          "target": "app-phone"
+        },
+        {
+          "t": "pause",
+          "ms": 1800
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あ、ネオンモールの アプリです。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "ポイントの アプリですね。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "私たちが 作って いる 物です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "作った 物を、毎日 使う 人が います。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "customer-go"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "この 会社では、入館証で 払います。"
+        },
+        {
+          "t": "objective",
+          "text": "レジで 入館証を タッチしよう",
+          "target": "register",
+          "arrow": true,
+          "ladder": {
+            "words": ["touch", "nyukansho"],
+            "look": {
+              "target": "register",
+              "text": "レジの 前の 機械を 見ましょう。"
+            },
+            "near": "ドアと 同じ ことを します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:register"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "card-pay"
+        },
+        {
+          "t": "focus",
+          "target": "register"
+        },
+        {
+          "t": "pause",
+          "ms": 1600
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "お金は、給料から 引かれます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "入館証は、ドアにも 昼ごはんにも 使います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "窓の 近くの 席に 座りましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "窓の 近くの 席に 座ろう",
+          "target": "my-seat",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-seat",
+              "text": "窓の 前の 長い テーブルを 見ましょう。"
+            },
+            "near": "奥田さんの となりに 座ります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-seat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "tray-on-table"
+        },
+        {
+          "t": "pause",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "s03-zatsudan",
+      "chapter": 3,
+      "title": "同じ テーブルで 話す",
+      "scene": "neon-shokudo",
+      "spawn": "my-seat-stand",
+      "requires": ["nyukansho"],
+      "words": ["itadakimasu", "himitsu", "gochisosama"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "いただきます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "食べる 前に「いただきます」と 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "いただきます。"
+        },
+        {
+          "t": "fx",
+          "id": "mori-come"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "say",
+          "who": "mori",
+          "text": "ここ、いいですか。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "どうぞ。森さんは、木村さんの チームの 人です。"
+        },
+        {
+          "t": "say",
+          "who": "mori",
+          "text": "森です。よろしく お願いします。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "shokudo-doko"
+        },
+        {
+          "t": "fx",
+          "id": "neighbor-ask"
+        },
+        {
+          "t": "focus",
+          "target": "neighbor"
+        },
+        {
+          "t": "pause",
+          "ms": 1400
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "すみません。今、何を 作って いますか。"
+        },
+        {
+          "t": "choice",
+          "prompt": "となりの テーブルの 人に 聞かれました。どう しますか。",
+          "options": [
+            {
+              "text": "『ポイントの 計算です』と、くわしく 話す",
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "overhear"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1800
+                },
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。ここには、ほかの 会社の 人も います。"
+                }
+              ]
+            },
+            {
+              "text": "『すみません。仕事の 話は ここでは できません』と 言う",
+              "correct": true,
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "hush"
+                },
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。仕事の 中身は、ここで 話しません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "食べ物の 話を しましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "shokudo-tabemono"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "食べた あとは「ごちそうさまでした」と 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ごちそうさまでした。"
+        },
+        {
+          "t": "fx",
+          "id": "tray-empty"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "トレーは、自分で 返します。"
+        },
+        {
+          "t": "objective",
+          "text": "トレーを 返そう",
+          "target": "tray-return",
+          "arrow": true,
+          "ladder": {
+            "words": ["tore"],
+            "look": {
+              "target": "tray-return",
+              "text": "入口の 近くの 棚を 見ましょう。"
+            },
+            "near": "食べた あとの トレーを 置く 所です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:tray-return"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "tray-back"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "これも、日本の 食堂の 決まりです。"
+        },
+        {
+          "t": "say",
+          "who": "mori",
+          "text": "また 一緒に 食べましょう。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "1時から 仕事です。戻りましょう。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "入館証は、首に かけて おきましょう。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

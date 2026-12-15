@@ -247,6 +247,30 @@
         "coat": "#4a5568",
         "accessory": "none"
       }
+    },
+    {
+      "id": "mori",
+      "name": "森さん",
+      "look": {
+        "outfit": "casual",
+        "casualStyle": "cardigan",
+        "figure": "f",
+        "bottom": "skirt",
+        "skin": "#f3d0b2",
+        "hair": "#3b2a22",
+        "hairStyle": "bob",
+        "glasses": false,
+        "height": 158,
+        "eyes": "lashes",
+        "mouth": "smile",
+        "blush": true,
+        "suit": "#8a8f99",
+        "shirt": "#ffffff",
+        "tie": "#8a8f99",
+        "coat": "#8a8f99",
+        "pants": "#3f4450",
+        "accessory": "none"
+      }
     }
   ]
 }

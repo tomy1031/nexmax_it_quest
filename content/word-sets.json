@@ -152,6 +152,82 @@
         ["machigai", "bug"],
         ["chorei", "nippo"]
       ]
+    },
+    {
+      "id": "w7",
+      "label": "第7週",
+      "title": "仕様書と 社員食堂",
+      "case": "SES ネオンモール",
+      "test": 6,
+      "words": [
+        {
+          "id": "shiyosho"
+        },
+        {
+          "id": "point"
+        },
+        {
+          "id": "waribiki"
+        },
+        {
+          "id": "ijo"
+        },
+        {
+          "id": "bango"
+        },
+        {
+          "id": "test"
+        },
+        {
+          "id": "nedan"
+        },
+        {
+          "id": "zeikomi"
+        },
+        {
+          "id": "point-card"
+        },
+        {
+          "id": "shiharai"
+        },
+        {
+          "id": "kyuryo"
+        },
+        {
+          "id": "touch"
+        },
+        {
+          "id": "seki"
+        },
+        {
+          "id": "kaiwa"
+        },
+        {
+          "id": "hanashikakeru"
+        },
+        {
+          "id": "self-regi"
+        },
+        {
+          "id": "shainshokudo"
+        },
+        {
+          "id": "higawari"
+        },
+        {
+          "id": "teishoku"
+        },
+        {
+          "id": "tore"
+        }
+      ],
+      "apart": [
+        ["point", "point-card"],
+        ["nedan", "zeikomi"],
+        ["shiharai", "touch"],
+        ["kaiwa", "hanashikakeru"],
+        ["higawari", "teishoku"]
+      ]
     }
   ]
 }

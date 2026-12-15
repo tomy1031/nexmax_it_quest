@@ -2394,6 +2394,84 @@
         "need": 1,
         "retry": "今日と 同じです。8時45分です。"
       }
+    },
+    {
+      "id": "shokudo-doko",
+      "partner": "mori",
+      "voice": "Kore",
+      "optional": true,
+      "persona": "You are Mori (森), a young woman in Mr. Kimura's system team at Neon Mall (ネオンモール), a large shopping mall company in Osaka. It is lunch time in the company cafeteria on the 32nd floor. You sit at the same table as the learner, a new programmer from the IT company NextMake (ネクストメイク) who works at Neon Mall through SES, and their senior Okuda. This is friendly small talk about the learner and about food. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never talk about work or the app the team is building. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "どこから 来ましたか。",
+          "hint": "カンボジアから 来ました。",
+          "check": [["から", "来ました", "きました", "出身"]],
+          "need": 1,
+          "retry": "『（国）から 来ました』と 言います。"
+        }
+      ],
+      "closing": "そうですか。遠い 所から ようこそ。",
+      "write": {
+        "ask": "どこから 来ましたか。",
+        "hint": "カンボジアから 来ました。",
+        "check": [["から"], ["来ました", "きました", "来た", "です"]],
+        "need": 2,
+        "retry": "『（国）から 来ました』と 書きましょう。"
+      }
+    },
+    {
+      "id": "shokudo-tabemono",
+      "partner": "mori",
+      "voice": "Kore",
+      "optional": true,
+      "persona": "You are Mori (森), a young woman in Mr. Kimura's system team at Neon Mall (ネオンモール), a large shopping mall company in Osaka. It is lunch time in the company cafeteria on the 32nd floor. You sit at the same table as the learner, a new programmer from the IT company NextMake (ネクストメイク) who works at Neon Mall through SES, and their senior Okuda. This is friendly small talk about the learner and about food. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never talk about work or the app the team is building. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "日本の 食べ物は どうですか。",
+          "hint": "おいしいです。からあげが 好きです。",
+          "check": [
+            [
+              "おいしい",
+              "美味しい",
+              "好き",
+              "すき",
+              "からい",
+              "辛い",
+              "あまい",
+              "甘い",
+              "まあまあ",
+              "大丈夫",
+              "だいじょうぶ"
+            ]
+          ],
+          "need": 1,
+          "retry": "『おいしいです』か『（食べ物）が 好きです』と 言います。"
+        }
+      ],
+      "closing": "よかったです。私は カレーが 好きです。",
+      "write": {
+        "ask": "日本の 食べ物は どうですか。",
+        "hint": "おいしいです。からあげが 好きです。",
+        "check": [
+          [
+            "おいしい",
+            "美味しい",
+            "好き",
+            "すき",
+            "からい",
+            "辛い",
+            "あまい",
+            "甘い",
+            "まあまあ",
+            "大丈夫",
+            "だいじょうぶ"
+          ]
+        ],
+        "need": 1,
+        "retry": "『おいしいです』か『（食べ物）が 好きです』と 書きましょう。"
+      }
     }
   ]
 }
