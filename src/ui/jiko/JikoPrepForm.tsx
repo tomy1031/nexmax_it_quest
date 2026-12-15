@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { JikoData } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
-import { JIKO } from "@/lib/jiko/data";
+import { JIKO, syncFreeCards } from "@/lib/jiko/data";
 import {
   answered,
   buildIntro,
@@ -25,10 +25,11 @@ const BASE = import.meta.env.BASE_URL;
  * 自己紹介の 準備（docs/design/17_自己紹介.md §2）。学生の 端末の 台本（panel "jiko-prep"）と、
  * 欠席だった 学生が 先生の 端末で 準備から やる とき（自己紹介タイム）の 両方で 使う。
  *
- * 1. 形を 選ぶ:「テンプレートを 使う」か「自分で 書く」。
- * 2. 質問を 1つずつ（1画面 1つ）。テンプレートは 言葉を 書く（食べ物・行きたい 所・したい こと・好きな ものは 絵の カードからも 選べる。
- *    カードは 言葉を 知らない ときの 助けで、入った 言葉は 書きかえて よい）。自分で 書くは 質問だけ 見せて、文を 自分で 書く。
- *    書く 練習なので、選ぶ だけでは 終わらない（名前・勉強して いる こと・とくに 好きな もの は 必ず 書く。ルール3）。
+ * 1. はじめは「自分で 書く」（tomy さん 2026-12-15「デフォは自由入力で」）。上の 切りかえで「テンプレートを 使う」にも できる。
+ * 2. 質問を 1つずつ（1画面 1つ）。答えの 助け（文の 形・例・例の 札・絵の カード）は「ヒントを 見る」を 押した ときだけ 出す
+ *    （tomy さん 2026-12-15「ヒントは押さない限り表示しないように」）。
+ *    テンプレートは 言葉を 書くと 文が できる。カードは 言葉を 知らない ときの 助けで、入った 言葉は 書きかえて よい。
+ *    書く 練習なので、選ぶ だけでは 終わらない（ルール3）。
  * 3. できた 文（最初は「おはようございます」、最後は「どうぞ よろしく おねがいします」）を 見て、終わる。
  */
 export function JikoPrepForm({
@@ -36,17 +37,14 @@ export function JikoPrepForm({
   onChange,
   onDone,
   doneLabel,
-  resume,
 }: {
   initial: JikoPrep;
   onChange?: (p: JikoPrep) => void;
   onDone: (p: JikoPrep) => void;
   doneLabel?: string;
-  /** 前に 途中まで 書いた 答えから 続ける（形を 選ぶ 画面を 飛ばす）。はじめから 入れた 名前だけの ときは false。 */
-  resume?: boolean;
 }) {
   const [prep, setPrepState] = useState<JikoPrep>(initial);
-  const [step, setStep] = useState<"mode" | number | "done">(resume ? 0 : "mode");
+  const [step, setStep] = useState<number | "done">(0);
   const [warn, setWarn] = useState(false);
 
   const setPrep = (p: JikoPrep) => {
@@ -56,9 +54,10 @@ export function JikoPrepForm({
   const qs = JIKO.questions;
 
   const pickMode = (mode: JikoMode) => {
+    if (mode === prep.mode) return;
     playSfx("card");
-    setPrep({ ...prep, mode });
-    setStep(0);
+    setWarn(false);
+    setPrep(mode === "free" ? syncFreeCards({ ...prep, mode }) : { ...prep, mode });
   };
 
   const next = () => {
@@ -101,33 +100,34 @@ export function JikoPrepForm({
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-5">
-        {step === "mode" && <ModePick onPick={pickMode} />}
         {typeof step === "number" && (
-          <QuestionStep
-            key={`${prep.mode}-${step}`}
-            q={qs[step]!}
-            no={step}
-            prep={prep}
-            warn={warn}
-            onChange={(p) => {
-              setWarn(false);
-              setPrep(p);
-            }}
-          />
+          <>
+            <ModeSwitch mode={prep.mode} onPick={pickMode} />
+            <QuestionStep
+              key={`${prep.mode}-${step}`}
+              q={qs[step]!}
+              no={step}
+              prep={prep}
+              warn={warn}
+              onChange={(p) => {
+                setWarn(false);
+                setPrep(p);
+              }}
+            />
+          </>
         )}
         {step === "done" && <IntroLines prep={prep} />}
       </div>
 
       <footer className="flex flex-wrap items-center gap-2 border-t-2 border-[#f0e2c8] bg-[#fff8ec] px-4 py-3">
-        {step !== "mode" && (
+        {step !== 0 && (
           <button
             type="button"
             className="btn btn-sub px-4 py-2"
             onClick={() => {
               setWarn(false);
               if (step === "done") setStep(qs.length - 1);
-              else if (step === 0) setStep("mode");
-              else if (typeof step === "number") setStep(step - 1);
+              else setStep(step - 1);
             }}
             data-testid="jiko-prep-back"
           >
@@ -163,53 +163,30 @@ export function JikoPrepForm({
   );
 }
 
-function ModePick({ onPick }: { onPick: (m: JikoMode) => void }) {
+/** 書き方の 切りかえ（はじめは「自分で 書く」）。 */
+function ModeSwitch({ mode, onPick }: { mode: JikoMode; onPick: (m: JikoMode) => void }) {
+  const item = (m: JikoMode, icon: string, label: "jiko.modeFree" | "jiko.modeTemplate") => {
+    const on = mode === m;
+    return (
+      <button
+        type="button"
+        aria-pressed={on}
+        className={`flex items-center gap-1.5 rounded-full border-[3px] px-4 py-1.5 text-base font-extrabold transition ${on ? "border-[#d9772b] bg-[#d9772b] text-white shadow-[0_3px_0_#9c5214]" : "border-[#e6d4b3] bg-white text-[#7a5a3a] hover:border-[#f0b77a]"}`}
+        onClick={() => onPick(m)}
+        data-testid={`jiko-mode-${m}`}
+      >
+        <span aria-hidden>{icon}</span>
+        <RubyText text={t(label)} />
+      </button>
+    );
+  };
   return (
-    <div className="flex flex-col items-center gap-4 py-2" data-testid="jiko-prep-mode">
-      <div className="flex items-center gap-3">
-        <img
-          src={`${BASE}img/people/hendy.webp`}
-          alt=""
-          className="h-16 w-16 rounded-full border-[3px] border-white bg-[#cfe6f7] object-cover shadow"
-        />
-        <p className="rounded-2xl bg-white px-4 py-2 text-lg font-bold shadow-sm">
-          <RubyText text={t("jiko.prepLead")} />
-        </p>
-      </div>
-      <div className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
-        <button
-          type="button"
-          className="flex flex-col items-center gap-2 rounded-3xl border-[3px] border-[#2f9e6e] bg-white p-4 text-center shadow-[0_5px_0_#1f7a4d] transition hover:-translate-y-0.5"
-          onClick={() => onPick("template")}
-          data-testid="jiko-mode-template"
-        >
-          <span className="text-5xl" aria-hidden>
-            🧩
-          </span>
-          <span className="text-xl font-extrabold text-[#1f7a4d]">
-            <RubyText text={t("jiko.modeTemplate")} />
-          </span>
-          <span className="text-cocoa text-sm font-bold">
-            <RubyText text={t("jiko.modeTemplateHelp")} />
-          </span>
-        </button>
-        <button
-          type="button"
-          className="flex flex-col items-center gap-2 rounded-3xl border-[3px] border-[#5b7bb0] bg-white p-4 text-center shadow-[0_5px_0_#3d5a8a] transition hover:-translate-y-0.5"
-          onClick={() => onPick("free")}
-          data-testid="jiko-mode-free"
-        >
-          <span className="text-5xl" aria-hidden>
-            ✍️
-          </span>
-          <span className="text-xl font-extrabold text-[#3d5a8a]">
-            <RubyText text={t("jiko.modeFree")} />
-          </span>
-          <span className="text-cocoa text-sm font-bold">
-            <RubyText text={t("jiko.modeFreeHelp")} />
-          </span>
-        </button>
-      </div>
+    <div className="flex flex-wrap items-center gap-2" data-testid="jiko-prep-mode">
+      <span className="text-cocoa text-sm font-extrabold">
+        <RubyText text={t("jiko.modeAsk")} />
+      </span>
+      {item("free", "✍️", "jiko.modeFree")}
+      {item("template", "🧩", "jiko.modeTemplate")}
     </div>
   );
 }
@@ -227,21 +204,32 @@ function QuestionStep({
   warn: boolean;
   onChange: (p: JikoPrep) => void;
 }) {
+  const [hint, setHint] = useState(false);
   const ans: JikoAnswer = prep.answers[q.id] ?? { a: "" };
   const setAns = (patch: Partial<JikoAnswer>) =>
     onChange({ ...prep, answers: { ...prep.answers, [q.id]: { ...ans, ...patch } } });
   const line = prep.mode === "template" ? fillTemplate(q.template, ans) : "";
   const ready = answered(q, prep, looksJapanese);
+  const freeText = prep.free[q.id] ?? "";
+  const setFree = (text: string, card?: { field: "a" | "b"; id: string }) => {
+    const answers = card
+      ? {
+          ...prep.answers,
+          [q.id]: { ...ans, ...(card.field === "a" ? { aCard: card.id } : { bCard: card.id }) },
+        }
+      : prep.answers;
+    onChange(syncFreeCards({ ...prep, answers, free: { ...prep.free, [q.id]: text } }));
+  };
 
   return (
     <div className="flex flex-col gap-3" data-testid={`jiko-q-${q.id}`}>
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <img
           src={`${BASE}img/people/hendy.webp`}
           alt=""
           className="h-14 w-14 shrink-0 rounded-full border-[3px] border-white bg-[#cfe6f7] object-cover shadow"
         />
-        <div className="flex min-w-0 flex-col gap-1 rounded-2xl rounded-tl-sm bg-white px-4 py-2 shadow-sm">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-2xl rounded-tl-sm bg-white px-4 py-2 shadow-sm">
           <span className="text-cocoa text-xs font-extrabold">
             <RubyText text={t("jiko.qNo", { n: no + 1, total: JIKO.questions.length })} />
           </span>
@@ -255,26 +243,53 @@ function QuestionStep({
             </span>
           )}
         </div>
+        {/* ヒントは 押した ときだけ（学生が 見つけやすい ように、質問の 横に 大きく 置く） */}
+        <button
+          type="button"
+          aria-expanded={hint}
+          className={`btn btn-gold min-h-14 shrink-0 self-center px-5 text-lg ${hint ? "" : "ring-4 ring-[#ffe08a]"}`}
+          onClick={() => {
+            playSfx("card");
+            setHint((h) => !h);
+          }}
+          data-testid="jiko-hint-btn"
+        >
+          {/* 電球だけ ゆっくり 動かして 目に 入る ように する（ボタンは 動かさない） */}
+          <span aria-hidden className={`mr-1 inline-block text-2xl ${hint ? "" : "bob"}`}>
+            💡
+          </span>
+          <RubyText text={t(hint ? "jiko.hintClose" : "jiko.hintOpen")} />
+        </button>
       </div>
 
       {prep.mode === "free" ? (
-        <label className="flex flex-col gap-1">
-          <span className="text-sm font-bold">
-            <RubyText text={t("jiko.freeLabel")} />
-          </span>
-          <textarea
-            className="input min-h-24 text-lg"
-            value={prep.free[q.id] ?? ""}
-            onChange={(e) => onChange({ ...prep, free: { ...prep.free, [q.id]: e.target.value } })}
-            data-testid="jiko-free-input"
-          />
-        </label>
+        <>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-bold">
+              <RubyText text={t("jiko.freeLabel")} />
+            </span>
+            <textarea
+              className="input min-h-24 text-lg"
+              value={freeText}
+              onChange={(e) => setFree(e.target.value)}
+              data-testid="jiko-free-input"
+            />
+          </label>
+          {hint && (
+            <FreeHint
+              q={q}
+              onWord={(word, card) => setFree(`${freeText}${word}`, card)}
+              picked={ans}
+            />
+          )}
+        </>
       ) : (
         <>
           <FieldInput
             field={q.a}
             value={ans.a}
             card={ans.aCard}
+            help={hint}
             onChange={(a, aCard) => setAns({ a, aCard })}
             testid="jiko-a"
           />
@@ -283,6 +298,7 @@ function QuestionStep({
               field={q.b}
               value={ans.b ?? ""}
               card={ans.bCard}
+              help={hint}
               onChange={(b, bCard) => setAns({ b, bCard })}
               testid="jiko-b"
             />
@@ -309,16 +325,72 @@ function QuestionStep({
   );
 }
 
+/** 自分で 書く ときの ヒント（文の 形・例・例の 札・絵の カード）。押すと 言葉が 文の 終わりに 入る。 */
+function FreeHint({
+  q,
+  picked,
+  onWord,
+}: {
+  q: Question;
+  picked: JikoAnswer;
+  onWord: (word: string, card?: { field: "a" | "b"; id: string }) => void;
+}) {
+  const form = q.template
+    .replace("%a%", `（${q.a.label}）`)
+    .replace("%b%", q.b ? `（${q.b.label}）` : "");
+  const example = fillTemplate(q.template, { a: q.a.example, b: q.b?.example ?? "" });
+  const fields = [
+    { key: "a" as const, field: q.a, card: picked.aCard },
+    ...(q.b ? [{ key: "b" as const, field: q.b, card: picked.bCard }] : []),
+  ];
+  return (
+    <div
+      className="pop flex flex-col gap-2 rounded-2xl border-[3px] border-[#f0b77a] bg-[#fff8ec] p-3"
+      data-testid="jiko-hint"
+    >
+      <p className="flex flex-wrap items-baseline gap-2">
+        <span className="rounded-full bg-[#d9772b] px-2.5 py-0.5 text-xs font-extrabold text-white">
+          <RubyText text={t("jiko.hintForm")} />
+        </span>
+        <span className="text-lg font-extrabold" data-testid="jiko-hint-form">
+          <RubyText text={form} />
+        </span>
+      </p>
+      <p className="flex flex-wrap items-baseline gap-2">
+        <span className="rounded-full bg-[#5b7bb0] px-2.5 py-0.5 text-xs font-extrabold text-white">
+          <RubyText text={t("jiko.hintExample")} />
+        </span>
+        <span className="text-base font-bold">
+          <RubyText text={example} />
+        </span>
+      </p>
+      {fields.map(({ key, field, card }) => (
+        <WordHelp
+          key={key}
+          field={field}
+          card={card}
+          onPick={(word, id) => onWord(word, id ? { field: key, id } : undefined)}
+          testid={`jiko-${key}`}
+          showLabel={fields.length > 1}
+        />
+      ))}
+    </div>
+  );
+}
+
 function FieldInput({
   field,
   value,
   card,
+  help,
   onChange,
   testid,
 }: {
   field: Field;
   value: string;
   card?: string;
+  /** ヒント（例・例の 札・絵の カード）を 出すか。 */
+  help: boolean;
   onChange: (text: string, card?: string) => void;
   testid: string;
 }) {
@@ -330,9 +402,11 @@ function FieldInput({
       <label className="flex flex-col gap-1">
         <span className="flex flex-wrap items-end gap-2 text-sm font-bold">
           <RubyText text={field.label} />
-          <span className="text-cocoa text-xs">
-            <RubyText text={t("jiko.example", { ex: field.example })} />
-          </span>
+          {help && (
+            <span className="text-cocoa text-xs">
+              <RubyText text={t("jiko.example", { ex: field.example })} />
+            </span>
+          )}
         </span>
         <input
           className="input text-lg"
@@ -341,6 +415,41 @@ function FieldInput({
           data-testid={`${testid}-input`}
         />
       </label>
+      {help && (
+        <WordHelp
+          field={field}
+          card={card}
+          onPick={(word, id) => (id ? onChange(word, id) : typed(word))}
+          testid={testid}
+        />
+      )}
+    </div>
+  );
+}
+
+/** 例の 札と 絵の カード（ヒントを 見る ときだけ 出す）。 */
+function WordHelp({
+  field,
+  card,
+  onPick,
+  testid,
+  showLabel,
+}: {
+  field: Field;
+  card?: string;
+  onPick: (word: string, cardId?: string) => void;
+  testid: string;
+  showLabel?: boolean;
+}) {
+  const cards = field.kind === "card" ? (JIKO.cards[field.cards ?? ""] ?? []) : [];
+  if (!field.chips && cards.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      {showLabel && (
+        <span className="text-xs font-extrabold">
+          <RubyText text={field.label} />
+        </span>
+      )}
       {field.chips && (
         <div className="flex flex-wrap gap-1.5">
           {field.chips.map((c) => (
@@ -348,7 +457,7 @@ function FieldInput({
               key={c}
               type="button"
               className="rounded-full border-2 border-[#e6d4b3] bg-white px-3 py-1 text-sm font-bold"
-              onClick={() => typed(c)}
+              onClick={() => onPick(c)}
               data-testid={`${testid}-chip`}
             >
               <RubyText text={c} />
@@ -372,7 +481,7 @@ function FieldInput({
                   className={`flex flex-col items-center gap-1 rounded-2xl border-[3px] bg-white p-1.5 transition ${on ? "border-[#d9772b] shadow-[0_4px_0_#b45a0c]" : "border-[#efe3cc] hover:border-[#f0b77a]"}`}
                   onClick={() => {
                     playSfx("card");
-                    onChange(c.word, c.id);
+                    onPick(c.word, c.id);
                   }}
                   data-testid={`${testid}-card-${c.id}`}
                 >
