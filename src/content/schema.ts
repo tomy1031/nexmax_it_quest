@@ -242,7 +242,11 @@ type BeatShape =
   | { t: "todo-add"; id: string; text: string }
   | { t: "todo-done"; id: string }
   | { t: "memo-add"; id: string; title: string; text: string }
-  | { t: "wear"; outfit: "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa" }
+  | {
+      t: "wear";
+      outfit: "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa";
+      style?: "hoodie" | "cardigan" | "tshirt" | "jacket";
+    }
   | {
       t: "by-outfit";
       suit: BeatShape[];
@@ -335,6 +339,11 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({
       t: z.literal("wear"),
       outfit: z.enum(["suit", "casual", "kigurumi", "pajama", "aloha", "santa"]),
+      /**
+       * casual の ときの 形を この ステージの 間だけ 決める（学生の アバターの 設定は 変えない）。
+       * "jacket" = ビジネスカジュアル（SES の 現場。tomy さん 2026-12-15。docs/design/13_はじめての日.md §13）。
+       */
+      style: z.enum(["hoodie", "cardigan", "tshirt", "jacket"]).optional(),
     }),
     /**
      * 自分の 服で 分かれる 台本。選ぶ 順は「スーツ → 服の 名前の 台本 → 変な服なら funny → other」
