@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { SecurityCheckKind, ShitsumonField } from "@/content/schema";
+import type { SecurityCheckKind, SecurityMail, ShitsumonField } from "@/content/schema";
 import { judgeShitsumon } from "@/lib/ai/shitsumon-decision";
 import { BASE_URL } from "@/lib/env";
+import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   inboxDone,
+  inboxMails,
   judgePassword,
   judgePromise,
   kindsOf,
@@ -33,6 +35,9 @@ import { RubyText } from "@/ui/RubyText";
  *   code:     2段階認証の コード（スマホ。3D の 机の スマホにも 同じ コード）
  *   yamada:   架空の 山田さんが すぐ 報告した 記録
  *   promise:  今日の 約束を 1文で 書く
+ * 3週目の ステージ security2（docs/design/19_案件の構成.md §4）は、同じ 画面を 中身だけ 変えて 使う:
+ *   inbox:security2   全員に 来た メール 1通（差出人の 1字・急がせる 文を 押す）
+ *   promise:security2 見つけた あとの 約束を 1文で（答えの 記録に 残す）
  * 判定は どれも キーが 無くても 決まりで 動く（報告と 約束は キーが あれば AI も 見る。決まりの ✕は 変えない）。
  */
 export function SecurityPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
@@ -40,7 +45,8 @@ export function SecurityPanel({ mode, onDone }: { mode: string; onDone: () => vo
     case "lock":
       return <LockStep onDone={onDone} />;
     case "inbox":
-      return <InboxStep onDone={onDone} />;
+    case "inbox:security2":
+      return <InboxStep mails={inboxMails(mode)} onDone={onDone} />;
     case "report":
       return <ReportStep onDone={onDone} />;
     case "password":
@@ -49,6 +55,8 @@ export function SecurityPanel({ mode, onDone }: { mode: string; onDone: () => vo
       return <CodeStep onDone={onDone} />;
     case "yamada":
       return <YamadaStep onDone={onDone} />;
+    case "promise:security2":
+      return <PromiseStep later onDone={onDone} />;
     default:
       return <PromiseStep onDone={onDone} />;
   }
@@ -370,10 +378,16 @@ function LockStep({ onDone }: { onDone: () => void }) {
 
 type InboxMsg = { ok: boolean; text: string } | null;
 
-function InboxStep({ onDone }: { onDone: () => void }) {
+function InboxStep({
+  mails = SECURITY_MAILS,
+  onDone,
+}: {
+  mails?: readonly SecurityMail[];
+  onDone: () => void;
+}) {
   const profile = useGame((s) => s.profile);
   const nickname = profile.nickname || profile.name || t("ticket.you");
-  const [openId, setOpenId] = useState(SECURITY_MAILS[0]!.id);
+  const [openId, setOpenId] = useState(mails[0]!.id);
   const [done, setDone] = useState<Record<string, MailVerdict | undefined>>({});
   /** 怪しい メールで 見つけた 点（メールの id → 点）。 */
   const [found, setFound] = useState<Record<string, SecurityCheckKind[]>>({});
@@ -388,8 +402,14 @@ function InboxStep({ onDone }: { onDone: () => void }) {
     const id = window.setTimeout(() => setFlash(null), 900);
     return () => window.clearTimeout(id);
   }, [flash]);
-  const mail = SECURITY_MAILS.find((m) => m.id === openId)!;
-  const all = inboxDone(done);
+  const mail = mails.find((m) => m.id === openId)!;
+  const all = inboxDone(done, mails);
+  // 見分ける 点の 一覧は、この 受信箱の 怪しい メールに ある 点だけ（今の 受信箱は 4つ 全部）
+  const checks = SECURITY.inbox.checks.filter((c) =>
+    mails.some((m) => m.spots.some((sp) => sp.kind === c.id)),
+  );
+  // 3週目の 受信箱（今の 受信箱で ない とき）は、点の 数と「報告」を 言わない 文に する（docs/design/19 §4）
+  const later = mails !== SECURITY_MAILS;
   const left = mail.fake ? kindsOf(mail).filter((k) => !(found[mail.id] ?? []).includes(k)) : [];
   const isMarking = marking === mail.id && !done[mail.id];
 
@@ -435,6 +455,11 @@ function InboxStep({ onDone }: { onDone: () => void }) {
       return;
     }
     const spot = spotAt(mail, part);
+    // 怪しい 所で ない リンク・添付は、押さない ことを 教える（3週目の メールの リンク。今の 受信箱の 怪しい メールには 無い）
+    if (!spot && (part === "link" || part === "attach")) {
+      setMsg({ ok: false, text: t(part === "link" ? "sec.mail.noClick" : "sec.mail.noOpen") });
+      return;
+    }
     if (!spot) {
       sayNg(t("sec.mail.notSpot"));
       return;
@@ -450,7 +475,7 @@ function InboxStep({ onDone }: { onDone: () => void }) {
     if (kindsOf(mail).every((k) => next.includes(k))) {
       setDone((d) => ({ ...d, [mail.id]: "fake" }));
       setMarking(null);
-      sayOk(`${spot.note} ${t("sec.mail.fakeOk")}`);
+      sayOk(`${spot.note} ${t(later ? "sec2.mail.fakeOk" : "sec.mail.fakeOk")}`);
     } else
       sayOk(`${spot.note} ${t("sec.mail.markLeft", { n: kindsOf(mail).length - next.length })}`);
   };
@@ -474,9 +499,9 @@ function InboxStep({ onDone }: { onDone: () => void }) {
     flash: flash?.part === part ? flash.n : 0,
   });
 
-  const doneCount = SECURITY_MAILS.filter((m) => done[m.id] === (m.fake ? "fake" : "safe")).length;
+  const doneCount = mails.filter((m) => done[m.id] === (m.fake ? "fake" : "safe")).length;
   // 見つけた 怪しい メールの メーター（虫めがねが 1つずつ 色に なる）
-  const fakes = SECURITY_MAILS.filter((m) => m.fake);
+  const fakes = mails.filter((m) => m.fake);
   const fakeFound = fakes.filter((m) => done[m.id] === "fake").length;
   const vars = { nickname };
 
@@ -512,7 +537,7 @@ function InboxStep({ onDone }: { onDone: () => void }) {
             ))}
           </span>
           <span className="shrink-0 font-extrabold" data-testid="sec-inbox-count">
-            <RubyText text={t("sec.mail.count", { n: doneCount, all: SECURITY_MAILS.length })} />
+            <RubyText text={t("sec.mail.count", { n: doneCount, all: mails.length })} />
           </span>
           <button
             type="button"
@@ -529,7 +554,7 @@ function InboxStep({ onDone }: { onDone: () => void }) {
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,14rem)]">
         {/* 受信トレイ */}
         <ul className="min-h-0 overflow-y-auto border-r-2 border-[#d0d7de] bg-[#f6f8fa]">
-          {SECURITY_MAILS.map((m) => {
+          {mails.map((m) => {
             const v = done[m.id];
             return (
               <li key={m.id}>
@@ -643,10 +668,10 @@ function InboxStep({ onDone }: { onDone: () => void }) {
         {/* 見分ける 点と、決める ボタン */}
         <aside className="flex min-h-0 flex-col gap-2 overflow-y-auto border-l-2 border-[#d0d7de] bg-[#f6f8fa] p-3">
           <p className="font-extrabold">
-            <RubyText text={t("sec.mail.checks")} />
+            <RubyText text={t(later ? "sec2.mail.checks" : "sec.mail.checks")} />
           </p>
           <ol className="flex flex-col gap-1.5">
-            {SECURITY.inbox.checks.map((c, i) => {
+            {checks.map((c, i) => {
               const got = (found[mail.id] ?? []).includes(c.id);
               return (
                 <li
@@ -1439,8 +1464,10 @@ function YamadaStep({ onDone }: { onDone: () => void }) {
 
 // ── promise: 今日の 約束を 1文で ──
 
-function PromiseStep({ onDone }: { onDone: () => void }) {
-  const { field, context } = SECURITY.promise;
+/** later = 3週目の security2（約束の 中身と 案内が ちがう。書いた 文を 答えの 記録に 残す）。 */
+function PromiseStep({ later = false, onDone }: { later?: boolean; onDone: () => void }) {
+  const second = later ? SECURITY.security2?.promise : undefined;
+  const { field, context } = second ?? SECURITY.promise;
   const [text, setText] = useState("");
   const [phase, setPhase] = useState<WritePhase>("write");
   const [res, setRes] = useState<{
@@ -1467,6 +1494,15 @@ function PromiseStep({ onDone }: { onDone: () => void }) {
       out = { status: item.status, fix: item.fix, source: ai.source };
     }
     setRes(out);
+    if (second)
+      logAnswer({
+        kind: "write",
+        itemId: "security2:promise",
+        label: t("sec.promise.title"),
+        answer: text,
+        result: out.status === "missing" ? "ng" : "ok",
+        judge: out.source,
+      });
     if (out.status !== "missing") {
       setPhase("passed");
       playSfx("ok");
@@ -1541,22 +1577,25 @@ function PromiseStep({ onDone }: { onDone: () => void }) {
     >
       <div className="flex flex-col gap-3 p-4">
         <p className="text-lg leading-[2] font-extrabold">
-          <RubyText text={t("sec.promise.help")} />
+          <RubyText text={second ? second.help : t("sec.promise.help")} />
         </p>
         <ul className="grid grid-cols-2 gap-1 rounded-xl border-2 border-[#d0d7de] bg-[#f6f8fa] px-3 py-2 text-sm font-bold">
-          {(
-            [
-              "sec.promise.h1",
-              "sec.promise.h2",
-              "sec.promise.h3",
-              "sec.promise.h4",
-              "sec.promise.h5",
-              "sec.promise.h6",
-            ] as const
-          ).map((k) => (
-            <li key={k}>
+          {(second
+            ? second.hints
+            : (
+                [
+                  "sec.promise.h1",
+                  "sec.promise.h2",
+                  "sec.promise.h3",
+                  "sec.promise.h4",
+                  "sec.promise.h5",
+                  "sec.promise.h6",
+                ] as const
+              ).map((k) => t(k))
+          ).map((h) => (
+            <li key={h}>
               {t("nittei.bullet")}
-              <RubyText text={t(k)} />
+              <RubyText text={h} />
             </li>
           ))}
         </ul>

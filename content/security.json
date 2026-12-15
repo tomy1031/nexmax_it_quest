@@ -359,5 +359,89 @@
       ],
       "check": "Is it one clear, polite sentence about a concrete information-security promise from today's training?"
     }
+  },
+  "security2": {
+    "mails": [
+      {
+        "id": "fake-pw",
+        "fake": true,
+        "fromName": "NM システム",
+        "address": "system@nextmoke.example",
+        "time": "09:05",
+        "subject": "【至急】 パスワードを 変えて ください",
+        "body": [
+          "みなさん",
+          "パスワードが 古く なりました。",
+          "30分 以内に、下の リンクから 変えて ください。",
+          "変えないと、メールが 使えなく なります。"
+        ],
+        "link": {
+          "text": "https://portal.nextmake.example/password",
+          "href": "http://nextmoke-password.example.net/new"
+        },
+        "spots": [
+          {
+            "part": "from",
+            "kind": "from",
+            "note": "nextmake では なく、nextmoke です。1字 ちがいます。"
+          },
+          {
+            "part": "subject",
+            "kind": "urgent",
+            "note": "「至急」で、急がせて います。"
+          },
+          {
+            "part": "body-2",
+            "kind": "urgent",
+            "note": "「30分 以内」で、急がせて います。"
+          },
+          {
+            "part": "body-3",
+            "kind": "urgent",
+            "note": "「使えなく なります」で、急がせて います。"
+          }
+        ],
+        "safeWrong": "不正解です。差出人の アドレスを 1字ずつ 見ましょう。"
+      }
+    ],
+    "promise": {
+      "context": "At the end of a lesson where a phishing email arrived to everyone in the office, the new employee did not click it, told their senior Hendy first, and then warned all members in the team chat. The learner writes one sentence about what they will do next time they find a suspicious email.",
+      "field": {
+        "id": "yakusoku",
+        "label": "今日の 約束",
+        "frame": "怪しい メールを 見つけたら、〜ます。",
+        "polite": true,
+        "need": [
+          {
+            "anyOf": [
+              "伝え",
+              "知らせ",
+              "言い",
+              "言う",
+              "チャット",
+              "全員",
+              "みんな",
+              "みなさん",
+              "皆さん",
+              "押さない",
+              "押しません",
+              "開かない",
+              "開きません",
+              "ヘンディ",
+              "先輩"
+            ],
+            "fix": "今日 やった ことを 1つ 入れましょう（伝える・知らせる など）。"
+          }
+        ],
+        "check": "Is it one clear, polite sentence about what they will do when they find a suspicious email (not click, tell a senior, warn everyone)?"
+      },
+      "help": "今日 やった ことを、1文で 書きましょう。",
+      "hints": [
+        "怪しい メールは 押さない",
+        "差出人を 1字ずつ 見る",
+        "すぐ 先輩に 伝える",
+        "全員に 知らせる"
+      ]
+    }
   }
 }

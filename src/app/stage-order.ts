@@ -13,6 +13,7 @@ export type StageTab =
   | 2
   | 3
   | "security"
+  | "security2"
   | "irai"
   | "kintai"
   | "yukyu"
@@ -482,13 +483,26 @@ export const STAGE_ORDER: readonly StageNode[] = [
     kind: "flat",
     words: true,
   },
+  // 見つけたら、伝えて、知らせる（3週目の 仕事。docs/design/19_案件の構成.md §4）。
+  // 案件ごとの 並び（エリア「会社の データを 守る」）が 入ったら、そこの security の 次に 移す
+  {
+    tab: "security2",
+    save: "security2",
+    area: "week3",
+    after: ["yubin"],
+    labelKey: "select.tabSecurity2",
+    icon: "📢",
+    roof: "#2b4a6f",
+    wall: "#eef3f9",
+    kind: "flat",
+  },
 
   // エリア8 5月から 秋へ（本番の エラー → はじめての 給料 → 有給休暇（10月）→ 地震の そなえ）
   {
     tab: "shogai",
     save: "shogai",
     area: "later",
-    after: ["yubin"],
+    after: ["security2"],
     labelKey: "select.tabShogai",
     icon: "🚨",
     roof: "#c74336",

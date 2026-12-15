@@ -152,6 +152,40 @@
         ["machigai", "bug"],
         ["chorei", "nippo"]
       ]
+    },
+    {
+      "id": "w3",
+      "label": "第3週",
+      "title": "情報を 守る",
+      "case": "会社の データを 守る",
+      "test": 3,
+      "words": [
+        { "id": "jouhou" },
+        { "id": "ayashii" },
+        { "id": "sashidashinin" },
+        { "id": "tenpu" },
+        { "id": "shikyu" },
+        { "id": "osu" },
+        { "id": "password" },
+        { "id": "rokku" },
+        { "id": "ninsho" },
+        { "id": "mochidasu" },
+        { "id": "mamoru" },
+        { "id": "yakusoku" },
+        { "id": "higai" },
+        { "id": "kenshu" },
+        { "id": "seki" },
+        { "id": "chui" },
+        { "id": "henji" },
+        { "id": "oshirase" },
+        { "id": "shiraseru" },
+        { "id": "zenin" }
+      ],
+      "apart": [
+        ["oshirase", "shiraseru"],
+        ["shikyu", "chui"],
+        ["mamoru", "yakusoku"]
+      ]
     }
   ]
 }

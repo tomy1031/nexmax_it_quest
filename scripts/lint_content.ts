@@ -526,14 +526,25 @@ const SECURITY_SKIP = new Set([
   "time",
   "who",
 ]);
-const SECURITY_MODES = ["lock", "inbox", "report", "password", "code", "yamada", "promise"];
+const SECURITY_MODES = [
+  "lock",
+  "inbox",
+  "report",
+  "password",
+  "code",
+  "yamada",
+  "promise",
+  // 3週目の security2（docs/design/19_案件の構成.md §4）
+  "inbox:security2",
+  "promise:security2",
+];
 {
   const path = "content/security.json";
   const data = check(path, securityFile);
   if (data) {
     parsed.set(path, data);
     const ids = new Set<string>();
-    for (const m of data.inbox.mails) {
+    for (const m of [...data.inbox.mails, ...(data.security2?.mails ?? [])]) {
       if (ids.has(m.id)) errors.push(`${path}: メール「${m.id}」が 重なって いる`);
       ids.add(m.id);
       const parts = new Set(["from", "subject", ...m.body.map((_, i) => `body-${i}`)]);
@@ -553,9 +564,14 @@ const SECURITY_MODES = ["lock", "inbox", "report", "password", "code", "yamada",
           if (w.includes("@") && !fakeAddr.includes(w))
             errors.push(`${path}: 報告の「${w}」が 怪しい メールの アドレスに 無い`);
   }
-  const raw = readJson(path) as { inbox?: { mails?: { link?: { text?: string } }[] } };
+  type RawMail = { link?: { text?: string } };
+  const raw = readJson(path) as {
+    inbox?: { mails?: RawMail[] };
+    security2?: { mails?: RawMail[] };
+  };
   // リンクの 見える 字（text）も 英字だけなので 見ない
-  for (const m of raw.inbox?.mails ?? []) if (m.link) delete m.link.text;
+  for (const m of [...(raw.inbox?.mails ?? []), ...(raw.security2?.mails ?? [])])
+    if (m.link) delete m.link.text;
   collect(raw, path, undefined, SECURITY_SKIP);
 }
 // ── 先輩に 伝える ＋ NMチャットで 知らせる（content/renraku.json。docs/design/19_案件の構成.md §3） ──

@@ -965,6 +965,15 @@
       "pose": "guide"
     },
     {
+      "id": "zenin-ni-shiraseru",
+      "title": "見つけたら、伝えて、知らせる",
+      "text": "まず 先輩に 伝えます。そして、全員に 知らせます。",
+      "more": "知らせる 文は 短く 書きます。だれに・何が あったか・何を しないで ほしいか。",
+      "en": "When you find a security problem such as a suspicious email, first tell your senior right away. Then warn all members in the team chat, because the same email may have reached everyone. One person telling only one other person is not enough. Keep the message short: who it is for, what happened, and what you want them not to do.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "irai-kiku",
       "title": "分からない ときは、作る 前に 聞く",
       "text": "依頼は、いつも 少し 足りません。",

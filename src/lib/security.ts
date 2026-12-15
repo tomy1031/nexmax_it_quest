@@ -20,6 +20,15 @@ import { judgeShitsumonField, type ShitsumonItem } from "@/lib/shitsumon";
 export const SECURITY = securityJson as unknown as SecurityData;
 export const SECURITY_MAILS: readonly SecurityMail[] = SECURITY.inbox.mails;
 
+/**
+ * 受信箱の 画面の mode（"inbox" か "inbox:<組>"）で 出す メール。
+ * "inbox:security2" は 3週目の ステージの、全員に 来た メールだけ（docs/design/19_案件の構成.md §4）。
+ */
+export function inboxMails(mode: string): readonly SecurityMail[] {
+  if (mode === "inbox:security2" && SECURITY.security2) return SECURITY.security2.mails;
+  return SECURITY_MAILS;
+}
+
 // ── メール ──
 
 /** その 所を 押した とき: 怪しい 所なら その 点（kind）と 説明、ちがえば null。 */
@@ -40,8 +49,11 @@ export function kindsOf(mail: SecurityMail): SecurityCheckKind[] {
 export type MailVerdict = "safe" | "fake";
 
 /** 全部の メールを 正しく 分けたか（怪しい メールは 全部の 点を 見つけた）。 */
-export function inboxDone(done: Record<string, MailVerdict | undefined>): boolean {
-  return SECURITY_MAILS.every((m) => done[m.id] === (m.fake ? "fake" : "safe"));
+export function inboxDone(
+  done: Record<string, MailVerdict | undefined>,
+  mails: readonly SecurityMail[] = SECURITY_MAILS,
+): boolean {
+  return mails.every((m) => done[m.id] === (m.fake ? "fake" : "safe"));
 }
 
 // ── パスワード（練習用） ──
@@ -132,6 +144,11 @@ export function judgePromise(
 
 export type PaperState = "desk" | "hand" | "drawer";
 export type UsbState = "none" | "floor" | "taken";
+/**
+ * 3週目（security2）: ほかの 席の 画面の 怪しい メールと「！」の 印。
+ * none = 無い・all = 全員の 画面に 出て いる・safe = NMチャットで 知らせて、印が 消えた。
+ */
+export type AlertState = "none" | "all" | "safe";
 export interface SecurityScene {
   /** 自分の パソコンの 画面が ロック されて いるか。 */
   locked: boolean;
@@ -139,6 +156,9 @@ export interface SecurityScene {
   usb: UsbState;
   /** スマホに 届いた コード（無ければ ""）。 */
   code: string;
+  alert: AlertState;
+  /** 山田さんと 田中さんの 前の 話（となりの 席の 画面が 赤く なる）を 見せて いる。 */
+  kako: boolean;
 }
 
 export const INITIAL_SECURITY: SecurityScene = {
@@ -146,7 +166,12 @@ export const INITIAL_SECURITY: SecurityScene = {
   paper: "desk",
   usb: "none",
   code: "",
+  alert: "none",
+  kako: false,
 };
+
+/** この 状態を 使う ステージ（security と、3週目の security2）。 */
+export const SECURITY_STAGES: readonly string[] = ["security", "security2"];
 
 /** 台本の fx（fx:<id>）で 状態を 変える。知らない id は そのまま。 */
 export function applySecurityFx(s: SecurityScene, id: string): SecurityScene {
@@ -168,6 +193,15 @@ export function applySecurityFx(s: SecurityScene, id: string): SecurityScene {
       return { ...s, usb: "floor" };
     case "usb-taken":
       return { ...s, usb: "taken" };
+    // 3週目（security2）
+    case "mail-all":
+      return { ...s, alert: "all" };
+    case "safe":
+      return { ...s, alert: "safe" };
+    case "kako":
+      return { ...s, kako: true };
+    case "ima":
+      return { ...s, kako: false };
     default:
       return s;
   }
@@ -177,6 +211,6 @@ export const useSecurity = create<SecurityScene>(() => ({ ...INITIAL_SECURITY })
 
 // 台本の fx は、3D が まだ 読みこみ中でも 受け取る（この ステージの 間だけ）
 questEvents.on((name) => {
-  if (!name.startsWith("fx:") || usePlay.getState().stageId !== "security") return;
+  if (!name.startsWith("fx:") || !SECURITY_STAGES.includes(usePlay.getState().stageId)) return;
   useSecurity.setState((s) => applySecurityFx(s, name.slice(3)));
 });

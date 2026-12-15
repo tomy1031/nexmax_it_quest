@@ -30,6 +30,7 @@ import shitsumon from "@content/stages/shitsumon.json";
 import irai from "@content/stages/irai.json";
 import mail from "@content/stages/mail.json";
 import security from "@content/stages/security.json";
+import security2 from "@content/stages/security2.json";
 import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import skillsheet from "@content/stages/skillsheet.json";
@@ -135,6 +136,7 @@ const STAGES = [
   denwa,
   mail,
   security,
+  security2,
   shitsumon,
   denwaAdv,
   shitsumonAdv,

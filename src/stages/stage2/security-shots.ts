@@ -50,3 +50,29 @@ export const SECURITY_SHOTS: Record<string, Shot> = {
     fov: 42,
   },
 };
+
+// ── 3週目の ステージ security2「見つけたら、伝えて、知らせる」（docs/design/19_案件の構成.md §4） ──
+
+/** 机の 島の 机の x（OfficeFloorScene の BENCH_X と 同じ）。 */
+const SEC2_BENCH_X = [-4.2, -2.6, 0.2, 1.8];
+/** となりの 席（自分の 席の 左。手前の 列の ノートパソコン）。前の 話では 田中さん（架空）の 席。 */
+export const SEC2_NEXT_X = 0.2;
+/** 手前の 列の ノートパソコンの 画面（自分の 席の ほか。+z を 向いて 少し うしろに たおれて いる）。 */
+export const SEC2_LAPTOPS: V3[] = SEC2_BENCH_X.filter((x) => x !== SEC_MY_DESK[0]).map((x) => [
+  x,
+  0.8457,
+  0.2242,
+]);
+export const SEC2_LAPTOP_TILT = -0.297;
+/** おくの 列の モニターの 画面（-z を 向く）。 */
+export const SEC2_MONITORS: V3[] = SEC2_BENCH_X.map((x) => [x, 1.0525, -0.378]);
+
+/** 台本の focus で 使う カメラ。 */
+export const SECURITY2_SHOTS: Record<string, Shot> = {
+  // となりの 席の パソコン（同じ メール）
+  "sec2-next": { pos: [0.55, 1.25, 1.35], look: [0.2, 0.86, 0.25], fov: 40 },
+  // オフィスの 全部の 席（画面の 上の「！」）
+  "sec2-room": { pos: [4.2, 2.7, 4.2], look: [-1.4, 0.9, -0.2], fov: 55 },
+  // 前の 話（田中さんの 席。赤い 画面と 名前の 札）
+  "sec2-tanaka": { pos: [0.85, 1.35, 1.55], look: [0.0, 0.92, 0.3], fov: 44 },
+};

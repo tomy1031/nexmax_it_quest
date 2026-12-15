@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 31");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 32");
 
-  // 全 31 ステージが 8 エリア（日と 週。2週目の 週末の 京都・1週目の SES の 面接を 足した）に 整理されている（docs/design/13_週ごとの並び.md §3）
+  // 全 32 ステージが 8 エリア（日と 週。2週目の 週末の 京都・1週目の SES の 面接・3週目の 見つけたら 知らせるを 足した）に 整理されている（docs/design/13_週ごとの並び.md §3）
   const all = await allSpots(page);
-  expect(all).toHaveLength(31);
+  expect(all).toHaveLength(32);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // ランチの あとは セキュリティ。バグ探し（ステージ2）は まだ 開かない（tomy さん 2026-12-12）
@@ -196,9 +196,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area6-kyoto.png" });
 
-  // エリア7（3週目）→ 3けん
+  // エリア7（3週目）→ 4けん（不在票の あとに「見つけたら、伝えて、知らせる」）
   await page.getByTestId("area-tab-week3").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["kusuri", "byoin", "yubin"]);
+  await expect.poll(() => areaSpotIds(page)).toEqual(["kusuri", "byoin", "yubin", "security2"]);
   await page.getByTestId("stage-tab-yubin").click();
   await expect(page.getByTestId("stage-card-yubin")).toBeVisible();
 

@@ -1485,6 +1485,22 @@ export const securityFile = z.object({
   }),
   /** 研修の おわりに 書く 約束（1文）。 */
   promise: z.object({ context: z.string().min(1), field: shitsumonField }),
+  /**
+   * 3週目の ステージ security2「見つけたら、伝えて、知らせる」（docs/design/19_案件の構成.md §4）。
+   * mails は 全員に 来た メール（受信箱 inbox:security2 で 出す。今の 受信箱には 出さない）。
+   * promise は おわりの 約束の 1文（promise:security2。help と hints は 画面の 上の 案内）。
+   */
+  security2: z
+    .object({
+      mails: z.array(securityMail).min(1),
+      promise: z.object({
+        context: z.string().min(1),
+        field: shitsumonField,
+        help: learnerText,
+        hints: z.array(learnerText).min(1),
+      }),
+    })
+    .optional(),
 });
 export type SecurityData = z.infer<typeof securityFile>;
 

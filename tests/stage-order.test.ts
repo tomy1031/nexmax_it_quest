@@ -58,7 +58,7 @@ describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）",
     expect(tabs("week1end")).toEqual([3, "nomikai", "kaerimichi", "supermarket"]);
     expect(tabs("week2")).toEqual(["ame", "mail", "denwa", "yakusho", "ginko", "gomi"]);
     expect(tabs("weekend2")).toEqual(["kyoto"]);
-    expect(tabs("week3")).toEqual(["kusuri", "byoin", "yubin"]);
+    expect(tabs("week3")).toEqual(["kusuri", "byoin", "yubin", "security2"]);
     expect(tabs("later")).toEqual(["shogai", "kyuryo", "yukyu", "bosai"]);
   });
 

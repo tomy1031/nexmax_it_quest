@@ -47,6 +47,7 @@ import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import security from "@content/stages/security.json";
+import security2 from "@content/stages/security2.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
@@ -117,6 +118,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   yubin: "receipt",
   bosai: "smartphone",
   security: "pin",
+  security2: "chat",
   irai: "menu",
   kintai: "clock",
   yukyu: "wave",
@@ -291,6 +293,7 @@ export function StageSelect() {
   const isOpen = (tab: StageTab) => states.find((s) => s.node.tab === tab)?.open ?? false;
   const stage2Open = isOpen(2);
   const securityOpen = isOpen("security");
+  const security2Open = isOpen("security2");
   const iraiOpen = isOpen("irai");
   const kintaiOpen = isOpen("kintai");
   const yukyuOpen = isOpen("yukyu");
@@ -2079,6 +2082,25 @@ export function StageSelect() {
                   )}
 
                   {/* 不在票と 再配達（docs/design/08_ランチと飲み会.md §5-7） */}
+                  {/* 見つけたら、伝えて、知らせる（3週目。docs/design/19_案件の構成.md §4） */}
+                  {tab === "security2" && (
+                    <StageTicketCard
+                      stageNo="security2"
+                      badgeKey="select.security2"
+                      stageId="security2"
+                      stage={security2}
+                      stops={SECURITY2_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d6e2f0_0%,#eef3f9_55%,#fde9e7_100%)]"
+                      badgeBg="bg-[#2b4a6f]"
+                      unlocked={security2Open}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/security2?from=${section}` : "/stage/security2")
+                      }
+                    />
+                  )}
+
                   {tab === "yubin" && (
                     <StageTicketCard
                       stageNo="yubin"
@@ -2282,6 +2304,12 @@ const SECURITY_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mail", key: "security.stop2" },
   { img: "smartphone", key: "security.stop3" },
   { img: "chat", key: "security.stop4" },
+];
+
+const SECURITY2_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "mail", key: "security2.stop1" },
+  { img: "speak", key: "security2.stop2" },
+  { img: "chat", key: "security2.stop3" },
 ];
 
 const KYURYO_STOPS: readonly { img: string; key: UiKey }[] = [

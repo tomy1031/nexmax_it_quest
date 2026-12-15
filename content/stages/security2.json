@@ -1,0 +1,560 @@
+{
+  "id": "security2",
+  "title": "会社の データを 守る：見つけたら、伝えて、知らせる",
+  "subtitle": "3週目の 朝。怪しい メールから、チームの 全員を 守ります。",
+  "day": "04-22",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "見つける"
+    },
+    {
+      "no": 2,
+      "title": "ヘンディさんに 伝える"
+    },
+    {
+      "no": 3,
+      "title": "全員に 知らせる"
+    }
+  ],
+  "words": [
+    {
+      "word": "至急",
+      "en": "urgent"
+    },
+    {
+      "word": "差出人",
+      "en": "sender"
+    },
+    {
+      "word": "全員",
+      "en": "everyone / all members"
+    },
+    {
+      "word": "知らせる",
+      "en": "to let (everyone) know"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-mitsukeru",
+      "chapter": 1,
+      "title": "おかしい メール",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shikyu", "sashidashinin", "zenin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "reset"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "おはよう ございます！ 3週目の 朝です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "自分の 席に、メールが 来て います。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で メールを 見よう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["shikyu"],
+            "look": {
+              "target": "my-desk",
+              "text": "右の 島の、パソコンが 光って いる 席を クリックしましょう。"
+            },
+            "near": "水色に 光って いる 机が、あなたの 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "sec-pc"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "「至急」の メールです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "急いで 押す 前に、よく 見ましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "怪しい 所を、自分で 押して 見つけます。"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "inbox:security2"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "怪しい 所を 見つけました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "差出人が 1字 ちがいます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「至急」「30分」は、急がせる 言葉です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "リンクは 押しません。メールを 閉じます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "mail-all"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あれ？ となりの 席の パソコンを 見て。"
+        },
+        {
+          "t": "objective",
+          "text": "となりの 席の パソコンを 見よう",
+          "target": "sec2-next",
+          "arrow": true,
+          "hints": ["自分の 席の 左の、赤い「！」の パソコンを クリックしましょう。"],
+          "ladder": {
+            "words": ["zenin"],
+            "look": {
+              "target": "sec2-next",
+              "text": "自分の 席の 左の、赤い「！」の パソコンを クリックしましょう。"
+            },
+            "near": "赤い「！」が ある 机は、あなたの となりです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:sec2-next"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "sec2-next"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "同じ メールです！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "sec2-room"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「！」が 見えますか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "全員の パソコンに、同じ メールが 来て います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "まだ だれも 気づいて いません。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-tsutaeru",
+      "chapter": 2,
+      "title": "ヘンディさんに 伝える",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["ayashii", "tsutaeru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "reset"
+        },
+        {
+          "t": "fx",
+          "id": "mail-all"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "全員に、怪しい メールが 来て います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あなたは 押しませんでした。でも…"
+        },
+        {
+          "t": "choice",
+          "prompt": "あなたは 押して いません。次に どう しますか。",
+          "options": [
+            {
+              "text": "自分は 押さないので、何も しない。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。ほかの 人が 押すかも しれません。だれかに 伝えましょう。"
+                }
+              ]
+            },
+            {
+              "text": "すぐ ヘンディさんに 伝える。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。先輩に 伝えると、みんなを 守れます。"
+                }
+              ]
+            },
+            {
+              "text": "メールを 消して、忘れる。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。自分が 消しても、ほかの 人の メールは 残ります。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんの 席へ 行きましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 伝えよう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"],
+          "ladder": {
+            "words": ["tsutaeru"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 島の、ヘンディさんを クリックしましょう。"
+            },
+            "near": "頭の 上に 印が ある 人が、ヘンディさんです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おはよう ございます。どう しましたか。"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "ayashii-mail"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "メールを 見ました。本当に 怪しいですね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "全員に 来て いるので、全員に 知らせます。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい。チャットで 知らせます。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-shiraseru",
+      "chapter": 3,
+      "title": "全員に 知らせる",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shiraseru", "zenin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "fx",
+          "id": "reset"
+        },
+        {
+          "t": "fx",
+          "id": "mail-all"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "NMチャットの #general は、全員が 読みます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "だれに・何が・何を しないで ほしいか。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で、全員に 知らせよう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["shiraseru"],
+            "look": {
+              "target": "my-desk",
+              "text": "右の 島の、パソコンが 光って いる 席を クリックしましょう。"
+            },
+            "near": "水色に 光って いる 机が、あなたの 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "nmchat",
+          "mode": "post:ayashii-mail"
+        },
+        {
+          "t": "focus",
+          "target": "sec2-room"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "オフィスを 見て ください。"
+        },
+        {
+          "t": "fx",
+          "id": "safe"
+        },
+        {
+          "t": "pause",
+          "ms": 1800
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「！」が 消えました！ 全員 読みました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "だれも 押して いません。守れました！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう。前の 話を しますね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "前に、山田さんも 怪しい メールを 見ました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "山田さんは、1人に だけ 言いました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "kako"
+        },
+        {
+          "t": "focus",
+          "target": "sec2-tanaka"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "これは 前の 話です。田中さんの 席です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "田中さんは、知らせを 見て いません。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "だから、リンクを 押して しまいました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "ima"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "田中さんは、知らなかった だけです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "1人に 言うだけでは、足りません。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "全員に 知らせると、全員を 守れます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "zenin-ni-shiraseru"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日の 約束を 1文で 書きましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "promise:security2"
+        },
+        {
+          "t": "memo-add",
+          "id": "security2-yakusoku",
+          "title": "見つけたら、伝えて、知らせる",
+          "text": "怪しい メールは 押さない（差出人の アドレスを 1字ずつ 見る・「至急」に 気を つける）→ すぐ ヘンディさんに 伝える（呼ぶ・見つけた こと・して いない こと）→ NMチャットで 全員に 知らせる（みなさん、・何が 来たか・〜ないで ください）"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「見つけたら、伝えて、知らせる」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

@@ -85,6 +85,7 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   expect(all.find((s) => s.id === "toritsugi")?.locked).toBe(true);
   expect(all.find((s) => s.id === "bosai")?.locked).toBe(true);
   expect(all.find((s) => s.id === "yubin")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "security2")?.locked).toBe(true);
   expect(all.find((s) => s.id === "kyuryo")?.locked).toBe(true);
   // 先輩の 依頼も まだ 開かない（ステージ2（バグ探し）の あと）
   expect(all.find((s) => s.id === "irai")?.locked).toBe(true);
