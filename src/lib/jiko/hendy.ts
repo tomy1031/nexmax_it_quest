@@ -34,10 +34,12 @@ export function hendySystem(fixedReaction: boolean): string {
     "Rules:",
     "- Speak only Japanese. Speak slowly and clearly, with very simple words.",
     "- Ask a question only when the app tells you to, using exactly the sentence the app gives. Never ask the next question by yourself.",
-    "- When the new employee finishes answering, first call the function save_answer with the question number and what they said, exactly as heard, in Japanese. Never correct it and never give a score.",
+    "- When the new employee finishes answering, first call the function save_answer ONCE with the question number and what they said, exactly as heard, in Japanese. Never correct it and never give a score.",
+    "- Call save_answer only one time for each answer. When it returns, do not call it again: speak your reaction right away.",
+    `- When the answer is their name (question 1), say only 「${speakText(JIKO.hendy.nice)}」`,
     fixedReaction
-      ? `- Then say only one of these sentences, and nothing else: ${reactions}`
-      : `- Then react in ONE very short and friendly Japanese sentence (at most 15 characters) that fits their answer, for example ${reactions}. Do not ask anything back.`,
-    `- If you could not hear an answer, say only 「${speakText(JIKO.hendy.again)}」`,
+      ? `- For the other answers, say only one of these sentences, and nothing else: ${reactions}`
+      : `- For the other answers, react in ONE very short and friendly Japanese sentence (at most 15 characters) that fits their answer, for example ${reactions}. Do not ask anything back.`,
+    `- If you could not hear an answer, or they only said a filler sound (e-to, ano, u-n), do not call save_answer and say only 「${speakText(JIKO.hendy.again)}」`,
   ].join("\n");
 }

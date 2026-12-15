@@ -19,6 +19,7 @@ export interface FakeLiveScript {
   fail?: "network" | "model" | "key";
   /**
    * 聞きとった 文字の あとに、相手が この 名前の 処理を 呼ぶ（引数は { answer: 聞きとった 文字 }）。
+   * 本物と 同じく、処理の すぐ あとに 区切りが 来て、反応の 声は その あと（区切り なし）。
    * 自己紹介の 記録の ファンクションコーリング（docs/design/17_自己紹介.md）を ためす。
    */
   tool?: string;
@@ -43,8 +44,19 @@ export function openFakeLive(script: FakeLiveScript, emit: (e: LiveEvent) => voi
       later(() => {
         if (heard) emit({ type: "heard", text: heard });
       }, 40);
-      if (script.tool && heard)
-        later(() => emit({ type: "tool", name: script.tool!, args: { answer: heard } }), 200);
+      if (script.tool && heard) {
+        // 本物と 同じ 順（scripts/hendy_probe.ts で 確かめた）: 処理を 2回 呼ぶ → すぐ ターンの 区切り →
+        // その あとで 反応の 声（反応の あとには 区切りが 来ない）
+        const call = () => emit({ type: "tool", name: script.tool!, args: { answer: heard } });
+        later(call, 120);
+        later(() => emit({ type: "turn" }), 130);
+        later(call, 160);
+        later(() => emit({ type: "turn" }), 170);
+        later(() => emit({ type: "speaking", on: true }), 400);
+        later(() => emit({ type: "said", text: script.reply ?? "OK" }), 450);
+        later(() => emit({ type: "speaking", on: false }), 700);
+        return;
+      }
       respond(script.reply ?? "OK");
     },
     prompt(text: string) {

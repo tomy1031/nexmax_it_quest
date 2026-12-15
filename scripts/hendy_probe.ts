@@ -42,7 +42,7 @@ const ONE_WORD: Answer[] = [
 const TROUBLE: Answer[] = [
   "えーと……",
   "コンピューター サイエンス。",
-  "はい。",
+  "わかりません。",
   null,
   "日本で 富士山に 行きたいです。写真を とりたいです。",
 ];
@@ -103,7 +103,7 @@ interface TurnLog {
   heard: string;
   saved: Record<string, unknown>[];
   reply: string;
-  /** 反応の あと 3秒の 間に、さらに 届いた もの（ターンが 2つに 分かれて いないか）。 */
+  /** 反応の あと 5秒の 間に、さらに 届いた もの（ターンが 2つに 分かれて いないか）。 */
   late: Ev[];
   /** 学生の 声を 送り おわってから、最初の ターンの 区切りまで（ミリ秒）。 */
   replyMs: number | null;
@@ -311,8 +311,8 @@ async function runScenario(sc: Scenario) {
     const firstTurnIdx = conn.events.length;
     const replyMs = gotTurn ? (conn.events[firstTurnIdx - 1]?.t ?? sentAt) - sentAt : null;
     const appReply = joined(conn.events.slice(from, firstTurnIdx), "said");
-    // 3. ターンが 分かれて いないか、3秒 待って 見る
-    await sleep(3000);
+    // 3. ターンが 分かれて いないか、5秒 待って 見る
+    await sleep(5000);
     const mine = conn.events.slice(from);
     const late = conn.events.slice(firstTurnIdx);
     turns.push({
