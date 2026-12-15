@@ -50,33 +50,19 @@ describe("1日の 時計（docs/design/12_1日目の流れ.md §7-2）", () => {
     }
   });
 
-  it("1日目は stage-order の 並び（ステージ1 → … → コンビニ）を そのまま 使う", () => {
+  it("1日目は stage-order の 並び（入社の 日: ステージ1 → ランチ → バグ探し → コンビニ）を そのまま 使う", () => {
     const day1 = DAY_CLOCKS.find((d) => d.id === "day1")!;
-    expect(day1.steps.map((s) => s.node.save)).toEqual([
-      "stage1",
-      "lunch",
-      "security",
-      "stage2",
-      "irai",
-      "kintai",
-      "konbini",
-    ]);
+    expect(day1.steps.map((s) => s.node.save)).toEqual(["stage1", "lunch", "stage2", "konbini"]);
     expect(dayClockOfSave("konbini")?.id).toBe("day1");
-    expect(dayClockOfArea("day1pm")?.id).toBe("day1");
+    expect(dayClockOfArea("join")?.id).toBe("day1");
     expect(dayClockOfSave("supermarket")).toBeUndefined();
+    // セキュリティ・依頼・勤怠は 第3週・第4週の エリアに 動いたので、1日目の 時計には 出ない（2026-12-15）
+    expect(dayClockOfSave("security")).toBeUndefined();
   });
 
   it("印: クリアした 所は done、まだの いちばん 前が now（1つだけ）、のこりは later", () => {
     const day1 = dayClockOfSave("stage1")!;
-    expect(stepMarks(day1, {})).toEqual([
-      "now",
-      "later",
-      "later",
-      "later",
-      "later",
-      "later",
-      "later",
-    ]);
+    expect(stepMarks(day1, {})).toEqual(["now", "later", "later", "later"]);
     const m = stepMarks(day1, { stage1: done, lunch: done });
     expect(m.slice(0, 3)).toEqual(["done", "done", "now"]);
     expect(m.filter((x) => x === "now")).toHaveLength(1);

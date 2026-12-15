@@ -49,7 +49,7 @@ for (const viewport of [
       await page.goto("/");
       for (const route of [
         { screen: "osaka-planet-screen", url: "/stages", label: "globe" },
-        { screen: "stage-select-screen", url: "/stages?area=day1", label: "area" },
+        { screen: "stage-select-screen", url: "/stages?area=join", label: "area" },
       ]) {
         const button = page.getByTestId("daily-quiz-open");
         const status = page.getByTestId("daily-quiz-status");
