@@ -514,14 +514,16 @@ if (typeof window !== "undefined") void loadFaceAtlas();
 /** まるい目の高さ（顔の絵の高さに対する わりあい）。tomy さん「目の大きさバランス整えて」（2026-11-23）で 0.2 → 0.16。 */
 const EYE_H = 0.16;
 
-/** Codex の顔のパーツで顔を描く（docs/codex/face_parts.md）。 */
-function paintFaceParts(
+/** 着替えのボタンと3Dの顔で、同じ向き・色・表情を描く。Hは顔全体の絵の高さ。 */
+export function drawEyePair(
   ctx: CanvasRenderingContext2D,
-  W: number,
+  cfg: Pick<AvatarLook, "eyes" | "eyeColor" | "eyeMotif">,
+  cx: number,
+  ey: number,
+  gap: number,
   H: number,
-  cfg: AvatarLook,
-  open: boolean,
-  expr: Expression,
+  open = true,
+  expr: Expression = "normal",
 ) {
   const eyes = (cfg.eyes ?? "round") as EyeStyle;
   const [sheet, row] = EYE_SLOTS[eyes] ?? ["face_eyes", 0];
@@ -531,36 +533,11 @@ function paintFaceParts(
   // 目の形ごとの大きさの ちがいを ちぢめる（面積で くらべる。大きい キラキラは少し小さく、小さい目は少し大きく）
   const rb = faceCell(sheet, 0, row);
   const size = (b: typeof rb) => (b ? Math.sqrt(b[2] * b[3]) : 1);
-  const se = r0 && rb ? s * (size(r0) / size(rb)) ** 0.7 : s;
-  const cx = W * 0.25;
-  const gap = W * 0.066;
-  const ey = H * 0.556;
-
-  // ほっぺ（6種類＋なし）
-  const cheek = cfg.cheek ?? (cfg.blush === false ? "none" : "round");
-  if (cheek !== "none") {
-    const cc = CHEEK_COLS[cheek] ?? 0;
-    const alpha = cheek === "freckles" ? 0.85 : cheek === "heart" ? 0.78 : 0.39;
-    const cScale = cheek === "freckles" ? s * 0.78 : s * 0.72;
-    for (const sx of [-1, 1]) {
-      drawFacePart(ctx, "face_cheeks", cc, 0, cx + sx * W * 0.092, H * 0.634, cScale, {
-        mirror: sx > 0,
-        alpha,
-      });
-    }
-  }
-
-  // まゆ（髪の色。びっくりは高い山・考えるは ななめ。ふつう・にこにこは 選んだ形）
-  const baseBrow = EYEBROW_COLS[cfg.eyebrow ?? "soft"] ?? 0;
-  const brow = expr === "surprised" ? 4 : expr === "thinking" ? 5 : baseBrow;
-  const browY = H * (expr === "surprised" ? 0.437 : 0.448);
-  for (const sx of [-1, 1]) {
-    drawFacePart(ctx, "face_mouth", brow, 0, cx + sx * gap, browY, s * 0.73, {
-      mirror: sx > 0,
-      tint: darker(cfg.hair, 0.85),
-    });
-  }
-
+  // 縦長の絵が眉・ほっぺに接触しないよう、開いた目の高さに上限を設ける。
+  const se =
+    r0 && rb
+      ? Math.min(s * (size(r0) / size(rb)) ** 0.7, (H * 0.156) / rb[3], (H * 0.195) / rb[2])
+      : s;
   // 目（とじる・にこにこ・びっくり・考える は列を切りかえる。ウィンクは片目だけ閉じる）
   const baseCol =
     !open || (eyes === "peace" && expr === "normal")
@@ -611,6 +588,57 @@ function paintFaceParts(
       irisColor: !noIris ? cfg.eyeColor : undefined,
     });
   }
+}
+
+/** Codex の顔のパーツで顔を描く（docs/codex/face_parts.md）。 */
+function paintFaceParts(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  cfg: AvatarLook,
+  open: boolean,
+  expr: Expression,
+) {
+  const s = (H * EYE_H) / (faceCell("face_eyes", 0, 0)?.[3] ?? 81);
+  const cx = W * 0.25;
+  const gap = W * 0.066;
+  const ey = H * 0.559;
+
+  // ほっぺ（6種類＋なし）
+  const cheek = cfg.cheek ?? (cfg.blush === false ? "none" : "round");
+  if (cheek !== "none") {
+    const cc = CHEEK_COLS[cheek] ?? 0;
+    const alpha = cheek === "freckles" ? 0.85 : cheek === "heart" ? 0.78 : 0.39;
+    const cScale = cheek === "freckles" ? s * 0.78 : s * 0.72;
+    for (const sx of [-1, 1]) {
+      drawFacePart(ctx, "face_cheeks", cc, 0, cx + sx * W * 0.095, H * 0.654, cScale, {
+        mirror: sx > 0,
+        alpha,
+      });
+    }
+  }
+
+  // まゆ（髪の色。びっくりは高い山・考えるは ななめ。ふつう・にこにこは 選んだ形）
+  const baseBrow = EYEBROW_COLS[cfg.eyebrow ?? "soft"] ?? 0;
+  const brow = expr === "surprised" ? 4 : expr === "thinking" ? 5 : baseBrow;
+  const browY = H * (expr === "surprised" ? 0.433 : 0.447);
+  for (const sx of [-1, 1]) {
+    drawFacePart(
+      ctx,
+      "face_mouth",
+      brow,
+      0,
+      cx + sx * gap,
+      browY - (expr === "thinking" && sx > 0 ? H * 0.023 : 0),
+      s * 0.68,
+      {
+        mirror: sx > 0,
+        tint: darker(cfg.hair, 0.85),
+      },
+    );
+  }
+
+  drawEyePair(ctx, cfg, cx, ey, gap, H, open, expr);
 
   // 鼻（はだの色を こくした 選んだ形）
   const noseCol = NOSE_COLS[cfg.nose ?? "dot"] ?? 0;
@@ -761,7 +789,7 @@ function paintFaceFallback(
     ctx.fillStyle = "rgba(255,120,140,0.42)";
     for (const sx of [-1, 1]) {
       ctx.beginPath();
-      ctx.ellipse(cx + sx * W * 0.092, H * 0.635, W * 0.03, H * 0.036, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + sx * W * 0.095, H * 0.635, W * 0.03, H * 0.036, 0, 0, Math.PI * 2);
       ctx.fill();
     }
   }

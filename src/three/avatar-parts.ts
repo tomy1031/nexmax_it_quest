@@ -554,6 +554,10 @@ export function pickParts(scene: THREE.Object3D, cfg: AvatarConfig): AvatarParts
       out.head.push(m);
     } else {
       m.position.copy(src.position);
+      // 細身の上着でもボタン・結び目の裏が身頃に接するようにする。
+      if (name === "brass_suitButtons") m.position.z -= cfg.figure === "f" ? 0.007 : 0.004;
+      if (name === "tie_suitRibbon") m.position.z -= 0.01;
+      if (name === "tie_suitTie") m.position.z -= 0.002;
       out.body.push(m);
     }
   });

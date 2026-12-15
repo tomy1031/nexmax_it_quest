@@ -595,13 +595,30 @@ function getHeadGeo(photo: boolean): THREE.BufferGeometry {
     const y = pos.getY(i) / HEAD_R;
     const z = pos.getZ(i) / HEAD_R;
     const lower = THREE.MathUtils.smoothstep(-y, 0, 1);
-    const px = x * 1.08 * (1 - 0.074 * lower - 0.048 * THREE.MathUtils.smoothstep(-y, 0.52, 1));
+    // 耳の後ろで短髪の内面を頭が突き抜けないよう、後頭部を襟足に向かって絞る。
+    // 正面と耳の付け根、写真の投影面には触れない。
+    const nape =
+      THREE.MathUtils.smoothstep(-z, 0.12, 0.5) *
+      THREE.MathUtils.smoothstep(-y, -0.04, 0.29) *
+      (1 - THREE.MathUtils.smoothstep(-y, 0.38, 0.78));
+    const px =
+      x *
+      1.08 *
+      (1 - 0.08 * nape - 0.088 * lower - 0.046 * THREE.MathUtils.smoothstep(-y, 0.52, 1));
     const py = y * 0.95 * (1 - 0.047 * lower) + 0.045 * lower * x * x;
     // 下あごの中心を少し前へ。口の下からあご先に丸みを残し、首側へ折り返す。
     const jaw = THREE.MathUtils.smoothstep(-y, 0.22, 1);
     const chin = jaw * (1 - 0.78 * x * x);
     const pz =
-      z + 0.254 * chin + 0.21 * x * x * THREE.MathUtils.smoothstep(z, 0.32, 0.76) * (1 - lower);
+      z * (1 - 0.08 * nape) +
+      0.276 * chin +
+      // 目の中央からこめかみまで曲率を緩め、斜めからも奥の瞳に幅を残す。
+      0.31 *
+        x *
+        x *
+        THREE.MathUtils.smoothstep(z, 0.3, 0.73) *
+        (1 - lower) *
+        (1 - THREE.MathUtils.smoothstep(y, 0.06, 0.42));
     pos.setXYZ(i, HEAD_R * px, HEAD_R * py, HEAD_R * pz);
     // 正面は平面投影に近づける。左右の目・口角を球の経線に引きずらせない。
     const front = THREE.MathUtils.smoothstep(z, 0.24, 0.68);

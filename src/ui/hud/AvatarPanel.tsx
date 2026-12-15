@@ -39,14 +39,14 @@ import {
   type HairGroup,
 } from "@/three/avatar-presets";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
-import type { Expression } from "@/three/chibi";
+import { drawEyePair, type Expression } from "@/three/chibi";
 import {
   CHEEK_COLS,
   EYEBROW_COLS,
-  EYE_SLOTS,
+  loadFaceAtlas,
   MOTIFS,
   SIMPLE_EYES,
-  drawSimpleEye,
+  type EyeMotif,
   type AvatarLook as AvatarConfig,
   FACE_ATLAS,
   MOUTH_SLOTS,
@@ -188,22 +188,31 @@ const EYE_CHOICES = [
   })),
 ];
 
-function SimpleEyePair({
+function EyePair({
   style,
   skin,
   iris,
+  motif,
 }: {
   style: AvatarConfig["eyes"];
   skin: string;
   iris?: string;
+  motif?: EyeMotif | "classic";
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = ref.current?.getContext("2d");
     if (!ctx) return;
-    ctx.clearRect(0, 0, 152, 88);
-    for (const side of [-1, 1]) drawSimpleEye(ctx, style, 76 + side * 34, 44, 52, side, iris);
-  }, [style, iris]);
+    let live = true;
+    void loadFaceAtlas().then(() => {
+      if (!live) return;
+      ctx.clearRect(0, 0, 152, 88);
+      drawEyePair(ctx, { eyes: style, eyeColor: iris, eyeMotif: motif }, 76, 44, 36, 368);
+    });
+    return () => {
+      live = false;
+    };
+  }, [style, iris, motif]);
   return (
     <canvas
       ref={ref}
@@ -1095,8 +1104,10 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   <button
                     type="button"
                     className={`rounded-full border-2 px-3 py-1 text-xs font-extrabold text-white transition ${!avatar.eyeColor ? "border-[#146e4c] bg-[#1f9b6c]" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    aria-pressed={!avatar.eyeColor}
                     onClick={() => set({ eyeColor: undefined })}
                   >
+                    {!avatar.eyeColor && "✓ "}
                     <RubyText text={t("avatar.eyeColorDefault")} />
                   </button>
                   <label className="flex cursor-pointer items-center gap-2 rounded-full bg-[#5d493f] px-3 py-1 text-xs font-bold text-white">
@@ -1117,44 +1128,49 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                       style={{ background: c }}
                       onClick={() => set({ eyeColor: c })}
                       aria-label={c}
-                    />
+                      aria-pressed={avatar.eyeColor === c}
+                    >
+                      {avatar.eyeColor === c && (
+                        <IconCheck className="mx-auto h-4 w-4 text-white drop-shadow-md" />
+                      )}
+                    </button>
                   ))}
                 </div>
               </div>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(92px,1fr))] gap-2">
-                {EYE_CHOICES.map(({ style: e, label: key, classic }) => (
-                  <button
-                    key={classic ? "classic-" + e : e}
-                    type="button"
-                    aria-pressed={
-                      avatar.eyeMotif === (classic ? "classic" : undefined) && avatar.eyes === e
-                    }
-                    className={`flex flex-col items-center gap-1 rounded-2xl border-2 px-1 py-1.5 text-xs font-extrabold transition ${avatar.eyeMotif === (classic ? "classic" : undefined) && avatar.eyes === e ? "border-[#157864] bg-[#dbf7ed]" : "border-[#e7ddcc] bg-white hover:border-[#5fbfa5]"}`}
-                    onClick={() => set({ eyes: e, eyeMotif: classic ? "classic" : undefined })}
-                    data-testid={`avatar-eyes-${classic ? "classic-" : ""}${e}`}
-                  >
-                    {!classic && SIMPLE_EYES.some((style) => style === e) ? (
-                      <SimpleEyePair style={e} skin={avatar.skin} iris={avatar.eyeColor} />
-                    ) : (
-                      <EyePair style={e} skin={avatar.skin} />
-                    )}
-                    <RubyText text={t(key)} />
-                  </button>
-                ))}
-                {MOTIFS.map((motif, i) => {
-                  const [base, label] = MOTIF_LABELS[i]!;
-                  const active = avatar.eyeMotif === motif;
+                {EYE_CARDS.map(({ style, label, motif, id, suffix }) => {
+                  const active = avatar.eyeMotif === motif && avatar.eyes === style;
                   return (
                     <button
-                      key={motif}
+                      key={id}
                       type="button"
                       aria-pressed={active}
-                      data-testid={`avatar-eyes-${motif}`}
-                      className={`flex flex-col items-center gap-1 rounded-2xl border-2 px-1 py-1.5 text-xs font-extrabold transition ${active ? "border-[#157864] bg-[#dbf7ed]" : "border-[#c5dcdf] bg-[#f7ffff] hover:border-[#5fbfa5]"}`}
-                      onClick={() => set({ eyes: base, eyeMotif: motif })}
+                      data-testid={`avatar-eyes-${id}`}
+                      className={`relative flex flex-col items-center gap-1 rounded-2xl border-2 px-1 py-1.5 text-xs font-extrabold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155d55] ${active ? "border-[#157864] bg-[#dbf7ed]" : "border-[#e7ddcc] bg-white hover:border-[#5fbfa5]"}`}
+                      onClick={() => set({ eyes: style, eyeMotif: motif })}
                     >
-                      <EyePair style={base} skin={avatar.skin} motif={i} />
-                      <RubyText text={t(label)} />
+                      <EyePair
+                        style={style}
+                        skin={avatar.skin}
+                        iris={avatar.eyeColor}
+                        motif={motif}
+                      />
+                      <span>
+                        <RubyText text={t(label)} />
+                        {suffix && (
+                          <span className="ml-1 inline-block rounded-md bg-[#e2efec] px-1 text-[#145748]">
+                            {suffix}
+                          </span>
+                        )}
+                      </span>
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-1 right-1 rounded-full bg-[#116953] p-0.5 text-white"
+                        >
+                          <IconCheck className="h-4 w-4" />
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -1856,55 +1872,20 @@ const MOTIF_LABELS: [AvatarConfig["eyes"], UiKey][] = [
   ["jewel", "avatar.eyes.starry"],
   ["roly", "avatar.eyes.roly"],
 ];
-function EyePair({
-  style,
-  skin,
-  motif,
-}: {
-  style: AvatarConfig["eyes"];
-  skin: string;
-  motif?: number;
-}) {
-  const [name, row]: [string, number] =
-    motif === undefined
-      ? (EYE_SLOTS[style] ?? ["face_eyes", 0])
-      : ["motifs", Math.floor(motif / 4)];
-  const leftCol = style === "smile" ? 2 : style === "peace" ? 1 : 0;
-  const rightCol = style === "smile" || style === "wink" ? 2 : style === "peace" ? 1 : 0;
-  const leftBox = faceCell(name, motif === undefined ? leftCol : motif % 4, row);
-  const rightBox = faceCell(name, motif === undefined ? rightCol : motif % 4, row);
-  const ref = faceCell("face_eyes", 0, 0);
-  const sheet = FACE_ATLAS[name];
-  if (!leftBox || !rightBox || !ref || !sheet) return null;
-  const rb = faceCell(name, 0, row) ?? ref;
-  const baseK = (30 / ref[3]) * (Math.sqrt(ref[2] * ref[3]) / Math.sqrt(rb[2] * rb[3])) ** 0.7;
-  // 横に広い目（クール・ねこ目・ジト目など）も 76px の枠にすっきり収める
-  const maxW = Math.max(leftBox[2], rightBox[2]);
-  const maxH = Math.max(leftBox[3], rightBox[3]);
-  const k = Math.min(baseK, 30 / maxW, 34 / maxH);
-  const renderEye = (box: [number, number, number, number], flip: boolean) => (
-    <span
-      className="block shrink-0"
-      style={{
-        width: box[2] * k,
-        height: box[3] * k,
-        backgroundImage: `url(${faceSheetUrl(name)})`,
-        backgroundSize: `${sheet.w * k}px ${sheet.h * k}px`,
-        backgroundPosition: `${-box[0] * k}px ${-box[1] * k}px`,
-        transform: (motif === MOTIFS.indexOf("fox") ? !flip : flip) ? "scaleX(-1)" : undefined,
-      }}
-    />
-  );
-  return (
-    <span
-      className="flex h-11 w-[76px] items-center justify-center gap-1.5 rounded-[45%] shadow-inner"
-      style={{ background: skin }}
-    >
-      {renderEye(leftBox, false)}
-      {renderEye(rightBox, true)}
-    </span>
-  );
-}
+// 同じ名前の2種は番号、模様入りは星で区別する。保存には従来の識別子だけを使う。
+const EYE_CARDS = [
+  ...EYE_CHOICES.map(({ style, label, classic }) => ({
+    style,
+    label,
+    motif: classic ? ("classic" as const) : undefined,
+    id: classic ? "classic-" + style : style,
+    suffix: classic ? "2" : SIMPLE_EYES.some((e) => e === style) ? "1" : "",
+  })),
+  ...MOTIFS.map((motif, i) => {
+    const [style, label] = MOTIF_LABELS[i]!;
+    return { style, label, motif, id: motif, suffix: "✦" };
+  }),
+];
 
 function FacePartSingle({
   sheet,

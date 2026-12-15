@@ -352,11 +352,11 @@ export function drawSimpleEye(
     ctx.ellipse(u, v, w, h, 0, 0, 2 * Math.PI);
     ctx.fill();
   };
-  ctx.rotate(side * (soft ? 0.115 : sharp ? -0.045 : 0));
+  ctx.rotate(side * (soft ? 0.115 : sharp ? -0.018 : 0));
   if (sharp) {
     ctx.beginPath();
-    ctx.moveTo(-40, -13 + side * 7);
-    ctx.quadraticCurveTo(0, -28, 40, -13 - side * 7);
+    ctx.moveTo(-40, -12 + side * 3);
+    ctx.quadraticCurveTo(0, -36, 40, -12 - side * 3);
     ctx.lineTo(40, 40);
     ctx.lineTo(-40, 40);
     ctx.clip();
@@ -380,8 +380,8 @@ export function drawSimpleEye(
   glow.addColorStop(0.24, "#42282a");
   glow.addColorStop(1, iris);
   oval(0, 1, rx - 3, ry - 4, glow);
-  oval(-side * 1.8, -4, rx * 0.59, ry * 0.65, "#302025");
-  oval(-8, sharp ? -7 : -ry * 0.43, 7.5, 8.1, "#fffdf5");
+  oval(-side * 1.8 + (mood === "thinking" ? 3 : 0), -4, rx * 0.59, ry * 0.65, "#302025");
+  oval(-8, sharp ? -9 : -ry * 0.43, 7.5, 8.1, "#fffdf5");
   if (bright) oval(9, -7, 3.5, 3.5, "#fffdf5");
   oval(7, ry * 0.62, 5.2, 3.3, "rgba(255,224,159,.64)");
   ctx.restore();
