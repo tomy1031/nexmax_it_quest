@@ -167,7 +167,11 @@ for (const ch of (
   }
 }
 
-for (const k of ["story.1", "story.2", "story.3", "story.4", "story.5", "select.welcome"]) {
+for (const k of [
+  ...Object.keys(uiJson).filter((k) => /^story\.\d+$/.test(k)),
+  "story.today",
+  "select.welcome",
+]) {
   if (uiJson[k]) lines.push({ where: `ui:${k}`, text: uiJson[k]! });
 }
 
