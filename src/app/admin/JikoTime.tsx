@@ -86,14 +86,63 @@ export function JikoTimeScreen() {
   );
 }
 
-function Time({ onBack }: { onBack: () => void }) {
-  // 管理者の 画面の「自己紹介」タブから 開いた ときは、その クラス（?u=AUPP&c=1）
+/**
+ * ストーリーの 中の 自己紹介タイム（先生＝管理者の 端末で、入社式の「自己紹介を おねがいします」の あと。
+ * tomy さん 2026-12-15「自己紹介はストーリーの中で行うことです」。docs/design/17_自己紹介.md §3-1）。
+ * 「次へ 進む」を 押すと、学生の 画面と いっしょに 先生の ストーリーも 続きへ 進む（onReleased）。
+ * 「聞く 画面へ」で 閉じても、聞く 画面の ボタンから もう一度 開ける（onClose）。
+ */
+export function JikoTimeInStory({
+  onReleased,
+  onClose,
+}: {
+  onReleased: () => void;
+  onClose: () => void;
+}) {
+  const university = useGame((s) => s.profile.university);
+  const cohort = useGame((s) => s.profile.cohort);
+  return (
+    <div
+      className="bg-pastel-page pointer-events-auto absolute inset-0 z-30 flex flex-col overflow-hidden"
+      style={{
+        backgroundImage: `url(${import.meta.env.BASE_URL}img/ui/bg-sky-clouds.webp)`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+      data-testid="jiko-time"
+      data-where="story"
+    >
+      <Time
+        onBack={onClose}
+        backLabel="jiko.toListen"
+        onReleased={onReleased}
+        initialClass={{ university: university ?? "", cohort: cohort ?? 0 }}
+      />
+    </div>
+  );
+}
+
+function Time({
+  onBack,
+  backLabel = "jiko.toAdmin",
+  onReleased,
+  initialClass,
+}: {
+  onBack: () => void;
+  backLabel?: UiKey;
+  /** 「次へ 進む」の あと（ストーリーの 中では 続きへ 進む）。 */
+  onReleased?: () => void;
+  /** はじめに 出す クラス（無ければ URL の ?u=AUPP&c=1）。 */
+  initialClass?: { university: string; cohort: number };
+}) {
+  // 管理者の 画面の「自己紹介」タブから 開いた ときは、その クラス（?u=AUPP&c=1）。
+  // ストーリーの 中では、先生の 設定の 学校と 期（無ければ はじめの クラス）
   const [university, setUniversity] = useState<string>(() => {
-    const u = new URLSearchParams(window.location.search).get("u");
+    const u = initialClass?.university || new URLSearchParams(window.location.search).get("u");
     return UNIVERSITIES.find((x) => x === u) ?? UNIVERSITIES[0];
   });
   const [cohort, setCohort] = useState<number>(() => {
-    const c = Number(new URLSearchParams(window.location.search).get("c"));
+    const c = initialClass?.cohort || Number(new URLSearchParams(window.location.search).get("c"));
     return COHORTS.find((x) => x === c) ?? COHORTS[0];
   });
   const classKey = `${university}:${cohort}`;
@@ -293,6 +342,8 @@ function Time({ onBack }: { onBack: () => void }) {
     setSelected(null);
     setView("ready");
     setReleased(res.ok ? "done" : "local");
+    // ストーリーの 中では、「進みます」を 少し 見せてから 先生の ストーリーも 続きへ
+    if (onReleased) window.setTimeout(onReleased, 1600);
   };
 
   const counts = countStatus(records);
@@ -352,7 +403,7 @@ function Time({ onBack }: { onBack: () => void }) {
         />
         <span className="flex-1" />
         <button type="button" className="btn btn-ghost" onClick={onBack} data-testid="jiko-back">
-          <RubyText text={t("jiko.toAdmin")} />
+          <RubyText text={t(backLabel)} />
         </button>
       </header>
       {(where === "local" || (settings.live && !apiKey.trim())) && (

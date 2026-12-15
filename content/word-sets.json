@@ -1,0 +1,157 @@
+{
+  "$comment": "単語 セット（1週に 20語）と 単語 テスト（docs/design/04_ことばと読む補助.md §12）。授業の 資料（第1週・第2週の 授業の 詳細）の 単語の 表から 作った。ことばの 中身（読み・絵・英語）は content/words.json、読みは content/furigana.json から 出す。単語 テストの 読み（ひらがなを 打つ）は、漢字の ある ことばだけに 出す（正しい 読みは 読み方の データから 出す）。apart は 意味の 問題で いっしょに ならべない 組（英語が 近い）。",
+  "sets": [
+    {
+      "id": "w1",
+      "label": "第1週",
+      "title": "会社と あいさつ",
+      "case": "入社の 日",
+      "test": 1,
+      "words": [
+        {
+          "id": "kaisha"
+        },
+        {
+          "id": "shain"
+        },
+        {
+          "id": "shacho"
+        },
+        {
+          "id": "senpai"
+        },
+        {
+          "id": "nyusha"
+        },
+        {
+          "id": "shukkin"
+        },
+        {
+          "id": "taikin"
+        },
+        {
+          "id": "shigyo"
+        },
+        {
+          "id": "chikoku"
+        },
+        {
+          "id": "kyukei"
+        },
+        {
+          "id": "hiruyasumi"
+        },
+        {
+          "id": "jikoshokai"
+        },
+        {
+          "id": "shigoto"
+        },
+        {
+          "id": "tanto"
+        },
+        {
+          "id": "shitsumon"
+        },
+        {
+          "id": "kakunin"
+        },
+        {
+          "id": "gamen"
+        },
+        {
+          "id": "namae"
+        },
+        {
+          "id": "otsukaresama"
+        },
+        {
+          "id": "yoroshiku"
+        }
+      ],
+      "apart": [
+        ["kyukei", "hiruyasumi"],
+        ["shigyo", "shukkin"],
+        ["kaisha", "shigoto"],
+        ["otsukaresama", "yoroshiku"]
+      ]
+    },
+    {
+      "id": "w2",
+      "label": "第2週",
+      "title": "チケットと バグ",
+      "case": "はじめての チケット",
+      "test": 2,
+      "words": [
+        {
+          "id": "chorei"
+        },
+        {
+          "id": "nippo"
+        },
+        {
+          "id": "ticket"
+        },
+        {
+          "id": "bug"
+        },
+        {
+          "id": "genin"
+        },
+        {
+          "id": "shusei"
+        },
+        {
+          "id": "gokei"
+        },
+        {
+          "id": "kingaku"
+        },
+        {
+          "id": "keisan"
+        },
+        {
+          "id": "tadashii"
+        },
+        {
+          "id": "machigai"
+        },
+        {
+          "id": "shimekiri"
+        },
+        {
+          "id": "tochu"
+        },
+        {
+          "id": "kanryo"
+        },
+        {
+          "id": "review"
+        },
+        {
+          "id": "shiteki"
+        },
+        {
+          "id": "tsutaeru"
+        },
+        {
+          "id": "mitsukeru"
+        },
+        {
+          "id": "naosu"
+        },
+        {
+          "id": "tashikameru"
+        }
+      ],
+      "apart": [
+        ["shusei", "naosu"],
+        ["shusei", "review"],
+        ["shiteki", "review"],
+        ["gokei", "keisan"],
+        ["machigai", "bug"],
+        ["chorei", "nippo"]
+      ]
+    }
+  ]
+}

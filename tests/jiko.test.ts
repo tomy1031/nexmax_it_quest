@@ -19,7 +19,7 @@ import {
   type JikoPrep,
   type JikoRecord,
 } from "../src/lib/jiko/rules";
-import { cardsLine, prepFromAnswers } from "../src/lib/jiko/data";
+import { cardsLine, prepFromAnswers, syncFreeCards } from "../src/lib/jiko/data";
 import type { ClassAnswerRow } from "../src/lib/answers-rules";
 
 const DATA = jikoJson as JikoData;
@@ -96,8 +96,38 @@ describe("文の 組み立て", () => {
   });
   it("聞いて いる 学生の 問題に 使う カードと、答えの 記録に 送る カードの 行", () => {
     expect(prepCards(filled)).toEqual({ food: "sushi", place: "kyoto", like: "anime" });
-    expect(prepCards({ ...filled, mode: "free" })).toEqual({ food: null, place: null, like: null });
+    // 自分で 書く 形でも、ヒントの 絵で 入れた カードは 使う（文から 消えた カードは 準備の 画面が 外す）
+    expect(prepCards({ ...filled, mode: "free" })).toEqual({
+      food: "sushi",
+      place: "kyoto",
+      like: "anime",
+    });
+    expect(prepCards({ mode: "free", answers: {}, free: { food: "すしが 好きです" } })).toEqual({
+      food: null,
+      place: null,
+      like: null,
+    });
     expect(cardsLine(filled)).toBe("food=sushi like=anime place=kyoto place.b=hanami");
+  });
+  it("自分で 書く: ヒントの 絵で 入れた 言葉が 文から 消えたら、カードも 外す", () => {
+    const p: JikoPrep = {
+      mode: "free",
+      answers: {
+        food: { a: "", aCard: "sushi" },
+        place: { a: "", aCard: "kyoto", bCard: "hanami" },
+      },
+      free: { food: "日本の すしが 好きです", place: "京都に 行きたいです" },
+    };
+    const got = syncFreeCards(p);
+    expect(got.answers.food?.aCard).toBe("sushi");
+    expect(got.answers.place?.aCard).toBe("kyoto");
+    expect(got.answers.place?.bCard).toBeUndefined();
+    // テンプレートの ときは そのまま
+    expect(syncFreeCards({ ...p, mode: "template" })).toEqual({ ...p, mode: "template" });
+    // 文を 書きかえたら 外れる
+    expect(
+      syncFreeCards({ ...p, free: { ...p.free, food: "ラーメンが 好きです" } }).answers.food?.aCard,
+    ).toBeUndefined();
   });
   it("答えの 記録から いちばん 新しい 準備を 読む", () => {
     const row = (id: number, item: string, answer: string, sec: number): ClassAnswerRow => ({

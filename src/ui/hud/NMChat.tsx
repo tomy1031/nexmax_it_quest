@@ -10,7 +10,7 @@ import { questEvents } from "@/stages/events";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
-import { useMyFace } from "@/ui/use-photo";
+import { useAvatarPortrait } from "@/ui/use-photo";
 
 const CHAT = chatJson as ChatFile;
 const BASE = import.meta.env.BASE_URL;
@@ -219,20 +219,19 @@ function chatName(from: string): string {
 }
 
 export function Avatar({ who }: { who: string }) {
-  // 自分の アイコンは 設定の「自分の 顔」に したがう（はじめは アバターの 顔）
-  const face = useMyFace();
+  // 自分の アイコンは アバターの 顔の 絵（写真は 使わない。tomy さん 2026-12-15）
+  const face = useAvatarPortrait();
   const me = who === "me";
   const src =
     who === "hendy" || who === "yamamoto"
       ? `${BASE}img/people/${who}.webp`
       : me
-        ? (face.url ?? `${BASE}img/nexmax/hello.webp`)
+        ? (face ?? `${BASE}img/nexmax/hello.webp`)
         : `${BASE}img/nexmax/guide.webp`;
   return (
     <img
       src={src}
       alt=""
-      data-face={me ? face.kind : undefined}
       className={`h-11 w-11 shrink-0 rounded-xl border border-[#e6d4b3] object-cover ${
         me ? "bg-[#fde8f0]" : "bg-[#e9f7ef]"
       }`}

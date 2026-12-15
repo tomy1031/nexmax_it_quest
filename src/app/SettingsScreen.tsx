@@ -5,11 +5,12 @@ import { checkGeminiKey } from "@/lib/ai/key-check";
 import { signInWithGoogle, signOut, useAuth } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { deletePhoto, savePhoto, shrinkToSquare } from "@/lib/photo";
-import { faceModeOf, isKatakanaName, useGame, useSettings, type FaceMode } from "@/lib/store";
+import { deleteTeacherPhoto, photoUploaderId, uploadTeacherPhoto } from "@/lib/photo-sync";
+import { isKatakanaName, useGame, useSettings } from "@/lib/store";
 import { avatarVoiceGender } from "@/lib/speaker-voices";
 import { COHORTS, UNIVERSITIES } from "@/lib/school";
 import { t, type UiKey } from "@/lib/t";
-import { useAvatarPortrait, usePhotoUrl } from "@/ui/use-photo";
+import { usePhotoUrl } from "@/ui/use-photo";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { IconCamera, IconCheck } from "@/ui/icons";
@@ -114,7 +115,6 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
             </Field>
             <SchoolField />
             <PhotoField />
-            <FaceField />
           </div>
         </section>
 
@@ -207,16 +207,41 @@ function Field({
   );
 }
 
+/** 先生に 送った 様子（送って いる・送れた・送れなかった・消した）。 */
+type TeacherSend = "sending" | "sent" | "failed" | "deleted" | "deleteFailed" | null;
+
+const SEND_TEXT: Record<Exclude<TeacherSend, null | "sending">, UiKey> = {
+  sent: "settings.photoSent",
+  failed: "settings.photoSendErr",
+  deleted: "settings.photoDeleted",
+  deleteFailed: "settings.photoDeleteErr",
+};
+
 function PhotoField() {
   const setProfile = useGame((s) => s.setProfile);
   const url = usePhotoUrl();
   const [camera, setCamera] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // ログインして いる 間だけ 先生に 送る（docs/design/05_先生の画面.md §12）
+  const loggedIn = useAuth((s) => Boolean(s.session)) || photoUploaderId() !== null;
+  const [send, setSend] = useState<TeacherSend>(null);
+  const failed = send === "failed" || send === "deleteFailed";
 
   const store = async (blob: Blob) => {
     await savePhoto(blob);
     setProfile({ hasPhoto: true });
     window.dispatchEvent(new Event("nexmax-photo"));
+    if (!photoUploaderId()) return;
+    setSend("sending");
+    setSend((await uploadTeacherPhoto(blob)) ? "sent" : "failed");
+  };
+
+  const remove = async () => {
+    await deletePhoto();
+    setProfile({ hasPhoto: false });
+    window.dispatchEvent(new Event("nexmax-photo"));
+    if (!photoUploaderId()) return setSend(null);
+    setSend((await deleteTeacherPhoto()) ? "deleted" : "deleteFailed");
   };
 
   const onFile = async (file: File | undefined) => {
@@ -231,6 +256,13 @@ function PhotoField() {
         <RubyText text={t("settings.photo")} />
         <span className="inline-block rounded-full bg-[#6e5648] px-2.5 pt-2 pb-0.5 text-xs leading-snug font-extrabold text-white">
           <RubyText text={t("settings.optional")} />
+        </span>
+        <span
+          className="inline-flex items-center gap-1 rounded-full bg-[#1f7a6c] px-2.5 pt-2 pb-0.5 text-xs leading-snug font-extrabold text-white"
+          data-testid="settings-photo-teacher"
+        >
+          <span aria-hidden>👀</span>
+          <RubyText text={t("settings.photoTeacher")} />
         </span>
       </span>
       <span className="text-cocoa text-sm font-bold">
@@ -260,17 +292,12 @@ function PhotoField() {
           >
             <RubyText text={t("settings.photoUpload")} />
           </button>
-          {url && (
+          {(url || send === "deleteFailed") && (
             <button
               type="button"
               className="btn btn-sub rounded-full px-4 py-2 text-sm"
               data-testid="settings-photo-delete"
-              onClick={async () => {
-                await deletePhoto();
-                // 写真を 消したら アバターの 顔に もどす
-                setProfile({ hasPhoto: false, faceMode: "avatar" });
-                window.dispatchEvent(new Event("nexmax-photo"));
-              }}
+              onClick={() => void remove()}
             >
               <RubyText text={t("settings.photoDelete")} />
             </button>
@@ -284,93 +311,21 @@ function PhotoField() {
           />
         </div>
       </div>
-      <p className="text-cocoa text-xs font-bold">
-        <RubyText text={t("settings.photoNote")} />
+      <p className="text-cocoa text-xs font-bold" data-testid="settings-photo-note">
+        <RubyText text={t(loggedIn ? "settings.photoNote" : "settings.photoNoteLocal")} />
       </p>
-      {camera && <CameraModal onClose={() => setCamera(false)} onShot={store} />}
-    </div>
-  );
-}
-
-/**
- * 自分の 顔（3D の 自分・チャット・修了証）。はじめは アバターの 顔、写真が あれば 写真の 顔も 選べる。
- * tomy さん 2026-12-10「自分のキャラクターの顔はデフォルトはアバターの顔、設定で写真の顔にもできます。」
- */
-function FaceField() {
-  const profile = useGame((s) => s.profile);
-  const setProfile = useGame((s) => s.setProfile);
-  const mode = faceModeOf(profile);
-  const photo = usePhotoUrl();
-  // 見本は どちらも 3D の 自分（写真の 顔は、3D で どう 見えるかを 見せる）
-  const portrait = useAvatarPortrait();
-  const photoPortrait = useAvatarPortrait(photo);
-  const choices: { id: FaceMode; label: string; img: string | null; ok: boolean }[] = [
-    { id: "avatar", label: t("settings.faceAvatar"), img: portrait, ok: true },
-    {
-      id: "photo",
-      label: t("settings.facePhoto"),
-      img: photo ? photoPortrait : null,
-      ok: Boolean(profile.hasPhoto),
-    },
-  ];
-  return (
-    <div className="flex flex-col gap-2" data-testid="settings-face">
-      <span className="font-extrabold">
-        <RubyText text={t("settings.face")} />
-      </span>
-      <span className="text-cocoa text-sm font-bold">
-        <RubyText text={t("settings.faceHelp")} />
-      </span>
-      <div className="flex flex-wrap gap-3" role="radiogroup" aria-label={t("settings.face")}>
-        {choices.map((c) => {
-          const on = mode === c.id;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              disabled={!c.ok}
-              data-testid={`settings-face-${c.id}`}
-              onClick={() => setProfile({ faceMode: c.id })}
-              className={`relative flex w-44 flex-col items-center gap-2 rounded-[22px] border-[3px] px-3 pt-3 pb-2.5 font-extrabold transition ${
-                on
-                  ? "border-[#1f9b6c] bg-[#e9fbf1] shadow-md"
-                  : c.ok
-                    ? "border-[#e6d4b3] bg-[#fffaf0] hover:border-[#9fd9bd]"
-                    : "cursor-not-allowed border-dashed border-[#e6d4b3] bg-[#fffaf0]/70"
-              }`}
-            >
-              {on && (
-                <span className="absolute top-2 right-2 grid h-7 w-7 place-items-center rounded-full bg-[#1f9b6c] text-white shadow-sm">
-                  <IconCheck className="h-4 w-4" />
-                </span>
-              )}
-              <span
-                className={`grid h-24 w-24 place-items-center overflow-hidden rounded-full border-4 border-white shadow-[0_4px_10px_rgba(110,86,72,0.18)] ${
-                  c.ok
-                    ? "bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#ffe4ef_60%,#e4f4ff_100%)]"
-                    : "bg-[#f4ece0]"
-                }`}
-              >
-                {c.img ? (
-                  <img src={c.img} alt="" className="h-full w-full scale-110 object-contain pt-1" />
-                ) : (
-                  <IconCamera className="text-cocoa/40 h-9 w-9" />
-                )}
-              </span>
-              <span className={c.ok ? "text-ink" : "text-cocoa/70"}>
-                <RubyText text={c.label} />
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      {!profile.hasPhoto && (
-        <p className="text-cocoa text-xs font-bold" data-testid="settings-face-hint">
-          <RubyText text={t("settings.faceNeedPhoto")} />
+      {send && send !== "sending" && (
+        <p
+          className={`text-xs font-extrabold ${failed ? "text-[#c43a4b]" : "text-[#157a4e]"}`}
+          role="status"
+          data-testid="settings-photo-send"
+          data-state={send}
+        >
+          {!failed && <IconCheck className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />}
+          <RubyText text={t(SEND_TEXT[send])} />
         </p>
       )}
+      {camera && <CameraModal onClose={() => setCamera(false)} onShot={store} />}
     </div>
   );
 }

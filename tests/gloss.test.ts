@@ -4,6 +4,7 @@ import type { WordEntry } from "@/content/schema";
 import { buildSurfaces, findGloss, glossSegments, groupRuby } from "@/lib/gloss";
 import { FURIGANA } from "@/lib/furigana-index";
 import { annotateRuby, type RubySegment } from "@/lib/text/furigana";
+import { WORD_SETS } from "@/lib/word-sets";
 import { WORDS } from "@/lib/words";
 
 const ids = (text: string) => findGloss(text).map((h) => text.slice(h.start, h.end));
@@ -69,7 +70,7 @@ describe("findGloss（文の 中の ことばを さがす）", () => {
   });
 
   it("カタカナの ことばは、となりが カタカナ・長音なら 当てない", () => {
-    expect(ids("テスターの 仕事")).toEqual(["テスター"]);
+    expect(ids("テスターの 仕事")).toEqual(["テスター", "仕事"]);
     const list = buildSurfaces([word("test", "テスト"), word("bug", "バグ")]);
     expect(findGloss("テストー", list)).toEqual([]);
     expect(findGloss("ステスト", list)).toEqual([]);
@@ -151,11 +152,13 @@ describe("groupRuby（ふりがなは 文 全体と 同じ）", () => {
 
 describe("content/words.json の ことば", () => {
   // 文の どこにも 当たらない ことばは、押す 所が 無いので データに 置かない
+  // （単語 セットの ことばは 授業で 配る ので、文に 出なくても よい。docs/design/04_ことばと読む補助.md §12）
   const NOT_IN_TEXT: string[] = [];
+  const IN_SETS = new Set(WORD_SETS.flatMap((s) => s.words.map((w) => w.id)));
   it("どの ことばも、教材の 文の どこかで 当たる", () => {
     const found = new Set<string>();
     for (const text of LEARNER_TEXTS) for (const h of findGloss(text)) found.add(h.id);
-    const missing = WORDS.filter((w) => !found.has(w.id)).map((w) => w.id);
+    const missing = WORDS.filter((w) => !found.has(w.id) && !IN_SETS.has(w.id)).map((w) => w.id);
     expect(missing).toEqual(NOT_IN_TEXT);
   });
 });

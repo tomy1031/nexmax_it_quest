@@ -61,11 +61,17 @@ import {
   dressCodeFile,
   dayClockFile,
   jikoFile,
+  wordSetsFile,
   SLIP_TOTALS,
   securityFile,
   type Beat,
 } from "../src/content/schema";
-import { buildFuriganaIndex, uncoveredKanji, type FuriganaEntry } from "../src/lib/text/furigana";
+import {
+  annotateRuby,
+  buildFuriganaIndex,
+  uncoveredKanji,
+  type FuriganaEntry,
+} from "../src/lib/text/furigana";
 import { checkFuriganaEntries } from "../src/lib/text/furigana-checks";
 import { answersIn, checkLadder, findLadders, isDayOne } from "../src/lib/text/hint-ladder-checks";
 
@@ -201,6 +207,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/day-clock.json", dayClockFile],
   // 入社式の 自己紹介（docs/design/17_自己紹介.md）
   ["content/jiko.json", jikoFile],
+  // 単語 セットと 単語 テスト（docs/design/04_ことばと読む補助.md §12）
+  ["content/word-sets.json", wordSetsFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -1136,12 +1144,42 @@ for (const [path, data] of parsed) {
     if (w.img && !existsSync(`public/img/words/${w.img}`))
       errors.push(`content/words.json: 「${w.word}」の 絵 public/img/words/${w.img} が 無い`);
   }
+  // 単語 セット: ことばが データに ある・読み方の 選択肢が 正しい 読みと ちがう（docs/design/04_ことばと読む補助.md §12）
+  const setsData = parsed.get("content/word-sets.json") as z.infer<typeof wordSetsFile> | undefined;
+  /** 単語 セットの ことば（授業で 配る ので、教材の 文に 出なくても よい）。 */
+  const inSets = new Set<string>();
+  for (const set of setsData?.sets ?? []) {
+    const ids = set.words.map((w) => w.id);
+    if (new Set(ids).size !== ids.length)
+      errors.push(`content/word-sets.json: ${set.id} の ことばが 重なって いる`);
+    for (const w of set.words) {
+      inSets.add(w.id);
+      const entry = wordList.find((x) => x.id === w.id);
+      if (!entry) {
+        errors.push(`content/word-sets.json: ${set.id} の「${w.id}」が content/words.json に 無い`);
+        continue;
+      }
+      // 漢字の ある ことばは、テストで 読みを 打つ。読み方の データから 読みが 出せる こと
+      if (!/[㐀-鿿]/.test(entry.word)) continue;
+      const kana = annotateRuby(entry.word, index)
+        .map((seg) => seg.reading ?? seg.text)
+        .join("")
+        .replace(/\s/g, "");
+      if (/[㐀-鿿]/.test(kana))
+        errors.push(`content/word-sets.json: 「${entry.word}」の 読みが 読み方の データに 無い`);
+    }
+    for (const g of set.apart ?? [])
+      for (const id of g)
+        if (!ids.includes(id))
+          errors.push(`content/word-sets.json: ${set.id} の apart の「${id}」が セットに 無い`);
+  }
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
     .filter((x) => !x.where.startsWith("content/words.json"))
     .map((x) => x.text)
     .join("\n");
   for (const w of wordList) {
+    if (inSets.has(w.id)) continue;
     if (![w.word, ...(w.forms ?? [])].some((surface) => all.includes(surface)))
       warnings.push(`content/words.json: 「${w.word}」が 教材の 文に 出て こない`);
   }
