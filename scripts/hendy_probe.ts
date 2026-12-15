@@ -72,7 +72,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     id: "C",
-    title: "困る 答え（えーと・英語・はい・無音・長い文）・自由な反応",
+    title: "困る 答え（えーと・英語・わかりません・無音・長い文）・自由な反応",
     voice: "Kore",
     fixed: false,
     answers: TROUBLE,
@@ -107,7 +107,7 @@ interface TurnLog {
   late: Ev[];
   /** 学生の 声を 送り おわってから、最初の ターンの 区切りまで（ミリ秒）。 */
   replyMs: number | null;
-  /** アプリの 動き（最初の 区切りで 記録して 次へ 進む）で 記録される 反応。 */
+  /** 直す 前の アプリ（最初の 区切りで 記録して 次へ 進んだ）が 記録した 反応。 */
   appReply: string;
   events: Ev[];
 }
@@ -363,7 +363,7 @@ for (const r of results) {
     continue;
   }
   md.push(
-    "| 問 | 学生の答え | 聞きとり | save_answer | 反応（全部） | アプリが残す反応 | 遅れて届いた物 | 返事まで |",
+    "| 問 | 学生の答え | 聞きとり | save_answer | 反応（全部） | 最初の区切りまでの反応（直す前のアプリが残した物） | 遅れて届いた物 | 返事まで |",
     "|---|---|---|---|---|---|---|---|",
   );
   for (const t of r.turns) {
