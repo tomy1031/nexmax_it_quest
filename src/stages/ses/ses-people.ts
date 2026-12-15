@@ -126,15 +126,21 @@ export function okudaSuitLook(): AvatarConfig {
   return build(f);
 }
 
-/** ふだんの 奥田さん（濃い 緑の パーカー。はじめての 日から 現場では この 服。docs/design/13_はじめての日.md §3）。 */
+/**
+ * お客さまの 会社（SES の 現場）の 奥田さん（濃い 緑の ジャケットの ビジネスカジュアル）。
+ * SES の 現場は 最低限 ビジネスカジュアル（tomy さん 2026-12-15。docs/design/13_はじめての日.md §13）。パーカーは 着ない。
+ * okuda-biz が 無ければ、ふだんの 奥田さんの 顔と 髪に ジャケットを 着せる。
+ */
 export function okudaLook(): AvatarConfig {
+  const biz = lookOf("okuda-biz");
+  if (biz) return build(biz);
   const plain = lookOf("okuda");
-  if (plain) return build(plain);
   return build({
-    ...FALLBACK["okuda-suit"],
+    ...(plain ?? FALLBACK["okuda-suit"]),
     outfit: "casual",
-    casualStyle: "hoodie",
+    casualStyle: "jacket",
     coat: "#2E4034",
+    shoeType: "leather",
   });
 }
 

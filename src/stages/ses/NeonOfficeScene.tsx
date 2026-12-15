@@ -80,7 +80,7 @@ import { placePlayer } from "@/three/player";
  *   すわる 所: my-seat（立つ ときは my-seat-stand）
  *   演出（fx）: door-open（V7）・window-view（V8）・photo（V9）・photo-delete・kimura-come・rule-1〜3（V10）・sign（V11）・
  *              phone-in・phone-out（V12）・okuda-lock（V13）・my-lock
- *   居る 人: okuda（パーカー。入館証）・kimura（はじめは 窓の 横の ホワイトボードの 前）
+ *   居る 人: okuda（ビジネスカジュアル。入館証）・kimura（はじめは 窓の 横の ホワイトボードの 前）
  * 場面6・7（資料・帰る）の fx（shelf-pan・clock-18・elevator-down）は、まだ 無い（棚と 時計の 形だけ 置いた）。
  */
 
