@@ -16,7 +16,7 @@ export function Cheers() {
   const reduce = useReducedMotion();
   const starKeys = events.filter((e) => e.kind === "star").map((e) => e.key);
   return (
-    <div className="pointer-events-none fixed inset-0 z-[1000]" aria-live="polite">
+    <div className="pointer-events-none fixed inset-0 z-[1000] print:hidden" aria-live="polite">
       {events.map((e) =>
         e.kind === "star" ? (
           <StarFly

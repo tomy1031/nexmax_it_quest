@@ -18,7 +18,6 @@ docs/codex/antigravity_prompts.md の絵を、1件ずつ作ってください。
 
 決まり: 「タイ」という国名・ゲームや作品の名前・実在の店名やロゴを書かない／描かない。失敗する役を、名前のある登場人物に似せない。
 
-
 ## words（61 件）
 
 共通の絵柄（全部の件の頭に付ける）:
@@ -581,7 +580,6 @@ Word meaning to show: meeting minutes - a written record of what was said and de
 Scene: a meeting table where four coworkers talk, their speech bubbles (holding only icons: a light bulb, a clock, a check mark, a gear) flying up into the air. The intern runs around with a butterfly net, catches the bubbles one by one and pins them neatly in order onto a GIANT sheet of paper, like a tidy collection. His other hand types on a laptop. He looks busy and proud.
 ```
 
-
 ## foods（22 件）
 
 共通の絵柄（全部の件の頭に付ける）:
@@ -791,7 +789,6 @@ Scene: two triangle halves of a sandwich made of very soft white bread without c
 Dish: purin - a soft custard pudding with caramel sauce
 Scene: on a small white plate, one pale-yellow custard pudding in the shape of a low flat-topped cone, with shiny dark-amber caramel sauce on top running down its sides into a small pool. Wobble lines on both sides show it jiggles softly. A small spoon has taken one scoop from the side, showing the smooth inside. Beside the plate an empty clear cup with no label. Nothing else on the tray: no rice, no soup, no chopsticks.
 ```
-
 
 ## whys（34 件）
 
@@ -1112,7 +1109,6 @@ Japanese custom and its reason to show: you hand over your work before a day off
 Scene: split picture. Left: the office keeps running smoothly. A coworker at the intern's empty desk follows a handover memo pinned there, a checklist of small icons with arrows pointing to coworker face icons, and gives a thumbs up; gears turn and a task card moves forward. Right: the intern lies in a hammock between two trees, fast asleep with a peaceful smile, his smartphone asleep beside him on a tiny pillow with its screen dark. A dotted line connects the memo to the sleeping phone: no calls needed.
 ```
 
-
 ## globe 地球儀の看板（7 件）
 
 字は「入れる字」と一字もちがわないこと。濃い地の上の字は白。あとで まん中を切りぬくので、字は まん中に寄せる。
@@ -1192,4 +1188,135 @@ The Japanese text to draw exactly: おおさか
 ```text
 A logo wordmark for a fictional modern shopping mall: the katakana text in large, bold, rounded, friendly WHITE letters with a soft magenta-pink glow edge, on a FULLY TRANSPARENT background (PNG with alpha). Wide format: the wordmark spans the central horizontal 4:1 band. A small simple original star-or-sparkle mark may sit at the left. It must not resemble any real mall or company logo or typeface. No other text, no numbers, no background shapes.
 The Japanese text to draw exactly: ネオンモール
+```
+
+## words: 単語 セット（14 件。2026-12-15 に 足した）
+
+授業で 配る 単語 セット（`content/word-sets.json`。`docs/design/04_ことばと読む補助.md` §12）で 新しく 足した ことば。
+共通の 絵柄は 上の「words（61 件）」の 文を そのまま 頭に 付ける。絵が できるまでは 絵文字で 出る（`img` を 書けば そのまま 替わる）。
+
+### kaisha
+
+保存先: `antigravity_out/words/kaisha.png`
+
+```text
+Word meaning to show: company - the organization where people work together
+Scene: a cheerful office building drawn like a big friendly face, with many tiny workers waving from every window. The intern stands at the front door holding a briefcase as big as his body, looking up in awe. A sun smiles in the sky.
+```
+
+### shain
+
+保存先: `antigravity_out/words/shain.png`
+
+```text
+Word meaning to show: employee - a person who works for a company
+Scene: a long row of employees in matching suits wearing identical badges on lanyards, all doing the same proud pose like a team photo. The intern squeezes into the end of the row, his badge glowing brightly, grinning with joy.
+```
+
+### shigyo
+
+保存先: `antigravity_out/words/shigyo.png`
+
+```text
+Word meaning to show: start of the workday - the moment when work officially begins
+Scene: a GIANT wall clock with both hands pointing straight at nine, a big golden bell on top ringing loudly with motion lines. In the office below, everyone snaps to their desks at once like a starting gun went off. The intern is already sitting ready, coffee in hand, looking proud.
+```
+
+### hiruyasumi
+
+保存先: `antigravity_out/words/hiruyasumi.png`
+
+```text
+Word meaning to show: lunch break - the rest time in the middle of the day for eating lunch
+Scene: a wall clock pointing at twelve sprouts little wings. Office workers float away from their desks toward a GIANT steaming rice bowl and bento boxes, eyes closed in bliss. The intern holds chopsticks as big as baseball bats, drooling happily.
+```
+
+### shigoto
+
+保存先: `antigravity_out/words/shigoto.png`
+
+```text
+Word meaning to show: work / job - the tasks you do at the company
+Scene: the intern juggles many things at once with a big smile: a laptop, a document, a phone, a coffee cup and a small bug icon. Sweat drops and sparkles fly. A senior colleague behind him gives a thumbs up.
+```
+
+### namae
+
+保存先: `antigravity_out/words/namae.png`
+
+```text
+Word meaning to show: name - the word used to call a person
+Scene: the intern proudly points at a GIANT name tag on his chest, as big as a door sign. The tag has only a smiley face symbol, no letters. Coworkers around him wave and call to him with speech bubbles holding a heart.
+```
+
+### yoroshiku
+
+保存先: `antigravity_out/words/yoroshiku.png`
+
+```text
+Word meaning to show: nice to work with you - the greeting said when you start working with someone
+Scene: the intern bows deeply, a perfect 45-degree bow, in front of a smiling team. Golden sparkles and small hearts float up from the bow. The team members bow back at the same time, like a synchronized wave.
+```
+
+### ticket
+
+保存先: `antigravity_out/words/ticket.png`
+
+```text
+Word meaning to show: ticket - one task written on a card
+Scene: a GIANT glowing card with a single check box and a little bug icon on it flies down from the sky like a magic letter. The intern catches it with both hands, eyes sparkling, as if receiving a treasure map.
+```
+
+### tadashii
+
+保存先: `antigravity_out/words/tadashii.png`
+
+```text
+Word meaning to show: correct / right - having no mistakes
+Scene: a GIANT green check mark lands on a laptop screen like a superhero landing, with sparkles and confetti. The intern raises both fists in victory, beaming.
+```
+
+### machigai
+
+保存先: `antigravity_out/words/machigai.png`
+
+```text
+Word meaning to show: mistake / error - something that is not correct
+Scene: on a laptop screen one item is clearly upside down among neat rows of identical items. A GIANT red magnifying glass hovers over it. The intern points at it with a shocked face, eyebrows up, sweat drop flying.
+```
+
+### tochu
+
+保存先: `antigravity_out/words/tochu.png`
+
+```text
+Word meaning to show: in the middle - started but not finished yet
+Scene: the intern is crossing a bridge drawn as a progress bar, standing exactly at the half-filled point. Behind him the bar is green and filled, in front of him it is still empty. He carries a half-built block tower and looks determined.
+```
+
+### kanryo
+
+保存先: `antigravity_out/words/kanryo.png`
+
+```text
+Word meaning to show: finished / done - completely completed
+Scene: the intern breaks through a finish-line ribbon with both arms raised, a GIANT golden check mark trophy in the background. Confetti bursts everywhere. A task card behind him is stamped with a big check.
+```
+
+### naosu
+
+保存先: `antigravity_out/words/naosu.png`
+
+```text
+Word meaning to show: to fix / to correct - to make something wrong into something right
+Scene: the intern wearing a tool belt uses a GIANT wrench to tighten a broken gear inside a laptop screen. Little bugs run away from the screen. Sparkles show the part becoming shiny and new.
+```
+
+### tashikameru
+
+保存先: `antigravity_out/words/tashikameru.png`
+
+```text
+Word meaning to show: to check / to make sure - to look carefully to see if something is really true
+Scene: the intern holds a GIANT magnifying glass to a task card, with one eye enlarged comically through the lens. A senior colleague beside him nods with a check mark speech bubble. Question marks above his head turn into a light bulb.
 ```

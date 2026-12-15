@@ -124,3 +124,29 @@ export function readingMatches(input: string, expected: string): boolean {
   if (normalizeReading(input) === normalizeReading(expected)) return true;
   return looseReading(input) === looseReading(expected);
 }
+
+/* ------------------------------------------------------------------ *
+ * 入力の見守り（ひらがな入力チェック。academy の normalize.ts から 写した。単語テストの 読みが 使う）
+ * ------------------------------------------------------------------ */
+
+/** 学習者の入力に見つかった問題の種類。 */
+export type InputIssue = "kanji" | "latin" | "katakana" | "notKana";
+
+const HAS_KANJI = /[㐀-鿿々]/;
+const HAS_LATIN = /[A-Za-zＡ-Ｚａ-ｚ]/;
+const HAS_KATAKANA = /[ァ-ヶ]/;
+const HIRAGANA_ONLY = /^[ぁ-ゖゝゞー]+$/;
+
+/**
+ * 入力の問題を1つだけ返す（なければ null）。
+ * カタカナは「ひらがなに直して判定する」ので注意止まり——弾かない。
+ */
+export function inspectReadingInput(raw: string): InputIssue | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (HAS_KANJI.test(trimmed)) return "kanji";
+  if (HAS_LATIN.test(trimmed)) return "latin";
+  if (HAS_KATAKANA.test(trimmed)) return "katakana";
+  if (!HIRAGANA_ONLY.test(normalizeReading(trimmed) || trimmed)) return "notKana";
+  return null;
+}
