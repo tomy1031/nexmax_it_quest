@@ -170,6 +170,7 @@ export function RestaurantScene() {
   const line = usePlay((s) => s.line);
   const foodId = usePlay((s) => s.vars.foodid);
   const food = foodId ? foodById(foodId) : undefined;
+  const dish = food ? SERVED[food.id] : undefined;
 
   // 店員: 入口の 近く → fx: waiter-come で テーブルの 横へ。料理: fx: food-on-table で テーブルに 出る
   const [atTable, setAtTable] = useState(() => usePlay.getState().sectionId !== "s01-enter");
@@ -580,16 +581,14 @@ export function RestaurantScene() {
       {served && food && (
         <PopIn position={[0.26, 0.74, TABLE_Z]}>
           <MyTray />
-          {steam && SERVED[food.id] && <Steam setMeal={SERVED[food.id].teishoku} />}
-          {SERVED[food.id] && (
-            <ServedFood foodId={food.id} position={[0, 0.02, 0]} rotationY={Math.PI / 2} />
-          )}
-          {!SERVED[food.id] && food.img && (
+          {steam && dish && <Steam setMeal={dish.teishoku} />}
+          {dish && <ServedFood foodId={food.id} position={[0, 0.02, 0]} rotationY={Math.PI / 2} />}
+          {!dish && food.img && (
             <Suspense fallback={null}>
               <FoodPhoto img={food.img} />
             </Suspense>
           )}
-          {!SERVED[food.id] && !food.img && (
+          {!dish && !food.img && (
             <CanvasPanel
               width={0.3}
               height={0.3}
