@@ -1,24 +1,29 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * 自分の 顔（tomy さん 2026-12-10「自分のキャラクターの顔はデフォルトはアバターの顔、設定で写真の顔にもできます。」）。
+ * 自分の 顔（tomy さん 2026-12-15「アバターはアバターの顔だけを出すようにしてください。」）。
  * 写真は テストの 中で キャンバスに 描いた 絵（実在の 人の 写真は 使わない）を、端末の 保存（IndexedDB）に 入れる。
- * 前から 写真が ある 人も はじめは アバターの 顔 → 設定で 写真の 顔 → 3D・修了証が 写真 → 写真を 消すと アバターに もどる。
+ * 写真が あり、版6 で「写真の 顔」を 選んで いた 人も、3D・修了証は アバターの 顔。設定に 顔を 選ぶ 所は 無い。
  */
 
 const SHOTS = "e2e-screens";
 
-async function setup(page: Page, quality: "normal" | "low", shot: "big" | "body" = "big") {
+async function setup(page: Page, quality: "normal" | "low") {
   await page.goto("/");
   await page.evaluate(
-    async ([quality, shot]) => {
+    async ([quality]) => {
       const at = "2027-04-01T09:00:00.000Z";
-      // 版5 の 保存（顔の 選び方が まだ 無い）。写真は もう ある
+      // 版6 の 保存（設定で「写真の 顔」を 選んで いた）。写真も ある
       localStorage.setItem(
         "nexmax-it-quest:game",
         JSON.stringify({
           state: {
-            profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: true },
+            profile: {
+              name: "ソク ピセット",
+              nickname: "ソク",
+              hasPhoto: true,
+              faceMode: "photo",
+            },
             stages: { stage1: { cleared: true, clearedAt: at } },
             words: {},
             whys: [],
@@ -28,7 +33,7 @@ async function setup(page: Page, quality: "normal" | "low", shot: "big" | "body"
             tipsSeen: [],
             reportText: "",
           },
-          version: 5,
+          version: 6,
         }),
       );
       localStorage.setItem(
@@ -55,22 +60,15 @@ async function setup(page: Page, quality: "normal" | "low", shot: "big" | "body"
       bg.addColorStop(1, "#d8efe0");
       g.fillStyle = bg;
       g.fillRect(0, 0, 512, 512);
-      // big = 顔が 大きく 写った 写真、body = 上半身まで 写った 写真（顔は 上の 方に 小さく）
-      const [hx, hy, k] = shot === "big" ? [256, 250, 1] : [256, 175, 0.5];
+      const [hx, hy, k] = [256, 250, 1];
       const E = (x: number, y: number, rx: number, ry: number, color: string) => {
         g.fillStyle = color;
         g.beginPath();
         g.ellipse(hx + x * k, hy + y * k, rx * k, ry * k, 0, 0, Math.PI * 2);
         g.fill();
       };
-      if (shot === "body") {
-        E(0, 520, 330, 300, "#3f6fc4"); // 上着
-        E(0, 330, 70, 80, "#f2f2f2"); // シャツ
-        E(0, 200, 55, 70, "#d9a37c"); // 首
-      } else {
-        g.fillStyle = "#f2f2f2"; // 服
-        g.fillRect(96, 440, 320, 80);
-      }
+      g.fillStyle = "#f2f2f2"; // 服
+      g.fillRect(96, 440, 320, 80);
       E(0, -20, 170, 175, "#2b2220"); // 髪
       E(0, 30, 135, 160, "#d9a37c"); // 顔
       E(0, -100, 150, 70, "#2b2220"); // 前髪
@@ -97,14 +95,14 @@ async function setup(page: Page, quality: "normal" | "low", shot: "big" | "body"
         };
       });
     },
-    [quality, shot] as const,
+    [quality] as const,
   );
 }
 
 const threeFace = (page: Page) =>
   page.evaluate(() => (window as unknown as { __face?: { three?: string } }).__face?.three ?? null);
 
-async function townFace(page: Page, want: "photo" | "avatar") {
+async function townFace(page: Page, want: "avatar") {
   // ステージ選択は 大阪の 星から 始まる。自分の アバターは エリアの 画面に 出るので、直接 開く
   await page.goto("/stages?view=area");
   await page.waitForFunction(() => Boolean((window as unknown as { __town?: unknown }).__town));
@@ -117,101 +115,53 @@ async function shootMe(page: Page, name: string) {
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
   await page.screenshot({
     path: `${SHOTS}/${name}-up.png`,
-    clip: { x: 340, y: 430, width: 230, height: 200 },
+    clip: { x: 40, y: 450, width: 220, height: 180 },
   });
 }
 
-test("自分の 顔は はじめ アバター。設定で 写真の 顔に でき、写真を 消すと アバターに もどる", async ({
+test("写真が あっても、キャラクターの 顔は アバター。設定に 顔を 選ぶ 所は 無い", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "normal");
 
-  // 前から 写真が ある 人も、はじめは アバターの 顔
+  // 設定: 写真は 残る（先生が 学生を 覚える ため）。「自分の 顔」を 選ぶ 所は 無い
   await page.goto("/settings");
-  const avatarBtn = page.getByTestId("settings-face-avatar");
-  const photoBtn = page.getByTestId("settings-face-photo");
-  await expect(avatarBtn).toHaveAttribute("aria-checked", "true");
-  await expect(photoBtn).toBeEnabled();
-  await expect(avatarBtn.locator("img")).toHaveAttribute("src", /^data:image\/png/, {
-    timeout: 20000,
-  });
-  await page.getByTestId("settings-face").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `${SHOTS}/face-mode-settings-avatar.png` });
+  await expect(page.getByTestId("settings-photo-delete")).toBeVisible({ timeout: 20000 });
+  await expect(page.getByTestId("settings-face")).toHaveCount(0);
+  await expect(page.getByTestId("settings-face-photo")).toHaveCount(0);
+  await expect(page.getByTestId("settings-face-avatar")).toHaveCount(0);
+  await page.getByTestId("settings-photo-delete").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${SHOTS}/face-mode-settings.png` });
 
+  // 版6 で「写真の 顔」を 選んで いた 保存も、版7 に なって 顔の 選び方が 消える。写真が ある ことは 残る
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("nexmax-it-quest:game")!),
+  );
+  expect(saved.version).toBe(7);
+  expect(saved.state.profile).not.toHaveProperty("faceMode");
+  expect(saved.state.profile.hasPhoto).toBe(true);
+
+  // 3D の 自分は アバターの 顔
   await townFace(page, "avatar");
   await shootMe(page, "face-mode-3d-avatar");
+
+  // 修了証も アバターの 顔の 絵（3D から 写した PNG）
   await page.goto("/certificate/stage1");
-  await expect(page.getByTestId("cert-face")).toHaveAttribute("data-face", "avatar", {
+  await expect(page.getByTestId("cert-face")).toHaveAttribute("src", /^data:image\/png/, {
     timeout: 20000,
   });
-  await expect(page.getByTestId("cert-face")).toHaveAttribute("src", /^data:image\/png/);
   await page.screenshot({ path: `${SHOTS}/face-mode-cert-avatar.png` });
-
-  // 写真の 顔に する
-  await page.goto("/settings");
-  await photoBtn.click();
-  await expect(photoBtn).toHaveAttribute("aria-checked", "true");
-  for (const b of [avatarBtn, photoBtn])
-    await expect(b.locator("img")).toHaveAttribute("src", /^data:image\/png/, { timeout: 20000 });
-  await page.getByTestId("settings-face").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `${SHOTS}/face-mode-settings-photo.png` });
-  const saved = await page.evaluate(
-    () => JSON.parse(localStorage.getItem("nexmax-it-quest:game")!).state.profile.faceMode,
-  );
-  expect(saved).toBe("photo");
-
-  await townFace(page, "photo");
-  await shootMe(page, "face-mode-3d-photo");
-  await page.goto("/certificate/stage1");
-  await expect(page.getByTestId("cert-face")).toHaveAttribute("data-face", "photo", {
-    timeout: 20000,
-  });
-  // 2D も 3D と 同じ 見え方（ちびキャラの 顔に 写真を はめた 絵）
-  await expect(page.getByTestId("cert-face")).toHaveAttribute("src", /^data:image\/png/);
-  await page.screenshot({ path: `${SHOTS}/face-mode-cert-photo.png` });
-
-  // 写真を 消すと アバターの 顔に もどる（写真の 顔は 選べなく なる）
-  await page.goto("/settings");
-  await page.getByTestId("settings-photo-delete").click();
-  await expect(avatarBtn).toHaveAttribute("aria-checked", "true");
-  await expect(photoBtn).toBeDisabled();
-  await expect(page.getByTestId("settings-face-hint")).toBeVisible();
-  await townFace(page, "avatar");
-  await page.goto("/certificate/stage1");
-  await expect(page.getByTestId("cert-face")).toHaveAttribute("data-face", "avatar", {
-    timeout: 20000,
-  });
 
   expect(errors).toEqual([]);
 });
 
-test("軽い 画面（quality low）でも 写真の 顔が 出る", async ({ page }) => {
+test("軽い 画面（quality low）でも キャラクターの 顔は アバター", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "low");
-  await page.goto("/settings");
-  await page.getByTestId("settings-face-photo").click();
-  await townFace(page, "photo");
-  await shootMe(page, "face-mode-3d-photo-low");
-  expect(errors).toEqual([]);
-});
-
-test("上半身まで 写った 写真でも 顔が 真ん中に 来る（上寄りの 中央を 切る）", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await setup(page, "normal", "body");
-  await page.goto("/settings");
-  await page.getByTestId("settings-face-photo").click();
-  await expect(page.getByTestId("settings-face-photo").locator("img")).toHaveAttribute(
-    "src",
-    /^data:image\/png/,
-    { timeout: 20000 },
-  );
-  await page.getByTestId("settings-face").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `${SHOTS}/face-mode-settings-photo-body.png` });
-  await townFace(page, "photo");
-  await shootMe(page, "face-mode-3d-photo-body");
+  await townFace(page, "avatar");
+  await shootMe(page, "face-mode-3d-avatar-low");
   expect(errors).toEqual([]);
 });
