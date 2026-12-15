@@ -111,6 +111,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "neon-tower": "office",
   "neon-lobby": "office",
   "neon-meeting": "office",
+  "neon-office": "office",
   "kyoto-eki": "station",
   inari: "kyoto",
 };

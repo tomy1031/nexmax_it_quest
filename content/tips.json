@@ -1107,6 +1107,15 @@
       "en": "At an office security gate, only one person goes through per card touch. Do not let anyone without a card follow you in (this is called tailgating), even if they look kind or say they forgot their card. Ask them to go to the reception desk instead.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "himitsu",
+      "title": "見た ことは 秘密",
+      "text": "お客さまの 会社で 見た こと・聞いた ことは、秘密です。家族や 友だちにも 話しません。SNSにも 書きません。",
+      "more": "写真も 撮りません。画面や 資料が 写るからです。",
+      "en": "What you see and hear at a client's office is confidential. Do not talk about it with family or friends, and do not post about it on social media. Do not take photos in the office either: screens and documents can appear in the picture, even when you only wanted the view.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

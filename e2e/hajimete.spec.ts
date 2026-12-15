@@ -2,12 +2,15 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
 /**
- * SES「はじめての 日」の 前半（docs/design/13_はじめての日.md 場面1〜3）を 最初から 通す。
+ * SES「はじめての 日」（docs/design/13_はじめての日.md 場面1〜5）を 最初から 通す。
  * ビルの 前（時計 8:45・パーカーの 奥田さん）→ 1階の 受付（奥田さんの 見本 → 声の 会話 → 入館証が 首に かかる）→
  * ゲート（奥田さんの 見本 → 自分で タッチ → 知らない 人を 入れない（1回目は わざと まちがえて 赤く 閉じる）→ 声で 断る）→
- * エレベーター（1回目は わざと 低層階 → 高層階）→ 16 から 30 へ → 修了証（場面4から 先は まだ 無い）。
+ * エレベーター（1回目は わざと 低層階 → 高層階）→ 16 から 30 へ →
+ * 30階の オフィス（ドアに タッチ → 窓の 景色 → 1回目は わざと 撮って 写真を 消す → 木村さんと 声の あいさつ）→
+ * 3つの ルール（秘密の 確認は 1回目 わざと まちがえる → 約束の 紙 → ロッカー → 奥田さんの ロックの 見本 →
+ * 1回目は わざと 先に 棚を 押す → 自分の パソコンを ロック）→ 修了証（場面6から 先は まだ 無い）。
  * 1本目は 声の 会話（__fakeLive の にせの 相手）。2本目は キーが 無い 人の 道（書いて 伝える）。
- * 見せる 物 V1〜V6 の 写真を 残す。
+ * 見せる 物 V1〜V13 の 写真を 残す。
  */
 
 const SHOTS = "e2e-screens";
@@ -41,6 +44,7 @@ const ANSWERS: Record<string, string[]> = {
     "システムの木村さんと約束があります。",
   ],
   "gate-kotowaru": ["すみません。受付で聞いてください。"],
+  "neon-aisatsu": ["ソクです。今日からよろしくお願いします。"],
 };
 const WRITE: Record<string, { miss: string; ok: string }> = {
   "nyukan-uketsuke": {
@@ -48,9 +52,18 @@ const WRITE: Record<string, { miss: string; ok: string }> = {
     ok: "ネクストメイクの ソクです。木村さんと 約束が あります。",
   },
   "gate-kotowaru": { miss: "だめです。", ok: "すみません。受付で 聞いて ください。" },
+  "neon-aisatsu": { miss: "ソクです。", ok: "ソクです。今日から よろしく お願いします。" },
 };
 const RIGHT: Record<string, string> = {
   "どう しますか。": "『受付で 聞いて ください』と 言う",
+  "窓の 景色を、スマホで 撮りますか。": "撮らない",
+  "友だちが『何を 作って いますか』と 聞きました。": "『ごめんなさい。話せません』と 言う",
+};
+/** 1回目に わざと まちがえる 選択の 写真の 名前。 */
+const CHOICE_SHOT: Record<string, string> = {
+  "どう しますか。": "choice-gate",
+  "窓の 景色を、スマホで 撮りますか。": "choice-photo",
+  "友だちが『何を 作って いますか』と 聞きました。": "choice-himitsu",
 };
 
 async function setup(page: Page, voice: boolean) {
@@ -117,13 +130,24 @@ async function runStage(page: Page, voice: boolean) {
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/${tag}-zz-certificate.png` });
-        expect(panels).toEqual(["talk:nyukan-uketsuke", "talk:gate-kotowaru", "certificate:"]);
-        expect(tips).toEqual(["hitori-zutsu"]);
+        expect(panels).toEqual([
+          "talk:nyukan-uketsuke",
+          "talk:gate-kotowaru",
+          "talk:neon-aisatsu",
+          "certificate:",
+        ]);
+        expect(tips).toEqual(["hitori-zutsu", "himitsu"]);
         expect(verdicts).toEqual([
           "ng:不正解。ゲートは 1人ずつ 通ります。",
           "ok:正解。知らない 人を 入れません。",
           "ng:不正解。看板を 見ましょう。30階は『高層階』です。",
           "ok:正解。30階は『高層階』です。",
+          "ng:不正解。会社の 画面が 写りました。写真を 消しましょう。",
+          "ok:正解。オフィスの 中では 撮りません。",
+          "ng:不正解。仕事の 中身は 秘密です。",
+          "ok:正解。『話せません』と 言います。",
+          "ng:不正解。画面が 開いた ままです。先に ロックしましょう。",
+          "ok:正解。画面を ロックしました。",
         ]);
         // 入館証は 持ち物に 残る（このあとの ステージで 使う）
         const game = await page.evaluate(() =>
@@ -140,8 +164,14 @@ async function runStage(page: Page, voice: boolean) {
         expect(sent.filter((r) => r.item_id.startsWith("choice:")).map((r) => r.result)).toEqual([
           "ng",
           "ok",
+          "ng",
+          "ok",
+          "ng",
+          "ok",
         ]);
         expect(sent.filter((r) => r.item_id.startsWith("task:")).map((r) => r.result)).toEqual([
+          "ng",
+          "ok",
           "ng",
           "ok",
         ]);
@@ -152,6 +182,8 @@ async function runStage(page: Page, voice: boolean) {
             "talkwrite:nyukan-uketsuke:text:ok",
             "talkwrite:gate-kotowaru:text:ng",
             "talkwrite:gate-kotowaru:text:ok",
+            "talkwrite:neon-aisatsu:text:ng",
+            "talkwrite:neon-aisatsu:text:ok",
           ]);
         }
         expect(errors).toEqual([]);
@@ -208,7 +240,7 @@ async function runStage(page: Page, voice: boolean) {
       expect(right).toBeGreaterThanOrEqual(0);
       if (!wrongChoice.has(prompt)) {
         wrongChoice.add(prompt);
-        await shot("choice-gate", 3000);
+        await shot(CHOICE_SHOT[prompt] ?? "choice", 3000);
         await page.getByTestId(`choice-${right === 0 ? 1 : 0}`).click();
       } else {
         await page.getByTestId(`choice-${right}`).click();
@@ -221,6 +253,10 @@ async function runStage(page: Page, voice: boolean) {
       if (verdicts.at(-1) !== v) verdicts.push(v);
       // V5: 2人で 通ろうと して 赤く 閉じた ゲート
       if (v.includes("1人ずつ")) await shot("v5-gate-red", 500);
+      // V9: 撮った 写真（モニターの 図が 赤い 枠で 光る）
+      if (v.includes("写りました")) await shot("v9-photo", 300);
+      // V13: 自分で ロックした 画面
+      if (v.includes("ロックしました")) await shot("v13-my-lock", 300);
       await quest(page, "advance");
       await page.waitForTimeout(150);
       continue;
@@ -238,8 +274,18 @@ async function runStage(page: Page, voice: boolean) {
         ["タッチします", "v4-gate"],
         ["カードを 忘れました", "v4-stranger"],
         ["エレベーターは 2つ", "v6-signs"],
+        ["部屋の ドアも", "v7-door"],
+        ["いい 景色", "v8-window"],
+        ["木村です", "v8-kimura"],
+        ["1つ目", "v10-rule-1"],
+        ["名前を 書いて", "v11-nda"],
+        ["2つ目", "v10-rule-2"],
+        ["ロッカーに 入れました", "v12-locker"],
+        ["3つ目", "v10-rule-3"],
+        ["短い 時間でも", "v13-okuda-lock"],
       ] as const)
-        if (text.includes(mark)) await shot(name, name === "v3-pass-on" ? 2500 : 1500);
+        if (text.includes(mark))
+          await shot(name, name === "v3-pass-on" ? 2500 : name === "v8-window" ? 3500 : 1500);
       await quest(page, "advance");
       await page.waitForTimeout(60);
       continue;
@@ -251,9 +297,16 @@ async function runStage(page: Page, voice: boolean) {
         // 1回目は わざと 低層階の エレベーターを 押す
         seen.add("low-first");
         await quest(page, "emit", "click:elevator-low");
+      } else if (w === "click:my-pc" && !seen.has("shelf-first")) {
+        // 1回目は わざと ロックしないで 棚を 押す
+        seen.add("shelf-first");
+        await quest(page, "emit", "click:shelf");
       } else {
         await quest(page, "emit", w);
         if (w === "click:elevator-high") await shot("v6-elevator-up", 1200);
+        if (w === "click:door") await shot("v7-door-open", 1200);
+        if (w === "click:nda") await shot("v11-sign", 700);
+        if (w === "click:locker") await shot("v12-phone-in", 1100);
       }
       await page.waitForTimeout(300);
       continue;
@@ -263,14 +316,59 @@ async function runStage(page: Page, voice: boolean) {
   throw new Error("時間切れ");
 }
 
-test("SES はじめての 日（ロビー）を 声の 会話で 通す", async ({ page }) => {
+test("SES はじめての 日（ロビーと 30階）を 声の 会話で 通す", async ({ page }) => {
   test.setTimeout(16 * 60 * 1000);
   await runStage(page, true);
 });
 
-test("SES はじめての 日（ロビー）を キーが 無い 人の 道（書いて 伝える）で 通す", async ({
+test("SES はじめての 日（ロビーと 30階）を キーが 無い 人の 道（書いて 伝える）で 通す", async ({
   page,
 }) => {
   test.setTimeout(16 * 60 * 1000);
   await runStage(page, false);
+});
+
+test("SES はじめての 日を 場面5から 始めても、部屋の 中で 続きが できる", async ({ page }) => {
+  test.setTimeout(4 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    window.__fakeProgress = { rows: [] } as never;
+  });
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    g.state.stages = { skillsheet: { cleared: true, clearedAt: "2026-05-20T12:00:00.000Z" } };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+  await page.goto("/stage/hajimete?fast=1&from=s05-rule");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  const deadline = Date.now() + 60 * 1000;
+  let p = await play(page);
+  while (Date.now() < deadline) {
+    p = await play(page);
+    if (p.wordPreview) {
+      await page.getByTestId("word-preview-go").click();
+      await page.waitForTimeout(200);
+      continue;
+    }
+    if (p.line && p.sectionId === "s05-rule") break;
+    await page.waitForTimeout(200);
+  }
+  expect(p.scene).toBe("neon-office");
+  expect(p.line?.text).toContain("ルールを 3つ");
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${SHOTS}/hajimete-from-s05.png` });
+  // 入館証は 場面の requires で 持って いる
+  const game = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}"),
+  );
+  expect(game.state.inventory).toContain("nyukansho");
+  expect(errors).toEqual([]);
 });

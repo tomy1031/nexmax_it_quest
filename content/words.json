@@ -7056,6 +7056,62 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "始める 前に、先輩に 確かめます。"
+    },
+    {
+      "id": "keshiki",
+      "word": "景色",
+      "icon": "🌇",
+      "easy": "高い 所や 窓から 見える 町や 空です。",
+      "en": "view; scenery",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "わあ、いい 景色です。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "30階から 大阪の 景色が 見えます。"
+    },
+    {
+      "id": "toru",
+      "word": "撮る",
+      "icon": "📸",
+      "easy": "カメラや スマホで 写真を 作る ことです。",
+      "en": "to take (a photo)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "窓の 景色を、スマホで 撮りますか。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "オフィスの 中では 写真を 撮りません。"
+    },
+    {
+      "id": "himitsu",
+      "word": "秘密",
+      "icon": "🤫",
+      "easy": "ほかの 人に 話さない ことです。",
+      "en": "secret; confidential",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ここで 見た ことは 秘密です。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "仕事の 中身は 秘密です。"
+    },
+    {
+      "id": "rokka",
+      "word": "ロッカー",
+      "icon": "🗄️",
+      "easy": "かぎの ある、物を 入れる 箱です。",
+      "en": "locker",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "スマホは ロッカーに 入れます。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "かばんを ロッカーに 入れます。"
     }
   ]
 }

@@ -29,6 +29,18 @@
     {
       "word": "高層階",
       "en": "upper floors"
+    },
+    {
+      "word": "景色",
+      "en": "view"
+    },
+    {
+      "word": "撮る",
+      "en": "to take a photo"
+    },
+    {
+      "word": "秘密",
+      "en": "secret"
     }
   ],
   "sections": [
@@ -400,6 +412,440 @@
         {
           "t": "pause",
           "ms": 2600
+        }
+      ]
+    },
+    {
+      "id": "s04-mado",
+      "chapter": 2,
+      "title": "30階の 窓",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["keshiki", "toru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "focus",
+          "target": "door"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "部屋の ドアも、入館証で 開けます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ドアに 入館証を タッチしよう",
+          "target": "door",
+          "arrow": true,
+          "ladder": {
+            "words": ["touch", "nyukansho"],
+            "look": {
+              "target": "door",
+              "text": "ドアの 横の 機械を 見ましょう。"
+            },
+            "near": "ゲートと 同じ ことを します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:door"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "door-open"
+        },
+        {
+          "t": "pause",
+          "ms": 1400
+        },
+        {
+          "t": "fx",
+          "id": "window-view"
+        },
+        {
+          "t": "focus",
+          "target": "window"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わあ、いい 景色です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "家族に 写真を 送りたいです。"
+        },
+        {
+          "t": "choice",
+          "prompt": "窓の 景色を、スマホで 撮りますか。",
+          "options": [
+            {
+              "text": "撮る",
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "photo"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1800
+                },
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。会社の 画面が 写りました。写真を 消しましょう。"
+                },
+                {
+                  "t": "fx",
+                  "id": "photo-delete"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1400
+                }
+              ]
+            },
+            {
+              "text": "撮らない",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。オフィスの 中では 撮りません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "kimura-come"
+        },
+        {
+          "t": "pause",
+          "ms": 2600
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "おはよう ございます。木村です。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "今日から よろしく お願いします。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "neon-aisatsu"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "景色は、目で 見て ください。"
+        }
+      ]
+    },
+    {
+      "id": "s05-rule",
+      "chapter": 2,
+      "title": "3つの ルール",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["himitsu", "rokka", "rokku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "はじめに、ルールを 3つ 話します。"
+        },
+        {
+          "t": "focus",
+          "target": "rule-monitor"
+        },
+        {
+          "t": "fx",
+          "id": "rule-1"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "1つ目。ここで 見た ことは 秘密です。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "外で 話しません。SNSにも 書きません。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "お客さんの 買い物の 情報が あるからです。"
+        },
+        {
+          "t": "choice",
+          "prompt": "友だちが『何を 作って いますか』と 聞きました。",
+          "options": [
+            {
+              "text": "『新しい 機能です』と くわしく 話す",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。仕事の 中身は 秘密です。"
+                }
+              ]
+            },
+            {
+              "text": "『ごめんなさい。話せません』と 言う",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。『話せません』と 言います。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "focus",
+          "target": "nda"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "この 紙に、名前を 書いて ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "紙に 名前を 書こう",
+          "target": "nda",
+          "arrow": true,
+          "ladder": {
+            "words": ["himitsu"],
+            "look": {
+              "target": "nda",
+              "text": "テーブルの 上の 白い 紙を 見ましょう。"
+            },
+            "near": "木村さんの 前の 紙を クリックします。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:nda"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "nda"
+        },
+        {
+          "t": "fx",
+          "id": "sign"
+        },
+        {
+          "t": "pause",
+          "ms": 2600
+        },
+        {
+          "t": "focus",
+          "target": "rule-monitor"
+        },
+        {
+          "t": "fx",
+          "id": "rule-2"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "2つ目。スマホは ロッカーに 入れます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ロッカーに スマホを 入れよう",
+          "target": "locker",
+          "arrow": true,
+          "ladder": {
+            "words": ["rokka"],
+            "look": {
+              "target": "locker",
+              "text": "番号の ある 戸を 見ましょう。"
+            },
+            "near": "ドアの 近くの、灰色の 戸です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:locker"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "locker"
+        },
+        {
+          "t": "fx",
+          "id": "phone-in"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "スマホを ロッカーに 入れました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "focus",
+          "target": "rule-monitor"
+        },
+        {
+          "t": "fx",
+          "id": "rule-3"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "3つ目。席を 立つ ときは、画面を ロックします。"
+        },
+        {
+          "t": "focus",
+          "target": "okuda-pc"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "前に やりましたね。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "見て ください。こう します。"
+        },
+        {
+          "t": "fx",
+          "id": "okuda-lock"
+        },
+        {
+          "t": "pause",
+          "ms": 1500
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "短い 時間でも、必ず ロックします。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "では、資料の 棚へ どうぞ。"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "objective",
+          "text": "資料の 棚へ 行こう",
+          "target": "shelf",
+          "arrow": true,
+          "ladder": {
+            "words": ["rokku"],
+            "look": {
+              "target": "my-pc",
+              "text": "自分の パソコンの 画面を 見ましょう。"
+            },
+            "near": "席を 立つ 前に、画面を ロックします。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-pc",
+          "else": {
+            "click:shelf": [
+              {
+                "t": "say",
+                "who": "okuda",
+                "text": "あ、画面。"
+              },
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。画面が 開いた ままです。先に ロックしましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "fx",
+          "id": "my-lock"
+        },
+        {
+          "t": "pause",
+          "ms": 1000
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。画面を ロックしました。"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "tip",
+          "id": "himitsu"
         },
         {
           "t": "word-check"
@@ -407,7 +853,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "続きは、30階の オフィスです。",
+          "text": "次は、資料を もらいます。",
           "pose": "guide"
         },
         {
