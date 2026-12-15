@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { fillJikoPrep } from "./jiko-common";
+import { fillJikoPrep, fillJikoPrepFree } from "./jiko-common";
 
 /**
  * 入社式の 自己紹介（docs/design/17_自己紹介.md）。
@@ -55,11 +55,12 @@ const ROSTER = [
   { id: "00000000-0000-4000-8000-000000000003", name: "ダラ", avatar: null },
 ];
 
-async function studentSetup(page: Page) {
-  await page.addInitScript(() => {
+async function studentSetup(page: Page, fakeExtra: Record<string, unknown> = {}) {
+  await page.addInitScript((ex) => {
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
       rows: [],
       openUntil: {},
+      ...ex,
     };
     (window as unknown as { __fakeLive: unknown }).__fakeLive = { answers: [] };
     localStorage.setItem(
@@ -69,7 +70,7 @@ async function studentSetup(page: Page) {
         version: 1,
       }),
     );
-  });
+  }, fakeExtra);
   await page.goto("/");
   await page.evaluate(() => {
     const raw = localStorage.getItem("nexmax-it-quest:game");
@@ -367,7 +368,8 @@ test("自己紹介タイム: 先生の 端末で 5つ 聞いて はくしゅ。�
   await page.getByTestId("jiko-set-live").click();
   await expect(page.getByTestId("jiko-start")).toBeVisible();
   await page.getByTestId("jiko-start").click();
-  await fillJikoPrep(page, { food: "takoyaki", place: "osaka" });
+  // 準備は はじめの 形（自分で 書く）。ヒントは 押した ときだけ
+  await fillJikoPrepFree(page, { shots: `${SHOTS}/jiko-prep` });
   await expect(page.getByTestId("jiko-session")).toHaveAttribute("data-phase", "manual");
   await page.screenshot({ path: `${SHOTS}/jiko-time-06-manual.png` });
   for (let i = 0; i < 5; i += 1) await page.getByTestId("jiko-session-next").click();
@@ -456,5 +458,175 @@ test("自己紹介タイム: DB に 表が まだ 無い ときも 先生の 端
   await student.screenshot({ path: `${SHOTS}/jiko-listen-06-missing.png` });
   await student.getByTestId("jiko-listen-skip").click();
   await expect(student.getByTestId("jiko-listen")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("ストーリーの 中の 自己紹介タイム: 先生の 端末で「自己紹介を おねがいします」の あとに 開き、「次へ 進む」で 先生の ストーリーも 進む", async ({
+  page,
+}) => {
+  test.setTimeout(5 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  // 先生（管理者）が 自分の 端末で ストーリーを 進める
+  await studentSetup(page, {
+    admin: true,
+    classRows: [],
+    classAnswers: [],
+    jikoRoster: ROSTER,
+    jikoRows: [],
+  });
+  const said: string[] = [];
+  await until(page, "jiko-prep", said);
+  await quest(page, "closePanel");
+  await until(page, "jiko-listen", said);
+  expect(said).toContain("自己紹介を おねがいします。");
+  // その 場で 自己紹介タイムが 開く（管理者の 画面と 同じ 物）
+  const time = page.getByTestId("jiko-time");
+  await expect(time).toBeVisible({ timeout: 15_000 });
+  await expect(time).toHaveAttribute("data-where", "story");
+  await expect(page.getByTestId("jiko-roster-row")).toHaveCount(3);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/jiko-story-01-time.png` });
+
+  // 「聞く 画面へ」で 閉じても、聞く 画面の ボタンから もう一度 開ける
+  await page.getByTestId("jiko-back").click();
+  await expect(time).toHaveCount(0);
+  await expect(page.getByTestId("jiko-listen")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/jiko-story-02-listen.png` });
+  await page.getByTestId("jiko-listen-open-time").click();
+  await expect(time).toBeVisible();
+
+  // 1人 選んで 後日に して、「次へ 進む」（確かめ → はい）→ 先生の ストーリーも 続きへ
+  await page.getByTestId("jiko-pick-order").click();
+  await expect(page.getByTestId("jiko-ready-name")).toHaveText("ソク");
+  await page.getByTestId("jiko-release").click();
+  await expect(page.getByTestId("jiko-release-confirm")).toBeVisible();
+  await page.getByTestId("jiko-release").click();
+  await expect(page.getByTestId("jiko-released")).toBeVisible();
+  expect((await fake(page)).jikoLive?.releasedAt).toBeTruthy();
+  await expect(time).toHaveCount(0, { timeout: 5000 });
+  await expect(page.getByTestId("jiko-listen")).toHaveCount(0);
+  const end = Date.now() + 30_000;
+  let next = false;
+  while (Date.now() < end && !next) {
+    const p = await play(page);
+    if (p.line?.text.includes("今後の ことは")) next = true;
+    else if (p.line) await quest(page, "advance");
+    await page.waitForTimeout(120);
+  }
+  expect(next).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+type FakeLive = { cut?: number; ends?: number };
+const fakeLive = (page: Page) =>
+  page.evaluate(
+    () => (window as unknown as { __fakeLive: FakeLive }).__fakeLive,
+  ) as Promise<FakeLive>;
+
+const S_PREP = (now: number) =>
+  ["name", "major", "food", "like", "place"].map((q, k) => ({
+    id: k + 1,
+    profile_id: ROSTER[0]!.id,
+    display_name: "ソク",
+    stage_id: "stage1",
+    section_id: "s15-hall",
+    kind: "write",
+    item_id: `free:jiko:prep:${q}`,
+    label: "",
+    answer: `${q} の 文`,
+    result: "ok",
+    try: 1,
+    judge: "rule",
+    created_at: new Date(now - 60_000).toISOString(),
+  }));
+
+test("自己紹介タイムの 声: 声を 最後まで 聞いてから マイク・関数の あとの turn・遅れて 来る 文字でも 切れない", async ({
+  page,
+}) => {
+  test.setTimeout(3 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await teacherSetup(
+    page,
+    { jikoRoster: ROSTER.slice(0, 1), classAnswers: S_PREP(Date.now()), jikoRows: [] },
+    {
+      answers: ["ソクです", "ITです", "すしです", "アニメです", "京都です"],
+      reply: "いいですね",
+      tool: "save_answer",
+      // 本物に 近い 遅れ: 声は 1.5秒 鳴る（turn は その 前に 来る）・関数の すぐ あとに turn・文字は 0.8秒 遅れる
+      slow: { speakMs: 1500, heardLateMs: 800, turnBeforeReply: true },
+    },
+  );
+  await page.goto("/admin/jiko");
+  await page.getByTestId("jiko-pick-order").click();
+  await page.getByTestId("jiko-start").click();
+  const mic = page.getByTestId("jiko-session-mic");
+  for (let i = 0; i < 5; i += 1) {
+    // 質問の 声が 鳴って いる 間は マイクを 押せない（押しても 声を 切らない）
+    await expect(mic).toHaveAttribute("data-phase", "asking", { timeout: 10_000 });
+    await page.waitForTimeout(500);
+    await expect(mic).toBeDisabled();
+    await mic.dispatchEvent("pointerdown");
+    await expect(mic).toHaveAttribute("data-phase", "asking");
+    // 声が 鳴り終わったら 押せる・「マイクの 近くで」
+    await expect(mic).toHaveAttribute("data-phase", "listen", { timeout: 10_000 });
+    await expect(page.getByTestId("jiko-session-mic-near")).toBeVisible();
+    if (i === 0) await page.screenshot({ path: `${SHOTS}/jiko-voice-01-listen.png` });
+    await mic.dispatchEvent("pointerdown");
+    await expect(mic).toHaveAttribute("data-phase", "talking");
+    await mic.dispatchEvent("pointerdown");
+    // 反応の 声が 鳴り終わる まで 次の 質問に 進まない
+    await expect(page.getByTestId("jiko-session-reply")).toContainText("いいですね", {
+      timeout: 10_000,
+    });
+    await expect(page.getByTestId("jiko-session-unheard")).toHaveCount(0);
+  }
+  await expect(page.getByTestId("jiko-clap")).toBeVisible({ timeout: 15_000 });
+  expect((await fakeLive(page)).cut ?? 0).toBe(0);
+  const sok = (await fake(page)).jikoRows?.find((r) => r.id === ROSTER[0]!.id);
+  expect(sok?.turns).toHaveLength(5);
+  // 遅れて 来た 文字も、関数の あとの 反応も 記録に 入る
+  expect(sok?.turns[2]).toMatchObject({ q: "food", heard: "すしです", saved: "すしです" });
+  for (const turn of sok?.turns ?? []) {
+    expect(turn.heard).not.toBe("");
+    expect((turn as { reply?: string }).reply).toBe("いいですね");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("自己紹介タイムの 声: Gemini が 途中で 切れたら、切れた ことを 出して 先生が 質問する 形に なる（答えは 残る）", async ({
+  page,
+}) => {
+  test.setTimeout(3 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await teacherSetup(
+    page,
+    { jikoRoster: ROSTER.slice(0, 1), classAnswers: S_PREP(Date.now()), jikoRows: [] },
+    { answers: ["ソクです", "ITです"], reply: "いいですね", tool: "save_answer", dropAfter: 2 },
+  );
+  await page.goto("/admin/jiko");
+  await page.getByTestId("jiko-pick-order").click();
+  await page.getByTestId("jiko-start").click();
+  const mic = page.getByTestId("jiko-session-mic");
+  for (let i = 0; i < 2; i += 1) {
+    await expect(mic).toHaveAttribute("data-phase", "listen", { timeout: 10_000 });
+    await mic.dispatchEvent("pointerdown");
+    await expect(mic).toHaveAttribute("data-phase", "talking");
+    await mic.dispatchEvent("pointerdown");
+  }
+  // 2つ目の 答えの あとで 切れる → 切れた ことが 出て、3つ目の 質問を 先生が 読む 形
+  await expect(page.getByTestId("jiko-session-dropped")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId("jiko-session")).toHaveAttribute("data-phase", "manual");
+  await expect(page.getByTestId("jiko-session-question")).toContainText("食べ物");
+  await page.screenshot({ path: `${SHOTS}/jiko-voice-02-dropped.png` });
+  for (let i = 0; i < 3; i += 1) await page.getByTestId("jiko-session-next").click();
+  await expect(page.getByTestId("jiko-clap")).toBeVisible();
+  const sok = (await fake(page)).jikoRows?.find((r) => r.id === ROSTER[0]!.id);
+  expect(sok?.turns).toHaveLength(5);
+  expect(sok?.turns[0]?.heard).toBe("ソクです");
+  // 切れる 直前の 答えも 残る
+  expect(sok?.turns[1]?.heard).toBe("ITです");
   expect(errors).toEqual([]);
 });
