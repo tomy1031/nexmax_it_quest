@@ -41,7 +41,8 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "casual",
+          "style": "jacket"
         },
         {
           "t": "fx",
@@ -113,7 +114,8 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "casual",
+          "style": "jacket"
         },
         {
           "t": "focus",
@@ -214,7 +216,8 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "casual",
+          "style": "jacket"
         },
         {
           "t": "focus",

@@ -1,5 +1,5 @@
 {
-  "$comment": "主要キャラの見た目（学生のアバターと同じ形の設定。ちびキャラ工場で作る）。ヘンディさんは academy の設定画（紺のスーツ・紺のネクタイ・黒い短い髪）に合わせ、よこわけの髪にした。 奥田さん・りささんは academy の 人物カード（顔・髪・めがね）に 合わせた（docs/design/12_スキルシートと面接.md §3）。奥田さんは ふだん 濃い 緑の パーカー（okuda）、面接の 日だけ 紺の スーツ（okuda-suit）。りささんは いつも 紺の スーツ。木村さんは 架空の 人（ネオンモールの システムの 担当）。 受付の 人（neon-reception）と ゲートの 知らない 人（neon-stranger）は 架空の 人（docs/design/13_はじめての日.md §3）。",
+  "$comment": "主要キャラの見た目（学生のアバターと同じ形の設定。ちびキャラ工場で作る）。ヘンディさんは academy の設定画（紺のスーツ・紺のネクタイ・黒い短い髪）に合わせ、よこわけの髪にした。 奥田さん・りささんは academy の 人物カード（顔・髪・めがね）に 合わせた（docs/design/12_スキルシートと面接.md §3）。奥田さんは 自分の 会社では 濃い 緑の パーカー（okuda）、お客さまの 会社（SES の 現場）では 濃い 緑の ジャケットの ビジネスカジュアル（okuda-biz。tomy さん 2026-12-15）、面接の 日だけ 紺の スーツ（okuda-suit）。りささんは いつも 紺の スーツ。木村さんは 架空の 人（ネオンモールの システムの 担当）。 受付の 人（neon-reception）と ゲートの 知らない 人（neon-stranger）は 架空の 人（docs/design/13_はじめての日.md §3）。",
   "characters": [
     {
       "id": "hendy",
@@ -73,6 +73,35 @@
         "coat": "#2E4034",
         "pants": "#3b3f4a",
         "shoeType": "sneaker"
+      }
+    },
+    {
+      "id": "okuda-biz",
+      "name": "奥田さん",
+      "look": {
+        "outfit": "casual",
+        "casualStyle": "jacket",
+        "figure": "m",
+        "skin": "#f2cfb0",
+        "hair": "#1d1a19",
+        "hairStyle": "messy",
+        "glasses": true,
+        "glassesStyle": "square",
+        "glassesColor": "#141414",
+        "height": 172,
+        "eyes": "calm",
+        "eyebrow": "thick",
+        "mouth": "smile",
+        "blush": true,
+        "accessory": "none",
+        "bag": false,
+        "bagStyle": "none",
+        "suit": "#2E4034",
+        "shirt": "#f4f4f0",
+        "tie": "#2E4034",
+        "coat": "#2E4034",
+        "pants": "#3b3f4a",
+        "shoeType": "leather"
       }
     },
     {

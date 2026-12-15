@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useGame } from "@/lib/store";
 import { questEvents } from "@/stages/events";
@@ -21,7 +21,14 @@ export function Player() {
   const group = useRef<THREE.Group>(null);
   const motion = useRef<ChibiMotion>("idle");
   const feet = useRef<ChibiFeet>({ floor: null, socks: false });
-  const avatar = useGame((s) => s.avatar);
+  const saved = useGame((s) => s.avatar);
+  // 台本の wear の style（SES の 現場の ビジネスカジュアル など）は、この ステージの 間だけ 着る
+  const styleOverride = usePlay((s) => s.casualStyle);
+  const avatar = useMemo(
+    () =>
+      styleOverride && saved.outfit === "casual" ? { ...saved, casualStyle: styleOverride } : saved,
+    [saved, styleOverride],
+  );
   const spawn = usePlay((s) => s.spawn);
   const sceneKey = usePlay((s) => s.sceneKey);
   const showPlayer = useLayout((s) => s.showPlayer);

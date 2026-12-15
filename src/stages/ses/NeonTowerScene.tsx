@@ -63,7 +63,7 @@ import { player } from "@/three/player";
  *   居る 人: okuda-suit・risa（friends-wave で 出て くる）
  *
  * 「SES：はじめての 日」（hajimete。docs/design/13_はじめての日.md §11 neon-tower）でも 使う。
- * その ときは 時計が「8:45」で、friends-wave で 出て くるのは パーカーの 奥田さん 1人（りささんは 居ない）。
+ * その ときは 時計が「8:45」で、friends-wave で 出て くるのは ビジネスカジュアルの 奥田さん 1人（りささんは 居ない）。
  */
 
 const SPAWN: V3 = [0, 0, 6];
@@ -81,16 +81,16 @@ const CLOCK_Y = 3.1;
 /**
  * ステージごとの 広場の 様子（時計の 時刻と、入口から 出て くる 人）。
  * skillsheet: 約束の 9:45 の 前に 着いた ことが 見て 分かる「9:40」。スーツの 奥田さんと りささん。
- * hajimete: 仕事は 9時から。15分 前の「8:45」（V1）。パーカーの 奥田さん だけ（りささんは 現場に 毎日は 居ない）。
+ * hajimete: 仕事は 9時から。15分 前の「8:45」（V1）。ビジネスカジュアルの 奥田さん だけ（りささんは 現場に 毎日は 居ない）。
  */
 interface TowerDay {
   clock: string;
-  /** 入口から 出て くる 人（suit = スーツの 奥田さんと りささん／hoodie = パーカーの 奥田さん 1人）。 */
-  friends: "suit" | "hoodie";
+  /** 入口から 出て くる 人（suit = スーツの 奥田さんと りささん／biz = ビジネスカジュアルの 奥田さん 1人）。 */
+  friends: "suit" | "biz";
 }
 const TOWER_DAYS: Record<string, TowerDay> = {
   skillsheet: { clock: "9:40", friends: "suit" },
-  hajimete: { clock: "8:45", friends: "hoodie" },
+  hajimete: { clock: "8:45", friends: "biz" },
 };
 const DEFAULT_DAY = TOWER_DAYS.skillsheet!;
 
@@ -265,7 +265,7 @@ export function NeonTowerScene() {
   );
 
   const okuda = useMemo(
-    () => (day.friends === "hoodie" ? okudaLook() : okudaSuitLook()),
+    () => (day.friends === "biz" ? okudaLook() : okudaSuitLook()),
     [day.friends],
   );
   const risa = useMemo(() => risaLook(), []);

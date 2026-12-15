@@ -67,7 +67,7 @@ import { placePlayer, player } from "@/three/player";
  *              gate-open（V4。自分の タッチで 開く。「ピッ」）・stranger-come（うしろから 知らない 人が 早足で 来る）・
  *              gate-two（V5。2人で 通ろうと すると 赤く 光って 閉じる。ブザーは 鳴らさない）・
  *              stranger-leave（知らない 人が 受付へ 行く）・elevator-up（V6。暗い 画面で 16 から 30 へ）
- *   居る 人: okuda（パーカー）・reception（受付の 人）・people（知らない 人。stranger-come で 出る）。
+ *   居る 人: okuda（ビジネスカジュアル）・reception（受付の 人）・people（知らない 人。stranger-come で 出る）。
  *            ほかに ソファの 人が 1人（「かるい」の 画質では 出さない）。ロビーの 人は 自分を 入れて 5人まで。
  */
 
@@ -446,7 +446,7 @@ export function NeonLobbyScene() {
         </>
       )}
 
-      {/* 奥田さん（パーカー）。はじめは 受付の 前。okuda-gate で ゲートを 通る */}
+      {/* 奥田さん（ビジネスカジュアル）。はじめは 受付の 前。okuda-gate で ゲートを 通る */}
       <Walker
         look={okuda}
         start={[OKUDA_AT_COUNTER[0], OKUDA_AT_COUNTER[2]]}
