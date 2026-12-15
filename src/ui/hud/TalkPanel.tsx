@@ -40,6 +40,8 @@ type Status = "idle" | "connecting" | "live" | "error" | "done";
 /** listen: 学生の 番 / talking: マイクが 開いている / judging: 聞きとり中 / partner: 相手が 質問・しめくくりを 言っている */
 type Phase = "listen" | "talking" | "judging" | "partner";
 type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed";
+/** 同じ 所で 何回 うまく いかなかったら、お手本と「書いて 答える」「つぎへ」を 出すか。 */
+export const TALK_STUCK_AFTER = 3;
 
 /**
  * 声で 話す 練習（第2章）。相手は Gemini Live（使う人の キー）。
@@ -50,6 +52,10 @@ type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed";
  * - 質問（answer）: 相手の 質問に 自分の ことばで 答える（選択式に しない。ルール3）。日本語で 答えていれば 次へ。
  *   中身が 合わないときは、相手（AI）が 正しい 言い方の 見本を 返事で 言う。
  * 質問は 台本（content/talks.json）の 文を 相手に「そのまま 言って」と 頼み、画面には 台本の 文を 出す（ふりがなが 付く）。
+ *
+ * 声が 使えない とき（キーが 無い・マイクが 使えない・つながらない）は、同じ 会話を「書いて 答える」形で 進められる
+ * （typed。選択式に しない。見かたは 声と 同じ）。同じ 所で 3回 うまく いかなかった ときは、お手本を 見せて
+ * 「書いて 答える」か「つぎへ」を 出す（行き止まりを 作らない。docs/design/12_1日目の流れ.md §7-3）。
  */
 export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => void }) {
   // 先輩の 質問が 毎回 変わる 会話は、開いた ときに 1つ 選ぶ（開いて いる 間は 変えない）
@@ -92,6 +98,12 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const [fellBack, setFellBack] = useState(false);
   /** 先輩が 次の 質問を 選んで 言って いる（マイクは 待つ）。 */
   const [choosingNow, setChoosingNow] = useState(false);
+  /** 書いて 答える 形（声の 代わり）。 */
+  const [typed, setTyped] = useState(false);
+  const typedRef = useRef(false);
+  const [typedText, setTypedText] = useState("");
+  /** 今の 所で うまく いかなかった 回数（次の 所へ 進むと 0 に もどる）。 */
+  const [fails, setFails] = useState(0);
 
   const conn = useRef<LiveConn | null>(null);
   const heardRef = useRef("");
@@ -133,6 +145,12 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     const line = fill(text, varsRef.current);
     freeReply.current = false;
     setPartnerLines((ls) => [...ls, line].slice(-2));
+    // 書いて 答える 形: 相手の 声は 待たない（文は 画面に 出る。「聞く」ボタンで 聞ける）
+    if (typedRef.current) {
+      setPhaseBoth("listen");
+      if (closingRef.current) setStatus("done");
+      return;
+    }
     setPhaseBoth("partner");
     conn.current?.prompt(`${english} 「${speakText(line)}」`);
   }, []);
@@ -143,6 +161,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       const d = talk?.deep;
       if (!d) return;
       setHint(false);
+      setFails(0);
       setHeard("");
       heardRef.current = "";
       if (i > d.more) {
@@ -204,6 +223,8 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         return;
       }
       setHint(false);
+      setFails(0);
+      setTypedText("");
       setHeard("");
       heardRef.current = "";
       if (i >= talk.steps.length) {
@@ -244,12 +265,17 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     /** 先生の 画面へ: 1回 言うごとに 1行（見本・質問の 文 = label、聞きとった 文字 = answer）。 */
     const record = (key: string, label: string, ok: boolean) =>
       logAnswer({
-        kind: "speak",
+        kind: typedRef.current ? "write" : "speak",
         itemId: `talk:${talk.id}:${key}`,
         label,
         answer: said,
         result: ok ? "ok" : "ng",
       });
+    /** うまく いかなかった（回数を 数える。3回で お手本と ほかの 道を 出す）。 */
+    const failed = (r: "retry" | "unclear") => {
+      setFails((n) => n + 1);
+      setResult(r);
+    };
     if (deepRef.current && talk.deep) {
       const d = talk.deep;
       const round = deepRoundRef.current;
@@ -257,13 +283,13 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       if (round === 0 && d.check) {
         if (!repeatOk(said, fillFoodCheck(d.check, varsRef.current), d.need ?? d.check.length)) {
           record(`deep${round}`, deepAsk.current, false);
-          setResult("retry");
+          failed("retry");
           setPhaseBoth("listen");
           return;
         }
       } else if (!looksJapanese(said)) {
         record(`deep${round}`, deepAsk.current, false);
-        setResult("unclear");
+        failed("unclear");
         partnerSays(
           deepAsk.current,
           "The answer was not clear. Kindly ask the same question again, slowly:",
@@ -291,7 +317,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         playSfx("ok");
         goStep(stepRef.current + 1);
       } else {
-        setResult("retry");
+        failed("retry");
         setPhaseBoth("listen");
       }
       return;
@@ -305,7 +331,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         playSfx("ok");
         goStep(stepRef.current + 1);
       } else {
-        setResult("retry");
+        failed("retry");
         setPhaseBoth("listen");
       }
       return;
@@ -315,8 +341,11 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     if (japanese) {
       setResult("ok");
       goStep(stepRef.current + 1);
+    } else if (typedRef.current) {
+      failed("unclear");
+      setPhaseBoth("listen");
     } else {
-      setResult("unclear");
+      failed("unclear");
       partnerSays(
         fill(step.ask, varsRef.current),
         "The answer was not clear. Kindly ask the same question again, slowly:",
@@ -428,13 +457,57 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     [talk, onEvent, goStep, fallBack],
   );
 
+  /**
+   * 書いて 答える 形に する（声の 代わり。今の 所から 続ける）。見本なしの 会話からは、見本の ある 形の はじめに もどる。
+   */
+  const startTyped = () => {
+    if (!talk) return;
+    conn.current?.close();
+    conn.current = null;
+    if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
+    choosing.current = null;
+    setChoosingNow(false);
+    if (deepRef.current) {
+      deepRef.current = false;
+      setDeep(false);
+      stepRef.current = 0;
+    }
+    typedRef.current = true;
+    setTyped(true);
+    setErr(null);
+    setResult(null);
+    setSpeaking(false);
+    closingRef.current = false;
+    setPartnerLines([]);
+    setStatus("live");
+    goStep(stepRef.current);
+  };
+
+  /** 書いた 文を 見る（見かたは 声と 同じ）。 */
+  const submitTyped = () => {
+    if (!typedRef.current || phaseRef.current !== "listen") return;
+    heardRef.current = typedText;
+    setResult(null);
+    phaseRef.current = "judging";
+    judge();
+    // 合格で 次の 所へ 進んだ ときは goStep が "listen" に もどして いる。ここでは 表示の phase を 合わせる
+    setPhase(phaseRef.current);
+  };
+
+  /** 3回 うまく いかなかった ときの「つぎへ」: 今の 所を とばして 進む。 */
+  const skipStep = () => {
+    setResult(null);
+    if (deepRef.current) goDeep(deepRoundRef.current + 1);
+    else goStep(stepRef.current + 1);
+  };
+
   // 見本なしで 話しおわったら、この あとの 見本なしの 場面（台本の ifVar "deep"）も 出す
   useEffect(() => {
     if (status === "done" && deep) usePlay.setState((s) => ({ vars: { ...s.vars, deep: "1" } }));
   }, [status, deep]);
 
   const talkStart = useCallback(() => {
-    if (status !== "live" || !conn.current) return;
+    if (status !== "live" || !conn.current || typedRef.current) return;
     if (phaseRef.current !== "listen" && phaseRef.current !== "partner") return;
     // 先輩が 次の 質問を 選んで いる 間は 待つ（質問を 聞いてから 答える）
     if (choosing.current) return;
@@ -512,7 +585,8 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const errKey: UiKey | null = err ? (`talk.err.${err}` as UiKey) : null;
   const d = talk.deep;
   // 見本なしの 会話を えらべるか（キーが 無い ときは 今までの 形だけ）
-  const canDeep = Boolean(d) && liveAvailable(useSettings.getState().geminiKey);
+  const hasLive = liveAvailable(useSettings.getState().geminiKey);
+  const canDeep = Boolean(d) && hasLive;
   const retryText = deep ? d?.retry : step?.retry;
   // 見本（ヒント）: 自分の スキルシートの 経験から 作る 質問が ある（docs/design/12 §8）
   const hintText =
@@ -521,6 +595,16 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         ? (firstKeiken(useSkillSheet.getState().sheet) ?? step.hint)
         : step.hint
       : "";
+  // 同じ 所で 3回 うまく いかなかった（学生の 番の ときだけ 出す）
+  const stuck = status === "live" && phase === "listen" && fails >= TALK_STUCK_AFTER;
+  // お手本: 言う 文（repeat）か、答え方の 見本（answer）。見本なしの 会話には 無い（書く 形に すると 出る）
+  const modelText = deep
+    ? ""
+    : step?.kind === "repeat"
+      ? (own ?? fill(step.say, vars))
+      : fill(hintText, vars);
+  // 質問する 練習（irai）は、聞き方の 型を はじめから 見せる
+  const asking = Boolean(talk.asking);
 
   return (
     <div
@@ -628,7 +712,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
               <>
                 <div className="mb-1 flex items-center justify-between gap-2">
                   <p className="inline-flex rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
-                    <RubyText text={t("talk.say")} />
+                    <RubyText text={typed ? t("talk.typed.say") : t("talk.say")} />
                   </p>
                   <SpeakButton
                     text={own ?? fill(step.say, vars)}
@@ -653,21 +737,27 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
             ) : (
               <div className="flex flex-wrap items-center gap-3">
                 <p className="inline-flex items-center gap-2 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
-                  <RubyText text={t("talk.answer")} />
+                  <RubyText text={asking ? t("talk.ask") : t("talk.answer")} />
                   <span>
                     {stepIndex + 1 - talk.steps.filter((s) => s.kind === "repeat").length}/
                     {talk.steps.filter((s) => s.kind === "answer").length}
                   </span>
                 </p>
-                <button
-                  type="button"
-                  className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
-                  onClick={() => setHint((h) => !h)}
-                  data-testid="talk-hint"
-                >
-                  <RubyText text={t("talk.hint")} />
-                </button>
-                {hint && (
+                {asking ? (
+                  <p className="text-ink text-lg font-bold" data-testid="talk-pattern">
+                    <RubyText text={`${t("talk.pattern")} ${fill(hintText, vars)}`} />
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+                    onClick={() => setHint((h) => !h)}
+                    data-testid="talk-hint"
+                  >
+                    <RubyText text={t("talk.hint")} />
+                  </button>
+                )}
+                {hint && !asking && (
                   <p className="text-ink w-full text-lg font-bold">
                     <RubyText text={`${t("talk.hintLead")} ${fill(hintText, vars)}`} />
                   </p>
@@ -686,7 +776,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         {/* 聞きとった ことば・見かた */}
         {status === "live" && (heard || result) && (
           <div className="flex flex-col gap-1" data-testid="talk-heard">
-            {heard && (
+            {heard && !typed && (
               <p className="text-ink text-lg font-bold">
                 <span className="mr-2 inline-flex rounded-full bg-[#6e5648] px-2.5 py-0.5 text-xs font-extrabold text-white">
                   <RubyText text={t("talk.heard")} />
@@ -706,9 +796,46 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
             )}
             {result === "unclear" && (
               <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="talk-retry">
-                <RubyText text={t("talk.unclear")} />
+                <RubyText text={typed ? t("talk.typed.unclear") : t("talk.unclear")} />
               </p>
             )}
+          </div>
+        )}
+
+        {/* 3回 うまく いかなかった: 結果を はっきり 書き、お手本と 次に する こと（書く）を 出す。行き止まりに しない */}
+        {stuck && (
+          <div
+            className="flex flex-col gap-2 rounded-2xl border-2 border-[#e0a25a] bg-[#fff4e0] p-3.5"
+            data-testid="talk-stuck"
+          >
+            <p className="text-lg font-extrabold text-[#b45a0c]">
+              <RubyText text={typed ? t("talk.stuck.typed") : t("talk.stuck.voice")} />
+            </p>
+            {modelText && (
+              <p className="text-ink text-lg font-bold" data-testid="talk-stuck-model">
+                <RubyText text={`${t("talk.stuck.model")} ${modelText}`} />
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {!typed && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={startTyped}
+                  data-testid="talk-stuck-write"
+                >
+                  <PenIcon /> <RubyText text={t("talk.typed.start")} />
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={skipStep}
+                data-testid="talk-stuck-skip"
+              >
+                <RubyText text={t("talk.stuck.skip")} /> ▶
+              </button>
+            </div>
           </div>
         )}
 
@@ -724,15 +851,38 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                   <RubyText text={t("talk.deepFallback")} />
                 </p>
               )}
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => void connect(deep && canDeep)}
-                data-testid="talk-start"
-              >
-                <MicIcon />{" "}
-                <RubyText text={deep && canDeep ? t("talk.deepStart") : t("talk.start")} />
-              </button>
+              {/* キーが 無い ときは、書いて 答える 道を 先に 出す（声は 設定で キーを 入れてから） */}
+              {hasLive && talk.either && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => void connect(false)}
+                  data-testid="talk-start"
+                >
+                  <MicIcon /> <RubyText text={t("talk.start")} />
+                </button>
+              )}
+              {(!hasLive || talk.either) && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={startTyped}
+                  data-testid="talk-typed-start"
+                >
+                  <PenIcon /> <RubyText text={t("talk.typed.start")} />
+                </button>
+              )}
+              {!(hasLive && talk.either) && (
+                <button
+                  type="button"
+                  className={hasLive ? "btn btn-primary" : "btn btn-ghost"}
+                  onClick={() => void connect(deep && canDeep)}
+                  data-testid="talk-start"
+                >
+                  <MicIcon />{" "}
+                  <RubyText text={deep && canDeep ? t("talk.deepStart") : t("talk.start")} />
+                </button>
+              )}
               {/* 見本なしで 話す（上級。自分で えらぶ。えらばなければ 今までと 同じ） */}
               {canDeep && !deep && !fellBack && (
                 <button
@@ -745,7 +895,17 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 </button>
               )}
               <span className="text-cocoa text-sm font-bold">
-                <RubyText text={canDeep && !fellBack ? t("talk.deepHelp") : t("talk.startHelp")} />
+                <RubyText
+                  text={
+                    !hasLive
+                      ? t("talk.typed.noKey")
+                      : talk.either
+                        ? t("talk.typed.either")
+                        : canDeep && !fellBack
+                          ? t("talk.deepHelp")
+                          : t("talk.startHelp")
+                  }
+                />
               </span>
             </>
           )}
@@ -754,7 +914,45 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
               <RubyText text={t("talk.connecting")} />
             </p>
           )}
-          {status === "live" && (
+          {status === "live" && typed && (
+            <div className="flex w-full flex-col gap-2" data-testid="talk-typed">
+              <span className="text-cocoa text-sm font-bold">
+                <RubyText
+                  text={
+                    step?.kind === "repeat" ? t("talk.typed.sayHelp") : t("talk.typed.answerHelp")
+                  }
+                />
+              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="text"
+                  lang="ja"
+                  value={typedText}
+                  onChange={(e) => {
+                    setTypedText(e.target.value);
+                    if (result && result !== "ok") setResult(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing && typedText.trim())
+                      submitTyped();
+                  }}
+                  className="text-ink min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#c47a14]"
+                  data-testid="talk-typed-input"
+                  aria-label={t("talk.typed.start")}
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!typedText.trim()}
+                  onClick={submitTyped}
+                  data-testid="talk-typed-check"
+                >
+                  <RubyText text={t("talk.typed.check")} />
+                </button>
+              </div>
+            </div>
+          )}
+          {status === "live" && !typed && (
             <>
               <button
                 type="button"
@@ -791,16 +989,30 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 <RubyText text={t(errKey)} />
               </p>
               <div className="flex flex-wrap gap-2">
+                {/* 声が 使えない ときも 止まらない: 同じ 会話を 書いて 答える */}
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={startTyped}
+                  data-testid="talk-error-write"
+                >
+                  <PenIcon /> <RubyText text={t("talk.typed.start")} />
+                </button>
                 {(err === "noKey" || err === "key") && (
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-ghost"
                     onClick={() => setSettingsOpen(true)}
                   >
                     <RubyText text={t("talk.openSettings")} />
                   </button>
                 )}
-                <button type="button" className="btn btn-primary" onClick={() => void connect()}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => void connect()}
+                  data-testid="talk-reconnect"
+                >
                   <RubyText text={t("talk.retry")} />
                 </button>
                 <button type="button" className="btn btn-ghost" onClick={() => navigate("/stages")}>
@@ -866,6 +1078,15 @@ function TalkSheet() {
         keikenLines={keikenTexts(sheet)}
       />
     </div>
+  );
+}
+
+function PenIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2}>
+      <path d="M4 20l1-4L16 5l3 3L8 19l-4 1z" strokeLinejoin="round" />
+      <path d="M14 7l3 3" />
+    </svg>
   );
 }
 
