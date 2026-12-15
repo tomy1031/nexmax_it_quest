@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { usePlay } from "@/stages/play-store";
 import { useLayout } from "@/three/layout";
-import { cameraAim, cameraShake, cameraSnap, player } from "@/three/player";
+import { cameraAim, cameraRest, cameraShake, cameraSnap, player } from "@/three/player";
 
 /** カメラの左右の向き（キーで歩くときの向きにも使う）。 */
 export const cameraYaw = { value: 0 };
@@ -171,6 +171,10 @@ export function CameraRig() {
     }
     cam.fov += (fov - cam.fov) * Math.min(1, dt * 4);
     cam.updateProjectionMatrix();
+    cameraRest.settled =
+      camera.position.distanceTo(desired.current) < 0.03 &&
+      look.current.distanceTo(desiredLook.current) < 0.03 &&
+      Math.abs(fov - cam.fov) < 0.2;
     camera.lookAt(look.current);
   });
 

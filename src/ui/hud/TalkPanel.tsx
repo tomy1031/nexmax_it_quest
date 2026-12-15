@@ -103,6 +103,8 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const replyFresh = useRef(true);
   const judgeTimer = useRef<number | null>(null);
   const closingRef = useRef(false);
+  // しめくくりの 1文を 相手が 言って いる 間は、もう 答えない ので マイクを 押せなく する
+  const [closing, setClosing] = useState(false);
   const deepRef = useRef(deep);
   deepRef.current = deep;
   const deepRoundRef = useRef(0);
@@ -147,6 +149,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       heardRef.current = "";
       if (i > d.more) {
         closingRef.current = true;
+        setClosing(true);
         partnerSays(d.closing, "Now say exactly this sentence to the new employee, then stop:");
         return;
       }
@@ -209,6 +212,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       if (i >= talk.steps.length) {
         if (talk.closing) {
           closingRef.current = true;
+          setClosing(true);
           partnerSays(
             talk.closing,
             "Now say exactly this sentence to the new employee, then stop:",
@@ -409,6 +413,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         });
         setStatus("live");
         closingRef.current = false;
+        setClosing(false);
         if (useDeep) {
           deepAnswers.current = [];
           deepAsked.current = new Set();
@@ -765,7 +770,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                       ? "border-[#48362c] bg-[#6e5648]"
                       : "border-[#18825a] bg-[linear-gradient(180deg,#32bd86,#1f9b6c)] shadow-[0_4px_0_#136848]"
                 }`}
-                disabled={phase === "judging" || choosingNow}
+                disabled={phase === "judging" || choosingNow || closing}
                 onClick={() => (phase === "talking" ? talkEnd() : talkStart())}
                 data-testid="talk-mic"
               >
