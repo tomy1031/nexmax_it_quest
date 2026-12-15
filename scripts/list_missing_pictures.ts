@@ -84,4 +84,33 @@ out.push("| ファイル | 大きさ | 絵に 入れる 字 |");
 out.push("| --- | --- | --- |");
 for (const s of signsLeft) out.push(`| ${s.file} | ${s.w}×${s.h} | ${cell(s.text)} |`);
 out.push("");
+// エリアの 札と 背景（src/app/stage-order.ts の AREA_DEFS・src/app/StageSelect.tsx の AREA_BG_IMG）。
+// 2026-12-15 に 案件ごとの エリアに 直した とき、近い 絵を 借りた。専用の 絵が 置かれたら 一覧から 消える（データの 道は 手で 書きかえる）。
+const areaPics: { file: string; what: string }[] = [
+  {
+    file: "area-tickets.webp",
+    what: "はじめての チケット: 付せんの ついた チケットの 札と 虫めがね",
+  },
+  { file: "area-protect.webp", what: "会社の データを 守る: 鍵の かかった ノートパソコンと 盾" },
+  { file: "area-request.webp", what: "たのまれた 仕事: メモ帳と 時計と 吹き出し" },
+  { file: "area-ses.webp", what: "SES ネオンモール: マゼンタの 帯の 横長の モールと 高い ビル" },
+  { file: "area-aoba.webp", what: "受託 Aoba: お茶の 葉と 小さい 会社の 建物と 握手" },
+  { file: "area-deliver.webp", what: "作って とどける: 設計の 紙と ノートパソコンと 箱" },
+  {
+    file: "bg-area-ses.webp",
+    what: "SES ネオンモール: モールの 高い 階の 明るい オフィスと 窓の 景色（背景）",
+  },
+  { file: "bg-area-aoba.webp", what: "受託 Aoba: お客さまの 小さい 会社の ある 通り（背景）" },
+];
+const areaLeft = areaPics.filter((a) => !existsSync(`public/img/ui/${a.file}`));
+out.push(`## エリアの 札と 背景（${areaLeft.length}）— public/img/ui/`);
+out.push("");
+out.push(
+  "今は 近い 絵を 借りて いる（docs/design/13_週ごとの並び.md §14）。絵柄は 今の `public/img/ui/area-*.webp` に そろえる（透明の 背景・パステル）。",
+);
+out.push("");
+out.push("| ファイル | 絵に 入れる 物 |");
+out.push("| --- | --- |");
+for (const a of areaLeft) out.push(`| ${a.file} | ${cell(a.what)} |`);
+out.push("");
 process.stdout.write(out.join("\n"));

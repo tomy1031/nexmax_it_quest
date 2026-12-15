@@ -76,7 +76,7 @@ export function useClassAnswers(university: string, cohort: number, period: Peri
 }
 
 /**
- * クラスの 顔写真（学生の id → 署名付き URL。docs/design/05_先生の画面.md §12）。
+ * クラスの 顔写真（学生の id → 署名付き URL。docs/design/05_先生の画面.md §13）。
  * 学生が かわった ときと、URL の 期限が 切れる 前に 読み直す（進み具合の 30秒ごとには 読まない）。
  */
 export function useClassPhotos(ids: readonly string[]): Record<string, string> {

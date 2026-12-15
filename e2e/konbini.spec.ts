@@ -56,14 +56,14 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // 1日目の 最後の 店。勤怠を クリアする 前は 開かない。開発の ?unlock=1 で 開く
+  // 入社の 日の 最後の 店。バグ探しを クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
-  await page.getByTestId("area-tab-day1pm").click();
+  await page.getByTestId("area-tab-join").click();
   await page.getByTestId("stage-tab-konbini").click();
   await expect(page.getByTestId("stage-card-konbini")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("konbini-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-day1pm").click();
+  await page.getByTestId("area-tab-join").click();
   await page.getByTestId("stage-tab-konbini").click();
   await expect(page.getByTestId("konbini-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -194,8 +194,8 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
       const big = page.getByTestId("day-clock-big");
       await expect(big).toHaveAttribute("data-complete", "1");
       await expect(big).toHaveAttribute("data-day", "day1");
-      await expect(big).toHaveAttribute("data-done", "7");
-      await expect(page.getByTestId("day-clock-big-stamp")).toHaveCount(7);
+      await expect(big).toHaveAttribute("data-done", "4");
+      await expect(page.getByTestId("day-clock-big-stamp")).toHaveCount(4);
       await expect(page.getByTestId("day-clock-big-clear")).toContainText("クリア");
       await expect(page.getByTestId("day-clock-next")).toBeEnabled();
       await page.waitForTimeout(400);
