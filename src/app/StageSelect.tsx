@@ -601,6 +601,39 @@ export function StageSelect() {
               .osaka-heading > div { gap:4px; }
               .osaka-heading > div:first-child > * { padding-inline:7px;font-size:11px; }
             }
+            /* In portrait, reserve a row for the canvas between the HUD and dock. */
+            @media (max-width:560px) and (orientation:portrait) {
+              [data-testid="osaka-planet-screen"] { display:grid; grid-template-columns:minmax(0,1fr);
+                grid-template-rows:auto auto minmax(140px,1fr) auto; row-gap:5px; padding:8px 10px; }
+              .osaka-hud { display:contents; }
+              .osaka-heading { grid-row:1;grid-column:1;z-index:20;gap:5px; }
+              .osaka-heading > div:first-child { gap:4px; }
+              .osaka-heading > div:first-child > * { padding:4px 7px;font-size:10px; }
+              .osaka-heading h1, .osaka-heading [data-testid="select-progress"] span { font-size:11px; }
+              .osaka-heading > div:last-child { width:100%;display:grid;
+                grid-template-columns:repeat(2,minmax(0,1fr));gap:4px; }
+              .osaka-heading button { display:flex;justify-content:center;font-size:11px; min-height:36px;
+                padding:3px 4px; gap:5px; }
+              .osaka-heading button svg { width:16px;height:16px; }
+              .osaka-drag { grid-row:2;grid-column:1;z-index:20;width:100%; flex-direction:row;
+                justify-content:space-between; align-items:center;gap:4px;margin:0; }
+              .osaka-drag > * { min-width:0;padding:4px 7px;font-size:11px;gap:4px; }
+              .osaka-drag > div { font-size:10px;text-align:center; }
+              .osaka-globe { position:relative; inset:auto; grid-row:3;grid-column:1; min-width:0;
+                margin-inline:-5px; align-self:stretch; }
+              .osaka-footer { grid-row:4;grid-column:1;z-index:20;margin-top:0;gap:5px; }
+              .osaka-guide > div { width:100%;column-gap:5px;row-gap:3px; }
+              .osaka-guide .glass-rainbow { padding:2px 4px;gap:3px; }
+              .osaka-guide .glass-rainbow > span { position:absolute;width:1px;height:1px;padding:0;
+                overflow:hidden; clip:rect(0,0,0,0);white-space:nowrap; }
+              .osaka-guide .glass-rainbow > img { width:21px;height:21px; }
+              .osaka-guide [data-testid="select-whys"] { padding:3px 5px; gap:3px; }
+              .osaka-guide [data-testid="select-whys"] span { font-size:10px; }
+              .osaka-guide [data-testid="daily-quiz-status"] { padding:1px 4px;font-size:10px; }
+              .osaka-route { max-height:30dvh; gap:3px; border-radius:18px; }
+              .osaka-route button { border-radius:13px;min-height:47px;gap:3px; }
+              .osaka-route button > img { width:24px;height:24px; }
+            }
           `}</style>
           <div
             className="absolute inset-0 bg-cover bg-center"
@@ -666,7 +699,7 @@ export function StageSelect() {
           )}
 
           {/* 惑星画面の 上下 HUD */}
-          <div className="pointer-events-none relative z-20 flex h-full flex-col justify-between px-4 py-3.5 md:px-6">
+          <div className="osaka-hud pointer-events-none relative z-20 flex h-full flex-col justify-between px-4 py-3.5 md:px-6">
             {/* 上部ヘッダー（1280px で 1 行にすっきり収まるレイアウト） */}
             <header className="osaka-heading pointer-events-auto mx-auto flex w-full max-w-[1260px] flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -735,7 +768,7 @@ export function StageSelect() {
             </div>
 
             {/* 下部：エリアのクイックドック ＋ 今日の5問・なぜ？ */}
-            <div className="mx-auto mt-auto flex w-full max-w-[1260px] flex-col gap-2">
+            <div className="osaka-footer mx-auto mt-auto flex w-full max-w-[1260px] flex-col gap-2">
               <div className="osaka-guide flex flex-wrap items-end justify-between gap-2">
                 {/* 左下：ネクマックスの案内 ＋ 今日の5問・なぜ？ */}
                 <div className="pointer-events-auto flex flex-wrap items-center gap-2">
