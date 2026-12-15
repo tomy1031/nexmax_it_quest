@@ -49,7 +49,7 @@ export interface AreaDef {
   /** 札の「エリアN」（見える エリアの 順に 自動で 付ける）。 */
   badgeKey: UiKey;
   subKey: UiKey;
-  /** エリアの 札の 絵（public/ 以下。足りない 絵は docs/codex/絵の残り.md）。 */
+  /** エリアの 札の 絵（public/ 以下。地球儀と 同じ 建物から 描いた district-*。足りない 絵は docs/codex/絵の残り.md）。 */
   iconImg: string;
   tint: string;
   accent: string;
@@ -66,16 +66,16 @@ type AreaLine = Omit<AreaDef, "badgeKey">;
  */
 // prettier-ignore
 export const AREA_DEFS: readonly AreaLine[] = [
-  { id: "join",    road: "work", subKey: "select.areaJoinSub",    iconImg: "img/ui/area-onboarding.webp", tint: "bg-[#fff1f6]/92 border-[#f4bfd4]", accent: "#e25884" },
-  { id: "tickets", road: "work", subKey: "select.areaTicketsSub", iconImg: "img/ui/area-work.webp",       tint: "bg-[#fff6e8]/92 border-[#f3d1a2]", accent: "#d9822b" },
-  { id: "protect", road: "work", subKey: "select.areaProtectSub", iconImg: "img/ui/area-team.webp",       tint: "bg-[#eef4fb]/92 border-[#b9cfe8]", accent: "#3d5a80" },
-  { id: "request", road: "work", subKey: "select.areaRequestSub", iconImg: "img/ui/area-work.webp",       tint: "bg-[#eefbf3]/92 border-[#b5e6c8]", accent: "#219c6a" },
-  { id: "ses",     road: "work", subKey: "select.areaSesSub",     iconImg: "img/ui/area-team.webp",       tint: "bg-[#fbeef8]/92 border-[#ecbfe0]", accent: "#b03a8c" },
-  { id: "aoba",    road: "work", subKey: "select.areaAobaSub",    iconImg: "img/ui/area-team.webp",       tint: "bg-[#f1f9ea]/92 border-[#c6e4b0]", accent: "#479e6c" },
-  { id: "deliver", road: "work", subKey: "select.areaDeliverSub", iconImg: "img/ui/area-work.webp",       tint: "bg-[#eefaf8]/92 border-[#b3e3dc]", accent: "#2a9a8c" },
-  { id: "town1",   road: "life", subKey: "select.areaTown1Sub",   iconImg: "img/ui/area-life.webp",       tint: "bg-[#fff8ec]/92 border-[#f0d3a5]", accent: "#d97a26" },
-  { id: "town2",   road: "life", subKey: "select.areaTown2Sub",   iconImg: "img/ui/area-kurashi.webp",    tint: "bg-[#eef7ff]/92 border-[#b8dcfa]", accent: "#2d87d0" },
-  { id: "town3",   road: "life", subKey: "select.areaTown3Sub",   iconImg: "img/ui/area-life.webp",       tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]", accent: "#7a5bd0" },
+  { id: "join",    road: "work", subKey: "select.areaJoinSub",    iconImg: "img/ui/district-day1.webp",     tint: "bg-[#fff1f6]/92 border-[#f4bfd4]", accent: "#e25884" },
+  { id: "tickets", road: "work", subKey: "select.areaTicketsSub", iconImg: "img/ui/district-day1pm.webp",   tint: "bg-[#fff6e8]/92 border-[#f3d1a2]", accent: "#d9822b" },
+  { id: "protect", road: "work", subKey: "select.areaProtectSub", iconImg: "img/ui/district-week2.webp",    tint: "bg-[#eef4fb]/92 border-[#b9cfe8]", accent: "#3d5a80" },
+  { id: "request", road: "work", subKey: "select.areaRequestSub", iconImg: "img/ui/district-later.webp",    tint: "bg-[#eefbf3]/92 border-[#b5e6c8]", accent: "#219c6a" },
+  { id: "ses",     road: "work", subKey: "select.areaSesSub",     iconImg: "img/ui/district-week1end.webp", tint: "bg-[#fbeef8]/92 border-[#ecbfe0]", accent: "#b03a8c" },
+  { id: "aoba",    road: "work", subKey: "select.areaAobaSub",    iconImg: "img/ui/area-team.webp",         tint: "bg-[#f1f9ea]/92 border-[#c6e4b0]", accent: "#479e6c" },
+  { id: "deliver", road: "work", subKey: "select.areaDeliverSub", iconImg: "img/ui/area-work.webp",         tint: "bg-[#eefaf8]/92 border-[#b3e3dc]", accent: "#2a9a8c" },
+  { id: "town1",   road: "life", subKey: "select.areaTown1Sub",   iconImg: "img/ui/district-week1.webp",    tint: "bg-[#fff8ec]/92 border-[#f0d3a5]", accent: "#d97a26" },
+  { id: "town2",   road: "life", subKey: "select.areaTown2Sub",   iconImg: "img/ui/district-week3.webp",    tint: "bg-[#eef7ff]/92 border-[#b8dcfa]", accent: "#2d87d0" },
+  { id: "town3",   road: "life", subKey: "select.areaTown3Sub",   iconImg: "img/ui/district-weekend2.webp", tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]", accent: "#7a5bd0" },
 ];
 
 /** 札の「エリアN」（content/ui.json）。エリアが 増えたら ここと ui.json に 足す。 */

@@ -11,7 +11,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 /**
  * エリアの 球面座標（lat: 緯度 deg, lon: 経度 deg）。ぐるぐる回すと全周に大阪のエリアが現れる。
  * 仕事の エリア（src/app/stage-order.ts の AREA_DEFS の 順）は、前の 8つの 座標を 西へ 順に 使う。
- * SES ネオンモールは 京都の ネオンモール（-22,152）の 近く。町の 生活は 神戸と、名所から 18°以上 はなれた 2か所（docs/design/13_週ごとの並び.md §14）。
+ * SES ネオンモールは 京都の ネオンモール（-22,152）の 近く。町の 生活は 神戸と、名所から 18°以上・川から 12°以上 はなれた 2か所（docs/design/13_週ごとの並び.md §14）。
  */
 export const AREA_GLOBE_COORDS: Record<AreaTheme, { lat: number; lon: number; color: string }> = {
   join: { lat: -10, lon: 28, color: "#ff8fb3" },
@@ -22,7 +22,7 @@ export const AREA_GLOBE_COORDS: Record<AreaTheme, { lat: number; lon: number; co
   aoba: { lat: -8, lon: 110, color: "#8c6be0" },
   deliver: { lat: 22, lon: 73, color: "#2a9a8c" },
   town1: { lat: -10, lon: -152, color: "#38a8e8" },
-  town2: { lat: -16, lon: -102, color: "#f2b13d" },
+  town2: { lat: 0, lon: -122, color: "#f2b13d" },
   town3: { lat: 22, lon: 18, color: "#9b7be8" },
 };
 
