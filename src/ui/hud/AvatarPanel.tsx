@@ -1,11 +1,12 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { ContactShadow } from "@/factory/wood-texture";
 import { playSfx } from "@/lib/audio";
 import {
   useGame,
+  useSettings,
   type AccessoryStyle,
-  type AvatarConfig,
   type BagStyle,
   type CasualStyle,
   type CheekStyle,
@@ -43,6 +44,10 @@ import {
   CHEEK_COLS,
   EYEBROW_COLS,
   EYE_SLOTS,
+  MOTIFS,
+  SIMPLE_EYES,
+  drawSimpleEye,
+  type AvatarLook as AvatarConfig,
   FACE_ATLAS,
   MOUTH_SLOTS,
   NOSE_COLS,
@@ -168,6 +173,48 @@ const EYES: [AvatarConfig["eyes"], UiKey][] = [
   ["sleepy", "avatar.eyes.sleepy"],
   ["peace", "avatar.eyes.peace"],
 ];
+
+// 新しい4種を先頭に、同じ名前の従来の絵も残す。
+const EYE_CHOICES = [
+  ...EYES.filter(([style]) => SIMPLE_EYES.some((e) => e === style)).map(([style, label]) => ({
+    style,
+    label,
+    classic: false,
+  })),
+  ...EYES.map(([style, label]) => ({
+    style,
+    label,
+    classic: SIMPLE_EYES.some((e) => e === style),
+  })),
+];
+
+function SimpleEyePair({
+  style,
+  skin,
+  iris,
+}: {
+  style: AvatarConfig["eyes"];
+  skin: string;
+  iris?: string;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, 152, 88);
+    for (const side of [-1, 1]) drawSimpleEye(ctx, style, 76 + side * 34, 44, 52, side, iris);
+  }, [style, iris]);
+  return (
+    <canvas
+      ref={ref}
+      width={152}
+      height={88}
+      className="h-11 w-[76px] rounded-[45%]"
+      style={{ background: skin }}
+      aria-hidden="true"
+    />
+  );
+}
 
 const EYE_COLORS: string[] = [
   "#2d1c16",
@@ -538,7 +585,8 @@ const FOCUS: Record<SubTab, { y: number; d: number }> = {
 };
 
 export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone: () => void }) {
-  const avatar = useGame((s) => s.avatar);
+  const low = useSettings((s) => s.quality === "low");
+  const avatar: AvatarConfig = useGame((s) => s.avatar);
   const nickname = useGame((s) => s.profile.nickname);
   const setAvatar = useGame((s) => s.setAvatar);
 
@@ -549,7 +597,10 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   const [backdrop, setBackdrop] = useState<BackdropId>("rainbow");
   const [pose, setPose] = useState<ChibiMotion>("idle");
   const [viewMode, setViewMode] = useState<"auto" | "face" | "full">("auto");
-  const [yawTarget, setYawTarget] = useState<number>(0);
+  const [facing, setFacing] = useState({ angle: 0 });
+  const yawTarget = facing.angle;
+  // 同じ向きのボタンをもう一度押した場合もドラッグの角度を戻す。
+  const setYawTarget = (angle: number) => setFacing({ angle });
   const [sparkleTick, setSparkleTick] = useState(0);
   const [smileFlash, setSmileFlash] = useState(false);
   const [history, setHistory] = useState<AvatarConfig[]>([]);
@@ -580,7 +631,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   const set = (patch: Partial<AvatarConfig>, opts?: { quiet?: boolean }) => {
     playSfx("click");
     setWarn(null);
-    setHistory((h) => [...h.slice(-19), avatar]);
+    setHistory((h) => [...h.slice(-19), { eyeMotif: undefined, eyeColor: undefined, ...avatar }]);
     setAvatar(patch);
     const isFaceEdit =
       "eyes" in patch ||
@@ -623,11 +674,43 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
     setYawTarget(next === "bag" ? Math.PI : 0);
   };
 
+  // おすすめとおまかせで、気に入った顔や髪を残したまま服を試せる。
+  const [clothesOnly, setClothesOnly] = useState(false);
+  const dress = (patch: Partial<AvatarConfig>) => {
+    if (!clothesOnly) {
+      if (patch.eyes) patch = { ...patch, eyeMotif: undefined };
+      return setAvatar(patch);
+    }
+    const clothes = { ...patch };
+    const keep: (keyof AvatarConfig)[] = [
+      "figure",
+      "height",
+      "voiceGender",
+      "skin",
+      "hair",
+      "hairStyle",
+      "eyes",
+      "eyeColor",
+      "eyebrow",
+      "nose",
+      "mouth",
+      "cheek",
+      "blush",
+      "faceMark",
+      "glasses",
+      "glassesStyle",
+      "glassesColor",
+      "eyeMotif",
+    ];
+    for (const key of keep) delete clothes[key];
+    setAvatar(clothes);
+  };
+
   const applyPreset = (p: AvatarPreset) => {
     playSfx("ok");
     setWarn(null);
-    setHistory((h) => [...h.slice(-19), avatar]);
-    setAvatar(p.patch);
+    setHistory((h) => [...h.slice(-19), { eyeMotif: undefined, eyeColor: undefined, ...avatar }]);
+    dress(p.patch);
     setPose("cheer");
     triggerJoy(true);
     if (poseTimer.current) window.clearTimeout(poseTimer.current);
@@ -640,9 +723,9 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   const random = () => {
     playSfx("ok");
     setWarn(null);
-    setHistory((h) => [...h.slice(-19), avatar]);
+    setHistory((h) => [...h.slice(-19), { eyeMotif: undefined, eyeColor: undefined, ...avatar }]);
     // 朝の 着がえは 服だけ（体の 形と 髪に 合う コーデ）。アバターづくりは 全部
-    setAvatar(
+    dress(
       mode === "today"
         ? pickCoord(avatar.figure, avatar.hairStyle).patch
         : buildRandomAvatar(
@@ -723,7 +806,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
 
   return (
     <div
-      className="glass-rainbow pop text-ink flex max-h-[92vh] w-full max-w-6xl flex-col gap-3 overflow-hidden rounded-[30px] p-3.5 md:flex-row md:p-4"
+      className="pop text-ink flex max-h-[92vh] w-full max-w-6xl flex-col gap-3 overflow-hidden rounded-[30px] border-2 border-white bg-[#fffdf6] p-3.5 shadow-[0_18px_55px_#123d5340] md:flex-row md:p-4"
       data-testid="avatar-editor"
     >
       {/* 左: どう森ふう パステル着がえスタジオ */}
@@ -733,14 +816,14 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
       >
         <Canvas
           camera={{ fov: 34, position: [0, 0.9, 2.35] }}
-          dpr={[1, 1.5]}
-          gl={{ toneMapping: THREE.NoToneMapping, alpha: true }}
+          dpr={low ? [0.75, 1] : [1, 1.5]}
+          gl={{ antialias: !low, toneMapping: THREE.NoToneMapping, alpha: true }}
         >
-          <hemisphereLight args={["#fffdf7", "#ffe4d4", 1.7]} />
-          <directionalLight position={[2.2, 4, 3.2]} intensity={1.45} color="#fffcf5" />
-          <directionalLight position={[-2.4, 2.2, -1.8]} intensity={0.65} color={bg.rim} />
+          <hemisphereLight args={["#fffaff", "#ffdfcc", 1.38]} />
+          <directionalLight position={[-3, 3.8, 3.8]} intensity={2.05} color="#fffcf5" />
+          <directionalLight position={[3, 1.6, -2.4]} intensity={1.15} color={bg.rim} />
           <Suspense fallback={null}>
-            <Turntable targetYaw={yawTarget}>
+            <Turntable facing={facing}>
               <Chibi
                 config={avatar}
                 motion={pose}
@@ -750,11 +833,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
             </Turntable>
             <SparkleBurst trigger={sparkleTick} />
           </Suspense>
-          {/* 足元の やわらかい影 */}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
-            <circleGeometry args={[0.32, 32]} />
-            <meshBasicMaterial color="#6a5248" transparent opacity={0.18} />
-          </mesh>
+          <ContactShadow position={[0, 0.03]} size={[0.86, 0.56]} opacity={0.56} />
           {/* どう森ふうの まるい ラグマット */}
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
             <circleGeometry args={[0.72, 48]} />
@@ -764,7 +843,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
             <ringGeometry args={[0.66, 0.72, 48]} />
             <meshBasicMaterial color={bg.ring} transparent opacity={0.85} />
           </mesh>
-          <FocusCamera tab={sub} viewMode={viewMode} />
+          <FocusCamera height={avatar.height} tab={sub} viewMode={viewMode} />
         </Canvas>
 
         {/* 左上: 名前・身長バッジ & クリーム色のカメラ切り替え */}
@@ -908,8 +987,8 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                 type="button"
                 className={`flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 px-1 py-2 text-xs font-extrabold transition md:flex-row md:gap-1.5 md:text-sm ${
                   active
-                    ? "border-[#b5721e] bg-[linear-gradient(180deg,#e09e40,#bc7820)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_3px_0_#925912]"
-                    : "border-[#e2cfb0] bg-[#fffaf0] text-[#47352b] shadow-[0_2px_0_#e6d4b3] hover:bg-[#fff3d6]"
+                    ? "border-[#11675f] bg-[#10796f] text-white shadow-[0_3px_0_#0e5851]"
+                    : "border-[#c7e3df] bg-[#f1faf9] text-[#1a5255] shadow-[0_2px_0_#c7e3df] hover:bg-[#e0f5ef]"
                 }`}
                 onClick={() => selectCategory(c.id)}
                 data-testid={`avatar-cat-${c.id}`}
@@ -945,6 +1024,21 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
         {/* 選択エリア（スクロール可能） */}
         <div className="cream-box pretty-scroll min-h-0 flex-1 overflow-y-auto rounded-[24px] p-3.5">
           {/* ── おすすめコーデ（nanobanana 3 イラストつき 大きめカード） ── */}
+          {mode === "free" && sub === "presets" && (
+            <label className="text-ink flex cursor-pointer items-center gap-2 rounded-2xl bg-[#e4f6ef] px-3 py-2 text-sm font-bold">
+              <input
+                type="checkbox"
+                checked={clothesOnly}
+                onChange={(e) => setClothesOnly(e.target.checked)}
+                className="h-5 w-5 accent-[#147a52]"
+                data-testid="avatar-clothes-only"
+              />
+              <RubyText text={t("avatar.cat.presets")} /> / <RubyText text={t("avatar.random")} />
+              <span aria-hidden>→</span>
+              <RubyText text={t("avatar.cat.outfit")} /> ＋{" "}
+              <RubyText text={t("avatar.cat.items")} />
+            </label>
+          )}
           {sub === "presets" && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-4">
               {presets.map((p) => {
@@ -968,7 +1062,8 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   <button
                     key={p.id}
                     type="button"
-                    className="text-ink group flex flex-col items-center justify-center gap-1.5 rounded-[22px] border-2 border-[#e6d4b3] bg-[#fffdf7] px-2.5 py-3 text-center font-extrabold shadow-[0_3px_0_#e2cfa9] transition hover:-translate-y-0.5 hover:border-[#f0ad32] hover:bg-[#fffbf0]"
+                    style={{ background: `linear-gradient(155deg, white 12%, ${p.accent}1c)` }}
+                    className="text-ink group mt-2 flex flex-col items-center justify-center gap-1.5 rounded-[19px] border-2 border-white px-2.5 py-3 text-center font-extrabold shadow-[0_3px_7px_#72532922] transition hover:-translate-y-0.5 hover:border-[#168076]"
                     onClick={() => applyPreset(p)}
                     data-testid={`avatar-preset-${p.id}`}
                   >
@@ -1004,6 +1099,16 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   >
                     <RubyText text={t("avatar.eyeColorDefault")} />
                   </button>
+                  <label className="flex cursor-pointer items-center gap-2 rounded-full bg-[#5d493f] px-3 py-1 text-xs font-bold text-white">
+                    <input
+                      type="color"
+                      className="h-6 w-6 cursor-pointer"
+                      value={avatar.eyeColor ?? "#53352c"}
+                      onChange={(e) => set({ eyeColor: e.target.value }, { quiet: true })}
+                      data-testid="avatar-eyeColor-custom"
+                    />
+                    <RubyText text={t("avatar.colorCustom")} />
+                  </label>
                   {EYE_COLORS.map((c) => (
                     <button
                       key={c}
@@ -1016,19 +1121,43 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   ))}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {EYES.map(([e, key]) => (
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(92px,1fr))] gap-2">
+                {EYE_CHOICES.map(({ style: e, label: key, classic }) => (
                   <button
-                    key={e}
+                    key={classic ? "classic-" + e : e}
                     type="button"
-                    className={`flex w-[92px] flex-col items-center gap-1 rounded-xl border-2 px-1 py-1.5 text-[12px] font-extrabold whitespace-nowrap text-white transition ${avatar.eyes === e ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
-                    onClick={() => set({ eyes: e })}
-                    data-testid={`avatar-eyes-${e}`}
+                    aria-pressed={
+                      avatar.eyeMotif === (classic ? "classic" : undefined) && avatar.eyes === e
+                    }
+                    className={`flex flex-col items-center gap-1 rounded-2xl border-2 px-1 py-1.5 text-xs font-extrabold transition ${avatar.eyeMotif === (classic ? "classic" : undefined) && avatar.eyes === e ? "border-[#157864] bg-[#dbf7ed]" : "border-[#e7ddcc] bg-white hover:border-[#5fbfa5]"}`}
+                    onClick={() => set({ eyes: e, eyeMotif: classic ? "classic" : undefined })}
+                    data-testid={`avatar-eyes-${classic ? "classic-" : ""}${e}`}
                   >
-                    <EyePair style={e} skin={avatar.skin} />
+                    {!classic && SIMPLE_EYES.some((style) => style === e) ? (
+                      <SimpleEyePair style={e} skin={avatar.skin} iris={avatar.eyeColor} />
+                    ) : (
+                      <EyePair style={e} skin={avatar.skin} />
+                    )}
                     <RubyText text={t(key)} />
                   </button>
                 ))}
+                {MOTIFS.map((motif, i) => {
+                  const [base, label] = MOTIF_LABELS[i]!;
+                  const active = avatar.eyeMotif === motif;
+                  return (
+                    <button
+                      key={motif}
+                      type="button"
+                      aria-pressed={active}
+                      data-testid={`avatar-eyes-${motif}`}
+                      className={`flex flex-col items-center gap-1 rounded-2xl border-2 px-1 py-1.5 text-xs font-extrabold transition ${active ? "border-[#157864] bg-[#dbf7ed]" : "border-[#c5dcdf] bg-[#f7ffff] hover:border-[#5fbfa5]"}`}
+                      onClick={() => set({ eyes: base, eyeMotif: motif })}
+                    >
+                      <EyePair style={base} skin={avatar.skin} motif={i} />
+                      <RubyText text={t(label)} />
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -1577,34 +1706,40 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
 // ── 3D スタジオ補助部品 ──────────────────────────────────
 
 /** 見本の台。ドラッグで 360度 ぐるっと回せる。ボタンで 前・後ろへ なめらかに向く。 */
-function Turntable({ children, targetYaw = 0 }: { children: React.ReactNode; targetYaw?: number }) {
+function Turntable({ children, facing }: { children: React.ReactNode; facing: { angle: number } }) {
   const ref = useRef<THREE.Group>(null);
-  const drag = useRef<{ on: boolean; x: number; offset: number; lastTarget: number }>({
+  const drag = useRef<{ on: boolean; x: number; offset: number; lastTarget: typeof facing }>({
     on: false,
     x: 0,
     offset: 0,
-    lastTarget: targetYaw,
+    lastTarget: facing,
   });
   useFrame((s, dt) => {
     const g = ref.current;
     if (!g) return;
-    if (drag.current.lastTarget !== targetYaw) {
-      drag.current.lastTarget = targetYaw;
+    if (drag.current.lastTarget !== facing) {
+      drag.current.lastTarget = facing;
       drag.current.offset = 0;
     }
     const sway = drag.current.on ? 0 : Math.sin(s.clock.elapsedTime * 0.7) * 0.14;
-    const want = targetYaw + drag.current.offset + sway;
+    const want = facing.angle + drag.current.offset + sway;
     g.rotation.y += (want - g.rotation.y) * Math.min(1, dt * 6);
   });
   return (
     <group
       ref={ref}
       onPointerDown={(e) => {
+        e.stopPropagation();
+        (e.target as Element).setPointerCapture(e.pointerId);
         drag.current.on = true;
         drag.current.x = e.clientX;
       }}
-      onPointerUp={() => (drag.current.on = false)}
-      onPointerLeave={() => (drag.current.on = false)}
+      onPointerUp={(e) => {
+        drag.current.on = false;
+        (e.target as Element).releasePointerCapture(e.pointerId);
+      }}
+      onPointerCancel={() => (drag.current.on = false)}
+      onLostPointerCapture={() => (drag.current.on = false)}
       onPointerMove={(e) => {
         if (!drag.current.on) return;
         const dx = e.clientX - drag.current.x;
@@ -1617,8 +1752,16 @@ function Turntable({ children, targetYaw = 0 }: { children: React.ReactNode; tar
   );
 }
 
-function FocusCamera({ tab, viewMode }: { tab: SubTab; viewMode: "auto" | "face" | "full" }) {
-  const { camera } = useThree();
+function FocusCamera({
+  tab,
+  viewMode,
+  height,
+}: {
+  height: number;
+  tab: SubTab;
+  viewMode: "auto" | "face" | "full";
+}) {
+  const { camera, size } = useThree();
   const look = useRef(new THREE.Vector3(0, 0.72, 0));
   useFrame((_, dt) => {
     const f =
@@ -1627,9 +1770,17 @@ function FocusCamera({ tab, viewMode }: { tab: SubTab; viewMode: "auto" | "face"
         : viewMode === "full"
           ? { y: 0.67, d: 2.75 }
           : FOCUS[tab];
-    const k = Math.min(1, dt * 5);
-    camera.position.lerp(new THREE.Vector3(0, f.y + 0.08, f.d), k);
-    look.current.lerp(new THREE.Vector3(0, f.y, 0), k);
+    // 身長に合わせて注目する位置を動かし、全身のときは上下のボタンを避ける。
+    const scale = height / 168;
+    const full =
+      viewMode === "full" ||
+      (viewMode === "auto" && ["presets", "figure", "outfit", "colors"].includes(tab));
+    const y = (full ? 0.61 : f.y) * scale;
+    const d = Math.max(full ? 3 : f.d, (1.36 * size.height) / Math.max(1, size.width)) * scale;
+    const k = 1 - Math.exp(-7 * dt);
+    camera.position.y += (y + 0.08 - camera.position.y) * k;
+    camera.position.z += (d - camera.position.z) * k;
+    look.current.y += (y - look.current.y) * k;
     camera.lookAt(look.current);
   });
   return null;
@@ -1695,12 +1846,33 @@ function SparkleBurst({ trigger }: { trigger: number }) {
 
 // ── 顔のパーツ プレビュー部品 ────────────────────────────
 
-function EyePair({ style, skin }: { style: AvatarConfig["eyes"]; skin: string }) {
-  const [name, row] = EYE_SLOTS[style] ?? ["face_eyes", 0];
+const MOTIF_LABELS: [AvatarConfig["eyes"], UiKey][] = [
+  ["gloss", "avatar.eyes.twinkle"],
+  ["jito", "avatar.eyes.cool"],
+  ["bright", "avatar.eyes.sparkle"],
+  ["cat", "avatar.eyes.sharp"],
+  ["droopy", "avatar.eyes.lashes"],
+  ["round", "avatar.gl.square"],
+  ["jewel", "avatar.eyes.starry"],
+  ["roly", "avatar.eyes.roly"],
+];
+function EyePair({
+  style,
+  skin,
+  motif,
+}: {
+  style: AvatarConfig["eyes"];
+  skin: string;
+  motif?: number;
+}) {
+  const [name, row]: [string, number] =
+    motif === undefined
+      ? (EYE_SLOTS[style] ?? ["face_eyes", 0])
+      : ["motifs", Math.floor(motif / 4)];
   const leftCol = style === "smile" ? 2 : style === "peace" ? 1 : 0;
   const rightCol = style === "smile" || style === "wink" ? 2 : style === "peace" ? 1 : 0;
-  const leftBox = faceCell(name, leftCol, row);
-  const rightBox = faceCell(name, rightCol, row);
+  const leftBox = faceCell(name, motif === undefined ? leftCol : motif % 4, row);
+  const rightBox = faceCell(name, motif === undefined ? rightCol : motif % 4, row);
   const ref = faceCell("face_eyes", 0, 0);
   const sheet = FACE_ATLAS[name];
   if (!leftBox || !rightBox || !ref || !sheet) return null;
@@ -1719,13 +1891,13 @@ function EyePair({ style, skin }: { style: AvatarConfig["eyes"]; skin: string })
         backgroundImage: `url(${faceSheetUrl(name)})`,
         backgroundSize: `${sheet.w * k}px ${sheet.h * k}px`,
         backgroundPosition: `${-box[0] * k}px ${-box[1] * k}px`,
-        transform: flip ? "scaleX(-1)" : undefined,
+        transform: (motif === MOTIFS.indexOf("fox") ? !flip : flip) ? "scaleX(-1)" : undefined,
       }}
     />
   );
   return (
     <span
-      className="flex h-11 w-[76px] items-center justify-center gap-1.5 rounded-lg"
+      className="flex h-11 w-[76px] items-center justify-center gap-1.5 rounded-[45%] shadow-inner"
       style={{ background: skin }}
     >
       {renderEye(leftBox, false)}

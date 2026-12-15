@@ -98,7 +98,43 @@ interface Sheet {
   cells: (FaceBox | null)[][];
 }
 
-export const FACE_ATLAS = atlasJson as unknown as Record<string, Sheet>;
+// 追加の目は開いた形だけ。まばたき・笑顔は対応する既存の表から読む。
+export const MOTIFS = [
+  "blossom",
+  "crescent",
+  "bolt",
+  "fox",
+  "honey",
+  "pixel",
+  "moon",
+  "spiral",
+] as const;
+export type EyeMotif = (typeof MOTIFS)[number];
+export type AvatarLook = AvatarConfig & { eyeMotif?: EyeMotif | "classic" };
+
+export const FACE_ATLAS: Record<string, Sheet> = {
+  ...(atlasJson as unknown as Record<string, Sheet>),
+  motifs: {
+    kind: "eyes",
+    url: "img/face/eye-motifs.webp",
+    w: 896,
+    h: 448,
+    cells: [
+      [
+        [27, 49, 174, 133],
+        [241, 87, 189, 78],
+        [465, 44, 175, 139],
+        [689, 64, 186, 107],
+      ],
+      [
+        [27, 263, 174, 133],
+        [253, 280, 168, 114],
+        [463, 292, 182, 95],
+        [686, 264, 173, 137],
+      ],
+    ],
+  },
+};
 const BASE = import.meta.env.BASE_URL;
 
 const images = new Map<string, HTMLImageElement>();
@@ -164,6 +200,7 @@ function tinted(sheet: string, box: FaceBox, color: string): CanvasImageSource |
   g.globalCompositeOperation = "source-in";
   g.fillStyle = color;
   g.fillRect(0, 0, box[2], box[3]);
+  if (tintCache.size >= 128) tintCache.clear();
   tintCache.set(key, c);
   return c;
 }
@@ -226,6 +263,7 @@ function recolorIris(sheet: string, box: FaceBox, color: string): CanvasImageSou
   } catch {
     // テスト環境などで getImageData が使えないときは そのまま
   }
+  if (tintCache.size >= 128) tintCache.clear();
   tintCache.set(key, c);
   return c;
 }
@@ -283,5 +321,68 @@ export function drawFacePart(
   } else {
     ctx.drawImage(img, box[0], box[1], box[2], box[3], dx - w / 2, dy - h / 2, w, h);
   }
+  ctx.restore();
+}
+
+// 遠くからも表情を読み取れるよう、瞳・上まぶた・反射光を同じ座標系で描く。
+export const SIMPLE_EYES = ["round", "bright", "sharp", "droopy"] as const;
+export function drawSimpleEye(
+  ctx: CanvasRenderingContext2D,
+  style: AvatarConfig["eyes"],
+  x: number,
+  y: number,
+  width: number,
+  side: number,
+  iris = "#9c5536",
+  mood = "normal",
+) {
+  const bright = style === "bright";
+  const soft = style === "droopy";
+  const sharp = style === "sharp";
+  const ink = "#3a2325";
+  const size = (width / 64) * (mood === "surprised" ? 1.09 : 1);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size * (mood === "thinking" ? 0.81 : 1));
+  const rx = sharp ? 25 : soft ? 26 : bright ? 27 : 24;
+  const ry = sharp ? 29 : soft ? 30 : bright ? 34 : 33;
+  const oval = (u: number, v: number, w: number, h: number, color: string | CanvasGradient) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(u, v, w, h, 0, 0, 2 * Math.PI);
+    ctx.fill();
+  };
+  ctx.rotate(side * (soft ? 0.115 : sharp ? -0.045 : 0));
+  if (sharp) {
+    ctx.beginPath();
+    ctx.moveTo(-40, -13 + side * 7);
+    ctx.quadraticCurveTo(0, -28, 40, -13 - side * 7);
+    ctx.lineTo(40, 40);
+    ctx.lineTo(-40, 40);
+    ctx.clip();
+  }
+  if (soft || bright) {
+    ctx.save();
+    ctx.scale(side, 1);
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.moveTo(-rx, -5);
+    ctx.bezierCurveTo(-rx + 1, -ry - 5, 9, -ry - 13, rx - 5, -ry + 7);
+    ctx.quadraticCurveTo(rx + 3, -ry + 12, rx + 12, -ry + 4);
+    ctx.quadraticCurveTo(rx + 10, -ry + 16, rx - 1, -ry + 19);
+    ctx.lineTo(0, 0);
+    ctx.fill();
+    ctx.restore();
+  }
+  oval(0, 0, rx, ry, ink);
+  const glow = ctx.createLinearGradient(0, -ry, 0, ry);
+  glow.addColorStop(0, ink);
+  glow.addColorStop(0.24, "#42282a");
+  glow.addColorStop(1, iris);
+  oval(0, 1, rx - 3, ry - 4, glow);
+  oval(-side * 1.8, -4, rx * 0.59, ry * 0.65, "#302025");
+  oval(-8, sharp ? -7 : -ry * 0.43, 7.5, 8.1, "#fffdf5");
+  if (bright) oval(9, -7, 3.5, 3.5, "#fffdf5");
+  oval(7, ry * 0.62, 5.2, 3.3, "rgba(255,224,159,.64)");
   ctx.restore();
 }

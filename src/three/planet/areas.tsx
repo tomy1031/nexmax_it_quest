@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { Season } from "@/lib/season";
 import type { TownArea } from "@/three/town-layout";
+import { Bx, Bl } from "@/three/planet/prims";
 import { Merged } from "@/three/planet/merge";
 import {
   AREA_GLOBE_COORDS,
@@ -156,6 +157,13 @@ function OnboardingMiniature({ night, treeColor }: { night: boolean; treeColor: 
         <boxGeometry args={[0.2, 0.08, 0.02]} />
         <meshBasicMaterial color={winCol} />
       </mesh>
+      <Bx p={[-0.08, 0.277, 0]} s={[0.406, 0.026, 0.32]} c="#bc4b4d" />
+      <Bx p={[-0.08, 0.118, 0.138]} s={[0.088, 0.156, 0.035]} c="#456777" />
+      <Bx p={[-0.08, 0.217, 0.157]} s={[0.29, 0.022, 0.082]} c="#df6a5b" />
+      <Bx p={[0.17, 0.055, 0.18]} s={[0.27, 0.029, 0.117]} c="#526372" />
+      {[-1, 0, 1].map((i) => (
+        <Bx key={i} p={[0.18 + 0.068 * i, 0.128, 0.227]} s={[0.046, 0.03, 0.01]} c="#364f65" />
+      ))}
       {/* 小さな御堂筋電車 */}
       <mesh position={[0.18, 0.1, 0.18]}>
         <boxGeometry args={[0.22, 0.1, 0.09]} />
@@ -192,6 +200,19 @@ function WorkMiniature({ night, treeColor }: { night: boolean; treeColor: string
           <boxGeometry args={[0.26, 0.07, 0.02]} />
           <meshBasicMaterial color={winCol} />
         </mesh>
+      ))}
+      {/* 屋上庭園とガラスの外壁。広場と一緒にまとめて描く。 */}
+      <Bx p={[0, 0.483, -0.02]} s={[0.32, 0.025, 0.24]} c="#6fbf9a" />
+      <Bx p={[-0.073, 0.52, -0.044]} s={[0.127, 0.075, 0.115]} c="#ffeacb" />
+      <Bx p={[-0.073, 0.562, -0.044]} s={[0.14, 0.014, 0.124]} c="#4189ac" />
+      {[-1, 1].map((i) => (
+        <Bl key={i} p={[0.092, 0.535, i * 0.055 - 0.02]} d={0.098} c="#399c72" />
+      ))}
+      {[0.18, 0.31].map((y) => (
+        <group key={y}>
+          <Bx p={[0, y, -0.02]} s={[0.365, 0.081, 0.206]} c="#51afc6" />
+          <Bx p={[0, y + 0.046, -0.02]} s={[0.38, 0.014, 0.301]} c="#faf5d9" />
+        </group>
       ))}
       {/* パラソルテラス */}
       <mesh position={[0.24, 0.12, 0.14]}>

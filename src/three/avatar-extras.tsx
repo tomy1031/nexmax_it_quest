@@ -125,7 +125,17 @@ export function AvatarHeadExtras({ config }: { config: AvatarConfig }) {
   );
 }
 
-const NECK_GEO = new THREE.CylinderGeometry(0.056, 0.062, 0.085, 12);
+const NECK_GEO = new THREE.LatheGeometry(
+  [
+    new THREE.Vector2(0.066, -0.042),
+    new THREE.Vector2(0.052, -0.017),
+    new THREE.Vector2(0.049, 0.005),
+    new THREE.Vector2(0.052, 0.022),
+    new THREE.Vector2(0.069, 0.043),
+    new THREE.Vector2(0.078, 0.065),
+  ],
+  24,
+);
 const GLASSES_BRIDGE_GEO = new THREE.CapsuleGeometry(0.006, 0.05, 4, 6);
 const GLASSES_TEMPLE_GEO = new THREE.BoxGeometry(0.009, 0.011, 0.25);
 const GLASSES_ROUND_GEO = new THREE.TorusGeometry(0.058, 0.0082, 8, 20);

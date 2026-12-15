@@ -5,6 +5,10 @@ import {
   CHEEK_COLS,
   EYEBROW_COLS,
   EYE_SLOTS,
+  MOTIFS,
+  SIMPLE_EYES,
+  drawSimpleEye,
+  type AvatarLook,
   MOUTH_SLOTS,
   NOSE_COLS,
   drawFacePart,
@@ -515,7 +519,7 @@ function paintFaceParts(
   ctx: CanvasRenderingContext2D,
   W: number,
   H: number,
-  cfg: AvatarConfig,
+  cfg: AvatarLook,
   open: boolean,
   expr: Expression,
 ) {
@@ -529,17 +533,17 @@ function paintFaceParts(
   const size = (b: typeof rb) => (b ? Math.sqrt(b[2] * b[3]) : 1);
   const se = r0 && rb ? s * (size(r0) / size(rb)) ** 0.7 : s;
   const cx = W * 0.25;
-  const gap = W * 0.072;
-  const ey = H * 0.57;
+  const gap = W * 0.066;
+  const ey = H * 0.556;
 
   // ほっぺ（6種類＋なし）
   const cheek = cfg.cheek ?? (cfg.blush === false ? "none" : "round");
   if (cheek !== "none") {
     const cc = CHEEK_COLS[cheek] ?? 0;
-    const alpha = cheek === "freckles" ? 0.85 : cheek === "heart" ? 0.78 : 0.72;
+    const alpha = cheek === "freckles" ? 0.85 : cheek === "heart" ? 0.78 : 0.39;
     const cScale = cheek === "freckles" ? s * 0.78 : s * 0.72;
     for (const sx of [-1, 1]) {
-      drawFacePart(ctx, "face_cheeks", cc, 0, cx + sx * W * 0.102, H * 0.658, cScale, {
+      drawFacePart(ctx, "face_cheeks", cc, 0, cx + sx * W * 0.092, H * 0.634, cScale, {
         mirror: sx > 0,
         alpha,
       });
@@ -549,9 +553,9 @@ function paintFaceParts(
   // まゆ（髪の色。びっくりは高い山・考えるは ななめ。ふつう・にこにこは 選んだ形）
   const baseBrow = EYEBROW_COLS[cfg.eyebrow ?? "soft"] ?? 0;
   const brow = expr === "surprised" ? 4 : expr === "thinking" ? 5 : baseBrow;
-  const browY = H * (expr === "surprised" ? 0.4 : 0.425);
+  const browY = H * (expr === "surprised" ? 0.437 : 0.448);
   for (const sx of [-1, 1]) {
-    drawFacePart(ctx, "face_mouth", brow, 0, cx + sx * gap, browY, s * 0.64, {
+    drawFacePart(ctx, "face_mouth", brow, 0, cx + sx * gap, browY, s * 0.73, {
       mirror: sx > 0,
       tint: darker(cfg.hair, 0.85),
     });
@@ -570,6 +574,36 @@ function paintFaceParts(
             : 0;
   for (const sx of [-1, 1]) {
     const col = eyes === "wink" && open && expr === "normal" && sx > 0 ? 2 : baseCol;
+    const index = cfg.eyeMotif && cfg.eyeMotif !== "classic" ? MOTIFS.indexOf(cfg.eyeMotif) : -1;
+    const variant = index >= 0 && (col === 0 || col === 3 || col === 4);
+    const cell = variant ? faceCell("motifs", index % 4, Math.floor(index / 4)) : null;
+    if (cell) {
+      const width = Math.min(98, 78 * Math.sqrt(cell[2] / cell[3]));
+      const zoom = expr === "surprised" ? 1.09 : expr === "thinking" ? 0.96 : 1;
+      drawFacePart(
+        ctx,
+        "motifs",
+        index % 4,
+        Math.floor(index / 4),
+        cx + sx * gap,
+        ey,
+        (s * width * zoom) / cell[2],
+        {
+          mirror: cfg.eyeMotif === "fox" ? sx < 0 : sx > 0,
+          irisColor: cfg.eyeColor,
+          squash: cfg.eyeMotif === "fox" ? 0.98 : 0.88,
+        },
+      );
+      continue;
+    }
+    if (
+      !cfg.eyeMotif &&
+      (col === 0 || col === 3 || col === 4) &&
+      SIMPLE_EYES.some((e) => e === eyes)
+    ) {
+      drawSimpleEye(ctx, eyes, cx + sx * gap, ey, H * 0.131, sx, cfg.eyeColor, expr);
+      continue;
+    }
     const noIris = col === 1 || col === 2 || eyes === "laugh";
     drawFacePart(ctx, sheet, col, row, cx + sx * gap, ey, se, {
       mirror: sx > 0,
@@ -580,9 +614,18 @@ function paintFaceParts(
 
   // 鼻（はだの色を こくした 選んだ形）
   const noseCol = NOSE_COLS[cfg.nose ?? "dot"] ?? 0;
-  drawFacePart(ctx, "face_mouth", noseCol, 1, cx, H * 0.625, s * 0.72, {
-    tint: darker(cfg.skin, 0.72),
-  });
+  if (!cfg.nose || cfg.nose === "dot") {
+    ctx.save();
+    ctx.fillStyle = "rgba(155, 62, 35, .46)";
+    ctx.beginPath();
+    ctx.ellipse(cx, H * 0.619, H * 0.0125, H * 0.0105, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else {
+    drawFacePart(ctx, "face_mouth", noseCol, 1, cx, H * 0.621, s * 0.76, {
+      tint: darker(cfg.skin, 0.72),
+    });
+  }
 
   // 口（ふつうは 選んだ形、表情があるときは そちらに 切りかえる）
   const baseMouth = MOUTH_SLOTS[cfg.mouth ?? "smile"] ?? [0, 2];
@@ -594,13 +637,13 @@ function paintFaceParts(
         : expr === "thinking"
           ? [4, 2]
           : baseMouth;
-  drawFacePart(ctx, "face_mouth", mc, mr, cx, H * 0.682, s * 0.85);
+  drawFacePart(ctx, "face_mouth", mc, mr, cx, H * 0.681, s * 1.06);
 
   // 顔の ワンポイント（ばんそうこう・ほし・ほくろ）
   const mark = cfg.faceMark ?? "none";
   if (mark === "bandaid") {
     ctx.save();
-    ctx.translate(cx + W * 0.088, H * 0.645);
+    ctx.translate(cx + W * 0.088, H * 0.625);
     ctx.rotate(-0.22);
     const bw = W * 0.044;
     const bh = H * 0.036;
@@ -622,7 +665,7 @@ function paintFaceParts(
     }
     ctx.restore();
   } else if (mark === "star") {
-    drawFacePart(ctx, "face_cheeks", 2, 1, cx + W * 0.105, H * 0.645, s * 0.56, { alpha: 0.95 });
+    drawFacePart(ctx, "face_cheeks", 2, 1, cx + W * 0.105, H * 0.625, s * 0.56, { alpha: 0.95 });
   } else if (mark === "mole") {
     ctx.save();
     ctx.fillStyle = "#3a251f";
@@ -653,7 +696,7 @@ function paintFace(canvas: HTMLCanvasElement, cfg: AvatarConfig, open: boolean, 
 export type Expression = "normal" | "happy" | "surprised" | "thinking";
 
 export function faceTexture(
-  cfg: AvatarConfig,
+  cfg: AvatarLook,
   open: boolean,
   expr: Expression = "normal",
 ): THREE.CanvasTexture {
@@ -664,6 +707,7 @@ export function faceTexture(
     cfg.hair,
     eyes,
     cfg.eyeColor ?? "",
+    cfg.eyeMotif ?? "",
     cfg.eyebrow ?? "soft",
     cfg.nose ?? "dot",
     cfg.mouth ?? "smile",
@@ -674,7 +718,11 @@ export function faceTexture(
     expr,
   ].join("|");
   const hit = faceCache.get(key);
-  if (hit) return hit.tex;
+  if (hit) {
+    faceCache.delete(key);
+    faceCache.set(key, hit);
+    return hit.tex;
+  }
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 512;
@@ -682,6 +730,14 @@ export function faceTexture(
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
+  // 色を連続して変えても古い顔を際限なく持たない。使用中なら次の描画で再転送できる。
+  if (faceAtlasReady() && faceCache.size >= 40) {
+    const oldest = faceCache.keys().next().value;
+    if (oldest !== undefined) {
+      faceCache.get(oldest)?.tex.dispose();
+      faceCache.delete(oldest);
+    }
+  }
   faceCache.set(key, { canvas, tex, cfg, open, expr });
   return tex;
 }
@@ -803,13 +859,13 @@ function paintFaceFallback(
   } else if (expr === "surprised") {
     ctx.fillStyle = "#8a2f2a";
     ctx.beginPath();
-    ctx.ellipse(cx, H * 0.645, W * 0.009, H * 0.026, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, H * 0.625, W * 0.009, H * 0.026, 0, 0, Math.PI * 2);
     ctx.fill();
   } else if (expr === "thinking") {
     // 小さく むっと した口
     ctx.beginPath();
-    ctx.moveTo(cx - W * 0.012, H * 0.645);
-    ctx.quadraticCurveTo(cx, H * 0.635, cx + W * 0.012, H * 0.645);
+    ctx.moveTo(cx - W * 0.012, H * 0.625);
+    ctx.quadraticCurveTo(cx, H * 0.635, cx + W * 0.012, H * 0.625);
     ctx.stroke();
   } else {
     ctx.beginPath();
