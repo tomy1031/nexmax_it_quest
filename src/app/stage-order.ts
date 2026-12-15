@@ -46,7 +46,7 @@ export interface AreaDef {
   id: AreaTheme;
   badgeKey: UiKey;
   subKey: UiKey;
-  /** エリアの 札の 絵（public/ 以下。足りない 絵は docs/gemini/ライブラリの見た目の相談.md）。 */
+  /** 地球儀と同じ建物から描いたエリアの札の絵（public/ 以下）。 */
   iconImg: string;
   tint: string;
   accent: string;
@@ -61,7 +61,7 @@ export const AREAS: readonly AreaDef[] = [
     id: "day1",
     badgeKey: "select.area1",
     subKey: "select.area1Sub",
-    iconImg: "img/ui/area-onboarding.webp",
+    iconImg: "img/ui/district-day1.webp",
     tint: "bg-[#fff1f6]/92 border-[#f4bfd4]",
     accent: "#e25884",
   },
@@ -69,7 +69,7 @@ export const AREAS: readonly AreaDef[] = [
     id: "day1pm",
     badgeKey: "select.area2",
     subKey: "select.area2Sub",
-    iconImg: "img/ui/area-work.webp",
+    iconImg: "img/ui/district-day1pm.webp",
     tint: "bg-[#fff6e8]/92 border-[#f3d1a2]",
     accent: "#d9822b",
   },
@@ -77,7 +77,7 @@ export const AREAS: readonly AreaDef[] = [
     id: "week1",
     badgeKey: "select.area3",
     subKey: "select.area3Sub",
-    iconImg: "img/ui/area-team.webp",
+    iconImg: "img/ui/district-week1.webp",
     tint: "bg-[#eefbf3]/92 border-[#b5e6c8]",
     accent: "#219c6a",
   },
@@ -85,7 +85,7 @@ export const AREAS: readonly AreaDef[] = [
     id: "week1end",
     badgeKey: "select.area4",
     subKey: "select.area4Sub",
-    iconImg: "img/ui/area-life.webp",
+    iconImg: "img/ui/district-week1end.webp",
     tint: "bg-[#fff8ec]/92 border-[#f0d3a5]",
     accent: "#d97a26",
   },
@@ -93,7 +93,7 @@ export const AREAS: readonly AreaDef[] = [
     id: "week2",
     badgeKey: "select.area5",
     subKey: "select.area5Sub",
-    iconImg: "img/ui/area-kurashi.webp",
+    iconImg: "img/ui/district-week2.webp",
     tint: "bg-[#eef7ff]/92 border-[#b8dcfa]",
     accent: "#2d87d0",
   },
@@ -101,8 +101,7 @@ export const AREAS: readonly AreaDef[] = [
     id: "weekend2",
     badgeKey: "select.area6",
     subKey: "select.area6Sub",
-    // 鳥居の 絵は まだ 無い（docs/gemini/ に 相談を まとめる）。それまでは 生活の 絵を 使う
-    iconImg: "img/ui/area-life.webp",
+    iconImg: "img/ui/district-weekend2.webp",
     tint: "bg-[#fff0ec]/92 border-[#f5c3b6]",
     accent: "#d6533c",
   },
@@ -110,7 +109,7 @@ export const AREAS: readonly AreaDef[] = [
     id: "week3",
     badgeKey: "select.area7",
     subKey: "select.area7Sub",
-    iconImg: "img/ui/area-life.webp",
+    iconImg: "img/ui/district-week3.webp",
     tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]",
     accent: "#7a5bd0",
   },
@@ -118,7 +117,7 @@ export const AREAS: readonly AreaDef[] = [
     id: "later",
     badgeKey: "select.area8",
     subKey: "select.area8Sub",
-    iconImg: "img/ui/area-team.webp",
+    iconImg: "img/ui/district-later.webp",
     tint: "bg-[#eefaf8]/92 border-[#b3e3dc]",
     accent: "#2a9a8c",
   },

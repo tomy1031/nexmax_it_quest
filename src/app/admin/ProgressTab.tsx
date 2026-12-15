@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Picker } from "@/app/admin/parts";
 import { ADMIN_STAGES, sectionTitle } from "@/app/admin/stages";
-import type { ProgressLoad } from "@/app/admin/use-class-data";
+import { useClassPhotos, type ProgressLoad } from "@/app/admin/use-class-data";
 import {
   buildClassTable,
   hardWords,
@@ -29,6 +29,8 @@ export function ProgressTab({ load, now }: { load: ProgressLoad | null; now: num
   const table = useMemo(() => buildClassTable(rows, stage.id, ids), [rows, stage.id, ids]);
   const stuck = useMemo(() => stuckStudents(rows, now), [rows, now]);
   const words = useMemo(() => hardWords(rows, { limit: 10 }), [rows]);
+  const studentIds = useMemo(() => table.map((st) => st.id), [table]);
+  const photos = useClassPhotos(studentIds);
 
   return (
     <section
@@ -153,7 +155,10 @@ export function ProgressTab({ load, now }: { load: ProgressLoad | null; now: num
                 {table.map((st) => (
                   <tr key={st.id} data-testid="admin-class-row">
                     <th className="sticky left-0 z-[1] border-t border-[#efe2c8] bg-white px-2 py-1.5 text-left font-extrabold whitespace-nowrap">
-                      {st.name}
+                      <span className="flex items-center gap-2">
+                        <StudentFace name={st.name} url={photos[st.id]} />
+                        {st.name}
+                      </span>
                     </th>
                     {stage.sections.map((s) => (
                       <CellView key={s.id} cell={st.cells[s.id]!} />
@@ -198,5 +203,30 @@ function CellView({ cell }: { cell: Cell }) {
         </div>
       )}
     </td>
+  );
+}
+
+/** 名前の となりの 小さな 顔写真。写真が 無い 学生は 名前の 頭文字の 丸（§12）。 */
+function StudentFace({ name, url }: { name: string; url: string | undefined }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  if (url && broken !== url) {
+    return (
+      <img
+        src={url}
+        alt=""
+        className="h-9 w-9 shrink-0 rounded-full border-2 border-white object-cover shadow-[0_0_0_1.5px_#e6d4b3]"
+        data-testid="admin-class-photo"
+        onError={() => setBroken(url)}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#7a5c4a] text-sm font-extrabold text-white"
+      data-testid="admin-class-nophoto"
+    >
+      {Array.from(name.trim())[0] ?? "?"}
+    </span>
   );
 }
