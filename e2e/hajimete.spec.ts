@@ -2,15 +2,18 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
 /**
- * SES「はじめての 日」（docs/design/13_はじめての日.md 場面1〜5）を 最初から 通す。
+ * SES「はじめての 日」（docs/design/13_はじめての日.md 場面1〜7）を 最初から 最後まで 通す。
  * ビルの 前（時計 8:45・パーカーの 奥田さん）→ 1階の 受付（奥田さんの 見本 → 声の 会話 → 入館証が 首に かかる）→
  * ゲート（奥田さんの 見本 → 自分で タッチ → 知らない 人を 入れない（1回目は わざと まちがえて 赤く 閉じる）→ 声で 断る）→
  * エレベーター（1回目は わざと 低層階 → 高層階）→ 16 から 30 へ →
  * 30階の オフィス（ドアに タッチ → 窓の 景色 → 1回目は わざと 撮って 写真を 消す → 木村さんと 声の あいさつ）→
  * 3つの ルール（秘密の 確認は 1回目 わざと まちがえる → 約束の 紙 → ロッカー → 奥田さんの ロックの 見本 →
- * 1回目は わざと 先に 棚を 押す → 自分の パソコンを ロック）→ 修了証（場面6から 先は まだ 無い）。
+ * 1回目は わざと 先に 棚を 押す → 自分の パソコンを ロック）→
+ * 資料の 棚（V14）→ 奥田さんに 読む 所を 自分から 聞く → 資料の 画面（V15。1回目は わざと 古い 仕様書・ちがう 番号・ちがう 答え）→
+ * 18:00（V16）→ 1回目は わざと 先に ロッカー → 自分で ロック → スマホを 出す → 木村さんと 声の あいさつ → エレベーターで 1階へ →
+ * りささんへの 報告（1文）→ 修了証。
  * 1本目は 声の 会話（__fakeLive の にせの 相手）。2本目は キーが 無い 人の 道（書いて 伝える）。
- * 見せる 物 V1〜V13 の 写真を 残す。
+ * 見せる 物 V1〜V16 と 資料の 画面の 写真を 残す。
  */
 
 const SHOTS = "e2e-screens";
@@ -45,6 +48,8 @@ const ANSWERS: Record<string, string[]> = {
   ],
   "gate-kotowaru": ["すみません。受付で聞いてください。"],
   "neon-aisatsu": ["ソクです。今日からよろしくお願いします。"],
+  "shiryo-kiku": ["今日は、どこを読みますか。"],
+  "neon-kaeri": ["8時45分に来ます。"],
 };
 const WRITE: Record<string, { miss: string; ok: string }> = {
   "nyukan-uketsuke": {
@@ -53,6 +58,8 @@ const WRITE: Record<string, { miss: string; ok: string }> = {
   },
   "gate-kotowaru": { miss: "だめです。", ok: "すみません。受付で 聞いて ください。" },
   "neon-aisatsu": { miss: "ソクです。", ok: "ソクです。今日から よろしく お願いします。" },
+  "shiryo-kiku": { miss: "資料が 多いです。", ok: "今日は、どこを 読みますか。" },
+  "neon-kaeri": { miss: "明日 来ます。", ok: "8時45分に 来ます。" },
 };
 const RIGHT: Record<string, string> = {
   "どう しますか。": "『受付で 聞いて ください』と 言う",
@@ -88,6 +95,49 @@ async function setup(page: Page, voice: boolean) {
     await page.evaluate(() => {
       (window as unknown as { __fakeLive: unknown }).__fakeLive = { answers: [], reply: "はい" };
     });
+}
+
+/**
+ * 資料の 画面（V15）。1回目は わざと まちがえる: 古い 仕様書 → 最新・2-3 → 3-2・2ポイント → 3ポイント → 6ポイント。
+ */
+async function runShiryo(page: Page, tag: string) {
+  const panel = page.getByTestId("shiryo");
+  await expect(panel).toHaveAttribute("data-step", "pick");
+  await expect(page.getByTestId("shiryo-memo")).toContainText("3-2");
+  await page.screenshot({ path: `${SHOTS}/${tag}-v15-shiryo-pick.png` });
+  await page.getByTestId("shiryo-file-v1-2").click();
+  await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "false");
+  await expect(page.getByTestId("shiryo-okuda")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/${tag}-v15-shiryo-old.png` });
+  await page.getByTestId("shiryo-file-v1-3").click();
+  await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "true");
+  await expect(panel).toHaveAttribute("data-step", "find");
+  // 目次は 長い（20行 ほど）
+  expect(await page.getByTestId("shiryo-toc").locator("li").count()).toBeGreaterThanOrEqual(20);
+  await page.screenshot({ path: `${SHOTS}/${tag}-v15-shiryo-toc.png` });
+  await page.getByTestId("shiryo-toc-2-3").click();
+  await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "false");
+  await page.screenshot({ path: `${SHOTS}/${tag}-v15-shiryo-toc-wrong.png` });
+  await page.getByTestId("shiryo-toc-3-2").click();
+  await expect(panel).toHaveAttribute("data-step", "read");
+  await expect(page.getByTestId("shiryo-body")).toContainText("3-2");
+  await page.screenshot({ path: `${SHOTS}/${tag}-v15-shiryo-read.png` });
+  for (let i = 0; i < 2; i += 1) {
+    const q = page.getByTestId("shiryo-q");
+    if (i === 0) {
+      await q.locator('[data-testid^="shiryo-opt-"]:not([data-correct])').first().click();
+      await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "false");
+      // まちがえても 本文は 横に 出した まま
+      await expect(page.getByTestId("shiryo-body")).toContainText("200");
+    }
+    await q.locator('[data-testid^="shiryo-opt-"][data-correct="1"]').click();
+    await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "true");
+    await page.getByTestId("shiryo-next").click();
+  }
+  await expect(panel).toHaveAttribute("data-step", "done");
+  await page.screenshot({ path: `${SHOTS}/${tag}-v15-shiryo-done.png` });
+  await page.getByTestId("shiryo-close").click();
+  await page.waitForTimeout(300);
 }
 
 async function runStage(page: Page, voice: boolean) {
@@ -134,9 +184,13 @@ async function runStage(page: Page, voice: boolean) {
           "talk:nyukan-uketsuke",
           "talk:gate-kotowaru",
           "talk:neon-aisatsu",
+          "talk:shiryo-kiku",
+          "shiryo:pick,find:3-2,read:3-2",
+          "talk:neon-kaeri",
+          "wrap-report:hajimete-day",
           "certificate:",
         ]);
-        expect(tips).toEqual(["hitori-zutsu", "himitsu"]);
+        expect(tips).toEqual(["hitori-zutsu", "himitsu", "saishin"]);
         expect(verdicts).toEqual([
           "ng:不正解。ゲートは 1人ずつ 通ります。",
           "ok:正解。知らない 人を 入れません。",
@@ -148,7 +202,17 @@ async function runStage(page: Page, voice: boolean) {
           "ok:正解。『話せません』と 言います。",
           "ng:不正解。画面が 開いた ままです。先に ロックしましょう。",
           "ok:正解。画面を ロックしました。",
+          "ng:不正解。画面が 開いた ままです。先に ロックしましょう。",
+          "ok:正解。自分で ロックできました。",
         ]);
+        // 18:00 の あと: 今日 読む 所の メモが 残って いる
+        const memos = await page.evaluate(
+          () =>
+            (
+              window as unknown as { __quest: { play: () => { memos?: { id: string }[] } } }
+            ).__quest.play().memos ?? [],
+        );
+        expect(memos.map((m) => m.id)).toContain("kyou-yomu");
         // 入館証は 持ち物に 残る（このあとの ステージで 使う）
         const game = await page.evaluate(() =>
           JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}"),
@@ -174,6 +238,22 @@ async function runStage(page: Page, voice: boolean) {
           "ok",
           "ng",
           "ok",
+          "ng",
+          "ok",
+        ]);
+        // 資料の 画面: 古い 仕様書 → 最新・ちがう 番号 → 3-2・ちがう 答え → 正しい 答え 2つ
+        expect(
+          sent
+            .filter((r) => r.item_id.startsWith("shiryo:"))
+            .map((r) => `${r.item_id}:${r.result}`),
+        ).toEqual([
+          "shiryo:pick:ng",
+          "shiryo:pick:ok",
+          "shiryo:find:3-2:ng",
+          "shiryo:find:3-2:ok",
+          "shiryo:read:yen600:ng",
+          "shiryo:read:yen600:ok",
+          "shiryo:read:tue600:ok",
         ]);
         if (!voice) {
           const w = sent.filter((r) => r.item_id.startsWith("talkwrite:"));
@@ -184,10 +264,30 @@ async function runStage(page: Page, voice: boolean) {
             "talkwrite:gate-kotowaru:text:ok",
             "talkwrite:neon-aisatsu:text:ng",
             "talkwrite:neon-aisatsu:text:ok",
+            "talkwrite:shiryo-kiku:text:ng",
+            "talkwrite:shiryo-kiku:text:ok",
+            "talkwrite:neon-kaeri:text:ng",
+            "talkwrite:neon-kaeri:text:ok",
           ]);
         }
         expect(errors).toEqual([]);
         return;
+      }
+      if (p.panel.id === "shiryo") {
+        await runShiryo(page, tag);
+        continue;
+      }
+      if (p.panel.id === "wrap-report") {
+        await expect(page.getByTestId("wrap-report")).toBeVisible();
+        await page.getByTestId("wrap-choose-one").click();
+        await page.getByTestId("wrap-one-input").fill("今日は 仕様書の 3-2を 読みました。");
+        await page.getByTestId("wrap-send").click();
+        await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
+        await expect(page.getByTestId("wrap-reply")).toContainText("がんばって");
+        await page.screenshot({ path: `${SHOTS}/${tag}-wrap-report.png` });
+        await page.getByTestId("wrap-next").click();
+        await page.waitForTimeout(300);
+        continue;
       }
       if (p.panel.id !== "talk") throw new Error(`知らない 画面: ${key}`);
       const mode = p.panel.mode ?? "";
@@ -283,9 +383,20 @@ async function runStage(page: Page, voice: boolean) {
         ["ロッカーに 入れました", "v12-locker"],
         ["3つ目", "v10-rule-3"],
         ["短い 時間でも", "v13-okuda-lock"],
+        ["たくさん あります", "v14-shelf"],
+        ["ここまでです", "v16-clock"],
+        ["お疲れさまでした", "v16-kimura"],
+        ["家でも なくさないで", "v16-elevator-down"],
       ] as const)
         if (text.includes(mark))
-          await shot(name, name === "v3-pass-on" ? 2500 : name === "v8-window" ? 3500 : 1500);
+          await shot(
+            name,
+            name === "v3-pass-on" || name === "v14-shelf"
+              ? 2500
+              : name === "v8-window" || name === "v16-elevator-down"
+                ? 3500
+                : 1500,
+          );
       await quest(page, "advance");
       await page.waitForTimeout(60);
       continue;
@@ -301,12 +412,18 @@ async function runStage(page: Page, voice: boolean) {
         // 1回目は わざと ロックしないで 棚を 押す
         seen.add("shelf-first");
         await quest(page, "emit", "click:shelf");
+      } else if (w === "click:my-pc" && p.sectionId === "s07-kaeru" && !seen.has("locker-first")) {
+        // 帰る とき（2回目）も、1回目は わざと ロックしないで ロッカーを 押す
+        seen.add("locker-first");
+        await shot("s07-wait-lock", 1500);
+        await quest(page, "emit", "click:locker");
       } else {
         await quest(page, "emit", w);
         if (w === "click:elevator-high") await shot("v6-elevator-up", 1200);
         if (w === "click:door") await shot("v7-door-open", 1200);
         if (w === "click:nda") await shot("v11-sign", 700);
-        if (w === "click:locker") await shot("v12-phone-in", 1100);
+        if (w === "click:locker" && p.sectionId === "s05-rule") await shot("v12-phone-in", 1100);
+        if (w === "click:locker" && p.sectionId === "s07-kaeru") await shot("v12-phone-out", 1100);
       }
       await page.waitForTimeout(300);
       continue;
@@ -316,12 +433,12 @@ async function runStage(page: Page, voice: boolean) {
   throw new Error("時間切れ");
 }
 
-test("SES はじめての 日（ロビーと 30階）を 声の 会話で 通す", async ({ page }) => {
+test("SES はじめての 日（ロビー・30階・資料・帰り）を 声の 会話で 通す", async ({ page }) => {
   test.setTimeout(16 * 60 * 1000);
   await runStage(page, true);
 });
 
-test("SES はじめての 日（ロビーと 30階）を キーが 無い 人の 道（書いて 伝える）で 通す", async ({
+test("SES はじめての 日（ロビー・30階・資料・帰り）を キーが 無い 人の 道（書いて 伝える）で 通す", async ({
   page,
 }) => {
   test.setTimeout(16 * 60 * 1000);
@@ -372,3 +489,51 @@ test("SES はじめての 日を 場面5から 始めても、部屋の 中で �
   expect(game.state.inventory).toContain("nyukansho");
   expect(errors).toEqual([]);
 });
+
+for (const [from, mark] of [
+  ["s06-shiryo", "たくさん あります"],
+  ["s07-kaeru", "ここまでです"],
+] as const)
+  test(`SES はじめての 日を ${from} から 始めても、30階の オフィスで 続きが できる`, async ({
+    page,
+  }) => {
+    test.setTimeout(3 * 60 * 1000);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      window.__fakeProgress = { rows: [] } as never;
+    });
+    await page.goto("/");
+    await page.evaluate(() => {
+      localStorage.setItem(
+        "nexmax-it-quest:settings",
+        JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+      );
+      const raw = localStorage.getItem("nexmax-it-quest:game");
+      const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+      g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+      g.state.stages = { skillsheet: { cleared: true, clearedAt: "2026-05-20T12:00:00.000Z" } };
+      localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+    });
+    await page.goto(`/stage/hajimete?fast=1&from=${from}`);
+    await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+    const deadline = Date.now() + 60 * 1000;
+    let p = await play(page);
+    while (Date.now() < deadline) {
+      p = await play(page);
+      if (p.wordPreview) {
+        await page.getByTestId("word-preview-go").click();
+        await page.waitForTimeout(200);
+        continue;
+      }
+      if (p.line?.text.includes(mark)) break;
+      if (p.line) await quest(page, "advance");
+      await page.waitForTimeout(200);
+    }
+    expect(p.scene).toBe("neon-office");
+    expect(p.sectionId).toBe(from);
+    expect(p.line?.text).toContain(mark);
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${SHOTS}/hajimete-from-${from}.png` });
+    expect(errors).toEqual([]);
+  });

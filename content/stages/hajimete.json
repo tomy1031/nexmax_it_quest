@@ -41,6 +41,22 @@
     {
       "word": "秘密",
       "en": "secret"
+    },
+    {
+      "word": "資料",
+      "en": "documents"
+    },
+    {
+      "word": "仕様書",
+      "en": "specification"
+    },
+    {
+      "word": "目次",
+      "en": "table of contents"
+    },
+    {
+      "word": "最新",
+      "en": "the newest"
     }
   ],
   "sections": [
@@ -846,15 +862,304 @@
         {
           "t": "tip",
           "id": "himitsu"
+        }
+      ]
+    },
+    {
+      "id": "s06-shiryo",
+      "chapter": 3,
+      "title": "資料を 読む",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["shiryo", "shiyosho", "mokuji", "saishin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
         },
         {
-          "t": "word-check"
+          "t": "fx",
+          "id": "shelf-pan"
+        },
+        {
+          "t": "pause",
+          "ms": 3400
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わあ、資料が たくさん あります。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "全部は 読みません。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "今日 読む 所を、先に 聞きます。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "shiryo-kiku"
+        },
+        {
+          "t": "memo-add",
+          "id": "kyou-yomu",
+          "title": "今日 読む 所",
+          "text": "仕様書の 3-2。ポイントの 計算。"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "次は、資料を もらいます。",
+          "text": "仕様書は、作る 物の 決まりを 書いた 資料です。",
           "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "資料は、パソコンの 中にも あります。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の パソコンを クリックしよう",
+          "target": "my-pc",
+          "arrow": true,
+          "ladder": {
+            "words": ["shiryo"],
+            "look": {
+              "target": "my-pc",
+              "text": "自分の 机の パソコンを 見ましょう。"
+            },
+            "near": "奥田さんの となりの 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-pc"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "my-unlock"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "panel",
+          "id": "shiryo",
+          "mode": "pick,find:3-2,read:3-2"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "はい、正解です。よく 読めました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんは、古い 仕様書を 読んで 作りました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "全部、作り直しに なりました。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "saishin"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "書いて ある とおりに 作ります。それが 大事です。"
+        },
+        {
+          "t": "word-check"
+        }
+      ]
+    },
+    {
+      "id": "s07-kaeru",
+      "chapter": 3,
+      "title": "1日の おわり",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "clock-18"
+        },
+        {
+          "t": "focus",
+          "target": "clock"
+        },
+        {
+          "t": "pause",
+          "ms": 1600
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "今日は ここまでです。帰りましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "objective",
+          "text": "ロッカーへ 行こう",
+          "target": "locker",
+          "arrow": true,
+          "ladder": {
+            "words": ["rokku"],
+            "look": {
+              "target": "my-pc",
+              "text": "自分の パソコンの 画面を 見ましょう。"
+            },
+            "near": "席を 立つ 前に、する ことが あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-pc",
+          "else": {
+            "click:locker": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。画面が 開いた ままです。先に ロックしましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "fx",
+          "id": "my-lock"
+        },
+        {
+          "t": "pause",
+          "ms": 1000
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。自分で ロックできました。"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "objective",
+          "text": "ロッカーから スマホを 出そう",
+          "target": "locker",
+          "arrow": true,
+          "ladder": {
+            "words": ["rokka"],
+            "look": {
+              "target": "locker",
+              "text": "番号の ある 戸を 見ましょう。"
+            },
+            "near": "朝、スマホを 入れた 所です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:locker"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "locker"
+        },
+        {
+          "t": "fx",
+          "id": "phone-out"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "kimura-bye"
+        },
+        {
+          "t": "pause",
+          "ms": 2600
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "お疲れさまでした。明日も 9時からです。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "neon-kaeri"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "お先に 失礼します。"
+        },
+        {
+          "t": "fx",
+          "id": "elevator-down"
+        },
+        {
+          "t": "pause",
+          "ms": 3600
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "入館証は、家でも なくさないで ください。"
+        },
+        {
+          "t": "panel",
+          "id": "wrap-report",
+          "mode": "hajimete-day"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は、仕様書の とおりに 作ります。",
+          "pose": "cheer"
         },
         {
           "t": "end"

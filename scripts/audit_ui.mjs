@@ -631,6 +631,21 @@ async function main() {
       await checkScreen(`05e_stages_area${n}`);
     }
 
+    // 20. 資料の 画面（共有フォルダの 仕様書。長い 目次と 短い 本文。docs/design/13_はじめての日.md §7）
+    await page.goto(`${baseUrl}/stage/hajimete?fast=1&from=s06-shiryo`, {
+      waitUntil: "networkidle",
+    });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    await page.evaluate(() => window.__quest.openPanel("shiryo", "pick,find:3-2,read:3-2"));
+    await page.waitForSelector('[data-testid="shiryo"][data-step="pick"]');
+    await checkScreen("20_shiryo_pick");
+    await page.click('[data-testid="shiryo-file-v1-3"]');
+    await page.waitForSelector('[data-testid="shiryo"][data-step="find"]');
+    await page.click('[data-testid="shiryo-toc-3-2"]');
+    await page.waitForSelector('[data-testid="shiryo"][data-step="read"]');
+    await page.waitForTimeout(300);
+    await checkScreen("20b_shiryo_read");
+
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "networkidle" });
     await page.waitForTimeout(500);

@@ -1116,6 +1116,15 @@
       "en": "What you see and hear at a client's office is confidential. Do not talk about it with family or friends, and do not post about it on social media. Do not take photos in the office either: screens and documents can appear in the picture, even when you only wanted the view.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "saishin",
+      "title": "いちばん 新しい 仕様書",
+      "text": "仕様書は、新しく なります。読む 前に、いちばん 新しい 物か 見ましょう。",
+      "more": "田中さんは、古い 仕様書で 作って、全部 作り直しました。日付と 数字を 見ます。",
+      "en": "Specifications are updated again and again, and old versions often stay in the shared folder. Before you read, check the date and the version number, and open the newest one. Building from an old version means redoing the work.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

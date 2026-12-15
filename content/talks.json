@@ -2315,6 +2315,85 @@
         "need": 1,
         "retry": "名前と『よろしく お願いします』を 書きましょう。"
       }
+    },
+    {
+      "id": "shiryo-kiku",
+      "partner": "okuda",
+      "voice": "Orus",
+      "optional": true,
+      "persona": "You are Okuda, a senior programmer at the IT company NextMake (ネクストメイク). Today is the learner's first day working with you at the client company Neon Mall through SES. There are many documents on the shelf. The learner will ask you which part to read today, and you will answer. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "今日は、どこを 読みますか。",
+          "check": [
+            ["どこ", "ドコ"],
+            ["読み", "よみ", "読む", "よむ"]
+          ],
+          "need": 2,
+          "retry": "『どこを 読みますか』と 聞きましょう。"
+        }
+      ],
+      "closing": "仕様書の 3-2です。ポイントの 計算です。",
+      "write": {
+        "ask": "今日 読む 所を、先に 聞きます。",
+        "hint": "今日は、どこを 読みますか。",
+        "check": [
+          ["どこ", "ドコ"],
+          ["読み", "よみ", "読む", "よむ"]
+        ],
+        "need": 2,
+        "retry": "『どこを 読みますか』と 書きましょう。"
+      }
+    },
+    {
+      "id": "neon-kaeri",
+      "partner": "kimura",
+      "voice": "Charon",
+      "optional": true,
+      "persona": "You are Mr. Kimura, the person in charge of the system at Neon Mall, a large shopping mall company. It is 18:00 at the end of the first day that a new programmer from the IT company NextMake (ネクストメイク) worked in your office through SES. Work starts at 9:00, and today the learner arrived at 8:45. You check kindly that the learner will come on time tomorrow too. Never scold. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "明日は、何時に 来ますか。",
+          "hint": "8時45分に 来ます。",
+          "check": [
+            [
+              "8時45",
+              "8じ45",
+              "8:45",
+              "八時四十五",
+              "八時45",
+              "8時四十五",
+              "はちじよんじゅうご",
+              "はちじしじゅうご",
+              "8時よんじゅうご"
+            ]
+          ],
+          "need": 1,
+          "retry": "今日と 同じです。8時45分です。"
+        }
+      ],
+      "closing": "はい。明日も よろしく お願いします。",
+      "write": {
+        "ask": "明日は、何時に 来ますか。",
+        "hint": "8時45分に 来ます。",
+        "check": [
+          [
+            "8時45",
+            "8じ45",
+            "8:45",
+            "八時四十五",
+            "八時45",
+            "8時四十五",
+            "はちじよんじゅうご",
+            "はちじしじゅうご",
+            "8時よんじゅうご"
+          ]
+        ],
+        "need": 1,
+        "retry": "今日と 同じです。8時45分です。"
+      }
     }
   ]
 }

@@ -7112,6 +7112,62 @@
         "where": "SES：はじめての 日"
       },
       "example": "かばんを ロッカーに 入れます。"
+    },
+    {
+      "id": "shiryo",
+      "word": "資料",
+      "icon": "📚",
+      "easy": "仕事で 読む 紙や ファイルです。",
+      "en": "documents; materials",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "わあ、資料が たくさん あります。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "資料は、パソコンの 中にも あります。"
+    },
+    {
+      "id": "shiyosho",
+      "word": "仕様書",
+      "icon": "📘",
+      "easy": "作る 物の 決まりを 書いた 資料です。",
+      "en": "specification (document)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "仕様書は、作る 物の 決まりを 書いた 資料です。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "仕様書の とおりに 作ります。"
+    },
+    {
+      "id": "mokuji",
+      "word": "目次",
+      "icon": "🔢",
+      "easy": "本や 資料の 前に ある、番号と 題の 表です。",
+      "en": "table of contents",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "目次で 3-2を さがします。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "目次を 見て、読む 所を さがします。"
+    },
+    {
+      "id": "saishin",
+      "word": "最新",
+      "icon": "🆕",
+      "easy": "いちばん 新しい ことです。",
+      "en": "the newest; latest",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "最新の 仕様書を 開きます。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "日付を 見て、最新の 物を 読みます。"
     }
   ]
 }
