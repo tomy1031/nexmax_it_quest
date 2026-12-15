@@ -2,6 +2,9 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { playSfx } from "@/lib/audio";
+import { logAnswer } from "@/lib/answers";
+import { outfitEvent } from "@/lib/outfit";
+import { questEvents } from "@/stages/events";
 import {
   useGame,
   type AccessoryStyle,
@@ -59,10 +62,10 @@ import { IconCheck } from "@/ui/icons";
  * どうぶつの森のような、明るくパステルな 着がえスタジオと、目・まゆ・鼻・口・ほっぺ・ぼうし・
  * めがね・クロマー・着ぐるみ・バッグ・ポーズ確認で、自分だけの個性を 楽しく作れる。
  *
- * mode="today": 入社式の 日の 朝の 着がえ。服は どれでも 選べる（tomy さん 2026-12-11「どんな服でも選べるようにする。
+ * mode="today": 入社式の 日の 着がえ（朝の 家と、会場の 鏡）。服は どれでも 選べる（tomy さん 2026-12-11「どんな服でも選べるようにする。
  * みんなが何を選ぶか（変な服も）を見るのも楽しい」）。案内の「スーツで 来て ください。」を 上に 出すだけで、止めない。
- * スーツ以外は 決めた あとの 台本で「不正解」と はっきり 言う（tomy さん 2026-12-12「スーツ以外を選ぶのはあくまで間違い。
- * でも間違えるのも面白い」。docs/design/12_1日目の流れ.md §1-1-1）。おまかせは 服だけを 変える（男女で コーデが ちがう）。
+ * 選んだ 時点では 判定しない。会場で ヘンディさんが ツッコミ、スーツに 着がえて もらう（tomy さん 2026-12-15。
+ * docs/design/12_1日目の流れ.md §1-1-2）。おまかせは 服だけを 変える（男女で コーデが ちがう）。
  */
 
 type Category = "presets" | "face" | "hair" | "outfit" | "items";
@@ -655,6 +658,18 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
 
   const finish = () => {
     playSfx("ok");
+    // 入社式の 日の 服は、学生には ここで 判定を 見せない（会場で ヘンディさんが 言う。tomy さん 2026-12-15）。
+    // 先生の 画面には、何を 着たかを 残す
+    if (mode === "today")
+      logAnswer({
+        kind: "task",
+        itemId: "task:outfit-today",
+        label: t("avatar.todayNote"),
+        answer: avatar.outfit,
+        result: avatar.outfit === "suit" ? "ok" : "ng",
+      });
+    // 台本が「スーツに 着がえる」を 待って いれば、この 合図で 進む（src/stages/runner.ts）
+    questEvents.emit(outfitEvent(avatar.outfit));
     onDone();
   };
 
@@ -1535,7 +1550,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           )}
         </div>
 
-        {/* 朝の 着がえ: NMChat の 案内（スーツで 来て ください）。選ぶのは 自由（スーツ以外は あとで 不正解） */}
+        {/* 入社式の 日の 着がえ: NMChat の 案内（スーツで 来て ください）。選ぶのは 自由（スーツ以外は 会場で ツッコミ） */}
         {mode === "today" && (
           <p
             className="flex items-center gap-2 rounded-2xl border-2 border-[#9cc7e8] bg-[#eef7ff] px-4 py-2 text-base font-extrabold text-[#2c4a66]"

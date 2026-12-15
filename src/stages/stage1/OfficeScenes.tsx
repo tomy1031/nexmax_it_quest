@@ -505,6 +505,12 @@ const HALL_CHAIRS: Place[] = ROWS.flatMap((z) =>
   })),
 );
 const HENDY_START: [number, number, number] = [2.4, 0, 3.9];
+/**
+ * 着がえの 鏡（右の かべ。入口の ヘンディさんの 近く）。スーツで 来なかった 人は、ここで スーツに 着がえる
+ * （tomy さん 2026-12-15。docs/design/12_1日目の流れ.md §1-1-2）。上に「着がえ」の 札（3D の 中にも 置く）。
+ */
+const KIGAE_Z = 2.5;
+const KIGAE_X = 4.86;
 /** 話す 台の マイク（話す 人の 方＝-z へ 首を のばす）。 */
 const PODIUM_MIC = mergeAt(podiumMicGeo(), [{ p: [-1.08, 1.2, -4.38], r: Math.PI }]);
 const HENDY_FRONT: [number, number, number] = [0, 0.25, -4.7];
@@ -531,6 +537,8 @@ export function OfficeHallScene() {
       speech: { pos: [0, 2.0, 0.6], look: [0, 0.3, -5.4], fov: 56 },
       // 授業の 受け方（s16-jugyo）: 前の 画面の 5つの 丸と、前の 台の むらさきの 印が 入る
       screen: { pos: [0.7, 1.85, -0.6], look: [0, 1.95, -6], fov: 52 },
+      // 着がえの 鏡（スーツで 来なかった ときに 見せる）
+      kigae: { pos: [1.7, 1.65, 3.6], look: [KIGAE_X, 1.15, KIGAE_Z], fov: 50 },
     },
     camera: { mode: "follow", distance: 4.0, height: 2.7 },
     bounds: { minX: -4.8, maxX: 4.8, minZ: -5.8, maxZ: 7.5, maxY: 3.6 },
@@ -577,6 +585,7 @@ export function OfficeHallScene() {
     [],
   );
   const showSeats = useWaiting("seat-front");
+  const kigaeWaiting = useWaiting("kigae");
 
   const geo = useMemo(
     () =>
@@ -767,6 +776,20 @@ export function OfficeHallScene() {
       )}
       <WhySpot why="nyushashiki-suit" position={[1.75, 0.95, -4.55]} size={[0.4, 0.4, 0.4]} />
 
+      {/* 着がえの 鏡と「着がえ」の 札（スーツに 着がえる のを 待つ 間だけ 押せる） */}
+      <KigaeMirror />
+      <Interactable
+        id="kigae"
+        approach={[4.05, KIGAE_Z]}
+        marker={[KIGAE_X - 0.15, 2.45, KIGAE_Z]}
+        disabled={!kigaeWaiting}
+      >
+        <mesh position={[KIGAE_X - 0.2, 1.0, KIGAE_Z]}>
+          <boxGeometry args={[0.4, 2.0, 0.9]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+
       {/* ヘンディさん */}
       <Interactable
         id="hendy"
@@ -801,6 +824,77 @@ export function OfficeHallScene() {
         </group>
       )}
       <Ready />
+    </>
+  );
+}
+
+/** 着がえの 鏡（木の わくの 立ち鏡）と、上の「着がえ」の 札。 */
+function KigaeMirror() {
+  const frame = useMemo(
+    () =>
+      merge([
+        box(0.08, 1.8, 0.8, "#b8865a", { pos: [KIGAE_X, 0.95, KIGAE_Z] }),
+        box(0.3, 0.06, 0.9, "#8c5d3b", { pos: [KIGAE_X - 0.1, 0.03, KIGAE_Z] }),
+      ]),
+    [],
+  );
+  const label = t("office.kigae");
+  return (
+    <>
+      <mesh geometry={frame} material={FLAT} />
+      {/* 鏡の 面（うつりこみは 描かず、明るい 水色と 光の すじで 鏡に 見せる。軽さの ため） */}
+      <CanvasPanel
+        width={0.66}
+        height={1.62}
+        position={[KIGAE_X - 0.045, 0.98, KIGAE_Z]}
+        rotation={[0, -HALF, 0]}
+        draw={(ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, "#f4fbff");
+          g.addColorStop(0.5, "#cfe6f5");
+          g.addColorStop(1, "#e9f5fc");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "rgba(255,255,255,0.75)";
+          ctx.beginPath();
+          ctx.moveTo(w * 0.15, h * 0.32);
+          ctx.lineTo(w * 0.55, h * 0.12);
+          ctx.lineTo(w * 0.62, h * 0.17);
+          ctx.lineTo(w * 0.22, h * 0.37);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(w * 0.3, h * 0.45);
+          ctx.lineTo(w * 0.8, h * 0.2);
+          ctx.lineTo(w * 0.84, h * 0.23);
+          ctx.lineTo(w * 0.34, h * 0.48);
+          ctx.fill();
+        }}
+      />
+      {/* 「👔 着がえ」の 札（濃い 色の 板に 白い 字。ふりがなも 白） */}
+      <CanvasPanel
+        width={0.9}
+        height={0.34}
+        position={[KIGAE_X - 0.02, 2.12, KIGAE_Z]}
+        rotation={[0, -HALF, 0]}
+        fontText={label}
+        transparent
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#2f5fb0";
+          ctx.beginPath();
+          ctx.roundRect(0, 0, w, h, h * 0.2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `800 ${h * 0.46}px ${FONT_FAMILY}`;
+          ctx.fillText("👔", w * 0.2, h * 0.58);
+          drawRuby(ctx, label, w * 0.6, h * 0.8, {
+            size: h * 0.42,
+            color: "#ffffff",
+            align: "center",
+          });
+        }}
+      />
     </>
   );
 }
