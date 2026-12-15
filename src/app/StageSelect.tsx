@@ -61,6 +61,7 @@ import { StageAvatarOverlay } from "@/three/StageAvatarOverlay";
 import { SceneList } from "@/app/SceneList";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { WordQuiz, type QuizMode } from "@/ui/hud/WordQuiz";
+import { WordSetShortcut } from "@/ui/WordSetShortcut";
 import { CertShelf } from "@/ui/hud/Menu";
 import { WHYS } from "@/lib/whys";
 import { GameIcon } from "@/ui/GameIcon";
@@ -757,6 +758,7 @@ export function StageSelect() {
                       setQuizOpen("daily");
                     }}
                   />
+                  <WordSetShortcut wide />
                   {weeklyShow && (
                     <button
                       type="button"
@@ -1281,6 +1283,8 @@ export function StageSelect() {
                       setQuizOpen("daily");
                     }}
                   />
+
+                  <WordSetShortcut />
 
                   {weeklyShow && (
                     <button

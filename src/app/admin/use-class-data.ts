@@ -6,6 +6,7 @@ import {
   type ClassAnswers,
   type Period,
 } from "@/lib/class-answers";
+import { fetchClassPhotos, SIGNED_SECONDS } from "@/lib/photo-sync";
 import { fetchClassProgress } from "@/lib/progress";
 import type { ClassRow } from "@/lib/progress-rules";
 
@@ -73,3 +74,32 @@ export function useClassAnswers(university: string, cohort: number, period: Peri
 
   return { load: loaded?.key === key ? loaded : null, reload };
 }
+
+/**
+ * クラスの 顔写真（学生の id → 署名付き URL。docs/design/05_先生の画面.md §12）。
+ * 学生が かわった ときと、URL の 期限が 切れる 前に 読み直す（進み具合の 30秒ごとには 読まない）。
+ */
+export function useClassPhotos(ids: readonly string[]): Record<string, string> {
+  const key = [...ids].sort().join(",");
+  const [got, setGot] = useState<{ key: string; urls: Record<string, string> } | null>(null);
+
+  useEffect(() => {
+    const list = key ? key.split(",") : [];
+    let alive = true;
+    const load = () =>
+      void fetchClassPhotos(list).then((urls) => {
+        if (alive) setGot({ key, urls });
+      });
+    const first = window.setTimeout(load, 0);
+    const id = window.setInterval(load, (SIGNED_SECONDS - 120) * 1000);
+    return () => {
+      alive = false;
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, [key]);
+
+  return got?.key === key ? got.urls : NO_PHOTOS;
+}
+
+const NO_PHOTOS: Record<string, string> = {};

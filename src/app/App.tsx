@@ -25,6 +25,8 @@ const AdminScreen = lazy(() =>
 const JikoTimeScreen = lazy(() =>
   import("@/app/admin/JikoTime").then((m) => ({ default: m.JikoTimeScreen })),
 );
+// 単語 セットと 単語 テスト（授業で 配る 20語。docs/design/04_ことばと読む補助.md §12）
+const WordSetsScreen = lazy(() => import("@/app/WordSetsScreen"));
 
 function Loading() {
   return (
@@ -96,6 +98,14 @@ export function App() {
           <Route path="/library/shelf" component={LibraryScreen} />
           <Route path="/library/manga/:id">{(params) => <MangaReader id={params.id} />}</Route>
           <Route path="/library/article/:id">{(params) => <ArticleView id={params.id} />}</Route>
+          {/* 単語 セット（設定が まだの 先生も 印刷できる ように、設定の 前でも 開ける） */}
+          <Route path="/words">
+            <Redirect to="/words/w1" />
+          </Route>
+          <Route path="/words/:set">{(params) => <WordSetsScreen setId={params.set} />}</Route>
+          <Route path="/words/:set/test">
+            {(params) => <WordSetsScreen setId={params.set} test />}
+          </Route>
           <Route path="/admin/jiko" component={JikoTimeScreen} />
           <Route path="/admin" component={AdminScreen} />
           <Route path="/factory" component={FactoryScreen} />
