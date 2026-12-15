@@ -16,6 +16,8 @@ import type { AvatarConfig } from "@/lib/store";
  * - listenUnlock: 先生の パスワードの しるし（itquest_settings.listen_unlock の 代わり。src/lib/unlock-word.ts）
  * - jikoLive・jikoRows・jikoRoster: 自己紹介の 今の 様子・学生ごとの 記録・名簿（itquest_jiko_live・itquest_jiko・
  *   itquest_jiko_roster の 代わり。docs/design/17_自己紹介.md）。jikoMissing なら 表が まだ 無い ときの 動き
+ * - photoUploads・photoDeletes: 学生の 端末が 送った 顔写真・消した パス（Storage の itquest-photos の 代わり。テストが 見る）
+ * - classPhotos: 先生の 画面が 読む 顔写真の URL（学生の id → URL。署名付き URL の 代わり。src/lib/photo-sync.ts）
  */
 export interface FakeProgress {
   rows: (ProgressPayload & { profile_id: string })[];
@@ -29,6 +31,9 @@ export interface FakeProgress {
   jikoRows?: JikoRecord[];
   jikoRoster?: { id: string; name: string; avatar: Partial<AvatarConfig> | null }[];
   jikoMissing?: boolean;
+  photoUploads?: { path: string; type: string; size: number; width: number }[];
+  photoDeletes?: string[];
+  classPhotos?: Record<string, string>;
 }
 
 declare global {
