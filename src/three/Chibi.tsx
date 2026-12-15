@@ -148,6 +148,13 @@ export function Chibi({
   const legL = useRef<THREE.Group>(null);
   const legR = useRef<THREE.Group>(null);
   const shins = useRef<THREE.Group>(null);
+  const still = useMemo(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+    [],
+  );
+  const stride = useRef(0);
   const blink = useRef({ next: 2 + phase * 3, until: 0 });
   const t0 = useRef(phase * 10);
   const hop = useRef({ last: hopTrigger, t: 1 });
@@ -167,12 +174,14 @@ export function Chibi({
     }
     const hopArc = hop.current.t < 1 ? Math.sin(hop.current.t * Math.PI) : 0;
 
-    const k = Math.min(1, dt * 12);
+    const k = 1 - Math.exp(-14 * Math.min(dt, 0.12));
     const lerp = (o: THREE.Object3D, axis: "x" | "y" | "z", v: number) => {
       o.rotation[axis] += (v - o.rotation[axis]) * k;
     };
     let bodyY = 0;
     let rootY = 0;
+    let bodyYaw = 0;
+    let headYaw = 0;
     let bodyPitch = 0;
     let headPitch = 0;
     let headRoll = Math.sin(tt * 1.3) * 0.03;
@@ -187,14 +196,21 @@ export function Chibi({
       case "walk":
       case "run": {
         const f = m === "run" ? 13 : 9;
-        const sw = Math.sin(tt * f);
+        // 歩く→走るの切り替えでも踏み出した足の位相を保つ。
+        stride.current = (stride.current + Math.min(dt, 0.1) * f) % (Math.PI * 2);
+        const sw = Math.sin(stride.current);
         const amp = m === "run" ? 0.9 : 0.6;
         lLx = sw * amp;
         lRx = -sw * amp;
         aLx = -sw * amp * 1.1;
         aRx = sw * amp * 1.1;
-        rootY = Math.abs(Math.cos(tt * f)) * 0.028;
-        headRoll = sw * 0.05;
+        const lift = Math.cos(stride.current);
+        rootY = lift * lift * (m === "run" ? 0.042 : 0.019);
+        bodyPitch = m === "run" ? 0.15 : 0.045;
+        bodyYaw = sw * (m === "run" ? 0.15 : 0.1);
+        headYaw = -bodyYaw * 0.74;
+        headPitch = -bodyPitch * 0.72;
+        headRoll = lift * 0.028;
         break;
       }
       case "sitting":
@@ -221,8 +237,10 @@ export function Chibi({
         headPitch = -0.08;
         break;
       case "talking":
-        headPitch = Math.sin(tt * 6) * 0.06;
-        aRx = -0.6 + Math.sin(tt * 4) * 0.25;
+        headPitch = 0.085 * Math.sin(tt * 5.6) * (0.55 + 0.45 * Math.sin(tt * 1.6));
+        headYaw = Math.sin(tt * 1.7) * 0.065;
+        aRx = -0.43 - 0.47 * Math.max(0, Math.sin(tt * 3.2));
+        aLx = -0.14 - 0.27 * Math.max(0, -Math.sin(tt * 3.2));
         aR = -0.3;
         bodyY = Math.sin(tt * 2) * 0.008;
         break;
@@ -331,6 +349,19 @@ export function Chibi({
         aR = -0.08 - Math.sin(tt * 2.2) * 0.03;
     }
 
+    if (m === "idle" && !still && !holding && !seated) {
+      const breath = Math.sin(tt * 2.2);
+      const glance = Math.pow(Math.max(0, Math.sin(tt * 0.98)), 3);
+      headYaw = 0.16 * glance * Math.sin(tt * 0.48);
+      bodyYaw = 0.036 * Math.sin(tt * 1.1);
+      headPitch = 0.021 * breath - 0.048 * glance;
+      headRoll += glance * 0.032;
+    }
+    if (still && m === "idle") {
+      bodyY = headRoll = 0;
+      aL = 0.08;
+      aR = -0.08;
+    }
     if (seated) {
       lLx = -1.45;
       lRx = -1.45;
@@ -374,6 +405,8 @@ export function Chibi({
     const baseY = J.hipL.y;
     b.position.y += (baseY + bodyY - b.position.y) * k;
     lerp(b, "x", bodyPitch);
+    lerp(b, "y", bodyYaw);
+    lerp(h, "y", headYaw);
     lerp(h, "x", headPitch);
     lerp(h, "z", headRoll);
     lerp(armL.current, "z", aL);
@@ -394,7 +427,7 @@ export function Chibi({
     const want = m === "sleep" || m === "sit-sleep" || tt < bl.until ? faceClosed : faceOpen;
     if (faceMat.map !== want) {
       faceMat.map = want;
-      faceMat.needsUpdate = true;
+      // 両方とも同じ種類のテクスチャなので、材質の再コンパイルは不要。
     }
   });
 
@@ -412,7 +445,11 @@ export function Chibi({
         <group position={[0, -hipY, 0]}>
           {meshes(parts.body)}
           <AvatarBodyExtras config={config} />
-          <group ref={head} position={J.head.toArray()}>
+          <group
+            ref={head}
+            position={[J.head.x, J.head.y + (config.outfit === "kigurumi" ? 0 : -0.009), J.head.z]}
+            scale={config.outfit === "kigurumi" ? [0.915, 1, 0.965] : [0.85, 0.9, 0.84]}
+          >
             <mesh geometry={headGeo} material={faceMat} />
             {meshes(parts.head)}
             <AvatarHeadExtras config={config} />
@@ -492,39 +529,53 @@ function makeFeet(
   return { shoes: [...l.shoes, ...r.shoes], socks: [l.sock, r.sock], shins: [l.shin, r.shin] };
 }
 
-/**
- * 頭の形（顔のライン）。tomy さんの参考の絵（codex_out/hair_ref_cute_*.png。2026-11-23「送った顔のラインも参考にして」）に合わせ、
- * ほっぺを ふっくら横に広げ、あごは まるく少し平らにする（おもちのような顔）。上の半分は 今までの まるい頭のまま
- * （髪は この上に かぶせて作ってあるので、上は変えない）。
- */
-let sharedHeadGeo: THREE.BufferGeometry | null = null;
+// 額は髪に合わせたまま、頬からあごまで曲率をゆっくり変える。
+let roundHead: THREE.BufferGeometry | undefined;
 function getHeadGeo(): THREE.BufferGeometry {
-  sharedHeadGeo ??= faceShape();
-  return sharedHeadGeo;
-}
-
-function faceShape(): THREE.BufferGeometry {
-  return deformHead(new THREE.SphereGeometry(HEAD_R, 48, 32));
-}
-
-/** 球を 顔の ラインに 合わせて 曲げる。 */
-function deformHead(g: THREE.BufferGeometry): THREE.BufferGeometry {
-  const p = g.getAttribute("position") as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i += 1) {
-    const x = p.getX(i);
-    const y = p.getY(i);
-    const z = p.getZ(i);
-    const v = y / HEAD_R; // -1（あご）〜 1（頭の上）
-    // ほっぺ: 目の高さより下を 横に広げる（いちばん広いのは v=-0.35 あたり）
-    const cheek = Math.exp(-(((v + 0.35) / 0.38) ** 2));
-    const front = Math.max(0, z / HEAD_R); // 顔の前の方だけ
-    const wx = 1.08 * (1 + 0.075 * cheek);
-    const wz = 1 + 0.05 * cheek * front;
-    // あご: 下を少し平らに（まるいまま）
-    const ny = v < -0.55 ? y * (1 - 0.1 * ((-v - 0.55) / 0.45) ** 1.5) : y;
-    p.setXYZ(i, x * wx, ny * 0.95, z * wz);
+  if (roundHead) return roundHead;
+  const g = new THREE.SphereGeometry(HEAD_R, 64, 40);
+  const pos = g.getAttribute("position");
+  const uv = g.getAttribute("uv");
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i) / HEAD_R;
+    const y = pos.getY(i) / HEAD_R;
+    const z = pos.getZ(i) / HEAD_R;
+    const lower = THREE.MathUtils.smoothstep(-y, 0, 1);
+    // 耳の後ろで短髪の内面を頭が突き抜けないよう、後頭部を襟足に向かって絞る。
+    // 正面と耳の付け根には触れない。
+    const nape =
+      THREE.MathUtils.smoothstep(-z, 0.12, 0.5) *
+      THREE.MathUtils.smoothstep(-y, -0.04, 0.29) *
+      (1 - THREE.MathUtils.smoothstep(-y, 0.38, 0.78));
+    const px =
+      x *
+      1.08 *
+      (1 - 0.08 * nape - 0.088 * lower - 0.046 * THREE.MathUtils.smoothstep(-y, 0.52, 1));
+    const py = y * 0.95 * (1 - 0.047 * lower) + 0.045 * lower * x * x;
+    // 下あごの中心を少し前へ。口の下からあご先に丸みを残し、首側へ折り返す。
+    const jaw = THREE.MathUtils.smoothstep(-y, 0.22, 1);
+    const chin = jaw * (1 - 0.78 * x * x);
+    const pz =
+      z * (1 - 0.08 * nape) +
+      0.276 * chin +
+      // 目の中央からこめかみまで曲率を緩め、斜めからも奥の瞳に幅を残す。
+      0.31 *
+        x *
+        x *
+        THREE.MathUtils.smoothstep(z, 0.3, 0.73) *
+        (1 - lower) *
+        (1 - THREE.MathUtils.smoothstep(y, 0.06, 0.42));
+    pos.setXYZ(i, HEAD_R * px, HEAD_R * py, HEAD_R * pz);
+    // 正面は平面投影に近づける。左右の目・口角を球の経線に引きずらせない。
+    const front = THREE.MathUtils.smoothstep(z, 0.24, 0.68);
+    uv.setXY(
+      i,
+      THREE.MathUtils.lerp(uv.getX(i), 0.25 + px / 6.18, front),
+      THREE.MathUtils.lerp(uv.getY(i), 0.5 + py / 2.93, front),
+    );
   }
   g.computeVertexNormals();
+  roundHead = g;
   return g;
 }
 

@@ -13,7 +13,8 @@ import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { useListeningStage } from "@/lib/listening/stage-store";
 import { assignSeats, classmateLook, fetchClassmates, type Classmate } from "@/lib/classmates";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { ContactShadow, WoodFloor, WallAoStrip, SunbeamPatch } from "@/factory/wood-texture";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx, questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
@@ -101,7 +102,24 @@ const LOBBY_ART: Place[] = [
 const CAR: Rect = { minX: 1.85, maxX: 2.55, minZ: -6.2, maxZ: -4.3 };
 const DOOR_X = 2.2;
 
+// 受付と式場に共通の縦格子。室内の形にまとめ、影のための光源は増やさない。
+function oakSlats(x: number, z: number, width: number, height: number, low: boolean) {
+  const count = Math.ceil(width / (low ? 0.16 : 0.105));
+  const step = width / count;
+  return [
+    box(width, height, 0.038, "#745343", { pos: [x, height / 2, z] }),
+    ...Array.from({ length: count }, (_, i) =>
+      box(step * 0.71, height, 0.038, i % 3 === 0 ? "#c69266" : "#d2a277", {
+        pos: [x - width / 2 + step * (i + 0.5), height / 2, z + 0.037],
+      }),
+    ),
+    box(width, 0.07, 0.07, "#284659", { pos: [x, 0.04, z + 0.04] }),
+    box(width, 0.017, 0.072, "#ffd896", { pos: [x, 0.09, z + 0.04] }),
+  ];
+}
+
 export function OfficeLobbyScene() {
+  const low = useSettings((s) => s.quality) === "low";
   useSceneLayout({
     anchors: {
       entrance: { pos: [0, 0, 2.6], yaw: Math.PI },
@@ -162,6 +180,30 @@ export function OfficeLobbyScene() {
   const geo = useMemo(
     () =>
       merge([
+        ...[-4.46, -1.94].flatMap((x) => oakSlats(x, -2.406, 0.86, 2.6, low)),
+        // 受付の笠木と足元の間接光。入口からは真鍮の細い象眼を追って進める。
+        box(3.45, 0.08, 0.2, "#304a55", { pos: [-3.2, 2.62, -2.47] }),
+        box(1.54, 0.026, 0.042, "#ffda9b", { pos: [-3.2, 1.68, -2.41] }),
+        box(2.79, 0.58, 0.036, "#335863", { pos: [-3.2, 0.395, -0.186] }),
+        box(2.8, 0.043, 0.05, "#ffd89d", { pos: [-3.2, 0.104, -0.176] }),
+        box(2.86, 0.056, 0.13, "#d2a379", { pos: [-3.2, 0.714, -0.215] }),
+        ...[-1, 1].flatMap((side) => [
+          box(0.026, 0.003, 8, "#eabd73", { pos: [side * 0.733, 0.014, 0.6] }),
+          box(0.048, 2.83, 0.113, "#456672", { pos: [side * 1.46, 1.41, 4.95] }),
+          box(0.045, 2.79, 0.07, "#6c8c97", { pos: [side * 0.026, 1.4, 4.96] }),
+          box(1.38, 0.055, 0.063, "#d5f0eb", { pos: [side * 0.75, 1.06, 4.96] }),
+        ]),
+        // 片側だけが開くエレベーター。呼び出し板を避けて枠を縁取る。
+        ...[DOOR_X, 4.4].flatMap((x) => [
+          box(1.34, 0.09, 0.08, "#354e5c", { pos: [x, 2.24, -4.83] }),
+          ...[-1, 1].map((side) =>
+            box(0.062, 2.2, 0.08, "#53717a", { pos: [x + side * 0.61, 1.1, -4.83] }),
+          ),
+        ]),
+        ...[-3.2, 0, 3.2].flatMap((x) => [
+          box(2.62, 0.075, 0.52, "#335561", { pos: [x, 3.29, 0.29] }),
+          box(2.51, 0.041, 0.43, "#ffefd4", { pos: [x, 3.24, 0.29] }),
+        ]),
         // 床・天井・かべ
         box(12, 0.1, 10, "#e8e2d6", { pos: [0, -0.05, 0] }),
         box(12, 0.1, 10, "#f7f4ee", { pos: [0, 3.4, 0] }),
@@ -178,9 +220,9 @@ export function OfficeLobbyScene() {
         box(4.5, 3.4, 0.2, "#efe9df", { pos: [3.75, 1.7, 5] }),
         box(3, 0.6, 0.2, "#efe9df", { pos: [0, 3.1, 5] }),
         // 床の 帯（入口から 受付へ）
-        box(1.6, 0.012, 8, "#d4cab8", { pos: [0, 0.006, 0.6] }),
+        box(1.6, 0.012, 8, "#567a78", { pos: [0, 0.006, 0.6] }),
         // 受付の うしろの 板
-        block(3.4, 2.6, 0.12, "#41618f", { pos: [-3.2, 0, -2.5] }),
+        block(3.4, 2.6, 0.12, "#214459", { pos: [-3.2, 0, -2.5] }),
         // エレベーターの かご（中）
         box(1.6, 0.05, 1.8, "#cfc8bb", { pos: [DOOR_X, 0.02, -5.95] }),
         box(0.08, 2.4, 1.8, "#c8ccd3", { pos: [DOOR_X - 0.8, 1.2, -5.95] }),
@@ -193,7 +235,7 @@ export function OfficeLobbyScene() {
         // ソファの 横の 台（上に ランプ）
         block(0.5, 0.5, 0.5, "#c9a77c", { pos: [5.2, 0, 3.4] }),
       ]),
-    [],
+    [low],
   );
 
   const doorGeo = useMemo(() => new THREE.BoxGeometry(0.55, 2.2, 0.06), []);
@@ -210,12 +252,22 @@ export function OfficeLobbyScene() {
       <Lights preset="underground" />
       <color attach="background" args={["#d8f0ff"]} />
       <mesh geometry={geo} material={FLAT} />
+      <WoodFloor
+        variant="birch"
+        size={[12, 10]}
+        position={[0, 0.001, 0]}
+        repeat={[4.1, 3.7]}
+        rotatePlanks
+      />
+      <ContactShadow position={[-3.2, -0.56]} size={[4.6, 1.95]} opacity={0.56} />
+      <ContactShadow position={[5, 2]} size={[2.1, 3.55]} opacity={0.43} />
+      <WallAoStrip position={[0, -4.88]} length={11.8} opacity={0.32} />
       <WalkSurface size={[12, 12]} center={[0, -0.6]} />
 
       {/* ガラスの 入口 */}
       <mesh position={[0, 1.4, 5]}>
         <boxGeometry args={[3, 2.8, 0.05]} />
-        <meshStandardMaterial color="#cfe9f7" transparent opacity={0.35} />
+        <meshStandardMaterial color="#cfe9f7" transparent depthWrite={false} opacity={0.29} />
       </mesh>
 
       {/* 受付 */}
@@ -225,7 +277,7 @@ export function OfficeLobbyScene() {
         position={[-3.2, 2.05, -2.43]}
         fontText={t("office.reception")}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#41618f";
+          ctx.fillStyle = "#214459";
           ctx.fillRect(0, 0, w, h);
           drawRuby(ctx, t("office.reception"), w / 2, h * 0.66, {
             size: h * 0.42,
@@ -513,6 +565,40 @@ const HENDY_ASIDE: [number, number, number] = [1.55, 0.25, -4.6];
 /** 社長の 話の あと、社長が 立つ 所（台の 左の はし。マイクの 台の 後ろ）。 */
 const MATSUI_ASIDE: [number, number, number] = [-1.75, 0.25, -5.1];
 
+/** 7階の 窓の 外。景色だけを 1まいに 描き、部屋の 光や 当たり判定は 変えない。 */
+function drawHallCityscape(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#a8d5f1");
+  sky.addColorStop(1, "#eef7f9");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = "#f6fbfd";
+  for (const x of [0.12, 0.35, 0.61, 0.86]) {
+    ctx.beginPath();
+    ctx.ellipse(x * w, (0.2 + (x % 0.18)) * h, w * 0.048, h * 0.065, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const colors = ["#8eb0bf", "#a0bcc7", "#b5bec7", "#c0bdc9"];
+  const heights = [0.22, 0.33, 0.41, 0.28, 0.49, 0.3, 0.38, 0.25, 0.43, 0.34];
+  for (let i = 0; i < 22; i += 1) {
+    const step = w / 22;
+    const left = (i - 0.23) * step;
+    const width = step * (0.75 + (i % 4) * 0.13);
+    const height = h * heights[i % heights.length]!;
+    const top = h - height;
+    ctx.fillStyle = colors[i % colors.length]!;
+    ctx.fillRect(left, top, width, height);
+    ctx.fillStyle = "#dcecf1";
+    for (let row = 1; row <= 3; row += 1) {
+      for (let col = 1; col <= 3; col += 1) {
+        ctx.fillRect(left + (col * width) / 4, top + (row * height) / 4, width * 0.08, h * 0.032);
+      }
+    }
+  }
+}
+
 export function OfficeHallScene() {
   useSceneLayout({
     anchors: {
@@ -577,10 +663,26 @@ export function OfficeHallScene() {
     [],
   );
   const showSeats = useWaiting("seat-front");
+  const low = useSettings((s) => s.quality) === "low";
 
   const geo = useMemo(
     () =>
       merge([
+        // 中央はスクリーンと人に譲り、左右の格子と段鼻だけを暖かく照らす。
+        ...[-1, 1].flatMap((side) => [
+          ...oakSlats(side * 3.26, -5.964, 1.95, 3.32, low),
+          box(0.052, 3.3, 0.074, "#305360", { pos: [side * 2.205, 1.65, -5.954] }),
+          box(0.02, 3.3, 0.055, "#ffdfa6", { pos: [side * 2.153, 1.65, -5.964] }),
+          ...[-3.8, -0.5, 2.8].flatMap((z) => [
+            box(2.18, 0.055, 0.42, "#335360", { pos: [side * 2.35, 3.3, z] }),
+            box(2.12, 0.025, 0.38, "#fff3db", { pos: [side * 2.35, 3.265, z] }),
+          ]),
+        ]),
+        box(4.25, 1.37, 0.011, "#28495a", { pos: [0, 0.95, -5.985] }),
+        box(4.6, 0.184, 0.028, "#2a4f5c", { pos: [0, 0.109, -3.99] }),
+        box(4.59, 0.029, 0.039, "#ffda95", { pos: [0, 0.187, -3.986] }),
+        box(0.68, 0.64, 0.025, "#24545e", { pos: [-1.3, 0.79, -4.268] }),
+        box(0.77, 0.042, 0.52, "#edc896", { pos: [-1.3, 1.18, -4.5] }),
         box(10, 0.1, 13, "#d9cbb4", { pos: [0, -0.05, 0] }),
         box(10, 0.1, 13, "#f7f4ee", { pos: [0, 3.4, 0] }),
         box(0.2, 3.4, 13, "#f1ece3", { pos: [5, 1.7, 0] }),
@@ -597,7 +699,7 @@ export function OfficeHallScene() {
         // 話す 台（ヘンディさんが かくれないように 横に）
         block(0.7, 0.95, 0.45, "#8c5d3b", { pos: [-1.3, 0.25, -4.5] }),
       ]),
-    [],
+    [low],
   );
 
   // 同じ 学校・期生の メンバー（ログインして 学校と 期生を えらんでいる とき）。いなければ 名前の 無い 人で うめる
@@ -646,13 +748,40 @@ export function OfficeHallScene() {
       <Lights preset="underground" />
       <color attach="background" args={["#dcf2ff"]} />
       <mesh geometry={geo} material={FLAT} />
+      <WoodFloor
+        variant="birch"
+        size={[9.8, 12.3]}
+        position={[0, 0.001, 0.15]}
+        repeat={[3.6, 4.3]}
+        rotatePlanks
+      />
+      <WallAoStrip position={[0, -4]} length={4.6} depth={0.48} />
+      {!low &&
+        [-3, -0.5, 2].map((z) => (
+          <SunbeamPatch
+            key={z}
+            position={[-3.04, z]}
+            size={[3.5, 2]}
+            opacity={0.19}
+            rotationY={0.1}
+          />
+        ))}
+      {[-1, 1].map((side) => (
+        <ContactShadow key={side} position={[side * 2, 0]} size={[4.6, 8]} opacity={0.33} />
+      ))}
       <WalkSurface size={[10, 12]} center={[0, 0.6]} />
 
-      {/* 窓の 外（空） */}
-      <mesh position={[-5.15, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[13, 1.8]} />
-        <meshBasicMaterial color="#bfe3fb" />
-      </mesh>
+      {/* 窓の 大きさと 位置は そのまま。「軽い」は 元の 空色の 板。 */}
+      <group position={[-5.15, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}>
+        {low ? (
+          <mesh>
+            <planeGeometry args={[13, 1.8]} />
+            <meshBasicMaterial color="#bfe3fb" />
+          </mesh>
+        ) : (
+          <CanvasPanel width={13} height={1.8} ppm={60} emissive draw={drawHallCityscape} />
+        )}
+      </group>
 
       {/* 前の 画面（リスニングの 間は、いま 読んでいる 文を 虫食いで 出す。授業の 受け方の 間は 5つの 丸） */}
       {listening ? (
@@ -667,8 +796,8 @@ export function OfficeHallScene() {
           fontText={t("office.ceremony") + t("office.welcome")}
           draw={(ctx, w, h) => {
             const g = ctx.createLinearGradient(0, 0, w, h);
-            g.addColorStop(0, "#2f5fb0");
-            g.addColorStop(1, "#4f8fd8");
+            g.addColorStop(0, "#173a50");
+            g.addColorStop(1, "#146d70");
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, w, h);
             drawRuby(ctx, t("office.ceremony"), w / 2, h * 0.58, {
@@ -856,8 +985,8 @@ function JugyoBoard({ done }: { done: number }) {
       deps={[done]}
       draw={(ctx, w, h) => {
         const g = ctx.createLinearGradient(0, 0, w, h);
-        g.addColorStop(0, "#2f5fb0");
-        g.addColorStop(1, "#4f8fd8");
+        g.addColorStop(0, "#173a50");
+        g.addColorStop(1, "#146d70");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
         drawRuby(ctx, title, w / 2, h * 0.27, {

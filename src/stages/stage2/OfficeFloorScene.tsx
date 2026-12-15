@@ -54,7 +54,7 @@ import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { cameraAim, player } from "@/three/player";
 
@@ -246,6 +246,115 @@ function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
 }
 
+/** 窓と空の板の間に収め、室内と同じ1回の描画にまとめる。 */
+function skyline(low: boolean, evening: boolean) {
+  const heights = [
+    0.38, 0.68, 0.5, 0.4, 0.83, 0.53, 0.34, 0.56, 0.47, 0.74, 0.52, 0.39, 0.64, 0.43,
+  ];
+  const colors = evening ? ["#997b9c", "#bf9093", "#72769b"] : ["#9bbfd3", "#c2dce3", "#85a7c3"];
+  return heights.flatMap((h, i) => {
+    const z = (i - 6.5) * 0.72;
+    const tower = box(0.06, h, 0.69, colors[i % 3]!, { pos: [-7.07, 0.9 + h / 2, z] });
+    if (low && (!evening || i % 2)) return [tower];
+    const floors = Array.from({ length: Math.floor(h / 0.12) }, (_, j) =>
+      box(0.012, 0.045, 0.53, evening && (i + j) % 3 === 0 ? "#ffe099" : "#d6edf4", {
+        pos: [-7.034, 0.9 + h - 0.08 - j * 0.12, z],
+      }),
+    );
+    return [
+      tower,
+      ...floors,
+      box(0.04, 0.055, 0.28, colors[i % 3]!, { pos: [-7.07, 0.927 + h, z + 0.11] }),
+    ];
+  });
+}
+
+/** 動かない家具と窓枠の陰は床1枚にまとめる。床のクリックには反応させない。 */
+function FloorShade({ low }: { low: boolean }) {
+  const map = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    const unit = low ? 32 : 64;
+    canvas.width = 14 * unit;
+    canvas.height = 10 * unit;
+    const pen = canvas.getContext("2d")!;
+    pen.scale(unit, unit);
+    pen.translate(7, 5);
+    function pool(x: number, z: number, w: number, d: number, alpha: number) {
+      pen.save();
+      pen.translate(x, z);
+      pen.scale(w / 2, d / 2);
+      const blur = pen.createRadialGradient(0, 0, 0.08, 0, 0, 1);
+      blur.addColorStop(0, `rgba(50,32,43,${alpha})`);
+      blur.addColorStop(0.55, `rgba(67,42,38,${alpha * 0.52})`);
+      blur.addColorStop(1, "rgba(74,44,22,0)");
+      pen.fillStyle = blur;
+      pen.fillRect(-1, -1, 2, 2);
+      pen.restore();
+    }
+    for (const x of ISLANDS) pool(x, 0, 4.8, 2.9, 0.47);
+    for (const {
+      p: [x, , z],
+    } of AT_CHAIR)
+      pool(x, z, 0.96, 0.78, 0.35);
+    for (const {
+      p: [x, , z],
+    } of AT_PEDESTAL)
+      pool(x, z, 0.91, 1.25, 0.46);
+    for (const {
+      p: [x, , z],
+    } of AT_PLANT)
+      pool(x, z, 0.76, 0.63, 0.39);
+    pool(-4.7, -4.6, 3.35, 1.35, 0.45);
+    pool(2, -4.55, 3.3, 1.2, 0.44);
+    pool(-4.6, 4.4, 2.9, 1.7, 0.42);
+    pool(0.55, 4.5, 2.65, 1.3, 0.43);
+    pool(5.8, -4.45, 1.3, 1.35, 0.45);
+    pool(6.55, -1.2, 1.3, 6, 0.4);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }, [low]);
+  useEffect(() => () => map.dispose(), [map]);
+  return (
+    <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+      <planeGeometry args={[14, 10]} />
+      <meshBasicMaterial map={map} transparent depthWrite={false} />
+    </mesh>
+  );
+}
+
+/** 執務席はワークマットと配線口、休憩コーナーは縦格子と飾り棚で色を分ける。 */
+function officeTrim(low: boolean) {
+  const pieces = BENCH_X.flatMap((x, i) => [
+    box(0.8, 0.0015, 0.52, i < 2 ? "#578d93" : "#547690", { pos: [x, 0.7202, 0.415] }),
+    box(0.87, 0.0015, 0.43, "#476473", { pos: [x, 0.7205, -0.52] }),
+    box(0.12, 0.004, 0.043, "#344a57", { pos: [x + 0.44, 0.723, 0.125] }),
+  ]);
+  for (const x of ISLANDS) {
+    // 机の配線を収める横桟と、左右の脚元のアジャスター。
+    pieces.push(box(3.01, 0.094, 0.094, "#77888e", { pos: [x, 0.55, 0] }));
+    for (const dx of [-1.51, 1.51]) {
+      for (const z of [-0.66, 0.66])
+        pieces.push(box(0.115, 0.029, 0.14, "#465964", { pos: [x + dx, 0.015, z] }));
+    }
+  }
+  if (low) return pieces;
+  for (let n = 0; n < 21; n++) {
+    const x = 0.78 + n * 0.15;
+    pieces.push(box(0.058, 0.35, 0.045, n % 2 ? "#ad7856" : "#c68b60", { pos: [x, 2.83, -4.86] }));
+  }
+  pieces.push(box(3.19, 0.055, 0.18, "#ab7350", { pos: [2.28, 2.64, -4.8] }));
+  for (const x of ISLANDS) {
+    // 天井の細い木のリブ。カメラの上限より上に収める。
+    for (const dx of [-1.75, 1.75])
+      pieces.push(box(0.115, 0.095, 9.7, "#d4ab82", { pos: [x + dx, 3.195, 0] }));
+  }
+  for (const z of [-2.2, 0.2, 2.6]) {
+    pieces.push(box(0.09, 0.055, 2.25, "#ffedd2", { pos: [-6.95, 2.39, z] }));
+  }
+  return pieces;
+}
+
 /** 大きな窓の外に貼る青空とふわふわ雲（bg-sky-clouds.webp をそのまま活かす軽量背景）。 */
 function OfficeWindowSky({ evening }: { evening: boolean }) {
   const sky = useTexture(`${import.meta.env.BASE_URL}img/ui/bg-sky-clouds.webp`);
@@ -388,6 +497,13 @@ export function OfficeFloorScene() {
   const geo = useMemo(
     () =>
       merge([
+        ...skyline(low, evening),
+        ...officeTrim(low),
+        // 仕事の掲示板は青緑、お茶のコーナーは木の色でひとまとまりにする。
+        box(4.1, 3.24, 0.012, "#457c7c", { pos: [-1.34, 1.62, -4.891] }),
+        box(3.15, 3.24, 0.004, "#eed1a5", { pos: [2.29, 1.62, -4.897] }),
+        box(14, 0.15, 0.19, "#b6835c", { pos: [0, 3.16, -4.8] }),
+        box(0.33, 0.14, 10, "#bc8e69", { pos: [-6.75, 2.78, 0] }),
         // 床の下地（表面は WoodFloor のゴールデンバーチ木目フローリング）
         box(14, 0.1, 10, "#e2b87c", { pos: [0, -0.052, 0] }),
         box(14, 0.1, 10, "#fffdf7", { pos: [0, 3.3, 0] }),
@@ -402,7 +518,7 @@ export function OfficeFloorScene() {
         box(0.2, 3.3, 10, "#fffaf0", { pos: [7, 1.65, 0] }),
         // 左の かべ（大きな窓と白枠・窓台）
         box(0.2, 0.9, 10, "#fffaf0", { pos: [-7, 0.45, 0] }),
-        box(0.24, 0.06, 10, "#f5efe4", { pos: [-6.98, 0.91, 0] }),
+        box(0.38, 0.06, 10, "#d69d66", { pos: [-6.94, 0.91, 0] }),
         box(0.2, 0.6, 10, "#fffaf0", { pos: [-7, 3.0, 0] }),
         ...[-3.4, -1, 1.4, 3.8].map((z) => box(0.22, 1.8, 0.16, "#ffffff", { pos: [-7, 1.8, z] })),
         // 手前の かべ（エレベーター）
@@ -413,8 +529,31 @@ export function OfficeFloorScene() {
         box(0.03, 0.09, 10, "#f2ebe0", { pos: [-6.89, 0.045, 0] }),
         box(0.03, 0.09, 10, "#f2ebe0", { pos: [6.89, 0.045, 0] }),
       ]),
-    [],
+    [low, evening],
   );
+
+  // 光のラインと机の上の照明は、光源や反射処理を足さず1回で描く。
+  const lightStrips = useMemo(() => {
+    const accent = evening ? "#ffc281" : "#8dd5ca";
+    const white = evening ? "#ffe2ab" : "#fff8e9";
+    return merge([
+      ...(!low ? [box(3.11, 0.018, 0.025, white, { pos: [2.28, 2.61, -4.72] })] : []),
+      box(4.06, 0.045, 0.018, accent, { pos: [-1.34, 2.94, -4.87] }),
+      // 机の光は使う一席だけに。島の端にはマットと同じ色の見切りを入れる。
+      box(0.82, 0.018, 0.019, accent, { pos: [MY_DESK[0], 0.716, 0.793] }),
+      ...[-1, 1].map((side) =>
+        box(0.024, 0.005, 0.535, accent, { pos: [MY_DESK[0] + side * 0.413, 0.723, 0.415] }),
+      ),
+      ...ISLANDS.flatMap((x) => [
+        box(3.15, 0.018, 0.018, "#50606b", { pos: [x, 0.7, 0.775] }),
+        ...[-2.4, 0, 2.4].flatMap((z) => [
+          box(2.88, 0.065, 0.31, "#537580", { pos: [x, 3.21, z] }),
+          box(2.82, 0.021, 0.26, white, { pos: [x, 3.17, z] }),
+          box(2.86, 0.013, 0.32, "#ba9679", { pos: [x, 3.2, z] }),
+        ]),
+      ]),
+    ]);
+  }, [evening, low]);
 
   const clutter = useMemo(
     () =>
@@ -430,9 +569,18 @@ export function OfficeFloorScene() {
 
   return (
     <>
-      <Lights preset="room" />
+      <hemisphereLight args={[evening ? "#ffe3d9" : "#f3faff", "#ffdfc9", evening ? 1.57 : 1.92]} />
+      <directionalLight
+        position={[-6, evening ? 2.8 : 5, 2]}
+        intensity={evening ? 1.46 : 1.85}
+        color={evening ? "#ffb770" : "#fff1d9"}
+      />
+      <directionalLight position={[3, 2, -4]} intensity={0.55} color="#e3efff" />
       <color attach="background" args={[evening ? "#ffe5cc" : "#d8f2ff"]} />
       <mesh geometry={geo} material={FLAT} />
+      <mesh geometry={lightStrips} raycast={() => null}>
+        <meshBasicMaterial vertexColors toneMapped={false} />
+      </mesh>
       {/* 軽量なゴールデンバーチ木目フローリング＋壁の陰影（AO）＋窓の日だまり＋家具の接地影 */}
       <WoodFloor
         variant="birch"
@@ -464,32 +612,28 @@ export function OfficeFloorScene() {
         opacity={0.42}
       />
       {/* 左の大きな窓から床へ差し込むやわらかな日だまり（夕方はオレンジ色） */}
-      {[-2.2, 0.2, 2.6].map((z) => (
+      {!low &&
+        [-2.2, 0.2, 2.6].map((z) => (
+          <SunbeamPatch
+            key={z}
+            position={[-3.4, z]}
+            size={[6.4, 2.1]}
+            rotationY={0.04}
+            color={evening ? "#ffd094" : "#fff2c2"}
+            opacity={evening ? 0.28 : 0.2}
+          />
+        ))}
+      {!low && (
         <SunbeamPatch
-          key={z}
-          position={[-3.4, z]}
-          size={[6.4, 2.1]}
+          position={[1.8, 2.2]}
+          size={[4.4, 2.2]}
           rotationY={0.04}
           color={evening ? "#ffd094" : "#fff2c2"}
-          opacity={evening ? 0.24 : 0.2}
+          opacity={0.16}
         />
-      ))}
-      <SunbeamPatch
-        position={[1.8, 2.2]}
-        size={[4.4, 2.2]}
-        rotationY={0.04}
-        color={evening ? "#ffd094" : "#fff2c2"}
-        opacity={0.16}
-      />
+      )}
       {/* 机の島・引き出し・ソファ・棚・福利厚生コーナーのやわらかい接地影 */}
-      <ContactShadow position={[ISLANDS[0]!, 0]} size={[4.3, 2.3]} opacity={0.4} />
-      <ContactShadow position={[ISLANDS[1]!, 0]} size={[4.3, 2.3]} opacity={0.4} />
-      <ContactShadow position={[-4.7, -4.6]} size={[2.75, 1.0]} opacity={0.4} />
-      <ContactShadow position={[2.0, -4.55]} size={[2.8, 1.0]} opacity={0.4} />
-      <ContactShadow position={[-4.6, 4.4]} size={[2.45, 1.3]} opacity={0.4} />
-      <ContactShadow position={[0.55, 4.5]} size={[2.25, 1.0]} opacity={0.42} />
-      <ContactShadow position={[5.8, -4.45]} size={[1.15, 1.05]} opacity={0.4} />
-      <ContactShadow position={[6.55, -1.2]} size={[1.0, 5.2]} opacity={0.38} />
+      <FloorShade low={low} />
 
       <mesh geometry={clutter} material={FLAT} />
       <ScreenBank items={SCREENS} />
@@ -617,6 +761,7 @@ export function OfficeFloorScene() {
         >
           <group position={[HENDY_DESK[0], 0, 1.6]} rotation={[0, hendyYaw, 0]}>
             <Suspense fallback={null}>
+              <ContactShadow position={[0, 0]} size={[0.82, 0.54]} opacity={0.52} />
               <Chibi
                 config={HENDY}
                 motion={hendyMotion}
@@ -867,6 +1012,7 @@ function Strolling() {
   });
   return (
     <group ref={ref} position={path[0]}>
+      <ContactShadow position={[0, 0]} size={[0.82, 0.54]} opacity={0.52} />
       <Chibi config={look} motion="walk" holding="coffee" />
     </group>
   );

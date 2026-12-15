@@ -143,7 +143,7 @@ interface Part {
 
 /** GLB の中の形を、素材を置きかえて並べた一覧にする。 */
 function useParts(url: string): Part[] {
-  const gltf = useGLTF(jpUrl(url));
+  const gltf = useGLTF(jpUrl(url), `${BASE}draco/`);
   const parts = useMemo(() => {
     gltf.scene.updateMatrixWorld(true);
     const list: Part[] = [];

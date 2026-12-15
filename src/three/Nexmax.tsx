@@ -25,7 +25,7 @@ export function NexmaxModel({
   motion?: NexmaxMotion;
   face?: NexmaxFace;
 }) {
-  const gltf = useGLTF(NEXMAX_URL);
+  const gltf = useGLTF(NEXMAX_URL, `${BASE}draco/`);
   const model = useMemo(() => {
     const m = gltf.scene.clone(true);
     m.traverse((o) => {
@@ -89,4 +89,4 @@ export function NexmaxModel({
   return <primitive object={model} />;
 }
 
-useGLTF.preload(NEXMAX_URL);
+useGLTF.preload(NEXMAX_URL, `${BASE}draco/`);

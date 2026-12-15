@@ -124,7 +124,8 @@
       "tastes": ["あまい", "やわらかい"],
       "heard": ["オムライス", "おむらいす"],
       "senpai": "ケチャップで 絵を かく 人も いますよ。",
-      "level": "sample"
+      "level": "sample",
+      "img": "omurice.webp"
     },
     {
       "id": "ramen",
@@ -136,7 +137,8 @@
       "tastes": ["あつい", "おいしい"],
       "heard": ["ラーメン", "らーめん"],
       "senpai": "日本では、音を 出して 食べても いいです。",
-      "level": "sample"
+      "level": "sample",
+      "img": "ramen.webp"
     },
     {
       "id": "katsudon",
@@ -148,7 +150,8 @@
       "tastes": ["あまい", "あつい"],
       "heard": ["かつ丼", "カツ丼", "かつどん", "カツどん"],
       "senpai": "大事な 日の 前に 食べる 人も います。",
-      "level": "sample"
+      "level": "sample",
+      "img": "katsudon.webp"
     },
     {
       "id": "zarusoba",
@@ -160,7 +163,8 @@
       "tastes": ["つめたい", "おいしい"],
       "heard": ["ざるそば", "ざる蕎麦", "ザルそば"],
       "senpai": "つゆに 少しだけ つけて 食べます。",
-      "level": "sample"
+      "level": "sample",
+      "img": "zarusoba.webp"
     },
     {
       "id": "napolitan",
@@ -172,7 +176,8 @@
       "tastes": ["あまい", "おいしい"],
       "heard": ["ナポリタン", "なぽりたん"],
       "senpai": "ナポリタンは、日本で 生まれた 料理です。",
-      "level": "sample"
+      "level": "sample",
+      "img": "napolitan.webp"
     },
     {
       "id": "cream-soda",
@@ -184,7 +189,8 @@
       "tastes": ["あまい", "つめたい"],
       "heard": ["クリームソーダ", "くりーむそーだ", "クリーム ソーダ"],
       "senpai": "それは 飲み物ですよ。おなかは 大丈夫ですか。",
-      "level": "sample"
+      "level": "sample",
+      "img": "cream-soda.webp"
     },
     {
       "id": "saba-miso",
@@ -196,7 +202,8 @@
       "tastes": ["あまい", "おいしい"],
       "heard": ["さば", "サバ", "鯖", "みそ煮", "味噌煮"],
       "senpai": "今日の 日替わり定食ですね。",
-      "level": "advanced"
+      "level": "advanced",
+      "img": "saba-miso.webp"
     },
     {
       "id": "tsukimi-udon",
@@ -210,7 +217,8 @@
       "senpai": "卵が 月に 見えますね。",
       "level": "advanced",
       "odoroki": 2,
-      "cambodia": "カンボジアでも、生の 卵を 食べますか？"
+      "cambodia": "カンボジアでも、生の 卵を 食べますか？",
+      "img": "tsukimi-udon.webp"
     },
     {
       "id": "tororo-soba",
@@ -224,7 +232,8 @@
       "senpai": "とろろは、体に いいですよ。",
       "level": "advanced",
       "odoroki": 2,
-      "cambodia": "カンボジアにも、ねばねばする 食べ物は ありますか？"
+      "cambodia": "カンボジアにも、ねばねばする 食べ物は ありますか？",
+      "img": "tororo-soba.webp"
     },
     {
       "id": "ochazuke",
@@ -238,7 +247,8 @@
       "senpai": "ごはんに お茶を かけます。おもしろいですね。",
       "level": "advanced",
       "odoroki": 1,
-      "cambodia": "カンボジアでも、ごはんに お茶を かけますか？"
+      "cambodia": "カンボジアでも、ごはんに お茶を かけますか？",
+      "img": "ochazuke.webp"
     },
     {
       "id": "oyakodon",
@@ -250,7 +260,8 @@
       "tastes": ["あまい", "あつい"],
       "heard": ["親子丼", "おやこどん", "親子どん", "おやこ丼"],
       "senpai": "とりが 親で、卵が 子どもです。",
-      "level": "advanced"
+      "level": "advanced",
+      "img": "oyakodon.webp"
     },
     {
       "id": "edamame",
@@ -262,7 +273,8 @@
       "tastes": ["おいしい", "しおからい"],
       "heard": ["えだまめ", "枝豆"],
       "senpai": "えだまめは、手で 食べて いいですよ。",
-      "level": "izakaya"
+      "level": "izakaya",
+      "img": "edamame.webp"
     },
     {
       "id": "izakaya-karaage",
@@ -275,7 +287,8 @@
       "heard": ["からあげ", "唐揚げ", "から揚げ"],
       "senpai": "レモンを かけても おいしいですよ。",
       "level": "izakaya",
-      "research": "karaage"
+      "research": "karaage",
+      "img": "izakaya-karaage.webp"
     },
     {
       "id": "yakitori",
@@ -287,7 +300,8 @@
       "tastes": ["おいしい", "あまい"],
       "heard": ["やきとり", "焼き鳥", "焼鳥"],
       "senpai": "わたしは、やきとりが 好きです。",
-      "level": "izakaya"
+      "level": "izakaya",
+      "img": "yakitori.webp"
     },
     {
       "id": "onigiri",
@@ -299,7 +313,8 @@
       "tastes": ["おいしい", "しおからい"],
       "heard": ["おにぎり"],
       "senpai": "コンビニには、いろいろな おにぎりが ありますよ。",
-      "level": "konbini"
+      "level": "konbini",
+      "img": "onigiri.webp"
     },
     {
       "id": "nishin-soba",
@@ -315,7 +330,8 @@
       "level": "advanced",
       "surprise": "そばの 上に、大きな 魚が のって います！",
       "odoroki": 2,
-      "cambodia": "カンボジアでも、めんと 魚を いっしょに 食べますか？"
+      "cambodia": "カンボジアでも、めんと 魚を いっしょに 食べますか？",
+      "img": "nishin-soba.webp"
     },
     {
       "id": "unaju",
@@ -331,7 +347,8 @@
       "level": "advanced",
       "surprise": "長い 魚の うなぎでした！",
       "odoroki": 2,
-      "cambodia": "カンボジアでも、うなぎを 食べますか？"
+      "cambodia": "カンボジアでも、うなぎを 食べますか？",
+      "img": "unaju.webp"
     },
     {
       "id": "tako-su",
@@ -348,7 +365,8 @@
       "research": "tako",
       "surprise": "たこの 足が 見えます！",
       "odoroki": 2,
-      "cambodia": "カンボジアでは、たこを 食べますか？"
+      "cambodia": "カンボジアでは、たこを 食べますか？",
+      "img": "tako-su.webp"
     },
     {
       "id": "uni-don",
@@ -365,7 +383,8 @@
       "research": "uni",
       "surprise": "オレンジの やわらかい 物は、海の 生き物です！",
       "odoroki": 3,
-      "cambodia": "カンボジアでも、海の 物を 生で 食べますか？"
+      "cambodia": "カンボジアでも、海の 物を 生で 食べますか？",
+      "img": "uni-don.webp"
     },
     {
       "id": "konbini-chicken",
@@ -377,7 +396,8 @@
       "tastes": ["あつい", "おいしい"],
       "heard": ["フライドチキン", "チキン", "ちきん"],
       "senpai": "コンビニの チキンは、温かい うちに どうぞ。",
-      "level": "konbini"
+      "level": "konbini",
+      "img": "konbini-chicken.webp"
     },
     {
       "id": "tamago-sando",
@@ -389,7 +409,8 @@
       "tastes": ["やわらかい", "おいしい"],
       "heard": ["たまごサンド", "卵サンド"],
       "senpai": "たまごサンドは、外国の 人にも 人気ですよ。",
-      "level": "konbini"
+      "level": "konbini",
+      "img": "tamago-sando.webp"
     },
     {
       "id": "purin",
@@ -401,7 +422,8 @@
       "tastes": ["あまい", "つめたい"],
       "heard": ["プリン", "ぷりん"],
       "senpai": "コンビニの プリンは、とても 人気ですよ。",
-      "level": "konbini"
+      "level": "konbini",
+      "img": "purin.webp"
     }
   ]
 }
