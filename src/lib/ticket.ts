@@ -3,7 +3,7 @@ import ticketJson from "@content/ticket.json";
 import type { TicketFieldId, TicketFile, TicketResultId } from "@/content/schema";
 
 /**
- * はじめての チケット（ステージ ticket。docs/design/18_はじめてのチケット.md）の 判定と 進み具合。
+ * はじめての チケット（ステージ ticket。docs/design/20_はじめてのチケット.md）の 判定と 進み具合。
  * 画面に よらない 形（tests/ticket.test.ts）。判定は 決まりで 見る（Gemini の キーが 無くても 同じに 動く）。
  */
 

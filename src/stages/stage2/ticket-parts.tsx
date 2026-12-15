@@ -9,7 +9,7 @@ import { usePlay } from "@/stages/play-store";
 import { TICKET_MONITOR } from "@/stages/stage2/ticket-shots";
 
 /**
- * はじめての チケット（ステージ id "ticket"。docs/design/18_はじめてのチケット.md）だけで オフィスに 足す 物。
+ * はじめての チケット（ステージ id "ticket"。docs/design/20_はじめてのチケット.md）だけで オフィスに 足す 物。
  * 自分の 席の ノートパソコンの 右に 立てた モニター。左に チケット #31、右に 書いた メモ（何を・どの 画面・いつまで）と 進み具合。
  * 進むのに 要る こと（チケットの 文・どこまで 分かったか）は、HTML の パネルだけで なく この 3D の 画面にも 出す（VR で 困らない ように）。
  * カンバンの 付せんは office-wall.tsx（kanban.ts）が 動かす。

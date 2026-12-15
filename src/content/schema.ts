@@ -188,7 +188,7 @@ export const panelId = z.enum([
   "security",
   /** 先輩の 依頼を 聞き取る（mode: kiku = 声で 聞く・hatena = 足りない 所に「？」・memo = 依頼メモを うめる・tanaka = 田中さんの 話・ai = AI に たのむ。content/irai.json。docs/design/12_1日目の流れ.md §5-3）。 */
   "irai",
-  /** はじめての チケット（mode: yomu = チケットから 3つを 書く・genin = 画面と 正しい 結果を くらべて 電卓で 試す・betsu = 別の バグを さがす・wakeru = 見た ことと 考えた ことを 分ける・tsutaeru = 伝える 文を 書く・naosu = いらない 行を 消す・review = レビューを 読む・kekka-machigai / kekka-jibun / kekka-nanimo = 選んだ 結果。content/ticket.json。docs/design/18_はじめてのチケット.md）。 */
+  /** はじめての チケット（mode: yomu = チケットから 3つを 書く・genin = 画面と 正しい 結果を くらべて 電卓で 試す・betsu = 別の バグを さがす・wakeru = 見た ことと 考えた ことを 分ける・tsutaeru = 伝える 文を 書く・naosu = いらない 行を 消す・review = レビューを 読む・kekka-machigai / kekka-jibun / kekka-nanimo = 選んだ 結果。content/ticket.json。docs/design/20_はじめてのチケット.md）。 */
   "ticket",
   /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4。有給 yukyu では morau = もらえる 月・yotei = 休む 日・shimekiri = 申請の 締め切り・shonin = 承認の 知らせ。content/yukyu.json）。 */
   "kintai",
@@ -1207,7 +1207,7 @@ export const iraiFile = z.object({
   }),
 });
 export type IraiFile = z.infer<typeof iraiFile>;
-// ── はじめての チケット（content/ticket.json。docs/design/18_はじめてのチケット.md） ──
+// ── はじめての チケット（content/ticket.json。docs/design/20_はじめてのチケット.md） ──
 
 /** チケットから 書き出す 3つ（何を 直すか・どの 画面か・いつまでか）。 */
 export const TICKET_FIELDS = ["nani", "doko", "itsu"] as const;

@@ -57,7 +57,7 @@ const ICON: Record<Mode, string> = {
 };
 
 /**
- * はじめての チケット（台本の panel "ticket"。docs/design/18_はじめてのチケット.md）。データは content/ticket.json。
+ * はじめての チケット（台本の panel "ticket"。docs/design/20_はじめてのチケット.md）。データは content/ticket.json。
  * - yomu: チケット #31 を 読んで、何を 直すか・どの 画面か・いつまでか を 自分で 書く（選択式に しない）。
  * - genin: 画面と 正しい 結果を くらべて ちがう 行を 押す → 電卓で 式を 試して 原因を 見つける（コードは 書かない）。
  * - betsu: 同じ 画面の、チケットに ない バグ（ボタンの 字）を さがす。

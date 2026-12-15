@@ -1,7 +1,7 @@
 import type { Shot } from "@/three/layout";
 
 /**
- * はじめての チケット（ステージ id "ticket"。docs/design/18_はじめてのチケット.md）の 物の 場所。
+ * はじめての チケット（ステージ id "ticket"。docs/design/20_はじめてのチケット.md）の 物の 場所。
  * ticket-parts.tsx と カメラで 同じ 値を 使う。自分の 席は OfficeFloorScene の MY_DESK（x 1.8・z 0.4）。
  * ヘンディさんと 話す カメラは、先輩の 依頼と 同じ「irai-hendy」を 使う（irai-shots.ts）。
  */

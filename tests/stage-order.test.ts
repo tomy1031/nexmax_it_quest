@@ -69,7 +69,7 @@ describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）",
     });
   });
 
-  it("はじめての チケットは 2週目の 雨の 朝の あと・メールの 前（docs/design/18_はじめてのチケット.md §2）", () => {
+  it("はじめての チケットは 2週目の 雨の 朝の あと・メールの 前（docs/design/20_はじめてのチケット.md §2）", () => {
     expect(STAGE_ORDER.find((s) => s.tab === "ticket")?.after).toEqual(["ame"]);
     expect(STAGE_ORDER.find((s) => s.tab === "mail")?.after).toEqual(["ticket"]);
     expect(openOf({ supermarket: done }).get("ticket")).toBe(false);

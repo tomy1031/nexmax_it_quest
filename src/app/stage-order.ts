@@ -126,7 +126,7 @@ export const AREAS: readonly AreaDef[] = [
 
 /**
  * 1つの エリアに 置ける ステージの 数（3D の 曲がり道と 一覧が 崩れない 数）。
- * 2週目に「はじめての チケット」を 足して 7 に した（layoutAreaPath は 8けんまで 並べられる。docs/design/18_はじめてのチケット.md §2）。
+ * 2週目に「はじめての チケット」を 足して 7 に した（layoutAreaPath は 8けんまで 並べられる。docs/design/20_はじめてのチケット.md §2）。
  */
 export const AREA_MAX = 7;
 
@@ -375,7 +375,7 @@ export const STAGE_ORDER: readonly StageNode[] = [
     wall: "#eef5fc",
     kind: "flat",
   },
-  // はじめての チケット（2週目の 月曜日の 朝礼 → 水曜日の レビュー。雨の 朝で 会社に 着いた あと。docs/design/18_はじめてのチケット.md §2）
+  // はじめての チケット（2週目の 月曜日の 朝礼 → 水曜日の レビュー。雨の 朝で 会社に 着いた あと。docs/design/20_はじめてのチケット.md §2）
   {
     tab: "ticket",
     save: "ticket",

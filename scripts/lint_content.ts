@@ -585,7 +585,7 @@ const IRAI_SKIP = new Set([
   }
   collect(readJson(path), path, undefined, IRAI_SKIP);
 }
-// ── はじめての チケット（content/ticket.json。docs/design/18_はじめてのチケット.md） ──
+// ── はじめての チケット（content/ticket.json。docs/design/20_はじめてのチケット.md） ──
 // 英字だけの 所（リポジトリ・店の 名前・式・コード）と、判定に 使う 言葉（keywords）は 学生が 読まない。
 const TICKET_SKIP = new Set([
   "$comment",

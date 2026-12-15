@@ -18,7 +18,7 @@ import {
 } from "@/lib/ticket";
 import { judgeTicketComment } from "@/lib/tickets";
 
-/** はじめての チケット（docs/design/18_はじめてのチケット.md）の 判定。画面に よらない 形。 */
+/** はじめての チケット（docs/design/20_はじめてのチケット.md）の 判定。画面に よらない 形。 */
 
 describe("チケットから 3つを 書く（judgeYomu）", () => {
   it("チケットの 言葉が 3つとも 入って いれば 合格（かなでも よい）", () => {

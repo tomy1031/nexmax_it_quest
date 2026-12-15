@@ -1520,7 +1520,7 @@ export function StageSelect() {
                     />
                   )}
 
-                  {/* はじめての チケット（2週目の 月曜日と 水曜日。docs/design/18_はじめてのチケット.md） */}
+                  {/* はじめての チケット（2週目の 月曜日と 水曜日。docs/design/20_はじめてのチケット.md） */}
                   {tab === "ticket" && (
                     <StageTicketCard
                       stageNo="ticket"
