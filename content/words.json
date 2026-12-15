@@ -6857,6 +6857,62 @@
         "where": "社長の 話"
       },
       "example": "時間を 守ると、信頼が ふえます。"
+    },
+    {
+      "id": "nyukansho",
+      "word": "入館証",
+      "icon": "🪪",
+      "easy": "ビルに 入る ための カードです。",
+      "en": "entry pass (building ID card)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "入館証です。首に かけて ください。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "毎日、入館証を 首に かけます。"
+    },
+    {
+      "id": "yakusoku",
+      "word": "約束",
+      "icon": "🤝",
+      "easy": "会う 時間や する ことを、先に 決める ことです。",
+      "en": "appointment; promise",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "システムの 木村さんと 約束が あります。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "3時に 友だちと 約束が あります。"
+    },
+    {
+      "id": "gate",
+      "word": "ゲート",
+      "icon": "🚧",
+      "easy": "ビルの 入口の、カードで 開く 所です。",
+      "en": "security gate",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ゲートに 入館証を タッチします。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "ゲートは 1人ずつ 通ります。"
+    },
+    {
+      "id": "kosokai",
+      "word": "高層階",
+      "icon": "🏙️",
+      "easy": "高い ビルの、上の 方の 階です。",
+      "en": "upper floors (of a tall building)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "30階は『高層階』です。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "高層階の エレベーターで 30階へ 行きます。"
     }
   ]
 }

@@ -55,7 +55,7 @@ describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）",
       "skillsheet",
       "shitsumon",
     ]);
-    expect(tabs("week1end")).toEqual([3, "nomikai", "kaerimichi", "supermarket"]);
+    expect(tabs("week1end")).toEqual(["hajimete", 3, "nomikai", "kaerimichi", "supermarket"]);
     expect(tabs("week2")).toEqual(["ame", "mail", "denwa", "yakusho", "ginko", "gomi"]);
     expect(tabs("weekend2")).toEqual(["kyoto"]);
     expect(tabs("week3")).toEqual(["kusuri", "byoin", "yubin"]);
@@ -113,6 +113,20 @@ describe("ステージの 並び（docs/design/13_週ごとの並び.md §3）",
     expect(openOf({ skillsheet: done }).get("shitsumon")).toBe(true);
     // 前の 並びに 無い ので、LEGACY_ORDER に 入れない
     expect(LEGACY_ORDER.some(([save]) => save === "skillsheet")).toBe(false);
+  });
+
+  it("SES：はじめての 日は 1週目の さいご（質問）の 次。1週目が いっぱいなので エリア4の 先頭（docs/design/13_はじめての日.md §5）", () => {
+    const order = STAGE_ORDER.map((s) => s.tab);
+    const at = order.indexOf("hajimete");
+    expect(STAGE_ORDER[at]?.area).toBe("week1end");
+    expect(at).toBe(order.indexOf("shitsumon") + 1);
+    expect(STAGE_ORDER.find((s) => s.tab === "hajimete")?.after).toEqual(["shitsumon"]);
+    expect(openOf({ skillsheet: done }).get("hajimete")).toBe(false);
+    expect(openOf({ shitsumon: done }).get("hajimete")).toBe(true);
+    // 配属（ステージ3）は はじめての 日の 次
+    expect(STAGE_ORDER.find((s) => s.tab === 3)?.after).toEqual(["hajimete"]);
+    expect(openOf({ shitsumon: done }).get(3)).toBe(false);
+    expect(LEGACY_ORDER.some(([save]) => save === "hajimete")).toBe(false);
   });
 
   it("保存の id は 今までと 同じで、重ならない", () => {
@@ -184,8 +198,8 @@ describe("開く 条件", () => {
     expect(day1.get("yakusho")).toBe(false);
   });
 
-  it("配属（ステージ3）は 質問の あと → 歓迎会 → 帰りの 電車 → 日曜日の スーパー → 2週目の 雨の 朝", () => {
-    expect(openOf({ shitsumon: done }).get(3)).toBe(true);
+  it("配属（ステージ3）は 質問 → SES の はじめての 日の あと → 歓迎会 → 帰りの 電車 → 日曜日の スーパー → 2週目の 雨の 朝", () => {
+    expect(openOf({ hajimete: done }).get(3)).toBe(true);
     expect(openOf({ shitsumon: done }).get("nomikai")).toBe(false);
     expect(openOf({ stage3: done }).get("nomikai")).toBe(true);
     expect(openOf({ nomikai: done }).get("kaerimichi")).toBe(true);

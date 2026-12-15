@@ -1,0 +1,423 @@
+{
+  "id": "hajimete",
+  "title": "SES：はじめての 日",
+  "subtitle": "お客さまの 会社の ルール",
+  "day": "06-01",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "入館"
+    },
+    {
+      "no": 2,
+      "title": "厳しい ルール"
+    },
+    {
+      "no": 3,
+      "title": "資料を もらう"
+    }
+  ],
+  "words": [
+    {
+      "word": "入館証",
+      "en": "entry pass"
+    },
+    {
+      "word": "約束",
+      "en": "appointment"
+    },
+    {
+      "word": "高層階",
+      "en": "upper floors"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-tsuku",
+      "chapter": 1,
+      "title": "ビルの 前",
+      "scene": "neon-tower",
+      "spawn": "plaza",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "fx",
+          "id": "plaza-clock"
+        },
+        {
+          "t": "focus",
+          "target": "clock"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日から ネオンモールで 働きます。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "仕事は 9時から。今、8時45分です。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "friends-wave"
+        },
+        {
+          "t": "pause",
+          "ms": 2200
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "おはよう ございます。15分 前ですね。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "おはよう ございます。少し ドキドキします。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "大丈夫です。今日は 私と 一緒です。"
+        },
+        {
+          "t": "objective",
+          "text": "ビルの 入口へ 行こう",
+          "target": "entrance",
+          "arrow": true,
+          "hints": ["ガラスの 戸を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:entrance"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "s02-uketsuke",
+      "chapter": 1,
+      "title": "受付で 名前を 言う",
+      "scene": "neon-lobby",
+      "spawn": "entrance",
+      "words": ["nyukansho", "yakusoku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "focus",
+          "target": "reception"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "はじめての 日は、受付で 名前を 言います。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "まず、私が 言います。聞いて ください。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "おはよう ございます。ネクストメイクの 奥田です。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "システムの 木村さんと 約束が あります。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "奥田さまですね。少々 お待ち ください。"
+        },
+        {
+          "t": "fx",
+          "id": "pass-out"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "入館証です。首に かけて ください。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "次は、%nickname%さんの 番です。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nyukan-uketsuke"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "give",
+          "item": "nyukansho"
+        },
+        {
+          "t": "fx",
+          "id": "pass-on"
+        },
+        {
+          "t": "pause",
+          "ms": 1600
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "入館証は、ビルに 入る ための カードです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "これが ないと、どこにも 入れません。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "毎日、首に かけます。なくさないで ください。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-gate",
+      "chapter": 1,
+      "title": "ゲートと エレベーター",
+      "scene": "neon-lobby",
+      "spawn": "entrance",
+      "requires": ["nyukansho"],
+      "words": ["gate", "touch", "kosokai"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "focus",
+          "target": "gate"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "ゲートに 入館証を タッチします。"
+        },
+        {
+          "t": "fx",
+          "id": "okuda-gate"
+        },
+        {
+          "t": "pause",
+          "ms": 5200
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ゲートに 入館証を タッチしよう",
+          "target": "gate",
+          "arrow": true,
+          "ladder": {
+            "words": ["gate", "touch"],
+            "look": {
+              "target": "gate",
+              "text": "青く 光って いる 所を 見ましょう。"
+            },
+            "near": "奥田さんと 同じ ことを します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:gate"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "gate-open"
+        },
+        {
+          "t": "pause",
+          "ms": 600
+        },
+        {
+          "t": "fx",
+          "id": "stranger-come"
+        },
+        {
+          "t": "pause",
+          "ms": 3000
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "すみません。カードを 忘れました。"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "一緒に 入っても いいですか。"
+        },
+        {
+          "t": "choice",
+          "prompt": "どう しますか。",
+          "options": [
+            {
+              "text": "一緒に 入る",
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "gate-two"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1800
+                },
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。ゲートは 1人ずつ 通ります。"
+                }
+              ]
+            },
+            {
+              "text": "『受付で 聞いて ください』と 言う",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。知らない 人を 入れません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "gate-kotowaru"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "そうですね。受付へ 行きます。"
+        },
+        {
+          "t": "fx",
+          "id": "stranger-leave"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "困って いる 人でも、入れません。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "それが、ここの ルールです。"
+        },
+        {
+          "t": "tip",
+          "id": "hitori-zutsu"
+        },
+        {
+          "t": "focus",
+          "target": "elevator-signs"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "エレベーターは 2つ あります。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "30階へ 行く エレベーターに 乗ろう",
+          "target": "elevator-signs",
+          "arrow": false,
+          "ladder": {
+            "words": ["kosokai"],
+            "look": {
+              "target": "elevator-signs",
+              "text": "エレベーターの 上の 看板を 見ましょう。"
+            },
+            "near": "30は、16より 大きい 数です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:elevator-high",
+          "else": {
+            "click:elevator-low": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。看板を 見ましょう。30階は『高層階』です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。30階は『高層階』です。"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "elevator-up"
+        },
+        {
+          "t": "pause",
+          "ms": 2600
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "続きは、30階の オフィスです。",
+          "pose": "guide"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

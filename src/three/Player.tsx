@@ -11,6 +11,8 @@ import { cameraYaw } from "@/three/CameraRig";
 import { fireInteractable, interactables } from "@/three/Interactable";
 import type { Expression } from "@/three/chibi";
 import { expressionOf } from "@/three/expression";
+import { isSesScene } from "@/stages/ses/scene-ids";
+import { NYUKANSHO, NyukanshoNeck } from "@/stages/ses/nyukansho";
 
 const SPEED = 2.1; // m/s（実際の歩く速さの 1.5 倍くらい。操作と操作の間の歩きを短くする）
 
@@ -23,6 +25,11 @@ export function Player() {
   const spawn = usePlay((s) => s.spawn);
   const sceneKey = usePlay((s) => s.sceneKey);
   const showPlayer = useLayout((s) => s.showPlayer);
+  // お客さまの 会社の 入館証（持って いて、お客さまの ビルの 場面に いる 間だけ 首に かける。docs/design/13_はじめての日.md V3）
+  const scene = usePlay((s) => s.scene);
+  const hasPass = useGame((s) => s.inventory.includes(NYUKANSHO));
+  const passName = useGame((s) => s.profile.nickname.trim() || s.profile.name.trim());
+  const wearPass = hasPass && scene !== null && isSesScene(scene);
   // 自分のセリフに合わせた表情（びっくり・考える・にこにこ）。判定で「不正解」のときは考える顔
   const line = usePlay((s) => s.line);
   const verdict = usePlay((s) => s.verdict);
@@ -249,7 +256,14 @@ export function Player() {
   return (
     <group ref={group} visible={showPlayer}>
       <Suspense fallback={null}>
-        <Chibi config={avatar} motionRef={motion} feetRef={feet} expression={expression} probe />
+        <Chibi
+          config={avatar}
+          motionRef={motion}
+          feetRef={feet}
+          expression={expression}
+          probe
+          chest={wearPass ? <NyukanshoNeck config={avatar} name={passName} /> : undefined}
+        />
       </Suspense>
     </group>
   );

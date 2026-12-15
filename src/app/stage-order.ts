@@ -39,7 +39,8 @@ export type StageTab =
   | "shitsumon"
   | "mail"
   | "kyoto"
-  | "skillsheet";
+  | "skillsheet"
+  | "hajimete";
 
 export interface AreaDef {
   id: AreaTheme;
@@ -309,11 +310,24 @@ export const STAGE_ORDER: readonly StageNode[] = [
   },
 
   // エリア4 1週目：金曜日と 週末（5日目に 配属 → 夜は 歓迎会 → 帰りの 電車 → 日曜日の スーパー）
+  // SES：はじめての 日（docs/design/13_はじめての日.md §5）。並びは 1本道なので、1週目の さいご（質問）の 次。
+  // エリア3（1週目）が 6けんで いっぱいなので、ここの 先頭に 置く（案件ごとの 並びに 直す 作業で SES の エリアへ 移す）。
+  {
+    tab: "hajimete",
+    save: "hajimete",
+    area: "week1end",
+    after: ["shitsumon"],
+    labelKey: "select.tabHajimete",
+    icon: "🪪",
+    roof: "#2f7f86",
+    wall: "#eef8f5",
+    kind: "tall",
+  },
   {
     tab: 3,
     save: "stage3",
     area: "week1end",
-    after: ["shitsumon"],
+    after: ["hajimete"],
     labelKey: "select.tabStage3",
     icon: "🍵",
     roof: "#479e6c",
