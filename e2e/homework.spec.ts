@@ -12,8 +12,11 @@ import { openGate } from "./wtest-gate";
 const SHOTS = "e2e-screens";
 
 async function seed(page: Page) {
-  await page.evaluate(() => {
-    localStorage.clear();
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("word-fixture-seeded")) return;
+    sessionStorage.setItem("word-fixture-seeded", "1");
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith("nexmax-it-quest:")) localStorage.removeItem(key);
     localStorage.setItem(
       "nexmax-it-quest:game",
       JSON.stringify({
@@ -49,8 +52,8 @@ async function answerRight(page: Page) {
 test("学生: 第3〜6週の 単語・まとめの テスト・スキットの 台本", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
   await seed(page);
+  await page.goto("/");
 
   // 第3週〜第6週の 単語 セット（20語ずつ）
   await page.goto("/words/w3");
@@ -127,8 +130,8 @@ test("先生: 宿題の タブで 番号・書き取り・スキットの くじ
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     w.__fakeSpeak = [];
+    document.cookie = "fixture-instructor=1; path=/";
     w.__fakeProgress = {
-      admin: true,
       rows: [],
       classRows: [],
       jikoRoster: [
@@ -138,8 +141,8 @@ test("先生: 宿題の タブで 番号・書き取り・スキットの くじ
       ],
     };
   });
-  await page.goto("/");
   await seed(page);
+  await page.goto("/");
   await page.goto("/admin");
   await page.getByTestId("admin-tab-homework").click();
   const day = localDay(new Date());

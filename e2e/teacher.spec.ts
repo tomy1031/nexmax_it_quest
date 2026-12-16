@@ -73,8 +73,8 @@ test("管理者の 画面に クラスの 進み具合が 出て、今日は こ
       updated_at: null,
       ...o,
     });
+    document.cookie = "fixture-instructor=1; path=/";
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
-      admin: true,
       rows: [],
       openUntil: {},
       classRows: [

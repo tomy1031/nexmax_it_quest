@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { fixtureStorageState } from "./scripts/playwright_auth_fixture.mjs";
 
 /**
  * 最初から最後まで通すテスト（npm run e2e）。開発サーバーを立て、ソフトウェアの描画（SwiftShader）で 3D を動かす。
@@ -17,6 +18,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1280, height: 720 },
+    storageState: fixtureStorageState(PORT),
     launchOptions: {
       args: [
         "--use-gl=angle",
@@ -27,9 +29,9 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
+    command: `node scripts/playwright_fixture_server.mjs ${PORT}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 120 * 1000,
   },
 });

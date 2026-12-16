@@ -21,6 +21,7 @@ import { FLAT, block, box, cyl, merge, paint } from "@/factory/kit";
 import { EYE_SLOTS } from "@/three/face-parts";
 import { NexmaxModel } from "@/three/Nexmax";
 import { Crowd } from "@/three/Crowd";
+import { player } from "@/three/player";
 import { Lights, type LightPreset } from "@/three/helpers";
 import { Clouds, SkyDome } from "@/factory/props";
 import { Town } from "@/stages/stage1/town";
@@ -365,6 +366,7 @@ function ShotCamera({ def }: { def: ShotDef }) {
 /**
  * 見本（開発用）: 町の道（town.tsx）を好きな所から見る。
  * /factory?shot=town-view&cam=x,y,z&look=x,y,z&fov=50&rain=1（日本の 3D 素材の 置きかえを 写真で 確かめる）。
+ * &me=x,z で 自分の 立つ 所を 決める（町の 場所の ピンと 札は、自分の 近くだけ 出る）。
  */
 const townQuery = () => new URLSearchParams(typeof location === "undefined" ? "" : location.search);
 const vec = (v: string | null, d: [number, number, number]): [number, number, number] => {
@@ -385,6 +387,11 @@ SHOTS["town-view"] = {
   },
   scene: () => {
     const rain = Boolean(townQuery().get("rain"));
+    const me = (townQuery().get("me") ?? "").split(",").map(Number);
+    if (me.length === 2 && me.every((n) => Number.isFinite(n))) {
+      player.pos.x = me[0]!;
+      player.pos.z = me[1]!;
+    }
     return (
       <>
         <color attach="background" args={[rain ? "#cfe2f2" : "#b8e8ff"]} />

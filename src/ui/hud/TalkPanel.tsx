@@ -7,10 +7,17 @@ import { liveAvailable, openLive, LiveError, type LiveConn, type LiveEvent } fro
 import { useAppSettings } from "@/lib/app-settings";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
+import { targetsDialogueAudioControl } from "@/lib/dialogue-audio";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
 import { fillFoodCheck } from "@/lib/foods";
 import { FURIGANA } from "@/lib/furigana-index";
+import {
+  hasSpeechTranscript,
+  isTalkPattern,
+  talkRetryCue,
+  TALK_STUCK_AFTER,
+} from "@/lib/talk-feedback";
 import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-check";
 import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
 import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
@@ -40,8 +47,6 @@ type Status = "idle" | "connecting" | "live" | "error" | "done";
 /** listen: 学生の 番 / talking: マイクが 開いている / judging: 聞きとり中 / partner: 相手が 質問・しめくくりを 言っている */
 type Phase = "listen" | "talking" | "judging" | "partner";
 type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed";
-/** 同じ 所で 何回 うまく いかなかったら、お手本と「書いて 答える」「つぎへ」を 出すか。 */
-export const TALK_STUCK_AFTER = 3;
 
 /**
  * 声で 話す 練習（第2章）。相手は Gemini Live（使う人の キー）。
@@ -83,7 +88,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const [heard, setHeard] = useState("");
   /** 相手の ことば（新しい ものが 下。画面には 2つまで 出す）。 */
   const [partnerLines, setPartnerLines] = useState<string[]>([]);
-  const [result, setResult] = useState<"ok" | "retry" | "unclear" | null>(null);
+  const [result, setResult] = useState<"ok" | "retry" | "unclear" | "recognition" | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [hint, setHint] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -104,6 +109,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const [typedText, setTypedText] = useState("");
   /** 今の 所で うまく いかなかった 回数（次の 所へ 進むと 0 に もどる）。 */
   const [fails, setFails] = useState(0);
+  const [recognitionFails, setRecognitionFails] = useState(0);
 
   const conn = useRef<LiveConn | null>(null);
   const heardRef = useRef("");
@@ -164,6 +170,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       if (!d) return;
       setHint(false);
       setFails(0);
+      setRecognitionFails(0);
       setHeard("");
       heardRef.current = "";
       if (i > d.more) {
@@ -227,6 +234,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       }
       setHint(false);
       setFails(0);
+      setRecognitionFails(0);
       setTypedText("");
       setHeard("");
       heardRef.current = "";
@@ -266,6 +274,13 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const judge = useCallback(() => {
     if (!talk || phaseRef.current !== "judging") return;
     const said = heardRef.current;
+    if (!typedRef.current && !hasSpeechTranscript(said)) {
+      setRecognitionFails((n) => n + 1);
+      setResult("recognition");
+      setPhaseBoth("listen");
+      return;
+    }
+    setRecognitionFails(0);
     /** 先生の 画面へ: 1回 言うごとに 1行（見本・質問の 文 = label、聞きとった 文字 = answer）。 */
     const record = (key: string, label: string, ok: boolean) =>
       logAnswer({
@@ -472,7 +487,10 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
     choosing.current = null;
     setChoosingNow(false);
-    if (deepRef.current) {
+    const fromDeep = deepRef.current;
+    const keepTurn = !fromDeep && status === "live" && !closingRef.current;
+    const draft = keepTurn && hasSpeechTranscript(heardRef.current) ? heardRef.current : "";
+    if (fromDeep) {
       deepRef.current = false;
       setDeep(false);
       stepRef.current = 0;
@@ -480,12 +498,20 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     typedRef.current = true;
     setTyped(true);
     setErr(null);
-    setResult(null);
     setSpeaking(false);
-    closingRef.current = false;
-    setPartnerLines([]);
+    setRecognitionFails(0);
     setStatus("live");
-    goStep(stepRef.current);
+    if (keepTurn) {
+      setTypedText(draft);
+      if (result === "recognition" || result === "unclear") setResult(null);
+      setPhaseBoth("listen");
+    } else {
+      closingRef.current = false;
+      setClosing(false);
+      setResult(null);
+      setPartnerLines([]);
+      goStep(stepRef.current);
+    }
   };
 
   /** 書いた 文を 見る（見かたは 声と 同じ）。 */
@@ -538,7 +564,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   // スペースを 押している 間だけ 話す
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key !== " " || settingsOpen) return;
+      if (e.key !== " " || settingsOpen || targetsDialogueAudioControl(e.target)) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       e.preventDefault();
@@ -547,6 +573,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     };
     const up = (e: KeyboardEvent) => {
       if (e.key !== " " || settingsOpen) return;
+      if (targetsDialogueAudioControl(e.target) && phaseRef.current !== "talking") return;
       e.preventDefault();
       e.stopPropagation();
       talkEnd();
@@ -602,12 +629,16 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       : "";
   // 同じ 所で 3回 うまく いかなかった（学生の 番の ときだけ 出す）
   const stuck = status === "live" && phase === "listen" && fails >= TALK_STUCK_AFTER;
+  const recordingStuck =
+    status === "live" && phase === "listen" && recognitionFails >= TALK_STUCK_AFTER;
   // お手本: 言う 文（repeat）か、答え方の 見本（answer）。見本なしの 会話には 無い（書く 形に すると 出る）
   const modelText = deep
     ? ""
     : step?.kind === "repeat"
       ? (own ?? fill(step.say, vars))
       : fill(hintText, vars);
+  const showPattern = Boolean(talk.asking) && isTalkPattern(modelText);
+  const retryCue = talkRetryCue(fill(retryText ?? "", vars), modelText, typed);
   // 質問する 練習（irai）は、聞き方の 型を はじめから 見せる
   const asking = Boolean(talk.asking);
 
@@ -742,13 +773,19 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
             ) : (
               <div className="flex flex-wrap items-center gap-3">
                 <p className="inline-flex items-center gap-2 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
-                  <RubyText text={asking ? t("talk.ask") : t("talk.answer")} />
+                  <RubyText
+                    text={
+                      typed
+                        ? t(asking ? "talk.write.askBadge" : "talk.typed.start")
+                        : t(asking ? "talk.ask" : "talk.answer")
+                    }
+                  />
                   <span>
                     {stepIndex + 1 - talk.steps.filter((s) => s.kind === "repeat").length}/
                     {talk.steps.filter((s) => s.kind === "answer").length}
                   </span>
                 </p>
-                {asking ? (
+                {showPattern ? (
                   <p className="text-ink text-lg font-bold" data-testid="talk-pattern">
                     <RubyText text={`${t("talk.pattern")} ${fill(hintText, vars)}`} />
                   </p>
@@ -758,11 +795,12 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                     className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
                     onClick={() => setHint((h) => !h)}
                     data-testid="talk-hint"
+                    aria-expanded={hint}
                   >
                     <RubyText text={t("talk.hint")} />
                   </button>
                 )}
-                {hint && !asking && (
+                {hint && !showPattern && (
                   <p className="text-ink w-full text-lg font-bold">
                     <RubyText text={`${t("talk.hintLead")} ${fill(hintText, vars)}`} />
                   </p>
@@ -794,13 +832,48 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 <RubyText text={t("talk.ok")} />
               </p>
             )}
-            {result === "retry" && retryText && (
-              <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="talk-retry">
-                <RubyText text={fill(retryText, vars)} />
+            {result === "retry" && (
+              <p
+                id="talk-feedback"
+                role="status"
+                className="text-lg font-extrabold text-[#b45a0c]"
+                data-testid="talk-retry"
+              >
+                <RubyText
+                  text={
+                    retryCue || t(typed ? "talk.feedback.reviseText" : "talk.feedback.reviseVoice")
+                  }
+                />
               </p>
             )}
+            {result === "recognition" && (
+              <div className="flex flex-wrap items-center gap-2">
+                <p
+                  role="status"
+                  className="text-lg font-extrabold text-[#b45a0c]"
+                  data-testid="talk-recognition"
+                >
+                  <RubyText text={t("talk.feedback.recognition")} />
+                </p>
+                {!recordingStuck && !stuck && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={startTyped}
+                    data-testid="talk-recognition-write"
+                  >
+                    <PenIcon /> <RubyText text={t("talk.typed.start")} />
+                  </button>
+                )}
+              </div>
+            )}
             {result === "unclear" && (
-              <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="talk-retry">
+              <p
+                id="talk-feedback"
+                role="status"
+                className="text-lg font-extrabold text-[#b45a0c]"
+                data-testid="talk-retry"
+              >
                 <RubyText text={typed ? t("talk.typed.unclear") : t("talk.unclear")} />
               </p>
             )}
@@ -808,15 +881,21 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         )}
 
         {/* 3回 うまく いかなかった: 結果を はっきり 書き、お手本と 次に する こと（書く）を 出す。行き止まりに しない */}
-        {stuck && (
+        {(stuck || recordingStuck) && (
           <div
             className="flex flex-col gap-2 rounded-2xl border-2 border-[#e0a25a] bg-[#fff4e0] p-3.5"
             data-testid="talk-stuck"
           >
             <p className="text-lg font-extrabold text-[#b45a0c]">
-              <RubyText text={typed ? t("talk.stuck.typed") : t("talk.stuck.voice")} />
+              <RubyText
+                text={
+                  recordingStuck && !stuck
+                    ? t("talk.feedback.recognitionStuck")
+                    : t(typed ? "talk.stuck.typed" : "talk.stuck.voice")
+                }
+              />
             </p>
-            {modelText && (
+            {stuck && modelText && (
               <p className="text-ink text-lg font-bold" data-testid="talk-stuck-model">
                 <RubyText text={`${t("talk.stuck.model")} ${modelText}`} />
               </p>
@@ -924,7 +1003,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
               <span className="text-cocoa text-sm font-bold">
                 <RubyText
                   text={
-                    step?.kind === "repeat" ? t("talk.typed.sayHelp") : t("talk.typed.answerHelp")
+                    step?.kind === "repeat"
+                      ? t("talk.typed.sayHelp")
+                      : t(asking ? "talk.feedback.writeQuestion" : "talk.typed.answerHelp")
                   }
                 />
               </span>
@@ -933,17 +1014,17 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                   type="text"
                   lang="ja"
                   value={typedText}
-                  onChange={(e) => {
-                    setTypedText(e.target.value);
-                    if (result && result !== "ok") setResult(null);
-                  }}
+                  onChange={(e) => setTypedText(e.target.value)}
+                  aria-describedby={
+                    result === "retry" || result === "unclear" ? "talk-feedback" : undefined
+                  }
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.nativeEvent.isComposing && typedText.trim())
                       submitTyped();
                   }}
                   className="text-ink min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#c47a14]"
                   data-testid="talk-typed-input"
-                  aria-label={t("talk.typed.start")}
+                  aria-label={t(asking ? "talk.write.askBadge" : "talk.typed.start")}
                 />
                 <button
                   type="button"
@@ -952,7 +1033,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                   onClick={submitTyped}
                   data-testid="talk-typed-check"
                 >
-                  <RubyText text={t("talk.typed.check")} />
+                  <RubyText text={t(asking ? "talk.feedback.sendQuestion" : "talk.typed.check")} />
                 </button>
               </div>
             </div>

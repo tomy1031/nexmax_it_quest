@@ -72,6 +72,14 @@ export function ladderTarget(ladder: HintLadder | undefined, level: number): str
  */
 export const OBJECTIVE_HINT_AFTER = [25, 45, 70];
 
+/** 判断する場面では、言葉と見る所だけ自動。操作案内や安全の支援は今までと同じ。 */
+export function objectiveAutomaticHintCount(
+  ladder: HintLadder | undefined,
+  hintsLength: number,
+): number {
+  return ladder ? (ladder.nearOnRequest ? 2 : LADDER_STEPS) : hintsLength;
+}
+
 /** 目当てを 出してから sec 秒 たった ときの 段（0〜count）。 */
 export function objectiveHintLevel(sec: number, count: number, fast: boolean): number {
   const k = fast ? FAST_SCALE : 1;
