@@ -253,7 +253,7 @@ export function Companion() {
     <group ref={ref} scale={COMPANION_SCALE} visible={!focus}>
       <Suspense fallback={null}>
         {/* 小さいモデルの濃いふちは、かるい画面では点々に見える。本体と表情の部品は残す。 */}
-        <NexmaxModel motion={motion} face={face} outline={!lightMode} />
+        <NexmaxModel motion={motion} face={face} outline={!lightMode} lightFace={lightMode} />
       </Suspense>
     </group>
   );
