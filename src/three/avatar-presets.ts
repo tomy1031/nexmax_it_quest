@@ -4,6 +4,7 @@ import type {
   CheekStyle,
   EyebrowStyle,
   FaceMark,
+  Figure,
   GlassesStyle,
   HairStyle,
   HatStyle,
@@ -382,6 +383,18 @@ export const SUIT_PRESETS: AvatarPreset[] = [
     },
   },
 ];
+
+export type PresetFigure = "all" | Figure;
+
+/** しぼりこみは一覧だけ。着ぐるみなど、体を決めないコーデはどちらにも残す。 */
+export function recommendationsFor(figure: PresetFigure, today = false): AvatarPreset[] {
+  const presets = today
+    ? [...SUIT_PRESETS, ...FREE_PRESETS.filter((p) => !SUIT_PRESETS.some((s) => s.id === p.id))]
+    : [...FREE_PRESETS, ...SUIT_PRESETS.filter((p) => !FREE_PRESETS.some((f) => f.id === p.id))];
+  return figure === "all"
+    ? presets
+    : presets.filter((p) => !p.patch.figure || p.patch.figure === figure);
+}
 
 export type HairGroup = "all" | "short" | "medium" | "long" | "updo" | "unique";
 
