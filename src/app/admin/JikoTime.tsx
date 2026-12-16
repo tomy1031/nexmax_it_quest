@@ -1,3 +1,4 @@
+import { TitleLoginLink } from "@/app/TitleLoginLink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { STATUS_COLOR, STATUS_LABEL } from "@/app/admin/jiko-labels";
@@ -74,12 +75,15 @@ export function JikoTimeScreen() {
         <Time onBack={() => navigate("/admin")} />
       ) : (
         <div className="grid h-full place-items-center p-6">
-          <p
-            className="glass-rainbow text-ink rounded-[26px] p-5 text-lg font-bold"
+          <div
+            className="glass-rainbow text-ink flex flex-col gap-3 rounded-[26px] p-5 text-lg font-bold"
             data-testid="admin-denied"
           >
-            <RubyText text={t("admin.notAdmin")} />
-          </p>
+            <p>
+              <RubyText text={t("admin.notAdmin")} />
+            </p>
+            <TitleLoginLink />
+          </div>
         </div>
       )}
     </main>

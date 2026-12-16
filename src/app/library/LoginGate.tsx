@@ -3,7 +3,6 @@ import { useExitGame, useGameHost } from "@/app/library/game-host";
 import { BASE_URL } from "@/lib/env";
 import { useLibraryGate } from "@/lib/library-gate";
 import { t } from "@/lib/t";
-import { IconGear } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -25,10 +24,10 @@ export function GameLoginGate({ children }: { children: React.ReactNode }) {
         </p>
       </div>
     );
-  return <LoginNeeded />;
+  return <LoginNeeded gate={gate} />;
 }
 
-function LoginNeeded() {
+function LoginNeeded({ gate }: { gate: "login" | "unavailable" | "unconfigured" }) {
   const [, navigate] = useLocation();
   const exit = useExitGame();
   const inCabinet = Boolean(useGameHost());
@@ -43,17 +42,24 @@ function LoginNeeded() {
           <RubyText text={t("library.gate.title")} />
         </h2>
         <p className="text-ink/85 text-base leading-relaxed font-bold">
-          <RubyText text={t("library.gate.body")} />
+          <RubyText
+            text={t(
+              gate === "unconfigured"
+                ? "title.loginUnconfigured"
+                : gate === "unavailable"
+                  ? "title.loginUnavailable"
+                  : "library.gate.body",
+            )}
+          />
         </p>
         <div className="mt-1 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => navigate("/settings")}
-            data-testid="library-gate-settings"
+            onClick={() => navigate("/")}
+            data-testid="library-gate-title"
           >
-            <IconGear className="h-5 w-5" />
-            <RubyText text={t("library.gate.settings")} />
+            <RubyText text={t("title.toLogin")} />
           </button>
           <button
             type="button"

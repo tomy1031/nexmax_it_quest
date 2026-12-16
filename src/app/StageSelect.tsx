@@ -1,3 +1,4 @@
+import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { TownMap } from "@/app/TownMap";
 import { currentSeason } from "@/lib/season";
 import { shopWordCount } from "@/lib/word-places";
@@ -17,6 +18,7 @@ import {
 import { dayClockOfArea, stepMarks } from "@/app/day-clock";
 import { fetchOpenUntil, useAppSettings } from "@/lib/app-settings";
 import { DayClock } from "@/ui/DayClock";
+import { AdvancedStageCard } from "@/app/AdvancedStageCard";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
@@ -1586,26 +1588,7 @@ export function StageSelect() {
 
                   {/* ランチの 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/07 の「初級と上級」） */}
                   {tab === "life" && (
-                    <button
-                      type="button"
-                      className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                      disabled={!lunchOpen}
-                      onClick={() => navigate("/stage/lunch-adv")}
-                      data-testid="lunch-adv-start"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-ink text-lg font-extrabold">
-                          🔥 <RubyText text={t("life.adv")} />
-                          {advCleared && " ✓"}
-                        </span>
-                        <span className="text-cocoa text-sm font-bold">
-                          <RubyText text={t("life.advLead")} />
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-2xl">
-                        ▶
-                      </span>
-                    </button>
+                    <AdvancedStageCard id="lunch-adv" unlocked={lunchOpen} cleared={advCleared} />
                   )}
 
                   {/* 2日目の 朝: 電話の 取り次ぎ（docs/design/12_1日目の流れ.md §1-10） */}
@@ -1668,26 +1651,7 @@ export function StageSelect() {
 
                   {/* 飲み会の 上級（お酌・部長との 会話・割り勘。はじめから 選んで よい。docs/design/08 §3-1b） */}
                   {tab === "nomikai" && (
-                    <button
-                      type="button"
-                      className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                      disabled={!nomikaiOpen}
-                      onClick={() => navigate("/stage/nomikai-adv")}
-                      data-testid="nomikai-adv-start"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-ink text-lg font-extrabold">
-                          🔥 <RubyText text={t("life.adv")} />
-                          {nomikaiAdvCleared && " ✓"}
-                        </span>
-                        <span className="text-cocoa text-sm font-bold">
-                          <RubyText text={t("nomikai.advLead")} />
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-2xl">
-                        ▶
-                      </span>
-                    </button>
+                    <AdvancedStageCard id="nomikai-adv" unlocked={nomikaiOpen} cleared={nomikaiAdvCleared} />
                   )}
 
                   {/* コンビニで 昼ご飯（docs/design/08_ランチと飲み会.md §4） */}
@@ -1866,26 +1830,7 @@ export function StageSelect() {
                   )}
                   {/* 電話 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §11-7） */}
                   {tab === "denwa" && (
-                    <button
-                      type="button"
-                      className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                      disabled={!denwaOpen}
-                      onClick={() => navigate("/stage/denwa-adv")}
-                      data-testid="denwa-adv-start"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-ink text-lg font-extrabold">
-                          🔥 <RubyText text={t("life.adv")} />
-                          {denwaAdvCleared && " ✓"}
-                        </span>
-                        <span className="text-cocoa text-sm font-bold">
-                          <RubyText text={t("denwa.advLead")} />
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-2xl">
-                        ▶
-                      </span>
-                    </button>
+                    <AdvancedStageCard id="denwa-adv" unlocked={denwaOpen} cleared={denwaAdvCleared} />
                   )}
 
                   {/* 情報セキュリティの 研修（1日目の 午後。docs/design/12_1日目の流れ.md §5-2） */}
@@ -1928,26 +1873,7 @@ export function StageSelect() {
 
                   {/* 質問 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §12-8） */}
                   {tab === "shitsumon" && (
-                    <button
-                      type="button"
-                      className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                      disabled={!shitsumonOpen}
-                      onClick={() => navigate("/stage/shitsumon-adv")}
-                      data-testid="shitsumon-adv-start"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-ink text-lg font-extrabold">
-                          🔥 <RubyText text={t("life.adv")} />
-                          {shitsumonAdvCleared && " ✓"}
-                        </span>
-                        <span className="text-cocoa text-sm font-bold">
-                          <RubyText text={t("shitsumon.advLead")} />
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-2xl">
-                        ▶
-                      </span>
-                    </button>
+                    <AdvancedStageCard id="shitsumon-adv" unlocked={shitsumonOpen} cleared={shitsumonAdvCleared} />
                   )}
 
                   {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
@@ -2200,26 +2126,7 @@ export function StageSelect() {
                   )}
                   {/* ミーティングの 上級（自分で 選ぶ。初級を 終えて いなくても 選べる。docs/design/03_ステージ2.md §9） */}
                   {tab === 3 && (
-                    <button
-                      type="button"
-                      className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                      disabled={!stage3Open}
-                      onClick={() => navigate("/stage/stage3-adv")}
-                      data-testid="stage3-adv-start"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-ink text-lg font-extrabold">
-                          🔥 <RubyText text={t("life.adv")} />
-                          {stage3AdvCleared && " ✓"}
-                        </span>
-                        <span className="text-cocoa text-sm font-bold">
-                          <RubyText text={t("meet.advLead")} />
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-2xl">
-                        ▶
-                      </span>
-                    </button>
+                    <AdvancedStageCard id="stage3-adv" unlocked={stage3Open} cleared={stage3AdvCleared} />
                   )}
                 </div>
               </div>
@@ -2540,6 +2447,14 @@ function StageTicketCard({
               </>
             )}
           </span>
+          {isOptionalStageExperience(stageId) && (
+            <span
+              className="text-ink rounded-full bg-white/90 px-2.5 pt-1 pb-0.5 text-xs font-bold"
+              data-testid="optional-experience-badge"
+            >
+              <RubyText text={t("experience.optional")} />
+            </span>
+          )}
           {cleared && (
             <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
               <GameIcon name="check" className="h-4 w-4 translate-y-[1px]" />

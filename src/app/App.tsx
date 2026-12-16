@@ -1,11 +1,14 @@
-import { lazy, Suspense, useEffect } from "react";
-import { Redirect, Route, Router, Switch } from "wouter";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Redirect, Route, Router, Switch, useLocation } from "wouter";
 import { TitleScreen } from "@/app/TitleScreen";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { StoryScreen } from "@/app/StoryScreen";
 import { StageSelect } from "@/app/StageSelect";
 import { useSetupComplete } from "@/app/use-setup";
-import { ROUTER_BASE } from "@/lib/env";
+import { isDevelopmentServer, isSupabaseConfigured, ROUTER_BASE } from "@/lib/env";
+import { useAuth } from "@/lib/auth";
+import { useExperienceAccess } from "@/lib/experience-access";
+import { isLoginReturn } from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Cheers } from "@/ui/Cheers";
@@ -37,13 +40,31 @@ function Loading() {
   );
 }
 
-/** 必須の設定がそろうまで、ステージの画面には入れない（企画メモ「最初は設定ボタンのみ押下可能」）。 */
-function NeedSetup({ children }: { children: React.ReactNode }) {
+/** 本人確認が済むまで、体験の部品を表示しない。 */
+function NeedExperience({
+  children,
+  setup = false,
+}: {
+  children: React.ReactNode;
+  setup?: boolean;
+}) {
+  const access = useExperienceAccess();
   const ok = useSetupComplete();
-  return ok ? <>{children}</> : <Redirect to="/" />;
+  if (access === "checking") return <Loading />;
+  if (access !== "open" || (setup && !ok)) return <Redirect to="/" />;
+  return <>{children}</>;
 }
 
+// Supabase が URL の code を 消す 前に、ログインから 戻ったかを 覚える。
+const initialLoginReturn =
+  isSupabaseConfigured &&
+  typeof window !== "undefined" &&
+  isLoginReturn(window.location, ROUTER_BASE);
+
 export function App() {
+  const [loginReturn, setLoginReturn] = useState(initialLoginReturn);
+  const authReady = useAuth((s) => s.ready || Boolean(s.problem));
+  const session = useAuth((s) => s.session);
   const textScale = useSettings((s) => s.textScale);
   useEffect(() => {
     document.documentElement.style.fontSize = `${16 * textScale}px`;
@@ -67,24 +88,32 @@ export function App() {
         <Switch>
           <Route path="/" component={TitleScreen} />
           <Route path="/settings">
-            <SettingsScreen />
+            {loginReturn ? (
+              <LoginReturn
+                ready={authReady}
+                signedIn={Boolean(session)}
+                onDone={() => setLoginReturn(false)}
+              />
+            ) : (
+              <SettingsScreen />
+            )}
           </Route>
           <Route path="/story" component={StoryScreen} />
           <Route path="/dive">
-            <NeedSetup>
+            <NeedExperience setup>
               <DiveScreen />
-            </NeedSetup>
+            </NeedExperience>
           </Route>
           <Route path="/stages">
-            <NeedSetup>
+            <NeedExperience setup>
               <StageSelect />
-            </NeedSetup>
+            </NeedExperience>
           </Route>
           <Route path="/stage/:id">
             {(params) => (
-              <NeedSetup>
+              <NeedExperience setup>
                 <StageScreen stageId={params.id} />
-              </NeedSetup>
+              </NeedExperience>
             )}
           </Route>
           <Route path="/certificate/:id">
@@ -105,7 +134,11 @@ export function App() {
           </Route>
           <Route path="/words/:set">{(params) => <WordSetsScreen setId={params.set} />}</Route>
           <Route path="/words/:set/test">
-            {(params) => <WordSetsScreen setId={params.set} test />}
+            {(params) => (
+              <NeedExperience>
+                <WordSetsScreen setId={params.set} test />
+              </NeedExperience>
+            )}
           </Route>
           {/* 宿題の スキット（単語 セットと 同じく、設定の 前でも 開ける。先生が 印刷する） */}
           <Route path="/skits">
@@ -114,7 +147,7 @@ export function App() {
           <Route path="/skits/:id">{(params) => <SkitScreen skitId={params.id} />}</Route>
           <Route path="/admin/jiko" component={JikoTimeScreen} />
           <Route path="/admin" component={AdminScreen} />
-          <Route path="/factory" component={FactoryScreen} />
+          {isDevelopmentServer && <Route path="/factory" component={FactoryScreen} />}
           <Route>
             <Redirect to="/" />
           </Route>
@@ -124,4 +157,23 @@ export function App() {
       <Cheers />
     </Router>
   );
+}
+
+/** 設定を 開かずに、許可済み URL から タイトルへ 戻る。 */
+function LoginReturn({
+  ready,
+  signedIn,
+  onDone,
+}: {
+  ready: boolean;
+  signedIn: boolean;
+  onDone: () => void;
+}) {
+  const [, navigate] = useLocation();
+  useEffect(() => {
+    if (!ready) return;
+    navigate(signedIn ? "/" : "/?login=retry", { replace: true });
+    onDone();
+  }, [ready, signedIn, navigate, onDone]);
+  return <Loading />;
 }

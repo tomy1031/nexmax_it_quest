@@ -5,6 +5,7 @@ import { openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/liv
 import { logAnswer } from "@/lib/answers";
 import type { AnswerResult } from "@/lib/answers-rules";
 import { playSfx } from "@/lib/audio";
+import { targetsDialogueAudioControl } from "@/lib/dialogue-audio";
 import {
   advCard,
   advFeedback,
@@ -650,7 +651,7 @@ function Rounds({
   // スペースを 押して いる 間だけ 話す（TalkPanel と 同じ）
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key !== " " || settingsOpen) return;
+      if (e.key !== " " || settingsOpen || targetsDialogueAudioControl(e.target)) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       e.preventDefault();
@@ -659,6 +660,7 @@ function Rounds({
     };
     const up = (e: KeyboardEvent) => {
       if (e.key !== " " || settingsOpen) return;
+      if (targetsDialogueAudioControl(e.target) && micRef.current !== "talking") return;
       e.preventDefault();
       e.stopPropagation();
       talkEnd();

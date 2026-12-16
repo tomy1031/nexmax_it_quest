@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { useLoginRequired, useSetupComplete } from "@/app/use-setup";
+import { useSetupComplete } from "@/app/use-setup";
 import { checkGeminiKey } from "@/lib/ai/key-check";
-import { signInWithGoogle, signOut, useAuth } from "@/lib/auth";
-import { isSupabaseConfigured } from "@/lib/env";
+import { signOut, useAuth } from "@/lib/auth";
+import { useExperienceAccess } from "@/lib/experience-access";
 import { deletePhoto, savePhoto, shrinkToSquare } from "@/lib/photo";
 import { deleteTeacherPhoto, photoUploaderId, uploadTeacherPhoto } from "@/lib/photo-sync";
 import { isKatakanaName, useGame, useSettings } from "@/lib/store";
@@ -13,10 +13,11 @@ import { t, type UiKey } from "@/lib/t";
 import { usePhotoUrl } from "@/ui/use-photo";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { DialogueAudioSetting } from "@/ui/DialogueAudioControls";
 import { IconCamera, IconCheck } from "@/ui/icons";
 
 /**
- * 設定。名前（カタカナ）・ニックネーム・顔写真・Google ログイン・Gemini のキー・画面の設定。
+ * 設定。名前（カタカナ）・ニックネーム・顔写真・ログイン中の アカウント・Gemini のキー・画面の設定。
  * 入れたものはその場で保存する（「保存」を押し忘れて消えないように）。
  * onClose を渡すと、ステージの上に重ねて開く形になり、「もどる」で同じ場面にもどる
  * （メニューから開いたとき。タイトルへ移ると、ステージがやり直しになるため。tomy さん 2026-11-22）。
@@ -24,7 +25,7 @@ import { IconCamera, IconCheck } from "@/ui/icons";
 export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
   const [, navigate] = useLocation();
   const ready = useSetupComplete();
-  const loginRequired = useLoginRequired();
+  const needsLogin = useExperienceAccess() !== "open";
   const profile = useGame((s) => s.profile);
   const setProfile = useGame((s) => s.setProfile);
   const nameOk = profile.name.length === 0 || isKatakanaName(profile.name);
@@ -118,7 +119,7 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
           </div>
         </section>
 
-        <LoginSection />
+        <AccountSection />
         <GeminiSection />
         <ViewSection />
 
@@ -134,12 +135,12 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
             text={
               ready
                 ? t("settings.ready")
-                : loginRequired
+                : needsLogin
                   ? t("settings.notReadyLogin")
                   : t("settings.notReady")
             }
           />
-          {ready && (
+          {(ready || needsLogin) && (
             <div className="mt-3">
               <button
                 type="button"
@@ -447,57 +448,58 @@ function SchoolField() {
   );
 }
 
-function LoginSection() {
+function AccountSection() {
   const [, navigate] = useLocation();
   const session = useAuth((s) => s.session);
   const email = useAuth((s) => s.email);
   const isAdmin = useAuth((s) => s.isAdmin);
-  const problem = useAuth((s) => s.problem);
+  const [logout, setLogout] = useState<"idle" | "pending" | "error">("idle");
+  if (!session) return null;
+  const doLogout = async () => {
+    setLogout("pending");
+    try {
+      await signOut();
+      setLogout("idle");
+    } catch {
+      setLogout("error");
+    }
+  };
   return (
-    <Section title={t("settings.loginTitle")}>
-      {!isSupabaseConfigured ? (
-        <p className="text-cocoa font-bold">
-          <RubyText text={t("settings.loginDemo")} />
-        </p>
-      ) : problem && !session ? (
-        <p className="font-extrabold text-[#b45a0c]" data-testid="login-down">
-          <RubyText text={t("settings.loginDown")} />
-        </p>
-      ) : session ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="flex items-center gap-2 font-extrabold text-[#157a4e]">
-            <IconCheck className="h-5 w-5" />
-            <RubyText text={t("settings.loggedIn")} />
-          </span>
-          <span className="text-cocoa text-sm font-bold">{email}</span>
-          <button type="button" className="btn btn-ghost" onClick={() => void signOut()}>
-            <RubyText text={t("settings.logout")} />
-          </button>
-          {isAdmin && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => navigate("/admin")}
-              data-testid="settings-admin"
-            >
-              <RubyText text={t("settings.admin")} />
-            </button>
-          )}
-        </div>
-      ) : (
+    <Section title={t("settings.account")}>
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="flex items-center gap-2 font-extrabold text-[#157a4e]">
+          <IconCheck className="h-5 w-5" />
+          <RubyText text={t("settings.loggedIn")} />
+        </span>
+        <span className="text-cocoa text-sm font-bold">{email}</span>
         <button
           type="button"
-          className="btn btn-primary self-start"
-          onClick={() => void signInWithGoogle()}
+          className="btn btn-ghost"
+          onClick={() => void doLogout()}
+          disabled={logout === "pending"}
+          data-testid="settings-logout"
         >
-          <RubyText text={t("settings.login")} />
+          <RubyText text={t("settings.logout")} />
         </button>
-      )}
-      {isSupabaseConfigured && (
-        <p className="text-cocoa text-sm font-bold" data-testid="settings-send-notice">
-          <RubyText text={t("settings.sendNotice")} />
+        {isAdmin && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => navigate("/admin")}
+            data-testid="settings-admin"
+          >
+            <RubyText text={t("settings.admin")} />
+          </button>
+        )}
+      </div>
+      {logout === "error" && (
+        <p className="text-sm font-extrabold text-[#a42b3d]" role="status">
+          <RubyText text={t("settings.logoutError")} />
         </p>
       )}
+      <p className="text-cocoa text-sm font-bold" data-testid="settings-send-notice">
+        <RubyText text={t("settings.sendNotice")} />
+      </p>
     </Section>
   );
 }
@@ -611,6 +613,7 @@ function ViewSection() {
         value={s.sound}
         onChange={(v) => s.setSettings({ sound: v })}
       />
+      <DialogueAudioSetting />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="font-extrabold">
           <RubyText text={t("settings.voiceGender")} />

@@ -68,10 +68,13 @@ describe("1日の 時計（docs/design/12_1日目の流れ.md §7-2）", () => {
     expect(m.filter((x) => x === "now")).toHaveLength(1);
     // ステージの 中（今の 流れ）は、今 遊んで いる ステージに now
     expect(stepMarks(day1, { stage1: done, lunch: done }, { now: "stage1" })[0]).toBe("now");
-    // 全部 クリアなら now は 無い。その 日の 最後の 場面では 全部 done
+    // 全部 クリアなら now は 無い。その 日の 最後の 場面では 必修だけ完了扱いにする
     const all = Object.fromEntries(day1.steps.map((s) => [s.node.save, done]));
     expect(stepMarks(day1, all).every((x) => x === "done")).toBe(true);
-    expect(stepMarks(day1, {}, { allDone: true }).every((x) => x === "done")).toBe(true);
+    expect(
+      stepMarks(day1, { stage1: done, stage2: done }, { allDone: true, now: "konbini" }),
+    ).toEqual(["done", "later", "done", "done"]);
+    expect(stepMarks(day1, { stage1: done })).toEqual(["done", "later", "now", "later"]);
   });
 
   it("17時から あとは 月", () => {

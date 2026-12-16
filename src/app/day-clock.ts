@@ -66,9 +66,14 @@ export function stepMarks(
   saved: SavedStages,
   opts: { now?: string; allDone?: boolean } = {},
 ): StepMark[] {
-  if (opts.allDone) return day.steps.map(() => "done");
+  if (opts.allDone)
+    return day.steps.map(({ node }) =>
+      saved[node.save]?.cleared || node.save === opts.now ? "done" : "later",
+    );
   const nowSave =
-    opts.now ?? day.steps.find((s) => !saved[s.node.save]?.cleared)?.node.save ?? null;
+    opts.now ??
+    day.steps.find((s) => !s.node.optionalExperience && !saved[s.node.save]?.cleared)?.node.save ??
+    null;
   return day.steps.map((s) =>
     s.node.save === nowSave ? "now" : saved[s.node.save]?.cleared ? "done" : "later",
   );

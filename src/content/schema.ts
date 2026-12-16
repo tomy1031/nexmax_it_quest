@@ -25,6 +25,8 @@ export const hintLadder = z.object({
   look: z.object({ target: z.string().min(1), text: learnerText }),
   /** 3段目: 答えに 近い ヒント（答えそのもの＝正解の 選択肢の 文・書く 文の 見本は 書かない）。 */
   near: learnerText,
+  /** 3D で 手がかりから 自分で 判断する 所だけ、3段目を 押してから 出す。 */
+  nearOnRequest: z.boolean().optional(),
 });
 export type HintLadder = z.infer<typeof hintLadder>;
 
@@ -214,7 +216,7 @@ type BeatShape =
       target?: string;
       arrow?: boolean;
       hints?: string[];
-      /** 3段の ヒント。あれば hints の 代わりに 25・45・70秒で 1段ずつ 出す。 */
+      /** 3段の ヒント。あれば hints の 代わりに 出す。nearOnRequest の ときは 3段目だけ 手動。 */
       ladder?: HintLadder;
       /** 文の前に出す線のマーク（御堂筋線なら ["M"]）。 */
       lines?: string[];
@@ -1567,7 +1569,12 @@ export const renrakuFile = z.object({
 /** 判定の ことばの 組（組ごとに、どれか 1つが 入って いれば よい）。 */
 const keywordGroups = z.array(z.array(z.string().min(1)).min(1)).min(1);
 /** 学生が 書く 欄 1つ（frame は 形だけ。答えの 文は 置かない。fix は 足りない ときの 直す こと 1つ）。 */
-const incidentField = z.object({ frame: learnerText, keywords: keywordGroups, fix: learnerText });
+const incidentField = z.object({
+  frame: learnerText,
+  keywords: keywordGroups,
+  reject: z.array(z.string().min(1)).optional(),
+  fix: learnerText,
+});
 const incidentDevice = z.enum(["pc", "sp"]);
 /** 幅を 変えて ボタンを 押す 手順 1つ。ok は その 幅で 押せる はずか（再現では スマホが false）。 */
 const incidentStep = z.object({ device: incidentDevice, text: learnerText, ok: z.boolean() });
@@ -2378,7 +2385,7 @@ export const bugTask = z.object({
   id: z.string(),
   /** 画面の 名前（学生が 読む）。 */
   screen: learnerText,
-  /** public/ からの 相対パス（例: "tools/bug_report/site1-food-order/app.html"）。 */
+  /** テスターの見本の ID（旧公開パスを使った名前）。 */
   site: z.string().regex(/^tools\/bug_report\/[a-z0-9-]+\/app\.html$/),
   /** なぞの カードの 絵（絵文字 1つ）。 */
   icon: z.string().min(1),

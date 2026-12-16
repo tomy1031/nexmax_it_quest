@@ -102,7 +102,7 @@ export function Panels() {
               onDone={close}
             />
           ) : (
-            <NMChat mode="onboarding" channel={panel.mode} onDone={close} />
+            <NMChat key={panel.mode} mode="onboarding" channel={panel.mode} onDone={close} />
           )}
         </div>
       )}
