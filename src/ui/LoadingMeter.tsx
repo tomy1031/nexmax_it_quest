@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { BASE_URL } from "@/lib/env";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
@@ -41,24 +40,22 @@ export function LoadingScreen({ progress }: MeterProps) {
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <div
-      className="bg-pastel-page fixed inset-0 z-[100] grid place-items-center overflow-auto p-4"
-      data-testid="loading-cover"
-    >
-      <div className="glass-rainbow flex w-full max-w-[364px] flex-col items-center gap-4 rounded-[34px] px-6 py-6">
-        <img
-          src={`${BASE_URL}img/nexmax/hello.webp`}
-          alt=""
-          className="bob size-[min(28vh,8rem)]"
-        />
-        <p className="text-ink text-center text-xl font-extrabold">
-          <RubyText text={t("loading.scene")} />
-        </p>
-        <LoadingMeter progress={progress} />
+    <div className="vr-loading-screen" data-testid="loading-cover">
+      <div className="vr-loading-frame">
+        <div className="vr-loading-visor" data-testid="loading-visor" aria-hidden="true" />
+        <div className="vr-loading-hud">
+          <p className="vr-loading-caption">
+            <RubyText text={t("loading.scene")} />
+          </p>
+          <LoadingMeter progress={progress} />
+          <span className="vr-loading-link" aria-hidden="true">
+            VR LINK
+          </span>
+        </div>
         {slow && (
           <button
             type="button"
-            className="btn btn-primary"
+            className="vr-loading-retry btn btn-primary"
             onClick={() => window.location.reload()}
           >
             <RubyText text={t("loading.retry")} />

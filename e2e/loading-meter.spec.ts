@@ -58,11 +58,16 @@ async function ready(page: Page) {
 test("起動・本人確認・ステージ選択の読み込みから地球儀の初回描画まで表示する", async ({ page }) => {
   await profile(page);
   const script = await hold(page, "**/src/main.tsx*");
+  const visor = await hold(page, "**/img/ui/vr-visor-frame.webp");
   const auth = await hold(page, "**/_test-supabase/auth/v1/user*");
   const select = await hold(page, "**/src/app/StageSelect.tsx*");
   await page.goto("/stages", { waitUntil: "commit" });
-  await script.requested;
+  await Promise.all([script.requested, visor.requested]);
+  // ゴーグルの絵がまだ届いていなくても、起動のメーターが見える。
   await meter(page);
+  const visorResponse = page.waitForResponse("**/img/ui/vr-visor-frame.webp");
+  visor.resume();
+  expect((await visorResponse).ok()).toBe(true);
   script.resume();
   await auth.requested;
   await expect(page.getByTestId("loading-cover")).toBeVisible();
@@ -71,6 +76,10 @@ test("起動・本人確認・ステージ選択の読み込みから地球儀�
   auth.resume();
   await select.requested;
   await meter(page);
+  await expect(page.getByTestId("loading-visor").filter({ visible: true })).toHaveCSS(
+    "background-image",
+    /vr-visor-frame\.webp/,
+  );
   await expect(page.getByTestId("loading-meter").filter({ visible: true })).not.toHaveAttribute(
     "aria-valuenow",
   );
@@ -115,6 +124,10 @@ test("縦画面でタイトルからステージ選択を経て仕事を開き�
   await page.getByTestId("next-stage-shortcut").click();
   await stage.requested;
   await meter(page);
+  await expect(page.getByTestId("loading-visor").filter({ visible: true })).toHaveCSS(
+    "background-image",
+    /vr-visor-frame\.webp/,
+  );
   await expect(page.locator(".loading-fill").first()).toHaveCSS("animation-name", "none");
   if (process.env.LOADING_SHOTS) await page.screenshot({ path: "e2e-screens/loading-mobile.png" });
   stage.resume();

@@ -6,18 +6,103 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a2a6b" />
     <title>NEXMAX IT QUEST</title>
+    <style>
+      /* React や外部 CSS が届かない間も、同じ VR ゴーグルの待機画面を描く。 */
+      .vr-loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        overflow: auto;
+        box-sizing: border-box;
+        padding: 0.75rem;
+        background: radial-gradient(
+          ellipse at 50% 44%,
+          #fff 0%,
+          #d4fbff 31%,
+          #a8e7fb 68%,
+          #a7f0d5 100%
+        );
+      }
+      .vr-loading-frame {
+        position: relative;
+        display: grid;
+        align-items: start;
+        justify-items: center;
+        width: min(100%, 44rem, max(8rem, calc((100dvh - 8rem) * 1.89)));
+        aspect-ratio: 940 / 496;
+      }
+      .vr-loading-visor {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: url("%BASE_URL%img/ui/vr-visor-frame.webp") center / contain no-repeat;
+        filter: drop-shadow(0 1.2rem 1.6rem #207eaa45);
+        pointer-events: none;
+      }
+      .vr-loading-hud {
+        position: absolute;
+        top: 43%;
+        transform: translateY(-50%);
+        display: grid;
+        justify-items: center;
+        gap: clamp(0.2rem, 1vw, 0.625rem);
+        box-sizing: border-box;
+        width: min(66%, 20rem);
+        padding: clamp(0.3rem, 1.2vw, 0.875rem) 0.625rem;
+        border: 2px solid #fff;
+        border-radius: clamp(0.8rem, 3vw, 1.625rem);
+        background: linear-gradient(#fffef9ed, #e8fbffec);
+        color: #243e4c;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+        box-shadow: 0 0.625rem 1.75rem #268ebc2e;
+      }
+      .vr-loading-caption {
+        margin: 0;
+        font-size: clamp(0.86rem, 2.4vw, 1.2rem);
+        font-weight: 800;
+        line-height: 1.25;
+        letter-spacing: 0.02em;
+      }
+      .vr-loading-link {
+        color: #245f75;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.24em;
+        line-height: 1;
+      }
+      .vr-loading-native {
+        width: 100%;
+        max-width: 18rem;
+        height: 0.875rem;
+        accent-color: #1686c2;
+      }
+      .vr-loading-retry {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        justify-self: center;
+      }
+    </style>
   </head>
   <body>
     <div id="root">
       <!-- JavaScript とスタイルが届く前も、ブラウザだけで表示できるメーター。 -->
-      <div
-        style="position: fixed; inset: 0; display: grid; place-items: center; background: #e4f6ff"
-      >
-        <progress
-          data-testid="loading-meter"
-          aria-label="よみこんで います"
-          style="width: min(72vw, 18rem); height: 1.5rem; accent-color: #1686c2"
-        ></progress>
+      <div class="vr-loading-screen">
+        <div class="vr-loading-frame">
+          <div class="vr-loading-visor" data-testid="loading-visor" aria-hidden="true"></div>
+          <div class="vr-loading-hud">
+            <p class="vr-loading-caption">よみこんで います</p>
+            <progress
+              class="vr-loading-native"
+              data-testid="loading-meter"
+              aria-label="よみこんで います"
+            ></progress>
+            <span class="vr-loading-link" aria-hidden="true">VR LINK</span>
+          </div>
+        </div>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
