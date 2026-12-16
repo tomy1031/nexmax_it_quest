@@ -69,6 +69,8 @@ import {
   seiriFile,
   sekkeiFile,
   testFile,
+  youkenFile,
+  clientsFile,
   type Beat,
 } from "../src/content/schema";
 import {
@@ -755,6 +757,49 @@ const TEST_SKIP = new Set([
       errors.push(`${path}: kakunin の choice の 正解が 1つで ない`);
   }
   collect(readJson(path), path, undefined, TEST_SKIP);
+}
+// ── 受託：要件定義の 前半（content/youken.json・content/clients.json。docs/design/19_案件の構成.md §18） ──
+// 判定の 字（keys・alias）・アドレス・光る 所・ことばの id・時刻は 学生が 読まない。label・from・to・who は 画面に 出るので 読む 文として 見る。
+const YOUKEN_SKIP = new Set([
+  "$comment",
+  "id",
+  "keys",
+  "alias",
+  "must",
+  "ends",
+  "self",
+  "address",
+  "target",
+  "words",
+  "kind",
+  "people",
+  "url",
+  "contact",
+]);
+{
+  const cpath = "content/clients.json";
+  const clients = check(cpath, clientsFile);
+  if (clients) {
+    parsed.set(cpath, clients);
+    if (clients.clients[0]?.name.includes("%"))
+      errors.push(`${cpath}: name に %client% は 書かない`);
+  }
+  collect(readJson(cpath), cpath, undefined, YOUKEN_SKIP);
+  const path = "content/youken.json";
+  const data = check(path, youkenFile);
+  if (data) {
+    parsed.set(path, data);
+    const name = clients?.clients[0]?.name;
+    // 会社の 名前は clients.json の 1か所だけ（ほかの 文は %client%）
+    if (name && JSON.stringify(readJson(path)).includes(name))
+      errors.push(`${path}: 会社の 名前を 直接 書いて いる（%client% に する）`);
+    for (const q of data.rule.questions)
+      if (q.answer >= q.options.length) errors.push(`${path}: ${q.id} の answer が 選択肢に 無い`);
+    const ids = new Set(data.keisan.people.map((p) => p.id));
+    for (const id of data.keisan.matome.people)
+      if (!ids.has(id)) errors.push(`${path}: matome の ${id} が people に 無い`);
+  }
+  collect(readJson(path), path, undefined, YOUKEN_SKIP);
 }
 // ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
 // 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。

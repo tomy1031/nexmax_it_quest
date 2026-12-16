@@ -1,5 +1,5 @@
 {
-  "$comment": "主要キャラの見た目（学生のアバターと同じ形の設定。ちびキャラ工場で作る）。ヘンディさんは academy の設定画（紺のスーツ・紺のネクタイ・黒い短い髪）に合わせ、よこわけの髪にした。 奥田さん・りささんは academy の 人物カード（顔・髪・めがね）に 合わせた（docs/design/12_スキルシートと面接.md §3）。奥田さんは ふだん 濃い 緑の パーカー（okuda）、面接の 日だけ 紺の スーツ（okuda-suit）。りささんは いつも 紺の スーツ。木村さんは 架空の 人（ネオンモールの システムの 担当）。",
+  "$comment": "主要キャラの見た目（学生のアバターと同じ形の設定。ちびキャラ工場で作る）。ヘンディさんは academy の設定画（紺のスーツ・紺のネクタイ・黒い短い髪）に合わせ、よこわけの髪にした。 奥田さん・りささんは academy の 人物カード（顔・髪・めがね）に 合わせた（docs/design/12_スキルシートと面接.md §3）。奥田さんは ふだん 濃い 緑の パーカー（okuda）、面接の 日だけ 紺の スーツ（okuda-suit）。りささんは いつも 紺の スーツ。木村さんは 架空の 人（ネオンモールの システムの 担当）。 森本さんは 架空の 人（受託 %client%の お客さまの 管理部の 担当。docs/design/19_案件の構成.md §18）。",
   "characters": [
     {
       "id": "hendy",
@@ -174,6 +174,30 @@
         "tie": "#3d5a8c",
         "coat": "#26365e",
         "pants": "#26365e",
+        "bag": false,
+        "accessory": "none"
+      }
+    },
+    {
+      "id": "morimoto",
+      "name": "森本さん",
+      "look": {
+        "outfit": "suit",
+        "figure": "f",
+        "bottom": "pants",
+        "skin": "#f3cfae",
+        "hair": "#4a3426",
+        "hairStyle": "bun",
+        "glasses": true,
+        "height": 160,
+        "eyes": "calm",
+        "mouth": "smile",
+        "blush": false,
+        "suit": "#3b4a6b",
+        "shirt": "#ffffff",
+        "tie": "#c9d6ea",
+        "coat": "#3b4a6b",
+        "pants": "#3b4a6b",
         "bag": false,
         "accessory": "none"
       }

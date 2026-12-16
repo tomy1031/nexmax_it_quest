@@ -377,6 +377,81 @@
         ["jouhou", "kojin-joho"],
         ["renraku", "hokoku"]
       ]
+    },
+    {
+      "id": "w17",
+      "label": "第17週",
+      "title": "勤怠",
+      "case": "受託 要件定義",
+      "test": 16,
+      "words": [
+        {
+          "id": "kintai"
+        },
+        {
+          "id": "kinmu"
+        },
+        {
+          "id": "shift"
+        },
+        {
+          "id": "shukkinbo"
+        },
+        {
+          "id": "jisseki"
+        },
+        {
+          "id": "shukei"
+        },
+        {
+          "id": "yukyu"
+        },
+        {
+          "id": "shonin"
+        },
+        {
+          "id": "kyuyo"
+        },
+        {
+          "id": "kyuryo"
+        },
+        {
+          "id": "jikyu"
+        },
+        {
+          "id": "shinya"
+        },
+        {
+          "id": "zangyo"
+        },
+        {
+          "id": "kyukei"
+        },
+        {
+          "id": "teiji"
+        },
+        {
+          "id": "keisan"
+        },
+        {
+          "id": "shiraberu"
+        },
+        {
+          "id": "tashikameru"
+        },
+        {
+          "id": "shitsumon"
+        },
+        {
+          "id": "okyakusama"
+        }
+      ],
+      "apart": [
+        ["kyuyo", "kyuryo"],
+        ["kintai", "kinmu"],
+        ["shinya", "zangyo"],
+        ["shiraberu", "tashikameru"]
+      ]
     }
   ]
 }

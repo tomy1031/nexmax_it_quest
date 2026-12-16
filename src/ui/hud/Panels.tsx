@@ -47,6 +47,7 @@ import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
 import { TsutaeruPanel } from "@/ui/hud/TsutaeruPanel";
 import { SeiriPanel } from "@/ui/hud/SeiriPanel";
 import { SekkeiPanel } from "@/ui/hud/SekkeiPanel";
+import { YoukenPanel } from "@/ui/hud/YoukenPanel";
 import { postIdOf } from "@/lib/renraku";
 
 /**
@@ -163,6 +164,10 @@ export function Panels() {
       {/* 設計書を 読む（表を 読む・合わない 所・質問・直す。docs/design/19_案件の構成.md §16） */}
       {panel.id === "sekkei" && (
         <SekkeiPanel key={panel.mode} mode={panel.mode ?? "yomu"} onDone={close} />
+      )}
+      {/* 受託：要件定義の 前半（メール・ルール・計算・メモ。docs/design/19_案件の構成.md §18） */}
+      {panel.id === "youken" && (
+        <YoukenPanel key={panel.mode} mode={panel.mode ?? "mail"} onDone={close} />
       )}
       {panel.id === "nittei" && (
         <NitteiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />

@@ -1,0 +1,12 @@
+{
+  "$comment": "お客さまの 会社（仮の 名前。docs/design/19_案件の構成.md §18）。会社の 名前は ここの name の 1か所に だけ 書く。台本・画面・NMチャット・サイトの 文は %client% と 書き、表示の ときに 置きかえる（src/lib/clients.ts）。名前を 変える ときは name だけ 直す。中身は 全部 架空。",
+  "clients": [
+    {
+      "id": "mg",
+      "name": "マリンガード",
+      "about": "人を いろいろな 場所に 送って 働いて もらう 会社",
+      "contact": "morimoto",
+      "url": "mg-staff.example"
+    }
+  ]
+}

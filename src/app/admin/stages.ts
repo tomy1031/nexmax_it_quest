@@ -36,6 +36,7 @@ import stage3AdvJson from "@content/stages/stage3-adv.json";
 import aobaSeiriJson from "@content/stages/aoba-seiri.json";
 import sekkeiJson from "@content/stages/sekkei.json";
 import testJson from "@content/stages/test.json";
+import youkenJson from "@content/stages/youken.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
 import { STAGE_ORDER } from "@/app/stage-order";
 import type { StageFile } from "@/content/schema";
@@ -60,6 +61,7 @@ const FILES: Record<string, unknown> = {
   "aoba-seiri": aobaSeiriJson,
   sekkei: sekkeiJson,
   test: testJson,
+  youken: youkenJson,
   security: securityJson,
   irai: iraiJson,
   kintai: kintaiJson,

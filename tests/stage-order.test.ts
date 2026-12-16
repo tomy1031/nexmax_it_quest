@@ -67,6 +67,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "ses",
       "aoba",
       "deliver",
+      "marine",
       "town1",
       "town2",
       "town3",
@@ -80,6 +81,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "ses",
       "aoba",
       "deliver",
+      "marine",
       "town1",
       "town2",
       "town3",
@@ -103,6 +105,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("ses")).toEqual(["skillsheet"]);
     expect(tabs("aoba")).toEqual([3, "seiri", "sekkei", "mail", "toritsugi", "denwa"]);
     expect(tabs("deliver")).toEqual(["review", "test", "shogai"]);
+    expect(tabs("marine")).toEqual(["youken"]);
     expect(tabs("town1")).toEqual([
       "life2",
       "nomikai",
@@ -148,9 +151,11 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   it("保存の id は 今までと 同じで、重ならない。前の 並び（2026-12-13）の ステージは 1つも 消えて いない", () => {
     const saves = STAGE_ORDER.map((s) => s.save);
     expect(new Set(saves).size).toBe(saves.length);
-    // 新しく 足した ステージ: aoba-seiri（第12週。§15）・sekkei（第13週。§16）・test（第15週。§17。docs/design/19_案件の構成.md）
-    expect([...saves].sort()).toEqual([...LEGACY_LINE_1213, "aoba-seiri", "sekkei", "test"].sort());
-    expect(saves).toHaveLength(34);
+    // 新しく 足した ステージ: aoba-seiri（第12週。§15）・sekkei（第13週。§16）・test（第15週。§17）・youken（第17週。§18。docs/design/19_案件の構成.md）
+    expect([...saves].sort()).toEqual(
+      [...LEGACY_LINE_1213, "aoba-seiri", "sekkei", "test", "youken"].sort(),
+    );
+    expect(saves).toHaveLength(35);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -396,7 +401,8 @@ describe("次に 遊ぶ ステージ（1つだけ 光る）", () => {
   });
 
   it("仕事を 全部 クリアすると、町の 生活の まだの いちばん 前が 光る。全部 クリアすると 無い", () => {
-    expect(nextOf(workUntil("shogai"))).toEqual(["life2"]);
+    expect(nextOf(workUntil("shogai"))).toEqual(["youken"]);
+    expect(nextOf(workUntil("youken"))).toEqual(["life2"]);
     const all = Object.fromEntries(STAGE_ORDER.map((s) => [s.save, done]));
     expect(nextOf(all)).toEqual([]);
   });

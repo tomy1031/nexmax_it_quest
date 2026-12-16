@@ -36,6 +36,7 @@ import skillsheet from "@content/stages/skillsheet.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
+import youken from "@content/stages/youken.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
@@ -115,6 +116,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "neon-meeting": "office",
   "kyoto-eki": "station",
   inari: "kyoto",
+  "mg-site": "office",
 };
 
 export function placeOfScene(scene: string | null | undefined): PlaceId | undefined {
@@ -149,6 +151,7 @@ const STAGES = [
   review,
   testStage,
   shogai,
+  youken,
   lunch,
   lunchAdv,
   lunch2,

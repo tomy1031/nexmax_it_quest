@@ -106,6 +106,14 @@ const areaPics: { file: string; what: string }[] = [
     what: "SES ネオンモール: モールの 高い 階の 明るい オフィスと 窓の 景色（背景）",
   },
   { file: "bg-area-aoba.webp", what: "受託 Aoba: お客さまの 小さい 会社の ある 通り（背景）" },
+  {
+    file: "district-marine.webp",
+    what: "受託 %client%: 今は たのまれた 仕事と 同じ 高い ビル。夜も 窓に 明かりの ある 紺色の 事務所の ビル",
+  },
+  {
+    file: "bg-area-marine.webp",
+    what: "受託 %client%: 夜の 事務所の ある 通り（背景。今は 仕事の 背景を 借りて いる）",
+  },
 ];
 const areaLeft = areaPics.filter((a) => !existsSync(`public/img/ui/${a.file}`));
 out.push(`## エリアの 札と 背景（${areaLeft.length}）— public/img/ui/`);
