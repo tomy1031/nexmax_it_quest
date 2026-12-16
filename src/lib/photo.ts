@@ -1,7 +1,7 @@
 /**
  * 顔写真の保存（IndexedDB）。localStorage は 5MB ほどで、写真を入れると他の保存がこわれるため。
  * 元の写真（512px）はこの端末に置く。ログインしている生徒が撮った・選んだときだけ、小さくした写しを先生に見せる置き場
- * （Supabase Storage の非公開のバケット。本人と先生だけが見られる）へ送る（src/lib/photo-sync.ts・docs/design/05_先生の画面.md §12。
+ * （Supabase Storage の非公開のバケット。本人と先生だけが見られる）へ送る（src/lib/photo-sync.ts・docs/design/05_先生の画面.md §13。
  * tomy さん 2026-12-15「この置き場を作ってよい」）。Gemini には送らない。
  */
 

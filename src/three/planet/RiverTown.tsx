@@ -238,6 +238,7 @@ export function RiverTown({
   low,
   season,
   focus,
+  active,
   onSelect,
   onHover,
 }: {
@@ -245,6 +246,8 @@ export function RiverTown({
   low: boolean;
   season: Season;
   focus: AreaTheme;
+  /** 画面に 出て いる エリア。ほかの 建物（ステージが まだ ない エリア）は 町の 飾りで、さわっても 何も 起きない。 */
+  active: readonly AreaTheme[];
   onSelect: (id: AreaTheme) => void;
   onHover: (id: AreaTheme | null) => void;
 }) {
@@ -287,23 +290,29 @@ export function RiverTown({
       <mesh geometry={ring} raycast={() => null}>
         <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
       </mesh>
-      {buildings.map(({ id, shape }) => (
-        <mesh
-          key={id}
-          geometry={shape}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            onHover(id);
-          }}
-          onPointerOut={() => onHover(null)}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect(id);
-          }}
-        >
-          <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
-        </mesh>
-      ))}
+      {buildings.map(({ id, shape }) =>
+        !active.includes(id) ? (
+          <mesh key={id} geometry={shape} raycast={() => null}>
+            <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
+          </mesh>
+        ) : (
+          <mesh
+            key={id}
+            geometry={shape}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              onHover(id);
+            }}
+            onPointerOut={() => onHover(null)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(id);
+            }}
+          >
+            <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
+          </mesh>
+        ),
+      )}
     </>
   );
 }
