@@ -13,7 +13,7 @@ import { drawWindowTrees } from "@/factory/season-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { currentSeason, gameDate } from "@/lib/season";
-import { useSettings } from "@/lib/store";
+import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
@@ -103,11 +103,15 @@ const UMBRELLA_STAND: [number, number, number] = [2.35, 0, 2.0];
  * rain: 雨の 朝（ステージ「雨の 朝：電車が おくれる」）。目覚ましは 鳴らず、窓の 外は 雨。
  * yubin: 次の 日の 夜（ステージ「不在票と 再配達」。インターホン・配達の 人。src/stages/life/YubinHome.tsx）。
  * 玄関に 傘立てを 置き、押すと 傘を 持つ（fx take-umbrella）。カレンダーは 雨の 朝の 日（入社式の 印は 無し）。
+ * night: 入社式の 前の 日の 夜（ステージ1の s00-yoru。地図の 画面で 行き方を 調べる。docs/design/21_行き方を調べる.md）。
+ * ステージ1では、夜に 決めた 家を 出る 時間を 玄関の ドアの メモ（3D）に 出す（朝も 見える。必ず守るルール10）。
  */
 export function HomeScene({
   rain = false,
   yubin = false,
-}: { rain?: boolean; yubin?: boolean } = {}) {
+  night = false,
+}: { rain?: boolean; yubin?: boolean; night?: boolean } = {}) {
+  const dark = yubin || night;
   useSceneLayout({
     anchors: {
       bed: { pos: [-1.35, 0, -1.3], yaw: Math.PI / 2 },
@@ -125,6 +129,8 @@ export function HomeScene({
       window: { pos: [-0.3, 1.45, -1.0], look: [-0.3, 1.55, -2.8], fov: 50 },
       // 玄関の 傘立て（雨の 朝。傘を 取った あと）
       genkan: { pos: [1.85, 1.3, 3.4], look: [2.4, 0.5, 1.95], fov: 40 },
+      // 玄関の ドアの メモ（家を 出る 時間。docs/design/21_行き方を調べる.md）
+      "door-note": { pos: [2.0, 1.55, 1.4], look: [3.1, 1.45, 1.4], fov: 38 },
       // 体温計の アップ（病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）
       thermo: { pos: [-1.18, 0.92, -2.12], look: [-1.42, 0.5, -2.42], fov: 34 },
       ...(yubin ? YUBIN_HOME_SHOTS : {}),
@@ -151,6 +157,7 @@ export function HomeScene({
   const low = useSettings((v) => v.quality) === "low";
   const winter = currentSeason() === "winter";
   const stageId = usePlay((s) => s.stageId);
+  const leaveAt = useGame((s) => s.leaveAt);
   const [umbrellaTaken, setUmbrellaTaken] = useState(false);
   useEffect(
     () =>
@@ -288,7 +295,7 @@ export function HomeScene({
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={[yubin ? "#3d4a72" : "#d8f3ff"]} />
+      <color attach="background" args={[dark ? "#3d4a72" : "#d8f3ff"]} />
       <mesh geometry={room} material={FLAT} />
       {/* 軽量な木目フローリング（部屋＋ろうか） */}
       <WoodFloor
@@ -333,7 +340,7 @@ export function HomeScene({
         opacity={0.3}
       />
       {/* 朝の窓からの明るい日だまり（雨の朝は消す） */}
-      {!rain && !yubin && (
+      {!rain && !dark && (
         <SunbeamPatch
           position={[-0.45, -1.15]}
           size={[2.65, 3.1]}
@@ -409,9 +416,10 @@ export function HomeScene({
       />
       <Prop url="home/toilet" position={[2.95, 0, -0.2]} rotationY={-Math.PI / 2} />
       <Poster kind="osaka" position={[-2.45, 1.75, -2.79]} />
-      <WindowView rain={rain} night={yubin} />
+      <WindowView rain={rain} night={dark} />
       <Calendar day={rain ? AME_DAY : yubin ? YUBIN_DAY : undefined} />
       {yubin && <YubinHomeExtras />}
+      {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (
         <Interactable
           id="umbrella"
@@ -504,6 +512,40 @@ export function HomeScene({
       </Interactable>
       <Ready />
     </>
+  );
+}
+
+/**
+ * 玄関の ドアに はった メモ（夜に 地図で 決めた 家を 出る 時間。docs/design/21_行き方を調べる.md）。
+ * 黄色い 紙に こい 字（明るい 地なので こい 字で よい）。字は 時刻と「家を 出る」だけ（ふりがなは text-canvas が 付ける）。
+ */
+function LeaveNote({ time }: { time: string }) {
+  const label = t("route.leaveHome");
+  return (
+    <CanvasPanel
+      width={0.26}
+      height={0.24}
+      ppm={900}
+      position={[3.08, 1.42, 1.4]}
+      rotation={[0, -Math.PI / 2, 0]}
+      fontText={label + time}
+      deps={[time]}
+      draw={(ctx, w, h) => {
+        ctx.fillStyle = "#ffe680";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#f2c94c";
+        ctx.fillRect(0, 0, w, h * 0.1);
+        ctx.fillStyle = "#3b2c23";
+        ctx.font = `900 ${h * 0.38}px ${FONT_FAMILY}`;
+        ctx.textAlign = "center";
+        ctx.fillText(time, w / 2, h * 0.56);
+        drawRuby(ctx, label, w / 2, h * 0.88, {
+          size: h * 0.16,
+          color: "#3b2c23",
+          align: "center",
+        });
+      }}
+    />
   );
 }
 
