@@ -34,6 +34,7 @@ import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import hajimete from "@content/stages/hajimete.json";
+import shiyosho from "@content/stages/shiyosho.json";
 import shokudo from "@content/stages/shokudo.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import type { SceneId, WordEntry } from "@/content/schema";
@@ -167,6 +168,7 @@ const STAGES = [
   ame,
   skillsheet,
   hajimete,
+  shiyosho,
   shokudo,
   kyoto,
 ] as {

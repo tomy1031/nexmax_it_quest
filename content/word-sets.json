@@ -156,18 +156,21 @@
     {
       "id": "w7",
       "label": "第7週",
-      "title": "仕様書と 社員食堂",
+      "title": "作る・確かめる・社員食堂",
       "case": "SES ネオンモール",
-      "test": 6,
+      "test": 7,
       "words": [
-        {
-          "id": "shiyosho"
-        },
         {
           "id": "point"
         },
         {
-          "id": "waribiki"
+          "id": "keisan"
+        },
+        {
+          "id": "bai"
+        },
+        {
+          "id": "miman"
         },
         {
           "id": "ijo"
@@ -176,56 +179,54 @@
           "id": "bango"
         },
         {
-          "id": "test"
+          "id": "kimaru"
         },
         {
-          "id": "nedan"
+          "id": "teishoku"
         },
         {
-          "id": "zeikomi"
+          "id": "kekka"
         },
         {
-          "id": "point-card"
+          "id": "waribiki"
         },
         {
-          "id": "shiharai"
-        },
-        {
-          "id": "kyuryo"
-        },
-        {
-          "id": "touch"
-        },
-        {
-          "id": "seki"
-        },
-        {
-          "id": "kaiwa"
-        },
-        {
-          "id": "hanashikakeru"
-        },
-        {
-          "id": "self-regi"
-        },
-        {
-          "id": "shainshokudo"
+          "id": "hangaku"
         },
         {
           "id": "higawari"
         },
         {
-          "id": "teishoku"
+          "id": "kaitearu"
+        },
+        {
+          "id": "kaiteinai"
+        },
+        {
+          "id": "shitsumon"
+        },
+        {
+          "id": "kaito"
+        },
+        {
+          "id": "sodan"
+        },
+        {
+          "id": "shainshokudo"
+        },
+        {
+          "id": "shiyosho"
         },
         {
           "id": "tore"
         }
       ],
       "apart": [
-        ["point", "point-card"],
-        ["nedan", "zeikomi"],
-        ["shiharai", "touch"],
-        ["kaiwa", "hanashikakeru"],
+        ["kaitearu", "kaiteinai"],
+        ["waribiki", "hangaku"],
+        ["shitsumon", "kaito"],
+        ["ijo", "miman"],
+        ["kekka", "kaito"],
         ["higawari", "teishoku"]
       ]
     }

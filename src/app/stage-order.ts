@@ -41,6 +41,7 @@ export type StageTab =
   | "kyoto"
   | "skillsheet"
   | "hajimete"
+  | "shiyosho"
   | "shokudo";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
@@ -157,10 +158,10 @@ const LINES: readonly Line[] = [
   { tab: "nippo",      save: "nippo",       area: "request", labelKey: "select.tabNippo",      icon: "📝", roof: "#e08a3c", wall: "#fff4e6", kind: "flat" },
   { tab: "kintai",     save: "kintai",      area: "request", labelKey: "select.tabKintai",     icon: "⏰", roof: "#d9772b", wall: "#fff1e2", kind: "flat" },
 
-  // ── 仕事 ── SES ネオンモール（第5〜9週。あとで shiyosho・shokudo・card・kisha）
+  // ── 仕事 ── SES ネオンモール（第5〜9週。あとで card・kisha）
   { tab: "skillsheet", save: "skillsheet",  area: "ses",     labelKey: "select.tabSkillsheet", icon: "📄", roof: "#3d5a8a", wall: "#f1f4fa", kind: "tall" },
   { tab: "hajimete",   save: "hajimete",    area: "ses",     labelKey: "select.tabHajimete",   icon: "🪪", roof: "#2f7f86", wall: "#eef7f6", kind: "tall" },
-  // 社員食堂: shiyosho の 次に 置く 予定（shiyosho は 別の 作業で 足す。docs/design/19_案件の構成.md §2）
+  { tab: "shiyosho",   save: "shiyosho",    area: "ses",     labelKey: "select.tabShiyosho",   icon: "🧩", roof: "#5a4fb0", wall: "#f1effb", kind: "tall" },
   { tab: "shokudo",    save: "shokudo",     area: "ses",     labelKey: "select.tabShokudo",    icon: "🍱", roof: "#d9674f", wall: "#fff3ee", kind: "shop" },
 
   // ── 仕事 ── 受託 Aoba（第10〜12週。あとで aoba-seiri）

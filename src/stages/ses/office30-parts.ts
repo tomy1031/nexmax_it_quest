@@ -670,3 +670,72 @@ export function drawPhoto(ctx: CanvasRenderingContext2D, w: number, h: number) {
 
 /** 写真の 中の 赤い 枠の 位置（写真の 左上からの 割合）。 */
 export const PHOTO_ALERT = { x: 0.65, y: 0.16, w: 0.34, h: 0.5 };
+
+/**
+ * 窓の 横の モニターに 出す、2つの 店の レシート（docs/design/19_案件の構成.md §10-1。「仕様書の とおりに 作る」の 場面5・6）。
+ * mismatch = 自分で 決めた とき（A店 4ポイント・B店 2ポイント。赤い ✕）／ match = 仕様書が 直った あと（どちらも 2ポイント。緑の ○）。
+ * こい 地の 上の 字は 白（tomy さん 2026-11-22）。
+ */
+export function drawShops(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  kind: "mismatch" | "match",
+) {
+  const ok = kind === "match";
+  ctx.fillStyle = "#1f3b4d";
+  ctx.fillRect(0, 0, w, h);
+  drawRuby(ctx, t("neon.shopsTitle"), w / 2, h * 0.16, {
+    size: h * 0.075,
+    color: WHITE,
+    align: "center",
+  });
+  drawRuby(ctx, t("neon.halfItem"), w / 2, h * 0.3, {
+    size: h * 0.06,
+    color: WHITE,
+    align: "center",
+  });
+  const shops: [string, number][] = [
+    [t("neon.shopA"), ok ? 2 : 4],
+    [t("neon.shopB"), 2],
+  ];
+  const cw = w * 0.36;
+  const ch = h * 0.42;
+  shops.forEach(([name, n], i) => {
+    const x = i === 0 ? w * 0.08 : w * 0.56;
+    const y = h * 0.37;
+    ctx.fillStyle = "#fffdf7";
+    roundRect(ctx, x, y, cw, ch, h * 0.025);
+    ctx.fill();
+    drawRuby(ctx, name, x + cw / 2, y + ch * 0.36, {
+      size: h * 0.065,
+      color: "#1f2328",
+      align: "center",
+    });
+    drawRuby(ctx, t("neon.pointsN", { n }), x + cw / 2, y + ch * 0.8, {
+      size: h * 0.08,
+      color: ok ? "#1a7f37" : "#b3261e",
+      align: "center",
+    });
+  });
+  // まん中の しるし（✕ か ○）
+  ctx.strokeStyle = ok ? "#5fd38d" : "#ff6b5e";
+  ctx.lineWidth = h * 0.03;
+  const cx = w / 2;
+  const cy = h * 0.58;
+  const r = h * 0.06;
+  ctx.beginPath();
+  if (ok) ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  else {
+    ctx.moveTo(cx - r, cy - r);
+    ctx.lineTo(cx + r, cy + r);
+    ctx.moveTo(cx + r, cy - r);
+    ctx.lineTo(cx - r, cy + r);
+  }
+  ctx.stroke();
+  drawRuby(ctx, t(ok ? "neon.match" : "neon.mismatch"), w / 2, h * 0.93, {
+    size: h * 0.07,
+    color: WHITE,
+    align: "center",
+  });
+}
