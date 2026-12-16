@@ -57,12 +57,12 @@ export function StageAvatarOverlay({
       </group>
 
       {/* となりでふわふわ浮かぶ 3D ネクマックス */}
-      <FloatingBuddy position={[0.68, 0.08, 0.1]} />
+      <FloatingBuddy low={low} position={[0.68, 0.08, 0.1]} />
     </Canvas>
   );
 }
 
-function FloatingBuddy({ position }: { position: [number, number, number] }) {
+function FloatingBuddy({ position, low }: { position: [number, number, number]; low: boolean }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((state) => {
     if (!ref.current) return;
@@ -73,7 +73,7 @@ function FloatingBuddy({ position }: { position: [number, number, number] }) {
   return (
     <group ref={ref} position={position} scale={0.78}>
       <Suspense fallback={null}>
-        <NexmaxModel motion="wave" face="happy" />
+        <NexmaxModel motion="wave" face="happy" outline={!low} lightFace={low} />
       </Suspense>
     </group>
   );

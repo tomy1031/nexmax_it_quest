@@ -100,7 +100,7 @@ export function StageHubScene<Id extends string | number>({
       </group>
 
       {/* ネクマックス（アバターのとなりでふわふわ浮かぶ案内役） */}
-      <FloatingNexmax position={[-0.38, 0.45, 0.62]} />
+      <FloatingNexmax low={low} position={[-0.38, 0.45, 0.62]} />
     </Canvas>
   );
 }
@@ -135,7 +135,7 @@ function RainbowSkyBackdrop() {
   );
 }
 
-function FloatingNexmax({ position }: { position: [number, number, number] }) {
+function FloatingNexmax({ position, low }: { position: [number, number, number]; low: boolean }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((state) => {
     if (!ref.current) return;
@@ -146,7 +146,7 @@ function FloatingNexmax({ position }: { position: [number, number, number] }) {
   return (
     <group ref={ref} position={position} scale={0.78}>
       <Suspense fallback={null}>
-        <NexmaxModel motion="wave" face="happy" />
+        <NexmaxModel motion="wave" face="happy" outline={!low} lightFace={low} />
       </Suspense>
     </group>
   );
