@@ -1,3 +1,4 @@
+import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { TownMap } from "@/app/TownMap";
 import { currentSeason } from "@/lib/season";
 import { shopWordCount } from "@/lib/word-places";
@@ -17,7 +18,12 @@ import {
 import { dayClockOfArea, stepMarks } from "@/app/day-clock";
 import { fetchOpenUntil, useAppSettings } from "@/lib/app-settings";
 import { DayClock } from "@/ui/DayClock";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { AdvancedStageCard } from "@/app/AdvancedStageCard";
+import { StagePlayControls } from "@/app/StagePlayControls";
+import { nextRequiredStage } from "@/app/stage-next";
+import { lockExempt } from "@/stages/lock-gate";
+import { sectionTitle } from "@/app/admin/stages";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
@@ -69,11 +75,14 @@ import { WHYS } from "@/lib/whys";
 import { GameIcon } from "@/ui/GameIcon";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
-import { IconPlay } from "@/ui/icons";
 import { NippoResume } from "@/ui/nippo/NippoNote";
 
 const BASE = import.meta.env.BASE_URL;
 const REACTIONS: ChibiMotion[] = ["wave", "cheer", "twirl"];
+const StageReviewContext = createContext<{
+  reviewFor: string | null;
+  setReviewFor: (stageId: string | null) => void;
+}>({ reviewFor: null, setReviewFor: () => undefined });
 
 /**
  * ステージ選択の背景画像（nanobanana 生成・エリア別。今後の構成変更時も差し替えやすい 1か所管理）。
@@ -258,12 +267,21 @@ function DailyQuizShortcut({
 }
 
 export function StageSelect() {
+  const [reviewFor, setReviewFor] = useState<string | null>(null);
+  return (
+    <StageReviewContext.Provider value={{ reviewFor, setReviewFor }}>
+      <StageSelectView />
+    </StageReviewContext.Provider>
+  );
+}
+
+function StageSelectView() {
   const [, navigate] = useLocation();
   const progress = useGame((s) => s.stages.stage1);
   const avatar = useGame((s) => s.avatar);
   const profile = useGame((s) => s.profile);
-  const resetStage = useGame((s) => s.resetStage);
-  const [chapters, setChapters] = useState(false);
+  const { reviewFor, setReviewFor } = useContext(StageReviewContext);
+  const reviewFromPlanet = useRef(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState<QuizMode | null>(null);
   const [certsOpen, setCertsOpen] = useState(false);
@@ -283,7 +301,6 @@ export function StageSelect() {
   const [motion, setMotion] = useState<ChibiMotion>("wave");
   const [hoverStart, setHoverStart] = useState(false);
   const cleared = Boolean(progress?.cleared);
-  const resume = progress?.section;
   const search = useSearch();
   // 管理者（DB の profiles.is_admin）は、全部の ステージを はじめから 開ける（tomy さん 2026-12-09）
   const isAdmin = useAuth((s) => s.isAdmin);
@@ -410,11 +427,27 @@ export function StageSelect() {
   const allSpots = townAreas.flatMap((a) => a.spots);
   const totalCleared = allSpots.filter((s) => s.cleared).length;
   const totalStages = allSpots.length;
-  const nextStage = states.find((s) => s.next)?.node;
+  const nextTask = nextRequiredStage(savedStages, openUntil, {
+    unlockAll: unlockParam,
+    sectionExempt: lockExempt(),
+  });
+  const reviewTask = [...states]
+    .reverse()
+    .find(
+      (state) =>
+        state.open &&
+        state.started &&
+        state.node.road === "work" &&
+        !isOptionalStageExperience(state.node.save),
+    );
   const selectedArea = enteringArea ?? hoveredArea ?? focusedArea ?? activeArea;
 
-  const selectStage = (id: StageTab) => {
+  const selectStage = (id: StageTab, review = false) => {
     playSfx("click");
+    reviewFromPlanet.current = review;
+    setReviewFor(
+      review ? (states.find((state) => state.node.tab === id)?.node.save ?? null) : null,
+    );
     setTab(id);
     setActiveArea(areaOfTab(id));
     setView("area");
@@ -552,6 +585,15 @@ export function StageSelect() {
     </div>
   );
 
+  useEffect(() => {
+    if (view !== "area" || !reviewFromPlanet.current) return;
+    reviewFromPlanet.current = false;
+    const frame = window.requestAnimationFrame(() =>
+      document.querySelector<HTMLButtonElement>('[data-testid="scene-list"] button')?.focus(),
+    );
+    return () => window.cancelAnimationFrame(frame);
+  }, [view, reviewFor]);
+
   return (
     <main
       className="bg-pastel-page relative h-full w-full overflow-hidden"
@@ -616,10 +658,15 @@ export function StageSelect() {
               .osaka-heading button { display:flex;justify-content:center;font-size:11px; min-height:36px;
                 padding:3px 4px; gap:5px; }
               .osaka-heading button svg { width:16px;height:16px; }
-              .osaka-drag { grid-row:2;grid-column:1;z-index:20;width:100%; flex-direction:row;
-                justify-content:space-between; align-items:center;gap:4px;margin:0; }
-              .osaka-drag > * { min-width:0;padding:4px 7px;font-size:11px;gap:4px; }
-              .osaka-drag > div { font-size:10px;text-align:center; }
+              .osaka-drag { grid-row:2;grid-column:1;z-index:20;width:100%;
+                align-items:stretch;gap:4px;margin:0; }
+              .osaka-drag > * { min-width:0; }
+              .osaka-next-task { width:100%; padding:6px 8px; gap:6px; }
+              .osaka-next-task > span:first-of-type { font-size:12px; }
+              .osaka-task-extras { gap:4px; }
+              .osaka-task-extras > * { font-size:10px;gap:4px;padding:4px 6px; }
+              .osaka-task-extras svg { width:14px;height:14px; }
+              .osaka-task-extras .osaka-drag-hint { font-size:10px; }
               .osaka-globe { position:relative; inset:auto; grid-row:3;grid-column:1; min-width:0;
                 margin-inline:-5px; align-self:stretch; }
               .osaka-footer { grid-row:4;grid-column:1;z-index:20;margin-top:0;gap:5px; }
@@ -743,29 +790,54 @@ export function StageSelect() {
               {topMenuButtons}
             </header>
 
-            {/* ぐるぐる回せる案内ピル（画面上部中央・惑星のじゃまにならない位置） */}
-            <div className="osaka-drag mx-auto mt-1.5 flex flex-col items-start gap-2">
-              <NippoResume />
-              {nextStage && (
+            {/* 仕事へ 進む ボタンと、日報・復習は 別の 行に する。 */}
+            <div className="osaka-drag mx-auto mt-1.5 flex max-w-[min(100%,460px)] flex-col items-start gap-2">
+              {nextTask && (
                 <button
                   type="button"
                   data-testid="next-stage-shortcut"
-                  className="pointer-events-auto flex items-center gap-2 rounded-2xl border-2 border-white bg-[#fff4cf] px-3 py-2 text-sm font-black text-[#183f50] shadow-md hover:bg-white focus-visible:outline-4 focus-visible:outline-[#184985]"
-                  onClick={() => selectStage(nextStage.tab)}
+                  data-stage={nextTask.stageId}
+                  data-section={nextTask.sectionId}
+                  className="osaka-next-task pointer-events-auto flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border-2 border-white bg-[#fff2c4] px-3 py-2 text-left text-sm font-black text-[#183f50] shadow-md hover:bg-white focus-visible:outline-4 focus-visible:outline-[#184985]"
+                  onClick={() => {
+                    playSfx("click");
+                    navigate(nextTask.href);
+                  }}
                 >
-                  <GameIcon name="star" className="size-5" />
-                  <span className="flex flex-col items-start gap-0.5">
+                  <GameIcon name="star" className="size-5 shrink-0" />
+                  <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 leading-relaxed">
                     <span className="text-[11px] text-[#72501d]">
-                      <RubyText text={t("select.nextTitle")} />
+                      <RubyText text={t("select.nextItTask")} />
                     </span>
-                    <RubyText text={t(nextStage.labelKey)} />
+                    <RubyText text={t(nextTask.titleKey)} />
+                    {nextTask.sectionId && (
+                      <span className="text-[11px] text-[#72501d]" data-testid="next-stage-section">
+                        <RubyText text={sectionTitle(nextTask.stageId, nextTask.sectionId)} />
+                      </span>
+                    )}
                   </span>
-                  <span aria-hidden="true">→</span>
+                  <span className="rounded-full bg-[#235d6e] px-2.5 py-1 text-center text-xs leading-relaxed text-white">
+                    <RubyText text={t(nextTask.sectionId ? "select.continue" : "select.start")} />
+                    <span aria-hidden="true"> →</span>
+                  </span>
                 </button>
               )}
-              <div className="pointer-events-auto flex items-center gap-2 rounded-full border-2 border-white/90 bg-[#235d6e]/90 px-4 pt-2 pb-1.5 text-xs font-extrabold text-white shadow-md">
-                <span aria-hidden>🌏</span>
-                <RubyText text={t("select.planetDrag")} />
+              <div className="osaka-task-extras flex min-w-0 flex-wrap items-center gap-2">
+                <NippoResume />
+                {reviewTask && (
+                  <button
+                    type="button"
+                    className="btn btn-sub pointer-events-auto min-h-11 px-3 py-1 text-xs"
+                    data-testid="next-stage-review"
+                    onClick={() => selectStage(reviewTask.node.tab, true)}
+                  >
+                    <RubyText text={t("select.chapters")} />
+                  </button>
+                )}
+                <div className="osaka-drag-hint pointer-events-auto flex items-center gap-2 rounded-full border-2 border-white/90 bg-[#235d6e]/90 px-3 pt-2 pb-1.5 text-xs font-extrabold text-white shadow-md">
+                  <span aria-hidden>🌏</span>
+                  <RubyText text={t("select.planetDrag")} />
+                </div>
               </div>
             </div>
 
@@ -1427,6 +1499,27 @@ export function StageSelect() {
                           </p>
                         </div>
 
+                        <StagePlayControls stageId="stage1" onPlay={go} onHover={setHoverStart}>
+                          <button
+                            type="button"
+                            className="btn btn-sub min-h-11"
+                            onClick={() => setReviewFor(reviewFor === "stage1" ? null : "stage1")}
+                            aria-expanded={reviewFor === "stage1"}
+                            data-testid="stage1-chapters"
+                          >
+                            <RubyText text={t("select.chapters")} />
+                          </button>
+                          {cleared && (
+                            <button
+                              type="button"
+                              className="btn btn-sky min-h-11"
+                              onClick={() => navigate("/certificate/stage1")}
+                            >
+                              <RubyText text={t("select.certificate")} />
+                            </button>
+                          )}
+                        </StagePlayControls>
+
                         {/* ミニ路線バー（家 → 天王寺 → 本町 → 阿波座） */}
                         <div className="cream-box rounded-2xl px-3.5 py-2.5">
                           <p className="text-cocoa mb-1.5 text-xs font-extrabold">
@@ -1457,64 +1550,7 @@ export function StageSelect() {
                           />
                         </p>
 
-                        <div className="mt-1 flex flex-wrap gap-2">
-                          {resume ? (
-                            <>
-                              <button
-                                type="button"
-                                className="btn btn-gold"
-                                onClick={() => go(resume)}
-                                onMouseEnter={() => setHoverStart(true)}
-                                onMouseLeave={() => setHoverStart(false)}
-                                data-testid="stage1-continue"
-                              >
-                                <IconPlay className="h-4 w-4" />
-                                <RubyText text={t("select.continue")} />
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-sub"
-                                onClick={() => {
-                                  resetStage("stage1");
-                                  go();
-                                }}
-                              >
-                                <RubyText text={t("select.restart")} />
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              className="btn btn-gold"
-                              onClick={() => go()}
-                              onMouseEnter={() => setHoverStart(true)}
-                              onMouseLeave={() => setHoverStart(false)}
-                              data-testid="stage1-start"
-                            >
-                              <IconPlay className="h-4 w-4" />
-                              <RubyText text={t("select.start")} />
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            className="btn btn-sub"
-                            onClick={() => setChapters(!chapters)}
-                            data-testid="stage1-chapters"
-                          >
-                            <RubyText text={t("select.chapters")} />
-                          </button>
-                          {cleared && (
-                            <button
-                              type="button"
-                              className="btn btn-sky"
-                              onClick={() => navigate("/certificate/stage1")}
-                            >
-                              <RubyText text={t("select.certificate")} />
-                            </button>
-                          )}
-                        </div>
-
-                        {chapters && (
+                        {reviewFor === "stage1" && (
                           <SceneList
                             stageId="stage1"
                             chapters={stage1.chapters}
@@ -1586,26 +1622,7 @@ export function StageSelect() {
 
                   {/* ランチの 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/07 の「初級と上級」） */}
                   {tab === "life" && (
-                    <button
-                      type="button"
-                      className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                      disabled={!lunchOpen}
-                      onClick={() => navigate("/stage/lunch-adv")}
-                      data-testid="lunch-adv-start"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-ink text-lg font-extrabold">
-                          🔥 <RubyText text={t("life.adv")} />
-                          {advCleared && " ✓"}
-                        </span>
-                        <span className="text-cocoa text-sm font-bold">
-                          <RubyText text={t("life.advLead")} />
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-2xl">
-                        ▶
-                      </span>
-                    </button>
+                    <AdvancedStageCard id="lunch-adv" unlocked={lunchOpen} cleared={advCleared} />
                   )}
 
                   {/* 2日目の 朝: 電話の 取り次ぎ（docs/design/12_1日目の流れ.md §1-10） */}
@@ -1668,26 +1685,11 @@ export function StageSelect() {
 
                   {/* 飲み会の 上級（お酌・部長との 会話・割り勘。はじめから 選んで よい。docs/design/08 §3-1b） */}
                   {tab === "nomikai" && (
-                    <button
-                      type="button"
-                      className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                      disabled={!nomikaiOpen}
-                      onClick={() => navigate("/stage/nomikai-adv")}
-                      data-testid="nomikai-adv-start"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-ink text-lg font-extrabold">
-                          🔥 <RubyText text={t("life.adv")} />
-                          {nomikaiAdvCleared && " ✓"}
-                        </span>
-                        <span className="text-cocoa text-sm font-bold">
-                          <RubyText text={t("nomikai.advLead")} />
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-2xl">
-                        ▶
-                      </span>
-                    </button>
+                    <AdvancedStageCard
+                      id="nomikai-adv"
+                      unlocked={nomikaiOpen}
+                      cleared={nomikaiAdvCleared}
+                    />
                   )}
 
                   {/* コンビニで 昼ご飯（docs/design/08_ランチと飲み会.md §4） */}
@@ -1866,26 +1868,11 @@ export function StageSelect() {
                   )}
                   {/* 電話 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §11-7） */}
                   {tab === "denwa" && (
-                    <button
-                      type="button"
-                      className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                      disabled={!denwaOpen}
-                      onClick={() => navigate("/stage/denwa-adv")}
-                      data-testid="denwa-adv-start"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-ink text-lg font-extrabold">
-                          🔥 <RubyText text={t("life.adv")} />
-                          {denwaAdvCleared && " ✓"}
-                        </span>
-                        <span className="text-cocoa text-sm font-bold">
-                          <RubyText text={t("denwa.advLead")} />
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-2xl">
-                        ▶
-                      </span>
-                    </button>
+                    <AdvancedStageCard
+                      id="denwa-adv"
+                      unlocked={denwaOpen}
+                      cleared={denwaAdvCleared}
+                    />
                   )}
 
                   {/* 情報セキュリティの 研修（1日目の 午後。docs/design/12_1日目の流れ.md §5-2） */}
@@ -1928,26 +1915,11 @@ export function StageSelect() {
 
                   {/* 質問 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §12-8） */}
                   {tab === "shitsumon" && (
-                    <button
-                      type="button"
-                      className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                      disabled={!shitsumonOpen}
-                      onClick={() => navigate("/stage/shitsumon-adv")}
-                      data-testid="shitsumon-adv-start"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-ink text-lg font-extrabold">
-                          🔥 <RubyText text={t("life.adv")} />
-                          {shitsumonAdvCleared && " ✓"}
-                        </span>
-                        <span className="text-cocoa text-sm font-bold">
-                          <RubyText text={t("shitsumon.advLead")} />
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-2xl">
-                        ▶
-                      </span>
-                    </button>
+                    <AdvancedStageCard
+                      id="shitsumon-adv"
+                      unlocked={shitsumonOpen}
+                      cleared={shitsumonAdvCleared}
+                    />
                   )}
 
                   {/* 本番で エラー（障害対応。docs/design/09_チケットと朝礼.md §8） */}
@@ -2200,26 +2172,11 @@ export function StageSelect() {
                   )}
                   {/* ミーティングの 上級（自分で 選ぶ。初級を 終えて いなくても 選べる。docs/design/03_ステージ2.md §9） */}
                   {tab === 3 && (
-                    <button
-                      type="button"
-                      className="glass pop flex items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition hover:-translate-y-0.5 disabled:opacity-60"
-                      disabled={!stage3Open}
-                      onClick={() => navigate("/stage/stage3-adv")}
-                      data-testid="stage3-adv-start"
-                    >
-                      <span className="flex flex-col">
-                        <span className="text-ink text-lg font-extrabold">
-                          🔥 <RubyText text={t("life.adv")} />
-                          {stage3AdvCleared && " ✓"}
-                        </span>
-                        <span className="text-cocoa text-sm font-bold">
-                          <RubyText text={t("meet.advLead")} />
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-2xl">
-                        ▶
-                      </span>
-                    </button>
+                    <AdvancedStageCard
+                      id="stage3-adv"
+                      unlocked={stage3Open}
+                      cleared={stage3AdvCleared}
+                    />
                   )}
                 </div>
               </div>
@@ -2512,10 +2469,8 @@ function StageTicketCard({
 }) {
   const [, navigate] = useLocation();
   const progress = useGame((s) => s.stages[stageId]);
-  const resetStage = useGame((s) => s.resetStage);
-  const [chapters, setChapters] = useState(false);
+  const { reviewFor, setReviewFor } = useContext(StageReviewContext);
   const cleared = Boolean(progress?.cleared);
-  const resume = progress?.section;
   // 店で 見つけた ことば（07 の D5。3D の 町の 看板と 同じ 数）
   const notes = useGame((s) => s.words);
   const shopWords = shopWordCount(stageId, notes, (id) => Boolean(wordById(id)));
@@ -2540,6 +2495,14 @@ function StageTicketCard({
               </>
             )}
           </span>
+          {isOptionalStageExperience(stageId) && (
+            <span
+              className="text-ink rounded-full bg-white/90 px-2.5 pt-1 pb-0.5 text-xs font-bold"
+              data-testid="optional-experience-badge"
+            >
+              <RubyText text={t("experience.optional")} />
+            </span>
+          )}
           {cleared && (
             <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
               <GameIcon name="check" className="h-4 w-4 translate-y-[1px]" />
@@ -2598,6 +2561,28 @@ function StageTicketCard({
             ))}
           </div>
         </div>
+        <StagePlayControls stageId={stageId} unlocked={unlocked} onPlay={go} onHover={onHover}>
+          {unlocked && (
+            <button
+              type="button"
+              className="btn btn-sub min-h-11"
+              onClick={() => setReviewFor(reviewFor === stageId ? null : stageId)}
+              aria-expanded={reviewFor === stageId}
+              data-testid={`${stageId}-chapters`}
+            >
+              <RubyText text={t("select.chapters")} />
+            </button>
+          )}
+          {cleared && certificate && (
+            <button
+              type="button"
+              className="btn btn-sky min-h-11"
+              onClick={() => navigate(`/certificate/${stageId}`)}
+            >
+              <RubyText text={t("select.certificate")} />
+            </button>
+          )}
+        </StagePlayControls>
         <p className="text-cocoa text-sm font-bold" data-testid={`${stageId}-info`}>
           <RubyText
             text={t("select.info", {
@@ -2623,66 +2608,7 @@ function StageTicketCard({
             </span>
           </p>
         )}
-        <div className="mt-1 flex flex-wrap gap-2">
-          {resume && unlocked ? (
-            <>
-              <button
-                type="button"
-                className="btn btn-gold"
-                onClick={() => go(resume)}
-                onMouseEnter={() => onHover(true)}
-                onMouseLeave={() => onHover(false)}
-                data-testid={`${stageId}-continue`}
-              >
-                <IconPlay className="h-4 w-4" />
-                <RubyText text={t("select.continue")} />
-              </button>
-              <button
-                type="button"
-                className="btn btn-sub"
-                onClick={() => {
-                  resetStage(stageId);
-                  go();
-                }}
-              >
-                <RubyText text={t("select.restart")} />
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-gold disabled:opacity-60"
-              onClick={() => go()}
-              onMouseEnter={() => onHover(unlocked)}
-              onMouseLeave={() => onHover(false)}
-              disabled={!unlocked}
-              data-testid={`${stageId}-start`}
-            >
-              <IconPlay className="h-4 w-4" />
-              <RubyText text={t("select.start")} />
-            </button>
-          )}
-          {unlocked && (
-            <button
-              type="button"
-              className="btn btn-sub"
-              onClick={() => setChapters(!chapters)}
-              data-testid={`${stageId}-chapters`}
-            >
-              <RubyText text={t("select.chapters")} />
-            </button>
-          )}
-          {cleared && certificate && (
-            <button
-              type="button"
-              className="btn btn-sky"
-              onClick={() => navigate(`/certificate/${stageId}`)}
-            >
-              <RubyText text={t("select.certificate")} />
-            </button>
-          )}
-        </div>
-        {chapters && unlocked && (
+        {reviewFor === stageId && unlocked && (
           <SceneList
             stageId={stageId}
             chapters={stage.chapters}

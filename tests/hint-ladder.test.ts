@@ -5,6 +5,7 @@ import {
   initialLadder,
   ladderTarget,
   ladderTiming,
+  objectiveAutomaticHintCount,
   objectiveHintLevel,
   pressLadder,
   shouldNudge,
@@ -153,6 +154,19 @@ describe("3D の 目当ての 自動の 段（runner と TesterController で �
     expect(objectiveHintLevel(70, 3, false)).toBe(3);
     expect(objectiveHintLevel(999, 1, false)).toBe(1);
   });
+  it("自分で 判断する 場面だけ 3段目を 自動で 開かず、操作の 助けは 変えない", () => {
+    const ladder = hintLadder.parse({
+      words: ["bansen"],
+      look: { target: "led-boards", text: "電光掲示板を 見ましょう。" },
+      near: "北へ 行く 方面を 選びます。",
+      nearOnRequest: true,
+    });
+    expect(objectiveAutomaticHintCount(ladder, 1)).toBe(2);
+    expect(objectiveHintLevel(999, objectiveAutomaticHintCount(ladder, 1), false)).toBe(2);
+    expect(objectiveAutomaticHintCount({ ...ladder, nearOnRequest: false }, 1)).toBe(3);
+    expect(objectiveAutomaticHintCount(undefined, 1)).toBe(1);
+  });
+
   it("テスト（?fast=1）では 100分の1", () => {
     expect(objectiveHintLevel(0.25, 3, true)).toBe(1);
     expect(objectiveHintLevel(0.71, 3, true)).toBe(3);

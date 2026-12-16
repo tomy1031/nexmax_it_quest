@@ -109,7 +109,7 @@ export default function StageScreen({ stageId }: { stageId: string }) {
   const search = useSearch();
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const from = params.get("from") ?? undefined;
-  const fast = params.get("fast") === "1";
+  const fast = isDevTools && params.get("fast") === "1";
   const [gl] = useState(webglOk);
 
   useEffect(() => {

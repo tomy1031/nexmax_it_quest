@@ -19,6 +19,7 @@ import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { kanaToRomaji } from "../e2e/kana-romaji.ts";
+import { fixtureStorageState } from "./playwright_auth_fixture.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT_DIR = join(ROOT, "e2e-screens", "ui-audit");
@@ -45,14 +46,10 @@ async function waitForServer(url, timeoutMs = 15000) {
 }
 
 function startPreview() {
-  return spawn(
-    "npx",
-    ["vite", "preview", "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"],
-    {
-      cwd: ROOT,
-      stdio: ["ignore", "pipe", "pipe"],
-    },
-  );
+  return spawn(process.execPath, ["scripts/playwright_fixture_server.mjs", String(PORT)], {
+    cwd: ROOT,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
 }
 
 async function capture(page, name) {
@@ -523,7 +520,7 @@ async function auditScreenDom(page, screenName, { checkTitleStack = false } = {}
 
 async function main() {
   await mkdir(OUT_DIR, { recursive: true });
-  const baseUrl = externalUrl ?? `http://127.0.0.1:${PORT}`;
+  const baseUrl = externalUrl ?? `http://localhost:${PORT}`;
   const preview = externalUrl ? null : startPreview();
 
   let browser;
@@ -539,6 +536,7 @@ async function main() {
     });
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
+      ...(externalUrl ? {} : { storageState: fixtureStorageState(PORT) }),
       reducedMotion: "reduce",
     });
     const page = await context.newPage();

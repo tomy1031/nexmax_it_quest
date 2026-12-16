@@ -42,6 +42,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # ブラウザの 部品を apt で 入れる 前に、使わない Microsoft の apt の 置き場を 外す
+      # （その 置き場が 403 を 返すと、apt が 止まって テストが 始まらない ことが あった。2026-12-16）
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
       - run: npx playwright install --with-deps chromium
       # --fully-parallel: ファイルでは なく テスト 1本ずつで 4台に 分ける（重い ステージが 1台に 集まらない ように）
       - run: npm run e2e -- --fully-parallel --shard=${{ matrix.shard }}/4

@@ -1,6 +1,7 @@
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { useSettings } from "@/lib/store";
 import { questEvents } from "@/stages/events";
 import { hintTargetOf, usePlay } from "@/stages/play-store";
 import { isDrag } from "@/three/Interactable";
@@ -201,6 +202,7 @@ const POSE_MOTION: Record<string, { motion: NexmaxMotion; face: NexmaxFace }> = 
 const COMPANION_SCALE = 0.42;
 
 export function Companion() {
+  const lightMode = useSettings((s) => s.quality === "low");
   const line = usePlay((s) => s.line);
   // アップ（券売機・時計・信号など）の間は出さない。前に出て、見たい物をかくしてしまうため（tomy さん 2026-11-22）
   const focus = usePlay((s) => s.focus);
@@ -250,7 +252,8 @@ export function Companion() {
   return (
     <group ref={ref} scale={COMPANION_SCALE} visible={!focus}>
       <Suspense fallback={null}>
-        <NexmaxModel motion={motion} face={face} />
+        {/* 小さいモデルの濃いふちは、かるい画面では点々に見える。本体と表情の部品は残す。 */}
+        <NexmaxModel motion={motion} face={face} outline={!lightMode} lightFace={lightMode} />
       </Suspense>
     </group>
   );

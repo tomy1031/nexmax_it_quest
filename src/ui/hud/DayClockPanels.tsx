@@ -22,7 +22,13 @@ function ClockOverlay({ mode }: { mode: "today" | "complete" }) {
   const saved = useGame((s) => s.stages);
   const [ready, setReady] = useState(false);
   const day = dayClockOfSave(stageId);
-  const complete = mode === "complete";
+  const complete =
+    mode === "complete" &&
+    Boolean(
+      day?.steps.every(
+        ({ node }) => node.optionalExperience || node.save === stageId || saved[node.save]?.cleared,
+      ),
+    );
   const canGo = !complete || ready || !day;
   return (
     <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[radial-gradient(circle,rgba(205,238,255,0.55),rgba(74,52,38,0.45))] p-4">
@@ -35,7 +41,11 @@ function ClockOverlay({ mode }: { mode: "today" | "complete" }) {
           <DayClock
             day={day}
             size="big"
-            marks={stepMarks(day, saved, complete ? { allDone: true } : { now: stageId })}
+            marks={stepMarks(
+              day,
+              saved,
+              mode === "complete" ? { allDone: true, now: stageId } : { now: stageId },
+            )}
             nowKey="clock.now"
             complete={complete}
             onSequenceEnd={() => setReady(true)}

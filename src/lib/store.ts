@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { currentPlace } from "@/lib/word-places";
 import {
   dateKey,
@@ -236,6 +237,8 @@ export interface StageProgress {
   section?: string;
   cleared?: boolean;
   clearedAt?: string;
+  nonGatingExperience?: true;
+  skippedExperiences?: string[];
   /** 一度でも 終えた 場面（id）。「はじめから」でも 消さない（復習の 一覧の 印。docs/design/06_報告と復習.md）。 */
   done?: string[];
 }
@@ -323,6 +326,7 @@ interface GameState extends PersistedState {
   setProfile: (p: Partial<Profile>) => void;
   setAvatar: (a: Partial<AvatarConfig>) => void;
   setSection: (stageId: string, section: string) => void;
+  setSkippedExperiences: (stageId: string, sections: string[]) => void;
   clearStage: (stageId: string) => void;
   resetStage: (stageId: string) => void;
   /** 場面を 終えた（台本と ことば チェックが 終わった）。 */
@@ -504,6 +508,13 @@ export const useGame = create<GameState>()(
       setAvatar: (a) => set((s) => ({ avatar: { ...s.avatar, ...a } })),
       setSection: (stageId, section) =>
         set((s) => ({ stages: { ...s.stages, [stageId]: { ...s.stages[stageId], section } } })),
+      setSkippedExperiences: (stageId, sections) =>
+        set((s) => ({
+          stages: {
+            ...s.stages,
+            [stageId]: { ...s.stages[stageId], skippedExperiences: sections },
+          },
+        })),
       clearStage: (stageId) =>
         set((s) => ({
           stages: {
@@ -511,7 +522,10 @@ export const useGame = create<GameState>()(
             [stageId]: {
               ...s.stages[stageId],
               cleared: true,
-              clearedAt: new Date().toISOString(),
+              clearedAt: s.stages[stageId]?.clearedAt ?? new Date().toISOString(),
+              ...(!s.stages[stageId]?.cleared && isOptionalStageExperience(stageId)
+                ? { nonGatingExperience: true as const }
+                : {}),
               section: undefined,
             },
           },
@@ -602,6 +616,8 @@ interface SettingsState {
   qualityAuto?: boolean;
   textScale: 1 | 1.15 | 1.3;
   sound: boolean;
+  /** 自動読み上げの明示設定。保存キーは互換性のため維持。空のIDはログインしていない人。 */
+  teacherDialogueAudio: Record<string, boolean>;
   /** やることリストで、できたものを かくす。 */
   hideDoneTodos?: boolean;
   /** 右上のメモを大きく出す。 */
@@ -622,6 +638,7 @@ export const useSettings = create<SettingsState>()(
       qualityAuto: false,
       textScale: 1,
       sound: true,
+      teacherDialogueAudio: {},
       setSettings: (s) => set(s),
     }),
     {

@@ -68,7 +68,7 @@
   "levels": { "study": "勉強して います", "can": "できます" },
   "fields": [
     { "id": "skill", "name": "スキル", "explain": "できる ことです。言語や ツールを 書きます。" },
-    { "id": "keiken", "name": "経験", "explain": "今まで した 仕事です。" },
+    { "id": "keiken", "name": "経験", "explain": "仕事や 学校で、自分が した ことです。" },
     { "id": "tokui", "name": "得意な こと", "explain": "上手に できる ことです。" },
     { "id": "pr", "name": "自己PR", "explain": "自分の いい 所を 伝える 文です。" }
   ],
@@ -87,28 +87,29 @@
     "pr": ["分からない ことは、すぐ 聞きます。", "毎日、新しい ことを 勉強します。"]
   },
   "keiken": {
-    "lead": "した ことの カードを 選びましょう。1枚から 3枚まで です。",
+    "lead": "自分が した ことだけ、1枚から 3枚 選びましょう。学校で アプリを 作って いない 人は、その カードを 選びません。",
     "max": 3,
     "cards": [
       {
         "id": "test-bug",
         "icon": "🐞",
-        "text": "テストを して、バグを 報告しました。",
+        "text": "IT Questで テストを して、バグを 報告する 練習を しました。",
         "when": ["stage2"]
       },
       {
         "id": "kyaku-shitsumon",
         "icon": "🗣️",
-        "text": "お客さまの 話を 聞いて、質問しました。",
+        "text": "IT Questで お客さまに 質問する 練習を しました。",
         "when": ["stage3"]
       },
       {
         "id": "code-fix",
         "icon": "🔧",
-        "text": "コードを 読んで、バグを 直しました。",
+        "text": "IT Questで コードの 変更を 確認する 練習を しました。",
         "when": ["review", "shogai"]
       },
-      { "id": "school-app", "icon": "🎓", "text": "学校で アプリを 作りました。" }
+      { "id": "school-app", "icon": "🎓", "text": "学校で アプリを 作りました。" },
+      { "id": "no-work-yet", "icon": "📘", "text": "今、ITを 勉強して います。" }
     ]
   },
   "tokui": {
@@ -161,7 +162,7 @@
       { "kind": "kotoba", "id": "km", "level": 3 },
       { "kind": "kotoba", "id": "ja", "level": 1 }
     ],
-    "keiken": ["school-app"],
+    "keiken": ["no-work-yet"],
     "tokui": "調べる ことが 得意です。",
     "pr": ["私は 分からない ことを すぐ 聞きます。"]
   }

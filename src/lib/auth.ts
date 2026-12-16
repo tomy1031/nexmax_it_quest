@@ -1,9 +1,9 @@
 import { create } from "zustand";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
+import { BASE_URL, isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
 
 /**
- * Google ログイン（Supabase）。設定が無いときは何もしない（デモモード）。
+ * Google ログイン（Supabase）。設定が無いときは外部に接続しない。
  * supabase-js は大きいので、ログインを使うときだけ読みこむ。
  *
  * Supabase は academy と同じプロジェクト（学生の Google ログインと、管理者の印を共通にする。tomy さん 2026-11-23
@@ -17,6 +17,7 @@ interface AuthState {
   email: string | null;
   /** DB で管理者になっている人か（profiles.is_admin）。ログインしていないときは false。 */
   isAdmin: boolean;
+  adminStatus: "checking" | "ready" | "unavailable";
   /** ログインの道（Supabase）が使えないとき、その理由（画面に出す）。 */
   problem: "unreachable" | null;
 }
@@ -26,10 +27,16 @@ export const useAuth = create<AuthState>(() => ({
   session: null,
   email: null,
   isAdmin: false,
+  adminStatus: "ready",
   problem: null,
 }));
 
 let client: Promise<SupabaseClient> | null = null;
+
+/** 音声の既定値には、本人確認と講師権限の確認を終えたアカウントだけを使う。 */
+export function verifiedTeacherId(s: AuthState): string | null {
+  return s.isAdmin ? (s.session?.user.id ?? null) : null;
+}
 
 /** Supabase の口（ログインした人として DB を読み書きするときにも使う）。 */
 export function supabaseClient(): Promise<SupabaseClient> {
@@ -41,11 +48,12 @@ export function supabaseClient(): Promise<SupabaseClient> {
   return client;
 }
 
-async function refreshAdmin(session: Session | null): Promise<void> {
-  if (!session) {
-    useAuth.setState({ isAdmin: false });
-    return;
-  }
+async function refreshAdmin(session: Session, n: number): Promise<void> {
+  const isCurrent = () =>
+    n === verification && useAuth.getState().session?.access_token === session.access_token;
+  const timeout = window.setTimeout(() => {
+    if (isCurrent()) useAuth.setState({ isAdmin: false, adminStatus: "unavailable" });
+  }, 8000);
   try {
     const supabase = await supabaseClient();
     const { data, error } = await supabase
@@ -54,10 +62,15 @@ async function refreshAdmin(session: Session | null): Promise<void> {
       .eq("id", session.user.id)
       .maybeSingle();
     // 別の人に入れかわっていたら使わない
-    if (useAuth.getState().session?.user.id !== session.user.id) return;
-    useAuth.setState({ isAdmin: !error && data?.is_admin === true });
+    if (!isCurrent()) return;
+    useAuth.setState({
+      isAdmin: !error && data?.is_admin === true,
+      adminStatus: error ? "unavailable" : "ready",
+    });
   } catch {
-    useAuth.setState({ isAdmin: false });
+    if (isCurrent()) useAuth.setState({ isAdmin: false, adminStatus: "unavailable" });
+  } finally {
+    window.clearTimeout(timeout);
   }
 }
 
@@ -69,6 +82,7 @@ async function loginServiceOk(): Promise<boolean> {
   try {
     const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
       headers: { apikey: SUPABASE_ANON_KEY },
+      signal: AbortSignal.timeout(8000),
     });
     return res.ok;
   } catch {
@@ -76,28 +90,111 @@ async function loginServiceOk(): Promise<boolean> {
   }
 }
 
+let verification = 0;
+let eventGeneration = 0;
+
+function clearSession() {
+  ++verification;
+  ++eventGeneration;
+  useAuth.setState({
+    ready: true,
+    session: null,
+    email: null,
+    isAdmin: false,
+    adminStatus: "ready",
+  });
+}
+
+/** 端末に保存した情報だけで体験を開かない。Supabase が本人を確かめたあとに状態を渡す。 */
+async function verifySession(supabase: SupabaseClient, session: Session | null): Promise<void> {
+  if (!session) {
+    clearSession();
+    return;
+  }
+  const current = useAuth.getState().session;
+  if (current?.access_token === session.access_token) return;
+  if (current && current.user.id !== session.user.id) {
+    useAuth.setState({
+      ready: false,
+      session: null,
+      email: null,
+      isAdmin: false,
+      adminStatus: "checking",
+    });
+  }
+  const n = ++verification;
+  const deadline = window.setTimeout(() => {
+    if (n !== verification) return;
+    clearSession();
+    useAuth.setState({ problem: "unreachable" });
+  }, 8000);
+  try {
+    const { data, error } = await supabase.auth.getUser(session.access_token);
+    if (n !== verification) return;
+    if (error || !data.user || data.user.id !== session.user.id) {
+      clearSession();
+      if (error && (!error.status || error.status >= 500))
+        useAuth.setState({ problem: "unreachable" });
+      return;
+    }
+    const verified = { ...session, user: data.user };
+    useAuth.setState({
+      ready: true,
+      session: verified,
+      email: data.user.email ?? null,
+      isAdmin: false,
+      adminStatus: "checking",
+      problem: null,
+    });
+    void refreshAdmin(verified, n);
+  } catch {
+    if (n !== verification) return;
+    clearSession();
+    useAuth.setState({ problem: "unreachable" });
+  } finally {
+    window.clearTimeout(deadline);
+  }
+}
+
 export async function initAuth(): Promise<void> {
   if (!isSupabaseConfigured) return;
   void loginServiceOk().then((ok) => {
-    if (!ok) useAuth.setState({ problem: "unreachable" });
+    if (!ok && !useAuth.getState().session) useAuth.setState({ problem: "unreachable" });
   });
   try {
     const supabase = await supabaseClient();
     const { data, error } = await supabase.auth.getSession();
-    useAuth.setState({
-      ready: true,
-      session: data.session,
-      email: data.session?.user.email ?? null,
-      ...(error ? { problem: "unreachable" as const } : {}),
+    if (error && (!error.status || error.status >= 500))
+      useAuth.setState({ problem: "unreachable" });
+    const first = verifySession(supabase, data.session);
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
+      if (!session) {
+        clearSession();
+        return;
+      }
+      if (useAuth.getState().session?.access_token === session.access_token) return;
+      // 遅い本人・管理者の確認で、ログアウトや新しいアカウントの状態が戻らないようにする。
+      ++verification;
+      const eventId = ++eventGeneration;
+      const current = useAuth.getState().session;
+      if (current && current.user.id !== session.user.id)
+        useAuth.setState({
+          ready: false,
+          session: null,
+          email: null,
+          isAdmin: false,
+          adminStatus: "checking",
+        });
+      // Supabase の通知の中では認証の処理を待たない。
+      window.setTimeout(() => {
+        if (eventId === eventGeneration) void verifySession(supabase, session);
+      }, 0);
     });
-    void refreshAdmin(data.session);
-    supabase.auth.onAuthStateChange((_event, session) => {
-      useAuth.setState({ session, email: session?.user.email ?? null });
-      // onAuthStateChange の中で待つと supabase-js が止まることがあるので、外で読む
-      window.setTimeout(() => void refreshAdmin(session), 0);
-    });
+    await first;
   } catch {
-    useAuth.setState({ ready: true, problem: "unreachable" });
+    clearSession();
+    useAuth.setState({ problem: "unreachable" });
   }
 }
 
@@ -105,13 +202,15 @@ export async function signInWithGoogle(): Promise<void> {
   const supabase = await supabaseClient();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}settings` },
+    // すでに Supabase に 許可した URL。戻ったら アプリの タイトルを 開く。
+    options: { redirectTo: `${window.location.origin}${BASE_URL}settings` },
   });
-  if (error) useAuth.setState({ problem: "unreachable" });
+  if (error) throw error;
 }
 
 export async function signOut(): Promise<void> {
   const supabase = await supabaseClient();
-  await supabase.auth.signOut();
-  useAuth.setState({ isAdmin: false });
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+  clearSession();
 }
