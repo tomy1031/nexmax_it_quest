@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import type { AvatarConfig } from "@/lib/store";
+import { earScale, wornFaceShape } from "@/three/avatar-head";
 import {
   bagStyleOf,
   casualStyleOf,
@@ -117,7 +118,9 @@ export function AvatarHeadExtras({ config }: { config: AvatarConfig }) {
       {glasses !== "none" && <GlassesMesh style={glasses} color={gColor} />}
       {showHat && <HatMesh style={hat} color={hColor} lifted={isKig} />}
       {isSanta && <SantaHatMesh />}
-      {!isKig && !isPajama && acc !== "none" && <HeadAccessoryMesh style={acc} />}
+      {!isKig && !isPajama && acc !== "none" && (
+        <HeadAccessoryMesh style={acc} earWidth={earScale(wornFaceShape(config))} />
+      )}
       {isKig && kig === "panda" && <PandaHeadExtras />}
       {isKig && kig === "frog" && <FrogHoodMesh />}
       {isKig && kig === "shiba" && <ShibaHeadExtras />}
@@ -554,7 +557,13 @@ function HatMesh({
 
 // ── 髪・耳の かざり ────────────────────────────────────
 
-function HeadAccessoryMesh({ style }: { style: NonNullable<AvatarConfig["accessory"]> }) {
+function HeadAccessoryMesh({
+  style,
+  earWidth,
+}: {
+  style: NonNullable<AvatarConfig["accessory"]>;
+  earWidth: number;
+}) {
   const goldMat = softMaterial("#f6c945", false, undefined, "cloth");
   const pinkMat = softMaterial("#ff8eb3", false, undefined, "cloth");
   const pearlMat = softMaterial("#fffdf7", false, undefined, "skin");
@@ -588,7 +597,7 @@ function HeadAccessoryMesh({ style }: { style: NonNullable<AvatarConfig["accesso
     return (
       <group>
         {([-1, 1] as const).map((sx) => (
-          <group key={`er-${sx}`} position={[sx * 0.312, -0.072, -0.01]}>
+          <group key={`er-${sx}`} position={[sx * 0.312 * earWidth, -0.072, -0.01]}>
             <mesh material={goldMat}>
               <sphereGeometry args={[0.014, 10, 8]} />
             </mesh>
