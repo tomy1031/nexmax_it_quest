@@ -78,6 +78,8 @@ export type SpeakerId = z.infer<typeof speakerId>;
 
 export const sceneId = z.enum([
   "home",
+  /** 入社式の 前の 日の 夜の 家（行き方を 調べる。docs/design/21_行き方を調べる.md）。 */
+  "home-night",
   "street",
   "tennoji-concourse",
   "tennoji-platform",
@@ -137,6 +139,8 @@ export const panelId = z.enum([
   "nmchat",
   "avatar",
   "routemap-quiz",
+  /** 前の 日の 夜に、地図の 画面（Nexmax Map）で 会社までの 行き方を 調べて、家を 出る 時間を 決める（content/commute.json。docs/design/21_行き方を調べる.md）。 */
+  "route-search",
   "memo",
   "report",
   "certificate",
@@ -250,6 +254,7 @@ type BeatShape =
       aloha?: BeatShape[];
       santa?: BeatShape[];
     }
+  | { t: "by-arrival"; ontime: BeatShape[]; late: BeatShape[] }
   | { t: "pose"; pose: "bow" | "sit" | "stand"; anchor?: string }
   | {
       t: "dream";
@@ -347,6 +352,16 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
       kigurumi: z.array(beat).optional(),
       aloha: z.array(beat).optional(),
       santa: z.array(beat).optional(),
+    }),
+    /**
+     * 前の 日の 夜に 決めた 家を 出る 時間で 分かれる 台本（src/lib/commute.ts。docs/design/21_行き方を調べる.md）。
+     * 会社に 着く 時間が 8:45 まで なら ontime、おそければ late。まだ 決めて いない（途中の 場面から 始めた）ときは どちらも 流さない。
+     * 流す 前に、台本の 変数 %leave%・%train%・%arrive% を 入れる。
+     */
+    z.object({
+      t: z.literal("by-arrival"),
+      ontime: z.array(beat),
+      late: z.array(beat),
     }),
     /** 自分の しせい（おじぎ・席に すわる・立つ）。sit は anchor の 場所に すわる。 */
     z.object({
@@ -2964,6 +2979,48 @@ export const dressCodeFile = z.object({
   }),
 });
 export type DressCode = z.infer<typeof dressCodeFile>;
+
+// ── 行き方を 調べる（content/commute.json。docs/design/21_行き方を調べる.md） ──
+
+const hm = z.string().regex(/^\d{1,2}:\d{2}$/);
+export const commuteFile = z.object({
+  $comment: z.string().optional(),
+  /** 地図の 画面の 名前（アプリの 中の 名前。本物の 地図の サービスの 名前は 使わない）。 */
+  app: z.string(),
+  /** 入社式が 始まる 時刻。 */
+  start: hm,
+  /** 着きたい 時刻（始まる 15分 前）。これより おそく 着くと「おそい」。 */
+  target: hm,
+  /** 家から 乗る 駅の ホームまで 歩く 分。 */
+  walkHome: z.number().int().min(0),
+  /** 降りる 駅から 会社の 会場まで 歩く 分。 */
+  walkOffice: z.number().int().min(0),
+  /** 乗りかえで 歩く 分。 */
+  transfer: z.number().int().min(0),
+  /** 乗る 駅・乗りかえる 駅・降りる 駅（content/metro.json の 駅の id）。 */
+  home: z.string(),
+  change: z.string(),
+  office: z.string(),
+  /** 乗る 電車（順に）。first から every 分 ごとに 出る。ride は 乗って いる 分。 */
+  legs: z
+    .array(
+      z.object({
+        line: z.string(),
+        from: z.string(),
+        to: z.string(),
+        direction: learnerText,
+        first: hm,
+        every: z.number().int().min(1),
+        ride: z.number().int().min(1),
+      }),
+    )
+    .min(1),
+  /** 地図に 出す 駅（押せる 印）。 */
+  pins: z.array(z.string()).min(2),
+  /** 家を 出る 時間の 札。 */
+  leaveOptions: z.array(hm).min(2),
+});
+export type CommuteData = z.infer<typeof commuteFile>;
 
 // ── 1日の 時計（content/day-clock.json。docs/design/12_1日目の流れ.md §7-2） ──
 

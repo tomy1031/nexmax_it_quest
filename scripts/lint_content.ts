@@ -61,6 +61,7 @@ import {
   yukyuFile,
   dressCodeFile,
   dayClockFile,
+  commuteFile,
   jikoFile,
   wordSetsFile,
   SLIP_TOTALS,
@@ -206,6 +207,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/skillsheet.json", skillsheetFile],
   ["content/dress-code.json", dressCodeFile],
   ["content/day-clock.json", dayClockFile],
+  // 前の 日の 夜に 行き方を 調べる 地図の 画面（docs/design/21_行き方を調べる.md）
+  ["content/commute.json", commuteFile],
   // 入社式の 自己紹介（docs/design/17_自己紹介.md）
   ["content/jiko.json", jikoFile],
   // 単語 セットと 単語 テスト（docs/design/04_ことばと読む補助.md §12）
@@ -1075,6 +1078,10 @@ for (const [path, data] of parsed) {
           if (arr) walk(arr, `${w}.${k}`);
         }
       }
+      if (b.t === "by-arrival") {
+        walk(b.ontime, `${w}.ontime`);
+        walk(b.late, `${w}.late`);
+      }
     });
   };
   for (const s of stage.sections) {
@@ -1108,6 +1115,10 @@ for (const [path, data] of parsed) {
           const arr = b[k];
           if (arr) sayLength(arr, `${w}.${k}`);
         }
+      }
+      if (b.t === "by-arrival") {
+        sayLength(b.ontime, `${w}.ontime`);
+        sayLength(b.late, `${w}.late`);
       }
     });
   };
