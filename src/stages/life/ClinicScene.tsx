@@ -1,3 +1,4 @@
+import { LifeFinish } from "./LifeFinish";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
@@ -296,6 +297,7 @@ export function ClinicScene() {
       <pointLight position={[-0.6, 2.6, -3]} intensity={3} distance={7} color="#ffffff" />
       <color attach="background" args={["#b8e8ff"]} />
       <mesh geometry={room} material={FLAT} />
+      <LifeFinish kind="clinic" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W + 6, ROOM_D + 10]} center={[1.5, 2]} />
 
