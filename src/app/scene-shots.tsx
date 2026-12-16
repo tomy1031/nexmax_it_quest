@@ -36,6 +36,8 @@ function Scene({ id }: { id: string }) {
       return <HomeScene />;
     case "home-rain":
       return <HomeScene rain />;
+    case "home-night":
+      return <HomeScene night />;
     case "home-yubin":
       return <HomeScene yubin />;
     case "meeting":
