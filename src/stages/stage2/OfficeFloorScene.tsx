@@ -700,7 +700,8 @@ export function OfficeFloorScene() {
       <Prop url="home/rug" position={[-4.6, 0, 3.55]} />
       {!low && <JpProp url="office/coat-rack" position={[4.6, 0, 4.6]} />}
       <JpMany url="office/plant" at={AT_PLANT} />
-      <Many url="home/wall-art" at={AT_ART} />
+      {/* 情報セキュリティの 研修では、右の かべの 額の 絵を 外す（研修の ポスターと 同じ 所に なるため） */}
+      <Many url="home/wall-art" at={security ? AT_ART.slice(0, 3) : AT_ART} />
 
       {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人）。地震の そなえでは bosai-parts.tsx */}
       {!bosai && (
