@@ -71,11 +71,11 @@
   "hintQuiz": {
     "question": "入社式は 何時から でしたか？",
     "card": [
-      { "id": "q-date", "text": "■ 日時： 4月1日 10:00から" },
+      { "id": "q-date", "text": "■ 日時： 4月1日 9:00から" },
       { "id": "q-place", "text": "■ 場所： ネクストメイク 7F" },
       { "id": "q-wear", "text": "■ 服： スーツで 来て ください。" }
     ],
-    "options": ["9:00", "10:00", "11:00"],
+    "options": ["8:00", "9:00", "10:00"],
     "answer": 1,
     "ladder": {
       "words": ["nyushashiki"],
