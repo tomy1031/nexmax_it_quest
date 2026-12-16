@@ -167,6 +167,7 @@ export function NeonShokudoScene() {
   const shots = useMemo<Record<string, Shot>>(
     () => ({
       window: cineShot(WINDOW_VIEW),
+      hall: { pos: [6.3, 2.85, 4.7], look: [-2.2, 0.5, -2.6], fov: 62 },
       trays: { pos: [4.6, 1.65, TRAYS_Z - 1.0], look: [LINE_X, 0.95, TRAYS_Z], fov: 50 },
       "sample-case": { pos: [4.7, 1.45, CASE_Z], look: [LINE_X, 1.08, CASE_Z], fov: 52 },
       counter: { pos: [4.7, 1.6, COUNTER_Z + 1.3], look: [LINE_X - 0.2, 1.0, COUNTER_Z], fov: 52 },
@@ -734,14 +735,14 @@ export function NeonShokudoScene() {
         </>
       )}
 
-      {/* 言いすぎた とき: 自分の 上の ふきだしと、まわりの 人の「！」 */}
+      {/* 言いすぎた とき: 自分の 前の ふきだしと、まわりの 人の「！」 */}
       {overhear && (
         <>
           <CanvasPanel
-            width={0.9}
-            height={0.36}
+            width={0.72}
+            height={0.29}
             ppm={500}
-            position={[MY_SEAT[0] + 0.25, 1.75, MY_SEAT[2] + 0.1]}
+            position={[MY_SEAT[0] - 0.28, 1.3, MY_SEAT[2] - 0.6]}
             transparent
             doubleSide
             fontText={t("shokudo.bubble")}

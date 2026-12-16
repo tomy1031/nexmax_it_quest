@@ -238,6 +238,8 @@ async function runStage(page: Page, voice: boolean) {
         wrongChoice = true;
         await shot("choice-neighbor", 2500);
         await page.getByTestId(`choice-${right === 0 ? 1 : 0}`).click();
+        // 判定の 前の 間（1.8秒）に、自分の ふきだしと まわりの「！」を 撮る
+        await shot("overhear-bubble", 1000);
       } else {
         await page.getByTestId(`choice-${right}`).click();
       }

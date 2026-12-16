@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { block, box, cyl, merge, paint } from "@/factory/kit";
-import { drawRuby } from "@/factory/text-canvas";
+import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
 import { CORAL_DEEP, drawAppScreen, MINT, MINT_DEEP } from "@/stages/ses/neon-parts";
 import type { Rect, V3 } from "@/three/layout";
@@ -419,8 +419,12 @@ export function drawReader(
     });
     return;
   }
-  drawRuby(ctx, t("shokudo.paid"), w / 2, h * 0.42, {
-    size: h * 0.18,
+  const paidText = t("shokudo.paid");
+  const base = { size: h * 0.18, color: "#ffffff" };
+  // 板の 幅に 収まる 大きさに 縮める（「ありがとう ございました」が 切れないように）。
+  const fit = Math.min(1, (w * 0.9) / measureRuby(ctx, paidText, base));
+  drawRuby(ctx, paidText, w / 2, h * 0.42, {
+    size: base.size * fit,
     color: "#ffffff",
     align: "center",
   });
