@@ -6,6 +6,7 @@ import { GATE_ASK_TYPE, GATE_OPEN_TYPE } from "@/lib/library-gate";
 import { isKuukiDoneMessage, markKuukiDone, useKuukiDone } from "@/lib/library-kuuki";
 import { t } from "@/lib/t";
 import { IconCheck } from "@/ui/icons";
+import { LoadingMeter } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
 
 /** academy から 写した ゲーム（scripts/sync_kuuki_yomi.mjs）。相対の 道なので、置き場の 頭（BASE_URL）の 下で 開ける。 */
@@ -147,11 +148,12 @@ function KuukiGame() {
             className="bg-pastel-page/95 absolute inset-0 grid place-items-center"
             data-testid="kuuki-loading"
           >
-            <div className="glass-rainbow pop flex flex-col items-center gap-4 rounded-[34px] px-10 py-8">
+            <div className="glass-rainbow pop flex w-full max-w-sm flex-col items-center gap-4 rounded-[34px] px-5 py-6">
               <img src={`${BASE_URL}img/nexmax/hello.webp`} alt="" className="bob h-28 w-28" />
               <p className="text-ink text-xl font-extrabold">
                 <RubyText text={t("library.kuuki.loading")} />
               </p>
+              <LoadingMeter />
               {slow && (
                 <button
                   type="button"

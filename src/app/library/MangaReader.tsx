@@ -9,6 +9,7 @@ import type { LibraryManga } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { libraryImg, loadManga, startPanel, useLibrary, useLibraryContent } from "@/lib/library";
 import { t } from "@/lib/t";
+import { LoadingScreen } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -25,12 +26,7 @@ const BASE = import.meta.env.BASE_URL;
  */
 export default function MangaReader({ id }: { id: string }) {
   const manga = useLibraryContent(id, loadManga);
-  if (manga === undefined)
-    return (
-      <div className="bg-pastel-page grid h-full place-items-center">
-        <p className="text-ink animate-pulse text-lg font-bold">{t("loading")}</p>
-      </div>
-    );
+  if (manga === undefined) return <LoadingScreen />;
   if (manga === null) return <NotFound />;
   return (
     <ReadingsProvider readings={manga.furigana}>
