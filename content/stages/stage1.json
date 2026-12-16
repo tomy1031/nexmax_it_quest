@@ -506,6 +506,25 @@
           "text": "駅は 家を 出て 左です。"
         },
         {
+          "t": "focus",
+          "target": "basho-pin"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ピンクの ピンは、町の 場所の 印です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "押すと、説明が 出ます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
           "t": "objective",
           "text": "左へ まっすぐ 歩こう",
           "target": "crosswalk-stop",
