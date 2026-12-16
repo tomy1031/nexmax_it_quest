@@ -46,7 +46,6 @@ test("管理者の 画面で 授業の エリアを 開いて 保存できる", 
   await page.addInitScript(() => {
     document.cookie = "fixture-instructor=1; path=/";
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
-      admin: true,
       rows: [],
       openUntil: { stage1: "s12-train-chuo" },
       classRows: [],

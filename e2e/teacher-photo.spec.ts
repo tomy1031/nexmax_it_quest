@@ -128,7 +128,6 @@ test("先生の 進み具合の 一覧で、名前の となりに 顔写真が 
       )}`;
     document.cookie = "fixture-instructor=1; path=/";
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
-      admin: true,
       rows: [],
       openUntil: {},
       classRows: [

@@ -187,7 +187,6 @@ test("社長の 話: 50％を こえて 絵と 行動へ。コップに 水が �
   await page.addInitScript((ans: unknown[]) => {
     document.cookie = "fixture-instructor=1; path=/";
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
-      admin: true,
       rows: [],
       openUntil: {},
       classRows: [],
@@ -219,7 +218,7 @@ test("社長の 話: 先生の パスワードで 絵を 開ける（ちがう �
   await page.addInitScript(() => {
     const w = window as unknown as { __fakeProgress?: unknown };
     document.cookie = "fixture-instructor=1; path=/";
-    w.__fakeProgress ??= { admin: true, rows: [], openUntil: {}, classRows: [], classAnswers: [] };
+    w.__fakeProgress ??= { rows: [], openUntil: {}, classRows: [], classAnswers: [] };
   });
   await page.goto("/admin");
   await page.getByTestId("admin-tab-settings").click();

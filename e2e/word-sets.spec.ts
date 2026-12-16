@@ -12,8 +12,10 @@ const gameKey = "nexmax-it-quest:game";
 const settingsKey = "nexmax-it-quest:settings";
 
 async function seed(page: Page) {
-  await page.evaluate(
+  await page.addInitScript(
     ({ gameKey, settingsKey }) => {
+      if (sessionStorage.getItem("word-fixture-seeded")) return;
+      sessionStorage.setItem("word-fixture-seeded", "1");
       for (const key of Object.keys(localStorage))
         if (key.startsWith("nexmax-it-quest:")) localStorage.removeItem(key);
       localStorage.setItem(
@@ -67,8 +69,8 @@ async function answerWord(page: Page, meanRight: boolean) {
 }
 
 test("単語 セットの 一覧を 開いて、単語 テストを 受けると 点が 出る", async ({ page }) => {
-  await page.goto("/");
   await seed(page);
+  await page.goto("/");
   await page.goto("/stages?area=join");
   await expect(page.getByTestId("stage-select-screen")).toBeVisible();
 
@@ -175,8 +177,8 @@ test("単語 セットの 一覧を 開いて、単語 テストを 受けると
 
 test("単語 テスト: 読みも 意味も 時間ぎれに なると、両方 不正解で 次へ 進む", async ({ page }) => {
   await page.clock.install();
-  await page.goto("/");
   await seed(page);
+  await page.goto("/");
   await page.goto("/words/w1/test");
   await openGate(page, "w1");
   const q = page.getByTestId("wtest-q");

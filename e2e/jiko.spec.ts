@@ -58,11 +58,12 @@ const ROSTER = [
 
 async function studentSetup(page: Page, fakeExtra: Record<string, unknown> = {}) {
   await page.addInitScript((ex) => {
-    if (ex.admin) document.cookie = "fixture-instructor=1; path=/";
+    const { admin, ...progress } = ex;
+    if (admin) document.cookie = "fixture-instructor=1; path=/";
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
       rows: [],
       openUntil: {},
-      ...ex,
+      ...progress,
     };
     (window as unknown as { __fakeLive: unknown }).__fakeLive = { answers: [] };
     localStorage.setItem(
@@ -123,7 +124,6 @@ async function teacherSetup(page: Page, extra: Record<string, unknown> = {}, fak
       const w = window as unknown as { __fakeProgress?: unknown; __fakeLive?: unknown };
       document.cookie = "fixture-instructor=1; path=/";
       w.__fakeProgress ??= {
-        admin: true,
         rows: [],
         openUntil: {},
         classRows: [],
