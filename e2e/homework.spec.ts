@@ -12,8 +12,11 @@ import { openGate } from "./wtest-gate";
 const SHOTS = "e2e-screens";
 
 async function seed(page: Page) {
-  await page.evaluate(() => {
-    localStorage.clear();
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("word-fixture-seeded")) return;
+    sessionStorage.setItem("word-fixture-seeded", "1");
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith("nexmax-it-quest:")) localStorage.removeItem(key);
     localStorage.setItem(
       "nexmax-it-quest:game",
       JSON.stringify({
@@ -49,8 +52,8 @@ async function answerRight(page: Page) {
 test("学生: 第3〜6週の 単語・まとめの テスト・スキットの 台本", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
   await seed(page);
+  await page.goto("/");
 
   // 第3週〜第6週の 単語 セット（20語ずつ）
   await page.goto("/words/w3");
@@ -67,6 +70,17 @@ test("学生: 第3〜6週の 単語・まとめの テスト・スキットの �
   await expect(page.getByTestId("wset-word-nyukansho").locator("ruby rt").first()).toHaveText(
     /にゅうかんしょう/,
   );
+  // 第10・11・14・16週（宿題の 材料2。今ある ステージの 台本から）
+  for (const id of ["w10", "w11", "w14", "w16"]) {
+    await page.getByTestId(`wset-tab-${id}`).click();
+    await expect(list).toHaveAttribute("data-set", id);
+    await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(20);
+  }
+  await expect(page.getByTestId("wset-word-honban")).toContainText("production");
+  await page.screenshot({ path: `${SHOTS}/homework-01b-w16.png` });
+  // まとめの テスト 2〜4 の 札（その 前の 週までに ある セットから）
+  for (const id of ["m2", "m3", "m4"])
+    await expect(page.getByTestId(`wset-summary-${id}`)).toBeVisible();
 
   // まとめの テスト 1: 番号を 入れるまで 始まらない → 20問 → 100点
   await page.getByTestId("wset-summary-m1").click();
@@ -89,7 +103,7 @@ test("学生: 第3〜6週の 単語・まとめの テスト・スキットの �
   await page.goto("/words/w3");
   await page.getByTestId("wset-skits").click();
   await expect(page.getByTestId("skit-list")).toBeVisible();
-  await expect(page.locator("[data-testid^=skit-open-]")).toHaveCount(4);
+  await expect(page.locator("[data-testid^=skit-open-]")).toHaveCount(8);
   await page.screenshot({ path: `${SHOTS}/homework-04-skits.png` });
   await page.getByTestId("skit-open-shiraseru").click();
   const lines = page.getByTestId("skit-line");
@@ -118,6 +132,14 @@ test("学生: 第3〜6週の 単語・まとめの テスト・スキットの �
   await expect(lines.first()).toContainText("＿＿＿＿");
   await page.screenshot({ path: `${SHOTS}/homework-07-skit-print.png`, fullPage: true });
   await page.pdf({ path: `${SHOTS}/homework-07-skit-print.pdf`, format: "A4" });
+
+  // お客さまの 会社の 名前は content/clients.json から（台本に %client% が 残らない）
+  await page.emulateMedia({ media: "screen" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/skits/kiku-genba");
+  await expect(page.getByTestId("skit-lines")).toContainText("マリンガード");
+  await expect(page.getByTestId("skit-lines")).not.toContainText("%client%");
+  await page.screenshot({ path: `${SHOTS}/homework-07b-skit-client.png`, fullPage: true });
   expect(errors).toEqual([]);
 });
 
@@ -127,8 +149,8 @@ test("先生: 宿題の タブで 番号・書き取り・スキットの くじ
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     w.__fakeSpeak = [];
+    document.cookie = "fixture-instructor=1; path=/";
     w.__fakeProgress = {
-      admin: true,
       rows: [],
       classRows: [],
       jikoRoster: [
@@ -138,8 +160,8 @@ test("先生: 宿題の タブで 番号・書き取り・スキットの くじ
       ],
     };
   });
-  await page.goto("/");
   await seed(page);
+  await page.goto("/");
   await page.goto("/admin");
   await page.getByTestId("admin-tab-homework").click();
   const day = localDay(new Date());
@@ -197,5 +219,10 @@ test("先生: 宿題の タブで 番号・書き取り・スキットの くじ
   // 別の スキットは 別の 記録
   await page.getByTestId("admin-hw-skit-pick").selectOption("nyukan");
   await expect(sok).toHaveAttribute("data-status", "todo");
+  await expect(page.getByTestId("admin-hw-skit-note")).toHaveCount(0);
+  // 電話の 取り次ぎは 背中を 合わせて 言う（先生の メモ）
+  await page.getByTestId("admin-hw-skit-pick").selectOption("toritsugi");
+  await expect(page.getByTestId("admin-hw-skit-note")).toContainText("背中");
+  await skit.screenshot({ path: `${SHOTS}/homework-11-skit-note.png` });
   expect(errors).toEqual([]);
 });

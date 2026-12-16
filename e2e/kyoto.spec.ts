@@ -265,8 +265,14 @@ async function runStage(page: Page, voice: boolean) {
       if (!seen.has(`wait-${key}`)) {
         seen.add(`wait-${key}`);
         waits.push(w);
-        // はじめの 目当て（停車駅の 表）と 電車を 選ぶ 目当てで、3段の ヒントが 自動で 出るのを 待つ
+        // 表を 見つける 目当ては 自動、電車を 選ぶ 目当ては 3段目だけ 手で 開く。
         if (w === "click:hyo" || w === "click:train-2") {
+          if (w === "click:train-2") {
+            const near = page.getByTestId("objective-near-toggle");
+            await expect(near).toBeVisible({ timeout: 15000 });
+            await expect(page.getByTestId("hint-step-3")).toHaveCount(0);
+            await near.click();
+          }
           await expect.poll(async () => (await play(page)).hintLevel, { timeout: 15000 }).toBe(3);
           await page.waitForTimeout(500);
           await page.screenshot({

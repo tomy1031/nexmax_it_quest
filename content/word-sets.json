@@ -70,22 +70,10 @@
         }
       ],
       "apart": [
-        [
-          "kyukei",
-          "hiruyasumi"
-        ],
-        [
-          "shigyo",
-          "shukkin"
-        ],
-        [
-          "kaisha",
-          "shigoto"
-        ],
-        [
-          "otsukaresama",
-          "yoroshiku"
-        ]
+        ["kyukei", "hiruyasumi"],
+        ["shigyo", "shukkin"],
+        ["kaisha", "shigoto"],
+        ["otsukaresama", "yoroshiku"]
       ]
     },
     {
@@ -157,30 +145,12 @@
         }
       ],
       "apart": [
-        [
-          "shusei",
-          "naosu"
-        ],
-        [
-          "shusei",
-          "review"
-        ],
-        [
-          "shiteki",
-          "review"
-        ],
-        [
-          "gokei",
-          "keisan"
-        ],
-        [
-          "machigai",
-          "bug"
-        ],
-        [
-          "chorei",
-          "nippo"
-        ]
+        ["shusei", "naosu"],
+        ["shusei", "review"],
+        ["shiteki", "review"],
+        ["gokei", "keisan"],
+        ["machigai", "bug"],
+        ["chorei", "nippo"]
       ]
     },
     {
@@ -252,18 +222,9 @@
         }
       ],
       "apart": [
-        [
-          "mamoru",
-          "yakusoku"
-        ],
-        [
-          "shiraseru",
-          "todokeru"
-        ],
-        [
-          "osu",
-          "hiraku"
-        ]
+        ["mamoru", "yakusoku"],
+        ["shiraseru", "todokeru"],
+        ["osu", "hiraku"]
       ]
     },
     {
@@ -335,18 +296,9 @@
         }
       ],
       "apart": [
-        [
-          "chien",
-          "okureru"
-        ],
-        [
-          "renraku",
-          "hokoku"
-        ],
-        [
-          "shinpai",
-          "anshin"
-        ]
+        ["chien", "okureru"],
+        ["renraku", "hokoku"],
+        ["shinpai", "anshin"]
       ]
     },
     {
@@ -418,14 +370,8 @@
         }
       ],
       "apart": [
-        [
-          "renshu",
-          "benkyo"
-        ],
-        [
-          "keiken",
-          "tokui"
-        ]
+        ["renshu", "benkyo"],
+        ["keiken", "tokui"]
       ]
     },
     {
@@ -497,22 +443,315 @@
         }
       ],
       "apart": [
-        [
-          "toru",
-          "shashin"
-        ],
-        [
-          "shiryo",
-          "shiyosho"
-        ],
-        [
-          "himitsu",
-          "rule"
-        ]
+        ["toru", "shashin"],
+        ["shiryo", "shiyosho"],
+        ["himitsu", "rule"]
       ]
     },
     {
-      "id": "w21",
+      "id": "w10",
+      "label": "第10週",
+      "title": "お客さまと 会う",
+      "case": "配属と ミーティング",
+      "test": 10,
+      "words": [
+        {
+          "id": "haizoku"
+        },
+        {
+          "id": "jutakukaihatsu"
+        },
+        {
+          "id": "project"
+        },
+        {
+          "id": "meeting"
+        },
+        {
+          "id": "kaigishitsu"
+        },
+        {
+          "id": "kabushikigaisha"
+        },
+        {
+          "id": "matcha"
+        },
+        {
+          "id": "tencho"
+        },
+        {
+          "id": "shitashirabe"
+        },
+        {
+          "id": "junbi"
+        },
+        {
+          "id": "kekka"
+        },
+        {
+          "id": "seiri"
+        },
+        {
+          "id": "shitagaki"
+        },
+        {
+          "id": "obo"
+        },
+        {
+          "id": "boshu"
+        },
+        {
+          "id": "joken"
+        },
+        {
+          "id": "yosan"
+        },
+        {
+          "id": "noki"
+        },
+        {
+          "id": "kyuryo"
+        },
+        {
+          "id": "mokuteki"
+        }
+      ],
+      "apart": [
+        ["obo", "boshu"],
+        ["shitashirabe", "junbi"],
+        ["noki", "yosan"],
+        ["meeting", "kaigishitsu"]
+      ]
+    },
+    {
+      "id": "w11",
+      "label": "第11週",
+      "title": "メールと 電話",
+      "case": "メールと 電話",
+      "test": 11,
+      "words": [
+        {
+          "id": "denwa"
+        },
+        {
+          "id": "dengon"
+        },
+        {
+          "id": "kaigichu"
+        },
+        {
+          "id": "orikaeshi"
+        },
+        {
+          "id": "yoken"
+        },
+        {
+          "id": "toritsugi"
+        },
+        {
+          "id": "horyu"
+        },
+        {
+          "id": "shosho"
+        },
+        {
+          "id": "hazusu"
+        },
+        {
+          "id": "kenmei"
+        },
+        {
+          "id": "atena"
+        },
+        {
+          "id": "kouho"
+        },
+        {
+          "id": "nittei"
+        },
+        {
+          "id": "tsugou"
+        },
+        {
+          "id": "uchiawase"
+        },
+        {
+          "id": "shochi"
+        },
+        {
+          "id": "yobi"
+        },
+        {
+          "id": "kaigi"
+        },
+        {
+          "id": "sama"
+        },
+        {
+          "id": "osewa"
+        }
+      ],
+      "apart": [
+        ["kaigi", "uchiawase"],
+        ["kaigi", "kaigichu"],
+        ["nittei", "tsugou", "yobi"],
+        ["kenmei", "yoken"],
+        ["atena", "sama"],
+        ["orikaeshi", "dengon"]
+      ]
+    },
+    {
+      "id": "w14",
+      "label": "第14週",
+      "title": "レビュー",
+      "case": "作って レビュー",
+      "test": 14,
+      "words": [
+        {
+          "id": "comment"
+        },
+        {
+          "id": "henji"
+        },
+        {
+          "id": "riyu"
+        },
+        {
+          "id": "pull-request"
+        },
+        {
+          "id": "teisu"
+        },
+        {
+          "id": "toiawase"
+        },
+        {
+          "id": "imi"
+        },
+        {
+          "id": "henko"
+        },
+        {
+          "id": "suji"
+        },
+        {
+          "id": "soshin"
+        },
+        {
+          "id": "ugoki"
+        },
+        {
+          "id": "merge"
+        },
+        {
+          "id": "code"
+        },
+        {
+          "id": "kuhaku"
+        },
+        {
+          "id": "mondai"
+        },
+        {
+          "id": "midori"
+        },
+        {
+          "id": "tasu"
+        },
+        {
+          "id": "mijikai"
+        },
+        {
+          "id": "tsutawaru"
+        },
+        {
+          "id": "daijobu"
+        }
+      ],
+      "apart": [
+        ["comment", "henji"],
+        ["suji", "teisu"],
+        ["mondai", "daijobu"],
+        ["pull-request", "merge", "code"]
+      ]
+    },
+    {
+      "id": "w16",
+      "label": "第16週",
+      "title": "障害",
+      "case": "本番で エラー",
+      "test": 16,
+      "words": [
+        {
+          "id": "honban"
+        },
+        {
+          "id": "saigen"
+        },
+        {
+          "id": "issue"
+        },
+        {
+          "id": "owabi"
+        },
+        {
+          "id": "shogai"
+        },
+        {
+          "id": "juyodo"
+        },
+        {
+          "id": "meiwaku"
+        },
+        {
+          "id": "kokai"
+        },
+        {
+          "id": "junban"
+        },
+        {
+          "id": "haba"
+        },
+        {
+          "id": "yoyaku"
+        },
+        {
+          "id": "tejun"
+        },
+        {
+          "id": "test"
+        },
+        {
+          "id": "ninzu"
+        },
+        {
+          "id": "okiru"
+        },
+        {
+          "id": "kasanaru"
+        },
+        {
+          "id": "obi"
+        },
+        {
+          "id": "tojiru"
+        },
+        {
+          "id": "coupon"
+        },
+        {
+          "id": "mitsukaru"
+        }
+      ],
+      "apart": [
+        ["saigen", "tejun"],
+        ["junban", "tejun"],
+        ["shogai", "issue"],
+        ["juyodo", "junban"]
+      ]
+    },
+    {
+      "id": "w20",
       "label": "第21週",
       "title": "観光と 企画",
       "case": "自社開発 IDO",
@@ -580,19 +819,10 @@
         }
       ],
       "apart": [
-        [
-          "muryo",
-          "yuryo"
-        ],
-        [
-          "kanko",
-          "kankokyaku"
-        ],
+        ["muryo", "yuryo"],
+        ["kanko", "kankokyaku"],
         ["omiyage", "nedan"],
-        [
-          "monogatari",
-          "rekishi"
-        ]
+        ["monogatari", "rekishi"]
       ]
     }
   ]

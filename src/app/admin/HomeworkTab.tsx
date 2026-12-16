@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "wouter";
 import { Card, Picker } from "@/app/admin/parts";
 import type { ProgressLoad } from "@/app/admin/use-class-data";
 import { playSfx } from "@/lib/audio";
@@ -13,6 +14,7 @@ import {
   skitById,
   SKITS,
   skitsUpTo,
+  SPEAKS,
   SUMMARIES,
   testCode,
   type SkitPair,
@@ -32,6 +34,7 @@ import { RubyText } from "@/ui/RubyText";
  * 1. テストの 番号: 単語 テスト・まとめの テストを 教室で 開く（学生は この 4けたを 入れた 日だけ 受けられる）。
  * 2. 書き取り: 今日の 3文を 読み上げる（学生は 紙に 書く。文は 押すまで かくす）。
  * 3. スキットの 発表: くじで ペアと 役を 決める・学生ごとに「言えた／もう1回／まだ」を 付ける。声は 残さない。
+ * 4. 声で 言う（1分）: 質問の セットを 選んで、先生の 端末の 画面（/admin/koe）を 開く（§14）。
  */
 export function HomeworkTab({
   university,
@@ -47,6 +50,7 @@ export function HomeworkTab({
       <TestCodeCard />
       <DictationCard />
       <SkitCard university={university} cohort={cohort} progress={progress} />
+      <KoeCard university={university} cohort={cohort} />
     </>
   );
 }
@@ -310,6 +314,14 @@ function SkitCard({
           </span>
         )}
       </div>
+      {skit?.teacherNote && (
+        <p
+          className="rounded-xl border-2 border-[#f2b632] bg-[#fffaf0] px-3 py-1.5 text-base font-extrabold"
+          data-testid="admin-hw-skit-note"
+        >
+          <RubyText text={t("hw.skitNote", { note: skit.teacherNote })} />
+        </p>
+      )}
       {load?.where === "local" && (
         <p className="text-sm font-extrabold text-[#b45a0c]" data-testid="admin-hw-local">
           <RubyText text={t("hw.localNote")} />
@@ -383,6 +395,51 @@ function SkitCard({
           })}
         </ul>
       )}
+    </Card>
+  );
+}
+
+// ── 4. 声で 言う（1分） ──
+
+function KoeCard({ university, cohort }: { university: string; cohort: number }) {
+  const [, navigate] = useLocation();
+  const [id, setId] = useState(SPEAKS[0]?.id ?? "");
+  const set = SPEAKS.find((k) => k.id === id);
+  if (!set) return null;
+  return (
+    <Card title={t("koe.cardTitle")} help={t("koe.cardHelp")} testid="admin-hw-koe">
+      <div className="flex flex-wrap items-end gap-3">
+        <Picker
+          label={t("koe.pick")}
+          value={id}
+          onChange={setId}
+          options={SPEAKS.map((k) => ({
+            value: k.id,
+            label: t("koe.option", { week: k.week, title: k.title }),
+          }))}
+          testid="admin-hw-koe-pick"
+        />
+        <button
+          type="button"
+          className="btn btn-primary px-5 py-2.5"
+          onClick={() => {
+            playSfx("click");
+            navigate(
+              `/admin/koe?set=${encodeURIComponent(id)}&u=${encodeURIComponent(university)}&c=${cohort}`,
+            );
+          }}
+          data-testid="admin-hw-koe-open"
+        >
+          🗣️ <RubyText text={t("koe.open")} />
+        </button>
+      </div>
+      <ol className="flex flex-col gap-1 text-lg font-bold" data-testid="admin-hw-koe-qs">
+        {set.questions.map((q, i) => (
+          <li key={q.id}>
+            {i + 1}. <RubyText text={q.ask} />
+          </li>
+        ))}
+      </ol>
     </Card>
   );
 }

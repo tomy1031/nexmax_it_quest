@@ -1,0 +1,70 @@
+/** テストにだけ Supabase の応答を返すローカルサーバー。アプリ本番のビルドには入らない。 */
+import { createServer as createHttpServer } from "node:http";
+import { createServer as createViteServer } from "vite";
+import {
+  fixtureAuthPath,
+  fixtureSession,
+  fixtureToken,
+  fixtureUser,
+} from "./playwright_auth_fixture.mjs";
+
+const port = Number(process.argv[2] ?? "5174");
+const origin = `http://localhost:${port}`;
+process.env.VITE_SUPABASE_URL = origin + fixtureAuthPath;
+process.env.VITE_SUPABASE_ANON_KEY = "playwright-fixture";
+const vite = await createViteServer({
+  server: { middlewareMode: true, hmr: false, watch: null },
+});
+
+const http = createHttpServer((req, res) => {
+  const url = new URL(req.url, origin);
+  if (!url.pathname.startsWith(fixtureAuthPath + "/")) {
+    vite.middlewares(req, res);
+    return;
+  }
+  const path = url.pathname.slice(fixtureAuthPath.length);
+  const json = (value, code = 200) => {
+    res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    res.end(JSON.stringify(value));
+  };
+  if (path === "/auth/v1/settings") {
+    if (req.headers.cookie?.includes("fixture-auth-offline=1")) json({}, 503);
+    else json({});
+    return;
+  }
+  if (path === "/auth/v1/authorize") {
+    const to = new URL(url.searchParams.get("redirect_to"), origin);
+    if (to.origin !== origin || to.pathname !== "/settings") {
+      json({}, 400);
+      return;
+    }
+    to.searchParams.set("code", "playwright-fixture");
+    res.writeHead(302, { Location: to.href });
+    res.end();
+    return;
+  }
+  if (path === "/auth/v1/token") {
+    json(fixtureSession);
+    return;
+  }
+  if (req.headers.authorization !== `Bearer ${fixtureToken}`) {
+    json({ code: "bad_jwt", msg: "Invalid test session" }, 401);
+    return;
+  }
+  if (path === "/auth/v1/user") {
+    if (req.headers.cookie?.includes("fixture-auth-offline=1")) json({}, 503);
+    else json(fixtureUser);
+    return;
+  }
+  if (path === "/auth/v1/logout") {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+  if (path === "/rest/v1/profiles" && url.searchParams.get("select") === "is_admin") {
+    json([{ is_admin: req.headers.cookie?.includes("fixture-instructor=1") ?? false }]);
+    return;
+  }
+  json([]);
+});
+http.listen(port, "localhost");

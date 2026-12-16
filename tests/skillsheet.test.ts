@@ -187,7 +187,7 @@ describe("経験の カード", () => {
   const cards = SKILLSHEET.keiken.cards;
   it("終えた ステージの カードと、だれにでも 出る カード", () => {
     const got = availableKeiken(cards, (id) => id === "stage2").map((c) => c.id);
-    expect(got).toEqual(["test-bug", "school-app"]);
+    expect(got).toEqual(["test-bug", "school-app", "no-work-yet"]);
     const review = availableKeiken(cards, (id) => id === "shogai").map((c) => c.id);
     expect(review).toContain("code-fix");
     expect(review).not.toContain("test-bug");
@@ -244,15 +244,15 @@ describe("自己PR（決まり）", () => {
 describe("読む ための スキルシート", () => {
   it("書いて いない ときは 仮の 中身。経験の 1つ目の 文が 面接の 見本", () => {
     expect(sheetForReading(EMPTY_SHEET).done).toBe(true);
-    expect(firstKeiken(EMPTY_SHEET)).toBe("学校で アプリを 作りました。");
+    expect(firstKeiken(EMPTY_SHEET)).toBe("今、ITを 勉強して います。");
   });
   it("書いた ときは 自分の 中身（選んだ 順）", () => {
     const mine = { ...EMPTY_SHEET, keiken: ["test-bug", "school-app"], done: true };
     expect(keikenTexts(mine)).toEqual([
-      "テストを して、バグを 報告しました。",
+      "IT Questで テストを して、バグを 報告する 練習を しました。",
       "学校で アプリを 作りました。",
     ]);
-    expect(firstKeiken(mine)).toBe("テストを して、バグを 報告しました。");
+    expect(firstKeiken(mine)).toBe("IT Questで テストを して、バグを 報告する 練習を しました。");
   });
 });
 

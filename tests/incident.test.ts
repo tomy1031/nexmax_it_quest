@@ -84,10 +84,43 @@ describe("イシューを 書く", () => {
     expect(r.fix).toBe("priority");
   });
 
-  it("理由に「ので・から」が 無いと ✕", () => {
+  it("理由は、予約できない影響がないと ✕", () => {
     const r = judgeIssue(incident.issue, { ...GOOD, why: "お客さまが 困ります。" }, "high");
     expect(r.why).toBe(false);
     expect(r.fix).toBe("why");
+  });
+
+  it("欄ごとに違う事実を指し、他の欄は正解のまま", () => {
+    const wrong = {
+      where: "Aobaの 会社情報ページです。",
+      action: "スマホで メニューを タップしました。",
+      actual: "何も 困りません。予約できました。",
+      expected: "開く 必要は ありません。",
+      why: "お客さまに 影響は ありません。",
+    };
+    for (const [field, text] of Object.entries(wrong)) {
+      const result = judgeIssue(incident.issue, { ...GOOD, [field]: text }, "high");
+      expect(result.passed).toBe(false);
+      expect(result.fix).toBe(field);
+      for (const [key, ok] of Object.entries(result.items)) expect(ok).toBe(key !== field);
+    }
+  });
+
+  it("かな・タップ・別の言い方で同じ事実を伝えたら正解", () => {
+    expect(
+      judgeIssue(
+        incident.issue,
+        {
+          title: "すまほで よやくを おせません",
+          where: "よやくの がめん",
+          action: "スマホで よやくの ボタンを タップしました",
+          actual: "なにも でません",
+          expected: "よやくの フォームが ひらきます",
+          why: "おきゃくさまは よやく できません",
+        },
+        "high",
+      ).passed,
+    ).toBe(true);
   });
 
   it("空の イシューは 題から 直す", () => {

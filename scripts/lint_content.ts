@@ -65,6 +65,7 @@ import {
   jikoFile,
   wordSetsFile,
   homeworkFile,
+  clientsFile,
   SLIP_TOTALS,
   securityFile,
   renrakuFile,
@@ -219,6 +220,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/ido.json", idoFile],
   // 宿題の 材料（スキット・書き取り・まとめの テスト。docs/design/04_ことばと読む補助.md §13）
   ["content/homework.json", homeworkFile],
+  // お客さまの 会社の 名前（仮の 名前。台本の %client%）
+  ["content/clients.json", clientsFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -277,8 +280,9 @@ const BUG_TASKS_SKIP = new Set([
   if (data) {
     parsed.set(path, data);
     for (const task of data.tasks) {
-      if (!existsSync(join(ROOT, "public", task.site))) {
-        errors.push(`${path}: テスト画面の HTML が 無い public/${task.site}`);
+      const site = join("src/ui/hud/tester-sites", task.site.replace(/^tools\/bug_report\//, ""));
+      if (!existsSync(join(ROOT, site))) {
+        errors.push(`${path}: テスト画面の HTML が 無い ${site}`);
       }
     }
   }
@@ -1276,10 +1280,36 @@ for (const [path, data] of parsed) {
           `content/homework.json: 書き取り「${d.id}」の ${i + 1}文目が ${SAY_MAX}字を こえる`,
         );
     });
-  for (const m of hw?.summaries ?? [])
-    for (const id of m.sets)
+  for (const m of hw?.summaries ?? []) {
+    if (!m.sets && !m.upTo)
+      errors.push(`content/homework.json: まとめの テスト「${m.id}」に sets か upTo が 要る`);
+    if (m.upTo && m.upTo >= m.week)
+      errors.push(
+        `content/homework.json: まとめの テスト「${m.id}」の upTo は その 週より 前に する`,
+      );
+    for (const id of m.sets ?? [])
       if (!setIds.has(id))
         errors.push(`content/homework.json: まとめの テスト「${m.id}」の セット「${id}」が 無い`);
+  }
+  // 声で 言う（1分）の 質問（docs/design/04_ことばと読む補助.md §14）
+  const speakIds = new Set<string>();
+  for (const k of hw?.speaks ?? []) {
+    if (speakIds.has(k.id))
+      errors.push(`content/homework.json: 声で 言う「${k.id}」が 重なって いる`);
+    speakIds.add(k.id);
+    const qids = new Set<string>();
+    for (const q of k.questions) {
+      if (qids.has(q.id))
+        errors.push(
+          `content/homework.json: 声で 言う「${k.id}」の 質問「${q.id}」が 重なって いる`,
+        );
+      qids.add(q.id);
+      if (len30(q.ask) > SAY_MAX)
+        errors.push(
+          `content/homework.json: 声で 言う「${k.id}」の「${q.id}」が ${SAY_MAX}字を こえる`,
+        );
+    }
+  }
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
     .filter((x) => !x.where.startsWith("content/words.json"))

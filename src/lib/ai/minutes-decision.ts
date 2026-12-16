@@ -12,6 +12,7 @@ import {
   judgeMinutesRule,
   MINUTES_FIELD_IDS,
   minutesTooShort,
+  rejectsMinutesFact,
   type MinutesFieldId,
   type MinutesJudgeResult,
   type MinutesNotes,
@@ -58,7 +59,7 @@ export async function judgeMinutes(
     const items = {} as Record<MinutesFieldId, MinutesStatus>;
     for (const id of MINUTES_FIELD_IDS) {
       // 5字より 短い 欄は、AI の 答えに かかわらず ✕
-      if (minutesTooShort(texts[id] ?? "")) {
+      if (minutesTooShort(texts[id] ?? "") || rejectsMinutesFact(id, texts[id] ?? "")) {
         items[id] = "missing";
         continue;
       }

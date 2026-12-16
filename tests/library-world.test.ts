@@ -1,27 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { WATERFALL_QUEST } from "../src/app/library/games/waterfall/quest-data";
 import { QUEST_PHASES, questRecord } from "../src/app/library/world/records";
-import { decideLibraryGate } from "../src/lib/library-gate";
+import { decideExperienceAccess } from "../src/lib/experience-access";
 import { QUEST_SAVE_KEY } from "../src/lib/quest/save";
 
 // 3D の 図書館（docs/design/11_ネクストメイクライブラリ.md §9）の 決め方
 
 describe("ゲームコーナーの ログインの 見張り", () => {
-  const base = { configured: true, ready: true, signedIn: false, fake: null };
-  it("ログインして いれば 遊べる・いなければ 止める", () => {
-    expect(decideLibraryGate({ ...base, signedIn: true })).toBe("open");
-    expect(decideLibraryGate(base)).toBe("login");
+  const base = { configured: true, ready: true, signedIn: false, problem: false };
+  it("本人が確かめられたときだけ開く", () => {
+    expect(decideExperienceAccess({ ...base, signedIn: true })).toBe("open");
+    expect(decideExperienceAccess(base)).toBe("login");
+    expect(decideExperienceAccess({ ...base, ready: false, signedIn: true })).toBe("checking");
   });
-  it("ログインの 様子を 確かめて いる 間は 決めない", () => {
-    expect(decideLibraryGate({ ...base, ready: false })).toBe("checking");
-  });
-  it("DB の つながって いない 体験版では 止めない", () => {
-    expect(decideLibraryGate({ ...base, configured: false })).toBe("open");
-  });
-  it("開発の 道具の 切りかえが いちばん 強い", () => {
-    expect(decideLibraryGate({ ...base, signedIn: true, fake: "out" })).toBe("login");
-    expect(decideLibraryGate({ ...base, configured: false, fake: "out" })).toBe("login");
-    expect(decideLibraryGate({ ...base, fake: "in" })).toBe("open");
+  it("未設定やタイムアウトでも開かない", () => {
+    expect(decideExperienceAccess({ ...base, configured: false, signedIn: true })).toBe(
+      "unconfigured",
+    );
+    expect(decideExperienceAccess({ ...base, problem: true })).toBe("unavailable");
   });
 });
 

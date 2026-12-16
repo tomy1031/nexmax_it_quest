@@ -2,6 +2,9 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { outfitEvent } from "@/lib/outfit";
 import { useGame } from "@/lib/store";
+import { experienceSkip, AME_DELAY_SECTION } from "@/lib/stage-experiences";
+import { mustStopAt } from "@/stages/lock-gate";
+import ame from "@content/stages/ame.json";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { t, type UiKey } from "@/lib/t";
@@ -55,6 +58,36 @@ export function Menu({ onClose }: { onClose: () => void }) {
   const [openTip, setOpenTip] = useState<string | null>(null);
   const [openWhy, setOpenWhy] = useState<string | null>(null);
   const [settings, setSettings] = useState(false);
+  const [skipPending, setSkipPending] = useState(false);
+  const [skipBlocked, setSkipBlocked] = useState(false);
+  const skip = usePlay((s) => (s.lock || s.ended ? null : experienceSkip(s.stageId, s.sectionId)));
+
+  const skipExperience = async () => {
+    if (!skip || skipPending) return;
+    if (skip === "later") return navigate("/stages");
+    const start = usePlay.getState().sectionId;
+    setSkipPending(true);
+    const blocked = await mustStopAt(
+      "ame",
+      ame.sections.map((s) => s.id),
+      AME_DELAY_SECTION,
+    );
+    setSkipPending(false);
+    const current = usePlay.getState();
+    if (current.stageId !== "ame" || start !== current.sectionId || current.lock) return;
+    if (blocked) return setSkipBlocked(true);
+    const saved = useGame.getState().stages.ame;
+    const omitted = start === "a01-kasa" ? ["a01-kasa", "a02-street"] : ["a02-street"];
+    useGame
+      .getState()
+      .setSkippedExperiences("ame", [
+        ...new Set([...(saved?.skippedExperiences ?? []), ...omitted]),
+      ]);
+    const query = new URLSearchParams(window.location.search);
+    query.set("from", AME_DELAY_SECTION);
+    onClose();
+    navigate(`/stage/ame?${query}`);
+  };
 
   // 台本が「スーツに 着がえる」を 待って いる（入社式の 会場。docs/design/12_1日目の流れ.md §1-1-2）
   const waitingOutfit = usePlay((s) => s.waitingFor?.startsWith("outfit:") ?? false);
@@ -116,6 +149,22 @@ export function Menu({ onClose }: { onClose: () => void }) {
         </button>
 
         <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-3 pt-3 pb-4">
+          {view === "list" && skip && (
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-white/80 p-2.5">
+              <button
+                type="button"
+                className="btn btn-sub"
+                data-testid="skip-stage-experience"
+                disabled={skipPending}
+                onClick={() => void skipExperience()}
+              >
+                <RubyText text={t(skip === "later" ? "experience.later" : "experience.rainSkip")} />
+              </button>
+              <span className="text-sm font-bold" role="status">
+                <RubyText text={t(skipBlocked ? "experience.locked" : "experience.note")} />
+              </span>
+            </div>
+          )}
           {view === "list" && (
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
               <Tile
