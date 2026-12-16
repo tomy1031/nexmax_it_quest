@@ -53,6 +53,116 @@
   ],
   "sections": [
     {
+      "id": "s00-yoru",
+      "chapter": 1,
+      "title": "前の 日の 夜",
+      "scene": "home-night",
+      "spawn": "desk",
+      "words": ["shiraberu", "maniau"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "pajama"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あしたは 入社式だ。"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あっ、メッセージが 来た。"
+        },
+        {
+          "t": "focus",
+          "target": "pc"
+        },
+        {
+          "t": "objective",
+          "text": "#onboarding を 開いて、ヘンディさんの メッセージを 読もう"
+        },
+        {
+          "t": "panel",
+          "id": "nmchat",
+          "mode": "onboarding"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "9時に 始まる。15分前に 着きたい。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "会社までの 行き方を 調べましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "パソコンの 地図で 調べられます。"
+        },
+        {
+          "t": "objective",
+          "text": "地図で 行き方を 調べて、家を 出る 時間を 決めよう"
+        },
+        {
+          "t": "panel",
+          "id": "route-search"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "memo-add",
+          "id": "route",
+          "title": "あしたの 行き方",
+          "text": "%leave%に 家を 出る。天王寺で %train%の 電車に 乗る。本町で 中央線に 乗りかえて、阿波座で 降りる。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "%leave%に 家を 出よう。"
+        },
+        {
+          "t": "focus",
+          "target": "door-note"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ドアに メモを はりました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "あしたの 朝、見て くださいね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は もう 寝よう。おやすみなさい。"
+        }
+      ]
+    },
+    {
       "id": "s01-wake",
       "chapter": 1,
       "title": "目覚まし",
@@ -208,7 +318,7 @@
         {
           "t": "say",
           "who": "me",
-          "text": "入社式は 今日の 10時から！"
+          "text": "入社式は 今日の 9時から！"
         },
         {
           "t": "say",
@@ -239,7 +349,7 @@
           "t": "memo-add",
           "id": "ceremony",
           "title": "入社式",
-          "text": "4月1日 10:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツで 来て ください。"
+          "text": "4月1日 9:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツで 来て ください。"
         },
         {
           "t": "say",
@@ -303,6 +413,19 @@
           "who": "nexmax",
           "text": "会場で、みんなの 服も 見て みましょう。",
           "pose": "guide"
+        },
+        {
+          "t": "by-arrival",
+          "ontime": [
+            { "t": "focus", "target": "door-note" },
+            { "t": "say", "who": "me", "text": "ドアの メモ…… %leave%に 出る！" },
+            { "t": "unfocus" }
+          ],
+          "late": [
+            { "t": "focus", "target": "door-note" },
+            { "t": "say", "who": "me", "text": "ドアの メモ…… %leave%に 出る！" },
+            { "t": "unfocus" }
+          ]
         },
         {
           "t": "say",
@@ -1731,6 +1854,55 @@
           "t": "say",
           "who": "me",
           "text": "7階に 着いた。ここが 入社式の 会場だ。"
+        },
+        {
+          "t": "by-arrival",
+          "ontime": [
+            { "t": "focus", "target": "hall-clock" },
+            { "t": "say", "who": "me", "text": "時計は %arrive%。間に 合った！" },
+            { "t": "unfocus" }
+          ],
+          "late": [
+            { "t": "fx", "id": "hall-stare" },
+            { "t": "say", "who": "people", "text": "……！" },
+            { "t": "focus", "target": "hall-clock" },
+            { "t": "say", "who": "me", "text": "時計は %arrive%……。" },
+            { "t": "unfocus" },
+            { "t": "say", "who": "me", "text": "みんな もう 席に いる……！" },
+            { "t": "focus", "target": "hendy" },
+            { "t": "say", "who": "hendy", "text": "次は 何時に 家を 出ますか。" },
+            {
+              "t": "choice",
+              "prompt": "ヘンディさんに 答えましょう。",
+              "options": [
+                {
+                  "text": "7時50分に 出ます。",
+                  "correct": true,
+                  "then": [{ "t": "say", "who": "hendy", "text": "7時50分ですね。いいですね。" }]
+                },
+                {
+                  "text": "8時に 出ます。",
+                  "correct": true,
+                  "then": [{ "t": "say", "who": "hendy", "text": "8時ですね。いいですね。" }]
+                },
+                {
+                  "text": "8時30分に 出ます。",
+                  "then": [
+                    { "t": "say", "who": "hendy", "text": "8時30分だと、9時8分に 着きます。" },
+                    {
+                      "t": "say",
+                      "who": "nexmax",
+                      "pose": "guide",
+                      "text": "地図の 時間を 思い出しましょう。"
+                    }
+                  ]
+                }
+              ]
+            },
+            { "t": "say", "who": "hendy", "text": "15分前に 来ると、安心ですね。" },
+            { "t": "fx", "id": "hall-stare-end" },
+            { "t": "unfocus" }
+          ]
         },
         {
           "t": "say",
