@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 33");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 34");
 
-  // 全 33 ステージが 案件ごとの 9 エリア（仕事 6・町の 生活 3）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // 全 34 ステージが 案件ごとの 9 エリア（仕事 6・町の 生活 3）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(33);
+  expect(all).toHaveLength(34);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -195,9 +195,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
 
-  // エリア6（作って とどける）→ レビュー・本番の エラー
+  // エリア6（作って とどける）→ レビュー・テスト・本番の エラー
   await page.getByTestId("area-tab-deliver").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["review", "shogai"]);
+  await expect.poll(() => areaSpotIds(page)).toEqual(["review", "test", "shogai"]);
 
   // エリア7（町の 生活1。6けん）
   await page.getByTestId("area-tab-town1").click();

@@ -3,7 +3,7 @@
  * 再現の 手順の 進み方と、学生が 書いた イシュー（題・4つの 欄・重要度と 理由）を 見る。
  */
 import incidentsJson from "@content/incidents.json";
-import type { Incident, IncidentDevice } from "@/content/schema";
+import type { Incident, IncidentDevice, IncidentIssue } from "@/content/schema";
 import { judgeTicketComment } from "@/lib/tickets";
 
 export const INCIDENTS = (incidentsJson as unknown as { incidents: Incident[] }).incidents;
@@ -69,13 +69,14 @@ export interface IssueJudge {
 
 /** 学生が 書いた イシューを 見る。欄は 組ごとに どれか 1つの ことばが 入って いれば よい。 */
 export function judgeIssue(
-  spec: Incident["issue"],
+  spec: IncidentIssue,
   texts: IssueTexts,
   priority: Priority | null,
 ): IssueJudge {
   const items = {} as Record<IssueFieldId, boolean>;
   for (const id of ISSUE_FIELDS) items[id] = judgeTicketComment(texts[id], spec[id].keywords);
-  const pr = priority === spec.priority.answer;
+  const answers = ([] as Priority[]).concat(spec.priority.answer);
+  const pr = priority !== null && answers.includes(priority);
   const why = judgeTicketComment(texts.why, spec.priority.why.keywords);
   const miss = ISSUE_FIELDS.find((id) => !items[id]);
   const fix = miss ?? (!pr ? "priority" : !why ? "why" : null);

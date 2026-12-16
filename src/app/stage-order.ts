@@ -41,7 +41,8 @@ export type StageTab =
   | "kyoto"
   | "skillsheet"
   | "seiri"
-  | "sekkei";
+  | "sekkei"
+  | "test";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
 export type Road = "work" | "life";
@@ -168,8 +169,9 @@ const LINES: readonly Line[] = [
   { tab: "toritsugi",  save: "toritsugi",   area: "aoba",    labelKey: "select.tabToritsugi",  icon: "📞", roof: "#2a9d8f", wall: "#e7f7f4", kind: "flat" },
   { tab: "denwa",      save: "denwa",       area: "aoba",    labelKey: "select.tabDenwa",      icon: "☎️", roof: "#3394a3", wall: "#e6f6f8", kind: "flat", adv: "denwa-adv" },
 
-  // ── 仕事 ── 作って とどける（第13〜16週。設計 → レビュー → テスト → 本番の エラー。あとで sekkei・test）
+  // ── 仕事 ── 作って とどける（第13〜16週。設計 → レビュー → テスト → 本番の エラー。sekkei は 受託 Aoba の エリアに 入れた）
   { tab: "review",     save: "review",      area: "deliver", labelKey: "select.tabReview",     icon: "🔍", roof: "#725ec0", wall: "#f1ecfc", kind: "flat" },
+  { tab: "test",       save: "test",        area: "deliver", labelKey: "select.tabTest",       icon: "🧪", roof: "#3c8d6e", wall: "#ebf7f1", kind: "flat" },
   { tab: "shogai",     save: "shogai",      area: "deliver", labelKey: "select.tabShogai",     icon: "🚨", roof: "#c74336", wall: "#fdedec", kind: "tall" },
 
   // ── 町の 生活 ── gate の 仕事を 終えると 開く（「合間」の 列の 順。まだ 無い 仕事の 週の 物は、今ある いちばん 近い 前の 仕事に して いる）

@@ -7519,6 +7519,54 @@
         "where": "設計書を 読む"
       },
       "example": "チケットと 設計書が 合いません。"
+    },
+    {
+      "id": "test-komoku",
+      "word": "テスト項目",
+      "icon": "📋",
+      "easy": "テストで 何を 確かめるかを 1行ずつ 書いた 物です。",
+      "en": "test item / test case",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": { "text": "これを「テスト項目」と 言います。", "where": "テスト：自分で 確かめる" },
+      "example": "テスト項目を 5つ 書きました。"
+    },
+    {
+      "id": "kitai",
+      "word": "期待",
+      "icon": "🎯",
+      "easy": "テストで「こう なれば 正しい」と 思う 結果です。",
+      "en": "expected result / expectation",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "どう なれば 正しいかが「期待」です。",
+        "where": "テスト：自分で 確かめる"
+      },
+      "example": "期待と 結果が 同じなら 合格です。"
+    },
+    {
+      "id": "kojin-joho",
+      "word": "個人情報",
+      "icon": "🪪",
+      "easy": "名前・電話・住所など、その 人が だれか 分かる 情報です。",
+      "en": "personal information",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": { "text": "名前と 電話は、個人情報です。", "where": "テスト：自分で 確かめる" },
+      "example": "お客さまの 個人情報を 守ります。"
+    },
+    {
+      "id": "tojiru",
+      "word": "閉じる",
+      "forms": ["閉じて", "閉じました", "閉じます", "閉じない"],
+      "icon": "🚪",
+      "easy": "開いて いる 物を しめる ことです。",
+      "en": "to close",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": { "text": "すぐ 閉じて、ヘンディさんに 伝える", "where": "テスト：自分で 確かめる" },
+      "example": "ページを すぐ 閉じました。"
     }
   ]
 }

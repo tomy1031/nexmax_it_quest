@@ -1125,6 +1125,15 @@
       "en": "Tanaka (a fictional employee) once built a screen from an old version of the design document, and had to build it again. Design documents change when the client's wishes change. Before you build, check the version and date of the document, and if the ticket and the document do not match, ask instead of choosing by yourself.",
       "image": "/img/nexmax/listen.webp",
       "pose": "listen"
+    },
+    {
+      "id": "test-yamada",
+      "title": "なぜ ためしては いけない？",
+      "text": "山田さんは 前に、番号を 1つずつ 変えて、人の 予約を たくさん 見ました。",
+      "more": "見つけた 人でも、人の 情報は 見ません。1つ 見えたら、すぐ 閉じて 報告します。",
+      "en": "Yamada (a fictional employee) once found a page that showed other people's data, and kept changing the number to look at more. Even the person who finds the problem must not look at other people's personal information. Seeing one is enough to know it is a problem: close the page at once and report it.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }

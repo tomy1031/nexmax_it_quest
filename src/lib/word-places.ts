@@ -35,6 +35,7 @@ import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import sekkei from "@content/stages/sekkei.json";
+import testStage from "@content/stages/test.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
@@ -146,6 +147,7 @@ const STAGES = [
   aobaSeiri,
   sekkei,
   review,
+  testStage,
   shogai,
   lunch,
   lunchAdv,
