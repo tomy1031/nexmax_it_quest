@@ -450,9 +450,10 @@ export function drawWallClock(
   h: number,
   hour: number,
   minute: number,
+  clear = true,
 ) {
   const r = Math.min(w, h) / 2;
-  ctx.clearRect(0, 0, w, h);
+  if (clear) ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = "#3b4250";
   ctx.beginPath();
   ctx.arc(w / 2, h / 2, r * 0.98, 0, Math.PI * 2);
@@ -738,4 +739,109 @@ export function drawShops(
     color: WHITE,
     align: "center",
   });
+}
+
+// ── カードが ない！（ステージ card。docs/design/19_案件の構成.md §13） ──
+
+/** ろうかの かべの「もしも」の 絵（ドアの 左）。大きさ（m）。 */
+export const IMAGINE: V3 = [DOOR_X - 1.15, 1.5, OFFICE.maxZ + 0.245];
+export const IMAGINE_W = 1.0;
+export const IMAGINE_H = 0.75;
+
+/**
+ * 「もしも」の 絵: 左に 時計（はりが 進む）、右に ゲートと、ほかの 人が 拾った カードで 入る 様子。
+ * 上の 題は「1時間 あと……」か「次の 日の 朝……」。こい 地に 白い 字（ふりがなも 白）。
+ */
+export function drawImagine(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  kind: "1h" | "tomorrow",
+  hour: number,
+  minute: number,
+) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#33415c";
+  roundRect(ctx, 0, 0, w, h, h * 0.06);
+  ctx.fill();
+  // もや（考えて いる 絵の 丸い ふち）
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  ctx.setLineDash([h * 0.03, h * 0.025]);
+  ctx.lineWidth = h * 0.012;
+  roundRect(ctx, w * 0.02, h * 0.02, w * 0.96, h * 0.96, h * 0.05);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  drawRuby(ctx, t(kind === "1h" ? "card.imagine1h" : "card.imagineTomorrow"), w / 2, h * 0.17, {
+    size: h * 0.075,
+    color: WHITE,
+    align: "center",
+  });
+  // 時計（左）
+  const cs = h * 0.56;
+  ctx.save();
+  ctx.translate(w * 0.06, h * 0.3);
+  drawWallClock(ctx, cs, cs, hour, minute, false);
+  ctx.restore();
+  // ゲート（右）: 2本の 柱と 開いた 板
+  const gx = w * 0.56;
+  const gy = h * 0.88;
+  ctx.fillStyle = "#c9d2dc";
+  ctx.fillRect(gx, gy - h * 0.34, w * 0.05, h * 0.34);
+  ctx.fillRect(gx + w * 0.3, gy - h * 0.34, w * 0.05, h * 0.34);
+  ctx.fillStyle = "#7fd3c4";
+  ctx.fillRect(gx + w * 0.012, gy - h * 0.37, w * 0.026, h * 0.03);
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.fillRect(gx + w * 0.05, gy - h * 0.2, w * 0.05, h * 0.02);
+  ctx.fillRect(gx + w * 0.2, gy - h * 0.2, w * 0.05, h * 0.02);
+  // 知らない 人（かげ）と、手に カード
+  const px = gx + w * 0.175;
+  ctx.fillStyle = "#11161f";
+  ctx.beginPath();
+  ctx.arc(px, gy - h * 0.43, h * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+  roundRect(ctx, px - h * 0.07, gy - h * 0.36, h * 0.14, h * 0.36, h * 0.04);
+  ctx.fill();
+  ctx.fillStyle = WHITE;
+  roundRect(ctx, px + h * 0.07, gy - h * 0.27, h * 0.06, h * 0.08, h * 0.01);
+  ctx.fill();
+  ctx.fillStyle = MINT_DEEP;
+  ctx.fillRect(px + h * 0.07, gy - h * 0.27, h * 0.06, h * 0.018);
+  // 「？」
+  ctx.fillStyle = "#ffd166";
+  ctx.font = `900 ${h * 0.16}px ${FONT_FAMILY}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("?", px + h * 0.13, gy - h * 0.52);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+}
+
+/** カードを 読む 機械の 上の 画面: 自分の 入館証と「停止」（白い 地に 赤い 判）。 */
+export function drawPassStopped(ctx: CanvasRenderingContext2D, w: number, h: number, name: string) {
+  ctx.fillStyle = "#f4f7fa";
+  roundRect(ctx, 0, 0, w, h, h * 0.08);
+  ctx.fill();
+  ctx.fillStyle = MINT_DEEP;
+  ctx.fillRect(0, 0, w, h * 0.24);
+  drawRuby(ctx, t("card.passTitle"), w / 2, h * 0.2, {
+    size: h * 0.12,
+    color: WHITE,
+    align: "center",
+  });
+  if (name)
+    drawRuby(ctx, name, w * 0.3, h * 0.62, { size: h * 0.13, color: "#1f2328", align: "center" });
+  // 停止の 判（赤い わく）
+  ctx.save();
+  ctx.translate(w * 0.72, h * 0.62);
+  ctx.rotate(-0.12);
+  ctx.strokeStyle = "#d1242f";
+  ctx.lineWidth = h * 0.04;
+  roundRect(ctx, -w * 0.22, -h * 0.22, w * 0.44, h * 0.4, h * 0.05);
+  ctx.stroke();
+  drawRuby(ctx, t("card.stopped"), 0, h * 0.1, {
+    size: h * 0.17,
+    color: "#d1242f",
+    align: "center",
+  });
+  ctx.restore();
 }

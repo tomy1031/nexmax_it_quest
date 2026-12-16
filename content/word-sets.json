@@ -229,6 +229,83 @@
         ["kekka", "kaito"],
         ["higawari", "teishoku"]
       ]
+    },
+    {
+      "id": "w8",
+      "label": "第8週",
+      "title": "なくした 時",
+      "case": "SES ネオンモール",
+      "test": 8,
+      "words": [
+        {
+          "id": "nakusu"
+        },
+        {
+          "id": "kidzuku"
+        },
+        {
+          "id": "tomeru"
+        },
+        {
+          "id": "saigoni"
+        },
+        {
+          "id": "meiwaku"
+        },
+        {
+          "id": "sugu"
+        },
+        {
+          "id": "saihakko"
+        },
+        {
+          "id": "tabun"
+        },
+        {
+          "id": "tashikani"
+        },
+        {
+          "id": "hokokusho"
+        },
+        {
+          "id": "teishi"
+        },
+        {
+          "id": "kanagu"
+        },
+        {
+          "id": "hirou"
+        },
+        {
+          "id": "sagasu"
+        },
+        {
+          "id": "anshin"
+        },
+        {
+          "id": "renraku"
+        },
+        {
+          "id": "hokoku"
+        },
+        {
+          "id": "nyukansho"
+        },
+        {
+          "id": "gate"
+        },
+        {
+          "id": "kakunin"
+        }
+      ],
+      "apart": [
+        ["tomeru", "teishi"],
+        ["renraku", "hokoku"],
+        ["hokoku", "hokokusho"],
+        ["tabun", "tashikani"],
+        ["sagasu", "hirou"],
+        ["nakusu", "sagasu"]
+      ]
     }
   ]
 }

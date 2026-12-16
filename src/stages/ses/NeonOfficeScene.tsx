@@ -14,7 +14,7 @@ import { usePlay } from "@/stages/play-store";
 import { cineShot, useCinematic, type CineKey } from "@/stages/ses/cinematic";
 import { ElevatorOverlay } from "@/stages/ses/ElevatorOverlay";
 import { cityGeometry } from "@/stages/ses/neon-parts";
-import { NyukanshoNeck } from "@/stages/ses/nyukansho";
+import { NyukanshoNeck, usePassLost } from "@/stages/ses/nyukansho";
 import {
   CHAIR_Z,
   CLOCK,
@@ -26,6 +26,8 @@ import {
   DOOR_X,
   drawBoardScribble,
   drawDesignDiagram,
+  drawImagine,
+  drawPassStopped,
   drawLockerNo,
   drawNda,
   drawOfficeLaptop,
@@ -36,6 +38,9 @@ import {
   drawWallClock,
   HALL_WALK,
   HALLWAY,
+  IMAGINE,
+  IMAGINE_H,
+  IMAGINE_W,
   laptopAt,
   LOCKER,
   LOCKER_Z,
@@ -96,6 +101,10 @@ import { placePlayer } from "@/three/player";
  *   場面1（s01-ticket）は ドアの 外から（画面は きのうの まま ロック）。ドアが 開くと、自分の 席の うしろへ 入る。場面2からは 部屋の 中。
  *   奥田さんは はじめから 自分の 席、木村さんは ルールの モニターの 横。
  *   演出（fx）: shops-mismatch・shops-match（窓の 横の モニターに 2つの 店の レシート）・shops-off。アップ: design-monitor。
+ * 「SES：カードが ない！」（card。docs/design/19_案件の構成.md §13）の 場面1〜3も この 部屋の ろうか:
+ *   始まりは ろうか（door-out）。奥田さんも ろうか、木村さんは ドアの 内がわ。ドアは 開かない。首の 入館証は 無い（usePassLost）。
+ *   アップ: my-chest（自分の 胸）・imagine（もしもの 絵）・pass-screen（停止の 画面）。
+ *   演出（fx）: door-ng・pass-check・imagine-1h・imagine-tomorrow・imagine-off・okuda-phone・kimura-out・card-stop・elevator-up。
  */
 
 const HALF = Math.PI / 2;
@@ -108,6 +117,14 @@ const OKUDA_WINDOW: [number, number] = [-0.6, -2.7];
 const KIMURA_BOARD: [number, number] = [4.3, -2.2];
 const KIMURA_GREET: [number, number] = [1.7, -2.3];
 const KIMURA_RULE: [number, number] = [5.15, 1.55];
+/** カードが ない！: 木村さんは ドアの 内がわで 待ち、ドアが 開くと ろうかへ 出る。 */
+const KIMURA_DOOR_IN: [number, number] = [DOOR_X + 0.6, 2.9];
+const KIMURA_HALL: [number, number] = [DOOR_X + 1.0, 5.35];
+/** カードが ない！: ドアの 前で 自分の 胸を 見る 所。 */
+const CHEST_AT: [number, number] = [DOOR_X + 0.7, 5.25];
+/** 停止の 画面（カードを 読む 機械の 上）。 */
+const PASS_SCREEN: V3 = [READER[0], READER[1] + 0.47, READER[2] + 0.015];
+
 /** 撮った 写真を 出す 所（窓の 前。アップ photo の 正面）。 */
 const PHOTO_AT: V3 = [1.6, 1.45, -2.95];
 const PHOTO_W = 0.66;
@@ -170,9 +187,13 @@ export function NeonOfficeScene() {
   const [lunch] = useState(() => usePlay.getState().stageId === "shokudo");
   // 仕様書の とおりに 作る（はじめての 日の 次の 日）
   const [shiyosho] = useState(() => usePlay.getState().stageId === "shiyosho");
-  const inside = lunch || (shiyosho ? startSection !== "s01-ticket" : startSection !== "s04-mado");
+  // カードが ない！（場面1〜3は ドアの 外の ろうか）
+  const [lost] = useState(() => usePlay.getState().stageId === "card");
+  const inside =
+    !lost && (lunch || (shiyosho ? startSection !== "s01-ticket" : startSection !== "s04-mado"));
   // 場面6・7から 始めた ときは、ルールの 話が おわって いる（奥田さんは 席・木村さんは モニターの 横）
-  const late = lunch || shiyosho || startSection === "s06-shiryo" || startSection === "s07-kaeru";
+  const late =
+    lunch || shiyosho || lost || startSection === "s06-shiryo" || startSection === "s07-kaeru";
   const sectionId = usePlay((s) => s.sectionId);
   const shots = useMemo<Record<string, Shot>>(
     () => ({
@@ -202,6 +223,22 @@ export function NeonOfficeScene() {
         pos: [DESIGN_MONITOR[0] - 0.2, 1.5, DESIGN_MONITOR[2] + 1.75],
         look: [DESIGN_MONITOR[0], 1.38, DESIGN_MONITOR[2]],
         fov: 42,
+      },
+      "my-chest": {
+        pos: [CHEST_AT[0] + 0.1, 0.62, CHEST_AT[1] - 0.88],
+        look: [CHEST_AT[0], 0.45, CHEST_AT[1]],
+        fov: 44,
+      },
+      imagine: {
+        // 判定の 札（画面の 上）に 題が かくれない ように、絵を 画面の 下の 方に
+        pos: [IMAGINE[0] + 0.1, IMAGINE[1] + 0.32, IMAGINE[2] + 1.45],
+        look: [IMAGINE[0], IMAGINE[1] + 0.32, IMAGINE[2]],
+        fov: 52,
+      },
+      "pass-screen": {
+        pos: [PASS_SCREEN[0] - 0.25, PASS_SCREEN[1] - 0.05, PASS_SCREEN[2] + 0.75],
+        look: [PASS_SCREEN[0], PASS_SCREEN[1] - 0.12, PASS_SCREEN[2]],
+        fov: 46,
       },
     }),
     [],
@@ -243,23 +280,33 @@ export function NeonOfficeScene() {
   const [sign, setSign] = useState(0);
   const signT0 = useRef<number | null>(null);
   const [myLocked, setMyLocked] = useState(
-    shiyosho ? startSection === "s01-ticket" : startSection === "s06-shiryo",
+    lost || (shiyosho ? startSection === "s01-ticket" : startSection === "s06-shiryo"),
   );
   // 窓の 横の モニター（ふだんは 設計の 図。shiyosho の 場面5・6で 2つの 店の レシート）
   const [shops, setShops] = useState<"off" | "mismatch" | "match">("off");
   const [okudaLocked, setOkudaLocked] = useState(false);
-  const [okudaSeated, setOkudaSeated] = useState(late);
+  const [okudaSeated, setOkudaSeated] = useState(late && !lost);
+  // カードが ない！: 機械の 光（ng = ドアが 開かない・stopped = 停止）と「もしも」の 絵
+  const [reader, setReader] = useState<"idle" | "ng" | "stopped">("idle");
+  const [imagine, setImagine] = useState<"1h" | "tomorrow" | null>(null);
+  const [imagineClock, setImagineClock] = useState<[number, number]>([12, 55]);
   // エレベーター（帰りは 30 から 1 へ。社員食堂へは 30 から 32 へ）
   const [lift, setLift] = useState<{ from: number; to: number } | null>(null);
   const [okudaRoute, setOkudaRoute] = useState<Route>({ key: 0, pts: [], face: Math.PI });
   const [kimuraRoute, setKimuraRoute] = useState<Route>({
     key: 0,
     pts: [],
-    face: late ? -HALF : inside ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]) : HALF,
+    face: lost
+      ? 0
+      : late
+        ? -HALF
+        : inside
+          ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]])
+          : HALF,
   });
   const lockerAnim = useRef<Anim>(null);
   // 時計の 時刻（はじめは 9時。場面7の clock-18 で 18時）
-  const [clock, setClock] = useState<[number, number]>(lunch ? [11, 55] : [9, 0]);
+  const [clock, setClock] = useState<[number, number]>(lunch ? [11, 55] : lost ? [12, 55] : [9, 0]);
 
   // ドアが 開いて いる 間だけ、ろうかと 部屋が つながる
   useEffect(() => {
@@ -271,6 +318,26 @@ export function NeonOfficeScene() {
     timers.current.push(window.setTimeout(fn, ms));
   };
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
+
+  // カードが ない！: この 場面の 間は、首に 入館証が 無い（ひもと 開いた 金具だけ）
+  useEffect(() => {
+    if (lost) usePassLost.setState({ lost: true });
+  }, [lost]);
+
+  /** 「もしも」の 絵の 時計を、12:55 から 少しずつ 進める（1時間 あと = 13:55・次の 日 = 9:00）。 */
+  const runImagine = (kind: "1h" | "tomorrow") => {
+    setImagine(kind);
+    setImagineClock([12, 55]);
+    playSfx("page");
+    const steps = 12;
+    for (let i = 1; i <= steps; i += 1)
+      later(i * 180, () => {
+        // 1時間 あと: 13:55 まで。次の 日: 次の 朝 9:00（20時間5分 あと）まで
+        const span = kind === "1h" ? 60 : 20 * 60 + 5;
+        const total = 12 * 60 + 55 + Math.round((i / steps) * span);
+        setImagineClock([Math.floor(total / 60) % 24, total % 60]);
+      });
+  };
 
   useEffect(
     () =>
@@ -394,6 +461,33 @@ export function NeonOfficeScene() {
           }));
         }
         if (id === "elevator-down") setLift({ from: 30, to: 1 });
+        // ── カードが ない！ ──
+        if (id === "door-ng") {
+          // ドアが 開かない（叱る 音・ブザーは 使わない）
+          playSfx("click");
+          setReader("ng");
+          later(1600, () => setReader((r) => (r === "ng" ? "idle" : r)));
+        }
+        if (id === "pass-check") placePlayer(CHEST_AT[0], CHEST_AT[1], Math.PI);
+        if (id === "imagine-1h" || id === "imagine-tomorrow")
+          runImagine(id === "imagine-1h" ? "1h" : "tomorrow");
+        if (id === "imagine-off") setImagine(null);
+        if (id === "okuda-phone") playSfx("pi");
+        if (id === "kimura-out") {
+          // 木村さんが 中から ドアを 開けて ろうかへ。出たら しまる
+          playSfx("pi");
+          setDoorOpen(true);
+          setKimuraRoute((r) => ({
+            key: r.key + 1,
+            pts: [[DOOR_X, 3.6], [DOOR_X, 4.9], KIMURA_HALL],
+            face: yawTo(KIMURA_HALL, CHEST_AT),
+          }));
+          later(2600, () => setDoorOpen(false));
+        }
+        if (id === "card-stop") {
+          playSfx("click");
+          setReader("stopped");
+        }
       }),
     [playCine, lunch, shiyosho],
   );
@@ -480,8 +574,36 @@ export function NeonOfficeScene() {
       <SlidingDoor open={doorOpen} />
       <mesh position={[READER[0], READER[1] + 0.02, READER[2] + 0.012]} raycast={() => null}>
         <planeGeometry args={[0.08, 0.08]} />
-        <meshBasicMaterial color={doorOpen ? "#5fd38d" : "#4fb3ff"} toneMapped={false} />
+        <meshBasicMaterial
+          color={doorOpen ? "#5fd38d" : reader === "idle" ? "#4fb3ff" : "#ff4d4f"}
+          toneMapped={false}
+        />
       </mesh>
+      {/* カードが ない！: 停止の 画面（機械の 上）と「もしも」の 絵（ドアの 左の かべ） */}
+      {reader === "stopped" && (
+        <CanvasPanel
+          width={0.42}
+          height={0.27}
+          ppm={700}
+          position={PASS_SCREEN}
+          transparent
+          deps={[name]}
+          fontText={`${t("card.passTitle")}${t("card.stopped")}${name}`}
+          draw={(ctx, w, h) => drawPassStopped(ctx, w, h, name)}
+        />
+      )}
+      {imagine && (
+        <CanvasPanel
+          width={IMAGINE_W}
+          height={IMAGINE_H}
+          ppm={420}
+          position={IMAGINE}
+          transparent
+          deps={[imagine, imagineClock[0], imagineClock[1]]}
+          fontText={`${t("card.imagine1h")}${t("card.imagineTomorrow")}`}
+          draw={(ctx, w, h) => drawImagine(ctx, w, h, imagine, imagineClock[0], imagineClock[1])}
+        />
+      )}
       <Interactable
         id="door"
         approach={lunch ? [DOOR_X + 0.3, OFFICE.maxZ - 0.75] : [DOOR_X + 0.7, OFFICE.maxZ + 0.75]}
@@ -691,8 +813,16 @@ export function NeonOfficeScene() {
       )}
       <Walker
         look={kimura}
-        start={late ? KIMURA_RULE : inside ? KIMURA_GREET : KIMURA_BOARD}
-        startYaw={late ? -HALF : inside ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]) : HALF}
+        start={lost ? KIMURA_DOOR_IN : late ? KIMURA_RULE : inside ? KIMURA_GREET : KIMURA_BOARD}
+        startYaw={
+          lost
+            ? 0
+            : late
+              ? -HALF
+              : inside
+                ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]])
+                : HALF
+        }
         route={kimuraRoute}
         talking={speaking(line, "kimura")}
       />

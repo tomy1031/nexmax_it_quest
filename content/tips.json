@@ -1152,6 +1152,15 @@
       "en": "Finding a case the specification does not cover is good work. Deciding the answer alone is not: the client decides how their system works. Consult your senior first, then ask the client's contact person with the section number, the case, the question, and your own idea marked as a proposal (案).",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "okureta-tanaka",
+      "title": "なくしたら、すぐ 言う",
+      "text": "前の 会社で、田中さんは 入館証を なくして、次の 日に 言いました。",
+      "more": "だれが 入ったか 分かりません。ビルの カードを 全部 作り直して、みんなに 迷惑が かかりました。",
+      "en": "At another company, Tanaka lost his ID pass and told someone only the next day. Nobody could know who had used it during the night, so the whole building's cards had to be remade, causing trouble for everyone. If you tell right away, the card can be stopped at once and the damage stays small.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }
