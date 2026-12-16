@@ -194,3 +194,37 @@ describe("夕方の 日報の ステージ（nippo-yugata。今日 やった こ
     expect(wrapPassed(items, true)).toBe(false);
   });
 });
+
+describe("夕方の日報: カンバンの事実と矛盾しない", () => {
+  const nippo = reports.find((report) => report.id === "nippo-yugata")!;
+  const good = {
+    result: "＃４１の メールを テストしました。",
+    reason: "明日は #43を テストします。",
+    next: "なし。",
+  };
+
+  it("全角の番号と短い「なし」でも内容が正しければ合格", () => {
+    expect(judgeWrapRule(good, nippo).passed).toBe(true);
+    expect(
+      judgeWrapRule(
+        { ...good, result: "めーる画面を てすとしました。", reason: "よやくの てすとを します。" },
+        nippo,
+      ).passed,
+    ).toBe(true);
+  });
+
+  it("番号があっても未完了の否定や取り違えは正解にしない", () => {
+    expect(
+      judgeWrapRule(
+        { ...good, result: "#41は していません。", reason: "明日は 何も しません。" },
+        nippo,
+      ).items,
+    ).toEqual({ result: "missing", reason: "missing", next: "ok" });
+    expect(judgeWrapRule({ ...good, result: "#43を テストしました。" }, nippo).items.result).toBe(
+      "missing",
+    );
+    expect(judgeWrapRule({ ...good, reason: "#42を します。" }, nippo).items.reason).toBe(
+      "missing",
+    );
+  });
+});

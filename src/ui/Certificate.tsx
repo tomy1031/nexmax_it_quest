@@ -136,8 +136,8 @@ export function Certificate({
 }: {
   stageId: string;
   onClose: () => void;
-  /** 続けて 遊べる 次の ステージ（飲み会の あとの 帰りの 電車）。 */
-  next?: { key: UiKey; go: () => void };
+  /** 続けて 遊べる 次の ステージ。 */
+  next?: { label: string; go: () => void; disabled?: boolean };
   /** 閉じる ボタンの 言葉（修了証の たなから 開いた ときは「たなに もどる」）。 */
   backKey?: UiKey;
 }) {
@@ -287,9 +287,10 @@ export function Certificate({
                   type="button"
                   className="btn btn-primary rounded-full px-5 py-1.5 text-sm"
                   onClick={next.go}
+                  disabled={next.disabled}
                   data-testid="cert-next"
                 >
-                  <RubyText text={t(next.key)} />
+                  <RubyText text={next.label} />
                 </button>
               )}
             </div>

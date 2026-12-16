@@ -1,5 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
+import { nextRequiredStage } from "@/app/stage-next";
+import { fetchOpenUntil, useAppSettings } from "@/lib/app-settings";
+import { useAuth } from "@/lib/auth";
+import { useGame } from "@/lib/store";
+import { lockExempt } from "@/stages/lock-gate";
 import { onFx } from "@/stages/events";
 import { playActions, usePlay } from "@/stages/play-store";
 import { NMChat } from "@/ui/hud/NMChat";
@@ -102,7 +107,7 @@ export function Panels() {
               onDone={close}
             />
           ) : (
-            <NMChat mode="onboarding" channel={panel.mode} onDone={close} />
+            <NMChat key={panel.mode} mode="onboarding" channel={panel.mode} onDone={close} />
           )}
         </div>
       )}
@@ -191,30 +196,73 @@ export function Panels() {
       {panel.id === "report" && <ReportPanel mode={panel.mode} onDone={close} />}
       {panel.id === "wrap-report" && <WrapReportPanel reportId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "team" && <TeamPanel onDone={close} />}
-      {panel.id === "certificate" && (
-        // 1日目などの ステージは、修了証の 上に 1日の 時計（今 クリアした 所に スタンプ・次が 光る。12 §7-2）
-        <div className="flex w-full flex-col items-center gap-2">
-          <DayClockAfter stageId={stageId} />
-          <Certificate
-            stageId={stageId}
-            onClose={() => {
-              close();
-              navigate("/stages");
-            }}
-            next={
-              NEXT_STAGE[stageId]
-                ? {
-                    key: NEXT_STAGE[stageId].key,
-                    go: () => {
-                      close();
-                      navigate(`/stage/${NEXT_STAGE[stageId]!.stage}`);
-                    },
-                  }
-                : undefined
-            }
-          />
-        </div>
-      )}
+      {panel.id === "certificate" && <StageCertificate stageId={stageId} onClosePanel={close} />}
+    </div>
+  );
+}
+
+/** 台本で出す修了証だけ、同じ仕事の道の次へ進める。修了証の棚とは分ける。 */
+function StageCertificate({
+  stageId,
+  onClosePanel,
+}: {
+  stageId: string;
+  onClosePanel: () => void;
+}) {
+  const [, navigate] = useLocation();
+  const saved = useGame((s) => s.stages);
+  const openUntil = useAppSettings((s) => s.openUntil);
+  const admin = useAuth((s) => s.isAdmin);
+  const [checking, setChecking] = useState(false);
+  const closing = useRef(false);
+  const special = NEXT_STAGE[stageId];
+  const link = nextRequiredStage(saved, openUntil, {
+    afterStageId: stageId,
+    unlockAll: admin,
+    sectionExempt: lockExempt(),
+  });
+  const leave = (href: string) => {
+    closing.current = true;
+    onClosePanel();
+    navigate(href);
+  };
+  const goNext = async () => {
+    if (checking || closing.current) return;
+    if (special) {
+      leave("/stage/" + special.stage);
+      return;
+    }
+    if (!link) return;
+    setChecking(true);
+    const fresh = await fetchOpenUntil();
+    if (closing.current) return;
+    const current = nextRequiredStage(useGame.getState().stages, fresh, {
+      afterStageId: stageId,
+      unlockAll: useAuth.getState().isAdmin,
+      sectionExempt: lockExempt(),
+    });
+    // 設定が変わった場合は、ボタンに表示していない別の場面へ進めない。
+    leave(current?.href === link.href ? current.href : "/stages");
+  };
+
+  return (
+    <div className="flex w-full flex-col items-center gap-2">
+      <DayClockAfter stageId={stageId} />
+      <Certificate
+        stageId={stageId}
+        onClose={() => leave("/stages")}
+        next={
+          special
+            ? { label: t(special.key), go: goNext }
+            : link
+              ? {
+                  label: t(link.actionKey, { stage: t(link.titleKey) }),
+                  go: goNext,
+                  disabled: checking,
+                }
+              : undefined
+        }
+      />
     </div>
   );
 }

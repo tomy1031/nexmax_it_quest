@@ -59,6 +59,26 @@ const has = (text: string, words: readonly string[]) => {
   return words.some((w) => hit(h, w));
 };
 
+const factClauses = (text: string) =>
+  strip(text)
+    .split(/[。！？!?\n]/)
+    .filter(Boolean);
+const DENIES_FACT =
+  /(?:では|でも|じゃ)(?:ありません|ない|なかった)|ちがいます|違います|未定|決まっていません|決まってない/;
+const OPEN_FACT =
+  /まだ|未定|みてい|相談中|そうだんちゅう|決まっていない|きまっていない|決まっていません|きまっていません/;
+const SAYS_DECIDED = /決まりました|きまりました|決定しました|けっていしました|決定済み/;
+const NO_ACTION =
+  /(?:連絡|れんらく|確認|かくにん|相談|そうだん|返信|へんしん)(?:は|を)?(?:しません|しない)|(?:待た|また|聞か|きか|送ら|おくら)(?:ない|ません)|何もしません|なにもしません/;
+
+/** 反対の 意味を、単語が 入って いる だけで 正解に しない。 */
+export function rejectsMinutesFact(id: MinutesFieldId, text: string): boolean {
+  const clauses = factClauses(text);
+  if (id === "decided") return clauses.length > 0 && clauses.every((s) => DENIES_FACT.test(s));
+  if (id === "open") return clauses.some((s) => SAYS_DECIDED.test(s) && !OPEN_FACT.test(s));
+  return clauses.some((s) => NO_ACTION.test(s));
+}
+
 /** 決まった ことに 書けた 事実の 数（カードごとに 数える）と、要る 数。 */
 export function decidedFacts(
   m: MeetingFile,
@@ -68,7 +88,8 @@ export function decidedFacts(
   const facts = m.adv?.minutes.facts ?? {};
   const openedMust = m.cards.filter((c) => notes.opened.includes(c.id)).map((c) => c.id);
   const pool = openedMust.length > 0 ? openedMust : m.cards.map((c) => c.id);
-  const count = pool.filter((id) => has(text, facts[id] ?? [])).length;
+  const clauses = factClauses(text).filter((s) => !DENIES_FACT.test(s));
+  const count = pool.filter((id) => clauses.some((s) => has(s, facts[id] ?? []))).length;
   const need = openedMust.length >= 2 ? 2 : 1;
   return { count, need };
 }
@@ -101,12 +122,14 @@ export function judgeMinutesItems(
   if (!mn) return out;
   for (const id of MINUTES_FIELD_IDS) {
     const text = texts[id] ?? "";
-    if (minutesTooShort(text)) continue;
+    if (minutesTooShort(text) || rejectsMinutesFact(id, text)) continue;
     if (id === "decided") {
       const { count, need } = decidedFacts(m, text, notes);
       out[id] = count >= need ? "ok" : count >= 1 ? "partial" : "missing";
     } else if (id === "open") {
-      out[id] = has(text, openWords(m, notes)) ? "ok" : "partial";
+      out[id] = factClauses(text).some((s) => OPEN_FACT.test(s) && has(s, openWords(m, notes)))
+        ? "ok"
+        : "partial";
     } else {
       out[id] = has(text, mn.nextWords) ? "ok" : "partial";
     }
