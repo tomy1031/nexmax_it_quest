@@ -22,7 +22,10 @@ import { IconCamera, IconCheck } from "@/ui/icons";
  * onClose を渡すと、ステージの上に重ねて開く形になり、「もどる」で同じ場面にもどる
  * （メニューから開いたとき。タイトルへ移ると、ステージがやり直しになるため。tomy さん 2026-11-22）。
  */
-export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
+export function SettingsScreen({
+  onClose,
+  finishSetup,
+}: { onClose?: () => void; finishSetup?: () => void } = {}) {
   const [, navigate] = useLocation();
   const ready = useSetupComplete();
   const needsLogin = useExperienceAccess() !== "open";
@@ -72,7 +75,7 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
               <span aria-hidden className="mt-1 text-lg">
                 ⚙
               </span>
-              <RubyText text={t("settings.title")} />
+              <RubyText text={t(finishSetup ? "settings.firstProfile" : "settings.title")} />
             </h1>
           </div>
           <img
@@ -84,6 +87,11 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
             <span aria-hidden>👤</span>
             <RubyText text={t("settings.profile")} />
           </h2>
+          {finishSetup && (
+            <p className="mb-3 text-sm font-bold" data-testid="settings-first-profile">
+              <RubyText text={t("settings.firstProfileHelp")} />
+            </p>
+          )}
           <div className="flex flex-col gap-3.5">
             <Field label={t("settings.name")} badge="required">
               <input
@@ -114,50 +122,68 @@ export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
                 autoComplete="off"
               />
             </Field>
-            <SchoolField />
-            <PhotoField />
+            {!finishSetup && (
+              <>
+                <SchoolField />
+                <PhotoField />
+              </>
+            )}
           </div>
         </section>
 
-        <AccountSection />
-        <GeminiSection />
-        <ViewSection />
+        {finishSetup ? (
+          <button
+            type="button"
+            className="btn btn-primary self-center"
+            disabled={!ready}
+            onClick={finishSetup}
+            data-testid="settings-profile-done"
+          >
+            <RubyText text={t("title.resumeOriginal")} />
+          </button>
+        ) : (
+          <>
+            <AccountSection />
+            <GeminiSection />
+            <ViewSection />
 
-        <div
-          className={`rounded-[24px] border-2 p-4 text-center text-lg font-extrabold shadow-md ${
-            ready
-              ? "border-[#23a86b] bg-[#e9fbf1] text-[#146e48]"
-              : "border-[#e2b238] bg-[#fff7dc] text-[#7a4f0a]"
-          }`}
-          data-testid="settings-status"
-        >
-          <RubyText
-            text={
-              ready
-                ? t("settings.ready")
-                : needsLogin
-                  ? t("settings.notReadyLogin")
-                  : t("settings.notReady")
-            }
-          />
-          {(ready || needsLogin) && (
-            <div className="mt-3">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => (onClose ? onClose() : navigate("/"))}
-              >
-                <RubyText text={onClose ? t("settings.back") : t("settings.toTitle")} />
-              </button>
+            <div
+              className={`rounded-[24px] border-2 p-4 text-center text-lg font-extrabold shadow-md ${
+                ready
+                  ? "border-[#23a86b] bg-[#e9fbf1] text-[#146e48]"
+                  : "border-[#e2b238] bg-[#fff7dc] text-[#7a4f0a]"
+              }`}
+              data-testid="settings-status"
+            >
+              <RubyText
+                text={
+                  ready
+                    ? t("settings.ready")
+                    : needsLogin
+                      ? t("settings.notReadyLogin")
+                      : t("settings.notReady")
+                }
+              />
+              {(ready || needsLogin) && (
+                <div className="mt-3">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => (onClose ? onClose() : navigate("/"))}
+                  >
+                    <RubyText text={onClose ? t("settings.back") : t("settings.toTitle")} />
+                  </button>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-        <a
-          href={`${import.meta.env.BASE_URL}credits.txt`}
-          className="text-cocoa self-center text-sm font-bold underline"
-        >
-          <RubyText text={t("title.credits")} />
-        </a>
+            <a
+              href={`${import.meta.env.BASE_URL}credits.txt`}
+              className="text-cocoa self-center text-sm font-bold underline"
+            >
+              <RubyText text={t("title.credits")} />
+            </a>
+          </>
+        )}
       </div>
     </main>
   );
