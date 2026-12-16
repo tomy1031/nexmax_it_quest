@@ -112,8 +112,8 @@ async function nyuryoku(page: Page) {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/kintai-nyuryoku-0.png` });
   await ladder(page, "nyuryoku", "shukkin", 1, "けいは");
-  // 1回目: 入社式の 時刻と、ランチの 時刻（長さで ない）
-  await page.getByTestId("kintai-in").fill("10:00");
+  // 1回目: 研修の 時刻（もう 会社の 中）と、ランチの 時刻（長さで ない）
+  await page.getByTestId("kintai-in").fill("13:00");
   await page.getByTestId("kintai-rest").fill("12:00");
   await page.getByTestId("kintai-check").click();
   await expect(page.getByTestId("kintai-mark-in")).toHaveText("✕");
@@ -121,7 +121,7 @@ async function nyuryoku(page: Page) {
   await expect(page.getByTestId("kintai-fix-in")).toContainText("前");
   await expect(page.getByTestId("kintai-fix-rest")).toContainText("では なく");
   await page.screenshot({ path: `${SHOTS}/kintai-nyuryoku-1-wrong.png` });
-  await page.getByTestId("kintai-in").fill("９：５２");
+  await page.getByTestId("kintai-in").fill("８：３８");
   await page.getByTestId("kintai-rest").fill("1時間");
   await page.getByTestId("kintai-check").click();
   await expect(page.getByTestId("kintai-mark-in")).toHaveText("○");
@@ -146,7 +146,7 @@ async function dakoku(page: Page) {
   await expect(page.getByTestId("kintai-card")).toBeEnabled();
   await page.screenshot({ path: `${SHOTS}/kintai-dakoku-2-card.png` });
   await page.getByTestId("kintai-card").click();
-  await expect(page.getByTestId("kintai-worked")).toContainText("6:50");
+  await expect(page.getByTestId("kintai-worked")).toContainText("8:04");
   await expect(page.getByTestId("kintai-line-worked")).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}/kintai-dakoku-3-done.png` });

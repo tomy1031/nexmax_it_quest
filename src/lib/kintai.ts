@@ -47,7 +47,7 @@ export const fmtTime = (min: number) =>
 /** 分 → 「6:50」（長さ）。 */
 export const fmtDur = (min: number) =>
   `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`;
-/** 「09:52」→「9:52」（画面に 出す 形）。 */
+/** 「08:38」→「8:38」（画面に 出す 形）。 */
 export const showTime = (hhmm: string) => hhmm.replace(/^0/, "");
 
 /** 働いた 時間（分）。退勤が 空（打刻もれ）なら null。 */
@@ -101,7 +101,7 @@ export function linePos(hhmm: string): number {
 const OK: FieldResult = { ok: true };
 const ng = (fix: UiKey): FieldResult => ({ ok: false, fix });
 
-/** 出勤: 会社に 着いた 時間（ゲートの 記録）。定時の 9:00・入社式の 10:00 は ちがう。 */
+/** 出勤: 会社に 着いた 時間（ゲートの 記録）。定時の 9:00（入社式も 9:00）・ほかの 出来事の 時刻は ちがう。 */
 export function checkIn(text: string): FieldResult {
   if (!norm(text)) return ng("kintai.e.inEmpty");
   const v = parseTime(text);

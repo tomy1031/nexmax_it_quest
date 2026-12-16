@@ -142,7 +142,8 @@ function Npc({ spec, index, stare }: { spec: NpcSpec; index: number; stare: bool
   );
 }
 
-function Exclaim() {
+/** 頭の 上の「！」（こちらを 見た 人。y は 頭の 上の 高さ）。 */
+export function Exclaim({ y = 1.45 }: { y?: number } = {}) {
   const ref = useRef<THREE.Sprite>(null);
   const tex = useMemo(() => {
     const c = document.createElement("canvas");
@@ -164,10 +165,10 @@ function Exclaim() {
     return t;
   }, []);
   useFrame((s) => {
-    if (ref.current) ref.current.position.y = 1.45 + Math.sin(s.clock.elapsedTime * 8) * 0.04;
+    if (ref.current) ref.current.position.y = y + Math.sin(s.clock.elapsedTime * 8) * 0.04;
   });
   return (
-    <sprite ref={ref} position={[0, 1.45, 0]} scale={[0.32, 0.32, 0.32]} raycast={() => null}>
+    <sprite ref={ref} position={[0, y, 0]} scale={[0.32, 0.32, 0.32]} raycast={() => null}>
       <spriteMaterial map={tex} depthTest={false} toneMapped={false} />
     </sprite>
   );

@@ -365,6 +365,19 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.getByTestId("dress-done").click();
           break;
         }
+        case "route-search":
+          // 前の 日の 夜の 地図（間に 合う 8:00 に 決める。おそい 時間の 道は route-search.spec.ts）
+          await page.getByTestId("route-pin-tennoji").click();
+          await expect(page.getByTestId("route-verdict")).toHaveAttribute("data-ok", "1");
+          await expect(page.getByTestId("route-verdict")).toHaveCount(0, { timeout: 4000 });
+          await page.getByTestId("route-pin-hommachi").click();
+          await expect(page.getByTestId("route-decide")).toBeVisible({ timeout: 4000 });
+          await page.getByTestId("route-leave-800").click();
+          await expect(page.getByTestId("route-arrive")).toHaveText("8:40");
+          await page.getByTestId("route-decide").click();
+          await page.screenshot({ path: `${SHOTS}/panel-route-search-plan.png` });
+          await page.getByTestId("route-close").click();
+          break;
         case "routemap-quiz":
           await expect(page.getByTestId("quiz-problem")).toBeVisible();
           // ① 今の 駅は？ ② 行きたい 駅は？（路線図の上で さがす）
