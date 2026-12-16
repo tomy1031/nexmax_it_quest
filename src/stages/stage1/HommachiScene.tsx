@@ -1,3 +1,4 @@
+import { RailSetting } from "@/stages/travel-art/rail";
 import { useMemo } from "react";
 import placesJson from "@content/places.json";
 import type { PlacesFile } from "@/content/schema";
@@ -68,6 +69,7 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
 
   return (
     <>
+      <RailSetting kind="transfer" night={night} />
       <Lights preset={night ? "night" : "underground"} />
       <color attach="background" args={[night ? "#8f98aa" : "#cfd6df"]} />
       <PlatformSlab

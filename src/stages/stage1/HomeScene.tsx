@@ -24,6 +24,7 @@ import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect } from "@/three/layout";
+import { homeFinishes, quilt } from "./home-finishes";
 
 /**
  * 自宅（朝）。1K の部屋（tomy さん 2026-11-23「ソファ、テレビ、簡易キッチン、風呂やトイレ、玄関があったり、生活感のあるように」）。
@@ -202,6 +203,8 @@ export function HomeScene({
       ]),
     [],
   );
+  const linen = useMemo(() => quilt(sleeping), [sleeping]);
+  useEffect(() => () => linen.dispose(), [linen]);
   const room = useMemo(() => {
     const p = [
       // 床の下地（部屋と廊下は WoodFloor に木目フローリングを貼る。おふろ・トイレ・玄関はそのまま）
@@ -212,9 +215,10 @@ export function HomeScene({
       box(1.45, 0.1, 1.75, "#bdb8ae", { pos: [2.6, -0.11, 1.35] }),
       box(1.3, 0.04, 0.06, "#9f998e", { pos: [2.55, 0.0, 0.52] }),
       // 外の かべ（おく・左・右は 高く、手前は ひくい）
-      box(6.55, WALL, 0.15, "#fff8e8", { pos: [0, WALL / 2, -2.875] }),
-      box(0.15, WALL, 5.15, "#fffaef", { pos: [-3.275, WALL / 2, -0.3] }),
-      box(0.15, WALL, 5.15, "#fffaef", { pos: [3.275, WALL / 2, -0.3] }),
+      box(3.875, WALL, 0.15, "#94ad99", { pos: [-1.3375, WALL / 2, -2.875] }),
+      box(2.675, WALL, 0.15, "#f6e0c8", { pos: [1.9375, WALL / 2, -2.875] }),
+      box(0.15, WALL, 5.15, "#f6e4cf", { pos: [-3.275, WALL / 2, -0.3] }),
+      box(0.15, WALL, 5.15, "#f6e4cf", { pos: [3.275, WALL / 2, -0.3] }),
       box(6.55, 0.32, 0.15, "#faefdb", { pos: [0, 0.16, 2.275] }),
       // 白い幅木（かべの下のふちどり。立体感を出す）
       box(5.1, 0.07, 0.025, "#f4ead8", { pos: [-0.65, 0.035, -2.79] }),
@@ -232,15 +236,23 @@ export function HomeScene({
       box(1.7, 0.08, 0.1, "#ffffff", { pos: [-0.3, 2.12, -2.78] }),
       box(1.7, 0.08, 0.1, "#ffffff", { pos: [-0.3, 0.98, -2.78] }),
       box(0.06, 1.1, 0.08, "#ffffff", { pos: [-0.3, 1.55, -2.76] }),
-      box(2.1, 0.05, 0.08, "#dfd6c8", { pos: [-0.3, 2.22, -2.72] }),
+      cyl(0.025, 1.98, "#c79552", { pos: [-0.3, 2.22, -2.7], rot: [0, 0, Math.PI / 2] }),
       // 朝の光に、布のひだと机の手帳が浮かぶ。窓ぎわのクリック領域は変えない。
-      ...[-1.28, 0.58].flatMap((x) =>
-        Array.from({ length: 7 }, (_, i) =>
-          box(0.051, 1.25, i % 2 ? 0.052 : 0.09, i % 2 ? "#77b79f" : "#afe0bd", {
-            pos: [x + (i - 3) * 0.05, 1.6, -2.7],
-          }),
+      // 日付を隠さない幅のドレープ。すそにゆるい波を付ける。
+      ...[-1.05, 0.45].flatMap((x) =>
+        Array.from({ length: 5 }, (_, i) =>
+          cyl(
+            0.038,
+            1.226 - (i % 2) * 0.018,
+            i % 2 ? "#658651" : "#88a669",
+            {
+              pos: [x + (i - 2) * 0.063, 1.566, -2.702 - (i % 2) * 0.017],
+            },
+            7,
+          ),
         ),
       ),
+      ...homeFinishes(low),
       block(0.18, 0.017, 0.22, "#1a5365", { pos: [-0.69, 0.72, -2.29] }),
       block(0.166, 0.012, 0.207, "#fff4d9", { pos: [-0.685, 0.737, -2.29] }),
       block(0.015, 0.012, 0.173, "#c68636", { pos: [-0.64, 0.749, -2.29], rot: [0, -0.15, 0] }),
@@ -254,7 +266,6 @@ export function HomeScene({
       // せんたく機は 日本の 3D 素材（home/washer。下の JpProp）
       // おふろ: 湯ぶね・お湯・せんめん台
       block(1.2, 0.55, 0.72, "#ffffff", { pos: [2.57, 0, -2.42] }),
-      box(1.05, 0.04, 0.58, "#a8dcf0", { pos: [2.57, 0.5, -2.42] }),
       block(0.4, 0.75, 0.3, "#ffffff", { pos: [3.0, 0, -1.25] }),
       box(0.03, 0.5, 0.36, "#d8eef8", { pos: [3.18, 1.3, -1.25] }),
       // トイレの紙
@@ -290,11 +301,26 @@ export function HomeScene({
       box(0.05, 0.05, 0.14, "#e6c45c", { pos: [3.12, 1.0, 1.08] }),
     ];
     return merge(p);
-  }, []);
+  }, [low]);
+  useEffect(() => () => room.dispose(), [room]);
 
   return (
     <>
-      <Lights preset="room" />
+      {dark ? (
+        <>
+          <hemisphereLight args={["#e4e4ff", "#a699af", 1.43]} />
+          <directionalLight position={[2, 8, 4]} intensity={0.95} color="#dfe5ff" />
+          <pointLight
+            position={[-1.45, 1.36, -2.16]}
+            intensity={3.45}
+            distance={5.8}
+            color="#ffbf78"
+          />
+          <ambientLight intensity={0.36} color="#ffdfc2" />
+        </>
+      ) : (
+        <Lights preset={rain ? "rain" : "room"} />
+      )}
       <color attach="background" args={[dark ? "#3d4a72" : "#d8f3ff"]} />
       <mesh geometry={room} material={FLAT} />
       {/* 軽量な木目フローリング（部屋＋ろうか） */}
@@ -416,7 +442,12 @@ export function HomeScene({
       />
       <Prop url="home/toilet" position={[2.95, 0, -0.2]} rotationY={-Math.PI / 2} />
       <Poster kind="osaka" position={[-2.45, 1.75, -2.79]} />
-      <WindowView rain={rain} night={dark} />
+      {/* 同じ部屋が使い回されても、窓の絵は新しい時刻・天気で描き直す。 */}
+      <WindowView
+        key={`${dark ? "night" : "day"}-${rain ? "rain" : "dry"}`}
+        rain={rain}
+        night={dark}
+      />
       <Calendar day={rain ? AME_DAY : yubin ? YUBIN_DAY : undefined} />
       {yubin && <YubinHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
@@ -430,13 +461,8 @@ export function HomeScene({
           <HomeUmbrellaStand position={UMBRELLA_STAND} taken={umbrellaTaken} />
         </Interactable>
       )}
-      {sleeping && (
-        // かけぶとん（寝ている間だけ。むねから足まで）
-        <mesh position={[SLEEP_POS[0], 0.72, BED[1] + 0.55]} raycast={() => null}>
-          <boxGeometry args={[1.25, 0.16, 1.05]} />
-          <meshStandardMaterial color="#9cc3e6" roughness={0.9} />
-        </mesh>
-      )}
+      {/* 起床後も同じ掛け布団。就寝時だけ足元を持ち上げる。 */}
+      <mesh geometry={linen} position={[BED[0], 0, 0]} material={FLAT} raycast={() => null} />
 
       {/* 目覚まし時計（画面は 手前 +z を向く）。アップの間は歩けないので、その場で合図を出す */}
       <Interactable

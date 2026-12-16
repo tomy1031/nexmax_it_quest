@@ -1,3 +1,4 @@
+import { LifeFinish } from "./LifeFinish";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -774,6 +775,7 @@ export function IzakayaScene() {
       <pointLight position={[DOOR_X, 2.2, 2.8]} intensity={5} distance={6} color="#ffb070" />
       <color attach="background" args={["#2a1c18"]} />
       <mesh geometry={geo} material={FLAT} />
+      <LifeFinish kind="izakaya" />
       {/* 赤ちょうちん（日本の 素材。天井から つるす） */}
       <JpMany
         url="shop/chochin"
