@@ -7,6 +7,13 @@ type Seed = {
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 
+// スクリーンショットの撮影は手動。CIはレンダラーの写真機能でなく導線を検証する。
+async function capture(page: Page, name: string) {
+  if (process.env.STAGE_ENTRY_SCREENSHOTS === "1") {
+    await page.screenshot({ path: `e2e-screens/stage-entry-${name}-mobile.png` });
+  }
+}
+
 async function setup(page: Page, { stages = {}, openUntil = {} }: Seed = {}) {
   await page.addInitScript(
     ({ stages, openUntil }) => {
@@ -56,7 +63,7 @@ test("続きに 場面名が あり、復習は 別の ボタン", async ({ page
   await expect(resume).toHaveAttribute("data-section", "s04-crossing");
   await expect(page.getByTestId("next-stage-section")).toContainText("ボタン");
   await expect(page.getByTestId("next-stage-review")).toBeVisible();
-  await page.screenshot({ path: "e2e-screens/stage-entry-map-mobile.png" });
+  await capture(page, "map");
   await page.getByTestId("next-stage-review").click();
   await expect(page.getByTestId("scene-list")).toBeVisible();
   await page.goto("/stages");
@@ -73,12 +80,12 @@ test("はじめからの 取り消しは 保存を 変えず、確かめた と�
   await expect(resume).toHaveAttribute("data-resume-section", "s04-crossing");
   await expect(resume).toContainText("ボタン");
   await resume.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: "e2e-screens/stage-entry-detail-mobile.png" });
+  await capture(page, "detail");
   await restart.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await expect(page.getByTestId("stage1-restart-cancel")).toBeFocused();
-  await page.screenshot({ path: "e2e-screens/stage-entry-restart-mobile.png" });
+  await capture(page, "restart");
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(restart).toBeFocused();
