@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { Empty, Ready, RosterList, Toggle } from "@/app/admin/jiko-parts";
 import { JikoSession } from "@/app/admin/JikoSession";
-import { Picker } from "@/app/admin/parts";
+import { AdminLoading, Picker } from "@/app/admin/parts";
 import { useClassProgress } from "@/app/admin/use-class-data";
 import { playSfx } from "@/lib/audio";
 import { useAuth } from "@/lib/auth";
@@ -50,7 +50,7 @@ const KOE_WHAT = "short speaking practice";
 export function KoeTimeScreen() {
   const [, navigate] = useLocation();
   const isAdmin = useAuth((s) => s.isAdmin);
-  const ready = useAuth((s) => s.ready);
+  const ready = useAuth((s) => s.ready && s.adminStatus !== "checking");
   return (
     <main
       className="bg-pastel-page flex h-full flex-col overflow-hidden"
@@ -61,7 +61,11 @@ export function KoeTimeScreen() {
       }}
       data-testid="koe-time"
     >
-      {!ready ? null : isAdmin ? (
+      {!ready ? (
+        <div className="m-auto w-full max-w-sm p-5">
+          <AdminLoading />
+        </div>
+      ) : isAdmin ? (
         <Koe onBack={() => navigate("/admin")} />
       ) : (
         <div className="grid h-full place-items-center p-6">

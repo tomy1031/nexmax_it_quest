@@ -1,3 +1,4 @@
+import { LoadingStrip } from "@/ui/LoadingMeter";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { nextRequiredStage } from "@/app/stage-next";
@@ -247,6 +248,7 @@ function StageCertificate({
 
   return (
     <div className="flex w-full flex-col items-center gap-2">
+      {checking && <LoadingStrip />}
       <DayClockAfter stageId={stageId} />
       <Certificate
         stageId={stageId}
