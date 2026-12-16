@@ -25,6 +25,8 @@ export const hintLadder = z.object({
   look: z.object({ target: z.string().min(1), text: learnerText }),
   /** 3段目: 答えに 近い ヒント（答えそのもの＝正解の 選択肢の 文・書く 文の 見本は 書かない）。 */
   near: learnerText,
+  /** 3D で 手がかりから 自分で 判断する 所だけ、3段目を 押してから 出す。 */
+  nearOnRequest: z.boolean().optional(),
 });
 export type HintLadder = z.infer<typeof hintLadder>;
 
@@ -214,7 +216,7 @@ type BeatShape =
       target?: string;
       arrow?: boolean;
       hints?: string[];
-      /** 3段の ヒント。あれば hints の 代わりに 25・45・70秒で 1段ずつ 出す。 */
+      /** 3段の ヒント。あれば hints の 代わりに 出す。nearOnRequest の ときは 3段目だけ 手動。 */
       ladder?: HintLadder;
       /** 文の前に出す線のマーク（御堂筋線なら ["M"]）。 */
       lines?: string[];

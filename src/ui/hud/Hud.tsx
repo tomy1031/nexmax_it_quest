@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { dialogueNext } from "@/lib/dialogue-back";
 import { stopSpeak } from "@/lib/speak";
 import { useSettings } from "@/lib/store";
+import { LADDER_STEPS } from "@/lib/hint-ladder";
 import { t } from "@/lib/t";
 import { panelCovers, playActions, usePlay } from "@/stages/play-store";
 import { questEvents } from "@/stages/events";
@@ -96,7 +97,7 @@ export function Hud() {
       <Dream />
       <TipCard />
       <Panels />
-      <WordPreview />
+      <WordPreview covered={menu || nippo} />
       <WordCheck />
       <LockScreen />
       <NippoLayer />
@@ -160,16 +161,12 @@ function ObjectiveBar() {
   const objective = usePlay((s) => s.objective);
   // ヒントを ひらいた「いま すること」（ちがう目的に かわったら、自然に とじる）
   const [hintFor, setHintFor] = useState<unknown>(null);
+  const hintId = useId();
   if (!objective) return null;
   const hintOpen = hintFor === objective;
   const hint = objective.hints[0];
-  return (
-    <div
-      className={`glass-rainbow pop text-ink flex max-w-[min(70vw,560px)] flex-wrap items-center gap-3 rounded-[24px] px-4 py-2.5 ${hint ? "pointer-events-auto cursor-pointer" : ""}`}
-      data-testid="objective"
-      // 押すと ヒントを1つ出す（Codex の UI の相談 3）
-      onClick={() => hint && setHintFor(hintOpen ? null : objective)}
-    >
+  const summary = (
+    <>
       <span className="shrink-0 rounded-full bg-[linear-gradient(180deg,#30c286,#1c9565)] px-3 py-0.5 text-xs font-extrabold text-white shadow-xs">
         <RubyText text={t("hud.objective")} />
       </span>
@@ -179,13 +176,38 @@ function ObjectiveBar() {
       <span className="text-xl font-extrabold">
         <RubyText text={objective.text} />
       </span>
-      {hint && !hintOpen && (
-        <span className="rounded-full bg-[#6e5648] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-          <RubyText text={t("hud.objectiveTap")} />
-        </span>
+    </>
+  );
+  const summaryClass =
+    "flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[24px] px-4 py-2.5 text-left";
+  return (
+    <div
+      className="glass-rainbow pop text-ink max-w-[min(70vw,560px)] rounded-[24px]"
+      data-testid="objective"
+    >
+      {hint ? (
+        <button
+          type="button"
+          aria-expanded={hintOpen}
+          aria-controls={hintId}
+          onClick={() => setHintFor(hintOpen ? null : objective)}
+          className={`pointer-events-auto w-full ${summaryClass}`}
+          data-testid="objective-hint-toggle"
+        >
+          {summary}
+          <span className="rounded-full bg-[#6e5648] px-2.5 py-0.5 text-xs font-extrabold text-white">
+            <RubyText text={t(hintOpen ? "hud.objectiveHideHint" : "hud.objectiveTap")} />
+          </span>
+        </button>
+      ) : (
+        <div className={summaryClass}>{summary}</div>
       )}
-      {hint && hintOpen && (
-        <span className="text-ink w-full text-[17px] font-bold">
+      {hint && (
+        <span
+          id={hintId}
+          hidden={!hintOpen}
+          className="text-ink not-hidden:block px-4 pb-2.5 text-[17px] font-bold"
+        >
           <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
             <IconBulb className="h-3.5 w-3.5" />
             <RubyText text={t("hud.hint")} />
@@ -262,7 +284,7 @@ function TodoList() {
 }
 
 /**
- * 目当て（objective）の ヒント。25・45・70秒で 自動に 1段ずつ 出る（2026-12-07 の 決まりの まま）。
+ * 目当て（objective）の ヒント。判断を する 所では、3段目を「もう 少し ヒントを 見る」で 開く。
  * 3段の ヒント（ladder）が あれば、中身は 1 言葉 → 2 見る所（光る）→ 3 答えに 近い（docs/design/12_1日目の流れ.md §3）。
  * パネルが 開いて いる 間は 出さない（パネルの 💡 と 重ならない）。
  */
@@ -271,19 +293,52 @@ function HintBubble() {
   const level = usePlay((s) => s.hintLevel);
   const line = usePlay((s) => s.line);
   const panel = usePlay((s) => s.panel);
+  const [folded, setFolded] = useState<unknown>(null);
+  const ladderId = useId();
   if (!objective || level === 0 || line || panelCovers(panel)) return null;
   // 3D を 歩かせる パネル（テスターの 仕事）は 下に 案内の 帯が あるので、その 上に 出す
   const bottom = panel ? "bottom-40" : "bottom-6";
   if (objective.ladder) {
+    const manualNear = objective.ladder.nearOnRequest && level >= 2;
+    const openNear = level >= LADDER_STEPS && folded !== objective;
+    const visibleLevel = manualNear && !openNear ? 2 : Math.min(level, LADDER_STEPS);
+    const toggleNear = () => {
+      if (openNear) {
+        setFolded(objective);
+        return;
+      }
+      setFolded(null);
+      // 見た 段だけ 先生の 画面に 残す。別の 目当てや パネルには 引き継がない。
+      usePlay.setState((s) =>
+        s.objective === objective && !panelCovers(s.panel) && !s.line && s.hintLevel === 2
+          ? { hintLevel: LADDER_STEPS }
+          : s,
+      );
+    };
     return (
       <div
         className={`pop pointer-events-auto absolute ${bottom} left-4 flex items-end gap-2`}
         data-testid="hint-bubble"
-        data-level={Math.min(level, 3)}
+        data-level={visibleLevel}
       >
         <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
         <div className="glass-light text-ink w-[24rem] max-w-[calc(100vw-8rem)] rounded-[24px] rounded-bl-sm p-2">
-          <LadderSteps ladder={objective.ladder} level={Math.min(level, 3)} />
+          <div id={ladderId}>
+            <LadderSteps ladder={objective.ladder} level={visibleLevel} />
+          </div>
+          {manualNear && (
+            <button
+              type="button"
+              className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[#d4ab68] bg-[#fff5dd] px-3 py-1 text-sm font-extrabold text-[#68430e] hover:bg-[#ffedc2]"
+              onClick={toggleNear}
+              aria-expanded={openNear}
+              aria-controls={ladderId}
+              data-testid="objective-near-toggle"
+            >
+              <IconBulb className="h-4 w-4" />
+              <RubyText text={t(openNear ? "hint.nearHide" : "hint.nearOpen")} />
+            </button>
+          )}
         </div>
       </div>
     );

@@ -6,7 +6,7 @@ import { trustFromVerdict } from "@/lib/trust-cup";
 import { useGame } from "@/lib/store";
 import { outfitBranch, outfitEvent } from "@/lib/outfit";
 import { planTrip, tripVars } from "@/lib/commute";
-import { objectiveHintLevel } from "@/lib/hint-ladder";
+import { objectiveAutomaticHintCount, objectiveHintLevel } from "@/lib/hint-ladder";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
@@ -343,8 +343,8 @@ export class StageRunner {
           },
           hintLevel: 0,
         });
-        // 3段の ヒント（ladder）が あれば 3段、無ければ 今までの hints の 数（docs/design/12_1日目の流れ.md §3-1）
-        this.startHints(beat.ladder ? 3 : (beat.hints?.length ?? 0));
+        // 判断の 3段目を 見たと、タイマーだけで 記録 しない。
+        this.startHints(objectiveAutomaticHintCount(beat.ladder, beat.hints?.length ?? 0));
         return;
       case "clear-objective":
         this.clearHints();

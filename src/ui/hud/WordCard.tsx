@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { WordEntry } from "@/content/schema";
 import { FURIGANA } from "@/lib/furigana-index";
 import { jlptBadgeColor, kindBadgeColor, kindIcon } from "@/lib/grammar";
@@ -29,6 +29,8 @@ export function WordCard() {
 function WordCardOverlay({ word }: { word: WordEntry }) {
   const note = useGame((s) => s.words[word.id]);
   const counted = useRef(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     // 開いた ときに 1回だけ 数える（開発の 2回 動く 仕組みでも 1回）
@@ -38,11 +40,17 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
   }, [word.id]);
 
   useEffect(() => {
+    const previous = document.activeElement;
+    closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") playActions.closeWord();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (previous instanceof HTMLElement && previous.isConnected)
+        previous.focus({ preventScroll: true });
+    };
   }, []);
 
   const mark = (know: boolean) => {
@@ -69,6 +77,7 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
         data-word={word.id}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
       >
         {/* 上部中央：鮮やかな青いリボン（アーチの中央に白文字をぴったり配置） */}
         <div className="pointer-events-none absolute -top-10 left-1/2 flex -translate-x-1/2 items-center justify-center">
@@ -77,12 +86,16 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
             alt=""
             className="h-20 w-auto max-w-[290px] drop-shadow-[0_6px_12px_rgba(25,121,200,0.28)]"
           />
-          <span className="absolute top-[16px] text-[17px] leading-tight font-black tracking-wide whitespace-nowrap text-white [text-shadow:0_2px_4px_rgba(14,74,128,0.55)]">
+          <span
+            id={titleId}
+            className="absolute top-[16px] text-[17px] leading-tight font-black tracking-wide whitespace-nowrap text-white [text-shadow:0_2px_4px_rgba(14,74,128,0.55)]"
+          >
             <RubyText text={t("word.cardTitle")} />
           </span>
         </div>
         {/* 右上：メニューと揃えた まるいコーラルピンク×ボタン */}
         <button
+          ref={closeRef}
           type="button"
           className="btn absolute -top-4 -right-4 z-10 grid h-11 w-11 place-items-center rounded-full border-[3px] border-[#ffd8de] bg-[linear-gradient(180deg,#ff9ca8,#ef6c7e)] p-0 text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.6),0_5px_12px_rgba(232,102,122,0.34)] hover:brightness-105"
           onClick={() => playActions.closeWord()}
