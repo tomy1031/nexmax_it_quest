@@ -194,6 +194,8 @@ export const panelId = z.enum([
   "jiko-prep",
   /** 自己紹介タイムを 聞く（今 話して いる 人と 問題を 1つ。先生の「次へ 進む」で 進む。docs/design/17_自己紹介.md）。 */
   "jiko-listen",
+  /** 先輩に 伝える（声で 言う・型を 見て 言う・書く。mode は content/renraku.json の id。docs/design/19_案件の構成.md §3）。 */
+  "tsutaeru",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -1485,6 +1487,65 @@ export const securityFile = z.object({
   promise: z.object({ context: z.string().min(1), field: shitsumonField }),
 });
 export type SecurityData = z.infer<typeof securityFile>;
+
+// ── 先輩に 伝える ＋ NMチャットで みんなに 知らせる（content/renraku.json。docs/design/19_案件の構成.md §3） ──
+
+/** 伝え方。voice = 型を 見ないで 声で 言う・kata = 型を 見て 声で 言う・write = 型の わくを うめて 書く。上下は 付けない。 */
+export const renrakuWay = z.enum(["voice", "kata", "write"]);
+export type RenrakuWay = z.infer<typeof renrakuWay>;
+/** チャットの 返事・リアクションを する 人（NMChat の アイコンが ある 人）。 */
+const renrakuMember = z.enum(["hendy", "okuda", "risa", "matsui", "yamamoto", "kimura"]);
+export type RenrakuMember = z.infer<typeof renrakuMember>;
+const renrakuTitle = z.object({
+  /** 画面の 題（無ければ「〇〇さんに 伝える」「みんなに 知らせる」）。第5週からは「報告する」なども 書ける。 */
+  title: learnerText.optional(),
+});
+export const renrakuTell = renrakuTitle.extend({
+  /** 伝える 相手（声の 相手・題の 名前）。 */
+  to: speakerId,
+  /** 何が あったか（画面の 上に 出す 短い 文）。 */
+  situation: learnerText,
+  /** 選べる 伝え方（無ければ 3つ 全部。上級の 案件では 型を 出さない ["voice","write"]）。 */
+  ways: z.array(renrakuWay).min(1).optional(),
+  /** AI に 渡す 場面の 説明（英語。学生は 読まない）。 */
+  context: z.string().min(1),
+  /** 型（frame）と、要る 中身（need）・あると よい 中身（good）。security.json の report と 同じ 形。 */
+  fields: z.array(shitsumonField).min(1),
+  /** 3回 言えなかった ときに いっしょに 読む 見本（30字まで の 文）。 */
+  model: z.array(learnerText).min(1),
+  /** 伝わった ときの 相手の 返事。 */
+  reply: z.array(learnerText).min(1),
+  ladder: hintLadder.optional(),
+});
+export type RenrakuTell = z.infer<typeof renrakuTell>;
+export const renrakuPost = renrakuTitle.extend({
+  /** 書く チャンネル（content/nmchat.json の id）。 */
+  channel: z.string().min(1),
+  time: z.string().regex(/^\d{2}:\d{2}$/),
+  context: z.string().min(1),
+  /** だれに・何が あったか・何を して ほしいか（3つの 部分）。 */
+  fields: z.array(shitsumonField).min(1),
+  /** 送った あとの メンバーの 返事（上から 順に 出る）。 */
+  replies: z
+    .array(
+      z.object({ who: renrakuMember, time: z.string().regex(/^\d{2}:\d{2}$/), text: learnerText }),
+    )
+    .min(1),
+  /** 自分の 文に 付く リアクション（絵文字と、押した 人）。 */
+  reactions: z.array(z.object({ emoji: z.string().min(1), who: z.array(renrakuMember).min(1) })),
+  ladder: hintLadder.optional(),
+});
+export type RenrakuPost = z.infer<typeof renrakuPost>;
+export const renrakuItem = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  tell: renrakuTell,
+  post: renrakuPost,
+});
+export type RenrakuItem = z.infer<typeof renrakuItem>;
+export const renrakuFile = z.object({
+  $comment: z.string().optional(),
+  items: z.array(renrakuItem).min(1),
+});
 
 // ── 本番の エラー（content/incidents.json。docs/design/09_チケットと朝礼.md §8） ──
 
