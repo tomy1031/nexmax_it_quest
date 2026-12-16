@@ -46,6 +46,7 @@ import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
 import { TsutaeruPanel } from "@/ui/hud/TsutaeruPanel";
 import { SeiriPanel } from "@/ui/hud/SeiriPanel";
+import { SekkeiPanel } from "@/ui/hud/SekkeiPanel";
 import { postIdOf } from "@/lib/renraku";
 
 /**
@@ -158,6 +159,10 @@ export function Panels() {
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "shitsumon" && (
         <ShitsumonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
+      {/* 設計書を 読む（表を 読む・合わない 所・質問・直す。docs/design/19_案件の構成.md §16） */}
+      {panel.id === "sekkei" && (
+        <SekkeiPanel key={panel.mode} mode={panel.mode ?? "yomu"} onDone={close} />
       )}
       {panel.id === "nittei" && (
         <NitteiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />

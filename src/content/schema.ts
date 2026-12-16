@@ -202,6 +202,8 @@ export const panelId = z.enum([
   "tsutaeru",
   /** 整理と 見積もり（mode: board = 聞いた カードを 必ず・できれば・あとでに 分ける・kazoeru = ページを 数えて 金額を 見る。content/seiri.json。docs/design/19_案件の構成.md §15）。 */
   "seiri",
+  /** 設計書を 読む（mode: yomu = 表を 読む・awanai = チケットと 合わない 所を さがす・shitsumon = チャットで 聞く・naosu = プルリクエストで 直す。content/sekkei.json。docs/design/19_案件の構成.md §16）。 */
+  "sekkei",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -1654,6 +1656,120 @@ export const seiriFile = z.object({
   }),
 });
 export type SeiriData = z.infer<typeof seiriFile>;
+
+// ── 設計書を 読む（content/sekkei.json。docs/design/19_案件の構成.md §16） ──
+
+const sekkeiId = z.string().regex(/^[a-z0-9-]+$/);
+/** コードの 値を 入れる 所の 名前（code の 中の $キー）。 */
+const sekkeiKey = z.string().regex(/^[a-zA-Z]+$/);
+export const sekkeiItem = z.object({
+  id: sekkeiId,
+  label: learnerText,
+  /** 必須（true）か 任意（false）か。 */
+  hissu: z.boolean(),
+  limit: learnerText,
+  ex: learnerText,
+});
+export type SekkeiItem = z.infer<typeof sekkeiItem>;
+export const sekkeiQuestion = z.object({
+  id: sekkeiId,
+  ask: learnerText,
+  /** number = 数字を 入れる・pick = 必須か 任意かを 押す（読む 確認）。 */
+  kind: z.enum(["number", "pick"]),
+  answer: z.union([z.number().int(), z.enum(["hissu", "nini"])]),
+  unit: learnerText.optional(),
+  ok: learnerText,
+  fix: learnerText,
+  ladder: hintLadder,
+});
+export type SekkeiQuestion = z.infer<typeof sekkeiQuestion>;
+export const sekkeiLine = z.object({
+  no: z.number().int().min(1),
+  /** 英語の コード。$キー は 値を 入れる 所。 */
+  code: z.string().regex(/^[\x20-\x7e]*$/),
+  /** 設計書の どの 項目の 行か。 */
+  field: sekkeiId.optional(),
+  /** 前の 設計書の 値（はじめに 入って いる 値）。 */
+  start: z.record(sekkeiKey, z.string().regex(/^[a-z0-9]+$/)).optional(),
+  /** 新しい 設計書の 値（正しい 値）。 */
+  want: z.record(sekkeiKey, z.string().regex(/^[a-z0-9]+$/)).optional(),
+});
+export type SekkeiLine = z.infer<typeof sekkeiLine>;
+export const sekkeiFile = z.object({
+  $comment: z.string().optional(),
+  /** 画面の 設計書（図と 表。brief 08 の shiryo が できたら 合わせる）。 */
+  shiryo: z.object({
+    id: sekkeiId,
+    kind: z.literal("zu-hyo"),
+    no: z.string().min(1),
+    title: learnerText,
+    version: learnerText,
+    zu: z.object({
+      site: learnerText,
+      url: z.string().min(1),
+      title: learnerText,
+      button: learnerText,
+    }),
+    head: z.object({ item: learnerText, need: learnerText, limit: learnerText, ex: learnerText }),
+    items: z.array(sekkeiItem).min(3),
+  }),
+  yomu: z.array(sekkeiQuestion).min(1),
+  ticket: z.object({
+    no: z.number().int(),
+    title: learnerText,
+    lines: z.array(z.object({ id: sekkeiId, text: learnerText })).min(2),
+    /** 質問の あと、ヘンディさんが 直した 文。 */
+    fixed: z.object({ id: sekkeiId, text: learnerText }),
+  }),
+  awanai: z.object({
+    ticketLine: sekkeiId,
+    docItem: sekkeiId,
+    ok: learnerText,
+    missTicket: learnerText,
+    missDoc: learnerText,
+    ladder: hintLadder,
+  }),
+  shitsumon: z.object({
+    id: sekkeiId,
+    to: learnerText,
+    time: z.string().regex(/^\d{1,2}:\d{2}$/),
+    intro: learnerText,
+    /** AI に わたす 場面の 説明（英語）。 */
+    context: z.string().min(1),
+    fields: z.array(shitsumonField).min(1),
+    reply: z.array(learnerText).min(1),
+  }),
+  pull: z.object({
+    repo: z.string().min(1),
+    no: z.number().int(),
+    issue: z.number().int(),
+    title: learnerText,
+    branch: z.string().regex(/^[a-z0-9/-]+$/),
+    base: z.string().min(1),
+    file: z.string().min(1),
+    lines: z.array(sekkeiLine).min(2),
+    /** 直す 種類（必須の 印・文字数・人数）。keys は コードの $キー。 */
+    kinds: z
+      .array(
+        z.object({
+          id: sekkeiId,
+          keys: z.array(sekkeiKey).min(1),
+          label: learnerText,
+          fix: learnerText,
+        }),
+      )
+      .min(1),
+    ladder: hintLadder,
+    review: z.object({
+      ask: learnerText,
+      frame: learnerText,
+      keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
+      miss: learnerText,
+      reply: learnerText,
+    }),
+  }),
+});
+export type SekkeiData = z.infer<typeof sekkeiFile>;
 
 // ── 本番の エラー（content/incidents.json。docs/design/09_チケットと朝礼.md §8） ──
 

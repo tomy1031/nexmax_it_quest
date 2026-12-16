@@ -49,6 +49,7 @@ import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
+import sekkei from "@content/stages/sekkei.json";
 import security from "@content/stages/security.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { useAuth } from "@/lib/auth";
@@ -107,6 +108,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   denwa: "phone",
   mail: "mail",
   seiri: "yen",
+  sekkei: "laptop",
   ame: "umbrella",
   3: "office",
   shogai: "magnifier",
@@ -314,6 +316,7 @@ export function StageSelect() {
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
   const seiriOpen = isOpen("seiri");
+  const sekkeiOpen = isOpen("sekkei");
   const lunchOpen = isOpen("life");
   const lunch2Open = isOpen("life2");
   const nomikaiOpen = isOpen("nomikai");
@@ -1867,6 +1870,24 @@ export function StageSelect() {
                       }
                     />
                   )}
+                  {/* 設計書を 読む（Aoba の 予約の ページ。docs/design/19_案件の構成.md §16） */}
+                  {tab === "sekkei" && (
+                    <StageTicketCard
+                      stageNo="sekkei"
+                      badgeKey="select.sekkei"
+                      stageId="sekkei"
+                      stage={sekkei}
+                      stops={SEKKEI_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dceff3_0%,#f1f8fa_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2f6d7c]"
+                      unlocked={sekkeiOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/sekkei?from=${section}` : "/stage/sekkei")
+                      }
+                    />
+                  )}
                   {/* 日程の メール（会議の 日を 決める。docs/design/09_チケットと朝礼.md §13） */}
                   {tab === "mail" && (
                     <StageTicketCard
@@ -2426,6 +2447,13 @@ const SEIRI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "seiri.stop1" },
   { img: "yen", key: "seiri.stop2" },
   { img: "mail", key: "seiri.stop3" },
+];
+
+const SEKKEI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "ticket", key: "sekkei.stop1" },
+  { img: "magnifier", key: "sekkei.stop2" },
+  { img: "chat", key: "sekkei.stop3" },
+  { img: "wrench", key: "sekkei.stop4" },
 ];
 
 const MAIL_STOPS: readonly { img: string; key: UiKey }[] = [

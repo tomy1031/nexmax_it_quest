@@ -7447,6 +7447,78 @@
         "where": "整理と 見積もり"
       },
       "example": "この 2つの 名前は 似て います。"
+    },
+    {
+      "id": "sekkei",
+      "word": "設計",
+      "forms": ["設計書"],
+      "icon": "📐",
+      "easy": "作る 前に、形や 動きを 決めて 書く ことです。",
+      "en": "design (plan before building); 設計書 = design document",
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "これが 設計書の 2.1です。",
+        "where": "設計書を 読む"
+      },
+      "example": "設計書を 読んでから 作ります。"
+    },
+    {
+      "id": "hissu",
+      "word": "必須",
+      "icon": "❗",
+      "easy": "必ず 入れないと いけない ことです。",
+      "en": "required (must be filled in)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "「必須」は、必ず 入力する 項目です。",
+        "where": "設計書を 読む"
+      },
+      "example": "名前は 必須の 項目です。"
+    },
+    {
+      "id": "nini",
+      "word": "任意",
+      "icon": "🆗",
+      "easy": "入れても、入れなくても いい ことです。",
+      "en": "optional (you may leave it empty)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "「任意」は、入力しなくても いいです。",
+        "where": "設計書を 読む"
+      },
+      "example": "メモは 任意の 項目です。"
+    },
+    {
+      "id": "mojisu",
+      "word": "文字数",
+      "icon": "🔡",
+      "easy": "字が いくつ あるかです。",
+      "en": "number of characters",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "文字数も、表に 書いて あります。",
+        "where": "設計書を 読む"
+      },
+      "example": "名前は 20文字までです。"
+    },
+    {
+      "id": "awanai",
+      "word": "合わない",
+      "forms": ["合いません", "合って いない", "合って いません"],
+      "icon": "🧩",
+      "easy": "2つが 同じに なって いない ことです。",
+      "en": "does not match / does not fit",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "2つを 読んで、合わない 所を さがします。",
+        "where": "設計書を 読む"
+      },
+      "example": "チケットと 設計書が 合いません。"
     }
   ]
 }

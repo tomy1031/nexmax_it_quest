@@ -227,6 +227,81 @@
         ["kanarazu", "yusen"],
         ["seiri", "wakeru"]
       ]
+    },
+    {
+      "id": "w13",
+      "label": "第13週",
+      "title": "設計書を 読む",
+      "case": "受託 Aoba",
+      "test": 12,
+      "words": [
+        {
+          "id": "sekkei"
+        },
+        {
+          "id": "komoku"
+        },
+        {
+          "id": "nyuryoku"
+        },
+        {
+          "id": "hissu"
+        },
+        {
+          "id": "nini"
+        },
+        {
+          "id": "mojisu"
+        },
+        {
+          "id": "hyoji"
+        },
+        {
+          "id": "awanai"
+        },
+        {
+          "id": "botan"
+        },
+        {
+          "id": "ichiran"
+        },
+        {
+          "id": "ninzu"
+        },
+        {
+          "id": "bango"
+        },
+        {
+          "id": "ticket"
+        },
+        {
+          "id": "shitsumon"
+        },
+        {
+          "id": "tadashii"
+        },
+        {
+          "id": "kawaru"
+        },
+        {
+          "id": "suji"
+        },
+        {
+          "id": "moji"
+        },
+        {
+          "id": "kakunin"
+        },
+        {
+          "id": "naosu"
+        }
+      ],
+      "apart": [
+        ["hissu", "nini"],
+        ["moji", "mojisu"],
+        ["suji", "bango"],
+        ["tadashii", "kakunin"]
+      ]
     }
   ]
 }
