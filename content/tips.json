@@ -1098,6 +1098,69 @@
       "en": "Many Japanese people bring a small box of sweets (omiyage) to the office after a trip, so coworkers can each take one. It is not a rule, but it is a friendly custom and a good way to start a conversation about your weekend.",
       "image": "/img/nexmax/hello.webp",
       "pose": "hello"
+    },
+    {
+      "id": "hitori-zutsu",
+      "title": "ゲートは 1人ずつ",
+      "text": "ゲートは、1人ずつ 通ります。カードの ない 人を、一緒に 入れません。",
+      "more": "山田さんは、知らない 人を 一緒に 入れました。会社の 大きな 問題に なりました。",
+      "en": "At an office security gate, only one person goes through per card touch. Do not let anyone without a card follow you in (this is called tailgating), even if they look kind or say they forgot their card. Ask them to go to the reception desk instead.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "himitsu",
+      "title": "見た ことは 秘密",
+      "text": "お客さまの 会社で 見た こと・聞いた ことは、秘密です。家族や 友だちにも 話しません。SNSにも 書きません。",
+      "more": "写真も 撮りません。画面や 資料が 写るからです。",
+      "en": "What you see and hear at a client's office is confidential. Do not talk about it with family or friends, and do not post about it on social media. Do not take photos in the office either: screens and documents can appear in the picture, even when you only wanted the view.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "saishin",
+      "title": "いちばん 新しい 仕様書",
+      "text": "仕様書は、新しく なります。読む 前に、いちばん 新しい 物か 見ましょう。",
+      "more": "田中さんは、古い 仕様書で 作って、全部 作り直しました。日付と 数字を 見ます。",
+      "en": "Specifications are updated again and again, and old versions often stay in the shared folder. Before you read, check the date and the version number, and open the newest one. Building from an old version means redoing the work.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shainshokudo",
+      "title": "社員食堂",
+      "text": "大きい 会社には、社員食堂が ある ことが あります。安くて、早く 食べられます。",
+      "more": "社員食堂が ない 会社も 多いです。払い方も、会社に よって ちがいます。",
+      "en": "Some large companies have a cafeteria for their employees. Meals are cheap and quick, so you can eat well during a short lunch break. Many companies do not have one, and the way you pay (cash, IC card, your ID card with the amount taken from your salary) is different at each company.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shiyosho-naze",
+      "title": "なぜ 仕様書の とおりに 作る？",
+      "text": "ネオンモールの 店は、たくさん あります。どの 店でも、同じ 計算で ないと 困ります。",
+      "more": "1つの 店だけ ポイントが ちがうと、お客さんが 困ります。だから、仕様書の とおりに 作ります。",
+      "en": "A big company like Neon Mall has many shops, and many programmers build parts of the same app. If one person changes the rule on their own, the points differ from shop to shop and customers get confused. That is why, in SES work, you build exactly what the numbered specification says.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kimenai",
+      "title": "書いて いない ことは 聞く",
+      "text": "仕様書に 書いて いない ことは、自分で 決めません。先輩に 相談して、お客さまに 質問します。",
+      "more": "山田さんは、割引の 時の 計算を 自分で 決めました。店に よって ポイントが ちがって しまい、全部 直しました。",
+      "en": "Finding a case the specification does not cover is good work. Deciding the answer alone is not: the client decides how their system works. Consult your senior first, then ask the client's contact person with the section number, the case, the question, and your own idea marked as a proposal (案).",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "okureta-tanaka",
+      "title": "なくしたら、すぐ 言う",
+      "text": "前の 会社で、田中さんは 入館証を なくして、次の 日に 言いました。",
+      "more": "だれが 入ったか 分かりません。ビルの カードを 全部 作り直して、みんなに 迷惑が かかりました。",
+      "en": "At another company, Tanaka lost his ID pass and told someone only the next day. Nobody could know who had used it during the night, so the whole building's cards had to be remade, causing trouble for everyone. If you tell right away, the card can be stopped at once and the damage stays small.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

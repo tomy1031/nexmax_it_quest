@@ -135,14 +135,16 @@ export function createOsakaPlanetTexture(
 
   // 4. エリアそれぞれのパステル広場パッチ（座標に一致）
   const areaTints: Record<AreaTheme, string> = {
-    day1: night ? "#664d75" : "#ffe6ef",
-    day1pm: night ? "#6e5c52" : "#fff1de",
-    week1: night ? "#3c6870" : "#dbf7ea",
-    week1end: night ? "#6e5c52" : "#fff0d6",
-    week2: night ? "#44608c" : "#dff3ff",
-    weekend2: night ? "#704a50" : "#ffe5de",
-    week3: night ? "#564c80" : "#ece4ff",
-    later: night ? "#3c6870" : "#ddf6f2",
+    join: night ? "#664d75" : "#ffe6ef",
+    tickets: night ? "#6e5c52" : "#fff1de",
+    protect: night ? "#3c6870" : "#dbf7ea",
+    request: night ? "#6e5c52" : "#fff0d6",
+    ses: night ? "#704a50" : "#ffe5de",
+    aoba: night ? "#564c80" : "#ece4ff",
+    deliver: night ? "#3c6870" : "#ddf6f2",
+    town1: night ? "#44608c" : "#dff3ff",
+    town2: night ? "#6e5c52" : "#fff3d6",
+    town3: night ? "#564c80" : "#efe8ff",
   };
   for (const [id, coord] of Object.entries(AREA_GLOBE_COORDS) as [
     AreaTheme,

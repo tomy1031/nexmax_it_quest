@@ -14,6 +14,7 @@ import {
   isHidden,
   menuFoods,
   researchKey,
+  shokudoMenu,
 } from "@/lib/foods";
 import { repeatOk } from "@/lib/voice-check";
 import { useGame } from "@/lib/store";
@@ -33,6 +34,19 @@ describe("料理の データ（content/foods.json）", () => {
   it("id で 料理を 引ける", () => {
     expect(foodById("karaage")?.price).toBe(850);
     expect(foodById("nai")).toBeUndefined();
+  });
+});
+
+describe("社員食堂の メニュー（foods.json の shokudo）", () => {
+  it("日替わり定食・カレー・天ぷらうどんが、会社の 食堂の ねだんで 出る", () => {
+    const menu = shokudoMenu();
+    expect(menu.map((m) => m.food.id)).toEqual(["higawari", "curry", "tempura-udon"]);
+    expect(menu.map((m) => m.price)).toEqual([500, 400, 400]);
+    // さくら食堂より 安い（今ある 料理は 元の ねだんの まま 変えない）
+    for (const m of menu) expect(m.price).toBeLessThanOrEqual(m.food.price);
+    expect(foodById("curry")?.price).toBe(750);
+    // 日替わり定食は さくら食堂の メニューに 出ない
+    expect(menuFoods("basic").some((f) => f.id === "higawari")).toBe(false);
   });
 });
 

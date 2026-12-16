@@ -452,6 +452,7 @@ export class StageRunner {
         return;
       case "wear":
         useGame.getState().setAvatar({ outfit: beat.outfit });
+        usePlay.setState({ casualStyle: beat.style ?? null });
         return;
       case "by-outfit":
         await this.runBeats(outfitBranch(beat, useGame.getState().avatar.outfit));

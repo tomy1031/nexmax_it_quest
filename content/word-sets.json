@@ -152,6 +152,237 @@
         ["machigai", "bug"],
         ["chorei", "nippo"]
       ]
+    },
+    {
+      "id": "w7",
+      "label": "第7週",
+      "title": "作る・確かめる・社員食堂",
+      "case": "SES ネオンモール",
+      "test": 7,
+      "words": [
+        {
+          "id": "point"
+        },
+        {
+          "id": "keisan"
+        },
+        {
+          "id": "bai"
+        },
+        {
+          "id": "miman"
+        },
+        {
+          "id": "ijo"
+        },
+        {
+          "id": "bango"
+        },
+        {
+          "id": "kimaru"
+        },
+        {
+          "id": "teishoku"
+        },
+        {
+          "id": "kekka"
+        },
+        {
+          "id": "waribiki"
+        },
+        {
+          "id": "hangaku"
+        },
+        {
+          "id": "higawari"
+        },
+        {
+          "id": "kaitearu"
+        },
+        {
+          "id": "kaiteinai"
+        },
+        {
+          "id": "shitsumon"
+        },
+        {
+          "id": "kaito"
+        },
+        {
+          "id": "sodan"
+        },
+        {
+          "id": "shainshokudo"
+        },
+        {
+          "id": "shiyosho"
+        },
+        {
+          "id": "tore"
+        }
+      ],
+      "apart": [
+        ["kaitearu", "kaiteinai"],
+        ["waribiki", "hangaku"],
+        ["shitsumon", "kaito"],
+        ["ijo", "miman"],
+        ["kekka", "kaito"],
+        ["higawari", "teishoku"]
+      ]
+    },
+    {
+      "id": "w8",
+      "label": "第8週",
+      "title": "なくした 時",
+      "case": "SES ネオンモール",
+      "test": 8,
+      "words": [
+        {
+          "id": "nakusu"
+        },
+        {
+          "id": "kidzuku"
+        },
+        {
+          "id": "tomeru"
+        },
+        {
+          "id": "saigoni"
+        },
+        {
+          "id": "meiwaku"
+        },
+        {
+          "id": "sugu"
+        },
+        {
+          "id": "saihakko"
+        },
+        {
+          "id": "tabun"
+        },
+        {
+          "id": "tashikani"
+        },
+        {
+          "id": "hokokusho"
+        },
+        {
+          "id": "teishi"
+        },
+        {
+          "id": "kanagu"
+        },
+        {
+          "id": "hirou"
+        },
+        {
+          "id": "sagasu"
+        },
+        {
+          "id": "anshin"
+        },
+        {
+          "id": "renraku"
+        },
+        {
+          "id": "hokoku"
+        },
+        {
+          "id": "nyukansho"
+        },
+        {
+          "id": "gate"
+        },
+        {
+          "id": "kakunin"
+        }
+      ],
+      "apart": [
+        ["tomeru", "teishi"],
+        ["renraku", "hokoku"],
+        ["hokoku", "hokokusho"],
+        ["tabun", "tashikani"],
+        ["sagasu", "hirou"],
+        ["nakusu", "sagasu"]
+      ]
+    },
+    {
+      "id": "w9",
+      "label": "第9週",
+      "title": "ふりかえる",
+      "case": "SES ネオンモール",
+      "test": 9,
+      "words": [
+        {
+          "id": "kishabi"
+        },
+        {
+          "id": "okaerinasai"
+        },
+        {
+          "id": "douki"
+        },
+        {
+          "id": "genba"
+        },
+        {
+          "id": "manabu"
+        },
+        {
+          "id": "tsuzukeru"
+        },
+        {
+          "id": "fueru"
+        },
+        {
+          "id": "yokatta"
+        },
+        {
+          "id": "kiwotsukeru"
+        },
+        {
+          "id": "furikaeru"
+        },
+        {
+          "id": "himitsu"
+        },
+        {
+          "id": "hokoku"
+        },
+        {
+          "id": "sodan"
+        },
+        {
+          "id": "keiken"
+        },
+        {
+          "id": "skillsheet"
+        },
+        {
+          "id": "shiyosho"
+        },
+        {
+          "id": "shiryo"
+        },
+        {
+          "id": "taihen"
+        },
+        {
+          "id": "naosu"
+        },
+        {
+          "id": "riyu"
+        }
+      ],
+      "apart": [
+        ["yokatta", "kiwotsukeru"],
+        ["manabu", "furikaeru"],
+        ["tsuzukeru", "fueru"],
+        ["hokoku", "sodan"],
+        ["shiyosho", "shiryo"],
+        ["keiken", "skillsheet"]
+      ]
     }
   ]
 }

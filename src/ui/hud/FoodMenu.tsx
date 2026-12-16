@@ -1,6 +1,14 @@
 import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import type { FoodEntry } from "@/content/schema";
-import { FOODS, foodBookCount, foodById, isHidden, menuFoods, researchKey } from "@/lib/foods";
+import {
+  FOODS,
+  foodBookCount,
+  foodById,
+  isHidden,
+  menuFoods,
+  researchKey,
+  shokudoMenu,
+} from "@/lib/foods";
 import { playSfx } from "@/lib/audio";
 import { speakJa, useCanSpeak } from "@/lib/speak";
 import { useGame } from "@/lib/store";
@@ -106,10 +114,11 @@ function FoodCompare({ food }: { food: FoodEntry }) {
   );
 }
 
-function Price({ food }: { food: FoodEntry }) {
+/** ねだん（price が あれば その ねだん。社員食堂は 会社の 食堂の ねだん）。 */
+function Price({ food, price }: { food: FoodEntry; price?: number }) {
   return (
     <span className="font-extrabold">
-      {food.price.toLocaleString()}
+      {(price ?? food.price).toLocaleString()}
       <RubyText text={t("tm.yen")} />
     </span>
   );
@@ -119,7 +128,16 @@ function Price({ food }: { food: FoodEntry }) {
  * 料理の カード（絵・名前・やさしい 日本語・英語・ねだん・味の ことば）。
  * hidden の ときは 名前と ねだんだけ 出して「たのむと 分かります。」と 書く。
  */
-export function FoodDetail({ food, hidden = false }: { food: FoodEntry; hidden?: boolean }) {
+export function FoodDetail({
+  food,
+  hidden = false,
+  price,
+}: {
+  food: FoodEntry;
+  hidden?: boolean;
+  /** ねだんを かえる（社員食堂の ねだん）。 */
+  price?: number;
+}) {
   const canSpeak = useCanSpeak();
   return (
     <div className="flex flex-col items-center gap-2.5 text-center" data-food={food.id}>
@@ -130,7 +148,7 @@ export function FoodDetail({ food, hidden = false }: { food: FoodEntry; hidden?:
             <RubyText text={food.name} />
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 text-xl">
-            <Price food={food} />
+            <Price food={food} price={price} />
             {canSpeak && (
               <button
                 type="button"
@@ -187,6 +205,7 @@ export function FoodMenuPanel({
   again = false,
   onDone,
 }: {
+  /** shokudo は 社員食堂の メニュー（foods.json の shokudo。会社の 食堂の ねだんで 出す）。 */
   level?: FoodEntry["level"];
   /** 上級の 2回目（売り切れの あと）。1回目に 選んだ 料理は「売り切れ」で 押せない。 */
   again?: boolean;
@@ -197,7 +216,9 @@ export function FoodMenuPanel({
   // 「思って いなかった 料理」で「ほかの 料理を たのむ」を 選んだ 料理（ヘンディさんが 食べる）。もう 一度は 選べない
   const passed = usePlay((s) => s.vars.passed ?? "");
   const [openId, setOpenId] = useState<string | null>(null);
-  const list = menuFoods(level);
+  const shokudo = level === "shokudo";
+  const prices = new Map(shokudo ? shokudoMenu().map((m) => [m.food.id, m.price]) : []);
+  const list = shokudo ? shokudoMenu().map((m) => m.food) : menuFoods(level);
   const open = openId ? foodById(openId) : undefined;
   // 上級は 字だけの メニュー（絵と 説明は、たのむまで 出さない。食べた ことの ある 料理は 出す）
   const textOnly = level === "advanced";
@@ -211,6 +232,8 @@ export function FoodMenuPanel({
         food: food.name,
         foodid: food.id,
         senpai: food.senpai,
+        // 社員食堂の ねだん（料理が 来る 画面でも 同じ ねだんを 出す）
+        ...(shokudo ? { foodprice: String(prices.get(food.id) ?? food.price) } : {}),
         // 上級の 1回目に 選んだ 料理は、あとで「売り切れ」に なる
         ...(textOnly && !again ? { soldout: food.id } : {}),
       },
@@ -225,7 +248,7 @@ export function FoodMenuPanel({
     >
       {open ? (
         <>
-          <FoodDetail food={open} hidden={hiddenOf(open)} />
+          <FoodDetail food={open} hidden={hiddenOf(open)} price={prices.get(open.id)} />
           <div className="flex flex-wrap justify-center gap-3">
             <button
               type="button"
@@ -249,10 +272,26 @@ export function FoodMenuPanel({
         <>
           <div className="flex flex-col items-center gap-0.5 text-center">
             <h3 className="text-2xl font-extrabold">
-              <RubyText text={t(textOnly ? "food.menuTitleAdv" : "food.menuTitle")} />
+              <RubyText
+                text={t(
+                  textOnly
+                    ? "food.menuTitleAdv"
+                    : shokudo
+                      ? "food.menuTitleShokudo"
+                      : "food.menuTitle",
+                )}
+              />
             </h3>
             <p className="text-cocoa font-bold">
-              <RubyText text={t(textOnly ? "food.menuLeadAdv" : "food.menuLead")} />
+              <RubyText
+                text={t(
+                  textOnly
+                    ? "food.menuLeadAdv"
+                    : shokudo
+                      ? "food.menuLeadShokudo"
+                      : "food.menuLead",
+                )}
+              />
             </p>
           </div>
           {textOnly ? (
@@ -292,7 +331,10 @@ export function FoodMenuPanel({
               })}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div
+              className={`grid gap-3 ${shokudo ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-4"}`}
+              data-menu={shokudo ? "shokudo" : level}
+            >
               {list.map((food, i) => (
                 <button
                   key={food.id}
@@ -311,7 +353,7 @@ export function FoodMenuPanel({
                   <span className="text-lg leading-[1.9] font-extrabold">
                     <RubyText text={food.name} />
                   </span>
-                  <Price food={food} />
+                  <Price food={food} price={prices.get(food.id)} />
                 </button>
               ))}
             </div>
@@ -402,6 +444,9 @@ function FlipCard({
  */
 export function FoodServePanel({ onDone }: { onDone: () => void }) {
   const id = usePlay((s) => s.vars.foodid);
+  // 社員食堂で 選んだ ときは、会社の 食堂の ねだん
+  const priceVar = usePlay((s) => s.vars.foodprice);
+  const price = priceVar ? Number(priceVar) : undefined;
   const food = id ? foodById(id) : undefined;
   // covered: ふたの 下（「？」）。surprise: 開けたら 思って いなかった 料理。open: 食べる（ずかんに 入る）
   const [step, setStep] = useState<"covered" | "surprise" | "open">(() =>
@@ -504,7 +549,7 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
       {step === "open" && (
         <>
           <div key="open" className="pop">
-            <FoodDetail food={food} />
+            <FoodDetail food={food} price={price} />
           </div>
           <p className="text-cocoa text-center font-extrabold" data-testid="food-in-book">
             📖 <RubyText text={t("food.inBook")} />

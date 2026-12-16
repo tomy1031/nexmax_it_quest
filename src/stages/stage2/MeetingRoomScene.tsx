@@ -34,6 +34,7 @@ import type { Rect, V3 } from "@/three/layout";
 import { LEFT_X, RIGHT_X, ROWS, SEATS, TABLE } from "@/stages/stage2/meeting-seats";
 import { SesBoard, SesMeetingParts, SesMonitor } from "@/stages/stage2/ses-meeting-parts";
 import { SES_SHOTS, useSesState } from "@/stages/stage2/ses-meeting-state";
+import { KishaBoard } from "@/stages/stage2/kisha-board";
 
 /**
  * 会議室A（docs/design/03_ステージ2.md §6）。長い テーブル・キャスターの 無い いす 8つ・かべの ホワイトボードと モニター。
@@ -153,7 +154,7 @@ export function MeetingRoomScene() {
       "talk-view": { pos: [-0.2, 1.85, 2.9], look: [0.7, 1.15, -2.6], fov: 55 },
       // 2まいの カードが 下に 出るので、ホワイトボードと 山本社長が 画面の 上の 55% に 入る 向き
       board: { pos: [0.1, 1.45, 1.1], look: [-0.75, 0.5, -3.47], fov: 58 },
-      // SES の ステージ（skillsheet）だけで 使う（docs/design/12 §10）
+      // SES の ステージ（skillsheet・kisha）だけで 使う（docs/design/12 §10）
       ...SES_SHOTS,
     },
     camera: { mode: "follow", distance: 3.6, height: 2.4 },
@@ -162,8 +163,10 @@ export function MeetingRoomScene() {
   });
 
   const sectionId = usePlay((s) => s.sectionId);
-  // SES の ステージ（スキルシートと 面接）: 山本社長・チームの 人・Aoba の 白板は 出さない
-  const ses = usePlay((s) => s.stageId === "skillsheet");
+  // SES の ステージ（スキルシートと 面接・帰社日）: 山本社長・チームの 人・Aoba の 白板は 出さない
+  const ses = usePlay((s) => s.stageId === "skillsheet" || s.stageId === "kisha");
+  // 帰社日: ホワイトボードは ふりかえりの 2つの 箱（docs/design/19_案件の構成.md §14）
+  const kisha = usePlay((s) => s.stageId === "kisha");
   const sesState = useSesState();
   // アップの 間は 名前の 札を 出さない（手前の 人の 札が 大きく なって ホワイトボードを かくすため）
   const showTags = usePlay((s) => !s.focus);
@@ -296,7 +299,9 @@ export function MeetingRoomScene() {
         <meshStandardMaterial color="#b88b5e" />
       </mesh>
 
-      {ses ? (
+      {kisha ? (
+        <KishaBoard />
+      ) : ses ? (
         <SesBoard cards={sesState.cards} card={sesState.card} />
       ) : (
         <Whiteboard position={[-0.8, 1.6, -3.47]} />

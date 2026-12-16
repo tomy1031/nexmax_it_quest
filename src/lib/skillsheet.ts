@@ -36,6 +36,17 @@ export interface SkillSheet {
   pr: string[];
   /** りささんに 出した（書きおわった）。 */
   done: boolean;
+  /**
+   * 現場（お客さまの 会社）の 仕事の 行（帰社日に 増える。増えた 順）。note は 学生が 足した 一言。
+   * 前の 保存には 無い ので、読む ときは genbaOf を 通す（docs/design/19_案件の構成.md §14）。
+   */
+  genba?: GenbaEntry[];
+}
+
+/** 現場の 仕事の 行（content/skillsheet.json の genba.lines の id と、学生の 一言）。 */
+export interface GenbaEntry {
+  id: string;
+  note: string;
 }
 
 export const EMPTY_SHEET: SkillSheet = {
@@ -251,9 +262,61 @@ export function defaultSheet(data: SkillsheetData = SKILLSHEET): SkillSheet {
   };
 }
 
-/** 読む ための スキルシート（書きおわって いない ときは 仮の 中身）。 */
+/**
+ * 読む ための スキルシート（書きおわって いない ときは 仮の 中身）。
+ * 現場の 行（genba）は、仮の 中身の ときも 自分の 物を 残す（帰社日から 始めた 人も 増えた 行が 見える）。
+ */
 export function sheetForReading(sheet: SkillSheet, data: SkillsheetData = SKILLSHEET): SkillSheet {
-  return sheet.done ? sheet : defaultSheet(data);
+  if (sheet.done) return sheet;
+  const genba = genbaOf(sheet);
+  return genba.length > 0 ? { ...defaultSheet(data), genba } : defaultSheet(data);
+}
+
+/** 現場の 行（前の 保存で 無い ときは 空）。 */
+export function genbaOf(sheet: Pick<SkillSheet, "genba">): GenbaEntry[] {
+  return Array.isArray(sheet.genba) ? sheet.genba : [];
+}
+
+/** 一言（前後と 重なった 空白を 1つに。maxLength 字まで）。 */
+export function genbaNote(note: string, maxLength: number = SKILLSHEET.genba.maxLength): string {
+  return [...note.replace(/[\s\u3000]+/g, " ").trim()].slice(0, maxLength).join("");
+}
+
+/**
+ * 現場の 行を 足す（同じ id が あれば 一言だけ 書きかえる。知らない id は 足さない）。
+ * 帰社日を もう一度 遊んでも 行は 1つの まま。
+ */
+export function addGenba(
+  sheet: SkillSheet,
+  id: string,
+  note: string,
+  data: SkillsheetData = SKILLSHEET,
+): SkillSheet {
+  if (!data.genba.lines.some((l) => l.id === id)) return sheet;
+  const entry: GenbaEntry = { id, note: genbaNote(note, data.genba.maxLength) };
+  const now = genbaOf(sheet);
+  const genba = now.some((g) => g.id === id)
+    ? now.map((g) => (g.id === id ? entry : g))
+    : [...now, entry];
+  return { ...sheet, genba };
+}
+
+export interface GenbaLine {
+  id: string;
+  icon: string;
+  text: string;
+  note: string;
+}
+
+/** 紙の 上の 現場の 行（データの 文と 一言。知らない id は 出さない）。 */
+export function genbaLines(
+  sheet: Pick<SkillSheet, "genba">,
+  data: SkillsheetData = SKILLSHEET,
+): GenbaLine[] {
+  return genbaOf(sheet).flatMap((g) => {
+    const line = data.genba.lines.find((l) => l.id === g.id);
+    return line ? [{ id: g.id, icon: line.icon, text: line.text, note: g.note }] : [];
+  });
 }
 
 /** 「経験」の 文（カードの 文。選んだ 順）。 */

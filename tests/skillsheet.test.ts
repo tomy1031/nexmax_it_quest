@@ -7,12 +7,15 @@ import { repeatOk } from "@/lib/voice-check";
 import { judgePr, judgeTokui } from "@/lib/ai/skillsheet-decision";
 import {
   addCustom,
+  addGenba,
   availableKeiken,
   canAddCustom,
   CUSTOM_KIND,
   defaultSheet,
   EMPTY_SHEET,
   firstKeiken,
+  genbaLines,
+  genbaOf,
   judgePrRule,
   judgeTokuiRule,
   keikenOk,
@@ -401,5 +404,35 @@ describe("時間の 声の 確認（jikan-kakunin・mensetsu-jikan）", () => {
     expect(ok(honban, 0, "はい、大丈夫です")).toBe(true);
     expect(ok(honban, 0, "はい、来られます")).toBe(true);
     expect(ok(honban, 0, "わかりません")).toBe(false);
+  });
+});
+
+describe("現場の 行（帰社日 §14）", () => {
+  const id = SKILLSHEET.genba.lines[0]!.id;
+
+  it("前の 保存（genba が 無い）は 空", () => {
+    expect(genbaOf(EMPTY_SHEET)).toEqual([]);
+    expect(genbaLines(EMPTY_SHEET)).toEqual([]);
+  });
+
+  it("行を 足すと 紙に 出る。もう一度 足しても 1行の まま（一言だけ 書きかえ）", () => {
+    let sheet = addGenba(EMPTY_SHEET, id, "  がんばりました  ");
+    expect(genbaOf(sheet)).toEqual([{ id, note: "がんばりました" }]);
+    sheet = addGenba(sheet, id, "テストが 大事");
+    expect(genbaOf(sheet)).toHaveLength(1);
+    const lines = genbaLines(sheet);
+    expect(lines[0]!.text).toBe(SKILLSHEET.genba.lines[0]!.text);
+    expect(lines[0]!.note).toBe("テストが 大事");
+  });
+
+  it("知らない id は 足さない。一言は maxLength 字まで", () => {
+    expect(addGenba(EMPTY_SHEET, "nai", "x")).toBe(EMPTY_SHEET);
+    const long = addGenba(EMPTY_SHEET, id, "あ".repeat(80));
+    expect([...genbaOf(long)[0]!.note]).toHaveLength(SKILLSHEET.genba.maxLength);
+  });
+
+  it("仮の 中身で 読む ときも、増えた 行は 残る", () => {
+    const sheet = addGenba(EMPTY_SHEET, id, "");
+    expect(genbaOf(sheetForReading(sheet))).toEqual([{ id, note: "" }]);
   });
 });
