@@ -40,7 +40,8 @@ export type StageTab =
   | "mail"
   | "kyoto"
   | "skillsheet"
-  | "ido-shiru";
+  | "ido-shiru"
+  | "ido-chosa";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
 export type Road = "work" | "life";
@@ -172,6 +173,7 @@ const LINES: readonly Line[] = [
 
   // ── 仕事 ── 自社開発 IDO（第21〜24週。IDO を 知る → あとで ido-chosa・ido-kikaku・ido-compe・ido-release）
   { tab: "ido-shiru",  save: "ido-shiru",   area: "ido",     labelKey: "select.tabIdoShiru",   icon: "🏯", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
+  { tab: "ido-chosa",  save: "ido-chosa",   area: "ido",     labelKey: "select.tabIdoChosa",   icon: "🪧", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
 
   // ── 町の 生活 ── gate の 仕事を 終えると 開く（「合間」の 列の 順。まだ 無い 仕事の 週の 物は、今ある いちばん 近い 前の 仕事に して いる）
   { tab: "life2",      save: "lunch2",      area: "town1",   labelKey: "select.tabSample",     icon: "🍝", roof: "#e8a13a", wall: "#fff7dc", kind: "shop", words: true, gate: "security" },

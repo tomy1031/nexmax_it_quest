@@ -15,6 +15,7 @@ import { Menu } from "@/ui/hud/Menu";
 import { LineMark } from "@/ui/LineMark";
 import { Panels } from "@/ui/hud/Panels";
 import { SamplePick } from "@/ui/hud/SamplePick";
+import { IdoChosaHud } from "@/ui/hud/IdoChosaHud";
 import { MemoBox } from "@/ui/hud/MemoPanel";
 import { Dialogue } from "@/ui/hud/Dialogue";
 import { TipCard } from "@/ui/hud/TipCard";
@@ -91,6 +92,7 @@ export function Hud() {
       <Dialogue />
       <EmoteButton />
       <SamplePick />
+      <IdoChosaHud />
       <Choice />
       <Verdict />
       <Dream />

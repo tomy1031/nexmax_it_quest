@@ -51,6 +51,7 @@ import mail from "@content/stages/mail.json";
 import security from "@content/stages/security.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import idoShiru from "@content/stages/ido-shiru.json";
+import idoChosa from "@content/stages/ido-chosa.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -131,6 +132,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   kyoto: "ticket",
   skillsheet: "handshake",
   "ido-shiru": "ticket",
+  "ido-chosa": "magnifier",
 };
 
 /** ステージ数ごとの 曲がり道ノード座標（%）。左下の 3D アバターと重ならない 芝生エリアに 配置。 */
@@ -314,6 +316,7 @@ export function StageSelect() {
   const reviewOpen = isOpen("review");
   const skillOpen = isOpen("skillsheet");
   const idoShiruOpen = isOpen("ido-shiru");
+  const idoChosaOpen = isOpen("ido-chosa");
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
@@ -1851,6 +1854,25 @@ export function StageSelect() {
                     />
                   )}
 
+                  {/* 自社開発：現地調査（docs/design/19_案件の構成.md §24） */}
+                  {tab === "ido-chosa" && (
+                    <StageTicketCard
+                      stageNo="ido-chosa"
+                      badgeKey="select.idoChosa"
+                      stageId="ido-chosa"
+                      stage={idoChosa}
+                      stops={IDO_CHOSA_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#ffe3d6_0%,#fff6ea_55%,#e8f6e0_100%)]"
+                      badgeBg="bg-[#a8432c]"
+                      unlocked={idoChosaOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/ido-chosa?from=${section}` : "/stage/ido-chosa")
+                      }
+                    />
+                  )}
+
                   {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
                   {tab === "denwa" && (
                     <StageTicketCard
@@ -2417,6 +2439,12 @@ const IDO_SHIRU_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "office", key: "idoShiru.stop1" },
   { img: "smartphone", key: "idoShiru.stop2" },
   { img: "memo", key: "idoShiru.stop3" },
+];
+
+const IDO_CHOSA_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "magnifier", key: "idoChosa.stop1" },
+  { img: "point", key: "idoChosa.stop2" },
+  { img: "tag", key: "idoChosa.stop3" },
 ];
 
 const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [

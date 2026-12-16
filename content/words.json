@@ -7486,6 +7486,74 @@
         "where": "IDO を 知る"
       },
       "example": "IDOは 観光の サービスです。"
+    },
+    {
+      "id": "genchichosa",
+      "word": "現地調査",
+      "icon": "🔎",
+      "easy": "その 場所へ 行って、自分の 目で 調べる ことです。",
+      "en": "field research; on-site survey",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": { "text": "今日は 現地調査です。", "where": "現地調査" },
+      "example": "大阪城へ 現地調査に 行きます。"
+    },
+    {
+      "id": "iriguchi",
+      "word": "入口",
+      "icon": "🚪",
+      "easy": "中に 入る 所です。",
+      "en": "entrance",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": { "text": "ここは 大阪城の 入口です。", "where": "現地調査" },
+      "example": "駅の 入口で 友だちを 待ちます。"
+    },
+    {
+      "id": "tooru",
+      "word": "通る",
+      "forms": ["通ります", "通って", "通り", "通ら"],
+      "icon": "🚶",
+      "easy": "ある 所を 歩いて、先へ 行く ことです。",
+      "en": "to pass (through, by)",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": { "text": "足あとが 多い 道は、人が 多く 通ります。", "where": "現地調査" },
+      "example": "毎朝、公園の 中を 通って 会社へ 行きます。"
+    },
+    {
+      "id": "tatefuda",
+      "word": "立て札",
+      "icon": "🪧",
+      "easy": "道に 立てる 板です。字が 書いて あります。",
+      "en": "signboard on a post",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": { "text": "IDOの 立て札を 置く 場所を 決めます。", "where": "現地調査" },
+      "example": "門の 前に 立て札が あります。"
+    },
+    {
+      "id": "kaidan",
+      "word": "階段",
+      "icon": "🪜",
+      "easy": "上や 下へ 行く ための、だんだんの 道です。",
+      "en": "stairs",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": { "text": "階段の 途中は 危ないです。人が ころびます。", "where": "現地調査" },
+      "example": "エレベーターが ないので、階段で 3階へ 行きます。"
+    },
+    {
+      "id": "abunai",
+      "word": "危ない",
+      "forms": ["危なく", "危なかった"],
+      "icon": "⚠️",
+      "easy": "けがを する かもしれない ようすです。",
+      "en": "dangerous",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": { "text": "でも、危ない 所には 置けません。", "where": "現地調査" },
+      "example": "道の 真ん中で 止まると 危ないです。"
     }
   ]
 }

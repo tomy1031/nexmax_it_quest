@@ -45,6 +45,7 @@ import { KintaiPanel } from "@/ui/hud/KintaiPanel";
 import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
 import { IdoPanel } from "@/ui/hud/IdoPanel";
+import { IdoChosaPanel } from "@/ui/hud/IdoChosaPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -140,6 +141,7 @@ export function Panels() {
       {panel.id === "ido" && (
         <IdoPanel key={panel.mode} mode={panel.mode ?? "start"} onDone={close} />
       )}
+      {panel.id === "ido-chosa" && <IdoChosaPanel onDone={close} />}
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "shitsumon" && (
         <ShitsumonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
