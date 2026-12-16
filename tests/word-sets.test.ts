@@ -26,8 +26,10 @@ function seeded(seed: number) {
 }
 
 describe("単語 セットの データ", () => {
-  it("第1週・第2週・第21週が あり、どれも 20語で、ことばは 全部 データに ある", () => {
-    expect(WORD_SETS.map((s) => s.id)).toEqual(expect.arrayContaining(["w1", "w2", "w21"]));
+  it("第1週〜第6週と ほかの 週の セットが あり、どれも 20語で、ことばは 全部 データに ある", () => {
+    expect(WORD_SETS.map((s) => s.id)).toEqual(
+      expect.arrayContaining(["w1", "w2", "w3", "w4", "w5", "w6", "w21"]),
+    );
     for (const set of WORD_SETS) {
       expect(set.words).toHaveLength(20);
       expect(new Set(set.words.map((w) => w.id)).size).toBe(20);
