@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { ItemsTab } from "@/app/admin/ItemsTab";
+import { HomeworkTab } from "@/app/admin/HomeworkTab";
 import { JikoTab } from "@/app/admin/JikoTab";
 import { Picker } from "@/app/admin/parts";
 import { ProgressTab } from "@/app/admin/ProgressTab";
@@ -67,7 +68,8 @@ export function AdminScreen() {
   );
 }
 
-type Tab = "summary" | "students" | "items" | "texts" | "progress" | "jiko" | "settings";
+type Tab =
+  "summary" | "students" | "items" | "texts" | "progress" | "jiko" | "homework" | "settings";
 
 const TABS: { id: Tab; label: UiKey }[] = [
   { id: "summary", label: "admin.tabSummary" },
@@ -77,6 +79,8 @@ const TABS: { id: Tab; label: UiKey }[] = [
   { id: "progress", label: "admin.tabProgress" },
   // 入社式の 自己紹介タイム（docs/design/17_自己紹介.md）
   { id: "jiko", label: "jiko.tabTitle" },
+  // 宿題（テストの 番号・書き取り・スキットの 発表。docs/design/04_ことばと読む補助.md §13）
+  { id: "homework", label: "hw.tabTitle" },
   { id: "settings", label: "admin.tabSettings" },
 ];
 
@@ -250,6 +254,14 @@ function Teacher() {
         {tab === "progress" && <ProgressTab load={progress.load} now={progress.now} />}
         {tab === "jiko" && (
           <JikoTab
+            key={`${university}:${cohort}`}
+            university={university}
+            cohort={cohort}
+            progress={progress.load}
+          />
+        )}
+        {tab === "homework" && (
+          <HomeworkTab
             key={`${university}:${cohort}`}
             university={university}
             cohort={cohort}

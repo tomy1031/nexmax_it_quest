@@ -644,6 +644,17 @@ async function main() {
     await page.waitForSelector('[data-testid="wset-list"][data-set="w2"]');
     await checkScreen("19b_word_set_w2");
     await page.click('[data-testid="wset-test-open"]');
+    // テストの 前の 番号の 画面（docs/design/04_ことばと読む補助.md §13）
+    await page.waitForSelector('[data-testid="wtest-gate"]');
+    await checkScreen("19f_word_test_gate");
+    // 番号を 入れた 印を 端末に 置いて（今日の 日付）、開き直す
+    await page.evaluate(() => {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+      localStorage.setItem("nexmax-it-quest:wtest-open", JSON.stringify({ w2: day, m1: day }));
+    });
+    await page.reload({ waitUntil: "networkidle" });
     await page.waitForSelector('[data-testid="wtest-q"]');
     await checkScreen("19c_word_test");
     // academy と 同じ 形: 1語ごとに 読みを ローマ字で 打つ → 意味を 4つから 選ぶ。
@@ -666,6 +677,17 @@ async function main() {
     await page.waitForSelector('[data-testid="wtest-result"]');
     await page.waitForTimeout(1800);
     await checkScreen("19d_word_test_result");
+
+    // 19g〜19i. 宿題: 第3週の 単語 セット（まとめの テストの 札）・スキットの 一覧・台本（§13）
+    await page.goto(`${baseUrl}/words/w3`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="wset-list"][data-set="w3"]');
+    await checkScreen("19g_word_set_w3");
+    await page.goto(`${baseUrl}/skits`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="skit-list"]');
+    await checkScreen("19h_skits");
+    await page.goto(`${baseUrl}/skits/nyukan`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="skit-page"]');
+    await checkScreen("19i_skit");
 
     // 07. ステージ1 → この場面のことば（予告）＆ ことばカード（★付き含む）
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {
