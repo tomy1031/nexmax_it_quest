@@ -70,10 +70,22 @@
         }
       ],
       "apart": [
-        ["kyukei", "hiruyasumi"],
-        ["shigyo", "shukkin"],
-        ["kaisha", "shigoto"],
-        ["otsukaresama", "yoroshiku"]
+        [
+          "kyukei",
+          "hiruyasumi"
+        ],
+        [
+          "shigyo",
+          "shukkin"
+        ],
+        [
+          "kaisha",
+          "shigoto"
+        ],
+        [
+          "otsukaresama",
+          "yoroshiku"
+        ]
       ]
     },
     {
@@ -145,12 +157,358 @@
         }
       ],
       "apart": [
-        ["shusei", "naosu"],
-        ["shusei", "review"],
-        ["shiteki", "review"],
-        ["gokei", "keisan"],
-        ["machigai", "bug"],
-        ["chorei", "nippo"]
+        [
+          "shusei",
+          "naosu"
+        ],
+        [
+          "shusei",
+          "review"
+        ],
+        [
+          "shiteki",
+          "review"
+        ],
+        [
+          "gokei",
+          "keisan"
+        ],
+        [
+          "machigai",
+          "bug"
+        ],
+        [
+          "chorei",
+          "nippo"
+        ]
+      ]
+    },
+    {
+      "id": "w3",
+      "label": "第3週",
+      "title": "情報を 守る",
+      "case": "会社の データを 守る",
+      "test": 3,
+      "words": [
+        {
+          "id": "jouhou"
+        },
+        {
+          "id": "ayashii"
+        },
+        {
+          "id": "sashidashinin"
+        },
+        {
+          "id": "tenpu"
+        },
+        {
+          "id": "link"
+        },
+        {
+          "id": "osu"
+        },
+        {
+          "id": "hiraku"
+        },
+        {
+          "id": "password"
+        },
+        {
+          "id": "rokku"
+        },
+        {
+          "id": "shikyu"
+        },
+        {
+          "id": "seki"
+        },
+        {
+          "id": "mochidasu"
+        },
+        {
+          "id": "otoshimono"
+        },
+        {
+          "id": "todokeru"
+        },
+        {
+          "id": "shiraseru"
+        },
+        {
+          "id": "zenin"
+        },
+        {
+          "id": "mamoru"
+        },
+        {
+          "id": "yakusoku"
+        },
+        {
+          "id": "higai"
+        },
+        {
+          "id": "kenshu"
+        }
+      ],
+      "apart": [
+        [
+          "mamoru",
+          "yakusoku"
+        ],
+        [
+          "shiraseru",
+          "todokeru"
+        ],
+        [
+          "osu",
+          "hiraku"
+        ]
+      ]
+    },
+    {
+      "id": "w4",
+      "label": "第4週",
+      "title": "たのむ・聞く・知らせる",
+      "case": "たのまれた 仕事と、分からない 時",
+      "test": 4,
+      "words": [
+        {
+          "id": "irai"
+        },
+        {
+          "id": "basho"
+        },
+        {
+          "id": "memo"
+        },
+        {
+          "id": "tamesu"
+        },
+        {
+          "id": "error"
+        },
+        {
+          "id": "shiraberu"
+        },
+        {
+          "id": "kankyo"
+        },
+        {
+          "id": "kaiketsu"
+        },
+        {
+          "id": "orei"
+        },
+        {
+          "id": "ooame"
+        },
+        {
+          "id": "densha"
+        },
+        {
+          "id": "chien"
+        },
+        {
+          "id": "okureru"
+        },
+        {
+          "id": "sakini"
+        },
+        {
+          "id": "renraku"
+        },
+        {
+          "id": "sodan"
+        },
+        {
+          "id": "hokoku"
+        },
+        {
+          "id": "shinpai"
+        },
+        {
+          "id": "anshin"
+        },
+        {
+          "id": "botan"
+        }
+      ],
+      "apart": [
+        [
+          "chien",
+          "okureru"
+        ],
+        [
+          "renraku",
+          "hokoku"
+        ],
+        [
+          "shinpai",
+          "anshin"
+        ]
+      ]
+    },
+    {
+      "id": "w5",
+      "label": "第5週",
+      "title": "面接と 自分の こと",
+      "case": "SES の スキルシートと 面接",
+      "test": 5,
+      "words": [
+        {
+          "id": "ses"
+        },
+        {
+          "id": "skillsheet"
+        },
+        {
+          "id": "mensetsu"
+        },
+        {
+          "id": "keiken"
+        },
+        {
+          "id": "tokui"
+        },
+        {
+          "id": "benkyo"
+        },
+        {
+          "id": "gengo"
+        },
+        {
+          "id": "tool"
+        },
+        {
+          "id": "kino"
+        },
+        {
+          "id": "yaku"
+        },
+        {
+          "id": "eigyo"
+        },
+        {
+          "id": "honsha"
+        },
+        {
+          "id": "okyakusama"
+        },
+        {
+          "id": "renshu"
+        },
+        {
+          "id": "mihon"
+        },
+        {
+          "id": "suit"
+        },
+        {
+          "id": "jibun"
+        },
+        {
+          "id": "jikan"
+        },
+        {
+          "id": "raigetsu"
+        },
+        {
+          "id": "point"
+        }
+      ],
+      "apart": [
+        [
+          "renshu",
+          "benkyo"
+        ],
+        [
+          "keiken",
+          "tokui"
+        ]
+      ]
+    },
+    {
+      "id": "w6",
+      "label": "第6週",
+      "title": "入る・守る",
+      "case": "SES の はじめての 日",
+      "test": 6,
+      "words": [
+        {
+          "id": "nyukansho"
+        },
+        {
+          "id": "uketsuke"
+        },
+        {
+          "id": "gate"
+        },
+        {
+          "id": "elevator"
+        },
+        {
+          "id": "kosokai"
+        },
+        {
+          "id": "keshiki"
+        },
+        {
+          "id": "toru"
+        },
+        {
+          "id": "shashin"
+        },
+        {
+          "id": "himitsu"
+        },
+        {
+          "id": "rule"
+        },
+        {
+          "id": "kibishii"
+        },
+        {
+          "id": "locker"
+        },
+        {
+          "id": "smaho"
+        },
+        {
+          "id": "kubi"
+        },
+        {
+          "id": "shiryo"
+        },
+        {
+          "id": "shiyosho"
+        },
+        {
+          "id": "mokuji"
+        },
+        {
+          "id": "saishin"
+        },
+        {
+          "id": "yomu"
+        },
+        {
+          "id": "bango"
+        }
+      ],
+      "apart": [
+        [
+          "toru",
+          "shashin"
+        ],
+        [
+          "shiryo",
+          "shiyosho"
+        ],
+        [
+          "himitsu",
+          "rule"
+        ]
       ]
     },
     {
@@ -191,10 +549,10 @@
           "id": "niru"
         },
         {
-          "id": "kingaku"
+          "id": "henko"
         },
         {
-          "id": "gokei"
+          "id": "kikan"
         },
         {
           "id": "mitsumori"
@@ -215,17 +573,29 @@
           "id": "soshin"
         },
         {
-          "id": "kakunin"
+          "id": "hitsuyo"
         },
         {
           "id": "henji"
         }
       ],
       "apart": [
-        ["kingaku", "nedan"],
-        ["gokei", "nissu"],
-        ["kanarazu", "yusen"],
-        ["seiri", "wakeru"]
+        [
+          "henko",
+          "nedan"
+        ],
+        [
+          "kikan",
+          "nissu"
+        ],
+        [
+          "kanarazu",
+          "yusen"
+        ],
+        [
+          "seiri",
+          "wakeru"
+        ]
       ]
     }
   ]
