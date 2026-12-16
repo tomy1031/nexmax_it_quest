@@ -1,3 +1,4 @@
+import { newAuthFixturePage } from "./auth-fixture-page";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { playShachoLines, SHACHO_TEXTS } from "./shacho-common";
@@ -238,7 +239,7 @@ test("社長の 話: 先生の パスワードで 絵を 開ける（ちがう �
   expect(hash).toMatch(/^[0-9a-f]{64}$/);
 
   // 学生（DB に 同じ しるしが ある）
-  const page2 = await page.context().newPage();
+  const page2 = await newAuthFixturePage(page);
   page2.on("pageerror", (e) => errors.push(e.message));
   await setup(page2, hash);
   await openHall(page2);

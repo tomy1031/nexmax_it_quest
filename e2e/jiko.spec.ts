@@ -1,3 +1,4 @@
+import { newAuthFixturePage } from "./auth-fixture-page";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { fillJikoPrep, fillJikoPrepFree } from "./jiko-common";
@@ -57,6 +58,7 @@ const ROSTER = [
 
 async function studentSetup(page: Page, fakeExtra: Record<string, unknown> = {}) {
   await page.addInitScript((ex) => {
+    if (ex.admin) document.cookie = "fixture-instructor=1; path=/";
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
       rows: [],
       openUntil: {},
@@ -176,7 +178,7 @@ test("自己紹介: 準備で 文が できる → 聞く 問題 → 先生の�
   expect(rows.find((r) => r.item_id === "free:jiko:prep:cards")?.answer).toContain("food=sushi");
 
   // 先生の 端末（同じ ブラウザの 別の ページ。にせの DB は ページごとなので、今の 様子を 学生の ページへ 写す）
-  const teacher = await page.context().newPage();
+  const teacher = await newAuthFixturePage(page);
   teacher.on("pageerror", (e) => errors.push(e.message));
   const prepRows = rows.map((r, i) => ({
     ...r,
@@ -448,7 +450,7 @@ test("自己紹介タイム: DB に 表が まだ 無い ときも 先生の 端
   await expect(page.getByTestId("jiko-released")).toBeVisible();
 
   // 学生: 表が 無い ときは 先生の 画面を 見る ように 出て、「先に 進む」で 進める
-  const student = await page.context().newPage();
+  const student = await newAuthFixturePage(page);
   student.on("pageerror", (e) => errors.push(e.message));
   await studentSetup(student);
   await student.evaluate(() => {
