@@ -4106,7 +4106,7 @@
     {
       "id": "shitsurei",
       "word": "失礼",
-      "forms": ["失礼します", "失礼いたしました"],
+      "forms": ["失礼します", "失礼いたしました", "失礼いたします"],
       "icon": "🙇",
       "img": "shitsurei.webp",
       "easy": "部屋に 入る ときや 帰る ときに 言う、ていねいな ことばです。",
@@ -7002,6 +7002,281 @@
       "example": "始める 前に、先輩に 確かめます。"
     },
     {
+      "id": "higai",
+      "word": "被害",
+      "icon": "🌀",
+      "easy": "わるい ことが あって、こまる ことです。",
+      "en": "damage; harm",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "だから、被害は 小さかったです。",
+        "where": "情報セキュリティの 研修"
+      },
+      "example": "台風で 家に 被害が ありました。"
+    },
+    {
+      "id": "soumu",
+      "word": "総務",
+      "forms": ["総務部"],
+      "icon": "🗂️",
+      "easy": "会社の みんなの ための 仕事を する 所です。",
+      "en": "general affairs (department)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "さして 見ないで、総務に 届ける。",
+        "where": "情報セキュリティの 研修"
+      },
+      "example": "分からない ことは 総務に 聞きます。"
+    },
+    {
+      "id": "fusen",
+      "word": "付せん",
+      "icon": "🟨",
+      "easy": "小さい 紙の メモです。物に はる ことが できます。",
+      "en": "sticky note",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "山田さんの 付せんを 見よう",
+        "where": "情報セキュリティの 研修"
+      },
+      "example": "本に 付せんを はります。"
+    },
+    {
+      "id": "hikidashi",
+      "word": "引き出し",
+      "icon": "🗄️",
+      "easy": "机の 中の、物を 入れる 所です。",
+      "en": "drawer",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "紙を 引き出しに しまおう",
+        "where": "情報セキュリティの 研修"
+      },
+      "example": "ペンを 引き出しに 入れます。"
+    },
+    {
+      "id": "henshin",
+      "word": "返信",
+      "forms": ["返信して", "返信する", "返信すると"],
+      "icon": "↩️",
+      "easy": "もらった メールに、答えを 送る ことです。",
+      "en": "reply (to a message)",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "メールの 差出人に 返信して 聞く。",
+        "where": "情報セキュリティの 研修"
+      },
+      "example": "メールに すぐ 返信します。"
+    },
+    {
+      "id": "tsukaimawasu",
+      "word": "使い回す",
+      "forms": ["使い回さない", "使い回し", "使い回"],
+      "icon": "♻️",
+      "easy": "同じ 物を、ほかの 所でも 使う ことです。",
+      "en": "to reuse (the same password in many places)",
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "パスワードは 10文字 以上・使い回さない・付せんに 書かない",
+        "where": "情報セキュリティの 研修"
+      },
+      "example": "同じ パスワードを 使い回すのは だめです。"
+    },
+    {
+      "id": "yakusoku",
+      "word": "約束",
+      "icon": "🤝",
+      "easy": "「かならず します」と 決めた ことです。",
+      "en": "promise; a rule you promise to keep",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "右の かべの ポスターが、今日の 約束です。",
+        "where": "情報セキュリティの 研修"
+      },
+      "example": "友だちと 会う 約束を しました。"
+    },
+    {
+      "id": "nyuryoku",
+      "word": "入力",
+      "forms": ["入力して", "入力する"],
+      "icon": "⌨️",
+      "easy": "パソコンに 字や 数字を 入れる ことです。",
+      "en": "input; to enter (data)",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "帰る 前に、勤怠を 入力して ください。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "名前を 入力して ください。"
+    },
+    {
+      "id": "tsuro",
+      "word": "通路",
+      "icon": "🚶",
+      "easy": "人が 歩いて 通る 所です。",
+      "en": "aisle; passage",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "あれ？ 通路に 何か 落ちて います。",
+        "where": "情報セキュリティの 研修"
+      },
+      "example": "通路に かばんを 置きません。"
+    },
+    {
+      "id": "suteru",
+      "word": "捨てる",
+      "forms": ["捨てません", "捨てて", "捨て"],
+      "icon": "🗑️",
+      "easy": "いらない 物を、ごみ箱に 入れる ことです。",
+      "en": "to throw away",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "ごみ箱に 捨てる。",
+        "where": "情報セキュリティの 研修"
+      },
+      "example": "ごみを ごみ箱に 捨てます。"
+    },
+    {
+      "id": "haru",
+      "word": "貼る",
+      "forms": ["貼って", "貼り"],
+      "icon": "📌",
+      "easy": "紙などを、かべや 物に つける ことです。",
+      "en": "to stick; to put up",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "山田さんの モニターに、何か 貼って あります。",
+        "where": "情報セキュリティの 研修"
+      },
+      "example": "かべに 地図を 貼ります。"
+    },
+    {
+      "id": "moushiwake",
+      "word": "申し訳 ございません",
+      "forms": ["申し訳"],
+      "icon": "🙇",
+      "easy": "「すみません」の、とても ていねいな 言い方です。",
+      "en": "I am very sorry. (very polite)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "申し訳 ございません。ヘンディは ただいま 席を 外して おります。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "おそく なって、申し訳 ございません。"
+    },
+    {
+      "id": "kashikomarimashita",
+      "word": "かしこまりました",
+      "icon": "🙆",
+      "easy": "「分かりました」の、とても ていねいな 言い方です。",
+      "en": "Certainly. / Understood. (very polite)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "かしこまりました。ヘンディに 伝えます。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "「コーヒーを 1つ。」「かしこまりました。」"
+    },
+    {
+      "id": "seki-o-hazusu",
+      "word": "席を 外して おります",
+      "forms": ["席を 外して"],
+      "icon": "🪑",
+      "easy": "今、自分の 席に いない ことです。",
+      "en": "is away from his/her desk now",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "ヘンディは ただいま 席を 外して おります。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "田中は 今、席を 外して おります。"
+    },
+    {
+      "id": "ken",
+      "word": "件",
+      "icon": "📎",
+      "easy": "「〜の こと」と いう 意味です。",
+      "en": "matter; about (a topic)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "新しい メニューの 写真の 件です。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "あしたの 会議の 件で 電話しました。"
+    },
+    {
+      "id": "omoidasu",
+      "word": "思い出す",
+      "forms": ["思い出し", "思い出して"],
+      "icon": "💭",
+      "easy": "前の ことを、もう 一度 考える ことです。",
+      "en": "to remember; to recall",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "「〇〇の 件です」の 所を 思い出しましょう。",
+        "where": "電話の 取り次ぎ"
+      },
+      "example": "国の 家族を 思い出します。"
+    },
+    {
+      "id": "ran",
+      "word": "欄",
+      "icon": "🔲",
+      "easy": "紙や 画面の、書く 所です。",
+      "en": "field; box (in a form)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "依頼メモの 欄は 4つです。",
+        "where": "先輩の 依頼"
+      },
+      "example": "名前の 欄に 名前を 書きます。"
+    },
+    {
+      "id": "kiroku",
+      "word": "記録",
+      "icon": "🗒️",
+      "easy": "あとで 見る ために、書いた ものです。",
+      "en": "record; log",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "来た 時間と 帰る 時間の 記録です。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "毎日、勉強の 記録を 書きます。"
+    },
+    {
+      "id": "kikai",
+      "word": "機械",
+      "icon": "⚙️",
+      "easy": "電気で 動く 道具です。",
+      "en": "machine",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "社員証を かざす 機械です。",
+        "where": "勤怠と 退勤"
+      },
+      "example": "この 機械は きっぷを 売ります。"
+    },
+    {
       "id": "osu",
       "word": "押す",
       "forms": ["押さ", "押し"],
@@ -7074,26 +7349,6 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "チームの 全員に 知らせて ください。"
-    },
-    {
-      "id": "yakusoku",
-      "word": "約束",
-      "icon": "🤝",
-      "easy": "「〜を します」と 決めた ことです。",
-      "en": "promise / appointment",
-      "kind": "work",
-      "jlpt": "N4",
-      "example": "木村さんと 10時に 約束が あります。"
-    },
-    {
-      "id": "higai",
-      "word": "被害",
-      "icon": "⚠️",
-      "easy": "悪い ことが 起きて、こまる ことです。",
-      "en": "damage / harm",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "早く 言えば、被害が 小さく なります。"
     },
     {
       "id": "memo",
