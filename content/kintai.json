@@ -3,12 +3,12 @@
   "system": "Nexmax Kintai",
   "teiji": { "start": "09:00", "end": "17:30", "rest": "1:00" },
   "today": {
-    "gate": "09:52",
+    "gate": "08:38",
     "rest": "1:00",
     "out": "17:42",
     "events": [
-      { "at": "09:52", "icon": "🚪", "label": "ゲート", "kind": "gate" },
-      { "at": "10:00", "icon": "🎤", "label": "入社式" },
+      { "at": "08:38", "icon": "🚪", "label": "ゲート", "kind": "gate" },
+      { "at": "09:00", "icon": "🎤", "label": "入社式" },
       { "at": "12:00", "to": "13:00", "icon": "🍱", "label": "ランチ", "kind": "rest" },
       { "at": "13:00", "icon": "🔒", "label": "研修" },
       { "at": "14:00", "icon": "🐞", "label": "バグ さがし" },
