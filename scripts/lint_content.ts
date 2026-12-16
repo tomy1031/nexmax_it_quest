@@ -63,6 +63,7 @@ import {
   commuteFile,
   jikoFile,
   wordSetsFile,
+  homeworkFile,
   SLIP_TOTALS,
   securityFile,
   type Beat,
@@ -212,6 +213,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/jiko.json", jikoFile],
   // 単語 セットと 単語 テスト（docs/design/04_ことばと読む補助.md §12）
   ["content/word-sets.json", wordSetsFile],
+  // 宿題の 材料（スキット・書き取り・まとめの テスト。docs/design/04_ことばと読む補助.md §13）
+  ["content/homework.json", homeworkFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -1184,6 +1187,43 @@ for (const [path, data] of parsed) {
         if (!ids.includes(id))
           errors.push(`content/word-sets.json: ${set.id} の apart の「${id}」が セットに 無い`);
   }
+  // 宿題: スキットの 役・行の 長さ・まとめの テストの セット（docs/design/04_ことばと読む補助.md §13）
+  const hw = parsed.get("content/homework.json") as z.infer<typeof homeworkFile> | undefined;
+  const setIds = new Set((setsData?.sets ?? []).map((s) => s.id));
+  const len30 = (s: string) => [...s.replace(/%[a-z]+%/g, "□□□□")].length;
+  for (const sk of hw?.skits ?? []) {
+    const roles = new Set(sk.roles.map((r) => r.id));
+    if (!sk.roles.some((r) => r.part === "a") || !sk.roles.some((r) => r.part === "b"))
+      errors.push(`content/homework.json: スキット「${sk.id}」に a・b の 両方の 役が 要る`);
+    if (sk.present <= sk.week)
+      errors.push(`content/homework.json: スキット「${sk.id}」の 発表の 週が 配る 週より 前`);
+    sk.lines.forEach((l, i) => {
+      if (!roles.has(l.role))
+        errors.push(
+          `content/homework.json: スキット「${sk.id}」の ${i + 1}行目の 役「${l.role}」が 無い`,
+        );
+      if (len30(l.text) > SAY_MAX)
+        errors.push(
+          `content/homework.json: スキット「${sk.id}」の ${i + 1}行目が ${SAY_MAX}字を こえる（${len30(l.text)}字）`,
+        );
+      // 「報告・連絡・相談」の 名前は 第4週の 金曜の レクチャーより 前の 物（第4週までに 配る 物）では 使わない
+      if (sk.week <= 4 && /報告|連絡|相談|報連相/.test(l.text))
+        errors.push(
+          `content/homework.json: スキット「${sk.id}」（第${sk.week}週）に「報告・連絡・相談」が 出る`,
+        );
+    });
+  }
+  for (const d of hw?.dictations ?? [])
+    d.lines.forEach((l, i) => {
+      if (len30(l) > SAY_MAX)
+        errors.push(
+          `content/homework.json: 書き取り「${d.id}」の ${i + 1}文目が ${SAY_MAX}字を こえる`,
+        );
+    });
+  for (const m of hw?.summaries ?? [])
+    for (const id of m.sets)
+      if (!setIds.has(id))
+        errors.push(`content/homework.json: まとめの テスト「${m.id}」の セット「${id}」が 無い`);
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
     .filter((x) => !x.where.startsWith("content/words.json"))

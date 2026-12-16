@@ -7303,6 +7303,344 @@
         "where": "勤怠と 退勤"
       },
       "example": "この 機械は きっぷを 売ります。"
+    },
+    {
+      "id": "osu",
+      "word": "押す",
+      "forms": ["押さ", "押し"],
+      "icon": "👆",
+      "easy": "指で 強く さわる ことです。",
+      "en": "to press / to push",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "怪しい リンクは 押しません。"
+    },
+    {
+      "id": "hiraku",
+      "word": "開く",
+      "forms": ["開か", "開き", "開い"],
+      "icon": "📂",
+      "easy": "中が 見える ように する ことです。",
+      "en": "to open",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "知らない 人の 添付は 開きません。"
+    },
+    {
+      "id": "link",
+      "word": "リンク",
+      "icon": "🔗",
+      "easy": "押すと ほかの ページに 行く 字です。",
+      "en": "link",
+      "kind": "it",
+      "jlpt": "N3",
+      "example": "メールの リンクを 押す 前に、よく 見ます。"
+    },
+    {
+      "id": "otoshimono",
+      "word": "落とし物",
+      "icon": "🧳",
+      "easy": "だれかが 落とした 物です。",
+      "en": "lost item",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "落とし物を 見つけたら、受付に 届けます。"
+    },
+    {
+      "id": "todokeru",
+      "word": "届ける",
+      "forms": ["届け"],
+      "icon": "📦",
+      "easy": "物を その 人や 場所に 持って 行く ことです。",
+      "en": "to deliver / to hand in",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "USB を 先輩に 届けました。"
+    },
+    {
+      "id": "shiraseru",
+      "word": "知らせる",
+      "forms": ["知らせ"],
+      "icon": "📣",
+      "easy": "ほかの 人に 教える ことです。",
+      "en": "to let someone know",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "チームの みんなに チャットで 知らせます。"
+    },
+    {
+      "id": "zenin",
+      "word": "全員",
+      "icon": "👥",
+      "easy": "みんなです。1人も 残りません。",
+      "en": "everyone / all members",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "チームの 全員に 知らせて ください。"
+    },
+    {
+      "id": "memo",
+      "word": "メモ",
+      "icon": "📝",
+      "easy": "忘れない ように、短く 書いた 物です。",
+      "en": "memo / note",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "聞いた ことを メモに 書きます。"
+    },
+    {
+      "id": "okureru",
+      "word": "遅れる",
+      "forms": ["遅れ"],
+      "icon": "🐢",
+      "easy": "決めた 時間より あとに なる ことです。",
+      "en": "to be late",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "電車が 遅れて います。"
+    },
+    {
+      "id": "sakini",
+      "word": "先に",
+      "icon": "⏩",
+      "easy": "ほかの ことの 前に する ことです。",
+      "en": "first / beforehand",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "遅れる ときは、先に 連絡します。"
+    },
+    {
+      "id": "densha",
+      "word": "電車",
+      "icon": "🚃",
+      "easy": "線路の 上を 走る 乗り物です。",
+      "en": "train",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "毎朝 電車で 会社に 行きます。"
+    },
+    {
+      "id": "benkyo",
+      "word": "勉強",
+      "icon": "📚",
+      "easy": "新しい ことを 習って 覚える ことです。",
+      "en": "study",
+      "kind": "work",
+      "jlpt": "N5",
+      "example": "今、Java を 勉強して います。"
+    },
+    {
+      "id": "renshu",
+      "word": "練習",
+      "icon": "🔁",
+      "easy": "上手に なる ように、何回も する ことです。",
+      "en": "practice",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "面接の 前に、ペアで 練習します。"
+    },
+    {
+      "id": "suit",
+      "word": "スーツ",
+      "icon": "👔",
+      "easy": "仕事の 時に 着る 上と 下が 同じ 色の 服です。",
+      "en": "suit",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "面接の 日は スーツを 着ます。"
+    },
+    {
+      "id": "jibun",
+      "word": "自分",
+      "icon": "🙋",
+      "easy": "わたしの ことです。",
+      "en": "oneself / myself",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "自分の スキルシートを 書きます。"
+    },
+    {
+      "id": "jikan",
+      "word": "時間",
+      "icon": "⏰",
+      "easy": "何時 何分の ことです。",
+      "en": "time",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "面接の 時間を 守ります。"
+    },
+    {
+      "id": "nyukansho",
+      "word": "入館証",
+      "icon": "🪪",
+      "easy": "ビルに 入る ための カードです。",
+      "en": "entry pass",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "入館証を 首に かけます。"
+    },
+    {
+      "id": "gate",
+      "word": "ゲート",
+      "icon": "🚧",
+      "easy": "カードを タッチして 通る 入口です。",
+      "en": "security gate",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "ゲートは 1人ずつ 通ります。"
+    },
+    {
+      "id": "kosokai",
+      "word": "高層階",
+      "icon": "🏙️",
+      "easy": "高い ビルの 上の 方の 階です。",
+      "en": "upper floors",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "高層階は 別の エレベーターです。"
+    },
+    {
+      "id": "keshiki",
+      "word": "景色",
+      "icon": "🌇",
+      "easy": "窓や 外から 見える 町や 山です。",
+      "en": "view / scenery",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "30階からの 景色は きれいです。"
+    },
+    {
+      "id": "toru",
+      "word": "撮る",
+      "forms": ["撮ら", "撮り", "撮っ"],
+      "icon": "📷",
+      "easy": "カメラで 写真を 作る ことです。",
+      "en": "to take a photo",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "会社の 中で 写真を 撮りません。"
+    },
+    {
+      "id": "himitsu",
+      "word": "秘密",
+      "icon": "🤫",
+      "easy": "ほかの 人に 言わない ことです。",
+      "en": "secret",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "お客さまの 仕事は 秘密です。"
+    },
+    {
+      "id": "locker",
+      "word": "ロッカー",
+      "icon": "🗄️",
+      "easy": "かぎが ある、物を 入れる 箱です。",
+      "en": "locker",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "スマホは ロッカーに 入れます。"
+    },
+    {
+      "id": "shiryo",
+      "word": "資料",
+      "icon": "📑",
+      "easy": "仕事で 読む 紙や データです。",
+      "en": "documents / materials",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "今日 読む 資料を もらいました。"
+    },
+    {
+      "id": "shiyosho",
+      "word": "仕様書",
+      "icon": "📘",
+      "easy": "作る 物の 決まりを 書いた 本です。",
+      "en": "specification",
+      "kind": "it",
+      "jlpt": "N1",
+      "example": "仕様書の 3番を 読みます。"
+    },
+    {
+      "id": "mokuji",
+      "word": "目次",
+      "icon": "📖",
+      "easy": "本の 前に ある、題と 番号の 一覧です。",
+      "en": "table of contents",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "目次で 読む 所を さがします。"
+    },
+    {
+      "id": "saishin",
+      "word": "最新",
+      "icon": "🆕",
+      "easy": "いちばん 新しい ことです。",
+      "en": "the newest / latest",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "最新の 仕様書を 読んで ください。"
+    },
+    {
+      "id": "elevator",
+      "word": "エレベーター",
+      "icon": "🛗",
+      "easy": "上の 階や 下の 階に 行く 箱です。",
+      "en": "elevator",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "エレベーターで 30階に 行きます。"
+    },
+    {
+      "id": "smaho",
+      "word": "スマホ",
+      "icon": "📱",
+      "easy": "電話や 写真が できる 小さい 機械です。",
+      "en": "smartphone",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "仕事中は スマホを 見ません。"
+    },
+    {
+      "id": "rule",
+      "word": "ルール",
+      "icon": "📏",
+      "easy": "みんなが 守る 決まりです。",
+      "en": "rule",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "お客さまの 会社の ルールを 守ります。"
+    },
+    {
+      "id": "kibishii",
+      "word": "厳しい",
+      "forms": ["厳しく"],
+      "icon": "🧐",
+      "easy": "決まりが たくさん あって、守る ことが 大変です。",
+      "en": "strict",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "この ビルは ルールが 厳しいです。"
+    },
+    {
+      "id": "yomu",
+      "word": "読む",
+      "forms": ["読ま", "読ん"],
+      "icon": "👓",
+      "easy": "字を 見て、意味を 知る ことです。",
+      "en": "to read",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "毎朝 仕様書を 読みます。"
+    },
+    {
+      "id": "kubi",
+      "word": "首",
+      "icon": "🧣",
+      "easy": "頭と 体の 間の 所です。",
+      "en": "neck",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "入館証を 首に かけます。"
     }
   ]
 }

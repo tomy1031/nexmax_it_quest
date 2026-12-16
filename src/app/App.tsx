@@ -27,6 +27,7 @@ const JikoTimeScreen = lazy(() =>
 );
 // 単語 セットと 単語 テスト（授業で 配る 20語。docs/design/04_ことばと読む補助.md §12）
 const WordSetsScreen = lazy(() => import("@/app/WordSetsScreen"));
+const SkitScreen = lazy(() => import("@/app/SkitScreen"));
 
 function Loading() {
   return (
@@ -106,6 +107,11 @@ export function App() {
           <Route path="/words/:set/test">
             {(params) => <WordSetsScreen setId={params.set} test />}
           </Route>
+          {/* 宿題の スキット（単語 セットと 同じく、設定の 前でも 開ける。先生が 印刷する） */}
+          <Route path="/skits">
+            <SkitScreen />
+          </Route>
+          <Route path="/skits/:id">{(params) => <SkitScreen skitId={params.id} />}</Route>
           <Route path="/admin/jiko" component={JikoTimeScreen} />
           <Route path="/admin" component={AdminScreen} />
           <Route path="/factory" component={FactoryScreen} />
