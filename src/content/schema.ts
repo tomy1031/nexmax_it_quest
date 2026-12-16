@@ -3127,3 +3127,68 @@ export const wordSetsFile = z.object({
   $comment: z.string().optional(),
   sets: z.array(wordSet).min(1),
 });
+
+// ── 宿題の 材料（content/homework.json。docs/design/04_ことばと読む補助.md §13） ──
+
+export const skitRole = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** 台本に 出す 名前（%nickname% は 新入社員の 役の 学生の 名前）。 */
+  name: learnerText,
+  /** 役の 説明（「新入社員」「先輩」など）。 */
+  label: learnerText,
+  /** くじで 決める 組（a・b）。1人が 同じ 組の 役を 全部 言う。 */
+  part: z.enum(["a", "b"]),
+});
+
+export const skitLine = z.object({
+  role: z.string(),
+  text: learnerText,
+  /** 行の 横の 小さい 説明（「NMチャットに 書く 文」など）。 */
+  note: learnerText.optional(),
+});
+
+export const skit = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: learnerText,
+  /** 配る 週。 */
+  week: z.number().int().min(1),
+  /** 発表する 週。 */
+  present: z.number().int().min(1),
+  /** どんな 場面か（1文）。 */
+  scene: learnerText,
+  roles: z.array(skitRole).min(2),
+  /** 1分で 言える 長さ（10行まで）。 */
+  lines: z.array(skitLine).min(4).max(10),
+});
+export type Skit = z.infer<typeof skit>;
+
+export const dictation = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  week: z.number().int().min(1),
+  /** どの 場面の セリフか。 */
+  from: learnerText,
+  lines: z.array(learnerText).length(3),
+});
+export type Dictation = z.infer<typeof dictation>;
+
+export const summaryTest = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  label: learnerText,
+  title: learnerText,
+  week: z.number().int().min(1),
+  /** まとめの テストの 番号。 */
+  test: z.number().int().min(1),
+  /** 出す 単語 セット（content/word-sets.json の id）。 */
+  sets: z.array(z.string()).min(1),
+  /** 出す ことばの 数（1語に 読みと 意味の 2問）。 */
+  words: z.number().int().min(1),
+});
+export type SummaryTest = z.infer<typeof summaryTest>;
+
+export const homeworkFile = z.object({
+  $comment: z.string().optional(),
+  skits: z.array(skit).min(1),
+  dictations: z.array(dictation).min(1),
+  summaries: z.array(summaryTest).min(1),
+});
+export type HomeworkData = z.infer<typeof homeworkFile>;
