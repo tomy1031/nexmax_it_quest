@@ -1,3 +1,4 @@
+import { OfficeDesign } from "@/factory/office-design";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
@@ -365,6 +366,7 @@ export function NeonMeetingScene() {
       <mesh geometry={city} material={FLAT} raycast={() => null} />
 
       {/* 会議室・エレベーターの 前・天井の あかり */}
+      <OfficeDesign room="neon" />
       <mesh geometry={room} material={FLAT} raycast={() => null} />
       <mesh geometry={hall} material={FLAT} raycast={() => null} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />

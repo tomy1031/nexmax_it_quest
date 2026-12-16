@@ -1,3 +1,4 @@
+import { OfficeDesign } from "@/factory/office-design";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -254,6 +255,7 @@ export function NeonTowerScene() {
       {/* 雲は ビルの 屋上より 上（ビルに ささらない） */}
       <Clouds count={9} y={TOWER_TOP + 16} />
       <mesh geometry={plaza} material={FLAT} raycast={() => null} />
+      <OfficeDesign room="tower" />
       <mesh geometry={tower} material={FLAT} raycast={() => null} />
       <mesh geometry={neighbors} material={FLAT} raycast={() => null} />
       <mesh geometry={skyline} material={FLAT} raycast={() => null} />
