@@ -267,7 +267,8 @@ async function runStage(page: Page, voice: boolean) {
         waits.push(w);
         // 表を 見つける 目当ては 自動、電車を 選ぶ 目当ては 3段目だけ 手で 開く。
         if (w === "click:hyo" || w === "click:train-2") {
-          if (w === "click:train-2") {
+          // 同じ 目当てに もどった 2回目は、1回目に 開いた 3段目が 出た まま（学生が 開いた 段は 残す）
+          if (w === "click:train-2" && n === 0) {
             const near = page.getByTestId("objective-near-toggle");
             await expect(near).toBeVisible({ timeout: 15000 });
             await expect(page.getByTestId("hint-step-3")).toHaveCount(0);
