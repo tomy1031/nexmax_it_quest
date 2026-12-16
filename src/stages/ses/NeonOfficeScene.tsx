@@ -32,6 +32,7 @@ import {
   drawPhoto,
   drawRules,
   drawShelfSpines,
+  drawShops,
   drawWallClock,
   HALL_WALK,
   HALLWAY,
@@ -86,6 +87,11 @@ import { placePlayer } from "@/three/player";
  *   居る 人: okuda（ビジネスカジュアル。入館証）・kimura（はじめは 窓の 横の ホワイトボードの 前）
  * 場面6・7から 始めた ときは、奥田さんは 自分の 席に すわって いて、木村さんは ルールの モニターの 横に いる。
  * 自分の 画面は、場面6から なら ロックした まま（場面5の おわりの 形）、場面7から なら 開いて いる。
+ *
+ * 次の ステージ「仕様書の とおりに 作る」（shiyosho。docs/design/19_案件の構成.md §9・§10）も この 部屋を 使う:
+ *   場面1（s01-ticket）は ドアの 外から（画面は きのうの まま ロック）。ドアが 開くと、自分の 席の うしろへ 入る。場面2からは 部屋の 中。
+ *   奥田さんは はじめから 自分の 席、木村さんは ルールの モニターの 横。
+ *   演出（fx）: shops-mismatch・shops-match（窓の 横の モニターに 2つの 店の レシート）・shops-off。アップ: design-monitor。
  */
 
 const HALF = Math.PI / 2;
@@ -156,9 +162,11 @@ type Anim = { kind: "in" | "out"; t0: number } | null;
 export function NeonOfficeScene() {
   // 場面5から（とちゅうから）始めた ときは、もう 部屋の 中に いる
   const [startSection] = useState(() => usePlay.getState().sectionId);
-  const inside = startSection !== "s04-mado";
+  // 仕様書の とおりに 作る（はじめての 日の 次の 日）
+  const [shiyosho] = useState(() => usePlay.getState().stageId === "shiyosho");
+  const inside = shiyosho ? startSection !== "s01-ticket" : startSection !== "s04-mado";
   // 場面6・7から 始めた ときは、ルールの 話が おわって いる（奥田さんは 席・木村さんは モニターの 横）
-  const late = startSection === "s06-shiryo" || startSection === "s07-kaeru";
+  const late = shiyosho || startSection === "s06-shiryo" || startSection === "s07-kaeru";
   const sectionId = usePlay((s) => s.sectionId);
   const shots = useMemo<Record<string, Shot>>(
     () => ({
@@ -184,6 +192,11 @@ export function NeonOfficeScene() {
       "okuda-pc": { pos: [-1.6, 1.95, 2.05], look: [-1.7, 0.78, DESK_Z - 0.1], fov: 44 },
       clock: { pos: [CLOCK[0] - 0.3, 1.6, 1.6], look: CLOCK, fov: 40 },
       shelf: cineShot(SHELF_PAN),
+      "design-monitor": {
+        pos: [DESIGN_MONITOR[0] - 0.2, 1.5, DESIGN_MONITOR[2] + 1.75],
+        look: [DESIGN_MONITOR[0], 1.38, DESIGN_MONITOR[2]],
+        fov: 42,
+      },
     }),
     [],
   );
@@ -205,6 +218,7 @@ export function NeonOfficeScene() {
       "my-pc": [MY_X, LAPTOP_TOP, DESK_Z - 0.05],
       shelf: [SHELF.x + 0.25, 1.4, -0.5],
       clock: CLOCK,
+      "design-monitor": [DESIGN_MONITOR[0], 1.4, DESIGN_MONITOR[2] + 0.05],
     },
     camera: { mode: "follow", distance: 3.4, height: 2.3 },
     bounds: inside ? ROOM_BOUNDS : HALL_BOUNDS,
@@ -222,7 +236,11 @@ export function NeonOfficeScene() {
   const [lit, setLit] = useState(0);
   const [sign, setSign] = useState(0);
   const signT0 = useRef<number | null>(null);
-  const [myLocked, setMyLocked] = useState(startSection === "s06-shiryo");
+  const [myLocked, setMyLocked] = useState(
+    shiyosho ? startSection === "s01-ticket" : startSection === "s06-shiryo",
+  );
+  // 窓の 横の モニター（ふだんは 設計の 図。shiyosho の 場面5・6で 2つの 店の レシート）
+  const [shops, setShops] = useState<"off" | "mismatch" | "match">("off");
   const [okudaLocked, setOkudaLocked] = useState(false);
   const [okudaSeated, setOkudaSeated] = useState(late);
   const [lift, setLift] = useState(false);
@@ -250,6 +268,21 @@ export function NeonOfficeScene() {
   useEffect(
     () =>
       onFx((id) => {
+        if (id === "door-open" && shiyosho) {
+          // 2日目の 朝: 奥田さんは もう 席。ドアが 開くと、自分の 席の うしろへ 入る
+          playSfx("pi");
+          setDoorOpen(true);
+          later(900, () => {
+            placePlayer(MY_X, SEAT_STAND_Z, Math.PI);
+            useLayout.setState({ bounds: ROOM_BOUNDS });
+          });
+          return;
+        }
+        if (id === "shops-mismatch" || id === "shops-match") {
+          setShops(id === "shops-match" ? "match" : "mismatch");
+          playSfx(id === "shops-match" ? "ok" : "click");
+        }
+        if (id === "shops-off") setShops("off");
         if (id === "door-open") {
           playSfx("pi");
           setDoorOpen(true);
@@ -340,7 +373,7 @@ export function NeonOfficeScene() {
         }
         if (id === "elevator-down") setLift(true);
       }),
-    [playCine],
+    [playCine, shiyosho],
   );
 
   // 約束の 紙: ペンが 動く 間、名前を 少しずつ 書く（10回だけ 描きなおす）
@@ -439,7 +472,22 @@ export function NeonOfficeScene() {
         ppm={420}
         position={[DESIGN_MONITOR[0], 1.4, DESIGN_MONITOR[2] + 0.035]}
         emissive
-        draw={drawDesignDiagram}
+        deps={[shops]}
+        fontText={
+          shops === "off"
+            ? ""
+            : [
+                t("neon.shopsTitle"),
+                t("neon.halfItem"),
+                t("neon.shopA"),
+                t("neon.shopB"),
+                t("neon.pointsN", { n: 24 }),
+                t(shops === "match" ? "neon.match" : "neon.mismatch"),
+              ].join("")
+        }
+        draw={(ctx, w, h) =>
+          shops === "off" ? drawDesignDiagram(ctx, w, h) : drawShops(ctx, w, h, shops)
+        }
       />
       <group position={WHITEBOARD} rotation={[0, -HALF, 0]}>
         <Prop url="office/whiteboard" position={[0, 0, 0]} />

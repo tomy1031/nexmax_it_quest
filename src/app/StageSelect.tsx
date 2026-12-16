@@ -36,6 +36,7 @@ import gomi from "@content/stages/gomi.json";
 import kyoto from "@content/stages/kyoto.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import hajimete from "@content/stages/hajimete.json";
+import shiyosho from "@content/stages/shiyosho.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
@@ -128,6 +129,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   kyoto: "ticket",
   skillsheet: "handshake",
   hajimete: "idcard",
+  shiyosho: "memo",
 };
 
 /** ステージ数ごとの 曲がり道ノード座標（%）。左下の 3D アバターと重ならない 芝生エリアに 配置。 */
@@ -311,6 +313,7 @@ export function StageSelect() {
   const reviewOpen = isOpen("review");
   const skillOpen = isOpen("skillsheet");
   const hajimeteOpen = isOpen("hajimete");
+  const shiyoshoOpen = isOpen("shiyosho");
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
@@ -1847,6 +1850,25 @@ export function StageSelect() {
                     />
                   )}
 
+                  {/* SES：仕様書の とおりに 作る（docs/design/19_案件の構成.md §9・§10） */}
+                  {tab === "shiyosho" && (
+                    <StageTicketCard
+                      stageNo="shiyosho"
+                      badgeKey="select.shiyosho"
+                      stageId="shiyosho"
+                      stage={shiyosho}
+                      stops={SHIYOSHO_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#e6e2fa_0%,#f5f4fb_55%,#dff0ff_100%)]"
+                      badgeBg="bg-[#5a4fb0]"
+                      unlocked={shiyoshoOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/shiyosho?from=${section}` : "/stage/shiyosho")
+                      }
+                    />
+                  )}
+
                   {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
                   {tab === "denwa" && (
                     <StageTicketCard
@@ -2407,6 +2429,12 @@ const SKILLSHEET_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "skillsheet.stop1" },
   { img: "speak", key: "skillsheet.stop2" },
   { img: "office", key: "skillsheet.stop3" },
+];
+
+const SHIYOSHO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "shiyosho.stop1" },
+  { img: "wrench", key: "shiyosho.stop2" },
+  { img: "magnifier", key: "shiyosho.stop3" },
 ];
 
 const HAJIMETE_STOPS: readonly { img: string; key: UiKey }[] = [

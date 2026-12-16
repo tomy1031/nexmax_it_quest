@@ -7168,6 +7168,79 @@
         "where": "SES：はじめての 日"
       },
       "example": "日付を 見て、最新の 物を 読みます。"
+    },
+    {
+      "id": "bai",
+      "word": "倍",
+      "icon": "✖️",
+      "easy": "同じ 数を もう 1つ 足す ことです。「2倍」は 2つ分です。",
+      "en": "times (2倍 = double)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "火曜日は ポイントが 2倍です。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "火曜日は、ポイントが 2倍に なります。"
+    },
+    {
+      "id": "miman",
+      "word": "未満",
+      "icon": "⬇️",
+      "easy": "その 数より 少ない ことです。",
+      "en": "less than; under",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "「200円より 少ない」は「200円 未満」です。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "200円 未満の 買い物は、ポイントが ありません。"
+    },
+    {
+      "id": "kaitearu",
+      "word": "書いて ある",
+      "forms": ["書いて あります", "書いて ありますか"],
+      "icon": "📝",
+      "easy": "文が もう 紙や 画面に ある ことです。",
+      "en": "it is written (there)",
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 30,
+      "used": {
+        "text": "割引の 時の 計算は、仕様書に 書いて ありますか。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "仕様書に 書いて ある とおりに 作ります。"
+    },
+    {
+      "id": "kaiteinai",
+      "word": "書いて いない",
+      "forms": ["書いて いません"],
+      "icon": "❔",
+      "easy": "紙や 画面に、その 文が ない ことです。",
+      "en": "it is not written",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "割引の 時の ことは、書いて いません。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "書いて いない ことは、自分で 決めないで 聞きます。"
+    },
+    {
+      "id": "kaito",
+      "word": "回答",
+      "icon": "💬",
+      "easy": "質問への 答えです。",
+      "en": "answer; reply (to a question)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "質問、ありがとう ございます。回答です。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "お客さまから 回答が 来ました。"
     }
   ]
 }

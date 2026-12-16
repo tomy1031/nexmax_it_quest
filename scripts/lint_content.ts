@@ -65,6 +65,7 @@ import {
   wordSetsFile,
   SLIP_TOTALS,
   securityFile,
+  kumitateFile,
   type Beat,
 } from "../src/content/schema";
 import {
@@ -212,6 +213,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/word-sets.json", wordSetsFile],
   // 資料の 画面（docs/design/13_はじめての日.md §7）
   ["content/shiryo.json", shiryoFile],
+  // ブロックで 組み立てる 画面（docs/design/19_案件の構成.md §9）
+  ["content/kumitate.json", kumitateFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -397,11 +400,14 @@ const SHITSUMON_SKIP = new Set([
 ]);
 const SHITSUMON_STEPS = ["run", "fix", "ask", "setup", "thanks"];
 const shitsumonIds = new Set<string>();
+/** 仕様書の 書いて いない ことを 聞く 質問（mode は id だけ。docs/design/19_案件の構成.md §10）。 */
+const shitsumonSpecIds = new Set<string>();
 {
   const path = "content/shitsumon.json";
   const data = check(path, shitsumonFile);
   if (data) {
     parsed.set(path, data);
+    for (const t of data.specTasks ?? []) shitsumonSpecIds.add(t.id);
     for (const task of data.tasks) {
       if (shitsumonIds.has(task.id)) errors.push(`${path}: 「${task.id}」が 重なって いる`);
       shitsumonIds.add(task.id);
@@ -975,6 +981,10 @@ function shiryoModeErrors(mode: string): string[] {
   for (const step of steps) {
     const [kind, no] = step.split(":");
     if (kind === "pick" && no === undefined) continue;
+    if (kind === "count" && shiryoData?.count && shiryoData.sections.some((x) => x.no === no))
+      continue;
+    if (kind === "none" && shiryoData?.none?.some((x) => x.id === no)) continue;
+    if (kind === "ver" && shiryoData?.update?.file.version === no) continue;
     if (kind === "find" && shiryoData?.toc.some((r) => r.no === no)) continue;
     if (
       kind === "read" &&
@@ -983,7 +993,7 @@ function shiryoModeErrors(mode: string): string[] {
     )
       continue;
     out.push(
-      `資料の 画面の 手順「${step}」が 無い（pick・find:<目次の 番号>・read:<本文の 番号>）`,
+      `資料の 画面の 手順「${step}」が 無い（pick・find:<目次の 番号>・read:<本文の 番号>・count:<本文の 番号>・none:<id>・ver:<版>）`,
     );
   }
   return out;
@@ -1017,7 +1027,13 @@ for (const [path, data] of parsed) {
         );
       if (b.t === "panel" && b.id === "dengon" && !dengonIds.has(b.mode ?? ""))
         errors.push(`${w}: 伝言メモ「${b.mode}」が content/dengon.json に 無い`);
-      if (b.t === "panel" && b.id === "shitsumon") {
+      if (
+        b.t === "panel" &&
+        b.id === "kumitate" &&
+        !["build", "kizuku", "fix"].includes(b.mode ?? "")
+      )
+        errors.push(`${w}: 組み立てる 画面「${b.mode}」が 無い（build・kizuku・fix）`);
+      if (b.t === "panel" && b.id === "shitsumon" && !shitsumonSpecIds.has(b.mode ?? "")) {
         const [task, step] = (b.mode ?? "").split(":");
         if (!shitsumonIds.has(task ?? "") || !SHITSUMON_STEPS.includes(step ?? ""))
           errors.push(
