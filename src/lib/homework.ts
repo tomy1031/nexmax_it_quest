@@ -229,3 +229,13 @@ export function countSkit(
   for (const id of ids) out[records[id]?.status ?? "todo"]++;
   return out;
 }
+
+// ── 休みで 週を ずらす（§15） ──
+
+/**
+ * 休みの 週（カンボジアの 正月など）から あとの テストと 発表を 1週 うしろに ずらした 週。
+ * holiday が null なら そのまま。週の 番号を 決め打ちに しない（先生の 画面で 選ぶ）。
+ */
+export function shiftWeek(week: number, holiday: number | null): number {
+  return holiday !== null && week >= holiday ? week + 1 : week;
+}

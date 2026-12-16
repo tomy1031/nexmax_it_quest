@@ -251,7 +251,14 @@ function Teacher() {
           />
         )}
         {tab === "texts" && <TextsTab answers={answers.load} />}
-        {tab === "progress" && <ProgressTab load={progress.load} now={progress.now} />}
+        {tab === "progress" && (
+          <ProgressTab
+            load={progress.load}
+            now={progress.now}
+            university={university}
+            cohort={cohort}
+          />
+        )}
         {tab === "jiko" && (
           <JikoTab
             key={`${university}:${cohort}`}

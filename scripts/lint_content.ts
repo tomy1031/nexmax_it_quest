@@ -1253,6 +1253,22 @@ for (const [path, data] of parsed) {
         );
     }
   }
+  // 「半年」と 言って よいのは、いちばん 最後の 週の 声で 言うだけ（§15。オープニングや 途中の 宿題では 言わない）
+  const lastWeek = Math.max(0, ...(hw?.speaks ?? []).map((k) => k.week));
+  const halfYear = [
+    ...(hw?.skits ?? []).flatMap((sk) => [
+      [`スキット「${sk.id}」`, [sk.title, sk.scene, ...sk.lines.map((l) => l.text)]] as const,
+    ]),
+    ...(hw?.dictations ?? []).map((d) => [`書き取り「${d.id}」`, d.lines] as const),
+    ...(hw?.speaks ?? [])
+      .filter((k) => k.week !== lastWeek)
+      .map((k) => [`声で 言う「${k.id}」`, [k.title, ...k.questions.map((q) => q.ask)]] as const),
+  ];
+  for (const [where, list] of halfYear)
+    if (list.some((x) => x.includes("半年")))
+      errors.push(
+        `content/homework.json: ${where}に「半年」が 出る（最後の 週の 声で 言うだけに する）`,
+      );
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
     .filter((x) => !x.where.startsWith("content/words.json"))
