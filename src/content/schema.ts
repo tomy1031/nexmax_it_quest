@@ -1567,7 +1567,12 @@ export const renrakuFile = z.object({
 /** 判定の ことばの 組（組ごとに、どれか 1つが 入って いれば よい）。 */
 const keywordGroups = z.array(z.array(z.string().min(1)).min(1)).min(1);
 /** 学生が 書く 欄 1つ（frame は 形だけ。答えの 文は 置かない。fix は 足りない ときの 直す こと 1つ）。 */
-const incidentField = z.object({ frame: learnerText, keywords: keywordGroups, fix: learnerText });
+const incidentField = z.object({
+  frame: learnerText,
+  keywords: keywordGroups,
+  reject: z.array(z.string().min(1)).optional(),
+  fix: learnerText,
+});
 const incidentDevice = z.enum(["pc", "sp"]);
 /** 幅を 変えて ボタンを 押す 手順 1つ。ok は その 幅で 押せる はずか（再現では スマホが false）。 */
 const incidentStep = z.object({ device: incidentDevice, text: learnerText, ok: z.boolean() });

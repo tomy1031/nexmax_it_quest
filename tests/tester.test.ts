@@ -248,7 +248,7 @@ describe("Gemini Decision 1（声かけ判定・バグ報告採点）", () => {
     expect(res.score).toBeLessThanOrEqual(55);
   });
 
-  it("フォールバック判定: 短すぎる発話は 不合格、4項目入った発話は 合格", () => {
+  it("フォールバック判定: 4項目らしい発話でも、内容を未確認とする", () => {
     const shortRes = fallbackJudgeBugReport({
       screen: "フード注文画面",
       about: "",
@@ -275,7 +275,7 @@ describe("Gemini Decision 1（声かけ判定・バグ報告採点）", () => {
         expected: "合計が変わる",
       },
     });
-    expect(fullRes.passed).toBe(true);
+    expect(fullRes).toMatchObject({ passed: false, needsReview: true, score: 0, items: [] });
   });
 });
 

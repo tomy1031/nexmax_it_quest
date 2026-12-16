@@ -244,6 +244,8 @@ export interface BugReportJudgeResult {
   understandable: boolean;
   items: BugCheckItem[];
   source: "decision" | "fallback";
+  /** 内容は 採点できて いない。聞こえなかった 場合の 不合格とは 分ける。 */
+  needsReview?: boolean;
 }
 
 export interface BugReportJudgeInput {
@@ -406,44 +408,16 @@ export async function judgeBugReport(
  * 話した 言葉の 長さと、4項目（画面・操作・結果・期待）の 要素を 確認する。
  */
 export function fallbackJudgeBugReport(params: BugReportJudgeInput): BugReportJudgeResult {
-  const spoken = params.spokenText.replace(/\s+/g, "");
-  const hasLen = spoken.length >= 15;
-  const writtenParts: Record<BugCheckId, string> = {
-    where: params.writtenReport.where.replace(/\s+/g, ""),
-    action: params.writtenReport.action.replace(/\s+/g, ""),
-    actual: params.writtenReport.actual.replace(/\s+/g, ""),
-    expected: params.writtenReport.expected.replace(/\s+/g, ""),
-  };
-
-  const overlap = (part: string): boolean => {
-    if (!part) return false;
-    // 2文字以上の かけらが 含まれて いるか
-    for (let i = 0; i <= part.length - 2; i += 1) {
-      const sub = part.slice(i, i + 2);
-      if (spoken.includes(sub)) return true;
-    }
-    return false;
-  };
-
-  const items: BugCheckItem[] = (["where", "action", "actual", "expected"] as const).map((id) => {
-    const hit = hasLen && overlap(writtenParts[id]);
-    return {
-      id,
-      points: hit ? 25 : hasLen ? 13 : 0,
-      status: hit ? "ok" : hasLen ? "partial" : "missing",
-    };
-  });
-
-  const score = items.reduce((s, x) => s + x.points, 0);
-  const matchesBug = score >= BUG_PASS_SCORE;
-  const understandable = hasLen;
+  // 下書きと 文字が 同じでも、実際の バグを 正しく 報告した 証拠には ならない。
+  const heard = Boolean(params.spokenText.trim() || params.audioWavBase64);
   return {
-    score,
-    passed: score >= BUG_PASS_SCORE && understandable,
-    matchesBug,
-    understandable,
-    items,
+    score: 0,
+    passed: false,
+    matchesBug: false,
+    understandable: false,
+    items: [],
     source: "fallback",
+    needsReview: heard,
   };
 }
 
@@ -470,7 +444,8 @@ export async function judgeWrapReport(
     const next = window.__fakeDecision.wrapReport.shift();
     if (next) return next;
   }
-  if (!apiKey.trim()) return judgeWrapRule(texts, report);
+  // この 日報は カンバンの 事実を 確認する 問題。AI の 有無で 合否を 変えない。
+  if (!apiKey.trim() || report.id === "nippo-yugata") return judgeWrapRule(texts, report);
 
   const input = [
     `Situation: ${report.context}`,

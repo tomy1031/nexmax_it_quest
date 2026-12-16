@@ -253,7 +253,8 @@ export function defaultSheet(data: SkillsheetData = SKILLSHEET): SkillSheet {
 
 /** 読む ための スキルシート（書きおわって いない ときは 仮の 中身）。 */
 export function sheetForReading(sheet: SkillSheet, data: SkillsheetData = SKILLSHEET): SkillSheet {
-  return sheet.done ? sheet : defaultSheet(data);
+  // 書いて いない 人の 紙に、使える 技術や 自己PRを 作って 足さない。
+  return sheet.done ? sheet : { ...defaultSheet(data), skills: skillMapOf([]), tokui: "", pr: [] };
 }
 
 /** 「経験」の 文（カードの 文。選んだ 順）。 */

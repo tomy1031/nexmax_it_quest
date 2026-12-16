@@ -12,7 +12,7 @@ import {
   type BugReportJudgeResult,
 } from "@/lib/ai/decisions";
 import { LiveError, liveAvailable, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
-import { logAnswer } from "@/lib/answers";
+import { logAnswer, logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings } from "@/lib/store";
 import { bugReportLine } from "@/lib/bug-report";
@@ -137,11 +137,19 @@ export function TesterReportPanel({
     });
     setGrade(result);
     // 先生の 画面へ: 声で 言った 報告の 文字（聞きとれた 文だけ。声の 音は 送らない）
-    logAnswer({
-      kind: "speak",
+    const record = {
+      kind: "speak" as const,
       itemId: `tester:${task.id}:report`,
-      label: t("tester.liveMic"),
+      label: t(result.needsReview ? "tester.gradePending" : "tester.liveMic"),
       answer: spoken,
+    };
+    if (result.needsReview) {
+      logInput(record);
+      setLivePhase("listen");
+      return;
+    }
+    logAnswer({
+      ...record,
       result: result.passed ? "ok" : "ng",
       ...(result.source === "decision" ? { judge: "ai" as const } : {}),
     });
@@ -531,7 +539,31 @@ export function TesterReportPanel({
                 )}
 
                 {/* 4項目の 採点結果（Gemini Decision 1） */}
-                {grade && (
+                {grade?.needsReview && (
+                  <div
+                    className="flex flex-col gap-2 rounded-2xl border-2 border-[#e2be72] bg-[#fff6df] p-3"
+                    role="status"
+                    data-testid="tester-grade-pending"
+                  >
+                    <p className="font-extrabold">
+                      <RubyText text={t("tester.gradePending")} />
+                    </p>
+                    <p className="text-sm">
+                      <RubyText text={t("tester.gradePendingHelp")} />
+                    </p>
+                    {livePhase !== "done" && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost self-start"
+                        data-testid="tester-continue-ungraded"
+                        onClick={() => setLivePhase("done")}
+                      >
+                        <RubyText text={t("tester.continueUngraded")} />
+                      </button>
+                    )}
+                  </div>
+                )}
+                {grade && !grade.needsReview && (
                   <div
                     className={`rounded-2xl border-2 p-3 ${
                       grade.passed
