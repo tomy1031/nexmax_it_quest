@@ -1,3 +1,4 @@
+import { LifeFinish } from "./LifeFinish";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -208,6 +209,7 @@ export function DrugstoreScene() {
       <pointLight position={[2.5, 2.7, -1.5]} intensity={4} distance={9} color="#ffffff" />
       <color attach="background" args={["#b8e8ff"]} />
       <mesh geometry={room} material={FLAT} />
+      <LifeFinish kind="pharmacy" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
