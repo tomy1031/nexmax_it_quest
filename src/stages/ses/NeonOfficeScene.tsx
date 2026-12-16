@@ -1,0 +1,911 @@
+import { useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { CanvasPanel } from "@/factory/CanvasPanel";
+import { FLAT, glowMaterial } from "@/factory/kit";
+import { JpProp } from "@/factory/jp-props";
+import { Clouds, Prop, SkyDome } from "@/factory/props";
+import { LaptopScreen } from "@/factory/small-parts";
+import { playSfx } from "@/lib/audio";
+import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
+import { t } from "@/lib/t";
+import { onFx } from "@/stages/events";
+import { usePlay } from "@/stages/play-store";
+import { cineShot, useCinematic, type CineKey } from "@/stages/ses/cinematic";
+import { ElevatorOverlay } from "@/stages/ses/ElevatorOverlay";
+import { cityGeometry } from "@/stages/ses/neon-parts";
+import { NyukanshoNeck } from "@/stages/ses/nyukansho";
+import {
+  CHAIR_Z,
+  CLOCK,
+  DESIGN_MONITOR,
+  DESK_Z,
+  DOOR_H,
+  DOOR_W,
+  DOOR_WALK,
+  DOOR_X,
+  drawBoardScribble,
+  drawDesignDiagram,
+  drawLockerNo,
+  drawNda,
+  drawOfficeLaptop,
+  drawPhoto,
+  drawRules,
+  drawShelfSpines,
+  drawShops,
+  drawWallClock,
+  HALL_WALK,
+  HALLWAY,
+  laptopAt,
+  LOCKER,
+  LOCKER_Z,
+  MY_LOCKER_COL,
+  MY_X,
+  myLockerCenter,
+  NDA,
+  NDA_H,
+  NDA_W,
+  OFFICE,
+  OFFICE_BLOCKS,
+  OFFICE_H,
+  officeGeometry,
+  officeLightsGeometry,
+  OKUDA_X,
+  PHOTO_ALERT,
+  READER,
+  ROOM_WALK,
+  RULE_H,
+  RULE_W,
+  RULE_Y,
+  RULE_Z,
+  SEAT_STAND_Z,
+  SHELF,
+  TABLE,
+  WHITEBOARD,
+} from "@/stages/ses/office30-parts";
+import { kimuraLook, okudaLook, speaking } from "@/stages/ses/ses-people";
+import { Walker, type Route } from "@/stages/ses/walker";
+import { Chibi } from "@/three/Chibi";
+import { Interactable } from "@/three/Interactable";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { useLayout, type Shot, type V3 } from "@/three/layout";
+import { placePlayer } from "@/three/player";
+
+/**
+ * ネオンモール 本社 30階の オフィス（docs/design/13_はじめての日.md §6 場面4・5、§11 neon-office）。
+ * おくの かべ（-z）は 大きい 窓で、下に 小さく 大阪の 町（面接の 会議室と 同じ 町）。手前の かべの 左に 入口の ドア、外は ろうか。
+ *
+ * 台本との 約束（§11 の 名前の まま）:
+ *   始まる 所: door-out（ドアの 外の ろうか）。場面5から 始めた ときは、ドアは 開いて いて、窓の 前に 立つ（同じ 名前の まま 置く 所を 変える）
+ *   押せる 物: door（ドアの 横の カードを 読む 機械）・nda（約束の 紙）・locker（自分の ロッカー 3番）・my-pc（自分の パソコン）・shelf（資料の 棚）
+ *   アップ: door・window（動く）・photo（撮った 写真）・rule-monitor・nda・locker・okuda-pc・clock・shelf（動く）
+ *   すわる 所: my-seat（立つ ときは my-seat-stand）
+ *   演出（fx）: door-open（V7）・window-view（V8）・photo（V9）・photo-delete・kimura-come・rule-1〜3（V10）・sign（V11）・
+ *              phone-in・phone-out（V12）・okuda-lock（V13）・my-lock・
+ *              shelf-pan（V14。棚の 前に 立ち、カメラが 棚を 左から 右へ）・my-unlock（資料を 読む 前に 自分の 画面を 開く）・
+ *              clock-18（V16。壁の 時計が 18:00）・kimura-bye（木村さんが ロッカーの 近くへ 来る）・elevator-down（30 から 1 へ）
+ *   居る 人: okuda（ビジネスカジュアル。入館証）・kimura（はじめは 窓の 横の ホワイトボードの 前）
+ * 場面6・7から 始めた ときは、奥田さんは 自分の 席に すわって いて、木村さんは ルールの モニターの 横に いる。
+ * 自分の 画面は、場面6から なら ロックした まま（場面5の おわりの 形）、場面7から なら 開いて いる。
+ *
+ * 次の ステージ「仕様書の とおりに 作る」（shiyosho。docs/design/19_案件の構成.md §9・§10）も この 部屋を 使う:
+ *   場面1（s01-ticket）は ドアの 外から（画面は きのうの まま ロック）。ドアが 開くと、自分の 席の うしろへ 入る。場面2からは 部屋の 中。
+ *   奥田さんは はじめから 自分の 席、木村さんは ルールの モニターの 横。
+ *   演出（fx）: shops-mismatch・shops-match（窓の 横の モニターに 2つの 店の レシート）・shops-off。アップ: design-monitor。
+ */
+
+const HALF = Math.PI / 2;
+const DOOR_OUT: V3 = [DOOR_X, 0, 5.5];
+/** 窓の 前（自分・奥田さん）。 */
+const ME_WINDOW: V3 = [0.4, 0, -2.85];
+const OKUDA_OUT: [number, number] = [DOOR_X - 0.9, 5.3];
+const OKUDA_WINDOW: [number, number] = [-0.6, -2.7];
+/** 木村さん: はじめは ホワイトボードの 前 → 窓の 前で あいさつ → ルールの モニターの 横。 */
+const KIMURA_BOARD: [number, number] = [4.3, -2.2];
+const KIMURA_GREET: [number, number] = [1.7, -2.3];
+const KIMURA_RULE: [number, number] = [5.15, 1.55];
+/** 撮った 写真を 出す 所（窓の 前。アップ photo の 正面）。 */
+const PHOTO_AT: V3 = [1.6, 1.45, -2.95];
+const PHOTO_W = 0.66;
+const PHOTO_H = 0.37;
+
+const MY_LOCKER = myLockerCenter();
+/** 自分の パソコンの 目印の 高さ。 */
+const LAPTOP_TOP = 1.0;
+const LOCKER_STAND: [number, number] = [MY_LOCKER[0], OFFICE.maxZ - 0.95];
+/** 帰りの あいさつの とき、木村さんが 立つ 所（ロッカーの 前の 少し 部屋の 中）。 */
+const KIMURA_BYE: [number, number] = [MY_LOCKER[0] + 1.3, OFFICE.maxZ - 1.6];
+
+/** V14: 棚の 前に 立つ 所と、カメラが 棚を 左（窓の 方）から 右（入口の 方）へ 動いて、さいごに 棚 全体を 見せる 動き。 */
+const SHELF_FRONT: V3 = [SHELF.x + 1.1, 0, -0.5];
+const SHELF_PAN: CineKey[] = [
+  { t: 0, pos: [SHELF.x + 2.3, 1.5, -2.9], look: [SHELF.x, 1.2, -3.1], fov: 52 },
+  { t: 0.5, pos: [SHELF.x + 2.3, 1.5, -2.9], look: [SHELF.x, 1.2, -3.0], fov: 52 },
+  { t: 3.2, pos: [SHELF.x + 2.3, 1.5, 1.6], look: [SHELF.x, 1.2, 1.9], fov: 52 },
+  { t: 4.8, pos: [SHELF.x + 5.0, 1.75, -1.8], look: [SHELF.x, 1.05, -0.45], fov: 66 },
+];
+
+/**
+ * V8: ドアの 所から 部屋の 中と 窓を 見て、窓へ 近づき、下の 町を 見下ろして から、遠くの 山の 方へ 上げる。
+ * さいごの 形は、ふだんの アップ window と 同じ。
+ */
+const WINDOW_SHOT: Shot = { pos: [1.9, 1.6, -1.7], look: [3.0, -3.5, -12], fov: 55 };
+const WINDOW_VIEW: CineKey[] = [
+  { t: 0, pos: [-3.9, 1.75, 3.3], look: [0.5, 1.1, -4], fov: 55 },
+  { t: 0.6, pos: [-3.9, 1.75, 3.3], look: [0.5, 1.0, -4], fov: 55 },
+  { t: 3.0, pos: [1.6, 1.65, -2.2], look: [2.0, -6.0, -10], fov: 55 },
+  { t: 4.6, pos: WINDOW_SHOT.pos, look: WINDOW_SHOT.look, fov: 55 },
+];
+
+/** カメラが 出ない 範囲（ろうかに いる 間と、部屋に 入った あと）。 */
+const HALL_BOUNDS = {
+  minX: HALLWAY.minX + 0.15,
+  maxX: HALLWAY.maxX - 0.15,
+  minZ: OFFICE.maxZ + 0.35,
+  maxZ: HALLWAY.maxZ - 0.15,
+  maxY: OFFICE_H - 0.15,
+};
+const ROOM_BOUNDS = {
+  minX: OFFICE.minX + 0.15,
+  maxX: OFFICE.maxX - 0.15,
+  minZ: OFFICE.minZ + 0.2,
+  maxZ: OFFICE.maxZ - 0.15,
+  maxY: OFFICE_H - 0.15,
+};
+
+function yawTo(from: [number, number], to: [number, number]): number {
+  return Math.atan2(to[0] - from[0], to[1] - from[1]);
+}
+
+type Anim = { kind: "in" | "out"; t0: number } | null;
+
+export function NeonOfficeScene() {
+  // 場面5から（とちゅうから）始めた ときは、もう 部屋の 中に いる
+  const [startSection] = useState(() => usePlay.getState().sectionId);
+  // 仕様書の とおりに 作る（はじめての 日の 次の 日）
+  const [shiyosho] = useState(() => usePlay.getState().stageId === "shiyosho");
+  const inside = shiyosho ? startSection !== "s01-ticket" : startSection !== "s04-mado";
+  // 場面6・7から 始めた ときは、ルールの 話が おわって いる（奥田さんは 席・木村さんは モニターの 横）
+  const late = shiyosho || startSection === "s06-shiryo" || startSection === "s07-kaeru";
+  const sectionId = usePlay((s) => s.sectionId);
+  const shots = useMemo<Record<string, Shot>>(
+    () => ({
+      door: { pos: [DOOR_X + 1.55, 1.85, 6.2], look: [DOOR_X + 0.2, 0.95, OFFICE.maxZ], fov: 64 },
+      window: { pos: [...WINDOW_SHOT.pos], look: [...WINDOW_SHOT.look], fov: WINDOW_SHOT.fov },
+      photo: {
+        // 写真が 画面の 下の 方に 来る（上の 判定の 札と 赤い 枠が 重ならない）
+        pos: [PHOTO_AT[0], PHOTO_AT[1] + 0.16, PHOTO_AT[2] + 0.95],
+        look: [PHOTO_AT[0], PHOTO_AT[1] + 0.16, PHOTO_AT[2]],
+        fov: 42,
+      },
+      "rule-monitor": {
+        pos: [2.5, 1.65, RULE_Z + 0.25],
+        look: [OFFICE.maxX, 1.5, RULE_Z],
+        fov: 50,
+      },
+      nda: { pos: [NDA[0] - 0.42, 1.3, NDA[2]], look: [NDA[0] + 0.03, TABLE.y, NDA[2]], fov: 40 },
+      locker: {
+        pos: [MY_LOCKER[0] + 1.1, 1.65, 1.5],
+        look: [MY_LOCKER[0], 1.15, OFFICE.maxZ],
+        fov: 52,
+      },
+      "okuda-pc": { pos: [-1.6, 1.95, 2.05], look: [-1.7, 0.78, DESK_Z - 0.1], fov: 44 },
+      clock: { pos: [CLOCK[0] - 0.3, 1.6, 1.6], look: CLOCK, fov: 40 },
+      shelf: cineShot(SHELF_PAN),
+      "design-monitor": {
+        pos: [DESIGN_MONITOR[0] - 0.2, 1.5, DESIGN_MONITOR[2] + 1.75],
+        look: [DESIGN_MONITOR[0], 1.38, DESIGN_MONITOR[2]],
+        fov: 42,
+      },
+    }),
+    [],
+  );
+  useSceneLayout({
+    anchors: {
+      "door-out": inside ? { pos: ME_WINDOW, yaw: Math.PI } : { pos: DOOR_OUT, yaw: Math.PI },
+      "my-seat": { pos: [MY_X, 0, CHAIR_Z], yaw: Math.PI },
+      "my-seat-stand": { pos: [MY_X, 0, SEAT_STAND_Z], yaw: Math.PI },
+    },
+    walk: inside ? [ROOM_WALK, HALL_WALK, DOOR_WALK] : [HALL_WALK],
+    blocks: OFFICE_BLOCKS,
+    shots,
+    targets: {
+      door: [READER[0], READER[1] + 0.15, READER[2]],
+      window: [0.5, 1.4, OFFICE.minZ],
+      "rule-monitor": [OFFICE.maxX - 0.1, RULE_Y + 0.4, RULE_Z],
+      nda: [NDA[0], NDA[1] + 0.05, NDA[2]],
+      locker: [MY_LOCKER[0], MY_LOCKER[1] + 0.2, MY_LOCKER[2] - 0.05],
+      "my-pc": [MY_X, LAPTOP_TOP, DESK_Z - 0.05],
+      shelf: [SHELF.x + 0.25, 1.4, -0.5],
+      clock: CLOCK,
+      "design-monitor": [DESIGN_MONITOR[0], 1.4, DESIGN_MONITOR[2] + 0.05],
+    },
+    camera: { mode: "follow", distance: 3.4, height: 2.3 },
+    bounds: inside ? ROOM_BOUNDS : HALL_BOUNDS,
+    showPlayer: true,
+  });
+
+  const playCine = useCinematic(shots);
+  const line = usePlay((s) => s.line);
+  const waiting = usePlay((s) => s.waitingFor);
+  const low = useSettings((s) => s.quality) === "low";
+  const name = useGame((s) => s.profile.name.trim() || s.profile.nickname.trim());
+
+  const [doorOpen, setDoorOpen] = useState(inside);
+  const [photo, setPhoto] = useState<"none" | "shown" | "gone">("none");
+  const [lit, setLit] = useState(0);
+  const [sign, setSign] = useState(0);
+  const signT0 = useRef<number | null>(null);
+  const [myLocked, setMyLocked] = useState(
+    shiyosho ? startSection === "s01-ticket" : startSection === "s06-shiryo",
+  );
+  // 窓の 横の モニター（ふだんは 設計の 図。shiyosho の 場面5・6で 2つの 店の レシート）
+  const [shops, setShops] = useState<"off" | "mismatch" | "match">("off");
+  const [okudaLocked, setOkudaLocked] = useState(false);
+  const [okudaSeated, setOkudaSeated] = useState(late);
+  const [lift, setLift] = useState(false);
+  const [okudaRoute, setOkudaRoute] = useState<Route>({ key: 0, pts: [], face: Math.PI });
+  const [kimuraRoute, setKimuraRoute] = useState<Route>({
+    key: 0,
+    pts: [],
+    face: late ? -HALF : inside ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]) : HALF,
+  });
+  const lockerAnim = useRef<Anim>(null);
+  // 時計の 時刻（はじめは 9時。場面7の clock-18 で 18時）
+  const [clock, setClock] = useState<[number, number]>([9, 0]);
+
+  // ドアが 開いて いる 間だけ、ろうかと 部屋が つながる
+  useEffect(() => {
+    useLayout.setState({ walk: doorOpen ? [ROOM_WALK, HALL_WALK, DOOR_WALK] : [HALL_WALK] });
+  }, [doorOpen]);
+
+  const timers = useRef<number[]>([]);
+  const later = (ms: number, fn: () => void) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  };
+  useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
+
+  useEffect(
+    () =>
+      onFx((id) => {
+        if (id === "door-open" && shiyosho) {
+          // 2日目の 朝: 奥田さんは もう 席。ドアが 開くと、自分の 席の うしろへ 入る
+          playSfx("pi");
+          setDoorOpen(true);
+          later(900, () => {
+            placePlayer(MY_X, SEAT_STAND_Z, Math.PI);
+            useLayout.setState({ bounds: ROOM_BOUNDS });
+          });
+          return;
+        }
+        if (id === "shops-mismatch" || id === "shops-match") {
+          setShops(id === "shops-match" ? "match" : "mismatch");
+          playSfx(id === "shops-match" ? "ok" : "click");
+        }
+        if (id === "shops-off") setShops("off");
+        if (id === "door-open") {
+          playSfx("pi");
+          setDoorOpen(true);
+          setOkudaRoute((r) => ({
+            key: r.key + 1,
+            pts: [
+              [DOOR_X, 4.7],
+              [DOOR_X, 3.0],
+            ],
+            face: Math.PI,
+          }));
+        }
+        if (id === "window-view") {
+          placePlayer(ME_WINDOW[0], ME_WINDOW[2], Math.PI);
+          // ここからは 部屋の 中（カメラが ろうかの かべの 外に 出ない）
+          useLayout.setState({ bounds: ROOM_BOUNDS });
+          // カメラが 窓へ 動く 間に、奥田さんも 窓の 前へ（歩く 間を 省く）
+          setOkudaRoute((r) => ({ key: r.key + 1, start: OKUDA_WINDOW, pts: [], face: Math.PI }));
+          playCine("window", WINDOW_VIEW);
+        }
+        if (id === "photo") {
+          playSfx("shutter");
+          setPhoto("shown");
+          usePlay.setState({ focus: "photo" });
+        }
+        if (id === "photo-delete") {
+          setPhoto("gone");
+          later(900, () => {
+            setPhoto("none");
+            if (usePlay.getState().focus === "photo") usePlay.setState({ focus: "window" });
+          });
+        }
+        if (id === "kimura-come") {
+          setKimuraRoute((r) => ({
+            key: r.key + 1,
+            pts: [KIMURA_GREET],
+            face: yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]),
+          }));
+        }
+        if (id === "rule-1") {
+          setLit(1);
+          setKimuraRoute((r) => ({
+            key: r.key + 1,
+            pts: [[3.2, -0.8], KIMURA_RULE],
+            face: -HALF,
+          }));
+        }
+        if (id === "rule-2") setLit(2);
+        if (id === "rule-3") {
+          setLit(3);
+          // カメラが モニターを 見て いる 間に、奥田さんも 自分の 席に すわる
+          setOkudaSeated(true);
+        }
+        if (id === "sign") {
+          signT0.current = performance.now();
+          playSfx("page");
+        }
+        if (id === "phone-in" || id === "phone-out") {
+          lockerAnim.current = { kind: id === "phone-in" ? "in" : "out", t0: performance.now() };
+          playSfx("click");
+        }
+        if (id === "okuda-lock") {
+          setOkudaLocked(true);
+          playSfx("click");
+        }
+        if (id === "my-lock") {
+          setMyLocked(true);
+          playSfx("click");
+        }
+        if (id === "shelf-pan") {
+          placePlayer(SHELF_FRONT[0], SHELF_FRONT[2], -HALF);
+          playCine("shelf", SHELF_PAN);
+        }
+        if (id === "my-unlock") {
+          setMyLocked(false);
+          playSfx("click");
+        }
+        if (id === "clock-18") {
+          setClock([18, 0]);
+          playSfx("chime");
+        }
+        if (id === "kimura-bye") {
+          setKimuraRoute((r) => ({
+            key: r.key + 1,
+            pts: [[3.2, 1.6], KIMURA_BYE],
+            face: yawTo(KIMURA_BYE, LOCKER_STAND),
+          }));
+        }
+        if (id === "elevator-down") setLift(true);
+      }),
+    [playCine, shiyosho],
+  );
+
+  // 約束の 紙: ペンが 動く 間、名前を 少しずつ 書く（10回だけ 描きなおす）
+  useFrame(() => {
+    const t0 = signT0.current;
+    if (t0 === null) return;
+    const p = Math.min(1, (performance.now() - t0) / 1800);
+    const step = Math.ceil(p * 10) / 10;
+    if (step !== sign) setSign(step);
+    if (p >= 1) signT0.current = null;
+  });
+
+  const room = useMemo(() => officeGeometry(), []);
+  const lights = useMemo(() => officeLightsGeometry(), []);
+  const city = useMemo(() => cityGeometry(), []);
+  const lightMat = useMemo(() => glowMaterial("#ffffff", 1), []);
+  const glassMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#e3f4fb",
+        transparent: true,
+        opacity: 0.12,
+        roughness: 0.1,
+        depthWrite: false,
+      }),
+    [],
+  );
+  useEffect(
+    () => () => {
+      for (const g of [room, lights, city]) g.dispose();
+      lightMat.dispose();
+      glassMat.dispose();
+    },
+    [room, lights, city, lightMat, glassMat],
+  );
+
+  const okuda = useMemo(() => okudaLook(), []);
+  const kimura = useMemo(() => kimuraLook(), []);
+  const okudaChest = <NyukanshoNeck config={okuda} name={t("neon.okudaName")} />;
+  const pcOn = waiting === "click:my-pc" || waiting === "click:shelf";
+  // ロックを 先に する 場面: 場面5は 棚、場面7は ロッカーを 先に 押すと「不正解」（自分の パソコンと 両方 押せる）
+  const lockFirst =
+    sectionId === "s05-rule" ? "shelf" : sectionId === "s07-kaeru" ? "locker" : null;
+  const shelfOn = waiting === "click:shelf" || (lockFirst === "shelf" && waiting === "click:my-pc");
+  const lockerOn =
+    waiting === "click:locker" || (lockFirst === "locker" && waiting === "click:my-pc");
+
+  return (
+    <>
+      <hemisphereLight args={["#ffffff", "#d9d2c4", 1.8]} />
+      <directionalLight position={[2, 9, -6]} intensity={1.6} color="#fff8ec" />
+      <ambientLight intensity={0.45} color="#fffaf0" />
+      <pointLight position={[-1.5, 2.6, 0.5]} intensity={5} distance={9} color="#fff6e8" />
+      <pointLight position={[3.5, 2.6, 1.0]} intensity={4} distance={8} color="#ffffff" />
+      <pointLight position={[-4.2, 2.6, 5.3]} intensity={3} distance={5} color="#ffffff" />
+      <color attach="background" args={["#c4e7f8"]} />
+      <SkyDome />
+      {!low && <Clouds count={8} y={22} />}
+
+      {/* 窓の 下の 町（40m 下。かるい 画質でも 出す） */}
+      <mesh geometry={city} material={FLAT} raycast={() => null} />
+
+      <mesh geometry={room} material={FLAT} raycast={() => null} />
+      <mesh geometry={lights} material={lightMat} raycast={() => null} />
+      <mesh
+        position={[0, 0.12 + (OFFICE_H - 0.42) / 2, OFFICE.minZ - 0.06]}
+        material={glassMat}
+        raycast={() => null}
+      >
+        <planeGeometry args={[OFFICE.maxX - OFFICE.minX, OFFICE_H - 0.42]} />
+      </mesh>
+      <WalkSurface size={[13, 11]} center={[0, 1.2]} />
+
+      {/* 入口の ドア（V7。横に すべって 開く）と カードを 読む 機械 */}
+      <SlidingDoor open={doorOpen} />
+      <mesh position={[READER[0], READER[1] + 0.02, READER[2] + 0.012]} raycast={() => null}>
+        <planeGeometry args={[0.08, 0.08]} />
+        <meshBasicMaterial color={doorOpen ? "#5fd38d" : "#4fb3ff"} toneMapped={false} />
+      </mesh>
+      <Interactable
+        id="door"
+        approach={[DOOR_X + 0.7, OFFICE.maxZ + 0.75]}
+        marker={[READER[0], READER[1] + 0.4, READER[2] + 0.05]}
+        disabled={waiting !== "click:door"}
+      >
+        <mesh position={[READER[0], READER[1], READER[2] + 0.05]}>
+          <boxGeometry args={[0.35, 0.45, 0.2]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+
+      {/* 窓の 横の モニター（設計の 図。読めない 作り物）と ホワイトボード */}
+      <CanvasPanel
+        width={1.04}
+        height={0.62}
+        ppm={420}
+        position={[DESIGN_MONITOR[0], 1.4, DESIGN_MONITOR[2] + 0.035]}
+        emissive
+        deps={[shops]}
+        fontText={
+          shops === "off"
+            ? ""
+            : [
+                t("neon.shopsTitle"),
+                t("neon.halfItem"),
+                t("neon.shopA"),
+                t("neon.shopB"),
+                t("neon.pointsN", { n: 24 }),
+                t(shops === "match" ? "neon.match" : "neon.mismatch"),
+              ].join("")
+        }
+        draw={(ctx, w, h) =>
+          shops === "off" ? drawDesignDiagram(ctx, w, h) : drawShops(ctx, w, h, shops)
+        }
+      />
+      <group position={WHITEBOARD} rotation={[0, -HALF, 0]}>
+        <Prop url="office/whiteboard" position={[0, 0, 0]} />
+        <CanvasPanel
+          width={1.48}
+          height={1.08}
+          ppm={300}
+          position={[0, 1.5, 0.068]}
+          transparent
+          draw={drawBoardScribble}
+        />
+      </group>
+
+      {/* 撮った 写真（V9） */}
+      {photo !== "none" && <Photo gone={photo === "gone"} />}
+
+      {/* 机 2つ（左が 奥田さん・右が 自分）と いすと ノートパソコン */}
+      {[OKUDA_X, MY_X].map((x) => (
+        <group key={x}>
+          <JpProp url="office/steel-desk" position={[x, 0, DESK_Z]} scale={[1, 0.72 / 0.7, 1]} />
+          <JpProp
+            url="office/oa-chair"
+            position={[x, 0, CHAIR_Z]}
+            rotationY={Math.PI}
+            scale={0.94}
+          />
+          <Prop url="home/laptop" position={laptopAt(x)} />
+        </group>
+      ))}
+      <LaptopScreen
+        key={`okuda-${String(okudaLocked)}`}
+        position={laptopAt(OKUDA_X)}
+        ppm={900}
+        fontText={t("sec.3d.locked")}
+        draw={(ctx, w, h) => drawOfficeLaptop(ctx, w, h, okudaLocked)}
+      />
+      <LaptopScreen
+        key={`me-${String(myLocked)}`}
+        position={laptopAt(MY_X)}
+        ppm={900}
+        fontText={t("sec.3d.locked")}
+        draw={(ctx, w, h) => drawOfficeLaptop(ctx, w, h, myLocked)}
+      />
+      <Interactable
+        id="my-pc"
+        approach={[MY_X, SEAT_STAND_Z]}
+        marker={[MY_X, 1.15, DESK_Z - 0.05]}
+        disabled={!pcOn}
+      >
+        <mesh position={[MY_X, 0.85, DESK_Z - 0.1]}>
+          <boxGeometry args={[0.5, 0.35, 0.4]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+
+      {/* ロッカー（V12。自分のは 3番。戸が 開いて スマホが 入る） */}
+      <Lockers anim={lockerAnim} />
+      <Interactable
+        id="locker"
+        approach={LOCKER_STAND}
+        marker={[MY_LOCKER[0], MY_LOCKER[1] + 0.6, MY_LOCKER[2] - 0.1]}
+        disabled={!lockerOn}
+      >
+        <mesh position={[MY_LOCKER[0], MY_LOCKER[1], MY_LOCKER[2] - 0.03]}>
+          <boxGeometry args={[LOCKER.colW, LOCKER.rowH, 0.1]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+
+      {/* 壁の ルールの モニター（V10） */}
+      <CanvasPanel
+        width={RULE_W}
+        height={RULE_H}
+        ppm={360}
+        position={[OFFICE.maxX - 0.09, RULE_Y, RULE_Z]}
+        rotation={[0, -HALF, 0]}
+        emissive
+        deps={[lit]}
+        fontText={[t("neon.rulesTitle"), t("neon.rule1"), t("neon.rule2"), t("neon.rule3")].join(
+          "",
+        )}
+        draw={(ctx, w, h) => drawRules(ctx, w, h, lit)}
+      />
+
+      {/* 約束の 紙（V11）と ペン */}
+      <group position={NDA} rotation={[0, -HALF, 0]}>
+        <CanvasPanel
+          width={NDA_W}
+          height={NDA_H}
+          ppm={1500}
+          position={[0, 0, 0]}
+          rotation={[-HALF, 0, 0]}
+          deps={[sign, name]}
+          fontText={`${t("neon.ndaTitle")}${t("neon.ndaName")}${name}`}
+          draw={(ctx, w, h) => drawNda(ctx, w, h, name, sign)}
+        />
+      </group>
+      <Pen t0={signT0} />
+      <Interactable
+        id="nda"
+        approach={[TABLE.x - TABLE.w / 2 - 0.4, TABLE.z]}
+        marker={[NDA[0], NDA[1] + 0.35, NDA[2]]}
+        disabled={waiting !== "click:nda"}
+      >
+        <mesh position={[NDA[0], NDA[1] + 0.03, NDA[2]]}>
+          <boxGeometry args={[NDA_H + 0.1, 0.08, NDA_W + 0.1]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+
+      {/* 資料の 棚（左の かべ いっぱい。背に 番号の ある ファイル） */}
+      <CanvasPanel
+        width={SHELF.maxZ - SHELF.minZ}
+        height={SHELF.h - 0.08}
+        ppm={160}
+        position={[SHELF.x + 0.02, SHELF.h / 2, (SHELF.minZ + SHELF.maxZ) / 2]}
+        rotation={[0, HALF, 0]}
+        transparent
+        draw={drawShelfSpines}
+      />
+      <Interactable
+        id="shelf"
+        approach={[SHELF.x + 0.8, -0.5]}
+        marker={[SHELF.x + 0.2, SHELF.h + 0.25, -0.5]}
+        disabled={!shelfOn}
+      >
+        <mesh position={[SHELF.x, SHELF.h / 2, (SHELF.minZ + SHELF.maxZ) / 2]}>
+          <boxGeometry args={[0.5, SHELF.h, SHELF.maxZ - SHELF.minZ]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+
+      {/* 壁の 時計（V16。場面7の clock-18 で 18:00） */}
+      <CanvasPanel
+        width={0.42}
+        height={0.42}
+        ppm={600}
+        position={CLOCK}
+        rotation={[0, Math.PI, 0]}
+        transparent
+        deps={[clock[0], clock[1]]}
+        draw={(ctx, w, h) => drawWallClock(ctx, w, h, clock[0], clock[1])}
+      />
+
+      {/* 植木（窓の 両はし・ろうか） */}
+      <Prop url="home/plant" position={[OFFICE.minX + 0.9, 0, OFFICE.minZ + 0.5]} />
+      <Prop url="home/plant" position={[OFFICE.maxX - 0.5, 0, 3.4]} />
+      {!low && (
+        <>
+          <JpProp url="office/plant" position={[HALLWAY.maxX - 0.5, 0, HALLWAY.maxZ - 0.4]} />
+          <Prop url="cafe/olive-tree" position={[2.6, 0, OFFICE.maxZ - 0.5]} />
+        </>
+      )}
+
+      {/* 人: 奥田さん（ろうか → 窓の 前 → 自分の 席）・木村さん */}
+      {okudaSeated ? (
+        <Seated
+          look={okuda}
+          pos={[OKUDA_X, 0, CHAIR_Z]}
+          talking={speaking(line, "okuda")}
+          chest={okudaChest}
+        />
+      ) : (
+        <Walker
+          look={okuda}
+          start={inside ? OKUDA_WINDOW : OKUDA_OUT}
+          startYaw={Math.PI}
+          route={okudaRoute}
+          talking={speaking(line, "okuda")}
+          chest={okudaChest}
+        />
+      )}
+      <Walker
+        look={kimura}
+        start={late ? KIMURA_RULE : inside ? KIMURA_GREET : KIMURA_BOARD}
+        startYaw={late ? -HALF : inside ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]) : HALF}
+        route={kimuraRoute}
+        talking={speaking(line, "kimura")}
+      />
+
+      {/* 帰りの エレベーター（30 から 1 へ。カメラの すぐ 前の 暗い 板） */}
+      <ElevatorOverlay active={lift} from={30} to={1} />
+
+      <Ready />
+    </>
+  );
+}
+
+/** 横に すべって 開く ドア（ろうかの がわ）。 */
+function SlidingDoor({ open }: { open: boolean }) {
+  const ref = useRef<THREE.Group>(null);
+  const closedX = DOOR_X;
+  const openX = DOOR_X - DOOR_W + 0.05;
+  useFrame((_, dt) => {
+    const g = ref.current;
+    if (!g) return;
+    const target = open ? openX : closedX;
+    g.position.x += (target - g.position.x) * Math.min(1, dt * 4);
+  });
+  return (
+    <group ref={ref} position={[open ? openX : closedX, 0, OFFICE.maxZ + 0.24]}>
+      <mesh position={[0, DOOR_H / 2, 0]} raycast={() => null}>
+        <boxGeometry args={[DOOR_W, DOOR_H, 0.05]} />
+        <meshStandardMaterial color="#c9a27a" />
+      </mesh>
+      {/* 細い ガラスの 窓と 取っ手 */}
+      <mesh position={[0.25, 1.35, 0.03]} raycast={() => null}>
+        <planeGeometry args={[0.14, 0.8]} />
+        <meshStandardMaterial color="#cfe7f3" />
+      </mesh>
+      <mesh position={[0.4, 1.0, 0.04]} raycast={() => null}>
+        <boxGeometry args={[0.03, 0.3, 0.03]} />
+        <meshStandardMaterial color="#d8dce2" />
+      </mesh>
+    </group>
+  );
+}
+
+/** 撮った 写真（スマホの 形の 板。右はしの モニターの 所が 赤い 枠で 光る）。gone で 小さく なって 消える。 */
+function Photo({ gone }: { gone: boolean }) {
+  const ref = useRef<THREE.Group>(null);
+  const frameMat = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: "#ff3b30", toneMapped: false, transparent: true }),
+    [],
+  );
+  useEffect(() => () => frameMat.dispose(), [frameMat]);
+  const born = useRef<number | null>(null);
+  const goneAt = useRef<number | null>(null);
+  useFrame(() => {
+    const g = ref.current;
+    if (!g) return;
+    const now = performance.now();
+    born.current ??= now;
+    const k = Math.min(1, (now - born.current) / 300);
+    let s = 0.6 + 0.4 * k;
+    if (gone) {
+      goneAt.current ??= now;
+      const q = Math.min(1, (now - goneAt.current) / 700);
+      s *= 1 - q;
+      g.position.y = PHOTO_AT[1] - q * 0.25;
+    }
+    g.scale.setScalar(Math.max(0.001, s));
+    frameMat.opacity = 0.55 + 0.45 * Math.abs(Math.sin(now / 260));
+  });
+  const fx = (PHOTO_ALERT.x + PHOTO_ALERT.w / 2 - 0.5) * PHOTO_W;
+  const fy = (0.5 - PHOTO_ALERT.y - PHOTO_ALERT.h / 2) * PHOTO_H;
+  const fw = PHOTO_ALERT.w * PHOTO_W;
+  const fh = PHOTO_ALERT.h * PHOTO_H;
+  const th = 0.008;
+  return (
+    <group ref={ref} position={PHOTO_AT}>
+      <mesh position={[0, 0, -0.012]} raycast={() => null}>
+        <boxGeometry args={[PHOTO_W + 0.05, PHOTO_H + 0.04, 0.015]} />
+        <meshStandardMaterial color="#22252c" />
+      </mesh>
+      <CanvasPanel
+        width={PHOTO_W}
+        height={PHOTO_H}
+        ppm={1400}
+        position={[0, 0, 0]}
+        draw={drawPhoto}
+      />
+      {[
+        [fx, fy + fh / 2, fw + th, th],
+        [fx, fy - fh / 2, fw + th, th],
+        [fx - fw / 2, fy, th, fh],
+        [fx + fw / 2, fy, th, fh],
+      ].map(([x, y, w, h], i) => (
+        <mesh key={i} position={[x!, y!, 0.004]} material={frameMat} raycast={() => null}>
+          <planeGeometry args={[w!, h!]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** ロッカー 8つ の 番号と、自分の 3番の 戸（開く・しまる）と スマホ。 */
+function Lockers({ anim }: { anim: React.RefObject<Anim> }) {
+  const door = useRef<THREE.Group>(null);
+  const phone = useRef<THREE.Mesh>(null);
+  const L = LOCKER;
+  const front = LOCKER_Z - L.depth / 2;
+  const hingeX = L.x0 + L.colW * MY_LOCKER_COL + 0.015;
+  const [mx, my] = MY_LOCKER;
+  const outPos = new THREE.Vector3(mx, my - 0.05, front - 0.45);
+  const inPos = new THREE.Vector3(mx, my - 0.15, front + 0.2);
+  useFrame(() => {
+    const d = door.current;
+    const p = phone.current;
+    const a = anim.current;
+    if (!d || !p) return;
+    if (!a) {
+      d.rotation.y = 0;
+      p.visible = false;
+      return;
+    }
+    const s = (performance.now() - a.t0) / 1000;
+    const ramp = (x0: number, x1: number) => Math.min(1, Math.max(0, (s - x0) / (x1 - x0)));
+    const open = ramp(0, 0.5) * (1 - ramp(1.4, 1.9));
+    d.rotation.y = open * 1.8;
+    const m = ramp(0.5, 1.3);
+    const k = a.kind === "in" ? m : 1 - m;
+    p.position.lerpVectors(outPos, inPos, k);
+    p.visible = a.kind === "in" ? s < 1.4 : s > 0.4 && s < 2.4;
+    if (s > 2.6) anim.current = null;
+  });
+  const nos: { n: number; c: number; r: number }[] = [];
+  for (let r = 0; r < 2; r += 1)
+    for (let c = 0; c < L.cols; c += 1) nos.push({ n: lockerNo(c, r), c, r });
+  return (
+    <>
+      {nos
+        .filter((o) => !(o.c === MY_LOCKER_COL && o.r === 1))
+        .map((o) => (
+          <CanvasPanel
+            key={o.n}
+            width={0.1}
+            height={0.06}
+            ppm={800}
+            position={[
+              L.x0 + L.colW * (o.c + 0.5),
+              L.base + L.rowH * (o.r + 1) - 0.12,
+              front - 0.025,
+            ]}
+            rotation={[0, Math.PI, 0]}
+            draw={(ctx, w, h) => drawLockerNo(ctx, w, h, o.n)}
+          />
+        ))}
+      {/* 自分の 戸（ちょうつがいは 左はし。開くと 手前に 回る） */}
+      <group ref={door} position={[hingeX, L.base + L.rowH * 1.5, front - 0.01]}>
+        <mesh position={[(L.colW - 0.03) / 2, 0, 0]} raycast={() => null}>
+          <boxGeometry args={[L.colW - 0.03, L.rowH - 0.03, 0.02]} />
+          <meshStandardMaterial color="#c4cbd3" />
+        </mesh>
+        <mesh position={[L.colW - 0.09, 0, -0.02]} raycast={() => null}>
+          <boxGeometry args={[0.02, 0.12, 0.02]} />
+          <meshStandardMaterial color="#6b7280" />
+        </mesh>
+        <CanvasPanel
+          width={0.1}
+          height={0.06}
+          ppm={800}
+          position={[(L.colW - 0.03) / 2, L.rowH / 2 - 0.12, -0.015]}
+          rotation={[0, Math.PI, 0]}
+          draw={(ctx, w, h) => drawLockerNo(ctx, w, h, lockerNo(MY_LOCKER_COL, 1))}
+        />
+      </group>
+      {/* ロッカーの 中（戸が 開くと 見える こい 灰色） */}
+      <mesh position={[mx, L.base + L.rowH * 1.5, front + 0.02]} raycast={() => null}>
+        <planeGeometry args={[L.colW - 0.05, L.rowH - 0.05]} />
+        <meshStandardMaterial color="#59616b" side={THREE.DoubleSide} />
+      </mesh>
+      <mesh ref={phone} visible={false} raycast={() => null}>
+        <boxGeometry args={[0.075, 0.15, 0.012]} />
+        <meshStandardMaterial color="#22252c" />
+      </mesh>
+    </>
+  );
+}
+
+/** ロッカーの 番号（部屋の 中から 見て 左上が 1。上の 段 1〜4・下の 段 5〜8）。 */
+function lockerNo(c: number, r: number): number {
+  return (1 - r) * LOCKER.cols + (LOCKER.cols - 1 - c) + 1;
+}
+
+/** 約束の 紙の 上を 動く ペン（sign の 間だけ）。 */
+function Pen({ t0 }: { t0: React.RefObject<number | null> }) {
+  const ref = useRef<THREE.Group>(null);
+  const done = useRef(false);
+  // 名前の 行（紙の 下の 方）。紙の 上は +x、字の 左から 右は +z（約束の 紙の 置き方）
+  const lineX = NDA[0] - 0.365 * NDA_H;
+  const z0 = NDA[2] - NDA_W / 2 + 0.3 * NDA_W;
+  const z1 = z0 + 0.6 * NDA_W;
+  useFrame(() => {
+    const g = ref.current;
+    if (!g) return;
+    const s = t0.current;
+    if (s === null) {
+      g.visible = done.current;
+      return;
+    }
+    const p = Math.min(1, (performance.now() - s) / 1800);
+    if (p >= 1) done.current = true;
+    g.visible = true;
+    g.position.set(lineX + Math.sin(p * 40) * 0.006, NDA[1] + 0.045, z0 + (z1 - z0) * p);
+  });
+  return (
+    <group ref={ref} visible={false} rotation={[0.5, 0, 0.35]}>
+      <mesh position={[0, 0, 0]} raycast={() => null}>
+        <cylinderGeometry args={[0.006, 0.006, 0.14, 8]} />
+        <meshStandardMaterial color="#1f2d6b" />
+      </mesh>
+    </group>
+  );
+}
+
+function Seated({
+  look,
+  pos,
+  talking,
+  chest,
+}: {
+  look: AvatarConfig;
+  pos: V3;
+  talking: boolean;
+  chest?: React.ReactNode;
+}) {
+  return (
+    <group position={pos} rotation={[0, Math.PI, 0]}>
+      <Suspense fallback={null}>
+        <Chibi
+          config={look}
+          motion={talking ? "talking" : "idle"}
+          seated
+          expression="happy"
+          chest={chest}
+        />
+      </Suspense>
+    </group>
+  );
+}

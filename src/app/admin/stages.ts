@@ -34,6 +34,8 @@ import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
+import hajimeteJson from "@content/stages/hajimete.json";
+import shiyoshoJson from "@content/stages/shiyosho.json";
 import { STAGE_ORDER } from "@/app/stage-order";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
@@ -80,6 +82,8 @@ const FILES: Record<string, unknown> = {
   nippo: nippoJson,
   review: reviewJson,
   skillsheet: skillsheetJson,
+  hajimete: hajimeteJson,
+  shiyosho: shiyoshoJson,
   denwa: denwaJson,
   "denwa-adv": denwaAdvJson,
   mail: mailJson,

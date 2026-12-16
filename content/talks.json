@@ -2268,6 +2268,208 @@
         }
       ],
       "closing": "すぐ 言って くれて、ありがとう。"
+    },
+    {
+      "id": "nyukan-uketsuke",
+      "partner": "reception",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are a polite receptionist at the 1st-floor reception desk of Neon Mall's head office, a large shopping company in Osaka. A new programmer from the IT company NextMake (ネクストメイク) comes to the reception desk on the first day at the client's office. Their appointment is with Mr. Kimura (木村) from the system department. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese, slowly, in short sentences. Ask only the fixed questions you are given, one at a time, and say exactly the Japanese sentences you are asked to say, without adding anything. Never give directions or floor numbers (the game shows them). Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "おはよう ございます。",
+          "hint": "おはよう ございます。ネクストメイクの %name%です。",
+          "check": [["ネクストメイク", "ねくすとめいく", "nextmake", "next make"], ["です"]],
+          "need": 2,
+          "retry": "会社の 名前と、自分の 名前を 言いましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "どなたと お約束ですか。",
+          "hint": "システムの 木村さんと 約束が あります。",
+          "check": [["木村", "きむら", "キムラ"]],
+          "need": 1,
+          "retry": "『木村さんと 約束が あります』と 言います。"
+        }
+      ],
+      "closing": "%name%さまですね。入館証です。首に かけて ください。",
+      "write": {
+        "ask": "おはよう ございます。どなたと お約束ですか。",
+        "hint": "ネクストメイクの %name%です。木村さんと 約束が あります。",
+        "check": [
+          ["ネクストメイク", "ねくすとめいく"],
+          ["木村", "きむら", "キムラ"]
+        ],
+        "need": 2,
+        "retry": "会社の 名前と、木村さんの 名前を 書きましょう。"
+      }
+    },
+    {
+      "id": "gate-kotowaru",
+      "partner": "people",
+      "voice": "Fenrir",
+      "optional": true,
+      "persona": "You are an ordinary office worker from another company in the lobby of an office building in Osaka. You forgot your security card and asked a stranger to let you through the gate together. You are not a bad person. The stranger will politely refuse and tell you to ask at the reception desk. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese, in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "すみません。受付で 聞いて ください。",
+          "check": [
+            ["受付", "うけつけ"],
+            ["ください", "下さい"]
+          ],
+          "need": 2,
+          "retry": "『受付で 聞いて ください』と 言いましょう。"
+        }
+      ],
+      "write": {
+        "ask": "一緒に 入っても いいですか。",
+        "hint": "すみません。受付で 聞いて ください。",
+        "check": [
+          ["受付", "うけつけ"],
+          ["ください", "下さい"]
+        ],
+        "need": 2,
+        "retry": "『受付で 聞いて ください』と 書きましょう。"
+      }
+    },
+    {
+      "id": "neon-aisatsu",
+      "partner": "kimura",
+      "voice": "Charon",
+      "optional": true,
+      "persona": "You are Mr. Kimura, the person in charge of the system at Neon Mall, a large shopping mall company. Today is the first day a new programmer from the IT company NextMake (ネクストメイク) works in your office on the 30th floor through SES. You greet them warmly. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "今日から よろしく お願いします。",
+          "hint": "%name%です。今日から よろしく お願いします。",
+          "check": [["よろしく", "ヨロシク"]],
+          "need": 1,
+          "retry": "名前と『よろしく お願いします』を 言います。"
+        }
+      ],
+      "closing": "はい。一緒に いい アプリを 作りましょう。",
+      "write": {
+        "ask": "今日から よろしく お願いします。",
+        "hint": "%name%です。今日から よろしく お願いします。",
+        "check": [["よろしく", "ヨロシク"]],
+        "need": 1,
+        "retry": "名前と『よろしく お願いします』を 書きましょう。"
+      }
+    },
+    {
+      "id": "shiryo-kiku",
+      "partner": "okuda",
+      "voice": "Orus",
+      "optional": true,
+      "persona": "You are Okuda, a senior programmer at the IT company NextMake (ネクストメイク). Today is the learner's first day working with you at the client company Neon Mall through SES. There are many documents on the shelf. The learner will ask you which part to read today, and you will answer. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "今日は、どこを 読みますか。",
+          "check": [
+            ["どこ", "ドコ"],
+            ["読み", "よみ", "読む", "よむ"]
+          ],
+          "need": 2,
+          "retry": "『どこを 読みますか』と 聞きましょう。"
+        }
+      ],
+      "closing": "仕様書の 3-2です。ポイントの 計算です。",
+      "write": {
+        "ask": "今日 読む 所を、先に 聞きます。",
+        "hint": "今日は、どこを 読みますか。",
+        "check": [
+          ["どこ", "ドコ"],
+          ["読み", "よみ", "読む", "よむ"]
+        ],
+        "need": 2,
+        "retry": "『どこを 読みますか』と 書きましょう。"
+      }
+    },
+    {
+      "id": "neon-kaeri",
+      "partner": "kimura",
+      "voice": "Charon",
+      "optional": true,
+      "persona": "You are Mr. Kimura, the person in charge of the system at Neon Mall, a large shopping mall company. It is 18:00 at the end of the first day that a new programmer from the IT company NextMake (ネクストメイク) worked in your office through SES. Work starts at 9:00, and today the learner arrived at 8:45. You check kindly that the learner will come on time tomorrow too. Never scold. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "明日は、何時に 来ますか。",
+          "hint": "8時45分に 来ます。",
+          "check": [
+            [
+              "8時45",
+              "8じ45",
+              "8:45",
+              "八時四十五",
+              "八時45",
+              "8時四十五",
+              "はちじよんじゅうご",
+              "はちじしじゅうご",
+              "8時よんじゅうご"
+            ]
+          ],
+          "need": 1,
+          "retry": "今日と 同じです。8時45分です。"
+        }
+      ],
+      "closing": "はい。明日も よろしく お願いします。",
+      "write": {
+        "ask": "明日は、何時に 来ますか。",
+        "hint": "8時45分に 来ます。",
+        "check": [
+          [
+            "8時45",
+            "8じ45",
+            "8:45",
+            "八時四十五",
+            "八時45",
+            "8時四十五",
+            "はちじよんじゅうご",
+            "はちじしじゅうご",
+            "8時よんじゅうご"
+          ]
+        ],
+        "need": 1,
+        "retry": "今日と 同じです。8時45分です。"
+      }
+    },
+    {
+      "id": "waribiki-sodan",
+      "partner": "okuda",
+      "voice": "Orus",
+      "optional": true,
+      "persona": "You are Okuda, a senior programmer at the IT company NextMake (ネクストメイク). You and the learner work at the client company Neon Mall through SES, building the point calculation of the point app from specification section 3-2. A new test case (a half-price sticker item: original price 400 yen, paid 200 yen) is not covered by the specification. The learner comes to consult you instead of deciding alone. Be kind and glad that they asked. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "どう しましたか。",
+          "hint": "仕様書に 書いて いません。割引の 時、どう しますか。",
+          "check": [
+            ["書いて", "かいて", "書いてい", "ありません"],
+            ["割引", "わりびき", "半額", "はんがく", "シール"],
+            ["どう", "どちら", "どっち"]
+          ],
+          "need": 2,
+          "retry": "『仕様書に 書いて いません。割引の 時、どう しますか』と 言いましょう。"
+        }
+      ],
+      "closing": "いい 相談です。木村さんに 質問しましょう。",
+      "write": {
+        "ask": "奥田さんに 相談します。何が 書いて いないか、書きましょう。",
+        "hint": "仕様書に 書いて いません。〜の 時、どう しますか。",
+        "check": [
+          ["書いて", "かいて", "ありません"],
+          ["割引", "わりびき", "半額", "はんがく", "シール"],
+          ["どう", "どちら", "どっち"]
+        ],
+        "need": 3,
+        "retry": "『仕様書に 書いて いません。割引の 時、どう しますか』と 書きましょう。"
+      }
     }
   ]
 }

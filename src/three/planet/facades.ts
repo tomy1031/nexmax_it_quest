@@ -443,16 +443,52 @@ function civic(c: Craft) {
   c.drum(0, 0.943, 0, 0.025, 0.065, gold, 6);
 }
 
-export const districtLayout: Record<AreaTheme, [number, number, number]> = {
-  day1: [0.515, 3, 0.93],
-  day1pm: [0.504, 49, 1.22],
-  week1: [0.51, 47, 0.83],
-  week1end: [0.53, 18, 0.97],
-  week2: [0.55, -24, 1],
-  weekend2: [0.55, 24, 1.14],
-  week3: [0.52, -32, 1],
-  later: [0.515, -34, 1.08],
+/** 建物の 形（#54 で 描いた 8つ。札の 絵 public/img/ui/district-<形>.webp と 同じ）。 */
+export type DistrictLook =
+  "day1" | "day1pm" | "week1" | "week1end" | "week2" | "weekend2" | "week3" | "later";
+/** エリアごとの 建物の 形（src/app/stage-order.ts の AREA_DEFS の iconImg と 合わせる）。 */
+export const districtLookOf: Record<AreaTheme, DistrictLook> = {
+  join: "day1",
+  tickets: "day1pm",
+  protect: "later",
+  request: "day1pm",
+  ses: "week1end",
+  aoba: "day1",
+  deliver: "later",
+  town1: "week1",
+  town2: "week3",
+  town3: "week2",
 };
+/** 形ごとの [大きさ, 札の 高さ]。 */
+const lookSize: Record<DistrictLook, [number, number]> = {
+  day1: [0.515, 0.93],
+  day1pm: [0.504, 1.22],
+  week1: [0.51, 0.83],
+  week1end: [0.53, 0.97],
+  week2: [0.55, 1],
+  weekend2: [0.55, 1.14],
+  week3: [0.52, 1],
+  later: [0.515, 1.08],
+};
+/** 場所ごとの 向き（yaw）。前の 8つの 場所の 向きは そのまま。 */
+const districtYaw: Record<AreaTheme, number> = {
+  join: 3,
+  tickets: 49,
+  protect: 47,
+  request: 18,
+  ses: 24,
+  aoba: -32,
+  deliver: -34,
+  town1: -24,
+  town2: -20,
+  town3: 16,
+};
+export const districtLayout = Object.fromEntries(
+  (Object.keys(districtYaw) as AreaTheme[]).map((id) => {
+    const [size, height] = lookSize[districtLookOf[id]];
+    return [id, [size, districtYaw[id], height]];
+  }),
+) as Record<AreaTheme, [number, number, number]>;
 export function districtAnchor(id: AreaTheme) {
   const { lon, lat } = AREA_GLOBE_COORDS[id];
   const [size, yaw, height] = districtLayout[id];
@@ -468,7 +504,7 @@ export function district(c: Craft, id: AreaTheme) {
   districtFront(c, id);
 }
 export function districtFront(c: Craft, id: AreaTheme) {
-  switch (id) {
+  switch (districtLookOf[id]) {
     case "day1":
       office(c, 2, "#425472");
       break;

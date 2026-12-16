@@ -413,6 +413,119 @@
         "one": ["報告、ありがとう ございます。", "来月から、奥田さんと がんばって ください。"],
         "three": ["報告、ありがとう ございます。", "来月から、奥田さんと がんばって ください。"]
       }
+    },
+    {
+      "id": "hajimete-day",
+      "who": "risa",
+      "title": "今日の 報告",
+      "ask": "今日の ことを、りささんに 報告しましょう。",
+      "memo": "kyou-yomu",
+      "context": "The learner is a new programmer at the Japanese IT company NextMake. Today was their first day working at the client company Neon Mall (a big shopping mall company) through SES, with their senior Okuda. They got an entry pass at reception, went through the security gate one person at a time, and went up to the 30th floor. They learned the client's rules: keep what they see secret, do not take photos, put the smartphone in the locker, and lock the screen when leaving the desk. They asked Okuda which part of the documents to read, opened the newest specification, found section 3-2 (point calculation) in the table of contents and read it. Tomorrow they start building the point calculation and come at 8:45 again. Risa, the saleswoman, is not at the client office, so the learner reports to her in the company chat.",
+      "one": {
+        "help": "今日 した ことを、1つの 文で 書きましょう。",
+        "frame": "今日は 〜を しました。",
+        "keywords": [
+          [
+            "入館証",
+            "にゅうかんしょう",
+            "ルール",
+            "仕様書",
+            "しようしょ",
+            "資料",
+            "しりょう",
+            "ゲート",
+            "ロッカー",
+            "ロック"
+          ],
+          ["ました"]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。今日 した こと（入館証・ルール・仕様書・資料）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "結論",
+          "help": "今日、何を しましたか。先に 書きましょう。",
+          "frame": "今日は 〜を しました。",
+          "keywords": ["入館証", "ルール", "仕様書", "資料", "3-2", "読み", "ました"]
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして それを しましたか。",
+          "frame": "〜からです。",
+          "keywords": ["から", "ので"]
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "明日は、何を しますか。",
+          "frame": "明日は 〜。",
+          "keywords": ["明日", "あした", "次", "つぎ", "8時45分", "作り", "作る"]
+        }
+      ],
+      "reply": {
+        "one": ["報告、ありがとう ございます。", "明日も 奥田さんと がんばって ください。"],
+        "three": ["報告、ありがとう ございます。", "明日も 奥田さんと がんばって ください。"]
+      }
+    },
+    {
+      "id": "shiyosho-day",
+      "who": "risa",
+      "title": "今日の 報告",
+      "ask": "今日の ことを、りささんに 報告しましょう。",
+      "context": "The learner is a new programmer at the Japanese IT company NextMake, working at the client company Neon Mall (a big shopping mall company) through SES with their senior Okuda. Today they took the ticket to build the point calculation of the point app, read specification section 3-2 (1 point per 200 yen, double on Tuesday, amounts under 200 yen are not counted), built the calculation with blocks, and all tests turned green. Then a new test case (a half-price sticker item) was not written in the specification. They did not decide alone: they consulted Okuda and wrote a question to Mr. Kimura at Neon Mall. Kimura answered (count the paid amount) and updated the specification to 1.4, and the learner added one block so all tests became green. Risa, the saleswoman, is not at the client office, so the learner reports to her in the company chat.",
+      "one": {
+        "help": "今日 した ことを、1つの 文で 書きましょう。",
+        "frame": "今日は 〜を しました。",
+        "keywords": [
+          [
+            "計算",
+            "けいさん",
+            "ポイント",
+            "質問",
+            "しつもん",
+            "仕様書",
+            "しようしょ",
+            "テスト",
+            "割引",
+            "わりびき",
+            "相談",
+            "そうだん"
+          ],
+          ["ました"]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。今日 した こと（計算・質問・仕様書）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "結論",
+          "help": "今日、何を しましたか。先に 書きましょう。",
+          "frame": "今日は 〜を しました。",
+          "keywords": ["計算", "ポイント", "質問", "仕様書", "テスト", "作り", "ました"]
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして それを しましたか。",
+          "frame": "〜からです。",
+          "keywords": ["から", "ので"]
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "次は、何を しますか。",
+          "frame": "次は 〜。",
+          "keywords": ["明日", "あした", "次", "つぎ", "聞き", "聞く", "読み", "読む"]
+        }
+      ],
+      "reply": {
+        "one": ["報告、ありがとう ございます。", "書いて いない ことを 聞けましたね。"],
+        "three": ["報告、ありがとう ございます。", "書いて いない ことを 聞けましたね。"]
+      }
     }
   ]
 }
