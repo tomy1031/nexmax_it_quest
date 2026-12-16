@@ -900,3 +900,46 @@ input:focus-visible {
 .shake-input {
   animation: shake-input 0.3s;
 }
+
+/* 日付と 時間の 札・寝て いる 間の 幕（src/ui/hud/TimeCard.tsx。docs/design/21_行き方を調べる.md §1-1） */
+@keyframes zzz-float {
+  0% {
+    transform: translate(0, 0) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(40px, -120px) scale(1.25);
+    opacity: 0;
+  }
+}
+.zzz-float {
+  animation: zzz-float 2.4s ease-out infinite both;
+}
+@keyframes curtain-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.curtain-in {
+  animation: curtain-in 0.6s ease-out both;
+}
+@keyframes card-next-in {
+  0%,
+  60% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.card-next-in {
+  animation: card-next-in 2s ease-out both;
+}

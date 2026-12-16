@@ -256,7 +256,7 @@ export function Companion() {
   );
 }
 
-export type LightPreset = "day" | "room" | "underground" | "train" | "night" | "rain";
+export type LightPreset = "day" | "room" | "room-off" | "underground" | "train" | "night" | "rain";
 
 /** 光の決まり。polyfork の色は強い色調補正なしで作られているので、補正をかけずに明るさで合わせる。 */
 /**
@@ -280,6 +280,15 @@ export function Lights({ preset }: { preset: LightPreset }) {
           <directionalLight position={[-4, 5.5, 2.5]} intensity={1.72} color="#fff3dc" />
           <pointLight position={[0, 2.5, 0]} intensity={5.2} distance={10.5} color="#fff4e2" />
           <ambientLight intensity={0.34} color="#fff7ec" />
+        </>
+      );
+    case "room-off":
+      // 明かりを 消した 夜の 部屋（寝る 前。docs/design/21_行き方を調べる.md §1-1）。黒く しない（月あかりの 青むらさき）
+      return (
+        <>
+          <hemisphereLight args={["#aab8f0", "#5a5f8f", 1.05]} />
+          <directionalLight position={[-0.3, 3, -3]} intensity={0.55} color="#c7d2ff" />
+          <ambientLight intensity={0.28} color="#b9c2f2" />
         </>
       );
     case "underground":

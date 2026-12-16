@@ -21,6 +21,7 @@ type Play = {
   wordCheck: string[] | null;
   tip: string | null;
   focus: string | null;
+  timeCard: unknown;
 };
 
 const play = (page: Page) =>
@@ -147,6 +148,11 @@ async function nightScene(page: Page, leave: "800" | "830") {
       expect(await plain(page, "route-summary")).not.toContain("不正解");
       await page.screenshot({ path: `${SHOTS}/route-4-plan-${leave}.png` });
       await page.getByTestId("route-close").click();
+      continue;
+    }
+    // 日付と 時間の 札（はじめの「3月31日 夜 9時」）
+    if (p.timeCard) {
+      await advance(page);
       continue;
     }
     if (p.focus === "door-note" && p.line && !shot) {

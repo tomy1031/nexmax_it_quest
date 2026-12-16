@@ -61,6 +61,12 @@
       "words": ["shiraberu", "maniau"],
       "beats": [
         {
+          "t": "time-card",
+          "day": -1,
+          "time": "21:00",
+          "note": "入社式の 前の 日"
+        },
+        {
           "t": "wear",
           "outfit": "pajama"
         },
@@ -156,9 +162,25 @@
           "t": "unfocus"
         },
         {
+          "t": "word-check"
+        },
+        {
           "t": "say",
           "who": "me",
           "text": "今日は もう 寝よう。おやすみなさい。"
+        },
+        {
+          "t": "fx",
+          "id": "go-to-bed"
+        },
+        {
+          "t": "pause",
+          "ms": 1500
+        },
+        {
+          "t": "sleep",
+          "from": "21:30",
+          "to": "7:00"
         }
       ]
     },
@@ -169,6 +191,13 @@
       "scene": "home",
       "spawn": "bed",
       "beats": [
+        {
+          "t": "time-card",
+          "day": 0,
+          "time": "7:00",
+          "lead": "次の 日の 朝",
+          "note": "入社式の 日"
+        },
         {
           "t": "wear",
           "outfit": "pajama"
