@@ -71,6 +71,7 @@ import { GameIcon } from "@/ui/GameIcon";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { IconPlay } from "@/ui/icons";
+import { NippoResume } from "@/ui/nippo/NippoNote";
 
 const BASE = import.meta.env.BASE_URL;
 const REACTIONS: ChibiMotion[] = ["wave", "cheer", "twirl"];
@@ -747,6 +748,7 @@ export function StageSelect() {
 
             {/* ぐるぐる回せる案内ピル（画面上部中央・惑星のじゃまにならない位置） */}
             <div className="osaka-drag mx-auto mt-1.5 flex flex-col items-start gap-2">
+              <NippoResume />
               {nextStage && (
                 <button
                   type="button"
