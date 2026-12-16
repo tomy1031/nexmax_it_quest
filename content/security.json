@@ -30,7 +30,7 @@
         "fake": true,
         "fromName": "NM ポータル",
         "address": "portal@nextnake.example",
-        "time": "15:02",
+        "time": "13:22",
         "subject": "【至急】 アカウントが 止まります",
         "body": [
           "NM ポータルを 使って いる みなさん",
@@ -76,7 +76,7 @@
         "fake": false,
         "fromName": "ヘンディ",
         "address": "hendy@nextmake.example",
-        "time": "14:40",
+        "time": "13:10",
         "subject": "今日の 研修の 資料",
         "body": [
           "%nickname%さん",
@@ -95,7 +95,7 @@
         "fake": true,
         "fromName": "Aoba株式会社 山本",
         "address": "yamamoto@a0ba.example",
-        "time": "13:58",
+        "time": "12:58",
         "subject": "請求書の ご確認（至急）",
         "body": [
           "いつも お世話に なって おります。",
@@ -172,18 +172,18 @@
     }
   },
   "report": {
-    "time": "15:10",
-    "context": "A new employee found a phishing email in the office inbox (sender portal@nextnake.example, one letter different from the real nextmake.example; or yamamoto@a0ba.example with a zip attachment). They did not open the link. They are reporting it to their senior Hendy in the team chat.",
+    "time": "13:30",
+    "context": "A new employee found a phishing email in the office inbox (sender portal@nextnake.example, one letter different from the real nextmake.example; or yamamoto@a0ba.example with a zip attachment). They did not open the link. They have already told their senior Hendy in person. Now they are informing all team members in the team chat channel (NMChat #general), so the message starts by addressing everyone (みなさん).",
     "fields": [
       {
         "id": "yobikake",
         "label": "声を かける",
-        "frame": "〇〇さん、お疲れさまです。",
+        "frame": "みなさん、お疲れさまです。",
         "polite": false,
         "need": [
           {
-            "anyOf": ["ヘンディ"],
-            "fix": "はじめに「ヘンディさん、」と 名前を 書きましょう。"
+            "anyOf": ["みなさん", "皆さん", "みんな", "皆様", "みなさま"],
+            "fix": "はじめに「みなさん、」と 書きましょう。"
           }
         ],
         "good": [
@@ -192,7 +192,7 @@
             "fix": "「お疲れさまです。」も 書くと ていねいです。"
           }
         ],
-        "check": "Does it call Hendy by name, politely?"
+        "check": "Does it address the team members (みなさん), politely?"
       },
       {
         "id": "nani",
@@ -257,10 +257,10 @@
       }
     ],
     "reply": [
-      "報告 ありがとう ございます！",
+      "連絡 ありがとう ございます！",
       "リンクを 押さなかったのは、とても いいです。",
       "システムの 担当に 伝えます。",
-      "みんなにも、注意の メッセージを 出しますね。"
+      "みなさんも、この メールに 注意して ください。"
     ]
   },
   "password": {

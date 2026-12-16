@@ -30,7 +30,8 @@ import { RubyText } from "@/ui/RubyText";
  * 情報セキュリティの 研修（台本の panel "security"。docs/design/09_チケットと朝礼.md §14）。
  *   lock:     画面の キーボードで ロックの キーを 押す（Windows ＝ ⊞ ＋ L、Mac ＝ control ＋ command ＋ Q）
  *   inbox:    メール 5通を 本物／怪しいに 分ける。怪しい メールは、怪しい 所を メールの 中で 押して 示す
- *   report:   見つけた メールを ヘンディさんに チャットで 報告する（欄ごとに 自分で 書く。選択式に しない）
+ *   report:   見つけた メールを NMChat で チームの みんなに 知らせる（欄ごとに 自分で 書く。選択式に しない。
+ *             先に ヘンディさんに 声か 書いて 報告する = 台本の panel "talk" sec-hokoku。tomy さん 2026-12-15）
  *   password: NM ポータルの パスワードを 作る（強さの メーター。練習用で 保存しない）
  *   code:     2段階認証の コード（スマホ。3D の 机の スマホにも 同じ コード）
  *   yamada:   架空の 山田さんが すぐ 報告した 記録
@@ -920,16 +921,13 @@ function ReportStep({ onDone }: { onDone: () => void }) {
           </p>
         </section>
 
-        {/* NMChat の ダイレクト メッセージ */}
+        {/* NMChat の チームの チャンネル（ヘンディさんに 報告した あと、メンバーに 知らせる） */}
         <section className="flex min-h-0 flex-col bg-[#fffdf7]">
           <header className="flex items-center gap-2 border-b-2 border-[#efe2c6] bg-[#fff9ec] px-4 py-2">
-            <span className="font-extrabold">
-              @ <RubyText text={hendy} />
+            <span className="font-extrabold" data-testid="sec-report-channel">
+              {t("sec.report.channel")}
             </span>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#1f9b6c]" aria-hidden />
-            <span className="text-cocoa ml-auto text-sm font-bold">
-              NMChat · <RubyText text={t("shitsumon.dm")} />
-            </span>
+            <span className="text-cocoa ml-auto text-sm font-bold">NMChat</span>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3">
             {sent && (

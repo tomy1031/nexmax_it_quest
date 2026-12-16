@@ -61,7 +61,7 @@ describe("報告の チャット（キー なしの 決まりで 判定）", () 
   const { context, fields } = SECURITY.report;
   it("名前・怪しい メール・アドレス・押して いないが そろえば 合格", async () => {
     const r = await judgeShitsumon("", context, fields, {
-      yobikake: "ヘンディさん、お疲れさまです。",
+      yobikake: "みなさん、お疲れさまです。",
       nani: "怪しい メールが 来ました。",
       sashidashi: "差出人は portal@nextnake.example です。",
       shita: "リンクは 押して いません。",
@@ -71,7 +71,7 @@ describe("報告の チャット（キー なしの 決まりで 判定）", () 
   });
   it("アドレスが ちがう・した ことが 無いと 不合格", async () => {
     const r = await judgeShitsumon("", context, fields, {
-      yobikake: "ヘンディさん",
+      yobikake: "みなさん",
       nani: "怪しい メールが 来ました。",
       sashidashi: "差出人は portal@nextmake.example です。",
       shita: "",

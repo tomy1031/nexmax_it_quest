@@ -76,7 +76,8 @@ export function Dialogue() {
       <div
         role="group"
         onClick={() => dialogueNext()}
-        className={`pop text-ink flex w-full max-w-4xl cursor-pointer items-end gap-4 rounded-[30px] p-4 text-left sm:p-5 ${earlier ? "glass border-2 border-dashed border-[#e0a020]" : announce ? "glass border-[#e0b248]" : "glass-rainbow"}`}
+        // せまい 幅（スマホ）では、ボタンを セリフの 下の 段に 回す（セリフが 1語ずつ 縦に ならばない・「聞く」が はみ出さない）
+        className={`pop text-ink flex w-full max-w-4xl cursor-pointer flex-wrap items-end gap-3 rounded-[30px] p-4 text-left sm:flex-nowrap sm:gap-4 sm:p-5 ${earlier ? "glass border-2 border-dashed border-[#e0a020]" : announce ? "glass border-[#e0b248]" : "glass-rainbow"}`}
         data-testid="dialogue"
         key={text}
       >
@@ -90,10 +91,10 @@ export function Dialogue() {
               if (line.who === "matsui" && !img.src.endsWith(MATSUI_DRAFT))
                 img.src = `${BASE}${MATSUI_DRAFT}`;
             }}
-            className={`h-20 w-20 shrink-0 rounded-2xl object-cover sm:h-24 sm:w-24 ${line.who === "nexmax" ? "bob" : "border-2 border-[#e6d4b3] bg-[#f8efdc]"}`}
+            className={`h-14 w-14 shrink-0 self-start rounded-2xl object-cover sm:h-24 sm:w-24 sm:self-end ${line.who === "nexmax" ? "bob" : "border-2 border-[#e6d4b3] bg-[#f8efdc]"}`}
           />
         ) : null}
-        <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <span className="flex min-w-[60%] flex-1 flex-col items-start gap-1 sm:min-w-0">
           <span className="flex flex-wrap items-center gap-2">
             <span
               className={`inline-flex items-center rounded-full border border-white/60 px-3.5 pt-1.5 pb-0.5 text-sm leading-snug font-extrabold text-white shadow-xs ${speakerBadgeColor(line.who)}`}
@@ -113,7 +114,7 @@ export function Dialogue() {
             <GlossText text={text} />
           </span>
         </span>
-        <span className="flex shrink-0 flex-wrap items-center justify-end gap-2 self-end">
+        <span className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2 self-end">
           {canBack(log, back) ? (
             <button
               type="button"
