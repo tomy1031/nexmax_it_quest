@@ -616,6 +616,8 @@ interface SettingsState {
   qualityAuto?: boolean;
   textScale: 1 | 1.15 | 1.3;
   sound: boolean;
+  /** セリフの 自動読み上げを 自分で 選んだ ときだけ、アカウントごとに この端末に 残す。 */
+  teacherDialogueAudio: Record<string, boolean>;
   /** やることリストで、できたものを かくす。 */
   hideDoneTodos?: boolean;
   /** 右上のメモを大きく出す。 */
@@ -636,6 +638,7 @@ export const useSettings = create<SettingsState>()(
       qualityAuto: false,
       textScale: 1,
       sound: true,
+      teacherDialogueAudio: {},
       setSettings: (s) => set(s),
     }),
     {

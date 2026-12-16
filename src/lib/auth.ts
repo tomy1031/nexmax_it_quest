@@ -30,6 +30,12 @@ export const useAuth = create<AuthState>(() => ({
 }));
 
 let client: Promise<SupabaseClient> | null = null;
+let adminCheck = 0;
+
+/** 音声の 既定値には、確認した 管理者の アカウントだけを 使う。 */
+export function verifiedTeacherId(s: AuthState): string | null {
+  return s.isAdmin ? (s.session?.user.id ?? null) : null;
+}
 
 /** Supabase の口（ログインした人として DB を読み書きするときにも使う）。 */
 export function supabaseClient(): Promise<SupabaseClient> {
@@ -41,11 +47,21 @@ export function supabaseClient(): Promise<SupabaseClient> {
   return client;
 }
 
-async function refreshAdmin(session: Session | null): Promise<void> {
-  if (!session) {
-    useAuth.setState({ isAdmin: false });
-    return;
-  }
+function applySession(session: Session | null, extra: Partial<AuthState> = {}): number {
+  const check = ++adminCheck;
+  useAuth.setState((previous) => ({
+    ...extra,
+    session,
+    email: session?.user.email ?? null,
+    // ログアウト・アカウントの 切りかえと 同時に、前の 人の 印を 消す。
+    isAdmin: Boolean(session && previous.session?.user.id === session.user.id && previous.isAdmin),
+  }));
+  return check;
+}
+
+async function refreshAdmin(session: Session | null, check: number): Promise<void> {
+  if (!session || check !== adminCheck) return;
+  let isAdmin = false;
   try {
     const supabase = await supabaseClient();
     const { data, error } = await supabase
@@ -53,12 +69,13 @@ async function refreshAdmin(session: Session | null): Promise<void> {
       .select("is_admin")
       .eq("id", session.user.id)
       .maybeSingle();
-    // 別の人に入れかわっていたら使わない
-    if (useAuth.getState().session?.user.id !== session.user.id) return;
-    useAuth.setState({ isAdmin: !error && data?.is_admin === true });
+    isAdmin = !error && data?.is_admin === true;
   } catch {
-    useAuth.setState({ isAdmin: false });
+    // 読めない ときは、確認した 管理者として 扱わない。
   }
+  // 別の 人に 入れかわった とき、古い 成功・失敗の どちらも 使わない。
+  if (check !== adminCheck || useAuth.getState().session?.user.id !== session.user.id) return;
+  useAuth.setState({ isAdmin });
 }
 
 /**
@@ -84,17 +101,15 @@ export async function initAuth(): Promise<void> {
   try {
     const supabase = await supabaseClient();
     const { data, error } = await supabase.auth.getSession();
-    useAuth.setState({
+    const check = applySession(error ? null : data.session, {
       ready: true,
-      session: data.session,
-      email: data.session?.user.email ?? null,
       ...(error ? { problem: "unreachable" as const } : {}),
     });
-    void refreshAdmin(data.session);
+    void refreshAdmin(error ? null : data.session, check);
     supabase.auth.onAuthStateChange((_event, session) => {
-      useAuth.setState({ session, email: session?.user.email ?? null });
+      const nextCheck = applySession(session);
       // onAuthStateChange の中で待つと supabase-js が止まることがあるので、外で読む
-      window.setTimeout(() => void refreshAdmin(session), 0);
+      window.setTimeout(() => void refreshAdmin(session, nextCheck), 0);
     });
   } catch {
     useAuth.setState({ ready: true, problem: "unreachable" });
@@ -114,5 +129,6 @@ export async function signInWithGoogle(): Promise<void> {
 export async function signOut(): Promise<void> {
   const supabase = await supabaseClient();
   await supabase.auth.signOut();
+  ++adminCheck;
   useAuth.setState({ isAdmin: false });
 }

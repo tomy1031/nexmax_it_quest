@@ -89,7 +89,7 @@ export function Hud() {
       <HintBubble />
       <HintGlow />
       <ChapterBanner />
-      <Dialogue />
+      <Dialogue autoReadPaused={menu || wordCard || nippo} />
       <EmoteButton />
       <SamplePick />
       <Choice />

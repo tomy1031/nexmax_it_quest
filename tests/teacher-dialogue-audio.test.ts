@@ -1,0 +1,119 @@
+import { afterEach, expect, it, vi } from "vitest";
+import type { Session } from "@supabase/supabase-js";
+import { initAuth, useAuth, verifiedTeacherId } from "@/lib/auth";
+import { teacherDialogueAudioEnabled } from "@/lib/teacher-dialogue-audio";
+
+const db = vi.hoisted(() => ({
+  found: new Map<string, () => Promise<{ data?: { is_admin: boolean }; error?: unknown }>>(),
+  listener: null as ((event: string, session: Session | null) => void) | null,
+}));
+
+vi.mock("@/lib/env", () => ({
+  isSupabaseConfigured: true,
+  SUPABASE_URL: "https://supabase.test",
+  SUPABASE_ANON_KEY: "not-a-real-key",
+}));
+
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({ data: { session: null }, error: null }),
+      onAuthStateChange: (change: typeof db.listener) => {
+        db.listener = change;
+      },
+    },
+    from: () => ({
+      select: () => ({
+        eq: (_: string, id: string) => ({ maybeSingle: db.found.get(id) }),
+      }),
+    }),
+  }),
+}));
+
+const session = (id: string): Session => ({
+  access_token: "fake",
+  refresh_token: "fake",
+  token_type: "bearer",
+  expires_in: 3600,
+  user: {
+    id,
+    email: `${id}@example.test`,
+    user_metadata: { is_admin: true },
+    app_metadata: {},
+    aud: "authenticated",
+    created_at: "2026-12-16T00:00:00Z",
+  },
+});
+
+const settle = async () => {
+  await vi.runAllTimersAsync();
+  await Promise.resolve();
+};
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+it("講師は初めから ON。端末では明示的な選択を、そのアカウントだけに残す", () => {
+  expect(teacherDialogueAudioEnabled("teacher-a", {})).toBe(true);
+  const choices = { "teacher-a": false, "teacher-b": true };
+  expect(teacherDialogueAudioEnabled("teacher-a", choices)).toBe(false);
+  expect(teacherDialogueAudioEnabled("teacher-b", choices)).toBe(true);
+  expect(teacherDialogueAudioEnabled("teacher-c", choices)).toBe(true);
+  expect(teacherDialogueAudioEnabled(null, choices)).toBe(false);
+});
+
+it("役割を読み終えるまではOFF、DBだけを信頼し、アカウントが変われば古い結果は捨てる", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("fetch", async () => ({ ok: true }));
+  vi.stubGlobal("window", { setTimeout });
+  const current = () => verifiedTeacherId(useAuth.getState());
+  db.found.set("teacher-a", async () => ({ data: { is_admin: true } }));
+  db.found.set("student", async () => ({ data: { is_admin: false } }));
+  await initAuth();
+  expect(current()).toBeNull();
+  db.listener?.("SIGNED_IN", session("teacher-a"));
+  expect(current()).toBeNull();
+  await settle();
+  expect(current()).toBe("teacher-a");
+  db.listener?.("SIGNED_IN", session("student"));
+  expect(current()).toBeNull();
+  await settle();
+  expect(current()).toBeNull(); // user_metadata.is_admin は無視する
+
+  let complete: (x: { data: { is_admin: boolean } }) => void = () => undefined;
+  db.found.set(
+    "teacher-a",
+    () =>
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+  );
+  db.listener?.("SIGNED_IN", session("teacher-a"));
+  await settle();
+  db.listener?.("SIGNED_OUT", null);
+  expect(current()).toBeNull();
+  complete({ data: { is_admin: true } });
+  await settle();
+  expect(current()).toBeNull();
+
+  // 古い照会の失敗でも、新しく確認されたアカウントの設定を消さない。
+  let fail: (error: Error) => void = () => undefined;
+  db.found.set(
+    "teacher-a",
+    () =>
+      new Promise((_, reject) => {
+        fail = reject;
+      }),
+  );
+  db.found.set("teacher-b", async () => ({ data: { is_admin: true } }));
+  db.listener?.("SIGNED_IN", session("teacher-a"));
+  await settle();
+  db.listener?.("SIGNED_IN", session("teacher-b"));
+  await settle();
+  expect(current()).toBe("teacher-b");
+  fail(new Error("old lookup"));
+  await settle();
+  expect(current()).toBe("teacher-b");
+});

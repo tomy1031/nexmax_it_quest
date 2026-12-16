@@ -12,6 +12,7 @@ import { t, type UiKey } from "@/lib/t";
 import { usePhotoUrl } from "@/ui/use-photo";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { TeacherDialogueAudioSetting } from "@/ui/TeacherDialogueAudioSetting";
 import { IconCamera, IconCheck } from "@/ui/icons";
 
 /**
@@ -597,6 +598,7 @@ function ViewSection() {
         value={s.sound}
         onChange={(v) => s.setSettings({ sound: v })}
       />
+      <TeacherDialogueAudioSetting />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="font-extrabold">
           <RubyText text={t("settings.voiceGender")} />

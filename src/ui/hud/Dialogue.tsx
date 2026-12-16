@@ -1,7 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useAuth, verifiedTeacherId } from "@/lib/auth";
 import { canBack, dialogueNext, goBack, shownLine, useDialogueBack } from "@/lib/dialogue-back";
-import { stopSpeak } from "@/lib/speak";
-import { useGame } from "@/lib/store";
+import { speakJa, stopSpeak, useSpeakState } from "@/lib/speak";
+import { useGame, useSettings } from "@/lib/store";
+import { teacherDialogueAudioEnabled } from "@/lib/teacher-dialogue-audio";
 import { fill, t, type UiKey } from "@/lib/t";
 import { useAppSettings } from "@/lib/app-settings";
 import { usePlay } from "@/stages/play-store";
@@ -40,7 +42,7 @@ const sideBtn =
  * 文の 中の 点線の ことばは 押すと 助けが 出る（GlossText。進まない）。
  * 枠は button に しない（中に 押せる ことばを 入れるため）。
  */
-export function Dialogue() {
+export function Dialogue({ autoReadPaused }: { autoReadPaused: boolean }) {
   const current = usePlay((s) => s.line);
   const log = usePlay((s) => s.log);
   const back = useDialogueBack((s) => s.back);
@@ -49,6 +51,14 @@ export function Dialogue() {
   const vars = usePlay((s) => s.vars);
   const name = useGame((s) => s.profile.name);
   const teacher = useAppSettings((s) => s.teacherName);
+  const teacherId = useAuth(verifiedTeacherId);
+  const autoRead = useSettings(
+    (s) => s.sound && teacherDialogueAudioEnabled(teacherId, s.teacherDialogueAudio),
+  );
+  const blocked = usePlay((s) =>
+    Boolean(s.panel || s.choice || s.wordPreview || s.wordCheck || s.lock || s.tip),
+  );
+  const autoReadLine = useRef<typeof current>(null);
   // 新しい セリフが 来たら 今の セリフに 戻す
   useEffect(() => {
     useDialogueBack.getState().reset();
@@ -60,6 +70,22 @@ export function Dialogue() {
     stopSpeak();
   }, [text0]);
   useEffect(() => () => stopSpeak(), []);
+  useEffect(() => {
+    if (!autoRead || autoReadPaused || blocked || !current || back !== 0 || !text0) return;
+    let cancel: (() => void) | undefined;
+    const frame = window.requestAnimationFrame(() => {
+      // 先に クリック・キー操作が あった 画面だけ。ブラウザの 再生制限は 今までの まま。
+      if (!navigator.userActivation?.hasBeenActive || document.visibilityState !== "visible")
+        return;
+      if (autoReadLine.current === current || useSpeakState.getState().status !== "idle") return;
+      autoReadLine.current = current;
+      cancel = speakJa(text0, { who: current.who, localOnly: true });
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      cancel?.();
+    };
+  }, [autoRead, autoReadPaused, back, blocked, current, teacherId, text0]);
   if (!line) return null;
   const earlier = back > 0;
   const text = fill(line.text, { ...vars, nickname, name, teacher });

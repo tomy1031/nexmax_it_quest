@@ -362,6 +362,8 @@
     "settings.qualityLow": "かるい（古い パソコン）",
     "settings.textSize": "文字の 大きさ",
     "settings.sound": "音",
+    "settings.teacherDialogueAudio": "セリフを 自動で 読む",
+    "settings.teacherDialogueAudioHelp": "「音」が オンの ときだけ 聞こえます。",
     "settings.ready": "設定が できました！ タイトルに もどって、スタートを 押しましょう。",
     "settings.notReady": "名前と ニックネームを 入れると、スタートできます。",
     "settings.notReadyLogin": "ログインは タイトルの 画面から できます。",
