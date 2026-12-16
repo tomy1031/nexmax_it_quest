@@ -737,6 +737,20 @@ async function main() {
       await page.waitForTimeout(300);
     }
 
+    // 08b. 日報（授業の おわりの 3行。どの 場面からでも 開ける。docs/design/05_先生の画面.md §14）
+    const nippoBtn = page.getByTestId("hud-nippo");
+    if (await nippoBtn.isVisible().catch(() => false)) {
+      await nippoBtn.click();
+      await page.waitForSelector('[data-testid="nippo-day"]', { timeout: 5000 }).catch(() => null);
+      await page.waitForTimeout(400);
+      await checkScreen("08b_nippo_day");
+      await page
+        .getByTestId("nippo-day-later")
+        .click()
+        .catch(() => null);
+      await page.waitForTimeout(200);
+    }
+
     // 09〜14. メニュー・ことばノート・ことばテスト・NMChat・食べ物ずかん・豆知識
     const openMenu = async () => {
       if (
