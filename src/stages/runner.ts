@@ -4,7 +4,7 @@ import { hashText } from "@/lib/answers-rules";
 import { playSfx, stopAllSfx } from "@/lib/audio";
 import { trustFromVerdict } from "@/lib/trust-cup";
 import { useGame } from "@/lib/store";
-import { outfitBranch } from "@/lib/outfit";
+import { outfitBranch, outfitEvent } from "@/lib/outfit";
 import { objectiveHintLevel } from "@/lib/hint-ladder";
 import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
@@ -20,6 +20,7 @@ import { placePlayer, player } from "@/three/player";
  *
  * - 場面（section）の始めで自動で保存する。途中でやめても、その場面の始めから再開できる。
  * - 「wait」は 3D の場面からの合図（click:<id> など）を待つ。ちがう合図には else の台本で答える。
+ *   「outfit:suit」を 待つ ときは、いまの 服が スーツに なるまで 進まない（着がえの 合図は src/lib/outfit.ts）。
  * - 「jump」は場面ごとやり直す（まちがえた電車 → 券売機の前から。企画メモ）。
  * - 合否と文は台本に書く。ここ（プログラム）は文を持たない。
  */
@@ -340,6 +341,12 @@ export class StageRunner {
         return;
       case "wait": {
         for (;;) {
+          // 服を 待つ ときは、もう その 服なら 待たない（メニューで 先に 着がえた・着がえの 画面を 閉じた あと）
+          if (
+            beat.event.startsWith("outfit:") &&
+            beat.event === outfitEvent(useGame.getState().avatar.outfit)
+          )
+            return;
           usePlay.setState({ waitingFor: beat.event });
           const name = await this.nextEvent(beat.event);
           usePlay.setState({ waitingFor: null });
