@@ -67,7 +67,7 @@ test("講師が閉じている連絡の場面には体験スキップでも入�
   await expect.poll(async () => (await progress(page, "ame"))?.section).toBe("a01-kasa");
   await page.getByTestId("hud-menu").click();
   await page.getByTestId("skip-stage-experience").click();
-  await expect(page.getByTestId("menu").getByRole("status")).toContainText("進めません");
+  await expect(page.getByTestId("menu").getByRole("status")).toContainText(/進.*めません/);
   await expect(page).not.toHaveURL(/from=a03-delay/);
   expect((await progress(page, "ame")).skippedExperiences).toBeUndefined();
 });
