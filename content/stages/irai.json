@@ -26,7 +26,7 @@
       "words": ["irai", "botan", "gamen"],
       "beats": [
         { "t": "wear", "outfit": "suit" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "午後 4時です。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "午後 3時30分です。" },
         { "t": "say", "who": "nexmax", "pose": "listen", "text": "ヘンディさんが 呼んで います。" },
         {
           "t": "objective",
