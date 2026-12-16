@@ -30,8 +30,8 @@ export const CHOSA_WAIT = {
 } as const;
 export type ChosaPhase = keyof typeof CHOSA_WAIT;
 
-/** 地面を 押した 合図（payload: { x, z }）。 */
-export const GROUND_EVENT = "ido-ground";
+/** 立て札を 置く 地面（Interactable の id。click:chosa-zone の payload が { point: [x, y, z] }）。 */
+export const GROUND_ID = "chosa-zone";
 /** スポットの 印の id の 頭（click:chosa-<スポット>）。 */
 export const SPOT_PREFIX = "chosa-";
 
@@ -259,12 +259,12 @@ export function bindChosa(): () => void {
     if (s.waitingFor !== prev.waitingFor) sync(s.waitingFor);
   });
   const offEv = questEvents.on((name, payload) => {
-    if (name.startsWith(`click:${SPOT_PREFIX}`))
+    if (name === `click:${GROUND_ID}`) {
+      const pt = (payload as { point?: unknown } | undefined)?.point;
+      if (Array.isArray(pt) && typeof pt[0] === "number" && typeof pt[2] === "number")
+        chosaActions.ground(pt[0], pt[2]);
+    } else if (name.startsWith(`click:${SPOT_PREFIX}`))
       chosaActions.spot(name.slice(6 + SPOT_PREFIX.length));
-    else if (name === GROUND_EVENT) {
-      const p = payload as { x?: number; z?: number } | undefined;
-      if (typeof p?.x === "number" && typeof p.z === "number") chosaActions.ground(p.x, p.z);
-    }
   });
   return () => {
     offPlay();

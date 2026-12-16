@@ -49,7 +49,21 @@ const quest = (page: Page, fn: string, arg?: unknown, payload?: unknown) =>
       ).__quest[f as string]?.(a, p),
     [fn, arg, payload] as const,
   );
-const ground = (page: Page, x: number, z: number) => quest(page, "emit", "ido-ground", { x, z });
+const ground = (page: Page, x: number, z: number) =>
+  quest(page, "emit", "click:chosa-zone", { point: [x, 0, z] });
+/** 地面の 丸を 本当に マウスで 押す（Interactable が 当たった 点を 渡すかを 確かめる）。 */
+async function clickGround(page: Page, x: number, z: number) {
+  const at = await page.evaluate(
+    ([px, pz]) =>
+      (
+        window as unknown as {
+          __quest: { project: (x: number, y: number, z: number) => { x: number; y: number } };
+        }
+      ).__quest.project(px, 0.03, pz),
+    [x, z] as const,
+  );
+  await page.mouse.click(at.x, at.y);
+}
 
 /** 丸の 中で 置ける 点（道に 近い 順に 探す）。 */
 function goodPoint(id: string): [number, number] {
@@ -167,6 +181,20 @@ async function placeFive(page: Page, start = 0) {
       await expect
         .poll(async () => Number(await page.getByTestId("chosa-passers").getAttribute("data-n")))
         .toBeGreaterThan(far);
+    } else if (id === "tenshu") {
+      // 1つ目は 本当に マウスで 地面を 押す（押した 点で 置ける）
+      const [x, z] = goodPoint(id);
+      await clickGround(page, x, z);
+      await expect(page.getByTestId("chosa-passers")).toBeVisible();
+      const qr = await page.evaluate((spot) => {
+        const raw = localStorage.getItem("nexmax-it-quest:ido-plan") ?? "{}";
+        const st = JSON.parse(raw) as {
+          state?: { plan?: { spots?: { id: string; qr: { x: number; z: number } | null }[] } };
+        };
+        return st.state?.plan?.spots?.find((s) => s.id === spot)?.qr ?? null;
+      }, id);
+      expect(qr).toBeTruthy();
+      expect(Math.hypot(qr!.x - x, qr!.z - z)).toBeLessThan(0.2);
     } else {
       const [x, z] = goodPoint(id);
       await ground(page, x, z);

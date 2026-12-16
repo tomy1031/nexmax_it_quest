@@ -1,4 +1,3 @@
-import type { ThreeEvent } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
@@ -8,15 +7,14 @@ import { idoPassers, nearestOnRoad, roadMiddle } from "@/lib/ido";
 import { useIdoPlan } from "@/lib/ido-plan";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
-import { questEvents } from "@/stages/events";
-import { CHOSA_SPOTS, GROUND, GROUND_EVENT, SPOT_PREFIX, useChosa } from "@/stages/ido/chosa-store";
+import { CHOSA_SPOTS, GROUND, GROUND_ID, SPOT_PREFIX, useChosa } from "@/stages/ido/chosa-store";
 import { ROADS, SPOTS, spotLayout, STAIRS, WATER, type XZ } from "@/stages/ido/castle-layout";
 import { QR_SIGN_Y, QrSign } from "@/stages/ido/QrSign";
 import { Board } from "@/stages/life/InariScene";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Crowd } from "@/three/Crowd";
-import { Interactable, isDrag } from "@/three/Interactable";
+import { Interactable } from "@/three/Interactable";
 import { useLayout, type V3 } from "@/three/layout";
 
 /**
@@ -274,31 +272,16 @@ function Zone({ spotId }: { spotId: string }) {
     return parts;
   }, [at, r]);
 
-  // 目当ての 矢印と ヒントの 光（丸の まん中）
-  useEffect(() => {
-    useLayout.setState((s) => ({ targets: { ...s.targets, "chosa-zone": [at[0], 0.6, at[1]] } }));
-  }, [at]);
-
-  const onClick = (e: ThreeEvent<MouseEvent>) => {
-    if (isDrag(e)) return;
-    e.stopPropagation();
-    const play = usePlay.getState();
-    if (play.line || play.panel) return;
-    questEvents.emit(GROUND_EVENT, { x: e.point.x, z: e.point.z });
-  };
+  // 押した 所の 点を 渡す Interactable（目当ての 矢印と ヒントの 光は 丸の まん中）
+  const marker = useMemo<V3>(() => [at[0], 0.6, at[1]], [at]);
 
   return (
     <group>
-      <mesh
-        position={[at[0], 0.025, at[1]]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={ZONE_MAT}
-        onClick={onClick}
-        onPointerOver={() => (document.body.style.cursor = "pointer")}
-        onPointerOut={() => (document.body.style.cursor = "")}
-      >
-        <circleGeometry args={[r, 40]} />
-      </mesh>
+      <Interactable id={GROUND_ID} marker={marker} withPoint>
+        <mesh position={[at[0], 0.025, at[1]]} rotation={[-Math.PI / 2, 0, 0]} material={ZONE_MAT}>
+          <circleGeometry args={[r, 40]} />
+        </mesh>
+      </Interactable>
       <mesh
         position={[at[0], 0.03, at[1]]}
         rotation={[-Math.PI / 2, 0, 0]}
