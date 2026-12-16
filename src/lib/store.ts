@@ -83,6 +83,12 @@ export type HairStyle =
   | "clipbob"
   | "headband";
 export type Figure = "m" | "f";
+export type FaceShape = "classic" | "oval" | "softTaper";
+
+/** 保存されていない人と、まだ知らない形を読み込んだ人は、今までの形のまま。 */
+export function faceShapeOf(value: unknown): FaceShape {
+  return value === "oval" || value === "softTaper" ? value : "classic";
+}
 
 export interface AvatarConfig {
   outfit: Outfit;
@@ -90,6 +96,8 @@ export interface AvatarConfig {
   /** アバターの 声の 性別（未設定の ときは figure に 合わせる。tomy さん 2026-12-10）。 */
   voiceGender?: Figure;
   skin: string;
+  /** 額と目の位置は同じまま、こめかみ・ほお・あごの形を選べる。 */
+  faceShape?: FaceShape;
   hair: string;
   hairStyle: HairStyle;
   glasses: boolean;
@@ -184,6 +192,7 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   pajama: "#a9cdeb",
   figure: "m",
   skin: "#f5d5b8",
+  faceShape: "classic",
   hair: "#4a3326",
   hairStyle: "model",
   glasses: false,
