@@ -47,6 +47,9 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
   const [texts, setTexts] = useState<MailTexts>(EMPTY_MAIL);
   const [phase, setPhase] = useState<Phase>("write");
   const [result, setResult] = useState<MailJudgeResult | null>(null);
+  // 宛先を 自分で 選ぶ メール（似た 名前。docs/design/19_案件の構成.md §15）: 選んだ 候補の 番号と、送る 前に 止まった 文
+  const [toPick, setToPick] = useState<number | null>(null);
+  const [toNote, setToNote] = useState<string | null>(null);
   const calendar = nitteiById(mail.calendar);
   const year = useMemo(() => gameYear(), []);
   const found = useNittei((s) => s.found);
@@ -62,6 +65,29 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
   }, [phase, mail.reply]);
 
   const send = async () => {
+    // 宛先を 選ぶ メール: 送る 前に 宛先を 確かめる（ちがう 宛先では 送らない。だれも まちがえて 送らない）
+    if (mail.toChoices) {
+      const choice = toPick === null ? null : mail.toChoices[toPick];
+      if (!choice) {
+        setToNote(t("mail.toNone"));
+        playSfx("ng");
+        return;
+      }
+      const right = choice.address === mail.to.address;
+      logAnswer({
+        kind: "choice",
+        itemId: `mail:${mail.id}:to`,
+        label: t("mail.toPick"),
+        answer: `${choice.name} (${choice.company})`,
+        result: right ? "ok" : "ng",
+      });
+      if (!right) {
+        setToNote(`${t("mail.toStop")} ${choice.fix ?? ""}`.trim());
+        playSfx("ng");
+        return;
+      }
+      setToNote(null);
+    }
     setPhase("checking");
     const res = await judgeMail(useSettings.getState().geminiKey, mail, texts);
     setResult(res);
@@ -203,6 +229,27 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
             </section>
           )}
 
+          {mail.attach && (
+            <section
+              className="shrink-0 rounded-xl border border-[#d0d7de] bg-white px-3 py-1"
+              data-testid="mail-attach"
+            >
+              <p className="flex items-center gap-2 font-extrabold text-[#1d3557]">
+                <span aria-hidden>📎</span>
+                <RubyText text={t("mail.attach")} />
+                <span className="text-sm text-[#57606a]">
+                  <RubyText text={mail.attach.title} />
+                </span>
+              </p>
+              <ul className="text-base leading-[1.9] font-bold">
+                {mail.attach.lines.map((l, i) => (
+                  <li key={i}>
+                    <RubyText text={l} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section
             className="shrink-0 rounded-xl border-2 border-dashed border-[#9db4cc] bg-white px-3 py-1"
             data-testid="mail-shape"
@@ -244,14 +291,48 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
               <p className="mb-1 font-extrabold text-[#1d3557]">
                 <RubyText text={t("mail.compose")} />
               </p>
-              <Row label={t("mail.toLabel")}>
-                <span
-                  className="rounded-full bg-[#e7eef7] px-3 py-0.5 font-bold"
-                  data-testid="mail-to"
-                >
-                  <RubyText text={mail.to.name} /> &lt;{mail.to.address}&gt;
-                </span>
-              </Row>
+              {mail.toChoices ? (
+                <div className="flex items-start gap-2 py-0.5" data-testid="mail-to-choices">
+                  <span className="w-[5.5rem] shrink-0 pt-1.5 text-sm font-extrabold text-[#57606a]">
+                    <RubyText text={t("mail.toLabel")} />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="text-sm font-bold text-[#57606a]">
+                      <RubyText text={t("mail.toPick")} />
+                    </span>
+                    {mail.toChoices.map((c, i) => (
+                      <button
+                        key={c.address}
+                        type="button"
+                        className={`flex flex-wrap items-center gap-x-3 rounded-xl border-2 px-3 py-0.5 text-left font-bold ${toPick === i ? "border-[#1d3557] bg-[#e7eef7]" : "border-[#d0d7de] bg-white"}`}
+                        onClick={() => {
+                          setToPick(i);
+                          setToNote(null);
+                        }}
+                        data-testid={`mail-to-choice-${i}`}
+                        data-picked={String(toPick === i)}
+                      >
+                        <span className="text-lg">
+                          <RubyText text={c.name} />
+                        </span>
+                        <span className="text-[#57606a]">
+                          <RubyText text={c.company} />
+                        </span>
+                        <span className="text-sm text-[#57606a]">&lt;{c.address}&gt;</span>
+                      </button>
+                    ))}
+                  </span>
+                </div>
+              ) : (
+                <Row label={t("mail.toLabel")}>
+                  <span
+                    className="rounded-full bg-[#e7eef7] px-3 py-0.5 font-bold"
+                    data-testid="mail-to"
+                  >
+                    <RubyText text={mail.to.name} /> &lt;{mail.to.address}&gt;
+                  </span>
+                </Row>
+              )}
               <FieldRow
                 label={subjectField.label}
                 frame={subjectField.frame}
@@ -329,6 +410,15 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
       <footer className="flex min-h-[4.5rem] items-center justify-end gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5">
         {/* 判定は いつも 見える 所（下の 帯）に 出す */}
         <div className="min-w-0 flex-1">
+          {toNote && !done && (
+            <p
+              className="text-lg font-extrabold text-[#b03a2e]"
+              data-testid="mail-to-verdict"
+              data-ok="false"
+            >
+              <RubyText text={toNote} />
+            </p>
+          )}
           {busy && (
             <p className="font-extrabold" data-testid="mail-checking">
               <RubyText text={t("mail.checking")} />

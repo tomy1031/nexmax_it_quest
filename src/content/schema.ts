@@ -196,6 +196,8 @@ export const panelId = z.enum([
   "jiko-listen",
   /** 先輩に 伝える（声で 言う・型を 見て 言う・書く。mode は content/renraku.json の id。docs/design/19_案件の構成.md §3）。 */
   "tsutaeru",
+  /** 整理と 見積もり（mode: board = 聞いた カードを 必ず・できれば・あとでに 分ける・kazoeru = ページを 数えて 金額を 見る。content/seiri.json。docs/design/19_案件の構成.md §15）。 */
+  "seiri",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -841,6 +843,23 @@ export const mailTask = z.object({
   /** AI に わたす 場面の 説明（英語）。 */
   context: z.string().min(1),
   to: z.object({ name: learnerText, address: mailAddress }),
+  /**
+   * 宛先を 自分で 選ぶ（似た 名前の 候補。docs/design/19_案件の構成.md §15）。正しい 候補は to と 同じ address。
+   * ちがう 候補では 送れない（送る 前に 止まって fix を 出す。だれも まちがえて 送らない）。
+   */
+  toChoices: z
+    .array(
+      z.object({
+        name: learnerText,
+        company: learnerText,
+        address: mailAddress,
+        fix: learnerText.optional(),
+      }),
+    )
+    .min(2)
+    .optional(),
+  /** 左に 出す 送る 物（見積もりなど。決まった 行）。 */
+  attach: z.object({ title: learnerText, lines: z.array(learnerText).min(1) }).optional(),
   from: mailAddress,
   /** 架空の 山田さんの 下書き（ていねいで ない 例。名前の ある 登場人物には 書かせない）。無い ときは 左に 予定の 表を 出す。 */
   draft: z
@@ -1546,6 +1565,80 @@ export const renrakuFile = z.object({
   $comment: z.string().optional(),
   items: z.array(renrakuItem).min(1),
 });
+
+// ── 整理と 見積もり（content/seiri.json。docs/design/19_案件の構成.md §15） ──
+
+export const SEIRI_COLUMNS = ["must", "nice", "later"] as const;
+export const seiriColumn = z.enum(SEIRI_COLUMNS);
+export type SeiriColumn = z.infer<typeof seiriColumn>;
+export const SEIRI_SIZES = ["big", "same", "small"] as const;
+export const seiriSize = z.enum(SEIRI_SIZES);
+export type SeiriSize = z.infer<typeof seiriSize>;
+const seiriId = z.string().regex(/^[a-z0-9-]+$/);
+export const seiriCard = z.object({
+  id: seiriId,
+  icon: z.string().min(1),
+  label: learnerText,
+  /** stage3 の ミーティングの どの カードから 来たか（聞いた 人を 出す のに 使う）。 */
+  from: z.object({
+    kind: z.enum(["known", "card", "bonus", "undecided"]),
+    ids: z.array(z.string().min(1)).min(1),
+  }),
+  /** 「必ず」の カード（判定は「必ず」だけ。ほかは「できれば」でも「あとで」でも よい）。 */
+  must: z.boolean(),
+  /** まちがえた ときに 出す 1文（答えの 列の 名前は 書かない）。 */
+  fix: learnerText,
+});
+export type SeiriCard = z.infer<typeof seiriCard>;
+export const seiriPage = z.object({
+  id: seiriId,
+  icon: z.string().min(1),
+  label: learnerText,
+  size: seiriSize,
+  /** ページの 長さ（絵の 段の 数。基準と くらべる）。 */
+  blocks: z.number().int().min(1).max(10),
+});
+export type SeiriPage = z.infer<typeof seiriPage>;
+export const seiriFile = z.object({
+  $comment: z.string().optional(),
+  board: z.object({
+    meeting: z.string().min(1),
+    columns: z
+      .array(
+        z.object({
+          id: seiriColumn,
+          icon: z.string().min(1),
+          label: learnerText,
+          sub: learnerText,
+        }),
+      )
+      .length(3),
+    cards: z.array(seiriCard).min(4),
+    /** 山本社長の 言葉を もう一度 聞く（声と 文）。 */
+    replay: z.array(z.object({ card: seiriId, text: learnerText })).min(1),
+    ladder: hintLadder,
+    reason: z.object({ ask: learnerText, frame: learnerText, fix: learnerText, ok: learnerText }),
+  }),
+  estimate: z.object({
+    base: z.object({
+      label: learnerText,
+      days: z.number().int().min(1),
+      blocks: z.number().int().min(1),
+    }),
+    /** 1日の 値段（円）。 */
+    perDay: z.number().int().min(1),
+    /** 大きさごとの 日数。 */
+    sizes: z.object({
+      big: z.number().int().min(1),
+      same: z.number().int().min(1),
+      small: z.number().int().min(1),
+    }),
+    pages: z.array(seiriPage).min(2),
+    ladder: hintLadder,
+    ladderTotal: hintLadder,
+  }),
+});
+export type SeiriData = z.infer<typeof seiriFile>;
 
 // ── 本番の エラー（content/incidents.json。docs/design/09_チケットと朝礼.md §8） ──
 

@@ -152,6 +152,81 @@
         ["machigai", "bug"],
         ["chorei", "nippo"]
       ]
+    },
+    {
+      "id": "w12",
+      "label": "第12週",
+      "title": "整理と 見積もり",
+      "case": "受託 Aoba",
+      "test": 11,
+      "words": [
+        {
+          "id": "kanarazu"
+        },
+        {
+          "id": "dekireba"
+        },
+        {
+          "id": "atode"
+        },
+        {
+          "id": "yusen"
+        },
+        {
+          "id": "mai"
+        },
+        {
+          "id": "nissu"
+        },
+        {
+          "id": "kijun"
+        },
+        {
+          "id": "fueru"
+        },
+        {
+          "id": "wakeru"
+        },
+        {
+          "id": "niru"
+        },
+        {
+          "id": "kingaku"
+        },
+        {
+          "id": "gokei"
+        },
+        {
+          "id": "mitsumori"
+        },
+        {
+          "id": "riyu"
+        },
+        {
+          "id": "seiri"
+        },
+        {
+          "id": "atesaki"
+        },
+        {
+          "id": "nedan"
+        },
+        {
+          "id": "soshin"
+        },
+        {
+          "id": "kakunin"
+        },
+        {
+          "id": "henji"
+        }
+      ],
+      "apart": [
+        ["kingaku", "nedan"],
+        ["gokei", "nissu"],
+        ["kanarazu", "yusen"],
+        ["seiri", "wakeru"]
+      ]
     }
   ]
 }

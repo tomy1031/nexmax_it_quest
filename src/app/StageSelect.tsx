@@ -48,6 +48,7 @@ import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
+import aobaSeiri from "@content/stages/aoba-seiri.json";
 import security from "@content/stages/security.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { useAuth } from "@/lib/auth";
@@ -105,6 +106,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   shitsumon: "chat",
   denwa: "phone",
   mail: "mail",
+  seiri: "yen",
   ame: "umbrella",
   3: "office",
   shogai: "magnifier",
@@ -311,6 +313,7 @@ export function StageSelect() {
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
+  const seiriOpen = isOpen("seiri");
   const lunchOpen = isOpen("life");
   const lunch2Open = isOpen("life2");
   const nomikaiOpen = isOpen("nomikai");
@@ -1844,6 +1847,26 @@ export function StageSelect() {
                     />
                   )}
 
+                  {/* 整理と 見積もり（Aoba の 受託。docs/design/19_案件の構成.md §15） */}
+                  {tab === "seiri" && (
+                    <StageTicketCard
+                      stageNo="seiri"
+                      badgeKey="select.seiri"
+                      stageId="aoba-seiri"
+                      stage={aobaSeiri}
+                      stops={SEIRI_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#e3f4d6_0%,#f4faec_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#4a7a2e]"
+                      unlocked={seiriOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(
+                          section ? `/stage/aoba-seiri?from=${section}` : "/stage/aoba-seiri",
+                        )
+                      }
+                    />
+                  )}
                   {/* 日程の メール（会議の 日を 決める。docs/design/09_チケットと朝礼.md §13） */}
                   {tab === "mail" && (
                     <StageTicketCard
@@ -2397,6 +2420,12 @@ const DENWA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "phone", key: "denwa.stop1" },
   { img: "memo", key: "denwa.stop2" },
   { img: "bow", key: "denwa.stop3" },
+];
+
+const SEIRI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "seiri.stop1" },
+  { img: "yen", key: "seiri.stop2" },
+  { img: "mail", key: "seiri.stop3" },
 ];
 
 const MAIL_STOPS: readonly { img: string; key: UiKey }[] = [

@@ -101,7 +101,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("protect")).toEqual(["security"]);
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai"]);
     expect(tabs("ses")).toEqual(["skillsheet"]);
-    expect(tabs("aoba")).toEqual([3, "mail", "toritsugi", "denwa"]);
+    expect(tabs("aoba")).toEqual([3, "seiri", "mail", "toritsugi", "denwa"]);
     expect(tabs("deliver")).toEqual(["review", "shogai"]);
     expect(tabs("town1")).toEqual([
       "life2",
@@ -148,8 +148,9 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   it("保存の id は 今までと 同じで、重ならない。前の 並び（2026-12-13）の ステージは 1つも 消えて いない", () => {
     const saves = STAGE_ORDER.map((s) => s.save);
     expect(new Set(saves).size).toBe(saves.length);
-    expect([...saves].sort()).toEqual([...LEGACY_LINE_1213].sort());
-    expect(saves).toHaveLength(31);
+    // 新しく 足した ステージ: aoba-seiri（第12週。docs/design/19_案件の構成.md §15）
+    expect([...saves].sort()).toEqual([...LEGACY_LINE_1213, "aoba-seiri"].sort());
+    expect(saves).toHaveLength(32);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {

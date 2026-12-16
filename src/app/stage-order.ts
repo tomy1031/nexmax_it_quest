@@ -39,7 +39,8 @@ export type StageTab =
   | "shitsumon"
   | "mail"
   | "kyoto"
-  | "skillsheet";
+  | "skillsheet"
+  | "seiri";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
 export type Road = "work" | "life";
@@ -158,8 +159,9 @@ const LINES: readonly Line[] = [
   // ── 仕事 ── SES ネオンモール（第5〜9週。あとで hajimete・shiyosho・shokudo・card・kisha）
   { tab: "skillsheet", save: "skillsheet",  area: "ses",     labelKey: "select.tabSkillsheet", icon: "📄", roof: "#3d5a8a", wall: "#f1f4fa", kind: "tall" },
 
-  // ── 仕事 ── 受託 Aoba（第10〜12週。あとで aoba-seiri）
+  // ── 仕事 ── 受託 Aoba（第10〜12週）
   { tab: 3,            save: "stage3",      area: "aoba",    labelKey: "select.tabStage3",     icon: "🍵", roof: "#479e6c", wall: "#eaf8e5", kind: "shop", adv: "stage3-adv" },
+  { tab: "seiri",      save: "aoba-seiri",  area: "aoba",    labelKey: "select.tabSeiri",      icon: "🧮", roof: "#5f9a3e", wall: "#f1f8e6", kind: "flat" },
   { tab: "mail",       save: "mail",        area: "aoba",    labelKey: "select.tabMail",       icon: "✉️", roof: "#c2577a", wall: "#fdeef3", kind: "flat" },
   { tab: "toritsugi",  save: "toritsugi",   area: "aoba",    labelKey: "select.tabToritsugi",  icon: "📞", roof: "#2a9d8f", wall: "#e7f7f4", kind: "flat" },
   { tab: "denwa",      save: "denwa",       area: "aoba",    labelKey: "select.tabDenwa",      icon: "☎️", roof: "#3394a3", wall: "#e6f6f8", kind: "flat", adv: "denwa-adv" },

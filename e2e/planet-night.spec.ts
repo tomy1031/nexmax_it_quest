@@ -31,6 +31,7 @@ const savedStages = [
   "denwa",
   "shitsumon",
   "mail",
+  "aoba-seiri",
   "skillsheet",
 ];
 
@@ -68,7 +69,7 @@ test("全クリア後の夜の地球儀が軽量・動きを減らす設定で�
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/stages");
   await expect(page.getByTestId("osaka-planet-screen")).toHaveAttribute("data-night", "true");
-  await expect(page.getByTestId("select-progress")).toContainText("31 / 31");
+  await expect(page.getByTestId("select-progress")).toContainText("32 / 32");
   const canvas = page.getByTestId("osaka-planet-canvas").locator("canvas");
   await expect(canvas).toBeVisible({ timeout: 60000 });
   // 安定した角度で、同じ模型を昼と夜に確認しやすくする。
