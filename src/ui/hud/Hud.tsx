@@ -363,7 +363,8 @@ function Verdict() {
     <div className="pointer-events-auto absolute inset-x-0 top-[18%] flex justify-center p-4">
       <div
         role="group"
-        className={`pop flex max-w-2xl cursor-pointer items-center gap-4 rounded-[28px] border-4 px-6 py-5 text-left shadow-2xl ${verdict.ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
+        // せまい 幅（スマホ）では、ボタンを 文の 下の 段に 回す（文が 1字ずつ 縦に ならばない）
+        className={`pop flex max-w-2xl cursor-pointer flex-wrap items-center gap-3 rounded-[28px] border-4 px-4 py-4 text-left shadow-2xl sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-5 ${verdict.ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
         onClick={() => {
           stopSpeak();
           playActions.advance();
@@ -371,11 +372,11 @@ function Verdict() {
         data-testid="verdict"
       >
         <span
-          className={`grid h-16 w-16 shrink-0 place-items-center rounded-full text-3xl font-black text-white ${verdict.ok ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
+          className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-3xl font-black text-white sm:h-16 sm:w-16 ${verdict.ok ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
         >
           {verdict.ok ? <IconCheck className="h-9 w-9" /> : <IconClose className="h-8 w-8" />}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex min-w-[60%] flex-1 flex-col sm:min-w-0">
           <span className="text-sm font-extrabold">
             <RubyText text={t(verdict.ok ? "hud.correct" : "hud.wrong")} />
           </span>
@@ -383,7 +384,7 @@ function Verdict() {
             <RubyText text={verdict.text} />
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-2">
+        <span className="ml-auto flex shrink-0 items-center gap-2">
           <SpeakButton text={verdict.text} who="nexmax" stopPropagation testid="verdict-speak" />
           <button
             type="button"

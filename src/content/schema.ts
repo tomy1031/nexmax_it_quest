@@ -1917,6 +1917,16 @@ export const talk = z.object({
   deepOf: z.string().min(1).optional(),
   /** true なら、会話の 横に 自分の スキルシートを 出す（面接の 練習と 面接。docs/design/12 §6）。 */
   sheet: z.boolean().optional(),
+  /**
+   * true なら、学生が 質問する 練習（irai）。札を「質問しよう」に して、聞き方の 型（hint）を はじめから 見せる
+   * （docs/design/12_1日目の流れ.md §4-2）。
+   */
+  asking: z.boolean().optional(),
+  /**
+   * true なら、キーが あっても「書いて 答える」を えらべる（声でも 書いても よい。学生が 自分の レベルで 選ぶ。
+   * 情報セキュリティの「まず ヘンディさんに 報告」。tomy さん 2026-12-15）。
+   */
+  either: z.boolean().optional(),
 });
 export const talksFile = z.object({
   $comment: z.string().optional(),

@@ -177,6 +177,10 @@ async function ai(page: Page) {
 async function talkVoice(page: Page, mode: string) {
   await expect(page.getByTestId("talk-start")).toBeVisible();
   await page.getByTestId("talk-start").click();
+  // 質問する 練習: 札は「質問しよう」。聞き方の 型が はじめから 見える（ヒントの ボタンは 無い）
+  await expect(page.getByTestId("talk-pattern")).toContainText("か。」");
+  await expect(page.getByTestId("talk-panel")).toContainText("しよう");
+  await expect(page.getByTestId("talk-hint")).toHaveCount(0);
   for (let i = 0; i < 30; i += 1) {
     await page.waitForTimeout(500);
     if (await page.getByTestId("talk-next").isVisible()) break;
@@ -205,6 +209,10 @@ const WRITE: Record<string, [string, string]> = {
 async function talkWrite(page: Page, mode: string) {
   const [miss, ok] = WRITE[mode]!;
   await expect(page.getByTestId("talk-write")).toBeVisible();
+  // 質問する 練習: 札は「質問しよう」。聞き方の 型（「〜は どこに 〜ますか。」など）が はじめから 見える
+  await expect(page.getByTestId("talk-write")).toContainText("しよう");
+  await expect(page.getByTestId("talk-write")).not.toContainText("えよう");
+  await expect(page.getByTestId("talk-pattern")).toContainText("か。」");
   await page.getByTestId("talk-write-input").fill(miss);
   await page.getByTestId("talk-write-check").click();
   await expect(page.getByTestId("talk-write-retry")).toBeVisible();
