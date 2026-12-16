@@ -7512,36 +7512,6 @@
       "example": "面接の 時間を 守ります。"
     },
     {
-      "id": "nyukansho",
-      "word": "入館証",
-      "icon": "🪪",
-      "easy": "ビルに 入る ための カードです。",
-      "en": "entry pass",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "入館証を 首に かけます。"
-    },
-    {
-      "id": "gate",
-      "word": "ゲート",
-      "icon": "🚧",
-      "easy": "カードを タッチして 通る 入口です。",
-      "en": "security gate",
-      "kind": "work",
-      "jlpt": "N3",
-      "example": "ゲートは 1人ずつ 通ります。"
-    },
-    {
-      "id": "kosokai",
-      "word": "高層階",
-      "icon": "🏙️",
-      "easy": "高い ビルの 上の 方の 階です。",
-      "en": "upper floors",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "高層階は 別の エレベーターです。"
-    },
-    {
       "id": "keshiki",
       "word": "景色",
       "icon": "🌇",
