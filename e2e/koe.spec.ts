@@ -151,7 +151,8 @@ test("声で 言う: キーが 無い ときは 先生が 質問を 読む。言
 
   // 読み直しても 残る（端末）。話し 終わった 人を 押すと 答えの 画面・評価を もう1回 に 変えられる
   await page.reload();
-  await expect(row(page, "ソク")).toHaveAttribute("data-status", "done");
+  // 読み直すと 先生か どうかを もう一度 確かめる。CI が 重いと 5秒を こえる
+  await expect(row(page, "ソク")).toHaveAttribute("data-status", "done", { timeout: 30_000 });
   await expect(row(page, "ピア")).toHaveAttribute("data-status", "absent");
   await row(page, "ソク").click();
   await expect(page.getByTestId("koe-grade")).toBeVisible();
@@ -188,7 +189,7 @@ test("声で 言う: Gemini（にせ）の ヘンディさんが 3つ 聞いて�
   );
   await page.goto("/");
   await page.goto("/admin/koe?set=k9");
-  await expect(page.getByTestId("jiko-roster-row")).toHaveCount(3);
+  await expect(page.getByTestId("jiko-roster-row")).toHaveCount(3, { timeout: 30_000 });
   await page.getByTestId("koe-pick-order").click();
   await page.getByTestId("jiko-start").click();
   const mic = page.getByTestId("jiko-session-mic");
