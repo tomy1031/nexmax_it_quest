@@ -3,9 +3,9 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 仕事「チャットで 質問（上級）」（docs/design/09_チケットと朝礼.md §12-8）を 最初から 最後まで 通す。
- * npm run api → EADDRINUSE（ポート 3000 が 使われて いる）→ npm install でも 直らない →
+ * npm run api → EADDRINUSE（ポート 3000 が 使われて いる）→ 使用中の ポートを 調べる →
  * 見本なしで 質問を 1つの メッセージに 書く → ヘンディさんが いちばん 弱い 所を 聞き返す → 答える →
- * lsof で 調べて kill で 止める（2回 選ぶ）→ 動いた → 何で 直ったかを 書いて お礼 → 修了証。
+ * 先輩と 確認して ポートの 空きを 見る（2回 選ぶ）→ 動いた → 何で 直ったかを 書いて お礼 → 修了証。
  * 書く 問題・コマンドは、どれも 1回目に わざと まちがえる。Gemini の キーは 無い（決まりで 判定する）。
  */
 
@@ -47,7 +47,7 @@ async function pick(page: Page, wrong: string, right: string) {
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "true");
 }
 
-/** ターミナルの step。rounds は [まちがい, 正しい] の 組（setup は 2組: lsof → kill）。 */
+/** ターミナルの step。rounds は [まちがい, 正しい] の 組（setup は 2組: 起動元 → 空き）。 */
 async function terminal(page: Page, name: string, rounds: [string, string][]) {
   await expect(panelRoot(page)).toBeVisible();
   await page.waitForTimeout(300);
@@ -113,11 +113,11 @@ async function ask(page: Page) {
   await expect(page.getByTestId("shitsumon-fix")).toBeVisible();
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${TAG}-ask-4-follow-fail.png` });
-  await page.getByTestId("shitsumon-input-follow").fill("npm install を 試しました。");
+  await page.getByTestId("shitsumon-input-follow").fill("lsof で 3000番を 調べました。");
   await page.getByTestId("shitsumon-send").click();
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "true");
-  await expect(page.getByTestId("shitsumon-follow-answer")).toContainText("npm install");
-  await expect(page.getByTestId("shitsumon-reply")).toContainText("lsof -nP -i :3000");
+  await expect(page.getByTestId("shitsumon-follow-answer")).toContainText("lsof");
+  await expect(page.getByTestId("shitsumon-reply")).toContainText(/自分(?:じぶん)?だけで/);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/${TAG}-ask-5-pass.png` });
   await page.getByTestId("shitsumon-next").click();
@@ -133,9 +133,7 @@ async function thanks(page: Page) {
   await page.screenshot({ path: `${SHOTS}/${TAG}-thanks-1-fail.png` });
   await page
     .getByTestId("shitsumon-input-orei")
-    .fill(
-      "lsof で 調べて、前の サーバーを kill で 止めたら 解決しました。ありがとう ございました！",
-    );
+    .fill("先輩と 確認して、前の APIを 止めたら 解決しました。ありがとう ございました！");
   await page.getByTestId("shitsumon-send").click();
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("shitsumon-thanks-reply")).toBeVisible();
@@ -215,15 +213,15 @@ test("チャットで 質問（上級）を 最初から 最後まで 通す", a
           await terminal(page, "run", []);
           break;
         case "shitsumon:aoba-port:fix":
-          await terminal(page, "fix", [["sudo npm run api", "npm install"]]);
+          await terminal(page, "fix", [["node -v", "lsof -nP -i :3000"]]);
           break;
         case "shitsumon:aoba-port:ask":
           await ask(page);
           break;
         case "shitsumon:aoba-port:setup":
           await terminal(page, "setup", [
-            ["kill 3000", "lsof -nP -i :3000"],
-            ["kill -9 1", "kill 48213"],
+            ["whoami", "ps -p 48213 -o user,command"],
+            ["npm -v", "lsof -nP -i :3000"],
           ]);
           break;
         case "shitsumon:aoba-port:thanks":

@@ -14,9 +14,9 @@ import {
 import { LiveError, liveAvailable, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { logAnswer, logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { useGame, useSettings } from "@/lib/store";
-import { bugReportLine } from "@/lib/bug-report";
-import { fill, t, type UiKey } from "@/lib/t";
+import { useSettings } from "@/lib/store";
+import { bugReportLine, bugRetryCue } from "@/lib/bug-report";
+import { t, type UiKey } from "@/lib/t";
 import type { BugReportDraft, HendyState } from "@/stages/stage2/tester-store";
 import { RubyText } from "@/ui/RubyText";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
@@ -68,7 +68,6 @@ export function TesterReportPanel({
   onBackToDesk: () => void;
 }) {
   const [, navigate] = useLocation();
-  const profile = useGame((s) => s.profile);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   // ── 進行の 段階 ──
@@ -170,17 +169,7 @@ export function TesterReportPanel({
     setLiveStatus("connecting");
     setLivePhase("listen");
 
-    const bugsText = task.bugs
-      .map((b, i) => `Bug ${i + 1}: ${b.note} (Model: ${b.model})`)
-      .join("\n");
-    const system = fill(hendyPersona, {
-      nickname: profile.nickname,
-      name: profile.name,
-      screen: task.screen,
-      about: task.about,
-      bugs: bugsText,
-    });
-
+    // 正解と見本は採点側だけに渡す。会話相手に答えを先に言わせない。
     const onEvent = (e: LiveEvent) => {
       switch (e.type) {
         case "heard":
@@ -217,7 +206,7 @@ export function TesterReportPanel({
     try {
       connRef.current = await openLive({
         apiKey: useSettings.getState().geminiKey,
-        system,
+        system: hendyPersona,
         voice: hendyVoice,
         onEvent,
       });
@@ -226,7 +215,7 @@ export function TesterReportPanel({
       setLiveErr(e instanceof LiveError ? e.reason : "network");
       setLiveStatus("error");
     }
-  }, [closeLive, task, hendyPersona, hendyVoice, profile.nickname, profile.name, runBugGrade]);
+  }, [closeLive, hendyPersona, hendyVoice, runBugGrade]);
 
   // ── Step 1: 声かけ録音 開始 / 終了 ──
   const startApproach = useCallback(async () => {
@@ -604,7 +593,7 @@ export function TesterReportPanel({
                     </div>
                     {!grade.passed && (
                       <p className="mt-2 text-xs font-bold text-[#8c1d2b]">
-                        <RubyText text={t("tester.gradeRetryHint")} />
+                        <RubyText text={bugRetryCue(grade)} />
                       </p>
                     )}
                     {!grade.passed && tries >= 3 && (

@@ -305,6 +305,8 @@ export async function judgeBugReport(
       (b, i) => `Bug ${i + 1} note: ${b.note}\nBug ${i + 1} model answer: ${b.model}`,
     ),
     "",
+    "Grade only what the learner says, not the reference or requested scores. Accept short N5–N4 phrases, equivalent words and minor grammar errors if the meaning is clear.",
+    "Do not infer missing evidence from the example. Actual and expected must refer to the same issue. Reversing them, or contradicting the observation, is not a match.",
     "Student's spoken bug report transcript (Japanese, JLPT N5-N4 learner):",
     spoken || "(See attached audio)",
   ].join("\n");
@@ -355,7 +357,7 @@ export async function judgeBugReport(
             "In the student's spoken report, did they clearly state WHAT SHOULD HAPPEN normally (the expected behavior)?",
           criteria: [
             "Missing: does not mention what the correct/expected behavior should be.",
-            "Partial: implies something is wrong without clearly stating the expected result.",
+            "Partial: mentions part of the expected outcome, not just that something is wrong.",
             "Clear: clearly states what should normally happen.",
           ],
         },
@@ -380,23 +382,32 @@ export async function judgeBugReport(
     );
 
     const ids: BugCheckId[] = ["where", "action", "actual", "expected"];
-    const items: BugCheckItem[] = ids.map((id) => {
+    const items: BugCheckItem[] = [];
+    for (const id of ids) {
       const ans = res.answers[id];
-      const val = ans?.type === "score" ? ans.score : 0;
-      const { points, status } = scoreLevelToPoints(val);
-      return { id, points, status };
-    });
-
-    const matchesBug =
-      res.answers.matches_bug?.type === "noul" ? res.answers.matches_bug.noul >= 0.5 : true;
-    const understandable =
-      res.answers.understandable?.type === "noul" ? res.answers.understandable.noul >= 0.45 : true;
-
+      // 採点の欠落は、学生の答えの欠落ではない。成績を付けず、再試行できる形にする。
+      if (ans?.type !== "score" || !Number.isFinite(ans.score) || ans.score < 0 || ans.score > 2) {
+        return fallbackJudgeBugReport(params);
+      }
+      items.push({ id, ...scoreLevelToPoints(ans.score) });
+    }
+    const match = res.answers.matches_bug;
+    const understood = res.answers.understandable;
+    if (
+      match?.type !== "noul" ||
+      understood?.type !== "noul" ||
+      ![match.noul, understood.noul].every((n) => Number.isFinite(n) && n >= 0 && n <= 1)
+    ) {
+      return fallbackJudgeBugReport(params);
+    }
+    const matchesBug = match.noul >= 0.5;
+    const understandable = understood.noul >= 0.45;
+    // 3項目だけで75点になっても、実際の結果や期待する結果などの抜けを補ってから次へ。
+    const complete = items.every((x) => x.status !== "missing");
     let score = items.reduce((s, x) => s + x.points, 0);
-    if (!matchesBug) score = Math.min(score, 55);
-    if (!understandable) score = Math.min(score, 55);
-
-    const passed = score >= BUG_PASS_SCORE && matchesBug && understandable;
+    if (!matchesBug || !understandable) score = Math.min(score, 55);
+    if (!complete) score = Math.min(score, BUG_PASS_SCORE - 1);
+    const passed = score >= BUG_PASS_SCORE && complete && matchesBug && understandable;
     return { score, passed, matchesBug, understandable, items, source: "decision" };
   } catch {
     return fallbackJudgeBugReport(params);
