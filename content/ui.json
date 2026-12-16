@@ -1583,6 +1583,8 @@
     "cert.date": "日付",
     "cert.save": "画像で 保存",
     "cert.back": "ステージを 選ぶ",
+    "cert.nextRequiredStart": "つぎ：%stage%を はじめる",
+    "cert.nextRequiredResume": "つぎ：%stage%の つづきから",
     "cert.name": "名前",
     "cert.company": "ネクストメイク インターン生",
     "food.sign2": "キッチン ひまわり",
