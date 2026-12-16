@@ -132,6 +132,8 @@ export const sceneId = z.enum([
   "kyoto-eki",
   /** 稲荷駅の 前から 伏見稲荷大社（大きい 鳥居・手水舎・本殿・千本鳥居・おみやげの 店。§6-1）。 */
   "inari",
+  /** 大阪城の 入口（門・立て札・石垣の 一部。自社開発 IDO。docs/design/19_案件の構成.md §23）。全体は 現地調査（ido-chosa）で 作る。 */
+  "osaka-castle",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -198,6 +200,8 @@ export const panelId = z.enum([
   "jiko-prep",
   /** 自己紹介タイムを 聞く（今 話して いる 人と 問題を 1つ。先生の「次へ 進む」で 進む。docs/design/17_自己紹介.md）。 */
   "jiko-listen",
+  /** IDO の スマホの 画面（mode: start = 言葉・国・年 ／ story:<id> = 物語 ／ ticket = 値段と 買う ／ map = 地図 ／ write = どこが 見たいか 1文で 書く。content/ido.json。docs/design/19_案件の構成.md §23-3）。 */
+  "ido",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -2939,6 +2943,61 @@ export const jikoFile = z.object({
 });
 export type JikoData = z.infer<typeof jikoFile>;
 export type JikoCard = z.infer<typeof jikoCard>;
+
+// ── IDO（自社開発の 観光の アプリ。content/ido.json。docs/design/19_案件の構成.md §23-3） ──
+
+const idoChoice = z.object({ id: z.string().regex(/^[a-z0-9-]+$/), label: learnerText });
+/** 物語の 1こま（絵 1枚と 文 1つ。文は 30字まで。絵が 無い ときは icon を 出す）。 */
+const idoFrame = z.object({
+  text: learnerText,
+  icon: z.string().min(1),
+  /** public/img/ido/ の 絵（まだ 無い。置けば そのまま 替わる）。 */
+  img: z
+    .string()
+    .regex(/^[a-z0-9-]+\.webp$/)
+    .optional(),
+});
+export const idoStory = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** スポットの 名前（地図の 点にも 出す）。 */
+  spot: learnerText,
+  /** 無料で 見られる 1本か（ほかは チケットで 開く）。 */
+  free: z.boolean().optional(),
+  /** 地図の 上の 場所（左上からの %）。 */
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  frames: z.array(idoFrame).min(1).max(3),
+});
+export const idoShop = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  kind: z.enum(["eat", "stay", "buy", "do"]),
+  name: learnerText,
+  icon: z.string().min(1),
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+});
+export const idoPlace = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** 場所の 名前（スマホの 上に 出す）。 */
+  name: learnerText,
+  /** チケットの 値段（円。作り物）。 */
+  price: z.number().int().min(0),
+  stories: z.array(idoStory).min(1),
+  shops: z.array(idoShop),
+});
+export const idoFile = z.object({
+  $comment: z.string().optional(),
+  /** はじめに 聞く こと（表示の 言葉・国・年）。 */
+  start: z.object({
+    langs: z.array(idoChoice).min(2),
+    countries: z.array(idoChoice).min(2),
+    ages: z.array(idoChoice).min(2),
+  }),
+  places: z.array(idoPlace).min(1),
+});
+export type IdoData = z.infer<typeof idoFile>;
+export type IdoPlace = z.infer<typeof idoPlace>;
+export type IdoStory = z.infer<typeof idoStory>;
 
 // ── 単語 セットと 単語 テスト（content/word-sets.json。docs/design/04_ことばと読む補助.md §12） ──
 

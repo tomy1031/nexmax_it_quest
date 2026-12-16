@@ -34,6 +34,7 @@ import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
+import idoShiru from "@content/stages/ido-shiru.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -112,6 +113,8 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "neon-meeting": "office",
   "kyoto-eki": "station",
   inari: "kyoto",
+  // 自社開発 IDO の 大阪城（観光地。町に 入れる）
+  "osaka-castle": "town",
 };
 
 export function placeOfScene(scene: string | null | undefined): PlaceId | undefined {
@@ -162,6 +165,7 @@ const STAGES = [
   ame,
   skillsheet,
   kyoto,
+  idoShiru,
 ] as {
   sections: SectionLike[];
 }[];

@@ -142,6 +142,7 @@ export function createOsakaPlanetTexture(
     ses: night ? "#704a50" : "#ffe5de",
     aoba: night ? "#564c80" : "#ece4ff",
     deliver: night ? "#3c6870" : "#ddf6f2",
+    ido: night ? "#704a50" : "#ffe9df",
     town1: night ? "#44608c" : "#dff3ff",
     town2: night ? "#6e5c52" : "#fff3d6",
     town3: night ? "#564c80" : "#efe8ff",

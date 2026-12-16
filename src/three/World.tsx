@@ -10,6 +10,8 @@ import { isLifeScene } from "@/stages/life/scene-ids";
 import { LifeScene } from "@/stages/life/scenes";
 import { isSesScene } from "@/stages/ses/scene-ids";
 import { SesScene } from "@/stages/ses/scenes";
+import { isIdoScene } from "@/stages/ido/scene-ids";
+import { IdoScene } from "@/stages/ido/scenes";
 import { CameraRig } from "@/three/CameraRig";
 import { FpsWatch } from "@/three/FpsWatch";
 import { ClickRing, Companion, HintMarker, ObjectiveMarker } from "@/three/helpers";
@@ -66,6 +68,8 @@ export function World() {
             <Stage2Scene key={sceneKey} id={scene} />
           ) : isSesScene(scene) ? (
             <SesScene key={sceneKey} id={scene} />
+          ) : isIdoScene(scene) ? (
+            <IdoScene key={sceneKey} id={scene} />
           ) : (
             <Stage1Scene key={sceneKey} id={scene} />
           ))}

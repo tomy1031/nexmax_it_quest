@@ -58,6 +58,7 @@ import {
   iraiFile,
   kintaiFile,
   yukyuFile,
+  idoFile,
   dressCodeFile,
   dayClockFile,
   commuteFile,
@@ -212,6 +213,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/jiko.json", jikoFile],
   // 単語 セットと 単語 テスト（docs/design/04_ことばと読む補助.md §12）
   ["content/word-sets.json", wordSetsFile],
+  // IDO の スマホの 画面（docs/design/19_案件の構成.md §23-3）
+  ["content/ido.json", idoFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);

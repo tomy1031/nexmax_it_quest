@@ -1098,6 +1098,33 @@
       "en": "Many Japanese people bring a small box of sweets (omiyage) to the office after a trip, so coworkers can each take one. It is not a rule, but it is a friendly custom and a good way to start a conversation about your weekend.",
       "image": "/img/nexmax/hello.webp",
       "pose": "hello"
+    },
+    {
+      "id": "ido-name",
+      "title": "IDO の 名前",
+      "text": "IDOには、いろいろな 意味が あります。",
+      "more": "異土・移動・緯度・I do の 4つです。",
+      "en": "The name IDO has several meanings: 異土 (ido, a faraway land), 移動 (idō, moving around), 緯度 (ido, latitude) and \"I do\". It is a sightseeing guide: tourists scan a QR code, watch a short free story, and buy a ticket to open the guide and map for the whole area.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ido-rei",
+      "title": "IDO を 使って いる 町",
+      "text": "徳島県の 三好市でも、IDOを 使って います。",
+      "more": "QRで 物語を 見て、チケットで 地図が 開きます。",
+      "en": "Miyoshi City in Tokushima Prefecture uses IDO. Visitors scan a QR code at a spot to watch its story for free; with a ticket, the stories and map of the whole area open. (This app shows a made-up screen, not the real one.)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "jishakaihatsu",
+      "title": "自社開発",
+      "text": "自社開発は、自分たちで 決めます。",
+      "more": "値段も、どこまで 無料かも 決めます。",
+      "en": "In in-house development (自社開発), your team decides everything: what to make, the price, and how much is free. If nobody buys it, no money comes in, so the team is also responsible for the result. You keep improving the service after release.",
+      "image": "/img/nexmax/build.webp",
+      "pose": "build"
     }
   ]
 }

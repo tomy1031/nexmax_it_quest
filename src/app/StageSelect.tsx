@@ -50,6 +50,7 @@ import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import security from "@content/stages/security.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
+import idoShiru from "@content/stages/ido-shiru.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -88,6 +89,8 @@ const AREA_BG_IMG: Record<AreaTheme, string> = {
   ses: "img/ui/bg-area-work.webp",
   aoba: "img/ui/bg-area-team.webp",
   deliver: "img/ui/bg-area-work.webp",
+  // 自社開発 IDO の 絵は まだ 無い。町の 生活の 絵を 借りる
+  ido: "img/ui/bg-area-life.webp",
   town1: "img/ui/bg-area-life.webp",
   town2: "img/ui/bg-area-kurashi.webp",
   town3: "img/ui/bg-area-life.webp",
@@ -126,6 +129,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   kyuryo: "yen",
   kyoto: "ticket",
   skillsheet: "handshake",
+  "ido-shiru": "ticket",
 };
 
 /** ステージ数ごとの 曲がり道ノード座標（%）。左下の 3D アバターと重ならない 芝生エリアに 配置。 */
@@ -308,6 +312,7 @@ export function StageSelect() {
   const nippoOpen = isOpen("nippo");
   const reviewOpen = isOpen("review");
   const skillOpen = isOpen("skillsheet");
+  const idoShiruOpen = isOpen("ido-shiru");
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
@@ -573,8 +578,8 @@ export function StageSelect() {
             @media (min-width: 1120px) and (min-height: 650px) {
               .osaka-globe { right: 318px; }
               .osaka-route { position:absolute; right:20px; top:76px; bottom:16px;
-                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(60px,1fr); overflow-y:auto;
-                padding:12px; gap:5px; }
+                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(52px,1fr); overflow-y:auto;
+                padding:10px; gap:4px; }
               .osaka-route button { padding: 2px 10px; gap: 12px; }
               .osaka-route button > img { width: min(6.4vh,52px); height: min(6.4vh,52px); }
               .osaka-route .route-title { font-size: 14px; }
@@ -1825,6 +1830,25 @@ export function StageSelect() {
                     />
                   )}
 
+                  {/* 自社開発：IDO を 知る（docs/design/19_案件の構成.md §23） */}
+                  {tab === "ido-shiru" && (
+                    <StageTicketCard
+                      stageNo="ido-shiru"
+                      badgeKey="select.idoShiru"
+                      stageId="ido-shiru"
+                      stage={idoShiru}
+                      stops={IDO_SHIRU_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#ffe3d6_0%,#fff6ea_55%,#e3f3ff_100%)]"
+                      badgeBg="bg-[#a8432c]"
+                      unlocked={idoShiruOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/ido-shiru?from=${section}` : "/stage/ido-shiru")
+                      }
+                    />
+                  )}
+
                   {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
                   {tab === "denwa" && (
                     <StageTicketCard
@@ -2385,6 +2409,12 @@ const SKILLSHEET_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "skillsheet.stop1" },
   { img: "speak", key: "skillsheet.stop2" },
   { img: "office", key: "skillsheet.stop3" },
+];
+
+const IDO_SHIRU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "office", key: "idoShiru.stop1" },
+  { img: "smartphone", key: "idoShiru.stop2" },
+  { img: "memo", key: "idoShiru.stop3" },
 ];
 
 const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [

@@ -152,6 +152,81 @@
         ["machigai", "bug"],
         ["chorei", "nippo"]
       ]
+    },
+    {
+      "id": "w21",
+      "label": "第21週",
+      "title": "観光と 企画",
+      "case": "自社開発 IDO",
+      "test": 20,
+      "words": [
+        {
+          "id": "jishakaihatsu"
+        },
+        {
+          "id": "service"
+        },
+        {
+          "id": "kikaku"
+        },
+        {
+          "id": "kanko"
+        },
+        {
+          "id": "kankokyaku"
+        },
+        {
+          "id": "shiro"
+        },
+        {
+          "id": "rekishi"
+        },
+        {
+          "id": "monogatari"
+        },
+        {
+          "id": "doga"
+        },
+        {
+          "id": "muryo"
+        },
+        {
+          "id": "yuryo"
+        },
+        {
+          "id": "tsuzuki"
+        },
+        {
+          "id": "ticket"
+        },
+        {
+          "id": "nedan"
+        },
+        {
+          "id": "chizu"
+        },
+        {
+          "id": "basho"
+        },
+        {
+          "id": "oku"
+        },
+        {
+          "id": "erabu"
+        },
+        {
+          "id": "gengo"
+        },
+        {
+          "id": "kokuseki"
+        }
+      ],
+      "apart": [
+        ["muryo", "yuryo"],
+        ["kanko", "kankokyaku"],
+        ["ticket", "nedan"],
+        ["monogatari", "rekishi"]
+      ]
     }
   ]
 }

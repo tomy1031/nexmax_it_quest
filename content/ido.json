@@ -1,0 +1,96 @@
+{
+  "$comment": "IDO（ネクストメイクの 観光の アプリ）の スマホの 画面の データ（docs/design/19_案件の構成.md §23-3）。画面は 形を 似せた 作り物（本物の 動画・絵は 使わない）。物語の 文は docs/research/大阪城.md の 確かめた 事実だけで 書く。値段・店の 名前は 作り物。あとの ido-kikaku・ido-compe も 同じ 形で 場所（places）を 足す。",
+  "start": {
+    "langs": [
+      { "id": "ja", "label": "日本語" },
+      { "id": "en", "label": "English" },
+      { "id": "zh", "label": "繁体字" }
+    ],
+    "countries": [
+      { "id": "kh", "label": "カンボジア" },
+      { "id": "jp", "label": "日本" },
+      { "id": "us", "label": "アメリカ" },
+      { "id": "other", "label": "その ほか" }
+    ],
+    "ages": [
+      { "id": "10", "label": "10代" },
+      { "id": "20", "label": "20代" },
+      { "id": "30", "label": "30代" },
+      { "id": "40", "label": "40代から 上" }
+    ]
+  },
+  "places": [
+    {
+      "id": "osaka-castle",
+      "name": "大阪城",
+      "price": 1500,
+      "stories": [
+        {
+          "id": "tenshu",
+          "spot": "天守閣",
+          "free": true,
+          "x": 50,
+          "y": 28,
+          "frames": [
+            {
+              "text": "1583年、豊臣秀吉が 城を 作り始めました。",
+              "icon": "🏗️",
+              "img": "tenshu-1.webp"
+            },
+            { "text": "1615年、戦いで 城が 焼けました。", "icon": "🔥", "img": "tenshu-2.webp" },
+            {
+              "text": "1931年、市民の 寄付で 天守閣が できました。",
+              "icon": "🏯",
+              "img": "tenshu-3.webp"
+            }
+          ]
+        },
+        {
+          "id": "otemon",
+          "spot": "大手門",
+          "x": 30,
+          "y": 74,
+          "frames": [
+            { "text": "1628年に できた 門です。", "icon": "🚪" },
+            { "text": "国の 重要文化財です。", "icon": "📜" }
+          ]
+        },
+        {
+          "id": "takoishi",
+          "spot": "蛸石",
+          "x": 46,
+          "y": 52,
+          "frames": [
+            { "text": "1624年の 石垣の 大きい 石です。", "icon": "🪨" },
+            { "text": "重さは 108トンです。", "icon": "⚖️" },
+            { "text": "蛸に 見える もようが あります。", "icon": "🐙" }
+          ]
+        },
+        {
+          "id": "hokoku",
+          "spot": "豊国神社",
+          "x": 70,
+          "y": 46,
+          "frames": [
+            { "text": "豊臣秀吉を まつる 神社です。", "icon": "⛩️" },
+            { "text": "1961年に ここへ うつりました。", "icon": "🚚" }
+          ]
+        }
+      ],
+      "shops": [
+        {
+          "id": "takoyaki",
+          "kind": "eat",
+          "name": "たこやき まる",
+          "icon": "🐙",
+          "x": 18,
+          "y": 60
+        },
+        { "id": "onigiri", "kind": "eat", "name": "おにぎりの 店", "icon": "🍙", "x": 82, "y": 74 },
+        { "id": "hotel", "kind": "stay", "name": "ホテル さくら", "icon": "🏨", "x": 86, "y": 22 },
+        { "id": "omiyage", "kind": "buy", "name": "おみやげの 店", "icon": "🎁", "x": 16, "y": 30 },
+        { "id": "kimono", "kind": "do", "name": "着物の 体験", "icon": "👘", "x": 62, "y": 82 }
+      ]
+    }
+  ]
+}
