@@ -22,6 +22,7 @@ import hajimeteJson from "@content/stages/hajimete.json";
 import shiyoshoJson from "@content/stages/shiyosho.json";
 import shokudoJson from "@content/stages/shokudo.json";
 import cardJson from "@content/stages/card.json";
+import kishaJson from "@content/stages/kisha.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
 import kintaiJson from "@content/stages/kintai.json";
 import yukyuJson from "@content/stages/yukyu.json";
@@ -80,6 +81,7 @@ const STAGES: Record<string, StageFile> = {
   shiyosho: shiyoshoJson as StageFile,
   shokudo: shokudoJson as StageFile,
   card: cardJson as StageFile,
+  kisha: kishaJson as StageFile,
   kyuryo: kyuryoJson as StageFile,
   kintai: kintaiJson as StageFile,
   yukyu: yukyuJson as StageFile,

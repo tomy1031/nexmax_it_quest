@@ -37,6 +37,7 @@ import hajimete from "@content/stages/hajimete.json";
 import shiyosho from "@content/stages/shiyosho.json";
 import shokudo from "@content/stages/shokudo.json";
 import card from "@content/stages/card.json";
+import kisha from "@content/stages/kisha.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
@@ -173,6 +174,7 @@ const STAGES = [
   shiyosho,
   shokudo,
   card,
+  kisha,
   kyoto,
 ] as {
   sections: SectionLike[];

@@ -43,7 +43,8 @@ export type StageTab =
   | "hajimete"
   | "shiyosho"
   | "shokudo"
-  | "card";
+  | "card"
+  | "kisha";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
 export type Road = "work" | "life";
@@ -159,12 +160,13 @@ const LINES: readonly Line[] = [
   { tab: "nippo",      save: "nippo",       area: "request", labelKey: "select.tabNippo",      icon: "📝", roof: "#e08a3c", wall: "#fff4e6", kind: "flat" },
   { tab: "kintai",     save: "kintai",      area: "request", labelKey: "select.tabKintai",     icon: "⏰", roof: "#d9772b", wall: "#fff1e2", kind: "flat" },
 
-  // ── 仕事 ── SES ネオンモール（第5〜9週。あとで card・kisha）
+  // ── 仕事 ── SES ネオンモール（第5〜9週。帰社日 kisha が 最後。受託 Aoba は kisha を 終えると 開く）
   { tab: "skillsheet", save: "skillsheet",  area: "ses",     labelKey: "select.tabSkillsheet", icon: "📄", roof: "#3d5a8a", wall: "#f1f4fa", kind: "tall" },
   { tab: "hajimete",   save: "hajimete",    area: "ses",     labelKey: "select.tabHajimete",   icon: "🪪", roof: "#2f7f86", wall: "#eef7f6", kind: "tall" },
   { tab: "shiyosho",   save: "shiyosho",    area: "ses",     labelKey: "select.tabShiyosho",   icon: "🧩", roof: "#5a4fb0", wall: "#f1effb", kind: "tall" },
   { tab: "shokudo",    save: "shokudo",     area: "ses",     labelKey: "select.tabShokudo",    icon: "🍱", roof: "#d9674f", wall: "#fff3ee", kind: "shop" },
   { tab: "card",       save: "card",        area: "ses",     labelKey: "select.tabCard",       icon: "🪪", roof: "#2f6f86", wall: "#eef6f8", kind: "tall" },
+  { tab: "kisha",      save: "kisha",       area: "ses",     labelKey: "select.tabKisha",      icon: "🏢", roof: "#3d5a80", wall: "#eef2f8", kind: "flat" },
 
   // ── 仕事 ── 受託 Aoba（第10〜12週。あとで aoba-seiri）
   { tab: 3,            save: "stage3",      area: "aoba",    labelKey: "select.tabStage3",     icon: "🍵", roof: "#479e6c", wall: "#eaf8e5", kind: "shop", adv: "stage3-adv" },

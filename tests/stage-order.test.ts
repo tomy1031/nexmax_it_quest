@@ -100,7 +100,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("tickets")).toEqual([]);
     expect(tabs("protect")).toEqual(["security"]);
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai"]);
-    expect(tabs("ses")).toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card"]);
+    expect(tabs("ses")).toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card", "kisha"]);
     expect(tabs("aoba")).toEqual([3, "mail", "toritsugi", "denwa"]);
     expect(tabs("deliver")).toEqual(["review", "shogai"]);
     expect(tabs("town1")).toEqual([
@@ -149,9 +149,9 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     const saves = STAGE_ORDER.map((s) => s.save);
     expect(new Set(saves).size).toBe(saves.length);
     // 前の 並びより 後に 足した ステージ（はじめての 日・仕様書・社員食堂・カードが ない）を 除くと、前の 並びと 同じ
-    const added = ["hajimete", "shiyosho", "shokudo", "card"];
+    const added = ["hajimete", "shiyosho", "shokudo", "card", "kisha"];
     expect(saves.filter((s) => !added.includes(s)).sort()).toEqual([...LEGACY_LINE_1213].sort());
-    expect(saves).toHaveLength(35);
+    expect(saves).toHaveLength(36);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -208,7 +208,9 @@ describe("開く 条件", () => {
     expect(openOf(workUntil("shiyosho")).get(3)).toBe(false);
     expect(openOf(workUntil("shokudo")).get("card")).toBe(true);
     expect(openOf(workUntil("shokudo")).get(3)).toBe(false);
-    expect(openOf(workUntil("card")).get(3)).toBe(true);
+    expect(openOf(workUntil("card")).get("kisha")).toBe(true);
+    expect(openOf(workUntil("card")).get(3)).toBe(false);
+    expect(openOf(workUntil("kisha")).get(3)).toBe(true);
     expect(openOf(workUntil("denwa")).get("review")).toBe(true);
   });
 

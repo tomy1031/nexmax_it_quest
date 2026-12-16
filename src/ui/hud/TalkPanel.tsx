@@ -14,7 +14,13 @@ import { FURIGANA } from "@/lib/furigana-index";
 import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-check";
 import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
 import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
-import { firstKeiken, keikenTexts, sheetForReading, useSkillSheet } from "@/lib/skillsheet";
+import {
+  firstKeiken,
+  genbaLines,
+  keikenTexts,
+  sheetForReading,
+  useSkillSheet,
+} from "@/lib/skillsheet";
 import { usePlay } from "@/stages/play-store";
 import { SkillSheetPaper } from "@/ui/hud/SkillSheetPanel";
 import { speakText } from "@/lib/speak-text";
@@ -1081,6 +1087,7 @@ function TalkSheet() {
         face
         compact
         keikenLines={keikenTexts(sheet)}
+        genba={genbaLines(sheet)}
       />
     </div>
   );
