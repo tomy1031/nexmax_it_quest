@@ -74,9 +74,16 @@ const K = 0.88;
 /** 銭湯（向かいの列。前は看板建築だった所）。 */
 const SENTO_X = 11;
 const SENTO_S = 0.8;
-/** 商店街の入口（交差する道の西の列の北）。 */
-const ARCADE_Z = 27;
-/** 小さい公園（交差する道の東の列の北。x=39〜47・z=12.6〜20.6）。 */
+/**
+ * 商店街の入口（向かいの列の東の はし。門は 歩く 道の 方を 向く）。
+ * 前は 交差する道の 西の 列の 北（z=27）に あったが、歩く 道から 見えず、町の 場所の ピンが 関係ない 所に
+ * うかんで 見えた（tomy さん 2026-12-16）ので、家の 前の 歩道から 見える 所に 動かした。
+ */
+const ARCADE_X = 22.7;
+/**
+ * 小さい公園（交差する道の東の列の北。x=39〜47・z=12.6〜20.6）。
+ * 角の 店を のけて、メトロの 入口の 通りまで 広げた（x=39〜42.8・z=4〜12.6。横断歩道を わたった 所から 見える。tomy さん 2026-12-16）。
+ */
 const PARK = { x: 43, z: 16.6 };
 /** 駅前の大きな商業ビル（メトロの入口の通りの つきあたりの 南。遠景）。 */
 const DEPART: Place = { p: [86, 0, -26], r: RE, s: 0.75 };
@@ -93,14 +100,14 @@ const BUILDINGS: B[] = [
   ["town/zakkyo2", K, RPI, 13.7, -14],
   ["town/sento", SENTO_S, RPI, 13.7, SENTO_X],
   ["town/diner", 1, RPI, 13.7, 18],
-  ["town/kanban2", K, RPI, 13.7, 23.8],
+  // 商店街の入口（アーケードの門。歩く 道から 見える）
+  ["town/arcade", 0.8, RPI, 13.7, ARCADE_X],
   // 交差する道の西の列
   ["town/kanban1", K, RW, 25.2, -12.8],
   ["town/kanban1", K, RW, 25.2, -16.8],
   ["town/zakkyo2", K, RW, 25.2, -24.1],
   ["town/kanban2", K, RW, 25.2, -33.6],
-  // 商店街の入口（アーケードの門。交差する道から 西へ 入る）
-  ["town/arcade", 0.85, RW, 25.2, ARCADE_Z],
+  ["town/kanban2", K, RW, 25.2, 27],
   ["town/zakkyo1", K, RW, 25.2, 33.9],
   // 交差する道の東の列（横断歩道を わたった 角に 交番。信号の 向こうに 見える）
   ["town/koban", K, RE, 38.8, -4.35],
@@ -112,7 +119,7 @@ const BUILDINGS: B[] = [
   ["town/kanban1", K, RE, 38.8, 33.6],
   // メトロの入口のある通り（南はコンビニ・北の列）
   ["town/konbini", 0.75, R0, -0.4, 55.8],
-  ["town/kanban1", K, RPI, 3.6, 40.8],
+  // （x=38.5〜42.8 は 公園の 入口。Park）
   ["town/diner", 1, RPI, 3.6, 44.8],
   ["town/zakkyo1", K, RPI, 3.6, 50.5],
   ["town/kanban2", K, RPI, 3.6, 57.2],
@@ -250,8 +257,8 @@ const FAR: Place[] = Array.from({ length: 16 }, (_, i) => {
 });
 
 const GINKGO: Place[] = [
-  // 向かいの歩道（イチョウ並木）
-  ...[-18, -10, -2, 6, 14, 22].map((x) => ({
+  // 向かいの歩道（イチョウ並木。x=22 は 商店街の 門を かくすので 置かない）
+  ...[-18, -10, -2, 6, 14].map((x) => ({
     p: [x, 0, 11.6] as [number, number, number],
     s: 0.72,
     r: x,
@@ -408,7 +415,7 @@ export function Town() {
       />
 
       <Shrine />
-      <BusStop low={low} />
+      <BusStop />
       <Park low={low} />
       <KobanSign />
       {/* 銭湯の のれん（かなの「ゆ」。入口の 唐破風の 下） */}
@@ -440,14 +447,14 @@ export function Town() {
         tone="basho"
         position={[38.6, 2.0, -4.35]}
         size={[0.6, 4.0, 6]}
-        markerUp={0.9}
+        markerUp={0.25}
       />
       <WhySpot
         why="basho-konbini"
         tone="basho"
-        position={[52.5, 1.8, -1.2]}
-        size={[6, 3.6, 0.6]}
-        markerUp={0.5}
+        position={[50.0, 1.6, -0.1]}
+        size={[4, 3.2, 0.6]}
+        markerUp={0.35}
       />
       <WhySpot
         why="basho-sento"
@@ -459,15 +466,15 @@ export function Town() {
       <WhySpot
         why="basho-shotengai"
         tone="basho"
-        position={[25.0, 2.2, ARCADE_Z]}
-        size={[0.6, 4.4, 5.6]}
-        markerUp={1.0}
+        position={[ARCADE_X, 2.2, 13.3]}
+        size={[5.4, 4.4, 0.6]}
+        markerUp={0.6}
       />
       <WhySpot
         why="basho-koen"
         tone="basho"
-        position={[39.6, 1.6, PARK.z - 2.4]}
-        size={[0.6, 3.2, 1.2]}
+        position={[PARK.x - 3.0, 1.4, PARK.z - 11.0]}
+        size={[2.4, 2.8, 0.6]}
         markerUp={0.4}
       />
       <WhySpot
@@ -540,7 +547,7 @@ function KobanSign() {
 
 /**
  * 小さい 公園（交差する道の 東の 列の 北。ぶらんこ・すべり台・砂場・ベンチ・時計の 柱）。
- * 道（x=38.8）に 向く。木は GINKGO（季節で 入れかわる）に ある。low のときは ベンチと 時計を 置かない。
+ * 道（x=38.8）に 向く。木は GINKGO（季節で 入れかわる）に ある。low のときは ベンチを 置かない。
  */
 function Park({ low }: { low: boolean }) {
   const { x, z } = PARK;
@@ -551,6 +558,10 @@ function Park({ low }: { low: boolean }) {
         // 低い さく（道の がわは 入口を あける）
         box(0.08, 0.5, 2.6, "#9cb79a", { pos: [x - 4.05, 0.25, z - 2.6] }),
         box(0.08, 0.5, 2.6, "#9cb79a", { pos: [x - 4.05, 0.25, z + 2.6] }),
+        // 角の 入口（メトロの 入口の 通りまで。tomy さん 2026-12-16 で 角の 店を のけて 広げた）
+        box(3.85, 0.06, 8.8, "#e6d7b8", { pos: [x - 2.1, 0.0, z - 8.3] }),
+        box(0.08, 0.5, 6.4, "#9cb79a", { pos: [x - 4.05, 0.25, z - 7.2] }),
+        box(2.2, 0.5, 0.08, "#9cb79a", { pos: [x - 1.3, 0.25, z - 12.7] }),
       ]),
     [x, z],
   );
@@ -572,19 +583,21 @@ function Park({ low }: { low: boolean }) {
               { p: [x + 1.6, 0.03, z + 3.3], r: RPI, s: 0.85 },
             ]}
           />
-          <JpProp url="town/park-clock" position={[x - 3.3, 0.03, z - 3.2]} scale={0.8} />
         </>
       )}
+      {/* 時計の 柱は 角の 入口に（横断歩道を わたった 所から 見える。画質「軽い」でも 置く） */}
+      <JpProp url="town/park-clock" position={[x - 3.4, 0.03, z - 11.6]} scale={0.8} />
     </>
   );
 }
 
 /** バス停（向かいの 歩道。標識は 車道の がわ、ベンチは 店の 前）。人の 通る 線（z=12.25）を ふさがない。 */
-function BusStop({ low }: { low: boolean }) {
+function BusStop() {
   return (
     <>
       <JpProp url="town/bus-stop" position={[-12.3, 0.07, 11.15]} rotationY={RPI} />
-      {!low && <JpProp url="town/bus-bench" position={[-14.4, 0.07, 13.3]} rotationY={RPI} />}
+      {/* ベンチは 画質「軽い」でも 置く（標識だけ だと、ピンが 何の 印か 分かりにくい。tomy さん 2026-12-16） */}
+      <JpProp url="town/bus-bench" position={[-14.4, 0.07, 13.3]} rotationY={RPI} />
     </>
   );
 }
@@ -637,7 +650,6 @@ function StoreFronts({ low }: { low: boolean }) {
       />
       {/* 朝なので シャッターが 閉まって いる 店 */}
       <Prop url="street/shutter" position={[12, 0.07, -0.25]} />
-      <Prop url="street/shutter" position={[22, 0.07, 13.45]} rotationY={Math.PI} />
       {/* 角の カーブミラー */}
       <Prop url="street/mirror" position={[25.4, 0.07, 3.0]} rotationY={Math.PI * 0.85} />
 

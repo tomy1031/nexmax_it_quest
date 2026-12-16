@@ -109,6 +109,8 @@ export interface SpeakOptions {
   rate?: number;
   /** 同じ ボタンを 識別する キー（無ければ who + text）。 */
   key?: string;
+  /** 自動で読む セリフは、事前音声か 端末の 日本語音声だけ。外部に セリフを 送らない。 */
+  localOnly?: boolean;
   onLoading?: () => void;
   onStart?: () => void;
   onEnd?: () => void;
@@ -163,10 +165,19 @@ function playBrowserSpeech(
     opts?.onEnd?.();
     return;
   }
+  const voices = s.getVoices();
+  const voice = pickJaBrowserVoice(
+    opts?.localOnly ? voices.filter((v) => v.localService) : voices,
+    profile.gender,
+  );
+  if (opts?.localOnly && !voice) {
+    if (seq === speakSeq) useSpeakState.setState({ activeKey: null, status: "idle" });
+    opts.onEnd?.();
+    return;
+  }
   s.cancel();
   const u = new SpeechSynthesisUtterance(spoken);
   u.lang = "ja-JP";
-  const voice = pickJaBrowserVoice(s.getVoices(), profile.gender);
   if (voice) u.voice = voice;
   u.pitch = profile.pitch;
   u.rate = rate;
@@ -272,8 +283,8 @@ function speakLiveOrBrowser(
     });
 }
 
-/** 読み上げる（前の 声は 止める）。設定で 音を 消して いる ときは 鳴らさない。 */
-export function speakJa(text: string, opts?: SpeakOptions): void {
+/** 読み上げる（前の 声は 止める）。戻り値で、この 再生だけを 止められる。 */
+export function speakJa(text: string, opts?: SpeakOptions): (() => void) | undefined {
   const spoken = speakText(text);
   const fake = fakeSpeak();
   if (fake) {
@@ -292,6 +303,7 @@ export function speakJa(text: string, opts?: SpeakOptions): void {
   const genderForMe = opts?.voiceGender ?? avatarVoiceGender(useGame.getState().avatar);
   const profile = voiceProfileFor(opts?.who, genderForMe);
   const rate = opts?.rate ?? profile.rate;
+  if (opts?.localOnly) useSpeakState.setState({ activeKey, status: "loading" });
 
   // 1. 事前生成した 音声ファイルが あれば 即再生（キー不要・待ち時間なし）
   void prebuiltAudioUrl(BASE_URL, profile.geminiVoice, spoken).then(async (staticUrl) => {
@@ -303,8 +315,15 @@ export function speakJa(text: string, opts?: SpeakOptions): void {
       if (ok || seq !== speakSeq) return;
     }
     // 2. 事前音声が 無い 文は Gemini Live（キーあり時）または ブラウザの 声で 読む
-    speakLiveOrBrowser(text, spoken, profile, rate, seq, activeKey, opts);
+    if (opts?.localOnly) {
+      playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
+    } else {
+      speakLiveOrBrowser(text, spoken, profile, rate, seq, activeKey, opts);
+    }
   });
+  return () => {
+    if (seq === speakSeq) stopSpeak();
+  };
 }
 
 export function stopSpeak(): void {

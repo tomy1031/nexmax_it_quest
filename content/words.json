@@ -7924,6 +7924,212 @@
       "img": "kubi.webp"
     },
     {
+      "id": "merge",
+      "word": "マージ",
+      "icon": "🔀",
+      "easy": "直した コードを、みんなの コードに 入れる ことです。",
+      "en": "merge (put your changes into the main code)",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "Approve したので、マージして ください。",
+        "where": "レビューの コメント"
+      },
+      "example": "レビューの あとで マージします。"
+    },
+    {
+      "id": "code",
+      "word": "コード",
+      "icon": "⌨️",
+      "easy": "パソコンに 何を するかを 書いた 文です。",
+      "en": "code (program)",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "コードを 修正する",
+        "where": "レビューの コメント"
+      },
+      "example": "コードの 3行目を 直しました。"
+    },
+    {
+      "id": "kuhaku",
+      "word": "空白",
+      "icon": "⬜",
+      "easy": "字が 何も ない 所です。",
+      "en": "blank space",
+      "kind": "it",
+      "jlpt": "N3",
+      "example": "名前の 前の 空白を 消します。"
+    },
+    {
+      "id": "mondai",
+      "word": "問題",
+      "icon": "❓",
+      "easy": "よく ない 所や、困る 所です。",
+      "en": "problem / issue",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "確認しました。問題 ありません。"
+    },
+    {
+      "id": "midori",
+      "word": "緑",
+      "forms": [
+        "緑の",
+        "緑に"
+      ],
+      "icon": "🟩",
+      "easy": "木の 葉の 色です。",
+      "en": "green",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "CIも、全部 緑に なりました！",
+        "where": "レビューの コメント"
+      },
+      "example": "新しく 足した 行は 緑です。"
+    },
+    {
+      "id": "tasu",
+      "word": "足す",
+      "forms": [
+        "足した",
+        "足して",
+        "足し"
+      ],
+      "icon": "➕",
+      "easy": "新しく 入れる ことです。",
+      "en": "to add",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "新しい 行を 1つ 足しました。"
+    },
+    {
+      "id": "mijikai",
+      "word": "短い",
+      "forms": [
+        "短く",
+        "短くて"
+      ],
+      "icon": "📏",
+      "easy": "長く ない ことです。",
+      "en": "short",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "質問には、理由を 短く 答えます。",
+        "where": "レビューの コメント"
+      },
+      "example": "返事は 短い 文で 書きます。"
+    },
+    {
+      "id": "tsutawaru",
+      "word": "伝わる",
+      "forms": [
+        "伝わり"
+      ],
+      "icon": "📨",
+      "easy": "相手が 分かる ことです。",
+      "en": "to get across (the other person understands)",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "何を 直したか、相手に 伝わります。"
+    },
+    {
+      "id": "daijobu",
+      "word": "大丈夫",
+      "icon": "👌",
+      "easy": "問題が ない ことです。",
+      "en": "OK / all right",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "あわてなくて 大丈夫です。",
+        "where": "本番で エラー"
+      },
+      "example": "確認しました。大丈夫です。"
+    },
+    {
+      "id": "okiru",
+      "word": "起きる",
+      "forms": [
+        "起きます",
+        "起きた",
+        "起きて"
+      ],
+      "icon": "⚡",
+      "easy": "何かが ある ことです。",
+      "en": "to happen (also: to wake up)",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "どんな ときに 起きるかを、調べて ください。",
+        "where": "本番で エラー"
+      },
+      "example": "スマホの 時だけ エラーが 起きます。"
+    },
+    {
+      "id": "kasanaru",
+      "word": "重なる",
+      "forms": [
+        "重なって"
+      ],
+      "icon": "🗂️",
+      "easy": "物の 上に、ほかの 物が ある ことです。",
+      "en": "to overlap",
+      "kind": "it",
+      "jlpt": "N3",
+      "example": "帯が ボタンの 上に 重なって います。"
+    },
+    {
+      "id": "obi",
+      "word": "帯",
+      "icon": "🎗️",
+      "easy": "横に 長い 細い 所です。",
+      "en": "banner (a long strip)",
+      "kind": "it",
+      "jlpt": "N2",
+      "example": "クーポンの 帯を 上に 動かしました。"
+    },
+    {
+      "id": "tojiru",
+      "word": "閉じる",
+      "icon": "✖️",
+      "easy": "開いて いる 物を しめる ことです。",
+      "en": "to close",
+      "kind": "it",
+      "jlpt": "N4",
+      "example": "画面を 閉じて、もう一度 開きます。"
+    },
+    {
+      "id": "coupon",
+      "word": "クーポン",
+      "icon": "🎟️",
+      "easy": "安く 買える 紙や 画面です。",
+      "en": "coupon",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "アプリの クーポンで 10% 安く なります。"
+    },
+    {
+      "id": "mitsukaru",
+      "word": "見つかる",
+      "forms": [
+        "見つかり",
+        "見つかっ"
+      ],
+      "icon": "🔎",
+      "easy": "さがして いた 物が 分かる ことです。",
+      "en": "to be found",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "だから、前の テストでは 見つかりませんでした。",
+        "where": "本番で エラー"
+      },
+      "example": "テストで バグが 見つかりました。"
+    },
+    {
       "id": "kanarazu",
       "word": "必ず",
       "icon": "❗",

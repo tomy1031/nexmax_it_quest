@@ -10,9 +10,12 @@ import {
   SKITS,
   skitsUpTo,
   skitText,
+  SPEAKS,
   SUMMARIES,
   summarySet,
+  summarySets,
   testCode,
+  withClient,
 } from "@/lib/homework";
 import { cleanSkitRecords } from "@/lib/homework-records";
 import { seeded } from "@/lib/jiko/rules";
@@ -21,9 +24,23 @@ import { wordById } from "@/lib/words";
 
 /** 宿題の 材料（docs/design/04_ことばと読む補助.md §13）。 */
 
-describe("単語 セット 第3週〜第6週", () => {
-  it("6週 そろって いて、どの 週も 20語・週を またいで ことばが 重ならない", () => {
-    expect(WORD_SETS.map((s) => s.id).slice(0, 6)).toEqual(["w1", "w2", "w3", "w4", "w5", "w6"]);
+describe("単語 セット 第3週〜第16週", () => {
+  it("今ある 週が そろって いて、どの 週も 20語・週を またいで ことばが 重ならない", () => {
+    expect(WORD_SETS.map((s) => s.id)).toEqual(
+      expect.arrayContaining([
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6",
+        "w10",
+        "w11",
+        "w12",
+        "w14",
+        "w16",
+      ]),
+    );
     const all = WORD_SETS.flatMap((s) => s.words.map((w) => w.id));
     expect(new Set(all).size).toBe(all.length);
     for (const s of WORD_SETS) expect(s.words).toHaveLength(20);
@@ -114,15 +131,65 @@ describe("まとめの テスト", () => {
     expect(scoreOf(ans(5, 3))).toBe(60);
   });
 
-  it("くじの スキットは その 週までに 配った もの", () => {
+  it("くじの スキットは その 週までに 発表が 済んだ もの（配った ばかりの 物は 出さない）", () => {
     expect(skitsUpTo(4).map((s) => s.id)).toEqual(["shiraseru"]);
-    expect(skitsUpTo(8)).toHaveLength(4);
+    expect(skitsUpTo(8).map((s) => s.id)).toEqual(["shiraseru", "nyukan", "kiku"]);
+    expect(skitsUpTo(12).map((s) => s.id)).toContain("toritsugi");
+    expect(skitsUpTo(16).map((s) => s.id)).not.toContain("kiku-genba");
+    expect(skitsUpTo(16)).toHaveLength(7);
+  });
+
+  it("まとめの テスト 2〜4（第8・12・16週）は、その 前の 週までに 入って いる セット 全部から 20問", () => {
+    for (const [id, week] of [
+      ["m2", 8],
+      ["m3", 12],
+      ["m4", 16],
+    ] as const) {
+      const m = SUMMARIES.find((x) => x.id === id)!;
+      expect(m.week).toBe(week);
+      expect(m.sets.length).toBeGreaterThan(0);
+      for (const sid of m.sets) {
+        const set = WORD_SETS.find((s) => s.id === sid)!;
+        expect(set.test).toBeLessThan(week);
+      }
+      const q = buildSummaryTest(m, readingOf, seeded(id));
+      expect(q).toHaveLength(10);
+      expect(new Set(q.map((x) => x.id)).size).toBe(10);
+    }
+    // 第16週の まとめには、第10・11・14週の ことばも 入る
+    expect(SUMMARIES.find((x) => x.id === "m4")!.sets).toEqual(
+      expect.arrayContaining(["w10", "w11", "w14"]),
+    );
+  });
+
+  it("単語 セットが 足りない 週が あっても、ある セットだけで 作る", () => {
+    const few = WORD_SETS.filter((s) => s.id === "w1" || s.id === "w10");
+    expect(
+      summarySets({ id: "x", label: "", title: "", week: 12, test: 9, upTo: 11, words: 10 }, few),
+    ).toEqual(["w1", "w10"]);
+    // sets を 書いた ときは そのまま
+    expect(
+      summarySets({ id: "x", label: "", title: "", week: 4, test: 1, sets: ["w2"], words: 10 }),
+    ).toEqual(["w2"]);
+    // 1つも 無い ときは 空（問題は 0）
+    expect(
+      summarySets({ id: "x", label: "", title: "", week: 2, test: 9, upTo: 1, words: 10 }, []),
+    ).toEqual([]);
   });
 });
 
 describe("スキット", () => {
-  it("4本。10行まで・a と b の 役が ある・第4週までの 物に 報告・連絡・相談が 出ない", () => {
-    expect(SKITS.map((s) => s.id)).toEqual(["shiraseru", "nyukan", "kiku", "kisha"]);
+  it("8本。10行まで・a と b の 役が ある・第4週までの 物に 報告・連絡・相談が 出ない", () => {
+    expect(SKITS.map((s) => s.id)).toEqual([
+      "shiraseru",
+      "nyukan",
+      "kiku",
+      "kisha",
+      "toritsugi",
+      "sekkei",
+      "kekka",
+      "kiku-genba",
+    ]);
     for (const s of SKITS) {
       expect(s.lines.length).toBeLessThanOrEqual(10);
       expect(s.roles.some((r) => r.part === "a")).toBe(true);
@@ -133,6 +200,27 @@ describe("スキット", () => {
 
   it("新入社員の 名前を 入れる", () => {
     expect(skitText("%nickname%さん、おはよう。", "ソク")).toBe("ソクさん、おはよう。");
+  });
+
+  it("お客さまの 会社の 名前は content/clients.json から 入る（台本に %client% が 残らない）", () => {
+    expect(withClient("%client%の 担当", "テスト会社")).toBe("テスト会社の 担当");
+    const s = SKITS.find((x) => x.id === "kiku-genba")!;
+    const all = [s.scene, ...s.roles.map((r) => r.name), ...s.lines.map((l) => l.text)].join("");
+    expect(all).not.toContain("%client%");
+    expect(s.roles.find((r) => r.id === "client")!.name).toMatch(/の 担当の 人$/);
+  });
+
+  it("電話の 取り次ぎは 背中を 合わせて 言う（先生の メモ）・決まった 言い方が ある", () => {
+    const s = SKITS.find((x) => x.id === "toritsugi")!;
+    expect(s.teacherNote).toContain("背中");
+    const text = s.lines.map((l) => l.text).join("");
+    for (const p of ["少々 お待ち ください", "席を 外して おります", "ネクストメイクの"])
+      expect(text).toContain(p);
+  });
+
+  it("相手の 役（名前の ある 人）は 失敗しない: 「不正解」「間違い」を 言わない", () => {
+    for (const s of SKITS)
+      for (const l of s.lines) if (l.role !== "me") expect(l.text).not.toMatch(/不正解|間違/);
   });
 
   it("くじ: 全員が 1回ずつ 入り、奇数なら 最後の 1人は 先生と", () => {
@@ -161,9 +249,24 @@ describe("スキット", () => {
 });
 
 describe("書き取り", () => {
-  it("第3週と 第6週。3文ずつ・30字まで", () => {
-    expect(DICTATIONS.map((d) => d.week)).toEqual([3, 6]);
+  it("第3・6・8・11・14週。3文ずつ・30字まで", () => {
+    expect(DICTATIONS.map((d) => d.week)).toEqual([3, 6, 8, 11, 14]);
     for (const d of DICTATIONS)
       for (const l of d.lines) expect([...l].length).toBeLessThanOrEqual(30);
+  });
+});
+
+describe("声で 言う（1分）の 質問", () => {
+  it("第9週と 第16週。3つずつ・30字まで・ヒントは 文の 形だけ（＿＿ が ある）", () => {
+    expect(SPEAKS.map((k) => k.week)).toEqual([9, 16]);
+    for (const k of SPEAKS) {
+      expect(k.questions).toHaveLength(3);
+      for (const q of k.questions) {
+        expect([...q.ask].length).toBeLessThanOrEqual(30);
+        expect(q.hint).toContain("＿＿");
+      }
+    }
+    expect(SPEAKS[0]!.questions[0]!.ask).toBe("ネオンモールで 何を しましたか。");
+    expect(SPEAKS[1]!.questions[0]!.ask).toBe("エラーが 起きた とき、最初に 何を しますか。");
   });
 });

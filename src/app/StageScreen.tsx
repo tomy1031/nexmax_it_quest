@@ -48,6 +48,7 @@ import { player } from "@/three/player";
 import { liveCamera } from "@/three/CameraRig";
 import { useLayout } from "@/three/layout";
 import { World } from "@/three/World";
+import { visibleBashoTags } from "@/three/WhySpot";
 import { Hud } from "@/ui/hud/Hud";
 import { QualityCard } from "@/ui/hud/QualityCard";
 import { RubyText } from "@/ui/RubyText";
@@ -111,7 +112,7 @@ export default function StageScreen({ stageId }: { stageId: string }) {
   const search = useSearch();
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const from = params.get("from") ?? undefined;
-  const fast = params.get("fast") === "1";
+  const fast = isDevTools && params.get("fast") === "1";
   const [gl] = useState(webglOk);
 
   useEffect(() => {
@@ -130,6 +131,8 @@ export default function StageScreen({ stageId }: { stageId: string }) {
       play: () => usePlay.getState(),
       layout: () => useLayout.getState(),
       player,
+      /** いま 出て いる 町の 場所の 札（WhySpot）。 */
+      bashoTags: () => [...visibleBashoTags].sort(),
       /** 3D の位置 → 画面の位置（px）。テストで目印をクリックするのに使う。 */
       project: (x: number, y: number, z: number) => {
         const cam = liveCamera.current;
