@@ -7,10 +7,11 @@ const env = import.meta.env;
 export const SUPABASE_URL: string = env.VITE_SUPABASE_URL ?? "";
 export const SUPABASE_ANON_KEY: string = env.VITE_SUPABASE_ANON_KEY ?? "";
 
-/** Supabase の設定があるか。無ければログインなし（デモモード）で動く。 */
+/** Supabase の設定があるか。無ければ体験は開かない。 */
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 /** 開発・テストのときだけ使う道具（window.__quest）を出すか。 */
+export const isDevelopmentServer = env.DEV;
 export const isDevTools = env.DEV || env.MODE === "test" || env.VITE_E2E === "1";
 
 /**

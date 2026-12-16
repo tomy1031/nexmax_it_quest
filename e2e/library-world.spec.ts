@@ -11,7 +11,7 @@ mkdirSync(SHOTS, { recursive: true });
 
 async function seed(page: Page, login?: "in" | "out") {
   await page.addInitScript((login) => {
-    if (login) (window as unknown as { __fakeLibraryLogin: string }).__fakeLibraryLogin = login;
+    if (login === "out") localStorage.removeItem("sb-localhost-auth-token");
     if (sessionStorage.getItem("seeded")) return;
     sessionStorage.setItem("seeded", "1");
     localStorage.setItem(

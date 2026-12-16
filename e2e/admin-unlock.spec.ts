@@ -13,12 +13,12 @@ const spots = (page: Page) =>
 
 async function open(page: Page, admin: boolean) {
   await page.addInitScript((admin) => {
-    if (admin)
-      (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
-        admin: true,
-        rows: [],
-        openUntil: {},
-      };
+    if (admin) document.cookie = "fixture-instructor=1; path=/";
+    (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
+      admin: true,
+      rows: [],
+      openUntil: {},
+    };
     localStorage.setItem(
       "nexmax-it-quest:game",
       JSON.stringify({

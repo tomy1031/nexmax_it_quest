@@ -24,10 +24,10 @@ export function GameLoginGate({ children }: { children: React.ReactNode }) {
         </p>
       </div>
     );
-  return <LoginNeeded />;
+  return <LoginNeeded gate={gate} />;
 }
 
-function LoginNeeded() {
+function LoginNeeded({ gate }: { gate: "login" | "unavailable" | "unconfigured" }) {
   const [, navigate] = useLocation();
   const exit = useExitGame();
   const inCabinet = Boolean(useGameHost());
@@ -42,7 +42,15 @@ function LoginNeeded() {
           <RubyText text={t("library.gate.title")} />
         </h2>
         <p className="text-ink/85 text-base leading-relaxed font-bold">
-          <RubyText text={t("library.gate.body")} />
+          <RubyText
+            text={t(
+              gate === "unconfigured"
+                ? "title.loginUnconfigured"
+                : gate === "unavailable"
+                  ? "title.loginUnavailable"
+                  : "library.gate.body",
+            )}
+          />
         </p>
         <div className="mt-1 flex flex-wrap justify-center gap-3">
           <button

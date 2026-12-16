@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { useLoginRequired, useSetupComplete } from "@/app/use-setup";
+import { useSetupComplete } from "@/app/use-setup";
 import { checkGeminiKey } from "@/lib/ai/key-check";
 import { signOut, useAuth } from "@/lib/auth";
+import { useExperienceAccess } from "@/lib/experience-access";
 import { deletePhoto, savePhoto, shrinkToSquare } from "@/lib/photo";
 import { deleteTeacherPhoto, photoUploaderId, uploadTeacherPhoto } from "@/lib/photo-sync";
 import { isKatakanaName, useGame, useSettings } from "@/lib/store";
@@ -24,9 +25,7 @@ import { IconCamera, IconCheck } from "@/ui/icons";
 export function SettingsScreen({ onClose }: { onClose?: () => void } = {}) {
   const [, navigate] = useLocation();
   const ready = useSetupComplete();
-  const loginRequired = useLoginRequired();
-  const session = useAuth((s) => s.session);
-  const needsLogin = loginRequired && !session;
+  const needsLogin = useExperienceAccess() !== "open";
   const profile = useGame((s) => s.profile);
   const setProfile = useGame((s) => s.setProfile);
   const nameOk = profile.name.length === 0 || isKatakanaName(profile.name);
@@ -454,7 +453,17 @@ function AccountSection() {
   const session = useAuth((s) => s.session);
   const email = useAuth((s) => s.email);
   const isAdmin = useAuth((s) => s.isAdmin);
+  const [logout, setLogout] = useState<"idle" | "pending" | "error">("idle");
   if (!session) return null;
+  const doLogout = async () => {
+    setLogout("pending");
+    try {
+      await signOut();
+      setLogout("idle");
+    } catch {
+      setLogout("error");
+    }
+  };
   return (
     <Section title={t("settings.account")}>
       <div className="flex flex-wrap items-center gap-3">
@@ -466,7 +475,8 @@ function AccountSection() {
         <button
           type="button"
           className="btn btn-ghost"
-          onClick={() => void signOut()}
+          onClick={() => void doLogout()}
+          disabled={logout === "pending"}
           data-testid="settings-logout"
         >
           <RubyText text={t("settings.logout")} />
@@ -482,6 +492,11 @@ function AccountSection() {
           </button>
         )}
       </div>
+      {logout === "error" && (
+        <p className="text-sm font-extrabold text-[#a42b3d]" role="status">
+          <RubyText text={t("settings.logoutError")} />
+        </p>
+      )}
       <p className="text-cocoa text-sm font-bold" data-testid="settings-send-notice">
         <RubyText text={t("settings.sendNotice")} />
       </p>

@@ -13,7 +13,8 @@ const SHOTS = "e2e-screens";
 
 async function seed(page: Page) {
   await page.evaluate(() => {
-    localStorage.clear();
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith("nexmax-it-quest:")) localStorage.removeItem(key);
     localStorage.setItem(
       "nexmax-it-quest:game",
       JSON.stringify({
@@ -127,6 +128,7 @@ test("先生: 宿題の タブで 番号・書き取り・スキットの くじ
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     w.__fakeSpeak = [];
+    document.cookie = "fixture-instructor=1; path=/";
     w.__fakeProgress = {
       admin: true,
       rows: [],

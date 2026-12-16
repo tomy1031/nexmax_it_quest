@@ -14,7 +14,8 @@ const settingsKey = "nexmax-it-quest:settings";
 async function seed(page: Page) {
   await page.evaluate(
     ({ gameKey, settingsKey }) => {
-      localStorage.clear();
+      for (const key of Object.keys(localStorage))
+        if (key.startsWith("nexmax-it-quest:")) localStorage.removeItem(key);
       localStorage.setItem(
         gameKey,
         JSON.stringify({

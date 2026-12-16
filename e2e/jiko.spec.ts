@@ -119,6 +119,7 @@ async function teacherSetup(page: Page, extra: Record<string, unknown> = {}, fak
   await page.addInitScript(
     ([ex, fl]) => {
       const w = window as unknown as { __fakeProgress?: unknown; __fakeLive?: unknown };
+      document.cookie = "fixture-instructor=1; path=/";
       w.__fakeProgress ??= {
         admin: true,
         rows: [],

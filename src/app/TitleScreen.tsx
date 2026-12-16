@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLocation, useSearch } from "wouter";
-import { useLoginRequired, useSetupComplete } from "@/app/use-setup";
-import { signInWithGoogle, useAuth } from "@/lib/auth";
+import { useSetupComplete } from "@/app/use-setup";
+import { signInWithGoogle } from "@/lib/auth";
+import { useExperienceAccess } from "@/lib/experience-access";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { KANJI } from "@/lib/text/furigana";
@@ -23,36 +24,41 @@ const py = (n: number) => `${(n / 941) * 100}%`;
 export function TitleScreen() {
   const [, navigate] = useLocation();
   const ready = useSetupComplete();
-  const loginRequired = useLoginRequired();
-  const authReady = useAuth((s) => s.ready);
-  const session = useAuth((s) => s.session);
-  const problem = useAuth((s) => s.problem);
-  const needsLogin = loginRequired && !session;
-  const checking = needsLogin && !authReady;
+  const access = useExperienceAccess();
+  const needsLogin = access !== "open";
+  const checking = access === "checking";
+  const unavailable = access === "unavailable";
+  const unconfigured = access === "unconfigured";
   const search = useSearch();
   const [loginState, setLoginState] = useState<"idle" | "opening" | "error">("idle");
   const opening = loginState === "opening";
   const loginFailed =
     loginState === "error" ||
     (loginState === "idle" && new URLSearchParams(search).get("login") === "retry");
-  const showLoginGuide = needsLogin && !checking && !opening && !loginFailed;
-  const notice = needsLogin
-    ? checking || opening
-      ? null
-      : loginFailed
-        ? t("title.loginRetry")
-        : t("title.loginGuide")
-    : problem && !session
-      ? t(ready ? "title.loginDown" : "title.loginDownSetup")
-      : !ready
-        ? t("title.locked")
-        : null;
+  const showLoginGuide = access === "login" && !opening && !loginFailed;
+  const notice = unconfigured
+    ? t("title.loginUnconfigured")
+    : unavailable
+      ? t("title.loginUnavailable")
+      : needsLogin
+        ? checking || opening
+          ? null
+          : loginFailed
+            ? t("title.loginRetry")
+            : t("title.loginGuide")
+        : !ready
+          ? t("title.locked")
+          : null;
   const start = async () => {
+    if (unavailable) {
+      window.location.reload();
+      return;
+    }
     if (!needsLogin) {
       if (ready) navigate("/dive");
       return;
     }
-    if (checking || opening) return;
+    if (checking || opening || unconfigured) return;
     setLoginState("opening");
     try {
       await signInWithGoogle();
@@ -109,9 +115,15 @@ export function TitleScreen() {
           type="button"
           className="title-btn title-btn-start absolute flex items-center justify-center font-extrabold text-[#2d7a4c]"
           style={{ left: px(653.5), top: py(492), width: px(350), height: px(66), gap: px(8) }}
-          disabled={needsLogin ? checking || opening : !ready}
+          disabled={needsLogin ? checking || opening || unconfigured : !ready}
           onClick={() => void start()}
-          data-testid={needsLogin ? "title-login" : "title-start"}
+          data-testid={
+            access === "login" || checking
+              ? "title-login"
+              : unavailable
+                ? "title-login-refresh"
+                : "title-start"
+          }
           aria-describedby={notice ? "title-next-note" : undefined}
           aria-busy={needsLogin && (checking || opening)}
         >
@@ -130,9 +142,13 @@ export function TitleScreen() {
                   ? t(
                       checking
                         ? "title.loginChecking"
-                        : opening
-                          ? "title.loginOpening"
-                          : "settings.login",
+                        : unconfigured
+                          ? "title.start"
+                          : unavailable
+                            ? "title.loginReload"
+                            : opening
+                              ? "title.loginOpening"
+                              : "settings.login",
                     )
                   : t("title.start")
               }
@@ -170,7 +186,6 @@ export function TitleScreen() {
           top={582}
           icon={<IconBookOpen style={{ width: px(32), height: px(32) }} />}
           label={t("title.story")}
-          disabled={!ready}
           onClick={() => navigate("/story")}
         />
 

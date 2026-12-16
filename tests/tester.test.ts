@@ -53,7 +53,10 @@ describe("ステージ2（テスター業務）の 台本と 教材データ", (
   it("どの なぞにも 3段の ヒントが あり、2段目の 光る 所が テスト画面に ある", () => {
     for (const task of bugs.tasks) {
       expect(task.ladder.look.target).toBe(`bug-${task.id}`);
-      const html = readFileSync(join("public", task.site), "utf8");
+      const html = readFileSync(
+        join("src/ui/hud/tester-sites", task.site.replace(/^tools\/bug_report\//, "")),
+        "utf8",
+      );
       for (const sel of task.lookAt.split(",").map((x) => x.trim())) {
         // #id か .class だけを 使う（テスト画面の HTML に その 名前が ある）
         const m = /^([#.])([\w-]+)$/.exec(sel);

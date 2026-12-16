@@ -2385,7 +2385,7 @@ export const bugTask = z.object({
   id: z.string(),
   /** 画面の 名前（学生が 読む）。 */
   screen: learnerText,
-  /** public/ からの 相対パス（例: "tools/bug_report/site1-food-order/app.html"）。 */
+  /** テスターの見本の ID（旧公開パスを使った名前）。 */
   site: z.string().regex(/^tools\/bug_report\/[a-z0-9-]+\/app\.html$/),
   /** なぞの カードの 絵（絵文字 1つ）。 */
   icon: z.string().min(1),
