@@ -83,22 +83,35 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
   await expect(page.getByTestId("select-progress")).toContainText("2 / 32");
 
-  // 全 32 ステージが 8 エリア（日と 週。2週目の 週末の 京都・1週目の SES の 面接・2週目の はじめての チケットを 足した）に 整理されている（docs/design/13_週ごとの並び.md §3）
+  // 全 32 ステージが 案件ごとの 10 エリア（仕事 7・町の 生活 3。はじめての チケットを 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
   expect(all).toHaveLength(32);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
-  // ランチの あとは セキュリティ。バグ探し（ステージ2）は まだ 開かない（tomy さん 2026-12-12）
-  expect(all.find((s) => s.id === "security")).toMatchObject({ locked: false });
-  expect(all.find((s) => s.id === "2")).toMatchObject({ locked: true });
+  // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
+  expect(all.find((s) => s.id === "2")).toMatchObject({ locked: false });
+  expect(all.find((s) => s.id === "security")).toMatchObject({ locked: true });
+  // 町の 生活は、仕事の ステージを 終えるまで 開かない
+  expect(all.find((s) => s.id === "life2")).toMatchObject({ locked: true });
   expect(all.find((s) => s.id === "life")!.words!.found).toBe(2);
   expect(all.find((s) => s.id === "life")!.words!.total).toBeGreaterThan(2);
   expect(all.find((s) => s.id === "1")!.words).toBeNull();
-  expect(new Set(all.map((s) => s.areaId)).size).toBe(8);
+  expect(new Set(all.map((s) => s.areaId)).size).toBe(10);
 
-  // 8エリアのボタンがすべて画面内に収まり、次に 遊ぶ エリア（1日目）だけに 印が 付く
-  const AREA_IDS = ["day1", "day1pm", "week1", "week1end", "week2", "weekend2", "week3", "later"];
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(8);
+  // 10エリアのボタンがすべて画面内に収まり、次に 遊ぶ エリア（入社の 日）だけに 印が 付く
+  const AREA_IDS = [
+    "join",
+    "tickets",
+    "protect",
+    "request",
+    "ses",
+    "aoba",
+    "deliver",
+    "town1",
+    "town2",
+    "town3",
+  ];
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(10);
   for (const id of AREA_IDS) {
     const box = await page.getByTestId(`area-tab-${id}`).boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -106,7 +119,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
     expect(box!.y + box!.height).toBeLessThanOrEqual(720);
   }
   await expect(page.locator('[data-next="true"][data-testid^="area-tab-"]')).toHaveCount(1);
-  await expect(page.getByTestId("area-tab-day1")).toHaveAttribute("data-next", "true");
+  await expect(page.getByTestId("area-tab-join")).toHaveAttribute("data-next", "true");
 
   // ドラッグで 3D 球体を回せる
   const before = await page.evaluate(
@@ -129,17 +142,17 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.screenshot({ path: "e2e-screens/town3d-planet.png" });
 
   // 2. エリア1 を選ぶとズームしてステージ選択画面（イラスト背景＋3Dアバター＋ステージ道）へ移る
-  await page.getByTestId("area-tab-day1").click();
+  await page.getByTestId("area-tab-join").click();
   await expect(page.getByTestId("stage-select-screen")).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId("area-bg-image")).toBeVisible();
   await expect(page.getByTestId("stage-path-map")).toBeVisible();
-  // エリア1（1日目：入社と 研修。3けん）
-  expect(await areaSpotIds(page)).toEqual(["1", "life", "security"]);
-  // 次に 遊ぶ ステージ（セキュリティ）だけが 光り、はじめから 選ばれて いる
+  // エリア1（入社の 日。4けん）
+  expect(await areaSpotIds(page)).toEqual(["1", "life", "2", "konbini"]);
+  // 次に 遊ぶ ステージ（バグ探し）だけが 光り、はじめから 選ばれて いる
   await expect(page.locator('[data-next="true"][data-testid^="area-tab-"]')).toHaveCount(1);
-  await expect(page.getByTestId("area-tab-day1")).toHaveAttribute("data-next", "true");
-  await expect(page.getByTestId("stage-tab-security")).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByTestId("stage-card-security")).toBeVisible();
+  await expect(page.getByTestId("area-tab-join")).toHaveAttribute("data-next", "true");
+  await expect(page.getByTestId("stage-tab-2")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("stage-card-2")).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: "e2e-screens/town3d-area1.png" });
 
@@ -150,26 +163,34 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await expect(page.getByTestId("shop-words-lunch")).toContainText("2 /");
 
   // 3. エリアの切り替えとステージ選択（エリアごとの ステージの 並びは src/app/stage-order.ts）
-  // エリア2（1日目：はじめての 仕事。バグ探し・依頼・勤怠・コンビニ）→ ロック中の コンビニも 押せる
-  await page.getByTestId("area-tab-day1pm").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["2", "irai", "kintai", "konbini"]);
-  await page.getByTestId("stage-tab-konbini").click();
-  await expect(page.getByTestId("stage-card-konbini")).toBeVisible();
-  await expect(page.getByTestId("stage-card-konbini")).toContainText("クリアすると");
+  // はじめての チケット（第2週）→ コンビニの 次
+  await page.getByTestId("area-tab-tickets").click();
+  await expect.poll(() => areaSpotIds(page)).toEqual(["ticket"]);
+
+  // 会社の データを 守る→ ロック中の セキュリティも 押せる
+  await page.getByTestId("area-tab-protect").click();
+  await expect.poll(() => areaSpotIds(page)).toEqual(["security"]);
+  await page.getByTestId("stage-tab-security").click();
+  await expect(page.getByTestId("stage-card-security")).toBeVisible();
+  await expect(page.getByTestId("stage-card-security")).toContainText("クリアすると");
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area2.png" });
 
-  // エリア3（1週目）→ 6けん（レビューの 次に SES の 面接）。先頭は 2日目の 朝の 電話の 取り次ぎ
-  await page.getByTestId("area-tab-week1").click();
+  // エリア3（たのまれた 仕事）→ 依頼・雨の 朝・質問・日報・勤怠
+  await page.getByTestId("area-tab-request").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["toritsugi", "life2", "nippo", "review", "skillsheet", "shitsumon"]);
+    .toEqual(["irai", "ame", "shitsumon", "nippo", "kintai"]);
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area3.png" });
 
-  // エリア4（1週目の 金曜日と 週末）→ 配属・歓迎会・帰りの 電車・日曜日の スーパー
-  await page.getByTestId("area-tab-week1end").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["3", "nomikai", "kaerimichi", "supermarket"]);
+  // エリア4（SES ネオンモール）→ スキルシートと 面接
+  await page.getByTestId("area-tab-ses").click();
+  await expect.poll(() => areaSpotIds(page)).toEqual(["skillsheet"]);
+
+  // エリア5（受託 Aoba）→ 配属・メール・取り次ぎ・電話
+  await page.getByTestId("area-tab-aoba").click();
+  await expect.poll(() => areaSpotIds(page)).toEqual(["3", "mail", "toritsugi", "denwa"]);
   await page.getByTestId("stage-tab-3").click();
   await expect(page.getByTestId("stage-card-3")).toBeVisible();
   // ミーティングの 上級も ステージ3の 印に 付く
@@ -177,47 +198,45 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
 
-  // エリア5（2週目。7けん。雨の 朝の 次が はじめての チケット）→ 電話
-  await page.getByTestId("area-tab-week2").click();
+  // エリア6（作って とどける）→ レビュー・本番の エラー
+  await page.getByTestId("area-tab-deliver").click();
+  await expect.poll(() => areaSpotIds(page)).toEqual(["review", "shogai"]);
+
+  // エリア7（町の 生活1。6けん）
+  await page.getByTestId("area-tab-town1").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["ame", "ticket", "mail", "denwa", "yakusho", "ginko", "gomi"]);
-  await page.getByTestId("stage-tab-denwa").click();
-  await expect(page.getByTestId("stage-card-denwa")).toBeVisible();
+    .toEqual(["life2", "nomikai", "kaerimichi", "yakusho", "supermarket", "ginko"]);
+  await page.getByTestId("stage-tab-yakusho").click();
+  await expect(page.getByTestId("stage-card-yakusho")).toBeVisible();
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area5.png" });
 
-  // エリア6（2週目の 週末）→ 京都 1けん。ロック中の カードも 開く
-  await page.getByTestId("area-tab-weekend2").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["kyoto"]);
+  // エリア8（町の 生活2）→ 京都。ロック中の カードも 開く
+  await page.getByTestId("area-tab-town2").click();
+  await expect.poll(() => areaSpotIds(page)).toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin"]);
   await page.getByTestId("stage-tab-kyoto").click();
   await expect(page.getByTestId("stage-card-kyoto")).toBeVisible();
   await expect(page.getByTestId("stage-card-kyoto")).toContainText("クリアすると");
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area6-kyoto.png" });
 
-  // エリア7（3週目）→ 3けん
-  await page.getByTestId("area-tab-week3").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["kusuri", "byoin", "yubin"]);
-  await page.getByTestId("stage-tab-yubin").click();
-  await expect(page.getByTestId("stage-card-yubin")).toBeVisible();
-
-  // エリア8（5月から 秋へ）→ 4けん（給料明細の あとに 有給）
-  await page.getByTestId("area-tab-later").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["shogai", "kyuryo", "yukyu", "bosai"]);
+  // エリア9（町の 生活3）→ 給料明細・有給・地震
+  await page.getByTestId("area-tab-town3").click();
+  await expect.poll(() => areaSpotIds(page)).toEqual(["kyuryo", "yukyu", "bosai"]);
   await page.getByTestId("stage-tab-kyuryo").click();
   await expect(page.getByTestId("stage-card-kyuryo")).toBeVisible();
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area8.png" });
 
-  // エリアの 札は 8つ。帯は 横に 動き、選んだ 札は 帯の 見える 所に 入る（崩れない）
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(8);
+  // エリアの 札は 10。帯は 横に 動き、選んだ 札は 帯の 見える 所に 入る（崩れない）
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(10);
   const nav = await page
     .locator("nav")
-    .filter({ has: page.getByTestId("area-tab-day1") })
+    .filter({ has: page.getByTestId("area-tab-join") })
     .boundingBox();
-  for (const id of ["later", "day1"]) {
-    if (id === "day1") await page.getByTestId("area-tab-day1").click();
+  for (const id of ["town3", "join"]) {
+    if (id === "join") await page.getByTestId("area-tab-join").click();
     await page.waitForTimeout(500);
     const box = await page.getByTestId(`area-tab-${id}`).boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(nav!.x - 1);
@@ -226,12 +245,12 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   }
 
   // 4. 全ステージ一覧ドロワーからランチを押すとエリア1に戻ってランチカードが開く
-  await page.getByTestId("area-tab-later").click();
+  await page.getByTestId("area-tab-town3").click();
   await page.getByTestId("toggle-all-list").click();
   await expect(page.getByTestId("town-map")).toBeVisible();
   await page.getByTestId("list-stage-tab-life").click();
   await expect(page.getByTestId("stage-card-life")).toBeVisible();
-  expect(await areaSpotIds(page)).toEqual(["1", "life", "security"]);
+  expect(await areaSpotIds(page)).toEqual(["1", "life", "2", "konbini"]);
 
   // 5. 「エリア選択にもどる」で 3D 球体マップに戻る
   await page.getByTestId("back-to-areas").click();
@@ -239,7 +258,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
 
   // 6. 画質 low でも 球体→ステージ選択が動く
   await setup(page, "low");
-  await page.getByTestId("area-tab-week1").click();
+  await page.getByTestId("area-tab-town1").click();
   await expect(page.getByTestId("stage-select-screen")).toBeVisible({ timeout: 15000 });
   await page.getByTestId("stage-tab-life2").click();
   await expect(page.getByTestId("stage-card-life2")).toBeVisible();
