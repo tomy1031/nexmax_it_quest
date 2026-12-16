@@ -18,6 +18,10 @@ vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
     auth: {
       getSession: async () => ({ data: { session: null }, error: null }),
+      getUser: async (token: string) => ({
+        data: { user: session(token.replace("test-", "")).user },
+        error: null,
+      }),
       onAuthStateChange: (change: typeof db.listener) => {
         db.listener = change;
       },
@@ -31,7 +35,7 @@ vi.mock("@supabase/supabase-js", () => ({
 }));
 
 const session = (id: string): Session => ({
-  access_token: "fake",
+  access_token: `test-${id}`,
   refresh_token: "fake",
   token_type: "bearer",
   expires_in: 3600,
@@ -67,7 +71,7 @@ it("講師は初めから ON。端末では明示的な選択を、そのアカ�
 it("役割を読み終えるまではOFF、DBだけを信頼し、アカウントが変われば古い結果は捨てる", async () => {
   vi.useFakeTimers();
   vi.stubGlobal("fetch", async () => ({ ok: true }));
-  vi.stubGlobal("window", { setTimeout });
+  vi.stubGlobal("window", { setTimeout, clearTimeout });
   const current = () => verifiedTeacherId(useAuth.getState());
   db.found.set("teacher-a", async () => ({ data: { is_admin: true } }));
   db.found.set("student", async () => ({ data: { is_admin: false } }));
