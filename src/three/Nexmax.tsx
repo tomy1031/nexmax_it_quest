@@ -1,7 +1,8 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { findNexmaxOutlines, showNexmaxOutlines } from "@/three/nexmax-outline";
 
 const BASE = import.meta.env.BASE_URL;
 export const NEXMAX_URL = `${BASE}models/nexmax/nexmax.glb`;
@@ -21,12 +22,14 @@ const ONCE = new Set<NexmaxMotion>(["jump", "punch", "punchL", "hurt"]);
 export function NexmaxModel({
   motion = "idle",
   face = "happy",
+  outline = true,
 }: {
   motion?: NexmaxMotion;
   face?: NexmaxFace;
+  outline?: boolean;
 }) {
   const gltf = useGLTF(NEXMAX_URL, `${BASE}draco/`);
-  const model = useMemo(() => {
+  const { model, outlines } = useMemo(() => {
     const m = gltf.scene.clone(true);
     m.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -34,8 +37,9 @@ export function NexmaxModel({
       mesh.raycast = () => {};
       mesh.frustumCulled = false;
     });
-    return m;
+    return { model: m, outlines: findNexmaxOutlines(m) };
   }, [gltf]);
+  useLayoutEffect(() => showNexmaxOutlines(outlines, outline), [outlines, outline]);
   const mixer = useMemo(() => new THREE.AnimationMixer(model), [model]);
   const clips = useMemo(() => {
     const map = new Map<string, THREE.AnimationClip>();
