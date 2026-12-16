@@ -117,7 +117,7 @@ async function ask(page: Page) {
   await page.getByTestId("shitsumon-send").click();
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("shitsumon-follow-answer")).toContainText("lsof");
-  await expect(page.getByTestId("shitsumon-reply")).toContainText("自分だけで");
+  await expect(page.getByTestId("shitsumon-reply")).toContainText(/自分(?:じぶん)?だけで/);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/${TAG}-ask-5-pass.png` });
   await page.getByTestId("shitsumon-next").click();

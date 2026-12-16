@@ -44,6 +44,7 @@ const TEXTS = {
 const REPORT_ERROR = {
   apology: "report.sickApology",
   reason: "report.sickReason",
+  fact: "report.sickFact",
   absence: "report.sickShort",
   arrival: "report.short",
   place: "report.place",

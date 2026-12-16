@@ -14,6 +14,8 @@ import { fillFoodCheck } from "@/lib/foods";
 import { FURIGANA } from "@/lib/furigana-index";
 import {
   hasSpeechTranscript,
+  requestsReplay,
+  lacksTalkDetail,
   isTalkPattern,
   talkRetryCue,
   TALK_STUCK_AFTER,
@@ -55,7 +57,7 @@ type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed";
  * - 決まった セリフ（repeat）: 聞きとった 文字に 大事な ことばが 入っていれば 合格。入っていなければ「不正解」ではなく、
  *   何が 大事かを 1つ 伝えて もう一度（必ず守るルール1: 次に する ことを 1つ 添える）。
  * - 質問（answer）: 相手の 質問に 自分の ことばで 答える（選択式に しない。ルール3）。日本語で 答えていれば 次へ。
- *   中身が 合わないときは、相手（AI）が 正しい 言い方の 見本を 返事で 言う。
+ *   聞き返しは 同じ 質問を もう 一度。答えの 見本は 自分で ヒントを 開いた ときなどに 出す。
  * 質問は 台本（content/talks.json）の 文を 相手に「そのまま 言って」と 頼み、画面には 台本の 文を 出す（ふりがなが 付く）。
  *
  * 声が 使えない とき（キーが 無い・マイクが 使えない・つながらない）は、同じ 会話を「書いて 答える」形で 進められる
@@ -88,7 +90,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const [heard, setHeard] = useState("");
   /** 相手の ことば（新しい ものが 下。画面には 2つまで 出す）。 */
   const [partnerLines, setPartnerLines] = useState<string[]>([]);
-  const [result, setResult] = useState<"ok" | "retry" | "unclear" | "recognition" | null>(null);
+  const [result, setResult] = useState<
+    "ok" | "retry" | "detail" | "replay" | "unclear" | "recognition" | null
+  >(null);
   const [speaking, setSpeaking] = useState(false);
   const [hint, setHint] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -295,6 +299,35 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       setFails((n) => n + 1);
       setResult(r);
     };
+    const activeStep = talk.steps[stepRef.current];
+    const question = deepRef.current
+      ? deepAsk.current
+      : activeStep?.kind === "answer"
+        ? activeStep.ask
+        : "";
+    // 聞き返しは正答・誤答のどちらにも数えず、同じ質問にとどまる。
+    if (question && requestsReplay(said)) {
+      setResult("replay");
+      if (typedRef.current) {
+        setTypedText("");
+        setPhaseBoth("listen");
+      } else {
+        partnerSays(question, "Repeat this exact question slowly, then wait:");
+      }
+      return;
+    }
+    const index = deepRef.current ? deepRoundRef.current : stepRef.current;
+    if (lacksTalkDetail(talk.id, index, said, deepRef.current, question)) {
+      record(
+        deepRef.current ? `deep${index}` : String(index),
+        fill(question || (activeStep?.kind === "repeat" ? activeStep.say : ""), varsRef.current),
+        false,
+      );
+      setFails((n) => n + 1);
+      setResult("detail");
+      setPhaseBoth("listen");
+      return;
+    }
     if (deepRef.current && talk.deep) {
       const d = talk.deep;
       const round = deepRoundRef.current;
@@ -619,7 +652,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   // 見本なしの 会話を えらべるか（キーが 無い ときは 今までの 形だけ）
   const hasLive = liveAvailable(useSettings.getState().geminiKey);
   const canDeep = Boolean(d) && hasLive;
-  const retryText = deep ? d?.retry : step?.retry;
+  const retryText = deep ? (deepRound === 0 ? d?.retry : undefined) : step?.retry;
   // 見本（ヒント）: 自分の スキルシートの 経験から 作る 質問が ある（docs/design/12 §8）
   const hintText =
     step?.kind === "answer"
@@ -832,6 +865,22 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 <RubyText text={t("talk.ok")} />
               </p>
             )}
+            {(result === "replay" || result === "detail") && (
+              <p
+                id="talk-feedback"
+                role="status"
+                className="text-lg font-extrabold text-[#b45a0c]"
+                data-testid={result === "replay" ? "talk-replay" : "talk-retry"}
+              >
+                <RubyText
+                  text={
+                    result === "replay"
+                      ? t("talk.feedback.repeat")
+                      : retryCue || t("talk.feedback.detail")
+                  }
+                />
+              </p>
+            )}
             {result === "retry" && (
               <p
                 id="talk-feedback"
@@ -1016,7 +1065,12 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                   value={typedText}
                   onChange={(e) => setTypedText(e.target.value)}
                   aria-describedby={
-                    result === "retry" || result === "unclear" ? "talk-feedback" : undefined
+                    result === "retry" ||
+                    result === "unclear" ||
+                    result === "replay" ||
+                    result === "detail"
+                      ? "talk-feedback"
+                      : undefined
                   }
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.nativeEvent.isComposing && typedText.trim())
