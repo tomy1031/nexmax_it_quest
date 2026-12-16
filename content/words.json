@@ -2522,7 +2522,7 @@
     {
       "id": "kizuku",
       "word": "気が つく",
-      "forms": ["気が つきます", "気づく", "気づいたら"],
+      "forms": ["気が つきます"],
       "icon": "👀",
       "img": "kizuku.webp",
       "easy": "ほかの 人が 困って いる ことを、早く 見つける ことです。",
@@ -7303,6 +7303,387 @@
         "where": "勤怠と 退勤"
       },
       "example": "この 機械は きっぷを 売ります。"
+    },
+    {
+      "id": "nyukansho",
+      "word": "入館証",
+      "icon": "🪪",
+      "easy": "ビルに 入る ための カードです。",
+      "en": "entry pass (building ID card)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "入館証です。首に かけて ください。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "毎日、入館証を 首に かけます。"
+    },
+    {
+      "id": "gate",
+      "word": "ゲート",
+      "icon": "🚧",
+      "easy": "ビルの 入口の、カードで 開く 所です。",
+      "en": "security gate",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ゲートに 入館証を タッチします。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "ゲートは 1人ずつ 通ります。"
+    },
+    {
+      "id": "kosokai",
+      "word": "高層階",
+      "icon": "🏙️",
+      "easy": "高い ビルの、上の 方の 階です。",
+      "en": "upper floors (of a tall building)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "30階は『高層階』です。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "高層階の エレベーターで 30階へ 行きます。"
+    },
+    {
+      "id": "keshiki",
+      "word": "景色",
+      "icon": "🌇",
+      "easy": "高い 所や 窓から 見える 町や 空です。",
+      "en": "view; scenery",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "わあ、いい 景色です。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "30階から 大阪の 景色が 見えます。"
+    },
+    {
+      "id": "toru",
+      "word": "撮る",
+      "icon": "📸",
+      "easy": "カメラや スマホで 写真を 作る ことです。",
+      "en": "to take (a photo)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "窓の 景色を、スマホで 撮りますか。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "オフィスの 中では 写真を 撮りません。"
+    },
+    {
+      "id": "himitsu",
+      "word": "秘密",
+      "icon": "🤫",
+      "easy": "ほかの 人に 話さない ことです。",
+      "en": "secret; confidential",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "ここで 見た ことは 秘密です。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "仕事の 中身は 秘密です。"
+    },
+    {
+      "id": "rokka",
+      "word": "ロッカー",
+      "icon": "🗄️",
+      "easy": "かぎの ある、物を 入れる 箱です。",
+      "en": "locker",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "スマホは ロッカーに 入れます。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "かばんを ロッカーに 入れます。"
+    },
+    {
+      "id": "shiryo",
+      "word": "資料",
+      "icon": "📚",
+      "easy": "仕事で 読む 紙や ファイルです。",
+      "en": "documents; materials",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "わあ、資料が たくさん あります。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "資料は、パソコンの 中にも あります。"
+    },
+    {
+      "id": "shiyosho",
+      "word": "仕様書",
+      "icon": "📘",
+      "easy": "作る 物の 決まりを 書いた 資料です。",
+      "en": "specification (document)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "仕様書は、作る 物の 決まりを 書いた 資料です。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "仕様書の とおりに 作ります。"
+    },
+    {
+      "id": "mokuji",
+      "word": "目次",
+      "icon": "🔢",
+      "easy": "本や 資料の 前に ある、番号と 題の 表です。",
+      "en": "table of contents",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "目次で 3-2を さがします。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "目次を 見て、読む 所を さがします。"
+    },
+    {
+      "id": "saishin",
+      "word": "最新",
+      "icon": "🆕",
+      "easy": "いちばん 新しい ことです。",
+      "en": "the newest; latest",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "最新の 仕様書を 開きます。",
+        "where": "SES：はじめての 日"
+      },
+      "example": "日付を 見て、最新の 物を 読みます。"
+    },
+    {
+      "id": "shainshokudo",
+      "word": "社員食堂",
+      "icon": "🍽️",
+      "easy": "会社の 中の 食堂です。安くて 早いです。",
+      "en": "company cafeteria",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": { "text": "この ビルには、社員食堂が あります。", "where": "SES：社員食堂" },
+      "example": "昼休みに、社員食堂で 食べます。"
+    },
+    {
+      "id": "tore",
+      "word": "トレー",
+      "icon": "🟫",
+      "easy": "料理を のせて 運ぶ 平らな 物です。",
+      "en": "tray",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": { "text": "はじめに、トレーを 取ります。", "where": "SES：社員食堂" },
+      "example": "食べた あと、トレーを 返します。"
+    },
+    {
+      "id": "bai",
+      "word": "倍",
+      "icon": "✖️",
+      "easy": "同じ 数を もう 1つ 足す ことです。「2倍」は 2つ分です。",
+      "en": "times (2倍 = double)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "火曜日は ポイントが 2倍です。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "火曜日は、ポイントが 2倍に なります。"
+    },
+    {
+      "id": "miman",
+      "word": "未満",
+      "icon": "⬇️",
+      "easy": "その 数より 少ない ことです。",
+      "en": "less than; under",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "「200円より 少ない」は「200円 未満」です。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "200円 未満の 買い物は、ポイントが ありません。"
+    },
+    {
+      "id": "kaitearu",
+      "word": "書いて ある",
+      "forms": ["書いて あります", "書いて ありますか"],
+      "icon": "📝",
+      "easy": "文が もう 紙や 画面に ある ことです。",
+      "en": "it is written (there)",
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 30,
+      "used": {
+        "text": "割引の 時の 計算は、仕様書に 書いて ありますか。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "仕様書に 書いて ある とおりに 作ります。"
+    },
+    {
+      "id": "kaiteinai",
+      "word": "書いて いない",
+      "forms": ["書いて いません"],
+      "icon": "❔",
+      "easy": "紙や 画面に、その 文が ない ことです。",
+      "en": "it is not written",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "割引の 時の ことは、書いて いません。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "書いて いない ことは、自分で 決めないで 聞きます。"
+    },
+    {
+      "id": "kaito",
+      "word": "回答",
+      "icon": "💬",
+      "easy": "質問への 答えです。",
+      "en": "answer; reply (to a question)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "質問、ありがとう ございます。回答です。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "お客さまから 回答が 来ました。"
+    },
+    {
+      "id": "nakusu",
+      "word": "なくす",
+      "forms": ["なくしました", "なくした", "なくして"],
+      "icon": "❓",
+      "easy": "持って いた 物が、どこに あるか 分からなく なる ことです。",
+      "en": "to lose (something)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "入館証を なくしました。どう しますか。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "かぎを なくしたら、すぐ 家の 人に 言います。"
+    },
+    {
+      "id": "kidzuku",
+      "word": "気づく",
+      "forms": ["気づきました", "気づいた", "気づいて"],
+      "icon": "💡",
+      "easy": "見て、「あっ」と 分かる ことです。",
+      "en": "to notice",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "12時55分に 気づきました。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "電車の 中で、かさが ない ことに 気づきました。"
+    },
+    {
+      "id": "kanagu",
+      "word": "金具",
+      "icon": "🔩",
+      "easy": "ひもや かばんに ついて いる、金の 小さい 部品です。",
+      "en": "metal clasp / fitting",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ひもの 金具が 外れて います。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "かばんの 金具が こわれました。"
+    },
+    {
+      "id": "sugu",
+      "word": "すぐ",
+      "icon": "⚡",
+      "easy": "時間を おかないで、今 する ことです。",
+      "en": "right away; immediately",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "すぐ 奥田さんに 言う",
+        "where": "SES：カードが ない！"
+      },
+      "example": "分からない ときは、すぐ 聞きます。"
+    },
+    {
+      "id": "hirou",
+      "word": "拾う",
+      "forms": ["拾った", "拾って", "拾いました"],
+      "icon": "🫳",
+      "easy": "下に 落ちて いる 物を、手で 取る ことです。",
+      "en": "to pick up",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "カードは、拾った 人も 使えます。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "道で さいふを 拾って、交番に とどけました。"
+    },
+    {
+      "id": "saigoni",
+      "word": "最後に",
+      "forms": ["最後は"],
+      "icon": "🔚",
+      "easy": "いちばん あとに、と いう ことです。",
+      "en": "last; at the end",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "最後に 食堂の レジで 使いました。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "最後に、報告書を 書きます。"
+    },
+    {
+      "id": "teishi",
+      "word": "停止",
+      "icon": "⛔",
+      "easy": "止めて、動かない ように した ことです。",
+      "en": "stopped; suspended (deactivated)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "「停止」は、止めて ある ことです。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "古い カードは 停止に なりました。"
+    },
+    {
+      "id": "saihakko",
+      "word": "再発行",
+      "icon": "🔁",
+      "easy": "なくした カードなどを、もう一度 作って もらう ことです。",
+      "en": "reissue",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "入館証の 再発行には、1日 かかります。"
+    },
+    {
+      "id": "tabun",
+      "word": "たぶん",
+      "icon": "🤔",
+      "easy": "はっきり 分からないが、そう 思う ことです。",
+      "en": "probably; maybe",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "たぶん、食堂で 落としました。"
+    },
+    {
+      "id": "tashikani",
+      "word": "確かに",
+      "icon": "✔️",
+      "easy": "まちがい なく、と いう ことです。",
+      "en": "certainly; surely",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "朝は、確かに 首に かけて いました。"
     }
   ]
 }

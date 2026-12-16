@@ -595,7 +595,7 @@ async function main() {
     await page.goto(`${baseUrl}/stages`, { waitUntil: "networkidle" });
     await page.waitForTimeout(800);
     await checkScreen("05_planet");
-    const area1Btn = page.getByTestId("area-tab-day1");
+    const area1Btn = page.getByTestId("area-tab-join");
     if (await area1Btn.isVisible().catch(() => false)) {
       await area1Btn.click();
       await page.waitForSelector('[data-testid="stage-select-screen"]', { timeout: 5000 });
@@ -608,7 +608,7 @@ async function main() {
       await page.waitForTimeout(350);
       await checkScreen("05c_stages_flow");
     }
-    const area2Btn = page.getByTestId("area-tab-day1pm");
+    const area2Btn = page.getByTestId("area-tab-protect");
     if (await area2Btn.isVisible().catch(() => false)) {
       await area2Btn.click();
       await page.waitForTimeout(450);
@@ -616,12 +616,13 @@ async function main() {
     }
     // のこりの エリア（src/app/stage-order.ts の AREAS。エリアごとの 背景の 絵・ステージの 道を 見る）
     for (const [n, id] of [
-      [3, "week1"],
-      [4, "week1end"],
-      [5, "week2"],
-      [6, "weekend2"],
-      [7, "week3"],
-      [8, "later"],
+      [3, "request"],
+      [4, "ses"],
+      [5, "aoba"],
+      [6, "deliver"],
+      [7, "town1"],
+      [8, "town2"],
+      [9, "town3"],
     ]) {
       const btn = page.getByTestId(`area-tab-${id}`);
       if (!(await btn.isVisible().catch(() => false))) continue;
@@ -629,6 +630,85 @@ async function main() {
       await page.waitForTimeout(450);
       await checkScreen(`05e_stages_area${n}`);
     }
+
+    // 20. 資料の 画面（共有フォルダの 仕様書。長い 目次と 短い 本文。docs/design/13_はじめての日.md §7）
+    await page.goto(`${baseUrl}/stage/hajimete?fast=1&from=s06-shiryo`, {
+      waitUntil: "networkidle",
+    });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    await page.evaluate(() => window.__quest.openPanel("shiryo", "pick,find:3-2,read:3-2"));
+    await page.waitForSelector('[data-testid="shiryo"][data-step="pick"]');
+    await checkScreen("20_shiryo_pick");
+    await page.click('[data-testid="shiryo-file-v1-3"]');
+    await page.waitForSelector('[data-testid="shiryo"][data-step="find"]');
+    await page.click('[data-testid="shiryo-toc-3-2"]');
+    await page.waitForSelector('[data-testid="shiryo"][data-step="read"]');
+    await page.waitForTimeout(300);
+    await checkScreen("20b_shiryo_read");
+
+    // 21. 仕様書の とおりに 作る（レシートを 数える・ブロックで 組み立てる。docs/design/19_案件の構成.md §9・§10）
+    await page.goto(`${baseUrl}/stage/shiyosho?fast=1&from=s03-tsukuru`, {
+      waitUntil: "networkidle",
+    });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    // 場面の 始まり（服・席）が 終わってから 開く
+    await page.waitForFunction(() => {
+      const p = window.__quest.play();
+      return p.line !== null || p.wordPreview !== null;
+    });
+    if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+      await page.click('[data-testid="word-preview-go"]');
+      await page.waitForFunction(() => window.__quest.play().line !== null);
+    }
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__quest.openPanel("shiryo", "pick,find:3-2,count:3-2"));
+    await page.waitForSelector('[data-testid="shiryo"][data-step="pick"]');
+    await page.click('[data-testid="shiryo-file-v1-3"]');
+    await page.waitForSelector('[data-testid="shiryo"][data-step="find"]');
+    await page.click('[data-testid="shiryo-toc-3-2"]');
+    await page.waitForSelector('[data-testid="shiryo"][data-step="count"]');
+    await page.waitForTimeout(300);
+    await checkScreen("21_shiryo_count");
+    await page.evaluate(() => window.__quest.openPanel("kumitate", "build"));
+    await page.waitForSelector('[data-testid="kumitate"][data-mode="build"]');
+    for (const id of ["waru", "kakeru", "suteru"])
+      await page.click(`[data-testid="kumitate-block-${id}"]`);
+    await page.click('[data-testid="kumitate-spec-toggle"]');
+    await page.click('[data-testid="kumitate-run"]');
+    await page.waitForSelector('[data-testid="kumitate-verdict"]');
+    await checkScreen("21b_kumitate_red");
+    await page.evaluate(() => window.__quest.openPanel("kumitate", "kizuku"));
+    await page.waitForSelector('[data-testid="kumitate"][data-mode="kizuku"]');
+    await page.click('[data-testid="kumitate-run"]');
+    await page.waitForSelector('[data-testid="kumitate-unknown"]');
+    await checkScreen("21c_kumitate_kizuku");
+
+    // 22. カードが ない！（奥田さんに 報告・NMチャットで 連絡・報告書。docs/design/19_案件の構成.md §13）
+    await page.goto(`${baseUrl}/stage/card?fast=1&from=s04-renraku`, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    await page.waitForFunction(() => {
+      const p = window.__quest.play();
+      return p.line !== null || p.wordPreview !== null;
+    });
+    if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+      await page.click('[data-testid="word-preview-go"]');
+      await page.waitForFunction(() => window.__quest.play().line !== null);
+    }
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__quest.openPanel("tsutaeru", "card"));
+    await page.waitForSelector('[data-testid="tsutaeru-pick"]');
+    await page.click('[data-testid="tsutaeru-way-write"]');
+    await page.waitForSelector('[data-testid="tsutaeru"][data-way="write"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22_card_tell");
+    await page.evaluate(() => window.__quest.openPanel("nmchat", "post:card"));
+    await page.waitForSelector('[data-testid="renraku-post"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22b_card_post");
+    await page.evaluate(() => window.__quest.openPanel("form", "card-report"));
+    await page.waitForSelector('[data-testid="yform"][data-mode="card-report"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22c_card_report");
 
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "networkidle" });

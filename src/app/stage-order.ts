@@ -2,8 +2,8 @@ import { t, type UiKey } from "@/lib/t";
 import type { AreaTheme, BuildingKind } from "@/three/town-layout";
 
 /**
- * ステージ選択の 並び・エリア・開く 条件（docs/design/12_1日目の流れ.md §2）。
- * 並びを 変える ときは、この ファイルの STAGE_ORDER と AREAS だけを 変える（画面・3D の 町・番号は ここから 作る）。
+ * ステージ選択の 並び・エリア・開く 条件（docs/design/13_週ごとの並び.md §14。2026-12-15 に 案件ごとに 直した）。
+ * 並びを 変える ときは、この ファイルの AREA_DEFS と LINES だけを 変える（画面・3D の 町・番号・先生の 画面の 一覧は ここから 作る）。
  * 画面に よらない 計算だけ（tests/stage-order.test.ts）。
  */
 
@@ -39,87 +39,63 @@ export type StageTab =
   | "shitsumon"
   | "mail"
   | "kyoto"
-  | "skillsheet";
+  | "skillsheet"
+  | "hajimete"
+  | "shiyosho"
+  | "shokudo"
+  | "card";
+
+/** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
+export type Road = "work" | "life";
 
 export interface AreaDef {
   id: AreaTheme;
+  /** 札の「エリアN」（見える エリアの 順に 自動で 付ける）。 */
   badgeKey: UiKey;
   subKey: UiKey;
-  /** 地球儀と同じ建物から描いたエリアの札の絵（public/ 以下）。 */
+  /** エリアの 札の 絵。地球儀の 建物と 同じ 形から 描いた 絵（public/img/ui/district-*.webp）。自分の 絵の ない エリアは docs/codex/絵の残り.md。 */
   iconImg: string;
   tint: string;
   accent: string;
+  road: Road;
 }
 
+type AreaLine = Omit<AreaDef, "badgeKey">;
+
 /**
- * エリア（前から 順に。1つの エリアは 6けんまで）。日と 週で 分ける（docs/design/13_週ごとの並び.md §3）。
- * 仕事（IT）が 本筋で、生活の 出来事は その 合間・週末。週末の 観光が できたら、その 週の あとに エリアを 足す。
+ * エリア（前から 順に。1つの エリアは 6けんまで）。案件の 順（会社の 中 → SES → 受託 → 自社開発）の 仕事の エリアの あとに、町の 生活の エリアを 置く。
+ * ステージが 1つも ない エリアは 画面に 出さない（はじめての チケットは、その ステージの 1行が 入ると 出る）。
+ * 受託 マリンガード・自社開発 IDO の エリアは、最初の ステージの PR で deliver の あと・town1 の 前に 1行 足す
+ * （AreaTheme・地球儀の 座標などにも 1行。src/three/town-layout.ts の AreaTheme の 説明）。
  */
-export const AREAS: readonly AreaDef[] = [
-  {
-    id: "day1",
-    badgeKey: "select.area1",
-    subKey: "select.area1Sub",
-    iconImg: "img/ui/district-day1.webp",
-    tint: "bg-[#fff1f6]/92 border-[#f4bfd4]",
-    accent: "#e25884",
-  },
-  {
-    id: "day1pm",
-    badgeKey: "select.area2",
-    subKey: "select.area2Sub",
-    iconImg: "img/ui/district-day1pm.webp",
-    tint: "bg-[#fff6e8]/92 border-[#f3d1a2]",
-    accent: "#d9822b",
-  },
-  {
-    id: "week1",
-    badgeKey: "select.area3",
-    subKey: "select.area3Sub",
-    iconImg: "img/ui/district-week1.webp",
-    tint: "bg-[#eefbf3]/92 border-[#b5e6c8]",
-    accent: "#219c6a",
-  },
-  {
-    id: "week1end",
-    badgeKey: "select.area4",
-    subKey: "select.area4Sub",
-    iconImg: "img/ui/district-week1end.webp",
-    tint: "bg-[#fff8ec]/92 border-[#f0d3a5]",
-    accent: "#d97a26",
-  },
-  {
-    id: "week2",
-    badgeKey: "select.area5",
-    subKey: "select.area5Sub",
-    iconImg: "img/ui/district-week2.webp",
-    tint: "bg-[#eef7ff]/92 border-[#b8dcfa]",
-    accent: "#2d87d0",
-  },
-  {
-    id: "weekend2",
-    badgeKey: "select.area6",
-    subKey: "select.area6Sub",
-    iconImg: "img/ui/district-weekend2.webp",
-    tint: "bg-[#fff0ec]/92 border-[#f5c3b6]",
-    accent: "#d6533c",
-  },
-  {
-    id: "week3",
-    badgeKey: "select.area7",
-    subKey: "select.area7Sub",
-    iconImg: "img/ui/district-week3.webp",
-    tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]",
-    accent: "#7a5bd0",
-  },
-  {
-    id: "later",
-    badgeKey: "select.area8",
-    subKey: "select.area8Sub",
-    iconImg: "img/ui/district-later.webp",
-    tint: "bg-[#eefaf8]/92 border-[#b3e3dc]",
-    accent: "#2a9a8c",
-  },
+// prettier-ignore
+export const AREA_DEFS: readonly AreaLine[] = [
+  { id: "join",    road: "work", subKey: "select.areaJoinSub",    iconImg: "img/ui/district-day1.webp", tint: "bg-[#fff1f6]/92 border-[#f4bfd4]", accent: "#e25884" },
+  { id: "tickets", road: "work", subKey: "select.areaTicketsSub", iconImg: "img/ui/district-day1pm.webp", tint: "bg-[#fff6e8]/92 border-[#f3d1a2]", accent: "#d9822b" },
+  { id: "protect", road: "work", subKey: "select.areaProtectSub", iconImg: "img/ui/district-later.webp", tint: "bg-[#eef4fb]/92 border-[#b9cfe8]", accent: "#3d5a80" },
+  { id: "request", road: "work", subKey: "select.areaRequestSub", iconImg: "img/ui/district-day1pm.webp", tint: "bg-[#eefbf3]/92 border-[#b5e6c8]", accent: "#219c6a" },
+  { id: "ses",     road: "work", subKey: "select.areaSesSub",     iconImg: "img/ui/district-week1end.webp", tint: "bg-[#fbeef8]/92 border-[#ecbfe0]", accent: "#b03a8c" },
+  { id: "aoba",    road: "work", subKey: "select.areaAobaSub",    iconImg: "img/ui/district-day1.webp", tint: "bg-[#f1f9ea]/92 border-[#c6e4b0]", accent: "#479e6c" },
+  { id: "deliver", road: "work", subKey: "select.areaDeliverSub", iconImg: "img/ui/district-later.webp", tint: "bg-[#eefaf8]/92 border-[#b3e3dc]", accent: "#2a9a8c" },
+  { id: "town1",   road: "life", subKey: "select.areaTown1Sub",   iconImg: "img/ui/district-week1.webp", tint: "bg-[#fff8ec]/92 border-[#f0d3a5]", accent: "#d97a26" },
+  { id: "town2",   road: "life", subKey: "select.areaTown2Sub",   iconImg: "img/ui/district-week3.webp", tint: "bg-[#eef7ff]/92 border-[#b8dcfa]", accent: "#2d87d0" },
+  { id: "town3",   road: "life", subKey: "select.areaTown3Sub",   iconImg: "img/ui/district-week2.webp", tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]", accent: "#7a5bd0" },
+];
+
+/** 札の「エリアN」（content/ui.json）。エリアが 増えたら ここと ui.json に 足す。 */
+const BADGE_KEYS: readonly UiKey[] = [
+  "select.area1",
+  "select.area2",
+  "select.area3",
+  "select.area4",
+  "select.area5",
+  "select.area6",
+  "select.area7",
+  "select.area8",
+  "select.area9",
+  "select.area10",
+  "select.area11",
+  "select.area12",
 ];
 
 /** 1つの エリアに 置ける ステージの 数（3D の 曲がり道と 一覧が 崩れない 数）。 */
@@ -130,8 +106,14 @@ export interface StageNode {
   /** 保存の データ（useGame の stages）の id。変えない。 */
   save: string;
   area: AreaTheme;
-  /** この どれかを クリアすると 開く。null = はじめから 開いて いる。 */
+  road: Road;
+  /**
+   * この どれかを クリアすると 開く。null = はじめから 開いて いる。並びから 作る（自分で 書かない）:
+   * 仕事は「1つ 前の 仕事」、町の 生活は gate（開く 合図の 仕事の ステージ）。
+   */
   after: readonly StageTab[] | null;
+  /** 町の 生活だけ: この 仕事の ステージを 終えると（または それより 後ろの 仕事を 1つでも 終えると）開く。 */
+  gate?: StageTab;
   labelKey: UiKey;
   icon: string;
   roof: string;
@@ -144,392 +126,117 @@ export interface StageNode {
   lanterns?: boolean;
 }
 
+type Line = Omit<StageNode, "after" | "road">;
+
 /**
- * ステージの 並び（docs/design/13_週ごとの並び.md §3 の 表の 順。日と 週の 順に 1本の 道）。
- * まだ 無い ステージ（3週目の 奈良・5月の 神戸）は、それぞれの PR で ここに 1つ 足す（docs/design/13_週ごとの並び.md §8）。
- * 足す ときは、その ステージの after を「1つ 前」に し、その 次の ステージの after を 足した ステージに 直す。
- * 並びを 変えても、前の 並びで 進んで いた 人の 所は 閉じない（LEGACY_ORDER と stageStates）。
+ * ステージの 並び（1行 = 1ステージ）。エリアの かたまりの 中の 順が、そのまま 道の 順に なる。
+ *
+ * ★ 足し方: 自分の エリアの かたまりの、置きたい 所に 1行 足すだけ（after は 書かない。前後の 行も 直さない）。
+ *   - 仕事の ステージは、1つ 前の 仕事を クリアすると 開く（1本道。次に 押す 所が いつも 1つ）。
+ *   - 町の 生活の ステージは gate に「開く 合図の 仕事の ステージ」を 書く（docs/design/19_案件の構成.md の 週ごとの 表の「合間」の 列の 週の 仕事）。
+ *   - 新しい ステージは LEGACY_ORDER・LEGACY_LINE_1213 に 足さない（前の 並びには 無かったので）。
+ *   - 足したら tests/stage-order.test.ts の「エリアごとの 並び」と、e2e/town3d.spec.ts の 数を 直す。
+ * 保存の id（save）は 変えない。並びを 変えても、前の 並びで 進んで いた 人の 所は 閉じない（LEGACY_ORDER と stageStates）。
  */
-export const STAGE_ORDER: readonly StageNode[] = [
-  // エリア1 1日目：入社と 研修（朝の 電車 → 入社式 → ランチ → 午後の 最初は 研修。tomy さん 2026-12-12）
-  {
-    tab: 1,
-    save: "stage1",
-    area: "day1",
-    after: null,
-    labelKey: "select.tabStage1",
-    icon: "🚉",
-    roof: "#e0745f",
-    wall: "#fff4df",
-    kind: "flat",
-  },
-  {
-    tab: "life",
-    save: "lunch",
-    area: "day1",
-    after: [1],
-    labelKey: "select.tabLunch",
-    icon: "🍱",
-    roof: "#d15a42",
-    wall: "#fdecd4",
-    kind: "shop",
-    words: true,
-    adv: "lunch-adv",
-  },
-  {
-    tab: "security",
-    save: "security",
-    area: "day1",
-    after: ["life"],
-    labelKey: "select.tabSecurity",
-    icon: "🔒",
-    roof: "#3d5a80",
-    wall: "#eaf0f7",
-    kind: "flat",
-  },
+// prettier-ignore
+const LINES: readonly Line[] = [
+  // ── 仕事 ── 入社の 日（第1週。電車 → 入社式 → ランチ → はじめての バグ探し → 帰りの コンビニ。授業の 資料「第1週・第2週の 授業の 詳細」）
+  { tab: 1,            save: "stage1",      area: "join",    labelKey: "select.tabStage1",     icon: "🚉", roof: "#e0745f", wall: "#fff4df", kind: "flat" },
+  { tab: "life",       save: "lunch",       area: "join",    labelKey: "select.tabLunch",      icon: "🍱", roof: "#d15a42", wall: "#fdecd4", kind: "shop", words: true, adv: "lunch-adv" },
+  { tab: 2,            save: "stage2",      area: "join",    labelKey: "select.tabStage2",     icon: "🏢", roof: "#4e8bc9", wall: "#e8f3fd", kind: "tall" },
+  // コンビニの 店の 色（空色。konbini-parts の BRAND と 同じ。セブン-イレブンの 色に しない）
+  { tab: "konbini",    save: "konbini",     area: "join",    labelKey: "select.tabKonbini",    icon: "🏪", roof: "#2f8fd6", wall: "#f2f8fd", kind: "flat", words: true },
 
-  // エリア2 1日目：はじめての 仕事（バグ探し → 先輩の 依頼 → 勤怠・退勤 → 帰りに コンビニ）
-  {
-    tab: 2,
-    save: "stage2",
-    area: "day1pm",
-    after: ["security"],
-    labelKey: "select.tabStage2",
-    icon: "🏢",
-    roof: "#4e8bc9",
-    wall: "#e8f3fd",
-    kind: "tall",
-  },
-  {
-    tab: "irai",
-    save: "irai",
-    area: "day1pm",
-    after: [2],
-    labelKey: "select.tabIrai",
-    icon: "📋",
-    roof: "#2f5f8f",
-    wall: "#eef4fb",
-    kind: "flat",
-  },
-  {
-    tab: "kintai",
-    save: "kintai",
-    area: "day1pm",
-    after: ["irai"],
-    labelKey: "select.tabKintai",
-    icon: "⏰",
-    roof: "#d9772b",
-    wall: "#fff1e2",
-    kind: "flat",
-  },
-  {
-    tab: "konbini",
-    save: "konbini",
-    area: "day1pm",
-    after: ["kintai"],
-    labelKey: "select.tabKonbini",
-    icon: "🏪",
-    // コンビニの 店の 色（空色。konbini-parts の BRAND と 同じ。セブン-イレブンの 色に しない）
-    roof: "#2f8fd6",
-    wall: "#f2f8fd",
-    kind: "flat",
-    words: true,
-  },
+  // ── 仕事 ── はじめての チケット（第2週。朝礼 → チケット → バグを 直す → レビュー。第2週の チケット・単語テストの 担当が ここに 1行ずつ 足す）
 
-  // エリア3 1週目：仕事に なれる（2日目の 朝の 電話の 取り次ぎ → サンプルの 店 → 日報 → レビュー → SES の 面接 → 質問）
-  {
-    tab: "toritsugi",
-    save: "toritsugi",
-    area: "week1",
-    after: ["konbini"],
-    labelKey: "select.tabToritsugi",
-    icon: "📞",
-    roof: "#2a9d8f",
-    wall: "#e7f7f4",
-    kind: "flat",
-  },
-  {
-    tab: "life2",
-    save: "lunch2",
-    area: "week1",
-    after: ["toritsugi"],
-    labelKey: "select.tabSample",
-    icon: "🍝",
-    roof: "#e8a13a",
-    wall: "#fff7dc",
-    kind: "shop",
-    words: true,
-  },
-  {
-    tab: "nippo",
-    save: "nippo",
-    area: "week1",
-    after: ["life2"],
-    labelKey: "select.tabNippo",
-    icon: "📝",
-    roof: "#e08a3c",
-    wall: "#fff4e6",
-    kind: "flat",
-  },
-  {
-    tab: "review",
-    save: "review",
-    area: "week1",
-    after: ["nippo"],
-    labelKey: "select.tabReview",
-    icon: "🔍",
-    roof: "#725ec0",
-    wall: "#f1ecfc",
-    kind: "flat",
-  },
-  // SES：スキルシートと 面接（バグ探し・レビューで バグを 直した あとの、いちばん 早い 所。docs/design/13_週ごとの並び.md §13）
-  {
-    tab: "skillsheet",
-    save: "skillsheet",
-    area: "week1",
-    after: ["review"],
-    labelKey: "select.tabSkillsheet",
-    icon: "📄",
-    roof: "#3d5a8a",
-    wall: "#f1f4fa",
-    kind: "tall",
-  },
-  {
-    tab: "shitsumon",
-    save: "shitsumon",
-    area: "week1",
-    after: ["skillsheet"],
-    labelKey: "select.tabShitsumon",
-    icon: "💬",
-    roof: "#3f82c4",
-    wall: "#eaf2fc",
-    kind: "flat",
-    adv: "shitsumon-adv",
-  },
+  // ── 仕事 ── 会社の データを 守る（第3週。あとで security2）
+  { tab: "security",   save: "security",    area: "protect", labelKey: "select.tabSecurity",   icon: "🔒", roof: "#3d5a80", wall: "#eaf0f7", kind: "flat" },
 
-  // エリア4 1週目：金曜日と 週末（5日目に 配属 → 夜は 歓迎会 → 帰りの 電車 → 日曜日の スーパー）
-  {
-    tab: 3,
-    save: "stage3",
-    area: "week1end",
-    after: ["shitsumon"],
-    labelKey: "select.tabStage3",
-    icon: "🍵",
-    roof: "#479e6c",
-    wall: "#eaf8e5",
-    kind: "shop",
-    adv: "stage3-adv",
-  },
-  {
-    tab: "nomikai",
-    save: "nomikai",
-    area: "week1end",
-    after: [3],
-    labelKey: "select.tabNomikai",
-    icon: "🏮",
-    roof: "#593b2e",
-    wall: "#f5dec0",
-    kind: "shop",
-    words: true,
-    adv: "nomikai-adv",
-    lanterns: true,
-  },
-  {
-    tab: "kaerimichi",
-    save: "kaerimichi",
-    area: "week1end",
-    after: ["nomikai"],
-    labelKey: "select.tabKaerimichi",
-    icon: "🌙",
-    roof: "#3a4d82",
-    wall: "#e8eefc",
-    kind: "flat",
-  },
-  {
-    tab: "supermarket",
-    save: "supermarket",
-    area: "week1end",
-    after: ["kaerimichi"],
-    labelKey: "select.tabSuper",
-    icon: "🛒",
-    roof: "#de5a54",
-    wall: "#fff4ed",
-    kind: "flat",
-    words: true,
-  },
+  // ── 仕事 ── たのまれた 仕事（第4週。あとで horenso）
+  { tab: "irai",       save: "irai",        area: "request", labelKey: "select.tabIrai",       icon: "📋", roof: "#2f5f8f", wall: "#eef4fb", kind: "flat" },
+  { tab: "ame",        save: "ame",         area: "request", labelKey: "select.tabAme",        icon: "☔", roof: "#4c84b8", wall: "#eef5fc", kind: "flat" },
+  { tab: "shitsumon",  save: "shitsumon",   area: "request", labelKey: "select.tabShitsumon",  icon: "💬", roof: "#3f82c4", wall: "#eaf2fc", kind: "flat", adv: "shitsumon-adv" },
+  { tab: "nippo",      save: "nippo",       area: "request", labelKey: "select.tabNippo",      icon: "📝", roof: "#e08a3c", wall: "#fff4e6", kind: "flat" },
+  { tab: "kintai",     save: "kintai",      area: "request", labelKey: "select.tabKintai",     icon: "⏰", roof: "#d9772b", wall: "#fff1e2", kind: "flat" },
 
-  // エリア5 2週目：お客さまと 手続き（仕事は メール・電話。生活は 区役所 → 銀行 → ごみ）
-  {
-    tab: "ame",
-    save: "ame",
-    area: "week2",
-    after: ["supermarket"],
-    labelKey: "select.tabAme",
-    icon: "☔",
-    roof: "#4c84b8",
-    wall: "#eef5fc",
-    kind: "flat",
-  },
-  {
-    tab: "mail",
-    save: "mail",
-    area: "week2",
-    after: ["ame"],
-    labelKey: "select.tabMail",
-    icon: "✉️",
-    roof: "#c2577a",
-    wall: "#fdeef3",
-    kind: "flat",
-  },
-  {
-    tab: "denwa",
-    save: "denwa",
-    area: "week2",
-    after: ["mail"],
-    labelKey: "select.tabDenwa",
-    icon: "☎️",
-    roof: "#3394a3",
-    wall: "#e6f6f8",
-    kind: "flat",
-    adv: "denwa-adv",
-  },
-  {
-    tab: "yakusho",
-    save: "yakusho",
-    area: "week2",
-    after: ["denwa"],
-    labelKey: "select.tabYakusho",
-    icon: "🏛️",
-    roof: "#376796",
-    wall: "#f5f2e9",
-    kind: "tall",
-    words: true,
-  },
-  {
-    tab: "ginko",
-    save: "ginko",
-    area: "week2",
-    after: ["yakusho"],
-    labelKey: "select.tabGinko",
-    icon: "🏦",
-    roof: "#2f8560",
-    wall: "#f4f2ea",
-    kind: "tall",
-    words: true,
-  },
-  {
-    tab: "gomi",
-    save: "gomi",
-    area: "week2",
-    after: ["ginko"],
-    labelKey: "select.tabGomi",
-    icon: "♻️",
-    roof: "#4f9a6a",
-    wall: "#fbf6e6",
-    kind: "flat",
-    words: true,
-  },
+  // ── 仕事 ── SES ネオンモール（第5〜9週。あとで card・kisha）
+  { tab: "skillsheet", save: "skillsheet",  area: "ses",     labelKey: "select.tabSkillsheet", icon: "📄", roof: "#3d5a8a", wall: "#f1f4fa", kind: "tall" },
+  { tab: "hajimete",   save: "hajimete",    area: "ses",     labelKey: "select.tabHajimete",   icon: "🪪", roof: "#2f7f86", wall: "#eef7f6", kind: "tall" },
+  { tab: "shiyosho",   save: "shiyosho",    area: "ses",     labelKey: "select.tabShiyosho",   icon: "🧩", roof: "#5a4fb0", wall: "#f1effb", kind: "tall" },
+  { tab: "shokudo",    save: "shokudo",     area: "ses",     labelKey: "select.tabShokudo",    icon: "🍱", roof: "#d9674f", wall: "#fff3ee", kind: "shop" },
+  { tab: "card",       save: "card",        area: "ses",     labelKey: "select.tabCard",       icon: "🪪", roof: "#2f6f86", wall: "#eef6f8", kind: "tall" },
 
-  // エリア6 2週目の 週末（土曜日に 京都へ 日帰り。ひとりで 行き、月曜日の 朝に 先輩へ 話す。docs/design/13_週ごとの並び.md §6-1）
-  {
-    tab: "kyoto",
-    save: "kyoto",
-    area: "weekend2",
-    after: ["gomi"],
-    labelKey: "select.tabKyoto",
-    icon: "⛩️",
-    roof: "#d6533c",
-    wall: "#fff3e6",
-    kind: "shop",
-    words: true,
-  },
+  // ── 仕事 ── 受託 Aoba（第10〜12週。あとで aoba-seiri）
+  { tab: 3,            save: "stage3",      area: "aoba",    labelKey: "select.tabStage3",     icon: "🍵", roof: "#479e6c", wall: "#eaf8e5", kind: "shop", adv: "stage3-adv" },
+  { tab: "mail",       save: "mail",        area: "aoba",    labelKey: "select.tabMail",       icon: "✉️", roof: "#c2577a", wall: "#fdeef3", kind: "flat" },
+  { tab: "toritsugi",  save: "toritsugi",   area: "aoba",    labelKey: "select.tabToritsugi",  icon: "📞", roof: "#2a9d8f", wall: "#e7f7f4", kind: "flat" },
+  { tab: "denwa",      save: "denwa",       area: "aoba",    labelKey: "select.tabDenwa",      icon: "☎️", roof: "#3394a3", wall: "#e6f6f8", kind: "flat", adv: "denwa-adv" },
 
-  // エリア7 3週目：体と 家の こと（風邪 → 病院 → 不在票）
-  {
-    tab: "kusuri",
-    save: "kusuri",
-    area: "week3",
-    after: ["kyoto"],
-    labelKey: "select.tabKusuri",
-    icon: "💊",
-    roof: "#3aa0d8",
-    wall: "#f0fbff",
-    kind: "shop",
-    words: true,
-  },
-  {
-    tab: "byoin",
-    save: "byoin",
-    area: "week3",
-    after: ["kusuri"],
-    labelKey: "select.tabByoin",
-    icon: "🏥",
-    roof: "#5bb8b0",
-    wall: "#f3fbfa",
-    kind: "shop",
-    words: true,
-  },
-  {
-    tab: "yubin",
-    save: "yubin",
-    area: "week3",
-    after: ["byoin"],
-    labelKey: "select.tabYubin",
-    icon: "📮",
-    roof: "#3f6fa3",
-    wall: "#f4f6fa",
-    kind: "flat",
-    words: true,
-  },
+  // ── 仕事 ── 作って とどける（第13〜16週。設計 → レビュー → テスト → 本番の エラー。あとで sekkei・test）
+  { tab: "review",     save: "review",      area: "deliver", labelKey: "select.tabReview",     icon: "🔍", roof: "#725ec0", wall: "#f1ecfc", kind: "flat" },
+  { tab: "shogai",     save: "shogai",      area: "deliver", labelKey: "select.tabShogai",     icon: "🚨", roof: "#c74336", wall: "#fdedec", kind: "tall" },
 
-  // エリア8 5月から 秋へ（本番の エラー → はじめての 給料 → 有給休暇（10月）→ 地震の そなえ）
-  {
-    tab: "shogai",
-    save: "shogai",
-    area: "later",
-    after: ["yubin"],
-    labelKey: "select.tabShogai",
-    icon: "🚨",
-    roof: "#c74336",
-    wall: "#fdedec",
-    kind: "tall",
-  },
-  {
-    tab: "kyuryo",
-    save: "kyuryo",
-    area: "later",
-    after: ["shogai"],
-    labelKey: "select.tabKyuryo",
-    icon: "💴",
-    roof: "#3f8f7a",
-    wall: "#f4f8ee",
-    kind: "tall",
-    words: true,
-  },
-  {
-    tab: "yukyu",
-    save: "yukyu",
-    area: "later",
-    after: ["kyuryo"],
-    labelKey: "select.tabYukyu",
-    icon: "🌴",
-    roof: "#2f6f5e",
-    wall: "#eef8f2",
-    kind: "flat",
-  },
-  {
-    tab: "bosai",
-    save: "bosai",
-    area: "later",
-    after: ["yukyu"],
-    labelKey: "select.tabBosai",
-    icon: "⛑️",
-    roof: "#e0803a",
-    wall: "#fbf6ea",
-    kind: "flat",
-    words: true,
-  },
+  // ── 町の 生活 ── gate の 仕事を 終えると 開く（「合間」の 列の 順。まだ 無い 仕事の 週の 物は、今ある いちばん 近い 前の 仕事に して いる）
+  { tab: "life2",      save: "lunch2",      area: "town1",   labelKey: "select.tabSample",     icon: "🍝", roof: "#e8a13a", wall: "#fff7dc", kind: "shop", words: true, gate: "security" },
+  { tab: "nomikai",    save: "nomikai",     area: "town1",   labelKey: "select.tabNomikai",    icon: "🏮", roof: "#593b2e", wall: "#f5dec0", kind: "shop", words: true, adv: "nomikai-adv", lanterns: true, gate: "kintai" },
+  { tab: "kaerimichi", save: "kaerimichi",  area: "town1",   labelKey: "select.tabKaerimichi", icon: "🌙", roof: "#3a4d82", wall: "#e8eefc", kind: "flat", gate: "kintai" },
+  { tab: "yakusho",    save: "yakusho",     area: "town1",   labelKey: "select.tabYakusho",    icon: "🏛️", roof: "#376796", wall: "#f5f2e9", kind: "tall", words: true, gate: "skillsheet" },
+  { tab: "supermarket",save: "supermarket", area: "town1",   labelKey: "select.tabSuper",      icon: "🛒", roof: "#de5a54", wall: "#fff4ed", kind: "flat", words: true, gate: "skillsheet" },
+  { tab: "ginko",      save: "ginko",       area: "town1",   labelKey: "select.tabGinko",      icon: "🏦", roof: "#2f8560", wall: "#f4f2ea", kind: "tall", words: true, gate: "skillsheet" },
+  { tab: "gomi",       save: "gomi",        area: "town2",   labelKey: "select.tabGomi",       icon: "♻️", roof: "#4f9a6a", wall: "#fbf6e6", kind: "flat", words: true, gate: "skillsheet" },
+  { tab: "kyoto",      save: "kyoto",       area: "town2",   labelKey: "select.tabKyoto",      icon: "⛩️", roof: "#d6533c", wall: "#fff3e6", kind: "shop", words: true, gate: "skillsheet" },
+  { tab: "kusuri",     save: "kusuri",      area: "town2",   labelKey: "select.tabKusuri",     icon: "💊", roof: "#3aa0d8", wall: "#f0fbff", kind: "shop", words: true, gate: 3 },
+  { tab: "byoin",      save: "byoin",       area: "town2",   labelKey: "select.tabByoin",      icon: "🏥", roof: "#5bb8b0", wall: "#f3fbfa", kind: "shop", words: true, gate: "mail" },
+  { tab: "yubin",      save: "yubin",       area: "town2",   labelKey: "select.tabYubin",      icon: "📮", roof: "#3f6fa3", wall: "#f4f6fa", kind: "flat", words: true, gate: "denwa" },
+  { tab: "kyuryo",     save: "kyuryo",      area: "town3",   labelKey: "select.tabKyuryo",     icon: "💴", roof: "#3f8f7a", wall: "#f4f8ee", kind: "tall", words: true, gate: "shogai" },
+  { tab: "yukyu",      save: "yukyu",       area: "town3",   labelKey: "select.tabYukyu",      icon: "🌴", roof: "#2f6f5e", wall: "#eef8f2", kind: "flat", gate: "shogai" },
+  { tab: "bosai",      save: "bosai",       area: "town3",   labelKey: "select.tabBosai",      icon: "⛑️", roof: "#e0803a", wall: "#fbf6ea", kind: "flat", words: true, gate: "shogai" },
 ];
+
+const defIndex = (a: AreaTheme) => AREA_DEFS.findIndex((x) => x.id === a);
+/** その エリアの 道。 */
+export const roadOf = (a: AreaTheme): Road => AREA_DEFS[defIndex(a)]?.road ?? "work";
+
+/**
+ * 並び（エリアの 順。同じ エリアの 中は LINES の 順）。after は ここで 作る:
+ * 仕事は 1つ 前の 仕事（先頭は null）、町の 生活は [gate]。
+ */
+function buildOrder(lines: readonly Line[]): StageNode[] {
+  const sorted = lines
+    .map((l, i) => ({ l, i }))
+    .sort((a, b) => defIndex(a.l.area) - defIndex(b.l.area) || a.i - b.i)
+    .map((x) => x.l);
+  let prevWork: StageTab | null = null;
+  return sorted.map((l): StageNode => {
+    const road = roadOf(l.area);
+    if (road === "life") return { ...l, road, after: l.gate === undefined ? null : [l.gate] };
+    const after = prevWork === null ? null : [prevWork];
+    prevWork = l.tab;
+    return { ...l, road, after };
+  });
+}
+
+export const STAGE_ORDER: readonly StageNode[] = buildOrder(LINES);
+
+/** 画面に 出す エリア（ステージの ある エリアだけ。札の「エリアN」は この 順に 付ける）。 */
+export const AREAS: readonly AreaDef[] = AREA_DEFS.filter((a) =>
+  STAGE_ORDER.some((n) => n.area === a.id),
+).map((a, i) => ({ ...a, badgeKey: BADGE_KEYS[i] ?? BADGE_KEYS[BADGE_KEYS.length - 1]! }));
+
+/**
+ * 先生が 授業で 開いた エリア（docs/design/05_先生の画面.md §13）。「今日は ここまで」と 同じ 設定（itquest_settings.open_until）に、
+ * キー「area-エリアの id」・値「open」で 入れる（DB の 列を 足さない。ステージの id は「area-」で 始まらない）。
+ */
+export const AREA_OPEN_VALUE = "open";
+export const areaOpenKey = (id: AreaTheme) => `area-${id}`;
+
+/** 「今日は ここまで」の 設定から、先生が 開いた エリアを 取り出す（知らない id は 捨てる）。 */
+export function classOpenAreas(openUntil: Readonly<Record<string, string>> | null): Set<AreaTheme> {
+  const out = new Set<AreaTheme>();
+  if (!openUntil) return out;
+  for (const a of AREA_DEFS) if (openUntil[areaOpenKey(a.id)] === AREA_OPEN_VALUE) out.add(a.id);
+  return out;
+}
 
 /** 保存の データの 形（useGame の stages の 1つ分。使う 所だけ）。 */
 export type SavedStage = { cleared?: boolean; section?: string; clearedAt?: string } | undefined;
@@ -588,18 +295,51 @@ export const LEGACY_ORDER: readonly (readonly [save: string, after: readonly str
  */
 export const LEGACY_UNTIL = "2027-01-01T00:00:00.000Z";
 
-/** 前の 並びで 開いて いた 保存の id（前の 並びの 開く 条件を、LEGACY_UNTIL より 前の クリアだけで 計算する）。 */
+/**
+ * 2つ目の 前の 並び（2026-12-13〜12-15 の 1本道。日と 週の 8エリア）。保存の id を 道の 順に 並べた もの。
+ * 2026-12-15 に 案件ごとの 並び（今の LINES）に 直した ときに 残した。新しい ステージは ここに 足さない。
+ */
+// prettier-ignore
+export const LEGACY_LINE_1213: readonly string[] = [
+  "stage1", "lunch", "security", "stage2", "irai", "kintai", "konbini",
+  "toritsugi", "lunch2", "nippo", "review", "skillsheet", "shitsumon",
+  "stage3", "nomikai", "kaerimichi", "supermarket",
+  "ame", "mail", "denwa", "yakusho", "ginko", "gomi",
+  "kyoto", "kusuri", "byoin", "yubin",
+  "shogai", "kyuryo", "yukyu", "bosai",
+];
+
+/**
+ * LEGACY_LINE_1213 の 並びで 遊んだ クリアを 数える 時まで。案件ごとの 並びは 第3週（2027-01-18）より 前に 入れるので、
+ * 第1週・第2週（1月6日〜）に 前の 並びで 遊んだ 学生の 所も 閉じない よう、その 日まで に した。
+ */
+export const LEGACY_LINE_1213_UNTIL = "2027-01-18T00:00:00.000Z";
+
+type LegacyOrder = readonly (readonly [save: string, after: readonly string[] | null])[];
+
+/** 前の 並びたち（古い 順）。どれかで 開いて いた 所は 開く。 */
+const LEGACY_ORDERS: readonly { until: string; order: LegacyOrder }[] = [
+  { until: LEGACY_UNTIL, order: LEGACY_ORDER },
+  {
+    until: LEGACY_LINE_1213_UNTIL,
+    order: LEGACY_LINE_1213.map((save, i) => [save, i === 0 ? null : [LEGACY_LINE_1213[i - 1]!]]),
+  },
+];
+
+/** 前の 並びで 開いて いた 保存の id（それぞれの 並びの 開く 条件を、その 並びの 時より 前の クリアだけで 計算する）。 */
 export function legacyOpenSaves(saved: SavedStages): Set<string> {
-  const oldClear = (save: string) => {
-    const s = saved[save];
-    return Boolean(s?.cleared && (!s.clearedAt || s.clearedAt < LEGACY_UNTIL));
-  };
   const open = new Set<string>();
-  let later = false;
-  for (let i = LEGACY_ORDER.length - 1; i >= 0; i -= 1) {
-    const [save, after] = LEGACY_ORDER[i]!;
-    if (later || (after !== null && after.some(oldClear))) open.add(save);
-    later = later || oldClear(save);
+  for (const { until, order } of LEGACY_ORDERS) {
+    const oldClear = (save: string) => {
+      const s = saved[save];
+      return Boolean(s?.cleared && (!s.clearedAt || s.clearedAt < until));
+    };
+    let later = false;
+    for (let i = order.length - 1; i >= 0; i -= 1) {
+      const [save, after] = order[i]!;
+      if (later || (after !== null && after.some(oldClear))) open.add(save);
+      later = later || oldClear(save);
+    }
   }
   return open;
 }
@@ -608,52 +348,79 @@ const areaIndex = (a: AreaTheme) => AREAS.findIndex((x) => x.id === a);
 
 /**
  * 全部の ステージの 開く・クリア・次の 様子を 出す。
- * 開く 条件（§2）: はじめから ／ after の どれかを クリア ／ そのステージを 始めた・クリアした ／
- * 順番が 後ろの ステージ（同じ エリアの 後ろか、後ろの エリア）を 1つでも クリアした ／ 管理者（unlockAll）。
- * さらに、前の 並び（LEGACY_ORDER）で 開いて いた 所も 開く（LEGACY_UNTIL より 前の クリアだけ）。
- * この 2つの 決まりで、前の 並びで 先に 進んで いた 人の 所が 急に ロックに ならない。
+ * 開く 条件: はじめから ／ after の どれかを クリア ／ そのステージを 始めた・クリアした ／
+ * 同じ 道で 順番が 後ろの ステージを 1つでも クリアした ／ 管理者（unlockAll）／ 先生が 授業で その エリアを 開いた（classOpen）。
+ * 町の 生活は、gate の 仕事か、それより 後ろの 仕事を 1つでも クリアすると 開く。
+ * さらに、前の 並び（LEGACY_ORDER・LEGACY_LINE_1213）で 開いて いた 所も 開く（それぞれの 時より 前の クリアだけ）。
+ * この 決まりで、前の 並びで 先に 進んで いた 人の 所が 急に ロックに ならない。
+ *
+ * 次に 遊ぶ ステージ（光る 所。いつも 1つまで）は 仕事の 道から 選ぶ: 先生が 開いた いちばん 後ろの 仕事の エリアに
+ * まだ クリアして いない 所が あれば その 先頭、無ければ 開いて いて まだ クリアして いない いちばん 前の 仕事。
+ * 仕事を 全部 クリアした 人だけ、町の 生活から 選ぶ。
  */
 export function stageStates(
   saved: SavedStages,
   unlockAll: boolean,
+  classOpen: ReadonlySet<AreaTheme> = new Set(),
   order: readonly StageNode[] = STAGE_ORDER,
 ): StageState[] {
   const byTab = new Map(order.map((n) => [n.tab, n]));
+  const indexOf = new Map(order.map((n, i) => [n.tab, i]));
   const isCleared = (n: StageNode | undefined) => Boolean(n && saved[n.save]?.cleared);
   const isStarted = (n: StageNode) => Boolean(saved[n.save]?.cleared || saved[n.save]?.section);
-  // 後ろから 見て、それより 後ろに クリアした ステージが あるか
+  // 後ろから 見て、同じ 道で それより 後ろに クリアした ステージが あるか
   const laterCleared: boolean[] = new Array<boolean>(order.length).fill(false);
-  for (let i = order.length - 2; i >= 0; i -= 1) {
-    laterCleared[i] = laterCleared[i + 1]! || isCleared(order[i + 1]);
+  const seen: Record<Road, boolean> = { work: false, life: false };
+  for (let i = order.length - 1; i >= 0; i -= 1) {
+    const n = order[i]!;
+    laterCleared[i] = seen[n.road];
+    if (isCleared(n)) seen[n.road] = true;
   }
+  // クリアした いちばん 後ろの 仕事（町の 生活の gate を 過ぎたか）
+  let furthestWork = -1;
+  order.forEach((n, i) => {
+    if (n.road === "work" && isCleared(n)) furthestWork = i;
+  });
   const legacy = legacyOpenSaves(saved);
   const states = order.map((node, i): StageState => {
     const cleared = isCleared(node);
     const started = isStarted(node);
-    const byAfter = node.after === null || node.after.some((tab) => isCleared(byTab.get(tab)));
-    const open = unlockAll || byAfter || started || laterCleared[i]! || legacy.has(node.save);
+    const byAfter =
+      node.road === "life"
+        ? node.gate !== undefined && (indexOf.get(node.gate) ?? Infinity) <= furthestWork
+        : node.after === null || node.after.some((tab) => isCleared(byTab.get(tab)));
+    const open =
+      unlockAll ||
+      byAfter ||
+      started ||
+      laterCleared[i]! ||
+      legacy.has(node.save) ||
+      classOpen.has(node.area);
     return { node, order: i + 1, open, cleared, started, next: false };
   });
-  // 次に 遊ぶ ステージ: 開いて いて まだ クリアして いない、いちばん 前の もの
-  const next = states.find((s) => s.open && !s.cleared);
+  const pending = states.filter((s) => s.open && !s.cleared);
+  const classWork = [...classOpen].filter((a) => roadOf(a) === "work").map(defIndex);
+  const latestClass = classWork.length > 0 ? Math.max(...classWork) : -1;
+  const next =
+    pending.find((s) => s.node.road === "work" && defIndex(s.node.area) === latestClass) ??
+    pending.find((s) => s.node.road === "work") ??
+    pending.find((s) => s.node.road === "life");
   if (next) next.next = true;
   return states;
 }
 
 /**
- * 町の 地図の はじめに 開く エリア: 始めて いる いちばん 後ろの エリア（何も 始めて いなければ エリア1）。
- * その エリアを 全部 クリアして いて、次に 遊ぶ ステージが 後ろの エリアに あれば、そちらを 開く（迷わない）。
+ * 町の 地図の はじめに 開く エリア: 仕事の 道で 始めて いる いちばん 後ろの エリア（何も 始めて いなければ エリア1）。
+ * 次に 遊ぶ ステージが それより 後ろの エリアに あれば、そちらを 開く（迷わない。先生が 開いた エリア・町の 生活も）。
  */
 export function initialAreaOf(states: readonly StageState[]): AreaTheme {
   let best = 0;
   for (const s of states) {
-    if (s.started) best = Math.max(best, areaIndex(s.node.area));
+    if (s.started && s.node.road === "work") best = Math.max(best, areaIndex(s.node.area));
   }
-  const bestId = AREAS[best]!.id;
-  const allCleared = states.filter((s) => s.node.area === bestId).every((s) => s.cleared);
   const next = states.find((s) => s.next);
-  if (allCleared && next && areaIndex(next.node.area) > best) return next.node.area;
-  return bestId;
+  if (next && areaIndex(next.node.area) > best) return next.node.area;
+  return AREAS[best]!.id;
 }
 
 /** はじめに 選ぶ ステージ: その エリアの 次に 遊ぶ ステージ → まだ クリアして いない 開いた ステージ → 始めた 最後の ステージ → 先頭。 */

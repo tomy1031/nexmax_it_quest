@@ -38,12 +38,23 @@ export type TownRow<Id extends string | number> = {
 };
 
 /**
- * 複数エリアの テーマ（今後 エリアが 増えても そのまま 足せる）。並びは src/app/stage-order.ts の AREAS。
- * day1 = 1日目：入社と 研修・day1pm = 1日目：はじめての 仕事・week1 = 1週目・week1end = 1週目の 金曜日と 週末・
- * week2 = 2週目・weekend2 = 2週目の 週末（観光）・week3 = 3週目・later = 5月から 秋へ（docs/design/13_週ごとの並び.md §3）。
+ * エリアの id（案件ごと。並びと 名前は src/app/stage-order.ts の AREA_DEFS。docs/design/13_週ごとの並び.md §14）。
+ * 仕事の 道: join = 入社の 日・tickets = はじめての チケット・protect = 会社の データを 守る・request = たのまれた 仕事・
+ * ses = SES ネオンモール・aoba = 受託 Aoba・deliver = 作って とどける。町の 生活の 道: town1〜town3。
+ * エリアを 足す ときは ここと、id を キーに した 表（地球儀の 座標 planet-layout.ts・地面の 色 ground-texture.ts・
+ * 背景の 絵 StageSelect.tsx の AREA_BG_IMG）に 1行ずつ 足す。
  */
 export type AreaTheme =
-  "day1" | "day1pm" | "week1" | "week1end" | "week2" | "weekend2" | "week3" | "later";
+  | "join"
+  | "tickets"
+  | "protect"
+  | "request"
+  | "ses"
+  | "aoba"
+  | "deliver"
+  | "town1"
+  | "town2"
+  | "town3";
 
 export type TownArea<Id extends string | number> = {
   id: AreaTheme;
