@@ -53,6 +53,116 @@
   ],
   "sections": [
     {
+      "id": "s00-yoru",
+      "chapter": 1,
+      "title": "前の 日の 夜",
+      "scene": "home-night",
+      "spawn": "desk",
+      "words": ["shiraberu", "maniau"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "pajama"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あしたは 入社式だ。"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あっ、メッセージが 来た。"
+        },
+        {
+          "t": "focus",
+          "target": "pc"
+        },
+        {
+          "t": "objective",
+          "text": "#onboarding を 開いて、ヘンディさんの メッセージを 読もう"
+        },
+        {
+          "t": "panel",
+          "id": "nmchat",
+          "mode": "onboarding"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "9時に 始まる。15分前に 着きたい。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "会社までの 行き方を 調べましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "パソコンの 地図で 調べられます。"
+        },
+        {
+          "t": "objective",
+          "text": "地図で 行き方を 調べて、家を 出る 時間を 決めよう"
+        },
+        {
+          "t": "panel",
+          "id": "route-search"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "memo-add",
+          "id": "route",
+          "title": "あしたの 行き方",
+          "text": "%leave%に 家を 出る。天王寺で %train%の 電車に 乗る。本町で 中央線に 乗りかえて、阿波座で 降りる。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "%leave%に 家を 出よう。"
+        },
+        {
+          "t": "focus",
+          "target": "door-note"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ドアに メモを はりました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "あしたの 朝、見て くださいね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は もう 寝よう。おやすみなさい。"
+        }
+      ]
+    },
+    {
       "id": "s01-wake",
       "chapter": 1,
       "title": "目覚まし",
@@ -208,7 +318,7 @@
         {
           "t": "say",
           "who": "me",
-          "text": "入社式は 今日の 10時から！"
+          "text": "入社式は 今日の 9時から！"
         },
         {
           "t": "say",
@@ -239,7 +349,7 @@
           "t": "memo-add",
           "id": "ceremony",
           "title": "入社式",
-          "text": "4月1日 10:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツで 来て ください。"
+          "text": "4月1日 9:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツで 来て ください。"
         },
         {
           "t": "say",
@@ -299,144 +409,22 @@
           "t": "unfocus"
         },
         {
-          "t": "by-outfit",
-          "suit": [
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "スーツ、よく にあって いますね！",
-              "pose": "cheer"
-            },
-            {
-              "t": "verdict",
-              "ok": true,
-              "text": "今日は スーツの 日です。"
-            },
-            {
-              "t": "tip",
-              "id": "suit"
-            },
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "会場で、みんなの 服も 見て みましょう。",
-              "pose": "guide"
-            }
+          "t": "say",
+          "who": "nexmax",
+          "text": "会場で、みんなの 服も 見て みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "by-arrival",
+          "ontime": [
+            { "t": "focus", "target": "door-note" },
+            { "t": "say", "who": "me", "text": "ドアの メモ…… %leave%に 出る！" },
+            { "t": "unfocus" }
           ],
-          "other": [
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "あれ？ 今日は スーツの 日ですよ！",
-              "pose": "guide"
-            },
-            {
-              "t": "verdict",
-              "ok": false,
-              "text": "お知らせは「スーツで 来て ください」でした。"
-            },
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "会場で、服の きまりを 聞きましょう。",
-              "pose": "guide"
-            }
-          ],
-          "pajama": [
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "えっ！ パジャマの まま 行くんですか！？",
-              "pose": "cheer"
-            },
-            {
-              "t": "say",
-              "who": "me",
-              "text": "でも、この 服で 行きたい！"
-            },
-            {
-              "t": "verdict",
-              "ok": false,
-              "text": "お知らせは「スーツで 来て ください」でした。"
-            },
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "会場で、服の きまりを 聞きましょう。",
-              "pose": "guide"
-            }
-          ],
-          "kigurumi": [
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "着ぐるみ！？ 電車で みんな 見ますよ〜！",
-              "pose": "cheer"
-            },
-            {
-              "t": "say",
-              "who": "me",
-              "text": "でも、この 服で 行きたい！"
-            },
-            {
-              "t": "verdict",
-              "ok": false,
-              "text": "お知らせは「スーツで 来て ください」でした。"
-            },
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "会場で、服の きまりを 聞きましょう。",
-              "pose": "guide"
-            }
-          ],
-          "aloha": [
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "アロハシャツ！？ 夏休みみたいですね！",
-              "pose": "cheer"
-            },
-            {
-              "t": "say",
-              "who": "me",
-              "text": "でも、この 服で 行きたい！"
-            },
-            {
-              "t": "verdict",
-              "ok": false,
-              "text": "お知らせは「スーツで 来て ください」でした。"
-            },
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "会場で、服の きまりを 聞きましょう。",
-              "pose": "guide"
-            }
-          ],
-          "santa": [
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "サンタさん！？ まだ 4月ですよ！",
-              "pose": "cheer"
-            },
-            {
-              "t": "say",
-              "who": "me",
-              "text": "でも、この 服で 行きたい！"
-            },
-            {
-              "t": "verdict",
-              "ok": false,
-              "text": "お知らせは「スーツで 来て ください」でした。"
-            },
-            {
-              "t": "say",
-              "who": "nexmax",
-              "text": "会場で、服の きまりを 聞きましょう。",
-              "pose": "guide"
-            }
+          "late": [
+            { "t": "focus", "target": "door-note" },
+            { "t": "say", "who": "me", "text": "ドアの メモ…… %leave%に 出る！" },
+            { "t": "unfocus" }
           ]
         },
         {
@@ -1868,6 +1856,55 @@
           "text": "7階に 着いた。ここが 入社式の 会場だ。"
         },
         {
+          "t": "by-arrival",
+          "ontime": [
+            { "t": "focus", "target": "hall-clock" },
+            { "t": "say", "who": "me", "text": "時計は %arrive%。間に 合った！" },
+            { "t": "unfocus" }
+          ],
+          "late": [
+            { "t": "fx", "id": "hall-stare" },
+            { "t": "say", "who": "people", "text": "……！" },
+            { "t": "focus", "target": "hall-clock" },
+            { "t": "say", "who": "me", "text": "時計は %arrive%……。" },
+            { "t": "unfocus" },
+            { "t": "say", "who": "me", "text": "みんな もう 席に いる……！" },
+            { "t": "focus", "target": "hendy" },
+            { "t": "say", "who": "hendy", "text": "次は 何時に 家を 出ますか。" },
+            {
+              "t": "choice",
+              "prompt": "ヘンディさんに 答えましょう。",
+              "options": [
+                {
+                  "text": "7時50分に 出ます。",
+                  "correct": true,
+                  "then": [{ "t": "say", "who": "hendy", "text": "7時50分ですね。いいですね。" }]
+                },
+                {
+                  "text": "8時に 出ます。",
+                  "correct": true,
+                  "then": [{ "t": "say", "who": "hendy", "text": "8時ですね。いいですね。" }]
+                },
+                {
+                  "text": "8時30分に 出ます。",
+                  "then": [
+                    { "t": "say", "who": "hendy", "text": "8時30分だと、9時8分に 着きます。" },
+                    {
+                      "t": "say",
+                      "who": "nexmax",
+                      "pose": "guide",
+                      "text": "地図の 時間を 思い出しましょう。"
+                    }
+                  ]
+                }
+              ]
+            },
+            { "t": "say", "who": "hendy", "text": "15分前に 来ると、安心ですね。" },
+            { "t": "fx", "id": "hall-stare-end" },
+            { "t": "unfocus" }
+          ]
+        },
+        {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
@@ -1924,6 +1961,165 @@
           "t": "panel",
           "id": "talk",
           "mode": "hendy"
+        },
+        {
+          "t": "by-outfit",
+          "suit": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "%nickname%さん、スーツ、いいですね！"
+            }
+          ],
+          "other": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "%nickname%さん、今日は 変わった 格好ですね。"
+            }
+          ],
+          "pajama": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "%nickname%さん、それ… パジャマ！？"
+            }
+          ],
+          "kigurumi": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "%nickname%さん、着ぐるみ！？ かわいい！"
+            }
+          ],
+          "aloha": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "%nickname%さん、アロハ！？ 夏ですね！"
+            }
+          ],
+          "santa": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "サンタさん！？ 4月 なのに！"
+            }
+          ]
+        },
+        {
+          "t": "by-outfit",
+          "suit": [],
+          "other": [
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "今日は スーツの 日です。"
+            },
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "スーツに 着がえて ください。"
+            },
+            {
+              "t": "focus",
+              "target": "kigae"
+            },
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "あの 鏡の 前で、着がえられますよ。"
+            },
+            {
+              "t": "unfocus"
+            },
+            {
+              "t": "objective",
+              "text": "鏡の 前で、スーツに 着がえよう",
+              "target": "kigae",
+              "arrow": true,
+              "hints": [
+                "右の かべに、大きな 鏡が あります。",
+                "メニューの「着がえ」でも 着がえられます。"
+              ],
+              "ladder": {
+                "words": ["kagami", "fukuso"],
+                "look": {
+                  "target": "kigae",
+                  "text": "「着がえ」の 札の 下の 鏡を 見ましょう。"
+                },
+                "near": "鏡を 押して、服を「スーツ」に しましょう。"
+              }
+            },
+            {
+              "t": "wait",
+              "event": "outfit:suit",
+              "else": {
+                "click:kigae": [
+                  {
+                    "t": "focus",
+                    "target": "kigae"
+                  },
+                  {
+                    "t": "panel",
+                    "id": "avatar",
+                    "mode": "today"
+                  },
+                  {
+                    "t": "unfocus"
+                  },
+                  {
+                    "t": "by-outfit",
+                    "suit": [],
+                    "other": [
+                      {
+                        "t": "say",
+                        "who": "nexmax",
+                        "pose": "guide",
+                        "text": "まだ スーツでは ありません。"
+                      },
+                      {
+                        "t": "say",
+                        "who": "nexmax",
+                        "pose": "guide",
+                        "text": "服を「スーツ」に しましょう。"
+                      }
+                    ]
+                  }
+                ],
+                "outfit:other": [
+                  {
+                    "t": "say",
+                    "who": "nexmax",
+                    "pose": "guide",
+                    "text": "まだ スーツでは ありません。"
+                  },
+                  {
+                    "t": "say",
+                    "who": "nexmax",
+                    "pose": "guide",
+                    "text": "服を「スーツ」に しましょう。"
+                  }
+                ]
+              }
+            },
+            {
+              "t": "clear-objective"
+            },
+            {
+              "t": "focus",
+              "target": "hendy"
+            },
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "いいですね！ よく にあって います。"
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "suit"
         },
         {
           "t": "unfocus"
@@ -1996,65 +2192,6 @@
           "t": "say",
           "who": "me",
           "text": "みんなの 服は、いろいろだ。"
-        },
-        {
-          "t": "by-outfit",
-          "suit": [],
-          "other": [
-            {
-              "t": "say",
-              "who": "me",
-              "text": "スーツの 人が 多いな。"
-            }
-          ],
-          "pajama": [
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "%nickname%さん、それ… パジャマ！？"
-            },
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "服の 話は、最後に しますね！"
-            }
-          ],
-          "kigurumi": [
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "%nickname%さん、着ぐるみ！？ かわいい！"
-            },
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "服の 話は、最後に しますね！"
-            }
-          ],
-          "aloha": [
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "%nickname%さん、アロハ！？ 夏ですね！"
-            },
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "服の 話は、最後に しますね！"
-            }
-          ],
-          "santa": [
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "サンタさん！？ 4月 なのに！"
-            },
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "服の 話は、最後に しますね！"
-            }
-          ]
         },
         {
           "t": "focus",

@@ -230,7 +230,7 @@ function Yomu({ onDone }: { onDone: () => void }) {
 
 /** 1日の 線の 図（8時〜19時）。出来事の 絵と 時刻。out が あれば 退勤まで 色を ぬる。 */
 function DayLine({ out = false }: { out?: boolean }) {
-  // 時刻の 近い 出来事（9:52 と 10:00 など）が 重ならない ように、同じ 間かくで 左から 順に ならべる。
+  // 時刻の 近い 出来事（8:38 と 9:00 など）が 重ならない ように、同じ 間かくで 左から 順に ならべる。
   const items = KINTAI.today.events.map((e) => ({
     key: e.at,
     icon: e.icon,
