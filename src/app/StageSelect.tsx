@@ -1,3 +1,4 @@
+import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { TownMap } from "@/app/TownMap";
 import { currentSeason } from "@/lib/season";
 import { shopWordCount } from "@/lib/word-places";
@@ -2540,6 +2541,14 @@ function StageTicketCard({
               </>
             )}
           </span>
+          {isOptionalStageExperience(stageId) && (
+            <span
+              className="text-ink rounded-full bg-white/90 px-2.5 pt-1 pb-0.5 text-xs font-bold"
+              data-testid="optional-experience-badge"
+            >
+              <RubyText text={t("experience.optional")} />
+            </span>
+          )}
           {cleared && (
             <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
               <GameIcon name="check" className="h-4 w-4 translate-y-[1px]" />

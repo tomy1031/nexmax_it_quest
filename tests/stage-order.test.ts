@@ -115,9 +115,11 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("town3")).toEqual(["kyuryo", "yukyu", "bosai"]);
   });
 
-  it("仕事の 道は 1本道: 2つ目からは どれも「1つ 前の 仕事」を クリアすると 開く", () => {
-    work.forEach((s, i) => {
-      expect(s.after).toEqual(i === 0 ? null : [work[i - 1]!.tab]);
+  it("仕事の 道は 1本道: 体験を 除いた 1つ 前の 仕事で 開く", () => {
+    let previous: StageTab | null = null;
+    work.forEach((s) => {
+      expect(s.after).toEqual(previous === null ? null : [previous]);
+      if (!s.optionalExperience) previous = s.tab;
     });
     expect(STAGE_ORDER.filter((s) => s.after === null).map((s) => s.tab)).toEqual([1]);
   });
@@ -167,9 +169,9 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   });
 
   it("ロックの 札の 文は、開く 合図の ステージの 名前", () => {
-    expect(lockedTextOf("security")).toContain("コンビニ");
+    expect(lockedTextOf("security")).toContain("ステージ2");
     expect(lockedTextOf("life2")).toContain("セキュリティ");
-    expect(lockedTextOf(2)).toContain("ランチ");
+    expect(lockedTextOf(2)).toContain("ステージ1");
     expect(lockedTextOf("kusuri")).toContain("ステージ3");
     expect(lockedTextOf(1)).toBeNull();
   });
@@ -181,13 +183,13 @@ describe("開く 条件", () => {
     expect([...open].filter(([, o]) => o).map(([t]) => t)).toEqual([1]);
   });
 
-  it("仕事は 1つ前を クリアすると 開く（ステージ1 → ランチ → バグ探し → コンビニ → セキュリティ → 依頼 → 雨の 朝 → 質問）", () => {
+  it("ランチ・コンビニは道に残るが、次のITの仕事を止めない", () => {
     expect(openOf({ stage1: done }).get("life")).toBe(true);
-    expect(openOf({ stage1: done }).get(2)).toBe(false);
+    expect(openOf({ stage1: done }).get(2)).toBe(true);
     expect(openOf({ stage1: done, lunch: done }).get(2)).toBe(true);
     expect(openOf({ stage1: done, lunch: done }).get("konbini")).toBe(false);
     expect(openOf(workUntil(2)).get("konbini")).toBe(true);
-    expect(openOf(workUntil(2)).get("security")).toBe(false);
+    expect(openOf({ stage1: done, stage2: done }).get("security")).toBe(true);
     expect(openOf(workUntil("konbini")).get("security")).toBe(true);
     expect(openOf(workUntil("konbini")).get("irai")).toBe(false);
     expect(openOf(workUntil("security")).get("irai")).toBe(true);
@@ -200,6 +202,20 @@ describe("開く 条件", () => {
     expect(openOf(workUntil("kintai")).get("skillsheet")).toBe(true);
     expect(openOf(workUntil("skillsheet")).get(3)).toBe(true);
     expect(openOf(workUntil("denwa")).get("review")).toBe(true);
+  });
+
+  it("今回の任意体験の終了だけで新たな必修や旧ルートは開かない", () => {
+    const optionalDone = {
+      cleared: true,
+      clearedAt: "2026-12-16T09:20:00.000Z",
+      nonGatingExperience: true,
+    } as const;
+    const saved = { lunch: optionalDone, konbini: optionalDone };
+    const open = openOf(saved);
+    expect(open.get(2)).toBe(false);
+    expect(open.get("security")).toBe(false);
+    expect(legacyOpenSaves(saved).has("security")).toBe(false);
+    expect(legacyOpenSaves({ lunch: jan }).has("security")).toBe(true);
   });
 
   it("町の 生活は、gate の 仕事を 終えると 開く（セキュリティ → ランチ2、勤怠 → 飲み会・終電、面接 → 区役所〜京都）", () => {
@@ -258,7 +274,7 @@ describe("開く 条件", () => {
   });
 
   it("同じ エリアでも、前の ステージを クリアしただけでは 後ろは 開かない", () => {
-    expect(openOf({ stage1: done }).get(2)).toBe(false);
+    expect(openOf({ stage1: done }).get(2)).toBe(true);
   });
 });
 
@@ -292,14 +308,14 @@ describe("先生が 授業で エリアを 開く（docs/design/05_先生の画�
       nippo: done,
       kintai: done,
     };
-    expect(nextOf(finished, cls)).toEqual(["life"]);
+    expect(nextOf(finished, cls)).toEqual([2]);
   });
 
   it("いくつか 開いて いる ときは、いちばん 後ろの 仕事の エリアが 光る。町の 生活の エリアを 開いても 光る 所は 仕事の まま", () => {
     const cls = new Set<AreaTheme>(["protect", "request", "town1"]);
     expect(nextOf({ stage1: done }, cls)).toEqual(["irai"]);
     expect(openOf({ stage1: done }, false, cls).get("life2")).toBe(true);
-    expect(nextOf({ stage1: done }, new Set<AreaTheme>(["town1"]))).toEqual(["life"]);
+    expect(nextOf({ stage1: done }, new Set<AreaTheme>(["town1"]))).toEqual([2]);
   });
 
   it("はじめに 開く エリアは、先生が 開いた エリア（光る 所の エリア）", () => {
@@ -386,7 +402,7 @@ describe("前の 並びで 進んで いた 人の 所は 閉じない", () => {
 describe("次に 遊ぶ ステージ（1つだけ 光る）", () => {
   it("開いて いて まだ クリアして いない、いちばん 前の 仕事", () => {
     expect(nextOf({})).toEqual([1]);
-    expect(nextOf({ stage1: done })).toEqual(["life"]);
+    expect(nextOf({ stage1: done })).toEqual([2]);
     expect(nextOf({ stage1: done, lunch: done })).toEqual([2]);
   });
 
@@ -412,7 +428,7 @@ describe("はじめに 開く エリアと ステージ", () => {
   });
   it("始めて いる いちばん 後ろの 仕事の エリア", () => {
     expect(first({ stage1: done, lunch: done })).toEqual(["join", 2]);
-    expect(first({ ...workUntil(2), konbini: { section: "x" } })).toEqual(["join", "konbini"]);
+    expect(first({ ...workUntil(2), konbini: { section: "x" } })).toEqual(["protect", "security"]);
     expect(first({ stage1: done, mail: { section: "m01" } })).toEqual(["aoba", "mail"]);
     // 町の 生活を 始めて いても、仕事の エリアを 開く
     expect(first({ ...workUntil("security"), lunch2: { section: "x" } })).toEqual([

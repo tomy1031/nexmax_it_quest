@@ -7,6 +7,7 @@ import { useGame } from "@/lib/store";
 import { outfitBranch, outfitEvent } from "@/lib/outfit";
 import { planTrip, tripVars } from "@/lib/commute";
 import { objectiveHintLevel } from "@/lib/hint-ladder";
+import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
 import { WORDS } from "@/lib/words";
@@ -112,7 +113,11 @@ export class StageRunner {
     );
     // 最初の場面から始めるときは、前に遊んだときの 持ち物（定期券など）を消す
     // （「最初から」で定期券が残り、券売機で チャージしか えらべなかった。tomy さん 2026-11-23）
-    if (index === 0) useGame.getState().resetRun();
+    if (index === 0) {
+      if (!isOptionalStageExperience(stage.id)) useGame.getState().resetRun();
+      if (useGame.getState().stages[stage.id]?.skippedExperiences?.length)
+        useGame.getState().setSkippedExperiences(stage.id, []);
+    }
     // 前の 日の 夜に 決めた 家を 出る 時間（%leave%・%train%・%arrive%。docs/design/21_行き方を調べる.md）
     const leaveAt = useGame.getState().leaveAt;
     if (leaveAt) usePlay.setState({ vars: { ...usePlay.getState().vars, ...tripVars(leaveAt) } });
@@ -126,7 +131,9 @@ export class StageRunner {
     if (dressAt >= 0 && index > dressAt && useGame.getState().avatar.outfit === "pajama")
       useGame.getState().setAvatar({ outfit: "suit" });
     // 途中から始めたときは、前の場面までの「やること」を そろえておく
+    const skipped = useGame.getState().stages[stage.id]?.skippedExperiences ?? [];
     for (const s of stage.sections.slice(0, index)) {
+      if (skipped.includes(s.id)) continue;
       for (const b of s.beats) {
         if (b.t === "todo-add") addTodo(b.id, b.text);
         if (b.t === "todo-done") doneTodo(b.id);
