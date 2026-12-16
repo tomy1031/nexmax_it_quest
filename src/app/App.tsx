@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Redirect, Route, Router, Switch, useLocation } from "wouter";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Redirect, Route, Router, Switch, useLocation, useSearch } from "wouter";
 import { TitleScreen } from "@/app/TitleScreen";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { StoryScreen } from "@/app/StoryScreen";
@@ -8,7 +8,13 @@ import { useSetupComplete } from "@/app/use-setup";
 import { isDevelopmentServer, isSupabaseConfigured, ROUTER_BASE } from "@/lib/env";
 import { useAuth } from "@/lib/auth";
 import { useExperienceAccess } from "@/lib/experience-access";
-import { isLoginReturn } from "@/lib/login-return";
+import {
+  clearLoginDestination,
+  getLoginDestination,
+  readLoginReturn,
+  storeLoginDestination,
+  type LoginReturnOutcome,
+} from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Cheers } from "@/ui/Cheers";
@@ -51,20 +57,28 @@ function NeedExperience({
   const access = useExperienceAccess();
   const ok = useSetupComplete();
   if (access === "checking") return <Loading />;
-  if (access !== "open" || (setup && !ok)) return <Redirect to="/" />;
+  if (access !== "open" || (setup && !ok)) return <SaveDestination setup={access === "open"} />;
   return <>{children}</>;
+}
+
+function SaveDestination({ setup }: { setup: boolean }) {
+  const [path, navigate] = useLocation();
+  const search = useSearch();
+  useEffect(() => {
+    const dest = storeLoginDestination(path, search);
+    navigate(setup && dest ? "/settings?setup=1" : "/", { replace: true });
+  }, [navigate, path, search, setup]);
+  return <Loading />;
 }
 
 // Supabase が URL の code を 消す 前に、ログインから 戻ったかを 覚える。
 const initialLoginReturn =
-  isSupabaseConfigured &&
-  typeof window !== "undefined" &&
-  isLoginReturn(window.location, ROUTER_BASE);
+  isSupabaseConfigured && typeof window !== "undefined"
+    ? readLoginReturn(window.location, ROUTER_BASE)
+    : null;
 
 export function App() {
   const [loginReturn, setLoginReturn] = useState(initialLoginReturn);
-  const authReady = useAuth((s) => s.ready || Boolean(s.problem));
-  const session = useAuth((s) => s.session);
   const textScale = useSettings((s) => s.textScale);
   useEffect(() => {
     document.documentElement.style.fontSize = `${16 * textScale}px`;
@@ -89,13 +103,9 @@ export function App() {
           <Route path="/" component={TitleScreen} />
           <Route path="/settings">
             {loginReturn ? (
-              <LoginReturn
-                ready={authReady}
-                signedIn={Boolean(session)}
-                onDone={() => setLoginReturn(false)}
-              />
+              <LoginReturn outcome={loginReturn} onDone={() => setLoginReturn(null)} />
             ) : (
-              <SettingsScreen />
+              <SettingsRoute />
             )}
           </Route>
           <Route path="/story" component={StoryScreen} />
@@ -159,21 +169,65 @@ export function App() {
   );
 }
 
-/** 設定を 開かずに、許可済み URL から タイトルへ 戻る。 */
-function LoginReturn({
-  ready,
-  signedIn,
-  onDone,
-}: {
-  ready: boolean;
-  signedIn: boolean;
-  onDone: () => void;
-}) {
+function SettingsRoute() {
   const [, navigate] = useLocation();
+  const search = useSearch();
+  const ready = useSetupComplete();
+  if (new URLSearchParams(search).get("setup") !== "1") return <SettingsScreen />;
+  return (
+    <SettingsScreen
+      finishSetup={() => {
+        if (!ready) return;
+        const dest = getLoginDestination();
+        clearLoginDestination();
+        navigate(dest?.kind === "student" ? dest.path : "/", { replace: true });
+      }}
+    />
+  );
+}
+
+/** Keep the registered Supabase callback and restore only validated application routes. */
+function LoginReturn({ outcome, onDone }: { outcome: LoginReturnOutcome; onDone: () => void }) {
+  const [, navigate] = useLocation();
+  const authReady = useAuth((s) => s.ready || Boolean(s.problem));
+  const session = useAuth((s) => s.session);
+  const isAdmin = useAuth((s) => s.isAdmin);
+  const adminStatus = useAuth((s) => s.adminStatus);
+  const setup = useSetupComplete();
+  const finished = useRef(false);
+
   useEffect(() => {
-    if (!ready) return;
-    navigate(signedIn ? "/" : "/?login=retry", { replace: true });
-    onDone();
-  }, [ready, signedIn, navigate, onDone]);
+    if (finished.current || (outcome === "success" && !authReady)) return;
+    const go = (path: string) => {
+      finished.current = true;
+      navigate(path, { replace: true });
+      onDone();
+    };
+    if (outcome !== "success" || !session) {
+      go(outcome === "cancelled" ? "/?login=cancelled" : "/?login=retry");
+      return;
+    }
+    const dest = getLoginDestination();
+    if (!dest) {
+      go("/");
+      return;
+    }
+    if (dest.kind === "teacher") {
+      if (adminStatus === "checking") return;
+      if (adminStatus === "unavailable") {
+        go("/?login=teacher-retry");
+        return;
+      }
+      clearLoginDestination();
+      go(isAdmin ? dest.path : "/?login=teacher-denied");
+      return;
+    }
+    if (!setup) {
+      go("/settings?setup=1");
+      return;
+    }
+    clearLoginDestination();
+    go(dest.path);
+  }, [outcome, authReady, session, isAdmin, adminStatus, setup, navigate, onDone]);
   return <Loading />;
 }

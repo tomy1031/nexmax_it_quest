@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { StagePlayControls } from "@/app/StagePlayControls";
 import { useLocation } from "wouter";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
@@ -58,32 +59,35 @@ export function AdvancedStageCard({
           </dd>
         </div>
       </dl>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col gap-2">
         {!unlocked && (
           <p className="text-cocoa text-sm font-bold" data-testid={`${id}-locked`}>
             <RubyText text={t("select.challenge.locked")} />
           </p>
         )}
-        <button
-          type="button"
-          className="btn btn-sub ml-auto min-h-11"
-          disabled={!unlocked}
-          onClick={() => navigate(`/stage/${id}`)}
-          data-testid={`${id}-start`}
-          aria-describedby={description}
-        >
-          <RubyText text={t("life.adv")} />
-          {cleared && (
-            <span
-              className="rounded-full bg-[#e0f2e9] px-2.5 py-0.5 text-xs font-extrabold text-[#18573e]"
-              data-testid={`${id}-cleared`}
-            >
-              <span aria-hidden="true">✓ </span>
-              <RubyText text={t("select.cleared")} />
-            </span>
-          )}
-          <span aria-hidden="true">▶</span>
-        </button>
+        <StagePlayControls
+          stageId={id}
+          unlocked={unlocked}
+          startKey="life.adv"
+          optional
+          describedBy={description}
+          onPlay={(sectionId) =>
+            navigate(
+              sectionId ? `/stage/${id}?from=${encodeURIComponent(sectionId)}` : `/stage/${id}`,
+            )
+          }
+          status={
+            cleared && (
+              <span
+                className="rounded-full bg-[#e0f2e9] px-2.5 py-0.5 text-xs font-extrabold text-[#18573e]"
+                data-testid={`${id}-cleared`}
+              >
+                <span aria-hidden="true">✓ </span>
+                <RubyText text={t("select.cleared")} />
+              </span>
+            )
+          }
+        />
       </div>
     </section>
   );

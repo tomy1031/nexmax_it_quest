@@ -1,7 +1,8 @@
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { useExitGame, useGameHost } from "@/app/library/game-host";
 import { BASE_URL } from "@/lib/env";
 import { useLibraryGate } from "@/lib/library-gate";
+import { storeLoginDestination } from "@/lib/login-return";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
@@ -28,7 +29,8 @@ export function GameLoginGate({ children }: { children: React.ReactNode }) {
 }
 
 function LoginNeeded({ gate }: { gate: "login" | "unavailable" | "unconfigured" }) {
-  const [, navigate] = useLocation();
+  const [path, navigate] = useLocation();
+  const search = useSearch();
   const exit = useExitGame();
   const inCabinet = Boolean(useGameHost());
   return (
@@ -56,7 +58,10 @@ function LoginNeeded({ gate }: { gate: "login" | "unavailable" | "unconfigured" 
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => navigate("/")}
+            onClick={() => {
+              storeLoginDestination(path, search);
+              navigate("/");
+            }}
             data-testid="library-gate-title"
           >
             <RubyText text={t("title.toLogin")} />

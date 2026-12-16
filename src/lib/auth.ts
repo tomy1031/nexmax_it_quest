@@ -17,6 +17,7 @@ interface AuthState {
   email: string | null;
   /** DB で管理者になっている人か（profiles.is_admin）。ログインしていないときは false。 */
   isAdmin: boolean;
+  adminStatus: "checking" | "ready" | "unavailable";
   /** ログインの道（Supabase）が使えないとき、その理由（画面に出す）。 */
   problem: "unreachable" | null;
 }
@@ -26,6 +27,7 @@ export const useAuth = create<AuthState>(() => ({
   session: null,
   email: null,
   isAdmin: false,
+  adminStatus: "ready",
   problem: null,
 }));
 
@@ -49,6 +51,9 @@ export function supabaseClient(): Promise<SupabaseClient> {
 async function refreshAdmin(session: Session, n: number): Promise<void> {
   const isCurrent = () =>
     n === verification && useAuth.getState().session?.access_token === session.access_token;
+  const timeout = window.setTimeout(() => {
+    if (isCurrent()) useAuth.setState({ isAdmin: false, adminStatus: "unavailable" });
+  }, 8000);
   try {
     const supabase = await supabaseClient();
     const { data, error } = await supabase
@@ -58,9 +63,14 @@ async function refreshAdmin(session: Session, n: number): Promise<void> {
       .maybeSingle();
     // 別の人に入れかわっていたら使わない
     if (!isCurrent()) return;
-    useAuth.setState({ isAdmin: !error && data?.is_admin === true });
+    useAuth.setState({
+      isAdmin: !error && data?.is_admin === true,
+      adminStatus: error ? "unavailable" : "ready",
+    });
   } catch {
-    if (isCurrent()) useAuth.setState({ isAdmin: false });
+    if (isCurrent()) useAuth.setState({ isAdmin: false, adminStatus: "unavailable" });
+  } finally {
+    window.clearTimeout(timeout);
   }
 }
 
@@ -86,7 +96,13 @@ let eventGeneration = 0;
 function clearSession() {
   ++verification;
   ++eventGeneration;
-  useAuth.setState({ ready: true, session: null, email: null, isAdmin: false });
+  useAuth.setState({
+    ready: true,
+    session: null,
+    email: null,
+    isAdmin: false,
+    adminStatus: "ready",
+  });
 }
 
 /** 端末に保存した情報だけで体験を開かない。Supabase が本人を確かめたあとに状態を渡す。 */
@@ -98,7 +114,13 @@ async function verifySession(supabase: SupabaseClient, session: Session | null):
   const current = useAuth.getState().session;
   if (current?.access_token === session.access_token) return;
   if (current && current.user.id !== session.user.id) {
-    useAuth.setState({ ready: false, session: null, email: null, isAdmin: false });
+    useAuth.setState({
+      ready: false,
+      session: null,
+      email: null,
+      isAdmin: false,
+      adminStatus: "checking",
+    });
   }
   const n = ++verification;
   const deadline = window.setTimeout(() => {
@@ -121,6 +143,7 @@ async function verifySession(supabase: SupabaseClient, session: Session | null):
       session: verified,
       email: data.user.email ?? null,
       isAdmin: false,
+      adminStatus: "checking",
       problem: null,
     });
     void refreshAdmin(verified, n);
@@ -156,7 +179,13 @@ export async function initAuth(): Promise<void> {
       const eventId = ++eventGeneration;
       const current = useAuth.getState().session;
       if (current && current.user.id !== session.user.id)
-        useAuth.setState({ ready: false, session: null, email: null, isAdmin: false });
+        useAuth.setState({
+          ready: false,
+          session: null,
+          email: null,
+          isAdmin: false,
+          adminStatus: "checking",
+        });
       // Supabase の通知の中では認証の処理を待たない。
       window.setTimeout(() => {
         if (eventId === eventGeneration) void verifySession(supabase, session);

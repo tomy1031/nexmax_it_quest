@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useSetupComplete } from "@/app/use-setup";
-import { signInWithGoogle } from "@/lib/auth";
+import { signInWithGoogle, useAuth } from "@/lib/auth";
 import { useExperienceAccess } from "@/lib/experience-access";
+import { clearLoginDestination, getLoginDestination } from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { KANJI } from "@/lib/text/furigana";
@@ -30,12 +31,16 @@ export function TitleScreen() {
   const unavailable = access === "unavailable";
   const unconfigured = access === "unconfigured";
   const search = useSearch();
+  const message = new URLSearchParams(search).get("login");
+  const adminStatus = useAuth((s) => s.adminStatus);
+  const isAdmin = useAuth((s) => s.isAdmin);
+  const pendingTeacher = message === "teacher-retry" ? getLoginDestination() : null;
+  const retryTeacher = !needsLogin && pendingTeacher?.kind === "teacher";
   const [loginState, setLoginState] = useState<"idle" | "opening" | "error">("idle");
   const opening = loginState === "opening";
-  const loginFailed =
-    loginState === "error" ||
-    (loginState === "idle" && new URLSearchParams(search).get("login") === "retry");
-  const showLoginGuide = access === "login" && !opening && !loginFailed;
+  const loginFailed = loginState === "error" || (loginState === "idle" && message === "retry");
+  const cancelled = loginState === "idle" && message === "cancelled";
+  const showLoginGuide = access === "login" && !opening && !loginFailed && !cancelled;
   const notice = unconfigured
     ? t("title.loginUnconfigured")
     : unavailable
@@ -43,19 +48,32 @@ export function TitleScreen() {
       : needsLogin
         ? checking || opening
           ? null
-          : loginFailed
-            ? t("title.loginRetry")
-            : t("title.loginGuide")
-        : !ready
-          ? t("title.locked")
-          : null;
+          : cancelled
+            ? t("title.loginCancelled")
+            : loginFailed
+              ? t("title.loginRetry")
+              : t("title.loginGuide")
+        : retryTeacher
+          ? t("title.loginTeacherRetry")
+          : message === "teacher-denied"
+            ? t("title.loginTeacherDenied")
+            : !ready
+              ? t("title.setupGuide")
+              : null;
   const start = async () => {
     if (unavailable) {
       window.location.reload();
       return;
     }
     if (!needsLogin) {
-      if (ready) navigate("/dive");
+      if (retryTeacher) {
+        if (adminStatus === "unavailable") window.location.reload();
+        if (adminStatus !== "ready") return;
+        clearLoginDestination();
+        navigate(isAdmin ? pendingTeacher.path : "/?login=teacher-denied", { replace: true });
+        return;
+      }
+      navigate(ready ? "/dive" : "/settings?setup=1");
       return;
     }
     if (checking || opening || unconfigured) return;
@@ -115,14 +133,22 @@ export function TitleScreen() {
           type="button"
           className="title-btn title-btn-start absolute flex items-center justify-center font-extrabold text-[#2d7a4c]"
           style={{ left: px(653.5), top: py(492), width: px(350), height: px(66), gap: px(8) }}
-          disabled={needsLogin ? checking || opening || unconfigured : !ready}
+          disabled={
+            needsLogin
+              ? checking || opening || unconfigured
+              : retryTeacher && adminStatus === "checking"
+          }
           onClick={() => void start()}
           data-testid={
             access === "login" || checking
               ? "title-login"
               : unavailable
                 ? "title-login-refresh"
-                : "title-start"
+                : retryTeacher
+                  ? "title-teacher-retry"
+                  : !needsLogin && !ready
+                    ? "title-profile"
+                    : "title-start"
           }
           aria-describedby={notice ? "title-next-note" : undefined}
           aria-busy={needsLogin && (checking || opening)}
@@ -150,11 +176,17 @@ export function TitleScreen() {
                               ? "title.loginOpening"
                               : "settings.login",
                     )
-                  : t("title.start")
+                  : retryTeacher
+                    ? t(
+                        adminStatus === "unavailable"
+                          ? "title.loginReload"
+                          : "title.resumeOriginal",
+                      )
+                    : t(ready ? "title.start" : "title.setupAction")
               }
             />
           </span>
-          {!needsLogin && (
+          {!needsLogin && ready && !retryTeacher && (
             <span style={{ fontSize: px(16), marginLeft: px(-6) }}>
               <RubyText text={t("title.startNote")} />
             </span>
