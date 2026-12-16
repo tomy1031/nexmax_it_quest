@@ -1,3 +1,4 @@
+import { OfficeDesign } from "@/factory/office-design";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -14,7 +15,7 @@ import {
 } from "@/factory/office-parts";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
-import { ContactShadow, WoodFloor, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
+import { ContactShadow, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
 import { LAPTOP_SCREEN } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
@@ -259,13 +260,7 @@ export function MeetingRoomScene() {
       <Lights preset="underground" />
       <color attach="background" args={["#dcf2ff"]} />
       <mesh geometry={geo} material={FLAT} />
-      <WoodFloor
-        variant="birch"
-        size={[8, 7]}
-        position={[0, 0.001, 0]}
-        repeat={[3, 2.6]}
-        rotatePlanks
-      />
+      <OfficeDesign room="meeting" />
       <WallAoStrip position={[0, -3.44]} length={7.9} />
       <ContactShadow position={[0, TABLE_AT[2]]} y={0.014} size={[3.2, 5.1]} opacity={0.52} />
       {!low && <SunbeamPatch position={[-2.92, 0.9]} size={[2, 3.3]} opacity={0.23} />}
