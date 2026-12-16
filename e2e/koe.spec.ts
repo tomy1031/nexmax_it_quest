@@ -32,6 +32,8 @@ async function teacherSetup(page: Page, extra: Record<string, unknown>, fakeLive
   await page.addInitScript(
     ([ex, fl]) => {
       const w = window as unknown as Record<string, unknown>;
+      // ログインの 代わりの サーバーは、この cookie が ある ときだけ 先生（管理者）と 答える
+      document.cookie = "fixture-instructor=1; path=/";
       w.__fakeSpeak = [];
       w.__fakeProgress ??= {
         admin: true,
