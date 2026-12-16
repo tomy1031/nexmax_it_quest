@@ -6523,7 +6523,8 @@
         "text": "あの 鏡の 前で、着がえられますよ。",
         "where": "入社式"
       },
-      "example": "鏡で 服を 見ます。"
+      "example": "鏡で 服を 見ます。",
+      "img": "kagami.webp"
     },
     {
       "id": "kakko",
@@ -6537,7 +6538,8 @@
         "text": "今日は 変わった 格好ですね。",
         "where": "入社式"
       },
-      "example": "今日は きれいな 格好ですね。"
+      "example": "今日は きれいな 格好ですね。",
+      "img": "kakko.webp"
     },
     {
       "id": "shosho",
@@ -6884,7 +6886,8 @@
         "text": "みなさんは 今日、信頼 ゼロから スタートします。",
         "where": "社長の 話"
       },
-      "example": "時間を 守ると、信頼が ふえます。"
+      "example": "時間を 守ると、信頼が ふえます。",
+      "img": "shinrai.webp"
     },
     {
       "id": "kaisha",
@@ -6894,7 +6897,8 @@
       "en": "company",
       "kind": "work",
       "jlpt": "N5",
-      "example": "わたしの 会社は 大阪に あります。"
+      "example": "わたしの 会社は 大阪に あります。",
+      "img": "kaisha.webp"
     },
     {
       "id": "shain",
@@ -6904,7 +6908,8 @@
       "en": "employee (company staff)",
       "kind": "work",
       "jlpt": "N4",
-      "example": "新しい 社員が 3人 来ました。"
+      "example": "新しい 社員が 3人 来ました。",
+      "img": "shain.webp"
     },
     {
       "id": "shigyo",
@@ -6914,7 +6919,8 @@
       "en": "start of the workday",
       "kind": "work",
       "jlpt": "N2",
-      "example": "始業は 9時です。8時50分に 席に います。"
+      "example": "始業は 9時です。8時50分に 席に います。",
+      "img": "shigyo.webp"
     },
     {
       "id": "hiruyasumi",
@@ -6924,7 +6930,8 @@
       "en": "lunch break",
       "kind": "work",
       "jlpt": "N4",
-      "example": "昼休みは 12時から 1時までです。"
+      "example": "昼休みは 12時から 1時までです。",
+      "img": "hiruyasumi.webp"
     },
     {
       "id": "shigoto",
@@ -6934,7 +6941,8 @@
       "en": "work / job",
       "kind": "work",
       "jlpt": "N5",
-      "example": "今日の 仕事は バグ探しです。"
+      "example": "今日の 仕事は バグ探しです。",
+      "img": "shigoto.webp"
     },
     {
       "id": "namae",
@@ -6944,7 +6952,8 @@
       "en": "name",
       "kind": "life",
       "jlpt": "N5",
-      "example": "ここに 名前を 書いて ください。"
+      "example": "ここに 名前を 書いて ください。",
+      "img": "namae.webp"
     },
     {
       "id": "yoroshiku",
@@ -6954,7 +6963,8 @@
       "en": "nice to work with you (a greeting)",
       "kind": "work",
       "jlpt": "N5",
-      "example": "今日から 働きます。よろしく お願いします。"
+      "example": "今日から 働きます。よろしく お願いします。",
+      "img": "yoroshiku.webp"
     },
     {
       "id": "ticket",
@@ -6964,7 +6974,8 @@
       "en": "ticket (one task to do)",
       "kind": "it",
       "jlpt": "N3",
-      "example": "ヘンディさんから チケットを もらいました。"
+      "example": "ヘンディさんから チケットを もらいました。",
+      "img": "ticket.webp"
     },
     {
       "id": "tadashii",
@@ -6975,7 +6986,8 @@
       "en": "correct / right",
       "kind": "work",
       "jlpt": "N4",
-      "example": "正しい 金額は 1,100円です。"
+      "example": "正しい 金額は 1,100円です。",
+      "img": "tadashii.webp"
     },
     {
       "id": "machigai",
@@ -6985,7 +6997,8 @@
       "en": "mistake / error",
       "kind": "work",
       "jlpt": "N4",
-      "example": "ボタンの 字に 間違いが あります。"
+      "example": "ボタンの 字に 間違いが あります。",
+      "img": "machigai.webp"
     },
     {
       "id": "tochu",
@@ -6995,7 +7008,8 @@
       "en": "in the middle (not finished yet)",
       "kind": "work",
       "jlpt": "N3",
-      "example": "仕事の 途中でも、日報を 書きます。"
+      "example": "仕事の 途中でも、日報を 書きます。",
+      "img": "tochu.webp"
     },
     {
       "id": "kanryo",
@@ -7005,7 +7019,8 @@
       "en": "finished / done",
       "kind": "work",
       "jlpt": "N2",
-      "example": "チケットの 仕事が 完了しました。"
+      "example": "チケットの 仕事が 完了しました。",
+      "img": "kanryo.webp"
     },
     {
       "id": "naosu",
@@ -7016,7 +7031,8 @@
       "en": "to fix / to correct",
       "kind": "work",
       "jlpt": "N4",
-      "example": "金曜までに バグを 直します。"
+      "example": "金曜までに バグを 直します。",
+      "img": "naosu.webp"
     },
     {
       "id": "tashikameru",
@@ -7027,7 +7043,8 @@
       "en": "to check / to make sure",
       "kind": "work",
       "jlpt": "N3",
-      "example": "始める 前に、先輩に 確かめます。"
+      "example": "始める 前に、先輩に 確かめます。",
+      "img": "tashikameru.webp"
     },
     {
       "id": "higai",
@@ -7041,7 +7058,8 @@
         "text": "だから、被害は 小さかったです。",
         "where": "情報セキュリティの 研修"
       },
-      "example": "台風で 家に 被害が ありました。"
+      "example": "台風で 家に 被害が ありました。",
+      "img": "higai.webp"
     },
     {
       "id": "soumu",
@@ -7056,7 +7074,8 @@
         "text": "さして 見ないで、総務に 届ける。",
         "where": "情報セキュリティの 研修"
       },
-      "example": "分からない ことは 総務に 聞きます。"
+      "example": "分からない ことは 総務に 聞きます。",
+      "img": "soumu.webp"
     },
     {
       "id": "fusen",
@@ -7070,7 +7089,8 @@
         "text": "山田さんの 付せんを 見よう",
         "where": "情報セキュリティの 研修"
       },
-      "example": "本に 付せんを はります。"
+      "example": "本に 付せんを はります。",
+      "img": "fusen.webp"
     },
     {
       "id": "hikidashi",
@@ -7084,7 +7104,8 @@
         "text": "紙を 引き出しに しまおう",
         "where": "情報セキュリティの 研修"
       },
-      "example": "ペンを 引き出しに 入れます。"
+      "example": "ペンを 引き出しに 入れます。",
+      "img": "hikidashi.webp"
     },
     {
       "id": "henshin",
@@ -7099,7 +7120,8 @@
         "text": "メールの 差出人に 返信して 聞く。",
         "where": "情報セキュリティの 研修"
       },
-      "example": "メールに すぐ 返信します。"
+      "example": "メールに すぐ 返信します。",
+      "img": "henshin.webp"
     },
     {
       "id": "tsukaimawasu",
@@ -7114,7 +7136,8 @@
         "text": "パスワードは 10文字 以上・使い回さない・付せんに 書かない",
         "where": "情報セキュリティの 研修"
       },
-      "example": "同じ パスワードを 使い回すのは だめです。"
+      "example": "同じ パスワードを 使い回すのは だめです。",
+      "img": "tsukaimawasu.webp"
     },
     {
       "id": "yakusoku",
@@ -7128,7 +7151,8 @@
         "text": "右の かべの ポスターが、今日の 約束です。",
         "where": "情報セキュリティの 研修"
       },
-      "example": "友だちと 会う 約束を しました。"
+      "example": "友だちと 会う 約束を しました。",
+      "img": "yakusoku.webp"
     },
     {
       "id": "nyuryoku",
@@ -7143,7 +7167,8 @@
         "text": "帰る 前に、勤怠を 入力して ください。",
         "where": "勤怠と 退勤"
       },
-      "example": "名前を 入力して ください。"
+      "example": "名前を 入力して ください。",
+      "img": "nyuryoku.webp"
     },
     {
       "id": "tsuro",
@@ -7157,7 +7182,8 @@
         "text": "あれ？ 通路に 何か 落ちて います。",
         "where": "情報セキュリティの 研修"
       },
-      "example": "通路に かばんを 置きません。"
+      "example": "通路に かばんを 置きません。",
+      "img": "tsuro.webp"
     },
     {
       "id": "suteru",
@@ -7172,7 +7198,8 @@
         "text": "ごみ箱に 捨てる。",
         "where": "情報セキュリティの 研修"
       },
-      "example": "ごみを ごみ箱に 捨てます。"
+      "example": "ごみを ごみ箱に 捨てます。",
+      "img": "suteru.webp"
     },
     {
       "id": "haru",
@@ -7187,7 +7214,8 @@
         "text": "山田さんの モニターに、何か 貼って あります。",
         "where": "情報セキュリティの 研修"
       },
-      "example": "かべに 地図を 貼ります。"
+      "example": "かべに 地図を 貼ります。",
+      "img": "haru.webp"
     },
     {
       "id": "moushiwake",
@@ -7202,7 +7230,8 @@
         "text": "申し訳 ございません。ヘンディは ただいま 席を 外して おります。",
         "where": "電話の 取り次ぎ"
       },
-      "example": "おそく なって、申し訳 ございません。"
+      "example": "おそく なって、申し訳 ございません。",
+      "img": "moushiwake.webp"
     },
     {
       "id": "kashikomarimashita",
@@ -7216,7 +7245,8 @@
         "text": "かしこまりました。ヘンディに 伝えます。",
         "where": "電話の 取り次ぎ"
       },
-      "example": "「コーヒーを 1つ。」「かしこまりました。」"
+      "example": "「コーヒーを 1つ。」「かしこまりました。」",
+      "img": "kashikomarimashita.webp"
     },
     {
       "id": "seki-o-hazusu",
@@ -7231,7 +7261,8 @@
         "text": "ヘンディは ただいま 席を 外して おります。",
         "where": "電話の 取り次ぎ"
       },
-      "example": "田中は 今、席を 外して おります。"
+      "example": "田中は 今、席を 外して おります。",
+      "img": "seki-o-hazusu.webp"
     },
     {
       "id": "ken",
@@ -7245,7 +7276,8 @@
         "text": "新しい メニューの 写真の 件です。",
         "where": "電話の 取り次ぎ"
       },
-      "example": "あしたの 会議の 件で 電話しました。"
+      "example": "あしたの 会議の 件で 電話しました。",
+      "img": "ken.webp"
     },
     {
       "id": "omoidasu",
@@ -7260,7 +7292,8 @@
         "text": "「〇〇の 件です」の 所を 思い出しましょう。",
         "where": "電話の 取り次ぎ"
       },
-      "example": "国の 家族を 思い出します。"
+      "example": "国の 家族を 思い出します。",
+      "img": "omoidasu.webp"
     },
     {
       "id": "ran",
@@ -7274,7 +7307,8 @@
         "text": "依頼メモの 欄は 4つです。",
         "where": "先輩の 依頼"
       },
-      "example": "名前の 欄に 名前を 書きます。"
+      "example": "名前の 欄に 名前を 書きます。",
+      "img": "ran.webp"
     },
     {
       "id": "kiroku",
@@ -7288,7 +7322,8 @@
         "text": "来た 時間と 帰る 時間の 記録です。",
         "where": "勤怠と 退勤"
       },
-      "example": "毎日、勉強の 記録を 書きます。"
+      "example": "毎日、勉強の 記録を 書きます。",
+      "img": "kiroku.webp"
     },
     {
       "id": "kikai",
@@ -7302,7 +7337,379 @@
         "text": "社員証を かざす 機械です。",
         "where": "勤怠と 退勤"
       },
-      "example": "この 機械は きっぷを 売ります。"
+      "example": "この 機械は きっぷを 売ります。",
+      "img": "kikai.webp"
+    },
+    {
+      "id": "osu",
+      "word": "押す",
+      "forms": ["押さ", "押し"],
+      "icon": "👆",
+      "easy": "指で 強く さわる ことです。",
+      "en": "to press / to push",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "怪しい リンクは 押しません。",
+      "img": "osu.webp"
+    },
+    {
+      "id": "hiraku",
+      "word": "開く",
+      "forms": ["開か", "開き", "開い"],
+      "icon": "📂",
+      "easy": "中が 見える ように する ことです。",
+      "en": "to open",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "知らない 人の 添付は 開きません。",
+      "img": "hiraku.webp"
+    },
+    {
+      "id": "link",
+      "word": "リンク",
+      "icon": "🔗",
+      "easy": "押すと ほかの ページに 行く 字です。",
+      "en": "link",
+      "kind": "it",
+      "jlpt": "N3",
+      "example": "メールの リンクを 押す 前に、よく 見ます。",
+      "img": "link.webp"
+    },
+    {
+      "id": "otoshimono",
+      "word": "落とし物",
+      "icon": "🧳",
+      "easy": "だれかが 落とした 物です。",
+      "en": "lost item",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "落とし物を 見つけたら、受付に 届けます。",
+      "img": "otoshimono.webp"
+    },
+    {
+      "id": "todokeru",
+      "word": "届ける",
+      "forms": ["届け"],
+      "icon": "📦",
+      "easy": "物を その 人や 場所に 持って 行く ことです。",
+      "en": "to deliver / to hand in",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "USB を 先輩に 届けました。",
+      "img": "todokeru.webp"
+    },
+    {
+      "id": "shiraseru",
+      "word": "知らせる",
+      "forms": ["知らせ"],
+      "icon": "📣",
+      "easy": "ほかの 人に 教える ことです。",
+      "en": "to let someone know",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "チームの みんなに チャットで 知らせます。",
+      "img": "shiraseru.webp"
+    },
+    {
+      "id": "zenin",
+      "word": "全員",
+      "icon": "👥",
+      "easy": "みんなです。1人も 残りません。",
+      "en": "everyone / all members",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "チームの 全員に 知らせて ください。",
+      "img": "zenin.webp"
+    },
+    {
+      "id": "memo",
+      "word": "メモ",
+      "icon": "📝",
+      "easy": "忘れない ように、短く 書いた 物です。",
+      "en": "memo / note",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "聞いた ことを メモに 書きます。",
+      "img": "memo.webp"
+    },
+    {
+      "id": "okureru",
+      "word": "遅れる",
+      "forms": ["遅れ"],
+      "icon": "🐢",
+      "easy": "決めた 時間より あとに なる ことです。",
+      "en": "to be late",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "電車が 遅れて います。",
+      "img": "okureru.webp"
+    },
+    {
+      "id": "sakini",
+      "word": "先に",
+      "icon": "⏩",
+      "easy": "ほかの ことの 前に する ことです。",
+      "en": "first / beforehand",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "遅れる ときは、先に 連絡します。",
+      "img": "sakini.webp"
+    },
+    {
+      "id": "densha",
+      "word": "電車",
+      "icon": "🚃",
+      "easy": "線路の 上を 走る 乗り物です。",
+      "en": "train",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "毎朝 電車で 会社に 行きます。",
+      "img": "densha.webp"
+    },
+    {
+      "id": "benkyo",
+      "word": "勉強",
+      "icon": "📚",
+      "easy": "新しい ことを 習って 覚える ことです。",
+      "en": "study",
+      "kind": "work",
+      "jlpt": "N5",
+      "example": "今、Java を 勉強して います。",
+      "img": "benkyo.webp"
+    },
+    {
+      "id": "renshu",
+      "word": "練習",
+      "icon": "🔁",
+      "easy": "上手に なる ように、何回も する ことです。",
+      "en": "practice",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "面接の 前に、ペアで 練習します。",
+      "img": "renshu.webp"
+    },
+    {
+      "id": "suit",
+      "word": "スーツ",
+      "icon": "👔",
+      "easy": "仕事の 時に 着る 上と 下が 同じ 色の 服です。",
+      "en": "suit",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "面接の 日は スーツを 着ます。",
+      "img": "suit.webp"
+    },
+    {
+      "id": "jibun",
+      "word": "自分",
+      "icon": "🙋",
+      "easy": "わたしの ことです。",
+      "en": "oneself / myself",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "自分の スキルシートを 書きます。",
+      "img": "jibun.webp"
+    },
+    {
+      "id": "jikan",
+      "word": "時間",
+      "icon": "⏰",
+      "easy": "何時 何分の ことです。",
+      "en": "time",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "面接の 時間を 守ります。",
+      "img": "jikan.webp"
+    },
+    {
+      "id": "nyukansho",
+      "word": "入館証",
+      "icon": "🪪",
+      "easy": "ビルに 入る ための カードです。",
+      "en": "entry pass",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "入館証を 首に かけます。",
+      "img": "nyukansho.webp"
+    },
+    {
+      "id": "gate",
+      "word": "ゲート",
+      "icon": "🚧",
+      "easy": "カードを タッチして 通る 入口です。",
+      "en": "security gate",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "ゲートは 1人ずつ 通ります。",
+      "img": "gate.webp"
+    },
+    {
+      "id": "kosokai",
+      "word": "高層階",
+      "icon": "🏙️",
+      "easy": "高い ビルの 上の 方の 階です。",
+      "en": "upper floors",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "高層階は 別の エレベーターです。",
+      "img": "kosokai.webp"
+    },
+    {
+      "id": "keshiki",
+      "word": "景色",
+      "icon": "🌇",
+      "easy": "窓や 外から 見える 町や 山です。",
+      "en": "view / scenery",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "30階からの 景色は きれいです。",
+      "img": "keshiki.webp"
+    },
+    {
+      "id": "toru",
+      "word": "撮る",
+      "forms": ["撮ら", "撮り", "撮っ"],
+      "icon": "📷",
+      "easy": "カメラで 写真を 作る ことです。",
+      "en": "to take a photo",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "会社の 中で 写真を 撮りません。",
+      "img": "toru.webp"
+    },
+    {
+      "id": "himitsu",
+      "word": "秘密",
+      "icon": "🤫",
+      "easy": "ほかの 人に 言わない ことです。",
+      "en": "secret",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "お客さまの 仕事は 秘密です。",
+      "img": "himitsu.webp"
+    },
+    {
+      "id": "locker",
+      "word": "ロッカー",
+      "icon": "🗄️",
+      "easy": "かぎが ある、物を 入れる 箱です。",
+      "en": "locker",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "スマホは ロッカーに 入れます。",
+      "img": "locker.webp"
+    },
+    {
+      "id": "shiryo",
+      "word": "資料",
+      "icon": "📑",
+      "easy": "仕事で 読む 紙や データです。",
+      "en": "documents / materials",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "今日 読む 資料を もらいました。",
+      "img": "shiryo.webp"
+    },
+    {
+      "id": "shiyosho",
+      "word": "仕様書",
+      "icon": "📘",
+      "easy": "作る 物の 決まりを 書いた 本です。",
+      "en": "specification",
+      "kind": "it",
+      "jlpt": "N1",
+      "example": "仕様書の 3番を 読みます。",
+      "img": "shiyosho.webp"
+    },
+    {
+      "id": "mokuji",
+      "word": "目次",
+      "icon": "📖",
+      "easy": "本の 前に ある、題と 番号の 一覧です。",
+      "en": "table of contents",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "目次で 読む 所を さがします。",
+      "img": "mokuji.webp"
+    },
+    {
+      "id": "saishin",
+      "word": "最新",
+      "icon": "🆕",
+      "easy": "いちばん 新しい ことです。",
+      "en": "the newest / latest",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "最新の 仕様書を 読んで ください。",
+      "img": "saishin.webp"
+    },
+    {
+      "id": "elevator",
+      "word": "エレベーター",
+      "icon": "🛗",
+      "easy": "上の 階や 下の 階に 行く 箱です。",
+      "en": "elevator",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "エレベーターで 30階に 行きます。",
+      "img": "elevator.webp"
+    },
+    {
+      "id": "smaho",
+      "word": "スマホ",
+      "icon": "📱",
+      "easy": "電話や 写真が できる 小さい 機械です。",
+      "en": "smartphone",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "仕事中は スマホを 見ません。",
+      "img": "smaho.webp"
+    },
+    {
+      "id": "rule",
+      "word": "ルール",
+      "icon": "📏",
+      "easy": "みんなが 守る 決まりです。",
+      "en": "rule",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "お客さまの 会社の ルールを 守ります。",
+      "img": "rule.webp"
+    },
+    {
+      "id": "kibishii",
+      "word": "厳しい",
+      "forms": ["厳しく"],
+      "icon": "🧐",
+      "easy": "決まりが たくさん あって、守る ことが 大変です。",
+      "en": "strict",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "この ビルは ルールが 厳しいです。",
+      "img": "kibishii.webp"
+    },
+    {
+      "id": "yomu",
+      "word": "読む",
+      "forms": ["読ま", "読ん"],
+      "icon": "👓",
+      "easy": "字を 見て、意味を 知る ことです。",
+      "en": "to read",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "毎朝 仕様書を 読みます。",
+      "img": "yomu.webp"
+    },
+    {
+      "id": "kubi",
+      "word": "首",
+      "icon": "🧣",
+      "easy": "頭と 体の 間の 所です。",
+      "en": "neck",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "入館証を 首に かけます。",
+      "img": "kubi.webp"
     }
   ]
 }

@@ -108,8 +108,8 @@
     "the intern as an orchestra conductor-octopus of office work: his two real hands plus several motion-blur ghost hands click a mouse, tap a touch screen, type on a keyboard and drag a slider all at once. Each touch makes a little spark. He looks intensely focused, tongue out."
   ],
   "hyoji": [
-    "display / shown on the screen - something appears on the screen",
-    "a magician-style scene: the intern presses one big button on a keyboard and, with a puff of sparkles, a bright picture of a smiling sun POPS OUT onto a previously blank monitor, half jumping out of the screen like a pop-up book. He leans back amazed, hands on cheeks."
+    "display / shown on screen - content appearing visibly on a computer or smartphone screen",
+    "the intern presses a key on his laptop, and a crisp glowing app card (showing a tiny mountain photo, a green check mark and neat bars) slides smoothly up into full view on the big bright monitor screen with sparkle beams shining outward. A smiling eye icon shows it is clearly visible on screen."
   ],
   "kakunin": [
     "check / confirm - look once more to make sure it is right",
@@ -332,8 +332,8 @@
     "a cheerful salesperson in a smart suit stands in the middle like a bridge. On the left she shakes hands warmly with a client in front of the client's building. With her other arm she passes a big rolled blueprint with a ribbon, the new job, to the right, where the intern and two engineers with laptops wait in front of their small company building with open arms. A long arrow runs from the client through her to the team."
   ],
   "ses": [
-    "SES - you belong to your own company, but you go to the client's company and work there",
-    "two buildings. On the left a small cozy company building where coworkers wave goodbye from the door. On the right a big client office building cut open like a dollhouse: inside, the intern sits at a desk with his laptop, working together with the client's staff. A long kite string runs from his back all the way to the small company building, where a coworker holds the end. Small footsteps lead from the small building to the big one."
+    "SES - working as an IT engineer dispatched to a client company's office together with a senior",
+    "on the left stands a small cozy home IT company building; a dotted arrow runs across to a tall modern glass client office building on the right. The intern and a smiling senior coworker (both wearing small home-company badges) walk happily together through the client building entrance, where a friendly client manager welcomes them toward a computer desk inside."
   ],
   "skillsheet": [
     "skill sheet - a paper that introduces you and lists what you can do",
@@ -650,5 +650,373 @@
   "tashikameru": [
     "to check / to make sure - to look carefully to see if something is really true",
     "the intern holds a GIANT magnifying glass to a task card, with one eye enlarged comically through the lens. A senior colleague beside him nods with a check mark speech bubble. Question marks above his head turn into a light bulb."
+  ],
+  "kanri": [
+    "manage / management - tracking tasks and data on a management screen so nothing goes wrong",
+    "the intern sits proudly at a big computer monitor showing a neat IT task-management board with colored status columns (todo, doing, done with green check marks) and user icons. With a pointer stick he slides a task card into the done column, while small spinning gears and a shield icon glow cleanly above the monitor. Crisp office desk, no music notes, no text."
+  ],
+  "pull-request": [
+    "pull request (PR) - asking a senior engineer to review and merge your fixed code",
+    "the intern holds up a glowing code-change card showing two colored branch lines merging into one main line with a small green check mark and code bars (no text), offering it eagerly toward a senior engineer in glasses holding a magnifying glass over a laptop monitor. A big dotted arrow connects the intern's branch card to the senior's main code monitor."
+  ],
+  "teisu": [
+    "constant (in code) - a fixed value in a program that never changes, given a name",
+    "close-up of a big computer monitor showing colored code bars. On the left, two ordinary variable boxes juggle and morph into changing shapes (circle, triangle, star). On the right, one GIANT golden code block is bolted firmly onto a stone pedestal with a shining padlock and a neat name tag icon (no letters) — completely immovable even as the intern tries to push it with a big smile."
+  ],
+  "haba": [
+    "width - horizontal length, like a narrow smartphone screen compared to a wide computer monitor",
+    "the intern holds a bright yellow measuring tape stretched horizontally left-to-right across the narrow width of a smartphone screen, with a bold double-headed horizontal arrow above it. Right beside the smartphone stands a wide desktop computer monitor with a much longer horizontal double-headed arrow across its width, clearly contrasting narrow vs wide screen width. No numbers on the tape."
+  ],
+  "tejun": [
+    "procedure / steps - following exact steps in order from first to last to operate or test an app",
+    "a GIANT horizontal workflow diagram floating above the intern's laptop: three crisp square screen cards linked left-to-right by bold orange arrows: card 1 shows a finger clicking a button icon, card 2 shows a keyboard typing into a box, card 3 shows a green check-mark screen. The intern points carefully along the arrows from step one to step three with a determined nod. No numbers or text."
+  ],
+  "kaihatsu": [
+    "software development - building a new app or website on a computer",
+    "the intern and a smiling senior coworker sit side-by-side at a desk with two monitors showing colored code lines and an app wireframe. Rising out of their monitors like magic, a brand-new sparkling smartphone app is being assembled by cute tiny floating gears and glowing UI blocks (map pin, heart, button). Both give an energetic thumbs-up."
+  ],
+  "ichiran": [
+    "list / overview - seeing many items lined up neatly in one table on a screen",
+    "the intern leans happily toward a GIANT computer monitor displaying a clean, tidy data table of 6 neat horizontal rows: each row has a small colored icon (folder, star, user, calendar, gear, envelope) followed by uniform bars and a status dot, all visible together at a single glance. A glowing eye icon and sparkle show he sees the whole overview at once."
+  ],
+  "suji": [
+    "number / digit - entering numeric digits on a keypad or machine",
+    "the intern stands in front of a friendly glowing ATM/computer PIN keypad screen showing a neat 3x4 grid of round keys (marked only with tiny dot patterns, no readable digits) and four empty round input slots above lighting up with bright yellow stars as his finger presses a key. A giant sparkle highlights the numeric keypad."
+  ],
+  "settei": [
+    "settings / configuration - adjusting toggles, sliders and options so an app works the way you want",
+    "the intern in his navy suit stands in front of a GIANT smartphone screen showing big friendly UI controls: a giant green ON toggle switch he just flipped, a bright slider bar he is sliding with one hand, and two turning golden gear icons floating beside the screen. Sparkles pop as the app adjusts smoothly."
+  ],
+  "gazo": [
+    "image / picture - a photo or illustration file displayed and saved on a computer or smartphone",
+    "the intern happily drags a glowing framed mountain-and-sun picture file with a big mouse cursor from a folder straight onto a computer monitor and a smartphone screen, where the exact same colorful mountain-and-sun picture pops up bright and clear. Small sparkle lines highlight the picture frame."
+  ],
+  "tensen": [
+    "dotted line - a row of small dots under an item on screen; pressing it opens a hint card",
+    "close-up of a glowing tablet screen showing a horizontal bar with a GIANT bright orange dotted underline (a neat row of distinct round dots). The intern pokes the dotted line with his finger, and a cheerful speech-card with a lightbulb picture icon pops right up from the dotted line with sparkles."
+  ],
+  "kanrisha": [
+    "administrator / manager - the person who oversees the whole app and team with special access",
+    "a friendly senior manager in glasses and a suit holds up a GIANT shining golden master key in front of a big control dashboard monitor showing little icons of the whole team, green status lamps and a settings gear. Behind him, two coworkers work happily at their desks, trusting his oversight."
+  ],
+  "shokkan": [
+    "between meals - taking medicine roughly two hours after a meal, in the empty time gap between meals",
+    "a clear horizontal timeline across the frame: on the far left sits a breakfast tray (small, finished); in the bright glowing CENTER, far away from both meals with a blank wall clock showing time passed, the intern calmly drinks water and takes a pill under a big green check mark; on the far right sits a lunch tray still covered and waiting. Big arrows connect left -> center -> right."
+  ],
+  "shokuzen": [
+    "before meals - taking medicine first, before you start eating",
+    "a clear left-to-right sequence with a bold arrow: on the left (glowing with a green check mark), the intern drinks water and takes a pill FIRST; a big curved arrow points right to a steaming meal tray with chopsticks still resting untouched on the chopstick rest, waiting for afterward. Clear before-then-after order."
+  ],
+  "osewa": [
+    "help / being taken care of - receiving kind support from coworkers in daily work",
+    "a warm, respectful office scene: a smiling senior colleague hands a helpful stack of organized folders and points kindly at a laptop screen to guide the intern, while the intern gives a respectful polite bow with both hands neatly at his sides and a warm little heart-sparkle floating between them. No touching."
+  ],
+  "honmono": [
+    "the real thing - real food or a real object, contrasted with a plastic display model",
+    "split comparison: on the left, a stiff glossy plastic bowl of ramen sits sealed inside a cold glass display case with a small red X mark (fake model). On the right, glowing warmly with rising steam and a big green check mark, the intern happily lifts noodles from a REAL hot bowl of ramen with chopsticks, eyes sparkling."
+  ],
+  "hontowa": [
+    "actually / it should be... - contrasting what is broken with how it is supposed to look",
+    "split comparison: on the left sits a laptop showing a crooked red buggy screen with a red X mark. The intern points eagerly toward a bright glowing thought-bubble on the right showing the exact same screen working cleanly and neatly with a big green check mark."
+  ],
+  "timing": [
+    "timing - picking the right moment to talk to a busy senior colleague",
+    "two-step comic strip feel in one scene: on the dim left side, a senior colleague is talking on a desk phone while the intern waits patiently behind a partition (small red pause icon). On the bright glowing right side, the senior has hung up and turns with a smile, and the intern steps up right away with a notebook under a big green check mark."
+  ],
+  "atena": [
+    "addressee - the recipient's company and name written at the very top of an email",
+    "a GIANT laptop email screen showing grey horizontal lines for the body text, while a bright golden spotlight beam shines ONLY on the very top first line of the email, where a small company-building icon and a smiling recipient-face icon sit highlighted in bright yellow. The intern points proudly at that top line."
+  ],
+  "issho": [
+    "together - going or doing something side-by-side with coworkers as a group",
+    "the intern and two cheerful coworkers (one woman, one man, all in business suits with bags) walk side-by-side together along a bright cherry-blossom sidewalk toward an office building, waving and chatting happily with a big grouping ring of sparkles around all three of them. Friendly coworkers, no romantic hearts."
+  ],
+  "jokyu": [
+    "advanced level - the highest, most challenging skill level",
+    "three ascending wooden staircase steps rising from left to right: step 1 has one small star, step 2 has two medium stars, and the tall glowing top step 3 has three bright golden stars. The confident IT intern stands proudly at the 3-star peak holding an open glowing laptop, smiling boldly."
+  ],
+  "kekka": [
+    "result / outcome - what comes out after you run a test or finish a task",
+    "left-to-right cause and outcome: on the left the intern runs a test on a laptop with spinning gears; a GIANT bold arrow shoots rightward to a glowing clipboard/screen displaying a big bar chart and bright green check marks — the clear outcome. The intern points happily at the result screen."
+  ],
+  "ketsuron": [
+    "conclusion - the single main point or final answer distilled from many details",
+    "on the left, a messy swirl of many small grey thought bubbles (charts, clocks, icons) funnels through a big bright arrow straight into ONE crystal-clear, glowing golden lightbulb-and-star answer card on the right. The intern holds up that single bright answer card clearly to a nodding manager."
+  ],
+  "shitagaki": [
+    "draft - an unfinished message or document you write and edit before sending",
+    "the intern sits at a laptop writing an email shown inside a dashed outline box with a big pencil and eraser beside it; his hand hovers over a glowing paper-airplane send button with a gentle pause hand stopping it, showing it is still being edited and not sent yet."
+  ],
+  "hoken": [
+    "insurance - a system where paying a little helps protect you from big medical costs",
+    "at a clinic counter, a GIANT sturdy green shield shaped like an umbrella with a red medical cross blocks a huge falling cloud of hospital gold coins above the intern (who has a small bandage on his cheek), so only one tiny coin drops gently into his hand. Warm, clear, reassuring."
+  ],
+  "keisan": [
+    "calculation - adding and subtracting numbers to get a total",
+    "the intern in his navy suit taps on a GIANT friendly desk calculator (blank round buttons, no readable digits); above it a bright thought bubble shows two small coin stacks joining together with a glowing plus icon and an equals sign into one tall coin stack. A crisp lightbulb pops above his head."
+  ],
+  "kikan": [
+    "period / duration - a span of time from a start day to an end day on a calendar",
+    "a GIANT blank wall calendar grid (no numbers). A green start flag stands on one square, a checkered end flag stands several squares later, and a bright thick glowing ribbon bar connects every square in between from start to finish. The intern stretches both arms wide across the highlighted span to show the whole duration."
+  ],
+  "ninzu": [
+    "number of people - counting how many people are in a group",
+    "a neat row of five cheerful coworkers standing in line while the intern walks along in front with a clipboard, tapping and counting each person one by one with a glowing tally-dot bubble popping above each head (one dot, two dots, three dots, four dots, five dots — no digits)."
+  ],
+  "moji": [
+    "character / letter - individual written symbols typed on a screen or written on paper",
+    "the intern holds a giant magnifying glass over a laptop screen showing a neat row of clean, stylized abstract letter-tile blocks (simple geometric brush-stroke glyphs, unreadable, NOT real letters) dropping from a floating keyboard onto a lined page like tidy building blocks."
+  ],
+  "honbun": [
+    "main text / body - the main middle part of an email or letter",
+    "a GIANT email screen divided clearly into three parts: a dim grey header bar at the very top, a dim small signature bar at the bottom, and the LARGE glowing middle body section lit up brightly in warm gold with neat horizontal content lines and a small message icon. The intern points with both hands at the bright middle body."
+  ],
+  "henji": [
+    "reply / answer - sending an answer back to someone who messaged or called you",
+    "two laptops facing each other: on the left, a coworker sends a blue speech bubble with a question mark; on the right, the intern types briskly and sends a bright green return speech bubble with a check mark curving straight back to the coworker, who smiles with relief."
+  ],
+  "koza-bango": [
+    "bank account number - the unique ID sequence printed inside a bank passbook",
+    "an open bank passbook held by the intern next to a small bank building icon. A giant magnifying glass zooms in on a highlighted golden bar inside the passbook showing a neat row of seven colored square digit-placeholders (blank colored tiles, no readable digits) next to a small key-and-person icon."
+  ],
+  "keiyu": [
+    "via / passing through - traveling from start to destination by going through a middle stop",
+    "a simple bright route map: a green start pin on the left, a glowing yellow middle transfer station in the center with a big star ring, and a red goal pin on the right. A cute train with the intern waving inside rides along a bold curved arrow that specifically passes THROUGH the middle yellow station on its way to the goal."
+  ],
+  "inai": [
+    "within (a time limit) - finishing inside the allowed zone before the boundary line",
+    "a GIANT blank round clock face with one bright glowing green pie-slice zone bordered by a thick red finish line. The intern happily finishes his task and plants a green check-mark flag comfortably INSIDE the green slice before the hand reaches the red boundary line."
+  ],
+  "zandaka": [
+    "remaining balance - the money still left on your IC card after paying a fare",
+    "the intern taps a glowing blue IC transit card at a ticket gate; two coins hop out for the fare, while a clear transparent glass gauge on the IC card shows a bright stack of remaining gold coins still sitting safely inside, with a glowing arrow pointing at the remaining stack. No digits."
+  ],
+  "zeikomi": [
+    "tax included - a price tag where the item cost AND tax are already bundled together inside one total",
+    "at a shop counter, a cute bento box sits inside one GIANT glowing green bundle ring together with both a big stack of coins (item price) AND a tiny extra coin with a small town-hall icon (tax), all tied neatly inside ONE ribbon with a big green check mark. The intern smiles, relieved."
+  ],
+  "zeinuki": [
+    "before tax / tax not included - a price that does NOT include the extra tax coin yet",
+    "at a shop counter, a big stack of coins sits on a price plate next to a bento box, while a separate extra coin (with a tiny town-hall icon and a glowing plus sign) hovers OUTSIDE the plate waiting to be added at the register. The intern notices the floating extra coin with wide surprised eyes."
+  ],
+  "kagami": [
+    "mirror - glass that reflects your face and clothes so you can check your appearance",
+    "the intern stands in front of a tall wooden full-length mirror adjusting his red tie; his exact crisp reflection smiles back at him inside the shiny glass with little sparkle stars around the frame."
+  ],
+  "kakko": [
+    "look / outfit - how your clothes and hair look from head to toe",
+    "the intern strikes a proud pose in his neat navy suit and polished shoes while a glowing sparkle frame outlines his whole outfit from hair to shoes; a friendly coworker gives a big approving thumbs-up."
+  ],
+  "shinrai": [
+    "trust - the warm feeling that you can count on someone",
+    "the intern and a smiling senior coworker shake hands firmly while a warm golden bridge of light and a glowing heart-shield icon shine between them; the intern also passes a precious folder with complete confidence."
+  ],
+  "higai": [
+    "damage / harm - trouble or loss caused when something bad happens",
+    "a comic, non-scary scene: a spilled cup of coffee splashes onto a stack of papers on a desk and a storm cloud puffs overhead, leaving soggy crinkled papers and a cracked cup while an anonymous cartoon worker gasps in dismay with sweat drops."
+  ],
+  "soumu": [
+    "general affairs department - the office team that takes care of keys, supplies, passes and office equipment",
+    "a friendly office service counter with shelves holding neatly arranged ID lanyards, keys, first-aid kit, notebooks and a toolbox. A smiling general-affairs staff member hands a shiny office ID lanyard and a desk key across the counter to the intern."
+  ],
+  "fusen": [
+    "sticky note - a small colored paper note you can stick onto a desk, monitor or document",
+    "a GIANT bright yellow square sticky note with one corner curled up peels off a colorful pastel pad and sticks onto the edge of a computer monitor, showing only a tiny star doodle (no text). The intern proudly sticks a pink sticky note onto a notebook page."
+  ],
+  "hikidashi": [
+    "drawer - a sliding box inside a desk where you store items",
+    "the intern pulls open the big sliding wooden drawer of his office desk, revealing neatly organized notebooks, pens, a stapler and a small pouch inside, with a glowing arrow pointing into the open drawer."
+  ],
+  "henshin": [
+    "reply (to an email or message) - writing and sending a response back to a received email",
+    "an email envelope lands on the intern's laptop from the left; he types quickly and launches a glowing return-arrow envelope flying smoothly back to the right with a crisp curved U-turn reply icon above his laptop."
+  ],
+  "tsukaimawasu": [
+    "to reuse the same password in many places - a risky security habit",
+    "an anonymous cartoon fox tries to unlock four different colorful app doors (mail, bank, shopping, office) all using the EXACT SAME single worn-out key; a giant red warning triangle and a sneaky raccoon peeking at the key show why reusing one key everywhere is risky."
+  ],
+  "yakusoku": [
+    "promise / appointment - something you firmly agree to keep",
+    "the intern and a smiling coworker link pinky fingers (yubikiri promise) over a glowing calendar square and a blank clock face, with a bright golden star popping above their linked pinkies."
+  ],
+  "nyuryoku": [
+    "input / to enter data - typing letters or data into a computer form",
+    "the intern's fingers type energetically on a keyboard, sending bright glowing colored tiles (abstract blocks, no readable letters) streaming cleanly into an empty highlighted input box on his computer monitor."
+  ],
+  "tsuro": [
+    "aisle / passage - the clear walking path between desks or shelves",
+    "a clean wide office aisle running straight between two rows of neat desks; a big bright green arrow lies along the clear floor as the intern walks comfortably through without bumping into any bags or chairs."
+  ],
+  "suteru": [
+    "to throw away - putting unwanted trash into a trash bin",
+    "the intern happily tosses a crumpled ball of scrap paper and an empty plastic cup in a neat arc straight into a smiling open office trash bin, with clean motion lines and sparkles."
+  ],
+  "haru": [
+    "to stick / to put up - attaching a poster or sticker onto a wall or surface",
+    "the intern stands on his tiptoes pressing a bright poster (showing only a simple star-and-mountain picture, no writing) onto an office bulletin board with four pieces of tape and a big happy smile."
+  ],
+  "moushiwake": [
+    "I am very sorry (very polite business apology)",
+    "the intern performs a very deep, sincere 45-degree business bow with straight back and hands pressed neatly at his sides in front of a calm client in a brown suit, with tiny sweat drops and a polite humble sparkle."
+  ],
+  "kashikomarimashita": [
+    "Certainly / Understood (very polite business acceptance)",
+    "a client in a brown suit explains a request with an open hand; the intern gives a crisp, respectful polite bow with one hand on his chest and a bright glowing green check mark in his speech bubble."
+  ],
+  "seki-o-hazusu": [
+    "is away from one's desk right now - the colleague's chair is empty for a moment",
+    "the intern holds a phone handset and gestures politely toward a coworker's empty swivel chair with a jacket draped on the back, a steaming mug on the desk, and faint footprints leading out the office door."
+  ],
+  "ken": [
+    "matter / topic - referring to one specific subject or case in business",
+    "a desk with three neatly tabbed folders (one with a star icon, one with a shop icon, one with a calendar icon). The intern lifts up the single glowing star-icon folder while pointing at it clearly in a speech bubble to show 'about this specific matter'."
+  ],
+  "omoidasu": [
+    "to remember / to recall - bringing a past memory back to mind",
+    "the intern taps his forehead with one finger and widens his eyes in an 'aha!' expression as a warm glowing flashback bubble pops open above his head showing a tiny scene of where he left his notebook on a desk earlier, plus a shining lightbulb."
+  ],
+  "ran": [
+    "field / box (in a form) - a blank rectangular space on paper or screen where you write",
+    "a GIANT clipboard form with several neat blank rectangular input boxes; one large box in the middle glows bright yellow with a bold outline as the intern writes inside it with a big pencil."
+  ],
+  "kiroku": [
+    "record / log - writing down facts and times neatly to check later",
+    "the intern carefully writes neat check marks and tiny clock icons row by row into a thick sturdy logbook on his desk, with a shiny ribbon bookmark and a small archive shelf behind him."
+  ],
+  "kikai": [
+    "machine - an electric device that works with buttons and gears",
+    "a cheerful friendly office copy/printer machine and a ticket machine standing together with glowing power lights, cute turning gears visible in a little window, and a cord plugged into a wall outlet as the intern looks on curiously."
+  ],
+  "osu": [
+    "to press / to push - pushing a button or door firmly with your finger or hand",
+    "close-up of the intern eagerly pressing a GIANT bright glowing round red button mounted on a sleek panel with his index finger, sending out energetic ripple rings and star sparkles."
+  ],
+  "hiraku": [
+    "to open - opening a door, book or folder so you can see inside",
+    "the intern swings open a big bright double office door (and a glowing folder beside him pops open too), letting warm golden light stream out from inside with sparkles."
+  ],
+  "link": [
+    "link (web) - a clickable underlined item on a webpage that jumps you to another page",
+    "a GIANT web browser screen with a glowing blue underlined bar and a small chain-link icon; when the intern clicks it with a big mouse cursor, a bright curved rainbow jump-arrow launches straight into a second sparkling webpage popping open beside it."
+  ],
+  "otoshimono": [
+    "lost item - something someone accidentally dropped on the floor",
+    "on a station floor lies a lonely dropped wallet and an umbrella with a tiny glowing question mark above them, while a hurried passerby walks away in the distance unaware. The intern spots the dropped wallet with surprised eyes."
+  ],
+  "todokeru": [
+    "to deliver / to hand in - bringing an item safely to the right person or counter",
+    "the intern walks up with a warm smile to a friendly station-attendant counter and hands over a found wallet with both hands, a dotted path behind him showing he brought it straight there."
+  ],
+  "shiraseru": [
+    "to let someone know - informing a coworker or manager about news",
+    "the intern leans over eagerly holding a small megaphone-bell and sends a bright glowing message bubble (with a star icon) straight to a surprised, grateful coworker who nods and waves back."
+  ],
+  "zenin": [
+    "everyone / all members - every single person in the group with nobody left out",
+    "a big joyful group of six diverse office teammates (including the intern) standing together inside one giant glowing golden circle, all raising their hands high in unison with nobody outside the circle."
+  ],
+  "memo": [
+    "memo / note - a quick short note written down so you won't forget",
+    "while listening to a senior coworker speak, the intern scribbles rapidly with a pencil on a handy pocket notepad showing tiny simple icons (a clock, a star, a pin) — no readable text."
+  ],
+  "okureru": [
+    "to be late - arriving after the scheduled time",
+    "an anonymous cartoon rabbit in a necktie runs breathlessly toward a building entrance with sweat drops flying, while a big blank wall clock above the door has its hand already past a bright red target mark and coworkers are already inside."
+  ],
+  "sakini": [
+    "first / beforehand - doing step A before step B",
+    "two stepping platforms left-to-right: a GIANT golden arrow highlights the LEFT platform (glowing brightly with a star) where the intern puts on a badge FIRST, before the dimmed RIGHT platform where a building door waits ahead."
+  ],
+  "densha": [
+    "train - a passenger train running on railway tracks",
+    "a cute sleek Japanese commuter train with bright green-and-white stripes glides happily along steel railway tracks past cherry blossom trees, with the smiling intern waving from a bright side window."
+  ],
+  "benkyo": [
+    "study - learning and memorizing new knowledge at a desk",
+    "the intern sits enthusiastically at a warm study desk surrounded by stacked open books, a laptop, a pencil and a steaming cup of tea, with glowing lightbulb and star bubbles rising as he learns."
+  ],
+  "renshu": [
+    "practice - repeating an action again and again to get better",
+    "the intern practices bowing and presenting a blank business card repeatedly in front of a friendly mirror (shown with three playful motion-echo silhouettes and a circular repeat arrow), looking determined and improving with sparkles."
+  ],
+  "suit": [
+    "suit - a matching jacket and trousers worn for work",
+    "a crisp dark navy business suit (jacket, white collared shirt, bright red tie, neat matching trousers) displayed neatly on a glowing tailor's hanger with sparkle outlines, while the intern proudly wears the matching suit beside it."
+  ],
+  "jibun": [
+    "oneself / myself - pointing to yourself",
+    "the intern stands cheerfully in the center of the frame, pointing both thumbs proudly inward at his own chest while a warm glowing spotlight ring shines around him alone."
+  ],
+  "jikan": [
+    "time - hours and minutes shown on clocks",
+    "a GIANT friendly round wall clock (clean tick marks, no numbers) with a bright moving minute hand and a tiny wristwatch beside it, as the intern glances thoughtfully at his wristwatch with sparkle lines."
+  ],
+  "nyukansho": [
+    "entry pass - an ID card worn on a lanyard to enter an office building",
+    "the intern holds up a GIANT shiny white-and-blue building entry pass hanging from a neck lanyard, showing his tiny portrait icon and a green key emblem (no text), sparkling brightly in front of a tall glass office building."
+  ],
+  "gate": [
+    "security gate - an office entrance flapper gate you open by tapping your ID card",
+    "the intern taps his neck-lanyard ID card onto the glowing blue sensor pad of a sleek modern office security gate; the glass flaps swing smoothly open with a green check-mark light."
+  ],
+  "kosokai": [
+    "upper floors - the very high top floors of a tall skyscraper",
+    "a very tall glass skyscraper stretching up into soft pastel clouds; a bright golden spotlight and an upward arrow highlight the top few floors way up in the sky where the tiny intern waves happily from a high window."
+  ],
+  "keshiki": [
+    "view / scenery - the wide city and mountains seen from a window",
+    "the intern stands in awe at a huge tall office window looking out over a breathtaking sunny pastel cityscape with a sparkling river, tiny green parks, bridges and distant soft blue mountains."
+  ],
+  "toru": [
+    "to take a photo - snapping a picture with a camera or smartphone",
+    "the intern holds a cute camera up to his eye, pressing the shutter button as a big bright star-shaped flash pops out toward a smiling cherry-blossom tree and a tiny bird posing happily."
+  ],
+  "himitsu": [
+    "secret - something you must not tell other people",
+    "the intern holds one finger gently over his smiling lips in a 'shh!' gesture while hugging a glowing folder sealed with a shiny golden padlock; tiny sparkles keep the secret safe."
+  ],
+  "locker": [
+    "locker - a tall lockable storage cabinet for bags and belongings",
+    "a neat row of pastel-blue office lockers; the intern opens his own locker door with a small key and places his backpack and umbrella safely inside the compartment."
+  ],
+  "shiryo": [
+    "documents / materials - papers, charts and files used for work",
+    "on a bright office table sit neatly arranged work materials: a bound report showing a pie chart, a spiral notebook, a folder with colored tabs and a tablet showing a bar graph (all no text), held proudly by the intern."
+  ],
+  "shiyosho": [
+    "specification (IT) - a thick detailed blueprint manual describing how an app must be built",
+    "the intern opens a GIANT thick blue blueprint-style manual on his desk; its pages display crisp app screen wireframes, flowchart boxes and gear diagrams (no text), while a glowing smartphone app rises smoothly out of the pages matching the blueprint."
+  ],
+  "mokuji": [
+    "table of contents - the index page at the front of a book showing chapters and order",
+    "close-up of a big open thick manual opened right to the VERY FIRST page, showing a neat vertical list of colored chapter icons connected by dotted leader lines to small colored page-tab markers sticking out along the book's right edge. The intern's finger traces one line straight to its matching colored tab."
+  ],
+  "saishin": [
+    "the newest / latest - the brand-new most up-to-date version",
+    "a row of three document folders left-to-right: the left two are faded, dusty and slightly crumpled (old versions), while the rightmost folder sparkles brilliantly with golden stars and a fresh green sprout icon, lifted proudly by the intern."
+  ],
+  "elevator": [
+    "elevator - a lift box that carries people up and down between building floors",
+    "the silver doors of a friendly modern office elevator stand open with a glowing upward triangle lamp above the frame; the intern steps inside cheerfully while a small cutaway arrow beside the shaft shows it rising smoothly up through floors."
+  ],
+  "smaho": [
+    "smartphone - a small pocket touchscreen device for calls, apps and photos",
+    "the intern proudly holds up a GIANT sleek modern smartphone displaying bright colorful app icons (phone, camera, map pin, chat bubble, music note — no text) with cheerful sparkles around the screen."
+  ],
+  "rule": [
+    "rule - an agreed standard that everyone follows together",
+    "a friendly big golden checklist board with three simple icon rules (a clock with a green check, an ID badge with a green check, a padlock with a green check — no text); the intern and two coworkers salute and nod happily together."
+  ],
+  "kibishii": [
+    "strict - having many firm rules that must be carefully followed",
+    "at a high-security office door stand three giant glowing padlocks, a tall attentive guard robot holding a checklist with strict eyebrows, and a red rope barrier. The intern stands very straight, clutching his ID pass carefully with a nervous little sweat drop."
+  ],
+  "yomu": [
+    "to read - looking carefully at a book or document to understand it",
+    "the intern sits comfortably leaning forward over a big open book (showing clean lines and simple diagrams, no readable letters), eyes following the lines intently as small glowing lightbulb and star bubbles float up from the pages."
+  ],
+  "kubi": [
+    "neck - the part of the body between the head and shoulders",
+    "a friendly close-up of the intern smiling while hanging a bright colorful lanyard (and a cozy scarf icon) around his neck, with a gentle glowing sparkle arrow pointing clearly to his neck between his head and shoulders."
   ]
 }

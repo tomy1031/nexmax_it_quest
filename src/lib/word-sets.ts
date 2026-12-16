@@ -116,10 +116,14 @@ export function countOk(answers: readonly WordTestAnswer[]): { read: number; mea
   };
 }
 
-/** 点（1問 10点。5語なら 100点 まん点）。 */
+/**
+ * 点（100点 まん点）。単語 テスト（5語 = 10問）は 1問 10点。
+ * まとめの テスト（10語 = 20問。docs/design/04_ことばと読む補助.md §13）は 1問 5点に なる。
+ */
 export function scoreOf(answers: readonly WordTestAnswer[]): number {
   const { read, mean } = countOk(answers);
-  return (read + mean) * POINT;
+  if (answers.length === 0) return 0;
+  return Math.round(((read + mean) * 100) / (answers.length * 2));
 }
 
 /** 合格まで あと 何点か（合格なら 0）。 */

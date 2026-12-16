@@ -63,7 +63,8 @@ describe("findGloss（文の 中の ことばを さがす）", () => {
   });
 
   it("となりの 漢字が 別の ことばなら、両方 当てる（予約画面）", () => {
-    expect(ids("予約画面を 開きます。")).toEqual(["予約", "画面"]);
+    // 「開く」は 第3週の 単語 セットで 足した ことば（docs/design/04_ことばと読む補助.md §13）
+    expect(ids("予約画面を 開きます。")).toEqual(["予約", "画面", "開き"]);
     // となりの ことばが 当たらない ときは 当てない
     const list = buildSurfaces([word("yoyaku", "予約"), word("gamen", "画面")]);
     expect(findGloss("予約画面上", list)).toEqual([]);
