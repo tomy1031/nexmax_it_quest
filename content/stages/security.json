@@ -460,6 +460,29 @@
           "text": "開かない。押さない。そして、すぐ 報告です。"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "まず、ヘンディさんに 言いましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "sec-hokoku"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "チームにも、NMチャットで 知らせましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
           "t": "panel",
           "id": "security",
           "mode": "report"

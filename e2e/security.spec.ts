@@ -150,16 +150,44 @@ async function inbox(page: Page) {
   await page.getByTestId("sec-inbox-next").click();
 }
 
+/**
+ * 怪しい メールを 見つけたら、まず ヘンディさんに 報告する（声でも 書いても よい。ここでは 書く）。
+ * その あとで、NMChat で チームに 知らせる（report）。tomy さん 2026-12-15。
+ */
+async function tellHendy(page: Page) {
+  await expect(page.getByTestId("talk-panel")).toBeVisible();
+  // 書いて 答える 道が いつも ある（キーが ある 人には、声の ボタンも ならぶ）
+  await expect(page.getByTestId("talk-typed-start")).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/security-tell-hendy-0.png` });
+  await page.getByTestId("talk-typed-start").click();
+  await expect(page.getByTestId("talk-line")).toContainText("メール");
+  await page.getByTestId("talk-typed-input").fill("ヘンディさん、怪しい メールが 来ました。");
+  await page.getByTestId("talk-typed-check").click();
+  // ヘンディさんが「リンクは 押しましたか。」と 聞く
+  await expect(page.getByTestId("talk-partner")).toContainText("リンクは");
+  await page.getByTestId("talk-typed-input").fill("はい");
+  await page.getByTestId("talk-typed-check").click();
+  await expect(page.getByTestId("talk-retry")).toBeVisible();
+  await page.getByTestId("talk-typed-input").fill("いいえ、押して いません。");
+  await page.getByTestId("talk-typed-check").click();
+  await expect(page.getByTestId("talk-done")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/security-tell-hendy-1.png` });
+  await page.getByTestId("talk-next").click();
+}
+
 async function report(page: Page, ai: boolean) {
   const fill = async (v: Record<string, string>) => {
     for (const [id, text] of Object.entries(v))
       await page.getByTestId(`sec-input-${id}`).fill(text);
   };
   await expect(page.getByTestId("sec-report")).toHaveAttribute("data-phase", "write");
+  // チームの チャンネルに 書く（ヘンディさんへの ダイレクト メッセージでは ない）
+  await expect(page.getByTestId("sec-report-channel")).toContainText("general");
   await expect(page.getByTestId("sec-paste-sashidashi")).toBeDisabled();
   // 1回目: アドレスを 書きまちがえ（本物の nextmake）、した ことが 無い
   await fill({
-    yobikake: "ヘンディさん、お疲れさまです。",
+    yobikake: "みなさん、お疲れさまです。",
     nani: "怪しい メールが 来ました。",
     sashidashi: "portal@nextmake.example",
     shita: "",
@@ -394,6 +422,9 @@ async function runStage(page: Page, run: Run) {
         case "security:inbox":
           await inbox(page);
           break;
+        case "talk:sec-hokoku":
+          await tellHendy(page);
+          break;
         case "security:report":
           await report(page, run.ai);
           break;
@@ -497,6 +528,8 @@ async function runStage(page: Page, run: Run) {
 const ALL_PANELS = [
   "security:lock",
   "security:inbox",
+  // まず ヘンディさんに 報告 → その あと NMChat で チームに 知らせる
+  "talk:sec-hokoku",
   "security:report",
   "security:password",
   "security:code",
