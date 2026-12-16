@@ -40,7 +40,7 @@ describe("単語 セットの データ", () => {
         "w11",
         "w14",
         "w16",
-        "w20",
+        "w21",
       ]),
     );
     const tests = WORD_SETS.map((s) => s.test);

@@ -38,7 +38,7 @@ describe("単語 セット 第3週〜第16週", () => {
         "w11",
         "w14",
         "w16",
-        "w20",
+        "w21",
       ]),
     );
     const all = WORD_SETS.flatMap((s) => s.words.map((w) => w.id));
