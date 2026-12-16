@@ -1,0 +1,138 @@
+import { expect, test, type Page } from "@playwright/test";
+
+test.describe.configure({ timeout: 120_000 });
+
+async function profile(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:game",
+      JSON.stringify({
+        state: { profile: { name: "ソク ピセット", nickname: "ソク" } },
+        version: 7,
+      }),
+    );
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({
+        state: { quality: "low", qualityChosen: true, sound: false },
+        version: 1,
+      }),
+    );
+    sessionStorage.setItem("nexmax-it-quest:planet-help", "seen");
+  });
+}
+
+// 時間に頼らず、実際のリクエストを保留して、応答の前・後を別々に確かめる。
+async function hold(page: Page, pattern: string) {
+  let release!: (abort: boolean) => void;
+  const pending = new Promise<boolean>((resolve) => {
+    release = resolve;
+  });
+  let begin!: () => void;
+  const requested = new Promise<void>((resolve) => {
+    begin = resolve;
+  });
+  await page.route(pattern, async (route) => {
+    begin();
+    if (await pending) await route.abort();
+    else await route.continue();
+  });
+  return { requested, resume: () => release(false), fail: () => release(true) };
+}
+
+async function meter(page: Page) {
+  const bar = page.getByTestId("loading-meter").filter({ visible: true }).first();
+  await expect(bar).toBeVisible({ timeout: 20_000 });
+  const rect = await bar.boundingBox();
+  expect(rect!.width).toBeGreaterThan(50);
+  expect(rect!.height).toBeGreaterThan(4);
+  expect(rect!.x).toBeGreaterThanOrEqual(0);
+  expect(rect!.x + rect!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await expect(bar).toHaveAccessibleName("よみこんで います");
+}
+
+async function ready(page: Page) {
+  await expect(page.getByTestId("loading-meter")).toHaveCount(0, { timeout: 60_000 });
+}
+
+test("起動・本人確認・ステージ選択の読み込みから地球儀の初回描画まで表示する", async ({ page }) => {
+  await profile(page);
+  const script = await hold(page, "**/src/main.tsx*");
+  const auth = await hold(page, "**/_test-supabase/auth/v1/user*");
+  const select = await hold(page, "**/src/app/StageSelect.tsx*");
+  await page.goto("/stages", { waitUntil: "commit" });
+  await script.requested;
+  await meter(page);
+  script.resume();
+  await auth.requested;
+  await expect(page.getByTestId("loading-cover")).toBeVisible();
+  await meter(page);
+  await expect(page.getByTestId("next-stage-shortcut")).toHaveCount(0);
+  auth.resume();
+  await select.requested;
+  await meter(page);
+  await expect(page.getByTestId("loading-meter").filter({ visible: true })).not.toHaveAttribute(
+    "aria-valuenow",
+  );
+  // 3D の準備は、通信終了後と、同じ画面へ戻ったときにも発生する。
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const screen = document.querySelector('[data-testid="osaka-planet-screen"]');
+      if (screen?.querySelector('[data-testid="loading-cover"] [role="progressbar"]')) {
+        performance.mark("planet-pending");
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+  if (process.env.LOADING_SHOTS) await page.screenshot({ path: "e2e-screens/loading-desktop.png" });
+  select.resume();
+  await expect(page.getByTestId("next-stage-shortcut")).toBeVisible({ timeout: 45_000 });
+  await ready(page);
+  expect(await page.evaluate(() => performance.getEntriesByName("planet-pending").length)).toBe(1);
+  const area = await hold(page, "**/img/ui/bg-area-onboarding.webp");
+  await page.getByTestId("area-tab-join").click();
+  await area.requested;
+  await meter(page);
+  area.fail();
+  await ready(page);
+  await page.getByTestId("back-to-areas").click();
+  await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
+  await ready(page);
+});
+
+test("縦画面でタイトルからステージ選択を経て仕事を開き、操作前にメーターが消える", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await profile(page);
+  await page.goto("/");
+  await page.getByTestId("title-start").click();
+  await expect(page.getByTestId("next-stage-shortcut")).toBeVisible({ timeout: 45_000 });
+  await ready(page);
+  const stage = await hold(page, "**/src/app/StageScreen.tsx*");
+  await page.getByTestId("next-stage-shortcut").click();
+  await stage.requested;
+  await meter(page);
+  await expect(page.locator(".loading-fill").first()).toHaveCSS("animation-name", "none");
+  if (process.env.LOADING_SHOTS) await page.screenshot({ path: "e2e-screens/loading-mobile.png" });
+  stage.resume();
+  await expect(page.getByTestId("world")).toBeVisible({ timeout: 45_000 });
+  await ready(page);
+  await expect(page.getByTestId("word-preview-go")).toBeVisible({ timeout: 45_000 });
+  await page.getByTestId("word-preview-go").click();
+  await expect(page.getByTestId("word-preview")).toHaveCount(0);
+});
+
+test("先生が止めた場面ではメーターが「今日はここまで」をふさがない", async ({ page }) => {
+  await profile(page);
+  await page.addInitScript(() => {
+    window.__fakeProgress = { rows: [], openUntil: { stage1: "s00-yoru" } };
+  });
+  await page.goto("/stage/stage1?from=s04-crossing");
+  await expect(page.getByTestId("lock")).toBeVisible({ timeout: 45_000 });
+  await ready(page);
+  await page.getByTestId("lock-quit").click();
+  await expect(page).toHaveURL(/\/stages$/);
+});

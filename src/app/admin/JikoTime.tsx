@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { STATUS_COLOR, STATUS_LABEL } from "@/app/admin/jiko-labels";
 import { JikoSession } from "@/app/admin/JikoSession";
-import { Picker } from "@/app/admin/parts";
+import { AdminLoading, Picker } from "@/app/admin/parts";
 import { useClassProgress } from "@/app/admin/use-class-data";
 import { useAppSettings } from "@/lib/app-settings";
 import { playSfx } from "@/lib/audio";
@@ -60,7 +60,7 @@ type View = "ready" | "prep" | "session" | "clap";
 export function JikoTimeScreen() {
   const [, navigate] = useLocation();
   const isAdmin = useAuth((s) => s.isAdmin);
-  const ready = useAuth((s) => s.ready);
+  const ready = useAuth((s) => s.ready && s.adminStatus !== "checking");
   return (
     <main
       className="bg-pastel-page flex h-full flex-col overflow-hidden"
@@ -71,7 +71,11 @@ export function JikoTimeScreen() {
       }}
       data-testid="jiko-time"
     >
-      {!ready ? null : isAdmin ? (
+      {!ready ? (
+        <div className="m-auto w-full max-w-sm p-5">
+          <AdminLoading />
+        </div>
+      ) : isAdmin ? (
         <Time onBack={() => navigate("/admin")} />
       ) : (
         <div className="grid h-full place-items-center p-6">
@@ -474,7 +478,7 @@ function Time({
           >
             {!loaded && (
               <li className="text-cocoa text-sm font-bold">
-                <RubyText text={t("jiko.loading")} />
+                <AdminLoading label="jiko.loading" />
               </li>
             )}
             {loaded && records.length === 0 && (

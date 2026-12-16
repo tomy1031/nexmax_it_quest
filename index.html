@@ -8,7 +8,18 @@
     <title>NEXMAX IT QUEST</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- JavaScript とスタイルが届く前も、ブラウザだけで表示できるメーター。 -->
+      <div
+        style="position: fixed; inset: 0; display: grid; place-items: center; background: #e4f6ff"
+      >
+        <progress
+          data-testid="loading-meter"
+          aria-label="よみこんで います"
+          style="width: min(72vw, 18rem); height: 1.5rem; accent-color: #1686c2"
+        ></progress>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

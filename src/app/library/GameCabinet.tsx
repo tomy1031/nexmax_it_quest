@@ -4,6 +4,7 @@ import type { LibraryGame } from "@/app/library/games";
 import { useKuukiDone } from "@/lib/library-kuuki";
 import { t } from "@/lib/t";
 import { IconCheck } from "@/ui/icons";
+import { LoadingMeter } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
 
 export type CabinetPhase = "closed" | "opening" | "open" | "closing";
@@ -127,7 +128,13 @@ export function GameCabinet({
           <div className="gc-game" ref={box}>
             {visible && (
               <GameHostContext.Provider value={host}>
-                <Suspense fallback={null}>
+                <Suspense
+                  fallback={
+                    <div className="grid h-full place-items-center px-4">
+                      <LoadingMeter />
+                    </div>
+                  }
+                >
                   <Screen />
                 </Suspense>
               </GameHostContext.Provider>

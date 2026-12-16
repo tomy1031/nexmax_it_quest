@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Card, Picker } from "@/app/admin/parts";
+import { AdminLoading, Card, Picker } from "@/app/admin/parts";
 import type { ProgressLoad } from "@/app/admin/use-class-data";
 import { playSfx } from "@/lib/audio";
 import {
@@ -341,9 +341,7 @@ function SkitCard({
       )}
 
       {records === null ? (
-        <p className="text-cocoa font-bold">
-          <RubyText text={t("jiko.loading")} />
-        </p>
+        <AdminLoading label="jiko.loading" />
       ) : people.length === 0 ? (
         <p className="text-cocoa font-bold">
           <RubyText text={t("jiko.rosterEmpty")} />
