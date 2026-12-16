@@ -26,7 +26,8 @@ test("狭い画面で全員が読み上げを切り替え、設定・役割・�
   await page.route("**/src/three/World.tsx*", (route) =>
     route.fulfill({
       contentType: "text/javascript",
-      body: "export function World() { return null; }",
+      // 読み込みの 画面（src/ui/LoadingCover.tsx）は 最初の 描画を 待つので、描いた ことだけは 知らせる
+      body: "export function World({ pendingFrame, onReady }) { if (pendingFrame) setTimeout(() => onReady(pendingFrame), 0); return null; }",
     }),
   );
   await page.addInitScript(() => {
