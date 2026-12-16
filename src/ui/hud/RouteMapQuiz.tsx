@@ -68,7 +68,7 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="glass-rainbow pop text-ink flex max-h-[88vh] w-full max-w-4xl flex-col gap-3 overflow-hidden rounded-[30px] p-5"
+      className="glass-rainbow pop text-ink flex max-h-[94dvh] w-full max-w-4xl flex-col gap-2 overflow-hidden rounded-[30px] p-4 sm:p-5"
       data-testid="routemap-quiz"
     >
       <h2 className="text-xl font-extrabold">
@@ -76,7 +76,7 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
       </h2>
       {/* 問題: 天王寺から 阿波座まで */}
       <div
-        className="flex flex-wrap items-center gap-3 rounded-2xl bg-[linear-gradient(90deg,#267a90,#1d5d70)] px-4 py-3 text-white shadow-xs"
+        className="flex flex-wrap items-center gap-3 rounded-2xl bg-[linear-gradient(90deg,#267a90,#1d5d70)] px-4 py-1.5 text-white shadow-xs"
         data-testid="quiz-problem"
       >
         <span className="text-xl leading-loose font-extrabold">
@@ -84,7 +84,7 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
         </span>
       </div>
       {!done && q && (
-        <div className="cream-box flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3">
+        <div className="cream-box flex flex-wrap items-center gap-3 rounded-2xl px-4 py-1.5">
           <span className="rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white">
             Q{i + 1}
           </span>
@@ -128,8 +128,16 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
         </div>
       )}
       {/* 路線図だけ 中で動かせる（問題文は いつも見える。Codex の UI の相談 7） */}
-      <div className="min-h-0 flex-1 overflow-auto rounded-2xl border-2 border-[#e6d4b3] bg-white p-2">
-        <RouteMap onStation={!done && q?.kind === "station" ? answer : undefined} marks={marks} />
+      {/* 路線図は 箱の 高さに 合わせて 縮む（今の 駅・凡例が スクロールなしで 見える。N5 目線の 見直し 2026-12-15） */}
+      <div
+        className="flex h-[30rem] min-h-0 shrink items-center justify-center overflow-auto rounded-2xl border-2 border-[#e6d4b3] bg-white p-2"
+        data-testid="routemap-box"
+      >
+        <RouteMap
+          fit
+          onStation={!done && q?.kind === "station" ? answer : undefined}
+          marks={marks}
+        />
       </div>
       {done && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#23a86b] bg-[#ecfdf3] px-4 py-3">
