@@ -1,3 +1,6 @@
+import * as THREE from "three";
+import { paint } from "@/factory/kit";
+import { currentSeason } from "@/lib/season";
 import { Detail, Surface } from "./surfaces";
 import { useCallback } from "react";
 import { crown, flowers, shade, storeEaves } from "./garden";
@@ -127,6 +130,70 @@ export function Boulevard({ rain }: { rain: boolean }) {
   );
 }
 
+// 防災公園の木はどの歩行地点からも離れている。枝・花色・樹形を残し、小さな立体を重ねすぎない。
+function districtTree(p: Parts, x: number, z: number, low: boolean, evergreen: boolean) {
+  const season = currentSeason();
+  const palette =
+    evergreen || season === "summer"
+      ? ["#366b64", "#56865e", "#76a966", "#b1c778"]
+      : season === "spring"
+        ? ["#ca6982", "#e991a5", "#ffbed1", "#fff2ee"]
+        : season === "autumn"
+          ? ["#b45039", "#d17642", "#ea9955", "#ffc869"]
+          : ["#507664", "#749581", "#a3b594", "#d7e4d8"];
+  const rnd = random(Math.round((x + 100) * 71 + (z + 100) * 135));
+  const y = 3.67;
+  p.push(post(x, y / 2, z, 0.162, y, "#744736", 6));
+  for (let i = 0; i < (low ? 6 : 8); i++) {
+    const a = i * 2.4,
+      u = Math.sin(a),
+      v = Math.cos(a),
+      r = 0.55 + 0.69 * rnd();
+    const dx = x + r * u,
+      dz = z + r * v,
+      dy = y + rnd() - 0.4,
+      w = 0.645 + 0.39 * rnd();
+    if (i < 4)
+      p.push(
+        post(0, 0, 0, 0.09, 2.08, "#674231", 5)
+          .rotateZ(-0.64)
+          .rotateY(a - Math.PI / 2)
+          .translate(x + 0.62 * u, dy - 0.63, z + 0.62 * v),
+      );
+    p.push(bud(dx, dy, dz, w, 0.74 * w, 0.91 * w, palette[i % 2]!, a));
+    p.push(
+      paint(new THREE.OctahedronGeometry(1), palette[2]!)
+        .rotateY(a)
+        .rotateZ(0.25 * Math.sin(a))
+        .scale(w * 0.9, w * 0.59, w * 0.8)
+        .translate(dx + 0.21 * u * w, dy + 0.32 * w, dz + 0.2 * v * w),
+    );
+    if (!low && i % 2 === 0) {
+      const d = 0.19 + 0.15 * rnd();
+      p.push(
+        paint(new THREE.OctahedronGeometry(1), palette[3]!)
+          .rotateZ(0.45)
+          .scale(d, d * 0.62, d)
+          .rotateY(a)
+          .translate(dx + 0.76 * u * w, dy + 0.42 * w, dz + 0.77 * v * w),
+      );
+    }
+  }
+  p.push(bud(x, y + 0.46, z, 0.98, 0.8, 0.98, palette[2]!));
+}
+// 遠景窓の奥行きは外壁と庇で出す。壁に埋まって目に見えない箱の面は作らない。
+function distantGlass(
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  color: string,
+  rotation: number,
+) {
+  return paint(new THREE.PlaneGeometry(w, h), color).rotateY(rotation).translate(x, y, z);
+}
+
 function district(low: boolean) {
   const p: Parts = [],
     rnd = random(78);
@@ -146,14 +213,14 @@ function district(low: boolean) {
       p.push(b(x - 2.6, f * 2.92 + 2.6, z, 0.36, 0.15, 4.86, "#aa937c"));
       for (let j = -1; j < 2; j++)
         p.push(
-          b(
-            x - 2.542,
+          distantGlass(
+            x - 2.592,
             f * 2.92 + 1.6,
             z + 1.38 * j,
-            0.1,
-            1.51,
             1.08,
+            1.51,
             f === 0 ? "#fedc93" : j ? "#80afbf" : "#6494a3",
+            -Math.PI / 2,
           ),
         );
     }
@@ -166,7 +233,15 @@ function district(low: boolean) {
     for (let j = -1; j <= 1; j++) {
       for (let f = 0; f < 3; f++)
         p.push(
-          b(x + j * 1.44, 1.39 + f * 2.25, 11.61, 1.17, 1.54, 0.15, f ? "#6e9ea4" : "#ffcb82"),
+          distantGlass(
+            x + j * 1.44,
+            1.39 + f * 2.25,
+            11.535,
+            1.17,
+            1.54,
+            f ? "#6e9ea4" : "#ffcb82",
+            Math.PI,
+          ),
         );
     }
     storeEaves(p, x, 11.54, 4.72, x < 18 ? "#ae4130" : "#32817c", -1);
@@ -181,7 +256,7 @@ function district(low: boolean) {
     [8, -9.52],
     [4, -9.3],
   ] as const)
-    crown(p, x, 3.67, z, 1.03, low, true, x < 0 || z < 0);
+    districtTree(p, x, z, low, x < 0 || z < 0);
   // 会社の外壁。建物の表示や既存の入口に重ねない。
   frontage(p, -7.05, -2.94, 4.21);
   frontage(p, 0.17, -2.94, 3.91);
