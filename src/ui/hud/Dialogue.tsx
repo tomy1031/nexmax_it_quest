@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
-import { useAuth, verifiedTeacherId } from "@/lib/auth";
+import { useDialogueAudio } from "@/lib/dialogue-audio";
 import { canBack, dialogueNext, goBack, shownLine, useDialogueBack } from "@/lib/dialogue-back";
 import { speakJa, stopSpeak, useSpeakState } from "@/lib/speak";
-import { useGame, useSettings } from "@/lib/store";
-import { teacherDialogueAudioEnabled } from "@/lib/teacher-dialogue-audio";
+import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
 import { useAppSettings } from "@/lib/app-settings";
 import { usePlay } from "@/stages/play-store";
@@ -51,14 +50,16 @@ export function Dialogue({ autoReadPaused }: { autoReadPaused: boolean }) {
   const vars = usePlay((s) => s.vars);
   const name = useGame((s) => s.profile.name);
   const teacher = useAppSettings((s) => s.teacherName);
-  const teacherId = useAuth(verifiedTeacherId);
-  const autoRead = useSettings(
-    (s) => s.sound && teacherDialogueAudioEnabled(teacherId, s.teacherDialogueAudio),
-  );
+  const { accountId, enabled, sound } = useDialogueAudio();
+  const autoRead = enabled && sound;
   const blocked = usePlay((s) =>
     Boolean(s.panel || s.choice || s.wordPreview || s.wordCheck || s.lock || s.tip),
   );
-  const autoReadLine = useRef<typeof current>(null);
+  const autoReadLine = useRef<{ line: typeof current; account: string | null } | null>(null);
+  // OFF のあいだに聞きたい文を出し、ONに戻したらその文から再開できる。
+  useEffect(() => {
+    if (!enabled) autoReadLine.current = null;
+  }, [enabled]);
   // 新しい セリフが 来たら 今の セリフに 戻す
   useEffect(() => {
     useDialogueBack.getState().reset();
@@ -77,15 +78,17 @@ export function Dialogue({ autoReadPaused }: { autoReadPaused: boolean }) {
       // 先に クリック・キー操作が あった 画面だけ。ブラウザの 再生制限は 今までの まま。
       if (!navigator.userActivation?.hasBeenActive || document.visibilityState !== "visible")
         return;
-      if (autoReadLine.current === current || useSpeakState.getState().status !== "idle") return;
-      autoReadLine.current = current;
+      if (autoReadLine.current?.line === current && autoReadLine.current.account === accountId)
+        return;
+      if (useSpeakState.getState().status !== "idle") return;
+      autoReadLine.current = { line: current, account: accountId };
       cancel = speakJa(text0, { who: current.who, localOnly: true });
     });
     return () => {
       window.cancelAnimationFrame(frame);
       cancel?.();
     };
-  }, [autoRead, autoReadPaused, back, blocked, current, teacherId, text0]);
+  }, [accountId, autoRead, autoReadPaused, back, blocked, current, text0]);
   if (!line) return null;
   const earlier = back > 0;
   const text = fill(line.text, { ...vars, nickname, name, teacher });

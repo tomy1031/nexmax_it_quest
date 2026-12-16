@@ -7,6 +7,7 @@ import { liveAvailable, openLive, LiveError, type LiveConn, type LiveEvent } fro
 import { useAppSettings } from "@/lib/app-settings";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
+import { targetsDialogueAudioControl } from "@/lib/dialogue-audio";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
 import { fillFoodCheck } from "@/lib/foods";
@@ -563,7 +564,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   // スペースを 押している 間だけ 話す
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key !== " " || settingsOpen) return;
+      if (e.key !== " " || settingsOpen || targetsDialogueAudioControl(e.target)) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       e.preventDefault();
@@ -572,6 +573,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     };
     const up = (e: KeyboardEvent) => {
       if (e.key !== " " || settingsOpen) return;
+      if (targetsDialogueAudioControl(e.target) && phaseRef.current !== "talking") return;
       e.preventDefault();
       e.stopPropagation();
       talkEnd();

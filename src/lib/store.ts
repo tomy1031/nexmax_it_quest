@@ -616,7 +616,7 @@ interface SettingsState {
   qualityAuto?: boolean;
   textScale: 1 | 1.15 | 1.3;
   sound: boolean;
-  /** セリフの 自動読み上げを 自分で 選んだ ときだけ、アカウントごとに この端末に 残す。 */
+  /** 自動読み上げの明示設定。保存キーは互換性のため維持。空のIDはログインしていない人。 */
   teacherDialogueAudio: Record<string, boolean>;
   /** やることリストで、できたものを かくす。 */
   hideDoneTodos?: boolean;

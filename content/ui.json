@@ -619,6 +619,8 @@
     "webgl.error": "この パソコンでは 3Dが 動きません。先生に 伝えて ください。",
     "hud.next": "つぎへ",
     "hud.menu": "メニュー",
+    "hud.dialogueAudio": "読み上げ",
+    "hud.dialogueAudioMuted": "音なし",
     "hud.objective": "いま する こと",
     "hud.objectiveTap": "ヒントを 見る",
     "hud.objectiveHideHint": "ヒントを とじる",

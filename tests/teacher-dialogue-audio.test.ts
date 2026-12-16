@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import type { Session } from "@supabase/supabase-js";
 import { initAuth, useAuth, verifiedTeacherId } from "@/lib/auth";
-import { teacherDialogueAudioEnabled } from "@/lib/teacher-dialogue-audio";
+import { dialogueAudioEnabled } from "@/lib/dialogue-audio";
 
 const db = vi.hoisted(() => ({
   found: new Map<string, () => Promise<{ data?: { is_admin: boolean }; error?: unknown }>>(),
@@ -59,13 +59,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("講師は初めから ON。端末では明示的な選択を、そのアカウントだけに残す", () => {
-  expect(teacherDialogueAudioEnabled("teacher-a", {})).toBe(true);
-  const choices = { "teacher-a": false, "teacher-b": true };
-  expect(teacherDialogueAudioEnabled("teacher-a", choices)).toBe(false);
-  expect(teacherDialogueAudioEnabled("teacher-b", choices)).toBe(true);
-  expect(teacherDialogueAudioEnabled("teacher-c", choices)).toBe(true);
-  expect(teacherDialogueAudioEnabled(null, choices)).toBe(false);
+it("講師は初めからON、学生とゲストはOFF。明示設定を役割より優先し、別の人には引き継がない", () => {
+  expect(dialogueAudioEnabled("teacher-a", true, {})).toBe(true);
+  expect(dialogueAudioEnabled("student-a", false, {})).toBe(false);
+  expect(dialogueAudioEnabled(null, false, {})).toBe(false);
+  const choices = { "teacher-a": false, "student-a": true, "": true };
+  expect(dialogueAudioEnabled("teacher-a", true, choices)).toBe(false);
+  expect(dialogueAudioEnabled("teacher-b", true, choices)).toBe(true);
+  expect(dialogueAudioEnabled("student-a", false, choices)).toBe(true);
+  expect(dialogueAudioEnabled("student-b", false, choices)).toBe(false);
+  expect(dialogueAudioEnabled(null, false, choices)).toBe(true);
 });
 
 it("役割を読み終えるまではOFF、DBだけを信頼し、アカウントが変われば古い結果は捨てる", async () => {

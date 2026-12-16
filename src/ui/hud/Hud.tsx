@@ -11,6 +11,7 @@ import { player } from "@/three/player";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { DialogueAudioButton } from "@/ui/DialogueAudioControls";
 import { IconBulb, IconCheck, IconClose, IconMenu } from "@/ui/icons";
 import { Menu } from "@/ui/hud/Menu";
 import { LineMark } from "@/ui/LineMark";
@@ -63,29 +64,34 @@ export function Hud() {
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 select-none">
-      {/* 左上: いま する こと と、やる ことの リスト（たてに ならべる） */}
-      <div className="absolute top-3 left-3 flex flex-col items-start gap-2">
-        <ObjectiveBar />
-        <TodoList />
+      {/* 狭い画面では操作と目当てを上下に分ける。ボタンが折り返しても、目当てには重ならない。 */}
+      <div className="absolute inset-x-3 top-3 flex flex-col gap-2 lg:block">
+        <div className="relative z-[25] ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 lg:absolute lg:top-0 lg:right-0 lg:max-w-[26rem] lg:gap-2">
+          <DialogueAudioButton />
+          <NippoButton />
+          <button
+            type="button"
+            className="btn btn-ghost pointer-events-auto shrink-0 px-3"
+            onClick={() => setMenu(true)}
+            data-testid="hud-menu"
+            data-cheer-target
+          >
+            <IconMenu className="h-5 w-5" />
+            <RubyText text={t("hud.menu")} />
+          </button>
+          {/* 信頼の コップ（社長の 話から 1週目の 間。docs/design/16_社長の話.md） */}
+          <TrustCupHud />
+        </div>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-col items-start gap-2 lg:max-w-[calc(100%-27rem)]">
+            <ObjectiveBar />
+            <TodoList />
+          </div>
+          <div className="ml-auto max-w-[44%] shrink-0 lg:max-w-[min(60vw,440px)] lg:pt-[56px]">
+            <MemoBox />
+          </div>
+        </div>
       </div>
-      {/* メニューは、問題・パネル・豆知識が出ている間も押せる（その上に出す。閉じたら問題にもどる。tomy さん 2026-11-22） */}
-      {/* 日報（授業の おわりの 3行）は、どの 場面からでも 開ける（docs/design/05_先生の画面.md §12） */}
-      <div className="absolute top-3 right-3 z-[25] flex items-center gap-2">
-        <NippoButton />
-        <button
-          type="button"
-          className="btn btn-ghost pointer-events-auto px-3"
-          onClick={() => setMenu(true)}
-          data-testid="hud-menu"
-          data-cheer-target
-        >
-          <IconMenu className="h-5 w-5" />
-          <RubyText text={t("hud.menu")} />
-        </button>
-      </div>
-      {/* 信頼の コップ（社長の 話から 1週目の 間。docs/design/16_社長の話.md） */}
-      <TrustCupHud />
-      <MemoBox />
       <HintBubble />
       <HintGlow />
       <ChapterBanner />
@@ -182,7 +188,7 @@ function ObjectiveBar() {
     "flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[24px] px-4 py-2.5 text-left";
   return (
     <div
-      className="glass-rainbow pop text-ink max-w-[min(70vw,560px)] rounded-[24px]"
+      className="glass-rainbow pop text-ink max-w-[min(100%,560px)] rounded-[24px]"
       data-testid="objective"
     >
       {hint ? (
@@ -233,7 +239,7 @@ function TodoList() {
   const doneCount = todos.filter((x) => x.done).length;
   return (
     <div
-      className="glass text-ink pointer-events-auto relative w-[min(60vw,310px)] overflow-visible rounded-[24px] border-[3px] border-[#82ccf5]"
+      className="glass text-ink pointer-events-auto relative w-[min(60vw,310px)] max-w-full overflow-visible rounded-[24px] border-[3px] border-[#82ccf5]"
       data-testid="todo-list"
     >
       <img
