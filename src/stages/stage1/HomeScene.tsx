@@ -442,7 +442,12 @@ export function HomeScene({
       />
       <Prop url="home/toilet" position={[2.95, 0, -0.2]} rotationY={-Math.PI / 2} />
       <Poster kind="osaka" position={[-2.45, 1.75, -2.79]} />
-      <WindowView rain={rain} night={dark} />
+      {/* 同じ部屋が使い回されても、窓の絵は新しい時刻・天気で描き直す。 */}
+      <WindowView
+        key={`${dark ? "night" : "day"}-${rain ? "rain" : "dry"}`}
+        rain={rain}
+        night={dark}
+      />
       <Calendar day={rain ? AME_DAY : yubin ? YUBIN_DAY : undefined} />
       {yubin && <YubinHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
