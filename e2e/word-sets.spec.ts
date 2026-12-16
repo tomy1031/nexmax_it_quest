@@ -68,7 +68,7 @@ async function answerWord(page: Page, meanRight: boolean) {
 test("単語 セットの 一覧を 開いて、単語 テストを 受けると 点が 出る", async ({ page }) => {
   await page.goto("/");
   await seed(page);
-  await page.goto("/stages?area=day1");
+  await page.goto("/stages?area=join");
   await expect(page.getByTestId("stage-select-screen")).toBeVisible();
 
   // ステージ選択の 札から 開く

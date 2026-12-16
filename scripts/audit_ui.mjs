@@ -596,7 +596,7 @@ async function main() {
     await page.goto(`${baseUrl}/stages`, { waitUntil: "networkidle" });
     await page.waitForTimeout(800);
     await checkScreen("05_planet");
-    const area1Btn = page.getByTestId("area-tab-day1");
+    const area1Btn = page.getByTestId("area-tab-join");
     if (await area1Btn.isVisible().catch(() => false)) {
       await area1Btn.click();
       await page.waitForSelector('[data-testid="stage-select-screen"]', { timeout: 5000 });
@@ -609,7 +609,7 @@ async function main() {
       await page.waitForTimeout(350);
       await checkScreen("05c_stages_flow");
     }
-    const area2Btn = page.getByTestId("area-tab-day1pm");
+    const area2Btn = page.getByTestId("area-tab-protect");
     if (await area2Btn.isVisible().catch(() => false)) {
       await area2Btn.click();
       await page.waitForTimeout(450);
@@ -617,12 +617,13 @@ async function main() {
     }
     // のこりの エリア（src/app/stage-order.ts の AREAS。エリアごとの 背景の 絵・ステージの 道を 見る）
     for (const [n, id] of [
-      [3, "week1"],
-      [4, "week1end"],
-      [5, "week2"],
-      [6, "weekend2"],
-      [7, "week3"],
-      [8, "later"],
+      [3, "request"],
+      [4, "ses"],
+      [5, "aoba"],
+      [6, "deliver"],
+      [7, "town1"],
+      [8, "town2"],
+      [9, "town3"],
     ]) {
       const btn = page.getByTestId(`area-tab-${id}`);
       if (!(await btn.isVisible().catch(() => false))) continue;

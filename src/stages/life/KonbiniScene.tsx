@@ -1,3 +1,4 @@
+import { LifeFinish } from "./LifeFinish";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -328,6 +329,7 @@ export function KonbiniScene() {
       <pointLight position={[3, 2.7, -0.5]} intensity={4} distance={8} color="#ffffff" />
       <color attach="background" args={["#0e1638"]} />
       <mesh geometry={room} material={FLAT} />
+      <LifeFinish kind="konbini" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <mesh geometry={warm} material={warmMat} raycast={() => null} />
       <mesh geometry={glass} material={glassMat} raycast={() => null} />
