@@ -45,8 +45,8 @@ test("ステージ選択で「場面を えらぶ（復習）」を押すと、�
     );
   });
 
-  // ステージ選択は 大阪の 星から 始まるので、1日目の エリアを 直接 開く
-  await page.goto("/stages?area=day1");
+  // ステージ選択は 大阪の 星から 始まるので、入社の 日の エリアを 直接 開く
+  await page.goto("/stages?area=join");
   await page.getByTestId("stage1-chapters").click();
   await expect(page.getByTestId("chapter-1")).toBeVisible();
 
