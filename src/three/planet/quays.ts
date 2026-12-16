@@ -160,6 +160,8 @@ const routes: Site[][] = [
   ],
 ];
 const districts = Object.values(AREA_GLOBE_COORDS).map(({ lon, lat }): Site => [lon, lat]);
+/** sites の 先頭から ここまでが エリアの 建物。その 次が 天守（広場を 大きく する）。 */
+export const districtCount = districts.length;
 export const sites: Site[] = [
   ...districts,
   [2, 43],
@@ -173,6 +175,17 @@ export const sites: Site[] = [
   [137, 39],
 ];
 const walks: Site[][] = [
+  // 町の 生活2・3（2026-12-16 に 足した 場所）から 町の 生活1の 道へ
+  [
+    [-155, 22],
+    [-151, 14],
+    [-153, 5],
+  ],
+  [
+    [-178, 32],
+    [-174, 22],
+    [-176, 12],
+  ],
   [
     [28, -10],
     [19, -6],
@@ -355,7 +368,7 @@ export function terrain(low: boolean, night: boolean, season: Season, shadows: S
     );
   }
   for (const [i, site] of sites.entries()) {
-    const r = i < 8 ? 10 : i === 8 ? 12 : 7.5;
+    const r = i < districtCount ? 10 : i === districtCount ? 12 : 7.5;
     const [x, y] = site,
       stretch = 1 / Math.cos(y * rad);
     ctx.save();

@@ -7303,6 +7303,270 @@
         "where": "勤怠と 退勤"
       },
       "example": "この 機械は きっぷを 売ります。"
+    },
+    {
+      "id": "kanarazu",
+      "word": "必ず",
+      "icon": "❗",
+      "easy": "どんな ときも する ことです。",
+      "en": "always / without fail (a must)",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "「必ず」は、ないと 困る ことです。",
+        "where": "整理と 見積もり"
+      },
+      "example": "会議には 必ず 来て ください。"
+    },
+    {
+      "id": "dekireba",
+      "word": "できれば",
+      "icon": "🙏",
+      "easy": "できるなら、と いう 意味です。",
+      "en": "if possible",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "必ず 作る・できれば 作る・あとで 作る。",
+        "where": "整理と 見積もり"
+      },
+      "example": "できれば、明日 来て ください。"
+    },
+    {
+      "id": "atode",
+      "word": "あとで",
+      "icon": "⏳",
+      "easy": "今では なく、少し 先に する ことです。",
+      "en": "later",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "必ず 作る・できれば 作る・あとで 作る。",
+        "where": "整理と 見積もり"
+      },
+      "example": "あとで 電話します。"
+    },
+    {
+      "id": "yusen",
+      "word": "優先",
+      "icon": "🥇",
+      "easy": "先に する ことを 決める ことです。",
+      "en": "priority",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "いいですね。優先が 分かりました。",
+        "where": "整理と 見積もり"
+      },
+      "example": "「必ず」の 仕事が 優先です。"
+    },
+    {
+      "id": "mai",
+      "word": "枚",
+      "icon": "📄",
+      "easy": "紙や ページを 数える 言葉です。",
+      "en": "counter for flat things (pages, sheets)",
+      "kind": "work",
+      "jlpt": "N5",
+      "minna": 11,
+      "used": {
+        "text": "Aobaの ページは、何枚 ありますか。",
+        "where": "整理と 見積もり"
+      },
+      "example": "紙を 2枚 ください。"
+    },
+    {
+      "id": "nissu",
+      "word": "日数",
+      "icon": "📆",
+      "easy": "何日 かかるか と いう 数です。",
+      "en": "number of days",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "合計の 日数に、1日の 値段を かけます。",
+        "where": "整理と 見積もり"
+      },
+      "example": "作る 日数は 8日です。"
+    },
+    {
+      "id": "kijun",
+      "word": "基準",
+      "icon": "📏",
+      "easy": "くらべる ときの もとに する 物です。",
+      "en": "standard / baseline",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "前に 作った ページが、基準です。",
+        "where": "整理と 見積もり"
+      },
+      "example": "この ページを 基準に します。"
+    },
+    {
+      "id": "fueru",
+      "word": "増える",
+      "forms": ["増えます", "増えると", "増えて", "増えました"],
+      "icon": "📈",
+      "easy": "数が 多く なる ことです。",
+      "en": "to increase",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "ページが 1枚 増えると、どう なりますか。",
+        "where": "整理と 見積もり"
+      },
+      "example": "お客さんが 増えました。"
+    },
+    {
+      "id": "wakeru",
+      "word": "分ける",
+      "forms": ["分けます", "分けて", "分けましょう"],
+      "icon": "🗂️",
+      "easy": "いくつかに する ことです。",
+      "en": "to divide / to sort",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "聞いた ことを、3つに 分けます。",
+        "where": "整理と 見積もり"
+      },
+      "example": "カードを 3つに 分けます。"
+    },
+    {
+      "id": "niru",
+      "word": "似る",
+      "forms": ["似た", "似て いる", "似て います", "似て"],
+      "icon": "👯",
+      "easy": "形や 名前が、ほとんど 同じに 見える ことです。",
+      "en": "to resemble / to be similar",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "宛先に 似た 名前が あります。",
+        "where": "整理と 見積もり"
+      },
+      "example": "この 2つの 名前は 似て います。"
+    },
+    {
+      "id": "sekkei",
+      "word": "設計",
+      "forms": ["設計書"],
+      "icon": "📐",
+      "easy": "作る 前に、形や 動きを 決めて 書く ことです。",
+      "en": "design (plan before building); 設計書 = design document",
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "これが 設計書の 2.1です。",
+        "where": "設計書を 読む"
+      },
+      "example": "設計書を 読んでから 作ります。"
+    },
+    {
+      "id": "hissu",
+      "word": "必須",
+      "icon": "❗",
+      "easy": "必ず 入れないと いけない ことです。",
+      "en": "required (must be filled in)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "「必須」は、必ず 入力する 項目です。",
+        "where": "設計書を 読む"
+      },
+      "example": "名前は 必須の 項目です。"
+    },
+    {
+      "id": "nini",
+      "word": "任意",
+      "icon": "🆗",
+      "easy": "入れても、入れなくても いい ことです。",
+      "en": "optional (you may leave it empty)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "「任意」は、入力しなくても いいです。",
+        "where": "設計書を 読む"
+      },
+      "example": "メモは 任意の 項目です。"
+    },
+    {
+      "id": "mojisu",
+      "word": "文字数",
+      "icon": "🔡",
+      "easy": "字が いくつ あるかです。",
+      "en": "number of characters",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "文字数も、表に 書いて あります。",
+        "where": "設計書を 読む"
+      },
+      "example": "名前は 20文字までです。"
+    },
+    {
+      "id": "awanai",
+      "word": "合わない",
+      "forms": ["合いません", "合って いない", "合って いません"],
+      "icon": "🧩",
+      "easy": "2つが 同じに なって いない ことです。",
+      "en": "does not match / does not fit",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "2つを 読んで、合わない 所を さがします。",
+        "where": "設計書を 読む"
+      },
+      "example": "チケットと 設計書が 合いません。"
+    },
+    {
+      "id": "test-komoku",
+      "word": "テスト項目",
+      "icon": "📋",
+      "easy": "テストで 何を 確かめるかを 1行ずつ 書いた 物です。",
+      "en": "test item / test case",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": { "text": "これを「テスト項目」と 言います。", "where": "テスト：自分で 確かめる" },
+      "example": "テスト項目を 5つ 書きました。"
+    },
+    {
+      "id": "kitai",
+      "word": "期待",
+      "icon": "🎯",
+      "easy": "テストで「こう なれば 正しい」と 思う 結果です。",
+      "en": "expected result / expectation",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "どう なれば 正しいかが「期待」です。",
+        "where": "テスト：自分で 確かめる"
+      },
+      "example": "期待と 結果が 同じなら 合格です。"
+    },
+    {
+      "id": "kojin-joho",
+      "word": "個人情報",
+      "icon": "🪪",
+      "easy": "名前・電話・住所など、その 人が だれか 分かる 情報です。",
+      "en": "personal information",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": { "text": "名前と 電話は、個人情報です。", "where": "テスト：自分で 確かめる" },
+      "example": "お客さまの 個人情報を 守ります。"
+    },
+    {
+      "id": "tojiru",
+      "word": "閉じる",
+      "forms": ["閉じて", "閉じました", "閉じます", "閉じない"],
+      "icon": "🚪",
+      "easy": "開いて いる 物を しめる ことです。",
+      "en": "to close",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": { "text": "すぐ 閉じて、ヘンディさんに 伝える", "where": "テスト：自分で 確かめる" },
+      "example": "ページを すぐ 閉じました。"
     }
   ]
 }

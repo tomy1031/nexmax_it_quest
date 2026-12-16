@@ -39,6 +39,8 @@ import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
 import { useToritsugiScene } from "@/stages/stage2/toritsugi-state";
 import { MailParts } from "@/stages/stage2/mail-parts";
 import { MAIL_SHOTS } from "@/stages/stage2/mail-shots";
+import { SEIRI_SHOTS, SeiriScreen } from "@/stages/stage2/seiri-parts";
+import { SEKKEI_SHOTS, SekkeiScreen } from "@/stages/stage2/sekkei-parts";
 import { NippoEvening } from "@/stages/stage2/nippo-parts";
 import { drawSecurityLaptop, SecurityParts } from "@/stages/stage2/security-parts";
 import { SECURITY_SHOTS } from "@/stages/stage2/security-shots";
@@ -395,6 +397,10 @@ export function OfficeFloorScene() {
       ...IRAI_SHOTS,
       // 日程の メール（かべの 画面の 来週の 予定）
       ...MAIL_SHOTS,
+      // 整理と 見積もり（かべの 画面の 基準の ページと 作る ページ）
+      ...SEIRI_SHOTS,
+      // 設計書を 読む（かべの 画面の 設計書の 表）
+      ...SEKKEI_SHOTS,
       // セキュリティの 研修（机の 札・紙・引き出し・山田さんの 席・スマホ・USB・ポスター）
       ...SECURITY_SHOTS,
       // 地震の そなえ（机の 上の スマホ・机の 下・ゆれの あとの 部屋）
@@ -673,7 +679,9 @@ export function OfficeFloorScene() {
       <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
       <KanbanBoard position={[-2.3, 0, -4.84]} />
       {/* 日程の メールでは、同じ 画面に 来週の 予定の 表を 出す（mail-parts.tsx） */}
-      {stageId !== "mail" && !yukyu && <CiBoard position={[-0.3, 0, -4.82]} />}
+      {stageId !== "mail" && stageId !== "aoba-seiri" && stageId !== "sekkei" && !yukyu && (
+        <CiBoard position={[-0.3, 0, -4.82]} />
+      )}
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.18, 0.9, -4.6]} />
       <Prop url="home/mug" position={[1.38, 0.9, -4.56]} rotationY={1.8} />
@@ -983,6 +991,8 @@ export function OfficeFloorScene() {
       {toritsugi && <DenwaParts toritsugi />}
       {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
       {stageId === "mail" && <MailParts />}
+      {stageId === "aoba-seiri" && <SeiriScreen />}
+      {stageId === "sekkei" && <SekkeiScreen />}
       {security && <SecurityParts />}
       {bosai && <BosaiParts />}
       {stageId === "kyuryo" && <KyuryoParts />}

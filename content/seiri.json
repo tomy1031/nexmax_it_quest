@@ -1,0 +1,125 @@
+{
+  "$comment": "整理と 見積もり（ステージ aoba-seiri。台本の panel \"seiri\" の mode board・kazoeru）。docs/design/19_案件の構成.md §15。from は stage3 の ミーティング（content/meetings/aoba-kickoff.json）の どの カードから 来たか（known = はじめから 分かって いる・card = 必ず 聞く・bonus = ボーナス・undecided = 相談中）。ページの 枚数・基準の 日数・1日の 値段は AI が 置いた 数字（academy の youken_aoba に 無い）。",
+  "board": {
+    "meeting": "aoba-kickoff",
+    "columns": [
+      { "id": "must", "icon": "🔴", "label": "必ず", "sub": "ないと 困る" },
+      { "id": "nice", "icon": "🟡", "label": "できれば", "sub": "あると うれしい" },
+      { "id": "later", "icon": "🔵", "label": "あとで", "sub": "今は 作らない" }
+    ],
+    "cards": [
+      {
+        "id": "form",
+        "icon": "📨",
+        "label": "応募フォーム",
+        "from": { "kind": "known", "ids": ["goal"] },
+        "must": true,
+        "fix": "応募フォームが ないと、応募が できません。"
+      },
+      {
+        "id": "jobs",
+        "icon": "🍵",
+        "label": "2つの 仕事の 紹介",
+        "from": { "kind": "card", "ids": ["job1", "job2"] },
+        "must": true,
+        "fix": "どんな 仕事か 分からないと、応募が できません。"
+      },
+      {
+        "id": "cond",
+        "icon": "✅",
+        "label": "応募の 条件",
+        "from": { "kind": "card", "ids": ["cond"] },
+        "must": true,
+        "fix": "条件が 分からないと、応募できるか 分かりません。"
+      },
+      {
+        "id": "pay",
+        "icon": "💰",
+        "label": "給料",
+        "from": { "kind": "card", "ids": ["pay"] },
+        "must": true,
+        "fix": "給料が 分からないと、応募を 決められません。"
+      },
+      {
+        "id": "design",
+        "icon": "🎨",
+        "label": "深い 緑と 白の 色",
+        "from": { "kind": "bonus", "ids": ["design"] },
+        "must": false,
+        "fix": "色が 決まって いなくても、ページは 作れます。"
+      },
+      {
+        "id": "why",
+        "icon": "🌱",
+        "label": "なぜ プノンペン？の 話",
+        "from": { "kind": "bonus", "ids": ["why"] },
+        "must": false,
+        "fix": "この 話が なくても、応募は できます。"
+      },
+      {
+        "id": "english",
+        "icon": "🌐",
+        "label": "英語の ページ（相談中）",
+        "from": { "kind": "undecided", "ids": ["english"] },
+        "must": false,
+        "fix": "英語の ページは、まだ 相談中です。"
+      },
+      {
+        "id": "photo",
+        "icon": "📷",
+        "label": "店の 写真（相談中）",
+        "from": { "kind": "undecided", "ids": ["photo"] },
+        "must": false,
+        "fix": "写真は、まだ 相談中です。"
+      }
+    ],
+    "replay": [
+      { "card": "form", "text": "応募は、Webフォームから して ほしいです。" },
+      { "card": "photo", "text": "写真は、まだ 相談中です。" }
+    ],
+    "ladder": {
+      "words": ["kanarazu", "yusen"],
+      "look": {
+        "target": "seiri-columns",
+        "text": "下の 3つの 列を 見ましょう。「必ず」は 何ですか。"
+      },
+      "near": "ないと 応募が できない 物が「必ず」です。"
+    },
+    "reason": {
+      "ask": "「必ず」の カードを 1枚 選んで、理由を 1文で 書きましょう。",
+      "frame": "〜から、必ずです。",
+      "fix": "「〜から」を 使って、理由を 書きましょう。",
+      "ok": "理由が 書けました。金曜日に ペアで 話します。"
+    }
+  },
+  "estimate": {
+    "base": { "label": "前に 作った 会社の 紹介の ページ", "days": 2, "blocks": 4 },
+    "perDay": 50000,
+    "sizes": { "big": 3, "same": 2, "small": 1 },
+    "pages": [
+      { "id": "top", "icon": "🏠", "label": "トップ", "size": "big", "blocks": 6 },
+      {
+        "id": "sado",
+        "icon": "🍵",
+        "label": "仕事の 紹介（茶道の 先生）",
+        "size": "same",
+        "blocks": 4
+      },
+      { "id": "tencho", "icon": "🏪", "label": "仕事の 紹介（店長）", "size": "same", "blocks": 4 },
+      { "id": "form", "icon": "📨", "label": "応募フォーム", "size": "small", "blocks": 2 }
+    ],
+    "ladder": {
+      "words": ["kijun", "nissu"],
+      "look": {
+        "target": "seiri-base",
+        "text": "左の 基準の ページと、長さを くらべましょう。"
+      },
+      "near": "基準より 長い ページは 大きい、短い ページは 小さいです。"
+    },
+    "ladderTotal": {
+      "words": ["gokei", "kingaku"],
+      "look": { "target": "seiri-table", "text": "表の 日数を 全部 足しましょう。" },
+      "near": "合計の 日数に、1日の 値段を かけます。"
+    }
+  }
+}

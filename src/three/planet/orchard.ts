@@ -1,6 +1,6 @@
 import * as T from "three";
 import { Craft, earth, frame, rad, random, type Point, type Site } from "./craft";
-import { river, sites, type Shadow } from "./quays";
+import { districtCount, river, sites, type Shadow } from "./quays";
 import type { Season } from "@/lib/season";
 
 /** Sapling atlas. A cell is one bough, not a billboard of a whole tree.
@@ -307,7 +307,7 @@ export function orchard(c: Craft, season: Season, shadows: Shadow[]) {
     const sides = [-1, 1];
     for (const side of sides) {
       const m = frame(
-        [x + (side * (k === 8 ? 10 : 7)) / Math.cos(y * rad), y - 4.55],
+        [x + (side * (k === districtCount ? 10 : 7)) / Math.cos(y * rad), y - 4.55],
         0,
         0.014,
         59,

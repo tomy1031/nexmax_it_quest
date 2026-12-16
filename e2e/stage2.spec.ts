@@ -239,13 +239,13 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
 
   // ステージ選択: ステージ2は 最初 ロック、?unlock=1 で 開く
   await page.goto("/stages");
-  await page.getByTestId("area-tab-day1pm").click();
+  await page.getByTestId("area-tab-join").click();
   await page.getByTestId("stage-tab-2").click();
   await expect(page.getByTestId("stage-card-2")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("stage2-start")).toBeDisabled();
 
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-day1pm").click();
+  await page.getByTestId("area-tab-join").click();
   await page.getByTestId("stage-tab-2").click();
   await expect(page.getByTestId("stage2-start")).toBeEnabled();
   await page.waitForTimeout(800);

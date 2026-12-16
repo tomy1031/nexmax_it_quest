@@ -1,0 +1,230 @@
+{
+  "id": "aoba-seiri",
+  "title": "Aoba：整理と 見積もり",
+  "subtitle": "聞いた ことを 3つに 分けて、ページの 金額を 見ます。",
+  "day": "04-20",
+  "chapters": [
+    { "no": 1, "title": "聞いた ことを 分ける" },
+    { "no": 2, "title": "ページを 数える" },
+    { "no": 3, "title": "見積もりを 送る" }
+  ],
+  "words": [
+    { "word": "必ず", "en": "always / surely (must)" },
+    { "word": "優先", "en": "priority" },
+    { "word": "日数", "en": "number of days" },
+    { "word": "見積もり", "en": "estimate / quotation" },
+    { "word": "宛先", "en": "address / recipient" }
+  ],
+  "sections": [
+    {
+      "id": "s01-board",
+      "chapter": 1,
+      "title": "聞いた ことを 分ける",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["kanarazu", "dekireba", "atode", "yusen", "riyu"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "hendy", "text": "山本社長の 話を、整理しましょう。" },
+        { "t": "say", "who": "hendy", "text": "聞いた ことを、3つに 分けます。" },
+        {
+          "t": "objective",
+          "text": "ホワイトボードを 見よう",
+          "target": "board",
+          "arrow": true,
+          "hints": ["おくの かべの ホワイトボードを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:board" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "board" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ミーティングで 聞いた カードです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "カードに、聞いた 人の 名前が あります。"
+        },
+        { "t": "say", "who": "hendy", "text": "必ず 作る・できれば 作る・あとで 作る。" },
+        { "t": "say", "who": "hendy", "text": "「必ず」は、ないと 困る ことです。" },
+        { "t": "panel", "id": "seiri", "mode": "board" },
+        { "t": "say", "who": "hendy", "text": "いいですね。優先が 分かりました。" },
+        { "t": "say", "who": "hendy", "text": "「必ず」から 作ります。" },
+        { "t": "tip", "id": "seiri-yusen" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s02-kazoeru",
+      "chapter": 2,
+      "title": "ページを 数える",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["mai", "nissu", "kijun", "kingaku"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は、ページの 金額を 見ます。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんと 話そう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "見積もりを 作りましょう。" },
+        { "t": "say", "who": "hendy", "text": "前に 作った ページが、基準です。" },
+        { "t": "say", "who": "hendy", "text": "かべの 画面を 見て ください。" },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "かべの 画面を 見よう",
+          "target": "page-screen",
+          "arrow": true,
+          "hints": ["おくの かべの 大きい 画面を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:page-screen" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "page-screen" },
+        { "t": "say", "who": "hendy", "text": "この ページは、2日で 作りました。" },
+        { "t": "say", "who": "hendy", "text": "大きい ページは 3日です。" },
+        { "t": "say", "who": "hendy", "text": "小さい ページは 1日です。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "Aobaの ページは、何枚 ありますか。"
+        },
+        { "t": "panel", "id": "seiri", "mode": "kazoeru" },
+        { "t": "unfocus" },
+        {
+          "t": "choice",
+          "prompt": "ページが 1枚 増えると、どう なりますか。",
+          "options": [
+            {
+              "text": "日数は 同じで、金額が 減ります。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。表に ページを 足すと、どう なるか 考えましょう。"
+                }
+              ]
+            },
+            {
+              "text": "日数も 金額も 同じです。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。1枚に 日数が かかります。表を 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "日数も 金額も 増えます。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。ページの 数で 金額が 決まります。"
+                }
+              ]
+            }
+          ]
+        },
+        { "t": "say", "who": "hendy", "text": "4枚で 8日、400,000円ですね。" }
+      ]
+    },
+    {
+      "id": "s03-okuru",
+      "chapter": 3,
+      "title": "見積もりを 送る",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["mitsumori", "atesaki", "niru", "gokei"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "見積もりを、山本社長に 送ります。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で メールを 書こう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "宛先は、名前と 会社を よく 見ます。"
+        },
+        { "t": "panel", "id": "mail", "mode": "aoba-mitsumori" },
+        { "t": "unfocus" },
+        { "t": "tip", "id": "atesaki-yamada" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "似た 名前の ことを、報告しましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 報告しよう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "panel", "id": "tsutaeru", "mode": "atesaki" },
+        { "t": "panel", "id": "nmchat", "mode": "post:atesaki" },
+        { "t": "say", "who": "hendy", "text": "山本社長の 返事も、読みました。" },
+        { "t": "say", "who": "hendy", "text": "Aobaの 仕事の 流れを、1回 通りましたね。" },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "システムの 見積もりは、もっと 考える ことが 多いです。"
+        },
+        { "t": "say", "who": "hendy", "text": "それは、次の 案件で 学びます。" },
+        { "t": "unfocus" },
+        {
+          "t": "memo-add",
+          "id": "aoba-mitsumori",
+          "title": "見積もりの 形",
+          "text": "聞いた ことを 必ず・できれば・あとでに 分ける → ページの 数 × 1枚の 日数 ＝ 合計の 日数 → 合計の 日数 × 1日の 値段 ＝ 金額 → 送る 前に 宛先の 会社を 見る"
+        },
+        { "t": "word-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「整理と 見積もり」 クリアです！"
+        },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

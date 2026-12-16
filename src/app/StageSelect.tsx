@@ -6,6 +6,7 @@ import { areaProgress, isAreasNight, type AreaTheme, type TownArea } from "@/thr
 import {
   AREAS,
   areaOfTab,
+  classOpenAreas,
   initialAreaOf,
   initialTabOf,
   lockedTextOf,
@@ -14,6 +15,7 @@ import {
   type StageTab,
 } from "@/app/stage-order";
 import { dayClockOfArea, stepMarks } from "@/app/day-clock";
+import { fetchOpenUntil, useAppSettings } from "@/lib/app-settings";
 import { DayClock } from "@/ui/DayClock";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
@@ -46,6 +48,9 @@ import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
+import aobaSeiri from "@content/stages/aoba-seiri.json";
+import sekkei from "@content/stages/sekkei.json";
+import testStage from "@content/stages/test.json";
 import security from "@content/stages/security.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import { useAuth } from "@/lib/auth";
@@ -75,21 +80,21 @@ const REACTIONS: ChibiMotion[] = ["wave", "cheer", "twirl"];
 
 /**
  * ステージ選択の背景画像（nanobanana 生成・エリア別。今後の構成変更時も差し替えやすい 1か所管理）。
- * 絵は 5まい（駅前・会社・チーム・店の 通り・くらし）。エリアは 8つ（src/app/stage-order.ts）なので、
- * 京都（weekend2）・3週目（week3）・5月から（later）は 近い 絵を 借りて いる。専用の 絵は あとで 作る。
+ * 絵は 5まい（駅前・会社・チーム・店の 通り・くらし）。エリアは 案件ごと（src/app/stage-order.ts の AREA_DEFS）なので、
+ * 近い 絵を 借りて いる。専用の 絵は あとで 作る（docs/codex/絵の残り.md）。
  */
 const AREA_BG_IMG: Record<AreaTheme, string> = {
-  day1: "img/ui/bg-area-onboarding.webp",
-  day1pm: "img/ui/bg-area-work.webp",
-  week1: "img/ui/bg-area-team.webp",
-  week1end: "img/ui/bg-area-life.webp",
-  week2: "img/ui/bg-area-kurashi.webp",
-  // 京都の 絵は まだ 無い。木の 古い 建物と 桜の ある チームの 絵を 借りる
-  weekend2: "img/ui/bg-area-team.webp",
-  // 薬局と 病院の 見える 店の 通りの 絵を 借りる
-  week3: "img/ui/bg-area-life.webp",
-  // 本番の エラー・給料・有給（会社の 話が 多い）。会社の 絵を 借りる
-  later: "img/ui/bg-area-work.webp",
+  join: "img/ui/bg-area-onboarding.webp",
+  tickets: "img/ui/bg-area-work.webp",
+  protect: "img/ui/bg-area-team.webp",
+  request: "img/ui/bg-area-work.webp",
+  // ネオンモールの 絵は まだ 無い。会社の 絵を 借りる
+  ses: "img/ui/bg-area-work.webp",
+  aoba: "img/ui/bg-area-team.webp",
+  deliver: "img/ui/bg-area-work.webp",
+  town1: "img/ui/bg-area-life.webp",
+  town2: "img/ui/bg-area-kurashi.webp",
+  town3: "img/ui/bg-area-life.webp",
 };
 
 /** 各ステージのアイコン画像（public/img/ui/flow/*.webp）。 */
@@ -104,6 +109,9 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   shitsumon: "chat",
   denwa: "phone",
   mail: "mail",
+  seiri: "yen",
+  sekkei: "laptop",
+  test: "memo",
   ame: "umbrella",
   3: "office",
   shogai: "magnifier",
@@ -288,7 +296,13 @@ export function StageSelect() {
   const unlockParam = isAdmin || (isDevTools && new URLSearchParams(search).get("unlock") === "1");
   // 開く 条件・次に 遊ぶ ステージ（docs/design/12_1日目の流れ.md §2。画面に よらない 計算は stage-order.ts）
   const savedStages = useGame((s) => s.stages);
-  const states = stageStates(savedStages, unlockParam);
+  // 先生が 授業で 開いた エリア（「今日は ここまで」と 同じ 設定。画面を 開く たびに 読み直す）
+  const openUntil = useAppSettings((s) => s.openUntil);
+  useEffect(() => {
+    void fetchOpenUntil();
+  }, []);
+  const classOpen = useMemo(() => classOpenAreas(openUntil), [openUntil]);
+  const states = stageStates(savedStages, unlockParam, classOpen);
   const isOpen = (tab: StageTab) => states.find((s) => s.node.tab === tab)?.open ?? false;
   const stage2Open = isOpen(2);
   const securityOpen = isOpen("security");
@@ -304,6 +318,9 @@ export function StageSelect() {
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
+  const seiriOpen = isOpen("seiri");
+  const sekkeiOpen = isOpen("sekkei");
+  const testOpen = isOpen("test");
   const lunchOpen = isOpen("life");
   const lunch2Open = isOpen("life2");
   const nomikaiOpen = isOpen("nomikai");
@@ -1798,6 +1815,25 @@ export function StageSelect() {
                     />
                   )}
 
+                  {/* テスト：自分で 確かめる（Aoba の 予約の ページ。docs/design/19_案件の構成.md §17） */}
+                  {tab === "test" && (
+                    <StageTicketCard
+                      stageNo="test"
+                      badgeKey="select.test"
+                      stageId="test"
+                      stage={testStage}
+                      stops={TEST_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dcf3e8_0%,#f3faf6_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2f7a5c]"
+                      unlocked={testOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/test?from=${section}` : "/stage/test")
+                      }
+                    />
+                  )}
+
                   {/* SES：スキルシートと 面接（docs/design/12_スキルシートと面接.md） */}
                   {tab === "skillsheet" && (
                     <StageTicketCard
@@ -1838,6 +1874,44 @@ export function StageSelect() {
                     />
                   )}
 
+                  {/* 整理と 見積もり（Aoba の 受託。docs/design/19_案件の構成.md §15） */}
+                  {tab === "seiri" && (
+                    <StageTicketCard
+                      stageNo="seiri"
+                      badgeKey="select.seiri"
+                      stageId="aoba-seiri"
+                      stage={aobaSeiri}
+                      stops={SEIRI_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#e3f4d6_0%,#f4faec_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#4a7a2e]"
+                      unlocked={seiriOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(
+                          section ? `/stage/aoba-seiri?from=${section}` : "/stage/aoba-seiri",
+                        )
+                      }
+                    />
+                  )}
+                  {/* 設計書を 読む（Aoba の 予約の ページ。docs/design/19_案件の構成.md §16） */}
+                  {tab === "sekkei" && (
+                    <StageTicketCard
+                      stageNo="sekkei"
+                      badgeKey="select.sekkei"
+                      stageId="sekkei"
+                      stage={sekkei}
+                      stops={SEKKEI_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dceff3_0%,#f1f8fa_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2f6d7c]"
+                      unlocked={sekkeiOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/sekkei?from=${section}` : "/stage/sekkei")
+                      }
+                    />
+                  )}
                   {/* 日程の メール（会議の 日を 決める。docs/design/09_チケットと朝礼.md §13） */}
                   {tab === "mail" && (
                     <StageTicketCard
@@ -2391,6 +2465,26 @@ const DENWA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "phone", key: "denwa.stop1" },
   { img: "memo", key: "denwa.stop2" },
   { img: "bow", key: "denwa.stop3" },
+];
+
+const SEIRI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "seiri.stop1" },
+  { img: "yen", key: "seiri.stop2" },
+  { img: "mail", key: "seiri.stop3" },
+];
+
+const SEKKEI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "ticket", key: "sekkei.stop1" },
+  { img: "magnifier", key: "sekkei.stop2" },
+  { img: "chat", key: "sekkei.stop3" },
+  { img: "wrench", key: "sekkei.stop4" },
+];
+
+const TEST_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "test.stop1" },
+  { img: "laptop", key: "test.stop2" },
+  { img: "stop", key: "test.stop3" },
+  { img: "chat", key: "test.stop4" },
 ];
 
 const MAIL_STOPS: readonly { img: string; key: UiKey }[] = [

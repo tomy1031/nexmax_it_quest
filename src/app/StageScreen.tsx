@@ -36,6 +36,9 @@ import securityJson from "@content/stages/security.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
+import aobaSeiriJson from "@content/stages/aoba-seiri.json";
+import sekkeiJson from "@content/stages/sekkei.json";
+import testJson from "@content/stages/test.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -89,6 +92,9 @@ const STAGES: Record<string, StageFile> = {
   "denwa-adv": denwaAdvJson as StageFile,
   "shitsumon-adv": shitsumonAdvJson as StageFile,
   "stage3-adv": stage3AdvJson as StageFile,
+  "aoba-seiri": aobaSeiriJson as StageFile,
+  sekkei: sekkeiJson as StageFile,
+  test: testJson as StageFile,
 };
 
 function webglOk(): boolean {

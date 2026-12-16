@@ -1,0 +1,645 @@
+{
+  "$comment": "先輩に 伝える（台本の panel \"tsutaeru\"、mode は id）と、NMチャットで みんなに 知らせる（panel \"nmchat\"、mode \"post:<id>\"）。docs/design/19_案件の構成.md §3。fields の 形は security.json の report と 同じ（need・good は 決まりの 判定、context・check は AI に わたす 英語で 学生は 読まない）。第3週で 使う 中身には「報告」「連絡」の 名前を 書かない。",
+  "items": [
+    {
+      "id": "ayashii-mail",
+      "tell": {
+        "to": "hendy",
+        "situation": "怪しい メールが、みんなに 来て います。",
+        "context": "A suspicious phishing email (urgent: change your password, sender address one letter different from the real company domain) arrived to everyone in the office. The new employee did not click the link. They are now telling their senior Hendy about it, face to face.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              { "anyOf": ["ヘンディ"], "fix": "はじめに「ヘンディさん、」と 呼びましょう。" }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 見つけた こと",
+            "frame": "〜を 見つけました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "怪しい",
+                  "あやしい",
+                  "変な",
+                  "へんな",
+                  "おかしい",
+                  "不審",
+                  "フィッシング"
+                ],
+                "fix": "「怪しい」と、何が 問題か 伝えましょう。"
+              },
+              { "anyOf": ["メール"], "fix": "何を 見つけたか（メール）を 伝えましょう。" }
+            ],
+            "good": [
+              {
+                "anyOf": ["みんな", "みなさん", "全員", "ほかの 人"],
+                "fix": "みんなに 来て いる ことも 伝えると いいです。"
+              }
+            ],
+            "check": "Does it clearly say a suspicious email arrived?"
+          },
+          {
+            "id": "shita",
+            "label": "③ して いない こと",
+            "frame": "〜は して いません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "押していません",
+                  "押してません",
+                  "押しませんでした",
+                  "押してない",
+                  "クリックしていません",
+                  "クリックしてません",
+                  "クリックしませんでした",
+                  "開いていません",
+                  "開いてません",
+                  "開きませんでした",
+                  "触っていません",
+                  "さわっていません"
+                ],
+                "fix": "リンクを 押したか どうかも 伝えましょう（押して いません）。"
+              }
+            ],
+            "check": "Does it say they did not click the link or open the email?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "怪しい メールを 見つけました。",
+          "リンクは 押して いません。"
+        ],
+        "reply": [
+          "教えて くれて、ありがとう！",
+          "押さなかったのは、とても いいです。",
+          "みんなにも、チャットで 知らせて ください。"
+        ],
+        "ladder": {
+          "words": ["ayashii", "tsutaeru"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。何が 来て いますか。"
+          },
+          "near": "見つけた 物と、自分が して いない ことを 伝えましょう。"
+        }
+      },
+      "post": {
+        "channel": "general",
+        "time": "09:20",
+        "context": "A suspicious phishing email (urgent: change your password) arrived to everyone in the office. The new employee already told their senior Hendy, and now writes a short message to all members in the team chat channel #general so that nobody clicks the link.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["みなさん", "皆さん", "みんな", "全員", "各位"],
+                "fix": "はじめに「みなさん、」と 書きましょう。"
+              }
+            ],
+            "check": "Does it address everyone in the team (minasan)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか",
+            "frame": "〜が 来て います。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "怪しい",
+                  "あやしい",
+                  "変な",
+                  "へんな",
+                  "おかしい",
+                  "不審",
+                  "フィッシング"
+                ],
+                "fix": "「怪しい」と、何が 問題か 書きましょう。"
+              },
+              { "anyOf": ["メール"], "fix": "何が 来たか（メール）を 書きましょう。" }
+            ],
+            "check": "Does it say that a suspicious email has arrived?"
+          },
+          {
+            "id": "onegai",
+            "label": "③ して ほしい こと",
+            "frame": "〜ないで ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "押さないで",
+                  "クリックしないで",
+                  "開かないで",
+                  "触らないで",
+                  "さわらないで",
+                  "押さないように"
+                ],
+                "fix": "何を しないで ほしいか 書きましょう（〜ないで ください）。"
+              }
+            ],
+            "check": "Does it clearly ask the members not to click the link or open the email?"
+          }
+        ],
+        "replies": [
+          { "who": "okuda", "time": "09:21", "text": "分かりました。押しません！" },
+          {
+            "who": "risa",
+            "time": "09:22",
+            "text": "ありがとう ございます。わたしにも 来て いました。"
+          },
+          { "who": "hendy", "time": "09:23", "text": "知らせて くれて、ありがとう！" }
+        ],
+        "reactions": [
+          { "emoji": "👍", "who": ["hendy", "okuda", "matsui"] },
+          { "emoji": "🙏", "who": ["risa"] }
+        ],
+        "ladder": {
+          "words": ["oshirase", "ayashii"],
+          "look": { "target": "renraku-post-fields", "text": "下の 3つの 型を 見ましょう。" },
+          "near": "みんなに、何を しないで ほしいか 書きましょう。"
+        }
+      }
+    },
+    {
+      "id": "atesaki",
+      "tell": {
+        "title": "ヘンディさんに 報告する",
+        "to": "hendy",
+        "situation": "宛先に、似た 名前の 人が います。",
+        "context": "The new employee was about to email a price estimate to President Yamamoto (山本) of the client Aoba. In the address book there was also a person with a similar name and the same reading, Yamamoto (山元) of another company (ミドリ印刷). The employee noticed before sending, chose the right person and sent it. Now they report this to their senior Hendy, face to face.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 見つけた こと",
+            "frame": "宛先に 〜が あります。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["似", "にて", "にた", "同じ 読み", "おなじ よみ", "山元"],
+                "fix": "似た 名前が ある ことを 伝えましょう。"
+              },
+              {
+                "anyOf": ["名前", "なまえ", "宛先", "あてさき", "山元"],
+                "fix": "何が 似て いるか（名前）を 伝えましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["宛先", "あてさき", "メール"],
+                "fix": "メールの 宛先の 話だと 伝えると いいです。"
+              }
+            ],
+            "check": "Does it say that there is a person with a similar name in the email address list?"
+          },
+          {
+            "id": "shita",
+            "label": "③ した こと",
+            "frame": "〜て 送りました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "送りました",
+                  "おくりました",
+                  "送信しました",
+                  "選びました",
+                  "えらびました",
+                  "確かめました",
+                  "たしかめました",
+                  "確認しました",
+                  "かくにんしました"
+                ],
+                "fix": "自分が した ことも 伝えましょう（選んで 送りました）。"
+              }
+            ],
+            "check": "Does it say that they checked or chose the correct person and sent the email?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "宛先に 似た 名前が あります。",
+          "山本社長を 選んで 送りました。"
+        ],
+        "reply": [
+          "気づいて くれて、ありがとう！",
+          "送る 前に 見たのは、とても いいです。",
+          "チームにも、連絡して ください。"
+        ],
+        "ladder": {
+          "words": ["atesaki", "niru"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。何が 似て いますか。"
+          },
+          "near": "似て いる 物と、自分が した ことを 伝えましょう。"
+        }
+      },
+      "post": {
+        "title": "チームに 連絡する",
+        "channel": "aoba-project",
+        "time": "15:40",
+        "context": "The new employee almost sent a price estimate to the wrong person: the address book has 山本 (Yamamoto, the client Aoba) and 山元 (Yamamoto, another company) with the same reading. They noticed before sending. They already told Hendy and now write a short message to the team chat channel so that the members check the company name before sending.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["みなさん", "皆さん", "みんな", "全員", "各位"],
+                "fix": "はじめに「みなさん、」と 書きましょう。"
+              }
+            ],
+            "check": "Does it address everyone in the team (minasan)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか",
+            "frame": "宛先に 〜が あります。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["似", "にて", "にた", "同じ 読み", "おなじ よみ", "山元"],
+                "fix": "似た 名前が ある ことを 書きましょう。"
+              },
+              {
+                "anyOf": ["名前", "なまえ", "宛先", "あてさき", "山元"],
+                "fix": "何が 似て いるか（名前・宛先）を 書きましょう。"
+              }
+            ],
+            "check": "Does it say that there are similar names in the email address list?"
+          },
+          {
+            "id": "onegai",
+            "label": "③ して ほしい こと",
+            "frame": "〜て ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "確かめて",
+                  "たしかめて",
+                  "確認して",
+                  "かくにんして",
+                  "見て",
+                  "みて",
+                  "気を つけて",
+                  "気をつけて",
+                  "注意して"
+                ],
+                "fix": "送る 前に 何を して ほしいか 書きましょう（〜て ください）。"
+              }
+            ],
+            "check": "Does it clearly ask the members to check the address (company name) before sending?"
+          }
+        ],
+        "replies": [
+          {
+            "who": "okuda",
+            "time": "15:41",
+            "text": "分かりました。会社の 名前も 見ます！"
+          },
+          {
+            "who": "risa",
+            "time": "15:42",
+            "text": "ありがとう ございます。気を つけます。"
+          },
+          {
+            "who": "hendy",
+            "time": "15:43",
+            "text": "連絡、ありがとう！"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "risa"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["atesaki", "oshirase"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "送る 前に、みんなに 何を して ほしいか 書きましょう。"
+        }
+      }
+    },
+    {
+      "id": "yoyaku-mieru",
+      "tell": {
+        "title": "ヘンディさんに 報告する",
+        "to": "hendy",
+        "situation": "確認ページで、ほかの 人の 予約が 見えました。",
+        "context": "While testing the reservation form of the client Aoba (a matcha cafe) before release, the new employee ran a test item that the senior Hendy had written: change the number at the end of the confirmation page address from their own reservation 1024 to 1023. Another person's reservation (name and phone number, test data) was shown. The employee closed the page at once and did not try other numbers. Now they report it to Hendy, face to face.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 見つけた こと",
+            "frame": "〜で、〜が 見えました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "確認ページ",
+                  "確認の ページ",
+                  "確認",
+                  "かくにん",
+                  "ページ",
+                  "1023",
+                  "１０２３",
+                  "予約",
+                  "よやく"
+                ],
+                "fix": "どの ページか（確認ページ）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "ほかの",
+                  "他の",
+                  "別の",
+                  "べつの",
+                  "ほかの 人",
+                  "人の",
+                  "ひとの",
+                  "お客",
+                  "おきゃく",
+                  "個人情報",
+                  "こじんじょうほう"
+                ],
+                "fix": "だれの 予約か（ほかの 人）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "見え",
+                  "みえ",
+                  "見られ",
+                  "みられ",
+                  "見ました",
+                  "みました",
+                  "出ました",
+                  "でました",
+                  "出て",
+                  "でて",
+                  "表示"
+                ],
+                "fix": "何が あったか（見えました）を 伝えましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["1023", "１０２３", "番号", "ばんごう"],
+                "fix": "番号を 変えた ことも 伝えると いいです。"
+              }
+            ],
+            "check": "Does it say that another person's reservation was visible on the confirmation page?"
+          },
+          {
+            "id": "shita",
+            "label": "③ した こと",
+            "frame": "すぐ 〜ました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "閉じ",
+                  "とじ",
+                  "閉め",
+                  "しめ",
+                  "見ていません",
+                  "みていません",
+                  "見て いません",
+                  "変えていません",
+                  "かえていません",
+                  "ためしていません",
+                  "試していません"
+                ],
+                "fix": "自分が した ことも 伝えましょう（すぐ 閉じました）。"
+              }
+            ],
+            "check": "Does it say that they closed the page right away (and did not look at more)?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "確認ページで、ほかの 人の 予約が 見えました。",
+          "すぐ 閉じました。"
+        ],
+        "reply": [
+          "すぐ 閉じて くれて、ありがとう！",
+          "これは、前の 版から あった 問題です。",
+          "だれの まちがいでも ありません。"
+        ],
+        "ladder": {
+          "words": ["kojin-joho", "hokoku"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。どこで、何が 見えましたか。"
+          },
+          "near": "見えた 物と、自分が した ことを 伝えましょう。"
+        }
+      },
+      "post": {
+        "title": "チームに 連絡する",
+        "channel": "aoba-project",
+        "time": "14:20",
+        "context": "During testing before release, the new employee found that changing the number at the end of the reservation confirmation page address shows another person's reservation (name and phone). They already reported it to Hendy. Now they write a short message to the team chat channel so that nobody opens the confirmation page until it is fixed.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["みなさん", "皆さん", "みんな", "全員", "各位"],
+                "fix": "はじめに「みなさん、」と 書きましょう。"
+              }
+            ],
+            "check": "Does it address everyone in the team (minasan)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか",
+            "frame": "〜で、〜が 見えます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "確認ページ",
+                  "確認の ページ",
+                  "確認",
+                  "かくにん",
+                  "ページ",
+                  "1023",
+                  "１０２３",
+                  "予約",
+                  "よやく"
+                ],
+                "fix": "どの ページか（確認ページ）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "ほかの",
+                  "他の",
+                  "別の",
+                  "べつの",
+                  "ほかの 人",
+                  "人の",
+                  "ひとの",
+                  "お客",
+                  "おきゃく",
+                  "個人情報",
+                  "こじんじょうほう"
+                ],
+                "fix": "だれの 予約か（ほかの 人）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "見え",
+                  "みえ",
+                  "見られ",
+                  "みられ",
+                  "見ました",
+                  "みました",
+                  "出ました",
+                  "でました",
+                  "出て",
+                  "でて",
+                  "表示",
+                  "見えます",
+                  "みえます"
+                ],
+                "fix": "何が あったか（見えます）を 書きましょう。"
+              }
+            ],
+            "check": "Does it say that other people's reservations can be seen on the confirmation page?"
+          },
+          {
+            "id": "onegai",
+            "label": "③ して ほしい こと",
+            "frame": "〜ないで ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "開かないで",
+                  "ひらかないで",
+                  "見ないで",
+                  "みないで",
+                  "使わないで",
+                  "つかわないで",
+                  "触らないで",
+                  "さわらないで",
+                  "開けないで",
+                  "あけないで",
+                  "アクセスしないで"
+                ],
+                "fix": "みんなに 何を して ほしいか 書きましょう（〜ないで ください）。"
+              }
+            ],
+            "check": "Does it clearly ask the members not to open the confirmation page until it is fixed?"
+          }
+        ],
+        "replies": [
+          {
+            "who": "okuda",
+            "time": "14:21",
+            "text": "分かりました。開きません！"
+          },
+          {
+            "who": "risa",
+            "time": "14:22",
+            "text": "教えて くれて、ありがとう ございます。"
+          },
+          {
+            "who": "hendy",
+            "time": "14:23",
+            "text": "今、確認ページを 止めました。"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "risa"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["kojin-joho", "renraku"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "直る まで、みんなに 何を しないで ほしいか 書きましょう。"
+        }
+      }
+    }
+  ]
+}

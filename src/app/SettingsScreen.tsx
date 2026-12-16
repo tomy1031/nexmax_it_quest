@@ -222,7 +222,7 @@ function PhotoField() {
   const url = usePhotoUrl();
   const [camera, setCamera] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  // ログインして いる 間だけ 先生に 送る（docs/design/05_先生の画面.md §12）
+  // ログインして いる 間だけ 先生に 送る（docs/design/05_先生の画面.md §13）
   const loggedIn = useAuth((s) => Boolean(s.session)) || photoUploaderId() !== null;
   const [send, setSend] = useState<TeacherSend>(null);
   const failed = send === "failed" || send === "deleteFailed";

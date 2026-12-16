@@ -1098,6 +1098,42 @@
       "en": "Many Japanese people bring a small box of sweets (omiyage) to the office after a trip, so coworkers can each take one. It is not a rule, but it is a friendly custom and a good way to start a conversation about your weekend.",
       "image": "/img/nexmax/hello.webp",
       "pose": "hello"
+    },
+    {
+      "id": "seiri-yusen",
+      "title": "優先を 決める",
+      "text": "全部 いっぺんに 作れない ときは、「必ず」から 作ります。",
+      "more": "「できれば」「あとで」は、お客さまと もう一度 相談します。",
+      "en": "When you cannot build everything at once, decide the priority: build the 'must' items first. The 'nice to have' and 'later' items are talked about again with the client. There is often no single right answer between 'nice to have' and 'later'.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "atesaki-yamada",
+      "title": "宛先の まちがい",
+      "text": "山田さんは 前に、見積もりを ほかの 会社の 人に 送って しまいました。",
+      "more": "送った メールは もどせません。送る 前に、名前と 会社を 見ます。",
+      "en": "Yamada (a fictional new employee) once sent an estimate to a person at another company with a similar name. A sent email cannot be taken back, and the price may be a secret of the client. Before you press send, check both the name and the company of the address.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "sekkei-tanaka",
+      "title": "古い 設計書",
+      "text": "田中さんは 前に、古い 設計書を 見て 作って しまいました。",
+      "more": "作る 前に、設計書の 日付と、チケットとの ちがいを 見ます。",
+      "en": "Tanaka (a fictional employee) once built a screen from an old version of the design document, and had to build it again. Design documents change when the client's wishes change. Before you build, check the version and date of the document, and if the ticket and the document do not match, ask instead of choosing by yourself.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "test-yamada",
+      "title": "なぜ ためしては いけない？",
+      "text": "山田さんは 前に、番号を 1つずつ 変えて、人の 予約を たくさん 見ました。",
+      "more": "見つけた 人でも、人の 情報は 見ません。1つ 見えたら、すぐ 閉じて 報告します。",
+      "en": "Yamada (a fictional employee) once found a page that showed other people's data, and kept changing the number to look at more. Even the person who finds the problem must not look at other people's personal information. Seeing one is enough to know it is a problem: close the page at once and report it.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }

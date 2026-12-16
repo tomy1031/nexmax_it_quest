@@ -341,6 +341,120 @@
         "どうも"
       ],
       "signature": ["ネクストメイク", "%name%"]
+    },
+    {
+      "id": "aoba-mitsumori",
+      "title": "採用ページの 見積もりの メール",
+      "ask": "宛先を 選んで、見積もりを 山本社長に 送りましょう。",
+      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. The team organized what President Yamamoto of Aoba株式会社 (a client, a matcha cafe company) wants on the recruiting web page and counted the pages: 4 pages, 8 days, 400,000 yen. Now the learner emails the estimate. The greeting, self-introduction and the estimate lines are already written; the learner writes the subject, the addressee line and the closing line.",
+      "to": {
+        "name": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example"
+      },
+      "toChoices": [
+        {
+          "name": "山元 様",
+          "company": "ミドリ印刷",
+          "address": "yamamoto@midoriprint.example",
+          "fix": "山元さんは、ミドリ印刷の 人です。会社の 名前を 見ましょう。"
+        },
+        {
+          "name": "山本 様",
+          "company": "Aoba株式会社",
+          "address": "yamamoto@aoba.example"
+        }
+      ],
+      "attach": {
+        "title": "見積もり（採用ページ）",
+        "lines": [
+          "トップ 3日",
+          "仕事の 紹介（茶道の 先生） 2日",
+          "仕事の 紹介（店長） 2日",
+          "応募フォーム 1日",
+          "合計 8日 × 50,000円 ＝ 400,000円"
+        ]
+      },
+      "from": "intern@nextmake.example",
+      "preset": [
+        {
+          "after": "atena",
+          "label": "あいさつ",
+          "text": "いつも お世話に なって おります。"
+        },
+        {
+          "after": "atena",
+          "label": "名乗り",
+          "text": "ネクストメイクの %name%です。"
+        },
+        {
+          "after": "atena",
+          "label": "用件",
+          "text": "採用ページの お見積もりを お送りします。ページ 4枚・合計 8日・400,000円です。"
+        }
+      ],
+      "fields": [
+        {
+          "id": "subject",
+          "label": "件名",
+          "frame": "〜の お見積もり",
+          "fix": "件名だけで 用件が 分かるように、何の 見積もりかを 書きましょう（〜の お見積もり）。",
+          "min": 4,
+          "must": ["見積", "みつもり"],
+          "good": [["採用", "ページ", "Aoba", "サイト"]],
+          "check": "Is the [subject] a short, clear email subject line that tells the client, without opening the email, that it is the price estimate for the recruiting page (for example: 採用ページのお見積もり)?"
+        },
+        {
+          "id": "atena",
+          "label": "宛名",
+          "frame": "会社の 名前 〇〇様",
+          "fix": "宛名は「会社の 名前 〇〇様」の 形に しましょう。お客さまには「さん」では なく「様」です。",
+          "min": 3,
+          "must": ["様", "さま"],
+          "good": [
+            ["Aoba", "AOBA", "aoba", "あおば", "アオバ", "株式会社"],
+            ["山本", "やまもと"]
+          ],
+          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba株式会社) and the person's name (Yamamoto) followed by -sama (様), not -san?"
+        },
+        {
+          "id": "musubi",
+          "label": "結び",
+          "frame": "よろしく 〜。",
+          "fix": "結びは「よろしく 〜。」の 形で 書きましょう。「いたします」は、もっと ていねいです。",
+          "min": 4,
+          "must": ["お願い", "おねがい"],
+          "good": [["いたします", "申し上げます"]],
+          "check": "Is the [musubi] a proper polite closing line of a Japanese business email (yoroshiku onegai itashimasu is best; yoroshiku onegai shimasu is a little less formal)?"
+        }
+      ],
+      "casual": [
+        "了解",
+        "りょうかい",
+        "っす",
+        "じゃ、",
+        "じゃあ",
+        "またね",
+        "だよ",
+        "おつかれ",
+        "お疲れ",
+        "オッケー",
+        "OK",
+        "どうも"
+      ],
+      "signature": ["ネクストメイク", "%name%"],
+      "reply": {
+        "who": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example",
+        "body": [
+          "ネクストメイク",
+          "%name%様",
+          "Aobaの 山本です。",
+          "お見積もり、ありがとう ございます。",
+          "これで お願いします。",
+          "よろしく お願いいたします。",
+          "Aoba株式会社 山本"
+        ]
+      }
     }
   ]
 }

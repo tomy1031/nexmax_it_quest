@@ -31,6 +31,9 @@ const savedStages = [
   "denwa",
   "shitsumon",
   "mail",
+  "aoba-seiri",
+  "sekkei",
+  "test",
   "skillsheet",
 ];
 
@@ -68,7 +71,7 @@ test("全クリア後の夜の地球儀が軽量・動きを減らす設定で�
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/stages");
   await expect(page.getByTestId("osaka-planet-screen")).toHaveAttribute("data-night", "true");
-  await expect(page.getByTestId("select-progress")).toContainText("31 / 31");
+  await expect(page.getByTestId("select-progress")).toContainText("34 / 34");
   const canvas = page.getByTestId("osaka-planet-canvas").locator("canvas");
   await expect(canvas).toBeVisible({ timeout: 60000 });
   // 安定した角度で、同じ模型を昼と夜に確認しやすくする。
@@ -80,14 +83,17 @@ test("全クリア後の夜の地球儀が軽量・動きを減らす設定で�
       return true;
     });
   await expect.poll(spin, { timeout: 60000 }).toBe(true);
-  await expect(page.getByTestId("planet-area-weekend2")).toBeEnabled();
-  await expect(page.getByTestId("planet-area-day1")).toBeDisabled();
+  // 裏側の 正面は SES ネオンモール。入社の 日は 地球の 向こうで 押せない
+  await expect(page.getByTestId("planet-area-ses")).toBeEnabled();
+  await expect(page.getByTestId("planet-area-join")).toBeDisabled();
   await page.screenshot({ path: testInfo.outputPath("globe-night-low.png") });
-  const kyoto = page.getByTestId("area-tab-weekend2");
+  // 京都は 町の 生活2の エリア
+  const kyoto = page.getByTestId("area-tab-town2");
   await kyoto.focus();
   await expect(kyoto).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("stage-select-screen")).toHaveAttribute("data-night", "true");
+  await page.getByTestId("stage-tab-kyoto").click();
   await expect(page.getByTestId("stage-card-kyoto")).toBeVisible();
   expect(errors).toEqual([]);
 });

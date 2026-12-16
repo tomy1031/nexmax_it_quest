@@ -65,6 +65,10 @@ import {
   wordSetsFile,
   SLIP_TOTALS,
   securityFile,
+  renrakuFile,
+  seiriFile,
+  sekkeiFile,
+  testFile,
   type Beat,
 } from "../src/content/schema";
 import {
@@ -560,6 +564,198 @@ const SECURITY_MODES = ["lock", "inbox", "report", "password", "code", "yamada",
   for (const m of raw.inbox?.mails ?? []) if (m.link) delete m.link.text;
   collect(raw, path, undefined, SECURITY_SKIP);
 }
+// ── 先輩に 伝える ＋ NMチャットで 知らせる（content/renraku.json。docs/design/19_案件の構成.md §3） ──
+// anyOf・context・check（決まりと AI の 英語）・人の id・絵文字・チャンネルの id は 学生が 読まない。label・frame・fix は 読む。
+const RENRAKU_SKIP = new Set([
+  "$comment",
+  "id",
+  "to",
+  "ways",
+  "anyOf",
+  "context",
+  "check",
+  "channel",
+  "time",
+  "who",
+  "emoji",
+  "words",
+  "target",
+]);
+{
+  const path = "content/renraku.json";
+  const data = check(path, renrakuFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = new Set<string>();
+    const chat = parsed.get("content/nmchat.json") as { channels: { id: string }[] } | undefined;
+    const channels = new Set((chat?.channels ?? []).map((c) => c.id));
+    for (const it of data.items) {
+      if (ids.has(it.id)) errors.push(`${path}: 「${it.id}」が 重なって いる`);
+      ids.add(it.id);
+      for (const [name, fields] of [
+        ["tell", it.tell.fields],
+        ["post", it.post.fields],
+      ] as const) {
+        const fids = fields.map((f) => f.id);
+        if (new Set(fids).size !== fids.length)
+          errors.push(`${path}: 「${it.id}」の ${name} の 部分の id が 重なって いる`);
+      }
+      if (chat && !channels.has(it.post.channel))
+        errors.push(
+          `${path}: 「${it.id}」の チャンネル「${it.post.channel}」が nmchat.json に 無い`,
+        );
+      // 見本と 返事は 1画面 1文（セリフと 同じ 30字まで）
+      for (const line of [
+        ...it.tell.model,
+        ...it.tell.reply,
+        ...it.post.replies.map((r) => r.text),
+      ])
+        if ([...line.replace(/\s/g, "")].length > 30)
+          errors.push(`${path}: 「${it.id}」の 文が 30字を こえて いる: ${line}`);
+    }
+  }
+  collect(readJson(path), path, undefined, RENRAKU_SKIP);
+}
+// ── 整理と 見積もり（content/seiri.json。docs/design/19_案件の構成.md §15） ──
+// 列・大きさ・カードの 出どころ（from）・光る 所の id は 学生が 読まない。label・sub・fix・文は 読む。
+const SEIRI_SKIP = new Set([
+  "$comment",
+  "id",
+  "from",
+  "size",
+  "meeting",
+  "card",
+  "words",
+  "target",
+]);
+{
+  const path = "content/seiri.json";
+  const data = check(path, seiriFile);
+  if (data) {
+    parsed.set(path, data);
+    const cardIds = data.board.cards.map((c) => c.id);
+    if (new Set(cardIds).size !== cardIds.length)
+      errors.push(`${path}: カードの id が 重なって いる`);
+    if (!data.board.cards.some((c) => c.must) || data.board.cards.every((c) => c.must))
+      errors.push(`${path}: 「必ず」の カードと、そうで ない カードが 両方 要る`);
+    for (const r of data.board.replay) {
+      if (!cardIds.includes(r.card)) errors.push(`${path}: replay の「${r.card}」が カードに 無い`);
+      if ([...r.text.replace(/\s/g, "")].length > 30)
+        errors.push(`${path}: replay の 文が 30字を こえて いる: ${r.text}`);
+    }
+    const pageIds = data.estimate.pages.map((p) => p.id);
+    if (new Set(pageIds).size !== pageIds.length)
+      errors.push(`${path}: ページの id が 重なって いる`);
+    // ページの 長さと 大きさが 基準と 合って いる（大きい = 長い・同じ = 同じ・小さい = 短い）
+    const b = data.estimate.base.blocks;
+    for (const p of data.estimate.pages) {
+      const want = p.blocks > b ? "big" : p.blocks < b ? "small" : "same";
+      if (want !== p.size) errors.push(`${path}: ページ「${p.id}」の 長さと 大きさが 合わない`);
+    }
+    if (data.estimate.sizes.same !== data.estimate.base.days)
+      errors.push(`${path}: 「同じ」の 日数が 基準の 日数と ちがう`);
+  }
+  collect(readJson(path), path, undefined, SEIRI_SKIP);
+}
+// ── 設計書を 読む（content/sekkei.json。docs/design/19_案件の構成.md §16） ──
+// コード（code・start・want・keys）・判定の ことば（anyOf・keywords）・AI に わたす 英語（context・check）・光る 所（target）は 学生が 読まない。
+const SEKKEI_SKIP = new Set([
+  "$comment",
+  "id",
+  "kind",
+  "url",
+  "code",
+  "start",
+  "want",
+  "keys",
+  "field",
+  "anyOf",
+  "keywords",
+  "context",
+  "check",
+  "time",
+  "target",
+  "words",
+  "ticketLine",
+  "docItem",
+  "repo",
+  "branch",
+  "base",
+  "file",
+  "answer",
+]);
+{
+  const path = "content/sekkei.json";
+  const data = check(path, sekkeiFile);
+  if (data) {
+    parsed.set(path, data);
+    const itemIds = data.shiryo.items.map((i) => i.id);
+    if (!itemIds.includes(data.awanai.docItem))
+      errors.push(`${path}: awanai の docItem「${data.awanai.docItem}」が 表に 無い`);
+    if (!data.ticket.lines.some((l) => l.id === data.awanai.ticketLine))
+      errors.push(`${path}: awanai の ticketLine「${data.awanai.ticketLine}」が チケットに 無い`);
+    for (const r of data.shitsumon.reply)
+      if ([...r.replace(/\s/g, "")].length > 30)
+        errors.push(`${path}: 返事の 文が 30字を こえて いる: ${r}`);
+    const kindKeys = new Set(data.pull.kinds.flatMap((k) => k.keys));
+    for (const l of data.pull.lines) {
+      const keys = [...l.code.matchAll(/\$([a-zA-Z]+)/g)].map((m) => m[1]!);
+      const start = Object.keys(l.start ?? {});
+      const want = Object.keys(l.want ?? {});
+      if (keys.join() !== start.join() || keys.join() !== want.join())
+        errors.push(`${path}: ${l.no}行目の $キー と start・want が 合わない`);
+      if (l.field && !itemIds.includes(l.field))
+        errors.push(`${path}: ${l.no}行目の field「${l.field}」が 表に 無い`);
+      for (const k of keys)
+        if (!kindKeys.has(k)) errors.push(`${path}: ${l.no}行目の「${k}」が kinds に 無い`);
+    }
+    // 直す 所が 種類ごとに 1つ 以上 ある（はじめの 値と 正しい 値が ちがう）
+    for (const kind of data.pull.kinds) {
+      const diff = data.pull.lines.some((l) =>
+        kind.keys.some((k) => l.start?.[k] !== undefined && l.start[k] !== l.want?.[k]),
+      );
+      if (!diff) errors.push(`${path}: 直す 種類「${kind.id}」に 直す 所が 無い`);
+    }
+  }
+  collect(readJson(path), path, undefined, SEKKEI_SKIP);
+}
+// ── テスト：自分で 確かめる（content/test.json。docs/design/19_案件の構成.md §17） ──
+// 項目の id・判定の ことば（keywords・expectKeywords）・アドレス・光る 所は 学生が 読まない
+// （はじめの 値・見本の 入れる 物は 画面に 出るので 読む 文として 見る）。
+const TEST_SKIP = new Set([
+  "$comment",
+  "id",
+  "field",
+  "url",
+  "repo",
+  "keywords",
+  "expectKeywords",
+  "target",
+  "words",
+  "expect",
+  "phone",
+]);
+{
+  const path = "content/test.json";
+  const data = check(path, testFile);
+  if (data) {
+    parsed.set(path, data);
+    const fieldIds = new Set(data.form.fields.map((f) => f.id));
+    const nos = data.rows.map((r) => r.no);
+    if (nos.some((n, i) => n !== i + 1)) errors.push(`${path}: rows の no が 1 から 順で ない`);
+    if (data.kakunin.row.no !== nos.length + 1)
+      errors.push(`${path}: kakunin の row の no が 表の 次の 番号で ない`);
+    for (const r of data.rows) {
+      if (!fieldIds.has(r.field)) errors.push(`${path}: ${r.no}番の field が フォームに 無い`);
+      if (!r.own && r.input === undefined) errors.push(`${path}: ${r.no}番に input も own も 無い`);
+    }
+    if (data.kakunin.mine === data.kakunin.other)
+      errors.push(`${path}: kakunin の mine と other が 同じ`);
+    if (data.kakunin.choice.options.filter((o) => o.ok).length !== 1)
+      errors.push(`${path}: kakunin の choice の 正解が 1つで ない`);
+  }
+  collect(readJson(path), path, undefined, TEST_SKIP);
+}
 // ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
 // 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。
 const IRAI_SKIP = new Set([
@@ -991,6 +1187,14 @@ for (const [path, data] of parsed) {
             `${w}: 質問の 画面「${b.mode}」が content/shitsumon.json に 無い（id:run・fix・ask・setup・thanks）`,
           );
       }
+      if (b.t === "panel" && b.id === "seiri" && !["board", "kazoeru"].includes(b.mode ?? ""))
+        errors.push(`${w}: 整理の 画面「${b.mode}」が 無い（board・kazoeru）`);
+      if (
+        b.t === "panel" &&
+        b.id === "sekkei" &&
+        !["yomu", "awanai", "shitsumon", "naosu"].includes(b.mode ?? "")
+      )
+        errors.push(`${w}: 設計書の 画面「${b.mode}」が 無い（yomu・awanai・shitsumon・naosu）`);
       if (b.t === "panel" && b.id === "security" && !SECURITY_MODES.includes(b.mode ?? ""))
         errors.push(
           `${w}: セキュリティの 画面「${b.mode}」が 無い（${SECURITY_MODES.join("・")}）`,
