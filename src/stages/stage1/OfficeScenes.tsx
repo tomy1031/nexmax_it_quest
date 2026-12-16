@@ -14,12 +14,12 @@ import { playSfx } from "@/lib/audio";
 import { useListeningStage } from "@/lib/listening/stage-store";
 import { assignSeats, classmateLook, fetchClassmates, type Classmate } from "@/lib/classmates";
 import { ContactShadow, WoodFloor, WallAoStrip, SunbeamPatch } from "@/factory/wood-texture";
-import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx, questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
-import { npcLook } from "@/three/Crowd";
+import { Exclaim, npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
@@ -557,6 +557,12 @@ const HALL_CHAIRS: Place[] = ROWS.flatMap((z) =>
   })),
 );
 const HENDY_START: [number, number, number] = [2.4, 0, 3.9];
+/**
+ * 着がえの 鏡（右の かべ。入口の ヘンディさんの 近く）。スーツで 来なかった 人は、ここで スーツに 着がえる
+ * （tomy さん 2026-12-15。docs/design/12_1日目の流れ.md §1-1-2）。上に「着がえ」の 札（3D の 中にも 置く）。
+ */
+const KIGAE_Z = 2.5;
+const KIGAE_X = 4.86;
 /** 話す 台の マイク（話す 人の 方＝-z へ 首を のばす）。 */
 const PODIUM_MIC = mergeAt(podiumMicGeo(), [{ p: [-1.08, 1.2, -4.38], r: Math.PI }]);
 const HENDY_FRONT: [number, number, number] = [0, 0.25, -4.7];
@@ -617,6 +623,14 @@ export function OfficeHallScene() {
       speech: { pos: [0, 2.0, 0.6], look: [0, 0.3, -5.4], fov: 56 },
       // 授業の 受け方（s16-jugyo）: 前の 画面の 5つの 丸と、前の 台の むらさきの 印が 入る
       screen: { pos: [0.7, 1.85, -0.6], look: [0, 1.95, -6], fov: 52 },
+      // 着がえの 鏡（スーツで 来なかった ときに 見せる）
+      kigae: { pos: [1.7, 1.65, 3.6], look: [KIGAE_X, 1.15, KIGAE_Z], fov: 50 },
+      // 前の かべの 時計（着いた 時間。docs/design/21_行き方を調べる.md）
+      "hall-clock": {
+        pos: [-1.7, 1.95, -2.4],
+        look: [HALL_CLOCK[0], HALL_CLOCK[1], HALL_CLOCK[2]],
+        fov: 40,
+      },
     },
     camera: { mode: "follow", distance: 4.0, height: 2.7 },
     bounds: { minX: -4.8, maxX: 4.8, minZ: -5.8, maxZ: 7.5, maxY: 3.6 },
@@ -663,6 +677,21 @@ export function OfficeHallScene() {
     [],
   );
   const showSeats = useWaiting("seat-front");
+  const kigaeWaiting = useWaiting("kigae");
+  // おそく 着いた ときは、すわって いる みんなが こちらを 見る（fx hall-stare・hall-stare-end。docs/design/21_行き方を調べる.md）
+  const [stare, setStare] = useState(false);
+  useEffect(
+    () =>
+      onFx((id) => {
+        if (id === "hall-stare") setStare(true);
+        if (id === "hall-stare-end") setStare(false);
+      }),
+    [],
+  );
+  // 前の かべの 時計は、前の 日の 夜に 家を 出る 時間を 決めた ときだけ、着いた 時間を 出す（入社式の 会場の 場面の 間）
+  const leaveAt = useGame((s) => s.leaveAt);
+  const arrive = usePlay((s) => s.vars.arrive);
+  const showClock = Boolean(leaveAt && arrive) && sectionId === "s15-hall";
   const low = useSettings((s) => s.quality) === "low";
 
   const geo = useMemo(
@@ -829,13 +858,14 @@ export function OfficeHallScene() {
       <Many url="office/planter-divider" at={HALL_PLANTERS} />
       <Many url="home/wall-art" at={HALL_ART} />
       <Prop url="station/wall-clock" position={[4.87, 0.4, -3.6]} rotationY={-HALF} />
+      {showClock && arrive && <HallClock time={arrive} />}
 
       {/* いす（キャスターの 無い いす。tomy さん 2026-11-23）と、すわっている 人 */}
       <JpMany url="office/meeting-chair" at={HALL_CHAIRS} />
       <Suspense fallback={null}>
         {people.map((p, i) => (
           <group key={i} position={p.pos}>
-            <group rotation={[0, Math.PI, 0]}>
+            <TurnToCamera at={p.pos} stare={stare}>
               {listening ? (
                 // リスニングの 間は、まわりの 人も 聞こえた 言葉を メモする
                 <Chibi
@@ -846,9 +876,15 @@ export function OfficeHallScene() {
                   phase={i * 0.37}
                 />
               ) : (
-                <Chibi config={p.look} motion="sitting" phase={i * 0.37} />
+                <Chibi
+                  config={p.look}
+                  motion="sitting"
+                  phase={i * 0.37}
+                  expression={stare ? "surprised" : "normal"}
+                />
               )}
-            </group>
+            </TurnToCamera>
+            {stare && <Exclaim y={1.25} />}
             {p.name && <NameTag name={p.name} />}
           </group>
         ))}
@@ -896,6 +932,20 @@ export function OfficeHallScene() {
       )}
       <WhySpot why="nyushashiki-suit" position={[1.75, 0.95, -4.55]} size={[0.4, 0.4, 0.4]} />
 
+      {/* 着がえの 鏡と「着がえ」の 札（スーツに 着がえる のを 待つ 間だけ 押せる） */}
+      <KigaeMirror />
+      <Interactable
+        id="kigae"
+        approach={[4.05, KIGAE_Z]}
+        marker={[KIGAE_X - 0.15, 2.45, KIGAE_Z]}
+        disabled={!kigaeWaiting}
+      >
+        <mesh position={[KIGAE_X - 0.2, 1.0, KIGAE_Z]}>
+          <boxGeometry args={[0.4, 2.0, 0.9]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+
       {/* ヘンディさん */}
       <Interactable
         id="hendy"
@@ -930,6 +980,140 @@ export function OfficeHallScene() {
         </group>
       )}
       <Ready />
+    </>
+  );
+}
+
+/** 前の かべの 時計の 位置（左の 窓の 近く。木の 格子より 手前に 出す）。 */
+const HALL_CLOCK: [number, number, number] = [-3.4, 2.55, -5.86];
+
+/**
+ * 前の かべの 時計（数字の 時計。着いた 時間。docs/design/21_行き方を調べる.md）。
+ * こい 紺の 地に 白い 数字（字は 数字だけ）。進むのに 要る「何時に 着いたか」を 3D の 中にも 出す（必ず守るルール10）。
+ */
+function HallClock({ time }: { time: string }) {
+  return (
+    <group position={HALL_CLOCK}>
+      <mesh position={[0, 0, -0.01]}>
+        <boxGeometry args={[1.08, 0.5, 0.03]} />
+        <meshStandardMaterial color="#c9b79a" />
+      </mesh>
+      <CanvasPanel
+        width={1.0}
+        height={0.42}
+        ppm={260}
+        position={[0, 0, 0.01]}
+        emissive
+        deps={[time]}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#1d2b44";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `900 ${h * 0.72}px ${FONT_FAMILY}`;
+          ctx.textAlign = "center";
+          ctx.fillText(time, w / 2, h * 0.78);
+        }}
+      />
+    </group>
+  );
+}
+
+/** すわって いる 人の 向き（ふだんは 前。stare の 間は カメラの 方を 向く）。 */
+function TurnToCamera({
+  at,
+  stare,
+  children,
+}: {
+  at: [number, number, number];
+  stare: boolean;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((s, dt) => {
+    const g = ref.current;
+    if (!g) return;
+    const want = stare
+      ? Math.atan2(s.camera.position.x - at[0], s.camera.position.z - at[2])
+      : Math.PI;
+    let diff = want - g.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    g.rotation.y += diff * Math.min(1, dt * 6);
+  });
+  return (
+    <group ref={ref} rotation={[0, Math.PI, 0]}>
+      {children}
+    </group>
+  );
+}
+
+/** 着がえの 鏡（木の わくの 立ち鏡）と、上の「着がえ」の 札。 */
+function KigaeMirror() {
+  const frame = useMemo(
+    () =>
+      merge([
+        box(0.08, 1.8, 0.8, "#b8865a", { pos: [KIGAE_X, 0.95, KIGAE_Z] }),
+        box(0.3, 0.06, 0.9, "#8c5d3b", { pos: [KIGAE_X - 0.1, 0.03, KIGAE_Z] }),
+      ]),
+    [],
+  );
+  const label = t("office.kigae");
+  return (
+    <>
+      <mesh geometry={frame} material={FLAT} />
+      {/* 鏡の 面（うつりこみは 描かず、明るい 水色と 光の すじで 鏡に 見せる。軽さの ため） */}
+      <CanvasPanel
+        width={0.66}
+        height={1.62}
+        position={[KIGAE_X - 0.045, 0.98, KIGAE_Z]}
+        rotation={[0, -HALF, 0]}
+        draw={(ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, "#f4fbff");
+          g.addColorStop(0.5, "#cfe6f5");
+          g.addColorStop(1, "#e9f5fc");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "rgba(255,255,255,0.75)";
+          ctx.beginPath();
+          ctx.moveTo(w * 0.15, h * 0.32);
+          ctx.lineTo(w * 0.55, h * 0.12);
+          ctx.lineTo(w * 0.62, h * 0.17);
+          ctx.lineTo(w * 0.22, h * 0.37);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(w * 0.3, h * 0.45);
+          ctx.lineTo(w * 0.8, h * 0.2);
+          ctx.lineTo(w * 0.84, h * 0.23);
+          ctx.lineTo(w * 0.34, h * 0.48);
+          ctx.fill();
+        }}
+      />
+      {/* 「👔 着がえ」の 札（濃い 色の 板に 白い 字。ふりがなも 白） */}
+      <CanvasPanel
+        width={0.9}
+        height={0.34}
+        position={[KIGAE_X - 0.02, 2.12, KIGAE_Z]}
+        rotation={[0, -HALF, 0]}
+        fontText={label}
+        transparent
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#2f5fb0";
+          ctx.beginPath();
+          ctx.roundRect(0, 0, w, h, h * 0.2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `800 ${h * 0.46}px ${FONT_FAMILY}`;
+          ctx.fillText("👔", w * 0.2, h * 0.58);
+          drawRuby(ctx, label, w * 0.6, h * 0.8, {
+            size: h * 0.42,
+            color: "#ffffff",
+            align: "center",
+          });
+        }}
+      />
     </>
   );
 }

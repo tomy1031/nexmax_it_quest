@@ -146,8 +146,8 @@ test("管理者の 画面に クラスの 進み具合が 出て、今日は こ
   await expect(dara).not.toContainText("💡");
   await expect(dara).not.toContainText("✕");
   const rina = page.getByTestId("admin-class-row").filter({ hasText: "リナ" });
-  // ステージ1の 節の 数（s16-jugyo・s17-fukuso を 足して 17）
-  await expect(rina.locator('[data-state="none"]')).toHaveCount(17);
+  // ステージ1の 節の 数（s16-jugyo・s17-fukuso と、前の 日の 夜 s00-yoru を 足して 18）
+  await expect(rina.locator('[data-state="none"]')).toHaveCount(18);
 
   // 止まって いる 人: ソク（12分）だけ。ダラ（1分）は 出ない
   const stuck = page.getByTestId("admin-class-stuck-item");

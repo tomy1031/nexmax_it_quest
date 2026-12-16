@@ -13,6 +13,9 @@ export function Stage1Scene({ id }: { id: SceneId }) {
   switch (id) {
     case "home":
       return <HomeScene />;
+    // 入社式の 前の 日の 夜（行き方を 調べる。docs/design/21_行き方を調べる.md）
+    case "home-night":
+      return <HomeScene night />;
     case "street":
       return <StreetScene />;
     case "tennoji-concourse":

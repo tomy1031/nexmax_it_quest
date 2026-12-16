@@ -7,9 +7,7 @@ import { faceTexture, type Expression } from "@/three/chibi";
 import { AVATAR_URL, DRACO_URL, pickParts, socksColorOf, softMaterial } from "@/three/avatar-parts";
 import { AvatarBodyExtras, AvatarHeadExtras } from "@/three/avatar-extras";
 import { isDevTools } from "@/lib/env";
-
-/** 頭の半径（tools/blender/build_avatar.py の R と同じ）。 */
-const HEAD_R = 0.29;
+import { avatarHeadGeometry, wornFaceShape } from "@/three/avatar-head";
 
 export type ChibiMotion =
   | "idle"
@@ -114,7 +112,8 @@ export function Chibi({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const parts = useMemo(() => pickParts(gltf.scene, config), [gltf, key]);
   const J = parts.joints;
-  const headGeo = getHeadGeo();
+  const shape = wornFaceShape(config);
+  const headGeo = avatarHeadGeometry(shape);
   // くつしたの 足・正座の すね（座敷で だけ 見せる。形は 今の 足と サンダルの 足の 部品を 使い回す）
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const feet = useMemo(() => makeFeet(gltf.scene, parts, config), [gltf, parts, key]);
@@ -128,17 +127,18 @@ export function Chibi({
     () =>
       new THREE.MeshToonMaterial({
         map: faceOpen,
+        vertexColors: shape !== "classic",
         gradientMap: (softMaterial("#ffffff") as THREE.MeshToonMaterial).gradientMap,
       }),
-    [faceOpen],
+    [faceOpen, shape],
   );
   useEffect(() => () => faceMat.dispose(), [faceMat]);
   // テストの 道具: 自分の 3D の 顔は いつも アバターの 顔（写真は 貼らない。tomy さん 2026-12-15。e2e/face-mode.spec.ts）
   useEffect(() => {
     if (!isDevTools || !probe) return;
     const w = window as unknown as { __face?: Record<string, unknown> };
-    w.__face = { ...w.__face, three: faceMat.map ? "avatar" : "none" };
-  }, [faceMat, probe]);
+    w.__face = { ...w.__face, three: faceMat.map ? "avatar" : "none", shape };
+  }, [faceMat, probe, shape]);
 
   const root = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
@@ -527,56 +527,6 @@ function makeFeet(
   const l = sideOf("L");
   const r = sideOf("R");
   return { shoes: [...l.shoes, ...r.shoes], socks: [l.sock, r.sock], shins: [l.shin, r.shin] };
-}
-
-// 額は髪に合わせたまま、頬からあごまで曲率をゆっくり変える。
-let roundHead: THREE.BufferGeometry | undefined;
-function getHeadGeo(): THREE.BufferGeometry {
-  if (roundHead) return roundHead;
-  const g = new THREE.SphereGeometry(HEAD_R, 64, 40);
-  const pos = g.getAttribute("position");
-  const uv = g.getAttribute("uv");
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i) / HEAD_R;
-    const y = pos.getY(i) / HEAD_R;
-    const z = pos.getZ(i) / HEAD_R;
-    const lower = THREE.MathUtils.smoothstep(-y, 0, 1);
-    // 耳の後ろで短髪の内面を頭が突き抜けないよう、後頭部を襟足に向かって絞る。
-    // 正面と耳の付け根には触れない。
-    const nape =
-      THREE.MathUtils.smoothstep(-z, 0.12, 0.5) *
-      THREE.MathUtils.smoothstep(-y, -0.04, 0.29) *
-      (1 - THREE.MathUtils.smoothstep(-y, 0.38, 0.78));
-    const px =
-      x *
-      1.08 *
-      (1 - 0.08 * nape - 0.088 * lower - 0.046 * THREE.MathUtils.smoothstep(-y, 0.52, 1));
-    const py = y * 0.95 * (1 - 0.047 * lower) + 0.045 * lower * x * x;
-    // 下あごの中心を少し前へ。口の下からあご先に丸みを残し、首側へ折り返す。
-    const jaw = THREE.MathUtils.smoothstep(-y, 0.22, 1);
-    const chin = jaw * (1 - 0.78 * x * x);
-    const pz =
-      z * (1 - 0.08 * nape) +
-      0.276 * chin +
-      // 目の中央からこめかみまで曲率を緩め、斜めからも奥の瞳に幅を残す。
-      0.31 *
-        x *
-        x *
-        THREE.MathUtils.smoothstep(z, 0.3, 0.73) *
-        (1 - lower) *
-        (1 - THREE.MathUtils.smoothstep(y, 0.06, 0.42));
-    pos.setXYZ(i, HEAD_R * px, HEAD_R * py, HEAD_R * pz);
-    // 正面は平面投影に近づける。左右の目・口角を球の経線に引きずらせない。
-    const front = THREE.MathUtils.smoothstep(z, 0.24, 0.68);
-    uv.setXY(
-      i,
-      THREE.MathUtils.lerp(uv.getX(i), 0.25 + px / 6.18, front),
-      THREE.MathUtils.lerp(uv.getY(i), 0.5 + py / 2.93, front),
-    );
-  }
-  g.computeVertexNormals();
-  roundHead = g;
-  return g;
 }
 
 const heldGeo = {
