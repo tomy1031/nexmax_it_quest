@@ -1,3 +1,4 @@
+import { OfficeDesign } from "@/factory/office-design";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
@@ -13,7 +14,7 @@ import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { useListeningStage } from "@/lib/listening/stage-store";
 import { assignSeats, classmateLook, fetchClassmates, type Classmate } from "@/lib/classmates";
-import { ContactShadow, WoodFloor, WallAoStrip, SunbeamPatch } from "@/factory/wood-texture";
+import { ContactShadow, WallAoStrip, SunbeamPatch } from "@/factory/wood-texture";
 import { DEFAULT_AVATAR, useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx, questEvents } from "@/stages/events";
@@ -252,13 +253,7 @@ export function OfficeLobbyScene() {
       <Lights preset="underground" />
       <color attach="background" args={["#d8f0ff"]} />
       <mesh geometry={geo} material={FLAT} />
-      <WoodFloor
-        variant="birch"
-        size={[12, 10]}
-        position={[0, 0.001, 0]}
-        repeat={[4.1, 3.7]}
-        rotatePlanks
-      />
+      <OfficeDesign room="lobby" />
       <ContactShadow position={[-3.2, -0.56]} size={[4.6, 1.95]} opacity={0.56} />
       <ContactShadow position={[5, 2]} size={[2.1, 3.55]} opacity={0.43} />
       <WallAoStrip position={[0, -4.88]} length={11.8} opacity={0.32} />
@@ -777,13 +772,7 @@ export function OfficeHallScene() {
       <Lights preset="underground" />
       <color attach="background" args={["#dcf2ff"]} />
       <mesh geometry={geo} material={FLAT} />
-      <WoodFloor
-        variant="birch"
-        size={[9.8, 12.3]}
-        position={[0, 0.001, 0.15]}
-        repeat={[3.6, 4.3]}
-        rotatePlanks
-      />
+      <OfficeDesign room="hall" />
       <WallAoStrip position={[0, -4]} length={4.6} depth={0.48} />
       {!low &&
         [-3, -0.5, 2].map((z) => (

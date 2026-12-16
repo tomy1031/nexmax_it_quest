@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo } from "react";
 import { JpMany, JpProp } from "@/factory/jp-props";
-import { block, FLAT } from "@/factory/kit";
+import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import type { Place } from "@/factory/props";
 import { ENTRANCE_X, FRONT_Z, GATE_X, ROAD_Z } from "@/stages/life/gomi-parts";
 
@@ -64,11 +64,124 @@ const HOUSES: Place[] = [
   { p: [SIDE_X1 + 5.4, 0, FRONT_Z - 2.6], s: HOUSE_S },
 ];
 
+/**
+ * 既存の庇・ガラスと表札をそのまま使う。上階のひさしの下から入口まで
+ * 木の小口と石の腰壁をつなぎ、表札は二本の脚に載せる。
+ * 歩ける敷地には立体物を置かず、すべて地面と同じ非操作メッシュにまとめる。
+ */
+function portico() {
+  const x = ENTRANCE_X;
+  const z = FRONT_Z;
+  const metal = "#58413b";
+  const gold = "#cc9954";
+  const oak = "#ae7351";
+  const plaster = "#dfc8ab";
+  const p = [
+    box(2.78, 0.15, 1.45, metal, { pos: [x, 2.558, z + 0.411] }),
+    box(2.82, 0.038, 1.49, gold, { pos: [x, 2.622, z + 0.411] }),
+    box(1.875, 0.47, 0.092, metal, { pos: [x, 2.86, z + 1.043] }),
+    box(1.783, 0.397, 0.024, gold, { pos: [x, 2.86, z + 1.099] }),
+    box(1.88, 0.043, 0.028, "#69726f", { pos: [x, 2.012, z + 0.087] }),
+    box(1.86, 0.087, 0.03, "#756356", { pos: [x, 0.134, z + 0.086] }),
+    box(2.44, 0.044, 0.047, "#8b7465", { pos: [x, 0.036, z + 0.794] }),
+    // 掲示板を支える石張りと軒下のタイル。
+    box(1.708, 2.408, 0.198, plaster, { pos: [-1.55, 1.204, z - 0.116] }),
+    box(1.584, 1.235, 0.044, metal, { pos: [-1.55, 1.45, z + 0.004] }),
+    box(1.546, 1.192, 0.02, gold, { pos: [-1.55, 1.45, z + 0.035] }),
+    box(3.49, 0.655, 0.088, "#a38873", { pos: [-2.45, 0.331, z - 0.028] }),
+    box(3.49, 0.052, 0.091, plaster, { pos: [-2.45, 0.667, z - 0.019] }),
+    box(1.184, 0.12, 0.296, "#7e604d", { pos: [-4.45, 0.062, z + 0.166] }),
+    box(1.31, 0.08, 0.552, oak, { pos: [-4.45, 2.073, z + 0.185] }),
+    box(1.33, 0.039, 0.568, metal, { pos: [-4.45, 2.114, z + 0.185] }),
+    // 踏み石の目地。道の高さも通り道の幅も変えない。
+    ...Array.from({ length: 15 }, (_, i) =>
+      box(0.011, 0.001, 8.59, "#cdb99f", { pos: [i - 7, 0.001, 2.3] }),
+    ),
+    ...Array.from({ length: 8 }, (_, i) =>
+      box(15.99, 0.001, 0.011, "#cdb99f", { pos: [0, 0.0015, i - 1] }),
+    ),
+  ];
+  for (const side of [-1, 1]) {
+    const post = x + side * 1.154;
+    p.push(
+      // ランタン、蹴込みと真鍮の縁。支柱は敷地の歩行範囲外。
+      box(0.31, 2.48, 0.344, plaster, { pos: [post, 1.24, z - 0.074] }),
+      box(0.345, 0.25, 0.365, "#9c7e65", { pos: [post, 0.125, z - 0.064] }),
+      box(0.162, 0.544, 0.053, metal, { pos: [post, 1.577, z + 0.109] }),
+      box(0.117, 0.459, 0.065, gold, { pos: [post, 1.577, z + 0.138] }),
+      box(0.1, 0.409, 0.084, "#ffe3a0", { pos: [post, 1.577, z + 0.16] }),
+      box(0.059, 0.175, 0.074, metal, { pos: [x + side * 0.668, 2.654, z + 1.008] }),
+      box(0.025, 0.445, 0.042, gold, { pos: [x + side * 0.074, 1.111, z + 0.131] }),
+      ...[0.894, 1.328].map((y) =>
+        box(0.029, 0.029, 0.055, metal, { pos: [x + side * 0.074, y, z + 0.106] }),
+      ),
+      cyl(0.118, 0.035, metal, { pos: [x + side * 0.816, 2.47, z + 0.684] }, 12),
+      cyl(0.084, 0.032, "#ffdda1", { pos: [x + side * 0.816, 2.453, z + 0.684] }, 12),
+    );
+  }
+  // 道路側の木格子と、低い石の花台。掲示板・郵便受け・宅配箱にかからない範囲。
+  for (const [cx, w] of [
+    [-5.32, 0.527],
+    [-3.092, 1.355],
+    [2.405, 0.77],
+  ] as const) {
+    p.push(box(w, 2.474, 0.134, metal, { pos: [cx, 1.237, z - 0.104] }));
+    const n = Math.round(w / 0.106);
+    for (let i = 0; i < n; i++)
+      p.push(
+        box(0.061, 2.35, 0.055, i % 4 === 0 ? "#bd8659" : oak, {
+          pos: [cx - w / 2 + (w * (i + 0.5)) / n, 1.258, z - 0.004],
+        }),
+      );
+  }
+  for (let i = 0; i < 4; i++) {
+    p.push(box(3.47, 0.009, 0.008, "#c6ad92", { pos: [-2.45, 0.14 + i * 0.137, z + 0.019] }));
+  }
+  // 植栽は既存の壁に寄せて、歩ける範囲 (z + 0.3 以降) の手前で収める。
+  for (const cx of [-5.328, 2.405]) {
+    p.push(
+      box(0.484, 0.357, 0.23, "#bc8062", { pos: [cx, 0.183, z + 0.13] }),
+      box(0.508, 0.054, 0.247, "#daaa80", { pos: [cx, 0.369, z + 0.131] }),
+    );
+    for (let i = 0; i < 4; i++) {
+      const stem = cx - 0.18 + i * 0.12;
+      const y = 0.55 + 0.088 * Math.sin(2 * i);
+      p.push(
+        box(0.022, 0.234, 0.029, "#517245", { pos: [stem, 0.484, z + 0.134] }),
+        ...[-1, 1].map((s) =>
+          box(0.077, 0.154, 0.083, s === 1 ? "#76a465" : "#427851", {
+            pos: [stem + s * 0.039, y - 0.088, z + 0.153],
+            rot: [0, 0, -0.68 * s],
+          }),
+        ),
+        cyl(
+          0.063,
+          0.055,
+          i % 2 === 0 ? "#de6280" : "#ffd3b3",
+          { pos: [stem, y + 0.035, z + 0.183], rot: [Math.PI / 2, 0, 0] },
+          7,
+        ),
+        cyl(
+          0.022,
+          0.028,
+          "#fdd077",
+          { pos: [stem, y + 0.035, z + 0.208], rot: [Math.PI / 2, 0, 0] },
+          6,
+        ),
+      );
+    }
+  }
+  return p;
+}
+
 export function ApartmentFront() {
   // 建物・となりの 家・へいの 外の 地面（広場の タイルの 下と 奥。すきまから 空が 見えないように）
   const ground = useMemo(() => {
     const d = ROAD_Z - (FRONT_Z - 16);
-    return block(44, 0.02, d, "#e3dccf", { pos: [0, -0.035, ROAD_Z - d / 2] });
+    return merge([
+      block(44, 0.02, d, "#e3dccf", { pos: [0, -0.035, ROAD_Z - d / 2] }),
+      ...portico(),
+    ]);
   }, []);
   useEffect(() => () => ground.dispose(), [ground]);
   return (
