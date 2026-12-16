@@ -19,6 +19,8 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
   const [text, setText] = useState("");
   const [hint, setHint] = useState(false);
   const [result, setResult] = useState<"ok" | "retry" | null>(null);
+  /** うまく いかなかった 回数（3回で お手本と「つぎへ 進む」を 出す。行き止まりに しない）。 */
+  const [fails, setFails] = useState(0);
 
   const check = () => {
     const ok = repeatOk(text, w.check, w.need);
@@ -29,6 +31,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
       answer: text,
       result: ok ? "ok" : "ng",
     });
+    if (!ok) setFails((n) => n + 1);
     setResult(ok ? "ok" : "retry");
   };
 
@@ -58,21 +61,27 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
           <div className="flex flex-wrap items-center gap-3">
             <p className="inline-flex items-center gap-2 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
               <span aria-hidden>✏️</span>
-              <RubyText text={t("talk.write.badge")} />
+              <RubyText text={talk.asking ? t("talk.write.askBadge") : t("talk.write.badge")} />
             </p>
-            <button
-              type="button"
-              className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
-              onClick={() => setHint((h) => !h)}
-              data-testid="talk-write-hint"
-            >
-              <RubyText text={t("talk.hint")} />
-            </button>
+            {talk.asking ? (
+              <p className="text-ink text-lg font-bold" data-testid="talk-pattern">
+                <RubyText text={`${t("talk.pattern")} ${fill(w.hint, vars)}`} />
+              </p>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+                onClick={() => setHint((h) => !h)}
+                data-testid="talk-write-hint"
+              >
+                <RubyText text={t("talk.hint")} />
+              </button>
+            )}
             <span className="text-cocoa text-sm font-bold">
               <RubyText text={t("talk.write.help")} />
             </span>
           </div>
-          {hint && (
+          {hint && !talk.asking && (
             <p className="text-ink text-lg font-bold">
               <RubyText text={`${t("talk.hintLead")} ${fill(w.hint, vars)}`} />
             </p>
@@ -118,6 +127,30 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
             </p>
           )}
         </div>
+
+        {result !== "ok" && fails >= 3 && (
+          <div
+            className="flex flex-col gap-2 rounded-2xl border-2 border-[#e0a25a] bg-[#fff4e0] p-3.5"
+            data-testid="talk-stuck"
+          >
+            <p className="text-lg font-extrabold text-[#b45a0c]">
+              <RubyText text={t("talk.stuck.typed")} />
+            </p>
+            <p className="text-ink text-lg font-bold" data-testid="talk-stuck-model">
+              <RubyText text={`${t("talk.stuck.model")} ${fill(w.hint, vars)}`} />
+            </p>
+            <div>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={onDone}
+                data-testid="talk-stuck-skip"
+              >
+                <RubyText text={t("talk.stuck.skip")} /> ▶
+              </button>
+            </div>
+          </div>
+        )}
 
         {result === "ok" && (
           <div className="flex flex-wrap items-center gap-3">
