@@ -7,6 +7,7 @@ import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { DressCodePanel } from "@/ui/hud/DressCodePanel";
 import { JugyoPanel } from "@/ui/hud/JugyoPanel";
 import { RouteMapQuiz } from "@/ui/hud/RouteMapQuiz";
+import { RouteSearchPanel } from "@/ui/hud/RouteSearchPanel";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { RubyText } from "@/ui/RubyText";
 import { t, type UiKey } from "@/lib/t";
@@ -108,6 +109,7 @@ export function Panels() {
         />
       )}
       {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
+      {panel.id === "route-search" && <RouteSearchPanel onDone={close} />}
       {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
       {panel.id === "jiko-prep" && <JikoPrepPanel onDone={close} />}
       {panel.id === "jugyo" && (

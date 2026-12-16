@@ -7,6 +7,7 @@ import type {
   GlassesStyle,
   Kigurumi,
 } from "@/lib/store";
+import { drapeHair, earScale, wornFaceShape } from "@/three/avatar-head";
 import { pastelize, type PastelOpts } from "@/factory/kit";
 
 /**
@@ -523,6 +524,7 @@ export function pickParts(scene: THREE.Object3D, cfg: AvatarConfig): AvatarParts
     hipR: at("joint_hip_R"),
   };
   const out: AvatarParts = { joints, body: [], head: [], armL: [], armR: [], legL: [], legR: [] };
+  const shape = wornFaceShape(cfg);
   scene.traverse((o) => {
     const src = o as THREE.Mesh;
     if (!src.isMesh) return;
@@ -551,6 +553,8 @@ export function pickParts(scene: THREE.Object3D, cfg: AvatarConfig): AvatarParts
       out.legR.push(m);
     } else if (/^(hair_|ear_|glasses_|acc_|kig_hood_|kig_inner_)/.test(name)) {
       m.position.copy(src.position).sub(joints.head);
+      if (isHair) m.geometry = drapeHair(src.geometry, m.position, cfg.hairStyle, shape);
+      if (name.startsWith("ear_")) m.position.x *= earScale(shape);
       out.head.push(m);
     } else {
       m.position.copy(src.position);
