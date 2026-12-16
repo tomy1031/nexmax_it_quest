@@ -1,0 +1,55 @@
+import { useEffect, useMemo } from "react";
+import * as THREE from "three";
+import { merge, FLAT } from "@/factory/kit";
+import { useSettings } from "@/lib/store";
+
+import type { Parts, PaintFloor } from "./drawing";
+// この工房が置くのは描画だけ。衝突やタップには参加させない。
+export function Detail({ make }: { make: (low: boolean) => Parts }) {
+  const low = useSettings((s) => s.quality === "low");
+  const geo = useMemo(() => merge(make(low)), [low, make]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  return <mesh geometry={geo} material={FLAT} raycast={() => null} />;
+}
+
+// 床の面に合わせて、照明・接地影・石材の粒と目地を1枚に焼く。座標はワールドと同じメートル。
+// XY平面を-X回転するため、絵の下側が手前（+z）。画像の追加読込・毎フレームの描き直しは不要。
+export function Surface({
+  extent,
+  y,
+  draw,
+}: {
+  extent: [number, number, number, number];
+  y: number;
+  draw: PaintFloor;
+}) {
+  const [x0, z0, x1, z1] = extent;
+  const low = useSettings((s) => s.quality === "low");
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    const w = x1 - x0,
+      d = z1 - z0,
+      s = Math.min(low ? 64 : 110, (low ? 768 : 1536) / Math.max(w, d));
+    canvas.width = Math.round(w * s);
+    canvas.height = Math.round(d * s);
+    const ctx = canvas.getContext("2d")!;
+    ctx.scale(canvas.width / w, canvas.height / d);
+    ctx.translate(-x0, -z0);
+    draw(ctx);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = low ? 1 : 4;
+    return map;
+  }, [x0, z0, x1, z1, low, draw]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <mesh
+      rotation={[-Math.PI / 2, 0, 0]}
+      position={[(x0 + x1) / 2, y, (z0 + z1) / 2]}
+      raycast={() => null}
+    >
+      <planeGeometry args={[x1 - x0, z1 - z0]} />
+      <meshBasicMaterial map={texture} alphaTest={0.5} toneMapped={false} />
+    </mesh>
+  );
+}
