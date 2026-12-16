@@ -3,7 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { gamePath, LIBRARY_PATH } from "@/app/library/paths";
 import { rememberLibraryBack } from "@/lib/library";
 import { useSettings } from "@/lib/store";
-import { t } from "@/lib/t";
+import { LoadingScreen } from "@/ui/LoadingMeter";
 
 const LibraryWorld = lazy(() => import("@/app/library/LibraryWorld"));
 /** 2D の たなの 画面（L1）。「かるい」画面と 3D が 動かない ときの ライブラリ。 */
@@ -19,14 +19,6 @@ function webglOk(): boolean {
   } catch {
     return false;
   }
-}
-
-function Loading() {
-  return (
-    <div className="grid h-full place-items-center">
-      <p className="text-ink animate-pulse text-lg font-bold">{t("loading")}</p>
-    </div>
-  );
 }
 
 /**
@@ -49,13 +41,13 @@ export default function LibraryHome({ game }: { game: string | null }) {
 
   if (quality === "low" || !gl) {
     return (
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<LoadingScreen />}>
         {game ? <LibraryGameScreen id={game} /> : <LibraryShelves />}
       </Suspense>
     );
   }
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<LoadingScreen />}>
       <LibraryWorld
         game={game}
         onGameChange={(g) => navigate(g ? gamePath(g) : LIBRARY_PATH)}

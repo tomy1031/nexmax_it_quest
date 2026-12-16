@@ -1,3 +1,4 @@
+import { LoadingMeter } from "@/ui/LoadingMeter";
 import { useEffect, useMemo, useState } from "react";
 import { logInput } from "@/lib/answers";
 import { fetchClassmates, type Classmate } from "@/lib/classmates";
@@ -118,6 +119,7 @@ export function TeamPanel({ onDone }: { onDone: () => void }) {
         <div className="cream-box flex flex-col gap-3 rounded-2xl p-4">
           {classmates === null ? (
             <p className="text-cocoa font-bold">
+              <LoadingMeter />
               <RubyText text={t("team.loading")} />
             </p>
           ) : useList ? (

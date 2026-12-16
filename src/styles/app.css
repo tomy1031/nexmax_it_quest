@@ -900,3 +900,26 @@ input:focus-visible {
 .shake-input {
   animation: shake-input 0.3s;
 }
+
+/* 進み具合が計れない時も、帯が両端で見えなくならないようにする。 */
+@keyframes loading-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(150%);
+  }
+}
+
+[role="progressbar"]:not([aria-valuenow]) > .loading-fill {
+  width: 40%;
+  animation: loading-sweep 1s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [role="progressbar"]:not([aria-valuenow]) > .loading-fill {
+    width: 100%;
+    animation: none;
+    background: repeating-linear-gradient(120deg, #1686c2 0 9px, #e5eeeb 9px 15px);
+  }
+}
