@@ -7723,7 +7723,8 @@
         "text": "Approve したので、マージして ください。",
         "where": "レビューの コメント"
       },
-      "example": "レビューの あとで マージします。"
+      "example": "レビューの あとで マージします。",
+      "img": "merge.webp"
     },
     {
       "id": "code",
@@ -7737,7 +7738,8 @@
         "text": "コードを 修正する",
         "where": "レビューの コメント"
       },
-      "example": "コードの 3行目を 直しました。"
+      "example": "コードの 3行目を 直しました。",
+      "img": "code.webp"
     },
     {
       "id": "kuhaku",
@@ -7747,7 +7749,8 @@
       "en": "blank space",
       "kind": "it",
       "jlpt": "N3",
-      "example": "名前の 前の 空白を 消します。"
+      "example": "名前の 前の 空白を 消します。",
+      "img": "kuhaku.webp"
     },
     {
       "id": "mondai",
@@ -7757,7 +7760,8 @@
       "en": "problem / issue",
       "kind": "work",
       "jlpt": "N4",
-      "example": "確認しました。問題 ありません。"
+      "example": "確認しました。問題 ありません。",
+      "img": "mondai.webp"
     },
     {
       "id": "midori",
@@ -7772,7 +7776,8 @@
         "text": "CIも、全部 緑に なりました！",
         "where": "レビューの コメント"
       },
-      "example": "新しく 足した 行は 緑です。"
+      "example": "新しく 足した 行は 緑です。",
+      "img": "midori.webp"
     },
     {
       "id": "tasu",
@@ -7783,7 +7788,8 @@
       "en": "to add",
       "kind": "life",
       "jlpt": "N4",
-      "example": "新しい 行を 1つ 足しました。"
+      "example": "新しい 行を 1つ 足しました。",
+      "img": "tasu.webp"
     },
     {
       "id": "mijikai",
@@ -7798,7 +7804,8 @@
         "text": "質問には、理由を 短く 答えます。",
         "where": "レビューの コメント"
       },
-      "example": "返事は 短い 文で 書きます。"
+      "example": "返事は 短い 文で 書きます。",
+      "img": "mijikai.webp"
     },
     {
       "id": "tsutawaru",
@@ -7809,7 +7816,8 @@
       "en": "to get across (the other person understands)",
       "kind": "work",
       "jlpt": "N3",
-      "example": "何を 直したか、相手に 伝わります。"
+      "example": "何を 直したか、相手に 伝わります。",
+      "img": "tsutawaru.webp"
     },
     {
       "id": "daijobu",
@@ -7823,7 +7831,8 @@
         "text": "あわてなくて 大丈夫です。",
         "where": "本番で エラー"
       },
-      "example": "確認しました。大丈夫です。"
+      "example": "確認しました。大丈夫です。",
+      "img": "daijobu.webp"
     },
     {
       "id": "okiru",
@@ -7838,7 +7847,8 @@
         "text": "どんな ときに 起きるかを、調べて ください。",
         "where": "本番で エラー"
       },
-      "example": "スマホの 時だけ エラーが 起きます。"
+      "example": "スマホの 時だけ エラーが 起きます。",
+      "img": "okiru.webp"
     },
     {
       "id": "kasanaru",
@@ -7849,7 +7859,8 @@
       "en": "to overlap",
       "kind": "it",
       "jlpt": "N3",
-      "example": "帯が ボタンの 上に 重なって います。"
+      "example": "帯が ボタンの 上に 重なって います。",
+      "img": "kasanaru.webp"
     },
     {
       "id": "obi",
@@ -7859,7 +7870,8 @@
       "en": "banner (a long strip)",
       "kind": "it",
       "jlpt": "N2",
-      "example": "クーポンの 帯を 上に 動かしました。"
+      "example": "クーポンの 帯を 上に 動かしました。",
+      "img": "obi.webp"
     },
     {
       "id": "tojiru",
@@ -7869,7 +7881,8 @@
       "en": "to close",
       "kind": "it",
       "jlpt": "N4",
-      "example": "画面を 閉じて、もう一度 開きます。"
+      "example": "画面を 閉じて、もう一度 開きます。",
+      "img": "tojiru.webp"
     },
     {
       "id": "coupon",
@@ -7879,7 +7892,8 @@
       "en": "coupon",
       "kind": "life",
       "jlpt": "N3",
-      "example": "アプリの クーポンで 10% 安く なります。"
+      "example": "アプリの クーポンで 10% 安く なります。",
+      "img": "coupon.webp"
     },
     {
       "id": "mitsukaru",
@@ -7894,7 +7908,8 @@
         "text": "だから、前の テストでは 見つかりませんでした。",
         "where": "本番で エラー"
       },
-      "example": "テストで バグが 見つかりました。"
+      "example": "テストで バグが 見つかりました。",
+      "img": "mitsukaru.webp"
     }
   ]
 }
