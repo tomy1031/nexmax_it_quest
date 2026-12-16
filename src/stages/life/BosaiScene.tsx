@@ -1,3 +1,4 @@
+import { ParkStreet } from "@/stages/travel-art/boulevard";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -203,6 +204,7 @@ export function BosaiScene() {
       <ambientLight intensity={0.55} color="#fff9ff" />
       <color attach="background" args={["#bfe6ff"]} />
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
+      <ParkStreet />
       <mesh geometry={building} material={FLAT} raycast={() => null} />
       <mesh geometry={park} material={FLAT} raycast={() => null} />
       <mesh geometry={across} material={FLAT} raycast={() => null} />

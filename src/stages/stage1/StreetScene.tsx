@@ -1,3 +1,4 @@
+import { Boulevard } from "@/stages/travel-art/boulevard";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -199,6 +200,7 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
       <WalkSurface size={[60, 20]} center={[20, 2]} />
 
       <Town />
+      <Boulevard rain={rain} />
       <Walkers people={rain ? RAIN_WALKERS : WALKERS} />
       {rain && (
         <>

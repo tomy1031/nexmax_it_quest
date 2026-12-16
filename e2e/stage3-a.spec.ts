@@ -14,16 +14,16 @@ test("ステージ3 その1: 配属から 山本社長に あいさつして 席
   page.on("pageerror", (e) => errors.push(e.message));
   await setupStage3(page);
 
-  // ステージ選択（質問を クリアする 前は 3は 開かない。開発の ?unlock=1 で 開く）
+  // ステージ選択（SES の 面接を クリアする 前は 3は 開かない。開発の ?unlock=1 で 開く）
   await page.goto("/stages");
-  await page.getByTestId("area-tab-week1end").click();
+  await page.getByTestId("area-tab-aoba").click();
   await page.getByTestId("stage-tab-3").click();
   await expect(page.getByTestId("stage-card-3")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("stage3-start")).toBeDisabled();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${SHOTS}/s3-stages-locked.png` });
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-week1end").click();
+  await page.getByTestId("area-tab-aoba").click();
   await page.getByTestId("stage-tab-3").click();
   await expect(page.getByTestId("stage3-start")).toBeEnabled();
   await page.waitForTimeout(1500);

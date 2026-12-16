@@ -1,18 +1,18 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { AREAS } from "@/app/stage-order";
+import { AREA_DEFS } from "@/app/stage-order";
 import { Craft, earth, frame, type Site } from "@/three/planet/craft";
-import { district, districtAnchor } from "@/three/planet/facades";
+import { district, districtAnchor, districtLookOf } from "@/three/planet/facades";
 import { AREA_GLOBE_COORDS, PLANET_RADIUS } from "@/three/planet/planet-layout";
 import { river, waterfront } from "@/three/planet/quays";
 import { loopRailPoint } from "@/three/planet/rail-path";
 import { Vector3 } from "three";
 
 describe("大阪の川辺の模型", () => {
-  it("8個の札はすべて別の絵で、各玄関は従来のエリア位置と一致する", () => {
-    expect(new Set(AREAS.map((area) => area.iconImg)).size).toBe(8);
-    for (const { id, iconImg } of AREAS) {
+  it("札の絵は建物と同じ形の絵で、各玄関はエリアの座標と一致する", () => {
+    for (const { id, iconImg } of AREA_DEFS) {
       expect(existsSync("public/" + iconImg)).toBe(true);
+      expect(iconImg).toBe(`img/ui/district-${districtLookOf[id]}.webp`);
       const { site, yaw, lift, tilt } = districtAnchor(id);
       const { lon, lat } = AREA_GLOBE_COORDS[id];
       expect(site).toEqual([lon, lat]);
@@ -23,7 +23,7 @@ describe("大阪の川辺の模型", () => {
     }
   });
   it.each([true, false])("軽量=%s で建物ごとに一つの有限な描画メッシュを生成", (low) => {
-    for (const { id } of AREAS) {
+    for (const { id } of AREA_DEFS) {
       const block = new Craft(false, low);
       district(block, id);
       const geom = block.build();
@@ -33,6 +33,15 @@ describe("大阪の川辺の模型", () => {
       expect(geom.boundingSphere!.radius).toBeLessThan(0.89);
       geom.dispose();
     }
+  });
+  it("エリアの建物どうしは重ならない", () => {
+    const ids = AREA_DEFS.map((a) => a.id);
+    for (const a of ids)
+      for (const b of ids)
+        if (a < b)
+          expect(
+            earth(districtAnchor(a).site).distanceTo(earth(districtAnchor(b).site)),
+          ).toBeGreaterThan(0.6);
   });
   it("川は裏側でも連続し、列車の周回路に重ならない", () => {
     const rail = new Vector3();

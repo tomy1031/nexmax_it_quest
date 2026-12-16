@@ -1,3 +1,4 @@
+import { LifeFinish } from "./LifeFinish";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
@@ -282,6 +283,7 @@ export function SampleShopScene() {
       <Lights preset="room" />
       <color attach="background" args={["#fff3d6"]} />
       <mesh geometry={geo} material={FLAT} />
+      <LifeFinish kind="sample" />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
 
       {/* 店の 名前（おくの かべ）と、ケースの 上の「食品サンプル」の 札 */}

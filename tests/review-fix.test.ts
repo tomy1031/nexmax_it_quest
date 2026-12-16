@@ -11,6 +11,12 @@ import { findGloss } from "@/lib/gloss";
 
 /** N5 目線の 見直し（2026-12-15）で そろえた 時刻・日付と、足した ことばの 助け。 */
 const steps = dayClock.days[0]!.steps;
+/**
+ * 研修（13:00）と 依頼（15:30）は、ステージの 並びを エリアごとに した 時に
+ * 1日目の 時計から はずした（それぞれの エリアの ステージに なった）。時刻は 台本の 方で そろえる。
+ */
+const SECURITY_TIME = "13:00";
+const IRAI_TIME = "15:30";
 const toMin = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   return h! * 60 + m!;
@@ -33,8 +39,8 @@ describe("1日目の 時刻が そろって いる", () => {
     const bug = kintai.today.events.find((e) => e.label.includes("バグ"));
     expect(toMin(bug!.at)).toBe(toMin(steps.stage2.time));
   });
-  it("先輩の 依頼の はじめの セリフは、1日の 時計と 同じ 15:30", () => {
-    expect(steps.irai.time).toBe("15:30");
+  it("先輩の 依頼の はじめの セリフは 15:30", () => {
+    expect(IRAI_TIME).toBe("15:30");
     expect(texts(irai)).toContain("午後 3時30分です。");
     expect(texts(irai)).not.toContain("午後 4時です。");
   });
@@ -44,7 +50,7 @@ describe("1日目の 時刻が そろって いる", () => {
     const times = [...JSON.stringify(rest).matchAll(/"time":"(\d\d:\d\d)"/g)].map((m) => m[1]!);
     expect(times.length).toBeGreaterThan(3);
     for (const x of times) expect(toMin(x)).toBeLessThan(toMin(steps.stage2.time));
-    expect(toMin(security.report.time)).toBeGreaterThanOrEqual(toMin(steps.security.time));
+    expect(toMin(security.report.time)).toBeGreaterThanOrEqual(toMin(SECURITY_TIME));
     expect(toMin(security.report.time)).toBeLessThan(toMin(steps.stage2.time));
   });
   it("日報（2日目）の 日付は、2日目の ほかの ステージと 同じ", () => {

@@ -12,7 +12,7 @@ import {
 import { FAKE_PROFILE_ID, type FakeProgress } from "@/lib/progress-fake";
 
 /**
- * 顔写真を 先生に 見せる（docs/design/05_先生の画面.md §12）。
+ * 顔写真を 先生に 見せる（docs/design/05_先生の画面.md §13）。
  * 置き場は 非公開の バケット itquest-photos、パスは <uid>/face.webp、見られる のは 本人と 先生だけ。
  */
 describe("顔写真を 先生に 見せる", () => {
