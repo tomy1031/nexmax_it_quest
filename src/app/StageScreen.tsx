@@ -38,6 +38,7 @@ import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
 import idoShiruJson from "@content/stages/ido-shiru.json";
 import idoChosaJson from "@content/stages/ido-chosa.json";
+import idoKikakuJson from "@content/stages/ido-kikaku.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -76,6 +77,7 @@ const STAGES: Record<string, StageFile> = {
   skillsheet: skillsheetJson as StageFile,
   "ido-shiru": idoShiruJson as StageFile,
   "ido-chosa": idoChosaJson as StageFile,
+  "ido-kikaku": idoKikakuJson as StageFile,
   kyuryo: kyuryoJson as StageFile,
   kintai: kintaiJson as StageFile,
   yukyu: yukyuJson as StageFile,

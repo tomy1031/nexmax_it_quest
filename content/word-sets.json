@@ -227,6 +227,81 @@
         ["ticket", "nedan"],
         ["monogatari", "rekishi"]
       ]
+    },
+    {
+      "id": "w22",
+      "label": "第22週",
+      "title": "物語と 売り方",
+      "case": "自社開発 IDO",
+      "test": 21,
+      "words": [
+        {
+          "id": "nedan"
+        },
+        {
+          "id": "kau"
+        },
+        {
+          "id": "riyu"
+        },
+        {
+          "id": "gohoubi"
+        },
+        {
+          "id": "mise"
+        },
+        {
+          "id": "noseru"
+        },
+        {
+          "id": "kimeru"
+        },
+        {
+          "id": "suji"
+        },
+        {
+          "id": "jijitsu"
+        },
+        {
+          "id": "ninzu"
+        },
+        {
+          "id": "monogatari"
+        },
+        {
+          "id": "muryo"
+        },
+        {
+          "id": "kankokyaku"
+        },
+        {
+          "id": "taiken"
+        },
+        {
+          "id": "omiyage"
+        },
+        {
+          "id": "kikaku"
+        },
+        {
+          "id": "rekishi"
+        },
+        {
+          "id": "erabu"
+        },
+        {
+          "id": "chizu"
+        },
+        {
+          "id": "mihon"
+        }
+      ],
+      "apart": [
+        ["nedan", "kau"],
+        ["mise", "omiyage"],
+        ["monogatari", "rekishi"],
+        ["jijitsu", "rekishi"]
+      ]
     }
   ]
 }

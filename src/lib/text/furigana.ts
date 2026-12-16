@@ -228,7 +228,12 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
                         /[うるくすつむぶぐ] ?$/.test(text.slice(Math.max(0, i - 2), i))) &&
                       !KANJI.test(text[i + 1] ?? "")
                     ? "ひ"
-                    : text[i] === "人" && i > 0 && /[3-9３-９]/.test(text[i - 1] ?? "")
+                    : text[i] === "人" &&
+                        i > 0 &&
+                        // 3〜9人・10人・100人・11人（1人・2人は ひとり・ふたり）
+                        (/[03-9０３-９]/.test(text[i - 1] ?? "") ||
+                          (/[12１２]/.test(text[i - 1] ?? "") &&
+                            /[0-9０-９]/.test(text[i - 2] ?? "")))
                       ? "にん"
                       : null;
     if (prefixReading) {

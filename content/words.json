@@ -7554,6 +7554,93 @@
       "jlpt": "N5",
       "used": { "text": "でも、危ない 所には 置けません。", "where": "現地調査" },
       "example": "道の 真ん中で 止まると 危ないです。"
+    },
+    {
+      "id": "jijitsu",
+      "word": "事実",
+      "icon": "📜",
+      "easy": "本当に あった ことです。",
+      "en": "fact",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "事実の カードを 見て 書きます。",
+        "where": "物語と 売り方"
+      },
+      "example": "物語は 事実を 見て 書きます。"
+    },
+    {
+      "id": "kau",
+      "word": "買う",
+      "forms": ["買います", "買って", "買いました"],
+      "icon": "🛒",
+      "easy": "お金を 払って、物を もらう ことです。",
+      "en": "to buy",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "選ぶと、買う 人の 数が 出ます。",
+        "where": "物語と 売り方"
+      },
+      "example": "駅で チケットを 買います。"
+    },
+    {
+      "id": "mise",
+      "word": "店",
+      "icon": "🏪",
+      "easy": "物を 売る 所です。",
+      "en": "shop, store",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "最後に、地図に のせる 店です。",
+        "where": "物語と 売り方"
+      },
+      "example": "駅の 前に 小さい 店が あります。"
+    },
+    {
+      "id": "noseru",
+      "word": "のせる",
+      "forms": ["のせます", "のせて", "のせました"],
+      "icon": "📌",
+      "easy": "地図や 紙に 書いて 入れる ことです。",
+      "en": "to put on (a map, a list)",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "観光客が うれしい 店を のせましょう。",
+        "where": "物語と 売り方"
+      },
+      "example": "地図に 店の 名前を のせます。"
+    },
+    {
+      "id": "gohoubi",
+      "word": "ごほうび",
+      "icon": "🏅",
+      "easy": "よく できた 人に あげる 物です。",
+      "en": "reward, prize",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "最後は、ごほうびです。",
+        "where": "物語と 売り方"
+      },
+      "example": "全部 回った 人に、ごほうびを あげます。"
+    },
+    {
+      "id": "kimeru",
+      "word": "決める",
+      "forms": ["決めます", "決めて", "決めました"],
+      "icon": "✅",
+      "easy": "どれに するか、1つに する ことです。",
+      "en": "to decide",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "次は、売り方を 決めます。",
+        "where": "物語と 売り方"
+      },
+      "example": "チームで 値段を 決めます。"
     }
   ]
 }

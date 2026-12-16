@@ -27,6 +27,8 @@ const JikoTimeScreen = lazy(() =>
 );
 // 単語 セットと 単語 テスト（授業で 配る 20語。docs/design/04_ことばと読む補助.md §12）
 const WordSetsScreen = lazy(() => import("@/app/WordSetsScreen"));
+// チームの 企画シート（プノンペンの IDO。授業の チーム課題。docs/design/19_案件の構成.md §25-5）
+const IdoTeamScreen = lazy(() => import("@/app/IdoTeamScreen"));
 
 function Loading() {
   return (
@@ -85,6 +87,11 @@ export function App() {
                 <StageScreen stageId={params.id} />
               </NeedSetup>
             )}
+          </Route>
+          <Route path="/ido-team">
+            <NeedSetup>
+              <IdoTeamScreen />
+            </NeedSetup>
           </Route>
           <Route path="/certificate/:id">
             {(params) => <CertificatePage stageId={params.id} />}

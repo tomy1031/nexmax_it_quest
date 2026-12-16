@@ -204,6 +204,8 @@ export const panelId = z.enum([
   "ido",
   /** 現地調査（ido-chosa）で 選んだ 理由を 1文で 書く（mode: why。docs/design/19_案件の構成.md §24-2）。 */
   "ido-chosa",
+  /** 企画シート（ido-kikaku。mode: story1 = 最初の スポットの 物語だけ ／ story ／ free ／ price ／ shop ／ reward。docs/design/19_案件の構成.md §25）。 */
+  "ido-plan",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -2992,8 +2994,29 @@ export const idoChosaSpot = z.object({
   text: learnerText,
   /** もう 1文（あれば）。 */
   more: learnerText.optional(),
+  /** 「だれが」の 事実（あれば。企画シートの 事実の カードに 出す。docs/research/大阪城.md の 確かめた 事実だけ）。 */
+  fact: learnerText.optional(),
   en: z.string().min(1),
   icon: z.string().min(1),
+});
+/** 物語と 売り方（ido-kikaku）の 材料（docs/design/19_案件の構成.md §25）。 */
+export const idoKikaku = z.object({
+  /** ヘンディさんの 見本の 1文を「いつ・だれが・何を」に 分けた 物（型の 札に 出す）。 */
+  sample: z.object({
+    spot: learnerText,
+    itsu: learnerText,
+    dare: learnerText,
+    nani: learnerText,
+  }),
+  /** 値段の 3つと、無料の 物語を 見た 100人の うち 買う 人（作り物の 見こみ）。 */
+  prices: z
+    .array(
+      z.object({
+        price: z.number().int().min(1),
+        buyers: z.number().int().min(0).max(100),
+      }),
+    )
+    .length(3),
 });
 export const idoPlace = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -3005,6 +3028,8 @@ export const idoPlace = z.object({
   shops: z.array(idoShop),
   /** 現地調査の スポットの 候補（ゲームの 中の 場所だけ）。 */
   spots: z.array(idoChosaSpot).optional(),
+  /** 物語と 売り方の 材料（ゲームの 中の 場所だけ）。 */
+  kikaku: idoKikaku.optional(),
 });
 export const idoFile = z.object({
   $comment: z.string().optional(),

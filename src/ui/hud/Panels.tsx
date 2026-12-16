@@ -46,6 +46,7 @@ import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
 import { IdoPanel } from "@/ui/hud/IdoPanel";
 import { IdoChosaPanel } from "@/ui/hud/IdoChosaPanel";
+import { IdoPlanPanel } from "@/ui/hud/IdoPlanPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -84,6 +85,9 @@ export function Panels() {
   // スキルシートを 書く・見本を 読む（作業の 画面なので 画面 いっぱい。docs/design/12 §7）
   if (panel.id === "skillsheet")
     return <SkillSheetPanel key={panel.mode} mode={panel.mode} onDone={close} />;
+  // 企画シート（作業の 画面なので 画面 いっぱい。docs/design/19_案件の構成.md §25）
+  if (panel.id === "ido-plan")
+    return <IdoPlanPanel key={panel.mode} mode={panel.mode} onDone={close} />;
   // 自己紹介タイムを 聞く（先生の「次へ 進む」まで 待つ。docs/design/17_自己紹介.md）
   if (panel.id === "jiko-listen") return <JikoListenPanel onDone={close} />;
   return (

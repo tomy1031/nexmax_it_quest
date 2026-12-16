@@ -12,7 +12,9 @@ export type IdoMode =
   | { kind: "story"; id: string }
   | { kind: "ticket" }
   | { kind: "map" }
-  | { kind: "write" };
+  | { kind: "write" }
+  /** 自分の 企画シートの 物語を スマホで 見る（ido-kikaku の 最後。§25-2）。 */
+  | { kind: "mine" };
 
 /** 物語の id が ある 場所（無ければ 最初の 場所）。 */
 export function idoPlaceOfStory(data: IdoData, storyId: string): IdoPlace {
@@ -128,4 +130,89 @@ export function idoPassers(g: IdoGround, x: number, z: number): number {
     best = Math.max(best, n);
   }
   return Math.round(best / 5) * 5;
+}
+
+// ── 物語と 売り方（ido-kikaku）。物語の 判定（docs/design/19_案件の構成.md §25-3） ──
+
+/** 物語は 3文まで・1文 30字まで（空白は 数えない。11 §4-4）。 */
+export const IDO_STORY_LINES = 3;
+export const IDO_STORY_MAX = 30;
+
+/** 1文の 字の 数（空白は 数えない）。 */
+export function idoLineLength(line: string): number {
+  return [...line.replace(/\s/g, "")].length;
+}
+
+/**
+ * 物語に 足りない 物（1つだけ 伝える。直した 文は 出さない。11 §4-6）。
+ * empty = 何も 書いて いない ／ jp = 日本語で ない 文が ある ／ long = 30字を こえる 文が ある ／
+ * itsu・dare・nani = 「いつ・だれが・何を」の どれかが 無い。
+ */
+export type IdoStoryMiss = "empty" | "jp" | "long" | "itsu" | "dare" | "nani";
+
+export interface IdoStoryJudge {
+  miss: IdoStoryMiss | null;
+  /** jp・long の とき、何文目か（0から）。 */
+  line?: number;
+  source: "rule" | "ai";
+}
+
+/** いつ: 年・時代・季節・朝や 夜・今・昔 など。 */
+const ITSU =
+  /[0-9０-９]\s*(年|世紀|月|日|時)|時代|昔|むかし|今|いま|毎朝|毎日|毎年|春|夏|秋|冬|朝|昼|夜|年前|年代/;
+/** だれが: 「〜が」「〜は」（文の 頭では ない 所）。 */
+const DARE = /\S\s*(が|は)/;
+/** 何を: 「〜を」か、する ことの 形（ます・ました・ません）。 */
+const NANI = /を|ま(した|す|せん)/;
+
+/** 3文を まとめて 見る（「いつ・だれが・何を」は 3文の どこかに あれば よい）。 */
+export function idoStoryParts(lines: readonly string[]): {
+  itsu: boolean;
+  dare: boolean;
+  nani: boolean;
+} {
+  const body = lines.map((l) => l.trim()).filter(Boolean);
+  return {
+    itsu: body.some((l) => ITSU.test(l)),
+    dare: body.some((l) => DARE.test(l)),
+    nani: body.some((l) => NANI.test(l)),
+  };
+}
+
+/** 形の 決まり（AI でも 変えない 所）: 空・日本語で ない・長すぎる。 */
+export function idoStoryShapeMiss(
+  lines: readonly string[],
+): { miss: "empty" | "jp" | "long"; line?: number } | null {
+  const body = lines.map((l) => l.trim());
+  if (!body.some(Boolean) || body.join("").match(JA) === null) return { miss: "empty" };
+  for (let i = 0; i < body.length; i += 1) {
+    const l = body[i]!;
+    if (l && (l.match(JA) ?? []).length < 2) return { miss: "jp", line: i };
+  }
+  for (let i = 0; i < body.length; i += 1) {
+    if (idoLineLength(body[i]!) > IDO_STORY_MAX) return { miss: "long", line: i };
+  }
+  return null;
+}
+
+/** 決まりだけで 見る（キーが 無い・つながらない ときも これで 最後まで 進める）。 */
+export function judgeIdoStoryRule(lines: readonly string[]): IdoStoryJudge {
+  const shape = idoStoryShapeMiss(lines);
+  if (shape) return { ...shape, source: "rule" };
+  const p = idoStoryParts(lines);
+  const miss: IdoStoryMiss | null = !p.itsu ? "itsu" : !p.dare ? "dare" : !p.nani ? "nani" : null;
+  return { miss, source: "rule" };
+}
+
+// ── 値段と 買う 人の 見こみ（作り物の 式。§25-4） ──
+
+export interface IdoPriceRow {
+  price: number;
+  /** 無料の 物語を 見た 人 100人の うち、チケットを 買う 人（作り物）。 */
+  buyers: number;
+}
+
+/** 買う 人と お金の 合計（作り物）。 */
+export function idoSales(row: IdoPriceRow): { buyers: number; yen: number } {
+  return { buyers: row.buyers, yen: row.buyers * row.price };
 }

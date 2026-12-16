@@ -52,6 +52,7 @@ import security from "@content/stages/security.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import idoChosa from "@content/stages/ido-chosa.json";
+import idoKikaku from "@content/stages/ido-kikaku.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -133,6 +134,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   skillsheet: "handshake",
   "ido-shiru": "ticket",
   "ido-chosa": "magnifier",
+  "ido-kikaku": "memo",
 };
 
 /** ステージ数ごとの 曲がり道ノード座標（%）。左下の 3D アバターと重ならない 芝生エリアに 配置。 */
@@ -317,6 +319,7 @@ export function StageSelect() {
   const skillOpen = isOpen("skillsheet");
   const idoShiruOpen = isOpen("ido-shiru");
   const idoChosaOpen = isOpen("ido-chosa");
+  const idoKikakuOpen = isOpen("ido-kikaku");
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
@@ -1873,6 +1876,38 @@ export function StageSelect() {
                     />
                   )}
 
+                  {/* 自社開発：物語と 売り方（企画シート。docs/design/19_案件の構成.md §25） */}
+                  {tab === "ido-kikaku" && (
+                    <>
+                      <StageTicketCard
+                        stageNo="ido-kikaku"
+                        badgeKey="select.idoKikaku"
+                        stageId="ido-kikaku"
+                        stage={idoKikaku}
+                        stops={IDO_KIKAKU_STOPS}
+                        mascot="guide.webp"
+                        headerBg="bg-[linear-gradient(135deg,#ffe3d6_0%,#fff6ea_55%,#e8f6e0_100%)]"
+                        badgeBg="bg-[#a8432c]"
+                        unlocked={idoKikakuOpen}
+                        onHover={setHoverStart}
+                        go={(section) =>
+                          navigate(
+                            section ? `/stage/ido-kikaku?from=${section}` : "/stage/ido-kikaku",
+                          )
+                        }
+                      />
+                      {/* 授業の チーム課題（プノンペンの IDO）。ステージの 外から 開く（§25-5） */}
+                      <button
+                        type="button"
+                        className="btn btn-sky self-start"
+                        onClick={() => navigate("/ido-team")}
+                        data-testid="ido-team-open"
+                      >
+                        <RubyText text={t("idoTeam.open")} />
+                      </button>
+                    </>
+                  )}
+
                   {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
                   {tab === "denwa" && (
                     <StageTicketCard
@@ -2445,6 +2480,12 @@ const IDO_CHOSA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "magnifier", key: "idoChosa.stop1" },
   { img: "point", key: "idoChosa.stop2" },
   { img: "tag", key: "idoChosa.stop3" },
+];
+
+const IDO_KIKAKU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "idoKikaku.stop1" },
+  { img: "yen", key: "idoKikaku.stop2" },
+  { img: "smartphone", key: "idoKikaku.stop3" },
 ];
 
 const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [
