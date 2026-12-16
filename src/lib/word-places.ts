@@ -75,6 +75,7 @@ export type PlaceId = (typeof PLACES)[number];
 /** 3D の 場面 → 場所。 */
 const SCENE_PLACE: Record<SceneId, PlaceId> = {
   home: "town",
+  "home-night": "town",
   street: "town",
   "tennoji-concourse": "station",
   "tennoji-platform": "station",
