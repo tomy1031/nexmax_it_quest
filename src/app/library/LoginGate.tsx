@@ -3,7 +3,6 @@ import { useExitGame, useGameHost } from "@/app/library/game-host";
 import { BASE_URL } from "@/lib/env";
 import { useLibraryGate } from "@/lib/library-gate";
 import { t } from "@/lib/t";
-import { IconGear } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -49,11 +48,10 @@ function LoginNeeded() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => navigate("/settings")}
-            data-testid="library-gate-settings"
+            onClick={() => navigate("/")}
+            data-testid="library-gate-title"
           >
-            <IconGear className="h-5 w-5" />
-            <RubyText text={t("library.gate.settings")} />
+            <RubyText text={t("title.toLogin")} />
           </button>
           <button
             type="button"

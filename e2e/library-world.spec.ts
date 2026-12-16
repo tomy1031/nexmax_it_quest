@@ -158,8 +158,8 @@ test("ログインして いない ときは ゲーム機に ゲームを 出さ
   await page.goto("/library/game/waterfall-quest");
   await expect(page.getByTestId("library-login-gate")).toBeVisible();
   await expect(page.locator('[data-quest="slot"]')).toHaveCount(0);
-  await page.getByTestId("library-gate-settings").click();
-  await expect(page).toHaveURL(/\/settings$/);
+  await page.getByTestId("library-gate-title").click();
+  await expect(page).toHaveURL("/");
 
   // ゲームの ファイルを 直に 開くと、アプリの ライブラリへ もどされる
   await page.goto("/tools/kuuki-yomi/index.html");

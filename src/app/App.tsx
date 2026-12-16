@@ -1,11 +1,13 @@
-import { lazy, Suspense, useEffect } from "react";
-import { Redirect, Route, Router, Switch } from "wouter";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Redirect, Route, Router, Switch, useLocation } from "wouter";
 import { TitleScreen } from "@/app/TitleScreen";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { StoryScreen } from "@/app/StoryScreen";
 import { StageSelect } from "@/app/StageSelect";
 import { useSetupComplete } from "@/app/use-setup";
-import { ROUTER_BASE } from "@/lib/env";
+import { isSupabaseConfigured, ROUTER_BASE } from "@/lib/env";
+import { useAuth } from "@/lib/auth";
+import { isLoginReturn } from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Cheers } from "@/ui/Cheers";
@@ -43,7 +45,16 @@ function NeedSetup({ children }: { children: React.ReactNode }) {
   return ok ? <>{children}</> : <Redirect to="/" />;
 }
 
+// Supabase が URL の code を 消す 前に、ログインから 戻ったかを 覚える。
+const initialLoginReturn =
+  isSupabaseConfigured &&
+  typeof window !== "undefined" &&
+  isLoginReturn(window.location, ROUTER_BASE);
+
 export function App() {
+  const [loginReturn, setLoginReturn] = useState(initialLoginReturn);
+  const authReady = useAuth((s) => s.ready);
+  const session = useAuth((s) => s.session);
   const textScale = useSettings((s) => s.textScale);
   useEffect(() => {
     document.documentElement.style.fontSize = `${16 * textScale}px`;
@@ -67,7 +78,15 @@ export function App() {
         <Switch>
           <Route path="/" component={TitleScreen} />
           <Route path="/settings">
-            <SettingsScreen />
+            {loginReturn ? (
+              <LoginReturn
+                ready={authReady}
+                signedIn={Boolean(session)}
+                onDone={() => setLoginReturn(false)}
+              />
+            ) : (
+              <SettingsScreen />
+            )}
           </Route>
           <Route path="/story" component={StoryScreen} />
           <Route path="/dive">
@@ -124,4 +143,23 @@ export function App() {
       <Cheers />
     </Router>
   );
+}
+
+/** 設定を 開かずに、許可済み URL から タイトルへ 戻る。 */
+function LoginReturn({
+  ready,
+  signedIn,
+  onDone,
+}: {
+  ready: boolean;
+  signedIn: boolean;
+  onDone: () => void;
+}) {
+  const [, navigate] = useLocation();
+  useEffect(() => {
+    if (!ready) return;
+    navigate(signedIn ? "/" : "/?login=retry", { replace: true });
+    onDone();
+  }, [ready, signedIn, navigate, onDone]);
+  return <Loading />;
 }

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
+import { BASE_URL, isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
 
 /**
  * Google ログイン（Supabase）。設定が無いときは何もしない（デモモード）。
@@ -105,9 +105,10 @@ export async function signInWithGoogle(): Promise<void> {
   const supabase = await supabaseClient();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}settings` },
+    // すでに Supabase に 許可した URL。戻ったら アプリの タイトルを 開く。
+    options: { redirectTo: `${window.location.origin}${BASE_URL}settings` },
   });
-  if (error) useAuth.setState({ problem: "unreachable" });
+  if (error) throw error;
 }
 
 export async function signOut(): Promise<void> {
