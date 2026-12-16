@@ -102,6 +102,8 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
     },
     walk: rain ? [SIDEWALK, CROSSING, FAR_SIDE] : [SIDEWALK],
     shots: {
+      // 向かいの 神社の 上の ピンと 札（町の 場所の 印の 説明。tomy さん 2026-12-16）
+      "basho-pin": { pos: [-0.6, 2.3, 2.2], look: [2.4, 3.9, 14.3], fov: 50 },
       "ped-signal": { pos: [25.2, 1.9, 2.4], look: [36.9, 2.9, 0.25], fov: 26 },
       "push-button": { pos: [26.62, 1.24, 0.58], look: [27.18, 1.14, 0.25], fov: 30 },
       // 車の信号と、矢印の方向へ曲がる車が いっしょに見える（tomy さん 2026-11-23）

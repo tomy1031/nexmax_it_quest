@@ -110,3 +110,94 @@ test("町の 場所の ピンを 押すと カードが 出て、ずかんに �
 
   expect(errors).toEqual([]);
 });
+
+/**
+ * tomy さん 2026-12-16「何を 指して いるのか わからない」→ ピンの 上に 場所の 名前の 札を 出し、
+ * 町の 道に 出た ときに ネクマックスが 一度だけ ピンの 説明を する（閉じたら いつもの 流れに もどる）。
+ */
+test("町の 道に 出ると ネクマックスが ピンを 説明し、ピンの 上に 名前の 札が 出る", async ({
+  page,
+}) => {
+  test.setTimeout(4 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+    );
+    localStorage.setItem(
+      "nexmax-it-quest:game",
+      JSON.stringify({
+        state: { profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: false }, whys: [] },
+        version: 5,
+      }),
+    );
+  });
+  await page.goto("/stage/stage1?from=s04-crossing&fast=1");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+
+  const dialogue = page.getByTestId("dialogue");
+  const preview = page.getByTestId("word-preview-go");
+  // 「この 場面の ことば」の 札と、前の セリフを 閉じながら、ピンの 説明まで 進む
+  await expect
+    .poll(
+      async () => {
+        if (await preview.isVisible())
+          await preview.click({ force: true, timeout: 5000 }).catch(() => {});
+        const text =
+          (await dialogue.count()) > 0
+            ? ((await dialogue.textContent({ timeout: 2000 }).catch(() => "")) ?? "")
+            : "";
+        if (text.includes("ピン")) return "pin";
+        if (await page.getByTestId("dialogue-next").isVisible())
+          await page
+            .getByTestId("dialogue-next")
+            .click({ force: true, timeout: 5000 })
+            .catch(() => {});
+        return "wait";
+      },
+      { timeout: 120000, intervals: [700] },
+    )
+    .toBe("pin");
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (
+            window as unknown as { __quest: { play: () => { focus: string | null } } }
+          ).__quest.play().focus,
+      ),
+    )
+    .toBe("basho-pin");
+  // 家の 前から 向かいの 神社（と バス停・銭湯）の 札が 見える。遠い 商店街・公園の 札は 出ない
+  const tags = () =>
+    page.evaluate(() =>
+      (window as unknown as { __quest: { bashoTags: () => string[] } }).__quest.bashoTags(),
+    );
+  await expect.poll(tags, { timeout: 30000 }).toContain("basho-jinja");
+  expect(await tags()).not.toContain("basho-shotengai");
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${SHOTS}/town-basho-guide.png` });
+
+  // 2つの セリフを 閉じると、いつもの「左へ まっすぐ 歩こう」に もどる
+  await page.getByTestId("dialogue-next").click();
+  await expect(dialogue).toContainText("説明");
+  await page.getByTestId("dialogue-next").click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (
+            window as unknown as { __quest: { play: () => { waitingFor: string | null } } }
+          ).__quest.play().waitingFor,
+      ),
+    )
+    .toBe("reach:crosswalk-stop");
+  // 札は 進む 間も 出たまま（寄り道は 自由）
+  expect(await tags()).toContain("basho-jinja");
+  await page.screenshot({ path: `${SHOTS}/town-basho-tags.png` });
+  expect(errors).toEqual([]);
+});
