@@ -275,8 +275,9 @@ const BUG_TASKS_SKIP = new Set([
   if (data) {
     parsed.set(path, data);
     for (const task of data.tasks) {
-      if (!existsSync(join(ROOT, "public", task.site))) {
-        errors.push(`${path}: テスト画面の HTML が 無い public/${task.site}`);
+      const site = join("src/ui/hud/tester-sites", task.site.replace(/^tools\/bug_report\//, ""));
+      if (!existsSync(join(ROOT, site))) {
+        errors.push(`${path}: テスト画面の HTML が 無い ${site}`);
       }
     }
   }

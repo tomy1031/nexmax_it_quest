@@ -20,7 +20,7 @@ const BASE = import.meta.env.BASE_URL;
 /**
  * NMChat（Slack のような会社のチャット。企画メモ）。
  * mode="onboarding" のときは、読む チャンネル（channel。無ければ #onboarding）を開くまで「とじる」を出さない（読まずに先へ進まない）。
- * ステージ2の #aoba-project は、ステージ2に 入ってから 出す（ステージ1で 先の 話を 見せない）。
+ * 仕事の チャンネルは、その ステージに 入ってから 出す（先の 話を 見せない）。
  * post（content/renraku.json の id。台本の mode「post:<id>」）が ある ときは、その チャンネルを 開いて、
  * 下に 自分で 書く 欄を 出す。送って 合格すると、自分の 文・メンバーの 返事・リアクションが 出て「とじる」が 出る
  * （docs/design/19_案件の構成.md §3）。
@@ -59,6 +59,14 @@ export function NMChat({
   const nickname = useGame((s) => s.profile.nickname);
   const [read, setRead] = useState(mode === "view");
   const scroller = useRef<HTMLDivElement | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusMessage = useRef(false);
+  useEffect(() => {
+    if (focusMessage.current) {
+      heading.current?.focus();
+      focusMessage.current = false;
+    }
+  }, [channel]);
   // 送った あと、返事を 1つずつ 出し、最後に リアクションを 付けて「とじる」を 出す
   useEffect(() => {
     if (!sent || !postItem || !post) return;
@@ -85,7 +93,9 @@ export function NMChat({
     const el = scroller.current;
     if (el && sent) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [sent, shownReplies, reacted]);
-  const current = CHAT.channels.find((c) => c.id === channel);
+  const current = channels.find((c) => c.id === channel);
+  const mustName = channels.find((c) => c.id === must)?.name ?? must;
+  const showReadHint = mode === "onboarding" && !postItem && !read;
   const vars = { nickname, date: dateJa(gameDate()) };
 
   const open = (id: string) => {
@@ -99,12 +109,12 @@ export function NMChat({
 
   return (
     <div
-      className="text-ink flex h-[min(84vh,700px)] w-full overflow-hidden rounded-[28px] border-[3px] border-[#e6d2ae] bg-[#fffef8] shadow-[0_18px_44px_rgba(74,52,38,0.2)]"
+      className="text-ink flex h-[min(84dvh,700px)] w-full flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d2ae] bg-[#fffef8] shadow-[0_18px_44px_rgba(74,52,38,0.2)] sm:flex-row"
       data-testid="nmchat"
     >
       {/* 見本準拠の パステルティール左サイドバー */}
-      <aside className="flex w-48 shrink-0 flex-col gap-1.5 bg-[linear-gradient(180deg,#70c1c9_0%,#58acb6_100%)] p-3.5 text-white shadow-[inset_-1px_0_0_rgba(255,255,255,0.28)] sm:w-60">
-        <div className="mb-1 flex items-center justify-between border-b border-white/25 pb-2.5">
+      <aside className="flex min-h-0 shrink-0 flex-col gap-1 bg-[linear-gradient(180deg,#427d86_0%,#30636f_100%)] p-2 text-white shadow-[inset_-1px_0_0_rgba(255,255,255,0.28)] sm:w-60 sm:gap-1.5 sm:p-3.5">
+        <div className="flex items-center justify-between sm:mb-1 sm:border-b sm:border-white/25 sm:pb-2.5">
           <p className="flex items-center gap-2 text-lg font-black tracking-wide [text-shadow:0_1px_2px_rgba(20,76,84,0.28)]">
             <img
               src={`${BASE}img/ui/menu-chat.webp`}
@@ -120,49 +130,80 @@ export function NMChat({
             ✎
           </span>
         </div>
-        <p className="px-2 pt-1 text-xs font-extrabold tracking-wider text-white/90">
+        <p className="hidden px-2 pt-1 text-xs font-extrabold tracking-wider text-white/90 sm:block">
           <RubyText text={t("chat.channels")} />
         </p>
-        {channels.map((c) => {
-          const unread = (mode === "onboarding" || postItem) && c.id === must && !read;
-          const active = channel === c.id;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => open(c.id)}
-              className={`flex items-center justify-between rounded-2xl px-3 py-2.5 text-left text-sm font-extrabold text-white transition sm:text-base ${
-                active
-                  ? "bg-white/30 shadow-[inset_0_2px_0_rgba(255,255,255,0.45)] ring-1 ring-white/55"
-                  : "hover:bg-white/16"
-              } ${unread ? "ring-2 ring-[#ffe37a]" : ""}`}
-              data-testid={`channel-${c.id}`}
-            >
-              <span className="truncate [text-shadow:0_1px_1px_rgba(18,74,82,0.25)]">
-                # {c.name}
-              </span>
-              {unread && (
-                <span className="shrink-0 rounded-full bg-[#f26476] px-2.5 py-0.5 text-xs font-extrabold text-white shadow-xs">
-                  <RubyText text={t("chat.unread")} />
+        <nav
+          className="pretty-scroll flex gap-2 overflow-x-auto px-1 py-1 sm:min-h-0 sm:flex-col sm:gap-1.5 sm:overflow-x-hidden sm:overflow-y-auto"
+          aria-label={t("chat.channels")}
+        >
+          {channels.map((c) => {
+            const unread = (mode === "onboarding" || postItem) && c.id === must && !read;
+            const active = channel === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => open(c.id)}
+                aria-current={active ? "true" : undefined}
+                className={`flex min-h-11 shrink-0 items-center justify-between gap-1.5 rounded-2xl px-3 py-2 text-left text-sm font-extrabold text-white transition sm:text-base ${
+                  active
+                    ? "bg-white/30 shadow-[inset_0_2px_0_rgba(255,255,255,0.45)] ring-1 ring-white/55"
+                    : "hover:bg-white/16"
+                } ${unread ? "ring-2 ring-[#ffe37a]" : ""}`}
+                data-testid={`channel-${c.id}`}
+              >
+                <span className="truncate [text-shadow:0_1px_1px_rgba(18,74,82,0.25)]">
+                  # {c.name}
                 </span>
-              )}
-            </button>
-          );
-        })}
+                {unread && (
+                  <span className="shrink-0 rounded-full bg-[#a63249] px-2.5 py-0.5 text-xs font-extrabold text-white shadow-xs">
+                    <RubyText text={t("chat.unread")} />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
       </aside>
-      <section className="flex min-w-0 flex-1 flex-col bg-[#fffef9]">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#fffef9]">
+        {showReadHint && (
+          <div
+            className={`flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#fff7db] px-3 py-2 text-center font-extrabold text-[#61431c] sm:px-5 ${current ? "border-b-2 border-[#efdba1]" : "flex-1 content-center"}`}
+            data-testid="nmchat-read-hint"
+          >
+            <p className="min-w-0 break-words" role="status">
+              <RubyText text={t("chat.readHint", { channel: mustName })} />
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                focusMessage.current = true;
+                open(must);
+              }}
+              className="min-h-11 rounded-xl bg-[#285c66] px-4 py-2 text-sm text-white hover:bg-[#1f4750]"
+              data-testid="nmchat-open-required"
+            >
+              <RubyText text={t("chat.openRequired")} />
+            </button>
+          </div>
+        )}
         {current ? (
           <>
-            <header className="flex items-center justify-between gap-3 border-b-2 border-[#f0e3ca] bg-[linear-gradient(90deg,#f5fcfd,#fffaf0)] px-5 py-3.5">
+            <header className="flex items-center justify-between gap-3 border-b-2 border-[#f0e3ca] bg-[linear-gradient(90deg,#f5fcfd,#fffaf0)] px-3 py-2 sm:px-5 sm:py-3.5">
               <div className="min-w-0">
-                <p className="flex items-center gap-2 text-lg font-extrabold text-[#2e6c78]">
+                <h3
+                  ref={heading}
+                  tabIndex={-1}
+                  className="flex items-center gap-2 text-base font-extrabold text-[#2e6c78] sm:text-lg"
+                >
                   <span aria-hidden className="text-xl">
                     💬
                   </span>
                   <span>
                     <RubyText text={t("chat.title")} /> — #{current.name}
                   </span>
-                </p>
+                </h3>
                 <p className="text-cocoa truncate text-sm font-bold">
                   <RubyText text={current.topic} />
                 </p>
@@ -170,7 +211,8 @@ export function NMChat({
             </header>
             {/* 文が多いときは、この中だけが動く。下につづきがあるときは「▼」を出す */}
             <div
-              className="pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fffef9] px-5 pt-4 pb-6"
+              key={current.id}
+              className="pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fffef9] px-3 pt-3 pb-6 sm:px-5 sm:pt-4"
               onScroll={(e) => {
                 const el = e.currentTarget;
                 setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 8);
@@ -212,7 +254,10 @@ export function NMChat({
                         />
                       </div>
                       {filledLines.map((l, j) => (
-                        <p key={j} className="text-lg leading-[2.05] font-medium break-words">
+                        <p
+                          key={j}
+                          className="text-base leading-[2.05] font-medium break-words sm:text-lg"
+                        >
                           <GlossText text={l} />
                         </p>
                       ))}
@@ -241,11 +286,7 @@ export function NMChat({
               </div>
             )}
           </>
-        ) : (
-          <div className="text-cocoa grid flex-1 place-items-center bg-[#fffef9] p-6 text-center text-xl font-extrabold">
-            <RubyText text={t("chat.readHint")} />
-          </div>
-        )}
+        ) : null}
         {postItem && post && !sent && current?.id === postItem.channel && (
           <RenrakuPostBox
             id={post}
@@ -256,27 +297,27 @@ export function NMChat({
             }}
           />
         )}
-        <footer className="flex items-center justify-between gap-3 border-t-2 border-[#f0e3ca] bg-[#fcf6e8] px-5 py-3">
-          <span className="text-sm font-extrabold text-[#1c8a5e]">
-            {postItem
-              ? read && (
-                  <span data-testid="renraku-post-done">
-                    <RubyText text={t("renraku.post.sent")} />
-                  </span>
-                )
-              : mode === "onboarding" && read && <RubyText text={t("chat.readDone")} />}
-          </span>
-          {read && (
+        {read && (
+          <footer className="flex shrink-0 items-center justify-between gap-3 border-t-2 border-[#f0e3ca] bg-[#fcf6e8] px-3 py-2 sm:px-5 sm:py-3">
+            <span className="text-sm font-extrabold text-[#176348]">
+              {postItem ? (
+                <span data-testid="renraku-post-done">
+                  <RubyText text={t("renraku.post.sent")} />
+                </span>
+              ) : (
+                mode === "onboarding" && <RubyText text={t("chat.readDone")} />
+              )}
+            </span>
             <button
               type="button"
-              className="btn btn-primary rounded-full px-6 py-2"
+              className="btn btn-primary min-h-11 shrink-0 rounded-full px-6 py-2"
               onClick={onDone}
               data-testid="nmchat-close"
             >
               <RubyText text={t("hud.close")} />
             </button>
-          )}
-        </footer>
+          </footer>
+        )}
       </section>
     </div>
   );

@@ -74,6 +74,9 @@ export function DayClock({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 出た ときに 1回だけ 動かす
   }, [complete, reduce, n]);
   const allShown = shown >= n;
+  const visibleDone = complete
+    ? marks.slice(0, shown).filter((mark) => mark === "done").length
+    : doneCount;
 
   // 押した ステップの 題は 少しの 間だけ 出す
   useEffect(() => {
@@ -102,7 +105,7 @@ export function DayClock({
       className={`relative flex items-center ${big ? "flex-col gap-3" : "gap-2.5"}`}
       data-testid={testid}
       data-day={day.id}
-      data-done={complete ? shown : doneCount}
+      data-done={visibleDone}
       data-total={n}
       data-complete={complete && allShown ? "1" : "0"}
       role="group"

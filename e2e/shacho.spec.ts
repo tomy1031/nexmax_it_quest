@@ -1,3 +1,4 @@
+import { newAuthFixturePage } from "./auth-fixture-page";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { playShachoLines, SHACHO_TEXTS } from "./shacho-common";
@@ -184,8 +185,8 @@ test("社長の 話: 50％を こえて 絵と 行動へ。コップに 水が �
     created_at: new Date(Date.now() - (mine.length - i) * 1000).toISOString(),
   }));
   await page.addInitScript((ans: unknown[]) => {
+    document.cookie = "fixture-instructor=1; path=/";
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
-      admin: true,
       rows: [],
       openUntil: {},
       classRows: [],
@@ -216,7 +217,8 @@ test("社長の 話: 先生の パスワードで 絵を 開ける（ちがう �
   // 先生が 管理者の 画面で パスワードを 決める
   await page.addInitScript(() => {
     const w = window as unknown as { __fakeProgress?: unknown };
-    w.__fakeProgress ??= { admin: true, rows: [], openUntil: {}, classRows: [], classAnswers: [] };
+    document.cookie = "fixture-instructor=1; path=/";
+    w.__fakeProgress ??= { rows: [], openUntil: {}, classRows: [], classAnswers: [] };
   });
   await page.goto("/admin");
   await page.getByTestId("admin-tab-settings").click();
@@ -236,7 +238,7 @@ test("社長の 話: 先生の パスワードで 絵を 開ける（ちがう �
   expect(hash).toMatch(/^[0-9a-f]{64}$/);
 
   // 学生（DB に 同じ しるしが ある）
-  const page2 = await page.context().newPage();
+  const page2 = await newAuthFixturePage(page);
   page2.on("pageerror", (e) => errors.push(e.message));
   await setup(page2, hash);
   await openHall(page2);

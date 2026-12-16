@@ -23,7 +23,42 @@ export const WRAP_THREE_MAX = 120;
 /** 3文の 1つの 項目に 要る 字の 数（句読点は 数えない）。 */
 export const WRAP_ITEM_MIN = 5;
 
-const strip = (s: string) => s.replace(/\s+/g, "");
+const strip = (s: string) => s.normalize("NFKC").replace(/\s+/g, "");
+
+const NO_BLOCKER = /^(?:特に|とくに)?(?:なし(?:です)?|ないです|ありません)[。！!]?$/;
+const NEGATED_WORK =
+  /(?:していません|してない|しません|しなかった|やっていません|やってない|やりません|やらなかった|できません|できなかった|できない|未着手|未完了|何も|なにも)/;
+const COMPLETED_WORK =
+  /(?:しました|した|やりました|やった|終わりました|終わった|完了|済み|おわりました|おわった|済ませ)/;
+const PLANNED_WORK = /(?:します|する|やります|やる|行います|行う|予定|よてい)/;
+
+/** この 日報は カンバンの 状態を 伝える。番号だけや 逆の 意味の 文は 正解に しない。 */
+function nippoFacts(texts: WrapTexts): Record<WrapItemId, WrapStatus> {
+  const { result: today, reason: tomorrow, next: blocker } = texts;
+  const clauses = (text: string) =>
+    strip(text)
+      .split(/[。！!？?]/)
+      .filter(Boolean);
+  const doneTask =
+    /(?:#?(?:41|42)(?!\d)|(?:メール|めーる).*(?:テスト|てすと)|(?:バグ|ばぐ).*(?:イシュー|いしゅー))/;
+  const nextTask = /(?:#?43(?!\d)|(?:予約|よやく).*(?:テスト|てすと))/;
+  const finished = clauses(today).some(
+    (s) => doneTask.test(s) && !nextTask.test(s) && COMPLETED_WORK.test(s) && !NEGATED_WORK.test(s),
+  );
+  const planned = clauses(tomorrow).some(
+    (s) => nextTask.test(s) && !doneTask.test(s) && PLANNED_WORK.test(s) && !NEGATED_WORK.test(s),
+  );
+  const hasBlocker =
+    NO_BLOCKER.test(strip(blocker)) ||
+    /(?:困って|こまって|分から|わから|質問|教えて|ありません|ない|できません|大丈夫)/.test(
+      strip(blocker),
+    );
+  return {
+    result: finished ? "ok" : "missing",
+    reason: planned ? "ok" : "missing",
+    next: hasBlocker ? "ok" : "missing",
+  };
+}
 
 /** 1文の 報告: 組ごとに どれか 1つの ことばが 入って いる 組が need 以上なら 合格。4字より 短いと 不合格。 */
 export function judgeWrapOne(text: string, keywords: string[][], need: number): boolean {
@@ -104,9 +139,12 @@ export function applyStrict(
 /** 3文の 報告を 決まりで 見る。 */
 export function judgeWrapRule(
   texts: WrapTexts,
-  report: Pick<WrapReportData, "three">,
+  report: Pick<WrapReportData, "three"> & Partial<Pick<WrapReportData, "id">>,
 ): WrapJudgeResult {
-  const items = judgeWrapItems(texts, report.three);
-  const polite = judgeWrapPolite(texts);
+  const nippo = report.id === "nippo-yugata";
+  const items = nippo ? nippoFacts(texts) : judgeWrapItems(texts, report.three);
+  const polite = judgeWrapPolite(
+    nippo && NO_BLOCKER.test(strip(texts.next)) ? { ...texts, next: "" } : texts,
+  );
   return { items, polite, passed: wrapPassed(items, polite), source: "rule" };
 }

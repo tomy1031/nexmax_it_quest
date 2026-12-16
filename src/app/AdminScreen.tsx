@@ -1,3 +1,4 @@
+import { TitleLoginLink } from "@/app/TitleLoginLink";
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { ItemsTab } from "@/app/admin/ItemsTab";
@@ -56,12 +57,15 @@ export function AdminScreen() {
         {!ready ? null : isAdmin ? (
           <Teacher />
         ) : (
-          <p
-            className="glass-rainbow text-ink rounded-[26px] p-5 text-lg font-bold"
+          <div
+            className="glass-rainbow text-ink flex flex-col gap-3 rounded-[26px] p-5 text-lg font-bold"
             data-testid="admin-denied"
           >
-            <RubyText text={t("admin.notAdmin")} />
-          </p>
+            <p>
+              <RubyText text={t("admin.notAdmin")} />
+            </p>
+            <TitleLoginLink />
+          </div>
         )}
       </div>
     </main>

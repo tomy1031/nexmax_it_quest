@@ -3,6 +3,8 @@ import type { Talk } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
+import { isTalkPattern, talkRetryCue, TALK_STUCK_AFTER } from "@/lib/talk-feedback";
+import { usePlay } from "@/stages/play-store";
 import { repeatOk } from "@/lib/voice-check";
 import { RubyText } from "@/ui/RubyText";
 
@@ -15,7 +17,11 @@ import { RubyText } from "@/ui/RubyText";
 export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) {
   const w = talk.write!;
   const profile = useGame((s) => s.profile);
-  const vars = { name: profile.name, nickname: profile.nickname };
+  const playVars = usePlay((s) => s.vars);
+  const vars = { ...playVars, name: profile.name, nickname: profile.nickname };
+  const model = fill(w.hint, vars);
+  const showPattern = Boolean(talk.asking) && isTalkPattern(model);
+  const retryCue = talkRetryCue(fill(w.retry ?? "", vars), model, true);
   const [text, setText] = useState("");
   const [hint, setHint] = useState(false);
   const [result, setResult] = useState<"ok" | "retry" | null>(null);
@@ -63,27 +69,28 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
               <span aria-hidden>✏️</span>
               <RubyText text={talk.asking ? t("talk.write.askBadge") : t("talk.write.badge")} />
             </p>
-            {talk.asking ? (
+            {showPattern ? (
               <p className="text-ink text-lg font-bold" data-testid="talk-pattern">
-                <RubyText text={`${t("talk.pattern")} ${fill(w.hint, vars)}`} />
+                <RubyText text={`${t("talk.pattern")} ${model}`} />
               </p>
             ) : (
               <button
                 type="button"
                 className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
                 onClick={() => setHint((h) => !h)}
+                aria-expanded={hint}
                 data-testid="talk-write-hint"
               >
                 <RubyText text={t("talk.hint")} />
               </button>
             )}
             <span className="text-cocoa text-sm font-bold">
-              <RubyText text={t("talk.write.help")} />
+              <RubyText text={t(talk.asking ? "talk.feedback.writeQuestion" : "talk.write.help")} />
             </span>
           </div>
-          {hint && !talk.asking && (
+          {hint && !showPattern && (
             <p className="text-ink text-lg font-bold">
-              <RubyText text={`${t("talk.hintLead")} ${fill(w.hint, vars)}`} />
+              <RubyText text={`${t("talk.hintLead")} ${model}`} />
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">
@@ -91,10 +98,8 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
               type="text"
               lang="ja"
               value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-                if (result === "retry") setResult(null);
-              }}
+              onChange={(e) => setText(e.target.value)}
+              aria-describedby={result === "retry" ? "talk-write-feedback" : undefined}
               onKeyDown={(e) => {
                 if (
                   e.key === "Enter" &&
@@ -107,7 +112,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
               disabled={result === "ok"}
               className="text-ink min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#c47a14]"
               data-testid="talk-write-input"
-              aria-label={t("talk.write.badge")}
+              aria-label={t(talk.asking ? "talk.write.askBadge" : "talk.write.badge")}
             />
             {result !== "ok" && (
               <button
@@ -117,18 +122,25 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
                 onClick={check}
                 data-testid="talk-write-check"
               >
-                <RubyText text={t("talk.write.check")} />
+                <RubyText
+                  text={t(talk.asking ? "talk.feedback.sendQuestion" : "talk.write.check")}
+                />
               </button>
             )}
           </div>
           {result === "retry" && (
-            <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="talk-write-retry">
-              <RubyText text={fill(w.retry ?? w.hint, vars)} />
+            <p
+              id="talk-write-feedback"
+              role="status"
+              className="text-lg font-extrabold text-[#b45a0c]"
+              data-testid="talk-write-retry"
+            >
+              <RubyText text={retryCue || t("talk.feedback.reviseText")} />
             </p>
           )}
         </div>
 
-        {result !== "ok" && fails >= 3 && (
+        {result !== "ok" && fails >= TALK_STUCK_AFTER && (
           <div
             className="flex flex-col gap-2 rounded-2xl border-2 border-[#e0a25a] bg-[#fff4e0] p-3.5"
             data-testid="talk-stuck"
@@ -137,7 +149,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
               <RubyText text={t("talk.stuck.typed")} />
             </p>
             <p className="text-ink text-lg font-bold" data-testid="talk-stuck-model">
-              <RubyText text={`${t("talk.stuck.model")} ${fill(w.hint, vars)}`} />
+              <RubyText text={`${t("talk.stuck.model")} ${model}`} />
             </p>
             <div>
               <button

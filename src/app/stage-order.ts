@@ -104,6 +104,8 @@ export interface StageNode {
   save: string;
   area: AreaTheme;
   road: Road;
+  /** 文字どおり任意。地図には残し、仕事の進行には使わない。 */
+  optionalExperience?: true;
   /**
    * この どれかを クリアすると 開く。null = はじめから 開いて いる。並びから 作る（自分で 書かない）:
    * 仕事は「1つ 前の 仕事」、町の 生活は gate（開く 合図の 仕事の ステージ）。
@@ -139,10 +141,10 @@ type Line = Omit<StageNode, "after" | "road">;
 const LINES: readonly Line[] = [
   // ── 仕事 ── 入社の 日（第1週。電車 → 入社式 → ランチ → はじめての バグ探し → 帰りの コンビニ。授業の 資料「第1週・第2週の 授業の 詳細」）
   { tab: 1,            save: "stage1",      area: "join",    labelKey: "select.tabStage1",     icon: "🚉", roof: "#e0745f", wall: "#fff4df", kind: "flat" },
-  { tab: "life",       save: "lunch",       area: "join",    labelKey: "select.tabLunch",      icon: "🍱", roof: "#d15a42", wall: "#fdecd4", kind: "shop", words: true, adv: "lunch-adv" },
+  { tab: "life",       save: "lunch",       area: "join",    optionalExperience: true,    labelKey: "select.tabLunch",      icon: "🍱", roof: "#d15a42", wall: "#fdecd4", kind: "shop", words: true, adv: "lunch-adv" },
   { tab: 2,            save: "stage2",      area: "join",    labelKey: "select.tabStage2",     icon: "🏢", roof: "#4e8bc9", wall: "#e8f3fd", kind: "tall" },
   // コンビニの 店の 色（空色。konbini-parts の BRAND と 同じ。セブン-イレブンの 色に しない）
-  { tab: "konbini",    save: "konbini",     area: "join",    labelKey: "select.tabKonbini",    icon: "🏪", roof: "#2f8fd6", wall: "#f2f8fd", kind: "flat", words: true },
+  { tab: "konbini",    save: "konbini",     area: "join",    optionalExperience: true,    labelKey: "select.tabKonbini",    icon: "🏪", roof: "#2f8fd6", wall: "#f2f8fd", kind: "flat", words: true },
 
   // ── 仕事 ── はじめての チケット（第2週。朝礼 → チケット → バグを 直す → レビュー。第2週の チケット・単語テストの 担当が ここに 1行ずつ 足す）
   { tab: "ticket",     save: "ticket",      area: "tickets", labelKey: "select.tabTicket",     icon: "🎫", roof: "#2f5f8f", wall: "#eef4fb", kind: "tall" },
@@ -205,7 +207,7 @@ function buildOrder(lines: readonly Line[]): StageNode[] {
     const road = roadOf(l.area);
     if (road === "life") return { ...l, road, after: l.gate === undefined ? null : [l.gate] };
     const after = prevWork === null ? null : [prevWork];
-    prevWork = l.tab;
+    if (!l.optionalExperience) prevWork = l.tab;
     return { ...l, road, after };
   });
 }
@@ -233,7 +235,9 @@ export function classOpenAreas(openUntil: Readonly<Record<string, string>> | nul
 }
 
 /** 保存の データの 形（useGame の stages の 1つ分。使う 所だけ）。 */
-export type SavedStage = { cleared?: boolean; section?: string; clearedAt?: string } | undefined;
+export type SavedStage =
+  | { cleared?: boolean; section?: string; clearedAt?: string; nonGatingExperience?: true }
+  | undefined;
 export type SavedStages = Readonly<Record<string, SavedStage>>;
 
 export interface StageState {
@@ -326,7 +330,7 @@ export function legacyOpenSaves(saved: SavedStages): Set<string> {
   for (const { until, order } of LEGACY_ORDERS) {
     const oldClear = (save: string) => {
       const s = saved[save];
-      return Boolean(s?.cleared && (!s.clearedAt || s.clearedAt < until));
+      return Boolean(s?.cleared && !s.nonGatingExperience && (!s.clearedAt || s.clearedAt < until));
     };
     let later = false;
     for (let i = order.length - 1; i >= 0; i -= 1) {
@@ -368,12 +372,12 @@ export function stageStates(
   for (let i = order.length - 1; i >= 0; i -= 1) {
     const n = order[i]!;
     laterCleared[i] = seen[n.road];
-    if (isCleared(n)) seen[n.road] = true;
+    if (isCleared(n) && !n.optionalExperience) seen[n.road] = true;
   }
   // クリアした いちばん 後ろの 仕事（町の 生活の gate を 過ぎたか）
   let furthestWork = -1;
   order.forEach((n, i) => {
-    if (n.road === "work" && isCleared(n)) furthestWork = i;
+    if (n.road === "work" && !n.optionalExperience && isCleared(n)) furthestWork = i;
   });
   const legacy = legacyOpenSaves(saved);
   const states = order.map((node, i): StageState => {
@@ -392,7 +396,7 @@ export function stageStates(
       classOpen.has(node.area);
     return { node, order: i + 1, open, cleared, started, next: false };
   });
-  const pending = states.filter((s) => s.open && !s.cleared);
+  const pending = states.filter((s) => s.open && !s.cleared && !s.node.optionalExperience);
   const classWork = [...classOpen].filter((a) => roadOf(a) === "work").map(defIndex);
   const latestClass = classWork.length > 0 ? Math.max(...classWork) : -1;
   const next =
@@ -410,7 +414,8 @@ export function stageStates(
 export function initialAreaOf(states: readonly StageState[]): AreaTheme {
   let best = 0;
   for (const s of states) {
-    if (s.started && s.node.road === "work") best = Math.max(best, areaIndex(s.node.area));
+    if (s.started && s.node.road === "work" && !s.node.optionalExperience)
+      best = Math.max(best, areaIndex(s.node.area));
   }
   const next = states.find((s) => s.next);
   if (next && areaIndex(next.node.area) > best) return next.node.area;

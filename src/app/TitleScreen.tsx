@@ -1,5 +1,9 @@
-import { useLocation } from "wouter";
+import { useEffect, useState } from "react";
+import { useLocation, useSearch } from "wouter";
 import { useSetupComplete } from "@/app/use-setup";
+import { signInWithGoogle, useAuth } from "@/lib/auth";
+import { useExperienceAccess } from "@/lib/experience-access";
+import { clearLoginDestination, getLoginDestination } from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { KANJI } from "@/lib/text/furigana";
@@ -13,7 +17,7 @@ import { IconBookOpen, IconGearSolid, IconPlay } from "@/ui/icons";
  * 画像の 16:9 の箱を画面いっぱいに置き、位置は箱に対する %（縦）と cqw（箱の横幅の 1%）で書く。
  * 新しいタイトル画像（1672×941）の帯の位置: x=559〜1061（中心 x=810）・y=376〜430（中心 y=403）。
  * ボタンの大きさは前と同じ（スタート 350×66、ストーリー・設定 313×52）で、帯の中心 x=810 にそろえる。
- * 最初は「設定」だけ押せる（企画メモ）。
+ * Google ログインが 必要な ときは、スタートと 同じ 場所に 出す。
  */
 const px = (n: number) => `${(n / 1672) * 100}cqw`;
 const py = (n: number) => `${(n / 941) * 100}%`;
@@ -21,7 +25,73 @@ const py = (n: number) => `${(n / 941) * 100}%`;
 export function TitleScreen() {
   const [, navigate] = useLocation();
   const ready = useSetupComplete();
+  const access = useExperienceAccess();
+  const needsLogin = access !== "open";
+  const checking = access === "checking";
+  const unavailable = access === "unavailable";
+  const unconfigured = access === "unconfigured";
+  const search = useSearch();
+  const message = new URLSearchParams(search).get("login");
+  const adminStatus = useAuth((s) => s.adminStatus);
+  const isAdmin = useAuth((s) => s.isAdmin);
+  const pendingTeacher = message === "teacher-retry" ? getLoginDestination() : null;
+  const retryTeacher = !needsLogin && pendingTeacher?.kind === "teacher";
+  const [loginState, setLoginState] = useState<"idle" | "opening" | "error">("idle");
+  const opening = loginState === "opening";
+  const loginFailed = loginState === "error" || (loginState === "idle" && message === "retry");
+  const cancelled = loginState === "idle" && message === "cancelled";
+  const showLoginGuide = access === "login" && !opening && !loginFailed && !cancelled;
+  const notice = unconfigured
+    ? t("title.loginUnconfigured")
+    : unavailable
+      ? t("title.loginUnavailable")
+      : needsLogin
+        ? checking || opening
+          ? null
+          : cancelled
+            ? t("title.loginCancelled")
+            : loginFailed
+              ? t("title.loginRetry")
+              : t("title.loginGuide")
+        : retryTeacher
+          ? t("title.loginTeacherRetry")
+          : message === "teacher-denied"
+            ? t("title.loginTeacherDenied")
+            : !ready
+              ? t("title.setupGuide")
+              : null;
+  const start = async () => {
+    if (unavailable) {
+      window.location.reload();
+      return;
+    }
+    if (!needsLogin) {
+      if (retryTeacher) {
+        if (adminStatus === "unavailable") window.location.reload();
+        if (adminStatus !== "ready") return;
+        clearLoginDestination();
+        navigate(isAdmin ? pendingTeacher.path : "/?login=teacher-denied", { replace: true });
+        return;
+      }
+      navigate(ready ? "/dive" : "/settings?setup=1");
+      return;
+    }
+    if (checking || opening || unconfigured) return;
+    setLoginState("opening");
+    try {
+      await signInWithGoogle();
+    } catch {
+      setLoginState("error");
+    }
+  };
   const furigana = useSettings((s) => s.furigana);
+  useEffect(() => {
+    const returned = (event: PageTransitionEvent) => {
+      if (event.persisted) setLoginState("idle");
+    };
+    window.addEventListener("pageshow", returned);
+    return () => window.removeEventListener("pageshow", returned);
+  }, []);
 
   return (
     <main className="bg-deep relative h-full w-full overflow-hidden">
@@ -63,9 +133,25 @@ export function TitleScreen() {
           type="button"
           className="title-btn title-btn-start absolute flex items-center justify-center font-extrabold text-[#2d7a4c]"
           style={{ left: px(653.5), top: py(492), width: px(350), height: px(66), gap: px(8) }}
-          disabled={!ready}
-          onClick={() => navigate("/dive")}
-          data-testid="title-start"
+          disabled={
+            needsLogin
+              ? checking || opening || unconfigured
+              : retryTeacher && adminStatus === "checking"
+          }
+          onClick={() => void start()}
+          data-testid={
+            access === "login" || checking
+              ? "title-login"
+              : unavailable
+                ? "title-login-refresh"
+                : retryTeacher
+                  ? "title-teacher-retry"
+                  : !needsLogin && !ready
+                    ? "title-profile"
+                    : "title-start"
+          }
+          aria-describedby={notice ? "title-next-note" : undefined}
+          aria-busy={needsLogin && (checking || opening)}
         >
           <IconPlay
             className="shrink-0 text-[#338a55]"
@@ -76,11 +162,35 @@ export function TitleScreen() {
             }}
           />
           <span style={{ fontSize: px(27), letterSpacing: "0.02em" }}>
-            <RubyText text={t("title.start")} />
+            <RubyText
+              text={
+                needsLogin
+                  ? t(
+                      checking
+                        ? "title.loginChecking"
+                        : unconfigured
+                          ? "title.start"
+                          : unavailable
+                            ? "title.loginReload"
+                            : opening
+                              ? "title.loginOpening"
+                              : "settings.login",
+                    )
+                  : retryTeacher
+                    ? t(
+                        adminStatus === "unavailable"
+                          ? "title.loginReload"
+                          : "title.resumeOriginal",
+                      )
+                    : t(ready ? "title.start" : "title.setupAction")
+              }
+            />
           </span>
-          <span style={{ fontSize: px(16), marginLeft: px(-6) }}>
-            <RubyText text={t("title.startNote")} />
-          </span>
+          {!needsLogin && ready && !retryTeacher && (
+            <span style={{ fontSize: px(16), marginLeft: px(-6) }}>
+              <RubyText text={t("title.startNote")} />
+            </span>
+          )}
           {/* 右上の きらっ（イメージの 3本線アクセント） */}
           <svg
             viewBox="0 0 36 32"
@@ -108,7 +218,6 @@ export function TitleScreen() {
           top={582}
           icon={<IconBookOpen style={{ width: px(32), height: px(32) }} />}
           label={t("title.story")}
-          disabled={!ready}
           onClick={() => navigate("/story")}
         />
 
@@ -118,27 +227,36 @@ export function TitleScreen() {
           icon={<IconGearSolid style={{ width: px(32), height: px(32) }} />}
           label={t("title.settings")}
           onClick={() => navigate("/settings")}
-          highlight={!ready}
+          highlight={!ready && !needsLogin}
           leafAccent
           testId="title-settings"
         />
 
-        {!ready && (
+        {notice && (
           <p
-            className="absolute -translate-x-1/2 rounded-full font-extrabold whitespace-nowrap text-white"
+            id="title-next-note"
+            role="status"
+            className="absolute -translate-x-1/2 rounded-[24px] text-center font-extrabold text-white"
             style={{
               left: px(828.5),
               top: py(724),
+              width: "max-content",
+              maxWidth: "calc(100vw - 28px)",
               fontSize: px(20),
-              lineHeight: 1.25,
+              lineHeight: 1.4,
               padding: `${furigana ? px(16) : px(7)} ${px(22)} ${px(6)}`,
               background: "rgba(74, 53, 40, 0.9)",
               border: `${px(2)} solid rgba(255, 248, 228, 0.9)`,
               boxShadow: "0 0.25cqw 0.8cqw rgba(60, 40, 28, 0.28)",
             }}
-            data-testid="title-locked"
+            data-testid={needsLogin ? "title-login-notice" : "title-locked"}
           >
-            <RubyText text={t("title.locked")} />
+            <RubyText text={notice} />
+            {showLoginGuide && (
+              <span className="block" style={{ fontSize: px(17) }}>
+                <RubyText text={t("title.loginGuest")} />
+              </span>
+            )}
           </p>
         )}
       </div>
