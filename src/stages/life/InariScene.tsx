@@ -1,3 +1,4 @@
+import { InariGarden } from "@/stages/travel-art/inari";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -176,14 +177,13 @@ export function InariScene() {
   const chozuya = useMemo(() => chozuyaGeometry(), []);
   const honden = useMemo(() => hondenGeometry(), []);
   const shop = useMemo(() => shopGeometry(), []);
-  const hill = useMemo(() => hillGeometry(), []);
 
   return (
     <>
       <Lights preset="day" />
       <SkyDome />
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
-      <mesh geometry={hill} material={FLAT} raycast={() => null} />
+      <InariGarden />
       <WalkSurface size={[18, 24]} center={[1, -0.7]} />
 
       {/* 稲荷駅（作り物の 小さい 駅。名前の 板は 参道の 方を 向く） */}
@@ -757,15 +757,6 @@ function groundGeometry(): THREE.BufferGeometry {
     ),
     // 駅の 前の 道
     block(18.6, 0.02, 1.4, "#c9ccd3", { pos: [1, -0.015, 10.0] }),
-  ]);
-}
-
-/** 稲荷山（うしろの 低い 山。緑の 段）。 */
-function hillGeometry(): THREE.BufferGeometry {
-  return merge([
-    box(46, 9, 16, "#8dbb7a", { pos: [0, 2, -34] }),
-    box(30, 6, 12, "#a3c98d", { pos: [-6, 7.5, -36], rot: [0, 0.2, 0] }),
-    box(22, 5, 10, "#97c283", { pos: [8, 10, -38], rot: [0, -0.15, 0] }),
   ]);
 }
 

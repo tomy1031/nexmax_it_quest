@@ -1,3 +1,4 @@
+import { RailSetting } from "@/stages/travel-art/rail";
 import { useEffect, useMemo } from "react";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, FLAT, merge, stairs } from "@/factory/kit";
@@ -164,6 +165,7 @@ export function KyotoEkiScene() {
 
   return (
     <>
+      <RailSetting kind="kyoto" />
       <Lights preset="underground" />
       <color attach="background" args={["#dde3ea"]} />
       <Hall

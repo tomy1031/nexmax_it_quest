@@ -1,3 +1,4 @@
+import { OfficeDesign } from "@/factory/office-design";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Billboard, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
@@ -20,7 +21,7 @@ import { JpMany, JpProp, type JpPlace } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
 import { LAPTOP_SCREEN, LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
+import { ContactShadow, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
@@ -504,7 +505,7 @@ export function OfficeFloorScene() {
         box(3.15, 3.24, 0.004, "#eed1a5", { pos: [2.29, 1.62, -4.897] }),
         box(14, 0.15, 0.19, "#b6835c", { pos: [0, 3.16, -4.8] }),
         box(0.33, 0.14, 10, "#bc8e69", { pos: [-6.75, 2.78, 0] }),
-        // 床の下地（表面は WoodFloor のゴールデンバーチ木目フローリング）
+        // 床の下地（表面は OfficeDesign の寄せ木）
         box(14, 0.1, 10, "#e2b87c", { pos: [0, -0.052, 0] }),
         box(14, 0.1, 10, "#fffdf7", { pos: [0, 3.3, 0] }),
         // おくの かべ（会議室A の 戸の 所は あける）
@@ -581,14 +582,8 @@ export function OfficeFloorScene() {
       <mesh geometry={lightStrips} raycast={() => null}>
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
-      {/* 軽量なゴールデンバーチ木目フローリング＋壁の陰影（AO）＋窓の日だまり＋家具の接地影 */}
-      <WoodFloor
-        variant="birch"
-        size={[14, 10]}
-        position={[0, 0.001, 0]}
-        repeat={[4.5, 4.2]}
-        rotatePlanks
-      />
+      {/* 軽量な寄せ木＋壁の陰影（AO）＋窓の日だまり＋家具の接地影 */}
+      <OfficeDesign room="office" evening={evening} />
       <WallAoStrip position={[0, -4.88]} length={14} depth={0.46} rotationY={0} opacity={0.44} />
       <WallAoStrip
         position={[0, 4.88]}

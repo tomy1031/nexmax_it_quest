@@ -1,3 +1,4 @@
+import { LifeFinish } from "./LifeFinish";
 import yakushoJson from "@content/stages/yakusho.json";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -317,6 +318,7 @@ export function KuyakushoScene() {
       <pointLight position={[3, 2.8, 1.5]} intensity={4} distance={11} color="#ffffff" />
       <color attach="background" args={["#b8e8ff"]} />
       <mesh geometry={room} material={FLAT} />
+      <LifeFinish kind="ward" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
