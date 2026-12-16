@@ -152,6 +152,83 @@
         ["machigai", "bug"],
         ["chorei", "nippo"]
       ]
+    },
+    {
+      "id": "w7",
+      "label": "第7週",
+      "title": "作る・確かめる・社員食堂",
+      "case": "SES ネオンモール",
+      "test": 7,
+      "words": [
+        {
+          "id": "point"
+        },
+        {
+          "id": "keisan"
+        },
+        {
+          "id": "bai"
+        },
+        {
+          "id": "miman"
+        },
+        {
+          "id": "ijo"
+        },
+        {
+          "id": "bango"
+        },
+        {
+          "id": "kimaru"
+        },
+        {
+          "id": "teishoku"
+        },
+        {
+          "id": "kekka"
+        },
+        {
+          "id": "waribiki"
+        },
+        {
+          "id": "hangaku"
+        },
+        {
+          "id": "higawari"
+        },
+        {
+          "id": "kaitearu"
+        },
+        {
+          "id": "kaiteinai"
+        },
+        {
+          "id": "shitsumon"
+        },
+        {
+          "id": "kaito"
+        },
+        {
+          "id": "sodan"
+        },
+        {
+          "id": "shainshokudo"
+        },
+        {
+          "id": "shiyosho"
+        },
+        {
+          "id": "tore"
+        }
+      ],
+      "apart": [
+        ["kaitearu", "kaiteinai"],
+        ["waribiki", "hangaku"],
+        ["shitsumon", "kaito"],
+        ["ijo", "miman"],
+        ["kekka", "kaito"],
+        ["higawari", "teishoku"]
+      ]
     }
   ]
 }

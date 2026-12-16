@@ -1,0 +1,58 @@
+{
+  "$comment": "組み立ての 画面（panel kumitate。docs/design/19_案件の構成.md §9-3）。コードは 書かず、決まりの ブロックを 順に 並べて ポイントの 計算を 作り、テストの 表を 上から 流す。正しい ポイントは 仕様書 3-2（content/shiryo.json）の 決まりから 計算した 数（tests/kumitate.test.ts が 全部の 行で 確かめる）。全部 緑に なるのは answer の 順だけ。金額は 桁区切りで 出す。",
+  "blocks": [
+    { "id": "waru", "op": "div200", "text": "200で わる", "icon": "➗" },
+    { "id": "suteru", "op": "floor", "text": "小数を すてる", "icon": "✂️" },
+    { "id": "kakeru", "op": "tue2", "text": "火曜日なら 2を かける", "icon": "✖️" },
+    { "id": "harau", "op": "paid", "text": "はらった 金額に する", "icon": "🏷️", "chapter2": true }
+  ],
+  "paletteOrder": ["kakeru", "waru", "suteru"],
+  "answer": ["waru", "suteru", "kakeru"],
+  "rows": [
+    { "id": "mon450", "yen": 450, "day": "mon", "expected": 2 },
+    { "id": "tue450", "yen": 450, "day": "tue", "expected": 4 },
+    { "id": "wed180", "yen": 180, "day": "wed", "expected": 0 },
+    { "id": "fri600", "yen": 600, "day": "fri", "expected": 3 },
+    { "id": "tue300", "yen": 300, "day": "tue", "expected": 2 },
+    { "id": "sun1000", "yen": 1000, "day": "sun", "expected": 5 }
+  ],
+  "newRow": {
+    "id": "hangaku",
+    "yen": 200,
+    "price": 400,
+    "day": "tue",
+    "expected": 2,
+    "note": "半額シール。もとは 400円、はらうのは 200円。"
+  },
+  "build": {
+    "lead": "ブロックを 3つ 並べて、ポイントの 計算を 作りましょう。",
+    "ok": "正解。テストが 全部 緑です。",
+    "ng": "不正解。赤い 行の テストが あります。仕様書の 3-2を 見て、順番を 直しましょう。",
+    "ladder": {
+      "words": ["keisan"],
+      "look": { "target": "kumitate-spec", "text": "仕様書の 3-2の 3つの 決まりを 見ましょう。" },
+      "near": "小数を すてて から、2を かけます。"
+    }
+  },
+  "kizuku": {
+    "lead": "新しい 行の テストが 来ました。テストを 流しましょう。",
+    "ok": "6つの 行は 緑です。",
+    "ng": "赤い 行の テストが あります。",
+    "unknown": "新しい 行の 正しい ポイントが、表に ありません。",
+    "ladder": {
+      "words": ["waribiki"],
+      "look": { "target": "kumitate-new", "text": "いちばん 下の 新しい 行を 見ましょう。" },
+      "near": "もとの 値段と、はらう 金額が ちがいます。"
+    }
+  },
+  "fix": {
+    "lead": "仕様書 1.4の とおりに、ブロックを 1つ 足しましょう。",
+    "ok": "正解。テストが 全部 緑です。",
+    "ng": "不正解。赤い 行の テストが あります。足した ブロックの 場所を 見ましょう。",
+    "ladder": {
+      "words": ["waribiki"],
+      "look": { "target": "kumitate-spec", "text": "仕様書の 3-2の 4行目を 見ましょう。" },
+      "near": "どの 金額で 数えるかは、いちばん 先に 決めます。"
+    }
+  }
+}

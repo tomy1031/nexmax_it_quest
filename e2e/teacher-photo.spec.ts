@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
 /**
- * 顔写真を 先生に 見せる（docs/design/05_先生の画面.md §12）。にせの DB（window.__fakeProgress）で 確かめる。
+ * 顔写真を 先生に 見せる（docs/design/05_先生の画面.md §13）。にせの DB（window.__fakeProgress）で 確かめる。
  * 写真は 単色の にせの 画像だけ（本人・学生の 写真は 使わない）。
  * 1. ログインした 生徒（にせの DB）: 画像を 選ぶと 小さな webp が 送られ、「写真を 消す」で サーバーからも 消える。
  * 2. ログインして いない 生徒: 送らない（「ログインして から」の 説明が 出る）。

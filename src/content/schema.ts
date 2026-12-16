@@ -69,6 +69,8 @@ export const speakerId = z.enum([
   "risa",
   "okuda",
   "kimura",
+  /** ネオンモールの 森さん（木村さんの チームの 若い 人。架空。社員食堂で 同じ テーブル。docs/design/19_案件の構成.md §2）。 */
+  "mori",
   /** りさ先生（女性の 少し 高めの 可愛らしい 声。tomy さん 2026-12-10）。 */
   "teacher",
   /** 郵便の 配達の 人（名前の 無い 人。不在票と 再配達の ステージ）。 */
@@ -128,6 +130,12 @@ export const sceneId = z.enum([
   /** SES: お客さまの ビルの 前の 広場と、30階の 会議室（docs/design/12_スキルシートと面接.md §6・§10）。 */
   "neon-tower",
   "neon-meeting",
+  /** SES: お客さまの ビルの 1階の ロビー（受付・ゲート・エレベーター。docs/design/13_はじめての日.md §11）。 */
+  "neon-lobby",
+  /** SES: お客さまの ビルの 30階の オフィス（窓・ルール・ロッカー・自分の 席・資料の 棚。docs/design/13_はじめての日.md §11）。 */
+  "neon-office",
+  /** SES: お客さまの ビルの 32階の 社員食堂（窓・見本・タッチの 機械・レジ・長い テーブル。docs/design/19_案件の構成.md §2-3）。 */
+  "neon-shokudo",
   /** JR 京都駅の 改札の 中（週末の 京都: 停車駅の 表を 読んで 電車を 選ぶ。docs/design/13_週ごとの並び.md §6-1）。 */
   "kyoto-eki",
   /** 稲荷駅の 前から 伏見稲荷大社（大きい 鳥居・手水舎・本殿・千本鳥居・おみやげの 店。§6-1）。 */
@@ -198,6 +206,10 @@ export const panelId = z.enum([
   "jiko-prep",
   /** 自己紹介タイムを 聞く（今 話して いる 人と 問題を 1つ。先生の「次へ 進む」で 進む。docs/design/17_自己紹介.md）。 */
   "jiko-listen",
+  /** 資料の 画面（共有フォルダの 仕様書。mode は 「,」で つないだ 手順: pick = 最新を 選ぶ・find:<番号> = 目次で さがす・read:<番号> = 本文を 読んで 確かめる・count:<番号> = レシートを 数える・none:<id> = 書いて いない ことを たしかめる・ver:<版> = 新しい 版を 出す。content/shiryo.json。docs/design/13_はじめての日.md §7）。 */
+  "shiryo",
+  /** 組み立ての 画面（ブロックを 並べて ポイントの 計算を 作り、テストの 表を 流す。mode は build・kizuku・fix。content/kumitate.json。docs/design/19_案件の構成.md §9-3）。 */
+  "kumitate",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -240,7 +252,11 @@ type BeatShape =
   | { t: "todo-add"; id: string; text: string }
   | { t: "todo-done"; id: string }
   | { t: "memo-add"; id: string; title: string; text: string }
-  | { t: "wear"; outfit: "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa" }
+  | {
+      t: "wear";
+      outfit: "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa";
+      style?: "hoodie" | "cardigan" | "tshirt" | "jacket";
+    }
   | {
       t: "by-outfit";
       suit: BeatShape[];
@@ -334,6 +350,11 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({
       t: z.literal("wear"),
       outfit: z.enum(["suit", "casual", "kigurumi", "pajama", "aloha", "santa"]),
+      /**
+       * casual の ときの 形を この ステージの 間だけ 決める（学生の アバターの 設定は 変えない）。
+       * "jacket" = ビジネスカジュアル（SES の 現場。tomy さん 2026-12-15。docs/design/13_はじめての日.md §13）。
+       */
+      style: z.enum(["hoodie", "cardigan", "tshirt", "jacket"]).optional(),
     }),
     /**
      * 自分の 服で 分かれる 台本。選ぶ 順は「スーツ → 服の 名前の 台本 → 変な服なら funny → other」
@@ -560,8 +581,9 @@ export const foodEntry = z.object({
   /**
    * basic・advanced は さくら食堂の メニュー。sample は 食品サンプルの 店（ケースの サンプルから 選ぶ）。
    * izakaya は 飲み会の 大皿（台本の eat で ずかんに 入る）。konbini は コンビニの たなで 選ぶと 入る。
+   * shokudo は 社員食堂だけの 料理（日替わり定食。メニューは foodsFile の shokudo）。
    */
-  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini"]),
+  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini", "shokudo"]),
   /** 「調べる」の サイト（content/research.json の food-<research>）。無ければ food-<id>。同じ 料理の 別の 店の 物で 使う。 */
   research: z
     .string()
@@ -581,6 +603,14 @@ export type FoodEntry = z.infer<typeof foodEntry>;
 export const foodsFile = z.object({
   $comment: z.string().optional(),
   foods: z.array(foodEntry).min(1),
+  /**
+   * 社員食堂の メニュー（SES の 社員食堂。docs/design/19_案件の構成.md §2）。料理は foods の id、ねだんは この 会社の 食堂の ねだん。
+   * 今ある 料理（カレー・うどん）も ここに 書けば、食堂の ねだんで 出る。
+   */
+  shokudo: z
+    .array(z.object({ id: z.string(), price: z.number().int().min(1) }))
+    .min(1)
+    .optional(),
 });
 
 // ── チケット（content/tickets.json。docs/design/09_チケットと朝礼.md） ──
@@ -1220,6 +1250,187 @@ export const iraiFile = z.object({
   }),
 });
 export type IraiFile = z.infer<typeof iraiFile>;
+// ── 資料の 画面（content/shiryo.json。docs/design/13_はじめての日.md §7） ──
+
+/** 仕様書の 番号（「3」「3-2」。半角）。 */
+const shiryoNo = z.string().regex(/^\d+(-\d+)*$/);
+/** 学生が 読む 本文の 1文（30字まで。全部を 読ませない）。 */
+const shiryoLine = learnerText.refine((s) => [...s].length <= 30, "本文の 1文は 30字まで");
+export const shiryoFile = z.object({
+  $comment: z.string().optional(),
+  /** 共有フォルダの 場所（画面の 上に 出す）。 */
+  folder: learnerText,
+  /** いつも 上に 出す メモ（今日 読む 所）。 */
+  memo: z.object({ title: learnerText, text: learnerText }),
+  /** 1. 新しい 仕様書を 開く（読む 確認）。files の うち latest が 1つ。 */
+  pick: z.object({
+    ask: learnerText,
+    files: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          name: learnerText,
+          /** 版の 番号（「1.3」）。 */
+          version: z.string().regex(/^\d+\.\d+$/),
+          date: learnerText,
+          correct: z.boolean().optional(),
+        }),
+      )
+      .min(2),
+    ok: learnerText,
+    ng: learnerText,
+    /** 古い 版を 開いた ときの 奥田さんの 一言。 */
+    ngOkuda: learnerText,
+    ladder: hintLadder,
+  }),
+  /** 2. 目次で 番号を さがす（読む 確認）。%no% は さがす 番号に かわる。 */
+  find: z.object({
+    ask: learnerText,
+    ok: learnerText,
+    ng: learnerText,
+    ladder: hintLadder,
+  }),
+  /** 目次（長い。番号と 題）。 */
+  toc: z.array(z.object({ no: shiryoNo, title: learnerText })).min(12),
+  /** 本文（番号ごと。短い 文と 横の 絵）。 */
+  sections: z
+    .array(
+      z.object({
+        no: shiryoNo,
+        lines: z.array(shiryoLine).min(1).max(3),
+        pics: z.array(z.object({ icon: z.string().min(1), text: learnerText })).max(3),
+      }),
+    )
+    .min(1),
+  /** 3. 本文を 読んで 確かめる（選ぶ。本文は 横に 出した まま）。section は 本文の 番号。 */
+  read: z.object({
+    ask: learnerText,
+    ng: learnerText,
+    done: learnerText,
+    questions: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          section: shiryoNo,
+          q: learnerText,
+          options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
+          ok: learnerText,
+          ladder: hintLadder,
+          /** 新しい 版（update）の 時だけ 出す 問い（mode に ver:<版> が ある とき）。無ければ 前の 版の 問い。 */
+          ver: z
+            .string()
+            .regex(/^\d+\.\d+$/)
+            .optional(),
+        }),
+      )
+      .min(1),
+  }),
+  /**
+   * 4. レシートを 見て、ポイントを 数字で 入れる（mode の count:<番号>。選ばない。docs/design/19_案件の構成.md §9-2）。
+   * points は 決まりから 計算した 数（tests/kumitate.test.ts と 同じ 決まり）。
+   */
+  count: z
+    .object({
+      ask: learnerText,
+      ng: learnerText,
+      receipts: z
+        .array(
+          z.object({
+            id: z.string().regex(/^[a-z0-9-]+$/),
+            day: learnerText,
+            yen: z.number().int().min(1),
+            points: z.number().int().min(0),
+            ok: learnerText,
+            ladder: hintLadder,
+          }),
+        )
+        .min(1),
+    })
+    .optional(),
+  /**
+   * 5. 書いて いない ことを たしかめる（mode の none:<id>。目次の ほかの 番号も 開いて 読み、「書いて ある／いない」で 答える。§10-1）。
+   */
+  none: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        ask: learnerText,
+        q: learnerText,
+        yes: learnerText,
+        no: learnerText,
+        ngYes: learnerText,
+        ok: learnerText,
+        ladder: hintLadder,
+      }),
+    )
+    .optional(),
+  /** 新しい 版（mode の ver:<版> の 時だけ、共有フォルダに 増えて 最新に なる。no の 本文に line が 1行 増える）。 */
+  update: z
+    .object({
+      file: z.object({
+        id: z.string().min(1),
+        name: learnerText,
+        version: z.string().regex(/^\d+\.\d+$/),
+        date: learnerText,
+      }),
+      no: shiryoNo,
+      line: shiryoLine,
+    })
+    .optional(),
+});
+export type ShiryoFile = z.infer<typeof shiryoFile>;
+
+// ── 組み立ての 画面（content/kumitate.json。docs/design/19_案件の構成.md §9-3） ──
+
+const kumitateDay = z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
+const kumitateRow = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** はらった 金額（円）。 */
+  yen: z.number().int().min(1),
+  /** もとの 値段（半額シールの 商品だけ）。 */
+  price: z.number().int().min(1).optional(),
+  day: kumitateDay,
+  /** 正しい ポイント（決まりから 計算した 数。tests/kumitate.test.ts で 全部 確かめる）。 */
+  expected: z.number().int().min(0),
+  /** 表に 出す 説明（半額シールの 商品など）。 */
+  note: learnerText.optional(),
+});
+const kumitateStep = z.object({
+  /** 上に 出す、今 する こと。 */
+  lead: learnerText,
+  /** 全部 緑（または 決められない 行だけ）に なった ときの 文。 */
+  ok: learnerText,
+  /** 赤い 行が ある ときの 文（次に する ことを 1つ）。 */
+  ng: learnerText,
+  ladder: hintLadder,
+});
+export const kumitateFile = z.object({
+  $comment: z.string().optional(),
+  /** ブロック。op は 計算の 種類（src/lib/kumitate.ts）。chapter2 は 章2（1.4）で 増える ブロック。 */
+  blocks: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        op: z.enum(["div200", "floor", "tue2", "paid"]),
+        text: learnerText,
+        icon: z.string().min(1),
+        chapter2: z.boolean().optional(),
+      }),
+    )
+    .min(3),
+  /** パレットに 出す 順（答えの 順に しない）。 */
+  paletteOrder: z.array(z.string()).min(3),
+  /** 章1の 答えの 順。 */
+  answer: z.array(z.string()).min(3),
+  rows: z.array(kumitateRow).min(4),
+  /** 章2で 足される 行（半額シールの 商品）。正しい ポイントは 1.4 の 決まりの 数。 */
+  newRow: kumitateRow,
+  build: kumitateStep,
+  kizuku: kumitateStep.extend({ unknown: learnerText }),
+  fix: kumitateStep,
+});
+export type KumitateFile = z.infer<typeof kumitateFile>;
+
 // ── 勤怠と 退勤（content/kintai.json。1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） ──
 
 /** 時刻（「08:54」）。空は 打刻もれ。 */
@@ -1414,9 +1625,35 @@ export const shitsumonTask = z.object({
   thanks: shitsumonField.extend({ reply: z.array(learnerText).min(1) }),
 });
 export type ShitsumonTask = z.infer<typeof shitsumonTask>;
+/**
+ * 仕様書の 質問（ターミナルの ない 形。お客さまの 会社の 担当の 人に、仕様書に 書いて いない ことを 聞く。
+ * docs/design/19_案件の構成.md §10-1 の 場面6）。判定は ShitsumonTask の 質問と 同じ（src/lib/shitsumon.ts）。
+ */
+export const shitsumonSpecTask = z.object({
+  id: z.string().min(1),
+  title: learnerText,
+  /** 相手（台本の 話す 人の id。木村さん など）。 */
+  to: speakerId,
+  time: z.string().regex(/^\d{1,2}:\d{2}$/),
+  /** 相手の 前の チャット（いちばん 上に 出る）。 */
+  intro: z.array(learnerText).min(1),
+  /** 左に 出す 仕様書の 番号（content/shiryo.json の sections）。 */
+  spec: z.string().regex(/^\d+(-\d+)*$/),
+  /** 左に 出す、見つけた こと（テストの 新しい 行など）。 */
+  found: learnerText,
+  /** 失敗の 例（架空の 山田さん）。 */
+  draft: z.object({ who: learnerText, text: learnerText, reply: learnerText, note: learnerText }),
+  /** AI に わたす 場面の 説明（英語）。 */
+  context: z.string().min(1),
+  fields: z.array(shitsumonField).min(1),
+  /** 合格した あとの 相手の 返事。 */
+  reply: z.array(learnerText).min(1),
+});
+export type ShitsumonSpecTask = z.infer<typeof shitsumonSpecTask>;
 export const shitsumonFile = z.object({
   $comment: z.string().optional(),
   tasks: z.array(shitsumonTask).min(1),
+  specTasks: z.array(shitsumonSpecTask).optional(),
 });
 
 // ── 情報セキュリティの 研修（content/security.json。docs/design/09_チケットと朝礼.md §14） ──

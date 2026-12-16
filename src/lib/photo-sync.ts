@@ -2,7 +2,7 @@ import { supabaseClient, useAuth } from "@/lib/auth";
 import { FAKE_PROFILE_ID, fakeProgress } from "@/lib/progress-fake";
 
 /**
- * 顔写真を 先生に 見せる（docs/design/05_先生の画面.md §12。tomy さん 2026-12-15「この置き場を作ってよい」）。
+ * 顔写真を 先生に 見せる（docs/design/05_先生の画面.md §13。tomy さん 2026-12-15「この置き場を作ってよい」）。
  *
  * - 置く 所: Supabase Storage の 非公開の バケット itquest-photos。生徒 1人 1枚、パスは <uid>/face.webp。
  * - 送る のは、ログインして いる 生徒が 設定で 写真を 撮った とき・選んだ ときだけ（前から 端末に ある 写真を 勝手に 送らない）。
