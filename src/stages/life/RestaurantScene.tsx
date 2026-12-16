@@ -1,3 +1,4 @@
+import { LifeFinish } from "./LifeFinish";
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -260,6 +261,7 @@ export function RestaurantScene() {
       <Lights preset="room" />
       <color attach="background" args={["#fff2da"]} />
       <mesh geometry={geo} material={FLAT} />
+      <LifeFinish kind="lunch" />
       {/* ハニーオークの木目フローリング＋かべの陰影＋窓の日だまり＋家具の接地影 */}
       <WoodFloor
         variant="oak"
