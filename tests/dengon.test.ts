@@ -70,3 +70,27 @@ describe("伝言メモ（aoba-yamamoto）", () => {
     expect(r.passed).toBe(false);
   });
 });
+
+describe("電話の折り返し期限。分を時と混同しない", () => {
+  for (const [id, correct, wrong] of [
+    [
+      "aoba-yamamoto",
+      ["午後四時まで", "１６：００まで", "十六時までに", "ごごよじまで"],
+      ["15:04", "午後4時半まで", "16時05分", "午前4時まで", "14:16まで"],
+    ],
+    [
+      "umeda-tencho",
+      ["午後六時まで", "6時まで", "18:00までに", "十八時まで", "18時00分まで"],
+      ["17:06", "午前6時", "18時30分", "18:30", "午前六時まで", "5時と6時まで"],
+    ],
+  ] as const) {
+    it(id + ": 午後の正時だけを認める", () => {
+      const memo = DENGON_MEMOS.find((m) => m.id === id)!;
+      const check = (jikan: string) =>
+        judgeDengonRule({ dare: "", ken: "", bango: "", jikan }, memo).items.jikan;
+      for (const s of correct) expect(check(s), s).toBe("ok");
+      for (const s of wrong) expect(check(s), s).toBe("missing");
+      expect(check(correct[0].replace("まで", ""))).toBe("partial");
+    });
+  }
+});

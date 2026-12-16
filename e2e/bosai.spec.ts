@@ -125,6 +125,15 @@ test("地震の そなえの ステージを 最初から 最後まで 通す", 
       await page.getByTestId("anpi-send").click();
       await expect(page.getByTestId("anpi-miss")).toBeVisible();
       await page.screenshot({ path: `${SHOTS}/bosai-anpi-1-miss.png` });
+      for (const reply of [
+        "けがはあります。公園にいます。",
+        "大丈夫ではありません。公園にいます。",
+      ]) {
+        await page.getByTestId("anpi-input").fill(reply);
+        await page.getByTestId("anpi-send").click();
+        await expect(page.getByTestId("anpi")).toHaveAttribute("data-state", "write");
+        await expect(page.getByTestId("anpi-miss")).toContainText("けがは ありません");
+      }
       await page.getByTestId("anpi-hint").click();
       await expect(page.getByTestId("anpi-hint-text")).toBeVisible();
       await page.getByTestId("anpi-input").fill("無事です。いま ひかり公園に います。");

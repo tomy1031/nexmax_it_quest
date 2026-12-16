@@ -152,6 +152,7 @@ test("銀行で 口座を 作る ステージを 最初から 最後まで 通�
       if (p.panel.id === "pin") {
         seen.add("pin");
         await expect(page.getByTestId("pin")).toHaveAttribute("data-step", "1");
+        await expect(page.getByTestId("pin")).toContainText("れないで ください");
         const type = async (code: string) => {
           for (const c of code) await page.getByTestId(`pin-key-${c}`).click();
           await page.getByTestId("pin-key-enter").click();
@@ -164,6 +165,7 @@ test("銀行で 口座を 作る ステージを 最初から 最後まで 通�
         await type("7395");
         await expect(page.getByTestId("pin-ok")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/ginko-pin-2-ok.png` });
+        await expect(page.getByTestId("pin-go")).toContainText("「できました」と");
         await page.getByTestId("pin-go").click();
         await page.waitForTimeout(300);
         continue;

@@ -403,3 +403,28 @@ describe("時間の 声の 確認（jikan-kakunin・mensetsu-jikan）", () => {
     expect(ok(honban, 0, "わかりません")).toBe(false);
   });
 });
+
+describe("音声サービスなしの面接", () => {
+  it("練習は自己紹介、本番は経験または今の勉強を筆記できる", () => {
+    const talks = new Map(talksFile.parse(talksJson).talks.map((x) => [x.id, x] as const));
+    const intro = talks.get("mensetsu-renshu")!.write!;
+    const exp = talks.get("mensetsu-honban")!.write!;
+    expect(repeatOk("アキと 申します。よろしく お願いします。", intro.check, intro.need)).toBe(
+      true,
+    );
+    expect(repeatOk("よろしく。", intro.check, intro.need)).toBe(false);
+    for (const s of [
+      "テストを しました。",
+      "学校で アプリを 作りました。",
+      "今、ITを 勉強して います。",
+    ])
+      expect(repeatOk(s, exp.check, exp.need), s).toBe(true);
+    for (const s of ["ました。", "お願いします。", "テスト"])
+      expect(repeatOk(s, exp.check, exp.need), s).toBe(false);
+    const raw = JSON.stringify(skillsheetStage);
+    expect(raw).not.toContain("全部 言えました");
+    expect(raw).not.toContain("大きい 声で、はっきり 言えました");
+    expect(raw).toContain("次は、Aoba");
+    expect(raw).toContain("まだ すわりません");
+  });
+});
