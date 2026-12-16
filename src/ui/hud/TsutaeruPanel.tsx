@@ -1,0 +1,748 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { RenrakuWay, ShitsumonField } from "@/content/schema";
+import { liveAvailable, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
+import { logAnswer, logInput } from "@/lib/answers";
+import { playSfx } from "@/lib/audio";
+import {
+  judgeRenraku,
+  renrakuFixOne,
+  renrakuItem,
+  useRenraku,
+  VOICE_TRIES_BEFORE_MODEL,
+  waysOf,
+} from "@/lib/renraku";
+import type { ShitsumonJudgeResult, ShitsumonStatus } from "@/lib/shitsumon";
+import { voiceProfileFor } from "@/lib/speaker-voices";
+import { speakText } from "@/lib/speak-text";
+import { useSettings } from "@/lib/store";
+import { t, type UiKey } from "@/lib/t";
+import { looksJapanese } from "@/lib/voice-check";
+import { questEvents } from "@/stages/events";
+import { GlossText } from "@/ui/GlossText";
+import { HintLadder } from "@/ui/hud/HintLadder";
+import { RubyText } from "@/ui/RubyText";
+import { SpeakButton } from "@/ui/SpeakButton";
+
+/**
+ * 先輩に 伝える（台本の panel "tsutaeru"、mode は content/renraku.json の id。docs/design/19_案件の構成.md §3）。
+ * 伝え方は 学生が 選ぶ（上下の 印は 付けない）。3つとも 同じ 判定（要る 中身が 入って いるか）で 見る。
+ *   voice: 型を 見ないで 声で 言う ／ kata: 型を 見て 声で 言う ／ write: 型の わくを うめて 書く
+ * - 声が つながらない（キーが 無い・マイクが 無い・切れた）ときは、自動で「書く」に 切りかえる。
+ * - 声で 3回 言えなかった ときは、見本を 見せて いっしょに 読む 形で 通す（答えの 記録は「おしい」）。
+ * - 選んだ 伝え方と、言った・書いた 文は 答えの 記録（logAnswer）に 残す。先生が 見て、次に 声を すすめられる。
+ * 3D の 相手が 見える ように、画面の 下に 出す（画面を 暗くしない）。
+ * 伝え終わると「renraku:told-<id>」の 出来事が 出る（3D の 場面が 使える）。
+ */
+export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }) {
+  const item = renrakuItem(id);
+  const tell = item.tell;
+  const ways = waysOf(item);
+  const [way, setWay] = useState<RenrakuWay | null>(ways.length === 1 ? ways[0]! : null);
+  const [autoNote, setAutoNote] = useState(false);
+  const [passed, setPassed] = useState(false);
+  const [replyShown, setReplyShown] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const who = t(`speaker.${tell.to}` as UiKey);
+  const title = tell.title ?? t("renraku.tell.title", { who });
+
+  const choose = (w: RenrakuWay, auto = false) => {
+    setWay(w);
+    setAutoNote(auto);
+    // 選んだ 伝え方を 残す（正解の ない 入力。自動で 書くに なった ときは 残さない）
+    if (!auto)
+      logInput({
+        kind: "choice",
+        itemId: `tsutaeru:${item.id}:way`,
+        label: t("renraku.pick"),
+        answer: t(`renraku.way.${w}` as UiKey),
+      });
+  };
+
+  const pass = (w: RenrakuWay, text: string) => {
+    setPassed(true);
+    playSfx("ok");
+    useRenraku.setState((s) => ({ told: { ...s.told, [item.id]: { way: w, text } } }));
+    questEvents.emit(`renraku:told-${item.id}`);
+    timer.current = window.setTimeout(() => setReplyShown(true), 700);
+  };
+
+  return (
+    <div
+      className="pointer-events-auto absolute right-0 bottom-0 left-0 z-20 flex justify-center p-3 sm:p-5"
+      data-testid="tsutaeru"
+      data-way={way ?? ""}
+      data-passed={String(passed)}
+    >
+      <div className="glass-rainbow pop text-ink relative flex max-h-[72vh] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[30px] p-4 sm:p-5">
+        {/* 相手と、何が あったか */}
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
+              <span className="inline-flex items-center rounded-full bg-gradient-to-b from-[#ea7a48] to-[#cb5827] px-3.5 py-0.5 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.32),0_2px_0_#9b3f19]">
+                <span aria-hidden>🗣️</span>&nbsp;
+                <RubyText text={title} />
+              </span>
+            </p>
+            <p
+              className="text-ink text-xl leading-[2.3] font-extrabold sm:text-2xl"
+              data-hint-target="renraku-situation"
+              data-testid="tsutaeru-situation"
+            >
+              <span aria-hidden>⚠️ </span>
+              <GlossText text={tell.situation} />
+            </p>
+          </div>
+          {tell.ladder && !passed && <HintLadder ladder={tell.ladder} className="shrink-0" />}
+        </div>
+
+        {!way && !passed && <WayPick ways={ways} onPick={(w) => choose(w)} />}
+        {way === "write" && (
+          <TellWrite
+            id={item.id}
+            title={title}
+            context={tell.context}
+            fields={tell.fields}
+            autoNote={autoNote}
+            done={passed}
+            onPass={(text) => pass("write", text)}
+            onBack={ways.length > 1 && !passed ? () => setWay(null) : undefined}
+          />
+        )}
+        {(way === "voice" || way === "kata") && (
+          <TellVoice
+            key={way}
+            id={item.id}
+            way={way}
+            to={tell.to}
+            title={title}
+            context={tell.context}
+            fields={tell.fields}
+            model={tell.model}
+            reply={tell.reply}
+            done={passed}
+            onPass={(text) => pass(way, text)}
+            onFallback={() => choose("write", true)}
+            onBack={ways.length > 1 && !passed ? () => setWay(null) : undefined}
+          />
+        )}
+
+        {passed && (
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="min-w-0 flex-1">
+              {replyShown ? (
+                <div
+                  className="rounded-[22px] rounded-tl-md border border-[#ecdcc0] bg-[#f7efe0] px-4 py-2"
+                  data-testid="tsutaeru-reply"
+                >
+                  <p className="flex items-center justify-between gap-2 text-sm font-extrabold text-[#2e6c78]">
+                    <RubyText text={who} />
+                    <SpeakButton text={tell.reply.join(" ")} who={tell.to} variant="icon" />
+                  </p>
+                  {tell.reply.map((l, i) => (
+                    <p key={i} className="text-lg leading-[2.05] font-bold">
+                      <GlossText text={l} />
+                    </p>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-cocoa text-sm font-bold">
+                  <RubyText text={t("renraku.waiting", { who })} />
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!replyShown}
+              onClick={onDone}
+              data-testid="tsutaeru-next"
+            >
+              <RubyText text={t("hud.next")} /> ▶
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const WAY_ICON: Record<RenrakuWay, string> = { voice: "🎤", kata: "📋", write: "✏️" };
+
+/** 伝え方を 選ぶ（3つは 同じ 大きさ・同じ 色。上下の 印を 付けない）。 */
+function WayPick({ ways, onPick }: { ways: RenrakuWay[]; onPick: (w: RenrakuWay) => void }) {
+  return (
+    <div className="cream-box flex flex-col gap-2 rounded-2xl p-3.5" data-testid="tsutaeru-pick">
+      <p className="text-lg font-extrabold">
+        <RubyText text={t("renraku.pick")} />
+      </p>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {ways.map((w) => (
+          <button
+            key={w}
+            type="button"
+            className="btn btn-sub flex min-h-20 flex-col items-center justify-center gap-0.5 !rounded-2xl"
+            onClick={() => onPick(w)}
+            data-testid={`tsutaeru-way-${w}`}
+          >
+            <span className="text-lg font-extrabold">
+              <span aria-hidden>{WAY_ICON[w]}</span>{" "}
+              <RubyText text={t(`renraku.way.${w}` as UiKey)} />
+            </span>
+            <span className="text-sm font-bold opacity-80">
+              <RubyText text={t(`renraku.wayNote.${w}` as UiKey)} />
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const MARK: Record<ShitsumonStatus, string> = { ok: "○", partial: "△", missing: "✕" };
+const MARK_COLOR: Record<ShitsumonStatus, string> = {
+  ok: "text-[#1f7a4d]",
+  partial: "text-[#8a5a00]",
+  missing: "text-[#b03a2e]",
+};
+
+/** 判定の 1行（はっきり 書いて、次に する こと 1つ）。 */
+export function RenrakuVerdict({
+  result,
+  fields,
+  testId,
+  failKey = "renraku.fail",
+}: {
+  result: ShitsumonJudgeResult;
+  fields: readonly ShitsumonField[];
+  testId: string;
+  failKey?: UiKey;
+}) {
+  const fix = renrakuFixOne(result, fields);
+  const fixText = fix ? (fix.item.impolite ? t("shitsumon.politeFix") : fix.item.fix) : null;
+  return (
+    <div className="min-w-0 flex-1" aria-live="polite">
+      <p className="font-extrabold">
+        <span
+          className={`text-lg ${result.passed ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+          data-testid={`${testId}-verdict`}
+          data-ok={String(result.passed)}
+        >
+          <RubyText text={result.passed ? t("renraku.pass") : t(failKey)} />
+        </span>{" "}
+        <span
+          className="text-sm font-bold text-[#57606a]"
+          data-testid={`${testId}-source`}
+          data-source={result.source}
+        >
+          <RubyText text={result.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
+        </span>
+      </p>
+      {!result.passed && fixText && (
+        <p className="text-lg font-extrabold text-[#b45a0c]" data-testid={`${testId}-fix`}>
+          <RubyText text={t("renraku.fixLead")} /> <GlossText text={fixText} />
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** 型の わくを うめて 書く 1行（ラベル・入れる 所・型・○△✕）。 */
+export function RenrakuRow({
+  field,
+  value,
+  onChange,
+  status,
+  disabled,
+  testId,
+  onEnter,
+}: {
+  field: ShitsumonField;
+  value: string;
+  onChange: (v: string) => void;
+  status?: ShitsumonStatus;
+  disabled?: boolean;
+  testId: string;
+  onEnter?: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-2 border-b border-dashed border-[#e6d4b3] py-1 last:border-b-0">
+      {/* 左: 部分の 名前と 型（型は 入れる 所の 横に いつも 見える） */}
+      <span className="flex w-[12.5rem] shrink-0 flex-col leading-tight">
+        <span className="text-sm font-extrabold text-[#235d6e]">
+          <GlossText text={field.label} />
+        </span>
+        <span className="text-sm leading-[1.9] font-bold text-[#57606a]">
+          <RubyText text={t("renraku.kata")} />
+          {"："}
+          <RubyText text={field.frame} />
+        </span>
+      </span>
+      <input
+        type="text"
+        lang="ja"
+        className="input min-w-0 flex-1 !bg-white !py-1 text-lg"
+        maxLength={120}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing) onEnter?.();
+        }}
+        aria-label={field.label}
+        data-testid={`${testId}-input-${field.id}`}
+      />
+      <span
+        className={`w-8 shrink-0 text-center font-extrabold ${status ? MARK_COLOR[status] : ""}`}
+        data-testid={`${testId}-item-${field.id}`}
+        data-status={status ?? ""}
+      >
+        {status && <span className="text-2xl">{MARK[status]}</span>}
+      </span>
+    </div>
+  );
+}
+
+// ── 書く ──
+
+function TellWrite({
+  id,
+  title,
+  context,
+  fields,
+  autoNote,
+  done,
+  onPass,
+  onBack,
+}: {
+  id: string;
+  title: string;
+  context: string;
+  fields: readonly ShitsumonField[];
+  autoNote: boolean;
+  done: boolean;
+  onPass: (text: string) => void;
+  onBack?: () => void;
+}) {
+  const [texts, setTexts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(fields.map((f) => [f.id, ""])),
+  );
+  const [checking, setChecking] = useState(false);
+  const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
+  const filled = Object.values(texts).some((v) => v.trim());
+
+  const check = async () => {
+    if (checking || done || !filled) return;
+    setChecking(true);
+    const res = await judgeRenraku(useSettings.getState().geminiKey, context, fields, texts);
+    setChecking(false);
+    setResult(res);
+    const text = fields
+      .map((f) => (texts[f.id] ?? "").trim())
+      .filter(Boolean)
+      .join(" ");
+    logAnswer({
+      kind: "write",
+      itemId: `tsutaeru:${id}:write`,
+      label: title,
+      answer: text,
+      result: res.passed ? "ok" : "ng",
+      judge: res.source,
+    });
+    if (res.passed) onPass(text);
+    else playSfx("ng");
+  };
+
+  return (
+    <div className="cream-box flex flex-col gap-1 rounded-2xl p-3.5" data-testid="tsutaeru-write">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="inline-flex items-center gap-2 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
+          <span aria-hidden>✏️</span>
+          <RubyText text={t("renraku.way.write")} />
+        </p>
+        {autoNote && (
+          <span className="text-cocoa text-sm font-bold" data-testid="tsutaeru-auto-write">
+            <RubyText text={t("renraku.autoWrite")} />
+          </span>
+        )}
+        {onBack && (
+          <button
+            type="button"
+            className="btn btn-ghost ml-auto min-h-9 px-3 py-1 text-sm"
+            onClick={onBack}
+            data-testid="tsutaeru-back"
+          >
+            <RubyText text={t("renraku.backPick")} />
+          </button>
+        )}
+      </div>
+      {fields.map((f) => (
+        <RenrakuRow
+          key={f.id}
+          field={f}
+          value={texts[f.id] ?? ""}
+          disabled={done}
+          onChange={(v) => {
+            setTexts((p) => ({ ...p, [f.id]: v }));
+            if (result && !result.passed) setResult(null);
+          }}
+          onEnter={() => void check()}
+          status={result?.items[f.id]?.status}
+          testId="tsutaeru"
+        />
+      ))}
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        {checking && (
+          <p className="flex-1 font-extrabold">
+            <RubyText text={t("renraku.checking")} />
+          </p>
+        )}
+        {!checking && result && (
+          <RenrakuVerdict result={result} fields={fields} testId="tsutaeru" />
+        )}
+        {!done && (
+          <button
+            type="button"
+            className="btn btn-primary ml-auto"
+            disabled={checking || !filled}
+            onClick={() => void check()}
+            data-testid="tsutaeru-send"
+          >
+            <RubyText text={t("renraku.send")} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── 声で 言う（型を 見ない ／ 型を 見る） ──
+
+type VoiceStatus = "connecting" | "ready";
+type VoicePhase = "listen" | "talking" | "judging" | "partner";
+
+function TellVoice({
+  id,
+  way,
+  to,
+  title,
+  context,
+  fields,
+  model,
+  reply,
+  done,
+  onPass,
+  onFallback,
+  onBack,
+}: {
+  id: string;
+  way: "voice" | "kata";
+  to: string;
+  title: string;
+  context: string;
+  fields: readonly ShitsumonField[];
+  model: readonly string[];
+  reply: readonly string[];
+  done: boolean;
+  onPass: (text: string) => void;
+  onFallback: () => void;
+  onBack?: () => void;
+}) {
+  const [status, setStatus] = useState<VoiceStatus>("connecting");
+  const [phase, setPhase] = useState<VoicePhase>("listen");
+  const [heard, setHeard] = useState("");
+  const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
+  const [unclear, setUnclear] = useState(false);
+  const [fails, setFails] = useState(0);
+  const together = fails >= VOICE_TRIES_BEFORE_MODEL;
+  const conn = useRef<LiveConn | null>(null);
+  const heardRef = useRef("");
+  const phaseRef = useRef<VoicePhase>("listen");
+  const judgeTimer = useRef<number | undefined>(undefined);
+  const doneRef = useRef(done);
+  doneRef.current = done;
+  const fallbackRef = useRef(onFallback);
+  fallbackRef.current = onFallback;
+
+  const setPhaseBoth = (p: VoicePhase) => {
+    phaseRef.current = p;
+    setPhase(p);
+  };
+
+  /** 相手が 返事を 声で 言う（字幕は 画面の 返事の 吹き出し）。 */
+  const sayReply = useCallback(() => {
+    conn.current?.prompt(
+      `Now say exactly this to the new employee in Japanese, then stop: 「${speakText(reply.join(""))}」`,
+    );
+  }, [reply]);
+
+  const judge = useCallback(async () => {
+    window.clearTimeout(judgeTimer.current);
+    if (phaseRef.current !== "judging") return;
+    const said = heardRef.current.trim();
+    const kind = "speak" as const;
+    if (!said) {
+      setUnclear(true);
+      setResult(null);
+      setFails((n) => n + 1);
+      setPhaseBoth("listen");
+      return;
+    }
+    setUnclear(false);
+    // 見本を いっしょに 読む ときは、日本語で 読めて いれば 通す（記録は「おしい」）
+    if (together && looksJapanese(said)) {
+      setResult(null);
+      logAnswer({
+        kind,
+        itemId: `tsutaeru:${id}:${way}`,
+        label: title,
+        answer: said,
+        result: "part",
+      });
+      setPhaseBoth("partner");
+      sayReply();
+      onPass(said);
+      return;
+    }
+    const texts = Object.fromEntries(fields.map((f) => [f.id, said]));
+    const res = await judgeRenraku(useSettings.getState().geminiKey, context, fields, texts, {
+      spoken: true,
+    });
+    setResult(res);
+    logAnswer({
+      kind,
+      itemId: `tsutaeru:${id}:${way}`,
+      label: title,
+      answer: said,
+      result: res.passed ? "ok" : "ng",
+      judge: res.source,
+    });
+    if (res.passed) {
+      setPhaseBoth("partner");
+      sayReply();
+      onPass(said);
+    } else {
+      playSfx("ng");
+      setFails((n) => n + 1);
+      setPhaseBoth("listen");
+    }
+  }, [together, fields, context, id, way, title, onPass, sayReply]);
+  const judgeRef = useRef(judge);
+  judgeRef.current = judge;
+
+  // つなぐ（キーが 無い・つながらない ときは 書くに 切りかえる）
+  useEffect(() => {
+    const key = useSettings.getState().geminiKey;
+    if (!liveAvailable(key)) {
+      fallbackRef.current();
+      return;
+    }
+    let alive = true;
+    const onEvent = (e: LiveEvent) => {
+      switch (e.type) {
+        case "heard":
+          heardRef.current += e.text;
+          setHeard(heardRef.current);
+          return;
+        case "turn":
+          if (phaseRef.current === "judging")
+            judgeTimer.current = window.setTimeout(() => void judgeRef.current(), 400);
+          return;
+        case "closed":
+          if (!doneRef.current) fallbackRef.current();
+          return;
+        default:
+          return;
+      }
+    };
+    const system = [
+      `You are ${to === "hendy" ? "Hendy" : "a senior colleague"}, a kind senior at a Japanese IT company.`,
+      "A new employee who is a beginner in Japanese (JLPT N5) will tell you something important.",
+      'After each thing they say, reply with only "hai" (yes) in Japanese and nothing else.',
+      "When you are told to say a sentence, say exactly that sentence in Japanese and nothing else.",
+    ].join(" ");
+    // 少し 後で つなぐ（開発の 二重の 実行で 2回 つながない。すぐ 閉じた ときは つながない）
+    const opener = window.setTimeout(() => {
+      openLive({ apiKey: key, system, voice: voiceProfileFor(to).geminiVoice, onEvent })
+        .then((c) => {
+          if (!alive) {
+            c.close();
+            return;
+          }
+          conn.current = c;
+          setStatus("ready");
+        })
+        .catch(() => {
+          if (alive) fallbackRef.current();
+        });
+    }, 0);
+    return () => {
+      alive = false;
+      window.clearTimeout(opener);
+      window.clearTimeout(judgeTimer.current);
+      conn.current?.close();
+      conn.current = null;
+    };
+  }, [to]);
+
+  const start = useCallback(() => {
+    if (status !== "ready" || phaseRef.current !== "listen" || doneRef.current) return;
+    heardRef.current = "";
+    setHeard("");
+    setResult(null);
+    setUnclear(false);
+    conn.current?.talkStart();
+    setPhaseBoth("talking");
+  }, [status]);
+  const stop = useCallback(() => {
+    if (phaseRef.current !== "talking") return;
+    conn.current?.talkEnd();
+    setPhaseBoth("judging");
+    // 返事の 区切り（turn）が 来ない ときも 先へ 進む
+    judgeTimer.current = window.setTimeout(() => void judgeRef.current(), 6000);
+  }, []);
+  const toggle = () => (phaseRef.current === "talking" ? stop() : start());
+
+  // スペースを 押して いる 間 話す
+  useEffect(() => {
+    const isField = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA";
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.key !== " " || isField(e)) return;
+      e.preventDefault();
+      if (!e.repeat) start();
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.key !== " " || isField(e)) return;
+      e.preventDefault();
+      stop();
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, [start, stop]);
+
+  const showKata = way === "kata" && !together;
+  return (
+    <div className="cream-box flex flex-col gap-2 rounded-2xl p-3.5" data-testid="tsutaeru-voice">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="inline-flex items-center gap-2 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
+          <span aria-hidden>{WAY_ICON[way]}</span>
+          <RubyText text={t(`renraku.way.${way}` as UiKey)} />
+        </p>
+        {!done && (
+          <span className="ml-auto flex flex-wrap gap-2">
+            {onBack && (
+              <button
+                type="button"
+                className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+                onClick={onBack}
+                data-testid="tsutaeru-back"
+              >
+                <RubyText text={t("renraku.backPick")} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+              onClick={onFallback}
+              data-testid="tsutaeru-to-write"
+            >
+              <span aria-hidden>✏️</span> <RubyText text={t("renraku.toWrite")} />
+            </button>
+          </span>
+        )}
+      </div>
+
+      {/* 型（型を 見て 言う ときだけ） */}
+      {showKata && (
+        <ol
+          className="flex flex-col gap-0.5 rounded-xl bg-white/80 px-3 py-1.5"
+          data-testid="tsutaeru-kata"
+        >
+          {fields.map((f) => (
+            <li key={f.id} className="flex flex-wrap items-baseline gap-x-3 text-lg font-bold">
+              <span className="text-sm font-extrabold text-[#235d6e]">
+                <GlossText text={f.label} />
+              </span>
+              <RubyText text={f.frame} />
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {/* 3回 言えなかった とき: 見本を いっしょに 読む */}
+      {together && !done && (
+        <div
+          className="flex flex-col gap-1 rounded-xl bg-white/80 px-3 py-1.5"
+          data-testid="tsutaeru-together"
+        >
+          <p className="text-sm font-extrabold text-[#235d6e]">
+            <RubyText text={t("renraku.together")} />
+          </p>
+          {model.map((l, i) => (
+            <p key={i} className="flex items-center gap-2 text-lg font-bold">
+              <SpeakButton text={l} who="me" variant="icon" />
+              <RubyText text={l} />
+            </p>
+          ))}
+        </div>
+      )}
+
+      {!done && (
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className={`btn ${phase === "talking" ? "btn-coral" : "btn-primary"} min-h-14 px-6 text-lg`}
+            disabled={status !== "ready" || phase === "judging" || phase === "partner"}
+            onClick={toggle}
+            data-testid="tsutaeru-mic"
+            data-phase={phase}
+          >
+            <span aria-hidden>🎤</span>{" "}
+            <RubyText
+              text={
+                status === "connecting"
+                  ? t("renraku.connecting")
+                  : phase === "talking"
+                    ? t("renraku.micStop")
+                    : t("renraku.mic")
+              }
+            />
+          </button>
+          <span className="text-cocoa text-sm font-bold">
+            <RubyText text={t("renraku.micHelp")} />
+          </span>
+        </div>
+      )}
+
+      {heard && (
+        <p className="text-lg font-bold" data-testid="tsutaeru-heard">
+          <span className="text-sm font-extrabold text-[#57606a]">
+            <RubyText text={t("renraku.heard")} />
+            {"："}
+          </span>
+          <GlossText text={heard} />
+        </p>
+      )}
+      {phase === "judging" && (
+        <p className="font-extrabold">
+          <RubyText text={t("renraku.checking")} />
+        </p>
+      )}
+      {unclear && phase === "listen" && (
+        <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="tsutaeru-unclear">
+          <RubyText text={t("renraku.unclear")} />
+        </p>
+      )}
+      {result && phase !== "judging" && (
+        <RenrakuVerdict result={result} fields={fields} testId="tsutaeru" />
+      )}
+    </div>
+  );
+}

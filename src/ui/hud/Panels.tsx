@@ -45,6 +45,8 @@ import { IraiPanel } from "@/ui/hud/IraiPanel";
 import { KintaiPanel } from "@/ui/hud/KintaiPanel";
 import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
+import { TsutaeruPanel } from "@/ui/hud/TsutaeruPanel";
+import { postIdOf } from "@/lib/renraku";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -91,11 +93,24 @@ export function Panels() {
     return <KumitatePanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
   // 自己紹介タイムを 聞く（先生の「次へ 進む」まで 待つ。docs/design/17_自己紹介.md）
   if (panel.id === "jiko-listen") return <JikoListenPanel onDone={close} />;
+  // 先輩に 伝える（声・型・書く）も、3D の 先輩が 見える ように 下に 出す（docs/design/19_案件の構成.md §3）
+  if (panel.id === "tsutaeru")
+    return <TsutaeruPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
       {panel.id === "nmchat" && (
         <div className="w-full max-w-4xl">
-          <NMChat mode="onboarding" channel={panel.mode} onDone={close} />
+          {/* mode「post:<id>」は、みんなに 知らせる 文を 書いて 送る（content/renraku.json） */}
+          {postIdOf(panel.mode) ? (
+            <NMChat
+              key={panel.mode}
+              mode="onboarding"
+              post={postIdOf(panel.mode)!}
+              onDone={close}
+            />
+          ) : (
+            <NMChat mode="onboarding" channel={panel.mode} onDone={close} />
+          )}
         </div>
       )}
       {panel.id === "avatar" && (
