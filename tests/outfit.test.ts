@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import stage1 from "../content/stages/stage1.json";
-import { isFunnyOutfit, outfitBranch } from "../src/lib/outfit";
+import { isFunnyOutfit, outfitBranch, outfitEvent } from "../src/lib/outfit";
 import type { Outfit } from "../src/lib/store";
 import { COORDS, pickCoord } from "../src/three/avatar-presets";
 
-/** 1日目の 服（docs/design/12_1日目の流れ.md §1-1-1）。 */
+/** 1日目の 服（docs/design/12_1日目の流れ.md §1-1-1・§1-1-2）。 */
 describe("服の 分けと 台本の 分かれ方", () => {
   const beat = {
     suit: ["suit"],
@@ -26,28 +26,41 @@ describe("服の 分けと 台本の 分かれ方", () => {
     expect(isFunnyOutfit("casual")).toBe(false);
   });
 
-  it("ステージ1の 服の 台本: どの 服でも 進める。朝は スーツが 正解、ほかは 不正解。変な服には それぞれ ツッコミ", () => {
+  it("ステージ1の 服の 台本: 朝は 判定しない。会場で ヘンディさんが ツッコミ、スーツに 着がえる まで 進まない", () => {
     type B = { t: string; [k: string]: unknown };
-    const all: B[] = [];
-    for (const s of (stage1 as { sections: { beats: B[] }[] }).sections)
-      for (const b of s.beats) if (b.t === "by-outfit") all.push(b);
-    expect(all.length).toBeGreaterThanOrEqual(3);
-    for (const b of all)
-      for (const o of ["pajama", "kigurumi", "aloha", "santa"] as const)
-        expect(Array.isArray(b[o]), `by-outfit に ${o} が ある`).toBe(true);
-    // 朝の 着がえ（s03）: スーツは 正解、ほかの 服は 不正解の 判定が はっきり 出る
-    const dress = (stage1 as { sections: { id: string; beats: B[] }[] }).sections
-      .find((x) => x.id === "s03-dress")!
-      .beats.find((b) => b.t === "by-outfit")!;
-    const verdicts = (arr: unknown) => (arr as B[]).filter((b) => b.t === "verdict");
-    expect(verdicts(dress.suit).map((v) => v.ok)).toEqual([true]);
-    for (const o of ["other", "pajama", "kigurumi", "aloha", "santa"])
-      expect(
-        verdicts(dress[o]).map((v) => v.ok),
-        o,
-      ).toEqual([false]);
+    const sections = (stage1 as { sections: { id: string; beats: B[] }[] }).sections;
+    const beatsOf = (id: string) => sections.find((x) => x.id === id)!.beats;
+    // 朝の 着がえ（s03）: 判定・服で 変わる 一言を 出さない（tomy さん 2026-12-15）
+    const dress = beatsOf("s03-dress");
+    expect(dress.some((b) => b.t === "by-outfit" || b.t === "verdict")).toBe(false);
+    // 会場（s15）: ヘンディさんへの あいさつの すぐ あとに、服ごとの ツッコミ
+    const hall = beatsOf("s15-hall");
+    const talk = hall.findIndex((b) => b.t === "panel" && b.id === "talk" && b.mode === "hendy");
+    const tsukkomi = hall[talk + 1]!;
+    expect(tsukkomi.t).toBe("by-outfit");
+    for (const o of ["suit", "other", "pajama", "kigurumi", "aloha", "santa"] as const) {
+      const lines = tsukkomi[o] as B[];
+      expect(lines[0]?.who, o).toBe("hendy");
+    }
+    // スーツで ない 人は「スーツに 着がえて」→ 服が スーツに なるまで 待つ。スーツの 人は 何も しない
+    const change = hall[talk + 2]!;
+    expect(change.t).toBe("by-outfit");
+    expect(change.suit).toEqual([]);
+    const steps = change.other as B[];
+    expect(JSON.stringify(steps)).toContain("スーツに 着がえて ください");
+    const wait = steps.find((b) => b.t === "wait")!;
+    expect(wait.event).toBe("outfit:suit");
+    expect(Object.keys(wait.else as object)).toContain("click:kigae");
+    // 叱る 判定の 札は 出さない（ヘンディさんの 言葉で 伝える）
+    expect(JSON.stringify(steps)).not.toContain('"verdict"');
     // お知らせは「スーツで 来て ください」
     expect(JSON.stringify(stage1)).toContain("スーツで 来て ください");
+  });
+
+  it("着がえの 合図: スーツは outfit:suit、ほかの 服は outfit:other", () => {
+    expect(outfitEvent("suit")).toBe("outfit:suit");
+    for (const o of ["casual", "pajama", "kigurumi", "aloha", "santa"] as Outfit[])
+      expect(outfitEvent(o)).toBe("outfit:other");
   });
 });
 

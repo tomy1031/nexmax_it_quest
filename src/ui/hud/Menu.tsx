@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { outfitEvent } from "@/lib/outfit";
 import { useGame } from "@/lib/store";
+import { questEvents } from "@/stages/events";
+import { usePlay } from "@/stages/play-store";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import {
@@ -53,7 +56,15 @@ export function Menu({ onClose }: { onClose: () => void }) {
   const [openWhy, setOpenWhy] = useState<string | null>(null);
   const [settings, setSettings] = useState(false);
 
-  const back = () => (view === "list" ? onClose() : setView("list"));
+  // 台本が「スーツに 着がえる」を 待って いる（入社式の 会場。docs/design/12_1日目の流れ.md §1-1-2）
+  const waitingOutfit = usePlay((s) => s.waitingFor?.startsWith("outfit:") ?? false);
+
+  const back = () => {
+    if (view === "list") return onClose();
+    // 「決定」を 押さずに 閉じても、着がえた 服を 台本に 知らせる
+    if (view === "avatar") questEvents.emit(outfitEvent(useGame.getState().avatar.outfit));
+    setView("list");
+  };
 
   return (
     <div
@@ -164,6 +175,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
                 label={t("menu.avatar")}
                 tone="bg-[linear-gradient(180deg,#d6b6ff_0%,#b78ef7_62%,#a276ec_100%)] border-[#e8d6ff] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(104,66,178,0.22),0_6px_14px_rgba(162,118,236,0.28)]"
                 onClick={() => setView("avatar")}
+                testid="menu-avatar"
               />
               <Tile
                 icon={<MenuIconSettings className="h-12 w-12" />}
@@ -254,7 +266,13 @@ export function Menu({ onClose }: { onClose: () => void }) {
           {view === "words" && <WordBook />}
           {view === "foods" && <FoodBook />}
           {view === "certs" && <CertShelf />}
-          {view === "avatar" && <AvatarEditor mode="free" onDone={() => setView("list")} />}
+          {view === "avatar" && (
+            <AvatarEditor
+              mode="free"
+              // 会場で 着がえを 待って いる ときは、決定で メニューごと 閉じて ヘンディさんの 話に もどる
+              onDone={() => (waitingOutfit ? onClose() : setView("list"))}
+            />
+          )}
         </div>
       </div>
     </div>

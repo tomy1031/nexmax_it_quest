@@ -1,10 +1,10 @@
 import type { Outfit } from "@/lib/store";
 
 /**
- * 服の 分け（docs/design/12_1日目の流れ.md §1-1-1）。
- * 変な服（寝巻き・着ぐるみ・アロハ・サンタ）は、会場で ツッコミが 入り、服の きまりの 話に つながる。
- * どの服でも 進める（止めない）。入社式の 日の 正解は スーツ。ほかの 服は「不正解」と はっきり 言う
- * （tomy さん 2026-12-12「スーツはスーツ。何を選ぶかは自由。スーツ以外を選ぶのはあくまで間違い」）。
+ * 服の 分け（docs/design/12_1日目の流れ.md §1-1-1・§1-1-2）。
+ * 朝は どの服でも 選べて、その 場では 判定しない。入社式の 会場で ヘンディさんが 服を 見て ツッコミ、
+ * スーツで ない 人には「スーツに 着がえて ください」と 言う（tomy さん 2026-12-15）。
+ * 変な服（寝巻き・着ぐるみ・アロハ・サンタ）は、服ごとの ツッコミが ある。
  */
 export const FUNNY_OUTFITS: readonly Outfit[] = ["pajama", "kigurumi", "aloha", "santa"];
 
@@ -35,4 +35,12 @@ export function outfitBranch<T>(beat: Branches<T>, outfit: Outfit): T[] {
   if (own) return own;
   if (isFunnyOutfit(outfit) && beat.funny) return beat.funny;
   return beat.other;
+}
+
+/**
+ * 着がえを 終えた 合図の 名前（台本の wait で 待つ。src/stages/runner.ts）。
+ * スーツなら "outfit:suit"、ほかの 服は "outfit:other"。
+ */
+export function outfitEvent(o: Outfit): string {
+  return o === "suit" ? "outfit:suit" : "outfit:other";
 }

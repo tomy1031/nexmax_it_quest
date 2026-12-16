@@ -3,8 +3,8 @@ import { mkdirSync } from "node:fs";
 
 /**
  * ステージ1の 入社式の あと（docs/design/12_1日目の流れ.md §1-2・§1-3）と、朝の 着がえ（服は どれでも 選べる）。
- * - s03-dress: 服は 自由。アロハ・着ぐるみ・ふだんの 服・スーツの どれでも 止まらない。服ごとに 一言が 変わる（§1-1-1）
- * - s15-hall: 変な服（サンタ）だと ヘンディさんが 明るく ツッコミ
+ * - s03-dress: 服は 自由。どれでも 止まらず、その 場では 判定しない（§1-1-2）
+ * - s15-hall: スーツで ない（サンタ）と ヘンディさんが ツッコミ → スーツに 着がえる まで 進まない（鏡・メニュー）。スーツなら そのまま
  * - s16-jugyo: 授業の 受け方を 1つずつ やって みる（水色の 丸・オレンジの 印・💡・止まる・むらさきの 印）
  * - s17-fukuso: カレンダーに 服を 置く 謎解き → 理由を 1文で 書く → 修了証
  * 台本の 待ち（3D の クリック）は window.__quest.emit で 合図を 送る（stage1.spec.ts と 同じ）。
@@ -55,16 +55,15 @@ async function open(page: Page, from: string) {
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 }
 
-/** 朝の 着がえで 選ぶ 服と、そのときの ネクマックスの 一言（docs/design/12_1日目の流れ.md §1-1-1）。 */
-const MORNING: { outfit: string; line: string; ok: boolean; omakase?: boolean }[] = [
-  { outfit: "aloha", line: "アロハシャツ！？", ok: false, omakase: true },
-  { outfit: "kigurumi", line: "着ぐるみ！？", ok: false },
-  { outfit: "casual", line: "あれ？ 今日は スーツの 日", ok: false },
-  { outfit: "suit", line: "よく にあって", ok: true },
+/** 朝の 着がえで 選ぶ 服（docs/design/12_1日目の流れ.md §1-1-2。選んだ 時点では 判定しない）。 */
+const MORNING: { outfit: string; omakase?: boolean }[] = [
+  { outfit: "aloha", omakase: true },
+  { outfit: "kigurumi" },
+  { outfit: "suit" },
 ];
 
 for (const m of MORNING) {
-  test(`朝の 着がえ: ${m.outfit} でも 止まらず、服ごとの 一言と 判定（スーツだけ 正解）`, async ({
+  test(`朝の 着がえ: ${m.outfit} を 選んでも その 場では 判定も ツッコミも 出ない`, async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -72,7 +71,6 @@ for (const m of MORNING) {
     await open(page, "s03-dress");
     const end = Date.now() + 120_000;
     let chose = false;
-    let saw = false;
     while (Date.now() < end) {
       const p = await play(page);
       if (p.wordPreview || p.wordCheck) {
@@ -109,29 +107,26 @@ for (const m of MORNING) {
         chose = true;
         continue;
       }
-      if (chose && p.line && !saw) {
-        // 服ごとの 一言（ツッコミ・ほめる）
-        expect(p.line.text).toContain(m.line);
-        await page.waitForTimeout(500);
-        await page.screenshot({ path: `${SHOTS}/dress-line-${m.outfit}.png` });
-        saw = true;
+      // 選んだ あとに 判定（正解・不正解）を 出さない（tomy さん 2026-12-15）
+      if (chose) expect(p.verdict).toBeFalsy();
+      if (chose && p.line) {
+        // どの 服でも 同じ 一言（服で 変わる ツッコミは 会場で ヘンディさんが 言う）
+        expect(p.line.who).toBe("nexmax");
+        expect(p.line.text).not.toContain("スーツの 日");
+        if (p.line.text.includes("出かけましょう")) {
+          await page.waitForTimeout(400);
+          await page.screenshot({ path: `${SHOTS}/dress-line-${m.outfit}.png` });
+          const outfit = await page.evaluate(
+            () =>
+              JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.avatar.outfit,
+          );
+          expect(outfit).toBe(m.outfit);
+          expect(errors).toEqual([]);
+          return;
+        }
         await quest(page, "advance");
+        await page.waitForTimeout(80);
         continue;
-      }
-      if (chose && p.verdict) {
-        // 判定は はっきり（スーツだけ 正解。ほかは 不正解。止めずに 先へ 進む）
-        expect((p.verdict as { ok: boolean }).ok).toBe(m.ok);
-        await expect(page.getByText(m.ok ? "正解" : "不正解").first()).toBeVisible();
-        await page.waitForTimeout(400);
-        await page.screenshot({ path: `${SHOTS}/dress-verdict-${m.outfit}.png` });
-        expect(saw).toBe(true);
-        const outfit = await page.evaluate(
-          () =>
-            JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.avatar.outfit,
-        );
-        expect(outfit).toBe(m.outfit);
-        expect(errors).toEqual([]);
-        return;
       }
       if (p.line || p.tip) {
         if (p.tip) await page.getByTestId("tip-close").click();
@@ -150,13 +145,10 @@ for (const m of MORNING) {
   });
 }
 
-test("入社式の 会場: サンタの 服だと ヘンディさんが ツッコミ、服の 話に つなぐ", async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
+/** 会場から 始める（服を 決めて おく）。 */
+async function openHall(page: Page, avatar: Record<string, unknown>) {
   await page.goto("/");
-  await page.evaluate(() => {
+  await page.evaluate((av) => {
     localStorage.setItem(
       "nexmax-it-quest:settings",
       JSON.stringify({ state: { sound: false, furigana: true, quality: "normal" }, version: 1 }),
@@ -164,16 +156,130 @@ test("入社式の 会場: サンタの 服だと ヘンディさんが ツッ�
     const raw = localStorage.getItem("nexmax-it-quest:game");
     const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
     g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
-    g.state.avatar = { ...(g.state.avatar ?? {}), outfit: "santa", figure: "f", bottom: "skirt" };
+    g.state.avatar = { ...(g.state.avatar ?? {}), ...av };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
-  });
+  }, avatar);
   await page.goto("/stages");
   await page.goto(`/stage/stage1?fast=1&from=s15-hall`);
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
-  const end = Date.now() + 150_000;
+}
+
+const outfitNow = (page: Page) =>
+  page.evaluate(
+    () => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.avatar.outfit,
+  ) as Promise<string>;
+
+for (const route of ["mirror", "menu"] as const) {
+  test(`入社式の 会場: サンタで 来ると ヘンディさんが ツッコミ → スーツに 着がえる まで 進まない（${route === "mirror" ? "鏡" : "メニュー"}で 着がえる）`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await openHall(page, { outfit: "santa", figure: "f", bottom: "skirt" });
+    const end = Date.now() + 150_000;
+    const said: string[] = [];
+    let tries = 0;
+    let menuDone = false;
+    while (Date.now() < end) {
+      const p = await play(page);
+      if (p.wordPreview || p.wordCheck) {
+        await quest(page, "closeWords");
+        continue;
+      }
+      if (p.panel?.id === "avatar") {
+        // 鏡を 押すと、入社式の 日の 着がえの 画面（案内「スーツで 来て ください。」つき）
+        await expect(page.getByTestId("avatar-today-note")).toContainText("スーツ");
+        tries += 1;
+        // 1回目は ふだんの 服を 選んで みる → まだ スーツでは ない、と 言われる
+        await page.getByTestId(`avatar-outfit-${tries === 1 ? "casual" : "suit"}`).click();
+        await page.waitForTimeout(600);
+        await page.getByTestId("avatar-done").click();
+        await page.waitForTimeout(200);
+        continue;
+      }
+      if (p.panel) {
+        await quest(page, "closePanel");
+        await page.waitForTimeout(200);
+        continue;
+      }
+      if (p.line) {
+        if (said[said.length - 1] !== p.line.text) said.push(p.line.text);
+        if (p.line.text.includes("4月 なのに")) {
+          expect(p.line.who).toBe("hendy");
+          await page.waitForTimeout(700);
+          await page.screenshot({ path: `${SHOTS}/dress-hall-santa.png` });
+        }
+        if (p.line.text.includes("鏡の 前で、着がえられます")) {
+          expect(p.line.who).toBe("hendy");
+          await page.waitForTimeout(900);
+          await page.screenshot({ path: `${SHOTS}/dress-hall-mirror.png` });
+        }
+        if (p.line.text.includes("いいですね！ よく にあって")) {
+          // ツッコミ → スーツの 日 → 着がえて → 着がえた → ほめる、の 順
+          const i = (x: string) => said.findIndex((t) => t.includes(x));
+          expect(i("4月 なのに")).toBeGreaterThanOrEqual(0);
+          expect(i("今日は スーツの 日です")).toBeGreaterThan(i("4月 なのに"));
+          expect(i("スーツに 着がえて ください")).toBeGreaterThan(i("今日は スーツの 日です"));
+          if (route === "mirror") expect(i("まだ スーツでは")).toBeGreaterThan(0);
+          expect(await outfitNow(page)).toBe("suit");
+          expect(p.verdict).toBeFalsy();
+          await page.waitForTimeout(500);
+          await page.screenshot({ path: `${SHOTS}/dress-hall-changed-${route}.png` });
+        }
+        if (p.line.text.includes("前の 席と")) {
+          expect(said.some((t) => t.includes("いいですね！ よく にあって"))).toBe(true);
+          expect(errors).toEqual([]);
+          return;
+        }
+        await quest(page, "advance");
+        await page.waitForTimeout(60);
+        continue;
+      }
+      if (p.tip) {
+        await page.getByTestId("tip-close").click();
+        continue;
+      }
+      if (p.waitingFor === "outfit:suit") {
+        // スーツに なるまで 進まない（合図の 札・矢印は 鏡）
+        expect(await outfitNow(page)).not.toBe("suit");
+        if (route === "mirror") {
+          // 鏡を 押す（3D の クリックの 合図）
+          await quest(page, "emit", "click:kigae");
+        } else if (!menuDone) {
+          // メニューの「着がえ」から スーツに して 決定 → メニューごと 閉じて 話に もどる
+          await page.screenshot({ path: `${SHOTS}/dress-hall-objective.png` });
+          await page.getByTestId("hud-menu").click();
+          await page.getByTestId("menu-avatar").click();
+          await page.getByTestId("avatar-cat-outfit").click();
+          await page.getByTestId("avatar-outfit-suit").click();
+          await page.waitForTimeout(400);
+          await page.getByTestId("avatar-done").click();
+          await expect(page.getByTestId("menu")).toHaveCount(0);
+          menuDone = true;
+        }
+        await page.waitForTimeout(300);
+        continue;
+      }
+      if (p.waitingFor) {
+        await quest(page, "emit", p.waitingFor);
+        await page.waitForTimeout(250);
+        continue;
+      }
+      await page.waitForTimeout(150);
+    }
+    throw new Error(`時間切れ ${said.slice(-3).join(" / ")}`);
+  });
+}
+
+test("入社式の 会場: スーツで 来ると ほめられて、そのまま 席へ", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await openHall(page, { outfit: "suit" });
+  const end = Date.now() + 120_000;
   const said: string[] = [];
   while (Date.now() < end) {
     const p = await play(page);
+    expect(p.waitingFor).not.toBe("outfit:suit");
     if (p.wordPreview || p.wordCheck) {
       await quest(page, "closeWords");
       continue;
@@ -185,13 +291,9 @@ test("入社式の 会場: サンタの 服だと ヘンディさんが ツッ�
     }
     if (p.line) {
       if (said[said.length - 1] !== p.line.text) said.push(p.line.text);
-      if (p.line.text.includes("4月 なのに")) {
-        expect(p.line.who).toBe("hendy");
-        await page.waitForTimeout(700);
-        await page.screenshot({ path: `${SHOTS}/dress-hall-santa.png` });
-      }
-      if (p.line.text.includes("服の 話は、最後に")) {
-        expect(said.some((t) => t.includes("4月 なのに"))).toBe(true);
+      if (p.line.text.includes("前の 席と")) {
+        expect(said.some((t) => t.includes("スーツ、いいですね！"))).toBe(true);
+        expect(said.some((t) => t.includes("着がえて"))).toBe(false);
         expect(errors).toEqual([]);
         return;
       }
