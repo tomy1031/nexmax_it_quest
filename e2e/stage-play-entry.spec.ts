@@ -1,7 +1,8 @@
 import { expect as baseExpect, test, type Page } from "@playwright/test";
 
-// CI が 重いと、ログインの 確かめと 地球儀の 読み込みで、ステージ選択の 画面が 出るまで 5秒を こえる
-const expect = baseExpect.configure({ timeout: 30_000 });
+// CI が 重いと、地球儀の 最初の 描画（読み込みの 画面が 消える まで）に 30秒を こえる ことが ある
+// （ほかの 組の 3D の テストと 同時に 動く ため。2026-12-17 の CI で 2回）
+const expect = baseExpect.configure({ timeout: 120_000 });
 
 type Seed = {
   stages?: Record<string, { section?: string; cleared?: boolean; done?: string[] }>;
@@ -50,8 +51,7 @@ test("はじめては 地図の 仕事から 直接 開く", async ({ page }) =>
   await setup(page);
   await page.goto("/stages");
   const start = page.getByTestId("next-stage-shortcut");
-  // この ファイルの 最初の 地球儀は、開発サーバーが はじめて 組み立てるので、CI では 30秒を こえる ことが ある
-  await expect(start).toBeVisible({ timeout: 120_000 });
+  await expect(start).toBeVisible();
   await expect(start).toHaveAttribute("data-stage", "stage1");
   await expect(start).toContainText("はじめる");
   expect((await start.boundingBox())?.height).toBeGreaterThanOrEqual(44);
