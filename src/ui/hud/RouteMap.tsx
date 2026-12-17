@@ -18,12 +18,15 @@ export function RouteMap({
   marks = {},
   here,
   fit = false,
+  initialStation,
 }: {
   onStation?: (id: string) => void;
   marks?: Record<string, "ok" | "ng">;
   here?: string;
   /** クイズの限られた高さを使うときは、縮めずに図だけ動かせるようにする。 */
   fit?: boolean;
+  /** 最初の表示だけ、現在の駅の丸・名前・番号が見える位置にする。 */
+  initialStation?: string;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -36,11 +39,48 @@ export function RouteMap({
       scroll.scrollLeft = (scroll.scrollWidth - width) / 2;
       scroll.scrollTop = (scroll.scrollHeight - scroll.clientHeight) / 2;
     };
+    if (initialStation) {
+      // 表示のアニメーションの拡大率ではなく、スクロール面の座標で収める。
+      let frame = 0;
+      let cancelled = false;
+      const stop = () => {
+        cancelled = true;
+        cancelAnimationFrame(frame);
+      };
+      const inputs = ["pointerdown", "wheel", "keydown"] as const;
+      inputs.forEach((event) => scroll.addEventListener(event, stop, { passive: true }));
+      void document.fonts.ready.then(() => {
+        if (cancelled) return;
+        frame = requestAnimationFrame(() => {
+          center();
+          const station = scroll.querySelector<HTMLElement>(
+            `[data-testid="station-${initialStation}"]`,
+          );
+          const dot = station?.querySelector<HTMLElement>("[data-route-dot]");
+          const label = station?.querySelector<HTMLElement>("[data-route-label]");
+          if (station && dot && label) {
+            const stationTop = station.offsetTop - station.offsetHeight / 2;
+            const first = stationTop + Math.min(dot.offsetTop, label.offsetTop);
+            const last =
+              stationTop +
+              Math.max(dot.offsetTop + dot.offsetHeight, label.offsetTop + label.offsetHeight);
+            if (first < scroll.scrollTop || last > scroll.scrollTop + scroll.clientHeight) {
+              scroll.scrollTop = (first + last - scroll.clientHeight) / 2;
+            }
+          }
+          inputs.forEach((event) => scroll.removeEventListener(event, stop));
+        });
+      });
+      return () => {
+        stop();
+        inputs.forEach((event) => scroll.removeEventListener(event, stop));
+      };
+    }
     center();
     const resize = new ResizeObserver(center);
     resize.observe(scroll);
     return () => resize.disconnect();
-  }, []);
+  }, [initialStation]);
 
   return (
     <div className={fit ? "it-route-map it-route-map--fit" : "it-route-map"}>

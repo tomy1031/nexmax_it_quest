@@ -150,15 +150,30 @@ for (const size of [
     if (size.width <= 672 || size.height <= 544) {
       expect(r.title.t).toBeGreaterThanOrEqual(r.toolbar.b);
     }
+    for (const element of [r.tennoji.dot, r.tennoji.label]) {
+      expect(element.t).toBeGreaterThanOrEqual(r.viewport.t - 1);
+      expect(element.b).toBeLessThanOrEqual(r.viewport.b + 1);
+      expect(element.l).toBeGreaterThanOrEqual(r.viewport.l - 1);
+      expect(element.r).toBeLessThanOrEqual(r.viewport.r + 1);
+    }
     if (size.width === 1280) {
       // PC なら 天王寺も 凡例も 最初から 見える。
       expect(r.scroll).toBeLessThanOrEqual(1);
-      expect(r.tennoji.label.b).toBeLessThanOrEqual(r.viewport.b);
     }
     // 駅の 名前どうしが 重ならない（本町・谷町四丁目・天満橋の あたり）
     expect(r.overlaps).toEqual([]);
     // 字が 小さく なりすぎない
     expect(r.font).toBeGreaterThanOrEqual(9.5);
+
+    if (size.height === 390) {
+      // 地図を 自分で 動かしたら、最初の 駅に 戻されない。
+      const viewport = page.getByTestId("routemap-scroll");
+      await viewport.evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      await page.waitForTimeout(150);
+      expect(await viewport.evaluate((el) => el.scrollTop)).toBe(0);
+    }
 
     // 問題は 今までどおり 解ける
     const first = page.getByRole("button", { name: "天王寺", exact: true });

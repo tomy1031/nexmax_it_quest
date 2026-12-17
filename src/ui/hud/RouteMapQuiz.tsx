@@ -177,6 +177,7 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
       >
         <RouteMap
           fit
+          initialStation="tennoji"
           onStation={!done && q?.kind === "station" ? answer : undefined}
           marks={marks}
         />
