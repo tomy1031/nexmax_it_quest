@@ -22,7 +22,7 @@ const judge = (text: string) => judgeShitsumonRule(freeTexts(text, fields), fiel
 const FULL = [
   "ヘンディさん、今 お時間 よろしいですか。",
   "Aobaの 予約の APIを 動かしたいです。",
-  "npm install を 試しましたが、次の エラーが 出ました。",
+  "lsof を 試しましたが、次の エラーが 出ました。",
   ERR,
   "原因を 教えて いただけますか。",
 ].join("\n");
@@ -67,7 +67,7 @@ describe("1つの 箱の 質問（aoba-port:ask）", () => {
   });
 
   it("試した ことが 無くても 送れる。先輩は「何を 試しましたか？」と 聞き返す", () => {
-    const text = FULL.replace("npm install を 試しましたが、", "");
+    const text = FULL.replace("lsof を 試しましたが、", "");
     const r = judge(text);
     expect(r.items.tameshita!.status).toBe("missing");
     expect(freePassed(r, free)).toBe(true);
@@ -82,7 +82,7 @@ describe("1つの 箱の 質問（aoba-port:ask）", () => {
 
   it("全部 あれば「いつから ですか？」。いつからが もう 書いて あれば「何か 変えましたか？」", () => {
     expect(pickFollow(judge(FULL), FULL, free).ask).toBe("いつから ですか？");
-    const withTime = FULL.replace("npm install", "今朝から エラーが 出ます。npm install");
+    const withTime = FULL.replace("lsof", "今朝から エラーが 出ます。lsof");
     expect(pickFollow(judge(withTime), withTime, free).ask).toBe("何か 変えましたか？");
   });
 });
@@ -95,7 +95,8 @@ describe("聞き返しへの 答え", () => {
     expect(judgeFollowRule("はい。", since).status).toBe("missing");
     expect(judgeFollowRule("今朝から", since).impolite).toBe(true);
     expect(judgeFollowRule("今朝からです。昨日は 動きました。", since).status).toBe("ok");
-    expect(judgeFollowRule("npm install を 試しました。", tried).status).toBe("ok");
+    expect(judgeFollowRule("lsof を 試しました。", tried).status).toBe("ok");
+    expect(judgeFollowRule("npm install を 試しました。", tried).status).toBe("missing");
   });
 
   it("キーが 無ければ 決まり。決まりで ✕なら AI に 聞かない。AI が missing なら ✕", async () => {
@@ -123,30 +124,32 @@ describe("聞き返しへの 答え", () => {
 });
 
 describe("解決と ターミナル", () => {
-  it("lsof で 調べて から kill する（2回 選ぶ）。お礼の 前の ターミナルに 正しい 流れが 残る", () => {
-    expect(task.setup.then?.options.filter((o) => o.ok).map((o) => o.cmd)).toEqual(["kill 48213"]);
+  it("先輩と 確認して から ポートの 空きを 見る（2回 選ぶ）。お礼の 前の ターミナルに 正しい 流れが 残る", () => {
+    expect(task.setup.then?.options.filter((o) => o.ok).map((o) => o.cmd)).toEqual([
+      "lsof -nP -i :3000",
+    ]);
     const cmds = termBefore(task, "thanks")
       .filter((l) => l.kind === "cmd")
       .map((l) => l.text);
     expect(cmds).toEqual([
       "git pull",
       "npm run api",
-      "npm install",
-      "npm run api",
       "lsof -nP -i :3000",
-      "kill 48213",
+      "npm run api",
+      "ps -p 48213 -o user,command",
+      "lsof -nP -i :3000",
       "npm run api",
     ]);
   });
 
-  it("お礼は どう 直したか（kill・lsof）が 要る", () => {
+  it("お礼は どう 直したか（先輩と 確認）が 要る", () => {
     const f = [task.thanks];
     expect(judgeShitsumonRule({ orei: "解決しました。ありがとう ございました。" }, f).passed).toBe(
       false,
     );
     expect(
       judgeShitsumonRule(
-        { orei: "lsof で 見て、kill で 止めたら 動きました。ありがとう ございました。" },
+        { orei: "先輩と 確認して、前の APIを 止めたら 動きました。ありがとう ございました。" },
         f,
       ).passed,
     ).toBe(true);
