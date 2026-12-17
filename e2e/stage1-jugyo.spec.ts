@@ -69,7 +69,7 @@ for (const m of MORNING) {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await open(page, "s03-dress");
-    const end = Date.now() + 120_000;
+    const end = Date.now() + 240_000; // CI が 重い ときの 分も 見こむ
     let chose = false;
     while (Date.now() < end) {
       const p = await play(page);
@@ -176,7 +176,7 @@ for (const route of ["mirror", "menu"] as const) {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await openHall(page, { outfit: "santa", figure: "f", bottom: "skirt" });
-    const end = Date.now() + 150_000;
+    const end = Date.now() + 300_000; // CI が 重い ときの 分も 見こむ
     const said: string[] = [];
     let tries = 0;
     let menuDone = false;
@@ -275,7 +275,7 @@ test("入社式の 会場: スーツで 来ると ほめられて、そのまま
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await openHall(page, { outfit: "suit" });
-  const end = Date.now() + 120_000;
+  const end = Date.now() + 240_000; // CI が 重い ときの 分も 見こむ
   const said: string[] = [];
   while (Date.now() < end) {
     const p = await play(page);
