@@ -38,6 +38,13 @@ export function verifiedTeacherId(s: AuthState): string | null {
   return s.isAdmin ? (s.session?.user.id ?? null) : null;
 }
 
+/**
+ * ログインの 確かめを あきらめる までの 時間。8秒では、遅い 回線の 学生や 重い 機械で
+ * 本当は つながって いるのに「つながりません」に なる ことが あった（2026-12-17 の CI で 何度も）。
+ * 待って いる 間は「確かめて います」と 出て いるので、長めに 待つ。
+ */
+const AUTH_WAIT_MS = 20_000;
+
 /** Supabase の口（ログインした人として DB を読み書きするときにも使う）。 */
 export function supabaseClient(): Promise<SupabaseClient> {
   client ??= import("@supabase/supabase-js").then(({ createClient }) =>
@@ -53,7 +60,7 @@ async function refreshAdmin(session: Session, n: number): Promise<void> {
     n === verification && useAuth.getState().session?.access_token === session.access_token;
   const timeout = window.setTimeout(() => {
     if (isCurrent()) useAuth.setState({ isAdmin: false, adminStatus: "unavailable" });
-  }, 8000);
+  }, AUTH_WAIT_MS);
   try {
     const supabase = await supabaseClient();
     const { data, error } = await supabase
@@ -82,7 +89,7 @@ async function loginServiceOk(): Promise<boolean> {
   try {
     const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
       headers: { apikey: SUPABASE_ANON_KEY },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(AUTH_WAIT_MS),
     });
     return res.ok;
   } catch {
@@ -127,7 +134,7 @@ async function verifySession(supabase: SupabaseClient, session: Session | null):
     if (n !== verification) return;
     clearSession();
     useAuth.setState({ problem: "unreachable" });
-  }, 8000);
+  }, AUTH_WAIT_MS);
   try {
     const { data, error } = await supabase.auth.getUser(session.access_token);
     if (n !== verification) return;
