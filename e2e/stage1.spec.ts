@@ -224,7 +224,9 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
   page.on("pageerror", (e) => errors.push(e.message));
 
   await page.goto("/");
-  await expect(page.getByTestId("title-start")).toBeDisabled();
+  // ログイン済み（playwright.config.ts）で 名前が まだ ない ときは、スタートの 代わりに 名前を 入れる 案内が 出る
+  await expect(page.getByTestId("title-profile")).toBeVisible();
+  await expect(page.getByTestId("title-start")).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/01-title-locked.png` });
 
   await page.getByTestId("title-settings").click();

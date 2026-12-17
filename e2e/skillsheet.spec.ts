@@ -169,7 +169,7 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
         const of = (id: string) => sent.filter((r) => r.item_id === id);
         expect(of("free:sheet:skill")).toHaveLength(1);
         expect(of("free:sheet:skill")[0]!.answer).toContain("React ★★★");
-        expect(of("free:sheet:keiken")[0]!.answer).toContain("バグを 報告しました");
+        expect(of("free:sheet:keiken")[0]!.answer).toContain("バグを 報告する");
         expect(of("sheet:tokui").map((r) => r.result)).toEqual(["ng", "ok"]);
         expect(of("sheet:pr").at(-1)).toMatchObject({ result: "ok" });
         expect(of("sheet:pr").at(-1)!.answer).toContain("日本語を がんばります。");

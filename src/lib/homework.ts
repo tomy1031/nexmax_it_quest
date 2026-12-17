@@ -1,8 +1,10 @@
+import clientsJson from "@content/clients.json";
 import homeworkJson from "@content/homework.json";
 import type {
   Dictation,
   HomeworkData,
   Skit,
+  SpeakSet,
   SummaryTest,
   WordEntry,
   WordSet,
@@ -26,12 +28,46 @@ export { codeMatches, localDay, testCode };
  *   番号は テストと 日付から 決まる（DB が 要らない）。家で 受ける 練習（今日の 5問）とは 分ける。
  * - スキット: 台本を 覚えて、教室で ペアで 言う。役は 当日 くじで 決める（両方の 役を 覚える）。
  * - 書き取り: 先生が 読む 3文を 紙に 書く（アプリに 入力させない）。
+ * - 声で 言う（1分）: 先生の 端末で 1人ずつ、自分が した ことを 言う（§14。画面は src/app/admin/KoeTime.tsx）。
  */
 
 export const HOMEWORK = homeworkJson as HomeworkData;
-export const SKITS: Skit[] = HOMEWORK.skits;
+
+/** お客さまの 会社の 名前（仮の 名前。content/clients.json の 1か所だけに 書く）。 */
+export const CLIENT_NAME: string = clientsJson.name;
+
+/** 台本の %client% に お客さまの 会社の 名前を 入れる。 */
+export const withClient = (text: string, client: string = CLIENT_NAME) =>
+  text.replaceAll("%client%", client);
+
+function skitWithClient(s: Skit): Skit {
+  return {
+    ...s,
+    scene: withClient(s.scene),
+    ...(s.teacherNote ? { teacherNote: withClient(s.teacherNote) } : {}),
+    roles: s.roles.map((r) => ({ ...r, name: withClient(r.name), label: withClient(r.label) })),
+    lines: s.lines.map((l) => ({ ...l, text: withClient(l.text) })),
+  };
+}
+
+/** まとめの テスト（出す セットを 決めた あと）。 */
+export type Summary = SummaryTest & { sets: string[] };
+
+/**
+ * まとめの テストに 出す セット。sets が あれば それ、無ければ 単語 テストの 番号が upTo 以下の セット 全部
+ * （まだ 入って いない 週が あっても、ある セットだけで 作る）。
+ */
+export function summarySets(m: SummaryTest, sets: readonly WordSet[] = WORD_SETS): string[] {
+  if (m.sets) return m.sets;
+  const upTo = m.upTo ?? m.week - 1;
+  return sets.filter((s) => s.test <= upTo).map((s) => s.id);
+}
+
+export const SKITS: Skit[] = HOMEWORK.skits.map(skitWithClient);
 export const DICTATIONS: Dictation[] = HOMEWORK.dictations;
-export const SUMMARIES: SummaryTest[] = HOMEWORK.summaries;
+export const SUMMARIES: Summary[] = HOMEWORK.summaries.map((m) => ({ ...m, sets: summarySets(m) }));
+export const SPEAKS: SpeakSet[] = HOMEWORK.speaks ?? [];
+export const speakById = (id: string) => SPEAKS.find((k) => k.id === id);
 
 export const skitById = (id: string) => SKITS.find((s) => s.id === id);
 export const dictationById = (id: string) => DICTATIONS.find((d) => d.id === id);
@@ -67,7 +103,7 @@ export function markTestOpen(testId: string, now: Date): void {
 // ── まとめの テスト ──
 
 /** まとめの テストの ことば（出す セットの 全部。意味の 選ぶ ものも ここから）。 */
-export function summarySet(m: SummaryTest): WordSet {
+export function summarySet(m: Summary): WordSet {
   const sets = m.sets.map((id) => WORD_SETS.find((s) => s.id === id)).filter(Boolean) as WordSet[];
   return {
     id: m.id,
@@ -94,7 +130,7 @@ function shuffle<T>(list: readonly T[], rng: () => number): T[] {
  * 読みを 打てる ことば（漢字の ある ことば）だけ。学生ごとに ことばも 順番も 変わる。
  */
 export function buildSummaryTest(
-  m: SummaryTest,
+  m: Summary,
   reading: (id: string) => string | null = readingOf,
   rng: () => number = Math.random,
   byId: (id: string) => WordEntry | undefined = wordById,
@@ -122,9 +158,9 @@ export function buildSummaryTest(
   }));
 }
 
-/** まとめの テストで くじで 選ぶ スキット（その 週までに 配った もの）。 */
+/** まとめの テストで くじで 選ぶ スキット（その 週までに 発表が 済んだ もの。配った ばかりの 物は 出さない）。 */
 export function skitsUpTo(week: number): Skit[] {
-  return SKITS.filter((s) => s.week <= week);
+  return SKITS.filter((s) => s.present <= week);
 }
 
 // ── スキット ──

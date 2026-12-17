@@ -116,8 +116,8 @@ test("行き先の3段目は待っても自動で出ず、押すと開く。操�
 
   await page.goto("/stage/stage1?from=s04-crossing&fast=1");
   await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
-  await page.getByTestId("dialogue-next").click();
-  await page.getByTestId("dialogue-next").click();
+  // 駅の 方向の 2行と、町の 場所の ピンの 説明の 2行（content/stages/stage1.json の s04-crossing）
+  for (let i = 0; i < 4; i += 1) await page.getByTestId("dialogue-next").click();
   await expect(bubble).toHaveAttribute("data-level", "3", { timeout: 45_000 });
   await expect(near).toHaveCount(0);
   await expect(bubble.getByTestId("hint-step-3")).toBeVisible();

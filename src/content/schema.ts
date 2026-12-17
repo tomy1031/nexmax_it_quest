@@ -3094,6 +3094,8 @@ export const skit = z.object({
   /** どんな 場面か（1文）。 */
   scene: learnerText,
   roles: z.array(skitRole).min(2),
+  /** 先生の 画面だけに 出す メモ（「背中を 合わせて 言う」など）。 */
+  teacherNote: learnerText.optional(),
   /** 1分で 言える 長さ（10行まで）。 */
   lines: z.array(skitLine).min(4).max(10),
 });
@@ -3115,17 +3117,47 @@ export const summaryTest = z.object({
   week: z.number().int().min(1),
   /** まとめの テストの 番号。 */
   test: z.number().int().min(1),
-  /** 出す 単語 セット（content/word-sets.json の id）。 */
-  sets: z.array(z.string()).min(1),
+  /** 出す 単語 セット（content/word-sets.json の id）。無い ときは upTo から 決める。 */
+  sets: z.array(z.string()).min(1).optional(),
+  /**
+   * この 週までに 入って いる 単語 セットを 全部 出す（単語 テストの 番号が upTo 以下の セット）。
+   * 足りない 週が あっても、ある セットだけで 作る（src/lib/homework.ts の summarySets）。
+   */
+  upTo: z.number().int().min(1).optional(),
   /** 出す ことばの 数（1語に 読みと 意味の 2問）。 */
   words: z.number().int().min(1),
 });
 export type SummaryTest = z.infer<typeof summaryTest>;
+
+/** 「声で 言う（1分）」の 質問（先生の 端末。docs/design/04_ことばと読む補助.md §14）。 */
+export const speakQuestion = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** ヘンディさんが 聞く 文（30字まで）。 */
+  ask: learnerText,
+  /** 「ヒントを 出す」で 出す 文の 形（答えは 書かない）。 */
+  hint: learnerText,
+});
+
+export const speakSet = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** 使う 週。 */
+  week: z.number().int().min(1),
+  title: learnerText,
+  questions: z.array(speakQuestion).min(1).max(5),
+});
+export type SpeakSet = z.infer<typeof speakSet>;
 
 export const homeworkFile = z.object({
   $comment: z.string().optional(),
   skits: z.array(skit).min(1),
   dictations: z.array(dictation).min(1),
   summaries: z.array(summaryTest).min(1),
+  speaks: z.array(speakSet).optional(),
 });
 export type HomeworkData = z.infer<typeof homeworkFile>;
+
+/** お客さまの 会社の 名前（content/clients.json。仮の 名前を 1か所に 置く）。 */
+export const clientsFile = z.object({
+  $comment: z.string().optional(),
+  name: learnerText,
+});

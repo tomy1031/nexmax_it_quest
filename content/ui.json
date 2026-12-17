@@ -3154,6 +3154,20 @@
     "renraku.post.fail": "まだ 送れません。",
     "renraku.initial.okuda": "お",
     "renraku.initial.risa": "り",
-    "renraku.initial.kimura": "き"
+    "renraku.initial.kimura": "き",
+    "koe.title": "声で 言う（1分）",
+    "koe.cardTitle": "声で 言う（1分）",
+    "koe.cardHelp": "先生の 端末で 1人ずつ 話します。ヘンディさんが 3つ 聞いて、学生は 自分が した ことを 答えます。文字だけ 残します（声は 残しません）。点は 付けません。先生が「言えた／もう1回／まだ」を 付けます。",
+    "koe.pick": "質問の セット",
+    "koe.option": "第%week%週「%title%」",
+    "koe.open": "声で 言うを 開く",
+    "koe.consent": "文字に して 残します。先生が 読みます。",
+    "koe.hintLabel": "文の 形",
+    "koe.hintNone": "文の 形は ありません。",
+    "koe.gradeTitle": "%name%さんの 答え",
+    "koe.gradeHelp": "文字は 100% 正しくは ありません。聞いた 声で、先生が 付けます。",
+    "koe.noTranscript": "先生が 質問を 読んだ ので、文字は ありません。",
+    "koe.again": "もう一度 話す",
+    "hw.skitNote": "先生の メモ：%note%"
   }
 }

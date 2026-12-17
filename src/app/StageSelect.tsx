@@ -64,6 +64,8 @@ import { t, type UiKey } from "@/lib/t";
 import { QUIZ_MIN, WEEKLY_COUNT, dateKey, retryFor, weeklyDue } from "@/lib/word-quiz";
 import type { ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
+import { useProgress } from "@react-three/drei";
+import { LoadingStrip } from "@/ui/LoadingMeter";
 import { OsakaPlanetScene } from "@/three/OsakaPlanetScene";
 import { StageAvatarOverlay } from "@/three/StageAvatarOverlay";
 import { SceneList } from "@/app/SceneList";
@@ -263,6 +265,27 @@ function DailyQuizShortcut({
         </span>
       )}
     </div>
+  );
+}
+
+/** 背景を共有するタブでは待ち直さない。絵やアバターの到着が遅くても操作は続けられる。 */
+function AreaBackdrop({ src, night }: { src: string; night: boolean }) {
+  const [ready, setReady] = useState(false);
+  const { active, progress } = useProgress();
+  return (
+    <>
+      <img
+        src={`${BASE}${src}`}
+        alt=""
+        onLoad={() => setReady(true)}
+        onError={() => setReady(true)}
+        className={`h-full w-full object-cover transition-all duration-500 ${
+          night ? "brightness-60 saturate-85" : ""
+        }`}
+        data-testid="area-bg-image"
+      />
+      {(!ready || active) && <LoadingStrip progress={active ? progress : undefined} />}
+    </>
   );
 }
 
@@ -678,7 +701,7 @@ function StageSelectView() {
               .osaka-guide [data-testid="select-whys"] { padding:3px 5px; gap:3px; }
               .osaka-guide [data-testid="select-whys"] span { font-size:10px; }
               .osaka-guide [data-testid="daily-quiz-status"] { padding:1px 4px;font-size:10px; }
-              .osaka-route { max-height:30dvh; gap:3px; border-radius:18px; }
+              .osaka-route { max-height:28dvh; gap:3px; border-radius:18px; }
               .osaka-route button { border-radius:13px;min-height:47px;gap:3px; }
               .osaka-route button > img { width:24px;height:24px; }
             }
@@ -741,6 +764,7 @@ function StageSelectView() {
             </div>
           )}
 
+          {enteringArea && <LoadingStrip />}
           {/* ズームイン時のやさしい光フラッシュ */}
           {enteringArea && (
             <div className="pointer-events-none absolute inset-0 z-20 animate-pulse bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.68)_0%,rgba(255,255,255,0)_72%)]" />
@@ -1012,13 +1036,10 @@ function StageSelectView() {
         <>
           {/* nanobanana 生成の エリア別イラスト背景（今後の構成変更時も差し替え可能） */}
           <div className="absolute inset-0">
-            <img
-              src={`${BASE}${AREA_BG_IMG[activeArea]}`}
-              alt=""
-              className={`h-full w-full object-cover transition-all duration-500 ${
-                night ? "brightness-60 saturate-85" : ""
-              }`}
-              data-testid="area-bg-image"
+            <AreaBackdrop
+              key={AREA_BG_IMG[activeArea]}
+              src={AREA_BG_IMG[activeArea]}
+              night={night}
             />
             {night && (
               <div

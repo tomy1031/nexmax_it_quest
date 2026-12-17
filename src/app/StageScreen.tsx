@@ -112,6 +112,14 @@ export default function StageScreen({ stageId }: { stageId: string }) {
   const from = params.get("from") ?? undefined;
   const fast = isDevTools && params.get("fast") === "1";
   const [gl] = useState(webglOk);
+  // 修了証から次の仕事へ・体験を飛ばすときは、同じ Canvas のまま sceneKey が 1 に戻る。
+  const [drawn, setDrawn] = useState<string | null>(null);
+  const locked = usePlay((s) => Boolean(s.lock));
+  const frame = usePlay((s) =>
+    s.stageId === stageId && s.scene
+      ? JSON.stringify([stageId, from, fast, s.scene, s.sceneKey])
+      : null,
+  );
 
   useEffect(() => {
     if (!stage || !gl) return;
@@ -163,10 +171,10 @@ export default function StageScreen({ stageId }: { stageId: string }) {
   }
   return (
     <main className="relative h-full w-full overflow-hidden bg-[#dff3fa]">
-      <World />
+      <World pendingFrame={frame === drawn ? null : frame} onReady={setDrawn} />
       <Hud />
       <QualityCard />
-      <LoadingCover />
+      {!locked && <LoadingCover pending={!frame || frame !== drawn} />}
       <p className="pointer-events-none absolute bottom-1 left-2 z-0 rounded-full bg-[#3b2c23]/55 px-2.5 pt-1.5 pb-0.5 text-[10px] leading-snug font-bold text-white">
         <RubyText text={t("hud.disclaimer")} />
       </p>

@@ -1,3 +1,4 @@
+import { LoadingStrip } from "@/ui/LoadingMeter";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { outfitEvent } from "@/lib/outfit";
@@ -110,6 +111,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
       }}
       data-testid="menu"
     >
+      {skipPending && <LoadingStrip />}
       {/* 設定は、ページを移らず上に重ねて開く（閉じたら同じ場面にもどる） */}
       {settings && (
         <div className="absolute inset-0 z-40" data-testid="menu-settings">

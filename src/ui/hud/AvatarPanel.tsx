@@ -1,3 +1,5 @@
+import { FirstFrame } from "@/three/FirstFrame";
+import { LoadingMeter } from "@/ui/LoadingMeter";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -635,6 +637,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   const setAvatar = useGame((s) => s.setAvatar);
 
   // 入社式の 朝（mode="today"）は 服タブから 開く（e2e と 流れに 合わせる）。自由着がえは おすすめから！
+  const [ready, setReady] = useState(false);
   const [cat, setCat] = useState<Category>(mode === "today" ? "outfit" : "presets");
   const [sub, setSub] = useState<SubTab>(mode === "today" ? "outfit" : "presets");
   const [hairGroup, setHairGroup] = useState<HairGroup>("all");
@@ -903,6 +906,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
               />
             </Turntable>
             <SparkleBurst trigger={sparkleTick} />
+            {!ready && <FirstFrame onReady={() => setReady(true)} />}
           </Suspense>
           <ContactShadow position={[0, 0.03]} size={[0.86, 0.56]} opacity={0.56} />
           {/* どう森ふうの まるい ラグマット */}
@@ -916,6 +920,11 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           </mesh>
           <FocusCamera height={avatar.height} tab={sub} viewMode={viewMode} />
         </Canvas>
+        {!ready && (
+          <div className="pointer-events-none absolute inset-0 grid place-items-center px-6">
+            <LoadingMeter />
+          </div>
+        )}
 
         {/* 左上: 名前・身長バッジ & クリーム色のカメラ切り替え */}
         <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-col gap-1.5">

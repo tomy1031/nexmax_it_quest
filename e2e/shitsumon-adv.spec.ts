@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { openStage } from "./helpers";
 
 /**
  * 仕事「チャットで 質問（上級）」（docs/design/09_チケットと朝礼.md §12-8）を 最初から 最後まで 通す。
@@ -161,8 +162,7 @@ test("チャットで 質問（上級）を 最初から 最後まで 通す", a
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  await page.goto("/stage/shitsumon-adv?fast=1");
-  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  await openStage(page, "/stage/shitsumon-adv?fast=1");
 
   const seen = new Set<string>();
   const panels: string[] = [];
