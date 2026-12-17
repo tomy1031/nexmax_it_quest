@@ -94,7 +94,7 @@ async function ask(page: Page) {
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "false");
   await expect(page.getByTestId("shitsumon-item-error")).toHaveAttribute("data-status", "missing");
   await expect(page.getByTestId("shitsumon-item-onegai")).toHaveAttribute("data-status", "missing");
-  await expect(page.getByTestId("shitsumon-fix")).toContainText("練習用の エラーを コピー");
+  await expect(page.getByTestId("shitsumon-fix")).toContainText("エラーを コピー");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/shitsumon-ask-3-fail.png` });
   // 3回目: エラーの 文を コピーして 貼る・お願いを ていねいに
