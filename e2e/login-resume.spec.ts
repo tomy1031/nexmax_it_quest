@@ -1,8 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// --no-zygote を 付けて いた とき、CI で Google を やめた あとの 移動で ページが 止まり、22分 たって
+// 時間切れに なった（2026-12-16・17 に 2回。URL も 空の まま）。原因の 見こみと して、ほかの テストと
+// 同じ ブラウザの 起動に もどし、止まっても 1分で 分かる ように する。
 test.use({
   storageState: { cookies: [], origins: [] },
-  launchOptions: { args: ["--disable-gpu", "--no-zygote"] },
 });
 
 async function prepareProfile(page: Page) {
@@ -54,7 +56,7 @@ test("canceling Google retains the word test on the next successful login", asyn
   );
   await page.goto("/words/w1/test");
   await page.getByTestId("title-login").click();
-  await expect(page).toHaveURL("/?login=cancelled");
+  await expect(page).toHaveURL("/?login=cancelled", { timeout: 60_000 });
   await expect(page.getByTestId("title-login-notice")).toContainText("やめました");
   await page.getByTestId("title-login").click();
   await expect(page).toHaveURL("/words/w1/test");

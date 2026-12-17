@@ -224,7 +224,9 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
   page.on("pageerror", (e) => errors.push(e.message));
 
   await page.goto("/");
-  await expect(page.getByTestId("title-start")).toBeDisabled();
+  // ログイン済み（playwright.config.ts）で 名前が まだ ない ときは、スタートの 代わりに 名前を 入れる 案内が 出る
+  await expect(page.getByTestId("title-profile")).toBeVisible();
+  await expect(page.getByTestId("title-start")).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/01-title-locked.png` });
 
   await page.getByTestId("title-settings").click();
@@ -527,13 +529,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
         seen.add(ladderKey);
         const bubble = page.getByTestId("hint-bubble");
         if (
-          [
-            "click:gate-M",
-            "click:stairs-C",
-            "click:train-2",
-            "floor:7",
-            "click:seat-front",
-          ].includes(w)
+          // 改札・階段・ホームは 本体 #84 から 案内する 形に なり、3段目も 自動で 出る
+          ["floor:7", "click:seat-front"].includes(w)
         ) {
           const near = bubble.getByTestId("objective-near-toggle");
           await expect(near).toBeVisible({ timeout: 8000 });
