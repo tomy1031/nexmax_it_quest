@@ -93,11 +93,10 @@ test("行き先の3段目は待っても自動で出ず、押すと開く。操�
   page,
 }, info) => {
   await prepare(page);
-  await page.goto("/stage/stage1?from=s08-platform&fast=1");
+  // 1日目の ホーム（s08）は 2番線へ 案内する 形に なった（本体 #84）ので、
+  // 3段目を 押して 開く 目当ては、帰り道の ホーム（k02-board）で 確かめる。
+  await page.goto("/stage/kaerimichi?from=k02-board&fast=1");
   await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
-  await page.getByTestId("dialogue-next").click();
-  await page.getByTestId("dialogue-next").click();
-  await page.getByTestId("tip-close").click();
   const bubble = page.getByTestId("hint-bubble");
   const near = bubble.getByTestId("objective-near-toggle");
   await expect(near).toBeVisible({ timeout: 45_000 });

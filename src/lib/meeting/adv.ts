@@ -10,7 +10,7 @@
  */
 import type { MeetingAdv, MeetingAdvCard, MeetingFile } from "@/content/schema";
 import { cardById } from "./content";
-import { hit, judgeQuestion, norm, replyText, feedbackText } from "./match";
+import { hit, judgeQuestion, meetingStatement, norm, replyText, feedbackText } from "./match";
 import { applyTurn, currentMember } from "./state";
 import type { AdvFollow, Judgement, TeamMeetingState, TurnLog } from "./types";
 
@@ -29,7 +29,10 @@ export function advCard(m: MeetingFile, cardId: string | undefined): MeetingAdvC
 export function hasFollowWord(m: MeetingFile, cardId: string, heard: string): boolean {
   const a = m.adv;
   const c = a?.cards[cardId];
-  if (!a || !c) return false;
+  if (!a || !c || meetingStatement(heard)) return false;
+  // 深掘りも別の話題への質問で開かない（例：予算の後に給料を聞く）。
+  const other = judgeQuestion(m, heard, { opened: [] });
+  if (other.cardId && other.cardId !== cardId && other.result !== "bonus") return false;
   const h = norm(heard);
   return [...c.need, ...a.always].some((k) => hit(h, k));
 }

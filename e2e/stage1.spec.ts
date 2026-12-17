@@ -529,13 +529,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
         seen.add(ladderKey);
         const bubble = page.getByTestId("hint-bubble");
         if (
-          [
-            "click:gate-M",
-            "click:stairs-C",
-            "click:train-2",
-            "floor:7",
-            "click:seat-front",
-          ].includes(w)
+          // 改札・階段・ホームは 本体 #84 から 案内する 形に なり、3段目も 自動で 出る
+          ["floor:7", "click:seat-front"].includes(w)
         ) {
           const near = bubble.getByTestId("objective-near-toggle");
           await expect(near).toBeVisible({ timeout: 8000 });

@@ -6,7 +6,7 @@ import { talksFile } from "@/content/schema";
 import { judgeBugReport } from "@/lib/ai/decisions";
 import { bugRetryCue } from "@/lib/bug-report";
 import { rankFollows } from "@/lib/talk-deep";
-import { requestsReplay, lacksTalkDetail } from "@/lib/talk-feedback";
+import { requestsReplay, lacksTalkDetail, conflictsWithTask } from "@/lib/talk-feedback";
 import { repeatOk } from "@/lib/voice-check";
 
 const talks = talksFile.parse(data).talks;
@@ -170,5 +170,109 @@ describe("報告に必要なことは省かず、直すところを1つに絞る
         needsReview: true,
       });
     }
+  });
+});
+
+describe("実務会話の内容と事実を確認する", () => {
+  const check = (id: string, index: number, text: string, write = false) => {
+    const t = get(id);
+    const step = write ? t.write! : t.steps[index]!;
+    return !conflictsWithTask(id, index, text) && repeatOk(text, step.check!, step.need ?? 1);
+  };
+  it.each([
+    ["shacho-check", 0, "会社の情報を外に出します。", "会社の情報を外に出しません。"],
+    ["shacho-check", 0, "時間を守りません。", "時間を守ります。"],
+    ["shacho-check", 0, "会社の情報を外に出すことです。", "会社の情報を外に出してはいけません。"],
+    ["sec-hokoku", 1, "いいえ、押しました。", "いいえ、押していません。"],
+    ["jikan-kakunin", 0, "19時45分です。", "午前9時45分です。"],
+    ["jikan-kakunin", 0, "午後9時45分です。", "朝9時45分です。"],
+    ["mensetsu-jikan", 1, "遅れても連絡しません。", "すぐ連絡します。"],
+    ["jikan-kakunin", 1, "電話はしません。", "電話できません。チャットで連絡します。"],
+    ["mensetsu-honban", 2, "相談しません。", "まず自分で調べます。"],
+    ["mensetsu-renshu", 2, "だれにも聞きません。", "先輩に聞きます。"],
+    ["irai-ok", 0, "どこを押しますか。", "押したらどこに行きますか。"],
+    ["irai-doko", 0, "場所はここです。", "場所を教えてください。"],
+    ["irai-itsu", 0, "期限はありません。", "いつですか。"],
+    ["yukyu-sodan", 2, "引き継ぎはしません。", "前の日に引き継ぎをします。"],
+    ["toritsugi-tsutaeru", 0, "山本さんから電話はありません。", "山本社長から電話がありました。"],
+    ["toritsugi-tsutaeru", 1, "ホームページです。", "ホームページの地図です。"],
+  ] as const)("%s: %s 手目で「%s」と区別する", (id, index, bad, good) => {
+    expect(check(id, index, bad)).toBe(false);
+    expect(check(id, index, good)).toBe(true);
+  });
+  it("記述の代替も、用件・引き継ぎ・必要な質問を確認する", () => {
+    expect(check("toritsugi-tsutaeru", 0, "山本さんから電話です。ホームページです。", true)).toBe(
+      false,
+    );
+    expect(check("toritsugi-tsutaeru", 0, "山本さんから電話です。サイトの地図です。", true)).toBe(
+      true,
+    );
+    expect(check("yukyu-sodan", 0, "木曜日と金曜日に休みます。引き継ぎはしません。", true)).toBe(
+      false,
+    );
+    expect(check("irai-ok", 0, "どこを押しますか。", true)).toBe(false);
+  });
+  it("来られない人に、来ると言わせない", () => {
+    for (const s of ["9時には来られません。", "9時に来ます。", "9時は難しいです。"])
+      expect(check("mensetsu-jikan", 0, s)).toBe(true);
+    expect(get("mensetsu-jikan").steps[0]!.retry).not.toContain("はい、来ます");
+  });
+  it("氏名・休日には補足を求める。未確認のバグには推測させない", () => {
+    expect(lacksTalkDetail("hendy", 1, "わかりません。", false)).toBe(true);
+    expect(lacksTalkDetail("nomikai-adv-boss", 2, "はい。", false)).toBe(true);
+    expect(lacksTalkDetail("stage2-bug-deep", 0, "わかりません。", true)).toBe(false);
+  });
+});
+
+describe("内容を含む一言と、単語だけの返答を区別する", () => {
+  it.each([
+    [
+      "denwa-uketsuke",
+      0,
+      "お電話ありがとうございます。",
+      "お電話ありがとうございます。ネクストメイクでございます。",
+    ],
+    [
+      "toritsugi-nanori",
+      0,
+      "お電話ありがとうございます。ネクストメイクです。",
+      "お電話ありがとうございます。ネクストメイクのみなです。",
+    ],
+    [
+      "toritsugi-seki",
+      0,
+      "申し訳ありません。席におります。",
+      "申し訳ありません。席を外しております。",
+    ],
+    ["toritsugi-seki", 1, "折り返し電話しません。", "折り返しお電話いたしましょうか。"],
+    ["toritsugi-shosho", 0, "少し待ちます。", "少々お待ちください。"],
+    ["irai-doko", 0, "トイレはどこですか。", "ボタンはどこに置きますか。"],
+    ["irai-itsu", 0, "何時に始まりますか。", "いつまでに作りますか。"],
+    ["mensetsu-shitsumon", 0, "ですか。", "開発で使う言語を教えてください。"],
+    ["mensetsu-renshu", 0, "です。よろしく。", "ミナです。よろしくお願いします。"],
+    ["mensetsu-renshu", 3, "ますか。", "チームは何人ですか。"],
+    ["shogai-renraku", 0, "予約のボタンは押せます。", "予約のボタンが押せないと連絡がありました。"],
+    ["chorei", 0, "Aobaのサイトは調べません。", "Aobaのサイトを調べます。"],
+    ["yukyu-sodan", 1, "木曜日と金曜日の3日です。", "木曜日と金曜日の2日です。"],
+    ["sec-hokoku", 0, "メールが来ました。", "怪しいメールが来ました。"],
+    ["sec-hokoku", 1, "いいえ、開きました。", "いいえ、開いていません。"],
+  ] as const)("%s: %s 手目で「%s」を確かめ直す", (id, index, bad, good) => {
+    const step = get(id).steps[index]!;
+    const judge = (text: string) =>
+      !conflictsWithTask(id, index, text) && repeatOk(text, step.check!, step.need ?? 1);
+    expect(judge(bad)).toBe(false);
+    expect(judge(good)).toBe(true);
+  });
+  it("再現記録・発見方法の追質問も、伝えた内容に応じて候補に入る", () => {
+    const fs = get("stage2-bug-deep").deep!.follows;
+    const top = (s: string) =>
+      rankFollows(fs, [s], new Set())
+        .slice(0, 3)
+        .map((i) => fs[i]!.ask);
+    expect(top("画面にエラーが出ました。")).toContain("スクリーンショットは ありますか。");
+    expect(top("テスト中に見つけました。")).toContain("どうやって 見つけましたか。");
+    expect(top("スクリーンショットをとりました。")).not.toContain(
+      "スクリーンショットは ありますか。",
+    );
   });
 });
