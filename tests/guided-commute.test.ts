@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import stage1 from "@content/stages/stage1.json";
+import { fmt, planTrip } from "@/lib/commute";
+import {
+  GUIDED_PASS,
+  GUIDED_RIDES,
+  OSAKA_RAIL_EXAMPLES,
+  RECOMMENDED_LEAVE,
+} from "@/lib/guided-commute";
+
+describe("入社初日の推奨ルート", () => {
+  it("ゲームの路線と同じ番線で本町乗換を案内し、定期券と区間が一致する", () => {
+    expect(
+      GUIDED_RIDES.map(({ from, to, line, track }) => [from.id, to.id, line.id, track.track]),
+    ).toEqual([
+      ["tennoji", "hommachi", "M", 2],
+      ["hommachi", "awaza", "C", 2],
+    ]);
+    expect(GUIDED_PASS.via.map(({ id }) => id)).toEqual(["hommachi"]);
+    expect(GUIDED_PASS.from.id).toBe("tennoji");
+    expect(GUIDED_PASS.to.id).toBe("awaza");
+    expect(fmt(planTrip(RECOMMENDED_LEAVE).arrive)).toBe("8:40");
+  });
+  it("通勤ルートに実際の時刻表の学習図や必須クイズを足さない", () => {
+    const panels = stage1.sections.flatMap((section) =>
+      section.beats.filter((beat) => beat.t === "panel"),
+    );
+    expect(
+      panels.some(
+        (beat) => "id" in beat && (beat.id === "routemap-quiz" || beat.id === "route-search"),
+      ),
+    ).toBe(false);
+    expect(new Set(OSAKA_RAIL_EXAMPLES.map(({ operator }) => operator)).size).toBe(3);
+    expect(GUIDED_RIDES).toHaveLength(2);
+  });
+});

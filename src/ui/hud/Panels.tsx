@@ -12,6 +12,7 @@ import { NMChat } from "@/ui/hud/NMChat";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { DressCodePanel } from "@/ui/hud/DressCodePanel";
 import { JugyoPanel } from "@/ui/hud/JugyoPanel";
+import { CommuteGuide } from "@/ui/hud/CommuteGuide";
 import { RouteMapQuiz } from "@/ui/hud/RouteMapQuiz";
 import { RouteSearchPanel } from "@/ui/hud/RouteSearchPanel";
 import { MemoList } from "@/ui/hud/MemoPanel";
@@ -96,7 +97,12 @@ export function Panels() {
   if (panel.id === "tsutaeru")
     return <TsutaeruPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
   return (
-    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
+    <div
+      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3"
+      data-route-quiz-overlay={
+        panel.id === "routemap-quiz" || panel.id === "commute-guide" ? "" : undefined
+      }
+    >
       {panel.id === "nmchat" && (
         <div className="w-full max-w-4xl">
           {/* mode「post:<id>」は、みんなに 知らせる 文を 書いて 送る（content/renraku.json） */}
@@ -121,6 +127,7 @@ export function Panels() {
           }}
         />
       )}
+      {panel.id === "commute-guide" && <CommuteGuide onDone={close} />}
       {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
       {panel.id === "route-search" && <RouteSearchPanel onDone={close} />}
       {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
