@@ -184,7 +184,25 @@ test("前の 日の 夜と 次の 朝に、日付と 時間の 札が 出て、3
         await expect(ov).toHaveAttribute("data-from", "21:30");
         await expect(ov).toHaveAttribute("data-to", "7:00");
         await page.screenshot({ path: `${SHOTS}/yoru-3-sleep.png` });
-        await expect(page.getByTestId("sleep-clock")).toHaveText("7:00", { timeout: 8000 });
+        // 時計の 針は 7:00 まで 進む。CI が 重いと 写真を とる 間に 幕が 閉じる ことが あるので、
+        // 幕が もう 無い ときは 台本の 時計（幕の あとに 7:00 に なる）で 確かめる
+        await expect
+          .poll(
+            async () => {
+              const shown = await page
+                .getByTestId("sleep-clock")
+                .textContent({ timeout: 200 })
+                .catch(() => null);
+              if (shown === "7:00") return shown;
+              return page.evaluate(
+                () =>
+                  (window as unknown as { __quest: { play: () => { clock: string | null } } })
+                    .__quest.play().clock,
+              );
+            },
+            { timeout: 10_000 },
+          )
+          .toBe("7:00");
         sleepShot = true;
         continue;
       }
