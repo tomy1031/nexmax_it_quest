@@ -75,7 +75,7 @@ for (const size of [
   { width: 390, height: 844 },
   { width: 844, height: 390 },
 ]) {
-  test(`路線図の クイズ: 線と 駅が 合う・駅名が 重ならない（${size.width}x${size.height}）`, async ({
+  test(`任意の 路線図: 線と 駅が 合う・駅名が 重ならない（${size.width}x${size.height}）`, async ({
     page,
   }) => {
     test.setTimeout(8 * 60 * 1000);
@@ -83,7 +83,8 @@ for (const size of [
     await open(page, "/stage/stage1?fast=1&from=s05-routemap");
     await advanceUntil(page, (p) => p.panel?.id === "commute-guide");
     await expect(page.getByTestId("commute-guide")).toBeVisible();
-    await page.getByTestId("commute-open-map").click();
+    await page.getByTestId("nav-reference").click();
+    await page.getByTestId("nav-reference-local").click();
     await page.waitForTimeout(600);
     await page.screenshot({
       path: `${SHOTS}/review-routemap-${size.width}x${size.height}.png`,
@@ -122,7 +123,7 @@ for (const size of [
         box: rect(box),
         scroll: viewport.scrollHeight - viewport.clientHeight,
         viewport: rect(viewport),
-        title: rect(document.querySelector("[data-testid=commute-guide] h2")!),
+        title: rect(document.querySelector("[data-testid=nav-reference-panel] h2")!),
         toolbar: rect(document.querySelector("[data-stage-toolbar]")!),
         minHit: Math.min(...labels.map(({ hit }) => Math.min(hit.r - hit.l, hit.b - hit.t))),
         maxOffset: Math.max(
@@ -178,8 +179,9 @@ for (const size of [
 
     // この地図は確認用。駅を答えなくても、案内に戻って進める。
     await expect(page.getByRole("button", { name: "天王寺", exact: true })).toBeDisabled();
-    await page.getByTestId("commute-back").press("Enter");
-    await expect(page.getByTestId("commute-to-ticket")).toBeVisible();
+    await page.getByTestId("nav-reference-close").press("Enter");
+    await expect(page.getByTestId("nav-destination")).toBeVisible();
+    await expect(page.getByTestId("nav-reference")).toBeFocused();
   });
 }
 

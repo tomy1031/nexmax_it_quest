@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="532" viewBox="0 0 960 532" role="img" aria-labelledby="title desc">
+<title id="title">大阪の主な路線</title>
+<desc id="desc">学習用のオリジナル模式図。大阪メトロ御堂筋線、中央線、四つ橋線、千日前線、JR大阪環状線、南海線。一部の駅だけを線ごとに掲載。</desc>
+<rect width="960" height="532" fill="#f4f8f8"/>
+<g font-family="Noto Sans JP,Hiragino Sans,Meiryo,sans-serif" fill="#16303a">
+<text x="28" y="25" font-size="12">おおさかの おもな ろせん</text><text x="28" y="50" font-size="24" font-weight="800">大阪の主な路線</text>
+<text x="928" y="45" text-anchor="end" font-size="13" fill="#335364">Nexmax Map / STUDY DIAGRAM</text>
+<rect x="24" y="65" width="912" height="64" rx="12" fill="white"/>
+<rect x="38" y="83" width="36" height="28" rx="10" fill="#a42c40"/><text x="56" y="103" text-anchor="middle" font-size="13" font-weight="800" fill="white">M</text>
+<text x="84" y="86" font-size="9">みどうすじせん</text><text x="84" y="105" font-size="16" font-weight="800">御堂筋線</text>
+<path d="M254 89H910" stroke="#a42c40" stroke-width="4" stroke-dasharray="5 4" fill="none"/>
+<circle cx="254.0" cy="89" r="5" fill="white" stroke="#a42c40" stroke-width="2.5"/>
+<text x="254.0" y="107" text-anchor="middle" font-size="9">てんのうじ</text>
+<text x="254.0" y="121" text-anchor="middle" font-size="13" font-weight="700">天王寺</text>
+<circle cx="385.2" cy="89" r="5" fill="white" stroke="#a42c40" stroke-width="2.5"/>
+<text x="385.2" y="107" text-anchor="middle" font-size="9">どうぶつえんまえ</text>
+<text x="385.2" y="121" text-anchor="middle" font-size="13" font-weight="700">動物園前</text>
+<circle cx="516.4" cy="89" r="5" fill="white" stroke="#a42c40" stroke-width="2.5"/>
+<text x="516.4" y="107" text-anchor="middle" font-size="9">だいこくちょう</text>
+<text x="516.4" y="121" text-anchor="middle" font-size="13" font-weight="700">大国町</text>
+<circle cx="647.6" cy="89" r="5" fill="white" stroke="#a42c40" stroke-width="2.5"/>
+<text x="647.6" y="121" text-anchor="middle" font-size="13" font-weight="700">なんば</text>
+<circle cx="778.8" cy="89" r="5" fill="white" stroke="#a42c40" stroke-width="2.5"/>
+<text x="778.8" y="107" text-anchor="middle" font-size="9">しんさいばし</text>
+<text x="778.8" y="121" text-anchor="middle" font-size="13" font-weight="700">心斎橋</text>
+<circle cx="910.0" cy="89" r="5" fill="white" stroke="#a42c40" stroke-width="2.5"/>
+<text x="910.0" y="107" text-anchor="middle" font-size="9">ほんまち</text>
+<text x="910.0" y="121" text-anchor="middle" font-size="13" font-weight="700">本町</text>
+<rect x="24" y="137" width="912" height="64" rx="12" fill="white"/>
+<rect x="38" y="155" width="36" height="28" rx="10" fill="#078154"/><text x="56" y="175" text-anchor="middle" font-size="13" font-weight="800" fill="white">C</text>
+<text x="84" y="158" font-size="9">ちゅうおうせん</text><text x="84" y="177" font-size="16" font-weight="800">中央線</text>
+<path d="M254 161H910" stroke="#078154" stroke-width="4" stroke-dasharray="5 4" fill="none"/>
+<circle cx="254.0" cy="161" r="5" fill="white" stroke="#078154" stroke-width="2.5"/>
+<text x="254.0" y="179" text-anchor="middle" font-size="9">ゆめしま</text>
+<text x="254.0" y="193" text-anchor="middle" font-size="13" font-weight="700">夢洲</text>
+<circle cx="385.2" cy="161" r="5" fill="white" stroke="#078154" stroke-width="2.5"/>
+<text x="385.2" y="179" text-anchor="middle" font-size="9">べんてんちょう</text>
+<text x="385.2" y="193" text-anchor="middle" font-size="13" font-weight="700">弁天町</text>
+<circle cx="516.4" cy="161" r="5" fill="white" stroke="#078154" stroke-width="2.5"/>
+<text x="516.4" y="179" text-anchor="middle" font-size="9">あわざ</text>
+<text x="516.4" y="193" text-anchor="middle" font-size="13" font-weight="700">阿波座</text>
+<circle cx="647.6" cy="161" r="5" fill="white" stroke="#078154" stroke-width="2.5"/>
+<text x="647.6" y="179" text-anchor="middle" font-size="9">ほんまち</text>
+<text x="647.6" y="193" text-anchor="middle" font-size="13" font-weight="700">本町</text>
+<circle cx="778.8" cy="161" r="5" fill="white" stroke="#078154" stroke-width="2.5"/>
+<text x="778.8" y="179" text-anchor="middle" font-size="9">さかいすじほんまち</text>
+<text x="778.8" y="193" text-anchor="middle" font-size="13" font-weight="700">堺筋本町</text>
+<circle cx="910.0" cy="161" r="5" fill="white" stroke="#078154" stroke-width="2.5"/>
+<text x="910.0" y="179" text-anchor="middle" font-size="9">たにまちよんちょうめ</text>
+<text x="910.0" y="193" text-anchor="middle" font-size="13" font-weight="700">谷町四丁目</text>
+<rect x="24" y="209" width="912" height="64" rx="12" fill="white"/>
+<rect x="38" y="227" width="36" height="28" rx="10" fill="#0069a2"/><text x="56" y="247" text-anchor="middle" font-size="13" font-weight="800" fill="white">Y</text>
+<text x="84" y="230" font-size="9">よつばしせん</text><text x="84" y="249" font-size="16" font-weight="800">四つ橋線</text>
+<path d="M254 233H910" stroke="#0069a2" stroke-width="4" stroke-dasharray="5 4" fill="none"/>
+<circle cx="254.0" cy="233" r="5" fill="white" stroke="#0069a2" stroke-width="2.5"/>
+<text x="254.0" y="251" text-anchor="middle" font-size="9">にしうめだ</text>
+<text x="254.0" y="265" text-anchor="middle" font-size="13" font-weight="700">西梅田</text>
+<circle cx="418.0" cy="233" r="5" fill="white" stroke="#0069a2" stroke-width="2.5"/>
+<text x="418.0" y="251" text-anchor="middle" font-size="9">ほんまち</text>
+<text x="418.0" y="265" text-anchor="middle" font-size="13" font-weight="700">本町</text>
+<circle cx="582.0" cy="233" r="5" fill="white" stroke="#0069a2" stroke-width="2.5"/>
+<text x="582.0" y="265" text-anchor="middle" font-size="13" font-weight="700">なんば</text>
+<circle cx="746.0" cy="233" r="5" fill="white" stroke="#0069a2" stroke-width="2.5"/>
+<text x="746.0" y="251" text-anchor="middle" font-size="9">だいこくちょう</text>
+<text x="746.0" y="265" text-anchor="middle" font-size="13" font-weight="700">大国町</text>
+<circle cx="910.0" cy="233" r="5" fill="white" stroke="#0069a2" stroke-width="2.5"/>
+<text x="910.0" y="251" text-anchor="middle" font-size="9">すみのえこうえん</text>
+<text x="910.0" y="265" text-anchor="middle" font-size="13" font-weight="700">住之江公園</text>
+<rect x="24" y="281" width="912" height="64" rx="12" fill="white"/>
+<rect x="38" y="299" width="36" height="28" rx="10" fill="#a52b61"/><text x="56" y="319" text-anchor="middle" font-size="13" font-weight="800" fill="white">S</text>
+<text x="84" y="302" font-size="9">せんにちまえせん</text><text x="84" y="321" font-size="16" font-weight="800">千日前線</text>
+<path d="M254 305H910" stroke="#a52b61" stroke-width="4" stroke-dasharray="5 4" fill="none"/>
+<circle cx="254.0" cy="305" r="5" fill="white" stroke="#a52b61" stroke-width="2.5"/>
+<text x="254.0" y="323" text-anchor="middle" font-size="9">のだはんしん</text>
+<text x="254.0" y="337" text-anchor="middle" font-size="13" font-weight="700">野田阪神</text>
+<circle cx="418.0" cy="305" r="5" fill="white" stroke="#a52b61" stroke-width="2.5"/>
+<text x="418.0" y="323" text-anchor="middle" font-size="9">あわざ</text>
+<text x="418.0" y="337" text-anchor="middle" font-size="13" font-weight="700">阿波座</text>
+<circle cx="582.0" cy="305" r="5" fill="white" stroke="#a52b61" stroke-width="2.5"/>
+<text x="582.0" y="337" text-anchor="middle" font-size="13" font-weight="700">なんば</text>
+<circle cx="746.0" cy="305" r="5" fill="white" stroke="#a52b61" stroke-width="2.5"/>
+<text x="746.0" y="323" text-anchor="middle" font-size="9">つるはし</text>
+<text x="746.0" y="337" text-anchor="middle" font-size="13" font-weight="700">鶴橋</text>
+<circle cx="910.0" cy="305" r="5" fill="white" stroke="#a52b61" stroke-width="2.5"/>
+<text x="910.0" y="323" text-anchor="middle" font-size="9">みなみたつみ</text>
+<text x="910.0" y="337" text-anchor="middle" font-size="13" font-weight="700">南巽</text>
+<rect x="24" y="353" width="912" height="64" rx="12" fill="white"/>
+<rect x="38" y="371" width="36" height="28" rx="10" fill="#ac4d2f"/><text x="56" y="391" text-anchor="middle" font-size="13" font-weight="800" fill="white">JR</text>
+<text x="84" y="374" font-size="9">おおさかかんじょうせん</text><text x="84" y="393" font-size="16" font-weight="800">大阪環状線</text>
+<path d="M254 377H910" stroke="#ac4d2f" stroke-width="4" stroke-dasharray="5 4" fill="none"/>
+<circle cx="254.0" cy="377" r="5" fill="white" stroke="#ac4d2f" stroke-width="2.5"/>
+<text x="254.0" y="395" text-anchor="middle" font-size="9">おおさか</text>
+<text x="254.0" y="409" text-anchor="middle" font-size="13" font-weight="700">大阪</text>
+<circle cx="363.3" cy="377" r="5" fill="white" stroke="#ac4d2f" stroke-width="2.5"/>
+<text x="363.3" y="395" text-anchor="middle" font-size="9">きょうばし</text>
+<text x="363.3" y="409" text-anchor="middle" font-size="13" font-weight="700">京橋</text>
+<circle cx="472.7" cy="377" r="5" fill="white" stroke="#ac4d2f" stroke-width="2.5"/>
+<text x="472.7" y="395" text-anchor="middle" font-size="9">つるはし</text>
+<text x="472.7" y="409" text-anchor="middle" font-size="13" font-weight="700">鶴橋</text>
+<circle cx="582.0" cy="377" r="5" fill="white" stroke="#ac4d2f" stroke-width="2.5"/>
+<text x="582.0" y="395" text-anchor="middle" font-size="9">てんのうじ</text>
+<text x="582.0" y="409" text-anchor="middle" font-size="13" font-weight="700">天王寺</text>
+<circle cx="691.3" cy="377" r="5" fill="white" stroke="#ac4d2f" stroke-width="2.5"/>
+<text x="691.3" y="395" text-anchor="middle" font-size="9">べんてんちょう</text>
+<text x="691.3" y="409" text-anchor="middle" font-size="13" font-weight="700">弁天町</text>
+<circle cx="800.7" cy="377" r="5" fill="white" stroke="#ac4d2f" stroke-width="2.5"/>
+<text x="800.7" y="395" text-anchor="middle" font-size="9">にしくじょう</text>
+<text x="800.7" y="409" text-anchor="middle" font-size="13" font-weight="700">西九条</text>
+<circle cx="910.0" cy="377" r="5" fill="white" stroke="#ac4d2f" stroke-width="2.5"/>
+<text x="910.0" y="395" text-anchor="middle" font-size="9">おおさか</text>
+<text x="910.0" y="409" text-anchor="middle" font-size="13" font-weight="700">大阪</text>
+<rect x="24" y="425" width="912" height="64" rx="12" fill="white"/>
+<rect x="38" y="443" width="36" height="28" rx="10" fill="#245575"/><text x="56" y="463" text-anchor="middle" font-size="13" font-weight="800" fill="white">NK</text>
+<text x="84" y="446" font-size="9">なんかいせん</text><text x="84" y="465" font-size="16" font-weight="800">南海線</text>
+<path d="M254 449H910" stroke="#245575" stroke-width="4" stroke-dasharray="5 4" fill="none"/>
+<circle cx="254.0" cy="449" r="5" fill="white" stroke="#245575" stroke-width="2.5"/>
+<text x="254.0" y="481" text-anchor="middle" font-size="13" font-weight="700">なんば</text>
+<circle cx="363.3" cy="449" r="5" fill="white" stroke="#245575" stroke-width="2.5"/>
+<text x="363.3" y="467" text-anchor="middle" font-size="9">しんいまみや</text>
+<text x="363.3" y="481" text-anchor="middle" font-size="13" font-weight="700">新今宮</text>
+<circle cx="472.7" cy="449" r="5" fill="white" stroke="#245575" stroke-width="2.5"/>
+<text x="472.7" y="467" text-anchor="middle" font-size="9">てんがちゃや</text>
+<text x="472.7" y="481" text-anchor="middle" font-size="13" font-weight="700">天下茶屋</text>
+<circle cx="582.0" cy="449" r="5" fill="white" stroke="#245575" stroke-width="2.5"/>
+<text x="582.0" y="467" text-anchor="middle" font-size="9">さかい</text>
+<text x="582.0" y="481" text-anchor="middle" font-size="13" font-weight="700">堺</text>
+<circle cx="691.3" cy="449" r="5" fill="white" stroke="#245575" stroke-width="2.5"/>
+<text x="691.3" y="467" text-anchor="middle" font-size="9">きしわだ</text>
+<text x="691.3" y="481" text-anchor="middle" font-size="13" font-weight="700">岸和田</text>
+<circle cx="800.7" cy="449" r="5" fill="white" stroke="#245575" stroke-width="2.5"/>
+<text x="800.7" y="467" text-anchor="middle" font-size="9">いずみさの</text>
+<text x="800.7" y="481" text-anchor="middle" font-size="13" font-weight="700">泉佐野</text>
+<circle cx="910.0" cy="449" r="5" fill="white" stroke="#245575" stroke-width="2.5"/>
+<text x="910.0" y="467" text-anchor="middle" font-size="9">わかやまし</text>
+<text x="910.0" y="481" text-anchor="middle" font-size="13" font-weight="700">和歌山市</text>
+<text x="28" y="515" font-size="11" fill="#385665">学習用（がくしゅうよう）・一部（いちぶ）の駅（えき）を省略（しょうりゃく）／乗換・時刻の案内用ではありません</text></g></svg>

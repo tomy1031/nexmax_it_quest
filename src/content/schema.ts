@@ -142,7 +142,7 @@ export const panelId = z.enum([
   "avatar",
   "routemap-quiz",
   "commute-guide",
-  /** 前の 日の 夜に、地図の 画面（Nexmax Map）で 会社までの 行き方を 調べて、家を 出る 時間を 決める（content/commute.json。docs/design/21_行き方を調べる.md）。 */
+  /** 旧台本用の名前。実装は新しい共通の経路検索画面（任意）を開く。 */
   "route-search",
   "memo",
   "report",
