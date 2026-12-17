@@ -141,6 +141,7 @@ export const panelId = z.enum([
   "nmchat",
   "avatar",
   "routemap-quiz",
+  "commute-guide",
   /** 前の 日の 夜に、地図の 画面（Nexmax Map）で 会社までの 行き方を 調べて、家を 出る 時間を 決める（content/commute.json。docs/design/21_行き方を調べる.md）。 */
   "route-search",
   "memo",

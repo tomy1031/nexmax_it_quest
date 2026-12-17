@@ -106,54 +106,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "会社までの 行き方を 調べましょう。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "パソコンの 地図で 調べられます。"
-        },
-        {
-          "t": "objective",
-          "text": "地図で 行き方を 調べて、家を 出る 時間を 決めよう"
-        },
-        {
-          "t": "panel",
-          "id": "route-search"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "memo-add",
-          "id": "route",
-          "title": "あしたの 行き方",
-          "text": "%leave%に 家を 出る。天王寺で %train%の 電車に 乗る。本町で 中央線に 乗りかえて、阿波座で 降りる。"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "%leave%に 家を 出よう。"
-        },
-        {
-          "t": "focus",
-          "target": "door-note"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "ドアに メモを はりました。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "あしたの 朝、見て くださいね。"
-        },
-        {
-          "t": "unfocus"
+          "text": "明日は 駅で 行き方を 案内します。"
         },
         {
           "t": "say",
@@ -413,19 +366,6 @@
           "who": "nexmax",
           "text": "会場で、みんなの 服も 見て みましょう。",
           "pose": "guide"
-        },
-        {
-          "t": "by-arrival",
-          "ontime": [
-            { "t": "focus", "target": "door-note" },
-            { "t": "say", "who": "me", "text": "ドアの メモ…… %leave%に 出る！" },
-            { "t": "unfocus" }
-          ],
-          "late": [
-            { "t": "focus", "target": "door-note" },
-            { "t": "say", "who": "me", "text": "ドアの メモ…… %leave%に 出る！" },
-            { "t": "unfocus" }
-          ]
         },
         {
           "t": "say",
@@ -727,63 +667,19 @@
     {
       "id": "s05-routemap",
       "chapter": 1,
-      "title": "路線図",
+      "title": "会社までの 行き方",
       "scene": "tennoji-concourse",
       "spawn": "stairs-bottom",
-      "words": ["rosenzu", "norikae", "kenbaiki"],
+      "words": ["norikae", "teikiken"],
       "beats": [
         {
           "t": "say",
           "who": "me",
-          "text": "天王寺駅に 着いた。人が 多い！"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "まず、路線図で 行き方を 調べましょう。"
-        },
-        {
-          "t": "objective",
-          "text": "路線図を クリックしよう",
-          "target": "route-map",
-          "hints": ["券売機の 上に 大きな 路線図が あります。"],
-          "ladder": {
-            "words": ["rosenzu"],
-            "look": {
-              "target": "route-map",
-              "text": "券売機の 上の かべを 見ましょう。"
-            },
-            "near": "色の 線が たくさん ある、大きな 地図です。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:route-map"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "route-map"
+          "text": "天王寺駅に 着いた。"
         },
         {
           "t": "panel",
-          "id": "routemap-quiz"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "tip",
-          "id": "ekibango"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "家の 駅と 行き方を、メモに 書きました。"
+          "id": "commute-guide"
         },
         {
           "t": "memo-add",
@@ -795,13 +691,7 @@
           "t": "memo-add",
           "id": "route",
           "title": "行き方",
-          "text": "天王寺 →（御堂筋線）→ 本町で 乗りかえ →（中央線）→ 阿波座"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "メモは 右上で いつでも 見られます。"
+          "text": "天王寺 → 本町で 乗りかえ → 阿波座"
         }
       ]
     },
@@ -815,20 +705,15 @@
       "beats": [
         {
           "t": "say",
-          "who": "me",
-          "text": "次は 定期券を 買おう。"
-        },
-        {
-          "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "定期券は、ピンクの 券売機で 買えます。"
         },
         {
           "t": "objective",
-          "text": "定期券の 券売機を 探そう",
+          "text": "ピンクの 券売機へ 行こう",
           "target": "pass-machine",
-          "arrow": false,
+          "arrow": true,
           "hints": [
             "券売機が ならんで います。",
             "ピンクの 券売機を 探しましょう。",
@@ -871,7 +756,7 @@
         },
         {
           "t": "objective",
-          "text": "画面を 押して、定期券を 買おう"
+          "text": "画面で 定期券を 買おう"
         },
         {
           "t": "wait",
@@ -1003,22 +888,18 @@
         {
           "t": "objective",
           "text": "御堂筋線の 改札に 入ろう",
-          "arrow": false,
-          "hints": [
-            "上の 看板を 見ましょう。",
-            "路線図で 御堂筋線の 色と マークを 思い出しましょう。",
-            "御堂筋線は 赤い「M」の マークです。"
-          ],
+          "arrow": true,
+          "hints": ["上の 看板で 赤い「M」を 見ましょう。"],
           "lines": ["M"],
           "ladder": {
             "words": ["kaisatsu", "kanban"],
             "look": {
-              "target": "route-map",
-              "text": "路線図で、御堂筋線の 色と マークを 見ましょう。"
+              "target": "gate-M",
+              "text": "赤い「M」の 改札へ 行きます。"
             },
-            "near": "看板の マークと、路線図の マークが 同じ 改札です。",
-            "nearOnRequest": true
-          }
+            "near": "看板の「M」を 見ます。"
+          },
+          "target": "gate-M"
         },
         {
           "t": "wait",
@@ -1133,7 +1014,7 @@
         {
           "t": "say",
           "who": "me",
-          "text": "ホームに 着いた。右と 左、どっち？"
+          "text": "御堂筋線の ホームに 着いた。"
         },
         {
           "t": "focus",
@@ -1159,22 +1040,19 @@
         },
         {
           "t": "objective",
-          "text": "本町へ 行く 電車に 乗ろう",
-          "arrow": false,
-          "hints": [
-            "路線図で、本町は 天王寺の 北でした。",
-            "看板の「なんば・梅田 方面」を 探しましょう。",
-            "2番線の 電車です。"
-          ],
+          "text": "2番線の 電車に 乗ろう",
+          "arrow": true,
+          "hints": ["「2」の 看板の 下に 電車が 来ます。"],
           "ladder": {
-            "words": ["homen", "denkokeijiban", "bansen"],
+            "words": ["homen", "bansen"],
             "look": {
               "target": "led-boards",
-              "text": "電光掲示板と 看板を 見ましょう。"
+              "text": "看板の「2」を 見ましょう。"
             },
-            "near": "本町は 天王寺の 北でした。北へ 行く 方面を 選びます。",
-            "nearOnRequest": true
-          }
+            "near": "2番線の 電車です。"
+          },
+          "target": "train-2",
+          "lines": ["M"]
         },
         {
           "t": "fx",
@@ -1192,22 +1070,22 @@
               {
                 "t": "say",
                 "who": "me",
-                "text": "あれ？ なかもず 行き…… 反対だ！"
+                "text": "あっ、ここは 1番線だ。"
               },
               {
                 "t": "verdict",
                 "ok": false,
-                "text": "不正解。反対の 方向の 電車でした。"
+                "text": "この 電車では 行きません。"
               },
               {
                 "t": "say",
                 "who": "nexmax",
                 "pose": "guide",
-                "text": "券売機の 前から やり直しましょう。"
+                "text": "同じ ホームで、2番線へ 行きましょう。"
               },
               {
                 "t": "jump",
-                "to": "s07-gate"
+                "to": "s08-platform"
               }
             ]
           }
@@ -1384,27 +1262,23 @@
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
-          "text": "今度は、自分で 看板を 見て 進みましょう！"
+          "text": "「C」の 看板の 方へ 行きましょう。"
         },
         {
           "t": "objective",
-          "text": "中央線の のりかえ口を 探そう",
-          "arrow": false,
-          "hints": [
-            "上の 看板を 見ましょう。",
-            "中央線は 緑の「C」の マークです。",
-            "緑の「C」の 看板の 階段です。"
-          ],
+          "text": "「C」の 階段を 上ろう",
+          "arrow": true,
+          "hints": ["緑の「C」の 看板が 目印です。"],
           "lines": ["C"],
           "ladder": {
             "words": ["norikae", "kanban"],
             "look": {
-              "target": "signs",
-              "text": "ホームの 上の 看板を 見ましょう。"
+              "target": "stairs-C",
+              "text": "緑の「C」の 看板を 見ましょう。"
             },
-            "near": "中央線の 色と マークを、路線図で 思い出しましょう。",
-            "nearOnRequest": true
-          }
+            "near": "「C」の 階段です。"
+          },
+          "target": "stairs-C"
         },
         {
           "t": "wait",
@@ -1481,22 +1355,19 @@
         },
         {
           "t": "objective",
-          "text": "阿波座へ 行く 電車に 乗ろう",
-          "arrow": false,
-          "hints": [
-            "路線図で、阿波座は 本町の 西でした。",
-            "看板の「阿波座・コスモスクエア 方面」を 探しましょう。",
-            "2番線の 電車です。"
-          ],
+          "text": "2番線の 電車に 乗ろう",
+          "arrow": true,
+          "hints": ["「2」の 看板の 下に 電車が 来ます。"],
           "ladder": {
-            "words": ["homen", "denkokeijiban", "bansen"],
+            "words": ["homen", "bansen"],
             "look": {
               "target": "led-boards",
-              "text": "電光掲示板と 看板を 見ましょう。"
+              "text": "看板の「2」を 見ましょう。"
             },
-            "near": "阿波座は 本町の 西でした。西へ 行く 方面を 選びます。",
-            "nearOnRequest": true
-          }
+            "near": "2番線の 電車です。"
+          },
+          "target": "train-2",
+          "lines": ["C"]
         },
         {
           "t": "fx",
@@ -1514,18 +1385,18 @@
               {
                 "t": "say",
                 "who": "me",
-                "text": "長田 行き…… 反対だ！"
+                "text": "あっ、ここは 1番線だ。"
               },
               {
                 "t": "verdict",
                 "ok": false,
-                "text": "不正解。反対の 方向の 電車でした。"
+                "text": "この 電車では 行きません。"
               },
               {
                 "t": "say",
                 "who": "nexmax",
                 "pose": "guide",
-                "text": "ホームの 看板を もう一度 見ましょう。"
+                "text": "同じ ホームで、2番線へ 行きましょう。"
               },
               {
                 "t": "jump",
@@ -1882,19 +1753,55 @@
         {
           "t": "by-arrival",
           "ontime": [
-            { "t": "focus", "target": "hall-clock" },
-            { "t": "say", "who": "me", "text": "時計は %arrive%。間に 合った！" },
-            { "t": "unfocus" }
+            {
+              "t": "focus",
+              "target": "hall-clock"
+            },
+            {
+              "t": "say",
+              "who": "me",
+              "text": "時計は %arrive%。間に 合った！"
+            },
+            {
+              "t": "unfocus"
+            }
           ],
           "late": [
-            { "t": "fx", "id": "hall-stare" },
-            { "t": "say", "who": "people", "text": "……！" },
-            { "t": "focus", "target": "hall-clock" },
-            { "t": "say", "who": "me", "text": "時計は %arrive%……。" },
-            { "t": "unfocus" },
-            { "t": "say", "who": "me", "text": "みんな もう 席に いる……！" },
-            { "t": "focus", "target": "hendy" },
-            { "t": "say", "who": "hendy", "text": "次は 何時に 家を 出ますか。" },
+            {
+              "t": "fx",
+              "id": "hall-stare"
+            },
+            {
+              "t": "say",
+              "who": "people",
+              "text": "……！"
+            },
+            {
+              "t": "focus",
+              "target": "hall-clock"
+            },
+            {
+              "t": "say",
+              "who": "me",
+              "text": "時計は %arrive%……。"
+            },
+            {
+              "t": "unfocus"
+            },
+            {
+              "t": "say",
+              "who": "me",
+              "text": "みんな もう 席に いる……！"
+            },
+            {
+              "t": "focus",
+              "target": "hendy"
+            },
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "次は 何時に 家を 出ますか。"
+            },
             {
               "t": "choice",
               "prompt": "ヘンディさんに 答えましょう。",
@@ -1902,30 +1809,55 @@
                 {
                   "text": "7時50分に 出ます。",
                   "correct": true,
-                  "then": [{ "t": "say", "who": "hendy", "text": "7時50分ですね。いいですね。" }]
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "hendy",
+                      "text": "7時50分ですね。いいですね。"
+                    }
+                  ]
                 },
                 {
                   "text": "8時に 出ます。",
                   "correct": true,
-                  "then": [{ "t": "say", "who": "hendy", "text": "8時ですね。いいですね。" }]
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "hendy",
+                      "text": "8時ですね。いいですね。"
+                    }
+                  ]
                 },
                 {
                   "text": "8時30分に 出ます。",
                   "then": [
-                    { "t": "say", "who": "hendy", "text": "8時30分だと、9時8分に 着きます。" },
+                    {
+                      "t": "say",
+                      "who": "hendy",
+                      "text": "8時30分だと、9時8分に 着きます。"
+                    },
                     {
                       "t": "say",
                       "who": "nexmax",
                       "pose": "guide",
-                      "text": "地図の 時間を 思い出しましょう。"
+                      "text": "次は もう少し 早く 出ましょう。"
                     }
                   ]
                 }
               ]
             },
-            { "t": "say", "who": "hendy", "text": "15分前に 来ると、安心ですね。" },
-            { "t": "fx", "id": "hall-stare-end" },
-            { "t": "unfocus" }
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "15分前に 来ると、安心ですね。"
+            },
+            {
+              "t": "fx",
+              "id": "hall-stare-end"
+            },
+            {
+              "t": "unfocus"
+            }
           ]
         },
         {

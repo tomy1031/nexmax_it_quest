@@ -1,3 +1,4 @@
+import { GUIDED_RIDES } from "@/lib/guided-commute";
 import { useEffect, useId, useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { dialogueNext } from "@/lib/dialogue-back";
@@ -167,6 +168,16 @@ function EmoteButton() {
 }
 
 function ObjectiveBar() {
+  const boarding = usePlay((s) =>
+    s.stageId === "stage1" && s.objective?.target === "train-2"
+      ? s.sectionId === "s08-platform"
+        ? 0
+        : s.sectionId === "s11-chuo"
+          ? 1
+          : -1
+      : -1,
+  );
+  const ride = GUIDED_RIDES[boarding];
   const objective = usePlay((s) => s.objective);
   // ヒントを ひらいた「いま すること」（ちがう目的に かわったら、自然に とじる）
   const [hintFor, setHintFor] = useState<unknown>(null);
@@ -210,6 +221,19 @@ function ObjectiveBar() {
         </button>
       ) : (
         <div className={summaryClass}>{summary}</div>
+      )}
+      {ride && (
+        <div
+          className="grid gap-0.5 px-4 pb-2.5 text-xs font-bold"
+          data-testid="commute-board-details"
+        >
+          <p>
+            <RubyText text={t("guide.exitAt", { station: ride.to.name })} />
+          </p>
+          <p>
+            <RubyText text={t("guide.sign", { direction: ride.track.direction })} />
+          </p>
+        </div>
       )}
       {hint && (
         <span

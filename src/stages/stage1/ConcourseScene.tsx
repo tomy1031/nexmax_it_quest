@@ -254,7 +254,7 @@ export function ConcourseScene() {
         marker={[3.2, 2.15, -7.6]}
         disabled={passFocused}
       >
-        <TicketMachine position={[3.2, 0, -7.6]} active={passFocused} />
+        <TicketMachine position={[3.2, 0, -7.6]} active={passFocused} guided />
       </Interactable>
       {/* 「きっぷ・定期券」の つり看板は、路線図に かからないよう 右（定期券の券売機の上）へ */}
       <HangingSign
