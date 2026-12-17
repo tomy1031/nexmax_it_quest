@@ -96,7 +96,10 @@ export function Panels() {
   if (panel.id === "tsutaeru")
     return <TsutaeruPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
   return (
-    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
+    <div
+      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3"
+      data-route-quiz-overlay={panel.id === "routemap-quiz" ? "" : undefined}
+    >
       {panel.id === "nmchat" && (
         <div className="w-full max-w-4xl">
           {/* mode「post:<id>」は、みんなに 知らせる 文を 書いて 送る（content/renraku.json） */}

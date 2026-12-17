@@ -66,7 +66,10 @@ export function Hud() {
     <div className="pointer-events-none absolute inset-0 z-10 select-none">
       {/* 狭い画面では操作と目当てを上下に分ける。ボタンが折り返しても、目当てには重ならない。 */}
       <div className="absolute inset-x-3 top-3 flex flex-col gap-2 lg:block">
-        <div className="relative z-[25] ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 lg:absolute lg:top-0 lg:right-0 lg:max-w-[26rem] lg:gap-2">
+        <div
+          data-stage-toolbar
+          className="relative z-[25] ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 lg:absolute lg:top-0 lg:right-0 lg:max-w-[26rem] lg:gap-2"
+        >
           <DialogueAudioButton />
           <NippoButton />
           <button
