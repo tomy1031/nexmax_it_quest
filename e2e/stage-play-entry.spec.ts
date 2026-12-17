@@ -1,4 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type Page } from "@playwright/test";
+
+// CI が 重いと、ログインの 確かめと 地球儀の 読み込みで、ステージ選択の 画面が 出るまで 5秒を こえる
+const expect = baseExpect.configure({ timeout: 30_000 });
 
 type Seed = {
   stages?: Record<string, { section?: string; cleared?: boolean; done?: string[] }>;
@@ -47,8 +50,7 @@ test("はじめては 地図の 仕事から 直接 開く", async ({ page }) =>
   await setup(page);
   await page.goto("/stages");
   const start = page.getByTestId("next-stage-shortcut");
-  // CI が 重いと、ログインの 確かめと 地球儀の 読み込みで 5秒を こえる
-  await expect(start).toBeVisible({ timeout: 30_000 });
+  await expect(start).toBeVisible();
   await expect(start).toHaveAttribute("data-stage", "stage1");
   await expect(start).toContainText("はじめる");
   expect((await start.boundingBox())?.height).toBeGreaterThanOrEqual(44);
