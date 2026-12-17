@@ -81,8 +81,9 @@ for (const size of [
     test.setTimeout(8 * 60 * 1000);
     await page.setViewportSize(size);
     await open(page, "/stage/stage1?fast=1&from=s05-routemap");
-    await advanceUntil(page, (p) => p.panel?.id === "routemap-quiz");
-    await expect(page.getByTestId("routemap-quiz")).toBeVisible();
+    await advanceUntil(page, (p) => p.panel?.id === "commute-guide");
+    await expect(page.getByTestId("commute-guide")).toBeVisible();
+    await page.getByTestId("commute-open-map").click();
     await page.waitForTimeout(600);
     await page.screenshot({
       path: `${SHOTS}/review-routemap-${size.width}x${size.height}.png`,
@@ -121,7 +122,7 @@ for (const size of [
         box: rect(box),
         scroll: viewport.scrollHeight - viewport.clientHeight,
         viewport: rect(viewport),
-        title: rect(document.querySelector("[data-testid=routemap-quiz] h2")!),
+        title: rect(document.querySelector("[data-testid=commute-guide] h2")!),
         toolbar: rect(document.querySelector("[data-stage-toolbar]")!),
         minHit: Math.min(...labels.map(({ hit }) => Math.min(hit.r - hit.l, hit.b - hit.t))),
         maxOffset: Math.max(
@@ -175,19 +176,10 @@ for (const size of [
       expect(await viewport.evaluate((el) => el.scrollTop)).toBe(0);
     }
 
-    // 問題は 今までどおり 解ける
-    const first = page.getByRole("button", { name: "天王寺", exact: true });
-    await first.focus();
-    await first.press("Enter");
-    await page.waitForTimeout(1300);
-    await page.getByTestId("station-awaza").click();
-    await page.waitForTimeout(1300);
-    await page.getByTestId("line-M").click();
-    await page.waitForTimeout(1300);
-    await page.getByTestId("station-hommachi").click();
-    await page.waitForTimeout(1300);
-    await page.getByTestId("line-C").click();
-    await expect(page.getByTestId("quiz-close")).toBeVisible();
+    // この地図は確認用。駅を答えなくても、案内に戻って進める。
+    await expect(page.getByRole("button", { name: "天王寺", exact: true })).toBeDisabled();
+    await page.getByTestId("commute-back").press("Enter");
+    await expect(page.getByTestId("commute-to-ticket")).toBeVisible();
   });
 }
 
