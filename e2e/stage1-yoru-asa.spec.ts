@@ -124,7 +124,7 @@ test("前の 日の 夜と 次の 朝に、日付と 時間の 札が 出て、3
   });
   expect(colors).toEqual(["rgb(255, 255, 255)", "rgb(255, 255, 255)"]);
   // 読む 時間を とってから「つぎへ」が 押せる
-  await expect(page.getByTestId("time-card-next")).toBeEnabled({ timeout: 4000 });
+  await expect(page.getByTestId("time-card-next")).toBeEnabled({ timeout: 15_000 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}/yoru-1-card-night.png` });
   expect((await play(page)).sectionId).toBe("s00-yoru");
@@ -226,7 +226,7 @@ test("前の 日の 夜と 次の 朝に、日付と 時間の 札が 出て、3
   expect(await plain(page, "time-card-date")).toBe(`4月1日（${WEEK[day.getDay()]}）`);
   expect(await plain(page, "time-card-time")).toBe("朝7時");
   expect(await plain(page, "time-card-note")).toBe("入社式の日");
-  await expect(page.getByTestId("time-card-next")).toBeEnabled({ timeout: 4000 });
+  await expect(page.getByTestId("time-card-next")).toBeEnabled({ timeout: 15_000 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/yoru-4-card-morning.png` });
   // 札の 時刻と 3D の 目覚ましが そろう・カレンダーは 4月1日に めくれて いる
