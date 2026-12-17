@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GUIDED_PASS } from "@/lib/guided-commute";
+import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import placesJson from "@content/places.json";
 import type { PlacesFile } from "@/content/schema";
@@ -102,6 +103,12 @@ export function TicketMachine({
   const bought = useGame((s) => s.inventory.includes("icoca-pass"));
   const balance = useGame((s) => s.icocaBalance);
   const charge = useGame((s) => s.charge);
+
+  // 開発・E2Eだけで、描画した画面の段階を知らせる。操作や購入状態の変更は行わない。
+  useEffect(() => {
+    if (!isDevTools || !active) return;
+    window.dispatchEvent(new CustomEvent("ticket-machine:screen", { detail: screen }));
+  }, [active, screen]);
 
   const buttons = useMemo((): Btn[] => {
     switch (screen) {
@@ -556,9 +563,15 @@ function drawRoute(ctx: CanvasRenderingContext2D, y: number) {
     color: "#16264d",
     rubyColor: "#0a6bd6",
   });
-  drawRuby(ctx, `${t("tm.via")}：${via.map((stop) => stop.name).join("、")}`, 380, y + 150, {
-    size: 40,
-    color: "#16264d",
-    rubyColor: "#0a6bd6",
-  });
+  drawRuby(
+    ctx,
+    t("tm.transfer", { station: via.map((stop) => stop.name).join("、") }),
+    380,
+    y + 150,
+    {
+      size: 40,
+      color: "#16264d",
+      rubyColor: "#0a6bd6",
+    },
+  );
 }

@@ -35,6 +35,13 @@ const save = (page: Page): Promise<Saved> =>
   page.evaluate(() => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state);
 
 async function open(page: Page, section?: string, saved?: Saved) {
+  await page.addInitScript(() => {
+    const state = window as Window & { __ticketScreens?: string[] };
+    state.__ticketScreens = [];
+    window.addEventListener("ticket-machine:screen", (event) => {
+      state.__ticketScreens?.push((event as CustomEvent<string>).detail);
+    });
+  });
   await page.goto("/");
   await page.evaluate((state) => {
     localStorage.setItem(
@@ -80,21 +87,58 @@ async function until(page: Page, stop: (state: Play) => boolean) {
   throw new Error(`Stage did not reach checkpoint: ${JSON.stringify(await play(page))}`);
 }
 
-async function machine(page: Page, screenX: number, screenY: number) {
+const ticketScreens = (page: Page) =>
+  page.evaluate(() => (window as Window & { __ticketScreens?: string[] }).__ticketScreens ?? []);
+
+async function waitForTicketCamera(page: Page) {
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(() => {
+          const { project } = (window as unknown as { __quest: Dev }).__quest;
+          const a = project(3.2 - 0.28, 1.235, -7.255);
+          const b = project(3.2 + 0.28, 1.235, -7.255);
+          const c = project(3.2, 1.235, -7.255);
+          return (
+            !!a &&
+            !!b &&
+            !!c &&
+            Math.abs(b.x - a.x) >= innerWidth * 0.43 &&
+            Math.abs(c.x - innerWidth / 2) < innerWidth * 0.07 &&
+            Math.abs(c.y - innerHeight / 2) < innerHeight * 0.14
+          );
+        }),
+      { timeout: 25_000 },
+    )
+    .toBe(true);
+}
+
+async function machine(page: Page, screenX: number, screenY: number, next: string) {
+  const before = (await ticketScreens(page)).length;
   const hit = await page.evaluate(
     ([x, y]) => {
       const sy = (0.5 - y! / 900) * 0.42;
-      return (window as unknown as { __quest: Dev }).__quest.project(
+      const p = (window as unknown as { __quest: Dev }).__quest.project(
         3.2 + (x! / 1200 - 0.5) * 0.56,
         1.235 + sy * Math.cos(-0.18),
         -7.6 + 0.345 + sy * Math.sin(-0.18),
       );
+      return p && document.elementFromPoint(p.x, p.y) instanceof HTMLCanvasElement ? p : null;
     },
     [screenX, screenY],
   );
-  expect(hit).not.toBeNull();
+  expect(hit, "the real ticket canvas receives the click").not.toBeNull();
   await page.mouse.click(hit!.x, hit!.y);
-  await page.waitForTimeout(100);
+  // 後ろの段階へ進むまで固定時間でクリックを重ねない。
+  await expect
+    .poll(async () => (await ticketScreens(page)).slice(before), { timeout: 12_000 })
+    .toContain(next);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
 }
 
 test("前夜はメッセージだけで進み、時刻の計算も地図も要らない", async ({ page }) => {
@@ -116,37 +160,26 @@ test("案内のまま3Dの券売機で定期券を買い、チャージする", 
   await page.screenshot({ path: "e2e-screens/commute-guided-summary.png" });
   await page.getByTestId("commute-to-ticket").click();
   await until(page, (p) => p.waitingFor === "ticket:purchased" && p.focus === "pass-machine");
-  await page.waitForTimeout(900);
-  // 券売機の画面の座標で押す。購入済みの合図は直接送らない。
-  for (const button of [
-    [324, 379],
-    [324, 379],
-    [324, 379],
-  ]) {
-    await machine(page, button[0]!, button[1]!);
-  }
+  await waitForTicketCamera(page);
+  await expect.poll(() => ticketScreens(page)).toContain("top");
+  // 3Dモデルの実際のボタンを押し、その操作の次画面まで確認する。
+  await machine(page, 324, 379, "new");
+  await machine(page, 324, 379, "kind");
+  await machine(page, 324, 379, "via");
   await page.screenshot({ path: "e2e-screens/commute-guided-pass-route.png" });
-  for (const button of [
-    [600, 620],
-    [600, 379],
-    [960, 805],
-  ]) {
-    await machine(page, button[0]!, button[1]!);
-  }
+  await machine(page, 600, 620, "months");
+  await machine(page, 600, 379, "confirm");
+  await machine(page, 960, 805, "pay");
   await page.screenshot({ path: "e2e-screens/commute-guided-ticket.png" });
-  await machine(page, 600, 590);
+  await machine(page, 600, 590, "issuing");
   await page.screenshot({ path: "e2e-screens/commute-guided-payment-click.png" });
   await expect
     .poll(async () => (await save(page)).inventory, { timeout: 15_000 })
     .toContain("icoca-pass");
   await until(page, (p) => p.waitingFor === "ticket:charged");
-  for (const button of [
-    [876, 379],
-    [232, 319],
-    [600, 590],
-  ]) {
-    await machine(page, button[0]!, button[1]!);
-  }
+  await machine(page, 876, 379, "charge");
+  await machine(page, 232, 319, "charge-pay");
+  await machine(page, 600, 590, "charged");
   await expect.poll(async () => (await save(page)).icocaBalance, { timeout: 15_000 }).toBe(1000);
 });
 
