@@ -47,7 +47,8 @@ test("はじめては 地図の 仕事から 直接 開く", async ({ page }) =>
   await setup(page);
   await page.goto("/stages");
   const start = page.getByTestId("next-stage-shortcut");
-  await expect(start).toBeVisible();
+  // CI が 重いと、ログインの 確かめと 地球儀の 読み込みで 5秒を こえる
+  await expect(start).toBeVisible({ timeout: 30_000 });
   await expect(start).toHaveAttribute("data-stage", "stage1");
   await expect(start).toContainText("はじめる");
   expect((await start.boundingBox())?.height).toBeGreaterThanOrEqual(44);
