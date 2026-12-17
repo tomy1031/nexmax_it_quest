@@ -1,0 +1,180 @@
+.it-route-map {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.it-route-map--fit {
+  flex: 1;
+}
+
+.it-route-map__scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 0.5rem;
+}
+
+.it-route-map--fit .it-route-map__scroll {
+  flex: 1;
+}
+
+.it-route-map__scroll:focus-visible {
+  outline: 2px solid #1d5d70;
+  outline-offset: -2px;
+}
+
+.it-route-map__canvas {
+  position: relative;
+  container-type: inline-size;
+  width: clamp(36rem, 100%, 40rem);
+  aspect-ratio: 16 / 10;
+  margin-inline: auto;
+  font-size: clamp(0.625rem, 2cqw, 0.875rem);
+}
+
+.it-route-map__station {
+  position: absolute;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  transform: translate(-50%, -50%);
+}
+
+.it-route-map__station:not(:disabled) {
+  cursor: pointer;
+}
+
+.it-route-map__station:focus-visible {
+  z-index: 1;
+  border-radius: 50%;
+  outline: 2px solid #1d5d70;
+  outline-offset: -2px;
+}
+
+.it-route-map__dot {
+  border-width: 2px;
+  border-style: solid;
+  border-radius: 50%;
+  transition: transform 150ms;
+}
+
+.it-route-map__station:not(:disabled):hover .it-route-map__dot {
+  transform: scale(1.25);
+}
+
+.it-route-map__label {
+  position: absolute;
+  width: max-content;
+  max-width: none;
+  font-size: clamp(0.625rem, 2cqw, 0.875rem);
+  font-weight: 800;
+  line-height: 1.16;
+}
+
+.it-route-map__label--left {
+  top: 50%;
+  right: 83%;
+  text-align: right;
+  transform: translateY(-50%);
+}
+
+.it-route-map__label--right {
+  top: 50%;
+  left: 83%;
+  transform: translateY(-50%);
+}
+
+.it-route-map__label--corner {
+  right: 65%;
+  bottom: 58%;
+  text-align: right;
+}
+
+.it-route-map__label--top {
+  bottom: 87%;
+  left: 50%;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.it-route-map__label--bottom {
+  top: 85%;
+  left: 50%;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+/* 阿波座の 駅名と 心斎橋の ふりがなが、小さい 図でも 重ならない。 */
+.it-route-map__label--bottom[data-route-label="awaza"] {
+  left: calc(50% - 0.5rem);
+}
+
+.it-route-map__guide {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.125rem 0.5rem;
+  padding: 0.1875rem 0.25rem;
+  border-top: 1px solid #e6d4b3;
+}
+
+.it-route-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.it-route-map__move {
+  display: none;
+  color: #5c463a;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.it-route-quiz__board {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 30rem;
+  padding: 0.375rem;
+}
+
+@media (max-width: 42rem), (max-height: 34rem) {
+  [data-route-quiz-overlay] {
+    padding-top: var(--route-toolbar-gap, 0.75rem);
+  }
+
+  [data-route-quiz-overlay] .it-route-quiz {
+    max-height: calc(100dvh - var(--route-toolbar-gap, 0.75rem) - 0.75rem);
+  }
+
+  .it-route-map__move {
+    display: inline;
+  }
+
+  .it-route-quiz {
+    gap: 0.375rem;
+    padding: 0.625rem;
+  }
+
+  .it-route-quiz .it-route-quiz__title {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .it-route-quiz .it-route-quiz__text {
+    font-size: clamp(1rem, 4vw, 1.125rem);
+    line-height: 1.5;
+  }
+
+  .it-route-quiz .it-route-quiz__question {
+    gap: 0.375rem;
+  }
+}

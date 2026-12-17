@@ -6,6 +6,7 @@ import { trustFromVerdict } from "@/lib/trust-cup";
 import { useGame } from "@/lib/store";
 import { outfitBranch, outfitEvent } from "@/lib/outfit";
 import { planTrip, tripVars } from "@/lib/commute";
+import { RECOMMENDED_LEAVE } from "@/lib/guided-commute";
 import { objectiveAutomaticHintCount, objectiveHintLevel } from "@/lib/hint-ladder";
 import { gameDate } from "@/lib/season";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
@@ -119,8 +120,10 @@ export class StageRunner {
       if (useGame.getState().stages[stage.id]?.skippedExperiences?.length)
         useGame.getState().setSkippedExperiences(stage.id, []);
     }
-    // 前の 日の 夜に 決めた 家を 出る 時間（%leave%・%train%・%arrive%。docs/design/21_行き方を調べる.md）
-    const leaveAt = useGame.getState().leaveAt;
+    // 新しい入社初日は準備済みの時刻で進む。前の版で保存した時刻は再開時に保つ。
+    const savedLeave = useGame.getState().leaveAt;
+    const leaveAt = savedLeave ?? (stage.id === "stage1" ? RECOMMENDED_LEAVE : undefined);
+    if (leaveAt && !savedLeave) useGame.getState().setLeaveAt(leaveAt);
     if (leaveAt) usePlay.setState({ vars: { ...usePlay.getState().vars, ...tripVars(leaveAt) } });
     // 着がえの場面より あとから始めたのに 寝巻きのままなら、スーツにする（駅で寝巻きにならないように）。
     // 着がえで 自分で 選んだ 服は そのまま（服は どれでも 選べる。tomy さん 2026-12-11）
@@ -362,6 +365,14 @@ export class StageRunner {
         usePlay.setState({ objective: null, hintLevel: 0 });
         return;
       case "wait": {
+        // s06 の途中で画面を閉じても、買った定期券や済んだチャージをやり直さない。
+        if (
+          this.opts.stage.id === "stage1" &&
+          ((beat.event === "ticket:purchased" &&
+            useGame.getState().inventory.includes("icoca-pass")) ||
+            (beat.event === "ticket:charged" && useGame.getState().icocaBalance > 0))
+        )
+          return;
         for (;;) {
           // 服を 待つ ときは、もう その 服なら 待たない（メニューで 先に 着がえた・着がえの 画面を 閉じた あと）
           if (

@@ -141,6 +141,7 @@ export const panelId = z.enum([
   "nmchat",
   "avatar",
   "routemap-quiz",
+  "commute-guide",
   /** 前の 日の 夜に、地図の 画面（Nexmax Map）で 会社までの 行き方を 調べて、家を 出る 時間を 決める（content/commute.json。docs/design/21_行き方を調べる.md）。 */
   "route-search",
   "memo",
@@ -531,33 +532,48 @@ export const wordsFile = z.object({
   words: z.array(wordEntry).min(1),
 });
 
-// ── 文法ノート（content/grammar.json。N4 以上の 文法表現・みんなの日本語の 課つき） ──
+// ── 文法ノート（content/grammar.json。みんなの日本語 初級 第2版） ──
 
 export const grammarCategory = z.enum(["polite", "work", "condition", "action", "state"]);
 export type GrammarCategory = z.infer<typeof grammarCategory>;
 
-export const grammarEntry = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  /** 文法の 形（例: 「〜ので」「お〜します」）。 */
-  pattern: learnerText,
-  /** JLPT レベル（N4 以上）。 */
-  jlpt: z.enum(["N4", "N3", "N2"]),
-  /** みんなの日本語（初級I・II）の 課番号（1〜50課）。 */
-  minna: z.number().int().min(1).max(50).optional(),
-  /** 使い方の カテゴリ（敬語・ていねい／仕事・説明／条件・理由／動き・順番／ようす・予定）。 */
-  category: grammarCategory,
-  /** やさしい 日本語での 説明。 */
-  easy: learnerText,
-  /** 英語での 意味。 */
-  en: z.string().min(1),
-  /** アプリの 中で 実際に 使われた 文と 場面。 */
-  used: z.object({
-    text: learnerText,
-    where: learnerText,
+const grammarLesson = z.number().int().min(1).max(50);
+const grammarReference = z.union([
+  z.strictObject({
+    kind: z.enum(["related", "context"]),
+    lessons: z.array(grammarLesson).min(1),
+    note: learnerText,
   }),
-  /** レベルに 合った 例文。 */
-  example: learnerText,
-});
+  z.strictObject({ kind: z.literal("unverified") }),
+]);
+
+export const grammarEntry = z
+  .strictObject({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    /** 文法の 形（例: 「〜ので」「お〜します」）。 */
+    pattern: learnerText,
+    /** 以前から付いていた目安。教科書の課から JLPT は推測しない。 */
+    jlpt: z.enum(["N4", "N3", "N2"]).optional(),
+    /** 用法まで対応する課のみ。比較用の課や未照合とは排他。 */
+    minna: grammarLesson.optional(),
+    reference: grammarReference.optional(),
+    /** 使い方の カテゴリ（敬語・ていねい／仕事・説明／条件・理由／動き・順番／ようす・予定）。 */
+    category: grammarCategory,
+    /** やさしい 日本語での 説明。 */
+    easy: learnerText,
+    /** 英語での 意味。 */
+    en: z.string().min(1),
+    /** アプリの 中で 実際に 使われた 文と 場面。 */
+    used: z.object({
+      text: learnerText,
+      where: learnerText,
+    }),
+    /** レベルに 合った 例文。 */
+    example: learnerText,
+  })
+  .refine((g) => (g.minna !== undefined) !== (g.reference !== undefined), {
+    message: "minna または reference の一方だけを指定してください",
+  });
 export type GrammarEntry = z.infer<typeof grammarEntry>;
 export const grammarFile = z.object({
   $comment: z.string().optional(),
