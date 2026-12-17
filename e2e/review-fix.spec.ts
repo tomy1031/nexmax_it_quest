@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 
 /**
  * N5 目線の 見直し（2026-12-15）の 直し。
- * - 路線図の クイズ: 今の 駅（天王寺）と 凡例が、スクロールなしで 箱の 中に 見える。駅の 名前が 重ならない。
+ * - 路線図の クイズ: 画面の 向きに よらず 線と 駅が 一致し、凡例と 駅名が 重ならない。
  * - スマホの 幅: セリフと 判定の 文が 1字ずつ 縦に ならばない。ボタンが 画面の 外に 出ない。
  */
 
@@ -34,11 +34,18 @@ async function open(page: Page, url: string) {
   await page.evaluate(() => {
     localStorage.setItem(
       "nexmax-it-quest:settings",
-      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+      JSON.stringify({
+        state: { sound: false, furigana: true, quality: "low" },
+        version: 1,
+      }),
     );
     const raw = localStorage.getItem("nexmax-it-quest:game");
     const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
-    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    g.state.profile = {
+      name: "ソク ピセット",
+      nickname: "ソク",
+      hasPhoto: false,
+    };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
   await page.goto(url);
@@ -64,8 +71,11 @@ async function advanceUntil(page: Page, stop: (p: Play) => boolean) {
 for (const size of [
   { width: 1280, height: 800 },
   { width: 1280, height: 720 },
+  { width: 320, height: 680 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
 ]) {
-  test(`路線図の クイズ: 天王寺と 凡例が 切れない・駅名が 重ならない（${size.width}x${size.height}）`, async ({
+  test(`路線図の クイズ: 線と 駅が 合う・駅名が 重ならない（${size.width}x${size.height}）`, async ({
     page,
   }) => {
     test.setTimeout(8 * 60 * 1000);
@@ -74,7 +84,9 @@ for (const size of [
     await advanceUntil(page, (p) => p.panel?.id === "routemap-quiz");
     await expect(page.getByTestId("routemap-quiz")).toBeVisible();
     await page.waitForTimeout(600);
-    await page.screenshot({ path: `${SHOTS}/review-routemap-${size.height}.png` });
+    await page.screenshot({
+      path: `${SHOTS}/review-routemap-${size.width}x${size.height}.png`,
+    });
 
     const r = await page.evaluate(() => {
       const rect = (el: Element) => {
@@ -82,10 +94,20 @@ for (const size of [
         return { l: b.left, t: b.top, r: b.right, b: b.bottom };
       };
       const box = document.querySelector("[data-testid=routemap-box]")!;
+      const viewport = document.querySelector("[data-testid=routemap-scroll]")!;
+      const svg = document.querySelector<SVGSVGElement>("[data-testid=routemap-lines]")!;
+      const matrix = svg.getScreenCTM()!;
+      const points = Array.from(svg.querySelectorAll("polyline")).flatMap((line) =>
+        Array.from({ length: line.points.numberOfItems }, (_, i) => {
+          const pt = line.points.getItem(i);
+          return new DOMPoint(pt.x, pt.y).matrixTransform(matrix);
+        }),
+      );
       const labels = Array.from(document.querySelectorAll("[data-testid^=station-]")).map((el) => ({
         id: el.getAttribute("data-testid")!,
-        dot: rect(el),
-        label: rect(el.querySelector("span + span")!),
+        hit: rect(el),
+        dot: rect(el.querySelector("[data-route-dot]")!),
+        label: rect(el.querySelector("[data-route-label]")!),
       }));
       const overlaps: string[] = [];
       for (let i = 0; i < labels.length; i += 1)
@@ -97,7 +119,20 @@ for (const size of [
         }
       return {
         box: rect(box),
-        scroll: box.scrollHeight - box.clientHeight,
+        scroll: viewport.scrollHeight - viewport.clientHeight,
+        viewport: rect(viewport),
+        title: rect(document.querySelector("[data-testid=routemap-quiz] h2")!),
+        toolbar: rect(document.querySelector("[data-stage-toolbar]")!),
+        minHit: Math.min(...labels.map(({ hit }) => Math.min(hit.r - hit.l, hit.b - hit.t))),
+        maxOffset: Math.max(
+          ...labels.map(({ dot }) =>
+            Math.min(
+              ...points.map(({ x, y }) =>
+                Math.hypot((dot.l + dot.r) / 2 - x, (dot.t + dot.b) / 2 - y),
+              ),
+            ),
+          ),
+        ),
         tennoji: labels.find((x) => x.id === "station-tennoji")!,
         legend: rect(document.querySelector("[data-testid=routemap-legend]")!),
         overlaps,
@@ -108,13 +143,17 @@ for (const size of [
         ),
       };
     });
-    // スクロールしなくて よい
-    expect(r.scroll).toBeLessThanOrEqual(1);
-    // 今の 駅（丸と 名前）と 凡例が、箱の 中・画面の 中に ある
-    for (const x of [r.tennoji.dot, r.tennoji.label, r.legend]) {
-      expect(x.b).toBeLessThanOrEqual(r.box.b);
-      expect(x.t).toBeGreaterThanOrEqual(r.box.t);
-      expect(x.b).toBeLessThanOrEqual(r.view.h);
+    expect(r.maxOffset).toBeLessThanOrEqual(1);
+    expect(r.minHit).toBeGreaterThanOrEqual(24);
+    expect(r.legend.t).toBeGreaterThanOrEqual(r.viewport.b - 1);
+    expect(r.legend.b).toBeLessThanOrEqual(r.view.h);
+    if (size.width <= 672 || size.height <= 544) {
+      expect(r.title.t).toBeGreaterThanOrEqual(r.toolbar.b);
+    }
+    if (size.width === 1280) {
+      // PC なら 天王寺も 凡例も 最初から 見える。
+      expect(r.scroll).toBeLessThanOrEqual(1);
+      expect(r.tennoji.label.b).toBeLessThanOrEqual(r.viewport.b);
     }
     // 駅の 名前どうしが 重ならない（本町・谷町四丁目・天満橋の あたり）
     expect(r.overlaps).toEqual([]);
@@ -122,7 +161,9 @@ for (const size of [
     expect(r.font).toBeGreaterThanOrEqual(9.5);
 
     // 問題は 今までどおり 解ける
-    await page.getByTestId("station-tennoji").click();
+    const first = page.getByRole("button", { name: "天王寺", exact: true });
+    await first.focus();
+    await first.press("Enter");
     await page.waitForTimeout(1300);
     await page.getByTestId("station-awaza").click();
     await page.waitForTimeout(1300);

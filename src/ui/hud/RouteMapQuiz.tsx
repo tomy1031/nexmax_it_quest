@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { t, type UiKey } from "@/lib/t";
@@ -15,18 +15,57 @@ import { RouteMap } from "@/ui/hud/RouteMap";
  */
 type Q =
   | { key: UiKey; hint: UiKey; kind: "station"; answer: string }
-  | { key: UiKey; hint: UiKey; kind: "line"; answer: string; options: string[] };
+  | {
+      key: UiKey;
+      hint: UiKey;
+      kind: "line";
+      answer: string;
+      options: string[];
+    };
 
 const QUESTIONS: Q[] = [
   // まず 路線図の上で 今の駅と 行きたい駅を さがす（tomy さん 2026-11-23）
-  { key: "quiz.qFrom", hint: "quiz.qFromHint", kind: "station", answer: "tennoji" },
+  {
+    key: "quiz.qFrom",
+    hint: "quiz.qFromHint",
+    kind: "station",
+    answer: "tennoji",
+  },
   { key: "quiz.qTo", hint: "quiz.qToHint", kind: "station", answer: "awaza" },
-  { key: "quiz.q1", hint: "quiz.q1hint", kind: "line", answer: "M", options: ["M", "T"] },
+  {
+    key: "quiz.q1",
+    hint: "quiz.q1hint",
+    kind: "line",
+    answer: "M",
+    options: ["M", "T"],
+  },
   { key: "quiz.q2", hint: "quiz.q2hint", kind: "station", answer: "hommachi" },
-  { key: "quiz.q3", hint: "quiz.q3hint", kind: "line", answer: "C", options: ["M", "C", "Y"] },
+  {
+    key: "quiz.q3",
+    hint: "quiz.q3hint",
+    kind: "line",
+    answer: "C",
+    options: ["M", "C", "Y"],
+  },
 ];
 
 export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
+  const quizRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const overlay = quizRef.current?.closest<HTMLElement>("[data-route-quiz-overlay]");
+    const toolbar = overlay?.parentElement?.querySelector<HTMLElement>("[data-stage-toolbar]");
+    if (!overlay || !toolbar) return;
+    // ツールバーの 折り返しに 合わせて、小さい 画面では パネルを その 下に 置く。
+    const measure = () => {
+      const bottom = toolbar.getBoundingClientRect().bottom - overlay.getBoundingClientRect().top;
+      overlay.style.setProperty("--route-toolbar-gap", `${Math.ceil(bottom) + 6}px`);
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(toolbar);
+    return () => resize.disconnect();
+  }, []);
+
   const [i, setI] = useState(0);
   const [result, setResult] = useState<"ok" | "ng" | null>(null);
   // 今の駅・行きたい駅は、学生が さがして クリックしてから 印を付ける
@@ -68,10 +107,11 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="glass-rainbow pop text-ink flex max-h-[94dvh] w-full max-w-4xl flex-col gap-2 overflow-hidden rounded-[30px] p-4 sm:p-5"
+      className="it-route-quiz glass-rainbow pop text-ink flex max-h-[94dvh] w-full max-w-4xl flex-col gap-2 overflow-hidden rounded-[30px] p-4 sm:p-5"
+      ref={quizRef}
       data-testid="routemap-quiz"
     >
-      <h2 className="text-xl font-extrabold">
+      <h2 className="it-route-quiz__title text-xl font-extrabold">
         <RubyText text={t("quiz.title")} />
       </h2>
       {/* 問題: 天王寺から 阿波座まで */}
@@ -79,16 +119,19 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
         className="flex flex-wrap items-center gap-3 rounded-2xl bg-[linear-gradient(90deg,#267a90,#1d5d70)] px-4 py-1.5 text-white shadow-xs"
         data-testid="quiz-problem"
       >
-        <span className="text-xl leading-loose font-extrabold">
+        <span className="it-route-quiz__text text-xl leading-loose font-extrabold">
           <RubyText text={t("quiz.problem")} />
         </span>
       </div>
       {!done && q && (
-        <div className="cream-box flex flex-wrap items-center gap-3 rounded-2xl px-4 py-1.5">
+        <div
+          className="it-route-quiz__question cream-box flex flex-wrap items-center gap-3 rounded-2xl px-4 py-1.5"
+          aria-live="polite"
+        >
           <span className="rounded-full bg-[#1f9b6c] px-3 py-1 text-sm font-extrabold text-white">
             Q{i + 1}
           </span>
-          <span className="text-2xl leading-loose font-extrabold">
+          <span className="it-route-quiz__text text-2xl leading-loose font-extrabold">
             <RubyText text={t(q.key)} />
           </span>
           {result === "ok" && (
@@ -127,10 +170,9 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
             ))}
         </div>
       )}
-      {/* 路線図だけ 中で動かせる（問題文は いつも見える。Codex の UI の相談 7） */}
-      {/* 路線図は 箱の 高さに 合わせて 縮む（今の 駅・凡例が スクロールなしで 見える。N5 目線の 見直し 2026-12-15） */}
+      {/* 狭い 画面では、線と 駅を 同じ 大きさの まま 一緒に 動かす。 */}
       <div
-        className="flex h-[30rem] min-h-0 shrink items-center justify-center overflow-auto rounded-2xl border-2 border-[#e6d4b3] bg-white p-2"
+        className="it-route-quiz__board rounded-2xl border-2 border-[#e6d4b3] bg-white"
         data-testid="routemap-box"
       >
         <RouteMap
@@ -141,7 +183,7 @@ export function RouteMapQuiz({ onDone }: { onDone: () => void }) {
       </div>
       {done && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#23a86b] bg-[#ecfdf3] px-4 py-3">
-          <span className="text-xl font-extrabold text-[#115235]">
+          <span className="it-route-quiz__text text-xl font-extrabold text-[#115235]">
             <RubyText text={`${t("quiz.done")} ${t("quiz.summary")}`} />
           </span>
           <button

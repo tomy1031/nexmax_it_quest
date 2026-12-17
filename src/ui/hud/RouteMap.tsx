@@ -1,10 +1,18 @@
+import { useEffect, useRef } from "react";
 import { LINE, METRO, STATION } from "@/factory/signs";
+import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
+import "./RouteMap.css";
 
-/**
- * 路線図（画面の上に出すもの）。3D のかべの路線図と同じデータ（content/metro.json）。
- * 駅をクリックできる（路線図で調べる問題）。線は色とアルファベットの両方で見分けられる。
- */
+const drawn = METRO.lines.filter((line) => line.stations.length > 0);
+
+// SVG の線と HTML の駅で、余白を含めて同じ座標を使う。両方を同じ面ごとスクロールする。
+const MAP_HEIGHT = 62.5;
+const point = (station: (typeof METRO.stations)[number]) => ({
+  x: station.x * 0.9 + 5,
+  y: station.y * 0.52 + 4,
+});
+
 export function RouteMap({
   onStation,
   marks = {},
@@ -14,87 +22,111 @@ export function RouteMap({
   onStation?: (id: string) => void;
   marks?: Record<string, "ok" | "ng">;
   here?: string;
-  /** 高さの 決まった 箱に 入れる（箱の 高さに 合わせて 縮む）。 */
+  /** クイズの限られた高さを使うときは、縮めずに図だけ動かせるようにする。 */
   fit?: boolean;
 }) {
-  const drawn = METRO.lines.filter((l) => l.stations.length > 0);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const scroll = scrollRef.current;
+    if (!scroll) return;
+    let width = -1;
+    const center = () => {
+      if (scroll.clientWidth === width) return;
+      width = scroll.clientWidth;
+      scroll.scrollLeft = (scroll.scrollWidth - width) / 2;
+      scroll.scrollTop = (scroll.scrollHeight - scroll.clientHeight) / 2;
+    };
+    center();
+    const resize = new ResizeObserver(center);
+    resize.observe(scroll);
+    return () => resize.disconnect();
+  }, []);
+
   return (
-    <div
-      // 高さの 決まった 箱の 中では、箱の 高さに 合わせて 縮む（下の 駅と 凡例が 切れない）。字も 図の 幅に 合わせる
-      className={`text-ink @container relative mx-auto aspect-[16/10] ${fit ? "h-full max-w-full" : "w-full max-w-3xl"}`}
-      data-testid="routemap"
-    >
-      <svg viewBox="0 0 100 62.5" className="absolute inset-0 h-full w-full" aria-hidden>
-        {drawn.map((l) => (
-          <polyline
-            key={l.id}
-            points={l.stations
-              .map((id) => STATION[id])
-              .filter(Boolean)
-              .map((s) => `${s!.x},${(s!.y / 100) * 56 + 3}`)
-              .join(" ")}
-            fill="none"
-            stroke={l.color}
-            strokeWidth={1.6}
-            strokeLinejoin="round"
-          />
-        ))}
-      </svg>
-      {METRO.stations.map((s) => {
-        const left = `${s.x}%`;
-        const top = `${((s.y / 100) * 56 + 3) * 1.6}%`;
-        const big = s.numbers.length > 1;
-        const mark = marks[s.id];
-        // 乗りかえの 駅（線が 上へ のびる）は、名前を 線の 左上に 出す（線・となりの 駅の 番号と 重ならない）
-        const labelPos =
-          s.label === "top" && big
-            ? "right-full bottom-full mr-0.5 mb-0.5 text-right"
-            : s.label === "left"
-              ? "right-full mr-1.5 top-1/2 -translate-y-1/2 text-right"
-              : s.label === "right"
-                ? "left-full ml-1.5 top-1/2 -translate-y-1/2"
-                : s.label === "top"
-                  ? "bottom-full mb-1 left-1/2 -translate-x-1/2 text-center"
-                  : "top-full mt-0.5 left-1/2 -translate-x-1/2 text-center";
-        return (
-          <button
-            key={s.id}
-            type="button"
-            disabled={!onStation}
-            onClick={() => onStation?.(s.id)}
-            className="group absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ left, top }}
-            data-testid={`station-${s.id}`}
-          >
-            <span
-              className={`border-ink block rounded-full border-2 ${big ? "h-4 w-4" : "h-3 w-3"} ${mark === "ok" ? "bg-leaf" : mark === "ng" ? "bg-coral" : s.id === here ? "bg-[#ff3b6b]" : "bg-white"} ${onStation ? "group-hover:scale-150" : ""} transition`}
-            />
-            <span
-              className={`absolute text-[clamp(0.6rem,1.85cqw,0.875rem)] leading-tight font-extrabold whitespace-nowrap ${labelPos}`}
-            >
-              <RubyText text={s.name} />
-              <span className="block text-[0.75em] font-bold text-slate-500">
-                {s.numbers.join(" ")}
-              </span>
-            </span>
-          </button>
-        );
-      })}
+    <div className={fit ? "it-route-map it-route-map--fit" : "it-route-map"}>
       <div
-        className="absolute right-1 bottom-1 flex flex-col gap-1 rounded-xl bg-white/90 p-2 text-[clamp(0.65rem,1.85cqw,0.875rem)]"
-        data-testid="routemap-legend"
+        ref={scrollRef}
+        className="it-route-map__scroll"
+        role="region"
+        aria-label={t("menu.routemap")}
+        tabIndex={0}
+        data-testid="routemap-scroll"
       >
-        {drawn.map((l) => (
-          <span key={l.id} className="flex items-center gap-2 font-bold">
-            <span
-              className="grid h-6 w-6 place-items-center rounded-full border-[3px] bg-white text-xs font-black"
-              style={{ borderColor: l.color, color: l.color }}
-            >
-              {l.letter}
+        <div className="it-route-map__canvas" data-testid="routemap">
+          <svg
+            viewBox={`0 0 100 ${MAP_HEIGHT}`}
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full"
+            data-testid="routemap-lines"
+            aria-hidden="true"
+          >
+            {drawn.map((line) => (
+              <polyline
+                key={line.id}
+                points={line.stations
+                  .map((id) => point(STATION[id]!))
+                  .map(({ x, y }) => `${x},${y}`)
+                  .join(" ")}
+                fill="none"
+                stroke={line.color}
+                strokeWidth={1.6}
+                strokeLinejoin="round"
+              />
+            ))}
+          </svg>
+          {METRO.stations.map((station) => {
+            const { x, y } = point(station);
+            const big = station.numbers.length > 1;
+            const mark = marks[station.id];
+            const label = station.label === "top" && big ? "corner" : station.label;
+            return (
+              <button
+                key={station.id}
+                type="button"
+                disabled={!onStation}
+                onClick={() => onStation?.(station.id)}
+                className="it-route-map__station"
+                style={{ left: `${x}%`, top: `${(y / MAP_HEIGHT) * 100}%` }}
+                data-testid={`station-${station.id}`}
+                aria-label={station.name}
+              >
+                <span
+                  data-route-dot
+                  className={`it-route-map__dot border-ink ${big ? "h-4 w-4" : "h-3 w-3"} ${mark === "ok" ? "bg-leaf" : mark === "ng" ? "bg-coral" : station.id === here ? "bg-[#ff3b6b]" : "bg-white"}`}
+                />
+                <span
+                  className={`it-route-map__label it-route-map__label--${label}`}
+                  data-route-label={station.id}
+                >
+                  <RubyText text={station.name} />
+                  <span className="block text-[0.75em] font-bold text-slate-600">
+                    {station.numbers.join(" ")}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="it-route-map__guide">
+        <div className="it-route-map__legend" data-testid="routemap-legend">
+          {drawn.map((line) => (
+            <span key={line.id} className="inline-flex shrink-0 items-center gap-1 font-bold">
+              <span
+                className="grid h-5 w-5 place-items-center rounded-full border-2 bg-white text-xs font-black"
+                style={{ borderColor: line.color, color: line.color }}
+              >
+                {line.letter}
+              </span>
+              <RubyText text={LINE[line.id]!.name} />
             </span>
-            <RubyText text={LINE[l.id]!.name} />
+          ))}
+        </div>
+        {fit && (
+          <span className="it-route-map__move">
+            <RubyText text={t("routemap.move")} />
           </span>
-        ))}
+        )}
       </div>
     </div>
   );
