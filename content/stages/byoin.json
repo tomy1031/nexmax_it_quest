@@ -153,8 +153,14 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "休む 連絡、もう 上手ですね。",
+          "text": "今日も 早く 連絡 できましたね。",
           "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "急ぎの 仕事が あれば、先輩に 頼みましょう。",
+          "pose": "guide"
         },
         {
           "t": "todo-add",

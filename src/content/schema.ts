@@ -141,6 +141,7 @@ export const panelId = z.enum([
   "nmchat",
   "avatar",
   "routemap-quiz",
+  "commute-guide",
   /** 前の 日の 夜に、地図の 画面（Nexmax Map）で 会社までの 行き方を 調べて、家を 出る 時間を 決める（content/commute.json。docs/design/21_行き方を調べる.md）。 */
   "route-search",
   "memo",
@@ -504,33 +505,48 @@ export const wordsFile = z.object({
   words: z.array(wordEntry).min(1),
 });
 
-// ── 文法ノート（content/grammar.json。N4 以上の 文法表現・みんなの日本語の 課つき） ──
+// ── 文法ノート（content/grammar.json。みんなの日本語 初級 第2版） ──
 
 export const grammarCategory = z.enum(["polite", "work", "condition", "action", "state"]);
 export type GrammarCategory = z.infer<typeof grammarCategory>;
 
-export const grammarEntry = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  /** 文法の 形（例: 「〜ので」「お〜します」）。 */
-  pattern: learnerText,
-  /** JLPT レベル（N4 以上）。 */
-  jlpt: z.enum(["N4", "N3", "N2"]),
-  /** みんなの日本語（初級I・II）の 課番号（1〜50課）。 */
-  minna: z.number().int().min(1).max(50).optional(),
-  /** 使い方の カテゴリ（敬語・ていねい／仕事・説明／条件・理由／動き・順番／ようす・予定）。 */
-  category: grammarCategory,
-  /** やさしい 日本語での 説明。 */
-  easy: learnerText,
-  /** 英語での 意味。 */
-  en: z.string().min(1),
-  /** アプリの 中で 実際に 使われた 文と 場面。 */
-  used: z.object({
-    text: learnerText,
-    where: learnerText,
+const grammarLesson = z.number().int().min(1).max(50);
+const grammarReference = z.union([
+  z.strictObject({
+    kind: z.enum(["related", "context"]),
+    lessons: z.array(grammarLesson).min(1),
+    note: learnerText,
   }),
-  /** レベルに 合った 例文。 */
-  example: learnerText,
-});
+  z.strictObject({ kind: z.literal("unverified") }),
+]);
+
+export const grammarEntry = z
+  .strictObject({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    /** 文法の 形（例: 「〜ので」「お〜します」）。 */
+    pattern: learnerText,
+    /** 以前から付いていた目安。教科書の課から JLPT は推測しない。 */
+    jlpt: z.enum(["N4", "N3", "N2"]).optional(),
+    /** 用法まで対応する課のみ。比較用の課や未照合とは排他。 */
+    minna: grammarLesson.optional(),
+    reference: grammarReference.optional(),
+    /** 使い方の カテゴリ（敬語・ていねい／仕事・説明／条件・理由／動き・順番／ようす・予定）。 */
+    category: grammarCategory,
+    /** やさしい 日本語での 説明。 */
+    easy: learnerText,
+    /** 英語での 意味。 */
+    en: z.string().min(1),
+    /** アプリの 中で 実際に 使われた 文と 場面。 */
+    used: z.object({
+      text: learnerText,
+      where: learnerText,
+    }),
+    /** レベルに 合った 例文。 */
+    example: learnerText,
+  })
+  .refine((g) => (g.minna !== undefined) !== (g.reference !== undefined), {
+    message: "minna または reference の一方だけを指定してください",
+  });
 export type GrammarEntry = z.infer<typeof grammarEntry>;
 export const grammarFile = z.object({
   $comment: z.string().optional(),
@@ -1503,7 +1519,7 @@ const termStep = z.object({
   options: z.array(termOption).min(2),
   /** 正しい コマンドの あと、もう 一度 npm run dev した ときの 出力。 */
   rerun: z.array(termLine).min(1),
-  /** 正しい コマンドの あとに、もう 1回 コマンドを 選ぶ（上級: lsof で 調べて から kill）。 */
+  /** 正しい コマンドの あとに、もう 1回 コマンドを 選ぶ（上級: 起動元を 確かめた あと、ポートを 再確認）。 */
   then: z.object({ ask: learnerText, options: z.array(termOption).min(2) }).optional(),
 });
 /** 決まりの ことばの 組（どれか 1つ あれば よい）と、無い ときの 直す こと。 */
@@ -2117,47 +2133,91 @@ const talkDeep = z.object({
 });
 export type TalkDeep = z.infer<typeof talkDeep>;
 
-export const talk = z.object({
-  id: z.string(),
-  partner: speakerId,
-  /** 相手の 声（Gemini の 声の 名前）。 */
-  voice: z.string().optional(),
-  /** 相手の AI への 指示（英語。学生は 読まない）。 */
-  persona: z.string().min(1),
-  steps: z.array(talkStep).min(1),
-  /** true なら、Gemini の キーが 無い ときは 出さずに 先へ 進む（書く 形だけで 進める 練習。朝礼の 報告）。 */
-  optional: z.boolean().optional(),
-  /**
-   * optional の 会話で、キーが 無い ときに 代わりに 出す「書いて 伝える」形（選択式に しない。必ず守るルール3）。
-   * 学生が 自分で 文を 書き、check の ことばの 組が need こ 入って いれば 伝わる（docs/design/08_ランチと飲み会.md §5-4）。
-   */
-  write: talkAsk
-    .extend({ check: z.array(checkGroup).min(1), need: z.number().int().min(1) })
-    .optional(),
-  /** さいごに 相手が 言う 文。 */
-  closing: learnerText.optional(),
-  /** 見本なしの 会話（上級）。あれば、会話の はじめに「見本なしで 話す」ボタンが 出る。 */
-  deep: talkDeep.optional(),
-  /** true なら、はじめから 見本なしの 会話に する（見本なしを えらんだ 人だけの 場面。つながらない ときは steps の 形）。 */
-  deepFirst: z.boolean().optional(),
-  /**
-   * この 会話の deep を、deepOf の 会話の「見本なしで 話す」に 使う（その 会話の deep が 無い ときだけ）。
-   * 見本なしの 形を、元の 会話の データを 変えずに 足せる。
-   */
-  deepOf: z.string().min(1).optional(),
-  /** true なら、会話の 横に 自分の スキルシートを 出す（面接の 練習と 面接。docs/design/12 §6）。 */
-  sheet: z.boolean().optional(),
-  /**
-   * true なら、学生が 質問する 練習（irai）。札を「質問しよう」に して、聞き方の 型（hint）を はじめから 見せる
-   * （docs/design/12_1日目の流れ.md §4-2）。
-   */
-  asking: z.boolean().optional(),
-  /**
-   * true なら、キーが あっても「書いて 答える」を えらべる（声でも 書いても よい。学生が 自分の レベルで 選ぶ。
-   * 情報セキュリティの「まず ヘンディさんに 報告」。tomy さん 2026-12-15）。
-   */
-  either: z.boolean().optional(),
+/** 意味が伝わったあとだけ出す、同じ意味の丁寧な言い方。文の一部分ではなく発言全体を比べる。 */
+const talkPolitePractice = z.object({
+  after: z.number().int().min(0),
+  /** 声と書く代替が同じ一問のときだけ。 */
+  alsoWriting: z.boolean().optional(),
+  examples: z
+    .array(
+      z.object({
+        model: learnerText.refine(
+          (s) => [...s.replace(/\s/g, "")].length <= 30 && !s.includes("%"),
+        ),
+        /** 学生には出さない。この言い方を言ったときだけ丁寧な見本をすすめる。 */
+        informal: z.array(z.string().trim().min(1)).min(1),
+      }),
+    )
+    .min(1),
 });
+
+export const talk = z
+  .object({
+    id: z.string(),
+    partner: speakerId,
+    /** 相手の 声（Gemini の 声の 名前）。 */
+    voice: z.string().optional(),
+    /** 相手の AI への 指示（英語。学生は 読まない）。 */
+    persona: z.string().min(1),
+    steps: z.array(talkStep).min(1),
+    politePractice: talkPolitePractice.optional(),
+    /** true なら、Gemini の キーが 無い ときは 出さずに 先へ 進む（書く 形だけで 進める 練習。朝礼の 報告）。 */
+    optional: z.boolean().optional(),
+    /**
+     * optional の 会話で、キーが 無い ときに 代わりに 出す「書いて 伝える」形（選択式に しない。必ず守るルール3）。
+     * 学生が 自分で 文を 書き、check の ことばの 組が need こ 入って いれば 伝わる（docs/design/08_ランチと飲み会.md §5-4）。
+     */
+    write: talkAsk
+      .extend({ check: z.array(checkGroup).min(1), need: z.number().int().min(1) })
+      .optional(),
+    /** さいごに 相手が 言う 文。 */
+    closing: learnerText.optional(),
+    /** 見本なしの 会話（上級）。あれば、会話の はじめに「見本なしで 話す」ボタンが 出る。 */
+    deep: talkDeep.optional(),
+    /** true なら、はじめから 見本なしの 会話に する（見本なしを えらんだ 人だけの 場面。つながらない ときは steps の 形）。 */
+    deepFirst: z.boolean().optional(),
+    /**
+     * この 会話の deep を、deepOf の 会話の「見本なしで 話す」に 使う（その 会話の deep が 無い ときだけ）。
+     * 見本なしの 形を、元の 会話の データを 変えずに 足せる。
+     */
+    deepOf: z.string().min(1).optional(),
+    /** true なら、会話の 横に 自分の スキルシートを 出す（面接の 練習と 面接。docs/design/12 §6）。 */
+    sheet: z.boolean().optional(),
+    /**
+     * true なら、学生が 質問する 練習（irai）。札を「質問しよう」に して、聞き方の 型（hint）を はじめから 見せる
+     * （docs/design/12_1日目の流れ.md §4-2）。
+     */
+    asking: z.boolean().optional(),
+    /**
+     * true なら、キーが あっても「書いて 答える」を えらべる（声でも 書いても よい。学生が 自分の レベルで 選ぶ。
+     * 情報セキュリティの「まず ヘンディさんに 報告」。tomy さん 2026-12-15）。
+     */
+    either: z.boolean().optional(),
+  })
+  .superRefine((value, ctx) => {
+    const practice = value.politePractice;
+    if (!practice) return;
+    const step = value.steps[practice.after];
+    // 会話の途中を止めず、自由回答・別の質問に言い方だけの見本を当てない。
+    if (
+      practice.after !== value.steps.length - 1 ||
+      !step?.check ||
+      (step.kind === "answer" ? Boolean(step.alts) : Boolean(step.written))
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["politePractice", "after"],
+        message: "最後の、内容を見られる共通の一問に付けてください",
+      });
+    }
+    if (practice.alsoWriting && (!value.write || value.steps.length !== 1)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["politePractice", "alsoWriting"],
+        message: "書く形でも同じ一問のときだけ付けてください",
+      });
+    }
+  });
 export const talksFile = z.object({
   $comment: z.string().optional(),
   /** 声の 聞きとりで 別の 似た 音に なりやすい 固有名詞の 言い換え（例: ヘンディ → ヘンリー 等）。 */
@@ -3225,6 +3285,8 @@ export const skit = z.object({
   /** どんな 場面か（1文）。 */
   scene: learnerText,
   roles: z.array(skitRole).min(2),
+  /** 先生の 画面だけに 出す メモ（「背中を 合わせて 言う」など）。 */
+  teacherNote: learnerText.optional(),
   /** 1分で 言える 長さ（10行まで）。 */
   lines: z.array(skitLine).min(4).max(10),
 });
@@ -3246,17 +3308,47 @@ export const summaryTest = z.object({
   week: z.number().int().min(1),
   /** まとめの テストの 番号。 */
   test: z.number().int().min(1),
-  /** 出す 単語 セット（content/word-sets.json の id）。 */
-  sets: z.array(z.string()).min(1),
+  /** 出す 単語 セット（content/word-sets.json の id）。無い ときは upTo から 決める。 */
+  sets: z.array(z.string()).min(1).optional(),
+  /**
+   * この 週までに 入って いる 単語 セットを 全部 出す（単語 テストの 番号が upTo 以下の セット）。
+   * 足りない 週が あっても、ある セットだけで 作る（src/lib/homework.ts の summarySets）。
+   */
+  upTo: z.number().int().min(1).optional(),
   /** 出す ことばの 数（1語に 読みと 意味の 2問）。 */
   words: z.number().int().min(1),
 });
 export type SummaryTest = z.infer<typeof summaryTest>;
+
+/** 「声で 言う（1分）」の 質問（先生の 端末。docs/design/04_ことばと読む補助.md §14）。 */
+export const speakQuestion = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** ヘンディさんが 聞く 文（30字まで）。 */
+  ask: learnerText,
+  /** 「ヒントを 出す」で 出す 文の 形（答えは 書かない）。 */
+  hint: learnerText,
+});
+
+export const speakSet = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** 使う 週。 */
+  week: z.number().int().min(1),
+  title: learnerText,
+  questions: z.array(speakQuestion).min(1).max(5),
+});
+export type SpeakSet = z.infer<typeof speakSet>;
 
 export const homeworkFile = z.object({
   $comment: z.string().optional(),
   skits: z.array(skit).min(1),
   dictations: z.array(dictation).min(1),
   summaries: z.array(summaryTest).min(1),
+  speaks: z.array(speakSet).optional(),
 });
 export type HomeworkData = z.infer<typeof homeworkFile>;
+
+/** お客さまの 会社の 名前（content/clients.json。仮の 名前を 1か所に 置く）。 */
+export const clientsFile = z.object({
+  $comment: z.string().optional(),
+  name: learnerText,
+});

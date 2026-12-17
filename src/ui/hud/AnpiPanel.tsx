@@ -171,7 +171,11 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
                 </button>
               </div>
               {miss && (
-                <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="anpi-miss">
+                <p
+                  role="status"
+                  className="text-lg font-extrabold text-[#b45a0c]"
+                  data-testid="anpi-miss"
+                >
                   <RubyText text={t(ANPI_MISS_KEY[miss])} />
                 </p>
               )}

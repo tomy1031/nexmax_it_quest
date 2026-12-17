@@ -1,3 +1,4 @@
+import { LoadingStrip } from "@/ui/LoadingMeter";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { outfitEvent } from "@/lib/outfit";
@@ -25,6 +26,7 @@ import {
   MenuIconWords,
 } from "@/ui/icons";
 import { NMChat } from "@/ui/hud/NMChat";
+import { OsakaRailOverview } from "@/ui/hud/CommuteGuide";
 import { RouteMap } from "@/ui/hud/RouteMap";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
@@ -110,6 +112,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
       }}
       data-testid="menu"
     >
+      {skipPending && <LoadingStrip />}
       {/* 設定は、ページを移らず上に重ねて開く（閉じたら同じ場面にもどる） */}
       {settings && (
         <div className="absolute inset-0 z-40" data-testid="menu-settings">
@@ -245,6 +248,12 @@ export function Menu({ onClose }: { onClose: () => void }) {
           {view === "routemap" && (
             <div className="rounded-2xl border-2 border-[#e6d4b3] bg-white p-2">
               <RouteMap />
+              <details className="mt-2 rounded-xl border border-[#e6d4b3] p-2">
+                <summary className="cursor-pointer px-1 py-1 font-extrabold">
+                  <RubyText text={t("guide.osaka")} />
+                </summary>
+                <OsakaRailOverview />
+              </details>
             </div>
           )}
           {view === "memo" && <MemoList />}

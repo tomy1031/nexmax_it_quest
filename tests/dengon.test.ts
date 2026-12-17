@@ -70,3 +70,51 @@ describe("伝言メモ（aoba-yamamoto）", () => {
     expect(r.passed).toBe(false);
   });
 });
+
+describe("電話の折り返し期限。分を時と混同しない", () => {
+  for (const [id, correct, wrong] of [
+    [
+      "aoba-yamamoto",
+      ["午後四時まで", "１６：００まで", "十六時までに", "ごごよじまで"],
+      ["15:04", "午後4時半まで", "16時05分", "午前4時まで", "14:16まで"],
+    ],
+    [
+      "umeda-tencho",
+      ["午後六時まで", "6時まで", "18:00までに", "十八時まで", "18時00分まで"],
+      ["17:06", "午前6時", "18時30分", "18:30", "午前六時まで", "5時と6時まで"],
+    ],
+  ] as const) {
+    it(id + ": 午後の正時だけを認める", () => {
+      const memo = DENGON_MEMOS.find((m) => m.id === id)!;
+      const check = (jikan: string) =>
+        judgeDengonRule({ dare: "", ken: "", bango: "", jikan }, memo).items.jikan;
+      for (const s of correct) expect(check(s), s).toBe("ok");
+      for (const s of wrong) expect(check(s), s).toBe("missing");
+      expect(check(correct[0].replace("まで", ""))).toBe("partial");
+    });
+  }
+});
+
+it("電話番号の欄はAIに渡さず、壊れた判定は端末内で再判定する", async () => {
+  const memo = DENGON_MEMOS.find((m) => m.id === "aoba-yamamoto")!;
+  const data = {
+    dare: "Aobaの 山本社長",
+    ken: "予約の 画面の 件",
+    bango: "非送信の練習番号",
+    jikan: "4時までに",
+  };
+  for (const choice of ["unknown", "toString", null]) {
+    let body = "";
+    const result = await judgeDengon("k", memo, data, async (_, init) => {
+      body = String(init?.body);
+      return Response.json({
+        answers: Object.fromEntries(
+          ["dare", "ken", "jikan"].map((id) => [id, { type: "choice", choice }]),
+        ),
+      });
+    });
+    expect(body).not.toContain(data.bango);
+    expect(body).toContain(data.ken);
+    expect(result).toEqual(judgeDengonRule(data, memo));
+  }
+});

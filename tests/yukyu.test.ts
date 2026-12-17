@@ -97,7 +97,7 @@ describe("有給の 申請の 書類", () => {
 
   it("引きつぎは だれに・何を を です・ます で", () => {
     expect(fix(checkHandover("テストの チケットを ヘンディさんに お願いします。"))).toBe("ok");
-    expect(fix(checkHandover("ヘンディさんに 引きつぎます"))).toBe("ok");
+    expect(fix(checkHandover("ヘンディさんに 引きつぎます"))).toBe("yukyu.e.handTask");
     expect(fix(checkHandover("あ"))).toBe("yukyu.e.handEmpty");
     expect(fix(checkHandover("ヘンディさんに 言います。"))).toBe("yukyu.e.handWhat");
     expect(fix(checkHandover("仕事を 引きつぎます。"))).toBe("yukyu.e.handWho");

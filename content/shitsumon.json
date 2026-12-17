@@ -76,11 +76,30 @@
             "polite": true,
             "need": [
               {
-                "anyOf": ["時間", "じかん"],
-                "fix": "はじめに、相手の 時間を 聞きましょう。"
+                "anyOf": ["時間", "じかん", "今", "いま", "ちょっと", "少し", "すこし"],
+                "fix": "今、話す 時間が あるか 聞きましょう。"
               },
               {
-                "anyOf": ["よろしい", "いいですか", "大丈夫", "だいじょうぶ"],
+                "anyOf": [
+                  "よろしい",
+                  "いいですか",
+                  "いいでしょうか",
+                  "大丈夫",
+                  "だいじょうぶ",
+                  "いただけますか",
+                  "頂けますか",
+                  "いただけませんか",
+                  "ありますか",
+                  "空いていますか",
+                  "あいていますか",
+                  "話しできますか",
+                  "話できますか",
+                  "はなしできますか",
+                  "話せますか",
+                  "はなせますか",
+                  "相談できますか",
+                  "質問できますか"
+                ],
                 "fix": "「〜 よろしいですか」の 形で 聞きましょう。"
               }
             ],
@@ -121,7 +140,7 @@
             "need": [
               {
                 "anyOf": ["Vite requires Node.js version 20.19+"],
-                "fix": "エラーの 文を、そのまま 貼りましょう。左の ターミナルの 📋 を 押します。"
+                "fix": "左の 📋 で 練習用の エラーを コピーして、貼りましょう。"
               }
             ],
             "good": [
@@ -259,26 +278,25 @@
         ]
       },
       "fix": {
-        "ask": "まず 自分で 試しましょう。コマンドを 選びます。",
+        "ask": "3000番の ポートが 使われて います。何が 使って いるか、調べましょう。",
         "options": [
           {
-            "cmd": "sudo npm run api",
-            "out": ["Password:", "!Sorry, try again."],
-            "hint": "会社の パソコンでは、sudo を 使いません。"
+            "cmd": "node -v",
+            "out": ["v22.12.0"],
+            "hint": "これは Node.jsの バージョンです。使って いる ポートは 分かりません。"
           },
           {
-            "cmd": "npm audit fix --force",
+            "cmd": "npm -v",
+            "out": ["10.9.0"],
+            "hint": "これは npmの バージョンです。ポートを 確かめましょう。"
+          },
+          {
+            "cmd": "lsof -nP -i :3000",
             "out": [
-              "npm warn using --force Recommended protections disabled.",
-              "!npm error code ERESOLVE",
-              "!npm error ERESOLVE could not resolve"
+              "COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME",
+              "node    48213  you   23u  IPv6 0x3f2a9c1d7e5b8a40      0t0  TCP *:3000 (LISTEN)"
             ],
-            "hint": "パッケージが 変わって しまいます。エラーの 文と 関係 ありません。"
-          },
-          {
-            "cmd": "npm install",
-            "ok": true,
-            "out": ["", "up to date, audited 215 packages in 1s", "", "found 0 vulnerabilities"]
+            "ok": true
           }
         ],
         "rerun": [
@@ -311,7 +329,7 @@
       "ask": {
         "to": "ヘンディさん",
         "time": "10:20",
-        "context": "A new employee at ネクストメイク (an IT company in Osaka) is starting work on the reservation API of the client project aoba-reserve (a Node.js server on port 3000). They ran `npm run api` and got: Error: listen EADDRINUSE: address already in use :::3000. They ran `npm install` and tried again, but got the same error. They are now writing ONE chat message to their senior Hendy with the whole question. Learners are beginners in Japanese (JLPT N5-N4): short simple sentences are fine.",
+        "context": "A new employee at ネクストメイク (an IT company in Osaka) is starting work on the reservation API of the client project aoba-reserve (a Node.js server on port 3000). They ran `npm run api` and got: Error: listen EADDRINUSE: address already in use :::3000. They checked port 3000 with lsof. A node process owned by their account was listening there. They tried to start the API again, but got the same error. No process was changed or stopped. They are now writing ONE chat message to their senior Hendy with the whole question. Learners are beginners in Japanese (JLPT N5-N4): short simple sentences are fine.",
         "fields": [
           {
             "id": "jikan",
@@ -320,11 +338,30 @@
             "polite": true,
             "need": [
               {
-                "anyOf": ["時間", "じかん"],
-                "fix": "はじめに、相手の 時間を 聞きましょう。"
+                "anyOf": ["時間", "じかん", "今", "いま", "ちょっと", "少し", "すこし"],
+                "fix": "今、話す 時間が あるか 聞きましょう。"
               },
               {
-                "anyOf": ["よろしい", "いいですか", "大丈夫", "だいじょうぶ"],
+                "anyOf": [
+                  "よろしい",
+                  "いいですか",
+                  "いいでしょうか",
+                  "大丈夫",
+                  "だいじょうぶ",
+                  "いただけますか",
+                  "頂けますか",
+                  "いただけませんか",
+                  "ありますか",
+                  "空いていますか",
+                  "あいていますか",
+                  "話しできますか",
+                  "話できますか",
+                  "はなしできますか",
+                  "話せますか",
+                  "はなせますか",
+                  "相談できますか",
+                  "質問できますか"
+                ],
                 "fix": "「〜 よろしいですか」の 形で 聞きましょう。"
               }
             ],
@@ -359,11 +396,21 @@
             "polite": true,
             "need": [
               {
-                "anyOf": ["npminstall", "npmi", "再起動", "さいきどう", "もう一度", "もういちど"],
-                "fix": "自分で 試した コマンドを、そのまま 書きましょう。"
+                "anyOf": [
+                  "lsof",
+                  "調べ",
+                  "しらべ",
+                  "確認し",
+                  "かくにんし",
+                  "もう一度",
+                  "もういちど",
+                  "再実行",
+                  "さいじっこう"
+                ],
+                "fix": "何を 調べましたか。試した ことを 書きましょう。"
               }
             ],
-            "check": "Does it say what they already tried: running npm install and running the server again?"
+            "check": "Does the answer describe checking what is using the port with lsof or trying to run the API again?"
           },
           {
             "id": "error",
@@ -374,7 +421,7 @@
             "need": [
               {
                 "anyOf": ["EADDRINUSE: address already in use"],
-                "fix": "エラーの 文を、そのまま 貼りましょう。左の ターミナルの 📋 を 押します。"
+                "fix": "左の 📋 で 練習用の エラーを コピーして、貼りましょう。"
               }
             ],
             "good": [
@@ -400,10 +447,10 @@
           }
         ],
         "reply": [
-          "ありがとう ございます。分かりました。",
-          "3000番の ポートを、ほかの プロセスが 使って います。",
-          "`lsof -nP -i :3000` で PIDを 見て、",
-          "`kill` ＋ PIDで 止めて ください。"
+          "3000番を 使う プログラムが あります。",
+          "PIDは プログラムの 番号です。",
+          "だれの 何か、まず 一緒に 確かめましょう。",
+          "自分だけで 止めないで ください。"
         ],
         "free": {
           "core": ["jikan", "error", "onegai"],
@@ -414,18 +461,20 @@
               "need": [
                 {
                   "anyOf": [
-                    "npm",
-                    "install",
-                    "インストール",
-                    "再起動",
-                    "さいきどう",
+                    "lsof",
+                    "調べ",
+                    "しらべ",
+                    "確認し",
+                    "かくにんし",
                     "もう一度",
-                    "もういちど"
+                    "もういちど",
+                    "再実行",
+                    "さいじっこう"
                   ],
-                  "fix": "試した コマンドを、そのまま 書きましょう。"
+                  "fix": "何を 調べましたか。試した ことを 書きましょう。"
                 }
               ],
-              "check": "Does the answer say what they already tried (for example npm install, or running it again)?"
+              "check": "Does the answer describe checking what is using the port with lsof or trying to run the API again?"
             },
             {
               "field": "shitai",
@@ -493,42 +542,39 @@
         }
       },
       "setup": {
-        "ask": "ヘンディさんの チャットを 読んで、コマンドを 選びましょう。",
+        "ask": "PIDは 48213です。この プログラムを 使う 人と、何を 動かして いるかを 確かめましょう。",
         "options": [
           {
-            "cmd": "kill 3000",
-            "out": ["!kill: kill 3000 failed: no such process"],
-            "hint": "3000は ポートの 番号です。まず PIDを 調べましょう。"
+            "cmd": "pwd",
+            "out": ["/Users/you/work/aoba-reserve"],
+            "hint": "これは 今 いる 場所です。PIDで プログラムを 調べましょう。"
           },
           {
-            "cmd": "lsof -nP -i :3000",
+            "cmd": "ps -p 48213 -o user,command",
             "ok": true,
-            "out": [
-              "COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME",
-              "node    48213  you   23u  IPv6 0x3f2a9c1d7e5b8a40      0t0  TCP *:3000 (LISTEN)"
-            ]
+            "out": ["USER  COMMAND", "you   node /Users/you/work/aoba-reserve/server/index.js"]
           },
           {
-            "cmd": "sudo reboot",
-            "out": ["Password:", "!Sorry, try again."],
-            "hint": "パソコンを 止めると、ほかの 仕事も 止まります。"
+            "cmd": "whoami",
+            "out": ["you"],
+            "hint": "自分の 名前だけでは、動いて いる ものは 分かりません。"
           }
         ],
         "then": {
-          "ask": "PIDを 見て、止める コマンドを 選びましょう。",
+          "ask": "前に 自分で 動かした APIでした。先輩と 確かめて、その APIを 止めました。3000番は 空きましたか。",
           "options": [
             {
-              "cmd": "kill 3000",
-              "out": ["!kill: kill 3000 failed: no such process"],
-              "hint": "3000は ポートの 番号です。PIDは「node」の 右の 数字です。"
+              "cmd": "node -v",
+              "out": ["v22.12.0"],
+              "hint": "これは Node.jsの バージョンです。使って いる ポートは 分かりません。"
             },
             {
-              "cmd": "kill -9 1",
-              "out": ["!kill: kill 1 failed: operation not permitted"],
-              "hint": "1は パソコンの 大事な プロセスです。lsofの PIDを 見ましょう。"
+              "cmd": "npm -v",
+              "out": ["10.9.0"],
+              "hint": "これは npmの バージョンです。ポートを 確かめましょう。"
             },
             {
-              "cmd": "kill 48213",
+              "cmd": "lsof -nP -i :3000",
               "ok": true,
               "out": [""]
             }
@@ -562,15 +608,30 @@
             "fix": "解決した ことを 書きましょう。"
           },
           {
-            "anyOf": ["kill", "lsof", "プロセス", "止め", "とめ", "48213", "ポート"],
-            "fix": "どう 直したかも 書きましょう。ほかの 人も 読みます。"
+            "anyOf": [
+              "確かめ",
+              "たしかめ",
+              "確認",
+              "かくにん",
+              "終わ",
+              "おわ",
+              "終了",
+              "しゅうりょう",
+              "止め",
+              "とめ",
+              "空き",
+              "あき",
+              "閉じ",
+              "とじ"
+            ],
+            "fix": "先輩と 何を 確かめて、何を したかを 書きましょう。"
           },
           {
             "anyOf": ["ありがとう"],
             "fix": "お礼の ことばを 書きましょう。"
           }
         ],
-        "check": "Does it say the problem is solved, what fixed it (finding the process with lsof and stopping it with kill), and thank the senior politely?",
+        "check": "Does the learner mention resolving the issue, the check with their senior or closing their own previous API, and thank the senior politely?",
         "reply": ["よかったです！", "前の サーバーが 残って いましたね。"]
       }
     }

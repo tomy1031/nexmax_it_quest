@@ -31,6 +31,7 @@ import { emptyLayout, useLayout } from "@/three/layout";
 import { placePlayer, player } from "@/three/player";
 import { Player } from "@/three/Player";
 import { IconBook, IconExit } from "@/ui/icons";
+import { FirstFrame } from "@/three/FirstFrame";
 import { LoadingCover } from "@/ui/LoadingCover";
 import { RubyText } from "@/ui/RubyText";
 
@@ -65,6 +66,7 @@ export default function LibraryWorld({
   /** ほかの 画面へ 行く（まんが・読みもの・2D の 一覧・町）。 */
   go: (path: string) => void;
 }) {
+  const [ready, setReady] = useState(false);
   const low = useSettings((s) => s.quality) === "low";
   const known = game && CABINETS.some((c) => c.game === game) ? game : null;
   // 寄り 終わった ゲーム機。はなれる ときは わくを 消す まで 残す
@@ -239,11 +241,12 @@ export default function LibraryWorld({
         <Suspense fallback={null}>
           <LibraryRoom pulling={pulling} activeGame={shown} low={low} />
           <Player />
+          {!ready && <FirstFrame onReady={() => setReady(true)} />}
         </Suspense>
         <ClickRing />
         <CameraRig />
       </Canvas>
-      <LoadingCover />
+      <LoadingCover pending={!ready} />
 
       {/* 上の 帯（場所の 名前・2D の 一覧・町に もどる） */}
       {walking && (

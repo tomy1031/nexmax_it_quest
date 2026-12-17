@@ -136,6 +136,32 @@ export function splitOkurigana(segment: RubySegment): RubySegment[] {
   return out;
 }
 
+/** 「初めての方」と「右の方」、「仕事の時」と「9時」などを区別する。 */
+function contextReading(text: string, i: number): string | null {
+  const next = text[i + 1] ?? "";
+  if (KANJI.test(next)) return null;
+  switch (text[i]) {
+    case "方":
+      if (/(?:初めての|つなぎ) ?$/.test(text.slice(Math.max(0, i - 5), i))) return "かた";
+      break;
+    case "時":
+      if (/(?:の|った|ない) ?$/.test(text.slice(Math.max(0, i - 3), i))) return "とき";
+      break;
+    case "日":
+      if (/[たと] ?$/.test(text.slice(Math.max(0, i - 2), i))) return "ひ";
+      if ((i === 0 || text[i - 1] === "、") && /[がを]/.test(next)) return "ひ";
+      break;
+    case "月":
+      if (/(?:の|もらえる) ?$/.test(text.slice(Math.max(0, i - 5), i))) return "つき";
+      if (/^月[0-9０-９]+万/.test(text.slice(i, i + 8))) return "つき";
+      break;
+    case "下":
+      if (next === "が" && /上と ?$/.test(text.slice(Math.max(0, i - 3), i))) return "した";
+      break;
+  }
+  return null;
+}
+
 /** 辞書の ことばの 単位で 切る（送りがなは 切らない）。ことばの 境目を 見る 所が 使う。 */
 function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
   if (!text) return [];
@@ -203,6 +229,34 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
         continue;
       }
     }
+    // 人数は下1桁だけで決めない。11人・12人は「にん」、1人・2人だけが熟字訓。
+    // 数字も <ruby> の親文字に含め、数字と「ひとり」を二重に読ませない。
+    if (text[i] === "人" && i > 0 && DIGITS.includes(text[i - 1] ?? "")) {
+      const prev = i - 1;
+      const oneOrTwo = DIGITS.indexOf(text[prev]!) % 10;
+      const solitary =
+        prev >= plainStart &&
+        !/[0-9０-９.,．，]/.test(text[prev - 1] ?? "") &&
+        (oneOrTwo === 1 || oneOrTwo === 2);
+      const start = solitary ? prev : i;
+      flushPlain(start);
+      segments.push({
+        text: text.slice(start, i + 1),
+        reading: solitary ? (oneOrTwo === 1 ? "ひとり" : "ふたり") : "にん",
+      });
+      i += 1;
+      plainStart = i;
+      continue;
+    }
+    // 初級教材で頻出する文脈だけを扱う。時刻・時間、日付、月末等の複合語は辞書に任せる。
+    const inContext = contextReading(text, i);
+    if (inContext) {
+      flushPlain(i);
+      segments.push({ text: text[i]!, reading: inContext });
+      i += 1;
+      plainStart = i;
+      continue;
+    }
     // 前の かな・数字で 読みが 変わる 連濁・助数詞（辞書は 漢字から 始まる 形しか 持てないため、ここで 決める）
     const prefixReading =
       text[i] === "箱" && (text.endsWith("げた", i) || text.endsWith("ごみ", i))
@@ -228,9 +282,7 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
                         /[うるくすつむぶぐ] ?$/.test(text.slice(Math.max(0, i - 2), i))) &&
                       !KANJI.test(text[i + 1] ?? "")
                     ? "ひ"
-                    : text[i] === "人" && i > 0 && /[3-9３-９]/.test(text[i - 1] ?? "")
-                      ? "にん"
-                      : null;
+                    : null;
     if (prefixReading) {
       flushPlain(i);
       segments.push({ text: text[i]!, reading: prefixReading });

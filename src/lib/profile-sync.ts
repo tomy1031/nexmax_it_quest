@@ -85,9 +85,15 @@ async function pull(id: string): Promise<void> {
       next.cohort = data.cohort;
     } else if (isUniversity(local.university) && isCohort(local.cohort)) needPush = true;
 
-    applying = true;
-    game.setProfile(next);
-    applying = false;
+    // DB に 新しい ことが 無ければ 書かない（同じ 中身を 書きもどすと、ほかから 入った 端末の 保存を 古い 中身で 上書きする）
+    const changed = (["name", "nickname", "university", "cohort"] as const).some(
+      (k) => next[k] !== local[k],
+    );
+    if (changed) {
+      applying = true;
+      game.setProfile(next);
+      applying = false;
+    }
     pulledFor = id;
     if (needPush) await pushProfile(id);
 
