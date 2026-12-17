@@ -229,3 +229,26 @@ describe("進み方（回数・番）", () => {
     expect(s.log[0]!.result).toBe("unclear");
   });
 });
+
+describe("話題カードは質問の意味に優先しない", () => {
+  it("「いくら」が共通でも、聞かれた内容を答える", () => {
+    expect(judgeQuestion(m, "給料はいくらですか", { selected: "budget", opened: [] }).cardId).toBe(
+      "pay",
+    );
+    expect(judgeQuestion(m, "予算はいくらですか", { selected: "pay", opened: [] }).cardId).toBe(
+      "budget",
+    );
+    expect(
+      judgeQuestion(m, "予算を教えてください", { selected: "budget", opened: [] }).cardId,
+    ).toBe("budget");
+  });
+  it.each([
+    ["budget", "予算はありません。"],
+    ["purpose", "ページはきれいですね。"],
+    ["job2", "店長は来ましたか。"],
+    ["job1", "先生はどこにいますか。"],
+    ["cond", "経験はありません。"],
+  ])("%sの話でも質問になっていない: %s", (selected, q) => {
+    expect(judgeQuestion(m, q, { selected, opened: [] }).result).toBe("unclear");
+  });
+});

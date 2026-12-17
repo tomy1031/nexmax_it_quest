@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import stageJson from "../content/stages/shitsumon-adv.json";
-import { judgeShitsumonFollow } from "@/lib/ai/shitsumon-decision";
+import { judgeShitsumon, judgeShitsumonFollow } from "@/lib/ai/shitsumon-decision";
 import {
   freeFixOne,
   freePassed,
@@ -168,4 +168,21 @@ describe("解決と ターミナル", () => {
       "aoba-port:thanks",
     ]);
   });
+});
+
+it("上級の質問はエラーの行を除いて1回だけ送り、聞き返しで再送しない", async () => {
+  let input = "";
+  const mock: typeof fetch = async (_, init) => {
+    input = JSON.parse(String(init?.body)).input;
+    return Response.json({ answers: {} });
+  };
+  const text = FULL.replace(ERR, ERR + " PRIVATE-DIAGNOSTIC-MARKER");
+  await judgeShitsumon("k", task.ask.context, fields, freeTexts(text, fields), mock);
+  expect(input.split("ヘンディさん、今")).toHaveLength(2);
+  expect(input).not.toContain("PRIVATE-DIAGNOSTIC-MARKER");
+  const since = free.follows.find((f) => f.ask === "いつから ですか？")!;
+  await judgeShitsumonFollow("k", task.ask.context, since, text, "今朝からです。", mock);
+  expect(input).toContain("今朝からです。");
+  expect(input).not.toContain("PRIVATE-DIAGNOSTIC-MARKER");
+  expect(input).not.toContain("ヘンディさん、今");
 });

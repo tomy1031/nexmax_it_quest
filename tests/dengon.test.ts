@@ -94,3 +94,27 @@ describe("電話の折り返し期限。分を時と混同しない", () => {
     });
   }
 });
+
+it("電話番号の欄はAIに渡さず、壊れた判定は端末内で再判定する", async () => {
+  const memo = DENGON_MEMOS.find((m) => m.id === "aoba-yamamoto")!;
+  const data = {
+    dare: "Aobaの 山本社長",
+    ken: "予約の 画面の 件",
+    bango: "非送信の練習番号",
+    jikan: "4時までに",
+  };
+  for (const choice of ["unknown", "toString", null]) {
+    let body = "";
+    const result = await judgeDengon("k", memo, data, async (_, init) => {
+      body = String(init?.body);
+      return Response.json({
+        answers: Object.fromEntries(
+          ["dare", "ken", "jikan"].map((id) => [id, { type: "choice", choice }]),
+        ),
+      });
+    });
+    expect(body).not.toContain(data.bango);
+    expect(body).toContain(data.ken);
+    expect(result).toEqual(judgeDengonRule(data, memo));
+  }
+});

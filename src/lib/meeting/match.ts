@@ -63,6 +63,18 @@ function cardResult(
   return { result: isBonus(m, card.id) ? "bonus" : "new", cardId: card.id, deep };
 }
 
+/** 明白な感想・断定は、話題の単語が合っても質問として扱わない。
+ * 「予算は？」「教えてください」等の短い質問・依頼は残す。 */
+export function meetingStatement(text: string): boolean {
+  if (/[?？]\s*$/.test(text)) return false;
+  const s = normalizeJa(text);
+  if (/(?:教えて|おしえて|お願い|おねがい|聞きたい|ききたい|知りたい|しりたい)/.test(s))
+    return false;
+  return /(?:です|ます|でした|ました|ません|ませんでした|ありません|ない|いらない)(?:ね|よ)?$/.test(
+    s,
+  );
+}
+
 export function judgeQuestion(
   m: MeetingFile,
   heard: string,
@@ -70,19 +82,28 @@ export function judgeQuestion(
 ): Judgement {
   const h = norm(heard);
   const deep = m.deepMarkers.some((k) => hit(h, k));
-  if (h.kana.length < MIN_KANA) return { result: "unclear", deep };
+  if (h.kana.length < MIN_KANA || meetingStatement(heard)) return { result: "unclear", deep };
+  // 求人の業務に関する質問。「店長は来ましたか」は仕事の内容を聞いていない。
+  if (
+    /(?:店長|てんちょう|先生|せんせい)(?:は|が)(?:どこにいますか|来ましたか|きましたか)$/.test(
+      h.raw,
+    )
+  )
+    return { result: "unclear", deep };
 
   const all = [...m.cards, ...m.bonus];
   const scores = new Map(all.map((c) => [c.id, hits(h, c.keywords)]));
 
-  // 1. えらんだ カードの キーワードが 1つ 以上
+  // 「いくら」「ページ」等、複数のカードにある語だけで選択中のカードを確定しない。
+  // 「予算」を選んだまま「給料はいくらですか」と聞いたときは、質問の内容を優先。
+  const card = best(all, (c) => scores.get(c.id) ?? 0, 2);
   const selected = ctx.selected ? cardById(m, ctx.selected) : undefined;
-  if (selected && (scores.get(selected.id) ?? 0) >= 1) {
+  const selectedCount = selected ? (scores.get(selected.id) ?? 0) : 0;
+  if (selected && selectedCount >= 1 && selectedCount >= card.score) {
     return cardResult(m, selected, ctx.opened, deep);
   }
 
-  // 2. いちばん 多く 当たった カード（2つ 以上）と、わかった こと・相談中の こと（1つ 以上）
-  const card = best(all, (c) => scores.get(c.id) ?? 0, 2);
+  // いちばん 多く 当たった カード（2つ 以上）と、わかった こと・相談中の こと（1つ 以上）
   const known = best(m.known, (k) => hits(h, k.keywords), 1);
   const undecided = best(m.undecided, (u) => hits(h, u.keywords), 1);
   const side = known.score >= undecided.score ? known : undecided;
