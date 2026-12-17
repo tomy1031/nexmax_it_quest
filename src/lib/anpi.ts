@@ -1,35 +1,43 @@
 import { t, type UiKey } from "@/lib/t";
 
 /**
- * 会社の 安否確認に 書く 返事の 判定（地震の そなえ。docs/design/08_ランチと飲み会.md §5-6）。
- * 「無事です。いま ○○に います。」の 形を 自分で 書く（選択式に しない。必ず守るルール3）。
- * 1. 無事か どうか 2. いる 所（いまは 公園）3. 「います」の 3つが 入って いれば 伝わる。
- * 足りない ときは、足りない こと 1つだけを 返す（上から 順に）。
- * ことばの 組は content/ui.json の anpi.check.*（／で 区切る）。
+ * Validate a reply for one fictional scene: the player is unhurt and is at the park.
+ * This is an exercise check, not a real-world safety assessment.
  */
-
-export type AnpiMiss = "safe" | "place" | "iru";
-
-const CHECK: Record<AnpiMiss, UiKey> = {
-  safe: "anpi.check.safe",
-  place: "anpi.check.place",
-  iru: "anpi.check.iru",
-};
+export type AnpiMiss = "safe" | "unsafe" | "place" | "iru";
 
 export const ANPI_MISS_KEY: Record<AnpiMiss, UiKey> = {
   safe: "anpi.miss.safe",
+  unsafe: "anpi.miss.unsafe",
   place: "anpi.miss.place",
   iru: "anpi.miss.iru",
 };
 
-/** 足りない こと（無ければ null = 伝わる）。空白（全角も）は 見ない。 */
+const NEGATED_STATUS =
+  /(?:無事|ぶじ|大丈夫|だいじょうぶ|元気|げんき)(?:では|じゃ|で)?(?:ありません|なく|ない|なかった)/;
+const REPORTS_INJURY =
+  /(?:けが|ケガ|怪我)(?:は|が|を|も)?(?:あります|ありました|あり、|ある|した|しました|して(?:います|いる)|しちゃった)/;
+const SAFE_STATUS =
+  /(?:無事|ぶじ|大丈夫|だいじょうぶ|元気|げんき)(?:です)?(?=$|[。!、,\n]|よ[。!]?$|が[、,]|けど[、,])/;
+const NO_INJURY =
+  /(?:けが|ケガ|怪我)(?:は|が|を|も)?(?:ありません|ない|なし|しませんでした|して(?:いません|ない))/;
+
+/** Return only the first actionable issue, or null if the exercise reply fits the scene. */
 export function anpiMiss(text: string): AnpiMiss | null {
-  const s = text.replace(/[\s\u3000]/g, "");
-  for (const k of ["safe", "place", "iru"] as const) {
-    const words = t(CHECK[k])
+  const s = text.normalize("NFKC").replace(/[^\S\n]/g, "");
+  if (NEGATED_STATUS.test(s) || REPORTS_INJURY.test(s)) return "unsafe";
+  if (!SAFE_STATUS.test(s) && !NO_INJURY.test(s)) return "safe";
+  if (
+    !t("anpi.check.place")
       .split("／")
-      .map((w) => w.trim());
-    if (!words.some((w) => w && s.includes(w))) return k;
-  }
+      .some((part) => s.includes(part.trim()))
+  )
+    return "place";
+  if (
+    !t("anpi.check.iru")
+      .split("／")
+      .some((part) => s.includes(part.trim()))
+  )
+    return "iru";
   return null;
 }

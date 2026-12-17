@@ -241,7 +241,7 @@
       "id": "nippo-yugata",
       "who": "hendy",
       "title": "夕方の 日報",
-      "ask": "今日の 日報を 書きましょう。チケットの 番号も 書きます。",
+      "ask": "チケットの 番号か 名前を 使って、日報を 書きましょう。",
       "note": "山田さんの「がんばりました」だけでは、何を したか 分かりません。",
       "memo": "nippo-cards",
       "context": "The learner is a new employee (software tester) at a Japanese IT company. It is 17:30, the regular closing time. Today the learner finished ticket #41 (testing the mail screen) and #42 (writing a found bug as an issue). Tomorrow they will do ticket #43 (testing the reservation screen). Now the learner writes a short daily report (nippo) in the company chat for their senior colleague Hendy: what they did today, what they will do tomorrow, and whether anything is troubling them.",
@@ -269,7 +269,7 @@
             "チケット"
           ],
           "strict": true,
-          "fix": "Doneを 見て、終わった 仕事の 番号か 名前を 書きましょう。",
+          "fix": "Doneと To Doを 見ましょう。今日は、終わった 仕事だけを 書きます。",
           "check": "Does the [result] sentence say concretely what the learner did today, naming a ticket number (#41 or #42) or the task (testing the mail screen, writing a bug issue)? A vague sentence such as 'I did my best today' (がんばりました) without the task is missing."
         },
         {
@@ -284,7 +284,7 @@
         {
           "id": "next",
           "label": "困って いる こと",
-          "help": "困って いる ことは ありますか。無ければ「ありません」と 書きます。",
+          "help": "何か 困って いますか。ある ときは、何に 困って いますか。",
           "frame": "〜が 分かりません。／ 特に ありません。",
           "keywords": [
             "困",
@@ -311,7 +311,7 @@
       "who": "hendy",
       "title": "障害の 報告",
       "ask": "山本社長からの 連絡を、ヘンディさんに 報告しましょう。",
-      "note": "あわてないで、早く、短く 報告します。",
+      "note": "聞いた ことを 伝えます。原因は まだ 分かりません。",
       "memo": "shogai",
       "context": "The learner is a new employee at a Japanese IT company that runs the website of the client Aoba (a matcha cafe company). Yesterday the team released a new reservation page to the live site. This morning President Yamamoto of Aoba wrote in the company chat that the reservation button on the site cannot be pressed, and that customers phoned twice. Before doing anything else, the learner reports this calmly to their senior colleague Hendy.",
       "one": {

@@ -128,3 +128,34 @@ describe("ターミナルと 台本", () => {
     for (const m of modes) expect(parseShitsumonMode(m!).task.id).toBe("aoba-dev");
   });
 });
+
+describe("先輩が今、相談できるかを尋ねる（通常・上級）", () => {
+  for (const item of SHITSUMON_TASKS) {
+    const fields = item.ask.fields.filter((field) => field.id === "jikan");
+    const check = (jikan: string) => judgeShitsumonRule({ jikan }, fields).items.jikan!.status;
+    it(item.id + ": 丁寧な言い換えを認め、別の予定を区別する", () => {
+      for (const s of [
+        "今ちょっといいですか？",
+        "今少しお話しできますか。",
+        "今、質問させていただけますか。",
+        "今、少しお時間を頂けますか。",
+        "ヘンディさん、今お時間をいただけますか。",
+        "お時間 よろしいですか。",
+        "今、少し よろしいでしょうか。",
+        "いま ちょっと いいですか。",
+        "今、大丈夫ですか。明日の 仕事の 相談です。",
+      ])
+        expect(check(s), s).toBe("ok");
+      for (const s of [
+        "明日のお時間は大丈夫ですか。",
+        "今お金をいただけますか。",
+        "今、お金を頂けますか。",
+        "明日少しお話しできますか。",
+        "来週、少し よろしいですか。",
+        "時間が ありません。原因を 教えて いただけますか。",
+        "今、大丈夫です。",
+      ])
+        expect(check(s), s).toBe("missing");
+    });
+  }
+});

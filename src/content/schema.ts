@@ -1372,7 +1372,7 @@ const termStep = z.object({
   options: z.array(termOption).min(2),
   /** 正しい コマンドの あと、もう 一度 npm run dev した ときの 出力。 */
   rerun: z.array(termLine).min(1),
-  /** 正しい コマンドの あとに、もう 1回 コマンドを 選ぶ（上級: lsof で 調べて から kill）。 */
+  /** 正しい コマンドの あとに、もう 1回 コマンドを 選ぶ（上級: 起動元を 確かめた あと、ポートを 再確認）。 */
   then: z.object({ ask: learnerText, options: z.array(termOption).min(2) }).optional(),
 });
 /** 決まりの ことばの 組（どれか 1つ あれば よい）と、無い ときの 直す こと。 */

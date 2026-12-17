@@ -54,7 +54,7 @@ async function nippo(page: Page) {
   await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "false");
   await expect(page.getByTestId("wrap-verdict")).toContainText("不合格");
   await expect(page.getByTestId("wrap-item-result")).toHaveAttribute("data-status", "missing");
-  await expect(page.getByTestId("wrap-item-result")).toContainText("番号");
+  await expect(page.getByTestId("wrap-item-result")).toContainText("Done");
   await expect(page.getByTestId("wrap-item-reason")).toHaveAttribute("data-status", "ok");
   await expect(page.getByTestId("wrap-source")).toHaveAttribute("data-source", "rule");
   await page.waitForTimeout(300);
