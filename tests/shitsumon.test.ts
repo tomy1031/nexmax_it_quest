@@ -159,3 +159,16 @@ describe("先輩が今、相談できるかを尋ねる（通常・上級）", (
     });
   }
 });
+
+it("AIが判定しないエラー原文・未入力扱いの項目をリクエストに入れない", async () => {
+  let payload = "";
+  const data = { ...good, error: "エラー原文・非送信", tameshita: "練習用の未成立欄" };
+  const res = await judgeShitsumon("k", task.ask.context, fields, data, async (_, init) => {
+    payload = String(init?.body);
+    return Response.json({ answers: {} });
+  });
+  expect(payload).toContain(good.onegai);
+  expect(payload).not.toContain(data.error);
+  expect(payload).not.toContain(data.tameshita);
+  expect(res.source).toBe("rule");
+});

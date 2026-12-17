@@ -1973,47 +1973,91 @@ const talkDeep = z.object({
 });
 export type TalkDeep = z.infer<typeof talkDeep>;
 
-export const talk = z.object({
-  id: z.string(),
-  partner: speakerId,
-  /** 相手の 声（Gemini の 声の 名前）。 */
-  voice: z.string().optional(),
-  /** 相手の AI への 指示（英語。学生は 読まない）。 */
-  persona: z.string().min(1),
-  steps: z.array(talkStep).min(1),
-  /** true なら、Gemini の キーが 無い ときは 出さずに 先へ 進む（書く 形だけで 進める 練習。朝礼の 報告）。 */
-  optional: z.boolean().optional(),
-  /**
-   * optional の 会話で、キーが 無い ときに 代わりに 出す「書いて 伝える」形（選択式に しない。必ず守るルール3）。
-   * 学生が 自分で 文を 書き、check の ことばの 組が need こ 入って いれば 伝わる（docs/design/08_ランチと飲み会.md §5-4）。
-   */
-  write: talkAsk
-    .extend({ check: z.array(checkGroup).min(1), need: z.number().int().min(1) })
-    .optional(),
-  /** さいごに 相手が 言う 文。 */
-  closing: learnerText.optional(),
-  /** 見本なしの 会話（上級）。あれば、会話の はじめに「見本なしで 話す」ボタンが 出る。 */
-  deep: talkDeep.optional(),
-  /** true なら、はじめから 見本なしの 会話に する（見本なしを えらんだ 人だけの 場面。つながらない ときは steps の 形）。 */
-  deepFirst: z.boolean().optional(),
-  /**
-   * この 会話の deep を、deepOf の 会話の「見本なしで 話す」に 使う（その 会話の deep が 無い ときだけ）。
-   * 見本なしの 形を、元の 会話の データを 変えずに 足せる。
-   */
-  deepOf: z.string().min(1).optional(),
-  /** true なら、会話の 横に 自分の スキルシートを 出す（面接の 練習と 面接。docs/design/12 §6）。 */
-  sheet: z.boolean().optional(),
-  /**
-   * true なら、学生が 質問する 練習（irai）。札を「質問しよう」に して、聞き方の 型（hint）を はじめから 見せる
-   * （docs/design/12_1日目の流れ.md §4-2）。
-   */
-  asking: z.boolean().optional(),
-  /**
-   * true なら、キーが あっても「書いて 答える」を えらべる（声でも 書いても よい。学生が 自分の レベルで 選ぶ。
-   * 情報セキュリティの「まず ヘンディさんに 報告」。tomy さん 2026-12-15）。
-   */
-  either: z.boolean().optional(),
+/** 意味が伝わったあとだけ出す、同じ意味の丁寧な言い方。文の一部分ではなく発言全体を比べる。 */
+const talkPolitePractice = z.object({
+  after: z.number().int().min(0),
+  /** 声と書く代替が同じ一問のときだけ。 */
+  alsoWriting: z.boolean().optional(),
+  examples: z
+    .array(
+      z.object({
+        model: learnerText.refine(
+          (s) => [...s.replace(/\s/g, "")].length <= 30 && !s.includes("%"),
+        ),
+        /** 学生には出さない。この言い方を言ったときだけ丁寧な見本をすすめる。 */
+        informal: z.array(z.string().trim().min(1)).min(1),
+      }),
+    )
+    .min(1),
 });
+
+export const talk = z
+  .object({
+    id: z.string(),
+    partner: speakerId,
+    /** 相手の 声（Gemini の 声の 名前）。 */
+    voice: z.string().optional(),
+    /** 相手の AI への 指示（英語。学生は 読まない）。 */
+    persona: z.string().min(1),
+    steps: z.array(talkStep).min(1),
+    politePractice: talkPolitePractice.optional(),
+    /** true なら、Gemini の キーが 無い ときは 出さずに 先へ 進む（書く 形だけで 進める 練習。朝礼の 報告）。 */
+    optional: z.boolean().optional(),
+    /**
+     * optional の 会話で、キーが 無い ときに 代わりに 出す「書いて 伝える」形（選択式に しない。必ず守るルール3）。
+     * 学生が 自分で 文を 書き、check の ことばの 組が need こ 入って いれば 伝わる（docs/design/08_ランチと飲み会.md §5-4）。
+     */
+    write: talkAsk
+      .extend({ check: z.array(checkGroup).min(1), need: z.number().int().min(1) })
+      .optional(),
+    /** さいごに 相手が 言う 文。 */
+    closing: learnerText.optional(),
+    /** 見本なしの 会話（上級）。あれば、会話の はじめに「見本なしで 話す」ボタンが 出る。 */
+    deep: talkDeep.optional(),
+    /** true なら、はじめから 見本なしの 会話に する（見本なしを えらんだ 人だけの 場面。つながらない ときは steps の 形）。 */
+    deepFirst: z.boolean().optional(),
+    /**
+     * この 会話の deep を、deepOf の 会話の「見本なしで 話す」に 使う（その 会話の deep が 無い ときだけ）。
+     * 見本なしの 形を、元の 会話の データを 変えずに 足せる。
+     */
+    deepOf: z.string().min(1).optional(),
+    /** true なら、会話の 横に 自分の スキルシートを 出す（面接の 練習と 面接。docs/design/12 §6）。 */
+    sheet: z.boolean().optional(),
+    /**
+     * true なら、学生が 質問する 練習（irai）。札を「質問しよう」に して、聞き方の 型（hint）を はじめから 見せる
+     * （docs/design/12_1日目の流れ.md §4-2）。
+     */
+    asking: z.boolean().optional(),
+    /**
+     * true なら、キーが あっても「書いて 答える」を えらべる（声でも 書いても よい。学生が 自分の レベルで 選ぶ。
+     * 情報セキュリティの「まず ヘンディさんに 報告」。tomy さん 2026-12-15）。
+     */
+    either: z.boolean().optional(),
+  })
+  .superRefine((value, ctx) => {
+    const practice = value.politePractice;
+    if (!practice) return;
+    const step = value.steps[practice.after];
+    // 会話の途中を止めず、自由回答・別の質問に言い方だけの見本を当てない。
+    if (
+      practice.after !== value.steps.length - 1 ||
+      !step?.check ||
+      (step.kind === "answer" ? Boolean(step.alts) : Boolean(step.written))
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["politePractice", "after"],
+        message: "最後の、内容を見られる共通の一問に付けてください",
+      });
+    }
+    if (practice.alsoWriting && (!value.write || value.steps.length !== 1)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["politePractice", "alsoWriting"],
+        message: "書く形でも同じ一問のときだけ付けてください",
+      });
+    }
+  });
 export const talksFile = z.object({
   $comment: z.string().optional(),
   /** 声の 聞きとりで 別の 似た 音に なりやすい 固有名詞の 言い換え（例: ヘンディ → ヘンリー 等）。 */

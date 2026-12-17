@@ -224,6 +224,10 @@ describe("得意な こと（決まり）", () => {
 describe("自己PR（決まり）", () => {
   it("1文: です・ます で 終わり、型の ことばが ある", () => {
     expect(judgePrRule(["私は 分からない ことを すぐ 聞きます。"], "one")).toBe(true);
+    expect(judgePrRule(["分からない ときは 先輩に 質問します。"], "one")).toBe(true);
+    expect(judgePrRule(["分からない ときは 先輩に 質問しません。"], "one")).toBe(false);
+    expect(judgePrRule(["先生に 質問が あります。"], "one")).toBe(false);
+
     expect(judgePrRule(["私は 毎日 勉強します"], "one")).toBe(true);
     expect(judgePrRule(["私は 学生です。"], "one")).toBe(false);
     expect(judgePrRule(["毎日 勉強する"], "one")).toBe(false);

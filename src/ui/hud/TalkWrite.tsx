@@ -3,10 +3,17 @@ import type { Talk } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
-import { isTalkPattern, talkRetryCue, TALK_STUCK_AFTER } from "@/lib/talk-feedback";
+import {
+  conflictsWithTask,
+  isTalkPattern,
+  talkRetryCue,
+  TALK_STUCK_AFTER,
+} from "@/lib/talk-feedback";
 import { usePlay } from "@/stages/play-store";
 import { repeatOk } from "@/lib/voice-check";
+import { judgeWorkplaceReply, politePracticeModel } from "@/lib/workplace-replies";
 import { RubyText } from "@/ui/RubyText";
+import { TalkPolitePractice } from "@/ui/hud/TalkPolitePractice";
 
 /**
  * 声の 会話（Gemini Live）の 代わりに「書いて 伝える」形（content/talks.json の write）。
@@ -27,9 +34,14 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
   const [result, setResult] = useState<"ok" | "retry" | null>(null);
   /** うまく いかなかった 回数（3回で お手本と「つぎへ 進む」を 出す。行き止まりに しない）。 */
   const [fails, setFails] = useState(0);
+  const practiceModel =
+    result === "ok" ? politePracticeModel(talk, 0, text, profile.name, true) : null;
 
   const check = () => {
-    const ok = repeatOk(text, w.check, w.need);
+    const ok =
+      !conflictsWithTask(talk.id, 0, text) &&
+      (judgeWorkplaceReply(talk.id, 0, text, profile.name, true) ??
+        repeatOk(text, w.check, w.need));
     logAnswer({
       kind: "write",
       itemId: `talkwrite:${talk.id}:text`,
@@ -46,7 +58,9 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
       className="pointer-events-auto absolute right-0 bottom-0 left-0 z-20 flex justify-center p-3 sm:p-5"
       data-testid="talk-write"
     >
-      <div className="glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5">
+      <div
+        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${practiceModel ? "pretty-scroll max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : ""}`}
+      >
         {/* 相手 */}
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
@@ -166,7 +180,11 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
 
         {result === "ok" && (
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-lg font-extrabold text-[#157a4e]" data-testid="talk-write-ok">
+            <p
+              className="text-lg font-extrabold text-[#157a4e]"
+              data-testid="talk-write-ok"
+              role="status"
+            >
               <RubyText text={t("talk.write.ok")} />
             </p>
             <button
@@ -177,6 +195,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
             >
               <RubyText text={t("talk.next")} /> ▶
             </button>
+            {practiceModel && <TalkPolitePractice model={practiceModel} />}
           </div>
         )}
       </div>

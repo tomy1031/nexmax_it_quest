@@ -5,7 +5,7 @@ import type { Talk, TalkStep } from "@/content/schema";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { liveAvailable, openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { useAppSettings } from "@/lib/app-settings";
-import { logAnswer } from "@/lib/answers";
+import { logAnswer, logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { targetsDialogueAudioControl } from "@/lib/dialogue-audio";
 import { useGame, useSettings } from "@/lib/store";
@@ -14,6 +14,7 @@ import { fillFoodCheck } from "@/lib/foods";
 import { FURIGANA } from "@/lib/furigana-index";
 import {
   hasSpeechTranscript,
+  conflictsWithTask,
   requestsReplay,
   lacksTalkDetail,
   isTalkPattern,
@@ -21,6 +22,7 @@ import {
   TALK_STUCK_AFTER,
 } from "@/lib/talk-feedback";
 import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-check";
+import { judgeWorkplaceReply, politePracticeModel } from "@/lib/workplace-replies";
 import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
 import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
 import { firstKeiken, keikenTexts, sheetForReading, useSkillSheet } from "@/lib/skillsheet";
@@ -29,6 +31,7 @@ import { SkillSheetPaper } from "@/ui/hud/SkillSheetPanel";
 import { speakText } from "@/lib/speak-text";
 import { RubyText } from "@/ui/RubyText";
 import { TalkWrite } from "@/ui/hud/TalkWrite";
+import { TalkPolitePractice } from "@/ui/hud/TalkPolitePractice";
 import { SpeakButton } from "@/ui/SpeakButton";
 
 const TALKS = (talksJson as unknown as { talks: Talk[] }).talks;
@@ -91,9 +94,10 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   /** 相手の ことば（新しい ものが 下。画面には 2つまで 出す）。 */
   const [partnerLines, setPartnerLines] = useState<string[]>([]);
   const [result, setResult] = useState<
-    "ok" | "retry" | "detail" | "replay" | "unclear" | "recognition" | null
+    "ok" | "practice" | "retry" | "detail" | "replay" | "unclear" | "recognition" | null
   >(null);
   const [speaking, setSpeaking] = useState(false);
+  const [practiceModel, setPracticeModel] = useState<string | null>(null);
   const [hint, setHint] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   /**
@@ -151,6 +155,10 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     conn.current = null;
   }, []);
   useEffect(() => close, [close]);
+  // 「つぎへ」を待つ間に復唱しても、元の会話のマイクに入らないようにする。
+  useEffect(() => {
+    if (status === "done" && !speaking && practiceModel) close();
+  }, [status, speaking, practiceModel, close]);
 
   /** 台本の 文を 相手に そのまま 言ってもらう（質問・しめくくり）。 */
   const partnerSays = useCallback((text: string, english: string) => {
@@ -286,20 +294,26 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     }
     setRecognitionFails(0);
     /** 先生の 画面へ: 1回 言うごとに 1行（見本・質問の 文 = label、聞きとった 文字 = answer）。 */
-    const record = (key: string, label: string, ok: boolean) =>
-      logAnswer({
-        kind: typedRef.current ? "write" : "speak",
+    const activeStep = talk.steps[stepRef.current];
+    const practiceOnly = deepRef.current
+      ? deepRoundRef.current > 0 || !talk.deep?.check
+      : activeStep?.kind === "answer" && !activeStep.check;
+    const record = (key: string, label: string, ok: boolean) => {
+      const answer = {
+        kind: typedRef.current ? ("write" as const) : ("speak" as const),
         itemId: `talk:${talk.id}:${key}`,
         label,
         answer: said,
-        result: ok ? "ok" : "ng",
-      });
+      };
+      // 日本語らしさだけで内容を採点しない。先生にも「判定なし」で渡す。
+      if (practiceOnly) logInput(answer);
+      else logAnswer({ ...answer, result: ok ? "ok" : "ng" });
+    };
     /** うまく いかなかった（回数を 数える。3回で お手本と ほかの 道を 出す）。 */
     const failed = (r: "retry" | "unclear") => {
       setFails((n) => n + 1);
       setResult(r);
     };
-    const activeStep = talk.steps[stepRef.current];
     const question = deepRef.current
       ? deepAsk.current
       : activeStep?.kind === "answer"
@@ -317,7 +331,13 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       return;
     }
     const index = deepRef.current ? deepRoundRef.current : stepRef.current;
-    if (lacksTalkDetail(talk.id, index, said, deepRef.current, question)) {
+    const exactVerdict = deepRef.current
+      ? undefined
+      : judgeWorkplaceReply(talk.id, index, said, varsRef.current.name);
+    if (
+      lacksTalkDetail(talk.id, index, said, deepRef.current, question) ||
+      (!deepRef.current && exactVerdict !== true && conflictsWithTask(talk.id, index, said))
+    ) {
       record(
         deepRef.current ? `deep${index}` : String(index),
         fill(question || (activeStep?.kind === "repeat" ? activeStep.say : ""), varsRef.current),
@@ -349,13 +369,19 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         return;
       }
       record(`deep${round}`, deepAsk.current, true);
-      setResult("ok");
-      playSfx("ok");
+      setResult(practiceOnly ? "practice" : "ok");
+      if (!practiceOnly) playSfx("ok");
       deepAnswers.current.push(said);
       goDeep(round + 1);
       return;
     }
     const step = talk.steps[stepRef.current]!;
+    const acceptWithPractice = () => {
+      setPracticeModel(politePracticeModel(talk, stepRef.current, said, varsRef.current.name));
+      setResult("ok");
+      playSfx("ok");
+      goStep(stepRef.current + 1);
+    };
     if (step.kind === "repeat") {
       const groups = fillFoodCheck(step.check, varsRef.current);
       const own = writtenLine(step);
@@ -365,9 +391,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         : repeatOk(said, groups, Math.min(step.need, groups.length));
       record(`${stepRef.current}`, fill(own ?? step.say, varsRef.current), Boolean(ok));
       if (ok) {
-        setResult("ok");
-        playSfx("ok");
-        goStep(stepRef.current + 1);
+        acceptWithPractice();
       } else {
         failed("retry");
         setPhaseBoth("listen");
@@ -376,12 +400,11 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     }
     // 言葉が 入っているかを 見る 質問（ヘンディさんの お話の あとの「大切な ことは 何でしたか」）
     if (step.check) {
-      const checked = repeatOk(said, fillFoodCheck(step.check, varsRef.current), step.need ?? 1);
+      const checked =
+        exactVerdict ?? repeatOk(said, fillFoodCheck(step.check, varsRef.current), step.need ?? 1);
       record(`${stepRef.current}`, fill(step.ask, varsRef.current), checked);
       if (checked) {
-        setResult("ok");
-        playSfx("ok");
-        goStep(stepRef.current + 1);
+        acceptWithPractice();
       } else {
         failed("retry");
         setPhaseBoth("listen");
@@ -391,7 +414,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     const japanese = looksJapanese(said);
     record(`${stepRef.current}`, fill(step.ask, varsRef.current), japanese);
     if (japanese) {
-      setResult("ok");
+      setResult("practice");
       goStep(stepRef.current + 1);
     } else if (typedRef.current) {
       failed("unclear");
@@ -480,6 +503,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       deepRef.current = useDeep;
       setDeep(useDeep);
       setErr(null);
+      setPracticeModel(null);
       setStatus("connecting");
       try {
         conn.current = await openLive({
@@ -561,6 +585,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   /** 3回 うまく いかなかった ときの「つぎへ」: 今の 所を とばして 進む。 */
   const skipStep = () => {
     setResult(null);
+    setPracticeModel(null);
     if (deepRef.current) goDeep(deepRoundRef.current + 1);
     else goStep(stepRef.current + 1);
   };
@@ -594,8 +619,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     judgeTimer.current = window.setTimeout(judge, 9000);
   }, [judge]);
 
-  // スペースを 押している 間だけ 話す
+  // スペースを 押している 間だけ 話す。会話を終えた画面ではキーを奪わない。
   useEffect(() => {
+    if (status !== "live" || typed) return;
     const down = (e: KeyboardEvent) => {
       if (e.key !== " " || settingsOpen || targetsDialogueAudioControl(e.target)) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -617,7 +643,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       window.removeEventListener("keydown", down, true);
       window.removeEventListener("keyup", up, true);
     };
-  }, [talkStart, talkEnd, settingsOpen]);
+  }, [talkStart, talkEnd, settingsOpen, status, typed]);
 
   useEffect(
     () => () => {
@@ -682,7 +708,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     >
       {/* 面接の 練習と 面接: 会話の 横に 自分の スキルシート（docs/design/12 §6） */}
       {talk.sheet && <TalkSheet />}
-      <div className="glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 overflow-visible rounded-[30px] p-4 sm:p-5">
+      <div
+        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${status === "done" && practiceModel ? "pretty-scroll max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : "overflow-visible"}`}
+      >
         <img
           src={`${BASE}img/ui/cloud-sakura.webp`}
           alt=""
@@ -814,7 +842,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                     }
                   />
                   <span>
-                    {stepIndex + 1 - talk.steps.filter((s) => s.kind === "repeat").length}/
+                    {talk.steps.slice(0, stepIndex + 1).filter((s) => s.kind === "answer").length}/
                     {talk.steps.filter((s) => s.kind === "answer").length}
                   </span>
                 </p>
@@ -860,6 +888,11 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                 <RubyText text={heard} />
               </p>
             )}
+            {result === "practice" && phase !== "judging" && (
+              <p className="text-cocoa text-sm font-bold" data-testid="talk-practice">
+                <RubyText text={t("talk.feedback.practice")} />
+              </p>
+            )}
             {result === "ok" && phase !== "judging" && (
               <p className="text-lg font-extrabold text-[#157a4e]" data-testid="talk-ok">
                 <RubyText text={t("talk.ok")} />
@@ -876,7 +909,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
                   text={
                     result === "replay"
                       ? t("talk.feedback.repeat")
-                      : retryCue || t("talk.feedback.detail")
+                      : talk.id === "hendy" && stepIndex === 1
+                        ? t("talk.feedback.nickname")
+                        : retryCue || t("talk.feedback.detail")
                   }
                 />
               </p>
@@ -1163,8 +1198,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
           )}
           {status === "done" && (
             <>
-              <p className="font-extrabold text-[#157a4e]" data-testid="talk-done">
-                <RubyText text={deep ? t("talk.deepDone") : t("talk.done")} />
+              <p className="font-extrabold text-[#157a4e]" data-testid="talk-done" role="status">
+                <RubyText text={t(practiceModel ? "talk.write.ok" : "talk.done")} />
+                {result === "practice" && <RubyText text={t("talk.feedback.practice")} />}
               </p>
               <button
                 type="button"
@@ -1179,6 +1215,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
               >
                 <RubyText text={t("talk.next")} /> ▶
               </button>
+              {practiceModel && !speaking && !deep && <TalkPolitePractice model={practiceModel} />}
             </>
           )}
         </div>

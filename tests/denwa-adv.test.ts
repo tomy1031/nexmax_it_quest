@@ -115,3 +115,21 @@ describe("上級の 伝言メモ（umeda-tencho。左に 見本を 出さない�
     expect(judgeDengonRule({ ...good, jikan: "18:00まで" }, memo).items.jikan).toBe("ok");
   });
 });
+
+describe("聞いた番号・事実と逆の意味を区別する", () => {
+  it("確認の番号は余分な桁・違う番号を含めない", () => {
+    expect(judgeCallTurn("090246813571ですね。", you(2)).ok).toBe(false);
+    expect(judgeCallTurn("09024681375ですね。", you(2)).ok).toBe(true);
+    expect(judgeCallTurn("09011111375ですね。", you(3)).ok).toBe(false);
+    expect(judgeCallTurn("13750ですね。", you(3)).ok).toBe(false);
+    expect(judgeCallTurn("下４桁は1375ですね。", you(3)).ok).toBe(true);
+    expect(judgeCallTurn("最後の4つは一三七五ですね。", you(3)).ok).toBe(true);
+    expect(judgeCallTurn("090-2468-1375ですね。", you(3)).ok).toBe(true);
+  });
+  it("外出中を否定したり、伝言を渡さないと答えたりしたら、確かめ直す", () => {
+    expect(judgeCallTurn("ヘンディは外出していません。", you(1)).ok).toBe(false);
+    expect(judgeCallTurn("ヘンディは外出しております。", you(1)).ok).toBe(true);
+    expect(judgeCallTurn("承知しました。ヘンディには伝えません。", you(4)).ok).toBe(false);
+    expect(judgeCallTurn("承知しました。ヘンディに伝えます。", you(4)).ok).toBe(true);
+  });
+});
