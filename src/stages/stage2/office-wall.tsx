@@ -11,6 +11,7 @@ import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
 import security2Json from "@content/stages/security2.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
+import ticketStageJson from "@content/stages/ticket.json";
 import yukyuStageJson from "@content/stages/yukyu.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
@@ -413,6 +414,7 @@ const STAGE_DAY: Record<string, string | undefined> = {
   security: (securityJson as { day?: string }).day,
   security2: (security2Json as { day?: string }).day,
   shitsumon: (shitsumonJson as { day?: string }).day,
+  ticket: (ticketStageJson as { day?: string }).day,
 };
 const MONTHS = [
   "JANUARY",

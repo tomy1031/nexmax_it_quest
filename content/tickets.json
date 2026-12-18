@@ -471,6 +471,64 @@
         "who": "hendy",
         "text": "はい、それで お願いします！ 確認、ありがとう。"
       }
+    },
+    {
+      "id": "ticket",
+      "repo": "nextmake / mug-shop",
+      "goal": 31,
+      "issues": [
+        {
+          "no": 29,
+          "title": "カートの 数を 変える ボタン",
+          "state": "closed",
+          "label": "task",
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "できました。ありがとう ございます。"
+            }
+          ]
+        },
+        {
+          "no": 30,
+          "title": "マグカップの 写真を 大きく する",
+          "state": "open",
+          "label": "design",
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "今、作って います。"
+            }
+          ]
+        },
+        {
+          "no": 31,
+          "title": "注文の 画面で、合計の 金額が ちがう",
+          "state": "open",
+          "label": "bug",
+          "mine": true,
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "注文の 画面で、合計の 金額が ちがう。金曜日までに 直す。"
+            }
+          ]
+        }
+      ],
+      "steps": ["open", "comment"],
+      "comment": {
+        "ask": "聞いた ことを、チケットに 書きましょう。",
+        "frame": "画面は「＿＿」です。＿＿まで です。",
+        "keywords": [
+          ["確認", "かくにん"],
+          ["金曜", "きんよう"]
+        ],
+        "miss": "まだ 足りません。画面の 名前と「金曜日」を 書きましょう。"
+      },
+      "reply": {
+        "who": "hendy",
+        "text": "はい、そうです。よろしく お願いします！"
+      }
     }
   ]
 }

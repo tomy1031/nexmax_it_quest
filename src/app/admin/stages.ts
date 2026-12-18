@@ -28,6 +28,7 @@ import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
 import iraiJson from "@content/stages/irai.json";
+import ticketJson from "@content/stages/ticket.json";
 import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
 import security2Json from "@content/stages/security2.json";
@@ -58,6 +59,7 @@ const FILES: Record<string, unknown> = {
   security: securityJson,
   security2: security2Json,
   irai: iraiJson,
+  ticket: ticketJson,
   kintai: kintaiJson,
   yukyu: yukyuJson,
   toritsugi: toritsugiJson,

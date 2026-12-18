@@ -7,7 +7,7 @@ const done = { cleared: true, clearedAt: "2027-04-01T09:00:00.000Z" };
 const afterStage1 = { afterStageId: "stage1" };
 
 describe("修了証と地図の次の仕事", () => {
-  it("入社→バグ→セキュリティ。ランチとコンビニは完了していなくてよい", () => {
+  it("入社→バグ→チケット→セキュリティ。ランチとコンビニは完了していなくてよい", () => {
     const saved = { stage1: done };
     const link = nextRequiredStage(saved, null, afterStage1);
     expect(link).toMatchObject({
@@ -19,6 +19,10 @@ describe("修了証と地図の次の仕事", () => {
     expect(link && t(link.actionKey, { stage: t(link.titleKey) })).toContain("はじめる");
     expect(
       nextRequiredStage({ ...saved, stage2: done }, null, { afterStageId: "stage2" })?.href,
+    ).toBe("/stage/ticket");
+    expect(
+      nextRequiredStage({ ...saved, stage2: done, ticket: done }, null, { afterStageId: "ticket" })
+        ?.href,
     ).toBe("/stage/security");
   });
 

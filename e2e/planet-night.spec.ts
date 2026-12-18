@@ -1,14 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-// 全部の ステージ（ステージ選択の 並び src/app/stage-order.ts の save から 作る。ステージが ふえても テストを 書きかえない）
-const savedStages = [
-  ...new Set(
-    [...readFileSync("src/app/stage-order.ts", "utf8").matchAll(/save: "([^"]+)"/g)].map(
-      (m) => m[1]!,
-    ),
-  ),
-];
+// 全部の ステージを クリア済みに する（ステージが 増えても 直さずに 済むよう、並びから 作る）。
+// stage-order.ts は JSON を 読みこむので、ここでは 文字として 読んで、並びの 行の save: "..." を 全部 拾う。
+const order = readFileSync(new URL("../src/app/stage-order.ts", import.meta.url), "utf8");
+const savedStages = [...order.matchAll(/\bsave:\s*"([^"]+)"/g)].map((m) => m[1]);
 
 test("全クリア後の夜の地球儀が軽量・動きを減らす設定で描画され、キー操作で京都へ開ける", async ({
   page,

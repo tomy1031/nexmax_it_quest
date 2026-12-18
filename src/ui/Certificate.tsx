@@ -27,6 +27,7 @@ import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import irai from "@content/stages/irai.json";
+import ticket from "@content/stages/ticket.json";
 import mail from "@content/stages/mail.json";
 import security from "@content/stages/security.json";
 import security2 from "@content/stages/security2.json";
@@ -64,6 +65,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     words: security2.words,
   },
   irai: { stage: "irai.certStage", body: "irai.certBody", words: irai.words },
+  ticket: { stage: "tkt.certStage", body: "tkt.certBody", words: ticket.words },
   shitsumon: {
     stage: "shitsumon.certStage",
     body: "shitsumon.certBody",
