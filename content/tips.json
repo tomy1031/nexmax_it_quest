@@ -310,9 +310,9 @@
     {
       "id": "review-reply",
       "title": "コメントには、必ず 返事を 書きます",
-      "text": "直したら「修正しました。ご確認 お願いします。」と 書きます。質問には、理由を 答えます。",
+      "text": "何を 直したかと、見て ほしい 所を 書きます。質問には 理由を 答えます。",
       "more": "前の 会社で、山田さんは「OK」と だけ 書きました。何を したか、だれも 分かりませんでした。",
-      "en": "After you fix something, write 'I fixed it. Please check it.' When someone asks a question, answer with the reason. At another company, Yamada only wrote 'OK'. Nobody knew what he had done.",
+      "en": "Write what you fixed and what you want the reviewer to check. When someone asks a question, answer with the reason. At another company, Yamada only wrote 'OK'. Nobody knew what he had done.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },

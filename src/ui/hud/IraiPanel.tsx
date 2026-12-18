@@ -49,9 +49,9 @@ const ICON: Record<Mode, string> = { kiku: "👂", hatena: "📋", memo: "📋",
 
 /**
  * 先輩の 小さな 依頼（台本の panel "irai"。docs/design/12_1日目の流れ.md §5-3）。データは content/irai.json。
- * - kiku: ヘンディさんの 依頼を 声で 聞く（字は 1回 聞いた あとに 出る）。画面の 見本を 見る。
+ * - kiku: ヘンディさんの 依頼を 聞くか 読む。画面の 見本を 見る。
  * - hatena: 下書きの メモの 欄に「？」を 置く（分からない 所に 気づく 謎解き。3段の ヒント）。
- * - memo: 質問して 聞いた 答えの 札で、メモを うめる（🔊 で 答えを もう一度 聞ける）。
+ * - memo: 質問して 聞いた 答えの 札で メモを うめる。間違えた 欄は、音声か 文で 答えを 確かめ直す。
  * - tanaka: 田中さん（登場人物で ない 人）の 先月の チャット（聞かずに 作って、作り直した）。
  * - ai: AI に「依頼の 文だけ」か「4つの メモ」の どちらを わたすか（遊び心の 1手。§5-3 に 理由）。
  * 質問の 文は ここでは 書かない（声か 書く 会話 = TalkPanel。選択式に しない）。
@@ -103,7 +103,7 @@ function NextButton({ onDone, testid = "irai-next" }: { onDone: () => void; test
   );
 }
 
-function Feedback({ ok, text, misses = [] }: { ok: boolean; text: string; misses?: FieldMiss[] }) {
+function Feedback({ ok, text }: { ok: boolean; text: string }) {
   return (
     <div
       className="pop rounded-xl border-2 bg-white px-3 py-2"
@@ -116,11 +116,6 @@ function Feedback({ ok, text, misses = [] }: { ok: boolean; text: string; misses
         {ok ? "✓ " : "✕ "}
         <RubyText text={text} />
       </p>
-      {misses.map((x) => (
-        <p key={x.field} className="text-base leading-[2.1] font-bold" style={{ color: RED }}>
-          {FIELD_ICON[x.field]} <RubyText text={`${fieldOf(x.field).label}: ${x.text}`} />
-        </p>
-      ))}
     </div>
   );
 }
@@ -300,10 +295,12 @@ function MemoCard({
   marks = {},
   stamp,
   side,
+  followUp,
 }: {
   row: (id: IraiFieldId) => React.ReactNode;
   /** 行の 右の 外に 置く 物（🔊。行の ボタンの 中に ボタンを 入れない）。 */
   side?: (id: IraiFieldId) => React.ReactNode;
+  followUp?: (id: IraiFieldId) => React.ReactNode;
   onRow?: (id: IraiFieldId) => void;
   selected?: IraiFieldId | null;
   marks?: Partial<Record<IraiFieldId, "ok" | "ng">>;
@@ -324,13 +321,15 @@ function MemoCard({
           const on = selected === f.id;
           const inner = (
             <>
-              <span aria-hidden className="text-2xl">
+              <span aria-hidden className="hidden shrink-0 text-2xl sm:inline">
                 {FIELD_ICON[f.id]}
               </span>
-              <span className="w-28 shrink-0 text-left text-base font-extrabold text-[#7a5418]">
+              <span className="w-16 shrink-0 text-left text-base font-extrabold break-words text-[#7a5418] sm:w-28">
                 <RubyText text={f.label} />
               </span>
-              <span className="flex min-w-0 flex-1 items-center gap-2">{row(f.id)}</span>
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-left break-words">
+                {row(f.id)}
+              </span>
               {mark && (
                 <span
                   className="text-xl font-extrabold"
@@ -342,7 +341,7 @@ function MemoCard({
               )}
             </>
           );
-          const cls = `flex min-h-14 w-full items-center gap-2 rounded-xl border-2 px-2 py-1 ${
+          const cls = `flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-xl border-2 px-2 py-1 ${
             mark === "ng"
               ? "border-[#e0a49c] bg-[#fdf0ee]"
               : on
@@ -350,27 +349,26 @@ function MemoCard({
                 : "border-[#ead9bb] bg-white"
           }`;
           return (
-            <li
-              key={f.id}
-              className="flex items-center gap-1.5"
-              data-hint-target={`irai-field-${f.id}`}
-            >
-              {onRow ? (
-                <button
-                  type="button"
-                  className={`${cls} transition hover:-translate-y-0.5`}
-                  onClick={() => onRow(f.id)}
-                  aria-pressed={on}
-                  data-testid={`irai-field-${f.id}`}
-                >
-                  {inner}
-                </button>
-              ) : (
-                <div className={cls} data-testid={`irai-field-${f.id}`}>
-                  {inner}
-                </div>
-              )}
-              {side?.(f.id)}
+            <li key={f.id} className="min-w-0" data-hint-target={`irai-field-${f.id}`}>
+              <div className="flex items-center gap-1.5">
+                {onRow ? (
+                  <button
+                    type="button"
+                    className={`${cls} transition hover:-translate-y-0.5 ${on ? "ring-2 ring-[#1aa6c9]" : ""}`}
+                    onClick={() => onRow(f.id)}
+                    aria-pressed={on}
+                    data-testid={`irai-field-${f.id}`}
+                  >
+                    {inner}
+                  </button>
+                ) : (
+                  <div className={cls} data-testid={`irai-field-${f.id}`}>
+                    {inner}
+                  </div>
+                )}
+                {side?.(f.id)}
+              </div>
+              {followUp?.(f.id)}
             </li>
           );
         })}
@@ -395,12 +393,18 @@ function Kiku({ onDone }: { onDone: () => void }) {
   const [heard, setHeard] = useState(false);
   const [playing, setPlaying] = useState(false);
   const timer = useRef<number | null>(null);
+  const stopReading = useRef<ReturnType<typeof speakJa>>(undefined);
   useEffect(
     () => () => {
       if (timer.current) window.clearTimeout(timer.current);
+      stopReading.current?.();
     },
     [],
   );
+  const showRequest = () => {
+    playSfx("click");
+    setHeard(true);
+  };
   const listen = () => {
     playSfx("click");
     setPlaying(true);
@@ -410,7 +414,7 @@ function Kiku({ onDone }: { onDone: () => void }) {
     };
     // 声が 出ない 端末でも 止まらない ように、少し たったら 字を 出す
     timer.current = window.setTimeout(done, 6000);
-    speakJa(IRAI.request, {
+    stopReading.current = speakJa(IRAI.request, {
       who: "hendy",
       onEnd: () => {
         if (timer.current) window.clearTimeout(timer.current);
@@ -419,8 +423,8 @@ function Kiku({ onDone }: { onDone: () => void }) {
     });
   };
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="flex flex-col gap-3">
+    <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="flex min-w-0 flex-col gap-3">
         <div className="flex items-start gap-3">
           <Avatar who="hendy" />
           <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border-2 border-[#cddcf0] bg-white p-3">
@@ -444,24 +448,71 @@ function Kiku({ onDone }: { onDone: () => void }) {
             )}
           </div>
         </div>
-        {heard ? (
+        {!playing && heard ? (
           <SpeakButton text={IRAI.request} who="hendy" className="self-start" />
         ) : (
-          <button
-            type="button"
-            className="btn btn-primary min-h-14 self-center px-8 text-xl"
-            onClick={listen}
-            disabled={playing}
-            data-testid="irai-listen"
-          >
-            🔊 <RubyText text={t("irai.listen")} />
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className="btn btn-primary min-h-12 px-5 text-lg"
+              onClick={listen}
+              disabled={playing}
+              data-testid="irai-listen"
+            >
+              🔊 <RubyText text={t("irai.listen")} />
+            </button>
+            {!heard && (
+              <button
+                type="button"
+                className="btn btn-ghost min-h-12 px-4 text-lg"
+                onClick={showRequest}
+                data-testid="irai-read-request"
+              >
+                <RubyText text={t("irai.readRequest")} />
+              </button>
+            )}
+          </div>
         )}
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-3">
         <Portal />
         {heard && <NextButton onDone={onDone} />}
       </div>
+    </div>
+  );
+}
+
+/** 前の 結果は 取って おくが、直した 欄には 再チェックまで 〇・✕を つけない。 */
+function CheckedFieldHelp({
+  miss,
+  changed,
+  answer,
+}: {
+  miss: FieldMiss;
+  changed: boolean;
+  answer?: string;
+}) {
+  return (
+    <div
+      className="mt-1 rounded-lg border border-[#e2c4a6] bg-white px-3 py-1.5 text-base leading-loose font-bold text-[#63401a]"
+      data-testid={"irai-field-help-" + miss.field}
+    >
+      <p>
+        {changed && <RubyText text={t("irai.lastCheck")} />} <RubyText text={miss.text} />
+      </p>
+      {answer && (
+        <details>
+          <summary className="min-h-10 cursor-pointer text-[#2f5f8f]">
+            <RubyText text={t("irai.readAnswer")} />
+          </summary>
+          <p
+            className="border-t border-[#ead9bb] py-1"
+            data-testid={"irai-field-answer-" + miss.field}
+          >
+            <GlossText text={answer} />
+          </p>
+        </details>
+      )}
     </div>
   );
 }
@@ -470,12 +521,15 @@ function Kiku({ onDone }: { onDone: () => void }) {
 
 function Hatena({ onDone }: { onDone: () => void }) {
   const [placed, setPlaced] = useState<Set<IraiFieldId>>(() => new Set());
-  const [fb, setFb] = useState<ReturnType<typeof judgeHatena> | null>(null);
+  const [checked, setChecked] = useState<{
+    placed: ReadonlySet<IraiFieldId>;
+    result: ReturnType<typeof judgeHatena>;
+  } | null>(null);
+  const fb = checked?.result;
   const ok = fb?.ok === true;
   const toggle = (id: IraiFieldId) => {
     if (ok) return;
     playSfx("click");
-    setFb(null);
     setPlaced((p) => {
       const next = new Set(p);
       if (next.has(id)) next.delete(id);
@@ -485,25 +539,32 @@ function Hatena({ onDone }: { onDone: () => void }) {
   };
   const check = () => {
     const r = judgeHatena(placed);
-    setFb(r);
+    setChecked({ placed, result: r });
     playSfx(r.ok ? "ok" : "ng");
     if (r.ok) useIrai.setState({ hatena: true });
   };
   const marks: Partial<Record<IraiFieldId, "ok" | "ng">> = {};
+  const changed = (id: IraiFieldId) => checked?.placed.has(id) !== placed.has(id);
+  const edited = checked !== null && IRAI.fields.some((f) => changed(f.id));
   if (fb)
-    for (const f of IRAI.fields)
-      marks[f.id] = fb.misses.some((x) => x.field === f.id) ? "ng" : "ok";
+    for (const f of IRAI.fields) {
+      if (!changed(f.id)) marks[f.id] = fb.misses.some((x) => x.field === f.id) ? "ng" : "ok";
+    }
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-3">
+    <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="flex min-w-0 flex-col gap-3">
         <RequestQuote />
         <Portal glow={!ok} />
         {!ok && <HintLadder ladder={IRAI.hatena.ladder} />}
       </div>
-      <div className="relative flex flex-col gap-3">
+      <div className="relative flex min-w-0 flex-col gap-3">
         <MemoCard
           onRow={ok ? undefined : toggle}
           marks={marks}
+          followUp={(id) => {
+            const miss = fb?.misses.find((x) => x.field === id);
+            return miss ? <CheckedFieldHelp miss={miss} changed={changed(id)} /> : null;
+          }}
           row={(id) => {
             const f = fieldOf(id);
             return (
@@ -521,7 +582,10 @@ function Hatena({ onDone }: { onDone: () => void }) {
           }}
         />
         {fb && (
-          <Feedback ok={fb.ok} text={fb.ok ? IRAI.hatena.ok : t("irai.wrong")} misses={fb.misses} />
+          <Feedback
+            ok={fb.ok}
+            text={fb.ok ? IRAI.hatena.ok : t(edited ? "irai.checkAgain" : "irai.wrongLook")}
+          />
         )}
         {!ok && (
           <button
@@ -550,7 +614,11 @@ function Hatena({ onDone }: { onDone: () => void }) {
 function Memo({ onDone }: { onDone: () => void }) {
   const [slots, setSlots] = useState<Partial<Record<IraiFieldId, string>>>({});
   const [sel, setSel] = useState<IraiFieldId | null>(MEMO_FIELDS[0] ?? null);
-  const [fb, setFb] = useState<ReturnType<typeof judgeMemo> | null>(null);
+  const [checked, setChecked] = useState<{
+    slots: typeof slots;
+    result: ReturnType<typeof judgeMemo>;
+  } | null>(null);
+  const fb = checked?.result;
   const ok = fb?.ok === true;
   const used = new Set(Object.values(slots));
   const full = MEMO_FIELDS.every((f) => slots[f]);
@@ -563,7 +631,6 @@ function Memo({ onDone }: { onDone: () => void }) {
   const pickChip = (chipId: string) => {
     if (ok) return;
     playSfx("click");
-    setFb(null);
     const target = sel ?? MEMO_FIELDS.find((f) => !slots[f]) ?? null;
     if (!target) return;
     const next = { ...slots };
@@ -575,22 +642,32 @@ function Memo({ onDone }: { onDone: () => void }) {
   };
   const check = () => {
     const r = judgeMemo(slots, t("irai.wrongField"));
-    setFb(r);
+    setChecked({ slots, result: r });
     playSfx(r.ok ? "ok" : "ng");
     if (r.ok) useIrai.setState({ memo: true });
   };
   const marks: Partial<Record<IraiFieldId, "ok" | "ng">> = {};
+  const changed = (id: IraiFieldId) => checked?.slots[id] !== slots[id];
+  const edited = checked !== null && MEMO_FIELDS.some(changed);
   if (fb)
-    for (const f of MEMO_FIELDS) marks[f] = fb.misses.some((x) => x.field === f) ? "ng" : "ok";
+    for (const f of MEMO_FIELDS) {
+      if (!changed(f)) marks[f] = fb.misses.some((x) => x.field === f) ? "ng" : "ok";
+    }
 
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className="relative flex flex-col gap-3">
+    <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="relative flex min-w-0 flex-col gap-3">
         <MemoCard
           onRow={ok ? undefined : pickRow}
           selected={ok ? null : sel}
           marks={marks}
           stamp={ok}
+          followUp={(id) => {
+            const miss = fb?.misses.find((x) => x.field === id);
+            return miss ? (
+              <CheckedFieldHelp miss={miss} changed={changed(id)} answer={fieldOf(id).answer} />
+            ) : null;
+          }}
           row={(id) => {
             const f = fieldOf(id);
             if (f.known)
@@ -603,7 +680,7 @@ function Memo({ onDone }: { onDone: () => void }) {
             return (
               <>
                 {chip ? (
-                  <span className="pop rounded-lg bg-[#fff1c9] px-2 text-lg font-extrabold">
+                  <span className="pop max-w-full min-w-0 rounded-lg bg-[#fff1c9] px-2 text-lg font-extrabold">
                     <RubyText text={chip.text} />
                   </span>
                 ) : (
@@ -624,7 +701,7 @@ function Memo({ onDone }: { onDone: () => void }) {
         />
         {ok && <Confetti />}
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap gap-2" data-testid="irai-chips">
           {IRAI.memo.chips.map((c) => (
             <button
@@ -640,7 +717,10 @@ function Memo({ onDone }: { onDone: () => void }) {
           ))}
         </div>
         {fb && (
-          <Feedback ok={fb.ok} text={fb.ok ? IRAI.memo.ok : t("irai.wrong")} misses={fb.misses} />
+          <Feedback
+            ok={fb.ok}
+            text={fb.ok ? IRAI.memo.ok : t(edited ? "irai.checkAgain" : "irai.wrongLook")}
+          />
         )}
         {!ok && (
           <button
@@ -663,7 +743,7 @@ function Memo({ onDone }: { onDone: () => void }) {
 
 function Tanaka({ onDone }: { onDone: () => void }) {
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div
         className="overflow-hidden rounded-xl border-2 border-[#d0d7de] bg-white"
         data-testid="irai-tanaka-log"
@@ -696,7 +776,7 @@ function Tanaka({ onDone }: { onDone: () => void }) {
           ))}
         </ol>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-3">
         <LoginMock />
         <NextButton onDone={onDone} />
       </div>
@@ -793,9 +873,12 @@ function Ai({ onDone }: { onDone: () => void }) {
     );
   };
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="flex flex-col gap-3">
-        <div className="flex gap-3">
+    <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="flex min-w-0 flex-col gap-3">
+        <p className="text-base leading-loose font-bold" data-testid="irai-ai-local-only">
+          <RubyText text={t("irai.ai.localOnly")} />
+        </p>
+        <div className="flex flex-wrap gap-3 [&>button]:basis-44">
           {card("short")}
           {card("memo")}
         </div>
@@ -832,7 +915,7 @@ function Ai({ onDone }: { onDone: () => void }) {
           </>
         )}
       </div>
-      <div className="relative flex flex-col gap-3">
+      <div className="relative flex min-w-0 flex-col gap-3">
         <Portal
           button={
             phase === "result" || phase === "done" ? (right ? IRAI.portal.right : "shita") : null
@@ -854,10 +937,47 @@ function Ai({ onDone }: { onDone: () => void }) {
             <p className="text-lg font-extrabold" style={{ color: GREEN }}>
               <RubyText text={t("irai.ai.praise", { name: nickname || t("ticket.you") })} />
             </p>
+            <AiTransferPractice />
             <NextButton onDone={onDone} />
           </>
         )}
       </div>
     </div>
+  );
+}
+
+/** 選んだ 人だけの 追加練習。入力は この 画面だけで、通信・採点・進級条件に 使わない。 */
+function AiTransferPractice() {
+  return (
+    <details
+      className="rounded-xl border-2 border-[#cddcf0] bg-white p-3"
+      data-testid="irai-ai-practice"
+    >
+      <summary className="cursor-pointer text-lg font-extrabold text-[#2f5f8f]">
+        <RubyText text={t("irai.ai.practice.title")} />
+      </summary>
+      <p className="mt-2 text-base leading-loose font-bold">
+        <GlossText text={t("irai.ai.practice.case")} />
+      </p>
+      <label className="mt-2 block text-base leading-loose font-bold">
+        <GlossText text={t("irai.ai.practice.ask")} />
+        <textarea
+          rows={2}
+          className="w-full rounded-lg border-2 border-[#9cb4ce] bg-white p-2 text-base"
+          data-testid="irai-ai-practice-text"
+        />
+      </label>
+      <p className="text-sm leading-loose font-bold">
+        <RubyText text={t("irai.ai.practice.local")} />
+      </p>
+      <details className="mt-1 text-base leading-loose font-bold">
+        <summary className="cursor-pointer text-[#2f5f8f]">
+          <RubyText text={t("irai.ai.practice.readExample")} />
+        </summary>
+        <p data-testid="irai-ai-practice-example">
+          <GlossText text={t("irai.ai.practice.example")} />
+        </p>
+      </details>
+    </details>
   );
 }

@@ -386,9 +386,11 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       const groups = fillFoodCheck(step.check, varsRef.current);
       const own = writtenLine(step);
       // 自分で 書いた 文が 見本の ときは、check は「必ず 入る ことば」。書いた 文の ことばは 半分で よい
-      const ok = own
-        ? writtenOk(said, writtenGroups(own, FURIGANA), groups)
-        : repeatOk(said, groups, Math.min(step.need, groups.length));
+      const ok =
+        exactVerdict ??
+        (own
+          ? writtenOk(said, writtenGroups(own, FURIGANA), groups)
+          : repeatOk(said, groups, Math.min(step.need, groups.length)));
       record(`${stepRef.current}`, fill(own ?? step.say, varsRef.current), Boolean(ok));
       if (ok) {
         acceptWithPractice();
