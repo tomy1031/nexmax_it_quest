@@ -228,10 +228,10 @@
     },
     {
       "id": "shitsumon-error",
-      "title": "なぜ エラーの 文を そのまま 貼りますか？",
-      "text": "エラーの 文には、原因の ヒントが 全部 あるからです。",
-      "more": "「動きません」や 自分の ことばでは、大事な 数字や ことばが 消えます。先輩は 文を 見るだけで 分かる ことが 多いです。",
-      "en": "The exact error message holds all the clues to the cause. 'It does not work' or your own summary loses the important words and numbers. Seniors can often tell the fix just by reading the message.",
+      "title": "なぜ エラーの 文を 貼りますか？",
+      "text": "エラーの 文には、原因の ヒントが あります。",
+      "more": "大事な 数字や ことばは 変えません。お客さまの 名前や パスワードは 消して から 送ります。",
+      "en": "An error message can help the team investigate. Keep relevant wording and numbers intact, but remove names, passwords and private information before sharing the lines you need.",
       "image": "/img/tips/why-shitsumon-error.webp",
       "pose": "guide"
     },

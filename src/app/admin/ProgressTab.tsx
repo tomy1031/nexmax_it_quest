@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Picker } from "@/app/admin/parts";
+import { AdminLoading, Picker } from "@/app/admin/parts";
 import { ADMIN_STAGES, sectionTitle } from "@/app/admin/stages";
 import { useClassPhotos, type ProgressLoad } from "@/app/admin/use-class-data";
 import {
@@ -57,11 +57,7 @@ export function ProgressTab({ load, now }: { load: ProgressLoad | null; now: num
         />
       </div>
 
-      {!load && (
-        <p className="text-cocoa font-bold" role="status">
-          <RubyText text={t("admin.loading")} />
-        </p>
-      )}
+      {!load && <AdminLoading />}
 
       {load?.state === "error" && (
         <p className="font-extrabold text-[#c43a4b]" data-testid="admin-class-error">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Redirect, useLocation } from "wouter";
 import { useSetupComplete } from "@/app/use-setup";
-import type { SummaryTest, WordEntry, WordSet } from "@/content/schema";
+import type { WordEntry, WordSet } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import {
   buildSummaryTest,
@@ -11,6 +11,7 @@ import {
   markTestOpen,
   SUMMARIES,
   summaryById,
+  type Summary,
 } from "@/lib/homework";
 import { playSfx } from "@/lib/audio";
 import { FURIGANA } from "@/lib/furigana-index";
@@ -89,7 +90,7 @@ const setSpec = (set: WordSet): TestSpec => ({
   build: () => buildWordTest(set),
 });
 
-const summarySpec = (m: SummaryTest): TestSpec => ({
+const summarySpec = (m: Summary): TestSpec => ({
   id: m.id,
   title: t("wset.summaryTest", { n: m.test }),
   listPath: `/words/${m.sets[m.sets.length - 1] ?? "w1"}`,

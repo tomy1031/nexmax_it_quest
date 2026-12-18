@@ -212,7 +212,12 @@ export function judgePrRule(
   const used = lines.slice(0, need);
   if (used.length < need) return false;
   const all = used.join("。");
-  if (!data.keywords.some((k) => strip(all).includes(k))) return false;
+  const askingForHelp = sentencesOf(all).some((s) =>
+    /^(?:私は|わたしは)?(?:(?:分からない|わからない|困った|こまった)(?:こと|ところ|とき)(?:があれば|は|を)?|(?:分からなかったら|わからなかったら|困ったら|こまったら)|(?:必要|ひつよう)なときは)?(?:すぐ)?(?:先輩|せんぱい|担当者|たんとうしゃ|上司|じょうし)に(?:質問|しつもん)(?:を)?(?:します|いたします|できます)$/.test(
+      s,
+    ),
+  );
+  if (!askingForHelp && !data.keywords.some((k) => strip(all).includes(k))) return false;
   if (mode === "three") return used.every((l) => sentencesOf(l).some((x) => POLITE_END.test(x)));
   return sentencesOf(all).filter((x) => POLITE_END.test(x)).length >= need;
 }

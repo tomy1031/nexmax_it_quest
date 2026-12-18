@@ -4,6 +4,7 @@ import { BASE_URL } from "@/lib/env";
 import { useLibraryGate } from "@/lib/library-gate";
 import { storeLoginDestination } from "@/lib/login-return";
 import { t } from "@/lib/t";
+import { LoadingMeter } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -20,9 +21,10 @@ export function GameLoginGate({ children }: { children: React.ReactNode }) {
         className="bg-pastel-page grid h-full place-items-center"
         data-testid="library-gate-checking"
       >
-        <p className="text-ink animate-pulse text-lg font-extrabold">
+        <div className="text-ink flex w-full flex-col items-center gap-3 px-4 text-lg font-extrabold">
           <RubyText text={t("library.gate.checking")} />
-        </p>
+          <LoadingMeter />
+        </div>
       </div>
     );
   return <LoginNeeded gate={gate} />;

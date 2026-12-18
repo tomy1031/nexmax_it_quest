@@ -249,7 +249,7 @@ function TermStep({
   const [wrong, setWrong] = useState<Set<number>>(new Set());
   const [hint, setHint] = useState<{ ok: boolean; text: string } | null>(null);
   const base = step === "fix" ? task.fix : step === "setup" ? task.setup : null;
-  // 上級: 正しい コマンドの あとに、もう 1回 選ぶ（lsof で 調べて から kill）
+  // 上級: 正しい コマンドの あとに、もう 1回 選ぶ（起動元の 確認と、先輩と 対応した あとの 再確認）
   const [round, setRound] = useState<0 | 1>(0);
   const spec = round === 1 && base?.then ? base.then : base;
 
@@ -371,7 +371,7 @@ function thanksContext(task: ShitsumonTask): string {
     .filter(Boolean)
     .map((c) => `\`${c}\``)
     .join(" and ");
-  return `${task.ask.context} Hendy then told them to run ${cmds} and \`${task.run.cmd}\` again, and the server started. Now the learner writes a short thank-you reply.`;
+  return `${task.ask.context} They verified the earlier API belonged to them and closed it with Hendy. They used these commands to check the process and the freed port: ${cmds} and \`${task.run.cmd}\` again, and the server started. Now the learner writes a short thank-you reply.`;
 }
 
 // ── チャット（NMChat の ダイレクト メッセージ） ──
