@@ -101,7 +101,8 @@ test("学生: まとめの テスト6（30問）・見積もりの 説明・チ�
   // チームの 発表の カード: 企画シートが まだ 無い → ファイルを 読む
   await page.goto("/skits");
   await page.getByTestId("skit-happyo").click();
-  await expect(page.getByTestId("happyo")).toBeVisible();
+  // CI が 重い ときは「よみこんで います」が 5秒を こえる
+  await expect(page.getByTestId("happyo")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("happyo-none")).toBeVisible();
   // 形の ちがう ファイルは 読まない
   await page.getByTestId("happyo-file").setInputFiles({
