@@ -34,6 +34,7 @@ import security from "@content/stages/security.json";
 import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import skillsheet from "@content/stages/skillsheet.json";
+import hajimete from "@content/stages/hajimete.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import type { SceneId, WordEntry } from "@/content/schema";
@@ -111,6 +112,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "awaza-gate": "station",
   // SES: お客さまの 会社（ネオンモール）も「会社」に 入れる（docs/design/12 §10）
   "neon-tower": "office",
+  "neon-lobby": "office",
   "neon-meeting": "office",
   "kyoto-eki": "station",
   inari: "kyoto",
@@ -166,6 +168,7 @@ const STAGES = [
   kaerimichi,
   ame,
   skillsheet,
+  hajimete,
   kyoto,
   idoShiru,
 ] as {

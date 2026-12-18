@@ -40,7 +40,7 @@ import {
   TOWER_TOP,
   towerGeometry,
 } from "@/stages/ses/neon-parts";
-import { okudaSuitLook, risaLook, speaking } from "@/stages/ses/ses-people";
+import { okudaLook, okudaSuitLook, risaLook, speaking } from "@/stages/ses/ses-people";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { Crowd, npcLook, Walkers, type NpcSpec, type WalkerSpec } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
@@ -56,12 +56,15 @@ import { player } from "@/three/player";
  *   始まる 所: plaza
  *   押せる 物: entrance（入口の ガラスの ドア。十字キーで ドアの 前に 入っても 押せる）
  *   アップ: tower-sign（入口の 上の 看板「ネオンモール 本社 30階」。選ぶ 問題の 窓に かくれない ように、画面の 上の 方に 出す）・
- *          clock（広場の 柱の 時計「9:40」。V14）
+ *          clock（広場の 柱の 時計「9:40」。V14。時刻は ステージごとに TOWER_DAYS で 変える）
  *   演出（fx）: plaza-clock（V14。カメラが 広場の 時計に 寄る）・
  *              look-up（V7。カメラが 低い 所から ビルを 見上げて、ビルが 空まで のびて いるのを 見せる）・
  *              friends-wave（奥田さんと りささんが 入口から 出て きて 手を ふる）・
  *              elevator-up（V8。暗い 画面で 階の 数字が 1 から 30 へ。着くと ピンポン）
  *   居る 人: okuda-suit・risa（friends-wave で 出て くる）
+ *
+ * 「SES：はじめての 日」（hajimete。docs/design/13_はじめての日.md §11 neon-tower）でも 使う。
+ * その ときは 時計が「8:45」で、friends-wave で 出て くるのは ビジネスカジュアルの 奥田さん 1人（りささんは 居ない）。
  */
 
 const SPAWN: V3 = [0, 0, 6];
@@ -76,8 +79,26 @@ const WALK: Rect[] = [{ minX: -14, maxX: 14, minZ: FACADE_Z + 1.3, maxZ: 12.6 }]
 /** 広場の 柱の 時計（V14）。入口へ 向かう 道の 右がわ。字は 広場（+z）の 方を 向く。 */
 const CLOCK_POS: V3 = [2.7, 0, 2.0];
 const CLOCK_Y = 3.1;
-/** 場面5 の 間は ずっと この 時刻（約束の 9:45 の 前に 着いた ことが 見て 分かる）。 */
-const CLOCK_TIME = "9:40";
+/**
+ * ステージごとの 広場の 様子（時計の 時刻と、入口から 出て くる 人）。
+ * skillsheet: 約束の 9:45 の 前に 着いた ことが 見て 分かる「9:40」。スーツの 奥田さんと りささん。
+ * hajimete: 仕事は 9時から。15分 前の「8:45」（V1）。ビジネスカジュアルの 奥田さん だけ（りささんは 現場に 毎日は 居ない）。
+ */
+interface TowerDay {
+  clock: string;
+  /** 入口から 出て くる 人（suit = スーツの 奥田さんと りささん／biz = ビジネスカジュアルの 奥田さん 1人）。 */
+  friends: "suit" | "biz";
+}
+const TOWER_DAYS: Record<string, TowerDay> = {
+  skillsheet: { clock: "9:40", friends: "suit" },
+  hajimete: { clock: "8:45", friends: "biz" },
+};
+const DEFAULT_DAY = TOWER_DAYS.skillsheet!;
+
+/** いまの ステージの 広場の 様子（知らない ステージは「スキルシートと 面接」の 形）。 */
+function towerDayOf(stageId: string): TowerDay {
+  return TOWER_DAYS[stageId] ?? DEFAULT_DAY;
+}
 
 /** ベンチ（広場の 道の 両がわ。道の 方を 向く）。 */
 const BENCHES: Place[] = [
@@ -198,6 +219,7 @@ export function NeonTowerScene() {
 
   const playCine = useCinematic(shots);
   const line = usePlay((s) => s.line);
+  const day = towerDayOf(usePlay((s) => s.stageId));
   const [friends, setFriends] = useState<"away" | "out" | "wave" | "stand">("away");
   const [lift, setLift] = useState(false);
 
@@ -243,7 +265,10 @@ export function NeonTowerScene() {
     [tower, plaza, neighbors, skyline, glassMat],
   );
 
-  const okuda = useMemo(() => okudaSuitLook(), []);
+  const okuda = useMemo(
+    () => (day.friends === "biz" ? okudaLook() : okudaSuitLook()),
+    [day.friends],
+  );
   const risa = useMemo(() => risaLook(), []);
   const friendsOut = friends !== "away";
 
@@ -320,7 +345,7 @@ export function NeonTowerScene() {
       <Prop url="street/vending" position={[-13.6, 0, -8.6]} />
       <Prop url="street/taxi" position={[7, 0, 16.6]} rotationY={Math.PI / 2} />
       <Prop url="street/kei-van" position={[-14, 0, 19.4]} rotationY={-Math.PI / 2} />
-      <PlazaClock />
+      <PlazaClock time={day.clock} />
       <Walkers people={WALKERS} seed={3} />
       <Crowd people={STILL} />
 
@@ -334,12 +359,14 @@ export function NeonTowerScene() {
             talking={speaking(line, "okuda")}
             onArrive={() => setFriends((f) => (f === "out" ? "wave" : f))}
           />
-          <Friend
-            look={risa}
-            to={RISA_POS}
-            waving={friends === "wave"}
-            talking={speaking(line, "risa")}
-          />
+          {day.friends === "suit" && (
+            <Friend
+              look={risa}
+              to={RISA_POS}
+              waving={friends === "wave"}
+              talking={speaking(line, "risa")}
+            />
+          )}
         </>
       )}
 
@@ -363,7 +390,7 @@ export function NeonTowerScene() {
 }
 
 /** V14: 広場の 柱の 時計。黒い 画面に 白い 数字（字は text-canvas を 通す）。表と うらの 両方に 出す。 */
-function PlazaClock() {
+function PlazaClock({ time }: { time: string }) {
   const face = (rotY: number, z: number) => (
     <CanvasPanel
       width={0.92}
@@ -372,11 +399,12 @@ function PlazaClock() {
       position={[0, CLOCK_Y, z]}
       rotation={[0, rotY, 0]}
       emissive
-      fontText={CLOCK_TIME}
+      fontText={time}
+      deps={[time]}
       draw={(ctx, w, h) => {
         ctx.fillStyle = "#1f2530";
         ctx.fillRect(0, 0, w, h);
-        drawRuby(ctx, CLOCK_TIME, w / 2, h * 0.8, {
+        drawRuby(ctx, time, w / 2, h * 0.8, {
           size: h * 0.74,
           color: "#ffffff",
           align: "center",

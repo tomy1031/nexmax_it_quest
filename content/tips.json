@@ -1100,6 +1100,15 @@
       "pose": "hello"
     },
     {
+      "id": "hitori-zutsu",
+      "title": "ゲートは 1人ずつ",
+      "text": "ゲートは、1人ずつ 通ります。カードの ない 人を、一緒に 入れません。",
+      "more": "山田さんは、知らない 人を 一緒に 入れました。会社の 大きな 問題に なりました。",
+      "en": "At an office security gate, only one person goes through per card touch. Do not let anyone without a card follow you in (this is called tailgating), even if they look kind or say they forgot their card. Ask them to go to the reception desk instead.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "ticket-tashikameru",
       "title": "始める 前に、自分の 言葉で 確かめる",
       "text": "チケットを 読んだら、先輩に「〜を 直します。〜まで で いいですか。」と 聞きます。",

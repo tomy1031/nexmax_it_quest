@@ -17,7 +17,10 @@ function lookOf(id: string): Look | undefined {
 }
 
 /** 仕様の 見た目に 近い 仮の 見た目（characters.json に まだ 無い とき だけ）。 */
-const FALLBACK: Record<"okuda-suit" | "risa" | "kimura", Look> = {
+const FALLBACK: Record<
+  "okuda-suit" | "risa" | "kimura" | "neon-reception" | "neon-stranger",
+  Look
+> = {
   // 奥田さん: くせの ある 黒い 髪・黒ぶちの 四角い めがね・紺の スーツ
   "okuda-suit": {
     outfit: "suit",
@@ -68,6 +71,37 @@ const FALLBACK: Record<"okuda-suit" | "risa" | "kimura", Look> = {
     tie: "#2f5d50",
     pants: "#5d626d",
   },
+  // ネオンモールの 受付の 人（架空。ミントの 制服。docs/design/13_はじめての日.md §3）
+  "neon-reception": {
+    outfit: "suit",
+    figure: "f",
+    bottom: "skirt",
+    skin: "#f3d2b6",
+    hair: "#2b211c",
+    hairStyle: "bun",
+    glasses: false,
+    height: 160,
+    eyes: "lashes",
+    suit: "#5fb3a5",
+    shirt: "#ffffff",
+    tie: "#ffab96",
+    pants: "#5fb3a5",
+  },
+  // ゲートの 知らない 人（架空。ほかの 会社の 人。悪い 人に しない。§3）
+  "neon-stranger": {
+    outfit: "suit",
+    figure: "m",
+    skin: "#eec7a3",
+    hair: "#3a2c24",
+    hairStyle: "side",
+    glasses: false,
+    height: 170,
+    eyes: "calm",
+    suit: "#4a5568",
+    shirt: "#f4f6f8",
+    tie: "#b5653f",
+    pants: "#4a5568",
+  },
 };
 
 function build(look: Look): AvatarConfig {
@@ -90,6 +124,34 @@ export function okudaSuitLook(): AvatarConfig {
       pants: f.pants,
     });
   return build(f);
+}
+
+/**
+ * お客さまの 会社（SES の 現場）の 奥田さん（濃い 緑の ジャケットの ビジネスカジュアル）。
+ * SES の 現場は 最低限 ビジネスカジュアル（tomy さん 2026-12-15。docs/design/13_はじめての日.md §13）。パーカーは 着ない。
+ * okuda-biz が 無ければ、ふだんの 奥田さんの 顔と 髪に ジャケットを 着せる。
+ */
+export function okudaLook(): AvatarConfig {
+  const biz = lookOf("okuda-biz");
+  if (biz) return build(biz);
+  const plain = lookOf("okuda");
+  return build({
+    ...(plain ?? FALLBACK["okuda-suit"]),
+    outfit: "casual",
+    casualStyle: "jacket",
+    coat: "#2E4034",
+    shoeType: "leather",
+  });
+}
+
+/** ネオンモールの 1階の 受付の 人（content/characters.json の neon-reception）。 */
+export function neonReceptionLook(): AvatarConfig {
+  return build(lookOf("neon-reception") ?? FALLBACK["neon-reception"]);
+}
+
+/** ゲートで 困って いる 知らない 人（content/characters.json の neon-stranger）。 */
+export function neonStrangerLook(): AvatarConfig {
+  return build(lookOf("neon-stranger") ?? FALLBACK["neon-stranger"]);
 }
 
 export function risaLook(): AvatarConfig {

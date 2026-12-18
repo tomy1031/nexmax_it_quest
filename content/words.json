@@ -7538,7 +7538,11 @@
       "kind": "work",
       "jlpt": "N2",
       "example": "入館証を 首に かけます。",
-      "img": "nyukansho.webp"
+      "img": "nyukansho.webp",
+      "used": {
+        "text": "入館証です。首に かけて ください。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "gate",
@@ -7549,7 +7553,11 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "ゲートは 1人ずつ 通ります。",
-      "img": "gate.webp"
+      "img": "gate.webp",
+      "used": {
+        "text": "ゲートに 入館証を タッチします。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "kosokai",
@@ -7560,7 +7568,11 @@
       "kind": "work",
       "jlpt": "N2",
       "example": "高層階は 別の エレベーターです。",
-      "img": "kosokai.webp"
+      "img": "kosokai.webp",
+      "used": {
+        "text": "30階は『高層階』です。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "keshiki",
