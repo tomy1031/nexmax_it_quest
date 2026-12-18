@@ -43,7 +43,12 @@
         { "t": "focus", "target": "dev-screen" },
         { "t": "panel", "id": "shitsumon", "mode": "aoba-port:run" },
         { "t": "panel", "id": "shitsumon", "mode": "aoba-port:fix" },
-        { "t": "say", "who": "nexmax", "pose": "listen", "text": "同じ エラーです……。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "3000番は まだ 使われて います。"
+        },
         { "t": "unfocus" }
       ]
     },
@@ -56,7 +61,7 @@
       "words": ["kikikaesu", "shitsumon"],
       "beats": [
         { "t": "wear", "outfit": "suit" },
-        { "t": "say", "who": "me", "text": "15分 試しましたが、直りません。" },
+        { "t": "say", "who": "me", "text": "何が 動いて いるか、先輩と 確かめます。" },
         { "t": "objective", "text": "NMChatで ヘンディさんに 質問しよう" },
         { "t": "panel", "id": "shitsumon", "mode": "aoba-port:ask" },
         { "t": "clear-objective" },
@@ -90,7 +95,7 @@
           "t": "memo-add",
           "id": "shitsumon-adv-kata",
           "title": "聞き返しに 答える",
-          "text": "質問は 1つの メッセージに まとめる。聞き返されたら、すぐ 短く 答える（いつから・何を 試したか・何を 変えたか）。お礼には、どう 直したか（lsof → kill）も 書く。"
+          "text": "質問は 1つの メッセージに まとめる。聞き返されたら、すぐ 短く 答える（いつから・何を 試したか・何を 変えたか）。自分だけで プログラムを 止めない。先輩と 確かめる。お礼には、どう 直したかも 書く。"
         },
         { "t": "word-check" },
         {

@@ -156,7 +156,7 @@ async function runStage(page: Page, voice: boolean) {
   const wrongChoice = new Set<string>();
   const wrongDone = new Set<string>();
   // CI の 遅い 機械では 8分 近く かかる（2026-12-12。確かめる 中身は 同じ）
-  const deadline = Date.now() + 16 * 60 * 1000;
+  const deadline = Date.now() + 20 * 60 * 1000; // CI が 重い ときの 分も 見こむ（16分で 切れた。2026-12-18）
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
@@ -267,7 +267,8 @@ async function runStage(page: Page, voice: boolean) {
         waits.push(w);
         // 表を 見つける 目当ては 自動、電車を 選ぶ 目当ては 3段目だけ 手で 開く。
         if (w === "click:hyo" || w === "click:train-2") {
-          if (w === "click:train-2") {
+          // 同じ 目当てに もどった 2回目は、1回目に 開いた 3段目が 出た まま（学生が 開いた 段は 残す）
+          if (w === "click:train-2" && n === 0) {
             const near = page.getByTestId("objective-near-toggle");
             await expect(near).toBeVisible({ timeout: 15000 });
             await expect(page.getByTestId("hint-step-3")).toHaveCount(0);
@@ -352,7 +353,7 @@ const WAITS = [
 ];
 
 test("週末の 京都を 最初から 最後まで 通す（声なし・書いて 伝える）", async ({ page }) => {
-  test.setTimeout(17 * 60 * 1000);
+  test.setTimeout(21 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, false);
@@ -370,7 +371,7 @@ test("週末の 京都を 最初から 最後まで 通す（声なし・書い�
 });
 
 test("週末の 京都: 声の 会話（キーが ある 人）", async ({ page }) => {
-  test.setTimeout(17 * 60 * 1000);
+  test.setTimeout(21 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, true);

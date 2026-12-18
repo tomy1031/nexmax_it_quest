@@ -31,10 +31,25 @@ export async function judgeShitsumon(
     (f) => f.id !== PASTE_FIELD && rule.items[f.id]?.status !== "missing",
   );
   if (asked.length === 0) return rule;
+  // 上級は1つの文章で全欄を見る。エラー行を切り分けられないときは端末内の判定にする。
+  const error = fields.find((f) => f.id === PASTE_FIELD);
+  const shared = error && asked.every((f) => texts[f.id] === texts[PASTE_FIELD]);
+  let message: string | undefined;
+  if (shared) {
+    const lines = texts[PASTE_FIELD]!.split(/\r?\n/);
+    const markers = error.need.flatMap((n) => n.anyOf);
+    const keep = lines.filter((line) => !markers.some((k) => line.includes(k)));
+    if (keep.length === lines.length || !keep.join("").trim()) return rule;
+    message = keep.join("\n");
+  }
   const input = [
     `Situation: ${context}`,
-    "The learner wrote each part in Japanese:",
-    ...fields.map((f) => `[${f.id}] ${(texts[f.id] ?? "").trim() || "(empty)"}`),
+    ...(message
+      ? ["Check the requested parts of this one Japanese message (error omitted):", message]
+      : [
+          "The learner wrote each part in Japanese:",
+          ...asked.map((f) => `[${f.id}] ${(texts[f.id] ?? "").trim() || "(empty)"}`),
+        ]),
   ].join("\n");
   const criteria = {
     missing: "Not written, wrong, or rude.",
@@ -69,7 +84,7 @@ export async function judgeShitsumonFollow(
   apiKey: string,
   context: string,
   follow: ShitsumonFollow,
-  question: string,
+  _question: string,
   answer: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<ShitsumonItem & { source: "ai" | "rule" }> {
@@ -77,7 +92,6 @@ export async function judgeShitsumonFollow(
   if (rule.status === "missing" || !apiKey.trim()) return { ...rule, source: "rule" };
   const input = [
     `Situation: ${context}`,
-    `The learner's question in the chat: ${question.trim()}`,
     `The senior asked back: ${follow.ask}`,
     `The learner answered: ${answer.trim()}`,
   ].join("\n");

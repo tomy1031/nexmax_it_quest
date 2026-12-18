@@ -112,7 +112,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "風邪ですね。熱も ありそうです。",
+          "text": "体の 具合が 悪いのですね。",
           "pose": "guide"
         },
         {
@@ -162,6 +162,18 @@
           "who": "nexmax",
           "text": "仕事が 始まる 前に 連絡 できましたね。",
           "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "休む 理由は、本当の ことを 伝えます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "病気の 名前まで 書かなくても いいです。",
+          "pose": "guide"
         },
         {
           "t": "say",

@@ -676,8 +676,9 @@
         },
         {
           "t": "say",
-          "who": "hendy",
-          "text": "自分で 返事を 書きましょう。"
+          "who": "nexmax",
+          "text": "この 場面では、けがは ありません。",
+          "pose": "guide"
         },
         {
           "t": "say",

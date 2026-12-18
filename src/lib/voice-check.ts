@@ -38,6 +38,8 @@ const HEARD_ALIASES: ReadonlyMap<string, readonly string[]> = (() => {
 function matchesCandidate(normalizedHeard: string, candidate: string): boolean {
   const c = normalizeJa(candidate);
   if (!c) return false;
+  // 期限の「いつ？」と、頻度の「いつも」を区別する。空白を除いた「いつ もらえますか」は残す。
+  if (/^いつ$/.test(c)) return /いつ(?!も)|いつもら/.test(normalizedHeard);
   if (normalizedHeard.includes(c)) return true;
   const aliases = HEARD_ALIASES.get(c);
   return aliases ? aliases.some((alias) => normalizedHeard.includes(alias)) : false;

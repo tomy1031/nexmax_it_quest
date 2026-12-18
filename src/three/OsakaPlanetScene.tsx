@@ -1,9 +1,11 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type ReactNode, type MutableRefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { useSettings } from "@/lib/store";
 import type { Season } from "@/lib/season";
 import type { AreaTheme, TownArea } from "@/three/town-layout";
+import { FirstFrame } from "@/three/FirstFrame";
+import { LoadingScreen } from "@/ui/LoadingMeter";
 import { Merged } from "@/three/planet/merge";
 import { RiverTown, labelPoint } from "@/three/planet/RiverTown";
 import { LoopTrain } from "@/three/planet/rail";
@@ -43,6 +45,7 @@ export function OsakaPlanetScene<Id extends string | number>({
   onHoverArea: (area: AreaTheme | null) => void;
   pinElsRef: MutableRefObject<Partial<Record<AreaTheme, HTMLButtonElement | null>>>;
 }) {
+  const [ready, setReady] = useState(false);
   const low = useSettings((s) => s.quality) === "low";
   const dragRef = useRef({
     down: false,
@@ -166,7 +169,9 @@ export function OsakaPlanetScene<Id extends string | number>({
           onHoverArea={onHoverArea}
           pinElsRef={pinElsRef}
         />
+        {!ready && <FirstFrame onReady={() => setReady(true)} />}
       </Canvas>
+      {!ready && <LoadingScreen />}
       {children}
     </div>
   );

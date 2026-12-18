@@ -9,6 +9,7 @@ import {
 } from "@/app/admin/labels";
 import type { AnswerKind } from "@/lib/answers-rules";
 import { t, type UiKey } from "@/lib/t";
+import { LoadingMeter } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -172,6 +173,20 @@ export function Card({
   );
 }
 
+/** 読みこみ中も、ほかのタブや「もどる」は押せるようにする。 */
+export function AdminLoading({
+  label = "admin.loading",
+}: {
+  label?: "admin.loading" | "jiko.loading";
+}) {
+  return (
+    <div className="text-cocoa flex w-full min-w-0 flex-col gap-2 font-bold" role="status">
+      <RubyText text={t(label)} />
+      <LoadingMeter />
+    </div>
+  );
+}
+
 /** 答えの 読みこみの 状態（読みこみ中・読めなかった・まだ 無い）。 */
 export function AnswersNotice({ state }: { state: "loading" | "error" | "empty" }) {
   const key: UiKey =
@@ -181,13 +196,18 @@ export function AnswersNotice({ state }: { state: "loading" | "error" | "empty" 
         ? "admin.answersErr"
         : "admin.answersEmpty";
   return (
-    <p
+    <div
       className={`cream-box rounded-2xl px-4 py-3 font-extrabold ${state === "error" ? "text-[#c43a4b]" : "text-cocoa"}`}
       data-testid={`admin-answers-${state}`}
       role={state === "error" ? "alert" : "status"}
     >
       <RubyText text={t(key)} />
-    </p>
+      {state === "loading" && (
+        <div className="mt-2">
+          <LoadingMeter />
+        </div>
+      )}
+    </div>
   );
 }
 

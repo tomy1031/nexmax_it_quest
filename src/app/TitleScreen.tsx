@@ -8,6 +8,7 @@ import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { KANJI } from "@/lib/text/furigana";
 import { RubyText } from "@/ui/RubyText";
+import { LoadingStrip } from "@/ui/LoadingMeter";
 import { IconBookOpen, IconGearSolid, IconPlay } from "@/ui/icons";
 
 /**
@@ -38,6 +39,7 @@ export function TitleScreen() {
   const retryTeacher = !needsLogin && pendingTeacher?.kind === "teacher";
   const [loginState, setLoginState] = useState<"idle" | "opening" | "error">("idle");
   const opening = loginState === "opening";
+  const [artReady, setArtReady] = useState(false);
   const loginFailed = loginState === "error" || (loginState === "idle" && message === "retry");
   const cancelled = loginState === "idle" && message === "cancelled";
   const showLoginGuide = access === "login" && !opening && !loginFailed && !cancelled;
@@ -95,6 +97,9 @@ export function TitleScreen() {
 
   return (
     <main className="bg-deep relative h-full w-full overflow-hidden">
+      {(!artReady || checking || opening || (retryTeacher && adminStatus === "checking")) && (
+        <LoadingStrip />
+      )}
       <div
         className="[container-type:inline-size] absolute top-1/2 left-1/2 aspect-[16/9] -translate-x-1/2 -translate-y-1/2"
         style={{ width: "max(100vw, calc(100vh * 16 / 9))", fontFamily: "var(--font-sans)" }}
@@ -102,6 +107,8 @@ export function TitleScreen() {
         <img
           src={`${import.meta.env.BASE_URL}img/title/title.webp`}
           alt="NEXMAX IT QUEST"
+          onLoad={() => setArtReady(true)}
+          onError={() => setArtReady(true)}
           className="absolute inset-0 h-full w-full select-none"
           draggable={false}
         />

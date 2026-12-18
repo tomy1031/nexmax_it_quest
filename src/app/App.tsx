@@ -3,7 +3,7 @@ import { Redirect, Route, Router, Switch, useLocation, useSearch } from "wouter"
 import { TitleScreen } from "@/app/TitleScreen";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { StoryScreen } from "@/app/StoryScreen";
-import { StageSelect } from "@/app/StageSelect";
+import { LoadingScreen } from "@/ui/LoadingMeter";
 import { useSetupComplete } from "@/app/use-setup";
 import { isDevelopmentServer, isSupabaseConfigured, ROUTER_BASE } from "@/lib/env";
 import { useAuth } from "@/lib/auth";
@@ -16,9 +16,11 @@ import {
   type LoginReturnOutcome,
 } from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
-import { t } from "@/lib/t";
 import { Cheers } from "@/ui/Cheers";
 
+const StageSelect = lazy(() =>
+  import("@/app/StageSelect").then((m) => ({ default: m.StageSelect })),
+);
 const DiveScreen = lazy(() => import("@/app/DiveScreen"));
 const StageScreen = lazy(() => import("@/app/StageScreen"));
 const CertificatePage = lazy(() => import("@/app/CertificatePage"));
@@ -41,14 +43,6 @@ const KoeTimeScreen = lazy(() =>
   import("@/app/admin/KoeTime").then((m) => ({ default: m.KoeTimeScreen })),
 );
 
-function Loading() {
-  return (
-    <div className="grid h-full place-items-center text-white">
-      <p className="animate-pulse text-lg font-bold">{t("loading")}</p>
-    </div>
-  );
-}
-
 /** 本人確認が済むまで、体験の部品を表示しない。 */
 function NeedExperience({
   children,
@@ -59,7 +53,7 @@ function NeedExperience({
 }) {
   const access = useExperienceAccess();
   const ok = useSetupComplete();
-  if (access === "checking") return <Loading />;
+  if (access === "checking") return <LoadingScreen />;
   if (access !== "open" || (setup && !ok)) return <SaveDestination setup={access === "open"} />;
   return <>{children}</>;
 }
@@ -71,7 +65,7 @@ function SaveDestination({ setup }: { setup: boolean }) {
     const dest = storeLoginDestination(path, search);
     navigate(setup && dest ? "/settings?setup=1" : "/", { replace: true });
   }, [navigate, path, search, setup]);
-  return <Loading />;
+  return <LoadingScreen />;
 }
 
 // Supabase が URL の code を 消す 前に、ログインから 戻ったかを 覚える。
@@ -101,7 +95,7 @@ export function App() {
   // GitHub Pages では URL の頭にリポジトリの名前が付く（/nexmax_it_quest/stages など）
   return (
     <Router base={ROUTER_BASE}>
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<LoadingScreen />}>
         <Switch>
           <Route path="/" component={TitleScreen} />
           <Route path="/settings">
@@ -233,5 +227,5 @@ function LoginReturn({ outcome, onDone }: { outcome: LoginReturnOutcome; onDone:
     clearLoginDestination();
     go(dest.path);
   }, [outcome, authReady, session, isAdmin, adminStatus, setup, navigate, onDone]);
-  return <Loading />;
+  return <LoadingScreen />;
 }

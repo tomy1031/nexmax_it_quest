@@ -1,3 +1,4 @@
+import { LoadingStrip } from "@/ui/LoadingMeter";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { fetchOpenUntil } from "@/lib/app-settings";
@@ -57,6 +58,7 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
       className="pointer-events-auto absolute inset-0 z-20 grid place-items-center bg-[#3b2c23]/55 p-4"
       data-testid="lock"
     >
+      {checking && <LoadingStrip />}
       {words ? (
         <div className="glass-rainbow pop text-ink flex max-h-full w-full max-w-4xl flex-col gap-4 overflow-hidden rounded-[30px] p-5">
           <div className="flex items-center justify-between">

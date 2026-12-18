@@ -114,6 +114,26 @@ export function judgeShitsumonField(text: string, field: ShitsumonField): Shitsu
   const s = normalize(text);
   if (!s) return { status: "missing", fix: field.need[0]!.fix };
   const has = (any: readonly string[]) => any.some((w) => s.includes(normalize(w)));
+  // 1つの 投稿でも、相談の声かけは同じ文で見る。明日の予定や後半の依頼で割り当てない。
+  if (field.id === "jikan") {
+    const now = text
+      .split(/[。.!！?？\n]/)
+      .map(normalize)
+      .some(
+        (part) =>
+          !/(明日|あした|あす|明後日|あさって|来週|らいしゅう|来月|らいげつ|今度|こんど|今週|今月|[0-9]+時)/.test(
+            part,
+          ) &&
+          /か$/.test(part) &&
+          // 「いただけますか」は、時間をもらう・相談させてもらう依頼に限る。
+          (!/(?:いただけ|頂け)/.test(part) ||
+            /(?:(?:時間|じかん)(?:を|、)?|(?:相談|質問|話|そうだん|しつもん|はなし)(?:を)?させて)(?:いただけ|頂け)/.test(
+              part,
+            )) &&
+          field.need.every((n) => n.anyOf.some((w) => part.includes(normalize(w)))),
+      );
+    if (!now) return { status: "missing", fix: field.need[0]!.fix };
+  }
   const lack = field.need.find((n) => !has(n.anyOf));
   if (lack) return { status: "missing", fix: lack.fix };
   if (field.polite && !endsPolite(text)) return { status: "missing", fix: null, impolite: true };

@@ -23,7 +23,8 @@ import { fixtureStorageState } from "./playwright_auth_fixture.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT_DIR = join(ROOT, "e2e-screens", "ui-audit");
-const PORT = 4179;
+// ほかの 作業と preview の ポートが ぶつからない ように、AUDIT_PORT で かえられる
+const PORT = Number(process.env.AUDIT_PORT ?? 4179);
 
 const args = process.argv.slice(2);
 const urlArgIdx = args.indexOf("--url");

@@ -27,9 +27,9 @@ const strip = (s: string) => s.normalize("NFKC").replace(/\s+/g, "");
 
 const NO_BLOCKER = /^(?:特に|とくに)?(?:なし(?:です)?|ないです|ありません)[。！!]?$/;
 const NEGATED_WORK =
-  /(?:していません|してない|しません|しなかった|やっていません|やってない|やりません|やらなかった|できません|できなかった|できない|未着手|未完了|何も|なにも)/;
+  /(?:していません|してない|しません|しなかった|やっていません|やってない|やりません|やらなかった|できません|できなかった|できない|終わっていません|おわっていません|終わっていない|していない|(?:完了|かんりょう|終わり|おわり)(?:では|じゃ)(?:ない|ありません)|未着手|未完了|何も|なにも)/;
 const COMPLETED_WORK =
-  /(?:しました|した|やりました|やった|終わりました|終わった|完了|済み|おわりました|おわった|済ませ)/;
+  /(?:しました|(?<!あ)した|やりました|やった|終わりました|終わった|完了|済み|おわりました|おわった|(?:終わり|おわり)です|済ませ)/;
 const PLANNED_WORK = /(?:します|する|やります|やる|行います|行う|予定|よてい)/;
 
 /** この 日報は カンバンの 状態を 伝える。番号だけや 逆の 意味の 文は 正解に しない。 */
@@ -37,14 +37,22 @@ function nippoFacts(texts: WrapTexts): Record<WrapItemId, WrapStatus> {
   const { result: today, reason: tomorrow, next: blocker } = texts;
   const clauses = (text: string) =>
     strip(text)
-      .split(/[。！!？?]/)
+      .split(/[。！!？?]|[、,](?=#?\d+|予約|よやく|メール|めーる|バグ|ばぐ)/)
       .filter(Boolean);
   const doneTask =
-    /(?:#?(?:41|42)(?!\d)|(?:メール|めーる).*(?:テスト|てすと)|(?:バグ|ばぐ).*(?:イシュー|いしゅー))/;
-  const nextTask = /(?:#?43(?!\d)|(?:予約|よやく).*(?:テスト|てすと))/;
-  const finished = clauses(today).some(
-    (s) => doneTask.test(s) && !nextTask.test(s) && COMPLETED_WORK.test(s) && !NEGATED_WORK.test(s),
+    /(?:(?<!\d)#?(?:41|42)(?!\d)|(?:メール|めーる).*(?:テスト|てすと)|(?:バグ|ばぐ).*(?:イシュー|いしゅー))/;
+  const nextTask = /(?:(?<!\d)#?43(?!\d)|(?:予約|よやく).*(?:テスト|てすと))/;
+  const todayLines = clauses(today);
+  // Done が一つ合っても、To Do の作業まで完了と書けば、引き継ぐ人が困る。
+  const falseDone = todayLines.some(
+    (s) => nextTask.test(s) && COMPLETED_WORK.test(s) && !NEGATED_WORK.test(s),
   );
+  const finished =
+    !falseDone &&
+    todayLines.some(
+      (s) =>
+        doneTask.test(s) && !nextTask.test(s) && COMPLETED_WORK.test(s) && !NEGATED_WORK.test(s),
+    );
   const planned = clauses(tomorrow).some(
     (s) => nextTask.test(s) && !doneTask.test(s) && PLANNED_WORK.test(s) && !NEGATED_WORK.test(s),
   );

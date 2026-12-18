@@ -1,3 +1,4 @@
+import { LoadingStrip } from "@/ui/LoadingMeter";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { outfitEvent } from "@/lib/outfit";
@@ -25,7 +26,7 @@ import {
   MenuIconWords,
 } from "@/ui/icons";
 import { NMChat } from "@/ui/hud/NMChat";
-import { RouteMap } from "@/ui/hud/RouteMap";
+import { CommuteGuide } from "@/ui/hud/CommuteGuide";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
@@ -49,8 +50,14 @@ type View =
   | "certs";
 
 /** いつでも開けるメニュー（企画メモ「メニューから NMChat・路線図をいつでも確認可能に」）。 */
-export function Menu({ onClose }: { onClose: () => void }) {
-  const [view, setView] = useState<View>("list");
+export function Menu({
+  onClose,
+  initialMap = false,
+}: {
+  onClose: () => void;
+  initialMap?: boolean;
+}) {
+  const [view, setView] = useState<View>(initialMap ? "routemap" : "list");
   const [, navigate] = useLocation();
   const inventory = useGame((s) => s.inventory);
   const balance = useGame((s) => s.icocaBalance);
@@ -99,6 +106,17 @@ export function Menu({ onClose }: { onClose: () => void }) {
     setView("list");
   };
 
+  if (view === "routemap") {
+    return (
+      <div
+        className="pointer-events-auto absolute inset-0 z-30 grid place-items-center bg-[#23434a]/45 p-2"
+        data-testid="menu"
+      >
+        <CommuteGuide referenceOnly onDone={initialMap ? onClose : back} />
+      </div>
+    );
+  }
+
   return (
     <div
       className="pointer-events-auto absolute inset-0 z-30 grid place-items-center p-3"
@@ -110,6 +128,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
       }}
       data-testid="menu"
     >
+      {skipPending && <LoadingStrip />}
       {/* 設定は、ページを移らず上に重ねて開く（閉じたら同じ場面にもどる） */}
       {settings && (
         <div className="absolute inset-0 z-40" data-testid="menu-settings">
@@ -175,8 +194,9 @@ export function Menu({ onClose }: { onClose: () => void }) {
               />
               <Tile
                 icon={<MenuIconMap className="h-12 w-12" />}
-                label={t("menu.routemap")}
+                label={t("nav.menu")}
                 tone="bg-[linear-gradient(180deg,#88d4ff_0%,#5eb6fa_62%,#4da0ef_100%)] border-[#b3e4ff] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(36,112,188,0.22),0_6px_14px_rgba(77,160,239,0.28)]"
+                testid="menu-navigation"
                 onClick={() => setView("routemap")}
               />
               <Tile
@@ -242,11 +262,6 @@ export function Menu({ onClose }: { onClose: () => void }) {
             </div>
           )}
           {view === "nmchat" && <NMChat mode="view" onDone={() => setView("list")} />}
-          {view === "routemap" && (
-            <div className="rounded-2xl border-2 border-[#e6d4b3] bg-white p-2">
-              <RouteMap />
-            </div>
-          )}
           {view === "memo" && <MemoList />}
           {view === "items" && (
             <div className="flex flex-col gap-3">

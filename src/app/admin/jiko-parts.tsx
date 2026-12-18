@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { STATUS_COLOR, STATUS_LABEL } from "@/app/admin/jiko-labels";
+import { AdminLoading } from "@/app/admin/parts";
 import type { JikoRecord, JikoStatus } from "@/lib/jiko/rules";
 import { t, type UiKey } from "@/lib/t";
 import { avatarPortrait } from "@/three/portrait";
@@ -34,7 +35,7 @@ export function RosterList<R extends JikoRecord>({
     >
       {!loaded && (
         <li className="text-cocoa text-sm font-bold">
-          <RubyText text={t("jiko.loading")} />
+          <AdminLoading label="jiko.loading" />
         </li>
       )}
       {loaded && records.length === 0 && (
