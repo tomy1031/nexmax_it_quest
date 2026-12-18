@@ -2901,6 +2901,31 @@
         "need": 2,
         "retry": "『受付で 聞いて ください』と 書きましょう。"
       }
+    },
+    {
+      "id": "neon-aisatsu",
+      "partner": "kimura",
+      "voice": "Charon",
+      "optional": true,
+      "persona": "You are Mr. Kimura, the person in charge of the system at Neon Mall, a large shopping mall company. Today is the first day a new programmer from the IT company NextMake (ネクストメイク) works in your office on the 30th floor through SES. You greet them warmly. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "今日から よろしく お願いします。",
+          "hint": "%name%です。今日から よろしく お願いします。",
+          "check": [["よろしく", "ヨロシク"]],
+          "need": 1,
+          "retry": "名前と『よろしく お願いします』を 言います。"
+        }
+      ],
+      "closing": "はい。一緒に いい アプリを 作りましょう。",
+      "write": {
+        "ask": "今日から よろしく お願いします。",
+        "hint": "%name%です。今日から よろしく お願いします。",
+        "check": [["よろしく", "ヨロシク"]],
+        "need": 1,
+        "retry": "名前と『よろしく お願いします』を 書きましょう。"
+      }
     }
   ]
 }

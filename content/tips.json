@@ -1152,6 +1152,15 @@
       "en": "In in-house development (自社開発), your team decides everything: what to make, the price, and how much is free. If nobody buys it, no money comes in, so the team is also responsible for the result. You keep improving the service after release.",
       "image": "/img/nexmax/build.webp",
       "pose": "build"
+    },
+    {
+      "id": "himitsu",
+      "title": "見た ことは 秘密",
+      "text": "お客さまの 会社で 見た こと・聞いた ことは、秘密です。家族や 友だちにも 話しません。SNSにも 書きません。",
+      "more": "写真も 撮りません。画面や 資料が 写るからです。",
+      "en": "What you see and hear at a client's office is confidential. Do not talk about it with family or friends, and do not post about it on social media. Do not take photos in the office either: screens and documents can appear in the picture, even when you only wanted the view.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

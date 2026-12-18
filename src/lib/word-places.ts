@@ -114,6 +114,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "neon-tower": "office",
   "neon-lobby": "office",
   "neon-meeting": "office",
+  "neon-office": "office",
   "kyoto-eki": "station",
   inari: "kyoto",
   // 自社開発 IDO の 大阪城（観光地。町に 入れる）

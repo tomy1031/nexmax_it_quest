@@ -7583,7 +7583,11 @@
       "kind": "life",
       "jlpt": "N4",
       "example": "30階からの 景色は きれいです。",
-      "img": "keshiki.webp"
+      "img": "keshiki.webp",
+      "used": {
+        "text": "わあ、いい 景色です。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "toru",
@@ -7595,7 +7599,11 @@
       "kind": "life",
       "jlpt": "N4",
       "example": "会社の 中で 写真を 撮りません。",
-      "img": "toru.webp"
+      "img": "toru.webp",
+      "used": {
+        "text": "窓の 景色を、スマホで 撮りますか。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "himitsu",
@@ -7606,7 +7614,11 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "お客さまの 仕事は 秘密です。",
-      "img": "himitsu.webp"
+      "img": "himitsu.webp",
+      "used": {
+        "text": "ここで 見た ことは 秘密です。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "locker",
@@ -7617,7 +7629,11 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "スマホは ロッカーに 入れます。",
-      "img": "locker.webp"
+      "img": "locker.webp",
+      "used": {
+        "text": "スマホは ロッカーに 入れます。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "shiryo",
