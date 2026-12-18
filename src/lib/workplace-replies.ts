@@ -134,6 +134,21 @@ function takingPhoneMessage(step: number, text: string): boolean | undefined {
   return undefined;
 }
 
+/**
+ * 書いて 伝える 形は 1回で 両方を 書く（content/talks.json の write.retry「今 いない ことと、あとで 電話する ことを」）。
+ * 文の どれかが 不在の 報告で、どれかが 折り返しの 申し出なら 伝わる。
+ */
+function takingPhoneMessageWritten(text: string): boolean | undefined {
+  const parts = text
+    .split(/[。．.!！?？\n]+/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const away = parts.some((x) => takingPhoneMessage(0, x));
+  const callBack = parts.some((x) => takingPhoneMessage(1, x));
+  // 片方だけなら、決まった ことばの 組（席・外・折り返し）に まかせる（「ヘンディは いません。」だけは 通らない）。
+  return away && callBack ? true : undefined;
+}
+
 function handover(text: string): boolean {
   const s = normalizeJa(text);
   // 「紙のメモを作らない」ことと、「仕事を何も引き継がない」ことを分ける。
@@ -165,7 +180,8 @@ export function judgeWorkplaceReply(
   const s = normalizeJa(text);
   if (id === "jikan-kakunin" && step === 0) return meetingTime(text);
   if (id === "byoin-shinsatsu" && step === 2) return measuredTemperature(text);
-  if (id === "toritsugi-seki") return takingPhoneMessage(step, text);
+  if (id === "toritsugi-seki")
+    return writing ? takingPhoneMessageWritten(text) : takingPhoneMessage(step, text);
   if (id === "yukyu-sodan" && step === 2) return handover(text);
   if (step === 0 && (id === "lunch-enter" || id === "lunch2-enter")) {
     return TWO_GUESTS.test(s);

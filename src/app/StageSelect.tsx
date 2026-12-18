@@ -28,6 +28,7 @@ import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import irai from "@content/stages/irai.json";
+import ticket from "@content/stages/ticket.json";
 import stage3 from "@content/stages/stage3.json";
 import lunch from "@content/stages/lunch.json";
 import lunch2 from "@content/stages/lunch2.json";
@@ -135,6 +136,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   bosai: "smartphone",
   security: "pin",
   irai: "menu",
+  ticket: "magnifier",
   kintai: "clock",
   yukyu: "wave",
   toritsugi: "transfer",
@@ -345,6 +347,7 @@ function StageSelectView() {
   const stage2Open = isOpen(2);
   const securityOpen = isOpen("security");
   const iraiOpen = isOpen("irai");
+  const ticketOpen = isOpen("ticket");
   const kintaiOpen = isOpen("kintai");
   const yukyuOpen = isOpen("yukyu");
   const toritsugiOpen = isOpen("toritsugi");
@@ -644,8 +647,8 @@ function StageSelectView() {
             @media (min-width: 1120px) and (min-height: 650px) {
               .osaka-globe { right: 318px; }
               .osaka-route { position:absolute; right:20px; top:76px; bottom:16px;
-                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(52px,1fr); overflow-y:auto;
-                padding:10px; gap:4px; }
+                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(46px,1fr); overflow-y:auto;
+                padding:12px; gap:4px; }
               .osaka-route button { padding: 2px 10px; gap: 12px; }
               .osaka-route button > img { width: min(6.4vh,52px); height: min(6.4vh,52px); }
               .osaka-route .route-title { font-size: 14px; }
@@ -1626,6 +1629,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* はじめての チケット（2週目の 月曜日と 水曜日。docs/design/20_はじめてのチケット.md） */}
+                  {tab === "ticket" && (
+                    <StageTicketCard
+                      stageNo="ticket"
+                      badgeKey="select.ticket"
+                      stageId="ticket"
+                      stage={ticket}
+                      stops={TICKET_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dce8f6_0%,#eef4fb_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2f5f8f]"
+                      unlocked={ticketOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/ticket?from=${section}` : "/stage/ticket")
+                      }
+                    />
+                  )}
+
                   {/* 日本の 生活（先輩と ランチ。docs/design/08_ランチと飲み会.md） */}
                   {tab === "life" && (
                     <StageTicketCard
@@ -2395,6 +2417,13 @@ const IDO_SHIRU_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "office", key: "idoShiru.stop1" },
   { img: "smartphone", key: "idoShiru.stop2" },
   { img: "memo", key: "idoShiru.stop3" },
+];
+
+const TICKET_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "tkt.stop1" },
+  { img: "memo", key: "tkt.stop2" },
+  { img: "magnifier", key: "tkt.stop3" },
+  { img: "chat", key: "tkt.stop4" },
 ];
 
 const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [
