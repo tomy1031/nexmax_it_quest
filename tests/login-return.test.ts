@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLoginReturn } from "@/lib/login-return";
+import { isLoginReturn, safeLoginDestination } from "@/lib/login-return";
 
 describe("Google ログインから戻る", () => {
   it("GitHub Pages とサイト直下の許可済みURLを識別する", () => {
@@ -30,5 +30,12 @@ describe("Google ログインから戻る", () => {
     expect(isLoginReturn({ pathname: "/stages", search: "?code=example", hash: "" }, "")).toBe(
       false,
     );
+  });
+
+  it("管理者専用の画面共有レビュー URL を教師向けの戻り先として許可する", () => {
+    expect(safeLoginDestination("/admin/live-review")).toEqual({
+      path: "/admin/live-review",
+      kind: "teacher",
+    });
   });
 });
