@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { fixtureUser } from "../scripts/playwright_auth_fixture.mjs";
 
 /**
  * 仕事「Aoba：整理と 見積もり」（docs/design/19_案件の構成.md §15）を 通す。Gemini の キーは 無い（決まりで 判定する）。
@@ -49,7 +50,9 @@ const expectText = (page: Page, testid: string, text: string) =>
   expect.poll(() => plain(page, testid), { timeout: 20_000 }).toContain(text.replace(/\s+/g, ""));
 
 /** ステージ3の ミーティングの 保存（端末。ログインして いない 時の 名前）。 */
-const STAGE3_SAVE_KEY = "nexmax-it-quest:team-save:stage3:local:me:aoba-kickoff";
+// テストは ログイン 済み（playwright.config.ts）なので、保存の 名前と「聞いた 人」は ログインの id
+const ME = fixtureUser.id;
+const STAGE3_SAVE_KEY = `nexmax-it-quest:team-save:stage3:${ME}:aoba-kickoff`;
 
 async function open(page: Page, withSave: boolean) {
   await page.addInitScript(() => {
@@ -57,7 +60,7 @@ async function open(page: Page, withSave: boolean) {
   });
   await page.goto("/");
   await page.evaluate(
-    ([key, save]) => {
+    ([key, save, me]) => {
       localStorage.setItem(
         "nexmax-it-quest:settings",
         JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
@@ -70,12 +73,12 @@ async function open(page: Page, withSave: boolean) {
         localStorage.setItem(
           key!,
           JSON.stringify({
-            opened: { job1: { by: "local:me", q: "q1" }, cond: { by: "local:me", q: "q2" } },
+            opened: { job1: { by: me, q: "q1" }, cond: { by: me, q: "q2" } },
             undecided: ["photo"],
           }),
         );
     },
-    [STAGE3_SAVE_KEY, withSave] as const,
+    [STAGE3_SAVE_KEY, withSave, ME] as const,
   );
   await page.goto("/stage/aoba-seiri?fast=1");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
