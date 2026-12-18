@@ -50,7 +50,13 @@ test("canceling Google retains the word test on the next successful login", asyn
     async (route) => {
       const to = new URL(new URL(route.request().url()).searchParams.get("redirect_to")!);
       to.hash = "error=access_denied";
-      await route.fulfill({ status: 302, headers: { Location: to.href } });
+      // 302 で「#」つきの 先へ 送ると、CI で ページが 止まる ことが あった（URL も 空の まま 22分）。
+      // 小さな ページから 移る 形に して、ブラウザの 移動と 同じ 結果に する。
+      await route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: `<script>location.replace(${JSON.stringify(to.href)})</script>`,
+      });
     },
     { times: 1 },
   );

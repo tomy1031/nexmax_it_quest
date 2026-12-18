@@ -507,7 +507,7 @@
       "easy": "「〜する ことが できる」を 短く 言う 形です。",
       "en": "can do ... (potential form)",
       "used": {
-        "text": "メモは 右上で いつでも 見られます。",
+        "text": "NMChatは メニューから いつでも 見られます。",
         "where": "入社初日"
       },
       "example": "この チケットは スマホでも 確認できます。"
@@ -1004,8 +1004,8 @@
       "easy": "先輩や お客さまに、ていねいに お願いする 表現です。",
       "en": "could you please ...? (very polite request)",
       "used": {
-        "text": "もう一度 教えて いただけますか。",
-        "where": "文法ノート"
+        "text": "申し訳ありませんが、◯◯を 1日 のばして いただけますか？",
+        "where": "読み物「KhmerSabaiの 朝礼」"
       },
       "example": "この 画面を 確認して いただけますか。",
       "reference": {

@@ -1126,6 +1126,11 @@ for (const [path, data] of parsed) {
       if (b.t === "eat")
         for (const id of b.foods)
           if (!foodIds.has(id)) errors.push(`${w}: 料理「${id}」が content/foods.json に 無い`);
+      // 日付と 時間の 札の 字も 1行 30字まで（docs/design/21_行き方を調べる.md §1-1）
+      if (b.t === "time-card")
+        for (const x of [b.lead, b.note])
+          if (x && [...x].length > SAY_MAX)
+            errors.push(`${w}: 日付と 時間の 札の 字が ${SAY_MAX}字を こえる — 「${x}」`);
       if (b.t === "jump" && !sectionIds.has(b.to))
         errors.push(`${w}: jump 先「${b.to}」の場面が無い`);
       if (b.t === "choice") {

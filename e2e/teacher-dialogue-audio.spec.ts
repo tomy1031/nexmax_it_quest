@@ -63,6 +63,9 @@ test("狭い画面で全員が読み上げを切り替え、設定・役割・�
 
   await page.goto("/stage/stage1?fast=1&from=s00-yoru");
   await role(page, "student");
+  // 前の 日の 夜は、日付と 時間の 札（src/ui/hud/TimeCard.tsx）の あとに 言葉の 予告が 出る。
+  // 3D を 省いて いるので、場面の 用意は 台本の 待ちの 15秒が 過ぎてから 進む
+  await page.getByTestId("time-card-next").click({ timeout: 60_000 });
   await page.getByTestId("word-preview-go").click();
   const line = page.getByTestId("dialogue");
   const hud = page.getByTestId("hud-dialogue-audio");

@@ -170,3 +170,79 @@ describe("正答後の任意復唱", () => {
     }
   });
 });
+
+describe("実際に伝えた内容を場面ごとに確かめる", () => {
+  it.each([
+    ["朝9時45分です。", true],
+    ["午前９時４５分です。", true],
+    ["９：４５", true],
+    ["九時四十五分です。", true],
+    ["くじよんじゅうごふんです。", true],
+    ["9時45分に集合します。面接は10時です。", true],
+    ["面接は10時で、待ち合わせは9時45分です。", true],
+    ["19時45分ではなく、朝9時45分です。", true],
+    ["十九時四十五分です。", false],
+    ["19:45です。", false],
+    ["19時45分です。", false],
+    ["午後九時四十五分です。", false],
+    ["9時450分です。", false],
+    ["9時45分か10時です。", false],
+    ["9時45分ではありません。", false],
+    ["集合は10時で、面接は9時45分です。", false],
+    ["9時45分ですか？", false],
+  ])("待ち合わせ: %s → %s", (reply, ok) => {
+    expect(judgeWorkplaceReply("jikan-kakunin", 0, reply)).toBe(ok);
+    expect(judgeWorkplaceReply("jikan-kakunin", 1, reply)).toBeUndefined();
+  });
+
+  it.each([
+    ["37.8度です。", true],
+    ["３７．８度でした。", true],
+    ["熱は37度8分です。", true],
+    ["三十七度八分です。", true],
+    ["さんじゅうななどはちぶです。", true],
+    ["37,8", true],
+    ["のどです。", false],
+    ["90度です。", false],
+    ["137.8度です。", false],
+    ["37.85度です。", false],
+    ["37.8度ではありません。", false],
+    ["まだ測っていません。", false],
+  ])("前に読んだ体温計の数字: %s → %s", (reply, ok) => {
+    expect(judgeWorkplaceReply("byoin-shinsatsu", 2, reply)).toBe(ok);
+    expect(judgeWorkplaceReply("byoin-shinsatsu", 1, reply)).toBeUndefined();
+  });
+
+  it.each([
+    [0, "すみません。ヘンディは席を外しております。", true],
+    [0, "すみません。へんでぃはいま、せきをはずしております。", true],
+    [0, "申し訳ございませんが、ヘンディは席を外しております。", true],
+    [0, "ヘンディは今、席にいません。", true],
+    [0, "すみません。ヘンディは今いません。", true],
+    [0, "申し訳ありません。ただいま不在です。", true],
+    [0, "すみません。ヘンディは席を外しておりません。", false],
+    [0, "申し訳ありません。ヘンディは席にいます。", false],
+    [1, "折り返しお電話いたしましょうか。", true],
+    [1, "折り返しお電話を差し上げましょうか。", true],
+    [1, "こちらから後で電話してもいいですか。", true],
+    [1, "折り返しは必要ですか。", true],
+    [1, "折り返しは不要です。電話はいりません。", false],
+    [1, "折り返しお電話をお願いします。", false],
+    [1, "折り返しお電話いたします。", false],
+  ])("電話の %s 手目: %s → %s", (step, reply, ok) => {
+    expect(judgeWorkplaceReply("toritsugi-seki", step, reply)).toBe(ok);
+  });
+
+  it.each([
+    ["メモは作りません。", false],
+    ["仕事は引き継ぎません。", false],
+    ["仕事は田中さんに引き継ぎます。", true],
+    ["作業を田中さんにお願いします。", true],
+    ["メモを残します。", true],
+    ["チケットに作業を書きます。", true],
+    ["メモは作りませんが、チケットに作業を書きます。", true],
+  ])("休む日の仕事: %s → %s", (reply, ok) => {
+    expect(judgeWorkplaceReply("yukyu-sodan", 2, reply)).toBe(ok);
+    expect(judgeWorkplaceReply("yukyu-sodan", 1, reply)).toBeUndefined();
+  });
+});

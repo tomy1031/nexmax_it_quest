@@ -61,6 +61,12 @@
       "words": ["shiraberu", "maniau"],
       "beats": [
         {
+          "t": "time-card",
+          "day": -1,
+          "time": "21:00",
+          "note": "入社式の 前の 日"
+        },
+        {
           "t": "wear",
           "outfit": "pajama"
         },
@@ -106,12 +112,45 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "明日は 駅で 行き方を 案内します。"
+          "text": "今夜、地図で 会社への 行き方を 見ましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "地図で 会社への 行き方を 調べよう"
+        },
+        {
+          "t": "panel",
+          "id": "route-search"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "明日も 駅で 地図を 見られます。"
+        },
+        {
+          "t": "word-check"
         },
         {
           "t": "say",
           "who": "me",
           "text": "今日は もう 寝よう。おやすみなさい。"
+        },
+        {
+          "t": "fx",
+          "id": "go-to-bed"
+        },
+        {
+          "t": "pause",
+          "ms": 1500
+        },
+        {
+          "t": "sleep",
+          "from": "21:30",
+          "to": "7:00"
         }
       ]
     },
@@ -122,6 +161,13 @@
       "scene": "home",
       "spawn": "bed",
       "beats": [
+        {
+          "t": "time-card",
+          "day": 0,
+          "time": "7:00",
+          "lead": "次の 日の 朝",
+          "note": "入社式の 日"
+        },
         {
           "t": "wear",
           "outfit": "pajama"
@@ -691,7 +737,7 @@
           "t": "memo-add",
           "id": "route",
           "title": "行き方",
-          "text": "天王寺 → 本町で 乗りかえ → 阿波座"
+          "text": "天王寺 → 御堂筋線で 本町 → 中央線で 阿波座"
         }
       ]
     },

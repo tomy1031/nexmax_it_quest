@@ -1,3 +1,4 @@
+import { expectItinerary, searchCommute } from "./navigation-helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
@@ -15,12 +16,19 @@ type Play = {
   wordCheck: string[] | null;
   tip: string | null;
   focus: string | null;
+  timeCard: unknown;
 };
 type Dev = {
   play: () => Play;
   project: (x: number, y: number, z: number) => { x: number; y: number } | null;
 };
-type Saved = { leaveAt?: string; inventory?: string[]; icocaBalance?: number; passStart?: string };
+type Saved = {
+  leaveAt?: string;
+  inventory?: string[];
+  icocaBalance?: number;
+  passStart?: string;
+  commuteRoute?: string;
+};
 const play = (page: Page) =>
   page.evaluate(() => (window as unknown as { __quest: Dev }).__quest.play());
 const quest = (page: Page, fn: string, arg?: string | number) =>
@@ -77,7 +85,8 @@ async function until(page: Page, stop: (state: Play) => boolean) {
     if (p.wordPreview) await page.getByTestId("word-preview-go").click();
     else if (p.wordCheck) await quest(page, "closeWords");
     else if (p.tip) await page.getByTestId("tip-close").click();
-    else if (p.line || p.verdict || p.dream) await quest(page, "advance");
+    // 日付と 時間の 札（前の 日の 夜・次の 朝の はじめ）
+    else if (p.line || p.verdict || p.dream || p.timeCard) await quest(page, "advance");
     else if (p.choice && p.sectionId === "s09-train") await quest(page, "choose", 1);
     else if (p.waitingFor && !p.waitingFor.startsWith("ticket:"))
       await quest(page, "emit", p.waitingFor);
@@ -141,24 +150,49 @@ async function machine(page: Page, screenX: number, screenY: number, next: strin
   );
 }
 
-test("前夜はメッセージだけで進み、時刻の計算も地図も要らない", async ({ page }) => {
-  await open(page);
+async function openEveningMap(page: Page) {
   await until(page, (p) => p.panel?.id === "nmchat");
   await page.getByTestId("channel-onboarding").click();
   await page.getByTestId("nmchat-close").click();
+  await until(page, (p) => p.sectionId === "s00-yoru" && p.panel?.id === "route-search");
+  await expect(page.getByTestId("navigation-layout")).toHaveAttribute("data-nav-step", "place");
+}
+
+test("前夜に会社への行き方を検索でき、結果を保存せず翌朝に進む", async ({ page }) => {
+  await open(page);
+  await openEveningMap(page);
+  await expect(page.getByTestId("nav-close")).toBeVisible();
+  await searchCommute(page, "あわざ", true);
+  await expectItinerary(page);
+  await expect(page.getByTestId("commute-to-ticket")).toHaveCount(0);
+  await page.screenshot({ path: "e2e-screens/commute-evening-search.png" });
+  await page.getByTestId("nav-close").click();
   await until(page, (p) => p.sectionId === "s01-wake");
+  expect((await save(page)).commuteRoute).toBeFalsy();
   expect((await save(page)).leaveAt).toBe("8:00");
+});
+
+test("前夜の検索をスキップしても翌朝に進む", async ({ page }) => {
+  await open(page);
+  await openEveningMap(page);
+  await page.getByTestId("nav-close").click();
+  await until(page, (p) => p.sectionId === "s01-wake");
+  expect((await save(page)).commuteRoute).toBeFalsy();
 });
 
 test("案内のまま3Dの券売機で定期券を買い、チャージする", async ({ page }) => {
   test.setTimeout(150_000);
   await open(page, "s05-routemap");
   await until(page, (p) => p.panel?.id === "commute-guide");
-  const guide = page.getByTestId("commute-summary");
-  for (const station of ["天王寺", "本町", "阿波座"]) await expect(guide).toContainText(station);
-  await expect(page.getByTestId("routemap-box")).toHaveCount(0);
-  await page.screenshot({ path: "e2e-screens/commute-guided-summary.png" });
+  await searchCommute(page);
+  await expect(page.getByTestId("navigation-line-M")).toBeVisible();
+  await expect(page.getByTestId("navigation-line-C")).toHaveCount(1);
+  await expect(page.getByTestId("commute-to-ticket")).toHaveCount(0);
+  await page.getByTestId("nav-result").click();
+  await expectItinerary(page);
+  await page.screenshot({ path: "e2e-screens/commute-navigation-selected.png" });
   await page.getByTestId("commute-to-ticket").click();
+  expect((await save(page)).commuteRoute).toBe("tennoji-hommachi-awaza");
   await until(page, (p) => p.waitingFor === "ticket:purchased" && p.focus === "pass-machine");
   await waitForTicketCamera(page);
   await expect.poll(() => ticketScreens(page)).toContain("top");
@@ -211,28 +245,137 @@ test("本町では別の階段から戻り、中央線に乗りかえて阿波�
   expect((await save(page)).inventory).toContain("icoca-pass");
 });
 
-test("任意地図と大阪の路線は、買う前と買った後のメニューから読める", async ({ page }) => {
+test("任意地図と大阪の路線を見ても、入力と選択とフォーカスを保つ", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "s05-routemap");
   await until(page, (p) => p.panel?.id === "commute-guide");
-  await page.getByTestId("commute-open-map").click();
-  await expect(page.getByRole("button", { name: "天王寺", exact: true })).toBeDisabled();
-  await page.getByTestId("commute-open-osaka").click();
+  const input = page.getByTestId("nav-destination");
+  await input.fill("東京");
+  await expect(page.getByTestId("nav-empty")).toBeVisible();
+  await input.fill("あわざ");
+  const reference = page.getByTestId("nav-reference");
+  await reference.click();
   const overview = page.getByTestId("osaka-rail-overview");
-  for (const service of ["四つ橋線", "千日前線", "大阪環状線", "南海線"])
-    await expect(overview).toContainText(service);
-  await page.screenshot({ path: "e2e-screens/commute-guided-osaka.png" });
-  await page.getByTestId("commute-back").click();
+  const panel = page.getByTestId("nav-reference-panel");
+  await expect(panel.getByRole("button")).toHaveCount(3);
+  await expect(panel.locator("p, ul, ol")).toHaveCount(0);
+  await expect(panel.getByRole("link")).toHaveCount(2);
+  const image = overview.getByRole("img", { name: /JR/ });
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await page.screenshot({ path: "e2e-screens/commute-navigation-osaka.png" });
+  await page.getByTestId("nav-reference-close").press("Escape");
+  await expect(reference).toBeFocused();
+  await expect(input).toHaveValue("あわざ");
+  await page.getByTestId("nav-place").click();
+  await page.getByTestId("nav-directions").click();
+  await page.getByTestId("nav-walk").click();
+  await expect(page.getByRole("status").filter({ hasText: "電車" })).toBeVisible();
+  await expect(page.getByTestId("nav-result")).toHaveCount(0);
+  await page.getByTestId("nav-train").click();
+  await page.getByTestId("nav-result").click();
+  const layout = page.getByTestId("navigation-sheet");
+  const detail = page.getByTestId("nav-station-details");
+  await detail.locator("summary").click();
+  const scrollBefore = await layout.evaluate((element) => {
+    element.scrollTop = 90;
+    return element.scrollTop;
+  });
+  expect(scrollBefore).toBeGreaterThan(0);
+  await reference.click();
+  await page.getByTestId("nav-reference-close").click();
+  await expect(reference).toBeFocused();
+  await expect.poll(() => layout.evaluate((element) => element.scrollTop)).toBe(scrollBefore);
+  await expect(page.getByTestId("nav-details")).toBeVisible();
+  await expect(detail).toHaveJSProperty("open", true);
   await page.getByTestId("commute-to-ticket").click();
   await until(page, (p) => p.sectionId === "s06-ticket");
-  // 購入後のスナップショットから再開。
-  await open(page, "s07-gate", { inventory: ["icoca-pass"], icocaBalance: 1000 });
+  // 購入後のスナップショットから再開しても経路を見られる。
+  await open(page, "s07-gate", {
+    inventory: ["icoca-pass"],
+    icocaBalance: 1000,
+    commuteRoute: "tennoji-hommachi-awaza",
+  });
   await until(page, (p) => p.waitingFor === "click:gate-M");
   await page.getByTestId("hud-menu").click();
-  await page.getByRole("button", { name: /路線図/ }).click();
-  await page.locator("summary").filter({ hasText: "ほかの" }).click();
-  await expect(overview).toBeVisible();
+  await page.getByTestId("menu-navigation").click();
+  await expect(page.getByTestId("nav-details")).toContainText("本町");
+  await expect(page.getByTestId("commute-to-ticket")).toHaveCount(0);
 });
+
+for (const size of [
+  { width: 320, height: 680 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1280, height: 720 },
+]) {
+  test(`経路検索の表示：${size.width}×${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await open(page, "s05-routemap");
+    await until(page, (p) => p.panel?.id === "commute-guide");
+    await expect(page.getByTestId("navigation-line-M")).toHaveCount(0);
+    await expect(page.getByTestId("nav-destination")).toBeInViewport();
+    if (size.height >= 680)
+      await expect(
+        page.getByTestId("navigation-map").getByText("現在地", { exact: false }),
+      ).toBeInViewport({ ratio: 1 });
+    await page.screenshot({
+      path: `e2e-screens/navigation-search-${size.width}x${size.height}.png`,
+    });
+    await searchCommute(page, "Awaza");
+    const map = page.getByTestId("navigation-map");
+    await expect(map).toBeInViewport();
+    await expect(map.getByTestId("navigation-line-M")).toBeVisible();
+    await expect(map.getByTestId("navigation-line-C")).toHaveCount(1);
+    expect(
+      await map
+        .getByTestId("navigation-line-C")
+        .locator("polyline")
+        .last()
+        .evaluate((line) => (line as unknown as SVGGeometryElement).getTotalLength()),
+    ).toBeGreaterThan(1);
+    await expect(map.getByTestId("navigation-walk")).toBeVisible();
+    await expect(map.getByTestId("navigation-line-T")).toHaveCount(0);
+    if (size.width <= 390) {
+      const sheetBox = await page.getByTestId("navigation-sheet").boundingBox();
+      const mapBox = await map.boundingBox();
+      expect(sheetBox!.y).toBeGreaterThanOrEqual(mapBox!.y + mapBox!.height);
+    }
+    await page.screenshot({
+      path: `e2e-screens/navigation-result-${size.width}x${size.height}.png`,
+    });
+    await expectItinerary(page);
+    if (size.width <= 390) {
+      await expect(page.getByTestId("nav-details").locator("[data-step=arrival]")).toBeInViewport({
+        ratio: 0.7,
+      });
+    }
+    const stationDetails = page.getByTestId("nav-station-details");
+    await expect(stationDetails).toHaveJSProperty("open", false);
+    await expect(page.getByTestId("nav-stops-M")).toBeHidden();
+    await expect(map.getByTestId("navigation-line-M")).toBeVisible();
+    await page.getByTestId("nav-result").click();
+    await expect(page.getByTestId("commute-to-ticket")).toBeInViewport();
+    await page.screenshot({
+      path: `e2e-screens/navigation-details-${size.width}x${size.height}.png`,
+    });
+    const stops = page.getByTestId("nav-stops-M");
+    await stationDetails.locator("summary").press("Enter");
+    await expect(stationDetails).toHaveJSProperty("open", true);
+    await expect(stops.locator("li")).toHaveCount(6);
+    await expect(stops.locator("li").first()).toContainText("M23");
+    await expect(stops.locator("li").nth(1)).toContainText("動物園前");
+    await expect(stops.locator("li").nth(4)).toContainText("心斎橋");
+    await expect(stops.locator("li").last()).toContainText("M18");
+    await expect(page.getByTestId("nav-stops-C").locator("li")).toHaveCount(2);
+    await expect(page.getByTestId("nav-stops-C")).toContainText("C15");
+    await expect(map.getByTestId("navigation-line-M")).toBeInViewport();
+    await stationDetails.locator("summary").press("Enter");
+    await expect(stationDetails).toHaveJSProperty("open", false);
+    await expect(page.getByTestId("nav-stops-M")).toBeHidden();
+  });
+}
 
 test("購入・チャージ後の券売機を再開しても二重購入にならない", async ({ page }) => {
   await open(page, "s06-ticket", {

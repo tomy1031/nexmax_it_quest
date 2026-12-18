@@ -8,6 +8,7 @@ import { outfitBranch, outfitEvent } from "@/lib/outfit";
 import { planTrip, tripVars } from "@/lib/commute";
 import { RECOMMENDED_LEAVE } from "@/lib/guided-commute";
 import { objectiveAutomaticHintCount, objectiveHintLevel } from "@/lib/hint-ladder";
+import { gameDate } from "@/lib/season";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
@@ -163,7 +164,10 @@ export class StageRunner {
         jumped = false;
         await this.enterSection(section, section.chapter !== lastChapter, reset);
         lastChapter = section.chapter;
-        await this.runBeats(section.beats);
+        // 最初の こまの 日付と 時間の 札は、enterSection の 中で もう 出した
+        await this.runBeats(
+          section.beats[0]?.t === "time-card" ? section.beats.slice(1) : section.beats,
+        );
         // 台本に word-check が なければ、場面の 終わりに 出す
         await this.wordCheck();
         useGame.getState().finishSection(stage.id, section.id);
@@ -213,6 +217,13 @@ export class StageRunner {
     if (!sameScene) {
       await this.waitScene();
     }
+    // 場面の 始めの 幕（日付と 時間の 札）は、章の 札・ことばの 予告より 前に 出す。
+    // 札が 無ければ、前の 場面で 寝た あとの 暗い 幕を ここで 消す（いつまでも 暗く ならない ように）
+    // （止めた 古い 台本が 3D の 待ちの 15秒の 後に ここへ 来る ことが あるので、先に 確かめる）
+    this.check();
+    const first = section.beats[0];
+    if (first?.t === "time-card") await this.runBeat(first);
+    else usePlay.setState({ curtain: false });
     if (newChapter) {
       await this.sleep(1600);
       usePlay.setState({ chapterBanner: null });
@@ -552,6 +563,36 @@ export class StageRunner {
         await this.waitFor("next");
         this.check();
         usePlay.setState({ dream: null, dayClock: null });
+        return;
+      }
+      case "time-card": {
+        const base = gameDate();
+        const date = new Date(base.getFullYear(), base.getMonth(), base.getDate() + beat.day);
+        usePlay.setState({
+          dream: [],
+          dreamImage: null,
+          dreamTitle: null,
+          timeCard: { date, time: beat.time, lead: beat.lead, note: beat.note },
+          clock: beat.time,
+        });
+        await this.waitFor("next");
+        this.check();
+        usePlay.setState({ dream: null, timeCard: null, curtain: false });
+        return;
+      }
+      case "sleep": {
+        // テスト（fast）でも 写真を とれる ように 少し 長く 残す
+        const ms = this.opts.fast ? 6000 : (beat.ms ?? 5200);
+        usePlay.setState({
+          dream: [],
+          dreamImage: null,
+          dreamTitle: null,
+          sleep: { from: beat.from, to: beat.to, ms },
+          clock: beat.from,
+        });
+        await new Promise((r) => window.setTimeout(r, ms));
+        this.check();
+        usePlay.setState({ dream: null, sleep: null, curtain: true, clock: beat.to });
         return;
       }
       case "word-check":

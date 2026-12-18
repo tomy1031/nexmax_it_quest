@@ -27,6 +27,7 @@ import { HintGlow, LadderSteps } from "@/ui/hud/HintLadder";
 import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
 import { DayClockOverlay } from "@/ui/hud/DayClockPanels";
+import { TimeOverlays } from "@/ui/hud/TimeCard";
 import { WordCheck } from "@/ui/hud/WordCheck";
 import { LockScreen } from "@/ui/hud/LockScreen";
 import { TrustCupHud } from "@/ui/TrustCup";
@@ -41,11 +42,24 @@ const BASE = import.meta.env.BASE_URL;
  */
 export function Hud() {
   const [menu, setMenu] = useState(false);
+  const [startOnMap, setStartOnMap] = useState(false);
   const line = usePlay((s) => s.line);
   const verdict = usePlay((s) => s.verdict);
   const dream = usePlay((s) => s.dream);
   const wordCard = usePlay((s) => Boolean(s.wordCard || s.why));
   const nippo = useNippoOpen((s) => Boolean(s.open));
+
+  useEffect(
+    () =>
+      questEvents.on((event) => {
+        if (event !== "click:route-map") return;
+        const stage = usePlay.getState();
+        if (stage.stageId !== "stage1" || stage.panel || stage.line || stage.lock) return;
+        setStartOnMap(true);
+        setMenu(true);
+      }),
+    [],
+  );
 
   // スペース・エンターで「つぎへ」（ことばの カードが 開いて いる 間は 進めない）
   useEffect(() => {
@@ -76,7 +90,10 @@ export function Hud() {
           <button
             type="button"
             className="btn btn-ghost pointer-events-auto shrink-0 px-3"
-            onClick={() => setMenu(true)}
+            onClick={() => {
+              setStartOnMap(false);
+              setMenu(true);
+            }}
             data-testid="hud-menu"
             data-cheer-target
           >
@@ -105,13 +122,15 @@ export function Hud() {
       <Choice />
       <Verdict />
       <Dream />
+      {/* 日付と 時間の 札・寝て いる 間の 幕（台本の time-card・sleep。docs/design/21_行き方を調べる.md §1-1） */}
+      <TimeOverlays />
       <TipCard />
       <Panels />
       <WordPreview covered={menu || nippo} />
       <WordCheck />
       <LockScreen />
       <NippoLayer />
-      {menu && <Menu onClose={() => setMenu(false)} />}
+      {menu && <Menu onClose={() => setMenu(false)} initialMap={startOnMap} />}
       <WordHelp />
       {/* ことばの カードは、メニュー・パネル・豆知識の 上にも 出す */}
       <WordCard />
@@ -506,7 +525,10 @@ function Dream() {
   const dreamImage = usePlay((s) => s.dreamImage);
   const dreamTitle = usePlay((s) => s.dreamTitle);
   const [imgOk, setImgOk] = useState(true);
+  // 日付と 時間の 札・寝て いる 間も 同じ「つぎへ」の 待ち（dream を 空に する）。出すのは TimeOverlays
+  const timed = usePlay((s) => Boolean(s.timeCard || s.sleep));
   if (dayClock) return <DayClockOverlay />;
+  if (timed) return null;
   if (!dream) return null;
   const showImg = Boolean(dreamImage) && imgOk;
   // 絵があり、位置の決まった名前は絵の中に。それ以外は下に絵文字つきで並べる。

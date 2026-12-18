@@ -3,7 +3,7 @@ import ameJson from "@content/stages/ame.json";
 import { playSfx } from "@/lib/audio";
 import { placePlayer, player } from "@/three/player";
 import { onFx } from "@/stages/events";
-import { usePlay } from "@/stages/play-store";
+import { probes, usePlay } from "@/stages/play-store";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
@@ -106,6 +106,8 @@ const UMBRELLA_STAND: [number, number, number] = [2.35, 0, 2.0];
  * 玄関に 傘立てを 置き、押すと 傘を 持つ（fx take-umbrella）。カレンダーは 雨の 朝の 日（入社式の 印は 無し）。
  * night: 入社式の 前の 日の 夜（ステージ1の s00-yoru。地図の 画面で 行き方を 調べる。docs/design/21_行き方を調べる.md）。
  * ステージ1では、夜に 決めた 家を 出る 時間を 玄関の ドアの メモ（3D）に 出す（朝も 見える。必ず守るルール10）。
+ * 夜は カレンダーが 3月31日（入社式の 前の 日）、目覚ましは 台本の 時刻（21:00）。fx go-to-bed で 明かりを 消して ベッドで 寝る
+ * （日付と 時間が 進んだ ことが 分かる ように。tomy さん 2026-12-16。docs/design/21_行き方を調べる.md §1-1）。
  */
 export function HomeScene({
   rain = false,
@@ -170,6 +172,9 @@ export function HomeScene({
     [],
   );
 
+  // 3D の 目覚ましの 時刻（台本の time-card・sleep が 決める。決めて いなければ 夜は 21:00、朝は 7:00）
+  const clock = usePlay((s) => s.clock) ?? (night ? "21:00" : "7:00");
+  const [lightsOff, setLightsOff] = useState(false);
   // はじめ（目覚まし）は、ベッドで寝ている。fx wake-up で起きて、ベッドの横に立つ
   const [sleeping, setSleeping] = useState(() => usePlay.getState().sectionId === "s01-wake");
   useEffect(() => {
@@ -178,6 +183,15 @@ export function HomeScene({
       if (sleeping) player.pose = { kind: "sleep", pos: SLEEP_POS, yaw: 0 };
     }, 0);
     const off = onFx((id) => {
+      if (id === "go-to-bed") {
+        // 前の 日の 夜: 明かりを 消して、ベッドで 寝る
+        setSleeping(true);
+        setLightsOff(true);
+        player.target = null;
+        player.path = [];
+        player.pose = { kind: "sleep", pos: SLEEP_POS, yaw: 0 };
+        return;
+      }
       if (id !== "wake-up") return;
       setSleeping(false);
       placePlayer(-1.35, -1.3, Math.PI / 2);
@@ -306,7 +320,9 @@ export function HomeScene({
 
   return (
     <>
-      {dark ? (
+      {lightsOff ? (
+        <Lights preset="room-off" />
+      ) : dark ? (
         <>
           <hemisphereLight args={["#e4e4ff", "#a699af", 1.43]} />
           <directionalLight position={[2, 8, 4]} intensity={0.95} color="#dfe5ff" />
@@ -448,7 +464,7 @@ export function HomeScene({
         rain={rain}
         night={dark}
       />
-      <Calendar day={rain ? AME_DAY : yubin ? YUBIN_DAY : undefined} />
+      <Calendar day={rain ? AME_DAY : yubin ? YUBIN_DAY : undefined} eve={night} />
       {yubin && <YubinHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (
@@ -479,14 +495,15 @@ export function HomeScene({
             position={[0.063, 0.065, 0]}
             rotation={[0, Math.PI / 2, 0]}
             emissive
-            deps={[ringing, blink]}
+            deps={[ringing, blink, clock]}
             draw={(ctx, w, h) => {
+              probes.clock = clock;
               ctx.fillStyle = "#0b0b0e";
               ctx.fillRect(0, 0, w, h);
               ctx.fillStyle = ringing && !blink ? "#4a1414" : "#ff3b2f";
-              ctx.font = `800 ${h * 0.8}px monospace`;
+              ctx.font = `800 ${h * (clock.length > 4 ? 0.7 : 0.8)}px monospace`;
               ctx.textAlign = "center";
-              ctx.fillText("7:00", w / 2, h * 0.82);
+              ctx.fillText(clock, w / 2, h * 0.82);
             }}
           />
         </group>
@@ -748,18 +765,28 @@ function drawRainOnGlass(ctx: CanvasRenderingContext2D, w: number, h: number) {
 /**
  * カレンダー（入社式の日に赤い丸。ゲームの中の日 = 4月1日）。
  * day（"MM-DD"）を わたすと その 日に 赤い 丸（雨の 朝）。入社式の 字は 出さない。
+ * eve: 入社式の 前の 日の 夜（3月31日。赤い 丸は 無く、下に「あしたは 入社式」）。朝の 場面では 4月1日に めくれて いる。
  */
-function Calendar({ day }: { day?: string }) {
+function Calendar({ day, eve = false }: { day?: string; eve?: boolean }) {
   const base = gameDate();
   const [dm, dd] = (day ?? "").split("-").map(Number);
-  const d = day && dm && dd ? new Date(base.getFullYear(), dm - 1, dd) : base;
+  const d = eve
+    ? new Date(base.getFullYear(), base.getMonth(), base.getDate() - 1)
+    : day && dm && dd
+      ? new Date(base.getFullYear(), dm - 1, dd)
+      : base;
   return (
     <CanvasPanel
       width={0.5}
       height={0.6}
       ppm={600}
       position={[-1.45, 1.75, -2.797]}
+      fontText={
+        t("home.calMonth", { m: d.getMonth() + 1 }) + t(eve ? "home.calNoteEve" : "home.calNote")
+      }
+      deps={[eve, day]}
       draw={(ctx, w, h) => {
+        probes.calendar = `${d.getMonth() + 1}-${d.getDate()}`;
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, w, h);
         // 上の帯（月）。濃い地なので字とふりがなは白
@@ -776,6 +803,15 @@ function Calendar({ day }: { day?: string }) {
         ctx.font = `800 ${h * 0.34}px ${FONT_FAMILY}`;
         ctx.textAlign = "center";
         ctx.fillText(String(d.getDate()), w / 2, h * 0.66);
+        if (eve) {
+          drawRuby(ctx, t("home.calNoteEve"), w / 2, h * 0.92, {
+            size: h * 0.075,
+            color: "#c8323c",
+            rubyColor: "#c8323c",
+            align: "center",
+          });
+          return;
+        }
         ctx.strokeStyle = "#e0323c";
         ctx.lineWidth = h * 0.02;
         ctx.beginPath();

@@ -1,3 +1,5 @@
+import stage1 from "@content/stages/stage1.json";
+import asakaiArticle from "@content/library/articles/asakai_team.json";
 import { describe, expect, it } from "vitest";
 import { defaultGrammarFilter, GRAMMAR, selectGrammar } from "@/lib/grammar";
 import { grammarEntry, grammarFile } from "@/content/schema";
@@ -68,6 +70,16 @@ describe("文法ノート（みんなの日本語 初級 第2版）", () => {
     else expect(matches).toEqual([]);
     expect(others.map((g) => [g.id, g.reference?.kind])).toEqual([[ref, kind]]);
     expect(grammarEntry.safeParse({ ...others[0], minna: scope }).success).toBe(false);
+  });
+
+  it("可能形と丁寧な依頼の用例は、実際のステージと読み物にある", () => {
+    const potential = GRAMMAR.find((g) => g.id === "kanoukei")!;
+    expect(JSON.stringify(stage1)).toContain(potential.used.text);
+    expect(potential.minna).toBe(27);
+    const request = GRAMMAR.find((g) => g.id === "te-itadakemasuka")!;
+    expect(JSON.stringify(asakaiArticle)).toContain(request.used.text);
+    expect(request.used.where).toContain(asakaiArticle.title);
+    expect(request.reference).toMatchObject({ kind: "related", lessons: [26] });
   });
 
   it("空白・波ダッシュ・全半角をそろえて検索。似た表現を課で見分けられる", () => {

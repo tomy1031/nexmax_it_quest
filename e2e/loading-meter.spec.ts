@@ -133,6 +133,8 @@ test("縦画面でタイトルからステージ選択を経て仕事を開き�
   stage.resume();
   await expect(page.getByTestId("world")).toBeVisible({ timeout: 45_000 });
   await ready(page);
+  // ステージ1 の 最初（前の 日の 夜）は、日付と 時間の 札の あとに 言葉の 予告が 出る
+  await page.getByTestId("time-card-next").click({ timeout: 45_000 });
   await expect(page.getByTestId("word-preview-go")).toBeVisible({ timeout: 45_000 });
   await page.getByTestId("word-preview-go").click();
   await expect(page.getByTestId("word-preview")).toHaveCount(0);
@@ -166,3 +168,62 @@ for (const route of ["koe", "jiko"]) {
     await ready(page);
   });
 }
+
+const OFFICE_MODEL = "**/models/jp/office/steel-desk.glb";
+const OFFICE_START = "/stage/stage2?from=s01-tester-start";
+
+function stagesProgress(page: Page) {
+  return page.evaluate(() => {
+    const game = localStorage.getItem("nexmax-it-quest:game");
+    return game ? JSON.parse(game).state.stages : null;
+  });
+}
+
+test("3Dの素材が二度読み込めなくても、同じ場面からやり直せる", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 620 });
+  await profile(page);
+  let requests = 0;
+  await page.route(OFFICE_MODEL, async (route) => {
+    if (++requests <= 2) await route.abort("failed");
+    else await route.continue();
+  });
+  await page.goto(OFFICE_START);
+  const error = page.getByTestId("scene-load-error");
+  const retry = page.getByTestId("scene-load-retry");
+  await expect(error).toBeVisible({ timeout: 45_000 });
+  await expect(error).not.toContainText(/\.glb|https?:/);
+  await expect(retry).toBeFocused();
+  await ready(page);
+  const progress = await stagesProgress(page);
+  const url = page.url();
+  await retry.press("Enter");
+  await expect.poll(() => requests).toBe(2);
+  await expect(error).toBeVisible({ timeout: 45_000 });
+  await expect(retry).toBeFocused();
+  await expect(page.getByTestId("scene-load-exit")).toBeVisible();
+  await ready(page);
+  if (process.env.LOADING_SHOTS)
+    await page.screenshot({ path: "e2e-screens/loading-recovery.png" });
+  const modelResponse = page.waitForResponse(OFFICE_MODEL);
+  await retry.click();
+  expect((await modelResponse).ok()).toBe(true);
+  await expect(page.getByTestId("world")).toBeVisible({ timeout: 45_000 });
+  await expect(error).toHaveCount(0);
+  await ready(page);
+  expect(requests).toBe(3);
+  expect(page.url()).toBe(url);
+  expect(await stagesProgress(page)).toEqual(progress);
+});
+
+test("3Dの素材を読み込めないときは、記録を残してステージを選び直せる", async ({ page }) => {
+  await profile(page);
+  await page.route(OFFICE_MODEL, (route) => route.abort("failed"));
+  await page.goto(OFFICE_START);
+  await expect(page.getByTestId("scene-load-error")).toBeVisible({ timeout: 45_000 });
+  const progress = await stagesProgress(page);
+  await page.getByTestId("scene-load-exit").click();
+  await expect(page).toHaveURL(/\/stages$/);
+  await expect(page.getByTestId("osaka-planet-screen")).toBeVisible({ timeout: 45_000 });
+  await ready(page);
+  expect(await stagesProgress(page)).toEqual(progress);
+});

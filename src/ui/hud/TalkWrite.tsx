@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Talk } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import { useGame } from "@/lib/store";
@@ -6,6 +6,7 @@ import { fill, t, type UiKey } from "@/lib/t";
 import {
   conflictsWithTask,
   isTalkPattern,
+  requestsReplay,
   talkRetryCue,
   TALK_STUCK_AFTER,
 } from "@/lib/talk-feedback";
@@ -31,13 +32,23 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
   const retryCue = talkRetryCue(fill(w.retry ?? "", vars), model, true);
   const [text, setText] = useState("");
   const [hint, setHint] = useState(false);
-  const [result, setResult] = useState<"ok" | "retry" | null>(null);
+  const [result, setResult] = useState<"ok" | "retry" | "replay" | null>(null);
+  const lastWrittenAnswer = useRef("");
+  const entry = useRef<HTMLInputElement>(null);
   /** うまく いかなかった 回数（3回で お手本と「つぎへ 進む」を 出す。行き止まりに しない）。 */
   const [fails, setFails] = useState(0);
   const practiceModel =
     result === "ok" ? politePracticeModel(talk, 0, text, profile.name, true) : null;
 
   const check = () => {
+    // 聞き返しは答えではない。問い・進み具合・最後の下書きはそのままにする。
+    if (requestsReplay(text)) {
+      setResult("replay");
+      setText(lastWrittenAnswer.current);
+      entry.current?.focus();
+      return;
+    }
+    lastWrittenAnswer.current = text;
     const ok =
       !conflictsWithTask(talk.id, 0, text) &&
       (judgeWorkplaceReply(talk.id, 0, text, profile.name, true) ??
@@ -109,11 +120,14 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
           )}
           <div className="flex flex-wrap items-center gap-3">
             <input
+              ref={entry}
               type="text"
               lang="ja"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              aria-describedby={result === "retry" ? "talk-write-feedback" : undefined}
+              aria-describedby={
+                result === "retry" || result === "replay" ? "talk-write-feedback" : undefined
+              }
               onKeyDown={(e) => {
                 if (
                   e.key === "Enter" &&
@@ -142,6 +156,16 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
               </button>
             )}
           </div>
+          {result === "replay" && (
+            <p
+              id="talk-write-feedback"
+              role="status"
+              className="text-cocoa text-base font-bold"
+              data-testid="talk-replay"
+            >
+              <RubyText text={t("talk.feedback.repeat")} />
+            </p>
+          )}
           {result === "retry" && (
             <p
               id="talk-write-feedback"
