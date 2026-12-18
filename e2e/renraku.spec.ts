@@ -207,9 +207,11 @@ test("声（にせの 相手）: 型を 見て 言う で 3回 言えない → 
   // 2回目: 聞こえない
   await say();
   await expect(page.getByTestId("tsutaeru-unclear")).toBeVisible();
-  // 3回目: 足りない → 見本を いっしょに 読む
+  // 3回目: 足りない → 見本を いっしょに 読む（CI が 重い ときは 判定が 出るまで 5秒を こえる ことが ある）
   await say();
-  await expect(page.getByTestId("tsutaeru-verdict")).toHaveAttribute("data-ok", "false");
+  await expect(page.getByTestId("tsutaeru-verdict")).toHaveAttribute("data-ok", "false", {
+    timeout: 15_000,
+  });
   await expect(page.getByTestId("tsutaeru-together")).toBeVisible();
   await expect(page.getByTestId("tsutaeru-kata")).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/renraku-8-together.png` });

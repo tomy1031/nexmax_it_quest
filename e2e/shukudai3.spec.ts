@@ -14,7 +14,9 @@ mkdirSync(SHOTS, { recursive: true });
 
 async function seed(page: Page) {
   await page.evaluate(() => {
-    localStorage.clear();
+    // ログインの 保存（playwright.config.ts の テスト用 ログイン）は 消さない。アプリの 保存だけ 消す
+    for (const k of Object.keys(localStorage))
+      if (k.startsWith("nexmax-it-quest:")) localStorage.removeItem(k);
     localStorage.setItem(
       "nexmax-it-quest:game",
       JSON.stringify({
@@ -236,6 +238,10 @@ test("先生: 休みの 週・書き取り6・第24週の 声で 言う・半年
   );
   await page.goto("/");
   await seed(page);
+  // 先生の 画面は 先生の ログイン だけ（テスト用の サーバーは この cookie で 先生に する）
+  await page.evaluate(() => {
+    document.cookie = "fixture-instructor=1; path=/";
+  });
   await page.goto("/admin");
   await page.getByTestId("admin-tab-homework").click();
 
