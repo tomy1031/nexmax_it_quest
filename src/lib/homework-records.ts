@@ -129,3 +129,67 @@ export async function saveSkitRecord(
     return "local";
   }
 }
+
+/**
+ * 全部の スキットの 記録を まとめて 読む（半年の 記録の 表。docs/design/05_先生の画面.md §15）。
+ * スキットの id → 学生ごとの 状態。DB が 読めない ときは この 端末の 分。
+ */
+export async function loadAllSkitRecords(
+  classKey: string,
+  ids: readonly string[],
+): Promise<{ where: "db" | "local"; bySkit: Record<string, SkitRecords> }> {
+  const local = readLocal(classKey);
+  const group = (
+    rows: readonly { profile_id: string; skit_id: string; status: string; updated_at: string }[],
+  ) => {
+    const raw: Record<string, Record<string, unknown>> = {};
+    for (const r of rows)
+      (raw[r.skit_id] ??= {})[r.profile_id] = { status: r.status, at: r.updated_at };
+    return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, cleanSkitRecords(v)]));
+  };
+  const fake = fakeProgress();
+  if (fake)
+    return fake.skitRows
+      ? { where: "db", bySkit: group(fake.skitRows) }
+      : { where: "local", bySkit: local };
+  if (!useAuth.getState().session || ids.length === 0) return { where: "local", bySkit: local };
+  try {
+    const supabase = await supabaseClient();
+    const { data, error } = await supabase
+      .from(TABLE)
+      .select("profile_id,skit_id,status,updated_at")
+      .in("profile_id", [...ids]);
+    if (error || !Array.isArray(data)) return { where: "local", bySkit: local };
+    return {
+      where: "db",
+      bySkit: group(
+        data as { profile_id: string; skit_id: string; status: string; updated_at: string }[],
+      ),
+    };
+  } catch {
+    return { where: "local", bySkit: local };
+  }
+}
+
+// ── 休みで 週を ずらす（先生の 端末。§15） ──
+
+const holidayKey = (classKey: string) => `nexmax-it-quest:hw-holiday:${classKey}`;
+
+/** 休みに した 週（この 週から あとの テストと 発表を 1週 うしろに ずらす）。無ければ null。 */
+export function loadHoliday(classKey: string): number | null {
+  try {
+    const n = Number(localStorage.getItem(holidayKey(classKey)));
+    return Number.isInteger(n) && n >= 1 && n <= 30 ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveHoliday(classKey: string, week: number | null): void {
+  try {
+    if (week === null) localStorage.removeItem(holidayKey(classKey));
+    else localStorage.setItem(holidayKey(classKey), String(week));
+  } catch {
+    // 残せなくても 画面の 中では ずれる
+  }
+}

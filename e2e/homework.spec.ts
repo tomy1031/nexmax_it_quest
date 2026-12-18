@@ -103,7 +103,7 @@ test("学生: 第3〜6週の 単語・まとめの テスト・スキットの �
   await page.goto("/words/w3");
   await page.getByTestId("wset-skits").click();
   await expect(page.getByTestId("skit-list")).toBeVisible();
-  await expect(page.locator("[data-testid^=skit-open-]")).toHaveCount(8);
+  await expect(page.locator("[data-testid^=skit-open-]")).toHaveCount(9);
   await page.screenshot({ path: `${SHOTS}/homework-04-skits.png` });
   await page.getByTestId("skit-open-shiraseru").click();
   const lines = page.getByTestId("skit-line");

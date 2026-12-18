@@ -98,6 +98,19 @@ function SkitList() {
             </li>
           ))}
         </ul>
+        {/* 第22週の 宿題: チームの 発表で 自分が 言う 文（§15） */}
+        <button
+          type="button"
+          className="btn btn-ghost self-start px-5 py-2.5 text-base"
+          onClick={() => {
+            playSfx("click");
+            navigate("/happyo");
+          }}
+          data-testid="skit-happyo"
+        >
+          <span aria-hidden>🎤</span>
+          <RubyText text={t("happyo.open")} />
+        </button>
       </div>
     </main>
   );
