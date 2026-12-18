@@ -10,6 +10,7 @@ import denwaJson from "@content/stages/denwa.json";
 import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
+import ticketStageJson from "@content/stages/ticket.json";
 import yukyuStageJson from "@content/stages/yukyu.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
@@ -411,6 +412,7 @@ const STAGE_DAY: Record<string, string | undefined> = {
   mail: (mailJson as { day?: string }).day,
   security: (securityJson as { day?: string }).day,
   shitsumon: (shitsumonJson as { day?: string }).day,
+  ticket: (ticketStageJson as { day?: string }).day,
 };
 const MONTHS = [
   "JANUARY",

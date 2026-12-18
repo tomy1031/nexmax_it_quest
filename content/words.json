@@ -6975,7 +6975,11 @@
       "kind": "it",
       "jlpt": "N3",
       "example": "ヘンディさんから チケットを もらいました。",
-      "img": "ticket.webp"
+      "img": "ticket.webp",
+      "used": {
+        "text": "チケット #31 が 来ました！",
+        "where": "はじめての チケット"
+      }
     },
     {
       "id": "tadashii",
@@ -7037,14 +7041,18 @@
     {
       "id": "tashikameru",
       "word": "確かめる",
-      "forms": ["確かめ"],
+      "forms": ["確かめ", "確かめます", "確かめて", "確かめた", "確かめましょう", "確かめよう"],
       "icon": "🔍",
       "easy": "本当に そうか、よく 見る ことです。",
       "en": "to check / to make sure",
       "kind": "work",
       "jlpt": "N3",
       "example": "始める 前に、先輩に 確かめます。",
-      "img": "tashikameru.webp"
+      "img": "tashikameru.webp",
+      "used": {
+        "text": "始める 前に、ヘンディさんに 確かめる。",
+        "where": "はじめての チケット"
+      }
     },
     {
       "id": "higai",
@@ -7910,6 +7918,20 @@
       },
       "example": "テストで バグが 見つかりました。",
       "img": "mitsukaru.webp"
+    },
+    {
+      "id": "shohizei",
+      "word": "消費税",
+      "icon": "🧾",
+      "easy": "買い物の ときに はらう 税金です。日本は 10%です。",
+      "en": "consumption tax (sales tax)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "消費税を 2回 計算して います。",
+        "where": "はじめての チケット"
+      },
+      "example": "1,000円の 消費税は 100円です。"
     },
     {
       "id": "kanarazu",

@@ -46,6 +46,7 @@ import { SkillSheetPanel } from "@/ui/hud/SkillSheetPanel";
 import { KyuryoPanel } from "@/ui/hud/KyuryoPanel";
 import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
+import { TicketPanel } from "@/ui/hud/TicketPanel";
 import { KintaiPanel } from "@/ui/hud/KintaiPanel";
 import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
@@ -168,6 +169,9 @@ export function Panels() {
         <SecurityPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}
       {panel.id === "irai" && <IraiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "ticket" && (
+        <TicketPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
       {panel.id === "kintai" && (
         <KintaiPanel key={panel.mode} mode={panel.mode ?? "yomu"} onDone={close} />
       )}
