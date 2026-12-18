@@ -2836,6 +2836,71 @@
         "need": 2,
         "retry": "お礼を 言って、「直します。」と 言いましょう。"
       }
+    },
+    {
+      "id": "nyukan-uketsuke",
+      "partner": "reception",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are a polite receptionist at the 1st-floor reception desk of Neon Mall's head office, a large shopping company in Osaka. A new programmer from the IT company NextMake (ネクストメイク) comes to the reception desk on the first day at the client's office. Their appointment is with Mr. Kimura (木村) from the system department. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese, slowly, in short sentences. Ask only the fixed questions you are given, one at a time, and say exactly the Japanese sentences you are asked to say, without adding anything. Never give directions or floor numbers (the game shows them). Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "おはよう ございます。",
+          "hint": "おはよう ございます。ネクストメイクの %name%です。",
+          "check": [["ネクストメイク", "ねくすとめいく", "nextmake", "next make"], ["です"]],
+          "need": 2,
+          "retry": "会社の 名前と、自分の 名前を 言いましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "どなたと お約束ですか。",
+          "hint": "システムの 木村さんと 約束が あります。",
+          "check": [["木村", "きむら", "キムラ"]],
+          "need": 1,
+          "retry": "『木村さんと 約束が あります』と 言います。"
+        }
+      ],
+      "closing": "%name%さまですね。入館証です。首に かけて ください。",
+      "write": {
+        "ask": "おはよう ございます。どなたと お約束ですか。",
+        "hint": "ネクストメイクの %name%です。木村さんと 約束が あります。",
+        "check": [
+          ["ネクストメイク", "ねくすとめいく"],
+          ["木村", "きむら", "キムラ"]
+        ],
+        "need": 2,
+        "retry": "会社の 名前と、木村さんの 名前を 書きましょう。"
+      }
+    },
+    {
+      "id": "gate-kotowaru",
+      "partner": "people",
+      "voice": "Fenrir",
+      "optional": true,
+      "persona": "You are an ordinary office worker from another company in the lobby of an office building in Osaka. You forgot your security card and asked a stranger to let you through the gate together. You are not a bad person. The stranger will politely refuse and tell you to ask at the reception desk. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese, in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "すみません。受付で 聞いて ください。",
+          "check": [
+            ["受付", "うけつけ"],
+            ["ください", "下さい"]
+          ],
+          "need": 2,
+          "retry": "『受付で 聞いて ください』と 言いましょう。"
+        }
+      ],
+      "write": {
+        "ask": "一緒に 入っても いいですか。",
+        "hint": "すみません。受付で 聞いて ください。",
+        "check": [
+          ["受付", "うけつけ"],
+          ["ください", "下さい"]
+        ],
+        "need": 2,
+        "retry": "『受付で 聞いて ください』と 書きましょう。"
+      }
     }
   ]
 }
