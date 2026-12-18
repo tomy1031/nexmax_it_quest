@@ -233,6 +233,19 @@ describe("実際に伝えた内容を場面ごとに確かめる", () => {
     expect(judgeWorkplaceReply("toritsugi-seki", step, reply)).toBe(ok);
   });
 
+  // 書いて 伝える 形は 1回で 両方（不在と 折り返し）。片方だけは 従来の 採点に まかせる（undefined）
+  it.each([
+    ["ヘンディは いません。", undefined],
+    ["折り返しお電話いたしましょうか。", undefined],
+    [
+      "申し訳ございません。ヘンディはただいま席を外しております。折り返しお電話いたしましょうか。",
+      true,
+    ],
+    ["ヘンディは いません。あとで 折り返し 電話しましょうか？", true],
+  ])("電話を 書いて 伝える: %s → %s", (reply, ok) => {
+    expect(judgeWorkplaceReply("toritsugi-seki", 0, reply, "", true)).toBe(ok);
+  });
+
   it.each([
     ["メモは作りません。", false],
     ["仕事は引き継ぎません。", false],

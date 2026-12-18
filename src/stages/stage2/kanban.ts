@@ -1,5 +1,7 @@
 import { create } from "zustand";
+import { hasBetsuCard, ticketColumn } from "@/lib/ticket";
 import { TICKET_BOARDS } from "@/lib/tickets";
+import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 
 /**
@@ -12,6 +14,8 @@ import { usePlay } from "@/stages/play-store";
  *   ステージ3: はじめは To Do、チケットを 受ける（aoba-take）→ Doing、下調べの 報告（aoba-done）→ Done
  *   本番で エラー: イシューを 書く → To Do、プルリクエストを 見る → Doing、イシューを 閉じる → Done。
  *     プルリクエストを 見るまでは、本番の エラーが 出て いる（CI の 画面が 赤い。docs/design/09 §8）
+ *   はじめての チケット: 朝礼の 間は 無い → チケットを 受ける = To Do → 確かめて チケットに 書く = Doing → レビューの 返事 = Done。
+ *     別の バグを すぐ 言うと、新しい 付せん（#32）が To Do に 足される（docs/design/20_はじめてのチケット.md §5）
  *   夕方の 日報（と 会社の 電話・日程の メール。同じ 付せんを 使う）: 動かない。今日 した 付せん（Done）と 明日 する 付せん（To Do）が、はじめから はって ある（docs/design/09 §9）
  */
 
@@ -51,7 +55,7 @@ function boardOf(stageId: string) {
       ? "stage2-bug"
       : stageId === "stage3"
         ? "aoba-take"
-        : stageId === "shogai" || stageId === "nippo"
+        : stageId === "shogai" || stageId === "nippo" || stageId === "ticket"
           ? stageId
           : stageId === "denwa" || stageId === "denwa-adv" || stageId === "mail"
             ? "nippo"
@@ -101,6 +105,14 @@ export function kanbanView(
         col: (i.state === "closed" ? 2 : 0) as Column,
       }));
     return { repo: board.repo, others, mine: cols[0] ?? null, more: cols.slice(1) };
+  }
+  if (own && stageId === "ticket") {
+    const col = ticketColumn(sectionId, closed);
+    const mine = col === null ? null : { no: own.no, title: own.title, label: own.label, col };
+    const more: KanbanCard[] = hasBetsuCard(sectionId, closed)
+      ? [{ no: own.no + 1, title: t("tkt.newCard"), label: "bug", col: 0 }]
+      : [];
+    return { repo: board.repo, others, mine, more };
   }
   if (own) {
     let col: Column | null;

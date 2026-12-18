@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { searchCommute } from "./navigation-helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -166,14 +167,9 @@ test("前の 日の 夜と 次の 朝に、日付と 時間の 札が 出て、3
       continue;
     }
     if (p.panel?.id === "route-search") {
-      await page.getByTestId("route-pin-tennoji").click();
-      await expect(page.getByTestId("route-verdict")).toHaveAttribute("data-ok", "1");
-      await expect(page.getByTestId("route-verdict")).toHaveCount(0, { timeout: 4000 });
-      await page.getByTestId("route-pin-hommachi").click();
-      await expect(page.getByTestId("route-decide")).toBeVisible({ timeout: 4000 });
-      await page.getByTestId("route-leave-800").click();
-      await page.getByTestId("route-decide").click();
-      await page.getByTestId("route-close").click();
+      // 夜の 地図（本体 #85）: 会社への 行き方を 調べて、閉じる（家を 出る 時間は 8:00 の まま）
+      await searchCommute(page, "あわざ", true);
+      await page.getByTestId("nav-close").click();
       continue;
     }
     if (p.line) {

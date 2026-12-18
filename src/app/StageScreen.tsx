@@ -32,6 +32,7 @@ import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
 import iraiJson from "@content/stages/irai.json";
+import ticketJson from "@content/stages/ticket.json";
 import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
@@ -87,6 +88,7 @@ const STAGES: Record<string, StageFile> = {
   denwa: denwaJson as StageFile,
   shitsumon: shitsumonJson as StageFile,
   irai: iraiJson as StageFile,
+  ticket: ticketJson as StageFile,
   mail: mailJson as StageFile,
   security: securityJson as StageFile,
   "denwa-adv": denwaAdvJson as StageFile,
