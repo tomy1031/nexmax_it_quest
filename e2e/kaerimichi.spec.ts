@@ -89,7 +89,8 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
   // 飲み会の 修了証から「帰りの 電車へ」で 続けて 遊べる（ほかの ステージの 修了証には 出ない）
   await page.goto("/stage/nomikai?fast=1&from=s04-leave");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
-  await expect.poll(async () => (await play(page)).stageId).toBe("nomikai");
+  // CI が 重い ときは ステージの 用意に 5秒を こえる
+  await expect.poll(async () => (await play(page)).stageId, { timeout: 30_000 }).toBe("nomikai");
   await quest(page, "openPanel", "certificate");
   await expect(page.getByTestId("certificate")).toBeVisible();
   await expect(page.getByTestId("cert-next")).toBeVisible();
