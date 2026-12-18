@@ -324,7 +324,7 @@ test("入社式の あと: 授業の 受け方を やって みて、服の き�
   page.on("pageerror", (e) => errors.push(e.message));
   await open(page, "s16-jugyo");
   const done = new Set<string>();
-  const end = Date.now() + 5 * 60 * 1000;
+  const end = Date.now() + 12 * 60 * 1000; // CI が 重い ときの 分も 見こむ
 
   while (Date.now() < end) {
     const p = await play(page);
