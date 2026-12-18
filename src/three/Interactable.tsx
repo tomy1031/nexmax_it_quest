@@ -55,6 +55,7 @@ export function Interactable({
   children,
   disabled,
   tone = "act",
+  keepMarker = false,
 }: {
   id: string;
   /** ここまで歩いてから合図を出す（XZ）。無ければその場で合図を出す。 */
@@ -68,6 +69,11 @@ export function Interactable({
    * why = 日本の なぜ？（むらさき）／basho = 町の 場所（桃色の ピン。遠くからも 見えるように 大きい）。
    */
   tone?: MarkerTone;
+  /**
+   * 押せない 間も 印を 出したままに する（町の 場所の ピン。tomy さん 2026-12-16「何を 指して いるか 分からない」で、
+   * ネクマックスが ピンを 見せながら 説明する ため。押せない 間は 光らない・押しても 何も 起きない）。
+   */
+  keepMarker?: boolean;
 }) {
   const [hover, setHover] = useState(false);
 
@@ -107,7 +113,9 @@ export function Interactable({
       onPointerOut={() => setHover(false)}
     >
       {children}
-      {!disabled && <Sparkle position={marker} hot={hover} tone={tone} />}
+      {(!disabled || keepMarker) && (
+        <Sparkle position={marker} hot={hover && !disabled} tone={tone} />
+      )}
     </group>
   );
 }

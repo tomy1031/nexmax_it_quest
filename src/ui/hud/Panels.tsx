@@ -1,3 +1,4 @@
+import { LoadingStrip } from "@/ui/LoadingMeter";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { nextRequiredStage } from "@/app/stage-next";
@@ -11,8 +12,7 @@ import { NMChat } from "@/ui/hud/NMChat";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { DressCodePanel } from "@/ui/hud/DressCodePanel";
 import { JugyoPanel } from "@/ui/hud/JugyoPanel";
-import { RouteMapQuiz } from "@/ui/hud/RouteMapQuiz";
-import { RouteSearchPanel } from "@/ui/hud/RouteSearchPanel";
+import { CommuteGuide } from "@/ui/hud/CommuteGuide";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { RubyText } from "@/ui/RubyText";
 import { t, type UiKey } from "@/lib/t";
@@ -67,6 +67,8 @@ export function Panels() {
   const [, navigate] = useLocation();
   if (!panel) return <PhoneOverlay />;
   const close = () => playActions.closePanel();
+  const isNavigation =
+    panel.id === "commute-guide" || panel.id === "routemap-quiz" || panel.id === "route-search";
   // 声で 話す 練習は、3D の 相手が 見えるように 下に 出す（画面を 暗くしない）
   if (panel.id === "talk")
     return <TalkPanel key={panel.mode} talkId={panel.mode ?? ""} onDone={close} />;
@@ -95,7 +97,10 @@ export function Panels() {
   if (panel.id === "tsutaeru")
     return <TsutaeruPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
   return (
-    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
+    <div
+      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3"
+      data-route-quiz-overlay={isNavigation ? "" : undefined}
+    >
       {panel.id === "nmchat" && (
         <div className="w-full max-w-4xl">
           {/* mode「post:<id>」は、みんなに 知らせる 文を 書いて 送る（content/renraku.json） */}
@@ -120,8 +125,14 @@ export function Panels() {
           }}
         />
       )}
-      {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
-      {panel.id === "route-search" && <RouteSearchPanel onDone={close} />}
+      {isNavigation && (
+        <CommuteGuide
+          key={panel.id}
+          onDone={close}
+          referenceOnly={panel.id !== "commute-guide"}
+          evening={panel.id === "route-search"}
+        />
+      )}
       {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
       {panel.id === "jiko-prep" && <JikoPrepPanel onDone={close} />}
       {panel.id === "jugyo" && (
@@ -247,6 +258,7 @@ function StageCertificate({
 
   return (
     <div className="flex w-full flex-col items-center gap-2">
+      {checking && <LoadingStrip />}
       <DayClockAfter stageId={stageId} />
       <Certificate
         stageId={stageId}

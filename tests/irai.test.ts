@@ -1,3 +1,4 @@
+import review from "@content/stages/review.json";
 import { describe, expect, it } from "vitest";
 import { iraiFile, type IraiFieldId } from "@/content/schema";
 import {
@@ -82,5 +83,24 @@ describe("進み具合", () => {
       ai: "memo",
     });
     expect(m).toEqual({ hatena: true, answered: ["doko"], memo: false, ai: "memo" });
+  });
+});
+
+describe("依頼とコードレビューの学習順", () => {
+  it("依頼文だけでは何が足りないか、実際の確認はどこまでか伝える", () => {
+    expect(IRAI.ai.ng).toContain("場所や 動き");
+    expect(IRAI.ai.done).toContain("書く 画面が 開きました");
+    expect(IRAI.ai.done).not.toContain("送れ");
+  });
+  it("先に返事の問題を考え、あとで豆知識を見る", () => {
+    const beats = review.sections.find((section) => section.id === "r03-reply")!.beats;
+    const question = beats.findIndex((beat) => beat.t === "choice");
+    const explanation = beats.findIndex((beat) => beat.t === "tip" && beat.id === "review-reply");
+    const exercise = beats.findIndex(
+      (beat) => beat.t === "panel" && beat.mode === "contact-fix:reply",
+    );
+    expect(question).toBeGreaterThanOrEqual(0);
+    expect(explanation).toBeGreaterThan(question);
+    expect(exercise).toBeGreaterThan(explanation);
   });
 });

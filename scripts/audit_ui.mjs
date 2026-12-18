@@ -23,7 +23,8 @@ import { fixtureStorageState } from "./playwright_auth_fixture.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT_DIR = join(ROOT, "e2e-screens", "ui-audit");
-const PORT = 4179;
+// ほかの 作業と preview の ポートが ぶつからない ように、AUDIT_PORT で かえられる
+const PORT = Number(process.env.AUDIT_PORT ?? 4179);
 
 const args = process.argv.slice(2);
 const urlArgIdx = args.indexOf("--url");
@@ -686,6 +687,13 @@ async function main() {
     await page.goto(`${baseUrl}/skits/nyukan`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-testid="skit-page"]');
     await checkScreen("19i_skit");
+    // 19j・19k. 宿題の 材料2: 第16週の 単語 セット（タブが 10週に ふえた 形）・お客さまの 名前が 入る スキット（§14）
+    await page.goto(`${baseUrl}/words/w16`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="wset-list"][data-set="w16"]');
+    await checkScreen("19j_word_set_w16");
+    await page.goto(`${baseUrl}/skits/kiku-genba`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="skit-page"]');
+    await checkScreen("19k_skit_client");
 
     // 07. ステージ1 → この場面のことば（予告）＆ ことばカード（★付き含む）
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {

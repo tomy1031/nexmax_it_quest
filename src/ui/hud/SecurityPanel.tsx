@@ -24,6 +24,7 @@ import { fill, t, type UiKey } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { Avatar } from "@/ui/hud/NMChat";
+import { SecurityClickedPractice } from "@/ui/hud/SecurityClickedPractice";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -787,6 +788,7 @@ function ReportStep({ onDone }: { onDone: () => void }) {
   const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
   const [sent, setSent] = useState<Record<string, string> | null>(null);
   const [replyShown, setReplyShown] = useState(false);
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -823,6 +825,39 @@ function ReportStep({ onDone }: { onDone: () => void }) {
   const shown = phase === "checked" || phase === "passed";
   const fix = phase === "checked" && result ? shitsumonFixOne(result, fields) : null;
   const fixText = fix ? (fix.item.impolite ? t("shitsumon.politeFix") : fix.item.fix) : null;
+
+  if (practiceOpen) {
+    return (
+      <Frame
+        icon="💬"
+        title={t("sec.clicked.title")}
+        testId="sec-clicked-frame"
+        wide={false}
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn btn-sub min-h-11 px-3 text-base sm:px-6"
+              onClick={() => setPracticeOpen(false)}
+              data-testid="sec-clicked-back"
+            >
+              <RubyText text={t("sec.clicked.back")} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary min-h-11 px-3 text-base whitespace-nowrap sm:px-6"
+              onClick={onDone}
+              data-testid="sec-clicked-next"
+            >
+              <RubyText text={t("hud.next")} />
+            </button>
+          </>
+        }
+      >
+        <SecurityClickedPractice />
+      </Frame>
+    );
+  }
 
   return (
     <Frame
@@ -974,6 +1009,21 @@ function ReportStep({ onDone }: { onDone: () => void }) {
           )}
         </section>
       </div>
+      {replyShown && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-t-2 border-[#efe2c6] bg-white px-3 py-2">
+          <button
+            type="button"
+            className="btn btn-sub"
+            onClick={() => setPracticeOpen(true)}
+            data-testid="sec-clicked-open"
+          >
+            <RubyText text={t("sec.clicked.open")} />
+          </button>
+          <span className="font-bold">
+            <RubyText text={t("sec.clicked.optional")} />
+          </span>
+        </div>
+      )}
     </Frame>
   );
 }

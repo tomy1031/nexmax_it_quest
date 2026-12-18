@@ -67,7 +67,8 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
   // 町の 生活の スーパー。SES の 面接を 終える 前は 開かない
   await page.goto("/stages");
   await page.getByTestId("area-tab-town1").click();
-  await expect(page.getByTestId("stage-tab-supermarket")).toBeVisible();
+  // エリアに 入る ズームの あとに 出る。CI の 遅い 機械では 5秒を こえる ことが ある
+  await expect(page.getByTestId("stage-tab-supermarket")).toBeVisible({ timeout: 30_000 });
   await page.getByTestId("stage-tab-supermarket").click();
   await expect(page.getByTestId("stage-card-supermarket")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("supermarket-start")).toBeDisabled();

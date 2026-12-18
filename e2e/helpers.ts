@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 /**
@@ -29,3 +29,27 @@ export const FOOD_TOTAL: number = (
     foods: unknown[];
   }
 ).foods.length;
+
+/**
+ * ステージを 開いて、台本（window.__quest）が できるまで 待つ。
+ * CI が 重いと、ログインの 確かめが アプリの 決まりの 8秒を こえ、タイトルに「ログインの サーバーに
+ * つながりません」が 出て 止まる ことが ある（2026-12-16 の CI で チャットの 質問が 2回 続けて これで 止まった）。
+ * そのときは 学生と 同じく「もう一度 ためす」を 押して、もう一度 開く。
+ */
+export async function openStage(page: Page, url: string, tries = 3): Promise<void> {
+  for (let i = 0; i < tries; i += 1) {
+    await page.goto(url);
+    const refresh = page.getByTestId("title-login-refresh");
+    const opened = await Promise.race([
+      page
+        .waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest), null, {
+          timeout: 120_000,
+        })
+        .then(() => true),
+      refresh.waitFor({ state: "visible", timeout: 120_000 }).then(() => false),
+    ]).catch(() => false);
+    if (opened) return;
+    if (await refresh.isVisible()) await refresh.click();
+  }
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { STATUS_COLOR, STATUS_LABEL } from "@/app/admin/jiko-labels";
-import { Card } from "@/app/admin/parts";
+import { AdminLoading, Card } from "@/app/admin/parts";
 import type { ProgressLoad } from "@/app/admin/use-class-data";
 import type { ClassAnswerRow } from "@/lib/answers-rules";
 import {
@@ -108,9 +108,7 @@ export function JikoTab({
         </p>
       )}
       {records === null ? (
-        <p className="text-cocoa font-bold">
-          <RubyText text={t("jiko.loading")} />
-        </p>
+        <AdminLoading label="jiko.loading" />
       ) : records.length === 0 ? (
         <p className="text-cocoa font-bold">
           <RubyText text={t("jiko.rosterEmpty")} />

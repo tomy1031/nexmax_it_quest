@@ -1,8 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// --no-zygote を 付けて いた とき、CI で Google を やめた あとの 移動で ページが 止まり、22分 たって
+// 時間切れに なった（2026-12-16・17 に 2回。URL も 空の まま）。原因の 見こみと して、ほかの テストと
+// 同じ ブラウザの 起動に もどし、止まっても 1分で 分かる ように する。
 test.use({
   storageState: { cookies: [], origins: [] },
-  launchOptions: { args: ["--disable-gpu", "--no-zygote"] },
 });
 
 async function prepareProfile(page: Page) {
@@ -48,13 +50,19 @@ test("canceling Google retains the word test on the next successful login", asyn
     async (route) => {
       const to = new URL(new URL(route.request().url()).searchParams.get("redirect_to")!);
       to.hash = "error=access_denied";
-      await route.fulfill({ status: 302, headers: { Location: to.href } });
+      // 302 で「#」つきの 先へ 送ると、CI で ページが 止まる ことが あった（URL も 空の まま 22分）。
+      // 小さな ページから 移る 形に して、ブラウザの 移動と 同じ 結果に する。
+      await route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: `<script>location.replace(${JSON.stringify(to.href)})</script>`,
+      });
     },
     { times: 1 },
   );
   await page.goto("/words/w1/test");
   await page.getByTestId("title-login").click();
-  await expect(page).toHaveURL("/?login=cancelled");
+  await expect(page).toHaveURL("/?login=cancelled", { timeout: 60_000 });
   await expect(page.getByTestId("title-login-notice")).toContainText("やめました");
   await page.getByTestId("title-login").click();
   await expect(page).toHaveURL("/words/w1/test");

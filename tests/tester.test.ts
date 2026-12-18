@@ -151,7 +151,7 @@ describe("Gemini Decision 1（声かけ判定・バグ報告採点）", () => {
     expect(res.verdict).toBe("ok");
   });
 
-  it("声かけ判定: 無音・ちがう文・タメ口を それぞれ 判定する", async () => {
+  it("声かけ判定: 無音・意図が違う声は不通過、意味が通る普通体は通過", async () => {
     const silent = await judgeApproachAudio(
       "test-key",
       "UklGRg==",
@@ -185,8 +185,29 @@ describe("Gemini Decision 1（声かけ判定・バグ報告採点）", () => {
         is_polite: { type: "noul", noul: 0.15, confidence: 0.85 },
       }),
     );
-    expect(casual.ok).toBe(false);
-    expect(casual.verdict).toBe("not_polite");
+    expect(casual.ok).toBe(true);
+    expect(casual.verdict).toBe("ok_plain");
+
+    const unclearRegister = await judgeApproachAudio(
+      "test-key",
+      "UklGRg==",
+      mockFetch({
+        has_speech: { type: "noul", noul: 0.92, confidence: 0.92 },
+        asked_time: { type: "noul", noul: 0.85, confidence: 0.88 },
+        is_polite: { type: "noul", noul: 0.49, confidence: 0.48 },
+      }),
+    );
+    expect(unclearRegister.ok).toBe(true);
+    expect(unclearRegister.verdict).toBe("ok");
+    const missingRegister = await judgeApproachAudio(
+      "test-key",
+      "UklGRg==",
+      mockFetch({
+        has_speech: { type: "noul", noul: 0.93, confidence: 0.93 },
+        asked_time: { type: "noul", noul: 0.88, confidence: 0.89 },
+      }),
+    );
+    expect(missingRegister).toEqual({ ok: true, verdict: "ok", confidence: 0.88 });
   });
 
   it("キーが無いときは DecisionError(noKey) を 投げる", async () => {
@@ -314,5 +335,29 @@ describe("バグ報告の 文の 形（問題ごと）", () => {
     expect(line).toBe(
       "ログイン画面で、「ログイン」を 押しました。すると、何も 起きませんでした。本当は、ログインできる はずです。",
     );
+  });
+});
+
+describe("声かけの採点エラーと学習者の答えを区別する", () => {
+  it.each([undefined, null, "1", -1, 1.1])(
+    "不正な採点値 %s は合格にも無音にもしない",
+    async (value) => {
+      const yes = { type: "noul", noul: 1 };
+      const answers = {
+        has_speech: yes,
+        is_polite: yes,
+        asked_time: { type: "noul", noul: value },
+      };
+      await expect(
+        judgeApproachAudio("k", "mock", async () => Response.json({ answers })),
+      ).rejects.toMatchObject({ reason: "api" });
+    },
+  );
+  it("項目の欠落・型違いも通信の失敗として扱う", async () => {
+    for (const answers of [{}, { has_speech: { type: "choice", choice: "yes" } }]) {
+      await expect(
+        judgeApproachAudio("k", "mock", async () => Response.json({ answers })),
+      ).rejects.toMatchObject({ reason: "api" });
+    }
   });
 });

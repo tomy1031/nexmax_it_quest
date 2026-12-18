@@ -190,7 +190,7 @@ async function runStage(page: Page, voice: boolean) {
   const panels: string[] = [];
   const tips: string[] = [];
   const waits: string[] = [];
-  const verdicts: string[] = [];
+  const verdicts: { ok: boolean; text: string }[] = [];
   const wrongChoice = new Set<string>();
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
@@ -259,7 +259,7 @@ async function runStage(page: Page, voice: boolean) {
       continue;
     }
     if (p.verdict || p.line) {
-      if (p.verdict && verdicts.at(-1) !== p.verdict.text) verdicts.push(p.verdict.text);
+      if (p.verdict && verdicts.at(-1)?.text !== p.verdict.text) verdicts.push(p.verdict);
       const text = p.line?.text ?? "";
       if (text.includes("%")) await expect(page.getByTestId("dialogue")).not.toContainText("%");
       if (p.sectionId && !seen.has(`sec-${p.sectionId}`)) {
@@ -338,7 +338,7 @@ test("電話の 取り次ぎを 最初から 最後まで 通す（声あり）"
   expect(r.panels).toEqual(PANELS);
   expect(r.tips).toEqual(["yokujitsu-orei", "toritsugi-seki"]);
   expect(r.waits).toEqual(WAITS);
-  expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(3);
+  expect(r.verdicts.filter((v) => !v.ok)).toHaveLength(3);
   for (const mark of ["phone", "hold", "empty-seat", "back", "hendy-call"])
     expect(r.seen.has(mark), mark).toBe(true);
   // クリアが 保存される

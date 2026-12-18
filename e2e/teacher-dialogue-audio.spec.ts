@@ -26,7 +26,8 @@ test("狭い画面で全員が読み上げを切り替え、設定・役割・�
   await page.route("**/src/three/World.tsx*", (route) =>
     route.fulfill({
       contentType: "text/javascript",
-      body: "export function World() { return null; }",
+      // 読み込みの 画面（src/ui/LoadingCover.tsx）は 最初の 描画を 待つので、描いた ことだけは 知らせる
+      body: "export function World({ pendingFrame, onReady }) { if (pendingFrame) setTimeout(() => onReady(pendingFrame), 0); return null; }",
     }),
   );
   await page.addInitScript(() => {
@@ -62,6 +63,9 @@ test("狭い画面で全員が読み上げを切り替え、設定・役割・�
 
   await page.goto("/stage/stage1?fast=1&from=s00-yoru");
   await role(page, "student");
+  // 前の 日の 夜は、日付と 時間の 札（src/ui/hud/TimeCard.tsx）の あとに 言葉の 予告が 出る。
+  // 3D を 省いて いるので、場面の 用意は 台本の 待ちの 15秒が 過ぎてから 進む
+  await page.getByTestId("time-card-next").click({ timeout: 60_000 });
   await page.getByTestId("word-preview-go").click();
   const line = page.getByTestId("dialogue");
   const hud = page.getByTestId("hud-dialogue-audio");

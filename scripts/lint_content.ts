@@ -64,6 +64,7 @@ import {
   jikoFile,
   wordSetsFile,
   homeworkFile,
+  clientsFile,
   SLIP_TOTALS,
   securityFile,
   renrakuFile,
@@ -143,6 +144,8 @@ const SKIP_KEYS = new Set([
   "km",
   // 料理の 注文の 声の 判定に 使う 言い方（学生は 読まない）
   "heard",
+  // 丁寧な言い方の練習を出す条件。学生が画面で読むのは model の文だけ。
+  "informal",
 ]);
 
 /** ミーティング（content/meetings/）では label も学生が読む。キーワード・印・テストの例は学生が読まない。 */
@@ -216,6 +219,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/word-sets.json", wordSetsFile],
   // 宿題の 材料（スキット・書き取り・まとめの テスト。docs/design/04_ことばと読む補助.md §13）
   ["content/homework.json", homeworkFile],
+  // お客さまの 会社の 名前（仮の 名前。台本の %client%）
+  ["content/clients.json", clientsFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -1078,6 +1083,11 @@ for (const [path, data] of parsed) {
       if (b.t === "eat")
         for (const id of b.foods)
           if (!foodIds.has(id)) errors.push(`${w}: 料理「${id}」が content/foods.json に 無い`);
+      // 日付と 時間の 札の 字も 1行 30字まで（docs/design/21_行き方を調べる.md §1-1）
+      if (b.t === "time-card")
+        for (const x of [b.lead, b.note])
+          if (x && [...x].length > SAY_MAX)
+            errors.push(`${w}: 日付と 時間の 札の 字が ${SAY_MAX}字を こえる — 「${x}」`);
       if (b.t === "jump" && !sectionIds.has(b.to))
         errors.push(`${w}: jump 先「${b.to}」の場面が無い`);
       if (b.t === "choice") {
@@ -1290,10 +1300,36 @@ for (const [path, data] of parsed) {
           `content/homework.json: 書き取り「${d.id}」の ${i + 1}文目が ${SAY_MAX}字を こえる`,
         );
     });
-  for (const m of hw?.summaries ?? [])
-    for (const id of m.sets)
+  for (const m of hw?.summaries ?? []) {
+    if (!m.sets && !m.upTo)
+      errors.push(`content/homework.json: まとめの テスト「${m.id}」に sets か upTo が 要る`);
+    if (m.upTo && m.upTo >= m.week)
+      errors.push(
+        `content/homework.json: まとめの テスト「${m.id}」の upTo は その 週より 前に する`,
+      );
+    for (const id of m.sets ?? [])
       if (!setIds.has(id))
         errors.push(`content/homework.json: まとめの テスト「${m.id}」の セット「${id}」が 無い`);
+  }
+  // 声で 言う（1分）の 質問（docs/design/04_ことばと読む補助.md §14）
+  const speakIds = new Set<string>();
+  for (const k of hw?.speaks ?? []) {
+    if (speakIds.has(k.id))
+      errors.push(`content/homework.json: 声で 言う「${k.id}」が 重なって いる`);
+    speakIds.add(k.id);
+    const qids = new Set<string>();
+    for (const q of k.questions) {
+      if (qids.has(q.id))
+        errors.push(
+          `content/homework.json: 声で 言う「${k.id}」の 質問「${q.id}」が 重なって いる`,
+        );
+      qids.add(q.id);
+      if (len30(q.ask) > SAY_MAX)
+        errors.push(
+          `content/homework.json: 声で 言う「${k.id}」の「${q.id}」が ${SAY_MAX}字を こえる`,
+        );
+    }
+  }
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
     .filter((x) => !x.where.startsWith("content/words.json"))

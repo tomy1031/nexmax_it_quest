@@ -89,19 +89,24 @@ test("ログインした 生徒が 写真を 選ぶと 先生に 送られ、消
   expect(errors).toEqual([]);
 });
 
-test("ログインして いない 生徒の 写真は 送らない", async ({ page }) => {
-  await setupStudent(page, false);
-  await page.goto("/settings");
-  const note = page.getByTestId("settings-photo-note");
-  await expect(note).toContainText("ログイン", { timeout: 20000 });
-  await page
-    .locator('input[type="file"][accept="image/*"]')
-    .setInputFiles({ name: "face.png", mimeType: "image/png", buffer: await fakePhoto(page) });
-  await expect(page.getByTestId("settings-photo-delete")).toBeVisible();
-  await page.waitForTimeout(500);
-  await expect(page.getByTestId("settings-photo-send")).toHaveCount(0);
-  await note.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `${SHOTS}/teacher-photo-settings-local.png` });
+test.describe("ログインして いない 生徒", () => {
+  // ほかの テストは ログイン済みの 状態で はじまる（playwright.config.ts）。ここだけ ログインの 保存を 空に する
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("ログインして いない 生徒の 写真は 送らない", async ({ page }) => {
+    await setupStudent(page, false);
+    await page.goto("/settings");
+    const note = page.getByTestId("settings-photo-note");
+    await expect(note).toContainText("ログイン", { timeout: 20000 });
+    await page
+      .locator('input[type="file"][accept="image/*"]')
+      .setInputFiles({ name: "face.png", mimeType: "image/png", buffer: await fakePhoto(page) });
+    await expect(page.getByTestId("settings-photo-delete")).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId("settings-photo-send")).toHaveCount(0);
+    await note.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${SHOTS}/teacher-photo-settings-local.png` });
+  });
 });
 
 test("先生の 進み具合の 一覧で、名前の となりに 顔写真が 出る", async ({ page }) => {

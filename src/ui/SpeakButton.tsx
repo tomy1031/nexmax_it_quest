@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { speakJa, speakKeyOf, stopSpeak, useCanSpeak, useSpeakState } from "@/lib/speak";
 import type { Figure } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -17,6 +18,7 @@ export function SpeakButton({
   stopPropagation = false,
   className = "",
   testid,
+  localOnly = false,
 }: {
   text: string;
   who?: string;
@@ -28,8 +30,12 @@ export function SpeakButton({
   stopPropagation?: boolean;
   className?: string;
   testid?: string;
+  /** 練習の見本など、事前音声・端末の音声だけを使う。閉じたら、この再生を止める。 */
+  localOnly?: boolean;
 }) {
-  const canSpeak = useCanSpeak();
+  const canSpeak = useCanSpeak(localOnly, text, who, voiceGender);
+  const stopLocal = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => stopLocal.current?.(), [text, who]);
   const activeKey = useSpeakState((s) => s.activeKey);
   const status = useSpeakState((s) => s.status);
   if (!canSpeak || !text.trim()) return null;
@@ -45,7 +51,8 @@ export function SpeakButton({
       stopSpeak();
       return;
     }
-    speakJa(text, { who, voiceGender, key: myKey });
+    const stop = speakJa(text, { who, voiceGender, key: myKey, localOnly });
+    if (localOnly) stopLocal.current = stop;
   };
 
   if (variant === "icon") {

@@ -3,17 +3,16 @@ import talksJson from "../content/talks.json";
 import { talksFile } from "../src/content/schema";
 import {
   looksJapanese,
-  matchedGroups,
   normalizeJa,
   repeatOk,
   writtenGroups,
   writtenOk,
 } from "../src/lib/voice-check";
 import { FURIGANA } from "../src/lib/furigana-index";
+import { judgeWorkplaceReply } from "../src/lib/workplace-replies";
 import { validateAppSettings } from "../src/lib/app-settings-rules";
 
 const talks = talksFile.parse(talksJson).talks;
-const reception = talks.find((x) => x.id === "reception")!.steps[0]!;
 const greet = talks.find((x) => x.id === "hendy")!.steps[0]!;
 
 describe("声の 見かた", () => {
@@ -22,17 +21,16 @@ describe("声の 見かた", () => {
   });
 
   it("受付の あいさつ: 漢字でも かなでも 合格", () => {
-    if (reception.kind !== "repeat") throw new Error("repeat のはず");
     const kanji = "私、本日入社するソクピセットと申します。よろしくお願いいたします。";
     const kana = "わたくし ほんじつ にゅうしゃする ソクと もうします よろしく おねがいいたします";
-    expect(repeatOk(kanji, reception.check, reception.need)).toBe(true);
-    expect(repeatOk(kana, reception.check, reception.need)).toBe(true);
+    expect(judgeWorkplaceReply("reception", 0, kanji, "ソク ピセット")).toBe(true);
+    expect(judgeWorkplaceReply("reception", 0, kana, "ソク")).toBe(true);
   });
 
-  it("受付の あいさつ: 大事な ことばが 足りないと もう一度", () => {
-    if (reception.kind !== "repeat") throw new Error("repeat のはず");
-    expect(matchedGroups("よろしくお願いします", reception.check)).toBe(2);
-    expect(repeatOk("よろしくお願いします", reception.check, reception.need)).toBe(false);
+  it("受付の あいさつ: 名前や用件が足りないともう一度", () => {
+    expect(judgeWorkplaceReply("reception", 0, "よろしくお願いします", "ソク")).toBe(false);
+    expect(judgeWorkplaceReply("reception", 0, "本日入社します。", "ソク")).toBe(false);
+    expect(judgeWorkplaceReply("reception", 0, "ソクです。", "ソク")).toBe(false);
   });
 
   it("おはようございます", () => {

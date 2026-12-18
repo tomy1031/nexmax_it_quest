@@ -91,7 +91,18 @@
           "text": "500だけでは、何の 数か 分かりません。"
         },
         { "t": "panel", "id": "mypull", "mode": "contact-fix:fix" },
-        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "CIも、全部 緑に なりました！" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "CIは、コードを 自動で 確かめます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "緑は CI が OK の 印です。画面でも 試しましょう。"
+        },
         { "t": "unfocus" }
       ]
     },
@@ -111,7 +122,6 @@
           "pose": "guide",
           "text": "直したら、コメントに 返事を 書きます。"
         },
-        { "t": "tip", "id": "review-reply" },
         {
           "t": "choice",
           "prompt": "山田さんの 返事「OK」の、何が よく ないですか。",
@@ -149,6 +159,7 @@
             }
           ]
         },
+        { "t": "tip", "id": "review-reply" },
         {
           "t": "say",
           "who": "nexmax",

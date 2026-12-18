@@ -65,6 +65,19 @@ export interface PlayState {
    * 「つぎへ」で 進む・歩けない などの 決まりを 思いうかべる 場面と 同じに する。
    */
   dayClock: "today" | "complete" | null;
+  /**
+   * 日付と 時間の 札（台本の time-card）。出して いる 間は dream を 空の 配列に する（day-clock と 同じ）。
+   * date は 出す 日（入社式の 日から day 日 ずらした 日）。
+   */
+  timeCard: { date: Date; time: string; lead?: string; note?: string } | null;
+  /** 寝て いる 間の 幕（台本の sleep。Zzz と 時計の 針）。出して いる 間は dream を 空の 配列に する。 */
+  sleep: { from: string; to: string; ms: number } | null;
+  /** 寝た あとの 暗い 幕（次の 場面の 始めの 札が 出て、閉じるまで 残す。明るい 部屋が 先に 見えない ように）。 */
+  curtain: boolean;
+  /**
+   * 3D の 時計（家の 目覚まし）に 出す 時刻。台本の time-card・sleep が 決める。null なら 場面の 決まった 時刻。
+   */
+  clock: string | null;
   focus: string | null;
   chapterBanner: number | null;
   log: Line[];
@@ -111,6 +124,10 @@ export const initialPlay: PlayState = {
   dreamImage: null,
   dreamTitle: null,
   dayClock: null,
+  timeCard: null,
+  sleep: null,
+  curtain: false,
+  clock: null,
   focus: null,
   chapterBanner: null,
   log: [],
@@ -127,6 +144,12 @@ export const initialPlay: PlayState = {
 };
 
 export const usePlay = create<PlayState>(() => initialPlay);
+
+/**
+ * 3D の 中の 物が いま 何を 出して いるか（カレンダーの 日・時計の 時刻 など）。テストが window.__quest.probes() で 読む。
+ * 描く たびに 上書きする（画面は 変えない。データの 写し）。
+ */
+export const probes: Record<string, string> = {};
 
 /** runner が待っている「学生の操作」を、画面の部品から解く。 */
 export const waits: {
