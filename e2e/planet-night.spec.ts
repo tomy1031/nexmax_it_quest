@@ -1,37 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
+// 全部の ステージ（ステージ選択の 並び src/app/stage-order.ts の save から 作る。ステージが ふえても テストを 書きかえない）
 const savedStages = [
-  "stage1",
-  "stage2",
-  "stage3",
-  "lunch",
-  "nomikai",
-  "lunch2",
-  "konbini",
-  "supermarket",
-  "kaerimichi",
-  "kusuri",
-  "byoin",
-  "ame",
-  "shogai",
-  "nippo",
-  "yakusho",
-  "ginko",
-  "gomi",
-  "kyoto",
-  "yubin",
-  "bosai",
-  "kyuryo",
-  "kintai",
-  "toritsugi",
-  "yukyu",
-  "irai",
-  "security",
-  "review",
-  "denwa",
-  "shitsumon",
-  "mail",
-  "skillsheet",
+  ...new Set(
+    [...readFileSync("src/app/stage-order.ts", "utf8").matchAll(/save: "([^"]+)"/g)].map(
+      (m) => m[1]!,
+    ),
+  ),
 ];
 
 test("全クリア後の夜の地球儀が軽量・動きを減らす設定で描画され、キー操作で京都へ開ける", async ({
@@ -68,7 +44,9 @@ test("全クリア後の夜の地球儀が軽量・動きを減らす設定で�
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/stages");
   await expect(page.getByTestId("osaka-planet-screen")).toHaveAttribute("data-night", "true");
-  await expect(page.getByTestId("select-progress")).toContainText("31 / 31");
+  await expect(page.getByTestId("select-progress")).toContainText(
+    `${savedStages.length} / ${savedStages.length}`,
+  );
   const canvas = page.getByTestId("osaka-planet-canvas").locator("canvas");
   await expect(canvas).toBeVisible({ timeout: 60000 });
   // 安定した角度で、同じ模型を昼と夜に確認しやすくする。
