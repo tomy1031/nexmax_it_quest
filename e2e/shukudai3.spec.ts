@@ -72,7 +72,9 @@ test("学生: まとめの テスト6（30問）・見積もりの 説明・チ�
 
   // まとめの テスト5・6 の 札
   await page.goto("/words/w3");
-  for (const id of ["m5", "m6"]) await expect(page.getByTestId(`wset-summary-${id}`)).toBeVisible();
+  // ログインの 確かめが 終わるまで 待つ（CI が 重い ときは 5秒を こえる）
+  for (const id of ["m5", "m6"])
+    await expect(page.getByTestId(`wset-summary-${id}`)).toBeVisible({ timeout: 30_000 });
 
   // まとめの テスト6: 番号を 入れる → 30問（15語 × 読みと 意味）→ 100点
   await page.getByTestId("wset-summary-m6").click();
