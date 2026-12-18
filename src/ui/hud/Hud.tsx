@@ -27,6 +27,7 @@ import { HintGlow, LadderSteps } from "@/ui/hud/HintLadder";
 import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
 import { DayClockOverlay } from "@/ui/hud/DayClockPanels";
+import { TimeOverlays } from "@/ui/hud/TimeCard";
 import { WordCheck } from "@/ui/hud/WordCheck";
 import { LockScreen } from "@/ui/hud/LockScreen";
 import { TrustCupHud } from "@/ui/TrustCup";
@@ -121,6 +122,8 @@ export function Hud() {
       <Choice />
       <Verdict />
       <Dream />
+      {/* 日付と 時間の 札・寝て いる 間の 幕（台本の time-card・sleep。docs/design/21_行き方を調べる.md §1-1） */}
+      <TimeOverlays />
       <TipCard />
       <Panels />
       <WordPreview covered={menu || nippo} />
@@ -522,7 +525,10 @@ function Dream() {
   const dreamImage = usePlay((s) => s.dreamImage);
   const dreamTitle = usePlay((s) => s.dreamTitle);
   const [imgOk, setImgOk] = useState(true);
+  // 日付と 時間の 札・寝て いる 間も 同じ「つぎへ」の 待ち（dream を 空に する）。出すのは TimeOverlays
+  const timed = usePlay((s) => Boolean(s.timeCard || s.sleep));
   if (dayClock) return <DayClockOverlay />;
+  if (timed) return null;
   if (!dream) return null;
   const showImg = Boolean(dreamImage) && imgOk;
   // 絵があり、位置の決まった名前は絵の中に。それ以外は下に絵文字つきで並べる。

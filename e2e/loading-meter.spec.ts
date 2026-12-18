@@ -133,6 +133,8 @@ test("縦画面でタイトルからステージ選択を経て仕事を開き�
   stage.resume();
   await expect(page.getByTestId("world")).toBeVisible({ timeout: 45_000 });
   await ready(page);
+  // ステージ1 の 最初（前の 日の 夜）は、日付と 時間の 札の あとに 言葉の 予告が 出る
+  await page.getByTestId("time-card-next").click({ timeout: 45_000 });
   await expect(page.getByTestId("word-preview-go")).toBeVisible({ timeout: 45_000 });
   await page.getByTestId("word-preview-go").click();
   await expect(page.getByTestId("word-preview")).toHaveCount(0);

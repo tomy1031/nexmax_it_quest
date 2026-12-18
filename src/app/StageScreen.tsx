@@ -41,7 +41,7 @@ import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
-import { playActions, usePlay } from "@/stages/play-store";
+import { playActions, probes, usePlay } from "@/stages/play-store";
 import { StageRunner } from "@/stages/runner";
 import * as THREE from "three";
 import { player } from "@/three/player";
@@ -156,6 +156,8 @@ export default function StageScreen({ stageId }: { stageId: string }) {
     w.__quest = {
       emit: (name: string, payload?: unknown) => questEvents.emit(name, payload),
       play: () => usePlay.getState(),
+      /** 3D の 中の 物が 出して いる 物（カレンダーの 日・目覚ましの 時刻。src/stages/play-store.ts の probes）。 */
+      probes: () => ({ ...probes }),
       layout: () => useLayout.getState(),
       player,
       /** いま 出て いる 町の 場所の 札（WhySpot）。 */

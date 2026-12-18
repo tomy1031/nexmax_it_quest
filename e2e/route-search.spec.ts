@@ -16,6 +16,7 @@ type Play = {
   wordCheck: string[] | null;
   tip: string | null;
   focus: string | null;
+  timeCard: unknown;
 };
 type Dev = {
   play: () => Play;
@@ -84,7 +85,8 @@ async function until(page: Page, stop: (state: Play) => boolean) {
     if (p.wordPreview) await page.getByTestId("word-preview-go").click();
     else if (p.wordCheck) await quest(page, "closeWords");
     else if (p.tip) await page.getByTestId("tip-close").click();
-    else if (p.line || p.verdict || p.dream) await quest(page, "advance");
+    // 日付と 時間の 札（前の 日の 夜・次の 朝の はじめ）
+    else if (p.line || p.verdict || p.dream || p.timeCard) await quest(page, "advance");
     else if (p.choice && p.sectionId === "s09-train") await quest(page, "choose", 1);
     else if (p.waitingFor && !p.waitingFor.startsWith("ticket:"))
       await quest(page, "emit", p.waitingFor);

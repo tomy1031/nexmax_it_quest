@@ -266,8 +266,13 @@ type BeatShape =
       items: { text: string; icon: string; x?: number; y?: number }[];
     }
   | { t: "word-check" }
+  | { t: "time-card"; day: number; time: string; lead?: string; note?: string }
+  | { t: "sleep"; from: string; to: string; ms?: number }
   | { t: "day-clock"; mode: "today" | "complete" }
   | { t: "end" };
+
+/** 時刻（"21:00"・"7:00"）。 */
+const clockTime = z.string().regex(/^([01]?\d|2[0-3]):[0-5]\d$/);
 
 export const beat: z.ZodType<BeatShape> = z.lazy(() =>
   z.discriminatedUnion("t", [
@@ -392,6 +397,30 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     }),
     /** 場面の「ことば チェック」を ここで 出す（書かなければ 場面の 終わりに 出る）。 */
     z.object({ t: z.literal("word-check") }),
+    /**
+     * 日付と 時間の 札（幕）。暗い 幕に「3月31日（水曜日）」「夜 9時」と 短い 説明を 出し、「つぎへ」を 待つ
+     * （tomy さん 2026-12-16「3/31の前日なのか4/1の当日なのか…演出がないと理解できません」。docs/design/21_行き方を調べる.md §1-1）。
+     * day は 入社式の 日（ゲームの 中の 日 = 4月1日）から 何日 ずれるか（前の 日は -1）。曜日は ゲームの 中の 年で 計算する。
+     * time は 時刻（"21:00"）。3D の 時計（目覚まし）も この 時刻に そろえる。lead は 上の 小さい 字、note は 下の 説明。
+     * 場面の 最初の こまに 置くと、章の 札と ことばの 予告より 前に 出す（場面の 始めの 幕）。
+     */
+    z.object({
+      t: z.literal("time-card"),
+      day: z.number().int().min(-7).max(7),
+      time: clockTime,
+      lead: learnerText.optional(),
+      note: learnerText.optional(),
+    }),
+    /**
+     * 寝る（明かりを 消した あと）。暗く なって Zzz、時計の 針が from から to まで 進む。
+     * おわると 暗い 幕の まま 次へ（次の 場面の 始めの time-card で 明るく なる）。字は 出さない ので、自動で 進む。
+     */
+    z.object({
+      t: z.literal("sleep"),
+      from: clockTime,
+      to: clockTime,
+      ms: z.number().int().min(1000).max(15000).optional(),
+    }),
     /**
      * 1日の 時計（content/day-clock.json。docs/design/12_1日目の流れ.md §7-2）を 大きく 出して「つぎへ」を 待つ。
      * today = 今日の 流れ（今の ステージに 印）。complete = その 日の 最後（スタンプが 全部 そろう 動き）。
