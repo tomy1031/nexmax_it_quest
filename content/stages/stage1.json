@@ -106,7 +106,24 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "明日は 駅で 地図を 使いましょう。"
+          "text": "今夜、地図で 会社への 行き方を 見ましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "地図で 会社への 行き方を 調べよう"
+        },
+        {
+          "t": "panel",
+          "id": "route-search"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "明日も 駅で 地図を 見られます。"
         },
         {
           "t": "say",

@@ -125,7 +125,14 @@ export function Panels() {
           }}
         />
       )}
-      {isNavigation && <CommuteGuide onDone={close} referenceOnly={panel.id !== "commute-guide"} />}
+      {isNavigation && (
+        <CommuteGuide
+          key={panel.id}
+          onDone={close}
+          referenceOnly={panel.id !== "commute-guide"}
+          evening={panel.id === "route-search"}
+        />
+      )}
       {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
       {panel.id === "jiko-prep" && <JikoPrepPanel onDone={close} />}
       {panel.id === "jugyo" && (

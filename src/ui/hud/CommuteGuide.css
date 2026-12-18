@@ -134,8 +134,7 @@
   font-weight: 700;
 }
 
-.nav-place,
-.nav-result {
+.nav-place {
   display: block;
   width: 100%;
   min-height: 2.75rem;
@@ -229,10 +228,7 @@
   font-style: normal;
 }
 
-.nav-modes,
-.nav-result-lines,
-.nav-result-meta,
-.nav-reference-tabs {
+.nav-modes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.38rem;
@@ -242,15 +238,18 @@
   align-items: end;
 }
 
-.nav-result-meta {
+.nav-step-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
-  font-size: 0.82rem;
+  gap: 0.15rem 0.4rem;
 }
 
-.nav-result-lines {
-  gap: 0.2rem 0.62rem;
-  margin-block: 0.35rem;
+.nav-result-count {
+  color: #45616d;
+  font-size: 0.8rem;
+  font-weight: 750;
 }
 
 .nav-line-chip {
@@ -272,34 +271,184 @@
   font-size: 0.7rem;
 }
 
+/* 経路の各場面と線を、一つの縦の順番として読む。 */
 .nav-details {
   margin-top: 0.55rem;
-  padding: 0.6rem;
-  border-left: 3px solid #78a9a6;
-  background: #f2f8f7;
-  font-size: 0.88rem;
+  border: 1px solid var(--nav-line);
+  border-radius: 0.8rem;
+  padding: 0.75rem;
+  background: #f7fafb;
+  scroll-margin-block: 0.4rem;
 }
 
-.nav-details > ol > li + li {
-  margin-top: 0.56rem;
+.nav-itinerary {
+  padding: 0;
+  font-size: 0.84rem;
 }
 
-.nav-details details {
+.nav-itinerary > li {
+  position: relative;
+  min-width: 0;
+  padding-inline-start: 1.55rem;
+}
+
+.nav-itinerary > li::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0.34rem;
+  width: 0.2rem;
+  background: linear-gradient(
+    var(--rail-before, transparent) 0 1.04rem,
+    var(--rail-after, transparent) 1.04rem 100%
+  );
+  pointer-events: none;
+  content: "";
+}
+
+.nav-itinerary-point {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.18rem 0.5rem;
+  padding-block: 0.43rem;
+}
+
+.nav-itinerary-point::after {
+  position: absolute;
+  top: 0.62rem;
+  left: 0.04rem;
+  box-sizing: border-box;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 0.17rem solid var(--rail-after, var(--rail-before, #104f55));
+  border-radius: 50%;
+  background: white;
+  pointer-events: none;
+  content: "";
+}
+
+.nav-itinerary-point[data-step="transfer"]::after {
+  border-color: var(--rail-before) var(--rail-after) var(--rail-after) var(--rail-before);
+}
+
+.nav-itinerary-point[data-step="destination"]::after {
+  border-radius: 0.16rem;
+  background: #104f55;
+  transform: rotate(45deg);
+}
+
+.nav-itinerary-point.nav-itinerary-arrival-walk::before {
+  background:
+    linear-gradient(var(--rail-before), var(--rail-before)) top / 100% 1.04rem no-repeat,
+    repeating-linear-gradient(to bottom, #557683 0 3px, transparent 3px 7px);
+}
+
+.nav-itinerary > .nav-itinerary-walk::before,
+.nav-itinerary-destination::before {
+  border-left: 0.18rem dashed #557683;
+  background: none;
+}
+
+.nav-itinerary-destination::before {
+  bottom: auto;
+  height: 1.04rem;
+}
+
+.nav-itinerary-role {
+  color: #45616d;
+  font-size: 0.73rem;
+  font-weight: 800;
+}
+
+.nav-station-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.35rem;
+}
+
+.nav-itinerary-point strong {
+  font-size: 0.98rem;
+  font-weight: 850;
+}
+
+.nav-station-code {
+  border: 1px solid;
+  border-radius: 0.35rem;
+  padding: 0.03rem 0.28rem;
+  background: white;
+  color: #243847;
+  font-size: 0.7rem;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.nav-itinerary-direction {
+  color: #334e5b;
+  font-size: 0.79rem;
+  font-weight: 700;
+}
+
+.nav-itinerary-ride {
+  display: grid;
+  gap: 0.18rem;
+  padding-block: 0.24rem 0.43rem;
+}
+
+.nav-itinerary-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nav-itinerary-count {
+  color: #45616d;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.nav-station-details {
+  margin-top: 0.48rem;
+  border-top: 1px solid var(--nav-line);
+  color: #254956;
   font-size: 0.8rem;
 }
 
-.nav-details summary {
+.nav-station-details summary {
+  min-height: 2.75rem;
+  align-content: center;
   cursor: pointer;
+  font-weight: 800;
 }
 
-.nav-details details ol {
-  padding-left: 1.2rem;
+.nav-station-leg {
+  margin-block: 0.35rem;
+  border: 1px solid var(--nav-line);
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  background: white;
+}
+
+.nav-station-leg ol {
+  display: grid;
+  gap: 0.35rem;
+  padding-block: 0.35rem;
+  padding-left: 1rem;
   list-style: decimal;
 }
 
-.nav-transfer,
-.nav-walking {
-  font-weight: 850;
+.nav-itinerary-walk {
+  padding-block: 0.35rem;
+  color: #334e5b;
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.nav-sheet .nav-itinerary-note {
+  margin-top: 0.65rem;
+  border-top: 1px solid var(--nav-line);
+  padding-top: 0.55rem;
 }
 
 .nav-map {
@@ -373,45 +522,77 @@
   border-top: 2px dashed #315b7b;
 }
 
-.nav-reference-tabs {
-  padding: 0.45rem 0.7rem;
+.nav-reference-top {
+  justify-content: space-between;
 }
 
-.nav-reference-scroll {
+.nav-reference-controls {
+  display: flex;
+  gap: 0.38rem;
+}
+
+.nav-reference-controls button {
+  min-width: 2.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.nav-reference-controls button:disabled {
+  opacity: 0.46;
+}
+
+.nav-reference-image {
+  flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0.6rem 0.75rem;
-}
-
-.nav-reference-swipe {
-  display: none;
+  overscroll-behavior: contain;
+  background: white;
 }
 
 .nav-reference-image:focus-visible {
   outline: 2px solid #245d89;
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
-.nav-reference-image {
-  overflow: auto;
-  margin-block: 0.55rem;
+.nav-reference-art {
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  place-items: center;
 }
 
 .nav-reference-image img {
-  min-width: 34rem;
+  display: block;
+  width: 100%;
+  max-width: none;
   height: auto;
-  border: 1px solid var(--nav-line);
-  border-radius: 0.8rem;
-  background: white;
 }
 
-.nav-local-map {
-  min-width: 0;
-  margin: 0 0.65rem 0.65rem;
+.nav-reference-credit {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.18rem 0.48rem;
+  border-top: 1px solid var(--nav-line);
+  padding: 0.32rem 0.58rem;
   background: white;
+  color: #334e5b;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.nav-reference-credit a {
+  color: #184f68;
+  text-decoration: underline;
+  text-underline-offset: 0.13em;
 }
 
 @media (max-width: 42rem), (max-height: 34rem) {
+  [data-route-quiz-overlay] {
+    padding-top: var(--route-toolbar-gap, 0.75rem);
+  }
+
   [data-route-quiz-overlay] .nav-panel {
     max-height: calc(100dvh - var(--route-toolbar-gap, 0.75rem) - 0.75rem);
     padding: 0;
@@ -435,11 +616,6 @@
     padding: 0.55rem;
   }
 
-  .nav-reference-scroll .nav-reference-swipe {
-    display: block;
-    margin-top: 0.25rem;
-  }
-
   .nav-map--locator .nav-map-art {
     width: 84%;
     margin-inline: auto;
@@ -449,8 +625,62 @@
     transform: translate(-50%, calc(-100% - 0.4rem));
   }
 
-  .nav-layout:has([data-testid="nav-result"]) .nav-map {
-    grid-row: 1;
+  .nav-layout[data-nav-step="routes"] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .nav-layout[data-nav-step="routes"] .nav-map {
+    order: -1;
+    flex: none;
+    width: 100%;
+  }
+
+  .nav-layout[data-nav-step="routes"] .nav-map-art {
+    width: min(100%, clamp(9.5rem, 26dvh, 14rem));
+    margin-inline: auto;
+  }
+
+  .nav-layout[data-nav-step="routes"] .nav-map-caption {
+    padding-block: 0.23rem;
+  }
+
+  .nav-layout[data-nav-step="routes"] .nav-sheet {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .nav-layout[data-nav-step="routes"] .nav-step-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nav-layout[data-nav-step="routes"] .nav-details {
+    margin-top: 0;
+    padding-block: 0.45rem;
+  }
+
+  .nav-layout[data-nav-step="routes"] .nav-itinerary-point {
+    padding-block: 0.35rem;
+  }
+
+  .nav-layout[data-nav-step="routes"] .nav-itinerary-ride {
+    padding-block: 0.16rem 0.26rem;
+  }
+}
+
+@media (min-width: 39.01rem) {
+  .nav-layout:has(.nav-details) .nav-map {
+    position: sticky;
+    inset-block-start: 0;
   }
 }
 

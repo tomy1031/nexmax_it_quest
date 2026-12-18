@@ -1,6 +1,12 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from "react";
 import { BASE_URL } from "@/lib/env";
-import { OSAKA_RAIL_EXAMPLES } from "@/lib/guided-commute";
 import {
   findPracticeRoute,
   getPracticeRoute,
@@ -12,37 +18,39 @@ import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import { NavigationMap } from "@/ui/hud/NavigationMap";
-import { RouteMap } from "@/ui/hud/RouteMap";
 import "./CommuteGuide.css";
 
 type Step = "place" | "mode" | "routes";
-type Info = "area" | "osaka";
 
 export function CommuteGuide({
   onDone,
   referenceOnly = false,
+  evening = false,
 }: {
   onDone: () => void;
   referenceOnly?: boolean;
+  evening?: boolean;
 }) {
   const priorRoute = useGame((s) => s.commuteRoute);
   const remember = useGame((s) => s.setCommuteRoute);
-  const saved = getPracticeRoute(priorRoute);
+  const saved = evening ? undefined : getPracticeRoute(priorRoute);
   const [step, setStep] = useState<Step>(saved ? "routes" : "place");
   const [query, setQuery] = useState(saved ? saved.pass.to.name : "");
   const [destinationPicked, setDestinationPicked] = useState(Boolean(saved));
   const [route, setRoute] = useState<PracticeRoute | undefined>(saved);
-  const [details, setDetails] = useState(Boolean(saved));
+  const [selected, setSelected] = useState(Boolean(saved));
   const [wrongMode, setWrongMode] = useState(false);
-  const [reference, setReference] = useState<Info | null>(null);
+  const [reference, setReference] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const primaryScroll = useRef<HTMLDivElement>(null);
-  const scrollBeforeReference = useRef(0);
+  const itineraryScroll = useRef<HTMLDivElement>(null);
+  const scrollBeforeReference = useRef({ layout: 0, sheet: 0 });
   const input = useRef<HTMLInputElement>(null);
   const routeButton = useRef<HTMLButtonElement>(null);
   const trainButton = useRef<HTMLButtonElement>(null);
   const result = useRef<HTMLButtonElement>(null);
-  const referenceTitle = useRef<HTMLHeadingElement>(null);
+  const ticket = useRef<HTMLButtonElement>(null);
+  const referenceClose = useRef<HTMLButtonElement>(null);
   const refButton = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
@@ -68,7 +76,7 @@ export function CommuteGuide({
     setStep("place");
     setDestinationPicked(false);
     setRoute(undefined);
-    setDetails(false);
+    setSelected(false);
     setWrongMode(false);
     requestAnimationFrame(() => input.current?.focus());
   };
@@ -85,28 +93,39 @@ export function CommuteGuide({
     );
     if (found) {
       setRoute(found);
-      setDetails(false);
+      setSelected(false);
       setStep("routes");
       requestAnimationFrame(() => {
         if (primaryScroll.current) primaryScroll.current.scrollTop = 0;
+        if (itineraryScroll.current) itineraryScroll.current.scrollTop = 0;
         result.current?.focus({ preventScroll: true });
       });
     }
   };
   const openReference = () => {
-    scrollBeforeReference.current = primaryScroll.current?.scrollTop ?? 0;
-    setReference("osaka");
-    requestAnimationFrame(() => referenceTitle.current?.focus({ preventScroll: true }));
+    scrollBeforeReference.current = {
+      layout: primaryScroll.current?.scrollTop ?? 0,
+      sheet: itineraryScroll.current?.scrollTop ?? 0,
+    };
+    setReference(true);
+    requestAnimationFrame(() => referenceClose.current?.focus({ preventScroll: true }));
   };
   const closeReference = () => {
-    setReference(null);
+    setReference(false);
     requestAnimationFrame(() => {
-      if (primaryScroll.current) primaryScroll.current.scrollTop = scrollBeforeReference.current;
+      if (primaryScroll.current)
+        primaryScroll.current.scrollTop = scrollBeforeReference.current.layout;
+      if (itineraryScroll.current)
+        itineraryScroll.current.scrollTop = scrollBeforeReference.current.sheet;
       refButton.current?.focus({ preventScroll: true });
     });
   };
+  const selectRoute = () => {
+    setSelected(true);
+    requestAnimationFrame(() => ticket.current?.focus({ preventScroll: true }));
+  };
   const useRoute = () => {
-    if (!route || !details) return;
+    if (!route || !selected) return;
     if (!referenceOnly) remember(route.id);
     onDone();
   };
@@ -127,7 +146,7 @@ export function CommuteGuide({
         }
       }}
     >
-      <div className="nav-primary" hidden={Boolean(reference)}>
+      <div className="nav-primary" hidden={reference}>
         <header className="nav-top">
           <span className="nav-brand">
             <i aria-hidden="true">◆</i>
@@ -137,8 +156,13 @@ export function CommuteGuide({
             <RubyText text={t("nav.practice")} />
           </span>
         </header>
-        <div ref={primaryScroll} className="nav-layout" data-testid="navigation-layout">
-          <div className="nav-sheet" data-testid="navigation-sheet">
+        <div
+          ref={primaryScroll}
+          className="nav-layout"
+          data-testid="navigation-layout"
+          data-nav-step={step}
+        >
+          <div ref={itineraryScroll} className="nav-sheet" data-testid="navigation-sheet">
             {step === "place" && (
               <>
                 <h2>
@@ -212,33 +236,42 @@ export function CommuteGuide({
             )}
             {step !== "place" && (
               <>
-                <h2>
-                  <RubyText text={t(step === "mode" ? "nav.chooseMode" : "nav.results")} />
-                </h2>
-                <div className="nav-endpoints">
-                  <div>
-                    <i aria-hidden="true">●</i>
-                    <span>
-                      <RubyText text={t("nav.origin")} />
+                <div className="nav-step-heading">
+                  <h2>
+                    <RubyText text={t(step === "mode" ? "nav.chooseMode" : "nav.results")} />
+                  </h2>
+                  {route && (
+                    <span className="nav-result-count">
+                      <RubyText text={t("nav.transferCount", { count: route.pass.via.length })} />
                     </span>
-                    <strong>
-                      <RubyText
-                        text={t("nav.stationNamed", { station: PRACTICE_ROUTE.pass.from.name })}
-                      />
-                    </strong>
-                  </div>
-                  <div>
-                    <i aria-hidden="true">◆</i>
-                    <span>
-                      <RubyText text={t("nav.destination")} />
-                    </span>
-                    <strong>
-                      <RubyText
-                        text={t("nav.stationNamed", { station: PRACTICE_ROUTE.pass.to.name })}
-                      />
-                    </strong>
-                  </div>
+                  )}
                 </div>
+                {step === "mode" && (
+                  <div className="nav-endpoints">
+                    <div>
+                      <i aria-hidden="true">●</i>
+                      <span>
+                        <RubyText text={t("nav.origin")} />
+                      </span>
+                      <strong>
+                        <RubyText
+                          text={t("nav.stationNamed", { station: PRACTICE_ROUTE.pass.from.name })}
+                        />
+                      </strong>
+                    </div>
+                    <div>
+                      <i aria-hidden="true">◆</i>
+                      <span>
+                        <RubyText text={t("nav.destination")} />
+                      </span>
+                      <strong>
+                        <RubyText
+                          text={t("nav.stationNamed", { station: PRACTICE_ROUTE.pass.to.name })}
+                        />
+                      </strong>
+                    </div>
+                  </div>
+                )}
                 {step === "mode" ? (
                   <>
                     <div className="nav-modes">
@@ -267,38 +300,7 @@ export function CommuteGuide({
                     )}
                   </>
                 ) : (
-                  route && (
-                    <>
-                      <button
-                        type="button"
-                        ref={result}
-                        className="nav-result"
-                        data-testid="nav-result"
-                        aria-expanded={details}
-                        onClick={() => setDetails(!details)}
-                      >
-                        <span className="nav-result-meta">
-                          <strong>
-                            <RubyText text={t("nav.practiceResult")} />
-                          </strong>
-                          <span>
-                            <RubyText
-                              text={t("nav.transferCount", { count: route.pass.via.length })}
-                            />
-                          </span>
-                        </span>
-                        <span className="nav-result-lines">
-                          {route.rides.map(({ line }) => (
-                            <LineChip key={line.id} line={line} />
-                          ))}
-                        </span>
-                        <small>
-                          <RubyText text={t(details ? "nav.hideDetails" : "nav.details")} />
-                        </small>
-                      </button>
-                      {details && <RouteDetails route={route} />}
-                    </>
-                  )
+                  route && <RouteDetails route={route} />
                 )}
                 <button type="button" className="nav-link" onClick={edit} data-testid="nav-edit">
                   <RubyText text={t("nav.edit")} />
@@ -318,16 +320,29 @@ export function CommuteGuide({
           >
             <RubyText text={t("nav.otherLines")} />
           </button>
-          {!referenceOnly && route && details && (
-            <button
-              type="button"
-              className="nav-action"
-              onClick={useRoute}
-              data-testid="commute-to-ticket"
-            >
-              <RubyText text={t("nav.toMachine")} />
-            </button>
-          )}
+          {!referenceOnly &&
+            route &&
+            (selected ? (
+              <button
+                ref={ticket}
+                type="button"
+                className="nav-action"
+                onClick={useRoute}
+                data-testid="commute-to-ticket"
+              >
+                <RubyText text={t("nav.toMachine")} />
+              </button>
+            ) : (
+              <button
+                ref={result}
+                type="button"
+                className="nav-action"
+                onClick={selectRoute}
+                data-testid="nav-result"
+              >
+                <RubyText text={t("nav.selectRoute")} />
+              </button>
+            ))}
           {referenceOnly && (
             <button
               type="button"
@@ -335,57 +350,21 @@ export function CommuteGuide({
               onClick={onDone}
               data-testid="nav-close"
             >
-              <RubyText text={t("hud.close")} />
+              <RubyText
+                text={t(evening ? (route ? "nav.eveningDone" : "nav.eveningSkip") : "hud.close")}
+              />
             </button>
           )}
         </footer>
       </div>
       {reference && (
-        <div className="nav-reference" data-testid="nav-reference-panel">
-          <header className="nav-top">
-            <h2 ref={referenceTitle} tabIndex={-1}>
-              <RubyText text={t("nav.referenceTitle")} />
-            </h2>
-            <button
-              type="button"
-              className="nav-secondary"
-              onClick={closeReference}
-              data-testid="nav-reference-close"
-            >
-              <RubyText text={t("nav.referenceBack")} />
-            </button>
-          </header>
-          <div role="group" className="nav-reference-tabs" aria-label={t("nav.referenceTitle")}>
-            <button
-              type="button"
-              className="nav-secondary"
-              aria-pressed={reference === "osaka"}
-              onClick={() => setReference("osaka")}
-              data-testid="nav-reference-osaka"
-            >
-              <RubyText text={t("guide.osaka")} />
-            </button>
-            <button
-              type="button"
-              className="nav-secondary"
-              aria-pressed={reference === "area"}
-              onClick={() => setReference("area")}
-              data-testid="nav-reference-local"
-            >
-              <RubyText text={t("menu.routemap")} />
-            </button>
-          </div>
-          {reference === "osaka" ? (
-            <OsakaRailOverview />
-          ) : (
-            <div className="it-route-quiz__board nav-local-map" data-testid="routemap-box">
-              <RouteMap
-                here={PRACTICE_ROUTE.pass.from.id}
-                fit
-                initialStation={PRACTICE_ROUTE.pass.from.id}
-              />
-            </div>
-          )}
+        <div
+          className="nav-reference"
+          data-testid="nav-reference-panel"
+          role="region"
+          aria-label={t("nav.referenceTitle")}
+        >
+          <OsakaRailOverview closeRef={referenceClose} onClose={closeReference} />
         </div>
       )}
     </div>
@@ -401,102 +380,243 @@ function LineChip({ line }: { line: PracticeRoute["rides"][number]["line"] }) {
   );
 }
 
-function RouteDetails({ route }: { route: PracticeRoute }) {
+type Ride = PracticeRoute["rides"][number];
+type Station = Ride["from"];
+
+function railColors(before?: string, after?: string): CSSProperties {
+  return { "--rail-before": before, "--rail-after": after } as CSSProperties;
+}
+
+function StationName({ station, lines = [] }: { station: Station; lines?: Ride["line"][] }) {
   return (
-    <div className="nav-details" data-testid="nav-details">
-      <ol>
-        {route.rides.map(({ line, from, to, stations }, index) => (
-          <li key={line.id}>
-            <LineChip line={line} />
-            <p>
-              <RubyText text={t("nav.fromTo", { from: from.name, to: to.name })} />
-            </p>
-            <details>
-              <summary>
-                <RubyText text={t("nav.stops", { count: stations.length - 1 })} />
-              </summary>
-              <ol>
-                {stations.map((station) => (
-                  <li key={station.id}>
-                    <RubyText text={station.name} />
-                  </li>
-                ))}
-              </ol>
-            </details>
-            {index < route.rides.length - 1 && (
-              <p className="nav-transfer">
-                <RubyText text={t("nav.transferAt", { station: to.name })} />
-              </p>
-            )}
-          </li>
-        ))}
-        {route.walkOffice && (
-          <li className="nav-walking">
-            <RubyText text={t("nav.walkLast", { station: route.pass.to.name })} />
-          </li>
-        )}
-      </ol>
-      <p className="nav-note">
-        <RubyText text={t("nav.schematic")} />
-      </p>
-    </div>
+    <span className="nav-station-name">
+      <strong>
+        <RubyText text={t("nav.stationNamed", { station: station.name })} />
+      </strong>
+      {lines.map((line) => {
+        const code = station.numbers.find((number) => number.startsWith(line.letter));
+        return (
+          code && (
+            <span key={code} className="nav-station-code" style={{ borderColor: line.color }}>
+              {code}
+            </span>
+          )
+        );
+      })}
+    </span>
   );
 }
 
-export function OsakaRailOverview() {
+function RouteDetails({ route }: { route: PracticeRoute }) {
+  const last = route.rides.at(-1);
   return (
-    <div className="nav-reference-scroll" data-testid="osaka-rail-overview">
-      <p className="nav-note">
-        <RubyText text={t("guide.osakaNote")} />
-      </p>
-      <p className="nav-note nav-reference-swipe">
-        <RubyText text={t("nav.swipeMap")} />
-      </p>
-      <div className="nav-reference-image" tabIndex={0} aria-label={t("nav.referenceAlt")}>
-        <img
-          src={`${BASE_URL}img/ui/osaka-rail-study.svg`}
-          alt={t("nav.referenceAlt")}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-      <ul className="grid gap-2">
-        {OSAKA_RAIL_EXAMPLES.map((line) => (
-          <li key={line.short} className="rounded-xl bg-[#f5f5f2] px-2.5 py-2">
-            <p className="flex items-center gap-2 text-sm font-black">
-              <span
-                className="rounded-full px-2 text-white"
-                style={{ backgroundColor: line.color }}
+    <section className="nav-details" data-testid="nav-details" aria-label={t("nav.results")}>
+      <ol className="nav-itinerary">
+        {route.rides.map(({ line, from, stations }, index) => {
+          const previous = route.rides[index - 1];
+          return (
+            <Fragment key={line.id + from.id}>
+              <li
+                className="nav-itinerary-point"
+                style={railColors(previous?.line.color, line.color)}
+                data-step={previous ? "transfer" : "departure"}
               >
-                {line.short}
-              </span>
-              <RubyText text={line.label} />
-              <span className="text-xs font-bold">
-                <RubyText text={line.operator} />
-              </span>
-            </p>
-            <ol className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-xs font-bold">
-              {line.stops.map((station, i) => (
-                <li key={`${station}-${i}`} className="inline-flex items-center gap-1">
-                  {i > 0 && (
-                    <span
-                      className="block w-2.5 border-t-2"
-                      style={{ borderColor: line.color }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span
-                    className="h-2 w-2 rounded-full border-2 bg-white"
-                    style={{ borderColor: line.color }}
-                    aria-hidden="true"
-                  />
-                  <RubyText text={station} />
-                </li>
-              ))}
-            </ol>
+                <StationName station={from} />
+                <span className="nav-itinerary-role">
+                  <RubyText text={t(previous ? "nav.transferLabel" : "nav.origin")} />
+                </span>
+              </li>
+              <li
+                className="nav-itinerary-ride"
+                style={railColors(line.color, line.color)}
+                data-line={line.id}
+              >
+                <div className="nav-itinerary-line">
+                  <LineChip line={line} />
+                  <span className="nav-itinerary-count">
+                    <RubyText text={t("nav.stationCount", { count: stations.length - 1 })} />
+                  </span>
+                </div>
+              </li>
+            </Fragment>
+          );
+        })}
+        {last && (
+          <li
+            className={
+              route.walkOffice
+                ? "nav-itinerary-point nav-itinerary-arrival-walk"
+                : "nav-itinerary-point"
+            }
+            style={railColors(last.line.color)}
+            data-step="arrival"
+          >
+            <StationName station={last.to} />
+            <span className="nav-itinerary-role">
+              <RubyText text={t("nav.getOff")} />
+            </span>
           </li>
-        ))}
-      </ul>
-    </div>
+        )}
+        {route.walkOffice && (
+          <>
+            <li className="nav-itinerary-walk" data-step="walk">
+              <RubyText text={t("nav.walkToOffice")} />
+            </li>
+            <li className="nav-itinerary-point nav-itinerary-destination" data-step="destination">
+              <strong>
+                <RubyText text={t("nav.office")} />
+              </strong>
+              <span className="nav-itinerary-role">
+                <RubyText text={t("nav.destination")} />
+              </span>
+            </li>
+          </>
+        )}
+      </ol>
+      <details className="nav-station-details" data-testid="nav-station-details">
+        <summary>
+          <RubyText text={t("nav.stationDetails")} />
+        </summary>
+        {route.rides.map(({ line, stations, track }, index) => {
+          const previous = route.rides[index - 1];
+          return (
+            <div key={line.id} className="nav-station-leg" data-testid={`nav-stops-${line.id}`}>
+              <LineChip line={line} />
+              <p className="nav-itinerary-direction">
+                <RubyText text={track.direction} />
+              </p>
+              {previous && (
+                <p className="nav-itinerary-direction">
+                  <RubyText
+                    text={t("nav.changeLines", { from: previous.line.name, to: line.name })}
+                  />
+                </p>
+              )}
+              <ol>
+                {stations.map((station) => (
+                  <li key={station.id}>
+                    <StationName station={station} lines={[line]} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          );
+        })}
+      </details>
+      <p className="nav-note nav-itinerary-note">
+        <RubyText text={t("nav.schematic")} />
+      </p>
+    </section>
+  );
+}
+
+const OSAKA_IMAGE = { width: 2758, height: 2219 };
+const OSAKA_RAIL_SOURCE =
+  "https://www.mlit.go.jp/sogoseisaku/transport/content/002011013.pdf#page=59";
+const OSAKA_RAIL_LICENSE = "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0";
+
+function OsakaRailOverview({
+  closeRef,
+  onClose,
+}: {
+  closeRef: RefObject<HTMLButtonElement | null>;
+  onClose: () => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [fitWidth, setFitWidth] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const measure = () =>
+      setFitWidth(
+        Math.floor(
+          Math.min(box.clientWidth, (box.clientHeight * OSAKA_IMAGE.width) / OSAKA_IMAGE.height),
+        ),
+      );
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(box);
+    return () => resize.disconnect();
+  }, []);
+  const zoomBy = (multiplier: number) => {
+    const box = scroller.current;
+    if (!box) return;
+    const x = (box.scrollLeft + box.clientWidth / 2) / box.scrollWidth;
+    const y = (box.scrollTop + box.clientHeight / 2) / box.scrollHeight;
+    setZoom(Math.max(1, Math.min(6, zoom * multiplier)));
+    requestAnimationFrame(() => {
+      box.scrollTo(
+        box.scrollWidth * x - box.clientWidth / 2,
+        box.scrollHeight * y - box.clientHeight / 2,
+      );
+    });
+  };
+  return (
+    <>
+      <header className="nav-top nav-reference-top">
+        <div className="nav-reference-controls">
+          <button
+            type="button"
+            className="nav-secondary"
+            aria-label={t("nav.zoomOut")}
+            disabled={zoom === 1}
+            onClick={() => zoomBy(1 / 1.5)}
+            data-testid="osaka-zoom-out"
+          >
+            −
+          </button>
+          <button
+            type="button"
+            className="nav-secondary"
+            aria-label={t("nav.zoomIn")}
+            disabled={zoom === 6}
+            onClick={() => zoomBy(1.5)}
+            data-testid="osaka-zoom-in"
+          >
+            +
+          </button>
+        </div>
+        <button
+          ref={closeRef}
+          type="button"
+          className="nav-secondary"
+          onClick={onClose}
+          data-testid="nav-reference-close"
+        >
+          <RubyText text={t("hud.close")} />
+        </button>
+      </header>
+      <div
+        ref={scroller}
+        className="nav-reference-image"
+        data-testid="osaka-rail-overview"
+        tabIndex={0}
+        role="region"
+        aria-label={t("nav.referenceTitle")}
+      >
+        <div className="nav-reference-art">
+          <img
+            src={`${BASE_URL}img/ui/osaka-rail-network-2026.webp`}
+            alt={t("nav.referenceAlt")}
+            decoding="async"
+            width={OSAKA_IMAGE.width}
+            height={OSAKA_IMAGE.height}
+            style={fitWidth ? { width: Math.round(fitWidth * zoom) } : undefined}
+          />
+        </div>
+      </div>
+      <footer className="nav-reference-credit">
+        <a href={OSAKA_RAIL_SOURCE} target="_blank" rel="noreferrer">
+          <RubyText text={t("nav.referenceCredit")} />
+        </a>
+        <a href={OSAKA_RAIL_LICENSE} target="_blank" rel="noreferrer">
+          PDL1.0
+        </a>
+        <span>
+          <RubyText text={t("nav.referenceEdited")} />
+        </span>
+      </footer>
+    </>
   );
 }

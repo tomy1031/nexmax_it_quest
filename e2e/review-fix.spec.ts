@@ -75,111 +75,57 @@ for (const size of [
   { width: 390, height: 844 },
   { width: 844, height: 390 },
 ]) {
-  test(`任意の 路線図: 線と 駅が 合う・駅名が 重ならない（${size.width}x${size.height}）`, async ({
+  test(`任意の 路線図: 画像だけを見て元の検索へ戻る（${size.width}x${size.height}）`, async ({
     page,
   }) => {
-    test.setTimeout(8 * 60 * 1000);
+    test.setTimeout(110_000);
     await page.setViewportSize(size);
     await open(page, "/stage/stage1?fast=1&from=s05-routemap");
     await advanceUntil(page, (p) => p.panel?.id === "commute-guide");
-    await expect(page.getByTestId("commute-guide")).toBeVisible();
     await page.getByTestId("nav-reference").click();
-    await page.getByTestId("nav-reference-local").click();
-    await page.waitForTimeout(600);
-    await page.screenshot({
-      path: `${SHOTS}/review-routemap-${size.width}x${size.height}.png`,
-    });
-
-    const r = await page.evaluate(() => {
-      const rect = (el: Element) => {
-        const b = el.getBoundingClientRect();
-        return { l: b.left, t: b.top, r: b.right, b: b.bottom };
-      };
-      const box = document.querySelector("[data-testid=routemap-box]")!;
-      const viewport = document.querySelector("[data-testid=routemap-scroll]")!;
-      const svg = document.querySelector<SVGSVGElement>("[data-testid=routemap-lines]")!;
-      const matrix = svg.getScreenCTM()!;
-      const points = Array.from(svg.querySelectorAll("polyline")).flatMap((line) =>
-        Array.from({ length: line.points.numberOfItems }, (_, i) => {
-          const pt = line.points.getItem(i);
-          return new DOMPoint(pt.x, pt.y).matrixTransform(matrix);
-        }),
-      );
-      const labels = Array.from(document.querySelectorAll("[data-testid^=station-]")).map((el) => ({
-        id: el.getAttribute("data-testid")!,
-        hit: rect(el),
-        dot: rect(el.querySelector("[data-route-dot]")!),
-        label: rect(el.querySelector("[data-route-label]")!),
-      }));
-      const overlaps: string[] = [];
-      for (let i = 0; i < labels.length; i += 1)
-        for (let j = i + 1; j < labels.length; j += 1) {
-          const a = labels[i]!.label;
-          const b = labels[j]!.label;
-          if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1)
-            overlaps.push(`${labels[i]!.id} × ${labels[j]!.id}`);
-        }
-      return {
-        box: rect(box),
-        scroll: viewport.scrollHeight - viewport.clientHeight,
-        viewport: rect(viewport),
-        title: rect(document.querySelector("[data-testid=nav-reference-panel] h2")!),
-        toolbar: rect(document.querySelector("[data-stage-toolbar]")!),
-        minHit: Math.min(...labels.map(({ hit }) => Math.min(hit.r - hit.l, hit.b - hit.t))),
-        maxOffset: Math.max(
-          ...labels.map(({ dot }) =>
-            Math.min(
-              ...points.map(({ x, y }) =>
-                Math.hypot((dot.l + dot.r) / 2 - x, (dot.t + dot.b) / 2 - y),
-              ),
-            ),
-          ),
-        ),
-        tennoji: labels.find((x) => x.id === "station-tennoji")!,
-        legend: rect(document.querySelector("[data-testid=routemap-legend]")!),
-        overlaps,
-        view: { w: window.innerWidth, h: window.innerHeight },
-        font: parseFloat(
-          getComputedStyle(document.querySelector("[data-testid=station-tennoji] span + span")!)
-            .fontSize,
-        ),
-      };
-    });
-    expect(r.maxOffset).toBeLessThanOrEqual(1);
-    expect(r.minHit).toBeGreaterThanOrEqual(24);
-    expect(r.legend.t).toBeGreaterThanOrEqual(r.viewport.b - 1);
-    expect(r.legend.b).toBeLessThanOrEqual(r.view.h);
+    const panel = page.getByTestId("nav-reference-panel");
+    const close = page.getByTestId("nav-reference-close");
+    const overview = panel.getByTestId("osaka-rail-overview");
+    const image = overview.getByRole("img", { name: /地下鉄/ });
+    await expect(panel.getByRole("button")).toHaveCount(3);
+    await expect(panel.locator("p, ul, ol")).toHaveCount(0);
+    await expect(panel.getByRole("link")).toHaveCount(2);
+    await expect(panel.getByRole("link", { name: "PDL1.0" })).toBeVisible();
+    await expect(close).toBeInViewport();
+    await expect(close).toBeFocused();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(2758);
+    const map = (await overview.boundingBox())!;
+    const button = (await close.boundingBox())!;
+    expect(button.y + button.height).toBeLessThanOrEqual(map.y);
     if (size.width <= 672 || size.height <= 544) {
-      expect(r.title.t).toBeGreaterThanOrEqual(r.toolbar.b);
+      const toolbar = (await page.locator("[data-stage-toolbar]").boundingBox())!;
+      expect(button.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height);
     }
-    for (const element of [r.tennoji.dot, r.tennoji.label]) {
-      expect(element.t).toBeGreaterThanOrEqual(r.viewport.t - 1);
-      expect(element.b).toBeLessThanOrEqual(r.viewport.b + 1);
-      expect(element.l).toBeGreaterThanOrEqual(r.viewport.l - 1);
-      expect(element.r).toBeLessThanOrEqual(r.viewport.r + 1);
+    const fit = (await image.boundingBox())!;
+    expect(fit.width).toBeLessThanOrEqual(map.width + 1);
+    expect(fit.height).toBeLessThanOrEqual(map.height + 1);
+    await page.screenshot({ path: `${SHOTS}/review-routemap-${size.width}x${size.height}.png` });
+    const zoomIn = page.getByTestId("osaka-zoom-in");
+    const zoomOut = page.getByTestId("osaka-zoom-out");
+    const horizontalOverflow = () =>
+      overview.evaluate((element) => element.scrollWidth - element.clientWidth);
+    for (
+      let i = 0;
+      i < 5 && (await horizontalOverflow()) <= 0 && (await zoomIn.isEnabled());
+      i += 1
+    ) {
+      await zoomIn.click();
     }
-    if (size.width === 1280) {
-      // PC なら 天王寺も 凡例も 最初から 見える。
-      expect(r.scroll).toBeLessThanOrEqual(1);
-    }
-    // 駅の 名前どうしが 重ならない（本町・谷町四丁目・天満橋の あたり）
-    expect(r.overlaps).toEqual([]);
-    // 字が 小さく なりすぎない
-    expect(r.font).toBeGreaterThanOrEqual(9.5);
-
-    if (size.height === 390) {
-      // 地図を 自分で 動かしたら、最初の 駅に 戻されない。
-      const viewport = page.getByTestId("routemap-scroll");
-      await viewport.evaluate((el) => {
-        el.scrollTop = 0;
-      });
-      await page.waitForTimeout(150);
-      expect(await viewport.evaluate((el) => el.scrollTop)).toBe(0);
-    }
-
-    // この地図は確認用。駅を答えなくても、案内に戻って進める。
-    await expect(page.getByRole("button", { name: "天王寺", exact: true })).toBeDisabled();
-    await page.getByTestId("nav-reference-close").press("Enter");
+    await expect.poll(horizontalOverflow).toBeGreaterThan(0);
+    expect(
+      await overview.evaluate((element) => {
+        element.scrollLeft = 80;
+        return element.scrollLeft;
+      }),
+    ).toBeGreaterThan(0);
+    for (let i = 0; i < 6 && (await zoomOut.isEnabled()); i += 1) await zoomOut.click();
+    await expect(zoomOut).toBeDisabled();
+    await close.press("Enter");
     await expect(page.getByTestId("nav-destination")).toBeVisible();
     await expect(page.getByTestId("nav-reference")).toBeFocused();
   });
