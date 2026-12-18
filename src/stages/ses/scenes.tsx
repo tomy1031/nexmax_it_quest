@@ -1,4 +1,5 @@
 import type { SceneId } from "@/content/schema";
+import { NeonLobbyScene } from "@/stages/ses/NeonLobbyScene";
 import { NeonMeetingScene } from "@/stages/ses/NeonMeetingScene";
 import { NeonTowerScene } from "@/stages/ses/NeonTowerScene";
 
@@ -9,6 +10,8 @@ export function SesScene({ id }: { id: SceneId }) {
       return <NeonTowerScene />;
     case "neon-meeting":
       return <NeonMeetingScene />;
+    case "neon-lobby":
+      return <NeonLobbyScene />;
     default:
       return null;
   }

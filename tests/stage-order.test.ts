@@ -101,7 +101,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("tickets")).toEqual(["ticket"]);
     expect(tabs("protect")).toEqual(["security"]);
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai"]);
-    expect(tabs("ses")).toEqual(["skillsheet"]);
+    expect(tabs("ses")).toEqual(["skillsheet", "hajimete"]);
     expect(tabs("aoba")).toEqual([3, "mail", "toritsugi", "denwa"]);
     expect(tabs("deliver")).toEqual(["review", "shogai"]);
     expect(tabs("town1")).toEqual([
@@ -151,9 +151,9 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   it("保存の id は 今までと 同じで、重ならない。前の 並び（2026-12-13）の ステージは 1つも 消えて いない", () => {
     const saves = STAGE_ORDER.map((s) => s.save);
     expect(new Set(saves).size).toBe(saves.length);
-    // 2026-12-13 の 並びに、あとから 足した ステージ（はじめての チケット）を 足した 物
-    expect([...saves].sort()).toEqual([...LEGACY_LINE_1213, "ticket"].sort());
-    expect(saves).toHaveLength(32);
+    // 2026-12-13 の 並びに、あとから 足した ステージ（はじめての チケット・はじめての 日）を 足した 物
+    expect([...saves].sort()).toEqual([...LEGACY_LINE_1213, "ticket", "hajimete"].sort());
+    expect(saves).toHaveLength(33);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -206,7 +206,9 @@ describe("開く 条件", () => {
     expect(wk4.get("shitsumon")).toBe(true);
     expect(wk4.get("skillsheet")).toBe(false);
     expect(openOf(workUntil("kintai")).get("skillsheet")).toBe(true);
-    expect(openOf(workUntil("skillsheet")).get(3)).toBe(true);
+    expect(openOf(workUntil("skillsheet")).get("hajimete")).toBe(true);
+    expect(openOf(workUntil("skillsheet")).get(3)).toBe(false);
+    expect(openOf(workUntil("hajimete")).get(3)).toBe(true);
     expect(openOf(workUntil("denwa")).get("review")).toBe(true);
   });
 

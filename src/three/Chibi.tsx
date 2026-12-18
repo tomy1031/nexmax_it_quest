@@ -85,6 +85,7 @@ export function Chibi({
   socks = false,
   feetRef,
   probe = false,
+  chest,
 }: {
   config: AvatarConfig;
   motion?: ChibiMotion;
@@ -105,6 +106,8 @@ export function Chibi({
   feetRef?: React.RefObject<ChibiFeet>;
   /** テストの 道具（window.__face）に 自分の 3D の 顔の 様子を 書く（自分の ちびキャラだけ true）。 */
   probe?: boolean;
+  /** 胸の 前に 下げる 物（入館証など）。体と いっしょに 動く（おじぎで 前に かたむく）。 */
+  chest?: React.ReactNode;
 }) {
   const key = JSON.stringify(config);
   // ブレンダーで作った部品（public/models/avatar/avatar.glb）から、設定に合うものを選ぶ
@@ -445,6 +448,7 @@ export function Chibi({
         <group position={[0, -hipY, 0]}>
           {meshes(parts.body)}
           <AvatarBodyExtras config={config} />
+          {chest}
           <group
             ref={head}
             position={[J.head.x, J.head.y + (config.outfit === "kigurumi" ? 0 : -0.009), J.head.z]}
