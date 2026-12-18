@@ -153,6 +153,13 @@ export function checkLeaveReason(text: string): FieldResult {
   const s = norm(text);
   if (s.length < 2) return ng("yukyu.e.reason");
   if (s.length > 30) return ng("yukyu.e.reasonLong");
+  // 家族と過ごす、という今回の練習に限った確認。本人の私生活や診断名を求めない。
+  if (
+    /発熱|はつねつ|(?:熱|ねつ)(?:が|は|で|の|を|だ|$)|風邪|かぜ|(?:体調|たいちょう|具合|ぐあい)(?:が|は)?(?:不良|ふりょう|悪|わる|よくな|良くな)|病気|びょうき|仮病|けびょう/.test(
+      s,
+    )
+  )
+    return ng("yukyu.e.reasonStory");
   return OK;
 }
 
@@ -160,11 +167,22 @@ export function checkLeaveReason(text: string): FieldResult {
 export function checkHandover(text: string): FieldResult {
   const s = norm(text);
   if (s.length < 4) return ng("yukyu.e.handEmpty");
-  if (!/(引きつ|引き継|引継|ひきつ|お願い|おねがい|たのみ|頼み|わたし|渡し)/.test(s))
+  if (
+    !/(引きつ|引き継|引継|ひきつ|お願い|おねがい|たのみ|頼み|わたし(?:ま|た)|渡し|(?:見|み|し|やっ)て(?:もら|いただ)|担当|引き受け|引きうけ)/.test(
+      s,
+    ) ||
+    /(?:お願い|おねがい|担当)(?:は|を)?(?:しません|しない)|(?:頼|たの)(?:みません|まない)|(?:渡|わた)(?:しません|さない)|(?:引き継|引きつ|ひきつ)(?:ぎません|がない)/.test(
+      s,
+    )
+  )
     return ng("yukyu.e.handWhat");
-  if (!/(ヘンディ|さん|チーム|#\d|チケット|テスト|メモ|みんな)/.test(s))
-    return ng("yukyu.e.handWho");
+  const recipient = s.replace(
+    /(?:ヘンディ|へんでぃ|へんでい|ヘンデイ|hendy)(?:さん)?(?:に)?(?:では|じゃ)(?:なく|ない|ありません)/gi,
+    "",
+  );
+  if (!/(ヘンディ|へんでぃ|へんでい|ヘンデイ|hendy)/i.test(recipient)) return ng("yukyu.e.handWho");
   if (!polite(s)) return ng("yukyu.e.polite");
+  if (!/(テスト|てすと|チケット|ちけっと|#\d)/.test(s)) return ng("yukyu.e.handTask");
   return OK;
 }
 

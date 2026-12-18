@@ -53,7 +53,8 @@ export const REPLY_MIN = 6;
 export const REPLY_MAX = 80;
 
 const strip = (s: string) => s.replace(/\s+/g, "");
-const POLITE_END = /(です|ます|ました|でした|ません|ください|いたします|お願いします)$/;
+const POLITE_END =
+  /(です|ます|ました|でした|ません|ください|いたします|お願いします|ますか|ませんか|でしょうか)$/;
 
 /** 文が ていねいか: 文ごとに 終わりが です・ます などで 終わる（「OK」だけ・「直しません。」で 言い返す 文も ここで 見る）。 */
 export function isPoliteReply(text: string): boolean {
@@ -63,10 +64,41 @@ export function isPoliteReply(text: string): boolean {
   return sentences.length > 0 && sentences.every((x) => POLITE_END.test(x));
 }
 
-/**
- * 返事の 判定。短すぎる 文は 全部 ✕。ていねいか（文の 終わり）と、checks の 項目（keywords の どれか）を 見る。
- * 「直しません」の ような 言い返しは、ていねいでも 合格に しない（ていねいの ✕に する）。
- */
+/** この課題では、変更済みの報告、相手への確認依頼、空白を消す理由を別々に見る。 */
+function replyMatches(s: string, check: ReplyCheck): boolean {
+  const mentions = check.keywords.some((k) => s.includes(k.toLowerCase()));
+  if (check.id === "fixed") {
+    // 「修正します」「まだ修正していません」は完了報告ではない。
+    const change =
+      /(?:修正|変更|しゅうせい|へんこう|定数化)(?:を)?(?:し|いたし|でき)(?:ました|た)(?!い|ら|か)/;
+    const edited =
+      /(?:直し|なおし|変え|かえ|(?:定数|ていすう|max_message)にし)(?:ました|た)(?!い|ら|か)/;
+    const done = /(?:修正|変更|しゅうせい|へんこう)(?:済み|ずみ|が?完了)(?:です|しました|[。！]|$)/;
+    return change.test(s) || edited.test(s) || done.test(s);
+  }
+  if (check.id === "ask") {
+    // 自分が「確認しました」と言っただけでは、相手への依頼にならない。
+    return (
+      mentions &&
+      /(?:確認|かくにん|見て|みて)(?:を|のほど|して|しても)?[、,]?(?:よろしく|お願い|おねがい|ください|下さい|ほしい|いただけ|もらえ)/.test(
+        s,
+      )
+    );
+  }
+  if (check.id === "topic" && check.keywords.includes("trim")) {
+    // 好みではなく、空白だけの名前の扱い・誤送信・入力チェック等の結果が必要。
+    if (/(?:送信|そうしん)(?:できるように|したい)|(?:送|おく)(?:れるように|りたい)/.test(s))
+      return false;
+    return (
+      mentions &&
+      /送信|そうしん|送ら|おくら|送れ|おくれ|送って|おくって|空(?:と同じ|にする|欄|文字|扱い|だと)|からとおなじ|未入力|みにゅうりょく|入力なし|何も入|なにもはい|防ぐ|ふせぐ|エラー|えらー|無効|むこう|チェック|ちぇっく|判定|はんてい/.test(
+        s,
+      )
+    );
+  }
+  return mentions;
+}
+
 export function judgeReply(text: string, checks: readonly ReplyCheck[]): ReplyResult {
   const s = strip(text);
   const long = [...s.replace(/[。、！？!?,.]/g, "")].length >= REPLY_MIN;
@@ -74,7 +106,7 @@ export function judgeReply(text: string, checks: readonly ReplyCheck[]): ReplyRe
   const items: ReplyItem[] = [
     ...checks.map((c) => ({
       id: c.id,
-      ok: long && c.keywords.some((k) => s.toLowerCase().includes(k.toLowerCase())),
+      ok: long && replyMatches(s.toLowerCase(), c),
     })),
     { id: "polite", ok: long && !refuse && isPoliteReply(text) },
   ];

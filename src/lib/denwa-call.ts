@@ -32,8 +32,12 @@ export function judgeCallTurn(text: string, you: CallYou): CallJudge {
   for (const ng of you.ng ?? [])
     if (matchedGroups(said, [ng.anyOf]) > 0) return { ok: false, fix: ng.fix };
   if (you.digits) {
-    const d = digitsOf(said);
-    if (!you.digits.anyOf.some((x) => d.includes(x))) return { ok: false, fix: you.digits.fix };
+    // 説明の「下4桁」は番号の一部ではない。復唱する桁数も含めて確認し、
+    // 末尾だけ合う別の番号や、数字が余った番号を正解にしない。
+    const d = digitsOf(
+      said.normalize("NFKC").replace(/(?:下|最後の?|末尾の?)\s*(?:4|四)\s*(?:桁|けた|つ)/g, ""),
+    );
+    if (!you.digits.anyOf.includes(d)) return { ok: false, fix: you.digits.fix };
   }
   for (const n of you.need ?? [])
     if (matchedGroups(said, [n.anyOf]) === 0) return { ok: false, fix: n.fix };

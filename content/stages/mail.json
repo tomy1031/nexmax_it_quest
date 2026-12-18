@@ -42,7 +42,7 @@
         { "t": "wait", "event": "click:hendy" },
         { "t": "clear-objective" },
         { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "さっき、山本社長に 折り返しました。" },
+        { "t": "say", "who": "hendy", "text": "さっき、山本社長と 電話で 話しました。" },
         { "t": "say", "who": "hendy", "text": "予約の 画面の 打ち合わせを します。" },
         { "t": "say", "who": "hendy", "text": "来週、1時間 会いたいそうです。" },
         { "t": "say", "who": "hendy", "text": "日程を 決める メールを お願いします。" },

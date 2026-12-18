@@ -53,7 +53,10 @@ describe("ステージ2（テスター業務）の 台本と 教材データ", (
   it("どの なぞにも 3段の ヒントが あり、2段目の 光る 所が テスト画面に ある", () => {
     for (const task of bugs.tasks) {
       expect(task.ladder.look.target).toBe(`bug-${task.id}`);
-      const html = readFileSync(join("public", task.site), "utf8");
+      const html = readFileSync(
+        join("src/ui/hud/tester-sites", task.site.replace(/^tools\/bug_report\//, "")),
+        "utf8",
+      );
       for (const sel of task.lookAt.split(",").map((x) => x.trim())) {
         // #id か .class だけを 使う（テスト画面の HTML に その 名前が ある）
         const m = /^([#.])([\w-]+)$/.exec(sel);
@@ -148,7 +151,7 @@ describe("Gemini Decision 1（声かけ判定・バグ報告採点）", () => {
     expect(res.verdict).toBe("ok");
   });
 
-  it("声かけ判定: 無音・ちがう文・タメ口を それぞれ 判定する", async () => {
+  it("声かけ判定: 無音・意図が違う声は不通過、意味が通る普通体は通過", async () => {
     const silent = await judgeApproachAudio(
       "test-key",
       "UklGRg==",
@@ -182,8 +185,29 @@ describe("Gemini Decision 1（声かけ判定・バグ報告採点）", () => {
         is_polite: { type: "noul", noul: 0.15, confidence: 0.85 },
       }),
     );
-    expect(casual.ok).toBe(false);
-    expect(casual.verdict).toBe("not_polite");
+    expect(casual.ok).toBe(true);
+    expect(casual.verdict).toBe("ok_plain");
+
+    const unclearRegister = await judgeApproachAudio(
+      "test-key",
+      "UklGRg==",
+      mockFetch({
+        has_speech: { type: "noul", noul: 0.92, confidence: 0.92 },
+        asked_time: { type: "noul", noul: 0.85, confidence: 0.88 },
+        is_polite: { type: "noul", noul: 0.49, confidence: 0.48 },
+      }),
+    );
+    expect(unclearRegister.ok).toBe(true);
+    expect(unclearRegister.verdict).toBe("ok");
+    const missingRegister = await judgeApproachAudio(
+      "test-key",
+      "UklGRg==",
+      mockFetch({
+        has_speech: { type: "noul", noul: 0.93, confidence: 0.93 },
+        asked_time: { type: "noul", noul: 0.88, confidence: 0.89 },
+      }),
+    );
+    expect(missingRegister).toEqual({ ok: true, verdict: "ok", confidence: 0.88 });
   });
 
   it("キーが無いときは DecisionError(noKey) を 投げる", async () => {
@@ -248,7 +272,7 @@ describe("Gemini Decision 1（声かけ判定・バグ報告採点）", () => {
     expect(res.score).toBeLessThanOrEqual(55);
   });
 
-  it("フォールバック判定: 短すぎる発話は 不合格、4項目入った発話は 合格", () => {
+  it("フォールバック判定: 4項目らしい発話でも、内容を未確認とする", () => {
     const shortRes = fallbackJudgeBugReport({
       screen: "フード注文画面",
       about: "",
@@ -275,7 +299,7 @@ describe("Gemini Decision 1（声かけ判定・バグ報告採点）", () => {
         expected: "合計が変わる",
       },
     });
-    expect(fullRes.passed).toBe(true);
+    expect(fullRes).toMatchObject({ passed: false, needsReview: true, score: 0, items: [] });
   });
 });
 
@@ -311,5 +335,29 @@ describe("バグ報告の 文の 形（問題ごと）", () => {
     expect(line).toBe(
       "ログイン画面で、「ログイン」を 押しました。すると、何も 起きませんでした。本当は、ログインできる はずです。",
     );
+  });
+});
+
+describe("声かけの採点エラーと学習者の答えを区別する", () => {
+  it.each([undefined, null, "1", -1, 1.1])(
+    "不正な採点値 %s は合格にも無音にもしない",
+    async (value) => {
+      const yes = { type: "noul", noul: 1 };
+      const answers = {
+        has_speech: yes,
+        is_polite: yes,
+        asked_time: { type: "noul", noul: value },
+      };
+      await expect(
+        judgeApproachAudio("k", "mock", async () => Response.json({ answers })),
+      ).rejects.toMatchObject({ reason: "api" });
+    },
+  );
+  it("項目の欠落・型違いも通信の失敗として扱う", async () => {
+    for (const answers of [{}, { has_speech: { type: "choice", choice: "yes" } }]) {
+      await expect(
+        judgeApproachAudio("k", "mock", async () => Response.json({ answers })),
+      ).rejects.toMatchObject({ reason: "api" });
+    }
   });
 });

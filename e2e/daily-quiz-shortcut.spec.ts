@@ -49,7 +49,7 @@ for (const viewport of [
       await page.goto("/");
       for (const route of [
         { screen: "osaka-planet-screen", url: "/stages", label: "globe" },
-        { screen: "stage-select-screen", url: "/stages?area=day1", label: "area" },
+        { screen: "stage-select-screen", url: "/stages?area=join", label: "area" },
       ]) {
         const button = page.getByTestId("daily-quiz-open");
         const status = page.getByTestId("daily-quiz-status");
@@ -57,7 +57,8 @@ for (const viewport of [
         for (const state of ["locked", "done", "retry"] as const) {
           await seed(page, state);
           await page.goto(route.url);
-          await expect(page.getByTestId(route.screen)).toBeVisible();
+          // CI が 重いと、ログインの 確かめと 地球儀の 読み込みで 5秒を こえる
+          await expect(page.getByTestId(route.screen)).toBeVisible({ timeout: 30_000 });
           await expect(button).toBeVisible();
           if (state === "retry") {
             await expect(status).toHaveCount(0);

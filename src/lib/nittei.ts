@@ -254,7 +254,8 @@ export function pickedCell(task: NitteiTask, kouho: readonly NitteiCell[]): Nitt
 
 // ── 1行の 返信（「承知いたしました。」＋ 日時の 復唱） ──
 
-export type ReplyProblem = "casual" | "shochi" | "date" | "weekday" | "time" | "polite";
+export type ReplyProblem =
+  "casual" | "shochi" | "date" | "weekday" | "time" | "timeWrong" | "endWrong" | "polite";
 export interface ReplyJudge {
   status: SlotStatus;
   problem: ReplyProblem | null;
@@ -285,7 +286,9 @@ export function judgeReply(
     return miss("date", note("nittei.reply.date"));
   if (p.week && p.week !== weekChar(d)) return miss("weekday", note("nittei.reply.weekday"));
   const slot = task.slots.find((x) => x.id === cell.slot);
-  if (!slot || p.start !== slot.start) return miss("time", note("nittei.reply.time"));
+  if (!p.start) return miss("time", note("nittei.reply.time"));
+  if (!slot || p.start !== slot.start) return miss("timeWrong", note("nittei.reply.timeWrong"));
+  if (p.end && p.end !== slot.end) return miss("endWrong", note("nittei.reply.endWrong"));
   const sentences = s
     .split(/[。！!]/)
     .map((x) => x.replace(/[、,]+$/, ""))

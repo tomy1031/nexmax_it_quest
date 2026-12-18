@@ -187,7 +187,7 @@ describe("経験の カード", () => {
   const cards = SKILLSHEET.keiken.cards;
   it("終えた ステージの カードと、だれにでも 出る カード", () => {
     const got = availableKeiken(cards, (id) => id === "stage2").map((c) => c.id);
-    expect(got).toEqual(["test-bug", "school-app"]);
+    expect(got).toEqual(["test-bug", "school-app", "no-work-yet"]);
     const review = availableKeiken(cards, (id) => id === "shogai").map((c) => c.id);
     expect(review).toContain("code-fix");
     expect(review).not.toContain("test-bug");
@@ -224,6 +224,10 @@ describe("得意な こと（決まり）", () => {
 describe("自己PR（決まり）", () => {
   it("1文: です・ます で 終わり、型の ことばが ある", () => {
     expect(judgePrRule(["私は 分からない ことを すぐ 聞きます。"], "one")).toBe(true);
+    expect(judgePrRule(["分からない ときは 先輩に 質問します。"], "one")).toBe(true);
+    expect(judgePrRule(["分からない ときは 先輩に 質問しません。"], "one")).toBe(false);
+    expect(judgePrRule(["先生に 質問が あります。"], "one")).toBe(false);
+
     expect(judgePrRule(["私は 毎日 勉強します"], "one")).toBe(true);
     expect(judgePrRule(["私は 学生です。"], "one")).toBe(false);
     expect(judgePrRule(["毎日 勉強する"], "one")).toBe(false);
@@ -244,15 +248,15 @@ describe("自己PR（決まり）", () => {
 describe("読む ための スキルシート", () => {
   it("書いて いない ときは 仮の 中身。経験の 1つ目の 文が 面接の 見本", () => {
     expect(sheetForReading(EMPTY_SHEET).done).toBe(true);
-    expect(firstKeiken(EMPTY_SHEET)).toBe("学校で アプリを 作りました。");
+    expect(firstKeiken(EMPTY_SHEET)).toBe("今、ITを 勉強して います。");
   });
   it("書いた ときは 自分の 中身（選んだ 順）", () => {
     const mine = { ...EMPTY_SHEET, keiken: ["test-bug", "school-app"], done: true };
     expect(keikenTexts(mine)).toEqual([
-      "テストを して、バグを 報告しました。",
+      "IT Questで テストを して、バグを 報告する 練習を しました。",
       "学校で アプリを 作りました。",
     ]);
-    expect(firstKeiken(mine)).toBe("テストを して、バグを 報告しました。");
+    expect(firstKeiken(mine)).toBe("IT Questで テストを して、バグを 報告する 練習を しました。");
   });
 });
 
@@ -401,5 +405,30 @@ describe("時間の 声の 確認（jikan-kakunin・mensetsu-jikan）", () => {
     expect(ok(honban, 0, "はい、大丈夫です")).toBe(true);
     expect(ok(honban, 0, "はい、来られます")).toBe(true);
     expect(ok(honban, 0, "わかりません")).toBe(false);
+  });
+});
+
+describe("音声サービスなしの面接", () => {
+  it("練習は自己紹介、本番は経験または今の勉強を筆記できる", () => {
+    const talks = new Map(talksFile.parse(talksJson).talks.map((x) => [x.id, x] as const));
+    const intro = talks.get("mensetsu-renshu")!.write!;
+    const exp = talks.get("mensetsu-honban")!.write!;
+    expect(repeatOk("アキと 申します。よろしく お願いします。", intro.check, intro.need)).toBe(
+      true,
+    );
+    expect(repeatOk("よろしく。", intro.check, intro.need)).toBe(false);
+    for (const s of [
+      "テストを しました。",
+      "学校で アプリを 作りました。",
+      "今、ITを 勉強して います。",
+    ])
+      expect(repeatOk(s, exp.check, exp.need), s).toBe(true);
+    for (const s of ["ました。", "お願いします。", "テスト"])
+      expect(repeatOk(s, exp.check, exp.need), s).toBe(false);
+    const raw = JSON.stringify(skillsheetStage);
+    expect(raw).not.toContain("全部 言えました");
+    expect(raw).not.toContain("大きい 声で、はっきり 言えました");
+    expect(raw).toContain("次は、Aoba");
+    expect(raw).toContain("まだ すわりません");
   });
 });

@@ -25,6 +25,7 @@ import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { JikoCardImage } from "@/ui/jiko/JikoCardImage";
 import { JikoPrepForm } from "@/ui/jiko/JikoPrepForm";
+import { LoadingMeter } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { openNippo } from "@/lib/class-nippo";
@@ -115,7 +116,13 @@ export function JikoListenPanel({ onDone }: { onDone: () => void }) {
   };
   if (isAdmin && timeOpen)
     return (
-      <Suspense fallback={null}>
+      <Suspense
+        fallback={
+          <div className="grid w-full place-items-center p-4">
+            <LoadingMeter />
+          </div>
+        }
+      >
         <JikoTimeInStory onReleased={finish} onClose={() => setTimeOpen(false)} />
       </Suspense>
     );

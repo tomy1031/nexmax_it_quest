@@ -73,10 +73,20 @@ export function judgeIssue(
   texts: IssueTexts,
   priority: Priority | null,
 ): IssueJudge {
+  const check = (text: string, field: Incident["issue"][IssueFieldId]) => {
+    const norm = (value: string) => value.normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+    const normalized = norm(text);
+    return (
+      judgeTicketComment(
+        normalized,
+        field.keywords.map((group) => group.map(norm)),
+      ) && !(field.reject ?? []).some((phrase) => normalized.includes(norm(phrase)))
+    );
+  };
   const items = {} as Record<IssueFieldId, boolean>;
-  for (const id of ISSUE_FIELDS) items[id] = judgeTicketComment(texts[id], spec[id].keywords);
+  for (const id of ISSUE_FIELDS) items[id] = check(texts[id], spec[id]);
   const pr = priority === spec.priority.answer;
-  const why = judgeTicketComment(texts.why, spec.priority.why.keywords);
+  const why = check(texts.why, spec.priority.why);
   const miss = ISSUE_FIELDS.find((id) => !items[id]);
   const fix = miss ?? (!pr ? "priority" : !why ? "why" : null);
   return { items, priority: pr, why, passed: fix === null, fix };

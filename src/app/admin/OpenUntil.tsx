@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ADMIN_STAGES } from "@/app/admin/stages";
+import { AREA_OPEN_VALUE, AREAS, areaOpenKey } from "@/app/stage-order";
 import { fetchOpenUntil, saveOpenUntil, useAppSettings, type SaveResult } from "@/lib/app-settings";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
@@ -7,6 +8,7 @@ import { RubyText } from "@/ui/RubyText";
 /**
  * 今日は ここまで（docs/design/05_先生の画面.md §4）。ステージごとに「ここまで」の 場面を 選ぶ。
  * 保存は itquest_settings.open_until（{ "stage1": "s08-platform" }。選んで いない ステージは キーを 入れない）。
+ * 同じ 所で、授業で 使う エリアを 開ける（{ "area-protect": "open" }。05 §13。src/app/stage-order.ts の classOpenAreas）。
  */
 export function OpenUntil() {
   // 画面を 開いた ときに 新しい 値を 読んでから、選ぶ 所を 出す
@@ -38,6 +40,16 @@ function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
     });
   };
 
+  const toggleArea = (key: string, on: boolean) => {
+    setState("idle");
+    setValue((v) => {
+      const next = { ...v };
+      if (on) next[key] = AREA_OPEN_VALUE;
+      else delete next[key];
+      return next;
+    });
+  };
+
   const save = async () => {
     setState("saving");
     setState(await saveOpenUntil(value));
@@ -63,6 +75,36 @@ function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
       <p className="text-cocoa font-bold">
         <RubyText text={t("admin.lockHelp")} />
       </p>
+      {/* 授業で エリアを 開く（前の エリアを 終えて いない 学生も 入れる） */}
+      <fieldset className="flex flex-col gap-2" data-testid="admin-area-open">
+        <legend className="mb-1 text-lg font-extrabold">
+          <RubyText text={t("admin.areaOpenTitle")} />
+        </legend>
+        <p className="text-cocoa text-sm font-bold">
+          <RubyText text={t("admin.areaOpenHelp")} />
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {AREAS.map((a) => {
+            const key = areaOpenKey(a.id);
+            const on = value[key] === AREA_OPEN_VALUE;
+            return (
+              <label
+                key={a.id}
+                className={`flex cursor-pointer items-center gap-2 rounded-2xl border-2 px-3 py-2 font-bold ${on ? "border-[#1f9b6c] bg-[#e6f7ef]" : "border-white/80 bg-white/70"}`}
+              >
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-[#1f9b6c]"
+                  checked={on}
+                  onChange={(e) => toggleArea(key, e.target.checked)}
+                  data-testid={`admin-area-open-${a.id}`}
+                />
+                <RubyText text={`${t(a.badgeKey)}  ${t(a.subKey)}`} />
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
       {/* ステージが 多いので 2列に 並べる（場面の 名前の 高さが ちがっても 選ぶ 所は 下で そろう） */}
       <div className="grid gap-x-5 gap-y-3 md:grid-cols-2">
         {ADMIN_STAGES.map((st) => (

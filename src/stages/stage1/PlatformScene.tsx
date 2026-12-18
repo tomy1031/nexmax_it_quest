@@ -1,3 +1,4 @@
+import { RailSetting } from "@/stages/travel-art/rail";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -181,6 +182,7 @@ export function PlatformScene({ placeId }: { placeId: string }) {
 
   return (
     <>
+      <RailSetting kind="platform" night={night} arrival={arrival} />
       <Lights preset={night ? "night" : "underground"} />
       <color attach="background" args={[night ? "#8f98aa" : "#cfd6df"]} />
       <PlatformSlab

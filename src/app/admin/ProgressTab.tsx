@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Picker } from "@/app/admin/parts";
+import { AdminLoading, Picker } from "@/app/admin/parts";
 import { RecordTable } from "@/app/admin/RecordTable";
 import { StudentFace } from "@/app/admin/StudentFace";
 import { ADMIN_STAGES, sectionTitle } from "@/app/admin/stages";
@@ -78,11 +78,7 @@ export function ProgressTab({
 
       {isRecord && <RecordTable load={load} university={university} cohort={cohort} />}
 
-      {!isRecord && !load && (
-        <p className="text-cocoa font-bold" role="status">
-          <RubyText text={t("admin.loading")} />
-        </p>
-      )}
+      {!isRecord && !load && <AdminLoading />}
 
       {!isRecord && load?.state === "error" && (
         <p className="font-extrabold text-[#c43a4b]" data-testid="admin-class-error">

@@ -1,3 +1,4 @@
+import { searchCommute } from "./navigation-helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { micReady, tapMic } from "./helpers";
 import { playShachoLines } from "./shacho-common";
@@ -224,7 +225,9 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
   page.on("pageerror", (e) => errors.push(e.message));
 
   await page.goto("/");
-  await expect(page.getByTestId("title-start")).toBeDisabled();
+  // ログイン済み（playwright.config.ts）で 名前が まだ ない ときは、スタートの 代わりに 名前を 入れる 案内が 出る
+  await expect(page.getByTestId("title-profile")).toBeVisible();
+  await expect(page.getByTestId("title-start")).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/01-title-locked.png` });
 
   await page.getByTestId("title-settings").click();
@@ -366,39 +369,14 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           break;
         }
         case "route-search":
-          // 前の 日の 夜の 地図（間に 合う 8:00 に 決める。おそい 時間の 道は route-search.spec.ts）
-          await page.getByTestId("route-pin-tennoji").click();
-          await expect(page.getByTestId("route-verdict")).toHaveAttribute("data-ok", "1");
-          await expect(page.getByTestId("route-verdict")).toHaveCount(0, { timeout: 4000 });
-          await page.getByTestId("route-pin-hommachi").click();
-          await expect(page.getByTestId("route-decide")).toBeVisible({ timeout: 4000 });
-          await page.getByTestId("route-leave-800").click();
-          await expect(page.getByTestId("route-arrive")).toHaveText("8:40");
-          await page.getByTestId("route-decide").click();
-          await page.screenshot({ path: `${SHOTS}/panel-route-search-plan.png` });
-          await page.getByTestId("route-close").click();
+          await page.getByTestId("nav-close").click();
           break;
-        case "routemap-quiz":
-          await expect(page.getByTestId("quiz-problem")).toBeVisible();
-          // ① 今の 駅は？ ② 行きたい 駅は？（路線図の上で さがす）
-          await page.getByTestId("station-tennoji").click();
-          await page.waitForTimeout(1300);
-          await page.getByTestId("station-awaza").click();
-          await page.waitForTimeout(1300);
-          // ③ まず 何線？（まちがえる → 不正解 → 正解）
-          await page.getByTestId("line-T").click();
-          await page.waitForTimeout(300);
-          await page.screenshot({ path: `${SHOTS}/panel-routemap-wrong.png` });
-          await page.getByTestId("line-M").click();
-          await page.waitForTimeout(1300);
-          // ② どこで 乗りかえる？
-          await page.getByTestId("station-hommachi").click();
-          await page.waitForTimeout(1300);
-          // ③ 本町駅で 何線？
-          await page.getByTestId("line-C").click();
-          await page.waitForTimeout(1300);
-          await page.screenshot({ path: `${SHOTS}/panel-routemap-done.png` });
-          await page.getByTestId("quiz-close").click();
+        case "commute-guide":
+          await searchCommute(page);
+          await page.getByTestId("nav-result").click();
+          await expect(page.getByTestId("nav-details")).toContainText("本町");
+          await page.screenshot({ path: `${SHOTS}/panel-commute-guide.png` });
+          await page.getByTestId("commute-to-ticket").click();
           break;
         case "report":
           await page
@@ -483,8 +461,8 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.screenshot({ path: `${SHOTS}/zz-certificate.png` });
           await page.getByTestId("cert-close").click();
           await page.waitForURL("**/stages");
-          // ステージ選択は 大阪の 星から 始まる。1日目の エリアに 入る
-          await page.getByTestId("area-tab-day1").click();
+          // ステージ選択は 大阪の 星から 始まる。入社の 日の エリアに 入る
+          await page.getByTestId("area-tab-join").click();
           // クリアすると 次の ステージ（ランチ）が 選ばれるので、入社初日を 選び直して 見る
           // 遅い 機械では、星から エリアの 画面に 切りかわるまで 5秒を こえる ことが ある
           await expect(page.getByTestId("stage-tab-1")).toBeVisible({ timeout: 30000 });
@@ -550,12 +528,21 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
         "floor:7": "floor:wrong",
         "click:seat-front": "click:seat-back",
       };
-      // 3段の ヒント（目当ての ladder。docs/design/12_1日目の流れ.md §3-4）: ?fast=1 では 0.7秒で 3段 全部 出る。
+      // 3段の ヒント。判断する 目当てでは 3段目だけ 手で 開く。
       // 2段目の「見る 所」は 3D なら こはく色の 矢印、画面の ボタンなら 光る 枠
       const ladderKey = `ladder:${p.sectionId}:${w}`;
       if (LADDER_SHOTS.has(w) && !seen.has(ladderKey)) {
         seen.add(ladderKey);
         const bubble = page.getByTestId("hint-bubble");
+        if (
+          // 改札・階段・ホームは 本体 #84 から 案内する 形に なり、3段目も 自動で 出る
+          ["floor:7", "click:seat-front"].includes(w)
+        ) {
+          const near = bubble.getByTestId("objective-near-toggle");
+          await expect(near).toBeVisible({ timeout: 8000 });
+          await expect(bubble.getByTestId("hint-step-3")).toHaveCount(0);
+          await near.click();
+        }
         await expect(bubble).toHaveAttribute("data-level", "3", { timeout: 8000 });
         await expect(bubble.getByTestId("hint-step-1")).toBeVisible();
         await expect(bubble.getByTestId("hint-step-2")).toBeVisible();

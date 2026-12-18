@@ -69,12 +69,12 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
 
   // ステージ1を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
-  await page.getByTestId("area-tab-day1").click();
+  await page.getByTestId("area-tab-join").click();
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("stage-card-life")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("lunch-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-day1").click();
+  await page.getByTestId("area-tab-join").click();
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("lunch-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -128,7 +128,8 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
             orderRetry = true;
             // もう一度の 文にも、料理の 名前が 入って いる（%food% の ままに しない）
             await expect(page.getByTestId("talk-retry")).not.toContainText("%");
-            await expect(page.getByTestId("talk-retry")).toContainText("納豆");
+            // 見本の 文（「納豆を ください。」）は すぐには 出さない（src/lib/talk-feedback.ts）。大事な 所を 言う
+            await expect(page.getByTestId("talk-retry")).toContainText("ください");
             await page.screenshot({ path: `${SHOTS}/lunch-talk-order-retry.png` });
           };
           let firstMic = true;
@@ -206,7 +207,7 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
           await page.screenshot({ path: `${SHOTS}/lunch-zz-book.png` });
           await page.getByTestId("food-book-done").click();
           await page.waitForURL("**/stages");
-          await page.getByTestId("area-tab-day1").click();
+          await page.getByTestId("area-tab-join").click();
           await page.getByTestId("stage-tab-life").click();
           await expect(page.getByTestId("stage-card-life")).toContainText("クリア");
           expect(panels).toEqual([

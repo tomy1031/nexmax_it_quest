@@ -274,8 +274,10 @@ function fridge(): THREE.BufferGeometry[] {
   const len = z1 - z0;
   const zc = (z0 + z1) / 2;
   const parts: THREE.BufferGeometry[] = [
-    block(0.6, 2.1, len, "#e9edf1", { pos: [4.7, 0, zc] }),
-    box(0.02, 1.7, len - 0.1, "#dcecf5", { pos: [4.39, 1.05, zc] }),
+    block(0.6, 0.2, len, "#e9edf1", { pos: [4.7, 0, zc] }),
+    block(0.6, 0.14, len, "#e9edf1", { pos: [4.7, 1.9, zc] }),
+    ...[z0, z1].map((z) => box(0.6, 1.7, 0.022, STEEL, { pos: [4.7, 1.05, z] })),
+    box(0.02, 1.7, len - 0.1, "#dcecf5", { pos: [4.975, 1.05, zc] }),
     box(0.62, 0.12, len, BRAND, { pos: [4.7, 2.1, zc] }),
   ];
   for (let k = 1; k < 4; k += 1)
@@ -328,7 +330,7 @@ function counter(): THREE.BufferGeometry[] {
       const dy = 0.45 + r * 0.22;
       parts.push(
         box(0.22, 0.18, 0.02, "#fffaf0", { pos: [dx, dy, back + 0.05] }),
-        box(0.06, 0.015, 0.02, STEEL, { pos: [dx, dy - 0.03, back + 0.065] }),
+        box(0.064, 0.024, 0.024, "#bd7e31", { pos: [dx, dy - 0.03, back + 0.065] }),
       );
     }
   return parts;

@@ -1,8 +1,9 @@
+import { TitleLoginLink } from "@/app/TitleLoginLink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { Empty, Ready, RosterList, Toggle } from "@/app/admin/jiko-parts";
 import { JikoSession } from "@/app/admin/JikoSession";
-import { Picker } from "@/app/admin/parts";
+import { AdminLoading, Picker } from "@/app/admin/parts";
 import { useClassProgress } from "@/app/admin/use-class-data";
 import { useAppSettings } from "@/lib/app-settings";
 import { playSfx } from "@/lib/audio";
@@ -58,7 +59,7 @@ type View = "ready" | "prep" | "session" | "clap";
 export function JikoTimeScreen() {
   const [, navigate] = useLocation();
   const isAdmin = useAuth((s) => s.isAdmin);
-  const ready = useAuth((s) => s.ready);
+  const ready = useAuth((s) => s.ready && s.adminStatus !== "checking");
   return (
     <main
       className="bg-pastel-page flex h-full flex-col overflow-hidden"
@@ -69,16 +70,23 @@ export function JikoTimeScreen() {
       }}
       data-testid="jiko-time"
     >
-      {!ready ? null : isAdmin ? (
+      {!ready ? (
+        <div className="m-auto w-full max-w-sm p-5">
+          <AdminLoading />
+        </div>
+      ) : isAdmin ? (
         <Time onBack={() => navigate("/admin")} />
       ) : (
         <div className="grid h-full place-items-center p-6">
-          <p
-            className="glass-rainbow text-ink rounded-[26px] p-5 text-lg font-bold"
+          <div
+            className="glass-rainbow text-ink flex flex-col gap-3 rounded-[26px] p-5 text-lg font-bold"
             data-testid="admin-denied"
           >
-            <RubyText text={t("admin.notAdmin")} />
-          </p>
+            <p>
+              <RubyText text={t("admin.notAdmin")} />
+            </p>
+            <TitleLoginLink />
+          </div>
         </div>
       )}
     </main>

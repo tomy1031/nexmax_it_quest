@@ -1,4 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { getPracticeRoute } from "@/lib/navigation-practice";
+import { GUIDED_PASS } from "@/lib/guided-commute";
+import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import placesJson from "@content/places.json";
 import type { PlacesFile } from "@/content/schema";
@@ -85,11 +88,13 @@ export function TicketMachine({
   position,
   rotationY = 0,
   active,
+  guided = false,
 }: {
   position: [number, number, number];
   rotationY?: number;
   /** 台本でこの券売機がアップになっている間だけ、画面を押せる。 */
   active: boolean;
+  guided?: boolean;
 }) {
   const [screen, setScreen] = useState<Screen>("top");
   const [fromLine, setFromLine] = useState("");
@@ -98,7 +103,15 @@ export function TicketMachine({
   const [flash, setFlash] = useState<string | null>(null);
   const bought = useGame((s) => s.inventory.includes("icoca-pass"));
   const balance = useGame((s) => s.icocaBalance);
+  const selectedRoute = useGame((s) => s.commuteRoute);
+  const pass = (guided ? getPracticeRoute(selectedRoute)?.pass : undefined) ?? GUIDED_PASS;
   const charge = useGame((s) => s.charge);
+
+  // 開発・E2Eだけで、描画した画面の段階を知らせる。操作や購入状態の変更は行わない。
+  useEffect(() => {
+    if (!isDevTools || !active) return;
+    window.dispatchEvent(new CustomEvent("ticket-machine:screen", { detail: screen }));
+  }, [active, screen]);
 
   const buttons = useMemo((): Btn[] => {
     switch (screen) {
@@ -170,7 +183,7 @@ export function TicketMachine({
           ...grid(
             [
               { id: "m1", label: "tm.m1" },
-              { id: "m3", label: "tm.m3" },
+              { id: "m3", label: "tm.m3", tone: guided ? "primary" : "ghost" },
               { id: "m6", label: "tm.m6" },
             ],
             3,
@@ -211,7 +224,7 @@ export function TicketMachine({
       default:
         return [];
     }
-  }, [screen, bought, fromLine, toLine]);
+  }, [screen, bought, fromLine, toLine, guided]);
 
   const say = (key: Parameters<typeof t>[0]) => {
     setFlash(t(key));
@@ -230,7 +243,7 @@ export function TicketMachine({
         "from-station": "from-line",
         "to-line": "from-station",
         "to-station": "to-line",
-        via: "to-station",
+        via: guided ? "kind" : "to-station",
         months: "via",
         confirm: "months",
         charge: "top",
@@ -247,7 +260,7 @@ export function TicketMachine({
         if (id === "new") setScreen("kind");
         return;
       case "kind":
-        if (id === "commute") setScreen("from-line");
+        if (id === "commute") setScreen(guided ? "via" : "from-line");
         else say("tm.wrongCommute");
         return;
       case "from-line":
@@ -311,7 +324,7 @@ export function TicketMachine({
   };
 
   const draw = (ctx: CanvasRenderingContext2D) =>
-    drawScreen(ctx, screen, buttons, { fromLine, toLine, amount, balance, flash });
+    drawScreen(ctx, screen, buttons, { fromLine, toLine, amount, balance, flash }, pass);
 
   const body = useMemo(() => {
     const pink = "#f28bb3";
@@ -370,6 +383,7 @@ function drawScreen(
   screen: Screen,
   buttons: Btn[],
   st: { fromLine: string; toLine: string; amount: number; balance: number; flash: string | null },
+  pass: typeof GUIDED_PASS,
 ): void {
   // 地
   const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -409,10 +423,10 @@ function drawScreen(
   }
 
   if (screen === "via") {
-    drawRoute(ctx, 260);
+    drawRoute(ctx, 260, pass);
   }
   if (screen === "confirm") {
-    drawRoute(ctx, 190);
+    drawRoute(ctx, 190, pass);
     const rows: [string, string][] = [
       [t("tm.period"), t("tm.m3")],
       [t("tm.kind"), t("tm.commute")],
@@ -430,6 +444,12 @@ function drawScreen(
     });
   }
   if (screen === "pay" || screen === "charge-pay") {
+    drawRuby(ctx, t("tm.practice"), W / 2, 780, {
+      size: 30,
+      color: "#16264d",
+      rubyColor: "#0a6bd6",
+      align: "center",
+    });
     const yen = screen === "pay" ? PRICE + PLACES.passFare.deposit : st.amount;
     drawRuby(ctx, `${yen.toLocaleString()} ${t("tm.yen")}`, W / 2, 380, {
       size: 90,
@@ -531,22 +551,31 @@ function drawScreen(
   }
 }
 
-function drawRoute(ctx: CanvasRenderingContext2D, y: number) {
-  const m = LINE.M!;
-  const c = LINE.C!;
+function drawRoute(ctx: CanvasRenderingContext2D, y: number, pass: typeof GUIDED_PASS) {
+  const { from, to, via, fromLine: m, toLine: c } = pass;
   drawRuby(ctx, t("tm.section"), 90, y + 40, { size: 40, color: "#16264d", rubyColor: "#0a6bd6" });
   drawLineBadge(ctx, 330, y + 25, 34, m.letter, m.color);
-  drawRuby(ctx, `${STATION.tennoji!.name}`, 380, y + 45, {
+  drawRuby(ctx, from.name, 380, y + 45, {
     size: 54,
     color: "#16264d",
     rubyColor: "#0a6bd6",
   });
   drawRuby(ctx, "→", 640, y + 45, { size: 54, color: "#16264d" });
   drawLineBadge(ctx, 740, y + 25, 34, c.letter, c.color);
-  drawRuby(ctx, `${STATION.awaza!.name}`, 790, y + 45, {
+  drawRuby(ctx, to.name, 790, y + 45, {
     size: 54,
     color: "#16264d",
     rubyColor: "#0a6bd6",
   });
-  drawRuby(ctx, t("tm.via"), 380, y + 150, { size: 40, color: "#16264d", rubyColor: "#0a6bd6" });
+  drawRuby(
+    ctx,
+    t("tm.transfer", { station: via.map((stop) => stop.name).join("、") }),
+    380,
+    y + 150,
+    {
+      size: 40,
+      color: "#16264d",
+      rubyColor: "#0a6bd6",
+    },
+  );
 }

@@ -19,10 +19,11 @@ import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { kanaToRomaji } from "../e2e/kana-romaji.ts";
+import { fixtureStorageState } from "./playwright_auth_fixture.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT_DIR = join(ROOT, "e2e-screens", "ui-audit");
-// ほかの 作業が 4179 で 動いて いる ときは AUDIT_PORT で 分ける（ちがう ビルドを 調べて しまわない ように）
+// ほかの 作業と preview の ポートが ぶつからない ように、AUDIT_PORT で かえられる
 const PORT = Number(process.env.AUDIT_PORT ?? 4179);
 
 const args = process.argv.slice(2);
@@ -45,14 +46,10 @@ async function waitForServer(url, timeoutMs = 15000) {
 }
 
 function startPreview() {
-  return spawn(
-    "npx",
-    ["vite", "preview", "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"],
-    {
-      cwd: ROOT,
-      stdio: ["ignore", "pipe", "pipe"],
-    },
-  );
+  return spawn(process.execPath, ["scripts/playwright_fixture_server.mjs", String(PORT)], {
+    cwd: ROOT,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
 }
 
 async function capture(page, name) {
@@ -523,7 +520,7 @@ async function auditScreenDom(page, screenName, { checkTitleStack = false } = {}
 
 async function main() {
   await mkdir(OUT_DIR, { recursive: true });
-  const baseUrl = externalUrl ?? `http://127.0.0.1:${PORT}`;
+  const baseUrl = externalUrl ?? `http://localhost:${PORT}`;
   const preview = externalUrl ? null : startPreview();
 
   let browser;
@@ -539,6 +536,7 @@ async function main() {
     });
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
+      ...(externalUrl ? {} : { storageState: fixtureStorageState(PORT) }),
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
@@ -596,7 +594,7 @@ async function main() {
     await page.goto(`${baseUrl}/stages`, { waitUntil: "networkidle" });
     await page.waitForTimeout(800);
     await checkScreen("05_planet");
-    const area1Btn = page.getByTestId("area-tab-day1");
+    const area1Btn = page.getByTestId("area-tab-join");
     if (await area1Btn.isVisible().catch(() => false)) {
       await area1Btn.click();
       await page.waitForSelector('[data-testid="stage-select-screen"]', { timeout: 5000 });
@@ -609,7 +607,7 @@ async function main() {
       await page.waitForTimeout(350);
       await checkScreen("05c_stages_flow");
     }
-    const area2Btn = page.getByTestId("area-tab-day1pm");
+    const area2Btn = page.getByTestId("area-tab-protect");
     if (await area2Btn.isVisible().catch(() => false)) {
       await area2Btn.click();
       await page.waitForTimeout(450);
@@ -617,12 +615,13 @@ async function main() {
     }
     // のこりの エリア（src/app/stage-order.ts の AREAS。エリアごとの 背景の 絵・ステージの 道を 見る）
     for (const [n, id] of [
-      [3, "week1"],
-      [4, "week1end"],
-      [5, "week2"],
-      [6, "weekend2"],
-      [7, "week3"],
-      [8, "later"],
+      [3, "request"],
+      [4, "ses"],
+      [5, "aoba"],
+      [6, "deliver"],
+      [7, "town1"],
+      [8, "town2"],
+      [9, "town3"],
     ]) {
       const btn = page.getByTestId(`area-tab-${id}`);
       if (!(await btn.isVisible().catch(() => false))) continue;

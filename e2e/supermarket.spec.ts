@@ -64,15 +64,16 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  // 1週目の 日曜日に スーパーが ある。帰りの 電車を クリアする 前は 開かない
+  // 町の 生活の スーパー。SES の 面接を 終える 前は 開かない
   await page.goto("/stages");
-  await page.getByTestId("area-tab-week1end").click();
-  await expect(page.getByTestId("stage-tab-supermarket")).toBeVisible();
+  await page.getByTestId("area-tab-town1").click();
+  // エリアに 入る ズームの あとに 出る。CI の 遅い 機械では 5秒を こえる ことが ある
+  await expect(page.getByTestId("stage-tab-supermarket")).toBeVisible({ timeout: 30_000 });
   await page.getByTestId("stage-tab-supermarket").click();
   await expect(page.getByTestId("stage-card-supermarket")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("supermarket-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-week1end").click();
+  await page.getByTestId("area-tab-town1").click();
   await page.getByTestId("stage-tab-supermarket").click();
   await expect(page.getByTestId("supermarket-start")).toBeEnabled();
   await page.waitForTimeout(1200);

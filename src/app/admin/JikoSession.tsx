@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { liveAvailable, openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { playSfx } from "@/lib/audio";
+import { targetsDialogueAudioControl } from "@/lib/dialogue-audio";
 import { JIKO } from "@/lib/jiko/data";
 import { hendySystem, SAVE_ANSWER_FN, type saveAnswerFn } from "@/lib/jiko/hendy";
 import type { JikoTurn } from "@/lib/jiko/rules";
@@ -368,13 +369,14 @@ export function JikoSession({
   // スペースキーを 押して いる 間だけ 話す
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat) return;
+      if (e.code !== "Space" || e.repeat || targetsDialogueAudioControl(e.target)) return;
       if ((e.target as HTMLElement | null)?.tagName === "INPUT") return;
       e.preventDefault();
       micDown();
     };
     const up = (e: KeyboardEvent) => {
       if (e.code !== "Space") return;
+      if (targetsDialogueAudioControl(e.target) && phaseRef.current !== "talking") return;
       e.preventDefault();
       micUp();
     };

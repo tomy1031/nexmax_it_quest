@@ -1,13 +1,18 @@
-import { useEffect, useState } from "react";
+import { LoadingStrip } from "@/ui/LoadingMeter";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
+import { nextRequiredStage } from "@/app/stage-next";
+import { fetchOpenUntil, useAppSettings } from "@/lib/app-settings";
+import { useAuth } from "@/lib/auth";
+import { useGame } from "@/lib/store";
+import { lockExempt } from "@/stages/lock-gate";
 import { onFx } from "@/stages/events";
 import { playActions, usePlay } from "@/stages/play-store";
 import { NMChat } from "@/ui/hud/NMChat";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { DressCodePanel } from "@/ui/hud/DressCodePanel";
 import { JugyoPanel } from "@/ui/hud/JugyoPanel";
-import { RouteMapQuiz } from "@/ui/hud/RouteMapQuiz";
-import { RouteSearchPanel } from "@/ui/hud/RouteSearchPanel";
+import { CommuteGuide } from "@/ui/hud/CommuteGuide";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { RubyText } from "@/ui/RubyText";
 import { t, type UiKey } from "@/lib/t";
@@ -44,6 +49,8 @@ import { IraiPanel } from "@/ui/hud/IraiPanel";
 import { KintaiPanel } from "@/ui/hud/KintaiPanel";
 import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
+import { TsutaeruPanel } from "@/ui/hud/TsutaeruPanel";
+import { postIdOf } from "@/lib/renraku";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -60,6 +67,8 @@ export function Panels() {
   const [, navigate] = useLocation();
   if (!panel) return <PhoneOverlay />;
   const close = () => playActions.closePanel();
+  const isNavigation =
+    panel.id === "commute-guide" || panel.id === "routemap-quiz" || panel.id === "route-search";
   // 声で 話す 練習は、3D の 相手が 見えるように 下に 出す（画面を 暗くしない）
   if (panel.id === "talk")
     return <TalkPanel key={panel.mode} talkId={panel.mode ?? ""} onDone={close} />;
@@ -84,11 +93,27 @@ export function Panels() {
     return <SkillSheetPanel key={panel.mode} mode={panel.mode} onDone={close} />;
   // 自己紹介タイムを 聞く（先生の「次へ 進む」まで 待つ。docs/design/17_自己紹介.md）
   if (panel.id === "jiko-listen") return <JikoListenPanel onDone={close} />;
+  // 先輩に 伝える（声・型・書く）も、3D の 先輩が 見える ように 下に 出す（docs/design/19_案件の構成.md §3）
+  if (panel.id === "tsutaeru")
+    return <TsutaeruPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
   return (
-    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
+    <div
+      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3"
+      data-route-quiz-overlay={isNavigation ? "" : undefined}
+    >
       {panel.id === "nmchat" && (
         <div className="w-full max-w-4xl">
-          <NMChat mode="onboarding" channel={panel.mode} onDone={close} />
+          {/* mode「post:<id>」は、みんなに 知らせる 文を 書いて 送る（content/renraku.json） */}
+          {postIdOf(panel.mode) ? (
+            <NMChat
+              key={panel.mode}
+              mode="onboarding"
+              post={postIdOf(panel.mode)!}
+              onDone={close}
+            />
+          ) : (
+            <NMChat key={panel.mode} mode="onboarding" channel={panel.mode} onDone={close} />
+          )}
         </div>
       )}
       {panel.id === "avatar" && (
@@ -100,8 +125,14 @@ export function Panels() {
           }}
         />
       )}
-      {panel.id === "routemap-quiz" && <RouteMapQuiz onDone={close} />}
-      {panel.id === "route-search" && <RouteSearchPanel onDone={close} />}
+      {isNavigation && (
+        <CommuteGuide
+          key={panel.id}
+          onDone={close}
+          referenceOnly={panel.id !== "commute-guide"}
+          evening={panel.id === "route-search"}
+        />
+      )}
       {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
       {panel.id === "jiko-prep" && <JikoPrepPanel onDone={close} />}
       {panel.id === "jugyo" && (
@@ -176,30 +207,74 @@ export function Panels() {
       {panel.id === "report" && <ReportPanel mode={panel.mode} onDone={close} />}
       {panel.id === "wrap-report" && <WrapReportPanel reportId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "team" && <TeamPanel onDone={close} />}
-      {panel.id === "certificate" && (
-        // 1日目などの ステージは、修了証の 上に 1日の 時計（今 クリアした 所に スタンプ・次が 光る。12 §7-2）
-        <div className="flex w-full flex-col items-center gap-2">
-          <DayClockAfter stageId={stageId} />
-          <Certificate
-            stageId={stageId}
-            onClose={() => {
-              close();
-              navigate("/stages");
-            }}
-            next={
-              NEXT_STAGE[stageId]
-                ? {
-                    key: NEXT_STAGE[stageId].key,
-                    go: () => {
-                      close();
-                      navigate(`/stage/${NEXT_STAGE[stageId]!.stage}`);
-                    },
-                  }
-                : undefined
-            }
-          />
-        </div>
-      )}
+      {panel.id === "certificate" && <StageCertificate stageId={stageId} onClosePanel={close} />}
+    </div>
+  );
+}
+
+/** 台本で出す修了証だけ、同じ仕事の道の次へ進める。修了証の棚とは分ける。 */
+function StageCertificate({
+  stageId,
+  onClosePanel,
+}: {
+  stageId: string;
+  onClosePanel: () => void;
+}) {
+  const [, navigate] = useLocation();
+  const saved = useGame((s) => s.stages);
+  const openUntil = useAppSettings((s) => s.openUntil);
+  const admin = useAuth((s) => s.isAdmin);
+  const [checking, setChecking] = useState(false);
+  const closing = useRef(false);
+  const special = NEXT_STAGE[stageId];
+  const link = nextRequiredStage(saved, openUntil, {
+    afterStageId: stageId,
+    unlockAll: admin,
+    sectionExempt: lockExempt(),
+  });
+  const leave = (href: string) => {
+    closing.current = true;
+    onClosePanel();
+    navigate(href);
+  };
+  const goNext = async () => {
+    if (checking || closing.current) return;
+    if (special) {
+      leave("/stage/" + special.stage);
+      return;
+    }
+    if (!link) return;
+    setChecking(true);
+    const fresh = await fetchOpenUntil();
+    if (closing.current) return;
+    const current = nextRequiredStage(useGame.getState().stages, fresh, {
+      afterStageId: stageId,
+      unlockAll: useAuth.getState().isAdmin,
+      sectionExempt: lockExempt(),
+    });
+    // 設定が変わった場合は、ボタンに表示していない別の場面へ進めない。
+    leave(current?.href === link.href ? current.href : "/stages");
+  };
+
+  return (
+    <div className="flex w-full flex-col items-center gap-2">
+      {checking && <LoadingStrip />}
+      <DayClockAfter stageId={stageId} />
+      <Certificate
+        stageId={stageId}
+        onClose={() => leave("/stages")}
+        next={
+          special
+            ? { label: t(special.key), go: goNext }
+            : link
+              ? {
+                  label: t(link.actionKey, { stage: t(link.titleKey) }),
+                  go: goNext,
+                  disabled: checking,
+                }
+              : undefined
+        }
+      />
     </div>
   );
 }
