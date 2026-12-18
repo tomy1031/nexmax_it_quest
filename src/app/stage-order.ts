@@ -13,6 +13,7 @@ export type StageTab =
   | 2
   | 3
   | "security"
+  | "security2"
   | "irai"
   | "ticket"
   | "kintai"
@@ -152,8 +153,9 @@ const LINES: readonly Line[] = [
   // ── 仕事 ── はじめての チケット（第2週。朝礼 → チケット → バグを 直す → レビュー。第2週の チケット・単語テストの 担当が ここに 1行ずつ 足す）
   { tab: "ticket",     save: "ticket",      area: "tickets", labelKey: "select.tabTicket",     icon: "🎫", roof: "#2f5f8f", wall: "#eef4fb", kind: "tall" },
 
-  // ── 仕事 ── 会社の データを 守る（第3週。あとで security2）
+  // ── 仕事 ── 会社の データを 守る（第3週）
   { tab: "security",   save: "security",    area: "protect", labelKey: "select.tabSecurity",   icon: "🔒", roof: "#3d5a80", wall: "#eaf0f7", kind: "flat" },
+  { tab: "security2",  save: "security2",   area: "protect", labelKey: "select.tabSecurity2",  icon: "📢", roof: "#4a6fa5", wall: "#eef3fa", kind: "flat" },
 
   // ── 仕事 ── たのまれた 仕事（第4週。あとで horenso）
   { tab: "irai",       save: "irai",        area: "request", labelKey: "select.tabIrai",       icon: "📋", roof: "#2f5f8f", wall: "#eef4fb", kind: "flat" },

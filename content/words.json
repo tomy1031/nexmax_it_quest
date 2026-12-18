@@ -7351,14 +7351,27 @@
     {
       "id": "osu",
       "word": "押す",
-      "forms": ["押さ", "押し"],
+      "forms": [
+        "押さ",
+        "押し",
+        "押して",
+        "押さない",
+        "押しません",
+        "押した",
+        "押しました",
+        "押さず"
+      ],
       "icon": "👆",
       "easy": "指で 強く さわる ことです。",
       "en": "to press / to push",
       "kind": "life",
       "jlpt": "N5",
       "example": "怪しい リンクは 押しません。",
-      "img": "osu.webp"
+      "img": "osu.webp",
+      "used": {
+        "text": "リンクは 押しません。メールを 閉じます。",
+        "where": "見つけたら、伝えて、知らせる"
+      }
     },
     {
       "id": "hiraku",
@@ -7409,14 +7422,18 @@
     {
       "id": "shiraseru",
       "word": "知らせる",
-      "forms": ["知らせ"],
+      "forms": ["知らせ", "知らせて", "知らせます", "知らせた", "知らせると"],
       "icon": "📣",
       "easy": "ほかの 人に 教える ことです。",
       "en": "to let someone know",
       "kind": "work",
       "jlpt": "N4",
       "example": "チームの みんなに チャットで 知らせます。",
-      "img": "shiraseru.webp"
+      "img": "shiraseru.webp",
+      "used": {
+        "text": "みんなにも、チャットで 知らせて ください。",
+        "where": "見つけたら、伝えて、知らせる"
+      }
     },
     {
       "id": "zenin",
@@ -7427,7 +7444,11 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "チームの 全員に 知らせて ください。",
-      "img": "zenin.webp"
+      "img": "zenin.webp",
+      "used": {
+        "text": "全員の パソコンに、同じ メールが 来て います。",
+        "where": "見つけたら、伝えて、知らせる"
+      }
     },
     {
       "id": "memo",
