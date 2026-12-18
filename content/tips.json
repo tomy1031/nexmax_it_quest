@@ -1170,6 +1170,24 @@
       "en": "What you see and hear at a client's office is confidential. Do not talk about it with family or friends, and do not post about it on social media. Do not take photos in the office either: screens and documents can appear in the picture, even when you only wanted the view.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "seiri-yusen",
+      "title": "優先を 決める",
+      "text": "全部 いっぺんに 作れない ときは、「必ず」から 作ります。",
+      "more": "「できれば」「あとで」は、お客さまと もう一度 相談します。",
+      "en": "When you cannot build everything at once, decide the priority: build the 'must' items first. The 'nice to have' and 'later' items are talked about again with the client. There is often no single right answer between 'nice to have' and 'later'.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "atesaki-yamada",
+      "title": "宛先の まちがい",
+      "text": "山田さんは 前に、見積もりを ほかの 会社の 人に 送って しまいました。",
+      "more": "送った メールは もどせません。送る 前に、名前と 会社を 見ます。",
+      "en": "Yamada (a fictional new employee) once sent an estimate to a person at another company with a similar name. A sent email cannot be taken back, and the price may be a secret of the client. Before you press send, check both the name and the company of the address.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }

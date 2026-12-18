@@ -178,6 +178,196 @@
           "near": "みんなに、何を しないで ほしいか 書きましょう。"
         }
       }
+    },
+    {
+      "id": "atesaki",
+      "tell": {
+        "title": "ヘンディさんに 報告する",
+        "to": "hendy",
+        "situation": "宛先に、似た 名前の 人が います。",
+        "context": "The new employee was about to email a price estimate to President Yamamoto (山本) of the client Aoba. In the address book there was also a person with a similar name and the same reading, Yamamoto (山元) of another company (ミドリ印刷). The employee noticed before sending, chose the right person and sent it. Now they report this to their senior Hendy, face to face.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 見つけた こと",
+            "frame": "宛先に 〜が あります。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["似", "にて", "にた", "同じ 読み", "おなじ よみ", "山元"],
+                "fix": "似た 名前が ある ことを 伝えましょう。"
+              },
+              {
+                "anyOf": ["名前", "なまえ", "宛先", "あてさき", "山元"],
+                "fix": "何が 似て いるか（名前）を 伝えましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["宛先", "あてさき", "メール"],
+                "fix": "メールの 宛先の 話だと 伝えると いいです。"
+              }
+            ],
+            "check": "Does it say that there is a person with a similar name in the email address list?"
+          },
+          {
+            "id": "shita",
+            "label": "③ した こと",
+            "frame": "〜て 送りました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "送りました",
+                  "おくりました",
+                  "送信しました",
+                  "選びました",
+                  "えらびました",
+                  "確かめました",
+                  "たしかめました",
+                  "確認しました",
+                  "かくにんしました"
+                ],
+                "fix": "自分が した ことも 伝えましょう（選んで 送りました）。"
+              }
+            ],
+            "check": "Does it say that they checked or chose the correct person and sent the email?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "宛先に 似た 名前が あります。",
+          "山本社長を 選んで 送りました。"
+        ],
+        "reply": [
+          "気づいて くれて、ありがとう！",
+          "送る 前に 見たのは、とても いいです。",
+          "チームにも、連絡して ください。"
+        ],
+        "ladder": {
+          "words": ["atesaki", "niru"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。何が 似て いますか。"
+          },
+          "near": "似て いる 物と、自分が した ことを 伝えましょう。"
+        }
+      },
+      "post": {
+        "title": "チームに 連絡する",
+        "channel": "aoba-project",
+        "time": "15:40",
+        "context": "The new employee almost sent a price estimate to the wrong person: the address book has 山本 (Yamamoto, the client Aoba) and 山元 (Yamamoto, another company) with the same reading. They noticed before sending. They already told Hendy and now write a short message to the team chat channel so that the members check the company name before sending.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["みなさん", "皆さん", "みんな", "全員", "各位"],
+                "fix": "はじめに「みなさん、」と 書きましょう。"
+              }
+            ],
+            "check": "Does it address everyone in the team (minasan)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか",
+            "frame": "宛先に 〜が あります。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["似", "にて", "にた", "同じ 読み", "おなじ よみ", "山元"],
+                "fix": "似た 名前が ある ことを 書きましょう。"
+              },
+              {
+                "anyOf": ["名前", "なまえ", "宛先", "あてさき", "山元"],
+                "fix": "何が 似て いるか（名前・宛先）を 書きましょう。"
+              }
+            ],
+            "check": "Does it say that there are similar names in the email address list?"
+          },
+          {
+            "id": "onegai",
+            "label": "③ して ほしい こと",
+            "frame": "〜て ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "確かめて",
+                  "たしかめて",
+                  "確認して",
+                  "かくにんして",
+                  "見て",
+                  "みて",
+                  "気を つけて",
+                  "気をつけて",
+                  "注意して"
+                ],
+                "fix": "送る 前に 何を して ほしいか 書きましょう（〜て ください）。"
+              }
+            ],
+            "check": "Does it clearly ask the members to check the address (company name) before sending?"
+          }
+        ],
+        "replies": [
+          {
+            "who": "okuda",
+            "time": "15:41",
+            "text": "分かりました。会社の 名前も 見ます！"
+          },
+          {
+            "who": "risa",
+            "time": "15:42",
+            "text": "ありがとう ございます。気を つけます。"
+          },
+          {
+            "who": "hendy",
+            "time": "15:43",
+            "text": "連絡、ありがとう！"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "risa"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["atesaki", "oshirase"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "送る 前に、みんなに 何を して ほしいか 書きましょう。"
+        }
+      }
     }
   ]
 }

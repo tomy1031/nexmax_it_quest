@@ -28,6 +28,7 @@ import { NameTag } from "@/stages/stage1/OfficeScenes";
 import { useBoard } from "@/stages/stage2/board-store";
 import { useSeatedTeam } from "@/stages/stage2/team-seats";
 import { Whiteboard } from "@/stages/stage2/Whiteboard";
+import { SeiriBoard } from "@/stages/stage2/seiri-parts";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
@@ -165,6 +166,8 @@ export function MeetingRoomScene() {
   const sectionId = usePlay((s) => s.sectionId);
   // SES の ステージ（スキルシートと 面接）: 山本社長・チームの 人・Aoba の 白板は 出さない
   const ses = usePlay((s) => s.stageId === "skillsheet");
+  // 整理と 見積もり（aoba-seiri）: 山本社長は いない。白板は 3つの 列（docs/design/19_案件の構成.md §15）
+  const seiri = usePlay((s) => s.stageId === "aoba-seiri");
   const sesState = useSesState();
   // アップの 間は 名前の 札を 出さない（手前の 人の 札が 大きく なって ホワイトボードを かくすため）
   const showTags = usePlay((s) => !s.focus);
@@ -293,6 +296,8 @@ export function MeetingRoomScene() {
 
       {ses ? (
         <SesBoard cards={sesState.cards} card={sesState.card} />
+      ) : seiri ? (
+        <SeiriBoard />
       ) : (
         <Whiteboard position={[-0.8, 1.6, -3.47]} />
       )}
@@ -313,7 +318,7 @@ export function MeetingRoomScene() {
             width={1.5}
             height={0.85}
             emissive
-            fontText={t("s2.monitorTitle") + t("s2.monitorSub")}
+            fontText={t("s2.monitorTitle") + t("s2.monitorSub") + t("seiri.monitor")}
             draw={(ctx, w, h) => {
               const g = ctx.createLinearGradient(0, 0, w, h);
               g.addColorStop(0, "#1f6a4f");
@@ -325,7 +330,7 @@ export function MeetingRoomScene() {
                 color: "#ffffff",
                 align: "center",
               });
-              drawRuby(ctx, t("s2.monitorSub"), w / 2, h * 0.78, {
+              drawRuby(ctx, seiri ? t("seiri.monitor") : t("s2.monitorSub"), w / 2, h * 0.78, {
                 size: h * 0.1,
                 color: "#ffffff",
                 align: "center",
@@ -369,7 +374,7 @@ export function MeetingRoomScene() {
       <Seated seat={SEATS.hendy!} look={HENDY} talking={hendyTalking} />
 
       {/* 山本社長 */}
-      {entered && !ses && (
+      {entered && !ses && !seiri && (
         <Interactable
           id="yamamoto"
           approach={[-0.9, 2.5]}

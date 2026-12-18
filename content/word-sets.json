@@ -601,6 +601,81 @@
       ]
     },
     {
+      "id": "w12",
+      "label": "第12週",
+      "title": "整理と 見積もり",
+      "case": "受託 Aoba",
+      "test": 12,
+      "words": [
+        {
+          "id": "kanarazu"
+        },
+        {
+          "id": "dekireba"
+        },
+        {
+          "id": "atode"
+        },
+        {
+          "id": "yusen"
+        },
+        {
+          "id": "mai"
+        },
+        {
+          "id": "nissu"
+        },
+        {
+          "id": "kijun"
+        },
+        {
+          "id": "fueru"
+        },
+        {
+          "id": "wakeru"
+        },
+        {
+          "id": "niru"
+        },
+        {
+          "id": "kettei"
+        },
+        {
+          "id": "kikan"
+        },
+        {
+          "id": "mitsumori"
+        },
+        {
+          "id": "iken"
+        },
+        {
+          "id": "naiyo"
+        },
+        {
+          "id": "atesaki"
+        },
+        {
+          "id": "nedan"
+        },
+        {
+          "id": "henshin"
+        },
+        {
+          "id": "hitsuyo"
+        },
+        {
+          "id": "maniau"
+        }
+      ],
+      "apart": [
+        ["kettei", "nedan"],
+        ["kikan", "nissu"],
+        ["kanarazu", "yusen"],
+        ["naiyo", "wakeru"]
+      ]
+    },
+    {
       "id": "w14",
       "label": "第14週",
       "title": "レビュー",
@@ -797,7 +872,7 @@
           "id": "omiyage"
         },
         {
-          "id": "nedan"
+          "id": "fuda"
         },
         {
           "id": "chizu"
@@ -821,7 +896,6 @@
       "apart": [
         ["muryo", "yuryo"],
         ["kanko", "kankokyaku"],
-        ["omiyage", "nedan"],
         ["monogatari", "rekishi"]
       ]
     }

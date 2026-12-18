@@ -55,7 +55,7 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number, si
 }
 
 /** 幅に 入る まで 字を 小さく して、何行かで 描く。 */
-function drawBlock(
+export function drawBlock(
   ctx: CanvasRenderingContext2D,
   text: string,
   cx: number,
@@ -81,7 +81,7 @@ function drawBlock(
   );
 }
 
-function pill(
+export function pill(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,
@@ -97,7 +97,13 @@ function pill(
   drawRuby(ctx, text, x + h * 0.45, y + h * 0.78, { size, color: "#ffffff" });
 }
 
-function emoji(ctx: CanvasRenderingContext2D, e: string, cx: number, cy: number, size: number) {
+export function emoji(
+  ctx: CanvasRenderingContext2D,
+  e: string,
+  cx: number,
+  cy: number,
+  size: number,
+) {
   ctx.font = `${size}px "Noto Color Emoji", ${FONT_FAMILY}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";

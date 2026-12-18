@@ -52,6 +52,7 @@ import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
 import { IdoPanel } from "@/ui/hud/IdoPanel";
 import { TsutaeruPanel } from "@/ui/hud/TsutaeruPanel";
+import { SeiriPanel } from "@/ui/hud/SeiriPanel";
 import { postIdOf } from "@/lib/renraku";
 
 /**
@@ -98,6 +99,9 @@ export function Panels() {
   // 先輩に 伝える（声・型・書く）も、3D の 先輩が 見える ように 下に 出す（docs/design/19_案件の構成.md §3）
   if (panel.id === "tsutaeru")
     return <TsutaeruPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
+  // 整理と 見積もり（ホワイトボード・かべの 画面を 見ながら 使う ので 下に 出す。docs/design/19_案件の構成.md §15）
+  if (panel.id === "seiri")
+    return <SeiriPanel key={panel.mode} mode={panel.mode ?? "board"} onDone={close} />;
   return (
     <div
       className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3"

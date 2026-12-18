@@ -35,6 +35,7 @@ import security2Json from "@content/stages/security2.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
+import aobaSeiriJson from "@content/stages/aoba-seiri.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
 import idoShiruJson from "@content/stages/ido-shiru.json";
 import hajimeteJson from "@content/stages/hajimete.json";
@@ -58,6 +59,7 @@ const FILES: Record<string, unknown> = {
   stage2: stage2Json,
   stage3: stage3Json,
   "stage3-adv": stage3AdvJson,
+  "aoba-seiri": aobaSeiriJson,
   security: securityJson,
   security2: security2Json,
   irai: iraiJson,
