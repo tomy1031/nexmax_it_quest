@@ -1107,6 +1107,24 @@
       "en": "At an office security gate, only one person goes through per card touch. Do not let anyone without a card follow you in (this is called tailgating), even if they look kind or say they forgot their card. Ask them to go to the reception desk instead.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "ticket-tashikameru",
+      "title": "始める 前に、自分の 言葉で 確かめる",
+      "text": "チケットを 読んだら、先輩に「〜を 直します。〜まで で いいですか。」と 聞きます。",
+      "more": "ちがって いたら、ここで 分かります。やり直しが なくなります。",
+      "en": "Before you start a ticket, say the task back to your senior in your own words: what you will fix and by when. If you misunderstood, you find out now, not after hours of work on the wrong thing.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ticket-sugu",
+      "title": "見つけたら、すぐ 言う",
+      "text": "日本の 会社は、チームで 仕事を します。バグを 見つけたら、直す 前に 言います。",
+      "more": "ほかの 人が、もう 直して いるかも しれません。言うと、同じ 仕事が 2回に なりません。",
+      "en": "In a Japanese company, work is done as a team. When you find a bug that is not in your ticket, tell your senior first instead of fixing it quietly. Someone may already be working on it, and telling early avoids doing the same work twice.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }

@@ -2718,6 +2718,126 @@
       "closing": "すぐ 言って くれて、ありがとう。"
     },
     {
+      "id": "ticket-chorei",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is the short morning meeting (朝礼) on Monday of the second week of the new employee %nickname%. Each member says in one sentence what they will do today. You have just told %nickname% that you will give them one ticket today, and now it is their turn. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never explain and never answer by yourself: the app shows your answer after the talk. When the new employee says something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "%nickname%さん、今日は 何を しますか。",
+          "hint": "「今日は （なに）を します。」",
+          "check": [
+            ["今日", "きょう"],
+            ["チケット", "ちけっと", "仕事", "しごと", "バグ", "ばぐ"],
+            ["します", "やります", "読みます", "よみます", "直します", "なおします"]
+          ],
+          "need": 3,
+          "retry": "「今日は」から 始めて、1文で 言いましょう。「今日は （なに）を します。」"
+        }
+      ],
+      "write": {
+        "ask": "%nickname%さん、今日は 何を しますか。",
+        "hint": "「今日は （なに）を します。」",
+        "check": [
+          ["今日", "きょう"],
+          ["チケット", "ちけっと", "仕事", "しごと", "バグ", "ばぐ"],
+          ["します", "やります", "読みます", "よみます", "直します", "なおします"]
+        ],
+        "need": 3,
+        "retry": "「今日は」から 始めて、1文で 言いましょう。「今日は （なに）を します。」"
+      }
+    },
+    {
+      "id": "ticket-kakunin",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You gave the new employee %nickname% ticket #31: the total amount is wrong on the order screen, to be fixed by Friday. Before starting, %nickname% came to you to confirm the task in their own words. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never explain and never answer by yourself: the app shows your answer after the talk. When the new employee says something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい、何ですか。",
+          "hint": "「（なに）を 直します。（いつ）まで で いいですか。」",
+          "check": [
+            ["合計", "ごうけい", "金額", "きんがく"],
+            ["金曜", "きんよう"],
+            ["いいですか", "よろしいですか", "大丈夫ですか", "だいじょうぶですか", "よいですか"]
+          ],
+          "need": 3,
+          "retry": "直す ものと、いつまでかを 言って、「〜で いいですか。」と 聞きましょう。"
+        }
+      ],
+      "write": {
+        "ask": "はい、何ですか。",
+        "hint": "「（なに）を 直します。（いつ）まで で いいですか。」",
+        "check": [
+          ["合計", "ごうけい", "金額", "きんがく"],
+          ["金曜", "きんよう"],
+          ["いいですか", "よろしいですか", "大丈夫ですか", "だいじょうぶですか", "よいですか"]
+        ],
+        "need": 3,
+        "retry": "直す ものと、いつまでかを 言って、「〜で いいですか。」と 聞きましょう。"
+      }
+    },
+    {
+      "id": "ticket-betsu",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. The new employee %nickname% is working on ticket #31 and has just found another bug that is not in the ticket: the text on a button is wrong. %nickname% came to tell you right away. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never explain and never answer by yourself: the app shows your answer after the talk. When the new employee says something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "何か ありましたか。",
+          "hint": "「ボタンの （なに）を 見つけました。」",
+          "check": [
+            ["ボタン", "ぼたん"],
+            ["まちがい", "間違", "バグ", "ばぐ", "字", "文字", "もじ", "変", "へん"],
+            ["見つけ", "みつけ", "あります", "ありました", "ちがいます", "ちがって"]
+          ],
+          "need": 2,
+          "retry": "「ボタン」と、見つけた ことを 言いましょう。「ボタンの （なに）を 見つけました。」"
+        }
+      ],
+      "write": {
+        "ask": "何か ありましたか。",
+        "hint": "「ボタンの （なに）を 見つけました。」",
+        "check": [
+          ["ボタン", "ぼたん"],
+          ["まちがい", "間違", "バグ", "ばぐ", "字", "文字", "もじ", "変", "へん"],
+          ["見つけ", "みつけ", "あります", "ありました", "ちがいます", "ちがって"]
+        ],
+        "need": 2,
+        "retry": "「ボタン」と、見つけた ことを 言いましょう。「ボタンの （なに）を 見つけました。」"
+      }
+    },
+    {
+      "id": "ticket-rei",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You reviewed the pull request of the new employee %nickname% and asked for two small changes. %nickname% came to answer your review. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never explain and never answer by yourself: the app shows your answer after the talk. When the new employee says something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "直す 所を 2つ 書きました。お願いします。",
+          "hint": "「ありがとう ございます。（どう しますか）。」",
+          "check": [["ありがとう"], ["直し", "なおし", "修正", "しゅうせい"]],
+          "need": 2,
+          "retry": "お礼を 言って、「直します。」と 言いましょう。"
+        }
+      ],
+      "write": {
+        "ask": "直す 所を 2つ 書きました。お願いします。",
+        "hint": "「ありがとう ございます。（どう しますか）。」",
+        "check": [["ありがとう"], ["直し", "なおし", "修正", "しゅうせい"]],
+        "need": 2,
+        "retry": "お礼を 言って、「直します。」と 言いましょう。"
+      }
+    },
+    {
       "id": "nyukan-uketsuke",
       "partner": "reception",
       "voice": "Leda",
