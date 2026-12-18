@@ -11,6 +11,7 @@ import { drawRuby, ensureFont, makeCanvas, toTexture } from "@/factory/text-canv
  * 暗い 画面に、階の 数字が 1 から 30 まで 上がり、着いたら「ピンポン」。
  * HTML の 画面では なく、3D の 中で カメラの すぐ 前に 板を 置いて 出す（VR でも 同じ 物が 見える。必ず守るルール10）。
  * 着いたら 30 の まま 暗い 画面を 出しつづける（次の 場面＝30階の 会議室に かわるまで）。
+ * from を 渡すと、その 階から 上がる（高層階の エレベーターは 16 から。docs/design/13_はじめての日.md §4 V6）。
  */
 
 const TOP = 30;
@@ -23,11 +24,11 @@ const FADE = 0.5;
 const STEP = 0.085;
 const BG = "#1d2230";
 
-export function ElevatorOverlay({ active }: { active: boolean }) {
+export function ElevatorOverlay({ active, from = 1 }: { active: boolean; from?: number }) {
   const group = useRef<THREE.Group>(null);
   const shade = useRef<THREE.MeshBasicMaterial>(null);
   const numMat = useRef<THREE.MeshBasicMaterial>(null);
-  const [floor, setFloor] = useState(1);
+  const [floor, setFloor] = useState(from);
   const clock = useRef(0);
   const furigana = useSettings((s) => s.furigana);
 
@@ -63,11 +64,11 @@ export function ElevatorOverlay({ active }: { active: boolean }) {
     };
   }, [floor, ctx, texture, furigana]);
 
-  // 数字を 1 から 30 まで 上げる
+  // 数字を from から 30 まで 上げる
   useEffect(() => {
     if (!active) return;
     clock.current = 0;
-    let f = 1;
+    let f = from;
     let timer = 0;
     const tick = () => {
       f += 1;
@@ -78,7 +79,7 @@ export function ElevatorOverlay({ active }: { active: boolean }) {
     };
     timer = window.setTimeout(tick, (FADE + 0.2) * 1000);
     return () => window.clearTimeout(timer);
-  }, [active]);
+  }, [active, from]);
 
   // いつも カメラの すぐ 前に 置く
   useFrame(({ camera }, dt) => {

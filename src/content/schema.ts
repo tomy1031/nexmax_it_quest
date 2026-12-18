@@ -130,6 +130,8 @@ export const sceneId = z.enum([
   /** SES: お客さまの ビルの 前の 広場と、30階の 会議室（docs/design/12_スキルシートと面接.md §6・§10）。 */
   "neon-tower",
   "neon-meeting",
+  /** SES: お客さまの ビルの 1階の ロビー（受付・ゲート・エレベーター。docs/design/13_はじめての日.md §11）。 */
+  "neon-lobby",
   /** JR 京都駅の 改札の 中（週末の 京都: 停車駅の 表を 読んで 電車を 選ぶ。docs/design/13_週ごとの並び.md §6-1）。 */
   "kyoto-eki",
   /** 稲荷駅の 前から 伏見稲荷大社（大きい 鳥居・手水舎・本殿・千本鳥居・おみやげの 店。§6-1）。 */
@@ -249,7 +251,11 @@ type BeatShape =
   | { t: "todo-add"; id: string; text: string }
   | { t: "todo-done"; id: string }
   | { t: "memo-add"; id: string; title: string; text: string }
-  | { t: "wear"; outfit: "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa" }
+  | {
+      t: "wear";
+      outfit: "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa";
+      style?: "hoodie" | "cardigan" | "tshirt" | "jacket";
+    }
   | {
       t: "by-outfit";
       suit: BeatShape[];
@@ -348,6 +354,11 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({
       t: z.literal("wear"),
       outfit: z.enum(["suit", "casual", "kigurumi", "pajama", "aloha", "santa"]),
+      /**
+       * casual の ときの 形を この ステージの 間だけ 決める（学生の アバターの 設定は 変えない）。
+       * "jacket" = ビジネスカジュアル（SES の 現場。tomy さん 2026-12-15。docs/design/13_はじめての日.md §13）。
+       */
+      style: z.enum(["hoodie", "cardigan", "tshirt", "jacket"]).optional(),
     }),
     /**
      * 自分の 服で 分かれる 台本。選ぶ 順は「スーツ → 服の 名前の 台本 → 変な服なら funny → other」

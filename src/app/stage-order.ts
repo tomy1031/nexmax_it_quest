@@ -41,7 +41,8 @@ export type StageTab =
   | "mail"
   | "kyoto"
   | "skillsheet"
-  | "seiri";
+  | "seiri"
+  | "hajimete";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
 export type Road = "work" | "life";
@@ -160,8 +161,9 @@ const LINES: readonly Line[] = [
   { tab: "nippo",      save: "nippo",       area: "request", labelKey: "select.tabNippo",      icon: "📝", roof: "#e08a3c", wall: "#fff4e6", kind: "flat" },
   { tab: "kintai",     save: "kintai",      area: "request", labelKey: "select.tabKintai",     icon: "⏰", roof: "#d9772b", wall: "#fff1e2", kind: "flat" },
 
-  // ── 仕事 ── SES ネオンモール（第5〜9週。あとで hajimete・shiyosho・shokudo・card・kisha）
+  // ── 仕事 ── SES ネオンモール（第5〜9週。あとで shiyosho・shokudo・card・kisha）
   { tab: "skillsheet", save: "skillsheet",  area: "ses",     labelKey: "select.tabSkillsheet", icon: "📄", roof: "#3d5a8a", wall: "#f1f4fa", kind: "tall" },
+  { tab: "hajimete",   save: "hajimete",    area: "ses",     labelKey: "select.tabHajimete",   icon: "🪪", roof: "#2f7f86", wall: "#eef7f6", kind: "tall" },
 
   // ── 仕事 ── 受託 Aoba（第10〜12週）
   { tab: 3,            save: "stage3",      area: "aoba",    labelKey: "select.tabStage3",     icon: "🍵", roof: "#479e6c", wall: "#eaf8e5", kind: "shop", adv: "stage3-adv" },
