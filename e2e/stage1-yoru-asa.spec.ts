@@ -112,7 +112,8 @@ test("前の 日の 夜と 次の 朝に、日付と 時間の 札が 出て、3
 
   // ① 夜の 札（場面の いちばん 始め。章の 札・ことばの 予告より 前）
   const card = page.getByTestId("time-card");
-  await expect(card).toBeVisible({ timeout: 30000 });
+  // CI が 重い ときは「よみこんで います」が 30秒を こえる ことが ある（2026-12-18）
+  await expect(card).toBeVisible({ timeout: 120_000 });
   await expect(card).toHaveAttribute("data-night", "1");
   expect(await plain(page, "time-card-date")).toBe(`3月31日（${WEEK[eve.getDay()]}）`);
   expect(await plain(page, "time-card-time")).toBe("夜9時");
@@ -196,8 +197,9 @@ test("前の 日の 夜と 次の 朝に、日付と 時間の 札が 出て、3
               if (shown === "7:00") return shown;
               return page.evaluate(
                 () =>
-                  (window as unknown as { __quest: { play: () => { clock: string | null } } })
-                    .__quest.play().clock,
+                  (
+                    window as unknown as { __quest: { play: () => { clock: string | null } } }
+                  ).__quest.play().clock,
               );
             },
             { timeout: 10_000 },
