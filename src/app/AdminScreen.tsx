@@ -45,14 +45,26 @@ export function AdminScreen() {
           <h1 className="inline-flex items-center gap-2 rounded-full border-2 border-white bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-5 py-2 text-2xl font-extrabold text-white shadow-[0_4px_0_#105187]">
             <RubyText text={t("admin.title")} />
           </h1>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => navigate("/settings")}
-            data-testid="admin-back"
-          >
-            <RubyText text={t("admin.back")} />
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {ready && isAdmin && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => navigate("/admin/live-review")}
+                data-testid="admin-live-review-link"
+              >
+                <RubyText text={t("admin.liveReviewOpen")} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => navigate("/settings")}
+              data-testid="admin-back"
+            >
+              <RubyText text={t("admin.back")} />
+            </button>
+          </div>
         </header>
         {!ready ? (
           <div className="glass-rainbow rounded-[26px] p-5">

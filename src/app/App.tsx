@@ -43,6 +43,9 @@ const HappyoCardScreen = lazy(() => import("@/app/HappyoCardScreen"));
 const KoeTimeScreen = lazy(() =>
   import("@/app/admin/KoeTime").then((m) => ({ default: m.KoeTimeScreen })),
 );
+const LiveReviewScreen = lazy(() =>
+  import("@/app/admin/LiveReviewScreen").then((m) => ({ default: m.LiveReviewScreen })),
+);
 
 /** 本人確認が済むまで、体験の部品を表示しない。 */
 function NeedExperience({
@@ -158,6 +161,7 @@ export function App() {
           </Route>
           <Route path="/admin/jiko" component={JikoTimeScreen} />
           <Route path="/admin/koe" component={KoeTimeScreen} />
+          <Route path="/admin/live-review" component={LiveReviewScreen} />
           <Route path="/admin" component={AdminScreen} />
           {isDevelopmentServer && <Route path="/factory" component={FactoryScreen} />}
           <Route>

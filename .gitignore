@@ -40,3 +40,7 @@ codex_out/globe/
 
 # Antigravity が 作った 絵の 元の PNG（WebP に してから public/img/ に 置く）
 antigravity_out/
+
+# 画面共有レビューツール（tools/live-review）のローカル保存先
+/review-notes/
+

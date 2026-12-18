@@ -33,7 +33,7 @@ test("スマホの縦画面では、案内・模型・エリア一覧が重な�
   const planet = page.getByTestId("osaka-planet-canvas");
   await expect(planet.locator("canvas")).toBeVisible();
   const areas = page.getByTestId(/^area-tab-/);
-  await expect(areas).toHaveCount(9);
+  await expect(areas).toHaveCount(10);
   await expect(page.getByTestId("daily-quiz-status")).toBeVisible();
   const [controls, world, dock] = await Promise.all([
     page.locator(".osaka-drag").boundingBox(),

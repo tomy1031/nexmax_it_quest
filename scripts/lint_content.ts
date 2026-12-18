@@ -56,6 +56,7 @@ import {
   skillsheetFile,
   kyuryoFile,
   iraiFile,
+  ticketFile,
   kintaiFile,
   yukyuFile,
   dressCodeFile,
@@ -657,6 +658,50 @@ const IRAI_SKIP = new Set([
   }
   collect(readJson(path), path, undefined, IRAI_SKIP);
 }
+// ── はじめての チケット（content/ticket.json。docs/design/20_はじめてのチケット.md） ──
+// 英字だけの 所（リポジトリ・店の 名前・式・コード）と、判定に 使う 言葉（keywords）は 学生が 読まない。
+const TICKET_SKIP = new Set([
+  "$comment",
+  "id",
+  "who",
+  "kind",
+  "target",
+  "words",
+  "keywords",
+  "repo",
+  "name",
+  "expr",
+  "code",
+  "file",
+  "test",
+  "branch",
+]);
+{
+  const path = "content/ticket.json";
+  const data = check(path, ticketFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = data.fields.map((f) => f.id);
+    if (new Set(ids).size !== ids.length) errors.push(`${path}: 欄の id が 重なる`);
+    const wrong = data.shop.rows.filter((r) => r.shown !== r.right);
+    if (wrong.length !== 1) errors.push(`${path}: ちがう 行が ${wrong.length}つ（1つ に する）`);
+    const right = data.genin.calcs.filter((c) => c.correct);
+    if (right.length !== 1 || right[0]!.result !== wrong[0]?.shown)
+      errors.push(`${path}: 電卓の 正解の 式は 1つで、画面の 合計と 同じ 数に する`);
+    if (data.naosu.lines.filter((l) => l.extra).length !== 2)
+      errors.push(`${path}: いらない 行（extra）は、同じ 計算の 2行に する`);
+    const lineNos = new Set(data.naosu.lines.map((l) => l.no));
+    for (const c of data.review.comments)
+      if (!lineNos.has(c.line))
+        errors.push(`${path}: レビューの コメント「${c.id}」の 行 ${c.line} が コードに 無い`);
+    const results = new Set(data.results.map((r) => r.id));
+    if (results.size !== data.results.length) errors.push(`${path}: 結果の id が 重なる`);
+    for (const k of ["mita", "kangaeta"] as const)
+      if (data.wakeru.chips.filter((c) => c.kind === k).length < 2)
+        errors.push(`${path}: 分ける 札の「${k}」が 2つより 少ない`);
+  }
+  collect(readJson(path), path, undefined, TICKET_SKIP);
+}
 // ── 勤怠と 退勤（content/kintai.json。docs/design/12_1日目の流れ.md §5-4） ──
 // 時刻・長さ・絵文字・system（作り物の 画面の 名前。英字）は 学生が 読む 日本語では ない。
 {
@@ -999,6 +1044,18 @@ const myPullModes = new Set(
     (parsed.get("content/my-pulls.json") as z.infer<typeof myPullsFile> | undefined)?.pulls ?? []
   ).flatMap((p) => ["read", "fix", "reply", "merge"].map((step) => `${p.id}:${step}`)),
 );
+const TICKET_MODES = new Set([
+  "yomu",
+  "genin",
+  "betsu",
+  "wakeru",
+  "tsutaeru",
+  "naosu",
+  "review",
+  "kekka-machigai",
+  "kekka-jibun",
+  "kekka-nanimo",
+]);
 const SAY_MAX = 30;
 const wordList =
   (parsed.get("content/words.json") as z.infer<typeof wordsFile> | undefined)?.words ?? [];
@@ -1044,6 +1101,8 @@ for (const [path, data] of parsed) {
         errors.push(
           `${w}: 自分の プルリクエスト「${b.mode}」が content/my-pulls.json に 無い（id:read・fix・reply・merge）`,
         );
+      if (b.t === "panel" && b.id === "ticket" && !TICKET_MODES.has(b.mode ?? ""))
+        errors.push(`${w}: チケットの 画面「${b.mode}」は 無い（${[...TICKET_MODES].join("・")}）`);
       if (b.t === "panel" && b.id === "dengon" && !dengonIds.has(b.mode ?? ""))
         errors.push(`${w}: 伝言メモ「${b.mode}」が content/dengon.json に 無い`);
       if (b.t === "panel" && b.id === "shitsumon") {

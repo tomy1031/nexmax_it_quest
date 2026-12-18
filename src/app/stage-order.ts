@@ -14,6 +14,7 @@ export type StageTab =
   | 3
   | "security"
   | "irai"
+  | "ticket"
   | "kintai"
   | "yukyu"
   | "toritsugi"
@@ -146,6 +147,7 @@ const LINES: readonly Line[] = [
   { tab: "konbini",    save: "konbini",     area: "join",    optionalExperience: true,    labelKey: "select.tabKonbini",    icon: "🏪", roof: "#2f8fd6", wall: "#f2f8fd", kind: "flat", words: true },
 
   // ── 仕事 ── はじめての チケット（第2週。朝礼 → チケット → バグを 直す → レビュー。第2週の チケット・単語テストの 担当が ここに 1行ずつ 足す）
+  { tab: "ticket",     save: "ticket",      area: "tickets", labelKey: "select.tabTicket",     icon: "🎫", roof: "#2f5f8f", wall: "#eef4fb", kind: "tall" },
 
   // ── 仕事 ── 会社の データを 守る（第3週。あとで security2）
   { tab: "security",   save: "security",    area: "protect", labelKey: "select.tabSecurity",   icon: "🔒", roof: "#3d5a80", wall: "#eaf0f7", kind: "flat" },
