@@ -142,3 +142,38 @@ test("まだ調べていないと伝えたら、次に確かめることを聞�
   await say();
   await expect(page.getByTestId("talk-done")).toBeVisible();
 });
+
+test("依頼の文字入力で聞き返しても、採点や答えの表示をせず同じ問いと下書きに戻る", async ({
+  page,
+}) => {
+  const tasks = [
+    ["irai-doko", "ボタンを 作りますか。", "どこに 置きますか。"],
+    ["irai-itsu", "明日は 休みですか。", "いつまでですか。"],
+    ["irai-ok", "ボタンは 青ですか。", "押すと、どう なりますか。"],
+  ] as const;
+  for (const [mode, draft, final] of tasks) {
+    await page.goto(`${harness}?talk=${mode}`);
+    const question = page.getByTestId("talk-write-ask");
+    const expected = await question.textContent();
+    const input = page.getByTestId("talk-write-input");
+    const check = page.getByTestId("talk-write-check");
+    await input.fill(draft);
+    await check.click();
+    await expect(page.getByTestId("talk-write-retry")).toBeVisible();
+    for (let i = 0; i < 3; i++) {
+      await input.fill("すみません、もう１回、お願いします！");
+      await check.click();
+      await expect(question).toHaveText(expected!);
+      await expect(input).toHaveValue(draft);
+      await expect(input).toBeFocused();
+      await expect(page.getByTestId("talk-replay")).toBeVisible();
+      await expect(page.getByTestId("talk-write-retry")).toHaveCount(0);
+      await expect(page.getByTestId("talk-write-ok")).toHaveCount(0);
+      await expect(page.getByTestId("talk-stuck-model")).toHaveCount(0);
+      await expect(page.getByTestId("talk-polite-toggle")).toHaveCount(0);
+    }
+    await input.fill(final);
+    await check.click();
+    await expect(page.getByTestId("talk-write-ok")).toBeVisible();
+  }
+});

@@ -22,11 +22,13 @@ describe("初級の会話：言い換え、聞き返し、仕事の中身", () =
       "よく聞こえませんでした。",
       "もう一度言っていただけませんか。",
       "もう一度お願いいたします。",
+      "　すみません！　もう１回、お願いします？！　",
     ]) {
       expect(requestsReplay(s), s).toBe(true);
     }
     expect(requestsReplay("もう一度 テストします。")).toBe(false);
     expect(requestsReplay("もう一回 やってみました。")).toBe(false);
+    expect(requestsReplay("もう一度お願いします。ボタンはどこに置きますか。")).toBe(false);
   });
 
   it("仕事の説明が必要なときだけ、短いあいづちや日付だけの発話に補足を促す", () => {
@@ -42,6 +44,21 @@ describe("初級の会話：言い換え、聞き返し、仕事の中身", () =
     expect(
       lacksTalkDetail("stage2-bug-deep", 1, "はい", true, "ほかの 画面でも 起きますか。"),
     ).toBe(false);
+  });
+
+  it("朝礼では見出しだけを直し、短い業務の報告や困り事の明示は残す", () => {
+    expect(lacksTalkDetail("chorei-standup", 0, "昨日は昨日でした。", false)).toBe(true);
+    expect(lacksTalkDetail("chorei-standup", 1, "今日は今日です。", false)).toBe(true);
+    expect(lacksTalkDetail("chorei-standup", 2, "質問が あります。", false)).toBe(true);
+    expect(lacksTalkDetail("chorei-standup", 0, "昨日はテストをしました。", false)).toBe(false);
+    expect(lacksTalkDetail("chorei-standup", 0, "昨日は作業がありませんでした。", false)).toBe(
+      false,
+    );
+    expect(lacksTalkDetail("chorei-standup", 2, "特にありません。", false)).toBe(false);
+    expect(lacksTalkDetail("chorei-standup", 2, "テストの方法について質問です。", false)).toBe(
+      false,
+    );
+    expect(lacksTalkDetail("chorei-standup", 2, "テストの方法が分かりません。", false)).toBe(false);
   });
 
   it.each([

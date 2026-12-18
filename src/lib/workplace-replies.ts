@@ -40,6 +40,117 @@ function reception(text: string, learnerName: string) {
   return null;
 }
 
+// 時刻と体温は語の部分一致にしない。決まった会話だけ、場面に合う数値を確かめる。
+const WORKPLACE_DIGITS = [
+  /^〇$/,
+  /^一$/,
+  /^二$/,
+  /^三$/,
+  /^四$/,
+  /^五$/,
+  /^六$/,
+  /^七$/,
+  /^八$/,
+  /^九$/,
+];
+
+function smallNumber(value: string): number {
+  if (/^\d+$/.test(value)) return Number(value);
+  if (/^零$/.test(value)) return 0;
+  const digitOf = (part: string) => WORKPLACE_DIGITS.findIndex((pattern) => pattern.test(part));
+  const [tens, ones] = value.split(/十/);
+  if (ones !== undefined) return (tens ? digitOf(tens) : 1) * 10 + (ones ? digitOf(ones) : 0);
+  return digitOf(value);
+}
+
+function meetingTime(text: string): boolean {
+  const s = text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[ \t\u3000]/g, "");
+  if (/(?:[?？]|ですか|でしょうか|ますか|かな)[。.!！]*$/.test(s)) return false;
+  const times = [];
+  for (const m of s.matchAll(
+    /(午前|ごぜん|朝|あさ|am|午後|ごご|夕方|ゆうがた|夜|よる|pm)?(?:(\d+|[〇零一二三四五六七八九十]+)(?:時|じ|:)(\d+|[〇零一二三四五六七八九十]+)?(?:分|ふん|ぷん)?|(?:くじ|きゅうじ)(?:よんじゅうご|しじゅうご)(?:ふん|ぷん)?)/g,
+  )) {
+    const from = m.index;
+    const to = from + m[0].length;
+    const after = s.slice(to);
+    const nearBefore = s.slice(Math.max(0, from - 22), from);
+    const meet =
+      /^(?:には?|から)?(?:会い|あい|集合|しゅうごう|待ち合わせ|まちあわせ)/.test(after) ||
+      /(?:会う|あう|集合|しゅうごう|待ち合わせ|まちあわせ)(?:の|の時間|のじかん|時刻|時間|じかん)?(?:は|が|で)?[、,：:]?$/.test(
+        nearBefore,
+      );
+    const interview =
+      /^(?:には?|から)?(?:面接|めんせつ)/.test(after) ||
+      /(?:面接|めんせつ)(?:の|の時間|のじかん|時刻|時間|じかん)?(?:は|が|で)?[、,：:]?$/.test(
+        nearBefore,
+      );
+    const negated =
+      /^(?:では(?:なく|ない|ありません)|じゃ(?:なく|ない|ありません)|でなく|には?会(?:わない|いません)|には?あ(?:わない|いません))/.test(
+        after,
+      );
+    if (negated) continue;
+    const hours = m[2] ? smallNumber(m[2]) : 9;
+    const minutes = m[2] ? (m[3] ? smallNumber(m[3]) : 0) : 45;
+    const evening = /^(?:午後|ごご|夕方|ゆうがた|夜|よる|pm)$/.test(m[1] ?? "");
+    const sure = !/^(?:か(?:な|も)?|ごろ|頃|くらい|ぐらい)/.test(after);
+    times.push({ meet, interview, correct: hours === 9 && minutes === 45 && !evening && sure });
+  }
+  const appointments = times.filter((v) => v.meet);
+  if (appointments.length > 0)
+    return (
+      appointments.every((v) => v.correct) && times.every((v) => v.meet || v.interview || v.correct)
+    );
+  const plain = times.filter((v) => !v.interview);
+  return plain.length > 0 && plain.every((v) => v.correct);
+}
+
+function measuredTemperature(text: string): boolean {
+  const s = text.normalize("NFKC").replace(/[\s\u3000]/g, "");
+  // 病院の練習で先に表示した体温計の数字。実際の体温を判定するものではない。
+  return /^(?:(?:今朝|けさ|体温|たいおん|熱|ねつ)(?:は|が|の熱は)?)?(?:37[.,]80*度?|37度8分?|三十七度八分?|さんじゅうななどはち(?:ぶ|ふん)?)(?:です|でした|ありました|あります|でしたよ)?[。.!！]*$/.test(
+    s,
+  );
+}
+
+function takingPhoneMessage(step: number, text: string): boolean | undefined {
+  const s = normalizeJa(text);
+  if (step === 0) {
+    // 「外しておりません」は不在の報告ではない。丁寧さよりも、その場の事実を先に見る。
+    return /^(?:(?:すみません|申し訳(?:ありません|ございません)?|もうしわけ(?:ありません|ございません)?)(?:が)?)?(?:(?:へんでぃ|へんりー|へんり|へんで)(?:さん)?(?:は|が)?)?(?:今|いま|ただいま)?(?:(?:席|せき)(?:を|は|には?|に)?(?:外して(?:います|おります)|はずして(?:います|おります)|いません|おりません)|(?:席|せき)に(?:いない|おりません|いません)|(?:不在|ふざい)です|いません|おりません)(?:ので)?$/.test(
+      s,
+    );
+  }
+  if (step === 1) {
+    if (/(?:不要|ふよう|いりません|要りません|しません|しない|いたしません|しなくて)/.test(s))
+      return false;
+    // 勝手に折り返しを約束したり、先方に折り返しをお願いしたりするのとは別。
+    return /^(?:では|よろしければ|それでは)?(?:こちらから)?(?:後で|あとで|のちほど)?(?:(?:折り返し|おりかえし)(?:で|は)?(?:お?(?:電話|でんわ))?(?:を)?(?:し(?:ましょうか|ますか|ても(?:いいですか|よろしいですか))|いたしましょうか|差し上げましょうか|さしあげましょうか|しましょうか|必要ですか|ひつようですか|ご希望ですか)|(?:こちらから)?お?(?:電話|でんわ)(?:を)?(?:し(?:ましょうか|てもいいですか)|いたしましょうか|差し上げましょうか|さしあげましょうか))$/.test(
+      s,
+    );
+  }
+  return undefined;
+}
+
+function handover(text: string): boolean {
+  const s = normalizeJa(text);
+  // 「紙のメモを作らない」ことと、「仕事を何も引き継がない」ことを分ける。
+  return (
+    /(?:引き継ぎ|引きつぎ|引継ぎ|ひきつぎ|共有|きょうゆう)(?:を)?(?:します|しました|しておきます|する|しますね|しておく|しましょう)$/.test(
+      s,
+    ) ||
+    /(?:引き継|引きつ|ひきつ)(?:ぎます|いでおきます|ぐ|ぐ予定です)$/.test(s) ||
+    /(?:めも|ちけっと|共有(?:の)?(?:欄|らん|のと)|きょうゆう(?:の)?(?:らん|のと))(?:に|を)?(?:[ぁ-ん一-龠]{0,14}(?:を|の))?(?:書きます|かきます|作ります|つくります|残します|のこします|書いておきます|かいておきます|残しておきます|のこしておきます|書く|かく|残す|のこす)$/.test(
+      s,
+    ) ||
+    /(?:仕事|しごと|作業|さぎょう|対応|たいおう|確認|かくにん)(?:を|は).{1,16}(?:さん|同僚|どうりょう|ちむ|担当者|たんとうしゃ)に(?:お願い(?:します|する)|おねがい(?:します|する)|頼みます|たのみます|たのむ)$/.test(
+      s,
+    )
+  );
+}
+
 /**
  * 場面ごとに根拠のある言い換えだけ判定する。undefined の場面は従来の採点のまま。
  * 質問と否定を安易に合格にしない。語の一部分だけで人数や用件を認めない。
@@ -52,6 +163,10 @@ export function judgeWorkplaceReply(
   writing = false,
 ): boolean | undefined {
   const s = normalizeJa(text);
+  if (id === "jikan-kakunin" && step === 0) return meetingTime(text);
+  if (id === "byoin-shinsatsu" && step === 2) return measuredTemperature(text);
+  if (id === "toritsugi-seki") return takingPhoneMessage(step, text);
+  if (id === "yukyu-sodan" && step === 2) return handover(text);
   if (step === 0 && (id === "lunch-enter" || id === "lunch2-enter")) {
     return TWO_GUESTS.test(s);
   }

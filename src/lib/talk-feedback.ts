@@ -76,8 +76,16 @@ export function lacksTalkDetail(
       /何を|何回|何時|どうして|どんな|どうやって|言ってみて/.test(normalizeJa(question))
     );
   if (id === "chorei-standup" || id === "chorei-standup-deep") {
-    if (!deep && index >= 2) return false;
-    return onlyReply || /^(?:はい)?(?:(?:昨日|きのう|今日|きょう)(?:は|と)?)+(?:です)?$/.test(s);
+    if (!deep && index >= 2) {
+      // 「特にありません」は完成した報告。「質問です」だけでは、次の人が対応できない。
+      return /^(?:はい)?(?:質問|しつもん)(?:(?:が)?(?:あります|ある)|です|したいです)?$/.test(s);
+    }
+    return (
+      onlyReply ||
+      /^(?:はい)?(?:(?:昨日|きのう|今日|きょう)(?:は|と|も|が|に)?)+(?:です|でした|だ|だった)?$/.test(
+        s,
+      )
+    );
   }
   return (
     onlyReply &&
