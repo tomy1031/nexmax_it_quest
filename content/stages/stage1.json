@@ -106,7 +106,24 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "明日は 駅で 行き方を 案内します。"
+          "text": "今夜、地図で 会社への 行き方を 見ましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "地図で 会社への 行き方を 調べよう"
+        },
+        {
+          "t": "panel",
+          "id": "route-search"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "明日も 駅で 地図を 見られます。"
         },
         {
           "t": "say",
@@ -691,7 +708,7 @@
           "t": "memo-add",
           "id": "route",
           "title": "行き方",
-          "text": "天王寺 → 本町で 乗りかえ → 阿波座"
+          "text": "天王寺 → 御堂筋線で 本町 → 中央線で 阿波座"
         }
       ]
     },

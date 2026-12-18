@@ -1,3 +1,4 @@
+import { searchCommute } from "./navigation-helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { micReady, tapMic } from "./helpers";
 import { playShachoLines } from "./shacho-common";
@@ -367,8 +368,13 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.getByTestId("dress-done").click();
           break;
         }
+        case "route-search":
+          await page.getByTestId("nav-close").click();
+          break;
         case "commute-guide":
-          await expect(page.getByTestId("commute-summary")).toContainText("本町");
+          await searchCommute(page);
+          await page.getByTestId("nav-result").click();
+          await expect(page.getByTestId("nav-details")).toContainText("本町");
           await page.screenshot({ path: `${SHOTS}/panel-commute-guide.png` });
           await page.getByTestId("commute-to-ticket").click();
           break;

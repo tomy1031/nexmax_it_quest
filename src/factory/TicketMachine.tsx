@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { getPracticeRoute } from "@/lib/navigation-practice";
 import { GUIDED_PASS } from "@/lib/guided-commute";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -102,6 +103,8 @@ export function TicketMachine({
   const [flash, setFlash] = useState<string | null>(null);
   const bought = useGame((s) => s.inventory.includes("icoca-pass"));
   const balance = useGame((s) => s.icocaBalance);
+  const selectedRoute = useGame((s) => s.commuteRoute);
+  const pass = (guided ? getPracticeRoute(selectedRoute)?.pass : undefined) ?? GUIDED_PASS;
   const charge = useGame((s) => s.charge);
 
   // 開発・E2Eだけで、描画した画面の段階を知らせる。操作や購入状態の変更は行わない。
@@ -321,7 +324,7 @@ export function TicketMachine({
   };
 
   const draw = (ctx: CanvasRenderingContext2D) =>
-    drawScreen(ctx, screen, buttons, { fromLine, toLine, amount, balance, flash });
+    drawScreen(ctx, screen, buttons, { fromLine, toLine, amount, balance, flash }, pass);
 
   const body = useMemo(() => {
     const pink = "#f28bb3";
@@ -380,6 +383,7 @@ function drawScreen(
   screen: Screen,
   buttons: Btn[],
   st: { fromLine: string; toLine: string; amount: number; balance: number; flash: string | null },
+  pass: typeof GUIDED_PASS,
 ): void {
   // 地
   const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -419,10 +423,10 @@ function drawScreen(
   }
 
   if (screen === "via") {
-    drawRoute(ctx, 260);
+    drawRoute(ctx, 260, pass);
   }
   if (screen === "confirm") {
-    drawRoute(ctx, 190);
+    drawRoute(ctx, 190, pass);
     const rows: [string, string][] = [
       [t("tm.period"), t("tm.m3")],
       [t("tm.kind"), t("tm.commute")],
@@ -547,8 +551,8 @@ function drawScreen(
   }
 }
 
-function drawRoute(ctx: CanvasRenderingContext2D, y: number) {
-  const { from, to, via, fromLine: m, toLine: c } = GUIDED_PASS;
+function drawRoute(ctx: CanvasRenderingContext2D, y: number, pass: typeof GUIDED_PASS) {
+  const { from, to, via, fromLine: m, toLine: c } = pass;
   drawRuby(ctx, t("tm.section"), 90, y + 40, { size: 40, color: "#16264d", rubyColor: "#0a6bd6" });
   drawLineBadge(ctx, 330, y + 25, 34, m.letter, m.color);
   drawRuby(ctx, from.name, 380, y + 45, {

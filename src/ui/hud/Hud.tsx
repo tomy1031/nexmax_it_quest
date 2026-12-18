@@ -41,11 +41,24 @@ const BASE = import.meta.env.BASE_URL;
  */
 export function Hud() {
   const [menu, setMenu] = useState(false);
+  const [startOnMap, setStartOnMap] = useState(false);
   const line = usePlay((s) => s.line);
   const verdict = usePlay((s) => s.verdict);
   const dream = usePlay((s) => s.dream);
   const wordCard = usePlay((s) => Boolean(s.wordCard || s.why));
   const nippo = useNippoOpen((s) => Boolean(s.open));
+
+  useEffect(
+    () =>
+      questEvents.on((event) => {
+        if (event !== "click:route-map") return;
+        const stage = usePlay.getState();
+        if (stage.stageId !== "stage1" || stage.panel || stage.line || stage.lock) return;
+        setStartOnMap(true);
+        setMenu(true);
+      }),
+    [],
+  );
 
   // スペース・エンターで「つぎへ」（ことばの カードが 開いて いる 間は 進めない）
   useEffect(() => {
@@ -76,7 +89,10 @@ export function Hud() {
           <button
             type="button"
             className="btn btn-ghost pointer-events-auto shrink-0 px-3"
-            onClick={() => setMenu(true)}
+            onClick={() => {
+              setStartOnMap(false);
+              setMenu(true);
+            }}
             data-testid="hud-menu"
             data-cheer-target
           >
@@ -111,7 +127,7 @@ export function Hud() {
       <WordCheck />
       <LockScreen />
       <NippoLayer />
-      {menu && <Menu onClose={() => setMenu(false)} />}
+      {menu && <Menu onClose={() => setMenu(false)} initialMap={startOnMap} />}
       <WordHelp />
       {/* ことばの カードは、メニュー・パネル・豆知識の 上にも 出す */}
       <WordCard />

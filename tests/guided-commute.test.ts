@@ -21,15 +21,16 @@ describe("入社初日の推奨ルート", () => {
     expect(GUIDED_PASS.to.id).toBe("awaza");
     expect(fmt(planTrip(RECOMMENDED_LEAVE).arrive)).toBe("8:40");
   });
-  it("通勤ルートに実際の時刻表の学習図や必須クイズを足さない", () => {
-    const panels = stage1.sections.flatMap((section) =>
-      section.beats.filter((beat) => beat.t === "panel"),
-    );
-    expect(
-      panels.some(
-        (beat) => "id" in beat && (beat.id === "routemap-quiz" || beat.id === "route-search"),
-      ),
-    ).toBe(false);
+  it("前夜の任意検索と翌朝の案内を分け、経路を答える必須クイズは出さない", () => {
+    const panelSections = (panel: string) =>
+      stage1.sections.flatMap((section) =>
+        section.beats
+          .filter((beat) => beat.t === "panel" && "id" in beat && beat.id === panel)
+          .map(() => section.id),
+      );
+    expect(panelSections("route-search")).toEqual(["s00-yoru"]);
+    expect(panelSections("commute-guide")).toEqual(["s05-routemap"]);
+    expect(panelSections("routemap-quiz")).toEqual([]);
     expect(new Set(OSAKA_RAIL_EXAMPLES.map(({ operator }) => operator)).size).toBe(3);
     expect(GUIDED_RIDES).toHaveLength(2);
   });
