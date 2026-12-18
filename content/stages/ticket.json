@@ -1,0 +1,979 @@
+{
+  "id": "ticket",
+  "title": "はじめての チケット：確かめてから 直す",
+  "subtitle": "チケットを 読んで、始める 前に 自分の 言葉で 確かめます。バグを 見つけたら、すぐ 伝えます。",
+  "day": "04-10",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "朝礼"
+    },
+    {
+      "no": 2,
+      "title": "チケットを 読む"
+    },
+    {
+      "no": 3,
+      "title": "始める 前に 確かめる"
+    },
+    {
+      "no": 4,
+      "title": "原因を さがす"
+    },
+    {
+      "no": 5,
+      "title": "別の バグ"
+    },
+    {
+      "no": 6,
+      "title": "見た ことと 考えた こと"
+    },
+    {
+      "no": 7,
+      "title": "レビュー"
+    }
+  ],
+  "words": [
+    {
+      "word": "チケット",
+      "en": "ticket (one task)"
+    },
+    {
+      "word": "確かめる",
+      "en": "to check / to confirm"
+    },
+    {
+      "word": "合計",
+      "en": "total"
+    },
+    {
+      "word": "原因",
+      "en": "cause"
+    },
+    {
+      "word": "消費税",
+      "en": "consumption tax"
+    },
+    {
+      "word": "伝える",
+      "en": "to tell"
+    }
+  ],
+  "sections": [
+    {
+      "id": "t01-chorei",
+      "chapter": 1,
+      "title": "朝礼",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["chorei", "ticket"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "月曜日の 朝 9時です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "朝礼が 始まります。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 所へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["chorei"],
+            "look": {
+              "target": "hendy",
+              "text": "光って いる 人を 見ましょう。"
+            },
+            "near": "朝礼は ヘンディさんの 席の 前です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "irai-hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おはよう ございます。朝礼を 始めます。"
+        },
+        {
+          "t": "tip",
+          "id": "chorei"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日 する ことを、1文で 言います。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "わたしは 今日、レビューを します。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "わたしは 今日、テストを 書きます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さんには、チケットを 1つ お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "では、%nickname%さん、どうぞ。"
+        },
+        {
+          "t": "choice",
+          "prompt": "朝礼で、どう 言いますか。",
+          "options": [
+            {
+              "text": "週末の 話から、長く 話す。",
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "週末は 料理を して、本を 読んで……。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "ありがとう。短くて 大丈夫ですよ。"
+                },
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "長いです。朝礼では、今日 する ことを 1文で 言います。"
+                }
+              ]
+            },
+            {
+              "text": "今日 する ことを、1文で 言う。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。朝礼は 短く、1文で 言います。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "ticket-chorei"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう。短くて、いいですね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日も 1日、よろしく お願いします。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "t02-yomu",
+      "chapter": 2,
+      "title": "チケットを 読む",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["ticket", "gokei", "kingaku", "chumon"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "チケット #31 が 来ました！"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で チケットを 読もう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-desk",
+              "text": "パソコンが ある 席を 見ましょう。"
+            },
+            "near": "光って いる 机です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "ticket-screen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "チケットの 日本語は 少し むずかしいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "点線の 言葉を 押すと、意味が 出ます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "先に 💡 を 使っても いいですよ。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "読んだら、自分の 言葉で 書きます。"
+        },
+        {
+          "t": "panel",
+          "id": "ticket",
+          "mode": "yomu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "何を・どの 画面・いつまで。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "始める 前に、3つ 分かりました！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "t03-tashikameru",
+      "chapter": 3,
+      "title": "始める 前に 確かめる",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["tashikameru", "gamen", "shimekiri"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "チケットを 読みました。さあ……。"
+        },
+        {
+          "t": "choice",
+          "prompt": "次に、何を しますか。",
+          "options": [
+            {
+              "text": "すぐ 直す。",
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "よし、すぐ 始めます！"
+                },
+                {
+                  "t": "panel",
+                  "id": "ticket",
+                  "mode": "kekka-machigai"
+                },
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。ちがう 画面を 直しました。始める 前に 確かめましょう。"
+                }
+              ]
+            },
+            {
+              "text": "始める 前に、ヘンディさんに 確かめる。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。始める 前に、自分の 言葉で 確かめます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "ticket-tashikameru"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 所へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["tashikameru"],
+            "look": {
+              "target": "hendy",
+              "text": "光って いる 人を 見ましょう。"
+            },
+            "near": "チケットを くれた 人に 確かめます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "irai-hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ヘンディさん、今 いいですか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はい、どうぞ。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "ticket-kakunin"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はい、金曜日まで です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "画面は「注文の 確認」です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "「注文の 一覧」では ありません。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "分かりました。ありがとう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "確かめて くれて、ありがとう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "注文の 画面は、2つ ありました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "聞いた ことは、チケットに 書きます。"
+        },
+        {
+          "t": "panel",
+          "id": "tickets",
+          "mode": "ticket"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "付せんが Doing に 動きました。"
+        },
+        {
+          "t": "memo-add",
+          "id": "ticket-mae",
+          "title": "始める 前に",
+          "text": "チケットを 読んだら、3つを 書く: 何を 直すか・どの 画面か・いつまでか。始める 前に、先輩に「〜を 直します。〜まで で いいですか。」と 確かめる。聞いた ことは チケットに 書く。"
+        }
+      ]
+    },
+    {
+      "id": "t04-genin",
+      "chapter": 4,
+      "title": "原因を さがす",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["genin", "keisan", "shohizei"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "水曜日です。バグの 原因を さがします。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で 原因を さがそう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-desk",
+              "text": "パソコンが ある 席を 見ましょう。"
+            },
+            "near": "光って いる 机です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "ticket-screen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "コードは まだ 見ません。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "画面と 正しい 結果を くらべます。"
+        },
+        {
+          "t": "panel",
+          "id": "ticket",
+          "mode": "genin"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "原因が 分かりました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "消費税を 2回 計算して います。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "t05-betsu",
+      "chapter": 5,
+      "title": "別の バグ",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["mitsukeru", "bug", "botan"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "ticket-screen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あれ？ この 画面、ほかにも……。"
+        },
+        {
+          "t": "panel",
+          "id": "ticket",
+          "mode": "betsu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "チケットに ない バグです。"
+        },
+        {
+          "t": "choice",
+          "prompt": "チケットに ない バグを 見つけました。どう しますか。",
+          "options": [
+            {
+              "text": "自分で 直してから、言う。",
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "自分で 直します。"
+                },
+                {
+                  "t": "panel",
+                  "id": "ticket",
+                  "mode": "kekka-jibun"
+                },
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。同じ 仕事が 2回に なりました。見つけたら、すぐ 言いましょう。"
+                }
+              ]
+            },
+            {
+              "text": "すぐ ヘンディさんに 言う。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。見つけた ときに、すぐ 言います。"
+                }
+              ]
+            },
+            {
+              "text": "チケットに ないので、何も しない。",
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "チケットの 仕事だけ します。"
+                },
+                {
+                  "t": "panel",
+                  "id": "ticket",
+                  "mode": "kekka-nanimo"
+                },
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。お客さまが 先に 見つけました。見つけたら、すぐ 言いましょう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 所へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["mitsukeru"],
+            "look": {
+              "target": "hendy",
+              "text": "光って いる 人を 見ましょう。"
+            },
+            "near": "見つけた ことを、すぐ 言います。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "irai-hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ヘンディさん、今 いいですか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はい、どうぞ。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "ticket-betsu"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう。それは 別の チケットに します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "すぐ 言って くれて、助かります。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "新しい 付せん #32 が できました。"
+        },
+        {
+          "t": "tip",
+          "id": "ticket-sugu"
+        }
+      ]
+    },
+    {
+      "id": "t06-tsutaeru",
+      "chapter": 6,
+      "title": "見た ことと 考えた こと",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["tsutaeru", "gokei", "genin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "ticket-screen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は、合計の バグを 伝えます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "見た ことと、考えた ことを 分けます。"
+        },
+        {
+          "t": "panel",
+          "id": "ticket",
+          "mode": "wakeru"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "見た ことを 先に 書きます。"
+        },
+        {
+          "t": "panel",
+          "id": "ticket",
+          "mode": "tsutaeru"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 所へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["tsutaeru"],
+            "look": {
+              "target": "hendy",
+              "text": "光って いる 人を 見ましょう。"
+            },
+            "near": "書いた 文を ヘンディさんに 伝えます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "irai-hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "バグの 原因が 分かりました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "メッセージを 読みました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "数字が あって、分かりやすいです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "では、直して ください。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、分かりました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "ticket-tsutae",
+          "title": "バグを 伝える 文",
+          "text": "見た ことを 先に、考えた ことを あとに 言う。見た こと「＿＿が ＿＿に なります。正しくは ＿＿です。」考えた こと「＿＿と 思います。」"
+        }
+      ]
+    },
+    {
+      "id": "t07-review",
+      "chapter": 7,
+      "title": "レビュー",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["review", "shiteki", "shusei"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "ticket-screen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "コードを 見ましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "消費税の 行が 2つ あります。"
+        },
+        {
+          "t": "panel",
+          "id": "ticket",
+          "mode": "naosu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "プルリクエストを 出しました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "ヘンディさんの レビューが 来ました。"
+        },
+        {
+          "t": "tip",
+          "id": "shiteki"
+        },
+        {
+          "t": "panel",
+          "id": "ticket",
+          "mode": "review"
+        },
+        {
+          "t": "choice",
+          "prompt": "レビューの 返事は、どれが いいですか。",
+          "options": [
+            {
+              "text": "何も 言わない。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。だまって いると、読んだか 分かりません。返事を しましょう。"
+                }
+              ]
+            },
+            {
+              "text": "「時間が ありませんでした。」",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。言いわけは いりません。お礼を 言って、直しましょう。"
+                }
+              ]
+            },
+            {
+              "text": "「ありがとう ございます。直します。」",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。お礼を 言って、すぐ 直します。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 所へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["review"],
+            "look": {
+              "target": "hendy",
+              "text": "光って いる 人を 見ましょう。"
+            },
+            "near": "レビューを くれた 人に 返事を します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "irai-hendy"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "ticket-rei"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "直しましたね。Approve します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はじめての チケット、おつかれさまでした。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "付せんが Done に 動きました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "始める 前に、確かめます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "見つけたら、すぐ 言います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "見た ことを 先に、考えた ことを あとに。"
+        },
+        {
+          "t": "memo-add",
+          "id": "ticket-3bun",
+          "title": "チケットの 3つの 文",
+          "text": "始める 前に、確かめます。見つけたら、すぐ 言います。見た ことを 先に、考えた ことを あとに 言います。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「はじめての チケット」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

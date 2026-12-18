@@ -3,6 +3,16 @@ import { Redirect, useLocation } from "wouter";
 import { useSetupComplete } from "@/app/use-setup";
 import type { WordEntry, WordSet } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
+import {
+  buildSummaryTest,
+  codeMatches,
+  isTestOpen,
+  localDay,
+  markTestOpen,
+  SUMMARIES,
+  summaryById,
+  type Summary,
+} from "@/lib/homework";
 import { playSfx } from "@/lib/audio";
 import { FURIGANA } from "@/lib/furigana-index";
 import { useGame } from "@/lib/store";
@@ -24,6 +34,7 @@ import {
   WORD_SETS,
   wordSetById,
   type WordTestAnswer,
+  type WordTestQuestion,
 } from "@/lib/word-sets";
 import { useWordTests } from "@/lib/word-test-store";
 import { wordById } from "@/lib/words";
@@ -41,13 +52,50 @@ const BASE = import.meta.env.BASE_URL;
  * - /words/:set … 20語の 一覧。先生が 授業で 配る（印刷できる）。英語を かくして、自分で 覚えたか 確かめられる。
  * - /words/:set/test … 単語 テスト（academy と 同じ 形。5語 × 「読みを ひらがなで 打つ」→「意味を 4つから 選ぶ」）。
  *   1語ずつ すぐ 答え合わせ。さいごに 合格・不合格と 点と ○×の 一覧。
+ * - /words/m1/test … まとめの テスト（4週に 1回。今までの セットから 10語 × 読みと 意味。§13）。
+ * テストは 教室で する 物なので、先生が 言う「テストの 番号」を 入れた 日だけ 受けられる（§13）。
  * ステージ選択の「単語 セット」から 開く。設定が まだの 人（先生の 印刷）も 開ける。
  */
 export default function WordSetsScreen({ setId, test = false }: { setId: string; test?: boolean }) {
+  const summary = summaryById(setId);
+  if (summary) {
+    const last = summary.sets[summary.sets.length - 1] ?? "w1";
+    return test ? (
+      <TestPage key={summary.id} spec={summarySpec(summary)} />
+    ) : (
+      <Redirect to={`/words/${last}`} />
+    );
+  }
   const set = wordSetById(setId);
   if (!set) return <Redirect to="/words" />;
-  return test ? <TestPage key={set.id} set={set} /> : <ListPage key={set.id} set={set} />;
+  return test ? <TestPage key={set.id} spec={setSpec(set)} /> : <ListPage key={set.id} set={set} />;
 }
+
+/** テストの 中身（単語 テスト・まとめの テスト）。 */
+interface TestSpec {
+  /** 前の 点・答えの 記録・テストの 番号に 使う id（w3・m1 など）。 */
+  id: string;
+  /** 「単語 テスト 3」「まとめの テスト 1」。 */
+  title: string;
+  /** もどる 先（単語 セットの 一覧）。 */
+  listPath: string;
+  /** 問題を 作る（開く たびに 変わる）。 */
+  build: () => WordTestQuestion[];
+}
+
+const setSpec = (set: WordSet): TestSpec => ({
+  id: set.id,
+  title: t("wset.test", { n: set.test }),
+  listPath: `/words/${set.id}`,
+  build: () => buildWordTest(set),
+});
+
+const summarySpec = (m: Summary): TestSpec => ({
+  id: m.id,
+  title: t("wset.summaryTest", { n: m.test }),
+  listPath: `/words/${m.sets[m.sets.length - 1] ?? "w1"}`,
+  build: () => buildSummaryTest(m),
+});
 
 /** 上の 所（もどる・虹の リボンの 題）。 */
 function Header({ onBack, title }: { onBack: () => void; title: string }) {
@@ -153,9 +201,35 @@ function ListPage({ set }: { set: WordSet }) {
               </button>
             );
           })}
+          {/* まとめの テスト（4週に 1回。§13） */}
+          {SUMMARIES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className="flex flex-col items-start gap-0.5 rounded-[22px] border-[3px] border-[#f2b632] bg-[#fff6dc]/95 px-4 pt-2 pb-1.5 text-left transition hover:-translate-y-0.5"
+              onClick={() => {
+                playSfx("click");
+                navigate(`/words/${m.id}/test`);
+              }}
+              data-testid={`wset-summary-${m.id}`}
+            >
+              <span className="text-ink text-lg leading-snug font-black">
+                🏆 <RubyText text={t("wset.summaryName", { label: m.label, n: m.test })} />
+              </span>
+              <span className="text-cocoa text-xs leading-snug font-bold">
+                <RubyText
+                  text={t("wset.summaryCase", {
+                    from: m.sets.length,
+                    n: m.sets.length * 20,
+                    q: m.words * 2,
+                  })}
+                />
+              </span>
+            </button>
+          ))}
         </div>
 
-        {/* 道具: 英語を かくす・印刷・テスト */}
+        {/* 道具: 英語を かくす・印刷・スキット・テスト */}
         <div className="glass flex flex-wrap items-center gap-3 rounded-[24px] px-4 py-3 print:hidden">
           <button
             type="button"
@@ -182,6 +256,18 @@ function ListPage({ set }: { set: WordSet }) {
           >
             <span aria-hidden>🖨️</span>
             <RubyText text={t("wset.print")} />
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost px-4 py-2 text-base"
+            onClick={() => {
+              playSfx("click");
+              navigate("/skits");
+            }}
+            data-testid="wset-skits"
+          >
+            <span aria-hidden>🎭</span>
+            <RubyText text={t("skit.open")} />
           </button>
           <span className="flex-1" />
           {last && (
@@ -374,32 +460,118 @@ function TimerBar({ seconds, onEnd }: { seconds: number; onEnd: () => void }) {
   );
 }
 
-function TestPage({ set }: { set: WordSet }) {
+function TestPage({ spec }: { spec: TestSpec }) {
   const [round, setRound] = useState(0);
-  return <TestRound key={round} set={set} onAgain={() => setRound((n) => n + 1)} />;
+  // 先生が 開いた 時だけ（その 日の テストの 番号を 入れた 端末だけ）受けられる
+  const [open, setOpen] = useState(() => isTestOpen(spec.id, new Date()));
+  if (!open) return <TestGate spec={spec} onOpen={() => setOpen(true)} />;
+  return <TestRound key={round} spec={spec} onAgain={() => setRound((n) => n + 1)} />;
 }
 
-function TestRound({ set, onAgain }: { set: WordSet; onAgain: () => void }) {
+/**
+ * テストの 前の 画面: 先生が 言う 4けたの 番号を 入れる（docs/design/04_ことばと読む補助.md §13）。
+ * 単語 テストは 教室で 何も 見ないで する 物。家で する 練習（今日の 5問）とは 分ける。
+ */
+function TestGate({ spec, onOpen }: { spec: TestSpec; onOpen: () => void }) {
+  const [, navigate] = useLocation();
+  const [code, setCode] = useState("");
+  const [miss, setMiss] = useState(0);
+  const submit = () => {
+    const now = new Date();
+    if (codeMatches(code, spec.id, localDay(now))) {
+      playSfx("ok");
+      markTestOpen(spec.id, now);
+      onOpen();
+      return;
+    }
+    setMiss((n) => n + 1);
+    setCode("");
+  };
+  return (
+    <main className="bg-pastel-page pretty-scroll h-full overflow-y-auto" data-testid="wtest-gate">
+      <div className="mx-auto flex w-full max-w-[860px] flex-col gap-3 px-4 pt-3 pb-10">
+        <Header onBack={() => navigate(spec.listPath)} title={spec.title} />
+        <div className="glass-rainbow flex flex-col items-center gap-3 rounded-[30px] p-5 text-center">
+          <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
+          <p className="text-ink text-xl leading-loose font-extrabold">
+            <RubyText text={t("wtest.gateLead")} />
+          </p>
+          <p className="text-cocoa text-base leading-loose font-bold">
+            <RubyText text={t("wtest.gateHow")} />
+          </p>
+          <form
+            className="flex flex-wrap items-center justify-center gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit();
+            }}
+          >
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={4}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              aria-label={t("wtest.gateLabel")}
+              className="w-44 rounded-2xl border-[3px] border-[#e3d1b2] bg-white px-4 py-2 text-center text-4xl font-black tracking-[0.3em] text-[#4a3426] outline-none focus:border-[#2d6fb0]"
+              data-testid="wtest-gate-input"
+              autoFocus
+            />
+            <button
+              type="submit"
+              className="btn btn-primary min-w-36 py-3 text-xl"
+              data-testid="wtest-gate-go"
+            >
+              <RubyText text={t("wtest.gateGo")} />
+            </button>
+          </form>
+          {miss > 0 && (
+            <p
+              className="rounded-2xl border-2 border-[#f3c2c8] bg-[#fff6f6] px-4 py-1.5 text-base leading-loose font-bold text-[#7a1e28]"
+              data-testid="wtest-gate-miss"
+            >
+              <RubyText text={t("wtest.gateMiss")} />
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn btn-sub py-2 text-base"
+            onClick={() => {
+              playSfx("click");
+              navigate(spec.listPath);
+            }}
+            data-testid="wtest-gate-list"
+          >
+            <RubyText text={t("wtest.toList")} />
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
   const [, navigate] = useLocation();
   // 開いた ときに 1度だけ 作る（「もう 一度」で 作り直す）
-  const questions = useMemo(() => buildWordTest(set), [set]);
+  const [questions] = useState(() => spec.build());
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>(READING);
   const [answers, setAnswers] = useState<WordTestAnswer[]>([]);
   const total = questions.length;
   const q = questions[index];
-  const toList = () => navigate(`/words/${set.id}`);
+  const toList = () => navigate(spec.listPath);
 
-  if (!q) return <TestResult set={set} answers={answers} onAgain={onAgain} onList={toList} />;
+  if (!q) return <TestResult spec={spec} answers={answers} onAgain={onAgain} onList={toList} />;
 
   const word = wordById(q.id);
-  const where = { stageId: "words", sectionId: `test-${set.id}` };
+  const where = { stageId: "words", sectionId: `test-${spec.id}` };
 
   /** 読みが 決まった（当たり・時間ぎれ）。先生の 画面へ 送って、意味の 段へ。 */
   const endReading = (readOk: boolean, typed: string | null) => {
     logAnswer({
       kind: "word",
-      itemId: `wtest:${set.id}:read:${q.id}`,
+      itemId: `wtest:${spec.id}:read:${q.id}`,
       label: word?.word ?? q.id,
       answer: typed ?? t("wtest.noAnswer"),
       result: readOk ? "ok" : "ng",
@@ -431,7 +603,7 @@ function TestRound({ set, onAgain }: { set: WordSet; onAgain: () => void }) {
     const right = picked === q.id;
     logAnswer({
       kind: "word",
-      itemId: `wtest:${set.id}:mean:${q.id}`,
+      itemId: `wtest:${spec.id}:mean:${q.id}`,
       label: word?.word ?? q.id,
       answer: picked ? enOf(picked) : t("wtest.noAnswer"),
       result: right ? "ok" : "ng",
@@ -454,11 +626,11 @@ function TestRound({ set, onAgain }: { set: WordSet; onAgain: () => void }) {
     setPhase(READING);
     if (index + 1 >= total) {
       const score = scoreOf(done);
-      useWordTests.getState().record(set.id, score);
+      useWordTests.getState().record(spec.id, score);
       logAnswer({
         kind: "word",
-        itemId: `free:wtest:${set.id}:score`,
-        label: t("wset.test", { n: set.test }),
+        itemId: `free:wtest:${spec.id}:score`,
+        label: spec.title,
         answer: t("wtest.score", { n: score }),
         result: needsRetry(score) ? "ng" : "ok",
         where,
@@ -475,7 +647,7 @@ function TestRound({ set, onAgain }: { set: WordSet; onAgain: () => void }) {
   return (
     <main className="bg-pastel-page pretty-scroll h-full overflow-y-auto" data-testid="wtest">
       <div className="mx-auto flex w-full max-w-[860px] flex-col gap-3 px-4 pt-3 pb-10">
-        <Header onBack={toList} title={t("wset.test", { n: set.test })} />
+        <Header onBack={toList} title={spec.title} />
         <div
           className="glass-rainbow flex flex-col gap-3 rounded-[30px] p-5"
           data-testid="wtest-q"
@@ -654,12 +826,12 @@ function TestRound({ set, onAgain }: { set: WordSet; onAgain: () => void }) {
 }
 
 function TestResult({
-  set,
+  spec,
   answers,
   onAgain,
   onList,
 }: {
-  set: WordSet;
+  spec: TestSpec;
   answers: WordTestAnswer[];
   onAgain: () => void;
   onList: () => void;
@@ -675,7 +847,7 @@ function TestResult({
       data-testid="wtest-result"
     >
       <div className="mx-auto flex w-full max-w-[860px] flex-col gap-3 px-4 pt-3 pb-10">
-        <Header onBack={onList} title={t("wset.test", { n: set.test })} />
+        <Header onBack={onList} title={spec.title} />
         <div
           className="glass-rainbow flex flex-col items-center gap-3 rounded-[30px] p-5 text-center"
           data-score={score}

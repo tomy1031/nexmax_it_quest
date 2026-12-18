@@ -3,6 +3,7 @@ import { useExitGame, useGameHost } from "@/app/library/game-host";
 import { GameLoginGate } from "@/app/library/LoginGate";
 import { BASE_URL } from "@/lib/env";
 import { t } from "@/lib/t";
+import { LoadingMeter } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
 import { QUEST_STYLES } from "@/app/library/games/waterfall/quest-styles";
 import { QuestButton } from "@/app/library/games/waterfall/quest-window";
@@ -66,7 +67,13 @@ function QuestShell() {
           </h1>
         </header>
       )}
-      <Suspense fallback={null}>
+      <Suspense
+        fallback={
+          <div className="grid min-h-32 grow place-items-center px-4">
+            <LoadingMeter />
+          </div>
+        }
+      >
         <QuestBody />
       </Suspense>
     </div>

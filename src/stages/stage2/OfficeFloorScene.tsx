@@ -1,3 +1,4 @@
+import { OfficeDesign } from "@/factory/office-design";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Billboard, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
@@ -20,7 +21,7 @@ import { JpMany, JpProp, type JpPlace } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
 import { LAPTOP_SCREEN, LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
+import { ContactShadow, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
@@ -48,6 +49,8 @@ import { ShitsumonParts } from "@/stages/stage2/shitsumon-parts";
 import { SHITSUMON_SHOTS } from "@/stages/stage2/shitsumon-shots";
 import { IraiParts } from "@/stages/stage2/irai-parts";
 import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
+import { TicketParts } from "@/stages/stage2/ticket-parts";
+import { TICKET_SHOTS } from "@/stages/stage2/ticket-shots";
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
@@ -393,6 +396,8 @@ export function OfficeFloorScene() {
       ...SHITSUMON_SHOTS,
       // 先輩の 依頼（自分の 席の 画面の 見本と 依頼メモ）
       ...IRAI_SHOTS,
+      // はじめての チケット（自分の 席の モニターの チケット #31）
+      ...TICKET_SHOTS,
       // 日程の メール（かべの 画面の 来週の 予定）
       ...MAIL_SHOTS,
       // セキュリティの 研修（机の 札・紙・引き出し・山田さんの 席・スマホ・USB・ポスター）
@@ -504,7 +509,7 @@ export function OfficeFloorScene() {
         box(3.15, 3.24, 0.004, "#eed1a5", { pos: [2.29, 1.62, -4.897] }),
         box(14, 0.15, 0.19, "#b6835c", { pos: [0, 3.16, -4.8] }),
         box(0.33, 0.14, 10, "#bc8e69", { pos: [-6.75, 2.78, 0] }),
-        // 床の下地（表面は WoodFloor のゴールデンバーチ木目フローリング）
+        // 床の下地（表面は OfficeDesign の寄せ木）
         box(14, 0.1, 10, "#e2b87c", { pos: [0, -0.052, 0] }),
         box(14, 0.1, 10, "#fffdf7", { pos: [0, 3.3, 0] }),
         // おくの かべ（会議室A の 戸の 所は あける）
@@ -581,14 +586,8 @@ export function OfficeFloorScene() {
       <mesh geometry={lightStrips} raycast={() => null}>
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
-      {/* 軽量なゴールデンバーチ木目フローリング＋壁の陰影（AO）＋窓の日だまり＋家具の接地影 */}
-      <WoodFloor
-        variant="birch"
-        size={[14, 10]}
-        position={[0, 0.001, 0]}
-        repeat={[4.5, 4.2]}
-        rotatePlanks
-      />
+      {/* 軽量な寄せ木＋壁の陰影（AO）＋窓の日だまり＋家具の接地影 */}
+      <OfficeDesign room="office" evening={evening} />
       <WallAoStrip position={[0, -4.88]} length={14} depth={0.46} rotationY={0} opacity={0.44} />
       <WallAoStrip
         position={[0, 4.88]}
@@ -987,6 +986,7 @@ export function OfficeFloorScene() {
       {bosai && <BosaiParts />}
       {stageId === "kyuryo" && <KyuryoParts />}
       {stageId === "irai" && <IraiParts />}
+      {stageId === "ticket" && <TicketParts />}
       {kintai && <KintaiParts />}
       {yukyu && <YukyuParts />}
       <Ready />

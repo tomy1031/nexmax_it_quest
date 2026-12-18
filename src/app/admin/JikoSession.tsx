@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { liveAvailable, openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { playSfx } from "@/lib/audio";
+import { targetsDialogueAudioControl } from "@/lib/dialogue-audio";
 import { JIKO } from "@/lib/jiko/data";
-import { hendySystem, SAVE_ANSWER_FN } from "@/lib/jiko/hendy";
+import { hendySystem, SAVE_ANSWER_FN, type saveAnswerFn } from "@/lib/jiko/hendy";
 import type { JikoTurn } from "@/lib/jiko/rules";
 import { speakJa, stopSpeak } from "@/lib/speak";
 import { speakText } from "@/lib/speak-text";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -31,6 +32,9 @@ export const STUCK_MS = 15_000;
  *
  * 声の 順番（§3「声の 順番」）: ヘンディさんの 声を 最後まで 鳴らし終わってから マイクを 押せる ように する。
  * 答えの あとは、反応の 声が 鳴り終わり、遅れて 来る 文字も 届いてから 次の 質問を 送る（途中で 切らない）。
+ *
+ * 「声で 言う（1分）」（docs/design/04_ことばと読む補助.md §14）も この 部品を 使う。質問・指示文・記録の 関数・ヒントの 名前を 渡す
+ * （渡さない ときは 自己紹介の 5つ）。
  */
 export function JikoSession({
   name,
@@ -40,6 +44,11 @@ export function JikoSession({
   fixedReaction,
   onDone,
   onCancel,
+  questions = JIKO.questions,
+  system,
+  saveFn = SAVE_ANSWER_FN,
+  hintLabel = "jiko.hintLabel",
+  hintNone = "jiko.hintNone",
 }: {
   name: string;
   /** 準備で 書いた 文（質問の id → 文）。「ヒントを 出す」で 出す。 */
@@ -49,8 +58,17 @@ export function JikoSession({
   fixedReaction: boolean;
   onDone: (turns: JikoTurn[], live: boolean) => void;
   onCancel: () => void;
+  /** 聞く 質問（はじめに 決めたら 変えない）。 */
+  questions?: readonly { id: string; ask: string }[];
+  /** ヘンディさんの 指示文（無ければ 自己紹介の 指示文）。 */
+  system?: string;
+  /** 記録の 関数。 */
+  saveFn?: ReturnType<typeof saveAnswerFn>;
+  /** 「ヒントを 出す」で 出す 物の 名前と、無い ときの 文。 */
+  hintLabel?: UiKey;
+  hintNone?: UiKey;
 }) {
-  const qs = JIKO.questions;
+  const qs = questions;
   const canLive = useLive && liveAvailable(apiKey);
   const [phase, setPhase] = useState<Phase>(canLive ? "connecting" : "manual");
   const [index, setIndex] = useState(0);
@@ -241,7 +259,7 @@ export function JikoSession({
           setReply(replyRef.current);
         }
       } else if (e.type === "tool") {
-        if (e.name !== SAVE_ANSWER_FN.name || typeof e.args.answer !== "string") return;
+        if (e.name !== saveFn.name || typeof e.args.answer !== "string") return;
         if (p === "talking" || p === "reacting") {
           savedRef.current = e.args.answer;
           toolSeen.current = true;
@@ -287,9 +305,9 @@ export function JikoSession({
     let gone = false;
     openLive({
       apiKey,
-      system: hendySystem(fixedReaction),
+      system: system ?? hendySystem(fixedReaction),
       voice: "Puck",
-      functions: [SAVE_ANSWER_FN],
+      functions: [saveFn],
       onEvent,
     })
       .then((c) => {
@@ -351,13 +369,14 @@ export function JikoSession({
   // スペースキーを 押して いる 間だけ 話す
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat) return;
+      if (e.code !== "Space" || e.repeat || targetsDialogueAudioControl(e.target)) return;
       if ((e.target as HTMLElement | null)?.tagName === "INPUT") return;
       e.preventDefault();
       micDown();
     };
     const up = (e: KeyboardEvent) => {
       if (e.code !== "Space") return;
+      if (targetsDialogueAudioControl(e.target) && phaseRef.current !== "talking") return;
       e.preventDefault();
       micUp();
     };
@@ -453,9 +472,9 @@ export function JikoSession({
           data-testid="jiko-session-hint"
         >
           <span className="text-cocoa mr-2 text-sm">
-            <RubyText text={t("jiko.hintLabel")} />
+            <RubyText text={t(hintLabel)} />
           </span>
-          <RubyText text={hints?.[q.id] || t("jiko.hintNone")} />
+          <RubyText text={hints?.[q.id] || t(hintNone)} />
         </p>
       )}
 

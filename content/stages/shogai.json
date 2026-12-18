@@ -93,7 +93,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解です。まだ 何も 分かりません。まず チームに 報告します。"
+                  "text": "不正解です。原因は まだ 分かりません。聞いた ことを 先に 伝えます。"
                 }
               ]
             },
@@ -124,10 +124,10 @@
         { "t": "panel", "id": "wrap-report", "mode": "shogai-renraku" },
         { "t": "panel", "id": "talk", "mode": "shogai-renraku" },
         { "t": "say", "who": "hendy", "text": "早く 言って くれて、ありがとう ございます。" },
-        { "t": "say", "who": "hendy", "text": "あわてなくて 大丈夫です。" },
+        { "t": "say", "who": "hendy", "text": "原因が 分からなくても、先に 教えて ください。" },
         { "t": "say", "who": "hendy", "text": "はじめに、エラーを 再現しましょう。" },
         { "t": "tip", "id": "saigen" },
-        { "t": "say", "who": "hendy", "text": "どんな ときに 起きるかを、調べて ください。" },
+        { "t": "say", "who": "hendy", "text": "本番では、画面を 開く ところまでです。" },
         { "t": "unfocus" },
         { "t": "todo-add", "id": "saigen", "text": "本番の サイトで エラーを 再現する" },
         { "t": "todo-add", "id": "issue", "text": "イシューを 書く" },
@@ -153,6 +153,12 @@
         { "t": "wait", "event": "click:my-desk" },
         { "t": "clear-objective" },
         { "t": "focus", "target": "my-desk" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "予約は しません。画面だけ 確かめます。"
+        },
         { "t": "panel", "id": "incident", "mode": "aoba-reserve:repro" },
         { "t": "todo-done", "id": "saigen" },
         { "t": "say", "who": "nexmax", "pose": "cheer", "text": "再現 できました！" },
@@ -161,7 +167,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "だから、前の テストでは 見つかりませんでした。"
+          "text": "試した 画面の 幅と 結果を、この あと 書きます。"
         },
         { "t": "unfocus" }
       ]
@@ -222,7 +228,7 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "my-desk" },
         { "t": "panel", "id": "pullreq", "mode": "shogai-fix" },
-        { "t": "say", "who": "hendy", "text": "本番の サイトで、もう一度 確かめて ください。" },
+        { "t": "say", "who": "hendy", "text": "本番で、画面が 開くかだけ 確かめて ください。" },
         {
           "t": "say",
           "who": "nexmax",

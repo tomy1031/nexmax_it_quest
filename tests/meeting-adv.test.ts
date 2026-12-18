@@ -242,7 +242,29 @@ describe("議事録の 決まり", () => {
     expect(minutesFix(m, r, "open")).toBe("です・ます で 書きましょう。");
   });
 
+  it("単語が同じでも、決まったことを否定・未決を決定・次の行動を否定すると正解ではない", () => {
+    const r = judgeMinutesRule(
+      m,
+      {
+        decided: "50万円でも 6月でも ありません。",
+        open: "写真は 決まりました。",
+        next: "誰にも 連絡しません。",
+      },
+      notes,
+    );
+    expect(r.items).toEqual({ decided: "missing", open: "missing", next: "missing" });
+    expect(r.passed).toBe(false);
+  });
+
   it("メモは 欄の 名前と 書いた 文", () => {
     expect(minutesMemo(m, good)).toContain("決まった こと: 予算は 50万円です。");
   });
+});
+
+it("上級の予算では、別のテーマや単なる感想で開かない", () => {
+  const first = say(initMeeting(m.id, members), "ページの予算はいくらですか", "budget");
+  for (const q of ["給料はいくらですか", "いくらか分かりません。"]) {
+    expect(say(first.s, q).j.step).toBe("followMiss");
+  }
+  expect(say(first.s, "具体的にいくらですか").j.step).toBe("opened");
 });

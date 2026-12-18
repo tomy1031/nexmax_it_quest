@@ -285,8 +285,8 @@ async function installFake(page: Page, withAnswers: boolean) {
         }),
       );
     }
+    document.cookie = "fixture-instructor=1; path=/";
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
-      admin: true,
       rows: [],
       openUntil: {},
       classRows,

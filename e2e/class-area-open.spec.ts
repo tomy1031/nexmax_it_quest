@@ -44,8 +44,8 @@ test("管理者の 画面で 授業の エリアを 開いて 保存できる", 
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(() => {
+    document.cookie = "fixture-instructor=1; path=/";
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
-      admin: true,
       rows: [],
       openUntil: { stage1: "s12-train-chuo" },
       classRows: [],
@@ -56,7 +56,7 @@ test("管理者の 画面で 授業の エリアを 開いて 保存できる", 
   const box = page.getByTestId("admin-area-open");
   await expect(box).toBeVisible();
   // 画面に 出る エリア（ステージの ある エリア）が 全部 並ぶ
-  await expect(box.locator('input[type="checkbox"]')).toHaveCount(9);
+  await expect(box.locator('input[type="checkbox"]')).toHaveCount(10);
   await expect(page.getByTestId("admin-area-open-request")).not.toBeChecked();
   await page.getByTestId("admin-area-open-request").check();
   await page.getByTestId("admin-area-open-protect").check();

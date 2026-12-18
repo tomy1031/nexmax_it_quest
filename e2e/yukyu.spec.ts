@@ -417,7 +417,7 @@ test("有給休暇の ステージを 最初から 最後まで 通す（声あ�
   ])
     expect(r.seen.has(mark), mark).toBe(true);
   expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(1);
-  expect(r.verdicts).toContain("正解です。先に 相談すれば、みんなが 準備できます。");
+  expect(r.verdicts).toContain("正解です。何を いつまでに するかが 分かります。");
   expect(errors).toEqual([]);
 });
 

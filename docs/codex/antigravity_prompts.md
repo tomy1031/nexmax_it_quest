@@ -1,5 +1,7 @@
 # Antigravity に頼む 絵の残り
 
+> N5・N4 の教材点検で見つかった単語カード15件は、[新しい制作指示書](./antigravity_n5_n4_word_pictures.md)を使います。以下は以前の制作分です。
+
 `npx tsx scripts/list_missing_pictures.ts` の残りのうち、Codex で作らなかった分（2026-12-14 に Codex を止めた残り）。
 ローカルの AI が `docs/codex/まとめて作る.md` の手順で仕上げる（目で確かめる → webp にする → データの絵の名前を書く）。
 

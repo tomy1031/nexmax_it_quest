@@ -56,6 +56,7 @@ import {
   skillsheetFile,
   kyuryoFile,
   iraiFile,
+  ticketFile,
   kintaiFile,
   yukyuFile,
   dressCodeFile,
@@ -63,8 +64,11 @@ import {
   commuteFile,
   jikoFile,
   wordSetsFile,
+  homeworkFile,
+  clientsFile,
   SLIP_TOTALS,
   securityFile,
+  renrakuFile,
   type Beat,
 } from "../src/content/schema";
 import {
@@ -141,6 +145,8 @@ const SKIP_KEYS = new Set([
   "km",
   // 料理の 注文の 声の 判定に 使う 言い方（学生は 読まない）
   "heard",
+  // 丁寧な言い方の練習を出す条件。学生が画面で読むのは model の文だけ。
+  "informal",
 ]);
 
 /** ミーティング（content/meetings/）では label も学生が読む。キーワード・印・テストの例は学生が読まない。 */
@@ -212,6 +218,10 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/jiko.json", jikoFile],
   // 単語 セットと 単語 テスト（docs/design/04_ことばと読む補助.md §12）
   ["content/word-sets.json", wordSetsFile],
+  // 宿題の 材料（スキット・書き取り・まとめの テスト。docs/design/04_ことばと読む補助.md §13）
+  ["content/homework.json", homeworkFile],
+  // お客さまの 会社の 名前（仮の 名前。台本の %client%）
+  ["content/clients.json", clientsFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -270,8 +280,9 @@ const BUG_TASKS_SKIP = new Set([
   if (data) {
     parsed.set(path, data);
     for (const task of data.tasks) {
-      if (!existsSync(join(ROOT, "public", task.site))) {
-        errors.push(`${path}: テスト画面の HTML が 無い public/${task.site}`);
+      const site = join("src/ui/hud/tester-sites", task.site.replace(/^tools\/bug_report\//, ""));
+      if (!existsSync(join(ROOT, site))) {
+        errors.push(`${path}: テスト画面の HTML が 無い ${site}`);
       }
     }
   }
@@ -560,6 +571,58 @@ const SECURITY_MODES = ["lock", "inbox", "report", "password", "code", "yamada",
   for (const m of raw.inbox?.mails ?? []) if (m.link) delete m.link.text;
   collect(raw, path, undefined, SECURITY_SKIP);
 }
+// ── 先輩に 伝える ＋ NMチャットで 知らせる（content/renraku.json。docs/design/19_案件の構成.md §3） ──
+// anyOf・context・check（決まりと AI の 英語）・人の id・絵文字・チャンネルの id は 学生が 読まない。label・frame・fix は 読む。
+const RENRAKU_SKIP = new Set([
+  "$comment",
+  "id",
+  "to",
+  "ways",
+  "anyOf",
+  "context",
+  "check",
+  "channel",
+  "time",
+  "who",
+  "emoji",
+  "words",
+  "target",
+]);
+{
+  const path = "content/renraku.json";
+  const data = check(path, renrakuFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = new Set<string>();
+    const chat = parsed.get("content/nmchat.json") as { channels: { id: string }[] } | undefined;
+    const channels = new Set((chat?.channels ?? []).map((c) => c.id));
+    for (const it of data.items) {
+      if (ids.has(it.id)) errors.push(`${path}: 「${it.id}」が 重なって いる`);
+      ids.add(it.id);
+      for (const [name, fields] of [
+        ["tell", it.tell.fields],
+        ["post", it.post.fields],
+      ] as const) {
+        const fids = fields.map((f) => f.id);
+        if (new Set(fids).size !== fids.length)
+          errors.push(`${path}: 「${it.id}」の ${name} の 部分の id が 重なって いる`);
+      }
+      if (chat && !channels.has(it.post.channel))
+        errors.push(
+          `${path}: 「${it.id}」の チャンネル「${it.post.channel}」が nmchat.json に 無い`,
+        );
+      // 見本と 返事は 1画面 1文（セリフと 同じ 30字まで）
+      for (const line of [
+        ...it.tell.model,
+        ...it.tell.reply,
+        ...it.post.replies.map((r) => r.text),
+      ])
+        if ([...line.replace(/\s/g, "")].length > 30)
+          errors.push(`${path}: 「${it.id}」の 文が 30字を こえて いる: ${line}`);
+    }
+  }
+  collect(readJson(path), path, undefined, RENRAKU_SKIP);
+}
 // ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
 // 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。
 const IRAI_SKIP = new Set([
@@ -594,6 +657,50 @@ const IRAI_SKIP = new Set([
       if (!c.correct && !c.miss) errors.push(`${path}: 札「${c.id}」に miss（理由）が 無い`);
   }
   collect(readJson(path), path, undefined, IRAI_SKIP);
+}
+// ── はじめての チケット（content/ticket.json。docs/design/20_はじめてのチケット.md） ──
+// 英字だけの 所（リポジトリ・店の 名前・式・コード）と、判定に 使う 言葉（keywords）は 学生が 読まない。
+const TICKET_SKIP = new Set([
+  "$comment",
+  "id",
+  "who",
+  "kind",
+  "target",
+  "words",
+  "keywords",
+  "repo",
+  "name",
+  "expr",
+  "code",
+  "file",
+  "test",
+  "branch",
+]);
+{
+  const path = "content/ticket.json";
+  const data = check(path, ticketFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = data.fields.map((f) => f.id);
+    if (new Set(ids).size !== ids.length) errors.push(`${path}: 欄の id が 重なる`);
+    const wrong = data.shop.rows.filter((r) => r.shown !== r.right);
+    if (wrong.length !== 1) errors.push(`${path}: ちがう 行が ${wrong.length}つ（1つ に する）`);
+    const right = data.genin.calcs.filter((c) => c.correct);
+    if (right.length !== 1 || right[0]!.result !== wrong[0]?.shown)
+      errors.push(`${path}: 電卓の 正解の 式は 1つで、画面の 合計と 同じ 数に する`);
+    if (data.naosu.lines.filter((l) => l.extra).length !== 2)
+      errors.push(`${path}: いらない 行（extra）は、同じ 計算の 2行に する`);
+    const lineNos = new Set(data.naosu.lines.map((l) => l.no));
+    for (const c of data.review.comments)
+      if (!lineNos.has(c.line))
+        errors.push(`${path}: レビューの コメント「${c.id}」の 行 ${c.line} が コードに 無い`);
+    const results = new Set(data.results.map((r) => r.id));
+    if (results.size !== data.results.length) errors.push(`${path}: 結果の id が 重なる`);
+    for (const k of ["mita", "kangaeta"] as const)
+      if (data.wakeru.chips.filter((c) => c.kind === k).length < 2)
+        errors.push(`${path}: 分ける 札の「${k}」が 2つより 少ない`);
+  }
+  collect(readJson(path), path, undefined, TICKET_SKIP);
 }
 // ── 勤怠と 退勤（content/kintai.json。docs/design/12_1日目の流れ.md §5-4） ──
 // 時刻・長さ・絵文字・system（作り物の 画面の 名前。英字）は 学生が 読む 日本語では ない。
@@ -937,6 +1044,18 @@ const myPullModes = new Set(
     (parsed.get("content/my-pulls.json") as z.infer<typeof myPullsFile> | undefined)?.pulls ?? []
   ).flatMap((p) => ["read", "fix", "reply", "merge"].map((step) => `${p.id}:${step}`)),
 );
+const TICKET_MODES = new Set([
+  "yomu",
+  "genin",
+  "betsu",
+  "wakeru",
+  "tsutaeru",
+  "naosu",
+  "review",
+  "kekka-machigai",
+  "kekka-jibun",
+  "kekka-nanimo",
+]);
 const SAY_MAX = 30;
 const wordList =
   (parsed.get("content/words.json") as z.infer<typeof wordsFile> | undefined)?.words ?? [];
@@ -982,6 +1101,8 @@ for (const [path, data] of parsed) {
         errors.push(
           `${w}: 自分の プルリクエスト「${b.mode}」が content/my-pulls.json に 無い（id:read・fix・reply・merge）`,
         );
+      if (b.t === "panel" && b.id === "ticket" && !TICKET_MODES.has(b.mode ?? ""))
+        errors.push(`${w}: チケットの 画面「${b.mode}」は 無い（${[...TICKET_MODES].join("・")}）`);
       if (b.t === "panel" && b.id === "dengon" && !dengonIds.has(b.mode ?? ""))
         errors.push(`${w}: 伝言メモ「${b.mode}」が content/dengon.json に 無い`);
       if (b.t === "panel" && b.id === "shitsumon") {
@@ -1005,6 +1126,11 @@ for (const [path, data] of parsed) {
       if (b.t === "eat")
         for (const id of b.foods)
           if (!foodIds.has(id)) errors.push(`${w}: 料理「${id}」が content/foods.json に 無い`);
+      // 日付と 時間の 札の 字も 1行 30字まで（docs/design/21_行き方を調べる.md §1-1）
+      if (b.t === "time-card")
+        for (const x of [b.lead, b.note])
+          if (x && [...x].length > SAY_MAX)
+            errors.push(`${w}: 日付と 時間の 札の 字が ${SAY_MAX}字を こえる — 「${x}」`);
       if (b.t === "jump" && !sectionIds.has(b.to))
         errors.push(`${w}: jump 先「${b.to}」の場面が無い`);
       if (b.t === "choice") {
@@ -1183,6 +1309,69 @@ for (const [path, data] of parsed) {
       for (const id of g)
         if (!ids.includes(id))
           errors.push(`content/word-sets.json: ${set.id} の apart の「${id}」が セットに 無い`);
+  }
+  // 宿題: スキットの 役・行の 長さ・まとめの テストの セット（docs/design/04_ことばと読む補助.md §13）
+  const hw = parsed.get("content/homework.json") as z.infer<typeof homeworkFile> | undefined;
+  const setIds = new Set((setsData?.sets ?? []).map((s) => s.id));
+  const len30 = (s: string) => [...s.replace(/%[a-z]+%/g, "□□□□")].length;
+  for (const sk of hw?.skits ?? []) {
+    const roles = new Set(sk.roles.map((r) => r.id));
+    if (!sk.roles.some((r) => r.part === "a") || !sk.roles.some((r) => r.part === "b"))
+      errors.push(`content/homework.json: スキット「${sk.id}」に a・b の 両方の 役が 要る`);
+    if (sk.present <= sk.week)
+      errors.push(`content/homework.json: スキット「${sk.id}」の 発表の 週が 配る 週より 前`);
+    sk.lines.forEach((l, i) => {
+      if (!roles.has(l.role))
+        errors.push(
+          `content/homework.json: スキット「${sk.id}」の ${i + 1}行目の 役「${l.role}」が 無い`,
+        );
+      if (len30(l.text) > SAY_MAX)
+        errors.push(
+          `content/homework.json: スキット「${sk.id}」の ${i + 1}行目が ${SAY_MAX}字を こえる（${len30(l.text)}字）`,
+        );
+      // 「報告・連絡・相談」の 名前は 第4週の 金曜の レクチャーより 前の 物（第4週までに 配る 物）では 使わない
+      if (sk.week <= 4 && /報告|連絡|相談|報連相/.test(l.text))
+        errors.push(
+          `content/homework.json: スキット「${sk.id}」（第${sk.week}週）に「報告・連絡・相談」が 出る`,
+        );
+    });
+  }
+  for (const d of hw?.dictations ?? [])
+    d.lines.forEach((l, i) => {
+      if (len30(l) > SAY_MAX)
+        errors.push(
+          `content/homework.json: 書き取り「${d.id}」の ${i + 1}文目が ${SAY_MAX}字を こえる`,
+        );
+    });
+  for (const m of hw?.summaries ?? []) {
+    if (!m.sets && !m.upTo)
+      errors.push(`content/homework.json: まとめの テスト「${m.id}」に sets か upTo が 要る`);
+    if (m.upTo && m.upTo >= m.week)
+      errors.push(
+        `content/homework.json: まとめの テスト「${m.id}」の upTo は その 週より 前に する`,
+      );
+    for (const id of m.sets ?? [])
+      if (!setIds.has(id))
+        errors.push(`content/homework.json: まとめの テスト「${m.id}」の セット「${id}」が 無い`);
+  }
+  // 声で 言う（1分）の 質問（docs/design/04_ことばと読む補助.md §14）
+  const speakIds = new Set<string>();
+  for (const k of hw?.speaks ?? []) {
+    if (speakIds.has(k.id))
+      errors.push(`content/homework.json: 声で 言う「${k.id}」が 重なって いる`);
+    speakIds.add(k.id);
+    const qids = new Set<string>();
+    for (const q of k.questions) {
+      if (qids.has(q.id))
+        errors.push(
+          `content/homework.json: 声で 言う「${k.id}」の 質問「${q.id}」が 重なって いる`,
+        );
+      qids.add(q.id);
+      if (len30(q.ask) > SAY_MAX)
+        errors.push(
+          `content/homework.json: 声で 言う「${k.id}」の「${q.id}」が ${SAY_MAX}字を こえる`,
+        );
+    }
   }
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts

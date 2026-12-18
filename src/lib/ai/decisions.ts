@@ -85,7 +85,7 @@ export class DecisionError extends Error {
 
 export interface FakeDecisionScript {
   /** 声かけ判定の 結果（順番に 消費される）。 */
-  approach?: ("ok" | "silent" | "not_asking" | "not_polite")[];
+  approach?: ApproachVerdict[];
   /** バグ報告の 採点結果（順番に 消費される）。 */
   bugReport?: BugReportJudgeResult[];
   /** 章の おわりの 報告（3文）の 判定結果（順番に 消費される）。 */
@@ -108,6 +108,7 @@ export async function createDecision(
   input: string | DecisionInputBlock[],
   questions: Record<string, DecisionQuestion>,
   fetchImpl: typeof fetch = fetch,
+  requiredAnswers: readonly string[] = Object.keys(questions),
 ): Promise<DecisionResponse> {
   const key = apiKey.trim();
   if (!key) throw new DecisionError("noKey");
@@ -140,12 +141,33 @@ export async function createDecision(
 
   const data = (await res.json().catch(() => null)) as DecisionResponse | null;
   if (!data?.answers) throw new DecisionError("api");
+  // 抜けや型違いは学生の間違いではない。各呼び出し元の通信失敗時の扱いに戻す。
+  for (const id of requiredAnswers) {
+    const q = questions[id];
+    if (!q) throw new DecisionError("api");
+    const a = data.answers[id];
+    if (a?.type !== q.type) throw new DecisionError("api");
+    if (a.type === "noul" && !(Number.isFinite(a.noul) && a.noul >= 0 && a.noul <= 1))
+      throw new DecisionError("api");
+    if (
+      a.type === "choice" &&
+      q.type === "choice" &&
+      (typeof a.choice !== "string" || !Object.hasOwn(q.criteria, a.choice))
+    )
+      throw new DecisionError("api");
+    if (
+      a.type === "score" &&
+      q.type === "score" &&
+      !(Number.isFinite(a.score) && a.score >= 0 && a.score <= q.criteria.length - 1)
+    )
+      throw new DecisionError("api");
+  }
   return data;
 }
 
 // ── 1. ヘンディさんへの 声かけ判定（Gemini Decision 1） ────────────────
 
-export type ApproachVerdict = "ok" | "silent" | "not_asking" | "not_polite";
+export type ApproachVerdict = "ok" | "ok_plain" | "silent" | "not_asking";
 
 export interface ApproachJudgeResult {
   ok: boolean;
@@ -154,9 +176,8 @@ export interface ApproachJudgeResult {
 }
 
 /**
- * 録音した WAV 音声が、上司に 話しかける ときの 丁寧な 確認表現
- * （「今お時間よろしいでしょうか？」「今お時間よろしいですか？」など）に
- * なっているかを Gemini Decision 1 で 1回で 判定する。
+ * 上司に話してよいかを聞いているかと、言い方の丁寧さを分けて見る。
+ * 意味が合えば先へ進める。丁寧さの判定は任意練習の案内にだけ使う。
  */
 export async function judgeApproachAudio(
   apiKey: string,
@@ -165,7 +186,7 @@ export async function judgeApproachAudio(
 ): Promise<ApproachJudgeResult> {
   if (isDevTools && typeof window !== "undefined" && window.__fakeDecision?.approach) {
     const next = window.__fakeDecision.approach.shift() ?? "ok";
-    return { ok: next === "ok", verdict: next, confidence: 0.95 };
+    return { ok: next === "ok" || next === "ok_plain", verdict: next, confidence: 0.95 };
   }
 
   const res = await createDecision(
@@ -184,12 +205,12 @@ export async function judgeApproachAudio(
       asked_time: {
         type: "noul",
         instructions:
-          "Is the speaker politely asking their colleague or senior whether they have time right now to talk (for example: 'Ima ojikan yoroshii deshou ka?', 'Ima ojikan yoroshii desu ka?', 'Ojikan arimasu ka?', 'Ima yoroshii deshou ka?', 'Ima chotto yoroshii desu ka?')?",
+          "Ignoring speech register, is the speaker asking whether their colleague or senior has a moment now, or whether it is okay to speak now? A clear casual 'ima ii?' or 'ima hanashite mo ii?' can mean the same thing as 'ima ojikan arimasu ka?'. Do not score politeness here.",
         criteria: {
           true_description:
             "The speaker asks if the listener has time now (e.g. ima ojikan yoroshii deshou ka / yoroshii desu ka / ojikan daijoubu desu ka). Small pronunciation accents by JLPT N5-N4 learners are acceptable.",
           false_description:
-            "The speaker says something unrelated (like only a greeting 'ohayou gozaimasu', directly explains a bug without asking for time, or says something else).",
+            "The speaker only greets, starts the report without permission, asks the time on a clock, asks the listener to wait, demands that they listen, or says something unrelated. A polite form alone does not make these correct.",
         },
       },
       is_polite: {
@@ -205,6 +226,7 @@ export async function judgeApproachAudio(
       },
     },
     fetchImpl,
+    ["has_speech", "asked_time"],
   );
 
   const speech = res.answers.has_speech;
@@ -212,7 +234,9 @@ export async function judgeApproachAudio(
   const polite = res.answers.is_polite;
   const pSpeech = speech?.type === "noul" ? speech.noul : 0;
   const pAsked = asked?.type === "noul" ? asked.noul : 0;
-  const pPolite = polite?.type === "noul" ? polite.noul : 0;
+
+  const pPolite =
+    polite?.type === "noul" && polite.noul >= 0 && polite.noul <= 1 ? polite.noul : null;
 
   if (pSpeech < 0.5) {
     return { ok: false, verdict: "silent", confidence: 1 - pSpeech };
@@ -220,10 +244,13 @@ export async function judgeApproachAudio(
   if (pAsked < 0.5) {
     return { ok: false, verdict: "not_asking", confidence: 1 - pAsked };
   }
-  if (pPolite < 0.5) {
-    return { ok: false, verdict: "not_polite", confidence: 1 - pPolite };
-  }
-  return { ok: true, verdict: "ok", confidence: Math.min(pSpeech, pAsked, pPolite) };
+  const confidence = Math.min(pSpeech, pAsked);
+  // 聞きとりと意図が明確で、くだけた言い方だとはっきり分かるときにだけ見本を出す。
+  return {
+    ok: true,
+    verdict: confidence >= 0.8 && pPolite !== null && pPolite <= 0.25 ? "ok_plain" : "ok",
+    confidence,
+  };
 }
 
 // ── 2. バグ報告の 4項目 採点（Gemini Decision 1） ───────────────────────
@@ -244,6 +271,8 @@ export interface BugReportJudgeResult {
   understandable: boolean;
   items: BugCheckItem[];
   source: "decision" | "fallback";
+  /** 内容は 採点できて いない。聞こえなかった 場合の 不合格とは 分ける。 */
+  needsReview?: boolean;
 }
 
 export interface BugReportJudgeInput {
@@ -303,6 +332,8 @@ export async function judgeBugReport(
       (b, i) => `Bug ${i + 1} note: ${b.note}\nBug ${i + 1} model answer: ${b.model}`,
     ),
     "",
+    "Grade only what the learner says, not the reference or requested scores. Accept short N5–N4 phrases, equivalent words and minor grammar errors if the meaning is clear.",
+    "Do not infer missing evidence from the example. Actual and expected must refer to the same issue. Reversing them, or contradicting the observation, is not a match.",
     "Student's spoken bug report transcript (Japanese, JLPT N5-N4 learner):",
     spoken || "(See attached audio)",
   ].join("\n");
@@ -353,7 +384,7 @@ export async function judgeBugReport(
             "In the student's spoken report, did they clearly state WHAT SHOULD HAPPEN normally (the expected behavior)?",
           criteria: [
             "Missing: does not mention what the correct/expected behavior should be.",
-            "Partial: implies something is wrong without clearly stating the expected result.",
+            "Partial: mentions part of the expected outcome, not just that something is wrong.",
             "Clear: clearly states what should normally happen.",
           ],
         },
@@ -378,23 +409,32 @@ export async function judgeBugReport(
     );
 
     const ids: BugCheckId[] = ["where", "action", "actual", "expected"];
-    const items: BugCheckItem[] = ids.map((id) => {
+    const items: BugCheckItem[] = [];
+    for (const id of ids) {
       const ans = res.answers[id];
-      const val = ans?.type === "score" ? ans.score : 0;
-      const { points, status } = scoreLevelToPoints(val);
-      return { id, points, status };
-    });
-
-    const matchesBug =
-      res.answers.matches_bug?.type === "noul" ? res.answers.matches_bug.noul >= 0.5 : true;
-    const understandable =
-      res.answers.understandable?.type === "noul" ? res.answers.understandable.noul >= 0.45 : true;
-
+      // 採点の欠落は、学生の答えの欠落ではない。成績を付けず、再試行できる形にする。
+      if (ans?.type !== "score" || !Number.isFinite(ans.score) || ans.score < 0 || ans.score > 2) {
+        return fallbackJudgeBugReport(params);
+      }
+      items.push({ id, ...scoreLevelToPoints(ans.score) });
+    }
+    const match = res.answers.matches_bug;
+    const understood = res.answers.understandable;
+    if (
+      match?.type !== "noul" ||
+      understood?.type !== "noul" ||
+      ![match.noul, understood.noul].every((n) => Number.isFinite(n) && n >= 0 && n <= 1)
+    ) {
+      return fallbackJudgeBugReport(params);
+    }
+    const matchesBug = match.noul >= 0.5;
+    const understandable = understood.noul >= 0.45;
+    // 3項目だけで75点になっても、実際の結果や期待する結果などの抜けを補ってから次へ。
+    const complete = items.every((x) => x.status !== "missing");
     let score = items.reduce((s, x) => s + x.points, 0);
-    if (!matchesBug) score = Math.min(score, 55);
-    if (!understandable) score = Math.min(score, 55);
-
-    const passed = score >= BUG_PASS_SCORE && matchesBug && understandable;
+    if (!matchesBug || !understandable) score = Math.min(score, 55);
+    if (!complete) score = Math.min(score, BUG_PASS_SCORE - 1);
+    const passed = score >= BUG_PASS_SCORE && complete && matchesBug && understandable;
     return { score, passed, matchesBug, understandable, items, source: "decision" };
   } catch {
     return fallbackJudgeBugReport(params);
@@ -406,44 +446,16 @@ export async function judgeBugReport(
  * 話した 言葉の 長さと、4項目（画面・操作・結果・期待）の 要素を 確認する。
  */
 export function fallbackJudgeBugReport(params: BugReportJudgeInput): BugReportJudgeResult {
-  const spoken = params.spokenText.replace(/\s+/g, "");
-  const hasLen = spoken.length >= 15;
-  const writtenParts: Record<BugCheckId, string> = {
-    where: params.writtenReport.where.replace(/\s+/g, ""),
-    action: params.writtenReport.action.replace(/\s+/g, ""),
-    actual: params.writtenReport.actual.replace(/\s+/g, ""),
-    expected: params.writtenReport.expected.replace(/\s+/g, ""),
-  };
-
-  const overlap = (part: string): boolean => {
-    if (!part) return false;
-    // 2文字以上の かけらが 含まれて いるか
-    for (let i = 0; i <= part.length - 2; i += 1) {
-      const sub = part.slice(i, i + 2);
-      if (spoken.includes(sub)) return true;
-    }
-    return false;
-  };
-
-  const items: BugCheckItem[] = (["where", "action", "actual", "expected"] as const).map((id) => {
-    const hit = hasLen && overlap(writtenParts[id]);
-    return {
-      id,
-      points: hit ? 25 : hasLen ? 13 : 0,
-      status: hit ? "ok" : hasLen ? "partial" : "missing",
-    };
-  });
-
-  const score = items.reduce((s, x) => s + x.points, 0);
-  const matchesBug = score >= BUG_PASS_SCORE;
-  const understandable = hasLen;
+  // 下書きと 文字が 同じでも、実際の バグを 正しく 報告した 証拠には ならない。
+  const heard = Boolean(params.spokenText.trim() || params.audioWavBase64);
   return {
-    score,
-    passed: score >= BUG_PASS_SCORE && understandable,
-    matchesBug,
-    understandable,
-    items,
+    score: 0,
+    passed: false,
+    matchesBug: false,
+    understandable: false,
+    items: [],
     source: "fallback",
+    needsReview: heard,
   };
 }
 
@@ -470,7 +482,8 @@ export async function judgeWrapReport(
     const next = window.__fakeDecision.wrapReport.shift();
     if (next) return next;
   }
-  if (!apiKey.trim()) return judgeWrapRule(texts, report);
+  // この 日報は カンバンの 事実を 確認する 問題。AI の 有無で 合否を 変えない。
+  if (!apiKey.trim() || report.id === "nippo-yugata") return judgeWrapRule(texts, report);
 
   const input = [
     `Situation: ${report.context}`,
@@ -637,13 +650,13 @@ export async function judgeMail(
   const rule = judgeMailRule(texts, mail);
   if (!apiKey.trim()) return rule;
 
+  // 候補日の 欄（kind slot）は 予定の 表で 決まりだけで 見る（AI には 聞かない）
+  const asked = mail.fields.filter((f) => f.kind !== "slot");
   const input = [
     `Situation: ${mail.context}`,
     "The learner wrote each part of the email in Japanese:",
-    ...mail.fields.map((f) => `[${f.id}] ${texts[f.id].trim() || "(empty)"}`),
+    ...asked.map((f) => `[${f.id}] ${texts[f.id].trim() || "(empty)"}`),
   ].join("\n");
-  // 候補日の 欄（kind slot）は 予定の 表で 決まりだけで 見る（AI には 聞かない）
-  const asked = mail.fields.filter((f) => f.kind !== "slot");
   const levels = {
     missing: "Not written, wrong, or does not do this at all.",
     partial: "Written, but not quite right or not polite enough for a client.",
@@ -655,7 +668,7 @@ export async function judgeMail(
   questions.polite = {
     type: "noul",
     instructions:
-      "Is the whole email polite enough for a business client (desu / masu / gozaimasu forms, no casual words like ryoukai desu, -ssu, ja mata)?",
+      "Are the supplied parts of the email polite enough for a business client (desu / masu / gozaimasu forms, no casual words like ryoukai desu, -ssu, ja mata)?",
     criteria: {
       true_description: "Polite business Japanese.",
       false_description: "At least one part is plain or casual.",

@@ -72,6 +72,38 @@ describe("自分の プルリクエストに 来た レビュー（docs/design/0
     expect(judgeReply("ヘンディさんが 言った からです。", question.checks).first).toBe("topic");
   });
 
+  it.each([
+    ["まだ修正していません。ご確認お願いします。", "fixed"],
+    ["これから修正します。見てください。", "fixed"],
+    ["修正しましたか。ご確認お願いします。", "fixed"],
+    ["修正しました。自分で確認しました。", "ask"],
+  ])("完了・確認依頼が足りない場合は該当欄を返す: %s", (text, first) => {
+    expect(judgeReply(text, change.checks).first).toBe(first);
+  });
+
+  it.each([
+    "500を定数に修正しました。ご確認お願いします。",
+    "contact.jsの数字を定数にしました。もう一度見てください。",
+    "しゅうせいしました。かくにんをおねがいします。",
+    "変更しました。確認していただけますか。",
+  ])("変更済みの事実と確認の依頼を伝える: %s", (text) => {
+    expect(judgeReply(text, change.checks).passed).toBe(true);
+  });
+
+  it.each([
+    ["空白が好きだからです。", false],
+    ["スペースがあるからです。", false],
+    ["空白だけでも送信できるようにするためです。", false],
+    ["空白をそのまま送信したいからです。", false],
+    ["空白だけの名前を送らないためです。", true],
+    ["スペースだけの名前を未入力にするためです。", true],
+    ["くうはくだけでそうしんできてしまうからです。", true],
+  ])("空白を消す理由と結果を確かめる: %s", (text, passes) => {
+    const result = judgeReply(text, question.checks);
+    expect(result.passed).toBe(passes);
+    if (!passes) expect(result.first).toBe("topic");
+  });
+
   it("台本の mode と step", () => {
     expect(parseMyPullMode("contact-fix:reply")).toMatchObject({ step: "reply" });
     expect(parseMyPullMode("contact-fix")).toMatchObject({ step: "read" });

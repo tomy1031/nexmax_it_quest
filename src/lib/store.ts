@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { currentPlace } from "@/lib/word-places";
 import {
   dateKey,
@@ -236,6 +237,8 @@ export interface StageProgress {
   section?: string;
   cleared?: boolean;
   clearedAt?: string;
+  nonGatingExperience?: true;
+  skippedExperiences?: string[];
   /** 一度でも 終えた 場面（id）。「はじめから」でも 消さない（復習の 一覧の 印。docs/design/06_報告と復習.md）。 */
   done?: string[];
 }
@@ -296,6 +299,8 @@ interface PersistedState {
    * 次の 日の 入社式の 会場で、おそく 着いたかどうかを これで 決める。「最初から」で 消す。
    */
   leaveAt?: string;
+  /** 検索結果から確定した教材内の経路ID。住所・自由入力は保存しない。 */
+  commuteRoute?: string;
   /** ことばノート（content/words.json の id → 記録）。「最初から」でも 消さない。 */
   words: Record<string, WordNote>;
   /** 章の おわりの 報告（content/reports.json の id → 合格した 文）。「最初から」でも 消さない。 */
@@ -323,6 +328,7 @@ interface GameState extends PersistedState {
   setProfile: (p: Partial<Profile>) => void;
   setAvatar: (a: Partial<AvatarConfig>) => void;
   setSection: (stageId: string, section: string) => void;
+  setSkippedExperiences: (stageId: string, sections: string[]) => void;
   clearStage: (stageId: string) => void;
   resetStage: (stageId: string) => void;
   /** 場面を 終えた（台本と ことば チェックが 終わった）。 */
@@ -339,6 +345,7 @@ interface GameState extends PersistedState {
   setReport: (text: string) => void;
   setPassStart: (date: string) => void;
   setLeaveAt: (hm: string) => void;
+  setCommuteRoute: (id: string) => void;
   /** ことばを 押して 調べた（level は 見た 段）。ことばノートに 入る。 */
   meetWord: (id: string, level: number) => void;
   /** 料理を たのんだ（食べ物ずかんに 入る）。 */
@@ -500,10 +507,18 @@ export const useGame = create<GameState>()(
         set((s) => (s.cheered?.includes(key) ? s : { cheered: [...(s.cheered ?? []), key] })),
       setPassStart: (date) => set({ passStart: date }),
       setLeaveAt: (hm) => set({ leaveAt: hm }),
+      setCommuteRoute: (id) => set({ commuteRoute: id }),
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
       setAvatar: (a) => set((s) => ({ avatar: { ...s.avatar, ...a } })),
       setSection: (stageId, section) =>
         set((s) => ({ stages: { ...s.stages, [stageId]: { ...s.stages[stageId], section } } })),
+      setSkippedExperiences: (stageId, sections) =>
+        set((s) => ({
+          stages: {
+            ...s.stages,
+            [stageId]: { ...s.stages[stageId], skippedExperiences: sections },
+          },
+        })),
       clearStage: (stageId) =>
         set((s) => ({
           stages: {
@@ -511,7 +526,10 @@ export const useGame = create<GameState>()(
             [stageId]: {
               ...s.stages[stageId],
               cleared: true,
-              clearedAt: new Date().toISOString(),
+              clearedAt: s.stages[stageId]?.clearedAt ?? new Date().toISOString(),
+              ...(!s.stages[stageId]?.cleared && isOptionalStageExperience(stageId)
+                ? { nonGatingExperience: true as const }
+                : {}),
               section: undefined,
             },
           },
@@ -544,6 +562,7 @@ export const useGame = create<GameState>()(
           icocaBalance: 0,
           passStart: undefined,
           leaveAt: undefined,
+          commuteRoute: undefined,
           reportText: "",
           memo: "",
         }),
@@ -571,6 +590,7 @@ export const useGame = create<GameState>()(
         reportText: s.reportText,
         passStart: s.passStart,
         leaveAt: s.leaveAt,
+        commuteRoute: s.commuteRoute,
         words: s.words,
         foods: s.foods,
         foodNotes: s.foodNotes,
@@ -602,6 +622,8 @@ interface SettingsState {
   qualityAuto?: boolean;
   textScale: 1 | 1.15 | 1.3;
   sound: boolean;
+  /** 自動読み上げの明示設定。保存キーは互換性のため維持。空のIDはログインしていない人。 */
+  teacherDialogueAudio: Record<string, boolean>;
   /** やることリストで、できたものを かくす。 */
   hideDoneTodos?: boolean;
   /** 右上のメモを大きく出す。 */
@@ -622,6 +644,7 @@ export const useSettings = create<SettingsState>()(
       qualityAuto: false,
       textScale: 1,
       sound: true,
+      teacherDialogueAudio: {},
       setSettings: (s) => set(s),
     }),
     {

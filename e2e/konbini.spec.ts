@@ -188,15 +188,15 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
       }
       continue;
     }
-    // 1日目の 最後: 1日の 時計が 全部 そろう（かるい 設定なので 動きは 無く、すぐ そろう。12 §7-2）
+    // 1日目の 最後: 時計は 実際に 終えた コンビニだけを 表示し、前の 必修や 任意の ランチに 印を 付けない
     if (p.dayClock) {
       expect(p.dayClock).toBe("complete");
       const big = page.getByTestId("day-clock-big");
-      await expect(big).toHaveAttribute("data-complete", "1");
+      await expect(big).toHaveAttribute("data-complete", "0");
       await expect(big).toHaveAttribute("data-day", "day1");
-      await expect(big).toHaveAttribute("data-done", "4");
-      await expect(page.getByTestId("day-clock-big-stamp")).toHaveCount(4);
-      await expect(page.getByTestId("day-clock-big-clear")).toContainText("クリア");
+      await expect(big).toHaveAttribute("data-done", "1");
+      await expect(page.getByTestId("day-clock-big-stamp")).toHaveCount(1);
+      await expect(page.getByTestId("day-clock-big-clear")).toHaveCount(0);
       await expect(page.getByTestId("day-clock-next")).toBeEnabled();
       await page.waitForTimeout(400);
       await page.screenshot({ path: `${SHOTS}/konbini-day-clock.png` });

@@ -1,5 +1,6 @@
+import { useGLTF, useTexture } from "@react-three/drei";
 import { useEffect, useMemo, useState } from "react";
-import { useSearch } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import stage1Json from "@content/stages/stage1.json";
 import stage2Json from "@content/stages/stage2.json";
 import stage3Json from "@content/stages/stage3.json";
@@ -32,6 +33,7 @@ import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
 import iraiJson from "@content/stages/irai.json";
+import ticketJson from "@content/stages/ticket.json";
 import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
@@ -41,17 +43,19 @@ import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
-import { playActions, usePlay } from "@/stages/play-store";
+import { playActions, probes, usePlay } from "@/stages/play-store";
 import { StageRunner } from "@/stages/runner";
 import * as THREE from "three";
 import { player } from "@/three/player";
 import { liveCamera } from "@/three/CameraRig";
 import { useLayout } from "@/three/layout";
 import { World } from "@/three/World";
+import { visibleBashoTags } from "@/three/WhySpot";
 import { Hud } from "@/ui/hud/Hud";
 import { QualityCard } from "@/ui/hud/QualityCard";
 import { RubyText } from "@/ui/RubyText";
 import { LoadingCover } from "@/ui/LoadingCover";
+import { SceneLoadBoundary, SceneLoadRecovery } from "@/app/SceneLoadBoundary";
 
 const STAGES: Record<string, StageFile> = {
   stage1: stage1Json as StageFile,
@@ -86,12 +90,27 @@ const STAGES: Record<string, StageFile> = {
   denwa: denwaJson as StageFile,
   shitsumon: shitsumonJson as StageFile,
   irai: iraiJson as StageFile,
+  ticket: ticketJson as StageFile,
   mail: mailJson as StageFile,
   security: securityJson as StageFile,
   "denwa-adv": denwaAdvJson as StageFile,
   "shitsumon-adv": shitsumonAdvJson as StageFile,
   "stage3-adv": stage3AdvJson as StageFile,
 };
+
+/** The loader caches rejections as well as results. Leave unrelated assets in cache. */
+function clearFailedSceneAsset(error: Error) {
+  const asset = /^Could not load (.+?):\s/.exec(error.message)?.[1];
+  if (!asset) return;
+  try {
+    const url = new URL(asset, window.location.href);
+    if (url.origin !== window.location.origin) return;
+    if (/\.(?:glb|gltf)$/i.test(url.pathname)) useGLTF.clear(asset);
+    else if (/\.(?:png|jpe?g|webp|avif)$/i.test(url.pathname)) useTexture.clear(asset);
+  } catch {
+    // The rest of the stage must remain usable even when a failing URL isn't recognized.
+  }
+}
 
 function webglOk(): boolean {
   try {
@@ -109,10 +128,23 @@ function webglOk(): boolean {
 export default function StageScreen({ stageId }: { stageId: string }) {
   const stage = STAGES[stageId];
   const search = useSearch();
+  const [, navigate] = useLocation();
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const from = params.get("from") ?? undefined;
-  const fast = params.get("fast") === "1";
+  const fast = isDevTools && params.get("fast") === "1";
   const [gl] = useState(webglOk);
+  // 修了証から次の仕事へ・体験を飛ばすときは、同じ Canvas のまま sceneKey が 1 に戻る。
+  const [drawn, setDrawn] = useState<string | null>(null);
+  const route = JSON.stringify([stageId, from, fast]);
+  const [attempt, setAttempt] = useState(0);
+  const [error, setError] = useState<{ route: string; cause: Error } | null>(null);
+  const currentError = error?.route === route ? error.cause : null;
+  const locked = usePlay((s) => Boolean(s.lock));
+  const frame = usePlay((s) =>
+    s.stageId === stageId && s.scene
+      ? JSON.stringify([stageId, from, fast, s.scene, s.sceneKey])
+      : null,
+  );
 
   useEffect(() => {
     if (!stage || !gl) return;
@@ -128,8 +160,12 @@ export default function StageScreen({ stageId }: { stageId: string }) {
     w.__quest = {
       emit: (name: string, payload?: unknown) => questEvents.emit(name, payload),
       play: () => usePlay.getState(),
+      /** 3D の 中の 物が 出して いる 物（カレンダーの 日・目覚ましの 時刻。src/stages/play-store.ts の probes）。 */
+      probes: () => ({ ...probes }),
       layout: () => useLayout.getState(),
       player,
+      /** いま 出て いる 町の 場所の 札（WhySpot）。 */
+      bashoTags: () => [...visibleBashoTags].sort(),
       /** 3D の位置 → 画面の位置（px）。テストで目印をクリックするのに使う。 */
       project: (x: number, y: number, z: number) => {
         const cam = liveCamera.current;
@@ -160,10 +196,30 @@ export default function StageScreen({ stageId }: { stageId: string }) {
   }
   return (
     <main className="relative h-full w-full overflow-hidden bg-[#dff3fa]">
-      <World />
-      <Hud />
-      <QualityCard />
-      <LoadingCover />
+      <SceneLoadBoundary
+        key={JSON.stringify([route, attempt])}
+        onFailure={(cause) => setError({ route, cause })}
+      >
+        <World pendingFrame={frame === drawn ? null : frame} onReady={setDrawn} />
+      </SceneLoadBoundary>
+      <div className="contents" inert={!!currentError && !locked}>
+        <Hud />
+      </div>
+      {!currentError && <QualityCard />}
+      {!locked &&
+        (currentError ? (
+          <SceneLoadRecovery
+            onRetry={() => {
+              clearFailedSceneAsset(currentError);
+              setDrawn(null);
+              setError(null);
+              setAttempt((n) => n + 1);
+            }}
+            onExit={() => navigate("/stages")}
+          />
+        ) : (
+          <LoadingCover pending={!frame || frame !== drawn} />
+        ))}
       <p className="pointer-events-none absolute bottom-1 left-2 z-0 rounded-full bg-[#3b2c23]/55 px-2.5 pt-1.5 pb-0.5 text-[10px] leading-snug font-bold text-white">
         <RubyText text={t("hud.disclaimer")} />
       </p>

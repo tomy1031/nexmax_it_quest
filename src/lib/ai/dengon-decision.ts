@@ -26,7 +26,7 @@ export async function judgeDengon(
   const input = [
     `Situation: ${memo.context}`,
     "The learner wrote each part of the memo in Japanese:",
-    ...memo.fields.map((f) => `[${f.id}] ${texts[f.id].trim() || "(empty)"}`),
+    ...asked.map((f) => `[${f.id}] ${texts[f.id].trim() || "(empty)"}`),
   ].join("\n");
   const criteria = {
     missing: "Not written, or wrong.",

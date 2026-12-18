@@ -1,3 +1,4 @@
+import { RailSetting } from "@/stages/travel-art/rail";
 import { useEffect, useMemo, useState } from "react";
 import { t } from "@/lib/t";
 import { playSfx } from "@/lib/audio";
@@ -113,6 +114,7 @@ export function AwazaGateScene() {
 
   return (
     <>
+      <RailSetting kind="awaza" />
       <Lights preset="underground" />
       <color attach="background" args={["#d7dde5"]} />
       <Hall

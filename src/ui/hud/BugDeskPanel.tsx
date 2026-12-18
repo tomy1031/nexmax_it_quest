@@ -9,7 +9,12 @@ import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 
-const BASE = import.meta.env.BASE_URL;
+// 授業の見本はステージの中でだけ開く。直接開ける公開 HTML には置かない。
+const testerSites = import.meta.glob<string>("./tester-sites/*/app.html", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 
 /**
  * テスト画面（iframe）の 中に 付ける 光（3段の ヒントの 2段目。src/styles/app.css の [data-hint-on] と 同じ 見た目）。
@@ -373,7 +378,9 @@ export function BugDeskPanel({
               <iframe
                 ref={frameRef}
                 key={`${task.id}-${iframeKey}`}
-                src={`${BASE}${task.site}`}
+                srcDoc={
+                  testerSites[`./tester-sites/${task.site.replace(/^tools\/bug_report\//, "")}`]
+                }
                 title={task.screen}
                 className="h-full min-h-[260px] w-full border-0 bg-white"
                 data-testid="bug-iframe"

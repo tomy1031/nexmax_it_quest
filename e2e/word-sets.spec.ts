@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { kanaToRomaji } from "./kana-romaji";
+import { openGate } from "./wtest-gate";
 
 /**
  * 単語 セットと 単語 テスト（docs/design/04_ことばと読む補助.md §12）。
@@ -11,9 +12,12 @@ const gameKey = "nexmax-it-quest:game";
 const settingsKey = "nexmax-it-quest:settings";
 
 async function seed(page: Page) {
-  await page.evaluate(
+  await page.addInitScript(
     ({ gameKey, settingsKey }) => {
-      localStorage.clear();
+      if (sessionStorage.getItem("word-fixture-seeded")) return;
+      sessionStorage.setItem("word-fixture-seeded", "1");
+      for (const key of Object.keys(localStorage))
+        if (key.startsWith("nexmax-it-quest:")) localStorage.removeItem(key);
       localStorage.setItem(
         gameKey,
         JSON.stringify({
@@ -65,8 +69,8 @@ async function answerWord(page: Page, meanRight: boolean) {
 }
 
 test("単語 セットの 一覧を 開いて、単語 テストを 受けると 点が 出る", async ({ page }) => {
-  await page.goto("/");
   await seed(page);
+  await page.goto("/");
   await page.goto("/stages?area=join");
   await expect(page.getByTestId("stage-select-screen")).toBeVisible();
 
@@ -101,6 +105,9 @@ test("単語 セットの 一覧を 開いて、単語 テストを 受けると
 
   // 単語 テスト 1: 5語 × 読み → 意味。読みは 全部 当て、意味を 全部 外す → 50点「もう一度 覚えましょう」
   await page.getByTestId("wset-test-open").click();
+  // 先生が 開いた 時だけ（番号を 入れる）。ちがう 番号では 始まらない
+  await page.screenshot({ path: "e2e-screens/word-sets-02b-gate.png" });
+  await openGate(page, "w1", true);
   await expect(page.getByTestId("wtest")).toBeVisible();
   for (let i = 0; i < 5; i++) {
     const q = page.getByTestId("wtest-q");
@@ -170,9 +177,10 @@ test("単語 セットの 一覧を 開いて、単語 テストを 受けると
 
 test("単語 テスト: 読みも 意味も 時間ぎれに なると、両方 不正解で 次へ 進む", async ({ page }) => {
   await page.clock.install();
-  await page.goto("/");
   await seed(page);
+  await page.goto("/");
   await page.goto("/words/w1/test");
+  await openGate(page, "w1");
   const q = page.getByTestId("wtest-q");
   await expect(q).toHaveAttribute("data-phase", "reading");
   const reading = (await q.getAttribute("data-reading"))!;

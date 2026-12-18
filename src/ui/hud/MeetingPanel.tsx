@@ -5,6 +5,7 @@ import { openLive, LiveError, type LiveConn, type LiveEvent } from "@/lib/ai/liv
 import { logAnswer } from "@/lib/answers";
 import type { AnswerResult } from "@/lib/answers-rules";
 import { playSfx } from "@/lib/audio";
+import { targetsDialogueAudioControl } from "@/lib/dialogue-audio";
 import {
   advCard,
   advFeedback,
@@ -36,6 +37,7 @@ import {
 } from "@/lib/meeting";
 import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { hasSpeechTranscript, requestsReplay } from "@/lib/talk-feedback";
 import { createTeamSync } from "@/lib/team/sync";
 import { ensureTeam, teamKey } from "@/lib/team/store";
 import { usePlay } from "@/stages/play-store";
@@ -46,7 +48,7 @@ const BASE = import.meta.env.BASE_URL;
 
 /**
  * 質問の 時間（ステージ2。docs/design/03_ステージ2.md §4）。中身は content/meetings/<mode>.json。
- * コツ → 「これは いい 質問ですか」5問（読む 確認なので えらぶ 形）→ 質問（自分の 声。えらぶ 形に しない。ルール3）→ 結果。
+ * コツ → 「これは いい 質問ですか」5問（読む 確認なので えらぶ 形）→ 質問（自分の 声・書く 代わり。えらぶ 形に しない。ルール3）→ 結果。
  *
  * - お客さまの 声は Gemini Live（使う人の キー。声は content の client.voice）。事実は persona に ある。
  * - 見かたは 端末の 中で 決める（src/lib/meeting。AI には 決めさせない）。会話に 出す お客さまの 文は content の 文（ふりがなが 付く）。
@@ -442,6 +444,11 @@ function Rounds({
   const [err, setErr] = useState<ErrKey | null>(null);
   const [mic, setMic] = useState<Mic>("listen");
   const [heard, setHeard] = useState("");
+  const [typed, setTyped] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const lastClient = useRef(m.opening);
+  lastClient.current = [...log].reverse().find((line) => line.who === "client")?.text ?? m.opening;
   // ヒントの 段（えらんだ カードが かわったら はじめから）
   const [hintFor, setHintFor] = useState<{ card: string | null; n: number }>({
     card: null,
@@ -483,91 +490,117 @@ function Rounds({
   );
 
   /** 1回の 質問を 見る（お客さまの 返事が おわった あと）。 */
-  const judge = useCallback(() => {
-    if (micRef.current !== "judging") return;
-    const s = stateRef.current;
-    const q = heardRef.current.trim();
-    const opened = Object.keys(s.opened);
-    const selectedNow = useBoard.getState().selected;
-    const who = currentMember(s);
-    const lines: LogLine[] = [{ who: "member", name: who.name, text: q || "…" }];
-    let j: Judgement;
-    let a: string;
-    let next: TeamMeetingState;
-    let fb: string;
-    let deep: string | null = null;
-    if (m.adv) {
-      // 上級: 答えは 端末が 決める（お客さまの 返事では 決めない）
-      j = judgeAdv(m, q, {
-        selected: selectedNow,
-        opened,
-        half: s.half ?? [],
-        follow: s.follow ?? null,
-      });
-      a = advReplyText(m, j);
-      next = applyAdvTurn(s, m, { q, a, j });
-      const notes = advFeedback(m, j);
-      fb = notes.join(" ");
-      if (a) lines.push({ who: "client", text: a });
-      for (const text of notes)
-        lines.push({ who: "note", text, result: noteResult(j), icon: noteIcon(m, j) });
-    } else {
-      j = judgeQuestion(m, q, { selected: selectedNow, opened });
-      if (j.result === "pending")
-        j = { ...judgeReply(m, replyRef.current, { opened }), deep: j.deep };
-      a = replyText(m, j);
-      next = applyTurn(s, m, { q, a, j });
-      fb = feedbackText(m, j);
-      deep = deepNote(m, j);
-      if (a) lines.push({ who: "client", text: a });
-      lines.push({ who: "note", text: fb, result: j.result === "pending" ? "unclear" : j.result });
-      if (deep) lines.push({ who: "note", text: deep, result: "new" });
-    }
-    const result = j.result === "pending" ? "unclear" : j.result;
+  const judge = useCallback(
+    (kind: "speak" | "write" = "speak") => {
+      if (micRef.current !== "judging") return;
+      const s = stateRef.current;
+      const q = heardRef.current.trim();
+      // 認識失敗・聞き返しは質問の回数にも上級のやり直しにも含めない。
+      if (!hasSpeechTranscript(q) || requestsReplay(q)) {
+        setNotice(hasSpeechTranscript(q) ? lastClient.current : t("talk.feedback.recognition"));
+        setMicBoth("listen");
+        useBoard.setState({ talking: null });
+        if (kind === "write") setDraft("");
+        return;
+      }
+      setNotice(null);
+      const opened = Object.keys(s.opened);
+      const selectedNow = useBoard.getState().selected;
+      const who = currentMember(s);
+      const lines: LogLine[] = [{ who: "member", name: who.name, text: q || "…" }];
+      let j: Judgement;
+      let a: string;
+      let next: TeamMeetingState;
+      let fb: string;
+      let deep: string | null = null;
+      if (m.adv) {
+        // 上級: 答えは 端末が 決める（お客さまの 返事では 決めない）
+        j = judgeAdv(m, q, {
+          selected: selectedNow,
+          opened,
+          half: s.half ?? [],
+          follow: s.follow ?? null,
+        });
+        a = advReplyText(m, j);
+        next = applyAdvTurn(s, m, { q, a, j });
+        const notes = advFeedback(m, j);
+        fb = notes.join(" ");
+        if (a) lines.push({ who: "client", text: a });
+        for (const text of notes)
+          lines.push({ who: "note", text, result: noteResult(j), icon: noteIcon(m, j) });
+      } else {
+        j = judgeQuestion(m, q, { selected: selectedNow, opened });
+        if (j.result === "pending") {
+          // 文字なら端末の教材だけで判断する。返事が無いときの曖昧さを「関係ない質問」と断定しない。
+          j =
+            kind === "write" || !hasSpeechTranscript(replyRef.current)
+              ? { result: "unclear", deep: j.deep }
+              : { ...judgeReply(m, replyRef.current, { opened }), deep: j.deep };
+        }
+        a = replyText(m, j);
+        next = applyTurn(s, m, { q, a, j });
+        fb = feedbackText(m, j);
+        deep = deepNote(m, j);
+        if (a) lines.push({ who: "client", text: a });
+        lines.push({
+          who: "note",
+          text: fb,
+          result: j.result === "pending" ? "unclear" : j.result,
+        });
+        if (deep) lines.push({ who: "note", text: deep, result: "new" });
+      }
+      const result = j.result === "pending" ? "unclear" : j.result;
 
-    // 答えの 記録（1回の 答えに 1回）。深掘りは 1回目の 答えに 対する 返事として 別に 数える
-    const followed = Boolean(
-      m.adv && s.follow && s.follow.cardId === j.cardId && j.step !== "first",
-    );
-    if (followed) {
-      logAnswer({
-        kind: "speak",
-        itemId: `meeting:${m.id}:follow:${j.cardId}`,
-        label: advCard(m, j.cardId)?.first ?? "",
-        answer: q,
-        result: j.step === "opened" ? "ok" : "ng",
-      });
-    } else {
-      const card = j.cardId ? cardById(m, j.cardId) : undefined;
-      logAnswer({
-        kind: "speak",
-        itemId: `meeting:${m.id}:q:${card?.id ?? "free"}`,
-        label: card?.label ?? t("meet.topicNone"),
-        answer: q,
-        result: questionResult(result),
-      });
-    }
-
-    setLast({ j, fb, deep });
-    if (result === "new" || result === "bonus") playSfx("ok");
-    if (m.adv && next.follow) {
-      // 深掘りを 待つ 間は、その カードを 選んだ ままに する
-      useBoard.setState({ selected: next.follow.cardId });
-    } else if (result !== "unclear" || j.step === "handoff") {
-      useBoard.setState({ selected: null });
-    }
-    useBoard.setState({ talking: null });
-    if (m.adv && a && conn.current) {
-      // 山本社長が 決まった 文を 声で 言う（言い おわると マイクが もどる）
-      setMicBoth("partner");
-      conn.current.prompt(
-        `Now say exactly this sentence to the new employees, then stop and wait: 「${a}」`,
+      // 答えの 記録（1回の 答えに 1回）。深掘りは 1回目の 答えに 対する 返事として 別に 数える
+      const followed = Boolean(
+        m.adv && s.follow && s.follow.cardId === j.cardId && j.step !== "first",
       );
-    } else {
-      setMicBoth("listen");
-    }
-    onTurn(next, lines);
-  }, [m, onTurn]);
+      if (followed) {
+        logAnswer({
+          kind,
+          itemId: `meeting:${m.id}:follow:${j.cardId}`,
+          label: advCard(m, j.cardId)?.first ?? "",
+          answer: q,
+          result: j.step === "opened" ? "ok" : "ng",
+        });
+      } else {
+        const card = j.cardId ? cardById(m, j.cardId) : undefined;
+        logAnswer({
+          kind,
+          itemId: `meeting:${m.id}:q:${card?.id ?? "free"}`,
+          label: card?.label ?? t("meet.topicNone"),
+          answer: q,
+          result: questionResult(result),
+        });
+      }
+
+      if (
+        kind === "write" &&
+        (result !== "unclear" || next.turn !== s.turn || j.step === "handoff")
+      )
+        setDraft("");
+      setLast({ j, fb, deep });
+      if (result === "new" || result === "bonus") playSfx("ok");
+      if (m.adv && next.follow) {
+        // 深掘りを 待つ 間は、その カードを 選んだ ままに する
+        useBoard.setState({ selected: next.follow.cardId });
+      } else if (result !== "unclear" || j.step === "handoff") {
+        useBoard.setState({ selected: null });
+      }
+      useBoard.setState({ talking: null });
+      if (m.adv && a && conn.current) {
+        // 山本社長が 決まった 文を 声で 言う（言い おわると マイクが もどる）
+        setMicBoth("partner");
+        conn.current.prompt(
+          `Now say exactly this sentence to the new employees, then stop and wait: 「${a}」`,
+        );
+      } else {
+        setMicBoth("listen");
+      }
+      onTurn(next, lines);
+    },
+    [m, onTurn],
+  );
 
   const onEvent = useCallback(
     (e: LiveEvent) => {
@@ -593,6 +626,10 @@ function Rounds({
           }
           return;
         case "closed":
+          if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
+          setMicBoth("listen");
+          setSpeaking(false);
+          useBoard.setState({ talking: null });
           setErr("closed");
           setStatus("error");
           conn.current = null;
@@ -625,6 +662,27 @@ function Rounds({
     }
   }, [m, onEvent, onOpening]);
 
+  function startWriting() {
+    if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
+    close();
+    useBoard.setState({ talking: null });
+    setMicBoth("listen");
+    setErr(null);
+    setNotice(null);
+    setSpeaking(false);
+    setTyped(true);
+    setStatus("live");
+    onOpening({ who: "client", text: m.opening });
+  }
+
+  function submitWriting() {
+    if (!typed || state.done || !hasSpeechTranscript(draft)) return;
+    heardRef.current = draft;
+    replyRef.current = "";
+    setMicBoth("judging");
+    judge("write");
+  }
+
   const talkStart = useCallback(() => {
     if (status !== "live" || !conn.current || stateRef.current.done) return;
     if (micRef.current !== "listen" && micRef.current !== "partner") return;
@@ -632,6 +690,7 @@ function Rounds({
     replyRef.current = "";
     setHeard("");
     setLast(null);
+    setNotice(null);
     conn.current.talkStart();
     setMicBoth("talking");
     useBoard.setState({ talking: currentMember(stateRef.current).id });
@@ -649,8 +708,9 @@ function Rounds({
 
   // スペースを 押して いる 間だけ 話す（TalkPanel と 同じ）
   useEffect(() => {
+    if (typed) return;
     const down = (e: KeyboardEvent) => {
-      if (e.key !== " " || settingsOpen) return;
+      if (e.key !== " " || settingsOpen || targetsDialogueAudioControl(e.target)) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       e.preventDefault();
@@ -659,6 +719,7 @@ function Rounds({
     };
     const up = (e: KeyboardEvent) => {
       if (e.key !== " " || settingsOpen) return;
+      if (targetsDialogueAudioControl(e.target) && micRef.current !== "talking") return;
       e.preventDefault();
       e.stopPropagation();
       talkEnd();
@@ -669,7 +730,7 @@ function Rounds({
       window.removeEventListener("keydown", down, true);
       window.removeEventListener("keyup", up, true);
     };
-  }, [talkStart, talkEnd, settingsOpen]);
+  }, [talkStart, talkEnd, settingsOpen, typed]);
 
   const who = currentMember(state);
   const card = selected ? cardById(m, selected) : undefined;
@@ -710,7 +771,7 @@ function Rounds({
         data-testid="meeting-panel"
       >
         {/* 左: 質問する 人 */}
-        <div className="glass-rainbow pop text-ink flex w-[40%] max-w-[520px] min-w-0 flex-col gap-2 rounded-[26px] p-3.5">
+        <div className="glass-rainbow pop text-ink flex max-h-[78dvh] w-[40%] max-w-[520px] min-w-0 flex-col gap-2 overflow-y-auto rounded-[26px] p-3.5 [&>*]:shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
               className="rounded-full bg-[#1f9b6c] px-3 py-0.5 text-base font-extrabold text-white"
@@ -861,7 +922,36 @@ function Rounds({
                 <RubyText text={t("talk.connecting")} />
               </p>
             )}
-            {status === "live" && !state.done && (
+            {notice && (
+              <p role="status" className="w-full text-base font-bold" data-testid="meeting-notice">
+                <RubyText text={notice} />
+              </p>
+            )}
+            {status === "live" && !state.done && typed && (
+              <div className="flex w-full flex-wrap gap-2">
+                <label htmlFor="meeting-question" className="text-sm font-bold">
+                  <RubyText text={t("talk.feedback.writeQuestion")} />
+                </label>
+                <textarea
+                  id="meeting-question"
+                  rows={2}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  className="w-full rounded-xl border-2 border-[#c9b896] bg-white px-3 py-2 text-base"
+                  data-testid="meeting-question"
+                />
+                <button
+                  className="btn btn-primary"
+                  type="button"
+                  disabled={!hasSpeechTranscript(draft)}
+                  onClick={submitWriting}
+                  data-testid="meeting-send"
+                >
+                  <RubyText text={t("talk.feedback.sendQuestion")} />
+                </button>
+              </div>
+            )}
+            {status === "live" && !state.done && !typed && (
               <button
                 type="button"
                 className={`flex min-h-14 min-w-40 items-center justify-center gap-2 rounded-full border-2 px-5 text-lg font-extrabold text-white shadow-lg ${
@@ -888,6 +978,20 @@ function Rounds({
                 />
               </button>
             )}
+            {!state.done &&
+              !typed &&
+              (status === "idle" ||
+                status === "error" ||
+                (status === "live" && mic === "listen" && !speaking)) && (
+                <button
+                  type="button"
+                  className="btn btn-sub"
+                  data-testid="meeting-typed-start"
+                  onClick={startWriting}
+                >
+                  <RubyText text={t("talk.write.askBadge")} />
+                </button>
+              )}
             {status === "live" && state.done && (
               <button
                 type="button"

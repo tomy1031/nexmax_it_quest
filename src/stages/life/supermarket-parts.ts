@@ -408,22 +408,22 @@ function vegTables(): THREE.BufferGeometry[] {
   const zc = (VEG_Z0 + VEG_Z1) / 2;
   const parts: THREE.BufferGeometry[] = [
     block(1.2, 0.7, len, "#b98a5a", { pos: [5.35, 0, zc] }),
-    box(1.2, 0.04, len, "#9c6f45", { pos: [5.35, 0.72, zc], rot: [0, 0, 0.18] }),
+    box(1.2, 0.04, len, "#9c6f45", { pos: [5.35, 0.72, zc], rot: [0, 0, 0] }),
     box(0.05, 1.7, len, "#eaf5e4", { pos: [5.97, 0.85, zc] }),
   ];
   const kinds: [string, (x: number, z: number) => THREE.BufferGeometry[]][] = [
-    ["cabbage", (x, z) => [blob(0.09, 0.08, 0.09, "#9bcf6a", [x, 0.82, z])]],
-    ["tomato", (x, z) => [bead(0.04, 0.035, 0.04, "#e8453c", [x, 0.79, z])]],
+    ["cabbage", (x, z) => [blob(0.102, 0.098, 0.102, "#85c240", [x, 0.82, z])]],
+    ["tomato", (x, z) => [bead(0.084, 0.076, 0.083, "#ed4234", [x, 0.79, z])]],
     [
       "carrot",
-      (x, z) => [cyl(0.018, 0.16, "#ff8a3d", { pos: [x, 0.78, z], rot: [0, 0, Math.PI / 2] })],
+      (x, z) => [cyl(0.035, 0.185, "#ff8a3d", { pos: [x, 0.78, z], rot: [0, 0, Math.PI / 2] })],
     ],
-    ["onion", (x, z) => [bead(0.045, 0.04, 0.045, "#d9a55b", [x, 0.79, z])]],
+    ["onion", (x, z) => [bead(0.081, 0.076, 0.08, "#e5a54d", [x, 0.79, z])]],
     [
       "negi",
       (x, z) => [
-        cyl(0.014, 0.4, "#f4f4ea", { pos: [x, 0.79, z], rot: [0, 0, Math.PI / 2] }),
-        cyl(0.016, 0.18, "#4f9a4b", { pos: [x + 0.28, 0.8, z], rot: [0, 0, Math.PI / 2] }),
+        cyl(0.026, 0.4, "#f4f4ea", { pos: [x, 0.79, z], rot: [0, 0, Math.PI / 2] }),
+        cyl(0.028, 0.18, "#4f9a4b", { pos: [x + 0.28, 0.8, z], rot: [0, 0, Math.PI / 2] }),
       ],
     ],
   ];
@@ -435,13 +435,16 @@ function vegTables(): THREE.BufferGeometry[] {
         pos: [5.3, 0.76, z0 + len / kinds.length / 2 - 0.15],
       }),
     );
-    for (let i = 0; i < 4; i += 1)
+    for (let i = 0; i < (k === 4 ? 3 : 5); i += 1)
       for (let j = 0; j < 2; j += 1) {
-        const x = 4.95 + i * 0.18;
-        const z = z0 + j * 0.16;
+        const x = k === 4 ? 5.15 + i * 0.027 : 4.95 + i * 0.18;
+        const z = k === 4 ? z0 - 0.08 + (i * 2 + j) * 0.057 : z0 + j * 0.164;
         const g = make(x, z);
-        // 台の かたむきに 合わせて、おくほど 高く
-        for (const p of g) p.translate(0, (x - 4.95) * 0.18, 0);
+        // 箱の底に合わせて葉・へたを添える
+        const h = [0.095, 0.077, 0.04, 0.078, 0.031][k]!;
+        for (const p of g) p.translate(0, 0.785 + h - (k === 0 ? 0.82 : k === 2 ? 0.78 : 0.79), 0);
+        if (k === 1 || k === 0)
+          parts.push(cyl(0.043, 0.014, "#428141", { pos: [x, 0.784 + 2 * h, z] }, 5));
         parts.push(...g);
       }
   });

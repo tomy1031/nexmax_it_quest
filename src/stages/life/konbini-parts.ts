@@ -632,8 +632,9 @@ export function fridgeGlassGeometry(): THREE.BufferGeometry {
     const cx = FRIDGE_X0 + d * FRIDGE_DOOR_W + FRIDGE_DOOR_W / 2;
     parts.push(box(0.99, 1.7, 0.012, "#ffffff", { pos: [cx, 1.1, FRIDGE_FRONT_Z] }));
   }
-  // 温かい 食べ物の ケースの ガラス（客の 側）
+  // 温かい 食べ物の ケースの ガラス（客の 側と 入口の 側）
   parts.push(
+    box(0.49, 0.5, 0.012, "#fffbe5", { pos: [COUNTER_X, COUNTER_Y + 0.31, HOT_CASE_Z + 0.31] }),
     box(0.012, 0.5, 0.6, "#ffffff", { pos: [COUNTER_X - 0.25, COUNTER_Y + 0.31, HOT_CASE_Z] }),
   );
   return merge(parts);
@@ -687,7 +688,6 @@ function hotCase(): THREE.BufferGeometry[] {
     box(0.5, 0.06, 0.64, DARK, { pos: [x, y + 0.59, z] }),
     box(0.02, 0.5, 0.64, "#fff1d6", { pos: [x + 0.24, y + 0.31, z] }),
     box(0.5, 0.5, 0.02, DARK, { pos: [x, y + 0.31, z - 0.31] }),
-    box(0.5, 0.5, 0.02, DARK, { pos: [x, y + 0.31, z + 0.31] }),
     box(0.44, 0.012, 0.58, "#e9c07a", { pos: [x, y + 0.2, z] }),
     box(0.44, 0.012, 0.58, "#e9c07a", { pos: [x, y + 0.39, z] }),
   ];

@@ -12,14 +12,15 @@ import {
   type BugReportJudgeResult,
 } from "@/lib/ai/decisions";
 import { LiveError, liveAvailable, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
-import { logAnswer } from "@/lib/answers";
+import { logAnswer, logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { useGame, useSettings } from "@/lib/store";
-import { bugReportLine } from "@/lib/bug-report";
-import { fill, t, type UiKey } from "@/lib/t";
+import { useSettings } from "@/lib/store";
+import { bugReportLine, bugRetryCue } from "@/lib/bug-report";
+import { t, type UiKey } from "@/lib/t";
 import type { BugReportDraft, HendyState } from "@/stages/stage2/tester-store";
 import { RubyText } from "@/ui/RubyText";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
+import { TalkPolitePractice } from "@/ui/hud/TalkPolitePractice";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -35,9 +36,9 @@ type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed" | "api"
 /**
  * ヘンディさんへの 報告パネル（テスター業務）。
  *
- * 1. approach: マイクで「今 お時間 よろしいでしょうか？」「今 お時間 よろしいですか？」を 言う
+ * 1. approach: マイクで、今 話しても よいか 聞く（意味が合えば合格。必要なときだけ丁寧な言い方を練習）。
  *    → Gemini Decision 1（POST /v1beta/decisions）で 音声を 直接・高速に 判定する。
- *    → まちがえたら セリフを 出して もう一度 挑戦。
+ *    → 意図が伝わらなければ、次に聞くことを一つ案内する。
  *    → 合っていて ヘンディさんが いそがしい（busy）ときは
  *      「今 ちょっと いそがしくて… 5分 待って ください。」→ 待つと 暗転して 必ず 話しかけられる。
  * 2. live-report: ヘンディさんが「大丈夫です。どうしましたか？」と 聞く
@@ -68,16 +69,20 @@ export function TesterReportPanel({
   onBackToDesk: () => void;
 }) {
   const [, navigate] = useLocation();
-  const profile = useGame((s) => s.profile);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   // ── 進行の 段階 ──
-  const [step, setStep] = useState<"approach" | "busy-reply" | "live-report">("approach");
+  const [step, setStep] = useState<"approach" | "approach-ok" | "busy-reply" | "live-report">(
+    "approach",
+  );
 
   // ── Step 1: 声かけ判定（Gemini Decision 1） ──
   const [approachRec, setApproachRec] = useState<"idle" | "recording" | "judging">("idle");
   const [approachErr, setApproachErr] = useState<ErrKey | null>(null);
-  const [approachFail, setApproachFail] = useState<ApproachVerdict | null>(null);
+  const [approachFail, setApproachFail] = useState<Exclude<
+    ApproachVerdict,
+    "ok" | "ok_plain"
+  > | null>(null);
   const recorderRef = useRef<WavRecorder | null>(null);
 
   // ── Step 2: Live API 報告（Gemini 4 Live）＋ 採点（Gemini Decision 1） ──
@@ -137,11 +142,19 @@ export function TesterReportPanel({
     });
     setGrade(result);
     // 先生の 画面へ: 声で 言った 報告の 文字（聞きとれた 文だけ。声の 音は 送らない）
-    logAnswer({
-      kind: "speak",
+    const record = {
+      kind: "speak" as const,
       itemId: `tester:${task.id}:report`,
-      label: t("tester.liveMic"),
+      label: t(result.needsReview ? "tester.gradePending" : "tester.liveMic"),
       answer: spoken,
+    };
+    if (result.needsReview) {
+      logInput(record);
+      setLivePhase("listen");
+      return;
+    }
+    logAnswer({
+      ...record,
       result: result.passed ? "ok" : "ng",
       ...(result.source === "decision" ? { judge: "ai" as const } : {}),
     });
@@ -162,17 +175,7 @@ export function TesterReportPanel({
     setLiveStatus("connecting");
     setLivePhase("listen");
 
-    const bugsText = task.bugs
-      .map((b, i) => `Bug ${i + 1}: ${b.note} (Model: ${b.model})`)
-      .join("\n");
-    const system = fill(hendyPersona, {
-      nickname: profile.nickname,
-      name: profile.name,
-      screen: task.screen,
-      about: task.about,
-      bugs: bugsText,
-    });
-
+    // 正解と見本は採点側だけに渡す。会話相手に答えを先に言わせない。
     const onEvent = (e: LiveEvent) => {
       switch (e.type) {
         case "heard":
@@ -209,7 +212,7 @@ export function TesterReportPanel({
     try {
       connRef.current = await openLive({
         apiKey: useSettings.getState().geminiKey,
-        system,
+        system: hendyPersona,
         voice: hendyVoice,
         onEvent,
       });
@@ -218,7 +221,7 @@ export function TesterReportPanel({
       setLiveErr(e instanceof LiveError ? e.reason : "network");
       setLiveStatus("error");
     }
-  }, [closeLive, task, hendyPersona, hendyVoice, profile.nickname, profile.name, runBugGrade]);
+  }, [closeLive, hendyPersona, hendyVoice, runBugGrade]);
 
   // ── Step 1: 声かけ録音 開始 / 終了 ──
   const startApproach = useCallback(async () => {
@@ -239,6 +242,16 @@ export function TesterReportPanel({
     }
   }, [approachRec]);
 
+  const continueAfterApproach = useCallback(() => {
+    if (hendyState === "busy") {
+      setStep("busy-reply");
+    } else {
+      setHendyReply(t("tester.hendyAsk"));
+      setStep("live-report");
+      void connectLive();
+    }
+  }, [hendyState, connectLive]);
+
   const stopApproach = useCallback(async () => {
     if (approachRec !== "recording" || !recorderRef.current) return;
     const rec = recorderRef.current;
@@ -250,15 +263,10 @@ export function TesterReportPanel({
       setApproachRec("idle");
       if (result.ok) {
         playSfx("ok");
-        if (hendyState === "busy") {
-          setStep("busy-reply");
-        } else {
-          setHendyReply(t("tester.hendyAsk"));
-          setStep("live-report");
-          // テンプレート表示の 間に 裏で Gemini 4 Live へ つなぐ
-          void connectLive();
-        }
-      } else {
+        // 元の録音は停止済み。見本を読んでいる間、報告用マイクはまだ開かない。
+        if (result.verdict === "ok_plain") setStep("approach-ok");
+        else continueAfterApproach();
+      } else if (result.verdict === "silent" || result.verdict === "not_asking") {
         playSfx("ng");
         setApproachFail(result.verdict);
       }
@@ -270,7 +278,7 @@ export function TesterReportPanel({
         setApproachErr("network");
       }
     }
-  }, [approachRec, hendyState, connectLive]);
+  }, [approachRec, continueAfterApproach]);
 
   // ── Step 2: Live 報告 開始 / 終了 ──
   const startLiveTalk = useCallback(() => {
@@ -312,10 +320,11 @@ export function TesterReportPanel({
 
   // スペースキーで 押している 間 話す（Step 1 と Step 2 の 両方で 使える）
   useEffect(() => {
+    if (step !== "approach" && step !== "live-report") return;
     const down = (e: KeyboardEvent) => {
       if (e.key !== " " || settingsOpen || deepOpen) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SUMMARY") return;
       e.preventDefault();
       e.stopPropagation();
       if (e.repeat) return;
@@ -324,6 +333,7 @@ export function TesterReportPanel({
     };
     const up = (e: KeyboardEvent) => {
       if (e.key !== " " || settingsOpen || deepOpen) return;
+      if ((e.target as HTMLElement | null)?.tagName === "SUMMARY") return;
       e.preventDefault();
       e.stopPropagation();
       if (step === "approach") void stopApproach();
@@ -361,7 +371,9 @@ export function TesterReportPanel({
         data-testid="tester-report-panel"
         data-step={step}
       >
-        <div className="glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5">
+        <div
+          className={`glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${step === "approach-ok" ? "pretty-scroll max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : ""}`}
+        >
           {/* ヘッダー */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
@@ -396,15 +408,17 @@ export function TesterReportPanel({
           {step === "approach" && (
             <div className="flex flex-col gap-3" data-testid="tester-approach">
               <div className="cream-box rounded-2xl p-3.5">
-                <p className="text-cocoa text-xs font-extrabold">
+                <p className="text-ink text-lg leading-[2.1] font-extrabold">
                   <RubyText text={t("tester.approachLead")} />
                 </p>
-                <p className="text-ink mt-1 text-xl leading-[2.2] font-extrabold sm:text-2xl">
-                  <RubyText text={t("tester.approachPhrase1")} />
-                </p>
-                <p className="text-ink/85 text-lg leading-[2.1] font-extrabold">
-                  <RubyText text={t("tester.approachPhrase2")} />
-                </p>
+                <details className="mt-2">
+                  <summary className="btn btn-ghost min-h-9 cursor-pointer px-3 py-1 text-sm">
+                    <RubyText text={t("talk.hint")} />
+                  </summary>
+                  <p className="mt-2 text-base leading-[2.1] font-extrabold">
+                    <RubyText text={t("tester.approachPhrase1")} />
+                  </p>
+                </details>
               </div>
 
               {approachFail && (
@@ -416,9 +430,7 @@ export function TesterReportPanel({
                     text={t(
                       approachFail === "silent"
                         ? "tester.approachFailSilent"
-                        : approachFail === "not_polite"
-                          ? "tester.approachFailPolite"
-                          : "tester.approachFailWrong",
+                        : "tester.approachFailWrong",
                     )}
                   />
                 </div>
@@ -463,6 +475,23 @@ export function TesterReportPanel({
                   </button>
                 </div>
               )}
+            </div>
+          )}
+
+          {step === "approach-ok" && (
+            <div className="flex flex-wrap items-center gap-3" data-testid="tester-approach-ok">
+              <p className="font-extrabold text-[#157a4e]" role="status">
+                <RubyText text={t("talk.write.ok")} />
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary ml-auto"
+                onClick={continueAfterApproach}
+                data-testid="tester-approach-next"
+              >
+                <RubyText text={t("talk.next")} /> ▶
+              </button>
+              <TalkPolitePractice model={t("tester.approachPhrase1")} />
             </div>
           )}
 
@@ -531,7 +560,31 @@ export function TesterReportPanel({
                 )}
 
                 {/* 4項目の 採点結果（Gemini Decision 1） */}
-                {grade && (
+                {grade?.needsReview && (
+                  <div
+                    className="flex flex-col gap-2 rounded-2xl border-2 border-[#e2be72] bg-[#fff6df] p-3"
+                    role="status"
+                    data-testid="tester-grade-pending"
+                  >
+                    <p className="font-extrabold">
+                      <RubyText text={t("tester.gradePending")} />
+                    </p>
+                    <p className="text-sm">
+                      <RubyText text={t("tester.gradePendingHelp")} />
+                    </p>
+                    {livePhase !== "done" && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost self-start"
+                        data-testid="tester-continue-ungraded"
+                        onClick={() => setLivePhase("done")}
+                      >
+                        <RubyText text={t("tester.continueUngraded")} />
+                      </button>
+                    )}
+                  </div>
+                )}
+                {grade && !grade.needsReview && (
                   <div
                     className={`rounded-2xl border-2 p-3 ${
                       grade.passed
@@ -572,7 +625,7 @@ export function TesterReportPanel({
                     </div>
                     {!grade.passed && (
                       <p className="mt-2 text-xs font-bold text-[#8c1d2b]">
-                        <RubyText text={t("tester.gradeRetryHint")} />
+                        <RubyText text={bugRetryCue(grade)} />
                       </p>
                     )}
                     {!grade.passed && tries >= 3 && (

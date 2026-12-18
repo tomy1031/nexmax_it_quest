@@ -28,6 +28,7 @@ import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import irai from "@content/stages/irai.json";
+import ticket from "@content/stages/ticket.json";
 import mail from "@content/stages/mail.json";
 import security from "@content/stages/security.json";
 import denwaAdv from "@content/stages/denwa-adv.json";
@@ -59,6 +60,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   mail: { stage: "nittei.certStage", body: "nittei.certBody", words: mail.words },
   security: { stage: "security.certStage", body: "security.certBody", words: security.words },
   irai: { stage: "irai.certStage", body: "irai.certBody", words: irai.words },
+  ticket: { stage: "tkt.certStage", body: "tkt.certBody", words: ticket.words },
   shitsumon: {
     stage: "shitsumon.certStage",
     body: "shitsumon.certBody",
@@ -136,8 +138,8 @@ export function Certificate({
 }: {
   stageId: string;
   onClose: () => void;
-  /** 続けて 遊べる 次の ステージ（飲み会の あとの 帰りの 電車）。 */
-  next?: { key: UiKey; go: () => void };
+  /** 続けて 遊べる 次の ステージ。 */
+  next?: { label: string; go: () => void; disabled?: boolean };
   /** 閉じる ボタンの 言葉（修了証の たなから 開いた ときは「たなに もどる」）。 */
   backKey?: UiKey;
 }) {
@@ -287,9 +289,10 @@ export function Certificate({
                   type="button"
                   className="btn btn-primary rounded-full px-5 py-1.5 text-sm"
                   onClick={next.go}
+                  disabled={next.disabled}
                   data-testid="cert-next"
                 >
-                  <RubyText text={t(next.key)} />
+                  <RubyText text={next.label} />
                 </button>
               )}
             </div>

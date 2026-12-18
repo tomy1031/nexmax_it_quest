@@ -188,6 +188,9 @@ describe("山本社長の 返事と 1行の 返信", () => {
     expect(r("承知いたしました。4月20日（火）10:00〜11:00です。").problem).toBe("date");
     expect(r("承知いたしました。4月22日（金）10:00〜11:00です。").problem).toBe("weekday");
     expect(r("承知いたしました。4月22日（木）です。").problem).toBe("time");
+    expect(r("承知いたしました。4月22日（木）9:00〜11:00です。").problem).toBe("timeWrong");
+    expect(r("承知いたしました。4月22日（木）10:00〜19:00です。").problem).toBe("endWrong");
+    expect(r("承知いたしました。4月22日（木）10時〜11時です。").status).toBe("ok");
     expect(r("承知いたしました。4月22日（木）10:00〜11:00に 行く").problem).toBe("polite");
   });
 });

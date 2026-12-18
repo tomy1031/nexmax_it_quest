@@ -1,3 +1,4 @@
+import { CarFinish } from "@/stages/travel-art/rail";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -116,6 +117,7 @@ export function TrainScene({
       {/* トンネルの中。まっ黒にせず、こい青みの灰色（パステルの色合いに合わせる） */}
       <color attach="background" args={["#4a5263"]} />
       <Sway still={reduce}>
+        <CarFinish red={lineId === "M"} night={night} />
         <CarDetails night={night} />
         <TrainInterior lineId={lineId} next={stops[stop] ?? ""} />
         <DoorScreen

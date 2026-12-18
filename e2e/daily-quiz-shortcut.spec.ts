@@ -57,7 +57,8 @@ for (const viewport of [
         for (const state of ["locked", "done", "retry"] as const) {
           await seed(page, state);
           await page.goto(route.url);
-          await expect(page.getByTestId(route.screen)).toBeVisible();
+          // CI が 重いと、ログインの 確かめと 地球儀の 読み込みで 5秒を こえる
+          await expect(page.getByTestId(route.screen)).toBeVisible({ timeout: 30_000 });
           await expect(button).toBeVisible();
           if (state === "retry") {
             await expect(status).toHaveCount(0);

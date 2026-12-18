@@ -24,7 +24,7 @@ export function WordCheck() {
   const sectionId = usePlay((s) => s.sectionId);
   if (!ids || ids.length === 0) return null;
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-4">
+    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-2 sm:p-4">
       <CheckCard key={`${sectionId}:${ids.join(",")}`} ids={ids} />
     </div>
   );
@@ -70,6 +70,7 @@ function CheckCard({ ids }: { ids: string[] }) {
   }
 
   const word = wordById(q.id);
+  const selectedWord = picked ? wordById(picked) : undefined;
   const answered = picked !== null;
   const ok = picked === q.id;
 
@@ -103,7 +104,7 @@ function CheckCard({ ids }: { ids: string[] }) {
 
   return (
     <div
-      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[30px] px-6 py-5"
+      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[30px] px-3 py-4 sm:px-6 sm:py-5"
       data-testid="word-check"
     >
       <div className="flex flex-col gap-2">
@@ -174,6 +175,7 @@ function CheckCard({ ids }: { ids: string[] }) {
       {answered && (
         <div
           className={`pop flex items-center gap-3 rounded-[22px] border-4 px-4 py-2 ${ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
+          role="status"
           data-testid="word-check-verdict"
           data-ok={ok}
         >
@@ -193,6 +195,33 @@ function CheckCard({ ids }: { ids: string[] }) {
             </span>
           </span>
         </div>
+      )}
+      {answered && !ok && selectedWord && word && (
+        <details className="cream-box rounded-2xl px-2 py-2 text-base leading-loose font-bold sm:px-4">
+          <summary className="cursor-pointer" data-testid="word-check-compare">
+            <RubyText text={t("check.compare")} />
+          </summary>
+          <dl className="mt-2 grid gap-2 sm:grid-cols-2" data-testid="word-check-comparison">
+            <div className="min-w-0 rounded-xl bg-[#fff2f2] p-2">
+              <dt className="flex flex-wrap items-baseline gap-x-1">
+                <RubyText text={t("check.selectedWord")} className="whitespace-nowrap" />
+                <RubyText text={"「" + selectedWord.word + "」"} className="font-extrabold" />
+              </dt>
+              <dd>
+                <RubyText text={selectedWord.easy} />
+              </dd>
+            </div>
+            <div className="min-w-0 rounded-xl bg-[#ecfdf3] p-2">
+              <dt className="flex flex-wrap items-baseline gap-x-1">
+                <RubyText text={t("check.correctWord")} className="whitespace-nowrap" />
+                <RubyText text={"「" + word.word + "」"} className="font-extrabold" />
+              </dt>
+              <dd>
+                <RubyText text={word.easy} />
+              </dd>
+            </div>
+          </dl>
+        </details>
       )}
       {answered && (
         <div className="flex justify-end">

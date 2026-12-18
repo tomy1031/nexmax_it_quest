@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { openStage } from "./helpers";
 
 /**
  * 仕事「チャットで 質問：エラーを 先輩に 聞く」（docs/design/09_チケットと朝礼.md §12）を 最初から 最後まで 通す。
@@ -93,7 +94,7 @@ async function ask(page: Page) {
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "false");
   await expect(page.getByTestId("shitsumon-item-error")).toHaveAttribute("data-status", "missing");
   await expect(page.getByTestId("shitsumon-item-onegai")).toHaveAttribute("data-status", "missing");
-  await expect(page.getByTestId("shitsumon-fix")).toContainText("そのまま");
+  await expect(page.getByTestId("shitsumon-fix")).toContainText("エラーを コピー");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/shitsumon-ask-3-fail.png` });
   // 3回目: エラーの 文を コピーして 貼る・お願いを ていねいに
@@ -150,8 +151,7 @@ test("チャットで 先輩に 質問する ステージを 最初から 最後
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  await page.goto("/stage/shitsumon?fast=1");
-  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  await openStage(page, "/stage/shitsumon?fast=1");
 
   const seen = new Set<string>();
   const panels: string[] = [];

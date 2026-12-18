@@ -3,7 +3,7 @@ import ameJson from "@content/stages/ame.json";
 import { playSfx } from "@/lib/audio";
 import { placePlayer, player } from "@/three/player";
 import { onFx } from "@/stages/events";
-import { usePlay } from "@/stages/play-store";
+import { probes, usePlay } from "@/stages/play-store";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
@@ -24,6 +24,7 @@ import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect } from "@/three/layout";
+import { homeFinishes, quilt } from "./home-finishes";
 
 /**
  * 自宅（朝）。1K の部屋（tomy さん 2026-11-23「ソファ、テレビ、簡易キッチン、風呂やトイレ、玄関があったり、生活感のあるように」）。
@@ -105,6 +106,8 @@ const UMBRELLA_STAND: [number, number, number] = [2.35, 0, 2.0];
  * 玄関に 傘立てを 置き、押すと 傘を 持つ（fx take-umbrella）。カレンダーは 雨の 朝の 日（入社式の 印は 無し）。
  * night: 入社式の 前の 日の 夜（ステージ1の s00-yoru。地図の 画面で 行き方を 調べる。docs/design/21_行き方を調べる.md）。
  * ステージ1では、夜に 決めた 家を 出る 時間を 玄関の ドアの メモ（3D）に 出す（朝も 見える。必ず守るルール10）。
+ * 夜は カレンダーが 3月31日（入社式の 前の 日）、目覚ましは 台本の 時刻（21:00）。fx go-to-bed で 明かりを 消して ベッドで 寝る
+ * （日付と 時間が 進んだ ことが 分かる ように。tomy さん 2026-12-16。docs/design/21_行き方を調べる.md §1-1）。
  */
 export function HomeScene({
   rain = false,
@@ -169,6 +172,9 @@ export function HomeScene({
     [],
   );
 
+  // 3D の 目覚ましの 時刻（台本の time-card・sleep が 決める。決めて いなければ 夜は 21:00、朝は 7:00）
+  const clock = usePlay((s) => s.clock) ?? (night ? "21:00" : "7:00");
+  const [lightsOff, setLightsOff] = useState(false);
   // はじめ（目覚まし）は、ベッドで寝ている。fx wake-up で起きて、ベッドの横に立つ
   const [sleeping, setSleeping] = useState(() => usePlay.getState().sectionId === "s01-wake");
   useEffect(() => {
@@ -177,6 +183,15 @@ export function HomeScene({
       if (sleeping) player.pose = { kind: "sleep", pos: SLEEP_POS, yaw: 0 };
     }, 0);
     const off = onFx((id) => {
+      if (id === "go-to-bed") {
+        // 前の 日の 夜: 明かりを 消して、ベッドで 寝る
+        setSleeping(true);
+        setLightsOff(true);
+        player.target = null;
+        player.path = [];
+        player.pose = { kind: "sleep", pos: SLEEP_POS, yaw: 0 };
+        return;
+      }
       if (id !== "wake-up") return;
       setSleeping(false);
       placePlayer(-1.35, -1.3, Math.PI / 2);
@@ -202,6 +217,8 @@ export function HomeScene({
       ]),
     [],
   );
+  const linen = useMemo(() => quilt(sleeping), [sleeping]);
+  useEffect(() => () => linen.dispose(), [linen]);
   const room = useMemo(() => {
     const p = [
       // 床の下地（部屋と廊下は WoodFloor に木目フローリングを貼る。おふろ・トイレ・玄関はそのまま）
@@ -212,9 +229,10 @@ export function HomeScene({
       box(1.45, 0.1, 1.75, "#bdb8ae", { pos: [2.6, -0.11, 1.35] }),
       box(1.3, 0.04, 0.06, "#9f998e", { pos: [2.55, 0.0, 0.52] }),
       // 外の かべ（おく・左・右は 高く、手前は ひくい）
-      box(6.55, WALL, 0.15, "#fff8e8", { pos: [0, WALL / 2, -2.875] }),
-      box(0.15, WALL, 5.15, "#fffaef", { pos: [-3.275, WALL / 2, -0.3] }),
-      box(0.15, WALL, 5.15, "#fffaef", { pos: [3.275, WALL / 2, -0.3] }),
+      box(3.875, WALL, 0.15, "#94ad99", { pos: [-1.3375, WALL / 2, -2.875] }),
+      box(2.675, WALL, 0.15, "#f6e0c8", { pos: [1.9375, WALL / 2, -2.875] }),
+      box(0.15, WALL, 5.15, "#f6e4cf", { pos: [-3.275, WALL / 2, -0.3] }),
+      box(0.15, WALL, 5.15, "#f6e4cf", { pos: [3.275, WALL / 2, -0.3] }),
       box(6.55, 0.32, 0.15, "#faefdb", { pos: [0, 0.16, 2.275] }),
       // 白い幅木（かべの下のふちどり。立体感を出す）
       box(5.1, 0.07, 0.025, "#f4ead8", { pos: [-0.65, 0.035, -2.79] }),
@@ -232,15 +250,23 @@ export function HomeScene({
       box(1.7, 0.08, 0.1, "#ffffff", { pos: [-0.3, 2.12, -2.78] }),
       box(1.7, 0.08, 0.1, "#ffffff", { pos: [-0.3, 0.98, -2.78] }),
       box(0.06, 1.1, 0.08, "#ffffff", { pos: [-0.3, 1.55, -2.76] }),
-      box(2.1, 0.05, 0.08, "#dfd6c8", { pos: [-0.3, 2.22, -2.72] }),
+      cyl(0.025, 1.98, "#c79552", { pos: [-0.3, 2.22, -2.7], rot: [0, 0, Math.PI / 2] }),
       // 朝の光に、布のひだと机の手帳が浮かぶ。窓ぎわのクリック領域は変えない。
-      ...[-1.28, 0.58].flatMap((x) =>
-        Array.from({ length: 7 }, (_, i) =>
-          box(0.051, 1.25, i % 2 ? 0.052 : 0.09, i % 2 ? "#77b79f" : "#afe0bd", {
-            pos: [x + (i - 3) * 0.05, 1.6, -2.7],
-          }),
+      // 日付を隠さない幅のドレープ。すそにゆるい波を付ける。
+      ...[-1.05, 0.45].flatMap((x) =>
+        Array.from({ length: 5 }, (_, i) =>
+          cyl(
+            0.038,
+            1.226 - (i % 2) * 0.018,
+            i % 2 ? "#658651" : "#88a669",
+            {
+              pos: [x + (i - 2) * 0.063, 1.566, -2.702 - (i % 2) * 0.017],
+            },
+            7,
+          ),
         ),
       ),
+      ...homeFinishes(low),
       block(0.18, 0.017, 0.22, "#1a5365", { pos: [-0.69, 0.72, -2.29] }),
       block(0.166, 0.012, 0.207, "#fff4d9", { pos: [-0.685, 0.737, -2.29] }),
       block(0.015, 0.012, 0.173, "#c68636", { pos: [-0.64, 0.749, -2.29], rot: [0, -0.15, 0] }),
@@ -254,7 +280,6 @@ export function HomeScene({
       // せんたく機は 日本の 3D 素材（home/washer。下の JpProp）
       // おふろ: 湯ぶね・お湯・せんめん台
       block(1.2, 0.55, 0.72, "#ffffff", { pos: [2.57, 0, -2.42] }),
-      box(1.05, 0.04, 0.58, "#a8dcf0", { pos: [2.57, 0.5, -2.42] }),
       block(0.4, 0.75, 0.3, "#ffffff", { pos: [3.0, 0, -1.25] }),
       box(0.03, 0.5, 0.36, "#d8eef8", { pos: [3.18, 1.3, -1.25] }),
       // トイレの紙
@@ -290,11 +315,28 @@ export function HomeScene({
       box(0.05, 0.05, 0.14, "#e6c45c", { pos: [3.12, 1.0, 1.08] }),
     ];
     return merge(p);
-  }, []);
+  }, [low]);
+  useEffect(() => () => room.dispose(), [room]);
 
   return (
     <>
-      <Lights preset="room" />
+      {lightsOff ? (
+        <Lights preset="room-off" />
+      ) : dark ? (
+        <>
+          <hemisphereLight args={["#e4e4ff", "#a699af", 1.43]} />
+          <directionalLight position={[2, 8, 4]} intensity={0.95} color="#dfe5ff" />
+          <pointLight
+            position={[-1.45, 1.36, -2.16]}
+            intensity={3.45}
+            distance={5.8}
+            color="#ffbf78"
+          />
+          <ambientLight intensity={0.36} color="#ffdfc2" />
+        </>
+      ) : (
+        <Lights preset={rain ? "rain" : "room"} />
+      )}
       <color attach="background" args={[dark ? "#3d4a72" : "#d8f3ff"]} />
       <mesh geometry={room} material={FLAT} />
       {/* 軽量な木目フローリング（部屋＋ろうか） */}
@@ -416,8 +458,13 @@ export function HomeScene({
       />
       <Prop url="home/toilet" position={[2.95, 0, -0.2]} rotationY={-Math.PI / 2} />
       <Poster kind="osaka" position={[-2.45, 1.75, -2.79]} />
-      <WindowView rain={rain} night={dark} />
-      <Calendar day={rain ? AME_DAY : yubin ? YUBIN_DAY : undefined} />
+      {/* 同じ部屋が使い回されても、窓の絵は新しい時刻・天気で描き直す。 */}
+      <WindowView
+        key={`${dark ? "night" : "day"}-${rain ? "rain" : "dry"}`}
+        rain={rain}
+        night={dark}
+      />
+      <Calendar day={rain ? AME_DAY : yubin ? YUBIN_DAY : undefined} eve={night} />
       {yubin && <YubinHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (
@@ -430,13 +477,8 @@ export function HomeScene({
           <HomeUmbrellaStand position={UMBRELLA_STAND} taken={umbrellaTaken} />
         </Interactable>
       )}
-      {sleeping && (
-        // かけぶとん（寝ている間だけ。むねから足まで）
-        <mesh position={[SLEEP_POS[0], 0.72, BED[1] + 0.55]} raycast={() => null}>
-          <boxGeometry args={[1.25, 0.16, 1.05]} />
-          <meshStandardMaterial color="#9cc3e6" roughness={0.9} />
-        </mesh>
-      )}
+      {/* 起床後も同じ掛け布団。就寝時だけ足元を持ち上げる。 */}
+      <mesh geometry={linen} position={[BED[0], 0, 0]} material={FLAT} raycast={() => null} />
 
       {/* 目覚まし時計（画面は 手前 +z を向く）。アップの間は歩けないので、その場で合図を出す */}
       <Interactable
@@ -453,14 +495,15 @@ export function HomeScene({
             position={[0.063, 0.065, 0]}
             rotation={[0, Math.PI / 2, 0]}
             emissive
-            deps={[ringing, blink]}
+            deps={[ringing, blink, clock]}
             draw={(ctx, w, h) => {
+              probes.clock = clock;
               ctx.fillStyle = "#0b0b0e";
               ctx.fillRect(0, 0, w, h);
               ctx.fillStyle = ringing && !blink ? "#4a1414" : "#ff3b2f";
-              ctx.font = `800 ${h * 0.8}px monospace`;
+              ctx.font = `800 ${h * (clock.length > 4 ? 0.7 : 0.8)}px monospace`;
               ctx.textAlign = "center";
-              ctx.fillText("7:00", w / 2, h * 0.82);
+              ctx.fillText(clock, w / 2, h * 0.82);
             }}
           />
         </group>
@@ -722,18 +765,28 @@ function drawRainOnGlass(ctx: CanvasRenderingContext2D, w: number, h: number) {
 /**
  * カレンダー（入社式の日に赤い丸。ゲームの中の日 = 4月1日）。
  * day（"MM-DD"）を わたすと その 日に 赤い 丸（雨の 朝）。入社式の 字は 出さない。
+ * eve: 入社式の 前の 日の 夜（3月31日。赤い 丸は 無く、下に「あしたは 入社式」）。朝の 場面では 4月1日に めくれて いる。
  */
-function Calendar({ day }: { day?: string }) {
+function Calendar({ day, eve = false }: { day?: string; eve?: boolean }) {
   const base = gameDate();
   const [dm, dd] = (day ?? "").split("-").map(Number);
-  const d = day && dm && dd ? new Date(base.getFullYear(), dm - 1, dd) : base;
+  const d = eve
+    ? new Date(base.getFullYear(), base.getMonth(), base.getDate() - 1)
+    : day && dm && dd
+      ? new Date(base.getFullYear(), dm - 1, dd)
+      : base;
   return (
     <CanvasPanel
       width={0.5}
       height={0.6}
       ppm={600}
       position={[-1.45, 1.75, -2.797]}
+      fontText={
+        t("home.calMonth", { m: d.getMonth() + 1 }) + t(eve ? "home.calNoteEve" : "home.calNote")
+      }
+      deps={[eve, day]}
       draw={(ctx, w, h) => {
+        probes.calendar = `${d.getMonth() + 1}-${d.getDate()}`;
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, w, h);
         // 上の帯（月）。濃い地なので字とふりがなは白
@@ -750,6 +803,15 @@ function Calendar({ day }: { day?: string }) {
         ctx.font = `800 ${h * 0.34}px ${FONT_FAMILY}`;
         ctx.textAlign = "center";
         ctx.fillText(String(d.getDate()), w / 2, h * 0.66);
+        if (eve) {
+          drawRuby(ctx, t("home.calNoteEve"), w / 2, h * 0.92, {
+            size: h * 0.075,
+            color: "#c8323c",
+            rubyColor: "#c8323c",
+            align: "center",
+          });
+          return;
+        }
         ctx.strokeStyle = "#e0323c";
         ctx.lineWidth = h * 0.02;
         ctx.beginPath();

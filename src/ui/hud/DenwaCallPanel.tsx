@@ -3,6 +3,7 @@ import type { DengonCall } from "@/content/schema";
 import { liveAvailable, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
+import { hasSpeechTranscript, requestsReplay } from "@/lib/talk-feedback";
 import {
   CALL_REPLAYS_BEFORE_TEXT,
   judgeCallTurn,
@@ -51,6 +52,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
   const [result, setResult] = useState<CallJudge | null>(null);
   const [note, setNote] = useState<"liveFail" | "noVoice" | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const [notHeard, setNotHeard] = useState(false);
 
   const conn = useRef<LiveConn | null>(null);
   const modeRef = useRef<Mode>("text");
@@ -148,14 +150,32 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
 
   /** 学生の 答え（言った・書いた 文）を 見る。 */
   const answer = useCallback(
-    (text: string) => {
+    (text: string, kind: "speak" | "write") => {
+      if (phaseRef.current !== (kind === "speak" ? "judging" : "you")) return;
+      if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
       const you = call.turns[turnRef.current]?.you;
       if (!you) return;
+      const missed = kind === "speak" && !hasSpeechTranscript(text);
+      setNotHeard(missed);
+      if (missed) {
+        setResult(null);
+        setPhaseBoth("you");
+        return;
+      }
+      // 聞き返しは失敗にしない。同じ会話を再生し、相手の言葉があるときだけ数える。
+      const i = turnRef.current;
+      if (call.turns[i]?.lines.length && requestsReplay(text)) {
+        setResult(null);
+        if (kind === "write") setDraft("");
+        setReplays((r) => ({ ...r, [i]: (r[i] ?? 0) + 1 }));
+        speakTurn(i);
+        return;
+      }
       const r = judgeCallTurn(text, you);
       setResult(r);
       // 先生の 画面へ: 1回 答えるごとに 1行（する ことの 名前 = label、言った・書いた 文 = answer）
       logAnswer({
-        kind: "speak",
+        kind,
         itemId: `denwa:${call.id}:${turnRef.current}`,
         label: you.task,
         answer: text.trim(),
@@ -172,11 +192,13 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
       setPhaseBoth("caller");
       window.setTimeout(() => goTurn(next), 700);
     },
-    [call, goTurn],
+    [call, goTurn, speakTurn],
   );
 
   /** Live が 切れた・つながらない → ブラウザの 声（無ければ 字）で 続ける。 */
   const fallBack = useCallback(() => {
+    if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
+    setSpeaking(false);
     conn.current?.close();
     conn.current = null;
     setNote("liveFail");
@@ -200,7 +222,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
           else if (phaseRef.current === "judging") {
             // 聞きとった 文字が 返事より あとに 届く ことが あるので、少し 待ってから 見る
             if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
-            judgeTimer.current = window.setTimeout(() => answer(heardRef.current), 500);
+            judgeTimer.current = window.setTimeout(() => answer(heardRef.current, "speak"), 500);
           }
           return;
         case "closed":
@@ -258,6 +280,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
     heardRef.current = "";
     setHeard("");
     setResult(null);
+    setNotHeard(false);
     conn.current.talkStart();
     setPhaseBoth("talking");
   };
@@ -267,7 +290,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
     setPhaseBoth("judging");
     // 返事が 来ない ときも 止まらない ように
     if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
-    judgeTimer.current = window.setTimeout(() => answer(heardRef.current), 9000);
+    judgeTimer.current = window.setTimeout(() => answer(heardRef.current, "speak"), 9000);
   };
 
   const you = call.turns[turn]?.you;
@@ -462,6 +485,15 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                 )}
               </span>
             </div>
+            {notHeard && (
+              <p
+                className="text-sm font-bold text-[#57606a]"
+                role="status"
+                data-testid="call-recognition"
+              >
+                <RubyText text={t("talk.feedback.recognition")} />
+              </p>
+            )}
             {result && (
               <p className="font-extrabold" data-testid="call-verdict" data-ok={String(result.ok)}>
                 <span className={result.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}>
@@ -489,7 +521,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();
-                    if (draft.trim()) answer(draft);
+                    if (draft.trim()) answer(draft, "write");
                   }
                 }}
                 data-testid="call-input"
@@ -498,7 +530,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                 type="button"
                 className="btn btn-primary"
                 disabled={phase !== "you" || !draft.trim()}
-                onClick={() => answer(draft)}
+                onClick={() => answer(draft, "write")}
                 data-testid="call-send"
               >
                 <RubyText text={t("denwaAdv.send")} />

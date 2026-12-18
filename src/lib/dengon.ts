@@ -31,13 +31,30 @@ export function normalize(s: string): string {
   return s.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 }
 
+/** 伝言メモの折り返し期限。午後の正時なので、分の数字や午前の同じ時刻では代用しない。 */
+function matchesDeadline(text: string, hours: readonly string[]): boolean {
+  const s = text
+    .replace(/よじ/g, "4:00")
+    .replace(/ろくじ/g, "6:00")
+    .replace(/十六/g, "16")
+    .replace(/十八/g, "18")
+    .replace(/四/g, "4")
+    .replace(/六/g, "6")
+    .replace(/[零〇]/g, "0");
+  // 4時、午後四時、16:00 等を許す。曖昧な二つの時刻、半、30分、日付の数字等は通さない。
+  const deadline =
+    /^(?:(?:今日|本日|きょう)の?)?(?:午後|ごご|夕方|pm)?(\d{1,2})(?::00|(?:時|じ)(?:0{1,2}(?:分|ぷん|ふん))?)?(?:pm)?(?:まで)?(?:に)?(?:お?電話|でんわ|折り返し|連絡)?(?:を)?(?:ください|お願いします|おねがいします|です)?[。.!！]?$/.exec(
+      s,
+    );
+  return Boolean(deadline && hours.includes(String(Number(deadline[1]))));
+}
+
 /** 1つの 欄の 判定。 */
 export function judgeDengonField(text: string, field: DengonField): DengonStatus {
   const s = normalize(text);
   if (!s) return "missing";
   if (field.digits !== undefined && s.replace(/\D/g, "") !== field.digits) return "missing";
-  if (field.nums && !(s.match(/\d+/g) ?? []).some((n) => field.nums!.includes(String(Number(n)))))
-    return "missing";
+  if (field.nums && !matchesDeadline(s, field.nums)) return "missing";
   const has = (group: string[]) => group.some((w) => s.includes(normalize(w)));
   if (field.must && !field.must.every(has)) return "missing";
   if (field.good && !field.good.every(has)) return "partial";

@@ -1,7 +1,11 @@
+import { LoadingStrip } from "@/ui/LoadingMeter";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { outfitEvent } from "@/lib/outfit";
 import { useGame } from "@/lib/store";
+import { experienceSkip, AME_DELAY_SECTION } from "@/lib/stage-experiences";
+import { mustStopAt } from "@/stages/lock-gate";
+import ame from "@content/stages/ame.json";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { t, type UiKey } from "@/lib/t";
@@ -22,7 +26,7 @@ import {
   MenuIconWords,
 } from "@/ui/icons";
 import { NMChat } from "@/ui/hud/NMChat";
-import { RouteMap } from "@/ui/hud/RouteMap";
+import { CommuteGuide } from "@/ui/hud/CommuteGuide";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
@@ -46,8 +50,14 @@ type View =
   | "certs";
 
 /** いつでも開けるメニュー（企画メモ「メニューから NMChat・路線図をいつでも確認可能に」）。 */
-export function Menu({ onClose }: { onClose: () => void }) {
-  const [view, setView] = useState<View>("list");
+export function Menu({
+  onClose,
+  initialMap = false,
+}: {
+  onClose: () => void;
+  initialMap?: boolean;
+}) {
+  const [view, setView] = useState<View>(initialMap ? "routemap" : "list");
   const [, navigate] = useLocation();
   const inventory = useGame((s) => s.inventory);
   const balance = useGame((s) => s.icocaBalance);
@@ -55,6 +65,36 @@ export function Menu({ onClose }: { onClose: () => void }) {
   const [openTip, setOpenTip] = useState<string | null>(null);
   const [openWhy, setOpenWhy] = useState<string | null>(null);
   const [settings, setSettings] = useState(false);
+  const [skipPending, setSkipPending] = useState(false);
+  const [skipBlocked, setSkipBlocked] = useState(false);
+  const skip = usePlay((s) => (s.lock || s.ended ? null : experienceSkip(s.stageId, s.sectionId)));
+
+  const skipExperience = async () => {
+    if (!skip || skipPending) return;
+    if (skip === "later") return navigate("/stages");
+    const start = usePlay.getState().sectionId;
+    setSkipPending(true);
+    const blocked = await mustStopAt(
+      "ame",
+      ame.sections.map((s) => s.id),
+      AME_DELAY_SECTION,
+    );
+    setSkipPending(false);
+    const current = usePlay.getState();
+    if (current.stageId !== "ame" || start !== current.sectionId || current.lock) return;
+    if (blocked) return setSkipBlocked(true);
+    const saved = useGame.getState().stages.ame;
+    const omitted = start === "a01-kasa" ? ["a01-kasa", "a02-street"] : ["a02-street"];
+    useGame
+      .getState()
+      .setSkippedExperiences("ame", [
+        ...new Set([...(saved?.skippedExperiences ?? []), ...omitted]),
+      ]);
+    const query = new URLSearchParams(window.location.search);
+    query.set("from", AME_DELAY_SECTION);
+    onClose();
+    navigate(`/stage/ame?${query}`);
+  };
 
   // 台本が「スーツに 着がえる」を 待って いる（入社式の 会場。docs/design/12_1日目の流れ.md §1-1-2）
   const waitingOutfit = usePlay((s) => s.waitingFor?.startsWith("outfit:") ?? false);
@@ -65,6 +105,17 @@ export function Menu({ onClose }: { onClose: () => void }) {
     if (view === "avatar") questEvents.emit(outfitEvent(useGame.getState().avatar.outfit));
     setView("list");
   };
+
+  if (view === "routemap") {
+    return (
+      <div
+        className="pointer-events-auto absolute inset-0 z-30 grid place-items-center bg-[#23434a]/45 p-2"
+        data-testid="menu"
+      >
+        <CommuteGuide referenceOnly onDone={initialMap ? onClose : back} />
+      </div>
+    );
+  }
 
   return (
     <div
@@ -77,6 +128,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
       }}
       data-testid="menu"
     >
+      {skipPending && <LoadingStrip />}
       {/* 設定は、ページを移らず上に重ねて開く（閉じたら同じ場面にもどる） */}
       {settings && (
         <div className="absolute inset-0 z-40" data-testid="menu-settings">
@@ -116,6 +168,22 @@ export function Menu({ onClose }: { onClose: () => void }) {
         </button>
 
         <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-3 pt-3 pb-4">
+          {view === "list" && skip && (
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-white/80 p-2.5">
+              <button
+                type="button"
+                className="btn btn-sub"
+                data-testid="skip-stage-experience"
+                disabled={skipPending}
+                onClick={() => void skipExperience()}
+              >
+                <RubyText text={t(skip === "later" ? "experience.later" : "experience.rainSkip")} />
+              </button>
+              <span className="text-sm font-bold" role="status">
+                <RubyText text={t(skipBlocked ? "experience.locked" : "experience.note")} />
+              </span>
+            </div>
+          )}
           {view === "list" && (
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
               <Tile
@@ -126,8 +194,9 @@ export function Menu({ onClose }: { onClose: () => void }) {
               />
               <Tile
                 icon={<MenuIconMap className="h-12 w-12" />}
-                label={t("menu.routemap")}
+                label={t("nav.menu")}
                 tone="bg-[linear-gradient(180deg,#88d4ff_0%,#5eb6fa_62%,#4da0ef_100%)] border-[#b3e4ff] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(36,112,188,0.22),0_6px_14px_rgba(77,160,239,0.28)]"
+                testid="menu-navigation"
                 onClick={() => setView("routemap")}
               />
               <Tile
@@ -193,11 +262,6 @@ export function Menu({ onClose }: { onClose: () => void }) {
             </div>
           )}
           {view === "nmchat" && <NMChat mode="view" onDone={() => setView("list")} />}
-          {view === "routemap" && (
-            <div className="rounded-2xl border-2 border-[#e6d4b3] bg-white p-2">
-              <RouteMap />
-            </div>
-          )}
           {view === "memo" && <MemoList />}
           {view === "items" && (
             <div className="flex flex-col gap-3">
@@ -388,6 +452,7 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "mail", label: "nittei.certStage" },
   { id: "security", label: "security.certStage" },
   { id: "irai", label: "irai.certStage" },
+  { id: "ticket", label: "tkt.certStage" },
   { id: "shitsumon", label: "shitsumon.certStage" },
   { id: "denwa-adv", label: "denwaAdv.certStage" },
   { id: "shitsumon-adv", label: "shitsumonAdv.certStage" },

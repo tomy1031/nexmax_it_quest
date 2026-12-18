@@ -6,7 +6,10 @@ import { trustFromVerdict } from "@/lib/trust-cup";
 import { useGame } from "@/lib/store";
 import { outfitBranch, outfitEvent } from "@/lib/outfit";
 import { planTrip, tripVars } from "@/lib/commute";
-import { objectiveHintLevel } from "@/lib/hint-ladder";
+import { RECOMMENDED_LEAVE } from "@/lib/guided-commute";
+import { objectiveAutomaticHintCount, objectiveHintLevel } from "@/lib/hint-ladder";
+import { gameDate } from "@/lib/season";
+import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
 import { WORDS } from "@/lib/words";
@@ -112,9 +115,15 @@ export class StageRunner {
     );
     // 最初の場面から始めるときは、前に遊んだときの 持ち物（定期券など）を消す
     // （「最初から」で定期券が残り、券売機で チャージしか えらべなかった。tomy さん 2026-11-23）
-    if (index === 0) useGame.getState().resetRun();
-    // 前の 日の 夜に 決めた 家を 出る 時間（%leave%・%train%・%arrive%。docs/design/21_行き方を調べる.md）
-    const leaveAt = useGame.getState().leaveAt;
+    if (index === 0) {
+      if (!isOptionalStageExperience(stage.id)) useGame.getState().resetRun();
+      if (useGame.getState().stages[stage.id]?.skippedExperiences?.length)
+        useGame.getState().setSkippedExperiences(stage.id, []);
+    }
+    // 新しい入社初日は準備済みの時刻で進む。前の版で保存した時刻は再開時に保つ。
+    const savedLeave = useGame.getState().leaveAt;
+    const leaveAt = savedLeave ?? (stage.id === "stage1" ? RECOMMENDED_LEAVE : undefined);
+    if (leaveAt && !savedLeave) useGame.getState().setLeaveAt(leaveAt);
     if (leaveAt) usePlay.setState({ vars: { ...usePlay.getState().vars, ...tripVars(leaveAt) } });
     // 着がえの場面より あとから始めたのに 寝巻きのままなら、スーツにする（駅で寝巻きにならないように）。
     // 着がえで 自分で 選んだ 服は そのまま（服は どれでも 選べる。tomy さん 2026-12-11）
@@ -126,7 +135,9 @@ export class StageRunner {
     if (dressAt >= 0 && index > dressAt && useGame.getState().avatar.outfit === "pajama")
       useGame.getState().setAvatar({ outfit: "suit" });
     // 途中から始めたときは、前の場面までの「やること」を そろえておく
+    const skipped = useGame.getState().stages[stage.id]?.skippedExperiences ?? [];
     for (const s of stage.sections.slice(0, index)) {
+      if (skipped.includes(s.id)) continue;
       for (const b of s.beats) {
         if (b.t === "todo-add") addTodo(b.id, b.text);
         if (b.t === "todo-done") doneTodo(b.id);
@@ -153,7 +164,10 @@ export class StageRunner {
         jumped = false;
         await this.enterSection(section, section.chapter !== lastChapter, reset);
         lastChapter = section.chapter;
-        await this.runBeats(section.beats);
+        // 最初の こまの 日付と 時間の 札は、enterSection の 中で もう 出した
+        await this.runBeats(
+          section.beats[0]?.t === "time-card" ? section.beats.slice(1) : section.beats,
+        );
         // 台本に word-check が なければ、場面の 終わりに 出す
         await this.wordCheck();
         useGame.getState().finishSection(stage.id, section.id);
@@ -203,6 +217,13 @@ export class StageRunner {
     if (!sameScene) {
       await this.waitScene();
     }
+    // 場面の 始めの 幕（日付と 時間の 札）は、章の 札・ことばの 予告より 前に 出す。
+    // 札が 無ければ、前の 場面で 寝た あとの 暗い 幕を ここで 消す（いつまでも 暗く ならない ように）
+    // （止めた 古い 台本が 3D の 待ちの 15秒の 後に ここへ 来る ことが あるので、先に 確かめる）
+    this.check();
+    const first = section.beats[0];
+    if (first?.t === "time-card") await this.runBeat(first);
+    else usePlay.setState({ curtain: false });
     if (newChapter) {
       await this.sleep(1600);
       usePlay.setState({ chapterBanner: null });
@@ -336,14 +357,22 @@ export class StageRunner {
           },
           hintLevel: 0,
         });
-        // 3段の ヒント（ladder）が あれば 3段、無ければ 今までの hints の 数（docs/design/12_1日目の流れ.md §3-1）
-        this.startHints(beat.ladder ? 3 : (beat.hints?.length ?? 0));
+        // 判断の 3段目を 見たと、タイマーだけで 記録 しない。
+        this.startHints(objectiveAutomaticHintCount(beat.ladder, beat.hints?.length ?? 0));
         return;
       case "clear-objective":
         this.clearHints();
         usePlay.setState({ objective: null, hintLevel: 0 });
         return;
       case "wait": {
+        // s06 の途中で画面を閉じても、買った定期券や済んだチャージをやり直さない。
+        if (
+          this.opts.stage.id === "stage1" &&
+          ((beat.event === "ticket:purchased" &&
+            useGame.getState().inventory.includes("icoca-pass")) ||
+            (beat.event === "ticket:charged" && useGame.getState().icocaBalance > 0))
+        )
+          return;
         for (;;) {
           // 服を 待つ ときは、もう その 服なら 待たない（メニューで 先に 着がえた・着がえの 画面を 閉じた あと）
           if (
@@ -535,6 +564,36 @@ export class StageRunner {
         await this.waitFor("next");
         this.check();
         usePlay.setState({ dream: null, dayClock: null });
+        return;
+      }
+      case "time-card": {
+        const base = gameDate();
+        const date = new Date(base.getFullYear(), base.getMonth(), base.getDate() + beat.day);
+        usePlay.setState({
+          dream: [],
+          dreamImage: null,
+          dreamTitle: null,
+          timeCard: { date, time: beat.time, lead: beat.lead, note: beat.note },
+          clock: beat.time,
+        });
+        await this.waitFor("next");
+        this.check();
+        usePlay.setState({ dream: null, timeCard: null, curtain: false });
+        return;
+      }
+      case "sleep": {
+        // テスト（fast）でも 写真を とれる ように 少し 長く 残す
+        const ms = this.opts.fast ? 6000 : (beat.ms ?? 5200);
+        usePlay.setState({
+          dream: [],
+          dreamImage: null,
+          dreamTitle: null,
+          sleep: { from: beat.from, to: beat.to, ms },
+          clock: beat.from,
+        });
+        await new Promise((r) => window.setTimeout(r, ms));
+        this.check();
+        usePlay.setState({ dream: null, sleep: null, curtain: true, clock: beat.to });
         return;
       }
       case "word-check":

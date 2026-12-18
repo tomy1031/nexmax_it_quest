@@ -1,15 +1,26 @@
-import { lazy, Suspense, useEffect } from "react";
-import { Redirect, Route, Router, Switch } from "wouter";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Redirect, Route, Router, Switch, useLocation, useSearch } from "wouter";
 import { TitleScreen } from "@/app/TitleScreen";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { StoryScreen } from "@/app/StoryScreen";
-import { StageSelect } from "@/app/StageSelect";
+import { LoadingScreen } from "@/ui/LoadingMeter";
 import { useSetupComplete } from "@/app/use-setup";
-import { ROUTER_BASE } from "@/lib/env";
+import { isDevelopmentServer, isSupabaseConfigured, ROUTER_BASE } from "@/lib/env";
+import { useAuth } from "@/lib/auth";
+import { useExperienceAccess } from "@/lib/experience-access";
+import {
+  clearLoginDestination,
+  getLoginDestination,
+  readLoginReturn,
+  storeLoginDestination,
+  type LoginReturnOutcome,
+} from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
-import { t } from "@/lib/t";
 import { Cheers } from "@/ui/Cheers";
 
+const StageSelect = lazy(() =>
+  import("@/app/StageSelect").then((m) => ({ default: m.StageSelect })),
+);
 const DiveScreen = lazy(() => import("@/app/DiveScreen"));
 const StageScreen = lazy(() => import("@/app/StageScreen"));
 const CertificatePage = lazy(() => import("@/app/CertificatePage"));
@@ -27,22 +38,47 @@ const JikoTimeScreen = lazy(() =>
 );
 // 単語 セットと 単語 テスト（授業で 配る 20語。docs/design/04_ことばと読む補助.md §12）
 const WordSetsScreen = lazy(() => import("@/app/WordSetsScreen"));
+const SkitScreen = lazy(() => import("@/app/SkitScreen"));
+const KoeTimeScreen = lazy(() =>
+  import("@/app/admin/KoeTime").then((m) => ({ default: m.KoeTimeScreen })),
+);
+const LiveReviewScreen = lazy(() =>
+  import("@/app/admin/LiveReviewScreen").then((m) => ({ default: m.LiveReviewScreen })),
+);
 
-function Loading() {
-  return (
-    <div className="grid h-full place-items-center text-white">
-      <p className="animate-pulse text-lg font-bold">{t("loading")}</p>
-    </div>
-  );
-}
-
-/** 必須の設定がそろうまで、ステージの画面には入れない（企画メモ「最初は設定ボタンのみ押下可能」）。 */
-function NeedSetup({ children }: { children: React.ReactNode }) {
+/** 本人確認が済むまで、体験の部品を表示しない。 */
+function NeedExperience({
+  children,
+  setup = false,
+}: {
+  children: React.ReactNode;
+  setup?: boolean;
+}) {
+  const access = useExperienceAccess();
   const ok = useSetupComplete();
-  return ok ? <>{children}</> : <Redirect to="/" />;
+  if (access === "checking") return <LoadingScreen />;
+  if (access !== "open" || (setup && !ok)) return <SaveDestination setup={access === "open"} />;
+  return <>{children}</>;
 }
+
+function SaveDestination({ setup }: { setup: boolean }) {
+  const [path, navigate] = useLocation();
+  const search = useSearch();
+  useEffect(() => {
+    const dest = storeLoginDestination(path, search);
+    navigate(setup && dest ? "/settings?setup=1" : "/", { replace: true });
+  }, [navigate, path, search, setup]);
+  return <LoadingScreen />;
+}
+
+// Supabase が URL の code を 消す 前に、ログインから 戻ったかを 覚える。
+const initialLoginReturn =
+  isSupabaseConfigured && typeof window !== "undefined"
+    ? readLoginReturn(window.location, ROUTER_BASE)
+    : null;
 
 export function App() {
+  const [loginReturn, setLoginReturn] = useState(initialLoginReturn);
   const textScale = useSettings((s) => s.textScale);
   useEffect(() => {
     document.documentElement.style.fontSize = `${16 * textScale}px`;
@@ -62,28 +98,32 @@ export function App() {
   // GitHub Pages では URL の頭にリポジトリの名前が付く（/nexmax_it_quest/stages など）
   return (
     <Router base={ROUTER_BASE}>
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<LoadingScreen />}>
         <Switch>
           <Route path="/" component={TitleScreen} />
           <Route path="/settings">
-            <SettingsScreen />
+            {loginReturn ? (
+              <LoginReturn outcome={loginReturn} onDone={() => setLoginReturn(null)} />
+            ) : (
+              <SettingsRoute />
+            )}
           </Route>
           <Route path="/story" component={StoryScreen} />
           <Route path="/dive">
-            <NeedSetup>
+            <NeedExperience setup>
               <DiveScreen />
-            </NeedSetup>
+            </NeedExperience>
           </Route>
           <Route path="/stages">
-            <NeedSetup>
+            <NeedExperience setup>
               <StageSelect />
-            </NeedSetup>
+            </NeedExperience>
           </Route>
           <Route path="/stage/:id">
             {(params) => (
-              <NeedSetup>
+              <NeedExperience setup>
                 <StageScreen stageId={params.id} />
-              </NeedSetup>
+              </NeedExperience>
             )}
           </Route>
           <Route path="/certificate/:id">
@@ -104,11 +144,22 @@ export function App() {
           </Route>
           <Route path="/words/:set">{(params) => <WordSetsScreen setId={params.set} />}</Route>
           <Route path="/words/:set/test">
-            {(params) => <WordSetsScreen setId={params.set} test />}
+            {(params) => (
+              <NeedExperience>
+                <WordSetsScreen setId={params.set} test />
+              </NeedExperience>
+            )}
           </Route>
+          {/* 宿題の スキット（単語 セットと 同じく、設定の 前でも 開ける。先生が 印刷する） */}
+          <Route path="/skits">
+            <SkitScreen />
+          </Route>
+          <Route path="/skits/:id">{(params) => <SkitScreen skitId={params.id} />}</Route>
           <Route path="/admin/jiko" component={JikoTimeScreen} />
+          <Route path="/admin/koe" component={KoeTimeScreen} />
+          <Route path="/admin/live-review" component={LiveReviewScreen} />
           <Route path="/admin" component={AdminScreen} />
-          <Route path="/factory" component={FactoryScreen} />
+          {isDevelopmentServer && <Route path="/factory" component={FactoryScreen} />}
           <Route>
             <Redirect to="/" />
           </Route>
@@ -118,4 +169,67 @@ export function App() {
       <Cheers />
     </Router>
   );
+}
+
+function SettingsRoute() {
+  const [, navigate] = useLocation();
+  const search = useSearch();
+  const ready = useSetupComplete();
+  if (new URLSearchParams(search).get("setup") !== "1") return <SettingsScreen />;
+  return (
+    <SettingsScreen
+      finishSetup={() => {
+        if (!ready) return;
+        const dest = getLoginDestination();
+        clearLoginDestination();
+        navigate(dest?.kind === "student" ? dest.path : "/", { replace: true });
+      }}
+    />
+  );
+}
+
+/** Keep the registered Supabase callback and restore only validated application routes. */
+function LoginReturn({ outcome, onDone }: { outcome: LoginReturnOutcome; onDone: () => void }) {
+  const [, navigate] = useLocation();
+  const authReady = useAuth((s) => s.ready || Boolean(s.problem));
+  const session = useAuth((s) => s.session);
+  const isAdmin = useAuth((s) => s.isAdmin);
+  const adminStatus = useAuth((s) => s.adminStatus);
+  const setup = useSetupComplete();
+  const finished = useRef(false);
+
+  useEffect(() => {
+    if (finished.current || (outcome === "success" && !authReady)) return;
+    const go = (path: string) => {
+      finished.current = true;
+      navigate(path, { replace: true });
+      onDone();
+    };
+    if (outcome !== "success" || !session) {
+      go(outcome === "cancelled" ? "/?login=cancelled" : "/?login=retry");
+      return;
+    }
+    const dest = getLoginDestination();
+    if (!dest) {
+      go("/");
+      return;
+    }
+    if (dest.kind === "teacher") {
+      if (adminStatus === "checking") return;
+      if (adminStatus === "unavailable") {
+        go("/?login=teacher-retry");
+        return;
+      }
+      clearLoginDestination();
+      go(isAdmin ? dest.path : "/?login=teacher-denied");
+      return;
+    }
+    if (!setup) {
+      go("/settings?setup=1");
+      return;
+    }
+    clearLoginDestination();
+    go(dest.path);
+  }, [outcome, authReady, session, isAdmin, adminStatus, setup, navigate, onDone]);
+  return <LoadingScreen />;
 }

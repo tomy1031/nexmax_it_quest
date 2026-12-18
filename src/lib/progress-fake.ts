@@ -18,6 +18,9 @@ import type { AvatarConfig } from "@/lib/store";
  *   itquest_jiko_roster の 代わり。docs/design/17_自己紹介.md）。jikoMissing なら 表が まだ 無い ときの 動き
  * - photoUploads・photoDeletes: 学生の 端末が 送った 顔写真・消した パス（Storage の itquest-photos の 代わり。テストが 見る）
  * - classPhotos: 先生の 画面が 読む 顔写真の URL（学生の id → URL。署名付き URL の 代わり。src/lib/photo-sync.ts）
+ * - skitRows: スキットの 発表の 記録（itquest_skit_records の 代わり。docs/design/04_ことばと読む補助.md §13）。
+ *   無い ときは 表が まだ 無い ときの 動き（先生の 端末だけに 残す）
+ * - koeRows: 「声で 言う（1分）」の 記録（itquest_koe_records の 代わり。§14）。無い ときは 表が まだ 無い ときの 動き
  */
 export interface FakeProgress {
   rows: (ProgressPayload & { profile_id: string })[];
@@ -34,6 +37,8 @@ export interface FakeProgress {
   photoUploads?: { path: string; type: string; size: number; width: number }[];
   photoDeletes?: string[];
   classPhotos?: Record<string, string>;
+  skitRows?: { profile_id: string; skit_id: string; status: string; updated_at: string }[];
+  koeRows?: { profile_id: string; set_id: string; record: unknown }[];
 }
 
 declare global {

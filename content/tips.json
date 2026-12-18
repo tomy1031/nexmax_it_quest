@@ -184,9 +184,9 @@
     {
       "id": "okureru-renraku",
       "title": "おくれる ときは 先に 連絡",
-      "text": "会社に おくれる ときは、始まる 前に 連絡します。",
-      "more": "何分 ぐらい おくれるかも 書きます。何も 言わないと、会社の 人が 心配します。",
-      "en": "If you will be late for work, contact your company before work starts. Also say about how many minutes late you will be. If you say nothing, people will worry.",
+      "text": "おくれそうだと 分かったら、すぐ 会社に 連絡します。",
+      "more": "まだ 着く 時間が 分からない ときは、次に いつ 連絡するかを 伝えます。",
+      "en": "Tell your team as soon as you think you might be late. Give an estimate if you can. If you do not know yet, let them know when you will update them.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },
@@ -310,9 +310,9 @@
     {
       "id": "review-reply",
       "title": "コメントには、必ず 返事を 書きます",
-      "text": "直したら「修正しました。ご確認 お願いします。」と 書きます。質問には、理由を 答えます。",
+      "text": "何を 直したかと、見て ほしい 所を 書きます。質問には 理由を 答えます。",
       "more": "前の 会社で、山田さんは「OK」と だけ 書きました。何を したか、だれも 分かりませんでした。",
-      "en": "After you fix something, write 'I fixed it. Please check it.' When someone asks a question, answer with the reason. At another company, Yamada only wrote 'OK'. Nobody knew what he had done.",
+      "en": "Write what you fixed and what you want the reviewer to check. When someone asks a question, answer with the reason. At another company, Yamada only wrote 'OK'. Nobody knew what he had done.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },
@@ -327,10 +327,10 @@
     },
     {
       "id": "nippo-ticket",
-      "title": "日報には チケットの 番号を 書きます",
+      "title": "日報は チケットを 見て 書きます",
       "text": "「がんばりました」だけでは、何を したか 分かりません。",
-      "more": "「#41の テストを しました」と 書くと、読む 人が カンバンで すぐ 見つけられます。",
-      "en": "A report that only says 'I did my best' tells nobody what you did. Write the ticket number, such as 'I tested #41', so the reader can find it on the kanban board at once.",
+      "more": "番号や 名前が あると、チームの 人が すぐ 見つけられます。まだの 仕事は、分けて 書きます。",
+      "en": "A report that only says 'I did my best' tells nobody what you did. Use a ticket number or task name so your team can find it. Separate completed work from what remains.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },
@@ -365,8 +365,8 @@
       "id": "shitsumon-kata",
       "title": "質問には 型が あります",
       "text": "① 今 お時間 よろしいですか ② したい こと ③ 試した こと ④ どう なったか ⑤ お願い",
-      "more": "④は エラーの 文を そのまま 貼ります。自分の ことばに しません。",
-      "en": "A good question has a pattern: (1) ask if they have time, (2) what you want to do, (3) what you already tried, (4) what happened, with the exact error message pasted, (5) your request. Do not retell the error in your own words.",
+      "more": "④は 名前や パスワードを 消して、必要な エラーの 文だけ 貼ります。",
+      "en": "Ask whether they have time. Say what you want to do, what you tried, what happened and what you need. Use an approved channel. Remove personal data, passwords and keys before sharing the relevant lines of an error message.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },
@@ -608,8 +608,8 @@
       "id": "yasumu-renraku",
       "title": "休む ときは、始まる 前に 連絡",
       "text": "体の 具合が 悪くて 休む ときは、仕事が 始まる 前に 会社に 連絡します。",
-      "more": "「すみません」・理由・「休みます」を 短く 書きます。電話か チャットかは、会社の 決まりを 見ましょう。",
-      "en": "When you are sick and take a day off, contact your company before work starts. Write it short: an apology, the reason, and that you will take the day off. Check your company's rule for phone or chat.",
+      "more": "休む 理由は 正直に。病気の 名前は 書かなくても いいです。会社が 決めた 方法で 知らせます。",
+      "en": "Follow the phone or chat rules at your workplace. Tell your team before work if you can. In this exercise, a brief, truthful statement that you feel unwell is enough. You need not name a condition or share any personal medical details.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },
@@ -913,9 +913,9 @@
     {
       "id": "jikan-mamoru",
       "title": "時間を 守る",
-      "text": "日本では、時間を 守る ことが 何よりも 大事です。約束の 時間の 10分 前に 着きましょう。",
-      "more": "1分でも 遅れたら 遅刻です。遅れる ときは、分かった ときに すぐ 連絡します。『何分 遅れるか』も 言います。",
-      "en": "In Japan, being on time matters more than almost anything. Arrive 10 minutes before the appointed time. Even 1 minute late is late. If you will be late, contact the person as soon as you know, and say how many minutes late you will be.",
+      "text": "約束の 時間に 間に合う ように、少し 早く 出ましょう。",
+      "more": "前の 日に 道と 時間を 調べます。遅れそうなら すぐ 連絡して、分かれば 何分 遅れるかも 伝えます。",
+      "en": "Check the route the day before and leave extra time to meet at the agreed time. Notify the right person as soon as you expect a delay. Give an estimate if you have one, and follow up if it changes.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },
@@ -959,8 +959,8 @@
       "id": "password-tsuyoi",
       "title": "強い パスワードと 2段階認証",
       "text": "長く、まぜて、使い回さない。付せんに 書いて 貼らない。",
-      "more": "名前・誕生日・1234 は すぐ 分かります。2段階認証が あれば、パスワードが もれても 入れません。",
-      "en": "Japan's Ministry of Internal Affairs and Communications suggests at least 10 characters mixing upper and lower case letters, numbers and symbols, and warns against names, birthdays, phone numbers, simple words and keyboard patterns. Use a different password for each service, and do not stick it on your monitor. Turn on two-step (multi-factor) verification when the service offers it.",
+      "more": "2段階認証で、ほかの 人が 入りにくく なります。確認コードは、だれにも 教えません。",
+      "en": "Use a long, unique password for each service. Turn on two-step verification where available. It adds protection. Never share a verification code, even with someone who says they work with you.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },
@@ -1107,6 +1107,24 @@
       "en": "At an office security gate, only one person goes through per card touch. Do not let anyone without a card follow you in (this is called tailgating), even if they look kind or say they forgot their card. Ask them to go to the reception desk instead.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "ticket-tashikameru",
+      "title": "始める 前に、自分の 言葉で 確かめる",
+      "text": "チケットを 読んだら、先輩に「〜を 直します。〜まで で いいですか。」と 聞きます。",
+      "more": "ちがって いたら、ここで 分かります。やり直しが なくなります。",
+      "en": "Before you start a ticket, say the task back to your senior in your own words: what you will fix and by when. If you misunderstood, you find out now, not after hours of work on the wrong thing.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ticket-sugu",
+      "title": "見つけたら、すぐ 言う",
+      "text": "日本の 会社は、チームで 仕事を します。バグを 見つけたら、直す 前に 言います。",
+      "more": "ほかの 人が、もう 直して いるかも しれません。言うと、同じ 仕事が 2回に なりません。",
+      "en": "In a Japanese company, work is done as a team. When you find a bug that is not in your ticket, tell your senior first instead of fixing it quietly. Someone may already be working on it, and telling early avoids doing the same work twice.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     },
     {
       "id": "himitsu",

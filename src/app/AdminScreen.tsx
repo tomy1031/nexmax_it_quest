@@ -1,8 +1,10 @@
+import { TitleLoginLink } from "@/app/TitleLoginLink";
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { ItemsTab } from "@/app/admin/ItemsTab";
+import { HomeworkTab } from "@/app/admin/HomeworkTab";
 import { JikoTab } from "@/app/admin/JikoTab";
-import { Picker } from "@/app/admin/parts";
+import { AdminLoading, Picker } from "@/app/admin/parts";
 import { ProgressTab } from "@/app/admin/ProgressTab";
 import { SettingsTab } from "@/app/admin/SettingsTab";
 import { StudentsTab } from "@/app/admin/StudentsTab";
@@ -26,7 +28,7 @@ import { RubyText } from "@/ui/RubyText";
 export function AdminScreen() {
   const [, navigate] = useLocation();
   const isAdmin = useAuth((s) => s.isAdmin);
-  const ready = useAuth((s) => s.ready);
+  const ready = useAuth((s) => s.ready && s.adminStatus !== "checking");
 
   return (
     <main
@@ -43,31 +45,51 @@ export function AdminScreen() {
           <h1 className="inline-flex items-center gap-2 rounded-full border-2 border-white bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-5 py-2 text-2xl font-extrabold text-white shadow-[0_4px_0_#105187]">
             <RubyText text={t("admin.title")} />
           </h1>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => navigate("/settings")}
-            data-testid="admin-back"
-          >
-            <RubyText text={t("admin.back")} />
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {ready && isAdmin && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => navigate("/admin/live-review")}
+                data-testid="admin-live-review-link"
+              >
+                <RubyText text={t("admin.liveReviewOpen")} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => navigate("/settings")}
+              data-testid="admin-back"
+            >
+              <RubyText text={t("admin.back")} />
+            </button>
+          </div>
         </header>
-        {!ready ? null : isAdmin ? (
+        {!ready ? (
+          <div className="glass-rainbow rounded-[26px] p-5">
+            <AdminLoading />
+          </div>
+        ) : isAdmin ? (
           <Teacher />
         ) : (
-          <p
-            className="glass-rainbow text-ink rounded-[26px] p-5 text-lg font-bold"
+          <div
+            className="glass-rainbow text-ink flex flex-col gap-3 rounded-[26px] p-5 text-lg font-bold"
             data-testid="admin-denied"
           >
-            <RubyText text={t("admin.notAdmin")} />
-          </p>
+            <p>
+              <RubyText text={t("admin.notAdmin")} />
+            </p>
+            <TitleLoginLink />
+          </div>
         )}
       </div>
     </main>
   );
 }
 
-type Tab = "summary" | "students" | "items" | "texts" | "progress" | "jiko" | "settings";
+type Tab =
+  "summary" | "students" | "items" | "texts" | "progress" | "jiko" | "homework" | "settings";
 
 const TABS: { id: Tab; label: UiKey }[] = [
   { id: "summary", label: "admin.tabSummary" },
@@ -77,6 +99,8 @@ const TABS: { id: Tab; label: UiKey }[] = [
   { id: "progress", label: "admin.tabProgress" },
   // 入社式の 自己紹介タイム（docs/design/17_自己紹介.md）
   { id: "jiko", label: "jiko.tabTitle" },
+  // 宿題（テストの 番号・書き取り・スキットの 発表。docs/design/04_ことばと読む補助.md §13）
+  { id: "homework", label: "hw.tabTitle" },
   { id: "settings", label: "admin.tabSettings" },
 ];
 
@@ -250,6 +274,14 @@ function Teacher() {
         {tab === "progress" && <ProgressTab load={progress.load} now={progress.now} />}
         {tab === "jiko" && (
           <JikoTab
+            key={`${university}:${cohort}`}
+            university={university}
+            cohort={cohort}
+            progress={progress.load}
+          />
+        )}
+        {tab === "homework" && (
+          <HomeworkTab
             key={`${university}:${cohort}`}
             university={university}
             cohort={cohort}

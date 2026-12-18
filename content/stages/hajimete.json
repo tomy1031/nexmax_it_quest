@@ -578,7 +578,7 @@
       "scene": "neon-office",
       "spawn": "door-out",
       "requires": ["nyukansho"],
-      "words": ["himitsu", "rokka", "rokku"],
+      "words": ["himitsu", "locker", "rokku"],
       "beats": [
         {
           "t": "wear",
@@ -707,7 +707,7 @@
           "target": "locker",
           "arrow": true,
           "ladder": {
-            "words": ["rokka"],
+            "words": ["locker"],
             "look": {
               "target": "locker",
               "text": "番号の ある 戸を 見ましょう。"

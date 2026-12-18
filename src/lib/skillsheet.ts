@@ -212,7 +212,12 @@ export function judgePrRule(
   const used = lines.slice(0, need);
   if (used.length < need) return false;
   const all = used.join("。");
-  if (!data.keywords.some((k) => strip(all).includes(k))) return false;
+  const askingForHelp = sentencesOf(all).some((s) =>
+    /^(?:私は|わたしは)?(?:(?:分からない|わからない|困った|こまった)(?:こと|ところ|とき)(?:があれば|は|を)?|(?:分からなかったら|わからなかったら|困ったら|こまったら)|(?:必要|ひつよう)なときは)?(?:すぐ)?(?:先輩|せんぱい|担当者|たんとうしゃ|上司|じょうし)に(?:質問|しつもん)(?:を)?(?:します|いたします|できます)$/.test(
+      s,
+    ),
+  );
+  if (!askingForHelp && !data.keywords.some((k) => strip(all).includes(k))) return false;
   if (mode === "three") return used.every((l) => sentencesOf(l).some((x) => POLITE_END.test(x)));
   return sentencesOf(all).filter((x) => POLITE_END.test(x)).length >= need;
 }
@@ -253,7 +258,8 @@ export function defaultSheet(data: SkillsheetData = SKILLSHEET): SkillSheet {
 
 /** 読む ための スキルシート（書きおわって いない ときは 仮の 中身）。 */
 export function sheetForReading(sheet: SkillSheet, data: SkillsheetData = SKILLSHEET): SkillSheet {
-  return sheet.done ? sheet : defaultSheet(data);
+  // 書いて いない 人の 紙に、使える 技術や 自己PRを 作って 足さない。
+  return sheet.done ? sheet : { ...defaultSheet(data), skills: skillMapOf([]), tokui: "", pr: [] };
 }
 
 /** 「経験」の 文（カードの 文。選んだ 順）。 */
