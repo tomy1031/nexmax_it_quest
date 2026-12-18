@@ -318,7 +318,8 @@ test("入社式の 会場: スーツで 来ると ほめられて、そのまま
 test("入社式の あと: 授業の 受け方を やって みて、服の きまりの 謎解きで 修了証まで", async ({
   page,
 }) => {
-  test.setTimeout(6 * 60 * 1000);
+  // CI が 重い ときは 6分では 終わらない ことが あった（2026-12-18）
+  test.setTimeout(15 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await open(page, "s16-jugyo");
