@@ -867,7 +867,7 @@
               <button id="copyMdBtn" type="button" class="primary" disabled>
                 Antigravity 用にコピー
               </button>
-              <button id="saveLocalBtn" type="button" class="success" disabled>
+              <button id="saveLocalBtn" type="button" class="success hidden" disabled>
                 フォルダに保存
               </button>
               <button id="downloadHtmlBtn" type="button" disabled>HTML レポート保存</button>
@@ -2169,7 +2169,17 @@
                 renderIssues();
                 showToast(`#${index + 1} のスクリーンショットを更新しました。`);
               };
-              shotBox.append(img, retakeBtn);
+              const saveShotBtn = document.createElement("button");
+              saveShotBtn.type = "button";
+              saveShotBtn.className = "mini-btn";
+              saveShotBtn.textContent = "画像保存";
+              saveShotBtn.onclick = () => {
+                const a = document.createElement("a");
+                a.href = item.screenshot;
+                a.download = `shot-${String(index + 1).padStart(2, "0")}.jpg`;
+                a.click();
+              };
+              shotBox.append(img, retakeBtn, saveShotBtn);
               body.appendChild(shotBox);
             }
 
@@ -2483,22 +2493,26 @@
             envBanner.textContent =
               "ファイルを直接開いています。ブラウザの制限で画面共有・マイクが動かない場合は、ターミナルで「npm run review:tool」を実行して http://localhost:4175 を開いてください。";
             envBanner.classList.add("show");
-            saveLocalBtn.title =
-              "npm run review:tool で起動するとローカルフォルダに直接保存できます";
+            return;
+          }
+          // 管理者画面の iframe（GitHub Pages 等）ではローカル保存サーバーを呼ばない
+          if (window.self !== window.top || location.protocol === "about:") {
+            localServerAvailable = false;
             return;
           }
           try {
             const res = await fetch("/api/health");
+            const ct = res.headers.get("content-type") || "";
+            if (!res.ok || !ct.includes("application/json")) return;
             const data = await res.json();
-            if (res.ok && data?.localSave) {
+            if (data?.localSave) {
               localServerAvailable = true;
+              saveLocalBtn.classList.remove("hidden");
               renderIssues();
               logDebug("ローカル保存サーバーを検出しました。");
             }
           } catch {
             localServerAvailable = false;
-            saveLocalBtn.title =
-              "npm run review:tool で起動するとローカルフォルダに直接保存できます";
           }
         }
 
