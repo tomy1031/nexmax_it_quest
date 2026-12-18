@@ -260,3 +260,11 @@ describe("議事録の 決まり", () => {
     expect(minutesMemo(m, good)).toContain("決まった こと: 予算は 50万円です。");
   });
 });
+
+it("上級の予算では、別のテーマや単なる感想で開かない", () => {
+  const first = say(initMeeting(m.id, members), "ページの予算はいくらですか", "budget");
+  for (const q of ["給料はいくらですか", "いくらか分かりません。"]) {
+    expect(say(first.s, q).j.step).toBe("followMiss");
+  }
+  expect(say(first.s, "具体的にいくらですか").j.step).toBe("opened");
+});

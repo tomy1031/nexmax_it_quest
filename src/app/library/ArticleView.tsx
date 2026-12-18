@@ -5,6 +5,7 @@ import { DoneMark, R, ReadingsProvider, Zoom } from "@/app/library/parts";
 import type { LibraryArticle, LibraryBlock } from "@/content/schema";
 import { libraryImg, loadArticle, useLibrary, useLibraryContent } from "@/lib/library";
 import { t } from "@/lib/t";
+import { LoadingScreen } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -16,12 +17,7 @@ const BASE = import.meta.env.BASE_URL;
  */
 export default function ArticleView({ id }: { id: string }) {
   const article = useLibraryContent(id, loadArticle);
-  if (article === undefined)
-    return (
-      <div className="bg-pastel-page grid h-full place-items-center">
-        <p className="text-ink animate-pulse text-lg font-bold">{t("loading")}</p>
-      </div>
-    );
+  if (article === undefined) return <LoadingScreen />;
   if (article === null) return <NotFound />;
   return (
     <ReadingsProvider readings={article.furigana}>

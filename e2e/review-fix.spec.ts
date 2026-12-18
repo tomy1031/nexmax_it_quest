@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 
 /**
  * N5 目線の 見直し（2026-12-15）の 直し。
- * - 路線図の クイズ: 今の 駅（天王寺）と 凡例が、スクロールなしで 箱の 中に 見える。駅の 名前が 重ならない。
+ * - 路線図の クイズ: 画面の 向きに よらず 線と 駅が 一致し、凡例と 駅名が 重ならない。
  * - スマホの 幅: セリフと 判定の 文が 1字ずつ 縦に ならばない。ボタンが 画面の 外に 出ない。
  */
 
@@ -34,11 +34,18 @@ async function open(page: Page, url: string) {
   await page.evaluate(() => {
     localStorage.setItem(
       "nexmax-it-quest:settings",
-      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+      JSON.stringify({
+        state: { sound: false, furigana: true, quality: "low" },
+        version: 1,
+      }),
     );
     const raw = localStorage.getItem("nexmax-it-quest:game");
     const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
-    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    g.state.profile = {
+      name: "ソク ピセット",
+      nickname: "ソク",
+      hasPhoto: false,
+    };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
   await page.goto(url);
@@ -64,74 +71,63 @@ async function advanceUntil(page: Page, stop: (p: Play) => boolean) {
 for (const size of [
   { width: 1280, height: 800 },
   { width: 1280, height: 720 },
+  { width: 320, height: 680 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
 ]) {
-  test(`路線図の クイズ: 天王寺と 凡例が 切れない・駅名が 重ならない（${size.width}x${size.height}）`, async ({
+  test(`任意の 路線図: 画像だけを見て元の検索へ戻る（${size.width}x${size.height}）`, async ({
     page,
   }) => {
-    test.setTimeout(8 * 60 * 1000);
+    test.setTimeout(110_000);
     await page.setViewportSize(size);
     await open(page, "/stage/stage1?fast=1&from=s05-routemap");
-    await advanceUntil(page, (p) => p.panel?.id === "routemap-quiz");
-    await expect(page.getByTestId("routemap-quiz")).toBeVisible();
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: `${SHOTS}/review-routemap-${size.height}.png` });
-
-    const r = await page.evaluate(() => {
-      const rect = (el: Element) => {
-        const b = el.getBoundingClientRect();
-        return { l: b.left, t: b.top, r: b.right, b: b.bottom };
-      };
-      const box = document.querySelector("[data-testid=routemap-box]")!;
-      const labels = Array.from(document.querySelectorAll("[data-testid^=station-]")).map((el) => ({
-        id: el.getAttribute("data-testid")!,
-        dot: rect(el),
-        label: rect(el.querySelector("span + span")!),
-      }));
-      const overlaps: string[] = [];
-      for (let i = 0; i < labels.length; i += 1)
-        for (let j = i + 1; j < labels.length; j += 1) {
-          const a = labels[i]!.label;
-          const b = labels[j]!.label;
-          if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1)
-            overlaps.push(`${labels[i]!.id} × ${labels[j]!.id}`);
-        }
-      return {
-        box: rect(box),
-        scroll: box.scrollHeight - box.clientHeight,
-        tennoji: labels.find((x) => x.id === "station-tennoji")!,
-        legend: rect(document.querySelector("[data-testid=routemap-legend]")!),
-        overlaps,
-        view: { w: window.innerWidth, h: window.innerHeight },
-        font: parseFloat(
-          getComputedStyle(document.querySelector("[data-testid=station-tennoji] span + span")!)
-            .fontSize,
-        ),
-      };
-    });
-    // スクロールしなくて よい
-    expect(r.scroll).toBeLessThanOrEqual(1);
-    // 今の 駅（丸と 名前）と 凡例が、箱の 中・画面の 中に ある
-    for (const x of [r.tennoji.dot, r.tennoji.label, r.legend]) {
-      expect(x.b).toBeLessThanOrEqual(r.box.b);
-      expect(x.t).toBeGreaterThanOrEqual(r.box.t);
-      expect(x.b).toBeLessThanOrEqual(r.view.h);
+    await advanceUntil(page, (p) => p.panel?.id === "commute-guide");
+    await page.getByTestId("nav-reference").click();
+    const panel = page.getByTestId("nav-reference-panel");
+    const close = page.getByTestId("nav-reference-close");
+    const overview = panel.getByTestId("osaka-rail-overview");
+    const image = overview.getByRole("img", { name: /地下鉄/ });
+    await expect(panel.getByRole("button")).toHaveCount(3);
+    await expect(panel.locator("p, ul, ol")).toHaveCount(0);
+    await expect(panel.getByRole("link")).toHaveCount(2);
+    await expect(panel.getByRole("link", { name: "PDL1.0" })).toBeVisible();
+    await expect(close).toBeInViewport();
+    await expect(close).toBeFocused();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(2758);
+    const map = (await overview.boundingBox())!;
+    const button = (await close.boundingBox())!;
+    expect(button.y + button.height).toBeLessThanOrEqual(map.y);
+    if (size.width <= 672 || size.height <= 544) {
+      const toolbar = (await page.locator("[data-stage-toolbar]").boundingBox())!;
+      expect(button.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height);
     }
-    // 駅の 名前どうしが 重ならない（本町・谷町四丁目・天満橋の あたり）
-    expect(r.overlaps).toEqual([]);
-    // 字が 小さく なりすぎない
-    expect(r.font).toBeGreaterThanOrEqual(9.5);
-
-    // 問題は 今までどおり 解ける
-    await page.getByTestId("station-tennoji").click();
-    await page.waitForTimeout(1300);
-    await page.getByTestId("station-awaza").click();
-    await page.waitForTimeout(1300);
-    await page.getByTestId("line-M").click();
-    await page.waitForTimeout(1300);
-    await page.getByTestId("station-hommachi").click();
-    await page.waitForTimeout(1300);
-    await page.getByTestId("line-C").click();
-    await expect(page.getByTestId("quiz-close")).toBeVisible();
+    const fit = (await image.boundingBox())!;
+    expect(fit.width).toBeLessThanOrEqual(map.width + 1);
+    expect(fit.height).toBeLessThanOrEqual(map.height + 1);
+    await page.screenshot({ path: `${SHOTS}/review-routemap-${size.width}x${size.height}.png` });
+    const zoomIn = page.getByTestId("osaka-zoom-in");
+    const zoomOut = page.getByTestId("osaka-zoom-out");
+    const horizontalOverflow = () =>
+      overview.evaluate((element) => element.scrollWidth - element.clientWidth);
+    for (
+      let i = 0;
+      i < 5 && (await horizontalOverflow()) <= 0 && (await zoomIn.isEnabled());
+      i += 1
+    ) {
+      await zoomIn.click();
+    }
+    await expect.poll(horizontalOverflow).toBeGreaterThan(0);
+    expect(
+      await overview.evaluate((element) => {
+        element.scrollLeft = 80;
+        return element.scrollLeft;
+      }),
+    ).toBeGreaterThan(0);
+    for (let i = 0; i < 6 && (await zoomOut.isEnabled()); i += 1) await zoomOut.click();
+    await expect(zoomOut).toBeDisabled();
+    await close.press("Enter");
+    await expect(page.getByTestId("nav-destination")).toBeVisible();
+    await expect(page.getByTestId("nav-reference")).toBeFocused();
   });
 }
 

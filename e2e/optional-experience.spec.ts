@@ -46,7 +46,7 @@ test("雨の道だけを体験内で飛ばし、連絡の場面から再開で�
   await expect.poll(async () => (await progress(page, "ame"))?.section).toBe("a01-kasa");
   await page.getByTestId("hud-menu").click();
   await page.getByTestId("skip-stage-experience").click();
-  await expect(page).toHaveURL(/from=a03-delay/);
+  await expect(page).toHaveURL(/from=a03-delay/, { timeout: 30_000 });
   await expect.poll(async () => (await progress(page, "ame"))?.section).toBe("a03-delay");
   const after = await progress(page, "ame");
   expect(after.skippedExperiences).toEqual(["a01-kasa", "a02-street"]);

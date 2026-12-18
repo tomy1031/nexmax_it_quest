@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
-import { hasLoadedPrebuiltAudio, loadAudioManifest, prebuiltAudioUrl } from "@/lib/audio-hash";
+import {
+  audioEntryKey,
+  hasLoadedPrebuiltAudio,
+  loadAudioManifest,
+  prebuiltAudioUrl,
+} from "@/lib/audio-hash";
 import { BASE_URL, isDevTools } from "@/lib/env";
 import { synthesizeLinePcm } from "@/lib/listening/voice";
 import { pcmToWav } from "@/lib/listening/wav";
@@ -73,31 +78,54 @@ export function speechAudible(): boolean {
 }
 
 /** 音声の 再生ボタンを 出せるか（事前音声の 目録・voiceschanged・Gemini キーの 変更に 追従する）。 */
-export function useCanSpeak(): boolean {
+export function useCanSpeak(
+  localOnly = false,
+  text = "",
+  who = "nexmax",
+  voiceGender?: Figure,
+): boolean {
   const geminiKey = useSettings((s) => s.geminiKey);
-  const [browserOk, setBrowserOk] = useState(() =>
-    Boolean(fakeSpeak() || hasLoadedPrebuiltAudio() || synth()),
-  );
+  const key =
+    localOnly && text
+      ? audioEntryKey(
+          voiceProfileFor(who, voiceGender ?? avatarVoiceGender(useGame.getState().avatar))
+            .geminiVoice,
+          speakText(text),
+        )
+      : null;
+  const [manifest, setManifest] = useState<ReadonlySet<string> | null>(null);
+  const [browserOk, setBrowserOk] = useState(() => hasBrowserSpeech(localOnly));
   useEffect(() => {
     let alive = true;
     void loadAudioManifest(BASE_URL).then((set) => {
-      if (alive && set.size > 0) setBrowserOk(true);
+      if (alive) setManifest(set);
     });
     const s = synth();
-    if (!s) {
-      return () => {
-        alive = false;
-      };
-    }
-    const update = () => setBrowserOk(Boolean(fakeSpeak() || hasLoadedPrebuiltAudio() || synth()));
-    s.getVoices();
-    s.addEventListener?.("voiceschanged", update);
+    const update = () => setBrowserOk(hasBrowserSpeech(localOnly));
+    s?.getVoices();
+    s?.addEventListener?.("voiceschanged", update);
     return () => {
       alive = false;
-      s.removeEventListener?.("voiceschanged", update);
+      s?.removeEventListener?.("voiceschanged", update);
     };
-  }, []);
-  return browserOk || Boolean(geminiKey.trim());
+  }, [localOnly]);
+  if (localOnly) return browserOk || Boolean(key && manifest?.has(key));
+  return browserOk || hasLoadedPrebuiltAudio() || Boolean(geminiKey.trim());
+}
+
+function hasBrowserSpeech(localOnly: boolean): boolean {
+  if (fakeSpeak()) return true;
+  const s = synth();
+  if (!s) return false;
+  return (
+    !localOnly ||
+    Boolean(
+      pickJaBrowserVoice(
+        s.getVoices().filter((v) => v.localService),
+        "f",
+      ),
+    )
+  );
 }
 
 export interface SpeakOptions {

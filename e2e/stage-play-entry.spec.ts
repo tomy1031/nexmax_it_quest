@@ -1,4 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type Page } from "@playwright/test";
+
+// CI が 重いと、地球儀の 最初の 描画（読み込みの 画面が 消える まで）に 30秒を こえる ことが ある
+// （ほかの 組の 3D の テストと 同時に 動く ため。2026-12-17 の CI で 2回）
+const expect = baseExpect.configure({ timeout: 120_000 });
 
 type Seed = {
   stages?: Record<string, { section?: string; cleared?: boolean; done?: string[] }>;

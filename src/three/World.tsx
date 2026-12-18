@@ -12,6 +12,7 @@ import { isSesScene } from "@/stages/ses/scene-ids";
 import { SesScene } from "@/stages/ses/scenes";
 import { isIdoScene } from "@/stages/ido/scene-ids";
 import { IdoScene } from "@/stages/ido/scenes";
+import { FirstFrame } from "@/three/FirstFrame";
 import { CameraRig } from "@/three/CameraRig";
 import { FpsWatch } from "@/three/FpsWatch";
 import { ClickRing, Companion, HintMarker, ObjectiveMarker } from "@/three/helpers";
@@ -26,7 +27,13 @@ const FREEZE_MAX_MS = 8000;
  * 光の色調補正はかけない（polyfork の色は補正なしで作られている。補正をかけると暗くにごる）。
  * 「かるい」設定では解像度を下げる。
  */
-export function World() {
+export function World({
+  pendingFrame,
+  onReady,
+}: {
+  pendingFrame: string | null;
+  onReady: (key: string) => void;
+}) {
   const scene = usePlay((s) => s.scene);
   const sceneKey = usePlay((s) => s.sceneKey);
   const quality = useSettings((s) => s.quality);
@@ -75,6 +82,7 @@ export function World() {
           ))}
         <Player />
         <Companion />
+        {pendingFrame && <FirstFrame key={pendingFrame} onReady={() => onReady(pendingFrame)} />}
       </Suspense>
       <ObjectiveMarker />
       <HintMarker />

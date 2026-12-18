@@ -193,7 +193,8 @@ test("自己紹介: 準備で 文が できる → 聞く 問題 → 先生の�
   }));
   await teacherSetup(teacher, { jikoRoster: ROSTER, classAnswers: prepRows, jikoRows: [] });
   await teacher.goto("/admin/jiko");
-  await expect(teacher.getByTestId("jiko-roster-row")).toHaveCount(3);
+  // CI の 重い ときは、先生か どうかを 確かめる 間 5秒を こえる ことが ある
+  await expect(teacher.getByTestId("jiko-roster-row")).toHaveCount(3, { timeout: 30_000 });
   // ピアさん（準備で すしを 選んだ）を 選ぶ
   await teacher.getByTestId("jiko-roster-row").filter({ hasText: "ピア" }).click();
   await expect(teacher.getByTestId("jiko-ready-name")).toHaveText("ピア");

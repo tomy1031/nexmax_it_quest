@@ -145,6 +145,8 @@ const SKIP_KEYS = new Set([
   "km",
   // 料理の 注文の 声の 判定に 使う 言い方（学生は 読まない）
   "heard",
+  // 丁寧な言い方の練習を出す条件。学生が画面で読むのは model の文だけ。
+  "informal",
 ]);
 
 /** ミーティング（content/meetings/）では label も学生が読む。キーワード・印・テストの例は学生が読まない。 */
@@ -1068,6 +1070,11 @@ for (const [path, data] of parsed) {
       if (b.t === "eat")
         for (const id of b.foods)
           if (!foodIds.has(id)) errors.push(`${w}: 料理「${id}」が content/foods.json に 無い`);
+      // 日付と 時間の 札の 字も 1行 30字まで（docs/design/21_行き方を調べる.md §1-1）
+      if (b.t === "time-card")
+        for (const x of [b.lead, b.note])
+          if (x && [...x].length > SAY_MAX)
+            errors.push(`${w}: 日付と 時間の 札の 字が ${SAY_MAX}字を こえる — 「${x}」`);
       if (b.t === "jump" && !sectionIds.has(b.to))
         errors.push(`${w}: jump 先「${b.to}」の場面が無い`);
       if (b.t === "choice") {

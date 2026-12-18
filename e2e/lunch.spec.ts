@@ -128,7 +128,8 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
             orderRetry = true;
             // もう一度の 文にも、料理の 名前が 入って いる（%food% の ままに しない）
             await expect(page.getByTestId("talk-retry")).not.toContainText("%");
-            await expect(page.getByTestId("talk-retry")).toContainText("納豆");
+            // 見本の 文（「納豆を ください。」）は すぐには 出さない（src/lib/talk-feedback.ts）。大事な 所を 言う
+            await expect(page.getByTestId("talk-retry")).toContainText("ください");
             await page.screenshot({ path: `${SHOTS}/lunch-talk-order-retry.png` });
           };
           let firstMic = true;

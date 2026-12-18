@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { judgeMail } from "@/lib/ai/decisions";
 import { EMPTY_MAIL, judgeMailRule, mailFixOne, MAILS, type MailTexts } from "@/lib/mail";
 
 /** お客さまへの メール（docs/design/09_チケットと朝礼.md §6）の 決まりの 判定。 */
@@ -122,4 +123,21 @@ describe("おわびの メール", () => {
     expect(r.items.hokoku).toBe("missing");
     expect(r.passed).toBe(false);
   });
+});
+
+it("予定表で判定する候補日はAIへ渡さない", async () => {
+  const task = MAILS.find((m) => m.fields.some((f) => f.kind === "slot"))!;
+  let payload = "";
+  const res = await judgeMail(
+    "k",
+    task,
+    { ...GOOD, kouho1: "候補日・非送信1", kouho2: "候補日・非送信2", kouho3: "候補日・非送信3" },
+    async (_, init) => {
+      payload = String(init?.body);
+      return Response.json({ answers: {} });
+    },
+  );
+  expect(payload).toContain(GOOD.atena);
+  expect(payload).not.toContain("候補日・非送信");
+  expect(res.source).toBe("rule");
 });

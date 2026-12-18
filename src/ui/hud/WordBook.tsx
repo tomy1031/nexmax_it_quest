@@ -1,6 +1,13 @@
 import { useState } from "react";
-import type { GrammarCategory, JlptLevel, WordEntry } from "@/content/schema";
-import { GRAMMAR, jlptBadgeColor, kindBadgeColor, kindIcon } from "@/lib/grammar";
+import type { GrammarEntry, JlptLevel, WordEntry } from "@/content/schema";
+import {
+  type GrammarFilter,
+  defaultGrammarFilter,
+  selectGrammar,
+  jlptBadgeColor,
+  kindBadgeColor,
+  kindIcon,
+} from "@/lib/grammar";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { wordById } from "@/lib/words";
@@ -63,7 +70,7 @@ function matchLevel(level: JlptLevel | undefined, f: LevelFilter): boolean {
 /**
  * ことばノート ＆ 文法ノート（メニューから 開く。docs/design/04_ことばと読む補助.md §4・tomy さん 2026-12-10）。
  * - ことばノート: 場所・JLPT レベル（N5〜N2+）・カテゴリ（IT用語／ビジネス用語／日本の生活）で 分けて 見られる。
- * - 文法ノート: N4 以上の 文法表現を、みんなの日本語の 課・実際に 使われた 文・例文・音声つきで 確認できる。
+ * - 文法ノート: 文法表現を、みんなの日本語の 課・実際に 使われた 文・例文・音声つきで 確認できる。
  */
 export function WordBook() {
   const notes = useGame((s) => s.words);
@@ -140,7 +147,7 @@ export function WordBook() {
 
   return (
     <div className="flex flex-col gap-3" data-testid="wordbook">
-      {/* 上部 モード切りかえ: ことばノート / 文法ノート（N4以上） */}
+      {/* 上部 モード切りかえ: ことばノート / 文法ノート */}
       <div className="flex flex-wrap items-center gap-2" role="tablist">
         <button
           type="button"
@@ -364,120 +371,259 @@ export function WordBook() {
   );
 }
 
-/** N4 以上の 文法ノート（みんなの日本語の 課・使われた 文・例文・音声つき）。 */
+/** 教科書の課と JLPT は別の目安。新しい課を選ぶと、前の絞り込みを解除する。 */
+const scopes = ["first", "second"] as const;
 function GrammarBook() {
-  const [jlpt, setJlpt] = useState<"all" | "N4" | "N3">("all");
-  const [cat, setCat] = useState<"all" | GrammarCategory>("all");
-
-  const items = GRAMMAR.filter((g) => {
-    if (jlpt !== "all" && g.jlpt !== jlpt) return false;
-    if (cat !== "all" && g.category !== cat) return false;
-    return true;
-  });
+  const [filter, setFilter] = useState<GrammarFilter>(defaultGrammarFilter);
+  const [showFilters, setShowFilters] = useState(false);
+  const { matches, others } = selectGrammar(filter);
+  const total = matches.length + others.length;
 
   return (
-    <div className="flex flex-col gap-3" data-testid="grammar-book">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="flex items-baseline gap-3 text-xl font-extrabold">
-          <RubyText text={t("grammar.title")} />
-          <span className="text-cocoa text-base">
-            <RubyText text={t("grammar.count", { n: items.length })} />
-          </span>
-        </h3>
-        <div className="flex flex-wrap gap-1.5">
+    <div className="flex min-w-0 flex-col gap-3" data-testid="grammar-book">
+      <div className="rounded-2xl border-2 border-[#d2e4ed] bg-[#f2f9ff] p-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-1">
+          <h3 className="text-lg leading-loose font-extrabold text-[#155994]">
+            <RubyText text={t("grammar.title")} />
+          </h3>
+          <p className="text-cocoa hidden text-sm leading-loose font-bold sm:block">
+            <RubyText text={t("grammar.lead")} />
+          </p>
+        </div>
+        <div className="mt-1 flex flex-wrap items-end gap-2 text-sm font-extrabold">
+          <label className="min-w-0 flex-1 basis-28 sm:basis-40">
+            <RubyText text={t("grammar.select")} className="block leading-loose" />
+            <select
+              className="text-ink h-11 w-full rounded-xl border-2 border-[#a4c5d8] bg-white px-2 text-base"
+              data-testid="grammar-lesson"
+              value={filter.scope}
+              onChange={(event) => {
+                const value = event.target.value;
+                const scope =
+                  value === "all" || value === "first" || value === "second" || value === "other"
+                    ? value
+                    : Number(value);
+                setFilter({ ...defaultGrammarFilter, scope });
+                setShowFilters(false);
+              }}
+            >
+              <option value="all">{t("grammar.cat.all")}</option>
+              {scopes.map((scope) => (
+                <option key={scope} value={scope}>
+                  {t(`grammar.${scope}`)}
+                </option>
+              ))}
+              <option value="other">{t("grammar.otherOption")}</option>
+              {scopes.map((scope, index) => (
+                <optgroup key={scope} label={t(`grammar.${scope}`)}>
+                  {Array.from({ length: 25 }, (_, i) => {
+                    const n = index * 25 + i + 1;
+                    return (
+                      <option key={n} value={n}>
+                        {t("grammar.byNumber", { n })}
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <label className="order-last min-w-0 flex-[2] basis-full sm:order-none sm:basis-44">
+            <RubyText text={t("grammar.search")} className="block leading-loose" />
+            <input
+              type="search"
+              className="text-ink h-11 w-full rounded-xl border-2 border-[#a4c5d8] bg-white px-3 text-base"
+              data-testid="grammar-search"
+              placeholder={t("grammar.placeholder")}
+              value={filter.query}
+              onChange={(e) => setFilter({ ...filter, query: e.target.value })}
+            />
+          </label>
+          <button
+            type="button"
+            className="min-h-11 rounded-xl bg-[#155994] px-3 pt-1 text-white"
+            data-testid="grammar-reset"
+            onClick={() => {
+              setFilter(defaultGrammarFilter);
+              setShowFilters(false);
+            }}
+          >
+            <RubyText text={t("grammar.reset")} />
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        aria-expanded={showFilters}
+        onClick={() => setShowFilters(!showFilters)}
+        className="min-h-10 self-start rounded-xl border-2 border-[#e6d4b3] bg-white px-3 py-1 text-sm leading-loose font-bold sm:hidden"
+        data-testid="grammar-toggle"
+      >
+        <span aria-hidden>{showFilters ? "− " : "+ "}</span>
+        <RubyText text={t("grammar.filters")} />
+        {filter.jlpt !== "all" && <span> / {filter.jlpt}</span>}
+        {filter.category !== "all" && (
+          <RubyText text={" / " + t(`grammar.cat.${filter.category}`)} />
+        )}
+      </button>
+      <div className={`${showFilters ? "flex" : "hidden"} flex-col gap-2 sm:flex`}>
+        <div className="flex flex-wrap items-center gap-1.5">
           {(["all", "N4", "N3"] as const).map((lv) => (
             <SmallChip
               key={lv}
-              active={jlpt === lv}
-              onClick={() => setJlpt(lv)}
+              active={filter.jlpt === lv}
+              onClick={() => setFilter({ ...filter, jlpt: lv })}
               label={lv === "all" ? t("word.allLevels") : lv}
               testid={`grammar-level-${lv}`}
             />
           ))}
+          <span className="text-cocoa text-xs leading-loose font-bold">
+            <RubyText text={t("grammar.levelHelp")} />
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {(["all", "polite", "work", "condition", "action", "state"] as const).map((c) => (
+            <SmallChip
+              key={c}
+              active={filter.category === c}
+              onClick={() => setFilter({ ...filter, category: c })}
+              label={t(`grammar.cat.${c}`)}
+              testid={`grammar-cat-${c}`}
+            />
+          ))}
         </div>
       </div>
-
-      <p className="text-cocoa text-sm leading-relaxed font-bold">
-        <RubyText text={t("grammar.lead")} />
+      <p
+        role="status"
+        className="text-cocoa text-sm leading-loose font-extrabold"
+        data-testid="grammar-count"
+      >
+        {total ? (
+          <span className="flex flex-wrap gap-x-4">
+            {filter.scope !== "other" && (
+              <RubyText text={t("grammar.matches", { n: matches.length })} />
+            )}
+            {others.length > 0 && <RubyText text={t("grammar.more", { n: others.length })} />}
+          </span>
+        ) : (
+          <RubyText text={t("grammar.empty")} />
+        )}
       </p>
+      {matches.length > 0 && <GrammarCards items={matches} />}
+      {others.length > 0 && (
+        <section className="space-y-2" data-testid="grammar-references">
+          <h4 className="rounded-xl bg-[#795032] px-3 py-1 text-sm leading-loose font-black text-white">
+            <RubyText text={t("grammar.more", { n: others.length })} />
+          </h4>
+          {typeof filter.scope === "number" && (
+            <RubyText
+              text={t("grammar.referenceLead")}
+              className="block text-sm leading-loose font-bold"
+            />
+          )}
+          <GrammarCards items={others} />
+        </section>
+      )}
+    </div>
+  );
+}
 
-      <div className="flex flex-wrap gap-1.5">
-        {(["all", "polite", "work", "condition", "action", "state"] as const).map((c) => (
-          <SmallChip
-            key={c}
-            active={cat === c}
-            onClick={() => setCat(c)}
-            label={t(`grammar.cat.${c}` as UiKey)}
-            testid={`grammar-cat-${c}`}
-          />
-        ))}
-      </div>
-
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {items.map((g) => (
-          <li
-            key={g.id}
-            className="flex flex-col gap-2 rounded-2xl border-2 border-[#e6d4b3] bg-[#fffdf8] p-4 shadow-2xs"
-            data-testid={`grammar-card-${g.id}`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-ink text-xl leading-[1.8] font-black">
-                <RubyText text={g.pattern} />
-              </p>
-              <div className="flex flex-wrap items-center gap-1.5">
+function GrammarCards({ items }: { items: GrammarEntry[] }) {
+  return (
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {items.map((g) => (
+        <li
+          key={g.id}
+          className="flex min-w-0 flex-col gap-2 rounded-2xl border-2 border-[#e6d4b3] bg-[#fffdf8] p-3 [overflow-wrap:anywhere] shadow-2xs"
+          data-testid={`grammar-card-${g.id}`}
+          data-lesson={g.minna}
+          data-match={g.reference?.kind ?? "exact"}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-ink text-xl leading-[1.8] font-black">
+              <RubyText text={g.pattern} />
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {g.jlpt && (
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs leading-none font-black text-white ${jlptBadgeColor(g.jlpt)}`}
+                  className={`rounded-full px-2.5 py-1 text-xs leading-none font-black text-white ${jlptBadgeColor(g.jlpt)}`}
                 >
                   {g.jlpt}
                 </span>
-                {g.minna && (
-                  <span className="inline-block rounded-full bg-[#5c463a] px-2.5 pt-2.5 pb-1 text-[11px] leading-snug font-extrabold text-white">
-                    <RubyText text={t("word.minna", { n: g.minna })} />
+              )}
+              <span
+                className={`inline-block rounded-full px-2.5 pt-2.5 pb-1 text-xs leading-snug font-extrabold text-white ${g.reference ? "bg-[#795032]" : "bg-[#155994]"}`}
+              >
+                <RubyText
+                  text={
+                    g.reference
+                      ? t(`grammar.${g.reference.kind}`)
+                      : t("grammar.lesson", { n: g.minna! })
+                  }
+                />
+              </span>
+            </div>
+          </div>
+          {g.reference && (
+            <div className="rounded-xl border border-[#dec6a6] bg-[#fff7eb] px-3 py-2 text-sm leading-loose font-bold">
+              {g.reference.kind === "unverified" ? (
+                <RubyText text={t("grammar.unverifiedNote")} />
+              ) : (
+                <>
+                  <RubyText
+                    className="block font-black"
+                    text={t("grammar.compare", {
+                      lessons: g.reference.lessons
+                        .map((n) => t("grammar.lesson", { n }))
+                        .join(" / "),
+                    })}
+                  />
+                  <RubyText text={g.reference.note} />
+                </>
+              )}
+            </div>
+          )}
+          <div className="cream-box rounded-xl px-3 py-2">
+            <p className="text-ink text-base leading-[1.9] font-bold">
+              <RubyText text={g.easy} />
+            </p>
+            <p lang="en" className="text-cocoa text-xs font-extrabold">
+              {g.en}
+            </p>
+          </div>
+          <div className="flex flex-col gap-1.5 rounded-xl border border-[#efe2c8] bg-white px-3 py-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex flex-wrap items-center gap-1">
+                  <span className="inline-block rounded-full bg-[#235d6e] px-2.5 pt-2.5 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
+                    <RubyText text={t("word.used")} />
                   </span>
-                )}
-              </div>
-            </div>
-            <div className="cream-box rounded-xl px-3 py-2">
-              <p className="text-ink text-base leading-[1.9] font-bold">
-                <RubyText text={g.easy} />
-              </p>
-              <p lang="en" className="text-cocoa text-xs font-extrabold">
-                {g.en}
-              </p>
-            </div>
-            <div className="flex flex-col gap-1.5 rounded-xl border border-[#efe2c8] bg-white px-3 py-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex flex-wrap items-center gap-1">
-                    <span className="inline-block rounded-full bg-[#235d6e] px-2.5 pt-2.5 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
-                      <RubyText text={t("word.used")} />
-                    </span>
-                    <span className="inline-block rounded-full bg-[#6e5648] px-2.5 pt-2.5 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
-                      <RubyText text={g.used.where} />
-                    </span>
-                  </div>
-                  <p className="text-ink text-sm leading-[1.95] font-bold">
-                    <RubyText text={g.used.text} />
-                  </p>
-                </div>
-                <SpeakButton text={g.used.text} who="nexmax" variant="icon" />
-              </div>
-              <div className="flex items-start justify-between gap-2 border-t border-[#f3e7d0] pt-1.5">
-                <div className="min-w-0 flex-1">
-                  <span className="mb-1 inline-block rounded-full bg-[#1f8a5e] px-2.5 pt-2.5 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
-                    <RubyText text={t("word.example")} />
+                  <span className="inline-block rounded-full bg-[#6e5648] px-2.5 pt-2.5 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
+                    <RubyText text={g.used.where} />
                   </span>
-                  <p className="text-ink text-sm leading-[1.95] font-bold">
-                    <RubyText text={g.example} />
-                  </p>
                 </div>
-                <SpeakButton text={g.example} who="nexmax" variant="icon" />
+                <p className="text-ink text-sm leading-[1.95] font-bold">
+                  <RubyText text={g.used.text} />
+                </p>
               </div>
+              <SpeakButton text={g.used.text} who="nexmax" variant="icon" />
             </div>
-          </li>
-        ))}
-      </ul>
-    </div>
+            <div className="flex items-start justify-between gap-2 border-t border-[#f3e7d0] pt-1.5">
+              <div className="min-w-0 flex-1">
+                <span className="mb-1 inline-block rounded-full bg-[#1f8a5e] px-2.5 pt-2.5 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
+                  <RubyText text={t("word.example")} />
+                </span>
+                <p className="text-ink text-sm leading-[1.95] font-bold">
+                  <RubyText text={g.example} />
+                </p>
+              </div>
+              <SpeakButton text={g.example} who="nexmax" variant="icon" />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
