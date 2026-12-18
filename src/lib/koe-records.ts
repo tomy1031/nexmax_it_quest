@@ -119,3 +119,42 @@ export async function saveKoeRecord(
     return "local";
   }
 }
+
+/**
+ * 全部の 質問の セットの 記録を まとめて 読む（半年の 記録の 表。docs/design/05_先生の画面.md §15）。
+ * セットの id → 記録。DB が 読めない ときは この 端末の 分。
+ */
+export async function loadAllKoeRecords(
+  classKey: string,
+  ids: readonly string[],
+): Promise<{ where: "db" | "local"; bySet: Record<string, KoeRecord[]> }> {
+  const local = readLocal(classKey);
+  const group = (rows: readonly { profile_id: string; set_id: string; record: unknown }[]) => {
+    const out: Record<string, KoeRecord[]> = {};
+    for (const r of rows) {
+      const rec = cleanKoeRecord({ ...(r.record as object), id: r.profile_id });
+      if (rec) (out[r.set_id] ??= []).push(rec);
+    }
+    return out;
+  };
+  const fake = fakeProgress();
+  if (fake)
+    return fake.koeRows
+      ? { where: "db", bySet: group(fake.koeRows) }
+      : { where: "local", bySet: local };
+  if (!useAuth.getState().session || ids.length === 0) return { where: "local", bySet: local };
+  try {
+    const supabase = await supabaseClient();
+    const { data, error } = await supabase
+      .from(TABLE)
+      .select("profile_id,set_id,record")
+      .in("profile_id", [...ids]);
+    if (error || !Array.isArray(data)) return { where: "local", bySet: local };
+    return {
+      where: "db",
+      bySet: group(data as { profile_id: string; set_id: string; record: unknown }[]),
+    };
+  } catch {
+    return { where: "local", bySet: local };
+  }
+}

@@ -694,6 +694,35 @@ async function main() {
     await page.goto(`${baseUrl}/skits/kiku-genba`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-testid="skit-page"]');
     await checkScreen("19k_skit_client");
+    // 19l・19m. 宿題の 材料3: 見積もりの 説明の スキット・チームの 発表の カード（企画シートを 端末に 置く。§15）
+    await page.goto(`${baseUrl}/skits/mitsumori-setsumei`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="skit-page"]');
+    await checkScreen("19l_skit_mitsumori");
+    await page.evaluate(() => {
+      localStorage.setItem(
+        "nexmax-it-quest:ido-plan:phnom-penh",
+        JSON.stringify({
+          placeId: "phnom-penh",
+          teamName: "チームA",
+          spots: [
+            {
+              id: "a",
+              name: "ワットプノン",
+              story: ["とても きれいです。", "ふるい おてらです。"],
+            },
+            { id: "b", name: "マーケット", story: ["なんでも かえます。"] },
+          ],
+          freeSpotId: "b",
+          price: 500,
+          shops: ["カフェ"],
+          reward: "えはがきを あげます。",
+        }),
+      );
+      localStorage.setItem("nexmax-it-quest:happyo-mine", JSON.stringify(["spot:b", "free"]));
+    });
+    await page.goto(`${baseUrl}/happyo`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="happyo-card"]');
+    await checkScreen("19m_happyo_card");
 
     // 07. ステージ1 → この場面のことば（予告）＆ ことばカード（★付き含む）
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {

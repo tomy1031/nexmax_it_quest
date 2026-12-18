@@ -10,6 +10,7 @@ import {
   localDay,
   partLabels,
   setSkitStatus,
+  shiftWeek,
   SKIT_STATUSES,
   skitById,
   SKITS,
@@ -21,7 +22,7 @@ import {
   type SkitRecords,
   type SkitStatus,
 } from "@/lib/homework";
-import { loadSkitRecords, saveSkitRecord } from "@/lib/homework-records";
+import { loadHoliday, loadSkitRecords, saveHoliday, saveSkitRecord } from "@/lib/homework-records";
 import { fetchJikoRoster, type RosterPerson } from "@/lib/jiko/data";
 import { groupStudents } from "@/lib/progress-rules";
 import { speakJa } from "@/lib/speak";
@@ -35,6 +36,7 @@ import { RubyText } from "@/ui/RubyText";
  * 2. 書き取り: 今日の 3文を 読み上げる（学生は 紙に 書く。文は 押すまで かくす）。
  * 3. スキットの 発表: くじで ペアと 役を 決める・学生ごとに「言えた／もう1回／まだ」を 付ける。声は 残さない。
  * 4. 声で 言う（1分）: 質問の セットを 選んで、先生の 端末の 画面（/admin/koe）を 開く（§14）。
+ * 0. 休みの 週: 選んだ 週から あとの テストと 発表を 1週 ずらして 出す（§15。週の 番号を 決め打ちに しない）。
  */
 export function HomeworkTab({
   university,
@@ -45,13 +47,59 @@ export function HomeworkTab({
   cohort: number;
   progress: ProgressLoad | null;
 }) {
+  const classKey = `${university}:${cohort}`;
+  const [holidayOf, setHolidayOf] = useState<{ key: string; week: number | null } | null>(null);
+  const holiday = holidayOf?.key === classKey ? holidayOf.week : loadHoliday(classKey);
+  const changeHoliday = (week: number | null) => {
+    saveHoliday(classKey, week);
+    setHolidayOf({ key: classKey, week });
+  };
   return (
     <>
+      <HolidayCard holiday={holiday} onChange={changeHoliday} />
       <TestCodeCard />
-      <DictationCard />
-      <SkitCard university={university} cohort={cohort} progress={progress} />
-      <KoeCard university={university} cohort={cohort} />
+      <DictationCard holiday={holiday} />
+      <SkitCard university={university} cohort={cohort} progress={progress} holiday={holiday} />
+      <KoeCard university={university} cohort={cohort} holiday={holiday} />
     </>
+  );
+}
+
+// ── 0. 休みの 週 ──
+
+/** 選べる 週（授業の 24週）。 */
+const WEEKS = Array.from({ length: 24 }, (_, i) => i + 1);
+
+function HolidayCard({
+  holiday,
+  onChange,
+}: {
+  holiday: number | null;
+  onChange: (week: number | null) => void;
+}) {
+  return (
+    <Card title={t("hw.holidayTitle")} help={t("hw.holidayHelp")} testid="admin-hw-holiday">
+      <div className="flex flex-wrap items-end gap-3">
+        <Picker
+          label={t("hw.holidayPick")}
+          value={holiday === null ? "" : String(holiday)}
+          onChange={(v) => onChange(v ? Number(v) : null)}
+          options={[
+            { value: "", label: t("hw.holidayNone") },
+            ...WEEKS.map((w) => ({ value: String(w), label: t("hw.holidayWeek", { n: w }) })),
+          ]}
+          testid="admin-hw-holiday-pick"
+        />
+        {holiday !== null && (
+          <span
+            className="pb-2 text-base font-extrabold text-[#b45a0c]"
+            data-testid="admin-hw-holiday-note"
+          >
+            <RubyText text={t("hw.holidayNote", { n: holiday })} />
+          </span>
+        )}
+      </div>
+    </Card>
   );
 }
 
@@ -132,7 +180,7 @@ function TestCodeCard() {
 
 // ── 2. 書き取り ──
 
-function DictationCard() {
+function DictationCard({ holiday }: { holiday: number | null }) {
   const [id, setId] = useState(DICTATIONS[0]?.id ?? "");
   const [show, setShow] = useState(false);
   const d = DICTATIONS.find((x) => x.id === id);
@@ -149,7 +197,7 @@ function DictationCard() {
           }}
           options={DICTATIONS.map((x) => ({
             value: x.id,
-            label: t("hw.dictOption", { week: x.week, from: x.from }),
+            label: t("hw.dictOption", { week: shiftWeek(x.week, holiday), from: x.from }),
           }))}
           testid="admin-hw-dict-pick"
         />
@@ -221,10 +269,12 @@ function SkitCard({
   university,
   cohort,
   progress,
+  holiday,
 }: {
   university: string;
   cohort: number;
   progress: ProgressLoad | null;
+  holiday: number | null;
 }) {
   const classKey = `${university}:${cohort}`;
   const [skitId, setSkitId] = useState(SKITS[0]?.id ?? "");
@@ -292,7 +342,10 @@ function SkitCard({
           onChange={setSkitId}
           options={SKITS.map((s) => ({
             value: s.id,
-            label: t("hw.skitOption", { title: s.title, present: s.present }),
+            label: t("hw.skitOption", {
+              title: s.title,
+              present: shiftWeek(s.present, holiday),
+            }),
           }))}
           testid="admin-hw-skit-pick"
         />
@@ -399,7 +452,15 @@ function SkitCard({
 
 // ── 4. 声で 言う（1分） ──
 
-function KoeCard({ university, cohort }: { university: string; cohort: number }) {
+function KoeCard({
+  university,
+  cohort,
+  holiday,
+}: {
+  university: string;
+  cohort: number;
+  holiday: number | null;
+}) {
   const [, navigate] = useLocation();
   const [id, setId] = useState(SPEAKS[0]?.id ?? "");
   const set = SPEAKS.find((k) => k.id === id);
@@ -413,7 +474,7 @@ function KoeCard({ university, cohort }: { university: string; cohort: number })
           onChange={setId}
           options={SPEAKS.map((k) => ({
             value: k.id,
-            label: t("koe.option", { week: k.week, title: k.title }),
+            label: t("koe.option", { week: shiftWeek(k.week, holiday), title: k.title }),
           }))}
           testid="admin-hw-koe-pick"
         />

@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { AdminLoading, Picker } from "@/app/admin/parts";
+import { RecordTable } from "@/app/admin/RecordTable";
+import { StudentFace } from "@/app/admin/StudentFace";
 import { ADMIN_STAGES, sectionTitle } from "@/app/admin/stages";
 import { useClassPhotos, type ProgressLoad } from "@/app/admin/use-class-data";
 import {
@@ -14,14 +16,28 @@ import { wordById } from "@/lib/words";
 import { RubyText } from "@/ui/RubyText";
 
 const NO_ROWS: ClassRow[] = [];
+/** ステージの 選ぶ 所の「半年の 記録」の 番号（ステージの 番号と 重ならない）。 */
+const RECORD = -1;
 
 /**
  * 進み具合の タブ（docs/design/05_先生の画面.md §3・§8）。
  * 学校・期生は 上の 帯で 選ぶ。読むのは 管理者の 画面（30秒ごと）。ここでは ステージを 選ぶと、
  * 学生 × 場面の 表・止まって いる 人・つまずいた 言葉が 出る。
  */
-export function ProgressTab({ load, now }: { load: ProgressLoad | null; now: number }) {
+export function ProgressTab({
+  load,
+  now,
+  university,
+  cohort,
+}: {
+  load: ProgressLoad | null;
+  now: number;
+  university: string;
+  cohort: number;
+}) {
+  // RECORD = 半年の 記録（§15。ステージの 代わりに 宿題と テストの 列を 出す）
   const [stageNo, setStageNo] = useState(1);
+  const isRecord = stageNo === RECORD;
   const stage = ADMIN_STAGES.find((s) => s.no === stageNo) ?? ADMIN_STAGES[0]!;
 
   const rows = load?.state === "ok" ? load.rows : NO_ROWS;
@@ -49,29 +65,34 @@ export function ProgressTab({ load, now }: { load: ProgressLoad | null; now: num
           label={t("admin.classStage")}
           value={String(stageNo)}
           onChange={(v) => setStageNo(Number(v))}
-          options={ADMIN_STAGES.map((s) => ({
-            value: String(s.no),
-            label: s.label || s.title,
-          }))}
+          options={[
+            ...ADMIN_STAGES.map((s) => ({
+              value: String(s.no),
+              label: s.label || s.title,
+            })),
+            { value: String(RECORD), label: t("rec.option") },
+          ]}
           testid="admin-class-stage"
         />
       </div>
 
-      {!load && <AdminLoading />}
+      {isRecord && <RecordTable load={load} university={university} cohort={cohort} />}
 
-      {load?.state === "error" && (
+      {!isRecord && !load && <AdminLoading />}
+
+      {!isRecord && load?.state === "error" && (
         <p className="font-extrabold text-[#c43a4b]" data-testid="admin-class-error">
           <RubyText text={t("admin.classErr")} />
         </p>
       )}
 
-      {load?.state === "ok" && table.length === 0 && (
+      {!isRecord && load?.state === "ok" && table.length === 0 && (
         <p className="text-cocoa font-bold" data-testid="admin-class-empty">
           <RubyText text={t("admin.classEmpty")} />
         </p>
       )}
 
-      {load?.state === "ok" && table.length > 0 && (
+      {!isRecord && load?.state === "ok" && table.length > 0 && (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="cream-box rounded-2xl p-3.5" data-testid="admin-class-stuck">
@@ -199,30 +220,5 @@ function CellView({ cell }: { cell: Cell }) {
         </div>
       )}
     </td>
-  );
-}
-
-/** 名前の となりの 小さな 顔写真。写真が 無い 学生は 名前の 頭文字の 丸（§12）。 */
-function StudentFace({ name, url }: { name: string; url: string | undefined }) {
-  const [broken, setBroken] = useState<string | null>(null);
-  if (url && broken !== url) {
-    return (
-      <img
-        src={url}
-        alt=""
-        className="h-9 w-9 shrink-0 rounded-full border-2 border-white object-cover shadow-[0_0_0_1.5px_#e6d4b3]"
-        data-testid="admin-class-photo"
-        onError={() => setBroken(url)}
-      />
-    );
-  }
-  return (
-    <span
-      aria-hidden
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#7a5c4a] text-sm font-extrabold text-white"
-      data-testid="admin-class-nophoto"
-    >
-      {Array.from(name.trim())[0] ?? "?"}
-    </span>
   );
 }
