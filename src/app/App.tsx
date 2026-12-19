@@ -46,6 +46,8 @@ const KoeTimeScreen = lazy(() =>
 const LiveReviewScreen = lazy(() =>
   import("@/app/admin/LiveReviewScreen").then((m) => ({ default: m.LiveReviewScreen })),
 );
+// チームの 企画シート（プノンペンの IDO。授業の チーム課題。docs/design/19_案件の構成.md §25-5）
+const IdoTeamScreen = lazy(() => import("@/app/IdoTeamScreen"));
 
 /** 本人確認が済むまで、体験の部品を表示しない。 */
 function NeedExperience({
@@ -126,6 +128,11 @@ export function App() {
                 <StageScreen stageId={params.id} />
               </NeedExperience>
             )}
+          </Route>
+          <Route path="/ido-team">
+            <NeedExperience setup>
+              <IdoTeamScreen />
+            </NeedExperience>
           </Route>
           <Route path="/certificate/:id">
             {(params) => <CertificatePage stageId={params.id} />}

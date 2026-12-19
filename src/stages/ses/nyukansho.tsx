@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { create } from "zustand";
 import { drawNeonMark, MINT_DEEP } from "@/stages/ses/neon-parts";
 import { drawRuby, ensureFont, makeCanvas, roundRect, toTexture } from "@/factory/text-canvas";
 import type { AvatarConfig } from "@/lib/store";
@@ -18,6 +19,13 @@ import { avatarPortrait } from "@/three/portrait";
  */
 
 export const NYUKANSHO = "nyukansho";
+
+/**
+ * 入館証を なくして いる 間（ステージ card の 場面1〜3と、場面4で 拾う 前。docs/design/19_案件の構成.md §13）。
+ * 持ち物（inventory）は そのまま（なくした あと 見つかるので、保存の データは 変えない）。場面が 立てて、場面が 下ろす。
+ * Player は これが 立って いる 間、カードの 代わりに ひもと 開いた 金具（NyukanshoBroken）を 首に かける。
+ */
+export const usePassLost = create<{ lost: boolean }>(() => ({ lost: false }));
 
 /** カードの 大きさ（m）。名札より 少し 大きい（アップで 字が 読める）。 */
 export const CARD_W = 0.082;
@@ -165,6 +173,38 @@ export function NyukanshoNeck({ config, name }: { config: AvatarConfig; name: st
       <group position={[0, 0.395, 0.136]} rotation={[-0.06, 0, 0]}>
         <NyukanshoCard config={config} name={name} />
       </group>
+    </group>
+  );
+}
+
+const claspMat = new THREE.MeshToonMaterial({ color: "#c9ced6" });
+const claspGeo = new THREE.TorusGeometry(0.011, 0.0035, 6, 12, Math.PI * 1.5);
+
+/**
+ * カードの 無い ひも（入館証を なくした 時。docs/design/19_案件の構成.md §13）。
+ * ひもの 先の 金具が 開いて いて、カードが 付いて いない（金具が 外れた。学生の 不注意に しない。必ず守るルール8）。
+ */
+export function NyukanshoBroken() {
+  return (
+    <group>
+      {([-1, 1] as const).map((sx) => (
+        <mesh
+          key={sx}
+          geometry={strapGeo}
+          material={strapMat}
+          position={[sx * 0.034, 0.53, 0.12]}
+          rotation={[0.08, 0, sx * 0.3]}
+          raycast={() => null}
+        />
+      ))}
+      {/* 開いた 金具（輪が 4分の1 欠けて いる） */}
+      <mesh
+        geometry={claspGeo}
+        material={claspMat}
+        position={[0, 0.455, 0.134]}
+        rotation={[0, 0, 0.6]}
+        raycast={() => null}
+      />
     </group>
   );
 }

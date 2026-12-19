@@ -43,6 +43,10 @@ import gomi from "@content/stages/gomi.json";
 import kyoto from "@content/stages/kyoto.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import hajimete from "@content/stages/hajimete.json";
+import shiyosho from "@content/stages/shiyosho.json";
+import shokudo from "@content/stages/shokudo.json";
+import card from "@content/stages/card.json";
+import kisha from "@content/stages/kisha.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
@@ -59,11 +63,14 @@ import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import sekkei from "@content/stages/sekkei.json";
+import testStage from "@content/stages/test.json";
+import youkenStage from "@content/stages/youken.json";
 import security from "@content/stages/security.json";
 import security2 from "@content/stages/security2.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import idoChosa from "@content/stages/ido-chosa.json";
+import idoKikaku from "@content/stages/ido-kikaku.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -110,6 +117,7 @@ const AREA_BG_IMG: Record<AreaTheme, string> = {
   deliver: "img/ui/bg-area-work.webp",
   // 自社開発 IDO の 絵は まだ 無い。町の 生活の 絵を 借りる
   ido: "img/ui/bg-area-life.webp",
+  marine: "img/ui/bg-area-work.webp",
   town1: "img/ui/bg-area-life.webp",
   town2: "img/ui/bg-area-kurashi.webp",
   town3: "img/ui/bg-area-life.webp",
@@ -129,6 +137,8 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   mail: "mail",
   seiri: "yen",
   sekkei: "laptop",
+  test: "memo",
+  youken: "mail",
   ame: "umbrella",
   3: "office",
   shogai: "magnifier",
@@ -156,6 +166,11 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   "ido-shiru": "ticket",
   hajimete: "idcard",
   "ido-chosa": "magnifier",
+  shiyosho: "memo",
+  shokudo: "karaage",
+  card: "idcard",
+  kisha: "memo",
+  "ido-kikaku": "memo",
 };
 
 /** ステージ数ごとの 曲がり道ノード座標（%）。左下の 3D アバターと重ならない 芝生エリアに 配置。 */
@@ -373,11 +388,18 @@ function StageSelectView() {
   const idoShiruOpen = isOpen("ido-shiru");
   const hajimeteOpen = isOpen("hajimete");
   const idoChosaOpen = isOpen("ido-chosa");
+  const shiyoshoOpen = isOpen("shiyosho");
+  const shokudoOpen = isOpen("shokudo");
+  const cardOpen = isOpen("card");
+  const kishaOpen = isOpen("kisha");
+  const idoKikakuOpen = isOpen("ido-kikaku");
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
   const seiriOpen = isOpen("seiri");
   const sekkeiOpen = isOpen("sekkei");
+  const testOpen = isOpen("test");
+  const youkenOpen = isOpen("youken");
   const lunchOpen = isOpen("life");
   const lunch2Open = isOpen("life2");
   const nomikaiOpen = isOpen("nomikai");
@@ -1149,7 +1171,7 @@ function StageSelectView() {
                 </div>
                 <nav
                   aria-label={t("select.areaNav")}
-                  className="pretty-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
+                  className="pretty-scroll flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pb-0.5"
                 >
                   {townAreas.map((area) => {
                     const on = area.id === activeArea;
@@ -1169,18 +1191,18 @@ function StageSelectView() {
                         data-next={hasNext}
                         title={t(area.subKey)}
                         className={`relative flex shrink-0 items-center rounded-full border-2 pt-1.5 pb-1 text-left text-xs font-extrabold transition ${
-                          on ? "gap-1.5 px-2.5" : "gap-1 px-2"
+                          on ? "gap-1.5 px-2.5" : "gap-0.5 px-1.5"
                         } ${
                           on
                             ? "border-white bg-[#11666b] text-white shadow"
                             : `border-white bg-[#f6fcff] text-[#174e5b] hover:-translate-y-0.5`
                         }`}
                       >
-                        {/* 選んで いない 札は 絵を 小さく し、数を 名前の 下に 置く（8つの 札が 1280 の はばに 入る） */}
+                        {/* 選んで いない 札は 絵を 小さく し、数を 名前の 下に 置く（12の 札が 1280 の はばに 入る） */}
                         <img
                           src={`${BASE}${area.iconImg}`}
                           alt=""
-                          className={`${on ? "h-6 w-6" : "h-5 w-5"} shrink-0`}
+                          className={`${on ? "h-6 w-6" : "h-4 w-4"} shrink-0`}
                         />
                         <AreaMark area={area} />
                         <span
@@ -1893,6 +1915,44 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* テスト：自分で 確かめる（Aoba の 予約の ページ。docs/design/19_案件の構成.md §17） */}
+                  {tab === "test" && (
+                    <StageTicketCard
+                      stageNo="test"
+                      badgeKey="select.test"
+                      stageId="test"
+                      stage={testStage}
+                      stops={TEST_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dcf3e8_0%,#f3faf6_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2f7a5c]"
+                      unlocked={testOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/test?from=${section}` : "/stage/test")
+                      }
+                    />
+                  )}
+
+                  {/* 受託：要件定義（%client%。docs/design/19_案件の構成.md §18） */}
+                  {tab === "youken" && (
+                    <StageTicketCard
+                      stageNo="youken"
+                      badgeKey="select.youken"
+                      stageId="youken"
+                      stage={youkenStage}
+                      stops={YOUKEN_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dde8f8_0%,#f3f7fd_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2f5f9e]"
+                      unlocked={youkenOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/youken?from=${section}` : "/stage/youken")
+                      }
+                    />
+                  )}
+
                   {/* SES：スキルシートと 面接（docs/design/12_スキルシートと面接.md） */}
                   {tab === "skillsheet" && (
                     <StageTicketCard
@@ -1969,6 +2029,114 @@ function StageSelectView() {
                         navigate(section ? `/stage/ido-chosa?from=${section}` : "/stage/ido-chosa")
                       }
                     />
+                  )}
+
+                  {/* SES：仕様書の とおりに 作る（docs/design/19_案件の構成.md §9・§10） */}
+                  {tab === "shiyosho" && (
+                    <StageTicketCard
+                      stageNo="shiyosho"
+                      badgeKey="select.shiyosho"
+                      stageId="shiyosho"
+                      stage={shiyosho}
+                      stops={SHIYOSHO_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#e6e2fa_0%,#f5f4fb_55%,#dff0ff_100%)]"
+                      badgeBg="bg-[#5a4fb0]"
+                      unlocked={shiyoshoOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/shiyosho?from=${section}` : "/stage/shiyosho")
+                      }
+                    />
+                  )}
+
+                  {/* SES：社員食堂（docs/design/19_案件の構成.md §2） */}
+                  {tab === "shokudo" && (
+                    <StageTicketCard
+                      stageNo="shokudo"
+                      badgeKey="select.shokudo"
+                      stageId="shokudo"
+                      stage={shokudo}
+                      stops={SHOKUDO_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#ffe6dd_0%,#f3f7f4_55%,#d7f1ec_100%)]"
+                      badgeBg="bg-[#d9674f]"
+                      unlocked={shokudoOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/shokudo?from=${section}` : "/stage/shokudo")
+                      }
+                    />
+                  )}
+
+                  {/* SES：カードが ない！（docs/design/19_案件の構成.md §13） */}
+                  {tab === "card" && (
+                    <StageTicketCard
+                      stageNo="card"
+                      badgeKey="select.card"
+                      stageId="card"
+                      stage={card}
+                      stops={CARD_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dff0f4_0%,#f4f8f9_55%,#e3f3ee_100%)]"
+                      badgeBg="bg-[#2f6f86]"
+                      unlocked={cardOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/card?from=${section}` : "/stage/card")
+                      }
+                    />
+                  )}
+
+                  {/* SES：帰社日（docs/design/19_案件の構成.md §14） */}
+                  {tab === "kisha" && (
+                    <StageTicketCard
+                      stageNo="kisha"
+                      badgeKey="select.kisha"
+                      stageId="kisha"
+                      stage={kisha}
+                      stops={KISHA_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#e3ebf6_0%,#f5f8fc_55%,#eaf1f9_100%)]"
+                      badgeBg="bg-[#3d5a80]"
+                      unlocked={kishaOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/kisha?from=${section}` : "/stage/kisha")
+                      }
+                    />
+                  )}
+
+                  {/* 自社開発：物語と 売り方（企画シート。docs/design/19_案件の構成.md §25） */}
+                  {tab === "ido-kikaku" && (
+                    <>
+                      <StageTicketCard
+                        stageNo="ido-kikaku"
+                        badgeKey="select.idoKikaku"
+                        stageId="ido-kikaku"
+                        stage={idoKikaku}
+                        stops={IDO_KIKAKU_STOPS}
+                        mascot="guide.webp"
+                        headerBg="bg-[linear-gradient(135deg,#ffe3d6_0%,#fff6ea_55%,#e8f6e0_100%)]"
+                        badgeBg="bg-[#a8432c]"
+                        unlocked={idoKikakuOpen}
+                        onHover={setHoverStart}
+                        go={(section) =>
+                          navigate(
+                            section ? `/stage/ido-kikaku?from=${section}` : "/stage/ido-kikaku",
+                          )
+                        }
+                      />
+                      {/* 授業の チーム課題（プノンペンの IDO）。ステージの 外から 開く（§25-5） */}
+                      <button
+                        type="button"
+                        className="btn btn-sky self-start"
+                        onClick={() => navigate("/ido-team")}
+                        data-testid="ido-team-open"
+                      >
+                        <RubyText text={t("idoTeam.open")} />
+                      </button>
+                    </>
                   )}
 
                   {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
@@ -2564,6 +2732,12 @@ const IDO_SHIRU_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "idoShiru.stop3" },
 ];
 
+const SHIYOSHO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "shiyosho.stop1" },
+  { img: "wrench", key: "shiyosho.stop2" },
+  { img: "magnifier", key: "shiyosho.stop3" },
+];
+
 const HAJIMETE_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "idcard", key: "hajimete.stop1" },
   { img: "pin", key: "hajimete.stop2" },
@@ -2581,6 +2755,30 @@ const IDO_CHOSA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "magnifier", key: "idoChosa.stop1" },
   { img: "point", key: "idoChosa.stop2" },
   { img: "tag", key: "idoChosa.stop3" },
+];
+
+const SHOKUDO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "door", key: "shokudo.stop1" },
+  { img: "idcard", key: "shokudo.stop2" },
+  { img: "chat", key: "shokudo.stop3" },
+];
+
+const CARD_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "idcard", key: "card.stop1" },
+  { img: "speak", key: "card.stop2" },
+  { img: "memo", key: "card.stop3" },
+];
+
+const KISHA_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "kisha.stop1" },
+  { img: "memo", key: "kisha.stop2" },
+  { img: "idcard", key: "kisha.stop3" },
+];
+
+const IDO_KIKAKU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "idoKikaku.stop1" },
+  { img: "yen", key: "idoKikaku.stop2" },
+  { img: "smartphone", key: "idoKikaku.stop3" },
 ];
 
 const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [
@@ -2606,6 +2804,20 @@ const SEKKEI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "magnifier", key: "sekkei.stop2" },
   { img: "chat", key: "sekkei.stop3" },
   { img: "wrench", key: "sekkei.stop4" },
+];
+
+const YOUKEN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "mail", key: "youken.stop1" },
+  { img: "memo", key: "youken.stop2" },
+  { img: "clock", key: "youken.stop3" },
+  { img: "magnifier", key: "youken.stop4" },
+];
+
+const TEST_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "test.stop1" },
+  { img: "laptop", key: "test.stop2" },
+  { img: "stop", key: "test.stop3" },
+  { img: "chat", key: "test.stop4" },
 ];
 
 const MAIL_STOPS: readonly { img: string; key: UiKey }[] = [
@@ -2747,7 +2959,7 @@ function StageTicketCard({
           </span>
           {isOptionalStageExperience(stageId) && (
             <span
-              className="text-ink rounded-full bg-white/90 px-2.5 pt-1 pb-0.5 text-xs font-bold"
+              className="text-ink rounded-full bg-white/90 px-2.5 pt-1.5 pb-0.5 text-xs leading-relaxed font-bold"
               data-testid="optional-experience-badge"
             >
               <RubyText text={t("experience.optional")} />

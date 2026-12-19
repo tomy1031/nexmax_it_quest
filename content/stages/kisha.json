@@ -1,0 +1,445 @@
+{
+  "id": "kisha",
+  "title": "SES：帰社日",
+  "subtitle": "会社に 戻って、報告します。",
+  "day": "07-30",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "おかえりなさい"
+    },
+    {
+      "no": 2,
+      "title": "報告"
+    },
+    {
+      "no": 3,
+      "title": "スキルシートと ふりかえり"
+    }
+  ],
+  "words": [
+    {
+      "word": "帰社日",
+      "en": "day to return to one's own company"
+    },
+    {
+      "word": "現場",
+      "en": "work site (the client's office)"
+    },
+    {
+      "word": "学ぶ",
+      "en": "to learn"
+    },
+    {
+      "word": "増える",
+      "en": "to increase"
+    },
+    {
+      "word": "ふりかえる",
+      "en": "to look back on"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-modoru",
+      "chapter": 1,
+      "title": "おかえりなさい",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["kishabi", "okaerinasai", "douki", "himitsu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ただいま 戻りました。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに あいさつしよう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["okaerinasai"],
+            "look": {
+              "target": "hendy",
+              "text": "ヘンディさんの 席を 見ましょう。"
+            },
+            "near": "黄色の 印の 人を クリックします。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おかえりなさい。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "帰社日は、自分の 会社に 戻る 日です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "月に 1回、ネクストメイクに 戻ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "お疲れさまです。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "あとで、会議室Aで 話を 聞きますね。"
+        },
+        {
+          "t": "fx",
+          "id": "douki-come"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "同期の 田中さんです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "tanaka",
+          "text": "ネオンモールの 新しい アプリ、どんな 物？"
+        },
+        {
+          "t": "choice",
+          "prompt": "田中さんに、どう 答えますか。",
+          "options": [
+            {
+              "text": "くわしく 全部 話す",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。お客さまの 仕事は、会社の 中でも 秘密です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "くわしい ことは、話しません。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "「あとで、資料を 送るね。」",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。お客さまの 資料は、外に 出しません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "くわしい ことは、話しません。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "「お客さまの 仕事なので、話せません。」",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。お客さまの 秘密は、会社の 中でも 話しません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "tanaka",
+          "text": "そうか、秘密だね。ごめん。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いい 答えです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "SNS にも 書きません。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "会議室Aへ 行こう",
+          "target": "door-a",
+          "arrow": true,
+          "ladder": {
+            "words": ["kaigishitsu"],
+            "look": {
+              "target": "door-a",
+              "text": "おくの かべの 茶色の 戸を 見ましょう。"
+            },
+            "near": "「会議室A」の 札の 下の 戸を クリックします。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:door-a"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "s02-hokoku",
+      "chapter": 2,
+      "title": "報告",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["genba", "manabu", "tsuzukeru", "hokoku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "どうぞ、すわって ください。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席に すわろう",
+          "target": "my-seat",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-seat",
+              "text": "テーブルの 右の いすを 見ましょう。"
+            },
+            "near": "黄色の 印の いすを クリックします。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-seat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "では、ネオンモールの 報告を お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "した こと・分かった こと・次に する こと を 書きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "wrap-report",
+          "mode": "kisha-day"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "よく できましたね。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "私からも、2つ 聞きますね。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "kisha-komatta"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "kisha-sodan"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "困った ときに、すぐ 相談できましたね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "現場で 学んだ ことは、次も 続けます。",
+          "pose": "guide"
+        }
+      ]
+    },
+    {
+      "id": "s03-sheet",
+      "chapter": 3,
+      "title": "スキルシートと ふりかえり",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["fueru", "yokatta", "kiwotsukeru", "furikaeru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "スキルシートを 開いて ください。"
+        },
+        {
+          "t": "objective",
+          "text": "テーブルの パソコンを クリックしよう",
+          "target": "laptop",
+          "arrow": true,
+          "ladder": {
+            "words": ["skillsheet"],
+            "look": {
+              "target": "laptop",
+              "text": "自分の 前の テーブルを 見ましょう。"
+            },
+            "near": "黄色の 印の ノートパソコンです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:laptop"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "laptop"
+        },
+        {
+          "t": "panel",
+          "id": "skillsheet",
+          "mode": "genba:neon-point"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "スキルシートの 行が、1つ 増えましたね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ネオンモールの 1か月を、ふりかえりましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "ホワイトボードを クリックしよう",
+          "target": "whiteboard",
+          "arrow": true,
+          "ladder": {
+            "words": ["furikaeru"],
+            "look": {
+              "target": "whiteboard",
+              "text": "おくの かべの 白い 板を 見ましょう。"
+            },
+            "near": "2つの 箱が 書いて ある 板です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:whiteboard"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "whiteboard"
+        },
+        {
+          "t": "panel",
+          "id": "furikaeri",
+          "mode": "ses"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "良かった ことも、気を つける ことも あります。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "どちらに 入れても、まちがいでは ありません。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "次の 現場でも、スキルシートが 増えますよ。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kisha",
+          "title": "帰社日",
+          "text": "月に 1回、自分の 会社に 戻って 報告する 日。お客さまの 秘密は、会社の 中でも 話さない。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "SES ネオンモール、おつかれさまでした！",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

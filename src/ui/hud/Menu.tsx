@@ -451,6 +451,8 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "sekkei", label: "sekkei.certStage" },
   { id: "nippo", label: "nippo.certStage" },
   { id: "review", label: "review.certStage" },
+  { id: "test", label: "test.certStage" },
+  { id: "youken", label: "youken.certStage" },
   { id: "denwa", label: "denwa.certStage" },
   { id: "mail", label: "nittei.certStage" },
   { id: "security", label: "security.certStage" },
@@ -477,9 +479,14 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "yubin", label: "yubin.certStage" },
   { id: "skillsheet", label: "skillsheet.certStage" },
   { id: "hajimete", label: "hajimete.certStage" },
+  { id: "shiyosho", label: "shiyosho.certStage" },
+  { id: "shokudo", label: "shokudo.certStage" },
+  { id: "card", label: "card.certStage" },
+  { id: "kisha", label: "kisha.certStage" },
   { id: "kyuryo", label: "kyuryo.certStage" },
   { id: "ido-shiru", label: "idoShiru.certStage" },
   { id: "ido-chosa", label: "idoChosa.certStage" },
+  { id: "ido-kikaku", label: "idoKikaku.certStage" },
 ];
 
 /**

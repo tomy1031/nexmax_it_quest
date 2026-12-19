@@ -42,9 +42,13 @@ export async function openStage(page: Page, url: string, tries = 3): Promise<voi
     const refresh = page.getByTestId("title-login-refresh");
     const opened = await Promise.race([
       page
-        .waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest), null, {
-          timeout: 120_000,
-        })
+        .waitForFunction(
+          () => Boolean((window as unknown as { __quest?: unknown }).__quest),
+          null,
+          {
+            timeout: 120_000,
+          },
+        )
         .then(() => true),
       refresh.waitFor({ state: "visible", timeout: 120_000 }).then(() => false),
     ]).catch(() => false);

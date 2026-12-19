@@ -18,6 +18,11 @@ import skillsheet from "@content/stages/skillsheet.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import hajimete from "@content/stages/hajimete.json";
 import idoChosa from "@content/stages/ido-chosa.json";
+import shiyosho from "@content/stages/shiyosho.json";
+import shokudo from "@content/stages/shokudo.json";
+import card from "@content/stages/card.json";
+import kisha from "@content/stages/kisha.json";
+import idoKikaku from "@content/stages/ido-kikaku.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
@@ -40,6 +45,8 @@ import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import sekkei from "@content/stages/sekkei.json";
+import testStage from "@content/stages/test.json";
+import youken from "@content/stages/youken.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -61,6 +68,8 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   },
   "aoba-seiri": { stage: "seiri.certStage", body: "seiri.certBody", words: aobaSeiri.words },
   sekkei: { stage: "sekkei.certStage", body: "sekkei.certBody", words: sekkei.words },
+  test: { stage: "test.certStage", body: "test.certBody", words: testStage.words },
+  youken: { stage: "youken.certStage", body: "youken.certBody", words: youken.words },
   review: { stage: "review.certStage", body: "review.certBody", words: review.words },
   shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
@@ -132,6 +141,31 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     words: hajimete.words,
   },
   "ido-chosa": { stage: "idoChosa.certStage", body: "idoChosa.certBody", words: idoChosa.words },
+  shiyosho: {
+    stage: "shiyosho.certStage",
+    body: "shiyosho.certBody",
+    words: shiyosho.words,
+  },
+  shokudo: {
+    stage: "shokudo.certStage",
+    body: "shokudo.certBody",
+    words: shokudo.words,
+  },
+  card: {
+    stage: "card.certStage",
+    body: "card.certBody",
+    words: card.words,
+  },
+  kisha: {
+    stage: "kisha.certStage",
+    body: "kisha.certBody",
+    words: kisha.words,
+  },
+  "ido-kikaku": {
+    stage: "idoKikaku.certStage",
+    body: "idoKikaku.certBody",
+    words: idoKikaku.words,
+  },
 };
 function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;

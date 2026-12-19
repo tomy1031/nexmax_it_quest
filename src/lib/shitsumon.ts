@@ -6,9 +6,18 @@
  */
 import { create } from "zustand";
 import shitsumonJson from "@content/shitsumon.json";
-import type { ShitsumonField, ShitsumonTask } from "@/content/schema";
+import type { ShitsumonField, ShitsumonSpecTask, ShitsumonTask } from "@/content/schema";
 
 export const SHITSUMON_TASKS = (shitsumonJson as unknown as { tasks: ShitsumonTask[] }).tasks;
+/** 仕様書の 質問（ターミナルの ない 形。docs/design/19_案件の構成.md §10-1）。 */
+export const SHITSUMON_SPEC_TASKS =
+  (shitsumonJson as unknown as { specTasks?: ShitsumonSpecTask[] }).specTasks ?? [];
+
+/** 台本の mode が 仕様書の 質問なら、その 課題（「neon-waribiki」または「neon-waribiki:ask」）。 */
+export function specTaskOf(mode: string): ShitsumonSpecTask | undefined {
+  const [id] = mode.split(":");
+  return SHITSUMON_SPEC_TASKS.find((x) => x.id === id);
+}
 
 export type ShitsumonStep = "run" | "fix" | "ask" | "setup" | "thanks";
 export const SHITSUMON_STEPS: readonly ShitsumonStep[] = ["run", "fix", "ask", "setup", "thanks"];

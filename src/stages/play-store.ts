@@ -246,6 +246,7 @@ export const LIVE_3D_PANELS: ReadonlySet<PanelId> = new Set<PanelId>([
   "skillsheet",
   "jiko-listen",
   "seiri",
+  "furikaeri",
 ]);
 
 /**

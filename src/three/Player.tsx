@@ -12,7 +12,7 @@ import { fireInteractable, interactables } from "@/three/Interactable";
 import type { Expression } from "@/three/chibi";
 import { expressionOf } from "@/three/expression";
 import { isSesScene } from "@/stages/ses/scene-ids";
-import { NYUKANSHO, NyukanshoNeck } from "@/stages/ses/nyukansho";
+import { NYUKANSHO, NyukanshoBroken, NyukanshoNeck, usePassLost } from "@/stages/ses/nyukansho";
 
 const SPEED = 2.1; // m/s（実際の歩く速さの 1.5 倍くらい。操作と操作の間の歩きを短くする）
 
@@ -37,6 +37,10 @@ export function Player() {
   const hasPass = useGame((s) => s.inventory.includes(NYUKANSHO));
   const passName = useGame((s) => s.profile.nickname.trim() || s.profile.name.trim());
   const wearPass = hasPass && scene !== null && isSesScene(scene);
+  // 入館証を なくして いる 間（カードが ない！。docs/design/19_案件の構成.md §13）は、ひもと 開いた 金具だけ
+  const lostFlag = usePassLost((s) => s.lost);
+  const playStage = usePlay((s) => s.stageId);
+  const passLost = lostFlag && playStage === "card";
   // 自分のセリフに合わせた表情（びっくり・考える・にこにこ）。判定で「不正解」のときは考える顔
   const line = usePlay((s) => s.line);
   const verdict = usePlay((s) => s.verdict);
@@ -269,7 +273,15 @@ export function Player() {
           feetRef={feet}
           expression={expression}
           probe
-          chest={wearPass ? <NyukanshoNeck config={avatar} name={passName} /> : undefined}
+          chest={
+            wearPass ? (
+              passLost ? (
+                <NyukanshoBroken />
+              ) : (
+                <NyukanshoNeck config={avatar} name={passName} />
+              )
+            ) : undefined
+          }
         />
       </Suspense>
     </group>

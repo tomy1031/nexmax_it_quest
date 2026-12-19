@@ -71,9 +71,13 @@ import {
   clientsFile,
   SLIP_TOTALS,
   securityFile,
+  kumitateFile,
+  furikaeriFile,
   renrakuFile,
   seiriFile,
   sekkeiFile,
+  testFile,
+  youkenFile,
   type Beat,
 } from "../src/content/schema";
 import {
@@ -231,6 +235,10 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/clients.json", clientsFile],
   // 資料の 画面（docs/design/13_はじめての日.md §7）
   ["content/shiryo.json", shiryoFile],
+  // ブロックで 組み立てる 画面（docs/design/19_案件の構成.md §9）
+  ["content/kumitate.json", kumitateFile],
+  // ふりかえり（体験の カードを 2つの 箱に 分ける。docs/design/19_案件の構成.md §14）
+  ["content/furikaeri.json", furikaeriFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -417,11 +425,14 @@ const SHITSUMON_SKIP = new Set([
 ]);
 const SHITSUMON_STEPS = ["run", "fix", "ask", "setup", "thanks"];
 const shitsumonIds = new Set<string>();
+/** 仕様書の 書いて いない ことを 聞く 質問（mode は id だけ。docs/design/19_案件の構成.md §10）。 */
+const shitsumonSpecIds = new Set<string>();
 {
   const path = "content/shitsumon.json";
   const data = check(path, shitsumonFile);
   if (data) {
     parsed.set(path, data);
+    for (const t of data.specTasks ?? []) shitsumonSpecIds.add(t.id);
     for (const task of data.tasks) {
       if (shitsumonIds.has(task.id)) errors.push(`${path}: 「${task.id}」が 重なって いる`);
       shitsumonIds.add(task.id);
@@ -750,6 +761,86 @@ const SEKKEI_SKIP = new Set([
     }
   }
   collect(readJson(path), path, undefined, SEKKEI_SKIP);
+}
+// ── テスト：自分で 確かめる（content/test.json。docs/design/19_案件の構成.md §17） ──
+// 項目の id・判定の ことば（keywords・expectKeywords）・アドレス・光る 所は 学生が 読まない
+// （はじめの 値・見本の 入れる 物は 画面に 出るので 読む 文として 見る）。
+const TEST_SKIP = new Set([
+  "$comment",
+  "id",
+  "field",
+  "url",
+  "repo",
+  "keywords",
+  "expectKeywords",
+  "target",
+  "words",
+  "expect",
+  "phone",
+]);
+{
+  const path = "content/test.json";
+  const data = check(path, testFile);
+  if (data) {
+    parsed.set(path, data);
+    const fieldIds = new Set(data.form.fields.map((f) => f.id));
+    const nos = data.rows.map((r) => r.no);
+    if (nos.some((n, i) => n !== i + 1)) errors.push(`${path}: rows の no が 1 から 順で ない`);
+    if (data.kakunin.row.no !== nos.length + 1)
+      errors.push(`${path}: kakunin の row の no が 表の 次の 番号で ない`);
+    for (const r of data.rows) {
+      if (!fieldIds.has(r.field)) errors.push(`${path}: ${r.no}番の field が フォームに 無い`);
+      if (!r.own && r.input === undefined) errors.push(`${path}: ${r.no}番に input も own も 無い`);
+    }
+    if (data.kakunin.mine === data.kakunin.other)
+      errors.push(`${path}: kakunin の mine と other が 同じ`);
+    if (data.kakunin.choice.options.filter((o) => o.ok).length !== 1)
+      errors.push(`${path}: kakunin の choice の 正解が 1つで ない`);
+  }
+  collect(readJson(path), path, undefined, TEST_SKIP);
+}
+// ── 受託：要件定義の 前半（content/youken.json・content/clients.json。docs/design/19_案件の構成.md §18） ──
+// 判定の 字（keys・alias）・アドレス・光る 所・ことばの id・時刻は 学生が 読まない。label・from・to・who は 画面に 出るので 読む 文として 見る。
+const YOUKEN_SKIP = new Set([
+  "$comment",
+  "id",
+  "keys",
+  "alias",
+  "must",
+  "ends",
+  "self",
+  "address",
+  "target",
+  "words",
+  "kind",
+  "people",
+  "url",
+  "contact",
+]);
+{
+  const cpath = "content/clients.json";
+  const clients = check(cpath, clientsFile);
+  if (clients) {
+    parsed.set(cpath, clients);
+    if (clients.clients[0]?.name.includes("%"))
+      errors.push(`${cpath}: name に %client% は 書かない`);
+  }
+  collect(readJson(cpath), cpath, undefined, YOUKEN_SKIP);
+  const path = "content/youken.json";
+  const data = check(path, youkenFile);
+  if (data) {
+    parsed.set(path, data);
+    const name = clients?.clients[0]?.name;
+    // 会社の 名前は clients.json の 1か所だけ（ほかの 文は %client%）
+    if (name && JSON.stringify(readJson(path)).includes(name))
+      errors.push(`${path}: 会社の 名前を 直接 書いて いる（%client% に する）`);
+    for (const q of data.rule.questions)
+      if (q.answer >= q.options.length) errors.push(`${path}: ${q.id} の answer が 選択肢に 無い`);
+    const ids = new Set(data.keisan.people.map((p) => p.id));
+    for (const id of data.keisan.matome.people)
+      if (!ids.has(id)) errors.push(`${path}: matome の ${id} が people に 無い`);
+  }
+  collect(readJson(path), path, undefined, YOUKEN_SKIP);
 }
 // ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
 // 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。
@@ -1249,6 +1340,21 @@ if (shiryoData) {
     if (!shiryoData.toc.some((r) => r.no === x.no))
       errors.push(`${path}: 本文「${x.no}」が 目次に 無い`);
 }
+// ── ふりかえり（content/furikaeri.json）と 現場の 行（content/skillsheet.json の genba）。docs/design/19_案件の構成.md §14 ──
+const furikaeriData = parsed.get("content/furikaeri.json") as
+  z.infer<typeof furikaeriFile> | undefined;
+const furikaeriIds = new Set((furikaeriData?.sorts ?? []).map((x) => x.id));
+for (const x of furikaeriData?.sorts ?? []) {
+  const cards = new Set(x.cards.map((c) => c.id));
+  if (cards.size !== x.cards.length)
+    errors.push(`content/furikaeri.json: 「${x.id}」の カードの id が 重なって いる`);
+  if (x.boxes[0]!.id === x.boxes[1]!.id)
+    errors.push(`content/furikaeri.json: 「${x.id}」の 箱の id が 同じ`);
+}
+const skillsheetData = parsed.get("content/skillsheet.json") as
+  z.infer<typeof skillsheetFile> | undefined;
+const genbaIds = new Set((skillsheetData?.genba.lines ?? []).map((l) => l.id));
+
 function shiryoModeErrors(mode: string): string[] {
   const out: string[] = [];
   const steps = mode.split(",").filter(Boolean);
@@ -1256,6 +1362,10 @@ function shiryoModeErrors(mode: string): string[] {
   for (const step of steps) {
     const [kind, no] = step.split(":");
     if (kind === "pick" && no === undefined) continue;
+    if (kind === "count" && shiryoData?.count && shiryoData.sections.some((x) => x.no === no))
+      continue;
+    if (kind === "none" && shiryoData?.none?.some((x) => x.id === no)) continue;
+    if (kind === "ver" && shiryoData?.update?.file.version === no) continue;
     if (kind === "find" && shiryoData?.toc.some((r) => r.no === no)) continue;
     if (
       kind === "read" &&
@@ -1264,7 +1374,7 @@ function shiryoModeErrors(mode: string): string[] {
     )
       continue;
     out.push(
-      `資料の 画面の 手順「${step}」が 無い（pick・find:<目次の 番号>・read:<本文の 番号>）`,
+      `資料の 画面の 手順「${step}」が 無い（pick・find:<目次の 番号>・read:<本文の 番号>・count:<本文の 番号>・none:<id>・ver:<版>）`,
     );
   }
   return out;
@@ -1300,7 +1410,13 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: チケットの 画面「${b.mode}」は 無い（${[...TICKET_MODES].join("・")}）`);
       if (b.t === "panel" && b.id === "dengon" && !dengonIds.has(b.mode ?? ""))
         errors.push(`${w}: 伝言メモ「${b.mode}」が content/dengon.json に 無い`);
-      if (b.t === "panel" && b.id === "shitsumon") {
+      if (
+        b.t === "panel" &&
+        b.id === "kumitate" &&
+        !["build", "kizuku", "fix"].includes(b.mode ?? "")
+      )
+        errors.push(`${w}: 組み立てる 画面「${b.mode}」が 無い（build・kizuku・fix）`);
+      if (b.t === "panel" && b.id === "shitsumon" && !shitsumonSpecIds.has(b.mode ?? "")) {
         const [task, step] = (b.mode ?? "").split(":");
         if (!shitsumonIds.has(task ?? "") || !SHITSUMON_STEPS.includes(step ?? ""))
           errors.push(
@@ -1317,6 +1433,15 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: 設計書の 画面「${b.mode}」が 無い（yomu・awanai・shitsumon・naosu）`);
       if (b.t === "panel" && b.id === "shiryo")
         for (const e of shiryoModeErrors(b.mode ?? "")) errors.push(`${w}: ${e}`);
+      if (b.t === "panel" && b.id === "furikaeri" && !furikaeriIds.has(b.mode ?? ""))
+        errors.push(`${w}: ふりかえり「${b.mode}」が content/furikaeri.json に 無い`);
+      if (
+        b.t === "panel" &&
+        b.id === "skillsheet" &&
+        b.mode?.startsWith("genba:") &&
+        !genbaIds.has(b.mode.slice("genba:".length))
+      )
+        errors.push(`${w}: 現場の 行「${b.mode}」が content/skillsheet.json の genba に 無い`);
       if (b.t === "panel" && b.id === "security" && !SECURITY_MODES.includes(b.mode ?? ""))
         errors.push(
           `${w}: セキュリティの 画面「${b.mode}」が 無い（${SECURITY_MODES.join("・")}）`,
