@@ -40,7 +40,7 @@ export type TownRow<Id extends string | number> = {
 /**
  * エリアの id（案件ごと。並びと 名前は src/app/stage-order.ts の AREA_DEFS。docs/design/13_週ごとの並び.md §14）。
  * 仕事の 道: join = 入社の 日・tickets = はじめての チケット・protect = 会社の データを 守る・request = たのまれた 仕事・
- * ses = SES ネオンモール・aoba = 受託 Aoba・deliver = 作って とどける・ido = 自社開発 IDO。町の 生活の 道: town1〜town3。
+ * ses = SES ネオンモール・aoba = 受託 Aoba・deliver = 作って とどける・ido = 自社開発 IDO・marine = 受託 %client%。町の 生活の 道: town1〜town3。
  * エリアを 足す ときは ここと、id を キーに した 表（地球儀の 座標 planet-layout.ts・地面の 色 ground-texture.ts・
  * 背景の 絵 StageSelect.tsx の AREA_BG_IMG）に 1行ずつ 足す。
  */
@@ -53,6 +53,7 @@ export type AreaTheme =
   | "aoba"
   | "deliver"
   | "ido"
+  | "marine"
   | "town1"
   | "town2"
   | "town3";

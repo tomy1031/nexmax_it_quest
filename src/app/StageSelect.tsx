@@ -64,6 +64,7 @@ import mail from "@content/stages/mail.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
+import youkenStage from "@content/stages/youken.json";
 import security from "@content/stages/security.json";
 import security2 from "@content/stages/security2.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
@@ -116,6 +117,7 @@ const AREA_BG_IMG: Record<AreaTheme, string> = {
   deliver: "img/ui/bg-area-work.webp",
   // 自社開発 IDO の 絵は まだ 無い。町の 生活の 絵を 借りる
   ido: "img/ui/bg-area-life.webp",
+  marine: "img/ui/bg-area-work.webp",
   town1: "img/ui/bg-area-life.webp",
   town2: "img/ui/bg-area-kurashi.webp",
   town3: "img/ui/bg-area-life.webp",
@@ -136,6 +138,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   seiri: "yen",
   sekkei: "laptop",
   test: "memo",
+  youken: "mail",
   ame: "umbrella",
   3: "office",
   shogai: "magnifier",
@@ -396,6 +399,7 @@ function StageSelectView() {
   const seiriOpen = isOpen("seiri");
   const sekkeiOpen = isOpen("sekkei");
   const testOpen = isOpen("test");
+  const youkenOpen = isOpen("youken");
   const lunchOpen = isOpen("life");
   const lunch2Open = isOpen("life2");
   const nomikaiOpen = isOpen("nomikai");
@@ -685,6 +689,8 @@ function StageSelectView() {
               .osaka-route { position:absolute; right:20px; top:76px; bottom:16px;
                 width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(46px,1fr); overflow-y:auto;
                 padding:12px; gap:4px; }
+                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(54px,1fr); overflow-y:auto;
+                padding:12px; gap:5px; }
               .osaka-route button { padding: 2px 10px; gap: 12px; }
               .osaka-route button > img { width: min(6.4vh,52px); height: min(6.4vh,52px); }
               .osaka-route .route-title { font-size: 14px; }
@@ -1930,6 +1936,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 受託：要件定義（%client%。docs/design/19_案件の構成.md §18） */}
+                  {tab === "youken" && (
+                    <StageTicketCard
+                      stageNo="youken"
+                      badgeKey="select.youken"
+                      stageId="youken"
+                      stage={youkenStage}
+                      stops={YOUKEN_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dde8f8_0%,#f3f7fd_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2f5f9e]"
+                      unlocked={youkenOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/youken?from=${section}` : "/stage/youken")
+                      }
+                    />
+                  )}
+
                   {/* SES：スキルシートと 面接（docs/design/12_スキルシートと面接.md） */}
                   {tab === "skillsheet" && (
                     <StageTicketCard
@@ -2779,6 +2804,13 @@ const SEKKEI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "magnifier", key: "sekkei.stop2" },
   { img: "chat", key: "sekkei.stop3" },
   { img: "wrench", key: "sekkei.stop4" },
+];
+
+const YOUKEN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "mail", key: "youken.stop1" },
+  { img: "memo", key: "youken.stop2" },
+  { img: "clock", key: "youken.stop3" },
+  { img: "magnifier", key: "youken.stop4" },
 ];
 
 const TEST_STOPS: readonly { img: string; key: UiKey }[] = [

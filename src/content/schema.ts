@@ -146,6 +146,8 @@ export const sceneId = z.enum([
   "inari",
   /** 大阪城の 入口（門・立て札・石垣の 一部。自社開発 IDO。docs/design/19_案件の構成.md §23）。全体は 現地調査（ido-chosa）で 作る。 */
   "osaka-castle",
+  /** 受託 %client%の 夜の 建物の 入口と、事務所の 部屋（Excel の 画面・時計・タイムカード。docs/design/19_案件の構成.md §18）。 */
+  "mg-site",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -238,6 +240,8 @@ export const panelId = z.enum([
   "furikaeri",
   /** 企画シート（ido-kikaku。mode: story1 = 最初の スポットの 物語だけ ／ story ／ free ／ price ／ shop ／ reward。docs/design/19_案件の構成.md §25）。 */
   "ido-plan",
+  /** 受託：要件定義の 前半（mode: mail = メールを 読んで 言葉を 説明する・rule = 働く 時間の ルールと 読む 確認・keisan = 例の 人で 計算する・memo = 気づいた ことと 質問。content/youken.json。docs/design/19_案件の構成.md §18）。 */
+  "youken",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -4245,8 +4249,155 @@ export const homeworkFile = z.object({
 });
 export type HomeworkData = z.infer<typeof homeworkFile>;
 
-/** お客さまの 会社の 名前（content/clients.json。仮の 名前を 1か所に 置く）。 */
+// ── お客さまの 会社（content/clients.json。仮の 名前を 1か所に。docs/design/19_案件の構成.md §18） ──
+
 export const clientsFile = z.object({
   $comment: z.string().optional(),
-  name: learnerText,
+  clients: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        /** 会社の 名前（ここだけに 書く。ほかの 文は %client%）。 */
+        name: learnerText,
+        about: learnerText,
+        /** 担当の 人（content/characters.json の id）。 */
+        contact: z.string(),
+        url: z.string().regex(/\.example$/),
+      }),
+    )
+    .min(1),
 });
+export type ClientsFile = z.infer<typeof clientsFile>;
+
+// ── 受託：要件定義の 前半（content/youken.json。docs/design/19_案件の構成.md §18） ──
+
+const clock = z.string().regex(/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/);
+export const youkenField = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  label: learnerText,
+  /** min = 時間と 分で 入れる（答えは 分）・yen = 円。 */
+  kind: z.enum(["min", "yen"]),
+  answer: z.number().int().min(0),
+  fix: learnerText,
+});
+export const youkenPerson = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  who: learnerText,
+  lead: learnerText,
+  /** 上級（「もっと やる」を 押した 人だけ）。 */
+  advanced: z.boolean().optional(),
+  /** 1週間 40時間を こえた 分も 割増に する。 */
+  weekly: z.boolean().optional(),
+  days: z
+    .array(
+      z.object({
+        label: learnerText,
+        shifts: z.array(z.tuple([clock, clock])).min(1),
+        breaks: z.array(z.tuple([clock, clock])),
+      }),
+    )
+    .min(1),
+  fields: z.array(youkenField).min(1),
+  ladder: hintLadder,
+});
+export type YoukenPerson = z.infer<typeof youkenPerson>;
+export type YoukenField = z.infer<typeof youkenField>;
+
+export const youkenFile = z.object({
+  $comment: z.string().optional(),
+  mail: z.object({
+    from: learnerText,
+    address: z.string().regex(/@[a-z0-9.-]+\.example$/),
+    to: learnerText,
+    date: learnerText,
+    subject: learnerText,
+    body: z.array(learnerText).min(3),
+  }),
+  kotoba: z.object({
+    need: z.number().int().min(1),
+    frame: learnerText,
+    /** 判定の 字（形「〜の ことです。」の「こと」・終わり・「これは」で 始まっても よい）。学生は 読まない。 */
+    must: z.string().min(1),
+    ends: z.array(z.string().min(1)).min(1),
+    self: z.array(z.string().min(1)),
+    ok: learnerText,
+    fixForm: learnerText,
+    fixWord: learnerText,
+    fixMeaning: learnerText,
+    fixSame: learnerText,
+    items: z
+      .array(
+        z.object({
+          /** content/words.json の id。 */
+          id: z.string(),
+          word: learnerText,
+          alias: z.array(z.string()).optional(),
+          keys: z.array(z.string().min(1)).min(1),
+        }),
+      )
+      .min(2),
+    ladder: hintLadder,
+  }),
+  rule: z.object({
+    title: learnerText,
+    rows: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          head: learnerText,
+          lines: z.array(learnerText).min(1),
+        }),
+      )
+      .min(1),
+    questions: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          ask: learnerText,
+          options: z.array(learnerText).min(2),
+          answer: z.number().int().min(0),
+          ok: learnerText,
+          fix: learnerText,
+          ladder: hintLadder,
+        }),
+      )
+      .length(5),
+  }),
+  keisan: z.object({
+    jikyu: z.number().int().positive(),
+    zentei: z.array(learnerText).min(1),
+    weekly: learnerText,
+    people: z.array(youkenPerson).min(4),
+    matome: z.object({
+      people: z.array(z.string()).min(1),
+      title: learnerText,
+      lead: learnerText,
+      note: learnerText,
+    }),
+    shitsumon: z.object({
+      ask: learnerText,
+      frame: learnerText,
+      keys: z.array(z.string().min(1)).min(1),
+      ok: learnerText,
+      fixForm: learnerText,
+      fixKey: learnerText,
+      ladder: hintLadder,
+    }),
+  }),
+  memo: z.object({
+    kizuki: z.number().int().min(1),
+    min: z.number().int().min(1),
+    boxes: z
+      .array(
+        z.object({ id: z.string().regex(/^[a-z0-9-]+$/), label: learnerText, help: learnerText }),
+      )
+      .length(5),
+    okKizuki: learnerText,
+    okShitsumon: learnerText,
+    fixShort: learnerText,
+    fixAsk: learnerText,
+    fixSame: learnerText,
+    ladder: hintLadder,
+  }),
+});
+export type YoukenData = z.infer<typeof youkenFile>;

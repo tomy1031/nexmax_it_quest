@@ -1,4 +1,4 @@
-import clientsJson from "@content/clients.json";
+import { CLIENT_NAME as CLIENT } from "@/lib/clients";
 import homeworkJson from "@content/homework.json";
 import type {
   Dictation,
@@ -34,7 +34,7 @@ export { codeMatches, localDay, testCode };
 export const HOMEWORK = homeworkJson as HomeworkData;
 
 /** お客さまの 会社の 名前（仮の 名前。content/clients.json の 1か所だけに 書く）。 */
-export const CLIENT_NAME: string = clientsJson.name;
+export const CLIENT_NAME: string = CLIENT;
 
 /** 台本の %client% に お客さまの 会社の 名前を 入れる。 */
 export const withClient = (text: string, client: string = CLIENT_NAME) =>

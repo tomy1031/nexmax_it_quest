@@ -5042,7 +5042,6 @@
     {
       "id": "gekkyu",
       "word": "月給",
-      "forms": ["給与"],
       "icon": "💰",
       "img": "gekkyu.webp",
       "easy": "1か月 働いて、会社から もらう お金です。",
@@ -5098,7 +5097,6 @@
     {
       "id": "kinmusaki",
       "word": "勤務先",
-      "forms": ["勤務"],
       "icon": "🏢",
       "img": "kinmusaki.webp",
       "easy": "自分が 働いて いる 会社の ことです。",
@@ -8959,6 +8957,119 @@
         "where": "物語と 売り方"
       },
       "example": "チームで 値段を 決めます。"
+    },
+    {
+      "id": "shift",
+      "word": "シフト",
+      "icon": "📅",
+      "easy": "だれが、いつ 働くかを 決めた 予定の 表です。",
+      "en": "work shift / shift schedule",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "今、シフト・出勤簿・勤務実績・有給を、別々の Excelで 管理して います。",
+        "where": "受託：要件定義"
+      },
+      "example": "来週の シフトを 出しました。"
+    },
+    {
+      "id": "shukkinbo",
+      "word": "出勤簿",
+      "icon": "📒",
+      "easy": "毎日、会社に 来たか どうかを 書く 記録です。",
+      "en": "attendance book / attendance record",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "今、シフト・出勤簿・勤務実績・有給を、別々の Excelで 管理して います。",
+        "where": "受託：要件定義"
+      },
+      "example": "出勤簿に 時間を 書きます。"
+    },
+    {
+      "id": "jisseki",
+      "word": "実績",
+      "icon": "📊",
+      "easy": "本当に した ことの 記録です。",
+      "en": "actual results / record (勤務実績 = actual hours worked)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "今、シフト・出勤簿・勤務実績・有給を、別々の Excelで 管理して います。",
+        "where": "受託：要件定義"
+      },
+      "example": "勤務実績を 集計します。"
+    },
+    {
+      "id": "shukei",
+      "word": "集計",
+      "forms": ["集計する", "集計して", "集計しました"],
+      "icon": "🧮",
+      "easy": "数字を 全部 足して、まとめる ことです。",
+      "en": "totaling / tallying up",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "集計の まちがいも あります。",
+        "where": "受託：要件定義"
+      },
+      "example": "月末に 時間を 集計します。"
+    },
+    {
+      "id": "shinya",
+      "word": "深夜",
+      "icon": "🌙",
+      "easy": "夜 10時から 朝 5時までの 時間です。",
+      "en": "late night (10 p.m. to 5 a.m. at work)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "夜 10時から 朝 5時までは、時給の 1.25倍です。",
+        "where": "受託：要件定義"
+      },
+      "example": "深夜の 時給は 1.25倍です。"
+    },
+    {
+      "id": "jikyu",
+      "word": "時給",
+      "icon": "💴",
+      "easy": "1時間 働いて もらう お金です。",
+      "en": "hourly wage",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "時給は 1,200円です。1分は 20円です。",
+        "where": "受託：要件定義"
+      },
+      "example": "時給は 1,200円です。"
+    },
+    {
+      "id": "kinmu",
+      "word": "勤務",
+      "icon": "🏢",
+      "easy": "会社や 場所で 働く ことです。",
+      "en": "work / being on duty",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "今、シフト・出勤簿・勤務実績・有給を、別々の Excelで 管理して います。",
+        "where": "受託：要件定義"
+      },
+      "example": "今日の 勤務は 9時からです。"
+    },
+    {
+      "id": "kyuyo",
+      "word": "給与",
+      "icon": "💰",
+      "easy": "働いて 会社から もらう お金です。給料と 同じです。",
+      "en": "salary / pay (formal word for 給料)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "月末は、給与の 前の 確認と 承認が 大変です。",
+        "where": "受託：要件定義"
+      },
+      "example": "給与は 毎月 25日です。"
     }
   ]
 }

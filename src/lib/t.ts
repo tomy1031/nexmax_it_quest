@@ -1,4 +1,5 @@
 import ui from "@content/ui.json";
+import { withClientText } from "@/lib/clients";
 
 /** 画面の言葉のキー。content/ui.json にあるものだけが使える（型で止まる）。 */
 export type UiKey = keyof typeof ui.text;
@@ -9,12 +10,13 @@ const TEXT = ui.text as Record<UiKey, string>;
 export function t(key: UiKey, vars?: Record<string, string | number>): string {
   let s = TEXT[key];
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`%${k}%`, String(v));
-  return s;
+  // お客さまの 会社の 名前（content/clients.json の 1か所）
+  return withClientText(s);
 }
 
-/** 台本・チャットの文の中の %nickname% などを置きかえる。 */
+/** 台本・チャットの文の中の %nickname% などを置きかえる（%client% は お客さまの 会社の 名前。content/clients.json）。 */
 export function fill(text: string, vars: Record<string, string>): string {
-  return text.replace(/%([a-z]+)%/g, (m, k: string) => vars[k] ?? m);
+  return withClientText(text).replace(/%([a-z]+)%/g, (m, k: string) => vars[k] ?? m);
 }
 
 /** 日付（例: 4月1日 木曜日）。NMChat の入社式の日時に使う。

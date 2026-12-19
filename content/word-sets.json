@@ -1191,6 +1191,81 @@
       ]
     },
     {
+      "id": "w17",
+      "label": "第17週",
+      "title": "勤怠",
+      "case": "受託 要件定義",
+      "test": 17,
+      "words": [
+        {
+          "id": "kintai"
+        },
+        {
+          "id": "kinmu"
+        },
+        {
+          "id": "shift"
+        },
+        {
+          "id": "shukkinbo"
+        },
+        {
+          "id": "jisseki"
+        },
+        {
+          "id": "shukei"
+        },
+        {
+          "id": "yukyu"
+        },
+        {
+          "id": "shonin"
+        },
+        {
+          "id": "kyuyo"
+        },
+        {
+          "id": "kotsuhi"
+        },
+        {
+          "id": "jikyu"
+        },
+        {
+          "id": "shinya"
+        },
+        {
+          "id": "zangyo"
+        },
+        {
+          "id": "dakoku"
+        },
+        {
+          "id": "teiji"
+        },
+        {
+          "id": "gekkyu"
+        },
+        {
+          "id": "aimai"
+        },
+        {
+          "id": "gutaiteki"
+        },
+        {
+          "id": "shinsei"
+        },
+        {
+          "id": "gijiroku"
+        }
+      ],
+      "apart": [
+        ["kyuyo", "gekkyu"],
+        ["kintai", "kinmu"],
+        ["shinya", "zangyo"],
+        ["aimai", "gutaiteki"]
+      ]
+    },
+    {
       "id": "w21",
       "label": "第21週",
       "title": "観光と 企画",

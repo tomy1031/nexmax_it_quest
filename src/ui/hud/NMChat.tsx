@@ -208,7 +208,7 @@ export function NMChat({
                   </span>
                 </h3>
                 <p className="text-cocoa truncate text-sm font-bold">
-                  <RubyText text={current.topic} />
+                  <RubyText text={fill(current.topic, vars)} />
                 </p>
               </div>
             </header>
@@ -289,7 +289,11 @@ export function NMChat({
               </div>
             )}
           </>
-        ) : null}
+        ) : (
+          <div className="text-cocoa grid flex-1 place-items-center bg-[#fffef9] p-6 text-center text-xl font-extrabold">
+            <RubyText text={t("chat.readHint", { channel: must })} />
+          </div>
+        )}
         {postItem && post && !sent && current?.id === postItem.channel && (
           <RenrakuPostBox
             id={post}

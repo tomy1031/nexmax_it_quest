@@ -53,7 +53,8 @@ export type StageTab =
   | "card"
   | "kisha"
   | "test"
-  | "ido-kikaku";
+  | "ido-kikaku"
+  | "youken";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
 export type Road = "work" | "life";
@@ -75,7 +76,7 @@ type AreaLine = Omit<AreaDef, "badgeKey">;
 /**
  * エリア（前から 順に。1つの エリアは 6けんまで）。案件の 順（会社の 中 → SES → 受託 → 自社開発）の 仕事の エリアの あとに、町の 生活の エリアを 置く。
  * ステージが 1つも ない エリアは 画面に 出さない（はじめての チケットは、その ステージの 1行が 入ると 出る）。
- * 受託 マリンガード・自社開発 IDO の エリアは、最初の ステージの PR で deliver の あと・town1 の 前に 1行 足す
+ * 受託 %client%（marine）は 2026-12-16 に 足した。自社開発 IDO の エリアは、最初の ステージの PR で marine の あと・town1 の 前に 1行 足す
  * （AreaTheme・地球儀の 座標などにも 1行。src/three/town-layout.ts の AreaTheme の 説明）。
  */
 // prettier-ignore
@@ -88,6 +89,7 @@ export const AREA_DEFS: readonly AreaLine[] = [
   { id: "aoba",    road: "work", subKey: "select.areaAobaSub",    iconImg: "img/ui/district-day1.webp", tint: "bg-[#f1f9ea]/92 border-[#c6e4b0]", accent: "#479e6c" },
   { id: "deliver", road: "work", subKey: "select.areaDeliverSub", iconImg: "img/ui/district-later.webp", tint: "bg-[#eefaf8]/92 border-[#b3e3dc]", accent: "#2a9a8c" },
   { id: "ido",     road: "work", subKey: "select.areaIdoSub",     iconImg: "img/ui/district-weekend2.webp", tint: "bg-[#fff3ee]/92 border-[#f1c7b4]", accent: "#c4553a" },
+  { id: "marine",  road: "work", subKey: "select.areaMarineSub",  iconImg: "img/ui/district-day1pm.webp", tint: "bg-[#eef3fb]/92 border-[#b7c8e6]", accent: "#2f5f9e" },
   { id: "town1",   road: "life", subKey: "select.areaTown1Sub",   iconImg: "img/ui/district-week1.webp", tint: "bg-[#fff8ec]/92 border-[#f0d3a5]", accent: "#d97a26" },
   { id: "town2",   road: "life", subKey: "select.areaTown2Sub",   iconImg: "img/ui/district-week3.webp", tint: "bg-[#eef7ff]/92 border-[#b8dcfa]", accent: "#2d87d0" },
   { id: "town3",   road: "life", subKey: "select.areaTown3Sub",   iconImg: "img/ui/district-week2.webp", tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]", accent: "#7a5bd0" },
@@ -200,6 +202,8 @@ const LINES: readonly Line[] = [
   { tab: "ido-shiru",  save: "ido-shiru",   area: "ido",     labelKey: "select.tabIdoShiru",   icon: "🏯", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
   { tab: "ido-chosa",  save: "ido-chosa",   area: "ido",     labelKey: "select.tabIdoChosa",   icon: "🪧", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
   { tab: "ido-kikaku", save: "ido-kikaku",  area: "ido",     labelKey: "select.tabIdoKikaku",  icon: "📝", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
+  // ── 仕事 ── 受託 %client%（第17〜20週。要件定義 → 見積もり。docs/design/19_案件の構成.md §18）
+  { tab: "youken",     save: "youken",      area: "marine",  labelKey: "select.tabYouken",     icon: "📋", roof: "#2f5f9e", wall: "#edf3fb", kind: "tall" },
 
   // ── 町の 生活 ── gate の 仕事を 終えると 開く（「合間」の 列の 順。まだ 無い 仕事の 週の 物は、今ある いちばん 近い 前の 仕事に して いる）
   { tab: "life2",      save: "lunch2",      area: "town1",   labelKey: "select.tabSample",     icon: "🍝", roof: "#e8a13a", wall: "#fff7dc", kind: "shop", words: true, gate: "security" },

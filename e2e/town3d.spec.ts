@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 45");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 46");
 
-  // 全 45 ステージが 案件ごとの 11 エリア（仕事 8・町の 生活 3。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // 全 46 ステージが 案件ごとの 11 エリア（仕事 8・町の 生活 3。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(45);
+  expect(all).toHaveLength(46);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -96,7 +96,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   expect(all.find((s) => s.id === "life")!.words!.found).toBe(2);
   expect(all.find((s) => s.id === "life")!.words!.total).toBeGreaterThan(2);
   expect(all.find((s) => s.id === "1")!.words).toBeNull();
-  expect(new Set(all.map((s) => s.areaId)).size).toBe(11);
+  expect(new Set(all.map((s) => s.areaId)).size).toBe(12);
 
   // 10エリアのボタンがすべて画面内に収まり、次に 遊ぶ エリア（入社の 日）だけに 印が 付く
   const AREA_IDS = [
@@ -112,7 +112,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
     "town2",
     "town3",
   ];
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(11);
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(12);
   for (const id of AREA_IDS) {
     const box = await page.getByTestId(`area-tab-${id}`).boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -239,7 +239,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.screenshot({ path: "e2e-screens/town3d-area8.png" });
 
   // エリアの 札は 10。帯は 横に 動き、選んだ 札は 帯の 見える 所に 入る（崩れない）
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(11);
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(12);
   const nav = await page
     .locator("nav")
     .filter({ has: page.getByTestId("area-tab-join") })

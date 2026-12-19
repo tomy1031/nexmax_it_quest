@@ -68,6 +68,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "aoba",
       "deliver",
       "ido",
+      "marine",
       "town1",
       "town2",
       "town3",
@@ -83,6 +84,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "aoba",
       "deliver",
       "ido",
+      "marine",
       "town1",
       "town2",
       "town3",
@@ -107,6 +109,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("aoba")).toEqual([3, "seiri", "sekkei", "mail", "toritsugi", "denwa"]);
     expect(tabs("deliver")).toEqual(["review", "test", "shogai"]);
     expect(tabs("ido")).toEqual(["ido-shiru", "ido-chosa", "ido-kikaku"]);
+    expect(tabs("marine")).toEqual(["youken"]);
     expect(tabs("town1")).toEqual([
       "life2",
       "nomikai",
@@ -172,9 +175,10 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "kisha",
         "test",
         "ido-kikaku",
+        "youken",
       ].sort(),
     );
-    expect(saves).toHaveLength(45);
+    expect(saves).toHaveLength(46);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -456,7 +460,7 @@ describe("次に 遊ぶ ステージ（1つだけ 光る）", () => {
   });
 
   it("仕事を 全部 クリアすると、町の 生活の まだの いちばん 前が 光る。全部 クリアすると 無い", () => {
-    expect(nextOf(workUntil("ido-kikaku"))).toEqual(["life2"]);
+    expect(nextOf(workUntil("youken"))).toEqual(["life2"]);
     const all = Object.fromEntries(STAGE_ORDER.map((s) => [s.save, done]));
     expect(nextOf(all)).toEqual([]);
   });

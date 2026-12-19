@@ -44,6 +44,7 @@ import shokudo from "@content/stages/shokudo.json";
 import card from "@content/stages/card.json";
 import kisha from "@content/stages/kisha.json";
 import testStage from "@content/stages/test.json";
+import youken from "@content/stages/youken.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import idoChosa from "@content/stages/ido-chosa.json";
@@ -132,6 +133,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   inari: "kyoto",
   // 自社開発 IDO の 大阪城（観光地。町に 入れる）
   "osaka-castle": "town",
+  "mg-site": "office",
 };
 
 export function placeOfScene(scene: string | null | undefined): PlaceId | undefined {
@@ -169,6 +171,7 @@ const STAGES = [
   review,
   testStage,
   shogai,
+  youken,
   lunch,
   lunchAdv,
   lunch2,

@@ -13,6 +13,8 @@ import { SesScene } from "@/stages/ses/scenes";
 import { isIdoScene } from "@/stages/ido/scene-ids";
 import { IdoScene } from "@/stages/ido/scenes";
 import { FirstFrame } from "@/three/FirstFrame";
+import { isJutaScene } from "@/stages/juta/scene-ids";
+import { JutaScene } from "@/stages/juta/scenes";
 import { CameraRig } from "@/three/CameraRig";
 import { FpsWatch } from "@/three/FpsWatch";
 import { ClickRing, Companion, HintMarker, ObjectiveMarker } from "@/three/helpers";
@@ -77,6 +79,8 @@ export function World({
             <SesScene key={sceneKey} id={scene} />
           ) : isIdoScene(scene) ? (
             <IdoScene key={sceneKey} id={scene} />
+          ) : isJutaScene(scene) ? (
+            <JutaScene key={sceneKey} id={scene} />
           ) : (
             <Stage1Scene key={sceneKey} id={scene} />
           ))}
