@@ -1242,6 +1242,15 @@
       "en": "At another company, Tanaka lost his ID pass and told someone only the next day. Nobody could know who had used it during the night, so the whole building's cards had to be remade, causing trouble for everyone. If you tell right away, the card can be stopped at once and the damage stays small.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "test-yamada",
+      "title": "なぜ ためしては いけない？",
+      "text": "山田さんは 前に、番号を 1つずつ 変えて、人の 予約を たくさん 見ました。",
+      "more": "見つけた 人でも、人の 情報は 見ません。1つ 見えたら、すぐ 閉じて 報告します。",
+      "en": "Yamada (a fictional employee) once found a page that showed other people's data, and kept changing the number to look at more. Even the person who finds the problem must not look at other people's personal information. Seeing one is enough to know it is a problem: close the page at once and report it.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }

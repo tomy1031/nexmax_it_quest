@@ -77,6 +77,7 @@ import {
   seiriFile,
   sekkeiFile,
   kumitateFile,
+  testFile,
   type Beat,
 } from "../src/content/schema";
 import {
@@ -760,6 +761,43 @@ const SEKKEI_SKIP = new Set([
     }
   }
   collect(readJson(path), path, undefined, SEKKEI_SKIP);
+}
+// ── テスト：自分で 確かめる（content/test.json。docs/design/19_案件の構成.md §17） ──
+// 項目の id・判定の ことば（keywords・expectKeywords）・アドレス・光る 所は 学生が 読まない
+// （はじめの 値・見本の 入れる 物は 画面に 出るので 読む 文として 見る）。
+const TEST_SKIP = new Set([
+  "$comment",
+  "id",
+  "field",
+  "url",
+  "repo",
+  "keywords",
+  "expectKeywords",
+  "target",
+  "words",
+  "expect",
+  "phone",
+]);
+{
+  const path = "content/test.json";
+  const data = check(path, testFile);
+  if (data) {
+    parsed.set(path, data);
+    const fieldIds = new Set(data.form.fields.map((f) => f.id));
+    const nos = data.rows.map((r) => r.no);
+    if (nos.some((n, i) => n !== i + 1)) errors.push(`${path}: rows の no が 1 から 順で ない`);
+    if (data.kakunin.row.no !== nos.length + 1)
+      errors.push(`${path}: kakunin の row の no が 表の 次の 番号で ない`);
+    for (const r of data.rows) {
+      if (!fieldIds.has(r.field)) errors.push(`${path}: ${r.no}番の field が フォームに 無い`);
+      if (!r.own && r.input === undefined) errors.push(`${path}: ${r.no}番に input も own も 無い`);
+    }
+    if (data.kakunin.mine === data.kakunin.other)
+      errors.push(`${path}: kakunin の mine と other が 同じ`);
+    if (data.kakunin.choice.options.filter((o) => o.ok).length !== 1)
+      errors.push(`${path}: kakunin の choice の 正解が 1つで ない`);
+  }
+  collect(readJson(path), path, undefined, TEST_SKIP);
 }
 // ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
 // 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。

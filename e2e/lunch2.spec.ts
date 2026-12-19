@@ -404,6 +404,7 @@ async function checkTownGrows(page: Page) {
       "mail",
       "aoba-seiri",
       "sekkei",
+      "test",
       "skillsheet",
       "ido-shiru",
       "hajimete",

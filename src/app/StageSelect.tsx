@@ -63,6 +63,7 @@ import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import sekkei from "@content/stages/sekkei.json";
+import testStage from "@content/stages/test.json";
 import security from "@content/stages/security.json";
 import security2 from "@content/stages/security2.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
@@ -133,6 +134,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   mail: "mail",
   seiri: "yen",
   sekkei: "laptop",
+  test: "memo",
   ame: "umbrella",
   3: "office",
   shogai: "magnifier",
@@ -390,6 +392,7 @@ function StageSelectView() {
   const mailOpen = isOpen("mail");
   const seiriOpen = isOpen("seiri");
   const sekkeiOpen = isOpen("sekkei");
+  const testOpen = isOpen("test");
   const lunchOpen = isOpen("life");
   const lunch2Open = isOpen("life2");
   const nomikaiOpen = isOpen("nomikai");
@@ -1905,6 +1908,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* テスト：自分で 確かめる（Aoba の 予約の ページ。docs/design/19_案件の構成.md §17） */}
+                  {tab === "test" && (
+                    <StageTicketCard
+                      stageNo="test"
+                      badgeKey="select.test"
+                      stageId="test"
+                      stage={testStage}
+                      stops={TEST_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dcf3e8_0%,#f3faf6_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2f7a5c]"
+                      unlocked={testOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/test?from=${section}` : "/stage/test")
+                      }
+                    />
+                  )}
+
                   {/* SES：スキルシートと 面接（docs/design/12_スキルシートと面接.md） */}
                   {tab === "skillsheet" && (
                     <StageTicketCard
@@ -2718,6 +2740,13 @@ const SEKKEI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "magnifier", key: "sekkei.stop2" },
   { img: "chat", key: "sekkei.stop3" },
   { img: "wrench", key: "sekkei.stop4" },
+];
+
+const TEST_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "test.stop1" },
+  { img: "laptop", key: "test.stop2" },
+  { img: "stop", key: "test.stop3" },
+  { img: "chat", key: "test.stop4" },
 ];
 
 const MAIL_STOPS: readonly { img: string; key: UiKey }[] = [

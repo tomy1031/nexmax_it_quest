@@ -630,6 +630,278 @@
           "near": "何が あったか と、今 どう なって いるかを 書きましょう。"
         }
       }
+    },
+    {
+      "id": "yoyaku-mieru",
+      "tell": {
+        "title": "ヘンディさんに 報告する",
+        "to": "hendy",
+        "situation": "確認ページで、ほかの 人の 予約が 見えました。",
+        "context": "While testing the reservation form of the client Aoba (a matcha cafe) before release, the new employee ran a test item that the senior Hendy had written: change the number at the end of the confirmation page address from their own reservation 1024 to 1023. Another person's reservation (name and phone number, test data) was shown. The employee closed the page at once and did not try other numbers. Now they report it to Hendy, face to face.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 見つけた こと",
+            "frame": "〜で、〜が 見えました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "確認ページ",
+                  "確認の ページ",
+                  "確認",
+                  "かくにん",
+                  "ページ",
+                  "1023",
+                  "１０２３",
+                  "予約",
+                  "よやく"
+                ],
+                "fix": "どの ページか（確認ページ）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "ほかの",
+                  "他の",
+                  "別の",
+                  "べつの",
+                  "ほかの 人",
+                  "人の",
+                  "ひとの",
+                  "お客",
+                  "おきゃく",
+                  "個人情報",
+                  "こじんじょうほう"
+                ],
+                "fix": "だれの 予約か（ほかの 人）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "見え",
+                  "みえ",
+                  "見られ",
+                  "みられ",
+                  "見ました",
+                  "みました",
+                  "出ました",
+                  "でました",
+                  "出て",
+                  "でて",
+                  "表示"
+                ],
+                "fix": "何が あったか（見えました）を 伝えましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["1023", "１０２３", "番号", "ばんごう"],
+                "fix": "番号を 変えた ことも 伝えると いいです。"
+              }
+            ],
+            "check": "Does it say that another person's reservation was visible on the confirmation page?"
+          },
+          {
+            "id": "shita",
+            "label": "③ した こと",
+            "frame": "すぐ 〜ました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "閉じ",
+                  "とじ",
+                  "閉め",
+                  "しめ",
+                  "見ていません",
+                  "みていません",
+                  "見て いません",
+                  "変えていません",
+                  "かえていません",
+                  "ためしていません",
+                  "試していません"
+                ],
+                "fix": "自分が した ことも 伝えましょう（すぐ 閉じました）。"
+              }
+            ],
+            "check": "Does it say that they closed the page right away (and did not look at more)?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "確認ページで、ほかの 人の 予約が 見えました。",
+          "すぐ 閉じました。"
+        ],
+        "reply": [
+          "すぐ 閉じて くれて、ありがとう！",
+          "これは、前の 版から あった 問題です。",
+          "だれの まちがいでも ありません。"
+        ],
+        "ladder": {
+          "words": ["kojin-joho", "hokoku"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。どこで、何が 見えましたか。"
+          },
+          "near": "見えた 物と、自分が した ことを 伝えましょう。"
+        }
+      },
+      "post": {
+        "title": "チームに 連絡する",
+        "channel": "aoba-project",
+        "time": "14:20",
+        "context": "During testing before release, the new employee found that changing the number at the end of the reservation confirmation page address shows another person's reservation (name and phone). They already reported it to Hendy. Now they write a short message to the team chat channel so that nobody opens the confirmation page until it is fixed.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["みなさん", "皆さん", "みんな", "全員", "各位"],
+                "fix": "はじめに「みなさん、」と 書きましょう。"
+              }
+            ],
+            "check": "Does it address everyone in the team (minasan)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか",
+            "frame": "〜で、〜が 見えます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "確認ページ",
+                  "確認の ページ",
+                  "確認",
+                  "かくにん",
+                  "ページ",
+                  "1023",
+                  "１０２３",
+                  "予約",
+                  "よやく"
+                ],
+                "fix": "どの ページか（確認ページ）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "ほかの",
+                  "他の",
+                  "別の",
+                  "べつの",
+                  "ほかの 人",
+                  "人の",
+                  "ひとの",
+                  "お客",
+                  "おきゃく",
+                  "個人情報",
+                  "こじんじょうほう"
+                ],
+                "fix": "だれの 予約か（ほかの 人）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "見え",
+                  "みえ",
+                  "見られ",
+                  "みられ",
+                  "見ました",
+                  "みました",
+                  "出ました",
+                  "でました",
+                  "出て",
+                  "でて",
+                  "表示",
+                  "見えます",
+                  "みえます"
+                ],
+                "fix": "何が あったか（見えます）を 書きましょう。"
+              }
+            ],
+            "check": "Does it say that other people's reservations can be seen on the confirmation page?"
+          },
+          {
+            "id": "onegai",
+            "label": "③ して ほしい こと",
+            "frame": "〜ないで ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "開かないで",
+                  "ひらかないで",
+                  "見ないで",
+                  "みないで",
+                  "使わないで",
+                  "つかわないで",
+                  "触らないで",
+                  "さわらないで",
+                  "開けないで",
+                  "あけないで",
+                  "アクセスしないで"
+                ],
+                "fix": "みんなに 何を して ほしいか 書きましょう（〜ないで ください）。"
+              }
+            ],
+            "check": "Does it clearly ask the members not to open the confirmation page until it is fixed?"
+          }
+        ],
+        "replies": [
+          {
+            "who": "okuda",
+            "time": "14:21",
+            "text": "分かりました。開きません！"
+          },
+          {
+            "who": "risa",
+            "time": "14:22",
+            "text": "教えて くれて、ありがとう ございます。"
+          },
+          {
+            "who": "hendy",
+            "time": "14:23",
+            "text": "今、確認ページを 止めました。"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "risa"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["kojin-joho", "renraku"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "直る まで、みんなに 何を しないで ほしいか 書きましょう。"
+        }
+      }
     }
   ]
 }

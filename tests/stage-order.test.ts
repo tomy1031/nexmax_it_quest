@@ -105,7 +105,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai", "horenso"]);
     expect(tabs("ses")).toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card", "kisha"]);
     expect(tabs("aoba")).toEqual([3, "seiri", "sekkei", "mail", "toritsugi", "denwa"]);
-    expect(tabs("deliver")).toEqual(["review", "shogai"]);
+    expect(tabs("deliver")).toEqual(["review", "test", "shogai"]);
     expect(tabs("ido")).toEqual(["ido-shiru", "ido-chosa"]);
     expect(tabs("town1")).toEqual([
       "life2",
@@ -170,9 +170,10 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "shokudo",
         "card",
         "kisha",
+        "test",
       ].sort(),
     );
-    expect(saves).toHaveLength(43);
+    expect(saves).toHaveLength(44);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
