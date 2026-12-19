@@ -1,0 +1,139 @@
+{
+  "$comment": "3つの 伝え方（台本の panel \"horenso\"。第4週の 金曜の レクチャー。docs/design/19_案件の構成.md §5）。boxes の label は 名前を 出す 前の 言い方（場面1・2）。name は 場面3から 出す。cards の parts は 前の ステージの 答えの 記録の id（無ければ sample を 出す）。",
+  "boxes": [
+    {
+      "id": "hokoku",
+      "icon": "🗣️",
+      "label": "した こと・起きた ことを 伝える",
+      "name": "報告",
+      "kana": "ほうこく",
+      "en": "report",
+      "desc": "した こと・見た ことを、上の 人に 伝えます。",
+      "color": "#2f6aa3"
+    },
+    {
+      "id": "renraku",
+      "icon": "📢",
+      "label": "みんなに 知らせる",
+      "name": "連絡",
+      "kana": "れんらく",
+      "en": "inform / let people know",
+      "desc": "みんなが 知る ことを、早く 知らせます。",
+      "color": "#d9772b"
+    },
+    {
+      "id": "sodan",
+      "icon": "🤔",
+      "label": "決める 前に 聞く",
+      "name": "相談",
+      "kana": "そうだん",
+      "en": "consult / ask before deciding",
+      "desc": "自分で 決めないで、先に 聞きます。",
+      "color": "#2f8560"
+    }
+  ],
+  "cards": [
+    {
+      "id": "ticket",
+      "week": 2,
+      "where": "はじめての チケット",
+      "parts": [["hajiticket:tsutaeru:mita"], ["hajiticket:tsutaeru:kangaeta"]],
+      "sample": "合計が 1210円に なります。正しくは 1100円です。税を 2回 計算して いると 思います。",
+      "box": "hokoku",
+      "reason": "見た ことと 考えた ことを、ヘンディさんに 伝えました。"
+    },
+    {
+      "id": "ayashii-tell",
+      "week": 3,
+      "where": "怪しい メール",
+      "parts": [
+        ["tsutaeru:ayashii-mail:write", "tsutaeru:ayashii-mail:voice", "tsutaeru:ayashii-mail:kata"]
+      ],
+      "sample": "ヘンディさん、今 いいですか。怪しい メールを 見つけました。リンクは 押して いません。",
+      "box": "hokoku",
+      "reason": "見つけた ことと、した ことを、ヘンディさんに 伝えました。"
+    },
+    {
+      "id": "ayashii-post",
+      "week": 3,
+      "where": "NMチャット",
+      "parts": [["nmchat-post:ayashii-mail"]],
+      "sample": "みなさん、怪しい メールが 来て います。リンクを 押さないで ください。",
+      "box": "renraku",
+      "reason": "チャットで、みんなに 知らせました。"
+    },
+    {
+      "id": "shitsumon",
+      "week": 4,
+      "where": "チャットで 質問",
+      "parts": [
+        ["shitsumon:aoba-dev:ask-jikan"],
+        ["shitsumon:aoba-dev:ask-shitai"],
+        ["shitsumon:aoba-dev:ask-tameshita"],
+        ["shitsumon:aoba-dev:ask-onegai"]
+      ],
+      "sample": "今 よろしいですか。アプリを 動かしたいです。コマンドを 試しました。教えて いただけますか。",
+      "box": "sodan",
+      "reason": "自分で 試して、分からないので、先輩に 聞きました。"
+    },
+    {
+      "id": "ame",
+      "week": 4,
+      "where": "雨の 朝",
+      "parts": [["report:delay:text"]],
+      "sample": "電車が おくれて います。10分 ほど おくれます。",
+      "box": "renraku",
+      "reason": "予定が 変わる ことを、先に 知らせました。"
+    }
+  ],
+  "matome": [
+    { "icon": "🔍", "text": "始める 前に 確かめます。" },
+    { "icon": "⚡", "text": "見つけたら すぐ 言います。" },
+    { "icon": "👀", "text": "見た ことを 先に、考えた ことを あとに 言います。" }
+  ],
+  "scenes": [
+    {
+      "id": "densha",
+      "icon": "🚃",
+      "text": "朝、電車の 遅延です。会社に 10分 おくれます。",
+      "box": "renraku",
+      "reason": "予定が 変わる ことを、先に 知らせます。",
+      "frame": "ヘンディさん、〜の 連絡です。"
+    },
+    {
+      "id": "shiyo",
+      "icon": "📄",
+      "text": "仕様の 文が、2つの 意味に 読めます。どちらで 作りますか。",
+      "box": "sodan",
+      "reason": "自分で 決めないで、作る 前に 聞きます。",
+      "frame": "ヘンディさん、今 いいですか。〜の 相談です。"
+    },
+    {
+      "id": "naoshita",
+      "icon": "✅",
+      "text": "たのまれた バグを 直しました。テストも 終わりました。",
+      "box": "hokoku",
+      "reason": "した ことを、たのんだ 人に 伝えます。",
+      "frame": "ヘンディさん、今 いいですか。〜の 報告です。"
+    },
+    {
+      "id": "heya",
+      "icon": "🚪",
+      "text": "午後の 会議の 部屋が 変わりました。チームの みんなは まだ 知りません。",
+      "box": "renraku",
+      "reason": "みんなが 知る ことを、早く 知らせます。",
+      "frame": "みなさん、〜の 連絡です。"
+    }
+  ],
+  "mihon": "ヘンディさん、今 いいですか。テストの 報告です。",
+  "wakeruLadder": {
+    "words": ["tsutaeru", "wakeru"],
+    "look": { "target": "horenso-boxes", "text": "3つの 箱の 字を 読みましょう。" },
+    "near": "だれに 言いましたか。1人ですか、みんなですか。"
+  },
+  "kotobaLadder": {
+    "words": ["hokoku", "renraku", "sodan"],
+    "look": { "target": "horenso-frame", "text": "型の 文を 見ましょう。" },
+    "near": "まだ 決めて いない ことは、先に 聞きます。"
+  }
+}

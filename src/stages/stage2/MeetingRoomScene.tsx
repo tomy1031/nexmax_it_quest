@@ -36,6 +36,8 @@ import type { Rect, V3 } from "@/three/layout";
 import { LEFT_X, RIGHT_X, ROWS, SEATS, TABLE } from "@/stages/stage2/meeting-seats";
 import { SesBoard, SesMeetingParts, SesMonitor } from "@/stages/stage2/ses-meeting-parts";
 import { SES_SHOTS, useSesState } from "@/stages/stage2/ses-meeting-state";
+import { HorensoBoard } from "@/stages/stage2/horenso-parts";
+import { HORENSO_SHOTS, useHorensoBoard } from "@/stages/stage2/horenso-state";
 
 /**
  * 会議室A（docs/design/03_ステージ2.md §6）。長い テーブル・キャスターの 無い いす 8つ・かべの ホワイトボードと モニター。
@@ -157,6 +159,8 @@ export function MeetingRoomScene() {
       board: { pos: [0.1, 1.45, 1.1], look: [-0.75, 0.5, -3.47], fov: 58 },
       // SES の ステージ（skillsheet）だけで 使う（docs/design/12 §10）
       ...SES_SHOTS,
+      // 3つの 伝え方（horenso）だけで 使う（docs/design/19_案件の構成.md §5）
+      ...HORENSO_SHOTS,
     },
     camera: { mode: "follow", distance: 3.6, height: 2.4 },
     bounds: { minX: -3.85, maxX: 3.85, minZ: -3.3, maxZ: 3.35, maxY: 2.85 },
@@ -169,6 +173,9 @@ export function MeetingRoomScene() {
   // 整理と 見積もり（aoba-seiri）: 山本社長は いない。白板は 3つの 列（docs/design/19_案件の構成.md §15）
   const seiri = usePlay((s) => s.stageId === "aoba-seiri");
   const sesState = useSesState();
+  // 3つの 伝え方（第4週の 金曜の レクチャー）: 山本社長は 出さない。ホワイトボードは このステージの 板
+  const horenso = usePlay((s) => s.stageId === "horenso");
+  const horensoPhase = useHorensoBoard();
   // アップの 間は 名前の 札を 出さない（手前の 人の 札が 大きく なって ホワイトボードを かくすため）
   const showTags = usePlay((s) => !s.focus);
   const line = usePlay((s) => s.line);
@@ -254,6 +261,8 @@ export function MeetingRoomScene() {
     [],
   );
 
+  const monitorTitle = horenso ? "horenso.monitorTitle" : "s2.monitorTitle";
+  const monitorSub = horenso ? "horenso.monitorSub" : seiri ? "seiri.monitor" : "s2.monitorSub";
   const yamamotoTalking =
     line?.who === "yamamoto" || talking === "yamamoto" || listenSpeaker === "yamamoto";
   const hendyTalking = line?.who === "hendy" || talking === "hendy" || listenSpeaker === "hendy";
@@ -298,6 +307,8 @@ export function MeetingRoomScene() {
         <SesBoard cards={sesState.cards} card={sesState.card} />
       ) : seiri ? (
         <SeiriBoard />
+      ) : horenso ? (
+        <HorensoBoard phase={horensoPhase} />
       ) : (
         <Whiteboard position={[-0.8, 1.6, -3.47]} />
       )}
@@ -318,19 +329,20 @@ export function MeetingRoomScene() {
             width={1.5}
             height={0.85}
             emissive
-            fontText={t("s2.monitorTitle") + t("s2.monitorSub") + t("seiri.monitor")}
+            deps={[horenso, seiri]}
+            fontText={t(monitorTitle) + t(monitorSub)}
             draw={(ctx, w, h) => {
               const g = ctx.createLinearGradient(0, 0, w, h);
               g.addColorStop(0, "#1f6a4f");
               g.addColorStop(1, "#2f8a66");
               ctx.fillStyle = g;
               ctx.fillRect(0, 0, w, h);
-              drawRuby(ctx, t("s2.monitorTitle"), w / 2, h * 0.5, {
+              drawRuby(ctx, t(monitorTitle), w / 2, h * 0.5, {
                 size: h * 0.16,
                 color: "#ffffff",
                 align: "center",
               });
-              drawRuby(ctx, seiri ? t("seiri.monitor") : t("s2.monitorSub"), w / 2, h * 0.78, {
+              drawRuby(ctx, t(monitorSub), w / 2, h * 0.78, {
                 size: h * 0.1,
                 color: "#ffffff",
                 align: "center",
@@ -374,7 +386,7 @@ export function MeetingRoomScene() {
       <Seated seat={SEATS.hendy!} look={HENDY} talking={hendyTalking} />
 
       {/* 山本社長 */}
-      {entered && !ses && !seiri && (
+      {entered && !ses && !seiri && !horenso && (
         <Interactable
           id="yamamoto"
           approach={[-0.9, 2.5]}

@@ -8282,7 +8282,7 @@
     {
       "id": "wakeru",
       "word": "分ける",
-      "forms": ["分けます", "分けて", "分けましょう"],
+      "forms": ["分けます", "分けて", "分けましょう", "分け", "分けま"],
       "icon": "🗂️",
       "easy": "いくつかに する ことです。",
       "en": "to divide / to sort",
@@ -8466,6 +8466,20 @@
         "where": "設計書を 読む"
       },
       "example": "チケットと 設計書が 合いません。"
+    },
+    {
+      "id": "spec",
+      "word": "仕様",
+      "icon": "📄",
+      "easy": "作る 物が どう 動くかを 決めた ことです。",
+      "en": "specification (how the product should work)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "仕様の 文が、2つの 意味に 読めます。",
+        "where": "3つの 伝え方"
+      },
+      "example": "作る 前に 仕様を 読みます。"
     }
   ]
 }

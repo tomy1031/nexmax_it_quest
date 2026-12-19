@@ -77,7 +77,9 @@ export function flushAnswers(): Promise<void> {
  */
 export function logAnswer(a: AnswerInput): void {
   try {
-    if (typeof window === "undefined" || disabled || !loggedIn()) return;
+    if (typeof window === "undefined") return;
+    rememberMine(a);
+    if (disabled || !loggedIn()) return;
     const play = usePlay.getState();
     const where = a.where ?? { stageId: play.stageId, sectionId: play.sectionId };
     const key = `${where.stageId}/${where.sectionId}/${a.itemId}`;
@@ -116,4 +118,100 @@ export function startAnswers(): void {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") void flushAnswers();
   });
+}
+
+// ── 自分が 書いた 文を 端末にも 残す（あとの ステージで「前に 書いた 文」を 出す。docs/design/19_案件の構成.md §5-2） ──
+
+const MINE_KEY = "nexmax-it-quest:my-answers";
+/** 残す 数（古い 物から 消す）。 */
+const MINE_MAX = 150;
+const MINE_TEXT_MAX = 400;
+
+/** 端末に 残した 1つの 答え（a = 書いた 文・話した 文字。ok = 合格した 文か）。 */
+export interface MineEntry {
+  a: string;
+  ok: boolean;
+  at: string;
+}
+
+/** 端末に 残した 自分の 答え（itemId → 答え）。読めない ときは 空。 */
+export function readMine(): Record<string, MineEntry> {
+  try {
+    if (typeof localStorage === "undefined") return {};
+    const raw = localStorage.getItem(MINE_KEY);
+    const v = raw ? (JSON.parse(raw) as unknown) : null;
+    return v && typeof v === "object" ? (v as Record<string, MineEntry>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** 書いた 文・話した 文字だけ 残す（ログインして いなくても。端末の 外には 送らない）。合格した 文を 不合格の 文で 消さない。 */
+function rememberMine(a: AnswerInput): void {
+  if (a.kind !== "write" && a.kind !== "speak") return;
+  const text = a.answer.trim().slice(0, MINE_TEXT_MAX);
+  if (!text) return;
+  const ok = a.result === "ok";
+  const map = readMine();
+  if (map[a.itemId]?.ok && !ok) return;
+  map[a.itemId] = { a: text, ok, at: new Date().toISOString() };
+  const keys = Object.keys(map);
+  if (keys.length > MINE_MAX)
+    keys
+      .sort((x, y) => (map[x]!.at < map[y]!.at ? -1 : 1))
+      .slice(0, keys.length - MINE_MAX)
+      .forEach((k) => delete map[k]);
+  try {
+    localStorage.setItem(MINE_KEY, JSON.stringify(map));
+  } catch {
+    // 入らない ときは 残さない（遊ぶのを 止めない）
+  }
+}
+
+/**
+ * DB に 送った 自分の 答えを 読む（ログインして いる 人だけ。本人は 自分の 行を 読める）。
+ * 合格した 文を 先に、同じ なら 新しい 物を 使う。読めない・おそい（4秒）ときは 空。
+ */
+export async function fetchMine(ids: readonly string[]): Promise<Record<string, MineEntry>> {
+  if (typeof window === "undefined" || ids.length === 0) return {};
+  const pick = (rows: { item_id: string; answer: string; result: string; at: string }[]) => {
+    const out: Record<string, MineEntry> = {};
+    for (const r of rows) {
+      if (!ids.includes(r.item_id) || !r.answer.trim()) continue;
+      const ok = r.result === "ok";
+      const old = out[r.item_id];
+      if (!old || (ok && !old.ok) || (ok === old.ok && r.at > old.at))
+        out[r.item_id] = { a: r.answer.trim(), ok, at: r.at };
+    }
+    return out;
+  };
+  const fake = fakeProgress();
+  if (fake)
+    return pick((fake.answers ?? []).map((r, i) => ({ ...r, at: String(i).padStart(6, "0") })));
+  const uid = useAuth.getState().session?.user.id;
+  if (!uid) return {};
+  const read = (async () => {
+    try {
+      const supabase = await supabaseClient();
+      const { data, error } = await supabase
+        .from("itquest_answers")
+        .select("item_id, answer, result, created_at")
+        .eq("profile_id", uid)
+        .in("item_id", [...ids])
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error || !data) return {};
+      return pick(
+        (data as { item_id: string; answer: string; result: string; created_at: string }[]).map(
+          (r) => ({ ...r, at: r.created_at }),
+        ),
+      );
+    } catch {
+      return {};
+    }
+  })();
+  const late = new Promise<Record<string, MineEntry>>((res) =>
+    window.setTimeout(() => res({}), 4000),
+  );
+  return Promise.race([read, late]);
 }

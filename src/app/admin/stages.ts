@@ -22,6 +22,7 @@ import bosaiJson from "@content/stages/bosai.json";
 import yubinJson from "@content/stages/yubin.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
 import kintaiJson from "@content/stages/kintai.json";
+import horensoJson from "@content/stages/horenso.json";
 import yukyuJson from "@content/stages/yukyu.json";
 import toritsugiJson from "@content/stages/toritsugi.json";
 import reviewJson from "@content/stages/review.json";
@@ -68,6 +69,7 @@ const FILES: Record<string, unknown> = {
   irai: iraiJson,
   ticket: ticketJson,
   kintai: kintaiJson,
+  horenso: horensoJson,
   yukyu: yukyuJson,
   toritsugi: toritsugiJson,
   lunch: lunchJson,

@@ -102,7 +102,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("join")).toEqual([1, "life", 2, "konbini"]);
     expect(tabs("tickets")).toEqual(["ticket"]);
     expect(tabs("protect")).toEqual(["security", "security2"]);
-    expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai"]);
+    expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai", "horenso"]);
     expect(tabs("ses")).toEqual(["skillsheet", "hajimete"]);
     expect(tabs("aoba")).toEqual([3, "seiri", "sekkei", "mail", "toritsugi", "denwa"]);
     expect(tabs("deliver")).toEqual(["review", "shogai"]);
@@ -165,9 +165,10 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "security2",
         "ido-chosa",
         "sekkei",
+        "horenso",
       ].sort(),
     );
-    expect(saves).toHaveLength(38);
+    expect(saves).toHaveLength(39);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -221,7 +222,10 @@ describe("開く 条件", () => {
     const wk4 = openOf(workUntil("ame"));
     expect(wk4.get("shitsumon")).toBe(true);
     expect(wk4.get("skillsheet")).toBe(false);
-    expect(openOf(workUntil("kintai")).get("skillsheet")).toBe(true);
+    // 第4週の 金曜の レクチャー（3つの 伝え方）を 終えると、SES の 面接が 開く
+    expect(openOf(workUntil("kintai")).get("horenso")).toBe(true);
+    expect(openOf(workUntil("kintai")).get("skillsheet")).toBe(false);
+    expect(openOf(workUntil("horenso")).get("skillsheet")).toBe(true);
     expect(openOf(workUntil("skillsheet")).get("hajimete")).toBe(true);
     expect(openOf(workUntil("skillsheet")).get(3)).toBe(false);
     expect(openOf(workUntil("hajimete")).get(3)).toBe(true);
@@ -242,12 +246,14 @@ describe("開く 条件", () => {
     expect(legacyOpenSaves({ lunch: jan }).has("security")).toBe(true);
   });
 
-  it("町の 生活は、gate の 仕事を 終えると 開く（セキュリティ → ランチ2、勤怠 → 飲み会・終電、面接 → 区役所〜京都）", () => {
+  it("町の 生活は、gate の 仕事を 終えると 開く（セキュリティ → ランチ2、3つの 伝え方 → 飲み会・終電、面接 → 区役所〜京都）", () => {
     expect(openOf(workUntil("konbini")).get("life2")).toBe(false);
     const sec = openOf(workUntil("security"));
     expect(sec.get("life2")).toBe(true);
     expect(sec.get("nomikai")).toBe(false);
-    const wk4 = openOf(workUntil("kintai"));
+    // 飲み会・終電は 第4週の 週末（金曜の レクチャーの あと）
+    expect(openOf(workUntil("kintai")).get("nomikai")).toBe(false);
+    const wk4 = openOf(workUntil("horenso"));
     expect(wk4.get("nomikai")).toBe(true);
     expect(wk4.get("kaerimichi")).toBe(true);
     expect(wk4.get("yakusho")).toBe(false);
@@ -331,6 +337,7 @@ describe("先生が 授業で エリアを 開く（docs/design/05_先生の画�
       shitsumon: done,
       nippo: done,
       kintai: done,
+      horenso: done,
     };
     expect(nextOf(finished, cls)).toEqual([2]);
   });

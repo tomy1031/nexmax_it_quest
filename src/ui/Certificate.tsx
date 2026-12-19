@@ -20,6 +20,7 @@ import hajimete from "@content/stages/hajimete.json";
 import idoChosa from "@content/stages/ido-chosa.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
+import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
 import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
@@ -106,6 +107,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   yubin: { stage: "yubin.certStage", body: "yubin.certBody", words: yubin.words },
   kyuryo: { stage: "kyuryo.certStage", body: "kyuryo.certBody", words: kyuryo.words },
   kintai: { stage: "kintai.certStage", body: "kintai.certBody", words: kintai.words },
+  horenso: { stage: "horenso.certStage", body: "horenso.certBody", words: horenso.words },
   yukyu: { stage: "yukyu.certStage", body: "yukyu.certBody", words: yukyu.words },
   toritsugi: {
     stage: "toritsugi.certStage",

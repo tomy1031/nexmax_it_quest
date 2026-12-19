@@ -205,6 +205,8 @@ export const panelId = z.enum([
   "ticket",
   /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4。有給 yukyu では morau = もらえる 月・yotei = 休む 日・shimekiri = 申請の 締め切り・shonin = 承認の 知らせ。content/yukyu.json）。 */
   "kintai",
+  /** 3つの 伝え方（mode: wakeru = 前に 書いた 文を 箱に 分ける・namae = 箱の 名前を めくる・matome = 第2週の まとめ・kotoba = 場面で 選んで 書く。content/horenso.json。docs/design/19_案件の構成.md §5）。 */
+  "horenso",
   /** 入社式の 自己紹介の 準備（5つの 質問 → 自己紹介の 文。content/jiko.json。docs/design/17_自己紹介.md）。 */
   "jiko-prep",
   /** 自己紹介タイムを 聞く（今 話して いる 人と 問題を 1つ。先生の「次へ 進む」で 進む。docs/design/17_自己紹介.md）。 */
@@ -1521,6 +1523,71 @@ export const kintaiFile = z.object({
   nyuryoku: z.object({ ladder: hintLadder }),
 });
 export type KintaiData = z.infer<typeof kintaiFile>;
+
+// ── 3つの 伝え方（content/horenso.json。第4週の 金曜の レクチャー。docs/design/19_案件の構成.md §5） ──
+
+/** 3つの 箱（報告・連絡・相談）。 */
+export const horensoBoxId = z.enum(["hokoku", "renraku", "sodan"]);
+export type HorensoBoxId = z.infer<typeof horensoBoxId>;
+/** 答えの 記録の id（src/lib/answers-rules.ts の itemId と 同じ 形）。 */
+const answerItemId = z.string().regex(/^[A-Za-z0-9:._-]+$/);
+export const horensoFile = z.object({
+  $comment: z.string().optional(),
+  /** 3つの 箱。label は 名前を 出す 前の 言い方（伝える・知らせる・聞く）。name が 出るのは 場面3から。 */
+  boxes: z
+    .array(
+      z.object({
+        id: horensoBoxId,
+        icon: z.string().min(1),
+        label: learnerText,
+        name: learnerText,
+        /** 名前の 読み（書いた 文の 判定で、ひらがなで 書いた 名前も 通す）。 */
+        kana: z.string().regex(/^[ぁ-ゖー]+$/),
+        en: z.string().min(1),
+        /** 名前の カードの 1文（N5 の ことば）。 */
+        desc: learnerText,
+        color: z.string().regex(/^#[0-9a-f]{6}$/),
+      }),
+    )
+    .length(3),
+  /** 前に 書いた 文の カード（第2〜4週）。parts の 1つずつに、さがす 答えの id を 前から 順に 書く。全部 そろわなければ 見本。 */
+  cards: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        week: z.number().int().min(1).max(30),
+        /** どの 場面で 書いたか（「はじめての チケット」）。 */
+        where: learnerText,
+        parts: z.array(z.array(answerItemId).min(1)).min(1),
+        sample: learnerText,
+        box: horensoBoxId,
+        /** 正しい 箱の 理由（1文。正解でも 不正解でも 出す）。 */
+        reason: learnerText,
+      }),
+    )
+    .min(3),
+  /** 第2週の 先生の まとめの 3文（もう一度 出す）。 */
+  matome: z.array(z.object({ icon: z.string().min(1), text: learnerText })).length(3),
+  /** 場面の カード（どれを するか 選んで、最初の 1文を 書く）。 */
+  scenes: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        icon: z.string().min(1),
+        text: learnerText,
+        box: horensoBoxId,
+        reason: learnerText,
+        /** 書く 文の 型（いつも 出す）。 */
+        frame: learnerText,
+      }),
+    )
+    .min(2),
+  /** 見本の 文（場面の カードと ちがう 場面）。 */
+  mihon: learnerText,
+  wakeruLadder: hintLadder,
+  kotobaLadder: hintLadder,
+});
+export type HorensoData = z.infer<typeof horensoFile>;
 
 // ── 有給休暇（content/yukyu.json。2日目以降。docs/design/12_1日目の流れ.md §6 の 11・12_付録_yukyuの材料.md） ──
 

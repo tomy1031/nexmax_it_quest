@@ -48,6 +48,7 @@ import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
 import { TicketPanel } from "@/ui/hud/TicketPanel";
 import { KintaiPanel } from "@/ui/hud/KintaiPanel";
+import { HorensoPanel } from "@/ui/hud/HorensoPanel";
 import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
 import { IdoPanel } from "@/ui/hud/IdoPanel";
@@ -182,6 +183,9 @@ export function Panels() {
         <IdoPanel key={panel.mode} mode={panel.mode ?? "start"} onDone={close} />
       )}
       {panel.id === "ido-chosa" && <IdoChosaPanel onDone={close} />}
+      {panel.id === "horenso" && (
+        <HorensoPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "shitsumon" && (
         <ShitsumonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />

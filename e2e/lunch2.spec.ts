@@ -392,6 +392,7 @@ async function checkTownGrows(page: Page) {
       "bosai",
       "kyuryo",
       "kintai",
+      "horenso",
       "toritsugi",
       "yukyu",
       "irai",
