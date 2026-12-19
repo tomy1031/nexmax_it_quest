@@ -29,7 +29,20 @@ describe("単語 セットの データ", () => {
   it("週の 順に ならび、どれも 20語で、ことばは 全部 データに ある", () => {
     // ステージごとに 担当が 足すので、ある 週だけを 確かめる（第7〜9週・第12週などは あとから 入る）
     expect(WORD_SETS.map((s) => s.id)).toEqual(
-      expect.arrayContaining(["w1", "w2", "w3", "w4", "w5", "w6", "w10", "w11", "w14", "w16"]),
+      expect.arrayContaining([
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6",
+        "w10",
+        "w11",
+        "w12",
+        "w14",
+        "w16",
+        "w21",
+      ]),
     );
     const tests = WORD_SETS.map((s) => s.test);
     expect(tests).toEqual([...tests].sort((a, b) => a - b));

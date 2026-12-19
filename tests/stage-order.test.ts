@@ -67,6 +67,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "ses",
       "aoba",
       "deliver",
+      "ido",
       "town1",
       "town2",
       "town3",
@@ -81,6 +82,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "ses",
       "aoba",
       "deliver",
+      "ido",
       "town1",
       "town2",
       "town3",
@@ -99,11 +101,12 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   it("エリアごとの 並び（入社の 日は 第1週の 授業の 資料の 順。動かさない）", () => {
     expect(tabs("join")).toEqual([1, "life", 2, "konbini"]);
     expect(tabs("tickets")).toEqual(["ticket"]);
-    expect(tabs("protect")).toEqual(["security"]);
+    expect(tabs("protect")).toEqual(["security", "security2"]);
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai"]);
     expect(tabs("ses")).toEqual(["skillsheet", "hajimete"]);
-    expect(tabs("aoba")).toEqual([3, "mail", "toritsugi", "denwa"]);
+    expect(tabs("aoba")).toEqual([3, "seiri", "mail", "toritsugi", "denwa"]);
     expect(tabs("deliver")).toEqual(["review", "shogai"]);
+    expect(tabs("ido")).toEqual(["ido-shiru"]);
     expect(tabs("town1")).toEqual([
       "life2",
       "nomikai",
@@ -151,9 +154,11 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   it("保存の id は 今までと 同じで、重ならない。前の 並び（2026-12-13）の ステージは 1つも 消えて いない", () => {
     const saves = STAGE_ORDER.map((s) => s.save);
     expect(new Set(saves).size).toBe(saves.length);
-    // 2026-12-13 の 並びに、あとから 足した ステージ（はじめての チケット・はじめての 日）を 足した 物
-    expect([...saves].sort()).toEqual([...LEGACY_LINE_1213, "ticket", "hajimete"].sort());
-    expect(saves).toHaveLength(33);
+    // 2026-12-13 の 並びに、あとから 足した ステージ（aoba-seiri・はじめての チケット・はじめての 日・自社開発 IDO を 知る・伝えて 知らせる）を 足した 物
+    expect([...saves].sort()).toEqual(
+      [...LEGACY_LINE_1213, "aoba-seiri", "ticket", "hajimete", "ido-shiru", "security2"].sort(),
+    );
+    expect(saves).toHaveLength(36);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -186,7 +191,7 @@ describe("開く 条件", () => {
     expect([...open].filter(([, o]) => o).map(([t]) => t)).toEqual([1]);
   });
 
-  it("ランチ・コンビニは道に残るが、次のITの仕事を止めない（ステージ1 → ステージ2 → チケット → セキュリティ → 依頼）", () => {
+  it("ランチ・コンビニは道に残るが、次のITの仕事を止めない（ステージ1 → ステージ2 → チケット → セキュリティ → 伝えて 知らせる → 依頼）", () => {
     expect(openOf({ stage1: done }).get("life")).toBe(true);
     expect(openOf({ stage1: done }).get(2)).toBe(true);
     expect(openOf({ stage1: done, lunch: done }).get(2)).toBe(true);
@@ -198,7 +203,9 @@ describe("開く 条件", () => {
     expect(openOf(workUntil("konbini")).get("security")).toBe(false);
     expect(openOf(workUntil("ticket")).get("security")).toBe(true);
     expect(openOf(workUntil("ticket")).get("irai")).toBe(false);
-    expect(openOf(workUntil("security")).get("irai")).toBe(true);
+    expect(openOf(workUntil("security")).get("security2")).toBe(true);
+    expect(openOf(workUntil("security")).get("irai")).toBe(false);
+    expect(openOf(workUntil("security2")).get("irai")).toBe(true);
     expect(openOf(workUntil("irai")).get("ame")).toBe(true);
     expect(openOf(workUntil("irai")).get("shitsumon")).toBe(false);
     // 第4週の 質問は、SES の 面接を しなくても 開く
@@ -415,11 +422,11 @@ describe("次に 遊ぶ ステージ（1つだけ 光る）", () => {
   });
 
   it("町の 生活が 開いて いても、仕事が 残って いる 間は 仕事が 光る", () => {
-    expect(nextOf(workUntil("security"))).toEqual(["irai"]);
+    expect(nextOf(workUntil("security2"))).toEqual(["irai"]);
   });
 
   it("仕事を 全部 クリアすると、町の 生活の まだの いちばん 前が 光る。全部 クリアすると 無い", () => {
-    expect(nextOf(workUntil("shogai"))).toEqual(["life2"]);
+    expect(nextOf(workUntil("ido-shiru"))).toEqual(["life2"]);
     const all = Object.fromEntries(STAGE_ORDER.map((s) => [s.save, done]));
     expect(nextOf(all)).toEqual([]);
   });
@@ -439,7 +446,7 @@ describe("はじめに 開く エリアと ステージ", () => {
     expect(first({ ...workUntil(2), konbini: { section: "x" } })).toEqual(["tickets", "ticket"]);
     expect(first({ stage1: done, mail: { section: "m01" } })).toEqual(["aoba", "mail"]);
     // 町の 生活を 始めて いても、仕事の エリアを 開く
-    expect(first({ ...workUntil("security"), lunch2: { section: "x" } })).toEqual([
+    expect(first({ ...workUntil("security2"), lunch2: { section: "x" } })).toEqual([
       "request",
       "irai",
     ]);

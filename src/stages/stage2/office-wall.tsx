@@ -9,6 +9,7 @@ import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
+import security2Json from "@content/stages/security2.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
 import ticketStageJson from "@content/stages/ticket.json";
 import yukyuStageJson from "@content/stages/yukyu.json";
@@ -411,6 +412,7 @@ const STAGE_DAY: Record<string, string | undefined> = {
   denwa: (denwaJson as { day?: string }).day,
   mail: (mailJson as { day?: string }).day,
   security: (securityJson as { day?: string }).day,
+  security2: (security2Json as { day?: string }).day,
   shitsumon: (shitsumonJson as { day?: string }).day,
   ticket: (ticketStageJson as { day?: string }).day,
 };

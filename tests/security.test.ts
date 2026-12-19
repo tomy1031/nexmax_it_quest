@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import stageJson from "../content/stages/security.json";
+import stage2Json from "../content/stages/security2.json";
 import { judgeShitsumon } from "@/lib/ai/shitsumon-decision";
 import {
   applySecurityFx,
   INITIAL_SECURITY,
   inboxDone,
+  inboxMails,
   judgePassword,
   judgePromise,
   kindsOf,
@@ -147,5 +149,49 @@ describe("3D の オフィスの 状態", () => {
     );
     expect(used.length).toBeGreaterThan(5);
     for (const id of used) expect(ids.has(id)).toBe(true);
+  });
+});
+
+/** 3週目の security2「見つけたら、伝えて、知らせる」（docs/design/19_案件の構成.md §4）。 */
+describe("security2: 全員に 来た メール", () => {
+  const mails = inboxMails("inbox:security2");
+  const pw = mails[0]!;
+  it("受信箱は 全員に 来た メール 1通だけ。今の 受信箱は そのまま", () => {
+    expect(mails.map((m) => m.id)).toEqual(["fake-pw"]);
+    expect(inboxMails("inbox")).toBe(SECURITY_MAILS);
+    expect(SECURITY_MAILS.some((m) => m.id === "fake-pw")).toBe(false);
+  });
+  it("見つける 所は 差出人の 1字と 急がせる 文の 2つ（リンクは 怪しい 所に しない）", () => {
+    expect(kindsOf(pw)).toEqual(["from", "urgent"]);
+    expect(spotAt(pw, "from")?.kind).toBe("from");
+    expect(spotAt(pw, "body-2")?.kind).toBe("urgent");
+    expect(spotAt(pw, "link")).toBeNull();
+    expect(pw.address.endsWith(".example")).toBe(true);
+    expect(inboxDone({ "fake-pw": "fake" }, mails)).toBe(true);
+    expect(inboxDone({}, mails)).toBe(false);
+  });
+  it("約束は 伝える・知らせる の 1文で 通る", () => {
+    const field = SECURITY.security2!.promise.field;
+    expect(judgePromise("怪しい メールを 見つけたら、全員に 知らせます。", field).status).not.toBe(
+      "missing",
+    );
+    expect(judgePromise("がんばります。", field).status).toBe("missing");
+  });
+  it("画面の「！」: 全員に 来る → 知らせて 消える。前の 話を 見せて もどる", () => {
+    let s = applySecurityFx(INITIAL_SECURITY, "mail-all");
+    expect(s.alert).toBe("all");
+    s = applySecurityFx(s, "safe");
+    expect(s.alert).toBe("safe");
+    s = applySecurityFx(s, "kako");
+    expect(s.kako).toBe(true);
+    expect(applySecurityFx(s, "ima").kako).toBe(false);
+    expect(applySecurityFx(s, "reset")).toEqual(INITIAL_SECURITY);
+  });
+  it("台本の fx は 全部 わかる id", () => {
+    const ids = new Set(["reset", "mail-all", "safe", "kako", "ima"]);
+    const used = stage2Json.sections.flatMap((s) =>
+      s.beats.filter((b) => b.t === "fx").map((b) => (b as { id: string }).id),
+    );
+    for (const id of used) expect(ids.has(id), id).toBe(true);
   });
 });

@@ -56,8 +56,11 @@ import review from "@content/stages/review.json";
 import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
+import aobaSeiri from "@content/stages/aoba-seiri.json";
 import security from "@content/stages/security.json";
+import security2 from "@content/stages/security2.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
+import idoShiru from "@content/stages/ido-shiru.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -102,6 +105,8 @@ const AREA_BG_IMG: Record<AreaTheme, string> = {
   ses: "img/ui/bg-area-work.webp",
   aoba: "img/ui/bg-area-team.webp",
   deliver: "img/ui/bg-area-work.webp",
+  // 自社開発 IDO の 絵は まだ 無い。町の 生活の 絵を 借りる
+  ido: "img/ui/bg-area-life.webp",
   town1: "img/ui/bg-area-life.webp",
   town2: "img/ui/bg-area-kurashi.webp",
   town3: "img/ui/bg-area-life.webp",
@@ -119,6 +124,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   shitsumon: "chat",
   denwa: "phone",
   mail: "mail",
+  seiri: "yen",
   ame: "umbrella",
   3: "office",
   shogai: "magnifier",
@@ -133,6 +139,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   yubin: "receipt",
   bosai: "smartphone",
   security: "pin",
+  security2: "chat",
   irai: "menu",
   ticket: "magnifier",
   kintai: "clock",
@@ -141,6 +148,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   kyuryo: "yen",
   kyoto: "ticket",
   skillsheet: "handshake",
+  "ido-shiru": "ticket",
   hajimete: "idcard",
 };
 
@@ -344,6 +352,7 @@ function StageSelectView() {
   const isOpen = (tab: StageTab) => states.find((s) => s.node.tab === tab)?.open ?? false;
   const stage2Open = isOpen(2);
   const securityOpen = isOpen("security");
+  const security2Open = isOpen("security2");
   const iraiOpen = isOpen("irai");
   const ticketOpen = isOpen("ticket");
   const kintaiOpen = isOpen("kintai");
@@ -354,10 +363,12 @@ function StageSelectView() {
   const nippoOpen = isOpen("nippo");
   const reviewOpen = isOpen("review");
   const skillOpen = isOpen("skillsheet");
+  const idoShiruOpen = isOpen("ido-shiru");
   const hajimeteOpen = isOpen("hajimete");
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
+  const seiriOpen = isOpen("seiri");
   const lunchOpen = isOpen("life");
   const lunch2Open = isOpen("life2");
   const nomikaiOpen = isOpen("nomikai");
@@ -645,8 +656,8 @@ function StageSelectView() {
             @media (min-width: 1120px) and (min-height: 650px) {
               .osaka-globe { right: 318px; }
               .osaka-route { position:absolute; right:20px; top:76px; bottom:16px;
-                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(54px,1fr); overflow-y:auto;
-                padding:12px; gap:5px; }
+                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(46px,1fr); overflow-y:auto;
+                padding:12px; gap:4px; }
               .osaka-route button { padding: 2px 10px; gap: 12px; }
               .osaka-route button > img { width: min(6.4vh,52px); height: min(6.4vh,52px); }
               .osaka-route .route-title { font-size: 14px; }
@@ -1875,6 +1886,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 自社開発：IDO を 知る（docs/design/19_案件の構成.md §23） */}
+                  {tab === "ido-shiru" && (
+                    <StageTicketCard
+                      stageNo="ido-shiru"
+                      badgeKey="select.idoShiru"
+                      stageId="ido-shiru"
+                      stage={idoShiru}
+                      stops={IDO_SHIRU_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#ffe3d6_0%,#fff6ea_55%,#e3f3ff_100%)]"
+                      badgeBg="bg-[#a8432c]"
+                      unlocked={idoShiruOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/ido-shiru?from=${section}` : "/stage/ido-shiru")
+                      }
+                    />
+                  )}
+
                   {/* SES：はじめての 日（docs/design/13_はじめての日.md） */}
                   {tab === "hajimete" && (
                     <StageTicketCard
@@ -1913,6 +1943,26 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 整理と 見積もり（Aoba の 受託。docs/design/19_案件の構成.md §15） */}
+                  {tab === "seiri" && (
+                    <StageTicketCard
+                      stageNo="seiri"
+                      badgeKey="select.seiri"
+                      stageId="aoba-seiri"
+                      stage={aobaSeiri}
+                      stops={SEIRI_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#e3f4d6_0%,#f4faec_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#4a7a2e]"
+                      unlocked={seiriOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(
+                          section ? `/stage/aoba-seiri?from=${section}` : "/stage/aoba-seiri",
+                        )
+                      }
+                    />
+                  )}
                   {/* 日程の メール（会議の 日を 決める。docs/design/09_チケットと朝礼.md §13） */}
                   {tab === "mail" && (
                     <StageTicketCard
@@ -2159,6 +2209,25 @@ function StageSelectView() {
                   )}
 
                   {/* 不在票と 再配達（docs/design/08_ランチと飲み会.md §5-7） */}
+                  {/* 見つけたら、伝えて、知らせる（3週目。docs/design/19_案件の構成.md §4） */}
+                  {tab === "security2" && (
+                    <StageTicketCard
+                      stageNo="security2"
+                      badgeKey="select.security2"
+                      stageId="security2"
+                      stage={security2}
+                      stops={SECURITY2_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d6e2f0_0%,#eef3f9_55%,#fde9e7_100%)]"
+                      badgeBg="bg-[#2b4a6f]"
+                      unlocked={security2Open}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/security2?from=${section}` : "/stage/security2")
+                      }
+                    />
+                  )}
+
                   {tab === "yubin" && (
                     <StageTicketCard
                       stageNo="yubin"
@@ -2349,6 +2418,12 @@ const SECURITY_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "chat", key: "security.stop4" },
 ];
 
+const SECURITY2_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "mail", key: "security2.stop1" },
+  { img: "speak", key: "security2.stop2" },
+  { img: "chat", key: "security2.stop3" },
+];
+
 const KYURYO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "smartphone", key: "kyuryo.stop1" },
   { img: "receipt", key: "kyuryo.stop2" },
@@ -2411,6 +2486,12 @@ const SKILLSHEET_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "office", key: "skillsheet.stop3" },
 ];
 
+const IDO_SHIRU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "office", key: "idoShiru.stop1" },
+  { img: "smartphone", key: "idoShiru.stop2" },
+  { img: "memo", key: "idoShiru.stop3" },
+];
+
 const HAJIMETE_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "idcard", key: "hajimete.stop1" },
   { img: "pin", key: "hajimete.stop2" },
@@ -2434,6 +2515,12 @@ const DENWA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "phone", key: "denwa.stop1" },
   { img: "memo", key: "denwa.stop2" },
   { img: "bow", key: "denwa.stop3" },
+];
+
+const SEIRI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "seiri.stop1" },
+  { img: "yen", key: "seiri.stop2" },
+  { img: "mail", key: "seiri.stop3" },
 ];
 
 const MAIL_STOPS: readonly { img: string; key: UiKey }[] = [

@@ -31,10 +31,13 @@ import iraiJson from "@content/stages/irai.json";
 import ticketJson from "@content/stages/ticket.json";
 import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
+import security2Json from "@content/stages/security2.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
+import aobaSeiriJson from "@content/stages/aoba-seiri.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
+import idoShiruJson from "@content/stages/ido-shiru.json";
 import hajimeteJson from "@content/stages/hajimete.json";
 import { STAGE_ORDER } from "@/app/stage-order";
 import type { StageFile } from "@/content/schema";
@@ -56,7 +59,9 @@ const FILES: Record<string, unknown> = {
   stage2: stage2Json,
   stage3: stage3Json,
   "stage3-adv": stage3AdvJson,
+  "aoba-seiri": aobaSeiriJson,
   security: securityJson,
+  security2: security2Json,
   irai: iraiJson,
   ticket: ticketJson,
   kintai: kintaiJson,
@@ -90,6 +95,7 @@ const FILES: Record<string, unknown> = {
   shitsumon: shitsumonJson,
   "shitsumon-adv": shitsumonAdvJson,
   shogai: shogaiJson,
+  "ido-shiru": idoShiruJson,
 };
 
 /** 番号の ある 仕事の ステージ（題の 前に「ステージN」を 付ける）。 */

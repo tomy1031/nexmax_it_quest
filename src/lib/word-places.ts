@@ -31,11 +31,14 @@ import irai from "@content/stages/irai.json";
 import ticket from "@content/stages/ticket.json";
 import mail from "@content/stages/mail.json";
 import security from "@content/stages/security.json";
+import security2 from "@content/stages/security2.json";
 import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import skillsheet from "@content/stages/skillsheet.json";
+import aobaSeiri from "@content/stages/aoba-seiri.json";
 import hajimete from "@content/stages/hajimete.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
+import idoShiru from "@content/stages/ido-shiru.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -113,8 +116,11 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "neon-tower": "office",
   "neon-lobby": "office",
   "neon-meeting": "office",
+  "neon-office": "office",
   "kyoto-eki": "station",
   inari: "kyoto",
+  // 自社開発 IDO の 大阪城（観光地。町に 入れる）
+  "osaka-castle": "town",
 };
 
 export function placeOfScene(scene: string | null | undefined): PlaceId | undefined {
@@ -140,11 +146,13 @@ const STAGES = [
   denwa,
   mail,
   security,
+  security2,
   shitsumon,
   denwaAdv,
   shitsumonAdv,
   stage3,
   stage3Adv,
+  aobaSeiri,
   review,
   shogai,
   lunch,
@@ -167,6 +175,7 @@ const STAGES = [
   skillsheet,
   hajimete,
   kyoto,
+  idoShiru,
 ] as {
   sections: SectionLike[];
 }[];

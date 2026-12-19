@@ -1,0 +1,278 @@
+{
+  "id": "ido-shiru",
+  "title": "自社開発：IDO を 知る",
+  "subtitle": "お客さんに なって、観光の アプリを 1回 使います。",
+  "day": "05-24",
+  "chapters": [
+    { "no": 1, "title": "月曜日の 朝礼" },
+    { "no": 2, "title": "大阪城で 使う" },
+    { "no": 3, "title": "気づいた こと" }
+  ],
+  "words": [
+    { "word": "自社開発", "en": "in-house development" },
+    { "word": "観光", "en": "sightseeing" },
+    { "word": "物語", "en": "story" },
+    { "word": "無料", "en": "free of charge" },
+    { "word": "有料", "en": "paid" },
+    { "word": "地図", "en": "map" },
+    { "word": "企画", "en": "plan, planning" }
+  ],
+  "sections": [
+    {
+      "id": "s01-chorei",
+      "chapter": 1,
+      "title": "月曜日の 朝礼",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["jishakaihatsu", "kikaku", "kanko", "kankokyaku"],
+      "beats": [
+        { "t": "wear", "outfit": "casual" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "月曜日の 朝です。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "朝礼が 始まります。" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 席へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["chorei"],
+            "look": { "target": "hendy", "text": "矢印の 先を 見ましょう。" },
+            "near": "ヘンディさんを クリックしましょう。"
+          }
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "matsui", "text": "みなさん、おはようございます。" },
+        { "t": "say", "who": "matsui", "text": "次は、自分たちの サービスです。" },
+        { "t": "say", "who": "hendy", "text": "働き方を 思い出しましょう。" },
+        {
+          "t": "dream",
+          "title": "ネクストメイクの 働き方",
+          "items": [
+            { "text": "SES： お客さまの 会社で 働く", "icon": "🏢" },
+            { "text": "受託： たのまれた 物を 作る", "icon": "🤝" },
+            { "text": "自社開発： 自分たちの サービスを 作る", "icon": "💡" }
+          ]
+        },
+        { "t": "say", "who": "hendy", "text": "SESと 受託は、もう 体験しました。" },
+        { "t": "say", "who": "hendy", "text": "3つ目は、自社開発です。" },
+        { "t": "say", "who": "hendy", "text": "自分たちの サービスを 作ります。" },
+        { "t": "say", "who": "hendy", "text": "うちの サービスは IDOです。" },
+        { "t": "say", "who": "hendy", "text": "観光の アプリです。" },
+        {
+          "t": "dream",
+          "title": "IDO の 使い方",
+          "items": [
+            { "text": "QRを 読む", "icon": "📱" },
+            { "text": "無料の 動画を 見る", "icon": "🎬" },
+            { "text": "チケットを 買う", "icon": "🎟️" },
+            { "text": "地図が 開く", "icon": "🗺️" }
+          ]
+        },
+        { "t": "say", "who": "hendy", "text": "観光客が、スマホで 使います。" },
+        { "t": "say", "who": "hendy", "text": "アプリを 入れなくて いいです。" },
+        { "t": "tip", "id": "ido-name" },
+        { "t": "tip", "id": "ido-rei" },
+        { "t": "say", "who": "hendy", "text": "あとで、みんなで 企画します。" },
+        { "t": "say", "who": "hendy", "text": "でも、その 前に 使って みましょう。" },
+        { "t": "say", "who": "hendy", "text": "今日は 大阪城の IDOです。" },
+        { "t": "unfocus" },
+        {
+          "t": "memo-add",
+          "id": "ido-steps",
+          "title": "IDO の 使い方",
+          "text": "QRを 読む → 無料の 動画を 見る → チケットを 買う → 地図が 開く"
+        },
+        {
+          "t": "memo-add",
+          "id": "ido-eki",
+          "title": "大阪城への 行き方",
+          "text": "阿波座から 中央線で 谷町四丁目（C18）へ。乗りかえは ありません。"
+        },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "お客さんに なって、使おう！" }
+      ]
+    },
+    {
+      "id": "s02-tsukau",
+      "chapter": 2,
+      "title": "大阪城で 使う",
+      "scene": "osaka-castle",
+      "spawn": "gate",
+      "words": ["monogatari", "rekishi", "muryo", "yuryo", "chizu"],
+      "beats": [
+        { "t": "wear", "outfit": "casual" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "ここは 大阪城の 入口です。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "大きい 石の かべは 石垣です。" },
+        {
+          "t": "objective",
+          "text": "立て札の QRを 押そう",
+          "target": "ido-sign",
+          "arrow": true,
+          "ladder": {
+            "words": ["fuda"],
+            "look": { "target": "ido-sign", "text": "門の 前の 立て札を 見ましょう。" },
+            "near": "黒と 白の 四角の もようが QRです。"
+          }
+        },
+        { "t": "wait", "event": "click:ido-sign" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "ido-sign" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "スマホで QRを 読みます。" },
+        { "t": "unfocus" },
+        { "t": "panel", "id": "ido", "mode": "start" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "国と 年を 聞きましたね。" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "なぜ 聞くのでしょう。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "あとで 分かります。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "まず、物語を 見ましょう。" },
+        { "t": "panel", "id": "ido", "mode": "story:tenshu" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "天守閣の 歴史の 物語でした。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "この 1本は 無料です。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "続きは、チケットで 見ます。" },
+        { "t": "panel", "id": "ido", "mode": "ticket" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "チケットは 有料です。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "この 値段は、作り物です。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "地図が 開きました。" },
+        { "t": "panel", "id": "ido", "mode": "map" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "地図に スポットと 店が ありました。"
+        },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "会社に もどりましょう。" }
+      ]
+    },
+    {
+      "id": "s03-kizuku",
+      "chapter": 3,
+      "title": "気づいた こと",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["muryo", "yuryo", "chizu", "kikaku"],
+      "beats": [
+        { "t": "wear", "outfit": "casual" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "おかえりなさい。" },
+        { "t": "say", "who": "hendy", "text": "IDOは どうでしたか。" },
+        {
+          "t": "choice",
+          "prompt": "どこまで 無料でしたか。",
+          "options": [
+            {
+              "text": "全部の 物語",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。無料は 1本だけでした。"
+                }
+              ]
+            },
+            {
+              "text": "天守閣の 物語 1本",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。1本 見て、続きが 見たく なります。"
+                }
+              ]
+            },
+            {
+              "text": "地図だけ",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。地図は チケットで 開きました。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "choice",
+          "prompt": "地図に 何が のって いましたか。",
+          "options": [
+            {
+              "text": "電車の 時間だけ",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。地図の 画面を 思い出しましょう。"
+                }
+              ]
+            },
+            {
+              "text": "スポットと 店",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。食べる・泊まる・買う 店も ありました。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "choice",
+          "prompt": "チケットの お金は、だれが 払いますか。",
+          "options": [
+            {
+              "text": "ネクストメイクの 社員",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。チケットを 買う 人が 払います。"
+                }
+              ]
+            },
+            {
+              "text": "観光客",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。買う 人が いないと、お金は 入りません。"
+                }
+              ]
+            }
+          ]
+        },
+        { "t": "say", "who": "hendy", "text": "はじめに 国と 年を 聞きましたね。" },
+        { "t": "say", "who": "hendy", "text": "だれが 使うか、分かります。" },
+        { "t": "say", "who": "hendy", "text": "だから、物語を 考えやすいです。" },
+        { "t": "say", "who": "hendy", "text": "わたしなら、大手門が 見たいです。" },
+        { "t": "say", "who": "hendy", "text": "古い 門の 物語が 知りたいです。" },
+        { "t": "say", "who": "hendy", "text": "%nickname%さんは どうですか。" },
+        { "t": "panel", "id": "ido", "mode": "write" },
+        { "t": "say", "who": "hendy", "text": "いいですね。" },
+        { "t": "say", "who": "hendy", "text": "次は、みなさんが 企画します。" },
+        { "t": "tip", "id": "jishakaihatsu" },
+        { "t": "unfocus" },
+        {
+          "t": "memo-add",
+          "id": "ido-kizuku",
+          "title": "IDO で 気づいた こと",
+          "text": "無料は 物語 1本。チケットは 有料で、地図に スポットと 店。お金は 観光客が 払う。"
+        },
+        { "t": "word-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「IDO を 知る」 クリアです！"
+        },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

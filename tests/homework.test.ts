@@ -29,7 +29,20 @@ import { wordById } from "@/lib/words";
 describe("単語 セット 第3週〜第16週", () => {
   it("今ある 週が そろって いて、どの 週も 20語・週を またいで ことばが 重ならない", () => {
     expect(WORD_SETS.map((s) => s.id)).toEqual(
-      expect.arrayContaining(["w1", "w2", "w3", "w4", "w5", "w6", "w10", "w11", "w14", "w16"]),
+      expect.arrayContaining([
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6",
+        "w10",
+        "w11",
+        "w12",
+        "w14",
+        "w16",
+        "w21",
+      ]),
     );
     const all = WORD_SETS.flatMap((s) => s.words.map((w) => w.id));
     expect(new Set(all).size).toBe(all.length);

@@ -965,6 +965,15 @@
       "pose": "guide"
     },
     {
+      "id": "zenin-ni-shiraseru",
+      "title": "見つけたら、伝えて、知らせる",
+      "text": "まず 先輩に 伝えます。そして、全員に 知らせます。",
+      "more": "知らせる 文は 短く 書きます。だれに・何が あったか・何を しないで ほしいか。",
+      "en": "When you find a security problem such as a suspicious email, first tell your senior right away. Then warn all members in the team chat, because the same email may have reached everyone. One person telling only one other person is not enough. Keep the message short: who it is for, what happened, and what you want them not to do.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "irai-kiku",
       "title": "分からない ときは、作る 前に 聞く",
       "text": "依頼は、いつも 少し 足りません。",
@@ -1123,6 +1132,60 @@
       "text": "日本の 会社は、チームで 仕事を します。バグを 見つけたら、直す 前に 言います。",
       "more": "ほかの 人が、もう 直して いるかも しれません。言うと、同じ 仕事が 2回に なりません。",
       "en": "In a Japanese company, work is done as a team. When you find a bug that is not in your ticket, tell your senior first instead of fixing it quietly. Someone may already be working on it, and telling early avoids doing the same work twice.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "ido-name",
+      "title": "IDO の 名前",
+      "text": "IDOには、いろいろな 意味が あります。",
+      "more": "異土・移動・緯度・I do の 4つです。",
+      "en": "The name IDO has several meanings: 異土 (ido, a faraway land), 移動 (idō, moving around), 緯度 (ido, latitude) and \"I do\". It is a sightseeing guide: tourists scan a QR code, watch a short free story, and buy a ticket to open the guide and map for the whole area.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ido-rei",
+      "title": "IDO を 使って いる 町",
+      "text": "徳島県の 三好市でも、IDOを 使って います。",
+      "more": "QRで 物語を 見て、チケットで 地図が 開きます。",
+      "en": "Miyoshi City in Tokushima Prefecture uses IDO. Visitors scan a QR code at a spot to watch its story for free; with a ticket, the stories and map of the whole area open. (This app shows a made-up screen, not the real one.)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "jishakaihatsu",
+      "title": "自社開発",
+      "text": "自社開発は、自分たちで 決めます。",
+      "more": "値段も、どこまで 無料かも 決めます。",
+      "en": "In in-house development (自社開発), your team decides everything: what to make, the price, and how much is free. If nobody buys it, no money comes in, so the team is also responsible for the result. You keep improving the service after release.",
+      "image": "/img/nexmax/build.webp",
+      "pose": "build"
+    },
+    {
+      "id": "himitsu",
+      "title": "見た ことは 秘密",
+      "text": "お客さまの 会社で 見た こと・聞いた ことは、秘密です。家族や 友だちにも 話しません。SNSにも 書きません。",
+      "more": "写真も 撮りません。画面や 資料が 写るからです。",
+      "en": "What you see and hear at a client's office is confidential. Do not talk about it with family or friends, and do not post about it on social media. Do not take photos in the office either: screens and documents can appear in the picture, even when you only wanted the view.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "seiri-yusen",
+      "title": "優先を 決める",
+      "text": "全部 いっぺんに 作れない ときは、「必ず」から 作ります。",
+      "more": "「できれば」「あとで」は、お客さまと もう一度 相談します。",
+      "en": "When you cannot build everything at once, decide the priority: build the 'must' items first. The 'nice to have' and 'later' items are talked about again with the client. There is often no single right answer between 'nice to have' and 'later'.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "atesaki-yamada",
+      "title": "宛先の まちがい",
+      "text": "山田さんは 前に、見積もりを ほかの 会社の 人に 送って しまいました。",
+      "more": "送った メールは もどせません。送る 前に、名前と 会社を 見ます。",
+      "en": "Yamada (a fictional new employee) once sent an estimate to a person at another company with a similar name. A sent email cannot be taken back, and the price may be a secret of the client. Before you press send, check both the name and the company of the address.",
       "image": "/img/nexmax/listen.webp",
       "pose": "listen"
     }

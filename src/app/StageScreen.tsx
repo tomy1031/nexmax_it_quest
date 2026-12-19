@@ -36,9 +36,12 @@ import iraiJson from "@content/stages/irai.json";
 import ticketJson from "@content/stages/ticket.json";
 import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
+import security2Json from "@content/stages/security2.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
+import idoShiruJson from "@content/stages/ido-shiru.json";
+import aobaSeiriJson from "@content/stages/aoba-seiri.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -77,6 +80,7 @@ const STAGES: Record<string, StageFile> = {
   bosai: bosaiJson as StageFile,
   yubin: yubinJson as StageFile,
   skillsheet: skillsheetJson as StageFile,
+  "ido-shiru": idoShiruJson as StageFile,
   hajimete: hajimeteJson as StageFile,
   kyuryo: kyuryoJson as StageFile,
   kintai: kintaiJson as StageFile,
@@ -93,9 +97,11 @@ const STAGES: Record<string, StageFile> = {
   ticket: ticketJson as StageFile,
   mail: mailJson as StageFile,
   security: securityJson as StageFile,
+  security2: security2Json as StageFile,
   "denwa-adv": denwaAdvJson as StageFile,
   "shitsumon-adv": shitsumonAdvJson as StageFile,
   "stage3-adv": stage3AdvJson as StageFile,
+  "aoba-seiri": aobaSeiriJson as StageFile,
 };
 
 /** The loader caches rejections as well as results. Leave unrelated assets in cache. */

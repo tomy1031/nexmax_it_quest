@@ -59,6 +59,7 @@ import {
   ticketFile,
   kintaiFile,
   yukyuFile,
+  idoFile,
   dressCodeFile,
   dayClockFile,
   commuteFile,
@@ -69,6 +70,7 @@ import {
   SLIP_TOTALS,
   securityFile,
   renrakuFile,
+  seiriFile,
   type Beat,
 } from "../src/content/schema";
 import {
@@ -218,6 +220,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/jiko.json", jikoFile],
   // 単語 セットと 単語 テスト（docs/design/04_ことばと読む補助.md §12）
   ["content/word-sets.json", wordSetsFile],
+  // IDO の スマホの 画面（docs/design/19_案件の構成.md §23-3）
+  ["content/ido.json", idoFile],
   // 宿題の 材料（スキット・書き取り・まとめの テスト。docs/design/04_ことばと読む補助.md §13）
   ["content/homework.json", homeworkFile],
   // お客さまの 会社の 名前（仮の 名前。台本の %client%）
@@ -539,14 +543,25 @@ const SECURITY_SKIP = new Set([
   "time",
   "who",
 ]);
-const SECURITY_MODES = ["lock", "inbox", "report", "password", "code", "yamada", "promise"];
+const SECURITY_MODES = [
+  "lock",
+  "inbox",
+  "report",
+  "password",
+  "code",
+  "yamada",
+  "promise",
+  // 3週目の security2（docs/design/19_案件の構成.md §4）
+  "inbox:security2",
+  "promise:security2",
+];
 {
   const path = "content/security.json";
   const data = check(path, securityFile);
   if (data) {
     parsed.set(path, data);
     const ids = new Set<string>();
-    for (const m of data.inbox.mails) {
+    for (const m of [...data.inbox.mails, ...(data.security2?.mails ?? [])]) {
       if (ids.has(m.id)) errors.push(`${path}: メール「${m.id}」が 重なって いる`);
       ids.add(m.id);
       const parts = new Set(["from", "subject", ...m.body.map((_, i) => `body-${i}`)]);
@@ -566,9 +581,14 @@ const SECURITY_MODES = ["lock", "inbox", "report", "password", "code", "yamada",
           if (w.includes("@") && !fakeAddr.includes(w))
             errors.push(`${path}: 報告の「${w}」が 怪しい メールの アドレスに 無い`);
   }
-  const raw = readJson(path) as { inbox?: { mails?: { link?: { text?: string } }[] } };
+  type RawMail = { link?: { text?: string } };
+  const raw = readJson(path) as {
+    inbox?: { mails?: RawMail[] };
+    security2?: { mails?: RawMail[] };
+  };
   // リンクの 見える 字（text）も 英字だけなので 見ない
-  for (const m of raw.inbox?.mails ?? []) if (m.link) delete m.link.text;
+  for (const m of [...(raw.inbox?.mails ?? []), ...(raw.security2?.mails ?? [])])
+    if (m.link) delete m.link.text;
   collect(raw, path, undefined, SECURITY_SKIP);
 }
 // ── 先輩に 伝える ＋ NMチャットで 知らせる（content/renraku.json。docs/design/19_案件の構成.md §3） ──
@@ -622,6 +642,47 @@ const RENRAKU_SKIP = new Set([
     }
   }
   collect(readJson(path), path, undefined, RENRAKU_SKIP);
+}
+// ── 整理と 見積もり（content/seiri.json。docs/design/19_案件の構成.md §15） ──
+// 列・大きさ・カードの 出どころ（from）・光る 所の id は 学生が 読まない。label・sub・fix・文は 読む。
+const SEIRI_SKIP = new Set([
+  "$comment",
+  "id",
+  "from",
+  "size",
+  "meeting",
+  "card",
+  "words",
+  "target",
+]);
+{
+  const path = "content/seiri.json";
+  const data = check(path, seiriFile);
+  if (data) {
+    parsed.set(path, data);
+    const cardIds = data.board.cards.map((c) => c.id);
+    if (new Set(cardIds).size !== cardIds.length)
+      errors.push(`${path}: カードの id が 重なって いる`);
+    if (!data.board.cards.some((c) => c.must) || data.board.cards.every((c) => c.must))
+      errors.push(`${path}: 「必ず」の カードと、そうで ない カードが 両方 要る`);
+    for (const r of data.board.replay) {
+      if (!cardIds.includes(r.card)) errors.push(`${path}: replay の「${r.card}」が カードに 無い`);
+      if ([...r.text.replace(/\s/g, "")].length > 30)
+        errors.push(`${path}: replay の 文が 30字を こえて いる: ${r.text}`);
+    }
+    const pageIds = data.estimate.pages.map((p) => p.id);
+    if (new Set(pageIds).size !== pageIds.length)
+      errors.push(`${path}: ページの id が 重なって いる`);
+    // ページの 長さと 大きさが 基準と 合って いる（大きい = 長い・同じ = 同じ・小さい = 短い）
+    const b = data.estimate.base.blocks;
+    for (const p of data.estimate.pages) {
+      const want = p.blocks > b ? "big" : p.blocks < b ? "small" : "same";
+      if (want !== p.size) errors.push(`${path}: ページ「${p.id}」の 長さと 大きさが 合わない`);
+    }
+    if (data.estimate.sizes.same !== data.estimate.base.days)
+      errors.push(`${path}: 「同じ」の 日数が 基準の 日数と ちがう`);
+  }
+  collect(readJson(path), path, undefined, SEIRI_SKIP);
 }
 // ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
 // 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。
@@ -1112,6 +1173,8 @@ for (const [path, data] of parsed) {
             `${w}: 質問の 画面「${b.mode}」が content/shitsumon.json に 無い（id:run・fix・ask・setup・thanks）`,
           );
       }
+      if (b.t === "panel" && b.id === "seiri" && !["board", "kazoeru"].includes(b.mode ?? ""))
+        errors.push(`${w}: 整理の 画面「${b.mode}」が 無い（board・kazoeru）`);
       if (b.t === "panel" && b.id === "security" && !SECURITY_MODES.includes(b.mode ?? ""))
         errors.push(
           `${w}: セキュリティの 画面「${b.mode}」が 無い（${SECURITY_MODES.join("・")}）`,

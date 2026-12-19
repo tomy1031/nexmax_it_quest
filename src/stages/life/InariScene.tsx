@@ -352,7 +352,7 @@ export function InariScene() {
 }
 
 /** 字の 板（作り物の 看板。濃い 地には 白い 字）。vertical は たて書き（鳥居の 額）。 */
-function Board({
+export function Board({
   position,
   rotationY = 0,
   size,

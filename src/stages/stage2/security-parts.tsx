@@ -1,8 +1,11 @@
-import { useMemo } from "react";
+import { Billboard } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import type * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge } from "@/factory/kit";
 import { drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
-import { SECURITY, useSecurity } from "@/lib/security";
+import { SECURITY, useSecurity, type AlertState } from "@/lib/security";
 import { t, type UiKey } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import {
@@ -18,6 +21,10 @@ import {
   SEC_YAMADA_SCREEN_Y,
   SEC_YAMADA_SCREEN_Z,
   SEC_YAMADA_X,
+  SEC2_LAPTOP_TILT,
+  SEC2_LAPTOPS,
+  SEC2_MONITORS,
+  SEC2_NEXT_X,
 } from "@/stages/stage2/security-shots";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -530,6 +537,257 @@ export function SecurityParts() {
         size={[0.1, 0.22, 0.55]}
         markerUp={0.02}
       />
+    </>
+  );
+}
+
+// ── 3週目の ステージ security2「見つけたら、伝えて、知らせる」（docs/design/19_案件の構成.md §4） ──
+
+const RED = "#c62828";
+const GREEN = "#1f7a4d";
+
+/** ほかの 席の 画面の 怪しい メール（赤い 帯に 白い 字の 件名・本文の 行・青い リンク）。 */
+function drawAlertMail(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = WHITE;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = RED;
+  ctx.fillRect(0, 0, w, h * 0.34);
+  // 件名が はばに おさまる 大きさ（ノートパソコンは 横が せまい）
+  drawRuby(ctx, t("sec2.3d.subject"), w * 0.04, h * 0.28, {
+    size: Math.min(h * 0.13, w * 0.052),
+    color: WHITE,
+  });
+  ctx.fillStyle = "#8c959f";
+  for (let i = 0; i < 3; i += 1)
+    ctx.fillRect(w * 0.05, h * (0.46 + i * 0.12), w * (0.7 - i * 0.12), h * 0.035);
+  ctx.fillStyle = "#0969da";
+  ctx.fillRect(w * 0.05, h * 0.84, w * 0.5, h * 0.04);
+}
+
+/** 前の 話: 田中さんが リンクを 押した あとの 画面（赤い 地に 白い 字）。 */
+function drawVirus(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = RED;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = WHITE;
+  ctx.font = `800 ${h * 0.42}px ${FONT_FAMILY}`;
+  ctx.textAlign = "center";
+  ctx.fillText("⚠", w / 2, h * 0.52);
+  ctx.textAlign = "left";
+  drawRuby(ctx, t("sec2.3d.virus"), w / 2, h * 0.88, {
+    size: h * 0.17,
+    color: WHITE,
+    align: "center",
+  });
+}
+
+/** 丸い 印（赤い「！」か 緑の「✓」。濃い 地に 白い 字）。 */
+function drawMark(ctx: CanvasRenderingContext2D, w: number, h: number, ok: boolean) {
+  ctx.fillStyle = ok ? GREEN : RED;
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, w * 0.46, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = WHITE;
+  ctx.lineWidth = w * 0.06;
+  ctx.stroke();
+  ctx.fillStyle = WHITE;
+  ctx.font = `900 ${h * 0.62}px ${FONT_FAMILY}`;
+  ctx.textAlign = "center";
+  ctx.fillText(ok ? "✓" : "!", w / 2, h * 0.72);
+  ctx.textAlign = "left";
+}
+
+/**
+ * 画面の 上の 印。all = 赤い「！」が ゆれる。safe に なると「！」が しぼんで、緑の「✓」が 出て 上へ 消える。
+ * 印は どの 向きから 見ても 見える（Billboard）。
+ */
+function AlertMark({
+  at,
+  alert,
+  phase,
+}: {
+  at: [number, number, number];
+  alert: AlertState;
+  phase: number;
+}) {
+  const red = useRef<THREE.Group>(null);
+  const green = useRef<THREE.Group>(null);
+  const since = useRef<number | null>(null);
+  useFrame((st) => {
+    const now = st.clock.elapsedTime;
+    const r = red.current;
+    const g = green.current;
+    if (!r || !g) return;
+    if (alert === "all") {
+      since.current = null;
+      r.scale.setScalar(1);
+      r.position.y = Math.sin(now * 3 + phase) * 0.04;
+      g.scale.setScalar(0.0001);
+      return;
+    }
+    if (alert === "safe") {
+      if (since.current === null) since.current = now;
+      const k = now - since.current;
+      r.scale.setScalar(Math.max(0.0001, 1 - k / 0.4));
+      const gs = k < 0.35 ? k / 0.35 : k < 1.6 ? 1 : Math.max(0.0001, 1 - (k - 1.6) / 0.4);
+      g.scale.setScalar(Math.max(0.0001, gs));
+      g.position.y = Math.min(k, 2) * 0.12;
+      return;
+    }
+    r.scale.setScalar(0.0001);
+    g.scale.setScalar(0.0001);
+  });
+  return (
+    <Billboard position={at}>
+      <group ref={red}>
+        <CanvasPanel
+          width={0.22}
+          height={0.22}
+          ppm={600}
+          transparent
+          emissive
+          draw={(ctx, w, h) => drawMark(ctx, w, h, false)}
+        />
+      </group>
+      <group ref={green} scale={0.0001}>
+        <CanvasPanel
+          width={0.22}
+          height={0.22}
+          ppm={600}
+          transparent
+          emissive
+          draw={(ctx, w, h) => drawMark(ctx, w, h, true)}
+        />
+      </group>
+    </Billboard>
+  );
+}
+
+/**
+ * security2 で オフィスに 足す 物（新しい 3D モデルは 足さず、字の 板と 印で 作る）。
+ * ・ほかの 席の 画面（手前の ノートパソコン 3つ・おくの モニター 4つ）に、同じ 怪しい メール（fx mail-all）
+ * ・画面の 上の 赤い「！」。NMチャットで 知らせると（fx safe）しぼんで、緑の「✓」が 出て 消える
+ * ・となりの 席の パソコン（クリックして 見る。sec2-next）
+ * ・前の 話（fx kako）: となりの 席が 田中さん（架空）の 席に なり、画面が 赤く なる。「前の 話」の 札と 名前の 札
+ */
+export function Security2Parts() {
+  const alert = useSecurity((s) => s.alert);
+  const kako = useSecurity((s) => s.kako);
+  const nextOn = useWaiting("sec2-next");
+  const showMail = alert === "all";
+  const fontText = useMemo(
+    () =>
+      ["sec2.3d.subject", "sec2.3d.virus", "sec2.3d.kako", "sec2.3d.tanaka"]
+        .map((k) => t(k as UiKey))
+        .join(""),
+    [],
+  );
+  const plateGeo = useMemo(
+    () => merge([box(0.16, 0.012, 0.05, "#c9d6e3", { pos: [SEC2_NEXT_X - 0.45, 0.726, 0.6] })]),
+    [],
+  );
+
+  return (
+    <>
+      {/* 手前の 列の ノートパソコン（となりの 席は 前の 話で 赤い 画面） */}
+      {SEC2_LAPTOPS.map((p) => {
+        const next = p[0] === SEC2_NEXT_X;
+        const virus = next && kako;
+        if (!showMail && !virus) return null;
+        return (
+          <CanvasPanel
+            key={`l${p[0]}-${virus ? "v" : "m"}`}
+            width={0.26}
+            height={0.16}
+            ppm={1800}
+            position={p}
+            rotation={[SEC2_LAPTOP_TILT, 0, 0]}
+            emissive
+            fontText={fontText}
+            draw={virus ? drawVirus : drawAlertMail}
+          />
+        );
+      })}
+      {/* おくの 列の モニター */}
+      {showMail &&
+        SEC2_MONITORS.map((p) => (
+          <CanvasPanel
+            key={`m${p[0]}`}
+            width={0.6}
+            height={0.24}
+            ppm={900}
+            position={p}
+            rotation={[0, Math.PI, 0]}
+            emissive
+            fontText={fontText}
+            draw={drawAlertMail}
+          />
+        ))}
+      {/* 画面の 上の 印 */}
+      {SEC2_LAPTOPS.map((p, i) => (
+        <AlertMark
+          key={`ml${p[0]}`}
+          at={[p[0], 1.22, p[2]]}
+          alert={p[0] === SEC2_NEXT_X && kako ? "all" : alert}
+          phase={i * 1.3}
+        />
+      ))}
+      {SEC2_MONITORS.map((p, i) => (
+        <AlertMark key={`mm${p[0]}`} at={[p[0], 1.45, p[2]]} alert={alert} phase={i * 0.9 + 0.5} />
+      ))}
+
+      {/* となりの 席の パソコン（押して 見る） */}
+      <Interactable
+        id="sec2-next"
+        approach={[SEC2_NEXT_X, 1.7]}
+        marker={[SEC2_NEXT_X, 1.5, 0.4]}
+        disabled={!nextOn}
+      >
+        <mesh position={[SEC2_NEXT_X, 0.95, 0.35]}>
+          <boxGeometry args={[0.7, 0.5, 0.6]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+
+      {/* 前の 話: 名前の 札と「前の 話」の 札（濃い 地に 白い 字） */}
+      {kako && (
+        <>
+          <mesh geometry={plateGeo} material={FLAT} />
+          <CanvasPanel
+            width={0.15}
+            height={0.05}
+            ppm={1600}
+            position={[SEC2_NEXT_X - 0.45, 0.757, 0.615]}
+            fontText={fontText}
+            draw={(ctx, w, h) => {
+              ctx.fillStyle = "#6e7781";
+              ctx.fillRect(0, 0, w, h);
+              drawRuby(ctx, t("sec2.3d.tanaka"), w / 2, h * 0.86, {
+                size: h * 0.48,
+                color: WHITE,
+                align: "center",
+              });
+            }}
+          />
+          <Billboard position={[SEC2_NEXT_X - 0.5, 1.3, 0.35]}>
+            <CanvasPanel
+              width={0.7}
+              height={0.22}
+              ppm={700}
+              fontText={fontText}
+              draw={(ctx, w, h) => {
+                ctx.fillStyle = "#6b4f2a";
+                roundRect(ctx, 0, 0, w, h, h * 0.2);
+                ctx.fill();
+                drawRuby(ctx, t("sec2.3d.kako"), w / 2, h * 0.78, {
+                  size: h * 0.42,
+                  color: WHITE,
+                  align: "center",
+                });
+              }}
+            />
+          </Billboard>
+        </>
+      )}
     </>
   );
 }

@@ -40,9 +40,10 @@ import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
 import { useToritsugiScene } from "@/stages/stage2/toritsugi-state";
 import { MailParts } from "@/stages/stage2/mail-parts";
 import { MAIL_SHOTS } from "@/stages/stage2/mail-shots";
+import { SEIRI_SHOTS, SeiriScreen } from "@/stages/stage2/seiri-parts";
 import { NippoEvening } from "@/stages/stage2/nippo-parts";
-import { drawSecurityLaptop, SecurityParts } from "@/stages/stage2/security-parts";
-import { SECURITY_SHOTS } from "@/stages/stage2/security-shots";
+import { drawSecurityLaptop, Security2Parts, SecurityParts } from "@/stages/stage2/security-parts";
+import { SECURITY_SHOTS, SECURITY2_SHOTS } from "@/stages/stage2/security-shots";
 import { useSecurity } from "@/lib/security";
 import { NIPPO_SHOTS } from "@/stages/stage2/nippo-shots";
 import { ShitsumonParts } from "@/stages/stage2/shitsumon-parts";
@@ -400,8 +401,12 @@ export function OfficeFloorScene() {
       ...TICKET_SHOTS,
       // 日程の メール（かべの 画面の 来週の 予定）
       ...MAIL_SHOTS,
+      // 整理と 見積もり（かべの 画面の 基準の ページと 作る ページ）
+      ...SEIRI_SHOTS,
       // セキュリティの 研修（机の 札・紙・引き出し・山田さんの 席・スマホ・USB・ポスター）
       ...SECURITY_SHOTS,
+      // 3週目の security2（となりの 席の パソコン・オフィスの 全部の 席・前の 話）
+      ...SECURITY2_SHOTS,
       // 地震の そなえ（机の 上の スマホ・机の 下・ゆれの あとの 部屋）
       ...BOSAI_SHOTS,
       // はじめての 給料明細（机の 上の スマホ・給与明細の 紙）
@@ -453,6 +458,8 @@ export function OfficeFloorScene() {
   // セキュリティの 研修: 自分の パソコンの 画面の ロック（台本の fx で 変わる）
   const secLocked = useSecurity((s) => s.locked);
   const security = stageId === "security";
+  // 3週目の security2: 自分の 席の 画面は セキュリティの 研修と 同じ（メール）。ほかの 席は security2-parts
+  const security2 = stageId === "security2";
 
   const low = useSettings((s) => s.quality) === "low";
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
@@ -672,7 +679,9 @@ export function OfficeFloorScene() {
       <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
       <KanbanBoard position={[-2.3, 0, -4.84]} />
       {/* 日程の メールでは、同じ 画面に 来週の 予定の 表を 出す（mail-parts.tsx） */}
-      {stageId !== "mail" && !yukyu && <CiBoard position={[-0.3, 0, -4.82]} />}
+      {stageId !== "mail" && stageId !== "aoba-seiri" && !yukyu && (
+        <CiBoard position={[-0.3, 0, -4.82]} />
+      )}
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.18, 0.9, -4.6]} />
       <Prop url="home/mug" position={[1.38, 0.9, -4.56]} rotationY={1.8} />
@@ -813,12 +822,14 @@ export function OfficeFloorScene() {
         {/* 勤怠と 退勤では、勤怠の 画面と ロックの 画面を kintai-parts.tsx が 出す */}
         {!kintai && !yukyu && (
           <LaptopScreen
-            key={security ? `${stageId}-${String(secLocked)}-${sectionId}` : stageId}
+            key={security || security2 ? `${stageId}-${String(secLocked)}-${sectionId}` : stageId}
             position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
-            fontText={security ? `${t("sec.3d.locked")}${t("sec.lock.file")}` : undefined}
+            fontText={
+              security || security2 ? `${t("sec.3d.locked")}${t("sec.lock.file")}` : undefined
+            }
             ppm={900}
             draw={(ctx, w, h) => {
-              if (security) {
+              if (security || security2) {
                 drawSecurityLaptop(ctx, w, h, secLocked, sectionId);
               } else if (stageId === "review") {
                 // 自分の プルリクエスト（Changes requested の 赤い 帯と、コードの 行）
@@ -982,7 +993,9 @@ export function OfficeFloorScene() {
       {toritsugi && <DenwaParts toritsugi />}
       {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
       {stageId === "mail" && <MailParts />}
+      {stageId === "aoba-seiri" && <SeiriScreen />}
       {security && <SecurityParts />}
+      {security2 && <Security2Parts />}
       {bosai && <BosaiParts />}
       {stageId === "kyuryo" && <KyuryoParts />}
       {stageId === "irai" && <IraiParts />}

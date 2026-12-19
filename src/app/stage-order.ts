@@ -13,6 +13,7 @@ export type StageTab =
   | 2
   | 3
   | "security"
+  | "security2"
   | "irai"
   | "ticket"
   | "kintai"
@@ -41,6 +42,8 @@ export type StageTab =
   | "mail"
   | "kyoto"
   | "skillsheet"
+  | "ido-shiru"
+  | "seiri"
   | "hajimete";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
@@ -75,6 +78,7 @@ export const AREA_DEFS: readonly AreaLine[] = [
   { id: "ses",     road: "work", subKey: "select.areaSesSub",     iconImg: "img/ui/district-week1end.webp", tint: "bg-[#fbeef8]/92 border-[#ecbfe0]", accent: "#b03a8c" },
   { id: "aoba",    road: "work", subKey: "select.areaAobaSub",    iconImg: "img/ui/district-day1.webp", tint: "bg-[#f1f9ea]/92 border-[#c6e4b0]", accent: "#479e6c" },
   { id: "deliver", road: "work", subKey: "select.areaDeliverSub", iconImg: "img/ui/district-later.webp", tint: "bg-[#eefaf8]/92 border-[#b3e3dc]", accent: "#2a9a8c" },
+  { id: "ido",     road: "work", subKey: "select.areaIdoSub",     iconImg: "img/ui/district-weekend2.webp", tint: "bg-[#fff3ee]/92 border-[#f1c7b4]", accent: "#c4553a" },
   { id: "town1",   road: "life", subKey: "select.areaTown1Sub",   iconImg: "img/ui/district-week1.webp", tint: "bg-[#fff8ec]/92 border-[#f0d3a5]", accent: "#d97a26" },
   { id: "town2",   road: "life", subKey: "select.areaTown2Sub",   iconImg: "img/ui/district-week3.webp", tint: "bg-[#eef7ff]/92 border-[#b8dcfa]", accent: "#2d87d0" },
   { id: "town3",   road: "life", subKey: "select.areaTown3Sub",   iconImg: "img/ui/district-week2.webp", tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]", accent: "#7a5bd0" },
@@ -150,8 +154,9 @@ const LINES: readonly Line[] = [
   // ── 仕事 ── はじめての チケット（第2週。朝礼 → チケット → バグを 直す → レビュー。第2週の チケット・単語テストの 担当が ここに 1行ずつ 足す）
   { tab: "ticket",     save: "ticket",      area: "tickets", labelKey: "select.tabTicket",     icon: "🎫", roof: "#2f5f8f", wall: "#eef4fb", kind: "tall" },
 
-  // ── 仕事 ── 会社の データを 守る（第3週。あとで security2）
+  // ── 仕事 ── 会社の データを 守る（第3週）
   { tab: "security",   save: "security",    area: "protect", labelKey: "select.tabSecurity",   icon: "🔒", roof: "#3d5a80", wall: "#eaf0f7", kind: "flat" },
+  { tab: "security2",  save: "security2",   area: "protect", labelKey: "select.tabSecurity2",  icon: "📢", roof: "#4a6fa5", wall: "#eef3fa", kind: "flat" },
 
   // ── 仕事 ── たのまれた 仕事（第4週。あとで horenso）
   { tab: "irai",       save: "irai",        area: "request", labelKey: "select.tabIrai",       icon: "📋", roof: "#2f5f8f", wall: "#eef4fb", kind: "flat" },
@@ -164,8 +169,9 @@ const LINES: readonly Line[] = [
   { tab: "skillsheet", save: "skillsheet",  area: "ses",     labelKey: "select.tabSkillsheet", icon: "📄", roof: "#3d5a8a", wall: "#f1f4fa", kind: "tall" },
   { tab: "hajimete",   save: "hajimete",    area: "ses",     labelKey: "select.tabHajimete",   icon: "🪪", roof: "#2f7f86", wall: "#eef7f6", kind: "tall" },
 
-  // ── 仕事 ── 受託 Aoba（第10〜12週。あとで aoba-seiri）
+  // ── 仕事 ── 受託 Aoba（第10〜12週）
   { tab: 3,            save: "stage3",      area: "aoba",    labelKey: "select.tabStage3",     icon: "🍵", roof: "#479e6c", wall: "#eaf8e5", kind: "shop", adv: "stage3-adv" },
+  { tab: "seiri",      save: "aoba-seiri",  area: "aoba",    labelKey: "select.tabSeiri",      icon: "🧮", roof: "#5f9a3e", wall: "#f1f8e6", kind: "flat" },
   { tab: "mail",       save: "mail",        area: "aoba",    labelKey: "select.tabMail",       icon: "✉️", roof: "#c2577a", wall: "#fdeef3", kind: "flat" },
   { tab: "toritsugi",  save: "toritsugi",   area: "aoba",    labelKey: "select.tabToritsugi",  icon: "📞", roof: "#2a9d8f", wall: "#e7f7f4", kind: "flat" },
   { tab: "denwa",      save: "denwa",       area: "aoba",    labelKey: "select.tabDenwa",      icon: "☎️", roof: "#3394a3", wall: "#e6f6f8", kind: "flat", adv: "denwa-adv" },
@@ -173,6 +179,9 @@ const LINES: readonly Line[] = [
   // ── 仕事 ── 作って とどける（第13〜16週。設計 → レビュー → テスト → 本番の エラー。あとで sekkei・test）
   { tab: "review",     save: "review",      area: "deliver", labelKey: "select.tabReview",     icon: "🔍", roof: "#725ec0", wall: "#f1ecfc", kind: "flat" },
   { tab: "shogai",     save: "shogai",      area: "deliver", labelKey: "select.tabShogai",     icon: "🚨", roof: "#c74336", wall: "#fdedec", kind: "tall" },
+
+  // ── 仕事 ── 自社開発 IDO（第21〜24週。IDO を 知る → あとで ido-chosa・ido-kikaku・ido-compe・ido-release）
+  { tab: "ido-shiru",  save: "ido-shiru",   area: "ido",     labelKey: "select.tabIdoShiru",   icon: "🏯", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
 
   // ── 町の 生活 ── gate の 仕事を 終えると 開く（「合間」の 列の 順。まだ 無い 仕事の 週の 物は、今ある いちばん 近い 前の 仕事に して いる）
   { tab: "life2",      save: "lunch2",      area: "town1",   labelKey: "select.tabSample",     icon: "🍝", roof: "#e8a13a", wall: "#fff7dc", kind: "shop", words: true, gate: "security" },

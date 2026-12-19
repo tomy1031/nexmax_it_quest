@@ -106,6 +106,11 @@ const areaPics: { file: string; what: string }[] = [
     what: "SES ネオンモール: モールの 高い 階の 明るい オフィスと 窓の 景色（背景）",
   },
   { file: "bg-area-aoba.webp", what: "受託 Aoba: お客さまの 小さい 会社の ある 通り（背景）" },
+  {
+    file: "district-ido.webp",
+    what: "自社開発 IDO: 今は 週末の 町2と 同じ 建物。お城の 屋根と スマホの 看板の ある 観光の 案内所",
+  },
+  { file: "bg-area-ido.webp", what: "自社開発 IDO: お城の 石垣と 門の 前の 広場（背景）" },
 ];
 const areaLeft = areaPics.filter((a) => !existsSync(`public/img/ui/${a.file}`));
 out.push(`## エリアの 札と 背景（${areaLeft.length}）— public/img/ui/`);

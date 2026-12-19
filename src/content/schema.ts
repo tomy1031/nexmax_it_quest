@@ -132,10 +132,14 @@ export const sceneId = z.enum([
   "neon-meeting",
   /** SES: お客さまの ビルの 1階の ロビー（受付・ゲート・エレベーター。docs/design/13_はじめての日.md §11）。 */
   "neon-lobby",
+  /** SES: お客さまの ビルの 30階の オフィス（窓・ルール・ロッカー・自分の 席・資料の 棚。docs/design/13_はじめての日.md §11）。 */
+  "neon-office",
   /** JR 京都駅の 改札の 中（週末の 京都: 停車駅の 表を 読んで 電車を 選ぶ。docs/design/13_週ごとの並び.md §6-1）。 */
   "kyoto-eki",
   /** 稲荷駅の 前から 伏見稲荷大社（大きい 鳥居・手水舎・本殿・千本鳥居・おみやげの 店。§6-1）。 */
   "inari",
+  /** 大阪城の 入口（門・立て札・石垣の 一部。自社開発 IDO。docs/design/19_案件の構成.md §23）。全体は 現地調査（ido-chosa）で 作る。 */
+  "osaka-castle",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -205,8 +209,12 @@ export const panelId = z.enum([
   "jiko-prep",
   /** 自己紹介タイムを 聞く（今 話して いる 人と 問題を 1つ。先生の「次へ 進む」で 進む。docs/design/17_自己紹介.md）。 */
   "jiko-listen",
+  /** IDO の スマホの 画面（mode: start = 言葉・国・年 ／ story:<id> = 物語 ／ ticket = 値段と 買う ／ map = 地図 ／ write = どこが 見たいか 1文で 書く。content/ido.json。docs/design/19_案件の構成.md §23-3）。 */
+  "ido",
   /** 先輩に 伝える（声で 言う・型を 見て 言う・書く。mode は content/renraku.json の id。docs/design/19_案件の構成.md §3）。 */
   "tsutaeru",
+  /** 整理と 見積もり（mode: board = 聞いた カードを 必ず・できれば・あとでに 分ける・kazoeru = ページを 数えて 金額を 見る。content/seiri.json。docs/design/19_案件の構成.md §15）。 */
+  "seiri",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -916,6 +924,23 @@ export const mailTask = z.object({
   /** AI に わたす 場面の 説明（英語）。 */
   context: z.string().min(1),
   to: z.object({ name: learnerText, address: mailAddress }),
+  /**
+   * 宛先を 自分で 選ぶ（似た 名前の 候補。docs/design/19_案件の構成.md §15）。正しい 候補は to と 同じ address。
+   * ちがう 候補では 送れない（送る 前に 止まって fix を 出す。だれも まちがえて 送らない）。
+   */
+  toChoices: z
+    .array(
+      z.object({
+        name: learnerText,
+        company: learnerText,
+        address: mailAddress,
+        fix: learnerText.optional(),
+      }),
+    )
+    .min(2)
+    .optional(),
+  /** 左に 出す 送る 物（見積もりなど。決まった 行）。 */
+  attach: z.object({ title: learnerText, lines: z.array(learnerText).min(1) }).optional(),
   from: mailAddress,
   /** 架空の 山田さんの 下書き（ていねいで ない 例。名前の ある 登場人物には 書かせない）。無い ときは 左に 予定の 表を 出す。 */
   draft: z
@@ -1718,6 +1743,22 @@ export const securityFile = z.object({
   }),
   /** 研修の おわりに 書く 約束（1文）。 */
   promise: z.object({ context: z.string().min(1), field: shitsumonField }),
+  /**
+   * 3週目の ステージ security2「見つけたら、伝えて、知らせる」（docs/design/19_案件の構成.md §4）。
+   * mails は 全員に 来た メール（受信箱 inbox:security2 で 出す。今の 受信箱には 出さない）。
+   * promise は おわりの 約束の 1文（promise:security2。help と hints は 画面の 上の 案内）。
+   */
+  security2: z
+    .object({
+      mails: z.array(securityMail).min(1),
+      promise: z.object({
+        context: z.string().min(1),
+        field: shitsumonField,
+        help: learnerText,
+        hints: z.array(learnerText).min(1),
+      }),
+    })
+    .optional(),
 });
 export type SecurityData = z.infer<typeof securityFile>;
 
@@ -1779,6 +1820,80 @@ export const renrakuFile = z.object({
   $comment: z.string().optional(),
   items: z.array(renrakuItem).min(1),
 });
+
+// ── 整理と 見積もり（content/seiri.json。docs/design/19_案件の構成.md §15） ──
+
+export const SEIRI_COLUMNS = ["must", "nice", "later"] as const;
+export const seiriColumn = z.enum(SEIRI_COLUMNS);
+export type SeiriColumn = z.infer<typeof seiriColumn>;
+export const SEIRI_SIZES = ["big", "same", "small"] as const;
+export const seiriSize = z.enum(SEIRI_SIZES);
+export type SeiriSize = z.infer<typeof seiriSize>;
+const seiriId = z.string().regex(/^[a-z0-9-]+$/);
+export const seiriCard = z.object({
+  id: seiriId,
+  icon: z.string().min(1),
+  label: learnerText,
+  /** stage3 の ミーティングの どの カードから 来たか（聞いた 人を 出す のに 使う）。 */
+  from: z.object({
+    kind: z.enum(["known", "card", "bonus", "undecided"]),
+    ids: z.array(z.string().min(1)).min(1),
+  }),
+  /** 「必ず」の カード（判定は「必ず」だけ。ほかは「できれば」でも「あとで」でも よい）。 */
+  must: z.boolean(),
+  /** まちがえた ときに 出す 1文（答えの 列の 名前は 書かない）。 */
+  fix: learnerText,
+});
+export type SeiriCard = z.infer<typeof seiriCard>;
+export const seiriPage = z.object({
+  id: seiriId,
+  icon: z.string().min(1),
+  label: learnerText,
+  size: seiriSize,
+  /** ページの 長さ（絵の 段の 数。基準と くらべる）。 */
+  blocks: z.number().int().min(1).max(10),
+});
+export type SeiriPage = z.infer<typeof seiriPage>;
+export const seiriFile = z.object({
+  $comment: z.string().optional(),
+  board: z.object({
+    meeting: z.string().min(1),
+    columns: z
+      .array(
+        z.object({
+          id: seiriColumn,
+          icon: z.string().min(1),
+          label: learnerText,
+          sub: learnerText,
+        }),
+      )
+      .length(3),
+    cards: z.array(seiriCard).min(4),
+    /** 山本社長の 言葉を もう一度 聞く（声と 文）。 */
+    replay: z.array(z.object({ card: seiriId, text: learnerText })).min(1),
+    ladder: hintLadder,
+    reason: z.object({ ask: learnerText, frame: learnerText, fix: learnerText, ok: learnerText }),
+  }),
+  estimate: z.object({
+    base: z.object({
+      label: learnerText,
+      days: z.number().int().min(1),
+      blocks: z.number().int().min(1),
+    }),
+    /** 1日の 値段（円）。 */
+    perDay: z.number().int().min(1),
+    /** 大きさごとの 日数。 */
+    sizes: z.object({
+      big: z.number().int().min(1),
+      same: z.number().int().min(1),
+      small: z.number().int().min(1),
+    }),
+    pages: z.array(seiriPage).min(2),
+    ladder: hintLadder,
+    ladderTotal: hintLadder,
+  }),
+});
+export type SeiriData = z.infer<typeof seiriFile>;
 
 // ── 本番の エラー（content/incidents.json。docs/design/09_チケットと朝礼.md §8） ──
 
@@ -3267,6 +3382,61 @@ export const jikoFile = z.object({
 });
 export type JikoData = z.infer<typeof jikoFile>;
 export type JikoCard = z.infer<typeof jikoCard>;
+
+// ── IDO（自社開発の 観光の アプリ。content/ido.json。docs/design/19_案件の構成.md §23-3） ──
+
+const idoChoice = z.object({ id: z.string().regex(/^[a-z0-9-]+$/), label: learnerText });
+/** 物語の 1こま（絵 1枚と 文 1つ。文は 30字まで。絵が 無い ときは icon を 出す）。 */
+const idoFrame = z.object({
+  text: learnerText,
+  icon: z.string().min(1),
+  /** public/img/ido/ の 絵（まだ 無い。置けば そのまま 替わる）。 */
+  img: z
+    .string()
+    .regex(/^[a-z0-9-]+\.webp$/)
+    .optional(),
+});
+export const idoStory = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** スポットの 名前（地図の 点にも 出す）。 */
+  spot: learnerText,
+  /** 無料で 見られる 1本か（ほかは チケットで 開く）。 */
+  free: z.boolean().optional(),
+  /** 地図の 上の 場所（左上からの %）。 */
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  frames: z.array(idoFrame).min(1).max(3),
+});
+export const idoShop = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  kind: z.enum(["eat", "stay", "buy", "do"]),
+  name: learnerText,
+  icon: z.string().min(1),
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+});
+export const idoPlace = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** 場所の 名前（スマホの 上に 出す）。 */
+  name: learnerText,
+  /** チケットの 値段（円。作り物）。 */
+  price: z.number().int().min(0),
+  stories: z.array(idoStory).min(1),
+  shops: z.array(idoShop),
+});
+export const idoFile = z.object({
+  $comment: z.string().optional(),
+  /** はじめに 聞く こと（表示の 言葉・国・年）。 */
+  start: z.object({
+    langs: z.array(idoChoice).min(2),
+    countries: z.array(idoChoice).min(2),
+    ages: z.array(idoChoice).min(2),
+  }),
+  places: z.array(idoPlace).min(1),
+});
+export type IdoData = z.infer<typeof idoFile>;
+export type IdoPlace = z.infer<typeof idoPlace>;
+export type IdoStory = z.infer<typeof idoStory>;
 
 // ── 単語 セットと 単語 テスト（content/word-sets.json。docs/design/04_ことばと読む補助.md §12） ──
 
