@@ -215,6 +215,8 @@ export const panelId = z.enum([
   "tsutaeru",
   /** 整理と 見積もり（mode: board = 聞いた カードを 必ず・できれば・あとでに 分ける・kazoeru = ページを 数えて 金額を 見る。content/seiri.json。docs/design/19_案件の構成.md §15）。 */
   "seiri",
+  /** 現地調査（ido-chosa）で 選んだ 理由を 1文で 書く（mode: why。docs/design/19_案件の構成.md §24-2）。 */
+  "ido-chosa",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -3415,6 +3417,23 @@ export const idoShop = z.object({
   x: z.number().min(0).max(100),
   y: z.number().min(0).max(100),
 });
+/**
+ * 現地調査（ido-chosa）の スポットの 候補（docs/design/19_案件の構成.md §24）。文は docs/research/大阪城.md の 確かめた 事実だけ。
+ * 3D の 位置は src/stages/ido/castle-layout.ts（教材の データには 置かない）。
+ */
+export const idoChosaSpot = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** スポットの 名前（3D の 札・手もとの 地図にも 出す）。 */
+  name: learnerText,
+  /** 場所の 紹介の 題（「ここは 〜です。」）。 */
+  title: learnerText,
+  /** 短い 事実（1文。30字まで）。 */
+  text: learnerText,
+  /** もう 1文（あれば）。 */
+  more: learnerText.optional(),
+  en: z.string().min(1),
+  icon: z.string().min(1),
+});
 export const idoPlace = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   /** 場所の 名前（スマホの 上に 出す）。 */
@@ -3423,6 +3442,8 @@ export const idoPlace = z.object({
   price: z.number().int().min(0),
   stories: z.array(idoStory).min(1),
   shops: z.array(idoShop),
+  /** 現地調査の スポットの 候補（ゲームの 中の 場所だけ）。 */
+  spots: z.array(idoChosaSpot).optional(),
 });
 export const idoFile = z.object({
   $comment: z.string().optional(),
@@ -3435,6 +3456,35 @@ export const idoFile = z.object({
   places: z.array(idoPlace).min(1),
 });
 export type IdoData = z.infer<typeof idoFile>;
+export type IdoChosaSpot = z.infer<typeof idoChosaSpot>;
+
+/**
+ * 企画シート（docs/design/11_三つの働き方.md §4-4）。端末に 保存する（src/lib/ido-plan.ts。DB には 送らない）。
+ * 現地調査で spots（id・名前・立て札の 場所）と reason を 書き、物語・値段・店・ごほうびは ido-kikaku で 書く。
+ */
+export const idoPlan = z.object({
+  placeId: z.string(),
+  teamName: z.string(),
+  spots: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        /** 3文まで。1文 30字まで（ido-kikaku で 書く）。 */
+        story: z.array(z.string()).max(3),
+        /** 立て札を 置いた 所（ゲームの 中だけ）。 */
+        qr: z.object({ x: z.number(), z: z.number() }).nullable(),
+      }),
+    )
+    .max(5),
+  /** この 5つを 選んだ 理由（1文。§4-4 に 無いので 足した。docs/design/19_案件の構成.md §24-3）。 */
+  reason: z.string(),
+  freeSpotId: z.string(),
+  price: z.number().int().min(0),
+  shops: z.array(z.string()),
+  reward: z.string(),
+});
+export type IdoPlan = z.infer<typeof idoPlan>;
 export type IdoPlace = z.infer<typeof idoPlace>;
 export type IdoStory = z.infer<typeof idoStory>;
 

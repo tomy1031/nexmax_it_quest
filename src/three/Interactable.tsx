@@ -30,11 +30,16 @@ export function isDrag(e: ThreeEvent<MouseEvent>): boolean {
  * アップ（focus）や 座って いる・寝て いる（pose）の 間は 自分が 歩けない（Player.tsx）ので、
  * approach が 付いて いても 歩かずに その場で 合図を 出す。
  */
-export function triggerInteractableClick(id: string, approach?: [number, number]): boolean {
+export function triggerInteractableClick(
+  id: string,
+  approach?: [number, number],
+  point?: V3,
+): boolean {
   const play = usePlay.getState();
   if (play.line || play.panel) return false;
   playSfx("click");
-  const fire = () => questEvents.emit(`click:${id}`);
+  const fire = () =>
+    point ? questEvents.emit(`click:${id}`, { point }) : questEvents.emit(`click:${id}`);
   if (approach && !play.focus && !player.pose) {
     const d = Math.hypot(player.pos.x - approach[0], player.pos.z - approach[1]);
     if (d < 0.25) fire();
@@ -56,6 +61,7 @@ export function Interactable({
   disabled,
   tone = "act",
   keepMarker = false,
+  withPoint,
 }: {
   id: string;
   /** ここまで歩いてから合図を出す（XZ）。無ければその場で合図を出す。 */
@@ -74,6 +80,11 @@ export function Interactable({
    * ネクマックスが ピンを 見せながら 説明する ため。押せない 間は 光らない・押しても 何も 起きない）。
    */
   keepMarker?: boolean;
+  /**
+   * 押した 所の 点（世界の 座標）を 合図に 付ける（click:<id> の payload が { point: [x, y, z] }）。
+   * 地面の どこを 押したかが 要る 物に 使う（立て札を 置く 地面。VR では 光線が 当たった 点になる）。
+   */
+  withPoint?: boolean;
 }) {
   const [hover, setHover] = useState(false);
 
@@ -100,7 +111,11 @@ export function Interactable({
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     if (disabled || isDrag(e)) return;
     e.stopPropagation();
-    triggerInteractableClick(id, approach);
+    triggerInteractableClick(
+      id,
+      approach,
+      withPoint ? [e.point.x, e.point.y, e.point.z] : undefined,
+    );
   };
 
   return (

@@ -54,6 +54,7 @@ import { IdoPanel } from "@/ui/hud/IdoPanel";
 import { TsutaeruPanel } from "@/ui/hud/TsutaeruPanel";
 import { SeiriPanel } from "@/ui/hud/SeiriPanel";
 import { postIdOf } from "@/lib/renraku";
+import { IdoChosaPanel } from "@/ui/hud/IdoChosaPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -179,6 +180,7 @@ export function Panels() {
       {panel.id === "ido" && (
         <IdoPanel key={panel.mode} mode={panel.mode ?? "start"} onDone={close} />
       )}
+      {panel.id === "ido-chosa" && <IdoChosaPanel onDone={close} />}
       {panel.id === "dengon" && <DengonPanel memoId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "shitsumon" && (
         <ShitsumonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />

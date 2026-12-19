@@ -17,6 +17,7 @@ import yubin from "@content/stages/yubin.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import hajimete from "@content/stages/hajimete.json";
+import idoChosa from "@content/stages/ido-chosa.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
 import yukyu from "@content/stages/yukyu.json";
@@ -126,6 +127,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     body: "hajimete.certBody",
     words: hajimete.words,
   },
+  "ido-chosa": { stage: "idoChosa.certStage", body: "idoChosa.certBody", words: idoChosa.words },
 };
 function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;

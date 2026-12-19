@@ -39,6 +39,7 @@ import aobaSeiri from "@content/stages/aoba-seiri.json";
 import hajimete from "@content/stages/hajimete.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import idoShiru from "@content/stages/ido-shiru.json";
+import idoChosa from "@content/stages/ido-chosa.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -176,6 +177,7 @@ const STAGES = [
   hajimete,
   kyoto,
   idoShiru,
+  idoChosa,
 ] as {
   sections: SectionLike[];
 }[];

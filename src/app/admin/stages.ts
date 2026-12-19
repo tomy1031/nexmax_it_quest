@@ -39,6 +39,7 @@ import aobaSeiriJson from "@content/stages/aoba-seiri.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
 import idoShiruJson from "@content/stages/ido-shiru.json";
 import hajimeteJson from "@content/stages/hajimete.json";
+import idoChosaJson from "@content/stages/ido-chosa.json";
 import { STAGE_ORDER } from "@/app/stage-order";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
@@ -96,6 +97,7 @@ const FILES: Record<string, unknown> = {
   "shitsumon-adv": shitsumonAdvJson,
   shogai: shogaiJson,
   "ido-shiru": idoShiruJson,
+  "ido-chosa": idoChosaJson,
 };
 
 /** 番号の ある 仕事の ステージ（題の 前に「ステージN」を 付ける）。 */
