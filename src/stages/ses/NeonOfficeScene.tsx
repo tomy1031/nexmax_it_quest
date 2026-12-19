@@ -11,7 +11,8 @@ import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
-import { useCinematic, type CineKey } from "@/stages/ses/cinematic";
+import { cineShot, useCinematic, type CineKey } from "@/stages/ses/cinematic";
+import { ElevatorOverlay } from "@/stages/ses/ElevatorOverlay";
 import { cityGeometry } from "@/stages/ses/neon-parts";
 import { NyukanshoNeck } from "@/stages/ses/nyukansho";
 import {
@@ -76,12 +77,15 @@ import { placePlayer } from "@/three/player";
  * 台本との 約束（§11 の 名前の まま）:
  *   始まる 所: door-out（ドアの 外の ろうか）。場面5から 始めた ときは、ドアは 開いて いて、窓の 前に 立つ（同じ 名前の まま 置く 所を 変える）
  *   押せる 物: door（ドアの 横の カードを 読む 機械）・nda（約束の 紙）・locker（自分の ロッカー 3番）・my-pc（自分の パソコン）・shelf（資料の 棚）
- *   アップ: door・window（動く）・photo（撮った 写真）・rule-monitor・nda・locker・okuda-pc・clock
+ *   アップ: door・window（動く）・photo（撮った 写真）・rule-monitor・nda・locker・okuda-pc・clock・shelf（動く）
  *   すわる 所: my-seat（立つ ときは my-seat-stand）
  *   演出（fx）: door-open（V7）・window-view（V8）・photo（V9）・photo-delete・kimura-come・rule-1〜3（V10）・sign（V11）・
- *              phone-in・phone-out（V12）・okuda-lock（V13）・my-lock
+ *              phone-in・phone-out（V12）・okuda-lock（V13）・my-lock・
+ *              shelf-pan（V14。棚の 前に 立ち、カメラが 棚を 左から 右へ）・my-unlock（資料を 読む 前に 自分の 画面を 開く）・
+ *              clock-18（V16。壁の 時計が 18:00）・kimura-bye（木村さんが ロッカーの 近くへ 来る）・elevator-down（30 から 1 へ）
  *   居る 人: okuda（ビジネスカジュアル。入館証）・kimura（はじめは 窓の 横の ホワイトボードの 前）
- * 場面6・7（資料・帰る）の fx（shelf-pan・clock-18・elevator-down）は、まだ 無い（棚と 時計の 形だけ 置いた）。
+ * 場面6・7から 始めた ときは、奥田さんは 自分の 席に すわって いて、木村さんは ルールの モニターの 横に いる。
+ * 自分の 画面は、場面6から なら ロックした まま（場面5の おわりの 形）、場面7から なら 開いて いる。
  */
 
 const HALF = Math.PI / 2;
@@ -103,6 +107,17 @@ const MY_LOCKER = myLockerCenter();
 /** 自分の パソコンの 目印の 高さ。 */
 const LAPTOP_TOP = 1.0;
 const LOCKER_STAND: [number, number] = [MY_LOCKER[0], OFFICE.maxZ - 0.95];
+/** 帰りの あいさつの とき、木村さんが 立つ 所（ロッカーの 前の 少し 部屋の 中）。 */
+const KIMURA_BYE: [number, number] = [MY_LOCKER[0] + 1.3, OFFICE.maxZ - 1.6];
+
+/** V14: 棚の 前に 立つ 所と、カメラが 棚を 左（窓の 方）から 右（入口の 方）へ 動いて、さいごに 棚 全体を 見せる 動き。 */
+const SHELF_FRONT: V3 = [SHELF.x + 1.1, 0, -0.5];
+const SHELF_PAN: CineKey[] = [
+  { t: 0, pos: [SHELF.x + 2.3, 1.5, -2.9], look: [SHELF.x, 1.2, -3.1], fov: 52 },
+  { t: 0.5, pos: [SHELF.x + 2.3, 1.5, -2.9], look: [SHELF.x, 1.2, -3.0], fov: 52 },
+  { t: 3.2, pos: [SHELF.x + 2.3, 1.5, 1.6], look: [SHELF.x, 1.2, 1.9], fov: 52 },
+  { t: 4.8, pos: [SHELF.x + 5.0, 1.75, -1.8], look: [SHELF.x, 1.05, -0.45], fov: 66 },
+];
 
 /**
  * V8: ドアの 所から 部屋の 中と 窓を 見て、窓へ 近づき、下の 町を 見下ろして から、遠くの 山の 方へ 上げる。
@@ -140,7 +155,11 @@ type Anim = { kind: "in" | "out"; t0: number } | null;
 
 export function NeonOfficeScene() {
   // 場面5から（とちゅうから）始めた ときは、もう 部屋の 中に いる
-  const [inside] = useState(() => usePlay.getState().sectionId !== "s04-mado");
+  const [startSection] = useState(() => usePlay.getState().sectionId);
+  const inside = startSection !== "s04-mado";
+  // 場面6・7から 始めた ときは、ルールの 話が おわって いる（奥田さんは 席・木村さんは モニターの 横）
+  const late = startSection === "s06-shiryo" || startSection === "s07-kaeru";
+  const sectionId = usePlay((s) => s.sectionId);
   const shots = useMemo<Record<string, Shot>>(
     () => ({
       door: { pos: [DOOR_X + 1.55, 1.85, 6.2], look: [DOOR_X + 0.2, 0.95, OFFICE.maxZ], fov: 64 },
@@ -164,6 +183,7 @@ export function NeonOfficeScene() {
       },
       "okuda-pc": { pos: [-1.6, 1.95, 2.05], look: [-1.7, 0.78, DESK_Z - 0.1], fov: 44 },
       clock: { pos: [CLOCK[0] - 0.3, 1.6, 1.6], look: CLOCK, fov: 40 },
+      shelf: cineShot(SHELF_PAN),
     }),
     [],
   );
@@ -202,18 +222,19 @@ export function NeonOfficeScene() {
   const [lit, setLit] = useState(0);
   const [sign, setSign] = useState(0);
   const signT0 = useRef<number | null>(null);
-  const [myLocked, setMyLocked] = useState(false);
+  const [myLocked, setMyLocked] = useState(startSection === "s06-shiryo");
   const [okudaLocked, setOkudaLocked] = useState(false);
-  const [okudaSeated, setOkudaSeated] = useState(false);
+  const [okudaSeated, setOkudaSeated] = useState(late);
+  const [lift, setLift] = useState(false);
   const [okudaRoute, setOkudaRoute] = useState<Route>({ key: 0, pts: [], face: Math.PI });
   const [kimuraRoute, setKimuraRoute] = useState<Route>({
     key: 0,
     pts: [],
-    face: inside ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]) : HALF,
+    face: late ? -HALF : inside ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]) : HALF,
   });
   const lockerAnim = useRef<Anim>(null);
-  // 時計の 時刻（場面6・7で 変える。いまは 9時）
-  const [clock] = useState<[number, number]>([9, 0]);
+  // 時計の 時刻（はじめは 9時。場面7の clock-18 で 18時）
+  const [clock, setClock] = useState<[number, number]>([9, 0]);
 
   // ドアが 開いて いる 間だけ、ろうかと 部屋が つながる
   useEffect(() => {
@@ -298,6 +319,26 @@ export function NeonOfficeScene() {
           setMyLocked(true);
           playSfx("click");
         }
+        if (id === "shelf-pan") {
+          placePlayer(SHELF_FRONT[0], SHELF_FRONT[2], -HALF);
+          playCine("shelf", SHELF_PAN);
+        }
+        if (id === "my-unlock") {
+          setMyLocked(false);
+          playSfx("click");
+        }
+        if (id === "clock-18") {
+          setClock([18, 0]);
+          playSfx("chime");
+        }
+        if (id === "kimura-bye") {
+          setKimuraRoute((r) => ({
+            key: r.key + 1,
+            pts: [[3.2, 1.6], KIMURA_BYE],
+            face: yawTo(KIMURA_BYE, LOCKER_STAND),
+          }));
+        }
+        if (id === "elevator-down") setLift(true);
       }),
     [playCine],
   );
@@ -340,6 +381,12 @@ export function NeonOfficeScene() {
   const kimura = useMemo(() => kimuraLook(), []);
   const okudaChest = <NyukanshoNeck config={okuda} name={t("neon.okudaName")} />;
   const pcOn = waiting === "click:my-pc" || waiting === "click:shelf";
+  // ロックを 先に する 場面: 場面5は 棚、場面7は ロッカーを 先に 押すと「不正解」（自分の パソコンと 両方 押せる）
+  const lockFirst =
+    sectionId === "s05-rule" ? "shelf" : sectionId === "s07-kaeru" ? "locker" : null;
+  const shelfOn = waiting === "click:shelf" || (lockFirst === "shelf" && waiting === "click:my-pc");
+  const lockerOn =
+    waiting === "click:locker" || (lockFirst === "locker" && waiting === "click:my-pc");
 
   return (
     <>
@@ -454,7 +501,7 @@ export function NeonOfficeScene() {
         id="locker"
         approach={LOCKER_STAND}
         marker={[MY_LOCKER[0], MY_LOCKER[1] + 0.6, MY_LOCKER[2] - 0.1]}
-        disabled={waiting !== "click:locker"}
+        disabled={!lockerOn}
       >
         <mesh position={[MY_LOCKER[0], MY_LOCKER[1], MY_LOCKER[2] - 0.03]}>
           <boxGeometry args={[LOCKER.colW, LOCKER.rowH, 0.1]} />
@@ -517,7 +564,7 @@ export function NeonOfficeScene() {
         id="shelf"
         approach={[SHELF.x + 0.8, -0.5]}
         marker={[SHELF.x + 0.2, SHELF.h + 0.25, -0.5]}
-        disabled={!pcOn && waiting !== "click:shelf"}
+        disabled={!shelfOn}
       >
         <mesh position={[SHELF.x, SHELF.h / 2, (SHELF.minZ + SHELF.maxZ) / 2]}>
           <boxGeometry args={[0.5, SHELF.h, SHELF.maxZ - SHELF.minZ]} />
@@ -525,7 +572,7 @@ export function NeonOfficeScene() {
         </mesh>
       </Interactable>
 
-      {/* 壁の 時計（V16 の 時刻は 場面7で 変える） */}
+      {/* 壁の 時計（V16。場面7の clock-18 で 18:00） */}
       <CanvasPanel
         width={0.42}
         height={0.42}
@@ -567,11 +614,14 @@ export function NeonOfficeScene() {
       )}
       <Walker
         look={kimura}
-        start={inside ? KIMURA_GREET : KIMURA_BOARD}
-        startYaw={inside ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]) : HALF}
+        start={late ? KIMURA_RULE : inside ? KIMURA_GREET : KIMURA_BOARD}
+        startYaw={late ? -HALF : inside ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]) : HALF}
         route={kimuraRoute}
         talking={speaking(line, "kimura")}
       />
+
+      {/* 帰りの エレベーター（30 から 1 へ。カメラの すぐ 前の 暗い 板） */}
+      <ElevatorOverlay active={lift} from={30} to={1} />
 
       <Ready />
     </>

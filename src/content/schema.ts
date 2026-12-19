@@ -221,6 +221,8 @@ export const panelId = z.enum([
   "ido-chosa",
   /** 設計書を 読む（mode: yomu = 表を 読む・awanai = チケットと 合わない 所を さがす・shitsumon = チャットで 聞く・naosu = プルリクエストで 直す。content/sekkei.json。docs/design/19_案件の構成.md §16）。 */
   "sekkei",
+  /** 資料の 画面（共有フォルダの 仕様書。mode は 「,」で つないだ 手順: pick = 最新を 選ぶ・find:<番号> = 目次で さがす・read:<番号> = 本文を 読んで 確かめる。content/shiryo.json。docs/design/13_はじめての日.md §7）。 */
+  "shiryo",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -1471,6 +1473,79 @@ export const ticketFile = z.object({
   }),
 });
 export type TicketFile = z.infer<typeof ticketFile>;
+// ── 資料の 画面（content/shiryo.json。docs/design/13_はじめての日.md §7） ──
+
+/** 仕様書の 番号（「3」「3-2」。半角）。 */
+const shiryoNo = z.string().regex(/^\d+(-\d+)*$/);
+/** 学生が 読む 本文の 1文（30字まで。全部を 読ませない）。 */
+const shiryoLine = learnerText.refine((s) => [...s].length <= 30, "本文の 1文は 30字まで");
+export const shiryoFile = z.object({
+  $comment: z.string().optional(),
+  /** 共有フォルダの 場所（画面の 上に 出す）。 */
+  folder: learnerText,
+  /** いつも 上に 出す メモ（今日 読む 所）。 */
+  memo: z.object({ title: learnerText, text: learnerText }),
+  /** 1. 新しい 仕様書を 開く（読む 確認）。files の うち latest が 1つ。 */
+  pick: z.object({
+    ask: learnerText,
+    files: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          name: learnerText,
+          /** 版の 番号（「1.3」）。 */
+          version: z.string().regex(/^\d+\.\d+$/),
+          date: learnerText,
+          correct: z.boolean().optional(),
+        }),
+      )
+      .min(2),
+    ok: learnerText,
+    ng: learnerText,
+    /** 古い 版を 開いた ときの 奥田さんの 一言。 */
+    ngOkuda: learnerText,
+    ladder: hintLadder,
+  }),
+  /** 2. 目次で 番号を さがす（読む 確認）。%no% は さがす 番号に かわる。 */
+  find: z.object({
+    ask: learnerText,
+    ok: learnerText,
+    ng: learnerText,
+    ladder: hintLadder,
+  }),
+  /** 目次（長い。番号と 題）。 */
+  toc: z.array(z.object({ no: shiryoNo, title: learnerText })).min(12),
+  /** 本文（番号ごと。短い 文と 横の 絵）。 */
+  sections: z
+    .array(
+      z.object({
+        no: shiryoNo,
+        lines: z.array(shiryoLine).min(1).max(3),
+        pics: z.array(z.object({ icon: z.string().min(1), text: learnerText })).max(3),
+      }),
+    )
+    .min(1),
+  /** 3. 本文を 読んで 確かめる（選ぶ。本文は 横に 出した まま）。section は 本文の 番号。 */
+  read: z.object({
+    ask: learnerText,
+    ng: learnerText,
+    done: learnerText,
+    questions: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          section: shiryoNo,
+          q: learnerText,
+          options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
+          ok: learnerText,
+          ladder: hintLadder,
+        }),
+      )
+      .min(1),
+  }),
+});
+export type ShiryoFile = z.infer<typeof shiryoFile>;
+
 // ── 勤怠と 退勤（content/kintai.json。1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） ──
 
 /** 時刻（「08:54」）。空は 打刻もれ。 */

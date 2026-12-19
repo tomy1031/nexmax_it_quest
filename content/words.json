@@ -7665,7 +7665,11 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "今日 読む 資料を もらいました。",
-      "img": "shiryo.webp"
+      "img": "shiryo.webp",
+      "used": {
+        "text": "わあ、資料が たくさん あります。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "shiyosho",
@@ -7676,7 +7680,11 @@
       "kind": "it",
       "jlpt": "N1",
       "example": "仕様書の 3番を 読みます。",
-      "img": "shiyosho.webp"
+      "img": "shiyosho.webp",
+      "used": {
+        "text": "仕様書は、作る 物の 決まりを 書いた 資料です。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "mokuji",
@@ -7687,7 +7695,11 @@
       "kind": "work",
       "jlpt": "N2",
       "example": "目次で 読む 所を さがします。",
-      "img": "mokuji.webp"
+      "img": "mokuji.webp",
+      "used": {
+        "text": "目次で 3-2を さがします。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "saishin",
@@ -7698,7 +7710,11 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "最新の 仕様書を 読んで ください。",
-      "img": "saishin.webp"
+      "img": "saishin.webp",
+      "used": {
+        "text": "最新の 仕様書を 開きます。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "elevator",

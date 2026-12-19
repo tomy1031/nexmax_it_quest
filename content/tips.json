@@ -1197,6 +1197,15 @@
       "en": "Tanaka (a fictional employee) once built a screen from an old version of the design document, and had to build it again. Design documents change when the client's wishes change. Before you build, check the version and date of the document, and if the ticket and the document do not match, ask instead of choosing by yourself.",
       "image": "/img/nexmax/listen.webp",
       "pose": "listen"
+    },
+    {
+      "id": "saishin",
+      "title": "いちばん 新しい 仕様書",
+      "text": "仕様書は、新しく なります。読む 前に、いちばん 新しい 物か 見ましょう。",
+      "more": "田中さんは、古い 仕様書で 作って、全部 作り直しました。日付と 数字を 見ます。",
+      "en": "Specifications are updated again and again, and old versions often stay in the shared folder. Before you read, check the date and the version number, and open the newest one. Building from an old version means redoing the work.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

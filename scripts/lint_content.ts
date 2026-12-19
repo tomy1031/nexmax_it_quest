@@ -59,6 +59,7 @@ import {
   ticketFile,
   kintaiFile,
   horensoFile,
+  shiryoFile,
   yukyuFile,
   idoFile,
   dressCodeFile,
@@ -228,6 +229,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/homework.json", homeworkFile],
   // お客さまの 会社の 名前（仮の 名前。台本の %client%）
   ["content/clients.json", clientsFile],
+  // 資料の 画面（docs/design/13_はじめての日.md §7）
+  ["content/shiryo.json", shiryoFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -1233,6 +1236,39 @@ for (const tip of tips?.tips ?? []) {
     );
   }
 }
+/** 資料の 画面の mode（「pick,find:3-2,read:3-2」）の まちがい。番号は 目次と 本文に ある 物。 */
+const shiryoData = parsed.get("content/shiryo.json") as z.infer<typeof shiryoFile> | undefined;
+if (shiryoData) {
+  const path = "content/shiryo.json";
+  if (shiryoData.pick.files.filter((f) => f.correct).length !== 1)
+    errors.push(`${path}: 最新の 仕様書（correct）が 1つで ない`);
+  for (const q of shiryoData.read.questions)
+    if (q.options.filter((o) => o.correct).length !== 1)
+      errors.push(`${path}: 問い「${q.id}」の 正解が 1つで ない`);
+  for (const x of shiryoData.sections)
+    if (!shiryoData.toc.some((r) => r.no === x.no))
+      errors.push(`${path}: 本文「${x.no}」が 目次に 無い`);
+}
+function shiryoModeErrors(mode: string): string[] {
+  const out: string[] = [];
+  const steps = mode.split(",").filter(Boolean);
+  if (steps.length === 0) out.push("資料の 画面の mode が 空");
+  for (const step of steps) {
+    const [kind, no] = step.split(":");
+    if (kind === "pick" && no === undefined) continue;
+    if (kind === "find" && shiryoData?.toc.some((r) => r.no === no)) continue;
+    if (
+      kind === "read" &&
+      shiryoData?.sections.some((x) => x.no === no) &&
+      shiryoData.read.questions.some((q) => q.section === no)
+    )
+      continue;
+    out.push(
+      `資料の 画面の 手順「${step}」が 無い（pick・find:<目次の 番号>・read:<本文の 番号>）`,
+    );
+  }
+  return out;
+}
 for (const [path, data] of parsed) {
   if (!path.startsWith("content/stages/")) continue;
   const stage = data as z.infer<typeof stageFile>;
@@ -1279,6 +1315,8 @@ for (const [path, data] of parsed) {
         !["yomu", "awanai", "shitsumon", "naosu"].includes(b.mode ?? "")
       )
         errors.push(`${w}: 設計書の 画面「${b.mode}」が 無い（yomu・awanai・shitsumon・naosu）`);
+      if (b.t === "panel" && b.id === "shiryo")
+        for (const e of shiryoModeErrors(b.mode ?? "")) errors.push(`${w}: ${e}`);
       if (b.t === "panel" && b.id === "security" && !SECURITY_MODES.includes(b.mode ?? ""))
         errors.push(
           `${w}: セキュリティの 画面「${b.mode}」が 無い（${SECURITY_MODES.join("・")}）`,

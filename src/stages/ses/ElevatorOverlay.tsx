@@ -12,6 +12,7 @@ import { drawRuby, ensureFont, makeCanvas, toTexture } from "@/factory/text-canv
  * HTML の 画面では なく、3D の 中で カメラの すぐ 前に 板を 置いて 出す（VR でも 同じ 物が 見える。必ず守るルール10）。
  * 着いたら 30 の まま 暗い 画面を 出しつづける（次の 場面＝30階の 会議室に かわるまで）。
  * from を 渡すと、その 階から 上がる（高層階の エレベーターは 16 から。docs/design/13_はじめての日.md §4 V6）。
+ * to を from より 小さく すると 下がる（帰りは 30 から 1 へ。三角も 下向き。docs/design/13_はじめての日.md §6 場面7）。
  */
 
 const TOP = 30;
@@ -24,7 +25,16 @@ const FADE = 0.5;
 const STEP = 0.085;
 const BG = "#1d2230";
 
-export function ElevatorOverlay({ active, from = 1 }: { active: boolean; from?: number }) {
+export function ElevatorOverlay({
+  active,
+  from = 1,
+  to = TOP,
+}: {
+  active: boolean;
+  from?: number;
+  to?: number;
+}) {
+  const down = to < from;
   const group = useRef<THREE.Group>(null);
   const shade = useRef<THREE.MeshBasicMaterial>(null);
   const numMat = useRef<THREE.MeshBasicMaterial>(null);
@@ -46,12 +56,12 @@ export function ElevatorOverlay({ active, from = 1 }: { active: boolean; from?: 
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = BG;
       ctx.fillRect(0, 0, w, h);
-      // 上がる 向きの 三角
+      // 動く 向きの 三角（上がる ときは 上向き・下がる ときは 下向き）
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.moveTo(w / 2, h * 0.08);
-      ctx.lineTo(w / 2 + w * 0.09, h * 0.2);
-      ctx.lineTo(w / 2 - w * 0.09, h * 0.2);
+      ctx.moveTo(w / 2, h * (down ? 0.2 : 0.08));
+      ctx.lineTo(w / 2 + w * 0.09, h * (down ? 0.08 : 0.2));
+      ctx.lineTo(w / 2 - w * 0.09, h * (down ? 0.08 : 0.2));
       ctx.closePath();
       ctx.fill();
       drawRuby(ctx, text, w / 2, h * 0.72, { size: h * 0.36, color: "#ffffff", align: "center" });
@@ -62,24 +72,24 @@ export function ElevatorOverlay({ active, from = 1 }: { active: boolean; from?: 
     return () => {
       alive = false;
     };
-  }, [floor, ctx, texture, furigana]);
+  }, [floor, ctx, texture, furigana, down]);
 
-  // 数字を from から 30 まで 上げる
+  // 数字を from から to まで 動かす
   useEffect(() => {
     if (!active) return;
     clock.current = 0;
     let f = from;
     let timer = 0;
     const tick = () => {
-      f += 1;
+      f += down ? -1 : 1;
       setFloor(f);
       // 着いたら「ピンポン」
-      if (f < TOP) timer = window.setTimeout(tick, STEP * 1000);
+      if (f !== to) timer = window.setTimeout(tick, STEP * 1000);
       else playSfx("button");
     };
     timer = window.setTimeout(tick, (FADE + 0.2) * 1000);
     return () => window.clearTimeout(timer);
-  }, [active, from]);
+  }, [active, from, to, down]);
 
   // いつも カメラの すぐ 前に 置く
   useFrame(({ camera }, dt) => {

@@ -43,6 +43,7 @@ import { AnpiPanel } from "@/ui/hud/AnpiPanel";
 import { RedeliverPanel } from "@/ui/hud/RedeliverPanel";
 import { SignPanel } from "@/ui/hud/SignPanel";
 import { SkillSheetPanel } from "@/ui/hud/SkillSheetPanel";
+import { ShiryoPanel } from "@/ui/hud/ShiryoPanel";
 import { KyuryoPanel } from "@/ui/hud/KyuryoPanel";
 import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
@@ -97,6 +98,9 @@ export function Panels() {
   // スキルシートを 書く・見本を 読む（作業の 画面なので 画面 いっぱい。docs/design/12 §7）
   if (panel.id === "skillsheet")
     return <SkillSheetPanel key={panel.mode} mode={panel.mode} onDone={close} />;
+  // 資料の 画面（共有フォルダの 仕様書。作業の 画面なので 画面 いっぱい。docs/design/13_はじめての日.md §7）
+  if (panel.id === "shiryo")
+    return <ShiryoPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
   // 自己紹介タイムを 聞く（先生の「次へ 進む」まで 待つ。docs/design/17_自己紹介.md）
   if (panel.id === "jiko-listen") return <JikoListenPanel onDone={close} />;
   // 先輩に 伝える（声・型・書く）も、3D の 先輩が 見える ように 下に 出す（docs/design/19_案件の構成.md §3）
