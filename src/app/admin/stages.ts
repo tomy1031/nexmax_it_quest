@@ -22,6 +22,7 @@ import bosaiJson from "@content/stages/bosai.json";
 import yubinJson from "@content/stages/yubin.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
 import kintaiJson from "@content/stages/kintai.json";
+import horensoJson from "@content/stages/horenso.json";
 import yukyuJson from "@content/stages/yukyu.json";
 import toritsugiJson from "@content/stages/toritsugi.json";
 import reviewJson from "@content/stages/review.json";
@@ -36,9 +37,11 @@ import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
 import aobaSeiriJson from "@content/stages/aoba-seiri.json";
+import sekkeiJson from "@content/stages/sekkei.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
 import idoShiruJson from "@content/stages/ido-shiru.json";
 import hajimeteJson from "@content/stages/hajimete.json";
+import idoChosaJson from "@content/stages/ido-chosa.json";
 import { STAGE_ORDER } from "@/app/stage-order";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
@@ -60,11 +63,13 @@ const FILES: Record<string, unknown> = {
   stage3: stage3Json,
   "stage3-adv": stage3AdvJson,
   "aoba-seiri": aobaSeiriJson,
+  sekkei: sekkeiJson,
   security: securityJson,
   security2: security2Json,
   irai: iraiJson,
   ticket: ticketJson,
   kintai: kintaiJson,
+  horenso: horensoJson,
   yukyu: yukyuJson,
   toritsugi: toritsugiJson,
   lunch: lunchJson,
@@ -96,6 +101,7 @@ const FILES: Record<string, unknown> = {
   "shitsumon-adv": shitsumonAdvJson,
   shogai: shogaiJson,
   "ido-shiru": idoShiruJson,
+  "ido-chosa": idoChosaJson,
 };
 
 /** 番号の ある 仕事の ステージ（題の 前に「ステージN」を 付ける）。 */

@@ -90,6 +90,78 @@
         { "id": "hotel", "kind": "stay", "name": "ホテル さくら", "icon": "🏨", "x": 86, "y": 22 },
         { "id": "omiyage", "kind": "buy", "name": "おみやげの 店", "icon": "🎁", "x": 16, "y": 30 },
         { "id": "kimono", "kind": "do", "name": "着物の 体験", "icon": "👘", "x": 62, "y": 82 }
+      ],
+      "spots": [
+        {
+          "id": "tenshu",
+          "name": "天守閣",
+          "title": "ここは 天守閣です。",
+          "text": "1583年、豊臣秀吉が 城を 作り始めました。",
+          "more": "今の 天守閣は 1931年に できました。",
+          "en": "Main tower. Toyotomi Hideyoshi began building the castle in 1583. Today's tower was built in 1931.",
+          "icon": "🏯"
+        },
+        {
+          "id": "otemon",
+          "name": "大手門",
+          "title": "ここは 大手門です。",
+          "text": "1628年に できた 門です。",
+          "more": "国の 重要文化財です。",
+          "en": "Otemon Gate. Built in 1628. An Important Cultural Property of Japan.",
+          "icon": "🚪"
+        },
+        {
+          "id": "takoishi",
+          "name": "蛸石",
+          "title": "ここは 蛸石です。",
+          "text": "1624年の 石垣の 石です。",
+          "more": "重さは 108トンです。",
+          "en": "Tako-ishi (Octopus Stone). A stone of the 1624 stone wall. It weighs 108 tons.",
+          "icon": "🪨"
+        },
+        {
+          "id": "sakuramon",
+          "name": "桜門",
+          "title": "ここは 桜門です。",
+          "text": "1887年の 門です。",
+          "more": "国の 重要文化財です。",
+          "en": "Sakuramon Gate. A gate from 1887. An Important Cultural Property of Japan.",
+          "icon": "⛩️"
+        },
+        {
+          "id": "hokoku",
+          "name": "豊国神社",
+          "title": "ここは 豊国神社です。",
+          "text": "豊臣秀吉を まつる 神社です。",
+          "more": "1961年に ここへ うつりました。",
+          "en": "Hokoku Shrine. A shrine for Toyotomi Hideyoshi. It moved here in 1961.",
+          "icon": "⛩️"
+        },
+        {
+          "id": "ishigaki",
+          "name": "石垣と 堀",
+          "title": "ここは 石垣と 堀です。",
+          "text": "今の 石垣と 堀は、徳川の 時代より あとの 物です。",
+          "en": "Stone walls and moat. Today's walls and moat are from the Tokugawa era or later.",
+          "icon": "🧱"
+        },
+        {
+          "id": "tamon",
+          "name": "多聞櫓と 千貫櫓",
+          "title": "ここは 多聞櫓と 千貫櫓です。",
+          "text": "徳川の 時代より あとの 古い 建物です。",
+          "more": "国の 重要文化財です。",
+          "en": "Tamon and Sengan turrets. Old buildings from the Tokugawa era or later. Important Cultural Properties.",
+          "icon": "🏯"
+        },
+        {
+          "id": "sakura",
+          "name": "公園の 桜",
+          "title": "ここは 公園の 桜です。",
+          "text": "大阪城公園には 桜が 約3,000本 あります。",
+          "en": "Cherry trees of the park. Osaka Castle Park has about 3,000 cherry trees.",
+          "icon": "🌸"
+        }
       ]
     }
   ]

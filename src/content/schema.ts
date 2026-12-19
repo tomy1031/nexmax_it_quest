@@ -205,6 +205,8 @@ export const panelId = z.enum([
   "ticket",
   /** 勤怠の 画面（mode: yomu = 見本の 表を 読む・nyuryoku = 今日の 出勤と 休けいを 入れる・dakoku = 退勤の 機械。content/kintai.json。docs/design/12_1日目の流れ.md §5-4。有給 yukyu では morau = もらえる 月・yotei = 休む 日・shimekiri = 申請の 締め切り・shonin = 承認の 知らせ。content/yukyu.json）。 */
   "kintai",
+  /** 3つの 伝え方（mode: wakeru = 前に 書いた 文を 箱に 分ける・namae = 箱の 名前を めくる・matome = 第2週の まとめ・kotoba = 場面で 選んで 書く。content/horenso.json。docs/design/19_案件の構成.md §5）。 */
+  "horenso",
   /** 入社式の 自己紹介の 準備（5つの 質問 → 自己紹介の 文。content/jiko.json。docs/design/17_自己紹介.md）。 */
   "jiko-prep",
   /** 自己紹介タイムを 聞く（今 話して いる 人と 問題を 1つ。先生の「次へ 進む」で 進む。docs/design/17_自己紹介.md）。 */
@@ -215,6 +217,12 @@ export const panelId = z.enum([
   "tsutaeru",
   /** 整理と 見積もり（mode: board = 聞いた カードを 必ず・できれば・あとでに 分ける・kazoeru = ページを 数えて 金額を 見る。content/seiri.json。docs/design/19_案件の構成.md §15）。 */
   "seiri",
+  /** 現地調査（ido-chosa）で 選んだ 理由を 1文で 書く（mode: why。docs/design/19_案件の構成.md §24-2）。 */
+  "ido-chosa",
+  /** 設計書を 読む（mode: yomu = 表を 読む・awanai = チケットと 合わない 所を さがす・shitsumon = チャットで 聞く・naosu = プルリクエストで 直す。content/sekkei.json。docs/design/19_案件の構成.md §16）。 */
+  "sekkei",
+  /** 資料の 画面（共有フォルダの 仕様書。mode は 「,」で つないだ 手順: pick = 最新を 選ぶ・find:<番号> = 目次で さがす・read:<番号> = 本文を 読んで 確かめる。content/shiryo.json。docs/design/13_はじめての日.md §7）。 */
+  "shiryo",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -1465,6 +1473,79 @@ export const ticketFile = z.object({
   }),
 });
 export type TicketFile = z.infer<typeof ticketFile>;
+// ── 資料の 画面（content/shiryo.json。docs/design/13_はじめての日.md §7） ──
+
+/** 仕様書の 番号（「3」「3-2」。半角）。 */
+const shiryoNo = z.string().regex(/^\d+(-\d+)*$/);
+/** 学生が 読む 本文の 1文（30字まで。全部を 読ませない）。 */
+const shiryoLine = learnerText.refine((s) => [...s].length <= 30, "本文の 1文は 30字まで");
+export const shiryoFile = z.object({
+  $comment: z.string().optional(),
+  /** 共有フォルダの 場所（画面の 上に 出す）。 */
+  folder: learnerText,
+  /** いつも 上に 出す メモ（今日 読む 所）。 */
+  memo: z.object({ title: learnerText, text: learnerText }),
+  /** 1. 新しい 仕様書を 開く（読む 確認）。files の うち latest が 1つ。 */
+  pick: z.object({
+    ask: learnerText,
+    files: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          name: learnerText,
+          /** 版の 番号（「1.3」）。 */
+          version: z.string().regex(/^\d+\.\d+$/),
+          date: learnerText,
+          correct: z.boolean().optional(),
+        }),
+      )
+      .min(2),
+    ok: learnerText,
+    ng: learnerText,
+    /** 古い 版を 開いた ときの 奥田さんの 一言。 */
+    ngOkuda: learnerText,
+    ladder: hintLadder,
+  }),
+  /** 2. 目次で 番号を さがす（読む 確認）。%no% は さがす 番号に かわる。 */
+  find: z.object({
+    ask: learnerText,
+    ok: learnerText,
+    ng: learnerText,
+    ladder: hintLadder,
+  }),
+  /** 目次（長い。番号と 題）。 */
+  toc: z.array(z.object({ no: shiryoNo, title: learnerText })).min(12),
+  /** 本文（番号ごと。短い 文と 横の 絵）。 */
+  sections: z
+    .array(
+      z.object({
+        no: shiryoNo,
+        lines: z.array(shiryoLine).min(1).max(3),
+        pics: z.array(z.object({ icon: z.string().min(1), text: learnerText })).max(3),
+      }),
+    )
+    .min(1),
+  /** 3. 本文を 読んで 確かめる（選ぶ。本文は 横に 出した まま）。section は 本文の 番号。 */
+  read: z.object({
+    ask: learnerText,
+    ng: learnerText,
+    done: learnerText,
+    questions: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          section: shiryoNo,
+          q: learnerText,
+          options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
+          ok: learnerText,
+          ladder: hintLadder,
+        }),
+      )
+      .min(1),
+  }),
+});
+export type ShiryoFile = z.infer<typeof shiryoFile>;
+
 // ── 勤怠と 退勤（content/kintai.json。1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） ──
 
 /** 時刻（「08:54」）。空は 打刻もれ。 */
@@ -1517,6 +1598,71 @@ export const kintaiFile = z.object({
   nyuryoku: z.object({ ladder: hintLadder }),
 });
 export type KintaiData = z.infer<typeof kintaiFile>;
+
+// ── 3つの 伝え方（content/horenso.json。第4週の 金曜の レクチャー。docs/design/19_案件の構成.md §5） ──
+
+/** 3つの 箱（報告・連絡・相談）。 */
+export const horensoBoxId = z.enum(["hokoku", "renraku", "sodan"]);
+export type HorensoBoxId = z.infer<typeof horensoBoxId>;
+/** 答えの 記録の id（src/lib/answers-rules.ts の itemId と 同じ 形）。 */
+const answerItemId = z.string().regex(/^[A-Za-z0-9:._-]+$/);
+export const horensoFile = z.object({
+  $comment: z.string().optional(),
+  /** 3つの 箱。label は 名前を 出す 前の 言い方（伝える・知らせる・聞く）。name が 出るのは 場面3から。 */
+  boxes: z
+    .array(
+      z.object({
+        id: horensoBoxId,
+        icon: z.string().min(1),
+        label: learnerText,
+        name: learnerText,
+        /** 名前の 読み（書いた 文の 判定で、ひらがなで 書いた 名前も 通す）。 */
+        kana: z.string().regex(/^[ぁ-ゖー]+$/),
+        en: z.string().min(1),
+        /** 名前の カードの 1文（N5 の ことば）。 */
+        desc: learnerText,
+        color: z.string().regex(/^#[0-9a-f]{6}$/),
+      }),
+    )
+    .length(3),
+  /** 前に 書いた 文の カード（第2〜4週）。parts の 1つずつに、さがす 答えの id を 前から 順に 書く。全部 そろわなければ 見本。 */
+  cards: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        week: z.number().int().min(1).max(30),
+        /** どの 場面で 書いたか（「はじめての チケット」）。 */
+        where: learnerText,
+        parts: z.array(z.array(answerItemId).min(1)).min(1),
+        sample: learnerText,
+        box: horensoBoxId,
+        /** 正しい 箱の 理由（1文。正解でも 不正解でも 出す）。 */
+        reason: learnerText,
+      }),
+    )
+    .min(3),
+  /** 第2週の 先生の まとめの 3文（もう一度 出す）。 */
+  matome: z.array(z.object({ icon: z.string().min(1), text: learnerText })).length(3),
+  /** 場面の カード（どれを するか 選んで、最初の 1文を 書く）。 */
+  scenes: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        icon: z.string().min(1),
+        text: learnerText,
+        box: horensoBoxId,
+        reason: learnerText,
+        /** 書く 文の 型（いつも 出す）。 */
+        frame: learnerText,
+      }),
+    )
+    .min(2),
+  /** 見本の 文（場面の カードと ちがう 場面）。 */
+  mihon: learnerText,
+  wakeruLadder: hintLadder,
+  kotobaLadder: hintLadder,
+});
+export type HorensoData = z.infer<typeof horensoFile>;
 
 // ── 有給休暇（content/yukyu.json。2日目以降。docs/design/12_1日目の流れ.md §6 の 11・12_付録_yukyuの材料.md） ──
 
@@ -1894,6 +2040,120 @@ export const seiriFile = z.object({
   }),
 });
 export type SeiriData = z.infer<typeof seiriFile>;
+
+// ── 設計書を 読む（content/sekkei.json。docs/design/19_案件の構成.md §16） ──
+
+const sekkeiId = z.string().regex(/^[a-z0-9-]+$/);
+/** コードの 値を 入れる 所の 名前（code の 中の $キー）。 */
+const sekkeiKey = z.string().regex(/^[a-zA-Z]+$/);
+export const sekkeiItem = z.object({
+  id: sekkeiId,
+  label: learnerText,
+  /** 必須（true）か 任意（false）か。 */
+  hissu: z.boolean(),
+  limit: learnerText,
+  ex: learnerText,
+});
+export type SekkeiItem = z.infer<typeof sekkeiItem>;
+export const sekkeiQuestion = z.object({
+  id: sekkeiId,
+  ask: learnerText,
+  /** number = 数字を 入れる・pick = 必須か 任意かを 押す（読む 確認）。 */
+  kind: z.enum(["number", "pick"]),
+  answer: z.union([z.number().int(), z.enum(["hissu", "nini"])]),
+  unit: learnerText.optional(),
+  ok: learnerText,
+  fix: learnerText,
+  ladder: hintLadder,
+});
+export type SekkeiQuestion = z.infer<typeof sekkeiQuestion>;
+export const sekkeiLine = z.object({
+  no: z.number().int().min(1),
+  /** 英語の コード。$キー は 値を 入れる 所。 */
+  code: z.string().regex(/^[\x20-\x7e]*$/),
+  /** 設計書の どの 項目の 行か。 */
+  field: sekkeiId.optional(),
+  /** 前の 設計書の 値（はじめに 入って いる 値）。 */
+  start: z.record(sekkeiKey, z.string().regex(/^[a-z0-9]+$/)).optional(),
+  /** 新しい 設計書の 値（正しい 値）。 */
+  want: z.record(sekkeiKey, z.string().regex(/^[a-z0-9]+$/)).optional(),
+});
+export type SekkeiLine = z.infer<typeof sekkeiLine>;
+export const sekkeiFile = z.object({
+  $comment: z.string().optional(),
+  /** 画面の 設計書（図と 表。brief 08 の shiryo が できたら 合わせる）。 */
+  shiryo: z.object({
+    id: sekkeiId,
+    kind: z.literal("zu-hyo"),
+    no: z.string().min(1),
+    title: learnerText,
+    version: learnerText,
+    zu: z.object({
+      site: learnerText,
+      url: z.string().min(1),
+      title: learnerText,
+      button: learnerText,
+    }),
+    head: z.object({ item: learnerText, need: learnerText, limit: learnerText, ex: learnerText }),
+    items: z.array(sekkeiItem).min(3),
+  }),
+  yomu: z.array(sekkeiQuestion).min(1),
+  ticket: z.object({
+    no: z.number().int(),
+    title: learnerText,
+    lines: z.array(z.object({ id: sekkeiId, text: learnerText })).min(2),
+    /** 質問の あと、ヘンディさんが 直した 文。 */
+    fixed: z.object({ id: sekkeiId, text: learnerText }),
+  }),
+  awanai: z.object({
+    ticketLine: sekkeiId,
+    docItem: sekkeiId,
+    ok: learnerText,
+    missTicket: learnerText,
+    missDoc: learnerText,
+    ladder: hintLadder,
+  }),
+  shitsumon: z.object({
+    id: sekkeiId,
+    to: learnerText,
+    time: z.string().regex(/^\d{1,2}:\d{2}$/),
+    intro: learnerText,
+    /** AI に わたす 場面の 説明（英語）。 */
+    context: z.string().min(1),
+    fields: z.array(shitsumonField).min(1),
+    reply: z.array(learnerText).min(1),
+  }),
+  pull: z.object({
+    repo: z.string().min(1),
+    no: z.number().int(),
+    issue: z.number().int(),
+    title: learnerText,
+    branch: z.string().regex(/^[a-z0-9/-]+$/),
+    base: z.string().min(1),
+    file: z.string().min(1),
+    lines: z.array(sekkeiLine).min(2),
+    /** 直す 種類（必須の 印・文字数・人数）。keys は コードの $キー。 */
+    kinds: z
+      .array(
+        z.object({
+          id: sekkeiId,
+          keys: z.array(sekkeiKey).min(1),
+          label: learnerText,
+          fix: learnerText,
+        }),
+      )
+      .min(1),
+    ladder: hintLadder,
+    review: z.object({
+      ask: learnerText,
+      frame: learnerText,
+      keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
+      miss: learnerText,
+      reply: learnerText,
+    }),
+  }),
+});
+export type SekkeiData = z.infer<typeof sekkeiFile>;
 
 // ── 本番の エラー（content/incidents.json。docs/design/09_チケットと朝礼.md §8） ──
 
@@ -3415,6 +3675,23 @@ export const idoShop = z.object({
   x: z.number().min(0).max(100),
   y: z.number().min(0).max(100),
 });
+/**
+ * 現地調査（ido-chosa）の スポットの 候補（docs/design/19_案件の構成.md §24）。文は docs/research/大阪城.md の 確かめた 事実だけ。
+ * 3D の 位置は src/stages/ido/castle-layout.ts（教材の データには 置かない）。
+ */
+export const idoChosaSpot = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** スポットの 名前（3D の 札・手もとの 地図にも 出す）。 */
+  name: learnerText,
+  /** 場所の 紹介の 題（「ここは 〜です。」）。 */
+  title: learnerText,
+  /** 短い 事実（1文。30字まで）。 */
+  text: learnerText,
+  /** もう 1文（あれば）。 */
+  more: learnerText.optional(),
+  en: z.string().min(1),
+  icon: z.string().min(1),
+});
 export const idoPlace = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   /** 場所の 名前（スマホの 上に 出す）。 */
@@ -3423,6 +3700,8 @@ export const idoPlace = z.object({
   price: z.number().int().min(0),
   stories: z.array(idoStory).min(1),
   shops: z.array(idoShop),
+  /** 現地調査の スポットの 候補（ゲームの 中の 場所だけ）。 */
+  spots: z.array(idoChosaSpot).optional(),
 });
 export const idoFile = z.object({
   $comment: z.string().optional(),
@@ -3435,6 +3714,35 @@ export const idoFile = z.object({
   places: z.array(idoPlace).min(1),
 });
 export type IdoData = z.infer<typeof idoFile>;
+export type IdoChosaSpot = z.infer<typeof idoChosaSpot>;
+
+/**
+ * 企画シート（docs/design/11_三つの働き方.md §4-4）。端末に 保存する（src/lib/ido-plan.ts。DB には 送らない）。
+ * 現地調査で spots（id・名前・立て札の 場所）と reason を 書き、物語・値段・店・ごほうびは ido-kikaku で 書く。
+ */
+export const idoPlan = z.object({
+  placeId: z.string(),
+  teamName: z.string(),
+  spots: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        /** 3文まで。1文 30字まで（ido-kikaku で 書く）。 */
+        story: z.array(z.string()).max(3),
+        /** 立て札を 置いた 所（ゲームの 中だけ）。 */
+        qr: z.object({ x: z.number(), z: z.number() }).nullable(),
+      }),
+    )
+    .max(5),
+  /** この 5つを 選んだ 理由（1文。§4-4 に 無いので 足した。docs/design/19_案件の構成.md §24-3）。 */
+  reason: z.string(),
+  freeSpotId: z.string(),
+  price: z.number().int().min(0),
+  shops: z.array(z.string()),
+  reward: z.string(),
+});
+export type IdoPlan = z.infer<typeof idoPlan>;
 export type IdoPlace = z.infer<typeof idoPlace>;
 export type IdoStory = z.infer<typeof idoStory>;
 

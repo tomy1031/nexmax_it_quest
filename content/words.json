@@ -7665,7 +7665,11 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "今日 読む 資料を もらいました。",
-      "img": "shiryo.webp"
+      "img": "shiryo.webp",
+      "used": {
+        "text": "わあ、資料が たくさん あります。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "shiyosho",
@@ -7676,7 +7680,11 @@
       "kind": "it",
       "jlpt": "N1",
       "example": "仕様書の 3番を 読みます。",
-      "img": "shiyosho.webp"
+      "img": "shiyosho.webp",
+      "used": {
+        "text": "仕様書は、作る 物の 決まりを 書いた 資料です。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "mokuji",
@@ -7687,7 +7695,11 @@
       "kind": "work",
       "jlpt": "N2",
       "example": "目次で 読む 所を さがします。",
-      "img": "mokuji.webp"
+      "img": "mokuji.webp",
+      "used": {
+        "text": "目次で 3-2を さがします。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "saishin",
@@ -7698,7 +7710,11 @@
       "kind": "work",
       "jlpt": "N3",
       "example": "最新の 仕様書を 読んで ください。",
-      "img": "saishin.webp"
+      "img": "saishin.webp",
+      "used": {
+        "text": "最新の 仕様書を 開きます。",
+        "where": "SES：はじめての 日"
+      }
     },
     {
       "id": "elevator",
@@ -8282,7 +8298,7 @@
     {
       "id": "wakeru",
       "word": "分ける",
-      "forms": ["分けます", "分けて", "分けましょう"],
+      "forms": ["分けます", "分けて", "分けましょう", "分け", "分けま"],
       "icon": "🗂️",
       "easy": "いくつかに する ことです。",
       "en": "to divide / to sort",
@@ -8308,6 +8324,178 @@
         "where": "整理と 見積もり"
       },
       "example": "この 2つの 名前は 似て います。"
+    },
+    {
+      "id": "genchichosa",
+      "word": "現地調査",
+      "icon": "🔎",
+      "easy": "その 場所へ 行って、自分の 目で 調べる ことです。",
+      "en": "field research; on-site survey",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "今日は 現地調査です。",
+        "where": "現地調査"
+      },
+      "example": "大阪城へ 現地調査に 行きます。"
+    },
+    {
+      "id": "iriguchi",
+      "word": "入口",
+      "icon": "🚪",
+      "easy": "中に 入る 所です。",
+      "en": "entrance",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "ここは 大阪城の 入口です。",
+        "where": "現地調査"
+      },
+      "example": "駅の 入口で 友だちを 待ちます。"
+    },
+    {
+      "id": "tooru",
+      "word": "通る",
+      "forms": ["通ります", "通って", "通り", "通ら"],
+      "icon": "🚶",
+      "easy": "ある 所を 歩いて、先へ 行く ことです。",
+      "en": "to pass (through, by)",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "足あとが 多い 道は、人が 多く 通ります。",
+        "where": "現地調査"
+      },
+      "example": "毎朝、公園の 中を 通って 会社へ 行きます。"
+    },
+    {
+      "id": "tatefuda",
+      "word": "立て札",
+      "icon": "🪧",
+      "easy": "道に 立てる 板です。字が 書いて あります。",
+      "en": "signboard on a post",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "IDOの 立て札を 置く 場所を 決めます。",
+        "where": "現地調査"
+      },
+      "example": "門の 前に 立て札が あります。"
+    },
+    {
+      "id": "kaidan",
+      "word": "階段",
+      "icon": "🪜",
+      "easy": "上や 下へ 行く ための、だんだんの 道です。",
+      "en": "stairs",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "階段の 途中は 危ないです。人が ころびます。",
+        "where": "現地調査"
+      },
+      "example": "エレベーターが ないので、階段で 3階へ 行きます。"
+    },
+    {
+      "id": "abunai",
+      "word": "危ない",
+      "forms": ["危なく", "危なかった"],
+      "icon": "⚠️",
+      "easy": "けがを する かもしれない ようすです。",
+      "en": "dangerous",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "でも、危ない 所には 置けません。",
+        "where": "現地調査"
+      },
+      "example": "道の 真ん中で 止まると 危ないです。"
+    },
+    {
+      "id": "sekkei",
+      "word": "設計",
+      "forms": ["設計書"],
+      "icon": "📐",
+      "easy": "作る 前に、形や 動きを 決めて 書く ことです。",
+      "en": "design (plan before building); 設計書 = design document",
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "これが 設計書の 2.1です。",
+        "where": "設計書を 読む"
+      },
+      "example": "設計書を 読んでから 作ります。"
+    },
+    {
+      "id": "hissu",
+      "word": "必須",
+      "icon": "❗",
+      "easy": "必ず 入れないと いけない ことです。",
+      "en": "required (must be filled in)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "「必須」は、必ず 入力する 項目です。",
+        "where": "設計書を 読む"
+      },
+      "example": "名前は 必須の 項目です。"
+    },
+    {
+      "id": "nini",
+      "word": "任意",
+      "icon": "🆗",
+      "easy": "入れても、入れなくても いい ことです。",
+      "en": "optional (you may leave it empty)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "「任意」は、入力しなくても いいです。",
+        "where": "設計書を 読む"
+      },
+      "example": "メモは 任意の 項目です。"
+    },
+    {
+      "id": "mojisu",
+      "word": "文字数",
+      "icon": "🔡",
+      "easy": "字が いくつ あるかです。",
+      "en": "number of characters",
+      "kind": "it",
+      "jlpt": "N3",
+      "used": {
+        "text": "文字数も、表に 書いて あります。",
+        "where": "設計書を 読む"
+      },
+      "example": "名前は 20文字までです。"
+    },
+    {
+      "id": "awanai",
+      "word": "合わない",
+      "forms": ["合いません", "合って いない", "合って いません"],
+      "icon": "🧩",
+      "easy": "2つが 同じに なって いない ことです。",
+      "en": "does not match / does not fit",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "2つを 読んで、合わない 所を さがします。",
+        "where": "設計書を 読む"
+      },
+      "example": "チケットと 設計書が 合いません。"
+    },
+    {
+      "id": "spec",
+      "word": "仕様",
+      "icon": "📄",
+      "easy": "作る 物が どう 動くかを 決めた ことです。",
+      "en": "specification (how the product should work)",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "仕様の 文が、2つの 意味に 読めます。",
+        "where": "3つの 伝え方"
+      },
+      "example": "作る 前に 仕様を 読みます。"
     }
   ]
 }

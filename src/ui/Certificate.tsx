@@ -17,8 +17,10 @@ import yubin from "@content/stages/yubin.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import hajimete from "@content/stages/hajimete.json";
+import idoChosa from "@content/stages/ido-chosa.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
+import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
 import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
@@ -37,6 +39,7 @@ import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
+import sekkei from "@content/stages/sekkei.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -57,6 +60,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     words: stage3Adv.words,
   },
   "aoba-seiri": { stage: "seiri.certStage", body: "seiri.certBody", words: aobaSeiri.words },
+  sekkei: { stage: "sekkei.certStage", body: "sekkei.certBody", words: sekkei.words },
   review: { stage: "review.certStage", body: "review.certBody", words: review.words },
   shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
@@ -103,6 +107,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   yubin: { stage: "yubin.certStage", body: "yubin.certBody", words: yubin.words },
   kyuryo: { stage: "kyuryo.certStage", body: "kyuryo.certBody", words: kyuryo.words },
   kintai: { stage: "kintai.certStage", body: "kintai.certBody", words: kintai.words },
+  horenso: { stage: "horenso.certStage", body: "horenso.certBody", words: horenso.words },
   yukyu: { stage: "yukyu.certStage", body: "yukyu.certBody", words: yukyu.words },
   toritsugi: {
     stage: "toritsugi.certStage",
@@ -126,6 +131,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     body: "hajimete.certBody",
     words: hajimete.words,
   },
+  "ido-chosa": { stage: "idoChosa.certStage", body: "idoChosa.certBody", words: idoChosa.words },
 };
 function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;

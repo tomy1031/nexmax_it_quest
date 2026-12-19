@@ -676,6 +676,79 @@
       ]
     },
     {
+      "id": "w13",
+      "label": "第13週",
+      "title": "設計書を 読む",
+      "case": "受託 Aoba",
+      "test": 13,
+      "words": [
+        {
+          "id": "sekkei"
+        },
+        {
+          "id": "komoku"
+        },
+        {
+          "id": "nyuryoku"
+        },
+        {
+          "id": "hissu"
+        },
+        {
+          "id": "nini"
+        },
+        {
+          "id": "mojisu"
+        },
+        {
+          "id": "hyoji"
+        },
+        {
+          "id": "awanai"
+        },
+        {
+          "id": "form"
+        },
+        {
+          "id": "ichiran"
+        },
+        {
+          "id": "ran"
+        },
+        {
+          "id": "setsumei"
+        },
+        {
+          "id": "kimaru"
+        },
+        {
+          "id": "shorui"
+        },
+        {
+          "id": "kiroku"
+        },
+        {
+          "id": "kawaru"
+        },
+        {
+          "id": "chui"
+        },
+        {
+          "id": "moji"
+        },
+        {
+          "id": "hoho"
+        },
+        {
+          "id": "kansei"
+        }
+      ],
+      "apart": [
+        ["hissu", "nini"],
+        ["moji", "mojisu"]
+      ]
+    },
+    {
       "id": "w14",
       "label": "第14週",
       "title": "レビュー",
@@ -836,7 +909,7 @@
           "id": "jishakaihatsu"
         },
         {
-          "id": "service"
+          "id": "tooru"
         },
         {
           "id": "kikaku"
@@ -857,7 +930,7 @@
           "id": "monogatari"
         },
         {
-          "id": "doga"
+          "id": "iriguchi"
         },
         {
           "id": "muryo"
@@ -866,13 +939,13 @@
           "id": "yuryo"
         },
         {
-          "id": "tsuzuki"
+          "id": "kaidan"
         },
         {
           "id": "omiyage"
         },
         {
-          "id": "fuda"
+          "id": "doga"
         },
         {
           "id": "chizu"
@@ -887,10 +960,10 @@
           "id": "erabu"
         },
         {
-          "id": "nyuryoku"
+          "id": "abunai"
         },
         {
-          "id": "kokuseki"
+          "id": "tatefuda"
         }
       ],
       "apart": [

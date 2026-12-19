@@ -22,6 +22,7 @@ import skillsheetJson from "@content/stages/skillsheet.json";
 import hajimeteJson from "@content/stages/hajimete.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
 import kintaiJson from "@content/stages/kintai.json";
+import horensoJson from "@content/stages/horenso.json";
 import yukyuJson from "@content/stages/yukyu.json";
 import toritsugiJson from "@content/stages/toritsugi.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
@@ -42,6 +43,8 @@ import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
 import idoShiruJson from "@content/stages/ido-shiru.json";
 import aobaSeiriJson from "@content/stages/aoba-seiri.json";
+import idoChosaJson from "@content/stages/ido-chosa.json";
+import sekkeiJson from "@content/stages/sekkei.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { t } from "@/lib/t";
@@ -82,8 +85,10 @@ const STAGES: Record<string, StageFile> = {
   skillsheet: skillsheetJson as StageFile,
   "ido-shiru": idoShiruJson as StageFile,
   hajimete: hajimeteJson as StageFile,
+  "ido-chosa": idoChosaJson as StageFile,
   kyuryo: kyuryoJson as StageFile,
   kintai: kintaiJson as StageFile,
+  horenso: horensoJson as StageFile,
   yukyu: yukyuJson as StageFile,
   toritsugi: toritsugiJson as StageFile,
   kaerimichi: kaerimichiJson as StageFile,
@@ -102,6 +107,7 @@ const STAGES: Record<string, StageFile> = {
   "shitsumon-adv": shitsumonAdvJson as StageFile,
   "stage3-adv": stage3AdvJson as StageFile,
   "aoba-seiri": aobaSeiriJson as StageFile,
+  sekkei: sekkeiJson as StageFile,
 };
 
 /** The loader caches rejections as well as results. Leave unrelated assets in cache. */
