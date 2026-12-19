@@ -689,8 +689,6 @@ function StageSelectView() {
               .osaka-route { position:absolute; right:20px; top:76px; bottom:16px;
                 width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(46px,1fr); overflow-y:auto;
                 padding:12px; gap:4px; }
-                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(54px,1fr); overflow-y:auto;
-                padding:12px; gap:5px; }
               .osaka-route button { padding: 2px 10px; gap: 12px; }
               .osaka-route button > img { width: min(6.4vh,52px); height: min(6.4vh,52px); }
               .osaka-route .route-title { font-size: 14px; }
