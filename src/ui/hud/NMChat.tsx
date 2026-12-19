@@ -48,6 +48,7 @@ export function NMChat({
   const stage3 = useGame((s) => Boolean(s.stages.stage3));
   const shogai = useGame((s) => Boolean(s.stages.shogai));
   const card = useGame((s) => Boolean(s.stages.card));
+  const youken = useGame((s) => Boolean(s.stages.youken));
   const stageId = usePlay((s) => s.stageId);
   const channels = CHAT.channels.filter((c) => {
     if (c.id === "tester-project") return stage2 || stageId === "stage2" || must === c.id;
@@ -56,6 +57,8 @@ export function NMChat({
     if (c.id === "aoba-support") return shogai || stageId === "shogai" || must === c.id;
     // SES の 現場からの 連絡（カードが ない！。docs/design/19_案件の構成.md §13）は、その ステージに 入ってから 出す
     if (c.id === "ses-neon") return card || stageId === "card" || must === c.id;
+    // 受託 %client% の 案件の 連絡（docs/design/19_案件の構成.md §18）は、要件定義の ステージに 入ってから 出す
+    if (c.id === "mg-project") return youken || stageId === "youken" || must === c.id;
     return true;
   });
   const [moreBelow, setMoreBelow] = useState<boolean | null>(null);
@@ -289,11 +292,7 @@ export function NMChat({
               </div>
             )}
           </>
-        ) : (
-          <div className="text-cocoa grid flex-1 place-items-center bg-[#fffef9] p-6 text-center text-xl font-extrabold">
-            <RubyText text={t("chat.readHint", { channel: must })} />
-          </div>
-        )}
+        ) : null}
         {postItem && post && !sent && current?.id === postItem.channel && (
           <RenrakuPostBox
             id={post}

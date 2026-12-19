@@ -57,7 +57,11 @@ async function setup(page: Page, voice: boolean, from?: string) {
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
   await page.goto(`/stage/shiyosho?fast=1${from ? `&from=${from}` : ""}`);
-  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  await page.waitForFunction(
+    () => Boolean((window as unknown as { __quest?: unknown }).__quest),
+    undefined,
+    { timeout: 60_000 },
+  );
   if (voice)
     await page.evaluate(() => {
       (window as unknown as { __fakeLive: unknown }).__fakeLive = { answers: [], reply: "はい" };

@@ -89,7 +89,8 @@ async function runStage(page: Page, voice: boolean) {
   const tips: string[] = [];
   const verdicts: string[] = [];
   let wrongChoice = false;
-  const deadline = Date.now() + 10 * 60 * 1000;
+  // CI は 手元より 2〜3倍 おそい（画質 ふつうで 10分を こえた ことが ある）
+  const deadline = Date.now() + 20 * 60 * 1000;
 
   const shot = async (name: string, wait = 1500) => {
     if (seen.has(name)) return;
@@ -299,14 +300,14 @@ async function runStage(page: Page, voice: boolean) {
 }
 
 test("SES 社員食堂を 声の 会話で 通す（画質 ふつう）", async ({ page }) => {
-  test.setTimeout(12 * 60 * 1000);
+  test.setTimeout(22 * 60 * 1000);
   await runStage(page, true);
 });
 
 test("SES 社員食堂を キーが 無い 人の 道（書いて 伝える）で 通す（画質 軽い）", async ({
   page,
 }) => {
-  test.setTimeout(12 * 60 * 1000);
+  test.setTimeout(22 * 60 * 1000);
   await runStage(page, false);
 });
 
