@@ -449,6 +449,80 @@
       ]
     },
     {
+      "id": "w7",
+      "label": "第7週",
+      "title": "作る・確かめる",
+      "case": "SES ネオンモール",
+      "test": 7,
+      "words": [
+        {
+          "id": "touch"
+        },
+        {
+          "id": "seikai"
+        },
+        {
+          "id": "bai"
+        },
+        {
+          "id": "miman"
+        },
+        {
+          "id": "ijo"
+        },
+        {
+          "id": "ken"
+        },
+        {
+          "id": "daiji"
+        },
+        {
+          "id": "kankei"
+        },
+        {
+          "id": "kikai"
+        },
+        {
+          "id": "waribiki"
+        },
+        {
+          "id": "hangaku"
+        },
+        {
+          "id": "chumon"
+        },
+        {
+          "id": "kaitearu"
+        },
+        {
+          "id": "kaiteinai"
+        },
+        {
+          "id": "sagasu"
+        },
+        {
+          "id": "kaito"
+        },
+        {
+          "id": "komaru"
+        },
+        {
+          "id": "shohin"
+        },
+        {
+          "id": "spec"
+        },
+        {
+          "id": "fuseikai"
+        }
+      ],
+      "apart": [
+        ["kaitearu", "kaiteinai"],
+        ["waribiki", "hangaku"],
+        ["ijo", "miman"]
+      ]
+    },
+    {
       "id": "w10",
       "label": "第10週",
       "title": "お客さまと 会う",

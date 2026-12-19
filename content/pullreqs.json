@@ -154,6 +154,52 @@
       },
       "reply": { "who": "hendy", "text": "レビュー、ありがとう ございます。本番に 出しました。" },
       "task": "aoba-reserve"
+    },
+    {
+      "id": "neon-point",
+      "repo": "neonmall / point-app",
+      "no": 13,
+      "issue": 12,
+      "title": "ポイントの 計算を 作る（仕様書 3-2）",
+      "author": "me",
+      "branch": "feature/point-calc",
+      "base": "main",
+      "body": "仕様書 3-2の ポイントの 計算を 作りました。テストは 全部 緑です。",
+      "file": "src/points.js",
+      "diff": [
+        { "no": 1, "sign": "-", "code": "// TODO: points" },
+        { "no": 2, "sign": "+", "code": "// spec 3-2: point calculation" },
+        { "no": 3, "sign": "+", "code": "export function points(yen, day) {" },
+        { "no": 4, "sign": "+", "code": "  let p = yen / 200;" },
+        { "no": 5, "sign": "+", "code": "  p = Math.floor(p);" },
+        { "no": 6, "sign": "+", "code": "  if (day === \"tue\") p = p * 2;" },
+        { "no": 7, "sign": "+", "code": "  return p;" },
+        { "no": 8, "sign": "+", "code": "}" }
+      ],
+      "questions": [
+        {
+          "id": "spec",
+          "ask": "仕様書の 番号を 書いた 行は どれですか。",
+          "answer": [2],
+          "miss": "不正解です。spec と 書いて ある 行を さがしましょう。"
+        },
+        {
+          "id": "tue",
+          "ask": "火曜日に 2を かける 行は どれですか。",
+          "answer": [6],
+          "miss": "不正解です。tue（火曜日）が 書いて ある 行を さがしましょう。"
+        }
+      ],
+      "comment": {
+        "ask": "奥田さんに 見て もらいます。コメントを 書きましょう。",
+        "frame": "仕様書の 〜の とおりに 作りました。〜 お願いします。",
+        "keywords": [
+          ["3-2", "3.2"],
+          ["確認", "かくにん", "見て", "みて", "レビュー"]
+        ],
+        "miss": "まだ 足りません。仕様書の 番号（3-2）と「ご確認 お願いします」を 書きましょう。"
+      },
+      "reply": { "who": "okuda", "text": "仕様書の とおりです。ありがとう。" }
     }
   ]
 }

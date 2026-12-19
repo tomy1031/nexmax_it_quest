@@ -10,23 +10,48 @@ import { RubyText } from "@/ui/RubyText";
 const DATA = shiryoJson as ShiryoFile;
 
 /** 画面の 手順（台本の mode を「,」で 分けた 1つ）。 */
-type ShiryoStep = { kind: "pick" } | { kind: "find"; no: string } | { kind: "read"; no: string };
+type ShiryoStep =
+  | { kind: "pick" }
+  | { kind: "find"; no: string }
+  | { kind: "read"; no: string }
+  | { kind: "count"; no: string }
+  | { kind: "none"; id: string };
 
-/** 「pick,find:3-2,read:3-2」を 手順の ならびに する（知らない 物は 飛ばす）。 */
-function parseShiryoMode(mode: string): ShiryoStep[] {
+/**
+ * 「pick,find:3-2,read:3-2」を 手順の ならびに する（知らない 物は 飛ばす）。
+ * 「ver:1.4」は 手順では なく、新しい 版（content/shiryo.json の update）を 出す しるし。
+ */
+function parseShiryoMode(mode: string): { steps: ShiryoStep[]; ver: string | null } {
   const out: ShiryoStep[] = [];
+  let ver: string | null = null;
   for (const part of mode.split(",")) {
     const [kind, no] = part.trim().split(":");
     if (kind === "pick") out.push({ kind: "pick" });
-    else if ((kind === "find" || kind === "read") && no) out.push({ kind, no });
+    else if ((kind === "find" || kind === "read" || kind === "count") && no) out.push({ kind, no });
+    else if (kind === "none" && no) out.push({ kind: "none", id: no });
+    else if (kind === "ver" && no) ver = no;
   }
-  return out.length > 0 ? out : [{ kind: "pick" }];
+  return { steps: out.length > 0 ? out : [{ kind: "pick" }], ver };
 }
 
 const fillNo = (s: string, no: string) => s.replaceAll("%no%", no);
 /** 目次の 番号の 深さ（「3」= 0・「3-2」= 1）。 */
 const depth = (no: string) => no.split("-").length - 1;
-const LATEST = DATA.pick.files.find((f) => f.correct) ?? DATA.pick.files[0]!;
+type ShiryoFileEntry = ShiryoFile["pick"]["files"][number];
+
+/** 共有フォルダの ファイル（新しい 版が 出て いる ときは、それが 最新）。 */
+function filesFor(ver: string | null): ShiryoFileEntry[] {
+  const up = DATA.update;
+  if (!ver || !up || up.file.version !== ver) return DATA.pick.files;
+  return [...DATA.pick.files.map((f) => ({ ...f, correct: false })), { ...up.file, correct: true }];
+}
+const STEP_LABEL = {
+  pick: "shiryo.stepPick",
+  find: "shiryo.stepFind",
+  read: "shiryo.stepRead",
+  count: "shiryo.stepCount",
+  none: "shiryo.stepNone",
+} as const;
 
 type Verdict = { ok: boolean; text: string; okuda?: string };
 
@@ -39,29 +64,47 @@ type Verdict = { ok: boolean; text: string; okuda?: string };
  * 判定は ぼかさない。何回 まちがえても 先へ 進める。次の ステージ「仕様書の とおりに 作る」も この 画面を 使う。
  */
 export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
-  const steps = parseShiryoMode(mode);
+  const { steps, ver } = parseShiryoMode(mode);
+  const files = filesFor(ver);
+  const latest = files.find((f) => f.correct) ?? files[0]!;
+  // 新しい 版で 増えた 1行（その 版を 出して いる ときだけ）
+  const added = ver && DATA.update?.file.version === ver ? DATA.update : undefined;
   const [si, setSi] = useState(0);
   const [qi, setQi] = useState(0);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [found, setFound] = useState<string | null>(null);
+  // 書いて いない ことを たしかめる ときに 開いた 番号
+  const [peek, setPeek] = useState<string | null>(null);
+  const [typed, setTyped] = useState("");
   const step = steps[si];
   const done = !step;
+  const lastNo = ([...steps].reverse().find((s) => "no" in s) as { no: string } | undefined)?.no;
   // 本文に 出す 番号（さがして 見つけた 所・読む 所）
   const shownNo =
-    step?.kind === "read"
+    step?.kind === "read" || step?.kind === "count"
       ? step.no
       : step?.kind === "find"
         ? found
-        : ([...steps].reverse().find((s) => s.kind !== "pick") as { no: string } | undefined)?.no;
+        : step?.kind === "none"
+          ? (peek ?? found ?? lastNo)
+          : (found ?? lastNo);
   const section = shownNo ? DATA.sections.find((x) => x.no === shownNo) : undefined;
   const tocRow = shownNo ? DATA.toc.find((r) => r.no === shownNo) : undefined;
   const questions =
-    step?.kind === "read" ? DATA.read.questions.filter((q) => q.section === step.no) : [];
+    step?.kind === "read"
+      ? DATA.read.questions.filter(
+          (q) => q.section === step.no && (q.ver ?? null) === (added ? added.file.version : null),
+        )
+      : [];
   const question = questions[qi];
+  const receipts = step?.kind === "count" ? (DATA.count?.receipts ?? []) : [];
+  const receipt = receipts[qi];
+  const noneItem = step?.kind === "none" ? DATA.none?.find((x) => x.id === step.id) : undefined;
 
   const next = () => {
     setVerdict(null);
     setQi(0);
+    setTyped("");
     setSi((n) => n + 1);
   };
   const judge = (ok: boolean, itemId: string, label: string, answer: string, v: Verdict) => {
@@ -72,7 +115,7 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
 
   const pickFile = (id: string) => {
     if (step?.kind !== "pick" || verdict?.ok) return;
-    const f = DATA.pick.files.find((x) => x.id === id)!;
+    const f = files.find((x) => x.id === id)!;
     const ok = Boolean(f.correct);
     judge(ok, "shiryo:pick", DATA.pick.ask, `${f.name} ${f.version} (${f.date})`, {
       ok,
@@ -83,6 +126,12 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
   };
 
   const pickRow = (no: string) => {
+    if (step?.kind === "none") {
+      // たしかめる ときは、どの 番号も 開いて 読める（判定しない）
+      playSfx("page");
+      setPeek(no);
+      return;
+    }
     if (step?.kind !== "find" || verdict?.ok) return;
     const ok = no === step.no;
     const row = DATA.toc.find((r) => r.no === no);
@@ -111,10 +160,34 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
     });
   };
   const afterOk = () => {
-    if (qi < questions.length - 1) {
+    const total = step?.kind === "count" ? receipts.length : questions.length;
+    if (qi < total - 1) {
       setVerdict(null);
+      setTyped("");
       setQi(qi + 1);
     } else next();
+  };
+
+  /** レシートの ポイントを 数字で 入れる（全角の 数字も 読む）。 */
+  const checkCount = () => {
+    if (!receipt || verdict?.ok || !DATA.count) return;
+    const n = Number(typed.normalize("NFKC").replace(/[^\d]/g, ""));
+    const ok = typed.trim() !== "" && n === receipt.points;
+    judge(ok, `shiryo:count:${receipt.id}`, DATA.count.ask, typed.trim(), {
+      ok,
+      text: ok ? receipt.ok : DATA.count.ng,
+    });
+  };
+
+  /** 書いて ある／いない（書いて いない が 正解）。 */
+  const answerNone = (written: boolean) => {
+    if (!noneItem || verdict?.ok) return;
+    const ok = !written;
+    judge(ok, `shiryo:none:${noneItem.id}`, noneItem.q, written ? noneItem.yes : noneItem.no, {
+      ok,
+      text: ok ? noneItem.ok : noneItem.ngYes,
+    });
+    if (ok) window.setTimeout(next, 1400);
   };
 
   const ask =
@@ -124,13 +197,21 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
         ? fillNo(DATA.find.ask, step.no)
         : step?.kind === "read"
           ? DATA.read.ask
-          : DATA.read.done;
+          : step?.kind === "count"
+            ? (DATA.count?.ask ?? "")
+            : step?.kind === "none"
+              ? (noneItem?.ask ?? "")
+              : DATA.read.done;
   const ladder =
     step?.kind === "pick"
       ? DATA.pick.ladder
       : step?.kind === "find"
         ? DATA.find.ladder
-        : question?.ladder;
+        : step?.kind === "count"
+          ? receipt?.ladder
+          : step?.kind === "none"
+            ? noneItem?.ladder
+            : question?.ladder;
 
   return (
     <div
@@ -153,16 +234,7 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
                 key={`${s.kind}-${k}`}
                 className={`rounded-full px-3 py-0.5 text-sm font-extrabold ${k < si || done ? "bg-[#2da44e] text-white" : k === si ? "bg-white text-[#24292f]" : "bg-[#57606a] text-white"}`}
               >
-                {k + 1}{" "}
-                <RubyText
-                  text={t(
-                    s.kind === "pick"
-                      ? "shiryo.stepPick"
-                      : s.kind === "find"
-                        ? "shiryo.stepFind"
-                        : "shiryo.stepRead",
-                  )}
-                />
+                {k + 1} <RubyText text={t(STEP_LABEL[s.kind])} />
               </li>
             ))}
           </ol>
@@ -190,17 +262,95 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
           {step?.kind === "pick" ? (
-            <FileList onPick={pickFile} locked={verdict?.ok === true} />
+            <FileList files={files} onPick={pickFile} locked={verdict?.ok === true} />
           ) : (
             <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
               <Toc
-                active={step?.kind === "find"}
+                latest={latest}
+                active={step?.kind === "find" || step?.kind === "none"}
                 found={shownNo}
                 onPick={pickRow}
                 locked={verdict?.ok === true}
               />
               <div className="flex min-w-0 flex-col gap-3">
-                <Body no={shownNo} title={tocRow?.title} section={section} />
+                <Body
+                  no={shownNo}
+                  title={tocRow?.title}
+                  section={section}
+                  added={added && added.no === shownNo ? added : undefined}
+                />
+                {receipt && (
+                  <section
+                    className="flex flex-col gap-2 rounded-2xl border-2 border-[#d0d7de] bg-white p-3"
+                    data-testid="shiryo-count"
+                    data-receipt={receipt.id}
+                  >
+                    <p className="text-sm font-extrabold text-[#57606a]">
+                      {qi + 1} / {receipts.length}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Receipt day={receipt.day} yen={receipt.yen} />
+                      <div className="flex flex-col gap-2">
+                        <label className="flex items-center gap-2 text-xl font-extrabold">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={3}
+                            value={typed}
+                            onChange={(e) => setTyped(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") checkCount();
+                            }}
+                            disabled={verdict?.ok === true}
+                            aria-label={t("shiryo.countLabel")}
+                            className="w-24 rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-2 text-center font-mono text-2xl font-extrabold focus:border-[#0969da] focus:outline-none"
+                            data-testid="shiryo-count-input"
+                          />
+                          <RubyText text={t("shiryo.pointUnit")} />
+                        </label>
+                        <button
+                          type="button"
+                          className="btn btn-primary min-h-12 px-5 text-lg"
+                          disabled={verdict?.ok === true || typed.trim() === ""}
+                          onClick={checkCount}
+                          data-testid="shiryo-count-check"
+                        >
+                          <RubyText text={t("shiryo.countCheck")} />
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                )}
+                {noneItem && (
+                  <section
+                    className="flex flex-col gap-2 rounded-2xl border-2 border-[#d0d7de] bg-white p-3"
+                    data-testid="shiryo-none"
+                  >
+                    <p className="text-xl leading-[2.1] font-extrabold">
+                      <RubyText text={noneItem.q} />
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        className="btn btn-ghost min-h-12 px-5 text-lg"
+                        disabled={verdict?.ok === true}
+                        onClick={() => answerNone(true)}
+                        data-testid="shiryo-none-yes"
+                      >
+                        <RubyText text={noneItem.yes} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost min-h-12 px-5 text-lg"
+                        disabled={verdict?.ok === true}
+                        onClick={() => answerNone(false)}
+                        data-testid="shiryo-none-no"
+                      >
+                        <RubyText text={noneItem.no} />
+                      </button>
+                    </div>
+                  </section>
+                )}
                 {question && (
                   <section
                     className="flex flex-col gap-2 rounded-2xl border-2 border-[#d0d7de] bg-white p-3"
@@ -255,7 +405,7 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
               <RubyText text={verdict.okuda} />
             </p>
           )}
-          {step?.kind === "read" && verdict?.ok && (
+          {(step?.kind === "read" || step?.kind === "count") && verdict?.ok && (
             <button
               type="button"
               className="btn btn-primary ml-auto min-h-12 px-6 text-lg"
@@ -287,10 +437,18 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
 }
 
 /** 共有フォルダの ファイル（仕様書が 2つ。最新の 方に 札）。 */
-function FileList({ onPick, locked }: { onPick: (id: string) => void; locked: boolean }) {
+function FileList({
+  files,
+  onPick,
+  locked,
+}: {
+  files: ShiryoFileEntry[];
+  onPick: (id: string) => void;
+  locked: boolean;
+}) {
   return (
     <ul className="flex flex-col gap-2 rounded-2xl border-2 border-[#d0d7de] bg-white p-2">
-      {DATA.pick.files.map((f) => (
+      {files.map((f) => (
         <li key={f.id}>
           <button
             type="button"
@@ -326,11 +484,13 @@ function FileList({ onPick, locked }: { onPick: (id: string) => void; locked: bo
 
 /** 目次（長い。番号と 題）。find の 間だけ 押せる。見つけた 行は 青い わく。 */
 function Toc({
+  latest,
   active,
   found,
   onPick,
   locked,
 }: {
+  latest: ShiryoFileEntry;
   active: boolean;
   found: string | null | undefined;
   onPick: (no: string) => void;
@@ -345,7 +505,7 @@ function Toc({
         <span aria-hidden>📑</span>
         <RubyText text={t("shiryo.toc")} />
         <span className="ml-auto text-sm font-bold text-[#57606a]">
-          <RubyText text={LATEST.name} /> <span className="font-mono">{LATEST.version}</span>
+          <RubyText text={latest.name} /> <span className="font-mono">{latest.version}</span>
         </span>
       </h3>
       <ol className="flex max-h-[52vh] flex-col overflow-y-auto py-1" data-testid="shiryo-toc">
@@ -374,10 +534,13 @@ function Body({
   no,
   title,
   section,
+  added,
 }: {
   no: string | null | undefined;
   title: string | undefined;
   section: ShiryoFile["sections"][number] | undefined;
+  /** 新しい 版で 増えた 1行。 */
+  added?: NonNullable<ShiryoFile["update"]>;
 }) {
   return (
     <section
@@ -401,6 +564,17 @@ function Body({
                   <RubyText text={l} />
                 </li>
               ))}
+              {added && (
+                <li
+                  className="rounded-lg bg-[#fff8c5] text-xl leading-[2.1] font-extrabold"
+                  data-testid="shiryo-added"
+                >
+                  <span className="mr-2 rounded-full bg-[#9a6700] px-2 py-0.5 text-sm text-white">
+                    <RubyText text={t("shiryo.addedIn", { v: added.file.version })} />
+                  </span>
+                  <RubyText text={added.line} />
+                </li>
+              )}
             </ul>
             <div className="flex flex-wrap gap-2">
               {section.pics.map((p) => (
@@ -423,5 +597,36 @@ function Body({
         </p>
       )}
     </section>
+  );
+}
+
+/** レシート（「日曜日の スーパー」と 同じ レジの 絵。店の 名前・曜日・合計）。 */
+function Receipt({ day, yen }: { day: string; yen: number }) {
+  // 横に ならべて 低く する（金額が 画面の 下で 切れない ように）
+  return (
+    <div className="flex w-72 items-center gap-3 rounded-md border border-dashed border-[#afb8c1] bg-[#fffdf7] px-3 py-2 font-mono shadow">
+      <img
+        src={`${import.meta.env.BASE_URL}img/words/reji.webp`}
+        alt=""
+        className="h-14 w-14 shrink-0 rounded-lg object-cover"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="flex flex-wrap items-center gap-2 text-base font-extrabold">
+          <RubyText text={t("shiryo.receiptShop")} />
+          <span
+            className="rounded-md bg-[#eaeef2] px-2 text-lg"
+            data-hint-target="shiryo-receipt-day"
+          >
+            <RubyText text={day} />
+          </span>
+        </p>
+        <p className="flex w-full justify-between border-t border-dashed border-[#afb8c1] pt-1 text-xl font-extrabold">
+          <RubyText text={t("shiryo.receiptTotal")} />
+          <span data-testid="shiryo-receipt-yen">
+            <RubyText text={t("kumitate.yen", { n: yen.toLocaleString("ja-JP") })} />
+          </span>
+        </p>
+      </div>
+    </div>
   );
 }

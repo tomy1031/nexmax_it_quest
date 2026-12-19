@@ -39,6 +39,7 @@ import skillsheet from "@content/stages/skillsheet.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import hajimete from "@content/stages/hajimete.json";
 import sekkei from "@content/stages/sekkei.json";
+import shiyosho from "@content/stages/shiyosho.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import idoChosa from "@content/stages/ido-chosa.json";
@@ -179,6 +180,7 @@ const STAGES = [
   ame,
   skillsheet,
   hajimete,
+  shiyosho,
   kyoto,
   idoShiru,
   idoChosa,

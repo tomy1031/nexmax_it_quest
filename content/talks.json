@@ -3005,6 +3005,39 @@
         "need": 1,
         "retry": "今日と 同じです。8時45分です。"
       }
+    },
+    {
+      "id": "waribiki-sodan",
+      "partner": "okuda",
+      "voice": "Orus",
+      "optional": true,
+      "persona": "You are Okuda, a senior programmer at the IT company NextMake (ネクストメイク). You and the learner work at the client company Neon Mall through SES, building the point calculation of the point app from specification section 3-2. A new test case (a half-price sticker item: original price 400 yen, paid 200 yen) is not covered by the specification. The learner comes to consult you instead of deciding alone. Be kind and glad that they asked. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "どう しましたか。",
+          "hint": "仕様書に 書いて いません。割引の 時、どう しますか。",
+          "check": [
+            ["書いて", "かいて", "書いてい", "ありません"],
+            ["割引", "わりびき", "半額", "はんがく", "シール"],
+            ["どう", "どちら", "どっち"]
+          ],
+          "need": 2,
+          "retry": "『仕様書に 書いて いません。割引の 時、どう しますか』と 言いましょう。"
+        }
+      ],
+      "closing": "いい 相談です。木村さんに 質問しましょう。",
+      "write": {
+        "ask": "奥田さんに 相談します。何が 書いて いないか、書きましょう。",
+        "hint": "仕様書に 書いて いません。〜の 時、どう しますか。",
+        "check": [
+          ["書いて", "かいて", "ありません"],
+          ["割引", "わりびき", "半額", "はんがく", "シール"],
+          ["どう", "どちら", "どっち"]
+        ],
+        "need": 3,
+        "retry": "『仕様書に 書いて いません。割引の 時、どう しますか』と 書きましょう。"
+      }
     }
   ]
 }

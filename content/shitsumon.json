@@ -635,5 +635,107 @@
         "reply": ["よかったです！", "前の サーバーが 残って いましたね。"]
       }
     }
+  ],
+  "specTasks": [
+    {
+      "id": "neon-waribiki",
+      "title": "仕様書の 質問",
+      "to": "kimura",
+      "time": "10:20",
+      "intro": [
+        "おはよう ございます。木村です。",
+        "仕様書で 分からない 所は、いつでも 聞いて ください。"
+      ],
+      "spec": "3-2",
+      "found": "テストの 新しい 行の データ: 半額シール。もとは 400円、はらうのは 200円。火曜日。",
+      "draft": {
+        "who": "山田さん",
+        "text": "ポイントの 計算が 分かりません。",
+        "reply": "どこの 話ですか？",
+        "note": "これでは、木村さんは 答えられません。"
+      },
+      "context": "A new programmer from the Japanese IT company NextMake works at the client company Neon Mall through SES with their senior Okuda. They are building the point calculation of Neon Mall's point app, following specification section 3-2: 1 point per 200 yen, double points on Tuesday, amounts under 200 yen are not counted. A new test case is a half-price sticker item: original price 400 yen, the customer pays 200 yen, on Tuesday. The specification does not say whether to count points from the original price or from the paid price. Instead of deciding alone, the learner writes a question in chat to Mr. Kimura, the person in charge of the system at Neon Mall, one part at a time. Learners are beginners in Japanese (JLPT N5-N4): short simple sentences are fine.",
+      "fields": [
+        {
+          "id": "bango",
+          "label": "① どこの 話か",
+          "frame": "仕様書の 〜に ついて 質問です。",
+          "polite": true,
+          "need": [
+            {
+              "anyOf": ["3-2", "3.2", "3ー2"],
+              "fix": "どこの 話か、仕様書の 番号を 書きましょう。"
+            }
+          ],
+          "check": "Does it say which part of the specification the question is about: section 3-2 (the point calculation)?"
+        },
+        {
+          "id": "toki",
+          "label": "② どんな 時か",
+          "frame": "〜の 時の 計算が 書いて いません。",
+          "polite": true,
+          "need": [
+            {
+              "anyOf": ["割引", "わりびき", "半額", "はんがく", "シール", "しーる"],
+              "fix": "どんな 時の 話か 書きましょう。割引の 時です。"
+            }
+          ],
+          "good": [
+            {
+              "anyOf": ["書いて", "かいて", "ありません", "ない"],
+              "fix": "仕様書に 書いて いない ことも 書くと、よく 伝わります。"
+            }
+          ],
+          "check": "Does it say the case: when there is a discount (a half-price sticker)? Saying that it is not written in the specification is a plus."
+        },
+        {
+          "id": "kikitai",
+          "label": "③ 聞きたい こと",
+          "frame": "〜と 〜の、どちらで 数えますか。",
+          "polite": true,
+          "need": [
+            {
+              "anyOf": ["どちら", "どっち", "どれ", "どの"],
+              "fix": "聞きたい ことを「どちらで 数えますか」の 形で 書きましょう。"
+            },
+            {
+              "anyOf": ["金額", "きんがく", "値段", "ねだん", "円", "えん"],
+              "fix": "どちらの 金額か、金額の ことを 書きましょう。"
+            }
+          ],
+          "good": [
+            {
+              "anyOf": ["400", "200", "もと", "はらった", "払った"],
+              "fix": "400円と 200円の ように、2つの 金額を 書くと 分かりやすいです。"
+            }
+          ],
+          "check": "Does it ask which amount to use for counting the points: the original price or the paid (discounted) price?"
+        },
+        {
+          "id": "an",
+          "label": "④ 自分の 案",
+          "frame": "案：〜で 数えると 思います。",
+          "polite": true,
+          "need": [
+            {
+              "anyOf": ["案", "あん"],
+              "fix": "自分の 考えは、はじめに「案」と 書きましょう。"
+            }
+          ],
+          "good": [
+            {
+              "anyOf": ["はらった", "払った", "200", "400", "もと"],
+              "fix": "どちらで 数えると 思うかも 書きましょう。"
+            }
+          ],
+          "check": "Does it give the learner's own idea, clearly marked with 案 as a proposal (not as a decision)?"
+        }
+      ],
+      "reply": [
+        "質問、ありがとう ございます。回答です。",
+        "はらった 金額で 数えます。",
+        "仕様書を 直します。"
+      ]
+    }
   ]
 }
