@@ -709,6 +709,27 @@ async function main() {
     await page.waitForTimeout(300);
     await checkScreen("22c_card_report");
 
+    // 23. 帰社日（スキルシートに 増えた 行・ふりかえり。docs/design/19_案件の構成.md §14）
+    await page.goto(`${baseUrl}/stage/kisha?fast=1&from=s03-sheet`, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    await page.waitForFunction(() => {
+      const p = window.__quest.play();
+      return p.line !== null || p.wordPreview !== null;
+    });
+    if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+      await page.click('[data-testid="word-preview-go"]');
+      await page.waitForFunction(() => window.__quest.play().line !== null);
+    }
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__quest.openPanel("skillsheet", "genba:neon-point"));
+    await page.waitForSelector('[data-testid="sheet-genba-paper"]');
+    await page.waitForTimeout(300);
+    await checkScreen("23_kisha_sheet");
+    await page.evaluate(() => window.__quest.openPanel("furikaeri", "ses"));
+    await page.waitForSelector('[data-testid="furikaeri"][data-step="sort"]');
+    await page.waitForTimeout(300);
+    await checkScreen("23b_kisha_furikaeri");
+
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "networkidle" });
     await page.waitForTimeout(500);

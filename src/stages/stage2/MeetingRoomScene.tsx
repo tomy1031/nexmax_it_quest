@@ -38,6 +38,7 @@ import { SesBoard, SesMeetingParts, SesMonitor } from "@/stages/stage2/ses-meeti
 import { SES_SHOTS, useSesState } from "@/stages/stage2/ses-meeting-state";
 import { HorensoBoard } from "@/stages/stage2/horenso-parts";
 import { HORENSO_SHOTS, useHorensoBoard } from "@/stages/stage2/horenso-state";
+import { KishaBoard } from "@/stages/stage2/kisha-board";
 
 /**
  * 会議室A（docs/design/03_ステージ2.md §6）。長い テーブル・キャスターの 無い いす 8つ・かべの ホワイトボードと モニター。
@@ -157,7 +158,7 @@ export function MeetingRoomScene() {
       "talk-view": { pos: [-0.2, 1.85, 2.9], look: [0.7, 1.15, -2.6], fov: 55 },
       // 2まいの カードが 下に 出るので、ホワイトボードと 山本社長が 画面の 上の 55% に 入る 向き
       board: { pos: [0.1, 1.45, 1.1], look: [-0.75, 0.5, -3.47], fov: 58 },
-      // SES の ステージ（skillsheet）だけで 使う（docs/design/12 §10）
+      // SES の ステージ（skillsheet・kisha）だけで 使う（docs/design/12 §10）
       ...SES_SHOTS,
       // 3つの 伝え方（horenso）だけで 使う（docs/design/19_案件の構成.md §5）
       ...HORENSO_SHOTS,
@@ -172,6 +173,10 @@ export function MeetingRoomScene() {
   const ses = usePlay((s) => s.stageId === "skillsheet");
   // 整理と 見積もり（aoba-seiri）: 山本社長は いない。白板は 3つの 列（docs/design/19_案件の構成.md §15）
   const seiri = usePlay((s) => s.stageId === "aoba-seiri");
+  // SES の ステージ（スキルシートと 面接・帰社日）: 山本社長・チームの 人・Aoba の 白板は 出さない
+  const ses = usePlay((s) => s.stageId === "skillsheet" || s.stageId === "kisha");
+  // 帰社日: ホワイトボードは ふりかえりの 2つの 箱（docs/design/19_案件の構成.md §14）
+  const kisha = usePlay((s) => s.stageId === "kisha");
   const sesState = useSesState();
   // 3つの 伝え方（第4週の 金曜の レクチャー）: 山本社長は 出さない。ホワイトボードは このステージの 板
   const horenso = usePlay((s) => s.stageId === "horenso");
@@ -303,7 +308,9 @@ export function MeetingRoomScene() {
         <meshStandardMaterial color="#b88b5e" />
       </mesh>
 
-      {ses ? (
+      {kisha ? (
+        <KishaBoard />
+      ) : ses ? (
         <SesBoard cards={sesState.cards} card={sesState.card} />
       ) : seiri ? (
         <SeiriBoard />

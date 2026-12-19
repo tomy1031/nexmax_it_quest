@@ -57,6 +57,7 @@ import { IdoPanel } from "@/ui/hud/IdoPanel";
 import { TsutaeruPanel } from "@/ui/hud/TsutaeruPanel";
 import { SeiriPanel } from "@/ui/hud/SeiriPanel";
 import { SekkeiPanel } from "@/ui/hud/SekkeiPanel";
+import { FurikaeriPanel } from "@/ui/hud/FurikaeriPanel";
 import { postIdOf } from "@/lib/renraku";
 import { IdoChosaPanel } from "@/ui/hud/IdoChosaPanel";
 
@@ -113,6 +114,9 @@ export function Panels() {
   // 整理と 見積もり（ホワイトボード・かべの 画面を 見ながら 使う ので 下に 出す。docs/design/19_案件の構成.md §15）
   if (panel.id === "seiri")
     return <SeiriPanel key={panel.mode} mode={panel.mode ?? "board"} onDone={close} />;
+  // ふりかえり（カードを 2つの 箱に 分ける）も、3D の ホワイトボードが 見える ように 下に 出す（docs/design/19_案件の構成.md §14）
+  if (panel.id === "furikaeri")
+    return <FurikaeriPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
   return (
     <div
       className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3"

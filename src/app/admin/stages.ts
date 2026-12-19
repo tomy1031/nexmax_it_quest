@@ -45,6 +45,7 @@ import idoChosaJson from "@content/stages/ido-chosa.json";
 import shiyoshoJson from "@content/stages/shiyosho.json";
 import shokudoJson from "@content/stages/shokudo.json";
 import cardJson from "@content/stages/card.json";
+import kishaJson from "@content/stages/kisha.json";
 import { STAGE_ORDER } from "@/app/stage-order";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
@@ -100,6 +101,7 @@ const FILES: Record<string, unknown> = {
   shiyosho: shiyoshoJson,
   shokudo: shokudoJson,
   card: cardJson,
+  kisha: kishaJson,
   denwa: denwaJson,
   "denwa-adv": denwaAdvJson,
   mail: mailJson,

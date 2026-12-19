@@ -42,6 +42,7 @@ import sekkei from "@content/stages/sekkei.json";
 import shiyosho from "@content/stages/shiyosho.json";
 import shokudo from "@content/stages/shokudo.json";
 import card from "@content/stages/card.json";
+import kisha from "@content/stages/kisha.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import idoChosa from "@content/stages/ido-chosa.json";
@@ -187,6 +188,7 @@ const STAGES = [
   shiyosho,
   shokudo,
   card,
+  kisha,
   kyoto,
   idoShiru,
   idoChosa,

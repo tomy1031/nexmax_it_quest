@@ -5,7 +5,7 @@ import { ROWS } from "@/stages/stage2/meeting-seats";
 import type { V3 } from "@/three/layout";
 
 /**
- * 会議室A の SES の ステージ（skillsheet）の 様子と カメラ（docs/design/12_スキルシートと面接.md §10）。
+ * 会議室A の SES の ステージ（skillsheet・帰社日 kisha）の 様子と カメラ（docs/design/12_スキルシートと面接.md §10）。
  * 画面の 部品は ses-meeting-parts.tsx。ここは 台本の fx を 受けて 変わる 値だけ。
  */
 
@@ -23,6 +23,8 @@ export const SES_SHOTS = {
   sheet: { pos: [0.6, 1.55, ROWS[1]! + 0.9] as V3, look: [0, 0.74, ROWS[1]!] as V3, fov: 45 },
   whiteboard: { pos: [0.1, 1.5, 0.9] as V3, look: [-0.8, 1.4, -3.47] as V3, fov: 55 },
   laptop: { pos: [1.3, 1.45, ROWS[2]! + 0.6] as V3, look: [0.3, 0.85, ROWS[2]!] as V3, fov: 50 },
+  // 帰社日の ふりかえり: 下に カードの 画面が 出るので、ホワイトボードが 画面の 上の 方に 入る 向き
+  "kisha-board": { pos: [0.1, 1.5, 1.6] as V3, look: [-0.8, 0.85, -3.47] as V3, fov: 58 },
 };
 
 /**
@@ -43,7 +45,19 @@ export interface SesState {
 }
 
 /** 場面の はじめの 様子（s02 の あとの 場面から 始めた ときは、りささん・奥田さん・紙が もう ある）。 */
-function initial(sectionId: string | null): SesState {
+function initial(sectionId: string | null, stageId: string | null): SesState {
+  // 帰社日（kisha）: りささんは はじめから 席。奥田さんは ネオンモールの 現場に いる（docs/design/19_案件の構成.md §14）
+  if (stageId === "kisha")
+    return {
+      risa: true,
+      okuda: false,
+      monitor: 4,
+      paper: false,
+      stamp: false,
+      plate: false,
+      cards: false,
+      card: 0,
+    };
   const after = sectionId !== null && sectionId !== "s02-ses";
   return {
     risa: after,
@@ -58,7 +72,9 @@ function initial(sectionId: string | null): SesState {
 }
 
 export function useSesState(): SesState {
-  const [s, set] = useState<SesState>(() => initial(usePlay.getState().sectionId));
+  const [s, set] = useState<SesState>(() =>
+    initial(usePlay.getState().sectionId, usePlay.getState().stageId),
+  );
   useEffect(
     () =>
       onFx((id) => {

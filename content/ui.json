@@ -3817,6 +3817,16 @@
     "card.form.e.polite": "「です・ます」で 書きましょう。",
     "card.form.ok": "合格です。報告書を 出せます。",
     "card.form.go": "報告書を 出す",
-    "card.form.submit": "出す 前に たしかめる"
+    "card.form.submit": "出す 前に たしかめる",
+    "select.tabKisha": "帰社日",
+    "select.kisha": "SES：帰社日",
+    "kisha.stop1": "おかえりなさい",
+    "kisha.stop2": "報告",
+    "kisha.stop3": "スキルシートと ふりかえり",
+    "kisha.certStage": "SES 帰社日",
+    "kisha.certBody": "あなたは 自分の 会社に 戻って、ネオンモールで した ことを 報告し、良かった ことと 気を つける ことを、自分の ことばで ふりかえる ことが できました。",
+    "sheet.genbaTitle": "スキルシートに 行を 足す",
+    "furikaeri.back": "カードに もどる",
+    "furikaeri.pickFirst": "さきに カードを 1まい えらびます"
   }
 }

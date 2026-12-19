@@ -8283,7 +8283,7 @@
     {
       "id": "fueru",
       "word": "増える",
-      "forms": ["増えます", "増えると", "増えて", "増えました"],
+      "forms": ["増えます", "増えると", "増えて", "増えました", "増えた"],
       "icon": "📈",
       "easy": "数が 多く なる ことです。",
       "en": "to increase",
@@ -8505,7 +8505,10 @@
       "en": "company cafeteria",
       "kind": "work",
       "jlpt": "N3",
-      "used": { "text": "この ビルには、社員食堂が あります。", "where": "SES：社員食堂" },
+      "used": {
+        "text": "この ビルには、社員食堂が あります。",
+        "where": "SES：社員食堂"
+      },
       "example": "昼休みに、社員食堂で 食べます。"
     },
     {
@@ -8516,7 +8519,10 @@
       "en": "tray",
       "kind": "life",
       "jlpt": "N4",
-      "used": { "text": "はじめに、トレーを 取ります。", "where": "SES：社員食堂" },
+      "used": {
+        "text": "はじめに、トレーを 取ります。",
+        "where": "SES：社員食堂"
+      },
       "example": "食べた あと、トレーを 返します。"
     },
     {
@@ -8723,6 +8729,102 @@
       "kind": "life",
       "jlpt": "N3",
       "example": "朝は、確かに 首に かけて いました。"
+    },
+    {
+      "id": "kishabi",
+      "word": "帰社日",
+      "icon": "🏢",
+      "easy": "お客さまの 会社から、自分の 会社に 戻る 日です。",
+      "en": "day to return to one's own company",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "帰社日は、月に 1回 あります。"
+    },
+    {
+      "id": "okaerinasai",
+      "word": "おかえりなさい",
+      "icon": "🏠",
+      "easy": "戻って きた 人に 言う あいさつです。",
+      "en": "welcome back",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "ただいま 戻りました。— おかえりなさい。"
+    },
+    {
+      "id": "douki",
+      "word": "同期",
+      "icon": "👥",
+      "easy": "同じ 年に、同じ 会社に 入った 人です。",
+      "en": "colleague who joined the same year",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "田中さんは、私の 同期です。"
+    },
+    {
+      "id": "genba",
+      "word": "現場",
+      "forms": ["現場で"],
+      "icon": "🏗️",
+      "easy": "本当に 仕事を する 所です。",
+      "en": "work site; the actual place of work",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "次の 現場は、まだ 決まって いません。"
+    },
+    {
+      "id": "manabu",
+      "word": "学ぶ",
+      "forms": ["学んだ", "学びました", "学んで", "学び"],
+      "icon": "🎓",
+      "easy": "新しい ことを 覚える ことです。",
+      "en": "to learn",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "現場で、たくさん 学びました。"
+    },
+    {
+      "id": "tsuzukeru",
+      "word": "続ける",
+      "forms": ["続けます", "続けて", "続けた"],
+      "icon": "➡️",
+      "easy": "止めないで、ずっと する ことです。",
+      "en": "to continue",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "日本語の 勉強を 続けます。"
+    },
+    {
+      "id": "yokatta",
+      "word": "良かった",
+      "forms": ["良かったです"],
+      "icon": "😊",
+      "easy": "「いい」の 前の 形です。",
+      "en": "was good; I'm glad",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "食堂の ご飯が、良かったです。"
+    },
+    {
+      "id": "kiwotsukeru",
+      "word": "気を つける",
+      "forms": ["気を つけます", "気を つけて", "気を つけた"],
+      "icon": "⚠️",
+      "easy": "まちがえない ように、よく 見る ことです。",
+      "en": "to be careful",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "入館証の 金具に、気を つけます。"
+    },
+    {
+      "id": "furikaeru",
+      "word": "ふりかえる",
+      "forms": ["ふりかえりましょう", "ふりかえって", "ふりかえり"],
+      "icon": "🔄",
+      "easy": "した ことを、もう一度 考える ことです。",
+      "en": "to look back on; to reflect",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "1か月の 仕事を ふりかえります。"
     }
   ]
 }

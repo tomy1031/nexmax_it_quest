@@ -46,6 +46,7 @@ import hajimete from "@content/stages/hajimete.json";
 import shiyosho from "@content/stages/shiyosho.json";
 import shokudo from "@content/stages/shokudo.json";
 import card from "@content/stages/card.json";
+import kisha from "@content/stages/kisha.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
@@ -162,6 +163,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   shiyosho: "memo",
   shokudo: "karaage",
   card: "idcard",
+  kisha: "memo",
 };
 
 /** ステージ数ごとの 曲がり道ノード座標（%）。左下の 3D アバターと重ならない 芝生エリアに 配置。 */
@@ -382,6 +384,7 @@ function StageSelectView() {
   const shiyoshoOpen = isOpen("shiyosho");
   const shokudoOpen = isOpen("shokudo");
   const cardOpen = isOpen("card");
+  const kishaOpen = isOpen("kisha");
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
@@ -2037,6 +2040,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* SES：帰社日（docs/design/19_案件の構成.md §14） */}
+                  {tab === "kisha" && (
+                    <StageTicketCard
+                      stageNo="kisha"
+                      badgeKey="select.kisha"
+                      stageId="kisha"
+                      stage={kisha}
+                      stops={KISHA_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#e3ebf6_0%,#f5f8fc_55%,#eaf1f9_100%)]"
+                      badgeBg="bg-[#3d5a80]"
+                      unlocked={kishaOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/kisha?from=${section}` : "/stage/kisha")
+                      }
+                    />
+                  )}
+
                   {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
                   {tab === "denwa" && (
                     <StageTicketCard
@@ -2665,6 +2687,12 @@ const CARD_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "idcard", key: "card.stop1" },
   { img: "speak", key: "card.stop2" },
   { img: "memo", key: "card.stop3" },
+];
+
+const KISHA_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "kisha.stop1" },
+  { img: "memo", key: "kisha.stop2" },
+  { img: "idcard", key: "kisha.stop3" },
 ];
 
 const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [

@@ -526,6 +526,92 @@
         "one": ["報告、ありがとう ございます。", "書いて いない ことを 聞けましたね。"],
         "three": ["報告、ありがとう ございます。", "書いて いない ことを 聞けましたね。"]
       }
+    },
+    {
+      "id": "kisha-day",
+      "who": "hendy",
+      "title": "ネオンモールの 報告",
+      "ask": "ネオンモールで した ことを、ヘンディさんに 報告しましょう。",
+      "context": "The learner is a new programmer at the Japanese IT company NextMake. For one month they worked at the client company Neon Mall (a big shopping mall company) through SES with their senior Okuda. There they built the point calculation of the point app by reading the specification, ran the tests, found a case not written in the specification (a half-price item) and consulted Okuda instead of deciding alone, and when their entry pass fell off they told Okuda right away. Today is the monthly 'return day' (kishabi): they came back to the NextMake office and report to their senior Hendy, with the saleswoman Risa also listening. The report has three parts: what they did, what they understood or learned, and what they will do next.",
+      "one": {
+        "help": "ネオンモールで した ことを、1つの 文で 書きましょう。",
+        "frame": "ネオンモールで 〜を しました。",
+        "keywords": [
+          [
+            "計算",
+            "けいさん",
+            "ポイント",
+            "仕様書",
+            "しようしょ",
+            "テスト",
+            "質問",
+            "しつもん",
+            "相談",
+            "そうだん",
+            "作り",
+            "つくり",
+            "アプリ"
+          ],
+          ["ました"]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。した こと（計算・テスト・相談）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "した こと",
+          "help": "ネオンモールで 何を しましたか。",
+          "frame": "ネオンモールで 〜を しました。",
+          "keywords": [
+            "計算",
+            "けいさん",
+            "ポイント",
+            "仕様書",
+            "テスト",
+            "質問",
+            "相談",
+            "作り",
+            "アプリ",
+            "ました"
+          ],
+          "check": "Does the [result] sentence say what the learner did at Neon Mall (for example built the point calculation, ran tests, asked a question)?"
+        },
+        {
+          "id": "reason",
+          "label": "分かった こと",
+          "help": "何が 分かりましたか。",
+          "frame": "〜が 大事だと 分かりました。",
+          "keywords": [
+            "分か",
+            "わか",
+            "大事",
+            "だいじ",
+            "大切",
+            "たいせつ",
+            "学",
+            "まな",
+            "気づ",
+            "きづ"
+          ],
+          "check": "Does the [reason] sentence say something the learner understood or learned at the client company (for example: ask about things not written in the specification, tell Okuda right away, keep the client's secrets)?"
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "次は、何を しますか。",
+          "frame": "次は、〜します。",
+          "keywords": ["次", "つぎ", "続け", "つづけ", "がんば", "来月", "らいげつ", "これから"],
+          "check": "Does the [next] sentence say what the learner will do next (for example continue working at Neon Mall, keep asking questions, build the next part)?"
+        }
+      ],
+      "reply": {
+        "one": ["報告、ありがとう ございます。", "よく できましたね。"],
+        "three": [
+          "した こと・分かった こと・次に する ことが よく 分かります。",
+          "よく できましたね。"
+        ]
+      }
     }
   ]
 }

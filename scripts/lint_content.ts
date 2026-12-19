@@ -71,6 +71,8 @@ import {
   clientsFile,
   SLIP_TOTALS,
   securityFile,
+  kumitateFile,
+  furikaeriFile,
   renrakuFile,
   seiriFile,
   sekkeiFile,
@@ -234,6 +236,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/shiryo.json", shiryoFile],
   // ブロックで 組み立てる 画面（docs/design/19_案件の構成.md §9）
   ["content/kumitate.json", kumitateFile],
+  // ふりかえり（体験の カードを 2つの 箱に 分ける。docs/design/19_案件の構成.md §14）
+  ["content/furikaeri.json", furikaeriFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -1255,6 +1259,21 @@ if (shiryoData) {
     if (!shiryoData.toc.some((r) => r.no === x.no))
       errors.push(`${path}: 本文「${x.no}」が 目次に 無い`);
 }
+// ── ふりかえり（content/furikaeri.json）と 現場の 行（content/skillsheet.json の genba）。docs/design/19_案件の構成.md §14 ──
+const furikaeriData = parsed.get("content/furikaeri.json") as
+  z.infer<typeof furikaeriFile> | undefined;
+const furikaeriIds = new Set((furikaeriData?.sorts ?? []).map((x) => x.id));
+for (const x of furikaeriData?.sorts ?? []) {
+  const cards = new Set(x.cards.map((c) => c.id));
+  if (cards.size !== x.cards.length)
+    errors.push(`content/furikaeri.json: 「${x.id}」の カードの id が 重なって いる`);
+  if (x.boxes[0]!.id === x.boxes[1]!.id)
+    errors.push(`content/furikaeri.json: 「${x.id}」の 箱の id が 同じ`);
+}
+const skillsheetData = parsed.get("content/skillsheet.json") as
+  z.infer<typeof skillsheetFile> | undefined;
+const genbaIds = new Set((skillsheetData?.genba.lines ?? []).map((l) => l.id));
+
 function shiryoModeErrors(mode: string): string[] {
   const out: string[] = [];
   const steps = mode.split(",").filter(Boolean);
@@ -1333,6 +1352,15 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: 設計書の 画面「${b.mode}」が 無い（yomu・awanai・shitsumon・naosu）`);
       if (b.t === "panel" && b.id === "shiryo")
         for (const e of shiryoModeErrors(b.mode ?? "")) errors.push(`${w}: ${e}`);
+      if (b.t === "panel" && b.id === "furikaeri" && !furikaeriIds.has(b.mode ?? ""))
+        errors.push(`${w}: ふりかえり「${b.mode}」が content/furikaeri.json に 無い`);
+      if (
+        b.t === "panel" &&
+        b.id === "skillsheet" &&
+        b.mode?.startsWith("genba:") &&
+        !genbaIds.has(b.mode.slice("genba:".length))
+      )
+        errors.push(`${w}: 現場の 行「${b.mode}」が content/skillsheet.json の genba に 無い`);
       if (b.t === "panel" && b.id === "security" && !SECURITY_MODES.includes(b.mode ?? ""))
         errors.push(
           `${w}: セキュリティの 画面「${b.mode}」が 無い（${SECURITY_MODES.join("・")}）`,

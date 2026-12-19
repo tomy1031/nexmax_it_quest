@@ -103,7 +103,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("tickets")).toEqual(["ticket"]);
     expect(tabs("protect")).toEqual(["security", "security2"]);
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai", "horenso"]);
-    expect(tabs("ses")).toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card"]);
+    expect(tabs("ses")).toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card", "kisha"]);
     expect(tabs("aoba")).toEqual([3, "seiri", "sekkei", "mail", "toritsugi", "denwa"]);
     expect(tabs("deliver")).toEqual(["review", "shogai"]);
     expect(tabs("ido")).toEqual(["ido-shiru", "ido-chosa"]);
@@ -169,9 +169,10 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "shiyosho",
         "shokudo",
         "card",
+        "kisha",
       ].sort(),
     );
-    expect(saves).toHaveLength(42);
+    expect(saves).toHaveLength(43);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -237,7 +238,9 @@ describe("開く 条件", () => {
     expect(openOf(workUntil("shiyosho")).get(3)).toBe(false);
     expect(openOf(workUntil("shokudo")).get("card")).toBe(true);
     expect(openOf(workUntil("shokudo")).get(3)).toBe(false);
-    expect(openOf(workUntil("card")).get(3)).toBe(true);
+    expect(openOf(workUntil("card")).get("kisha")).toBe(true);
+    expect(openOf(workUntil("card")).get(3)).toBe(false);
+    expect(openOf(workUntil("kisha")).get(3)).toBe(true);
     expect(openOf(workUntil("denwa")).get("review")).toBe(true);
   });
 

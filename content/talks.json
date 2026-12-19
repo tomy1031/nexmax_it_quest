@@ -3116,6 +3116,92 @@
         "need": 3,
         "retry": "『仕様書に 書いて いません。割引の 時、どう しますか』と 書きましょう。"
       }
+    },
+    {
+      "id": "kisha-komatta",
+      "partner": "risa",
+      "voice": "Aoede",
+      "either": true,
+      "persona": "You are Risa, a friendly saleswoman at the Japanese IT company NextMake (ネクストメイク). Today is the monthly return day: the learner, a new programmer, has worked at the client company Neon Mall for one month through SES with the senior programmer Okuda, and has come back to the NextMake office. In meeting room A, with the senior Hendy, you listen to the learner's report and ask a short question. Be warm and glad. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. There is no single correct answer. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "困った ことは ありましたか。",
+          "hint": "資料が 多くて、大変でした。",
+          "moreHints": ["入館証が なくて、困りました。", "いいえ、ありませんでした。"],
+          "check": [
+            [
+              "大変",
+              "たいへん",
+              "困",
+              "こま",
+              "むずかし",
+              "多い",
+              "多く",
+              "おお",
+              "ありません",
+              "なかった",
+              "ない"
+            ]
+          ],
+          "need": 1,
+          "retry": "「〜が 大変でした。」の 形で 答えましょう。"
+        }
+      ],
+      "closing": "そうでしたか。よく がんばりましたね。"
+    },
+    {
+      "id": "kisha-sodan",
+      "partner": "risa",
+      "voice": "Aoede",
+      "either": true,
+      "persona": "You are Risa, a friendly saleswoman at the Japanese IT company NextMake (ネクストメイク). Today is the monthly return day: the learner, a new programmer, has worked at the client company Neon Mall for one month through SES with the senior programmer Okuda, and has come back to the NextMake office. In meeting room A, with the senior Hendy, you listen to the learner's report and ask a short question. Be warm and glad. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. There is no single correct answer. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "奥田さんに、何を 相談しましたか。",
+          "hint": "仕様書に 書いて いない ことを 相談しました。",
+          "moreHints": [
+            "割引の 時の 計算を 相談しました。",
+            "入館証が ない ことを、すぐ 言いました。"
+          ],
+          "check": [
+            [
+              "相談",
+              "そうだん",
+              "聞き",
+              "きき",
+              "聞いて",
+              "きいて",
+              "質問",
+              "しつもん",
+              "言い",
+              "いい"
+            ],
+            [
+              "仕様書",
+              "しようしょ",
+              "書いて",
+              "かいて",
+              "割引",
+              "わりびき",
+              "半額",
+              "はんがく",
+              "計算",
+              "けいさん",
+              "ポイント",
+              "入館証",
+              "にゅうかんしょう",
+              "カード",
+              "資料",
+              "しりょう"
+            ]
+          ],
+          "need": 2,
+          "retry": "「〜を 相談しました。」の 形で 答えましょう。"
+        }
+      ],
+      "closing": "すぐ 相談できて、いいですね。"
     }
   ]
 }

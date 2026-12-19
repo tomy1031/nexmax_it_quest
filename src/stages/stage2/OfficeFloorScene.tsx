@@ -53,6 +53,7 @@ import { IraiParts } from "@/stages/stage2/irai-parts";
 import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
 import { TicketParts } from "@/stages/stage2/ticket-parts";
 import { TICKET_SHOTS } from "@/stages/stage2/ticket-shots";
+import { KishaOfficeParts } from "@/stages/stage2/kisha-office-parts";
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
@@ -433,7 +434,7 @@ export function OfficeFloorScene() {
   const showDoor = useWaiting("door-a");
   // SES の ステージ: 「会議室Aへ 行こう」に なったら、戸の 方を 見せる
   // （席で チケットを 読んだ あと、カメラが 窓を 向いた ままで、戸が 画面の 外だった。ほかの ステージは 変えない）
-  const aimDoor = showDoor && stageId === "skillsheet";
+  const aimDoor = showDoor && (stageId === "skillsheet" || stageId === "kisha");
   useEffect(() => {
     if (aimDoor) cameraAim.yaw = Math.atan2(DOOR_A_X - player.pos.x, -4.9 - player.pos.z);
   }, [aimDoor]);
@@ -1006,6 +1007,7 @@ export function OfficeFloorScene() {
       {stageId === "ticket" && <TicketParts />}
       {kintai && <KintaiParts />}
       {yukyu && <YukyuParts />}
+      {stageId === "kisha" && <KishaOfficeParts hendy={HENDY_DESK} />}
       <Ready />
     </>
   );

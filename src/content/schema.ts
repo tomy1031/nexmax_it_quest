@@ -77,6 +77,8 @@ export const speakerId = z.enum([
   "teacher",
   /** 郵便の 配達の 人（名前の 無い 人。不在票と 再配達の ステージ）。 */
   "haitatsu",
+  /** 同期の 田中さん（架空の ネクストメイクの 社員。帰社日。docs/design/19_案件の構成.md §14）。 */
+  "tanaka",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -232,6 +234,8 @@ export const panelId = z.enum([
   "kumitate",
   /** 先輩に 伝える（声で 言う・型を 見て 言う・書く。mode は content/renraku.json の id。docs/design/19_案件の構成.md §3）。 */
   "tsutaeru",
+  /** ふりかえり（体験の カードを 2つの 箱に 分ける → 1枚の 理由を 書く。mode は content/furikaeri.json の id。docs/design/19_案件の構成.md §14）。 */
+  "furikaeri",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -3617,8 +3621,79 @@ export const skillsheetFile = z.object({
     tokui: learnerText,
     pr: z.array(learnerText).min(1),
   }),
+  /**
+   * 現場（お客さまの 会社）の 仕事の 行。帰社日に「経験」の 欄に 1行 増える（台本の mode「genba:<id>」）。
+   * 学生は 行の 下に 一言 足せる（書かなくても よい）。docs/design/19_案件の構成.md §14。
+   */
+  genba: z.object({
+    lead: learnerText,
+    /** 増えた 行の 札（英語の 印）。 */
+    badge: z.string().min(1),
+    noteLead: learnerText,
+    frames: z.array(learnerText).min(1),
+    /** 書く 所に うすく 出す 文（ふりがなを 付けられない ので 漢字を 使わない）。 */
+    placeholder: learnerText.refine((s) => !/\p{Script=Han}/u.test(s), "漢字を 使わない"),
+    maxLength: z.number().int().min(1),
+    lines: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          icon: z.string().min(1),
+          text: learnerText,
+        }),
+      )
+      .min(1),
+  }),
 });
 export type SkillsheetData = z.infer<typeof skillsheetFile>;
+
+// ── ふりかえり（content/furikaeri.json。docs/design/19_案件の構成.md §14） ──
+
+/**
+ * 自分の 体験の カードを 2つの 箱に 分ける（正解を 決めない）→ 1枚 選んで 理由を 1文で 書く。
+ * 理由は 型の ことば（から・ので）が 入り、longer の 字より 長ければ 合格（中身の 正しさは 見ない）。
+ */
+export const furikaeriSort = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: learnerText,
+  lead: learnerText,
+  boxes: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        icon: z.string().min(1),
+        label: learnerText,
+      }),
+    )
+    .length(2),
+  cards: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        icon: z.string().min(1),
+        text: learnerText,
+      }),
+    )
+    .min(2)
+    .max(8),
+  /** 全部 分けた ときの 一言。 */
+  sortDone: learnerText,
+  reason: z.object({
+    lead: learnerText,
+    frames: z.array(learnerText).min(1),
+    keywords: z.array(z.string().min(1)).min(1),
+    longer: z.number().int().min(1),
+    miss: learnerText,
+    ok: learnerText,
+    /** 3段の ヒント（押した 時だけ。ことばの 意味 → 見る 所 → 答えに 近い 形）。 */
+    ladder: hintLadder,
+  }),
+});
+export type FurikaeriSort = z.infer<typeof furikaeriSort>;
+export const furikaeriFile = z.object({
+  $comment: z.string().optional(),
+  sorts: z.array(furikaeriSort).min(1),
+});
 
 // ── 服装の きまりの 謎解き（content/dress-code.json。docs/design/12_1日目の流れ.md §1-2） ──
 

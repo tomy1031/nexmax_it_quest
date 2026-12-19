@@ -31,6 +31,7 @@ function speakerBadgeColor(who: string): string {
   if (who === "okuda") return "bg-[#2E4034]";
   if (who === "kimura") return "bg-[#5f6570]";
   if (who === "mori") return "bg-[#7a5f8a]";
+  if (who === "tanaka") return "bg-[#4f6b5a]";
   return "bg-[#6e5648]";
 }
 
