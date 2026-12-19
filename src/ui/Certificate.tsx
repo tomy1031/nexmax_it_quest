@@ -19,6 +19,7 @@ import idoShiru from "@content/stages/ido-shiru.json";
 import hajimete from "@content/stages/hajimete.json";
 import idoChosa from "@content/stages/ido-chosa.json";
 import shiyosho from "@content/stages/shiyosho.json";
+import shokudo from "@content/stages/shokudo.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
@@ -137,6 +138,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     stage: "shiyosho.certStage",
     body: "shiyosho.certBody",
     words: shiyosho.words,
+  },
+  shokudo: {
+    stage: "shokudo.certStage",
+    body: "shokudo.certBody",
+    words: shokudo.words,
   },
 };
 function certOf(stageId: string) {

@@ -71,6 +71,8 @@ export const speakerId = z.enum([
   "risa",
   "okuda",
   "kimura",
+  /** ネオンモールの 森さん（木村さんの チームの 若い 人。架空。社員食堂で 同じ テーブル。docs/design/19_案件の構成.md §2）。 */
+  "mori",
   /** りさ先生（女性の 少し 高めの 可愛らしい 声。tomy さん 2026-12-10）。 */
   "teacher",
   /** 郵便の 配達の 人（名前の 無い 人。不在票と 再配達の ステージ）。 */
@@ -134,6 +136,8 @@ export const sceneId = z.enum([
   "neon-lobby",
   /** SES: お客さまの ビルの 30階の オフィス（窓・ルール・ロッカー・自分の 席・資料の 棚。docs/design/13_はじめての日.md §11）。 */
   "neon-office",
+  /** SES: お客さまの ビルの 32階の 社員食堂（窓・見本・タッチの 機械・レジ・長い テーブル。docs/design/19_案件の構成.md §2-3）。 */
+  "neon-shokudo",
   /** JR 京都駅の 改札の 中（週末の 京都: 停車駅の 表を 読んで 電車を 選ぶ。docs/design/13_週ごとの並び.md §6-1）。 */
   "kyoto-eki",
   /** 稲荷駅の 前から 伏見稲荷大社（大きい 鳥居・手水舎・本殿・千本鳥居・おみやげの 店。§6-1）。 */
@@ -641,8 +645,9 @@ export const foodEntry = z.object({
   /**
    * basic・advanced は さくら食堂の メニュー。sample は 食品サンプルの 店（ケースの サンプルから 選ぶ）。
    * izakaya は 飲み会の 大皿（台本の eat で ずかんに 入る）。konbini は コンビニの たなで 選ぶと 入る。
+   * shokudo は 社員食堂だけの 料理（日替わり定食。メニューは foodsFile の shokudo）。
    */
-  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini"]),
+  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini", "shokudo"]),
   /** 「調べる」の サイト（content/research.json の food-<research>）。無ければ food-<id>。同じ 料理の 別の 店の 物で 使う。 */
   research: z
     .string()
@@ -662,6 +667,14 @@ export type FoodEntry = z.infer<typeof foodEntry>;
 export const foodsFile = z.object({
   $comment: z.string().optional(),
   foods: z.array(foodEntry).min(1),
+  /**
+   * 社員食堂の メニュー（SES の 社員食堂。docs/design/19_案件の構成.md §2）。料理は foods の id、ねだんは この 会社の 食堂の ねだん。
+   * 今ある 料理（カレー・うどん）も ここに 書けば、食堂の ねだんで 出る。
+   */
+  shokudo: z
+    .array(z.object({ id: z.string(), price: z.number().int().min(1) }))
+    .min(1)
+    .optional(),
 });
 
 // ── チケット（content/tickets.json。docs/design/09_チケットと朝礼.md） ──

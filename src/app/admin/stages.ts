@@ -43,6 +43,7 @@ import idoShiruJson from "@content/stages/ido-shiru.json";
 import hajimeteJson from "@content/stages/hajimete.json";
 import idoChosaJson from "@content/stages/ido-chosa.json";
 import shiyoshoJson from "@content/stages/shiyosho.json";
+import shokudoJson from "@content/stages/shokudo.json";
 import { STAGE_ORDER } from "@/app/stage-order";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
@@ -96,6 +97,7 @@ const FILES: Record<string, unknown> = {
   skillsheet: skillsheetJson,
   hajimete: hajimeteJson,
   shiyosho: shiyoshoJson,
+  shokudo: shokudoJson,
   denwa: denwaJson,
   "denwa-adv": denwaAdvJson,
   mail: mailJson,

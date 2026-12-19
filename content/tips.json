@@ -1208,6 +1208,15 @@
       "pose": "guide"
     },
     {
+      "id": "shainshokudo",
+      "title": "社員食堂",
+      "text": "大きい 会社には、社員食堂が ある ことが あります。安くて、早く 食べられます。",
+      "more": "社員食堂が ない 会社も 多いです。払い方も、会社に よって ちがいます。",
+      "en": "Some large companies have a cafeteria for their employees. Meals are cheap and quick, so you can eat well during a short lunch break. Many companies do not have one, and the way you pay (cash, IC card, your ID card with the amount taken from your salary) is different at each company.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "shiyosho-naze",
       "title": "なぜ 仕様書の とおりに 作る？",
       "text": "ネオンモールの 店は、たくさん あります。どの 店でも、同じ 計算で ないと 困ります。",

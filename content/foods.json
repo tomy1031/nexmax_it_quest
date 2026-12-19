@@ -424,6 +424,24 @@
       "senpai": "コンビニの プリンは、とても 人気ですよ。",
       "level": "konbini",
       "img": "purin.webp"
+    },
+    {
+      "id": "higawari",
+      "name": "日替わり定食",
+      "icon": "🍱",
+      "img": "karaage.webp",
+      "easy": "毎日 おかずが 変わる 定食です。今日は からあげです。",
+      "en": "daily special set meal (today: fried chicken)",
+      "price": 500,
+      "tastes": ["おいしい", "あつい"],
+      "heard": ["日替わり", "ひがわり"],
+      "senpai": "日替わりは、安くて 早いですよ。",
+      "level": "shokudo"
     }
+  ],
+  "shokudo": [
+    { "id": "higawari", "price": 500 },
+    { "id": "curry", "price": 400 },
+    { "id": "tempura-udon", "price": 400 }
   ]
 }

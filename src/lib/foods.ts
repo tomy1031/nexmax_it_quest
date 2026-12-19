@@ -13,6 +13,15 @@ export function foodById(id: string): FoodEntry | undefined {
   return BY_ID.get(id);
 }
 
+/** 社員食堂の メニュー（料理と、この 会社の 食堂の ねだん。docs/design/19_案件の構成.md §2）。データの 順番の まま。 */
+export function shokudoMenu(): { food: FoodEntry; price: number }[] {
+  const list = (foodsJson as { shokudo?: { id: string; price: number }[] }).shokudo ?? [];
+  return list.flatMap((m) => {
+    const food = BY_ID.get(m.id);
+    return food ? [{ food, price: m.price }] : [];
+  });
+}
+
 /** メニューに 出す 料理（初級は basic、上級は advanced）。データの 順番の まま。 */
 export function menuFoods(level: FoodEntry["level"], all: readonly FoodEntry[] = FOODS) {
   return all.filter((f) => f.level === level);

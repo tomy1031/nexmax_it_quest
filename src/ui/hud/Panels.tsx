@@ -157,7 +157,13 @@ export function Panels() {
       )}
       {panel.id === "food-menu" && (
         <FoodMenuPanel
-          level={panel.mode?.startsWith("advanced") ? "advanced" : "basic"}
+          level={
+            panel.mode === "shokudo"
+              ? "shokudo"
+              : panel.mode?.startsWith("advanced")
+                ? "advanced"
+                : "basic"
+          }
           again={panel.mode === "advanced-again"}
           onDone={close}
         />

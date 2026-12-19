@@ -40,6 +40,7 @@ import aobaSeiri from "@content/stages/aoba-seiri.json";
 import hajimete from "@content/stages/hajimete.json";
 import sekkei from "@content/stages/sekkei.json";
 import shiyosho from "@content/stages/shiyosho.json";
+import shokudo from "@content/stages/shokudo.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import idoChosa from "@content/stages/ido-chosa.json";
@@ -121,6 +122,8 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "neon-lobby": "office",
   "neon-meeting": "office",
   "neon-office": "office",
+  // 社員食堂は「食堂」（さくら食堂と 同じ 場所の 分け方）
+  "neon-shokudo": "shokudo",
   "kyoto-eki": "station",
   inari: "kyoto",
   // 自社開発 IDO の 大阪城（観光地。町に 入れる）
@@ -181,6 +184,7 @@ const STAGES = [
   skillsheet,
   hajimete,
   shiyosho,
+  shokudo,
   kyoto,
   idoShiru,
   idoChosa,
