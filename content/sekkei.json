@@ -1,0 +1,257 @@
+{
+  "$comment": "設計書を 読む（ステージ sekkei。①の 欄は「2.1」の 点で 文が 切れて です・ます の 判定が できないので polite を 見ない。docs/design/19_案件の構成.md §16）。shiryo は 画面の 設計書（図と 表。種類 zu-hyo。brief 08 の shiryo が できたら 合わせる）。サイトは shogai の 作り物の「Aoba 抹茶カフェ」と 同じ。ticket は チケットの 画面（content/tickets.json の aoba-30）と 同じ 文。shitsumon の 欄は content/shitsumon.json と 同じ 形（判定も 同じ）。pull の コードは 英語の まま（日本語を 入れない）。$キー は 値を 入れる 所。start は 前の 設計書の 値、want は 新しい 設計書の 値。田中さんは 登場人物では ない 架空の 人。",
+  "shiryo": {
+    "id": "aoba-reserve-2-1",
+    "kind": "zu-hyo",
+    "no": "2.1",
+    "title": "予約の フォーム",
+    "version": "v1.1（3月 26日）",
+    "zu": {
+      "site": "Aoba 抹茶カフェ",
+      "url": "aoba-matcha.example/reserve",
+      "title": "席の 予約",
+      "button": "予約する"
+    },
+    "head": { "item": "項目", "need": "必須／任意", "limit": "文字数・数", "ex": "例" },
+    "items": [
+      { "id": "name", "label": "名前", "hissu": true, "limit": "20文字まで", "ex": "山田 花子" },
+      { "id": "date", "label": "日", "hissu": true, "limit": "—", "ex": "4月 10日" },
+      { "id": "people", "label": "人数", "hissu": true, "limit": "1〜8人", "ex": "2人" },
+      {
+        "id": "phone",
+        "label": "電話",
+        "hissu": true,
+        "limit": "13文字まで",
+        "ex": "090-1234-5678"
+      },
+      {
+        "id": "memo",
+        "label": "メモ",
+        "hissu": false,
+        "limit": "100文字まで",
+        "ex": "まどの 近くが いいです。"
+      }
+    ]
+  },
+  "yomu": [
+    {
+      "id": "hissu-count",
+      "ask": "必須の 項目は いくつですか。",
+      "kind": "number",
+      "answer": 4,
+      "unit": "つ",
+      "ok": "正解です。名前・日・人数・電話の 4つです。",
+      "fix": "不正解です。表の 必須／任意の 列で、「必須」を 数えましょう。",
+      "ladder": {
+        "words": ["hissu", "komoku"],
+        "look": { "target": "sekkei-col-need", "text": "表の「必須／任意」の 列を 見ましょう。" },
+        "near": "「任意」は 数えません。メモは 任意です。"
+      }
+    },
+    {
+      "id": "name-max",
+      "ask": "名前は 何文字までですか。",
+      "kind": "number",
+      "answer": 20,
+      "unit": "文字まで",
+      "ok": "正解です。名前は 20文字までです。",
+      "fix": "不正解です。名前の 行の「文字数・数」を 見ましょう。",
+      "ladder": {
+        "words": ["mojisu", "namae"],
+        "look": { "target": "sekkei-row-name", "text": "表の、名前の 行を 見ましょう。" },
+        "near": "名前の 行の、3つ目の 字を 読みましょう。"
+      }
+    },
+    {
+      "id": "memo",
+      "ask": "メモは 必須ですか。",
+      "kind": "pick",
+      "answer": "nini",
+      "ok": "正解です。メモは 任意です。入力しなくても いいです。",
+      "fix": "不正解です。メモの 行の「必須／任意」を 見ましょう。",
+      "ladder": {
+        "words": ["hissu", "nini"],
+        "look": { "target": "sekkei-row-memo", "text": "表の、メモの 行を 見ましょう。" },
+        "near": "「任意」は、入力しなくても いい 項目です。"
+      }
+    }
+  ],
+  "ticket": {
+    "no": 30,
+    "title": "予約の ページを 作る",
+    "lines": [
+      { "id": "what", "text": "予約の フォームを 作って ください。" },
+      { "id": "doc", "text": "設計書 2.1を 見て ください。" },
+      { "id": "people", "text": "人数は 1〜10人です。" },
+      { "id": "date", "text": "4月 9日（金）までに お願いします。" }
+    ],
+    "fixed": { "id": "people", "text": "人数は 1〜8人です。" }
+  },
+  "awanai": {
+    "ticketLine": "people",
+    "docItem": "people",
+    "ok": "正解です。チケットは 10人、設計書は 8人です。",
+    "missTicket": "不正解です。この 文は、設計書と 合って います。",
+    "missDoc": "不正解です。この 項目は、チケットと 合って います。",
+    "ladder": {
+      "words": ["awanai", "suji"],
+      "look": {
+        "target": "sekkei-ticket",
+        "text": "チケットの 数字を、表の 数字と くらべましょう。"
+      },
+      "near": "人数の 数字を、2つ 見ましょう。"
+    }
+  },
+  "shitsumon": {
+    "id": "sekkei-ninzu",
+    "to": "ヘンディさん",
+    "time": "10:05",
+    "intro": "合わない 所は、自分で 決めないで 聞きます。",
+    "context": "A new employee at ネクストメイク (an IT company in Osaka) is building the reservation form of the client Aoba (a matcha cafe). The ticket AOBA-30 (issue #30) says the number of people is 1 to 10, but the design document section 2.1 says 1 to 8. They are writing a chat question to their senior Hendy, one part at a time: which ticket or section, what is different, and what they want to ask. They must not decide by themselves. Learners are beginners in Japanese (JLPT N5-N4): short simple sentences are fine.",
+    "fields": [
+      {
+        "id": "bango",
+        "label": "① どの 番号",
+        "frame": "チケット 〜と 設計書 〜の ことです。",
+        "polite": false,
+        "need": [
+          {
+            "anyOf": ["30", "３０", "2.1", "２．１", "2．1"],
+            "fix": "チケットの 番号か、設計書の 番号を 書きましょう。"
+          }
+        ],
+        "check": "Does it say which ticket (AOBA-30 / #30) or which design document section (2.1) the question is about?"
+      },
+      {
+        "id": "chigai",
+        "label": "② 何と 何が ちがう",
+        "frame": "チケットは 〜、設計書は 〜です。",
+        "polite": true,
+        "need": [
+          {
+            "anyOf": ["人数", "にんずう", "人"],
+            "fix": "何の 数字が ちがうか、「人数」を 書きましょう。"
+          },
+          {
+            "anyOf": ["10", "１０"],
+            "fix": "チケットの 数字（10人）を 書きましょう。"
+          },
+          {
+            "anyOf": ["8", "８"],
+            "fix": "設計書の 数字（8人）を 書きましょう。"
+          }
+        ],
+        "check": "Does it clearly say that the number of people is different: the ticket says up to 10, the design document says up to 8?"
+      },
+      {
+        "id": "kikitai",
+        "label": "③ 聞きたい こと",
+        "frame": "どちらが 〜ですか。",
+        "polite": true,
+        "need": [
+          {
+            "anyOf": ["どちら", "どっち", "どれ", "正しい", "ただしい"],
+            "fix": "「どちらが 正しいですか」の 形で 聞きましょう。"
+          },
+          {
+            "anyOf": ["か。", "か？", "か?", "ですか", "でしょうか", "ください", "お願い"],
+            "fix": "質問の 形（〜ですか。）で 書きましょう。"
+          }
+        ],
+        "check": "Does it politely ask which one is correct (the ticket or the design document), instead of deciding alone?"
+      }
+    ],
+    "reply": [
+      "設計書が 正しいです。",
+      "お客さまの 希望が 変わりました。",
+      "設計書だけ 新しく なりました。",
+      "チケットを 直します。ありがとう。"
+    ]
+  },
+  "pull": {
+    "repo": "nextmake / aoba-site",
+    "no": 33,
+    "issue": 30,
+    "title": "予約の フォームを 作る",
+    "branch": "feature/reserve-form",
+    "base": "main",
+    "file": "src/reserve-form.js",
+    "lines": [
+      { "no": 1, "code": "export const reserveForm = {" },
+      {
+        "no": 2,
+        "field": "name",
+        "code": "  name:   { required: $required, maxLength: $maxLength },",
+        "start": { "required": "true", "maxLength": "30" },
+        "want": { "required": "true", "maxLength": "20" }
+      },
+      {
+        "no": 3,
+        "field": "date",
+        "code": "  date:   { required: $required },",
+        "start": { "required": "true" },
+        "want": { "required": "true" }
+      },
+      {
+        "no": 4,
+        "field": "people",
+        "code": "  people: { required: $required, min: $min, max: $max },",
+        "start": { "required": "true", "min": "1", "max": "10" },
+        "want": { "required": "true", "min": "1", "max": "8" }
+      },
+      {
+        "no": 5,
+        "field": "phone",
+        "code": "  phone:  { required: $required, maxLength: $maxLength },",
+        "start": { "required": "true", "maxLength": "13" },
+        "want": { "required": "true", "maxLength": "13" }
+      },
+      {
+        "no": 6,
+        "field": "memo",
+        "code": "  memo:   { required: $required, maxLength: $maxLength },",
+        "start": { "required": "true", "maxLength": "100" },
+        "want": { "required": "false", "maxLength": "100" }
+      },
+      { "no": 7, "code": "};" }
+    ],
+    "kinds": [
+      {
+        "id": "hissu",
+        "keys": ["required"],
+        "label": "必須の 印",
+        "fix": "まだ 合わない 所が あります。表の「必須／任意」と、required を くらべましょう。"
+      },
+      {
+        "id": "mojisu",
+        "keys": ["maxLength"],
+        "label": "文字数",
+        "fix": "まだ 合わない 所が あります。表の「文字数・数」と、maxLength を くらべましょう。"
+      },
+      {
+        "id": "ninzu",
+        "keys": ["min", "max"],
+        "label": "人数",
+        "fix": "まだ 合わない 所が あります。表の 人数の 行と、min・max を くらべましょう。"
+      }
+    ],
+    "ladder": {
+      "words": ["hissu", "mojisu"],
+      "look": {
+        "target": "sekkei-doc",
+        "text": "右の 表と 左の コードを、1行ずつ くらべましょう。"
+      },
+      "near": "name・people・memo の 行を 見ましょう。"
+    },
+    "review": {
+      "ask": "直した ことを 書いて、レビューを お願いしましょう。",
+      "frame": "設計書の とおりに 〜を 直しました。レビューを お願いします。",
+      "keywords": [
+        ["直し", "なおし", "修正", "しゅうせい", "合わせ", "あわせ", "変え", "かえ", "変更"],
+        ["レビュー", "れびゅー", "確認", "かくにん", "見て", "みて"]
+      ],
+      "miss": "まだ 足りません。直した ことと、「レビューを お願いします」を 書きましょう。",
+      "reply": "はい、見ます。"
+    }
+  }
+}

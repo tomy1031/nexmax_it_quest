@@ -269,7 +269,12 @@
           "title": "採用ページを 公開する",
           "state": "closed",
           "label": "task",
-          "comments": [{ "who": "hendy", "text": "公開しました。山本社長も 見て くれました。" }]
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "公開しました。山本社長も 見て くれました。"
+            }
+          ]
         },
         {
           "no": 30,
@@ -277,8 +282,14 @@
           "state": "closed",
           "label": "task",
           "comments": [
-            { "who": "tanaka", "text": "PCで テストしました。問題 ありません。" },
-            { "who": "hendy", "text": "昨日、本番に 出しました。" }
+            {
+              "who": "tanaka",
+              "text": "PCで テストしました。問題 ありません。"
+            },
+            {
+              "who": "hendy",
+              "text": "昨日、本番に 出しました。"
+            }
           ]
         },
         {
@@ -288,9 +299,18 @@
           "label": "bug",
           "mine": true,
           "comments": [
-            { "who": "me", "text": "スマホの 幅で、予約の ボタンが 押せません。" },
-            { "who": "hendy", "text": "直しました。本番に 出しました。" },
-            { "who": "hendy", "text": "本番の サイトで、確認して ください。" }
+            {
+              "who": "me",
+              "text": "スマホの 幅で、予約の ボタンが 押せません。"
+            },
+            {
+              "who": "hendy",
+              "text": "直しました。本番に 出しました。"
+            },
+            {
+              "who": "hendy",
+              "text": "本番の サイトで、確認して ください。"
+            }
           ]
         }
       ],
@@ -310,7 +330,10 @@
       },
       "own": {
         "task": "aoba-reserve",
-        "wait": { "who": "hendy", "text": "イシュー、ありがとう ございます。すぐ 直します。" }
+        "wait": {
+          "who": "hendy",
+          "text": "イシュー、ありがとう ございます。すぐ 直します。"
+        }
       }
     },
     {
@@ -324,7 +347,12 @@
           "state": "closed",
           "label": "task",
           "mine": true,
-          "comments": [{ "who": "me", "text": "テストしました。バグが 1つ ありました。" }]
+          "comments": [
+            {
+              "who": "me",
+              "text": "テストしました。バグが 1つ ありました。"
+            }
+          ]
         },
         {
           "no": 42,
@@ -332,7 +360,12 @@
           "state": "closed",
           "label": "bug",
           "mine": true,
-          "comments": [{ "who": "hendy", "text": "イシュー、ありがとう ございます。" }]
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "イシュー、ありがとう ございます。"
+            }
+          ]
         },
         {
           "no": 43,
@@ -340,14 +373,24 @@
           "state": "open",
           "label": "task",
           "mine": true,
-          "comments": [{ "who": "hendy", "text": "明日、お願いします。" }]
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "明日、お願いします。"
+            }
+          ]
         },
         {
           "no": 44,
           "title": "検索の 画面を 直す",
           "state": "open",
           "label": "bug",
-          "comments": [{ "who": "hendy", "text": "今、直して います。" }]
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "今、直して います。"
+            }
+          ]
         }
       ],
       "steps": ["open", "comment", "close"],
@@ -357,7 +400,10 @@
         "keywords": [["テスト", "てすと", "確認", "かくにん"]],
         "miss": "まだ 足りません。「テストしました」と 書きましょう。"
       },
-      "reply": { "who": "hendy", "text": "ありがとう ございます。" }
+      "reply": {
+        "who": "hendy",
+        "text": "ありがとう ございます。"
+      }
     },
     {
       "id": "ses-hanashi",
@@ -470,6 +516,69 @@
       "reply": {
         "who": "hendy",
         "text": "はい、それで お願いします！ 確認、ありがとう。"
+      }
+    },
+    {
+      "id": "aoba-30",
+      "repo": "nextmake / aoba-site",
+      "goal": 30,
+      "issues": [
+        {
+          "no": 29,
+          "title": "採用ページを 公開する",
+          "state": "closed",
+          "label": "task",
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "公開しました。みなさん、ありがとう ございます。"
+            }
+          ]
+        },
+        {
+          "no": 30,
+          "title": "予約の ページを 作る",
+          "state": "open",
+          "label": "task",
+          "mine": true,
+          "comments": [
+            {
+              "who": "hendy",
+              "text": "%nickname%さん、お願いします。"
+            },
+            {
+              "who": "hendy",
+              "text": "予約の フォームを 作って ください。"
+            },
+            {
+              "who": "hendy",
+              "text": "設計書 2.1を 見て ください。"
+            },
+            {
+              "who": "hendy",
+              "text": "人数は 1〜10人です。"
+            },
+            {
+              "who": "hendy",
+              "text": "4月 9日（金）までに お願いします。"
+            }
+          ]
+        }
+      ],
+      "steps": ["open", "comment"],
+      "comment": {
+        "ask": "3つの ことを、コメントに 書きましょう。何を・どの 番号・いつまで。",
+        "frame": "〜を 作ります。設計書 〜を 見ます。〜までに 作ります。",
+        "keywords": [
+          ["予約", "よやく", "フォーム", "ふぉーむ"],
+          ["2.1", "２．１", "2．1"],
+          ["4月9日", "4/9", "9日", "金曜", "きんよう"]
+        ],
+        "miss": "まだ 足りません。何を・どの 番号・いつまでの 3つを 書きましょう。"
+      },
+      "reply": {
+        "who": "hendy",
+        "text": "はい、お願いします。設計書を よく 読んで ください。"
       }
     },
     {

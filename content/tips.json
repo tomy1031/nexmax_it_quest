@@ -1188,6 +1188,15 @@
       "en": "Yamada (a fictional new employee) once sent an estimate to a person at another company with a similar name. A sent email cannot be taken back, and the price may be a secret of the client. Before you press send, check both the name and the company of the address.",
       "image": "/img/nexmax/listen.webp",
       "pose": "listen"
+    },
+    {
+      "id": "sekkei-tanaka",
+      "title": "古い 設計書",
+      "text": "田中さんは 前に、古い 設計書を 見て 作って しまいました。",
+      "more": "作る 前に、設計書の 日付と、チケットとの ちがいを 見ます。",
+      "en": "Tanaka (a fictional employee) once built a screen from an old version of the design document, and had to build it again. Design documents change when the client's wishes change. Before you build, check the version and date of the document, and if the ticket and the document do not match, ask instead of choosing by yourself.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }
