@@ -1171,7 +1171,7 @@ function StageSelectView() {
                 </div>
                 <nav
                   aria-label={t("select.areaNav")}
-                  className="pretty-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
+                  className="pretty-scroll flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pb-0.5"
                 >
                   {townAreas.map((area) => {
                     const on = area.id === activeArea;
@@ -1191,18 +1191,18 @@ function StageSelectView() {
                         data-next={hasNext}
                         title={t(area.subKey)}
                         className={`relative flex shrink-0 items-center rounded-full border-2 pt-1.5 pb-1 text-left text-xs font-extrabold transition ${
-                          on ? "gap-1.5 px-2.5" : "gap-1 px-2"
+                          on ? "gap-1.5 px-2.5" : "gap-0.5 px-1.5"
                         } ${
                           on
                             ? "border-white bg-[#11666b] text-white shadow"
                             : `border-white bg-[#f6fcff] text-[#174e5b] hover:-translate-y-0.5`
                         }`}
                       >
-                        {/* 選んで いない 札は 絵を 小さく し、数を 名前の 下に 置く（8つの 札が 1280 の はばに 入る） */}
+                        {/* 選んで いない 札は 絵を 小さく し、数を 名前の 下に 置く（12の 札が 1280 の はばに 入る） */}
                         <img
                           src={`${BASE}${area.iconImg}`}
                           alt=""
-                          className={`${on ? "h-6 w-6" : "h-5 w-5"} shrink-0`}
+                          className={`${on ? "h-6 w-6" : "h-4 w-4"} shrink-0`}
                         />
                         <AreaMark area={area} />
                         <span
@@ -2959,7 +2959,7 @@ function StageTicketCard({
           </span>
           {isOptionalStageExperience(stageId) && (
             <span
-              className="text-ink rounded-full bg-white/90 px-2.5 pt-1 pb-0.5 text-xs font-bold"
+              className="text-ink rounded-full bg-white/90 px-2.5 pt-1.5 pb-0.5 text-xs leading-relaxed font-bold"
               data-testid="optional-experience-badge"
             >
               <RubyText text={t("experience.optional")} />
