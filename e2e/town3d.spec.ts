@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 44");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 45");
 
-  // 全 44 ステージが 案件ごとの 11 エリア（仕事 8・町の 生活 3。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // 全 45 ステージが 案件ごとの 11 エリア（仕事 8・町の 生活 3。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(44);
+  expect(all).toHaveLength(45);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -207,9 +207,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.getByTestId("area-tab-deliver").click();
   await expect.poll(() => areaSpotIds(page)).toEqual(["review", "test", "shogai"]);
 
-  // 自社開発 IDO → IDO を 知る・現地調査（docs/design/19_案件の構成.md §23・§24）
+  // 自社開発 IDO → IDO を 知る・現地調査・物語と 売り方（docs/design/19_案件の構成.md §23〜§25）
   await page.getByTestId("area-tab-ido").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["ido-shiru", "ido-chosa"]);
+  await expect.poll(() => areaSpotIds(page)).toEqual(["ido-shiru", "ido-chosa", "ido-kikaku"]);
 
   // エリア7（町の 生活1。6けん）
   await page.getByTestId("area-tab-town1").click();

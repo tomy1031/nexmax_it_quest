@@ -1,5 +1,5 @@
 {
-  "$comment": "IDO（ネクストメイクの 観光の アプリ）の スマホの 画面の データ（docs/design/19_案件の構成.md §23-3）。画面は 形を 似せた 作り物（本物の 動画・絵は 使わない）。物語の 文は docs/research/大阪城.md の 確かめた 事実だけで 書く。値段・店の 名前は 作り物。あとの ido-kikaku・ido-compe も 同じ 形で 場所（places）を 足す。",
+  "$comment": "IDO（ネクストメイクの 観光の アプリ）の スマホの 画面の データ（docs/design/19_案件の構成.md §23-3）。画面は 形を 似せた 作り物（本物の 動画・絵は 使わない）。物語の 文は docs/research/大阪城.md の 確かめた 事実だけで 書く。値段・店の 名前は 作り物。あとの ido-kikaku・ido-compe も 同じ 形で 場所（places）を 足す。kikaku の 値段と 買う 人の 数は 作り物の 見こみ（本物の 数では ない）。spots の fact（だれが の 事実）は 確かめた 事実だけ。",
   "start": {
     "langs": [
       { "id": "ja", "label": "日本語" },
@@ -107,6 +107,7 @@
           "title": "ここは 大手門です。",
           "text": "1628年に できた 門です。",
           "more": "国の 重要文化財です。",
+          "fact": "徳川幕府が 城を 作り直した ときに できました。",
           "en": "Otemon Gate. Built in 1628. An Important Cultural Property of Japan.",
           "icon": "🚪"
         },
@@ -116,6 +117,7 @@
           "title": "ここは 蛸石です。",
           "text": "1624年の 石垣の 石です。",
           "more": "重さは 108トンです。",
+          "fact": "池田忠雄が 作った 石垣の 石です。",
           "en": "Tako-ishi (Octopus Stone). A stone of the 1624 stone wall. It weighs 108 tons.",
           "icon": "🪨"
         },
@@ -162,7 +164,20 @@
           "en": "Cherry trees of the park. Osaka Castle Park has about 3,000 cherry trees.",
           "icon": "🌸"
         }
-      ]
+      ],
+      "kikaku": {
+        "sample": {
+          "spot": "天守閣",
+          "itsu": "1583年、",
+          "dare": "豊臣秀吉が",
+          "nani": "城を 作り始めました。"
+        },
+        "prices": [
+          { "price": 500, "buyers": 40 },
+          { "price": 1000, "buyers": 25 },
+          { "price": 1500, "buyers": 15 }
+        ]
+      }
     }
   ]
 }

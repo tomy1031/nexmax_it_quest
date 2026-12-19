@@ -51,7 +51,12 @@ export function timeLabel(ms: number): string {
 }
 
 /** ステージの 外の 置き場（今日の ことば・ライブラリの ゲーム）。 */
-const OUTSIDE: Record<string, UiKey> = { words: "admin.stageWords", library: "library.title" };
+const OUTSIDE: Record<string, UiKey> = {
+  words: "admin.stageWords",
+  library: "library.title",
+  // チームの 企画シート（プノンペン。ステージの 外。docs/design/19_案件の構成.md §25-5）
+  "ido-team": "idoTeam.title",
+};
 
 /** 答えの ある 置き場の id 全部（答えが 多い とき、これごとに 分けて 読む）。 */
 export const ANSWER_STAGE_IDS: readonly string[] = [

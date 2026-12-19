@@ -60,6 +60,7 @@ import { SekkeiPanel } from "@/ui/hud/SekkeiPanel";
 import { FurikaeriPanel } from "@/ui/hud/FurikaeriPanel";
 import { postIdOf } from "@/lib/renraku";
 import { IdoChosaPanel } from "@/ui/hud/IdoChosaPanel";
+import { IdoPlanPanel } from "@/ui/hud/IdoPlanPanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -106,6 +107,9 @@ export function Panels() {
   // 組み立ての 画面（ブロックを 並べて ポイントの 計算を 作る。作業の 画面なので 画面 いっぱい。docs/design/19_案件の構成.md §9-3）
   if (panel.id === "kumitate")
     return <KumitatePanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
+  // 企画シート（作業の 画面なので 画面 いっぱい。docs/design/19_案件の構成.md §25）
+  if (panel.id === "ido-plan")
+    return <IdoPlanPanel key={panel.mode} mode={panel.mode} onDone={close} />;
   // 自己紹介タイムを 聞く（先生の「次へ 進む」まで 待つ。docs/design/17_自己紹介.md）
   if (panel.id === "jiko-listen") return <JikoListenPanel onDone={close} />;
   // 先輩に 伝える（声・型・書く）も、3D の 先輩が 見える ように 下に 出す（docs/design/19_案件の構成.md §3）

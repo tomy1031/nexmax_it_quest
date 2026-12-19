@@ -622,12 +622,20 @@ async function main() {
       [7, "town1"],
       [8, "town2"],
       [9, "town3"],
+      [10, "ido"],
     ]) {
       const btn = page.getByTestId(`area-tab-${id}`);
       if (!(await btn.isVisible().catch(() => false))) continue;
       await btn.click();
       await page.waitForTimeout(450);
       await checkScreen(`05e_stages_area${n}`);
+    }
+    // 自社開発の「物語と 売り方」の カードと、チームの 企画シートの 札（docs/design/19_案件の構成.md §25-5）
+    const kikakuTab = page.getByTestId("stage-tab-ido-kikaku");
+    if (await kikakuTab.isVisible().catch(() => false)) {
+      await kikakuTab.click();
+      await page.waitForTimeout(450);
+      await checkScreen("05f_stages_ido_kikaku");
     }
 
     // 20. 資料の 画面（共有フォルダの 仕様書。長い 目次と 短い 本文。docs/design/13_はじめての日.md §7）
@@ -823,6 +831,23 @@ async function main() {
     await page.goto(`${baseUrl}/happyo`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-testid="happyo-card"]');
     await checkScreen("19m_happyo_card");
+    // 20. チームの 企画シート（プノンペン。物語・値段の タブ。docs/design/19_案件の構成.md §25）
+    await page.goto(`${baseUrl}/ido-team`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-testid="ido-team"]');
+    await page.fill('[data-testid="plan-add-input"]', "中央市場");
+    await page.click('[data-testid="plan-add"]');
+    await page.fill(
+      '[data-testid="plan-line-0"]',
+      "毎朝、たくさんの 人が 市場で 買い物を します。",
+    );
+    await page.click('[data-testid="plan-check"]');
+    await page.waitForSelector('[data-testid="plan-story-ok"]');
+    await checkScreen("20_ido_team_story");
+    await page.click('[data-testid="plan-tab-price"]');
+    await page.click('[data-testid="plan-price-1000"]');
+    await checkScreen("20b_ido_team_price");
+    await page.click('[data-testid="plan-tab-shop"]');
+    await checkScreen("20c_ido_team_shop");
 
     // 07. ステージ1 → この場面のことば（予告）＆ ことばカード（★付き含む）
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {

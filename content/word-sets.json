@@ -1059,7 +1059,7 @@
           "id": "chosen"
         },
         {
-          "id": "hikaru"
+          "id": "sosa"
         },
         {
           "id": "kitai"
@@ -1074,43 +1074,43 @@
           "id": "fugokaku"
         },
         {
-          "id": "taiken"
+          "id": "kensaku"
         },
         {
-          "id": "nichiji"
+          "id": "hozon"
         },
         {
           "id": "kojin-joho"
         },
         {
-          "id": "bamen"
+          "id": "settei"
         },
         {
-          "id": "honbun"
+          "id": "henshu"
         },
         {
           "id": "yosu"
         },
         {
-          "id": "gyomu"
+          "id": "kanri"
         },
         {
-          "id": "ketsuron"
+          "id": "kaishibi"
         },
         {
-          "id": "timing"
+          "id": "shuryobi"
         },
         {
-          "id": "fukushu"
+          "id": "gazo"
         },
         {
-          "id": "chumoku"
+          "id": "inai"
         },
         {
-          "id": "shikaku"
+          "id": "kigen"
         },
         {
-          "id": "senmonka"
+          "id": "keitai"
         }
       ],
       "apart": [["gokaku", "fugokaku"]]
@@ -1263,6 +1263,76 @@
         ["kanko", "kankokyaku"],
         ["monogatari", "rekishi"]
       ]
+    },
+    {
+      "id": "w22",
+      "label": "第22週",
+      "title": "物語と 売り方",
+      "case": "自社開発 IDO",
+      "test": 22,
+      "words": [
+        {
+          "id": "hiyo"
+        },
+        {
+          "id": "kau"
+        },
+        {
+          "id": "kimochi"
+        },
+        {
+          "id": "gohoubi"
+        },
+        {
+          "id": "mise"
+        },
+        {
+          "id": "noseru"
+        },
+        {
+          "id": "kimeru"
+        },
+        {
+          "id": "shurui"
+        },
+        {
+          "id": "jijitsu"
+        },
+        {
+          "id": "shiharai"
+        },
+        {
+          "id": "tsuzuki"
+        },
+        {
+          "id": "tokubetsu"
+        },
+        {
+          "id": "annai"
+        },
+        {
+          "id": "taiken"
+        },
+        {
+          "id": "kanban"
+        },
+        {
+          "id": "kaihatsu"
+        },
+        {
+          "id": "honmono"
+        },
+        {
+          "id": "tatemono"
+        },
+        {
+          "id": "yajirushi"
+        },
+        {
+          "id": "osusume"
+        }
+      ],
+      "apart": []
     }
   ]
 }
