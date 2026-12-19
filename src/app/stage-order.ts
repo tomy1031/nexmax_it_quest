@@ -49,7 +49,8 @@ export type StageTab =
   | "ido-chosa"
   | "sekkei"
   | "shiyosho"
-  | "shokudo";
+  | "shokudo"
+  | "card";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
 export type Road = "work" | "life";
@@ -176,6 +177,7 @@ const LINES: readonly Line[] = [
   { tab: "hajimete",   save: "hajimete",    area: "ses",     labelKey: "select.tabHajimete",   icon: "🪪", roof: "#2f7f86", wall: "#eef7f6", kind: "tall" },
   { tab: "shiyosho",   save: "shiyosho",    area: "ses",     labelKey: "select.tabShiyosho",   icon: "🧩", roof: "#5a4fb0", wall: "#f1effb", kind: "tall" },
   { tab: "shokudo",    save: "shokudo",     area: "ses",     labelKey: "select.tabShokudo",    icon: "🍱", roof: "#d9674f", wall: "#fff3ee", kind: "shop" },
+  { tab: "card",       save: "card",        area: "ses",     labelKey: "select.tabCard",       icon: "🪪", roof: "#2f6f86", wall: "#eef6f8", kind: "tall" },
 
   // ── 仕事 ── 受託 Aoba（第10〜12週）
   { tab: 3,            save: "stage3",      area: "aoba",    labelKey: "select.tabStage3",     icon: "🍵", roof: "#479e6c", wall: "#eaf8e5", kind: "shop", adv: "stage3-adv" },

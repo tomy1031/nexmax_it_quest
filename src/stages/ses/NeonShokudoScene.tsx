@@ -9,13 +9,13 @@ import { FLAT, glowMaterial } from "@/factory/kit";
 import { Clouds, Prop, SkyDome } from "@/factory/props";
 import { foodById, shokudoMenu } from "@/lib/foods";
 import { playSfx } from "@/lib/audio";
-import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { cineShot, useCinematic, type CineKey } from "@/stages/ses/cinematic";
 import { cityGeometry } from "@/stages/ses/neon-parts";
-import { NyukanshoNeck } from "@/stages/ses/nyukansho";
+import { NyukanshoCard, NyukanshoNeck, usePassLost } from "@/stages/ses/nyukansho";
 import { moriLook, okudaLook, speaking } from "@/stages/ses/ses-people";
 import {
   BLOCKS,
@@ -78,10 +78,14 @@ import { placePlayer } from "@/three/player";
  *              mori-come・neighbor-ask・overhear・hush・tray-empty・tray-back
  *   居る 人（6人まで）: 奥田さん・森さん・前の 人（アプリ）・となりの テーブルの 人・カウンターの 店員さん・食べて いる 人（画質「軽い」では 出さない）
  * 場面3から 始めた ときは、自分も 奥田さんも 席に すわって いて、テーブルに 料理が ある（決めて いなければ 日替わり定食）。
+ * 「SES：カードが ない！」（card の 場面4。docs/design/19_案件の構成.md §13）でも 使う。昼休みの あとで、前の 人は 席。
+ *   レジの 下の 床に 自分の 入館証が 落ちて いる。押せる 物 lost-card・アップ lost-card・演出 card-pick（拾うと 首に もどる）。
  */
 
 const HALF = Math.PI / 2;
 const LIFT: V3 = [5.0, 0, ROOM.maxZ - 0.5];
+/** カードが ない！: レジの 下の 床に 落ちた 入館証。 */
+const LOST_CARD: V3 = [5.8, 0.012, REGISTER_Z + 0.2];
 const TRAY_STACK = 8;
 
 /** 窓へ 近づき、下の 町を 見下ろして から、遠くへ 上げる（V: 大きな 窓）。 */
@@ -164,6 +168,9 @@ type TrayAt = "none" | "counter" | "carry" | "table" | "returned";
 export function NeonShokudoScene() {
   const [startSection] = useState(() => usePlay.getState().sectionId);
   const late = startSection === "s03-zatsudan";
+  // カードが ない！（場面4。昼休みの あと）
+  const [lostStage] = useState(() => usePlay.getState().stageId === "card");
+  const [cardOnFloor, setCardOnFloor] = useState(lostStage);
   const shots = useMemo<Record<string, Shot>>(
     () => ({
       window: cineShot(WINDOW_VIEW),
@@ -178,6 +185,11 @@ export function NeonShokudoScene() {
       },
       register: { pos: [4.6, 1.55, REGISTER_Z + 1.1], look: [READER[0], 1.0, READER[2]], fov: 46 },
       neighbor: { pos: [0.1, 1.6, -1.35], look: [0.1, 0.85, ROWS[0].z + 0.4], fov: 62 },
+      "lost-card": {
+        pos: [LOST_CARD[0] - 0.5, 0.62, LOST_CARD[2] + 0.42],
+        look: [LOST_CARD[0], 0.02, LOST_CARD[2]],
+        fov: 40,
+      },
     }),
     [],
   );
@@ -197,6 +209,7 @@ export function NeonShokudoScene() {
       register: [READER[0], READER[1] + 0.2, READER[2]],
       "my-seat": [MY_SEAT[0], 1.1, MY_SEAT[2]],
       "tray-return": [RETURN[0], 1.5, RETURN[2]],
+      "lost-card": [LOST_CARD[0], 0.35, LOST_CARD[2]],
     },
     camera: { mode: "follow", distance: 3.4, height: 2.3 },
     bounds: ROOM_BOUNDS,
@@ -219,16 +232,30 @@ export function NeonShokudoScene() {
   const [paid, setPaid] = useState<number | null>(null);
   const [okudaSeated, setOkudaSeated] = useState(late);
   const [moriSeated, setMoriSeated] = useState(false);
-  const [customerSeated, setCustomerSeated] = useState(late);
+  const [customerSeated, setCustomerSeated] = useState(late || lostStage);
   const [neighborTurn, setNeighborTurn] = useState(false);
   const [overhear, setOverhear] = useState(false);
   const [okudaRoute, setOkudaRoute] = useState<Route>({ key: 0, pts: [], face: Math.PI });
   const [moriRoute, setMoriRoute] = useState<Route | null>(null);
   const [customerRoute, setCustomerRoute] = useState<Route>({ key: 0, pts: [], face: HALF });
 
+  // カードが ない！: 拾う までは 首に 入館証が 無い。場面を 出る ときに もどす
+  useEffect(() => {
+    if (!lostStage) return;
+    usePassLost.setState({ lost: true });
+    return () => usePassLost.setState({ lost: false });
+  }, [lostStage]);
+  const myAvatar = useGame((s) => s.avatar);
+  const myName = useGame((s) => s.profile.nickname.trim() || s.profile.name.trim());
+
   useEffect(
     () =>
       onFx((id) => {
+        if (id === "card-pick") {
+          playSfx("ok");
+          setCardOnFloor(false);
+          usePassLost.setState({ lost: false });
+        }
         if (id === "window-view") {
           placePlayer(LIFT[0], LIFT[2] - 0.6, Math.PI);
           playCine("window", WINDOW_VIEW);
@@ -571,6 +598,31 @@ export function NeonShokudoScene() {
       >
         <mesh position={[READER[0], READER[1], READER[2]]}>
           <boxGeometry args={[0.35, 0.4, 0.4]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+
+      {/* カードが ない！: レジの 下に 落ちた 入館証（床に 平らに。押すと 拾う） */}
+      {cardOnFloor && (
+        <group position={LOST_CARD}>
+          <group rotation={[-HALF, 0, 0.5]}>
+            <NyukanshoCard config={myAvatar} name={myName} />
+          </group>
+          {/* 目に つく ように、まわりに うすい 光の 輪 */}
+          <mesh position={[0, -0.004, 0]} rotation={[-HALF, 0, 0]} raycast={() => null}>
+            <ringGeometry args={[0.1, 0.13, 32]} />
+            <meshBasicMaterial color="#ffd166" transparent opacity={0.8} toneMapped={false} />
+          </mesh>
+        </group>
+      )}
+      <Interactable
+        id="lost-card"
+        approach={[LOST_CARD[0] - 0.55, LOST_CARD[2] + 0.1]}
+        marker={[LOST_CARD[0], 0.4, LOST_CARD[2]]}
+        disabled={waiting !== "click:lost-card"}
+      >
+        <mesh position={[LOST_CARD[0], 0.1, LOST_CARD[2]]}>
+          <boxGeometry args={[0.35, 0.2, 0.35]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       </Interactable>

@@ -498,7 +498,7 @@
           "id": "kaiteinai"
         },
         {
-          "id": "sagasu"
+          "id": "point-card"
         },
         {
           "id": "kaito"
@@ -520,6 +520,81 @@
         ["kaitearu", "kaiteinai"],
         ["waribiki", "hangaku"],
         ["ijo", "miman"]
+      ]
+    },
+    {
+      "id": "w8",
+      "label": "第8週",
+      "title": "なくした 時",
+      "case": "SES ネオンモール",
+      "test": 8,
+      "words": [
+        {
+          "id": "nakusu"
+        },
+        {
+          "id": "kidzuku"
+        },
+        {
+          "id": "tomeru"
+        },
+        {
+          "id": "saigoni"
+        },
+        {
+          "id": "hontowa"
+        },
+        {
+          "id": "sugu"
+        },
+        {
+          "id": "saihakko"
+        },
+        {
+          "id": "tabun"
+        },
+        {
+          "id": "tashikani"
+        },
+        {
+          "id": "hokokusho"
+        },
+        {
+          "id": "teishi"
+        },
+        {
+          "id": "kanagu"
+        },
+        {
+          "id": "hirou"
+        },
+        {
+          "id": "sagasu"
+        },
+        {
+          "id": "odoroku"
+        },
+        {
+          "id": "ashita"
+        },
+        {
+          "id": "yoroshii"
+        },
+        {
+          "id": "oshirase"
+        },
+        {
+          "id": "isogashii"
+        },
+        {
+          "id": "issho"
+        }
+      ],
+      "apart": [
+        ["tomeru", "teishi"],
+        ["tabun", "tashikani"],
+        ["sagasu", "hirou"],
+        ["nakusu", "sagasu"]
       ]
     },
     {

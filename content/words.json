@@ -2522,7 +2522,7 @@
     {
       "id": "kizuku",
       "word": "気が つく",
-      "forms": ["気が つきます", "気づく", "気づいたら"],
+      "forms": ["気が つきます"],
       "icon": "👀",
       "img": "kizuku.webp",
       "easy": "ほかの 人が 困って いる ことを、早く 見つける ことです。",
@@ -8591,6 +8591,138 @@
         "where": "SES：仕様書の とおりに 作る"
       },
       "example": "お客さまから 回答が 来ました。"
+    },
+    {
+      "id": "nakusu",
+      "word": "なくす",
+      "forms": ["なくしました", "なくした", "なくして"],
+      "icon": "❓",
+      "easy": "持って いた 物が、どこに あるか 分からなく なる ことです。",
+      "en": "to lose (something)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "入館証を なくしました。どう しますか。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "かぎを なくしたら、すぐ 家の 人に 言います。"
+    },
+    {
+      "id": "kidzuku",
+      "word": "気づく",
+      "forms": ["気づきました", "気づいた", "気づいて"],
+      "icon": "💡",
+      "easy": "見て、「あっ」と 分かる ことです。",
+      "en": "to notice",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "12時55分に 気づきました。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "電車の 中で、かさが ない ことに 気づきました。"
+    },
+    {
+      "id": "kanagu",
+      "word": "金具",
+      "icon": "🔩",
+      "easy": "ひもや かばんに ついて いる、金の 小さい 部品です。",
+      "en": "metal clasp / fitting",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ひもの 金具が 外れて います。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "かばんの 金具が こわれました。"
+    },
+    {
+      "id": "sugu",
+      "word": "すぐ",
+      "icon": "⚡",
+      "easy": "時間を おかないで、今 する ことです。",
+      "en": "right away; immediately",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "すぐ 奥田さんに 言う",
+        "where": "SES：カードが ない！"
+      },
+      "example": "分からない ときは、すぐ 聞きます。"
+    },
+    {
+      "id": "hirou",
+      "word": "拾う",
+      "forms": ["拾った", "拾って", "拾いました"],
+      "icon": "🫳",
+      "easy": "下に 落ちて いる 物を、手で 取る ことです。",
+      "en": "to pick up",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "カードは、拾った 人も 使えます。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "道で さいふを 拾って、交番に とどけました。"
+    },
+    {
+      "id": "saigoni",
+      "word": "最後に",
+      "forms": ["最後は"],
+      "icon": "🔚",
+      "easy": "いちばん あとに、と いう ことです。",
+      "en": "last; at the end",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "最後に 食堂の レジで 使いました。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "最後に、報告書を 書きます。"
+    },
+    {
+      "id": "teishi",
+      "word": "停止",
+      "icon": "⛔",
+      "easy": "止めて、動かない ように した ことです。",
+      "en": "stopped; suspended (deactivated)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "「停止」は、止めて ある ことです。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "古い カードは 停止に なりました。"
+    },
+    {
+      "id": "saihakko",
+      "word": "再発行",
+      "icon": "🔁",
+      "easy": "なくした カードなどを、もう一度 作って もらう ことです。",
+      "en": "reissue",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "入館証の 再発行には、1日 かかります。"
+    },
+    {
+      "id": "tabun",
+      "word": "たぶん",
+      "icon": "🤔",
+      "easy": "はっきり 分からないが、そう 思う ことです。",
+      "en": "probably; maybe",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "たぶん、食堂で 落としました。"
+    },
+    {
+      "id": "tashikani",
+      "word": "確かに",
+      "icon": "✔️",
+      "easy": "まちがい なく、と いう ことです。",
+      "en": "certainly; surely",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "朝は、確かに 首に かけて いました。"
     }
   ]
 }

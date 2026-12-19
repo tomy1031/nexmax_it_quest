@@ -14,7 +14,10 @@
             "frame": "〇〇さん、今 いいですか。",
             "polite": false,
             "need": [
-              { "anyOf": ["ヘンディ"], "fix": "はじめに「ヘンディさん、」と 呼びましょう。" }
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
             ],
             "good": [
               {
@@ -42,7 +45,10 @@
                 ],
                 "fix": "「怪しい」と、何が 問題か 伝えましょう。"
               },
-              { "anyOf": ["メール"], "fix": "何を 見つけたか（メール）を 伝えましょう。" }
+              {
+                "anyOf": ["メール"],
+                "fix": "何を 見つけたか（メール）を 伝えましょう。"
+              }
             ],
             "good": [
               {
@@ -134,7 +140,10 @@
                 ],
                 "fix": "「怪しい」と、何が 問題か 書きましょう。"
               },
-              { "anyOf": ["メール"], "fix": "何が 来たか（メール）を 書きましょう。" }
+              {
+                "anyOf": ["メール"],
+                "fix": "何が 来たか（メール）を 書きましょう。"
+              }
             ],
             "check": "Does it say that a suspicious email has arrived?"
           },
@@ -160,21 +169,38 @@
           }
         ],
         "replies": [
-          { "who": "okuda", "time": "09:21", "text": "分かりました。押しません！" },
+          {
+            "who": "okuda",
+            "time": "09:21",
+            "text": "分かりました。押しません！"
+          },
           {
             "who": "risa",
             "time": "09:22",
             "text": "ありがとう ございます。わたしにも 来て いました。"
           },
-          { "who": "hendy", "time": "09:23", "text": "知らせて くれて、ありがとう！" }
+          {
+            "who": "hendy",
+            "time": "09:23",
+            "text": "知らせて くれて、ありがとう！"
+          }
         ],
         "reactions": [
-          { "emoji": "👍", "who": ["hendy", "okuda", "matsui"] },
-          { "emoji": "🙏", "who": ["risa"] }
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "matsui"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["risa"]
+          }
         ],
         "ladder": {
           "words": ["oshirase", "ayashii"],
-          "look": { "target": "renraku-post-fields", "text": "下の 3つの 型を 見ましょう。" },
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
           "near": "みんなに、何を しないで ほしいか 書きましょう。"
         }
       }
@@ -366,6 +392,242 @@
             "text": "下の 3つの 型を 見ましょう。"
           },
           "near": "送る 前に、みんなに 何を して ほしいか 書きましょう。"
+        }
+      }
+    },
+    {
+      "id": "card",
+      "tell": {
+        "title": "奥田さんに 報告する",
+        "to": "okuda",
+        "situation": "食堂から 戻ったら、入館証が ありません。",
+        "context": "At a client company office (SES work), after lunch at the staff cafeteria, the new employee noticed at 12:55 at the office door that their ID pass (nyukansho) is gone: the clasp of the strap came off. They last used it at the cafeteria register. They now immediately tell their senior Okuda, who sits next to them, face to face, before searching.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、すみません。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["奥田", "おくだ", "オクダ"],
+                "fix": "はじめに「奥田さん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["すみません", "今", "いいですか", "よろしいですか"],
+                "fix": "「すみません。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Okuda by name to start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか",
+            "frame": "〜が ありません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["入館証", "カード", "にゅうかんしょう"],
+                "fix": "何が ないか（入館証）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "ありません",
+                  "ないです",
+                  "ない",
+                  "無い",
+                  "無くし",
+                  "なくし",
+                  "落とし",
+                  "見つかりません",
+                  "見つからない"
+                ],
+                "fix": "入館証が どう なったか 伝えましょう（ありません）。"
+              }
+            ],
+            "check": "Does it clearly say the ID pass (card) is missing / lost?"
+          },
+          {
+            "id": "saigo",
+            "label": "③ 最後に 使った 所",
+            "frame": "最後に 〜で 使いました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["レジ", "食堂", "しょくどう"],
+                "fix": "最後に どこで 使ったか（食堂の レジ）も 伝えましょう。"
+              }
+            ],
+            "check": "Does it say where the pass was last used (the cafeteria register)?"
+          },
+          {
+            "id": "itsu",
+            "label": "④ 気づいた 時間",
+            "frame": "〜時〜分に 気づきました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "12時",
+                  "１２時",
+                  "十二時",
+                  "55分",
+                  "５５分",
+                  "12:55",
+                  "１２：５５",
+                  "さっき",
+                  "今気づき",
+                  "いま気づき"
+                ],
+                "fix": "いつ 気づいたか（12時55分）も 伝えましょう。"
+              }
+            ],
+            "check": "Does it say when they noticed (12:55, just now)?"
+          }
+        ],
+        "model": [
+          "奥田さん、すみません。",
+          "入館証が ありません。",
+          "最後に 食堂の レジで 使いました。",
+          "12時55分に 気づきました。"
+        ],
+        "reply": [
+          "すぐ 言って くれて、ありがとう。",
+          "なくした ことより、すぐ 言う ことが 大事です。",
+          "木村さんに 止めて もらいましょう。"
+        ],
+        "ladder": {
+          "words": ["nakusu", "saigoni"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。何が ありませんか。"
+          },
+          "near": "何が ないか・最後に 使った 所・気づいた 時間を 言います。"
+        }
+      },
+      "post": {
+        "title": "りささんと ヘンディさんに 連絡する",
+        "channel": "ses-neon",
+        "time": "13:20",
+        "context": "At the client company, the new employee lost their ID pass after lunch (noticed at 12:55, the strap clasp came off). They told senior Okuda at once; the client contact Kimura stopped (deactivated) the card, and it was then found under the cafeteria register, so nobody used it. Now they write a short message in the team chat to their own company: sales Risa and senior Hendy.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇さん、〇〇さん、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["りさ", "リサ", "ヘンディ", "みなさん", "皆さん"],
+                "fix": "はじめに「りささん、ヘンディさん、」と 書きましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["ヘンディ", "みなさん", "皆さん"],
+                "fix": "ヘンディさんの 名前も あると いいです。"
+              }
+            ],
+            "check": "Does it address Risa (and Hendy)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか・いつ",
+            "frame": "〜時〜分に、〜が なく なりました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["入館証", "カード", "にゅうかんしょう"],
+                "fix": "何が なく なったか（入館証）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "ありません",
+                  "ないです",
+                  "ない",
+                  "無い",
+                  "無くし",
+                  "なくし",
+                  "落とし",
+                  "見つかりません",
+                  "見つからない",
+                  "なく なり",
+                  "なくなり",
+                  "外れ"
+                ],
+                "fix": "入館証が どう なったか 書きましょう（なく なりました）。"
+              },
+              {
+                "anyOf": [
+                  "12時",
+                  "１２時",
+                  "55分",
+                  "５５分",
+                  "12:55",
+                  "昼",
+                  "食堂の あと",
+                  "食堂のあと",
+                  "今日"
+                ],
+                "fix": "いつ あったか（12時55分）も 書きましょう。"
+              }
+            ],
+            "check": "Does it say the ID pass was lost, and when (around 12:55 / after lunch)?"
+          },
+          {
+            "id": "ima",
+            "label": "③ 今 どう なって いるか",
+            "frame": "〜て もらいました。〜ました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["止め", "とめ", "停止"],
+                "fix": "カードを 止めて もらった ことを 書きましょう。"
+              },
+              {
+                "anyOf": ["見つかり", "見つけ", "みつかり", "みつけ", "ありました", "あった"],
+                "fix": "今 どう なったか（見つかりました）も 書きましょう。"
+              }
+            ],
+            "check": "Does it say the card was stopped by the client and has been found now?"
+          }
+        ],
+        "replies": [
+          {
+            "who": "risa",
+            "time": "13:22",
+            "text": "連絡 ありがとう。木村さんに 電話しますね。"
+          },
+          {
+            "who": "hendy",
+            "time": "13:23",
+            "text": "すぐ 言えて、よかったです！"
+          },
+          {
+            "who": "okuda",
+            "time": "13:24",
+            "text": "止めて もらったので、大丈夫です。"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["risa"]
+          }
+        ],
+        "ladder": {
+          "words": ["renraku", "teishi"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "何が あったか と、今 どう なって いるかを 書きましょう。"
         }
       }
     }

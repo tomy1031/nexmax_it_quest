@@ -682,6 +682,33 @@ async function main() {
     await page.waitForSelector('[data-testid="kumitate-unknown"]');
     await checkScreen("21c_kumitate_kizuku");
 
+    // 22. カードが ない！（奥田さんに 報告・NMチャットで 連絡・報告書。docs/design/19_案件の構成.md §13）
+    await page.goto(`${baseUrl}/stage/card?fast=1&from=s04-renraku`, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    await page.waitForFunction(() => {
+      const p = window.__quest.play();
+      return p.line !== null || p.wordPreview !== null;
+    });
+    if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+      await page.click('[data-testid="word-preview-go"]');
+      await page.waitForFunction(() => window.__quest.play().line !== null);
+    }
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__quest.openPanel("tsutaeru", "card"));
+    await page.waitForSelector('[data-testid="tsutaeru-pick"]');
+    await page.click('[data-testid="tsutaeru-way-write"]');
+    await page.waitForSelector('[data-testid="tsutaeru"][data-way="write"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22_card_tell");
+    await page.evaluate(() => window.__quest.openPanel("nmchat", "post:card"));
+    await page.waitForSelector('[data-testid="renraku-post"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22b_card_post");
+    await page.evaluate(() => window.__quest.openPanel("form", "card-report"));
+    await page.waitForSelector('[data-testid="yform"][data-mode="card-report"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22c_card_report");
+
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "networkidle" });
     await page.waitForTimeout(500);

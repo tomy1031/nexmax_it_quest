@@ -230,6 +230,8 @@ export const panelId = z.enum([
   "shiryo",
   /** 組み立ての 画面（ブロックを 並べて ポイントの 計算を 作り、テストの 表を 流す。mode は build・kizuku・fix。content/kumitate.json。docs/design/19_案件の構成.md §9-3）。 */
   "kumitate",
+  /** 先輩に 伝える（声で 言う・型を 見て 言う・書く。mode は content/renraku.json の id。docs/design/19_案件の構成.md §3）。 */
+  "tsutaeru",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 

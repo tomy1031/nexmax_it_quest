@@ -45,6 +45,7 @@ import skillsheet from "@content/stages/skillsheet.json";
 import hajimete from "@content/stages/hajimete.json";
 import shiyosho from "@content/stages/shiyosho.json";
 import shokudo from "@content/stages/shokudo.json";
+import card from "@content/stages/card.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
@@ -160,6 +161,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   "ido-chosa": "magnifier",
   shiyosho: "memo",
   shokudo: "karaage",
+  card: "idcard",
 };
 
 /** ステージ数ごとの 曲がり道ノード座標（%）。左下の 3D アバターと重ならない 芝生エリアに 配置。 */
@@ -379,6 +381,7 @@ function StageSelectView() {
   const idoChosaOpen = isOpen("ido-chosa");
   const shiyoshoOpen = isOpen("shiyosho");
   const shokudoOpen = isOpen("shokudo");
+  const cardOpen = isOpen("card");
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
@@ -2015,6 +2018,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* SES：カードが ない！（docs/design/19_案件の構成.md §13） */}
+                  {tab === "card" && (
+                    <StageTicketCard
+                      stageNo="card"
+                      badgeKey="select.card"
+                      stageId="card"
+                      stage={card}
+                      stops={CARD_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dff0f4_0%,#f4f8f9_55%,#e3f3ee_100%)]"
+                      badgeBg="bg-[#2f6f86]"
+                      unlocked={cardOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/card?from=${section}` : "/stage/card")
+                      }
+                    />
+                  )}
+
                   {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
                   {tab === "denwa" && (
                     <StageTicketCard
@@ -2637,6 +2659,12 @@ const SHOKUDO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "door", key: "shokudo.stop1" },
   { img: "idcard", key: "shokudo.stop2" },
   { img: "chat", key: "shokudo.stop3" },
+];
+
+const CARD_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "idcard", key: "card.stop1" },
+  { img: "speak", key: "card.stop2" },
+  { img: "memo", key: "card.stop3" },
 ];
 
 const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [
