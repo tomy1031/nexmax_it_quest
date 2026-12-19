@@ -2107,6 +2107,8 @@ function StageSelectView() {
                         navigate(section ? `/stage/kisha?from=${section}` : "/stage/kisha")
                       }
                     />
+                  )}
+
                   {/* 自社開発：物語と 売り方（企画シート。docs/design/19_案件の構成.md §25） */}
                   {tab === "ido-kikaku" && (
                     <>

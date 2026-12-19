@@ -130,9 +130,9 @@ export function App() {
             )}
           </Route>
           <Route path="/ido-team">
-            <NeedSetup>
+            <NeedExperience setup>
               <IdoTeamScreen />
-            </NeedSetup>
+            </NeedExperience>
           </Route>
           <Route path="/certificate/:id">
             {(params) => <CertificatePage stageId={params.id} />}

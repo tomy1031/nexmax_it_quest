@@ -111,6 +111,7 @@ const areaPics: { file: string; what: string }[] = [
     what: "自社開発 IDO: 今は 週末の 町2と 同じ 建物。お城の 屋根と スマホの 看板の ある 観光の 案内所",
   },
   { file: "bg-area-ido.webp", what: "自社開発 IDO: お城の 石垣と 門の 前の 広場（背景）" },
+  {
     file: "district-marine.webp",
     what: "受託 %client%: 今は たのまれた 仕事と 同じ 高い ビル。夜も 窓に 明かりの ある 紺色の 事務所の ビル",
   },

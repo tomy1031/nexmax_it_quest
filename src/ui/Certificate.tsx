@@ -160,6 +160,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     stage: "kisha.certStage",
     body: "kisha.certBody",
     words: kisha.words,
+  },
   "ido-kikaku": {
     stage: "idoKikaku.certStage",
     body: "idoKikaku.certBody",

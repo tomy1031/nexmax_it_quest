@@ -170,7 +170,6 @@ export function MeetingRoomScene() {
 
   const sectionId = usePlay((s) => s.sectionId);
   // SES の ステージ（スキルシートと 面接）: 山本社長・チームの 人・Aoba の 白板は 出さない
-  const ses = usePlay((s) => s.stageId === "skillsheet");
   // 整理と 見積もり（aoba-seiri）: 山本社長は いない。白板は 3つの 列（docs/design/19_案件の構成.md §15）
   const seiri = usePlay((s) => s.stageId === "aoba-seiri");
   // SES の ステージ（スキルシートと 面接・帰社日）: 山本社長・チームの 人・Aoba の 白板は 出さない

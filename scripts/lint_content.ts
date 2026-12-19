@@ -76,7 +76,6 @@ import {
   renrakuFile,
   seiriFile,
   sekkeiFile,
-  kumitateFile,
   testFile,
   youkenFile,
   type Beat,
