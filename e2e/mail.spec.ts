@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -232,7 +233,7 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/mail-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

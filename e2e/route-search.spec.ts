@@ -1,3 +1,4 @@
+import { passWordPreview } from "./helpers";
 import { expectItinerary, searchCommute } from "./navigation-helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -82,7 +83,7 @@ async function until(page: Page, stop: (state: Play) => boolean) {
   while (Date.now() < deadline) {
     const p = await play(page);
     if (stop(p)) return p;
-    if (p.wordPreview) await page.getByTestId("word-preview-go").click();
+    if (p.wordPreview) await passWordPreview(page);
     else if (p.wordCheck) await quest(page, "closeWords");
     else if (p.tip) await page.getByTestId("tip-close").click();
     // 日付と 時間の 札（前の 日の 夜・次の 朝の はじめ）
@@ -269,9 +270,8 @@ test("任意地図と大阪の路線を見ても、入力と選択とフォー�
   await expect(reference).toBeFocused();
   await expect(input).toHaveValue("あわざ");
   await page.getByTestId("nav-place").click();
-  await page.getByTestId("nav-directions").click();
   await page.getByTestId("nav-walk").click();
-  await expect(page.getByRole("status").filter({ hasText: "電車" })).toBeVisible();
+  await expect(page.getByTestId("nav-mode-alert")).toContainText("電車");
   await expect(page.getByTestId("nav-result")).toHaveCount(0);
   await page.getByTestId("nav-train").click();
   await page.getByTestId("nav-result").click();

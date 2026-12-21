@@ -177,7 +177,8 @@ describe("読みの 中身（academy で 起きた 読みちがいを くり返�
 
   it("「生き残った」は いきのこった", () => {
     const line = UI_LINES.find((item) => /生き残った/.test(item.text))!;
-    expect(readingOf(line.text, "生き残")).toBe("いきのこ");
+    expect(readingOf(line.text, "生")).toBe("い");
+    expect(readingOf(line.text, "残")).toBe("のこ");
   });
 
   it("「警告」は けいこく、「個」は こ", () => {

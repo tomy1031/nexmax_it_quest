@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -89,7 +90,7 @@ test("銀行で 口座を 作る ステージを 最初から 最後まで 通�
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/ginko-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

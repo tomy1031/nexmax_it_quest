@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { openStage } from "./helpers";
+import { openStage, passWordPreview } from "./helpers";
 
 /**
  * 仕事「チャットで 質問：エラーを 先輩に 聞く」（docs/design/09_チケットと朝礼.md §12）を 最初から 最後まで 通す。
@@ -170,7 +170,7 @@ test("チャットで 先輩に 質問する ステージを 最初から 最後
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/shitsumon-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

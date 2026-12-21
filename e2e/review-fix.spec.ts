@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -58,7 +59,7 @@ async function advanceUntil(page: Page, stop: (p: Play) => boolean) {
   while (Date.now() < deadline) {
     const p = await play(page);
     if (stop(p)) return p;
-    if (p.wordPreview) await page.getByTestId("word-preview-go").click();
+    if (p.wordPreview) await passWordPreview(page);
     else if (p.wordCheck) await quest(page, "closeWords");
     else if (p.tip) await page.getByTestId("tip-close").click();
     else if (p.verdict || p.line) await quest(page, "advance");

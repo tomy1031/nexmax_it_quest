@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -50,7 +51,7 @@ async function start(page: Page) {
     .poll(
       async () => {
         const p = await play(page);
-        if (p.wordPreview) await page.getByTestId("word-preview-go").click();
+        if (p.wordPreview) await passWordPreview(page);
         return Boolean(p.line || p.waitingFor);
       },
       { timeout: 120_000 },

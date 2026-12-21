@@ -2791,7 +2791,7 @@ function StageTicketCard({
           </span>
           {isOptionalStageExperience(stageId) && (
             <span
-              className="text-ink rounded-full bg-white/90 px-2.5 pt-1 pb-0.5 text-xs font-bold"
+              className="text-ink rounded-full bg-white/90 px-2.5 pt-2 pb-1 text-xs leading-snug font-bold"
               data-testid="optional-experience-badge"
             >
               <RubyText text={t("experience.optional")} />

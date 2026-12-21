@@ -1,12 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 
-export async function searchCommute(page: Page, query = "あわざ", referenceOnly = false) {
+export async function searchCommute(page: Page, query = "ネクストメイク", referenceOnly = false) {
   await expect(page.getByTestId("nav-result")).toHaveCount(0);
   await page.getByTestId("nav-destination").fill(query);
   await page.getByTestId("nav-place").click();
-  await page.getByTestId("nav-directions").click();
-  await expect(page.getByTestId("nav-result")).toHaveCount(0);
-  await page.getByTestId("nav-train").click();
   await expect(page.getByTestId(referenceOnly ? "nav-details" : "nav-result")).toBeVisible();
 }
 
@@ -27,7 +24,7 @@ export async function expectItinerary(page: Page) {
     [3, ["中央線", "1駅"]],
     [4, ["阿波座"]],
     [5, ["歩きます"]],
-    [6, ["会社"]],
+    [6, ["ネクストメイク"]],
   ] as const) {
     const labelText = await steps.nth(index).evaluate((item) => {
       const copy = item.cloneNode(true) as HTMLElement;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -177,7 +178,7 @@ test("見つけたら、伝えて、知らせる を 最初から 最後まで �
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/security2-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

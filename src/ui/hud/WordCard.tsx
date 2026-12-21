@@ -304,7 +304,7 @@ export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
                   <div className="mt-1 flex flex-col items-start gap-1">
                     <button
                       type="button"
-                      className="rounded-full bg-[#5c463a] px-2.5 pt-1.5 pb-1 text-xs leading-snug font-extrabold text-white hover:brightness-110"
+                      className="rounded-full bg-[#5c463a] px-3 pt-2.5 pb-1 text-xs leading-snug font-extrabold text-white hover:brightness-110"
                       onClick={() => setOpenUsedId(showUsedEn ? null : word.id)}
                       aria-expanded={showUsedEn}
                       data-testid="word-used-en-btn"
@@ -349,7 +349,7 @@ export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
                   <div className="mt-1 flex flex-col items-start gap-1">
                     <button
                       type="button"
-                      className="rounded-full bg-[#5c463a] px-2.5 pt-1.5 pb-1 text-xs leading-snug font-extrabold text-white hover:brightness-110"
+                      className="rounded-full bg-[#5c463a] px-3 pt-2.5 pb-1 text-xs leading-snug font-extrabold text-white hover:brightness-110"
                       onClick={() => setOpenExampleId(showExampleEn ? null : word.id)}
                       aria-expanded={showExampleEn}
                       data-testid="word-example-en-btn"

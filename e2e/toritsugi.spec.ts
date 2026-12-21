@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { micReady } from "./helpers";
+import { micReady, passWordPreview } from "./helpers";
 
 /**
  * 2日目の 朝「電話の 取り次ぎ」（docs/design/12_1日目の流れ.md §1-10-1）を 最初から 最後まで 通す。
@@ -203,7 +203,7 @@ async function runStage(page: Page, voice: boolean) {
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/toritsugi-${tag}-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

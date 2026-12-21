@@ -41,7 +41,7 @@ export function AdvancedStageCard({
         <h3 id={heading} className="text-ink text-base font-extrabold">
           <RubyText text={t("select.challenge.heading")} />
         </h3>
-        <span className="rounded-full bg-[#f5debb] px-2.5 py-0.5 text-xs leading-relaxed font-extrabold text-[#603529]">
+        <span className="rounded-full bg-[#f5debb] px-2.5 pt-2 pb-1 text-xs leading-snug font-extrabold text-[#603529]">
           <RubyText text={t("select.challenge.optional")} />
         </span>
       </div>

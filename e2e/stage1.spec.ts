@@ -1,6 +1,6 @@
 import { searchCommute } from "./navigation-helpers";
 import { expect, test, type Page } from "@playwright/test";
-import { micReady, tapMic } from "./helpers";
+import { enterPlanetArea, micReady, passWordPreview, tapMic } from "./helpers";
 import { playShachoLines } from "./shacho-common";
 import { fillJikoPrep } from "./jiko-common";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -112,7 +112,7 @@ async function handleWords(
       await page.screenshot({ path: `${SHOTS}/words-preview-${p.sectionId}.png` });
     }
     log.previews += 1;
-    await page.getByTestId("word-preview-go").click();
+    await passWordPreview(page);
     await expect(page.getByTestId("word-preview")).toHaveCount(0);
     return true;
   }
@@ -462,7 +462,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.getByTestId("cert-close").click();
           await page.waitForURL("**/stages");
           // ステージ選択は 大阪の 星から 始まる。入社の 日の エリアに 入る
-          await page.getByTestId("area-tab-join").click();
+          await enterPlanetArea(page, "join");
           // クリアすると 次の ステージ（ランチ）が 選ばれるので、入社初日を 選び直して 見る
           // 遅い 機械では、星から エリアの 画面に 切りかわるまで 5秒を こえる ことが ある
           await expect(page.getByTestId("stage-tab-1")).toBeVisible({ timeout: 30000 });

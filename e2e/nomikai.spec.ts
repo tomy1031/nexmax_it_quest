@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady, tapMic } from "./helpers";
+import { enterPlanetArea, micReady, passWordPreview, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -64,12 +64,12 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
 
   // 町の 生活。たのまれた 仕事（勤怠）を 終える 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
-  await page.getByTestId("area-tab-town1").click();
+  await enterPlanetArea(page, "town1");
   await page.getByTestId("stage-tab-nomikai").click();
   await expect(page.getByTestId("stage-card-nomikai")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("nomikai-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-town1").click();
+  await enterPlanetArea(page, "town1");
   await page.getByTestId("stage-tab-nomikai").click();
   await expect(page.getByTestId("nomikai-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -97,7 +97,7 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/nomikai-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

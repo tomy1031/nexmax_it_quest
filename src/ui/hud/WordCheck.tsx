@@ -129,7 +129,7 @@ function CheckCard({ ids }: { ids: string[] }) {
             {word?.en && (
               <button
                 type="button"
-                className="btn btn-sub rounded-full px-3 pt-1.5 pb-1 text-xs leading-snug"
+                className="btn btn-sub rounded-full px-3 pt-2.5 pb-1 text-xs leading-snug"
                 onClick={toggleEnHint}
                 aria-expanded={showEnHint}
                 data-testid="word-check-en-hint"
