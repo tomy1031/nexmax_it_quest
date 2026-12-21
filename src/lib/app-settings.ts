@@ -49,11 +49,17 @@ interface Row {
   listen_unlock?: unknown;
 }
 
-const readRows = (select: string, signal?: AbortSignal) =>
-  fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=${select}&id=eq.true`, {
+async function readRows(select: string, signal?: AbortSignal): Promise<Row[] | null> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=${select}&id=eq.true`, {
     headers: { apikey: SUPABASE_ANON_KEY },
     signal,
   });
+  if (!res.ok) {
+    await res.text?.().catch(() => "");
+    return null;
+  }
+  return (await res.json()) as Row[];
+}
 
 export async function loadAppSettings(): Promise<void> {
   const fake = fakeProgress();
@@ -67,11 +73,11 @@ export async function loadAppSettings(): Promise<void> {
     // 列 open_until・listen_unlock が まだ DB に 無い ときは 400 が 返る。そのときは 前の 列だけで 読み直す
     // （先生の 名前まで 読めなく ならないように。supabase/migrations/20261207000000_itquest_progress.sql・
     // 20261214000000_itquest_listen_unlock.sql）
-    let res = await readRows("teacher_name,teacher_reading,open_until,listen_unlock");
-    if (!res.ok) res = await readRows("teacher_name,teacher_reading,open_until");
-    if (!res.ok) res = await readRows("teacher_name,teacher_reading");
-    if (!res.ok) return;
-    const rows = (await res.json()) as Row[];
+    const rows =
+      (await readRows("teacher_name,teacher_reading,open_until,listen_unlock")) ??
+      (await readRows("teacher_name,teacher_reading,open_until")) ??
+      (await readRows("teacher_name,teacher_reading"));
+    if (!rows) return;
     const row = rows[0];
     if (!row) return;
     if (!fake && "open_until" in row)
@@ -102,9 +108,8 @@ export async function fetchOpenUntil(timeoutMs = 2000): Promise<Record<string, s
   const ctl = new AbortController();
   const timer = window.setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const res = await readRows("open_until", ctl.signal);
-    if (!res.ok) return useAppSettings.getState().openUntil;
-    const rows = (await res.json()) as Row[];
+    const rows = await readRows("open_until", ctl.signal);
+    if (!rows) return useAppSettings.getState().openUntil;
     const v = cleanOpenUntil(rows[0]?.open_until);
     useAppSettings.setState({ openUntil: v });
     return v;
@@ -155,9 +160,8 @@ export async function fetchListenUnlock(timeoutMs = 2500): Promise<string> {
   const ctl = new AbortController();
   const timer = window.setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const res = await readRows("listen_unlock", ctl.signal);
-    if (!res.ok) return useAppSettings.getState().listenUnlock;
-    const rows = (await res.json()) as Row[];
+    const rows = await readRows("listen_unlock", ctl.signal);
+    if (!rows) return useAppSettings.getState().listenUnlock;
     const raw = rows[0]?.listen_unlock;
     const v = isUnlockHash(raw) ? raw : "";
     useAppSettings.setState({ listenUnlock: v });

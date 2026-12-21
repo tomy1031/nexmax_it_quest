@@ -18,6 +18,7 @@ import { Noren, VSign } from "@/factory/town-parts";
 import { ContactShadow, WallAoStrip } from "@/factory/wood-texture";
 import { WhySpot } from "@/three/WhySpot";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { addWorldBoxUv, texturedFlatMaterial } from "@/factory/surface-textures";
 import { AR_RUBY, FONT_FAMILY, drawRuby } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
 
@@ -137,15 +138,17 @@ const SHRINE_X = 2;
 
 /** 地面（あたたかいクリーム歩道・やわらかラベンダースレート車道・点字ブロック・タイルの目地）。 */
 function Ground() {
-  const geo = useMemo(() => {
+  const { geo, roadGeo } = useMemo(() => {
     const walk = "#f2ead8";
     const curb = "#cdc7bc";
     const road = "#767b90";
-    const parts = [
-      box(260, 0.1, 200, "#dbd5c8", { pos: [20, -0.06, 0] }),
+    const roadParts = [
       // 車道（やわらかなパステルスレート＋ほんのり明るい中央ハイライト）
       box(48, 0.04, 7.4, road, { pos: [3.7, -0.02, 7.0] }),
       box(8.6, 0.04, 92, "#6f7489", { pos: [32, -0.02, 0] }),
+    ];
+    const parts = [
+      box(260, 0.1, 200, "#dbd5c8", { pos: [20, -0.06, 0] }),
       box(44, 0.05, 0.12, "#fafcff", { pos: [3.7, 0.0, 7.0] }),
       box(0.12, 0.05, 34, "#fafcff", { pos: [32, 0.0, 28] }),
       box(0.12, 0.05, 40, "#fafcff", { pos: [32, 0.0, -24] }),
@@ -205,9 +208,18 @@ function Ground() {
     dots(37.6, 1.2);
     strip(37.9, 41.9, 1.2);
     dots(42.2, 1.2);
-    return merge(parts);
+    return {
+      geo: merge(parts),
+      roadGeo: addWorldBoxUv(merge(roadParts), 2.2),
+    };
   }, []);
-  return <mesh geometry={geo} material={FLAT} raycast={() => null} />;
+  const roadMat = useMemo(() => texturedFlatMaterial("asphalt.webp", { roughness: 0.88 }), []);
+  return (
+    <>
+      <mesh geometry={geo} material={FLAT} raycast={() => null} />
+      <mesh geometry={roadGeo} material={roadMat} raycast={() => null} />
+    </>
+  );
 }
 
 /** 建物・縁石・駐車車両・桜並木の足元に落ちる やわらかい軽量コンタクト影。 */
