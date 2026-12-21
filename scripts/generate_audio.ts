@@ -358,7 +358,7 @@ function encodeMp3(pcm: Buffer, outPath: string): Buffer {
       "-b:a",
       "48k",
       "-af",
-      "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.08:start_threshold=-45dB,areverse",
+      "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-55dB,areverse,silenceremove=start_periods=1:start_silence=0.12:start_threshold=-60dB,areverse",
       outPath,
     ],
     { input: pcm, stdio: ["pipe", "ignore", "ignore"] },
