@@ -3243,6 +3243,7 @@
     "home.calNoteEve": "あしたは 入社式",
     "hud.dialogueAudio": "読み上げ",
     "hud.dialogueAudioMuted": "音なし",
+    "hud.speakSpeed": "読む 速さ",
     "hud.objectiveHideHint": "ヒントを とじる",
     "loading.sceneError": "画面が 出ませんでした",
     "loading.sceneExit": "ステージを 選ぶ",

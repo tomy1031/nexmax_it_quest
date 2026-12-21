@@ -89,6 +89,18 @@
           "target": "pc"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "こんばんは！ ぼくは ネクマックスです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "これは NMChat です。会社の チャットです。"
+        },
+        {
           "t": "objective",
           "text": "#onboarding を 開いて、ヘンディさんの メッセージを 読もう"
         },
@@ -124,12 +136,6 @@
         },
         {
           "t": "clear-objective"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "明日も 駅で 地図を 見られます。"
         },
         {
           "t": "word-check"
@@ -179,6 +185,10 @@
         {
           "t": "focus",
           "target": "alarm"
+        },
+        {
+          "t": "pause",
+          "ms": 1400
         },
         {
           "t": "say",
@@ -238,7 +248,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "hello",
-          "text": "おはようございます！ ぼくは ネクマックスです。"
+          "text": "おはようございます！"
         },
         {
           "t": "say",
@@ -288,12 +298,6 @@
         {
           "t": "focus",
           "target": "pc"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "これは NMChat です。会社の チャットです。"
         },
         {
           "t": "objective",

@@ -632,6 +632,8 @@ interface SettingsState {
   sound: boolean;
   /** 自動読み上げの明示設定。保存キーは互換性のため維持。空のIDはログインしていない人。 */
   teacherDialogueAudio: Record<string, boolean>;
+  /** 読み上げの 速さ（初期値 0.75倍）。 */
+  speakSpeed?: 0.75 | 1 | 1.25;
   /** やることリストで、できたものを かくす。 */
   hideDoneTodos?: boolean;
   /** 右上のメモを大きく出す。 */
@@ -653,6 +655,7 @@ export const useSettings = create<SettingsState>()(
       textScale: 1,
       sound: true,
       teacherDialogueAudio: {},
+      speakSpeed: 0.75,
       setSettings: (s) => set(s),
     }),
     {
