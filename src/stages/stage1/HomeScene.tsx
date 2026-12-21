@@ -6,6 +6,7 @@ import { onFx } from "@/stages/events";
 import { probes, usePlay } from "@/stages/play-store";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { addWorldBoxUv, texturedFlatMaterial } from "@/factory/surface-textures";
 import { JpProp } from "@/factory/jp-props";
 import { Prop } from "@/factory/props";
 import { LaptopScreen } from "@/factory/small-parts";
@@ -24,7 +25,7 @@ import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect } from "@/three/layout";
-import { homeFinishes, quilt } from "./home-finishes";
+import { homeFinishes, quilt, quiltMaterial } from "./home-finishes";
 
 /**
  * 自宅（朝）。1K の部屋（tomy さん 2026-11-23「ソファ、テレビ、簡易キッチン、風呂やトイレ、玄関があったり、生活感のあるように」）。
@@ -314,8 +315,10 @@ export function HomeScene({
       box(0.07, 2.05, 0.95, "#b58b62", { pos: [3.17, 1.0, 1.4] }),
       box(0.05, 0.05, 0.14, "#e6c45c", { pos: [3.12, 1.0, 1.08] }),
     ];
-    return merge(p);
+    return addWorldBoxUv(merge(p), 1.5);
   }, [low]);
+  const roomMat = useMemo(() => texturedFlatMaterial("wallpaper.webp", { roughness: 0.85 }), []);
+  const linenMat = useMemo(() => quiltMaterial(), []);
   useEffect(() => () => room.dispose(), [room]);
 
   return (
@@ -338,7 +341,7 @@ export function HomeScene({
         <Lights preset={rain ? "rain" : "room"} />
       )}
       <color attach="background" args={[dark ? "#3d4a72" : "#d8f3ff"]} />
-      <mesh geometry={room} material={FLAT} />
+      <mesh geometry={room} material={roomMat} />
       {/* 軽量な木目フローリング（部屋＋ろうか） */}
       <WoodFloor
         variant="maple"
@@ -478,7 +481,7 @@ export function HomeScene({
         </Interactable>
       )}
       {/* 起床後も同じ掛け布団。就寝時だけ足元を持ち上げる。 */}
-      <mesh geometry={linen} position={[BED[0], 0, 0]} material={FLAT} raycast={() => null} />
+      <mesh geometry={linen} position={[BED[0], 0, 0]} material={linenMat} raycast={() => null} />
 
       {/* 目覚まし時計（画面は 手前 +z を向く）。アップの間は歩けないので、その場で合図を出す */}
       <Interactable

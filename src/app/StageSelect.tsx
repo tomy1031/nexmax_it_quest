@@ -105,12 +105,10 @@ const AREA_BG_IMG: Record<AreaTheme, string> = {
   tickets: "img/ui/bg-area-work.webp",
   protect: "img/ui/bg-area-team.webp",
   request: "img/ui/bg-area-work.webp",
-  // ネオンモールの 絵は まだ 無い。会社の 絵を 借りる
-  ses: "img/ui/bg-area-work.webp",
-  aoba: "img/ui/bg-area-team.webp",
+  ses: "img/ui/bg-area-ses.webp",
+  aoba: "img/ui/bg-area-aoba.webp",
   deliver: "img/ui/bg-area-work.webp",
-  // 自社開発 IDO の 絵は まだ 無い。町の 生活の 絵を 借りる
-  ido: "img/ui/bg-area-life.webp",
+  ido: "img/ui/bg-area-ido.webp",
   town1: "img/ui/bg-area-life.webp",
   town2: "img/ui/bg-area-kurashi.webp",
   town3: "img/ui/bg-area-life.webp",

@@ -1,8 +1,10 @@
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { JpProp } from "@/factory/jp-props";
-import { block, box, FLAT, merge, stairs } from "@/factory/kit";
+import { block, box, merge, stairs } from "@/factory/kit";
 import { Many, PASTEL_SAKURA, Prop, SkyDome } from "@/factory/props";
+import { addWorldBoxUv, surfaceTexture, texturedFlatMaterial } from "@/factory/surface-textures";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Board } from "@/stages/life/InariScene";
@@ -135,12 +137,38 @@ export function OsakaCastleScene() {
   const waiting = usePlay((s) => s.waitingFor);
   const line = usePlay((s) => s.line);
   const low = useSettings((st) => st.quality) === "low";
-  const ground = useMemo(() => groundGeometry(), []);
-  const walls = useMemo(() => wallGeometry(), []);
-  const gate = useMemo(() => gateGeometry(), []);
-  const inner = useMemo(() => innerGeometry(), []);
-  const tower = useMemo(() => towerGeometry(), []);
-  const water = useMemo(() => waterGeometry(), []);
+  const ground = useMemo(() => addWorldBoxUv(groundGeometry(), 2.4), []);
+  const walls = useMemo(() => addWorldBoxUv(wallGeometry(), 2.2), []);
+  const gate = useMemo(() => addWorldBoxUv(gateGeometry(), 1.6), []);
+  const inner = useMemo(() => addWorldBoxUv(innerGeometry(), 2.2), []);
+  const tower = useMemo(() => addWorldBoxUv(towerGeometry(), 1.6), []);
+  const water = useMemo(() => addWorldBoxUv(waterGeometry(), 3.2), []);
+
+  const gravelMat = useMemo(() => texturedFlatMaterial("gravel.webp", { roughness: 0.9 }), []);
+  const stoneMat = useMemo(
+    () => texturedFlatMaterial("castle-stone.webp", { roughness: 0.88 }),
+    [],
+  );
+  const kawaraMat = useMemo(() => texturedFlatMaterial("kawara.webp", { roughness: 0.8 }), []);
+  const waterMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const waterMap = useMemo(() => {
+    const tex = surfaceTexture("water-ripple.webp").clone();
+    tex.needsUpdate = true;
+    return tex;
+  }, []);
+  useEffect(() => () => waterMap.dispose(), [waterMap]);
+  const animateWater =
+    !low &&
+    !(
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    );
+  useFrame(({ clock }) => {
+    const map = waterMatRef.current?.map;
+    if (!animateWater || !map) return;
+    const t0 = clock.elapsedTime;
+    map.offset.set((t0 * 0.03) % 1, Math.sin(t0 * 0.4) * 0.04);
+  });
 
   const pines = TREES.filter((tr) => tr.kind === "pine");
   const cherries = TREES.filter((tr) => tr.kind === "cherry");
@@ -149,13 +177,21 @@ export function OsakaCastleScene() {
     <>
       <Lights preset="day" />
       <SkyDome />
-      <mesh geometry={ground} material={FLAT} raycast={() => null} />
+      <mesh geometry={ground} material={gravelMat} raycast={() => null} />
       <WalkSurface size={[26, 31]} center={[0, -4.5]} />
-      <mesh geometry={water} material={WATER_MAT} raycast={() => null} />
-      <mesh geometry={walls} material={FLAT} raycast={() => null} />
-      <mesh geometry={gate} material={FLAT} raycast={() => null} />
-      <mesh geometry={inner} material={FLAT} raycast={() => null} />
-      <mesh geometry={tower} material={FLAT} raycast={() => null} />
+      <mesh geometry={water} raycast={() => null}>
+        <meshStandardMaterial
+          ref={waterMatRef}
+          color="#6fb2cf"
+          map={waterMap}
+          roughness={0.32}
+          metalness={0.06}
+        />
+      </mesh>
+      <mesh geometry={walls} material={stoneMat} raycast={() => null} />
+      <mesh geometry={gate} material={kawaraMat} raycast={() => null} />
+      <mesh geometry={inner} material={stoneMat} raycast={() => null} />
+      <mesh geometry={tower} material={kawaraMat} raycast={() => null} />
 
       {/* 門の 上の 名前の 札（大阪城） */}
       <Board
@@ -239,12 +275,6 @@ export function OsakaCastleScene() {
     </>
   );
 }
-
-const WATER_MAT = new THREE.MeshStandardMaterial({
-  color: "#6fb2cf",
-  roughness: 0.35,
-  metalness: 0.05,
-});
 
 /** 道の 帯（まっすぐな 線を 幅の ある 板に する）。 */
 function roadStrip(

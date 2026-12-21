@@ -443,19 +443,30 @@ function civic(c: Craft) {
   c.drum(0, 0.943, 0, 0.025, 0.065, gold, 6);
 }
 
-/** 建物の 形（#54 で 描いた 8つ。札の 絵 public/img/ui/district-<形>.webp と 同じ）。 */
+/** 建物の 形（札の 絵 public/img/ui/district-<形>.webp と 同じ）。 */
 export type DistrictLook =
-  "day1" | "day1pm" | "week1" | "week1end" | "week2" | "weekend2" | "week3" | "later";
+  | "day1"
+  | "day1pm"
+  | "week1"
+  | "week1end"
+  | "week2"
+  | "weekend2"
+  | "week3"
+  | "later"
+  | "request"
+  | "aoba"
+  | "deliver"
+  | "ido";
 /** エリアごとの 建物の 形（src/app/stage-order.ts の AREA_DEFS の iconImg と 合わせる）。 */
 export const districtLookOf: Record<AreaTheme, DistrictLook> = {
   join: "day1",
   tickets: "day1pm",
   protect: "later",
-  request: "day1pm",
+  request: "request",
   ses: "week1end",
-  aoba: "day1",
-  deliver: "later",
-  ido: "weekend2",
+  aoba: "aoba",
+  deliver: "deliver",
+  ido: "ido",
   town1: "week1",
   town2: "week3",
   town3: "week2",
@@ -470,6 +481,10 @@ const lookSize: Record<DistrictLook, [number, number]> = {
   weekend2: [0.55, 1.14],
   week3: [0.52, 1],
   later: [0.515, 1.08],
+  request: [0.515, 1.0],
+  aoba: [0.515, 0.96],
+  deliver: [0.515, 0.98],
+  ido: [0.53, 1.06],
 };
 /** 場所ごとの 向き（yaw）。前の 8つの 場所の 向きは そのまま。 */
 const districtYaw: Record<AreaTheme, number> = {
@@ -545,6 +560,39 @@ export function districtFront(c: Craft, id: AreaTheme) {
       c.drum(0.219, 0.669, 0, 0.105, 0.19, "#ef5c35", 8, 0.084);
       c.drum(0.219, 0.86, 0, 0.11, 0.093, lamp, 8, 0.059);
       c.drum(0.219, 0.955, 0, 0.016, 0.163, "#2f5464", 6);
+      break;
+    case "request":
+      office(c, 1, "#57a89f");
+      c.box(-0.07, 0.62, 0.295, 0.23, 0.25, 0.055, "#f7d469");
+      for (const dy of [-0.045, 0, 0.045]) c.pane(-0.08, 0.61 + dy, 0.325, 0.12, 0.018, "#c78c28");
+      c.box(0.08, 0.56, 0.318, 0.16, 0.16, 0.05, "#e6b447", 0.86, 0.045);
+      c.pane(0.08, 0.56, 0.346, 0.11, 0.11, ivory);
+      c.beam([0.08, 0.56, 0.352], [0.08, 0.6, 0.352], 0.016, "#7b5a24");
+      c.beam([0.08, 0.56, 0.352], [0.115, 0.56, 0.352], 0.016, "#7b5a24");
+      break;
+    case "aoba":
+      office(c, 2, "#3f5368");
+      c.box(0, 0.355, 0.325, 0.28, 0.095, 0.045, ivory);
+      c.beam([-0.01, 0.34, 0.354], [-0.075, 0.405, 0.354], 0.036, "#5fa84e");
+      c.beam([0.005, 0.34, 0.356], [0.08, 0.41, 0.356], 0.042, "#79bf5e");
+      break;
+    case "deliver":
+      office(c, 1, "#3b7b82", 3);
+      c.box(-0.24, 0.135, 0.285, 0.24, 0.21, 0.06, "#4d6473");
+      c.pane(-0.24, 0.12, 0.318, 0.19, 0.16, "#2c3945");
+      c.box(-0.31, 0.055, 0.36, 0.085, 0.08, 0.085, "#d8a15d");
+      c.box(-0.22, 0.05, 0.37, 0.075, 0.07, 0.075, "#c98f4b");
+      c.box(-0.27, 0.125, 0.362, 0.07, 0.065, 0.07, "#e2b06d");
+      break;
+    case "ido":
+      c.box(0, 0.19, 0, 0.76, 0.34, 0.56, ivory, 0.84, 0.02);
+      entrance(c, 0.28, 0.26, "#8c623e");
+      eaves(c, 0.35, 0.96, 0.74, 0.14, "#5fb59c", "#357868");
+      c.box(0, 0.53, 0, 0.5, 0.19, 0.38, ivory);
+      glass(c, 0.53, 0.38, 0.1, 0.193, 3, 2);
+      eaves(c, 0.62, 0.7, 0.54, 0.14, "#5fb59c", "#357868");
+      c.box(0.24, 0.13, 0.37, 0.13, 0.22, 0.036, "#7ab4d9", 0.86, 0.015);
+      c.pane(0.24, 0.135, 0.391, 0.098, 0.165, "#dff3ff");
       break;
   }
 }

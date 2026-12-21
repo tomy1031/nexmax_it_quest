@@ -8985,7 +8985,8 @@
         "en": "It is calculating the consumption tax twice."
       },
       "example": "1,000円の 消費税は 100円です。",
-      "exampleEn": "The consumption tax on 1,000 yen is 100 yen."
+      "exampleEn": "The consumption tax on 1,000 yen is 100 yen.",
+      "img": "shohizei.webp"
     },
     {
       "id": "jishakaihatsu",
@@ -9001,7 +9002,8 @@
         "en": "The third one is in-house development."
       },
       "example": "IDOは ネクストメイクの 自社開発の サービスです。",
-      "exampleEn": "IDO is NextMake's in-house service."
+      "exampleEn": "IDO is NextMake's in-house service.",
+      "img": "jishakaihatsu.webp"
     },
     {
       "id": "kikaku",
@@ -9018,7 +9020,8 @@
         "en": "Next, you will do the planning."
       },
       "example": "チームで 新しい アプリを 企画します。",
-      "exampleEn": "Our team plans a new app."
+      "exampleEn": "Our team plans a new app.",
+      "img": "kikaku.webp"
     },
     {
       "id": "kanko",
@@ -9034,7 +9037,8 @@
         "en": "It is a sightseeing app."
       },
       "example": "週末に 京都へ 観光に 行きます。",
-      "exampleEn": "I am going to Kyoto for sightseeing this weekend."
+      "exampleEn": "I am going to Kyoto for sightseeing this weekend.",
+      "img": "kanko.webp"
     },
     {
       "id": "kankokyaku",
@@ -9050,7 +9054,8 @@
         "en": "Tourists use it on their smartphones."
       },
       "example": "大阪城には 観光客が たくさん 来ます。",
-      "exampleEn": "Many tourists visit Osaka Castle."
+      "exampleEn": "Many tourists visit Osaka Castle.",
+      "img": "kankokyaku.webp"
     },
     {
       "id": "monogatari",
@@ -9066,7 +9071,8 @@
         "en": "First, let's watch the story."
       },
       "example": "この 町の 古い 物語を 聞きました。",
-      "exampleEn": "I heard an old story about this town."
+      "exampleEn": "I heard an old story about this town.",
+      "img": "monogatari.webp"
     },
     {
       "id": "rekishi",
@@ -9083,7 +9089,8 @@
         "en": "It was a story about the history of the castle tower."
       },
       "example": "日本の 歴史を 勉強して います。",
-      "exampleEn": "I am studying Japanese history."
+      "exampleEn": "I am studying Japanese history.",
+      "img": "rekishi.webp"
     },
     {
       "id": "yuryo",
@@ -9099,7 +9106,8 @@
         "en": "The ticket requires a fee."
       },
       "example": "この 駐車場は 有料です。",
-      "exampleEn": "This parking lot charges a fee."
+      "exampleEn": "This parking lot charges a fee.",
+      "img": "yuryo.webp"
     },
     {
       "id": "chizu",
@@ -9116,7 +9124,8 @@
         "en": "There were spots and shops on the map."
       },
       "example": "スマホの 地図で 駅を さがします。",
-      "exampleEn": "I look for the station on my smartphone map."
+      "exampleEn": "I look for the station on my smartphone map.",
+      "img": "chizu.webp"
     },
     {
       "id": "oku",
@@ -9129,7 +9138,8 @@
       "jlpt": "N5",
       "minna": 29,
       "example": "立て札を 門の 前に 置きます。",
-      "exampleEn": "Place the signboard in front of the gate."
+      "exampleEn": "Place the signboard in front of the gate.",
+      "img": "oku.webp"
     },
     {
       "id": "shiro",
@@ -9145,7 +9155,8 @@
         "en": "In 1615, the castle burned down in a battle."
       },
       "example": "大阪城は 大きい 城です。",
-      "exampleEn": "Osaka Castle is a big castle."
+      "exampleEn": "Osaka Castle is a big castle.",
+      "img": "shiro.webp"
     },
     {
       "id": "doga",
@@ -9161,7 +9172,8 @@
         "en": "Watch a free video."
       },
       "example": "スマホで 日本語の 動画を 見ます。",
-      "exampleEn": "I watch Japanese videos on my smartphone."
+      "exampleEn": "I watch Japanese videos on my smartphone.",
+      "img": "doga.webp"
     },
     {
       "id": "tsuzuki",
@@ -9177,7 +9189,8 @@
         "en": "You can watch the rest with a ticket."
       },
       "example": "あした、ドラマの 続きを 見ます。",
-      "exampleEn": "Tomorrow, I will watch the rest of the drama."
+      "exampleEn": "Tomorrow, I will watch the rest of the drama.",
+      "img": "tsuzuki.webp"
     },
     {
       "id": "service",
@@ -9193,7 +9206,8 @@
         "en": "Next is our own service."
       },
       "example": "IDOは 観光の サービスです。",
-      "exampleEn": "IDO is a sightseeing service."
+      "exampleEn": "IDO is a sightseeing service.",
+      "img": "service.webp"
     },
     {
       "id": "kanarazu",
@@ -9209,7 +9223,8 @@
         "en": "\"Must have\" means something you cannot do without."
       },
       "example": "会議には 必ず 来て ください。",
-      "exampleEn": "Please make sure to come to the meeting."
+      "exampleEn": "Please make sure to come to the meeting.",
+      "img": "kanarazu.webp"
     },
     {
       "id": "dekireba",
@@ -9225,7 +9240,8 @@
         "en": "Must build, build if possible, and build later."
       },
       "example": "できれば、明日 来て ください。",
-      "exampleEn": "If possible, please come tomorrow."
+      "exampleEn": "If possible, please come tomorrow.",
+      "img": "dekireba.webp"
     },
     {
       "id": "atode",
@@ -9241,7 +9257,8 @@
         "en": "Must build, build if possible, and build later."
       },
       "example": "あとで 電話します。",
-      "exampleEn": "I will call you later."
+      "exampleEn": "I will call you later.",
+      "img": "atode.webp"
     },
     {
       "id": "yusen",
@@ -9257,7 +9274,8 @@
         "en": "Good. Now the priorities are clear."
       },
       "example": "「必ず」の 仕事が 優先です。",
-      "exampleEn": "The \"must\" tasks are the top priority."
+      "exampleEn": "The \"must\" tasks are the top priority.",
+      "img": "yusen.webp"
     },
     {
       "id": "mai",
@@ -9274,7 +9292,8 @@
         "en": "How many pages does Aoba have?"
       },
       "example": "紙を 2枚 ください。",
-      "exampleEn": "Please give me two sheets of paper."
+      "exampleEn": "Please give me two sheets of paper.",
+      "img": "mai.webp"
     },
     {
       "id": "nissu",
@@ -9290,7 +9309,8 @@
         "en": "Multiply the total number of days by the daily rate."
       },
       "example": "作る 日数は 8日です。",
-      "exampleEn": "It takes 8 days to build."
+      "exampleEn": "It takes 8 days to build.",
+      "img": "nissu.webp"
     },
     {
       "id": "kijun",
@@ -9306,7 +9326,8 @@
         "en": "The page we made before is the baseline."
       },
       "example": "この ページを 基準に します。",
-      "exampleEn": "We will use this page as the baseline."
+      "exampleEn": "We will use this page as the baseline.",
+      "img": "kijun.webp"
     },
     {
       "id": "fueru",
@@ -9323,7 +9344,8 @@
         "en": "What happens if we add one more page?"
       },
       "example": "お客さんが 増えました。",
-      "exampleEn": "The number of customers increased."
+      "exampleEn": "The number of customers increased.",
+      "img": "fueru.webp"
     },
     {
       "id": "wakeru",
@@ -9340,7 +9362,8 @@
         "en": "Sort what you heard into three groups."
       },
       "example": "カードを 3つに 分けます。",
-      "exampleEn": "Sort the cards into three groups."
+      "exampleEn": "Sort the cards into three groups.",
+      "img": "wakeru.webp"
     },
     {
       "id": "niru",
@@ -9357,7 +9380,8 @@
         "en": "There is a similar name in the recipient list."
       },
       "example": "この 2つの 名前は 似て います。",
-      "exampleEn": "These two names are similar."
+      "exampleEn": "These two names are similar.",
+      "img": "niru.webp"
     },
     {
       "id": "genchichosa",
@@ -9373,7 +9397,8 @@
         "en": "Today is field research."
       },
       "example": "大阪城へ 現地調査に 行きます。",
-      "exampleEn": "I am going to Osaka Castle for field research."
+      "exampleEn": "I am going to Osaka Castle for field research.",
+      "img": "genchichosa.webp"
     },
     {
       "id": "iriguchi",
@@ -9389,7 +9414,8 @@
         "en": "This is the entrance to Osaka Castle."
       },
       "example": "駅の 入口で 友だちを 待ちます。",
-      "exampleEn": "I wait for my friend at the station entrance."
+      "exampleEn": "I wait for my friend at the station entrance.",
+      "img": "iriguchi.webp"
     },
     {
       "id": "tooru",
@@ -9406,7 +9432,8 @@
         "en": "Paths with many footprints have many people passing through."
       },
       "example": "毎朝、公園の 中を 通って 会社へ 行きます。",
-      "exampleEn": "Every morning, I pass through the park on my way to work."
+      "exampleEn": "Every morning, I pass through the park on my way to work.",
+      "img": "tooru.webp"
     },
     {
       "id": "tatefuda",
@@ -9422,7 +9449,8 @@
         "en": "We decide where to place the IDO signboard."
       },
       "example": "門の 前に 立て札が あります。",
-      "exampleEn": "There is a signboard in front of the gate."
+      "exampleEn": "There is a signboard in front of the gate.",
+      "img": "tatefuda.webp"
     },
     {
       "id": "kaidan",
@@ -9438,7 +9466,8 @@
         "en": "The middle of the stairs is dangerous. People will trip and fall."
       },
       "example": "エレベーターが ないので、階段で 3階へ 行きます。",
-      "exampleEn": "There is no elevator, so I take the stairs to the 3rd floor."
+      "exampleEn": "There is no elevator, so I take the stairs to the 3rd floor.",
+      "img": "kaidan.webp"
     },
     {
       "id": "abunai",
@@ -9455,7 +9484,8 @@
         "en": "However, we cannot place it in a dangerous spot."
       },
       "example": "道の 真ん中で 止まると 危ないです。",
-      "exampleEn": "It is dangerous to stop in the middle of the road."
+      "exampleEn": "It is dangerous to stop in the middle of the road.",
+      "img": "abunai.webp"
     },
     {
       "id": "sekkei",
@@ -9472,7 +9502,8 @@
         "en": "This is section 2.1 of the design document."
       },
       "example": "設計書を 読んでから 作ります。",
-      "exampleEn": "I read the design document before building."
+      "exampleEn": "I read the design document before building.",
+      "img": "sekkei.webp"
     },
     {
       "id": "hissu",
@@ -9488,7 +9519,8 @@
         "en": "\"Required\" means a field you must fill in."
       },
       "example": "名前は 必須の 項目です。",
-      "exampleEn": "Name is a required field."
+      "exampleEn": "Name is a required field.",
+      "img": "hissu.webp"
     },
     {
       "id": "nini",
@@ -9504,7 +9536,8 @@
         "en": "\"Optional\" means you do not have to fill it in."
       },
       "example": "メモは 任意の 項目です。",
-      "exampleEn": "Memo is an optional field."
+      "exampleEn": "Memo is an optional field.",
+      "img": "nini.webp"
     },
     {
       "id": "mojisu",
@@ -9520,7 +9553,8 @@
         "en": "The number of characters is also written in the table."
       },
       "example": "名前は 20文字までです。",
-      "exampleEn": "The name can be up to 20 characters."
+      "exampleEn": "The name can be up to 20 characters.",
+      "img": "mojisu.webp"
     },
     {
       "id": "awanai",
@@ -9537,7 +9571,8 @@
         "en": "Read both and look for parts that do not match."
       },
       "example": "チケットと 設計書が 合いません。",
-      "exampleEn": "The ticket and the design document do not match."
+      "exampleEn": "The ticket and the design document do not match.",
+      "img": "awanai.webp"
     },
     {
       "id": "spec",
@@ -9553,7 +9588,8 @@
         "en": "This sentence in the specification can be read in two ways."
       },
       "example": "作る 前に 仕様を 読みます。",
-      "exampleEn": "I read the specification before building."
+      "exampleEn": "I read the specification before building.",
+      "img": "spec.webp"
     }
   ]
 }

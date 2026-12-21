@@ -144,8 +144,9 @@ function useWaiting(id: string): boolean {
 }
 
 export function RestaurantScene() {
+  const low = useSettings((s) => s.quality) === "low";
   const steam =
-    useSettings((s) => s.quality) !== "low" &&
+    !low &&
     typeof window !== "undefined" &&
     !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   useSceneLayout({
@@ -434,6 +435,11 @@ export function RestaurantScene() {
       <Prop url="station/wall-clock" position={[3.98, 0, -0.5]} rotationY={-Math.PI / 2} />
       {/* 入口の 近くの 黒板（本日の おすすめ・春だけ）。docs/design/12_1日目の流れ.md §1-4 */}
       <RestaurantBoard />
+      {!low && (
+        <Suspense fallback={null}>
+          <FoodPlaques />
+        </Suspense>
+      )}
       <Many
         url="cafe/sconce"
         at={[
@@ -657,6 +663,39 @@ export function RestaurantScene() {
         }}
       />
       <Ready />
+    </>
+  );
+}
+
+function FoodPlaque({ img, position }: { img: string; position: V3 }) {
+  const tex = useTexture(`${import.meta.env.BASE_URL}img/foods/${img}`);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return (
+    <group position={position}>
+      <mesh position={[0, 0, -0.012]} raycast={() => null}>
+        <boxGeometry args={[0.52, 0.4, 0.02]} />
+        <meshStandardMaterial color="#7d5a3a" roughness={0.75} />
+      </mesh>
+      <mesh position={[0, 0, 0]} raycast={() => null}>
+        <planeGeometry args={[0.45, 0.33]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/** おくの かべの 左の すき間（画質「軽い」では 出さない）。 */
+function FoodPlaques() {
+  const items: { img: string; x: number }[] = [
+    { img: "tonkatsu.webp", x: -3.4 },
+    { img: "tempura-udon.webp", x: -2.8 },
+    { img: "curry.webp", x: -2.2 },
+  ];
+  return (
+    <>
+      {items.map((it) => (
+        <FoodPlaque key={it.img} img={it.img} position={[it.x, 1.66, -3.46]} />
+      ))}
     </>
   );
 }
