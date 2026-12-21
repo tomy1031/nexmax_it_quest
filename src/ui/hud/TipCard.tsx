@@ -30,10 +30,9 @@ export function TipView({
   /** ボタンの 上に 出す ひとこと（見つけた 数 など）。 */
   note?: ReactNode;
 }) {
-  const [more, setMore] = useState(false);
   const [en, setEn] = useState(false);
   const [imgOk, setImgOk] = useState(true);
-  const speakBody = more && tip.more ? `${tip.text} ${tip.more}` : tip.text;
+  const speakBody = tip.more ? `${tip.text} ${tip.more}` : tip.text;
   useEffect(() => () => stopSpeak(), []);
   return (
     <div
@@ -79,7 +78,7 @@ export function TipView({
           <p className="text-xl leading-[2.2] font-bold">
             <GlossText text={tip.text} />
           </p>
-          {more && tip.more && (
+          {tip.more && (
             <p className="text-cocoa text-lg leading-[2.1] font-bold">
               <GlossText text={tip.more} />
             </p>
@@ -106,15 +105,6 @@ export function TipView({
           </button>
         </div>
         <div className="flex gap-2.5">
-          {tip.more && !more && (
-            <button
-              type="button"
-              className="btn btn-sub rounded-full px-5 py-2 text-sm"
-              onClick={() => setMore(true)}
-            >
-              <RubyText text={t("hud.more")} />
-            </button>
-          )}
           <button
             type="button"
             className="btn btn-primary rounded-full px-6 py-2 text-sm"
