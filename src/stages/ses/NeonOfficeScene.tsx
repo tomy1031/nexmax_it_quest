@@ -5,6 +5,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Clouds, Prop, SkyDome } from "@/factory/props";
+import { HorizonBackdrop } from "@/factory/surface-textures";
 import { LaptopScreen } from "@/factory/small-parts";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
@@ -401,6 +402,7 @@ export function NeonOfficeScene() {
       {!low && <Clouds count={8} y={22} />}
 
       {/* 窓の 下の 町（40m 下。かるい 画質でも 出す） */}
+      <HorizonBackdrop y={-2} z={-74} width={180} height={38} />
       <mesh geometry={city} material={FLAT} raycast={() => null} />
 
       <mesh geometry={room} material={FLAT} raycast={() => null} />

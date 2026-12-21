@@ -1,12 +1,45 @@
-import { BufferAttribute, Color, PlaneGeometry } from "three";
-import { block, box, cyl } from "@/factory/kit";
+import {
+  BufferAttribute,
+  Color,
+  MeshStandardMaterial,
+  NoColorSpace,
+  PlaneGeometry,
+  RepeatWrapping,
+  TextureLoader,
+} from "three";
+import { block, box, cyl, pastelize } from "@/factory/kit";
 
-/** 市松の織りを面の頂点色で付け、左右と足元だけを丸く垂らす。画像を読み込まない。 */
+let quiltMatCache: MeshStandardMaterial | null = null;
+/** 掛け布団用の やわらかい ニット織り 素材（img/fabric/knit.png を 頂点色に 掛ける）。 */
+export function quiltMaterial(): MeshStandardMaterial {
+  if (quiltMatCache) return quiltMatCache;
+  const tex = new TextureLoader().load(`${import.meta.env.BASE_URL}img/fabric/knit.png`);
+  tex.wrapS = RepeatWrapping;
+  tex.wrapT = RepeatWrapping;
+  tex.colorSpace = NoColorSpace;
+  tex.anisotropy = 4;
+  quiltMatCache = pastelize(
+    new MeshStandardMaterial({
+      vertexColors: true,
+      flatShading: true,
+      roughness: 0.9,
+      metalness: 0.0,
+      map: tex,
+    }),
+  );
+  return quiltMatCache;
+}
+
+/** 市松の織りを面の頂点色で付け、左右と足元だけを丸く垂らす。UV は knit 模様用に保持。 */
 export function quilt(raised: boolean) {
   const cols = 22;
   const rows = raised ? 16 : 20;
   const cloth = new PlaneGeometry(1, 1, cols, rows).toNonIndexed();
   const vertices = cloth.getAttribute("position");
+  const uvs = cloth.getAttribute("uv") as BufferAttribute;
+  for (let i = 0; i < uvs.count; i++) {
+    uvs.setXY(i, uvs.getX(i) * 2.2, uvs.getY(i) * 2.8);
+  }
   const palette = ["#f9ecd0", "#c5d4a1", "#88a377", "#f5ddb1", "#698b72"].map((hex) =>
     new Color(hex).convertSRGBToLinear(),
   );
@@ -38,7 +71,6 @@ export function quilt(raised: boolean) {
     yarn.setXYZ(i, c.r * value, c.g * value, c.b * value);
   }
   cloth.setAttribute("color", yarn);
-  cloth.deleteAttribute("uv");
   cloth.deleteAttribute("normal");
   return cloth;
 }

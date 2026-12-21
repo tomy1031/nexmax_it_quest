@@ -109,13 +109,14 @@ const alohaTexCache = new Map<string, THREE.CanvasTexture>();
 function alohaTexture(base: string): THREE.CanvasTexture {
   const hit = alohaTexCache.get(base);
   if (hit) return hit;
+  const S = 256;
   const c = document.createElement("canvas");
-  c.width = 128;
-  c.height = 128;
+  c.width = S;
+  c.height = S;
   const g = c.getContext("2d");
   if (g) {
     g.fillStyle = base;
-    g.fillRect(0, 0, 128, 128);
+    g.fillRect(0, 0, S, S);
     const leaf = (x: number, y: number, r: number) => {
       g.fillStyle = "#3f9a5a";
       g.beginPath();
@@ -137,23 +138,32 @@ function alohaTexture(base: string): THREE.CanvasTexture {
     };
     // 端で 切れても つながるよう、はみ出す 花は 反対がわにも 描く
     const spots: [number, number, number, string][] = [
-      [22, 24, 13, "#fff6e8"],
-      [86, 18, 10, "#ffd65a"],
-      [60, 66, 14, "#ff9fb5"],
-      [112, 78, 11, "#fff6e8"],
-      [24, 102, 12, "#ffd65a"],
-      [92, 116, 9, "#ff9fb5"],
+      [44, 48, 26, "#fff6e8"],
+      [172, 36, 20, "#ffd65a"],
+      [120, 132, 28, "#ff9fb5"],
+      [224, 156, 22, "#fff6e8"],
+      [48, 204, 24, "#ffd65a"],
+      [184, 232, 18, "#ff9fb5"],
     ];
     for (const [x, y, r] of spots) leaf(x + r * 0.9, y + r * 0.8, r * 0.7);
     for (const [x, y, r, col] of spots)
-      for (const dx of [-128, 0, 128])
-        for (const dy of [-128, 0, 128]) flower(x + dx, y + dy, r, col);
+      for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) flower(x + dx, y + dy, r, col);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(1.6, 1.6);
   tex.colorSpace = THREE.SRGBColorSpace;
+  if (g) {
+    const img = new Image();
+    img.onload = () => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, S, S);
+      g.drawImage(img, 0, 0, S, S);
+      tex.needsUpdate = true;
+    };
+    img.src = `${import.meta.env.BASE_URL}img/fabric/aloha.webp`;
+  }
   alohaTexCache.set(base, tex);
   return tex;
 }
@@ -173,16 +183,26 @@ function alohaMaterial(base: string): THREE.Material {
 const matCache = new Map<string, THREE.Material>();
 let gradient: THREE.DataTexture | null = null;
 
-/** 布の模様（Codex で作った布を scripts/make_fabrics.py で灰色にしたもの）。選んだ服の色に かける。 */
-export type Fabric = "twill" | "knit" | "denim" | "check";
+/** 布の模様（既存の4種は .png、追加の3種は .webp）。選んだ服の色に かける。 */
+export type Fabric = "twill" | "knit" | "denim" | "check" | "fleece" | "cotton" | "leather";
 /** 模様の くり返し（UV の 1 = 0.25m。tools/blender/build_avatar.py の FABRIC_TILE）。 */
-const FABRIC_REPEAT: Record<Fabric, number> = { twill: 1.2, knit: 0.7, denim: 1, check: 1.1 };
+const FABRIC_REPEAT: Record<Fabric, number> = {
+  twill: 1.2,
+  knit: 0.7,
+  denim: 1,
+  check: 1.1,
+  fleece: 1.5,
+  cotton: 1.6,
+  leather: 1.8,
+};
+const WEBP_FABRICS = new Set<Fabric>(["fleece", "cotton", "leather"]);
 const fabricCache = new Map<Fabric, THREE.Texture>();
 
 function fabricTexture(f: Fabric): THREE.Texture {
   const hit = fabricCache.get(f);
   if (hit) return hit;
-  const tex = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}img/fabric/${f}.png`);
+  const ext = WEBP_FABRICS.has(f) ? "webp" : "png";
+  const tex = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}img/fabric/${f}.${ext}`);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(FABRIC_REPEAT[f], FABRIC_REPEAT[f]);
@@ -483,12 +503,28 @@ function colorFor(name: string, cfg: AvatarConfig): string | null {
   }
 }
 
-/** 部品の名前 → 布の模様（スーツは ツイル・パーカーは ニット・ふだんのズボンは デニム・ふだんのスカートは チェック）。 */
+/** 部品の名前 → 布の模様（スーツは ツイル・着ぐるみは フリース・Tシャツは コットン・革靴やバッグは レザー）。 */
 function fabricFor(name: string, cfg: AvatarConfig): Fabric | undefined {
-  if (cfg.outfit === "kigurumi") return undefined;
+  const side = name.replace(/_[LR]$/, "");
+  if (cfg.outfit === "kigurumi") {
+    if (
+      side === "top_torso" ||
+      side === "top_torsoF" ||
+      side === "sleeve" ||
+      side === "leg" ||
+      side === "hand" ||
+      side === "bottom_hips" ||
+      side === "shoe" ||
+      side === "kig_belly" ||
+      name.startsWith("kig_hood_") ||
+      name.startsWith("kig_tail_")
+    )
+      return "fleece";
+    return undefined;
+  }
+  if (side === "shoe_leather" || side === "bag_backpack") return "leather";
   if (cfg.outfit === "pajama") return "check";
   const suit = cfg.outfit === "suit";
-  const side = name.replace(/_[LR]$/, "");
   // アロハの 上着は 花の 模様（alohaMaterial）。サンタは ふわっと した ニット
   if (
     cfg.outfit === "aloha" &&
@@ -505,7 +541,7 @@ function fabricFor(name: string, cfg: AvatarConfig): Fabric | undefined {
   ) {
     if (suit) return "twill";
     const cs = casualStyleOf(cfg);
-    return cs === "tshirt" || cs === "jacket" ? undefined : "knit";
+    return cs === "tshirt" ? "cotton" : cs === "jacket" ? "twill" : "knit";
   }
   if (side === "bottom_hips" || (side === "leg" && bottomOf(cfg) === "pants"))
     return suit ? "twill" : "denim";

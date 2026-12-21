@@ -48,9 +48,22 @@ export function BoxBuildings({ night, low }: { night: boolean; low: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const geo = useMemo(() => buildingGeometry(), []);
   const tex = useMemo(() => {
-    const day = new THREE.CanvasTexture(windowCanvas(false));
+    const dayCanvas = document.createElement("canvas");
+    dayCanvas.width = 128;
+    dayCanvas.height = 256;
+    const dg = dayCanvas.getContext("2d")!;
+    dg.drawImage(windowCanvas(false), 0, 0, 128, 256);
+    const day = new THREE.CanvasTexture(dayCanvas);
     day.colorSpace = THREE.SRGBColorSpace;
-    day.magFilter = THREE.NearestFilter;
+    day.magFilter = THREE.LinearFilter;
+    const img = new Image();
+    img.onload = () => {
+      dg.drawImage(img, 0, 0, 128, 256);
+      dg.fillStyle = "#ffffff";
+      dg.fillRect(0, 0, 128, 16);
+      day.needsUpdate = true;
+    };
+    img.src = `${import.meta.env.BASE_URL}img/tex/planet-windows.webp`;
     const mask = new THREE.CanvasTexture(windowCanvas(true));
     mask.colorSpace = THREE.SRGBColorSpace;
     mask.magFilter = THREE.NearestFilter;

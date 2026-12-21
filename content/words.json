@@ -7996,7 +7996,8 @@
         "text": "消費税を 2回 計算して います。",
         "where": "はじめての チケット"
       },
-      "example": "1,000円の 消費税は 100円です。"
+      "example": "1,000円の 消費税は 100円です。",
+      "img": "shohizei.webp"
     },
     {
       "id": "jishakaihatsu",
@@ -8010,7 +8011,8 @@
         "text": "3つ目は、自社開発です。",
         "where": "IDO を 知る"
       },
-      "example": "IDOは ネクストメイクの 自社開発の サービスです。"
+      "example": "IDOは ネクストメイクの 自社開発の サービスです。",
+      "img": "jishakaihatsu.webp"
     },
     {
       "id": "kikaku",
@@ -8025,7 +8027,8 @@
         "text": "次は、みなさんが 企画します。",
         "where": "IDO を 知る"
       },
-      "example": "チームで 新しい アプリを 企画します。"
+      "example": "チームで 新しい アプリを 企画します。",
+      "img": "kikaku.webp"
     },
     {
       "id": "kanko",
@@ -8039,7 +8042,8 @@
         "text": "観光の アプリです。",
         "where": "IDO を 知る"
       },
-      "example": "週末に 京都へ 観光に 行きます。"
+      "example": "週末に 京都へ 観光に 行きます。",
+      "img": "kanko.webp"
     },
     {
       "id": "kankokyaku",
@@ -8053,7 +8057,8 @@
         "text": "観光客が、スマホで 使います。",
         "where": "IDO を 知る"
       },
-      "example": "大阪城には 観光客が たくさん 来ます。"
+      "example": "大阪城には 観光客が たくさん 来ます。",
+      "img": "kankokyaku.webp"
     },
     {
       "id": "monogatari",
@@ -8067,7 +8072,8 @@
         "text": "まず、物語を 見ましょう。",
         "where": "IDO を 知る"
       },
-      "example": "この 町の 古い 物語を 聞きました。"
+      "example": "この 町の 古い 物語を 聞きました。",
+      "img": "monogatari.webp"
     },
     {
       "id": "rekishi",
@@ -8082,7 +8088,8 @@
         "text": "天守閣の 歴史の 物語でした。",
         "where": "IDO を 知る"
       },
-      "example": "日本の 歴史を 勉強して います。"
+      "example": "日本の 歴史を 勉強して います。",
+      "img": "rekishi.webp"
     },
     {
       "id": "yuryo",
@@ -8096,7 +8103,8 @@
         "text": "チケットは 有料です。",
         "where": "IDO を 知る"
       },
-      "example": "この 駐車場は 有料です。"
+      "example": "この 駐車場は 有料です。",
+      "img": "yuryo.webp"
     },
     {
       "id": "chizu",
@@ -8111,7 +8119,8 @@
         "text": "地図に スポットと 店が ありました。",
         "where": "IDO を 知る"
       },
-      "example": "スマホの 地図で 駅を さがします。"
+      "example": "スマホの 地図で 駅を さがします。",
+      "img": "chizu.webp"
     },
     {
       "id": "oku",
@@ -8123,7 +8132,8 @@
       "kind": "life",
       "jlpt": "N5",
       "minna": 29,
-      "example": "立て札を 門の 前に 置きます。"
+      "example": "立て札を 門の 前に 置きます。",
+      "img": "oku.webp"
     },
     {
       "id": "shiro",
@@ -8137,7 +8147,8 @@
         "text": "1615年、戦いで 城が 焼けました。",
         "where": "IDO を 知る"
       },
-      "example": "大阪城は 大きい 城です。"
+      "example": "大阪城は 大きい 城です。",
+      "img": "shiro.webp"
     },
     {
       "id": "doga",
@@ -8151,7 +8162,8 @@
         "text": "無料の 動画を 見る",
         "where": "IDO を 知る"
       },
-      "example": "スマホで 日本語の 動画を 見ます。"
+      "example": "スマホで 日本語の 動画を 見ます。",
+      "img": "doga.webp"
     },
     {
       "id": "tsuzuki",
@@ -8165,7 +8177,8 @@
         "text": "続きは、チケットで 見ます。",
         "where": "IDO を 知る"
       },
-      "example": "あした、ドラマの 続きを 見ます。"
+      "example": "あした、ドラマの 続きを 見ます。",
+      "img": "tsuzuki.webp"
     },
     {
       "id": "service",
@@ -8179,7 +8192,8 @@
         "text": "次は、自分たちの サービスです。",
         "where": "IDO を 知る"
       },
-      "example": "IDOは 観光の サービスです。"
+      "example": "IDOは 観光の サービスです。",
+      "img": "service.webp"
     },
     {
       "id": "kanarazu",
@@ -8193,7 +8207,8 @@
         "text": "「必ず」は、ないと 困る ことです。",
         "where": "整理と 見積もり"
       },
-      "example": "会議には 必ず 来て ください。"
+      "example": "会議には 必ず 来て ください。",
+      "img": "kanarazu.webp"
     },
     {
       "id": "dekireba",
@@ -8207,7 +8222,8 @@
         "text": "必ず 作る・できれば 作る・あとで 作る。",
         "where": "整理と 見積もり"
       },
-      "example": "できれば、明日 来て ください。"
+      "example": "できれば、明日 来て ください。",
+      "img": "dekireba.webp"
     },
     {
       "id": "atode",
@@ -8221,7 +8237,8 @@
         "text": "必ず 作る・できれば 作る・あとで 作る。",
         "where": "整理と 見積もり"
       },
-      "example": "あとで 電話します。"
+      "example": "あとで 電話します。",
+      "img": "atode.webp"
     },
     {
       "id": "yusen",
@@ -8235,7 +8252,8 @@
         "text": "いいですね。優先が 分かりました。",
         "where": "整理と 見積もり"
       },
-      "example": "「必ず」の 仕事が 優先です。"
+      "example": "「必ず」の 仕事が 優先です。",
+      "img": "yusen.webp"
     },
     {
       "id": "mai",
@@ -8250,7 +8268,8 @@
         "text": "Aobaの ページは、何枚 ありますか。",
         "where": "整理と 見積もり"
       },
-      "example": "紙を 2枚 ください。"
+      "example": "紙を 2枚 ください。",
+      "img": "mai.webp"
     },
     {
       "id": "nissu",
@@ -8264,7 +8283,8 @@
         "text": "合計の 日数に、1日の 値段を かけます。",
         "where": "整理と 見積もり"
       },
-      "example": "作る 日数は 8日です。"
+      "example": "作る 日数は 8日です。",
+      "img": "nissu.webp"
     },
     {
       "id": "kijun",
@@ -8278,7 +8298,8 @@
         "text": "前に 作った ページが、基準です。",
         "where": "整理と 見積もり"
       },
-      "example": "この ページを 基準に します。"
+      "example": "この ページを 基準に します。",
+      "img": "kijun.webp"
     },
     {
       "id": "fueru",
@@ -8293,7 +8314,8 @@
         "text": "ページが 1枚 増えると、どう なりますか。",
         "where": "整理と 見積もり"
       },
-      "example": "お客さんが 増えました。"
+      "example": "お客さんが 増えました。",
+      "img": "fueru.webp"
     },
     {
       "id": "wakeru",
@@ -8308,7 +8330,8 @@
         "text": "聞いた ことを、3つに 分けます。",
         "where": "整理と 見積もり"
       },
-      "example": "カードを 3つに 分けます。"
+      "example": "カードを 3つに 分けます。",
+      "img": "wakeru.webp"
     },
     {
       "id": "niru",
@@ -8323,7 +8346,8 @@
         "text": "宛先に 似た 名前が あります。",
         "where": "整理と 見積もり"
       },
-      "example": "この 2つの 名前は 似て います。"
+      "example": "この 2つの 名前は 似て います。",
+      "img": "niru.webp"
     },
     {
       "id": "genchichosa",
@@ -8337,7 +8361,8 @@
         "text": "今日は 現地調査です。",
         "where": "現地調査"
       },
-      "example": "大阪城へ 現地調査に 行きます。"
+      "example": "大阪城へ 現地調査に 行きます。",
+      "img": "genchichosa.webp"
     },
     {
       "id": "iriguchi",
@@ -8351,7 +8376,8 @@
         "text": "ここは 大阪城の 入口です。",
         "where": "現地調査"
       },
-      "example": "駅の 入口で 友だちを 待ちます。"
+      "example": "駅の 入口で 友だちを 待ちます。",
+      "img": "iriguchi.webp"
     },
     {
       "id": "tooru",
@@ -8366,7 +8392,8 @@
         "text": "足あとが 多い 道は、人が 多く 通ります。",
         "where": "現地調査"
       },
-      "example": "毎朝、公園の 中を 通って 会社へ 行きます。"
+      "example": "毎朝、公園の 中を 通って 会社へ 行きます。",
+      "img": "tooru.webp"
     },
     {
       "id": "tatefuda",
@@ -8380,7 +8407,8 @@
         "text": "IDOの 立て札を 置く 場所を 決めます。",
         "where": "現地調査"
       },
-      "example": "門の 前に 立て札が あります。"
+      "example": "門の 前に 立て札が あります。",
+      "img": "tatefuda.webp"
     },
     {
       "id": "kaidan",
@@ -8394,7 +8422,8 @@
         "text": "階段の 途中は 危ないです。人が ころびます。",
         "where": "現地調査"
       },
-      "example": "エレベーターが ないので、階段で 3階へ 行きます。"
+      "example": "エレベーターが ないので、階段で 3階へ 行きます。",
+      "img": "kaidan.webp"
     },
     {
       "id": "abunai",
@@ -8409,7 +8438,8 @@
         "text": "でも、危ない 所には 置けません。",
         "where": "現地調査"
       },
-      "example": "道の 真ん中で 止まると 危ないです。"
+      "example": "道の 真ん中で 止まると 危ないです。",
+      "img": "abunai.webp"
     },
     {
       "id": "sekkei",
@@ -8424,7 +8454,8 @@
         "text": "これが 設計書の 2.1です。",
         "where": "設計書を 読む"
       },
-      "example": "設計書を 読んでから 作ります。"
+      "example": "設計書を 読んでから 作ります。",
+      "img": "sekkei.webp"
     },
     {
       "id": "hissu",
@@ -8438,7 +8469,8 @@
         "text": "「必須」は、必ず 入力する 項目です。",
         "where": "設計書を 読む"
       },
-      "example": "名前は 必須の 項目です。"
+      "example": "名前は 必須の 項目です。",
+      "img": "hissu.webp"
     },
     {
       "id": "nini",
@@ -8452,7 +8484,8 @@
         "text": "「任意」は、入力しなくても いいです。",
         "where": "設計書を 読む"
       },
-      "example": "メモは 任意の 項目です。"
+      "example": "メモは 任意の 項目です。",
+      "img": "nini.webp"
     },
     {
       "id": "mojisu",
@@ -8466,7 +8499,8 @@
         "text": "文字数も、表に 書いて あります。",
         "where": "設計書を 読む"
       },
-      "example": "名前は 20文字までです。"
+      "example": "名前は 20文字までです。",
+      "img": "mojisu.webp"
     },
     {
       "id": "awanai",
@@ -8481,7 +8515,8 @@
         "text": "2つを 読んで、合わない 所を さがします。",
         "where": "設計書を 読む"
       },
-      "example": "チケットと 設計書が 合いません。"
+      "example": "チケットと 設計書が 合いません。",
+      "img": "awanai.webp"
     },
     {
       "id": "spec",
@@ -8495,7 +8530,8 @@
         "text": "仕様の 文が、2つの 意味に 読めます。",
         "where": "3つの 伝え方"
       },
-      "example": "作る 前に 仕様を 読みます。"
+      "example": "作る 前に 仕様を 読みます。",
+      "img": "spec.webp"
     }
   ]
 }
