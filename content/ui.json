@@ -3354,7 +3354,7 @@
     "select.challenge.optional": "上級は やって みたい 人だけ",
     "select.challenge.basic": "きほん（N5くらい）",
     "select.challenge.advanced": "上級（N3くらい）",
-    "select.challenge.locked": "この ステージが 開くと、上級も できます。",
+    "select.challenge.locked": "きほんを クリアすると、上級も できます。",
     "select.challenge.lunchBasic": "料理を えらんで、見本を 見ながら 注文します。",
     "select.challenge.lunchAdvanced": "売り切れの とき、べつの 料理を えらんで 注文します。",
     "select.challenge.nomikaiBasic": "あいさつと 飲み物の 注文を 練習します。",

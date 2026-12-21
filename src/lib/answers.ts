@@ -10,6 +10,7 @@ import {
   type AnswerPayload,
 } from "@/lib/answers-rules";
 import { FAKE_PROFILE_ID, fakeProgress } from "@/lib/progress-fake";
+import { recordStageResult } from "@/lib/stage-stars";
 import { usePlay } from "@/stages/play-store";
 
 /**
@@ -79,9 +80,12 @@ export function logAnswer(a: AnswerInput): void {
   try {
     if (typeof window === "undefined") return;
     rememberMine(a);
-    if (disabled || !loggedIn()) return;
     const play = usePlay.getState();
     const where = a.where ?? { stageId: play.stageId, sectionId: play.sectionId };
+    if (!a.itemId.startsWith(FREE_PREFIX) && where.stageId) {
+      recordStageResult(where.stageId, a.result);
+    }
+    if (disabled || !loggedIn()) return;
     const key = `${where.stageId}/${where.sectionId}/${a.itemId}`;
     const row = toAnswerPayload(a, where, nextTry(tries, key));
     if (!row) return;

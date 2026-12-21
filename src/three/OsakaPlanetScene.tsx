@@ -158,6 +158,7 @@ export function OsakaPlanetScene<Id extends string | number>({
         <OsakaPlanetRig
           areas={areas}
           hoveredArea={hoveredArea}
+          focusedArea={focusedArea}
           enteringArea={enteringArea}
           night={night}
           season={season}
@@ -181,6 +182,7 @@ export function OsakaPlanetScene<Id extends string | number>({
 function OsakaPlanetRig<Id extends string | number>({
   areas,
   hoveredArea,
+  focusedArea,
   enteringArea,
   night,
   season,
@@ -192,6 +194,7 @@ function OsakaPlanetRig<Id extends string | number>({
 }: {
   areas: readonly TownArea<Id>[];
   hoveredArea: AreaTheme | null;
+  focusedArea: AreaTheme | null;
   enteringArea: AreaTheme | null;
   night: boolean;
   season: Season;
@@ -274,7 +277,7 @@ function OsakaPlanetRig<Id extends string | number>({
       dr.rotX = THREE.MathUtils.clamp(dr.rotX + dr.velX * d * 60, -0.62, 0.62);
       dr.velY *= Math.pow(0.06, d);
       dr.velX *= Math.pow(0.06, d);
-      if (!reduced && !hoveredArea && !enteringArea && Math.abs(dr.velY) < 0.0005) {
+      if (!reduced && !hoveredArea && !focusedArea && !enteringArea && Math.abs(dr.velY) < 0.0005) {
         dr.rotY += d * 0.015;
       }
     }
@@ -350,6 +353,7 @@ function OsakaPlanetRig<Id extends string | number>({
           season={season}
           focus={
             enteringArea ??
+            focusedArea ??
             hoveredArea ??
             areas.find((a) => a.spots.some((s) => s.isNew && !s.cleared))?.id ??
             "join"

@@ -1,8 +1,10 @@
 import { useId } from "react";
 import { StagePlayControls } from "@/app/StagePlayControls";
 import { useLocation } from "wouter";
+import type { StageStars } from "@/lib/stage-stars";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
+import { StarRating } from "@/ui/StarRating";
 
 const LEARNING_PAIRS = {
   "lunch-adv": ["select.challenge.lunchBasic", "select.challenge.lunchAdvanced"],
@@ -12,15 +14,17 @@ const LEARNING_PAIRS = {
   "stage3-adv": ["select.challenge.meetingBasic", "select.challenge.meetingAdvanced"],
 } as const satisfies Record<string, readonly [UiKey, UiKey]>;
 
-/** Optional comparison in the stage-detail panel; does not own progression or unlocks. */
+/** Stage-detail advanced challenge card unlocked after clearing the basic stage. */
 export function AdvancedStageCard({
   id,
   unlocked,
   cleared,
+  stars,
 }: {
   id: keyof typeof LEARNING_PAIRS;
   unlocked: boolean;
   cleared: boolean;
+  stars?: StageStars;
 }) {
   const [, navigate] = useLocation();
   const heading = useId();
@@ -78,12 +82,15 @@ export function AdvancedStageCard({
           }
           status={
             cleared && (
-              <span
-                className="rounded-full bg-[#e0f2e9] px-2.5 py-0.5 text-xs font-extrabold text-[#18573e]"
-                data-testid={`${id}-cleared`}
-              >
-                <span aria-hidden="true">✓ </span>
-                <RubyText text={t("select.cleared")} />
+              <span className="inline-flex flex-wrap items-center gap-1.5">
+                <span
+                  className="rounded-full bg-[#e0f2e9] px-2.5 py-0.5 text-xs font-extrabold text-[#18573e]"
+                  data-testid={`${id}-cleared`}
+                >
+                  <span aria-hidden="true">✓ </span>
+                  <RubyText text={t("select.cleared")} />
+                </span>
+                <StarRating stars={stars ?? 5} size="sm" testid={`${id}-stars`} />
               </span>
             )
           }
