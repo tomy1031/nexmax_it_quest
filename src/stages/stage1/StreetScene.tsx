@@ -118,6 +118,8 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
     ],
     // 少し高く・はなれて、まわりが見やすいように（tomy さん 2026-11-23「カメラの視点のせいか、操作がしにくい」）
     camera: { mode: "follow", distance: 5.2, height: 3.2 },
+    // 神社など向かい側へカメラを回したとき、歩道手前の建物の壁（z < 0.45）にカメラが埋まらないようにする
+    bounds: { minX: -14, maxX: 52, minZ: 0.45, maxZ: 24, maxY: 16 },
     showPlayer: true,
   });
 
@@ -228,9 +230,15 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
         <PushButtonBox position={[27.18, 1.15, 0.25]} rotationY={-Math.PI / 2} waiting={waiting} />
       </Interactable>
 
-      {/* 日本の なぜ？（町の ポスト・自動販売機・その 横の 箱・青信号） */}
+      {/* 日本の なぜ？（町の ポスト・自動販売機・その 横の 箱・青信号）。自動販売機もピンクのピンで表示 */}
       <WhySpot why="post" position={[-7.0, 0.7, 0.2]} size={[0.5, 1.2, 0.5]} />
-      <WhySpot why="jihanki" position={[7.2, 1.0, 0.1]} size={[2.1, 1.8, 0.7]} markerUp={0.15} />
+      <WhySpot
+        why="jihanki"
+        tone="basho"
+        position={[7.2, 1.0, 0.1]}
+        size={[2.1, 1.8, 0.7]}
+        markerUp={0.25}
+      />
       <WhySpot why="gomibako" position={[8.75, 0.45, 0.1]} size={[0.5, 0.8, 0.5]} />
       <WhySpot why="ao-shingo" position={[27.3, 2.85, 0.25]} size={[0.45, 0.7, 0.45]} />
 

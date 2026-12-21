@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 import { fixtureUser } from "../scripts/playwright_auth_fixture.mjs";
 
@@ -245,7 +246,7 @@ test("整理と 見積もりの ステージを 最初から 最後まで 通す
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }
@@ -399,7 +400,7 @@ test("ステージ3の 保存が あると、カードの「聞いた 人」が 
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

@@ -16,10 +16,27 @@ describe("送りがなを ルビの 外に 出す", () => {
     ]);
     expect(segs.map((s) => s.text).join("")).toBe("何を 飲みますか");
   });
-  it("途中の かなは そのまま（ルビは ことば 全体）", () => {
+  it("途中の かなが 一意に 決まるときは 外に 出す（一意でない ときは そのまま）", () => {
     expect(annotateRuby("取り分け", idx)).toEqual([
-      { text: "取り分", reading: "とりわ" },
+      { text: "取", reading: "と" },
+      { text: "り" },
+      { text: "分", reading: "わ" },
       { text: "け" },
+    ]);
+    const ambig = buildFuriganaIndex([
+      ["入り日", "いりび"],
+      ["乗り降り", "のりおり"],
+    ]);
+    expect(annotateRuby("入り日", ambig)).toEqual([
+      { text: "入", reading: "い" },
+      { text: "り" },
+      { text: "日", reading: "び" },
+    ]);
+    expect(annotateRuby("乗り降り", ambig)).toEqual([
+      { text: "乗", reading: "の" },
+      { text: "り" },
+      { text: "降", reading: "お" },
+      { text: "り" },
     ]);
   });
   it("ことばの 途中では 切らせない（辞書の 下線が 漢字を 裸に しない）", () => {

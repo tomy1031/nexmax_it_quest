@@ -85,6 +85,7 @@ import { WHYS } from "@/lib/whys";
 import { GameIcon } from "@/ui/GameIcon";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { StarRating } from "@/ui/StarRating";
 import { NippoResume } from "@/ui/nippo/NippoNote";
 
 const BASE = import.meta.env.BASE_URL;
@@ -413,7 +414,7 @@ function StageSelectView() {
       areaQuery && VALID_AREAS.includes(areaQuery) ? areaQuery : initialAreaOf(states),
     ),
   );
-  const [hoveredArea, setHoveredArea] = useState<AreaTheme | null>(null);
+  const [pickedArea, setPickedArea] = useState<AreaTheme | null>(null);
   const [focusedArea, setFocusedArea] = useState<AreaTheme | null>(null);
   const [enteringArea, setEnteringArea] = useState<AreaTheme | null>(null);
   const pinElsRef = useRef<Partial<Record<AreaTheme, HTMLButtonElement | null>>>({});
@@ -462,6 +463,7 @@ function StageSelectView() {
         roof: s.node.roof,
         wall: s.node.wall,
         cleared: s.cleared,
+        ...(s.cleared ? { stars: savedStages[s.node.save]?.stars ?? 5 } : {}),
         locked: !s.open,
         // 「次は これ」の 印は 1つだけ（§7）
         isNew: s.next,
@@ -487,7 +489,7 @@ function StageSelectView() {
         state.node.road === "work" &&
         !isOptionalStageExperience(state.node.save),
     );
-  const selectedArea = enteringArea ?? hoveredArea ?? focusedArea ?? activeArea;
+  const selectedArea = enteringArea ?? pickedArea ?? focusedArea ?? activeArea;
 
   const selectStage = (id: StageTab, review = false) => {
     playSfx("click");
@@ -539,6 +541,7 @@ function StageSelectView() {
   const enterAreaFromPlanet = (areaId: AreaTheme) => {
     if (enteringArea) return;
     playSfx("ok");
+    setPickedArea(null);
     applyAreaSelection(areaId);
     const reduced =
       typeof window !== "undefined" &&
@@ -552,6 +555,21 @@ function StageSelectView() {
       setEnteringArea(null);
       setView("area");
     }, 380);
+  };
+
+  /**
+   * 惑星マップでのエリアクリック（2段階）:
+   * 1回目クリックでそのエリアに回転して吹き出しを表示し、再度クリックでエリア画面へ遷移する。
+   */
+  const handlePlanetAreaClick = (areaId: AreaTheme) => {
+    if (enteringArea) return;
+    if (pickedArea === areaId) {
+      enterAreaFromPlanet(areaId);
+      return;
+    }
+    playSfx("click");
+    setPickedArea(areaId);
+    setFocusedArea(areaId);
   };
 
   const season = currentSeason();
@@ -743,19 +761,20 @@ function StageSelectView() {
             <div className="osaka-globe absolute inset-0">
               <OsakaPlanetScene
                 areas={townAreas}
-                hoveredArea={hoveredArea}
+                hoveredArea={null}
                 focusedArea={focusedArea}
                 enteringArea={enteringArea}
                 night={night}
                 season={season}
-                onSelectArea={enterAreaFromPlanet}
-                onHoverArea={setHoveredArea}
+                onSelectArea={handlePlanetAreaClick}
+                onHoverArea={() => undefined}
                 pinElsRef={pinElsRef}
               >
                 <div className="osaka-pins pointer-events-none absolute inset-0 z-10 overflow-hidden">
                   {townAreas.map((area) => {
                     const next = area.spots.some((spot) => spot.isNew && !spot.cleared);
-                    const isHover = selectedArea === area.id;
+                    const isPicked = pickedArea === area.id;
+                    const isCurrent = selectedArea === area.id;
                     return (
                       <button
                         key={area.id}
@@ -763,19 +782,41 @@ function StageSelectView() {
                           pinElsRef.current[area.id] = el;
                         }}
                         type="button"
-                        onClick={() => enterAreaFromPlanet(area.id)}
-                        onMouseEnter={() => setHoveredArea(area.id)}
-                        onMouseLeave={() => setHoveredArea(null)}
+                        onClick={() => handlePlanetAreaClick(area.id)}
                         data-testid={`planet-area-${area.id}`}
-                        data-current={isHover}
+                        data-current={isCurrent}
+                        data-picked={isPicked}
                         aria-hidden="true"
                         tabIndex={-1}
                         style={{ opacity: 0, pointerEvents: "none" }}
-                        className={`absolute top-0 left-0 flex items-center gap-1 rounded-full border-[3px] bg-white px-2 py-1 text-xs font-black whitespace-nowrap shadow-[0_4px_0_#19537240,0_7px_14px_#10385836] ${next || isHover ? "border-[#ffca47] text-[#164c54]" : "border-white text-[#275065]"}`}
+                        className={`absolute top-0 left-0 flex items-center gap-1.5 rounded-full border-[3px] bg-white px-2.5 py-1 text-xs font-black whitespace-nowrap shadow-[0_4px_0_#19537240,0_7px_14px_#10385836] ${
+                          isPicked
+                            ? "border-[#07696e] text-[#164c54]"
+                            : next || isCurrent
+                              ? "border-[#ffca47] text-[#164c54]"
+                              : "border-white text-[#275065]"
+                        }`}
                       >
                         <AreaMark area={area} />
-                        <img src={`${BASE}${area.iconImg}`} alt="" className="h-7 w-7" />
-                        <RubyText text={t(area.badgeKey)} />
+                        <img src={`${BASE}${area.iconImg}`} alt="" className="h-7 w-7 shrink-0" />
+                        <span className="flex flex-col items-start leading-tight">
+                          <span>
+                            <RubyText text={t(area.badgeKey)} />
+                          </span>
+                          {isPicked && (
+                            <span className="text-[11px] font-bold text-[#405a66]">
+                              <RubyText text={t(area.subKey)} />
+                            </span>
+                          )}
+                        </span>
+                        {isPicked && (
+                          <span
+                            className="ml-1 rounded-full bg-[#07696e] px-2 pt-1 pb-0.5 text-[11px] font-extrabold text-white"
+                            data-testid={`planet-area-enter-${area.id}`}
+                          >
+                            <RubyText text={t("select.enterArea")} /> ▶
+                          </span>
+                        )}
                         <span
                           aria-hidden
                           className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white"
@@ -963,7 +1004,7 @@ function StageSelectView() {
                 </div>
               </div>
 
-              {/* エリアのクイック選択バー（広い画面は右側、狭い画面は下。ホバーで地球が回転・クリックでズームイン） */}
+              {/* エリアのクイック選択バー（広い画面は右側、狭い画面は下。1回目クリックで地球が回転＆吹き出し表示、再度クリックでズームイン） */}
               <nav
                 aria-label={t("select.areaNav")}
                 className="osaka-route pointer-events-auto grid grid-cols-2 gap-2 sm:grid-cols-4"
@@ -971,23 +1012,18 @@ function StageSelectView() {
                 {townAreas.map((area) => {
                   const prog = areaProgress(area);
                   const active = selectedArea === area.id;
+                  const picked = pickedArea === area.id;
                   // 次に 遊ぶ ステージが ある エリアに 水色の 印（1つだけ）
                   const hasNext = area.spots.some((s) => s.isNew && !s.cleared);
                   return (
                     <button
                       key={area.id}
                       type="button"
-                      onClick={() => enterAreaFromPlanet(area.id)}
+                      onClick={() => handlePlanetAreaClick(area.id)}
                       data-current={active}
+                      data-picked={picked}
                       aria-current={active ? "location" : undefined}
-                      onFocus={() => setFocusedArea(area.id)}
-                      onBlur={() => setFocusedArea(null)}
                       data-next={hasNext}
-                      onMouseEnter={() => {
-                        setHoveredArea(area.id);
-                        setFocusedArea(area.id);
-                      }}
-                      onMouseLeave={() => setHoveredArea(null)}
                       data-testid={`area-tab-${area.id}`}
                       className={`relative flex items-center gap-2.5 rounded-[22px] border-2 px-3 py-2 text-left transition ${
                         active
@@ -1342,18 +1378,6 @@ function StageSelectView() {
                               className="pointer-events-none absolute -top-2.5 -right-2.5 h-7 w-7"
                             />
                           )}
-                          {s.adv && (
-                            <span
-                              className={`pointer-events-none absolute -top-2 -left-2 flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-black text-white shadow ${
-                                s.adv.cleared ? "bg-[#1f9b6c]" : "bg-[#c2410c]"
-                              }`}
-                              data-testid={`town-adv-${s.id}`}
-                              data-cleared={s.adv.cleared}
-                            >
-                              <GameIcon name="fire" className="h-3.5 w-3.5" />
-                              {s.adv.cleared && "✓"}
-                            </span>
-                          )}
                         </span>
 
                         {/* ステージ名ピル（ふりがなつき） */}
@@ -1366,6 +1390,17 @@ function StageSelectView() {
                         >
                           <RubyText text={s.label} />
                         </span>
+
+                        {/* クリア時の 星評価（1〜5） */}
+                        {s.cleared && (
+                          <span className="mt-0.5 rounded-full border border-[#e6d4b3] bg-[#fffdf7]/95 px-1.5 py-0.5 shadow-xs">
+                            <StarRating
+                              stars={s.stars ?? 5}
+                              size="xs"
+                              testid={`stage-stars-${s.id}`}
+                            />
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -1684,9 +1719,14 @@ function StageSelectView() {
                     />
                   )}
 
-                  {/* ランチの 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/07 の「初級と上級」） */}
+                  {/* ランチの 上級（きほんを クリアすると 開く。管理者は 全解放） */}
                   {tab === "life" && (
-                    <AdvancedStageCard id="lunch-adv" unlocked={lunchOpen} cleared={advCleared} />
+                    <AdvancedStageCard
+                      id="lunch-adv"
+                      unlocked={unlockParam || Boolean(savedStages.lunch?.cleared)}
+                      cleared={advCleared}
+                      stars={savedStages["lunch-adv"]?.stars}
+                    />
                   )}
 
                   {/* 2日目の 朝: 電話の 取り次ぎ（docs/design/12_1日目の流れ.md §1-10） */}
@@ -1747,12 +1787,13 @@ function StageSelectView() {
                     />
                   )}
 
-                  {/* 飲み会の 上級（お酌・部長との 会話・割り勘。はじめから 選んで よい。docs/design/08 §3-1b） */}
+                  {/* 飲み会の 上級（きほんを クリアすると 開く。管理者は 全解放） */}
                   {tab === "nomikai" && (
                     <AdvancedStageCard
                       id="nomikai-adv"
-                      unlocked={nomikaiOpen}
+                      unlocked={unlockParam || Boolean(savedStages.nomikai?.cleared)}
                       cleared={nomikaiAdvCleared}
+                      stars={savedStages["nomikai-adv"]?.stars}
                     />
                   )}
 
@@ -2044,12 +2085,13 @@ function StageSelectView() {
                       }
                     />
                   )}
-                  {/* 電話 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §11-7） */}
+                  {/* 電話 の 上級（きほんを クリアすると 開く。管理者は 全解放） */}
                   {tab === "denwa" && (
                     <AdvancedStageCard
                       id="denwa-adv"
-                      unlocked={denwaOpen}
+                      unlocked={unlockParam || Boolean(savedStages.denwa?.cleared)}
                       cleared={denwaAdvCleared}
+                      stars={savedStages["denwa-adv"]?.stars}
                     />
                   )}
 
@@ -2091,12 +2133,13 @@ function StageSelectView() {
                     />
                   )}
 
-                  {/* 質問 の 上級（自分で 選ぶ。はじめから 選んで よい。docs/design/09_チケットと朝礼.md §12-8） */}
+                  {/* 質問 の 上級（きほんを クリアすると 開く。管理者は 全解放） */}
                   {tab === "shitsumon" && (
                     <AdvancedStageCard
                       id="shitsumon-adv"
-                      unlocked={shitsumonOpen}
+                      unlocked={unlockParam || Boolean(savedStages.shitsumon?.cleared)}
                       cleared={shitsumonAdvCleared}
+                      stars={savedStages["shitsumon-adv"]?.stars}
                     />
                   )}
 
@@ -2367,12 +2410,13 @@ function StageSelectView() {
                       }
                     />
                   )}
-                  {/* ミーティングの 上級（自分で 選ぶ。初級を 終えて いなくても 選べる。docs/design/03_ステージ2.md §9） */}
+                  {/* ミーティングの 上級（きほんを クリアすると 開く。管理者は 全解放） */}
                   {tab === 3 && (
                     <AdvancedStageCard
                       id="stage3-adv"
-                      unlocked={stage3Open}
+                      unlocked={unlockParam || Boolean(savedStages.stage3?.cleared)}
                       cleared={stage3AdvCleared}
+                      stars={savedStages["stage3-adv"]?.stars}
                     />
                   )}
                 </div>
@@ -2745,7 +2789,7 @@ function StageTicketCard({
           </span>
           {isOptionalStageExperience(stageId) && (
             <span
-              className="text-ink rounded-full bg-white/90 px-2.5 pt-1 pb-0.5 text-xs font-bold"
+              className="text-ink rounded-full bg-white/90 px-2.5 pt-2 pb-1 text-xs leading-snug font-bold"
               data-testid="optional-experience-badge"
             >
               <RubyText text={t("experience.optional")} />
@@ -2755,6 +2799,11 @@ function StageTicketCard({
             <span className="flex items-center gap-1 rounded-full bg-[#1f9b6c] px-3 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
               <GameIcon name="check" className="h-4 w-4 translate-y-[1px]" />
               <RubyText text={t("select.cleared")} />
+            </span>
+          )}
+          {cleared && (
+            <span className="flex items-center rounded-full border border-[#e6d4b3] bg-white/95 px-2.5 py-1 shadow-xs">
+              <StarRating stars={progress?.stars ?? 5} size="sm" testid={`${stageId}-stars`} />
             </span>
           )}
           {!unlocked && (

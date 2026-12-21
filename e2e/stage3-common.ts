@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { micReady, tapMic } from "./helpers";
+import { enterPlanetArea, micReady, passWordPreview, tapMic } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
@@ -220,7 +220,7 @@ async function handleWords(
       await page.screenshot({ path: `${SHOTS}/words-preview-${p.sectionId}.png` });
     }
     log.previews += 1;
-    await page.getByTestId("word-preview-go").click();
+    await passWordPreview(page);
     await expect(page.getByTestId("word-preview")).toHaveCount(0);
     return true;
   }
@@ -733,7 +733,7 @@ export async function runStage3(
           await page.getByTestId("cert-close").click();
           await page.waitForURL("**/stages");
           // ステージ選択は 大阪の 星から 始まる。ステージ3の ある エリア（受託 Aoba）に 入る
-          await page.getByTestId("area-tab-aoba").click();
+          await enterPlanetArea(page, "aoba");
           // クリアすると 次の ステージが 選ばれるので、ステージ3を 選び直して 見る
           // 遅い 機械では、星から エリアの 画面に 切りかわるまで 5秒を こえる ことが ある
           await expect(page.getByTestId("stage-tab-3")).toBeVisible({ timeout: 30000 });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FOOD_TOTAL, micReady, tapMic } from "./helpers";
+import { enterPlanetArea, FOOD_TOTAL, micReady, passWordPreview, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -69,12 +69,12 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
 
   // ステージ1を クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
-  await page.getByTestId("area-tab-join").click();
+  await enterPlanetArea(page, "join");
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("stage-card-life")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("lunch-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-join").click();
+  await enterPlanetArea(page, "join");
   await page.getByTestId("stage-tab-life").click();
   await expect(page.getByTestId("lunch-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -98,7 +98,7 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/lunch-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }
@@ -207,7 +207,7 @@ test("先輩と ランチを 最初から 最後まで 通す", async ({ page })
           await page.screenshot({ path: `${SHOTS}/lunch-zz-book.png` });
           await page.getByTestId("food-book-done").click();
           await page.waitForURL("**/stages");
-          await page.getByTestId("area-tab-join").click();
+          await enterPlanetArea(page, "join");
           await page.getByTestId("stage-tab-life").click();
           await expect(page.getByTestId("stage-card-life")).toContainText("クリア");
           expect(panels).toEqual([

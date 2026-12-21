@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -83,7 +84,7 @@ test("風邪を ひいた 朝（薬局）を 最初から 最後まで 通す", 
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/kusuri-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

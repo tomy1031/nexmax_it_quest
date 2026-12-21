@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 
 /**
@@ -220,7 +221,7 @@ async function runStage(page: Page, tag: string, withPast: boolean) {
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

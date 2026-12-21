@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { searchCommute } from "./navigation-helpers";
 import { mkdirSync } from "node:fs";
 
@@ -146,7 +147,7 @@ test("前の 日の 夜と 次の 朝に、日付と 時間の 札が 出て、3
     const p = await play(page);
     if (p.sectionId === "s01-wake" && p.timeCard) break;
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       continue;
     }
     if (p.wordCheck) {

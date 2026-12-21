@@ -4,6 +4,7 @@ import { t } from "@/lib/t";
 import { areaProgress, type AreaTheme, type TownArea } from "@/three/town-layout";
 import { GameIcon } from "@/ui/GameIcon";
 import { RubyText } from "@/ui/RubyText";
+import { StarRating } from "@/ui/StarRating";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -185,19 +186,9 @@ export function TownMap<Id extends string | number>({
                         />
                       )}
 
-                      {/* 上級の ある 店の 印（上級を クリアすると ✓） */}
-                      {s.adv && (
-                        <span
-                          className={`flex shrink-0 items-center gap-0.5 rounded-full px-1 py-0.5 text-[10px] leading-none text-white ${
-                            s.adv.cleared ? "bg-[#1f9b6c]" : "bg-[#c2410c]"
-                          }`}
-                          aria-label={t("select.townAdv")}
-                          data-testid={`town-adv-${s.id}`}
-                          data-cleared={s.adv.cleared}
-                        >
-                          <GameIcon name="fire" className="h-3 w-3" />
-                          {s.adv.cleared && <span aria-hidden>✓</span>}
-                        </span>
+                      {/* クリア時の 星評価（1〜5） */}
+                      {s.cleared && (
+                        <StarRating stars={s.stars ?? 5} size="xs" testid={`town-stars-${s.id}`} />
                       )}
 
                       {s.isNew && (

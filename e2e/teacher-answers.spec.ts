@@ -223,6 +223,7 @@ async function installFake(page: Page, withAnswers: boolean) {
             result,
             try: i + 1,
             judge: q.kind === "speak" ? "ai" : "rule",
+            used_en_hint: q.item === "word:teikiken" && pid === "p1",
             created_at: at(min),
           });
         });
@@ -376,6 +377,7 @@ test("先生の 画面の 6つの タブに 答えの まとめが 出る", asyn
   await expect(detail).toBeVisible();
   await expect(detail.getByTestId("admin-student-stage")).toHaveCount(2);
   await expect(detail).toContainText("ログイン ボタンを 押しても");
+  await expect(detail).toContainText(/英語(?:えいご)?ヒントあり/);
   await expectNoOverflow(page);
   await shot(page, "teacher-tab-students");
 

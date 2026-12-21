@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -164,7 +165,7 @@ async function runStage(page: Page, voice: boolean) {
     const p = await play(page);
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }
@@ -471,7 +472,7 @@ test("SES はじめての 日を 場面5から 始めても、部屋の 中で �
   while (Date.now() < deadline) {
     p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }
@@ -522,7 +523,7 @@ for (const [from, mark] of [
     while (Date.now() < deadline) {
       p = await play(page);
       if (p.wordPreview) {
-        await page.getByTestId("word-preview-go").click();
+        await passWordPreview(page);
         await page.waitForTimeout(200);
         continue;
       }

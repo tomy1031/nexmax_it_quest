@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FURIGANA } from "@/lib/furigana-index";
-import { kanaOf } from "@/lib/text/furigana";
+import { annotateRuby, kanaOf } from "@/lib/text/furigana";
 
 /**
  * 読み方のデータで、まちがえやすい読みが正しく出るか（ふりがなの付け忘れは lint:content が見る。ここは読みの中身）。
@@ -81,10 +81,20 @@ const CASES: [string, string][] = [
   ["卵が 月に 見えます", "たまごが つきに みえます"],
   ["口と のりかえ口", "くちと のりかえぐち"],
   ["空気と 手紙", "くうきと てがみ"],
+  ["間に合う", "まにあう"],
 ];
 
 describe("読み方のデータ", () => {
   it.each(CASES)("%s → %s", (text, kana) => {
     expect(kanaOf(text, FURIGANA)).toBe(kana);
+  });
+
+  it("間に合うの送り仮名を「間(ま)」と「合(あ)」に分けて配置する", () => {
+    expect(annotateRuby("間に合う", FURIGANA)).toEqual([
+      { text: "間", reading: "ま" },
+      { text: "に" },
+      { text: "合", reading: "あ" },
+      { text: "う" },
+    ]);
   });
 });

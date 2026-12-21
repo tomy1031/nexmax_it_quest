@@ -1,4 +1,5 @@
 import type { Season } from "@/lib/season";
+import type { StageStars } from "@/lib/stage-stars";
 import type { UiKey } from "@/lib/t";
 
 /**
@@ -22,6 +23,8 @@ export type TownSpot<Id extends string | number> = {
   wall: string;
   kind: BuildingKind;
   cleared: boolean;
+  /** クリア時の 星評価（1〜5）。 */
+  stars?: StageStars;
   locked: boolean;
   isNew: boolean;
   /** 上級の ある 店だけ。cleared = 上級を クリアした。 */

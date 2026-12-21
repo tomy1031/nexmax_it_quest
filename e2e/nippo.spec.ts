@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady, tapMic } from "./helpers";
+import { micReady, passWordPreview, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -111,7 +111,7 @@ test("夕方の 日報を 最初から 最後まで 通す", async ({ page }) =>
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/nippo-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

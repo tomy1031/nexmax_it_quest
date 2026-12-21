@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady, tapMic } from "./helpers";
+import { micReady, passWordPreview, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -59,7 +59,7 @@ async function toRegister(page: Page, fake?: Record<string, unknown>) {
       await expect(page.getByTestId("talk-panel")).toBeVisible();
       return;
     }
-    if (p.wordPreview) await page.getByTestId("word-preview-go").click();
+    if (p.wordPreview) await passWordPreview(page);
     else if (p.wordCheck) await quest(page, "closeWords");
     else if (p.tip) await page.getByTestId("tip-close").click();
     else if (p.choice) {

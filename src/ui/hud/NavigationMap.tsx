@@ -109,17 +109,34 @@ export function NavigationMap({
               strokeLinecap="round"
             />
           )}
-          {labels.map(({ type, x, y }) => (
-            <circle
-              key={type}
-              cx={x}
-              cy={y}
-              r={type === "current" ? 10 : 8}
-              fill={type === "current" ? "#1c5d91" : "#fff"}
-              stroke={type === "current" ? "#fff" : "#263a4a"}
-              strokeWidth="3.5"
-            />
-          ))}
+          {labels.map(({ type, x, y }) =>
+            type === "current" ? (
+              <g key={type}>
+                <circle cx={x} cy={y} r="18" fill="#1a73e8" fillOpacity="0.2" />
+                <circle cx={x} cy={y} r="9" fill="#1a73e8" stroke="#fff" strokeWidth="3.5" />
+              </g>
+            ) : type === "office" ? (
+              <g key={type} transform={`translate(${x}, ${y})`}>
+                <path
+                  d="M0 0 C-7 -9 -11 -14 -11 -20 A11 11 0 1 1 11 -20 C11 -14 7 -9 0 0 Z"
+                  fill="#ea4335"
+                  stroke="#fff"
+                  strokeWidth="2.2"
+                />
+                <circle cx="0" cy="-20" r="4" fill="#fff" />
+              </g>
+            ) : (
+              <circle
+                key={type}
+                cx={x}
+                cy={y}
+                r="8"
+                fill="#fff"
+                stroke="#1a73e8"
+                strokeWidth="3.5"
+              />
+            ),
+          )}
         </svg>
         {labels.map(({ text, type, x, y }) => (
           <span

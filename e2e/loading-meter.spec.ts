@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { enterPlanetArea, passWordPreview } from "./helpers";
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -100,7 +101,7 @@ test("起動・本人確認・ステージ選択の読み込みから地球儀�
   await ready(page);
   expect(await page.evaluate(() => performance.getEntriesByName("planet-pending").length)).toBe(1);
   const area = await hold(page, "**/img/ui/bg-area-onboarding.webp");
-  await page.getByTestId("area-tab-join").click();
+  await enterPlanetArea(page, "join");
   await area.requested;
   await meter(page);
   area.fail();
@@ -136,7 +137,7 @@ test("縦画面でタイトルからステージ選択を経て仕事を開き�
   // ステージ1 の 最初（前の 日の 夜）は、日付と 時間の 札の あとに 言葉の 予告が 出る
   await page.getByTestId("time-card-next").click({ timeout: 45_000 });
   await expect(page.getByTestId("word-preview-go")).toBeVisible({ timeout: 45_000 });
-  await page.getByTestId("word-preview-go").click();
+  await passWordPreview(page);
   await expect(page.getByTestId("word-preview")).toHaveCount(0);
 });
 

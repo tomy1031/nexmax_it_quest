@@ -38,6 +38,8 @@ function CheckCard({ ids }: { ids: string[] }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [okCount, setOkCount] = useState(0);
+  const [showEnHint, setShowEnHint] = useState(false);
+  const [usedEnHint, setUsedEnHint] = useState(false);
   const total = questions.length;
   const q = questions[index];
 
@@ -77,13 +79,14 @@ function CheckCard({ ids }: { ids: string[] }) {
   const choose = (id: string) => {
     if (answered) return;
     setPicked(id);
-    // 先生の 画面へ: 答えた ことばを 1回 記録する
+    // 先生の 画面へ: 答えた ことばと、英語ヒントを 見たかを 1回 記録する
     logAnswer({
       kind: "word",
       itemId: `word:${q.id}`,
       label: word?.word ?? q.id,
       answer: wordById(id)?.word ?? id,
       result: id === q.id ? "ok" : "ng",
+      usedEnHint,
     });
     if (id === q.id) {
       setOkCount((n) => n + 1);
@@ -99,7 +102,17 @@ function CheckCard({ ids }: { ids: string[] }) {
     // さいごの 問題の あと: 結果を 先生の 画面へ 知らせる（src/lib/progress.ts）
     if (index + 1 === total) reportWordCheck(okCount, total);
     setPicked(null);
+    setShowEnHint(false);
+    setUsedEnHint(false);
     setIndex((i) => i + 1);
+  };
+
+  const toggleEnHint = () => {
+    setShowEnHint((prev) => {
+      const nextVal = !prev;
+      if (nextVal) setUsedEnHint(true);
+      return nextVal;
+    });
   };
 
   return (
@@ -108,16 +121,30 @@ function CheckCard({ ids }: { ids: string[] }) {
       data-testid="word-check"
     >
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="rounded-full bg-[linear-gradient(180deg,#30c286,#1c9565)] px-3.5 py-1 text-sm font-extrabold text-white shadow-xs">
             <RubyText text={t("check.title")} />
           </span>
-          <span
-            className="text-ink rounded-full bg-[#f4e8d2] px-3 py-0.5 text-sm font-extrabold"
-            data-testid="word-check-count"
-          >
-            {t("check.count", { n: index + 1, total })}
-          </span>
+          <div className="flex items-center gap-2">
+            {word?.en && (
+              <button
+                type="button"
+                className="btn btn-sub rounded-full px-3 pt-2.5 pb-1 text-xs leading-snug"
+                onClick={toggleEnHint}
+                aria-expanded={showEnHint}
+                data-testid="word-check-en-hint"
+              >
+                <span aria-hidden="true">💡 </span>
+                <RubyText text={t(showEnHint ? "check.enHintHide" : "check.enHint")} />
+              </button>
+            )}
+            <span
+              className="text-ink rounded-full bg-[#f4e8d2] px-3 py-0.5 text-sm font-extrabold"
+              data-testid="word-check-count"
+            >
+              {t("check.count", { n: index + 1, total })}
+            </span>
+          </div>
         </div>
         <div
           className="h-2.5 w-full overflow-hidden rounded-full border border-[#e3d1b2] bg-[#f7efe0]"
@@ -136,9 +163,20 @@ function CheckCard({ ids }: { ids: string[] }) {
       </p>
       <div className="cream-box flex items-center gap-4 rounded-3xl px-4 py-3">
         {word && <WordPicture word={word} size="md" />}
-        <p className="text-xl leading-loose font-extrabold" data-testid="word-check-easy">
-          <RubyText text={word?.easy ?? ""} />
-        </p>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <p className="text-xl leading-loose font-extrabold" data-testid="word-check-easy">
+            <RubyText text={word?.easy ?? ""} />
+          </p>
+          {showEnHint && word?.en && (
+            <p
+              lang="en"
+              className="w-fit rounded-full bg-[#5c463a] px-3 py-0.5 text-sm font-extrabold text-white"
+              data-testid="word-check-en-text"
+            >
+              {word.en}
+            </p>
+          )}
+        </div>
       </div>
       <div className="flex flex-col gap-2">
         {q.options.map((id) => {

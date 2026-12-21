@@ -88,7 +88,7 @@ export function WhySpot({
 }
 
 /** 町の 場所の ピンと 札を 出す 近さ（m）。歩く 道から 建物が 分かる くらいの きょり。 */
-const BASHO_NEAR = 20;
+const BASHO_NEAR = 24;
 
 /** いま 出て いる 札（場所の id）。テストで 札が 出た ことを 確かめる（window.__quest.bashoTags）。 */
 export const visibleBashoTags = new Set<string>();
