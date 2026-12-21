@@ -42,9 +42,13 @@ export async function openStage(page: Page, url: string, tries = 3): Promise<voi
     const refresh = page.getByTestId("title-login-refresh");
     const opened = await Promise.race([
       page
-        .waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest), null, {
-          timeout: 120_000,
-        })
+        .waitForFunction(
+          () => Boolean((window as unknown as { __quest?: unknown }).__quest),
+          null,
+          {
+            timeout: 120_000,
+          },
+        )
         .then(() => true),
       refresh.waitFor({ state: "visible", timeout: 120_000 }).then(() => false),
     ]).catch(() => false);
@@ -70,7 +74,10 @@ export async function passWordPreview(page: Page): Promise<void> {
       if (id && (await page.getByTestId(`word-preview-status-${id}`).count()) > 0) continue;
       await card.click();
       await page.getByTestId("word-card-know").click();
-      await page.getByTestId("word-card").waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
+      await page
+        .getByTestId("word-card")
+        .waitFor({ state: "detached", timeout: 5000 })
+        .catch(() => {});
     }
   }
   await go.click();
@@ -91,4 +98,3 @@ export async function enterPlanetArea(page: Page, areaId: string): Promise<void>
     await tab.click();
   }
 }
-

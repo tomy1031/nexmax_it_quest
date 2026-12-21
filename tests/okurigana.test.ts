@@ -23,7 +23,10 @@ describe("送りがなを ルビの 外に 出す", () => {
       { text: "分", reading: "わ" },
       { text: "け" },
     ]);
-    const ambig = buildFuriganaIndex([["入り日", "いりび"], ["乗り降り", "のりおり"]]);
+    const ambig = buildFuriganaIndex([
+      ["入り日", "いりび"],
+      ["乗り降り", "のりおり"],
+    ]);
     expect(annotateRuby("入り日", ambig)).toEqual([
       { text: "入", reading: "い" },
       { text: "り" },
