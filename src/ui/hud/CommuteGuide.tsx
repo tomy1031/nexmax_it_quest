@@ -20,7 +20,7 @@ import { RubyText } from "@/ui/RubyText";
 import { NavigationMap } from "@/ui/hud/NavigationMap";
 import "./CommuteGuide.css";
 
-type Step = "place" | "mode" | "routes";
+type TravelMode = "train" | "car" | "walk" | "bike";
 
 export function CommuteGuide({
   onDone,
@@ -34,20 +34,17 @@ export function CommuteGuide({
   const priorRoute = useGame((s) => s.commuteRoute);
   const remember = useGame((s) => s.setCommuteRoute);
   const saved = evening ? undefined : getPracticeRoute(priorRoute);
-  const [step, setStep] = useState<Step>(saved ? "routes" : "place");
-  const [query, setQuery] = useState(saved ? saved.pass.to.name : "");
-  const [destinationPicked, setDestinationPicked] = useState(Boolean(saved));
+  const [query, setQuery] = useState(saved ? t("nav.placeholder") : "");
+  const [mode, setMode] = useState<TravelMode>("train");
   const [route, setRoute] = useState<PracticeRoute | undefined>(saved);
   const [selected, setSelected] = useState(Boolean(saved));
-  const [wrongMode, setWrongMode] = useState(false);
+  const [hintOpen, setHintOpen] = useState(false);
   const [reference, setReference] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const primaryScroll = useRef<HTMLDivElement>(null);
   const itineraryScroll = useRef<HTMLDivElement>(null);
   const scrollBeforeReference = useRef({ layout: 0, sheet: 0 });
   const input = useRef<HTMLInputElement>(null);
-  const routeButton = useRef<HTMLButtonElement>(null);
-  const trainButton = useRef<HTMLButtonElement>(null);
   const result = useRef<HTMLButtonElement>(null);
   const ticket = useRef<HTMLButtonElement>(null);
   const referenceClose = useRef<HTMLButtonElement>(null);
@@ -67,25 +64,9 @@ export function CommuteGuide({
     return () => size.disconnect();
   }, []);
 
-  const pick = () => {
-    setDestinationPicked(true);
-    setQuery(PRACTICE_ROUTE.pass.to.name);
-    requestAnimationFrame(() => routeButton.current?.focus({ preventScroll: true }));
-  };
-  const edit = () => {
-    setStep("place");
-    setDestinationPicked(false);
-    setRoute(undefined);
-    setSelected(false);
-    setWrongMode(false);
-    requestAnimationFrame(() => input.current?.focus());
-  };
-  const showModes = () => {
-    setStep("mode");
-    requestAnimationFrame(() => trainButton.current?.focus({ preventScroll: true }));
-  };
-  const train = () => {
-    setWrongMode(false);
+  const searchTrain = (nextQuery = t("nav.placeholder")) => {
+    setQuery(nextQuery);
+    setMode("train");
     const found = findPracticeRoute(
       PRACTICE_ROUTE.pass.from.id,
       PRACTICE_ROUTE.pass.to.id,
@@ -94,7 +75,6 @@ export function CommuteGuide({
     if (found) {
       setRoute(found);
       setSelected(false);
-      setStep("routes");
       requestAnimationFrame(() => {
         if (primaryScroll.current) primaryScroll.current.scrollTop = 0;
         if (itineraryScroll.current) itineraryScroll.current.scrollTop = 0;
@@ -102,6 +82,30 @@ export function CommuteGuide({
       });
     }
   };
+
+  const pick = () => {
+    searchTrain(t("nav.placeholder"));
+  };
+
+  const edit = () => {
+    setQuery("");
+    setRoute(undefined);
+    setSelected(false);
+    setMode("train");
+    requestAnimationFrame(() => input.current?.focus());
+  };
+
+  const chooseMode = (nextMode: TravelMode) => {
+    setMode(nextMode);
+    if (nextMode === "train") {
+      if (query.trim() && matchesPracticeDestination(query)) {
+        searchTrain(query);
+      } else if (route) {
+        setRoute(PRACTICE_ROUTE);
+      }
+    }
+  };
+
   const openReference = () => {
     scrollBeforeReference.current = {
       layout: primaryScroll.current?.scrollTop ?? 0,
@@ -131,6 +135,12 @@ export function CommuteGuide({
   };
 
   const suggested = matchesPracticeDestination(query);
+  const wrongMode = mode !== "train";
+  const activeRoute = mode === "train" ? route : undefined;
+  const originLabel = t(evening || referenceOnly ? "nav.originHome" : "nav.originCurrent", {
+    station: PRACTICE_ROUTE.pass.from.name,
+  });
+
   return (
     <div
       ref={dialog}
@@ -149,35 +159,131 @@ export function CommuteGuide({
       <div className="nav-primary" hidden={reference}>
         <header className="nav-top">
           <span className="nav-brand">
-            <i aria-hidden="true">◆</i>
+            <i aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none">
+                <path
+                  d="M12 2.5C8.4 2.5 5.5 5.4 5.5 9c0 4.9 6.5 12.5 6.5 12.5S18.5 13.9 18.5 9c0-3.6-2.9-6.5-6.5-6.5z"
+                  fill="#ea4335"
+                />
+                <circle cx="12" cy="9" r="2.7" fill="#ffffff" />
+              </svg>
+            </i>
             {t("nav.app")}
           </span>
-          <span className="nav-training">
-            <RubyText text={t("nav.practice")} />
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="nav-hint-btn"
+              onClick={() => setHintOpen((v) => !v)}
+              aria-expanded={hintOpen}
+              data-testid="nav-hint-toggle"
+            >
+              <span aria-hidden="true">💡</span>
+              <RubyText text={t(hintOpen ? "nav.hintHide" : "nav.hintToggle")} />
+            </button>
+            <span className="nav-training">
+              <RubyText text={t("nav.practice")} />
+            </span>
+          </div>
         </header>
         <div
           ref={primaryScroll}
           className="nav-layout"
           data-testid="navigation-layout"
-          data-nav-step={step}
+          data-nav-step={activeRoute ? "routes" : "place"}
         >
           <div ref={itineraryScroll} className="nav-sheet" data-testid="navigation-sheet">
-            {step === "place" && (
-              <>
-                <h2>
-                  <RubyText text={t("nav.findDestination")} />
-                </h2>
-                <p className="nav-note">
-                  <RubyText text={t("nav.companyTask")} />
-                </p>
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    if (suggested) pick();
-                  }}
-                >
-                  <label htmlFor="nav-destination">
+            {/* Google マップ風の移動手段アイコンバー（電車を分かりやすく誘導） */}
+            <div className="nav-mode-bar" role="tablist" aria-label={t("nav.chooseMode")}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "train"}
+                className={`nav-mode-tab nav-mode-tab--train ${mode === "train" ? "is-active" : "is-nudge"}`}
+                data-testid="nav-train"
+                onClick={() => chooseMode("train")}
+              >
+                <span className="nav-mode-icon" aria-hidden="true">
+                  🚆
+                </span>
+                <span className="nav-mode-label">
+                  <RubyText text={t("nav.train")} />
+                </span>
+                <span className="nav-mode-rec">
+                  <RubyText text={t("nav.trainRecommended")} />
+                </span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "car"}
+                className={`nav-mode-tab ${mode === "car" ? "is-active" : ""}`}
+                data-testid="nav-car"
+                onClick={() => chooseMode("car")}
+              >
+                <span className="nav-mode-icon" aria-hidden="true">
+                  🚗
+                </span>
+                <span className="nav-mode-label">
+                  <RubyText text={t("nav.car")} />
+                </span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "walk"}
+                className={`nav-mode-tab ${mode === "walk" ? "is-active" : ""}`}
+                data-testid="nav-walk"
+                onClick={() => chooseMode("walk")}
+              >
+                <span className="nav-mode-icon" aria-hidden="true">
+                  🚶
+                </span>
+                <span className="nav-mode-label">
+                  <RubyText text={t("nav.walk")} />
+                </span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "bike"}
+                className={`nav-mode-tab ${mode === "bike" ? "is-active" : ""}`}
+                data-testid="nav-bike"
+                onClick={() => chooseMode("bike")}
+              >
+                <span className="nav-mode-icon" aria-hidden="true">
+                  🚲
+                </span>
+                <span className="nav-mode-label">
+                  <RubyText text={t("nav.bike")} />
+                </span>
+              </button>
+            </div>
+
+            {/* Google マップ風の2段経路ボックス（現在地は自動認識・目的地入力のみで検索） */}
+            <form
+              className="nav-gmaps-box"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (query.trim() && suggested) pick();
+              }}
+            >
+              <div className="nav-gmaps-rail" aria-hidden="true">
+                <span className="nav-gmaps-dot" />
+                <span className="nav-gmaps-dots" />
+                <span className="nav-gmaps-pin" />
+              </div>
+              <div className="nav-gmaps-fields">
+                <div className="nav-origin-auto" data-testid="nav-origin-auto">
+                  <strong>
+                    <RubyText text={originLabel} />
+                  </strong>
+                  <small>
+                    <RubyText text={t("nav.autoOrigin")} />
+                  </small>
+                </div>
+                <div className="nav-dest-row">
+                  <label htmlFor="nav-destination" className="sr-only">
                     <RubyText text={t("nav.destination")} />
                   </label>
                   <input
@@ -187,24 +293,83 @@ export function CommuteGuide({
                     value={query}
                     onChange={(event) => {
                       setQuery(event.target.value);
-                      setDestinationPicked(false);
+                      if (route) {
+                        setRoute(undefined);
+                        setSelected(false);
+                      }
                     }}
                     placeholder={t("nav.placeholder")}
                     autoComplete="off"
                     data-testid="nav-destination"
                   />
-                </form>
-                {!destinationPicked && suggested && (
+                  {query && (
+                    <button
+                      type="button"
+                      className="nav-clear-btn"
+                      onClick={edit}
+                      aria-label={t("nav.edit")}
+                      data-testid="nav-edit"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              </div>
+            </form>
+
+            {/* ヒントパネル（検索欄のすぐ下に展開＋ワンタップ入力補助） */}
+            {hintOpen && (
+              <div className="nav-hint-box" data-testid="nav-hint-box">
+                <p>
+                  <RubyText text={t("nav.hintBody")} />
+                </p>
+                <button
+                  type="button"
+                  className="nav-hint-fill"
+                  onClick={pick}
+                  data-testid="nav-hint-fill"
+                >
+                  <RubyText text={t("nav.hintFill")} />
+                </button>
+              </div>
+            )}
+
+            {/* 電車以外の移動手段を選んだときの誘導ナビゲーション */}
+            {wrongMode && (
+              <div className="nav-mode-alert" role="status" data-testid="nav-mode-alert">
+                <p>
+                  <RubyText text={t("nav.onlyTrain")} />
+                </p>
+                <button
+                  type="button"
+                  className="nav-action"
+                  onClick={() => {
+                    if (route || (query.trim() && suggested))
+                      searchTrain(query || t("nav.placeholder"));
+                    else setMode("train");
+                  }}
+                  data-testid="nav-switch-train"
+                >
+                  <span aria-hidden="true">🚆 </span>
+                  <RubyText text={t("nav.switchToTrain")} />
+                </button>
+              </div>
+            )}
+
+            {/* 候補カード（目的地を入力または空のときにワンタップで経路検索） */}
+            {!activeRoute && !wrongMode && (
+              <>
+                {suggested ? (
                   <button
                     type="button"
                     className="nav-place"
                     data-testid="nav-place"
                     onClick={pick}
                   >
-                    <span aria-hidden="true" className="nav-place-dot">
-                      ●
+                    <span aria-hidden="true" className="nav-place-pin">
+                      📍
                     </span>
-                    <span>
+                    <span className="min-w-0 flex-1">
                       <strong>
                         <RubyText
                           text={t("nav.companyPlace", { station: PRACTICE_ROUTE.pass.to.name })}
@@ -214,101 +379,36 @@ export function CommuteGuide({
                         <RubyText text={t("nav.companyStation")} />
                       </small>
                     </span>
+                    <span className="nav-place-go">
+                      <RubyText text={t("nav.directions")} /> →
+                    </span>
                   </button>
-                )}
-                {!suggested && (
+                ) : (
                   <p role="status" className="nav-note" data-testid="nav-empty">
                     <RubyText text={t("nav.noPlace")} />
                   </p>
                 )}
-                {destinationPicked && (
-                  <button
-                    ref={routeButton}
-                    type="button"
-                    className="nav-action"
-                    onClick={showModes}
-                    data-testid="nav-directions"
-                  >
-                    <RubyText text={t("nav.directions")} />
-                  </button>
-                )}
               </>
             )}
-            {step !== "place" && (
+
+            {/* 経路結果 */}
+            {activeRoute && (
               <>
                 <div className="nav-step-heading">
                   <h2>
-                    <RubyText text={t(step === "mode" ? "nav.chooseMode" : "nav.results")} />
+                    <RubyText text={t("nav.results")} />
                   </h2>
-                  {route && (
-                    <span className="nav-result-count">
-                      <RubyText text={t("nav.transferCount", { count: route.pass.via.length })} />
-                    </span>
-                  )}
+                  <span className="nav-result-count">
+                    <RubyText
+                      text={t("nav.transferCount", { count: activeRoute.pass.via.length })}
+                    />
+                  </span>
                 </div>
-                {step === "mode" && (
-                  <div className="nav-endpoints">
-                    <div>
-                      <i aria-hidden="true">●</i>
-                      <span>
-                        <RubyText text={t("nav.origin")} />
-                      </span>
-                      <strong>
-                        <RubyText
-                          text={t("nav.stationNamed", { station: PRACTICE_ROUTE.pass.from.name })}
-                        />
-                      </strong>
-                    </div>
-                    <div>
-                      <i aria-hidden="true">◆</i>
-                      <span>
-                        <RubyText text={t("nav.destination")} />
-                      </span>
-                      <strong>
-                        <RubyText
-                          text={t("nav.stationNamed", { station: PRACTICE_ROUTE.pass.to.name })}
-                        />
-                      </strong>
-                    </div>
-                  </div>
-                )}
-                {step === "mode" ? (
-                  <>
-                    <div className="nav-modes">
-                      <button
-                        ref={trainButton}
-                        type="button"
-                        className="nav-action"
-                        data-testid="nav-train"
-                        onClick={train}
-                      >
-                        <RubyText text={t("nav.trainSearch")} />
-                      </button>
-                      <button
-                        type="button"
-                        className="nav-secondary"
-                        onClick={() => setWrongMode(true)}
-                        data-testid="nav-walk"
-                      >
-                        <RubyText text={t("nav.walk")} />
-                      </button>
-                    </div>
-                    {wrongMode && (
-                      <p role="status" className="nav-note">
-                        <RubyText text={t("nav.onlyTrain")} />
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  route && <RouteDetails route={route} />
-                )}
-                <button type="button" className="nav-link" onClick={edit} data-testid="nav-edit">
-                  <RubyText text={t("nav.edit")} />
-                </button>
+                <RouteDetails route={activeRoute} />
               </>
             )}
           </div>
-          <NavigationMap route={route} referenceOnly={referenceOnly} />
+          <NavigationMap route={activeRoute} referenceOnly={referenceOnly || evening} />
         </div>
         <footer className="nav-bottom">
           <button
@@ -321,7 +421,7 @@ export function CommuteGuide({
             <RubyText text={t("nav.otherLines")} />
           </button>
           {!referenceOnly &&
-            route &&
+            activeRoute &&
             (selected ? (
               <button
                 ref={ticket}
@@ -351,7 +451,9 @@ export function CommuteGuide({
               data-testid="nav-close"
             >
               <RubyText
-                text={t(evening ? (route ? "nav.eveningDone" : "nav.eveningSkip") : "hud.close")}
+                text={t(
+                  evening ? (activeRoute ? "nav.eveningDone" : "nav.eveningSkip") : "hud.close",
+                )}
               />
             </button>
           )}
