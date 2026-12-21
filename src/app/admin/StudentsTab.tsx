@@ -262,6 +262,14 @@ export function AnswerLine({ r, showName }: { r: ClassAnswerRow; showName?: bool
             <RubyText text={t("admin.judgeAi")} />
           </span>
         )}
+        {r.used_en_hint && (
+          <span
+            className="rounded-full bg-[#5c463a] px-2 pt-1 pb-0.5 text-[11px] leading-snug font-extrabold whitespace-nowrap text-white"
+            data-testid="admin-answer-en-hint"
+          >
+            <RubyText text={t("admin.enHintUsed")} />
+          </span>
+        )}
       </span>
     </li>
   );

@@ -24,11 +24,14 @@ import { usePlay } from "@/stages/play-store";
  * - 送るのは 文字だけ。**声（音）は 送らない。**
  */
 
-/** 表・列が 無い ときの 合図（Postgres・PostgREST）。来たら その ページでは もう 送らない。 */
-const MISSING = new Set(["42P01", "42703", "PGRST204", "PGRST205"]);
+/** 表が 無い ときの 合図（Postgres・PostgREST）。来たら その ページでは もう 送らない。 */
+const MISSING_TABLE = new Set(["42P01", "PGRST205"]);
+/** 列が 無い ときの 合図（used_en_hint が まだ DB に 無い 場合）。 */
+const MISSING_COL = new Set(["42703", "PGRST204"]);
 
 let started = false;
 let disabled = false;
+let hasHintCol = true;
 let queue: AnswerPayload[] = [];
 const tries = new Map<string, number>();
 let timer: number | null = null;
@@ -36,6 +39,12 @@ let sending: Promise<void> = Promise.resolve();
 
 function loggedIn(): boolean {
   return Boolean(fakeProgress()) || Boolean(useAuth.getState().session);
+}
+
+function stripHint(row: AnswerPayload): Omit<AnswerPayload, "used_en_hint"> {
+  const { used_en_hint: _unused, ...rest } = row;
+  void _unused;
+  return rest;
 }
 
 async function send(rows: AnswerPayload[]): Promise<void> {
@@ -50,10 +59,23 @@ async function send(rows: AnswerPayload[]): Promise<void> {
   if (!uid) return;
   try {
     const supabase = await supabaseClient();
-    const { error, status } = await supabase
-      .from("itquest_answers")
-      .insert(rows.map((r) => ({ ...r, profile_id: uid })));
-    if (error && (MISSING.has(error.code) || status === 404)) disabled = true;
+    const toInsert = rows.map((r) => ({
+      ...(hasHintCol ? r : stripHint(r)),
+      profile_id: uid,
+    }));
+    const { error, status } = await supabase.from("itquest_answers").insert(toInsert);
+    if (error && MISSING_COL.has(error.code) && hasHintCol) {
+      // used_en_hint 列が 未適用の DB では 列を 除いて 送り直す
+      hasHintCol = false;
+      const retry = await supabase
+        .from("itquest_answers")
+        .insert(rows.map((r) => ({ ...stripHint(r), profile_id: uid })));
+      if (retry.error && (MISSING_TABLE.has(retry.error.code) || retry.status === 404)) {
+        disabled = true;
+      }
+      return;
+    }
+    if (error && (MISSING_TABLE.has(error.code) || status === 404)) disabled = true;
     // ほかの エラー（決まりに 合わない 行など）は、その 分を 捨てる。同じ 行を 何度も 送らない。
   } catch {
     // つながらない ときは 次の 回に もう一度 送る（ためすぎない）

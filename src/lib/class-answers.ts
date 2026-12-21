@@ -223,6 +223,8 @@ export interface ItemSummary {
   label: string;
   /** 答えた 学生の 数。 */
   students: number;
+  /** 英語ヒントを 見て 答えた 学生の 数。 */
+  enHintStudents: number;
   /** 正解の ない 入力（free:）は null。 */
   firstOkRate: number | null;
   /** 学生 1人が 答えた 回数の 平均。 */
@@ -249,10 +251,12 @@ export function summarizeItems(rows: readonly ClassAnswerRow[]): ItemSummary[] {
     const first = sorted[0]!;
     const latest = sorted[sorted.length - 1]!;
     const students = new Map<string, { id: string; name: string; rows: ClassAnswerRow[] }>();
+    const enHintWho = new Set<string>();
     for (const r of sorted) {
       let s = students.get(r.profile_id);
       if (!s) students.set(r.profile_id, (s = { id: r.profile_id, name: nameOf(r), rows: [] }));
       s.rows.push(r);
+      if (r.used_en_hint) enHintWho.add(r.profile_id);
     }
     const answers = new Map<string, { who: Set<string>; ok: boolean; result: AnswerResult }>();
     for (const r of sorted) {
@@ -271,6 +275,7 @@ export function summarizeItems(rows: readonly ClassAnswerRow[]): ItemSummary[] {
       itemId: first.item_id,
       label: latest.label,
       students: n,
+      enHintStudents: enHintWho.size,
       firstOkRate: firstTryRate(sorted),
       avgTries: n === 0 ? 0 : sorted.length / n,
       answers: [...answers.entries()]

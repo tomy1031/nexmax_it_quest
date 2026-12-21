@@ -550,10 +550,14 @@ export const wordEntry = z.object({
     .object({
       text: learnerText,
       where: learnerText,
+      /** 使われた 文の 英語訳（押した ときだけ 出す）。 */
+      en: z.string().min(1).optional(),
     })
     .optional(),
   /** レベルに 合った 例文（N4 学習中の 学生向け）。 */
   example: learnerText.optional(),
+  /** 例文の 英語訳（押した ときだけ 出す）。 */
+  exampleEn: z.string().min(1).optional(),
 });
 export type WordEntry = z.infer<typeof wordEntry>;
 export const wordsFile = z.object({
