@@ -134,14 +134,14 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-1 sm:p-3"
+      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3"
       data-testid="kumitate"
       data-mode={mode}
       data-done={done ? "1" : undefined}
     >
       <div className="pop text-ink flex h-full max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d1d9] bg-[#f6f8fa] shadow-2xl">
         {/* 上の 帯（こい 色の 上は 白い 字） */}
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-[#24292f] py-2 pr-28 pl-4 text-white">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-[#24292f] px-4 py-2 text-white">
           <span aria-hidden className="text-2xl">
             🧩
           </span>

@@ -67,12 +67,12 @@ function inputText(row: TestRow, value: string): string {
 export function TestPanel({ mode, onDone }: { mode: TestMode; onDone: () => void }) {
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-1 sm:p-2"
+      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-2 sm:pb-2"
       data-testid="test-panel"
       data-mode={mode}
     >
       <div className="glass pop text-ink flex h-full w-full flex-col overflow-hidden rounded-[20px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl">
-        <header className="flex flex-wrap items-center gap-2.5 border-b-2 border-[#efe2c6] bg-[#235d6e] px-4 py-1.5 text-white sm:pr-36">
+        <header className="flex flex-wrap items-center gap-2.5 border-b-2 border-[#efe2c6] bg-[#235d6e] px-4 py-1.5 text-white">
           <span className="rounded-full bg-[#1f7a55] px-3 py-0.5 text-sm font-extrabold text-white">
             🧪 <RubyText text={t("test.app")} />
           </span>

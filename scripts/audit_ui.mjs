@@ -938,6 +938,11 @@ async function main() {
     for (const [name, url, id, mode] of [
       ["33_panel_mail", "/stage/mail?fast=1", "mail", "kouho"],
       ["33b_panel_nmchat", "/stage/stage1?fast=1&from=s02-nmchat", "nmchat", undefined],
+      ["33c_panel_test", "/stage/test?fast=1", "incident", "aoba-reserve:yaru"],
+      ["33d_panel_test_koumoku", "/stage/test?fast=1", "incident", "aoba-reserve:koumoku"],
+      ["33e_panel_kikaku", "/stage/ido-kikaku?fast=1", "ido-plan", "story"],
+      ["33f_panel_kikaku_price", "/stage/ido-kikaku?fast=1", "ido-plan", "price"],
+      ["33g_panel_youken", "/stage/youken?fast=1", "youken", "mail"],
     ]) {
       await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
