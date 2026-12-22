@@ -89,11 +89,13 @@ for (const textScale of [1, 1.3]) {
     await expect(panel).toBeVisible();
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
-      await page.waitForTimeout(200);
-      const toolbar = (await bar.boundingBox())!;
-      const box = (await panel.boundingBox())!;
-      expect(box.y, `パネル ${width}px`).toBeGreaterThanOrEqual(toolbar.y + toolbar.height);
-      expect(box.y + box.height).toBeLessThanOrEqual(height);
+      // 遅い 機械では、はばを かえてから 描き直すまでに 時間が かかる。決まった 時間で 1回だけ 測らず、落ち着くのを 待つ
+      await expect(async () => {
+        const toolbar = (await bar.boundingBox())!;
+        const box = (await panel.boundingBox())!;
+        expect(box.y, `パネル ${width}px`).toBeGreaterThanOrEqual(toolbar.y + toolbar.height);
+        expect(box.y + box.height).toBeLessThanOrEqual(height);
+      }).toPass({ timeout: 5000 });
     }
     // パネルを 開いた ままでも メニューを 押せる
     await page.setViewportSize({ width: 1280, height: 720 });
