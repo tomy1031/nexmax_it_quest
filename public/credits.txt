@@ -31,6 +31,7 @@
 - City Taxi by Polyfork (https://polyfork.dev/asset/city-taxi-eefa91), CC BY 4.0
 - Coat Rack by Polyfork (https://polyfork.dev/asset/coat-rack-57bbbc), CC BY 4.0
 - Coffee Table by Polyfork (https://polyfork.dev/asset/coffee-table-acc698), CC BY 4.0
+- Commuter Train Car by Polyfork (https://polyfork.dev/asset/commuter-train-car-58ad69), CC BY 4.0
 - Concrete Block Wall by Polyfork (https://polyfork.dev/asset/concrete-block-wall-02c715), CC BY 4.0
 - Condiment Caddy by Polyfork (https://polyfork.dev/asset/condiment-caddy-500e44), CC BY 4.0
 - Convenience Store by Polyfork (https://polyfork.dev/asset/convenience-store-c30e1d), CC BY 4.0

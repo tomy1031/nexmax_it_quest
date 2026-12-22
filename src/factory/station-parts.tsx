@@ -1,6 +1,8 @@
+import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { BASE_URL } from "@/lib/env";
 import { t } from "@/lib/t";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge, ring, shade } from "@/factory/kit";
@@ -542,7 +544,81 @@ export function PlatformSlab({
   );
 }
 
-/** 地下鉄の電車（外から見た形）。lineId の色の帯。z の向きに長い。 */
+const TRAIN_CAR_LEN = 20;
+const TRAIN_DOOR_SLIDE = 0.56;
+
+/**
+ * polyfork「Commuter Train Car」(commuter-train-car-58ad69) の帯（Lineband、既定の黄色 #e7c24c）だけを
+ * 路線の色（御堂筋線 #e5171f・中央線 #019a66 など）に塗りかえる。
+ * ほかの部位（車体・屋根・窓・尾灯・床下）はすべて無彩色か暗い赤なので、黄色判定だけで帯だけを正確に分離できる。
+ */
+function recolorTrainBand(obj: THREE.Object3D, hex: string): void {
+  const probe = new THREE.Color();
+  const target = new THREE.Color(hex);
+  obj.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.material = FLAT;
+    m.geometry = m.geometry.clone();
+    const col = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined;
+    if (!col) return;
+    for (let i = 0; i < col.count; i += 1) {
+      probe.setRGB(col.getX(i), col.getY(i), col.getZ(i)).convertLinearToSRGB();
+      if (probe.r > 0.82 && probe.g > 0.72 && probe.g - probe.b > 0.18) {
+        col.setXYZ(i, target.r, target.g, target.b);
+      }
+    }
+    col.needsUpdate = true;
+  });
+}
+
+function TrainCarMesh({
+  kind,
+  color,
+  position,
+  rotationY = 0,
+  doorsOpen = 0,
+}: {
+  kind: "cab" | "middle";
+  color: string;
+  position: [number, number, number];
+  rotationY?: number;
+  doorsOpen?: number;
+}) {
+  const gltf = useGLTF(`${BASE_URL}models/station/train-${kind}.glb`, `${BASE_URL}draco/`);
+  const { obj, doors } = useMemo(() => {
+    const clone = gltf.scene.clone(true);
+    recolorTrainBand(clone, color);
+    const doorNodes = {
+      lf: clone.getObjectByName("doors-left-front"),
+      lr: clone.getObjectByName("doors-left-rear"),
+      rf: clone.getObjectByName("doors-right-front"),
+      rr: clone.getObjectByName("doors-right-rear"),
+    };
+    return { obj: clone, doors: doorNodes };
+  }, [gltf, color]);
+
+  useEffect(() => {
+    return () => {
+      obj.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh) m.geometry.dispose();
+      });
+    };
+  }, [obj]);
+
+  useEffect(() => {
+    const d = TRAIN_DOOR_SLIDE * doorsOpen;
+    if (doors.lf) doors.lf.position.z = d;
+    if (doors.lr) doors.lr.position.z = -d;
+    if (doors.rf) doors.rf.position.z = d;
+    if (doors.rr) doors.rr.position.z = -d;
+  }, [doors, doorsOpen]);
+
+  return <primitive object={obj} position={position} rotation={[0, rotationY, 0]} />;
+}
+
+/** 地下鉄の電車（外から見た形）。polyfork の通勤電車モデルに lineId の帯色（御堂筋線の赤など）を当てる。 */
 export function TrainExterior({
   lineId,
   cars = 3,
@@ -553,59 +629,31 @@ export function TrainExterior({
   doorsOpen?: number;
 }) {
   const color = LINE[lineId]?.color ?? "#e5171f";
-  const geo = useMemo(() => {
-    const p: THREE.BufferGeometry[] = [];
-    const len = 18;
-    for (let i = 0; i < cars; i += 1) {
-      const z = (i - (cars - 1) / 2) * (len + 0.6);
-      p.push(box(2.8, 3.0, len, "#c9ced6", { pos: [0, 1.5, z] }));
-      p.push(box(2.82, 0.22, len, color, { pos: [0, 2.15, z] }));
-      p.push(box(2.82, 0.12, len, color, { pos: [0, 0.75, z] }));
-      p.push(box(2.6, 0.2, len - 0.2, "#7b818b", { pos: [0, 3.05, z] }));
-      for (const side of [-1, 1]) {
-        for (let w = -len / 2 + 1.6; w < len / 2 - 1; w += 4.4) {
-          p.push(box(0.04, 0.85, 1.4, "#2a3442", { pos: [side * 1.41, 1.7, z + w + 2.2] }));
-        }
-      }
-      // 前の顔
-      if (i === 0 || i === cars - 1) {
-        const fz = z + (i === 0 ? -1 : 1) * (len / 2 + 0.02);
-        p.push(box(2.6, 1.0, 0.04, "#1d2530", { pos: [0, 2.0, fz] }));
-        p.push(box(2.6, 0.3, 0.06, color, { pos: [0, 1.2, fz] }));
-      }
-    }
-    return merge(p);
-  }, [cars, color]);
-  const doorGeo = useMemo(() => box(0.06, 1.95, 0.65, "#b5bcc6"), []);
-  const doors = useMemo(() => {
-    const list: [number, number][] = [];
-    const len = 18;
-    for (let i = 0; i < cars; i += 1) {
-      const z = (i - (cars - 1) / 2) * (len + 0.6);
-      for (const d of [-6, -2, 2, 6]) list.push([z + d, 0]);
-    }
-    return list;
+  const layout = useMemo(() => {
+    if (cars <= 1) return [{ kind: "cab" as const, z: 0, rotY: 0 }];
+    return Array.from({ length: cars }, (_, i) => {
+      const z = (i - (cars - 1) / 2) * TRAIN_CAR_LEN;
+      if (i === 0) return { kind: "cab" as const, z, rotY: Math.PI };
+      if (i === cars - 1) return { kind: "cab" as const, z, rotY: 0 };
+      return { kind: "middle" as const, z, rotY: 0 };
+    });
   }, [cars]);
+
   return (
-    <group>
-      <mesh geometry={geo} material={FLAT} />
-      {[-1, 1].map((side) =>
-        doors.map(([dz], j) => (
-          <group key={`${side}-${j}`}>
-            <mesh
-              geometry={doorGeo}
-              material={FLAT}
-              position={[side * 1.43, 1.05, dz - 0.33 - doorsOpen * 0.6]}
-            />
-            <mesh
-              geometry={doorGeo}
-              material={FLAT}
-              position={[side * 1.43, 1.05, dz + 0.33 + doorsOpen * 0.6]}
-            />
-          </group>
-        )),
-      )}
-    </group>
+    <Suspense fallback={null}>
+      <group>
+        {layout.map((car, i) => (
+          <TrainCarMesh
+            key={`${i}-${car.kind}`}
+            kind={car.kind}
+            color={color}
+            position={[0, 0, car.z]}
+            rotationY={car.rotY}
+            doorsOpen={doorsOpen}
+          />
+        ))}
+      </group>
+    </Suspense>
   );
 }
 

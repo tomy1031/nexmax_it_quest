@@ -367,9 +367,9 @@ function PlatformEnd({ lineId, arrival }: { lineId: string; arrival: boolean }) 
   const geo = useMemo(
     () =>
       merge([
-        // TrainExterior の扉中心と一致。黄色線より内側だけに乗車列を描き、降車する人の通路を空ける。
+        // TrainExterior（commuter-train-car-58ad69 中間車）の扉中心と一致。黄色線より内側だけに乗車列を描き、降車する人の通路を空ける。
         ...(arrival ? [1] : [-1, 1]).flatMap((side) =>
-          [-6, -2, 2, 6].flatMap((z) =>
+          [-7.2, -2.4, 2.4, 7.2].flatMap((z) =>
             [-1, 1].flatMap((d) => [
               box(0.86, 0.005, 0.07, LINE[lineId]?.color ?? "#69798c", {
                 pos: [side * 2.5, 0.011, z + d * 0.88],
