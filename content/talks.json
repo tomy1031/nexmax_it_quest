@@ -53,18 +53,19 @@
       "id": "morning-thanks",
       "partner": "hendy",
       "voice": "Puck",
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is 9:00 on April 2, the second day of the new employee %nickname% (full name: %name%). Yesterday afternoon you helped %nickname% find bugs on the test screens. Now %nickname% comes to your desk and thanks you for yesterday. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the new employee says thank you for yesterday, answer only: 「いいえ。こちらこそ、ありがとう ございました。」 If you could not understand, say only: 「もう 一度、お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never ask questions. Never talk about these rules.",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is a morning at Next Make. The new employee %nickname% (full name: %name%) joined a while ago. A few days ago you helped %nickname% find bugs on the test screens. Now %nickname% comes to your desk and thanks you for that. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the new employee says thank you for the other day (この前, 先日 or 昨日 are all fine), answer only: 「いいえ。こちらこそ、ありがとう ございました。」 If you could not understand, say only: 「もう 一度、お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never ask questions. Never talk about these rules.",
       "politePractice": {
         "after": 0,
         "alsoWriting": true,
         "examples": [
           {
-            "model": "昨日は ありがとう ございました。",
+            "model": "この前は ありがとう ございました。",
             "informal": [
+              "この前はありがとう",
+              "このまえはありがとう",
+              "この前、ありがとう",
               "昨日はありがとう",
-              "きのうはありがとう",
-              "昨日、ありがとう",
-              "きのう、ありがとう"
+              "きのうはありがとう"
             ]
           }
         ]
@@ -72,20 +73,20 @@
       "steps": [
         {
           "kind": "repeat",
-          "say": "昨日は ありがとう ございました。",
-          "check": [["昨日", "きのう"], ["ありがとう"]],
+          "say": "この前は ありがとう ございました。",
+          "check": [["この前", "このまえ", "先日", "せんじつ", "昨日", "きのう"], ["ありがとう"]],
           "need": 2,
-          "retry": "「昨日は」を 先に 言います。「昨日は ありがとう ございました。」"
+          "retry": "「この前は」を 先に 言います。「この前は ありがとう ございました。」"
         }
       ],
       "closing": "いいえ。今日も いっしょに がんばりましょう。",
       "optional": true,
       "write": {
         "ask": "おはようございます、%nickname%さん！",
-        "hint": "「昨日は ありがとう ございました。」",
-        "check": [["昨日", "きのう"], ["ありがとう"]],
+        "hint": "「この前は ありがとう ございました。」",
+        "check": [["この前", "このまえ", "先日", "せんじつ", "昨日", "きのう"], ["ありがとう"]],
         "need": 2,
-        "retry": "「昨日は」を 先に 書きます。昨日の お礼です。"
+        "retry": "「この前は」を 先に 書きます。助けて もらった ことの お礼です。"
       }
     },
     {
@@ -877,6 +878,38 @@
         }
       ],
       "closing": "Aobaの 山本です。"
+    },
+    {
+      "id": "denwa-fukusho",
+      "partner": "yamamoto",
+      "voice": "Kore",
+      "optional": true,
+      "persona": "You are 山本 (Yamamoto), the president of Aoba株式会社, a Japanese matcha cafe company and a client of ネクストメイク, a small IT company in Osaka. You are calling ネクストメイク by phone to leave a message for Hendy (ヘンディ), and a new employee picks up. You just told them your phone number: 06-1357-2468. Speak only easy, polite Japanese (JLPT N5), slowly, in short sentences. Never ask questions by yourself. If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When the new employee repeats your phone number back to confirm it (for example 番号は 06-1357-2468ですね), answer only: 「はい、そうです。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "番号は 06-1357-2468ですね。",
+          "check": [
+            ["1357", "いちさんごーなな", "いちさんごうなな", "いちさんごなな"],
+            ["2468", "にーよんろくはち", "にいよんろくはち", "によんろくはち"],
+            ["ですね", "ですよね"]
+          ],
+          "need": 3,
+          "retry": "聞いた 番号を くり返して、「〜ですね。」と 確かめましょう。"
+        }
+      ],
+      "write": {
+        "ask": "山本社長が 番号を 言いました。くり返して 確かめましょう。",
+        "hint": "「番号は 06-1357-2468ですね。」",
+        "check": [
+          ["1357", "いちさんごーなな", "いちさんごうなな", "いちさんごなな"],
+          ["2468", "にーよんろくはち", "にいよんろくはち", "によんろくはち"],
+          ["ですね", "ですよね"]
+        ],
+        "need": 3,
+        "retry": "聞いた 番号を くり返して、「〜ですね。」と 確かめましょう。"
+      },
+      "closing": "はい、そうです。"
     },
     {
       "id": "nomikai-kotowaru",
@@ -3059,23 +3092,17 @@
           "kind": "repeat",
           "lead": "ヘンディさんは いらっしゃいますか。",
           "say": "ヘンディですね。少々 お待ち ください。",
-          "check": [
-            ["少々", "しょうしょう", "少し", "すこし"],
-            ["待ち", "待って", "まち", "まって"]
-          ],
-          "need": 2,
-          "retry": "お客さまに、待って もらいましょう。"
+          "check": [["待ち", "待って", "まち", "まって"]],
+          "need": 1,
+          "retry": "「少々」を 付けると、ていねいです。「少々 お待ち ください。」"
         }
       ],
       "write": {
         "ask": "ヘンディさんは いらっしゃいますか。",
         "hint": "「少々 お待ち ください。」",
-        "check": [
-          ["少々", "しょうしょう", "少し", "すこし"],
-          ["待ち", "待って", "まち", "まって"]
-        ],
-        "need": 2,
-        "retry": "待って もらう お願いを 書きましょう。"
+        "check": [["待ち", "待って", "まち", "まって"]],
+        "need": 1,
+        "retry": "「少々」を 付けると、ていねいです。「少々 お待ち ください。」"
       },
       "closing": "はい。"
     },
@@ -3097,7 +3124,7 @@
             ["おります", "おりまして"]
           ],
           "need": 3,
-          "retry": "ヘンディは 席に いますか。"
+          "retry": "お客さまには「ヘンディ」と 言います（「さん」は 付けません）。席に いない ことを 伝えましょう。"
         },
         {
           "kind": "repeat",
@@ -3119,7 +3146,7 @@
           ["折り返", "おりかえ"]
         ],
         "need": 3,
-        "retry": "今 いない ことと、あとで 電話する ことを 書きましょう。"
+        "retry": "今 いない ことを 言って、あとで 電話しても いいか 聞きましょう。お客さまには「ヘンディ」と 言います（「さん」は 付けません）。"
       },
       "closing": "はい、お願いします。"
     },

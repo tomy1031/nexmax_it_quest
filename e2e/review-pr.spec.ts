@@ -180,7 +180,7 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
           "mypull:contact-fix:merge",
           "certificate:",
         ]);
-        expect(tips).toEqual(["shiteki", "review-reply"]);
+        expect(tips).toEqual(["shiteki"]);
         expect(choices).toBe(1);
         expect([...new Set(sections)]).toEqual(["r01-read", "r02-fix", "r03-reply", "r04-merge"]);
         expect(errors).toEqual([]);

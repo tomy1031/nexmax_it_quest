@@ -203,7 +203,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                 <RubyText text={t("wrap.one")} />
               </span>
               <span className="font-bold">
-                <RubyText text={t("wrap.oneSub")} />
+                <RubyText text={report.oneSub ?? t("wrap.oneSub")} />
               </span>
             </button>
             <button
@@ -216,7 +216,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                 <RubyText text={t("wrap.three")} />
               </span>
               <span className="font-bold">
-                <RubyText text={t("wrap.threeSub")} />
+                <RubyText text={report.threeSub ?? t("wrap.threeSub")} />
               </span>
             </button>
           </div>

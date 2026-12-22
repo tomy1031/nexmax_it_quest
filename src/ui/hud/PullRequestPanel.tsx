@@ -5,7 +5,7 @@ import { playSfx } from "@/lib/audio";
 import { judgePullLine, PULL_REQUESTS, REVIEW_MAX, type ReviewJudgeResult } from "@/lib/pullreqs";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
-import { fixedIssueNo, judgeTicketComment, useMyIssues } from "@/lib/tickets";
+import { fixedIssueNo, hitsReject, judgeTicketComment, useMyIssues } from "@/lib/tickets";
 import { RubyText } from "@/ui/RubyText";
 import {
   GhBranches,
@@ -38,6 +38,8 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
   const [text, setText] = useState("");
   const [sent, setSent] = useState("");
   const [miss, setMiss] = useState(false);
+  /** 反対の 意味の ことばが 入って いた（rejectMiss を 出す）。 */
+  const [rejected, setRejected] = useState(false);
   // 行の コメント（review）: 選んだ 行・書いて いる 文・判定・送った 文
   const [line, setLine] = useState<number | null>(null);
   const [pickMiss, setPickMiss] = useState<number | null>(null);
@@ -97,7 +99,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
     setVerdict({ ok, no });
   };
   const send = () => {
-    const commentOk = judgeTicketComment(text, pull.comment.keywords);
+    const commentOk = judgeTicketComment(text, pull.comment.keywords, pull.comment.reject);
     logAnswer({
       kind: "write",
       itemId: `pullreq:${pull.id}:comment`,
@@ -107,6 +109,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
     });
     if (!commentOk) {
       playSfx("click");
+      setRejected(hitsReject(text, pull.comment.reject));
       setMiss(true);
       return;
     }
@@ -284,7 +287,9 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                     role="status"
                     data-testid="pr-miss"
                   >
-                    <RubyText text={pull.comment.miss} />
+                    <RubyText
+                      text={rejected && pull.comment.rejectMiss ? pull.comment.rejectMiss : pull.comment.miss}
+                    />
                   </p>
                 )}
                 <button

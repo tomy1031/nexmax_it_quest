@@ -251,7 +251,7 @@ export type PanelId = z.infer<typeof panelId>;
 export const nexmaxPose = z.enum(["guide", "hello", "cheer", "listen", "build"]);
 
 type BeatShape =
-  | { t: "say"; who: SpeakerId; text: string; pose?: z.infer<typeof nexmaxPose> }
+  | { t: "say"; who: SpeakerId; text: string; pose?: z.infer<typeof nexmaxPose>; skipIfSpoken?: boolean }
   | {
       t: "objective";
       text: string;
@@ -331,6 +331,11 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
       who: speakerId,
       text: learnerText,
       pose: nexmaxPose.optional(),
+      /**
+       * true なら、直前の 会話（talk）の 相手が 今の 文を しめくくりとして 画面に 出した ときは 飛ばす
+       * （同じ セリフを 2回 見せない）。会話を 書いて 答える 形で 済ませた ときは 出す。
+       */
+      skipIfSpoken: z.boolean().optional(),
     }),
     z.object({
       t: z.literal("objective"),
@@ -740,6 +745,10 @@ export const ticketBoard = z.object({
     frame: learnerText,
     keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
     miss: learnerText,
+    /** 入って いたら 不合格に する ことば（空白は 数えない）。「問題が あります」など、反対の 意味の 文を 通さない。 */
+    reject: z.array(z.string().min(1)).optional(),
+    /** reject に 当たった ときに 出す 文（無ければ miss）。 */
+    rejectMiss: learnerText.optional(),
   }),
   reply: ticketComment,
   /**
@@ -816,6 +825,10 @@ export const pullRequest = z.object({
     frame: learnerText,
     keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
     miss: learnerText,
+    /** 入って いたら 不合格に する ことば（空白は 数えない）。「問題が あります」など、反対の 意味の 文を 通さない。 */
+    reject: z.array(z.string().min(1)).optional(),
+    /** reject に 当たった ときに 出す 文（無ければ miss）。 */
+    rejectMiss: learnerText.optional(),
   }),
   reply: ticketComment,
   /** 直した バグの 画面（content/bug-tasks.json の id）。学生が 作った イシューと つなぐ。 */
@@ -900,6 +913,8 @@ export const myPull = z.object({
         miss: learnerText,
         /** 返事を 書く ときの 文の 形（答えの 文は 出さない）。 */
         frame: learnerText,
+        /** 3回 まちがえた ときに 出す お手本の 返事（決まりの 判定に 通る 文）。 */
+        model: learnerText.optional(),
         checks: z.array(replyCheck).min(1),
       }),
     )
@@ -964,6 +979,8 @@ export const mailField = z.object({
   min: z.number().int().min(1),
   must: z.array(z.string().min(1)),
   good: z.array(z.array(z.string().min(1)).min(1)),
+  /** 入って いたら ✕に する ことば（空白は 数えない）。「直して いません」など、反対の 意味を 通さない。 */
+  reject: z.array(z.string().min(1)).optional(),
   check: z.string().min(1),
   /**
    * slot = 候補日（「4月20日（火）10:00〜11:00」の 形）。must・good では なく、メールの calendar（content/nittei.json）の
@@ -3017,6 +3034,9 @@ export const wrapReport = z.object({
   title: learnerText,
   ask: learnerText,
   note: learnerText.optional(),
+  /** 1文・3文を 選ぶ ボタンの 説明（無ければ 共通の 文。3つの 欄の 名前が 共通と ちがう 報告で 使う）。 */
+  oneSub: learnerText.optional(),
+  threeSub: learnerText.optional(),
   /** いっしょに 出す メモの id（play-store の memos）。 */
   memo: z.string().optional(),
   /** AI に わたす 場面の 説明（英語。学生は 読まない）。 */

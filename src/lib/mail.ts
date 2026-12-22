@@ -63,6 +63,7 @@ const bare = (s: string) => strip(s).replace(/[。、！？!?,.「」]/g, "");
 export function judgeMailField(text: string, field: MailField): MailStatus {
   const s = strip(text);
   if ([...bare(text)].length < field.min) return "missing";
+  if (field.reject?.some((w) => s.includes(strip(w)))) return "missing";
   if (field.must.length > 0 && !field.must.some((w) => s.includes(w))) return "missing";
   return field.good.every((group) => group.some((w) => s.includes(w))) ? "ok" : "partial";
 }

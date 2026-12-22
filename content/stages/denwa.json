@@ -2,7 +2,7 @@
   "id": "denwa",
   "title": "会社の 電話：伝言メモを 書く",
   "subtitle": "ヘンディさんは 会議中。電話に 出て、伝言メモを 書きます。",
-  "day": "04-16",
+  "day": "04-17",
   "chapters": [
     { "no": 1, "title": "電話に 出る" },
     { "no": 2, "title": "伝言メモを 書く" },
@@ -94,9 +94,7 @@
           ]
         },
         { "t": "panel", "id": "talk", "mode": "denwa-uketsuke" },
-        { "t": "say", "who": "me", "text": "お電話 ありがとう ございます。" },
-        { "t": "say", "who": "me", "text": "ネクストメイクで ございます。" },
-        { "t": "say", "who": "yamamoto", "text": "Aobaの 山本です。" },
+        { "t": "say", "who": "yamamoto", "text": "Aobaの 山本です。", "skipIfSpoken": true },
         { "t": "say", "who": "me", "text": "いつも お世話に なって おります。" },
         { "t": "say", "who": "yamamoto", "text": "ヘンディさんは いらっしゃいますか。" },
         {
@@ -132,6 +130,8 @@
         { "t": "say", "who": "yamamoto", "text": "予約の 画面の 件です。" },
         { "t": "say", "who": "yamamoto", "text": "4時までに、お電話 ください。" },
         { "t": "say", "who": "yamamoto", "text": "番号は 06-1357-2468です。" },
+        { "t": "panel", "id": "talk", "mode": "denwa-fukusho" },
+        { "t": "say", "who": "yamamoto", "text": "はい、そうです。", "skipIfSpoken": true },
         { "t": "say", "who": "me", "text": "かしこまりました。ヘンディに 伝えます。" },
         { "t": "say", "who": "yamamoto", "text": "よろしく お願いします。" },
         { "t": "unfocus" }

@@ -174,6 +174,8 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   /** 台本の 文を 相手に そのまま 言ってもらう（質問・しめくくり）。 */
   const partnerSays = useCallback((text: string, english: string) => {
     const line = fill(text, varsRef.current);
+    // しめくくりは 台本の 次の セリフと 同じ ことが ある（同じ 文を 2回 見せない。say の skipIfSpoken）
+    if (closingRef.current) usePlay.setState((s) => ({ vars: { ...s.vars, spokenClosing: line } }));
     freeReply.current = false;
     setPartnerLines((ls) => [...ls, line].slice(-2));
     // 書いて 答える 形: 相手の 声は 待たない（文は 画面に 出る。「聞く」ボタンで 聞ける）

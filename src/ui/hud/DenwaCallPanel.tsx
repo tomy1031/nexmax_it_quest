@@ -31,7 +31,7 @@ interface LogLine {
 
 /**
  * 電話の 上級（台本の panel "dengon"、mode「call:id」。docs/design/09_チケットと朝礼.md §11-7）。
- * 相手（Aoba 梅田店の 店長）が 伝言を 声で 言う。キーが あれば Gemini Live（src/lib/ai/live.ts。e2e は にせの 相手）、
+ * 相手（Aoba 青山店の 店長）が 伝言を 声で 言う。キーが あれば Gemini Live（src/lib/ai/live.ts。e2e は にせの 相手）、
  * 無ければ ブラウザの 声（src/lib/speak.ts）。相手の 文は はじめ 字を かくす（聞く 練習）。
  * 「もう 一度 聞く」を 2回 押すと「字を 見る」が 出る（見たら ヒントの 段として 記録）。
  * 学生は 言う（Live の とき）か 書いて 答える。選択式に しない（必ず守るルール3）。決まりは src/lib/denwa-call.ts。

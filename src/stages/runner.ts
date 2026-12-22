@@ -341,6 +341,11 @@ export class StageRunner {
   private async runBeat(beat: Beat): Promise<void> {
     switch (beat.t) {
       case "say": {
+        if (beat.skipIfSpoken) {
+          const { vars } = usePlay.getState();
+          usePlay.setState({ vars: { ...vars, spokenClosing: "" } });
+          if (vars.spokenClosing && vars.spokenClosing === fill(beat.text, vars)) return;
+        }
         this.say(beat);
         await this.waitFor("next");
         this.check();

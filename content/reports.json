@@ -313,6 +313,8 @@
       "ask": "山本社長からの 連絡を、ヘンディさんに 報告しましょう。",
       "note": "聞いた ことを 伝えます。原因は まだ 分かりません。",
       "memo": "shogai",
+      "oneSub": "だれから、何の 連絡が 来たかを、1つの 文で 書きます。",
+      "threeSub": "何が 起きたか → だれから → 次に する こと の 順に 書きます。",
       "context": "The learner is a new employee at a Japanese IT company that runs the website of the client Aoba (a matcha cafe company). Yesterday the team released a new reservation page to the live site. This morning President Yamamoto of Aoba wrote in the company chat that the reservation button on the site cannot be pressed, and that customers phoned twice. Before doing anything else, the learner reports this calmly to their senior colleague Hendy.",
       "one": {
         "help": "だれから、どんな 連絡が 来たかを、1つの 文で 書きましょう。",
@@ -320,10 +322,25 @@
         "keywords": [
           ["山本", "社長", "Aoba", "アオバ", "あおば", "お客"],
           ["予約", "よやく", "ボタン", "エラー"],
-          ["連絡", "れんらく", "電話", "メール", "チャット"]
+          [
+            "連絡",
+            "れんらく",
+            "電話",
+            "メール",
+            "チャット",
+            "言いました",
+            "言って",
+            "いいました",
+            "聞きました",
+            "聞いて",
+            "ききました",
+            "教えて",
+            "知らせ",
+            "伝え"
+          ]
         ],
         "need": 3,
-        "miss": "まだ 足りません。だれから、どんな 連絡が 来たかを 書きましょう（〜から、〜と 連絡が ありました。）。"
+        "miss": "まだ 足りません。だれから、どんな 連絡が 来たかを 書きましょう（〜から、〜と 連絡が ありました。「〜と 言いました」でも いいです。）。"
       },
       "three": [
         {
