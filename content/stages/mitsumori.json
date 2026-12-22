@@ -7,6 +7,10 @@
     {
       "no": 1,
       "title": "画面を 出す"
+    },
+    {
+      "no": 2,
+      "title": "範囲を 決める"
     }
   ],
   "words": [
@@ -369,6 +373,374 @@
           "who": "nexmax",
           "pose": "cheer",
           "text": "「画面を 出す」 クリアです！"
+        }
+      ]
+    },
+    {
+      "id": "s04-mihon",
+      "chapter": 2,
+      "title": "試作の 画面を さわる",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shisaku", "kuraberu", "tarinai", "jissai"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "5月 12日です。奥田さんが 来て います。"
+        },
+        {
+          "t": "objective",
+          "text": "奥田さんの 画面を 見よう",
+          "target": "page-screen",
+          "arrow": true,
+          "hints": ["おくの かべの 大きい 画面を クリックしましょう。"],
+          "ladder": {
+            "words": ["shisaku"],
+            "look": {
+              "target": "page-screen",
+              "text": "おくの かべを 見ましょう。"
+            },
+            "near": "たなの 横の、大きい 画面です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:page-screen"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "page-screen"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "試作の 画面です。さわって みて ください。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "要件定義書と 比べましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "shisaku"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "いい 質問です！ あとの 2つは、私が 書きます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "時給の ことを、ヘンディさんに 伝えよう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"],
+          "ladder": {
+            "words": ["kojin-joho"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 島を 見ましょう。"
+            },
+            "near": "光って いる 席の 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "hani-mg"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "私も、質問が 2つ あります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "社員の 給与も 計算しますか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "給与の システムと つなぎますか。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "mitsumori-shisaku",
+          "title": "試作で 見る こと",
+          "text": "仕事の 順番に さわる → 要件定義書と 比べる → 無い 物を 質問に する → 見えて いけない 物が ないか 見る"
+        }
+      ]
+    },
+    {
+      "id": "s05-tashikameru",
+      "chapter": 2,
+      "title": "お客さまに まとめて 聞く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["insatsu", "tsunagu", "eikyou", "sagyou"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で 質問を まとめよう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["shitsumon"],
+            "look": {
+              "target": "my-desk",
+              "text": "光って いる 席を 見ましょう。"
+            },
+            "near": "右の 島の、あいて いる 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "choice",
+          "prompt": "分からない 所が 5つ あります。どう しますか。",
+          "options": [
+            {
+              "text": "「たぶん こうだ」と 考えて、作り始めます。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。ちがって いたら、全部 作り直します。先に 聞きましょう。"
+                }
+              ]
+            },
+            {
+              "text": "質問の メールを、5回 送ります。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。お客さまは、5回も 返事を 書きます。1つに まとめましょう。"
+                }
+              ]
+            },
+            {
+              "text": "5つを 1つの メールに まとめて 聞きます。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。番号を 付けると、答えやすいです。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "shisaku-yamada"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "森本さんに メールを 書きます。"
+        },
+        {
+          "t": "panel",
+          "id": "mail",
+          "mode": "mg-shitsumon"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "番号が あるので、返事も 番号で 来ました。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s06-hani",
+      "chapter": 2,
+      "title": "する ことと しない ことを 決める",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["fukumu", "tsuika", "kengen", "more"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で 返事を 読もう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["hani"],
+            "look": {
+              "target": "my-desk",
+              "text": "光って いる 席を 見ましょう。"
+            },
+            "near": "右の 島の、あいて いる 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "hani"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "かべの 画面の 一覧を 見よう",
+          "target": "page-screen",
+          "arrow": true,
+          "hints": ["おくの かべの 大きい 画面を クリックしましょう。"],
+          "ladder": {
+            "words": ["gamen"],
+            "look": {
+              "target": "page-screen",
+              "text": "おくの かべを 見ましょう。"
+            },
+            "near": "たなの 横の、大きい 画面です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:page-screen"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "page-screen"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "hani-in"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 報告しよう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"],
+          "ladder": {
+            "words": ["hani"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 島を 見ましょう。"
+            },
+            "near": "光って いる 席の 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "チームにも、知らせて ください。"
+        },
+        {
+          "t": "panel",
+          "id": "nmchat",
+          "mode": "post:hani-mg"
+        },
+        {
+          "t": "panel",
+          "id": "wrap-report",
+          "mode": "mitsumori-hani"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "作る 前に 分かって、よかったです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "mitsumori-hani",
+          "title": "範囲を 決める",
+          "text": "質問を 1つの メールに まとめる → 返事を 読む → する ことと しない ことを 書く → 画面の 一覧を 直す → チームに 知らせる"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「範囲を 決める」 クリアです！"
         },
         {
           "t": "word-check"

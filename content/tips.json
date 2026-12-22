@@ -1260,6 +1260,15 @@
       "en": "Tanaka (a fictional employee) once did not send the meeting minutes. A month later, he and the client remembered different things. If you send short minutes on the same day, everyone checks the same text and mistakes are fixed right away.",
       "image": "/img/nexmax/listen.webp",
       "pose": "listen"
+    },
+    {
+      "id": "shisaku-yamada",
+      "title": "聞かないで 作ると？",
+      "text": "山田さんは 前に、「たぶん こうだ」と 考えて、聞かないで 作りました。あとで ちがうと 分かって、全部 作り直しました。",
+      "more": "聞くのは、10分です。作り直すのは、何日も かかります。分からない 所は、作る 前に 聞きましょう。",
+      "en": "Yamada (a fictional employee) once guessed what the client wanted and built it without asking. It was wrong, and he had to build everything again. Asking takes ten minutes. Rebuilding takes many days.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }

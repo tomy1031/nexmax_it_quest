@@ -717,6 +717,122 @@
         "one": ["報告、ありがとう ございます。", "よく 分かりました。"],
         "three": ["けっか・理由・次に する ことが よく 分かります。", "よく できましたね。"]
       }
+    },
+    {
+      "id": "mitsumori-hani",
+      "who": "hendy",
+      "title": "範囲の 報告",
+      "ask": "お客さまの 返事で 決まった ことを、報告しましょう。",
+      "context": "The learner is a new employee at the Japanese IT company NextMake. They tried a prototype of an attendance system, found missing parts, and sent five questions to the client in one email. The client answered: leaders approve on a smartphone, staff see their own shifts, late-night and overtime hours are calculated separately, employees' salaries are not calculated this time, and there is no connection to the payroll system. The list of screens grew from 7 to 9. Now the learner reports to Hendy: what was decided, why it matters, and what comes next.",
+      "one": {
+        "help": "決まった ことを、1つの 文で 書きましょう。",
+        "frame": "お客さまに 聞いて、〜が 決まりました。",
+        "keywords": [
+          [
+            "質問",
+            "しつもん",
+            "聞",
+            "きき",
+            "返事",
+            "へんじ",
+            "画面",
+            "がめん",
+            "範囲",
+            "はんい",
+            "承認",
+            "しょうにん",
+            "シフト",
+            "給与",
+            "きゅうよ",
+            "機能",
+            "きのう",
+            "決",
+            "きま",
+            "きめ"
+          ],
+          ["ました"]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。聞いた こと（質問・画面・範囲）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "けっか",
+          "help": "お客さまの 返事で、何が 決まりましたか。",
+          "frame": "〜が 決まりました。",
+          "keywords": [
+            "画面",
+            "がめん",
+            "9枚",
+            "９枚",
+            "範囲",
+            "はんい",
+            "承認",
+            "しょうにん",
+            "シフト",
+            "給与",
+            "きゅうよ",
+            "決",
+            "きま",
+            "きめ",
+            "ふえ",
+            "増え",
+            "ました"
+          ],
+          "check": "Does the [result] sentence say what was decided (for example: the screens became nine, we do not calculate employees' salaries this time, leaders approve on a smartphone)?"
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして 作る 前に 聞きましたか。",
+          "frame": "〜からです。",
+          "keywords": [
+            "から",
+            "ので",
+            "ため",
+            "大事",
+            "だいじ",
+            "作り直",
+            "つくりなお",
+            "ちが",
+            "日数",
+            "にっすう",
+            "お金",
+            "おかね",
+            "分から",
+            "わから"
+          ],
+          "check": "Does the [reason] sentence give a reason why they asked before building (for example: because rebuilding takes many days, because the days and the money change)?"
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "次は、何を しますか。",
+          "frame": "次は、〜を します。",
+          "keywords": [
+            "次",
+            "つぎ",
+            "見積",
+            "みつもり",
+            "日数",
+            "にっすう",
+            "カード",
+            "計算",
+            "けいさん",
+            "考え",
+            "かんがえ",
+            "作",
+            "つくり",
+            "これから"
+          ],
+          "check": "Does the [next] sentence say what the learner will do next (for example: work out the number of days, make the estimate)?"
+        }
+      ],
+      "reply": {
+        "one": ["報告、ありがとう ございます。", "よく 分かりました。"],
+        "three": ["けっか・理由・次に する ことが よく 分かります。", "よく できましたね。"]
+      }
     }
   ]
 }
