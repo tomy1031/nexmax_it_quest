@@ -40,7 +40,7 @@ function wash(c: Paper, x: number, z: number, w: number, h: number, ink: string)
   c.restore();
 }
 
-function parquet(c: Paper, room: Room, low: boolean, evening: boolean) {
+function parquet(c: Paper, room: Room, low: boolean, evening: boolean, sunny: boolean) {
   const rand = seed();
   const [width, depth] = sizes[room];
   const colors = evening
@@ -82,7 +82,9 @@ function parquet(c: Paper, room: Room, low: boolean, evening: boolean) {
   sun.addColorStop(0, evening ? "#ffbe7040" : "#fff5cf85");
   sun.addColorStop(1, "#ffebbe00");
   c.fillStyle = sun;
-  for (let i = -2; i <= 3; i++) c.fillRect(-width * 0.41, 2.44 * i - 0.66, width * 0.88, 2.26);
+  // くもり・雨の 日は 床に 日が 差さない
+  if (sunny)
+    for (let i = -2; i <= 3; i++) c.fillRect(-width * 0.41, 2.44 * i - 0.66, width * 0.88, 2.26);
   c.restore();
   c.save();
   c.scale(width / 2, depth / 2);
@@ -473,11 +475,13 @@ function Surface({
   room,
   low,
   evening,
+  sunny = true,
   rug = false,
 }: {
   room: Room;
   low: boolean;
   evening: boolean;
+  sunny?: boolean;
   rug?: boolean;
 }) {
   const [w, d, cz] = sizes[room];
@@ -494,12 +498,12 @@ function Surface({
     c.scale(canvas.width / width, canvas.height / depth);
     if (rug) textile(c, width, depth, room);
     else if (room === "tower") paving(c);
-    else parquet(c, room, low, evening);
+    else parquet(c, room, low, evening, sunny);
     const result = new THREE.CanvasTexture(canvas);
     result.anisotropy = low ? 1 : 4;
     result.colorSpace = THREE.SRGBColorSpace;
     return result;
-  }, [width, depth, room, low, evening, rug]);
+  }, [width, depth, room, low, evening, sunny, rug]);
   useEffect(() => () => map.dispose(), [map]);
   return (
     <mesh position={[x, y, z]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
@@ -521,14 +525,22 @@ function Logo() {
   );
 }
 
-export function OfficeDesign({ room, evening = false }: { room: Room; evening?: boolean }) {
+export function OfficeDesign({
+  room,
+  evening = false,
+  sunny = true,
+}: {
+  room: Room;
+  evening?: boolean;
+  sunny?: boolean;
+}) {
   const low = useSettings((s) => s.quality) === "low";
   const season = useSceneSeason();
   const g = useMemo(() => details(room, low, evening, season), [room, low, evening, season]);
   useEffect(() => () => g.dispose(), [g]);
   return (
     <>
-      <Surface low={low} room={room} evening={evening} />
+      <Surface low={low} room={room} evening={evening} sunny={sunny} />
       {rugs[room] && <Surface low={low} room={room} evening={evening} rug />}
       <mesh geometry={g} raycast={() => null}>
         <meshBasicMaterial vertexColors toneMapped={false} />
