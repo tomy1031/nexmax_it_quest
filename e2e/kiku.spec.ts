@@ -116,7 +116,10 @@ for (const c of CASES) {
     await expect.poll(async () => (await play(page)).panel?.mode ?? null).not.toBe(c.id);
     const lines = listeningData(c.id).script.length;
     const memo = await page.evaluate(
-      (id) => (localStorage.getItem("nexmax-it-quest:game") ?? "").includes(`kiku-${id}`),
+      (id) =>
+        (window as unknown as { __quest: { play(): { memos: { id: string }[] } } }).__quest
+          .play()
+          .memos.some((m) => m.id === `kiku-${id}`),
       c.id,
     );
     // 分かった ことが メモに 入り、先生の 画面に 出る 記録も 残る（打つ・絵）

@@ -914,6 +914,8 @@ async function main() {
           const s = q.play();
           if (s.choice) return true;
           if (s.wordPreview) q.closeWords();
+          // 前に ある 聞く 練習（駅の 放送）は 閉じて 進む
+          if (s.panel) q.closePanel("ok");
           if (s.line || s.verdict || s.dream || s.tip) q.advance();
           return false;
         },

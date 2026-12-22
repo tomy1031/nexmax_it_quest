@@ -128,9 +128,12 @@ export async function passListening(
     await page.waitForTimeout(700);
     await page.screenshot({ path: `${o.shots}-${name}.png` });
   };
-  await page.evaluate(() => {
+  // 声の にせは この 練習の 間だけ（「キーが 無い 人」の テストの 道を 変えない ように、おわったら 外す）
+  const added = await page.evaluate(() => {
     const w = window as unknown as { __fakeLive?: unknown };
-    w.__fakeLive ??= { answers: [] };
+    if (w.__fakeLive) return false;
+    w.__fakeLive = { answers: [] };
+    return true;
   });
   await page.getByTestId("lines-intro").waitFor();
   await shot("listen-0-intro");
@@ -167,6 +170,10 @@ export async function passListening(
   }
   await page.getByTestId("lines-finish").waitFor();
   await shot("listen-5-finish");
+  if (added)
+    await page.evaluate(() => {
+      delete (window as unknown as { __fakeLive?: unknown }).__fakeLive;
+    });
   await page.getByTestId("lines-finish-close").click();
   await page.getByTestId("lines-finish").waitFor({ state: "detached" });
 }
