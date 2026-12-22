@@ -69,6 +69,7 @@ import {
   wordSetsFile,
   homeworkFile,
   clientsFile,
+  movieFile,
   SLIP_TOTALS,
   securityFile,
   renrakuFile,
@@ -939,6 +940,20 @@ for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> |
     errors.push(
       `content/mails.json: 「${m.id}」の 予定の 表「${m.calendar}」が content/nittei.json に 無い`,
     );
+
+// ── オープニングの 動画の セリフと 字幕（content/movies/*.json。docs/design/24_オープニングの動画.md） ──
+for (const f of readdirSync(join(ROOT, "content/movies"))) {
+  if (!f.endsWith(".json")) continue;
+  const path = `content/movies/${f}`;
+  const data = check(path, movieFile);
+  collect(readJson(path), path, undefined, new Set(["$comment", "id", "who", "en", "video"]));
+  if (data && !existsSync(join(ROOT, "public", data.video)))
+    warnings.push(`${path}: 動画「${data.video}」が まだ public に 無い`);
+  data?.lines.forEach((l) => {
+    const len = [...l.text.replaceAll(" ", "")].length;
+    if (len > 30) errors.push(`${path}: ${l.id} が 30字を こえる（${len}字）`);
+  });
+}
 
 // ── リスニング（content/listenings/*.json。docs/design/02_リスニング.md） ──
 /** リスニングの 中で 学生の 目に 入らない 値（label は 学生が 読むので、ここでは 調べる）。 */

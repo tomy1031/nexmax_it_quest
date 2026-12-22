@@ -1,0 +1,102 @@
+{
+  "id": "opening",
+  "video": "video/opening.mp4",
+  "seconds": 88,
+  "lines": [
+    {
+      "id": "hello-f",
+      "who": "f",
+      "text": "こんにちは。私は あなたです。",
+      "en": "Hello. I'm you.",
+      "start": 8.2,
+      "end": 11.0
+    },
+    {
+      "id": "hello-m",
+      "who": "m",
+      "text": "こんにちは。私は あなたです。",
+      "en": "Hello. I'm you.",
+      "start": 11.0,
+      "end": 13.8
+    },
+    {
+      "id": "osaka",
+      "who": "f",
+      "text": "2032年の 大阪に います。",
+      "en": "I'm in Osaka, in 2032.",
+      "start": 14.4,
+      "end": 17.8
+    },
+    {
+      "id": "lost",
+      "who": "m",
+      "text": "日本に 来た時、何も 分かりませんでした。",
+      "en": "When I came to Japan, I understood nothing.",
+      "start": 18.4,
+      "end": 23.4
+    },
+    {
+      "id": "town",
+      "who": "f",
+      "text": "だから、あなたの ために、この 町を 作りました。",
+      "en": "So I made this town, for you.",
+      "start": 25.4,
+      "end": 30.4
+    },
+    {
+      "id": "here",
+      "who": "m",
+      "text": "ここは ネクストシティ大阪です。",
+      "en": "This is Next City Osaka.",
+      "start": 36.0,
+      "end": 39.6
+    },
+    {
+      "id": "safe",
+      "who": "f",
+      "text": "バーチャルの 世界です。だから、間違えても 大丈夫。",
+      "en": "It's a virtual world. Mistakes are OK.",
+      "start": 41.0,
+      "end": 47.0
+    },
+    {
+      "id": "please",
+      "who": "m",
+      "text": "おねがいします！",
+      "en": "Excuse me!",
+      "start": 48.4,
+      "end": 50.4
+    },
+    {
+      "id": "ai",
+      "who": "m",
+      "text": "今、プログラムは AIが 作ります。",
+      "en": "Now AI writes the programs.",
+      "start": 53.4,
+      "end": 57.0
+    },
+    {
+      "id": "listen",
+      "who": "f",
+      "text": "でも、人の 話を 聞くのは、私たちです。",
+      "en": "But listening to people? That's us.",
+      "start": 58.4,
+      "end": 62.6
+    },
+    {
+      "id": "practice",
+      "who": "m",
+      "text": "この 世界で、コミュニケーションを たくさん 練習しましょう。",
+      "en": "Let's practice a lot, here.",
+      "start": 65.8,
+      "end": 72.2
+    },
+    {
+      "id": "meet",
+      "who": "both",
+      "text": "2032年、大阪で 会いましょう。",
+      "start": 81.0,
+      "end": 85.0
+    }
+  ]
+}

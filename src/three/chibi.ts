@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { AvatarConfig } from "@/lib/store";
+import type { AvatarConfig, Figure } from "@/lib/store";
+import { drawElegantEye } from "@/three/elegant-eye";
 import {
   CHEEK_COLS,
   EYEBROW_COLS,
@@ -517,7 +518,7 @@ const EYE_H = 0.16;
 /** 着替えのボタンと3Dの顔で、同じ向き・色・表情を描く。Hは顔全体の絵の高さ。 */
 export function drawEyePair(
   ctx: CanvasRenderingContext2D,
-  cfg: Pick<AvatarLook, "eyes" | "eyeColor" | "eyeMotif">,
+  cfg: Pick<AvatarLook, "eyes" | "eyeColor" | "eyeMotif"> & { figure?: Figure },
   cx: number,
   ey: number,
   gap: number,
@@ -525,6 +526,21 @@ export function drawEyePair(
   open = true,
   expr: Expression = "normal",
 ) {
+  if (cfg.eyeMotif === "elegant") {
+    const look = !open ? "closed" : expr === "normal" ? "open" : expr;
+    for (const sx of [-1, 1])
+      drawElegantEye(
+        ctx,
+        cx + sx * gap,
+        ey,
+        H * 0.088,
+        sx,
+        cfg.figure ?? "f",
+        cfg.eyeColor ?? "#6b3d28",
+        look,
+      );
+    return;
+  }
   const eyes = (cfg.eyes ?? "round") as EyeStyle;
   const [sheet, row] = EYE_SLOTS[eyes] ?? ["face_eyes", 0];
   const r0 = faceCell("face_eyes", 0, 0);

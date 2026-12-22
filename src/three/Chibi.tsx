@@ -42,6 +42,17 @@ export type ChibiMotion =
  */
 export type FloorSit = "seiza" | "kuzusu";
 
+/** 体の 割合。head = 頭の 大きさ・leg = 足の 長さ・arm = 腕の 長さ・slim = 胴の はば（1 = 今までの 形）。 */
+export interface ChibiBuild {
+  head: number;
+  leg: number;
+  arm: number;
+  slim: number;
+}
+/** 頭を 小さく した とき、首が あかない ように 下げる 長さ（頭の 半径）。 */
+const HEAD_DROP = 0.24;
+const NORMAL_BUILD: ChibiBuild = { head: 1, leg: 1, arm: 1, slim: 1 };
+
 /** 足の 見た目（毎フレーム 読む。自分は Player が 書きかえる）。 */
 export interface ChibiFeet {
   floor: FloorSit | null;
@@ -86,6 +97,7 @@ export function Chibi({
   feetRef,
   probe = false,
   chest,
+  build = NORMAL_BUILD,
 }: {
   config: AvatarConfig;
   motion?: ChibiMotion;
@@ -108,6 +120,8 @@ export function Chibi({
   probe?: boolean;
   /** 胸の 前に 下げる 物（入館証など）。体と いっしょに 動く（おじぎで 前に かたむく）。 */
   chest?: React.ReactNode;
+  /** 頭と 足の 長さの 割合（オープニングの 動画の 大人の 姿だけ）。アプリの 中では いつも 今までの 形。 */
+  build?: ChibiBuild;
 }) {
   const key = JSON.stringify(config);
   // ブレンダーで作った部品（public/models/avatar/avatar.glb）から、設定に合うものを選ぶ
@@ -405,7 +419,7 @@ export function Chibi({
       else root.current.rotation.y += (0 - root.current.rotation.y) * k;
     }
 
-    const baseY = J.hipL.y;
+    const baseY = J.hipL.y * build.leg;
     b.position.y += (baseY + bodyY - b.position.y) * k;
     lerp(b, "x", bodyPitch);
     lerp(b, "y", bodyYaw);
@@ -444,36 +458,64 @@ export function Chibi({
   return (
     <group ref={root} scale={scale}>
       {/* 腰を中心に曲げる（おじぎ）ため、体は腰の高さに置き、中身を下げる */}
-      <group ref={body} position={[0, hipY, 0]}>
+      <group ref={body} position={[0, hipY * build.leg, 0]}>
         <group position={[0, -hipY, 0]}>
-          {meshes(parts.body)}
-          <AvatarBodyExtras config={config} />
-          {chest}
+          <group scale={[build.slim, 1, build.slim]}>
+            {meshes(parts.body)}
+            <AvatarBodyExtras config={config} />
+            {chest}
+          </group>
           <group
             ref={head}
-            position={[J.head.x, J.head.y + (config.outfit === "kigurumi" ? 0 : -0.009), J.head.z]}
-            scale={config.outfit === "kigurumi" ? [0.915, 1, 0.965] : [0.85, 0.9, 0.84]}
+            position={[
+              J.head.x,
+              J.head.y + (config.outfit === "kigurumi" ? 0 : -0.009) - (1 - build.head) * HEAD_DROP,
+              J.head.z,
+            ]}
+            scale={
+              (config.outfit === "kigurumi" ? [0.915, 1, 0.965] : [0.85, 0.9, 0.84]).map(
+                (v) => v * build.head,
+              ) as [number, number, number]
+            }
           >
             <mesh geometry={headGeo} material={faceMat} />
             {meshes(parts.head)}
             <AvatarHeadExtras config={config} />
           </group>
-          <group ref={armL} position={shoulderL}>
+          <group ref={armL} position={shoulderL} scale={[1, build.arm, 1]}>
             {meshes(parts.armL)}
             {holding === "notebook" && <Notebook />}
           </group>
-          <group ref={armR} position={shoulderR}>
+          <group ref={armR} position={shoulderR} scale={[1, build.arm, 1]}>
             {meshes(parts.armR)}
             {holding && <Held kind={holding} calling={motion === "calling"} />}
           </group>
         </group>
       </group>
-      <group ref={legL} position={J.hipL.toArray()}>
-        {meshes(parts.legL)}
+      <group
+        ref={legL}
+        position={[J.hipL.x * build.slim, hipY * build.leg, J.hipL.z]}
+        scale={[1, build.leg, 1]}
+      >
+        {meshes(parts.legL.filter((m) => build.leg === 1 || !SHOE_PART.test(m.name)))}
+        {build.leg !== 1 && (
+          <group position={[0, -hipY * (1 - 1 / build.leg), 0]} scale={[1, 1 / build.leg, 1]}>
+            {meshes(parts.legL.filter((m) => SHOE_PART.test(m.name)))}
+          </group>
+        )}
         <primitive object={feet.socks[0]} />
       </group>
-      <group ref={legR} position={J.hipR.toArray()}>
-        {meshes(parts.legR)}
+      <group
+        ref={legR}
+        position={[J.hipR.x * build.slim, J.hipR.y * build.leg, J.hipR.z]}
+        scale={[1, build.leg, 1]}
+      >
+        {meshes(parts.legR.filter((m) => build.leg === 1 || !SHOE_PART.test(m.name)))}
+        {build.leg !== 1 && (
+          <group position={[0, -hipY * (1 - 1 / build.leg), 0]} scale={[1, 1 / build.leg, 1]}>
+            {meshes(parts.legR.filter((m) => SHOE_PART.test(m.name)))}
+          </group>
+        )}
         <primitive object={feet.socks[1]} />
       </group>
       {/* 正座の すね（股の 下に 折る）。座る 面が 原点に なる ように、体を 下げた 分を もどす */}

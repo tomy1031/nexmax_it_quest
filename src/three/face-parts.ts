@@ -110,7 +110,8 @@ export const MOTIFS = [
   "spiral",
 ] as const;
 export type EyeMotif = (typeof MOTIFS)[number];
-export type AvatarLook = AvatarConfig & { eyeMotif?: EyeMotif | "classic" };
+/** elegant は 動画の 主人公だけの 切れ長の 目（src/three/elegant-eye.ts。着がえの 画面では 選べない）。 */
+export type AvatarLook = AvatarConfig & { eyeMotif?: EyeMotif | "classic" | "elegant" };
 
 export const FACE_ATLAS: Record<string, Sheet> = {
   ...(atlasJson as unknown as Record<string, Sheet>),
