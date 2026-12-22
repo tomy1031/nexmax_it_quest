@@ -87,7 +87,7 @@
     "pr": ["分からない ことは、すぐ 聞きます。", "毎日、新しい ことを 勉強します。"]
   },
   "keiken": {
-    "lead": "自分が した ことだけ、1枚から 3枚 選びましょう。学校で アプリを 作って いない 人は、その カードを 選びません。",
+    "lead": "した ことを 1つから 3つ 選びましょう。アプリを 作った 人は、🎓も 選べます。",
     "max": 3,
     "cards": [
       {
@@ -122,7 +122,7 @@
       { "icon": "🎨", "text": "デザイン" },
       { "icon": "⚡", "text": "早く 作る こと" }
     ],
-    "keywords": ["得意", "とくい", "好き", "すき", "できます"],
+    "keywords": ["得意", "とくい", "好き", "すき", "できます", "上手", "じょうず"],
     "longer": 4,
     "miss": "不正解。『〜が 得意です。』の 形で 書きましょう。",
     "check": "This is the 'what I am good at' line of a junior programmer's skill sheet, written in Japanese by a JLPT N5-N4 learner. Does it clearly say one thing the learner is good at (a skill or a way of working), about the learner themself?"
@@ -151,7 +151,7 @@
       "そうだん"
     ],
     "miss": "まだ 足りません。型を 見て、自分の ことを 書きましょう。",
-    "check": "This is the self-promotion part of a junior programmer's skill sheet, written in Japanese by a JLPT N5-N4 learner. Does it describe the learner's own good points or the way they work (for example asking questions, looking things up, studying, working hard)?"
+    "check": "This is the self-promotion part of a junior programmer's skill sheet, written in Japanese by a JLPT N5-N4 learner. Does it describe the learner's own good points or the way they work (for example asking questions, looking things up, studying, working hard)? Also answer yes to any simple statement of what the learner themself does, uses, learns or can do, such as speaking Japanese, programming every day or working in a team."
   },
   "defaults": {
     "skills": [

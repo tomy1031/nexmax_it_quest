@@ -2896,10 +2896,25 @@ export const talk = z
      * 学生が 自分で 文を 書き、check の ことばの 組が need こ 入って いれば 伝わる（docs/design/08_ランチと飲み会.md §5-4）。
      */
     write: talkAsk
-      .extend({ check: z.array(checkGroup).min(1), need: z.number().int().min(1) })
+      .extend({
+        check: z.array(checkGroup).min(1),
+        need: z.number().int().min(1),
+        /** 書く 問いが、steps の 何番目と 同じ 質問か（判定を 同じに する。無ければ 0）。 */
+        step: z.number().int().min(0).optional(),
+      })
       .optional(),
     /** さいごに 相手が 言う 文。 */
     closing: learnerText.optional(),
+    /** 学生の 質問への 答え（when の ことばが 入って いたら、closing の かわりに 言う。上から 見る）。 */
+    replies: z
+      .array(z.object({ when: z.array(z.string().min(1)).min(1), text: learnerText }))
+      .min(1)
+      .optional(),
+    /**
+     * あと 1つだけ 足りない ときの、retry の かわりの 文（src/lib/ses-replies.ts の sesReplyCue）。
+     * name = 自分の 名前が 無い ／ start = 着く 時間では なく、仕事が 始まる 時間を 言った。
+     */
+    cues: z.object({ name: learnerText.optional(), start: learnerText.optional() }).optional(),
     /** 見本なしの 会話（上級）。あれば、会話の はじめに「見本なしで 話す」ボタンが 出る。 */
     deep: talkDeep.optional(),
     /** true なら、はじめから 見本なしの 会話に する（見本なしを えらんだ 人だけの 場面。つながらない ときは steps の 形）。 */

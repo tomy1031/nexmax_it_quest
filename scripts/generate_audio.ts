@@ -281,6 +281,7 @@ function collectAllTasks(): AudioTask[] {
       partner?: string;
       steps?: { ask?: string; say?: string }[];
       closing?: string;
+      replies?: { text?: string }[];
       deep?: { open?: string; closing?: string; follows?: { ask?: string }[] };
     }[];
   }>("content/talks.json");
@@ -291,6 +292,7 @@ function collectAllTasks(): AudioTask[] {
       if (st.say) add(st.say, "me", 5);
     }
     if (tk.closing) add(tk.closing, npcWho, 5);
+    for (const r of tk.replies ?? []) if (r.text) add(r.text, npcWho, 5);
     if (tk.deep?.open) add(tk.deep.open, npcWho, 5);
     if (tk.deep?.closing) add(tk.deep.closing, npcWho, 5);
     for (const fl of tk.deep?.follows ?? []) if (fl.ask) add(fl.ask, npcWho, 5);

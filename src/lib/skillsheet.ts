@@ -190,18 +190,21 @@ const strip = (s: string) => s.replace(/[\s\u3000]+/g, "");
 /** 字の 数（空白・句読点は 数えない）。 */
 const count = (s: string) => [...strip(s).replace(/[。、！？!?,.「」『』]/g, "")].length;
 
-/** 得意な こと（決まり）: 型の ことばの どれかが 入り、longer の 字より 長い。 */
-export function judgeTokuiRule(
-  text: string,
-  data: SkillsheetData["tokui"] = SKILLSHEET.tokui,
-): boolean {
-  const s = strip(text);
-  if (count(s) <= data.longer) return false;
-  return data.keywords.some((k) => s.includes(k));
+/** 型の「〜」が 残って いる 文。 */
+const HAS_FRAME = /[〜～~]/;
+
+/** 打ち消しの 文（「得意では ありません」「質問しません」）。ただし「遅刻しません」などは、よい 所の 文。 */
+function negated(sentence: string): boolean {
+  return (
+    /(?:ません(?:でした)?|(?:では|じゃ|く)ない(?:です)?|ないです|なかったです)$/.test(sentence) &&
+    !/(?:(?:遅刻|ちこく)し|(?:諦め|あきらめ)|(?:忘れ|わすれ)|(?:負け|まけ)|(?:休み|やすみ)|(?:うそ|嘘)(?:を|は)?(?:言い|いい|つき)|そのままにし)ません$/.test(
+      sentence,
+    )
+  );
 }
 
 /** です・ます の 文の 終わり（ました・でした も よい）。 */
-const POLITE_END = /(ます|です|ました|でした)$/;
+const POLITE_END = /(ます|です|ました|でした|ません)$/;
 
 /** 文に 切る（。！？ と 改行）。 */
 export function sentencesOf(text: string): string[] {
@@ -210,8 +213,30 @@ export function sentencesOf(text: string): string[] {
     .filter((x) => x.length > 0);
 }
 
+/** 得意な こと（決まり）: 型の ことばの どれかが 入り、longer の 字より 長い。打ち消しの 文と「〜」の 残りは ✕。 */
+export function judgeTokuiRule(
+  text: string,
+  data: SkillsheetData["tokui"] = SKILLSHEET.tokui,
+): boolean {
+  if (count(strip(text)) <= data.longer || HAS_FRAME.test(text)) return false;
+  return sentencesOf(text).some((x) => !negated(x) && data.keywords.some((k) => x.includes(k)));
+}
+
+/** 「私は 〜ます。」の 形の、自分の 文か。身分や 名前だけ（私は 学生です）は、よい 所では ない。 */
+function aboutMyself(sentence: string): boolean {
+  const said = /^(?:私|わたし|僕|ぼく)は、?(.+?)(?:ます|です|ました|ません)$/.exec(sentence)?.[1];
+  if (!said || negated(sentence)) return false;
+  if (/^(?:質問|しつもん)があり$/.test(said)) return false;
+  return !(
+    /(?:です)$/.test(sentence) &&
+    (/(?:学生|がくせい|生徒|プログラマー|エンジニア|人|じん|歳|さい|才)$/.test(said) ||
+      /^(?!リーダー)[ァ-ヶー・]+$/.test(said))
+  );
+}
+
 /**
- * 自己PR（決まり）: です・ます で 終わる 文が 要る 数（1文なら 1・3文なら 3）だけ あり、型の ことばが 1つ 以上 入る。
+ * 自己PR（決まり）: です・ます で 終わる 文が 要る 数（1文なら 1・3文なら 3）だけ あり、
+ * 「私は 〜ます。」の 形の 自分の 文か、型の ことばの ある 文が 1つ 以上 ある。打ち消しの 文と「〜」の 残りは 数えない。
  * 3文の ときは、3つの 欄が どれも です・ます で 終わる 文で ないと いけない。
  */
 export function judgePrRule(
@@ -221,16 +246,16 @@ export function judgePrRule(
 ): boolean {
   const need = mode === "one" ? 1 : 3;
   const used = lines.slice(0, need);
-  if (used.length < need) return false;
-  const all = used.join("。");
-  const askingForHelp = sentencesOf(all).some((s) =>
-    /^(?:私は|わたしは)?(?:(?:分からない|わからない|困った|こまった)(?:こと|ところ|とき)(?:があれば|は|を)?|(?:分からなかったら|わからなかったら|困ったら|こまったら)|(?:必要|ひつよう)なときは)?(?:すぐ)?(?:先輩|せんぱい|担当者|たんとうしゃ|上司|じょうし)に(?:質問|しつもん)(?:を)?(?:します|いたします|できます)$/.test(
-      s,
-    ),
-  );
-  if (!askingForHelp && !data.keywords.some((k) => strip(all).includes(k))) return false;
-  if (mode === "three") return used.every((l) => sentencesOf(l).some((x) => POLITE_END.test(x)));
-  return sentencesOf(all).filter((x) => POLITE_END.test(x)).length >= need;
+  if (used.length < need || used.some((l) => HAS_FRAME.test(l))) return false;
+  const good = used.map((l) => sentencesOf(l).filter((x) => POLITE_END.test(x) && !negated(x)));
+  if (good.some((l) => l.length === 0)) return false;
+  const askingForHelp =
+    /^(?:私は|わたしは)?(?:(?:分からない|わからない|困った|こまった)(?:こと|ところ|とき)(?:があれば|は|を)?|(?:分からなかったら|わからなかったら|困ったら|こまったら)|(?:必要|ひつよう)なときは)?(?:すぐ)?(?:先輩|せんぱい|担当者|たんとうしゃ|上司|じょうし)に(?:質問|しつもん)(?:を)?(?:します|いたします|できます)$/;
+  return good
+    .flat()
+    .some(
+      (x) => aboutMyself(x) || askingForHelp.test(x) || data.keywords.some((k) => x.includes(k)),
+    );
 }
 
 /** スキルの 欄が 書けたか（どれかの 種類で 1つ 以上）。 */

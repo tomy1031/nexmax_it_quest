@@ -58,7 +58,7 @@ type Verdict = { ok: boolean; text: string; okuda?: string };
 /**
  * 資料の 画面（台本の panel "shiryo"。docs/design/13_はじめての日.md §7）。
  * お客さまの 会社の 共有フォルダ（作り物）。上に いつも「今日 読む 所」の メモ。
- *   pick       … 仕様書が 2つ（古い・最新）。日付と 札を 見て 最新を 開く（古い 方は 奥田さんが「日付を 見ましょう。」）
+ *   pick       … 仕様書が 2つ（古い・最新）。日付と 番号を 見て 最新を 開く（古い 方は 奥田さんが「日付を 見ましょう。」）
  *   find:<番号> … 左の 長い 目次から、番号で さがして 押す（「多い」は 目次の 長さで 見せる）
  *   read:<番号> … 右の 短い 本文を 読んで、問いに 答える（本文は 横に 出した まま）
  * 判定は ぼかさない。何回 まちがえても 先へ 進める。次の ステージ「仕様書の とおりに 作る」も この 画面を 使う。
@@ -436,7 +436,7 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
   );
 }
 
-/** 共有フォルダの ファイル（仕様書が 2つ。最新の 方に 札）。 */
+/** 共有フォルダの ファイル（仕様書が 2つ。「最新」の 札は、日付で えらんだ あと＝正解の あとに 出す）。 */
 function FileList({
   files,
   onPick,
@@ -470,7 +470,7 @@ function FileList({
             >
               📅 <RubyText text={f.date} />
             </span>
-            {f.correct && (
+            {locked && f.correct && (
               <span className="rounded-full bg-[#1f7a55] px-3 py-0.5 text-base font-extrabold text-white">
                 <RubyText text={t("shiryo.latest")} />
               </span>

@@ -1671,7 +1671,14 @@
           "retry": "「はじめまして」と「よろしく お願いします」を 言います。"
         }
       ],
-      "closing": "よろしく お願いします。"
+      "closing": "よろしく お願いします。",
+      "write": {
+        "ask": "はじめまして。営業の りさです。",
+        "hint": "はじめまして。%nickname%です。よろしく お願いします。",
+        "check": [["はじめまして", "初めまして"], ["よろしく"]],
+        "need": 2,
+        "retry": "「はじめまして」と「よろしく お願いします」を 書きます。"
+      }
     },
     {
       "id": "mensetsu-renshu",
@@ -1696,11 +1703,91 @@
           "check": [["申します", "もうします", "です"], ["よろしく"]],
           "need": 2,
           "retry": "名前と『よろしく お願いします』を 言います。"
-        },
+        }
+      ],
+      "closing": "はい。ありがとう ございます。",
+      "cues": {
+        "name": "名前も 入れましょう。『〜と 申します』です。"
+      }
+    },
+    {
+      "id": "mensetsu-renshu-keiken",
+      "partner": "risa",
+      "voice": "Aoede",
+      "optional": true,
+      "sheet": true,
+      "persona": "You are Risa, a saleswoman at NextMake. In this practice you play the role of the customer who interviews the learner before an SES job. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
+      "write": {
+        "ask": "ITで 何を しましたか。今の 勉強でも いいです。",
+        "hint": "今、ITを 勉強して います。",
+        "check": [
+          [
+            "IT",
+            "アプリ",
+            "テスト",
+            "バグ",
+            "コード",
+            "画面",
+            "がめん",
+            "デザイン",
+            "データ",
+            "プログラム",
+            "サイト",
+            "システム",
+            "開発",
+            "かいはつ",
+            "設計",
+            "プログラミング",
+            "ゲーム",
+            "ツール",
+            "サーバー",
+            "API",
+            "Web",
+            "Git",
+            "Python",
+            "Java",
+            "SQL",
+            "HTML",
+            "CSS",
+            "React",
+            "PHP",
+            "AI",
+            "お客さま",
+            "お客様",
+            "ロボット",
+            "ネットワーク",
+            "セキュリティ",
+            "クラウド",
+            "C++",
+            "Linux",
+            "C#",
+            "Ruby",
+            "ホームページ",
+            "ソフト",
+            "プロジェクト",
+            "パソコン",
+            "勉強",
+            "べんきょう"
+          ],
+          [
+            "ました",
+            "ています",
+            "てます",
+            "中です",
+            "ちゅうです",
+            "ことがあります",
+            "ことあります",
+            "経験があります",
+            "けいけんがあります"
+          ]
+        ],
+        "need": 2,
+        "retry": "何を 作ったか、何を 勉強して いるか 書きましょう。"
+      },
+      "steps": [
         {
           "kind": "answer",
-          "lead": "今の 勉強でも いいです。",
-          "ask": "ITで 何を しましたか。",
+          "ask": "ITで 何を しましたか。今の 勉強でも いいです。",
           "hint": "「今、ITを 勉強して います。」",
           "hintFrom": "skillsheet-exp",
           "check": [
@@ -1744,7 +1831,13 @@
               "C++",
               "Linux",
               "C#",
-              "Ruby"
+              "Ruby",
+              "ホームページ",
+              "ソフト",
+              "プロジェクト",
+              "パソコン",
+              "勉強",
+              "べんきょう"
             ],
             [
               "ました",
@@ -1760,15 +1853,91 @@
           ],
           "need": 2,
           "retry": "自分が した ことか、今の 勉強を 言いましょう。"
-        },
+        }
+      ],
+      "closing": "はい。よく 分かりました。"
+    },
+    {
+      "id": "mensetsu-renshu-komatta",
+      "partner": "risa",
+      "voice": "Aoede",
+      "optional": true,
+      "sheet": true,
+      "persona": "You are Risa, a saleswoman at NextMake. In this practice you play the role of the customer who interviews the learner before an SES job. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
+      "write": {
+        "ask": "分からない ときは、どう しますか。",
+        "hint": "まず 自分で 調べます。それから、先輩に 聞きます。",
+        "check": [
+          [
+            "調べ",
+            "しらべ",
+            "聞き",
+            "きき",
+            "相談",
+            "そうだん",
+            "質問",
+            "しつもん",
+            "探します",
+            "さがします",
+            "検索"
+          ]
+        ],
+        "need": 1,
+        "retry": "困った とき、だれに 聞きますか。"
+      },
+      "steps": [
         {
           "kind": "answer",
           "ask": "分からない ときは、どう しますか。",
           "hint": "まず 自分で 調べます。それから、先輩に 聞きます。",
-          "check": [["調べ", "しらべ", "聞き", "きき", "相談", "そうだん", "質問", "しつもん"]],
+          "check": [
+            [
+              "調べ",
+              "しらべ",
+              "聞き",
+              "きき",
+              "相談",
+              "そうだん",
+              "質問",
+              "しつもん",
+              "探します",
+              "さがします",
+              "検索"
+            ]
+          ],
           "need": 1,
           "retry": "困った とき、だれに 聞きますか。"
-        },
+        }
+      ],
+      "closing": "はい。それなら 安心です。"
+    },
+    {
+      "id": "mensetsu-renshu-shitsumon",
+      "partner": "risa",
+      "voice": "Aoede",
+      "optional": true,
+      "sheet": true,
+      "persona": "You are Risa, a saleswoman at NextMake. In this practice you play the role of the customer who interviews the learner before an SES job. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
+      "write": {
+        "ask": "何か 質問は ありますか。",
+        "hint": "どの 言語を 使いますか。",
+        "check": [
+          [
+            "ですか",
+            "ますか",
+            "でしょうか",
+            "教えてください",
+            "おしえてください",
+            "教えていただけませんか",
+            "おしえていただけませんか",
+            "教えていただけますか",
+            "おしえていただけますか"
+          ]
+        ],
+        "need": 1,
+        "retry": "仕事に ついて、1つ 聞きましょう。"
+      },
+      "steps": [
         {
           "kind": "answer",
           "ask": "何か 質問は ありますか。",
@@ -1791,7 +1960,7 @@
           "retry": "仕事に ついて、1つ 聞きましょう。"
         }
       ],
-      "closing": "いい 質問ですね。練習は ここまでです。"
+      "closing": "いい 質問ですね。"
     },
     {
       "id": "jikan-kakunin",
@@ -1850,7 +2019,15 @@
           "retry": "遅れる とき、どうやって 知らせますか。"
         }
       ],
-      "closing": "はい。それなら 安心です。"
+      "closing": "はい。それなら 安心です。",
+      "write": {
+        "ask": "電車が 遅れたら、どう しますか。",
+        "hint": "すぐ、りささんに 電話します。",
+        "check": [["電話", "でんわ", "連絡", "れんらく"]],
+        "need": 1,
+        "retry": "遅れる とき、どうやって 知らせますか。",
+        "step": 1
+      }
     },
     {
       "id": "mensetsu-honban",
@@ -1861,7 +2038,7 @@
       "persona": "You are Mr. Kimura, the person in charge of the system at Neon Mall, a large shopping mall company. You are interviewing the learner, a new programmer who will work at your company through SES. You are kind and speak clearly. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
       "write": {
         "ask": "ITで 何を しましたか。今の 勉強でも いいです。",
-        "hint": "スキルシートの「経験」から 1つ 選んで、書きましょう。",
+        "hint": "今、ITを 勉強して います。",
         "check": [
           [
             "IT",
@@ -1903,7 +2080,13 @@
             "C++",
             "Linux",
             "C#",
-            "Ruby"
+            "Ruby",
+            "ホームページ",
+            "ソフト",
+            "プロジェクト",
+            "パソコン",
+            "勉強",
+            "べんきょう"
           ],
           [
             "ました",
@@ -1918,7 +2101,8 @@
           ]
         ],
         "need": 2,
-        "retry": "何を 作ったか、何を 勉強して いるか 書きましょう。"
+        "retry": "何を 作ったか、何を 勉強して いるか 書きましょう。",
+        "step": 1
       },
       "steps": [
         {
@@ -1931,7 +2115,7 @@
         },
         {
           "kind": "answer",
-          "ask": "ITで 何を しましたか。",
+          "ask": "ITで 何を しましたか。今の 勉強でも いいです。",
           "hint": "「今、ITを 勉強して います。」",
           "hintFrom": "skillsheet-exp",
           "check": [
@@ -1975,7 +2159,13 @@
               "C++",
               "Linux",
               "C#",
-              "Ruby"
+              "Ruby",
+              "ホームページ",
+              "ソフト",
+              "プロジェクト",
+              "パソコン",
+              "勉強",
+              "べんきょう"
             ],
             [
               "ました",
@@ -1990,19 +2180,35 @@
             ]
           ],
           "need": 2,
-          "retry": "自分が した ことか、今の 勉強を 言いましょう。",
-          "lead": "今の 勉強でも いいです。"
+          "retry": "自分が した ことか、今の 勉強を 言いましょう。"
         },
         {
           "kind": "answer",
           "ask": "困った ときは、どう しますか。",
           "hint": "まず 自分で 調べます。それから、奥田さんに 聞きます。",
-          "check": [["調べ", "しらべ", "聞き", "きき", "相談", "そうだん", "質問", "しつもん"]],
+          "check": [
+            [
+              "調べ",
+              "しらべ",
+              "聞き",
+              "きき",
+              "相談",
+              "そうだん",
+              "質問",
+              "しつもん",
+              "探します",
+              "さがします",
+              "検索"
+            ]
+          ],
           "need": 1,
           "retry": "困った とき、だれに 聞きますか。"
         }
       ],
-      "closing": "よく 分かりました。ありがとう ございます。"
+      "closing": "よく 分かりました。ありがとう ございます。",
+      "cues": {
+        "name": "名前も 入れましょう。『〜と 申します』です。"
+      }
     },
     {
       "id": "mensetsu-jikan",
@@ -2052,7 +2258,12 @@
               "こられます",
               "これます",
               "大丈夫",
-              "だいじょうぶ"
+              "だいじょうぶ",
+              "行けます",
+              "いけます",
+              "もちろん",
+              "問題ありません",
+              "もんだいありません"
             ]
           ],
           "need": 1,
@@ -2067,7 +2278,15 @@
           "retry": "遅れる とき、どうやって 知らせますか。"
         }
       ],
-      "closing": "連絡の しかたが 分かりました。"
+      "closing": "連絡の しかたが 分かりました。",
+      "write": {
+        "ask": "電車が 遅れた ときは、どう しますか。",
+        "hint": "すぐ、電話で 連絡します。",
+        "check": [["電話", "でんわ", "連絡", "れんらく"]],
+        "need": 1,
+        "retry": "遅れる とき、どうやって 知らせますか。",
+        "step": 1
+      }
     },
     {
       "id": "mensetsu-shitsumon",
@@ -2099,7 +2318,52 @@
           "retry": "仕事に ついて、1つ 聞きましょう。"
         }
       ],
-      "closing": "いい 質問です。あとで 資料を 送ります。"
+      "closing": "いい 質問です。あとで 資料を 送ります。",
+      "write": {
+        "ask": "何か 質問は ありますか。",
+        "hint": "どの 言語を 使いますか。",
+        "check": [
+          [
+            "ですか",
+            "ますか",
+            "でしょうか",
+            "教えてください",
+            "おしえてください",
+            "教えていただけませんか",
+            "おしえていただけませんか",
+            "教えていただけますか",
+            "おしえていただけますか"
+          ]
+        ],
+        "need": 1,
+        "retry": "仕事に ついて、1つ 聞きましょう。"
+      },
+      "replies": [
+        {
+          "when": ["言語", "げんご", "プログラミング", "何を使い", "なにを使い"],
+          "text": "いい 質問です。PHPと JavaScriptを 使います。"
+        },
+        {
+          "when": ["何人", "なんにん", "人数", "にんずう"],
+          "text": "いい 質問です。チームは 5人です。"
+        },
+        {
+          "when": ["何時", "なんじ"],
+          "text": "いい 質問です。朝 9時から 18時までです。"
+        },
+        {
+          "when": [
+            "どんな仕事",
+            "どんなしごと",
+            "何をします",
+            "なにをします",
+            "何を作り",
+            "なにを作り",
+            "なにをつく"
+          ],
+          "text": "いい 質問です。アプリの 新しい 機能を 作ります。"
+        }
+      ]
     },
     {
       "id": "irai-doko",
@@ -2981,7 +3245,10 @@
           "kind": "answer",
           "ask": "おはよう ございます。",
           "hint": "おはよう ございます。ネクストメイクの %name%です。",
-          "check": [["ネクストメイク", "ねくすとめいく", "nextmake", "next make"], ["です"]],
+          "check": [
+            ["ネクストメイク", "ねくすとめいく", "nextmake", "next make"],
+            ["です", "申します", "もうします", "と言います", "といいます"]
+          ],
           "need": 2,
           "retry": "会社の 名前と、自分の 名前を 言いましょう。"
         },
@@ -3003,7 +3270,10 @@
           ["木村", "きむら", "キムラ"]
         ],
         "need": 2,
-        "retry": "会社の 名前と、木村さんの 名前を 書きましょう。"
+        "retry": "会社の 名前と、自分の 名前と、木村さんの 名前を 書きましょう。"
+      },
+      "cues": {
+        "name": "会社の 名前は できました。自分の 名前も 入れましょう。"
       }
     },
     {
@@ -3071,8 +3341,8 @@
           "kind": "repeat",
           "say": "今日は、どこを 読みますか。",
           "check": [
-            ["どこ", "ドコ"],
-            ["読み", "よみ", "読む", "よむ"]
+            ["どこ", "ドコ", "どの", "何ページ", "なんページ", "何を", "なにを"],
+            ["読み", "よみ", "読む", "よむ", "読め", "よめ"]
           ],
           "need": 2,
           "retry": "『どこを 読みますか』と 聞きましょう。"
@@ -3083,8 +3353,8 @@
         "ask": "今日 読む 所を、先に 聞きます。",
         "hint": "今日は、どこを 読みますか。",
         "check": [
-          ["どこ", "ドコ"],
-          ["読み", "よみ", "読む", "よむ"]
+          ["どこ", "ドコ", "どの", "何ページ", "なんページ", "何を", "なにを"],
+          ["読み", "よみ", "読む", "よむ", "読め", "よめ"]
         ],
         "need": 2,
         "retry": "『どこを 読みますか』と 書きましょう。"
@@ -3115,7 +3385,7 @@
             ]
           ],
           "need": 1,
-          "retry": "今日と 同じです。8時45分です。"
+          "retry": "今日は、何時に ビルの 前に 着きましたか。同じ 時間です。"
         }
       ],
       "closing": "はい。明日も よろしく お願いします。",
@@ -3136,7 +3406,10 @@
           ]
         ],
         "need": 1,
-        "retry": "今日と 同じです。8時45分です。"
+        "retry": "今日は、何時に ビルの 前に 着きましたか。同じ 時間です。"
+      },
+      "cues": {
+        "start": "9時は 仕事が 始まる 時間です。何時に 着きますか。"
       }
     },
     {

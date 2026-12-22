@@ -345,6 +345,9 @@ describe("台本の 流れ（遅刻を しない を 足した 形）", () => {
     expect(modes).toEqual([
       "ses-risa-greet",
       "mensetsu-renshu",
+      "mensetsu-renshu-keiken",
+      "mensetsu-renshu-komatta",
+      "mensetsu-renshu-shitsumon",
       "jikan-kakunin",
       "mensetsu-honban",
       "mensetsu-jikan",
@@ -363,7 +366,7 @@ describe("台本の 流れ（遅刻を しない を 足した 形）", () => {
   });
 
   it("最後の 質問の ヒントは「どの 言語を 使いますか。」が 1つ目", () => {
-    for (const id of ["mensetsu-renshu", "mensetsu-shitsumon"]) {
+    for (const id of ["mensetsu-renshu-shitsumon", "mensetsu-shitsumon"]) {
       const last = talks.get(id)!.steps.at(-1)!;
       expect(last.kind === "answer" && last.hint).toBe("どの 言語を 使いますか。");
     }

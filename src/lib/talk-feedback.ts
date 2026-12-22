@@ -150,7 +150,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
   if (id === "chorei" && index === 0) return /(?:調べ|しらべ|見|み)(?:ません|ない)$/.test(s);
   if (id === "yamamoto-close") return /(?:連絡|れんらく)(?:は|を)?(?:しません|しない)/.test(s);
   if (id === "ses-risa-greet") return /^(?:はじめまして|初めまして)よろしく/.test(s);
-  if (id === "mensetsu-renshu" || id === "mensetsu-honban") {
+  if (id.startsWith("mensetsu-renshu") || id === "mensetsu-honban") {
     if (
       index === 0 &&
       /^(?:はじめまして|初めまして)?(?:です|と?申します|と?もうします)よろしく/.test(s)
@@ -159,7 +159,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
     if (index <= 1 && /(?:勉強|べんきょう)(?:を|は)?(?:やめました|止めました)$/.test(s))
       return true;
   }
-  if (id === "mensetsu-shitsumon" || (id === "mensetsu-renshu" && index === 3)) {
+  if (id === "mensetsu-shitsumon" || id === "mensetsu-renshu-shitsumon") {
     return /^(?:ですか|ますか|でしょうか|教えてください|おしえてください|昼ごはんですか)$/.test(s);
   }
   if ((id === "jikan-kakunin" || id === "mensetsu-jikan") && index === 1) {
@@ -175,7 +175,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       s,
     );
   }
-  if ((id === "mensetsu-honban" || id === "mensetsu-renshu") && index === 2) {
+  if (id === "mensetsu-renshu-komatta" || (id === "mensetsu-honban" && index === 2)) {
     if (
       /(?:質問|しつもん|相談|そうだん)(?:は|を|も)?(?:しません|しない|せず)|(?:聞き|きき|調べ|しらべ)ません|(?:聞か|きか|調べ|しらべ)ない/.test(
         s,

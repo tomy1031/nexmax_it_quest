@@ -52,26 +52,29 @@ const ANSWERS: Record<string, string[]> = {
   "shiryo-kiku": ["今日は、どこを読みますか。"],
   "neon-kaeri": ["8時45分に来ます。"],
 };
-const WRITE: Record<string, { miss: string; ok: string }> = {
+const WRITE: Record<string, { miss: string; cue?: string; ok: string }> = {
   "nyukan-uketsuke": {
-    miss: "ソクです。",
+    // 自分の 名前が 無い →「自分の 名前も」
+    miss: "ネクストメイクです。木村さんと 約束が あります。",
+    cue: "も 入",
     ok: "ネクストメイクの ソクです。木村さんと 約束が あります。",
   },
   "gate-kotowaru": { miss: "だめです。", ok: "すみません。受付で 聞いて ください。" },
   "neon-aisatsu": { miss: "ソクです。", ok: "ソクです。今日から よろしく お願いします。" },
   "shiryo-kiku": { miss: "資料が 多いです。", ok: "今日は、どこを 読みますか。" },
-  "neon-kaeri": { miss: "明日 来ます。", ok: "8時45分に 来ます。" },
+  "neon-kaeri": { miss: "9時に 来ます。", cue: "まる", ok: "8時45分に 来ます。" },
 };
 const RIGHT: Record<string, string> = {
   "どう しますか。": "『受付で 聞いて ください』と 言う",
   "窓の 景色を、スマホで 撮りますか。": "撮らない",
-  "友だちが『何を 作って いますか』と 聞きました。": "『ごめんなさい。話せません』と 言う",
+  "友だちが『何を 作って いますか』と 聞きました。どう 答えますか。":
+    "『ごめんなさい。話せません』と 言う",
 };
 /** 1回目に わざと まちがえる 選択の 写真の 名前。 */
 const CHOICE_SHOT: Record<string, string> = {
   "どう しますか。": "choice-gate",
   "窓の 景色を、スマホで 撮りますか。": "choice-photo",
-  "友だちが『何を 作って いますか』と 聞きました。": "choice-himitsu",
+  "友だちが『何を 作って いますか』と 聞きました。どう 答えますか。": "choice-himitsu",
 };
 
 async function setup(page: Page, voice: boolean) {
@@ -106,6 +109,8 @@ async function runShiryo(page: Page, tag: string) {
   await expect(panel).toHaveAttribute("data-step", "pick");
   await expect(page.getByTestId("shiryo-memo")).toContainText("3-2");
   await page.screenshot({ path: `${SHOTS}/${tag}-v15-shiryo-pick.png` });
+  // 「最新」の 札は、日付で えらぶ 前には 出さない（ファイルの 行の 中に 無い）
+  await expect(page.getByTestId("shiryo-file-v1-3").getByText("最新")).toHaveCount(0);
   await page.getByTestId("shiryo-file-v1-2").click();
   await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "false");
   await expect(page.getByTestId("shiryo-okuda")).toBeVisible();
@@ -297,7 +302,7 @@ async function runStage(page: Page, voice: boolean) {
         await expect(page.getByTestId("talk-write")).toBeVisible();
         await page.getByTestId("talk-write-input").fill(WRITE[mode]!.miss);
         await page.getByTestId("talk-write-check").click();
-        await expect(page.getByTestId("talk-write-retry")).toBeVisible();
+        await expect(page.getByTestId("talk-write-retry")).toContainText(WRITE[mode]!.cue ?? "");
         await page.screenshot({ path: `${SHOTS}/${tag}-talk-${mode}-retry.png` });
         await page.getByTestId("talk-write-input").fill(WRITE[mode]!.ok);
         await page.getByTestId("talk-write-check").click();
@@ -384,7 +389,8 @@ async function runStage(page: Page, voice: boolean) {
         ["ロッカーに 入れました", "v12-locker"],
         ["3つ目", "v10-rule-3"],
         ["短い 時間でも", "v13-okuda-lock"],
-        ["たくさん あります", "v14-shelf"],
+        ["お客さまの オフィスです", "v8-office"],
+        ["資料が たくさん あります", "v14-shelf"],
         ["ここまでです", "v16-clock"],
         ["お疲れさまでした", "v16-kimura"],
         ["家でも なくさないで", "v16-elevator-down"],
