@@ -106,7 +106,7 @@
           "name": "大手門",
           "title": "ここは 大手門です。",
           "text": "1628年に できた 門です。",
-          "more": "国の 重要文化財です。",
+          "more": "国が 大切に 守って います。",
           "fact": "徳川幕府が 城を 作り直した ときに できました。",
           "en": "Otemon Gate. Built in 1628. An Important Cultural Property of Japan.",
           "icon": "🚪"
@@ -126,7 +126,7 @@
           "name": "桜門",
           "title": "ここは 桜門です。",
           "text": "1887年の 門です。",
-          "more": "国の 重要文化財です。",
+          "more": "国が 大切に 守って います。",
           "en": "Sakuramon Gate. A gate from 1887. An Important Cultural Property of Japan.",
           "icon": "⛩️"
         },
@@ -134,7 +134,7 @@
           "id": "hokoku",
           "name": "豊国神社",
           "title": "ここは 豊国神社です。",
-          "text": "豊臣秀吉を まつる 神社です。",
+          "text": "豊臣秀吉の 神社です。",
           "more": "1961年に ここへ うつりました。",
           "en": "Hokoku Shrine. A shrine for Toyotomi Hideyoshi. It moved here in 1961.",
           "icon": "⛩️"
@@ -143,7 +143,9 @@
           "id": "ishigaki",
           "name": "石垣と 堀",
           "title": "ここは 石垣と 堀です。",
-          "text": "今の 石垣と 堀は、徳川の 時代より あとの 物です。",
+          "text": "石の かべと 水の 堀です。",
+          "more": "とても 古いです。",
+          "fact": "今の 石垣と 堀は、徳川の 時代より あとの 物です。",
           "en": "Stone walls and moat. Today's walls and moat are from the Tokugawa era or later.",
           "icon": "🧱"
         },
@@ -151,8 +153,9 @@
           "id": "tamon",
           "name": "多聞櫓と 千貫櫓",
           "title": "ここは 多聞櫓と 千貫櫓です。",
-          "text": "徳川の 時代より あとの 古い 建物です。",
-          "more": "国の 重要文化財です。",
+          "text": "とても 古い 建物です。",
+          "more": "国が 大切に 守って います。",
+          "fact": "徳川の 時代より あとの 建物です。",
           "en": "Tamon and Sengan turrets. Old buildings from the Tokugawa era or later. Important Cultural Properties.",
           "icon": "🏯"
         },

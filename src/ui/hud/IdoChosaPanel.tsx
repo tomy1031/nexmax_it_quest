@@ -1,25 +1,31 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { idoWriteMiss } from "@/lib/ido";
+import { idoLacksReason, idoWriteMiss } from "@/lib/ido";
 import { useIdoPlan } from "@/lib/ido-plan";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
 /**
- * 現地調査（ido-chosa）の「どうして この 5つですか。」を 1文で 書く（台本の panel "ido-chosa" mode why。docs/design/19_案件の構成.md §24-2）。
- * 正解の ない 入力。日本語が 4字より 少ない ときだけ 書き直して もらう。ヒントは 押した 時だけ 3段。書いた 文は 企画シートと 答えの 記録に 残す。
+ * 現地調査（ido-chosa）の「どうして そこを 選びましたか。」（5つから 1つ）を 1文で 書く（台本の panel "ido-chosa" mode why。docs/design/19_案件の構成.md §24-2）。
+ * 正解の ない 入力。日本語が 4字より 少ない ときは 書き直して もらう。
+ * 「から」「ので」が 無い ときは、1回だけ「〜からです」の 形を すすめる（2回目は 通す）。ヒントは 押した 時だけ 3段。書いた 文は 企画シートと 答えの 記録に 残す。
  */
 export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
   const plan = useIdoPlan((s) => s.plan);
   const save = useIdoPlan((s) => s.save);
   const [text, setText] = useState(plan.reason);
-  const [miss, setMiss] = useState(false);
+  const [miss, setMiss] = useState<UiKey | null>(null);
+  const askedReason = useRef(false);
   const [ok, setOk] = useState<string | null>(null);
   const [hint, setHint] = useState(0);
   const names = plan.spots.map((s) => s.name).join(t("idoChosa.sep"));
   const send = () => {
-    const bad = idoWriteMiss(text);
+    let bad: UiKey | null = idoWriteMiss(text) ? "idoChosa.whyMiss" : null;
+    if (!bad && !askedReason.current && idoLacksReason(text)) {
+      askedReason.current = true;
+      bad = "idoChosa.whyReason";
+    }
     setMiss(bad);
     logInput({
       kind: "write",
@@ -82,7 +88,7 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
             value={text}
             onChange={(e) => {
               setText(e.target.value);
-              setMiss(false);
+              setMiss(null);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.nativeEvent.isComposing && text.trim()) send();
@@ -93,7 +99,7 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
           />
           {miss && (
             <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="chosa-why-miss">
-              <RubyText text={t("idoChosa.whyMiss")} />
+              <RubyText text={t(miss)} />
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">

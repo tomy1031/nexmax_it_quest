@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { idoPlaceOfStory, idoWriteMiss, type IdoMode } from "@/lib/ido";
+import { idoPlaceOfStory, idoUnsure, idoWriteMiss, type IdoMode } from "@/lib/ido";
 import { useIdoPlan } from "@/lib/ido-plan";
 import { speakJa, stopSpeak } from "@/lib/speak";
 import { t, type UiKey } from "@/lib/t";
@@ -518,11 +518,15 @@ function MineView({ onDone }: { onDone: () => void }) {
 function IdoWrite({ onDone }: { onDone: () => void }) {
   const [text, setText] = useState("");
   const [miss, setMiss] = useState(false);
+  /** 「分かりません」と 書いた（地図の 場所の 名前を 出す）。 */
+  const [unsure, setUnsure] = useState(false);
   const [ok, setOk] = useState<string | null>(null);
   const [hint, setHint] = useState(0);
   const send = () => {
-    const bad = idoWriteMiss(text);
+    const lost = idoUnsure(text);
+    const bad = lost || idoWriteMiss(text);
     setMiss(bad);
+    setUnsure(lost);
     logInput({
       kind: "write",
       itemId: "ido:osaka-castle:want",
@@ -588,8 +592,17 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
           />
           {miss && (
             <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="ido-write-miss">
-              <RubyText text={t("ido.writeMiss")} />
+              <RubyText text={t(unsure ? "ido.writeUnsure" : "ido.writeMiss")} />
             </p>
+          )}
+          {unsure && (
+            <ul className="flex flex-wrap gap-2 text-lg font-bold" data-testid="ido-write-places">
+              {IDO.places[0]!.stories.map((s) => (
+                <li key={s.id} className="rounded-xl border-2 border-[#e2d4b8] bg-white px-3 py-1">
+                  <RubyText text={s.spot} />
+                </li>
+              ))}
+            </ul>
           )}
           <div className="flex flex-wrap items-center gap-3">
             <button

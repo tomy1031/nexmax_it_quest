@@ -27,32 +27,26 @@
       "words": ["iriguchi", "tooru", "tatefuda"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "ここは 大阪城の 入口です。" },
-        { "t": "say", "who": "hendy", "text": "今日は 現地調査です。" },
-        { "t": "say", "who": "hendy", "text": "大阪城を 歩いて、調べます。" },
+        { "t": "say", "who": "hendy", "text": "今日は 大阪城の 現地調査です。" },
         { "t": "say", "who": "hendy", "text": "IDOの 立て札を 置く 場所を 決めます。" },
         { "t": "focus", "target": "ashiato" },
-        { "t": "say", "who": "hendy", "text": "地面の 足あとを 見て ください。" },
         { "t": "say", "who": "hendy", "text": "足あとが 多い 道は、人が 多く 通ります。" },
-        { "t": "say", "who": "hendy", "text": "入口の 道は、みんなが 通ります。" },
         { "t": "unfocus" },
-        { "t": "say", "who": "hendy", "text": "スポットは 8つ あります。" },
-        { "t": "say", "who": "hendy", "text": "まず、全部 見て 回りましょう。" },
         {
           "t": "objective",
-          "text": "スポットを 8つ 見よう",
+          "text": "スポットを 5つ 見よう",
           "target": "chosa-otemon",
           "arrow": false,
           "ladder": {
             "words": ["basho"],
             "look": { "target": "chosa-otemon", "text": "名前の 札の 上の 光る 印を 見ましょう。" },
-            "near": "札を 押すと、近くまで 歩いて 説明が 出ます。"
+            "near": "札を 押すと、説明が 出ます。5つ 見たら 進めます。"
           }
         },
         { "t": "wait", "event": "ido:seen-all" },
         { "t": "clear-objective" },
-        { "t": "say", "who": "hendy", "text": "8つ 全部 見ましたね。" },
-        { "t": "say", "who": "hendy", "text": "人が 多い 所と、少ない 所が ありました。" },
+        { "t": "say", "who": "hendy", "text": "よく 見ましたね。" },
+        { "t": "say", "who": "hendy", "text": "入口の 道は、人が 多かったですね。" },
         {
           "t": "memo-add",
           "id": "ido-chosa-spots",
@@ -89,7 +83,7 @@
         },
         { "t": "wait", "event": "ido:picked" },
         { "t": "clear-objective" },
-        { "t": "say", "who": "hendy", "text": "どうして この 5つですか。" },
+        { "t": "say", "who": "hendy", "text": "5つから 1つ 選んで、理由を 書きましょう。" },
         { "t": "panel", "id": "ido-chosa", "mode": "why" },
         { "t": "say", "who": "hendy", "text": "いい 理由ですね。" },
         { "t": "say", "who": "hendy", "text": "理由が あると、企画が 伝わります。" },
@@ -111,21 +105,16 @@
       "beats": [
         { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "hendy", "text": "次は、立て札を 置きます。" },
-        { "t": "say", "who": "hendy", "text": "どこなら、たくさんの 人が 読みますか。" },
         { "t": "say", "who": "hendy", "text": "置くと、通る 人の 数が 出ます。" },
-        { "t": "say", "who": "hendy", "text": "数を 見て、考えましょう。" },
-        { "t": "say", "who": "hendy", "text": "でも、危ない 所には 置けません。" },
         {
           "t": "dream",
-          "title": "置けない 所",
+          "title": "赤い 所は 危ないので、置けません",
           "items": [
             { "text": "階段の 途中", "icon": "🪜" },
             { "text": "道の 真ん中", "icon": "🚶" },
             { "text": "堀の すぐ 前", "icon": "🌊" }
           ]
         },
-        { "t": "say", "who": "hendy", "text": "赤い 所は 危ないので、置けません。" },
-        { "t": "say", "who": "hendy", "text": "正解は 1つでは ありません。" },
         {
           "t": "objective",
           "text": "立て札を 5つ 置こう",
@@ -142,7 +131,8 @@
         { "t": "focus", "target": "qr-reader" },
         { "t": "say", "who": "nexmax", "pose": "cheer", "text": "観光客が QRを 読みました！" },
         { "t": "say", "who": "hendy", "text": "%nickname%さんの 立て札ですね。" },
-        { "t": "say", "who": "hendy", "text": "人が 通る 所に 置くと、読まれます。" },
+        { "t": "say", "who": "hendy", "text": "いちばん 多いのは、%idotop%です。" },
+        { "t": "say", "who": "hendy", "text": "人が 通る 所に 置くと、たくさんの 人が 読みます。" },
         { "t": "unfocus" },
         { "t": "say", "who": "hendy", "text": "次は、スポットの 物語を 書きます。" },
         {
@@ -152,12 +142,7 @@
           "text": "人が 多く 通る 所に 置く。階段の 途中・道の 真ん中・堀の すぐ 前は 危ない。"
         },
         { "t": "word-check" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "「現地調査」 クリアです！"
-        },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「現地調査」 クリアです！" },
         { "t": "end" },
         { "t": "panel", "id": "certificate" }
       ]

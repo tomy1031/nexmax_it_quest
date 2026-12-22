@@ -1138,9 +1138,8 @@
     {
       "id": "ido-name",
       "title": "IDO の 名前",
-      "text": "IDOには、いろいろな 意味が あります。",
-      "more": "異土・移動・緯度・I do の 4つです。",
-      "en": "The name IDO has several meanings: 異土 (ido, a faraway land), 移動 (idō, moving around), 緯度 (ido, latitude) and \"I do\". It is a sightseeing guide: tourists scan a QR code, watch a short free story, and buy a ticket to open the guide and map for the whole area.",
+      "text": "IDOの 名前には、『移動』と 『I do』の 意味も あります。",
+      "en": "The name IDO also means 移動 (idō, moving around) and \"I do\". It is a sightseeing guide: tourists scan a QR code, watch a short free story, and buy a ticket to open the guide and map for the whole area.",
       "image": "/img/tips/ido-name.webp",
       "pose": "guide"
     },
