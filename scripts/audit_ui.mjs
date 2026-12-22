@@ -749,6 +749,31 @@ async function main() {
     });
     await page.waitForSelector('[data-testid="memo-box"]', { timeout: 30000 });
     await closePreview();
+    // 場面は 先へ 進むので、調べて いる 間に 出た ことばの 予告も すぐ 閉じる
+    await page.evaluate(() => {
+      window.setInterval(() => {
+        if (window.__quest.play().wordPreview) window.__quest.closeWords();
+      }, 50);
+    });
+    /** メモが ほかの 画面に かくれて いたら、調べた ことに しない。 */
+    const checkMemo = async (name) => {
+      await checkScreen(name);
+      const seen = await page.evaluate(() => {
+        const box = document.querySelector('[data-testid="memo-box"]');
+        const b = box?.getBoundingClientRect();
+        return Boolean(
+          b && box.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)),
+        );
+      });
+      if (seen) return;
+      const issue = {
+        screen: name,
+        rule: "memo-not-visible",
+        detail: "メモが ほかの 画面に かくれて いて、重なりを 調べられて いません",
+      };
+      console.log(`   - [${issue.rule}] ${issue.detail}`);
+      allIssues.push(issue);
+    };
     for (const [w, h] of [
       [1280, 720],
       [1366, 768],
@@ -756,14 +781,14 @@ async function main() {
       [390, 844],
     ]) {
       await page.setViewportSize({ width: w, height: h });
-      await checkScreen(`21_hud_memo_${w}`);
+      await checkMemo(`21_hud_memo_${w}`);
     }
-    // 文字を いちばん 大きく して（設定の 文字の 大きさ 1.3）、信頼の コップも 出した とき
+    // 文字を いちばん 大きく した とき（設定の 文字の 大きさ 1.3）。信頼の コップも 出した 形は e2e/hud-layout.spec.ts で 見る
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.evaluate(() => {
       document.documentElement.style.fontSize = `${16 * 1.3}px`;
     });
-    await checkScreen("21b_hud_memo_large");
+    await checkMemo("21b_hud_memo_large");
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "16px";
     });
