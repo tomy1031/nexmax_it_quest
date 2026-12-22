@@ -563,8 +563,8 @@ test("自己紹介タイムの 声: 声を 最後まで 聞いてから マイ�
       answers: ["ソクです", "ITです", "すしです", "アニメです", "京都です"],
       reply: "いいですね",
       tool: "save_answer",
-      // 本物に 近い 遅れ: 声は 1.5秒 鳴る（turn は その 前に 来る）・関数の すぐ あとに turn・文字は 0.8秒 遅れる
-      slow: { speakMs: 1500, heardLateMs: 800, turnBeforeReply: true },
+      // 本物に 近い 遅れ: 声は 4秒 鳴る（turn は その 前に 来る。短いと 遅い 機械で 確かめる 前に 鳴り終わる）・関数の すぐ あとに turn・文字は 0.8秒 遅れる
+      slow: { speakMs: 4000, heardLateMs: 800, turnBeforeReply: true },
     },
   );
   await page.goto("/admin/jiko");
