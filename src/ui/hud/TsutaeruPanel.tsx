@@ -16,10 +16,12 @@ import { voiceProfileFor } from "@/lib/speaker-voices";
 import { speakText } from "@/lib/speak-text";
 import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { looksJapanese } from "@/lib/voice-check";
 import { questEvents } from "@/stages/events";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
+import { StuckModel } from "@/ui/hud/StuckModel";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
@@ -104,6 +106,7 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
             context={tell.context}
             fields={tell.fields}
             autoNote={autoNote}
+            model={tell.skip ? tell.model : undefined}
             done={passed}
             onPass={(text) => pass("write", text)}
             onBack={ways.length > 1 && !passed ? () => setWay(null) : undefined}
@@ -311,6 +314,7 @@ function TellWrite({
   context,
   fields,
   autoNote,
+  model,
   done,
   onPass,
   onBack,
@@ -320,6 +324,8 @@ function TellWrite({
   context: string;
   fields: readonly ShitsumonField[];
   autoNote: boolean;
+  /** 3回 伝わらなかった ときに 出す 見本（あれば「つぎへ 進む」も 出る）。 */
+  model?: readonly string[];
   done: boolean;
   onPass: (text: string) => void;
   onBack?: () => void;
@@ -329,6 +335,7 @@ function TellWrite({
   );
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
+  const [fails, setFails] = useState(0);
   const filled = Object.values(texts).some((v) => v.trim());
 
   const check = async () => {
@@ -350,7 +357,10 @@ function TellWrite({
       judge: res.source,
     });
     if (res.passed) onPass(text);
-    else playSfx("ng");
+    else {
+      setFails((n) => n + 1);
+      playSfx("ng");
+    }
   };
 
   return (
@@ -391,6 +401,9 @@ function TellWrite({
           testId="tsutaeru"
         />
       ))}
+      {model && !done && fails >= TALK_STUCK_AFTER && (
+        <StuckModel lines={model} onSkip={() => onPass(model.join(" "))} testid="tsutaeru" />
+      )}
       <div className="flex flex-wrap items-center gap-3 pt-1">
         {checking && (
           <p className="flex-1 font-extrabold">

@@ -5,8 +5,10 @@ import { judgeRenraku, postLines, renrakuItem } from "@/lib/renraku";
 import type { ShitsumonJudgeResult } from "@/lib/shitsumon";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
+import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { RenrakuRow, RenrakuVerdict } from "@/ui/hud/TsutaeruPanel";
+import { StuckModel } from "@/ui/hud/StuckModel";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -30,6 +32,7 @@ export function RenrakuPostBox({
   );
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
+  const [fails, setFails] = useState(0);
   const filled = Object.values(texts).some((v) => v.trim());
   const title = post.title ?? t("renraku.post.title");
 
@@ -51,7 +54,10 @@ export function RenrakuPostBox({
     if (res.passed) {
       playSfx("ok");
       onSent(lines);
-    } else playSfx("ng");
+    } else {
+      setFails((n) => n + 1);
+      playSfx("ng");
+    }
   };
 
   return (
@@ -84,6 +90,13 @@ export function RenrakuPostBox({
           testId="renraku-post"
         />
       ))}
+      {post.model && fails >= TALK_STUCK_AFTER && (
+        <StuckModel
+          lines={post.model}
+          onSkip={() => onSent([...post.model!])}
+          testid="renraku-post"
+        />
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {checking && (
           <p className="flex-1 font-extrabold">

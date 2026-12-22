@@ -1,0 +1,316 @@
+{
+  "$comment": "3つの 働き方の おわりの 社長の 話（docs/design/19_案件の構成.md §27-2・§27-8）。入社式の 社長の 話（shacho-speech）の「信頼 ゼロから スタートします」に つながる。 全部の 文で、聞こえた 言葉を キーボードで 入れる。絵は 打った あとの 確認。「どう しますか」は 次の 仕事に 効く 文だけ（1本に 2問まで。tomy さん 2026-12-22）。",
+  "id": "shacho-owari",
+  "title": "社長の おわりの 話",
+  "focus": "信頼は、はじめは ゼロでした。どうして ふえましたか。",
+  "participants": [
+    {
+      "id": "matsui",
+      "name": "松井社長",
+      "voice": "Charon"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "matsui",
+      "text": "みなさん、おつかれさまでした。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "入社の 日、信頼は ゼロでした。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "でも、毎日の 行動で ふえました。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "SESでは、先輩に すぐ 伝えました。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "受託では、お客さまに よく 聞きました。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "自社開発では、自分で 決めました。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "どの 働き方にも、いい 所が あります。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "これからも、信頼を 育てて ください。"
+    }
+  ],
+  "keywords": [
+    "みなさん",
+    "おつかれさま",
+    "入社",
+    "信頼",
+    "ゼロ",
+    "でも",
+    "毎日",
+    "行動",
+    "ふえました",
+    "SES",
+    "先輩",
+    "すぐ",
+    "伝えました",
+    "受託",
+    "お客さま",
+    "よく",
+    "聞きました",
+    "自社開発",
+    "自分",
+    "決めました",
+    "働き方",
+    "いい",
+    "所",
+    "これから",
+    "育てて"
+  ],
+  "preOpen": ["ます", "でした", "ました", "ください"],
+  "sounds": [["SES", "えすいーえす"]],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "信頼",
+      "en": "trust"
+    },
+    {
+      "word": "行動",
+      "en": "action"
+    },
+    {
+      "word": "受託",
+      "en": "work ordered by a client"
+    },
+    {
+      "word": "自社開発",
+      "en": "making your own company's service"
+    },
+    {
+      "word": "働き方",
+      "en": "way of working"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "信頼",
+        "en": "trust"
+      },
+      {
+        "word": "育てて",
+        "en": "to grow, to raise"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "hajime",
+              "label": "入社式",
+              "image": "/img/words/nyushashiki.webp"
+            },
+            {
+              "id": "otsukare",
+              "label": "仕事が おわって あいさつする",
+              "image": "/img/words/otsukaresama.webp"
+            },
+            {
+              "id": "owabi",
+              "label": "あやまる",
+              "image": "/img/words/owabi.webp"
+            }
+          ],
+          "answer": "otsukare"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "half",
+              "label": "半分の コップ",
+              "cup": [50]
+            },
+            {
+              "id": "full",
+              "label": "いっぱいの コップ",
+              "cup": [100]
+            },
+            {
+              "id": "empty",
+              "label": "空の コップ",
+              "cup": [0]
+            }
+          ],
+          "answer": "empty"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "up",
+              "label": "少しずつ ふえる",
+              "cup": [10, 40, 70]
+            },
+            {
+              "id": "down",
+              "label": "少しずつ へる",
+              "cup": [70, 40, 10]
+            },
+            {
+              "id": "once",
+              "label": "1回で いっぱいに なる",
+              "cup": [0, 0, 100]
+            }
+          ],
+          "answer": "up"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "himitsu",
+              "label": "だれにも 言わない",
+              "image": "/img/words/himitsu.webp"
+            },
+            {
+              "id": "komaru",
+              "label": "一人で こまる",
+              "image": "/img/words/komaru.webp"
+            },
+            {
+              "id": "tsutaeru",
+              "label": "人に 伝える",
+              "image": "/img/words/tsutaeru.webp"
+            }
+          ],
+          "answer": "tsutaeru"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kiku",
+              "label": "質問する",
+              "image": "/img/words/shitsumon.webp"
+            },
+            {
+              "id": "kaeru",
+              "label": "先に 帰る",
+              "image": "/img/words/osakini.webp"
+            },
+            {
+              "id": "neru",
+              "label": "家で 寝て いる",
+              "image": "/img/words/okiru.webp"
+            }
+          ],
+          "answer": "kiku"
+        },
+        "action": {
+          "question": "お客さまの 話が よく 分かりません。どう しますか。",
+          "options": [
+            {
+              "text": "分かった ふりを する"
+            },
+            {
+              "text": "自分で 決めて 作る"
+            },
+            {
+              "text": "もう 一度 聞く",
+              "correct": true
+            }
+          ],
+          "ok": "正解！ 分かるまで、お客さまに 聞きます。",
+          "ng": "不正解。分からない ときは、お客さまに 聞きます。"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "tanomu",
+              "label": "お客さまから 紙を もらう",
+              "icons": ["🙇", "📄", "➡️"]
+            },
+            {
+              "id": "jibun",
+              "label": "自分で 1つ 選ぶ",
+              "icons": ["🧑", "👉", "✅"]
+            },
+            {
+              "id": "yameru",
+              "label": "やめる",
+              "icons": ["🙅"]
+            }
+          ],
+          "answer": "jibun"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "jun",
+              "label": "1ばん・2ばん・3ばん",
+              "icons": ["🥇", "🥈", "🥉"]
+            },
+            {
+              "id": "one",
+              "label": "1つだけ いい",
+              "icons": ["🏢", "❌", "❌"]
+            },
+            {
+              "id": "three",
+              "label": "3つとも いい",
+              "icons": ["🏢", "🤝", "🏯", "👍"]
+            }
+          ],
+          "answer": "three"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "sodateru",
+              "label": "少しずつ 大きく なる",
+              "icons": ["🌱", "🌿", "🌳"]
+            },
+            {
+              "id": "onaji",
+              "label": "かわらない",
+              "icons": ["🌱", "🌱", "🌱"]
+            },
+            {
+              "id": "kareru",
+              "label": "葉が おちる",
+              "icons": ["🌳", "🍂"]
+            }
+          ],
+          "answer": "sodateru"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "ido-release-shacho",
+    "title": "社長の おわりの 話",
+    "text": "信頼は、入社の 日は ゼロ。毎日の 行動で ふえた。SESは すぐ 伝える、受託は よく 聞く、自社開発は 自分で 決める。どの 働き方にも、いい 所が ある。"
+  }
+}

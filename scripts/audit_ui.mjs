@@ -743,6 +743,17 @@ async function main() {
       await page.waitForTimeout(450);
       await checkScreen("05f_stages_ido_kikaku");
     }
+    // 「社内コンペ」の カードと チームの 発表の 札（§26-5）・「リリースの あと」の カード（§27）
+    for (const [id, name] of [
+      ["ido-compe", "05g_stages_ido_compe"],
+      ["ido-release", "05h_stages_ido_release"],
+    ]) {
+      const tab = page.getByTestId(`stage-tab-${id}`);
+      if (!(await tab.isVisible().catch(() => false))) continue;
+      await tab.click();
+      await page.waitForTimeout(450);
+      await checkScreen(name);
+    }
 
     // 20. 資料の 画面（共有フォルダの 仕様書。長い 目次と 短い 本文。docs/design/13_はじめての日.md §7）
     await page.goto(`${baseUrl}/stage/hajimete?fast=1&from=s06-shiryo`, {
@@ -1064,6 +1075,60 @@ async function main() {
     await checkScreen("20b_ido_team_price");
     await page.click('[data-testid="plan-tab-shop"]');
     await checkScreen("20c_ido_team_shop");
+    // 20d〜20g. チームの 発表の 画面（準備・物語の スライド・言う 文・質問の 時間。§26-5）
+    await page.goto(`${baseUrl}/ido-happyo`, { waitUntil: "load" });
+    await page.waitForSelector('[data-testid="team-happyo-start"]');
+    await page.fill('[data-testid="team-happyo-who"]', "日本人の 観光客に 来て ほしいです。");
+    await checkScreen("20d_ido_happyo_start");
+    await page.click('[data-testid="team-happyo-start"]');
+    await page.waitForSelector('[data-testid="team-slides"]');
+    for (let i = 0; i < 20; i += 1) {
+      const at = await page.getAttribute('[data-testid="team-slides"]', "data-slide");
+      if (at?.startsWith("spot:")) {
+        await page.click('[data-testid="team-text-toggle"]');
+        await checkScreen("20e_ido_happyo_story");
+      }
+      if (await page.isDisabled('[data-testid="team-slide-next"]')) break;
+      await page.click('[data-testid="team-slide-next"]');
+    }
+    await page.waitForSelector('[data-testid="team-questions"]');
+    await checkScreen("20f_ido_happyo_questions");
+    // 20g〜20k. 社内コンペの 発表の 紙（§26）と、リリースの あとの 数・直す 所（§27）
+    const openStagePanel = async (stage, panel, mode, testid) => {
+      await page.goto(`${baseUrl}/stage/${stage}?fast=1`, { waitUntil: "load" });
+      await page.waitForFunction(() => Boolean(window.__quest));
+      await page.waitForFunction(() => {
+        const p = window.__quest.play();
+        return p.line !== null || p.wordPreview !== null;
+      });
+      if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+        await passWords(page);
+        await page.waitForFunction(() => window.__quest.play().line !== null);
+      }
+      await page.waitForTimeout(800);
+      await page.evaluate(([p, m]) => window.__quest.openPanel(p, m), [panel, mode]);
+      await page.waitForSelector(`[data-testid="${testid}"]`);
+      await page.waitForTimeout(300);
+    };
+    await openStagePanel("ido-compe", "listening-lines", "shacho-compe", "lines-intro");
+    await checkScreen("20l_compe_kiku_intro");
+    await page.click('[data-testid="lines-start"]');
+    await page.waitForSelector('[data-testid="lines-stage-hear"]');
+    await checkScreen("20m_compe_kiku_hear");
+    await openStagePanel("ido-compe", "ido-happyo", "junbi", "compe-junbi");
+    await checkScreen("20g_compe_junbi");
+    await openStagePanel("ido-release", "ido-release", "kazu", "release-kazu");
+    await page.click('[data-testid="release-view-kuni"]');
+    await checkScreen("20h_release_kazu");
+    await page.evaluate(() => window.__quest.openPanel("ido-release", "naosu"));
+    await page.waitForSelector('[data-testid="release-naosu"]');
+    await checkScreen("20i_release_naosu");
+    await page.click('[data-testid="release-fix-eigo"]');
+    await page.fill('[data-testid="release-why-input"]', "日本語が 分からないからです。");
+    await checkScreen("20j_release_why");
+    await page.click('[data-testid="release-why-check"]');
+    await page.waitForSelector('[data-testid="release-effect"]');
+    await checkScreen("20k_release_after");
 
     // 07. ステージ1 → この場面のことば（予告）＆ ことばカード（★付き含む）
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {

@@ -155,7 +155,7 @@ export function PlanFrame({
         <span className="text-xl font-extrabold">
           <RubyText text={title} />
         </span>
-        <span className="rounded-full bg-white/15 px-3 pt-2 pb-0.5 text-base font-bold">
+        <span className="rounded-full bg-white/15 px-3 pt-2.5 pb-0.5 text-base font-bold">
           <RubyText text={sub} />
         </span>
         {head}
@@ -168,7 +168,7 @@ export function PlanFrame({
   );
   if (inline) return box;
   return (
-    <div className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3">
+    <div className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar,0.75rem)] pb-1 sm:px-3 sm:pb-3">
       {box}
     </div>
   );

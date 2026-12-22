@@ -13,6 +13,7 @@ import { usePlay } from "@/stages/play-store";
 import { bindChosa } from "@/stages/ido/chosa-store";
 import { ChosaLayer, Footprints } from "@/stages/ido/ChosaLayer";
 import { QR_SIGN_Y, QrSign } from "@/stages/ido/QrSign";
+import { ReleaseLayer, useSeal } from "@/stages/ido/ReleaseLayer";
 import {
   GATE_HALF,
   GATE_Z,
@@ -46,7 +47,8 @@ import type { Rect, V3 } from "@/three/layout";
  *   地点: gate（門の 前の 広場。門の 方を 向く）
  *   押せる 物: ido-sign（ido-shiru だけ。門の 前の 立て札の QR）・chosa-<スポット>（ido-chosa。castle-layout.ts の SPOTS）
  *   待つ 合図: ido:seen-all・ido:picked・ido:placed（chosa-store.ts）
- *   アップ: ido-sign・ashiato（足あとの 道）・qr-reader（QR を 読む 観光客。5つ 置いた あと）
+ *   ido-release（場面2。§27）: 入口の 立て札の QR に シールが はって ある。押せる 物は ido-sign・hendy。fx seal-off で シールが 取れる
+ *   アップ: ido-sign・hendy・ashiato（足あとの 道）・qr-reader（QR を 読む 観光客。5つ 置いた あと）
  */
 
 const WALL_H = 3.4;
@@ -77,6 +79,8 @@ const HENDY_AT: V3 = [-1.7, 0, 4.6];
 export function OsakaCastleScene() {
   const stageId = usePlay((s) => s.stageId);
   const chosa = stageId === "ido-chosa";
+  const release = stageId === "ido-release";
+  const seal = useSeal(release);
   useSceneLayout({
     anchors: {
       gate: { pos: [0, 0, 6.2], yaw: Math.PI },
@@ -127,6 +131,12 @@ export function OsakaCastleScene() {
         pos: [SIGN[0] - 0.2, 1.75, SIGN[2] + 2.3],
         look: [SIGN[0], SIGN_Y + 0.05, SIGN[2]],
         fov: 46,
+      },
+      // ヘンディさん（ido-release で 話す とき。下の 半分に 伝える 画面が 出るので、顔は 上に 入る 向き）
+      hendy: {
+        pos: [HENDY_AT[0] + 1.3, 1.45, HENDY_AT[2] + 2.6],
+        look: [HENDY_AT[0], 0.2, HENDY_AT[2]],
+        fov: 54,
       },
       // 入口の 広場の 足あと（上から 見る）
       ashiato: { pos: [5.5, 7.5, 10.5], look: [0, 0, 0.5], fov: 55 },
@@ -240,7 +250,7 @@ export function OsakaCastleScene() {
           disabled={waiting !== "click:ido-sign"}
         >
           <group position={[SIGN[0], SIGN_Y, SIGN[2]]} rotation={[0, -0.25, 0]}>
-            <QrSign />
+            <QrSign seal={seal} />
           </group>
         </Interactable>
       )}
@@ -299,6 +309,7 @@ export function OsakaCastleScene() {
           <ChosaLayer hendyAt={HENDY_AT} talking={line?.who === "hendy"} />
         </>
       )}
+      {release && <ReleaseLayer hendyAt={HENDY_AT} talking={line?.who === "hendy"} />}
       <OpeningShot sections={["s01-aruku", "s02-tsukau"]} keys={OPENING} />
       <Ready />
     </>

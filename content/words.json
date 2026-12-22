@@ -10943,6 +10943,219 @@
       },
       "example": "大きな 火事の ときは、広域避難場所へ 行きます。",
       "exampleEn": "In a big fire, go to a wide-area evacuation site."
+    },
+    {
+      "id": "happyo",
+      "word": "発表",
+      "forms": [
+        "発表します",
+        "発表する"
+      ],
+      "icon": "🎤",
+      "easy": "みんなの 前で 話して、伝える ことです。",
+      "en": "presentation",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "午後、社長の 前で 発表します。",
+        "where": "社内コンペ"
+      },
+      "example": "金曜日に チームで 発表します。"
+    },
+    {
+      "id": "teian",
+      "word": "提案",
+      "forms": [
+        "提案します",
+        "提案する"
+      ],
+      "icon": "💡",
+      "easy": "「こう しませんか」と 考えを 出す ことです。",
+      "en": "proposal; suggestion",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "いい 提案ですね。",
+        "where": "社内コンペ"
+      },
+      "example": "お客さまに 新しい 画面を 提案します。"
+    },
+    {
+      "id": "kotaeru",
+      "word": "答える",
+      "forms": [
+        "答えます",
+        "答えて"
+      ],
+      "icon": "🙋",
+      "easy": "質問に、言葉を 返します。",
+      "en": "to answer",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "先生の 質問に 答えます。"
+    },
+    {
+      "id": "tatoeba",
+      "word": "例えば",
+      "icon": "👉",
+      "easy": "例を 言う 前に 使う 言葉です。",
+      "en": "for example",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "例えば「家族です。〜からです。」",
+        "where": "社内コンペ"
+      },
+      "example": "果物が 好きです。例えば、マンゴーです。"
+    },
+    {
+      "id": "saiyo",
+      "word": "採用",
+      "forms": [
+        "採用します",
+        "採用する"
+      ],
+      "icon": "✅",
+      "easy": "いい 人や 考えを 選んで、使う ことです。",
+      "en": "adoption; being chosen; hiring",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "この 企画を 採用します。",
+        "where": "社内コンペ"
+      },
+      "example": "会社は わたしの 案を 採用しました。"
+    },
+    {
+      "id": "hakushu",
+      "word": "拍手",
+      "forms": [
+        "拍手します",
+        "拍手を"
+      ],
+      "icon": "👏",
+      "easy": "手を たたいて、「よかった」と 伝えます。",
+      "en": "applause",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "大きな 拍手です！",
+        "where": "社内コンペ"
+      },
+      "example": "発表の あとに、みんなが 拍手を しました。"
+    },
+    {
+      "id": "sansei",
+      "word": "賛成",
+      "forms": [
+        "賛成です",
+        "賛成します"
+      ],
+      "icon": "👍",
+      "easy": "「その 考えが いい」と 思う ことです。",
+      "en": "agreement",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "わたしは、その 案に 賛成です。"
+    },
+    {
+      "id": "seiko",
+      "word": "成功",
+      "forms": [
+        "成功します",
+        "成功しました"
+      ],
+      "icon": "🏆",
+      "easy": "うまく できる ことです。",
+      "en": "success",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "はじめての 発表は 成功しました。"
+    },
+    {
+      "id": "kanso",
+      "word": "感想",
+      "icon": "💬",
+      "easy": "見た あとや 聞いた あとに 思った ことです。",
+      "en": "impression; feedback",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "発表を 聞いて、感想を 言います。"
+    },
+    {
+      "id": "jishin-kokoro",
+      "word": "自信",
+      "icon": "💪",
+      "easy": "「わたしは できる」と 思う 気持ちです。",
+      "en": "confidence",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "たくさん 練習したので、自信が あります。"
+    },
+    {
+      "id": "shokai",
+      "word": "紹介",
+      "forms": [
+        "紹介します",
+        "紹介する"
+      ],
+      "icon": "🤝",
+      "easy": "知らない 人に、人や 物の ことを 教えます。",
+      "en": "introduction",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "わたしの 町を 紹介します。"
+    },
+    {
+      "id": "oboeru",
+      "word": "覚える",
+      "forms": [
+        "覚えます",
+        "覚えて"
+      ],
+      "icon": "🧠",
+      "easy": "忘れない ように、頭に 入れます。",
+      "en": "to memorize",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "発表の 文を 覚えます。"
+    },
+    {
+      "id": "kangaeru",
+      "word": "考える",
+      "forms": [
+        "考えます",
+        "考えて"
+      ],
+      "icon": "🤔",
+      "easy": "頭の 中で、よく 見て 決めます。",
+      "en": "to think; to consider",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "新しい 企画を 考えます。"
+    },
+    {
+      "id": "owari",
+      "word": "終わり",
+      "icon": "🔚",
+      "easy": "そこから 先が ない 所です。",
+      "en": "end",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "これで 発表は 終わりです。"
+    },
+    {
+      "id": "wakariyasui",
+      "word": "分かりやすい",
+      "forms": [
+        "分かりやすく"
+      ],
+      "icon": "✨",
+      "easy": "すぐ 分かる ことです。",
+      "en": "easy to understand",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "山田さんの 話は 短くて、分かりやすいです。"
     }
   ]
 }

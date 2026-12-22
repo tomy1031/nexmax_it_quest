@@ -7,8 +7,11 @@ import { t } from "@/lib/t";
 /** 立て札の 板の 中心の 高さ（柱の 長さ）。 */
 export const QR_SIGN_Y = 1.35;
 
-/** 立て札（柱と 板と QR）。QR は 決まった 形の 作り物（読んでも どこにも 行かない）。原点は 板の 中心。 */
-export function QrSign({ scale = 1 }: { scale?: number }) {
+/**
+ * 立て札（柱と 板と QR）。QR は 決まった 形の 作り物（読んでも どこにも 行かない）。原点は 板の 中心。
+ * seal = QR の 上に、少し ななめの 知らない シール（ちがう QR）が はって ある（ido-release。docs/design/19_案件の構成.md §27-2）。
+ */
+export function QrSign({ scale = 1, seal = false }: { scale?: number; seal?: boolean }) {
   const frame = useMemo(
     () =>
       merge([
@@ -18,6 +21,7 @@ export function QrSign({ scale = 1 }: { scale?: number }) {
     [],
   );
   const qr = useMemo(() => qrCells(), []);
+  const fake = useMemo(() => (seal ? qrCells(29) : null), [seal]);
   const title = t("ido.sign.title");
   const read = t("ido.sign.qr");
   return (
@@ -28,6 +32,7 @@ export function QrSign({ scale = 1 }: { scale?: number }) {
         height={1.07}
         ppm={380}
         fontText={`${title}${read}`}
+        deps={[seal]}
         draw={(ctx, w, h) => {
           ctx.fillStyle = "#fffdf6";
           ctx.fillRect(0, 0, w, h);
@@ -51,6 +56,32 @@ export function QrSign({ scale = 1 }: { scale?: number }) {
               if (on) ctx.fillRect(x0 + x * cell, y0 + y * cell, cell + 0.5, cell + 0.5);
             }),
           );
+          if (fake) {
+            // 上から はった シール: 少し 小さい・ななめ・黄色い 紙・かど が めくれて いる
+            const s = side * 0.92;
+            ctx.save();
+            ctx.translate(w / 2 + side * 0.03, y0 + side / 2);
+            ctx.rotate(0.12);
+            ctx.fillStyle = "rgba(40,30,20,0.35)";
+            ctx.fillRect(-s / 2 + s * 0.03, -s / 2 + s * 0.04, s, s);
+            ctx.fillStyle = "#fff3b8";
+            ctx.fillRect(-s / 2, -s / 2, s, s);
+            const c = (s * 0.84) / n;
+            ctx.fillStyle = "#3a2f6b";
+            fake.forEach((row, y) =>
+              row.forEach((on, x) => {
+                if (on) ctx.fillRect(-s * 0.42 + x * c, -s * 0.42 + y * c, c + 0.5, c + 0.5);
+              }),
+            );
+            ctx.fillStyle = "#e0c768";
+            ctx.beginPath();
+            ctx.moveTo(s / 2, s / 2 - s * 0.2);
+            ctx.lineTo(s / 2 - s * 0.2, s / 2);
+            ctx.lineTo(s / 2 - s * 0.19, s / 2 - s * 0.19);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
           drawRuby(ctx, read, w / 2, h * 0.95, {
             color: "#2a2523",
             rubyColor: "#0a6bd6",
@@ -64,10 +95,10 @@ export function QrSign({ scale = 1 }: { scale?: number }) {
 }
 
 /** QR に 見える 21×21 の ます（3すみの 目印＋決まった もよう）。 */
-function qrCells(): boolean[][] {
+function qrCells(seed = 7): boolean[][] {
   const n = 21;
   const g = Array.from({ length: n }, () => new Array<boolean>(n).fill(false));
-  let s = 7;
+  let s = seed;
   for (let y = 0; y < n; y += 1)
     for (let x = 0; x < n; x += 1) {
       s = (s * 1103515245 + 12345) % 2147483648;

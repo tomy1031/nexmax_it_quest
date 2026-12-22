@@ -147,6 +147,21 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ido-project",
+      "name": "ido-project",
+      "topic": "IDOの 仕事の 連絡",
+      "messages": [
+        {
+          "from": "hendy",
+          "time": "9:00",
+          "lines": [
+            "IDOの 仕事の 連絡は、ここに 書いて ください。",
+            "立て札の ことで 気が ついたら、すぐ 知らせて くださいね。"
+          ]
+        }
+      ]
     }
   ]
 }

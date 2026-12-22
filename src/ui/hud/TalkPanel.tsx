@@ -74,7 +74,19 @@ type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed";
  * （typed。選択式に しない。見かたは 声と 同じ）。同じ 所で 3回 うまく いかなかった ときは、お手本を 見せて
  * 「書いて 答える」か「つぎへ」を 出す（行き止まりを 作らない。docs/design/12_1日目の流れ.md §7-3）。
  */
-export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => void }) {
+export function TalkPanel({
+  talkId,
+  onDone,
+  judge: judgeStep,
+  onStep,
+}: {
+  talkId: string;
+  onDone: () => void;
+  /** 学生の 企画シートで 答えが 変わる 会話（社内コンペの 発表）の 見かた。undefined なら 台本の check で 見る。 */
+  judge?: (index: number, text: string) => boolean | undefined;
+  /** 今の 所が 変わった（3D の スライドを 送る）。 */
+  onStep?: (index: number) => void;
+}) {
   // 先輩の 質問が 毎回 変わる 会話は、開いた ときに 1つ 選ぶ（開いて いる 間は 変えない）
   const talk = useMemo(() => {
     const found = TALKS.find((x) => x.id === talkId);
@@ -97,6 +109,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const [err, setErr] = useState<ErrKey | null>(null);
   const [phase, setPhase] = useState<Phase>("listen");
   const [stepIndex, setStepIndex] = useState(0);
+  useEffect(() => onStep?.(stepIndex), [stepIndex, onStep]);
   const [heard, setHeard] = useState("");
   /** 相手の ことば（新しい ものが 下。画面には 2つまで 出す）。 */
   const [partnerLines, setPartnerLines] = useState<string[]>([]);
@@ -344,14 +357,15 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     const index = deepRef.current ? deepRoundRef.current : stepRef.current;
     const exactVerdict = deepRef.current
       ? undefined
-      : judgeWorkplaceReply(
+      : (judgeStep?.(index, said) ??
+        judgeWorkplaceReply(
           talk.id,
           index,
           said,
           varsRef.current.name,
           false,
           varsRef.current.nickname,
-        );
+        ));
     setCue(
       deepRef.current
         ? null
@@ -452,7 +466,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         "The answer was not clear. Kindly ask the same question again, slowly:",
       );
     }
-  }, [talk, goStep, goDeep, partnerSays]);
+  }, [talk, goStep, goDeep, partnerSays, judgeStep]);
 
   /** 見本なしの 会話が できない（つながらない・切れた）→ 今までの 見本の ある 形に もどる。 */
   const fallBack = useCallback(() => {
@@ -696,7 +710,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const step: TalkStep | undefined = talk.steps[stepIndex];
   const own = writtenLine(step);
   const face =
-    talk.partner === "hendy" || talk.partner === "yamamoto"
+    talk.partner === "hendy" || talk.partner === "yamamoto" || talk.partner === "matsui"
       ? `${BASE}img/people/${talk.partner}.webp`
       : null;
   const errKey: UiKey | null = err ? (`talk.err.${err}` as UiKey) : null;

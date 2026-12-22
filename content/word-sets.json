@@ -1408,6 +1408,80 @@
         }
       ],
       "apart": []
+    },
+    {
+      "id": "w23",
+      "label": "第23週",
+      "title": "社内コンペ",
+      "case": "自社開発 IDO",
+      "test": 23,
+      "words": [
+        {
+          "id": "happyo"
+        },
+        {
+          "id": "teian"
+        },
+        {
+          "id": "kotaeru"
+        },
+        {
+          "id": "tatoeba"
+        },
+        {
+          "id": "saiyo"
+        },
+        {
+          "id": "hakushu"
+        },
+        {
+          "id": "sansei"
+        },
+        {
+          "id": "hantai"
+        },
+        {
+          "id": "seiko"
+        },
+        {
+          "id": "kanso"
+        },
+        {
+          "id": "jishin-kokoro"
+        },
+        {
+          "id": "shokai"
+        },
+        {
+          "id": "oboeru"
+        },
+        {
+          "id": "kangaeru"
+        },
+        {
+          "id": "owari"
+        },
+        {
+          "id": "wakariyasui"
+        },
+        {
+          "id": "taisetsu"
+        },
+        {
+          "id": "ketsuron"
+        },
+        {
+          "id": "aite"
+        },
+        {
+          "id": "hitokoto"
+        }
+      ],
+      "apart": [
+        ["sansei", "hantai"],
+        ["owari", "ketsuron"],
+        ["teian", "saiyo"]
+      ]
     }
   ]
 }

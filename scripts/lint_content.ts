@@ -315,6 +315,7 @@ const REPORTS_SKIP = new Set([
   "memo",
   "context",
   "keywords",
+  "ban",
   "need",
   "check",
 ]);

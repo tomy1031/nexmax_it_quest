@@ -5,20 +5,20 @@ import { usePlay } from "@/stages/play-store";
 import { SES_BOARD_POS } from "@/stages/stage2/ses-meeting-state";
 import { Interactable } from "@/three/Interactable";
 
-/** 帰社日の ふりかえりの 中身（content/furikaeri.json の id）。 */
-const SORT = furikaeriOf("ses");
 /** 箱の 色（ふりかえりの 画面と 同じ）。 */
 const HEAD = ["#1f7a4d", "#a8620f"] as const;
 const BODY = ["#eaf7ef", "#fff4e2"] as const;
 
 /**
- * 帰社日（kisha）の 会議室の ホワイトボード（docs/design/19_案件の構成.md §14）。
+ * 帰社日（kisha）と 3つの 働き方の おわり（ido-release）の 会議室の ホワイトボード（docs/design/19_案件の構成.md §14・§27）。
+ * sortId = ふりかえりの 中身（content/furikaeri.json の id）。
  * 「良かった こと」「気を つける こと」の 2つの 箱と、ふりかえりの 画面で 入れた カードを 出す
  * （VR でも 読める ように、分けた 物を 3D にも 置く。AGENTS.md ルール10）。押せる 物は SesBoard と 同じ id（whiteboard）。
  */
-export function KishaBoard() {
+export function KishaBoard({ sortId = "ses" }: { sortId?: string }) {
+  const SORT = furikaeriOf(sortId);
   const showBoard = usePlay((s) => s.waitingFor === "click:whiteboard");
-  const placement = useFurikaeriBoard((s) => (s.sortId === "ses" ? s.placement : null));
+  const placement = useFurikaeriBoard((s) => (s.sortId === sortId ? s.placement : null));
   if (!SORT) return null;
   const key = JSON.stringify(placement ?? {});
   return (

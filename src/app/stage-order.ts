@@ -54,6 +54,8 @@ export type StageTab =
   | "kisha"
   | "test"
   | "ido-kikaku"
+  | "ido-compe"
+  | "ido-release"
   | "youken";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
@@ -202,6 +204,8 @@ const LINES: readonly Line[] = [
   { tab: "ido-shiru",  save: "ido-shiru",   area: "ido",     labelKey: "select.tabIdoShiru",   icon: "🏯", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
   { tab: "ido-chosa",  save: "ido-chosa",   area: "ido",     labelKey: "select.tabIdoChosa",   icon: "🪧", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
   { tab: "ido-kikaku", save: "ido-kikaku",  area: "ido",     labelKey: "select.tabIdoKikaku",  icon: "📝", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
+  { tab: "ido-compe",  save: "ido-compe",   area: "ido",     labelKey: "select.tabIdoCompe",   icon: "🏆", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
+  { tab: "ido-release", save: "ido-release", area: "ido",     labelKey: "select.tabIdoRelease", icon: "📈", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
   // ── 仕事 ── 受託 %client%（第17〜20週。要件定義 → 見積もり。docs/design/19_案件の構成.md §18）
   { tab: "youken",     save: "youken",      area: "marine",  labelKey: "select.tabYouken",     icon: "📋", roof: "#2f5f9e", wall: "#edf3fb", kind: "tall" },
 
