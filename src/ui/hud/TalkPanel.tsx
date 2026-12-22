@@ -22,6 +22,7 @@ import {
   TALK_STUCK_AFTER,
 } from "@/lib/talk-feedback";
 import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-check";
+import { sesReplyCue, talkReply } from "@/lib/ses-replies";
 import { judgeWorkplaceReply, politePracticeModel } from "@/lib/workplace-replies";
 import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
 import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
@@ -124,6 +125,10 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   /** 今の 所で うまく いかなかった 回数（次の 所へ 進むと 0 に もどる）。 */
   const [fails, setFails] = useState(0);
   const [recognitionFails, setRecognitionFails] = useState(0);
+  /** あと 1つだけ 足りない ときの 文（talk.cues。無ければ いつもの retry）。 */
+  const [cue, setCue] = useState<string | null>(null);
+  /** さいごに 合格した 答え（学生の 質問への 答え talk.replies を 選ぶ）。 */
+  const passedRef = useRef("");
 
   const conn = useRef<LiveConn | null>(null);
   const heardRef = useRef("");
@@ -257,13 +262,11 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       setHeard("");
       heardRef.current = "";
       if (i >= talk.steps.length) {
-        if (talk.closing) {
+        const last = talkReply(talk, passedRef.current);
+        if (last) {
           closingRef.current = true;
           setClosing(true);
-          partnerSays(
-            talk.closing,
-            "Now say exactly this sentence to the new employee, then stop:",
-          );
+          partnerSays(last, "Now say exactly this sentence to the new employee, then stop:");
         } else {
           setStatus("done");
         }
@@ -339,7 +342,19 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     const index = deepRef.current ? deepRoundRef.current : stepRef.current;
     const exactVerdict = deepRef.current
       ? undefined
-      : judgeWorkplaceReply(talk.id, index, said, varsRef.current.name);
+      : judgeWorkplaceReply(
+          talk.id,
+          index,
+          said,
+          varsRef.current.name,
+          false,
+          varsRef.current.nickname,
+        );
+    setCue(
+      deepRef.current
+        ? null
+        : sesReplyCue(talk, index, said, [varsRef.current.name, varsRef.current.nickname]),
+    );
     if (
       lacksTalkDetail(talk.id, index, said, deepRef.current, question) ||
       (!deepRef.current && exactVerdict !== true && conflictsWithTask(talk.id, index, said))
@@ -386,6 +401,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       setPracticeModel(politePracticeModel(talk, stepRef.current, said, varsRef.current.name));
       setResult("ok");
       playSfx("ok");
+      passedRef.current = said;
       goStep(stepRef.current + 1);
     };
     if (step.kind === "repeat") {
@@ -705,7 +721,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       ? (own ?? fill(step.say, vars))
       : fill(hintText, vars);
   const showPattern = Boolean(talk.asking) && isTalkPattern(modelText);
-  const retryCue = talkRetryCue(fill(retryText ?? "", vars), modelText, typed);
+  const retryCue = talkRetryCue(fill(cue ?? retryText ?? "", vars), modelText, typed);
   // 質問する 練習（irai）は、聞き方の 型を はじめから 見せる
   const asking = Boolean(talk.asking);
 

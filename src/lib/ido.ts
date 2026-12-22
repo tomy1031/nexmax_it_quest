@@ -31,6 +31,22 @@ export function idoWriteMiss(text: string): boolean {
   return (text.match(JA) ?? []).length < 4;
 }
 
+/** 「分かりません」「ありません」だけの 答えか（場所の 名前を 出して、もう 1回 選んで もらう）。 */
+export function idoUnsure(text: string): boolean {
+  const s = text.replace(/[\s。、.!！…]/g, "");
+  return /^(?:まだ|よく|ぜんぜん|全然|どこも|特に|とくに|見たい所は|見たいところは)*(?:(?:分か|わか|判|解)(?:り)?(?:ません|らない(?:です)?)|(?:知|し)り?(?:ません|らない(?:です)?)|ありません|ないです)$/.test(
+    s,
+  );
+}
+
+/** 理由の 形（〜から・〜ので・〜ため）が 無いか。 */
+export function idoLacksReason(text: string): boolean {
+  return !/(?:から|ので|ため|んで)/.test(text.replace(/\s/g, ""));
+}
+
+/** 先へ 進める 見た スポットの 数（残りは 見たい 人だけ。点検 A162）。 */
+export const CHOSA_SEEN_MIN = 5;
+
 // ── 現地調査（ido-chosa）。立て札の 置ける 所と、前を 通る 人の 数（docs/design/19_案件の構成.md §24-2） ──
 
 /** 置けない 理由。far は 危なくは ないが、スポットの 丸の 外。 */

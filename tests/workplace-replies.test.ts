@@ -85,9 +85,8 @@ describe("場面ごとの内容の判定", () => {
     ["担当者には 確認しません。", false],
     ["音楽を 聞きます。", false],
   ])("面接の仕事のしかた: %s → %s", (reply, ok) => {
-    for (const id of ["mensetsu-renshu", "mensetsu-honban"]) {
-      expect(judgeWorkplaceReply(id, 2, reply)).toBe(ok);
-    }
+    expect(judgeWorkplaceReply("mensetsu-renshu-komatta", 0, reply)).toBe(ok);
+    expect(judgeWorkplaceReply("mensetsu-honban", 2, reply)).toBe(ok);
   });
 
   it.each([
@@ -100,7 +99,7 @@ describe("場面ごとの内容の判定", () => {
     ["何ですか？", false],
     ["昼ご飯を 教えて ください。", false],
   ])("面接の逆質問: %s → %s", (reply, ok) => {
-    expect(judgeWorkplaceReply("mensetsu-renshu", 3, reply)).toBe(ok);
+    expect(judgeWorkplaceReply("mensetsu-renshu-shitsumon", 0, reply)).toBe(ok);
     expect(judgeWorkplaceReply("mensetsu-shitsumon", 0, reply)).toBe(ok);
   });
 

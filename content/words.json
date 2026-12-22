@@ -8207,6 +8207,22 @@
       "exampleEn": "You must not reuse the same password."
     },
     {
+      "id": "donata",
+      "word": "どなた",
+      "icon": "🙋",
+      "easy": "「だれ」の ていねいな 言い方です。",
+      "en": "who (polite form of だれ)",
+      "kind": "work",
+      "jlpt": "N5",
+      "used": {
+        "text": "どなたと お約束ですか。",
+        "where": "SES：はじめての 日",
+        "en": "Who is your appointment with?"
+      },
+      "example": "あの 方は どなたですか。",
+      "exampleEn": "Who is that person?"
+    },
+    {
       "id": "yakusoku",
       "word": "約束",
       "icon": "🤝",

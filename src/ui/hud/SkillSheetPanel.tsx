@@ -30,6 +30,7 @@ import {
   type SkillSheet,
 } from "@/lib/skillsheet";
 import { useGame, useSettings } from "@/lib/store";
+import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { t } from "@/lib/t";
 import { HEAD } from "@/three/chibi";
 import { useWornAvatar } from "@/stages/wear";
@@ -423,6 +424,8 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState(0);
   const [verdict, setVerdict] = useState<Verdict>(null);
   const [checking, setChecking] = useState(false);
+  /** 今の 欄で ✕に なった 回数（3回で お手本と「つぎへ 進む」。会話と 同じ 形）。 */
+  const [fails, setFails] = useState(0);
   // 書いた 文が 合格した 欄（書き直したら もう一度 たしかめる）
   const [passed, setPassed] = useState<Record<string, boolean>>(() =>
     saved.done ? { tokui: true, pr: true } : ({} as Record<string, boolean>),
@@ -471,6 +474,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
         ...(res.source === "ai" ? { judge: "ai" as const } : {}),
       });
     if (res.ok && id) setPassed((p) => ({ ...p, [id]: true }));
+    if (!res.ok) setFails((n) => n + 1);
     playSfx(res.ok ? "ok" : "ng");
   };
 
@@ -487,6 +491,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
     }
     playSfx("click");
     setVerdict(null);
+    setFails(0);
     setStep(to);
   };
 
@@ -586,6 +591,29 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
                   }
                 />
               </p>
+            )}
+            {(id === "tokui" || id === "pr") && !canNext && fails >= TALK_STUCK_AFTER && (
+              <div
+                className="flex flex-col gap-2 rounded-2xl border-2 border-[#e0a25a] bg-[#fff4e0] p-3.5"
+                data-testid="sheet-stuck"
+              >
+                <p className="text-lg font-bold">
+                  <RubyText
+                    text={`${t("talk.stuck.model")} ${id === "tokui" ? SKILLSHEET.defaults.tokui : SKILLSHEET.defaults.pr[0]!}`}
+                  />
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-ghost self-start"
+                  onClick={() => {
+                    setPassed((p) => ({ ...p, [id]: true }));
+                    go(step + 1);
+                  }}
+                  data-testid="sheet-stuck-skip"
+                >
+                  <RubyText text={t("talk.stuck.skip")} /> ▶
+                </button>
+              </div>
             )}
           </section>
           <aside className="flex flex-col gap-1">

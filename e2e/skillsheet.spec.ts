@@ -9,7 +9,7 @@ import { mkdirSync } from "node:fs";
  * 面接の 練習（声。横に 自分の スキルシート）→ 遅刻を しない（モニターの 時計・声で 時間の 確認）→
  * 梅田の 本社（広場の 時計・看板の 階）→ 30階の 面接（いすの 前で 待つ・声・時間・質問）→
  * 章の おわりの 報告 → 修了証。選ぶ 問題は、1回目に わざと まちがえる。
- * 声の 会話は キーが ある ときだけ 出る（optional）。テストでは __fakeLive で にせの 相手を 置く。
+ * 声の 会話は、テストでは __fakeLive で にせの 相手を 置く。キーが 無い 人の 道（書いて 伝える）は 2本目。
  */
 
 const SHOTS = "e2e-screens";
@@ -42,18 +42,20 @@ const quest = (page: Page, fn: string, arg?: string) =>
 const ANSWERS: Record<string, string[]> = {
   "ses-risa-greet": ["はじめまして。ソクです。よろしくお願いします。"],
   "mensetsu-renshu": [
+    // 1回目は 名前を 言わない →「名前も 言いましょう」
+    "こんにちは。学生です。よろしくお願いします。",
     "ソクと申します。カンボジアから来ました。よろしくお願いします。",
-    "テストをして、バグを報告しました。",
-    "まず自分で調べます。それから先輩に聞きます。",
-    "仕事は何時からですか。",
   ],
+  "mensetsu-renshu-keiken": ["ホームページを作りました。"],
+  "mensetsu-renshu-komatta": ["先輩に言います。"],
+  "mensetsu-renshu-shitsumon": ["仕事は何時からですか。"],
   "jikan-kakunin": ["9時45分に会います。", "すぐ、りささんに電話します。"],
   "mensetsu-honban": [
     "ソクと申します。よろしくお願いします。",
     "学校でアプリを作りました。",
     "まず調べます。それから奥田さんに聞きます。",
   ],
-  "mensetsu-jikan": ["はい。毎日、9時の前に来ます。", "すぐ、電話で連絡します。"],
+  "mensetsu-jikan": ["はい、行けます。", "すぐ、電話で連絡します。"],
   "mensetsu-shitsumon": ["チームは何人ですか。"],
 };
 
@@ -136,6 +138,9 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           "skillsheet:example",
           "skillsheet:write",
           "talk:mensetsu-renshu",
+          "talk:mensetsu-renshu-keiken",
+          "talk:mensetsu-renshu-komatta",
+          "talk:mensetsu-renshu-shitsumon",
           "talk:jikan-kakunin",
           "talk:mensetsu-honban",
           "talk:mensetsu-jikan",
@@ -355,7 +360,7 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           (await mic.isVisible()) && (await mic.isEnabled({ timeout: 1000 }).catch(() => false));
         if (ready) {
           // 「今まで どんな 仕事を…」の ヒントは、自分の スキルシートの 経験の 1つ目の 文
-          if (mode === "mensetsu-renshu" && !seen.has("hint-keiken")) {
+          if (mode === "mensetsu-renshu-keiken" && !seen.has("hint-keiken")) {
             const hint = page.getByTestId("talk-hint");
             if (await hint.isVisible()) {
               await hint.click();
@@ -373,6 +378,9 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
         }
       }
       await page.screenshot({ path: `${SHOTS}/skillsheet-talk-${mode}-done.png` });
+      // 木村さんが、学生の 質問（チームは 何人ですか）に 答える
+      if (mode === "mensetsu-shitsumon")
+        await expect(page.getByTestId("talk-partner")).toContainText("5");
       await page.getByTestId("talk-next").click();
       await page.waitForTimeout(300);
       continue;
@@ -426,7 +434,7 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
         ["1分でも 遅れたら", "v13-late"],
         ["電車が 遅れる 日", "v13-call"],
         ["9時40分です", "v14-clock"],
-        ["上から 順番に", "v6-cards"],
+        ["4つの ことを", "v6-cards"],
         ["とても 高い ビル", "v7-tower"],
         ["小さく 見えます", "v9-window"],
         ["スキルシートを 読みました", "v10-sheets"],
@@ -457,4 +465,88 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
     await page.waitForTimeout(150);
   }
   throw new Error("時間切れ");
+});
+
+/** キーが 無い 人が 書く 文（miss = 足りない 文・ok = 伝わる 文）。 */
+const WRITE: Record<string, { miss: string; cue: string; ok: string }> = {
+  "mensetsu-renshu": {
+    miss: "学生です。よろしく お願いします。",
+    cue: "も 入",
+    ok: "ソクと 申します。よろしく お願いします。",
+  },
+  "mensetsu-renshu-keiken": {
+    miss: "お願いします。",
+    cue: "きましょう",
+    ok: "大学で 勉強しました。",
+  },
+  "mensetsu-renshu-komatta": { miss: "がんばります。", cue: "だれに", ok: "先輩に 言います。" },
+  "mensetsu-renshu-shitsumon": { miss: "ですか。", cue: "ついて", ok: "チームは 何人ですか。" },
+  "jikan-kakunin": { miss: "がんばります。", cue: "どうやって", ok: "りささんに 電話します。" },
+  "mensetsu-honban": {
+    miss: "お願いします。",
+    cue: "きましょう",
+    ok: "ホームページを 作りました。",
+  },
+  "mensetsu-jikan": { miss: "連絡しません。", cue: "どうやって", ok: "すぐ、電話で 連絡します。" },
+  "mensetsu-shitsumon": { miss: "ですか。", cue: "ついて", ok: "どんな 仕事を しますか。" },
+};
+
+test("SES スキルシートと 面接: キーが 無い 人も、練習から 本番まで 全部の 会話を 書いて 進める", async ({
+  page,
+}) => {
+  test.setTimeout(12 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+  await page.goto("/stage/skillsheet?fast=1&from=s04-renshu");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  const talks: string[] = [];
+  const deadline = Date.now() + 11 * 60 * 1000;
+  while (Date.now() < deadline) {
+    const p = await play(page);
+    if (p.wordPreview) await passWordPreview(page);
+    else if (p.wordCheck) await quest(page, "closeWords");
+    else if (p.panel?.id === "wrap-report") break;
+    else if (p.panel) {
+      expect(p.panel.id).toBe("talk");
+      const mode = p.panel.mode ?? "";
+      const w = WRITE[mode]!;
+      talks.push(mode);
+      await expect(page.getByTestId("talk-write")).toBeVisible();
+      await page.getByTestId("talk-write-input").fill(w.miss);
+      await page.getByTestId("talk-write-check").click();
+      await expect(page.getByTestId("talk-write-retry")).toContainText(w.cue);
+      // 経験の 見本は、自分の スキルシートの 文（声の 会話と 同じ）
+      if (mode === "mensetsu-renshu-keiken") {
+        await page.getByTestId("talk-write-hint").click();
+        await expect(page.getByTestId("talk-write").getByText("アプリ").first()).toBeVisible();
+      }
+      await page.getByTestId("talk-write-input").fill(w.ok);
+      await page.getByTestId("talk-write-check").click();
+      await expect(page.getByTestId("talk-write-ok")).toBeVisible();
+      if (mode === "mensetsu-shitsumon")
+        await expect(page.getByTestId("talk-write-reply")).toContainText("アプリ");
+      await page.screenshot({ path: `${SHOTS}/skillsheet-write-talk-${mode}.png` });
+      await page.getByTestId("talk-write-next").click();
+      await page.waitForTimeout(300);
+    } else if (p.tip) await page.getByTestId("tip-close").click();
+    else if (p.choice) {
+      const right = p.choice.options.indexOf(RIGHT[p.choice.prompt] ?? "");
+      await page.getByTestId(`choice-${right}`).click();
+    } else if (p.verdict || p.line) await quest(page, "advance");
+    else if (p.waitingFor) await quest(page, "emit", p.waitingFor);
+    await page.waitForTimeout(150);
+  }
+  expect(talks).toEqual(Object.keys(WRITE));
+  expect(errors).toEqual([]);
 });

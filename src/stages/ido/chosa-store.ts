@@ -3,7 +3,7 @@ import idoJson from "@content/ido.json";
 import type { IdoChosaSpot, IdoData } from "@/content/schema";
 import { logAnswer, logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { idoBlocked, idoPassers, type IdoBlock, type IdoGround } from "@/lib/ido";
+import { CHOSA_SEEN_MIN, idoBlocked, idoPassers, type IdoBlock, type IdoGround } from "@/lib/ido";
 import { firstUnplaced, IDO_SPOT_MAX, useIdoPlan, withPicked, withQr } from "@/lib/ido-plan";
 import { t, type UiKey } from "@/lib/t";
 import { questEvents } from "@/stages/events";
@@ -72,6 +72,10 @@ interface ChosaState {
   cur: number;
   warn: IdoBlock | null;
   warnAt: XZ | null;
+  /** 5つの 数を ならべて 見て いる（置き直すか、決める）。 */
+  review: boolean;
+  /** 1回 ならべて 見た（どの スポットからでも、また 数を 見られる）。 */
+  reviewed: boolean;
   /** 観光客が QR を 読む（5つ 置いた あと）。 */
   reader: boolean;
 }
@@ -85,6 +89,8 @@ const initial: ChosaState = {
   cur: 0,
   warn: null,
   warnAt: null,
+  review: false,
+  reviewed: false,
   reader: false,
 };
 
@@ -97,7 +103,14 @@ function phaseOf(waiting: string | null): ChosaPhase | null | undefined {
 }
 
 function done(phase: ChosaPhase): void {
-  useChosa.setState({ phase: null, card: null, warn: null, warnAt: null, pickWarn: false });
+  useChosa.setState({
+    phase: null,
+    card: null,
+    warn: null,
+    warnAt: null,
+    pickWarn: false,
+    review: false,
+  });
   clearZoneFocus();
   questEvents.emit(CHOSA_WAIT[phase]);
 }
@@ -148,6 +161,14 @@ export const chosaActions = {
     if (useChosa.getState().seen.length >= CHOSA_SPOTS.length) done("walk");
   },
 
+  /** 5つ 見たら 先へ 進める（残りは 見たい 人だけ）。 */
+  leaveWalk(): void {
+    const s = useChosa.getState();
+    if (s.phase !== "walk" || s.card || s.seen.length < CHOSA_SEEN_MIN) return;
+    playSfx("ok");
+    done("walk");
+  },
+
   decidePick(): void {
     const s = useChosa.getState();
     if (s.phase !== "pick" || s.picked.length !== IDO_SPOT_MAX) return;
@@ -169,7 +190,7 @@ export const chosaActions = {
 
   ground(x: number, z: number): void {
     const s = useChosa.getState();
-    if (s.phase !== "place" || s.card) return;
+    if (s.phase !== "place" || s.card || s.review) return;
     const spot = currentPlanSpot();
     const lay = spot && spotLayout(spot.id);
     if (!spot || !lay) return;
@@ -214,22 +235,47 @@ export const chosaActions = {
     useChosa.setState({ cur: Math.max(0, s.cur - 1), warn: null, warnAt: null });
   },
 
-  /** 5つ 置いたら 決める（観光客が 1人 QR を 読む）。 */
+  /** 5つ 置いたら、5つの 数を ならべて 見る。 */
+  openReview(): void {
+    if (useChosa.getState().phase !== "place" || !allPlaced()) return;
+    const now = currentPlanSpot();
+    if (now) logPlaced(now.id);
+    playSfx("card");
+    useChosa.setState({ review: true, reviewed: true, warn: null, warnAt: null });
+  },
+
+  /** k 番目の スポットの 立て札を 置き直す。 */
+  redo(k: number): void {
+    if (!useChosa.getState().review) return;
+    playSfx("click");
+    useChosa.setState({ review: false, cur: k });
+  },
+
+  /** 数を 見て 決める（観光客が 1人 QR を 読む）。 */
   finish(): void {
-    const { plan } = useIdoPlan.getState();
-    if (
-      useChosa.getState().phase !== "place" ||
-      firstUnplaced(plan) >= 0 ||
-      plan.spots.length === 0
-    )
-      return;
-    const last = currentPlanSpot();
-    if (last) logPlaced(last.id);
+    const s = useChosa.getState();
+    if (s.phase !== "place" || !s.review || !allPlaced()) return;
+    const top = [...placedCounts()].sort((a, b) => b.n - a.n)[0];
+    if (top) usePlay.setState((p) => ({ vars: { ...p.vars, idotop: top.name } }));
     playSfx("ok");
     useChosa.setState({ reader: true });
     done("place");
   },
 };
+
+const allPlaced = () => {
+  const { plan } = useIdoPlan.getState();
+  return plan.spots.length > 0 && firstUnplaced(plan) < 0;
+};
+
+/** 置いた 立て札の 前を 通る 人の 数（選んだ 順）。 */
+export function placedCounts(plan = useIdoPlan.getState().plan) {
+  return plan.spots.map((s) => ({
+    id: s.id,
+    name: s.name,
+    n: s.qr ? idoPassers(GROUND, s.qr.x, s.qr.z) : 0,
+  }));
+}
 
 function logPlaced(id: string): void {
   const spot = useIdoPlan.getState().plan.spots.find((s) => s.id === id);

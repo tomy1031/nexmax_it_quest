@@ -123,6 +123,7 @@ const talks = (
       id: string;
       steps?: { ask?: string; say?: string }[];
       close?: string;
+      replies?: { text?: string }[];
       deep?: { open?: string; closing?: string; follows?: { ask?: string }[] };
     }[];
   }
@@ -133,6 +134,8 @@ for (const tk of talks) {
     if (st.say) lines.push({ where: `talk:${tk.id}:say`, text: st.say });
   }
   if (tk.close) lines.push({ where: `talk:${tk.id}:close`, text: tk.close });
+  for (const r of tk.replies ?? [])
+    if (r.text) lines.push({ where: `talk:${tk.id}:reply`, text: r.text });
   if (tk.deep?.open) lines.push({ where: `talk:${tk.id}:deep-open`, text: tk.deep.open });
   if (tk.deep?.closing) lines.push({ where: `talk:${tk.id}:deep-close`, text: tk.deep.closing });
   for (const fl of tk.deep?.follows ?? [])

@@ -5,7 +5,7 @@ import { judgeWrapReport } from "@/lib/ai/decisions";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings } from "@/lib/store";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import {
   judgeWrapOne,
   WRAP_ITEM_IDS,
@@ -146,7 +146,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
         <Avatar who={report.who} />
         <span className="flex flex-col">
           <span className="text-lg font-extrabold">
-            <RubyText text={t("speaker.hendy")} />
+            <RubyText text={t(`speaker.${report.who}` as UiKey)} />
           </span>
           <span className="font-bold">
             <RubyText text={report.title} />
