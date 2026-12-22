@@ -11,6 +11,7 @@ import {
   useMyIssues,
   type IssueDraft,
 } from "@/lib/tickets";
+import { useIssueNotices } from "@/lib/issue-notices";
 import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
@@ -129,6 +130,9 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
     playSfx("ok");
     setMiss(false);
     setAdded([{ who: "me", text: text.trim() }, board.reply]);
+    useIssueNotices
+      .getState()
+      .add({ id: `${board.id}:${goal}:comment`, no: goal, who: board.reply.who });
     setText("");
     setPhase(after("comment"));
   };
@@ -161,6 +165,9 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
       { who: "me", text: `${t("ticket.estimateLine", { h: hours })} ${text.trim()}` },
       est.reply,
     ]);
+    useIssueNotices
+      .getState()
+      .add({ id: `${board.id}:${goal}:estimate`, no: goal, who: est.reply.who });
     setText("");
     setPhase(after("estimate"));
   };

@@ -480,6 +480,12 @@ const TABLET_H = 0.28;
 /** 画面の 下の はしの 高さ（台の 上）。 */
 const TABLET_BASE = 0.03;
 /** タブレットの ボタン（左上・右上・左下・右下）。id は 押した 合図の 名前。 */
+/** タブレットの 1ページ目（メニュー）。「飲み物」を 押すと、2ページ目（飲み物 4つ）が 開く。 */
+const TABLET_MENU = [
+  { id: "tablet-drinks", key: "nomikai.tabletMenu1", color: "#d9921c" },
+  { id: "tablet-food", key: "nomikai.tabletMenu2", color: "#4f8a4a" },
+] as const;
+
 const TABLET_ITEMS = [
   { id: "tablet-beer", key: "nomikai.tablet1", color: "#d9921c" },
   { id: "tablet-highball", key: "nomikai.tablet2", color: "#b98a2a" },
@@ -598,7 +604,7 @@ export function IzakayaScene() {
   const [salad, setSalad] = useState(false);
   const [served, setServed] = useState<"none" | "boss" | "all">("none");
   const [hendyEmpty, setHendyEmpty] = useState(false);
-  const [tablet, setTablet] = useState<"off" | "on" | "done">("off");
+  const [tablet, setTablet] = useState<"off" | "menu" | "on" | "done">("off");
   // もう 1人の 同僚（A2）。自分が すわった あとに 来る
   const [joined, setJoined] = useState(() => done.length > 0);
 
@@ -650,7 +656,8 @@ export function IzakayaScene() {
       if (id === "salad-all") setServed("all");
       // ヘンディさんの グラスが 空 → タブレットで 注文 → 新しい 飲み物が 来る
       if (id === "hendy-empty") setHendyEmpty(true);
-      if (id === "tablet") setTablet("on");
+      if (id === "tablet") setTablet("menu");
+      if (id === "tablet-page-drinks") setTablet("on");
       if (id === "tablet-done") setTablet("done");
       if (id === "hendy-refill") {
         setHendyEmpty(false);
@@ -716,6 +723,7 @@ export function IzakayaScene() {
   const pickPlate = useWaiting("plate-b3");
   const pickGlass = useWaiting(`glass-${EMPTY_PICK}`);
   const pickTablet = useWaiting("tablet-ginger");
+  const pickTabletMenu = useWaiting("tablet-drinks");
 
   const geo = useMemo(() => roomGeometry(zashiki), [zashiki]);
   const zashikiExtra = useMemo(() => {
@@ -1145,7 +1153,13 @@ export function IzakayaScene() {
         </>
       )}
       {/* 注文の タブレット（§3-7）。飲み物の 名前を 押して 注文する（字は 3D の 中に 書く。必ず守るルール10） */}
-      {tablet !== "off" && <OrderTablet done={tablet === "done"} on={pickTablet} />}
+      {tablet !== "off" && (
+        <OrderTablet
+          page={tablet === "menu" ? "menu" : "drinks"}
+          done={tablet === "done"}
+          on={tablet === "menu" ? pickTabletMenu : pickTablet}
+        />
+      )}
 
       {/* 料理（fx: food-come。大皿の から揚げ・えだまめ・やきとり・取りばし） */}
       {food && (
@@ -1994,12 +2008,27 @@ function TabletFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** タブレットの 1ページ目の ボタン i（左・右の 大きな 2つ）。 */
+function tabletMenuCell(i: number): { u: number; v: number; w: number; h: number } {
+  const top = TABLET_H * 0.25;
+  const bottom = -TABLET_H * 0.46;
+  return {
+    u: (i === 0 ? -1 : 1) * (TABLET_W / 4),
+    v: (top + bottom) / 2,
+    w: TABLET_W / 2 - 0.03,
+    h: top - bottom - 0.025,
+  };
+}
+
 /**
  * 注文の タブレット（§3-7）。こい 紺の 画面に 白い 字（色の 濃い 背景の 上の 字は 白）。
- * 飲み物 4つの ボタンを 押せる。done の あとは「注文しました」を 出す。
+ * 1ページ目は「飲み物」「食べ物」。「飲み物」を 押すと 2ページ目で、飲み物 4つの ボタンを 押せる。
+ * done の あとは「注文しました」を 出す。
  */
-function OrderTablet({ done, on }: { done: boolean; on: boolean }) {
-  const names = TABLET_ITEMS.map((it) => label(it.key));
+function OrderTablet({ page, done, on }: { page: "menu" | "drinks"; done: boolean; on: boolean }) {
+  const menu = page === "menu";
+  const items = menu ? TABLET_MENU : TABLET_ITEMS;
+  const names = items.map((it) => label(it.key));
   const title = label("nomikai.tabletTitle");
   const doneText = label("nomikai.tabletDone");
   return (
@@ -2025,12 +2054,14 @@ function OrderTablet({ done, on }: { done: boolean; on: boolean }) {
           position={[0, TABLET_H / 2, 0.001]}
           emissive
           fontText={[title, doneText, ...names].join("")}
-          deps={[done, ...names]}
-          draw={(ctx, w, h) => drawTablet(ctx, w, h, title, names, done ? doneText : "")}
+          deps={[done, menu, ...names]}
+          draw={(ctx, w, h) =>
+            drawTablet(ctx, w, h, title, names, done ? doneText : "", menu ? "menu" : "drinks")
+          }
         />
       </TabletFrame>
-      {TABLET_ITEMS.map((it, i) => {
-        const c = tabletCell(i);
+      {items.map((it, i) => {
+        const c = menu ? tabletMenuCell(i) : tabletCell(i);
         return (
           <Interactable
             key={it.id}
@@ -2052,7 +2083,7 @@ function OrderTablet({ done, on }: { done: boolean; on: boolean }) {
   );
 }
 
-/** タブレットの 画面（上に 題、2×2 の 飲み物の ボタン。done が あれば「注文しました」を 重ねる）。 */
+/** タブレットの 画面（上に 題、1ページ目は 大きな 2つ・2ページ目は 2×2 の 飲み物の ボタン。done が あれば「注文しました」を 重ねる）。 */
 function drawTablet(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -2060,6 +2091,7 @@ function drawTablet(
   title: string,
   names: string[],
   done: string,
+  page: "menu" | "drinks" = "drinks",
 ): void {
   const px = (u: number) => ((u + TABLET_W / 2) / TABLET_W) * w;
   const py = (v: number) => ((TABLET_H / 2 - v) / TABLET_H) * h;
@@ -2070,8 +2102,9 @@ function drawTablet(
   ctx.fillRect(0, 0, w, h * 0.2);
   if (title)
     drawRuby(ctx, title, w / 2, h * 0.16, { size: h * 0.1, color: "#ffffff", align: "center" });
+  const menu = page === "menu";
   names.forEach((name, i) => {
-    const c = tabletCell(i);
+    const c = menu ? tabletMenuCell(i) : tabletCell(i);
     const x = px(c.u - c.w / 2);
     const y = py(c.v + c.h / 2);
     const cw = (c.w / TABLET_W) * w;
@@ -2079,11 +2112,15 @@ function drawTablet(
     ctx.fillStyle = "#2f4170";
     ctx.fillRect(x, y, cw, ch);
     // 上の 細い 帯（飲み物の 色）
-    ctx.fillStyle = TABLET_ITEMS[i]!.color;
-    ctx.fillRect(x, y, cw, ch * 0.12);
+    ctx.fillStyle = (menu ? TABLET_MENU : TABLET_ITEMS)[i]!.color;
+    ctx.fillRect(x, y, cw, ch * (menu ? 0.06 : 0.12));
     if (!name) return;
-    const size = Math.min(ch * 0.3, (cw * 0.88) / [...name].length);
-    drawRuby(ctx, name, x + cw / 2, y + ch * 0.76, { size, color: "#ffffff", align: "center" });
+    const size = Math.min(ch * (menu ? 0.2 : 0.3), (cw * 0.88) / [...name].length);
+    drawRuby(ctx, name, x + cw / 2, y + ch * (menu ? 0.6 : 0.76), {
+      size,
+      color: "#ffffff",
+      align: "center",
+    });
   });
   if (done) {
     ctx.fillStyle = "rgba(20, 90, 60, 0.94)";

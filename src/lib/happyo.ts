@@ -1,3 +1,4 @@
+import { IDO_PLAN_STORAGE } from "@/lib/ido-plan";
 import { t } from "@/lib/t";
 
 /**
@@ -6,8 +7,9 @@ import { t } from "@/lib/t";
  * 文は 学生が 教室で 書いた 物。AI が 文を 作る 機能は 付けない（決まった つなぎの 文だけ ui.json に 置く）。
  * 画面に よらない 計算だけ（tests/happyo.test.ts）。画面は src/app/HappyoCardScreen.tsx。
  *
- * つなぐ 時に合わせる: 企画シートの 画面（ido-kikaku）が まだ 本体に 無い。形は §4-4 の とおりに 置き、
- * 端末の 保存の 名前（PLAN_KEY）と ファイルの 形は、企画シートの 画面が できたら そちらに そろえる。
+ * 企画シートの 画面（ido-kikaku）が できたので、読み先を そろえた: 企画シートの 端末の 保存（`useIdoPlan`。名前は IDO_PLAN_STORAGE）と、
+ * 企画シートの 「ファイルに 保存」の 形（`{ kind, version, savedAt, plan }`）の どちらも 読む。
+ * 発表の カードで ファイルを 読みこんだ ときの 控え（PLAN_KEY）が あれば、そちらが 先（読み直しても 残る）。
  */
 
 /** 企画シート（IdoPlan）の うち、発表に 使う 所。 */
@@ -33,7 +35,15 @@ const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 /** 読んだ 物を 形に 合わせる（ファイルや 端末の 保存は 形が くずれて いる かも しれない）。読めなければ null。 */
 export function cleanPlan(v: unknown): HappyoPlan | null {
   if (!v || typeof v !== "object") return null;
-  const o = v as Record<string, unknown>;
+  let o = v as Record<string, unknown>;
+  // 企画シートの ファイル（{ plan }）・端末の 保存（{ state: { plan } }）は 中の plan を 読む
+  for (const wrap of [o.state, o]) {
+    const inner = (wrap as { plan?: unknown } | undefined)?.plan;
+    if (inner && typeof inner === "object") {
+      o = inner as Record<string, unknown>;
+      break;
+    }
+  }
   const spots = Array.isArray(o.spots)
     ? o.spots
         .map((s, i) => {
@@ -141,15 +151,22 @@ export function myCard(parts: readonly HappyoPart[], mine: ReadonlySet<string>):
 // ── 端末の 保存 ──
 
 /** 企画シートの 保存の 名前（つなぐ 時に合わせる。チームの 課題は プノンペン）。 */
-export const PLAN_KEY = "nexmax-it-quest:ido-plan:phnom-penh";
+export const PLAN_KEY = "nexmax-it-quest:happyo-plan";
+/** 前の 名前（これで 残して いた 端末の ために 読む）。 */
+const OLD_PLAN_KEY = "nexmax-it-quest:ido-plan:phnom-penh";
 const MINE_KEY = "nexmax-it-quest:happyo-mine";
 
-export function loadPlan(): HappyoPlan | null {
+function readStored(key: string): HappyoPlan | null {
   try {
-    return cleanPlan(JSON.parse(localStorage.getItem(PLAN_KEY) ?? "null"));
+    return cleanPlan(JSON.parse(localStorage.getItem(key) ?? "null"));
   } catch {
     return null;
   }
+}
+
+/** 発表の カードで 読みこんだ 控えが 先。無ければ、企画シートの 画面で 書いた 物（端末の 保存）。 */
+export function loadPlan(): HappyoPlan | null {
+  return readStored(PLAN_KEY) ?? readStored(OLD_PLAN_KEY) ?? readStored(IDO_PLAN_STORAGE);
 }
 
 export function savePlan(plan: HappyoPlan): void {

@@ -165,6 +165,9 @@ export function planFromFile(text: string): IdoPlan | null {
   return parsed.success ? parsed.data : null;
 }
 
+/** 企画シートの 端末の 保存の 名前（発表の カードも ここから 読む。src/lib/happyo.ts）。 */
+export const IDO_PLAN_STORAGE = "nexmax-it-quest:ido-plan";
+
 interface PlanStore {
   plan: IdoPlan;
   save: (plan: IdoPlan) => void;
@@ -177,7 +180,7 @@ export const useIdoPlan = create<PlanStore>()(
       save: (plan) => set({ plan }),
     }),
     {
-      name: "nexmax-it-quest:ido-plan",
+      name: IDO_PLAN_STORAGE,
       version: 1,
       storage: createJSONStorage(() => localStorage),
     },
