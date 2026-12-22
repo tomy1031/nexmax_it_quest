@@ -301,7 +301,8 @@ test("先生: 休みの 週・書き取り6・第24週の 声で 言う・半年
   await page.getByTestId("admin-tab-progress").click();
   await page.getByTestId("admin-class-stage").selectOption("-1");
   const table = page.getByTestId("admin-rec-table");
-  await expect(table).toBeVisible();
+  // CI が 重いと、記録を 集めて 表が 出る まで 5秒を こえる ことが ある（2026-12-22 の CI）
+  await expect(table).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("admin-rec-head-word")).toHaveCount(23);
   const sok = page.locator('[data-testid=admin-rec-row][data-name="ソク"]');
   const dara = page.locator('[data-testid=admin-rec-row][data-name="ダラ"]');
