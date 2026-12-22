@@ -31,6 +31,9 @@ const NEGATED_WORK =
 const COMPLETED_WORK =
   /(?:しました|(?<!あ)した|やりました|やった|終わりました|終わった|完了|済み|おわりました|おわった|(?:終わり|おわり)です|済ませ)/;
 const PLANNED_WORK = /(?:します|する|やります|やる|行います|行う|予定|よてい)/;
+/** 明日の 予定の 書き方: 「始めます」「見ます」「#43です」も 予定。「〜ません」「終わりました」は 予定では ない。 */
+const PLAN_VERB = /(?:ます|ましょう|です|だ|予定|よてい|する|やる)(?:[ねよ])?$/;
+const NOT_PLAN = /(?:ません|ない(?:です)?$|なかった|終わりました|おわりました|しました|やりました|でした)/;
 
 /** この 日報は カンバンの 状態を 伝える。番号だけや 逆の 意味の 文は 正解に しない。 */
 function nippoFacts(texts: WrapTexts): Record<WrapItemId, WrapStatus> {
@@ -40,8 +43,8 @@ function nippoFacts(texts: WrapTexts): Record<WrapItemId, WrapStatus> {
       .split(/[。！!？?]|[、,](?=#?\d+|予約|よやく|メール|めーる|バグ|ばぐ)/)
       .filter(Boolean);
   const doneTask =
-    /(?:(?<!\d)#?(?:41|42)(?!\d)|(?:メール|めーる).*(?:テスト|てすと)|(?:バグ|ばぐ).*(?:イシュー|いしゅー))/;
-  const nextTask = /(?:(?<!\d)#?43(?!\d)|(?:予約|よやく).*(?:テスト|てすと))/;
+    /(?:(?<!\d)#?(?:41|42)(?!\d)|(?:メール|めーる).*(?:テスト|てすと)|(?:テスト|てすと).*(?:メール|めーる)|(?:バグ|ばぐ).*(?:イシュー|いしゅー)|(?:イシュー|いしゅー).*(?:バグ|ばぐ))/;
+  const nextTask = /(?:(?<!\d)#?43(?!\d)|(?:予約|よやく).*(?:テスト|てすと)|(?:テスト|てすと).*(?:予約|よやく)|(?:予約|よやく)(?:の)?(?:画面|がめん))/;
   const todayLines = clauses(today);
   // Done が一つ合っても、To Do の作業まで完了と書けば、引き継ぐ人が困る。
   const falseDone = todayLines.some(
@@ -54,13 +57,20 @@ function nippoFacts(texts: WrapTexts): Record<WrapItemId, WrapStatus> {
         doneTask.test(s) && !nextTask.test(s) && COMPLETED_WORK.test(s) && !NEGATED_WORK.test(s),
     );
   const planned = clauses(tomorrow).some(
-    (s) => nextTask.test(s) && !doneTask.test(s) && PLANNED_WORK.test(s) && !NEGATED_WORK.test(s),
+    (s) =>
+      nextTask.test(s) &&
+      !doneTask.test(s) &&
+      !NEGATED_WORK.test(s) &&
+      ((PLANNED_WORK.test(s) && !NOT_PLAN.test(s)) || (PLAN_VERB.test(s) && !NOT_PLAN.test(s))),
   );
   const hasBlocker =
     NO_BLOCKER.test(strip(blocker)) ||
-    /(?:困って|こまって|分から|わから|質問|教えて|ありません|ない|できません|大丈夫)/.test(
+    /(?:困って|こまって|分から|わから|質問|教えて|ありません|ない|できません|大丈夫|だいじょうぶ|難し|むずかし|心配|不安|問題|もんだい|日本語|にほんご|漢字|かんじ)/.test(
       strip(blocker),
-    );
+    ) ||
+    // ほかの 日本語の 文でも、困って いる ことの 欄は 広く 通す（です・ます は ていねいさで 見る）
+    ([...strip(blocker).replace(/[。！？!?、,]/g, "")].length >= 4 &&
+      /[ぁ-んァ-ン一-龯]/.test(blocker));
   return {
     result: finished ? "ok" : "missing",
     reason: planned ? "ok" : "missing",
