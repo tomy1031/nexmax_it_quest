@@ -258,6 +258,22 @@
       "id": "wall-clock-05f8ff"
     },
     {
+      "file": "station/train-cab",
+      "id": "commuter-train-car-58ad69",
+      "params": {
+        "car": "cab",
+        "pantograph": "none"
+      }
+    },
+    {
+      "file": "station/train-middle",
+      "id": "commuter-train-car-58ad69",
+      "params": {
+        "car": "middle",
+        "pantograph": "none"
+      }
+    },
+    {
       "file": "cafe/bistro-table",
       "id": "bistro-table-877a6d"
     },

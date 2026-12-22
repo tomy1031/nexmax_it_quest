@@ -1061,7 +1061,7 @@ SHOTS["listening-renraku"] = {
   scene: () => (
     <>
       <Floor w={6} d={8} color="#d9d4cc" position={[1.0, 0, 0]} line={-1.7} />
-      <group position={[-2.4, 0, -4]}>
+      <group position={[-3.55, -1.05, -4]}>
         <TrainExterior lineId="M" cars={1} />
       </group>
       <Prop url="station/bench" position={[1.0, 0, -1.4]} />
