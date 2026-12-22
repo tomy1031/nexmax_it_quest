@@ -34,10 +34,12 @@ const quest = (page: Page, fn: string, arg?: string) =>
 
 const ANSWERS: Record<string, string[]> = {
   "lunch2-enter": ["2人です"],
+  "lunch2-call": ["すみません"],
   // 1回目は「ください」が 無い（もう一度に なる）
-  "lunch2-order": ["すみません", "これ", "これをください"],
+  "lunch2-order": ["これ", "これをください"],
   "lunch2-eat": ["いただきます", "あまいです", "サンプルと同じですね"],
-  "lunch2-pay": ["別々でお願いします", "ごちそうさまでした"],
+  "lunch2-pay": ["別々でお願いします"],
+  "lunch2-thanks": ["ごちそうさまでした"],
 };
 
 test("食品サンプルの 店を 最初から 最後まで 通す", async ({ page }) => {
@@ -164,10 +166,12 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
           await page.screenshot({ path: `${SHOTS}/lunch2-zz-town-map.png` });
           expect(panels).toEqual([
             "talk:lunch2-enter",
+            "talk:lunch2-call",
             "talk:lunch2-order",
             "food-serve:",
             "talk:lunch2-eat",
             "talk:lunch2-pay",
+            "talk:lunch2-thanks",
             "food-book:",
           ]);
           expect(orderRetry).toBe(true);

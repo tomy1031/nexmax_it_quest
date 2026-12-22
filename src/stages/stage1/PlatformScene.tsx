@@ -57,6 +57,7 @@ const WOMEN_ONLY: [number, number, number] = [2.2, 2.75, -9.3];
 const NIGHT_WORD: Record<string, string> = {
   "awaza-night": "ikisaki",
   "hommachi-midosuji-night": "saishu",
+  "hommachi-midosuji-last": "saishu",
   "tennoji-night": "shuden",
 };
 /**

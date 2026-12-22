@@ -1709,7 +1709,7 @@
     "ginko.stop2": "申込書を 書く",
     "ginko.stop3": "暗証番号と 通帳",
     "ginko.certStage": "日本の 生活 銀行で 口座を 作る",
-    "ginko.certBody": "あなたは 番号札の ボタンを 読み、申込書を 自分で 書き、窓口で 話して、暗証番号を 決めて、通帳を もらう ことが できました。",
+    "ginko.certBody": "あなたは 番号札の ボタンを 読み、申込書を 自分で 書き、窓口の 人に 伝えて、暗証番号を 決めて、通帳を もらう ことが できました。",
     "place.ginko": "銀行",
     "ginko.sign": "こもれび銀行",
     "ginko.hakken": "番号札",
@@ -1744,7 +1744,7 @@
     "kform.memo.news": "会社からの お知らせ",
     "kform.memo.newsValue": "給与は、銀行の 口座に 振り込みます。口座を 作って ください。",
     "kform.address": "住所",
-    "kform.addressHint": "住民票と 同じ 住所",
+    "kform.addressHint": "区役所で 書いた 住所です。部屋の 番号を 足しましょう。",
     "kform.tel": "電話番号",
     "kform.telHint": "数字と「-」で 書きます",
     "kform.work": "勤務先",
@@ -4052,6 +4052,8 @@
     "avatar.brow.kirekomi": "きれこみ",
     "avatar.browGroup.basic": "ふつうの まゆ",
     "avatar.browGroup.fun": "おもしろい まゆ",
-    "avatar.shoePreview": "くつが 見える ように、ふだんの 服で 見せて います。"
+    "avatar.shoePreview": "くつが 見える ように、ふだんの 服で 見せて います。",
+    "report.placeHome": "今は 駅です。どの 駅に 着いたか、駅の 名前を 書きましょう。",
+    "kform.address.start": "大阪市ひまわり区さくら町2丁目5-8 コーポさくら"
   }
 }

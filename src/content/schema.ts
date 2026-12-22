@@ -125,6 +125,7 @@ export const sceneId = z.enum([
   "train-chuo-night",
   "hommachi-night",
   "hommachi-midosuji-night",
+  "hommachi-midosuji-last",
   "train-midosuji-night",
   "tennoji-night",
   /** 雨の 朝（電車が おくれる）。ステージ1の 家・道・ホームを 雨に して 使い回す。阿波座の 改札は 新しい 場面。 */

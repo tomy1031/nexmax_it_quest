@@ -4548,7 +4548,7 @@
       "word": "札",
       "icon": "🔢",
       "img": "fuda.webp",
-      "easy": "番号が 書いて ある 小さい 板です。",
+      "easy": "字や 番号が 書いて ある 小さい 板です。",
       "en": "a small tag with a number (for a shoe cupboard, it is also the key)",
       "kind": "life",
       "jlpt": "N3",
@@ -5729,8 +5729,8 @@
       "word": "取引",
       "icon": "🤝",
       "img": "torihiki.webp",
-      "easy": "会社と 会社で、ものや お金を やりとり する ことです。",
-      "en": "business transaction",
+      "easy": "お金や 物を やりとり する ことです。",
+      "en": "transaction (giving or receiving money or goods)",
       "kind": "work",
       "jlpt": "N2",
       "example": "銀行の 取引の 記録が 通帳に 残ります。",
@@ -10408,6 +10408,30 @@
       "jlpt": "N5",
       "example": "日曜日に 買い物を します。",
       "exampleEn": "I go shopping on Sunday."
+    },
+    {
+      "id": "todokederu",
+      "word": "届け出る",
+      "forms": ["届け出ます", "届け出ました", "届け出た", "届け出て", "届け出"],
+      "icon": "📝",
+      "easy": "役所に 知らせる ことです。",
+      "en": "to notify / to report (to an office); notification",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "引っこしたら、区役所に 住所を 届け出ます。",
+      "exampleEn": "When you move, you report your new address to the ward office."
+    },
+    {
+      "id": "noriokureru",
+      "word": "乗りおくれる",
+      "forms": ["乗りおくれ", "乗りおくれます", "乗りおくれました", "乗りおくれた", "乗りおくれて"],
+      "icon": "🏃",
+      "easy": "電車に 間に合わなくて、乗れない ことです。",
+      "en": "to miss (a train)",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "終電に 乗りおくれると、帰れません。",
+      "exampleEn": "If you miss the last train, you cannot get home."
     }
   ]
 }

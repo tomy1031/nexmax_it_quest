@@ -527,8 +527,8 @@
       "id": "nijikai",
       "title": "二次会は、行かなくても 大丈夫です",
       "text": "飲み会の あとで、もう 1つの 店に 行く ことを「二次会」と 言います。",
-      "more": "早く 帰る ことは、悪い ことでは ありません。理由と お礼を 言えば、みんな 分かって くれます。",
-      "en": "A nijikai is a second party at another place. Going home early is not rude. Give a short reason and say thank you, and everyone will understand.",
+      "more": "早く 帰る ことは、悪い ことでは ありません。さそいを 断る ときは、理由と お礼を 言えば、みんな 分かって くれます。「また 今度」と 言うと、もっと やさしく 聞こえます。",
+      "en": "A nijikai is a second party at another place. Going home early is not rude. Give a short reason and say thank you, and everyone will understand. Adding 'mata kondo' (maybe next time) sounds even kinder.",
       "image": "/img/tips/nijikai.webp",
       "pose": "guide"
     },
@@ -722,15 +722,6 @@
       "pose": "guide"
     },
     {
-      "id": "kotowaru",
-      "title": "断っても 大丈夫です",
-      "text": "さそいを 断る ときは、「すみません、今日は 帰ります。」と ていねいに 言います。",
-      "more": "断る ことは、失礼では ありません。「また 今度」と 言うと、もっと やさしく 聞こえます。",
-      "en": "It is fine to say no to an invitation. Just say it politely: 'Sumimasen, kyou wa kaerimasu' (Sorry, I'll go home today). Adding 'mata kondo' (maybe next time) sounds even kinder.",
-      "image": "/img/tips/kotowaru.webp",
-      "pose": "guide"
-    },
-    {
       "id": "zashiki",
       "title": "座敷に 上がる とき",
       "text": "くつを ぬいで、げた箱に 入れます。札は、帰るまで 持ちます。",
@@ -788,8 +779,8 @@
       "id": "ansho",
       "title": "暗証番号の 決め方",
       "text": "誕生日・電話番号・1111・1234 などは 使いません。",
-      "more": "銀行の 人も、暗証番号は 聞きません。",
-      "en": "Do not use numbers that others can guess: your birthday, phone number, house number, the same digit four times, or 1234. Banks warn that many stolen cards had a birthday as the PIN. Bank staff will never ask you for your PIN.",
+      "more": "銀行の 人も、暗証番号は 聞きません。田中さんは 誕生日を 暗証番号に して、財布を 落とした とき、とても 心配しました。",
+      "en": "Do not use numbers that others can guess: your birthday, phone number, house number, the same digit four times, or 1234. Banks warn that many stolen cards had a birthday as the PIN. Bank staff will never ask you for your PIN. Tanaka used a birthday as his PIN and was very worried when he lost his wallet.",
       "image": "/img/tips/ansho.webp",
       "pose": "guide"
     },

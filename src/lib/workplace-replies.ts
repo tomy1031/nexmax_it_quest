@@ -1,10 +1,11 @@
 import type { Talk } from "@/content/schema";
 import { t } from "@/lib/t";
+import { judgeTownReply } from "@/lib/town-replies";
 import { normalizeJa } from "@/lib/voice-check";
 
-/** 「二人」「2名」の意味は同じ。ただし、12人・2皿・2人ではない、は別の答え。 */
+/** 「二人」「2名」の意味は同じ。ただし、12人・2皿・2人ではない、は別の答え。「ヘンディさんと 2人です」も 同じ（聞きとりで ヘンリー・ハンディ などに 変わる）。 */
 const TWO_GUESTS =
-  /^(?:はい|ええ)?(?:(?:(?:全部|ぜんぶ|合計|ごうけい)で|(?:私たち|わたしたち)は|(?:大人|おとな)(?:が)?|へんでぃさんと(?:私|わたし)(?:の|で)?))?(?:(?:2|二)(?:人|名|にん|めい)|ふたり|ににん|にめい)(?:様|さま)?(?:です|で|だ|います|になります|で(?:来ました|きました))?(?:(?:お願い|おねがい)します)?$/;
+  /^(?:はい|ええ)?(?:(?:(?:全部|ぜんぶ|合計|ごうけい)で|(?:私たち|わたしたち)は|(?:大人|おとな)(?:が)?|(?:へんでぃ|へんりー|へんり|へんで|へんでい|へんてぃ|へんじ|はんでぃ|はんりー|えんでぃ|えんりー|あんでぃ|ふぇんでぃ|べんでぃ|ぺんでぃ|けんでぃ|hendy|henry|hendi|handy)(?:さん)?と(?:(?:私|わたし)(?:の|で)?)?|(?:私|わたし)と(?:へんでぃ|へんりー|へんり|へんで|へんでい|へんてぃ|へんじ|はんでぃ|はんりー|えんでぃ|えんりー|あんでぃ|ふぇんでぃ|べんでぃ|ぺんでぃ|けんでぃ|hendy|henry|hendi|handy)(?:さん)?(?:の|で)?))?(?:(?:2|二)(?:人|名|にん|めい)|ふたり|ににん|にめい)(?:様|さま)?(?:です|で|だ|います|になります|で(?:来ました|きました))?(?:(?:お願い|おねがい)します)?$/;
 
 /** 声の 聞きとりで 変わりやすい 音を そろえる（ソピア・ソフィア、ビ・ピ など）。 */
 function nameSound(value: string): string {
@@ -221,6 +222,8 @@ export function judgeWorkplaceReply(
   writing = false,
 ): boolean | undefined {
   const s = normalizeJa(text);
+  const town = judgeTownReply(id, step, text, writing);
+  if (town !== undefined) return town;
   if (id === "jikan-kakunin" && step === 0) return meetingTime(text);
   if (id === "byoin-shinsatsu" && step === 2) return measuredTemperature(text);
   if (id === "toritsugi-seki")

@@ -96,7 +96,8 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
         : arrivalReportCheck(text, home);
     log(result === "ok");
     if (result !== "ok") {
-      setError(REPORT_ERROR[result]);
+      // 帰りの 連絡で「家に 着きました」と 書いた とき: 今は 駅（家では ない）
+      setError(result === "place" && mode === "home" ? "report.placeHome" : REPORT_ERROR[result]);
       playSfx("ng");
       return;
     }

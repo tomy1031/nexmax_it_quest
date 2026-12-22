@@ -35,12 +35,13 @@ const quest = (page: Page, fn: string, arg?: string) =>
   );
 
 const ANSWERS: Record<string, string[]> = {
-  // 1回目は「お願いします」が 無い（もう一度に なる）
-  "nomikai-drink": ["ウーロン茶", "ウーロン茶をお願いします"],
+  // 1回目は 飲み物の 名前が 無い（もう一度に なる）
+  "nomikai-drink": ["お願いします", "ウーロン茶をお願いします"],
   "nomikai-kanpai": ["乾杯", "お疲れさまです"],
   // 1つめの 質問は ?q=1 で「休みは 何を しますか」に 決める（ふだんは 3つから でたらめ）
   "nomikai-chat": ["サッカーをします", "アモックがおいしいです", "ヘンディさんは何が好きですか"],
   "nomikai-last": ["最後の1つ、どうですか", "では、いただきます"],
+  "nomikai-okane": ["お金は、いくら払いますか"],
   "nomikai-kotowaru": ["すみません、今日は帰ります"],
   "nomikai-leave": ["今日はありがとうございました", "お先に失礼します"],
 };
@@ -118,6 +119,7 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
           "talk:nomikai-kanpai",
           "talk:nomikai-chat",
           "talk:nomikai-last",
+          "talk:nomikai-okane",
           "talk:nomikai-kotowaru",
           "talk:nomikai-leave",
           "certificate:",
@@ -130,7 +132,6 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
           "enryo-no-katamari",
           "warikan",
           "nijikai",
-          "kotowaru",
           "yokujitsu-orei",
         ]);
         expect(askedHoliday).toBe(true);
