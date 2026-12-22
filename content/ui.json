@@ -1496,6 +1496,8 @@
     "nav.summaryHome": "%leave%に 家を 出ると、%arrive%に 着きます。",
     "nav.summaryStation": "%train%の 電車に 乗ると、%arrive%に 着きます。",
     "nav.early": "9時の %n%分前です。",
+    "nav.companyNear": "%station%駅の 近くの 会社",
+    "nav.stationOfCompany": "会社の 駅",
     "nav.stationKana": "あわざ",
     "nav.leaveTime": "%time% 出発",
     "nav.departTime": "%time% 発",

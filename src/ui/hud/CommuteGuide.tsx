@@ -543,7 +543,7 @@ function DestinationSuggestions({ query, onPick }: { query: string; onPick: () =
               )}
             </strong>
             <small>
-              <RubyText text={t("nav.companyPlace", { station: station.name })} />
+              <RubyText text={t("nav.companyNear", { station: station.name })} />
             </small>
           </span>
         </button>
@@ -562,7 +562,7 @@ function DestinationSuggestions({ query, onPick }: { query: string; onPick: () =
                 <RubyText text={t("nav.stationNamed", { station: station.name })} />
               </strong>
               <small>
-                <RubyText text={t("nav.companyStation")} />
+                <RubyText text={t("nav.stationOfCompany")} />
               </small>
             </span>
           </button>
