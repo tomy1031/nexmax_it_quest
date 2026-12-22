@@ -744,6 +744,180 @@
           "%client% 森本"
         ]
       }
+    },
+    {
+      "id": "mg-mitsumori",
+      "title": "見積もりを 送る メール",
+      "ask": "予算を 超える ことと、案を 選んで ほしい ことを 書きましょう。",
+      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. The client is %client% (a company that sends people to many places to work) and the contact person is Morimoto. The learner made an estimate. Building everything (Plan A) costs 4,650,000 yen, more than the client's budget of 3,000,000 yen. Plan B (must-have functions only) is 3,100,000 yen and Plan C (shifts and working hours only) is 2,325,000 yen. Now the learner emails the three plans honestly. The learner writes the subject, the addressee line, one sentence saying honestly that the plan with everything goes over the budget, and one sentence asking which plan the client prefers.",
+      "to": {
+        "name": "森本さん（%client%）",
+        "address": "morimoto@mg-staff.example"
+      },
+      "attach": {
+        "title": "見積もり（3つの 案）",
+        "lines": [
+          "案A 全部: 93日・4,650,000円",
+          "案B 必ずだけ: 62日・3,100,000円",
+          "案C シフトと 実績だけ: 46.5日・2,325,000円",
+          "前提: 金額に 消費税は 入って いません。",
+          "前提: 分の 数え方は、お返事を 待って います。"
+        ]
+      },
+      "from": "intern@nextmake.example",
+      "preset": [
+        {
+          "after": "atena",
+          "label": "あいさつ",
+          "text": "いつも お世話に なって おります。"
+        },
+        {
+          "after": "atena",
+          "label": "名乗り",
+          "text": "ネクストメイクの %name%です。"
+        },
+        {
+          "after": "atena",
+          "label": "用件",
+          "text": "お見積もりを お送りします。案を 3つ 作りました。"
+        },
+        {
+          "after": "yotei",
+          "label": "結び",
+          "text": "よろしく お願いいたします。"
+        }
+      ],
+      "fields": [
+        {
+          "id": "subject",
+          "label": "件名",
+          "frame": "〜の お見積もり",
+          "fix": "件名だけで 用件が 分かるように、「見積もり」を 書きましょう。",
+          "min": 4,
+          "must": ["見積", "みつもり"],
+          "good": [
+            ["システム", "勤怠", "送", "おくり", "件", "案", "について", "お見積", "ご確認"]
+          ],
+          "check": "Is the [subject] a short, clear subject line that tells the client it is the estimate?"
+        },
+        {
+          "id": "atena",
+          "label": "宛名",
+          "frame": "会社の 名前 〇〇様",
+          "fix": "宛名は「会社の 名前 〇〇様」の 形に しましょう。お客さまには「さん」では なく「様」です。",
+          "min": 3,
+          "must": ["様", "さま"],
+          "good": [["森本", "もりもと"]],
+          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required."
+        },
+        {
+          "id": "hokoku",
+          "label": "正直に 伝える",
+          "frame": "全部 作る 案は、〜。",
+          "fix": "「全部 作る 案は、予算を 超えます。」の ように、予算の ことを 正直に 書きましょう。",
+          "min": 6,
+          "must": [
+            "こえ",
+            "超え",
+            "越え",
+            "オーバー",
+            "高い",
+            "高く",
+            "入りません",
+            "入らない",
+            "足りません",
+            "足りない"
+          ],
+          "good": [
+            ["予算", "よさん", "3,000,000", "300"],
+            ["ます", "です", "ません", "ました"]
+          ],
+          "not": [
+            "こえません",
+            "超えません",
+            "越えません",
+            "こえない",
+            "超えない",
+            "越えない",
+            "高くない",
+            "高く ない",
+            "高くありません",
+            "高く ありません"
+          ],
+          "check": "Does the [hokoku] honestly say that the plan with everything (Plan A) goes over the budget?"
+        },
+        {
+          "id": "yotei",
+          "label": "お願い",
+          "frame": "どの 〜が 〜か。",
+          "fix": "「どの 案が よいですか。」の ように、選んで もらう 文を 書きましょう。",
+          "min": 5,
+          "must": [
+            "どの",
+            "どれ",
+            "どちら",
+            "選",
+            "えらん",
+            "えらび",
+            "ご意見",
+            "決めて",
+            "きめて",
+            "教えて",
+            "おしえて"
+          ],
+          "good": [
+            [
+              "か。",
+              "か？",
+              "か?",
+              "ますか",
+              "ですか",
+              "でしょうか",
+              "ください",
+              "下さい",
+              "お願い"
+            ]
+          ],
+          "check": "Does the [yotei] politely ask the client which plan they prefer / ask them to choose?"
+        }
+      ],
+      "casual": [
+        "了解",
+        "りょうかい",
+        "っす",
+        "じゃ、",
+        "じゃあ",
+        "またね",
+        "だよ",
+        "おつかれ",
+        "お疲れ",
+        "オッケー",
+        "OK",
+        "どうも"
+      ],
+      "model": {
+        "subject": "勤怠の システムの お見積もり",
+        "atena": "%client% 森本様",
+        "hokoku": "全部 作る 案Aは、予算を 超えます。",
+        "yotei": "どの 案が よいですか。"
+      },
+      "signature": ["ネクストメイク", "%name%"],
+      "reply": {
+        "who": "森本さん（%client%）",
+        "address": "morimoto@mg-staff.example",
+        "body": [
+          "ネクストメイク",
+          "%name%様",
+          "%client%の 森本です。",
+          "お見積もり、ありがとう ございます。",
+          "沢田と 3つの 案を 読みました。",
+          "今年は 案Cで 始めます。",
+          "残りは、次の 段階で お願いします。",
+          "正直に 書いて くださって、うれしかったです。",
+          "よろしく お願いいたします。",
+          "%client% 森本"
+        ]
+      }
     }
   ]
 }

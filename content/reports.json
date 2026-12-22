@@ -833,6 +833,116 @@
         "one": ["報告、ありがとう ございます。", "よく 分かりました。"],
         "three": ["けっか・理由・次に する ことが よく 分かります。", "よく できましたね。"]
       }
+    },
+    {
+      "id": "mitsumori-day",
+      "who": "hendy",
+      "title": "見積もりの 報告",
+      "ask": "見積もりの 返事を、ヘンディさんに 報告しましょう。",
+      "context": "The learner is a new employee at the Japanese IT company NextMake. They estimated an attendance system for a client. Everything would take 93 days (4,650,000 yen), over the 3,000,000 yen budget, so the learner made three plans, wrote the assumptions, and sent them honestly. The client chose Plan C (shifts and working hours only) for this year; salary calculation and paid leave come in the next stage. Now the learner reports to Hendy: the result, the reason, and what comes next.",
+      "one": {
+        "help": "見積もりの けっかを、1つの 文で 書きましょう。",
+        "frame": "お客さまは 〜を 選びました。",
+        "keywords": [
+          [
+            "案",
+            "あん",
+            "見積",
+            "みつもり",
+            "予算",
+            "よさん",
+            "C",
+            "Ｃ",
+            "シフト",
+            "実績",
+            "返事",
+            "へんじ",
+            "お客"
+          ],
+          ["ました", "ます"]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。何の 案か（案C・見積もり）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "けっか",
+          "help": "お客さまは、どの 案を 選びましたか。",
+          "frame": "お客さまは 〜を 選びました。",
+          "keywords": [
+            "案",
+            "あん",
+            "C",
+            "Ｃ",
+            "選",
+            "えら",
+            "決",
+            "きま",
+            "きめ",
+            "シフト",
+            "実績",
+            "始め",
+            "はじめ",
+            "見積",
+            "みつもり",
+            "ました"
+          ],
+          "check": "Does the [result] sentence say the result (for example: the client chose Plan C, we start with Plan C this year)?"
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして その 案に なりましたか。",
+          "frame": "〜からです。",
+          "keywords": [
+            "から",
+            "ので",
+            "ため",
+            "予算",
+            "よさん",
+            "こえ",
+            "超え",
+            "入",
+            "目的",
+            "もくてき",
+            "手間",
+            "てま"
+          ],
+          "check": "Does the [reason] sentence give a reason (for example: because everything goes over the budget, because Plan C fits the budget or the purpose)?"
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "次は、何を しますか。",
+          "frame": "次は、〜を します。",
+          "keywords": [
+            "次",
+            "つぎ",
+            "来年",
+            "らいねん",
+            "段階",
+            "だんかい",
+            "作",
+            "つくり",
+            "始め",
+            "はじめ",
+            "設計",
+            "せっけい",
+            "給与",
+            "きゅうよ",
+            "有給",
+            "これから",
+            "準備",
+            "じゅんび"
+          ],
+          "check": "Does the [next] sentence say what comes next (for example: start designing the shift table, add the salary calculation next year)?"
+        }
+      ],
+      "reply": {
+        "one": ["報告、ありがとう ございます。", "よく 分かりました。"],
+        "three": ["けっか・理由・次に する ことが よく 分かります。", "よく できましたね。"]
+      }
     }
   ]
 }

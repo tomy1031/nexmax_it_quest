@@ -1245,10 +1245,10 @@
     },
     {
       "id": "test-yamada",
-      "title": "なぜ ためしては いけない？",
-      "text": "山田さんは 前に、番号を 1つずつ 変えて、人の 予約を たくさん 見ました。",
-      "more": "見つけた 人でも、人の 情報は 見ません。1つ 見えたら、すぐ 閉じて 報告します。",
-      "en": "Yamada (a fictional employee) once found a page that showed other people's data, and kept changing the number to look at more. Even the person who finds the problem must not look at other people's personal information. Seeing one is enough to know it is a problem: close the page at once and report it.",
+      "title": "テストを 減らすと？",
+      "text": "山田さんは 前に、予算に 合わせる ために、テストを だまって 減らしました。給料の 計算が ちがって いて、お客さまが とても 困りました。",
+      "more": "テストの 日数は、お客さまを 守る 日数です。減らしたい ときは、だまって しないで、お客さまに 相談しましょう。",
+      "en": "Yamada (a fictional employee) once quietly cut the test days to fit the budget. The salary calculation was wrong and the client was in real trouble. Test days protect the client. Never cut them in secret.",
       "image": "/img/nexmax/listen.webp",
       "pose": "listen"
     },
