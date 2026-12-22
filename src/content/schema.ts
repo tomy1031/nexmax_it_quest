@@ -4101,7 +4101,13 @@ export const jikoFile = z.object({
     )
     .length(5),
   cards: z.record(z.string(), z.array(jikoCard).min(3)),
-  hendy: z.object({ reactions: z.array(learnerText).min(1), end: learnerText, again: learnerText }),
+  hendy: z.object({
+    reactions: z.array(learnerText).min(1),
+    /** 名前を 聞いた あとの 反応（自己紹介の 1問目）。 */
+    nice: learnerText,
+    end: learnerText,
+    again: learnerText,
+  }),
   listen: z.object({
     food: learnerText,
     place: learnerText,

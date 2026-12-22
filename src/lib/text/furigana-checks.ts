@@ -18,7 +18,7 @@
  * コード側の 読み台帳（ai-kanji / ui-furigana / feedback / personality）にも 同じ 検査を 当てる。
  */
 
-import { KANJI, type FuriganaEntry } from "./furigana";
+import { annotateRuby, KANJI, type FuriganaEntry, type FuriganaIndex } from "./furigana";
 
 /** 読み1文字（スキーマ `hiragana` と同じ範囲: ひらがな・ー・ゔ・・・空白）。 */
 const READING_CHAR = "[ぁ-ゖーゔ・\\s]";
@@ -130,4 +130,101 @@ export function checkFuriganaEntries(entries: readonly FuriganaEntry[]): EntryPr
     if (prev === undefined) seen.set(surface, reading);
   }
   return problems;
+}
+
+/**
+ * 助数詞（人・日・月・時・分）の 読みの 検査 — 数字の あとの 字が、決まった 読みで 出るか。
+ * 画面の ふりがなを 作る 道（`annotateRuby`）を そのまま 通して、読みを 見る。
+ * 教材の 文ごとに 当てる（`npm run lint:content`）。古い PR #20 の「4人（よにん）・7月に（がつ）・
+ * 月 30万円（つき）」の ような 読みまちがいが、また 教材に 入るのを 止める。
+ * 返すのは 問題の 説明（なければ 空）。
+ */
+const COUNTER_DAYS: Record<number, string> = {
+  2: "ふつか",
+  3: "みっか",
+  4: "よっか",
+  5: "いつか",
+  6: "むいか",
+  7: "なのか",
+  8: "ようか",
+  9: "ここのか",
+  10: "とおか",
+  14: "じゅうよっか",
+  20: "はつか",
+  24: "にじゅうよっか",
+};
+const D = "[0-9０-９]";
+const toNum = (digits: string) =>
+  Number([...digits].map((c) => "0123456789０１２３４５６７８９".indexOf(c) % 10).join(""));
+
+export function checkCounterReadings(text: string, index: FuriganaIndex): string[] {
+  if (!/[人日月時分]/.test(text) || !/[0-9０-９]/.test(text)) return [];
+  // 文字ごとに、その字を 含む 断片（text と reading）を 引けるようにする
+  const bySeg: ({ text: string; reading?: string } | undefined)[] = [];
+  let pos = 0;
+  for (const seg of annotateRuby(text, index)) {
+    for (let k = 0; k < seg.text.length; k++) bySeg[pos + k] = seg;
+    pos += seg.text.length;
+  }
+  const out: string[] = [];
+  const bad = (at: number, want: string, label: string) => {
+    const seg = bySeg[at];
+    const got = seg?.reading ?? "（読みなし）";
+    out.push(`${label} は「${want}」と 読む（今は「${got}」）`);
+  };
+  // 人: 1人 ひとり・2人 ふたり・4人 よにん・ほかは にん
+  for (const m of text.matchAll(new RegExp(`(?<![0-9０-９.,．，])(${D}+)人`, "g"))) {
+    const at = m.index! + m[1]!.length;
+    const n = toNum(m[1]!);
+    const next = text[at + 1] ?? "";
+    if (/[前分目]/.test(next)) continue;
+    const want =
+      m[1]!.length === 1 && n === 1
+        ? "ひとり"
+        : m[1]!.length === 1 && n === 2
+          ? "ふたり"
+          : m[1]!.length === 1 && n === 4
+            ? "よにん"
+            : "にん";
+    const seg = bySeg[at];
+    if (!seg?.reading || (want === "にん" ? !seg.reading.endsWith("にん") : seg.reading !== want))
+      bad(at, want, `「${m[0]}」`);
+  }
+  // 月: 数字の あとの「月」は がつ。「月 30万円」の「月」は つき
+  for (const m of text.matchAll(new RegExp(`(?<=${D})月`, "g"))) {
+    const seg = bySeg[m.index!];
+    const ok =
+      seg?.reading && (seg.text === "月" ? seg.reading === "がつ" : seg.reading.includes("がつ"));
+    if (!ok) bad(m.index!, "がつ", `「${text.slice(Math.max(0, m.index! - 2), m.index! + 2)}」`);
+  }
+  for (const m of text.matchAll(new RegExp(`月 ?(?=${D}+万)`, "g"))) {
+    const seg = bySeg[m.index!];
+    // 「毎月 4万円」のように 「月」が 別の ことばの 一部なら、そのことばの 読みに 任せる
+    if (seg?.text === "月" && seg.reading !== "つき")
+      bad(m.index!, "つき", `「${text.slice(m.index!, m.index! + 7)}」`);
+  }
+  // 日: 2〜10日・14日・20日・24日の 特別な 読み
+  for (const m of text.matchAll(new RegExp(`(?<![0-9０-９.])(${D}{1,2})日`, "g"))) {
+    const want = COUNTER_DAYS[toNum(m[1]!)];
+    if (!want) continue;
+    const at = m.index! + m[1]!.length;
+    const seg = bySeg[at];
+    if (!seg?.reading || !seg.reading.endsWith(want)) bad(at, want, `「${m[0]}」`);
+  }
+  // 時・分: じ／じかん・ふん／ぷん
+  for (const m of text.matchAll(new RegExp(`(?<=${D})時`, "g"))) {
+    const seg = bySeg[m.index!];
+    if (!seg?.reading || !seg.reading.startsWith("じ"))
+      bad(m.index!, "じ", `「${text.slice(Math.max(0, m.index! - 2), m.index! + 2)}」`);
+  }
+  for (const m of text.matchAll(new RegExp(`(?<=(${D}))分`, "g"))) {
+    const next = text.slice(m.index! + 1, m.index! + 3);
+    if (/^の[0-9０-９一二三四五六七八九]/.test(next)) continue;
+    const last = toNum(m[1]!);
+    const want = [2, 5, 7, 9].includes(last) ? "ふん" : "ぷん";
+    const seg = bySeg[m.index!];
+    if (!seg?.reading || !seg.reading.endsWith(want))
+      bad(m.index!, want, `「${text.slice(Math.max(0, m.index! - 2), m.index! + 2)}」`);
+  }
+  return out;
 }

@@ -128,6 +128,7 @@ export type SfxId =
   | "hold"
   | "clap"
   | "suzu"
+  | "glass"
   | "coin"
   | "shutter"
   | "water"
@@ -207,6 +208,13 @@ export function playSfx(id: SfxId | string): void {
     case "suzu":
       [1319, 1661, 1976].forEach((f, i) => tone(f, i * 0.07, 0.5, "sine", 0.05));
       tone(1319, 0.28, 0.6, "sine", 0.04);
+      return;
+    // 乾杯で グラスを 当てる「ちりん」（高い 音を 3つ 重ねて、すぐ 消える。ガラスの 音。自作）
+    case "glass":
+      tone(2093, 0, 0.55, "sine", 0.05);
+      tone(2794, 0.008, 0.42, "sine", 0.04);
+      tone(3322, 0.016, 0.32, "sine", 0.025);
+      rustle(0, 0.03, 5200, 3000, 0.05);
       return;
     case "coin":
       tone(2637, 0, 0.08, "sine", 0.05);

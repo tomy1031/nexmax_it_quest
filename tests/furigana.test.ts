@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FURIGANA } from "@/lib/furigana-index";
-import { annotateRuby, kanaOf } from "@/lib/text/furigana";
+import { annotateRuby, buildFuriganaIndex, kanaOf } from "@/lib/text/furigana";
+import { checkCounterReadings } from "@/lib/text/furigana-checks";
 
 /**
  * 読み方のデータで、まちがえやすい読みが正しく出るか（ふりがなの付け忘れは lint:content が見る。ここは読みの中身）。
@@ -87,6 +88,19 @@ const CASES: [string, string][] = [
   ["口と のりかえ口", "くちと のりかえぐち"],
   ["空気と 手紙", "くうきと てがみ"],
   ["間に合う", "まにあう"],
+  // 先生の画面に出る ヘンディさんの 反応の 漢字（古い PR #33）
+  [
+    "面白い・楽しみ・寿司・漫画・素敵・素晴らしい・頑張ります",
+    "おもしろい・たのしみ・すし・まんが・すてき・すばらしい・がんばります",
+  ],
+  // 数の読み（古い PR #20 の「まだ間違うもの」）
+  [
+    "1人で・2人とも・3人・4人・10人・11人・14人",
+    "ひとりで・ふたりとも・3にん・よにん・10にん・11にん・14にん",
+  ],
+  ["2026年7月に・12月に・10月に", "2026ねん7がつに・12がつに・10がつに"],
+  ["月 30万円・月30万円", "つき 30まんえん・つき30まんえん"],
+  ["有給休暇は、何月に もらえますか。", "ゆうきゅうきゅうかは、なんがつに もらえますか。"],
 ];
 
 describe("読み方のデータ", () => {
@@ -101,5 +115,29 @@ describe("読み方のデータ", () => {
       { text: "合", reading: "あ" },
       { text: "う" },
     ]);
+  });
+});
+
+describe("助数詞の読みの検査（lint:content が全教材の文に当てる）", () => {
+  const ok = [
+    "4人に なりました。",
+    "1人・2人・3人・10人・14人",
+    "2026年7月に 出した",
+    "月 30万円からです。",
+    "家賃は 毎月 4万5千円です。",
+    "9時に 15分・30分・2分・3日・10日",
+  ];
+  it.each(ok)("正しい読みは通す: %s", (text) => {
+    expect(checkCounterReadings(text, FURIGANA)).toEqual([]);
+  });
+
+  it("読みを まちがえた 辞書だと 止める（月）", () => {
+    const wrong = buildFuriganaIndex([["月末", "げつまつ"]]);
+    expect(checkCounterReadings("3月末に 出します", wrong).join()).toContain("がつ");
+    expect(checkCounterReadings("月 30万円", wrong)).toEqual([]);
+  });
+
+  it("人・日・分は ふりがなの 道が 決めるので、辞書が 空でも 正しい読みになる", () => {
+    expect(checkCounterReadings("5日 4人 15分", buildFuriganaIndex([["日", "ひ"]]))).toEqual([]);
   });
 });

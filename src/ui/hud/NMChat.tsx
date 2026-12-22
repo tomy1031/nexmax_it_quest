@@ -13,6 +13,7 @@ import { SpeakButton } from "@/ui/SpeakButton";
 import { useAvatarPortrait } from "@/ui/use-photo";
 import { RenrakuPostBox } from "@/ui/hud/RenrakuPost";
 import { renrakuItem, useRenraku } from "@/lib/renraku";
+import { useIssueNotices } from "@/lib/issue-notices";
 
 const CHAT = chatJson as ChatFile;
 const BASE = import.meta.env.BASE_URL;
@@ -63,6 +64,7 @@ export function NMChat({
     return true;
   });
   const [moreBelow, setMoreBelow] = useState<boolean | null>(null);
+  const issueNotices = useIssueNotices((s) => s.items);
   const nickname = useGame((s) => s.profile.nickname);
   const [read, setRead] = useState(mode === "view");
   const scroller = useRef<HTMLDivElement | null>(null);
@@ -188,6 +190,37 @@ export function NMChat({
         </nav>
       </aside>
       <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#fffef9]">
+        {mode === "view" && issueNotices.length > 0 && (
+          <ul
+            className="flex shrink-0 flex-col gap-1 border-b-2 border-[#efdba1] bg-[#fff7db] px-3 py-2 sm:px-5"
+            data-testid="nmchat-issue-notice"
+          >
+            {issueNotices.map((n) => (
+              <li
+                key={n.id}
+                className="flex flex-wrap items-center gap-2 font-extrabold text-[#61431c]"
+              >
+                <span aria-hidden>🔔</span>
+                <span className="min-w-0 break-words" role="status">
+                  <RubyText
+                    text={t("chat.issueNotice", {
+                      no: n.no,
+                      who: t(`speaker.${n.who}` as UiKey),
+                    })}
+                  />
+                </span>
+              </li>
+            ))}
+            <button
+              type="button"
+              onClick={() => useIssueNotices.getState().clear()}
+              className="min-h-11 self-start rounded-xl bg-[#285c66] px-4 py-2 text-sm text-white hover:bg-[#1f4750]"
+              data-testid="nmchat-issue-notice-read"
+            >
+              <RubyText text={t("chat.issueNoticeRead")} />
+            </button>
+          </ul>
+        )}
         {showReadHint && (
           <div
             className={`flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#fff7db] px-3 py-2 text-center font-extrabold text-[#61431c] sm:px-5 ${current ? "border-b-2 border-[#efdba1]" : "flex-1 content-center"}`}

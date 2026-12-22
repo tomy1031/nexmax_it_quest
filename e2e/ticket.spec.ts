@@ -233,6 +233,16 @@ async function tickets(page: Page) {
   await expect(page.getByTestId("ticket-done")).toBeVisible();
   await shot(page, "issue-2-ok");
   await page.getByTestId("ticket-done").click();
+  // ヘンディさんの コメントが 付いた 知らせが、メニューの NMChat に 出る（見たら 消える）
+  await page.getByTestId("hud-menu").click();
+  await expect(page.getByTestId("menu-nmchat-badge")).toBeVisible();
+  await page.getByTestId("menu-nmchat").click();
+  await expect(page.getByTestId("nmchat-issue-notice")).toContainText("コメント");
+  await shot(page, "issue-3-notice");
+  await page.getByTestId("nmchat-issue-notice-read").click();
+  await expect(page.getByTestId("nmchat-issue-notice")).toHaveCount(0);
+  await page.getByTestId("nmchat-close").click();
+  await page.getByTestId("menu-close").click();
 }
 
 /**

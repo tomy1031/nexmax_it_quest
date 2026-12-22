@@ -86,7 +86,7 @@ import {
   uncoveredKanji,
   type FuriganaEntry,
 } from "../src/lib/text/furigana";
-import { checkFuriganaEntries } from "../src/lib/text/furigana-checks";
+import { checkCounterReadings, checkFuriganaEntries } from "../src/lib/text/furigana-checks";
 import { answersIn, checkLadder, findLadders, isDayOne } from "../src/lib/text/hint-ladder-checks";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -1137,6 +1137,10 @@ for (const { where, text } of texts) {
       `${where}: ふりがなが付かない漢字 ${missing.join("・")} — 「${text}」（content/furigana.json に読みを足す。npm run furigana:suggest で候補が出る）`,
     );
   }
+  for (const p of checkCounterReadings(text, index))
+    errors.push(
+      `${where}: 助数詞の読みが まちがい ${p} — 「${text}」（content/furigana.json か src/lib/text/furigana.ts を直す）`,
+    );
   if (/(?<![ァ-ヶー])タイ(?![ァ-ヶー])|Thailand|Thai\b/.test(text)) {
     errors.push(
       `${where}: 「タイ」という国名は使わない（AGENTS.md 必ず守るルール7） — 「${text}」`,
@@ -1166,6 +1170,8 @@ for (const { where, text } of texts) {
         errors.push(
           `${where}: ふりがなが付かない漢字 ${missing.join("・")} — 「${text}」（academy の 教材の furigana に 足して 写し直す）`,
         );
+      for (const p of checkCounterReadings(text, questIndex))
+        errors.push(`${where}: 助数詞の読みが まちがい ${p} — 「${text}」`);
       if (/(?<![ァ-ヶー])タイ(?![ァ-ヶー])|Thailand|Thai\b/.test(text))
         errors.push(
           `${where}: 「タイ」という国名は使わない（AGENTS.md 必ず守るルール7） — 「${text}」`,
@@ -1213,6 +1219,8 @@ function checkLibraryFile(path: string, schema: z.ZodType<unknown>) {
       errors.push(
         `${where}: ふりがなが付かない漢字 ${missing.join("・")} — 「${text}」（写した 教材は 直さない。content/furigana.json に 読みを 足す）`,
       );
+    for (const p of checkCounterReadings(text, libIndex))
+      errors.push(`${where}: 助数詞の読みが まちがい ${p} — 「${text}」`);
     if (/(?<![ァ-ヶー])タイ(?![ァ-ヶー])|Thailand|Thai\b/.test(text))
       errors.push(
         `${where}: 「タイ」という国名は使わない（AGENTS.md 必ず守るルール7） — 「${text}」`,

@@ -26,6 +26,7 @@ import {
   MenuIconWords,
 } from "@/ui/icons";
 import { NMChat } from "@/ui/hud/NMChat";
+import { useIssueNotices } from "@/lib/issue-notices";
 import { CommuteGuide } from "@/ui/hud/CommuteGuide";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
@@ -63,6 +64,7 @@ export function Menu({
   const inventory = useGame((s) => s.inventory);
   const balance = useGame((s) => s.icocaBalance);
   const tipsSeen = useGame((s) => s.tipsSeen);
+  const issueNoticeCount = useIssueNotices((s) => s.items.length);
   const [openTip, setOpenTip] = useState<string | null>(null);
   const [openWhy, setOpenWhy] = useState<string | null>(null);
   const [settings, setSettings] = useState(false);
@@ -190,6 +192,8 @@ export function Menu({
               <Tile
                 icon={<MenuIconChat className="h-12 w-12" />}
                 label={t("menu.nmchat")}
+                badge={issueNoticeCount > 0 ? t("chat.unread") : undefined}
+                testid="menu-nmchat"
                 tone="bg-[linear-gradient(180deg,#86e5e0_0%,#59ccd0_62%,#46bcc4_100%)] border-[#a8f2ee] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(32,134,142,0.22),0_6px_14px_rgba(70,188,196,0.28)]"
                 onClick={() => setView("nmchat")}
               />
@@ -350,6 +354,7 @@ function Tile({
   tone,
   onClick,
   note,
+  badge,
   testid,
 }: {
   icon: React.ReactNode;
@@ -357,15 +362,25 @@ function Tile({
   tone: string;
   onClick: () => void;
   note?: string;
+  /** 角の 赤い 札（未読の 知らせ）。 */
+  badge?: string;
   testid?: string;
 }) {
   return (
     <button
       type="button"
-      className={`btn min-h-[112px] flex-col justify-center gap-1 rounded-[22px] border-[1.5px] px-2 py-2.5 text-center text-[15px] leading-snug text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.2)] hover:-translate-y-0.5 hover:brightness-105 sm:h-[118px] ${tone}`}
+      className={`btn relative min-h-[112px] flex-col justify-center gap-1 rounded-[22px] border-[1.5px] px-2 py-2.5 text-center text-[15px] leading-snug text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.2)] hover:-translate-y-0.5 hover:brightness-105 sm:h-[118px] ${tone}`}
       onClick={onClick}
       data-testid={testid}
     >
+      {badge && (
+        <span
+          className="absolute top-2 right-2 rounded-full bg-[#a63249] px-2.5 py-0.5 text-xs font-extrabold text-white shadow-xs"
+          data-testid="menu-nmchat-badge"
+        >
+          <RubyText text={badge} />
+        </span>
+      )}
       <span className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.16)]">{icon}</span>
       <span className="font-extrabold">
         <RubyText text={label} />

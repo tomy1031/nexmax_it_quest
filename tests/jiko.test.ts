@@ -5,7 +5,9 @@ import {
   allSettled,
   buildIntro,
   countStatus,
+  dedupeReply,
   emptyPrep,
+  isFiller,
   isReleased,
   listenQuiz,
   mergeRoster,
@@ -271,5 +273,42 @@ describe("聞いて いる 学生", () => {
     const ahead = { ...live, startedAt: "2027-04-01T00:50:00Z" };
     expect(isReleased({ ...ahead, releasedAt: "2027-04-01T01:05:00Z" }, now)).toBe(true);
     expect(isReleased({ ...ahead, releasedAt: "2027-04-01T02:00:00Z" }, now)).toBe(false);
+  });
+});
+
+describe("isFiller（「えーと」だけの 答え）", () => {
+  it("えーと・あの・うーん・無音は 答えに ならない", () => {
+    for (const s of ["えーと", "ええと……", "えっと", "あのー", "うーん", "", " 。"])
+      expect(isFiller(s)).toBe(true);
+  });
+  it("短くても 答えは 答え", () => {
+    for (const s of ["タンです。", "IT", "すし", "ソック", "大阪", "はい", "えび"])
+      expect(isFiller(s)).toBe(false);
+  });
+});
+
+describe("ヘンディさんの 指示文", () => {
+  it("save_answer は 1回だけ・名前には よろしく・えーとには 聞きなおし", async () => {
+    const { hendySystem } = await import("../src/lib/jiko/hendy");
+    for (const fixed of [true, false]) {
+      const s = hendySystem(fixed);
+      expect(s).toMatch(/only one time for each answer/);
+      expect(s).toMatch(/よろしく/);
+      expect(s).toMatch(/filler/);
+    }
+  });
+  it("声で 言う（名前の 質問が ない 場面）には 名前の 反応を 入れない", async () => {
+    const { hendySystem, KOE_SCENE } = await import("../src/lib/jiko/hendy");
+    const s = hendySystem(false, KOE_SCENE);
+    expect(s).not.toMatch(/よろしく/);
+    expect(s).toMatch(/only one time for each answer/);
+  });
+});
+
+describe("dedupeReply（反応の くり返し）", () => {
+  it("続けて 同じ 文は 1つに する", () => {
+    expect(dedupeReply("いいですね。いいですね。")).toBe("いいですね。");
+    expect(dedupeReply("そうですか。美味しいですね。")).toBe("そうですか。美味しいですね。");
+    expect(dedupeReply("いいですね")).toBe("いいですね");
   });
 });
