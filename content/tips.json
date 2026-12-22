@@ -7,7 +7,7 @@
       "text": "画面を 使って、バグ（おかしい 動き）を 探す 仕事です。",
       "more": "見つけたら「どの 画面で・何を して・どう なって・本当は どう なるか」を 報告します。",
       "en": "A tester uses screens like a real user to find bugs, then reports: which screen, what action, what happened, and what should happen.",
-      "image": "/img/nexmax/build.webp",
+      "image": "/img/tips/tester.webp",
       "pose": "build"
     },
     {
@@ -295,7 +295,7 @@
       "text": "直した コードを、チームの 人に 見て もらいます。",
       "more": "赤い 行は 消した コード、緑の 行は 足した コードです。よければ Approve を 押します。そのあと、マージします。",
       "en": "A pull request (PR) asks your team to look at your code change. Red lines were removed and green lines were added. If it looks good, you approve it, and then it is merged.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/pull-request.webp",
       "pose": "guide"
     },
     {
@@ -304,7 +304,7 @@
       "text": "レビューで「ここを 直した ほうが いい」と 言われる ことを「指摘」と 言います。",
       "more": "おこって いる わけでは ありません。チームの みんなが、毎日 指摘を もらいます。",
       "en": "In a code review, being told 'it would be better to change this' is called shiteki (pointing out). It does not mean the reviewer is angry. Everyone on the team gets review comments every day.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/shiteki.webp",
       "pose": "guide"
     },
     {
@@ -313,7 +313,7 @@
       "text": "何を 直したかと、見て ほしい 所を 書きます。質問には 理由を 答えます。",
       "more": "前の 会社で、山田さんは「OK」と だけ 書きました。何を したか、だれも 分かりませんでした。",
       "en": "Write what you fixed and what you want the reviewer to check. When someone asks a question, answer with the reason. At another company, Yamada only wrote 'OK'. Nobody knew what he had done.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/review-reply.webp",
       "pose": "guide"
     },
     {
@@ -385,7 +385,7 @@
       "text": "前の 会社で、田中さんは 仕事が おくれる ことを だれにも 言いませんでした。",
       "more": "チームは 納期の すぐ 前に 知って、とても 困りました。早く 言えば、ほかの 人が 助けて くれます。これが「報連相」です。",
       "en": "At another company, Tanaka did not tell anyone that his work was late. The team found out the day before the deadline and was in big trouble. If you tell early, others can help. This is ho-ren-so (report, inform, consult).",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/okure-hayaku.webp",
       "pose": "guide"
     },
     {
@@ -412,7 +412,7 @@
       "text": "本番の サイトで 起きる エラーを「障害」と 言います。まず、チームに 報告します。",
       "more": "前の 会社で、山田さんは だまって 1人で 直そうと しました。時間が かかって、お客さまが もっと 困りました。",
       "en": "An error on the live (production) website is called shougai (an incident). First, tell your team. At another company, Yamada tried to fix one alone without telling anyone. It took a long time, and the client had even more trouble.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/shogai.webp",
       "pose": "guide"
     },
     {
@@ -421,7 +421,7 @@
       "text": "同じ 手順で、もう一度 エラーを 起こす ことを「再現」と 言います。",
       "more": "PCと スマホなど、ためす 物を 1つずつ 変えます。どんな ときに 起きるかが 分かると、早く 直せます。",
       "en": "Saigen means making the same error happen again with the same steps. Change one thing at a time, such as PC or smartphone. When you know exactly when it happens, it can be fixed quickly.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/saigen.webp",
       "pose": "guide"
     },
     {
@@ -430,7 +430,7 @@
       "text": "イシューには「重要度」を 付けます。お客さまが 使えない エラーは、重要度が 高いです。",
       "more": "重要度が 高い イシューから 先に 直します。字の 色が 少し ちがう くらいなら、重要度は 低いです。",
       "en": "Each issue gets a priority. An error that stops customers from using the site has high priority and is fixed first. A small difference in text color is low priority.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/juyodo.webp",
       "pose": "guide"
     },
     {
@@ -475,7 +475,7 @@
       "text": "上の 人と 乾杯する とき、グラスを 少し 下げる 人が います。",
       "more": "相手を 大切に する 気持ちだと 言われて います。でも、決まった ルールでは ありません。気に しない 人も たくさん います。",
       "en": "When toasting with a senior person, some people hold their glass a little lower. It is said to show respect. But it is not a fixed rule, and many people do not mind at all.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/glass-takasa.webp",
       "pose": "guide"
     },
     {
@@ -718,7 +718,7 @@
       "text": "注文した 料理が 来たら、ほかの 料理に かえる ことは できません。",
       "more": "食べられない ときは、もう 1つ たのみます。2つ 分の お金を はらいます。",
       "en": "Once the dish you ordered has arrived, you cannot exchange it. If you cannot eat it, order one more dish and pay for both.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/kaerarenai.webp",
       "pose": "guide"
     },
     {
@@ -979,7 +979,7 @@
       "text": "依頼は、いつも 少し 足りません。",
       "more": "作る 前に 聞けば、作り直しが いりません。",
       "en": "Requests at work are almost always missing something (where, by when, what 'done' looks like). Asking before you start is not rude; it saves everyone from rework. In Japan, juniors are expected to confirm unclear points early.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/irai-kiku.webp",
       "pose": "guide"
     },
     {
@@ -988,7 +988,7 @@
       "text": "聞いた ことを まとめて、相手に 確認します。",
       "more": "まちがいが あれば、ここで 分かります。",
       "en": "After asking your questions, repeat the whole request back in one message and ask 'Is this all right?' (〜で よろしいですか). Any misunderstanding shows up now, before you build anything.",
-      "image": "/img/nexmax/cheer.webp",
+      "image": "/img/tips/irai-kakunin.webp",
       "pose": "cheer"
     },
     {
@@ -1024,7 +1024,7 @@
       "text": "いない 人の ことは「席を 外して おります」と 言います。",
       "more": "コンビニ・トイレ・休けいは 言いません。「折り返し お電話 いたしましょうか」と 次を 聞きます。",
       "en": "When the person the caller wants is away from the desk, say 'seki o hazushite orimasu' (he is away from his desk). Do not say where he went (convenience store, restroom, break). Then offer the next step: 'Shall we call you back?'",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/toritsugi-seki.webp",
       "pose": "guide"
     },
     {
@@ -1033,7 +1033,7 @@
       "text": "6か月 働くと、10日の 有給休暇が もらえます。",
       "more": "いつ 休むかは、自分で 決めて 会社に 言います。",
       "en": "Under Japan's Labor Standards Act (Article 39), a worker who has worked continuously for 6 months and came to work on at least 80% of the working days gets at least 10 days of paid annual leave (full-time workers; the days increase with years of service, up to 20). It is a legal right, not a favor: you choose the days. The company can ask you to move them only when your absence would seriously disrupt the business. Unused days expire after 2 years.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/yukyu-kenri.webp",
       "pose": "guide"
     },
     {
@@ -1042,7 +1042,7 @@
       "text": "早く 言うと、チームが 準備できます。",
       "more": "締め切りは 会社の 決まりです。会社で ちがいます。",
       "en": "The law does not require you to consult anyone before taking paid leave, but in Japanese teams it is good manners to tell your senior early and to arrange a handover (hikitsugi). Each company sets its own rule for how early to apply (the '2 weeks before' rule in this app is a fictional company rule; some companies say 'the day before'). Courts have said such reasonable company rules are valid.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/yukyu-sodan.webp",
       "pose": "guide"
     },
     {
@@ -1123,7 +1123,7 @@
       "text": "チケットを 読んだら、先輩に「〜を 直します。〜まで で いいですか。」と 聞きます。",
       "more": "ちがって いたら、ここで 分かります。やり直しが なくなります。",
       "en": "Before you start a ticket, say the task back to your senior in your own words: what you will fix and by when. If you misunderstood, you find out now, not after hours of work on the wrong thing.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/ticket-tashikameru.webp",
       "pose": "guide"
     },
     {
@@ -1132,7 +1132,7 @@
       "text": "日本の 会社は、チームで 仕事を します。バグを 見つけたら、直す 前に 言います。",
       "more": "ほかの 人が、もう 直して いるかも しれません。言うと、同じ 仕事が 2回に なりません。",
       "en": "In a Japanese company, work is done as a team. When you find a bug that is not in your ticket, tell your senior first instead of fixing it quietly. Someone may already be working on it, and telling early avoids doing the same work twice.",
-      "image": "/img/nexmax/listen.webp",
+      "image": "/img/tips/ticket-sugu.webp",
       "pose": "listen"
     },
     {
@@ -1141,7 +1141,7 @@
       "text": "IDOには、いろいろな 意味が あります。",
       "more": "異土・移動・緯度・I do の 4つです。",
       "en": "The name IDO has several meanings: 異土 (ido, a faraway land), 移動 (idō, moving around), 緯度 (ido, latitude) and \"I do\". It is a sightseeing guide: tourists scan a QR code, watch a short free story, and buy a ticket to open the guide and map for the whole area.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/ido-name.webp",
       "pose": "guide"
     },
     {
@@ -1159,7 +1159,7 @@
       "text": "自社開発は、自分たちで 決めます。",
       "more": "値段も、どこまで 無料かも 決めます。",
       "en": "In in-house development (自社開発), your team decides everything: what to make, the price, and how much is free. If nobody buys it, no money comes in, so the team is also responsible for the result. You keep improving the service after release.",
-      "image": "/img/nexmax/build.webp",
+      "image": "/img/tips/jishakaihatsu.webp",
       "pose": "build"
     },
     {
@@ -1177,7 +1177,7 @@
       "text": "全部 いっぺんに 作れない ときは、「必ず」から 作ります。",
       "more": "「できれば」「あとで」は、お客さまと もう一度 相談します。",
       "en": "When you cannot build everything at once, decide the priority: build the 'must' items first. The 'nice to have' and 'later' items are talked about again with the client. There is often no single right answer between 'nice to have' and 'later'.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/seiri-yusen.webp",
       "pose": "guide"
     },
     {
@@ -1195,7 +1195,7 @@
       "text": "田中さんは 前に、古い 設計書を 見て 作って しまいました。",
       "more": "作る 前に、設計書の 日付と、チケットとの ちがいを 見ます。",
       "en": "Tanaka (a fictional employee) once built a screen from an old version of the design document, and had to build it again. Design documents change when the client's wishes change. Before you build, check the version and date of the document, and if the ticket and the document do not match, ask instead of choosing by yourself.",
-      "image": "/img/nexmax/listen.webp",
+      "image": "/img/tips/sekkei-tanaka.webp",
       "pose": "listen"
     },
     {
@@ -1204,7 +1204,7 @@
       "text": "仕様書は、新しく なります。読む 前に、いちばん 新しい 物か 見ましょう。",
       "more": "田中さんは、古い 仕様書で 作って、全部 作り直しました。日付と 数字を 見ます。",
       "en": "Specifications are updated again and again, and old versions often stay in the shared folder. Before you read, check the date and the version number, and open the newest one. Building from an old version means redoing the work.",
-      "image": "/img/nexmax/guide.webp",
+      "image": "/img/tips/saishin.webp",
       "pose": "guide"
     }
   ]
