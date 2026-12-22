@@ -25,7 +25,7 @@
       "spawn": "elevator",
       "words": ["ticket", "sekkei", "bango"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -74,7 +74,7 @@
       "spawn": "elevator",
       "words": ["komoku", "hissu", "nini", "mojisu", "nyuryoku"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "設計書の 2.1を 読みます。" },
         {
           "t": "objective",
@@ -105,7 +105,7 @@
       "spawn": "elevator",
       "words": ["awanai", "ninzu", "shitsumon", "tadashii"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -197,7 +197,7 @@
       "spawn": "elevator",
       "words": ["pull-request", "naosu", "hissu", "mojisu"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "次の 週の 月曜日です。" },
         {
           "t": "objective",

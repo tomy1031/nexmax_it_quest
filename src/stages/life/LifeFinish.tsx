@@ -1,10 +1,6 @@
-import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { FLAT, box, cyl, merge, paint } from "@/factory/kit";
-import { ContactShadow } from "@/factory/wood-texture";
-import { useLayout } from "@/three/layout";
-import { player } from "@/three/player";
 import { floorFinish, type Interior } from "./shop-floor";
 
 type Parts = THREE.BufferGeometry[];
@@ -337,22 +333,6 @@ function decorations(kind: Interior) {
   return merge(parts);
 }
 
-// 床の上に主人公の接地影を置く。姿勢・表示は描画時に参照するだけ。
-function FootShadow() {
-  const shadow = useRef<THREE.Group>(null);
-  useFrame(() => {
-    const g = shadow.current;
-    if (!g) return;
-    g.visible = useLayout.getState().showPlayer && !player.pose;
-    g.position.copy(player.pos);
-  });
-  return (
-    <group ref={shadow}>
-      <ContactShadow position={[0.025, 0]} y={0.022} size={[0.82, 0.51]} opacity={0.52} />
-    </group>
-  );
-}
-
 /** 学習用の札・カメラ・当たり判定とは独立した造作。1つの頂点色メッシュ＋1枚の床の光。 */
 export function LifeFinish({ kind }: { kind: Interior }) {
   const detail = useMemo(() => decorations(kind), [kind]);
@@ -366,7 +346,6 @@ export function LifeFinish({ kind }: { kind: Interior }) {
   );
   return (
     <>
-      <FootShadow />
       <mesh geometry={detail} material={FLAT} raycast={() => null} />
       <mesh position={[0, 0.016, z]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
         <planeGeometry args={[width, depth]} />

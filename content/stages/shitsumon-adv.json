@@ -24,7 +24,7 @@
       "spawn": "elevator",
       "words": ["port", "process", "genin"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -60,7 +60,7 @@
       "spawn": "elevator",
       "words": ["kikikaesu", "shitsumon"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "me", "text": "何が 動いて いるか、先輩と 確かめます。" },
         { "t": "objective", "text": "NMChatで ヘンディさんに 質問しよう" },
         { "t": "panel", "id": "shitsumon", "mode": "aoba-port:ask" },
@@ -81,7 +81,7 @@
       "spawn": "elevator",
       "words": ["tomeru", "kaiketsu"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "dev-screen" },
         { "t": "panel", "id": "shitsumon", "mode": "aoba-port:setup" },
         { "t": "unfocus" },

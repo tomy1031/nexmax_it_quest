@@ -61,9 +61,9 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
   const clear = () => result && setResult(null);
 
   return (
-    <div className="pointer-events-auto absolute inset-y-0 right-0 z-20 flex items-center p-3 sm:pr-8">
+    <div className="pointer-events-auto absolute inset-y-0 right-0 z-20 flex items-center px-3 pt-[var(--hud-bar)] pb-3 sm:pr-8">
       <div
-        className="pop text-ink flex h-[min(94vh,680px)] w-[360px] flex-col overflow-hidden rounded-[34px] border-[6px] border-[#2b3440] bg-[#f6faf8] shadow-2xl"
+        className="pop text-ink flex h-[min(94vh,var(--panel-h),680px)] w-[360px] flex-col overflow-hidden rounded-[34px] border-[6px] border-[#2b3440] bg-[#f6faf8] shadow-2xl"
         data-testid="redeliver"
         data-step={step}
       >

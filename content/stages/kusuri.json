@@ -193,7 +193,7 @@
         },
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "objective",
@@ -220,7 +220,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -324,7 +324,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "fx",

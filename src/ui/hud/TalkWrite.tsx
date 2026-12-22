@@ -70,7 +70,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
       data-testid="talk-write"
     >
       <div
-        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${practiceModel ? "pretty-scroll max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : ""}`}
+        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${practiceModel ? "pretty-scroll max-h-[var(--panel-h)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : ""}`}
       >
         {/* 相手 */}
         <div className="min-w-0">

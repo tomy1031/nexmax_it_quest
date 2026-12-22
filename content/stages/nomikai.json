@@ -574,6 +574,11 @@
           "mode": "nomikai-last"
         },
         {
+          "t": "face",
+          "expr": "tasty",
+          "show": true
+        },
+        {
           "t": "say",
           "who": "me",
           "text": "おいしい！ 最後の 1つは、特別です。"

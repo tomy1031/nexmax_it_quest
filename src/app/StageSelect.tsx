@@ -215,7 +215,14 @@ const VALID_AREAS: readonly AreaTheme[] = AREAS.map((a) => a.id);
  * ステージ選択（nanobanana イラスト背景 ＋ 3D アバター ＋ ステージ道 ＋ 右の詳細カード）。
  */
 // 一覧と地球儀は同じ印。鍵のエリアでも詳細は見られ、開く条件は各ステージで伝える。
-function AreaMark({ area }: { area: TownArea<StageTab> }) {
+function AreaMark({
+  area,
+  at = "-top-1 -left-1",
+}: {
+  area: TownArea<StageTab>;
+  /** 印を 置く 角（Tailwind の 位置）。 */
+  at?: string;
+}) {
   const mark = area.spots.some((s) => s.isNew && !s.cleared)
     ? "star"
     : area.spots.every((s) => s.cleared)
@@ -232,7 +239,7 @@ function AreaMark({ area }: { area: TownArea<StageTab> }) {
         : t("select.locked");
   return (
     <span
-      className="pointer-events-none absolute -top-1 -left-1 grid size-5 place-items-center rounded-full bg-white shadow-sm"
+      className={`pointer-events-none absolute ${at} grid size-5 place-items-center rounded-full bg-white shadow-sm`}
       data-status={mark}
     >
       <GameIcon name={mark} className="size-4" />
@@ -1108,8 +1115,6 @@ function StageSelectView() {
         .stage-board .stage-label {padding-inline:6px;font-size:11px;}
         .stage-heading button {font-size:12px;padding-inline:8px;}
         .stage-heading > div {gap:4px;}
-        .stage-heading [data-testid="current-area-banner"] { padding-inline:6px; }
-        .stage-heading [data-testid="current-area-banner"] span { font-size:12px; }
         .stage-board article > div {padding-block:8px;}
       }
       @media(prefers-reduced-motion: reduce){
@@ -1154,27 +1159,6 @@ function StageSelectView() {
                     <RubyText text={t("select.backToAreas")} />
                   </button>
 
-                  {/* 現在のエリアバナー（参考画像どおりの丸みのある鮮やかなエリア札） */}
-                  <div
-                    className="flex items-center gap-2 rounded-full border-2 border-white px-3.5 py-1 text-white shadow-[0_3px_0_rgba(18,74,52,0.45),0_6px_14px_rgba(32,56,48,0.22)]"
-                    style={{
-                      background: "#11666b",
-                    }}
-                    data-testid="current-area-banner"
-                  >
-                    <img
-                      src={`${BASE}${currentAreaObj.iconImg}`}
-                      alt=""
-                      className="h-8 w-8 shrink-0 drop-shadow"
-                    />
-                    <span className="flex items-center gap-1.5 text-xs font-black sm:text-sm">
-                      <RubyText text={t(currentAreaObj.badgeKey)} />
-                      <span className="opacity-95">
-                        <RubyText text={t(currentAreaObj.subKey)} />
-                      </span>
-                    </span>
-                  </div>
-
                   {/* 全ステージ一覧ドロワー開閉 */}
                   <button
                     type="button"
@@ -1188,77 +1172,88 @@ function StageSelectView() {
                     <GameIcon name="flag" className="h-4 w-4 translate-y-[1px]" />
                     <RubyText text={t(listOpen ? "select.closeAllList" : "select.openAllList")} />
                   </button>
+
+                  <div
+                    className="glass flex shrink-0 items-center gap-2 rounded-full px-3 pt-1.5 pb-1"
+                    data-testid="select-progress"
+                  >
+                    <GameIcon name="flag" className="h-4 w-4 translate-y-[1px]" />
+                    <span className="text-leaf text-xs font-black">
+                      <RubyText
+                        text={t("select.progressCount", { done: totalCleared, total: totalStages })}
+                      />
+                    </span>
+                  </div>
                 </div>
 
                 {topMenuButtons}
               </header>
 
-              {/* コンパクトなエリア切り替えタブ（別エリアへ 1 クリック移動も可能） */}
-              <div className="pointer-events-auto flex items-center gap-2">
-                <div
-                  className="glass flex shrink-0 items-center gap-2 rounded-full px-3 pt-1.5 pb-1"
-                  data-testid="select-progress"
-                >
-                  <GameIcon name="flag" className="h-4 w-4 translate-y-[1px]" />
-                  <span className="text-leaf text-xs font-black">
-                    <RubyText
-                      text={t("select.progressCount", { done: totalCleared, total: totalStages })}
-                    />
-                  </span>
-                </div>
-                <nav
-                  aria-label={t("select.areaNav")}
-                  className="pretty-scroll flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pb-0.5"
-                >
-                  {townAreas.map((area) => {
-                    const on = area.id === activeArea;
-                    const prog = areaProgress(area);
-                    // 次に 遊ぶ ステージが ある エリアに 水色の 印（1つだけ）
-                    const hasNext = area.spots.some((s) => s.isNew && !s.cleared);
-                    return (
-                      <button
-                        key={area.id}
-                        type="button"
-                        aria-pressed={on}
-                        ref={(el) => {
-                          areaTabRefs.current[area.id] = el;
-                        }}
-                        onClick={() => selectArea(area.id)}
-                        data-testid={`area-tab-${area.id}`}
-                        data-next={hasNext}
-                        title={t(area.subKey)}
-                        className={`relative flex shrink-0 items-center rounded-full border-2 pt-1.5 pb-1 text-left text-xs font-extrabold transition ${
-                          on ? "gap-1.5 px-2.5" : "gap-0.5 px-1.5"
-                        } ${
-                          on
-                            ? "border-white bg-[#11666b] text-white shadow"
-                            : `border-white bg-[#f6fcff] text-[#174e5b] hover:-translate-y-0.5`
-                        }`}
+              {/*
+                エリアの 札（別の エリアへ 1回で 移る）。選んで いない 札は のこりの はばを 同じ 大きさで 分け合い、
+                エリアが 増えて せまく なると 絵を 省いて 名前と 数だけに する（1280 の はばに 14こまで 入る）。
+                それより せまい 画面では 横に 動かせて、選んだ 札は 見える 所に 入る。
+              */}
+              <nav
+                aria-label={t("select.areaNav")}
+                className="pretty-scroll pointer-events-auto flex min-w-0 items-stretch gap-1.5 overflow-x-auto px-1 pt-1 pb-1"
+              >
+                {townAreas.map((area) => {
+                  const on = area.id === activeArea;
+                  const prog = areaProgress(area);
+                  // 次に 遊ぶ ステージが ある エリアに 水色の 印（1つだけ）
+                  const hasNext = area.spots.some((s) => s.isNew && !s.cleared);
+                  return (
+                    <button
+                      key={area.id}
+                      type="button"
+                      aria-pressed={on}
+                      ref={(el) => {
+                        areaTabRefs.current[area.id] = el;
+                      }}
+                      onClick={() => selectArea(area.id)}
+                      data-testid={`area-tab-${area.id}`}
+                      data-next={hasNext}
+                      title={t(area.subKey)}
+                      className={`relative flex items-center justify-center rounded-full border-2 pt-1.5 pb-1 text-left text-xs font-extrabold transition ${
+                        on ? "shrink-0 gap-1.5 px-3" : "@container min-w-[4.25rem] flex-1 px-1"
+                      } ${
+                        on
+                          ? "border-white bg-[#11666b] text-white shadow"
+                          : `border-white bg-[#f6fcff] text-[#174e5b] hover:-translate-y-0.5`
+                      }`}
+                    >
+                      <img
+                        src={`${BASE}${area.iconImg}`}
+                        alt=""
+                        className={`shrink-0 ${on ? "h-7 w-7" : "mr-1 hidden h-6 w-6 @min-[5.1rem]:block"}`}
+                      />
+                      {/* 選んで いない 札の 印は 左下（せまい 札でも 名前の 字に 重ならない） */}
+                      <AreaMark area={area} at={on ? "-top-1 -left-1" : "bottom-0 left-0.5"} />
+                      <span
+                        className={`flex leading-tight ${on ? "items-center gap-1.5" : "flex-col items-end gap-0.5"}`}
                       >
-                        {/* 選んで いない 札は 絵を 小さく し、数を 名前の 下に 置く（12の 札が 1280 の はばに 入る） */}
-                        <img
-                          src={`${BASE}${area.iconImg}`}
-                          alt=""
-                          className={`${on ? "h-6 w-6" : "h-4 w-4"} shrink-0`}
-                        />
-                        <AreaMark area={area} />
-                        <span
-                          className={`flex leading-tight ${on ? "items-center gap-1.5" : "flex-col items-start gap-0.5"}`}
-                        >
+                        <span className="whitespace-nowrap">
                           <RubyText text={t(area.badgeKey)} />
-                          <span
-                            className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none font-black ${
-                              on ? "bg-white/25 text-white" : "bg-[#5c463a] text-white"
-                            }`}
-                          >
-                            {prog.done}/{prog.total}
-                          </span>
                         </span>
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
+                        {/* 選んだ 札にだけ エリアの 名前（入社の 日 など）を 出す */}
+                        {on && (
+                          <span className="whitespace-nowrap">
+                            <RubyText text={t(area.subKey)} />
+                          </span>
+                        )}
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none font-black ${
+                            on ? "bg-white/25 text-white" : "bg-[#5c463a] text-white"
+                          }`}
+                        >
+                          {prog.done}/{prog.total}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
               {/* 1日の 時計（今の エリアが 1日目などの 日に 入る とき。押すと その ステージを 選ぶ。12 §7-2） */}
               {activeDay && (
                 <div

@@ -72,6 +72,7 @@ test("町の 場所の ピンを 押すと カードが 出て、ずかんに �
     .toEqual(expect.arrayContaining(BASHO.map(([id]) => `why-basho-${id}`)));
   // 「この 場面の ことば」が 出て いたら 閉じて、町だけの 写真に する
   // 遅い CI では 札が あとから 出る ことが あるので、出たら 閉じる を しばらく くり返す
+  // 全部の ことばに 答えないと 閉じられない（2026-12-21）ので、答える 時間も 入れて 長めに 待つ
   const preview = page.getByTestId("word-preview-go");
   await expect
     .poll(
@@ -79,7 +80,7 @@ test("町の 場所の ピンを 押すと カードが 出て、ずかんに �
         if (await preview.isVisible()) await passWordPreview(page).catch(() => {});
         return page.getByTestId("word-preview").count();
       },
-      { timeout: 90000, intervals: [1000] }, // 全部の ことばに 印を 付ける 分、時間が かかる
+      { timeout: 150_000, intervals: [1000] },
     )
     .toBe(0);
   await page.waitForTimeout(3000);

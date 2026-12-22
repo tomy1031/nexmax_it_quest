@@ -3,6 +3,15 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { usePlay } from "@/stages/play-store";
 import { useLayout } from "@/three/layout";
+import { useGame } from "@/lib/store";
+import {
+  endMyFace,
+  faceLookOffset,
+  findFaceShot,
+  MY_FACE_FOV,
+  myFace,
+  myFaceOn,
+} from "@/three/my-face";
 import { cameraAim, cameraRest, cameraShake, cameraSnap, player } from "@/three/player";
 
 /** カメラの左右の向き（キーで歩くときの向きにも使う）。 */
@@ -17,7 +26,7 @@ export const liveCamera = { current: null as THREE.Camera | null };
  * 歩いても、カメラの向きは勝手に回さない。向きを戻すのは、場面が変わって自分を置きなおしたときだけ。
  */
 export function CameraRig() {
-  const { camera, gl } = useThree();
+  const { camera, gl, scene } = useThree();
   const focus = usePlay((s) => s.focus);
   const look = useRef(new THREE.Vector3(0, 1.4, 0));
   const drag = useRef({ active: false, x: 0, y: 0, yawOffset: 0, pitch: 0 });
@@ -27,6 +36,7 @@ export function CameraRig() {
   useEffect(() => {
     const el = gl.domElement;
     const down = (e: PointerEvent) => {
+      endMyFace();
       drag.current.active = true;
       drag.current.x = e.clientX;
       drag.current.y = e.clientY;
@@ -75,6 +85,8 @@ export function CameraRig() {
   /** 前の フレームで 足した ゆれ（次の フレームの はじめに もどす）。 */
   const shakeOff = useRef(new THREE.Vector3());
   const desiredLook = useRef(new THREE.Vector3());
+  /** 前の フレームで 自分の 顔を 見せて いたか（切りかわる ときは なめらかに 動かさない）。 */
+  const wasFace = useRef(false);
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
@@ -148,6 +160,27 @@ export function CameraRig() {
         }
       }
     }
+    // 自分の 顔を 見せる 短い 時間（src/three/my-face.ts）。場面を 置きなおした こまは 位置が 決まってから
+    let face = !cameraSnap.pending && myFaceOn() && !myFace.covered;
+    if (face && !myFace.shot) {
+      myFace.shot = findFaceShot(scene, camera, useGame.getState().avatar.height);
+      if (!myFace.shot) {
+        endMyFace();
+        face = false;
+      }
+    }
+    if (face && myFace.shot) {
+      desired.current.copy(myFace.shot.pos);
+      desiredLook.current.copy(myFace.shot.head);
+      desiredLook.current.y += faceLookOffset(usePlay.getState().line !== null);
+      fov = MY_FACE_FOV;
+    }
+    if (face !== wasFace.current && !cameraSnap.pending) {
+      camera.position.copy(desired.current);
+      look.current.copy(desiredLook.current);
+      cam.fov = fov;
+    }
+    wasFace.current = face;
     if (cameraSnap.pending) {
       // 場面が変わって自分を置きなおしたときだけ、見回した向きを戻す
       drag.current.yawOffset = 0;

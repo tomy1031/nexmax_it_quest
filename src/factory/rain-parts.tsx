@@ -256,7 +256,9 @@ export function DelayTicker({
         <boxGeometry args={[width + 0.1, 0.34, 0.06]} />
         <meshStandardMaterial color="#1a1a1e" />
       </mesh>
+      {/* 後ろの 板の 面から 少し 前に 出す（同じ 面だと ちらついて 字が 欠ける） */}
       <CanvasPanel
+        position={[0, 0, 0.012]}
         width={width}
         height={0.28}
         ppm={520}

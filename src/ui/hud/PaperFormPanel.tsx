@@ -39,13 +39,13 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
 
   return (
     <div
-      className="pop text-ink flex max-h-[96vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#d9cbb3] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#d9cbb3] bg-[#fffdf7] shadow-2xl"
       data-testid="yform"
       data-mode={mode ?? "tennyu"}
       data-passed={passed ? "1" : "0"}
     >
       <header
-        className="flex items-center gap-3 px-4 py-2 text-white sm:pr-36"
+        className="flex items-center gap-3 px-4 py-2 text-white"
         style={{ background: spec.color }}
       >
         <span aria-hidden className="text-2xl">

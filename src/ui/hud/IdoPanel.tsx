@@ -52,7 +52,7 @@ function parseMode(mode: string): IdoMode {
 function Phone({ place, children }: { place: IdoPlace; children: React.ReactNode }) {
   return (
     <div
-      className="pop text-ink flex h-[min(88vh,700px)] w-full max-w-[400px] flex-col overflow-hidden rounded-[40px] border-[10px] border-[#2d2a33] bg-[#fffdf7] shadow-[0_18px_44px_rgba(40,30,30,0.35)]"
+      className="pop text-ink flex h-[min(88vh,var(--panel-h),700px)] w-full max-w-[400px] flex-col overflow-hidden rounded-[40px] border-[10px] border-[#2d2a33] bg-[#fffdf7] shadow-[0_18px_44px_rgba(40,30,30,0.35)]"
       data-testid="ido-phone"
     >
       <header className="flex items-center gap-2 bg-[linear-gradient(90deg,#1f4f7a,#2f6f9a)] px-4 pt-3 pb-2.5 text-white">

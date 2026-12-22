@@ -58,7 +58,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "own"
         },
         {
           "t": "say",
@@ -263,7 +263,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "own"
         },
         {
           "t": "say",
@@ -887,7 +887,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "say",

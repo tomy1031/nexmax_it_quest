@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { FLAT, glowMaterial } from "@/factory/kit";
+import { box, FLAT, glowMaterial, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Clouds, Prop, SkyDome } from "@/factory/props";
 import { HorizonBackdrop } from "@/factory/surface-textures";
@@ -12,7 +12,7 @@ import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
-import { cineShot, useCinematic, type CineKey } from "@/stages/ses/cinematic";
+import { cineShot, useCinematic, writeShot, type CineKey } from "@/stages/ses/cinematic";
 import { ElevatorOverlay } from "@/stages/ses/ElevatorOverlay";
 import { cityGeometry } from "@/stages/ses/neon-parts";
 import { NyukanshoNeck, usePassLost } from "@/stages/ses/nyukansho";
@@ -66,6 +66,7 @@ import {
   RULE_Z,
   SEAT_STAND_Z,
   SHELF,
+  SIDE_GLASS,
   TABLE,
   WHITEBOARD,
 } from "@/stages/ses/office30-parts";
@@ -159,6 +160,19 @@ const WINDOW_VIEW: CineKey[] = [
   { t: 4.6, pos: WINDOW_SHOT.pos, look: WINDOW_SHOT.look, fov: 55 },
 ];
 
+/** ドアの アップの さいごの 形（ドアと カードを 読む 機械）。 */
+const DOOR_SHOT: Shot = {
+  pos: [DOOR_X + 1.55, 1.85, 6.2],
+  look: [DOOR_X + 0.2, 0.95, OFFICE.maxZ],
+  fov: 64,
+};
+/** はじめの 見せ場: ガラスの ドアごしに 30階の 窓と 町を 見て、ドアの 前まで 下がる。 */
+const DOOR_OPENING: CineKey[] = [
+  { t: 0, pos: [DOOR_X - 0.22, 1.55, 4.42], look: [DOOR_X + 3.4, 0.7, -4], fov: 60 },
+  { t: 2.4, pos: [DOOR_X - 0.18, 1.6, 4.55], look: [DOOR_X + 3.1, 0.75, -4], fov: 58 },
+  { t: 4.6, pos: DOOR_SHOT.pos, look: DOOR_SHOT.look, fov: DOOR_SHOT.fov },
+];
+
 /** カメラが 出ない 範囲（ろうかに いる 間と、部屋に 入った あと）。 */
 const HALL_BOUNDS = {
   minX: HALLWAY.minX + 0.15,
@@ -198,7 +212,7 @@ export function NeonOfficeScene() {
   const sectionId = usePlay((s) => s.sectionId);
   const shots = useMemo<Record<string, Shot>>(
     () => ({
-      door: { pos: [DOOR_X + 1.55, 1.85, 6.2], look: [DOOR_X + 0.2, 0.95, OFFICE.maxZ], fov: 64 },
+      door: inside ? DOOR_SHOT : cineShot(DOOR_OPENING),
       window: { pos: [...WINDOW_SHOT.pos], look: [...WINDOW_SHOT.look], fov: WINDOW_SHOT.fov },
       photo: {
         // 写真が 画面の 下の 方に 来る（上の 判定の 札と 赤い 枠が 重ならない）
@@ -242,7 +256,7 @@ export function NeonOfficeScene() {
         fov: 46,
       },
     }),
-    [],
+    [inside],
   );
   useSceneLayout({
     anchors: {
@@ -573,7 +587,19 @@ export function NeonOfficeScene() {
       <WalkSurface size={[13, 11]} center={[0, 1.2]} />
 
       {/* 入口の ドア（V7。横に すべって 開く）と カードを 読む 機械 */}
-      <SlidingDoor open={doorOpen} />
+      <SlidingDoor open={doorOpen} glass={glassMat} />
+      <mesh
+        position={[
+          (SIDE_GLASS.x0 + SIDE_GLASS.x1) / 2,
+          (SIDE_GLASS.y0 + DOOR_H) / 2,
+          OFFICE.maxZ + 0.1,
+        ]}
+        material={glassMat}
+        raycast={() => null}
+      >
+        <planeGeometry args={[SIDE_GLASS.x1 - SIDE_GLASS.x0, DOOR_H - SIDE_GLASS.y0]} />
+      </mesh>
+      {!inside && <DoorOpening shot={shots.door!} />}
       <mesh position={[READER[0], READER[1] + 0.02, READER[2] + 0.012]} raycast={() => null}>
         <planeGeometry args={[0.08, 0.08]} />
         <meshBasicMaterial
@@ -837,9 +863,43 @@ export function NeonOfficeScene() {
   );
 }
 
-/** 横に すべって 開く ドア（ろうかの がわ）。 */
-function SlidingDoor({ open }: { open: boolean }) {
+/**
+ * 台本の アップ door の 間に、カメラを 動かす（1回だけ）。アップを 始める・やめるのは 台本。
+ * ことばの 予告の 間は 止める。「動きを へらす」設定では、さいごの 形だけを 見せる。
+ */
+function DoorOpening({ shot }: { shot: Shot }) {
+  const t = useRef(0);
+  const end = DOOR_OPENING[DOOR_OPENING.length - 1]!.t;
+  useFrame((_, dt) => {
+    if (t.current > end) return;
+    const play = usePlay.getState();
+    if (play.wordPreview) return;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    // アップが おわって いたら、つぎの ための さいごの 形に する
+    if (still || (t.current > 0 && play.focus !== "door")) t.current = end;
+    if (play.focus === "door" || t.current >= end) {
+      writeShot(shot, DOOR_OPENING, t.current);
+      t.current += Math.min(dt, 0.05) + (t.current >= end ? 1 : 0);
+    }
+  });
+  return null;
+}
+
+/** 横に すべって 開く ガラスの ドア（木の 枠。ろうかの がわ）。 */
+function SlidingDoor({ open, glass }: { open: boolean; glass: THREE.Material }) {
   const ref = useRef<THREE.Group>(null);
+  const frame = useMemo(
+    () =>
+      merge([
+        ...[-1, 1].map((k) =>
+          box(0.1, DOOR_H, 0.05, "#c9a27a", { pos: [k * (DOOR_W / 2 - 0.05), DOOR_H / 2, 0] }),
+        ),
+        box(DOOR_W, 0.2, 0.05, "#c9a27a", { pos: [0, 0.1, 0] }),
+        box(DOOR_W, 0.12, 0.05, "#c9a27a", { pos: [0, DOOR_H - 0.06, 0] }),
+      ]),
+    [],
+  );
+  useEffect(() => () => frame.dispose(), [frame]);
   const closedX = DOOR_X;
   const openX = DOOR_X - DOOR_W + 0.05;
   useFrame((_, dt) => {
@@ -850,14 +910,9 @@ function SlidingDoor({ open }: { open: boolean }) {
   });
   return (
     <group ref={ref} position={[open ? openX : closedX, 0, OFFICE.maxZ + 0.24]}>
-      <mesh position={[0, DOOR_H / 2, 0]} raycast={() => null}>
-        <boxGeometry args={[DOOR_W, DOOR_H, 0.05]} />
-        <meshStandardMaterial color="#c9a27a" />
-      </mesh>
-      {/* 細い ガラスの 窓と 取っ手 */}
-      <mesh position={[0.25, 1.35, 0.03]} raycast={() => null}>
-        <planeGeometry args={[0.14, 0.8]} />
-        <meshStandardMaterial color="#cfe7f3" />
+      <mesh geometry={frame} material={FLAT} raycast={() => null} />
+      <mesh position={[0, DOOR_H / 2, 0]} material={glass} raycast={() => null}>
+        <planeGeometry args={[DOOR_W - 0.18, DOOR_H - 0.3]} />
       </mesh>
       <mesh position={[0.4, 1.0, 0.04]} raycast={() => null}>
         <boxGeometry args={[0.03, 0.3, 0.03]} />

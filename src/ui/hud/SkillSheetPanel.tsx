@@ -32,6 +32,7 @@ import {
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { HEAD } from "@/three/chibi";
+import { useWornAvatar } from "@/stages/wear";
 import { Chibi } from "@/three/Chibi";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
@@ -69,7 +70,8 @@ const EXAMPLE = exampleSheet();
  * 見本（奥田さん）の ときは 出さない。動かないので、描くのは 変わった ときだけ（frameloop demand）。
  */
 function AvatarFace({ size = 96 }: { size?: number }) {
-  const avatar = useGame((s) => s.avatar);
+  // いま 着て いる 服で 写す（まだ 服を 選んで いない 人が 寝巻きで 写らない）
+  const avatar = useWornAvatar();
   const k = avatar.height / 168;
   const y = (HEAD.y + 0.02) * k * 1.2;
   return (
@@ -88,7 +90,11 @@ function AvatarFace({ size = 96 }: { size?: number }) {
         <hemisphereLight args={["#fffdf7", "#ffe4d4", 1.7]} />
         <directionalLight position={[1.5, 3, 3]} intensity={1.3} />
         <Suspense fallback={null}>
-          <Chibi config={{ ...avatar, bag: false, bagStyle: "none" }} motion="idle" />
+          <Chibi
+            config={{ ...avatar, bag: false, bagStyle: "none" }}
+            motion="idle"
+            shadow={false}
+          />
         </Suspense>
       </Canvas>
     </div>
@@ -279,7 +285,7 @@ export function SkillSheetPaper({
 export function SkillSheetPanel({ mode, onDone }: { mode?: string; onDone: () => void }) {
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-1 sm:p-3"
+      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3"
       data-testid="skillsheet"
       data-mode={mode === "write" ? "write" : mode?.startsWith("genba:") ? "genba" : "example"}
     >

@@ -111,7 +111,8 @@ export function PlatformScene({ placeId }: { placeId: string }) {
       },
     ],
     shots: {
-      "led-boards": { pos: [0, 1.9, 9.5], look: [0, 2.55, 4], fov: 42 },
+      // 手前の 方面の 看板で 電光掲示板の 上が かくれない 高さから 見る
+      "led-boards": { pos: [0, 1.62, 9.5], look: [0, 2.5, 4], fov: 42 },
       "station-name": { pos: [1.2, 1.7, -3], look: [TRACK_X + 1.85, 1.5, -6], fov: 50 },
     },
     triggers: [],
@@ -140,12 +141,16 @@ export function PlatformScene({ placeId }: { placeId: string }) {
 
   useEffect(() => {
     const timers: number[] = [];
+    let doorChime = 0;
     const later = (fn: () => void, ms: number) => {
       timers.push(window.setTimeout(fn, ms));
     };
     const off = onFx((id) => {
       if (id === "trains-arrive") {
-        later(() => playSfx("chime"), 300);
+        playSfx("train-in");
+        // 電車が 止まって、ドアが 開く ころに 鳴らす
+        doorChime = window.setTimeout(() => playSfx("chime"), 5600);
+        timers.push(doorChime);
         setTrainsIn(true);
       }
       if (id === "trains-leave") {
@@ -157,6 +162,7 @@ export function PlatformScene({ placeId }: { placeId: string }) {
         }, 3200);
       }
       if (id === "board" || id === "board-wrong") {
+        window.clearTimeout(doorChime);
         const side = lastClicked.current;
         const x = side === "left" ? -TRACK_X : TRACK_X;
         placePlayer(x, player.pos.z, side === "left" ? -Math.PI / 2 : Math.PI / 2);
@@ -259,8 +265,8 @@ export function PlatformScene({ placeId }: { placeId: string }) {
       )}
       {delay && (
         <>
-          <DelayTicker position={[0, 2.02, 4.04]} width={4.6} text={delay} />
-          <WordSpot word="chien" position={[0, 2.02, 4.1]} size={[4.6, 0.3]} />
+          <DelayTicker position={[0, 1.97, 4.04]} width={4.6} text={delay} />
+          <WordSpot word="chien" position={[0, 1.97, 4.1]} size={[4.6, 0.3]} />
           <Crowd people={DELAY_PEOPLE} />
         </>
       )}

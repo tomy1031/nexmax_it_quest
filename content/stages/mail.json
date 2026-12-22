@@ -25,7 +25,7 @@
       "spawn": "elevator",
       "words": ["nittei", "tsugou", "uchiawase"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -96,7 +96,7 @@
       "spawn": "elevator",
       "words": ["kenmei", "atena", "sama", "kouho"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -185,7 +185,7 @@
       "spawn": "elevator",
       "words": ["kouho", "kenmei"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "objective",
           "text": "自分の 席で メールを 書こう",
@@ -265,7 +265,7 @@
       "spawn": "elevator",
       "words": ["shochi", "nittei"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",

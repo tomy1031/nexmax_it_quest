@@ -1,6 +1,7 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Suspense, useRef } from "react";
 import type * as THREE from "three";
+import { plazaLook } from "@/lib/outfit";
 import { useSettings, type AvatarConfig } from "@/lib/store";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
@@ -52,7 +53,7 @@ export function StageAvatarOverlay({
         }}
       >
         <Suspense fallback={null}>
-          <Chibi config={avatar} motion={motion} expression={expression} probe />
+          <Chibi config={plazaLook(avatar)} motion={motion} expression={expression} probe />
         </Suspense>
       </group>
 

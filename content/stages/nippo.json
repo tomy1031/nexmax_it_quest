@@ -24,7 +24,7 @@
       "spawn": "elevator",
       "words": ["teiji", "issue"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -140,7 +140,7 @@
       "spawn": "elevator",
       "words": ["nippo", "ashita", "komaru"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "objective",
           "text": "自分の 席で 日報を 書こう",
@@ -179,7 +179,7 @@
       "spawn": "elevator",
       "words": ["osakini", "otsukaresama"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",

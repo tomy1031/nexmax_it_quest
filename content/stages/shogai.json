@@ -27,7 +27,7 @@
       "spawn": "elevator",
       "words": ["honban", "shogai", "renraku", "hokoku"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "me", "text": "昨日、Aobaの 予約の ページが 公開されました。" },
         { "t": "say", "who": "me", "text": "今日も がんばります！" },
         {
@@ -142,7 +142,7 @@
       "spawn": "elevator",
       "words": ["saigen", "haba", "yoyaku"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "objective",
           "text": "自分の 席で 本番の サイトを 開こう",
@@ -180,7 +180,7 @@
       "spawn": "elevator",
       "words": ["issue", "juyodo", "bug"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "my-desk" },
         {
           "t": "say",
@@ -212,7 +212,7 @@
       "spawn": "elevator",
       "words": ["pull-request", "kakunin"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "30分 たちました。" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "直しました。プルリクエストを 見て ください。" },
@@ -254,7 +254,7 @@
       "spawn": "elevator",
       "words": ["owabi", "meiwaku", "okyakusama"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "最後に、山本社長に メールを 送りましょう。" },
         { "t": "say", "who": "hendy", "text": "おわびと、直した ことの 報告です。" },

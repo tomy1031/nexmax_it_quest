@@ -29,6 +29,7 @@ import { NMChat } from "@/ui/hud/NMChat";
 import { CommuteGuide } from "@/ui/hud/CommuteGuide";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
+import { wornNow } from "@/stages/wear";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
 import { BASHO, isBasho, NAZE, whyById } from "@/lib/whys";
 import { WordBook } from "@/ui/hud/WordBook";
@@ -102,7 +103,7 @@ export function Menu({
   const back = () => {
     if (view === "list") return onClose();
     // 「決定」を 押さずに 閉じても、着がえた 服を 台本に 知らせる
-    if (view === "avatar") questEvents.emit(outfitEvent(useGame.getState().avatar.outfit));
+    if (view === "avatar") questEvents.emit(outfitEvent(wornNow().outfit));
     setView("list");
   };
 

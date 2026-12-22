@@ -21,8 +21,9 @@ import { JpMany, JpProp, type JpPlace } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
 import { LAPTOP_SCREEN, LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { ContactShadow, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
+import { SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
+import { sceneDay } from "@/lib/season";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { BosaiParts } from "@/stages/stage2/bosai-parts";
@@ -54,6 +55,18 @@ import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
 import { TicketParts } from "@/stages/stage2/ticket-parts";
 import { TICKET_SHOTS } from "@/stages/stage2/ticket-shots";
 import { KishaOfficeParts } from "@/stages/stage2/kisha-office-parts";
+import { officeDay } from "@/stages/stage2/office-day";
+import {
+  GreySky,
+  OFFICE_TONES,
+  OfficeCrew,
+  OfficeDayProps,
+  CREW,
+  START_AT,
+  TABLE_BLOCK,
+  WindowRain,
+  type OfficeTone,
+} from "@/stages/stage2/office-day-parts";
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
@@ -107,6 +120,8 @@ const BLOCKS: Rect[] = [
   // 手前の かべ: ソファ・植木の 仕切り・福利厚生リフレッシュコーナー
   { minX: -5.5, maxX: -2.0, minZ: 4.0, maxZ: 4.5 },
   { minX: -0.35, maxX: 1.55, minZ: 4.1, maxZ: 4.5 },
+  // 手前の かべ: みんなの 台（おみやげ・花）
+  TABLE_BLOCK,
 ];
 
 /** つくえ（2人が 向かい合う 机）の まん中（x）。 */
@@ -253,17 +268,18 @@ function useWaiting(id: string): boolean {
 }
 
 /** 窓と空の板の間に収め、室内と同じ1回の描画にまとめる。 */
-function skyline(low: boolean, evening: boolean) {
+function skyline(low: boolean, city: OfficeTone["city"]) {
   const heights = [
     0.38, 0.68, 0.5, 0.4, 0.83, 0.53, 0.34, 0.56, 0.47, 0.74, 0.52, 0.39, 0.64, 0.43,
   ];
-  const colors = evening ? ["#997b9c", "#bf9093", "#72769b"] : ["#9bbfd3", "#c2dce3", "#85a7c3"];
+  const colors = city.towers;
+  const lights = city.litEvery > 0;
   return heights.flatMap((h, i) => {
     const z = (i - 6.5) * 0.72;
     const tower = box(0.06, h, 0.69, colors[i % 3]!, { pos: [-7.07, 0.9 + h / 2, z] });
-    if (low && (!evening || i % 2)) return [tower];
+    if (low && (!lights || i % 2)) return [tower];
     const floors = Array.from({ length: Math.floor(h / 0.12) }, (_, j) =>
-      box(0.012, 0.045, 0.53, evening && (i + j) % 3 === 0 ? "#ffe099" : "#d6edf4", {
+      box(0.012, 0.045, 0.53, lights && (i + j) % city.litEvery === 0 ? city.lit : city.glass, {
         pos: [-7.034, 0.9 + h - 0.08 - j * 0.12, z],
       }),
     );
@@ -362,7 +378,7 @@ function officeTrim(low: boolean) {
 }
 
 /** 大きな窓の外に貼る青空とふわふわ雲（bg-sky-clouds.webp をそのまま活かす軽量背景）。 */
-function OfficeWindowSky({ evening }: { evening: boolean }) {
+function OfficeWindowSky({ tint }: { tint: string }) {
   const sky = useTexture(`${import.meta.env.BASE_URL}img/ui/bg-sky-clouds.webp`);
   useMemo(() => {
     sky.colorSpace = THREE.SRGBColorSpace;
@@ -370,15 +386,19 @@ function OfficeWindowSky({ evening }: { evening: boolean }) {
   return (
     <mesh position={[-7.16, 1.85, 0]} rotation={[0, Math.PI / 2, 0]} raycast={() => null}>
       <planeGeometry args={[10.4, 2.05]} />
-      <meshBasicMaterial map={sky} color={evening ? "#ffbe8c" : "#ffffff"} />
+      <meshBasicMaterial map={sky} color={tint} />
     </mesh>
   );
 }
 
 export function OfficeFloorScene() {
+  // その日の ようす（天気・時間・季節の かざり・社員の いる 所・はじめに 立つ 所。office-day.ts）
+  const stageId = usePlay((s) => s.stageId);
+  const sectionId = usePlay((s) => s.sectionId);
+  const day = useMemo(() => officeDay(stageId ?? "", sectionId, sceneDay()), [stageId, sectionId]);
   useSceneLayout({
     anchors: {
-      elevator: { pos: [3.2, 0, 2.1], yaw: -Math.PI / 2 },
+      elevator: START_AT[day.start]!,
       // 地震の そなえ（自分の 席）
       ...BOSAI_ANCHORS,
       // はじめての 給料明細（自分の 席）
@@ -426,7 +446,6 @@ export function OfficeFloorScene() {
   });
 
   const line = usePlay((s) => s.line);
-  const stageId = usePlay((s) => s.stageId);
   const testerActive = useTester((s) => s.active);
   const hendyState = useTester((s) => s.hendyState);
   const showHendy = useWaiting("hendy");
@@ -444,10 +463,11 @@ export function OfficeFloorScene() {
   // 有給休暇: パソコンの 画面と かべの 画面は yukyu-parts.tsx が 出す
   const yukyu = stageId === "yukyu";
   const kintaiOut = useKintaiScene((s) => s.out);
-  const evening = stageId === "nippo" || (kintai && kintaiOut);
+  const skyKind = kintai && kintaiOut ? "sunset" : day.sky;
+  const evening = skyKind === "sunset";
+  const tone = OFFICE_TONES[skyKind];
   const closing = stageId === "nippo" || kintai;
   // 会社の 電話: ヘンディさんは 会議中（もどる 場面まで 席に いない）。もどったら 折り返しの 電話を かける
-  const sectionId = usePlay((s) => s.sectionId);
   const denwaStage = stageId === "denwa" || stageId === "denwa-adv";
   // 電話の 取り次ぎ（2日目の 朝）: お礼の あと、ヘンディさんは 下の コンビニへ（台本の fx で もどる）
   const toritsugi = stageId === "toritsugi";
@@ -513,7 +533,7 @@ export function OfficeFloorScene() {
   const geo = useMemo(
     () =>
       merge([
-        ...skyline(low, evening),
+        ...skyline(low, tone.city),
         ...officeTrim(low),
         // 仕事の掲示板は青緑、お茶のコーナーは木の色でひとまとまりにする。
         box(4.1, 3.24, 0.012, "#457c7c", { pos: [-1.34, 1.62, -4.891] }),
@@ -545,13 +565,12 @@ export function OfficeFloorScene() {
         box(0.03, 0.09, 10, "#f2ebe0", { pos: [-6.89, 0.045, 0] }),
         box(0.03, 0.09, 10, "#f2ebe0", { pos: [6.89, 0.045, 0] }),
       ]),
-    [low, evening],
+    [low, tone],
   );
 
   // 光のラインと机の上の照明は、光源や反射処理を足さず1回で描く。
   const lightStrips = useMemo(() => {
-    const accent = evening ? "#ffc281" : "#8dd5ca";
-    const white = evening ? "#ffe2ab" : "#fff8e9";
+    const { accent, lamp: white } = tone;
     return merge([
       ...(!low ? [box(3.11, 0.018, 0.025, white, { pos: [2.28, 2.61, -4.72] })] : []),
       box(4.06, 0.045, 0.018, accent, { pos: [-1.34, 2.94, -4.87] }),
@@ -569,7 +588,7 @@ export function OfficeFloorScene() {
         ]),
       ]),
     ]);
-  }, [evening, low]);
+  }, [tone, low]);
 
   const clutter = useMemo(
     () =>
@@ -585,20 +604,16 @@ export function OfficeFloorScene() {
 
   return (
     <>
-      <hemisphereLight args={[evening ? "#ffe3d9" : "#f3faff", "#ffdfc9", evening ? 1.57 : 1.92]} />
-      <directionalLight
-        position={[-6, evening ? 2.8 : 5, 2]}
-        intensity={evening ? 1.46 : 1.85}
-        color={evening ? "#ffb770" : "#fff1d9"}
-      />
+      <hemisphereLight args={tone.hemi} />
+      <directionalLight position={tone.sun.pos} intensity={tone.sun.power} color={tone.sun.color} />
       <directionalLight position={[3, 2, -4]} intensity={0.55} color="#e3efff" />
-      <color attach="background" args={[evening ? "#ffe5cc" : "#d8f2ff"]} />
+      <color attach="background" args={[tone.bg]} />
       <mesh geometry={geo} material={FLAT} />
       <mesh geometry={lightStrips} raycast={() => null}>
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
       {/* 軽量な寄せ木＋壁の陰影（AO）＋窓の日だまり＋家具の接地影 */}
-      <OfficeDesign room="office" evening={evening} />
+      <OfficeDesign room="office" evening={evening} sunny={tone.beam !== null} />
       <WallAoStrip position={[0, -4.88]} length={14} depth={0.46} rotationY={0} opacity={0.44} />
       <WallAoStrip
         position={[0, 4.88]}
@@ -621,24 +636,25 @@ export function OfficeFloorScene() {
         rotationY={-Math.PI / 2}
         opacity={0.42}
       />
-      {/* 左の大きな窓から床へ差し込むやわらかな日だまり（夕方はオレンジ色） */}
+      {/* 左の大きな窓から床へ差し込むやわらかな日だまり（夕方はオレンジ色。くもり・雨は 無い） */}
       {!low &&
+        tone.beam &&
         [-2.2, 0.2, 2.6].map((z) => (
           <SunbeamPatch
             key={z}
             position={[-3.4, z]}
             size={[6.4, 2.1]}
             rotationY={0.04}
-            color={evening ? "#ffd094" : "#fff2c2"}
-            opacity={evening ? 0.28 : 0.2}
+            color={tone.beam!.color}
+            opacity={tone.beam!.opacity}
           />
         ))}
-      {!low && (
+      {!low && tone.beam && (
         <SunbeamPatch
           position={[1.8, 2.2]}
           size={[4.4, 2.2]}
           rotationY={0.04}
-          color={evening ? "#ffd094" : "#fff2c2"}
+          color={tone.beam.color}
           opacity={0.16}
         />
       )}
@@ -649,17 +665,24 @@ export function OfficeFloorScene() {
       <ScreenBank items={SCREENS} />
       <WalkSurface size={[14, 10]} center={[0, 0]} />
 
-      {/* 窓の 外（bg-sky-clouds.webp の青空とふわふわ雲） */}
-      <Suspense
-        fallback={
-          <mesh position={[-7.16, 1.85, 0]} rotation={[0, Math.PI / 2, 0]}>
-            <planeGeometry args={[10.4, 2.05]} />
-            <meshBasicMaterial color={evening ? "#ffc08a" : "#78d4ff"} />
-          </mesh>
-        }
-      >
-        <OfficeWindowSky evening={evening} />
-      </Suspense>
+      {/* 窓の 外（晴れの 日は bg-sky-clouds.webp の青空とふわふわ雲。くもり・雨は 灰色の 雲） */}
+      {tone.sky ? (
+        <Suspense
+          fallback={
+            <mesh position={[-7.16, 1.85, 0]} rotation={[0, Math.PI / 2, 0]}>
+              <planeGeometry args={[10.4, 2.05]} />
+              <meshBasicMaterial color={evening ? "#ffc08a" : "#78d4ff"} />
+            </mesh>
+          }
+        >
+          <OfficeWindowSky tint={tone.sky} />
+        </Suspense>
+      ) : (
+        <GreySky rain={skyKind === "rain"} />
+      )}
+      {skyKind === "rain" && <WindowRain />}
+      {/* 季節の かざり・みんなの 台（おみやげ）・自分の 机に ふえて いく 物 */}
+      <OfficeDayProps decor={day.decor} sweets={day.sweets} desk={day.desk} myDeskX={MY_DESK[0]} />
 
       {/* つくえの 島（手前の 列は 人が +z 側、おくの 列は -z 側）。向かい合う 机の 間に 布の 仕切り */}
       <JpMany url="office/steel-desk" at={AT_DESK} />
@@ -715,22 +738,11 @@ export function OfficeFloorScene() {
       {/* 情報セキュリティの 研修では、右の かべの 額の 絵を 外す（研修の ポスターと 同じ 所に なるため） */}
       <Many url="home/wall-art" at={security ? AT_ART.slice(0, 3) : AT_ART} />
 
-      {/* 名前の 無い 社員（座って いる 2人・歩いて いる 1人）。地震の そなえでは bosai-parts.tsx */}
+      {/* 名前の 無い 社員（日によって いる 所が ちがう。office-day-parts.tsx の CREW）。地震の そなえでは bosai-parts.tsx */}
       {!bosai && (
         <Suspense fallback={null}>
-          {[
-            { x: ISLANDS[0]! + DESK_DX[0]!, i: 4 },
-            { x: ISLANDS[1]! + DESK_DX[0]!, i: 7 },
-          ].map((p) => (
-            <group key={p.x} position={[p.x, 0, BACK_Z - 0.85]}>
-              <Chibi
-                config={{ ...npcLook(p.i, "suit"), bag: false }}
-                motion="sitting"
-                phase={p.i * 0.2}
-              />
-            </group>
-          ))}
-          <Strolling />
+          <OfficeCrew crew={day.crew} />
+          {CREW[day.crew]!.stroll && <Strolling />}
           {/* ヘンディさんと 話して いる 社員（話し中の ときだけ 出る） */}
           {testerActive && hendyState === "talking" && (
             <group position={[HENDY_DESK[0] - 0.88, 0, 1.65]} rotation={[0, 1.35, 0]}>
@@ -774,7 +786,6 @@ export function OfficeFloorScene() {
         >
           <group position={[HENDY_DESK[0], 0, 1.6]} rotation={[0, hendyYaw, 0]}>
             <Suspense fallback={null}>
-              <ContactShadow position={[0, 0]} size={[0.82, 0.54]} opacity={0.52} />
               <Chibi
                 config={HENDY}
                 motion={hendyMotion}
@@ -1032,7 +1043,6 @@ function Strolling() {
   });
   return (
     <group ref={ref} position={path[0]}>
-      <ContactShadow position={[0, 0]} size={[0.82, 0.54]} opacity={0.52} />
       <Chibi config={look} motion="walk" holding="coffee" />
     </group>
   );

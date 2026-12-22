@@ -54,7 +54,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -123,7 +123,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -408,7 +408,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -499,7 +499,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -656,7 +656,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "pose",

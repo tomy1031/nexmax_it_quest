@@ -745,7 +745,8 @@
   font-weight: 800;
 }
 
-.nav-map-caption span {
+/* 線の 印が ある 札だけ 横に ならべる（文の 中の ふりがなの 部品まで ならべると、文が ばらばらに 折れる） */
+.nav-map-caption > span:has(> i) {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;

@@ -24,7 +24,7 @@
       "spawn": "elevator",
       "words": ["kaigichu", "denwa"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "今は 午後 2時です。" },
         {
           "t": "objective",
@@ -145,7 +145,7 @@
       "spawn": "elevator",
       "words": ["dengon", "orikaeshi", "bango"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -231,7 +231,7 @@
       "spawn": "elevator",
       "words": ["dengon", "orikaeshi"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",

@@ -25,7 +25,7 @@
       "spawn": "elevator",
       "words": ["orei"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "hello", "text": "4月2日。2日目の 朝です。" },
         {
           "t": "say",
@@ -72,7 +72,7 @@
       "spawn": "elevator",
       "words": ["denwa", "shosho", "horyu", "hazusu", "orikaeshi"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "fx", "id": "hendy-out" },
         { "t": "say", "who": "nexmax", "pose": "listen", "text": "あっ、電話が 鳴って います！" },
         {
@@ -289,7 +289,7 @@
       "spawn": "elevator",
       "words": ["yoken", "toritsugi"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "fx", "id": "hendy-out" },
         {
           "t": "say",

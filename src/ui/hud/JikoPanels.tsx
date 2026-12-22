@@ -178,9 +178,9 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
   const speaking = live?.speakerName ? (live.speakerId ?? `sample:${live.speakerName}`) : null;
 
   return (
-    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3">
+    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 px-3 pt-[var(--hud-bar)] pb-3">
       <div
-        className="pop text-ink flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf8] shadow-2xl"
+        className="pop text-ink flex max-h-[min(92vh,var(--panel-h))] w-full max-w-3xl flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf8] shadow-2xl"
         data-testid="jiko-listen"
         data-state={released ? "released" : state}
       >

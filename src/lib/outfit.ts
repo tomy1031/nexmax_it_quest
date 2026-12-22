@@ -1,4 +1,5 @@
-import type { Outfit } from "@/lib/store";
+import type { WearKind } from "../content/wear-kinds";
+import type { AvatarConfig, CasualStyle, Outfit } from "@/lib/store";
 
 /**
  * 服の 分け（docs/design/12_1日目の流れ.md §1-1-1・§1-1-2）。
@@ -43,4 +44,42 @@ export function outfitBranch<T>(beat: Branches<T>, outfit: Outfit): T[] {
  */
 export function outfitEvent(o: Outfit): string {
   return o === "suit" ? "outfit:suit" : "outfit:other";
+}
+
+/** 台本の wear で 着る 服（src/content/wear-kinds.ts）。 */
+export interface Wear {
+  outfit: WearKind;
+  /** casual の ときの 服の 形（SES の 現場の ジャケット など）。 */
+  style?: CasualStyle;
+}
+
+/** ふだんの 服（色と 形は 学生が 選んだ もの）。会社では サンダルを はかない（content/dress-code.json）。 */
+function everyday(saved: AvatarConfig, office: boolean): AvatarConfig {
+  return {
+    ...saved,
+    outfit: "casual",
+    ...(office && saved.shoeType === "sandal" ? { shoeType: "sneaker" as const } : {}),
+  };
+}
+
+/** ステージの 中で 着て いる 服の 見た目。wear が 無ければ 自分の 服の まま。 */
+export function wornLook(saved: AvatarConfig, wear: Wear | null): AvatarConfig {
+  if (!wear) return saved;
+  const choseSuit = saved.outfit === "suit" && saved.outfitBy === "self";
+  if (wear.outfit === "office") return choseSuit ? saved : everyday(saved, true);
+  if (wear.outfit === "own") {
+    if (choseSuit || ["kigurumi", "aloha", "santa"].includes(saved.outfit)) return saved;
+    return everyday(saved, false);
+  }
+  if (wear.outfit === saved.outfit && !wear.style) return saved;
+  return {
+    ...saved,
+    outfit: wear.outfit,
+    ...(wear.style ? { casualStyle: wear.style } : {}),
+  };
+}
+
+/** 広場・顔写真の 見た目。まだ 服を 選んで いない 人（はじめの 寝巻き）は ふだんの 服で 立つ。 */
+export function plazaLook(saved: AvatarConfig): AvatarConfig {
+  return saved.outfit === "pajama" && saved.outfitBy !== "self" ? everyday(saved, false) : saved;
 }

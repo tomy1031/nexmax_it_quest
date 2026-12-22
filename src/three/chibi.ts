@@ -1,9 +1,10 @@
 import * as THREE from "three";
+import { browColor, drawBrowPair } from "@/three/brows";
+import { EYE_FIT, eyeDesignOf } from "@/three/eye-designs";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { AvatarConfig } from "@/lib/store";
 import {
   CHEEK_COLS,
-  EYEBROW_COLS,
   EYE_SLOTS,
   MOTIFS,
   SIMPLE_EYES,
@@ -511,6 +512,9 @@ onFaceAtlas(() => {
 });
 if (typeof window !== "undefined") void loadFaceAtlas();
 
+/** とじた 目の 線が 細い 表（宝石の 目・たれ目）。 */
+const THIN_CLOSED = ["face_eyes_jewel1", "face_eyes_charm1"];
+
 /** まるい目の高さ（顔の絵の高さに対する わりあい）。tomy さん「目の大きさバランス整えて」（2026-11-23）で 0.2 → 0.16。 */
 const EYE_H = 0.16;
 
@@ -527,6 +531,8 @@ export function drawEyePair(
 ) {
   const eyes = (cfg.eyes ?? "round") as EyeStyle;
   const [sheet, row] = EYE_SLOTS[eyes] ?? ["face_eyes", 0];
+  const { zoom: fit = 1, dx = 0, dy = 0 } = EYE_FIT[eyeDesignOf(cfg).id] ?? {};
+  ey += H * dy;
   const r0 = faceCell("face_eyes", 0, 0);
   const ref = r0?.[3] ?? 81; // まるい目の高さ（表の px）
   const s = (H * EYE_H) / ref;
@@ -542,27 +548,41 @@ export function drawEyePair(
   const baseCol =
     !open || (eyes === "peace" && expr === "normal")
       ? 1
-      : expr === "happy" || eyes === "smile"
+      : expr === "happy" || expr === "tasty" || eyes === "smile"
         ? 2
         : expr === "surprised"
           ? 3
           : expr === "thinking"
             ? 4
-            : 0;
+            : expr === "tired"
+              ? 5
+              : 0;
   for (const sx of [-1, 1]) {
     const col = eyes === "wink" && open && expr === "normal" && sx > 0 ? 2 : baseCol;
+    // つかれた 目（半分 とじる）は、線で 描く 目と もようの 目には 無いので まるい 目の 絵を 使う
+    if (
+      col === 5 &&
+      (cfg.eyeMotif || !faceCell(sheet, 5, row) || SIMPLE_EYES.some((e) => e === eyes))
+    ) {
+      drawFacePart(ctx, "face_eyes", 5, 0, cx + sx * gap, ey, s, {
+        mirror: sx > 0,
+        anchor: [0, 0],
+        irisColor: cfg.eyeColor,
+      });
+      continue;
+    }
     const index = cfg.eyeMotif && cfg.eyeMotif !== "classic" ? MOTIFS.indexOf(cfg.eyeMotif) : -1;
     const variant = index >= 0 && (col === 0 || col === 3 || col === 4);
     const cell = variant ? faceCell("motifs", index % 4, Math.floor(index / 4)) : null;
     if (cell) {
       const width = Math.min(98, 78 * Math.sqrt(cell[2] / cell[3]));
-      const zoom = expr === "surprised" ? 1.09 : expr === "thinking" ? 0.96 : 1;
+      const zoom = fit * (expr === "surprised" ? 1.09 : expr === "thinking" ? 0.96 : 1);
       drawFacePart(
         ctx,
         "motifs",
         index % 4,
         Math.floor(index / 4),
-        cx + sx * gap,
+        cx + sx * (gap + H * dx),
         ey,
         (s * width * zoom) / cell[2],
         {
@@ -581,14 +601,37 @@ export function drawEyePair(
       drawSimpleEye(ctx, eyes, cx + sx * gap, ey, H * 0.131, sx, cfg.eyeColor, expr);
       continue;
     }
+    // まつげの 細い 目も、とじた 目・にこにこの 目は 太い 線の 絵に する（遠くから 線が 消えない）
+    if (
+      (col === 1 || col === 2) &&
+      THIN_CLOSED.includes(sheet) &&
+      eyes !== "laugh" &&
+      eyes !== "wink"
+    ) {
+      drawFacePart(ctx, "face_eyes_cute1", col, 0, cx + sx * gap, ey, s, {
+        mirror: sx > 0,
+        anchor: [0, 0],
+      });
+      continue;
+    }
     const noIris = col === 1 || col === 2 || eyes === "laugh";
-    drawFacePart(ctx, sheet, col, row, cx + sx * gap, ey, se, {
+    drawFacePart(ctx, sheet, col, row, cx + sx * (gap + H * dx), ey, se * (noIris ? 1 : fit), {
       mirror: sx > 0,
       anchor: [0, row],
       irisColor: !noIris ? cfg.eyeColor : undefined,
     });
   }
 }
+
+/** 表情ごとの 口（face_mouth の 列と 行）。ふつうの 顔は 選んだ 口。 */
+const EXPR_MOUTH: Partial<Record<Expression, [col: number, row: number]>> = {
+  happy: [1, 2],
+  surprised: [3, 2],
+  thinking: [1, 3],
+  tasty: [4, 3],
+  tired: [4, 2],
+  troubled: [2, 3],
+};
 
 /** Codex の顔のパーツで顔を描く（docs/codex/face_parts.md）。 */
 function paintFaceParts(
@@ -601,42 +644,26 @@ function paintFaceParts(
 ) {
   const s = (H * EYE_H) / (faceCell("face_eyes", 0, 0)?.[3] ?? 81);
   const cx = W * 0.25;
-  const gap = W * 0.066;
-  const ey = H * 0.559;
+  const gap = W * 0.0585;
+  const ey = H * 0.557;
 
   // ほっぺ（6種類＋なし）
   const cheek = cfg.cheek ?? (cfg.blush === false ? "none" : "round");
   if (cheek !== "none") {
     const cc = CHEEK_COLS[cheek] ?? 0;
-    const alpha = cheek === "freckles" ? 0.85 : cheek === "heart" ? 0.78 : 0.39;
+    const alpha =
+      cheek === "freckles" ? 0.85 : cheek === "heart" ? 0.78 : expr === "tasty" ? 0.62 : 0.39;
     const cScale = cheek === "freckles" ? s * 0.78 : s * 0.72;
     for (const sx of [-1, 1]) {
-      drawFacePart(ctx, "face_cheeks", cc, 0, cx + sx * W * 0.095, H * 0.654, cScale, {
+      drawFacePart(ctx, "face_cheeks", cc, 0, cx + sx * W * 0.098, H * 0.652, cScale, {
         mirror: sx > 0,
         alpha,
       });
     }
   }
 
-  // まゆ（髪の色。びっくりは高い山・考えるは ななめ。ふつう・にこにこは 選んだ形）
-  const baseBrow = EYEBROW_COLS[cfg.eyebrow ?? "soft"] ?? 0;
-  const brow = expr === "surprised" ? 4 : expr === "thinking" ? 5 : baseBrow;
-  const browY = H * (expr === "surprised" ? 0.433 : 0.447);
-  for (const sx of [-1, 1]) {
-    drawFacePart(
-      ctx,
-      "face_mouth",
-      brow,
-      0,
-      cx + sx * gap,
-      browY - (expr === "thinking" && sx > 0 ? H * 0.023 : 0),
-      s * 0.68,
-      {
-        mirror: sx > 0,
-        tint: darker(cfg.hair, 0.85),
-      },
-    );
-  }
+  // まゆ（髪の色。表情では 選んだ 形の まま、高さと かたむきが 動く。src/three/brows.ts）
+  drawBrowPair(ctx, cfg.eyebrow ?? "soft", browColor(cfg.hair), cx, H * 0.447, gap, H, expr);
 
   drawEyePair(ctx, cfg, cx, ey, gap, H, open, expr);
 
@@ -646,7 +673,7 @@ function paintFaceParts(
     ctx.save();
     ctx.fillStyle = "rgba(155, 62, 35, .46)";
     ctx.beginPath();
-    ctx.ellipse(cx, H * 0.619, H * 0.0125, H * 0.0105, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, H * 0.619, H * 0.0145, H * 0.0115, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   } else {
@@ -657,15 +684,8 @@ function paintFaceParts(
 
   // 口（ふつうは 選んだ形、表情があるときは そちらに 切りかえる）
   const baseMouth = MOUTH_SLOTS[cfg.mouth ?? "smile"] ?? [0, 2];
-  const [mc, mr] =
-    expr === "happy"
-      ? [1, 2]
-      : expr === "surprised"
-        ? [3, 2]
-        : expr === "thinking"
-          ? [4, 2]
-          : baseMouth;
-  drawFacePart(ctx, "face_mouth", mc, mr, cx, H * 0.681, s * 1.06);
+  const [mc, mr] = EXPR_MOUTH[expr] ?? baseMouth;
+  drawFacePart(ctx, "face_mouth", mc, mr, cx, H * 0.678, s * 1.12);
 
   // 顔の ワンポイント（ばんそうこう・ほし・ほくろ）
   const mark = cfg.faceMark ?? "none";
@@ -693,7 +713,7 @@ function paintFaceParts(
     }
     ctx.restore();
   } else if (mark === "star") {
-    drawFacePart(ctx, "face_cheeks", 2, 1, cx + W * 0.105, H * 0.625, s * 0.56, { alpha: 0.95 });
+    drawStarSticker(ctx, cx + W * 0.1, H * 0.622, H * 0.03);
   } else if (mark === "mole") {
     ctx.save();
     ctx.fillStyle = "#3a251f";
@@ -702,6 +722,56 @@ function paintFaceParts(
     ctx.fill();
     ctx.restore();
   }
+  // 困った 顔の あせ
+  if (expr === "troubled")
+    drawFacePart(ctx, "face_cheeks", 0, 1, cx + W * 0.112, H * 0.5, s * 0.62, { alpha: 0.95 });
+}
+
+/** ほしの シール（角の まるい 5つの 角の ほし。白い ふち）。 */
+function drawStarSticker(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(0.16);
+  ctx.scale(0.92, 1);
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const k = i % 2 === 0 ? r : r * 0.52;
+    ctx.lineTo(Math.cos(a) * k, Math.sin(a) * k);
+  }
+  ctx.closePath();
+  ctx.lineJoin = "round";
+  ctx.lineWidth = r * 0.62;
+  ctx.strokeStyle = "#fffdf5";
+  ctx.stroke();
+  ctx.lineWidth = r * 0.24;
+  ctx.strokeStyle = "#ffc93c";
+  ctx.stroke();
+  ctx.fillStyle = "#ffc93c";
+  ctx.fill();
+  ctx.restore();
+}
+
+/** 選ぶ ボタンの 絵。3D の 顔と 同じ 絵を 描いて、見せたい 所だけ 切りぬく（ボタンと 本物が ずれない）。 */
+const FACE_CROPS = {
+  brow: { y: 0.492, w: 0.2 },
+  nose: { y: 0.6, w: 0.19 },
+  mouth: { y: 0.668, w: 0.15 },
+  cheek: { y: 0.62, w: 0.27 },
+} as const;
+export type FaceCrop = keyof typeof FACE_CROPS;
+export function paintFaceCrop(canvas: HTMLCanvasElement, cfg: AvatarLook, crop: FaceCrop) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx || !faceAtlasReady()) return;
+  const { y, w } = FACE_CROPS[crop];
+  const W = 1024;
+  const H = 512;
+  const k = canvas.width / (w * W);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = cfg.skin;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(k, 0, 0, k, canvas.width / 2 - W * 0.25 * k, canvas.height / 2 - H * y * k);
+  paintFaceParts(ctx, W, H, cfg, true, "normal");
 }
 
 function paintFace(canvas: HTMLCanvasElement, cfg: AvatarConfig, open: boolean, expr: Expression) {
@@ -720,8 +790,18 @@ function paintFace(canvas: HTMLCanvasElement, cfg: AvatarConfig, open: boolean, 
  * 顔の絵。球の貼り方では、絵の横 1/4 の所が顔の正面（+z）になる。
  * 目・まゆ・口・ほっぺ。open=false はまばたき（目を閉じた絵）。
  */
-/** 表情（Codex の参考の絵の4つ: ふつう・にこにこ・びっくり・考える）。 */
-export type Expression = "normal" | "happy" | "surprised" | "thinking";
+/** 表情（Codex の 絵に ある 目と 口の 組み合わせ）。 */
+export type Expression =
+  | "normal"
+  | "happy"
+  | "surprised"
+  | "thinking"
+  /** おいしい（目を 細めて、ほっぺを 赤く） */
+  | "tasty"
+  /** つかれた（目が 半分 とじる） */
+  | "tired"
+  /** 困った（まゆの 内がわが 上がり、あせが 1つ） */
+  | "troubled";
 
 export function faceTexture(
   cfg: AvatarLook,

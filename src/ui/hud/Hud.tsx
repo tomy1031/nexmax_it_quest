@@ -1,5 +1,5 @@
 import { GUIDED_RIDES } from "@/lib/guided-commute";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { dialogueNext } from "@/lib/dialogue-back";
 import { stopSpeak } from "@/lib/speak";
@@ -49,6 +49,24 @@ export function Hud() {
   const dream = usePlay((s) => s.dream);
   const wordCard = usePlay((s) => Boolean(s.wordCard || s.why));
   const nippo = useNippoOpen((s) => Boolean(s.open));
+  const root = useRef<HTMLDivElement>(null);
+  const toolbar = useRef<HTMLDivElement>(null);
+
+  // 右上の ボタンの 下の はしを 測って、大きい パネル・選択肢・予告に わたす（--hud-bar。src/styles/app.css）。
+  // パネルは この 帯の 下から 始まるので、ボタンが パネルの 中身に 重ならない
+  useLayoutEffect(() => {
+    const hud = root.current;
+    const bar = toolbar.current;
+    if (!hud || !bar) return;
+    const measure = () => {
+      const bottom = bar.getBoundingClientRect().bottom - hud.getBoundingClientRect().top;
+      hud.style.setProperty("--hud-bar", `${Math.ceil(bottom) + 8}px`);
+    };
+    measure();
+    const size = new ResizeObserver(measure);
+    size.observe(bar);
+    return () => size.disconnect();
+  }, []);
 
   useEffect(
     () =>
@@ -79,18 +97,27 @@ export function Hud() {
   }, [line, verdict, dream, menu, wordCard, nippo]);
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 select-none">
-      {/* 狭い画面では操作と目当てを上下に分ける。ボタンが折り返しても、目当てには重ならない。 */}
-      <div className="absolute inset-x-3 top-3 flex flex-col gap-2 lg:block">
+    <div
+      ref={root}
+      className="hud-root pointer-events-none absolute inset-0 z-10 select-none"
+      data-testid="hud"
+    >
+      {/*
+        上の 段は 格子（grid）で 置く。右の 列は ボタン → その 下に メモ、左の 列は 目当てと やる こと。
+        同じ 格子の 別の ますなので、ボタンが 折り返しても・文字を 大きく しても 重ならない。
+        せまい 画面では、ボタンを いちばん 上の 段に 出す。
+      */}
+      <div className="absolute inset-x-3 top-2 grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-start gap-x-2 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr] lg:gap-x-4">
         <div
+          ref={toolbar}
           data-stage-toolbar
-          className="relative z-[25] ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 lg:absolute lg:top-0 lg:right-0 lg:max-w-[26rem] lg:gap-2"
+          className="relative z-[25] col-span-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 justify-self-end max-[359px]:gap-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[62vw]"
         >
           <DialogueAudioButton />
           <NippoButton />
           <button
             type="button"
-            className="btn btn-ghost pointer-events-auto shrink-0 px-3"
+            className="btn btn-ghost pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[359px]:px-2 max-[359px]:text-sm"
             onClick={() => {
               setStartOnMap(false);
               setMenu(true);
@@ -98,20 +125,18 @@ export function Hud() {
             data-testid="hud-menu"
             data-cheer-target
           >
-            <IconMenu className="h-5 w-5" />
+            <IconMenu className="hidden h-5 w-5 sm:block" />
             <RubyText text={t("hud.menu")} />
           </button>
           {/* 信頼の コップ（社長の 話から 1週目の 間。docs/design/16_社長の話.md） */}
           <TrustCupHud />
         </div>
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 flex-col items-start gap-2 lg:max-w-[calc(100%-27rem)]">
-            <ObjectiveBar />
-            <TodoList />
-          </div>
-          <div className="ml-auto max-w-[44%] shrink-0 lg:max-w-[min(60vw,440px)] lg:pt-[56px]">
-            <MemoBox />
-          </div>
+        <div className="flex min-w-0 flex-col items-start gap-2.5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <ObjectiveBar />
+          <TodoList />
+        </div>
+        <div className="col-start-2 max-w-[44vw] min-w-0 justify-self-end lg:row-start-2 lg:max-w-none">
+          <MemoBox />
         </div>
       </div>
       <HintBubble />
@@ -277,15 +302,29 @@ function ObjectiveBar() {
  * やることリスト（tomy さん 2026-11-23「やることが発生した場合にリストを作って表示してください」
  * 「やったらよこせん。完了したタスクを非表示にする小さいボタン」）。
  * 台本の todo-add で足し、todo-done で横線。かくすかどうかは この端末に保存する。
+ * できた ものは、横線を 見せてから 自動で たたむ（3D の 場面を ふさがない）。「ぜんぶ 見る」で いつでも 出せて、
+ * 自分で「ぜんぶ 見る」を 押した 人には 出した ままに する。
  */
+const DONE_LINGER_MS = 2500;
 function TodoList() {
   const todos = usePlay((s) => s.todos);
-  const hide = useSettings((s) => s.hideDoneTodos ?? false);
+  const hide = useSettings((s) => s.hideDoneTodos ?? true);
   const setSettings = useSettings((s) => s.setSettings);
   // 券売機の 画面を アップに している 間は 出さない（画面の 上の「期間を 選んで ください」に 重なる）
   const atMachine = usePlay((s) => s.focus === "pass-machine");
+  // もう たたんだ もの（いま できた ばかりの ものは、少しの 間 横線で 見せる）
+  const [folded, setFolded] = useState<ReadonlySet<string>>(
+    () => new Set(todos.filter((x) => x.done).map((x) => x.id)),
+  );
+  useEffect(() => {
+    const id = window.setTimeout(
+      () => setFolded(new Set(todos.filter((x) => x.done).map((x) => x.id))),
+      DONE_LINGER_MS,
+    );
+    return () => window.clearTimeout(id);
+  }, [todos]);
   if (todos.length === 0 || atMachine) return null;
-  const shown = hide ? todos.filter((x) => !x.done) : todos;
+  const shown = hide ? todos.filter((x) => !x.done || !folded.has(x.id)) : todos;
   const doneCount = todos.filter((x) => x.done).length;
   return (
     <div
@@ -295,10 +334,14 @@ function TodoList() {
       <img
         src={`${import.meta.env.BASE_URL}img/ui/bow-pink.webp`}
         alt=""
-        className="pointer-events-none absolute -top-3.5 -left-3.5 h-9 w-auto drop-shadow-xs"
+        // 画面の はしで 切れない 所に 置く（枠の 上の 段は はしから 12px・8px）
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-1 -left-2.5 h-8 w-auto drop-shadow-xs"
       />
-      <div className="mb-1.5 flex items-center justify-between gap-2 rounded-t-[20px] bg-[linear-gradient(90deg,#d2eeff,#e8f7ff)] py-2 pr-3 pl-6">
-        <span className="flex items-center gap-1.5 text-sm font-extrabold">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 bg-[linear-gradient(90deg,#d2eeff,#e8f7ff)] py-1.5 pr-3 pl-9 ${shown.length > 0 ? "mb-1.5 rounded-t-[20px]" : "rounded-[20px]"}`}
+      >
+        <span className="flex items-center gap-1.5 text-sm font-extrabold whitespace-nowrap">
           <RubyText text={t("hud.todo")} />
           <span className="text-cocoa ml-0.5 text-xs">
             ({doneCount}/{todos.length})
@@ -307,15 +350,16 @@ function TodoList() {
         {doneCount > 0 && (
           <button
             type="button"
-            className="rounded-full bg-[#3a8bc4] px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-2xs hover:bg-[#2c77ad]"
+            className="rounded-full bg-[#2f78ac] px-2.5 pt-2 pb-0.5 text-[11px] leading-snug font-extrabold text-white shadow-2xs hover:bg-[#2c77ad]"
             onClick={() => setSettings({ hideDoneTodos: !hide })}
+            aria-expanded={!hide}
             data-testid="todo-toggle"
           >
             <RubyText text={t(hide ? "hud.todoShow" : "hud.todoHide")} />
           </button>
         )}
       </div>
-      <ul className="flex flex-col gap-1.5 px-3.5 pb-3">
+      <ul className={`flex flex-col gap-1.5 px-3.5 ${shown.length > 0 ? "pb-3" : ""}`}>
         {shown.map((x) => (
           <li
             key={x.id}
@@ -349,9 +393,10 @@ function HintBubble() {
   const level = usePlay((s) => s.hintLevel);
   const line = usePlay((s) => s.line);
   const panel = usePlay((s) => s.panel);
+  const choice = usePlay((s) => Boolean(s.choice));
   const [folded, setFolded] = useState<unknown>(null);
   const ladderId = useId();
-  if (!objective || level === 0 || line || panelCovers(panel)) return null;
+  if (!objective || level === 0 || line || choice || panelCovers(panel)) return null;
   // 3D を 歩かせる パネル（テスターの 仕事）は 下に 案内の 帯が あるので、その 上に 出す
   const bottom = panel ? "bottom-40" : "bottom-6";
   if (objective.ladder) {
@@ -439,36 +484,60 @@ function ChapterBanner() {
   );
 }
 
+/** 選択肢の 列の 数。短い 答えは 横に ならべ、長い 答えは 2列・3列に して、箱の 高さを おさえる。 */
+function choiceColumns(options: readonly string[]): string {
+  const longest = Math.max(...options.map((o) => [...o].length));
+  if (options.length >= 4)
+    return longest <= 9 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-1 md:grid-cols-2";
+  if (options.length === 3)
+    return longest <= 9 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 lg:grid-cols-3";
+  return longest <= 5 ? "grid-cols-2" : "grid-cols-1 md:grid-cols-2";
+}
+
+/**
+ * 選択肢。「電光掲示板を 読みましょう」の ように 3D の 物を 見て 答える 問いが 多いので、
+ * まん中に 出さず、セリフと 同じ 下の 段に 低く 出し、画面を 暗く しない（看板・案内板が 見えた ままに なる）。
+ */
 function Choice() {
   const choice = usePlay((s) => s.choice);
   useEffect(() => () => stopSpeak(), [choice?.prompt]);
   if (!choice) return null;
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/40 p-4">
+    <div className="absolute inset-x-0 bottom-0 flex justify-center p-2 sm:p-3">
       <div
-        className="glass-rainbow pop text-ink flex w-full max-w-xl flex-col gap-4 rounded-[30px] p-6"
+        className="glass-rainbow pop text-ink pretty-scroll pointer-events-auto flex max-h-[var(--panel-h)] w-full max-w-6xl flex-col gap-2 overflow-y-auto rounded-[26px] px-3 pt-2 pb-3.5 sm:px-5"
+        role="group"
+        aria-label={choice.prompt}
         data-testid="choice"
       >
-        <div className="flex flex-col items-center gap-2">
-          <p className="text-center text-2xl leading-loose font-extrabold">
+        <div className="flex items-center gap-3">
+          <p className="min-w-0 flex-1 text-xl leading-[2] font-extrabold sm:text-2xl sm:leading-[1.9]">
             <RubyText text={choice.prompt} />
           </p>
-          <SpeakButton text={choice.prompt} who="nexmax" testid="choice-speak" />
+          {/* せまい 幅では「聞く」の 字を 省いて、問いの 文の はばを 広く とる */}
+          <SpeakButton
+            text={choice.prompt}
+            who="nexmax"
+            className="max-sm:px-2.5 max-sm:[&>span:last-child]:sr-only"
+            testid="choice-speak"
+          />
         </div>
-        {choice.options.map((o, i) => (
-          <button
-            key={o}
-            type="button"
-            className="btn btn-ghost py-4 text-xl"
-            onClick={() => {
-              stopSpeak();
-              playActions.choose(i);
-            }}
-            data-testid={`choice-${i}`}
-          >
-            <RubyText text={o} />
-          </button>
-        ))}
+        <div className={`grid gap-x-3 gap-y-2.5 ${choiceColumns(choice.options)}`}>
+          {choice.options.map((o, i) => (
+            <button
+              key={o}
+              type="button"
+              className="btn btn-ghost min-h-13 px-4 pt-2.5 pb-1.5 text-lg leading-[1.8]"
+              onClick={() => {
+                stopSpeak();
+                playActions.choose(i);
+              }}
+              data-testid={`choice-${i}`}
+            >
+              <RubyText text={o} />
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

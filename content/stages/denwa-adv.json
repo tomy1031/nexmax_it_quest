@@ -24,7 +24,7 @@
       "spawn": "elevator",
       "words": ["gaishutsu", "keitai", "fukusho"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "午後 3時です。上級の 電話です。" },
         {
           "t": "objective",
@@ -67,7 +67,7 @@
       "spawn": "elevator",
       "words": ["tencho", "henko", "bango"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "objective",
           "text": "自分の 席で 伝言メモを 書こう",
@@ -107,7 +107,7 @@
       "spawn": "elevator",
       "words": ["dengon", "keitai"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",

@@ -18,6 +18,8 @@ export const OFFICE_H = 2.9;
 export const DOOR_X = -4.2;
 export const DOOR_W = 1.0;
 export const DOOR_H = 2.2;
+/** ドアの 左の ガラスの かべ（x の はしと、下の 板の 高さ）。 */
+export const SIDE_GLASS = { x0: -5.92, x1: -4.86, y0: 0.24 };
 /** ドアの 外の ろうか。 */
 export const HALLWAY = { minX: -6, maxX: -2.4, minZ: 4.2, maxZ: 6.4 };
 /** カードを 読む 機械（ろうかの がわの かべ。ドアの 右）。 */
@@ -88,7 +90,23 @@ export function officeGeometry(): THREE.BufferGeometry {
     // ルールの モニターの うしろの ミントの 板（右の かべ）
     box(0.04, 1.5, 2.6, "#d3efe8", { pos: [maxX - 0.02, RULE_Y, RULE_Z] }),
     // 手前の かべ（左に ドア）
-    box(dl - minX, H, 0.2, WALL, { pos: [(minX + dl) / 2, H / 2, maxZ + 0.1] }),
+    // ドアの 左は 大きい ガラス（ろうかから 部屋の 中と 窓の 景色が 見える。ガラスは 場面の 方で はる）
+    box(SIDE_GLASS.x0 - minX, H, 0.2, WALL, {
+      pos: [(minX + SIDE_GLASS.x0) / 2, H / 2, maxZ + 0.1],
+    }),
+    box(dl - SIDE_GLASS.x1, H, 0.2, WALL, { pos: [(SIDE_GLASS.x1 + dl) / 2, H / 2, maxZ + 0.1] }),
+    box(SIDE_GLASS.x1 - SIDE_GLASS.x0, H - DOOR_H, 0.2, WALL, {
+      pos: [(SIDE_GLASS.x0 + SIDE_GLASS.x1) / 2, DOOR_H + (H - DOOR_H) / 2, maxZ + 0.1],
+    }),
+    box(SIDE_GLASS.x1 - SIDE_GLASS.x0, SIDE_GLASS.y0, 0.2, "#d8b48c", {
+      pos: [(SIDE_GLASS.x0 + SIDE_GLASS.x1) / 2, SIDE_GLASS.y0 / 2, maxZ + 0.1],
+    }),
+    ...[SIDE_GLASS.x0, SIDE_GLASS.x1].map((x) =>
+      box(0.05, DOOR_H, 0.24, "#c9ced6", { pos: [x, DOOR_H / 2, maxZ + 0.1] }),
+    ),
+    box(SIDE_GLASS.x1 - SIDE_GLASS.x0, 0.05, 0.24, "#c9ced6", {
+      pos: [(SIDE_GLASS.x0 + SIDE_GLASS.x1) / 2, DOOR_H, maxZ + 0.1],
+    }),
     box(maxX - dr, H, 0.2, WALL, { pos: [(maxX + dr) / 2, H / 2, maxZ + 0.1] }),
     box(DOOR_W, H - DOOR_H, 0.2, WALL, { pos: [DOOR_X, DOOR_H + (H - DOOR_H) / 2, maxZ + 0.1] }),
     // ドアの 枠

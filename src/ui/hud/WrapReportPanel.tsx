@@ -139,7 +139,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
 
   return (
     <div
-      className="glass-rainbow pop text-ink flex h-[min(84vh,700px)] w-full max-w-2xl flex-col overflow-hidden rounded-[30px]"
+      className="glass-rainbow pop text-ink flex h-[min(84vh,var(--panel-h),700px)] w-full max-w-2xl flex-col overflow-hidden rounded-[30px]"
       data-testid="wrap-report"
     >
       <header className="flex items-center gap-3 bg-gradient-to-r from-[#22859c] via-[#1f758e] to-[#235d6e] px-4 py-3 text-white shadow-sm">

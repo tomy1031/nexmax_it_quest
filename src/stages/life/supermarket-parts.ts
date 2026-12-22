@@ -653,7 +653,6 @@ export function roomGeometry(): THREE.BufferGeometry {
   // 天井から 下げる 案内の 板の 金具（板の 字は 場面の CanvasPanel）
   for (const [x, z] of [
     [-4.0, -1.0],
-    [-1.5, -3.4],
     [3.0, -3.4],
   ] as const)
     parts.push(

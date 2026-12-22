@@ -717,7 +717,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       {/* 面接の 練習と 面接: 会話の 横に 自分の スキルシート（docs/design/12 §6） */}
       {talk.sheet && <TalkSheet />}
       <div
-        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${status === "done" && practiceModel ? "pretty-scroll max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : "overflow-visible"}`}
+        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${status === "done" && practiceModel ? "pretty-scroll max-h-[var(--panel-h)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : "overflow-visible"}`}
       >
         <img
           src={`${BASE}img/ui/cloud-sakura.webp`}

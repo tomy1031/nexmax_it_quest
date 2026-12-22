@@ -21,47 +21,75 @@ export function wornFaceShape(cfg: Pick<AvatarConfig, "outfit" | "faceShape">): 
 
 /** 耳とピアスを同じだけ内に寄せる。 */
 export function earScale(shape: FaceShape): number {
-  return shape === "oval" ? 0.925 : shape === "softTaper" ? 0.95 : 1;
+  return SHAPES[shape].wide;
 }
 
-/** 単位球の点を頭の中の点に直す。額・後頭部の上部は全パターンで共通。 */
+/**
+ * 顔の 下半分の 形（tomy さん 2026-11-23「おもちのような顔」・2026-12-22「輪郭が 不自然」）。
+ * full: 頬の 張り（2 で 球。大きいほど 頬が 下まで ふくらみ、あごが 平らに なる）。
+ * long: あごまでの 長さ。wide: 耳の 高さの はば。jaw: あごの 先へ 向かって 細くする 量。
+ */
+const SHAPES: Record<
+  FaceShape,
+  { full: number; long: number; wide: number; jaw: number; puff: number }
+> = {
+  // まるい ほお: おもち。頬が いちばん 張って、あごは 短く 少し 平ら
+  classic: { full: 2.45, long: 0.94, wide: 1, jaw: 0, puff: 0.045 },
+  // 卵形: 横を 少し しぼって、たてに 長い
+  oval: { full: 2.2, long: 1.0, wide: 0.925, jaw: 0.02, puff: 0.012 },
+  // 細めの あご: 頬の 丸みは 残して、口の 横から あごへ 細くする
+  softTaper: { full: 2.3, long: 0.985, wide: 0.975, jaw: 0.17, puff: 0.03 },
+};
+/** 正面を 少し 平らに して、斜めから 見た 時に 頬の ふくらみを 出す（2 で 球）。 */
+const FRONT = 2.22;
+
+/** 単位球の点を頭の中の点に直す。額の上・後頭部は全パターンで共通（髪が のる所なので 動かさない）。 */
 export function shapeHeadPoint(
   x: number,
   y: number,
   z: number,
   shape: FaceShape,
 ): [number, number, number] {
-  const lower = smoothstep(-y, 0, 1);
-  // 短い髪でも耳の後ろの肌が突き抜けない、本番の後頭部のラインを残す。
+  const o = SHAPES[shape];
+  const ring = Math.hypot(x, z);
+  const sin = ring > 1e-6 ? x / ring : 0;
+  const cos = ring > 1e-6 ? z / ring : 1;
+  const low = Math.max(0, -y);
+
+  // 後頭部: 短い髪でも耳の後ろの肌が突き抜けないよう、えりあしへ細くする
+  const lower = smoothstep(low, 0, 1);
   const nape =
-    smoothstep(-z, 0.12, 0.5) * smoothstep(-y, -0.04, 0.29) * (1 - smoothstep(-y, 0.38, 0.78));
-  let px = x * 1.08 * (1 - 0.08 * nape - 0.088 * lower - 0.046 * smoothstep(-y, 0.52, 1));
-  let py = y * 0.95 * (1 - 0.047 * lower) + 0.045 * lower * x * x;
-  const jaw = smoothstep(-y, 0.22, 1);
-  const chin = jaw * (1 - 0.78 * x * x);
-  let pz =
-    z * (1 - 0.08 * nape) +
-    0.276 * chin +
-    0.31 * x * x * smoothstep(z, 0.3, 0.73) * (1 - lower) * (1 - smoothstep(y, 0.06, 0.42));
+    smoothstep(-z, 0.12, 0.5) * smoothstep(low, 0.04, 0.29) * (1 - smoothstep(low, 0.38, 0.78));
+  const backX = x * 1.08 * (1 - 0.08 * nape - 0.088 * lower);
+  const backY = y * 0.95 * (1 - 0.047 * lower);
+  const backZ = z * (1 - 0.08 * nape);
 
-  if (shape !== "classic") {
-    const oval = shape === "oval";
-    // 耳の後ろは保ち、頬の側面まで連続して包む。急に絞ると斜めから見た時に溝ができる。
-    const wrap = lerp(smoothstep(z, -0.54, 0.3), 1, smoothstep(-y, 0.24, 0.58));
-    const side = wrap * (1 - smoothstep(y, 0.18, 0.6));
-    const temple = lerp(smoothstep(Math.abs(x), 0.24, 0.95), 1, smoothstep(-y, 0.33, 0.75));
-    const cheek = smoothstep(-y, 0.1, 0.76);
-    // 卵形では、こめかみを少し絞り、頬骨の下は丸く残す。輪郭全体を縮めない。
-    const taper = oval
-      ? lerp(0.061, 0.065, cheek) - 0.026 * Math.exp(-(((y + 0.43) / 0.23) ** 2))
-      : lerp(0.059, 0.203, cheek);
-    px *= 1 - side * taper * temple;
-    const tip = chin * smoothstep(z, -0.22, 0.21);
-    py += (oval ? 0.003 : 0.023) * tip;
-    pz -= (oval ? 0.025 : 0.052) * tip;
-  }
+  // 顔の 面: 横から 見た 断面・上から 見た 断面とも、角の 丸い 四角（スーパーだ円）に 近づける
+  const flat = 1 - smoothstep(y, 0.02, 0.52);
+  const corner = lerp(1, (Math.abs(sin) ** FRONT + Math.abs(cos) ** FRONT) ** (-1 / FRONT), flat);
+  // 目の 高さは どの形も 同じに して、その 下から 形を 分ける
+  const own = smoothstep(low, 0.08, 0.42);
+  const e = lerp(1, 2 / o.full, own);
+  const k = ring > 1e-6 ? ring ** (e - 1) * corner : 0;
+  // 前後は 横より 角を 立てる: 口の 高さまで 前を まっすぐに おろす（ななめに 下がると、斜めで 口の 絵が ゆがむ）
+  const kz = ring > 1e-6 ? ring ** (lerp(e, 0.38, own * smoothstep(cos, 0, 0.6)) - 1) * corner : 0;
+  const faceY = low > 0 ? -0.95 * lerp(1, o.long, own) * low ** e : y * 0.95;
+  const down = smoothstep(low, 0.08, 0.95);
+  // こめかみから 上は もとの はばの まま（髪との すきまを 作らない）
+  const wide = lerp(
+    1,
+    o.wide,
+    (1 - smoothstep(y, 0.1, 0.55)) * smoothstep(Math.abs(sin), 0.3, 0.8),
+  );
+  // 頬の ふくらみ。口の まわりは 平らな ままに する（まん中が へこむと、斜めで 口の 絵が ゆがむ）
+  const cheek = smoothstep(Math.abs(sin), 0.28, 0.72) * smoothstep(cos, 0, 0.5);
+  const puff = o.puff * own * (1 - smoothstep(low, 0.5, 0.95)) * cheek;
+  const faceX = 1.08 * x * k * wide * (1 - o.jaw * down) * (1 + puff);
+  const faceZ = z * kz * (1 - 0.35 * o.jaw * down) * (1 + puff);
 
-  return [px, py, pz];
+  // 耳の 後ろで 後頭部へ つなぐ。あごの 先（極）では 向きに よらず 1点に まとめる
+  const front = lerp(smoothstep(cos, -0.62, 0.12), 1, smoothstep(low, 0.62, 1));
+  return [lerp(backX, faceX, front), lerp(backY, faceY, front), lerp(backZ, faceZ, front)];
 }
 
 const geometries = new Map<FaceShape, SphereGeometry>();

@@ -891,15 +891,7 @@ export function roomGeometry(): THREE.BufferGeometry {
   ];
   for (const [z, bg, ac] of right)
     parts.push(...put(poster(0.9, 0.36, bg, ac), [4.975, 2.76, z], -Math.PI / 2));
-  // 天井から 下げる 案内の 板（字の 無い 色の 板）
-  GONDOLA_X.forEach((x, i) => {
-    parts.push(
-      box(0.9, 0.26, 0.03, i === 0 ? "#3f8fd8" : "#59b35a", { pos: [x, 2.62, -0.5] }),
-      box(0.7, 0.06, 0.04, "#ffffff", { pos: [x, 2.66, -0.5] }),
-      cyl(0.006, 0.26, STEEL, { pos: [x - 0.38, 2.87, -0.5] }),
-      cyl(0.006, 0.26, STEEL, { pos: [x + 0.38, 2.87, -0.5] }),
-    );
-  });
+  // 天井から 下げる 板は 置かない（入口から 見て、おくの かべの 店の 名前の 札を かくす）
   parts.push(
     ...GONDOLA_X.flatMap((x, i) => gondola(x, i)),
     ...fridges(),

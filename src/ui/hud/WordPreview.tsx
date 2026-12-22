@@ -72,7 +72,7 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 grid grid-rows-[minmax(0,1fr)] place-items-center px-2 pt-16 pb-3 sm:px-4"
+      className="pointer-events-auto absolute inset-0 grid grid-rows-[minmax(0,1fr)] place-items-center px-2 pt-[max(var(--hud-bar),0.75rem)] pb-3 sm:px-4"
       inert={!interactive}
       style={{
         backgroundColor: "rgba(230, 246, 255, 0.78)",
