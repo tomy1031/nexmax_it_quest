@@ -265,4 +265,11 @@ describe("聞いて いる 学生", () => {
       false,
     );
   });
+
+  it("先生の 端末の 時計が 少し 進んで いても、学生の 画面は 進む（30分 まで）", () => {
+    const now = Date.parse("2027-04-01T01:00:00Z");
+    const ahead = { ...live, startedAt: "2027-04-01T00:50:00Z" };
+    expect(isReleased({ ...ahead, releasedAt: "2027-04-01T01:05:00Z" }, now)).toBe(true);
+    expect(isReleased({ ...ahead, releasedAt: "2027-04-01T02:00:00Z" }, now)).toBe(false);
+  });
 });
