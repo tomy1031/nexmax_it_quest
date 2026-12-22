@@ -253,7 +253,7 @@ test("銀行で 口座を 作る ステージを 最初から 最後まで 通�
         ["窓口へ どうぞ", "call-23"],
         ["お預かり", "clerk"],
         ["見ないで", "pinpad"],
-        ["家に 届きます", "mail"],
+        ["もう 一度 来ました", "mail"],
         ["通帳を 読みましょう", "book-up"],
       ] as const)
         if (text.includes(mark) && !seen.has(name)) {

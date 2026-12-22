@@ -270,10 +270,9 @@ async function runStage(page: Page, voice: boolean) {
       if (!seen.has(`sec-${p.sectionId}`)) await shot(`sec-${p.sectionId}`);
       for (const [mark, name] of [
         ["昼休みです", "clock-12"],
-        ["32階です", "to-32"],
+        ["使い方を 話しますね", "to-32"],
         ["大きい 窓", "window"],
         ["ほかの 会社の 人も 使います", "shokudo-all"],
-        ["トレーを 取ります", "trays"],
         ["見本を 見て", "sample-case"],
         ["はい、どうぞ", "counter"],
         ["私たちが 作って", "app-phone"],

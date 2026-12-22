@@ -278,7 +278,7 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         ["おかえりなさい", "okaeri"],
         ["どんな 物？", "douki"],
         ["1つ 増えましたね", "risa-fueta"],
-        ["スキルシートが 増えますよ", "risa-next"],
+        ["ビデオが 来て", "risa-next"],
       ] as const)
         if (text.includes(mark)) await shot(name, 1500);
       await quest(page, "advance");
