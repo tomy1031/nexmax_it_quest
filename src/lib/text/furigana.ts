@@ -216,7 +216,7 @@ function contextReading(text: string, i: number): string | null {
       break;
     case "月":
       if (/(?:の|もらえる) ?$/.test(text.slice(Math.max(0, i - 5), i))) return "つき";
-      if (/^月[0-9０-９]+万/.test(text.slice(i, i + 8))) return "つき";
+      if (/^月 ?[0-9０-９]+万/.test(text.slice(i, i + 9))) return "つき";
       break;
     case "下":
       if (next === "が" && /上と ?$/.test(text.slice(Math.max(0, i - 3), i))) return "した";
@@ -292,7 +292,7 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
         continue;
       }
     }
-    // 人数は下1桁だけで決めない。11人・12人は「にん」、1人・2人だけが熟字訓。
+    // 人数は下1桁だけで決めない。11人・12人は「にん」、1人・2人・4人だけが特別な読み（ひとり・ふたり・よにん）。
     // 数字も <ruby> の親文字に含め、数字と「ひとり」を二重に読ませない。
     if (text[i] === "人" && i > 0 && DIGITS.includes(text[i - 1] ?? "")) {
       const prev = i - 1;
@@ -300,13 +300,32 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
       const solitary =
         prev >= plainStart &&
         !/[0-9０-９.,．，]/.test(text[prev - 1] ?? "") &&
-        (oneOrTwo === 1 || oneOrTwo === 2);
+        (oneOrTwo === 1 || oneOrTwo === 2 || oneOrTwo === 4);
       const start = solitary ? prev : i;
       flushPlain(start);
       segments.push({
         text: text.slice(start, i + 1),
-        reading: solitary ? (oneOrTwo === 1 ? "ひとり" : "ふたり") : "にん",
+        reading: solitary
+          ? oneOrTwo === 1
+            ? "ひとり"
+            : oneOrTwo === 2
+              ? "ふたり"
+              : "よにん"
+          : "にん",
       });
+      i += 1;
+      plainStart = i;
+      continue;
+    }
+    // 「7月に」「12月に」の「月」は「がつ」（辞書の「月に」＝つきに は「卵が 月に 見えます」用なので、数字の直後だけここで 決める）
+    if (
+      text[i] === MONTH &&
+      i > 0 &&
+      /[0-9０-９〇]/.test(text[i - 1] ?? "") &&
+      text[i + 1] === "に"
+    ) {
+      flushPlain(i);
+      segments.push({ text: MONTH, reading: "がつ" });
       i += 1;
       plainStart = i;
       continue;
