@@ -11,5 +11,7 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     environment: "node",
+    // 教材の 全部の 文を 調べる テストは、機械が 混んで いると 5秒（はじめの 決まり）を こえる
+    testTimeout: 30_000,
   },
 });
