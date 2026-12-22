@@ -320,7 +320,7 @@
       "id": "nippo",
       "title": "日報は 1日の おわりの 報告です",
       "text": "今日 した こと、分かった こと、明日 する ことを 書きます。",
-      "more": "毎日 同じ 形で 短く 書きます。上の 人は、日報を 読んで、みんなの 仕事が 分かります。明日の 朝礼でも 使えます。",
+      "more": "毎日 同じ 形で、短く 分かりやすく 書きます。上の 人は、日報を 読んで、みんなの 仕事が 分かります。明日の 朝礼でも 使えます。",
       "en": "A daily report (nippo) is a short report you write at the end of each working day: what you did today, what you learned, and what you will do tomorrow. Your team leader reads it to follow everyone's work.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
@@ -374,8 +374,8 @@
       "id": "chorei",
       "title": "朝礼は 朝の 短い ミーティングです",
       "text": "朝、チームで 集まって、今日 する ことを 話します。",
-      "more": "短く 話します。困って いる ことも、ここで 言います。",
-      "en": "Chorei is a short morning meeting. The team shares what each person will do today. Keep it short, and say so if you are stuck.",
+      "more": "「何の 仕事か」が 分かる ように、短く 話します。仕事と 関係が ない 話は、休み時間に します。困って いる ことは、ここで 言います。",
+      "en": "Chorei is a short morning meeting. The team shares what each person will do today. Keep it short but clear: say which task you mean. Save chat that is not about work for the break, and say so if you are stuck.",
       "image": "/img/nexmax/hello.webp",
       "pose": "hello"
     },
@@ -390,7 +390,7 @@
     },
     {
       "id": "chorei-standup",
-      "title": "朝礼の 報告は 短く",
+      "title": "朝礼の 報告は 短く、分かりやすく",
       "text": "昨日 した こと、今日 する こと、困って いる ことを 話します。",
       "more": "困って いる ことが 無い ときも「ありません。」と 言います。チームが 安心します。",
       "en": "In a stand-up, each person briefly says what they did yesterday, what they will do today, and what is blocking them. If nothing is blocking you, say so: it helps the team.",
@@ -705,10 +705,10 @@
     },
     {
       "id": "arukitabe",
-      "title": "歩きながら 食べません",
-      "text": "日本では、歩きながら 食べる 人は 少ないです。座って 食べるのが、ていねいだと 考えます。",
+      "title": "どこで 食べますか",
+      "text": "歩きながら 食べる 人も います。でも、人が 多い 所では、ほかの 人の 服に つく ことが あります。気を つけましょう。",
       "more": "コンビニの 中に、座って 食べる 席（イートイン）が ある 店も あります。ごみは、店か 会社で 捨てます。",
-      "en": "In Japan few people eat while walking; sitting down to eat is seen as good manners. Some convenience stores have an eat-in corner. Throw rubbish away in the store's bin or at the office.",
+      "en": "Some people do eat while walking. In crowded places, though, food can get on other people's clothes, so be careful. Some convenience stores have an eat-in corner. Throw rubbish away in the store's bin or at the office.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },

@@ -333,6 +333,7 @@ export function BugDeskPanel({
                   ) : (
                     <p className="text-ink mt-0.5 text-base leading-relaxed font-extrabold">
                       🐞 <RubyText text={t("tester.nazoLead", { n: task.bugs.length })} />
+                      {task.bugs.length > 1 && <RubyText text={t("tester.nazoMany")} />}
                     </p>
                   )}
                 </div>

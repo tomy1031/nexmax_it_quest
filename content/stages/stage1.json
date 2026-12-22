@@ -301,7 +301,7 @@
         },
         {
           "t": "objective",
-          "text": "#onboarding を 開いて、お知らせを 読もう"
+          "text": "お知らせを 読んで、今日 着る 服を 見つけよう"
         },
         {
           "t": "panel",
@@ -452,7 +452,7 @@
       "title": "押しボタンの 信号",
       "scene": "street",
       "spawn": "home-door",
-      "words": ["shingo", "oshibotan", "odanhodo"],
+      "words": ["shingo", "oshibotan", "odanhodo", "tenmetsu"],
       "beats": [
         {
           "t": "say",
@@ -1125,7 +1125,7 @@
               {
                 "t": "verdict",
                 "ok": false,
-                "text": "この 電車では 行きません。"
+                "text": "不正解。1番線は、反対の 方へ 行く 電車です。"
               },
               {
                 "t": "say",
@@ -1440,7 +1440,7 @@
               {
                 "t": "verdict",
                 "ok": false,
-                "text": "この 電車では 行きません。"
+                "text": "不正解。1番線は、反対の 方へ 行く 電車です。"
               },
               {
                 "t": "say",
@@ -2640,7 +2640,7 @@
             {
               "t": "say",
               "who": "hendy",
-              "text": "スーツは、お客さまに 会う 日に 着ましょう。"
+              "text": "スーツは、お客さまの 会社へ 行く 日に 着ましょう。"
             }
           ],
           "other": [

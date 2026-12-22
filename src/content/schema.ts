@@ -1429,6 +1429,7 @@ export const ticketFile = z.object({
       label: learnerText,
       frame: learnerText,
       missNumber: learnerText,
+      missReverse: learnerText,
       missOmoi: learnerText,
       missPolite: learnerText,
     }),

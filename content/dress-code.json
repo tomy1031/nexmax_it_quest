@@ -58,7 +58,7 @@
   "ladder": {
     "words": ["fukuso", "okyakusama", "jacket"],
     "look": { "target": "rule-visit", "text": "きまりの 表の 3行目を 見ましょう。" },
-    "near": "お客さまの 会社へ 行く 日が、いちばん きちんと した 服です。"
+    "near": "お客さまの 会社へ 行く 日は、いちばん きちんと した 服を 着ます。"
   },
   "write": {
     "day": "day-visit",

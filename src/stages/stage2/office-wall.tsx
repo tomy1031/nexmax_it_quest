@@ -11,13 +11,12 @@ import mailJson from "@content/stages/mail.json";
 import securityJson from "@content/stages/security.json";
 import security2Json from "@content/stages/security2.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
-import ticketStageJson from "@content/stages/ticket.json";
 import yukyuStageJson from "@content/stages/yukyu.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby, roundRect } from "@/factory/text-canvas";
 import { gameDate } from "@/lib/season";
-import { dayKey, octToday, useYukyuScene } from "@/lib/yukyu";
+import { dayKey, nthWeekday, octToday, useYukyuScene } from "@/lib/yukyu";
 import { useGame } from "@/lib/store";
 import { usePlay } from "@/stages/play-store";
 import { COLUMNS, useKanban, type KanbanCard, type KanbanView } from "@/stages/stage2/kanban";
@@ -414,7 +413,6 @@ const STAGE_DAY: Record<string, string | undefined> = {
   security: (securityJson as { day?: string }).day,
   security2: (security2Json as { day?: string }).day,
   shitsumon: (shitsumonJson as { day?: string }).day,
-  ticket: (ticketStageJson as { day?: string }).day,
 };
 const MONTHS = [
   "JANUARY",
@@ -442,7 +440,10 @@ export function WallCalendar({ position, rotationY = 0 }: { position: V3; rotati
       ? october
         ? dayKey(octToday(year))
         : yukyuStageJson.day
-      : (STAGE_DAY[stageId] ?? "04-01");
+      : stageId === "ticket"
+        ? // 「月曜日の 朝」に 始まる。どの 年でも 曜日が 合う ように、4月の 第2月曜日に する
+          dayKey(nthWeekday(year, 4, 1, 2))
+        : (STAGE_DAY[stageId] ?? "04-01");
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 0.27, -0.004]}>

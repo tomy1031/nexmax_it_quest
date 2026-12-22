@@ -183,7 +183,7 @@
       "who": "hendy",
       "title": "日報",
       "ask": "今日の 日報を、NMChatに 書きましょう。",
-      "note": "日報は、毎日 夕方に 書きます。短くて いいです。",
+      "note": "日報は、毎日 夕方に 書きます。短く、分かりやすく 書きましょう。",
       "context": "The learner is a new employee at a Japanese software company. Today was their first working day as a software tester: they tested web screens, found bugs, wrote the bugs as GitHub issues, reported them orally to their senior colleague Hendy, reviewed Hendy's pull request that fixed one bug (asking a question on a changed line and approving it), and confirmed the fix on the issue. Tomorrow they join a new project and will have a meeting with a client. Now, in the evening, the learner writes a short daily report (nippo) in the company chat: what they did today, what they learned or noticed today, and what they will do tomorrow.",
       "three": [
         {

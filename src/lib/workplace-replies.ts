@@ -6,38 +6,81 @@ import { normalizeJa } from "@/lib/voice-check";
 const TWO_GUESTS =
   /^(?:はい|ええ)?(?:(?:(?:全部|ぜんぶ|合計|ごうけい)で|(?:私たち|わたしたち)は|(?:大人|おとな)(?:が)?|へんでぃさんと(?:私|わたし)(?:の|で)?))?(?:(?:2|二)(?:人|名|にん|めい)|ふたり|ににん|にめい)(?:様|さま)?(?:です|で|だ|います|になります|で(?:来ました|きました))?(?:(?:お願い|おねがい)します)?$/;
 
-/** 受付では本人の名前と用件を確かめる。敬語も、おじぎも、名前の代わりにならない。 */
-function reception(text: string, learnerName: string) {
-  const name = normalizeJa(learnerName);
-  if (!name) return null;
-  const s = normalizeJa(text);
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const start =
-    /^(?:おはよう(?:ございます)?|こんにちは|すみません)?(?:私(?:は)?|わたし(?:は)?|わたくし(?:は)?|僕(?:は)?|ぼく(?:は)?)?/
-      .source;
-  const politeName = /(?:と?(?:申します|もうします|申し上げます|もうしあげます))/.source;
-  const plainName = /(?:です|と(?:言います|いいます)|だ)/.source;
-  const nameDecl = `${escaped}(?:${politeName}|${plainName})?`;
-  const end = /(?:(?:どうぞ)?よろしく(?:(?:お願い|おねがい)(?:します|いたします|致します)?)?)?$/
-    .source;
-  const joiningBefore =
-    /(?:(?:今日|きょう|本日|ほんじつ)(?:から)?)?(?:入社|にゅうしゃ)(?:する|した|します|しました)/
-      .source;
-  const joiningAfter =
-    /(?:(?:今日|きょう|本日|ほんじつ)(?:から)?)?(?:入社|にゅうしゃ)(?:します|しました|する|した)/
-      .source;
-  const ceremony =
-    /(?:(?:今日|きょう|本日|ほんじつ)(?:の|は)?)?(?:入社式|にゅうしゃしき)(?:に|のために|で)(?:来ました|きました|来た|きた|参りました|まいりました|伺いました|うかがいました|来ています|きています|出ます|でます)/
-      .source;
-  for (const [purpose, patterns] of [
-    ["join", [`${joiningBefore}${nameDecl}`, `${nameDecl}${joiningAfter}`]],
-    ["ceremony", [`${ceremony}${nameDecl}`, `${nameDecl}${ceremony}`]],
-  ] as const) {
-    if (patterns.some((pattern) => new RegExp(`${start}${pattern}${end}`).test(s))) {
-      return { purpose, plain: !new RegExp(`${escaped}${politeName}`).test(s) };
-    }
+/** 声の 聞きとりで 変わりやすい 音を そろえる（ソピア・ソフィア、ビ・ピ など）。 */
+function nameSound(value: string): string {
+  return (
+    value
+      // ふぃ・ゔぃ → ひ（小さい 母音と 1字に する。は行は 文字の 表で 3つ おきに 並ぶ）
+      .replace(/[ふぷぶゔ]([ぁぃぅぇぉ])/g, (_, v: string) =>
+        String.fromCharCode(0x306f + ((v.charCodeAt(0) - 0x3041) / 2) * 3),
+      )
+      .normalize("NFD")
+      .replace(/[\u3099\u309a]/g, "")
+      .replace(/[ぁぃぅぇぉっゃゅょ]/g, "")
+  );
+}
+
+/** 文字の ちがいの 数（足す・消す・かえる）。 */
+function editDistance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j += 1)
+      next[j] = Math.min(
+        row[j]! + 1,
+        next[j - 1]! + 1,
+        row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    row = next;
   }
-  return null;
+  return row[b.length]!;
+}
+
+/** 本人の 名前を 言ったか。名字だけ・名前だけでも よい。声の 聞きとりの 1字の ちがいは 許す。 */
+function saysOwnName(s: string, learnerName: string): boolean {
+  const names = [learnerName, ...learnerName.split(/[\s\u3000・]+/)]
+    .map(normalizeJa)
+    .filter((n) => n.length >= 2);
+  // 「〇〇の友だちです」は 本人では ない
+  const ending =
+    /^(?:です|だ|と?申|と?もう|と(?:言|い)い|という|入社|にゅうしゃ|今日|きょう|本日|ほんじつ|$)/;
+  return names.some((name) => {
+    const sound = nameSound(name);
+    const slack = sound.length >= 3 ? 1 : 0;
+    for (let from = 0; from < s.length; from += 1) {
+      for (let size = name.length - 1; size <= name.length + 2; size += 1) {
+        if (size < 1 || from + size > s.length || !ending.test(s.slice(from + size))) continue;
+        const said = s.slice(from, from + size);
+        if (said === name || editDistance(nameSound(said), sound) <= slack) return true;
+      }
+    }
+    return false;
+  });
+}
+
+/**
+ * 受付では 本人の 名前と 用件（入社・入社式・今日から 働く）を 別々に 見る。両方 あれば、順番や 前後の あいさつは 自由。
+ * 敬語も、おじぎも、名前の 代わりに ならない。
+ */
+function reception(text: string, learnerName: string) {
+  if (!normalizeJa(learnerName)) return null;
+  const s = normalizeJa(text);
+  if (
+    /(?:入社|にゅうしゃ)(?:は)?(?:しません|しない)|(?:入社式|にゅうしゃしき)(?:に|には|は|へ)?(?:来ません|きません|来ない|こない|行きません|いきません|出ません|でません)/.test(
+      s,
+    )
+  )
+    return null;
+  const ceremony = /(?:入社式|にゅうしゃしき)/.test(s);
+  const join =
+    /(?:入社|にゅうしゃ)(?:する|した|します|しました|です|の日|いたします|致します)/.test(s) ||
+    /(?:今日|きょう|本日|ほんじつ)から.*(?:働|はたら|仕事|しごと|お世話|おせわ)/.test(s) ||
+    /(?:新しい|あたらしい)(?:社員|しゃいん)|(?:新入社員|しんにゅうしゃいん)/.test(s);
+  if ((!ceremony && !join) || !saysOwnName(s, learnerName)) return null;
+  return {
+    purpose: ceremony ? ("ceremony" as const) : ("join" as const),
+    plain: !/(?:申します|もうします|申し上げます|もうしあげます)/.test(s),
+  };
 }
 
 // 時刻と体温は語の部分一致にしない。決まった会話だけ、場面に合う数値を確かめる。
