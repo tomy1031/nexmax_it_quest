@@ -628,7 +628,7 @@ test("自己紹介タイムの 声: Gemini が 途中で 切れたら、切れ�
   // 2つ目の 答えの あとで 切れる → 切れた ことが 出て、3つ目の 質問を 先生が 読む 形
   await expect(page.getByTestId("jiko-session-dropped")).toBeVisible({ timeout: 10_000 });
   await expect(page.getByTestId("jiko-session")).toHaveAttribute("data-phase", "manual");
-  await expect(page.getByTestId("jiko-session-question")).toContainText("食べ物");
+  await expect(page.getByTestId("jiko-session-question")).toContainText(/食.*べ.*物/);
   await page.screenshot({ path: `${SHOTS}/jiko-voice-02-dropped.png` });
   for (let i = 0; i < 3; i += 1) await page.getByTestId("jiko-session-next").click();
   await expect(page.getByTestId("jiko-clap")).toBeVisible();
