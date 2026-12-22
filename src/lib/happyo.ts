@@ -1,4 +1,8 @@
+import type { IdoData } from "@/content/schema";
+import { splitTeamShop } from "@/lib/ido-plan";
+import { TEAM_SAVE_PREFIX } from "@/lib/team/sync";
 import { t } from "@/lib/t";
+import idoJson from "@content/ido.json";
 
 /**
  * チームの 発表の「自分が 言う 文」の カード（第22週の 宿題。docs/design/04_ことばと読む補助.md §15）。
@@ -6,8 +10,8 @@ import { t } from "@/lib/t";
  * 文は 学生が 教室で 書いた 物。AI が 文を 作る 機能は 付けない（決まった つなぎの 文だけ ui.json に 置く）。
  * 画面に よらない 計算だけ（tests/happyo.test.ts）。画面は src/app/HappyoCardScreen.tsx。
  *
- * つなぐ 時に合わせる: 企画シートの 画面（ido-kikaku）が まだ 本体に 無い。形は §4-4 の とおりに 置き、
- * 端末の 保存の 名前（PLAN_KEY）と ファイルの 形は、企画シートの 画面が できたら そちらに そろえる。
+ * 企画シートは「チームの 企画シート」（/ido-team）の 保存と、その 書き出した ファイルを 読む
+ * （docs/design/19_案件の構成.md §26-5）。チームの 発表の 画面（/ido-happyo）も 同じ まとまりを スライドに する。
  */
 
 /** 企画シート（IdoPlan）の うち、発表に 使う 所。 */
@@ -19,9 +23,12 @@ export interface HappyoPlan {
   price: number;
   shops: string[];
   reward: string;
+  /** だれに 来て ほしいか・値段の 理由（発表の 画面で 書く。無くても よい）。 */
+  who?: string;
+  priceReason?: string;
 }
 
-/** 発表の 1つの まとまり（はじめ・スポット・無料・値段・店・ごほうび・おわり）。 */
+/** 発表の 1つの まとまり（はじめ・だれに・スポット・無料・値段・店・ごほうび・おわり）。 */
 export interface HappyoPart {
   id: string;
   title: string;
@@ -30,10 +37,23 @@ export interface HappyoPart {
 
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
+/** 店の 名前だけに する（チームの 企画シートは「種類:名前」、大阪城は 用意した 店の id で 持って いる）。 */
+function shopName(key: string): string {
+  for (const p of (idoJson as IdoData).places) {
+    const hit = p.shops.find((x) => x.id === key);
+    if (hit) return hit.name;
+  }
+  return splitTeamShop(key).name.trim();
+}
+
 /** 読んだ 物を 形に 合わせる（ファイルや 端末の 保存は 形が くずれて いる かも しれない）。読めなければ null。 */
 export function cleanPlan(v: unknown): HappyoPlan | null {
   if (!v || typeof v !== "object") return null;
-  const o = v as Record<string, unknown>;
+  // 書き出した ファイルと チームの 保存は { plan: 企画シート } の 形
+  const o = ("plan" in v && v.plan && typeof v.plan === "object" ? v.plan : v) as Record<
+    string,
+    unknown
+  >;
   const spots = Array.isArray(o.spots)
     ? o.spots
         .map((s, i) => {
@@ -51,8 +71,10 @@ export function cleanPlan(v: unknown): HappyoPlan | null {
     spots,
     freeSpotId: str(o.freeSpotId),
     price: Math.max(0, price),
-    shops: Array.isArray(o.shops) ? o.shops.map(str).filter(Boolean) : [],
+    shops: Array.isArray(o.shops) ? o.shops.map((x) => shopName(str(x))).filter(Boolean) : [],
     reward: str(o.reward),
+    who: str(o.who),
+    priceReason: str(o.priceReason),
   };
 }
 
@@ -78,6 +100,7 @@ export function happyoParts(plan: HappyoPlan): HappyoPart[] {
       place ? t("happyo.open2", { place }) : t("happyo.open2any"),
     ],
   });
+  if (plan.who) parts.push({ id: "who", title: t("happyo.partWho"), lines: [plan.who] });
   plan.spots.forEach((s, i) =>
     parts.push({
       id: `spot:${s.id}`,
@@ -96,7 +119,10 @@ export function happyoParts(plan: HappyoPlan): HappyoPart[] {
     parts.push({
       id: "price",
       title: t("happyo.partPrice"),
-      lines: [t("happyo.price", { price: plan.price.toLocaleString("ja-JP") })],
+      lines: [
+        t("happyo.price", { price: plan.price.toLocaleString("ja-JP") }),
+        ...(plan.priceReason ? [plan.priceReason] : []),
+      ],
     });
   if (plan.shops.length > 0)
     parts.push({
@@ -140,21 +166,32 @@ export function myCard(parts: readonly HappyoPart[], mine: ReadonlySet<string>):
 
 // ── 端末の 保存 ──
 
-/** 企画シートの 保存の 名前（つなぐ 時に合わせる。チームの 課題は プノンペン）。 */
+/** 読みこんだ ファイルの 控え。savedAt で、チームの 企画シートの 保存と 新しい ほうを 使う。 */
 export const PLAN_KEY = "nexmax-it-quest:ido-plan:phnom-penh";
+/** チームの 企画シート（/ido-team）の 端末の 保存。 */
+export const TEAM_PLAN_KEY = `${TEAM_SAVE_PREFIX}phnom-penh`;
 const MINE_KEY = "nexmax-it-quest:happyo-mine";
 
-export function loadPlan(): HappyoPlan | null {
+function readPlan(key: string): { plan: HappyoPlan; at: string } | null {
   try {
-    return cleanPlan(JSON.parse(localStorage.getItem(PLAN_KEY) ?? "null"));
+    const raw = JSON.parse(localStorage.getItem(key) ?? "null") as unknown;
+    const plan = cleanPlan(raw);
+    return plan ? { plan, at: str((raw as { savedAt?: unknown }).savedAt) } : null;
   } catch {
     return null;
   }
 }
 
+export function loadPlan(): HappyoPlan | null {
+  const file = readPlan(PLAN_KEY);
+  const team = readPlan(TEAM_PLAN_KEY);
+  if (!file || !team) return (file ?? team)?.plan ?? null;
+  return (team.at > file.at ? team : file).plan;
+}
+
 export function savePlan(plan: HappyoPlan): void {
   try {
-    localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
+    localStorage.setItem(PLAN_KEY, JSON.stringify({ plan, savedAt: new Date().toISOString() }));
   } catch {
     // 残せなくても 画面の 中では 使える
   }
@@ -175,4 +212,69 @@ export function saveMine(ids: readonly string[]): void {
   } catch {
     // 残せなくても 画面の 中では 使える
   }
+}
+
+// ── チームの 発表の 画面（/ido-happyo。docs/design/19_案件の構成.md §26-5） ──
+
+/** スライド 1まい。 */
+export interface HappyoSlide {
+  id: string;
+  icon: string;
+  title: string;
+  /** スライドに いつも 出す 短い 物（場所・値段・店の 名前など）。 */
+  big: string;
+  /** 言う 文（はじめは かくす。紙を 見ないで 言う ため）。 */
+  lines: string[];
+  /** 地図の 点（まわる 順の 名前）。 */
+  pins?: string[];
+}
+
+const SLIDE_ICON: Record<string, string> = {
+  open: "🎤",
+  who: "🙋",
+  spot: "📍",
+  free: "🎁",
+  price: "🎟️",
+  shop: "🗺️",
+  reward: "🏅",
+  close: "🙇",
+};
+
+/** 企画シートから、発表の スライドを 自動で 作る（決まった 形。AI は 使わない）。 */
+export function happyoSlides(plan: HappyoPlan): HappyoSlide[] {
+  const place = placeName(plan.placeId);
+  const free = plan.spots.find((s) => s.id === plan.freeSpotId)?.name ?? "";
+  const big = (id: string): string => {
+    if (id === "open") return [place, "IDO"].filter(Boolean).join(" ");
+    if (id.startsWith("spot:")) return plan.spots.find((s) => `spot:${s.id}` === id)?.name ?? "";
+    if (id === "free") return free;
+    if (id === "price") return t("ido.price", { price: plan.price.toLocaleString("en-US") });
+    if (id === "shop") return plan.shops.join(t("skit.sep"));
+    return "";
+  };
+  const slides = happyoParts(plan).map<HappyoSlide>((p) => ({
+    id: p.id,
+    icon: SLIDE_ICON[p.id.split(":")[0]!] ?? "📄",
+    title: p.title,
+    big: big(p.id),
+    lines: p.lines,
+  }));
+  const at = slides.findIndex((s) => s.id.startsWith("spot:"));
+  if (at >= 0)
+    slides.splice(at, 0, {
+      id: "map",
+      icon: "🗺️",
+      title: t("happyo.partMap"),
+      big: "",
+      lines: [t("happyo.map", { n: plan.spots.length })],
+      pins: plan.spots.map((s) => s.name),
+    });
+  return slides;
+}
+
+/** 残り時間の 表示（3分の 時計。0 より 下は 出さない）。 */
+export const HAPPYO_SECONDS = 180;
+export function clockText(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }

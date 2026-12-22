@@ -176,7 +176,16 @@
           { "price": 500, "buyers": 40 },
           { "price": 1000, "buyers": 25 },
           { "price": 1500, "buyers": 15 }
-        ]
+        ],
+        "happyo": {
+          "spotId": "tenshu",
+          "story": ["1583年、豊臣秀吉が 城を 作り始めました。"],
+          "who": "歴史が 好きな 人に 来て ほしいです。",
+          "price": 1000,
+          "priceReason": "多くの 人が 買えるからです。",
+          "shops": ["takoyaki", "omiyage"],
+          "reward": "全部 回った 人に、写真の カードを あげます。"
+        }
       }
     }
   ]

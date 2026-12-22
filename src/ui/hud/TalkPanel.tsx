@@ -73,7 +73,19 @@ type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed";
  * （typed。選択式に しない。見かたは 声と 同じ）。同じ 所で 3回 うまく いかなかった ときは、お手本を 見せて
  * 「書いて 答える」か「つぎへ」を 出す（行き止まりを 作らない。docs/design/12_1日目の流れ.md §7-3）。
  */
-export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => void }) {
+export function TalkPanel({
+  talkId,
+  onDone,
+  judge: judgeStep,
+  onStep,
+}: {
+  talkId: string;
+  onDone: () => void;
+  /** 学生の 企画シートで 答えが 変わる 会話（社内コンペの 発表）の 見かた。undefined なら 台本の check で 見る。 */
+  judge?: (index: number, text: string) => boolean | undefined;
+  /** 今の 所が 変わった（3D の スライドを 送る）。 */
+  onStep?: (index: number) => void;
+}) {
   // 先輩の 質問が 毎回 変わる 会話は、開いた ときに 1つ 選ぶ（開いて いる 間は 変えない）
   const talk = useMemo(() => {
     const found = TALKS.find((x) => x.id === talkId);
@@ -96,6 +108,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const [err, setErr] = useState<ErrKey | null>(null);
   const [phase, setPhase] = useState<Phase>("listen");
   const [stepIndex, setStepIndex] = useState(0);
+  useEffect(() => onStep?.(stepIndex), [stepIndex, onStep]);
   const [heard, setHeard] = useState("");
   /** 相手の ことば（新しい ものが 下。画面には 2つまで 出す）。 */
   const [partnerLines, setPartnerLines] = useState<string[]>([]);
@@ -339,7 +352,8 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     const index = deepRef.current ? deepRoundRef.current : stepRef.current;
     const exactVerdict = deepRef.current
       ? undefined
-      : judgeWorkplaceReply(talk.id, index, said, varsRef.current.name);
+      : (judgeStep?.(index, said) ??
+        judgeWorkplaceReply(talk.id, index, said, varsRef.current.name));
     if (
       lacksTalkDetail(talk.id, index, said, deepRef.current, question) ||
       (!deepRef.current && exactVerdict !== true && conflictsWithTask(talk.id, index, said))
@@ -434,7 +448,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         "The answer was not clear. Kindly ask the same question again, slowly:",
       );
     }
-  }, [talk, goStep, goDeep, partnerSays]);
+  }, [talk, goStep, goDeep, partnerSays, judgeStep]);
 
   /** 見本なしの 会話が できない（つながらない・切れた）→ 今までの 見本の ある 形に もどる。 */
   const fallBack = useCallback(() => {
@@ -680,7 +694,9 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const face =
     talk.partner === "hendy" || talk.partner === "yamamoto"
       ? `${BASE}img/people/${talk.partner}.webp`
-      : null;
+      : talk.partner === "matsui"
+        ? `${BASE}img/people/matsui-3d.webp`
+        : null;
   const errKey: UiKey | null = err ? (`talk.err.${err}` as UiKey) : null;
   const d = talk.deep;
   // 見本なしの 会話を えらべるか（キーが 無い ときは 今までの 形だけ）

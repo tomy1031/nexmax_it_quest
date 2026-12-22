@@ -51,6 +51,7 @@ import idoChosaJson from "@content/stages/ido-chosa.json";
 import sekkeiJson from "@content/stages/sekkei.json";
 import testJson from "@content/stages/test.json";
 import idoKikakuJson from "@content/stages/ido-kikaku.json";
+import idoCompeJson from "@content/stages/ido-compe.json";
 import youkenJson from "@content/stages/youken.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
@@ -98,6 +99,7 @@ const STAGES: Record<string, StageFile> = {
   card: cardJson as StageFile,
   kisha: kishaJson as StageFile,
   "ido-kikaku": idoKikakuJson as StageFile,
+  "ido-compe": idoCompeJson as StageFile,
   kyuryo: kyuryoJson as StageFile,
   kintai: kintaiJson as StageFile,
   horenso: horensoJson as StageFile,

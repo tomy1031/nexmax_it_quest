@@ -20,7 +20,9 @@ export interface TeamSync<S> {
 }
 
 const TABLE = "itquest_team_saves";
-const LOCAL_PREFIX = "nexmax-it-quest:team-save:";
+/** 端末の 保存の 名前の 頭（発表の カードも 読む。src/lib/happyo.ts）。 */
+export const TEAM_SAVE_PREFIX = "nexmax-it-quest:team-save:";
+const LOCAL_PREFIX = TEAM_SAVE_PREFIX;
 
 /** DB の 口の 最小の 形（テストで にせものに 入れかえる）。 */
 export type TeamDbClient = Awaited<ReturnType<typeof supabaseClient>>;

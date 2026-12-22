@@ -241,6 +241,8 @@ export const panelId = z.enum([
   "furikaeri",
   /** 企画シート（ido-kikaku。mode: story1 = 最初の スポットの 物語だけ ／ story ／ free ／ price ／ shop ／ reward。docs/design/19_案件の構成.md §25）。 */
   "ido-plan",
+  /** 社内コンペ（ido-compe。mode: junbi = 発表の 紙を 作る ／ happyo = 発表する ／ shitsumon = 社長の 質問に 答える。docs/design/19_案件の構成.md §26）。 */
+  "ido-happyo",
   /** 受託：要件定義の 前半（mode: mail = メールを 読んで 言葉を 説明する・rule = 働く 時間の ルールと 読む 確認・keisan = 例の 人で 計算する・memo = 気づいた ことと 質問。content/youken.json。docs/design/19_案件の構成.md §18）。 */
   "youken",
 ]);
@@ -4096,6 +4098,18 @@ export const idoKikaku = z.object({
       }),
     )
     .length(3),
+  /** 社内コンペ（ido-compe）で、企画シートの 空の 所に 入れる 見本（§26-3）。 */
+  happyo: z
+    .object({
+      spotId: z.string(),
+      story: z.array(learnerText).min(1).max(3),
+      who: learnerText,
+      price: z.number().int().min(1),
+      priceReason: learnerText,
+      shops: z.array(z.string()).min(1),
+      reward: learnerText,
+    })
+    .optional(),
 });
 export const idoPlace = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -4148,6 +4162,9 @@ export const idoPlan = z.object({
   price: z.number().int().min(0),
   shops: z.array(z.string()),
   reward: z.string(),
+  /** だれに 来て ほしいか・値段の 理由（社内コンペと チームの 発表で 書く。前の 保存には 無い。§26-3）。 */
+  who: z.string().optional(),
+  priceReason: z.string().optional(),
 });
 export type IdoPlan = z.infer<typeof idoPlan>;
 export type IdoPlace = z.infer<typeof idoPlace>;

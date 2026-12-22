@@ -1251,6 +1251,15 @@
       "en": "Yamada (a fictional employee) once found a page that showed other people's data, and kept changing the number to look at more. Even the person who finds the problem must not look at other people's personal information. Seeing one is enough to know it is a problem: close the page at once and report it.",
       "image": "/img/nexmax/listen.webp",
       "pose": "listen"
+    },
+    {
+      "id": "ijou-desu",
+      "title": "「以上です」の 理由",
+      "text": "日本では、発表の おわりに「以上です」と 言う 人が 多いです。",
+      "more": "話が 終わった ことが、すぐ 分かります。だから、次の 人が 質問や 拍手を しやすいです。",
+      "en": "In Japan, many people say 以上です (\"that is all\") at the end of a presentation. It tells the listeners clearly that you have finished, so they can clap or ask questions.",
+      "image": "/img/tips/ijou-desu.webp",
+      "pose": "listen"
     }
   ]
 }

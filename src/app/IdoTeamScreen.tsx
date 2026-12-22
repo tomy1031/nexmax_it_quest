@@ -209,6 +209,14 @@ export default function IdoTeamScreen() {
               </button>
               <button
                 type="button"
+                className="btn btn-sub min-h-11 px-4 text-base"
+                onClick={() => navigate("/ido-happyo")}
+                data-testid="ido-team-happyo"
+              >
+                <RubyText text={t("teamHappyo.show")} />
+              </button>
+              <button
+                type="button"
                 className="btn btn-primary min-h-11 px-6 text-base"
                 onClick={saveNow}
                 data-testid="ido-team-save"

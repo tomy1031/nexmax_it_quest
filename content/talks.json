@@ -3335,6 +3335,104 @@
         }
       ],
       "closing": "すぐ 相談できて、いいですね。"
+    },
+    {
+      "id": "ido-compe-happyo",
+      "partner": "hendy",
+      "voice": "Puck",
+      "either": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. Today is the in-house planning contest. You are the host. The employee %nickname% stands in front of president Matsui and presents a plan for a sightseeing app about Osaka Castle, part by part. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When the employee presents a part, react only with one very short kind sentence such as 「はい。」. Never present, correct, or make sentences for the employee. If you could not understand, say only: 「もう 一度、お願いします。」 Never translate and never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "では、はじめの 言葉を お願いします。",
+          "hint": "大阪城の IDOを 発表します。",
+          "check": [
+            ["大阪城", "おおさかじょう"],
+            ["発表", "はっぴょう"]
+          ],
+          "need": 2,
+          "retry": "場所と「発表します」を 言って みましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "だれに 来て ほしいですか。",
+          "hint": "%hwho%",
+          "check": [["人", "客"]],
+          "need": 1,
+          "retry": "「〜に 来て ほしいです。」の 形で 言って みましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "どんな 物語が ありますか。1つ 話して ください。",
+          "hint": "%hstory%",
+          "check": [["物語"]],
+          "need": 1,
+          "retry": "スポットの 名前と、「いつ・だれが・何を」を 言って みましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "値段は いくらですか。理由も お願いします。",
+          "hint": "%hprice%",
+          "check": [["円"], ["から", "ので"]],
+          "need": 2,
+          "retry": "企画シートの 値段と、「〜からです。」を 言って みましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "ごほうびは 何ですか。",
+          "hint": "%hreward%",
+          "check": [["あげ"]],
+          "need": 1,
+          "retry": "「全部 回った 人に、〜を あげます。」と 言って みましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "最後の 言葉を お願いします。",
+          "hint": "以上です。ありがとう ございました。",
+          "check": [["以上", "いじょう"]],
+          "need": 1,
+          "retry": "発表の おわりの 言葉を 言って みましょう。"
+        }
+      ],
+      "closing": "ありがとう ございました。"
+    },
+    {
+      "id": "ido-compe-shitsumon",
+      "partner": "matsui",
+      "voice": "Charon",
+      "either": true,
+      "persona": "You are Matsui (松井), the calm and kind president of Next Make, a small IT company in Osaka. The employee %nickname% has just presented a plan for a sightseeing app about Osaka Castle at the in-house planning contest, and you ask short questions. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When the employee answers, react only with one very short kind sentence such as 「そうですか。」. There is no single correct answer. Never answer for the employee, never correct, never translate, and never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "だれが 買いますか。",
+          "hint": "日本へ 旅行に 来た 人が 買います。",
+          "moreHints": ["歴史が 好きな 人が 買います。", "家族で 来た 人が 買います。"],
+          "check": [["人", "客"]],
+          "need": 1,
+          "retry": "チケットを 買う 人を 言って みましょう。「〜が 買います。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "なぜ この 場所ですか。",
+          "hint": "観光客が 多いからです。",
+          "moreHints": ["長い 歴史が あるからです。", "わたしが 好きな 場所だからです。"],
+          "check": [["から", "ので"]],
+          "need": 1,
+          "retry": "大阪城の いい 所を 1つ 言って みましょう。「〜からです。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "お客さんが 少ない 時は、どう しますか。",
+          "hint": "数字を 見て、企画を 直します。",
+          "moreHints": ["ポスターを 増やします。", "観光客に 話を 聞きます。"],
+          "check": [["します"]],
+          "need": 1,
+          "retry": "次に する ことを 1つ 言って みましょう。「〜を 〜ます。」"
+        }
+      ],
+      "closing": "よく 分かりました。ありがとう。"
     }
   ]
 }
