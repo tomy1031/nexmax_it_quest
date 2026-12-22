@@ -25,7 +25,7 @@
       "spawn": "kintai-stand",
       "words": ["yukyu", "kintai"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
         { "t": "say", "who": "me", "text": "週末、家族と 電話しました。" },
         { "t": "say", "who": "me", "text": "11月に、家族が 日本に 来ます！" },
@@ -76,7 +76,7 @@
       "spawn": "kintai-stand",
       "words": ["yukyu", "shimekiri", "shinsei"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "次は、休む 日を 決めます。" },
         {
           "t": "objective",
@@ -128,7 +128,7 @@
       "spawn": "kintai-stand",
       "words": ["sodan", "hikitsugi"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
         { "t": "sfx", "id": "chime" },
         { "t": "fx", "id": "yukyu-october" },
@@ -244,7 +244,7 @@
       "spawn": "kintai-stand",
       "words": ["shinsei", "shiyo", "shonin"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "objective",
           "text": "パソコンで 有給休暇を 申請しよう",

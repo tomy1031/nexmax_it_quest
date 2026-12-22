@@ -1,12 +1,12 @@
 import { FirstFrame } from "@/three/FirstFrame";
 import { LoadingMeter } from "@/ui/LoadingMeter";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { ContactShadow } from "@/factory/wood-texture";
 import { playSfx } from "@/lib/audio";
 import { logAnswer } from "@/lib/answers";
-import { outfitEvent } from "@/lib/outfit";
+import { outfitEvent, plazaLook } from "@/lib/outfit";
 import { questEvents } from "@/stages/events";
 import {
   faceShapeOf,
@@ -46,21 +46,11 @@ import {
   type PresetFigure,
 } from "@/three/avatar-presets";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
-import { drawEyePair, type Expression } from "@/three/chibi";
-import {
-  CHEEK_COLS,
-  EYEBROW_COLS,
-  loadFaceAtlas,
-  MOTIFS,
-  SIMPLE_EYES,
-  type EyeMotif,
-  type AvatarLook as AvatarConfig,
-  FACE_ATLAS,
-  MOUTH_SLOTS,
-  NOSE_COLS,
-  faceCell,
-  faceSheetUrl,
-} from "@/three/face-parts";
+import { drawEyePair, paintFaceCrop, type Expression, type FaceCrop } from "@/three/chibi";
+import { loadFaceAtlas, type AvatarLook as AvatarConfig, type EyeMotif } from "@/three/face-parts";
+import { changeClothes, wornNow } from "@/stages/wear";
+import { usePlay } from "@/stages/play-store";
+import { EYE_DESIGNS, EYE_GROUPS, eyeDesignOf } from "@/three/eye-designs";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { avatarVoiceGender } from "@/lib/speaker-voices";
@@ -164,19 +154,19 @@ const FACE_SHAPES: { id: FaceShape; label: UiKey; detail: UiKey; outline: string
     id: "classic",
     label: "avatar.faceShape.classic",
     detail: "avatar.faceShape.classicNote",
-    outline: "M24 4C12 4 5 11 5 23c0 10 9 18 19 19 10-1 19-9 19-19C43 11 36 4 24 4Z",
+    outline: "M24 4C13 4 5 11 4 23c-1 12 9 18 20 18s21-6 20-18C43 11 35 4 24 4Z",
   },
   {
     id: "oval",
     label: "avatar.faceShape.oval",
     detail: "avatar.faceShape.ovalNote",
-    outline: "M24 3C13 3 8 11 8 23c0 10 7 20 16 20s16-10 16-20C40 11 35 3 24 3Z",
+    outline: "M24 3C14 3 8 11 8 23c0 12 7 20 16 20s16-8 16-20C40 11 34 3 24 3Z",
   },
   {
     id: "softTaper",
     label: "avatar.faceShape.softTaper",
     detail: "avatar.faceShape.softTaperNote",
-    outline: "M24 4C13 4 6 11 6 22c0 9 7 14 13 18 4 2 6 2 10 0 6-4 13-9 13-18C42 11 35 4 24 4Z",
+    outline: "M24 4C13 4 5 11 5 21c0 9 7 15 14 20 3 2 7 2 10 0 7-5 14-11 14-20C43 11 35 4 24 4Z",
   },
 ];
 
@@ -184,43 +174,6 @@ const PRESET_FILTERS: { id: PresetFigure; label: UiKey }[] = [
   { id: "all", label: "avatar.presetFigure.all" },
   { id: "f", label: "avatar.presetFigure.f" },
   { id: "m", label: "avatar.presetFigure.m" },
-];
-
-const EYES: [AvatarConfig["eyes"], UiKey][] = [
-  ["round", "avatar.eyes.round"],
-  ["sparkle", "avatar.eyes.sparkle"],
-  ["bright", "avatar.eyes.bright"],
-  ["jewel", "avatar.eyes.jewel"],
-  ["droopy", "avatar.eyes.droopy"],
-  ["cat", "avatar.eyes.cat"],
-  ["sharp", "avatar.eyes.sharp"],
-  ["cool", "avatar.eyes.cool"],
-  ["wing", "avatar.eyes.wing"],
-  ["teary", "avatar.eyes.teary"],
-  ["heart", "avatar.eyes.heart"],
-  ["star", "avatar.eyes.star"],
-  ["starry", "avatar.eyes.starry"],
-  ["jito", "avatar.eyes.jito"],
-  ["wide", "avatar.eyes.wide"],
-  ["wink", "avatar.eyes.wink"],
-  ["smile", "avatar.eyes.smile"],
-  ["laugh", "avatar.eyes.laugh"],
-  ["sleepy", "avatar.eyes.sleepy"],
-  ["peace", "avatar.eyes.peace"],
-];
-
-// 新しい4種を先頭に、同じ名前の従来の絵も残す。
-const EYE_CHOICES = [
-  ...EYES.filter(([style]) => SIMPLE_EYES.some((e) => e === style)).map(([style, label]) => ({
-    style,
-    label,
-    classic: false,
-  })),
-  ...EYES.map(([style, label]) => ({
-    style,
-    label,
-    classic: SIMPLE_EYES.some((e) => e === style),
-  })),
 ];
 
 function EyePair({
@@ -273,13 +226,29 @@ const EYE_COLORS: string[] = [
   "#b83c4c",
 ];
 
-const EYEBROWS: [EyebrowStyle, UiKey][] = [
-  ["soft", "avatar.brow.soft"],
-  ["thick", "avatar.brow.thick"],
-  ["straight", "avatar.brow.straight"],
-  ["gentle", "avatar.brow.gentle"],
-  ["arch", "avatar.brow.arch"],
-  ["sharp", "avatar.brow.sharp"],
+const EYEBROW_GROUPS: { label: UiKey; items: [EyebrowStyle, UiKey][] }[] = [
+  {
+    label: "avatar.browGroup.basic",
+    items: [
+      ["soft", "avatar.brow.soft"],
+      ["thick", "avatar.brow.thick"],
+      ["straight", "avatar.brow.straight"],
+      ["gentle", "avatar.brow.gentle"],
+      ["arch", "avatar.brow.arch"],
+      ["sharp", "avatar.brow.sharp"],
+    ],
+  },
+  {
+    label: "avatar.browGroup.fun",
+    items: [
+      ["tsunagari", "avatar.brow.tsunagari"],
+      ["gokubuto", "avatar.brow.gokubuto"],
+      ["maro", "avatar.brow.maro"],
+      ["hachi", "avatar.brow.hachi"],
+      ["inazuma", "avatar.brow.inazuma"],
+      ["kirekomi", "avatar.brow.kirekomi"],
+    ],
+  },
 ];
 
 const NOSES: [NoseStyle, UiKey][] = [
@@ -608,7 +577,8 @@ const SUB_TABS: Record<Category, { id: SubTab; label: UiKey }[]> = {
 };
 
 /** サブタブごとの カメラの 寄り（体の高さ・距離）。 */
-const FOCUS: Record<SubTab, { y: number; d: number }> = {
+const BACK_VIEW = Math.PI;
+const FOCUS: Record<SubTab, { y: number; d: number; up?: number }> = {
   presets: { y: 0.67, d: 2.75 },
   faceShape: { y: 0.89, d: 1.72 },
   skin: { y: 0.88, d: 1.56 },
@@ -617,24 +587,41 @@ const FOCUS: Record<SubTab, { y: number; d: number }> = {
   nose: { y: 0.85, d: 1.5 },
   mouth: { y: 0.82, d: 1.5 },
   cheek: { y: 0.85, d: 1.52 },
-  hairStyle: { y: 0.9, d: 1.95 },
+  hairStyle: { y: 0.86, d: 2.1 },
   hair: { y: 0.9, d: 1.92 },
   outfit: { y: 0.67, d: 2.72 },
   figure: { y: 0.66, d: 2.8 },
   colors: { y: 0.64, d: 2.55 },
-  shoes: { y: 0.22, d: 1.65 },
+  shoes: { y: 0.17, d: 1.25, up: 0.34 },
   bag: { y: 0.62, d: 2.3 },
-  hat: { y: 0.97, d: 1.88 },
+  hat: { y: 0.95, d: 2.3 },
   glasses: { y: 0.87, d: 1.52 },
   neckwear: { y: 0.66, d: 1.72 },
-  accessory: { y: 0.93, d: 1.76 },
+  accessory: { y: 0.93, d: 2.05 },
 };
 
-export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone: () => void }) {
+export function AvatarEditor({
+  mode,
+  onDone,
+  underToolbar = false,
+}: {
+  mode: "today" | "free";
+  onDone: () => void;
+  /** ステージの 中で 出す とき。右上の メニューの ボタンに「おまかせ」が かくれない ように、下に ずらして 低く する。 */
+  underToolbar?: boolean;
+}) {
   const low = useSettings((s) => s.quality === "low");
   const avatar: AvatarConfig = useGame((s) => s.avatar);
   const nickname = useGame((s) => s.profile.nickname);
   const setAvatar = useGame((s) => s.setAvatar);
+
+  // 広場では、まだ 服を 選んで いない 人は ふだんの 服で 立って いる（src/lib/outfit.ts）。着がえの 画面も 同じ 服から 始める
+  const inStage = window.location.pathname.includes("/stage/");
+  useEffect(() => {
+    const saved = useGame.getState().avatar;
+    if (mode === "free" && !inStage && plazaLook(saved) !== saved)
+      setAvatar({ outfit: plazaLook(saved).outfit });
+  }, [mode, inStage, setAvatar]);
 
   // 入社式の 朝（mode="today"）は 服タブから 開く（e2e と 流れに 合わせる）。自由着がえは おすすめから！
   const [ready, setReady] = useState(false);
@@ -682,17 +669,28 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
       {
         eyeMotif: undefined,
         eyeColor: undefined,
+        outfitBy: undefined,
         ...avatar,
         faceShape: faceShapeOf(avatar.faceShape),
       },
     ]);
   };
 
+  /** 服を 選んだら、台本の 服（wear）を やめて 選んだ 服で 歩く。式の ための 着がえは「自分の ふだんの 服」に しない。 */
+  const wearOwn = (patch: Partial<AvatarConfig>): Partial<AvatarConfig> => {
+    if (!("outfit" in patch) && !("casualStyle" in patch)) return patch;
+    changeClothes();
+    if (!("outfit" in patch)) return patch;
+    const forCeremony =
+      mode === "today" || usePlay.getState().waitingFor?.startsWith("outfit:") === true;
+    return { ...patch, outfitBy: forCeremony ? undefined : "self" };
+  };
+
   const set = (patch: Partial<AvatarConfig>, opts?: { quiet?: boolean }) => {
     playSfx("click");
     setWarn(null);
     rememberLook();
-    setAvatar(patch);
+    setAvatar(wearOwn(patch));
     const isFaceEdit =
       "faceShape" in patch ||
       "eyes" in patch ||
@@ -721,7 +719,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
     const first = SUB_TABS[next][0]!.id;
     setSub(first);
     setViewMode("auto");
-    setYawTarget(first === "bag" ? Math.PI : 0);
+    setYawTarget(first === "bag" ? BACK_VIEW : 0);
     if (next === "face") {
       if (smileTimer.current) window.clearTimeout(smileTimer.current);
       setSmileFlash(false);
@@ -732,7 +730,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
     playSfx("click");
     setSub(next);
     setViewMode("auto");
-    setYawTarget(next === "bag" ? Math.PI : 0);
+    setYawTarget(next === "bag" ? BACK_VIEW : 0);
   };
 
   // おすすめとおまかせで、気に入った顔や髪を残したまま服を試せる。
@@ -742,7 +740,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   const dress = (patch: Partial<AvatarConfig>) => {
     if (!clothesOnly) {
       if (patch.eyes) patch = { ...patch, eyeMotif: undefined };
-      return setAvatar(patch);
+      return setAvatar(wearOwn(patch));
     }
     const clothes = { ...patch };
     const keep: (keyof AvatarConfig)[] = [
@@ -767,7 +765,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
       "eyeMotif",
     ];
     for (const key of keep) delete clothes[key];
-    setAvatar(clothes);
+    setAvatar(wearOwn(clothes));
   };
 
   const applyPreset = (p: AvatarPreset) => {
@@ -802,6 +800,8 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
 
   const finish = () => {
     playSfx("ok");
+    // 入社式の 日は、選んだ 服（変えなかった ときも）で 出かける
+    if (mode === "today") changeClothes();
     // 入社式の 日の 服は、学生には ここで 判定を 見せない（会場で ヘンディさんが 言う。tomy さん 2026-12-15）。
     // 先生の 画面には、何を 着たかを 残す
     if (mode === "today")
@@ -813,7 +813,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
         result: avatar.outfit === "suit" ? "ok" : "ng",
       });
     // 台本が「スーツに 着がえる」を 待って いれば、この 合図で 進む（src/stages/runner.ts）
-    questEvents.emit(outfitEvent(avatar.outfit));
+    questEvents.emit(outfitEvent(wornNow().outfit));
     onDone();
   };
 
@@ -834,6 +834,8 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   // 朝の 着がえでは、スーツの おすすめを 先に（ほかの 服の おすすめも 選べる）
   const presets = recommendationsFor(presetFilter, mode === "today");
   const faceShape = faceShapeOf(avatar.faceShape);
+  // 寝巻きと 着ぐるみは くつを はかないので、くつを 選ぶ 間だけ ふだんの 服で 見せる（保存した 服は そのまま）
+  const barefoot = sub === "shoes" && (avatar.outfit === "pajama" || avatar.outfit === "kigurumi");
 
   /** 色の見本＋自由カラーピッカー（はだ・スーツは 見本だけ）。 */
   const swatches = (
@@ -880,12 +882,12 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
 
   return (
     <div
-      className="pop text-ink flex max-h-[92vh] w-full max-w-6xl flex-col gap-3 overflow-hidden rounded-[30px] border-2 border-white bg-[#fffdf6] p-3.5 shadow-[0_18px_55px_#123d5340] md:flex-row md:p-4"
+      className={`pop text-ink flex w-full max-w-6xl flex-col gap-3 overflow-hidden rounded-[30px] border-2 border-white bg-[#fffdf6] p-3.5 shadow-[0_18px_55px_#123d5340] md:flex-row md:p-4 ${underToolbar ? "max-h-[92vh] md:mt-[6.75rem] md:max-h-[calc(100vh-8rem)]" : "max-h-[92vh]"}`}
       data-testid="avatar-editor"
     >
       {/* 左: どう森ふう パステル着がえスタジオ */}
       <div
-        className="relative h-72 shrink-0 overflow-hidden rounded-[22px] border-2 border-[#e6d4b3] shadow-inner md:h-auto md:min-h-[500px] md:w-[44%]"
+        className="relative h-72 shrink-0 overflow-hidden rounded-[22px] border-2 border-[#e6d4b3] shadow-inner md:h-auto md:min-h-[440px] md:w-[44%]"
         style={{ background: bg.css }}
       >
         <Canvas
@@ -899,7 +901,8 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           <Suspense fallback={null}>
             <Turntable facing={facing}>
               <Chibi
-                config={avatar}
+                shadow={false}
+                config={barefoot ? { ...avatar, outfit: "casual" } : avatar}
                 motion={pose}
                 expression={activeExpr}
                 hopTrigger={sparkleTick}
@@ -1283,169 +1286,151 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   ))}
                 </div>
               </div>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(92px,1fr))] gap-2">
-                {EYE_CARDS.map(({ style, label, motif, id, suffix }) => {
-                  const active = avatar.eyeMotif === motif && avatar.eyes === style;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={active}
-                      data-testid={`avatar-eyes-${id}`}
-                      className={`relative flex flex-col items-center gap-1 rounded-2xl border-2 px-1 py-1.5 text-xs font-extrabold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155d55] ${active ? "border-[#157864] bg-[#dbf7ed]" : "border-[#e7ddcc] bg-white hover:border-[#5fbfa5]"}`}
-                      onClick={() => set({ eyes: style, eyeMotif: motif })}
-                    >
-                      <EyePair
-                        style={style}
-                        skin={avatar.skin}
-                        iris={avatar.eyeColor}
-                        motif={motif}
-                      />
-                      <span>
-                        <RubyText text={t(label)} />
-                        {suffix && (
-                          <span className="ml-1 inline-block rounded-md bg-[#e2efec] px-1 text-[#145748]">
-                            {suffix}
-                          </span>
-                        )}
-                      </span>
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute top-1 right-1 rounded-full bg-[#116953] p-0.5 text-white"
-                        >
-                          <IconCheck className="h-4 w-4" />
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              {[{ id: "own" as const, label: null }, ...EYE_GROUPS].map((g) => {
+                const mine = eyeDesignOf(avatar);
+                // 前の 版で 選んだ 目（今は 並べて いない 目）は、その 人にだけ 先頭に 出す
+                const cards =
+                  g.id === "own"
+                    ? mine.group
+                      ? []
+                      : [mine]
+                    : EYE_DESIGNS.filter((e) => e.group === g.id);
+                if (cards.length === 0) return null;
+                return (
+                  <div key={g.id} className="flex flex-col gap-1.5">
+                    {g.label && (
+                      <h4 className="text-ink text-sm font-extrabold">
+                        <RubyText text={t(g.label)} />
+                      </h4>
+                    )}
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-2">
+                      {cards.map((e) => {
+                        const active = mine.id === e.id;
+                        return (
+                          <button
+                            key={e.id}
+                            type="button"
+                            aria-pressed={active}
+                            data-testid={`avatar-eyes-${e.id}`}
+                            className={`relative flex flex-col items-center gap-1 rounded-2xl border-2 px-1 py-1.5 text-xs font-extrabold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155d55] ${active ? "border-[#157864] bg-[#dbf7ed]" : "border-[#e7ddcc] bg-white hover:border-[#5fbfa5]"}`}
+                            onClick={() => set({ eyes: e.eyes, eyeMotif: e.motif })}
+                          >
+                            <EyePair
+                              style={e.eyes}
+                              skin={avatar.skin}
+                              iris={avatar.eyeColor}
+                              motif={e.motif}
+                            />
+                            <RubyText text={t(e.label)} />
+                            {active && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-1 right-1 rounded-full bg-[#116953] p-0.5 text-white"
+                              >
+                                <IconCheck className="h-4 w-4" />
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
 
-          {/* ── 顔: まゆ ── */}
+          {/* ── 顔: まゆ（ふつうの 6つの あとに、おもしろい 6つ） ── */}
           {sub === "eyebrow" && (
-            <div className="flex flex-wrap gap-2">
-              {EYEBROWS.map(([b, key]) => (
-                <button
-                  key={b}
-                  type="button"
-                  className={`flex w-[96px] flex-col items-center gap-1 rounded-xl border-2 px-1.5 py-2 text-xs font-extrabold text-white transition ${(avatar.eyebrow ?? "soft") === b ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
-                  onClick={() => set({ eyebrow: b })}
-                  data-testid={`avatar-brow-${b}`}
-                >
-                  <FacePartPair
-                    sheet="face_mouth"
-                    col={EYEBROW_COLS[b]}
-                    row={0}
-                    skin={avatar.skin}
-                    size={22}
-                  />
-                  <RubyText text={t(key)} />
-                </button>
+            <div className="flex flex-col gap-3">
+              {EYEBROW_GROUPS.map((g) => (
+                <div key={g.label} className="flex flex-col gap-1.5">
+                  <div className="text-ink text-sm font-extrabold">
+                    <RubyText text={t(g.label)} />
+                  </div>
+                  <div className={CARD_GRID}>
+                    {g.items.map(([b, key]) => (
+                      <PartCard
+                        key={b}
+                        on={(avatar.eyebrow ?? "soft") === b}
+                        label={key}
+                        onClick={() => set({ eyebrow: b })}
+                        testid={`avatar-brow-${b}`}
+                      >
+                        <FaceCropView cfg={{ ...avatar, eyebrow: b }} crop="brow" />
+                      </PartCard>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           )}
 
           {/* ── 顔: 鼻 ── */}
           {sub === "nose" && (
-            <div className="flex flex-wrap gap-2">
+            <div className={CARD_GRID}>
               {NOSES.map(([n, key]) => (
-                <button
+                <PartCard
                   key={n}
-                  type="button"
-                  className={`flex w-[92px] flex-col items-center gap-1 rounded-xl border-2 px-1.5 py-2 text-xs font-extrabold text-white transition ${(avatar.nose ?? "dot") === n ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                  on={(avatar.nose ?? "dot") === n}
+                  label={key}
                   onClick={() => set({ nose: n })}
-                  data-testid={`avatar-nose-${n}`}
+                  testid={`avatar-nose-${n}`}
                 >
-                  <FacePartSingle
-                    sheet="face_mouth"
-                    col={NOSE_COLS[n]}
-                    row={1}
-                    skin={avatar.skin}
-                    size={24}
-                  />
-                  <RubyText text={t(key)} />
-                </button>
+                  <FaceCropView cfg={{ ...avatar, nose: n }} crop="nose" />
+                </PartCard>
               ))}
             </div>
           )}
 
           {/* ── 顔: 口 ── */}
           {sub === "mouth" && (
-            <div className="flex flex-wrap gap-2">
-              {MOUTHS.map(([m, key]) => {
-                const [mc, mr] = MOUTH_SLOTS[m];
-                return (
-                  <button
-                    key={m}
-                    type="button"
-                    className={`flex w-[96px] flex-col items-center gap-1 rounded-xl border-2 px-1.5 py-2 text-xs font-extrabold text-white transition ${(avatar.mouth ?? "smile") === m ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
-                    onClick={() => set({ mouth: m })}
-                    data-testid={`avatar-mouth-${m}`}
-                  >
-                    <FacePartSingle
-                      sheet="face_mouth"
-                      col={mc}
-                      row={mr}
-                      skin={avatar.skin}
-                      size={28}
-                    />
-                    <RubyText text={t(key)} />
-                  </button>
-                );
-              })}
+            <div className={CARD_GRID}>
+              {MOUTHS.map(([m, key]) => (
+                <PartCard
+                  key={m}
+                  on={(avatar.mouth ?? "smile") === m}
+                  label={key}
+                  onClick={() => set({ mouth: m })}
+                  testid={`avatar-mouth-${m}`}
+                >
+                  <FaceCropView cfg={{ ...avatar, mouth: m }} crop="mouth" />
+                </PartCard>
+              ))}
             </div>
           )}
 
           {/* ── 顔: ほっぺ＋ワンポイント ── */}
           {sub === "cheek" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {CHEEKS.map(([ch, key]) => (
-                  <button
+                  <PartCard
                     key={ch}
-                    type="button"
-                    className={`flex w-[96px] flex-col items-center gap-1 rounded-xl border-2 px-1.5 py-2 text-xs font-extrabold text-white transition ${curCheek === ch ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    on={curCheek === ch}
+                    label={key}
                     onClick={() => set({ cheek: ch, blush: ch !== "none" })}
-                    data-testid={`avatar-cheek-${ch}`}
+                    testid={`avatar-cheek-${ch}`}
                   >
-                    {ch === "none" ? (
-                      <span
-                        className="flex h-11 w-[76px] items-center justify-center rounded-lg text-xs font-extrabold text-[#3a2a24]"
-                        style={{ background: avatar.skin }}
-                      >
-                        —
-                      </span>
-                    ) : (
-                      <FacePartPair
-                        sheet="face_cheeks"
-                        col={CHEEK_COLS[ch]}
-                        row={0}
-                        skin={avatar.skin}
-                        size={26}
-                      />
-                    )}
-                    <RubyText text={t(key)} />
-                  </button>
+                    <FaceCropView cfg={{ ...avatar, cheek: ch, faceMark: "none" }} crop="cheek" />
+                  </PartCard>
                 ))}
               </div>
               <div className="flex flex-col gap-2">
                 <div className="text-ink text-sm font-extrabold">
                   <RubyText text={t("avatar.faceMark")} />
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className={CARD_GRID}>
                   {FACE_MARKS.map(([mk, key]) => (
-                    <button
+                    <PartCard
                       key={mk}
-                      type="button"
-                      className={`btn py-2 text-sm ${(avatar.faceMark ?? "none") === mk ? "btn-primary" : "btn-ghost"}`}
+                      on={(avatar.faceMark ?? "none") === mk}
+                      label={key}
                       onClick={() => set({ faceMark: mk })}
-                      data-testid={`avatar-mark-${mk}`}
+                      testid={`avatar-mark-${mk}`}
                     >
-                      <RubyText text={t(key)} />
-                    </button>
+                      <FaceCropView cfg={{ ...avatar, faceMark: mk }} crop="cheek" />
+                    </PartCard>
                   ))}
                 </div>
               </div>
@@ -1460,7 +1445,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   <button
                     key={g.id}
                     type="button"
-                    className={`rounded-full border-2 px-3 py-1 text-xs font-extrabold text-white transition ${hairGroup === g.id ? "border-[#146e4c] bg-[#1f9b6c]" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    className={`rounded-full border-2 px-3 py-1 text-xs font-extrabold transition ${hairGroup === g.id ? "border-[#146e4c] bg-[#1f9b6c] text-white" : "border-[#e2cfb0] bg-[#fffaf0] text-[#47352b] hover:bg-[#fff3d6]"}`}
                     onClick={() => {
                       playSfx("click");
                       setHairGroup(g.id);
@@ -1470,23 +1455,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   </button>
                 ))}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {visibleHair.map(([hs, key]) => (
-                  <button
+                  <PartCard
                     key={hs}
-                    type="button"
-                    className={`flex w-[92px] flex-col items-center rounded-xl border-2 px-1 pb-1.5 text-[12px] font-extrabold whitespace-nowrap text-white transition ${avatar.hairStyle === hs ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    on={avatar.hairStyle === hs}
+                    label={key}
                     onClick={() => set({ hairStyle: hs })}
-                    data-testid={`avatar-hair-${hs}`}
+                    testid={`avatar-hair-${hs}`}
                   >
-                    <img
-                      src={`${BASE}img/hair/${hs}.png`}
-                      alt=""
-                      className="h-16 w-16"
-                      draggable={false}
-                    />
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`hair-${hs}`} />
+                  </PartCard>
                 ))}
               </div>
             </div>
@@ -1498,18 +1477,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 服: 種類・ふだんの服アレンジ・着ぐるみ種類・寝巻き色 ── */}
           {sub === "outfit" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2.5">
+              <div className={CARD_GRID}>
                 {(["suit", "casual", "kigurumi", "pajama", "aloha", "santa"] as const).map((o) => (
-                  <button
+                  <PartCard
                     key={o}
-                    type="button"
-                    className={`btn ${avatar.outfit === o ? "btn-primary" : "btn-ghost"} text-base`}
+                    on={avatar.outfit === o}
+                    label={OUTFIT_LABEL[o]}
                     onClick={() => set(outfitPatch(o, avatar))}
-                    data-testid={`avatar-outfit-${o}`}
+                    testid={`avatar-outfit-${o}`}
                   >
-                    {avatar.outfit === o && <IconCheck className="h-5 w-5" />}
-                    <RubyText text={t(OUTFIT_LABEL[o])} />
-                  </button>
+                    <PartImage name={`outfit-${o}`} />
+                  </PartCard>
                 ))}
               </div>
 
@@ -1518,17 +1496,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   <div className="text-ink text-sm font-extrabold">
                     <RubyText text={t("avatar.casualStyle")} />
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className={CARD_GRID}>
                     {CASUAL_STYLES.map(([cs, key]) => (
-                      <button
+                      <PartCard
                         key={cs}
-                        type="button"
-                        className={`btn py-2 text-sm ${curCasual === cs ? "btn-primary" : "btn-ghost"}`}
+                        on={curCasual === cs}
+                        label={key}
                         onClick={() => set({ casualStyle: cs })}
-                        data-testid={`avatar-casual-${cs}`}
+                        testid={`avatar-casual-${cs}`}
                       >
-                        <RubyText text={t(key)} />
-                      </button>
+                        <PartImage name={`casual-${cs}`} />
+                      </PartCard>
                     ))}
                   </div>
                 </div>
@@ -1539,17 +1517,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   <div className="text-ink text-sm font-extrabold">
                     <RubyText text={t("avatar.kigurumiKind")} />
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className={CARD_GRID}>
                     {KIGURUMI.map(([k, key]) => (
-                      <button
+                      <PartCard
                         key={k}
-                        type="button"
-                        className={`btn py-2 text-sm ${(avatar.kigurumi ?? "bear") === k ? "btn-primary" : "btn-ghost"}`}
+                        on={(avatar.kigurumi ?? "bear") === k}
+                        label={key}
                         onClick={() => set({ kigurumi: k })}
-                        data-testid={`avatar-kigurumi-${k}`}
+                        testid={`avatar-kigurumi-${k}`}
                       >
-                        <RubyText text={t(key)} />
-                      </button>
+                        <PartImage name={`kig-${k}`} />
+                      </PartCard>
                     ))}
                   </div>
                 </div>
@@ -1666,16 +1644,16 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                 </p>
               )}
               {avatar.outfit === "kigurumi" && (
-                <div className="flex flex-wrap gap-2">
+                <div className={CARD_GRID}>
                   {KIGURUMI.map(([k, key]) => (
-                    <button
+                    <PartCard
                       key={k}
-                      type="button"
-                      className={`btn py-2 text-sm ${(avatar.kigurumi ?? "bear") === k ? "btn-primary" : "btn-ghost"}`}
+                      on={(avatar.kigurumi ?? "bear") === k}
+                      label={key}
                       onClick={() => set({ kigurumi: k })}
                     >
-                      <RubyText text={t(key)} />
-                    </button>
+                      <PartImage name={`kig-${k}`} />
+                    </PartCard>
                   ))}
                 </div>
               )}
@@ -1685,20 +1663,25 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 服: くつ ── */}
           {sub === "shoes" && (
             <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap gap-2">
+              {barefoot && (
+                <p className="text-ink text-sm font-bold">
+                  <RubyText text={t("avatar.shoePreview")} />
+                </p>
+              )}
+              <div className={CARD_GRID}>
                 {SHOE_TYPES.map(([st, key]) => (
-                  <button
+                  <PartCard
                     key={st}
-                    type="button"
-                    className={`btn py-2 text-sm ${shoeTypeOf(avatar) === st ? "btn-primary" : "btn-ghost"}`}
+                    on={shoeTypeOf(avatar) === st}
+                    label={key}
                     onClick={() => {
                       set({ shoeType: st });
                       if (avatar.outfit === "suit" && st !== "leather") setWarn("avatar.shoeSuit");
                     }}
-                    data-testid={`avatar-shoe-${st}`}
+                    testid={`avatar-shoe-${st}`}
                   >
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`shoe-${st}`} />
+                  </PartCard>
                 ))}
               </div>
               {swatches(shoeTypeOf(avatar) === "leather" ? SHOES_SUIT : SHOES_CASUAL, "shoes")}
@@ -1708,20 +1691,20 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 服: バッグ ── */}
           {sub === "bag" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {BAGS.map(([b, key]) => (
-                  <button
+                  <PartCard
                     key={b}
-                    type="button"
-                    className={`btn py-2 text-sm ${curBag === b ? "btn-primary" : "btn-ghost"}`}
+                    on={curBag === b}
+                    label={key}
                     onClick={() => {
                       set({ bagStyle: b, bag: b !== "none" });
-                      if (b !== "none") setYawTarget(Math.PI);
+                      if (b !== "none") setYawTarget(BACK_VIEW);
                     }}
-                    data-testid={`avatar-bag-${b}`}
+                    testid={`avatar-bag-${b}`}
                   >
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`bag-${b}`} />
+                  </PartCard>
                 ))}
               </div>
               {curBag !== "none" &&
@@ -1735,17 +1718,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 小物: ぼうし・ヘッドホン ── */}
           {sub === "hat" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {HATS.map(([h, key]) => (
-                  <button
+                  <PartCard
                     key={h}
-                    type="button"
-                    className={`btn py-2 text-sm ${(avatar.hat ?? "none") === h ? "btn-primary" : "btn-ghost"}`}
+                    on={(avatar.hat ?? "none") === h}
+                    label={key}
                     onClick={() => set({ hat: h })}
-                    data-testid={`avatar-hat-${h}`}
+                    testid={`avatar-hat-${h}`}
                   >
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`hat-${h}`} />
+                  </PartCard>
                 ))}
               </div>
               {avatar.hat &&
@@ -1762,17 +1745,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 小物: めがね ── */}
           {sub === "glasses" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {GLASSES_LIST.map(([g, key]) => (
-                  <button
+                  <PartCard
                     key={g}
-                    type="button"
-                    className={`btn py-2 text-sm ${curGlasses === g ? "btn-primary" : "btn-ghost"}`}
+                    on={curGlasses === g}
+                    label={key}
                     onClick={() => set({ glassesStyle: g, glasses: g !== "none" })}
-                    data-testid={`avatar-glasses-${g}`}
+                    testid={`avatar-glasses-${g}`}
                   >
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`glasses-${g}`} />
+                  </PartCard>
                 ))}
               </div>
               {curGlasses !== "none" &&
@@ -1786,17 +1769,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 小物: 首もと（クロマー・マフラー・ちょうネクタイ・社員証） ── */}
           {sub === "neckwear" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {NECKWEARS.map(([nw, key]) => (
-                  <button
+                  <PartCard
                     key={nw}
-                    type="button"
-                    className={`btn py-2 text-sm ${(avatar.neckwear ?? "none") === nw ? "btn-primary" : "btn-ghost"}`}
+                    on={(avatar.neckwear ?? "none") === nw}
+                    label={key}
                     onClick={() => set({ neckwear: nw })}
-                    data-testid={`avatar-neck-${nw}`}
+                    testid={`avatar-neck-${nw}`}
                   >
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`neck-${nw}`} />
+                  </PartCard>
                 ))}
               </div>
               {avatar.neckwear &&
@@ -1810,17 +1793,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
 
           {/* ── 小物: 髪・耳のかざり ── */}
           {sub === "accessory" && (
-            <div className="flex flex-wrap gap-2">
+            <div className={CARD_GRID}>
               {ACCESSORIES.map(([a, key]) => (
-                <button
+                <PartCard
                   key={a}
-                  type="button"
-                  className={`btn py-2 text-sm ${(avatar.accessory ?? "none") === a ? "btn-primary" : "btn-ghost"}`}
+                  on={(avatar.accessory ?? "none") === a}
+                  label={key}
                   onClick={() => set({ accessory: a })}
-                  data-testid={`avatar-acc-${a}`}
+                  testid={`avatar-acc-${a}`}
                 >
-                  <RubyText text={t(key)} />
-                </button>
+                  <PartImage name={`acc-${a}`} />
+                </PartCard>
               ))}
             </div>
           )}
@@ -1924,6 +1907,7 @@ function FocusCamera({
   viewMode: "auto" | "face" | "full";
 }) {
   const { camera, size } = useThree();
+  const up = viewMode === "auto" ? (FOCUS[tab].up ?? 0.08) : 0.08;
   const look = useRef(new THREE.Vector3(0, 0.72, 0));
   useFrame((_, dt) => {
     const f =
@@ -1938,9 +1922,10 @@ function FocusCamera({
       viewMode === "full" ||
       (viewMode === "auto" && ["presets", "figure", "outfit", "colors"].includes(tab));
     const y = (full ? 0.61 : f.y) * scale;
-    const d = Math.max(full ? 3 : f.d, (1.36 * size.height) / Math.max(1, size.width)) * scale;
+    const narrow = tab === "shoes" && viewMode === "auto" ? 0.9 : 1.36;
+    const d = Math.max(full ? 3 : f.d, (narrow * size.height) / Math.max(1, size.width)) * scale;
     const k = 1 - Math.exp(-7 * dt);
-    camera.position.y += (y + 0.08 - camera.position.y) * k;
+    camera.position.y += (y + up - camera.position.y) * k;
     camera.position.z += (d - camera.position.z) * k;
     look.current.y += (y - look.current.y) * k;
     camera.lookAt(look.current);
@@ -2008,105 +1993,73 @@ function SparkleBurst({ trigger }: { trigger: number }) {
 
 // ── 顔のパーツ プレビュー部品 ────────────────────────────
 
-const MOTIF_LABELS: [AvatarConfig["eyes"], UiKey][] = [
-  ["gloss", "avatar.eyes.twinkle"],
-  ["jito", "avatar.eyes.cool"],
-  ["bright", "avatar.eyes.sparkle"],
-  ["cat", "avatar.eyes.sharp"],
-  ["droopy", "avatar.eyes.lashes"],
-  ["round", "avatar.gl.square"],
-  ["jewel", "avatar.eyes.starry"],
-  ["roly", "avatar.eyes.roly"],
-];
-// 同じ名前の2種は番号、模様入りは星で区別する。保存には従来の識別子だけを使う。
-const EYE_CARDS = [
-  ...EYE_CHOICES.map(({ style, label, classic }) => ({
-    style,
-    label,
-    motif: classic ? ("classic" as const) : undefined,
-    id: classic ? "classic-" + style : style,
-    suffix: classic ? "2" : SIMPLE_EYES.some((e) => e === style) ? "1" : "",
-  })),
-  ...MOTIFS.map((motif, i) => {
-    const [style, label] = MOTIF_LABELS[i]!;
-    return { style, label, motif, id: motif, suffix: "✦" };
-  }),
-];
+const CARD_GRID = "grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2";
 
-function FacePartSingle({
-  sheet,
-  col,
-  row,
-  skin,
-  size,
+/** 絵と 名前の カード（顔・髪・服・小物で 共通）。選んだ カードは 緑の わくと しるし。 */
+function PartCard({
+  on,
+  label,
+  onClick,
+  testid,
+  children,
 }: {
-  sheet: string;
-  col: number;
-  row: number;
-  skin: string;
-  size: number;
+  on: boolean;
+  label: UiKey;
+  onClick: () => void;
+  testid?: string;
+  children: ReactNode;
 }) {
-  const box = faceCell(sheet, col, row);
-  const sh = FACE_ATLAS[sheet];
-  if (!box || !sh) return null;
-  const k = Math.min(size / Math.max(box[2], box[3]), 34 / box[3]);
   return (
-    <span
-      className="flex h-11 w-[76px] items-center justify-center rounded-lg"
-      style={{ background: skin }}
+    <button
+      type="button"
+      aria-pressed={on}
+      className={`text-ink relative flex min-w-0 flex-col items-center justify-end gap-1 rounded-2xl border-2 px-1 pt-2 pb-1.5 text-center text-xs font-extrabold transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#154d70] ${on ? "border-[#18795f] bg-[#e6f7ef]" : "border-[#e2cfb0] bg-white hover:border-[#18795f]"}`}
+      onClick={onClick}
+      data-testid={testid}
     >
-      <span
-        className="block"
-        style={{
-          width: box[2] * k,
-          height: box[3] * k,
-          backgroundImage: `url(${faceSheetUrl(sheet)})`,
-          backgroundSize: `${sh.w * k}px ${sh.h * k}px`,
-          backgroundPosition: `${-box[0] * k}px ${-box[1] * k}px`,
-        }}
-      />
-    </span>
+      {on && <IconCheck className="absolute top-1 right-1 z-10 size-4 text-[#146e4c]" />}
+      {children}
+      <RubyText text={t(label)} />
+    </button>
   );
 }
 
-function FacePartPair({
-  sheet,
-  col,
-  row,
-  skin,
-  size,
-}: {
-  sheet: string;
-  col: number;
-  row: number;
-  skin: string;
-  size: number;
-}) {
-  const box = faceCell(sheet, col, row);
-  const sh = FACE_ATLAS[sheet];
-  if (!box || !sh) return null;
-  const k = Math.min(size / Math.max(box[2], box[3]), 28 / box[2]);
-  const one = (flip: boolean) => (
-    <span
-      className="block"
-      style={{
-        width: box[2] * k,
-        height: box[3] * k,
-        backgroundImage: `url(${faceSheetUrl(sheet)})`,
-        backgroundSize: `${sh.w * k}px ${sh.h * k}px`,
-        backgroundPosition: `${-box[0] * k}px ${-box[1] * k}px`,
-        transform: flip ? "scaleX(-1)" : undefined,
-      }}
+/** 本物の 3D の 部品を 撮った 絵（scripts/avatar_thumbs.mjs → public/img/avatar/）。 */
+function PartImage({ name }: { name: string }) {
+  return (
+    <img
+      src={`${BASE}img/avatar/${name}.webp`}
+      alt=""
+      width={160}
+      height={160}
+      loading="lazy"
+      className="aspect-square w-full max-w-24 rounded-xl bg-[#e8f4fb] object-contain"
+      draggable={false}
     />
   );
+}
+
+/** 今の 顔の まゆ・鼻・口・ほっぺの 所だけを 見せる 絵（3D の 顔と 同じ 描き方）。 */
+function FaceCropView({ cfg, crop }: { cfg: AvatarConfig; crop: FaceCrop }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let live = true;
+    void loadFaceAtlas().then(() => {
+      if (live && ref.current) paintFaceCrop(ref.current, cfg, crop);
+    });
+    return () => {
+      live = false;
+    };
+  }, [cfg, crop]);
   return (
-    <span
-      className="flex h-11 w-[76px] items-center justify-center gap-3 rounded-lg"
-      style={{ background: skin }}
-    >
-      {one(false)}
-      {one(true)}
-    </span>
+    <canvas
+      ref={ref}
+      width={160}
+      height={96}
+      className="h-12 w-20 rounded-xl"
+      style={{ background: cfg.skin }}
+      aria-hidden="true"
+    />
   );
 }
 

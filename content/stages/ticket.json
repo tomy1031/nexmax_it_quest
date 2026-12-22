@@ -70,7 +70,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -210,7 +210,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -299,7 +299,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -457,7 +457,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -534,7 +534,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -692,7 +692,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -800,7 +800,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",

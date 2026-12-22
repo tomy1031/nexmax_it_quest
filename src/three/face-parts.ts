@@ -1,11 +1,11 @@
-import type { AvatarConfig, CheekStyle, EyebrowStyle, MouthStyle, NoseStyle } from "@/lib/store";
+import type { AvatarConfig, CheekStyle, MouthStyle, NoseStyle } from "@/lib/store";
 import atlasJson from "@/three/face-atlas.json";
 
 /**
  * 顔のパーツの絵（Codex で作った表を scripts/cut_face_parts.py で切り出したもの。public/img/face/）。
  * 表は 6列x4行。face_eyes … 行が目の形（まる・キラキラ・おだやか・小さい）、列が
  *   ひらく・とじる・にこにこ・びっくり・考える・ねむい。
- * face_mouth … 1行目 まゆ（灰色で描いてあるので髪の色にぬる）・2行目 鼻・3〜4行目 口。
+ * face_mouth … 1行目 まゆ（使わない。まゆは src/three/brows.ts が 線で 描く）・2行目 鼻・3〜4行目 口。
  * face_cheeks … 1行目 ほっぺ・2行目 しるし（あせ・なみだ など）。
  * 絵は「キャラの右の目・まゆ」（見る人の左）。反対がわは左右に反転して使う。
  */
@@ -46,16 +46,6 @@ export const EYE_SLOTS: Record<AvatarConfig["eyes"], [sheet: string, row: number
   wink: ["face_eyes_charm1", 2],
   laugh: ["face_eyes_charm1", 3],
   peace: ["face_eyes", 0],
-};
-
-/** まゆの形 → face_mouth 1行目の列。 */
-export const EYEBROW_COLS: Record<EyebrowStyle, number> = {
-  soft: 0,
-  thick: 1,
-  straight: 2,
-  gentle: 3,
-  arch: 4,
-  sharp: 5,
 };
 
 /** 鼻の形 → face_mouth 2行目の列。 */

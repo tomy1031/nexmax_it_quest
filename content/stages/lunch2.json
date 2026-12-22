@@ -50,7 +50,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -178,7 +178,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -254,7 +254,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -295,6 +295,11 @@
           "mode": "lunch2-eat"
         },
         {
+          "t": "face",
+          "expr": "tasty",
+          "show": true
+        },
+        {
           "t": "say",
           "who": "hendy",
           "text": "午後の 仕事も がんばりましょう。"
@@ -311,7 +316,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",

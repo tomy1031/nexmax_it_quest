@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { HintLadder, SceneId, SpeakerId, PanelId } from "@/content/schema";
-import type { CasualStyle } from "@/lib/store";
+import type { Wear } from "@/lib/outfit";
+import type { Expression } from "@/three/chibi";
 
 /**
  * いま遊んでいるステージの画面の状態（保存しない）。runner が書き、画面の部品と 3D の場面が読む。
@@ -105,10 +106,12 @@ export interface PlayState {
    */
   lock: { stageId: string; sectionId: string; sectionIds: string[] } | null;
   /**
-   * 台本の wear の style。casual の 服の 形を この ステージの 間だけ かえる（保存しない）。
-   * 例: SES の 現場は ビジネスカジュアル（jacket）。null なら 学生の 設定の まま。
+   * 台本の wear。この ステージの 間だけ 着る 服（保存した アバターは 変えない。src/stages/wear.ts）。
+   * null なら 学生が 選んだ 服の まま。
    */
-  casualStyle: CasualStyle | null;
+  wear: Wear | null;
+  /** 台本の face。自分の 表情（null なら セリフの 文から 決める。src/three/my-face.ts）。 */
+  face: { expr: Expression } | null;
 }
 
 export const initialPlay: PlayState = {
@@ -147,7 +150,8 @@ export const initialPlay: PlayState = {
   wordCard: null,
   why: null,
   lock: null,
-  casualStyle: null,
+  wear: null,
+  face: null,
 };
 
 export const usePlay = create<PlayState>(() => initialPlay);

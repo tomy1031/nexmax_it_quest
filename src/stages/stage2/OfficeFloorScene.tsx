@@ -21,7 +21,7 @@ import { JpMany, JpProp, type JpPlace } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
 import { LAPTOP_SCREEN, LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { ContactShadow, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
+import { SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
@@ -773,7 +773,6 @@ export function OfficeFloorScene() {
         >
           <group position={[HENDY_DESK[0], 0, 1.6]} rotation={[0, hendyYaw, 0]}>
             <Suspense fallback={null}>
-              <ContactShadow position={[0, 0]} size={[0.82, 0.54]} opacity={0.52} />
               <Chibi
                 config={HENDY}
                 motion={hendyMotion}
@@ -1030,7 +1029,6 @@ function Strolling() {
   });
   return (
     <group ref={ref} position={path[0]}>
-      <ContactShadow position={[0, 0]} size={[0.82, 0.54]} opacity={0.52} />
       <Chibi config={look} motion="walk" holding="coffee" />
     </group>
   );

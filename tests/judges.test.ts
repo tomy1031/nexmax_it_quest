@@ -57,6 +57,9 @@ describe("セリフの文から表情を決める", () => {
     ["うーん…… 何の 音？", "thinking"],
     ["7時だ。今日は 大事な 日！", "happy"],
     ["地下の 駅だ。", "normal"],
+    ["おいしい！ 最後の 1つは、特別です。", "tasty"],
+    ["困った……。かさが ない。", "troubled"],
+    ["ごほっ…… のどが 痛い……", "tired"],
   ])("%s → %s", (text, want) => {
     expect(expressionOf(text)).toBe(want);
   });

@@ -25,7 +25,7 @@
       "spawn": "elevator",
       "words": ["review", "shiteki", "pull-request"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "me", "text": "お問い合わせ画面の バグを 直しました。" },
         { "t": "say", "who": "me", "text": "昨日、はじめて プルリクエストを 出しました。" },
         {
@@ -76,7 +76,7 @@
       "spawn": "elevator",
       "words": ["shusei", "teisu"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "my-desk" },
         {
           "t": "say",
@@ -114,7 +114,7 @@
       "spawn": "elevator",
       "words": ["riyu", "kakunin"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "my-desk" },
         {
           "t": "say",
@@ -177,7 +177,7 @@
       "scene": "office-floor",
       "spawn": "elevator",
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "返事、ありがとう ございます。" },
         { "t": "say", "who": "hendy", "text": "理由も よく 分かりました。" },

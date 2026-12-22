@@ -530,7 +530,9 @@ def cap(name, cut, vol, taper=None, cols=88, rows=30, thick=0.05):
         # あごをまたぐ横髪だけ、頬の下から肩に向けて後ろへ流す。
         sweep = 0
         if name in ("hair_long", "hair_longwave", "hair_halfup", "hair_lob"):
-            sweep = .058 * smoothstep(.065, .26, d) * smoothstep(.0, .47, math.cos(phi))
+            # ハーフアップは 頬の いちばん 張る 高さまで まっすぐ おろす（頬が 髪を 突き抜けない）
+            start = .125 if name == "hair_halfup" else .065
+            sweep = .058 * smoothstep(start, .28 if name == "hair_halfup" else .26, d) * smoothstep(.0, .47, math.cos(phi))
         return Vector((HX * k * w * math.sin(phi), -HY * k * w * math.cos(phi) + sweep, HEAD_Z - d))
 
     def inner(phi, s):
@@ -683,8 +685,8 @@ def hair_styles():
         flow = phi + .48 * (th - 1)
         crest = .064 * math.cos(8 * flow) + .025 * math.cos(4 * flow)
         return 1.12 + .102 * max(0, math.cos(th)) + (.046 + crest) * math.sin(th)**2 * max(0, math.cos(phi))
-    bang = keys([(-.94,.065),(-.69,.35),(-.49,.39),(-.22,.51),
-                 (.04,.385),(.34,.62),(.52,.44),(.72,.385),(.95,.12)],sym=False)
+    # 分け目から 左右へ 流れる、大きな まるい 房 2つ（前は 山が 4つ あり、額で ギザギザの M に 見えた）
+    bang = keys([(-.98,.04),(-.40,.35),(-.06,.38),(.34,.55),(.98,.05)],sym=False)
     cap("hair_model", hairline(bang, short_side), with_part(swept,.34,.045), taper=follow(short_side))
     finish_hair("hair_model", [bpy.data.objects["hair_model"]])
 
@@ -786,7 +788,7 @@ def hair_styles():
     # ハーフアップ（せなかまでの髪。上の半分を後ろで小さく むすぶ）
     half_side = keys([(0.95, D(0.28)), (1.5, D(0.34)), (2.4, D(0.4)), (math.pi, D(0.42))])
     shell = cap("hair_halfup", hairline(tips(2, 0.8, 0.45, 0.1, 1.6, shift=0.3), half_side, 0.72, 0.95),
-                puff(1.12, 0.05, 0.05), taper=lambda p, f: 1 - 0.3 * smoothstep(0.1, 1.0, f))
+                puff(1.14, 0.05, 0.05), taper=lambda p, f: 1 - 0.26 * smoothstep(0.36, 1.0, f))
     knot = ellipsoid("knot", (0.0, HY * 1.2, HEAD_Z + 0.07), (0.075, 0.055, 0.06))
     tie = ellipsoid("ht_tie", (0.0, HY * 1.12, HEAD_Z + 0.02), (0.045, 0.03, 0.03))
     tie.name = "acc_tie_halfup"

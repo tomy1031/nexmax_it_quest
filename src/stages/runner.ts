@@ -5,6 +5,8 @@ import { playSfx, stopAllSfx } from "@/lib/audio";
 import { trustFromVerdict } from "@/lib/trust-cup";
 import { useGame } from "@/lib/store";
 import { outfitBranch, outfitEvent } from "@/lib/outfit";
+import { entryWear, wearAt, wornNow } from "@/stages/wear";
+import { showMyFace } from "@/three/my-face";
 import { planTrip, tripVars } from "@/lib/commute";
 import { RECOMMENDED_LEAVE } from "@/lib/guided-commute";
 import { objectiveAutomaticHintCount, objectiveHintLevel } from "@/lib/hint-ladder";
@@ -127,15 +129,8 @@ export class StageRunner {
     const leaveAt = savedLeave ?? (stage.id === "stage1" ? RECOMMENDED_LEAVE : undefined);
     if (leaveAt && !savedLeave) useGame.getState().setLeaveAt(leaveAt);
     if (leaveAt) usePlay.setState({ vars: { ...usePlay.getState().vars, ...tripVars(leaveAt) } });
-    // 着がえの場面より あとから始めたのに 寝巻きのままなら、スーツにする（駅で寝巻きにならないように）。
-    // 着がえで 自分で 選んだ 服は そのまま（服は どれでも 選べる。tomy さん 2026-12-11）
-    const dressAt = stage.sections.findIndex((sec) =>
-      sec.beats.some(
-        (b) => b.t === "panel" && b.id === "avatar" && (b.mode === "suit" || b.mode === "today"),
-      ),
-    );
-    if (dressAt >= 0 && index > dressAt && useGame.getState().avatar.outfit === "pajama")
-      useGame.getState().setAvatar({ outfit: "suit" });
+    // 途中から 始めた ときの 服（前の 場面で 着て いた 服。保存した 服は 変えない）
+    usePlay.setState({ wear: wearAt(stage, index, useGame.getState().avatar) });
     // 途中から始めたときは、前の場面までの「やること」を そろえておく
     const skipped = useGame.getState().stages[stage.id]?.skippedExperiences ?? [];
     for (const s of stage.sections.slice(0, index)) {
@@ -214,6 +209,9 @@ export class StageRunner {
       hintLevel: 0,
       focus: null,
       line: null,
+      face: null,
+      // 場面の 始めの wear は、3D を 出す 時に もう 着て おく（章の 札の 間に ちがう 服が 見えない ように）
+      wear: entryWear(section) ?? prev.wear,
       chapterBanner: newChapter ? section.chapter : null,
     });
     if (!sameScene) {
@@ -227,6 +225,8 @@ export class StageRunner {
     if (first?.t === "time-card") await this.runBeat(first);
     else usePlay.setState({ curtain: false });
     if (newChapter) {
+      // 章の 始めに、自分の 顔を 少し 見せる
+      if (!sameScene) showMyFace("happy", 1600, { still: this.opts.fast });
       await this.sleep(1600);
       usePlay.setState({ chapterBanner: null });
     }
@@ -377,10 +377,7 @@ export class StageRunner {
           return;
         for (;;) {
           // 服を 待つ ときは、もう その 服なら 待たない（メニューで 先に 着がえた・着がえの 画面を 閉じた あと）
-          if (
-            beat.event.startsWith("outfit:") &&
-            beat.event === outfitEvent(useGame.getState().avatar.outfit)
-          )
+          if (beat.event.startsWith("outfit:") && beat.event === outfitEvent(wornNow().outfit))
             return;
           usePlay.setState({ waitingFor: beat.event });
           const name = await this.nextEvent(beat.event);
@@ -470,6 +467,10 @@ export class StageRunner {
       case "eat":
         for (const id of beat.foods) useGame.getState().eatFood(id);
         return;
+      case "face":
+        if (beat.show) showMyFace(beat.expr, 3200, { force: true, still: this.opts.fast });
+        else usePlay.setState({ face: beat.expr === "normal" ? null : { expr: beat.expr } });
+        return;
       case "flag":
         return;
       case "jump":
@@ -482,11 +483,10 @@ export class StageRunner {
         doneTodo(beat.id);
         return;
       case "wear":
-        useGame.getState().setAvatar({ outfit: beat.outfit });
-        usePlay.setState({ casualStyle: beat.style ?? null });
+        usePlay.setState({ wear: { outfit: beat.outfit, style: beat.style } });
         return;
       case "by-outfit":
-        await this.runBeats(outfitBranch(beat, useGame.getState().avatar.outfit));
+        await this.runBeats(outfitBranch(beat, wornNow().outfit));
         return;
       case "by-arrival": {
         // 家を 出る 時間を まだ 決めて いない（夜の 場面より 後から 始めた）ときは、どちらも 流さない
@@ -545,6 +545,8 @@ export class StageRunner {
         }
         usePlay.setState({ verdict: { ok: beat.ok, text: beat.text } });
         playSfx(beat.ok ? "ok" : "ng");
+        // 正解の ときは、うれしい 顔を 少し 見せる
+        if (beat.ok) showMyFace("happy", 2600, { still: this.opts.fast });
         await this.waitFor("next");
         this.check();
         usePlay.setState({ verdict: null });

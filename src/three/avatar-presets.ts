@@ -498,7 +498,7 @@ const RAND_EYES: AvatarConfig["eyes"][] = [
   "cat",
   "sharp",
   "cool",
-  "wing",
+  "gloss",
   "teary",
   "heart",
   "star",
@@ -509,6 +509,7 @@ const RAND_EYES: AvatarConfig["eyes"][] = [
   "smile",
   "laugh",
 ];
+// おもしろい まゆ（つながりまゆ など）は、自分で 選んだ ときだけ
 const RAND_BROWS: EyebrowStyle[] = ["soft", "thick", "straight", "gentle", "arch", "sharp"];
 const RAND_NOSES: NoseStyle[] = ["dot", "curve", "triangle", "button", "side"];
 const RAND_MOUTHS: MouthStyle[] = ["smile", "open", "happy", "cat", "grin", "soft"];

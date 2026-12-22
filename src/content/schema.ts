@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WEAR_KINDS, type WearKind } from "./wear-kinds";
 
 /**
  * 教材データの形（AGENTS.md 必ず守るルール5）。
@@ -259,6 +260,11 @@ type BeatShape =
   | { t: "pause"; ms: number }
   | { t: "give"; item: string }
   | { t: "eat"; foods: string[] }
+  | {
+      t: "face";
+      expr: "normal" | "happy" | "surprised" | "thinking" | "tasty" | "tired" | "troubled";
+      show?: boolean;
+    }
   | { t: "flag"; id: string }
   | { t: "jump"; to: string }
   | { t: "verdict"; ok: boolean; text: string }
@@ -267,7 +273,7 @@ type BeatShape =
   | { t: "memo-add"; id: string; title: string; text: string }
   | {
       t: "wear";
-      outfit: "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa";
+      outfit: WearKind;
       style?: "hoodie" | "cardigan" | "tshirt" | "jacket";
     }
   | {
@@ -355,6 +361,15 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({ t: z.literal("give"), item: z.string() }),
     /** 料理を 食べ物ずかんに 入れる（content/foods.json の id。飲み会の 大皿の 料理など、メニューで 選ばない 物）。 */
     z.object({ t: z.literal("eat"), foods: z.array(z.string()).min(1) }),
+    /**
+     * 自分の 表情（src/three/my-face.ts）。show を 付けると、少しの 間 カメラが 正面から 顔を 見せて、
+     * 表情も その 間だけ（台本は 待たない）。無ければ 次の 場面か 次の face まで その 表情の まま。
+     */
+    z.object({
+      t: z.literal("face"),
+      expr: z.enum(["normal", "happy", "surprised", "thinking", "tasty", "tired", "troubled"]),
+      show: z.boolean().optional(),
+    }),
     z.object({ t: z.literal("flag"), id: z.string() }),
     z.object({ t: z.literal("jump"), to: z.string() }),
     z.object({ t: z.literal("verdict"), ok: z.boolean(), text: learnerText }),
@@ -364,10 +379,13 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({ t: z.literal("todo-done"), id: z.string() }),
     /** メモに足す（自動で書くメモ。tomy さん 2026-11-23「メモは自分でするのではなく、参考としていつでもみれるように自動生成させて」）。 */
     z.object({ t: z.literal("memo-add"), id: z.string(), title: learnerText, text: learnerText }),
-    /** 服を着せる（朝は 寝巻きで 起きる）。 */
+    /**
+     * ステージの 間だけ 服を 着せる（朝は 寝巻きで 起きる）。保存した アバターは 変えない。
+     * office = ふだんの 仕事の 日、own = 休みの 日（src/content/wear-kinds.ts）。
+     */
     z.object({
       t: z.literal("wear"),
-      outfit: z.enum(["suit", "casual", "kigurumi", "pajama", "aloha", "santa"]),
+      outfit: z.enum(WEAR_KINDS),
       /**
        * casual の ときの 形を この ステージの 間だけ 決める（学生の アバターの 設定は 変えない）。
        * "jacket" = ビジネスカジュアル（SES の 現場。tomy さん 2026-12-15。docs/design/13_はじめての日.md §13）。

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { plazaLook } from "@/lib/outfit";
 import { loadPhoto } from "@/lib/photo";
 import { useGame } from "@/lib/store";
 
@@ -42,7 +43,7 @@ export function useAvatarPortrait(): string | null {
   useEffect(() => {
     let alive = true;
     void import("@/three/portrait")
-      .then(({ avatarPortrait }) => avatarPortrait(avatar))
+      .then(({ avatarPortrait }) => avatarPortrait(plazaLook(avatar)))
       .then((url) => {
         if (alive) setShot({ avatar, url });
       })
