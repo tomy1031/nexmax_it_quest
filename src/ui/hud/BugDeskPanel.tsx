@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { BugTask } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
@@ -8,13 +8,7 @@ import type { BugReportDraft } from "@/stages/stage2/tester-store";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
-
-// 授業の見本はステージの中でだけ開く。直接開ける公開 HTML には置かない。
-const testerSites = import.meta.glob<string>("./tester-sites/*/app.html", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+import { testerSiteHtml } from "@/ui/hud/tester-site";
 
 /**
  * テスト画面（iframe）の 中に 付ける 光（3段の ヒントの 2段目。src/styles/app.css の [data-hint-on] と 同じ 見た目）。
@@ -379,13 +373,7 @@ export function BugDeskPanel({
               <iframe
                 ref={frameRef}
                 key={`${task.id}-${iframeKey}`}
-                srcDoc={(() => {
-                  const raw =
-                    testerSites[`./tester-sites/${task.site.replace(/^tools\/bug_report\//, "")}`];
-                  if (!raw) return undefined;
-                  const baseHref = new URL(import.meta.env.BASE_URL, window.location.origin).href;
-                  return raw.replace("<head>", `<head><base href="${baseHref}">`);
-                })()}
+                srcDoc={testerSiteHtml(task.site)}
                 title={task.screen}
                 className="h-full min-h-[260px] w-full border-0 bg-white"
                 data-testid="bug-iframe"
@@ -415,6 +403,9 @@ export function BugDeskPanel({
             >
               🎯 <RubyText text={task.report.point} />
             </p>
+
+            {/* ②③④の つながり（した こと → 見た 結果 → 正しい 結果）と、はじめの 1問の 書き方の 例 */}
+            <ReportFlow example={task.report.example} />
 
             {/* ① どの画面で */}
             <label className="flex flex-col gap-0.5">
@@ -518,6 +509,49 @@ export function BugDeskPanel({
           </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** 報告の 3つの つながり。例が ある 画面（はじめの 1問）では、それぞれの 下に 例の 文を 出す。 */
+function ReportFlow({ example }: { example?: BugTask["report"]["example"] }) {
+  const parts = [
+    { no: "②", icon: "👆", label: t("tester.flowAction"), text: example?.action },
+    { no: "③", icon: "👀", label: t("tester.flowActual"), text: example?.actual },
+    { no: "④", icon: "✅", label: t("tester.flowExpected"), text: example?.expected },
+  ];
+  return (
+    <div
+      className="shrink-0 rounded-xl border-2 border-[#b9d8e0] bg-[#eef7f9] px-2 py-1"
+      data-testid="bug-report-flow"
+      data-example={example ? "1" : "0"}
+    >
+      {example && (
+        <p className="text-xs leading-[1.9] font-extrabold text-[#235d6e]">
+          <RubyText text={t("tester.exampleLead")} />
+        </p>
+      )}
+      <ol className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-stretch gap-1">
+        {parts.map((p, i) => (
+          <Fragment key={p.no}>
+            {i > 0 && (
+              <li aria-hidden className="self-center text-lg font-extrabold text-[#235d6e]">
+                →
+              </li>
+            )}
+            <li className="flex min-w-0 flex-col gap-0.5">
+              <span className="rounded-lg bg-[#235d6e] px-1.5 text-center text-xs leading-[1.9] font-extrabold text-white">
+                <span aria-hidden>{p.icon}</span> {p.no} <RubyText text={p.label} />
+              </span>
+              {p.text && (
+                <span className="text-xs leading-[1.9] font-bold text-[#3b2c23]">
+                  <RubyText text={p.text} />
+                </span>
+              )}
+            </li>
+          </Fragment>
+        ))}
+      </ol>
     </div>
   );
 }

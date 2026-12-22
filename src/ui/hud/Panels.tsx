@@ -27,6 +27,7 @@ import { MinutesPanel } from "@/ui/hud/MinutesPanel";
 import { TesterController } from "@/ui/hud/TesterController";
 import { Certificate } from "@/ui/Certificate";
 import { questEvents } from "@/stages/events";
+import { FixCheckPanel } from "@/ui/hud/FixCheckPanel";
 import { FoodBook, FoodMenuPanel, FoodServePanel } from "@/ui/hud/FoodMenu";
 import { ResearchPanel } from "@/ui/hud/ResearchPanel";
 import { TicketsPanel } from "@/ui/hud/TicketsPanel";
@@ -182,6 +183,7 @@ export function Panels() {
       {panel.id === "food-serve" && <FoodServePanel onDone={close} />}
       {panel.id === "research" && <ResearchPanel siteId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "tickets" && <TicketsPanel boardId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "fix-check" && <FixCheckPanel onDone={close} />}
       {panel.id === "pullreq" && <PullRequestPanel pullId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "mypull" && (
         <MyPullPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />

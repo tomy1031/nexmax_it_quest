@@ -3,6 +3,8 @@
  * docs/design/05_先生の画面.md。送る 仕組みは src/lib/progress.ts、表の 画面は src/app/admin/。
  */
 
+import { withSplitSections } from "@/lib/section-splits";
+
 /** 間の 送信（ヒント・不正解・言葉）は 30秒に 1回まで。 */
 export const SEND_GAP_MS = 30_000;
 /** ヒントの 段の いちばん 上（runner の HINT_AFTER の 数）。 */
@@ -231,6 +233,12 @@ export function buildClassTable(
   return groupStudents(rows).map((s) => {
     const current = currentOf(s.rows);
     const cells: Record<string, Cell> = {};
+    const mine = s.rows.filter((x) => x.stage_id === stageId);
+    const finished = withSplitSections(
+      stageId,
+      mine.filter((x) => x.finished_at).map((x) => x.section_id!),
+      mine.map((x) => x.section_id!),
+    );
     for (const id of sectionIds) {
       const r = s.rows.find((x) => x.stage_id === stageId && x.section_id === id);
       cells[id] = r
@@ -242,7 +250,9 @@ export function buildClassTable(
             checkTotal: r.check_total ? r.check_total : null,
             current: current?.stageId === stageId && current.sectionId === id,
           }
-        : EMPTY;
+        : finished.includes(id)
+          ? { ...EMPTY, state: "done" }
+          : EMPTY;
     }
     return { id: s.id, name: s.name, cells, current };
   });

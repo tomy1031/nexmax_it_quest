@@ -129,7 +129,7 @@ export function kanbanView(
     } else if (stageId === "stage2") {
       col = has("tickets:stage2-bug")
         ? 2
-        : has("pullreq:stage2-fix")
+        : has("fix-check:")
           ? 1
           : has("tester:")
             ? 0

@@ -66,3 +66,12 @@ export function fillFoodCheck(
   }
   return out;
 }
+
+/**
+ * 上級の ランチで、はじめに たのんだ 料理が 売り切れに なるか（docs/design/08_ランチと飲み会.md §2）。
+ * はじめて 遊ぶ ときは、いつも 売り切れ（たのみ直す 練習を 全員が する）。2回目からは、売り切れない ことも ある。
+ * roll は 0 以上 1 未満の でたらめな 数。
+ */
+export function soldOutNow(clearedBefore: boolean, roll: number): boolean {
+  return !clearedBefore || roll < 0.5;
+}

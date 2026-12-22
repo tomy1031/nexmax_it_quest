@@ -7,10 +7,14 @@ export const TICKET_BOARDS = ticketsJson.boards as TicketBoard[];
 /** 学生が 作った イシューを 出す board（ステージ2の stage2-bug）。番号と リポジトリの 名前に 使う。 */
 export const OWN_BOARD = TICKET_BOARDS.find((b) => b.own);
 
-/** コメントの 判定。keywords の 組ごとに、どれか 1つが 入って いれば 合格。 */
-export function judgeTicketComment(text: string, keywords: string[][]): boolean {
+/** コメントの 判定。keywords の 組ごとに、どれか 1つが 入って いれば 合格。stop の 言葉（反対の 文）が あれば 不合格。 */
+export function judgeTicketComment(
+  text: string,
+  keywords: string[][],
+  stop: readonly string[] = [],
+): boolean {
   const s = text.replace(/\s+/g, "").toLowerCase();
-  if (s.length < 3) return false;
+  if (s.length < 3 || stop.some((k) => s.includes(k.toLowerCase()))) return false;
   return keywords.every((group) => group.some((k) => s.includes(k.toLowerCase())));
 }
 

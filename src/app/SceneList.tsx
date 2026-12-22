@@ -1,3 +1,4 @@
+import { withSplitSections } from "@/lib/section-splits";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
@@ -19,7 +20,8 @@ export function SceneList({
   sections: { id: string; chapter: number; title: string; words?: string[] }[];
   go: (sectionId: string) => void;
 }) {
-  const done = useGame((s) => s.stages[stageId]?.done);
+  const saved = useGame((s) => s.stages[stageId]?.done);
+  const done = withSplitSections(stageId, saved ?? []);
   const words = useGame((s) => s.words);
 
   return (
@@ -51,7 +53,7 @@ export function SceneList({
               )}
             </button>
             {inChapter.map((section) => {
-              const isDone = Boolean(done?.includes(section.id));
+              const isDone = done.includes(section.id);
               const all = section.words?.length ?? 0;
               const ok = (section.words ?? []).filter((id) => words[id]?.ok === true).length;
               return (

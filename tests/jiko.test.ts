@@ -135,7 +135,7 @@ describe("文の 組み立て", () => {
       profile_id: "s1",
       display_name: "ソク",
       stage_id: "stage1",
-      section_id: "s15-hall",
+      section_id: "s15-jiko",
       kind: "write",
       item_id: item,
       label: "",

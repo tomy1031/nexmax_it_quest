@@ -49,6 +49,33 @@ describe("チケット（アプリの 中の イシューの 画面）", () => {
     expect(judgeTicketComment("確認しました。", bug)).toBe(false);
     expect(judgeTicketComment("はい", bug)).toBe(false);
 
+    const c = board("stage2-bug").comment;
+    for (const ok of [
+      "確認しました。直って います。",
+      "確認しました。問題 ありません。",
+      "確認しました。合計が 変わりました。",
+      "確認しました。合計は 正しいです。",
+      "もう一度 確認しました。バグは 直りました。",
+      "確認しました。だいじょうぶです。",
+      "かくにんしました。なおって います。",
+      "見ました。直って います。ありがとう ございます。",
+      "テストしました。問題は ありません。",
+      "確認しました。前は 問題が ありましたが、今は 直って います。",
+      "確認しました。OKです。",
+    ])
+      expect(judgeTicketComment(ok, c.keywords, c.stop), ok).toBe(true);
+    for (const ng of [
+      "確認しました。直って いません。",
+      "確認しました。まだ 直って いないです。",
+      "確認しました。問題が あります。",
+      "確認しました。合計が 変わりません。",
+      "確認して いません。直って います。",
+      "確認しました。大丈夫じゃ ありません。",
+      "確認しました。",
+      "直って います。",
+    ])
+      expect(judgeTicketComment(ng, c.keywords, c.stop), ng).toBe(false);
+
     const take = board("aoba-take").comment.keywords;
     expect(judgeTicketComment("わたしが します。", take)).toBe(true);
     expect(judgeTicketComment("ok", take)).toBe(false);

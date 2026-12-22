@@ -8,6 +8,7 @@ import {
   menuFoods,
   researchKey,
   shokudoMenu,
+  soldOutNow,
 } from "@/lib/foods";
 import { playSfx } from "@/lib/audio";
 import { speakJa, useCanSpeak } from "@/lib/speak";
@@ -17,6 +18,7 @@ import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import { hasResearchSite, ResearchPanel } from "@/ui/hud/ResearchPanel";
+import { TalkPanel } from "@/ui/hud/TalkPanel";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -127,14 +129,17 @@ function Price({ food, price }: { food: FoodEntry; price?: number }) {
 /**
  * 料理の カード（絵・名前・やさしい 日本語・英語・ねだん・味の ことば）。
  * hidden の ときは 名前と ねだんだけ 出して「たのむと 分かります。」と 書く。
+ * ask は 字だけの メニューの とき（can = 店員さんに 聞ける・told = 聞いた あと。説明の 文だけ 出す）。
  */
 export function FoodDetail({
   food,
   hidden = false,
+  ask,
   price,
 }: {
   food: FoodEntry;
   hidden?: boolean;
+  ask?: "can" | "told";
   /** ねだんを かえる（社員食堂の ねだん）。 */
   price?: number;
 }) {
@@ -162,9 +167,16 @@ export function FoodDetail({
         </div>
       </div>
       <section className="cream-box flex w-full flex-col items-center gap-1 rounded-2xl px-4 py-2.5">
-        {hidden ? (
+        {hidden && ask === "told" ? (
+          <p className="text-xl leading-[2.1] font-bold sm:text-2xl" data-testid="food-told">
+            <span className="mr-2 inline-block rounded-full bg-[#cb5827] px-3 pt-1 text-base leading-[2] font-extrabold text-white">
+              <RubyText text={t("speaker.waiter")} />
+            </span>
+            <RubyText text={food.easy} />
+          </p>
+        ) : hidden ? (
           <p className="text-xl leading-[2.1] font-bold sm:text-2xl" data-testid="food-mystery">
-            <RubyText text={t("food.mysteryLead")} />
+            <RubyText text={t(ask ? "food.askLead" : "food.mysteryLead")} />
           </p>
         ) : (
           <>
@@ -215,6 +227,10 @@ export function FoodMenuPanel({
   const soldout = usePlay((s) => (again ? s.vars.soldout : undefined));
   // 「思って いなかった 料理」で「ほかの 料理を たのむ」を 選んだ 料理（ヘンディさんが 食べる）。もう 一度は 選べない
   const passed = usePlay((s) => s.vars.passed ?? "");
+  // 店員さんに「何ですか」と 聞いた 料理（id を「,」で つなぐ）
+  const asked = usePlay((s) => s.vars.asked ?? "").split(",");
+  const [asking, setAsking] = useState(false);
+  const clearedBefore = useGame((s) => Boolean(s.stages["lunch-adv"]?.cleared));
   const [openId, setOpenId] = useState<string | null>(null);
   const shokudo = level === "shokudo";
   const prices = new Map(shokudo ? shokudoMenu().map((m) => [m.food.id, m.price]) : []);
@@ -234,12 +250,33 @@ export function FoodMenuPanel({
         senpai: food.senpai,
         // 社員食堂の ねだん（料理が 来る 画面でも 同じ ねだんを 出す）
         ...(shokudo ? { foodprice: String(prices.get(food.id) ?? food.price) } : {}),
-        // 上級の 1回目に 選んだ 料理は、あとで「売り切れ」に なる
-        ...(textOnly && !again ? { soldout: food.id } : {}),
+        // 上級の 1回目に 選んだ 料理は、あとで「売り切れ」に なる（2回目に 遊ぶ ときからは、ならない ことも ある）
+        ...(textOnly && !again
+          ? { soldout: soldOutNow(clearedBefore, Math.random()) ? food.id : "" }
+          : {}),
       },
     }));
     onDone();
   };
+
+  /** 分からない 料理を 店員さんに 聞く（声か、書いて。選択式に しない）。 */
+  const ask = (food: FoodEntry) => {
+    usePlay.setState((s) => ({ vars: { ...s.vars, askname: food.name, askeasy: food.easy } }));
+    setAsking(true);
+  };
+  if (open && asking)
+    return (
+      <TalkPanel
+        talkId="lunch-adv-nani"
+        onDone={() => {
+          usePlay.setState((s) => ({
+            vars: { ...s.vars, asked: [s.vars.asked, open.id].filter(Boolean).join(",") },
+          }));
+          setAsking(false);
+        }}
+      />
+    );
+  const canAsk = Boolean(open && textOnly && hiddenOf(open) && !asked.includes(open.id));
 
   return (
     <div
@@ -248,7 +285,12 @@ export function FoodMenuPanel({
     >
       {open ? (
         <>
-          <FoodDetail food={open} hidden={hiddenOf(open)} price={prices.get(open.id)} />
+          <FoodDetail
+            food={open}
+            hidden={hiddenOf(open)}
+            ask={textOnly ? (canAsk ? "can" : "told") : undefined}
+            price={prices.get(open.id)}
+          />
           <div className="flex flex-wrap justify-center gap-3">
             <button
               type="button"
@@ -258,6 +300,16 @@ export function FoodMenuPanel({
             >
               <RubyText text={t("food.back")} />
             </button>
+            {canAsk && (
+              <button
+                type="button"
+                className="btn btn-sky min-h-14 px-6 text-lg"
+                onClick={() => ask(open)}
+                data-testid="food-ask"
+              >
+                🙋 <RubyText text={t("food.ask")} />
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-primary min-h-14 px-6 text-xl"
@@ -473,9 +525,11 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
   // 「？」を めくる（docs/design/12_1日目の流れ.md §1-4・§7）。めくり おわってから 絵と 説明に 進む
   const reveal = () => {
     if (flipping) return;
+    // 店員さんに 聞いて から たのんだ 料理は、「思って いなかった 料理」では ない
+    const known = (usePlay.getState().vars.asked ?? "").split(",").includes(food.id);
     setFlipping(true);
     playSfx("ok");
-    window.setTimeout(() => setStep(food.surprise ? "surprise" : "open"), FLIP_MS);
+    window.setTimeout(() => setStep(food.surprise && !known ? "surprise" : "open"), FLIP_MS);
   };
   const orderOther = () => {
     usePlay.setState((s) => ({

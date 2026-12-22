@@ -113,7 +113,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
     if (no === goal && phase === "open") setPhase("comment");
   };
   const send = () => {
-    const commentOk = judgeTicketComment(text, board.comment.keywords);
+    const commentOk = judgeTicketComment(text, board.comment.keywords, board.comment.stop);
     logAnswer({
       kind: "write",
       itemId: `ticket:${board.id}:comment`,

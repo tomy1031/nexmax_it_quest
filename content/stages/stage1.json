@@ -1839,7 +1839,7 @@
       "title": "入社式の 会場",
       "scene": "office-hall",
       "spawn": "door",
-      "words": ["seki", "aisatsu", "shinrai", "jikoshokai", "junbi"],
+      "words": ["seki", "aisatsu"],
       "beats": [
         {
           "t": "say",
@@ -2242,7 +2242,19 @@
           "t": "say",
           "who": "me",
           "text": "みんなの 服は、いろいろだ。"
-        },
+        }
+      ]
+    },
+    {
+      "id": "s15-shacho",
+      "chapter": 2,
+      "title": "社長の 話",
+      "scene": "office-hall",
+      "spawn": "door",
+      "words": ["shacho", "shinrai", "mamoru"],
+      "beats": [
+        { "t": "pose", "pose": "sit", "anchor": "seat-front" },
+        { "t": "fx", "id": "hendy-front" },
         {
           "t": "focus",
           "target": "stage"
@@ -2318,7 +2330,20 @@
           "t": "panel",
           "id": "talk",
           "mode": "shacho-check"
-        },
+        }
+      ]
+    },
+    {
+      "id": "s15-jiko",
+      "chapter": 2,
+      "title": "みんなの 自己紹介",
+      "scene": "office-hall",
+      "spawn": "door",
+      "words": ["jikoshokai", "junbi"],
+      "beats": [
+        { "t": "pose", "pose": "sit", "anchor": "seat-front" },
+        { "t": "fx", "id": "hendy-front" },
+        { "t": "focus", "target": "stage" },
         {
           "t": "say",
           "who": "hendy",
