@@ -967,6 +967,8 @@ export const mailField = z.object({
   fix: learnerText,
   min: z.number().int().min(1),
   must: z.array(z.string().min(1)),
+  /** 意味が 反対の 言い方（どれかが あると ✕。例「予算を 超えません」）。 */
+  not: z.array(z.string().min(1)).optional(),
   good: z.array(z.array(z.string().min(1)).min(1)),
   check: z.string().min(1),
   /**

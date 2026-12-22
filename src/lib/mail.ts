@@ -65,6 +65,7 @@ export function judgeMailField(text: string, field: MailField): MailStatus {
   const s = strip(text);
   if ([...bare(text)].length < field.min) return "missing";
   if (field.must.length > 0 && !field.must.some((w) => s.includes(w))) return "missing";
+  if (field.not?.some((w) => s.includes(w))) return "missing";
   return field.good.every((group) => group.some((w) => s.includes(w))) ? "ok" : "partial";
 }
 
@@ -75,7 +76,7 @@ export function findCasual(texts: MailTexts, casual: readonly string[]): string 
 }
 
 const POLITE_END =
-  /(です|ます|ました|ません|ませんでした|でした|ございます|ございました|ください|ましょう)[ねよ]?$/;
+  /(です|ます|ました|ません|ませんでした|でした|ございます|ございました|ください|ましょう|でしょう)[ねよか]?$/;
 
 /** ていねいさ: 文の 欄を「。！？」で 切り、空で ない 文が 全部 です・ます などで 終わるか。 */
 export function judgeMailPolite(texts: MailTexts): boolean {

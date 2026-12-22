@@ -4,6 +4,7 @@ import {
   barsOf,
   commas,
   gamenList,
+  barColor,
   knownPlans,
   MARINE,
   planItems,
@@ -383,7 +384,10 @@ export function TsunagariZu({
           // 枠の ふちで 止める（枠は およそ 32 × 19）
           const dx = x2 - x1;
           const dy = y2 - y1;
-          const k = Math.min(17 / Math.max(0.01, Math.abs(dx)), 11 / Math.max(0.01, Math.abs(dy)));
+          const k = Math.min(
+            17.5 / Math.max(0.01, Math.abs(dx)),
+            11 / Math.max(0.01, Math.abs(dy)),
+          );
           return (
             <line
               key={`${a}-${b}`}
@@ -494,13 +498,6 @@ export function HyoSheet({
   );
 }
 
-const BAR_COLOR: Record<string, string> = {
-  make: "#2f5f9e",
-  kanri: "#8a6000",
-  sekkei: "#7a4a9c",
-  test: "#2f7a52",
-};
-
 /** 上へ のびる 棒と、予算の 線（bars に ある 分だけ 積む）。 */
 export function Bou({ plan = "a", bars }: { plan?: PlanId; bars?: readonly string[] }) {
   const live = useMarineLive((s) => s.bars);
@@ -531,7 +528,7 @@ export function Bou({ plan = "a", bars }: { plan?: PlanId; bars?: readonly strin
                 className="grid place-items-center overflow-hidden border-t border-white text-sm font-extrabold text-white transition-all duration-700"
                 style={{
                   height: `${(x.days / max) * 17.8}rem`,
-                  background: over ? "#b5403a" : BAR_COLOR[x.id],
+                  background: barColor(x.id, over),
                 }}
               >
                 {x.days}
@@ -551,7 +548,7 @@ export function Bou({ plan = "a", bars }: { plan?: PlanId; bars?: readonly strin
             <p key={x.id} className="flex items-center gap-2">
               <span
                 className="inline-block h-4 w-4 rounded"
-                style={{ background: over ? "#b5403a" : BAR_COLOR[x.id] }}
+                style={{ background: barColor(x.id, over) }}
               />
               <RubyText text={`${x.label} ${t("marine.days", { n: x.days })}`} />
             </p>

@@ -64,6 +64,7 @@ import mail from "@content/stages/mail.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
+import mitsumoriStage from "@content/stages/mitsumori.json";
 import youkenStage from "@content/stages/youken.json";
 import security from "@content/stages/security.json";
 import security2 from "@content/stages/security2.json";
@@ -136,6 +137,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   sekkei: "laptop",
   test: "memo",
   youken: "mail",
+  mitsumori: "yen",
   ame: "umbrella",
   3: "office",
   shogai: "magnifier",
@@ -404,6 +406,7 @@ function StageSelectView() {
   const sekkeiOpen = isOpen("sekkei");
   const testOpen = isOpen("test");
   const youkenOpen = isOpen("youken");
+  const mitsumoriOpen = isOpen("mitsumori");
   const lunchOpen = isOpen("life");
   const lunch2Open = isOpen("life2");
   const nomikaiOpen = isOpen("nomikai");
@@ -1990,6 +1993,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 受託：見積もり（%client%。docs/design/19_案件の構成.md §20） */}
+                  {tab === "mitsumori" && (
+                    <StageTicketCard
+                      stageNo="mitsumori"
+                      badgeKey="select.mitsumori"
+                      stageId="mitsumori"
+                      stage={mitsumoriStage}
+                      stops={MITSUMORI_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dde8f8_0%,#f3f7fd_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2f5f9e]"
+                      unlocked={mitsumoriOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/mitsumori?from=${section}` : "/stage/mitsumori")
+                      }
+                    />
+                  )}
+
                   {/* SES：スキルシートと 面接（docs/design/12_スキルシートと面接.md） */}
                   {tab === "skillsheet" && (
                     <StageTicketCard
@@ -2851,6 +2873,13 @@ const YOUKEN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "clock", key: "youken.stop3" },
   { img: "speak", key: "youken.stop5" },
   { img: "handshake", key: "youken.stop8" },
+];
+
+const MITSUMORI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "laptop", key: "mitsumori.stop2" },
+  { img: "point", key: "mitsumori.stop4" },
+  { img: "yen", key: "mitsumori.stop9" },
+  { img: "handshake", key: "mitsumori.stop12" },
 ];
 
 const TEST_STOPS: readonly { img: string; key: UiKey }[] = [

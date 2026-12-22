@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
+import characters from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
 import { drawRuby, roundRect } from "@/factory/text-canvas";
@@ -6,6 +7,7 @@ import {
   barsOf,
   commas,
   gamenList,
+  barColor,
   knownPlans,
   MARINE,
   planOf,
@@ -17,10 +19,12 @@ import {
   type Placed,
   type SortStep,
 } from "@/lib/marine";
+import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { CAL_H, CAL_SCREEN, CAL_W, CAL_Y } from "@/stages/stage2/mail-shots";
 import { BOARD_H, BOARD_W, drawBlock, emoji, pill } from "@/stages/stage2/Whiteboard";
+import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 
 /**
@@ -46,7 +50,8 @@ const BOARD_OF: Record<string, BoardKind> = {
   "mitsumori:s07-kijun": "gamen",
   "mitsumori:s08-poker": "gamen",
   "mitsumori:s09-kingaku": "bou",
-  "mitsumori:s10-koeta": "bou",
+  "mitsumori:s10-koeta": "an",
+  "mitsumori:s10b-henji": "an",
   "mitsumori:s11-modoru": "an",
   "mitsumori:s12-okuru": "an",
 };
@@ -244,13 +249,6 @@ function drawTsunagari(ctx: Ctx, w: number, h: number, placed: readonly string[]
   }
 }
 
-const BAR_COLOR: Record<string, string> = {
-  make: "#2f5f9e",
-  kanri: "#8a6000",
-  sekkei: "#7a4a9c",
-  test: "#2f7a52",
-};
-
 /** 日数の 棒（計算が できた 分だけ のびる）と 予算の 線。 */
 function drawBou(ctx: Ctx, w: number, h: number, bars: readonly string[]) {
   head(ctx, t("marine.bou"), w, h);
@@ -269,7 +267,7 @@ function drawBou(ctx: Ctx, w: number, h: number, bars: readonly string[]) {
   for (const p of parts) {
     const ph = p.days * unit;
     y -= ph;
-    ctx.fillStyle = over ? "#b5403a" : BAR_COLOR[p.id]!;
+    ctx.fillStyle = barColor(p.id, over);
     ctx.fillRect(w * 0.1, y, w * 0.2, ph - 4);
     drawRuby(
       ctx,
@@ -466,11 +464,91 @@ export function BoardTarget() {
   );
 }
 
+/** テーブルの カードの 場所（奥田さん・ヘンディさん・自分の 席の 前）と 向き。 */
+const CARD_AT = [
+  { who: "okuda", pos: [-0.24, 0.745, -1.45], yaw: Math.PI / 2 },
+  { who: "hendy", pos: [0.12, 0.745, -1.5], yaw: -Math.PI / 2 },
+  { who: "me", pos: [0.24, 0.745, 0.3], yaw: -Math.PI / 2 },
+] as const;
+
+/**
+ * 会議の テーブルの 日数の カード（docs/design/19_案件の構成.md §20-3）。画面の カードと 同じ 時に ふせて 出て、
+ * 「せーの」で 立って 数字が 見える（見本の 回は 自分の カードを 出さない）。
+ */
+export function MarineCards() {
+  const poker = useMarineLive((s) => s.poker);
+  const scene = usePlay((s) => s.sectionId);
+  if (!poker || (scene !== "s07-kijun" && scene !== "s08-poker")) return null;
+  const round = MARINE.poker.rounds.find((r) => r.id === poker.round);
+  if (!round) return null;
+  return (
+    <>
+      {CARD_AT.map(({ who, pos, yaw }) => {
+        const days =
+          who === "me" ? poker.mine : (round.seniors.find((s) => s.who === who)?.days ?? null);
+        if (days === null) return null;
+        return (
+          <group key={who} position={[pos[0], pos[1], pos[2]]} rotation={[0, yaw, 0]}>
+            {/* ふせて いる 間は 机の 上に ねて いる。開くと 立つ */}
+            <group
+              rotation={[poker.open ? -0.25 : -Math.PI / 2, 0, 0]}
+              position={[0, poker.open ? 0.15 : 0.006, 0]}
+            >
+              <CanvasPanel
+                width={0.2}
+                height={0.29}
+                ppm={700}
+                doubleSide
+                fontText="0123456789"
+                deps={[days, poker.open]}
+                draw={(ctx, w, h) => {
+                  ctx.fillStyle = poker.open ? "#ffffff" : "#2f5f9e";
+                  ctx.fillRect(0, 0, w, h);
+                  ctx.lineWidth = w * 0.06;
+                  ctx.strokeStyle = poker.open ? "#1d3a5f" : "#ffffff";
+                  ctx.strokeRect(w * 0.06, w * 0.06, w * 0.88, h - w * 0.12);
+                  if (!poker.open) return;
+                  drawRuby(ctx, String(days), w / 2, h * 0.65, {
+                    size: h * 0.42,
+                    color: "#1d3a5f",
+                    align: "center",
+                  });
+                }}
+              />
+            </group>
+          </group>
+        );
+      })}
+    </>
+  );
+}
+
+const OKUDA = {
+  ...DEFAULT_AVATAR,
+  ...(characters.characters as { id: string; look?: Partial<AvatarConfig> }[]).find(
+    (c) => c.id === "okuda",
+  )!.look,
+} as AvatarConfig;
+
+/** 試作を 見せて くれる 奥田さん（オフィスの かべの 画面の 横。s04 だけ）。 */
+function OkudaBySideOfScreen() {
+  const talking = usePlay((s) => s.line?.who === "okuda");
+  return (
+    <group position={[CAL_SCREEN[0] + 1.15, 0, CAL_SCREEN[2] + 0.75]} rotation={[0, -0.35, 0]}>
+      <Suspense fallback={null}>
+        <Chibi config={OKUDA} motion={talking ? "talking" : "idle"} />
+      </Suspense>
+    </group>
+  );
+}
+
 /** オフィスの おくの かべの 画面（日程の メール・整理と 見積もりと 同じ 所。focus は「page-screen」）。 */
 export function MarineScreen({ kind }: { kind: BoardKind }) {
   const waiting = usePlay((s) => s.waitingFor === "click:page-screen");
+  const okuda = usePlay((s) => s.stageId === "mitsumori" && s.sectionId === "s04-mihon");
   return (
     <>
+      {okuda && <OkudaBySideOfScreen />}
       <group position={CAL_SCREEN}>
         <Prop url="office/wall-display" position={[0, 0, 0]} />
         <MarineCanvas

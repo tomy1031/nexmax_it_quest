@@ -1341,6 +1341,81 @@
       ]
     },
     {
+      "id": "w19",
+      "label": "第19週",
+      "title": "画面と 部品",
+      "case": "受託 見積もり",
+      "test": 19,
+      "words": [
+        {
+          "id": "buhin"
+        },
+        {
+          "id": "tsunagari"
+        },
+        {
+          "id": "touroku"
+        },
+        {
+          "id": "shisaku"
+        },
+        {
+          "id": "kuraberu"
+        },
+        {
+          "id": "insatsu"
+        },
+        {
+          "id": "tarinai"
+        },
+        {
+          "id": "tsuika"
+        },
+        {
+          "id": "mainichi"
+        },
+        {
+          "id": "shisetsu"
+        },
+        {
+          "id": "hyou"
+        },
+        {
+          "id": "wakareru"
+        },
+        {
+          "id": "tsunagu"
+        },
+        {
+          "id": "fukumu"
+        },
+        {
+          "id": "eikyou"
+        },
+        {
+          "id": "more"
+        },
+        {
+          "id": "sagyou"
+        },
+        {
+          "id": "kengen"
+        },
+        {
+          "id": "jissai"
+        },
+        {
+          "id": "waku"
+        }
+      ],
+      "apart": [
+        ["tsunagari", "tsunagu"],
+        ["tarinai", "more"],
+        ["buhin", "shisetsu"],
+        ["insatsu", "sagyou"]
+      ]
+    },
+    {
       "id": "w21",
       "label": "第21週",
       "title": "観光と 企画",

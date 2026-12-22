@@ -473,6 +473,7 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "review", label: "review.certStage" },
   { id: "test", label: "test.certStage" },
   { id: "youken", label: "youken.certStage" },
+  { id: "mitsumori", label: "mitsumori.certStage" },
   { id: "denwa", label: "denwa.certStage" },
   { id: "mail", label: "nittei.certStage" },
   { id: "security", label: "security.certStage" },

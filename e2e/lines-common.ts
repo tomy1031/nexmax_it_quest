@@ -25,8 +25,7 @@ export interface LinesOptions {
 export async function playLines(page: Page, id: string, o: LinesOptions): Promise<void> {
   const { script, lines } = read(id);
   await page.evaluate(() => {
-    const w = window as unknown as { __fakeLive?: unknown };
-    w.__fakeLive ??= { answers: [] };
+    (window as unknown as { __fakeLive?: unknown }).__fakeLive = { answers: [] };
   });
   await expect(page.getByTestId("lines-intro")).toBeVisible();
   await page.waitForTimeout(600);
@@ -90,4 +89,8 @@ export async function playLines(page: Page, id: string, o: LinesOptions): Promis
   await page.screenshot({ path: `${o.shots}-05-finish.png` });
   await page.getByTestId("lines-finish-close").click();
   await expect(page.getByTestId("lines-finish")).toHaveCount(0);
+  // にせの 声を 残さない（あとの「伝える」が、キーの ない 人の 道を 通る ように）
+  await page.evaluate(() => {
+    delete (window as unknown as { __fakeLive?: unknown }).__fakeLive;
+  });
 }

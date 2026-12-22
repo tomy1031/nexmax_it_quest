@@ -46,6 +46,7 @@ import stage3Adv from "@content/stages/stage3-adv.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
+import mitsumori from "@content/stages/mitsumori.json";
 import youken from "@content/stages/youken.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -71,6 +72,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   sekkei: { stage: "sekkei.certStage", body: "sekkei.certBody", words: sekkei.words },
   test: { stage: "test.certStage", body: "test.certBody", words: testStage.words },
   youken: { stage: "youken.certStage", body: "youken.certBody", words: youken.words },
+  mitsumori: {
+    stage: "mitsumori.certStage",
+    body: "mitsumori.certBody",
+    words: mitsumori.words,
+  },
   review: { stage: "review.certStage", body: "review.certBody", words: review.words },
   shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },

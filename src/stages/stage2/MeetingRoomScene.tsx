@@ -38,7 +38,7 @@ import { SesBoard, SesMeetingParts, SesMonitor } from "@/stages/stage2/ses-meeti
 import { SES_SHOTS, useSesState } from "@/stages/stage2/ses-meeting-state";
 import { HorensoBoard } from "@/stages/stage2/horenso-parts";
 import { HORENSO_SHOTS, useHorensoBoard } from "@/stages/stage2/horenso-state";
-import { MarineWhiteboard, useMarineBoard } from "@/stages/juta/MarineBoard";
+import { MarineCards, MarineWhiteboard, useMarineBoard } from "@/stages/juta/MarineBoard";
 import { KishaBoard } from "@/stages/stage2/kisha-board";
 
 /**
@@ -60,6 +60,7 @@ const YAMAMOTO = {
 };
 
 const MORIMOTO = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "morimoto")!.look };
+const OKUDA = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "okuda")!.look };
 const SAWADA = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "sawada")!.look };
 
 const DOOR: V3 = [-3.0, 0, 3.3];
@@ -188,6 +189,7 @@ export function MeetingRoomScene() {
   // （docs/design/19_案件の構成.md §19・§20）
   const juta = usePlay((s) => s.stageId === "youken" || s.stageId === "mitsumori");
   const jutaMeeting = usePlay((s) => s.stageId === "youken" && /^s05b?-/.test(s.sectionId));
+  const mitsumori = usePlay((s) => s.stageId === "mitsumori");
   const marineBoard = useMarineBoard();
   // アップの 間は 名前の 札を 出さない（手前の 人の 札が 大きく なって ホワイトボードを かくすため）
   const showTags = usePlay((s) => !s.focus);
@@ -438,6 +440,14 @@ export function MeetingRoomScene() {
             talking={line?.who === "sawada"}
             phase={0.6}
           />
+        </>
+      )}
+
+      {/* 見積もり: 奥田さんと、テーブルの 日数の カード（docs/design/19_案件の構成.md §20-3） */}
+      {mitsumori && (
+        <>
+          <Seated seat={SEATS.yamamoto!} look={OKUDA} talking={line?.who === "okuda"} />
+          <MarineCards />
         </>
       )}
 

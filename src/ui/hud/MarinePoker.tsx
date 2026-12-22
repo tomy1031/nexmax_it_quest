@@ -35,10 +35,7 @@ export function MarinePoker({
       round={round}
       onNext={() => {
         if (i + 1 < step.rounds.length) setI(i + 1);
-        else {
-          useMarineLive.setState({ poker: null });
-          onNext();
-        }
+        else onNext();
       }}
     />
   );
@@ -210,15 +207,17 @@ function Round({
             </p>
           )}
           {phase === "open" && (
-            <MarineBtn
-              onClick={() =>
-                setPhase(
-                  round.after === "ask" ? "think" : round.after === "why" ? "write" : "final",
-                )
-              }
-              testId="marine-next"
-              label="marine.pokerReason"
-            />
+            <div>
+              <MarineBtn
+                onClick={() =>
+                  setPhase(
+                    round.after === "ask" ? "think" : round.after === "why" ? "write" : "final",
+                  )
+                }
+                testId="marine-next"
+                label="marine.pokerReason"
+              />
+            </div>
           )}
           {phase === "think" && (
             <>

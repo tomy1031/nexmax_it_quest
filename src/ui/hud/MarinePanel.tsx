@@ -46,6 +46,11 @@ export function MarinePanel({ mode, onDone }: { mode: string; onDone: () => void
   const work = marineWork(mode);
   const [i, setI] = useState(0);
   const step = work.steps[i]!;
+  // 最後が「見る」だけの 手順なら、そこで できあがり（できた 物を そのまま 見せる）
+  const finished = i === work.steps.length - 1 && step.kind === "show";
+  useEffect(() => {
+    if (finished && work.gives) useMarine.getState().give(work.gives);
+  }, [finished, work]);
   const next = () => {
     if (i + 1 < work.steps.length) {
       setI(i + 1);

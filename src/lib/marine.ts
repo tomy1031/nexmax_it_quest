@@ -179,6 +179,22 @@ export function knownPlans(got: readonly string[]): PlanId[] {
         : [];
 }
 
+const BAR_COLOR: Record<string, string> = {
+  make: "#2f5f9e",
+  kanri: "#8a6000",
+  sekkei: "#7a4a9c",
+  test: "#2f7a52",
+};
+/** 予算を 超えた 時の 色（全部 赤い 仲間。どれが どれかは 見分けられる）。 */
+const BAR_OVER: Record<string, string> = {
+  make: "#b5403a",
+  kanri: "#7d2429",
+  sekkei: "#a34a10",
+  test: "#8e2f5a",
+};
+/** 棒の 色（画面と 3D の 板で 同じ）。 */
+export const barColor = (id: string, over: boolean): string => (over ? BAR_OVER : BAR_COLOR)[id]!;
+
 /** のびて いる 棒（計算が 終わったら 全部）。 */
 export const barsOf = (got: readonly string[], live: readonly string[]): readonly string[] =>
   got.includes("mitsumori") ? ["make", "kanri", "sekkei", "test"] : live;

@@ -353,6 +353,7 @@ const MAILS_SKIP = new Set([
   "check",
   "min",
   "must",
+  "not",
   "good",
   "address",
   "from",
@@ -933,6 +934,7 @@ const marineListens: { at: string; id: string }[] = [];
     "content/renraku.json",
     "content/ui.json",
     "content/stages/youken.json",
+    "content/stages/mitsumori.json",
   ])
     if (name && JSON.stringify(readJson(f)).includes(name))
       errors.push(`${f}: 会社の 名前を 直接 書いて いる（%client% に する）`);
