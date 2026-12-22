@@ -89,17 +89,33 @@ export function sickOk(text: string): boolean {
   return sickReportCheck(text) === "ok";
 }
 
+/** 「9時15分に着きます」のように、始業(9時)より後の時刻に会社へ着く、と伝える文。9時ちょうど以前は遅れではない。 */
+function lateArrivalClock(ja: string): boolean {
+  const m =
+    /([0-9]{1,2})(?:時|じ|:)(半|はん|[0-9]{1,2})?(?:分|ふん|ぷん)?(?:ごろ|頃|ぐらい|くらい)?(?:に|には|までに)?(?:会社に|かいしゃに)?(?:(?:着|つ)きます|(?:着|つ)く予定|(?:到着|とうちゃく)(?:します|です|予定))/.exec(
+      ja,
+    );
+  if (!m) return false;
+  const hour = Number(m[1]);
+  const min = /半|はん/.test(m[2] ?? "") ? 30 : m[2] ? Number(m[2]) : 0;
+  return hour > 9 ? hour < 12 : hour === 9 && min > 0 && min < 60;
+}
+
 /** 掲示は電車の遅れ。会社への到着見込みは別。未定でも次の連絡を約束できる。 */
 export function delayReportCheck(text: string): "ok" | "late" | "minutes" {
   const { ja, en } = forms(text);
+  // N5 では「おくれる」より「おそい」を先に習う。「電車がおそいです」「おそく着きます」も遅れの連絡にする。
   const delay =
-    /遅れ|おくれ|遅延|ちえん|遅刻|ちこく|(?:遅|おそ)くな|(?:間に合|まにあ)いません/.test(ja) ||
-    /\b(?:delay(?:ed)?|late)\b/.test(en);
+    /遅れ|おくれ|遅延|ちえん|遅刻|ちこく|(?:遅|おそ)(?:くな|い|く)|(?:間に合|まにあ)いません/.test(
+      ja,
+    ) || /\b(?:delay(?:ed)?|late)\b/.test(en);
   const denied =
-    /(?:遅れ|おくれ)(?:て(?:は)?(?:い|おり)?|は)?(?:ません|ない|ありません)|(?:遅延|ちえん|遅刻|ちこく)(?:は|が|し|してい)?(?:ません|ない|ありません)/.test(
+    /(?:遅れ|おくれ)(?:て(?:は)?(?:い|おり)?|は)?(?:ません|ない|ありません)|(?:遅延|ちえん|遅刻|ちこく)(?:は|が|し|してい)?(?:ません|ない|ありません)|(?:遅|おそ)く(?:ない|ありません|なかっ)|(?:遅|おそ)くは(?:ない|ありません)/.test(
       ja,
     ) || /\b(?:not|no|never)\s+(?:be\s+)?(?:late|delay(?:ed)?)\b/.test(en);
-  if (!delay || denied) return "late";
+  if (denied) return "late";
+  // 「すみません、9時15分に着きます。」のように、遅れの言葉が無くても、始業(9時)より後の到着時刻を伝えていれば、遅れの連絡になる。
+  if (!delay) return lateArrivalClock(ja) ? "ok" : "late";
   // 到着時刻が分からないのに、数字を作るよう求めない。
   const update =
     /(?:連絡|れんらく)(?:を)?(?:し|いたし)ます|(?:知らせ|しらせ|伝え|つたえ)(?:し|いたし)?ます/;
@@ -124,4 +140,10 @@ export function delayReportCheck(text: string): "ok" | "late" | "minutes" {
   return /(?:[1-9]\d*|[一二三四五六七八九十]+)(?:分|ふん|ぷん|min)(?!前|まえ)/.test(duration)
     ? "ok"
     : "minutes";
+}
+
+/** 「おそい」「おそく着きます」と書いて通った文。「おくれます」という言い方を教える合図に使う。 */
+export function usedOsoi(text: string): boolean {
+  const { ja } = forms(text);
+  return /(?:遅|おそ)(?:い|く)/.test(ja) && !/遅れ|おくれ|遅延|ちえん|遅刻|ちこく/.test(ja);
 }

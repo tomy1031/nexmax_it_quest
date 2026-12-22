@@ -261,7 +261,7 @@ function LockStep({ onDone }: { onDone: () => void }) {
           {done ? (
             <div className="grid flex-1 place-items-center bg-[linear-gradient(160deg,#1d3557,#3a6ea5)] text-white">
               <div className="flex flex-col items-center gap-1">
-                <span className="text-5xl font-extrabold">12:00</span>
+                <span className="text-5xl font-extrabold">13:00</span>
                 <span aria-hidden className="text-4xl">
                   🔒
                 </span>

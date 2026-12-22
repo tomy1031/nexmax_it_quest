@@ -125,7 +125,8 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       return true;
   }
   if (id === "sec-hokoku") {
-    if (index === 0) return !/(?:怪しい|あやしい|不審|ふしん|ふぃっしんぐ)/.test(s);
+    if (index === 0)
+      return !/(?:怪しい|あやしい|不審|ふしん|ふぃっしんぐ|変な|へんな|おかしい|おかしな)/.test(s);
     return /(?:押し|おし|くりっくし|たっぷし|開き|ひらき|開い|ひらい)(?:ました|てしまいました|た)$/.test(
       s,
     );

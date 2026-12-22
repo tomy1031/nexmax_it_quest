@@ -184,8 +184,8 @@
     {
       "id": "okureru-renraku",
       "title": "おくれる ときは 先に 連絡",
-      "text": "おくれそうだと 分かったら、すぐ 会社に 連絡します。",
-      "more": "まだ 着く 時間が 分からない ときは、次に いつ 連絡するかを 伝えます。",
+      "text": "おくれる と 思ったら、すぐ 会社に 連絡します。",
+      "more": "時間が 分からない ときは、「また 連絡します。」と 書きます。",
       "en": "Tell your team as soon as you think you might be late. Give an estimate if you can. If you do not know yet, let them know when you will update them.",
       "image": "/img/tips/okureru-renraku.webp",
       "pose": "guide"
@@ -962,6 +962,15 @@
       "more": "2段階認証で、ほかの 人が 入りにくく なります。確認コードは、だれにも 教えません。",
       "en": "Use a long, unique password for each service. Turn on two-step verification where available. It adds protection. Never share a verification code, even with someone who says they work with you.",
       "image": "/img/tips/password-tsuyoi.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kaisha-no-dougu",
+      "title": "仕事には 会社の 道具",
+      "text": "仕事には、会社が 決めた 道具を 使います。",
+      "more": "会社の 外の AIに、お客さまの 情報を 入れません。",
+      "en": "Use only the tools your company has chosen for work. Do not type customer information into an AI service outside the company, because you cannot take it back once it is sent.",
+      "image": "/img/tips/kaisha-no-dougu.webp",
       "pose": "guide"
     },
     {

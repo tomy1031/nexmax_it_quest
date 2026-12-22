@@ -145,6 +145,9 @@ export function judgeShitsumonField(text: string, field: ShitsumonField): Shitsu
   }
   const lack = field.need.find((n) => !has(n.anyOf));
   if (lack) return { status: "missing", fix: lack.fix };
+  // 意味が 反対の 言い方（「言いません」など）は、ことばが 入って いても ✕
+  const reversed = field.ng?.find((n) => has(n.anyOf));
+  if (reversed) return { status: "missing", fix: reversed.fix };
   if (field.polite && !endsPolite(text)) return { status: "missing", fix: null, impolite: true };
   const soft = field.good?.find((n) => !has(n.anyOf));
   if (soft) return { status: "partial", fix: soft.fix };
