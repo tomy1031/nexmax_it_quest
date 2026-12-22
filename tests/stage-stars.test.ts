@@ -30,7 +30,17 @@ describe("stage-stars", () => {
     recordStageResult("stage1", "ng");
     // 2.5 / 4 = 0.625 -> 3 stars
     expect(finishStageStars("stage1")).toBe(3);
-    // Cleared after finish -> defaults to 5 for 0 questions
-    expect(finishStageStars("stage1")).toBe(5);
+    // 終えた あとは 数えて いない（前の 星を 変えない）
+    expect(finishStageStars("stage1")).toBeUndefined();
+  });
+
+  it("gives 5 stars to a full run without questions", () => {
+    resetStageScore("lunch");
+    expect(finishStageStars("lunch")).toBe(5);
+  });
+
+  it("ignores answers when the run did not start from the beginning", () => {
+    recordStageResult("stage1", "ok");
+    expect(finishStageStars("stage1")).toBeUndefined();
   });
 });

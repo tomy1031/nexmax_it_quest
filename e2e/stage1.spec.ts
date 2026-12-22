@@ -338,8 +338,10 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
         case "avatar":
           // 服は 自由（案内は「服： 自由です。」）。ここでは スーツを 選ぶ
           await expect(page.getByTestId("avatar-today-note")).toBeVisible();
+          await page.getByTestId("avatar-cat-outfit").click();
           await page.getByTestId("avatar-outfit-casual").click();
           await expect(page.getByTestId("avatar-warn")).toHaveCount(0);
+          await page.getByTestId("avatar-cat-outfit").click();
           await page.getByTestId("avatar-outfit-suit").click();
           await page.waitForTimeout(1500);
           await page.screenshot({ path: `${SHOTS}/panel-avatar-suit.png` });

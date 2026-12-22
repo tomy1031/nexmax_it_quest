@@ -10,23 +10,32 @@ type Label = {
   x: number;
   y: number;
   text: string;
-  type: "current" | "transfer" | "station" | "office";
+  type: "current" | "boarding" | "transfer" | "station" | "office";
 };
 
 /** 自作の案内図。検索前は今いる駅だけ、検索後は使う線と移動する駅だけ表示。 */
 export function NavigationMap({
   route,
-  referenceOnly,
+  originAt,
 }: {
   route?: PracticeRoute;
-  referenceOnly?: boolean;
+  /** home = 自宅（天王寺駅まで 歩く）／station = いま 天王寺駅／reference = 見るだけの 地図。 */
+  originAt: "home" | "station" | "reference";
 }) {
   const grid = useId();
   const start = mapPoint(PRACTICE_ROUTE.pass.from);
   const end = mapPoint(PRACTICE_ROUTE.pass.to);
   const office = { x: end.x - 86, y: end.y - 24 };
-  const labels: Label[] = [{ ...start, type: "current", text: PRACTICE_ROUTE.pass.from.name }];
+  // 自宅は 天王寺駅の 少し 外（歩いて 行く）
+  const home = { x: start.x + 40, y: start.y - 40 };
+  const labels: Label[] = [
+    originAt === "home"
+      ? { ...home, type: "current", text: PRACTICE_ROUTE.pass.from.name }
+      : { ...start, type: "current", text: PRACTICE_ROUTE.pass.from.name },
+  ];
   if (route) {
+    if (originAt === "home")
+      labels.push({ ...start, type: "boarding", text: PRACTICE_ROUTE.pass.from.name });
     labels.push(
       ...route.pass.via.map((station): Label => ({
         ...mapPoint(station),
@@ -98,6 +107,17 @@ export function NavigationMap({
               </g>
             );
           })}
+          {route && originAt === "home" && (
+            <path
+              data-testid="navigation-walk-home"
+              d={`M ${home.x} ${home.y} V ${start.y} H ${start.x}`}
+              fill="none"
+              stroke="#315b7b"
+              strokeWidth="5"
+              strokeDasharray="1 8"
+              strokeLinecap="round"
+            />
+          )}
           {route?.walkOffice && (
             <path
               data-testid="navigation-walk"
@@ -140,14 +160,21 @@ export function NavigationMap({
         </svg>
         {labels.map(({ text, type, x, y }) => (
           <span
-            key={type}
+            key={`${type}-${text}`}
             className={`nav-map-label nav-map-label--${type}`}
             style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }}
           >
             <RubyText
               text={
                 type === "current"
-                  ? t(referenceOnly ? "nav.originMap" : "nav.currentMap", { station: text })
+                  ? t(
+                      originAt === "home"
+                        ? "nav.homeMap"
+                        : originAt === "station"
+                          ? "nav.currentMap"
+                          : "nav.originMap",
+                      { station: text },
+                    )
                   : text
               }
             />

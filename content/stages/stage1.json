@@ -23,6 +23,10 @@
       "en": "commuter pass"
     },
     {
+      "word": "通勤",
+      "en": "commuting to work"
+    },
+    {
       "word": "改札",
       "en": "ticket gate"
     },
@@ -352,7 +356,7 @@
           "t": "memo-add",
           "id": "ceremony",
           "title": "入社式",
-          "text": "4月1日 9:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツで 来て ください。"
+          "text": "4月1日 9:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツで 来て ください。定期券は 3か月分。"
         },
         {
           "t": "say",
@@ -728,6 +732,17 @@
           "text": "天王寺駅に 着いた。"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "電車に 乗る 前に、行き方を 見て おきましょう。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "そうだ。何番の 線だったかな。"
+        },
+        {
           "t": "panel",
           "id": "commute-guide"
         },
@@ -751,7 +766,7 @@
       "title": "定期券を 買う",
       "scene": "tennoji-concourse",
       "spawn": "route-map",
-      "words": ["charge", "kaisatsu", "touch"],
+      "words": ["charge", "tsukin", "kaisatsu", "touch"],
       "beats": [
         {
           "t": "say",

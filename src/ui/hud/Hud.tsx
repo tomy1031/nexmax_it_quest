@@ -282,7 +282,9 @@ function TodoList() {
   const todos = usePlay((s) => s.todos);
   const hide = useSettings((s) => s.hideDoneTodos ?? false);
   const setSettings = useSettings((s) => s.setSettings);
-  if (todos.length === 0) return null;
+  // 券売機の 画面を アップに している 間は 出さない（画面の 上の「期間を 選んで ください」に 重なる）
+  const atMachine = usePlay((s) => s.focus === "pass-machine");
+  if (todos.length === 0 || atMachine) return null;
   const shown = hide ? todos.filter((x) => !x.done) : todos;
   const doneCount = todos.filter((x) => x.done).length;
   return (
@@ -328,7 +330,7 @@ function TodoList() {
               {x.done && <IconCheck className="h-3.5 w-3.5 text-white" />}
             </span>
             <span className={x.done ? "line-through decoration-2" : ""}>
-              <RubyText text={x.text} />
+              <GlossText text={x.text} />
             </span>
           </li>
         ))}
@@ -538,14 +540,14 @@ function Dream() {
   const rest = dream.filter((d) => !placed.includes(d));
   return (
     <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[radial-gradient(circle,rgba(255,214,231,0.5),rgba(74,52,38,0.45))] p-4">
-      <button
-        type="button"
-        className="pop glass-light text-ink flex flex-col items-center gap-5 rounded-[3rem] px-10 py-8 shadow-2xl"
+      {/* 中の ことば（買い物 など）は 押すと ことばの カード。それ 以外の 所を 押すと 進む */}
+      <div
+        className="pop glass-light text-ink flex cursor-pointer flex-col items-center gap-5 rounded-[3rem] px-10 py-8 shadow-2xl"
         onClick={() => playActions.advance()}
         data-testid="dream"
       >
         <p className="text-xl font-extrabold">
-          <RubyText text={dreamTitle ?? t("hud.dream")} />
+          <GlossText text={dreamTitle ?? t("hud.dream")} />
         </p>
         {showImg && dreamImage && (
           <div className="@container relative w-[min(80vw,760px,calc((100vh-15rem)*1.5))]">
@@ -564,7 +566,7 @@ function Dream() {
                 style={{ left: `${d.x}%`, top: `${d.y}%` }}
                 data-testid="dream-label"
               >
-                <RubyText text={d.text} />
+                <GlossText text={d.text} />
               </span>
             ))}
           </div>
@@ -577,15 +579,19 @@ function Dream() {
             >
               <span className="text-6xl">{d.icon}</span>
               <span className="text-center text-lg font-extrabold">
-                <RubyText text={d.text} />
+                <GlossText text={d.text} />
               </span>
             </div>
           ))}
         </div>
-        <span className="rounded-full bg-[#1f9b6c] px-5 py-1.5 font-extrabold text-white shadow-[0_3px_0_#136848]">
+        <button
+          type="button"
+          className="rounded-full bg-[#1f9b6c] px-5 py-1.5 font-extrabold text-white shadow-[0_3px_0_#136848]"
+          data-testid="dream-next"
+        >
           <RubyText text={t("hud.next")} /> ▶
-        </span>
-      </button>
+        </button>
+      </div>
     </div>
   );
 }
