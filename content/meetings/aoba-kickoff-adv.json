@@ -361,7 +361,7 @@
       "job2": {
         "kind": "confirm",
         "first": "店の 全部を 見ます。",
-        "need": ["具体的", "たとえば", "何を", "くわしく"]
+        "need": ["具体的", "たとえば", "どんな", "何を", "くわしく"]
       },
       "cond": {
         "kind": "reason",
@@ -371,7 +371,7 @@
       "start": {
         "kind": "confirm",
         "first": "夏ごろから お願いしたいです。",
-        "need": ["何月", "いつ", "具体的"]
+        "need": ["何月", "いつ", "具体的", "7月", "8月", "9月", "月ですか", "月ごろ"]
       },
       "pay": {
         "kind": "confirm",
@@ -426,7 +426,7 @@
           "check": "Does it state at least one thing that is still not decided or still vague (for example the photos, which are still under discussion)?",
           "fix": {
             "missing": "相談中と 言われた ことを 書きましょう。",
-            "partial": "まだ 決まって いない ことの 名前を 書きましょう。"
+            "partial": "「〜は まだ 決まって いません。」の 形で、まだ 決まって いない ことを 書きましょう。"
           }
         },
         {
@@ -464,7 +464,12 @@
       "openWords": ["写真", "相談中", "相談"],
       "nextWords": ["来週", "メール", "返事", "確認", "聞く", "聞き", "連絡", "待つ", "待ち"],
       "politeFix": "です・ます で 書きましょう。",
-      "memoTitle": "Aobaの 議事録"
+      "memoTitle": "Aobaの 議事録",
+      "model": {
+        "decided": "予算は 50万円です。ページは 6月の 終わりまでに 作ります。",
+        "open": "写真は まだ 決まって いません。",
+        "next": "来週、山本社長の メールを 待ちます。"
+      }
     }
   }
 }

@@ -89,7 +89,7 @@ async function tickets(page: Page) {
   await expect(page.getByTestId("ticket-miss")).toBeVisible();
   await page
     .getByTestId("ticket-input")
-    .fill("予約の フォームを 作ります。設計書 2.1を 見ます。4月 9日までに 作ります。");
+    .fill("予約の フォームを 作ります。設計書 2.1を 見ます。5月 14日までに 作ります。");
   await page.getByTestId("ticket-send").click();
   await expect(page.getByTestId("ticket-done")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/sekkei-ticket-2-done.png` });
@@ -146,7 +146,7 @@ async function awanai(page: Page) {
   // 1回目: 合って いる 文を 押す
   await page.getByTestId("sekkei-ticket-line-doc").click();
   await expect(page.getByTestId("sekkei-awanai-verdict")).toHaveAttribute("data-ok", "false");
-  await expectText(page, "sekkei-awanai-verdict", "合っています");
+  await expectText(page, "sekkei-awanai-verdict", "ちがう数字はありません");
   // 3段の ヒント（3段目で 2つの 人数が 光る）
   await hint(page, 1);
   await hint(page, 2);

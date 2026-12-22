@@ -553,19 +553,8 @@
       "id": "chorei",
       "partner": "hendy",
       "voice": "Puck",
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are leading the short morning meeting (朝礼) of the contract development team. You have just explained the new project: a recruitment page for Aoba, a matcha cafe company. The new employee %nickname% joined the team today. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the new employee answers, acknowledge in one neutral sentence (はい。). Do not give examples, grade, supply facts or guess what they did. The app controls retries and follow-ups. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are leading the short morning meeting (朝礼) of the contract development team. You have just explained the new project: a recruitment page for Aoba, a matcha cafe company, and the stand-up reports are finished. The new employee %nickname% joined the team today. Now only the closing greeting of the morning meeting is left. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the new employee answers, acknowledge in one neutral sentence (はい。). Do not give examples, grade, supply facts or guess what they did. The app controls retries and follow-ups. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
       "steps": [
-        {
-          "kind": "answer",
-          "ask": "%nickname%さん、今日は 何を しますか。",
-          "hint": "「Aobaの サイトを 調べます。」",
-          "check": [
-            ["Aoba", "アオバ", "あおば", "サイト", "さいと"],
-            ["調べ", "しらべ", "見ます", "みます", "下調べ"]
-          ],
-          "need": 2,
-          "retry": "今日、何を しますか。仕事を 1つ 言いましょう。"
-        },
         {
           "kind": "repeat",
           "say": "今日も 1日、よろしく お願いします。",
@@ -586,7 +575,7 @@
         {
           "kind": "repeat",
           "lead": "では、%nickname%さん、報告を どうぞ。",
-          "say": "昨日は テストで バグを 見つけました。",
+          "say": "昨日は ネオンモールの アプリを 作りました。",
           "written": {
             "report": "chorei-standup",
             "line": 0
@@ -1135,7 +1124,7 @@
         {
           "kind": "repeat",
           "lead": "では、%nickname%さん、報告を どうぞ。",
-          "say": "昨日は テストで バグを 見つけました。",
+          "say": "昨日は ネオンモールの アプリを 作りました。",
           "written": {
             "report": "chorei-standup",
             "line": 0

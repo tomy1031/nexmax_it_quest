@@ -63,7 +63,7 @@
         {
           "t": "say",
           "who": "me",
-          "text": "テスターの 仕事が 終わりました。"
+          "text": "ネオンモールの 仕事が 終わりました。"
         },
         {
           "t": "say",
@@ -151,9 +151,9 @@
           "text": "今日の 14時に、山本社長と ミーティングです。"
         },
         {
-          "t": "panel",
-          "id": "talk",
-          "mode": "chorei"
+          "t": "say",
+          "who": "hendy",
+          "text": "会議の 前に、Aobaの サイトを 調べて ください。"
         },
         {
           "t": "say",
@@ -178,6 +178,11 @@
           "t": "panel",
           "id": "talk",
           "mode": "chorei-standup"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "chorei"
         },
         {
           "t": "say",
@@ -275,6 +280,18 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
+          "text": "アップデートは、30分で 終わります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ミーティングは 14時です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
           "text": "おくれそうな ときは、すぐ 伝えます。"
         },
         {
@@ -366,6 +383,12 @@
       "spawn": "door",
       "words": ["shacho", "meeting", "isogashii"],
       "beats": [
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ここから 後半です。会議室へ 行きます。"
+        },
         {
           "t": "say",
           "who": "hendy",
