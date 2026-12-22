@@ -159,6 +159,7 @@
             }
           ]
         },
+        { "t": "tip", "id": "review-reply" },
         {
           "t": "say",
           "who": "nexmax",

@@ -174,7 +174,7 @@ test("社長の 話: 50％を こえて 絵と 行動へ。コップに 水が �
   expect(mine.find((r) => r.item_id === "listen:shacho-speech:picture:1")!.result).toBe("ok");
   expect(mine.find((r) => r.item_id === "listen:shacho-speech:action:5")!.result).toBe("ng");
   expect(mine.find((r) => r.item_id === "listen:shacho-speech:action:2")!.result).toBe("ok");
-  expect(mine.every((r) => r.stage_id === "stage1" && r.section_id === "s15-hall")).toBe(true);
+  expect(mine.every((r) => r.stage_id === "stage1" && r.section_id === "s15-shacho")).toBe(true);
 
   // 先生の 画面（にせの DB の クラスの 答えに 入れて 読む）
   const classAnswers = mine.map((r, i) => ({
@@ -264,5 +264,72 @@ test("社長の 話: 先生の パスワードで 絵を 開ける（ちがう �
   await expect(page2.getByTestId("lines-stage-picture")).toBeVisible();
   await page2.locator("[data-testid^=lines-picture-][data-correct]").click();
   await expect(page2.getByTestId("work-ok")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("入社式の 会場は 3つの 場面: 区切りで 保存され、途中から 続けられ、先生が 社長の 話の あとで 止められる", async ({
+  page,
+}) => {
+  test.setTimeout(5 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await setup(page);
+  await openHall(page);
+  // 先生の「今日は ここまで」＝ 社長の 話
+  await page.addInitScript(() => {
+    (window as unknown as { __fakeProgress: { openUntil: unknown } }).__fakeProgress.openUntil = {
+      stage1: "s15-shacho",
+    };
+  });
+  const until = async (ok: (p: Play) => boolean) => {
+    const end = Date.now() + 90_000;
+    while (Date.now() < end) {
+      const p = await play(page);
+      if (ok(p)) return;
+      if (p.wordPreview || p.wordCheck) await quest(page, "closeWords");
+      else if (p.panel) await quest(page, "closePanel");
+      else if (p.tip) await page.getByTestId("tip-close").click();
+      else if (p.line || p.verdict) await quest(page, "advance");
+      else if (p.waitingFor) await quest(page, "emit", p.waitingFor);
+      await page.waitForTimeout(120);
+    }
+    throw new Error("進まない");
+  };
+  const saved = () =>
+    page.evaluate(
+      () =>
+        (
+          JSON.parse(localStorage.getItem("nexmax-it-quest:game")!) as {
+            state: { stages: Record<string, { section: string; done?: string[] }> };
+          }
+        ).state.stages.stage1!,
+    );
+
+  // 席に 座る ところまで 終えると、社長の 話が「続き」に なる
+  await until((p) => p.sectionId === "s15-shacho");
+  expect((await saved()).section).toBe("s15-shacho");
+  expect((await saved()).done).toContain("s15-hall");
+
+  // 途中で やめて、続きから: あいさつに もどらない。席に 座って いて、ヘンディさんは 前に いる
+  await page.goto("/stages");
+  await page.goto("/stage/stage1?fast=1&from=s15-shacho");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  await until((p) => p.line?.text === "ネクストメイクへ ようこそ。");
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${SHOTS}/shacho-20-resume.png` });
+  await until((p) => Boolean((p as Play & { lock?: unknown }).lock));
+  await expect(page.getByTestId("lock")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/shacho-21-lock.png` });
+  expect((await saved()).done).toContain("s15-shacho");
+
+  // 先生が 開けると、自己紹介から 続く
+  await page.evaluate(() => {
+    (window as unknown as { __fakeProgress: { openUntil: unknown } }).__fakeProgress.openUntil = {};
+  });
+  await page.getByTestId("lock-retry").click();
+  await until((p) => p.panel?.id === "jiko-prep");
+  expect((await play(page)).sectionId).toBe("s15-jiko");
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/shacho-22-jiko.png` });
   expect(errors).toEqual([]);
 });

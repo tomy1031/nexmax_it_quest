@@ -311,8 +311,8 @@
       "id": "review-reply",
       "title": "コメントには、必ず 返事を 書きます",
       "text": "何を 直したかと、見て ほしい 所を 書きます。質問には 理由を 答えます。",
-      "more": "前の 会社で、山田さんは「OK」と だけ 書きました。何を したか、だれも 分かりませんでした。",
-      "en": "Write what you fixed and what you want the reviewer to check. When someone asks a question, answer with the reason. At another company, Yamada only wrote 'OK'. Nobody knew what he had done.",
+      "more": "返事が あると、レビューの 人は どこを 見れば よいか、すぐ 分かります。",
+      "en": "Write what you fixed and what you want the reviewer to check. When someone asks a question, answer with the reason. With a reply, the reviewer knows right away where to look.",
       "image": "/img/tips/review-reply.webp",
       "pose": "guide"
     },

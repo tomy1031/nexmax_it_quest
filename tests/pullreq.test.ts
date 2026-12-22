@@ -21,20 +21,25 @@ describe("プルリクエスト（アプリの 中の プルリクエストの �
     const modes = stageFile
       .parse(stage2Json)
       .sections.flatMap((s) => s.beats)
+      .flatMap((b) => (b.t === "choice" ? b.options.flatMap((o) => o.then ?? []) : [b]))
       .filter((b) => b.t === "panel" && b.id === "pullreq")
       .map((b) => (b as { mode?: string }).mode);
     expect(modes.length).toBeGreaterThan(0);
     for (const m of modes) expect(ids.has(m ?? ""), m).toBe(true);
   });
 
-  it("ステージ2は、プルリクエストを 見てから、イシューで 確認を 伝える 順", () => {
+  it("ステージ2は、直した 画面を 確かめた あと。プルリクエストは おまけ（見なくても イシューへ 進める）", () => {
     const beats = stageFile.parse(stage2Json).sections.find((s) => s.id === "s02-bug-work")!.beats;
-    const tip = beats.findIndex((b) => b.t === "tip" && b.id === "pull-request");
-    const pr = beats.findIndex((b) => b.t === "panel" && b.id === "pullreq");
+    const fix = beats.findIndex((b) => b.t === "panel" && b.id === "fix-check");
+    const at = beats.findIndex((b) => b.t === "choice");
     const issue = beats.findIndex((b) => b.t === "panel" && b.id === "tickets");
-    expect(tip).toBeGreaterThanOrEqual(0);
-    expect(tip).toBeLessThan(pr);
-    expect(pr).toBeLessThan(issue);
+    expect(fix).toBeGreaterThanOrEqual(0);
+    expect(fix).toBeLessThan(at);
+    expect(at).toBeLessThan(issue);
+    const pick = beats[at]!;
+    if (pick.t !== "choice") throw new Error("choice では ない");
+    expect(pick.options.every((o) => o.correct)).toBe(true);
+    expect(pick.options.map((o) => (o.then ?? []).map((b) => b.t))).toEqual([[], ["tip", "panel"]]);
     expect(tipsJson.tips.some((x) => x.id === "pull-request")).toBe(true);
     expect(wordsJson.words.some((x) => x.id === "pull-request")).toBe(true);
   });

@@ -1479,6 +1479,10 @@ for (const [path, data] of parsed) {
         walk(b.ontime, `${w}.ontime`);
         walk(b.late, `${w}.late`);
       }
+      if (b.t === "by-var") {
+        walk(b.set, `${w}.set`);
+        walk(b.unset, `${w}.unset`);
+      }
     });
   };
   for (const s of stage.sections) {
@@ -1516,6 +1520,10 @@ for (const [path, data] of parsed) {
       if (b.t === "by-arrival") {
         sayLength(b.ontime, `${w}.ontime`);
         sayLength(b.late, `${w}.late`);
+      }
+      if (b.t === "by-var") {
+        sayLength(b.set, `${w}.set`);
+        sayLength(b.unset, `${w}.unset`);
       }
     });
   };

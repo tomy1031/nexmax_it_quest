@@ -62,6 +62,8 @@ type Beat = {
   other?: Beat[];
   ontime?: Beat[];
   late?: Beat[];
+  set?: Beat[];
+  unset?: Beat[];
 };
 
 for (const f of fs.readdirSync("content/stages").filter((x) => x.endsWith(".json"))) {
@@ -92,6 +94,10 @@ for (const f of fs.readdirSync("content/stages").filter((x) => x.endsWith(".json
       if (b.t === "by-arrival") {
         walk(b.ontime, ctx);
         walk(b.late, ctx);
+      }
+      if (b.t === "by-var") {
+        walk(b.set, ctx);
+        walk(b.unset, ctx);
       }
     }
   };

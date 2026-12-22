@@ -123,6 +123,13 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       )
     )
       return true;
+    // 「おくれる とき、連絡しない」「質問は しません」は 社長の 話と 反対
+    if (
+      /(?:連絡|れんらく|質問|しつもん|相談|そうだん)(?:は|を|も)?(?:しません|しない)(?:こと|事)?(?:です)?$|(?:聞か|きか)ない(?:こと|事)?(?:です)?$/.test(
+        s,
+      )
+    )
+      return true;
   }
   if (id === "sec-hokoku") {
     if (index === 0)
@@ -148,6 +155,12 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
     );
   if (id === "konbini-register" && index === 2)
     return /(?:現金|げんきん|かーど|かど)(?:は|が)(?:ありません|ないです|ない)$/.test(s);
+  // 「ボタンに まちがいは ありません」は、見つけた 報告と 反対
+  if (id === "ticket-betsu")
+    return /(?:まちがい|間違い|ばぐ|ちがう所|ちがうところ|変な所|変なところ|おかしい所|おかしいところ)(?:は|が|も)?(?:ありません|ないです|ない)/.test(
+      s,
+    );
+  if (id === "lunch-adv-nani") return /(?:何|なに|なん)(?:でも|も)/.test(s);
   if (id === "chorei" && index === 0) return /(?:調べ|しらべ|見|み)(?:ません|ない)$/.test(s);
   if (id === "yamamoto-close") return /(?:連絡|れんらく)(?:は|を)?(?:しません|しない)/.test(s);
   if (id === "ses-risa-greet") return /^(?:はじめまして|初めまして)よろしく/.test(s);

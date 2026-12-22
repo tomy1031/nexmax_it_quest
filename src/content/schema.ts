@@ -171,6 +171,8 @@ export const panelId = z.enum([
   "listening",
   "listening-lines",
   "tester",
+  /** テスターが 見つけた バグが 直ったか、直した 画面を 自分で さわって 確かめる（docs/design/09 §2-2）。 */
+  "fix-check",
   "wrap-report",
   "food-menu",
   "food-serve",
@@ -308,6 +310,7 @@ type BeatShape =
       santa?: BeatShape[];
     }
   | { t: "by-arrival"; ontime: BeatShape[]; late: BeatShape[] }
+  | { t: "by-var"; var: string; set: BeatShape[]; unset: BeatShape[] }
   | { t: "pose"; pose: "bow" | "sit" | "stand"; anchor?: string }
   | {
       t: "dream";
@@ -442,6 +445,16 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
       t: z.literal("by-arrival"),
       ontime: z.array(beat),
       late: z.array(beat),
+    }),
+    /**
+     * 台本の 変数で 分かれる 台本（変数に 字が 入って いれば set、空なら unset）。
+     * ランチ（上級）の 売り切れ（%soldout%）が 使う（docs/design/08_ランチと飲み会.md §2）。
+     */
+    z.object({
+      t: z.literal("by-var"),
+      var: z.string(),
+      set: z.array(beat),
+      unset: z.array(beat),
     }),
     /** 自分の しせい（おじぎ・席に すわる・立つ）。sit は anchor の 場所に すわる。 */
     z.object({
@@ -3400,6 +3413,10 @@ export const bugTask = z.object({
     action: learnerText,
     actual: learnerText,
     expected: learnerText,
+    /** 書き方の 例（はじめの 1問だけ。この 画面の 答えが 分からない ように、ほかの 画面の バグで 見せる）。 */
+    example: z
+      .object({ action: learnerText, actual: learnerText, expected: learnerText })
+      .optional(),
   }),
   /** 画面に ある バグの 正解情報（model は お手本として 学生も 読む、note は AI 判定用）。 */
   bugs: z
@@ -3425,6 +3442,23 @@ export const bugTasksFile = z.object({
   walk: z.object({
     desk: z.object({ ladder: hintLadder }),
     hendy: z.object({ ladder: hintLadder }),
+  }),
+  /**
+   * 直した 画面を 自分で さわって 確かめる（panel fix-check。mode は task の id）。
+   * 画面の 合計の 数字を 読んで 書く（src/ui/hud/FixCheckPanel.tsx。docs/design/09_チケットと朝礼.md §2-2）。
+   */
+  fixCheck: z.object({
+    task: z.string(),
+    title: learnerText,
+    /** 順番に する こと。 */
+    steps: z.array(learnerText).min(1).max(4),
+    frame: learnerText,
+    /** まだ ＋を 押して いない とき（数が 2に なって いない）。 */
+    notYet: learnerText,
+    miss: learnerText,
+    /** 3回 ちがった あとに 見せる 見本。 */
+    model: learnerText,
+    ok: learnerText,
   }),
   tasks: z.array(bugTask).min(1),
 });

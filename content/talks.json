@@ -302,6 +302,10 @@
               "うまい",
               "からい",
               "辛い",
+              "おいしくない",
+              "おいしくありません",
+              "美味しくない",
+              "おいしかった",
               "すっぱい",
               "酸っぱい",
               "あまい",
@@ -533,6 +537,22 @@
           "retry": "新しい 料理の 名前を 言います。「では、%food%に します。」"
         }
       ]
+    },
+    {
+      "id": "lunch-adv-nani",
+      "partner": "waiter",
+      "voice": "Leda",
+      "persona": "You are a friendly waiter at Sakura Shokudo, a small set-meal restaurant in Osaka. A new employee %nickname% is reading a text-only menu and asks you about one dish: %askname%. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the customer asks what the dish is, answer only: 「はい。」 The app will then give you the exact sentence that explains the dish. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never ask questions by yourself. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "これは 何ですか。",
+          "check": [["何", "なん", "なに", "どんな", "教えて", "おしえて"]],
+          "need": 1,
+          "retry": "分からない 料理を 聞きます。「何ですか」が 大事です。"
+        }
+      ],
+      "closing": "%askeasy%"
     },
     {
       "id": "lunch-adv-eat",
@@ -3528,6 +3548,17 @@
               "ちがいます",
               "ちがって",
               "ちがう",
+              "違います",
+              "違って",
+              "違う",
+              "違い",
+              "誤字",
+              "ごじ",
+              "ミス",
+              "字が多い",
+              "るが多い",
+              "つ多い",
+              "るが2つ",
               "するる"
             ]
           ],
@@ -3553,6 +3584,17 @@
             "ちがいます",
             "ちがって",
             "ちがう",
+            "違います",
+            "違って",
+            "違う",
+            "違い",
+            "誤字",
+            "ごじ",
+            "ミス",
+            "字が多い",
+            "るが多い",
+            "つ多い",
+            "るが2つ",
             "するる"
           ]
         ],
