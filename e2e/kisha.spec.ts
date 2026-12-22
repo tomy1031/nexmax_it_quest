@@ -43,7 +43,8 @@ const CARDS = ["keshiki", "shokudo", "shiyosho", "shiryo", "nyukansho", "shashin
 type Ans = { item_id: string; answer: string; result: string };
 
 async function setup(page: Page, from?: string) {
-  page.setDefaultTimeout(20_000);
+  // 部屋を 最初に 描く 間（CI の 遅い 描画）は、押す 操作が 20秒を こえて 待つ ことが ある
+  page.setDefaultTimeout(60_000);
   await page.addInitScript(() => {
     window.__fakeProgress = { rows: [] } as never;
   });
