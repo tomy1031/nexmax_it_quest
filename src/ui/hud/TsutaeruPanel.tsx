@@ -459,6 +459,7 @@ function TellVoice({
   const heardRef = useRef("");
   const phaseRef = useRef<VoicePhase>("listen");
   const judgeTimer = useRef<number | undefined>(undefined);
+  const busyRef = useRef(false);
   const doneRef = useRef(done);
   doneRef.current = done;
   const fallbackRef = useRef(onFallback);
@@ -505,9 +506,12 @@ function TellVoice({
       return;
     }
     const texts = Object.fromEntries(fields.map((f) => [f.id, said]));
+    // 答えを 見て いる 間は、遅れて 来た 文字や 区切りで もう一度 見ない
+    busyRef.current = true;
     const res = await judgeRenraku(useSettings.getState().geminiKey, context, fields, texts, {
       spoken: true,
     });
+    busyRef.current = false;
     setResult(res);
     logAnswer({
       kind,
@@ -530,6 +534,15 @@ function TellVoice({
   const judgeRef = useRef(judge);
   judgeRef.current = judge;
 
+  /** この 発言の 区切り（turn）が もう 来たか。 */
+  const turnRef = useRef(false);
+  /** 判定までの 時間を 決めなおす。前の タイマーは 必ず 消す（残ると、次の 発言の 途中で 早く 見て しまう）。 */
+  const judgeSoon = useCallback((ms: number) => {
+    window.clearTimeout(judgeTimer.current);
+    if (phaseRef.current !== "judging" || busyRef.current) return;
+    judgeTimer.current = window.setTimeout(() => void judgeRef.current(), ms);
+  }, []);
+
   // つなぐ（キーが 無い・つながらない ときは 書くに 切りかえる）
   useEffect(() => {
     const key = useSettings.getState().geminiKey;
@@ -543,10 +556,13 @@ function TellVoice({
         case "heard":
           heardRef.current += e.text;
           setHeard(heardRef.current);
+          // 文字が 区切り（turn）の あとに 遅れて 来た ときは、続きを 少し 待ってから 見る
+          if (turnRef.current) judgeSoon(400);
           return;
         case "turn":
-          if (phaseRef.current === "judging")
-            judgeTimer.current = window.setTimeout(() => void judgeRef.current(), 400);
+          turnRef.current = true;
+          // まだ 文字が 来て いない ときは、すぐに「聞こえない」と しないで、もう少し 待つ
+          judgeSoon(heardRef.current.trim() ? 400 : 2000);
           return;
         case "closed":
           if (!doneRef.current) fallbackRef.current();
@@ -583,10 +599,12 @@ function TellVoice({
       conn.current?.close();
       conn.current = null;
     };
-  }, [to]);
+  }, [to, judgeSoon]);
 
   const start = useCallback(() => {
     if (status !== "ready" || phaseRef.current !== "listen" || doneRef.current) return;
+    window.clearTimeout(judgeTimer.current);
+    turnRef.current = false;
     heardRef.current = "";
     setHeard("");
     setResult(null);
@@ -596,10 +614,11 @@ function TellVoice({
   }, [status]);
   const stop = useCallback(() => {
     if (phaseRef.current !== "talking") return;
+    turnRef.current = false;
     conn.current?.talkEnd();
     setPhaseBoth("judging");
     // 返事の 区切り（turn）が 来ない ときも 先へ 進む
-    judgeTimer.current = window.setTimeout(() => void judgeRef.current(), 6000);
+    judgeSoon(6000);
   }, []);
   const toggle = () => (phaseRef.current === "talking" ? stop() : start());
 
