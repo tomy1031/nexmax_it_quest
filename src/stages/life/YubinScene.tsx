@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
-import { Prop, seasonTree } from "@/factory/props";
+import { Prop, seasonTree, SkyDome } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby } from "@/factory/text-canvas";
 import { useSceneSeason } from "@/lib/season";
 import { useGame, useSettings } from "@/lib/store";
@@ -17,7 +17,6 @@ import {
   ENTRANCE_X,
   entranceGeometry,
   FRONT_Z,
-  GATE_X,
   gateGeometry,
   groundGeometry,
   OKIBA,
@@ -26,7 +25,7 @@ import {
   ROAD_Z,
   ROOF_Y,
 } from "@/stages/life/gomi-parts";
-import { ApartmentFront } from "@/stages/life/apartment-front";
+import { ApartmentFront, NightWindows } from "@/stages/life/apartment-front";
 import {
   BOX_H,
   BOX_X,
@@ -59,7 +58,7 @@ import { usePlay } from "@/stages/play-store";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Shot, V3 } from "@/three/layout";
 
 /**
@@ -156,14 +155,17 @@ export function YubinScene() {
 
   return (
     <>
-      <Lights preset="night" />
-      <color attach="background" args={["#4a5585"]} />
+      {/* 夜の 外: 青い 月の 光と、入口・街灯の あたたかい 光。共通の「night」（駅と 電車）は 地面と 建物が 昼の ように 明るいので 使わない */}
+      <hemisphereLight args={["#9fb0ea", "#55588c", 1.02]} />
+      <directionalLight position={[-5, 9, 6]} intensity={0.72} color="#b4c4ff" />
+      <ambientLight intensity={0.3} color="#c3caf5" />
+      <SkyDome top="#1d2857" bottom="#5a69a8" />
       {/* 入口の あかりと 門の 街灯（あたたかい 色） */}
-      <pointLight position={LAMP_POS} intensity={5} distance={7} color="#ffe2a8" />
+      <pointLight position={LAMP_POS} intensity={11} distance={8.5} color="#ffd794" />
       <pointLight
         position={[-4.0, 2.4, FRONT_Z + 1.4]}
-        intensity={3.2}
-        distance={5}
+        intensity={9}
+        distance={7.5}
         color="#fff1cf"
       />
       <mesh position={LAMP_POS} raycast={() => null}>
@@ -178,6 +180,7 @@ export function YubinScene() {
 
       {/* 建物（コーポさくら）と 入口 */}
       <ApartmentFront />
+      <NightWindows />
       <mesh geometry={entrance} material={FLAT} raycast={() => null} />
       <Interactable
         id="entrance"
@@ -285,7 +288,18 @@ export function YubinScene() {
       {/* まわり: 自転車置き場・植え込み・街灯・自動販売機・向かいの 郵便ポスト・配達の バイク（画質「軽い」では 小物を 置かない） */}
       <Suspense fallback={null}>
         <JpProp url="town/vending-red" position={[-6.9, 0, 5.7]} rotationY={Math.PI / 2} />
-        <Prop url="street/lamp" position={[GATE_X - 1.4, 0, ROAD_Z + 0.4]} />
+        {/* 街灯は 門の 右の へいの 外（門の 左に 置くと、はじめの カメラの 前に 柱が 立つ） */}
+        <Prop url="street/lamp" position={[-0.6, 0, ROAD_Z + 0.4]} />
+        <mesh position={[-0.6, 4.37, ROAD_Z + 0.97]} raycast={() => null}>
+          <cylinderGeometry args={[0.36, 0.25, 0.27, 8]} />
+          <meshBasicMaterial color="#ffe9b0" toneMapped={false} />
+        </mesh>
+        <pointLight
+          position={[-0.6, 3.9, ROAD_Z + 0.97]}
+          intensity={12}
+          distance={9}
+          color="#ffdf9f"
+        />
         <JpProp
           url="town/pole"
           position={[7.6, 0, ROAD_Z + 0.4]}

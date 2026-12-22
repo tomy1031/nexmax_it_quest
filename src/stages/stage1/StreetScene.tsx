@@ -51,7 +51,8 @@ const FAR_SIDE: Rect = { minX: 37.2, maxX: 42.4, minZ: 0.5, maxZ: 3.2 };
  * 物（自動販売機・自転車・木・ガードレール・角の店）に めりこまない線を歩く（tomy さん 2026-11-23）。
  */
 const WALKERS: WalkerSpec[] = [
-  { from: [-12, 1.15], to: [24, 1.15], speed: 1.0, at: 0.3 },
+  // はじめに 自分が 立つ 所（x 0〜2）に かさならない ように、少し 先から 歩き はじめる
+  { from: [-12, 1.15], to: [24, 1.15], speed: 1.0, at: 0.6 },
   // ガードレール（z=3.0）に めりこまないよう、少し内がわを歩く（tomy さん 2026-11-23）
   { from: [3, 2.35], to: [21, 2.35], speed: 1.25, at: 0.7 },
   { from: [-16, 12.25], to: [6, 12.25], speed: 1.1, at: 0.2 },
@@ -97,7 +98,9 @@ const PUDDLES: [number, number, number][] = [
 export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
   useSceneLayout({
     anchors: {
-      "home-door": { pos: [0, 0, 1.3], yaw: Math.PI / 2 },
+      // 家の 戸から 少し 歩いた 所。戸の すぐ 前だと、カメラの 前に 電柱（x −2）と 家の 前の 植木が 大きく 入って、
+      // 通りが 見えない
+      "home-door": { pos: [2.4, 0, 1.45], yaw: Math.PI / 2 },
       "crosswalk-stop": { pos: [26.4, 0, 1.7] },
       across: { pos: [38.2, 0, 1.7] },
     },
