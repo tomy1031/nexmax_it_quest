@@ -220,7 +220,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解。ゆれて いる 間は、動きません。"
+                  "text": "不正解。エレベーターは 止まる ことが あります。使いません。"
                 }
               ]
             },
@@ -284,12 +284,6 @@
           "t": "unfocus"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "スマホの「？」も 押して みましょう。",
-          "pose": "guide"
-        },
-        {
           "t": "objective",
           "text": "ストーブを 消そう",
           "target": "stove",
@@ -325,7 +319,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "次は、ドアを 開けて、出口を 作ります。"
+          "text": "次は、ドアを 開けます。外に 出る ためです。"
         },
         {
           "t": "objective",
@@ -368,12 +362,6 @@
           "t": "say",
           "who": "hendy",
           "text": "みんなで 公園へ 行きましょう。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "エレベーターの「？」も 見て みましょう。",
-          "pose": "guide"
         },
         {
           "t": "objective",
@@ -420,7 +408,7 @@
       "title": "避難の 看板を 読む",
       "scene": "bosai-machi",
       "spawn": "biru",
-      "words": ["hinan-basho", "hinanjo", "tsunami"],
+      "words": ["hinan-basho", "hinanjo", "tsunami", "koiki-hinan"],
       "beats": [
         {
           "t": "wear",
@@ -534,6 +522,18 @@
           ]
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "text": "大きな 火事の ときは、広い 公園に にげます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「広域避難場所」と 言います。",
+          "pose": "guide"
+        },
+        {
           "t": "choice",
           "prompt": "大きな 火事が 広がりました。どこへ にげますか。",
           "options": [
@@ -562,6 +562,11 @@
               "correct": true
             }
           ]
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。広い 所は、火が 来にくいです。"
         },
         {
           "t": "focus",
@@ -643,12 +648,6 @@
           "t": "say",
           "who": "nexmax",
           "text": "会社の みんなが 公園に 集まりました。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "倉庫の「？」も 見て みましょう。",
           "pose": "guide"
         },
         {
@@ -734,6 +733,12 @@
           "t": "unfocus"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会社と 公園の「？」も 見て みましょう。",
+          "pose": "guide"
+        },
+        {
           "t": "tip",
           "id": "kitaku"
         },
@@ -756,6 +761,36 @@
         {
           "t": "tip",
           "id": "sonae"
+        },
+        {
+          "t": "choice",
+          "prompt": "飲む 水は、ひとり 1日 どれくらい 用意しますか。",
+          "options": [
+            {
+              "text": "1リットル",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。1リットルでは 足りません。3リットルが 目安です。"
+                }
+              ]
+            },
+            {
+              "text": "10リットル",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。10リットルは 持てません。3リットルが 目安です。"
+                }
+              ]
+            },
+            {
+              "text": "3リットル",
+              "correct": true
+            }
+          ]
         },
         {
           "t": "word-check"

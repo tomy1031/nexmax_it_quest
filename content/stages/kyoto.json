@@ -367,7 +367,7 @@
       "title": "手水舎で 手を 洗う",
       "scene": "inari",
       "spawn": "torii",
-      "words": ["temizu", "tejun"],
+      "words": ["temizu", "tejun", "hishaku", "susugu"],
       "beats": [
         {
           "t": "say",
@@ -432,7 +432,7 @@
         },
         {
           "t": "choice",
-          "prompt": "口を すすぐ とき、水を どこに 入れますか。",
+          "prompt": "口を 洗う とき、水を どこに 入れますか。",
           "options": [
             {
               "text": "左手に 入れる",
@@ -629,7 +629,7 @@
               "target": "emote-bow",
               "text": "画面の 下の ボタンを 見ましょう。"
             },
-            "near": "札の 順番の、はじめです。"
+            "near": "お参りの 順番は、おじぎ 2回が 先です。"
           }
         },
         {
@@ -676,6 +676,12 @@
           "who": "nexmax",
           "pose": "listen",
           "text": "手を 合わせて、願いごとを します。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "願いごとは「〜ますように」と 言います。"
         },
         {
           "t": "panel",
@@ -910,7 +916,7 @@
             "words": ["shumatsu"],
             "look": {
               "target": "hendy",
-              "text": "左の 島の 席を 見ましょう。"
+              "text": "左の 机の 席を 見ましょう。"
             },
             "near": "いつも 教えて くれる 先輩です。"
           }
@@ -944,7 +950,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "伏見稲荷、いいですね！"
+          "text": "わたしも 行きたいです。"
         },
         {
           "t": "say",

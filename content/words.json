@@ -1251,7 +1251,7 @@
       "word": "予算",
       "icon": "💰",
       "img": "yosan.webp",
-      "easy": "その 仕事に 使える お金です。",
+      "easy": "使って いい お金を、先に 決める ことです。",
       "en": "budget",
       "kind": "work",
       "jlpt": "N3",
@@ -10408,6 +10408,87 @@
       "jlpt": "N5",
       "example": "日曜日に 買い物を します。",
       "exampleEn": "I go shopping on Sunday."
+    },
+    {
+      "id": "hishaku",
+      "word": "ひしゃく",
+      "icon": "🥄",
+      "easy": "水を くんで、手に かける ための 長い 道具です。",
+      "en": "ladle (a long-handled dipper for water)",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "はじめに、ひしゃくを どちらの 手で 持ちますか。",
+        "where": "京都の 週末",
+        "en": "Which hand do you hold the ladle with first?"
+      },
+      "example": "ひしゃくで 水を くみます。",
+      "exampleEn": "I scoop water with the ladle."
+    },
+    {
+      "id": "susugu",
+      "word": "すすぐ",
+      "forms": ["すすごう"],
+      "icon": "💧",
+      "easy": "口や 手に 水を 入れて、きれいに する ことです。",
+      "en": "to rinse",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "③ 左手に 水を 入れて、口を すすごう",
+        "where": "京都の 週末",
+        "en": "③ Put water in your left hand and rinse your mouth."
+      },
+      "example": "水で 口を すすぎます。",
+      "exampleEn": "I rinse my mouth with water."
+    },
+    {
+      "id": "koufubi",
+      "word": "交付日",
+      "icon": "📅",
+      "easy": "処方せんなどの 紙を もらった 日です。",
+      "en": "issue date (the day the paper is handed to you)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "「交付日」は、紙を もらった 日です。",
+        "where": "病院へ 行く",
+        "en": "The 'issue date' is the day you got the paper."
+      },
+      "example": "交付日から 4日 使えます。",
+      "exampleEn": "You can use it for 4 days from the issue date."
+    },
+    {
+      "id": "shikyu-pay",
+      "word": "支給",
+      "icon": "💴",
+      "easy": "会社が お金を 払う ことです。もらう お金です。",
+      "en": "payment (money the company pays you)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "支給は、もらう お金です。",
+        "where": "給料明細",
+        "en": "'Shikyu' is the money you receive."
+      },
+      "example": "給料は 毎月 25日に 支給されます。",
+      "exampleEn": "Salary is paid on the 25th every month."
+    },
+    {
+      "id": "koiki-hinan",
+      "word": "広域避難場所",
+      "icon": "🏞️",
+      "easy": "大きな 火事の とき、にげる 広い 公園です。",
+      "en": "wide-area evacuation site (large park for big fires)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "「広域避難場所」と 言います。",
+        "where": "地震のそなえ",
+        "en": "It is called a 'wide-area evacuation site'."
+      },
+      "example": "大きな 火事の ときは、広域避難場所へ 行きます。",
+      "exampleEn": "In a big fire, go to a wide-area evacuation site."
     }
   ]
 }
