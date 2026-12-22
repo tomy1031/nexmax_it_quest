@@ -130,8 +130,8 @@ for (const c of CASES) {
           page.evaluate(
             (id) =>
               (
-                window as unknown as { __fakeProgress: { rows: unknown[] } }
-              ).__fakeProgress.rows.filter((r) => JSON.stringify(r).includes(id)).length,
+                window as unknown as { __fakeProgress: { answers?: unknown[] } }
+              ).__fakeProgress.answers?.filter((r) => JSON.stringify(r).includes(id)).length ?? 0,
             c.id,
           ),
         { timeout: 30_000 },
