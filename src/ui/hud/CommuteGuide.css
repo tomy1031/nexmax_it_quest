@@ -1025,3 +1025,76 @@
     margin-inline: auto;
   }
 }
+
+/* 打った 字に 合う 行き先の 一覧（入力の 欄に つづけて 出す） */
+.nav-suggest {
+  margin: -0.35rem 0 0;
+  overflow: hidden;
+  border: 1px solid #dadce0;
+  border-radius: 0 0 0.9rem 0.9rem;
+  background: #fff;
+  box-shadow: 0 6px 14px rgba(60, 64, 67, 0.18);
+  flex-shrink: 0;
+}
+.nav-suggest li + li {
+  border-top: 1px solid #eceff1;
+}
+.nav-suggest-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  line-height: 1.9;
+}
+.nav-suggest-item:hover,
+.nav-suggest-item:focus-visible {
+  background: #e8f0fe;
+}
+.nav-suggest-item strong,
+.nav-suggest-item small {
+  display: block;
+}
+.nav-suggest-item small {
+  color: #5f6368;
+  font-size: 0.75rem;
+}
+.nav-suggest-item mark {
+  background: #ffe08a;
+  color: inherit;
+}
+.nav-summary {
+  margin: 0 0 0.5rem;
+  border-radius: 0.75rem;
+  background: #e8f0fe;
+  padding: 0.35rem 0.7rem;
+  font-weight: 800;
+  line-height: 2;
+}
+.nav-time {
+  display: inline-block;
+  margin-right: 0.5rem;
+  color: #1a5fb4;
+  font-variant-numeric: tabular-nums;
+}
+
+/* せまい 画面では、降りる 駅まで 見える ように、まとめの 文を 経路の 下に 回して 時刻を 小さくする */
+@media (max-width: 39rem) {
+  .nav-details {
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-summary {
+    order: 2;
+    margin: 0.5rem 0;
+    font-size: 0.82rem;
+  }
+  .nav-time {
+    margin-right: 0;
+    font-size: 0.75rem;
+  }
+  .nav-details > :not(.nav-itinerary):not(.nav-summary) {
+    order: 3;
+  }
+}

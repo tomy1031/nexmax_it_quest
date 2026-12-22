@@ -1,6 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 
 export async function searchCommute(page: Page, query = "ネクストメイク", referenceOnly = false) {
+  // 朝の 駅では 経路が 出た ところから 始まる。打ち直す ときは 先に 消す
+  await expect(page.getByTestId("nav-destination")).toBeVisible();
+  const clear = page.getByTestId("nav-edit");
+  if (await clear.isVisible()) await clear.click();
   await expect(page.getByTestId("nav-result")).toHaveCount(0);
   await page.getByTestId("nav-destination").fill(query);
   await page.getByTestId("nav-place").click();

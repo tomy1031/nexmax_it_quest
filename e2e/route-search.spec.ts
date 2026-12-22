@@ -314,6 +314,10 @@ for (const size of [
     await page.setViewportSize(size);
     await open(page, "s05-routemap");
     await until(page, (p) => p.panel?.id === "commute-guide");
+    // 次の 朝は 調べ直さない: 経路と 時刻が 出た ところから 始まる
+    await expect(page.getByTestId("nav-times")).toContainText("8:42");
+    await expect(page.getByTestId("navigation-line-M")).toHaveCount(1);
+    await page.getByTestId("nav-edit").click();
     await expect(page.getByTestId("navigation-line-M")).toHaveCount(0);
     await expect(page.getByTestId("nav-destination")).toBeInViewport();
     if (size.height >= 680)

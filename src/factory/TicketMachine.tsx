@@ -9,6 +9,7 @@ import { useGame } from "@/lib/store";
 import { gameDate, isoDay } from "@/lib/season";
 import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
+import { playActions } from "@/stages/play-store";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge, shade } from "@/factory/kit";
 import { LINE, METRO, STATION } from "@/factory/signs";
@@ -146,6 +147,15 @@ export function TicketMachine({
             2,
             320,
           ),
+          // 「通勤」「通学」の 意味を 見る ボタン（押すと ことばの カード。3D の 中なので VR でも 押せる）
+          ...grid(
+            [
+              { id: "word:tsukin", label: "tm.wordHelp" },
+              { id: "word:tsugaku", label: "tm.wordHelp" },
+            ],
+            2,
+            470,
+          ).map((b) => ({ ...b, h: 84 })),
           back,
         ];
       case "from-line":
@@ -235,6 +245,10 @@ export function TicketMachine({
   const press = (id: string) => {
     playSfx("button");
     setFlash(null);
+    if (id.startsWith("word:")) {
+      playActions.openWord(id.slice(5));
+      return;
+    }
     if (id === "back") {
       const prev: Partial<Record<Screen, Screen>> = {
         new: "top",
@@ -437,19 +451,13 @@ function drawScreen(
       drawRuby(ctx, k, 90, y, { size: 40, color: "#16264d", rubyColor: "#0a6bd6" });
       drawRuby(ctx, v, 460, y, { size: 44, color: "#16264d", rubyColor: "#0a6bd6" });
     });
-    drawRuby(ctx, `${t("tm.deposit")}（${t("tm.priceNote")}）`, 90, 720, {
+    drawRuby(ctx, t("tm.deposit"), 90, 720, {
       size: 28,
       color: "#6a3a52",
       rubyColor: "#0a6bd6",
     });
   }
   if (screen === "pay" || screen === "charge-pay") {
-    drawRuby(ctx, t("tm.practice"), W / 2, 780, {
-      size: 30,
-      color: "#16264d",
-      rubyColor: "#0a6bd6",
-      align: "center",
-    });
     const yen = screen === "pay" ? PRICE + PLACES.passFare.deposit : st.amount;
     drawRuby(ctx, `${yen.toLocaleString()} ${t("tm.yen")}`, W / 2, 380, {
       size: 90,

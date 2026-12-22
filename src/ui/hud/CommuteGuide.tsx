@@ -8,15 +8,18 @@ import {
   type RefObject,
 } from "react";
 import { BASE_URL } from "@/lib/env";
+import { COMMUTE, fmt, planTrip, toMin, type Trip } from "@/lib/commute";
+import { RECOMMENDED_LEAVE } from "@/lib/guided-commute";
 import {
   findPracticeRoute,
   getPracticeRoute,
   matchesPracticeDestination,
+  normalizePlace,
   PRACTICE_ROUTE,
   type PracticeRoute,
 } from "@/lib/navigation-practice";
 import { useGame } from "@/lib/store";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import { NavigationMap } from "@/ui/hud/NavigationMap";
 import "./CommuteGuide.css";
@@ -34,11 +37,13 @@ export function CommuteGuide({
 }) {
   const priorRoute = useGame((s) => s.commuteRoute);
   const remember = useGame((s) => s.setCommuteRoute);
-  const saved = evening ? undefined : getPracticeRoute(priorRoute);
+  // 次の 朝の 駅では、調べ直さない。経路が 出た ところから 始めて、たしかめて 選ぶ（tomy さん 2026-12-22）
+  const chosen = evening ? undefined : getPracticeRoute(priorRoute);
+  const saved = evening || referenceOnly ? chosen : PRACTICE_ROUTE;
   const [query, setQuery] = useState(saved ? t("nav.placeholder") : "");
   const [mode, setMode] = useState<TravelMode>("train");
   const [route, setRoute] = useState<PracticeRoute | undefined>(saved);
-  const [selected, setSelected] = useState(Boolean(saved));
+  const [selected, setSelected] = useState(Boolean(chosen));
   const [hintOpen, setHintOpen] = useState(false);
   const [reference, setReference] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
@@ -345,6 +350,11 @@ export function CommuteGuide({
               </div>
             </form>
 
+            {/* 打った 字に 合う 候補（入力の 欄の すぐ 下に 出る 一覧） */}
+            {!activeRoute && !wrongMode && query.trim() && suggested && (
+              <DestinationSuggestions query={query} onPick={pick} />
+            )}
+
             {/* ヒントパネル（検索欄のすぐ下に展開＋ワンタップ入力補助） */}
             {hintOpen && (
               <div className="nav-hint-box" data-testid="nav-hint-box">
@@ -387,7 +397,7 @@ export function CommuteGuide({
             {/* 候補カード（目的地を入力または空のときにワンタップで経路検索） */}
             {!activeRoute && !wrongMode && (
               <>
-                {suggested ? (
+                {!query.trim() ? (
                   <button
                     type="button"
                     className="nav-place"
@@ -412,9 +422,11 @@ export function CommuteGuide({
                     </span>
                   </button>
                 ) : (
-                  <p role="status" className="nav-note" data-testid="nav-empty">
-                    <RubyText text={t("nav.noPlace")} />
-                  </p>
+                  !suggested && (
+                    <p role="status" className="nav-note" data-testid="nav-empty">
+                      <RubyText text={t("nav.noPlace")} />
+                    </p>
+                  )
                 )}
               </>
             )}
@@ -432,7 +444,12 @@ export function CommuteGuide({
                     />
                   </span>
                 </div>
-                <RouteDetails route={activeRoute} fromHome={originAt === "home"} />
+                <RouteDetails
+                  route={activeRoute}
+                  fromHome={originAt === "home"}
+                  // メニューから 開いた 地図は、いつ 出るか 分からないので 時刻を 出さない
+                  trip={originAt === "reference" ? undefined : planTrip(RECOMMENDED_LEAVE)}
+                />
               </>
             )}
           </div>
@@ -501,6 +518,60 @@ export function CommuteGuide({
   );
 }
 
+/** 打った 字に 合う 行き先の 一覧。打った 字の 所は 色を 変える。 */
+function DestinationSuggestions({ query, onPick }: { query: string; onPick: () => void }) {
+  const typed = normalizePlace(query);
+  const station = PRACTICE_ROUTE.pass.to;
+  const stationNames = [station.name, station.en, t("nav.stationKana")];
+  const byStation = stationNames.some((name) => normalizePlace(name).startsWith(typed));
+  const company = t("nav.office");
+  const hit = normalizePlace(company).startsWith(typed) ? query.trim().length : 0;
+  return (
+    <ul className="nav-suggest" data-testid="nav-suggest" aria-label={t("nav.destination")}>
+      <li>
+        <button type="button" className="nav-suggest-item" data-testid="nav-place" onClick={onPick}>
+          <span aria-hidden="true">📍</span>
+          <span className="min-w-0 flex-1">
+            <strong>
+              {hit > 0 ? (
+                <>
+                  <mark>{company.slice(0, hit)}</mark>
+                  {company.slice(hit)}
+                </>
+              ) : (
+                <RubyText text={company} />
+              )}
+            </strong>
+            <small>
+              <RubyText text={t("nav.companyPlace", { station: station.name })} />
+            </small>
+          </span>
+        </button>
+      </li>
+      {byStation && (
+        <li>
+          <button
+            type="button"
+            className="nav-suggest-item"
+            data-testid="nav-suggest-station"
+            onClick={onPick}
+          >
+            <span aria-hidden="true">🚇</span>
+            <span className="min-w-0 flex-1">
+              <strong>
+                <RubyText text={t("nav.stationNamed", { station: station.name })} />
+              </strong>
+              <small>
+                <RubyText text={t("nav.companyStation")} />
+              </small>
+            </span>
+          </button>
+        </li>
+      )}
+    </ul>
+  );
+}
+
 function LineChip({ line }: { line: PracticeRoute["rides"][number]["line"] }) {
   return (
     <span className="nav-line-chip">
@@ -537,10 +608,39 @@ function StationName({ station, lines = [] }: { station: Station; lines?: Ride["
   );
 }
 
-function RouteDetails({ route, fromHome }: { route: PracticeRoute; fromHome: boolean }) {
+function TimeTag({ label, at }: { label: UiKey; at: number | undefined }) {
+  if (at === undefined) return null;
+  return (
+    <b className="nav-time">
+      <RubyText text={t(label, { time: fmt(at) })} />
+    </b>
+  );
+}
+
+function RouteDetails({
+  route,
+  fromHome,
+  trip,
+}: {
+  route: PracticeRoute;
+  fromHome: boolean;
+  trip: Trip | undefined;
+}) {
   const last = route.rides.at(-1);
   return (
     <section className="nav-details" data-testid="nav-details" aria-label={t("nav.results")}>
+      {trip && (
+        <p className="nav-summary" data-testid="nav-times">
+          <RubyText
+            text={t(fromHome ? "nav.summaryHome" : "nav.summaryStation", {
+              leave: fmt(trip.leave),
+              train: fmt(trip.rides[0]?.depart ?? trip.atStation),
+              arrive: fmt(trip.arrive),
+            })}
+          />{" "}
+          <RubyText text={t("nav.early", { n: toMin(COMMUTE.start) - trip.arrive })} />
+        </p>
+      )}
       <ol className="nav-itinerary">
         {fromHome && route.rides[0] && (
           <>
@@ -548,6 +648,7 @@ function RouteDetails({ route, fromHome }: { route: PracticeRoute; fromHome: boo
               <strong>
                 <RubyText text={t("nav.home")} />
               </strong>
+              <TimeTag label="nav.leaveTime" at={trip?.leave} />
               <span className="nav-itinerary-role">
                 <RubyText text={t("nav.origin")} />
               </span>
@@ -567,6 +668,8 @@ function RouteDetails({ route, fromHome }: { route: PracticeRoute; fromHome: boo
                 data-step={previous ? "transfer" : "departure"}
               >
                 <StationName station={from} />
+                {previous && <TimeTag label="nav.arriveTime" at={trip?.rides[index - 1]?.arrive} />}
+                <TimeTag label="nav.departTime" at={trip?.rides[index]?.depart} />
                 <span className="nav-itinerary-role">
                   <RubyText
                     text={t(
@@ -601,6 +704,7 @@ function RouteDetails({ route, fromHome }: { route: PracticeRoute; fromHome: boo
             data-step="arrival"
           >
             <StationName station={last.to} />
+            <TimeTag label="nav.arriveTime" at={trip?.rides.at(-1)?.arrive} />
             <span className="nav-itinerary-role">
               <RubyText text={t("nav.getOff")} />
             </span>
@@ -615,6 +719,7 @@ function RouteDetails({ route, fromHome }: { route: PracticeRoute; fromHome: boo
               <strong>
                 <RubyText text={t("nav.office")} />
               </strong>
+              <TimeTag label="nav.arriveTime" at={trip?.arrive} />
               <span className="nav-itinerary-role">
                 <RubyText text={t("nav.destination")} />
               </span>
