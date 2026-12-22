@@ -103,7 +103,7 @@ async function runStage(page: Page, voice: boolean) {
     const p = await play(page);
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);
-      await page.getByTestId("word-preview-go").click();
+      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
       await page.waitForTimeout(200);
       continue;
     }
@@ -323,7 +323,7 @@ test("SES 社員食堂を 場面3から 始めても、席で 続きが でき�
   while (Date.now() < deadline) {
     p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click();
+      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
       await page.waitForTimeout(200);
       continue;
     }

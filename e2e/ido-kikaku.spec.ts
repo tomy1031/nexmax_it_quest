@@ -237,7 +237,7 @@ async function runStage(page: Page) {
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/ido-kikaku-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
       await page.waitForTimeout(200);
       continue;
     }

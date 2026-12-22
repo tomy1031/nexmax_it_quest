@@ -314,7 +314,8 @@ async function runStage(page: Page, voice: boolean) {
     const p = await play(page);
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);
-      await page.getByTestId("word-preview-go").click();
+      // CI では 3D の 読みこみ中に 押す 処理が 20秒を こえる ことが ある
+      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
       await page.waitForTimeout(200);
       continue;
     }

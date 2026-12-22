@@ -252,7 +252,7 @@ test("受託：要件定義の 前半を 最初から 最後まで 通す（キ�
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click();
+      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
       await page.waitForTimeout(200);
       continue;
     }

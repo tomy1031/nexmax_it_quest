@@ -161,7 +161,7 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
     const p = await play(page);
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);
-      await page.getByTestId("word-preview-go").click();
+      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
       await page.waitForTimeout(200);
       continue;
     }
