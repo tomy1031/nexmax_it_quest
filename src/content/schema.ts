@@ -257,7 +257,13 @@ export type PanelId = z.infer<typeof panelId>;
 export const nexmaxPose = z.enum(["guide", "hello", "cheer", "listen", "build"]);
 
 type BeatShape =
-  | { t: "say"; who: SpeakerId; text: string; pose?: z.infer<typeof nexmaxPose>; skipIfSpoken?: boolean }
+  | {
+      t: "say";
+      who: SpeakerId;
+      text: string;
+      pose?: z.infer<typeof nexmaxPose>;
+      skipIfSpoken?: boolean;
+    }
   | {
       t: "objective";
       text: string;
@@ -1004,6 +1010,17 @@ export const mailField = z.object({
    * 予定の 表で 見る（日付・曜日・時間・2人とも 空いて いるか・重なり。src/lib/nittei.ts）。AI には 聞かない。
    */
   kind: z.enum(["text", "slot"]).optional(),
+  /**
+   * must に 足して、組ごとに どれか 1つ 要る（無いと ✕。fix は 組ごと）。
+   * 例: 宛名に「様」だけでなく 相手の 名前（山本）も 要る。
+   */
+  mustAlso: z
+    .array(z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learnerText }))
+    .optional(),
+  /** この ことばが 入って いたら ✕（まちがえた 相手の 名前・「何も しません」など）。fix は その ときの 直す こと。 */
+  forbid: z
+    .array(z.object({ words: z.array(z.string().min(1)).min(1), fix: learnerText }))
+    .optional(),
 });
 export type MailField = z.infer<typeof mailField>;
 
@@ -1060,6 +1077,8 @@ export const mailTask = z.object({
   casual: z.array(z.string().min(1)).min(1),
   /** 署名（%name% は 学生の 名前）。 */
   signature: z.array(learnerText).min(1),
+  /** 3回 続けて 合格できない ときに 出す 見本（欄の id ごと）。あれば「つぎへ」で 先へ 進める。 */
+  model: z.record(z.string(), learnerText).optional(),
   /** 合格すると 届く 返事（決まった 文。ふりがなを 付けるため AI に 作らせない）。無い ときは 送って おわり（返事は 次の 画面）。 */
   reply: z
     .object({
@@ -1952,6 +1971,19 @@ const shitsumonField = z.object({
   good: z.array(shitsumonNeed).optional(),
   /** 入って いたら ✕に する 言い方（意味が 反対の 文。例:「先輩に 言いません」）。 */
   ng: z.array(shitsumonNeed).optional(),
+  /**
+   * 数字の 向き: label の ことばの すぐ 後ろの 数字が wrong に あると ✕（チケットと 設計書の 数字が 反対）。
+   * 数字が 見つからない ときは 見ない（need だけで 見る）。
+   */
+  bind: z
+    .array(
+      z.object({
+        label: z.array(z.string().min(1)).min(1),
+        wrong: z.array(z.string().min(1)).min(1),
+        fix: learnerText,
+      }),
+    )
+    .optional(),
   /** AI に たずねる こと（英語。学生は 読まない）。 */
   check: z.string().min(1),
   /** 3回 ✕の ときに 出す お手本（エラーを 貼る 欄は 無くて よい。貼る エラーを 画面が 足す）。 */
@@ -2257,7 +2289,18 @@ export const seiriFile = z.object({
     /** 山本社長の 言葉を もう一度 聞く（声と 文）。 */
     replay: z.array(z.object({ card: seiriId, text: learnerText })).min(1),
     ladder: hintLadder,
-    reason: z.object({ ask: learnerText, frame: learnerText, fix: learnerText, ok: learnerText }),
+    reason: z.object({
+      ask: learnerText,
+      frame: learnerText,
+      fix: learnerText,
+      ok: learnerText,
+      /** カードごとの 理由の ことば（どれか 1つ 入れば ○）。無い カードは 理由の 言葉だけで 見る。 */
+      words: z.record(z.string(), z.array(z.string().min(1)).min(1)).optional(),
+      /** 反対の 意味（これが 入ると ✕。「なくても いい」など）。 */
+      not: z.array(z.string().min(1)).optional(),
+      /** 3回 続けて 合格できない ときに 出す 見本（カードの id ごと）。 */
+      model: z.record(z.string(), learnerText).optional(),
+    }),
   }),
   estimate: z.object({
     base: z.object({
@@ -3288,6 +3331,8 @@ export const meetingMinutes = z.object({
   nextWords: keywordList.min(1),
   /** です・ます で 書いて いない ときの 次に する こと。 */
   politeFix: learnerText,
+  /** 3回 続けて 合格できない ときに 出す 見本（欄の id ごと）。見本なしの 上級でも、止まったままに しない。 */
+  model: z.record(z.string(), learnerText).optional(),
   memoTitle: learnerText,
 });
 export type MeetingMinutes = z.infer<typeof meetingMinutes>;

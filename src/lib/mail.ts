@@ -61,16 +61,35 @@ const bare = (s: string) => strip(s).replace(/[。、！？!?,.「」]/g, "");
 
 /** 1つの 欄の 判定。 */
 export function judgeMailField(text: string, field: MailField): MailStatus {
-  const s = strip(text);
-  if ([...bare(text)].length < field.min) return "missing";
-  if (field.reject?.some((w) => s.includes(strip(w)))) return "missing";
-  if (field.must.length > 0 && !field.must.some((w) => s.includes(w))) return "missing";
-  return field.good.every((group) => group.some((w) => s.includes(w))) ? "ok" : "partial";
+  return judgeMailFieldWhy(text, field).status;
 }
+
+/** 1つの 欄の 判定と、✕の ときの 直す こと（must・forbid の 組ごとの fix。無ければ null）。 */
+export function judgeMailFieldWhy(
+  text: string,
+  field: MailField,
+): { status: MailStatus; fix: string | null } {
+  const s = strip(text);
+  if ([...bare(text)].length < field.min) return { status: "missing", fix: null };
+  if (field.reject?.some((w) => s.includes(strip(w)))) return { status: "missing", fix: null };
+  if (field.must.length > 0 && !field.must.some((w) => s.includes(w)))
+    return { status: "missing", fix: null };
+  const wrong = field.forbid?.find((f) => f.words.some((w) => s.includes(strip(w))));
+  if (wrong) return { status: "missing", fix: wrong.fix };
+  const lack = field.mustAlso?.find((g) => !g.anyOf.some((w) => s.includes(strip(w))));
+  if (lack) return { status: "missing", fix: lack.fix };
+  const ok = field.good.every((group) => group.some((w) => s.includes(w)));
+  return { status: ok ? "ok" : "partial", fix: null };
+}
+
+/** あとに お礼・おわびが 続く「どうも」は ていねいな 言い方（くだけた 言葉に 数えない）。 */
+const DOUMO_POLITE = /どうも(?=ありがとう|申し訳|すみません|お世話|恐れ入)/g;
 
 /** くだけた 言葉を さがす（最初に 見つかった もの）。 */
 export function findCasual(texts: MailTexts, casual: readonly string[]): string | null {
-  const all = MAIL_FIELD_IDS.map((id) => strip(texts[id] ?? "")).join("\n");
+  const all = MAIL_FIELD_IDS.map((id) => strip(texts[id] ?? ""))
+    .join("\n")
+    .replace(DOUMO_POLITE, "");
   return casual.find((w) => all.includes(w)) ?? null;
 }
 
@@ -116,7 +135,11 @@ export function judgeMailRule(
   const notes: Partial<Record<MailFieldId, string>> = {};
   const slotFields = mail.fields.filter((f) => f.kind === "slot");
   for (const field of mail.fields)
-    if (field.kind !== "slot") items[field.id] = judgeMailField(texts[field.id] ?? "", field);
+    if (field.kind !== "slot") {
+      const r = judgeMailFieldWhy(texts[field.id] ?? "", field);
+      items[field.id] = r.status;
+      if (r.status === "missing" && r.fix) notes[field.id] = r.fix;
+    }
   const task = nitteiById(mail.calendar);
   const cells: NitteiCell[] = [];
   if (task && slotFields.length > 0) {
@@ -140,7 +163,7 @@ export function judgeMailRule(
     casual,
     passed: mailPassed(items, polite),
     source: "rule",
-    ...(slotFields.length > 0 ? { notes, cells } : {}),
+    ...(slotFields.length > 0 ? { notes, cells } : Object.keys(notes).length > 0 ? { notes } : {}),
   };
 }
 

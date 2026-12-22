@@ -2081,9 +2081,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "テスターの 仕事が 終わりました。",
-        "where": "チーム配属",
-        "en": "The tester's work is finished."
+        "text": "「テスター」の 仕事です。",
+        "where": "はじめての 仕事",
+        "en": "It is the work of a \"tester\"."
       },
       "example": "テスターとして 画面の 動きを 確認します。",
       "exampleEn": "Check how the screen behaves as a tester."
@@ -7875,6 +7875,22 @@
       "example": "「早く」は あいまいな 言葉です。",
       "img": "aimai.webp",
       "exampleEn": "\"Quickly\" is a vague word."
+    },
+    {
+      "id": "fukabori",
+      "word": "深掘り",
+      "icon": "⛏️",
+      "easy": "答えを 聞いて、もっと くわしく 聞く ことです。",
+      "en": "digging deeper (asking a follow-up question)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "もっと くわしく 聞く ことを、深掘りと 言います。",
+        "where": "ミーティングの 上級",
+        "en": "Asking more and more in detail is called digging deeper."
+      },
+      "example": "「具体的に いくらですか」と 深掘りします。",
+      "exampleEn": "I dig deeper by asking \"how much exactly?\"."
     },
     {
       "id": "gutaiteki",

@@ -147,6 +147,33 @@ export function impoliteLines(text: string): string[] {
   );
 }
 
+/**
+ * 数字の 向き（field.bind）。label の すぐ 後ろ（次の label まで・8字 以内）の 数字に wrong が あれば
+ * 反対に 書いて いる（「1〜8人」も 見る）。数字が 見つからない label は 見ない。
+ */
+export function boundWrong(text: string, bind: NonNullable<ShitsumonField["bind"]>): string | null {
+  const s = normalize(text);
+  const labels = bind.flatMap((b) => b.label.map(normalize));
+  for (const b of bind) {
+    for (const lab of b.label.map(normalize)) {
+      let from = 0;
+      for (;;) {
+        const at = s.indexOf(lab, from);
+        if (at < 0) break;
+        from = at + lab.length;
+        let end = Math.min(s.length, from + 8);
+        for (const other of labels) {
+          const o = s.indexOf(other, from);
+          if (o >= 0 && o < end) end = o;
+        }
+        const nums = s.slice(from, end).match(/\d+(?:\.\d+)?/g) ?? [];
+        if (nums.some((n) => b.wrong.map(normalize).includes(n))) return b.fix;
+      }
+    }
+  }
+  return null;
+}
+
 /** 1つの 欄の 判定（決まり）。 */
 export function judgeShitsumonField(text: string, field: ShitsumonField): ShitsumonItem {
   const s = normalize(text);
@@ -177,6 +204,9 @@ export function judgeShitsumonField(text: string, field: ShitsumonField): Shitsu
   // 意味が 反対の 言い方（「言いません」など）は、ことばが 入って いても ✕
   const reversed = field.ng?.find((n) => has(n.anyOf));
   if (reversed) return { status: "missing", fix: reversed.fix };
+  // 数字の 向きが 反対（チケットと 設計書の 数字を 入れかえて 書いた）
+  const swapped = field.bind ? boundWrong(text, field.bind) : null;
+  if (swapped) return { status: "missing", fix: swapped };
   if (field.polite && !endsPolite(text, true))
     return { status: "missing", fix: null, impolite: true, badLines: impoliteLines(text) };
   const soft = field.good?.find((n) => !has(n.anyOf));

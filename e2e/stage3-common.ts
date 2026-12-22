@@ -552,12 +552,12 @@ export async function runStage3(
             p.panel.mode === "morning"
               ? ["おはようございます"]
               : p.panel.mode === "chorei"
-                ? ["Aobaのサイトを調べます", "今日も1日、よろしくお願いします"]
+                ? ["今日も1日、よろしくお願いします"]
                 : p.panel.mode === "chorei-standup"
                   ? // 朝礼の 報告を 声で（§3-2）。1回目は 昨日の 文の 所で 今日の 文を 言って しまう → もう一度
                     [
                       "今日はAobaのサイトを調べます",
-                      "昨日はテストでバグを見つけました",
+                      "昨日はネオンモールのアプリを作りました",
                       "今日はAobaのサイトを調べます",
                       "困っていることはありません",
                     ]
@@ -574,7 +574,7 @@ export async function runStage3(
             await expect(page.getByTestId("talk-line")).toHaveAttribute("data-own", "true", {
               timeout: 10000,
             });
-            expect(await plainText(page, "talk-line")).toBe("昨日はテストでバグを見つけました。");
+            expect(await plainText(page, "talk-line")).toBe("昨日はネオンモールのアプリを作りました。");
           }
           for (let i = 0; i < 40; i += 1) {
             await page.waitForTimeout(500);
@@ -634,7 +634,7 @@ export async function runStage3(
             await page.screenshot({ path: `${SHOTS}/s2-chorei-report-1-write.png` });
             await page
               .getByTestId("wrap-three-input-result")
-              .fill("昨日は テストで バグを 見つけました。");
+              .fill("昨日は ネオンモールの アプリを 作りました。");
             await page
               .getByTestId("wrap-three-input-reason")
               .fill("今日は Aobaの サイトを 調べます。");

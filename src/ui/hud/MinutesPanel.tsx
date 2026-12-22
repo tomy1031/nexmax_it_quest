@@ -65,6 +65,8 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
   const [texts, setTexts] = useState<MinutesTexts>({ decided: "", open: "", next: "" });
   const [phase, setPhase] = useState<"write" | "judging" | "checked">("write");
   const [result, setResult] = useState<MinutesJudgeResult | null>(null);
+  // 3回 続けて 合格できない と、見本と「つぎへ」が 出る（見本なしでも 止まったままに しない）
+  const [fails, setFails] = useState(0);
 
   const send = async () => {
     if (phase === "judging") return;
@@ -87,7 +89,21 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
     if (r.passed) {
       const memo = minutesMemo(m, texts);
       usePlay.setState((s) => ({ vars: { ...s.vars, minutes: memo } }));
-    }
+    } else setFails((n) => n + 1);
+  };
+
+  /** 見本を 見て 先へ（3回 続けて 合格できなかった とき）。メモには 書いた 文を そのまま 残す。 */
+  const skipWithModel = () => {
+    logAnswer({
+      kind: "write",
+      itemId: `minutes:${m.id}:model`,
+      label: t("minutes.skip"),
+      answer: "(model)",
+      result: "ng",
+    });
+    const memo = minutesMemo(m, texts);
+    usePlay.setState((s) => ({ vars: { ...s.vars, minutes: memo } }));
+    onDone();
   };
 
   const firstFix = result
@@ -246,6 +262,31 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
             <p className="text-cocoa flex-1 animate-pulse font-extrabold">
               <RubyText text={t("minutes.judging")} />
             </p>
+          )}
+          {phase === "checked" && !passed && fails >= 3 && mn.model && (
+            <div
+              className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-xl bg-[#fff1cf] px-3 py-1.5 text-base font-bold"
+              data-testid="minutes-model"
+            >
+              <p className="font-extrabold text-[#8a5a00]">
+                <RubyText text={t("minutes.modelHead")} />
+              </p>
+              {mn.fields.map((f) => (
+                <p key={f.id}>
+                  <RubyText text={f.label} />
+                  {"："}
+                  <RubyText text={mn.model?.[f.id] ?? ""} />
+                </p>
+              ))}
+              <button
+                type="button"
+                className="btn btn-sub mt-1 min-h-9 self-start px-3 py-1 text-sm"
+                onClick={skipWithModel}
+                data-testid="minutes-skip"
+              >
+                <RubyText text={t("minutes.skip")} /> ▶
+              </button>
+            </div>
           )}
           {phase === "write" && <span className="flex-1" />}
           {passed ? (

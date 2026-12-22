@@ -59,7 +59,7 @@
       "ladder": {
         "words": ["mojisu", "namae"],
         "look": { "target": "sekkei-row-name", "text": "表の、名前の 行を 見ましょう。" },
-        "near": "名前の 行の、3つ目の 字を 読みましょう。"
+        "near": "名前の 行の、左から 3つ目の 所を 読みましょう。"
       }
     },
     {
@@ -83,7 +83,7 @@
       { "id": "what", "text": "予約の フォームを 作って ください。" },
       { "id": "doc", "text": "設計書 2.1を 見て ください。" },
       { "id": "people", "text": "人数は 1〜10人です。" },
-      { "id": "date", "text": "4月 9日（金）までに お願いします。" }
+      { "id": "date", "text": "5月 14日（金）までに お願いします。" }
     ],
     "fixed": { "id": "people", "text": "人数は 1〜8人です。" }
   },
@@ -91,8 +91,8 @@
     "ticketLine": "people",
     "docItem": "people",
     "ok": "正解です。チケットは 10人、設計書は 8人です。",
-    "missTicket": "不正解です。この 文は、設計書と 合って います。",
-    "missDoc": "不正解です。この 項目は、チケットと 合って います。",
+    "missTicket": "不正解です。ここに、ちがう 数字は ありません。人数を くらべましょう。",
+    "missDoc": "不正解です。ここに、ちがう 数字は ありません。人数を くらべましょう。",
     "ladder": {
       "words": ["awanai", "suji"],
       "look": {
@@ -116,8 +116,12 @@
         "polite": false,
         "need": [
           {
-            "anyOf": ["30", "３０", "2.1", "２．１", "2．1"],
-            "fix": "チケットの 番号か、設計書の 番号を 書きましょう。"
+            "anyOf": ["30", "３０", "AOBA-30", "#30"],
+            "fix": "チケットの 番号（30）を 書きましょう。"
+          },
+          {
+            "anyOf": ["2.1", "２．１", "2．1", "2-1", "2の1"],
+            "fix": "設計書の 番号（2.1）を 書きましょう。"
           }
         ],
         "check": "Does it say which ticket (AOBA-30 / #30) or which design document section (2.1) the question is about?"
@@ -139,6 +143,18 @@
           {
             "anyOf": ["8", "８"],
             "fix": "設計書の 数字（8人）を 書きましょう。"
+          }
+        ],
+        "bind": [
+          {
+            "label": ["チケット", "ちけっと"],
+            "wrong": ["8"],
+            "fix": "数字が 反対です。チケットの 数字を もう 一度 見ましょう。"
+          },
+          {
+            "label": ["設計書", "せっけいしょ"],
+            "wrong": ["10"],
+            "fix": "数字が 反対です。設計書の 数字を もう 一度 見ましょう。"
           }
         ],
         "check": "Does it clearly say that the number of people is different: the ticket says up to 10, the design document says up to 8?"

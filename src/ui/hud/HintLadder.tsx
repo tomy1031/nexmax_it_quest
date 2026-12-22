@@ -50,14 +50,16 @@ export function HintLadder({ ladder, className = "" }: { ladder: Ladder; classNa
     return () => window.clearInterval(id);
   }, [timing.gapMs]);
 
-  // 学生が 何か したら、止まって いる 時間を 0 に もどす
+  // 学生が 何か したら、止まって いる 時間を 0 に もどす。
+  // 押しはじめ（pointerdown）では なく、押しおわって から（click）。押しはじめで「ヒントが あります」を 消すと、
+  // 画面が ずれて、押した ボタンが 効かない ことが あった（2026-12-22）
   useEffect(() => {
     const touch = () => setState((s) => touchLadder(s, Date.now()));
     const opts = { capture: true, passive: true } as const;
-    window.addEventListener("pointerdown", touch, opts);
+    window.addEventListener("click", touch, opts);
     window.addEventListener("keydown", touch, opts);
     return () => {
-      window.removeEventListener("pointerdown", touch, opts);
+      window.removeEventListener("click", touch, opts);
       window.removeEventListener("keydown", touch, opts);
     };
   }, []);

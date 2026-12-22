@@ -157,6 +157,8 @@ async function tsutaeru(page: Page, stuck: boolean) {
     }
     await expect(page.getByTestId("tsutaeru-stuck")).toBeVisible();
     await shot(page, "4b-tsutaeru-stuck");
+    // 「ヒントが あります」が 出て いる ときに 押しても、1回で 効く（消えて 画面が ずれる 前に 押しおわる）
+    await expect(page.getByTestId("hint-ladder-nudge")).toBeVisible({ timeout: 40_000 });
     await page.getByTestId("tsutaeru-skip").click();
   } else {
     for (const [k, v] of Object.entries(TELL))
