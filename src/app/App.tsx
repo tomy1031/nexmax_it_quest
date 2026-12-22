@@ -40,6 +40,7 @@ const JikoTimeScreen = lazy(() =>
 const WordSetsScreen = lazy(() => import("@/app/WordSetsScreen"));
 const SkitScreen = lazy(() => import("@/app/SkitScreen"));
 const HappyoCardScreen = lazy(() => import("@/app/HappyoCardScreen"));
+const MitsumoriCardScreen = lazy(() => import("@/app/MitsumoriCardScreen"));
 const KoeTimeScreen = lazy(() =>
   import("@/app/admin/KoeTime").then((m) => ({ default: m.KoeTimeScreen })),
 );
@@ -165,6 +166,10 @@ export function App() {
           <Route path="/skits/:id">{(params) => <SkitScreen skitId={params.id} />}</Route>
           <Route path="/happyo">
             <HappyoCardScreen />
+          </Route>
+          {/* 見積もりの 授業の 紙の カード（先生が 印刷する。docs/design/19_案件の構成.md §20-8） */}
+          <Route path="/mitsumori-card">
+            <MitsumoriCardScreen />
           </Route>
           <Route path="/admin/jiko" component={JikoTimeScreen} />
           <Route path="/admin/koe" component={KoeTimeScreen} />

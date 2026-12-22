@@ -1416,6 +1416,81 @@
       ]
     },
     {
+      "id": "w20",
+      "label": "第20週",
+      "title": "見積もりと 案",
+      "case": "受託 見積もり",
+      "test": 20,
+      "words": [
+        {
+          "id": "fukuzatsu"
+        },
+        {
+          "id": "kantan"
+        },
+        {
+          "id": "konkyo"
+        },
+        {
+          "id": "wariai"
+        },
+        {
+          "id": "koeru"
+        },
+        {
+          "id": "an"
+        },
+        {
+          "id": "zenbu"
+        },
+        {
+          "id": "ichibu"
+        },
+        {
+          "id": "teian"
+        },
+        {
+          "id": "herasu"
+        },
+        {
+          "id": "zentei"
+        },
+        {
+          "id": "shoujiki"
+        },
+        {
+          "id": "shinrai"
+        },
+        {
+          "id": "shohizei"
+        },
+        {
+          "id": "ryoukin"
+        },
+        {
+          "id": "kotoshi"
+        },
+        {
+          "id": "rainen"
+        },
+        {
+          "id": "dankai"
+        },
+        {
+          "id": "sa"
+        },
+        {
+          "id": "misumoru"
+        }
+      ],
+      "apart": [
+        ["an", "teian"],
+        ["zenbu", "ichibu"],
+        ["kotoshi", "rainen"],
+        ["fukuzatsu", "kantan"]
+      ]
+    },
+    {
       "id": "w21",
       "label": "第21週",
       "title": "観光と 企画",

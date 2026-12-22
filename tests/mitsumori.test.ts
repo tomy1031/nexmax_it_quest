@@ -1,12 +1,105 @@
 import { describe, expect, it } from "vitest";
 import stageJson from "../content/stages/mitsumori.json";
 import { judgeMailRule, EMPTY_MAIL, MAILS, type MailTexts } from "../src/lib/mail";
-import { judgeMarineWrite, marineWork } from "../src/lib/marine";
+import {
+  judgeMarineWrite,
+  marineWork,
+  MARINE,
+  planItems,
+  planOf,
+  pokerWord,
+} from "../src/lib/marine";
 import reportsJson from "../content/reports.json";
 import { judgeWrapOne } from "../src/lib/wrap-report";
 import { judgeRenrakuRule, judgeSpokenRule, renrakuItem } from "../src/lib/renraku";
 
 /** 受託：見積もり（docs/design/19_案件の構成.md §20）。日数・金額の 計算と、書く 所の 判定。 */
+
+const answerOf = (work: string, step: string): number => {
+  const s = marineWork(work)!.steps.find((x) => x.id === step)!;
+  if (s.kind !== "number") throw new Error("number では ない");
+  return s.answer;
+};
+
+describe("日数と 金額（案A）", () => {
+  const a = planOf("a");
+  it("作る 60日 → 管理 12・設計 9・テスト 12 → 93日 → 4,650,000円", () => {
+    expect(planItems("a").reduce((n, g) => n + g.a, 0)).toBe(60);
+    expect(a.make).toBe(60);
+    expect(Object.fromEntries(a.others.map((o) => [o.id, o.days]))).toEqual({
+      kanri: 12,
+      sekkei: 9,
+      test: 12,
+    });
+    expect(a.all).toBe(93);
+    expect(a.yen).toBe(4_650_000);
+    expect(a.over).toBe(1_650_000);
+  });
+  it("画面の 答えは 計算と 同じ", () => {
+    expect(
+      ["goukei", "kanri", "sekkei", "test", "zenbu", "yen"].map((x) => answerOf("kingaku", x)),
+    ).toEqual([a.make, ...a.others.map((o) => o.days), a.all, a.yen]);
+  });
+  it("カードで 決まった 日数は、表の 日数と 同じ", () => {
+    for (const r of MARINE.poker.rounds)
+      expect(MARINE.gamen.find((g) => g.id === r.gamen)!.a, r.id).toBe(r.final);
+  });
+  it("自分の 数字は 判定しない（一言だけ 変わる）", () => {
+    expect(new Set([1, 3, 10].map(pokerWord)).size).toBe(3);
+  });
+});
+
+describe("カードの 理由", () => {
+  const rule = (id: string) => MARINE.poker.rounds.find((r) => r.id === id)!.write!.rule;
+  it.each([
+    "どうして 10日ですか。",
+    "どうして 10ですか",
+    "なぜ 10日 かかりますか。",
+    "なぜですか。",
+    "10日の 理由は 何ですか。",
+    "理由を 教えて もらえますか。",
+    "どうして 大きいですか？",
+    "ヘンディさん、どうして 10日に しましたか。",
+    "どうして そんなに かかりますか。",
+    "何が むずかしいですか。",
+    "どんな 仕事が ありますか。",
+  ])("聞く: ○ %s", (x) => expect(judgeMarineWrite(rule("kyuyo"), x).ok).toBe(true));
+  it.each(["10日です。", "わかりました。", "いいですか。", "大きい", "10日に します。"])(
+    "聞く: ✕ %s",
+    (x) => expect(judgeMarineWrite(rule("kyuyo"), x).ok).toBe(false),
+  );
+  it.each([
+    "人が 多いから、10日です。",
+    "夜の 勤務が あるから、8日です。",
+    "基準と 同じだから、3日です。",
+    "基準より 大変だと 思いました。",
+    "表が 大きくて、人も 多いので、8日です。",
+    "ますが 多いから。",
+    "シフトは 複雑だから、10日です。",
+    "場所が たくさん あるから、5日です。",
+    "画面が 簡単だから 3日に しました。",
+    "基準より むずかしいからです。",
+  ])("シフト表の 理由: ○ %s", (x) => expect(judgeMarineWrite(rule("shift"), x).ok).toBe(true));
+  it.each(["10日です。", "分かりません。", "好きだから。", "シフト表です。"])(
+    "シフト表の 理由: ✕ %s",
+    (x) => expect(judgeMarineWrite(rule("shift"), x).ok).toBe(false),
+  );
+  it.each([
+    "毎日 使うから、8日です。",
+    "休けいが あるから、8日です。",
+    "時間の 計算が あるので、5日です。",
+    "夜の 勤務が あるから、10日です。",
+    "基準より 大変だから、5日です。",
+    "基準と 同じだと 思います。",
+    "スタッフが 多いからです。",
+    "入れるだけだから、3日です。",
+    "勤務の 時間が 複雑だから。",
+    "人が 毎日 入れるので、8日です。",
+  ])("勤務実績の 理由: ○ %s", (x) => expect(judgeMarineWrite(rule("jisseki"), x).ok).toBe(true));
+  it.each(["8日です。", "先輩と いっしょです。", "好きだから。"])("勤務実績の 理由: ✕ %s", (x) =>
+    expect(judgeMarineWrite(rule("jisseki"), x).ok).toBe(false),
+  );
+});
 
 describe("試作で 気づいた こと", () => {
   const s = marineWork("shisaku")!.steps.find((x) => x.id === "kizuki")!;

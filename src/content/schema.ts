@@ -4699,6 +4699,10 @@ export const marineFile = z.object({
     /** だまって 合わせる 時の 判定。 */
     awaseru: learnerText,
     awaseruNg: learnerText,
+    /** 授業で 使う 紙（/mitsumori-card）の、日数を 考える 画面。 */
+    print: z
+      .array(z.object({ icon: z.string().min(1), label: learnerText, text: learnerText }))
+      .optional(),
     rounds: z.array(marineRound).min(1),
   }),
   money: z.object({

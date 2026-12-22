@@ -11,6 +11,10 @@
     {
       "no": 2,
       "title": "範囲を 決める"
+    },
+    {
+      "no": 3,
+      "title": "金額を 出す"
     }
   ],
   "words": [
@@ -741,6 +745,236 @@
           "who": "nexmax",
           "pose": "cheer",
           "text": "「範囲を 決める」 クリアです！"
+        }
+      ]
+    },
+    {
+      "id": "s07-kijun",
+      "chapter": 3,
+      "title": "基準を 決める",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["kijun", "nissu", "kantan", "konkyo"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "5月 17日です。日数を 出します。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席に 座ろう",
+          "target": "my-seat",
+          "arrow": true,
+          "hints": ["右の 列の、あいて いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["nissu"],
+            "look": {
+              "target": "my-seat",
+              "text": "光って いる いすを 見ましょう。"
+            },
+            "near": "ヘンディさんと 同じ 側の 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-seat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "talk-view"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "日数は、3人で カードを 出して 決めます。"
+        },
+        {
+          "t": "focus",
+          "target": "yamamoto-seat"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "数字が ちがっても、失敗では ありません。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "ちがう ときは、理由を 聞きます。"
+        },
+        {
+          "t": "focus",
+          "target": "talk-view"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "kijun"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、あなたも いっしょに 出します。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s08-poker",
+      "chapter": 3,
+      "title": "カードで 日数を 出す",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["fukuzatsu", "sa", "misumoru", "shinya"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席に 座ろう",
+          "target": "my-seat",
+          "arrow": true,
+          "hints": ["右の 列の、あいて いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["kijun"],
+            "look": {
+              "target": "my-seat",
+              "text": "光って いる いすを 見ましょう。"
+            },
+            "near": "ヘンディさんと 同じ 側の 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-seat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "talk-view"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "先輩に 合わせなくて いいです。"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "poker"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "絵に 見えない 仕事が、見つかりました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "mitsumori-card",
+          "title": "カードで 日数を 出す",
+          "text": "基準の 画面を 決める → 基準と 比べる → 3人 いっしょに 出す → 理由を 聞く → 日数を 決める"
+        }
+      ]
+    },
+    {
+      "id": "s09-kingaku",
+      "chapter": 3,
+      "title": "日数を 金額に する",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["wariai", "koeru", "gokei", "kingaku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "objective",
+          "text": "ホワイトボードの 棒を 見よう",
+          "target": "board",
+          "arrow": true,
+          "hints": ["おくの かべの ホワイトボードを クリックしましょう。"],
+          "ladder": {
+            "words": ["wariai"],
+            "look": {
+              "target": "board",
+              "text": "おくの かべを 見ましょう。"
+            },
+            "near": "かべの 大きい 白い 板です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:board"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "board"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "日数を 足して、金額に しましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "kingaku"
+        },
+        {
+          "t": "focus",
+          "target": "board"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "予算を 1,650,000円 超えました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "でも、これが 正直な 数字です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "どう するか、次に 考えましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "mitsumori-kingaku",
+          "title": "金額の 出し方",
+          "text": "作る 日数 → 管理 20%・設計 15%・テスト 20%を 足す → 全部の 日数 × 1日の 値段 ＝ 金額 → 予算と 比べる"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「金額を 出す」 クリアです！"
         },
         {
           "t": "word-check"
