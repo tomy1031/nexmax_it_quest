@@ -106,8 +106,8 @@ export type OpeningMovieDef = {
 
 export const OPENING_MOVIE: OpeningMovieDef = {
   sources: [
-    { src: openingJson.video.replace(/\.mp4$/, ".webm"), type: "video/webm" },
     { src: openingJson.video, type: "video/mp4" },
+    { src: openingJson.video.replace(/\.mp4$/, ".webm"), type: "video/webm" },
   ],
   poster: "video/opening-poster.webp",
   captions: openingJson as MovieData,

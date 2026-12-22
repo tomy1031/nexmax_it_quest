@@ -83,7 +83,7 @@ def make(job):
 
 enc = subprocess.Popen(
     ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-     "-i", sound, "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
+     "-i", sound, "-c:v", "libx264", "-preset", "slow", "-crf", "28", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
      "-movflags", "+faststart", "-shortest", out],
     stdin=subprocess.PIPE,
 )
@@ -94,4 +94,12 @@ with ThreadPoolExecutor(4) as pool:
 enc.stdin.close()
 if enc.wait():
     sys.exit("ffmpeg に 失敗した")
+
+# H.264 が 流せない ブラウザ（Chromium の 素の 版 など）の ための webm と、読みこむ 間の 絵
+webm = out.replace(".mp4", ".webm")
+subprocess.check_call(
+    ["ffmpeg", "-v", "error", "-y", "-i", out, "-vf", "scale=1280:-2", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "42",
+     "-row-mt", "1", "-tile-columns", "2", "-threads", "4", "-cpu-used", "4", "-g", "96", "-c:a", "libopus", "-b:a", "96k", webm]
+)
+Image.fromarray(frame(SEGS[0], 24).astype(np.uint8)).save(out.replace(".mp4", "-poster.webp"), quality=80)
 print(out, len(jobs) / FPS, "秒")
