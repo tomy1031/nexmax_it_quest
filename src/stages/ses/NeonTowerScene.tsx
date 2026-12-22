@@ -4,17 +4,9 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
-import {
-  AUTUMN_MAPLE,
-  Clouds,
-  Many,
-  Prop,
-  SkyDome,
-  SUMMER_CHERRY,
-  type Place,
-} from "@/factory/props";
-import { PetalFall } from "@/factory/season-parts";
-import { currentSeason } from "@/lib/season";
+import { cherryRecolor, Clouds, Many, Prop, SkyDome, type Place } from "@/factory/props";
+import { Ajisai, PetalFall } from "@/factory/season-parts";
+import { useSceneSeason } from "@/lib/season";
 import type { AvatarConfig } from "@/lib/store";
 import { drawRuby } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
@@ -434,25 +426,26 @@ function PlazaClock({ time }: { time: string }) {
   );
 }
 
-/** 季節の 木（春は 桜と 散る 花びら・夏は 緑・秋は 紅葉・冬は 葉の 無い 木）。 */
+/** 入口の 左右の 花だん（office-design.tsx の tower）の 前の はし。6月は あじさいが 咲く。 */
+const AJISAI_BEDS = [-1, 1].map((s) => ({
+  from: 6.2 * s - 2.3,
+  to: 6.2 * s + 2.3,
+  y: 0.86,
+  z: -8.62,
+}));
+
+/** 季節の 木（春は 桜と 散る 花びら・5月は 若葉・夏は 緑・秋は 紅葉・冬は 葉の 無い 木）。 */
 function PlazaTrees() {
-  const season = currentSeason();
+  const season = useSceneSeason();
   const at: Place[] = PLAZA_TREES.map(([x, , z], i) => ({ p: [x, 0.45, z], r: i * 1.3, s: 1.5 }));
   if (season === "winter")
     return <Many url="street/bare-tree" at={at.map((a) => ({ ...a, s: 1.15 }))} />;
-  if (season === "spring")
-    return (
-      <>
-        <Many url="street/cherry" at={at} />
-        <PetalFall trees={PLAZA_TREES} />
-      </>
-    );
   return (
-    <Many
-      url="street/cherry"
-      at={at}
-      recolor={season === "autumn" ? AUTUMN_MAPLE : SUMMER_CHERRY}
-    />
+    <>
+      <Many url="street/cherry" at={at} recolor={cherryRecolor(season)} />
+      {season === "spring" && <PetalFall trees={PLAZA_TREES} />}
+      {season === "summer" && <Ajisai beds={AJISAI_BEDS} />}
+    </>
   );
 }
 

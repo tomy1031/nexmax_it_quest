@@ -4,9 +4,9 @@ import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
-import { Prop } from "@/factory/props";
+import { Prop, seasonTree } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby } from "@/factory/text-canvas";
-import { currentSeason } from "@/lib/season";
+import { useSceneSeason } from "@/lib/season";
 import { useGame, useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -149,13 +149,7 @@ export function YubinScene() {
     [ground, okiba, entrance, gate, post, takuhai, flyers, bins],
   );
 
-  const season = currentSeason();
-  const tree =
-    season === "spring"
-      ? "street/cherry"
-      : season === "winter"
-        ? "street/bare-tree"
-        : "street/ginkgo";
+  const tree = seasonTree(useSceneSeason());
   const low = useSettings((v) => v.quality) === "low";
   const signName = t("gomi.sign");
   const boxName = t("yubin.box");
@@ -298,8 +292,8 @@ export function YubinScene() {
           rotationY={Math.PI / 2}
           scale={0.82}
         />
-        <Prop url={tree} position={[-3, 0, ROAD_Z + 6.4]} />
-        <Prop url={tree} position={[4, 0, ROAD_Z + 6.4]} />
+        <Prop {...tree} position={[-3, 0, ROAD_Z + 6.4]} />
+        <Prop {...tree} position={[4, 0, ROAD_Z + 6.4]} />
         <JpProp url="town/post-round" position={[2.6, 0, ROAD_Z + 5.6]} rotationY={Math.PI} />
         <Prop url="street/moped" position={[5.6, 0, ROAD_Z + 1.6]} rotationY={-Math.PI / 2} />
         {!low && (

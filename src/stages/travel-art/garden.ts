@@ -1,9 +1,12 @@
-import { currentSeason } from "@/lib/season";
+import { sceneSeason, type SceneSeason } from "@/lib/season";
 import { b, bud, post, random, pool, type Parts } from "./drawing";
 
 const leaf = ["#366b64", "#56865e", "#76a966", "#b1c778"];
-const shades = {
+/** 葉のかたまりの色（季節ごと）。 */
+export const shades: Record<SceneSeason, string[]> = {
   spring: ["#ca6982", "#e991a5", "#ffbed1", "#fff2ee"],
+  hazakura: ["#6f9f55", "#94bd6a", "#c6dc92", "#f7bccd"],
+  fresh: ["#5c9a4a", "#82bd59", "#abd86d", "#d6ee9a"],
   summer: leaf,
   autumn: ["#b45039", "#d17642", "#ea9955", "#ffc869"],
   winter: ["#507664", "#749581", "#a3b594", "#d7e4d8"],
@@ -21,7 +24,7 @@ export function crown(
   trunk = false,
   evergreen = false,
 ) {
-  const season = currentSeason();
+  const season = sceneSeason();
   const rnd = random(Math.round((x + 100) * 71 + (z + 100) * 135));
   const c = evergreen ? leaf : shades[season];
   if (trunk) parts.push(post(x, y * 0.5, z, 0.16 * scale, y, "#744736"));
@@ -112,9 +115,17 @@ export function shade(
       "#51466531",
     );
   }
-  if (petals && currentSeason() === "spring") {
-    for (let i = 0; i < 65; i++) {
-      ctx.fillStyle = i % 3 ? "#fff3f6" : "#f6a6bf";
+  const season = sceneSeason();
+  // 地面に落ちた花びら・落ち葉
+  const fallen =
+    season === "spring" || season === "hazakura"
+      ? ["#f6a6bf", "#fff3f6"]
+      : season === "autumn"
+        ? ["#d1642f", "#f0b544"]
+        : null;
+  if (petals && fallen) {
+    for (let i = 0; i < (season === "hazakura" ? 40 : 65); i++) {
+      ctx.fillStyle = fallen[i % 3 ? 1 : 0]!;
       ctx.beginPath();
       ctx.ellipse(
         x + (rnd() - 0.5) * 2.4 * r,

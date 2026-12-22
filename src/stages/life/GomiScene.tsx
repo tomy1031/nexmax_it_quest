@@ -4,9 +4,9 @@ import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpMany, JpProp } from "@/factory/jp-props";
-import { Prop } from "@/factory/props";
+import { Prop, seasonTree } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
-import { currentSeason } from "@/lib/season";
+import { useSceneSeason } from "@/lib/season";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -254,13 +254,7 @@ export function GomiScene() {
     [ground, okiba, dai, mailbox, entrance, gate, bagGeo, koshi, bins, glass],
   );
 
-  const season = currentSeason();
-  const tree =
-    season === "spring"
-      ? "street/cherry"
-      : season === "winter"
-        ? "street/bare-tree"
-        : "street/ginkgo";
+  const tree = seasonTree(useSceneSeason());
   const low = useSettings((v) => v.quality) === "low";
   const signName = t("gomi.sign");
   const okibaName = t("gomi.okiba");
@@ -527,8 +521,8 @@ export function GomiScene() {
           rotationY={Math.PI / 2}
           scale={0.82}
         />
-        <Prop url={tree} position={[-3, 0, ROAD_Z + 6.4]} />
-        <Prop url={tree} position={[4, 0, ROAD_Z + 6.4]} />
+        <Prop {...tree} position={[-3, 0, ROAD_Z + 6.4]} />
+        <Prop {...tree} position={[4, 0, ROAD_Z + 6.4]} />
         {!low && (
           <>
             <Prop url="street/bike-rack" position={[-6.5, 0, FRONT_Z + 0.6]} />

@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { box, merge, paint } from "./kit";
+import { useSceneSeason, type SceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 
 type Room = "lobby" | "hall" | "office" | "meeting" | "neon" | "tower";
@@ -200,8 +201,36 @@ function paving(c: Paper) {
   wash(c, 0, -11.75, 8.6, 4.2, "#493748ad");
 }
 
+/** 窓のすぐ外の木の色（季節ごと。昼は5色・夕方は4色）。 */
+const WINDOW_TREES: Record<SceneSeason, { day: string[]; evening: string[] }> = {
+  spring: {
+    day: ["#7daca0", "#82b787", "#edb5be", "#f2c0b6", "#a7b579"],
+    evening: ["#846a6b", "#bf8298", "#d0928f", "#70795a"],
+  },
+  hazakura: {
+    day: ["#7daca0", "#82b787", "#a9cf74", "#f0c3c6", "#8cbd5e"],
+    evening: ["#846a6b", "#8b9058", "#c78f92", "#70795a"],
+  },
+  fresh: {
+    day: ["#7fb08a", "#8fcb5c", "#b3e07a", "#9fd36a", "#74b64c"],
+    evening: ["#7c7a5e", "#9a9a58", "#b3a865", "#70795a"],
+  },
+  summer: {
+    day: ["#5c9a78", "#5f9e4a", "#78b45c", "#6aa84f", "#4b8a3c"],
+    evening: ["#64685a", "#6d7a4c", "#878a56", "#58664a"],
+  },
+  autumn: {
+    day: ["#9a8f52", "#e8a22a", "#d9622b", "#f0c14a", "#b8512c"],
+    evening: ["#8a5b45", "#c76f33", "#b94f2f", "#a98640"],
+  },
+  winter: {
+    day: ["#8a9a92", "#a39a8c", "#b7a898", "#c9c4bc", "#7f9484"],
+    evening: ["#7a6a6b", "#94807a", "#a68c80", "#6f7466"],
+  },
+};
+
 // 真鍮の見切り・格子・間接照明はまとめて1ドロー。表示専用で当たり判定はない。
-function details(room: Room, low: boolean, evening: boolean) {
+function details(room: Room, low: boolean, evening: boolean, season: SceneSeason) {
   const parts: THREE.BufferGeometry[] = [];
   const add = (pos: Vec, size: Vec, color: string) => parts.push(box(...size, color, { pos }));
   const oak = "#b97448",
@@ -299,7 +328,7 @@ function details(room: Room, low: boolean, evening: boolean) {
     }
     for (const z of [-3.4, -1, 1.4, 3.8]) add([-6.879, 1.8, z], [0.022, 1.75, 0.052], gold);
   }
-  // 窓辺の近景だけを軒・桜・深緑の層にして奥のビルや雲を残す。
+  // 窓辺の近景だけを軒・季節の木・深緑の層にして奥のビルや雲を残す。
   if (room === "office" || room === "meeting" || room === "hall") {
     const [x, span, y, center] =
       room === "office"
@@ -327,15 +356,12 @@ function details(room: Room, low: boolean, evening: boolean) {
         );
       }
     }
+    const leaves = WINDOW_TREES[season][evening ? "evening" : "day"];
     const n = low ? 24 : 52;
     for (let i = 0; i < n; i++) {
       const base = paint(
         new THREE.IcosahedronGeometry(0.99),
-        (evening
-          ? ["#846a6b", "#bf8298", "#d0928f", "#70795a"]
-          : ["#7daca0", "#82b787", "#edb5be", "#f2c0b6", "#a7b579"])[
-          Math.floor(i / 4) % (evening ? 4 : 5)
-        ]!,
+        leaves[Math.floor(i / 4) % leaves.length]!,
       );
       parts.push(
         base
@@ -497,7 +523,8 @@ function Logo() {
 
 export function OfficeDesign({ room, evening = false }: { room: Room; evening?: boolean }) {
   const low = useSettings((s) => s.quality) === "low";
-  const g = useMemo(() => details(room, low, evening), [room, low, evening]);
+  const season = useSceneSeason();
+  const g = useMemo(() => details(room, low, evening, season), [room, low, evening, season]);
   useEffect(() => () => g.dispose(), [g]);
   return (
     <>

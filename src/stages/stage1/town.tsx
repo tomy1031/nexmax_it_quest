@@ -2,17 +2,16 @@ import { useMemo } from "react";
 import { box, FLAT, merge, shade } from "@/factory/kit";
 import {
   AUTUMN_GINKGO,
-  AUTUMN_MAPLE,
+  cherryRecolor,
   Many,
-  PASTEL_SAKURA,
   Prop,
+  avenueTree,
   SPRING_PETALS,
-  SUMMER_CHERRY,
   type Place,
 } from "@/factory/props";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { PetalFall } from "@/factory/season-parts";
-import { currentSeason } from "@/lib/season";
+import { useSceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 import { Noren, VSign } from "@/factory/town-parts";
 import { ContactShadow, WallAoStrip } from "@/factory/wood-texture";
@@ -36,7 +35,7 @@ import { t } from "@/lib/t";
  *   メトロの入口のある通り … 南の列は正面 z=-0.4（コンビニ）、北の列は正面 z=3.6（向き π）
  * 素材は奥行きが 9〜13m あるので、角では奥どうしがぶつからないように、交差する道の列の始まりを少し下げてある。
  * 木は季節で入れかわる（SeasonTrees。季節は src/lib/season.ts。入社式の 4月1日は春）:
- *   春 … 並木も桜にし、花びらが散って地面にもつもる／夏 … イチョウと桜の緑の葉／
+ *   春 … 並木も桜にし、花びらが散って地面にもつもる（4月の下旬は葉桜）／5月 … 明るい若葉／夏 … イチョウと桜の緑の葉／
  *   秋 … イチョウは黄色・桜は紅葉（頂点の色を置きかえる）／冬 … 葉の落ちた木。
  * 画質「軽い」では、遠くのビルと小物の飾りを置かない。
  */
@@ -319,8 +318,8 @@ const CHERRY: Place[] = [
 
 /** 季節の木。並木（GINKGO の場所）と 2本の桜と、木の下の地面。 */
 function SeasonTrees() {
-  const season = currentSeason();
-  if (season === "spring") {
+  const season = useSceneSeason();
+  if (season === "spring" || season === "hazakura") {
     // パステル桜並木（桜の模型はイチョウより小さいので、大きめに置く）
     const rows = [
       ...GINKGO.map((g) => ({ ...g, s: (g.s ?? 1) * 1.75 })),
@@ -328,9 +327,9 @@ function SeasonTrees() {
     ];
     return (
       <>
-        <Many url="street/cherry" at={rows} recolor={PASTEL_SAKURA} />
+        <Many url="street/cherry" at={rows} recolor={cherryRecolor(season)} />
         <Many url="street/ginkgo-litter" at={LITTER} recolor={SPRING_PETALS} />
-        <PetalFall trees={rows.map((r) => r.p)} />
+        {season === "spring" && <PetalFall trees={rows.map((r) => r.p)} />}
       </>
     );
   }
@@ -345,12 +344,13 @@ function SeasonTrees() {
       />
     );
   }
-  const autumn = season === "autumn";
   return (
     <>
-      <Many url="street/ginkgo" at={GINKGO} recolor={autumn ? AUTUMN_GINKGO : undefined} />
-      {autumn && <Many url="street/ginkgo-litter" at={LITTER} recolor={AUTUMN_GINKGO} />}
-      <Many url="street/cherry" at={CHERRY} recolor={autumn ? AUTUMN_MAPLE : SUMMER_CHERRY} />
+      <Many {...avenueTree(season)} at={GINKGO} />
+      {season === "autumn" && (
+        <Many url="street/ginkgo-litter" at={LITTER} recolor={AUTUMN_GINKGO} />
+      )}
+      <Many url="street/cherry" at={CHERRY} recolor={cherryRecolor(season)} />
     </>
   );
 }

@@ -3,8 +3,9 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { JpProp } from "@/factory/jp-props";
 import { block, box, merge, stairs } from "@/factory/kit";
-import { Many, PASTEL_SAKURA, Prop, SkyDome } from "@/factory/props";
+import { cherryRecolor, Many, Prop, SkyDome } from "@/factory/props";
 import { addWorldBoxUv, surfaceTexture, texturedFlatMaterial } from "@/factory/surface-textures";
+import { useSceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Board } from "@/stages/life/InariScene";
@@ -171,6 +172,7 @@ export function OsakaCastleScene() {
   });
 
   const pines = TREES.filter((tr) => tr.kind === "pine");
+  const season = useSceneSeason();
   const cherries = TREES.filter((tr) => tr.kind === "cherry");
 
   return (
@@ -231,11 +233,11 @@ export function OsakaCastleScene() {
           [-3.2, 3.2].map((x) => (
             <Prop key={`l${x}`} url="kyoto/stone-lantern" position={[x * 1.6, 0, 3.5]} />
           ))}
-        {/* 公園の 桜 */}
+        {/* 公園の 桜（花が 咲くのは 4月の 中ごろまで。5月は 若葉。src/lib/season.ts） */}
         <Many
           url="street/cherry"
           at={cherries.map((tr, i) => ({ p: [tr.at[0], 0, tr.at[1]] as V3, r: i * 1.3, s: 0.75 }))}
-          recolor={PASTEL_SAKURA}
+          recolor={cherryRecolor(season)}
         />
         {/* 豊国神社（社殿と 鳥居。+x の 道の 方を 向く） */}
         <JpProp
