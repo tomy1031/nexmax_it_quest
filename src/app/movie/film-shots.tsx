@@ -22,6 +22,7 @@ import { box, FLAT, merge } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby, ensureFont, FONT_FAMILY, makeCanvas, roundRect } from "@/factory/text-canvas";
 import { t as ui } from "@/lib/t";
+import { RestaurantScene } from "@/stages/life/RestaurantScene";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
 import { Lights } from "@/three/helpers";
@@ -207,7 +208,7 @@ function Phone({ who, start }: { who: Hero; start: number }) {
             const y = H * 0.8;
             const r = W * 0.13 * (1 + 0.08 * Math.sin(t * 10));
             for (let k = 0; k < 3; k += 1) {
-              const q = (t * 0.9 + k / 3) % 1;
+              const q = (((t * 0.9 + k / 3) % 1) + 1) % 1;
               ctx.globalAlpha = big * (1 - q) * 0.5;
               ctx.strokeStyle = "#7ff0b0";
               ctx.lineWidth = 5;
@@ -984,6 +985,59 @@ function Work() {
   );
 }
 
+/* ------------------------------------------------------------------ 6.5 はじめて 言葉が 通じた（さくら食堂） */
+/** 店は アプリの さくら食堂の まま。男の子を 正面から 撮る（アプリの カメラは 後ろからなので）。 */
+function Please() {
+  const motion = useAt<ChibiMotion>((t) => (t < 0.45 ? "sitting" : "sit-raise"));
+  const face = useAt<Expression>((t) => (t < 0.45 ? "thinking" : t < 1.7 ? "normal" : "happy"));
+  const config = {
+    ...HEROES.m.now,
+    outfit: "suit" as const,
+    suit: "#26314f",
+    tie: "#1f86b8",
+    bag: false,
+  };
+  return (
+    <>
+      <RestaurantScene />
+      <group
+        position={[1.0, 0, -0.6]}
+        rotation={[0, -Math.PI / 2 + 0.6, 0]}
+        // カメラに 近い 方の 手を 上げる ように、左右を 入れかえる
+        scale={[-1, 1, 1]}
+      >
+        <Chibi
+          config={{ ...config, bagStyle: "none" }}
+          motion={motion}
+          expression={face}
+          build={{ head: 1, leg: 1, arm: 1.3, wide: 1 }}
+          seated
+        />
+      </group>
+      <Bubble
+        text={ui("movie.yes")}
+        at={1.6}
+        position={[0.12, 1.72, -1.6]}
+        size={0.17}
+        tail="left"
+      />
+      <Halo
+        position={[0.95, 1.0, -0.9]}
+        size={2.6}
+        color="#ffd98a"
+        at={(t) => 0.28 * ramp(t, 1.7, 2.3)}
+      />
+      <FilmCamera
+        keys={[
+          { t: 0, pos: [0.42, 1.5, 1.35], look: [0.8, 0.95, -0.7], fov: 40 },
+          { t: 1.3, pos: [0.38, 1.52, 1.35], look: [0.72, 1.0, -0.7], fov: 40 },
+          { t: 3.5, pos: [0.3, 1.6, 1.75], look: [0.5, 1.02, -0.9], fov: 42 },
+        ]}
+      />
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ 7. 夜の 町の 明かり */
 /** 言葉が 1つ 通じて、はじめの 明かりが つく。 */
 function FirstLight() {
@@ -1216,6 +1270,7 @@ export const FILM_SHOTS: Record<string, () => React.ReactNode> = {
   book: () => <Book />,
   "globe-day": () => <GlobeDay />,
   work: () => <Work />,
+  please: () => <Please />,
   "first-light": () => <FirstLight />,
   finale: () => <Finale />,
   promise: () => <Promise />,

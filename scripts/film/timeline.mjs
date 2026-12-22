@@ -16,7 +16,7 @@ export const TIMELINE = [
   { cg: ["globe-day"], secs: 5.5, fade: 0.5 },
   { play: "oops-frog", secs: 3, fade: 0.25 },
   { play: "oops-seat", secs: 3 },
-  { play: "raise-hand", secs: 3.5 },
+  { cg: ["please"], secs: 3.5 },
   { cg: ["first-light"], secs: 3.25, fade: 0.4 },
   { cg: ["work"], secs: 13, fade: 0.3 },
   { play: "talk-chorei", secs: 1.25 },

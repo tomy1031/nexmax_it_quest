@@ -43,15 +43,6 @@ export const PLAY_CLIPS = {
     secs: 3,
   },
   "oops-seat": { who: "f", stage: "stage1", from: "s15-hall", until: "前の 方に", secs: 3 },
-  // はじめて 通じた
-  "raise-hand": {
-    who: "m",
-    stage: "lunch",
-    from: "s02-order",
-    until: "wait:emote:raise",
-    emote: "raise",
-    secs: 3.6,
-  },
   // コミュニケーションを たくさん 練習しましょう
   "talk-chorei": {
     who: "f",
