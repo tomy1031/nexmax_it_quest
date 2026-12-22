@@ -284,8 +284,8 @@ export function OsakaCastleScene() {
       <Crowd people={[{ pos: [-2.8, 0, -15.6], yaw: 2.9, casual: true, holding: "phone" }]} />
       <Walkers
         people={[
-          { from: [-0.6, 10.2], to: [-0.5, GATE_Z + 1.0], speed: 0.9, at: 0.3, casual: true },
-          { from: [0.7, GATE_Z + 1.0], to: [0.8, 10.2], speed: 0.85, at: 0.65, casual: true },
+          { from: [-0.85, 10.2], to: [-0.85, GATE_Z + 1.0], speed: 0.9, at: 0.3, casual: true },
+          { from: [1.15, GATE_Z + 1.0], to: [1.15, 10.2], speed: 0.85, at: 0.65, casual: true },
           { from: [0.5, -6.0], to: [0.5, -17.0], speed: 0.8, at: 0.2, casual: true },
           { from: [0.6, -9.5], to: [7.6, -9.5], speed: 0.75, at: 0.5, casual: true },
           { from: [-0.7, -8.5], to: [-6.6, -8.5], speed: 0.7, at: 0.8, casual: true },
