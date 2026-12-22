@@ -50,6 +50,7 @@ import idoShiru from "@content/stages/ido-shiru.json";
 import idoChosa from "@content/stages/ido-chosa.json";
 import idoKikaku from "@content/stages/ido-kikaku.json";
 import idoCompe from "@content/stages/ido-compe.json";
+import idoRelease from "@content/stages/ido-release.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -201,6 +202,7 @@ const STAGES = [
   idoChosa,
   idoKikaku,
   idoCompe,
+  idoRelease,
 ] as {
   sections: SectionLike[];
 }[];

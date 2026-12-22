@@ -692,11 +692,9 @@ export function TalkPanel({
   const step: TalkStep | undefined = talk.steps[stepIndex];
   const own = writtenLine(step);
   const face =
-    talk.partner === "hendy" || talk.partner === "yamamoto"
+    talk.partner === "hendy" || talk.partner === "yamamoto" || talk.partner === "matsui"
       ? `${BASE}img/people/${talk.partner}.webp`
-      : talk.partner === "matsui"
-        ? `${BASE}img/people/matsui-3d.webp`
-        : null;
+      : null;
   const errKey: UiKey | null = err ? (`talk.err.${err}` as UiKey) : null;
   const d = talk.deep;
   // 見本なしの 会話を えらべるか（キーが 無い ときは 今までの 形だけ）

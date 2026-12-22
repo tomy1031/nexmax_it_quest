@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
 import { passWordPreview } from "./helpers";
+import { playLines } from "./kiku-common";
 
 /**
  * 自社開発：社内コンペ（docs/design/19_案件の構成.md §26）。
  * 1本目: ステージを 最初から 最後まで（キーが 無い 人の 道 = 書いて 発表する）。
- *   山田さんの 例で 足りない 物に 気づく → 発表の 紙（「だれに」を 1回 まちがえる → 直す・値段の 理由）
+ *   社長の 話を 聞いて 打つ → 山田さんの 例で 足りない 物に 気づく → 発表の 紙（「だれに」を 1回 まちがえる → 直す・値段の 理由）
  *   → 前に 立つ → 6つを 発表（はじめに ちがう 値段で 止まる。スライドが 変わる）→ 社長の 質問 3つ（3回 失敗 → 見本と つぎへ）
  *   → 採用 → 修了証。
  * 2本目: 企画シートが 空の 人（見本で 補う）。
@@ -208,7 +209,11 @@ async function runStage(page: Page, own: boolean) {
           await page.waitForTimeout(1200);
           await shot(page, "3-start");
         }
-        if (key === "ido-happyo:junbi") await junbi(page, own);
+        if (key === "listening-lines:shacho-compe")
+          await playLines(page, "shacho-compe", (n) =>
+            own ? shot(page, `kiku-${n}`) : Promise.resolve(),
+          );
+        else if (key === "ido-happyo:junbi") await junbi(page, own);
         else if (key === "ido-happyo:happyo") await happyo(page, own);
         else if (key === "ido-happyo:shitsumon") await shitsumon(page, own);
       }
@@ -281,7 +286,7 @@ async function runStage(page: Page, own: boolean) {
       await page.waitForTimeout(300);
       continue;
     }
-    if (p.sectionId === "s03-shitsumon" && panels.includes("ido-happyo:shitsumon")) {
+    if (p.sectionId === "s04-shitsumon" && panels.includes("ido-happyo:shitsumon")) {
       if (!seen.has("saiyo")) {
         seen.add("saiyo");
         await page.waitForTimeout(900);
@@ -312,6 +317,7 @@ for (const own of [true, false])
       );
       const r = await runStage(page, own);
       expect(r.panels).toEqual([
+        "listening-lines:shacho-compe",
         "ido-happyo:junbi",
         "ido-happyo:happyo",
         "ido-happyo:shitsumon",

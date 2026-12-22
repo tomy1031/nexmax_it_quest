@@ -49,6 +49,7 @@ export function NMChat({
   const shogai = useGame((s) => Boolean(s.stages.shogai));
   const card = useGame((s) => Boolean(s.stages.card));
   const youken = useGame((s) => Boolean(s.stages.youken));
+  const idoRelease = useGame((s) => Boolean(s.stages["ido-release"]));
   const stageId = usePlay((s) => s.stageId);
   const sectionId = usePlay((s) => s.sectionId);
   const channels = CHAT.channels.filter((c) => {
@@ -60,6 +61,8 @@ export function NMChat({
     if (c.id === "ses-neon") return card || stageId === "card" || must === c.id;
     // 受託 %client% の 案件の 連絡（docs/design/19_案件の構成.md §18）は、要件定義の ステージに 入ってから 出す
     if (c.id === "mg-project") return youken || stageId === "youken" || must === c.id;
+    // IDOの 連絡（docs/design/19_案件の構成.md §27）は、リリースの あとの ステージに 入ってから 出す
+    if (c.id === "ido-project") return idoRelease || stageId === "ido-release" || must === c.id;
     return true;
   });
   const [moreBelow, setMoreBelow] = useState<boolean | null>(null);

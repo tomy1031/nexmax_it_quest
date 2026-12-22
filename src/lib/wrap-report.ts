@@ -81,6 +81,14 @@ function endsWithMasu(text: string): boolean {
   return /ます[。！]?$/.test(strip(text));
 }
 
+/** 聞かれた ことと 反対の 文か（ban の ことばで 終わる 文だけの とき。「SESは 好きじゃ ありませんが、受託が 好きです。」は よい）。 */
+function banned(s: string, item: WrapItem): boolean {
+  const list = item.ban;
+  if (!list) return false;
+  const lines = s.split(/[。！!？?]/).filter(Boolean);
+  return lines.length > 0 && lines.every((x) => list.some((w) => x.endsWith(w)));
+}
+
 /** 3文の 項目ごとの 判定。 */
 export function judgeWrapItems(
   texts: WrapTexts,
@@ -93,8 +101,10 @@ export function judgeWrapItems(
   };
   for (const item of items) {
     const s = strip(texts[item.id] ?? "");
-    // 短すぎる 文（「あです。」など）は、書けて いないと 見る
-    if ([...s.replace(/[。！？!?、,]/g, "")].length < WRAP_ITEM_MIN) {
+    // 短すぎる 文（「あです。」など）・聞かれた ことと 反対の 文は、書けて いないと 見る
+    if (banned(s, item)) {
+      out[item.id] = "missing";
+    } else if ([...s.replace(/[。！？!?、,]/g, "")].length < WRAP_ITEM_MIN) {
       out[item.id] = "missing";
     } else if (item.keywords.some((w) => s.includes(w))) {
       out[item.id] = "ok";
@@ -137,6 +147,7 @@ export function applyStrict(
 ): Record<WrapItemId, WrapStatus> {
   const out = { ...items };
   for (const item of report.three) {
+    if (banned(strip(texts[item.id] ?? ""), item)) out[item.id] = "missing";
     if (!item.strict) continue;
     const s = strip(texts[item.id] ?? "");
     if (!item.keywords.some((w) => s.includes(w))) out[item.id] = "missing";

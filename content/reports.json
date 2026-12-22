@@ -612,6 +612,77 @@
           "よく できましたね。"
         ]
       }
+    },
+    {
+      "id": "hatarakikata",
+      "who": "hendy",
+      "title": "好きな 働き方",
+      "ask": "どの 働き方が 好きですか。理由も 書きましょう。",
+      "note": "どの 働き方を 選んでも いいです。",
+      "context": "The learner is a new programmer at the Japanese IT company NextMake. They have experienced three ways of working: SES (working at the client Neon Mall's office), contract development (making pages for the client Aoba and a system estimate for another client), and in-house development (planning and improving the company's own service IDO). No way is better than another. In three sentences the learner says which way they like, why, and what they want to do from now on. Any choice and any reason is fine.",
+      "three": [
+        {
+          "id": "result",
+          "label": "好きな 働き方",
+          "help": "どの 働き方が 好きですか。",
+          "frame": "〜が 好きです。",
+          "keywords": [
+            "SES",
+            "ses",
+            "エスイーエス",
+            "受託",
+            "じゅたく",
+            "自社",
+            "じしゃ",
+            "お客さまの会社",
+            "全部",
+            "ぜんぶ",
+            "3つ",
+            "どれも"
+          ],
+          "strict": true,
+          "fix": "SES・受託開発・自社開発から 選んで、「〜が 好きです。」と 書きましょう。",
+          "ban": [
+            "好きではありません",
+            "好きじゃありません",
+            "好きではないです",
+            "好きじゃないです",
+            "すきではありません",
+            "すきじゃありません",
+            "嫌いです",
+            "きらいです"
+          ],
+          "check": "Does the [result] sentence say which way of working (SES, contract development, in-house development, or all of them) the learner likes?"
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "なぜですか。",
+          "frame": "〜からです。",
+          "keywords": ["から", "ので", "ため", "理由"],
+          "strict": true,
+          "fix": "おわりに「〜からです。」を 使って、理由を 書きましょう。",
+          "check": "Does the [reason] sentence give any reason for liking it? Any reason is fine."
+        },
+        {
+          "id": "next",
+          "label": "これから したい こと",
+          "help": "これから、どんな 仕事を したいですか。",
+          "frame": "これから、〜たいです。",
+          "keywords": ["たい", "これから", "つもり", "予定", "がんば", "頑張"],
+          "fix": "「これから、〜たいです。」の 形で 書きましょう。",
+          "ban": ["たくないです", "たくありません", "しません"],
+          "check": "Does the [next] sentence say what the learner wants to do from now on?"
+        }
+      ],
+      "model": [
+        "自社開発が 好きです。",
+        "自分で 値段を 決める ことが おもしろいからです。",
+        "これから、新しい サービスを 作りたいです。"
+      ],
+      "reply": {
+        "three": ["好きな 理由が、よく 分かりました。", "これからの 仕事が 楽しみですね。"]
+      }
     }
   ]
 }

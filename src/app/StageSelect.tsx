@@ -72,6 +72,7 @@ import idoShiru from "@content/stages/ido-shiru.json";
 import idoChosa from "@content/stages/ido-chosa.json";
 import idoKikaku from "@content/stages/ido-kikaku.json";
 import idoCompe from "@content/stages/ido-compe.json";
+import idoRelease from "@content/stages/ido-release.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
@@ -170,6 +171,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   kisha: "memo",
   "ido-kikaku": "memo",
   "ido-compe": "speak",
+  "ido-release": "phone",
 };
 
 /** ステージ数ごとの 曲がり道ノード座標（%）。左下の 3D アバターと重ならない 芝生エリアに 配置。 */
@@ -400,6 +402,7 @@ function StageSelectView() {
   const kishaOpen = isOpen("kisha");
   const idoKikakuOpen = isOpen("ido-kikaku");
   const idoCompeOpen = isOpen("ido-compe");
+  const idoReleaseOpen = isOpen("ido-release");
   const denwaOpen = isOpen("denwa");
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
@@ -2211,6 +2214,28 @@ function StageSelectView() {
                     </>
                   )}
 
+                  {tab === "ido-release" && (
+                    <>
+                      <StageTicketCard
+                        stageNo="ido-release"
+                        badgeKey="select.idoRelease"
+                        stageId="ido-release"
+                        stage={idoRelease}
+                        stops={IDO_RELEASE_STOPS}
+                        mascot="guide.webp"
+                        headerBg="bg-[linear-gradient(135deg,#ffe3d6_0%,#fff6ea_55%,#e8f6e0_100%)]"
+                        badgeBg="bg-[#a8432c]"
+                        unlocked={idoReleaseOpen}
+                        onHover={setHoverStart}
+                        go={(section) =>
+                          navigate(
+                            section ? `/stage/ido-release?from=${section}` : "/stage/ido-release",
+                          )
+                        }
+                      />
+                    </>
+                  )}
+
                   {/* 会社の 電話（伝言メモ。docs/design/09_チケットと朝礼.md §11） */}
                   {tab === "denwa" && (
                     <StageTicketCard
@@ -2860,6 +2885,12 @@ const IDO_COMPE_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "idoCompe.stop1" },
   { img: "speak", key: "idoCompe.stop2" },
   { img: "wave", key: "idoCompe.stop3" },
+];
+
+const IDO_RELEASE_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "laptop", key: "idoRelease.stop1" },
+  { img: "tag", key: "idoRelease.stop2" },
+  { img: "chat", key: "idoRelease.stop3" },
 ];
 
 const REVIEW_STOPS: readonly { img: string; key: UiKey }[] = [

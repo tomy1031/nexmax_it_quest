@@ -217,21 +217,24 @@ function reasonModel(price: number): string {
 
 /** 会話の 見本（ヒント）に、自分の 企画シートの 文を 入れる（台本の %hwho% など）。入れ終わるまでは null。 */
 function useTalkPlan(): IdoPlan | null {
-  const [plan, setPlan] = useState<IdoPlan | null>(null);
-  useEffect(() => {
+  // 発表を 始めた 時の 企画シート（途中で 変わらない）
+  const [plan] = useState<IdoPlan>(() => {
     const p = planForHappyo(useIdoPlan.getState().plan).plan;
-    const full = {
+    return {
       ...p,
       who: p.who?.trim() || COMPE_SAMPLE.who,
       priceReason: p.priceReason?.trim() || reasonModel(p.price),
     };
-    const l = happyoLines(full);
+  });
+  const [lines] = useState(() => happyoLines(plan));
+  useEffect(() => {
+    const l = lines;
     usePlay.setState((s) => ({
       vars: { ...s.vars, hwho: l.who, hstory: l.story, hprice: l.price, hreward: l.reward },
     }));
-    setPlan(full);
-  }, []);
-  return plan;
+  }, [lines]);
+  const ready = usePlay((s) => s.vars.hwho === lines.who && s.vars.hprice === lines.price);
+  return ready ? plan : null;
 }
 
 function HappyoTalk({ onDone }: { onDone: () => void }) {

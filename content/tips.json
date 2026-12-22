@@ -1260,6 +1260,15 @@
       "en": "In Japan, many people say 以上です (\"that is all\") at the end of a presentation. It tells the listeners clearly that you have finished, so they can clap or ask questions.",
       "image": "/img/tips/ijou-desu.webp",
       "pose": "listen"
+    },
+    {
+      "id": "kaizen",
+      "title": "少しずつ 直す「改善」",
+      "text": "日本の 会社では、少しずつ 直して よく する ことを「改善」と 言います。",
+      "more": "1回で 全部を 変えると、何が よかったか 分かりません。1つずつ 直すと、数字で 分かります。",
+      "en": "Kaizen (改善) means making things better little by little. If you change everything at once, you cannot tell what worked. If you change one thing at a time, the numbers will tell you.",
+      "image": "/img/tips/kaizen.webp",
+      "pose": "build"
     }
   ]
 }

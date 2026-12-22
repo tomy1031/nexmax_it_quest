@@ -17,8 +17,8 @@ export const COMPE_BOARD_H = 1.68;
 /** 発表の とき 自分が 立つ 所（スクリーンの 右）。 */
 export const HAPPYO_STAND: V3 = [1.3, 0, -2.75];
 
-/** スクリーンに 出す 物: はじめの 題・発表の スライド・質問の 時間・採用の ポスター。 */
-export type CompeSlide = "title" | HappyoStep | "shitsumon" | "saiyo";
+/** スクリーンに 出す 物: はじめの 題・発表の スライド・質問の 時間・採用の ポスター・半年の おわり（ido-release）。 */
+export type CompeSlide = "title" | HappyoStep | "shitsumon" | "saiyo" | "owari";
 
 interface CompeState {
   slide: CompeSlide;
@@ -35,6 +35,12 @@ export const COMPE_SHOTS = {
     look: [-0.35, 0.62, -3.4] as V3,
     fov: 56,
   },
+  // 社長の 話を 聞く 間（下の 半分に 聞く 画面が 出る。§26-8）: 上に スクリーンと 社長の 顔
+  "compe-shacho": {
+    pos: [0.3, 1.75, 1.35] as V3,
+    look: [-0.75, 0.62, -2.6] as V3,
+    fov: 60,
+  },
   "compe-audience": {
     pos: [0.1, 2.05, -3.25] as V3,
     look: [0, 0.35, 0.3] as V3,
@@ -42,17 +48,18 @@ export const COMPE_SHOTS = {
   },
 };
 
-/** 場面の はじめの スクリーンと、台本の fx（compe-title・compe-shitsumon・compe-saiyo・compe-clap）。 */
+/** 場面の はじめの スクリーンと、台本の fx（compe-title・compe-shitsumon・compe-saiyo・compe-owari・compe-clap）。 */
 export function useCompeStage(on: boolean): void {
   useEffect(() => {
     if (!on) return;
     const sec = usePlay.getState().sectionId;
-    useCompe.setState({ slide: sec === "s03-shitsumon" ? "shitsumon" : "title", clap: false });
+    useCompe.setState({ slide: sec === "s04-shitsumon" ? "shitsumon" : "title", clap: false });
     let timer: number | undefined;
     const off = onFx((id) => {
       if (id === "compe-title") useCompe.setState({ slide: "title" });
       if (id === "compe-shitsumon") useCompe.setState({ slide: "shitsumon" });
       if (id === "compe-saiyo") useCompe.setState({ slide: "saiyo" });
+      if (id === "compe-owari") useCompe.setState({ slide: "owari" });
       if (id === "compe-clap") {
         useCompe.setState({ clap: true });
         window.clearTimeout(timer);

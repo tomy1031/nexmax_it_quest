@@ -243,6 +243,8 @@ export const panelId = z.enum([
   "ido-plan",
   /** 社内コンペ（ido-compe。mode: junbi = 発表の 紙を 作る ／ happyo = 発表する ／ shitsumon = 社長の 質問に 答える。docs/design/19_案件の構成.md §26）。 */
   "ido-happyo",
+  /** リリースの あと（自分の IDOの 数を 見る kazu・直す 所を 選ぶ naosu。docs/design/19_案件の構成.md §27）。 */
+  "ido-release",
   /** 受託：要件定義の 前半（mode: mail = メールを 読んで 言葉を 説明する・rule = 働く 時間の ルールと 読む 確認・keisan = 例の 人で 計算する・memo = 気づいた ことと 質問。content/youken.json。docs/design/19_案件の構成.md §18）。 */
   "youken",
 ]);
@@ -2120,6 +2122,8 @@ export const renrakuTell = renrakuTitle.extend({
   fields: z.array(shitsumonField).min(1),
   /** 3回 言えなかった ときに いっしょに 読む 見本（30字まで の 文）。 */
   model: z.array(learnerText).min(1),
+  /** true なら、書いて 3回 伝わらなかった ときに、見本（model）と「つぎへ 進む」を 出す。 */
+  skip: z.boolean().optional(),
   /** 伝わった ときの 相手の 返事。 */
   reply: z.array(learnerText).min(1),
   ladder: hintLadder.optional(),
@@ -2132,6 +2136,8 @@ export const renrakuPost = renrakuTitle.extend({
   context: z.string().min(1),
   /** だれに・何が あったか・何を して ほしいか（3つの 部分）。 */
   fields: z.array(shitsumonField).min(1),
+  /** 3回 うまく いかなかった ときに 出す 見本（あれば「つぎへ 進む」も 出る。無ければ 今までと 同じ）。 */
+  model: z.array(learnerText).min(1).optional(),
   /** 送った あとの メンバーの 返事（上から 順に 出る）。 */
   replies: z
     .array(
@@ -2979,6 +2985,8 @@ export const wrapItem = z.object({
   strict: z.boolean().optional(),
   /** ○で ない ときに、その 欄の 下に 出す 直す こと 1つ（無ければ ふつうの 文）。 */
   fix: learnerText.optional(),
+  /** どの 文も この ことばで 終わる ときは「書けて いない」（✕）に する（聞かれた ことと 反対の 意味。「好きではありません」など）。空白を 入れないで 書く。 */
+  ban: z.array(z.string().min(1)).optional(),
 });
 export type WrapItem = z.infer<typeof wrapItem>;
 
@@ -3005,6 +3013,8 @@ export const wrapReport = z.object({
     })
     .optional(),
   three: z.tuple([wrapItem, wrapItem, wrapItem]),
+  /** 3回 うまく いかなかった ときに 出す 見本（あれば「つぎへ 進む」も 出る。無ければ 今までと 同じ）。 */
+  model: z.array(learnerText).min(1).optional(),
   reply: z.object({
     one: z.array(learnerText).min(1).optional(),
     three: z.array(learnerText).min(1),
@@ -3844,6 +3854,8 @@ export const furikaeriSort = z.object({
     longer: z.number().int().min(1),
     miss: learnerText,
     ok: learnerText,
+    /** 3回 うまく いかなかった ときに 出す 見本（あれば「つぎへ 進む」も 出る。無ければ 今までと 同じ）。 */
+    model: learnerText.optional(),
     /** 3段の ヒント（押した 時だけ。ことばの 意味 → 見る 所 → 答えに 近い 形）。 */
     ladder: hintLadder,
   }),

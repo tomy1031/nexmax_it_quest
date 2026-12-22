@@ -902,6 +902,275 @@
           "near": "直る まで、みんなに 何を しないで ほしいか 書きましょう。"
         }
       }
+    },
+    {
+      "id": "qr-seal",
+      "tell": {
+        "title": "ヘンディさんに 伝える",
+        "to": "hendy",
+        "situation": "入口の 立て札の QRの 上に、知らない シールが あります。",
+        "ways": ["voice", "write"],
+        "skip": true,
+        "context": "The new employee visits Osaka Castle one month after releasing their own QR story app IDO. On the QR sign at the entrance, someone unknown has put a sticker with a different QR code over the original one (it may lead to a fake page that asks for card numbers). The employee has not scanned it and has not removed it. Now they tell their senior Hendy, who is standing nearby, face to face.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 見つけた こと",
+            "frame": "〜に、〜が あります。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "QR",
+                  "キューアール",
+                  "立て札",
+                  "立札",
+                  "たて札",
+                  "看板",
+                  "入口",
+                  "入り口",
+                  "大阪城"
+                ],
+                "fix": "どこか（立て札の QR）を 伝えましょう。"
+              },
+              {
+                "anyOf": ["シール", "紙", "ステッカー"],
+                "fix": "何か（シール）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "あります",
+                  "ありました",
+                  "ある",
+                  "あった",
+                  "はられて",
+                  "貼られて",
+                  "はった",
+                  "貼った",
+                  "はって います",
+                  "貼って います",
+                  "見つけ",
+                  "見ました",
+                  "ついて",
+                  "付いて",
+                  "変です",
+                  "おかしい",
+                  "怪しい",
+                  "にせ",
+                  "偽"
+                ],
+                "fix": "「はって あります。」まで 伝えましょう。"
+              }
+            ],
+            "check": "Does it say that there is an unknown sticker on the QR sign?"
+          },
+          {
+            "id": "shita",
+            "label": "③ して いない こと",
+            "frame": "まだ 〜て いません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "読んで いません",
+                  "読んで ない",
+                  "読みません",
+                  "読まな",
+                  "読み込んで いません",
+                  "触って いません",
+                  "さわって いません",
+                  "触りません",
+                  "さわりません",
+                  "取って いません",
+                  "とって いません",
+                  "開いて いません",
+                  "開きません",
+                  "スキャンして いません",
+                  "スキャンしません",
+                  "使って いません",
+                  "写真",
+                  "しゃしん"
+                ],
+                "fix": "自分が して いない ことも 伝えましょう（まだ 読んで いません）。"
+              }
+            ],
+            "check": "Does it say that they have not scanned the QR (or have not touched the sticker, or only took a photo)?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "立て札の QRに、知らない シールが あります。",
+          "まだ 読んで いません。"
+        ],
+        "reply": ["見つけて くれて、ありがとう！", "読まないで 伝えて くれて、よかったです。"],
+        "ladder": {
+          "words": ["tsutaeru", "ayashii"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。どこに、何が ありますか。"
+          },
+          "near": "見つけた 物と、まだ して いない ことを 伝えましょう。"
+        }
+      },
+      "post": {
+        "title": "チームに 知らせる",
+        "channel": "ido-project",
+        "time": "11:10",
+        "context": "The new employee already told Hendy about an unknown sticker placed over the QR code on the IDO sign at the entrance of Osaka Castle. Now they write a short message to the team chat so that nobody scans that QR until it is removed.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["みなさん", "皆さん", "みんな", "全員", "各位"],
+                "fix": "はじめに「みなさん、」と 書きましょう。"
+              }
+            ],
+            "check": "Does it address everyone in the team (minasan)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか",
+            "frame": "〜に、〜が あります。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "QR",
+                  "キューアール",
+                  "立て札",
+                  "立札",
+                  "たて札",
+                  "看板",
+                  "入口",
+                  "入り口",
+                  "大阪城"
+                ],
+                "fix": "どこか（立て札の QR）を 書きましょう。"
+              },
+              {
+                "anyOf": ["シール", "紙", "ステッカー"],
+                "fix": "何か（シール）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "あります",
+                  "ありました",
+                  "ある",
+                  "あった",
+                  "はられて",
+                  "貼られて",
+                  "はった",
+                  "貼った",
+                  "はって います",
+                  "貼って います",
+                  "見つけ",
+                  "見ました",
+                  "ついて",
+                  "付いて",
+                  "変です",
+                  "おかしい",
+                  "怪しい",
+                  "にせ",
+                  "偽"
+                ],
+                "fix": "「はって あります。」まで 書きましょう。"
+              }
+            ],
+            "check": "Does it say that there is an unknown sticker on the QR sign?"
+          },
+          {
+            "id": "onegai",
+            "label": "③ して ほしい こと",
+            "frame": "〜ないで ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "読まないで",
+                  "読み込まないで",
+                  "読み取らないで",
+                  "開かないで",
+                  "使わないで",
+                  "触らないで",
+                  "さわらないで",
+                  "スキャンしないで",
+                  "アクセスしないで",
+                  "見ないで",
+                  "取らないで",
+                  "とらないで",
+                  "気を つけて",
+                  "注意して"
+                ],
+                "fix": "みんなに 何を して ほしいか 書きましょう（〜ないで ください）。"
+              }
+            ],
+            "check": "Does it clearly ask the members not to scan the QR (or to be careful)?"
+          }
+        ],
+        "model": [
+          "みなさん、",
+          "立て札の QRに、知らない シールが あります。",
+          "この QRを 読まないで ください。"
+        ],
+        "replies": [
+          {
+            "who": "risa",
+            "time": "11:11",
+            "text": "分かりました。読みません！"
+          },
+          {
+            "who": "okuda",
+            "time": "11:12",
+            "text": "ほかの 立て札も 見て きます。"
+          },
+          {
+            "who": "matsui",
+            "time": "11:13",
+            "text": "すぐ 知らせて くれて、ありがとう ございます。"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "risa"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["shiraseru", "renraku"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "シールを 取る まで、みんなに 何を しないで ほしいか 書きましょう。"
+        }
+      }
     }
   ]
 }

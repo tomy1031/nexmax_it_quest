@@ -24,6 +24,7 @@ import card from "@content/stages/card.json";
 import kisha from "@content/stages/kisha.json";
 import idoKikaku from "@content/stages/ido-kikaku.json";
 import idoCompe from "@content/stages/ido-compe.json";
+import idoRelease from "@content/stages/ido-release.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
@@ -172,6 +173,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     stage: "idoCompe.certStage",
     body: "idoCompe.certBody",
     words: idoCompe.words,
+  },
+  "ido-release": {
+    stage: "idoRelease.certStage",
+    body: "idoRelease.certBody",
+    words: idoRelease.words,
   },
 };
 function certOf(stageId: string) {

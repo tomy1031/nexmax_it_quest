@@ -12,8 +12,10 @@ import {
   useFurikaeriBoard,
 } from "@/lib/furikaeri";
 import { t } from "@/lib/t";
+import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
+import { StuckModel } from "@/ui/hud/StuckModel";
 import { RubyText } from "@/ui/RubyText";
 
 /** 箱の 色（濃い 色の 地に 白い 字。1つ目 = 緑・2つ目 = こはく色）。 */
@@ -46,6 +48,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
   const [chosen, setChosen] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [verdict, setVerdict] = useState<boolean | null>(null);
+  const [fails, setFails] = useState(0);
   const setBoard = useFurikaeriBoard((s) => s.set);
 
   // 3D の ホワイトボードに 今の 分け方を 映す
@@ -82,6 +85,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
     setVerdict(ok);
     playSfx(ok ? "ok" : "ng");
     if (ok) setStep("done");
+    else setFails((n) => n + 1);
   };
 
   return (
@@ -264,6 +268,9 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
               >
                 <RubyText text={verdict ? sort.reason.ok : sort.reason.miss} />
               </p>
+            )}
+            {step === "reason" && sort.reason.model && fails >= TALK_STUCK_AFTER && (
+              <StuckModel lines={[sort.reason.model]} onSkip={onDone} testid="furikaeri" />
             )}
           </div>
         )}

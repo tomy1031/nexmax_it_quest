@@ -50,6 +50,7 @@ import cardJson from "@content/stages/card.json";
 import kishaJson from "@content/stages/kisha.json";
 import idoKikakuJson from "@content/stages/ido-kikaku.json";
 import idoCompeJson from "@content/stages/ido-compe.json";
+import idoReleaseJson from "@content/stages/ido-release.json";
 import { STAGE_ORDER } from "@/app/stage-order";
 import type { StageFile } from "@/content/schema";
 import { t } from "@/lib/t";
@@ -118,6 +119,7 @@ const FILES: Record<string, unknown> = {
   "ido-chosa": idoChosaJson,
   "ido-kikaku": idoKikakuJson,
   "ido-compe": idoCompeJson,
+  "ido-release": idoReleaseJson,
 };
 
 /** 番号の ある 仕事の ステージ（題の 前に「ステージN」を 付ける）。 */

@@ -6,14 +6,18 @@
   "chapters": [
     {
       "no": 1,
-      "title": "発表の 準備"
+      "title": "社長の 話を 聞く"
     },
     {
       "no": 2,
-      "title": "企画を 発表する"
+      "title": "発表の 準備"
     },
     {
       "no": 3,
+      "title": "企画を 発表する"
+    },
+    {
+      "no": 4,
       "title": "質問に 答える"
     }
   ],
@@ -49,12 +53,12 @@
   ],
   "sections": [
     {
-      "id": "s01-junbi",
+      "id": "s01-hanashi",
       "chapter": 1,
-      "title": "発表の 準備",
-      "scene": "office-floor",
-      "spawn": "elevator",
-      "words": ["happyo", "junban", "riyu"],
+      "title": "社長の 話を 聞く",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["happyo", "nedan", "shitsumon"],
       "beats": [
         {
           "t": "wear",
@@ -71,6 +75,64 @@
           "who": "nexmax",
           "pose": "guide",
           "text": "いちばん いい 企画を 選びます。"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "focus",
+          "target": "compe-shacho"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "おはようございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はじめに、社長の 話を 聞きます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "聞こえた 言葉を 書きましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "shacho-compe"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "社長、ありがとう ございました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は、発表の 紙を 作ります。"
+        }
+      ]
+    },
+    {
+      "id": "s02-junbi",
+      "chapter": 2,
+      "title": "発表の 準備",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["junban", "riyu", "kikaku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
         },
         {
           "t": "objective",
@@ -136,7 +198,7 @@
         },
         {
           "t": "choice",
-          "prompt": "山田さんの 発表に、何が ありませんか。",
+          "prompt": "社長が 見る ことの 中で、何が ありませんか。",
           "options": [
             {
               "text": "場所の 名前",
@@ -244,8 +306,8 @@
       ]
     },
     {
-      "id": "s02-happyo",
-      "chapter": 2,
+      "id": "s03-happyo",
+      "chapter": 3,
       "title": "企画を 発表する",
       "scene": "meeting-room",
       "spawn": "door",
@@ -267,12 +329,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "1人ずつ、前で 発表します。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "紙は 見ません。みんなを 見ます。"
+          "text": "社長の 話を 思い出しましょう。"
         },
         {
           "t": "unfocus"
@@ -373,8 +430,8 @@
       ]
     },
     {
-      "id": "s03-shitsumon",
-      "chapter": 3,
+      "id": "s04-shitsumon",
+      "chapter": 4,
       "title": "質問に 答える",
       "scene": "meeting-room",
       "spawn": "happyo-stand",
@@ -397,11 +454,6 @@
           "t": "say",
           "who": "matsui",
           "text": "3つ、質問しても いいですか。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "先に 答え、次に 理由を 言います。"
         },
         {
           "t": "say",

@@ -190,8 +190,11 @@ export function MeetingRoomScene() {
   const horenso = usePlay((s) => s.stageId === "horenso");
   const horensoPhase = useHorensoBoard();
   // 社内コンペ: 松井社長・りささん・ヘンディさんが 聞く。ホワイトボードの 前に スクリーンを 下ろす
-  const compe = usePlay((s) => s.stageId === "ido-compe");
+  // 3つの 働き方の おわり（ido-release）も 同じ 3人。ホワイトボードは ふりかえりの 2つの 箱で、おわりに スクリーンを 下ろす（§27）
+  const release = usePlay((s) => s.stageId === "ido-release");
+  const compe = usePlay((s) => s.stageId === "ido-compe") || release;
   useCompeStage(compe);
+  const owari = useCompe((s) => s.slide === "owari");
   const clap = useCompe((s) => s.clap) && compe;
   // アップの 間は 名前の 札を 出さない（手前の 人の 札が 大きく なって ホワイトボードを かくすため）
   const showTags = usePlay((s) => !s.focus);
@@ -279,12 +282,16 @@ export function MeetingRoomScene() {
   );
 
   const monitorTitle = compe
-    ? "compe.monitorTitle"
+    ? release
+      ? "release.monitorTitle"
+      : "compe.monitorTitle"
     : horenso
       ? "horenso.monitorTitle"
       : "s2.monitorTitle";
   const monitorSub = compe
-    ? "compe.monitorSub"
+    ? release
+      ? "release.monitorSub"
+      : "compe.monitorSub"
     : horenso
       ? "horenso.monitorSub"
       : seiri
@@ -338,6 +345,8 @@ export function MeetingRoomScene() {
         <SeiriBoard />
       ) : horenso ? (
         <HorensoBoard phase={horensoPhase} />
+      ) : release && !owari && !listenActive ? (
+        <KishaBoard sortId="owari" />
       ) : compe ? (
         <CompeScreen />
       ) : (
@@ -353,14 +362,14 @@ export function MeetingRoomScene() {
           <boxGeometry args={[1.62, 0.96, 0.05]} />
           <meshStandardMaterial color="#2a2f38" />
         </mesh>
-        {listenActive ? (
+        {listenActive && !compe ? (
           <ListeningBoard3D width={1.5} height={0.85} />
         ) : (
           <CanvasPanel
             width={1.5}
             height={0.85}
             emissive
-            deps={[horenso, seiri, compe]}
+            deps={[horenso, seiri, compe, release]}
             fontText={t(monitorTitle) + t(monitorSub)}
             draw={(ctx, w, h) => {
               const g = ctx.createLinearGradient(0, 0, w, h);
@@ -419,11 +428,11 @@ export function MeetingRoomScene() {
       {/* 社内コンペの 松井社長（山本社長の 席）と りささん */}
       {compe && (
         <>
-          <HappyoStand />
+          {!release && <HappyoStand />}
           <Seated
             seat={SEATS.yamamoto!}
             look={MATSUI}
-            talking={line?.who === "matsui"}
+            talking={line?.who === "matsui" || listenSpeaker === "matsui"}
             clap={clap}
             name={showTags ? t("speaker.matsui") : undefined}
           />

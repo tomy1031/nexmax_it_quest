@@ -1,0 +1,567 @@
+{
+  "id": "ido-release",
+  "title": "自社開発：リリースの あと",
+  "subtitle": "IDOの 数字を 見て 直し、3つの 働き方を ふりかえります。",
+  "day": "07-12",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "数字を 見て 直す"
+    },
+    {
+      "no": 2,
+      "title": "知らない シール"
+    },
+    {
+      "no": 3,
+      "title": "社長の おわりの 話"
+    },
+    {
+      "no": 4,
+      "title": "3つの 働き方"
+    }
+  ],
+  "words": [
+    {
+      "word": "数字",
+      "en": "number"
+    },
+    {
+      "word": "直す",
+      "en": "to fix, to improve"
+    },
+    {
+      "word": "見つける",
+      "en": "to find"
+    },
+    {
+      "word": "知らせる",
+      "en": "to let someone know"
+    },
+    {
+      "word": "自社開発",
+      "en": "making your own company's service"
+    },
+    {
+      "word": "理由",
+      "en": "reason"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-suji",
+      "chapter": 1,
+      "title": "数字を 見て 直す",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["suji", "kankokyaku", "naosu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "IDOを 出して、1か月です。"
+        },
+        {
+          "t": "objective",
+          "text": "かべの 画面を 見よう",
+          "target": "release-screen",
+          "arrow": true,
+          "ladder": {
+            "words": ["suji"],
+            "look": {
+              "target": "release-screen",
+              "text": "おくの かべを 見ましょう。"
+            },
+            "near": "大きい 画面を クリックしましょう。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:release-screen"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "release-screen"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "あなたの IDOの 数字です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "これは、作り物の 数です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "どこで 人が 減ったか、見ましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "ido-release",
+          "mode": "kazu"
+        },
+        {
+          "t": "choice",
+          "prompt": "最後まで 読まなかった 人は、どこの 人が 多いですか。",
+          "options": [
+            {
+              "text": "日本に 住む 人",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。日本に 住む 人は、10人の 中で 9人が 読みました。もう 一度 考えましょう。"
+                }
+              ]
+            },
+            {
+              "text": "ほかの 国から 来た 人",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。だから IDOは、はじめに 国と 年を 聞きます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "出した あとも、数字を 見て 直します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "直す 所を 1つ 選びましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "正解は 1つでは ありません。"
+        },
+        {
+          "t": "panel",
+          "id": "ido-release",
+          "mode": "naosu"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "数字を 見て、自分で 決めましたね。"
+        },
+        {
+          "t": "tip",
+          "id": "kaizen"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "ido-release-suji",
+          "title": "出した あと",
+          "text": "数字を 見る → どこで 人が 減ったか 見つける → 直す 所を 1つ 選ぶ → 次の 週の 数字を 見る。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "次は、大阪城を 見に 行こう！"
+        }
+      ]
+    },
+    {
+      "id": "s02-shiru",
+      "chapter": 2,
+      "title": "知らない シール",
+      "scene": "osaka-castle",
+      "spawn": "gate",
+      "words": ["ayashii", "mitsukeru", "shiraseru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "自分の 立て札が 立って いますね。"
+        },
+        {
+          "t": "objective",
+          "text": "入口の 立て札を 見よう",
+          "target": "ido-sign",
+          "arrow": true,
+          "ladder": {
+            "words": ["mitsukeru"],
+            "look": {
+              "target": "ido-sign",
+              "text": "門の 右の 前を 見ましょう。"
+            },
+            "near": "QRの 立て札を クリックしましょう。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:ido-sign"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "ido-sign"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "choice",
+          "prompt": "立て札に、前と ちがう 所が あります。どこですか。",
+          "options": [
+            {
+              "text": "立て札の 名前が ない",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。上に 名前が あります。QRを よく 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "QRの 上に シールが ある",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。だれかが、ちがう QRの シールを はりました。"
+                }
+              ]
+            },
+            {
+              "text": "立て札が 2つ ある",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。立て札は 1つです。QRを よく 見ましょう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "choice",
+          "prompt": "この シールの QRを 読むと、何が 危ないですか。",
+          "options": [
+            {
+              "text": "にせ物の ページで、カードの 番号を 聞かれるかも しれない",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。読まないで、すぐ 伝えましょう。"
+                }
+              ]
+            },
+            {
+              "text": "スマホの 電池が なくなるかも しれない",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。どんな ページが 開くか、考えましょう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 伝えよう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["tsutaeru"],
+            "look": {
+              "target": "hendy",
+              "text": "広場の 左を 見ましょう。"
+            },
+            "near": "ヘンディさんを クリックしましょう。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "qr-seal"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "チームの みんなにも 知らせましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "nmchat",
+          "mode": "post:qr-seal"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "写真を 撮ってから、シールを 取ります。"
+        },
+        {
+          "t": "focus",
+          "target": "ido-sign"
+        },
+        {
+          "t": "sfx",
+          "id": "shutter"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "fx",
+          "id": "seal-off"
+        },
+        {
+          "t": "sfx",
+          "id": "page"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "もとの QRに 戻りました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "ido-release-seal",
+          "title": "知らない シール",
+          "text": "読まない → 先輩に 伝える → チームに 知らせる → 写真を 撮ってから 取る。立て札は、出した あとも 見に 行く。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "すぐ 伝えたので、みんなが 安心です。"
+        }
+      ]
+    },
+    {
+      "id": "s03-hanashi",
+      "chapter": 3,
+      "title": "社長の おわりの 話",
+      "scene": "meeting-room",
+      "spawn": "my-seat",
+      "words": ["ses", "jutakukaihatsu", "jishakaihatsu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "入社式の 話を おぼえて いますか。"
+        },
+        {
+          "t": "focus",
+          "target": "compe-shacho"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "社長から、おわりの 話が あります。"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "shacho-owari"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "信頼が、たくさん ふえましたね！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-owari",
+      "chapter": 4,
+      "title": "3つの 働き方",
+      "scene": "meeting-room",
+      "spawn": "my-seat",
+      "words": ["riyu", "keiken"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "カードを、2つの 箱に 分けましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "kisha-board"
+        },
+        {
+          "t": "panel",
+          "id": "furikaeri",
+          "mode": "owari"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "最後に、自分の 言葉で 書きましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "wrap-report",
+          "mode": "hatarakikata"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "自分の 理由が ありますね。"
+        },
+        {
+          "t": "fx",
+          "id": "compe-owari"
+        },
+        {
+          "t": "focus",
+          "target": "compe-screen"
+        },
+        {
+          "t": "sfx",
+          "id": "cheer"
+        },
+        {
+          "t": "pause",
+          "ms": 2200
+        },
+        {
+          "t": "fx",
+          "id": "compe-clap"
+        },
+        {
+          "t": "sfx",
+          "id": "clap"
+        },
+        {
+          "t": "focus",
+          "target": "compe-audience"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "たくさんの 仕事が できましたね！"
+        },
+        {
+          "t": "face",
+          "expr": "happy",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "これからも、いっしょに 作りましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "ido-release-hataraki",
+          "title": "3つの 働き方",
+          "text": "SES・受託開発・自社開発。どれにも、いい 所と 気を つける 所が ある。好きな 理由を「〜からです。」で 言う。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "授業では、ペアで 話しましょう。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "全部の 仕事、おつかれさまでした！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

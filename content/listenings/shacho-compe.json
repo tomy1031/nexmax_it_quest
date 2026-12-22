@@ -1,0 +1,336 @@
+{
+  "$comment": "社内コンペの 朝の 社長の 話（docs/design/19_案件の構成.md §26-2・§26-8）。入社式の 社長の 話（shacho-speech）と 同じ 形。聞いて 分かった ことを、次の 場面の「山田さんの 発表に 何が ないか」と 発表の 紙で 使う。 全部の 文で、聞こえた 言葉を キーボードで 入れる。絵は 打った あとの 確認。「どう しますか」は 次の 仕事に 効く 文だけ（1本に 2問まで。tomy さん 2026-12-22）。",
+  "id": "shacho-compe",
+  "title": "社長が 見る こと",
+  "focus": "社長は、発表の 何を 見ますか。3つ あります。",
+  "participants": [
+    {
+      "id": "matsui",
+      "name": "松井社長",
+      "voice": "Charon"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "matsui",
+      "text": "今日は、1人ずつ 発表します。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "わたしは、3つの ことを 見ます。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "1つ目は、だれに 来て ほしいかです。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "2つ目は、値段と その 理由です。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "3つ目は、自分の 言葉で 話す ことです。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "だから、紙は 見ないで ください。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "質問には、先に 答えを 言います。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "まちがえても、大丈夫です。"
+    }
+  ],
+  "keywords": [
+    "今日",
+    "1人ずつ",
+    "発表",
+    "わたし",
+    "3つ",
+    "見ます",
+    "1つ目",
+    "だれに",
+    "来て",
+    "ほしい",
+    "2つ目",
+    "値段",
+    "理由",
+    "3つ目",
+    "自分",
+    "言葉",
+    "話す",
+    "だから",
+    "紙",
+    "見ないで",
+    "質問",
+    "先に",
+    "答え",
+    "言います",
+    "まちがえても",
+    "大丈夫"
+  ],
+  "preOpen": ["です", "ます", "ください"],
+  "sounds": [
+    ["1人ずつ", "ひとりずつ"],
+    ["3つ", "みっつ"],
+    ["1つ目", "ひとつめ"],
+    ["2つ目", "ふたつめ"],
+    ["3つ目", "みっつめ"]
+  ],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "発表",
+      "en": "presentation"
+    },
+    {
+      "word": "値段",
+      "en": "price"
+    },
+    {
+      "word": "理由",
+      "en": "reason"
+    },
+    {
+      "word": "質問",
+      "en": "question"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "発表",
+        "en": "presentation"
+      },
+      {
+        "word": "理由",
+        "en": "reason"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "minna",
+              "label": "みんなで いっしょに 話す",
+              "icons": ["🧍", "🧍", "🧍", "🎤"]
+            },
+            {
+              "id": "hitori",
+              "label": "1人で 話す",
+              "icons": ["🧍", "🎤"]
+            },
+            {
+              "id": "kaku",
+              "label": "紙に 書いて 出す",
+              "icons": ["📄", "✍️"]
+            }
+          ],
+          "answer": "hitori"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "three",
+              "label": "3つ",
+              "icons": ["⭐", "⭐", "⭐"]
+            },
+            {
+              "id": "five",
+              "label": "5つ",
+              "icons": ["⭐", "⭐", "⭐", "⭐", "⭐"]
+            },
+            {
+              "id": "one",
+              "label": "1つ",
+              "icons": ["⭐"]
+            }
+          ],
+          "answer": "three"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "nedan",
+              "label": "値段",
+              "icons": ["🎟️", "💴"]
+            },
+            {
+              "id": "chizu",
+              "label": "場所",
+              "icons": ["🗺️", "📍"]
+            },
+            {
+              "id": "dare",
+              "label": "来て ほしい 人",
+              "icons": ["👪", "❓"]
+            }
+          ],
+          "answer": "dare"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "nedan",
+              "label": "値段と 理由",
+              "icons": ["🎟️", "💴", "❓"]
+            },
+            {
+              "id": "hito",
+              "label": "お客さん",
+              "icons": ["👪"]
+            },
+            {
+              "id": "hobi",
+              "label": "ごほうび",
+              "icons": ["🏅"]
+            }
+          ],
+          "answer": "nedan"
+        },
+        "action": {
+          "question": "「値段は 1000円です。」と 言いました。次に 何を 言いますか。",
+          "options": [
+            {
+              "text": "自分の 名前"
+            },
+            {
+              "text": "おわりの 言葉"
+            },
+            {
+              "text": "その 値段の 理由",
+              "correct": true
+            }
+          ],
+          "ok": "正解！ 値段の あとに、理由を 言います。",
+          "ng": "不正解。値段の あとに、理由を 言います。"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "yomu",
+              "label": "紙を 読む",
+              "icons": ["📄", "👀"]
+            },
+            {
+              "id": "jibun",
+              "label": "自分で 話す",
+              "icons": ["🧑", "💬"]
+            },
+            {
+              "id": "robot",
+              "label": "ロボットが 話す",
+              "icons": ["🤖", "💬"]
+            }
+          ],
+          "answer": "jibun"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kaku",
+              "label": "紙に 書く",
+              "icons": ["📄", "✍️"]
+            },
+            {
+              "id": "yomu",
+              "label": "紙を 見る",
+              "icons": ["📄", "👀"]
+            },
+            {
+              "id": "minai",
+              "label": "紙を 見ない",
+              "icons": ["📄", "🙅"]
+            }
+          ],
+          "answer": "minai"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "damaru",
+              "label": "何も 言わない",
+              "icons": ["🤐"]
+            },
+            {
+              "id": "kotae",
+              "label": "すぐ 答える",
+              "icons": ["🙋", "💬"]
+            },
+            {
+              "id": "kaeru",
+              "label": "帰る",
+              "icons": ["🚪", "🚶"]
+            }
+          ],
+          "answer": "kotae"
+        },
+        "action": {
+          "question": "「だれが 買いますか。」と 聞かれました。はじめに 何と 言いますか。",
+          "options": [
+            {
+              "text": "「いろいろ 考えました。」"
+            },
+            {
+              "text": "「きれいだからです。」"
+            },
+            {
+              "text": "「家族です。」",
+              "correct": true
+            }
+          ],
+          "ok": "正解！ 先に 短く 答えて、次に 理由を 言います。",
+          "ng": "不正解。先に「家族です。」と 答えます。"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "komaru",
+              "label": "こまる",
+              "image": "/img/words/komaru.webp"
+            },
+            {
+              "id": "abunai",
+              "label": "あぶない",
+              "image": "/img/words/abunai.webp"
+            },
+            {
+              "id": "ok",
+              "label": "大丈夫",
+              "image": "/img/words/daijobu.webp"
+            }
+          ],
+          "answer": "ok"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "ido-compe-shacho",
+    "title": "社長が 見る こと",
+    "text": "①だれに 来て ほしいか ②値段と その 理由 ③自分の 言葉。紙は 見ない。質問には、先に 答えを 言う。"
+  }
+}
