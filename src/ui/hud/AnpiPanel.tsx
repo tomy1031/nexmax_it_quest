@@ -45,7 +45,7 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="pop text-ink flex h-[min(84vh,640px)] w-full max-w-4xl overflow-hidden rounded-[28px] border-[3px] border-[#e6d2ae] bg-[#fffef8] shadow-[0_18px_44px_rgba(74,52,38,0.2)]"
+      className="pop text-ink flex h-[min(84vh,var(--panel-h),640px)] w-full max-w-4xl overflow-hidden rounded-[28px] border-[3px] border-[#e6d2ae] bg-[#fffef8] shadow-[0_18px_44px_rgba(74,52,38,0.2)]"
       data-testid="anpi"
       data-state={sent ? "sent" : "write"}
     >

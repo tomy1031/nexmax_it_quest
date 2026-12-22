@@ -100,13 +100,13 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-stretch justify-center bg-[#3b2c23]/45 p-1 sm:p-2"
+      className="pointer-events-auto fixed inset-0 z-20 flex items-stretch justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-2 sm:pb-2"
       data-testid="minutes"
       data-phase={phase}
     >
       <div className="pop flex w-full max-w-[1400px] flex-col overflow-hidden rounded-[22px] border-[3px] border-[#c9d6cf] bg-[#fbfaf6] text-[#2b2420] shadow-2xl">
         {/* 上の 帯（濃い 地に 白い 字） */}
-        <div className="flex flex-wrap items-center gap-3 bg-[#2f5d50] py-2.5 pr-36 pl-4 text-white">
+        <div className="flex flex-wrap items-center gap-3 bg-[#2f5d50] px-4 py-2.5 text-white">
           <span className="text-2xl" aria-hidden>
             📝
           </span>

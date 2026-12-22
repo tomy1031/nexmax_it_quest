@@ -97,13 +97,15 @@ function Frame({
   return (
     <div
       className={`pop flex w-full flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl ${
-        wide ? "h-[min(96vh,720px)] max-w-6xl" : "max-h-[96vh] max-w-3xl"
+        wide
+          ? "h-[min(96vh,var(--panel-h),720px)] max-w-6xl"
+          : "max-h-[min(96vh,var(--panel-h))] max-w-3xl"
       }`}
       data-testid={testId}
       {...attrs}
     >
       <header
-        className="flex shrink-0 items-center gap-3 px-4 py-2 text-white sm:pr-36"
+        className="flex shrink-0 items-center gap-3 px-4 py-2 text-white"
         style={{ background: NAVY }}
       >
         <span aria-hidden className="text-2xl">

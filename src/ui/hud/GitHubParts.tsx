@@ -13,7 +13,7 @@ import { ROW_COLOR, SIGN_COLOR, type DiffLine, type DiffSign } from "@/ui/hud/gi
 export function GhTopBar({ repo, prCount }: { repo: string; prCount: number }) {
   return (
     <>
-      <header className="flex flex-wrap items-center gap-3 bg-[#24292f] px-4 py-2.5 text-white sm:pr-36">
+      <header className="flex flex-wrap items-center gap-3 bg-[#24292f] px-4 py-2.5 text-white">
         <span aria-hidden className="text-2xl">
           🐙
         </span>

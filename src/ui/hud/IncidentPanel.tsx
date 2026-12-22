@@ -67,14 +67,14 @@ export function IncidentPanel({ mode: rawMode, onDone }: { mode: string; onDone:
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-1 sm:p-2"
+      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-2 sm:pb-2"
       data-testid="incident"
       data-mode={mode}
       data-done={done}
     >
       <div className="glass pop text-ink flex h-full w-full flex-col overflow-hidden rounded-[20px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl">
-        {/* パソコンの 上バー（右上の メニュー ボタンと 重ならない ように 右を あける） */}
-        <header className="flex flex-wrap items-center gap-2.5 border-b-2 border-[#efe2c6] bg-[#235d6e] px-4 py-1.5 text-white sm:pr-36">
+        {/* パソコンの 上バー */}
+        <header className="flex flex-wrap items-center gap-2.5 border-b-2 border-[#efe2c6] bg-[#235d6e] px-4 py-1.5 text-white">
           <span className="rounded-full bg-[#b3261e] px-3 py-0.5 text-sm font-extrabold text-white">
             {fixed ? "🟢" : "🚨"} <RubyText text={t("incident.app")} />
           </span>

@@ -85,10 +85,12 @@ export function DialogueAudioButton() {
         data-dialogue-audio-control=""
         data-testid="hud-dialogue-audio"
         onClick={() => setEnabled(!enabled)}
-        className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-extrabold whitespace-nowrap shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] ${enabled ? "border-[#abe0c6] bg-[#e5f8ee] text-[#075338]" : "border-[#ded0bb] bg-[#fffbef] text-[#523b2f]"}`}
+        className={`inline-flex h-11 shrink-0 items-center gap-1 rounded-full border px-2 py-0 font-extrabold whitespace-nowrap shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] max-[359px]:px-1.5 sm:gap-1.5 sm:px-2.5 ${enabled ? "border-[#abe0c6] bg-[#e5f8ee] text-[#075338]" : "border-[#ded0bb] bg-[#fffbef] text-[#523b2f]"}`}
       >
         <svg
           aria-hidden="true"
+          // ふりがなの 分だけ 漢字が 下に 寄るので、印も 漢字の 高さに そろえる。いちばん せまい スマホ（320）では 印を 省いて 1段に おさめる
+          className="relative top-[0.15em] max-[359px]:hidden"
           width="16"
           height="16"
           viewBox="0 0 24 24"
@@ -105,20 +107,21 @@ export function DialogueAudioButton() {
             <path d="m16 10 4 4m0-4-4 4" />
           )}
         </svg>
-        <span className="flex flex-col items-start gap-1 text-sm leading-none">
+        {/* 1段に おさめる（2段に すると 右上の 帯が 太く なる）。スマホの 幅で 音なしの ときは、ON・OFF の 札を 省く */}
+        <span className="text-sm leading-none">
           <RubyText text={t("hud.dialogueAudio")} />
-          {!sound && (
-            <span className="text-[10px]">
-              <RubyText text={t("hud.dialogueAudioMuted")} />
-            </span>
-          )}
         </span>
         <span
           aria-hidden="true"
-          className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none tracking-wider text-white ${enabled ? "bg-[#137052]" : "bg-[#6c594b]"}`}
+          className={`relative top-[0.2em] rounded-full px-1.5 py-0.5 text-[10px] leading-none tracking-wider text-white ${enabled ? "bg-[#137052]" : "bg-[#6c594b]"} ${sound ? "" : "hidden sm:inline"}`}
         >
           {enabled ? "ON" : "OFF"}
         </span>
+        {!sound && (
+          <span className="text-[11px] leading-none">
+            <RubyText text={t("hud.dialogueAudioMuted")} />
+          </span>
+        )}
       </button>
       <button
         type="button"
@@ -127,7 +130,7 @@ export function DialogueAudioButton() {
         data-testid="hud-speak-speed"
         data-speed={speakSpeed}
         onClick={() => setSettings({ speakSpeed: nextSpeakSpeed(speakSpeed) })}
-        className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[#235d6e] bg-[#235d6e] px-2.5 py-1 text-xs font-black whitespace-nowrap text-white shadow-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b]"
+        className="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-[#235d6e] bg-[#235d6e] px-2 py-1 text-xs font-black whitespace-nowrap text-white shadow-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] max-[359px]:px-1.5 sm:px-2.5"
       >
         {formatSpeed(speakSpeed)}
       </button>

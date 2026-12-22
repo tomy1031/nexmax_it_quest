@@ -372,7 +372,7 @@ export function TesterReportPanel({
         data-step={step}
       >
         <div
-          className={`glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${step === "approach-ok" ? "pretty-scroll max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : ""}`}
+          className={`glass-rainbow pop text-ink flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${step === "approach-ok" ? "pretty-scroll max-h-[var(--panel-h)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : ""}`}
         >
           {/* ヘッダー */}
           <div className="flex flex-wrap items-center justify-between gap-2">

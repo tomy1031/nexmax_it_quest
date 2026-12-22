@@ -3,6 +3,7 @@ import { ADMIN_STAGES } from "@/app/admin/stages";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { GameIcon } from "@/ui/GameIcon";
 import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
@@ -39,11 +40,14 @@ export function StagePlayControls({
     <div className="flex min-w-0 flex-col gap-2">
       <button
         type="button"
-        className={
-          optional
-            ? "btn btn-sub min-h-12 w-full gap-2 py-2.5 text-left disabled:opacity-60"
-            : "btn btn-gold min-h-12 w-full gap-2 py-2.5 text-left disabled:opacity-60"
-        }
+        // まだ 開いて いない ときは、うすい 金色では なく 平らな 灰色と 鍵の 印に する（押せる ように 見せない）
+        className={`btn min-h-12 w-full gap-2 py-2.5 text-left ${
+          unlocked
+            ? optional
+              ? "btn-sub"
+              : "btn-gold"
+            : "border-2 border-dashed border-[#c9bfb3] bg-[#7d7269] text-white disabled:opacity-100"
+        }`}
         disabled={!unlocked}
         aria-describedby={describedBy}
         onClick={() => onPlay(resume?.id)}
@@ -52,7 +56,11 @@ export function StagePlayControls({
         data-testid={`${stageId}-${resume && !optional ? "continue" : "start"}`}
         data-resume-section={resume?.id}
       >
-        <IconPlay className="h-5 w-5 shrink-0" />
+        {unlocked ? (
+          <IconPlay className="h-5 w-5 shrink-0" />
+        ) : (
+          <GameIcon name="lock" className="h-5 w-5 shrink-0" />
+        )}
         <span className="min-w-0">
           <span className="block font-extrabold">
             <RubyText text={t(resume ? "select.continue" : startKey)} />

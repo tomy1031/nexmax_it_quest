@@ -24,7 +24,7 @@ export function WordCheck() {
   const sectionId = usePlay((s) => s.sectionId);
   if (!ids || ids.length === 0) return null;
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-2 sm:p-4">
+    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 px-2 pt-[var(--hud-bar)] pb-2 sm:px-4 sm:pb-4">
       <CheckCard key={`${sectionId}:${ids.join(",")}`} ids={ids} />
     </div>
   );

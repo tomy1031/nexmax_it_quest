@@ -111,7 +111,8 @@ export function Panels() {
     return <SeiriPanel key={panel.mode} mode={panel.mode ?? "board"} onDone={close} />;
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3"
+      // 上は 右上の ボタン（読み上げ・日報・メニュー）の 1段ぶん あける。パネルの 中身に ボタンが 重ならない
+      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 px-3 pt-[var(--hud-bar)] pb-3 [&>[data-testid=avatar-editor]]:max-h-[var(--panel-h)]"
       data-route-quiz-overlay={isNavigation ? "" : undefined}
     >
       {panel.id === "nmchat" && (

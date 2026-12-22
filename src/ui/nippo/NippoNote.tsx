@@ -62,14 +62,14 @@ export function NippoButton() {
   return (
     <button
       type="button"
-      className="btn btn-ghost pointer-events-auto px-3"
+      className="btn btn-ghost pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[359px]:px-2 max-[359px]:text-sm"
       onClick={() => {
         playSfx("click");
         openNippo("hud");
       }}
       data-testid="hud-nippo"
     >
-      <IconMemo className="h-5 w-5" />
+      <IconMemo className="hidden h-5 w-5 sm:block" />
       <RubyText text={t("nippoDay.button")} />
     </button>
   );

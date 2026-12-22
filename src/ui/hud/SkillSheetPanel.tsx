@@ -241,7 +241,7 @@ export function SkillSheetPaper({
 export function SkillSheetPanel({ mode, onDone }: { mode?: string; onDone: () => void }) {
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-1 sm:p-3"
+      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3"
       data-testid="skillsheet"
       data-mode={mode === "write" ? "write" : "example"}
     >
