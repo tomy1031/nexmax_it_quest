@@ -393,6 +393,11 @@ function StageSelectView() {
   const kyuryoOpen = isOpen("kyuryo");
   const ameOpen = isOpen("ame");
   const homeOpen = isOpen("kaerimichi");
+  // 上級は きほんを クリアすると 開く。前に 上級を 始めた 人は、そのまま 続けられる
+  const advOpen = (basic: string, adv: string) => {
+    const a = savedStages[adv];
+    return unlockParam || Boolean(savedStages[basic]?.cleared || a?.section || a?.cleared);
+  };
   const advCleared = Boolean(savedStages["lunch-adv"]?.cleared);
   const nomikaiAdvCleared = Boolean(savedStages["nomikai-adv"]?.cleared);
   const denwaAdvCleared = Boolean(savedStages["denwa-adv"]?.cleared);
@@ -1723,7 +1728,7 @@ function StageSelectView() {
                   {tab === "life" && (
                     <AdvancedStageCard
                       id="lunch-adv"
-                      unlocked={unlockParam || Boolean(savedStages.lunch?.cleared)}
+                      unlocked={advOpen("lunch", "lunch-adv")}
                       cleared={advCleared}
                       stars={savedStages["lunch-adv"]?.stars}
                     />
@@ -1791,7 +1796,7 @@ function StageSelectView() {
                   {tab === "nomikai" && (
                     <AdvancedStageCard
                       id="nomikai-adv"
-                      unlocked={unlockParam || Boolean(savedStages.nomikai?.cleared)}
+                      unlocked={advOpen("nomikai", "nomikai-adv")}
                       cleared={nomikaiAdvCleared}
                       stars={savedStages["nomikai-adv"]?.stars}
                     />
@@ -2089,7 +2094,7 @@ function StageSelectView() {
                   {tab === "denwa" && (
                     <AdvancedStageCard
                       id="denwa-adv"
-                      unlocked={unlockParam || Boolean(savedStages.denwa?.cleared)}
+                      unlocked={advOpen("denwa", "denwa-adv")}
                       cleared={denwaAdvCleared}
                       stars={savedStages["denwa-adv"]?.stars}
                     />
@@ -2137,7 +2142,7 @@ function StageSelectView() {
                   {tab === "shitsumon" && (
                     <AdvancedStageCard
                       id="shitsumon-adv"
-                      unlocked={unlockParam || Boolean(savedStages.shitsumon?.cleared)}
+                      unlocked={advOpen("shitsumon", "shitsumon-adv")}
                       cleared={shitsumonAdvCleared}
                       stars={savedStages["shitsumon-adv"]?.stars}
                     />
@@ -2414,7 +2419,7 @@ function StageSelectView() {
                   {tab === 3 && (
                     <AdvancedStageCard
                       id="stage3-adv"
-                      unlocked={unlockParam || Boolean(savedStages.stage3?.cleared)}
+                      unlocked={advOpen("stage3", "stage3-adv")}
                       cleared={stage3AdvCleared}
                       stars={savedStages["stage3-adv"]?.stars}
                     />

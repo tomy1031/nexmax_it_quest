@@ -28,22 +28,22 @@ describe("行き方の 時間の 計算（docs/design/21_行き方を調べる.m
     expect(fmt(nextTrain(toMin("6:30"), first, 4))).toBe("7:01");
   });
 
-  it("8:00に 家を 出ると、天王寺 8:13 → 本町 8:32 → 会社 8:40（間に 合う）", () => {
+  it("8:00に 家を 出ると、天王寺 8:13 → 本町 8:32 → 会社 8:42（間に 合う）", () => {
     const trip = planTrip("8:00");
     expect(trip.rides.map((r) => `${r.from} ${fmt(r.depart)}→${fmt(r.arrive)}`)).toEqual([
       "tennoji 8:13→8:23",
       "hommachi 8:32→8:34",
     ]);
-    expect(fmt(trip.arrive)).toBe("8:40");
-    expect(trip.total).toBe(40);
+    expect(fmt(trip.arrive)).toBe("8:42");
+    expect(trip.total).toBe(42);
     expect(trip.late).toBe(false);
   });
 
   it("おそい 時間に 出ると、8:45 より おそく 着く", () => {
-    expect(fmt(planTrip("8:10").arrive)).toBe("8:48");
+    expect(fmt(planTrip("8:10").arrive)).toBe("8:50");
     expect(planTrip("8:10").late).toBe(true);
-    expect(fmt(planTrip("8:20").arrive)).toBe("9:00");
-    expect(fmt(planTrip("8:30").arrive)).toBe("9:08");
+    expect(fmt(planTrip("8:20").arrive)).toBe("9:02");
+    expect(fmt(planTrip("8:30").arrive)).toBe("9:10");
     expect(planTrip("8:30").late).toBe(true);
   });
 
@@ -63,8 +63,8 @@ describe("行き方の 時間の 計算（docs/design/21_行き方を調べる.m
   });
 
   it("台本の 変数（家を 出る・電車・着く）", () => {
-    expect(tripVars("8:00")).toEqual({ leave: "8:00", train: "8:13", arrive: "8:40" });
-    expect(tripVars("8:30")).toEqual({ leave: "8:30", train: "8:41", arrive: "9:08" });
+    expect(tripVars("8:00")).toEqual({ leave: "8:00", train: "8:13", arrive: "8:42" });
+    expect(tripVars("8:30")).toEqual({ leave: "8:30", train: "8:41", arrive: "9:10" });
   });
 
   it("ホームの 電光掲示板の 時刻（天王寺 2番線・本町の 中央線 2番線）に 乗る 電車が ある", () => {

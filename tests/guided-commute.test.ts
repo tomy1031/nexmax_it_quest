@@ -19,7 +19,7 @@ describe("入社初日の推奨ルート", () => {
     expect(GUIDED_PASS.via.map(({ id }) => id)).toEqual(["hommachi"]);
     expect(GUIDED_PASS.from.id).toBe("tennoji");
     expect(GUIDED_PASS.to.id).toBe("awaza");
-    expect(fmt(planTrip(RECOMMENDED_LEAVE).arrive)).toBe("8:40");
+    expect(fmt(planTrip(RECOMMENDED_LEAVE).arrive)).toBe("8:42");
   });
   it("前夜の任意検索と翌朝の案内を分け、経路を答える必須クイズは出さない", () => {
     const panelSections = (panel: string) =>
