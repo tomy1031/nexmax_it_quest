@@ -623,10 +623,10 @@ export function AvatarEditor({
       setAvatar({ outfit: plazaLook(saved).outfit });
   }, [mode, inStage, setAvatar]);
 
-  // 入社式の 朝（mode="today"）は 服タブから 開く（e2e と 流れに 合わせる）。自由着がえは おすすめから！
+  // どちらの 開き方でも「おすすめ」から（tomy さん 2026-12-22 の 画面共有レビュー）
   const [ready, setReady] = useState(false);
-  const [cat, setCat] = useState<Category>(mode === "today" ? "outfit" : "presets");
-  const [sub, setSub] = useState<SubTab>(mode === "today" ? "outfit" : "presets");
+  const [cat, setCat] = useState<Category>("presets");
+  const [sub, setSub] = useState<SubTab>("presets");
   const [hairGroup, setHairGroup] = useState<HairGroup>("all");
   const [backdrop, setBackdrop] = useState<BackdropId>("rainbow");
   const [pose, setPose] = useState<ChibiMotion>("idle");

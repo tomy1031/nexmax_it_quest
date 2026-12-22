@@ -280,6 +280,8 @@ export function NMChat({
                         const is15MinLine = isNightFocus && isNightMsg && j === 1;
                         const isNoticeHeading = isMorningFocus && isNoticeMsg && j === 1;
                         const mutedInFocusedNight = isNightFocus && isNightMsg && !is15MinLine;
+                        // お知らせの 大事な こと（■ の 行: 日時・場所・駅・服・定期券）は 色を つける
+                        const isKeyPoint = isNoticeMsg && l.startsWith("■");
                         return (
                           <p
                             key={j}
@@ -295,9 +297,11 @@ export function NMChat({
                                 ? "my-1.5 rounded-xl border-2 border-[#d9534f] bg-[#fff1ee] px-3 py-1 text-lg font-black text-[#9b1c1c] sm:text-xl"
                                 : isNoticeHeading
                                   ? "my-1 inline-block rounded-lg bg-[#e6f4f7] px-2.5 py-0.5 text-lg font-black text-[#174b57] sm:text-xl"
-                                  : mutedInFocusedNight
-                                    ? "text-cocoa/75 text-base font-medium sm:text-lg"
-                                    : "text-base font-medium sm:text-lg"
+                                  : isKeyPoint
+                                    ? "my-1 rounded-lg border-l-4 border-[#e0892b] bg-[#fff1d6] px-2.5 text-base font-extrabold text-[#8a3b0c] sm:text-lg"
+                                    : mutedInFocusedNight
+                                      ? "text-cocoa/75 text-base font-medium sm:text-lg"
+                                      : "text-base font-medium sm:text-lg"
                             }`}
                           >
                             <GlossText text={l} />

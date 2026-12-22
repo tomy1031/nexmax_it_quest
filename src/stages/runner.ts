@@ -111,7 +111,6 @@ export class StageRunner {
 
   async run(): Promise<void> {
     const { stage } = this.opts;
-    resetStageScore(stage.id);
     usePlay.setState({ ...initialPlay, stageId: stage.id, stageDay: stage.day ?? null });
     let index = Math.max(
       0,
@@ -120,6 +119,7 @@ export class StageRunner {
     // 最初の場面から始めるときは、前に遊んだときの 持ち物（定期券など）を消す
     // （「最初から」で定期券が残り、券売機で チャージしか えらべなかった。tomy さん 2026-11-23）
     if (index === 0) {
+      resetStageScore(stage.id);
       if (!isOptionalStageExperience(stage.id)) useGame.getState().resetRun();
       if (useGame.getState().stages[stage.id]?.skippedExperiences?.length)
         useGame.getState().setSkippedExperiences(stage.id, []);

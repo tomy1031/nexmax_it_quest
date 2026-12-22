@@ -344,6 +344,8 @@ interface PersistedState {
    * 無くて よい 項目（古い 保存でも 壊れない）。
    */
   cheered?: string[];
+  /** 遊んで いる とちゅうの ステージの 成績（星を 決める。src/lib/stage-stars.ts）。 */
+  stageScores?: Record<string, { score: number; total: number }>;
 }
 
 interface GameState extends PersistedState {
@@ -627,6 +629,7 @@ export const useGame = create<GameState>()(
         retry: s.retry,
         wrapReports: s.wrapReports,
         cheered: s.cheered,
+        stageScores: s.stageScores,
       }),
     },
   ),

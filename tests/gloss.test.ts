@@ -36,6 +36,7 @@ const dir = (d: string) =>
 const LEARNER_FILES = [
   ...dir("content/stages"),
   "content/tips.json",
+  "content/whys.json",
   "content/nmchat.json",
   "content/ui.json",
   "content/bug-tasks.json",
