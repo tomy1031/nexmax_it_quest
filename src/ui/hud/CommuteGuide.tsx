@@ -1,4 +1,5 @@
 import {
+  useEffect,
   Fragment,
   useLayoutEffect,
   useRef,
@@ -76,12 +77,29 @@ export function CommuteGuide({
       setRoute(found);
       setSelected(false);
       requestAnimationFrame(() => {
-        if (primaryScroll.current) primaryScroll.current.scrollTop = 0;
-        if (itineraryScroll.current) itineraryScroll.current.scrollTop = 0;
         result.current?.focus({ preventScroll: true });
       });
     }
   };
+
+  // 経路が 出たら、乗る → 乗りかえる → 降りる が はじめから 見える 所まで 送る。
+  // 移動手段の ボタンと 入力の 欄が 上に あるので、送らないと 横に 広い 画面では 最初の 1駅しか 見えない。
+  const shownRouteId = mode === "train" ? route?.id : undefined;
+  useEffect(() => {
+    const layout = primaryScroll.current;
+    if (!shownRouteId || !layout) return;
+    if (itineraryScroll.current) itineraryScroll.current.scrollTop = 0;
+    const heading = layout.querySelector(".nav-step-heading");
+    // せまい 画面（地図が 上・経路が 下）は、地図が 見える 先頭の まま
+    const wide = window.matchMedia("(min-width: 39.01rem)").matches;
+    layout.scrollTop =
+      wide && heading
+        ? layout.scrollTop +
+          heading.getBoundingClientRect().top -
+          layout.getBoundingClientRect().top -
+          8
+        : 0;
+  }, [shownRouteId]);
 
   const pick = () => {
     searchTrain(t("nav.placeholder"));
@@ -137,9 +155,17 @@ export function CommuteGuide({
   const suggested = matchesPracticeDestination(query);
   const wrongMode = mode !== "train";
   const activeRoute = mode === "train" ? route : undefined;
-  const originLabel = t(evening || referenceOnly ? "nav.originHome" : "nav.originCurrent", {
-    station: PRACTICE_ROUTE.pass.from.name,
-  });
+  // 出発する 所。前の 日の 夜は 自宅（天王寺駅まで 歩く）。朝は 天王寺駅。
+  // メニューから 開いた 地図は どこで 開くか 分からないので「現在地」と 言わない。
+  const originAt = evening ? "home" : referenceOnly ? "reference" : "station";
+  const originLabel = t(
+    originAt === "home"
+      ? "nav.originHome"
+      : originAt === "station"
+        ? "nav.originCurrent"
+        : "nav.stationNamed",
+    { station: PRACTICE_ROUTE.pass.from.name },
+  );
 
   return (
     <div
@@ -279,7 +305,9 @@ export function CommuteGuide({
                     <RubyText text={originLabel} />
                   </strong>
                   <small>
-                    <RubyText text={t("nav.autoOrigin")} />
+                    <RubyText
+                      text={t(originAt === "reference" ? "nav.origin" : "nav.autoOrigin")}
+                    />
                   </small>
                 </div>
                 <div className="nav-dest-row">
@@ -404,11 +432,11 @@ export function CommuteGuide({
                     />
                   </span>
                 </div>
-                <RouteDetails route={activeRoute} />
+                <RouteDetails route={activeRoute} fromHome={originAt === "home"} />
               </>
             )}
           </div>
-          <NavigationMap route={activeRoute} referenceOnly={referenceOnly || evening} />
+          <NavigationMap route={activeRoute} originAt={originAt} />
         </div>
         <footer className="nav-bottom">
           <button
@@ -509,11 +537,26 @@ function StationName({ station, lines = [] }: { station: Station; lines?: Ride["
   );
 }
 
-function RouteDetails({ route }: { route: PracticeRoute }) {
+function RouteDetails({ route, fromHome }: { route: PracticeRoute; fromHome: boolean }) {
   const last = route.rides.at(-1);
   return (
     <section className="nav-details" data-testid="nav-details" aria-label={t("nav.results")}>
       <ol className="nav-itinerary">
+        {fromHome && route.rides[0] && (
+          <>
+            <li className="nav-itinerary-point nav-itinerary-home" data-step="home">
+              <strong>
+                <RubyText text={t("nav.home")} />
+              </strong>
+              <span className="nav-itinerary-role">
+                <RubyText text={t("nav.origin")} />
+              </span>
+            </li>
+            <li className="nav-itinerary-walk" data-step="walk-home">
+              <RubyText text={t("nav.walkToStation", { station: route.rides[0].from.name })} />
+            </li>
+          </>
+        )}
         {route.rides.map(({ line, from, stations }, index) => {
           const previous = route.rides[index - 1];
           return (
@@ -525,7 +568,11 @@ function RouteDetails({ route }: { route: PracticeRoute }) {
               >
                 <StationName station={from} />
                 <span className="nav-itinerary-role">
-                  <RubyText text={t(previous ? "nav.transferLabel" : "nav.origin")} />
+                  <RubyText
+                    text={t(
+                      previous ? "nav.transferLabel" : fromHome ? "nav.getOnHere" : "nav.origin",
+                    )}
+                  />
                 </span>
               </li>
               <li

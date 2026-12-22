@@ -548,6 +548,20 @@
   content: "";
 }
 
+.nav-itinerary-home::before,
+.nav-itinerary-walk[data-step="walk-home"]::before {
+  border-left: 0.18rem dashed #557683;
+  background: none;
+}
+
+.nav-itinerary-home::before {
+  top: 1.04rem;
+}
+
+.nav-itinerary-home::after {
+  border-color: #1a73e8;
+}
+
 .nav-itinerary-point[data-step="transfer"]::after {
   border-color: var(--rail-before) var(--rail-after) var(--rail-after) var(--rail-before);
 }
@@ -709,6 +723,11 @@
 .nav-map-label--transfer,
 .nav-map-label--office {
   transform: translate(-50%, calc(-100% - 0.4rem));
+}
+
+/* 自宅から 歩いて 乗る 駅の 名前は 点の 左に 出す（自宅の 札と 重ならない ように） */
+.nav-map-label--boarding {
+  transform: translate(calc(-100% - 0.6rem), -50%);
 }
 
 .nav-map-label--current {

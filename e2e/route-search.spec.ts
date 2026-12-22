@@ -164,7 +164,7 @@ test("前夜に会社への行き方を検索でき、結果を保存せず翌�
   await openEveningMap(page);
   await expect(page.getByTestId("nav-close")).toBeVisible();
   await searchCommute(page, "あわざ", true);
-  await expectItinerary(page);
+  await expectItinerary(page, true);
   await expect(page.getByTestId("commute-to-ticket")).toHaveCount(0);
   await page.screenshot({ path: "e2e-screens/commute-evening-search.png" });
   await page.getByTestId("nav-close").click();

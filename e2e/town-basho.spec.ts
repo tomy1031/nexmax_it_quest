@@ -79,7 +79,7 @@ test("町の 場所の ピンを 押すと カードが 出て、ずかんに �
         if (await preview.isVisible()) await passWordPreview(page).catch(() => {});
         return page.getByTestId("word-preview").count();
       },
-      { timeout: 30000, intervals: [1000] },
+      { timeout: 90000, intervals: [1000] }, // 全部の ことばに 印を 付ける 分、時間が かかる
     )
     .toBe(0);
   await page.waitForTimeout(3000);
