@@ -37,8 +37,8 @@ describe("横断歩道の音", () => {
     // ファ♯とシの組で終わる
     expect(CHANGE_COUNT % 2).toBe(0);
     expect(CHANGE_COUNT * CHANGE_STEP).toBeLessThan(2.4);
-    // いちばん強い低い音（3番目の倍音）が、通りゃんせのファ♯5とシ5
-    expect(CHANGE_NOTES.map((n) => Math.round(n.base * 3))).toEqual([740, 988]);
+    // 耳に聞こえる高さが、ファ♯4とシ4（ラ4 = 440Hz から数えた半音の数）
+    expect(CHANGE_NOTES.map((n) => Math.round(12 * Math.log2(n.base / 440)))).toEqual([-3, 2]);
   });
 
   it("横断歩道に近いほど大きい", () => {
