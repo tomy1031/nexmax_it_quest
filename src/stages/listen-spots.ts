@@ -28,7 +28,7 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   "eki-chien": {
     base: "led-boards",
     up: 0.1,
-    board: { d: 1.8, x: 0.1, y: 0.36, h: 0.56 },
+    board: { d: 1.8, x: 0.2, y: 0.42, h: 0.54 },
     face: { icon: "📢" },
   },
   "nyukan-rule": {
@@ -37,7 +37,13 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     left: 0.4,
     board: BOARD,
   },
-  "shokudo-tsukaikata": { base: "okuda-pc", up: 0.35, left: 0.5, board: BOARD },
+  // 机の むこうから、いすに 座った 奥田さんの 顔を 見る（office30-parts の OKUDA_X・CHAIR_Z）
+  "shokudo-tsukaikata": {
+    base: { pos: [-3.0, 1.5, -1.0], look: [-2.25, 1.0, 0.78], fov: 48 },
+    up: 0.6,
+    left: 0.45,
+    board: BOARD,
+  },
   "kisha-shacho": {
     base: "talk-view",
     up: 0.35,
@@ -67,7 +73,7 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   "super-hoso": {
     base: "deli",
     up: 0.3,
-    board: { d: 1.2, x: 0.12, y: 0.42, h: 0.6 },
+    board: { d: 1.2, x: 0.2, y: 0.42, h: 0.6 },
     face: { icon: "📢" },
   },
   "inari-guide": {
@@ -76,7 +82,7 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     board: { ...BOARD, x: 0.14 },
     face: { icon: "🚩" },
   },
-  "isha-setsumei": { base: "doctor", up: 0.35, left: 0.5, board: BOARD },
+  "isha-setsumei": { base: "doctor", up: 0.35, left: 0.5, board: { ...BOARD, d: 0.85, x: 0.3 } },
   "bosai-hoso": {
     base: "room",
     up: 0.2,
