@@ -40,6 +40,7 @@ import { t, type UiKey } from "@/lib/t";
 import { hasSpeechTranscript, requestsReplay } from "@/lib/talk-feedback";
 import { createTeamSync } from "@/lib/team/sync";
 import { ensureTeam, teamKey } from "@/lib/team/store";
+import { useYoukenMemo } from "@/lib/youken";
 import { usePlay } from "@/stages/play-store";
 import { useBoard } from "@/stages/stage2/board-store";
 import { RubyText } from "@/ui/RubyText";
@@ -96,6 +97,9 @@ const RESULT_COLOR: Record<TurnResult, string> = {
   offTopic: "text-[#b45a0c]",
   undecided: "text-[#4d5fa8]",
 };
+
+/** お客さまの 名前（content の client.id。山本社長・森本さん など）。 */
+const clientName = (m: MeetingFile) => t(`speaker.${m.client.id}` as UiKey);
 
 /** 質問の 答えの 記録の 判定（新しい・ボーナス・相談中 → ok ／ あと ひとこと → part ／ もう 聞いた・関係ない → ng）。 */
 function questionResult(r: TurnResult): AnswerResult {
@@ -173,6 +177,16 @@ function Meeting({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
 
   const finish = () => {
     const memo = memoText(stateRef.current, m);
+    // 先輩が 聞いて くれた 分も、議事録の 横の メモに 出す
+    if (m.helper)
+      useMeetingNotes.setState({
+        meetingId: m.id,
+        opened: [
+          ...new Set([...Object.keys(stateRef.current.opened), ...m.cards.map((c) => c.id)]),
+        ],
+        half: [],
+        undecided: stateRef.current.undecided,
+      });
     usePlay.setState((s) => ({ vars: { ...s.vars, heard: memo || t("meet.memoNone") } }));
     sync.save(key, stateRef.current, true);
     onDone();
@@ -339,7 +353,7 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
         {ex.before && (
           <div className="flex items-center gap-3 px-1" data-testid="meeting-quiz-before">
             <span className="shrink-0 rounded-full bg-[#2f6b4f] px-3 py-0.5 text-sm font-extrabold text-white">
-              <RubyText text={t("speaker.yamamoto")} />
+              <RubyText text={clientName(m)} />
             </span>
             <p className="text-xl leading-[2.2] font-bold">
               <RubyText text={`「${ex.before}」`} />
@@ -614,7 +628,7 @@ function Rounds({
           return;
         case "speaking":
           setSpeaking(e.on);
-          useBoard.setState({ talking: e.on ? "yamamoto" : null });
+          useBoard.setState({ talking: e.on ? m.client.id : null });
           return;
         case "turn":
           if (micRef.current === "judging") {
@@ -636,7 +650,7 @@ function Rounds({
           return;
       }
     },
-    [judge],
+    [judge, m.client.id],
   );
 
   const connect = useCallback(async () => {
@@ -790,6 +804,9 @@ function Rounds({
                 </span>
               ))}
           </div>
+
+          {/* 準備で 書いた「聞く こと」（受託の 要件定義。docs/design/19_案件の構成.md §19） */}
+          {m.helper?.memo && <MemoStrip />}
 
           {/* 聞く こと（ホワイトボードと 同じ 札） */}
           <div className="flex flex-wrap items-center gap-2" data-testid="meeting-topic">
@@ -1042,13 +1059,13 @@ function Rounds({
         <div className="glass-rainbow pop text-ink flex w-[58%] max-w-[740px] min-w-0 flex-col gap-1.5 rounded-[26px] p-3.5">
           <div className="flex items-center gap-2">
             <img
-              src={`${BASE}img/people/yamamoto.webp`}
+              src={`${BASE}img/people/${m.client.id}.webp`}
               alt=""
               className="h-9 w-9 rounded-xl border-2 border-[#e6d4b3] bg-[#f8efdc] object-cover"
               onError={(e) => (e.currentTarget.style.display = "none")}
             />
             <span className="rounded-full bg-[#2f6b4f] px-3 py-0.5 text-sm font-extrabold text-white">
-              <RubyText text={t("speaker.yamamoto")} />
+              <RubyText text={clientName(m)} />
             </span>
             <span className="text-cocoa text-sm font-extrabold">
               <RubyText text={t("meet.log")} />
@@ -1078,7 +1095,7 @@ function Rounds({
                   <span
                     className={`mr-1.5 inline-flex rounded-full px-2 py-0 text-xs font-extrabold text-white ${l.who === "client" ? "bg-[#2f6b4f]" : "bg-[#d66838]"}`}
                   >
-                    {l.who === "client" ? <RubyText text={t("speaker.yamamoto")} /> : l.name}
+                    {l.who === "client" ? <RubyText text={clientName(m)} /> : l.name}
                   </span>
                   <RubyText text={l.text} />
                 </p>
@@ -1136,6 +1153,8 @@ function Result({
   // 上級: 半分の カード（まだ はっきり して いない こと）と、まだ 聞いて いない カード（次の 会議で 聞く こと）
   const adv = m.adv;
   const halves = adv ? halfCards(state, m) : [];
+  // 聞けなかった カードを 先輩が 聞いて くれる ミーティング（受託の 要件定義）
+  const helper = m.helper;
   const unasked = adv ? missed.filter((c) => !halves.some((h) => h.id === c.id)) : [];
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/35 px-3 pt-[var(--hud-bar)] pb-3">
@@ -1203,7 +1222,31 @@ function Result({
                 ))}
               </div>
             )}
-            {!adv && missed.length > 0 && (
+            {helper && missed.length > 0 && (
+              <div
+                className="cream-box flex flex-col gap-1.5 rounded-2xl p-3"
+                data-testid="meeting-helped"
+                data-missed={missed.map((c) => c.id).join(",")}
+              >
+                <p className="text-sm font-extrabold text-[#a8620c]">
+                  <RubyText
+                    text={t("meet.helperTitle", { who: t(`speaker.${helper.who}` as UiKey) })}
+                  />
+                </p>
+                <p className="text-base leading-[1.9] font-bold">
+                  <RubyText text={helper.text} />
+                </p>
+                {missed.map((c) => (
+                  <p key={c.id} className="text-base leading-[1.9] font-bold">
+                    {c.icon} <RubyText text={`「${c.example ?? c.label}」`} />
+                    <span className="block text-[#157a4e]">
+                      → <RubyText text={c.secret} />
+                    </span>
+                  </p>
+                ))}
+              </div>
+            )}
+            {!adv && !helper && missed.length > 0 && (
               <div
                 className="cream-box flex flex-col gap-1.5 rounded-2xl p-3"
                 data-testid="meeting-missed"
@@ -1277,5 +1320,31 @@ function Result({
         </div>
       </div>
     </div>
+  );
+}
+
+/** 準備で 書いた 質問（youken の 前半の 保存）。押すと 開く。無ければ 出さない。 */
+function MemoStrip() {
+  const memo = useYoukenMemo();
+  const lines = [...Object.values(memo.shitsumon), memo.keisanAsk].filter((x) => x.trim());
+  if (lines.length === 0) return null;
+  return (
+    <details
+      open
+      className="rounded-2xl border-2 border-[#d9c49a] bg-[#fffaf0] px-3 py-1"
+      data-testid="meeting-memo"
+    >
+      <summary className="cursor-pointer text-sm leading-[1.9] font-extrabold">
+        📝 <RubyText text={t("marine.kikukoto")} />
+      </summary>
+      <div className="max-h-28 overflow-y-auto">
+        {lines.map((l, i) => (
+          <p key={i} className="text-sm leading-[1.9] font-bold">
+            {t("marine.dot")}
+            <RubyText text={l} />
+          </p>
+        ))}
+      </div>
+    </details>
   );
 }

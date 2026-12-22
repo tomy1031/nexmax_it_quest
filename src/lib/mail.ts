@@ -10,9 +10,10 @@ import {
   type MailTask,
   type NitteiCell,
 } from "@/content/schema";
+import { withClient } from "@/lib/clients";
 import { gameYear, judgeSlots, nitteiById } from "@/lib/nittei";
 
-export const MAILS = (mailsJson as unknown as { mails: MailTask[] }).mails;
+export const MAILS = withClient((mailsJson as unknown as { mails: MailTask[] }).mails);
 
 export type MailStatus = "ok" | "partial" | "missing";
 export type MailTexts = Record<MailFieldId, string>;

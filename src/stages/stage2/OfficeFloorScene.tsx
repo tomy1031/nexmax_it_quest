@@ -71,6 +71,7 @@ import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall"
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
+import { MarineScreen, useMarineBoard } from "@/stages/juta/MarineBoard";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
@@ -460,6 +461,8 @@ export function OfficeFloorScene() {
   // 夕方の 日報: 17時30分の 夕やけ（窓の 外が オレンジ色）
   // 勤怠と 退勤（1日目の 17時30分）: 時計・かばん・戸は 日報と 同じ。窓は 退勤を 押すと 夕方に なる
   const kintai = stageId === "kintai";
+  // 受託の 要件定義（後半）と 見積もり: おくの かべの 画面に、作って いる 物を 出す（docs/design/19 §19・§20）
+  const marineBoard = useMarineBoard();
   // 有給休暇: パソコンの 画面と かべの 画面は yukyu-parts.tsx が 出す
   const yukyu = stageId === "yukyu";
   const kintaiOut = useKintaiScene((s) => s.out);
@@ -706,9 +709,11 @@ export function OfficeFloorScene() {
       <BookRow position={[-4.7, 1.6, -4.56]} width={2.3} seed={3} />
       <KanbanBoard position={[-2.3, 0, -4.84]} />
       {/* 日程の メールでは、同じ 画面に 来週の 予定の 表を 出す（mail-parts.tsx） */}
-      {stageId !== "mail" && stageId !== "aoba-seiri" && stageId !== "sekkei" && !yukyu && (
-        <CiBoard position={[-0.3, 0, -4.82]} />
-      )}
+      {stageId !== "mail" &&
+        stageId !== "aoba-seiri" &&
+        stageId !== "sekkei" &&
+        !yukyu &&
+        !marineBoard && <CiBoard position={[-0.3, 0, -4.82]} />}
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.18, 0.9, -4.6]} />
       <Prop url="home/mug" position={[1.38, 0.9, -4.56]} rotationY={1.8} />
@@ -1010,6 +1015,7 @@ export function OfficeFloorScene() {
       {stageId === "mail" && <MailParts />}
       {stageId === "aoba-seiri" && <SeiriScreen />}
       {stageId === "sekkei" && <SekkeiScreen />}
+      {marineBoard && <MarineScreen kind={marineBoard} />}
       {security && <SecurityParts />}
       {security2 && <Security2Parts />}
       {bosai && <BosaiParts />}

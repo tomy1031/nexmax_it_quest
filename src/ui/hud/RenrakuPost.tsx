@@ -30,6 +30,7 @@ export function RenrakuPostBox({
   );
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
+  const [fails, setFails] = useState(0);
   const filled = Object.values(texts).some((v) => v.trim());
   const title = post.title ?? t("renraku.post.title");
 
@@ -51,8 +52,13 @@ export function RenrakuPostBox({
     if (res.passed) {
       playSfx("ok");
       onSent(lines);
-    } else playSfx("ng");
+    } else {
+      setFails((n) => n + 1);
+      playSfx("ng");
+    }
   };
+  // 見本が ある ときだけ: 3回 うまく いかなかったら、見本を 見せて 先へ 進める
+  const model = fails >= 3 && !checking ? post.model : undefined;
 
   return (
     <div
@@ -84,6 +90,17 @@ export function RenrakuPostBox({
           testId="renraku-post"
         />
       ))}
+      {model && (
+        <p
+          className="rounded-xl bg-[#fff3dc] px-3 text-base leading-[2] font-bold"
+          data-testid="renraku-post-model"
+        >
+          <span className="font-extrabold text-[#8a540c]">
+            <RubyText text={t("marine.model")} />：
+          </span>
+          <RubyText text={model.join(" ")} />
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {checking && (
           <p className="flex-1 font-extrabold">
@@ -97,6 +114,16 @@ export function RenrakuPostBox({
             testId="renraku-post"
             failKey="renraku.post.fail"
           />
+        )}
+        {model && (
+          <button
+            type="button"
+            className="btn btn-sub"
+            onClick={() => onSent([...model])}
+            data-testid="renraku-post-rescue"
+          >
+            <RubyText text={t("marine.sendModel")} />
+          </button>
         )}
         <button
           type="button"

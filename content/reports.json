@@ -612,6 +612,111 @@
           "よく できましたね。"
         ]
       }
+    },
+    {
+      "id": "youken-day",
+      "who": "hendy",
+      "title": "要件定義の 報告",
+      "ask": "今日 決まった ことを、ヘンディさんに 報告しましょう。",
+      "context": "The learner is a new employee at the Japanese IT company NextMake. With their senior Hendy they met a client (a company that sends people to many places to work) about a new attendance and shift system. The learner asked questions, drew the current work flow, turned the client's requests into requirements, sorted them into must / nice to have / later / not this time, wrote a one-page requirements document (purpose, scope, functions, rules such as the 3,000,000 yen budget), and the client agreed to it. Now the learner reports to Hendy: what happened, why it matters, and what comes next.",
+      "one": {
+        "help": "要件定義で した ことを、1つの 文で 書きましょう。",
+        "frame": "お客さまと 〜を 決めました。",
+        "keywords": [
+          [
+            "要件",
+            "ようけん",
+            "合意",
+            "ごうい",
+            "機能",
+            "きのう",
+            "質問",
+            "しつもん",
+            "議事録",
+            "ぎじろく",
+            "ミーティング",
+            "決",
+            "きめ",
+            "システム",
+            "目的",
+            "予算",
+            "よさん"
+          ],
+          ["ました"]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。した こと（質問・要件・合意）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "けっか",
+          "help": "お客さまと 何が 決まりましたか。",
+          "frame": "お客さまと 〜を 決めました。",
+          "keywords": [
+            "要件",
+            "ようけん",
+            "合意",
+            "ごうい",
+            "機能",
+            "きのう",
+            "決",
+            "きま",
+            "きめ",
+            "予算",
+            "よさん",
+            "目的",
+            "システム",
+            "ました"
+          ],
+          "check": "Does the [result] sentence say what was decided or done (for example: the client agreed to the requirements document, we decided the functions or the budget)?"
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして それが 大事ですか。",
+          "frame": "〜からです。",
+          "keywords": [
+            "から",
+            "ので",
+            "ため",
+            "大事",
+            "だいじ",
+            "まちがい",
+            "同じ",
+            "おなじ",
+            "手間",
+            "てま"
+          ],
+          "check": "Does the [reason] sentence give a reason connected to the work (for example: because the client copies numbers by hand, because everyone must look at the same page, because the budget is fixed)?"
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "次は、何を しますか。",
+          "frame": "次は、〜を します。",
+          "keywords": [
+            "次",
+            "つぎ",
+            "見積",
+            "みつもり",
+            "画面",
+            "がめん",
+            "作",
+            "つくり",
+            "確認",
+            "かくにん",
+            "聞",
+            "きき",
+            "これから"
+          ],
+          "check": "Does the [next] sentence say what the learner will do next (for example: list the screens, make an estimate, wait for the answer about how to count minutes)?"
+        }
+      ],
+      "reply": {
+        "one": ["報告、ありがとう ございます。", "よく 分かりました。"],
+        "three": ["けっか・理由・次に する ことが よく 分かります。", "よく できましたね。"]
+      }
     }
   ]
 }

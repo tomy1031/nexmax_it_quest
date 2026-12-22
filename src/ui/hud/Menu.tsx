@@ -27,10 +27,12 @@ import {
 } from "@/ui/icons";
 import { NMChat } from "@/ui/hud/NMChat";
 import { CommuteGuide } from "@/ui/hud/CommuteGuide";
+import { MarineShelf } from "@/ui/hud/MarineViews";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { wornNow } from "@/stages/wear";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
+import { useMarine } from "@/lib/marine";
 import { BASHO, isBasho, NAZE, whyById } from "@/lib/whys";
 import { WordBook } from "@/ui/hud/WordBook";
 import { FoodBook } from "@/ui/hud/FoodMenu";
@@ -48,7 +50,8 @@ type View =
   | "words"
   | "foods"
   | "avatar"
-  | "certs";
+  | "certs"
+  | "marine";
 
 /** いつでも開けるメニュー（企画メモ「メニューから NMChat・路線図をいつでも確認可能に」）。 */
 export function Menu({
@@ -63,6 +66,7 @@ export function Menu({
   const inventory = useGame((s) => s.inventory);
   const balance = useGame((s) => s.icocaBalance);
   const tipsSeen = useGame((s) => s.tipsSeen);
+  const marineGot = useMarine((s) => s.got);
   const [openTip, setOpenTip] = useState<string | null>(null);
   const [openWhy, setOpenWhy] = useState<string | null>(null);
   const [settings, setSettings] = useState(false);
@@ -240,6 +244,20 @@ export function Menu({
                 onClick={() => setView("certs")}
                 testid="menu-certs"
               />
+              {/* 受託の 案件の 資料（要求カード・要件定義書 など。作った あとで 出る） */}
+              {marineGot.length > 0 && (
+                <Tile
+                  icon={
+                    <span aria-hidden className="text-4xl">
+                      📋
+                    </span>
+                  }
+                  label={t("menu.marine")}
+                  tone="bg-[linear-gradient(180deg,#a9c4e6_0%,#7fa3d2_62%,#6a90c4_100%)] border-[#cfe0f5] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(36,72,120,0.22),0_6px_14px_rgba(106,144,196,0.28)]"
+                  onClick={() => setView("marine")}
+                  testid="menu-marine"
+                />
+              )}
               <Tile
                 icon={<MenuIconAvatar className="h-12 w-12" />}
                 label={t("menu.avatar")}
@@ -264,6 +282,7 @@ export function Menu({
           )}
           {view === "nmchat" && <NMChat mode="view" onDone={() => setView("list")} />}
           {view === "memo" && <MemoList />}
+          {view === "marine" && <MarineShelf />}
           {view === "items" && (
             <div className="flex flex-col gap-3">
               {inventory.length === 0 && (

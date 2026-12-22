@@ -6,7 +6,10 @@
       "title": "山本社長への お礼の メール",
       "ask": "山田さんの 下書きを 直して、山本社長に 送りましょう。",
       "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. Their team just had a 30-minute kickoff meeting with President Yamamoto of Aoba株式会社 (a matcha cafe company), a client. The team will build a recruiting web page for Aoba. Next, the team will organize what they heard and send a draft of the page. Now the learner writes a short thank-you email to the client, part by part.",
-      "to": { "name": "山本社長（Aoba）", "address": "yamamoto@aoba.example" },
+      "to": {
+        "name": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example"
+      },
       "from": "intern@nextmake.example",
       "draft": {
         "who": "山田さん",
@@ -136,7 +139,10 @@
       "title": "山本社長への おわびの メール",
       "ask": "田中さんの 下書きを 直して、山本社長に 送りましょう。",
       "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company that runs the website of the client Aoba株式会社 (a matcha cafe company). This morning President Yamamoto of Aoba reported that the reservation button on the live website could not be pressed. The learner reproduced the problem (it happened only at smartphone width), wrote an issue, and the team fixed it and confirmed the fix on the live site. Now the learner writes a short apology and report email to the client, part by part.",
-      "to": { "name": "山本社長（Aoba）", "address": "yamamoto@aoba.example" },
+      "to": {
+        "name": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example"
+      },
       "from": "intern@nextmake.example",
       "draft": {
         "who": "田中さん",
@@ -246,12 +252,23 @@
       "title": "打ち合わせの 日程の メール",
       "ask": "候補日を 3つ 書いて、山本社長に 送りましょう。",
       "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. Their senior Hendy and President Yamamoto of Aoba株式会社 (a client, a matcha cafe company) need a one-hour meeting next week about the reservation screen of Aoba's website. The learner checked both calendars and now writes the email that proposes three candidate dates. The greeting, self-introduction and purpose lines are already written; the learner writes the subject, the addressee line, the three candidate dates (checked by rules, not by you) and the closing line.",
-      "to": { "name": "山本社長（Aoba）", "address": "yamamoto@aoba.example" },
+      "to": {
+        "name": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example"
+      },
       "from": "intern@nextmake.example",
       "calendar": "aoba-meeting",
       "preset": [
-        { "after": "atena", "label": "あいさつ", "text": "いつも お世話に なって おります。" },
-        { "after": "atena", "label": "名乗り", "text": "ネクストメイクの %name%です。" },
+        {
+          "after": "atena",
+          "label": "あいさつ",
+          "text": "いつも お世話に なって おります。"
+        },
+        {
+          "after": "atena",
+          "label": "名乗り",
+          "text": "ネクストメイクの %name%です。"
+        },
         {
           "after": "atena",
           "label": "用件",
@@ -453,6 +470,124 @@
           "これで お願いします。",
           "よろしく お願いいたします。",
           "Aoba株式会社 山本"
+        ]
+      }
+    },
+    {
+      "id": "mg-yoken",
+      "title": "要件定義書を 送る メール",
+      "ask": "要件定義書を 森本さんに 送りましょう。",
+      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. After a meeting with Morimoto of %client% (a client; a company that sends people to many places to work) the learner made a one-page requirements document (要件定義書) for a new attendance and shift system. Now the learner emails it and asks Morimoto to check whether it is right. The greeting, self-introduction and closing are already written; the learner writes the subject, the addressee line and the request.",
+      "to": {
+        "name": "森本さん（%client%）",
+        "address": "morimoto@mg-staff.example"
+      },
+      "attach": {
+        "title": "要件定義書（1枚）",
+        "lines": [
+          "目的",
+          "する こと・しない こと",
+          "機能（必ず・できれば・あとで）",
+          "決まり（予算 3,000,000円まで・10月 1日から）"
+        ]
+      },
+      "from": "intern@nextmake.example",
+      "preset": [
+        {
+          "after": "atena",
+          "label": "あいさつ",
+          "text": "いつも お世話に なって おります。"
+        },
+        {
+          "after": "atena",
+          "label": "名乗り",
+          "text": "ネクストメイクの %name%です。"
+        },
+        {
+          "after": "yotei",
+          "label": "結び",
+          "text": "よろしく お願いいたします。"
+        }
+      ],
+      "fields": [
+        {
+          "id": "subject",
+          "label": "件名",
+          "frame": "〜を お送りします",
+          "fix": "件名だけで 用件が 分かるように、「要件定義書」を 書きましょう。",
+          "min": 4,
+          "must": ["要件", "ようけん"],
+          "good": [["定義書", "ていぎしょ", "確認", "かくにん", "送", "おくり", "件"]],
+          "check": "Is the [subject] a short, clear email subject line that tells the client it is about the requirements document (for example: 要件定義書のご確認, 要件定義書をお送りします)?"
+        },
+        {
+          "id": "atena",
+          "label": "宛名",
+          "frame": "会社の 名前 〇〇様",
+          "fix": "宛名は「会社の 名前 〇〇様」の 形に しましょう。お客さまには「さん」では なく「様」です。",
+          "min": 3,
+          "must": ["様", "さま"],
+          "good": [["森本", "もりもと"]],
+          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required."
+        },
+        {
+          "id": "yotei",
+          "label": "お願い",
+          "frame": "〜を 送ります。〜か、見て ください。",
+          "fix": "「要件定義書を 送ります。合って いるか、確認を お願いします。」の 形で 書きましょう。",
+          "min": 8,
+          "must": [
+            "確認",
+            "かくにん",
+            "見て",
+            "みて",
+            "読んで",
+            "よんで",
+            "ご覧",
+            "ごらん",
+            "教えて",
+            "おしえて",
+            "チェック",
+            "確かめ",
+            "たしかめ",
+            "返事",
+            "へんじ"
+          ],
+          "good": [["お願い", "おねがい", "ください", "下さい", "いただ", "くださ"]],
+          "check": "Does the [yotei] politely ask the client to look at / check the requirements document (for example: 要件定義書を送ります。合っているか、ご確認をお願いします。)?"
+        }
+      ],
+      "casual": [
+        "了解",
+        "りょうかい",
+        "っす",
+        "じゃ、",
+        "じゃあ",
+        "またね",
+        "だよ",
+        "おつかれ",
+        "お疲れ",
+        "オッケー",
+        "OK",
+        "どうも"
+      ],
+      "model": {
+        "subject": "要件定義書を お送りします",
+        "atena": "%client% 森本様",
+        "yotei": "要件定義書を お送りします。合って いるか、ご確認を お願いいたします。"
+      },
+      "signature": ["ネクストメイク", "%name%"],
+      "reply": {
+        "who": "森本さん（%client%）",
+        "address": "morimoto@mg-staff.example",
+        "body": [
+          "ネクストメイク",
+          "%name%様",
+          "%client%の 森本です。",
+          "要件定義書を、沢田と いっしょに 読みました。",
+          "これで よいです。",
+          "よろしく お願いいたします。",
+          "%client% 森本"
         ]
       }
     }

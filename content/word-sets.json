@@ -1266,6 +1266,81 @@
       ]
     },
     {
+      "id": "w18",
+      "label": "第18週",
+      "title": "要件定義",
+      "case": "受託 要件定義",
+      "test": 18,
+      "words": [
+        {
+          "id": "youkyu"
+        },
+        {
+          "id": "youken"
+        },
+        {
+          "id": "zu"
+        },
+        {
+          "id": "hani"
+        },
+        {
+          "id": "goui"
+        },
+        {
+          "id": "gyomu"
+        },
+        {
+          "id": "nagare"
+        },
+        {
+          "id": "utsusu"
+        },
+        {
+          "id": "atsumeru"
+        },
+        {
+          "id": "tema"
+        },
+        {
+          "id": "jidou"
+        },
+        {
+          "id": "kibou"
+        },
+        {
+          "id": "getsumatsu"
+        },
+        {
+          "id": "bucho"
+        },
+        {
+          "id": "jikai"
+        },
+        {
+          "id": "konkai"
+        },
+        {
+          "id": "shukkinsha"
+        },
+        {
+          "id": "leader"
+        },
+        {
+          "id": "benri"
+        },
+        {
+          "id": "yakuwari"
+        }
+      ],
+      "apart": [
+        ["youkyu", "youken"],
+        ["youkyu", "kibou"],
+        ["konkai", "jikai"],
+        ["shukkinsha", "leader"]
+      ]
+    },
+    {
       "id": "w21",
       "label": "第21週",
       "title": "観光と 企画",

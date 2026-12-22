@@ -50,6 +50,8 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
   // 宛先を 自分で 選ぶ メール（似た 名前。docs/design/19_案件の構成.md §15）: 選んだ 候補の 番号と、送る 前に 止まった 文
   const [toPick, setToPick] = useState<number | null>(null);
   const [toNote, setToNote] = useState<string | null>(null);
+  // 見本が ある メールだけ: 3回 送れなかったら、見本を 入れて 送れる
+  const [fails, setFails] = useState(0);
   const calendar = nitteiById(mail.calendar);
   const year = useMemo(() => gameYear(), []);
   const found = useNittei((s) => s.found);
@@ -110,8 +112,14 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
       playSfx("ok");
     } else {
       setPhase("checked");
+      setFails((n) => n + 1);
       playSfx("ng");
     }
+  };
+  const sendModel = () => {
+    setTexts((prev) => ({ ...prev, ...mail.model }));
+    setPhase("sent");
+    playSfx("ok");
   };
 
   const edit = (id: MailFieldId, v: string) => {
@@ -442,6 +450,16 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
             </div>
           )}
         </div>
+        {!done && !busy && mail.model && fails >= 3 && (
+          <button
+            type="button"
+            className="btn btn-sub shrink-0"
+            onClick={sendModel}
+            data-testid="mail-rescue"
+          >
+            <RubyText text={t("mail.model")} />
+          </button>
+        )}
         {done ? (
           <button
             type="button"
@@ -603,7 +621,7 @@ function Inbox({
               data-testid="mail-reply"
             >
               <p className="bg-[#1d3557] px-3 py-1 font-extrabold text-white">
-                <RubyText text={t("mail.arrived")} />
+                <RubyText text={t("mail.arrived", { who: reply.who.replace(/（.*$/, "") })} />
               </p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
                 <dt className="text-[#57606a]">

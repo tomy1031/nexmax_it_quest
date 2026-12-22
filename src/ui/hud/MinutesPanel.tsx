@@ -10,6 +10,7 @@ import {
   MINUTES_MAX,
   minutesFix,
   minutesMemo,
+  minutesOf,
   useMeetingNotes,
   type MinutesFieldId,
   type MinutesJudgeResult,
@@ -31,7 +32,7 @@ import { RubyText } from "@/ui/RubyText";
  */
 export function MinutesPanel({ meetingId, onDone }: { meetingId: string; onDone: () => void }) {
   const m = useMemo(() => meetingContent(meetingId), [meetingId]);
-  if (!m?.adv) return null;
+  if (!m || !minutesOf(m)) return null;
   return <Minutes m={m} onDone={onDone} />;
 }
 
@@ -49,7 +50,7 @@ const STATUS_TEXT: Record<MinutesStatus, string> = {
 const ANSWER: Record<MinutesStatus, AnswerResult> = { ok: "ok", partial: "part", missing: "ng" };
 
 function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
-  const mn = m.adv!.minutes;
+  const mn = minutesOf(m)!;
   const stored = useMeetingNotes();
   // メモは この ミーティングの 分だけ。山本社長が 台本で「相談中」と 言った ことは いつも 入れる
   const notes: MinutesNotes = useMemo(() => {
@@ -65,6 +66,9 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
   const [texts, setTexts] = useState<MinutesTexts>({ decided: "", open: "", next: "" });
   const [phase, setPhase] = useState<"write" | "judging" | "checked">("write");
   const [result, setResult] = useState<MinutesJudgeResult | null>(null);
+  // 見本が ある 議事録だけ: 3回 うまく いかない 時に、見本を 読んで 先へ 進める（授業を 止めない）
+  const [fails, setFails] = useState(0);
+  const stuck = Boolean(mn.model) && fails >= 3 && !(phase === "checked" && result?.passed);
 
   const send = async () => {
     if (phase === "judging") return;
@@ -84,6 +88,7 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
         ...(r.source === "ai" ? { judge: "ai" as const } : {}),
       });
     }
+    if (!r.passed) setFails((n) => n + 1);
     if (r.passed) {
       const memo = minutesMemo(m, texts);
       usePlay.setState((s) => ({ vars: { ...s.vars, minutes: memo } }));
@@ -141,8 +146,8 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
                 ✅ {c.icon} <RubyText text={`${c.label}: ${c.short}`} />
               </p>
             ))}
-            <NoteHead text={t("minutes.half")} color="text-[#33437f]" />
-            {halves.length === 0 && <NoneLine />}
+            {m.adv && <NoteHead text={t("minutes.half")} color="text-[#33437f]" />}
+            {m.adv && halves.length === 0 && <NoneLine />}
             {halves.map((c) => (
               <p
                 key={c.id}
@@ -211,6 +216,17 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
                     disabled={Boolean(passed)}
                     data-testid={`minutes-input-${f.id}`}
                   />
+                  {stuck && (
+                    <p
+                      className="rounded-xl bg-[#fff3dc] px-2 text-base leading-[2] font-bold"
+                      data-testid={`minutes-model-${f.id}`}
+                    >
+                      <span className="font-extrabold text-[#8a540c]">
+                        <RubyText text={t("minutes.model")} />：
+                      </span>
+                      <RubyText text={mn.model![f.id]} />
+                    </p>
+                  )}
                   {st && (
                     <p
                       className={`text-base leading-[1.9] font-extrabold ${STATUS_TEXT[st]}`}
@@ -248,6 +264,20 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
             </p>
           )}
           {phase === "write" && <span className="flex-1" />}
+          {stuck && (
+            <button
+              type="button"
+              className="btn btn-sub min-h-12 px-6 text-lg"
+              onClick={() => {
+                const memo = minutesMemo(m, mn.model!);
+                usePlay.setState((s) => ({ vars: { ...s.vars, minutes: memo } }));
+                onDone();
+              }}
+              data-testid="minutes-rescue"
+            >
+              <RubyText text={t("minutes.showNext")} />
+            </button>
+          )}
           {passed ? (
             <button
               type="button"

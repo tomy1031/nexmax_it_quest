@@ -2848,9 +2848,9 @@ const SEKKEI_STOPS: readonly { img: string; key: UiKey }[] = [
 
 const YOUKEN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mail", key: "youken.stop1" },
-  { img: "memo", key: "youken.stop2" },
   { img: "clock", key: "youken.stop3" },
-  { img: "magnifier", key: "youken.stop4" },
+  { img: "speak", key: "youken.stop5" },
+  { img: "handshake", key: "youken.stop8" },
 ];
 
 const TEST_STOPS: readonly { img: string; key: UiKey }[] = [

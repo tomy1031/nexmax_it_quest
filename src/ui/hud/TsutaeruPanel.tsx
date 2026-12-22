@@ -104,6 +104,7 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
             context={tell.context}
             fields={tell.fields}
             autoNote={autoNote}
+            model={tell.rescue ? tell.model : undefined}
             done={passed}
             onPass={(text) => pass("write", text)}
             onBack={ways.length > 1 && !passed ? () => setWay(null) : undefined}
@@ -311,6 +312,7 @@ function TellWrite({
   context,
   fields,
   autoNote,
+  model,
   done,
   onPass,
   onBack,
@@ -320,6 +322,8 @@ function TellWrite({
   context: string;
   fields: readonly ShitsumonField[];
   autoNote: boolean;
+  /** ある ときだけ: 3回 うまく いかなかったら 見せて、先へ 進める。 */
+  model?: readonly string[];
   done: boolean;
   onPass: (text: string) => void;
   onBack?: () => void;
@@ -329,6 +333,7 @@ function TellWrite({
   );
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
+  const [fails, setFails] = useState(0);
   const filled = Object.values(texts).some((v) => v.trim());
 
   const check = async () => {
@@ -350,8 +355,12 @@ function TellWrite({
       judge: res.source,
     });
     if (res.passed) onPass(text);
-    else playSfx("ng");
+    else {
+      setFails((n) => n + 1);
+      playSfx("ng");
+    }
   };
+  const stuck = model && fails >= 3 && !done && !checking;
 
   return (
     <div className="cream-box flex flex-col gap-1 rounded-2xl p-3.5" data-testid="tsutaeru-write">
@@ -391,7 +400,28 @@ function TellWrite({
           testId="tsutaeru"
         />
       ))}
+      {stuck && (
+        <p
+          className="rounded-xl bg-[#fff3dc] px-3 text-base leading-[2] font-bold"
+          data-testid="tsutaeru-model"
+        >
+          <span className="font-extrabold text-[#8a540c]">
+            <RubyText text={t("marine.model")} />：
+          </span>
+          <RubyText text={model.join(" ")} />
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-3 pt-1">
+        {stuck && (
+          <button
+            type="button"
+            className="btn btn-sub"
+            onClick={() => onPass(model.join(" "))}
+            data-testid="tsutaeru-rescue"
+          >
+            <RubyText text={t("hud.next")} />
+          </button>
+        )}
         {checking && (
           <p className="flex-1 font-extrabold">
             <RubyText text={t("renraku.checking")} />
