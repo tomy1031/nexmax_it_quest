@@ -262,6 +262,8 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
             />
             {verdict !== null && (
               <p
+                // カードが 多いと 下に かくれるので、判定が 出たら 見える 所まで 動かす
+                ref={(el) => el?.scrollIntoView({ block: "nearest" })}
                 className={`rounded-2xl px-4 py-2 text-xl font-extrabold text-white ${verdict ? "bg-[#1f7a4d]" : "bg-[#b03a2e]"}`}
                 data-testid="furikaeri-verdict"
                 data-ok={verdict ? "1" : "0"}

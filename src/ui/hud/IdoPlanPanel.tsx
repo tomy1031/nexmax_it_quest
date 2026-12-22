@@ -131,6 +131,7 @@ export function PlanFrame({
   footer,
   children,
   inline = false,
+  belowBar = false,
 }: {
   title: string;
   sub: string;
@@ -141,6 +142,8 @@ export function PlanFrame({
   children: React.ReactNode;
   /** ステージの 外の 画面（チームの モード）では 重ねずに 置く。 */
   inline?: boolean;
+  /** 右上の「日報」「メニュー」の 下に 置く（重ならない）。無ければ 今までどおり 画面 いっぱい。 */
+  belowBar?: boolean;
 }) {
   const box = (
     <div
@@ -151,7 +154,7 @@ export function PlanFrame({
       {/* ステージの 中では 右上に「日報」「メニュー」が 重なるので、その 分 あける */}
       <header
         className={`flex min-h-14 flex-wrap items-center gap-3 bg-[#1f4f7a] px-4 pt-3 pb-2 text-white ${
-          inline ? "" : "sm:pr-64"
+          inline || belowBar ? "" : "sm:pr-64"
         }`}
       >
         <span className="rounded-lg bg-white/20 px-2 py-0.5 text-lg font-black tracking-widest">
@@ -160,7 +163,7 @@ export function PlanFrame({
         <span className="text-xl font-extrabold">
           <RubyText text={title} />
         </span>
-        <span className="rounded-full bg-white/15 px-3 py-0.5 text-base font-bold">
+        <span className="rounded-full bg-white/15 px-3 pt-1.5 pb-0.5 text-base font-bold">
           <RubyText text={sub} />
         </span>
         {head}
@@ -173,7 +176,11 @@ export function PlanFrame({
   );
   if (inline) return box;
   return (
-    <div className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-1 sm:p-3">
+    <div
+      className={`pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-1 sm:p-3 ${
+        belowBar ? "!pt-[var(--hud-bar,0.75rem)]" : ""
+      }`}
+    >
       {box}
     </div>
   );

@@ -145,6 +145,7 @@ function Kazu({ onDone }: { onDone: () => void }) {
   const left = VIEWS.length - seen.length;
   return (
     <PlanFrame
+      belowBar
       title={t("release.kazu.title")}
       sub={t("release.tsukurimono")}
       testid="release-kazu"
@@ -265,6 +266,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
 
   return (
     <PlanFrame
+      belowBar
       title={t("release.naosu.title")}
       sub={t("release.tsukurimono")}
       testid="release-naosu"
@@ -346,7 +348,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
             <p className="rounded-2xl bg-[#1f4f7a] px-4 pt-3 pb-2 text-xl font-extrabold text-white">
               <span aria-hidden>{FIX_ICON[fix]}</span> <RubyText text={t(FIX_TEXT[fix].name)} />
             </p>
-            <p className="rounded-2xl bg-[#eef5fd] px-4 pt-2 pb-1 text-lg font-bold">
+            <p className="rounded-2xl bg-[#eef5fd] px-4 pt-3 pb-1 text-lg font-bold">
               <RubyText text={fact[fix]} />
             </p>
             <WriteOne
@@ -403,9 +405,11 @@ function Naosu({ onDone }: { onDone: () => void }) {
                   text={t("release.effect.yen", { a: yen(before.yen), b: yen(after.yen) })}
                 />
               </p>
-              <p className="rounded-2xl bg-white px-4 pt-3 pb-2 text-lg leading-[2] font-bold">
-                <RubyText text={t("release.effect.note")} />
-              </p>
+              {tried.length < FIX_IDS.length && (
+                <p className="rounded-2xl bg-white px-4 pt-3 pb-2 text-lg leading-[2] font-bold">
+                  <RubyText text={t("release.effect.note")} />
+                </p>
+              )}
             </section>
           </div>
         )}

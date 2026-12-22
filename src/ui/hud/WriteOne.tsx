@@ -56,7 +56,7 @@ export function WriteOne({
       <h3 className="text-2xl font-extrabold">
         <RubyText text={title} />
       </h3>
-      <p className="rounded-2xl bg-white/80 px-4 py-2 text-lg font-extrabold text-[#1f4f7a]">
+      <p className="rounded-2xl bg-white/80 px-4 pt-3 pb-1.5 text-lg font-extrabold text-[#1f4f7a]">
         <RubyText text={form} />
       </p>
       <input

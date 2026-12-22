@@ -84,6 +84,7 @@ function Junbi({ onDone }: { onDone: () => void }) {
   };
   return (
     <PlanFrame
+      belowBar
       title={t("compe.junbi.title")}
       sub={t("happyo.placeOsaka")}
       testid="compe-junbi"
