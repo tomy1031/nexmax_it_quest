@@ -487,6 +487,14 @@
     }
   ],
   "clips": [],
+  "sounds": [
+    {
+      "title": "OtoLogic（横断歩道の音: 通りゃんせ・カッコー・押しボタン）",
+      "files": ["toryanse", "kakko", "button-wait", "button-press"],
+      "source": "https://otologic.jp",
+      "note": "CC BY 4.0。Crosswalk Signal 01・02・03 を、モノラルにして短く切って使っている。"
+    }
+  ],
   "others": [
     {
       "file": "nexmax/nexmax.glb",

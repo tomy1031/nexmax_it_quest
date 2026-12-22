@@ -140,12 +140,16 @@ export function PlatformScene({ placeId }: { placeId: string }) {
 
   useEffect(() => {
     const timers: number[] = [];
+    let doorChime = 0;
     const later = (fn: () => void, ms: number) => {
       timers.push(window.setTimeout(fn, ms));
     };
     const off = onFx((id) => {
       if (id === "trains-arrive") {
-        later(() => playSfx("chime"), 300);
+        playSfx("train-in");
+        // 電車が 止まって、ドアが 開く ころに 鳴らす
+        doorChime = window.setTimeout(() => playSfx("chime"), 5600);
+        timers.push(doorChime);
         setTrainsIn(true);
       }
       if (id === "trains-leave") {
@@ -157,6 +161,7 @@ export function PlatformScene({ placeId }: { placeId: string }) {
         }, 3200);
       }
       if (id === "board" || id === "board-wrong") {
+        window.clearTimeout(doorChime);
         const side = lastClicked.current;
         const x = side === "left" ? -TRACK_X : TRACK_X;
         placePlayer(x, player.pos.z, side === "left" ? -Math.PI / 2 : Math.PI / 2);

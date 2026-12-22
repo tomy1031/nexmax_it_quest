@@ -1089,6 +1089,24 @@
           "t": "unfocus"
         },
         {
+          "t": "sfx",
+          "id": "arrival-m"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "まもなく、2番線に なんば・梅田 方面の 電車が 参ります。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "黄色い 線の 内側まで お下がり ください。"
+        },
+        {
           "t": "objective",
           "text": "2番線の 電車に 乗ろう",
           "arrow": true,
@@ -1402,6 +1420,19 @@
         },
         {
           "t": "unfocus"
+        },
+        {
+          "t": "sfx",
+          "id": "arrival-c"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "まもなく、2番線に コスモスクエア 行きが 参ります。"
         },
         {
           "t": "objective",

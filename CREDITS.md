@@ -1,4 +1,4 @@
-# 3D モデルのクレジット
+# 3D モデルと音のクレジット
 
 `npm run assets:fetch` が `assets.json` から作る。手で直さない。
 
@@ -127,6 +127,10 @@
 - アバターの部品（体・服・髪型・かざり）（public/models/avatar/avatar.glb）: tools/blender/build_avatar.py — このリポジトリで作った。ブレンダー（4.2）でスクリプトを動かして書き出す。ほかの作品のモデルは使っていない。
 - ライブラリの本の表紙（public/library/covers/_.webp）と本だな・開いた本・ゲームコーナー・読みものの飾り絵（public/img/ui/lib-_.webp）: nanobanana 3（Gemini の画像生成）で作った（docs/gemini/ライブラリの見た目の相談.md）。キャラクターの見た目は academy の基準の絵を参照している。
 - ステージ選択のエリア別背景（public/img/ui/bg-area-_.webp）・エリア5アイコン（area-kurashi.webp）・ステージ台座（stage-pad.webp）・9-slice ゲームボタンとカード枠（btn-_.webp・ui-panel-frame.webp）・メニューと状態アイコン（icon-*.webp）: nanobanana（Gemini の画像生成）で作った。
+
+## 音
+
+- OtoLogic（横断歩道の音: 通りゃんせ・カッコー・押しボタン）（public/sound/toryanse.mp3・public/sound/kakko.mp3・public/sound/button-wait.mp3・public/sound/button-press.mp3）: https://otologic.jp — CC BY 4.0。Crosswalk Signal 01・02・03 を、モノラルにして短く切って使っている。
 
 <!-- free-game-3d-assets:start -->
 

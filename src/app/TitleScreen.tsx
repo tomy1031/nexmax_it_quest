@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useSearch } from "wouter";
+import { CreditsDialog } from "@/app/CreditsDialog";
 import { useSetupComplete } from "@/app/use-setup";
 import { signInWithGoogle, useAuth } from "@/lib/auth";
 import { useExperienceAccess } from "@/lib/experience-access";
@@ -40,6 +41,7 @@ export function TitleScreen() {
   const [loginState, setLoginState] = useState<"idle" | "opening" | "error">("idle");
   const opening = loginState === "opening";
   const [artReady, setArtReady] = useState(false);
+  const [credits, setCredits] = useState(false);
   const loginFailed = loginState === "error" || (loginState === "idle" && message === "retry");
   const cancelled = loginState === "idle" && message === "cancelled";
   const showLoginGuide = access === "login" && !opening && !loginFailed && !cancelled;
@@ -278,6 +280,17 @@ export function TitleScreen() {
         <span aria-hidden>📚</span>
         <RubyText text={t("library.entry")} />
       </button>
+
+      {/* クレジット（音と 3D モデルの 出どころ。目立たない 小さい 文字。tomy さん 2026-12-22） */}
+      <button
+        type="button"
+        className="absolute right-3 bottom-2 z-10 cursor-pointer rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-[#5a4234] hover:bg-white"
+        onClick={() => setCredits(true)}
+        data-testid="title-credits"
+      >
+        <RubyText text={t("title.credits")} />
+      </button>
+      {credits && <CreditsDialog onClose={() => setCredits(false)} />}
     </main>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { t } from "@/lib/t";
 import { onFx, questEvents } from "@/stages/events";
+import { CrossingSound } from "@/stages/stage1/CrossingSound";
 import { cameraAim, player } from "@/three/player";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
@@ -215,6 +216,7 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
       )}
 
       <CrossTraffic light={car} />
+      <CrossingSound ped={ped} car={car} waiting={waiting} />
 
       <CarSignal position={[36.6, 0, 4.4]} light={car} />
       <CarSignal position={[27.6, 0, -1.4]} rotationY={Math.PI} light={car} />

@@ -247,6 +247,19 @@
           "outfit": "suit"
         },
         {
+          "t": "sfx",
+          "id": "arrival-c"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "まもなく、1番線に 長田 行きが 参ります。"
+        },
+        {
           "t": "objective",
           "text": "本町へ 行く 電車に 乗ろう",
           "arrow": false,
@@ -619,6 +632,19 @@
         },
         {
           "t": "unfocus"
+        },
+        {
+          "t": "sfx",
+          "id": "arrival-m"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "まもなく、1番線に 最終の あびこ 行きが 参ります。"
         },
         {
           "t": "objective",
