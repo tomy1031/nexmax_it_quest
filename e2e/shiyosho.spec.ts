@@ -451,11 +451,12 @@ test("SES 仕様書の とおりに 作る を キーが 無い 人の 道（書
 test("SES 仕様書の とおりに 作る を 場面4から 始めても、部屋の 中で 続きが できる", async ({
   page,
 }) => {
-  test.setTimeout(3 * 60 * 1000);
+  test.setTimeout(5 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, false, "s04-kizuku");
-  const deadline = Date.now() + 60 * 1000;
+  // 部屋の 読みこみ・ことばの 画面・セリフまで 全部で、CI では 60秒を こえる ことが ある
+  const deadline = Date.now() + 150 * 1000;
   let p = await play(page);
   while (Date.now() < deadline) {
     p = await play(page);

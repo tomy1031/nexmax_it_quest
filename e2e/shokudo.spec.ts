@@ -315,11 +315,12 @@ test("SES 社員食堂を キーが 無い 人の 道（書いて 伝える）�
 test("SES 社員食堂を 場面3から 始めても、席で 続きが できる（料理は 日替わり定食）", async ({
   page,
 }) => {
-  test.setTimeout(3 * 60 * 1000);
+  test.setTimeout(5 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, { voice: false, quality: "low", from: "s03-zatsudan" });
-  const deadline = Date.now() + 60 * 1000;
+  // 部屋の 読みこみ・ことばの 画面・セリフまで 全部で、CI では 60秒を こえる ことが ある
+  const deadline = Date.now() + 150 * 1000;
   let p = await play(page);
   while (Date.now() < deadline) {
     p = await play(page);
