@@ -4,6 +4,19 @@ import * as THREE from "three";
 import { FILM_SHOTS } from "@/app/movie/film-shots";
 import { makeCanvas } from "@/factory/text-canvas";
 
+/** 光の にじみの 強さ（書いて いない 場面は 弱い）。夜だけ 強く する。 */
+const GLOW: Record<string, number> = {
+  "room-f": 0.3,
+  "room-m": 0.3,
+  "phone-f": 0.35,
+  "phone-m": 0.35,
+  pair: 0.45,
+  promise: 0.4,
+  "first-light": 0.9,
+  finale: 0.9,
+  merge: 0.2,
+};
+
 /** 1コマの 間に シャッターが 開いて いる 長さ（秒）。動く 物が 自然に ぶれる。 */
 const SHUTTER = 0.55 / 24;
 
@@ -13,7 +26,7 @@ const SHUTTER = 0.55 / 24;
  * 前もって 撮る ので、1コマに 時間を かけられる: 少しずつ 時間を ずらして 何回か 描いて 重ね（動きの ぶれ）、
  * 明るい 所を にじませる（光の にじみ）。
  */
-function Hook() {
+function Hook({ glow }: { glow: number }) {
   const { gl } = useThree();
   useEffect(() => {
     const w = window as unknown as {
@@ -22,7 +35,7 @@ function Hook() {
     const { width: W, height: H } = gl.domElement;
     const [out, o] = makeCanvas(W, H);
     const [small, s] = makeCanvas(Math.round(W / 4), Math.round(H / 4));
-    w.__film = async (t, samples = 5, bloom = 0.5) => {
+    w.__film = async (t, samples = 5, bloom = glow) => {
       advance(t);
       await new Promise((r) => setTimeout(r, 0));
       for (let i = 0; i < samples; i += 1) {
@@ -51,7 +64,7 @@ function Hook() {
     return () => {
       delete w.__film;
     };
-  }, [gl]);
+  }, [gl, glow]);
   return null;
 }
 
@@ -68,7 +81,7 @@ export function FilmStage({ id }: { id: string }) {
       >
         <Suspense fallback={null}>
           <Shot />
-          <Hook />
+          <Hook glow={GLOW[id] ?? 0.05} />
         </Suspense>
       </Canvas>
     </main>

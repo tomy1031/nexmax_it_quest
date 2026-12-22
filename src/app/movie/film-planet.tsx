@@ -81,6 +81,7 @@ if(uBend<0.98 && abs(vLL.y)>1.5) discard;
     vec3 off = c*vec3(0.12,0.17,0.32);
     c = mix(c*mix(0.62,1.0,on), mix(off, c*(1.05+flash*0.9), on), glow);
     c += vec3(1.0,0.72,0.3)*flash*0.10;
+    c = mix(c, c*vec3(1.35,1.18,0.95)+vec3(0.05,0.03,0.0), on*0.8);
   }
   float ik = clamp((uInk*1.8 - vFar)/0.5, 0.0, 1.0);
   float lum = dot(c, vec3(0.3,0.59,0.11));

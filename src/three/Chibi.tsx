@@ -42,16 +42,16 @@ export type ChibiMotion =
  */
 export type FloorSit = "seiza" | "kuzusu";
 
-/** 体の 割合。head = 頭の 大きさ・leg = 足の 長さ・arm = 腕の 長さ・slim = 胴の はば（1 = 今までの 形）。 */
+/** 体の 割合。head = 頭の 大きさ・leg = 足の 長さ・arm = 腕の 長さ・wide = 胴と 腕の 太さ（1 = 今までの 形）。 */
 export interface ChibiBuild {
   head: number;
   leg: number;
   arm: number;
-  slim: number;
+  wide: number;
 }
 /** 頭を 小さく した とき、首が あかない ように 下げる 長さ（頭の 半径）。 */
 const HEAD_DROP = 0.24;
-const NORMAL_BUILD: ChibiBuild = { head: 1, leg: 1, arm: 1, slim: 1 };
+const NORMAL_BUILD: ChibiBuild = { head: 1, leg: 1, arm: 1, wide: 1 };
 
 /** 足の 見た目（毎フレーム 読む。自分は Player が 書きかえる）。 */
 export interface ChibiFeet {
@@ -451,8 +451,16 @@ export function Chibi({
   const scale = (config.height ?? 168) / 168;
   const hipY = J.hipL.y;
   // 肩を 少し 内がわへ寄せて、胴と腕の すきまを 無くす（やわらかい どう森ふうの ライン）
-  const shoulderL: [number, number, number] = [J.shoulderL.x * 0.84, J.shoulderL.y, J.shoulderL.z];
-  const shoulderR: [number, number, number] = [J.shoulderR.x * 0.84, J.shoulderR.y, J.shoulderR.z];
+  const shoulderL: [number, number, number] = [
+    J.shoulderL.x * 0.84 * build.wide,
+    J.shoulderL.y,
+    J.shoulderL.z,
+  ];
+  const shoulderR: [number, number, number] = [
+    J.shoulderR.x * 0.84 * build.wide,
+    J.shoulderR.y,
+    J.shoulderR.z,
+  ];
   const meshes = (list: THREE.Mesh[]) => list.map((m) => <primitive key={m.name} object={m} />);
 
   return (
@@ -460,7 +468,7 @@ export function Chibi({
       {/* 腰を中心に曲げる（おじぎ）ため、体は腰の高さに置き、中身を下げる */}
       <group ref={body} position={[0, hipY * build.leg, 0]}>
         <group position={[0, -hipY, 0]}>
-          <group scale={[build.slim, 1, build.slim]}>
+          <group scale={[build.wide, 1, build.wide]}>
             {meshes(parts.body)}
             <AvatarBodyExtras config={config} />
             {chest}
@@ -482,11 +490,11 @@ export function Chibi({
             {meshes(parts.head)}
             <AvatarHeadExtras config={config} />
           </group>
-          <group ref={armL} position={shoulderL} scale={[1, build.arm, 1]}>
+          <group ref={armL} position={shoulderL} scale={[build.wide, build.arm, build.wide]}>
             {meshes(parts.armL)}
             {holding === "notebook" && <Notebook />}
           </group>
-          <group ref={armR} position={shoulderR} scale={[1, build.arm, 1]}>
+          <group ref={armR} position={shoulderR} scale={[build.wide, build.arm, build.wide]}>
             {meshes(parts.armR)}
             {holding && <Held kind={holding} calling={motion === "calling"} />}
           </group>
@@ -494,7 +502,7 @@ export function Chibi({
       </group>
       <group
         ref={legL}
-        position={[J.hipL.x * build.slim, hipY * build.leg, J.hipL.z]}
+        position={[J.hipL.x * build.wide, hipY * build.leg, J.hipL.z]}
         scale={[1, build.leg, 1]}
       >
         {meshes(parts.legL.filter((m) => build.leg === 1 || !SHOE_PART.test(m.name)))}
@@ -507,7 +515,7 @@ export function Chibi({
       </group>
       <group
         ref={legR}
-        position={[J.hipR.x * build.slim, J.hipR.y * build.leg, J.hipR.z]}
+        position={[J.hipR.x * build.wide, J.hipR.y * build.leg, J.hipR.z]}
         scale={[1, build.leg, 1]}
       >
         {meshes(parts.legR.filter((m) => build.leg === 1 || !SHOE_PART.test(m.name)))}

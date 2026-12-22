@@ -42,8 +42,8 @@ function Room({ who }: { who: Hero }) {
     const ring = t > 2.2 && t < 4.3 ? 1 : 0;
     const up = ramp(t, 4.0, 5.0);
     g.position.set(
-      0.38 - 0.2 * up + ring * Math.sin(t * 95) * 0.006,
-      0.6 + up * 0.36,
+      0.38 + 0.04 * up + ring * Math.sin(t * 95) * 0.006,
+      0.6 + up * 0.2,
       0.55 + up * 0.12,
     );
     g.rotation.set(-Math.PI / 2 + up * 1.3, 0, 0.25 - up * 0.25);
@@ -95,8 +95,8 @@ function Room({ who }: { who: Hero }) {
         keys={[
           { t: 0, pos: [0.9, 1.45, 3.5], look: [0, 0.86, 0], fov: 37 },
           { t: 2.6, pos: [0.55, 1.3, 3.0], look: [0.03, 0.85, 0], fov: 36 },
-          { t: 5.2, pos: [0.25, 1.1, 2.0], look: [0.12, 0.9, 0.2], fov: 36 },
-          { t: 6.2, pos: [0.19, 1.0, 1.15], look: [0.18, 0.96, 0.6], fov: 34 },
+          { t: 5.0, pos: [0.3, 1.08, 2.1], look: [0.18, 0.86, 0.2], fov: 36 },
+          { t: 6.2, pos: [0.42, 0.82, 1.12], look: [0.42, 0.8, 0.6], fov: 34 },
         ]}
       />
     </>
@@ -246,8 +246,8 @@ function Phone({ who, start }: { who: Hero; start: number }) {
         keys={[
           { t: 0, pos: [0.25, 0.1, 5.4], look: [0, 0, 0], fov: 34 },
           { t: 1.4, pos: [0, 0, 4.4], look: [0, 0, 0], fov: 34 },
-          { t: 7.6, pos: [0, 0.02, 3.7], look: [0, 0, 0], fov: 34 },
-          { t: 8.6, pos: [0, 0.0, 0.5], look: [0, 0, -1], fov: 44 },
+          { t: 6.9, pos: [0, 0.02, 3.7], look: [0, 0, 0], fov: 34 },
+          { t: 7.7, pos: [0, 0.0, 0.5], look: [0, 0, -1], fov: 44 },
         ]}
       />
     </>
@@ -342,7 +342,7 @@ function Promise() {
   const book = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     const k = ramp(clock.elapsedTime, 0.3, 1.5);
-    book.current?.position.set(0, mix(0.6, 0.82, k), mix(0.25, 0.75, k));
+    book.current?.position.set(0, mix(0.55, 0.72, k), mix(0.25, 0.7, k));
     book.current?.rotation.set(-0.12, Math.sin(clock.elapsedTime * 1.3) * 0.05, 0);
   });
   return (
@@ -351,7 +351,7 @@ function Promise() {
       {(["f", "m"] as const).map((w) => (
         <group
           key={w}
-          position={[w === "f" ? -0.42 : 0.42, 0, 0]}
+          position={[w === "f" ? -0.5 : 0.5, 0, 0]}
           rotation={[0, w === "f" ? 0.22 : -0.22, 0]}
         >
           <Chibi
@@ -1034,6 +1034,22 @@ function Finale() {
         />
       </group>
       <LightTitle at={3.2} />
+      <LivePanel
+        w={7.5}
+        h={1.625}
+        ppm={160}
+        live
+        fonts={TITLE}
+        position={[0, 1.9375, 0.55]}
+        draw={(ctx, W, _H, t) => {
+          ctx.globalAlpha = ramp(t, 4.7, 5.7) * 0.92;
+          ctx.shadowColor = "#ffb03a";
+          ctx.shadowBlur = 26;
+          drawRuby(ctx, TITLE, W / 2, 215, { size: 128, color: "#fff3c8", align: "center" });
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 1;
+        }}
+      />
       <FilmCamera
         keys={[
           { t: 0, pos: [0, 0.5, 4.6], look: [0, 0.15, 0], fov: 38 },
@@ -1061,7 +1077,7 @@ function LightTitle({ at }: { at: number }) {
       for (let i = 3; i < d.length; i += 4) if (d[i]! > 140) on.push((i - 3) / 4);
       const out = new Float32Array(N * 2);
       for (let i = 0; i < N; i += 1) {
-        const k = on[Math.floor((i / N) * on.length)]!;
+        const k = on[Math.floor(((i * 0.61803) % 1) * on.length)]!;
         out[i * 2] = ((k % c.width) - 600) / 160;
         out[i * 2 + 1] = 2.75 - Math.floor(k / c.width) / 160;
       }
@@ -1171,7 +1187,7 @@ function Merge() {
         ppm={700}
         live={false}
         fonts="？"
-        position={[0, 1.08, 0.62]}
+        position={[0, 0.93, 0.62]}
         scaleAt={(t) => pop(t, 2.4)}
         draw={(ctx, W, H) => {
           ctx.font = `800 ${H * 0.7}px ${FONT_FAMILY}`;
@@ -1194,8 +1210,8 @@ function Merge() {
 export const FILM_SHOTS: Record<string, () => React.ReactNode> = {
   "room-f": () => <Room who="f" />,
   "room-m": () => <Room who="m" />,
-  "phone-f": () => <Phone who="f" start={2.2} />,
-  "phone-m": () => <Phone who={OTHER.f} start={4.9} />,
+  "phone-f": () => <Phone who="f" start={1.9} />,
+  "phone-m": () => <Phone who={OTHER.f} start={4.7} />,
   pair: () => <Pair />,
   book: () => <Book />,
   "globe-day": () => <GlobeDay />,

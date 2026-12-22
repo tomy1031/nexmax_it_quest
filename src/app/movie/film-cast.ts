@@ -24,8 +24,8 @@ const BASE: AvatarLook = {
   shoes: "#f4f4f2",
 };
 
-/** 未来の 2人の 体の 割合。頭を 小さく・足を 長く して、大人に なった 姿に する（tomy さん「より 魅力的に」）。 */
-export const GROWN: ChibiBuild = { head: 0.84, leg: 1.46, arm: 1.14, slim: 0.92 };
+/** 未来の 2人の 体の 割合。頭を 少し 小さく・足を 長く して、大人に なった 姿に する（tomy さん「より 魅力的に」「ちょっと やせすぎ。顔だけ」2026-12-22）。 */
+export const GROWN: ChibiBuild = { head: 0.84, leg: 1.46, arm: 1.14, wide: 0.92 };
 
 export const HEROES: Record<Hero, { now: AvatarLook; future: AvatarLook; accent: string }> = {
   f: {
@@ -50,7 +50,7 @@ export const HEROES: Record<Hero, { now: AvatarLook; future: AvatarLook; accent:
       skin: "#fbdfc8",
       hair: "#5b3a2a",
       hairStyle: "longwave",
-      faceShape: "softTaper",
+      faceShape: "oval",
       accessory: "earrings",
       casualStyle: "jacket",
       coat: "#fff6ea",
@@ -84,7 +84,7 @@ export const HEROES: Record<Hero, { now: AvatarLook; future: AvatarLook; accent:
       skin: "#f7d8bd",
       hair: "#3b2a22",
       hairStyle: "center",
-      faceShape: "softTaper",
+      faceShape: "oval",
       casualStyle: "jacket",
       coat: "#24345c",
       shirt: "#ffffff",

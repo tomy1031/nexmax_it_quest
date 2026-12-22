@@ -1,7 +1,7 @@
 {
   "id": "opening",
   "video": "video/opening.mp4",
-  "seconds": 88,
+  "seconds": 90,
   "lines": [
     {
       "id": "hello-f",
@@ -40,7 +40,7 @@
       "who": "f",
       "text": "だから、あなたの ために、この 町を 作りました。",
       "en": "So I made this town, for you.",
-      "start": 25.4,
+      "start": 25.0,
       "end": 30.4
     },
     {
@@ -48,7 +48,7 @@
       "who": "m",
       "text": "ここは ネクストシティ大阪です。",
       "en": "This is Next City Osaka.",
-      "start": 36.0,
+      "start": 35.8,
       "end": 39.6
     },
     {
@@ -56,24 +56,24 @@
       "who": "f",
       "text": "バーチャルの 世界です。だから、間違えても 大丈夫。",
       "en": "It's a virtual world. Mistakes are OK.",
-      "start": 41.0,
-      "end": 47.0
+      "start": 40.8,
+      "end": 46.4
     },
     {
       "id": "please",
       "who": "m",
       "text": "おねがいします！",
       "en": "Excuse me!",
-      "start": 48.4,
-      "end": 50.4
+      "start": 47.2,
+      "end": 49.4
     },
     {
       "id": "ai",
       "who": "m",
       "text": "今、プログラムは AIが 作ります。",
       "en": "Now AI writes the programs.",
-      "start": 53.4,
-      "end": 57.0
+      "start": 53.7,
+      "end": 57.4
     },
     {
       "id": "listen",
@@ -81,22 +81,22 @@
       "text": "でも、人の 話を 聞くのは、私たちです。",
       "en": "But listening to people? That's us.",
       "start": 58.4,
-      "end": 62.6
+      "end": 63.0
     },
     {
       "id": "practice",
       "who": "m",
       "text": "この 世界で、コミュニケーションを たくさん 練習しましょう。",
       "en": "Let's practice a lot, here.",
-      "start": 65.8,
-      "end": 72.2
+      "start": 66.7,
+      "end": 73.0
     },
     {
       "id": "meet",
       "who": "both",
       "text": "2032年、大阪で 会いましょう。",
-      "start": 81.0,
-      "end": 85.0
+      "start": 81.2,
+      "end": 85.2
     }
   ]
 }
