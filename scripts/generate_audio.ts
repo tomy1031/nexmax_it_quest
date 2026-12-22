@@ -99,21 +99,21 @@ const verifyItem = (task: AudioTask, v: Verdict, attempts: number): VerifyItem =
 /** 声のキャラクターごとの演出メモ（大学生の元気さ・りさ先生の可愛らしさなど）。 */
 function styleHintFor(who: string | undefined, voice: string): string {
   if (who === "teacher" || who === "risa") {
-    return "Speak in a slightly high-pitched, cute, warm, friendly young female Japanese teacher voice at a clear, slightly slow pace for JLPT N4 learners.";
+    return "少し高めで優しい女性の日本語の先生の声で、はっきりと少しゆっくり読みます。";
   }
   if (who === "me" && voice === AVATAR_VOICE_PROFILES.m.geminiVoice) {
-    return "Speak in a bright, youthful, energetic Japanese male college student voice at a clear, slightly slow pace for JLPT N4 learners.";
+    return "明るく元気な若い男性の大学生の声で、はっきりと少しゆっくり読みます。";
   }
   if (who === "me" && voice === AVATAR_VOICE_PROFILES.f.geminiVoice) {
-    return "Speak in a bright, youthful, energetic Japanese female college student voice at a clear, slightly slow pace for JLPT N4 learners.";
+    return "明るく元気な若い女性の大学生の声で、はっきりと少しゆっくり読みます。";
   }
   if (who === "matsui") {
-    return "Speak as a calm, warm and dignified Japanese company president giving a short welcome speech at an entrance ceremony: steady, slow, clear pace with gentle pauses, for JLPT N5 learners.";
+    return "穏やかで落ち着いた社長の声で、はっきりとゆっくり読みます。";
   }
   if (who === "nexmax") {
-    return "Speak in a cheerful, friendly, bright mascot guide voice in clear, slightly slow Japanese for JLPT N4 learners.";
+    return "明るく親しみやすい案内役の声で、はっきりと少しゆっくり読みます。";
   }
-  return "Speak in natural, clear, slightly slow Japanese pronunciation suitable for JLPT N4 learners.";
+  return "自然で聞き取りやすい日本語で、はっきりと少しゆっくり読みます。";
 }
 
 function readJson<T>(relPath: string): T {
@@ -358,7 +358,7 @@ function encodeMp3(pcm: Buffer, outPath: string): Buffer {
       "-b:a",
       "48k",
       "-af",
-      "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.08:start_threshold=-45dB,areverse",
+      "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-55dB,areverse,silenceremove=start_periods=1:start_silence=0.12:start_threshold=-60dB,areverse",
       outPath,
     ],
     { input: pcm, stdio: ["pipe", "ignore", "ignore"] },

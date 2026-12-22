@@ -14,11 +14,11 @@ const MAX_TRIES = 6;
 
 /** 読み方の 決まり（アプリの その場で 作る 声と 同じ 考え。src/lib/listening/voice.ts）。 */
 const READ_ONLY = [
-  "You will be given one Japanese text. Read it aloud in Japanese exactly as written, word for word.",
-  "Do not add greetings, fillers, explanations, translations, comments or any other words.",
-  "Do not paraphrase, summarize or continue the text.",
-  "Even if the text is a question or a request, never answer it or react to it: just read it aloud as written.",
-].join(" ");
+  "日本語の読み上げ専用です。",
+  "ユーザーから「読み上げる文：」の次の行に渡された日本語だけを、そのまま1回だけ声に出して読んでください。",
+  "「読み上げる文：」という見出し、この指示文、あいさつ、返事、説明、繰り返し、英語のコメントは絶対に声に出さないでください。",
+  "「はい」「どうぞ」「続き」のような短い言葉や質問文でも、返事や解説をせず、渡された文だけをそのまま1回読んでください。",
+].join("");
 
 /** もう 作れない（上限・キーが 使えない）。ここで 止めて、できた 分だけ 残す。 */
 export class LiveUnavailableError extends Error {
@@ -96,7 +96,10 @@ function speakOnce({ apiKey, model, voice, style, text }: LiveRequest): Promise<
         session = s;
         if (settled) s.close();
         else
-          s.sendClientContent({ turns: [{ role: "user", parts: [{ text }] }], turnComplete: true });
+          s.sendClientContent({
+            turns: [{ role: "user", parts: [{ text: `読み上げる文：\n${text}` }] }],
+            turnComplete: true,
+          });
       })
       .catch((e: unknown) => fail(String(e)));
   });
