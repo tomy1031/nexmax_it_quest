@@ -1,11 +1,9 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { WordEntry } from "@/content/schema";
-import { FURIGANA } from "@/lib/furigana-index";
 import { jlptBadgeColor, kindBadgeColor, kindIcon } from "@/lib/grammar";
 import { speakJa, useCanSpeak } from "@/lib/speak";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
-import { kanaOf } from "@/lib/text/furigana";
 import { wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
@@ -118,9 +116,14 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
 export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: boolean) => void }) {
   return (
     <div className="flex flex-col items-center gap-2 pt-0.5 pb-1">
-      <p className="text-cocoa text-sm font-extrabold sm:text-base">
-        <RubyText text={t("word.askKnow")} />
-      </p>
+      <div className="flex flex-col items-center">
+        <p className="text-cocoa text-sm font-extrabold sm:text-base">
+          <RubyText text={t("word.askKnow")} />
+        </p>
+        <p lang="en" className="text-cocoa/80 text-xs font-bold">
+          Did you know this word?
+        </p>
+      </div>
       <div className="flex flex-wrap justify-center gap-3.5">
         <button
           type="button"
@@ -180,34 +183,41 @@ export function WordPicture({ word, size }: { word: WordEntry; size: "lg" | "md"
 
 /**
  * ことばの 助け（カードと ことばノートで 同じ 物を 使う）。
- * 絵 → ことば＋JLPTレベル・カテゴリ・みんなの日本語の課 → やさしい 日本語・英語 → 使われた文・例文を 出す。
- * 文の 全訳は 出さない（その ことばだけ）。
+ * 絵 → ことば＋英語（横並び）・聞くボタン・JLPTレベル・カテゴリ・みんなの日本語の課 → やさしい 日本語 → 使われた文・例文（押したときだけ英語訳）。
  */
 export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
   const canSpeak = useCanSpeak();
-  const kana = kanaOf(word.word, FURIGANA);
+  const [openUsedId, setOpenUsedId] = useState<string | null>(null);
+  const [openExampleId, setOpenExampleId] = useState<string | null>(null);
+  const showUsedEn = openUsedId === word.id;
+  const showExampleEn = openExampleId === word.id;
+
   return (
     <div className="flex flex-col items-center gap-2 text-center">
       <WordPicture word={word} size="lg" />
       <section className="flex flex-col items-center gap-1" data-testid="word-reading">
-        <p className="text-4xl leading-[1.45] font-black">
-          <RubyText text={word.word} />
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
-          {kana && kana !== word.word && (
-            <span className="text-cocoa text-xl font-bold tracking-wide">{kana}</span>
-          )}
-          {canSpeak && (
-            <button
-              type="button"
-              className="btn btn-sky rounded-full px-4 pt-2 pb-1.5 text-sm leading-snug"
-              onClick={() => speakJa(word.word)}
-              data-testid="word-card-speak"
-            >
-              🔊 <RubyText text={t("hud.speak")} />
-            </button>
-          )}
+        <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+          <p className="text-4xl leading-[1.45] font-black">
+            <RubyText text={word.word} />
+          </p>
+          <span
+            lang="en"
+            className="rounded-2xl bg-[#5c463a] px-3 py-0.5 text-sm font-extrabold text-white sm:text-base"
+            data-testid="word-en"
+          >
+            {word.en}
+          </span>
         </div>
+        {canSpeak && (
+          <button
+            type="button"
+            className="btn btn-sky rounded-full px-4 pt-2 pb-1.5 text-sm leading-snug"
+            onClick={() => speakJa(word.word)}
+            data-testid="word-card-speak"
+          >
+            🔊 <RubyText text={t("hud.speak")} />
+          </button>
+        )}
         {/* JLPT レベル・カテゴリ（IT用語／ビジネス用語／日本の生活）・みんなの日本語の課 */}
         <div
           className="mt-1 flex flex-wrap items-center justify-center gap-1.5"
@@ -248,18 +258,11 @@ export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
         </div>
       </section>
       <section
-        className="cream-box flex w-full flex-col items-center gap-1 rounded-[20px] px-5 py-2.5"
+        className="cream-box flex w-full flex-col items-center gap-1 rounded-[20px] px-4 py-2.5"
         data-testid="word-meaning"
       >
         <p className="text-lg leading-[1.85] font-bold sm:text-xl" data-testid="word-easy">
           <RubyText text={word.easy} />
-        </p>
-        <p
-          lang="en"
-          className="text-cocoa text-base font-extrabold sm:text-lg"
-          data-testid="word-en"
-        >
-          {word.en}
         </p>
         {word.km && (
           <p lang="km" className="text-cocoa text-base font-bold">
@@ -276,16 +279,44 @@ export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-block rounded-full bg-[#235d6e] px-2.5 pt-2.5 pb-0.5 text-[11px] leading-snug font-extrabold text-white">
+                  <span className="inline-flex items-baseline gap-1 rounded-full bg-[#235d6e] px-2.5 pt-2 pb-0.5 text-[11px] leading-snug font-extrabold text-white">
                     <RubyText text={t("word.used")} />
+                    <span lang="en" className="text-[10px] font-bold opacity-90">
+                      Used in
+                    </span>
                   </span>
-                  <span className="inline-block rounded-full bg-[#6e5648] px-2.5 pt-2.5 pb-0.5 text-[11px] leading-snug font-extrabold text-white">
+                  <span className="inline-block rounded-full bg-[#6e5648] px-2.5 pt-2 pb-0.5 text-[11px] leading-snug font-extrabold text-white">
                     <RubyText text={word.used.where} />
                   </span>
                 </div>
                 <p className="text-ink text-base leading-[2.05] font-bold">
                   <RubyText text={word.used.text} />
                 </p>
+                {word.used.en && (
+                  <div className="mt-1 flex flex-col items-start gap-1">
+                    <button
+                      type="button"
+                      className="rounded-full bg-[#5c463a] px-3 pt-2.5 pb-1 text-xs leading-snug font-extrabold text-white hover:brightness-110"
+                      onClick={() => setOpenUsedId(showUsedEn ? null : word.id)}
+                      aria-expanded={showUsedEn}
+                      data-testid="word-used-en-btn"
+                    >
+                      <RubyText text={t(showUsedEn ? "word.hideEn" : "word.showEn")} />{" "}
+                      <span lang="en" className="text-[11px] opacity-90">
+                        (English)
+                      </span>
+                    </button>
+                    {showUsedEn && (
+                      <p
+                        lang="en"
+                        className="text-cocoa text-sm font-bold"
+                        data-testid="word-used-en"
+                      >
+                        {word.used.en}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
               <SpeakButton text={word.used.text} who="nexmax" variant="icon" />
             </div>
@@ -295,12 +326,42 @@ export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
               className={`flex items-start justify-between gap-2 ${word.used ? "border-t border-[#f0e3ca] pt-2" : ""}`}
             >
               <div className="min-w-0 flex-1">
-                <span className="mb-1 inline-block rounded-full bg-[#1f8a5e] px-2.5 pt-2.5 pb-0.5 text-[11px] leading-snug font-extrabold text-white">
-                  <RubyText text={t("word.example")} />
-                </span>
+                <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-baseline gap-1 rounded-full bg-[#1f8a5e] px-2.5 pt-2 pb-0.5 text-[11px] leading-snug font-extrabold text-white">
+                    <RubyText text={t("word.example")} />
+                    <span lang="en" className="text-[10px] font-bold opacity-90">
+                      Example
+                    </span>
+                  </span>
+                </div>
                 <p className="text-ink text-base leading-[2.05] font-bold">
                   <RubyText text={word.example} />
                 </p>
+                {word.exampleEn && (
+                  <div className="mt-1 flex flex-col items-start gap-1">
+                    <button
+                      type="button"
+                      className="rounded-full bg-[#5c463a] px-3 pt-2.5 pb-1 text-xs leading-snug font-extrabold text-white hover:brightness-110"
+                      onClick={() => setOpenExampleId(showExampleEn ? null : word.id)}
+                      aria-expanded={showExampleEn}
+                      data-testid="word-example-en-btn"
+                    >
+                      <RubyText text={t(showExampleEn ? "word.hideEn" : "word.showEn")} />{" "}
+                      <span lang="en" className="text-[11px] opacity-90">
+                        (English)
+                      </span>
+                    </button>
+                    {showExampleEn && (
+                      <p
+                        lang="en"
+                        className="text-cocoa text-sm font-bold"
+                        data-testid="word-example-en"
+                      >
+                        {word.exampleEn}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
               <SpeakButton text={word.example} who="nexmax" variant="icon" />
             </div>

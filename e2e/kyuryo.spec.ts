@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 
 /**
@@ -218,7 +219,7 @@ test("はじめての 給料明細の ステージを 最初から 最後まで 
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/kyuryo-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

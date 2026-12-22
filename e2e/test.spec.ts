@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { passWordPreview } from "./helpers";
 
 /**
  * 仕事「テスト：自分で 確かめる」（docs/design/19_案件の構成.md §17）を 通す。Gemini の キーは 無い（決まりで 判定する）。
@@ -293,7 +294,7 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

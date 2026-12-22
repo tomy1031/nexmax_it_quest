@@ -142,7 +142,10 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(400);
   await page.screenshot({ path: "e2e-screens/town3d-planet.png" });
 
-  // 2. エリア1 を選ぶとズームしてステージ選択画面（イラスト背景＋3Dアバター＋ステージ道）へ移る
+  // 2. エリア1 を 1回目クリックすると地球儀が回転して説明が広がり、2回目クリックでステージ選択画面へ移る
+  await page.getByTestId("area-tab-join").click();
+  await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
+  await expect(page.getByTestId("planet-area-enter-join")).toBeVisible();
   await page.getByTestId("area-tab-join").click();
   await expect(page.getByTestId("stage-select-screen")).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId("area-bg-image")).toBeVisible();
@@ -198,8 +201,8 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
     .toEqual(["3", "seiri", "sekkei", "mail", "toritsugi", "denwa"]);
   await page.getByTestId("stage-tab-3").click();
   await expect(page.getByTestId("stage-card-3")).toBeVisible();
-  // ミーティングの 上級も ステージ3の 印に 付く
-  await expect(page.getByTestId("town-adv-3")).toHaveAttribute("data-cleared", "false");
+  // 炎アイコン（town-adv-3）は廃止され、基本クリア前は上級がロックされる（2026-12-21 #2）
+  await expect(page.getByTestId("town-adv-3")).toHaveCount(0);
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
 
@@ -265,8 +268,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.getByTestId("back-to-areas").click();
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
 
-  // 6. 画質 low でも 球体→ステージ選択が動く
+  // 6. 画質 low でも 球体→ステージ選択が動く（1回目で選択・2回目で入る）
   await setup(page, "low");
+  await page.getByTestId("area-tab-town1").click();
   await page.getByTestId("area-tab-town1").click();
   await expect(page.getByTestId("stage-select-screen")).toBeVisible({ timeout: 15000 });
   await page.getByTestId("stage-tab-life2").click();

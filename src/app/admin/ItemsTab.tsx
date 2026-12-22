@@ -130,9 +130,17 @@ function ItemLine({
           </span>
           <RateBar rate={it.firstOkRate} />
         </span>
-        <span className="text-cocoa flex gap-3 text-sm font-bold whitespace-nowrap">
+        <span className="text-cocoa flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold whitespace-nowrap">
           <RubyText text={t("admin.itemPeople", { n: it.students })} />
           <RubyText text={t("admin.triesAvg", { n: it.avgTries.toFixed(1) })} />
+          {it.enHintStudents > 0 && (
+            <span
+              className="rounded-full bg-[#5c463a] px-2 pt-1 pb-0.5 text-xs leading-snug font-extrabold text-white"
+              data-testid="admin-item-en-hint"
+            >
+              <RubyText text={t("admin.enHintPeople", { n: it.enHintStudents })} />
+            </span>
+          )}
         </span>
         <button
           type="button"

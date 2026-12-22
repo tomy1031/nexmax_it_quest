@@ -330,15 +330,16 @@ export function speakJa(text: string, opts?: SpeakOptions): (() => void) | undef
   const activeKey = opts?.key ?? speakKeyOf(text, opts?.who);
   const genderForMe = opts?.voiceGender ?? avatarVoiceGender(useGame.getState().avatar);
   const profile = voiceProfileFor(opts?.who, genderForMe);
-  const rate = opts?.rate ?? profile.rate;
+  const speed = useSettings.getState().speakSpeed ?? 0.75;
+  const rate = opts?.rate ?? speed;
   if (opts?.localOnly) useSpeakState.setState({ activeKey, status: "loading" });
 
   // 1. 事前生成した 音声ファイルが あれば 即再生（キー不要・待ち時間なし）
   void prebuiltAudioUrl(BASE_URL, profile.geminiVoice, spoken).then(async (staticUrl) => {
     if (seq !== speakSeq) return;
     if (staticUrl) {
-      // 事前音声は N4 向けの 速さで 収録済みなので 等倍（指定 rate が あれば rate / profile.rate）で 鳴らす
-      const playRate = opts?.rate ? opts.rate / profile.rate : 1.0;
+      // 事前音声は 選んだ 読み上げ速度（既定 0.75倍）で 鳴らす
+      const playRate = opts?.rate ? opts.rate / profile.rate : speed;
       const ok = await playAudioUrl(staticUrl, playRate, seq, activeKey, opts);
       if (ok || seq !== speakSeq) return;
     }

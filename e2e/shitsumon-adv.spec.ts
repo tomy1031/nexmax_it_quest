@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { openStage } from "./helpers";
+import { enterPlanetArea, openStage, passWordPreview } from "./helpers";
 
 /**
  * 仕事「チャットで 質問（上級）」（docs/design/09_チケットと朝礼.md §12-8）を 最初から 最後まで 通す。
@@ -171,7 +171,7 @@ test("チャットで 質問（上級）を 最初から 最後まで 通す", a
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }
@@ -201,7 +201,7 @@ test("チャットで 質問（上級）を 最初から 最後まで 通す", a
           expect(errors).toEqual([]);
           // ステージを 選ぶ 画面の「上級に 挑戦する」に ✓
           await page.goto("/stages?unlock=1");
-          await page.getByTestId("area-tab-request").click();
+          await enterPlanetArea(page, "request");
           await page.getByTestId("stage-tab-shitsumon").click();
           await expect(page.getByTestId("shitsumon-adv-start")).toBeEnabled();
           await expect(page.getByTestId("shitsumon-adv-start")).toContainText("✓");

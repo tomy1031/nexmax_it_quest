@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 
 const settingsToggle = (page: Page) => page.getByTestId("settings-dialogue-audio");
 const lineCount = (page: Page) =>
@@ -66,9 +67,10 @@ test("狭い画面で全員が読み上げを切り替え、設定・役割・�
   // 前の 日の 夜は、日付と 時間の 札（src/ui/hud/TimeCard.tsx）の あとに 言葉の 予告が 出る。
   // 3D を 省いて いるので、場面の 用意は 台本の 待ちの 15秒が 過ぎてから 進む
   await page.getByTestId("time-card-next").click({ timeout: 60_000 });
-  await page.getByTestId("word-preview-go").click();
+  await passWordPreview(page);
   const line = page.getByTestId("dialogue");
   const hud = page.getByTestId("hud-dialogue-audio");
+  await expect(page.getByTestId("hud-speak-speed")).toHaveAttribute("data-speed", "0.75");
   await expect(hud).toHaveAttribute("aria-checked", "false");
   await expect(line).toContainText("あしたは");
   expect(await lineCount(page)).toBe(0);

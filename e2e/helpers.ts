@@ -57,3 +57,45 @@ export async function openStage(page: Page, url: string, tries = 3): Promise<voi
   }
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 }
+
+/**
+ * 「この 場面の ことば」画面（WordPreview）で、未回答の単語をすべて回答して「はじめる」を押す。
+ * 2026-12-21 レビュー #6 で全語に「知ってる／知らない」を選ぶまで「はじめる」が押せなくなった。
+ */
+export async function passWordPreview(page: Page): Promise<void> {
+  const go = page.getByTestId("word-preview-go");
+  // CI では 3D の 読みこみ中に 画面が 20秒を こえて 止まる ことが あるので、長めに 待つ
+  await go.waitFor({ state: "visible", timeout: 60_000 });
+  if (!(await go.isEnabled().catch(() => false))) {
+    const cards = page.locator('[data-testid^="word-preview-card-"]');
+    const count = await cards.count();
+    for (let i = 0; i < count; i += 1) {
+      const card = cards.nth(i);
+      const id = (await card.getAttribute("data-testid"))?.replace("word-preview-card-", "");
+      if (id && (await page.getByTestId(`word-preview-status-${id}`).count()) > 0) continue;
+      await card.click({ timeout: 60_000 });
+      await page.getByTestId("word-card-know").click({ timeout: 60_000 });
+      await page
+        .getByTestId("word-card")
+        .waitFor({ state: "detached", timeout: 5000 })
+        .catch(() => {});
+    }
+  }
+  await go.click({ timeout: 60_000 });
+}
+
+/**
+ * 地球儀（エリア選択）からエリアへ入る。
+ * 2026-12-21 レビュー #1 で 1回目のクリック＝エリア選択＆説明展開、2回目のクリック＝エリアに入る 2段階になった。
+ */
+export async function enterPlanetArea(page: Page, areaId: string): Promise<void> {
+  const tab = page.getByTestId(`area-tab-${areaId}`);
+  await tab.click();
+  const inArea = await page
+    .getByTestId("stage-select-screen")
+    .isVisible()
+    .catch(() => false);
+  if (!inArea) {
+    await tab.click();
+  }
+}

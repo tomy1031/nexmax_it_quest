@@ -61,6 +61,18 @@ async function capture(page, name) {
   return out;
 }
 
+/** 「この 場面の ことば」: 全部の ことばに 印を 付けて「はじめる」を 押す（付けないと 押せない。2026-12-21 の 決定）。 */
+async function passWords(page) {
+  const cards = page.locator('[data-testid^="word-preview-card-"]');
+  for (let i = 0; i < (await cards.count()); i += 1) {
+    if ((await cards.nth(i).getAttribute("data-know")) !== "unset") continue;
+    await cards.nth(i).click();
+    await page.click('[data-testid="word-card-know"]');
+    await page.waitForSelector('[data-testid="word-card"]', { state: "detached" });
+  }
+  await page.click('[data-testid="word-preview-go"]');
+}
+
 async function seedStorage(page, { ready = true, withWords = true } = {}) {
   await page.evaluate(
     ({ ready: isReady, withWords: seedWords }) => {
@@ -565,23 +577,23 @@ async function main() {
 
     // 01. タイトル（初回・設定前）
     await seedStorage(page, { ready: false });
-    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="title-sub"]');
     await checkScreen("01_title_locked", { checkTitleStack: true });
 
     // 02. タイトル（設定済み）
     await seedStorage(page, { ready: true });
-    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="title-start"]');
     await checkScreen("02_title_ready", { checkTitleStack: true });
 
     // 03. 設定
-    await page.goto(`${baseUrl}/settings`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/settings`, { waitUntil: "load" });
     await page.waitForSelector("h1, h2");
     await checkScreen("03_settings");
 
     // 04. ストーリー（最初は 仮の ムービー → とばして 絵の 1枚目・アイコンの 8枚目）
-    await page.goto(`${baseUrl}/story`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/story`, { waitUntil: "load" });
     await checkScreen("04_story");
     await page.getByTestId("story-movie-skip").click();
     await page.waitForTimeout(900);
@@ -591,11 +603,18 @@ async function main() {
     await checkScreen("04c_story_page8");
 
     // 05. エリア選択（ネクストシティ大阪の 3D 球体）→ ステージ選択（画像背景＋3Dアバター＋流れカード）
-    await page.goto(`${baseUrl}/stages`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/stages`, { waitUntil: "load" });
+    await page.waitForSelector('[data-testid="area-tab-join"]', { timeout: 30000 });
+    await page
+      .waitForSelector('[data-testid="loading-cover"]', { state: "detached", timeout: 30000 })
+      .catch(() => {});
     await page.waitForTimeout(800);
     await checkScreen("05_planet");
     const area1Btn = page.getByTestId("area-tab-join");
     if (await area1Btn.isVisible().catch(() => false)) {
+      await area1Btn.click();
+      await page.waitForTimeout(450);
+      await checkScreen("05a_planet_picked");
       await area1Btn.click();
       await page.waitForSelector('[data-testid="stage-select-screen"]', { timeout: 5000 });
       await page.waitForTimeout(650);
@@ -640,7 +659,7 @@ async function main() {
 
     // 20. 資料の 画面（共有フォルダの 仕様書。長い 目次と 短い 本文。docs/design/13_はじめての日.md §7）
     await page.goto(`${baseUrl}/stage/hajimete?fast=1&from=s06-shiryo`, {
-      waitUntil: "networkidle",
+      waitUntil: "load",
     });
     await page.waitForFunction(() => Boolean(window.__quest));
     await page.evaluate(() => window.__quest.openPanel("shiryo", "pick,find:3-2,read:3-2"));
@@ -655,7 +674,7 @@ async function main() {
 
     // 21. 仕様書の とおりに 作る（レシートを 数える・ブロックで 組み立てる。docs/design/19_案件の構成.md §9・§10）
     await page.goto(`${baseUrl}/stage/shiyosho?fast=1&from=s03-tsukuru`, {
-      waitUntil: "networkidle",
+      waitUntil: "load",
     });
     await page.waitForFunction(() => Boolean(window.__quest));
     // 場面の 始まり（服・席）が 終わってから 開く
@@ -664,7 +683,7 @@ async function main() {
       return p.line !== null || p.wordPreview !== null;
     });
     if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
-      await page.click('[data-testid="word-preview-go"]');
+      await passWords(page);
       await page.waitForFunction(() => window.__quest.play().line !== null);
     }
     await page.waitForTimeout(800);
@@ -691,14 +710,14 @@ async function main() {
     await checkScreen("21c_kumitate_kizuku");
 
     // 22. カードが ない！（奥田さんに 報告・NMチャットで 連絡・報告書。docs/design/19_案件の構成.md §13）
-    await page.goto(`${baseUrl}/stage/card?fast=1&from=s04-renraku`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/stage/card?fast=1&from=s04-renraku`, { waitUntil: "load" });
     await page.waitForFunction(() => Boolean(window.__quest));
     await page.waitForFunction(() => {
       const p = window.__quest.play();
       return p.line !== null || p.wordPreview !== null;
     });
     if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
-      await page.click('[data-testid="word-preview-go"]');
+      await passWords(page);
       await page.waitForFunction(() => window.__quest.play().line !== null);
     }
     await page.waitForTimeout(800);
@@ -718,14 +737,14 @@ async function main() {
     await checkScreen("22c_card_report");
 
     // 23. 帰社日（スキルシートに 増えた 行・ふりかえり。docs/design/19_案件の構成.md §14）
-    await page.goto(`${baseUrl}/stage/kisha?fast=1&from=s03-sheet`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/stage/kisha?fast=1&from=s03-sheet`, { waitUntil: "load" });
     await page.waitForFunction(() => Boolean(window.__quest));
     await page.waitForFunction(() => {
       const p = window.__quest.play();
       return p.line !== null || p.wordPreview !== null;
     });
     if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
-      await page.click('[data-testid="word-preview-go"]');
+      await passWords(page);
       await page.waitForFunction(() => window.__quest.play().line !== null);
     }
     await page.waitForTimeout(800);
@@ -739,15 +758,15 @@ async function main() {
     await checkScreen("23b_kisha_furikaeri");
 
     // 06. 修了証
-    await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "load" });
     await page.waitForTimeout(500);
     await checkScreen("06_certificate");
 
     // 19. 単語 セット（20語の 一覧・単語 テスト・点。docs/design/04_ことばと読む補助.md §12）
-    await page.goto(`${baseUrl}/words/w1`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/words/w1`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="wset-list"]');
     await checkScreen("19_word_set");
-    await page.goto(`${baseUrl}/words/w2`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/words/w2`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="wset-list"][data-set="w2"]');
     await checkScreen("19b_word_set_w2");
     await page.click('[data-testid="wset-test-open"]');
@@ -761,7 +780,7 @@ async function main() {
       const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
       localStorage.setItem("nexmax-it-quest:wtest-open", JSON.stringify({ w2: day, m1: day }));
     });
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload({ waitUntil: "load" });
     await page.waitForSelector('[data-testid="wtest-q"]');
     await checkScreen("19c_word_test");
     // academy と 同じ 形: 1語ごとに 読みを ローマ字で 打つ → 意味を 4つから 選ぶ。
@@ -786,24 +805,24 @@ async function main() {
     await checkScreen("19d_word_test_result");
 
     // 19g〜19i. 宿題: 第3週の 単語 セット（まとめの テストの 札）・スキットの 一覧・台本（§13）
-    await page.goto(`${baseUrl}/words/w3`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/words/w3`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="wset-list"][data-set="w3"]');
     await checkScreen("19g_word_set_w3");
-    await page.goto(`${baseUrl}/skits`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/skits`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="skit-list"]');
     await checkScreen("19h_skits");
-    await page.goto(`${baseUrl}/skits/nyukan`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/skits/nyukan`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="skit-page"]');
     await checkScreen("19i_skit");
     // 19j・19k. 宿題の 材料2: 第16週の 単語 セット（タブが 10週に ふえた 形）・お客さまの 名前が 入る スキット（§14）
-    await page.goto(`${baseUrl}/words/w16`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/words/w16`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="wset-list"][data-set="w16"]');
     await checkScreen("19j_word_set_w16");
-    await page.goto(`${baseUrl}/skits/kiku-genba`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/skits/kiku-genba`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="skit-page"]');
     await checkScreen("19k_skit_client");
     // 19l・19m. 宿題の 材料3: 見積もりの 説明の スキット・チームの 発表の カード（企画シートを 端末に 置く。§15）
-    await page.goto(`${baseUrl}/skits/mitsumori-setsumei`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/skits/mitsumori-setsumei`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="skit-page"]');
     await checkScreen("19l_skit_mitsumori");
     await page.evaluate(() => {
@@ -828,11 +847,11 @@ async function main() {
       );
       localStorage.setItem("nexmax-it-quest:happyo-mine", JSON.stringify(["spot:b", "free"]));
     });
-    await page.goto(`${baseUrl}/happyo`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/happyo`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="happyo-card"]');
     await checkScreen("19m_happyo_card");
     // 20. チームの 企画シート（プノンペン。物語・値段の タブ。docs/design/19_案件の構成.md §25）
-    await page.goto(`${baseUrl}/ido-team`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/ido-team`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="ido-team"]');
     await page.fill('[data-testid="plan-add-input"]', "中央市場");
     await page.click('[data-testid="plan-add"]');
@@ -1015,10 +1034,10 @@ async function main() {
 
     // 15〜18. ネクストメイクライブラリ（たな・まんが・読みもの・3D の 図書館）
     // 2D の 本だなは /library/shelf（/library は 3D の 図書館。docs/design/11 §9）
-    await page.goto(`${baseUrl}/library/shelf`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/library/shelf`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="library"]');
     await checkScreen("15_library");
-    await page.goto(`${baseUrl}/library/manga/kuuki_manga`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/library/manga/kuuki_manga`, { waitUntil: "load" });
     // はじめは アニメで 読む 見方（docs/design/11 §10）。本が 開く 動きが 終わってから、読みはじめて 止めた 所を 見る
     await page.waitForSelector('[data-testid="manga-stage"]');
     await page.waitForSelector('[data-testid="book-open"]', { state: "detached", timeout: 5000 });
@@ -1026,11 +1045,11 @@ async function main() {
     await page.click('[data-testid="manga-play"]');
     await page.waitForTimeout(1400);
     await checkScreen("16_library_manga");
-    await page.goto(`${baseUrl}/library/manga/kuuki_manga?view=page`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/library/manga/kuuki_manga?view=page`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="manga-reader"]');
     await page.waitForSelector('[data-testid="book-open"]', { state: "detached", timeout: 5000 });
     await checkScreen("16b_library_manga_page");
-    await page.goto(`${baseUrl}/library/article/renraku_lecture`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/library/article/renraku_lecture`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="article-view"]');
     await checkScreen("17_library_article");
     // 3D の 図書館は 画質「ふつう」の ときだけ（「かるい」では 2D の たな）
@@ -1040,7 +1059,7 @@ async function main() {
       saved.state = { ...saved.state, quality: "normal" };
       localStorage.setItem(key, JSON.stringify(saved));
     });
-    await page.goto(`${baseUrl}/library`, { waitUntil: "networkidle" });
+    await page.goto(`${baseUrl}/library`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="library-world"]', { timeout: 60000 });
     await page
       .waitForSelector('[data-testid="loading-cover"]', { state: "detached", timeout: 90000 })

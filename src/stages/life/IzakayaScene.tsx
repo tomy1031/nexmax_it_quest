@@ -20,6 +20,7 @@ import {
   ZABUTON_TOP,
   zabutonGeo,
 } from "@/factory/zashiki";
+import { addWorldBoxUv, surfaceTexture, texturedFlatMaterial } from "@/factory/surface-textures";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -714,6 +715,29 @@ export function IzakayaScene() {
   const pickTablet = useWaiting("tablet-ginger");
 
   const geo = useMemo(() => roomGeometry(zashiki), [zashiki]);
+  const zashikiExtra = useMemo(() => {
+    if (!zashiki) return null;
+    const w = ZA.maxX - ZA.minX;
+    const d = ZA.maxZ - ZA.minZ;
+    const cx = (ZA.minX + ZA.maxX) / 2;
+    const cz = (ZA.minZ + ZA.maxZ) / 2;
+    const tatami = tatamiGeo(w - 0.08, d - 0.08);
+    tatami.translate(cx, ZA_H, cz);
+    addWorldBoxUv(tatami, 0.9);
+    const table = lowTableGeo(1.0, 3.3, ZA_H, TOP_Y);
+    table.translate(TX, 0, TZ);
+    addWorldBoxUv(table, 1.2);
+    return { tatami, table };
+  }, [zashiki]);
+  const tatamiMat = useMemo(() => texturedFlatMaterial("tatami.webp", { roughness: 0.9 }), []);
+  const oakMat = useMemo(() => texturedFlatMaterial("oak-grain.webp", { roughness: 0.78 }), []);
+  useEffect(
+    () => () => {
+      zashikiExtra?.tatami.dispose();
+      zashikiExtra?.table.dispose();
+    },
+    [zashikiExtra],
+  );
   const low = useSettings((st) => st.quality) === "low";
   const lampGeo = useMemo(
     () => merge(LAMP_Z.map((z) => cyl(0.2, 0.22, "#ffe9b8", { pos: [TX, 2.38, z] }, 10))),
@@ -775,6 +799,12 @@ export function IzakayaScene() {
       <pointLight position={[DOOR_X, 2.2, 2.8]} intensity={5} distance={6} color="#ffb070" />
       <color attach="background" args={["#2a1c18"]} />
       <mesh geometry={geo} material={FLAT} />
+      {zashikiExtra && (
+        <>
+          <mesh geometry={zashikiExtra.tatami} material={tatamiMat} raycast={() => null} />
+          <mesh geometry={zashikiExtra.table} material={oakMat} raycast={() => null} />
+        </>
+      )}
       <LifeFinish kind="izakaya" />
       {/* 赤ちょうちん（日本の 素材。天井から つるす） */}
       <JpMany
@@ -1478,10 +1508,6 @@ function zashikiGeometry(): THREE.BufferGeometry {
   const d = ZA.maxZ - ZA.minZ;
   const cx = (ZA.minX + ZA.maxX) / 2;
   const cz = (ZA.minZ + ZA.maxZ) / 2;
-  const tatami = tatamiGeo(w - 0.08, d - 0.08);
-  tatami.translate(cx, ZA_H, cz);
-  const table = lowTableGeo(1.0, 3.3, ZA_H, TOP_Y);
-  table.translate(TX, 0, TZ);
   const cushions = SEATS.map((s) => {
     const g = zabutonGeo();
     g.translate(s.pos[0], ZA_H, s.pos[2]);
@@ -1507,8 +1533,6 @@ function zashikiGeometry(): THREE.BufferGeometry {
     box(w + 0.02, 0.06, 0.08, "#5b3d28", { pos: [cx, ZA_H - 0.03, ZA.maxZ] }),
     box(0.08, 0.06, d + 0.02, "#5b3d28", { pos: [ZA.maxX, ZA_H - 0.03, cz] }),
     box(0.08, 0.06, d + 0.02, "#5b3d28", { pos: [ZA.minX, ZA_H - 0.03, cz] }),
-    tatami,
-    table,
     ...cushions,
     ...spare,
     // くつを ぬぐ 石（平らな 灰色の 石）
@@ -1621,12 +1645,17 @@ function roomPanelsGeo(side: WallSide): THREE.BufferGeometry {
  * （中の 席・グラス・伝票が いつも 見える ように。クリックは かべに 当たらない）。
  */
 function RoomWalls({ open, overview }: { open: boolean; overview: boolean }) {
-  const geos = useMemo(() => WALL_SIDES.map((w) => roomWallGeo(w.side)), []);
+  const geos = useMemo(() => WALL_SIDES.map((w) => addWorldBoxUv(roomWallGeo(w.side), 0.8)), []);
   const door = useMemo(() => {
     const g = shojiGeo(ROOM_DOOR_W, ROOM_PANEL_H);
     g.rotateY(-Math.PI / 2);
-    return g;
+    return addWorldBoxUv(g, 0.8);
   }, []);
+  const washiMap = useMemo(() => surfaceTexture("washi.webp"), []);
+  const fusumaMap = useMemo(
+    () => surfaceTexture("fusuma-mountain.webp", { color: true, clampY: true }),
+    [],
+  );
   const mats = useMemo(
     () =>
       WALL_SIDES.map(() =>
@@ -1634,23 +1663,51 @@ function RoomWalls({ open, overview }: { open: boolean; overview: boolean }) {
           new THREE.MeshStandardMaterial({
             vertexColors: true,
             flatShading: true,
-            roughness: 0.82,
+            roughness: 0.86,
             metalness: 0.02,
+            map: washiMap,
             transparent: true,
           }),
         ),
       ),
-    [],
+    [washiMap],
+  );
+  const backArtMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        map: fusumaMap,
+        transparent: true,
+        opacity: 0.55,
+        roughness: 0.9,
+        depthWrite: false,
+      }),
+    [fusumaMap],
+  );
+  const leftArtMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        map: fusumaMap,
+        transparent: true,
+        opacity: 0.55,
+        roughness: 0.9,
+        depthWrite: false,
+      }),
+    [fusumaMap],
   );
   useEffect(
     () => () => {
       for (const g of geos) g.dispose();
       door.dispose();
       for (const m of mats) m.dispose();
+      backArtMat.dispose();
+      leftArtMat.dispose();
     },
-    [geos, door, mats],
+    [geos, door, mats, backArtMat, leftArtMat],
   );
   const doorRef = useRef<THREE.Mesh>(null);
+  const back = WALL_SIDES.findIndex((w) => w.side === "back");
+  const left = WALL_SIDES.findIndex((w) => w.side === "left");
+  const right = WALL_SIDES.findIndex((w) => w.side === "right");
   useFrame(({ camera }, dt) => {
     const k = Math.min(1, dt * 8);
     WALL_SIDES.forEach((w, i) => {
@@ -1660,6 +1717,8 @@ function RoomWalls({ open, overview }: { open: boolean; overview: boolean }) {
       if (Math.abs(want - m.opacity) < 0.01) m.opacity = want;
       m.depthWrite = m.opacity > 0.99;
     });
+    backArtMat.opacity = mats[back]!.opacity * 0.55;
+    leftArtMat.opacity = mats[left]!.opacity * 0.55;
     // 引き戸は、開けると 外がわを 通って -z の 方へ すべる
     const d = doorRef.current;
     if (d) {
@@ -1667,12 +1726,28 @@ function RoomWalls({ open, overview }: { open: boolean; overview: boolean }) {
       d.position.z += (z - d.position.z) * Math.min(1, dt * 5);
     }
   });
-  const right = WALL_SIDES.findIndex((w) => w.side === "right");
+  const roomW = ROOM.maxX - ROOM.minX;
+  const roomD = ROOM.maxZ - ROOM.minZ;
   return (
     <group>
       {geos.map((g, i) => (
         <mesh key={i} geometry={g} material={mats[i]} raycast={() => null} />
       ))}
+      <mesh
+        position={[(ROOM.minX + ROOM.maxX) / 2, ZA_H + ROOM_PANEL_H / 2, ROOM.minZ + 0.025]}
+        material={backArtMat}
+        raycast={() => null}
+      >
+        <planeGeometry args={[roomW - 0.14, ROOM_PANEL_H - 0.12]} />
+      </mesh>
+      <mesh
+        position={[ROOM.minX + 0.025, ZA_H + ROOM_PANEL_H / 2, (ROOM.minZ + ROOM.maxZ) / 2]}
+        rotation={[0, Math.PI / 2, 0]}
+        material={leftArtMat}
+        raycast={() => null}
+      >
+        <planeGeometry args={[roomD - 0.14, ROOM_PANEL_H - 0.12]} />
+      </mesh>
       <mesh
         ref={doorRef}
         geometry={door}

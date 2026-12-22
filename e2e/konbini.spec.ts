@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady, tapMic } from "./helpers";
+import { enterPlanetArea, micReady, passWordPreview, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -58,12 +58,12 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
 
   // 入社の 日の 最後の 店。バグ探しを クリアする 前は 開かない。開発の ?unlock=1 で 開く
   await page.goto("/stages");
-  await page.getByTestId("area-tab-join").click();
+  await enterPlanetArea(page, "join");
   await page.getByTestId("stage-tab-konbini").click();
   await expect(page.getByTestId("stage-card-konbini")).toHaveAttribute("data-locked", "true");
   await expect(page.getByTestId("konbini-start")).toBeDisabled();
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-join").click();
+  await enterPlanetArea(page, "join");
   await page.getByTestId("stage-tab-konbini").click();
   await expect(page.getByTestId("konbini-start")).toBeEnabled();
   await page.waitForTimeout(1200);
@@ -88,7 +88,7 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/konbini-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

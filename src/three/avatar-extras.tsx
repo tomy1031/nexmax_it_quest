@@ -56,6 +56,18 @@ function kramaTexture(color: string): THREE.CanvasTexture {
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(3, 1.5);
   tex.colorSpace = THREE.SRGBColorSpace;
+  if (g) {
+    const img = new Image();
+    img.onload = () => {
+      g.save();
+      g.globalCompositeOperation = "multiply";
+      g.globalAlpha = 0.45;
+      g.drawImage(img, 0, 0, 128, 128);
+      g.restore();
+      tex.needsUpdate = true;
+    };
+    img.src = `${import.meta.env.BASE_URL}img/fabric/krama.webp`;
+  }
   kramaTexCache.set(color, tex);
   return tex;
 }
@@ -811,8 +823,8 @@ function AlohaDetails({ color }: { color: string }) {
 }
 
 function SantaDetails() {
-  const furMat = softMaterial("#fbf8f2", false, undefined, "skin");
-  const beltMat = softMaterial("#26232a", false, undefined, "cloth");
+  const furMat = softMaterial("#fbf8f2", false, "fleece", "cloth");
+  const beltMat = softMaterial("#26232a", false, "leather", "cloth");
   const goldMat = softMaterial("#f4c542", false, undefined, "cloth");
   return (
     <group>
@@ -856,8 +868,8 @@ function SantaDetails() {
 
 /** サンタの ぼうし（赤い とんがり・白い ふち・先に ポンポン。少し うしろへ たおれる）。 */
 function SantaHatMesh() {
-  const redMat = softMaterial(SANTA_RED, false, undefined, "cloth");
-  const furMat = softMaterial("#fbf8f2", false, undefined, "skin");
+  const redMat = softMaterial(SANTA_RED, false, "fleece", "cloth");
+  const furMat = softMaterial("#fbf8f2", false, "fleece", "cloth");
   return (
     <group position={[0, 0.17, -0.02]} rotation={[-0.25, 0, 0]}>
       <mesh scale={[1.08, 0.7, 1.03]} material={redMat}>
@@ -994,9 +1006,10 @@ function BagExtrasMesh({
   style: NonNullable<AvatarConfig["bagStyle"]>;
   color: string;
 }) {
-  const mainMat = softMaterial(color, false, undefined, "cloth");
-  const lightMat = softMaterial(shade(color, 1.38), false, undefined, "cloth");
-  const darkMat = softMaterial(shade(color, 0.72), false, undefined, "cloth");
+  const bagFabric = style === "bearBag" ? "fleece" : style === "laptopBag" ? "leather" : undefined;
+  const mainMat = softMaterial(color, false, bagFabric, "cloth");
+  const lightMat = softMaterial(shade(color, 1.38), false, bagFabric, "cloth");
+  const darkMat = softMaterial(shade(color, 0.72), false, bagFabric, "cloth");
   const eyeMat = softMaterial("#2a1f1d", false, undefined, "skin");
 
   if (style === "bearBag") {
@@ -1109,7 +1122,7 @@ function BagExtrasMesh({
 /** ふっくら 厚みのある 着ぐるみフードの 共通ベース（パンダ・かえる）。 */
 function PlushHoodShell({ color }: { color: string }) {
   const mat = useMemo(() => {
-    const base = softMaterial(color, false, undefined, "cloth") as THREE.MeshToonMaterial;
+    const base = softMaterial(color, false, "fleece", "cloth") as THREE.MeshToonMaterial;
     const m = base.clone();
     m.side = THREE.DoubleSide;
     return m;
@@ -1147,7 +1160,7 @@ function PlushHoodShell({ color }: { color: string }) {
 }
 
 function PandaHeadExtras() {
-  const blackMat = softMaterial("#26282e", false, undefined, "cloth");
+  const blackMat = softMaterial("#26282e", false, "fleece", "cloth");
   return (
     <group>
       <PlushHoodShell color="#f8f7f3" />
@@ -1168,7 +1181,7 @@ function PandaHeadExtras() {
 }
 
 function PandaBodyExtras() {
-  const blackMat = softMaterial("#26282e", false, undefined, "cloth");
+  const blackMat = softMaterial("#26282e", false, "fleece", "cloth");
   return (
     <mesh position={[0, 0.528, 0]} scale={[1.04, 1, 0.85]} material={blackMat}>
       {/* 上面が抜けた 帯にして、首元の 穴のように 見えない自然な パンダの肩ラインにする */}
@@ -1178,10 +1191,10 @@ function PandaBodyExtras() {
 }
 
 function FrogHoodMesh() {
-  const greenMat = softMaterial("#74c27c", false, undefined, "cloth");
+  const greenMat = softMaterial("#74c27c", false, "fleece", "cloth");
   const whiteMat = softMaterial("#ffffff", false, undefined, "skin");
   const pupilMat = softMaterial("#231c1a", false, undefined, "skin");
-  const blushMat = softMaterial("#ff9eb5", false, undefined, "cloth");
+  const blushMat = softMaterial("#ff9eb5", false, "fleece", "cloth");
 
   return (
     <group>
@@ -1212,7 +1225,7 @@ function FrogHoodMesh() {
 }
 
 function ShibaHeadExtras() {
-  const creamMat = softMaterial("#fff4df", false, undefined, "cloth");
+  const creamMat = softMaterial("#fff4df", false, "fleece", "cloth");
   return (
     <group>
       {/* しば犬の まろまゆ */}
@@ -1232,8 +1245,8 @@ function ShibaHeadExtras() {
 }
 
 function ShibaTailMesh() {
-  const tanMat = softMaterial("#e3a254", false, undefined, "cloth");
-  const creamMat = softMaterial("#fff4df", false, undefined, "cloth");
+  const tanMat = softMaterial("#e3a254", false, "fleece", "cloth");
+  const creamMat = softMaterial("#fff4df", false, "fleece", "cloth");
   return (
     <group position={[0, 0.34, -0.145]} rotation={[0.15, Math.PI / 2, 0]}>
       {/* くるんと 丸まった しば犬の しっぽ */}

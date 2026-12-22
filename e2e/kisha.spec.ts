@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { passWordPreview } from "./helpers";
 
 /**
  * SES「帰社日」（docs/design/19_案件の構成.md §14）を 最初から 最後まで 通す。キーが 無い 人の 道（書いて 答える）。
@@ -161,7 +162,7 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
     const p = await play(page);
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);
-      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

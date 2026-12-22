@@ -378,9 +378,13 @@ export function BugDeskPanel({
               <iframe
                 ref={frameRef}
                 key={`${task.id}-${iframeKey}`}
-                srcDoc={
-                  testerSites[`./tester-sites/${task.site.replace(/^tools\/bug_report\//, "")}`]
-                }
+                srcDoc={(() => {
+                  const raw =
+                    testerSites[`./tester-sites/${task.site.replace(/^tools\/bug_report\//, "")}`];
+                  if (!raw) return undefined;
+                  const baseHref = new URL(import.meta.env.BASE_URL, window.location.origin).href;
+                  return raw.replace("<head>", `<head><base href="${baseHref}">`);
+                })()}
                 title={task.screen}
                 className="h-full min-h-[260px] w-full border-0 bg-white"
                 data-testid="bug-iframe"

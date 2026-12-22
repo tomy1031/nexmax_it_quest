@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 
 /**
@@ -195,7 +196,7 @@ async function runStage(page: Page, voice: boolean, tag: string) {
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/kintai-${tag}-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

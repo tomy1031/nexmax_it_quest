@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { passWordPreview, tapMic } from "./helpers";
 
 /**
  * SES「社員食堂」（docs/design/19_案件の構成.md §2）を 最初から 最後まで 通す。
@@ -103,7 +104,7 @@ async function runStage(page: Page, voice: boolean) {
     const p = await play(page);
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);
-      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }
@@ -214,9 +215,9 @@ async function runStage(page: Page, voice: boolean) {
         const ready =
           (await mic.isVisible()) && (await mic.isEnabled({ timeout: 1000 }).catch(() => false));
         if (ready) {
-          await mic.click();
+          await tapMic(mic);
           await page.waitForTimeout(300);
-          await mic.click();
+          await tapMic(mic);
           await page.waitForTimeout(900);
         }
       }
@@ -323,7 +324,7 @@ test("SES 社員食堂を 場面3から 始めても、席で 続きが でき�
   while (Date.now() < deadline) {
     p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

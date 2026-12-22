@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -75,7 +76,7 @@ test("町の 場所の ピンを 押すと カードが 出て、ずかんに �
   await expect
     .poll(
       async () => {
-        if (await preview.isVisible()) await preview.click().catch(() => {});
+        if (await preview.isVisible()) await passWordPreview(page).catch(() => {});
         return page.getByTestId("word-preview").count();
       },
       { timeout: 30000, intervals: [1000] },
@@ -145,8 +146,7 @@ test("町の 道に 出ると ネクマックスが ピンを 説明し、ピン
   await expect
     .poll(
       async () => {
-        if (await preview.isVisible())
-          await preview.click({ force: true, timeout: 5000 }).catch(() => {});
+        if (await preview.isVisible()) await passWordPreview(page).catch(() => {});
         const text =
           (await dialogue.count()) > 0
             ? ((await dialogue.textContent({ timeout: 2000 }).catch(() => "")) ?? "")

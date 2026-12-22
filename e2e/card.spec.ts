@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { passWordPreview } from "./helpers";
 
 /**
  * SES「カードが ない！」（docs/design/19_案件の構成.md §13）を 最初から 最後まで 通す。キーが 無い 人の 道（書いて 伝える）。
@@ -156,7 +157,7 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
     const p = await play(page);
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);
-      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }
@@ -297,7 +298,7 @@ test("SES カードが ない！を 場面4から 始めても、食堂で 続�
   while (Date.now() < deadline) {
     p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

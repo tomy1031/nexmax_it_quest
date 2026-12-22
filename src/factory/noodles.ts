@@ -81,9 +81,9 @@ export function asPlain(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return g;
 }
 
-/** めんの 筋の 絵（64×64）。上の 16 ピクセルは まっ白。下は 4本の 筋（まん中が 明るく、ふちが 少し こい）。 */
+/** めんの 筋の 絵（256×256）。上の 帯は まっ白。下は 4本の 筋（まずプログラムで描き、あとで画像をのせる）。 */
 function strandTexture(): THREE.CanvasTexture {
-  const S = 64;
+  const S = 256;
   const c = document.createElement("canvas");
   c.width = S;
   c.height = S;
@@ -108,11 +108,11 @@ function strandTexture(): THREE.CanvasTexture {
     ctx.fillRect(0, y0, S, h);
   }
   // 小さい つや と ざらざら（本物の めんの 少し ちがう 太さ）
-  for (let i = 0; i < 90; i += 1) {
+  for (let i = 0; i < 180; i += 1) {
     const x = rand() * S;
     const y = top + rand() * (bottom - top);
     ctx.fillStyle = rand() < 0.5 ? "rgba(255,255,255,0.55)" : "rgba(120,110,100,0.25)";
-    ctx.fillRect(x, y, 2 + rand() * 6, 1);
+    ctx.fillRect(x, y, 4 + rand() * 14, 2);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -121,6 +121,16 @@ function strandTexture(): THREE.CanvasTexture {
   tex.minFilter = THREE.LinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.wrapS = THREE.RepeatWrapping;
+
+  const img = new Image();
+  img.onload = () => {
+    ctx.drawImage(img, 0, 0, S, S);
+    // WHITE_UV がある上の帯は必ずまっ白のままにする
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, S, Math.ceil(S * 0.22));
+    tex.needsUpdate = true;
+  };
+  img.src = `${import.meta.env.BASE_URL}img/tex/noodle-strands.webp`;
   return tex;
 }
 

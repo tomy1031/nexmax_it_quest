@@ -49,6 +49,7 @@ test("スマホの縦画面では、案内・模型・エリア一覧が重な�
   expect(world!.y + world!.height).toBeLessThanOrEqual(dock!.y + 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.getByTestId("area-tab-join").tap();
+  await page.getByTestId("area-tab-join").tap();
   await expect(page.getByTestId("stage-select-screen")).toBeVisible({ timeout: 18000 });
   expect(errors).toEqual([]);
 });

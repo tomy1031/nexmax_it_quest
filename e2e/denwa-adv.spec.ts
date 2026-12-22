@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { enterPlanetArea, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -215,7 +216,7 @@ async function run(page: Page, tag: string, live: boolean) {
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }
@@ -293,7 +294,7 @@ test("電話の 上級（キーなし・ブラウザの 声）を 最初から �
   await run(page, "denwa-adv", false);
   // ステージを 選ぶ 画面の「上級に 挑戦する」に ✓
   await page.goto("/stages?unlock=1");
-  await page.getByTestId("area-tab-aoba").click();
+  await enterPlanetArea(page, "aoba");
   await page.getByTestId("stage-tab-denwa").click();
   await expect(page.getByTestId("denwa-adv-start")).toBeEnabled();
   await expect(page.getByTestId("denwa-adv-start")).toContainText("✓");

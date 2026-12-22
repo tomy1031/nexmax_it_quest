@@ -91,6 +91,7 @@ async function loginServiceOk(): Promise<boolean> {
       headers: { apikey: SUPABASE_ANON_KEY },
       signal: AbortSignal.timeout(AUTH_WAIT_MS),
     });
+    await res.text?.().catch(() => "");
     return res.ok;
   } catch {
     return false;

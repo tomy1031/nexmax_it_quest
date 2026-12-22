@@ -3,6 +3,8 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { FLAT } from "@/factory/kit";
+import { surfaceTexture } from "@/factory/surface-textures";
+import { useSettings } from "@/lib/store";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -203,6 +205,12 @@ export function SkyDome({
   top?: string;
   bottom?: string;
 }) {
+  const low = useSettings((s) => s.quality) === "low";
+  const showClouds = !low && top === "#68c9ff";
+  const cloudMap = useMemo(
+    () => (showClouds ? surfaceTexture("sky-clouds.webp", { color: true, clampY: true }) : null),
+    [showClouds],
+  );
   const geo = useMemo(() => {
     const g = new THREE.SphereGeometry(180, 32, 16);
     const pos = g.getAttribute("position");
@@ -221,15 +229,31 @@ export function SkyDome({
     return g;
   }, [top, bottom]);
   return (
-    <mesh geometry={geo} raycast={() => null}>
-      <meshBasicMaterial
-        vertexColors
-        side={THREE.BackSide}
-        fog={false}
-        depthWrite={false}
-        toneMapped={false}
-      />
-    </mesh>
+    <>
+      <mesh geometry={geo} raycast={() => null}>
+        <meshBasicMaterial
+          vertexColors
+          side={THREE.BackSide}
+          fog={false}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      {cloudMap && (
+        <mesh raycast={() => null}>
+          <sphereGeometry args={[172, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
+          <meshBasicMaterial
+            map={cloudMap}
+            transparent
+            opacity={0.22}
+            side={THREE.BackSide}
+            fog={false}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      )}
+    </>
   );
 }
 

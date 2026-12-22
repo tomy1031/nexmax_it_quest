@@ -10,6 +10,7 @@ import { RECOMMENDED_LEAVE } from "@/lib/guided-commute";
 import { objectiveAutomaticHintCount, objectiveHintLevel } from "@/lib/hint-ladder";
 import { gameDate } from "@/lib/season";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
+import { finishStageStars, resetStageScore } from "@/lib/stage-stars";
 import { fill } from "@/lib/t";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
 import { WORDS } from "@/lib/words";
@@ -108,6 +109,7 @@ export class StageRunner {
 
   async run(): Promise<void> {
     const { stage } = this.opts;
+    resetStageScore(stage.id);
     usePlay.setState({ ...initialPlay, stageId: stage.id });
     let index = Math.max(
       0,
@@ -602,7 +604,7 @@ export class StageRunner {
       case "end": {
         // さいごの 場面は、修了証を 見ずに やめても「終えた」に する
         if (this.section) useGame.getState().finishSection(this.opts.stage.id, this.section.id);
-        useGame.getState().clearStage(this.opts.stage.id);
+        useGame.getState().clearStage(this.opts.stage.id, finishStageStars(this.opts.stage.id));
         usePlay.setState({ ended: true });
         this.opts.onEnd?.();
         return;

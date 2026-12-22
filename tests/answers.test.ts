@@ -80,4 +80,16 @@ describe("答えの 記録の 決まり", () => {
     expect(toAnswerPayload(a, { stageId: "Stage 1", sectionId: "s01" }, 1)).toBeNull();
     expect(toAnswerPayload(a, { stageId: "words", sectionId: "daily" }, 1)).not.toBeNull();
   });
+
+  it("英語ヒントを 見た ときだけ used_en_hint: true を 入れる（未マイグレーションDB互換）", () => {
+    const base = {
+      kind: "word",
+      itemId: "word:check:teikiken",
+      label: "定期券",
+      answer: "定期券",
+      result: "ok",
+    } as const;
+    expect(toAnswerPayload(base, where, 1)?.used_en_hint).toBeUndefined();
+    expect(toAnswerPayload({ ...base, usedEnHint: true }, where, 1)?.used_en_hint).toBe(true);
+  });
 });

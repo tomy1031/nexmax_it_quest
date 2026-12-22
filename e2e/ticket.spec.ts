@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { micReady, tapMic } from "./helpers";
+import { micReady, passWordPreview, tapMic } from "./helpers";
 
 /**
  * 第2週の ケース「はじめての チケット」（docs/design/20_はじめてのチケット.md）を 最初から 最後まで 通す。
@@ -326,7 +326,7 @@ async function run(page: Page, voice: boolean, from?: string) {
         seen.add(`preview-${p.sectionId}`);
         await shot(page, `${prefix}-preview-${p.sectionId}`);
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }
@@ -478,7 +478,7 @@ test("キーが 無い 人の 朝礼（1文を 書く）", async ({ page }) => {
   let longTried = false;
   while (Date.now() < deadline) {
     const p = await play(page);
-    if (p.wordPreview) await page.getByTestId("word-preview-go").click();
+    if (p.wordPreview) await passWordPreview(page);
     else if (p.panel?.id === "talk") {
       await talkWrite(page, "ticket-chorei");
       return;

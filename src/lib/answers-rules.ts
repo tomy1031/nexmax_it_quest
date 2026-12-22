@@ -34,6 +34,8 @@ export interface AnswerInput {
   result: AnswerResult;
   /** Gemini（使う 人の キー）が 判定した ときは "ai"。決まりで 判定した ときは 書かない。 */
   judge?: "rule" | "ai";
+  /** ことば チェック等で 英語ヒントを 見てから 答えたか。 */
+  usedEnHint?: boolean;
   /**
    * ステージの 外で 答えた とき（ステージ選択の「今日の ことば 5問」など）の 置き場。
    * 書かなければ、いま 遊んで いる ステージと 場面に 入る。
@@ -59,6 +61,8 @@ export interface AnswerPayload {
   result: AnswerResult;
   try: number;
   judge: "rule" | "ai";
+  /** 英語ヒントを 見てから 答えたか（未適用 DB では 送信時に 省略する）。 */
+  used_en_hint?: boolean;
 }
 
 /** 先生の 画面が 読む 1行（DB の 関数 itquest_class_answers の 返す 形）。 */
@@ -135,5 +139,6 @@ export function toAnswerPayload(
     result: a.result,
     try: Math.max(1, Math.min(TRY_MAX, Math.round(tryNo))),
     judge: a.judge === "ai" ? "ai" : "rule",
+    ...(a.usedEnHint !== undefined ? { used_en_hint: Boolean(a.usedEnHint) } : {}),
   };
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { passWordPreview } from "./helpers";
 
 /**
  * 仕事「受託：要件定義」の 前半（docs/design/19_案件の構成.md §18）を 通す。Gemini の キーは 無い（決まりで 判定する）。
@@ -252,7 +253,7 @@ test("受託：要件定義の 前半を 最初から 最後まで 通す（キ�
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

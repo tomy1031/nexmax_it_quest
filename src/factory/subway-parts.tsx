@@ -46,6 +46,16 @@ function tileTexture(color: string, grout: string): THREE.CanvasTexture {
   const tex = toTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
+  const img = new Image();
+  img.onload = () => {
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.globalAlpha = 0.28;
+    ctx.drawImage(img, 0, 0, 256, 256);
+    ctx.restore();
+    tex.needsUpdate = true;
+  };
+  img.src = `${import.meta.env.BASE_URL}img/tex/subway-tile.webp`;
   tileCache.set(key, tex);
   return tex;
 }
@@ -334,6 +344,57 @@ const DRAW: Record<PosterKind, (ctx: CanvasRenderingContext2D, w: number, h: num
 
 const POSTER_FONT_TEXT = POSTER_KINDS.map((k) => t(`poster.${k}.title` as UiKey)).join("");
 
+function drawIllustratedPoster(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  kind: PosterKind,
+  img: HTMLImageElement,
+) {
+  const artH = Math.round(h * 0.7);
+  // cover クロップで上の絵の枠にきれいに合わせる
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  const targetRatio = w / artH;
+  const imgRatio = iw / ih;
+  let sx = 0;
+  let sy = 0;
+  let sw = iw;
+  let sh = ih;
+  if (imgRatio > targetRatio) {
+    sw = ih * targetRatio;
+    sx = (iw - sw) / 2;
+  } else {
+    sh = iw / targetRatio;
+    sy = kind === "cafe" || kind === "nexmax" ? Math.round((ih - sh) * 0.55) : 0;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, artH);
+
+  // 下 32% は濃い帯（#1c263b）で、文字・ふりがなとも必ず白
+  ctx.fillStyle = "#1c263b";
+  ctx.fillRect(0, artH, w, h - artH);
+  ctx.fillStyle = "rgba(255,255,255,0.22)";
+  ctx.fillRect(w * 0.08, artH, w * 0.84, Math.max(2, Math.round(h * 0.005)));
+
+  const title = txt(`poster.${kind}.title` as UiKey);
+  const en = txt(`poster.${kind}.en` as UiKey);
+  if (kind === "cafe") {
+    center(ctx, title, w / 2, artH + (h - artH) * 0.34, w * 0.09, "#ffffff");
+    center(ctx, txt("poster.cafe.sub"), w / 2, artH + (h - artH) * 0.64, w * 0.07, "#ffffff");
+    english(ctx, en, w / 2, artH + (h - artH) * 0.86, w * 0.046, "#ffffff");
+    return;
+  }
+  if (kind === "nexmax") {
+    english(ctx, "NEXMAX IT QUEST", w / 2, artH + (h - artH) * 0.25, w * 0.072, "#7fe7ff");
+    center(ctx, title, w / 2, artH + (h - artH) * 0.6, w * 0.085, "#ffffff");
+    english(ctx, en, w / 2, artH + (h - artH) * 0.84, w * 0.046, "#ffffff");
+    return;
+  }
+  const size = kind === "manner" || kind === "rush" ? w * 0.072 : w * 0.092;
+  center(ctx, title, w / 2, artH + (h - artH) * 0.48, size, "#ffffff");
+  english(ctx, en, w / 2, artH + (h - artH) * 0.8, w * 0.048, "#ffffff");
+}
+
 function posterTexture(kind: PosterKind, furigana: boolean): THREE.CanvasTexture {
   const key = `${kind}|${furigana}`;
   const hit = posterCache.get(key);
@@ -342,12 +403,20 @@ function posterTexture(kind: PosterKind, furigana: boolean): THREE.CanvasTexture
   const H = Math.round(PH * PPM);
   const [canvas, ctx] = makeCanvas(W, H);
   const tex = toTexture(canvas);
+  let loadedImg: HTMLImageElement | null = null;
   const paint = () => {
     ctx.clearRect(0, 0, W, H);
-    DRAW[kind](ctx, W, H);
+    if (loadedImg) drawIllustratedPoster(ctx, W, H, kind, loadedImg);
+    else DRAW[kind](ctx, W, H);
     tex.needsUpdate = true;
   };
   paint();
+  const img = new Image();
+  img.onload = () => {
+    loadedImg = img;
+    paint();
+  };
+  img.src = `${import.meta.env.BASE_URL}img/posters/${kind}.webp`;
   void ensureFont(POSTER_FONT_TEXT + "120").then(paint);
   posterCache.set(key, tex);
   return tex;

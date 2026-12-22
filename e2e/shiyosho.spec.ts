@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { passWordPreview, tapMic } from "./helpers";
 
 /**
  * SES「仕様書の とおりに 作る」（docs/design/19_案件の構成.md §9・§10）を 最初から 最後まで 通す。
@@ -278,9 +279,9 @@ async function runTalk(page: Page, voice: boolean, tag: string) {
     const ready =
       (await mic.isVisible()) && (await mic.isEnabled({ timeout: 1000 }).catch(() => false));
     if (ready) {
-      await mic.click();
+      await tapMic(mic);
       await page.waitForTimeout(300);
-      await mic.click();
+      await tapMic(mic);
       await page.waitForTimeout(900);
     }
   }
@@ -314,8 +315,7 @@ async function runStage(page: Page, voice: boolean) {
     const p = await play(page);
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);
-      // CI では 3D の 読みこみ中に 押す 処理が 20秒を こえる ことが ある
-      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }
@@ -459,7 +459,7 @@ test("SES 仕様書の とおりに 作る を 場面4から 始めても、部�
   while (Date.now() < deadline) {
     p = await play(page);
     if (p.wordPreview) {
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

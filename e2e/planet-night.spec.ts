@@ -58,10 +58,12 @@ test("全クリア後の夜の地球儀が軽量・動きを減らす設定で�
   await expect(page.getByTestId("planet-area-ses")).toBeEnabled();
   await expect(page.getByTestId("planet-area-join")).toBeDisabled();
   await page.screenshot({ path: testInfo.outputPath("globe-night-low.png") });
-  // 京都は 町の 生活2の エリア
+  // 京都は 町の 生活2の エリア（1回目でエリア選択、2回目で中に入る）
   const kyoto = page.getByTestId("area-tab-town2");
   await kyoto.focus();
   await expect(kyoto).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("stage-select-screen")).toHaveAttribute("data-night", "true");
   await page.getByTestId("stage-tab-kyoto").click();

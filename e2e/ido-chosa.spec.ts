@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 import { idoBlocked, idoPassers } from "../src/lib/ido";
 import { ROADS, SOLIDS, spotLayout, STAIRS, TREES, WATER } from "../src/stages/ido/castle-layout";
@@ -249,7 +250,7 @@ async function runStage(page: Page, tag: string) {
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/ido-chosa-${tag}-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

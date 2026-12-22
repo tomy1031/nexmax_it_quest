@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
+import { passWordPreview } from "./helpers";
 
 /**
  * 自社開発：物語と 売り方（docs/design/19_案件の構成.md §25）。
@@ -237,7 +238,7 @@ async function runStage(page: Page) {
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/ido-kikaku-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click({ timeout: 60_000 });
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

@@ -108,9 +108,70 @@ export function annotateRuby(text: string, index: FuriganaIndex): RubySegment[] 
 const KANA = /^[\u3041-\u309f\u30a0-\u30ff]$/;
 
 /**
- * 送りがな（と 前の「お」など）を ルビの 外に 出す。
- * 「何を（なにを）」→「何（なに）」＋「を」。ルビが かなの 上に のらない ように する。
- * 表記と 読みの はしの かなが 同じ ときだけ 切る（読みが 合わない ときは そのまま）。
+ * 漢字の塊と かなの塊が 交互に 並ぶ 表記（例: 「間に合」＋「まにあ」）を、
+ * 読みと 一意に 対応する ときだけ 分割する。あいまいな 場合は 分割しない。
+ */
+function splitMedialOkurigana(core: string, coreReading: string): RubySegment[] | null {
+  const parts: { text: string; isKana: boolean }[] = [];
+  for (const ch of core) {
+    const isKana = KANA.test(ch);
+    const last = parts[parts.length - 1];
+    if (last && last.isKana === isKana) last.text += ch;
+    else parts.push({ text: ch, isKana });
+  }
+  if (parts.length < 3 || !parts.some((p) => p.isKana)) return null;
+
+  let found: RubySegment[] | null = null;
+  let count = 0;
+
+  const search = (idx: number, pos: number, acc: RubySegment[]): void => {
+    if (count > 1) return;
+    if (idx === parts.length) {
+      if (pos === coreReading.length) {
+        count += 1;
+        found = [...acc];
+      }
+      return;
+    }
+    const part = parts[idx]!;
+    if (part.isKana) {
+      if (!coreReading.startsWith(part.text, pos)) return;
+      acc.push({ text: part.text });
+      search(idx + 1, pos + part.text.length, acc);
+      acc.pop();
+      return;
+    }
+    // 次の かな 塊が あれば その 位置まで、最後の 塊なら 読みの 終わりまで
+    const next = parts[idx + 1];
+    if (!next) {
+      const r = coreReading.slice(pos);
+      if (r.length > 0) {
+        acc.push({ text: part.text, reading: r });
+        search(idx + 1, coreReading.length, acc);
+        acc.pop();
+      }
+      return;
+    }
+    let at = coreReading.indexOf(next.text, pos + 1);
+    while (at !== -1 && count <= 1) {
+      const r = coreReading.slice(pos, at);
+      if (r.length > 0) {
+        acc.push({ text: part.text, reading: r });
+        search(idx + 1, at, acc);
+        acc.pop();
+      }
+      at = coreReading.indexOf(next.text, at + 1);
+    }
+  };
+
+  search(0, 0, []);
+  return count === 1 ? found : null;
+}
+
+/**
+ * 送りがな（と 前の「お」や 間の「に」など）を ルビの 外に 出す。
+ * 「何を（なにを）」→「何（なに）」＋「を」、「間に合（まにあ）」→「間（ま）」＋「に」＋「合（あ）」。
+ * ルビが かなの 上に のらない ように する。表記と 読みが 合う ときだけ 切る。
  */
 export function splitOkurigana(segment: RubySegment): RubySegment[] {
   const { text, reading } = segment;
@@ -125,13 +186,15 @@ export function splitOkurigana(segment: RubySegment): RubySegment[] {
     text[text.length - 1 - tail] === reading[reading.length - 1 - tail]
   )
     tail += 1;
-  if (head === 0 && tail === 0) return [segment];
   const core = text.slice(head, text.length - tail);
   const coreReading = reading.slice(head, reading.length - tail);
   if (!core || !coreReading || !KANJI.test(core)) return [segment];
+  const medial = splitMedialOkurigana(core, coreReading);
+  if (head === 0 && tail === 0 && !medial) return [segment];
   const out: RubySegment[] = [];
   if (head > 0) out.push({ text: text.slice(0, head) });
-  out.push({ text: core, reading: coreReading });
+  if (medial) out.push(...medial);
+  else out.push({ text: core, reading: coreReading });
   if (tail > 0) out.push({ text: text.slice(text.length - tail) });
   return out;
 }

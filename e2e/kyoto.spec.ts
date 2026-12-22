@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { micReady } from "./helpers";
+import { micReady, passWordPreview } from "./helpers";
 
 /**
  * 週末の 京都（伏見稲荷大社。docs/design/13_週ごとの並び.md §6-1）を 最初から 最後まで 通す。
@@ -165,7 +165,7 @@ async function runStage(page: Page, voice: boolean) {
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/kyoto-${tag}-preview-${p.sectionId}.png` });
       }
-      await page.getByTestId("word-preview-go").click();
+      await passWordPreview(page);
       await page.waitForTimeout(200);
       continue;
     }

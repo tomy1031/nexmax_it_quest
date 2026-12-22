@@ -5,6 +5,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial, merge, box } from "@/factory/kit";
 import { mergeAt, teaBottleGeo } from "@/factory/office-parts";
 import { Clouds, Many, Prop, SkyDome, type Place } from "@/factory/props";
+import { HorizonBackdrop } from "@/factory/surface-textures";
 import { PetalFall } from "@/factory/season-parts";
 import { FONT_FAMILY } from "@/factory/text-canvas";
 import { useGame, type AvatarConfig } from "@/lib/store";
@@ -363,6 +364,7 @@ export function NeonMeetingScene() {
       <Clouds count={8} y={22} />
 
       {/* 窓の 下の 町（40m 下） */}
+      <HorizonBackdrop y={-2} z={-74} width={180} height={38} />
       <mesh geometry={city} material={FLAT} raycast={() => null} />
 
       {/* 会議室・エレベーターの 前・天井の あかり */}

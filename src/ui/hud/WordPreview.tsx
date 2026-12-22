@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from "react";
+import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
@@ -10,6 +11,7 @@ const BASE = import.meta.env.BASE_URL;
 /**
  * 場面の 始めの「この 場面の ことば」（docs/design/04_ことばと読む補助.md §5）。
  * 絵と ことばだけを 見せる（3〜5こ）。意味は、カードを 押すと 出る ことばの カード（WordCard）で 見る。
+ * ぜんぶの カードで「知って いる」「知らない」を 選ぶと「はじめる」が 押せる。
  */
 export function WordPreview({ covered = false }: { covered?: boolean }) {
   const ids = usePlay((s) => s.wordPreview);
@@ -18,20 +20,23 @@ export function WordPreview({ covered = false }: { covered?: boolean }) {
 
 function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) {
   const hasWordCard = usePlay((s) => Boolean(s.wordCard));
+  const wordNotes = useGame((s) => s.words);
   const startRef = useRef<HTMLButtonElement>(null);
   const wordTrigger = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const leadId = useId();
   const interactive = !covered && !hasWordCard;
 
+  const words = ids.map((id) => wordById(id)).filter((w) => w !== undefined);
+  const allMarked = words.every((w) => wordNotes[w.id]?.know !== undefined);
+
   useEffect(() => {
     if (!interactive) return;
-    // ことばの カードを とじたら、押した カードへ もどる。
-    const target = wordTrigger.current ?? startRef.current;
+    // ことばの カードを とじたら、押した カードへ もどる。全部 選べて いれば「はじめる」へ。
+    const target = wordTrigger.current ?? (allMarked ? startRef.current : null);
     target?.focus({ preventScroll: true });
     wordTrigger.current = null;
-  }, [interactive, ids]);
-  const words = ids.map((id) => wordById(id)).filter((w) => w !== undefined);
+  }, [interactive, ids, allMarked]);
   const cardStyles = [
     {
       shell:
@@ -86,15 +91,15 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
         }}
         data-testid="word-preview"
       >
-        <header className="relative grid shrink-0 place-items-center overflow-hidden px-3 pt-7 pb-2 sm:pt-9">
+        <header className="relative grid shrink-0 place-items-center overflow-hidden px-3 pt-8 pb-2 sm:pt-10">
           <img
             src={`${BASE}img/ui/menu-rainbow-arch.webp`}
             alt=""
-            className="pointer-events-none absolute top-0 left-1/2 w-56 -translate-x-1/2 sm:w-72"
+            className="pointer-events-none absolute top-0 left-1/2 w-56 -translate-x-1/2 opacity-90 sm:w-72"
           />
           <h3
             id={titleId}
-            className="text-ink relative rounded-full bg-[#fffef8]/95 px-3 py-1 text-center text-xl font-black sm:text-2xl"
+            className="text-ink relative px-3 py-0.5 text-center text-xl font-black [text-shadow:0_2px_6px_rgba(255,254,249,0.98),0_0_2px_#fffef9] sm:text-2xl"
           >
             <RubyText text={t("preview.title")} />
           </h3>
@@ -117,6 +122,7 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
           <div className="flex shrink-0 flex-wrap justify-center gap-3 px-1 py-2 sm:gap-4">
             {words.map((w, idx) => {
               const st = cardStyles[idx % cardStyles.length]!;
+              const know = wordNotes[w.id]?.know;
               return (
                 <button
                   key={w.id}
@@ -127,8 +133,21 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
                     playActions.openWord(w.id);
                   }}
                   data-testid={`word-preview-card-${w.id}`}
+                  data-know={know === undefined ? "unset" : String(know)}
                 >
                   <span aria-hidden className={`absolute inset-x-0 top-0 h-2.5 ${st.band}`} />
+                  {know !== undefined && (
+                    <span
+                      className={`absolute top-3.5 right-2 z-10 grid h-7 w-7 place-items-center rounded-full border-2 border-white text-sm shadow-md ${
+                        know ? "bg-[#1f9b6c] text-white" : "bg-[#8d5633] text-white"
+                      }`}
+                      data-testid={`word-preview-status-${w.id}`}
+                      data-know={String(know)}
+                      aria-label={know ? t("word.know") : t("word.dontKnow")}
+                    >
+                      <span aria-hidden="true">{know ? "😀" : "🤔"}</span>
+                    </span>
+                  )}
                   <div
                     className={`mt-1 grid size-24 max-w-full place-items-center overflow-hidden rounded-[16px] border-2 bg-white shadow-inner transition group-hover:scale-[1.03] sm:size-28 sm:rounded-[20px] [&_img]:size-full [&_span]:text-5xl ${st.frame}`}
                   >
@@ -143,14 +162,17 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
           </div>
 
           <p className="text-cocoa text-center text-sm font-extrabold sm:text-base">
-            <RubyText text={t("preview.tap")} />
+            <RubyText text={t(allMarked ? "preview.tap" : "preview.mustMark")} />
           </p>
         </div>
         <footer className="flex shrink-0 justify-center border-t border-[#e8d9bf] bg-[#fff9ec] px-4 pt-2.5 pb-3.5">
           <button
             ref={startRef}
             type="button"
-            className="btn btn-primary min-h-12 w-full rounded-full px-6 py-2 text-xl sm:w-auto sm:min-w-52"
+            disabled={!allMarked}
+            className={`btn btn-primary min-h-12 w-full rounded-full px-6 py-2 text-xl sm:w-auto sm:min-w-52 ${
+              allMarked ? "" : "cursor-not-allowed opacity-50"
+            }`}
             onClick={() => playActions.closeWords()}
             data-testid="word-preview-go"
           >

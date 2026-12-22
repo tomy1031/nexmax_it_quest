@@ -129,6 +129,24 @@ export function CameraRig() {
       desired.current.x = THREE.MathUtils.clamp(desired.current.x, b.minX, b.maxX);
       desired.current.z = THREE.MathUtils.clamp(desired.current.z, b.minZ, b.maxZ);
       desired.current.y = Math.min(desired.current.y, b.maxY);
+      if (!shot && layout.camera.mode === "follow") {
+        // 壁際でカメラがプレイヤーに近づいたときは、視線の先の建物・ピン（神社など）が隠れないよう注視点を前方・やや上へ伸ばす
+        const yaw = baseYaw.current + drag.current.yawOffset;
+        const dist = layout.camera.distance ?? 4.2;
+        const actualDist = Math.hypot(
+          desired.current.x - player.pos.x,
+          desired.current.z - player.pos.z,
+        );
+        const squeeze = THREE.MathUtils.clamp(1 - actualDist / Math.max(0.5, dist), 0, 1);
+        if (squeeze > 0.08) {
+          const forward = squeeze * 5.2;
+          desiredLook.current.set(
+            player.pos.x - Math.sin(yaw) * forward,
+            player.pos.y + 0.95 + squeeze * 1.45,
+            player.pos.z - Math.cos(yaw) * forward,
+          );
+        }
+      }
     }
     if (cameraSnap.pending) {
       // 場面が変わって自分を置きなおしたときだけ、見回した向きを戻す
