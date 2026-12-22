@@ -2054,7 +2054,7 @@ function OrderTablet({ page, done, on }: { page: "menu" | "drinks"; done: boolea
           position={[0, TABLET_H / 2, 0.001]}
           emissive
           fontText={[title, doneText, ...names].join("")}
-          deps={[done, menu, ...names]}
+          deps={[done, menu, names.join("|")]}
           draw={(ctx, w, h) =>
             drawTablet(ctx, w, h, title, names, done ? doneText : "", menu ? "menu" : "drinks")
           }
