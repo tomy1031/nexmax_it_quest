@@ -256,6 +256,29 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
     expect(box!.height).toBeLessThan(70);
   }
 
+  // 1280 の はばでは、どの エリアを 選んでも 11の 札が 全部 帯の 中に 入る（端で 切れない）
+  for (const picked of AREA_IDS) {
+    await page.getByTestId(`area-tab-${picked}`).click();
+    await expect(page.getByTestId(`area-tab-${picked}`)).toHaveAttribute("aria-pressed", "true");
+    // 札の はばが 変わる 動き（transition）が 終わるまで 待つ
+    await expect
+      .poll(() =>
+        page
+          .locator("nav")
+          .filter({ has: page.getByTestId("area-tab-join") })
+          .evaluate((el) => {
+            const bar = el.getBoundingClientRect();
+            return Array.from(el.querySelectorAll("button"))
+              .filter((b) => {
+                const r = b.getBoundingClientRect();
+                return r.left < bar.left - 1 || r.right > bar.right + 1;
+              })
+              .map((b) => b.dataset.testid);
+          }),
+      )
+      .toEqual([]);
+  }
+
   // 4. 全ステージ一覧ドロワーからランチを押すとエリア1に戻ってランチカードが開く
   await page.getByTestId("area-tab-town3").click();
   await page.getByTestId("toggle-all-list").click();
