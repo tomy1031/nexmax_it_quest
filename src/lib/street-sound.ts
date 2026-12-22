@@ -60,10 +60,25 @@ const GAIN: Record<FileId, number> = {
 };
 /** 別の 側は 右の 方から */
 const FAR_PAN = 0.75;
-const CHANGE_NOTES = [740, 988]; // ファ♯5・シ5
-const CHANGE_STEP = 0.16;
-/** 歩行者の 信号が 点滅して いる 長さ（StreetScene）と 同じ */
-const CHANGE_SEC = 2.4;
+/** 通りゃんせの 一拍（1分に 110拍。音源から はかった 値）。切り替わる 音は、一拍に 1音 */
+export const CHANGE_STEP = 60 / 110;
+/** ファ♯・シ・ファ♯・シ。歩行者の 信号の 点滅（StreetScene の 2.4秒）の 間に 鳴り おわる 数 */
+export const CHANGE_COUNT = 4;
+/**
+ * 通りゃんせの 曲の 中の ファ♯5 と シ5 と 同じ 音色。音源の 倍音の 大きさを はかった もの。
+ * いちばん 強い 低い 音が 3番目の 倍音なので、base は その 3分の1。
+ * 高さの 数字だけ 合わせても、音色が ちがうと 別の オクターブに 聞こえる（tomy さん 2026-12-22）。
+ */
+export const CHANGE_NOTES = [
+  {
+    base: 740 / 3,
+    partials: [0.002, 0.005, 0.058, 0.002, 0.035, 0.002, 0.012, 0.002, 0.05, 0.002, 0.014],
+  },
+  {
+    base: 988 / 3,
+    partials: [0.005, 0.006, 0.054, 0.003, 0.029, 0.003, 0.068, 0.002, 0.026, 0.001, 0.004],
+  },
+];
 
 export interface CrossingPlayer {
   update: (s: CrossingSounds, x: number) => void;
@@ -147,20 +162,28 @@ export function createCrossingPlayer(): CrossingPlayer | null {
     p.pan.value = side === "far" ? FAR_PAN : 0;
     out.connect(p).connect(master);
     changeOut = out;
-    const peak = side === "far" ? 0.09 : 0.14;
-    for (let i = 0; i * CHANGE_STEP < CHANGE_SEC; i += 1) {
+    out.gain.value = GAIN.toryanse * (side === "far" ? 0.6 : 1);
+    const waves = CHANGE_NOTES.map((n) =>
+      ctx.createPeriodicWave(new Float32Array(n.partials.length + 1), [0, ...n.partials], {
+        disableNormalization: true,
+      }),
+    );
+    for (let i = 0; i < CHANGE_COUNT; i += 1) {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
-      o.type = "triangle";
-      o.frequency.value = CHANGE_NOTES[i % 2]!;
+      o.setPeriodicWave(waves[i % 2]!);
+      o.frequency.value = CHANGE_NOTES[i % 2]!.base;
       const t0 = ctx.currentTime + 0.02 + i * CHANGE_STEP;
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
-      g.gain.setValueAtTime(peak, t0 + CHANGE_STEP * 0.6);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + CHANGE_STEP * 0.95);
+      const end = t0 + CHANGE_STEP;
+      // 出だしが 強く、0.25秒で 半分に なって のびる（通りゃんせの 1音と 同じ 形）
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(2, t0 + 0.015);
+      g.gain.linearRampToValueAtTime(1, t0 + 0.25);
+      g.gain.setValueAtTime(1, end - 0.04);
+      g.gain.linearRampToValueAtTime(0, end);
       o.connect(g).connect(out);
       o.start(t0);
-      o.stop(t0 + CHANGE_STEP);
+      o.stop(end);
     }
   };
 

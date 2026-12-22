@@ -1,6 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { crossingSounds, crossingVolume } from "@/lib/street-sound";
+import {
+  CHANGE_COUNT,
+  CHANGE_NOTES,
+  CHANGE_STEP,
+  crossingSounds,
+  crossingVolume,
+} from "@/lib/street-sound";
 
 const off = { toryanse: false, kakko: false, buttonWait: false, change: null };
 
@@ -24,6 +30,15 @@ describe("横断歩道の音", () => {
     });
     expect(crossingSounds("red", "red", true)).toEqual({ ...off, buttonWait: true });
     expect(crossingSounds("green", "red", false)).toEqual({ ...off, toryanse: true });
+  });
+
+  it("切り替わる音は、通りゃんせの一拍に1音で、点滅の間に鳴りおわる", () => {
+    expect(CHANGE_STEP).toBeCloseTo(0.545, 3);
+    // ファ♯とシの組で終わる
+    expect(CHANGE_COUNT % 2).toBe(0);
+    expect(CHANGE_COUNT * CHANGE_STEP).toBeLessThan(2.4);
+    // いちばん強い低い音（3番目の倍音）が、通りゃんせのファ♯5とシ5
+    expect(CHANGE_NOTES.map((n) => Math.round(n.base * 3))).toEqual([740, 988]);
   });
 
   it("横断歩道に近いほど大きい", () => {
