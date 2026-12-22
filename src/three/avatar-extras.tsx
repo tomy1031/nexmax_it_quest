@@ -140,16 +140,30 @@ export function AvatarHeadExtras({ config }: { config: AvatarConfig }) {
   );
 }
 
-const NECK_GEO = new THREE.LatheGeometry(
-  [
-    new THREE.Vector2(0.066, -0.042),
-    new THREE.Vector2(0.052, -0.017),
-    new THREE.Vector2(0.049, 0.005),
-    new THREE.Vector2(0.052, 0.022),
-    new THREE.Vector2(0.069, 0.043),
-    new THREE.Vector2(0.078, 0.065),
-  ],
-  24,
+function shadeNeck(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const pos = g.getAttribute("position");
+  const color = new THREE.Float32BufferAttribute(new Float32Array(pos.count * 3), 3);
+  for (let i = 0; i < pos.count; i += 1) {
+    const k = THREE.MathUtils.smoothstep(pos.getY(i), -0.03, 0.03);
+    color.setXYZ(i, 1 - 0.13 * k, 1 - 0.24 * k, 1 - 0.27 * k);
+  }
+  g.setAttribute("color", color);
+  return g;
+}
+
+/** 首。あごの すぐ 下は 頭の かげに なるので、上へ 行くほど 少し 暗く する（あごと 首が 分かれて 見える）。 */
+const NECK_GEO = shadeNeck(
+  new THREE.LatheGeometry(
+    [
+      new THREE.Vector2(0.066, -0.042),
+      new THREE.Vector2(0.052, -0.017),
+      new THREE.Vector2(0.049, 0.005),
+      new THREE.Vector2(0.052, 0.022),
+      new THREE.Vector2(0.069, 0.043),
+      new THREE.Vector2(0.078, 0.065),
+    ],
+    24,
+  ),
 );
 const GLASSES_BRIDGE_GEO = new THREE.CapsuleGeometry(0.006, 0.05, 4, 6);
 const GLASSES_TEMPLE_GEO = new THREE.BoxGeometry(0.009, 0.011, 0.25);
@@ -172,11 +186,16 @@ export function AvatarBodyExtras({ config }: { config: AvatarConfig }) {
   const casual = casualStyleOf(config);
 
   const skinMat = softMaterial(config.skin, false, undefined, "skin");
+  const neckMat = useMemo(() => {
+    const m = skinMat.clone();
+    m.vertexColors = true;
+    return m;
+  }, [skinMat]);
 
   return (
     <group>
       {/* 頭と 胴を なめらかに つなぐ 首 */}
-      {!isKig && <mesh position={[0, 0.605, 0]} geometry={NECK_GEO} material={skinMat} />}
+      {!isKig && <mesh position={[0, 0.605, 0]} geometry={NECK_GEO} material={neckMat} />}
 
       {/* ふだんの服の アレンジ（カーディガン・Tシャツ・ジャケット） */}
       {isCasual && casual !== "hoodie" && (

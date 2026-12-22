@@ -158,7 +158,7 @@ export function Chibi({
     [],
   );
   const stride = useRef(0);
-  const blink = useRef({ next: 2 + phase * 3, until: 0 });
+  const blink = useRef({ next: 2 + phase * 3, until: -Infinity });
   const t0 = useRef(phase * 10);
   const hop = useRef({ last: hopTrigger, t: 1 });
 
