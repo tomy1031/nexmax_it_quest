@@ -99,8 +99,8 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
   useSceneLayout({
     anchors: {
       // 家の 戸から 少し 歩いた 所。戸の すぐ 前だと、カメラの 前に 電柱（x −2）と 家の 前の 植木が 大きく 入って、
-      // 通りが 見えない
-      "home-door": { pos: [2.4, 0, 1.45], yaw: Math.PI / 2 },
+      // 通りが 見えない。晴れの 日は、遠い 商店街の 札（24m までで 出る）が はじめから 出ない 所で 止める
+      "home-door": { pos: [rain ? 2.4 : 1.7, 0, 1.45], yaw: Math.PI / 2 },
       "crosswalk-stop": { pos: [26.4, 0, 1.7] },
       across: { pos: [38.2, 0, 1.7] },
     },
