@@ -84,6 +84,10 @@
           "text": "日本人に 人気の 物が たくさん あります。"
         },
         {
+          "t": "tip",
+          "id": "konbini-ninki"
+        },
+        {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
@@ -263,7 +267,8 @@
             },
             {
               "text": "お弁当を 熱く しますか。",
-              "correct": true
+              "correct": true,
+              "then": [{ "t": "verdict", "ok": true, "text": "正解！ お弁当を 熱く します。" }]
             }
           ]
         },
@@ -366,18 +371,18 @@
           "prompt": "買った 晩ご飯を、どこで 食べますか。",
           "options": [
             {
-              "text": "歩きながら 食べる。",
+              "text": "レジの 前で 食べる。",
               "then": [
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解。日本では、歩きながら あまり 食べません。"
+                  "text": "不正解。レジの 前には、次の お客さんが 並びます。"
                 },
                 {
                   "t": "say",
                   "who": "nexmax",
                   "pose": "guide",
-                  "text": "座って 食べる 場所を 選びましょう。"
+                  "text": "ほかの 人の じゃまに ならない 所を 選びましょう。"
                 }
               ]
             },
@@ -396,14 +401,10 @@
           "id": "arukitabe"
         },
         {
-          "t": "tip",
-          "id": "konbini-ninki"
-        },
-        {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
-          "text": "温かい うちに、チキンも どうぞ。"
+          "text": "チキンは、温かい うちに 食べましょう。"
         },
         {
           "t": "objective",

@@ -90,6 +90,8 @@ export function lacksTalkDetail(
   return (
     onlyReply &&
     (id === "aoba-soudan" ||
+      // 「好きな 食べ物は 何ですか」に「はい」だけでは 答えに ならない（「はい・いいえ」で 答える 質問は 除く）
+      (/^lunch(?:-adv)?-eat$/.test(id) && /何|どこ/.test(question)) ||
       (id === "hendy" && index > 0) ||
       (id === "nomikai-adv-boss" && index !== 1))
   );
@@ -143,6 +145,8 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       /(?:押せ|おせ)(?:ます|ました|る)(?:と|よ|$)/.test(s) &&
       !/(?:押せ|おせ)(?:ない|ません)/.test(s)
     );
+  if (id === "konbini-register" && index === 2)
+    return /(?:現金|げんきん|かーど|かど)(?:は|が)(?:ありません|ないです|ない)$/.test(s);
   if (id === "chorei" && index === 0) return /(?:調べ|しらべ|見|み)(?:ません|ない)$/.test(s);
   if (id === "yamamoto-close") return /(?:連絡|れんらく)(?:は|を)?(?:しません|しない)/.test(s);
   if (id === "ses-risa-greet") return /^(?:はじめまして|初めまして)よろしく/.test(s);

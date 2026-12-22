@@ -2599,6 +2599,7 @@
     "kintai.e.restLunch": "ランチは 何時間でしたか。線の 図を 見ましょう。",
     "tester.nazo": "なぞ %n%",
     "tester.nazoLead": "この 画面に バグが %n%つ かくれて います。",
+    "tester.nazoMany": "1つ 見つけたら、報告できます。",
     "tester.rules": "きまり",
     "tester.solved": "練習した",
     "tester.bonus": "おまけ",
