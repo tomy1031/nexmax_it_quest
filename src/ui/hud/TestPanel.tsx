@@ -73,10 +73,10 @@ export function TestPanel({ mode, onDone }: { mode: TestMode; onDone: () => void
     >
       <div className="glass pop text-ink flex h-full w-full flex-col overflow-hidden rounded-[20px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl">
         <header className="flex flex-wrap items-center gap-2.5 border-b-2 border-[#efe2c6] bg-[#235d6e] px-4 py-1.5 text-white">
-          <span className="rounded-full bg-[#1f7a55] px-3 py-0.5 text-sm font-extrabold text-white">
+          <span className="rounded-full bg-[#1f7a55] px-3 pt-2 pb-0.5 text-sm font-extrabold text-white">
             🧪 <RubyText text={t("test.app")} />
           </span>
-          <span className="rounded-full bg-[#3b2c23]/55 px-3 py-0.5 text-sm font-extrabold text-white">
+          <span className="rounded-full bg-[#3b2c23]/55 px-3 pt-2 pb-0.5 text-sm font-extrabold text-white">
             <RubyText text={t(STEP[mode])} />
           </span>
         </header>
@@ -543,7 +543,7 @@ function ReserveForm({
       {onSubmit && (
         <button
           type="button"
-          className="self-start rounded-full bg-[#2f6b45] px-8 py-2 text-lg font-extrabold text-white shadow-md hover:bg-[#245737] disabled:opacity-50"
+          className="self-start rounded-full bg-[#2f6b45] px-8 pt-3 pb-1.5 text-lg font-extrabold text-white shadow-md hover:bg-[#245737] disabled:opacity-50"
           disabled={disabled}
           onClick={onSubmit}
           data-testid="test-form-submit"

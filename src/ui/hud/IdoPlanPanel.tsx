@@ -148,11 +148,8 @@ export function PlanFrame({
       data-testid={testid}
       data-mode={dataMode}
     >
-      {/* ステージの 中では 右上に「日報」「メニュー」が 重なるので、その 分 あける */}
       <header
-        className={`flex min-h-14 flex-wrap items-center gap-3 bg-[#1f4f7a] px-4 pt-3 pb-2 text-white ${
-          inline ? "" : "sm:pr-64"
-        }`}
+        className="flex min-h-14 flex-wrap items-center gap-3 bg-[#1f4f7a] px-4 pt-3 pb-2 text-white"
       >
         <span className="rounded-lg bg-white/20 px-2 py-0.5 text-lg font-black tracking-widest">
           IDO
@@ -160,7 +157,7 @@ export function PlanFrame({
         <span className="text-xl font-extrabold">
           <RubyText text={title} />
         </span>
-        <span className="rounded-full bg-white/15 px-3 py-0.5 text-base font-bold">
+        <span className="rounded-full bg-white/15 px-3 pt-2 pb-0.5 text-base font-bold">
           <RubyText text={sub} />
         </span>
         {head}

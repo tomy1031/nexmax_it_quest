@@ -230,7 +230,7 @@ function Mail({ onDone }: { onDone: () => void }) {
               <button
                 key={i.id}
                 type="button"
-                className={`rounded-full border-2 px-3 py-1 text-lg font-extrabold ${done[i.id] ? "border-[#1f7a55] bg-[#e5f5ec] text-[#1f7a55]" : pick === i.id ? "border-[#1d3a5f] bg-[#1d3a5f] text-white" : "border-[#c9d6e3] bg-white"}`}
+                className={`rounded-full border-2 px-3 pt-2.5 pb-1 text-lg font-extrabold ${done[i.id] ? "border-[#1f7a55] bg-[#e5f5ec] text-[#1f7a55]" : pick === i.id ? "border-[#1d3a5f] bg-[#1d3a5f] text-white" : "border-[#c9d6e3] bg-white"}`}
                 onClick={() => {
                   setPick(i.id);
                   setVerdict(null);
@@ -243,7 +243,7 @@ function Mail({ onDone }: { onDone: () => void }) {
               </button>
             ))}
           </div>
-          <p className="rounded-xl bg-white px-3 py-1 text-lg font-extrabold">
+          <p className="rounded-xl bg-white px-3 pt-2.5 pb-1 text-lg font-extrabold">
             <RubyText text={`${t("youken.frame")} ${k.frame}`} />
           </p>
           <textarea
@@ -666,7 +666,7 @@ function Keisan({ onDone }: { onDone: () => void }) {
           )}
           {stage.kind === "ask" && (
             <>
-              <p className="rounded-xl bg-white px-3 py-1 text-lg font-extrabold">
+              <p className="rounded-xl bg-white px-3 pt-2.5 pb-1 text-lg font-extrabold">
                 <RubyText text={`${t("youken.frame")} ${K.shitsumon.frame}`} />
               </p>
               <textarea
