@@ -1,6 +1,7 @@
 import type { Talk } from "@/content/schema";
 import { t } from "@/lib/t";
 import { judgeTownReply } from "@/lib/town-replies";
+import { handoverToPerson, judgeLifeReply } from "@/lib/life-replies";
 import { normalizeJa } from "@/lib/voice-check";
 
 /** 「二人」「2名」の意味は同じ。ただし、12人・2皿・2人ではない、は別の答え。「ヘンディさんと 2人です」も 同じ（聞きとりで ヘンリー・ハンディ などに 変わる）。 */
@@ -151,14 +152,6 @@ function meetingTime(text: string): boolean {
   return plain.length > 0 && plain.every((v) => v.correct);
 }
 
-function measuredTemperature(text: string): boolean {
-  const s = text.normalize("NFKC").replace(/[\s\u3000]/g, "");
-  // 病院の練習で先に表示した体温計の数字。実際の体温を判定するものではない。
-  return /^(?:(?:今朝|けさ|体温|たいおん|熱|ねつ)(?:は|が|の熱は)?)?(?:37[.,]80*度?|37度8分?|三十七度八分?|さんじゅうななどはち(?:ぶ|ふん)?)(?:です|でした|ありました|あります|でしたよ)?[。.!！]*$/.test(
-    s,
-  );
-}
-
 function takingPhoneMessage(step: number, text: string): boolean | undefined {
   const s = normalizeJa(text);
   if (step === 0) {
@@ -194,6 +187,7 @@ function takingPhoneMessageWritten(text: string): boolean | undefined {
 }
 
 function handover(text: string): boolean {
+  if (handoverToPerson(text)) return true;
   const s = normalizeJa(text);
   // 「紙のメモを作らない」ことと、「仕事を何も引き継がない」ことを分ける。
   return (
@@ -225,7 +219,8 @@ export function judgeWorkplaceReply(
   const town = judgeTownReply(id, step, text, writing);
   if (town !== undefined) return town;
   if (id === "jikan-kakunin" && step === 0) return meetingTime(text);
-  if (id === "byoin-shinsatsu" && step === 2) return measuredTemperature(text);
+  const life = judgeLifeReply(id, step, text, writing);
+  if (life !== undefined) return life;
   if (id === "toritsugi-seki")
     return writing ? takingPhoneMessageWritten(text) : takingPhoneMessage(step, text);
   if (id === "yukyu-sodan" && step === 2) return handover(text);

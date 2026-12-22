@@ -34,7 +34,8 @@ describe("はじめての 給料明細（docs/design/08_ランチと飲み会.md
   it("読む 問いの 正解は 明細と 合う", () => {
     const ans = (id: string) =>
       KYURYO.quiz.find((q) => q.id === id)!.options.find((o) => o.correct)!.row;
-    expect(ans("tedori")).toBe("tedori");
+    // 手取りは 前の 場面で 見せて いる ので、読む 問いは 総支給額を 聞く（手取りは 次の 場面で 自分で 計算する）
+    expect(ans("soshikyu")).toBe("total-shikyu");
     // いちばん 大きい 控除
     const big = [...me.kojo].sort((a, b) => b.yen - a.yen)[0]!.id;
     expect(ans("ookii")).toBe(big);

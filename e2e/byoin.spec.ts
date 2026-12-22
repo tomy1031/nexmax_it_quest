@@ -48,7 +48,7 @@ const spoken = (page: Page) =>
 /** 声の 会話の 答え（__fakeLive が 聞きとった ことに する 文。順番に 使う）。 */
 const ANSWERS: Record<string, string[]> = {
   "byoin-uketsuke": ["はい、初めてです"],
-  "byoin-shinsatsu": ["のどが痛いです。熱もあります", "昨日の夜からです", "37.8度です"],
+  "byoin-shinsatsu": ["のどが痛いです。熱もあります", "おとといの朝からです", "37.8度です"],
 };
 
 async function setup(page: Page) {
@@ -118,7 +118,8 @@ async function runToEnd(page: Page, tag: string, live: boolean): Promise<Run> {
         await page.getByTestId("yform-kana").fill("そく ぴせっと");
         await page.getByTestId("yform-birth").fill("2004年5月12日");
         await page.getByTestId("yform-symptom").fill("のどが痛いです。熱があります。");
-        await page.getByTestId("yform-since").fill("昨日の夜から");
+        // 薬局の 朝（13日）から 始まって いるので、「おととい」
+        await page.getByTestId("yform-since").fill("おとといの朝から");
         await page.getByTestId("yform-medicine").fill("なし");
         await page.getByTestId("yform-check").click();
         await expect(page.getByTestId("yform-fix-kana")).toContainText("カタカナ");
@@ -139,14 +140,12 @@ async function runToEnd(page: Page, tag: string, live: boolean): Promise<Run> {
       }
       if (p.panel.id === "form" && p.panel.mode === "shinsatsu") {
         await expect(page.getByTestId("yform")).toHaveAttribute("data-mode", "shinsatsu");
-        await page.getByTestId("yform-doushita").fill("熱があります");
-        await page.getByTestId("yform-itsukara").fill("昨日からです");
+        // キーが 無い 人は、問診票と 同じ 内容を 省いて、熱の 数字だけ 書く
+        await expect(page.getByTestId("yform-doushita")).toHaveCount(0);
         await page.getByTestId("yform-nando").fill("38度");
         await page.getByTestId("yform-check").click();
-        await expect(page.getByTestId("yform-fix-doushita")).toBeVisible();
         await expect(page.getByTestId("yform-fix-nando")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/${tag}-shinsatsu-1-miss.png` });
-        await page.getByTestId("yform-doushita").fill("のどが痛いです。熱もあります。");
         await page.getByTestId("yform-nando").fill("37.8度です");
         await page.getByTestId("yform-check").click();
         await expect(page.getByTestId("yform-done")).toBeVisible();

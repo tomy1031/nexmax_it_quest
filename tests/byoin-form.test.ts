@@ -29,8 +29,10 @@ describe("病院の 問診票と 診察の 答え", () => {
   });
 
   it("いつから・アレルギー・薬・何度", () => {
-    expect(checkSince("昨日の夜から").ok).toBe(true);
-    expect(checkSince("4月14日から").ok).toBe(true);
+    // 薬局の 朝（13日）から 始まって いるので、今日（15日）から 見て「おととい」
+    expect(checkSince("おとといの朝から").ok).toBe(true);
+    expect(checkSince("4月13日から").ok).toBe(true);
+    expect(checkSince("昨日の夜から")).toEqual({ ok: false, fix: "mform.e.since" });
     expect(checkSince("今日から")).toEqual({ ok: false, fix: "mform.e.since" });
     expect(checkAllergy("えび").ok).toBe(true);
     expect(checkAllergy("なし")).toEqual({ ok: false, fix: "mform.e.allergy" });
@@ -47,7 +49,7 @@ describe("病院の 問診票と 診察の 答え", () => {
       kana: "ソク ピセット",
       birth: "2004年5月12日",
       symptom: "のどが痛いです。熱があります。",
-      since: "昨日の夜から",
+      since: "おとといの朝から",
       allergy: "えび",
       medicine: "ネクマール",
     };
@@ -55,11 +57,8 @@ describe("病院の 問診票と 診察の 答え", () => {
     const r = checkFields(MONSHIN_FORM, { ...texts, kana: "そく", allergy: "" });
     expect(r.kana).toEqual({ ok: false, fix: "yform.e.hira" });
     expect(r.allergy).toEqual({ ok: false, fix: "yform.e.empty" });
-    const s = {
-      doushita: "のどが痛いです。熱もあります",
-      itsukara: "昨日からです",
-      nando: "37.8度",
-    };
+    // キーが 無い 人の 診察は、問診票で 書いた ことを 省いて 熱の 数字だけ
+    const s = { nando: "37.8度" };
     expect(allPassed(checkFields(SHINSATSU_FORM, s))).toBe(true);
     expect(FORMS.monshin).toBe(MONSHIN_FORM);
     expect(FORMS.shinsatsu).toBe(SHINSATSU_FORM);

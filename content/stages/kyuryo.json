@@ -133,7 +133,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "銀行で 作った 口座ですね。",
+          "text": "給料は、自分の 銀行の 口座に 入ります。",
           "pose": "guide"
         },
         {
@@ -211,7 +211,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "25日が 休みの 日は、前の 日です。"
+          "text": "25日が 休みなら、前の 日に 入ります。"
         },
         {
           "t": "tip",
@@ -225,7 +225,7 @@
       "title": "明細を 読む",
       "scene": "office-floor",
       "spawn": "kyuryo-stand",
-      "words": ["meisai", "kojo", "zeikin", "hoken", "nenkin"],
+      "words": ["meisai", "kintai", "shikyu-pay", "kojo", "nenkin"],
       "beats": [
         {
           "t": "pose",
@@ -239,7 +239,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "総務部から、明細が 来て いますよ。"
+          "text": "総務部から、給料明細が 来て います。"
         },
         {
           "t": "unfocus"
@@ -250,7 +250,7 @@
         },
         {
           "t": "objective",
-          "text": "給与明細を 見よう",
+          "text": "給料明細を 見よう",
           "target": "meisai",
           "arrow": true,
           "hints": ["机の 上の 白い 紙です。", "紙を クリックします。"]
@@ -269,6 +269,18 @@
         {
           "t": "say",
           "who": "nexmax",
+          "text": "紙の 題は「給与明細書」です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "給与は、給料と 同じ 意味です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
           "text": "明細は、3つに 分かれて います。",
           "pose": "guide"
         },
@@ -276,6 +288,12 @@
           "t": "say",
           "who": "nexmax",
           "text": "勤怠・支給・控除です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "勤怠は、働いた 日と 時間です。",
           "pose": "guide"
         },
         {
@@ -310,7 +328,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "病院で 3割だけ 払いましたね。",
+          "text": "病院では 3割だけ 払います。",
           "pose": "guide"
         },
         {

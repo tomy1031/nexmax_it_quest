@@ -210,7 +210,8 @@ describe("実際に伝えた内容を場面ごとに確かめる", () => {
     ["まだ測っていません。", false],
   ])("前に読んだ体温計の数字: %s → %s", (reply, ok) => {
     expect(judgeWorkplaceReply("byoin-shinsatsu", 2, reply)).toBe(ok);
-    expect(judgeWorkplaceReply("byoin-shinsatsu", 1, reply)).toBeUndefined();
+    // いつからの 質問（step 1）は 別の 見かた（tests/life-replies.test.ts）。ほかの 会話の 同じ 番号は 決まった 言葉の 組に まかせる
+    expect(judgeWorkplaceReply("yubin-genkan", 2, reply)).toBeUndefined();
   });
 
   it.each([

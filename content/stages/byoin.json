@@ -174,7 +174,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "マイナ保険証を 持って 行きましょう。",
+          "text": "保険証の カード（マイナ保険証）を 持ちましょう。",
           "pose": "guide"
         },
         {
@@ -795,7 +795,7 @@
       "title": "会計と 処方せん",
       "scene": "clinic",
       "spawn": "room-door",
-      "words": ["kaikei", "shohosen"],
+      "words": ["kaikei", "shohosen", "koufubi"],
       "beats": [
         {
           "t": "wear",
@@ -857,6 +857,12 @@
           "pose": "guide"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「交付日」は、紙を もらった 日です。",
+          "pose": "guide"
+        },
+        {
           "t": "focus",
           "target": "shohosen-side"
         },
@@ -885,7 +891,7 @@
               ]
             },
             {
-              "text": "今日を 1日目に して 4日",
+              "text": "今日から 4日（今日も 数えます）",
               "correct": true
             }
           ]
