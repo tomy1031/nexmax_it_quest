@@ -507,6 +507,24 @@ test("SES スキルシートと 面接: キーが 無い 人も、練習から �
     const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
     g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+    // 自分の スキルシート（面接の 経験の 見本は、ここの 経験の 1つ目の 文に なる）
+    localStorage.setItem(
+      "nexmax-it-quest:skillsheet",
+      JSON.stringify({
+        state: {
+          sheet: {
+            skills: { gengo: { javascript: 2 } },
+            custom: [],
+            keiken: ["school-app"],
+            tokui: "",
+            prMode: "one",
+            pr: [],
+            done: true,
+          },
+        },
+        version: 2,
+      }),
+    );
   });
   await page.goto("/stage/skillsheet?fast=1&from=s04-renshu");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));

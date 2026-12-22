@@ -266,6 +266,15 @@ export function panelFreezes3D(panel: PlayState["panel"]): boolean {
   return !!panel && !LIVE_3D_PANELS.has(panel.id);
 }
 
+/**
+ * うしろの 3D を 止めて よい 画面が 出て いるか。
+ * パネルの ほかに、場面の 始めの「この 場面の ことば」と 終わりの ことば チェックも 画面を おおうので 止める
+ * （止めないと、遅い PC では カードを 押しても 1分 近く 進まない ことが あった。2026-12-22）。
+ */
+export function freezes3D(s: Pick<PlayState, "panel" | "wordPreview" | "wordCheck">): boolean {
+  return s.wordPreview !== null || s.wordCheck !== null || panelFreezes3D(s.panel);
+}
+
 /** パネルが 画面を ふさいで いるか（3D の 目当ての ヒントを 出さない）。 */
 export function panelCovers(panel: PlayState["panel"]): boolean {
   return !!panel && !WALK_PANELS.has(panel.id);

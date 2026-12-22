@@ -2,7 +2,7 @@ import { useProgress } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { pushFps, shouldWatchFps } from "@/lib/quality-start";
-import { panelFreezes3D, usePlay } from "@/stages/play-store";
+import { freezes3D, usePlay } from "@/stages/play-store";
 
 /** 読みこみが 終わった あと、数えはじめる までに 待つ 時間（形の 準備で はじめの コマが おそいため）。 */
 const WARMUP_MS = 1000;
@@ -39,7 +39,7 @@ export function FpsWatch() {
     const loading = useProgress.getState().active;
     const now = performance.now();
     // 暗い 幕の パネルの 間は 変わった ときだけ 描く（World）。その コマは 数えない（遅いと まちがえない）
-    if (panelFreezes3D(usePlay.getState().panel)) {
+    if (freezes3D(usePlay.getState())) {
       reset();
       readyAt.current = now + WARMUP_MS;
       return;
