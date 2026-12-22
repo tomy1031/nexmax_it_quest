@@ -46,6 +46,14 @@ export const EYE_SLOTS: Record<AvatarConfig["eyes"], [sheet: string, row: number
   wink: ["face_eyes_charm1", 2],
   laugh: ["face_eyes_charm1", 3],
   peace: ["face_eyes", 0],
+  softRound: ["face_eyes_soft1", 0],
+  softSparkle: ["face_eyes_soft1", 1],
+  softDroopy: ["face_eyes_soft1", 2],
+  softAlmond: ["face_eyes_soft1", 3],
+  softCat: ["face_eyes_soft2", 0],
+  softCool: ["face_eyes_soft2", 1],
+  softSmall: ["face_eyes_soft2", 2],
+  softShine: ["face_eyes_soft2", 3],
 };
 
 /** まゆの形 → face_mouth 1行目の列。 */

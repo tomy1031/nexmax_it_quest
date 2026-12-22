@@ -209,8 +209,24 @@ const EYES: [AvatarConfig["eyes"], UiKey][] = [
   ["peace", "avatar.eyes.peace"],
 ];
 
-// 新しい4種を先頭に、同じ名前の従来の絵も残す。
+const SOFT_EYES: [AvatarConfig["eyes"], UiKey][] = [
+  ["softRound", "avatar.eyes.softRound"],
+  ["softSparkle", "avatar.eyes.softSparkle"],
+  ["softDroopy", "avatar.eyes.softDroopy"],
+  ["softAlmond", "avatar.eyes.softAlmond"],
+  ["softCat", "avatar.eyes.softCat"],
+  ["softCool", "avatar.eyes.softCool"],
+  ["softSmall", "avatar.eyes.softSmall"],
+  ["softShine", "avatar.eyes.softShine"],
+];
+
+// 同じ絵柄でそろえた8種を先頭に、従来の絵も互換・選択肢として残す。
 const EYE_CHOICES = [
+  ...SOFT_EYES.map(([style, label]) => ({
+    style,
+    label,
+    classic: false,
+  })),
   ...EYES.filter(([style]) => SIMPLE_EYES.some((e) => e === style)).map(([style, label]) => ({
     style,
     label,

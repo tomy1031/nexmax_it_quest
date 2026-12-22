@@ -96,22 +96,20 @@ const StageReviewContext = createContext<{
 }>({ reviewFor: null, setReviewFor: () => undefined });
 
 /**
- * ステージ選択の背景画像（nanobanana 生成・エリア別。今後の構成変更時も差し替えやすい 1か所管理）。
- * 絵は 5まい（駅前・会社・チーム・店の 通り・くらし）。エリアは 案件ごと（src/app/stage-order.ts の AREA_DEFS）なので、
- * 近い 絵を 借りて いる。専用の 絵は あとで 作る（docs/codex/絵の残り.md）。
+ * ステージ選択の背景画像（エリア別。今後の構成変更時も差し替えやすい 1か所管理）。
  */
 const AREA_BG_IMG: Record<AreaTheme, string> = {
   join: "img/ui/bg-area-onboarding.webp",
   tickets: "img/ui/bg-area-work.webp",
   protect: "img/ui/bg-area-team.webp",
-  request: "img/ui/bg-area-work.webp",
+  request: "img/ui/bg-area-request.webp",
   ses: "img/ui/bg-area-ses.webp",
   aoba: "img/ui/bg-area-aoba.webp",
-  deliver: "img/ui/bg-area-work.webp",
+  deliver: "img/ui/bg-area-deliver.webp",
   ido: "img/ui/bg-area-ido.webp",
   town1: "img/ui/bg-area-life.webp",
   town2: "img/ui/bg-area-kurashi.webp",
-  town3: "img/ui/bg-area-life.webp",
+  town3: "img/ui/bg-area-town3.webp",
 };
 
 /** 各ステージのアイコン画像（public/img/ui/flow/*.webp）。 */
