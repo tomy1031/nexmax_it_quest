@@ -124,7 +124,7 @@ export function NMChat({
 
   return (
     <div
-      className="text-ink flex h-[min(84dvh,700px)] w-full flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d2ae] bg-[#fffef8] shadow-[0_18px_44px_rgba(74,52,38,0.2)] sm:flex-row"
+      className="text-ink flex h-[min(84dvh,var(--panel-h),700px)] w-full flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d2ae] bg-[#fffef8] shadow-[0_18px_44px_rgba(74,52,38,0.2)] sm:flex-row"
       data-testid="nmchat"
     >
       {/* 見本準拠の パステルティール左サイドバー */}

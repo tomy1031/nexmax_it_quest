@@ -38,7 +38,7 @@ export function HorensoPanel({ mode, onDone }: { mode: string; onDone: () => voi
   const m: Mode = MODES.includes(mode as Mode) ? (mode as Mode) : "wakeru";
   return (
     <div
-      className="pop text-ink flex max-h-[96vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cddcf0] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cddcf0] bg-[#fffdf7] shadow-2xl"
       data-testid="horenso"
       data-mode={m}
     >

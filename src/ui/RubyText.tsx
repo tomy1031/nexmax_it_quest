@@ -55,8 +55,11 @@ export function RubyText({
   own?: readonly FuriganaEntry[];
 }) {
   const segments = useRubySegments(text, extra, own);
+  // 分かち書きの 文は、空白の 所だけで 折る（「どう なっ／て」の ように 言葉の 途中で 折れない。GlossText と 同じ）。
+  // 1つの 言葉が 枠より 長い ときだけ、途中で 折る。空白の 無い 文（tomy さん・先生 向け）は 今までの まま
+  const wakachi = /[ \u3000]/.test(text) ? "[overflow-wrap:anywhere] break-keep" : "";
   return (
-    <span className={className}>
+    <span className={`${wakachi} ${className ?? ""}`.trim() || undefined}>
       <RubyParts parts={segments} />
     </span>
   );

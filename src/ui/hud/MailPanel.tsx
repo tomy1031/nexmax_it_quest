@@ -141,11 +141,11 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
 
   return (
     <div
-      className="pop flex h-[min(96vh,700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
       data-testid="mail"
       data-phase={phase}
     >
-      <header className="flex items-center gap-3 bg-[#1d3557] px-4 py-2 text-white sm:pr-36">
+      <header className="flex items-center gap-3 bg-[#1d3557] px-4 py-2 text-white">
         <span aria-hidden className="text-2xl">
           ✉️
         </span>
@@ -326,7 +326,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
               ) : (
                 <Row label={t("mail.toLabel")}>
                   <span
-                    className="rounded-full bg-[#e7eef7] px-3 py-0.5 font-bold"
+                    className="inline-block rounded-full bg-[#e7eef7] px-3 pt-2 pb-0.5 leading-snug font-bold"
                     data-testid="mail-to"
                   >
                     <RubyText text={mail.to.name} /> &lt;{mail.to.address}&gt;

@@ -164,11 +164,11 @@ export function TrustCupHud() {
   if (!started || !showTrustIn(stageId)) return null;
   return (
     <div
-      className="pop pointer-events-none relative flex shrink-0 items-center gap-1 rounded-full border-2 border-[#cfe6f7] bg-[#fffdf8]/92 py-0.5 pr-3 pl-1 shadow-md lg:order-first"
+      className="pop pointer-events-none relative flex h-11 shrink-0 items-center gap-1 rounded-full border-2 border-[#cfe6f7] bg-[#fffdf8]/92 pr-3 pl-1 shadow-md lg:order-first"
       data-testid="trust-cup"
       data-level={level}
     >
-      <TrustCup level={level} size={44} drop={last?.at ?? 0} />
+      <TrustCup level={level} size={36} drop={last?.at ?? 0} />
       <span className="text-ink text-sm leading-[2.1] font-extrabold">
         <RubyText text={t("cup.label")} />
       </span>
