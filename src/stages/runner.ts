@@ -112,7 +112,7 @@ export class StageRunner {
   async run(): Promise<void> {
     const { stage } = this.opts;
     resetStageScore(stage.id);
-    usePlay.setState({ ...initialPlay, stageId: stage.id });
+    usePlay.setState({ ...initialPlay, stageId: stage.id, stageDay: stage.day ?? null });
     let index = Math.max(
       0,
       stage.sections.findIndex((s) => s.id === this.opts.startSection),

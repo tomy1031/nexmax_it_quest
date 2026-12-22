@@ -39,6 +39,8 @@ export interface Todo {
 
 export interface PlayState {
   stageId: string;
+  /** いまの ステージの 日（台本の day。MM-DD）。季節と カレンダーが 使う（src/lib/season.ts）。無ければ null。 */
+  stageDay: string | null;
   sectionId: string;
   chapter: number;
   scene: SceneId | null;
@@ -116,6 +118,7 @@ export interface PlayState {
 
 export const initialPlay: PlayState = {
   stageId: "",
+  stageDay: null,
   sectionId: "",
   chapter: 1,
   scene: null,

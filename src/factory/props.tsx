@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { FLAT } from "@/factory/kit";
 import { surfaceTexture } from "@/factory/surface-textures";
+import type { SceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 
 const BASE = import.meta.env.BASE_URL;
@@ -71,6 +72,61 @@ export const SUMMER_CHERRY: Recolor = (r, g, b) => {
   }
   return null;
 };
+
+/** 葉桜（4月の下旬）: 花の多くを若葉に替え、少しだけ花の色を残す。 */
+export const LEAF_CHERRY: Recolor = (r, g, b) => {
+  if (r > g * 1.15 && r > b * 0.95 && r > 0.35) {
+    const v = (r + g + b) / 3;
+    return v > 0.62 ? [0.98, 0.78, 0.86] : v > 0.5 ? [0.68, 0.84, 0.44] : [0.5, 0.72, 0.34];
+  }
+  return null;
+};
+
+/** 新緑（5月）: 桜の花（ピンク）を、明るい若葉に。 */
+export const FRESH_CHERRY: Recolor = (r, g, b) => {
+  if (r > g * 1.15 && r > b * 0.95 && r > 0.35) {
+    const v = (r + g + b) / 3;
+    return v > 0.6 ? [0.7, 0.88, 0.42] : [0.48, 0.74, 0.3];
+  }
+  return null;
+};
+
+/** 並木の部品と色。桜の季節は桜の木、ほかはイチョウ（場所と大きさは、呼ぶ側で部品に合わせる）。 */
+export function avenueTree(season: SceneSeason): { url: string; recolor?: Recolor } {
+  if (season === "winter") return { url: "street/bare-tree" };
+  if (season === "spring" || season === "hazakura")
+    return { url: "street/cherry", recolor: cherryRecolor(season) };
+  return {
+    url: "street/ginkgo",
+    recolor: season === "fresh" ? SPRING_GINKGO : season === "autumn" ? AUTUMN_GINKGO : undefined,
+  };
+}
+
+/**
+ * 公園やマンションの前の桜の木（部品と色）。季節で葉の色だけを変え、木の大きさは変えない
+ * （イチョウの部品は葉が低く大きいので、道の上で前をふさぐ）。
+ */
+export function seasonTree(season: SceneSeason): { url: string; recolor?: Recolor } {
+  return season === "winter"
+    ? { url: "street/bare-tree" }
+    : { url: "street/cherry", recolor: cherryRecolor(season) };
+}
+
+/** 桜の木の色（冬は葉が無いので、別の木 street/bare-tree を使う）。 */
+export function cherryRecolor(season: SceneSeason): Recolor {
+  switch (season) {
+    case "hazakura":
+      return LEAF_CHERRY;
+    case "fresh":
+      return FRESH_CHERRY;
+    case "summer":
+      return SUMMER_CHERRY;
+    case "autumn":
+      return AUTUMN_MAPLE;
+    default:
+      return PASTEL_SAKURA;
+  }
+}
 
 /**
  * 建物の かべを パステルの色に（どう森の色彩感。tomy さん 2026-11-23）。

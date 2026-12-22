@@ -1,8 +1,9 @@
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { FLAT, merge, paint } from "@/factory/kit";
 import { useSettings } from "@/lib/store";
-import type { Season } from "@/lib/season";
+import type { SceneSeason } from "@/lib/season";
 
 /**
  * 季節の小物（src/lib/season.ts の季節で使い分ける）。
@@ -64,19 +65,51 @@ export function PetalFall({ trees }: { trees: [number, number, number][] }) {
   return <instancedMesh ref={ref} args={[petalGeo, petalMat, count]} frustumCulled={false} />;
 }
 
+/** あじさいの花の色（青・紫・うすいピンク）。 */
+const AJISAI = ["#7da3ea", "#9d8fe0", "#c6a2e6", "#f0b7d6", "#8fc0f0"];
+
+/**
+ * 6月のあじさい。長い花だんの上に、丸い花のかたまりを ならべる（1つの形にまとめる）。
+ * from〜to は花だんの はしと はし（x）、y は土の高さ、z は花だんの まん中。
+ */
+export function Ajisai({ beds }: { beds: { from: number; to: number; y: number; z: number }[] }) {
+  const low = useSettings((s) => s.quality) === "low";
+  const geo = useMemo(() => {
+    const parts: THREE.BufferGeometry[] = [];
+    beds.forEach((bed, b) => {
+      const n = Math.max(2, Math.round((bed.to - bed.from) / (low ? 0.9 : 0.55)));
+      for (let i = 0; i < n; i += 1) {
+        const x = bed.from + ((i + 0.5) * (bed.to - bed.from)) / n;
+        const r = 0.17 + ((i * 7 + b * 3) % 5) * 0.012;
+        const color = AJISAI[(i + b * 2) % AJISAI.length]!;
+        const ball = paint(new THREE.IcosahedronGeometry(r, low ? 0 : 1), color);
+        ball.scale(1, 0.78, 1);
+        parts.push(ball.translate(x, bed.y + ((i * 5) % 4) * 0.035, bed.z + ((i % 3) - 1) * 0.09));
+      }
+    });
+    return merge(parts);
+  }, [beds, low]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  return <mesh geometry={geo} material={FLAT} raycast={() => null} />;
+}
+
+/** 窓から見える木の葉・花の色（季節ごとに3色。冬は葉が無いので枝の色）。 */
+export const WINDOW_LEAVES: Record<SceneSeason, [string, string, string]> = {
+  spring: ["#ffd4e7", "#ffe8f3", "#ffbdd9"],
+  hazakura: ["#a9cf74", "#ffd4e7", "#8cbd5e"],
+  fresh: ["#8fcb5c", "#b3e07a", "#74b64c"],
+  summer: ["#5f9e4a", "#78b45c", "#4b8a3c"],
+  autumn: ["#e8a22a", "#d9622b", "#f0c14a"],
+  winter: ["#a58a78", "#b79c89", "#94796a"],
+};
+
 /** 窓の外の木（手前に2本）。季節で葉の色が変わる（冬は枝だけ）。 */
 export function drawWindowTrees(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
-  season: Season,
+  season: SceneSeason,
 ) {
-  const leaves: Record<Season, string[]> = {
-    spring: ["#ffd4e7", "#ffe8f3", "#ffbdd9"],
-    summer: ["#5f9e4a", "#78b45c", "#4b8a3c"],
-    autumn: ["#e8a22a", "#d9622b", "#f0c14a"],
-    winter: [],
-  };
   for (const [cx, s] of [
     [w * 0.2, 1],
     [w * 0.86, 0.85],
@@ -103,8 +136,8 @@ export function drawWindowTrees(
       ctx.stroke();
     }
     // 葉・花（まるい かたまり）
-    const cols = leaves[season];
-    if (!cols.length) continue;
+    if (season === "winter") continue;
+    const cols = WINDOW_LEAVES[season];
     const blobs = [
       [0, -0.3, 0.12],
       [-0.09, -0.22, 0.09],

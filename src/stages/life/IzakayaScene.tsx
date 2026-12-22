@@ -285,7 +285,10 @@ const OTHER_DISHES: { dish: "yakitori" | "karaage"; p: V3; r: number }[] = [
   { dish: "karaage", p: [3.0, 0.95, -2.2], r: 0 },
 ];
 /** 長い テーブルの 上の 明かり（紙の かさ）。 */
-const LAMP_Z = [0.5, -0.6, -1.7];
+const LAMP_Z = [0.5, -0.7];
+const LAMP_Y = 2.2;
+/** 店の 名前と 短冊の まん中（x）。入口から 見て、テーブルの 上の 明かりに かくれない ように 少し 右へ。 */
+const SIGN_X = TX + 0.3;
 
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
@@ -740,7 +743,7 @@ export function IzakayaScene() {
   );
   const low = useSettings((st) => st.quality) === "low";
   const lampGeo = useMemo(
-    () => merge(LAMP_Z.map((z) => cyl(0.2, 0.22, "#ffe9b8", { pos: [TX, 2.38, z] }, 10))),
+    () => merge(LAMP_Z.map((z) => cyl(0.2, 0.22, "#ffe9b8", { pos: [TX, LAMP_Y, z] }, 10))),
     [],
   );
   const lampMat = useMemo(() => {
@@ -825,7 +828,7 @@ export function IzakayaScene() {
       <CanvasPanel
         width={2.7}
         height={0.56}
-        position={[TX, 2.6, -3.96]}
+        position={[SIGN_X, 2.6, -3.96]}
         fontText={sign}
         draw={(ctx, w, h) => {
           ctx.fillStyle = "#3a1f18";
@@ -847,7 +850,7 @@ export function IzakayaScene() {
           key={i}
           width={0.24}
           height={0.6}
-          position={[TX - 0.7 + i * 0.35, 1.95, -3.955]}
+          position={[SIGN_X - 0.68 + i * 0.3, 1.95, -3.955]}
           fontText={name}
           deps={[name]}
           draw={(ctx, w, h) => drawStrip(ctx, w, h, name)}
@@ -862,12 +865,17 @@ export function IzakayaScene() {
         size={[3.4, 0.45, 0.3]}
         markerUp={-0.62}
       />
-      <WordSpot word="izakaya" position={[TX, 2.6, -3.93]} size={[2.7, 0.56]} markerUp={-0.72} />
+      <WordSpot
+        word="izakaya"
+        position={[SIGN_X, 2.6, -3.93]}
+        size={[2.7, 0.56]}
+        markerUp={-0.72}
+      />
       {WORD_STRIPS.map((word, i) => (
         <WordSpot
           key={word}
           word={word}
-          position={[TX - 0.7 + i * 0.35, 1.95, -3.93]}
+          position={[SIGN_X - 0.68 + i * 0.3, 1.95, -3.93]}
           size={[0.24, 0.6]}
           markerUp={-0.72}
         />
@@ -1824,8 +1832,8 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
     }),
     // テーブルの 上の 明かりの ひもと ふた（かさは 光る 素材で 別に 出す）
     ...LAMP_Z.flatMap((z) => [
-      cyl(0.008, 0.5, DARK, { pos: [TX, 2.75, z] }),
-      cyl(0.11, 0.03, DARK, { pos: [TX, 2.5, z] }, 10),
+      cyl(0.008, 3.0 - LAMP_Y - 0.12, DARK, { pos: [TX, (3.0 + LAMP_Y + 0.12) / 2, z] }),
+      cyl(0.11, 0.03, DARK, { pos: [TX, LAMP_Y + 0.12, z] }, 10),
     ]),
     // 赤ちょうちんの ひも（ちょうちんは 日本の 素材）
     ...LANTERNS.map(([x, z]) =>

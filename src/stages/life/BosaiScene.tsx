@@ -7,9 +7,9 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { drawHinanBasho, drawHinanjo, drawTsunamiBldg, SIGN_GREEN } from "@/factory/bosai-signs";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
-import { Many, Prop, type Place } from "@/factory/props";
+import { Many, Prop, seasonTree, type Place } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { currentSeason } from "@/lib/season";
+import { useSceneSeason } from "@/lib/season";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -182,13 +182,7 @@ export function BosaiScene() {
     [ground, building, park, across],
   );
 
-  const season = currentSeason();
-  const tree =
-    season === "spring"
-      ? "street/cherry"
-      : season === "winter"
-        ? "street/bare-tree"
-        : "street/ginkgo";
+  const tree = seasonTree(useSceneSeason());
   const trees: Place[] = [
     { p: [PARK.x0 + 0.8, 0, PARK.z0 + 0.8] },
     { p: [PARK.x1 - 0.8, 0, PARK.z0 + 0.9] },
@@ -264,7 +258,7 @@ export function BosaiScene() {
 
       {/* 公園の 中: 木・ベンチ・防災倉庫 */}
       <Suspense fallback={null}>
-        <Many url={tree} at={trees} />
+        <Many {...tree} at={trees} />
         {/* 日本の 公園の 物（docs/design/12_日本の3D素材.md §6 の 順 2）。ベンチは 今の 当たりの 四角の 中 */}
         <JpProp url="bosai/bench" position={[9.5, 0, -5.2]} />
         <JpProp url="bosai/slide" position={[6.6, 0, -6.55]} scale={0.75} />
@@ -344,8 +338,8 @@ export function BosaiScene() {
             <Prop url="street/planter" position={[-5.2, 0, FRONT_Z + 0.35]} />
           </>
         )}
-        <Prop url={tree} position={[-6, 0, 11.2]} />
-        <Prop url={tree} position={[9, 0, 11.2]} />
+        <Prop {...tree} position={[-6, 0, 11.2]} />
+        <Prop {...tree} position={[9, 0, 11.2]} />
       </Suspense>
       <Ready />
     </>

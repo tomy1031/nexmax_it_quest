@@ -46,7 +46,9 @@ import {
   roomGeometry,
   warmLightGeometry,
 } from "@/stages/life/konbini-parts";
+import { OpeningShot } from "@/stages/OpeningShot";
 import { usePlay } from "@/stages/play-store";
+import type { CineKey } from "@/stages/ses/cinematic";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { WhySpot } from "@/three/WhySpot";
@@ -188,6 +190,12 @@ const ONIGIRI_TAG: V3 = [itemPos(0)[0] + 0.15, itemPos(0)[1] - 0.1, itemPos(0)[2
 /** 電子レンジが 動く 長さ（ミリ秒）。 */
 const MICROWAVE_MS = 6000;
 
+/** 入った ときの ながめ。入口の 高い 所から 店の 全部（店の 名前・冷蔵庫・たな・レジ）を 見せて、少し 近づく。 */
+const OPENING: CineKey[] = [
+  { t: 0, pos: [3.4, 2.75, 3.55], look: [-1.0, 0.75, -2.4], fov: 62 },
+  { t: 3.2, pos: [2.6, 2.45, 3.3], look: [-0.6, 0.95, -2.8], fov: 58 },
+];
+
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
 }
@@ -213,7 +221,8 @@ export function KonbiniScene() {
       microwave: { pos: [2.7, 1.5, -2.1], look: [4.6, 1.12, MICROWAVE_POS[2]], fov: 36 },
     },
     camera: { mode: "follow", distance: 3.6, height: 2.4 },
-    bounds: { minX: -4.85, maxX: 4.85, minZ: -3.85, maxZ: 3.8, maxY: 2.85 },
+    // 手前は 3.6 まで（3.8 だと、入口の 上の 音の 箱が カメラの すぐ 前に なり、白い 帯が 画面を 横切る）
+    bounds: { minX: -4.7, maxX: 4.85, minZ: -3.85, maxZ: 3.6, maxY: 2.85 },
     showPlayer: true,
   });
 
@@ -361,8 +370,9 @@ export function KonbiniScene() {
       {/* 店の 名前（おくの 冷蔵庫の 上。こい 色の 板に 白い 字） */}
       <CanvasPanel
         width={2.8}
-        height={0.5}
+        height={0.54}
         position={[-0.6, 2.62, -3.333]}
+        emissive
         fontText={sign}
         deps={[sign]}
         draw={(ctx, w, h) => {
@@ -652,6 +662,7 @@ export function KonbiniScene() {
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       </Interactable>
+      <OpeningShot sections={["s01-choose"]} keys={OPENING} />
       <Ready />
     </>
   );

@@ -9,9 +9,11 @@ import { SERVED, ServedFood } from "@/factory/jp-food";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
+import { WINDOW_LEAVES } from "@/factory/season-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { foodById, menuFoods } from "@/lib/foods";
+import { sceneSeason } from "@/lib/season";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -308,7 +310,7 @@ export function RestaurantScene() {
       <ContactShadow position={[2.9, -2.25]} size={[1.6, 1.2]} opacity={0.28} />
       <ContactShadow position={[0.1, -3.05]} size={[3.8, 0.95]} opacity={0.32} />
       <ContactShadow position={[-2.9, 2.5]} size={[1.8, 0.95]} opacity={0.3} />
-      {/* 左のかべの窓（青空とふわふわ雲＋やわらかなパステル桜） */}
+      {/* 左のかべの窓（青空とふわふわ雲＋その日の季節の木） */}
       <CanvasPanel
         width={1.82}
         height={1.0}
@@ -334,11 +336,12 @@ export function RestaurantScene() {
             ctx.arc(cx, cy, r, 0, Math.PI * 2);
             ctx.fill();
           }
-          // 窓の下からのぞくパステル桜の梢
+          // 窓の下からのぞく木の梢（季節の色）
+          const tree = WINDOW_LEAVES[sceneSeason()];
           for (const [cx, cy, r, col] of [
-            [w * 0.16, h * 0.88, h * 0.24, "#ffd4e7"],
-            [w * 0.3, h * 0.94, h * 0.2, "#ffe6f2"],
-            [w * 0.84, h * 0.9, h * 0.23, "#ffc6df"],
+            [w * 0.16, h * 0.88, h * 0.24, tree[0]],
+            [w * 0.3, h * 0.94, h * 0.2, tree[1]],
+            [w * 0.84, h * 0.9, h * 0.23, tree[2]],
           ] as const) {
             ctx.fillStyle = col;
             ctx.beginPath();
