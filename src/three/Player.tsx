@@ -32,16 +32,19 @@ export function Player() {
   const hasPass = useGame((s) => s.inventory.includes(NYUKANSHO));
   const passName = useGame((s) => s.profile.nickname.trim() || s.profile.name.trim());
   const wearPass = hasPass && scene !== null && isSesScene(scene);
-  // 自分のセリフに合わせた表情（びっくり・考える・にこにこ）。判定で「不正解」のときは考える顔
+  // 自分のセリフに合わせた表情（びっくり・考える・にこにこ）。判定で「不正解」のときは困った顔。台本の face が あれば それ
   const line = usePlay((s) => s.line);
   const verdict = usePlay((s) => s.verdict);
+  const face = usePlay((s) => s.face);
   const expression: Expression = verdict
     ? verdict.ok
       ? "happy"
-      : "thinking"
-    : line?.who === "me"
-      ? expressionOf(line.text)
-      : "normal";
+      : "troubled"
+    : face
+      ? face.expr
+      : line?.who === "me"
+        ? expressionOf(line.text)
+        : "normal";
   const keys = useRef(new Set<string>());
   const inside = useRef(new Set<string>());
   /** 十字キーで 物の前に入って 合図を出した物（出たら また出せる）。 */

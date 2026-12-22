@@ -260,6 +260,11 @@ type BeatShape =
   | { t: "pause"; ms: number }
   | { t: "give"; item: string }
   | { t: "eat"; foods: string[] }
+  | {
+      t: "face";
+      expr: "normal" | "happy" | "surprised" | "thinking" | "tasty" | "tired" | "troubled";
+      show?: boolean;
+    }
   | { t: "flag"; id: string }
   | { t: "jump"; to: string }
   | { t: "verdict"; ok: boolean; text: string }
@@ -356,6 +361,15 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({ t: z.literal("give"), item: z.string() }),
     /** 料理を 食べ物ずかんに 入れる（content/foods.json の id。飲み会の 大皿の 料理など、メニューで 選ばない 物）。 */
     z.object({ t: z.literal("eat"), foods: z.array(z.string()).min(1) }),
+    /**
+     * 自分の 表情（src/three/my-face.ts）。show を 付けると、少しの 間 カメラが 正面から 顔を 見せて、
+     * 表情も その 間だけ（台本は 待たない）。無ければ 次の 場面か 次の face まで その 表情の まま。
+     */
+    z.object({
+      t: z.literal("face"),
+      expr: z.enum(["normal", "happy", "surprised", "thinking", "tasty", "tired", "troubled"]),
+      show: z.boolean().optional(),
+    }),
     z.object({ t: z.literal("flag"), id: z.string() }),
     z.object({ t: z.literal("jump"), to: z.string() }),
     z.object({ t: z.literal("verdict"), ok: z.boolean(), text: learnerText }),

@@ -892,6 +892,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           <Suspense fallback={null}>
             <Turntable facing={facing}>
               <Chibi
+                shadow={false}
                 config={barefoot ? { ...avatar, outfit: "casual" } : avatar}
                 motion={pose}
                 expression={activeExpr}

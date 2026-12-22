@@ -17,6 +17,7 @@ import { CameraRig } from "@/three/CameraRig";
 import { FpsWatch } from "@/three/FpsWatch";
 import { ClickRing, Companion, HintMarker, ObjectiveMarker } from "@/three/helpers";
 import { Player } from "@/three/Player";
+import { coverMyFace } from "@/three/my-face";
 import { cameraRest } from "@/three/player";
 
 /** パネルが 開いてから、カメラが 止まらなくても うしろの 3D を 止める までの 時間。 */
@@ -35,6 +36,10 @@ export function World({
   onReady: (key: string) => void;
 }) {
   const scene = usePlay((s) => s.scene);
+  useEffect(() => {
+    coverMyFace(pendingFrame !== null);
+    return () => coverMyFace(false);
+  }, [pendingFrame]);
   const sceneKey = usePlay((s) => s.sceneKey);
   const quality = useSettings((s) => s.quality);
   // 暗い 幕の パネルの 間は、うしろの 3D を 毎こま 描かない（止まった 絵の まま。play-store の panelFreezes3D）。

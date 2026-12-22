@@ -79,6 +79,7 @@ function CheckGrid() {
             expression={it.expr}
             motion={it.motion}
             phase={-100}
+            shadow={q.get("shadow") === "1"}
           />
         </group>
       ))}

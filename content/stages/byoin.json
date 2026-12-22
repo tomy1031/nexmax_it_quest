@@ -57,6 +57,10 @@
           "outfit": "pajama"
         },
         {
+          "t": "face",
+          "expr": "tired"
+        },
+        {
           "t": "say",
           "who": "me",
           "text": "ごほっ…… のどが 痛い……"

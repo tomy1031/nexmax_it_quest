@@ -6,6 +6,7 @@ import { trustFromVerdict } from "@/lib/trust-cup";
 import { useGame } from "@/lib/store";
 import { outfitBranch, outfitEvent } from "@/lib/outfit";
 import { entryWear, wearAt, wornNow } from "@/stages/wear";
+import { showMyFace } from "@/three/my-face";
 import { planTrip, tripVars } from "@/lib/commute";
 import { RECOMMENDED_LEAVE } from "@/lib/guided-commute";
 import { objectiveAutomaticHintCount, objectiveHintLevel } from "@/lib/hint-ladder";
@@ -208,6 +209,7 @@ export class StageRunner {
       hintLevel: 0,
       focus: null,
       line: null,
+      face: null,
       // 場面の 始めの wear は、3D を 出す 時に もう 着て おく（章の 札の 間に ちがう 服が 見えない ように）
       wear: entryWear(section) ?? prev.wear,
       chapterBanner: newChapter ? section.chapter : null,
@@ -223,6 +225,8 @@ export class StageRunner {
     if (first?.t === "time-card") await this.runBeat(first);
     else usePlay.setState({ curtain: false });
     if (newChapter) {
+      // 章の 始めに、自分の 顔を 少し 見せる
+      if (!sameScene) showMyFace("happy", 1600, { still: this.opts.fast });
       await this.sleep(1600);
       usePlay.setState({ chapterBanner: null });
     }
@@ -463,6 +467,10 @@ export class StageRunner {
       case "eat":
         for (const id of beat.foods) useGame.getState().eatFood(id);
         return;
+      case "face":
+        if (beat.show) showMyFace(beat.expr, 3200, { force: true, still: this.opts.fast });
+        else usePlay.setState({ face: beat.expr === "normal" ? null : { expr: beat.expr } });
+        return;
       case "flag":
         return;
       case "jump":
@@ -537,6 +545,8 @@ export class StageRunner {
         }
         usePlay.setState({ verdict: { ok: beat.ok, text: beat.text } });
         playSfx(beat.ok ? "ok" : "ng");
+        // 正解の ときは、うれしい 顔を 少し 見せる
+        if (beat.ok) showMyFace("happy", 2600, { still: this.opts.fast });
         await this.waitFor("next");
         this.check();
         usePlay.setState({ verdict: null });

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { HintLadder, SceneId, SpeakerId, PanelId } from "@/content/schema";
 import type { Wear } from "@/lib/outfit";
+import type { Expression } from "@/three/chibi";
 
 /**
  * いま遊んでいるステージの画面の状態（保存しない）。runner が書き、画面の部品と 3D の場面が読む。
@@ -109,6 +110,8 @@ export interface PlayState {
    * null なら 学生が 選んだ 服の まま。
    */
   wear: Wear | null;
+  /** 台本の face。自分の 表情（null なら セリフの 文から 決める。src/three/my-face.ts）。 */
+  face: { expr: Expression } | null;
 }
 
 export const initialPlay: PlayState = {
@@ -148,6 +151,7 @@ export const initialPlay: PlayState = {
   why: null,
   lock: null,
   wear: null,
+  face: null,
 };
 
 export const usePlay = create<PlayState>(() => initialPlay);
