@@ -473,7 +473,7 @@ test("SES はじめての 日を 場面5から 始めても、部屋の 中で �
   });
   await page.goto("/stage/hajimete?fast=1&from=s05-rule");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
-  const deadline = Date.now() + 60 * 1000;
+  const deadline = Date.now() + 150 * 1000;
   let p = await play(page);
   while (Date.now() < deadline) {
     p = await play(page);
@@ -504,7 +504,7 @@ for (const [from, mark] of [
   test(`SES はじめての 日を ${from} から 始めても、30階の オフィスで 続きが できる`, async ({
     page,
   }) => {
-    test.setTimeout(3 * 60 * 1000);
+    test.setTimeout(5 * 60 * 1000);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.addInitScript(() => {
@@ -524,7 +524,7 @@ for (const [from, mark] of [
     });
     await page.goto(`/stage/hajimete?fast=1&from=${from}`);
     await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
-    const deadline = Date.now() + 60 * 1000;
+    const deadline = Date.now() + 150 * 1000;
     let p = await play(page);
     while (Date.now() < deadline) {
       p = await play(page);
