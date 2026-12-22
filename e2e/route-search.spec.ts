@@ -164,7 +164,7 @@ test("前夜に会社への行き方を検索でき、結果を保存せず翌�
   await openEveningMap(page);
   await expect(page.getByTestId("nav-close")).toBeVisible();
   await searchCommute(page, "あわざ", true);
-  await expectItinerary(page);
+  await expectItinerary(page, true);
   await expect(page.getByTestId("commute-to-ticket")).toHaveCount(0);
   await page.screenshot({ path: "e2e-screens/commute-evening-search.png" });
   await page.getByTestId("nav-close").click();
@@ -314,6 +314,10 @@ for (const size of [
     await page.setViewportSize(size);
     await open(page, "s05-routemap");
     await until(page, (p) => p.panel?.id === "commute-guide");
+    // 次の 朝は 調べ直さない: 経路と 時刻が 出た ところから 始まる
+    await expect(page.getByTestId("nav-times")).toContainText("8:42");
+    await expect(page.getByTestId("navigation-line-M")).toHaveCount(1);
+    await page.getByTestId("nav-edit").click();
     await expect(page.getByTestId("navigation-line-M")).toHaveCount(0);
     await expect(page.getByTestId("nav-destination")).toBeInViewport();
     if (size.height >= 680)

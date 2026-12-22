@@ -677,7 +677,7 @@ function StoreFronts({ low }: { low: boolean }) {
           <Prop url="street/crate" position={[-6.6, 0.07, -0.9]} />
           <Prop url="street/crate" position={[-6.6, 0.43, -0.9]} rotationY={0.3} />
           {/* 広い店（x=18）: 日よけ・たて看板・プランター・自転車 */}
-          <Prop url="street/sandwich-board" position={[17.4, 1.07, 0.55]} rotationY={0.2} />
+          <Prop url="street/sandwich-board" position={[17.4, 0.07, 0.55]} rotationY={0.2} />
           <Many url="street/planter" at={[{ p: [14.9, 0.07, 0.0] }, { p: [21.2, 0.07, 0.0] }]} />
           <Prop url="street/bike-rack" position={[19.0, 0.07, 0.25]} />
           <Prop url="street/bike-rack" position={[16.4, 0.07, 13.0]} rotationY={Math.PI} />
@@ -698,11 +698,10 @@ function StoreFronts({ low }: { low: boolean }) {
               })),
             ]}
           />
-          <Prop url="street/moped" position={[22.4, 0.46, 0.35]} rotationY={0.15} />
+          <Prop url="street/moped" position={[22.4, 0.07, 0.35]} rotationY={0.15} />
           {/* 店のすき間の路地（x=22） */}
           <Prop url="street/bin" position={[22.4, 0.07, -1.0]} />
           <Prop url="street/drum" position={[22.4, 0.07, -2.0]} />
-          <Prop url="street/meter" position={[24.4, 1.0, -0.38]} />
           {/* メトロの入口のある通り */}
           <Prop url="street/bin" position={[48.4, 0.07, -0.05]} />
         </>
