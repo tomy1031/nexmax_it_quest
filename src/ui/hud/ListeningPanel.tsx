@@ -29,7 +29,7 @@ import { useSettings } from "@/lib/store";
 import { annotateRuby } from "@/lib/text/furigana";
 import { t, type UiKey } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
-import { RubyText } from "@/ui/RubyText";
+import { RubyParts, RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
 export const SPEEDS = [
@@ -860,7 +860,7 @@ export function ClozeLine({
     if (seg.reading && [...seg.text].every((_, k) => open(k))) {
       out.push(
         <span key={si} className={shining ? "glow-in" : undefined}>
-          <RubyText text={seg.text} />
+          <RubyParts parts={[seg]} />
         </span>,
       );
       return;

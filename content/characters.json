@@ -295,6 +295,30 @@
         "bag": false,
         "accessory": "none"
       }
+    },
+    {
+      "id": "sawada",
+      "name": "沢田部長",
+      "look": {
+        "outfit": "suit",
+        "figure": "m",
+        "bottom": "pants",
+        "skin": "#eac3a0",
+        "hair": "#6b6b70",
+        "hairStyle": "side",
+        "glasses": false,
+        "height": 172,
+        "eyes": "calm",
+        "mouth": "smile",
+        "blush": false,
+        "suit": "#4a4f5a",
+        "shirt": "#ffffff",
+        "tie": "#7a3b3b",
+        "coat": "#4a4f5a",
+        "pants": "#4a4f5a",
+        "bag": false,
+        "accessory": "none"
+      }
     }
   ]
 }

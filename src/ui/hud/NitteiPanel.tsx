@@ -390,7 +390,7 @@ function Reply({ task, year, onDone }: { task: NitteiTask; year: number; onDone:
             data-testid="nittei-reply-mail"
           >
             <p className="bg-[#1d3557] px-3 py-1 font-extrabold text-white">
-              <RubyText text={t("mail.arrived")} />
+              <RubyText text={t("mail.arrived", { who: t("speaker.yamamoto") })} />
             </p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-0.5 text-sm font-bold">
               <dt className="text-[#57606a]">

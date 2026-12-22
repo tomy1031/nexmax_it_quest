@@ -1,3 +1,4 @@
+import { withClient } from "@/lib/clients";
 import { meetingFile, type MeetingCard, type MeetingFile } from "@/content/schema";
 
 export type { MeetingCard, MeetingFile };
@@ -10,7 +11,7 @@ const files = import.meta.glob("../../../content/meetings/*.json", {
 
 const MEETINGS = new Map<string, MeetingFile>();
 for (const raw of Object.values(files)) {
-  const m = meetingFile.parse(raw);
+  const m = withClient(meetingFile.parse(raw));
   MEETINGS.set(m.id, m);
 }
 

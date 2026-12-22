@@ -11,6 +11,7 @@ import {
   finishMinutes,
   judgeMinutesRule,
   MINUTES_FIELD_IDS,
+  minutesOf,
   minutesTooShort,
   rejectsMinutesFact,
   type MinutesFieldId,
@@ -38,7 +39,7 @@ export async function judgeMinutes(
     const next = window.__fakeDecision.minutes.shift();
     if (next) return next;
   }
-  const mn = m.adv?.minutes;
+  const mn = minutesOf(m);
   const rule = judgeMinutesRule(m, texts, notes);
   if (!apiKey.trim() || !mn) return rule;
 
