@@ -74,7 +74,7 @@ describe("電話の 答え（umeda-tencho）", () => {
 describe("上級の 伝言メモ（umeda-tencho。左に 見本を 出さない）", () => {
   const memo = DENGON_MEMOS.find((m) => m.id === "umeda-tencho")!;
   const good: DengonTexts = {
-    dare: "Aoba 梅田店の 店長",
+    dare: "Aoba 青山店の 店長",
     ken: "新しい メニューの 写真の 件",
     bango: "携帯 090-2468-1375",
     jikan: "6時までに",
@@ -105,7 +105,7 @@ describe("上級の 伝言メモ（umeda-tencho。左に 見本を 出さない�
   });
 
   it("携帯 と 書かないと △（合格は する）。会社の 名前が 無いと △", () => {
-    const r = judgeDengonRule({ ...good, bango: "09024681375", dare: "梅田店の 店長" }, memo);
+    const r = judgeDengonRule({ ...good, bango: "09024681375", dare: "青山店の 店長" }, memo);
     expect(r.items.bango).toBe("partial");
     expect(r.items.dare).toBe("partial");
     expect(r.passed).toBe(true);

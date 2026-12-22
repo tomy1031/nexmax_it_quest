@@ -5,6 +5,7 @@ import { useGame } from "@/lib/store";
 import { fill, t } from "@/lib/t";
 import {
   fixedIssueNo,
+  hitsReject,
   judgeTicketComment,
   myIssueTitle,
   TICKET_BOARDS,
@@ -63,6 +64,8 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
   const [added, setAdded] = useState<Comment[]>([]);
   const [closed, setClosed] = useState(false);
   const [miss, setMiss] = useState(false);
+  /** 反対の 意味の ことばが 入って いた（rejectMiss を 出す）。 */
+  const [rejected, setRejected] = useState(false);
   const [hours, setHours] = useState<number | null>(null);
   const [estMiss, setEstMiss] = useState<"long" | "reason" | null>(null);
   // 新しい コメント（ヘンディさんの 返事）が 画面の 下に かくれない ように、見える 所まで 動かす
@@ -113,7 +116,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
     if (no === goal && phase === "open") setPhase("comment");
   };
   const send = () => {
-    const commentOk = judgeTicketComment(text, board.comment.keywords);
+    const commentOk = judgeTicketComment(text, board.comment.keywords, board.comment.reject);
     logAnswer({
       kind: "write",
       itemId: `ticket:${board.id}:comment`,
@@ -123,6 +126,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
     });
     if (!commentOk) {
       playSfx("click");
+      setRejected(hitsReject(text, board.comment.reject));
       setMiss(true);
       return;
     }
@@ -365,7 +369,9 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                     role="status"
                     data-testid="ticket-miss"
                   >
-                    <RubyText text={board.comment.miss} />
+                    <RubyText
+                      text={rejected && board.comment.rejectMiss ? board.comment.rejectMiss : board.comment.miss}
+                    />
                   </p>
                 )}
                 <button

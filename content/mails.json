@@ -151,8 +151,8 @@
           "frame": "〜の 〜に ついて",
           "fix": "件名に、何の メールかを 短く 書きましょう（〜の 〜に ついて）。",
           "min": 2,
-          "must": [],
-          "good": [["エラー", "予約", "ボタン", "おわび", "お詫び", "不具合", "障害", "報告"]],
+          "must": ["エラー", "予約", "ボタン", "おわび", "お詫び", "不具合", "障害", "報告"],
+          "good": [],
           "check": "Is the [subject] a short, clear email subject line that says this email is about the reservation button error (an apology or report about it)?"
         },
         {
@@ -170,7 +170,7 @@
         },
         {
           "id": "nanori",
-          "label": "名乗り",
+          "label": "名乗り（自分の 名前）",
           "frame": "〜の 〜です。",
           "fix": "名乗りは「〜の 〜です。」の 形で、会社の 名前と 自分の 名前を 書きましょう。",
           "min": 4,
@@ -197,13 +197,27 @@
           "frame": "〜を 直しました。",
           "fix": "何を 直したかを「〜を 直しました。」の 形で 書きましょう。",
           "min": 5,
-          "must": ["直し", "なおし", "直り", "なおり", "修正"],
+          "must": ["直し", "なおし", "直り", "なおり", "修正", "ようにしました", "ようになりました", "押せる", "できるように"],
+          "reject": [
+            "直して いません",
+            "直して いない",
+            "直って いません",
+            "直って いない",
+            "直しません",
+            "直りません",
+            "直せません",
+            "まだ 直して",
+            "まだ 直って",
+            "まだ 押せ",
+            "まだ 修正",
+            "修正して いません"
+          ],
           "good": [["予約", "よやく", "ボタン"]],
           "check": "Does the [hokoku] sentence clearly report what was fixed (the reservation button that could not be pressed on smartphones) in past polite form?"
         },
         {
           "id": "musubi",
-          "label": "結び",
+          "label": "結び（さいごの あいさつ）",
           "frame": "よろしく 〜。",
           "fix": "結びは「よろしく 〜。」の 形で 書きましょう。「いたします」は、もっと ていねいです。",
           "min": 4,

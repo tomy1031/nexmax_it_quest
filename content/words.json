@@ -1463,6 +1463,38 @@
       "exampleEn": "Write the company name in the email addressee line."
     },
     {
+      "id": "nanori",
+      "word": "名乗り",
+      "icon": "🙋",
+      "easy": "メールの はじめに 書く、自分の 会社と 名前です。",
+      "en": "self-introduction line at the start of an email (your company and name)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "ネクストメイクの ○○です。",
+        "where": "メール",
+        "en": "I am ○○ from NextMake."
+      },
+      "example": "名乗りには、会社の 名前と 自分の 名前を 書きます。",
+      "exampleEn": "In the self-introduction line, write your company name and your own name."
+    },
+    {
+      "id": "musubi",
+      "word": "結び",
+      "icon": "🎀",
+      "easy": "メールの さいごに 書く あいさつです。",
+      "en": "closing line of an email (final greeting)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "どうぞ よろしく お願いいたします。",
+        "where": "メール",
+        "en": "Thank you in advance (closing phrase)."
+      },
+      "example": "結びに「よろしく お願いいたします。」と 書きます。",
+      "exampleEn": "Write 'Yoroshiku onegai itashimasu' in the closing line."
+    },
+    {
       "id": "shomei",
       "word": "署名",
       "icon": "✍️",
@@ -2704,6 +2736,22 @@
       },
       "example": "変わらない 数字は 定数に まとめます。",
       "exampleEn": "Numbers that do not change are grouped into constants."
+    },
+    {
+      "id": "ci",
+      "word": "CI",
+      "icon": "🤖",
+      "easy": "コードを 自動で 確かめる しくみです。",
+      "en": "CI (continuous integration): a system that checks your code automatically",
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "CIは、コードを 自動で 確かめる しくみです。",
+        "where": "レビュー",
+        "en": "CI is a system that checks code automatically."
+      },
+      "example": "CIが 緑なら、テストは 全部 通りました。",
+      "exampleEn": "If CI is green, all the tests passed."
     },
     {
       "id": "riyu",

@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 仕事「会社の 電話（上級）：聞いて メモする」（docs/design/09_チケットと朝礼.md §11-7）を 最初から 最後まで 通す。
- * 行き先 ボード → 電話に 出る → 相手（Aoba 梅田店の 店長）の 声を 聞いて 答える（書く／言う）→
+ * 行き先 ボード → 電話に 出る → 相手（Aoba 青山店の 店長）の 声を 聞いて 答える（書く／言う）→
  * 番号を 復唱（相手が 1回 数字を 直す）→ 時間が 6時に 変わる → 見本なしで 伝言メモ → 机に 置く → 修了証。
  * 1本目: キーが 無い（ブラウザの 声。作り物の __fakeSpeak）。字は かくれて いて、2回 聞き直すと 字を 見られる。
  * 2本目: キーが ある（作り物の Gemini Live）。マイクで 言う。
@@ -53,7 +53,7 @@ async function waitYou(page: Page, turn: number) {
 /** キーが 無い 電話（ブラウザの 声）。書いて 答える。 */
 async function callSpeech(page: Page, tag: string) {
   await expect(page.getByTestId("call")).toHaveAttribute("data-phase", "ring");
-  await expect(page.getByTestId("call-number")).toContainText("06-6345-0123");
+  await expect(page.getByTestId("call-number")).toContainText("03-6345-0123");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/${tag}-call-0-ring.png` });
   await page.getByTestId("call-pickup").click();
@@ -91,7 +91,7 @@ async function callSpeech(page: Page, tag: string) {
       // 番号を 自分の メモに 書く（次の 伝言メモの 画面に 出る）
       await page
         .getByTestId("call-notes")
-        .fill("梅田店 店長\nメニュー 写真\n5時 携帯\n090-2468-1357");
+        .fill("青山店 店長\nメニュー 写真\n5時 携帯\n090-2468-1357");
     }
     const [wrong, right] = ANSWERS[i]!;
     await page.getByTestId("call-input").fill(wrong);
@@ -110,7 +110,7 @@ async function callSpeech(page: Page, tag: string) {
   // 時間が 変わった → メモを 直す
   await page
     .getByTestId("call-notes")
-    .fill("梅田店 店長\nメニュー 写真\n6時まで 携帯\n090-2468-1375");
+    .fill("青山店 店長\nメニュー 写真\n6時まで 携帯\n090-2468-1375");
   await expect(page.getByTestId("call")).toHaveAttribute("data-phase", "end", { timeout: 8000 });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${tag}-call-9-end.png` });
@@ -131,7 +131,7 @@ async function callLive(page: Page, tag: string) {
         await expect(page.getByTestId("call-line-hidden").first()).toBeVisible();
         await page
           .getByTestId("call-notes")
-          .fill("梅田店 店長 メニュー写真 6時 携帯 090-2468-1375");
+          .fill("青山店 店長 メニュー写真 6時 携帯 090-2468-1375");
         await page.screenshot({ path: `${SHOTS}/${tag}-call-2-live.png` });
       }
       await page.getByTestId("call-mic").click();
@@ -166,7 +166,7 @@ async function memo(page: Page, tag: string, notes: string) {
   await fill({
     dare: "Aobaの 店長",
     ken: "メニューの 写真の 件",
-    bango: "06-6345-0123",
+    bango: "03-6345-0123",
     jikan: "5時までに",
   });
   await page.getByTestId("dengon-check").click();
@@ -178,7 +178,7 @@ async function memo(page: Page, tag: string, notes: string) {
   await expect(page.getByTestId("dengon-item-jikan")).toHaveAttribute("data-status", "missing");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${tag}-memo-2-fail.png` });
-  await fill({ dare: "Aoba 梅田店の 店長", bango: "携帯 090-2468-1375", jikan: "6時までに" });
+  await fill({ dare: "Aoba 青山店の 店長", bango: "携帯 090-2468-1375", jikan: "6時までに" });
   await page.getByTestId("dengon-check").click();
   await expect(page.getByTestId("dengon-verdict")).toHaveAttribute("data-ok", "true");
   await page.waitForTimeout(300);

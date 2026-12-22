@@ -27,7 +27,7 @@
       "beats": [
         { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "me", "text": "お問い合わせ画面の バグを 直しました。" },
-        { "t": "say", "who": "me", "text": "昨日、はじめて プルリクエストを 出しました。" },
+        { "t": "say", "who": "me", "text": "昨日、新しい プルリクエストを 出しました。" },
         {
           "t": "say",
           "who": "nexmax",
@@ -74,7 +74,7 @@
       "title": "コードを 修正する",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["shusei", "teisu"],
+      "words": ["shusei", "teisu", "ci"],
       "beats": [
         { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "my-desk" },
@@ -90,13 +90,13 @@
           "pose": "listen",
           "text": "500だけでは、何の 数か 分かりません。"
         },
-        { "t": "panel", "id": "mypull", "mode": "contact-fix:fix" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
-          "text": "CIは、コードを 自動で 確かめます。"
+          "text": "CIは、コードを 自動で 確かめる しくみです。"
         },
+        { "t": "panel", "id": "mypull", "mode": "contact-fix:fix" },
         {
           "t": "say",
           "who": "nexmax",
@@ -127,12 +127,12 @@
           "prompt": "山田さんの 返事「OK」の、何が よく ないですか。",
           "options": [
             {
-              "text": "短くて、かっこいい",
+              "text": "ありがとうを 言って いない",
               "then": [
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解です。短い だけでは、何を したか 伝わりません。"
+                  "text": "不正解です。お礼も 大切ですが、いちばんの 問題は 何を したか 分からない ことです。"
                 }
               ]
             },
@@ -159,12 +159,29 @@
             }
           ]
         },
-        { "t": "tip", "id": "review-reply" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "質問には、理由を 短く 答えます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "空白だけの 名前も、送信 できて しまいます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "空白は 字が 見えません。でも、1字と 数えます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "だから、空白を 消してから 確かめます。"
         },
         { "t": "panel", "id": "mypull", "mode": "contact-fix:reply" },
         { "t": "unfocus" }
@@ -189,7 +206,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
-          "text": "はじめての プルリクエストが マージされました！"
+          "text": "プルリクエストが マージされました！"
         },
         { "t": "unfocus" },
         {
