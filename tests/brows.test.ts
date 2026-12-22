@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BROW_MOVES, BROW_SHAPES, browPoint, drawBrowPair } from "../src/three/brows";
+import { BROW_MOVES, BROW_SHAPES, browColor, browPoint, drawBrowPair } from "../src/three/brows";
 import type { EyebrowStyle } from "../src/lib/store";
 
 /** まゆの 向きと 形が 名前と 合って いること（tomy さん 2026-12-22「垂れ眉が垂れていない」）。 */
@@ -186,5 +186,10 @@ describe("表情の ときの まゆ", () => {
     const [l, r] = drawnEnds("straight", "thinking");
     expect(r!.inner).toBeGreaterThan(l!.inner);
     for (const a of BROW_MOVES.thinking!.innerUp) expect(a).toBeLessThanOrEqual(0);
+  });
+
+  it("髪の 色が ない 古い 保存でも 色が 決まる", () => {
+    expect(browColor(undefined)).toBe(browColor("#4a3326"));
+    expect(browColor(undefined)).not.toContain("NaN");
   });
 });

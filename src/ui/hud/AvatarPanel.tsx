@@ -600,7 +600,16 @@ const FOCUS: Record<SubTab, { y: number; d: number; up?: number }> = {
   accessory: { y: 0.93, d: 2.05 },
 };
 
-export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone: () => void }) {
+export function AvatarEditor({
+  mode,
+  onDone,
+  underToolbar = false,
+}: {
+  mode: "today" | "free";
+  onDone: () => void;
+  /** ステージの 中で 出す とき。右上の メニューの ボタンに「おまかせ」が かくれない ように、下に ずらして 低く する。 */
+  underToolbar?: boolean;
+}) {
   const low = useSettings((s) => s.quality === "low");
   const avatar: AvatarConfig = useGame((s) => s.avatar);
   const nickname = useGame((s) => s.profile.nickname);
@@ -873,12 +882,12 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
 
   return (
     <div
-      className="pop text-ink flex max-h-[92vh] w-full max-w-6xl flex-col gap-3 overflow-hidden rounded-[30px] border-2 border-white bg-[#fffdf6] p-3.5 shadow-[0_18px_55px_#123d5340] md:flex-row md:p-4"
+      className={`pop text-ink flex w-full max-w-6xl flex-col gap-3 overflow-hidden rounded-[30px] border-2 border-white bg-[#fffdf6] p-3.5 shadow-[0_18px_55px_#123d5340] md:flex-row md:p-4 ${underToolbar ? "max-h-[92vh] md:mt-[6.75rem] md:max-h-[calc(100vh-8rem)]" : "max-h-[92vh]"}`}
       data-testid="avatar-editor"
     >
       {/* 左: どう森ふう パステル着がえスタジオ */}
       <div
-        className="relative h-72 shrink-0 overflow-hidden rounded-[22px] border-2 border-[#e6d4b3] shadow-inner md:h-auto md:min-h-[500px] md:w-[44%]"
+        className="relative h-72 shrink-0 overflow-hidden rounded-[22px] border-2 border-[#e6d4b3] shadow-inner md:h-auto md:min-h-[440px] md:w-[44%]"
         style={{ background: bg.css }}
       >
         <Canvas

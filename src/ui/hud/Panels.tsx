@@ -131,6 +131,7 @@ export function Panels() {
       )}
       {panel.id === "avatar" && (
         <AvatarEditor
+          underToolbar
           mode={panel.mode === "today" || panel.mode === "suit" ? "today" : "free"}
           onDone={() => {
             questEvents.emit("avatar:done");

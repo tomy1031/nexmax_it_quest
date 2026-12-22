@@ -201,9 +201,10 @@ export function browPoint(style: EyebrowStyle, t: number): Point {
   return [x, p[1] + ((x - p[0]) / (q[0] - p[0])) * (q[1] - p[1])];
 }
 
-/** まゆの 色。髪の 色を 少し こくする。白や 金の 髪は、はだの 上で 見えるように もっと こく する。 */
-export function browColor(hair: string): string {
-  const n = parseInt(hair.replace("#", ""), 16);
+/** まゆの 色。髪の 色を 少し こくする。白や 金の 髪は、はだの 上で 見えるように もっと こく する。
+ * 髪の 色が ない 古い 保存でも、顔が 描けなく ならない ように こげ茶に する。 */
+export function browColor(hair: string | undefined): string {
+  const n = parseInt((hair ?? "#4a3326").replace("#", ""), 16);
   const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   const light = (0.299 * rgb[0]! + 0.587 * rgb[1]! + 0.114 * rgb[2]!) / 255;
   const k = 0.85 - 0.3 * Math.min(1, Math.max(0, (light - 0.45) / 0.35));
