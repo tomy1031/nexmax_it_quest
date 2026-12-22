@@ -1906,6 +1906,8 @@ const shitsumonField = z.object({
   need: z.array(shitsumonNeed).min(1),
   /** あると よい（無いと △）。 */
   good: z.array(shitsumonNeed).optional(),
+  /** 入って いたら ✕に する 言い方（意味が 反対の 文。例:「先輩に 言いません」）。 */
+  ng: z.array(shitsumonNeed).optional(),
   /** AI に たずねる こと（英語。学生は 読まない）。 */
   check: z.string().min(1),
 });

@@ -44,26 +44,29 @@ const answers = (page: Page) =>
 async function inbox(page: Page) {
   const verdict = page.getByTestId("sec-mail-verdict");
   await expect(page.getByTestId("sec-inbox")).toHaveAttribute("data-done", "false");
-  // メールは 1通だけ。見分ける 点は 差出人と 急がせる 言葉の 2つだけ 出る
+  // メールは 1通だけ。見分ける 点は 差出人・急がせる 言葉・リンクの 行き先の 3つ 出る
   await expect(page.locator('[data-testid^="sec-mail-item-"]')).toHaveCount(1);
   await expect(page.getByTestId("sec-found-from")).toBeVisible();
   await expect(page.getByTestId("sec-found-urgent")).toBeVisible();
-  await expect(page.getByTestId("sec-found-link")).toHaveCount(0);
+  await expect(page.getByTestId("sec-found-link")).toBeVisible();
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/security2-inbox-1.png` });
   // 1回目: 本物と する → 不正解
   await page.getByTestId("sec-safe").click();
   await expect(verdict).toHaveAttribute("data-ok", "false");
   await expect(verdict).toContainText("不正解");
-  // 怪しい → リンクを 押す（怪しい 所では ない。押さない 案内だけ）→ 差出人 → 件名
+  // 怪しい → あいさつ（怪しく ない 所）→ 差出人 → 件名 → リンク（見える 字と 行き先が ちがう）
   await page.getByTestId("sec-fake").click();
-  await expect(page.getByTestId("sec-mark-left")).toContainText("2");
-  await page.getByTestId("sec-part-link").click();
+  await expect(page.getByTestId("sec-mark-left")).toContainText("3");
+  await page.getByTestId("sec-part-body-0").click();
   await expect(verdict).toHaveAttribute("data-ok", "false");
   await page.getByTestId("sec-part-from").click();
   await expect(page.getByTestId("sec-found-from")).toHaveAttribute("data-found", "true");
   await page.getByTestId("sec-part-subject").click();
   await expect(page.getByTestId("sec-found-urgent")).toHaveAttribute("data-found", "true");
+  await expect(page.getByTestId("sec-inbox")).toHaveAttribute("data-done", "false");
+  await page.getByTestId("sec-part-link").click();
+  await expect(page.getByTestId("sec-found-link")).toHaveAttribute("data-found", "true");
   await expect(page.getByTestId("sec-inbox")).toHaveAttribute("data-done", "true");
   await expect(page.getByTestId("sec-inbox-count")).toContainText("1 ／ 1");
   await page.waitForTimeout(300);
