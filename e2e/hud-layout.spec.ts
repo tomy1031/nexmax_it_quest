@@ -77,7 +77,7 @@ for (const textScale of [1, 1.3]) {
         const box = (await page.getByTestId(id).boundingBox())!;
         expect(apart(toolbar, box), `${id} ${width}px`).toBe(true);
       }
-      // PC の はばでは 1段に おさまる（1024 で 文字が いちばん 大きい ときも）
+      // PC の はばでは いつも 1段。スマホの はばは、コップの 分だけ 2段に なって よい（重ならない ことは 上で 見た）
       if (width >= 1024) expect(toolbar.height).toBeLessThan(48 * textScale);
     }
     await page.evaluate(() =>

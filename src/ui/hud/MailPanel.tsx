@@ -326,7 +326,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
               ) : (
                 <Row label={t("mail.toLabel")}>
                   <span
-                    className="inline-block rounded-full bg-[#e7eef7] px-3 pt-2 pb-0.5 leading-snug font-bold"
+                    className="inline-block rounded-full bg-[#e7eef7] px-3 pt-2.5 pb-1 leading-snug font-bold"
                     data-testid="mail-to"
                   >
                     <RubyText text={mail.to.name} /> &lt;{mail.to.address}&gt;

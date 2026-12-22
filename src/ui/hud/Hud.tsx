@@ -111,13 +111,13 @@ export function Hud() {
         <div
           ref={toolbar}
           data-stage-toolbar
-          className="relative z-[25] col-span-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 justify-self-end lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[62vw]"
+          className="relative z-[25] col-span-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 justify-self-end max-[359px]:gap-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[62vw]"
         >
           <DialogueAudioButton />
           <NippoButton />
           <button
             type="button"
-            className="btn btn-ghost pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px]"
+            className="btn btn-ghost pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[359px]:px-2 max-[359px]:text-sm"
             onClick={() => {
               setStartOnMap(false);
               setMenu(true);
@@ -337,7 +337,7 @@ function TodoList() {
         className="pointer-events-none absolute -top-1 -left-2.5 h-8 w-auto drop-shadow-xs"
       />
       <div
-        className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 bg-[linear-gradient(90deg,#d2eeff,#e8f7ff)] py-1.5 pr-3 pl-7 ${shown.length > 0 ? "mb-1.5 rounded-t-[20px]" : "rounded-[20px]"}`}
+        className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 bg-[linear-gradient(90deg,#d2eeff,#e8f7ff)] py-1.5 pr-3 pl-9 ${shown.length > 0 ? "mb-1.5 rounded-t-[20px]" : "rounded-[20px]"}`}
       >
         <span className="flex items-center gap-1.5 text-sm font-extrabold whitespace-nowrap">
           <RubyText text={t("hud.todo")} />
