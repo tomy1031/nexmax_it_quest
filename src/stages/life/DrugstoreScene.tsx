@@ -229,7 +229,7 @@ export function DrugstoreScene() {
       <CanvasPanel
         width={2.6}
         height={0.46}
-        position={[-2.6, 2.6, -3.985]}
+        position={[-2.6, 2.7, -3.985]}
         fontText={sign}
         draw={(ctx, w, h) => {
           ctx.fillStyle = BRAND;
@@ -250,18 +250,19 @@ export function DrugstoreScene() {
       />
       <WordSpot
         word="drugstore"
-        position={[-2.6, 2.6, -3.95]}
+        position={[-2.6, 2.7, -3.95]}
         size={[2.6, 0.46]}
-        marker={[-1.0, 2.6, -3.85]}
+        marker={[-1.0, 2.7, -3.85]}
       />
 
       {/* 天井から 下げた 売り場の 札（こい 色の 板に 白い 字。両面） */}
-      <AreaSign k="kusuri.area.kaze" pos={[-2.6, 2.35, -3.3]} w={1.2} bg={NAVY} />
+      {/* 風邪薬の 札は たなの 上に 立てる（天井から 下げると、店の 名前を かくす） */}
+      <AreaSign k="kusuri.area.kaze" pos={[-2.6, 2.24, -3.54]} w={1.2} bg={NAVY} />
       <WordSpot
         word="kazegusuri"
-        position={[-2.6, 2.35, -3.27]}
+        position={[-2.6, 2.24, -3.51]}
         size={[1.2, 0.36]}
-        marker={[-1.75, 2.35, -3.2]}
+        marker={[-1.75, 2.24, -3.44]}
       />
       <AreaSign
         k="kusuri.area.daily"
