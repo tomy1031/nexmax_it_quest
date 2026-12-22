@@ -55,5 +55,5 @@ long hair with a big side bang, puffy pigtails at ear level, short bob with a ha
 ## Claude がすること（絵が届いたら）
 
 - 1つずつ、切りそろえた線（前髪・横・後ろ）と ふくらみ を読み取って、ブレンダーで作る。
-- 着がえの「髪型」に絵のボタンを足す（`tools/blender/render_hair_icons.py`）。
+- 着がえの「髪型」に絵のボタンを足す（`npm run shots:avatar`）。
 - 絵の髪型を そのまま写すのではなく、このアプリの作り方（厚みのある かたまり）に合わせて作りなおす。

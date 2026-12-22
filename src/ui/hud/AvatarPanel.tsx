@@ -577,7 +577,8 @@ const SUB_TABS: Record<Category, { id: SubTab; label: UiKey }[]> = {
 };
 
 /** サブタブごとの カメラの 寄り（体の高さ・距離）。 */
-const FOCUS: Record<SubTab, { y: number; d: number }> = {
+const BACK_VIEW = Math.PI;
+const FOCUS: Record<SubTab, { y: number; d: number; up?: number }> = {
   presets: { y: 0.67, d: 2.75 },
   faceShape: { y: 0.89, d: 1.72 },
   skin: { y: 0.88, d: 1.56 },
@@ -586,17 +587,17 @@ const FOCUS: Record<SubTab, { y: number; d: number }> = {
   nose: { y: 0.85, d: 1.5 },
   mouth: { y: 0.82, d: 1.5 },
   cheek: { y: 0.85, d: 1.52 },
-  hairStyle: { y: 0.9, d: 1.95 },
+  hairStyle: { y: 0.86, d: 2.1 },
   hair: { y: 0.9, d: 1.92 },
   outfit: { y: 0.67, d: 2.72 },
   figure: { y: 0.66, d: 2.8 },
   colors: { y: 0.64, d: 2.55 },
-  shoes: { y: 0.22, d: 1.65 },
+  shoes: { y: 0.17, d: 1.25, up: 0.34 },
   bag: { y: 0.62, d: 2.3 },
-  hat: { y: 0.97, d: 1.88 },
+  hat: { y: 0.95, d: 2.3 },
   glasses: { y: 0.87, d: 1.52 },
   neckwear: { y: 0.66, d: 1.72 },
-  accessory: { y: 0.93, d: 1.76 },
+  accessory: { y: 0.93, d: 2.05 },
 };
 
 export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone: () => void }) {
@@ -709,7 +710,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
     const first = SUB_TABS[next][0]!.id;
     setSub(first);
     setViewMode("auto");
-    setYawTarget(first === "bag" ? Math.PI : 0);
+    setYawTarget(first === "bag" ? BACK_VIEW : 0);
     if (next === "face") {
       if (smileTimer.current) window.clearTimeout(smileTimer.current);
       setSmileFlash(false);
@@ -720,7 +721,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
     playSfx("click");
     setSub(next);
     setViewMode("auto");
-    setYawTarget(next === "bag" ? Math.PI : 0);
+    setYawTarget(next === "bag" ? BACK_VIEW : 0);
   };
 
   // おすすめとおまかせで、気に入った顔や髪を残したまま服を試せる。
@@ -824,6 +825,8 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
   // 朝の 着がえでは、スーツの おすすめを 先に（ほかの 服の おすすめも 選べる）
   const presets = recommendationsFor(presetFilter, mode === "today");
   const faceShape = faceShapeOf(avatar.faceShape);
+  // 寝巻きと 着ぐるみは くつを はかないので、くつを 選ぶ 間だけ ふだんの 服で 見せる（保存した 服は そのまま）
+  const barefoot = sub === "shoes" && (avatar.outfit === "pajama" || avatar.outfit === "kigurumi");
 
   /** 色の見本＋自由カラーピッカー（はだ・スーツは 見本だけ）。 */
   const swatches = (
@@ -889,7 +892,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           <Suspense fallback={null}>
             <Turntable facing={facing}>
               <Chibi
-                config={avatar}
+                config={barefoot ? { ...avatar, outfit: "casual" } : avatar}
                 motion={pose}
                 expression={activeExpr}
                 hopTrigger={sparkleTick}
@@ -1432,7 +1435,7 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   <button
                     key={g.id}
                     type="button"
-                    className={`rounded-full border-2 px-3 py-1 text-xs font-extrabold text-white transition ${hairGroup === g.id ? "border-[#146e4c] bg-[#1f9b6c]" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    className={`rounded-full border-2 px-3 py-1 text-xs font-extrabold transition ${hairGroup === g.id ? "border-[#146e4c] bg-[#1f9b6c] text-white" : "border-[#e2cfb0] bg-[#fffaf0] text-[#47352b] hover:bg-[#fff3d6]"}`}
                     onClick={() => {
                       playSfx("click");
                       setHairGroup(g.id);
@@ -1442,23 +1445,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   </button>
                 ))}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {visibleHair.map(([hs, key]) => (
-                  <button
+                  <PartCard
                     key={hs}
-                    type="button"
-                    className={`flex w-[92px] flex-col items-center rounded-xl border-2 px-1 pb-1.5 text-[12px] font-extrabold whitespace-nowrap text-white transition ${avatar.hairStyle === hs ? "border-[#146e4c] bg-[#1f9b6c] shadow-sm" : "border-[#48362c] bg-[#6e5648] hover:bg-[#7d6253]"}`}
+                    on={avatar.hairStyle === hs}
+                    label={key}
                     onClick={() => set({ hairStyle: hs })}
-                    data-testid={`avatar-hair-${hs}`}
+                    testid={`avatar-hair-${hs}`}
                   >
-                    <img
-                      src={`${BASE}img/hair/${hs}.png`}
-                      alt=""
-                      className="h-16 w-16"
-                      draggable={false}
-                    />
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`hair-${hs}`} />
+                  </PartCard>
                 ))}
               </div>
             </div>
@@ -1470,18 +1467,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 服: 種類・ふだんの服アレンジ・着ぐるみ種類・寝巻き色 ── */}
           {sub === "outfit" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2.5">
+              <div className={CARD_GRID}>
                 {(["suit", "casual", "kigurumi", "pajama", "aloha", "santa"] as const).map((o) => (
-                  <button
+                  <PartCard
                     key={o}
-                    type="button"
-                    className={`btn ${avatar.outfit === o ? "btn-primary" : "btn-ghost"} text-base`}
+                    on={avatar.outfit === o}
+                    label={OUTFIT_LABEL[o]}
                     onClick={() => set(outfitPatch(o, avatar))}
-                    data-testid={`avatar-outfit-${o}`}
+                    testid={`avatar-outfit-${o}`}
                   >
-                    {avatar.outfit === o && <IconCheck className="h-5 w-5" />}
-                    <RubyText text={t(OUTFIT_LABEL[o])} />
-                  </button>
+                    <PartImage name={`outfit-${o}`} />
+                  </PartCard>
                 ))}
               </div>
 
@@ -1490,17 +1486,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   <div className="text-ink text-sm font-extrabold">
                     <RubyText text={t("avatar.casualStyle")} />
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className={CARD_GRID}>
                     {CASUAL_STYLES.map(([cs, key]) => (
-                      <button
+                      <PartCard
                         key={cs}
-                        type="button"
-                        className={`btn py-2 text-sm ${curCasual === cs ? "btn-primary" : "btn-ghost"}`}
+                        on={curCasual === cs}
+                        label={key}
                         onClick={() => set({ casualStyle: cs })}
-                        data-testid={`avatar-casual-${cs}`}
+                        testid={`avatar-casual-${cs}`}
                       >
-                        <RubyText text={t(key)} />
-                      </button>
+                        <PartImage name={`casual-${cs}`} />
+                      </PartCard>
                     ))}
                   </div>
                 </div>
@@ -1511,17 +1507,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                   <div className="text-ink text-sm font-extrabold">
                     <RubyText text={t("avatar.kigurumiKind")} />
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className={CARD_GRID}>
                     {KIGURUMI.map(([k, key]) => (
-                      <button
+                      <PartCard
                         key={k}
-                        type="button"
-                        className={`btn py-2 text-sm ${(avatar.kigurumi ?? "bear") === k ? "btn-primary" : "btn-ghost"}`}
+                        on={(avatar.kigurumi ?? "bear") === k}
+                        label={key}
                         onClick={() => set({ kigurumi: k })}
-                        data-testid={`avatar-kigurumi-${k}`}
+                        testid={`avatar-kigurumi-${k}`}
                       >
-                        <RubyText text={t(key)} />
-                      </button>
+                        <PartImage name={`kig-${k}`} />
+                      </PartCard>
                     ))}
                   </div>
                 </div>
@@ -1638,16 +1634,16 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
                 </p>
               )}
               {avatar.outfit === "kigurumi" && (
-                <div className="flex flex-wrap gap-2">
+                <div className={CARD_GRID}>
                   {KIGURUMI.map(([k, key]) => (
-                    <button
+                    <PartCard
                       key={k}
-                      type="button"
-                      className={`btn py-2 text-sm ${(avatar.kigurumi ?? "bear") === k ? "btn-primary" : "btn-ghost"}`}
+                      on={(avatar.kigurumi ?? "bear") === k}
+                      label={key}
                       onClick={() => set({ kigurumi: k })}
                     >
-                      <RubyText text={t(key)} />
-                    </button>
+                      <PartImage name={`kig-${k}`} />
+                    </PartCard>
                   ))}
                 </div>
               )}
@@ -1657,20 +1653,25 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 服: くつ ── */}
           {sub === "shoes" && (
             <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap gap-2">
+              {barefoot && (
+                <p className="text-ink text-sm font-bold">
+                  <RubyText text={t("avatar.shoePreview")} />
+                </p>
+              )}
+              <div className={CARD_GRID}>
                 {SHOE_TYPES.map(([st, key]) => (
-                  <button
+                  <PartCard
                     key={st}
-                    type="button"
-                    className={`btn py-2 text-sm ${shoeTypeOf(avatar) === st ? "btn-primary" : "btn-ghost"}`}
+                    on={shoeTypeOf(avatar) === st}
+                    label={key}
                     onClick={() => {
                       set({ shoeType: st });
                       if (avatar.outfit === "suit" && st !== "leather") setWarn("avatar.shoeSuit");
                     }}
-                    data-testid={`avatar-shoe-${st}`}
+                    testid={`avatar-shoe-${st}`}
                   >
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`shoe-${st}`} />
+                  </PartCard>
                 ))}
               </div>
               {swatches(shoeTypeOf(avatar) === "leather" ? SHOES_SUIT : SHOES_CASUAL, "shoes")}
@@ -1680,20 +1681,20 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 服: バッグ ── */}
           {sub === "bag" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {BAGS.map(([b, key]) => (
-                  <button
+                  <PartCard
                     key={b}
-                    type="button"
-                    className={`btn py-2 text-sm ${curBag === b ? "btn-primary" : "btn-ghost"}`}
+                    on={curBag === b}
+                    label={key}
                     onClick={() => {
                       set({ bagStyle: b, bag: b !== "none" });
-                      if (b !== "none") setYawTarget(Math.PI);
+                      if (b !== "none") setYawTarget(BACK_VIEW);
                     }}
-                    data-testid={`avatar-bag-${b}`}
+                    testid={`avatar-bag-${b}`}
                   >
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`bag-${b}`} />
+                  </PartCard>
                 ))}
               </div>
               {curBag !== "none" &&
@@ -1707,17 +1708,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 小物: ぼうし・ヘッドホン ── */}
           {sub === "hat" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {HATS.map(([h, key]) => (
-                  <button
+                  <PartCard
                     key={h}
-                    type="button"
-                    className={`btn py-2 text-sm ${(avatar.hat ?? "none") === h ? "btn-primary" : "btn-ghost"}`}
+                    on={(avatar.hat ?? "none") === h}
+                    label={key}
                     onClick={() => set({ hat: h })}
-                    data-testid={`avatar-hat-${h}`}
+                    testid={`avatar-hat-${h}`}
                   >
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`hat-${h}`} />
+                  </PartCard>
                 ))}
               </div>
               {avatar.hat &&
@@ -1734,17 +1735,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 小物: めがね ── */}
           {sub === "glasses" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {GLASSES_LIST.map(([g, key]) => (
-                  <button
+                  <PartCard
                     key={g}
-                    type="button"
-                    className={`btn py-2 text-sm ${curGlasses === g ? "btn-primary" : "btn-ghost"}`}
+                    on={curGlasses === g}
+                    label={key}
                     onClick={() => set({ glassesStyle: g, glasses: g !== "none" })}
-                    data-testid={`avatar-glasses-${g}`}
+                    testid={`avatar-glasses-${g}`}
                   >
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`glasses-${g}`} />
+                  </PartCard>
                 ))}
               </div>
               {curGlasses !== "none" &&
@@ -1758,17 +1759,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
           {/* ── 小物: 首もと（クロマー・マフラー・ちょうネクタイ・社員証） ── */}
           {sub === "neckwear" && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2">
+              <div className={CARD_GRID}>
                 {NECKWEARS.map(([nw, key]) => (
-                  <button
+                  <PartCard
                     key={nw}
-                    type="button"
-                    className={`btn py-2 text-sm ${(avatar.neckwear ?? "none") === nw ? "btn-primary" : "btn-ghost"}`}
+                    on={(avatar.neckwear ?? "none") === nw}
+                    label={key}
                     onClick={() => set({ neckwear: nw })}
-                    data-testid={`avatar-neck-${nw}`}
+                    testid={`avatar-neck-${nw}`}
                   >
-                    <RubyText text={t(key)} />
-                  </button>
+                    <PartImage name={`neck-${nw}`} />
+                  </PartCard>
                 ))}
               </div>
               {avatar.neckwear &&
@@ -1782,17 +1783,17 @@ export function AvatarEditor({ mode, onDone }: { mode: "today" | "free"; onDone:
 
           {/* ── 小物: 髪・耳のかざり ── */}
           {sub === "accessory" && (
-            <div className="flex flex-wrap gap-2">
+            <div className={CARD_GRID}>
               {ACCESSORIES.map(([a, key]) => (
-                <button
+                <PartCard
                   key={a}
-                  type="button"
-                  className={`btn py-2 text-sm ${(avatar.accessory ?? "none") === a ? "btn-primary" : "btn-ghost"}`}
+                  on={(avatar.accessory ?? "none") === a}
+                  label={key}
                   onClick={() => set({ accessory: a })}
-                  data-testid={`avatar-acc-${a}`}
+                  testid={`avatar-acc-${a}`}
                 >
-                  <RubyText text={t(key)} />
-                </button>
+                  <PartImage name={`acc-${a}`} />
+                </PartCard>
               ))}
             </div>
           )}
@@ -1896,6 +1897,7 @@ function FocusCamera({
   viewMode: "auto" | "face" | "full";
 }) {
   const { camera, size } = useThree();
+  const up = viewMode === "auto" ? (FOCUS[tab].up ?? 0.08) : 0.08;
   const look = useRef(new THREE.Vector3(0, 0.72, 0));
   useFrame((_, dt) => {
     const f =
@@ -1910,9 +1912,10 @@ function FocusCamera({
       viewMode === "full" ||
       (viewMode === "auto" && ["presets", "figure", "outfit", "colors"].includes(tab));
     const y = (full ? 0.61 : f.y) * scale;
-    const d = Math.max(full ? 3 : f.d, (1.36 * size.height) / Math.max(1, size.width)) * scale;
+    const narrow = tab === "shoes" && viewMode === "auto" ? 0.9 : 1.36;
+    const d = Math.max(full ? 3 : f.d, (narrow * size.height) / Math.max(1, size.width)) * scale;
     const k = 1 - Math.exp(-7 * dt);
-    camera.position.y += (y + 0.08 - camera.position.y) * k;
+    camera.position.y += (y + up - camera.position.y) * k;
     camera.position.z += (d - camera.position.z) * k;
     look.current.y += (y - look.current.y) * k;
     camera.lookAt(look.current);
@@ -1980,7 +1983,7 @@ function SparkleBurst({ trigger }: { trigger: number }) {
 
 // ── 顔のパーツ プレビュー部品 ────────────────────────────
 
-const CARD_GRID = "grid grid-cols-[repeat(auto-fill,minmax(98px,1fr))] gap-2";
+const CARD_GRID = "grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2";
 
 /** 絵と 名前の カード（顔・髪・服・小物で 共通）。選んだ カードは 緑の わくと しるし。 */
 function PartCard({
@@ -2008,6 +2011,21 @@ function PartCard({
       {children}
       <RubyText text={t(label)} />
     </button>
+  );
+}
+
+/** 本物の 3D の 部品を 撮った 絵（scripts/avatar_thumbs.mjs → public/img/avatar/）。 */
+function PartImage({ name }: { name: string }) {
+  return (
+    <img
+      src={`${BASE}img/avatar/${name}.webp`}
+      alt=""
+      width={160}
+      height={160}
+      loading="lazy"
+      className="aspect-square w-full max-w-24 rounded-xl bg-[#e8f4fb] object-contain"
+      draggable={false}
+    />
   );
 }
 

@@ -461,7 +461,11 @@ function HatMesh({
     const padMat = softMaterial("#2a2d35", false, undefined, "cloth");
     const glowMat = lensMaterial("#38e1ff", 1, "#38e1ff");
     return (
-      <group position={[0, 0.01 + liftY * 0.4, 0.0]}>
+      // 着ぐるみでは、フードの 耳の 後ろを 通る（耳に めりこまない ように 少し 大きく、後ろへ）
+      <group
+        position={lifted ? [0, 0.03, -0.055] : [0, 0.01, 0]}
+        scale={lifted ? [1.05, 1.07, 1] : 1}
+      >
         {/* 頭の 上を わたる バンド */}
         <mesh position={[0, 0.02, 0]} scale={[1.04, 1.0, 1]} material={mainMat}>
           <torusGeometry args={[0.355, 0.026, 10, 30, Math.PI]} />
