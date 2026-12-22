@@ -163,7 +163,7 @@ export function PlanFrame({
         <span className="text-xl font-extrabold">
           <RubyText text={title} />
         </span>
-        <span className="rounded-full bg-white/15 px-3 pt-1.5 pb-0.5 text-base font-bold">
+        <span className="rounded-full bg-white/15 px-3 pt-2.5 pb-0.5 text-base font-bold">
           <RubyText text={sub} />
         </span>
         {head}
