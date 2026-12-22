@@ -13,6 +13,7 @@ import {
 import { t } from "@/lib/t";
 import { looksJapanese } from "@/lib/voice-check";
 import { JikoCardImage } from "@/ui/jiko/JikoCardImage";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
@@ -463,6 +464,7 @@ function WordHelp({
               <RubyText text={c} />
             </button>
           ))}
+          <GlossChips className="w-full" texts={field.chips} />
         </div>
       )}
       {cards.length > 0 && (
@@ -493,6 +495,7 @@ function WordHelp({
               );
             })}
           </div>
+          <GlossChips texts={cards.map((c) => c.word)} />
         </div>
       )}
     </div>

@@ -13,7 +13,7 @@
  *
  * 分かち書きが無い長い文は「注意」として出す（止めない）。
  */
-import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 import { OUTFIT_BRANCH_KEYS } from "../src/lib/outfit";
@@ -1774,6 +1774,13 @@ for (const file of srcFiles) {
     ts.forEachChild(node, visit);
   };
   visit(source);
+}
+
+// 集めた 文を ファイルに 書いて 終わる（scripts/list_missing_words.ts が 使う）
+const textsTo = process.argv.indexOf("--texts");
+if (textsTo >= 0) {
+  writeFileSync(process.argv[textsTo + 1]!, JSON.stringify(texts));
+  process.exit(0);
 }
 
 // ── 結果 ──

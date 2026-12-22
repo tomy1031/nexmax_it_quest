@@ -19,6 +19,7 @@ import { speakJa, speechAudible, stopSpeak, useCanSpeak, useSpeakState } from "@
 import { voiceProfileFor } from "@/lib/speaker-voices";
 import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import "./manga-anime.css";
 
@@ -242,8 +243,15 @@ export function MangaStage({
       return r ? [[c.name, r] as const] : [];
     });
   }, [manga.furigana, manga.characters]);
+  /** ことばの カードを 見て いる 間は、声と オートを 止めて 待つ。 */
+  const reading = usePlay((s) => s.wordCard !== null);
+  const wasReading = useRef(false);
   useEffect(() => {
-    if (!started || finished) return;
+    const back = wasReading.current;
+    wasReading.current = reading;
+    if (!started || finished || reading) return;
+    // カードを 閉じた だけで、もう 読み終えた 行を もう一度 読まない（オートの ときは 次へ 進む ために 読む）
+    if (back && !playing && endedKey === runKey) return;
     const text = beat.line?.text ?? null;
     const f = SPEEDS[speed]!.f;
     let alive = true;
@@ -272,7 +280,7 @@ export function MangaStage({
     };
     // beat は beatKey で 決まる
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [beatKey, started, playing, finished, speed, voiceUsable]);
+  }, [beatKey, started, playing, finished, speed, voiceUsable, reading]);
   useEffect(() => () => stopSpeak(), []);
 
   // キー: → つぎ・← もどる・スペース オート

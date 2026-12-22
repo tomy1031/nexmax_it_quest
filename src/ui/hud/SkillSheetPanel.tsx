@@ -34,6 +34,7 @@ import { t } from "@/lib/t";
 import { HEAD } from "@/three/chibi";
 import { useWornAvatar } from "@/stages/wear";
 import { Chibi } from "@/three/Chibi";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { usePhotoUrl } from "@/ui/use-photo";
@@ -996,6 +997,7 @@ function KeikenField({
           );
         })}
       </div>
+      <GlossChips texts={cards.map((c) => c.text)} />
     </>
   );
 }

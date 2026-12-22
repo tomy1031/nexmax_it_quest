@@ -9,7 +9,9 @@ import { t } from "@/lib/t";
 import { panelCovers, playActions, usePlay } from "@/stages/play-store";
 import { questEvents } from "@/stages/events";
 import { player } from "@/three/player";
+import { GlossOff } from "@/ui/GlossOff";
 import { GlossText } from "@/ui/GlossText";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { DialogueAudioButton } from "@/ui/DialogueAudioControls";
@@ -23,7 +25,6 @@ import { MemoBox } from "@/ui/hud/MemoPanel";
 import { Dialogue } from "@/ui/hud/Dialogue";
 import { TipCard } from "@/ui/hud/TipCard";
 import { WhyCard } from "@/ui/hud/WhyCard";
-import { WordCard } from "@/ui/hud/WordCard";
 import { HintGlow, LadderSteps } from "@/ui/hud/HintLadder";
 import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
@@ -153,14 +154,15 @@ export function Hud() {
       <TimeOverlays />
       <TipCard />
       <Panels />
-      <WordPreview covered={menu || nippo} />
-      <WordCheck />
+      {/* 答えに なる ことばを 押せないように する（予告は カード 自身を 押して 意味を 見る） */}
+      <GlossOff>
+        <WordPreview covered={menu || nippo} />
+        <WordCheck />
+      </GlossOff>
       <LockScreen />
       <NippoLayer />
       {menu && <Menu onClose={() => setMenu(false)} initialMap={startOnMap} />}
       <WordHelp />
-      {/* ことばの カードは、メニュー・パネル・豆知識の 上にも 出す */}
-      <WordCard />
       <WhyCard />
     </div>
   );
@@ -231,6 +233,7 @@ function ObjectiveBar() {
   if (!objective) return null;
   const hintOpen = hintFor === objective;
   const hint = objective.hints[0];
+  const toggleHint = () => setHintFor(hintOpen ? null : objective);
   const summary = (
     <>
       <span className="shrink-0 rounded-full bg-[linear-gradient(180deg,#30c286,#1c9565)] px-3 py-0.5 text-xs font-extrabold text-white shadow-xs">
@@ -252,19 +255,26 @@ function ObjectiveBar() {
       data-testid="objective"
     >
       {hint ? (
-        <button
-          type="button"
-          aria-expanded={hintOpen}
-          aria-controls={hintId}
-          onClick={() => setHintFor(hintOpen ? null : objective)}
-          className={`pointer-events-auto w-full ${summaryClass}`}
-          data-testid="objective-hint-toggle"
+        // 文の 中の ことばを 押せる ように、箱 全体は ボタンに しない（ことばの 外を 押すと 開くのは 同じ）
+        <div
+          className={`pointer-events-auto w-full cursor-pointer ${summaryClass}`}
+          onClick={toggleHint}
         >
           {summary}
-          <span className="rounded-full bg-[#6e5648] px-2.5 py-0.5 text-xs font-extrabold text-white">
+          <button
+            type="button"
+            aria-expanded={hintOpen}
+            aria-controls={hintId}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleHint();
+            }}
+            className="rounded-full bg-[#6e5648] px-2.5 py-0.5 text-xs font-extrabold text-white"
+            data-testid="objective-hint-toggle"
+          >
             <RubyText text={t(hintOpen ? "hud.objectiveHideHint" : "hud.objectiveTap")} />
-          </span>
-        </button>
+          </button>
+        </div>
       ) : (
         <div className={summaryClass}>{summary}</div>
       )}
@@ -538,6 +548,7 @@ function Choice() {
             </button>
           ))}
         </div>
+        <GlossChips className="-mt-1" texts={choice.options} ask={choice.prompt} />
       </div>
     </div>
   );

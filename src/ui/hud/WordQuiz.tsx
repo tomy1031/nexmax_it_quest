@@ -16,6 +16,7 @@ import {
   retryFor,
 } from "@/lib/word-quiz";
 import { WORDS, wordById } from "@/lib/words";
+import { GlossOff } from "@/ui/GlossOff";
 import { RubyText } from "@/ui/RubyText";
 import { WordHints, WordPicture } from "@/ui/hud/WordCard";
 import { IconCheck, IconClose } from "@/ui/icons";
@@ -39,7 +40,9 @@ function sayWord(word: WordEntry) {
 export function WordQuiz({ onClose, mode = "book" }: { onClose: () => void; mode?: QuizMode }) {
   const [round, setRound] = useState(0);
   return (
-    <QuizRound key={round} mode={mode} onClose={onClose} onAgain={() => setRound((n) => n + 1)} />
+    <GlossOff>
+      <QuizRound key={round} mode={mode} onClose={onClose} onAgain={() => setRound((n) => n + 1)} />
+    </GlossOff>
   );
 }
 

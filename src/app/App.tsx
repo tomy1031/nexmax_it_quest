@@ -17,6 +17,8 @@ import {
 } from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
 import { Cheers } from "@/ui/Cheers";
+import { GlossOff } from "@/ui/GlossOff";
+import { WordCardHost } from "@/ui/WordCardHost";
 
 const StageSelect = lazy(() =>
   import("@/app/StageSelect").then((m) => ({ default: m.StageSelect })),
@@ -103,7 +105,12 @@ export function App() {
     <Router base={ROUTER_BASE}>
       <Suspense fallback={<LoadingScreen />}>
         <Switch>
-          <Route path="/" component={TitleScreen} />
+          {/* タイトル・ことばの テスト・先生の 画面では、文の 中の ことばを 押せなく する（GlossOff） */}
+          <Route path="/">
+            <GlossOff>
+              <TitleScreen />
+            </GlossOff>
+          </Route>
           <Route path="/settings">
             {loginReturn ? (
               <LoginReturn outcome={loginReturn} onDone={() => setLoginReturn(null)} />
@@ -154,7 +161,9 @@ export function App() {
           <Route path="/words/:set/test">
             {(params) => (
               <NeedExperience>
-                <WordSetsScreen setId={params.set} test />
+                <GlossOff>
+                  <WordSetsScreen setId={params.set} test />
+                </GlossOff>
               </NeedExperience>
             )}
           </Route>
@@ -166,10 +175,26 @@ export function App() {
           <Route path="/happyo">
             <HappyoCardScreen />
           </Route>
-          <Route path="/admin/jiko" component={JikoTimeScreen} />
-          <Route path="/admin/koe" component={KoeTimeScreen} />
-          <Route path="/admin/live-review" component={LiveReviewScreen} />
-          <Route path="/admin" component={AdminScreen} />
+          <Route path="/admin/jiko">
+            <GlossOff>
+              <JikoTimeScreen />
+            </GlossOff>
+          </Route>
+          <Route path="/admin/koe">
+            <GlossOff>
+              <KoeTimeScreen />
+            </GlossOff>
+          </Route>
+          <Route path="/admin/live-review">
+            <GlossOff>
+              <LiveReviewScreen />
+            </GlossOff>
+          </Route>
+          <Route path="/admin">
+            <GlossOff>
+              <AdminScreen />
+            </GlossOff>
+          </Route>
           {isDevelopmentServer && <Route path="/factory" component={FactoryScreen} />}
           <Route>
             <Redirect to="/" />
@@ -178,6 +203,8 @@ export function App() {
       </Suspense>
       {/* 「分かった！」の 小さい 演出（★・なぜ？・区切り）。どの 画面の 上にも 出す */}
       <Cheers />
+      {/* ことばの カード。どの 画面でも、文の 中の ことばを 押すと 上に 出る */}
+      <WordCardHost />
     </Router>
   );
 }

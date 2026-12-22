@@ -26,6 +26,7 @@ import {
   type TestRow,
 } from "@/lib/test-koumoku";
 import { usePlay } from "@/stages/play-store";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { IssueForm } from "@/ui/hud/IncidentPanel";
@@ -932,6 +933,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
                   <RubyText text={o.text} />
                 </button>
               ))}
+              <GlossChips texts={k.choice.options.map((o) => o.text)} ask={k.choice.ask} />
               {picked !== null && (
                 <Verdict
                   ok={closedOk}

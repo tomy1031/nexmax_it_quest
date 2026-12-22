@@ -11,6 +11,7 @@ import { avatarVoiceGender } from "@/lib/speaker-voices";
 import { COHORTS, UNIVERSITIES } from "@/lib/school";
 import { t, type UiKey } from "@/lib/t";
 import { usePhotoUrl } from "@/ui/use-photo";
+import { GlossOff } from "@/ui/GlossOff";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { DialogueAudioSetting } from "@/ui/DialogueAudioControls";
@@ -22,10 +23,18 @@ import { IconCamera, IconCheck } from "@/ui/icons";
  * onClose を渡すと、ステージの上に重ねて開く形になり、「もどる」で同じ場面にもどる
  * （メニューから開いたとき。タイトルへ移ると、ステージがやり直しになるため。tomy さん 2026-11-22）。
  */
-export function SettingsScreen({
-  onClose,
-  finishSetup,
-}: { onClose?: () => void; finishSetup?: () => void } = {}) {
+export function SettingsScreen(props: SettingsProps = {}) {
+  // 設定の 文では、ことばを 押せなく する（会話の パネルなどから 重ねて 開いた ときも）
+  return (
+    <GlossOff>
+      <SettingsBody {...props} />
+    </GlossOff>
+  );
+}
+
+type SettingsProps = { onClose?: () => void; finishSetup?: () => void };
+
+function SettingsBody({ onClose, finishSetup }: SettingsProps) {
   const [, navigate] = useLocation();
   const ready = useSetupComplete();
   const needsLogin = useExperienceAccess() !== "open";

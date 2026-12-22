@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { SecurityCheckKind, SecurityMail, ShitsumonField } from "@/content/schema";
 import { judgeShitsumon } from "@/lib/ai/shitsumon-decision";
 import { BASE_URL } from "@/lib/env";
@@ -21,6 +21,7 @@ import {
 import { shitsumonFixOne, type ShitsumonJudgeResult, type ShitsumonStatus } from "@/lib/shitsumon";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { Avatar } from "@/ui/hud/NMChat";
@@ -595,6 +596,9 @@ function InboxStep({
               </li>
             );
           })}
+          <li className="px-2 py-1.5">
+            <GlossChips texts={mails.map((m) => m.subject)} />
+          </li>
         </ul>
 
         {/* 読む 所（怪しい 所を 押す） */}
@@ -763,7 +767,8 @@ function MailPart({
       }}
       data-testid={`sec-part-${part}`}
     >
-      {children}
+      {/* ボタンに なったら 作り直す（中の ことばを 押せる 形に するかは、出た ときに 決まる） */}
+      <Fragment key={String(marking)}>{children}</Fragment>
       {flash > 0 && (
         <img
           key={flash}

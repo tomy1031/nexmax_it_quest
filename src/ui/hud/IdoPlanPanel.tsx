@@ -30,6 +30,7 @@ import {
 } from "@/lib/ido-plan";
 import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import idoJson from "@content/ido.json";
 
@@ -148,9 +149,7 @@ export function PlanFrame({
       data-testid={testid}
       data-mode={dataMode}
     >
-      <header
-        className="flex min-h-14 flex-wrap items-center gap-3 bg-[#1f4f7a] px-4 pt-3 pb-2 text-white"
-      >
+      <header className="flex min-h-14 flex-wrap items-center gap-3 bg-[#1f4f7a] px-4 pt-3 pb-2 text-white">
         <span className="rounded-lg bg-white/20 px-2 py-0.5 text-lg font-black tracking-widest">
           IDO
         </span>
@@ -370,6 +369,7 @@ function StoryTab({
             );
           })}
         </ul>
+        <GlossChips texts={spots.map((s) => s.name)} />
         {team && plan.spots.length < IDO_SPOT_MAX && (
           <div className="flex flex-col gap-1.5 rounded-2xl border-2 border-dashed border-[#c9b48a] bg-white/70 p-2">
             <label className="text-cocoa text-base font-extrabold" htmlFor="plan-add-input">
@@ -699,6 +699,7 @@ function FreeTab({
           );
         })}
       </ul>
+      <GlossChips texts={plan.spots.flatMap((s) => [s.name, s.story[0]])} />
     </section>
   );
 }

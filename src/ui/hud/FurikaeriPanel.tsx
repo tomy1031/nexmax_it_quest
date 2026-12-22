@@ -12,6 +12,7 @@ import {
   useFurikaeriBoard,
 } from "@/lib/furikaeri";
 import { t } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { RubyText } from "@/ui/RubyText";
@@ -187,6 +188,10 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
                       </li>
                     ))}
                   </ul>
+                  <GlossChips
+                    className="px-2 pb-2"
+                    texts={cardsIn(sort, placement, b.id).map((c) => c.text)}
+                  />
                 </section>
               ))}
             </div>
@@ -228,6 +233,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
                 );
               })}
             </div>
+            <GlossChips texts={sort.cards.map((c) => c.text)} />
             <div
               className="flex flex-wrap items-center gap-2"
               data-hint-target="furikaeri-frames"

@@ -25,6 +25,7 @@ import {
 import { ensureTeam, teamKey } from "@/lib/team/store";
 import { createTeamSync } from "@/lib/team/sync";
 import { t, type UiKey } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { RubyText } from "@/ui/RubyText";
@@ -193,6 +194,7 @@ function Board({ onDone }: { onDone: () => void }) {
               ))
             )}
           </div>
+          <GlossChips texts={(pool.length ? pool : SEIRI_CARDS).map((c) => c.label)} />
           {/* 3つの 列 */}
           <div className="grid grid-cols-3 gap-2" data-hint-target="seiri-columns">
             {SEIRI.board.columns.map((col) => (
@@ -383,6 +385,7 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
           </button>
         ))}
       </div>
+      <GlossChips texts={musts.map((c) => c.label)} />
       <div className="flex flex-wrap items-center gap-2">
         <input
           className="input min-w-0 flex-1"
