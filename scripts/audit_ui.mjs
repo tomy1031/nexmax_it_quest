@@ -8,7 +8,9 @@
  * 3. ボタン・ピル・バッジ・リボン内のふりがな（rt）が上縁にくっついていないか、文字が下に押し下げられていないか、アイコンと文字の高さが合っているか
  * 4. 装飾リボン画像と中の文字の横中心が合っているか
  * 5. ボタン（立体ボタンの影を含む）やカードが枠や画面端で切れていないか、閉じるボタン（×）が見出しに重なっていないか
- * 6. 全画面のスクリーンショットを e2e-screens/ui-audit/ に保存する（目視確認用）
+ * 6. ステージの右上のボタン（読み上げ・日報・メニュー）が、メモ・やること・パネル・選択肢の中身に重なっていないか
+ * 7. 読み込み中の おおい（loading-cover）が 消えてから 調べて いるか（消えない ときは 問題として 数える）
+ * 8. 全画面のスクリーンショットを e2e-screens/ui-audit/ に保存する（目視確認用）
  *
  * 使い方:
  *   npm run build && npm run audit:ui
@@ -512,6 +514,67 @@ async function auditScreenDom(page, screenName, { checkTitleStack = false } = {}
         }
       }
 
+      // 5. ステージの右上のボタンが、メモ・パネルなどの中身に重なっていないか。
+      // ボタンの列を一時的に隠し、その場所に「見えている札・文字・ボタン」があれば重なりとする
+      // （画面全体を暗くするだけの幕と、ボタンより上に出るメニューは数えない）。
+      const toolbar = document.querySelector("[data-stage-toolbar]");
+      const hud = document.querySelector('[data-testid="hud"]');
+      if (toolbar && hud && isVisible(toolbar)) {
+        const css = document.createElement("style");
+        css.textContent = '[data-testid="hud"] * { pointer-events: auto !important; }';
+        document.head.append(css);
+        const paints = (el) => {
+          if (/^(img|svg|input|textarea|button|canvas|video)$/i.test(el.tagName)) return true;
+          const cs = getComputedStyle(el);
+          return (
+            cs.backgroundImage !== "none" ||
+            !/^(transparent|rgba\(.*, 0\)|oklab\(.* \/ 0\))$/.test(cs.backgroundColor) ||
+            [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.nodeValue.trim())
+          );
+        };
+        const isVeil = (el) => {
+          const r = el.getBoundingClientRect();
+          return r.width >= vw * 0.98 && r.height >= vh * 0.98;
+        };
+        const targets = [...toolbar.querySelectorAll('button, [data-testid="trust-cup"]')]
+          .filter(isVisible)
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            // 立体ボタンの下の影（3px）も含める
+            return { el, label: labelOf(el), l: r.left, t: r.top, r: r.right, b: r.bottom + 3 };
+          })
+          .filter((b) =>
+            toolbar.contains(document.elementFromPoint((b.l + b.r) / 2, (b.t + b.b) / 2)),
+          );
+        const before = toolbar.style.visibility;
+        toolbar.style.visibility = "hidden";
+        for (const b of targets) {
+          const hits = new Set();
+          for (const fx of [0.02, 0.25, 0.5, 0.75, 0.98]) {
+            for (const fy of [0.02, 0.5, 0.99]) {
+              let el = document.elementFromPoint(b.l + (b.r - b.l) * fx, b.t + (b.b - b.t) * fy);
+              if (!el || !hud.contains(el)) continue;
+              while (el && el !== hud && !isVeil(el)) {
+                if (paints(el)) {
+                  hits.add(el.closest("[data-testid]") ?? el);
+                  break;
+                }
+                el = el.parentElement;
+              }
+            }
+          }
+          for (const hit of hits) {
+            issues.push({
+              screen,
+              rule: "toolbar-overlap",
+              detail: `右上の ${b.label} が ${labelOf(hit)} の上に重なっています (${b.l.toFixed(0)},${b.t.toFixed(0)}..${b.r.toFixed(0)},${b.b.toFixed(0)})`,
+            });
+          }
+        }
+        toolbar.style.visibility = before;
+        css.remove();
+      }
+
       return issues;
     },
     { screen: screenName, doTitleStack: checkTitleStack },
@@ -553,14 +616,37 @@ async function main() {
     allIssues.push(...assetAudit.findings);
 
     async function checkScreen(name, opts = {}) {
+      // 読み込み中の おおいが 出て いる 間は 調べない（下の 画面が 見えない まま「問題なし」に しない）
+      const covered = await page
+        .waitForFunction(() => !document.querySelector('[data-testid="loading-cover"]'), null, {
+          timeout: 90000,
+        })
+        .then(() => false)
+        .catch(() => true);
       await page.waitForTimeout(350);
       const issues = await auditScreenDom(page, name, opts);
+      if (covered)
+        issues.push({
+          screen: name,
+          rule: "loading-cover-visible",
+          detail:
+            "読み込み中の おおいが 90秒 たっても 消えません（下の 画面を 調べられて いません）",
+        });
       await capture(page, name);
       console.log(`[Screen] ${name.padEnd(20)} → 問題 ${issues.length} 件`);
       for (const it of issues) {
         console.log(`   - [${it.rule}] ${it.detail}`);
       }
       allIssues.push(...issues);
+    }
+
+    /** ことばの 予告が 出て いたら 閉じる（出るまで 少し 待つ）。 */
+    async function closePreview() {
+      await page
+        .waitForSelector('[data-testid="word-preview"]', { timeout: 4000 })
+        .catch(() => null);
+      await page.evaluate(() => window.__quest?.closeWords?.());
+      await page.waitForTimeout(200);
     }
 
     // 01. タイトル（初回・設定前）
@@ -629,6 +715,8 @@ async function main() {
       [7, "town1"],
       [8, "town2"],
       [9, "town3"],
+      [10, "tickets"],
+      [11, "ido"],
     ]) {
       const btn = page.getByTestId(`area-tab-${id}`);
       if (!(await btn.isVisible().catch(() => false))) continue;
@@ -651,6 +739,86 @@ async function main() {
     await page.waitForSelector('[data-testid="shiryo"][data-step="read"]');
     await page.waitForTimeout(300);
     await checkScreen("20b_shiryo_read");
+
+    // 21. ステージの 上の 段（読み上げ・日報・メニューと、メモ・やること）。画面の はばを かえて 見る
+    await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+      timeout: 60000,
+    });
+    await page.waitForSelector('[data-testid="memo-box"]', { timeout: 30000 });
+    await closePreview();
+    for (const [w, h] of [
+      [1280, 720],
+      [1366, 768],
+      [1920, 1080],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await checkScreen(`21_hud_memo_${w}`);
+    }
+    // 文字を いちばん 大きく して（設定の 文字の 大きさ 1.3）、信頼の コップも 出した とき
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = `${16 * 1.3}px`;
+    });
+    await checkScreen("21b_hud_memo_large");
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "16px";
+    });
+
+    // 22. 3D の 物を 読んで 答える 選択肢（電光掲示板・ビルの 案内板）。箱が 画面の 下の 半分に あるか
+    for (const [name, url, w, h] of [
+      ["22_choice_board", "/stage/ame?fast=1&from=a03-delay", 1280, 720],
+      ["22b_choice_sign", "/stage/byoin?fast=1&from=s02-kanban", 1280, 720],
+      ["22c_choice_phone", "/stage/ame?fast=1&from=a03-delay", 390, 844],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+        timeout: 60000,
+      });
+      await page.waitForFunction(
+        () => {
+          const q = window.__quest;
+          const s = q.play();
+          if (s.choice) return true;
+          if (s.wordPreview) q.closeWords();
+          if (s.line || s.verdict || s.dream || s.tip) q.advance();
+          return false;
+        },
+        null,
+        { timeout: 60000, polling: 200 },
+      );
+      await checkScreen(name);
+      const box = await page.getByTestId("choice").boundingBox();
+      if (!box || box.y < h / 2) {
+        const it = {
+          screen: name,
+          rule: "choice-covers-view",
+          detail: `選択肢の 箱が 画面の 上の 半分に かかって います (上=${box?.y.toFixed(0)}px, 画面=${h}px)`,
+        };
+        console.log(`   - [${it.rule}] ${it.detail}`);
+        allIssues.push(it);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    // 23. ステージの 大きい パネル（上の 段の ボタンと 重ならない）
+    for (const [name, url, id, mode] of [
+      ["23_panel_mail", "/stage/mail?fast=1", "mail", "kouho"],
+      ["23b_panel_nmchat", "/stage/stage1?fast=1&from=s02-nmchat", "nmchat", undefined],
+    ]) {
+      await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+        timeout: 60000,
+      });
+      await closePreview();
+      await page.evaluate(([i, m]) => window.__quest.openPanel(i, m), [id, mode]);
+      await page.waitForFunction((i) => window.__quest.play().panel?.id === i, id);
+      await checkScreen(name);
+    }
 
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "load" });
