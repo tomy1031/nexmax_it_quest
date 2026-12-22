@@ -1782,6 +1782,8 @@ export const horensoFile = z.object({
         /** 名前の カードの 1文（N5 の ことば）。 */
         desc: learnerText,
         color: z.string().regex(/^#[0-9a-f]{6}$/),
+        /** 別の 箱を えらんだ とき、なぜ ちがうかを 1文で（名前は 出さない）。 */
+        not: learnerText,
       }),
     )
     .length(3),
@@ -1814,6 +1816,8 @@ export const horensoFile = z.object({
         reason: learnerText,
         /** 書く 文の 型（いつも 出す）。 */
         frame: learnerText,
+        /** 最初の 1文に 入れる 場面の ことば（どれか 1つ。ひらがなも 入れる）。 */
+        keys: z.array(z.string().min(1)).min(1),
       }),
     )
     .min(2),
@@ -1894,7 +1898,12 @@ const termStep = z.object({
   then: z.object({ ask: learnerText, options: z.array(termOption).min(2) }).optional(),
 });
 /** 決まりの ことばの 組（どれか 1つ あれば よい）と、無い ときの 直す こと。 */
-const shitsumonNeed = z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learnerText });
+const shitsumonNeed = z.object({
+  anyOf: z.array(z.string().min(1)).min(1),
+  fix: learnerText,
+  /** この ことばが 入って いたら、意味が 反対なので ✕（例: 「解決しません」）。 */
+  ng: z.array(z.string().min(1)).optional(),
+});
 const shitsumonField = z.object({
   id: z.string().min(1),
   label: learnerText,
@@ -1911,6 +1920,8 @@ const shitsumonField = z.object({
   ng: z.array(shitsumonNeed).optional(),
   /** AI に たずねる こと（英語。学生は 読まない）。 */
   check: z.string().min(1),
+  /** 3回 ✕の ときに 出す お手本（エラーを 貼る 欄は 無くて よい。貼る エラーを 画面が 足す）。 */
+  model: learnerText.optional(),
 });
 export type ShitsumonField = z.infer<typeof shitsumonField>;
 export const shitsumonTask = z.object({
@@ -1944,6 +1955,8 @@ export const shitsumonTask = z.object({
     free: z
       .object({
         core: z.array(z.string().min(1)).min(1),
+        /** 3回 ✕の ときの お手本（1つの 箱に 書く 全文。エラーの 文は 画面が 足す）。 */
+        model: learnerText.optional(),
         follows: z
           .array(
             z.object({

@@ -31,6 +31,7 @@
           "pose": "guide",
           "text": "上級です。今日は 予約の APIです。"
         },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "けさは、この APIは 動きました。" },
         {
           "t": "objective",
           "text": "自分の 席で APIを 動かそう",
@@ -87,8 +88,6 @@
         { "t": "unfocus" },
         { "t": "panel", "id": "shitsumon", "mode": "aoba-port:thanks" },
         { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "よかったです！" },
-        { "t": "say", "who": "hendy", "text": "前の サーバーが 残って いましたね。" },
         { "t": "say", "who": "hendy", "text": "質問が 分かりやすくて、早く 直せました。" },
         { "t": "unfocus" },
         {

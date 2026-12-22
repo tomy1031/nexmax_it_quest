@@ -23,6 +23,7 @@ import {
   termLines,
   useShitsumon,
   type ShitsumonFollow,
+  type ShitsumonItem,
   type ShitsumonJudgeResult,
   type ShitsumonStatus,
   type ShitsumonStep,
@@ -111,6 +112,53 @@ function Frame({
   );
 }
 
+/** 何回 ✕でも 行き止まりに しない（3回で お手本と「つぎへ 進む」）。 */
+const STUCK_AFTER = 3;
+
+function StuckBox({
+  models,
+  onSkip,
+}: {
+  models: string[];
+  onSkip: () => void;
+}) {
+  return (
+    <div
+      className="mb-1 flex flex-col gap-1 rounded-xl border-2 border-[#e0a25a] bg-[#fff4e0] p-2"
+      data-testid="shitsumon-stuck"
+    >
+      <p className="text-sm font-extrabold text-[#b45a0c]">
+        <RubyText text={t("shitsumon.stuck")} />
+      </p>
+      <div className="text-ink text-sm font-bold" data-testid="shitsumon-stuck-model">
+        <RubyText text={t("talk.stuck.model")} />
+        {models.map((m, i) => (
+          <p key={i} className="whitespace-pre-wrap">
+            <GlossText text={m} />
+          </p>
+        ))}
+      </div>
+      <div>
+        <button
+          type="button"
+          className="btn btn-ghost !min-h-8 !py-1 text-sm"
+          onClick={onSkip}
+          data-testid="shitsumon-stuck-skip"
+        >
+          <RubyText text={t("talk.stuck.skip")} /> ▶
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** ✕の ときの 直す こと。です・ます は、どの 行かを 見せる。 */
+function fixTextOf(item: ShitsumonItem): string | null {
+  if (!item.impolite) return item.fix;
+  const line = item.badLines?.[0]?.slice(0, 40);
+  return line ? t("shitsumon.politeFixLine", { line }) : t("shitsumon.politeFix");
+}
+
 // ── ターミナル ──
 
 function Terminal({
@@ -132,6 +180,8 @@ function Terminal({
     const el = box.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines.length]);
+  // コピーは いちばん 新しい エラーだけ（前の エラーを 貼って ✕に なる のを 防ぐ）
+  const lastErrorAt = lines.map((l) => l.kind).lastIndexOf("error");
   return (
     <section
       className="flex min-h-0 flex-1 flex-col border-r border-[#0d1117] bg-[#161b22] text-white"
@@ -165,7 +215,7 @@ function Terminal({
             <span className={`min-w-0 flex-1 ${l.kind === "cmd" ? "font-bold" : ""}`}>
               {l.text || " "}
             </span>
-            {onCopy && l.kind === "error" && (
+            {onCopy && l.kind === "error" && i === lastErrorAt && (
               <button
                 type="button"
                 className="shrink-0 rounded-md border border-white/70 bg-[#0d1117] px-2 py-0.5 font-sans text-sm font-extrabold text-white hover:bg-[#30363d]"
@@ -296,7 +346,7 @@ function TermStep({
     });
     push([cmdLine(c), ...termLines(opt.out)]);
     if (opt.ok) {
-      setHint({ ok: true, text: t("shitsumon.cmdOk") });
+      setHint({ ok: true, text: opt.hint ?? "" });
       playSfx("ok");
       if (round === 0 && base?.then) {
         setRound(1);
@@ -339,7 +389,7 @@ function TermStep({
                   <span className={hint.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}>
                     <RubyText text={hint.ok ? t("shitsumon.cmdOk") : t("shitsumon.cmdWrong")} />
                   </span>{" "}
-                  {!hint.ok && <GlossText text={hint.text} />}
+                  {hint.text && <GlossText text={hint.text} />}
                 </p>
               )
             )}
@@ -605,9 +655,27 @@ function WriteStep({
   const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
   const [replyShown, setReplyShown] = useState(false);
   const [copied, setCopied] = useState("");
+  const [fails, setFails] = useState(0);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const lines = termBefore(task, step);
+
+  /** 3回 ✕の ときの お手本（欄ごと）。エラーの 欄は、貼る エラーを 足す。 */
+  const modelTexts = (): Record<string, string> =>
+    Object.fromEntries(
+      fields.map((f) => [
+        f.id,
+        f.id === "error" && !f.model
+          ? `${t("shitsumon.errorModelLead")}\n${lastError(lines)}`
+          : (f.model ?? ""),
+      ]),
+    );
+  const skip = () => {
+    const m = modelTexts();
+    if (step === "ask") useShitsumon.setState({ question: m });
+    else useShitsumon.setState({ thanks: m[task.thanks.id] ?? "" });
+    onDone();
+  };
 
   const check = async () => {
     setPhase("checking");
@@ -636,6 +704,7 @@ function WriteStep({
       timer.current = window.setTimeout(() => setReplyShown(true), 1100);
     } else {
       setPhase("checked");
+      setFails((n) => n + 1);
       playSfx("ng");
     }
   };
@@ -662,7 +731,7 @@ function WriteStep({
   const shown = phase === "checked" || phase === "passed";
   const canCheck = !busy && Object.values(texts).some((v) => v.trim().length > 0);
   const fix = phase === "checked" && result ? shitsumonFixOne(result, fields) : null;
-  const fixText = fix ? (fix.item.impolite ? t("shitsumon.politeFix") : fix.item.fix) : null;
+  const fixText = fix ? fixTextOf(fix.item) : null;
 
   return (
     <Frame
@@ -772,6 +841,12 @@ function WriteStep({
             className="max-h-[62%] shrink-0 overflow-y-auto border-t-2 border-[#efe2c6] bg-white px-3 py-2"
             data-testid="shitsumon-compose"
           >
+            {fails >= STUCK_AFTER && (
+              <StuckBox
+                models={fields.map((f) => modelTexts()[f.id]!).filter((m) => m)}
+                onSkip={skip}
+              />
+            )}
             {fields.map((f) => {
               const item = shown ? result?.items[f.id] : undefined;
               const status = item?.status;
@@ -853,6 +928,7 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
   const [followShown, setFollowShown] = useState(false);
   const [replyShown, setReplyShown] = useState(false);
   const [copied, setCopied] = useState("");
+  const [fails, setFails] = useState(0);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((x) => window.clearTimeout(x)), []);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
@@ -880,10 +956,11 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
       const fix = freeFixOne(res, fields, free);
       setVerdict({
         ok: false,
-        fix: fix ? (fix.item.impolite ? t("shitsumon.politeFix") : fix.item.fix) : null,
+        fix: fix ? fixTextOf(fix.item) : null,
         source: res.source,
       });
       setPhase("write");
+      setFails((n) => n + 1);
       playSfx("ng");
       return;
     }
@@ -923,7 +1000,7 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
     if (res.status !== "ok") {
       setVerdict({
         ok: false,
-        fix: res.impolite ? t("shitsumon.politeFix") : res.fix,
+        fix: fixTextOf(res),
         source: res.source,
       });
       setPhase("follow");
@@ -935,6 +1012,16 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
     setPhase("done");
     playSfx("ok");
     later(() => setReplyShown(true), 1100);
+  };
+
+  /** 3回 ✕の ときの お手本（エラーの 文は、貼る エラーを 足す）。 */
+  const modelText = (free.model ?? "%error%").replace(
+    "%error%",
+    `${t("shitsumon.errorModelLead")}\n${lastError(lines)}`,
+  );
+  const skip = () => {
+    useShitsumon.setState({ question: { free: modelText }, follow: null });
+    onDone();
   };
 
   const copy = (v: string) => {
@@ -1046,6 +1133,7 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
             data-testid="shitsumon-compose"
             data-target={writingQ ? "question" : "follow"}
           >
+            {writingQ && fails >= STUCK_AFTER && <StuckBox models={[modelText]} onSkip={skip} />}
             {writingA && follow && (
               <p className="mb-1 text-sm font-extrabold text-[#235d6e]">
                 ↩ <GlossText text={follow.ask} />
@@ -1146,7 +1234,7 @@ function SpecAskStep({ task, onDone }: { task: ShitsumonSpecTask; onDone: () => 
   const shown = phase === "checked" || phase === "passed";
   const canCheck = !busy && Object.values(texts).some((v) => v.trim().length > 0);
   const fix = phase === "checked" && result ? shitsumonFixOne(result, fields) : null;
-  const fixText = fix ? (fix.item.impolite ? t("shitsumon.politeFix") : fix.item.fix) : null;
+  const fixText = fix ? fixTextOf(fix.item) : null;
 
   return (
     <div

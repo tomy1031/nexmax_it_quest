@@ -994,8 +994,8 @@
     {
       "id": "kintai-dakoku",
       "title": "打刻は 自分で",
-      "text": "来た 時間と 帰る 時間は、自分で 記録します。",
-      "more": "この 記録で、給料を 計算します。",
+      "text": "出勤と 退勤の ボタンは、自分で 押します。",
+      "more": "押した 時間が、そのまま 記録に なります。",
       "en": "In Japanese companies you record the time you start and finish work (dakoku) in an attendance system yourself, every day. The company uses these records to calculate your pay, including overtime pay, so the times must be correct. If you forget, you ask to correct it as soon as you notice. (The attendance system in this app is fictional.)",
       "image": "/img/tips/kintai-dakoku.webp",
       "pose": "guide"

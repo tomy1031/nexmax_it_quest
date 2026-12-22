@@ -104,3 +104,62 @@ describe("名前は 場面3から", () => {
           expect(b.text.replace(/\s/g, "").length, b.text).toBeLessThanOrEqual(30);
   });
 });
+
+describe("最初の 1文の 判定の 点検（A052・A053）", () => {
+  const scene = (id: string) => HORENSO.scenes.find((s) => s.id === id)!;
+  const j = (text: string, id: string) => judgeKotoba(text, scene(id).box, scene(id).keys);
+
+  it("「ました」「でした」「ません」で 終わる 良い 報告も 通す", () => {
+    for (const t of [
+      "ヘンディさん、テストの 報告です。バグを 直しました。",
+      "ヘンディさん、バグの 報告です。テストが 終わりました。",
+      "ヘンディさん、今 いいですか。バグを 直しました。報告です。",
+      "ヘンディさん、報告です。バグを 直しました。テストも 終わりました。",
+      "ヘンディさん、バグの 報告です。もう 直りました。",
+      "ヘンディさん、ほうこくです。バグを 直しました。",
+      "ヘンディさん、テストの 報告でした。",
+      "ヘンディさん、今 いいですか。バグの 報告です。",
+      "ヘンディさん、バグの 報告です。直しました。",
+      "ヘンディさん、バグの 報告を します。",
+    ])
+      expect(j(t, "naoshita"), t).toEqual([]);
+  });
+
+  it("型を 写した 文（〜が 残る）と、中身の ない 文は 止める", () => {
+    expect(j("ヘンディさん、今 いいですか。〜の 報告です。", "naoshita")).toEqual(["tilde"]);
+    expect(j("ヘンディさん、〜の 連絡です。", "densha")).toEqual(["tilde"]);
+    expect(j("ヘンディさん、連絡です。", "densha")).toEqual(["topic"]);
+    expect(j("ヘンディさん、報告です。", "naoshita")).toEqual(["topic"]);
+    expect(j("みなさん、連絡です。", "heya")).toEqual(["topic"]);
+  });
+
+  it("場面の ことばが 1つ 入れば 通す（4つの 場面）", () => {
+    expect(j("ヘンディさん、電車の 連絡です。10分 おくれます。", "densha")).toEqual([]);
+    expect(j("ヘンディさん、電車が おくれて います。連絡です。", "densha")).toEqual([]);
+    expect(j("ヘンディさん、今 いいですか。仕様の 相談です。", "shiyo")).toEqual([]);
+    expect(j("ヘンディさん、今 いいですか。2つの 意味の 相談です。", "shiyo")).toEqual([]);
+    expect(j("みなさん、会議の 部屋の 連絡です。", "heya")).toEqual([]);
+    expect(j("みなさん、午後の 会議の れんらくです。", "heya")).toEqual([]);
+  });
+
+  it("名前・だれに・です ます が 無い 文は 今まで どおり 止める", () => {
+    expect(j("電車が おくれます。", "densha")).toEqual(["name", "call"]);
+    expect(j("ヘンディさん、バグの 相談です。", "naoshita")).toEqual(["name"]);
+    expect(j("みなさん、会議の 連絡だ", "heya")).toEqual(["polite"]);
+  });
+});
+
+describe("箱の 説明（A050・A051・A054）", () => {
+  it("1人に 送った 遅れの 連絡も 入る 言い方に する", () => {
+    const renraku = HORENSO.boxes.find((b) => b.id === "renraku")!;
+    expect(renraku.label).toContain("予定");
+    expect(renraku.label).not.toContain("みんな");
+    expect(renraku.desc).toContain("予定");
+    expect(HORENSO.wakeruLadder.near).not.toContain("みんな");
+  });
+  it("間違えた 箱ごとに、ちがう 理由が ある。名前は 出さない", () => {
+    const nots = HORENSO.boxes.map((b) => b.not);
+    expect(new Set(nots).size).toBe(3);
+    for (const n of nots) for (const name of NAMES) expect(n).not.toContain(name);
+  });
+});

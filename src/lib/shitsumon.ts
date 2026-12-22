@@ -89,6 +89,8 @@ export interface ShitsumonItem {
   fix: string | null;
   /** です・ます で 終わって いない。 */
   impolite?: boolean;
+  /** です・ます で 終わって いない 行（画面に 見せる）。 */
+  badLines?: string[];
 }
 
 export interface ShitsumonJudgeResult {
@@ -104,17 +106,44 @@ export function normalize(s: string): string {
   return s.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 }
 
-/** 文の おわりが です・ます の 形か（「。」「？」などは 見ない）。複数の 文なら、どれも。 */
-export function endsPolite(text: string): boolean {
-  const sentences = text
-    .split(/[。．.!！?？\n]+/)
-    .map((x) => x.trim())
+const POLITE_END =
+  /(です|ます|ました|ません|ください|でした|でしょう|ませんか|ですか|ますか|ましょう|します)[かね]?$/;
+
+/** 文に 分ける（「。」「？」「！」と 改行。日本語の 字が 無い 行は 数えない）。 */
+function sentencesOf(text: string): string[] {
+  return text
+    .split(/[。．!！?？\n]+|\.(?![A-Za-z0-9])/)
+    .map((x) => x?.trim() ?? "")
     .filter((x) => /[ぁ-んァ-ン一-龯]/.test(x));
+}
+
+/**
+ * です・ます を 見なくて よい 行（質問を 書く 欄の 「こんにちは。」「ヘンディさん」「エラー：」）。
+ * あいさつ・名前だけ・「：」で 終わる 見出し。上級の 1つの 箱で 分けて 書く 学生の 行を 止めない。
+ */
+function isGreetingLine(x: string): boolean {
+  const s = x.replace(/\s+/g, "");
+  if (/[：:]$/.test(s)) return true;
+  const bare = s.replace(/[、,」』）)]+$/, "");
+  if (/^(こんにちは|こんばんは|やあ|どうも)$/.test(bare)) return true;
+  return bare.length <= 12 && /(さん|さま|様|先輩|せんぱい)$/.test(bare);
+}
+
+/**
+ * 文の おわりが です・ます の 形か（「。」「？」などは 見ない）。複数の 文なら、どれも。
+ * lenient: あいさつ・名前だけ・「：」で 終わる 行は 見ない（質問の 欄だけ。ほかの 画面は 今まで どおり）。
+ */
+export function endsPolite(text: string, lenient = false): boolean {
+  const all = sentencesOf(text);
+  const sentences = lenient ? all.filter((x) => !isGreetingLine(x)) : all;
   if (sentences.length === 0) return false;
-  return sentences.every((x) =>
-    /(です|ます|ました|ません|ください|でした|でしょう|ませんか|ですか|ますか|ましょう|します)[かね]?$/.test(
-      x.replace(/[、,\s」』）)]+$/, ""),
-    ),
+  return sentences.every((x) => POLITE_END.test(x.replace(/[、,\s」』）)]+$/, "")));
+}
+
+/** です・ます で 終わって いない 行（どの 行が 悪いかを 見せる ため。lenient の 見かた）。 */
+export function impoliteLines(text: string): string[] {
+  return sentencesOf(text).filter(
+    (x) => !isGreetingLine(x) && !POLITE_END.test(x.replace(/[、,\s」』）)]+$/, "")),
   );
 }
 
@@ -143,12 +172,13 @@ export function judgeShitsumonField(text: string, field: ShitsumonField): Shitsu
       );
     if (!now) return { status: "missing", fix: field.need[0]!.fix };
   }
-  const lack = field.need.find((n) => !has(n.anyOf));
+  const lack = field.need.find((n) => !has(n.anyOf) || (n.ng && has(n.ng)));
   if (lack) return { status: "missing", fix: lack.fix };
   // 意味が 反対の 言い方（「言いません」など）は、ことばが 入って いても ✕
   const reversed = field.ng?.find((n) => has(n.anyOf));
   if (reversed) return { status: "missing", fix: reversed.fix };
-  if (field.polite && !endsPolite(text)) return { status: "missing", fix: null, impolite: true };
+  if (field.polite && !endsPolite(text, true))
+    return { status: "missing", fix: null, impolite: true, badLines: impoliteLines(text) };
   const soft = field.good?.find((n) => !has(n.anyOf));
   if (soft) return { status: "partial", fix: soft.fix };
   return { status: "ok", fix: null };
@@ -237,7 +267,8 @@ export function judgeFollowRule(text: string, follow: ShitsumonFollow): Shitsumo
   if (!s) return { status: "missing", fix: follow.need[0]!.fix };
   const lack = follow.need.find((n) => !n.anyOf.some((w) => s.includes(normalize(w))));
   if (lack) return { status: "missing", fix: lack.fix };
-  if (!endsPolite(text)) return { status: "missing", fix: null, impolite: true };
+  if (!endsPolite(text, true))
+    return { status: "missing", fix: null, impolite: true, badLines: impoliteLines(text) };
   return { status: "ok", fix: null };
 }
 
