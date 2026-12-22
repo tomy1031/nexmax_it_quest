@@ -34,11 +34,11 @@ describe("横断歩道の音", () => {
 
   it("切り替わる音は、通りゃんせの一拍に1音で、点滅の間に鳴りおわる", () => {
     expect(CHANGE_STEP).toBeCloseTo(0.545, 3);
-    // ファ♯とシの組で終わる
+    // ファとシ♭の組で終わる
     expect(CHANGE_COUNT % 2).toBe(0);
     expect(CHANGE_COUNT * CHANGE_STEP).toBeLessThan(2.4);
-    // 耳に聞こえる高さが、ファ♯4とシ4（ラ4 = 440Hz から数えた半音の数）
-    expect(CHANGE_NOTES.map((n) => Math.round(12 * Math.log2(n.base / 440)))).toEqual([-3, 2]);
+    // 耳に聞こえる高さが、ファ4とシ♭4（ラ4 = 440Hz から数えた半音の数）
+    expect(CHANGE_NOTES.map((n) => Math.round(12 * Math.log2(n.base / 440)))).toEqual([-4, 1]);
   });
 
   it("横断歩道に近いほど大きい", () => {
