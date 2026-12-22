@@ -48,6 +48,16 @@ describe("各所の 聞く 練習の 教材", () => {
     },
   );
 
+  it("正解の 絵だけ 見た目の 種類（本物の 絵・絵文字）が ちがう ことは 無い（聞かないで 当てられない）", () => {
+    for (const f of PRACTICES.filter((x) => x.id !== "shacho-speech"))
+      f.lines.works.forEach((w, i) => {
+        const kind = (o: { image?: string }) => (o.image ? "image" : "icon");
+        const answer = w.picture.options.find((o) => o.id === w.picture.answer)!;
+        const same = w.picture.options.filter((o) => kind(o) === kind(answer));
+        expect(same.length, `${f.id} の ${i + 1}文目`).toBeGreaterThan(1);
+      });
+  });
+
   it("声は 話す 人の 割り当てと 同じ（前もって 作った 音声が 見つかる）", () => {
     for (const f of PRACTICES)
       for (const p of f.participants)

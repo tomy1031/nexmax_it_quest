@@ -233,7 +233,7 @@
             {
               "id": "sodan",
               "label": "英語の ページを 相談中",
-              "image": "/img/words/sodanchu.webp"
+              "icons": ["🔤", "💬"]
             },
             {
               "id": "yameru",

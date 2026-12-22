@@ -172,7 +172,7 @@
             {
               "id": "oriru",
               "label": "階段で 下りる",
-              "image": "/img/words/kaidan.webp"
+              "icons": ["🏢", "⬇️"]
             }
           ],
           "answer": "oriru"
@@ -211,7 +211,7 @@
             {
               "id": "koen",
               "label": "公園に 集まる",
-              "image": "/img/tips/basho-koen.webp"
+              "icons": ["🌳", "👥"]
             },
             {
               "id": "ie",

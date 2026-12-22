@@ -188,7 +188,7 @@
             {
               "id": "kiku2",
               "label": "お客さまの 話を 聞く",
-              "image": "/img/words/meeting.webp"
+              "icons": ["👂", "💬"]
             },
             {
               "id": "soji",

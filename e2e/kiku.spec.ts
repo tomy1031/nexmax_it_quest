@@ -162,5 +162,7 @@ test("「聞く 練習」の 一覧: ステージ選択から 入り、終えた
   await page.goto("/listen/eki-chien");
   await expect(page.getByTestId("listen-best-0")).toHaveAttribute("data-value", "100");
   await page.getByTestId("lines-start").click();
-  await expect(page.getByTestId("lines-percent")).toHaveAttribute("data-value", "0");
+  // はじめから 開いて いる「ます」の 分だけ（50％より 下）。絵へは まだ 進めない
+  await expect(page.getByTestId("lines-percent")).not.toHaveAttribute("data-value", "100");
+  await expect(page.getByTestId("lines-to-picture")).toBeDisabled();
 });

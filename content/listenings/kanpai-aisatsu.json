@@ -101,7 +101,7 @@
             {
               "id": "otsukare",
               "label": "仕事の あと",
-              "image": "/img/words/otsukaresama.webp"
+              "icons": ["🌇", "👋"]
             },
             {
               "id": "oyasumi",

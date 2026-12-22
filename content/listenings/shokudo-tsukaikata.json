@@ -120,12 +120,12 @@
             {
               "id": "kasa",
               "label": "傘",
-              "image": "/img/words/kasa.webp"
+              "icons": ["☂️"]
             },
             {
               "id": "denpyo",
               "label": "伝票",
-              "image": "/img/words/denpyo.webp"
+              "icons": ["🧾"]
             },
             {
               "id": "tore",

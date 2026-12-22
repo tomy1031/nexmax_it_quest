@@ -145,7 +145,7 @@
             {
               "id": "hikidashi",
               "label": "引き出しに 入れる",
-              "image": "/img/words/hikidashi.webp"
+              "icons": ["📄", "🗄️"]
             },
             {
               "id": "gomi",

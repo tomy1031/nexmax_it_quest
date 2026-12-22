@@ -105,7 +105,7 @@
             {
               "id": "yugata",
               "label": "夕方",
-              "image": "/img/words/yugata.webp"
+              "icons": ["🌇"]
             },
             {
               "id": "yoru",

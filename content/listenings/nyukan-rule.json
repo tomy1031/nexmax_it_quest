@@ -193,12 +193,12 @@
             {
               "id": "chika",
               "label": "地下へ 行く",
-              "image": "/img/words/chika.webp"
+              "icons": ["🏙️", "⬇️"]
             },
             {
               "id": "kaidan",
               "label": "階段",
-              "image": "/img/words/kaidan.webp"
+              "icons": ["🚶", "🪜"]
             }
           ],
           "answer": "koso"
