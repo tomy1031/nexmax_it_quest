@@ -50,7 +50,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -178,7 +178,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -254,7 +254,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -311,7 +311,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",

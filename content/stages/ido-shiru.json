@@ -26,7 +26,7 @@
       "spawn": "elevator",
       "words": ["jishakaihatsu", "kikaku", "kanko", "kankokyaku"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "月曜日の 朝です。" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "朝礼が 始まります。" },
         {
@@ -101,7 +101,7 @@
       "spawn": "gate",
       "words": ["monogatari", "rekishi", "muryo", "yuryo", "chizu"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "ここは 大阪城の 入口です。" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "大きい 石の かべは 石垣です。" },
         {
@@ -151,7 +151,7 @@
       "spawn": "elevator",
       "words": ["muryo", "yuryo", "chizu", "kikaku"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "おかえりなさい。" },
         { "t": "say", "who": "hendy", "text": "IDOは どうでしたか。" },

@@ -24,7 +24,7 @@
       "spawn": "door",
       "words": ["tsutaeru", "bug", "senpai"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "pose", "pose": "sit", "anchor": "my-seat" },
         { "t": "fx", "id": "horenso-pictures" },
         { "t": "focus", "target": "hendy-face" },
@@ -76,7 +76,7 @@
       "spawn": "door",
       "words": ["wakeru"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "pose", "pose": "sit", "anchor": "my-seat" },
         { "t": "fx", "id": "horenso-boxes" },
         { "t": "focus", "target": "board" },
@@ -97,7 +97,7 @@
       "spawn": "door",
       "words": ["hokoku", "renraku", "sodan", "hourensou"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "pose", "pose": "sit", "anchor": "my-seat" },
         { "t": "fx", "id": "horenso-sorted" },
         { "t": "focus", "target": "board" },
@@ -128,7 +128,7 @@
       "spawn": "door",
       "words": ["spec", "chien", "kaigi"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "pose", "pose": "sit", "anchor": "my-seat" },
         { "t": "fx", "id": "horenso-names" },
         { "t": "focus", "target": "hendy-face" },

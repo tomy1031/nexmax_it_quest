@@ -26,7 +26,7 @@
       "spawn": "gate",
       "words": ["iriguchi", "tooru", "tatefuda"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "ここは 大阪城の 入口です。" },
         { "t": "say", "who": "hendy", "text": "今日は 現地調査です。" },
         { "t": "say", "who": "hendy", "text": "大阪城を 歩いて、調べます。" },
@@ -70,7 +70,7 @@
       "spawn": "gate",
       "words": ["erabu", "riyu"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "hendy", "text": "8つから 5つ 選びます。" },
         { "t": "say", "who": "hendy", "text": "観光客が 見たい 所を 考えましょう。" },
         { "t": "say", "who": "hendy", "text": "わたしなら、天守閣を 選びます。" },
@@ -109,7 +109,7 @@
       "spawn": "gate",
       "words": ["oku", "kaidan", "abunai"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "hendy", "text": "次は、立て札を 置きます。" },
         { "t": "say", "who": "hendy", "text": "どこなら、たくさんの 人が 読みますか。" },
         { "t": "say", "who": "hendy", "text": "置くと、通る 人の 数が 出ます。" },

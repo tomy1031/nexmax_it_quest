@@ -24,7 +24,7 @@
       "spawn": "elevator",
       "words": ["kankyo", "error", "tamesu"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "明日から Aobaの 仕事です。" },
         {
           "t": "say",
@@ -107,7 +107,7 @@
       "spawn": "elevator",
       "words": ["shitsumon", "error"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "dev-screen" },
         {
           "t": "say",
@@ -196,7 +196,7 @@
       "spawn": "elevator",
       "words": ["kaiketsu", "tamesu"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",

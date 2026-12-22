@@ -1,9 +1,10 @@
 import { useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useGame } from "@/lib/store";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
+import { useWornAvatar } from "@/stages/wear";
 import { Chibi, type ChibiFeet, type ChibiMotion } from "@/three/Chibi";
 import { insideWalk, useLayout } from "@/three/layout";
 import { placePlayer, player, walkTo } from "@/three/player";
@@ -21,14 +22,8 @@ export function Player() {
   const group = useRef<THREE.Group>(null);
   const motion = useRef<ChibiMotion>("idle");
   const feet = useRef<ChibiFeet>({ floor: null, socks: false });
-  const saved = useGame((s) => s.avatar);
-  // 台本の wear の style（SES の 現場の ビジネスカジュアル など）は、この ステージの 間だけ 着る
-  const styleOverride = usePlay((s) => s.casualStyle);
-  const avatar = useMemo(
-    () =>
-      styleOverride && saved.outfit === "casual" ? { ...saved, casualStyle: styleOverride } : saved,
-    [saved, styleOverride],
-  );
+  // 台本の wear（スーツの 日・仕事の 日 など）は、この ステージの 間だけ 着る
+  const avatar = useWornAvatar();
   const spawn = usePlay((s) => s.spawn);
   const sceneKey = usePlay((s) => s.sceneKey);
   const showPlayer = useLayout((s) => s.showPlayer);
