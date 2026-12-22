@@ -100,12 +100,12 @@ function PracticePage({ file }: { file: PracticeFile }) {
           <p className="text-ink text-lg leading-[2.1] font-extrabold">
             👂 <GlossText text={file.focus} />
           </p>
-          <p className="text-cocoa text-sm leading-[2] font-bold">
+          <p className="text-cocoa text-sm leading-[2] font-bold max-md:hidden">
             <RubyText text={t("listenList.fromStage", { stage: stageLabelOf(file) })} />{" "}
             <RubyText text={t("listenList.how")} />
           </p>
           <ul
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex flex-wrap items-center gap-1.5 max-md:hidden"
             aria-label={t("listenList.lines")}
             data-testid="listen-bests"
           >

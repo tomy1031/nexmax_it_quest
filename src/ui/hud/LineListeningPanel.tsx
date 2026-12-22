@@ -500,9 +500,10 @@ function LinesRun({
   return (
     <>
       <Dock>
-        <div className="flex h-[46vh] max-h-[340px] min-h-[300px] w-full gap-3">
+        {/* せまい 画面では たてに 積む（上に 虫食いの 文、下に 打つ 所） */}
+        <div className="flex h-[46vh] max-h-[340px] min-h-[300px] w-full gap-3 max-md:h-auto max-md:max-h-[64dvh] max-md:flex-col-reverse max-md:justify-end max-md:overflow-y-auto">
           <section
-            className="glass-rainbow pop text-ink relative flex w-[42%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[26px] px-4 py-2.5"
+            className="glass-rainbow pop text-ink relative flex w-[42%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[26px] px-4 py-2.5 max-md:w-full max-md:shrink-0"
             data-testid="lines-memo"
           >
             <div className="flex items-center gap-2">
@@ -582,7 +583,7 @@ function LinesRun({
             )}
           </section>
           <section
-            className="glass-rainbow pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[26px] px-4 py-2.5"
+            className="glass-rainbow pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[26px] px-4 py-2.5 max-md:min-h-[190px] max-md:flex-none"
             data-testid={`lines-stage-${phase}`}
           >
             <StageTabs phase={phase} hasAction={Boolean(work.action)} />
@@ -590,7 +591,7 @@ function LinesRun({
               <>
                 <div className="cream-box flex min-h-0 flex-1 flex-col justify-center rounded-2xl px-4 py-2">
                   <p
-                    className="text-cocoa text-[1.6rem] leading-[2.3] font-extrabold whitespace-pre-wrap"
+                    className="text-cocoa text-[1.6rem] leading-[2.3] font-extrabold whitespace-pre-wrap max-md:text-xl"
                     data-testid="lines-cloze"
                   >
                     <ClozeLine
