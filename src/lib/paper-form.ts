@@ -14,6 +14,8 @@ export interface FormField {
   /** 欄の 見出しと 小さい 説明。 */
   label: UiKey;
   hint: UiKey;
+  /** 先に 書いて ある 文字（前の 申込書で 書いた 住所を 写す。足りない 所だけ 自分で 書く）。 */
+  initial?: UiKey;
   check: (text: string) => FieldResult;
 }
 

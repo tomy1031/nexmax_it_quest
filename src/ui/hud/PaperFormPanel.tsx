@@ -18,7 +18,11 @@ const PRIVATE_FIELDS = new Set(["name", "kana", "birth"]);
  */
 export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => void }) {
   const spec = formOf(mode);
-  const [texts, setTexts] = useState<Record<string, string>>({});
+  // 前の 申込書で 書いた 文字を 先に 入れて おく 欄（銀行の 住所: 部屋の 番号だけ 自分で 足す）
+  const [initial] = useState<Record<string, string>>(() =>
+    Object.fromEntries(spec.fields.flatMap((f) => (f.initial ? [[f.id, t(f.initial)]] : []))),
+  );
+  const [texts, setTexts] = useState<Record<string, string>>(initial);
   const [result, setResult] = useState<Record<string, FieldResult> | null>(null);
   const passed = result ? allPassed(result) : false;
 
@@ -174,7 +178,9 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
             type="button"
             className="btn btn-primary ml-auto min-h-12 px-6 text-lg"
             onClick={check}
-            disabled={spec.fields.every((f) => !(texts[f.id] ?? "").trim())}
+            disabled={spec.fields.every(
+              (f) => !(texts[f.id] ?? "").trim() || (texts[f.id] ?? "") === (initial[f.id] ?? ""),
+            )}
             data-testid="yform-check"
           >
             <RubyText text={t(spec.submit ?? "yform.submit")} />

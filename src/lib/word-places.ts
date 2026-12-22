@@ -116,6 +116,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "train-chuo-night": "station",
   "hommachi-night": "station",
   "hommachi-midosuji-night": "station",
+  "hommachi-midosuji-last": "station",
   "train-midosuji-night": "station",
   "tennoji-night": "station",
   "home-rain": "town",
