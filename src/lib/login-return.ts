@@ -40,7 +40,8 @@ export function safeLoginDestination(path: string, search = ""): LoginDestinatio
   if (path === "/admin" || path === "/admin/jiko" || path === "/admin/live-review") {
     return { path, kind: "teacher" };
   }
-  if (path === "/dive" || path === "/stages") return { path, kind: "student" };
+  if (path === "/dive" || path === "/stages" || path === "/listen")
+    return { path, kind: "student" };
   const params = new URLSearchParams(search);
   const from = params.get("from");
   const query = (allowed: boolean) =>

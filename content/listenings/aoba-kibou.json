@@ -1,0 +1,254 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §8）。ミーティングの 録音を もう 一度 聞く。聞いた「必ず」「できれば」「相談中」で、すぐ あとの 白板の カードを 分ける。",
+  "id": "aoba-kibou",
+  "title": "山本社長の 希望",
+  "focus": "必ず いる 物は 何ですか。あとでも いい 物は 何ですか。",
+  "place": {
+    "stage": "aoba-seiri",
+    "week": 12,
+    "kind": "irai"
+  },
+  "participants": [
+    {
+      "id": "yamamoto",
+      "name": "山本社長",
+      "voice": "Kore"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "yamamoto",
+      "text": "応募は、フォームから お願いします。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "2つの 仕事を、紹介して ください。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "給料と 条件は、必ず 書いて ください。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "できれば、緑と 白の 色が いいです。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "プノンペンの 店の 話も、うれしいです。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "英語の ページは、まだ 相談中です。"
+    }
+  ],
+  "keywords": [
+    "応募",
+    "フォーム",
+    "お願い",
+    "2つ",
+    "仕事",
+    "紹介して",
+    "給料",
+    "条件",
+    "必ず",
+    "書いて",
+    "できれば",
+    "緑",
+    "白",
+    "色",
+    "プノンペン",
+    "店",
+    "話",
+    "うれしい",
+    "英語",
+    "ページ",
+    "まだ",
+    "相談中"
+  ],
+  "preOpen": ["ください", "ます", "です"],
+  "sounds": [["2つ", "ふたつ"]],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "応募",
+      "en": "job application"
+    },
+    {
+      "word": "条件",
+      "en": "requirements"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "応募",
+        "en": "job application"
+      },
+      {
+        "word": "条件",
+        "en": "requirements"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "yubin",
+              "label": "手紙",
+              "image": "/img/words/yubin.webp"
+            },
+            {
+              "id": "form",
+              "label": "フォーム",
+              "image": "/img/words/form.webp"
+            },
+            {
+              "id": "denwa",
+              "label": "電話",
+              "image": "/img/words/denwa.webp"
+            }
+          ],
+          "answer": "form"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "hitotsu",
+              "label": "1つの 仕事",
+              "icons": ["🍵"]
+            },
+            {
+              "id": "mittsu",
+              "label": "3つの 仕事",
+              "icons": ["🍵", "🏪", "🚚"]
+            },
+            {
+              "id": "futatsu",
+              "label": "2つの 仕事",
+              "icons": ["🍵", "➕", "🏪"]
+            }
+          ],
+          "answer": "futatsu"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kyuryo",
+              "label": "給料と 条件",
+              "icons": ["💰", "✅"]
+            },
+            {
+              "id": "tenki",
+              "label": "天気と 地図",
+              "icons": ["🌤️", "🗺️"]
+            },
+            {
+              "id": "shashin",
+              "label": "写真と 歌",
+              "icons": ["📷", "🎵"]
+            }
+          ],
+          "answer": "kyuryo"
+        },
+        "action": {
+          "question": "「給料」の カードは、どこに 置きますか。",
+          "options": [
+            {
+              "text": "必ず",
+              "correct": true
+            },
+            {
+              "text": "できれば"
+            },
+            {
+              "text": "あとで"
+            }
+          ],
+          "ok": "正解です。社長は「必ず」と 言いました。",
+          "ng": "不正解です。社長は「必ず」と 言いました。"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "aka",
+              "label": "赤と 黒",
+              "icons": ["🟥", "⬛"]
+            },
+            {
+              "id": "ao",
+              "label": "青と 黄色",
+              "icons": ["🟦", "🟨"]
+            },
+            {
+              "id": "midori",
+              "label": "緑と 白",
+              "icons": ["🟩", "⬜"]
+            }
+          ],
+          "answer": "midori"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "mise",
+              "label": "プノンペンの 店",
+              "icons": ["🇰🇭", "🏪", "💬"]
+            },
+            {
+              "id": "osaka",
+              "label": "大阪の 駅",
+              "icons": ["🚉", "💬"]
+            },
+            {
+              "id": "yama",
+              "label": "山の 話",
+              "icons": ["⛰️", "💬"]
+            }
+          ],
+          "answer": "mise"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kimaru",
+              "label": "英語の ページに 決まった",
+              "icons": ["🔤", "✅"]
+            },
+            {
+              "id": "sodan",
+              "label": "英語の ページを 相談中",
+              "image": "/img/words/sodanchu.webp"
+            },
+            {
+              "id": "yameru",
+              "label": "英語の ページを やめた",
+              "icons": ["🔤", "❌"]
+            }
+          ],
+          "answer": "sodan"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-aoba-kibou",
+    "title": "山本社長の 希望",
+    "text": "必ず: 応募フォーム・2つの 仕事の 紹介・給料・条件。できれば: 緑と 白の 色・店の 話。相談中: 英語の ページ。"
+  }
+}

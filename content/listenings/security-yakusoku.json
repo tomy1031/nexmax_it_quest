@@ -1,0 +1,237 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §8）。研修の はじめに ヘンディさんが 言う 約束。このあとの 作業（ロック・紙・メール・パスワード）を 自分で する ときに 使う。",
+  "id": "security-yakusoku",
+  "title": "会社の 約束",
+  "focus": "会社の 約束は 5つ です。何と 何ですか。",
+  "place": {
+    "stage": "security",
+    "week": 3,
+    "kind": "setsumei"
+  },
+  "participants": [
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "hendy",
+      "text": "会社の 約束を、5つ 言います。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "席を 立つ ときは、画面を ロックします。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "紙は、引き出しに 入れて ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "怪しい メールは、すぐ 言って ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "パスワードは、だれにも 教えません。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "お客さまの データは、外に 出しません。"
+    }
+  ],
+  "keywords": [
+    "会社",
+    "約束",
+    "5つ",
+    "言います",
+    "席",
+    "立つ",
+    "画面",
+    "ロックします",
+    "紙",
+    "引き出し",
+    "入れて",
+    "怪しい",
+    "メール",
+    "すぐ",
+    "言って",
+    "パスワード",
+    "だれ",
+    "教え",
+    "お客さま",
+    "データ",
+    "外",
+    "出し"
+  ],
+  "preOpen": ["ください", "ません", "ます"],
+  "sounds": [["5つ", "いつつ"]],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "怪しい",
+      "en": "suspicious"
+    },
+    {
+      "word": "引き出し",
+      "en": "drawer"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "怪しい",
+        "en": "suspicious"
+      },
+      {
+        "word": "引き出し",
+        "en": "drawer"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "nomikai",
+              "label": "飲み会",
+              "image": "/img/words/nomikai.webp"
+            },
+            {
+              "id": "yakusoku",
+              "label": "約束",
+              "image": "/img/words/yakusoku.webp"
+            },
+            {
+              "id": "kippu",
+              "label": "切符",
+              "image": "/img/words/kippu.webp"
+            }
+          ],
+          "answer": "yakusoku"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "ake",
+              "label": "画面が 開いた まま",
+              "icons": ["🖥️", "👀"]
+            },
+            {
+              "id": "denwa",
+              "label": "電話を する",
+              "image": "/img/words/denwa.webp"
+            },
+            {
+              "id": "rokku",
+              "label": "画面を ロックする",
+              "image": "/img/words/rokku.webp"
+            }
+          ],
+          "answer": "rokku"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "hikidashi",
+              "label": "引き出しに 入れる",
+              "image": "/img/words/hikidashi.webp"
+            },
+            {
+              "id": "gomi",
+              "label": "ごみ箱に 捨てる",
+              "icons": ["📄", "🗑️"]
+            },
+            {
+              "id": "tsukue",
+              "label": "机の 上に 置く",
+              "icons": ["📄", "🪑"]
+            }
+          ],
+          "answer": "hikidashi"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "osu",
+              "label": "怪しい メールの 中を 押す",
+              "icons": ["📧", "⚠️", "👆"]
+            },
+            {
+              "id": "kesu",
+              "label": "だまって 消す",
+              "icons": ["📧", "🤐", "🗑️"]
+            },
+            {
+              "id": "iu",
+              "label": "怪しい メールを すぐ 言う",
+              "icons": ["📧", "⚠️", "🗣️"]
+            }
+          ],
+          "answer": "iu"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "himitsu",
+              "label": "パスワードを 教えない",
+              "icons": ["🔑", "🤫"]
+            },
+            {
+              "id": "miseru",
+              "label": "パスワードを 見せる",
+              "icons": ["🔑", "👥"]
+            },
+            {
+              "id": "haru",
+              "label": "パスワードを 貼る",
+              "image": "/img/words/fusen.webp"
+            }
+          ],
+          "answer": "himitsu"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "mochidasu",
+              "label": "データを 外に 持って いく",
+              "image": "/img/words/mochidasu.webp"
+            },
+            {
+              "id": "dasanai",
+              "label": "データを 外に 出さない",
+              "icons": ["💾", "🏢", "🔒"]
+            },
+            {
+              "id": "okuru",
+              "label": "データを 友だちに 送る",
+              "icons": ["💾", "📨", "🧑‍🤝‍🧑"]
+            }
+          ],
+          "answer": "dasanai"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-security-yakusoku",
+    "title": "会社の 5つの 約束",
+    "text": "①席を 立つ ときは 画面を ロック ②紙は 引き出しに 入れる ③怪しい メールは すぐ 言う ④パスワードは 教えない ⑤お客さまの データは 外に 出さない"
+  }
+}

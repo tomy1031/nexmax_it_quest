@@ -38,6 +38,7 @@ const JikoTimeScreen = lazy(() =>
 );
 // 単語 セットと 単語 テスト（授業で 配る 20語。docs/design/04_ことばと読む補助.md §12）
 const WordSetsScreen = lazy(() => import("@/app/WordSetsScreen"));
+const ListenScreen = lazy(() => import("@/app/ListenScreen"));
 const SkitScreen = lazy(() => import("@/app/SkitScreen"));
 const HappyoCardScreen = lazy(() => import("@/app/HappyoCardScreen"));
 const KoeTimeScreen = lazy(() =>
@@ -163,6 +164,19 @@ export function App() {
             <SkitScreen />
           </Route>
           <Route path="/skits/:id">{(params) => <SkitScreen skitId={params.id} />}</Route>
+          {/* 聞く 練習（ステージで 聞いた 話を もう 一度 聞いて 打つ。docs/design/16_社長の話.md §11） */}
+          <Route path="/listen">
+            <NeedExperience setup>
+              <ListenScreen />
+            </NeedExperience>
+          </Route>
+          <Route path="/listen/:id">
+            {(params) => (
+              <NeedExperience setup>
+                <ListenScreen listeningId={params.id} />
+              </NeedExperience>
+            )}
+          </Route>
           <Route path="/happyo">
             <HappyoCardScreen />
           </Route>

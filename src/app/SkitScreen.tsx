@@ -1,5 +1,6 @@
 import { Fragment, useState } from "react";
 import { Redirect, useLocation } from "wouter";
+import { ListenWeeks } from "@/app/ListenWeeks";
 import { useSetupComplete } from "@/app/use-setup";
 import type { Skit } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
@@ -98,6 +99,11 @@ function SkitList() {
             </li>
           ))}
         </ul>
+        {/* 週ごとの 聞く 練習（docs/design/16_社長の話.md §11） */}
+        <h2 className="text-ink mt-2 text-xl leading-relaxed font-black">
+          🎧 <RubyText text={t("listenList.hwTitle")} />
+        </h2>
+        <ListenWeeks />
         {/* 第22週の 宿題: チームの 発表で 自分が 言う 文（§15） */}
         <button
           type="button"

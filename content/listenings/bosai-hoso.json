@@ -1,0 +1,232 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §8）。地震の あとの ビルの 放送。聞いた とおりに、階段で 下りて 公園へ 行く。",
+  "id": "bosai-hoso",
+  "title": "ビルの 放送",
+  "focus": "どうやって、どこへ 行きますか。",
+  "place": {
+    "stage": "bosai",
+    "week": 16,
+    "kind": "hoso"
+  },
+  "participants": [
+    {
+      "id": "announce",
+      "name": "アナウンス",
+      "voice": "Aoede"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "announce",
+      "text": "こちらは、ビルの 防災センターです。"
+    },
+    {
+      "speaker": "announce",
+      "text": "大きい 地震が ありました。"
+    },
+    {
+      "speaker": "announce",
+      "text": "エレベーターは、使わないで ください。"
+    },
+    {
+      "speaker": "announce",
+      "text": "階段で、1階へ 下りて ください。"
+    },
+    {
+      "speaker": "announce",
+      "text": "走らないで、ゆっくり 歩いて ください。"
+    },
+    {
+      "speaker": "announce",
+      "text": "外の 公園に 集まって ください。"
+    }
+  ],
+  "keywords": [
+    "こちら",
+    "ビル",
+    "防災センター",
+    "大きい",
+    "地震",
+    "ありました",
+    "エレベーター",
+    "使わない",
+    "階段",
+    "1階",
+    "下りて",
+    "走らない",
+    "ゆっくり",
+    "歩いて",
+    "外",
+    "公園",
+    "集まって"
+  ],
+  "preOpen": ["ください", "ました", "です"],
+  "sounds": [["1階", "いっかい"]],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "防災",
+      "en": "disaster prevention"
+    },
+    {
+      "word": "集まって",
+      "en": "to gather"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "防災",
+        "en": "disaster prevention"
+      },
+      {
+        "word": "集まって",
+        "en": "to gather"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "eki",
+              "label": "駅の 放送",
+              "icons": ["🚉", "📢"]
+            },
+            {
+              "id": "center",
+              "label": "防災センターの 放送",
+              "icons": ["🏢", "📢"]
+            },
+            {
+              "id": "gakko",
+              "label": "学校の 放送",
+              "icons": ["🏫", "📢"]
+            }
+          ],
+          "answer": "center"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kaji",
+              "label": "火事",
+              "icons": ["🔥", "🏢"]
+            },
+            {
+              "id": "ooame",
+              "label": "大雨",
+              "image": "/img/words/ooame.webp"
+            },
+            {
+              "id": "jishin",
+              "label": "地震",
+              "image": "/img/words/jishin.webp"
+            }
+          ],
+          "answer": "jishin"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "dame",
+              "label": "エレベーターを 使わない",
+              "icons": ["🛗", "🚫"]
+            },
+            {
+              "id": "tsukau",
+              "label": "エレベーターを 使う",
+              "icons": ["🛗", "🙆"]
+            },
+            {
+              "id": "denwa",
+              "label": "電話を 使わない",
+              "icons": ["📞", "🚫"]
+            }
+          ],
+          "answer": "dame"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "agaru",
+              "label": "上へ 行く",
+              "icons": ["🏢", "⬆️"]
+            },
+            {
+              "id": "matsu",
+              "label": "部屋で 待つ",
+              "icons": ["🏢", "🪑"]
+            },
+            {
+              "id": "oriru",
+              "label": "階段で 下りる",
+              "image": "/img/words/kaidan.webp"
+            }
+          ],
+          "answer": "oriru"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "aruku",
+              "label": "ゆっくり 歩く",
+              "icons": ["🚶", "🐢"]
+            },
+            {
+              "id": "hashiru",
+              "label": "走る",
+              "icons": ["🏃", "💨"]
+            },
+            {
+              "id": "suwaru",
+              "label": "すわる",
+              "icons": ["🪑"]
+            }
+          ],
+          "answer": "aruku"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "eki",
+              "label": "駅に 行く",
+              "icons": ["🚉", "👥"]
+            },
+            {
+              "id": "koen",
+              "label": "公園に 集まる",
+              "image": "/img/tips/basho-koen.webp"
+            },
+            {
+              "id": "ie",
+              "label": "家に 帰る",
+              "icons": ["🏠"]
+            }
+          ],
+          "answer": "koen"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-bosai-hoso",
+    "title": "ビルの 放送",
+    "text": "エレベーターは 使わない。階段で 1階へ。走らない。外の 公園に 集まる。"
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §8）。雨の 朝の 駅の 放送。聞いた「15分」を、すぐ あとの 会社への 連絡に 書く。",
+  "id": "eki-chien",
+  "title": "駅の 放送",
+  "focus": "どの 電車が、何分 おくれますか。",
+  "place": {
+    "stage": "ame",
+    "week": 4,
+    "kind": "hoso"
+  },
+  "participants": [
+    {
+      "id": "announce",
+      "name": "アナウンス",
+      "voice": "Aoede"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "announce",
+      "text": "お客さまに お知らせします。"
+    },
+    {
+      "speaker": "announce",
+      "text": "大雨の ため、電車が おくれて います。"
+    },
+    {
+      "speaker": "announce",
+      "text": "御堂筋線は、約15分の おくれです。"
+    },
+    {
+      "speaker": "announce",
+      "text": "黄色い 線の 内側で お待ち ください。"
+    },
+    {
+      "speaker": "announce",
+      "text": "足元が ぬれて います。ご注意 ください。"
+    },
+    {
+      "speaker": "announce",
+      "text": "ホームで 走らないで ください。"
+    }
+  ],
+  "keywords": [
+    "お客さま",
+    "お知らせ",
+    "大雨",
+    "電車",
+    "おくれて",
+    "御堂筋線",
+    "約",
+    "15分",
+    "おくれ",
+    "黄色い",
+    "線",
+    "内側",
+    "お待ち",
+    "足元",
+    "ぬれて",
+    "ご注意",
+    "ホーム",
+    "走らない"
+  ],
+  "preOpen": ["ください", "ます", "です"],
+  "sounds": [
+    ["15分", "じゅうごふん"],
+    ["御堂筋線", "みどうすじせん"]
+  ],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "内側",
+      "en": "inside"
+    },
+    {
+      "word": "足元",
+      "en": "at your feet"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "内側",
+        "en": "inside"
+      },
+      {
+        "word": "足元",
+        "en": "at your feet"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "uta",
+              "label": "歌",
+              "icons": ["🎤", "🎶"]
+            },
+            {
+              "id": "hoso",
+              "label": "放送",
+              "icons": ["📢", "🚉"]
+            },
+            {
+              "id": "tenki",
+              "label": "テレビの 天気",
+              "icons": ["📺", "🌤️"]
+            }
+          ],
+          "answer": "hoso"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "yuki",
+              "label": "雪で おくれる",
+              "icons": ["❄️", "🚃", "⏰"]
+            },
+            {
+              "id": "jiko",
+              "label": "地震で 止まる",
+              "image": "/img/words/jishin.webp"
+            },
+            {
+              "id": "ooame",
+              "label": "大雨で おくれる",
+              "image": "/img/words/chien.webp"
+            }
+          ],
+          "answer": "ooame"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "15",
+              "label": "15分",
+              "icons": ["🔴", "🚇", "1️⃣", "5️⃣"]
+            },
+            {
+              "id": "5",
+              "label": "5分",
+              "icons": ["🔴", "🚇", "5️⃣"]
+            },
+            {
+              "id": "50",
+              "label": "50分",
+              "icons": ["🔴", "🚇", "5️⃣", "0️⃣"]
+            }
+          ],
+          "answer": "15"
+        },
+        "action": {
+          "question": "会社に 連絡します。何分 おくれると 書きますか。",
+          "options": [
+            {
+              "text": "5分"
+            },
+            {
+              "text": "15分",
+              "correct": true
+            },
+            {
+              "text": "50分"
+            }
+          ],
+          "ok": "正解です。このあと、会社に 連絡しましょう。",
+          "ng": "不正解です。約15分の おくれです。"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "soto",
+              "label": "線の 外に 出る",
+              "icons": ["🟨", "🧍", "🚃"]
+            },
+            {
+              "id": "isu",
+              "label": "家で 待つ",
+              "icons": ["🏠", "🛋️"]
+            },
+            {
+              "id": "uchi",
+              "label": "線の 内側で 待つ",
+              "icons": ["🧍", "🟨", "🚃"]
+            }
+          ],
+          "answer": "uchi"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "nureru",
+              "label": "足元が ぬれて いる",
+              "icons": ["👟", "💧", "⚠️"]
+            },
+            {
+              "id": "atsui",
+              "label": "足が 熱い",
+              "icons": ["👟", "🔥"]
+            },
+            {
+              "id": "yogore",
+              "label": "手が ぬれて いる",
+              "icons": ["🖐️", "💧"]
+            }
+          ],
+          "answer": "nureru"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "taberu",
+              "label": "食べない",
+              "icons": ["🍙", "🚫"]
+            },
+            {
+              "id": "hashiru",
+              "label": "走らない",
+              "icons": ["🏃", "🚫"]
+            },
+            {
+              "id": "shashin",
+              "label": "写真を 撮らない",
+              "icons": ["📷", "🚫"]
+            }
+          ],
+          "answer": "hashiru"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-eki-chien",
+    "title": "駅の 放送",
+    "text": "大雨で 電車が おくれて いる。御堂筋線は 約15分 おくれ。"
+  }
+}

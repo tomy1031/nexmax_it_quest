@@ -55,6 +55,8 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   nexmax: { geminiVoice: "Zephyr", gender: "f", pitch: 1.12, rate: 0.86 },
   staff: { geminiVoice: "Orus", gender: "m", pitch: 0.92, rate: 0.86 },
   announce: { geminiVoice: "Aoede", gender: "f", pitch: 1.06, rate: 0.86 },
+  // ガイドさん（京都の 神社の 案内。聞く 練習）: 明るく 落ち着いた 女性の 声
+  guide: { geminiVoice: "Leda", gender: "f", pitch: 1.04, rate: 0.85 },
   people: { geminiVoice: "Fenrir", gender: "m", pitch: 0.95, rate: 0.86 },
   yamada: { geminiVoice: "Fenrir", gender: "m", pitch: 0.98, rate: 0.86 },
   tanaka: { geminiVoice: "Orus", gender: "m", pitch: 0.95, rate: 0.86 },

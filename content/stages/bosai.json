@@ -350,19 +350,16 @@
           "id": "chime"
         },
         {
-          "t": "say",
-          "who": "announce",
-          "text": "こちらは、ビルの 防災センターです。"
+          "t": "focus",
+          "target": "listen-bosai-hoso"
         },
         {
-          "t": "say",
-          "who": "announce",
-          "text": "ビルの 安全を 確かめます。"
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "bosai-hoso"
         },
         {
-          "t": "say",
-          "who": "announce",
-          "text": "外の 公園に 集まって ください。"
+          "t": "unfocus"
         },
         {
           "t": "say",

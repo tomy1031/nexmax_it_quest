@@ -1,0 +1,119 @@
+/** 各所の 聞く 練習（docs/design/16_社長の話.md §11）の 教材と 置き場。中心は「聞こえた 言葉を 打つ」こと。 */
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { STAGE_ORDER } from "../src/app/stage-order";
+import { LISTENINGS } from "../src/lib/listening/content";
+import {
+  canOpenPicture,
+  lineFull,
+  linePercent,
+  startLine,
+  submitHeard,
+} from "../src/lib/listening/lines";
+import { canPractice, lineBests, PRACTICES, practiceWeeks } from "../src/lib/listening/practice";
+import { voiceProfileFor } from "../src/lib/speaker-voices";
+import { LISTEN_SPOTS, listenBoard, listenIdOf, listenShot } from "../src/stages/listen-spots";
+
+type Beat = { t: string; id?: string; mode?: string; target?: string };
+const stageOf = (id: string) =>
+  JSON.parse(readFileSync(`content/stages/${id}.json`, "utf8")) as {
+    sections: { beats: Beat[] }[];
+  };
+
+describe("各所の 聞く 練習の 教材", () => {
+  it("一覧に 社長の 話と 15本が ある", () => {
+    expect(PRACTICES).toHaveLength(16);
+  });
+
+  it.each(PRACTICES.map((f) => [f.id, f] as const))(
+    "%s: どの 文も 打って 100％に できる",
+    (_, f) => {
+      f.script.forEach((l, i) => {
+        const fresh = startLine(f, i);
+        // 打つ 前は 絵が 開かない（選ぶだけで 進めない）
+        expect(canOpenPicture(linePercent(fresh), f.lines.unlockRate, false)).toBe(false);
+        const { state } = submitHeard(fresh, l.text);
+        expect(lineFull(state), l.text).toBe(true);
+      });
+    },
+  );
+
+  it.each(PRACTICES.filter((f) => f.id !== "shacho-speech").map((f) => [f.id, f] as const))(
+    "%s: 5〜7文・30字まで・「どうする？」は 2問まで",
+    (_, f) => {
+      expect(f.script.length).toBeGreaterThanOrEqual(5);
+      expect(f.script.length).toBeLessThanOrEqual(7);
+      for (const l of f.script) expect([...l.text].length, l.text).toBeLessThanOrEqual(30);
+      expect(f.lines.works.filter((w) => w.action).length).toBeLessThanOrEqual(2);
+    },
+  );
+
+  it("声は 話す 人の 割り当てと 同じ（前もって 作った 音声が 見つかる）", () => {
+    for (const f of PRACTICES)
+      for (const p of f.participants)
+        expect(p.voice, `${f.id} の ${p.id}`).toBe(voiceProfileFor(p.id).geminiVoice);
+  });
+
+  it("書いて ある ステージの 台本に その 練習が あり、直前に 見せ方（focus）が ある", () => {
+    for (const f of PRACTICES) {
+      const beats = stageOf(f.place.stage).sections.flatMap((s) => s.beats);
+      const at = beats.findIndex((b) => b.t === "panel" && b.mode === f.id);
+      expect(at, f.id).toBeGreaterThan(0);
+      if (f.id === "shacho-speech") continue;
+      expect(beats[at - 1]).toEqual({ t: "focus", target: `listen-${f.id}` });
+      expect(LISTEN_SPOTS[f.id], f.id).toBeDefined();
+      expect(STAGE_ORDER.some((s) => s.save === f.place.stage)).toBe(true);
+    }
+  });
+
+  it("台本の listening-lines は 全部 一覧に 出る（置き場を 書き忘れない）", () => {
+    const ids = readdirSync("content/stages").flatMap((n) =>
+      stageOf(n.replace(".json", ""))
+        .sections.flatMap((s) => s.beats)
+        .filter((b) => b.t === "panel" && b.id === "listening-lines")
+        .map((b) => b.mode!),
+    );
+    for (const id of ids) expect(LISTENINGS[id]?.place, id).toBeDefined();
+  });
+});
+
+describe("一覧の 計算", () => {
+  const f = PRACTICES.find((x) => x.id === "eki-chien")!;
+  it("ステージを 終えたか、一度でも 打ったら 聞ける", () => {
+    expect(canPractice(f, {}, {})).toBe(false);
+    expect(canPractice(f, { ame: { cleared: true } }, {})).toBe(true);
+    expect(canPractice(f, {}, { "eki-chien": { 0: { best: 20 } } })).toBe(true);
+  });
+  it("文ごとの ％は、まだの 文が 0", () => {
+    expect(lineBests(f, { 1: { best: 80 } })).toEqual([0, 80, 0, 0, 0, 0]);
+  });
+  it("週の 順に まとまる", () => {
+    const weeks = practiceWeeks().map((w) => w.week);
+    expect(weeks).toEqual([...weeks].sort((a, b) => a - b));
+    expect(new Set(weeks).size).toBe(weeks.length);
+  });
+});
+
+describe("3D の 見せ方", () => {
+  const base = {
+    pos: [0, 1.5, 4] as [number, number, number],
+    look: [0, 1.5, 0] as [number, number, number],
+    fov: 50,
+  };
+  it("focus の 名前から id を 取る", () => {
+    expect(listenIdOf("listen-eki-chien")).toBe("eki-chien");
+    expect(listenIdOf("hendy")).toBeNull();
+  });
+  it("見る 所を 下げて 話す 人を 上へ よせ、板は カメラの 前に 立つ", () => {
+    const shots = { hendy: base };
+    const shot = listenShot("listen-security-yakusoku", shots)!;
+    expect(shot.pos).toEqual(base.pos);
+    expect(shot.look[1]).toBeLessThan(1.5);
+    const board = listenBoard("security-yakusoku", shots)!;
+    expect(board.pos[2]).toBeLessThan(4);
+    expect(board.pos[1] - board.height / 2).toBeGreaterThan(0);
+    // もとの アップが 無い 場面では 出さない
+    expect(listenShot("listen-security-yakusoku", {})).toBeUndefined();
+    expect(listenBoard("security-yakusoku", {})).toBeNull();
+  });
+});

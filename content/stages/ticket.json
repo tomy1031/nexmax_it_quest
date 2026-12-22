@@ -119,24 +119,17 @@
           "id": "chorei"
         },
         {
-          "t": "say",
-          "who": "hendy",
-          "text": "今日 する 仕事を、1文で 言います。"
+          "t": "focus",
+          "target": "listen-chorei-yotei"
         },
         {
-          "t": "say",
-          "who": "hendy",
-          "text": "わたしは 今日、カートの コードを レビューします。"
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "chorei-yotei"
         },
         {
-          "t": "say",
-          "who": "okuda",
-          "text": "わたしは 今日、カートの ボタンの テストを 書きます。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "%nickname%さんには、注文の 画面の バグを お願いします。"
+          "t": "focus",
+          "target": "irai-hendy"
         },
         {
           "t": "say",

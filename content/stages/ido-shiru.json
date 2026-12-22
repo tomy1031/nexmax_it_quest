@@ -44,7 +44,9 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "matsui", "text": "みなさん、おはようございます。" },
-        { "t": "say", "who": "matsui", "text": "次は、自分たちの サービスです。" },
+        { "t": "focus", "target": "listen-ido-shacho" },
+        { "t": "panel", "id": "listening-lines", "mode": "ido-shacho" },
+        { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "働き方を 思い出しましょう。" },
         {
           "t": "dream",
@@ -57,9 +59,6 @@
         },
         { "t": "say", "who": "hendy", "text": "SESと 受託は、もう 体験しました。" },
         { "t": "say", "who": "hendy", "text": "3つ目は、自社開発です。" },
-        { "t": "say", "who": "hendy", "text": "自分たちの サービスを 作ります。" },
-        { "t": "say", "who": "hendy", "text": "うちの サービスは IDOです。" },
-        { "t": "say", "who": "hendy", "text": "観光の アプリです。" },
         {
           "t": "dream",
           "title": "IDO の 使い方",
@@ -70,7 +69,6 @@
             { "text": "地図が 開く", "icon": "🗺️" }
           ]
         },
-        { "t": "say", "who": "hendy", "text": "観光客が、スマホで 使います。" },
         { "t": "say", "who": "hendy", "text": "アプリを 入れなくて いいです。" },
         { "t": "tip", "id": "ido-name" },
         { "t": "tip", "id": "ido-rei" },

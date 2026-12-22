@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -90,6 +90,12 @@ async function runToEnd(page: Page, tag: string, live: boolean): Promise<Run> {
     if (p.wordCheck) {
       await quest(page, "closeWords");
       await page.waitForTimeout(200);
+      continue;
+    }
+    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      await page.waitForTimeout(300);
       continue;
     }
     if (p.panel) {

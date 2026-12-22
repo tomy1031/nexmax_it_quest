@@ -98,9 +98,17 @@
           "text": "では、セキュリティの 研修を 始めます。"
         },
         {
-          "t": "say",
-          "who": "hendy",
-          "text": "お客さまの データを 守る 仕事です。やって 覚えます。"
+          "t": "focus",
+          "target": "listen-security-yakusoku"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "security-yakusoku"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
         },
         {
           "t": "say",
@@ -118,7 +126,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "ポスターが、今日の 約束です。「なぜ？」も 押せます。"
+          "text": "約束は、ポスターにも あります。「なぜ？」も 押せます。"
         },
         {
           "t": "unfocus"

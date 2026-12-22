@@ -110,6 +110,9 @@ function styleHintFor(who: string | undefined, voice: string): string {
   if (who === "matsui") {
     return "穏やかで落ち着いた社長の声で、はっきりとゆっくり読みます。";
   }
+  if (who === "announce") {
+    return "駅やお店の案内放送のような落ち着いた声で、はっきりとゆっくり読みます。";
+  }
   if (who === "nexmax") {
     return "明るく親しみやすい案内役の声で、はっきりと少しゆっくり読みます。";
   }

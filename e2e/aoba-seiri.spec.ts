@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 import { fixtureUser } from "../scripts/playwright_auth_fixture.mjs";
 
@@ -255,6 +255,12 @@ test("整理と 見積もりの ステージを 最初から 最後まで 通す
       await page.waitForTimeout(200);
       continue;
     }
+    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      await page.waitForTimeout(300);
+      continue;
+    }
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
@@ -402,6 +408,12 @@ test("ステージ3の 保存が あると、カードの「聞いた 人」が 
     if (p.wordPreview) {
       await passWordPreview(page);
       await page.waitForTimeout(200);
+      continue;
+    }
+    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      await page.waitForTimeout(300);
       continue;
     }
     if (p.panel) {

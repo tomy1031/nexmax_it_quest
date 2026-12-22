@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { micReady, passWordPreview, tapMic } from "./helpers";
+import { micReady, passListening, passWordPreview, tapMic } from "./helpers";
 
 /**
  * 第2週の ケース「はじめての チケット」（docs/design/20_はじめてのチケット.md）を 最初から 最後まで 通す。
@@ -333,6 +333,12 @@ async function run(page: Page, voice: boolean, from?: string) {
     if (p.wordCheck) {
       await quest(page, "closeWords");
       await page.waitForTimeout(200);
+      continue;
+    }
+    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      await page.waitForTimeout(300);
       continue;
     }
     if (p.panel) {

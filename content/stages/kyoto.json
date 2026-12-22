@@ -305,7 +305,20 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "鳥居は、神社の 入口です。"
+          "text": "ガイドさんの 案内を 聞きましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-inari-guide"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "inari-guide"
+        },
+        {
+          "t": "focus",
+          "target": "torii-big"
         },
         {
           "t": "choice",

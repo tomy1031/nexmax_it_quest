@@ -734,14 +734,22 @@
           "text": "あーーん。"
         },
         {
-          "t": "say",
-          "who": "doctor",
-          "text": "のどが 赤いですね。風邪でしょう。"
+          "t": "focus",
+          "target": "listen-isha-setsumei"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "isha-setsumei"
+        },
+        {
+          "t": "focus",
+          "target": "doctor"
         },
         {
           "t": "say",
           "who": "doctor",
-          "text": "薬を 出します。処方せんを 出しますね。"
+          "text": "薬の 処方せんを 出しますね。"
         },
         {
           "t": "say",

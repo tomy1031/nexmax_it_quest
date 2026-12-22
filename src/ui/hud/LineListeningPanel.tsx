@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import type { LinePictureOption, ListeningFile, ListeningLines } from "@/content/schema";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { logAnswer, logInput } from "@/lib/answers";
+import type { AnswerInput } from "@/lib/answers-rules";
 import { fetchListenUnlock } from "@/lib/app-settings";
 import { playSfx } from "@/lib/audio";
 import { hiddenKeywords, keywordHint, lineStarts, newlyRevealed } from "@/lib/listening/checks";
@@ -30,6 +31,7 @@ import { TRUST_GAIN } from "@/lib/trust-cup-rules";
 import { matchesUnlockWord } from "@/lib/unlock-word";
 import type { ListeningState } from "@/lib/listening/checks";
 import { usePlay } from "@/stages/play-store";
+import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { ClockFace, TrustCup } from "@/ui/TrustCup";
 import {
@@ -46,6 +48,15 @@ import {
 /** 先生の パスワード（言葉）。この ページを 開いて いる 間だけ 覚える（保存は しない）。 */
 let rememberedKey = "";
 
+/** 一覧の くり返しの 速さ（ふつう → 速い）。 */
+const PRACTICE_SPEEDS = [
+  { rate: 1, key: "listen.speed100" },
+  { rate: 1.15, key: "listen.speed115" },
+  { rate: 1.3, key: "listen.speed130" },
+] as const;
+/** 一覧の くり返しの 答えの 置き場（先生の 画面の「聞く 練習の 一覧」）。 */
+const PRACTICE_WHERE = { stageId: "listen", sectionId: "practice" };
+
 type Phase = "intro" | "hear" | "picture" | "action" | "done" | "finish";
 
 /**
@@ -53,45 +64,57 @@ type Phase = "intro" | "hear" | "picture" | "action" | "done" | "finish";
  * ① 聞こえた 言葉を 書く（％）→ ② 50％を こえたら（または 先生の パスワード）同じ 文を 聞いて 絵を えらぶ
  * → ③ 意味の ある 文だけ 行動を えらぶ → 次の 文へ（同じ 文で 100％を めざしても よい）。
  * 3D の 大きな 画面と 話す 人の 動きは useListeningStage を 読む（ListeningBoard3D）。
+ *
+ * practice: 「聞く 練習」の 一覧（/listen）で くり返す とき。毎回 はじめから 打つ（前に 打った 言葉は 出さない）。
+ * 速さは ふつう → 速い。いちばん 高い ％だけ 端末に 残す。メモは 足さない。
  */
 export function LineListeningPanel({
   listeningId,
   onDone,
+  practice = false,
 }: {
   listeningId: string;
   onDone: () => void;
+  practice?: boolean;
 }) {
   const file = LISTENINGS[listeningId];
   if (!file?.lines) return null;
-  return <LinesRun key={file.id} file={file} lines={file.lines} onDone={onDone} />;
+  return (
+    <LinesRun key={file.id} file={file} lines={file.lines} onDone={onDone} practice={practice} />
+  );
 }
 
 function LinesRun({
   file,
   lines,
   onDone,
+  practice,
 }: {
   file: ListeningFile;
   lines: ListeningLines;
   onDone: () => void;
+  practice: boolean;
 }) {
   const [, navigate] = useLocation();
   const total = file.script.length;
   const texts = useMemo(() => file.script.map((l) => l.text), [file]);
   const starts = useMemo(() => lineStarts(texts), [texts]);
   const saves = useLineSaves.getState();
-  const [progress, setProgress] = useState<Record<number, LineProgress>>(
-    () => saves.progress[file.id] ?? {},
+  const [progress, setProgress] = useState<Record<number, LineProgress>>(() =>
+    practice ? {} : (saves.progress[file.id] ?? {}),
   );
   const [inputs, setInputs] = useState<string[][]>(() =>
-    texts.map((_, i) => saves.inputs[`${file.id}#${i}`] ?? []),
+    texts.map((_, i) => (practice ? [] : (saves.inputs[`${file.id}#${i}`] ?? []))),
   );
   const [states, setStates] = useState<ListeningState[]>(() =>
-    texts.map((_, i) => startLine(file, i, saves.inputs[`${file.id}#${i}`] ?? [])),
+    texts.map((_, i) =>
+      startLine(file, i, practice ? [] : (saves.inputs[`${file.id}#${i}`] ?? [])),
+    ),
   );
   const [cur, setCur] = useState(() => Math.min(nextLine(lines, progress), total - 1));
   const [phase, setPhase] = useState<Phase>("intro");
-  const [rate, setRate] = useState(0.85);
+  const speeds = practice ? PRACTICE_SPEEDS : SPEEDS;
+  const [rate, setRate] = useState<number>(practice ? 1 : 0.85);
   const [playing, setPlaying] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [voiceErr, setVoiceErr] = useState<VoiceErr | null>(null);
@@ -108,9 +131,27 @@ function LinesRun({
   const patch = useCallback(
     (i: number, p: Partial<LineProgress>) => {
       setProgress((all) => ({ ...all, [i]: { ...all[i], ...p } }));
-      useLineSaves.getState().patch(file.id, i, p);
+      if (!practice) {
+        useLineSaves.getState().patch(file.id, i, p);
+        return;
+      }
+      // 一覧の くり返し: いちばん 高い ％だけ 残す（ステージの つづきの 場所は 変えない）
+      const saved = useLineSaves.getState().progress[file.id]?.[i]?.best ?? 0;
+      if ((p.best ?? 0) > saved) useLineSaves.getState().patch(file.id, i, { best: p.best });
     },
-    [file.id],
+    [file.id, practice],
+  );
+  /** 記録の 置き場（一覧の くり返しは ステージの 外）。 */
+  const log = useCallback(
+    (a: AnswerInput) => logAnswer(practice ? { ...a, where: PRACTICE_WHERE } : a),
+    [practice],
+  );
+  /** コップ（入社式の 信頼）が ある 練習だけ、水を 入れる。 */
+  const trust = useCallback(
+    (key: string, amount: number) => {
+      if (lines.cupAt !== undefined && !practice) addTrust(key, amount);
+    },
+    [lines.cupAt, practice],
   );
 
   // ── 3D と 分ける 様子 ──
@@ -213,10 +254,10 @@ function LinesRun({
       setCur(i);
       setPhase("hear");
       // 「信頼 ゼロから スタート」の 文で、空の コップを 出す
-      if (lines.cupAt !== undefined && i >= lines.cupAt) beginTrust();
+      if (!practice && lines.cupAt !== undefined && i >= lines.cupAt) beginTrust();
       void play(i);
     },
-    [lines.cupAt, play],
+    [lines.cupAt, play, practice],
   );
 
   // ── ① 書いた 文を 入れる ──
@@ -241,7 +282,7 @@ function LinesRun({
       if (accepted.length) {
         const list = [...inputs[cur]!, ...accepted];
         setInputs((all) => all.map((x, i) => (i === cur ? list : x)));
-        useLineSaves.getState().setInputs(file.id, cur, list);
+        if (!practice) useLineSaves.getState().setInputs(file.id, cur, list);
       }
       if (opened.length) {
         setStage({
@@ -253,8 +294,8 @@ function LinesRun({
       // 100％に なった: コップに 少し 多く 入る
       if (lineFull(next) && !lineFull(before)) {
         playSfx("cheer");
-        addTrust(`lines:${file.id}:${cur}:full`, TRUST_GAIN.full);
-        logAnswer({
+        trust(`lines:${file.id}:${cur}:full`, TRUST_GAIN.full);
+        log({
           kind: "listen",
           itemId: `listen:${file.id}:line:${cur}`,
           label: texts[cur]!,
@@ -265,13 +306,27 @@ function LinesRun({
       const hit = entries.some((e) => HIT_KINDS.has(e.kind));
       return { hit, entries };
     },
-    [states, cur, inputs, file.id, starts, progress, patch, texts, setStage, writtenOf],
+    [
+      states,
+      cur,
+      inputs,
+      file.id,
+      starts,
+      progress,
+      patch,
+      texts,
+      setStage,
+      writtenOf,
+      practice,
+      log,
+      trust,
+    ],
   );
 
   /** ①から ②へ（％を 先生の 画面に 送る）。 */
   const toPicture = useCallback(() => {
     if (!lineFull(state)) {
-      logAnswer({
+      log({
         kind: "listen",
         itemId: `listen:${file.id}:line:${cur}`,
         label: texts[cur]!,
@@ -281,7 +336,7 @@ function LinesRun({
     }
     setPhase("picture");
     void play(cur);
-  }, [state, file.id, cur, texts, percent, writtenOf, lines.unlockRate, play]);
+  }, [state, file.id, cur, texts, percent, writtenOf, lines.unlockRate, play, log]);
 
   const unlock = useCallback(() => {
     patch(cur, { unlocked: true });
@@ -290,8 +345,9 @@ function LinesRun({
       itemId: `listen:${file.id}:unlock:${cur}`,
       label: t("lines.unlockLabel"),
       answer: texts[cur]!,
+      ...(practice ? { where: PRACTICE_WHERE } : {}),
     });
-  }, [patch, cur, file.id, texts]);
+  }, [patch, cur, file.id, texts, practice]);
 
   const afterPicture = () => (work.action ? setPhase("action") : setPhase("done"));
   const goNext = () => {
@@ -303,11 +359,11 @@ function LinesRun({
   const finish = useCallback(() => {
     stop();
     const list = usePlay.getState().memos;
-    if (!list.some((m) => m.id === file.memo.id))
+    if (!practice && !list.some((m) => m.id === file.memo.id))
       usePlay.setState({ memos: [...list, { ...file.memo }] });
     playSfx("pi");
     onDone();
-  }, [file, stop, onDone]);
+  }, [file, stop, onDone, practice]);
 
   const voiceError = voiceErr && (
     <VoiceError
@@ -360,9 +416,11 @@ function LinesRun({
             <li>
               <StepChip n={2} /> <RubyText text={t("lines.introStep2", { n: lines.unlockRate })} />
             </li>
-            <li>
-              <StepChip n={3} /> <RubyText text={t("lines.introStep3")} />
-            </li>
+            {lines.works.some((w) => w.action) && (
+              <li>
+                <StepChip n={3} /> <RubyText text={t("lines.introStep3")} />
+              </li>
+            )}
           </ol>
           <div className="flex justify-end">
             <button
@@ -437,6 +495,8 @@ function LinesRun({
 
   const open = canOpenPicture(percent, lines.unlockRate, Boolean(prog?.unlocked));
   const done = lineDone(lines, cur, prog);
+  const aimKey: UiKey =
+    lines.cupAt === undefined || practice ? "lines.aimHelpPlain" : "lines.aimHelp";
   return (
     <>
       <Dock>
@@ -458,6 +518,7 @@ function LinesRun({
               cur={cur}
               progress={progress}
               lines={lines}
+              free={practice}
               onPick={(i) => enterHear(i)}
             />
             {voiceError ?? (
@@ -480,7 +541,7 @@ function LinesRun({
                     <RubyText text={t("listen.speed")} />
                   </span>
                   <div className="flex gap-1">
-                    {SPEEDS.map((s) => (
+                    {speeds.map((s) => (
                       <button
                         key={s.rate}
                         type="button"
@@ -546,7 +607,7 @@ function LinesRun({
                     <RubyText
                       text={
                         done
-                          ? t("lines.aimHelp")
+                          ? t(aimKey)
                           : open
                             ? t("lines.openHelp")
                             : t("lines.lockedHelp", { n: lines.unlockRate })
@@ -583,7 +644,7 @@ function LinesRun({
                 text={texts[cur]!}
                 work={work}
                 onAnswer={(ok, pick) => {
-                  logAnswer({
+                  log({
                     kind: "choice",
                     itemId: `listen:${file.id}:picture:${cur}`,
                     label: t("lines.pictureLabel", { text: texts[cur]! }),
@@ -592,7 +653,7 @@ function LinesRun({
                   });
                   if (prog?.picture === undefined) {
                     patch(cur, { picture: ok ? "ok" : "ng" });
-                    if (ok) addTrust(`lines:${file.id}:${cur}:picture`, TRUST_GAIN.picture);
+                    if (ok) trust(`lines:${file.id}:${cur}:picture`, TRUST_GAIN.picture);
                   }
                   playSfx(ok ? "ok" : "pi");
                 }}
@@ -604,7 +665,7 @@ function LinesRun({
                 key={cur}
                 action={work.action}
                 onAnswer={(ok, text) => {
-                  logAnswer({
+                  log({
                     kind: "choice",
                     itemId: `listen:${file.id}:action:${cur}`,
                     label: work.action!.question,
@@ -613,7 +674,7 @@ function LinesRun({
                   });
                   if (prog?.action === undefined) {
                     patch(cur, { action: ok ? "ok" : "ng" });
-                    if (ok) addTrust(`lines:${file.id}:${cur}:action`, TRUST_GAIN.action);
+                    if (ok) trust(`lines:${file.id}:${cur}:action`, TRUST_GAIN.action);
                   }
                   playSfx(ok ? "ok" : "pi");
                 }}
@@ -627,7 +688,7 @@ function LinesRun({
                     ✓ <RubyText text={t("lines.doneTitle")} />
                   </p>
                   <p className="text-ink text-xl leading-[2.3] font-extrabold">
-                    <RubyText text={texts[cur]!} />
+                    <GlossText text={texts[cur]!} />
                   </p>
                   <p className="text-cocoa text-sm leading-[2] font-bold">
                     {lineFull(state) ? (
@@ -635,7 +696,7 @@ function LinesRun({
                         ★ 100%
                       </span>
                     ) : (
-                      <RubyText text={t("lines.aimHelp")} />
+                      <RubyText text={t(aimKey)} />
                     )}
                   </p>
                 </div>
@@ -728,12 +789,15 @@ function Dots({
   cur,
   progress,
   lines,
+  free,
   onPick,
 }: {
   total: number;
   cur: number;
   progress: Record<number, LineProgress>;
   lines: ListeningLines;
+  /** 一覧の くり返し: どの 文からでも 始められる。 */
+  free: boolean;
   onPick: (i: number) => void;
 }) {
   const reach = nextLine(lines, progress);
@@ -744,7 +808,7 @@ function Dots({
       </span>
       {Array.from({ length: total }, (_, i) => {
         const done = lineDone(lines, i, progress[i]);
-        const can = done || i <= reach;
+        const can = free || done || i <= reach;
         return (
           <button
             type="button"
@@ -1022,7 +1086,7 @@ function Challenge({ text, lines }: { text: string; lines: ListeningLines }) {
           {openWord === c.word && (
             <span className="flex items-center gap-1" data-testid="lines-challenge-open">
               ：<RubyText text={c.word} /> = {c.en}
-              <TrustCup level={0} size={26} />
+              {lines.cupAt !== undefined && <TrustCup level={0} size={26} />}
             </span>
           )}
         </button>
@@ -1099,7 +1163,7 @@ function PictureStep({
           className="cream-box text-ink rounded-xl px-3 text-lg leading-[2.2] font-extrabold"
           data-testid="lines-answer-text"
         >
-          <RubyText text={text} />
+          <GlossText text={text} />
         </p>
       )}
     </div>

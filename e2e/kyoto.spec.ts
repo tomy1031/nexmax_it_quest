@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { micReady, passWordPreview } from "./helpers";
+import { micReady, passListening, passWordPreview } from "./helpers";
 
 /**
  * 週末の 京都（伏見稲荷大社。docs/design/13_週ごとの並び.md §6-1）を 最初から 最後まで 通す。
@@ -174,6 +174,12 @@ async function runStage(page: Page, voice: boolean) {
       await page.waitForTimeout(200);
       continue;
     }
+    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      await page.waitForTimeout(300);
+      continue;
+    }
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
@@ -235,7 +241,7 @@ async function runStage(page: Page, voice: boolean) {
       for (const [mark, name] of [
         ["● の 駅に", "hyo"],
         ["掲示板で、乗る", "board"],
-        ["鳥居は、神社の 入口", "torii"],
+        ["ガイドさんの 案内", "torii"],
         ["手順が、札に", "chozu-sign"],
         ["きれいに なりました", "chozu-done"],
         ["まず、お賽銭", "honden"],

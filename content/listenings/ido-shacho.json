@@ -1,0 +1,236 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §8）。松井社長が 自分たちの サービス IDO を 紹介する。作った ときの 細かい いきさつは 確かめて いないので 書かない（働きと ねがいだけ）。このあと、無料の 物語 → チケット → 地図 の 順に 使う。",
+  "id": "ido-shacho",
+  "title": "IDOの 話",
+  "focus": "IDOで、旅の 人は 何が できますか。",
+  "place": {
+    "stage": "ido-shiru",
+    "week": 21,
+    "kind": "setsumei"
+  },
+  "participants": [
+    {
+      "id": "matsui",
+      "name": "松井社長",
+      "voice": "Charon"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "matsui",
+      "text": "次は、自分たちの サービスです。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "名前は IDO。観光の アプリです。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "町の 物語を、旅の 人に 伝えたいです。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "1つ目の 物語は、無料です。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "チケットを 買うと、地図が 開きます。"
+    },
+    {
+      "speaker": "matsui",
+      "text": "今日は、お客さんに なって 使います。"
+    }
+  ],
+  "keywords": [
+    "次",
+    "自分たち",
+    "サービス",
+    "名前",
+    "IDO",
+    "観光",
+    "アプリ",
+    "町",
+    "物語",
+    "旅",
+    "人",
+    "伝えたい",
+    "1つ目",
+    "無料",
+    "チケット",
+    "買う",
+    "地図",
+    "開き",
+    "今日",
+    "お客さん",
+    "使います"
+  ],
+  "preOpen": ["ます", "です"],
+  "sounds": [["1つ目", "ひとつめ"]],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "観光",
+      "en": "sightseeing"
+    },
+    {
+      "word": "物語",
+      "en": "story"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "観光",
+        "en": "sightseeing"
+      },
+      {
+        "word": "物語",
+        "en": "story"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "juta",
+              "label": "たのまれた 仕事",
+              "image": "/img/words/jutakukaihatsu.webp"
+            },
+            {
+              "id": "jisha",
+              "label": "自分たちの サービス",
+              "image": "/img/words/jishakaihatsu.webp"
+            },
+            {
+              "id": "ses",
+              "label": "お客さまの 会社で 働く",
+              "image": "/img/words/ses.webp"
+            }
+          ],
+          "answer": "jisha"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "ryori",
+              "label": "料理の アプリ",
+              "icons": ["📱", "🍳"]
+            },
+            {
+              "id": "okane",
+              "label": "お金の アプリ",
+              "icons": ["📱", "💴"]
+            },
+            {
+              "id": "kanko",
+              "label": "観光の アプリ",
+              "icons": ["📱", "🏯"]
+            }
+          ],
+          "answer": "kanko"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "monogatari",
+              "label": "町の 物語を 伝える",
+              "image": "/img/words/monogatari.webp"
+            },
+            {
+              "id": "kau",
+              "label": "おみやげを 売る",
+              "image": "/img/words/omiyage.webp"
+            },
+            {
+              "id": "shashin",
+              "label": "写真を 撮る",
+              "image": "/img/words/shashin.webp"
+            }
+          ],
+          "answer": "monogatari"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "yuryo",
+              "label": "お金が いる",
+              "image": "/img/words/yuryo.webp"
+            },
+            {
+              "id": "hangaku",
+              "label": "半額",
+              "image": "/img/words/hangaku.webp"
+            },
+            {
+              "id": "muryo",
+              "label": "無料",
+              "image": "/img/words/muryo.webp"
+            }
+          ],
+          "answer": "muryo"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "chizu",
+              "label": "地図が 開く",
+              "icons": ["🎫", "➡️", "🗺️"]
+            },
+            {
+              "id": "doa",
+              "label": "ドアが 開く",
+              "icons": ["🎫", "➡️", "🚪"]
+            },
+            {
+              "id": "uta",
+              "label": "歌が 始まる",
+              "icons": ["🎫", "➡️", "🎵"]
+            }
+          ],
+          "answer": "chizu"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "tsukuru",
+              "label": "プログラムを 書く",
+              "image": "/img/words/code.webp"
+            },
+            {
+              "id": "tsukau",
+              "label": "お客さんに なる",
+              "image": "/img/words/kankokyaku.webp"
+            },
+            {
+              "id": "uru",
+              "label": "店で 売る",
+              "image": "/img/words/tenin.webp"
+            }
+          ],
+          "answer": "tsukau"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-ido-shacho",
+    "title": "IDOの 話",
+    "text": "観光の アプリ。町の 物語を 旅の 人に 伝える。1つ目は 無料。チケットを 買うと 地図が 開く。"
+  }
+}

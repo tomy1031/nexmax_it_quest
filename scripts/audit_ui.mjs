@@ -1008,6 +1008,22 @@ async function main() {
     await page.goto(`${baseUrl}/skits`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="skit-list"]');
     await checkScreen("19h_skits");
+    // 19n・19o. 聞く 練習: 週ごとの 一覧・くり返す 画面（docs/design/16_社長の話.md §11）
+    await page.evaluate(() => {
+      const key = "nexmax-it-quest:game";
+      const g = JSON.parse(localStorage.getItem(key) ?? '{"state":{},"version":3}');
+      g.state.stages = { ...g.state.stages, ame: { ...g.state.stages?.ame, cleared: true } };
+      localStorage.setItem(key, JSON.stringify(g));
+    });
+    await page.goto(`${baseUrl}/listen`, { waitUntil: "load" });
+    await page.waitForSelector('[data-testid="listen-list"]');
+    await checkScreen("19n_listen_list");
+    await page.click('[data-testid="listen-open-eki-chien"]');
+    await page.waitForSelector('[data-testid="lines-start"]');
+    await checkScreen("19o_listen_practice");
+    await page.click('[data-testid="lines-start"]');
+    await page.waitForSelector('[data-testid="lines-stage-hear"]');
+    await checkScreen("19o2_listen_typing");
     await page.goto(`${baseUrl}/skits/nyukan`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="skit-page"]');
     await checkScreen("19i_skit");

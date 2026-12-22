@@ -1,0 +1,255 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §8）。朝礼で、今日の 仕事を 聞く。聞いた ことを、すぐ あとの 朝礼の 発言と チケットで 使う。",
+  "id": "chorei-yotei",
+  "title": "朝礼の 話",
+  "focus": "あなたの 仕事は、どの 画面ですか。いつまでですか。",
+  "place": {
+    "stage": "ticket",
+    "week": 2,
+    "kind": "yotei"
+  },
+  "participants": [
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    },
+    {
+      "id": "okuda",
+      "name": "奥田さん",
+      "voice": "Orus"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "hendy",
+      "text": "朝礼では、今日の 仕事を 話します。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "わたしは、カートの コードを 見ます。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "わたしは、ボタンの テストを 書きます。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "あなたの 仕事は、注文の 画面です。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "合計の 金額が ちがいます。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "金曜日までに 直して ください。"
+    }
+  ],
+  "keywords": [
+    "朝礼",
+    "今日",
+    "仕事",
+    "話します",
+    "カート",
+    "コード",
+    "見ます",
+    "ボタン",
+    "テスト",
+    "書きます",
+    "あなた",
+    "注文",
+    "画面",
+    "合計",
+    "金額",
+    "ちがい",
+    "金曜日まで",
+    "直して"
+  ],
+  "preOpen": ["ください", "ます", "です"],
+  "sounds": [],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "合計",
+      "en": "total"
+    },
+    {
+      "word": "金額",
+      "en": "amount of money"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "合計",
+        "en": "total"
+      },
+      {
+        "word": "金額",
+        "en": "amount of money"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "nomikai",
+              "label": "飲み会",
+              "image": "/img/words/nomikai.webp"
+            },
+            {
+              "id": "chorei",
+              "label": "朝礼",
+              "image": "/img/words/chorei.webp"
+            },
+            {
+              "id": "bento",
+              "label": "お弁当を 食べる",
+              "image": "/img/words/bento.webp"
+            }
+          ],
+          "answer": "chorei"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "densha",
+              "label": "電車",
+              "image": "/img/words/densha.webp"
+            },
+            {
+              "id": "kasa",
+              "label": "傘",
+              "image": "/img/words/kasa.webp"
+            },
+            {
+              "id": "cart",
+              "label": "カート",
+              "image": "/img/words/cart.webp"
+            }
+          ],
+          "answer": "cart"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "test",
+              "label": "ボタンの テスト",
+              "icons": ["🔘", "🧪"]
+            },
+            {
+              "id": "denwa",
+              "label": "電話",
+              "image": "/img/words/denwa.webp"
+            },
+            {
+              "id": "soji",
+              "label": "そうじ",
+              "icons": ["🧹", "🪣"]
+            }
+          ],
+          "answer": "test"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "chizu",
+              "label": "地図の 画面",
+              "icons": ["🗺️", "🖥️"]
+            },
+            {
+              "id": "login",
+              "label": "ログインの 画面",
+              "icons": ["🔑", "🖥️"]
+            },
+            {
+              "id": "chumon",
+              "label": "注文の 画面",
+              "icons": ["🛒", "🖥️"]
+            }
+          ],
+          "answer": "chumon"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "gokei",
+              "label": "合計の 金額",
+              "icons": ["🧾", "💴", "❌"]
+            },
+            {
+              "id": "shashin",
+              "label": "写真が ちがう",
+              "icons": ["📷", "❌"]
+            },
+            {
+              "id": "namae",
+              "label": "名前が ちがう",
+              "icons": ["📛", "❌"]
+            }
+          ],
+          "answer": "gokei"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "getsu",
+              "label": "月曜日",
+              "icons": ["📅", "⬜", "月"]
+            },
+            {
+              "id": "kin",
+              "label": "金曜日",
+              "icons": ["📅", "🟨", "金"]
+            },
+            {
+              "id": "sui",
+              "label": "水曜日",
+              "icons": ["📅", "🟦", "水"]
+            }
+          ],
+          "answer": "kin"
+        },
+        "action": {
+          "question": "朝礼で、今日の 仕事を どう 言いますか。",
+          "options": [
+            {
+              "text": "カートの コードを 見ます。"
+            },
+            {
+              "text": "ボタンの テストを 書きます。"
+            },
+            {
+              "text": "注文の 画面を 直します。",
+              "correct": true
+            }
+          ],
+          "ok": "正解です。聞いた ことを、朝礼で 言いましょう。",
+          "ng": "不正解です。あなたの 仕事は、注文の 画面です。"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-chorei-yotei",
+    "title": "わたしの 仕事（朝礼）",
+    "text": "注文の 画面。合計の 金額が ちがう。金曜日までに 直す。"
+  }
+}

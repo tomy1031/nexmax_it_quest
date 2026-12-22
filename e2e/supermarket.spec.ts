@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { enterPlanetArea, passWordPreview } from "./helpers";
+import { enterPlanetArea, passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -106,6 +106,12 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
     if (p.wordCheck) {
       await quest(page, "closeWords");
       await page.waitForTimeout(200);
+      continue;
+    }
+    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      await page.waitForTimeout(300);
       continue;
     }
     if (p.panel) {
