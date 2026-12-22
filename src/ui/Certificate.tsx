@@ -52,6 +52,7 @@ import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { drawRuby, ensureFont, makeCanvas, roundRect } from "@/factory/text-canvas";
 import { RubyText } from "@/ui/RubyText";
+import { StarRating } from "@/ui/StarRating";
 import { useAvatarPortrait } from "@/ui/use-photo";
 
 const BASE = import.meta.env.BASE_URL;
@@ -281,6 +282,7 @@ export function Certificate({
               className="h-14 w-auto drop-shadow-[0_4px_6px_rgba(166,116,20,0.26)]"
             />
             <p className="text-cocoa/80 text-xs font-extrabold tracking-widest">{date}</p>
+            {progress?.cleared && <StarRating stars={progress.stars ?? 5} testid="cert-stars" />}
           </div>
 
           {/* 右列：氏名・ステージ・本文・きょうのことば（枠なしやわらかパステルタグ）・3Dボタン */}

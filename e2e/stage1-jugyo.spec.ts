@@ -98,6 +98,7 @@ for (const m of MORNING) {
             expect(now).toBe(figure);
           }
         }
+        await page.getByTestId("avatar-cat-outfit").click();
         await page.getByTestId(`avatar-outfit-${m.outfit}`).click();
         await page.waitForTimeout(1200);
         await page.screenshot({ path: `${SHOTS}/dress-avatar-${m.outfit}.png` });
@@ -191,6 +192,7 @@ for (const route of ["mirror", "menu"] as const) {
         await expect(page.getByTestId("avatar-today-note")).toContainText("スーツ");
         tries += 1;
         // 1回目は ふだんの 服を 選んで みる → まだ スーツでは ない、と 言われる
+        await page.getByTestId("avatar-cat-outfit").click();
         await page.getByTestId(`avatar-outfit-${tries === 1 ? "casual" : "suit"}`).click();
         await page.waitForTimeout(600);
         await page.getByTestId("avatar-done").click();

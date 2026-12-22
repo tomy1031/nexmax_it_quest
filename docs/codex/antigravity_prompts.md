@@ -1322,3 +1322,219 @@ Scene: the intern wearing a tool belt uses a GIANT wrench to tighten a broken ge
 Word meaning to show: to check / to make sure - to look carefully to see if something is really true
 Scene: the intern holds a GIANT magnifying glass to a task card, with one eye enlarged comically through the lens. A senior colleague beside him nods with a check mark speech bubble. Question marks above his head turn into a light bulb.
 ```
+
+## 追加（2026-12-22 の画面共有レビュー。ことば 22 件と、週末の予定の絵 1 枚）
+
+共通の絵柄は上の「words」の共通の文を頭に付ける（同じ文は `tools/word_pictures/style.txt`）。
+保存先は `antigravity_out/words/<id>.png`。
+
+### fuku
+
+保存先: `antigravity_out/words/fuku.png`
+
+```text
+Word meaning to show: clothes
+Scene: An open wardrobe bursts like a fountain: shirts, a sweater, trousers and a skirt fly out on hangers. The intern stands in the middle, happily buried in a huge pile of clothes with only the head and one arm sticking out.
+```
+
+### kigaeru
+
+保存先: `antigravity_out/words/kigaeru.png`
+
+```text
+Word meaning to show: to change clothes
+Scene: Three-step comic of one continuous motion: the intern in striped pajamas spins like a whirlwind behind a folding screen and comes out on the other side in a neat navy suit, pajamas still flying in the air. A large curved arrow shows the change.
+```
+
+### jidohanbaiki
+
+保存先: `antigravity_out/words/jidohanbaiki.png`
+
+```text
+Word meaning to show: vending machine
+Scene: A giant friendly vending machine on a Japanese street drops an avalanche of bottles and cans into the arms of the amazed intern who has just put in one giant coin.
+```
+
+### nomimono
+
+保存先: `antigravity_out/words/nomimono.png`
+
+```text
+Word meaning to show: a drink
+Scene: The intern hugs three huge drinks at once: a glass of water, a cup of green tea and a bottle of juice with a straw, drinking from all straws with happy closed eyes.
+```
+
+### atatakai
+
+保存先: `antigravity_out/words/atatakai.png`
+
+```text
+Word meaning to show: a warm drink or food
+Scene: The intern wraps both hands around a giant steaming cup, cheeks rosy, a soft orange glow around them while cold wind blows outside the glow.
+```
+
+### fuyu
+
+保存先: `antigravity_out/words/fuyu.png`
+
+```text
+Word meaning to show: winter
+Scene: The intern wrapped in five scarves like a ball, shivering next to a huge smiling snowman, big snowflakes and bare trees.
+```
+
+### kamisama
+
+保存先: `antigravity_out/words/kamisama.png`
+
+```text
+Word meaning to show: a god of a Japanese shrine
+Scene: A gentle glowing elderly spirit with white robes and a soft halo floats above a small shrine, leaning down to listen while the intern puts both palms together and wishes very hard.
+```
+
+### oshogatsu
+
+保存先: `antigravity_out/words/oshogatsu.png`
+
+```text
+Word meaning to show: New Year's holiday
+Scene: A New Year morning: a huge kadomatsu pine decoration, a stack of two round mochi with an orange on top, a big rising sun, and the intern in the doorway bowing happily.
+```
+
+### omatsuri
+
+保存先: `antigravity_out/words/omatsuri.png`
+
+```text
+Word meaning to show: a festival
+Scene: A summer night festival: a giant taiko drum, rows of red paper lanterns without writing, fireworks, and the intern in a festival jacket beating the drum with enormous energy.
+```
+
+### mon
+
+保存先: `antigravity_out/words/mon.png`
+
+```text
+Word meaning to show: a gate
+Scene: A huge wooden gate with a tiled roof stands wide open at the entrance of a garden; the tiny intern looks up in awe right in the middle of the opening.
+```
+
+### sento
+
+保存先: `antigravity_out/words/sento.png`
+
+```text
+Word meaning to show: a public bath house
+Scene: A neighborhood bath house with a tall chimney puffing steam and a short curtain without writing at the door; neighbors with towels and little buckets line up, the intern first in line.
+```
+
+### ofuro
+
+保存先: `antigravity_out/words/ofuro.png`
+
+```text
+Word meaning to show: a bath
+Scene: The intern sits blissfully in a big round wooden tub up to the shoulders, a tiny folded towel on the head, steam shaped like soft clouds.
+```
+
+### karada
+
+保存先: `antigravity_out/words/karada.png`
+
+```text
+Word meaning to show: the body
+Scene: The intern does a huge stretch in sports clothes, the whole body from head to toes clearly visible, with small sparkles pointing at head, arms, stomach and feet.
+```
+
+### arau
+
+保存先: `antigravity_out/words/arau.png`
+
+```text
+Word meaning to show: to wash
+Scene: The intern scrubs both hands under a tap inside an enormous mountain of soap bubbles, even a bubble on the nose.
+```
+
+### taoru
+
+保存先: `antigravity_out/words/taoru.png`
+
+```text
+Word meaning to show: a towel
+Scene: The intern, hair dripping wet, pulls a comically long fluffy towel around the whole body, water drops flying.
+```
+
+### mukashi
+
+保存先: `antigravity_out/words/mukashi.png`
+
+```text
+Word meaning to show: long ago
+Scene: A giant old hourglass and an open old scroll: out of the scroll appears a sepia-toned scene of people in old Japanese clothes and thatched houses, while the modern intern peeks in from the side.
+```
+
+### zutto
+
+保存先: `antigravity_out/words/zutto.png`
+
+```text
+Word meaning to show: all the time, for a very long time
+Scene: The intern waits under a traffic light that stays red while the sky behind changes from morning sun to sunset to moon; a spider web has grown between the intern and the pole.
+```
+
+### hashira
+
+保存先: `antigravity_out/words/hashira.png`
+
+```text
+Word meaning to show: a pillar or pole
+Scene: The intern hugs a very thick tall red wooden pillar that holds up a roof, arms not reaching around it.
+```
+
+### matsu
+
+保存先: `antigravity_out/words/matsu.png`
+
+```text
+Word meaning to show: to wait
+Scene: The intern stands by a station clock tapping one foot, checking a wristwatch, a long neck stretched comically to look down the road.
+```
+
+### tsugaku
+
+保存先: `antigravity_out/words/tsugaku.png`
+
+```text
+Word meaning to show: commuting to school
+Scene: A cheerful student with a big backpack rides a train toward a school building with a clock, a curved dotted arrow from a small house to the school.
+```
+
+### tanoshimi
+
+保存先: `antigravity_out/words/tanoshimi.png`
+
+```text
+Word meaning to show: looking forward to something
+Scene: The intern hugs a calendar with one day circled by a big heart and bounces in the air, sparkles everywhere, imagining balloons and cake in a thought cloud.
+```
+
+### kaimono
+
+保存先: `antigravity_out/words/kaimono.png`
+
+```text
+Word meaning to show: shopping
+Scene: The intern skips down a shop street carrying an impossibly tall stack of shopping bags and boxes, grinning.
+```
+
+### 週末の予定の絵（描き直し）
+
+今の `public/img/dream/weekend.webp` だけ、ほかの絵とタッチがちがう（3D のねんどのような絵）。絵本風で描き直す。共通の絵柄の文は付けず、下の文だけを使う。
+保存先: `antigravity_out/dream/weekend.png`（できたら 1200×800 の webp にして `public/img/dream/weekend.webp` を上書き）
+
+```text
+Redraw of the "weekend daydream" illustration in the same picture-book style as our vocabulary cards.
+Style: original warm picture-book illustration, hand-painted gouache and colored-pencil texture, soft rounded simple shapes, characters about 3.5 heads tall with small dot eyes and big expressive mouths, gentle pastel palette, light cream paper background with visible paper grain. Not 3D, not glossy, not clay.
+Scene: on the left third, a young IT intern (dark navy business suit, white shirt, red tie, short dark-brown hair, warm light skin) holds up a light-blue IC card and daydreams with sparkling eyes. Three large round thought bubbles in one horizontal row on the right side: (1) a friendly giraffe at a zoo, (2) a plate of hot takoyaki with steam, (3) a bright shopping arcade with shopping bags.
+Layout (important, the app puts labels there): the centers of the three bubbles are at about 39%, 62% and 85% of the image width and about 28% of the height; the bubbles end above 43% of the height; leave the area just under each bubble (around 47% of the height) plain for a label.
+Format: 1536x1024 (3:2). No readable text, letters, numbers, logos or signs with writing.
+```
