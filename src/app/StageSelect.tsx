@@ -1203,14 +1203,14 @@ function StageSelectView() {
                         data-next={hasNext}
                         title={t(area.subKey)}
                         className={`relative flex shrink-0 items-center rounded-full border-2 pt-1.5 pb-1 text-left text-xs font-extrabold transition ${
-                          on ? "gap-1.5 px-2.5" : "gap-1 px-2"
+                          on ? "gap-1.5 px-2.5" : "gap-0.5 pr-2 pl-1"
                         } ${
                           on
                             ? "border-white bg-[#11666b] text-white shadow"
                             : `border-white bg-[#f6fcff] text-[#174e5b] hover:-translate-y-0.5`
                         }`}
                       >
-                        {/* 選んで いない 札は 絵を 小さく し、数を 名前の 下に 置く（8つの 札が 1280 の はばに 入る） */}
+                        {/* 選んで いない 札は 絵を 小さく し、数を 名前の 下に 置く（11の 札が 1280 の はばに 入る） */}
                         <img
                           src={`${BASE}${area.iconImg}`}
                           alt=""
