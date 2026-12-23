@@ -104,6 +104,34 @@ for (const textScale of [1, 1.3]) {
   });
 }
 
+test("着がえの 画面は 右上の ボタンの 下に 入り、「これで 決定」が 切れない", async ({ page }) => {
+  test.setTimeout(4 * 60 * 1000);
+  await open(page);
+  await page.evaluate(() =>
+    (
+      window as unknown as { __quest: { openPanel: (id: string, mode?: string) => void } }
+    ).__quest.openPanel("avatar", "today"),
+  );
+  const editor = page.getByTestId("avatar-editor");
+  await page.getByTestId("avatar-cat-outfit").click();
+  for (const [width, height] of [
+    [1280, 720],
+    [1366, 768],
+    [1920, 1080],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(async () => {
+      const toolbar = (await page.locator("[data-stage-toolbar]").boundingBox())!;
+      const box = (await editor.boundingBox())!;
+      const done = (await page.getByTestId("avatar-done").boundingBox())!;
+      expect(box.y, `着がえ ${width}px`).toBeGreaterThanOrEqual(toolbar.y + toolbar.height);
+      expect(box.y + box.height).toBeLessThanOrEqual(height);
+      expect(done.y + done.height).toBeLessThanOrEqual(box.y + box.height);
+    }).toPass({ timeout: 5000 });
+  }
+});
+
 test("選択肢は 画面の 下に 出て、3D の 看板を かくさない。長い 4つの 答えも 押せる", async ({
   page,
 }) => {

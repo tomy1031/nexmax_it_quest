@@ -177,6 +177,8 @@ export const sceneId = z.enum([
   "nara-eki",
   /** 奈良公園（鹿・注意の 看板・案内の 人・鹿せんべいの 店）と、東大寺の 大仏殿の 中（受付・大仏・数字の 板）。§15。 */
   "nara-koen",
+  /** 川の そばの 桜の 公園（はじめての 週末の 花見。§17。公園は 作り物）。 */
+  "hanami-koen",
   "daibutsu",
   /** 大阪の 駅の 通路（週末の 神戸: 阪急・阪神・JR の 入口。§16）。 */
   "kobe-eki",
@@ -766,8 +768,9 @@ export const foodEntry = z.object({
    * basic・advanced は さくら食堂の メニュー。sample は 食品サンプルの 店（ケースの サンプルから 選ぶ）。
    * izakaya は 飲み会の 大皿（台本の eat で ずかんに 入る）。konbini は コンビニの たなで 選ぶと 入る。
    * shokudo は 社員食堂だけの 料理（日替わり定食。メニューは foodsFile の shokudo）。
+   * hanami は 花見の お菓子（台本の eat で ずかんに 入る。docs/design/13_週ごとの並び.md §17）。
    */
-  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini", "shokudo"]),
+  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini", "shokudo", "hanami"]),
   /** 「調べる」の サイト（content/research.json の food-<research>）。無ければ food-<id>。同じ 料理の 別の 店の 物で 使う。 */
   research: z
     .string()

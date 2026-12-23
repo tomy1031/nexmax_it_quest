@@ -1,3 +1,5 @@
+import { canAppendRomaji, romajiCandidates } from "@/lib/text/romaji";
+import { kanaToRomaji } from "../e2e/kana-romaji";
 import { describe, expect, it } from "vitest";
 import { readingMatches } from "@/lib/text/normalize";
 import {
@@ -150,5 +152,24 @@ describe("単語 テスト（academy と 同じ 形: 1語ごとに 読みを 打
     expect(needsRetry(60)).toBe(false);
     expect(pointsToPass(40)).toBe(20);
     expect(pointsToPass(80)).toBe(0);
+  });
+});
+
+describe("通しのテストが打つローマ字", () => {
+  it("単語セットの全部のことばを、1字ずつ打って正しい読みになる", () => {
+    const wrong: string[] = [];
+    let seen = 0;
+    for (const id of new Set(WORD_SETS.flatMap((s) => s.words.map((w) => w.id)))) {
+      const kana = readingOf(id);
+      // カタカナの ことばは 読みの 問題に 出ない
+      if (!kana || !/^[ぁ-んー]+$/.test(kana)) continue;
+      seen += 1;
+      let raw = "";
+      for (const key of kanaToRomaji(kana)) if (canAppendRomaji(raw, key)) raw += key;
+      if (!romajiCandidates(raw).some((k) => readingMatches(k, kana)))
+        wrong.push(`${kana}: ${raw}`);
+    }
+    expect(wrong).toEqual([]);
+    expect(seen).toBeGreaterThan(100);
   });
 });

@@ -607,7 +607,7 @@ export function AvatarEditor({
 }: {
   mode: "today" | "free";
   onDone: () => void;
-  /** ステージの 中で 出す とき。右上の メニューの ボタンに「おまかせ」が かくれない ように、下に ずらして 低く する。 */
+  /** ステージの 中で 出す とき。右上の ボタンの 下の 帯（Panels が あける --hud-bar）に 入る 高さに する。 */
   underToolbar?: boolean;
 }) {
   const low = useSettings((s) => s.quality === "low");
@@ -615,13 +615,15 @@ export function AvatarEditor({
   const nickname = useGame((s) => s.profile.nickname);
   const setAvatar = useGame((s) => s.setAvatar);
 
-  // どちらの 開き方でも「おすすめ」から（tomy さん 2026-12-22 の 画面共有レビュー）
+  // 広場では、まだ 服を 選んで いない 人は ふだんの 服で 立って いる（src/lib/outfit.ts）。着がえの 画面も 同じ 服から 始める
   const inStage = window.location.pathname.includes("/stage/");
   useEffect(() => {
     const saved = useGame.getState().avatar;
     if (mode === "free" && !inStage && plazaLook(saved) !== saved)
       setAvatar({ outfit: plazaLook(saved).outfit });
   }, [mode, inStage, setAvatar]);
+
+  // どちらの 開き方でも「おすすめ」から（tomy さん 2026-12-22 の 画面共有レビュー）
   const [ready, setReady] = useState(false);
   const [cat, setCat] = useState<Category>("presets");
   const [sub, setSub] = useState<SubTab>("presets");
@@ -880,7 +882,7 @@ export function AvatarEditor({
 
   return (
     <div
-      className={`pop text-ink flex w-full max-w-6xl flex-col gap-3 overflow-hidden rounded-[30px] border-2 border-white bg-[#fffdf6] p-3.5 shadow-[0_18px_55px_#123d5340] md:flex-row md:p-4 ${underToolbar ? "max-h-[92vh] md:mt-[6.75rem] md:max-h-[calc(100vh-8rem)]" : "max-h-[92vh]"}`}
+      className={`pop text-ink flex w-full max-w-6xl flex-col gap-3 overflow-hidden rounded-[30px] border-2 border-white bg-[#fffdf6] p-3.5 shadow-[0_18px_55px_#123d5340] md:flex-row md:p-4 ${underToolbar ? "max-h-[var(--panel-h)]" : "max-h-[92vh]"}`}
       data-testid="avatar-editor"
     >
       {/* 左: どう森ふう パステル着がえスタジオ */}

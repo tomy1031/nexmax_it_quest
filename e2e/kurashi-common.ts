@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
 import { passWordPreview } from "./helpers";
 import { playLines } from "./lines-common";
+import { clickTarget } from "./weekend-common";
 
 /**
  * 生活の ステージ（国際郵便・台風・出張・年末調整。docs/design/25_生活のステージ2.md §4）を 通す 共通の 手順。
@@ -61,6 +62,8 @@ export interface KurashiRun {
   rescue?: string[];
   /** 押して みる「なぜ？」（待って いる 合図 → なぜ？の id）。 */
   whys?: Record<string, string[]>;
+  /** 合図を 送らずに マウスで 押す 物 → 印から 物の まん中までの ずれ。 */
+  real?: Record<string, [number, number, number]>;
   /** ほかの 画面（NMChat など）。 */
   panel?: (page: Page, id: string, mode: string) => Promise<boolean>;
 }
@@ -361,7 +364,22 @@ export async function runKurashi(page: Page, run: KurashiRun): Promise<KurashiRe
           continue;
         }
       }
-      if (w.startsWith("click:")) await quest(page, "emit", w);
+      const at = run.real?.[w];
+      if (at) {
+        await clickTarget(page, w.replace("click:", ""), at);
+        // 歩いて 着くまで 待つ
+        await expect
+          .poll(async () => (await play(page)).waitingFor, { timeout: 60_000 })
+          .not.toBe(w);
+      } else if (w.startsWith("click:")) await quest(page, "emit", w);
+      // おじぎなどは 画面の 下の ボタンを 押す
+      if (w.startsWith("emote:")) {
+        await page.getByTestId(w.replace(":", "-")).click();
+        // 動きが おわって 次へ 進むまで 待つ（動いて いる 間は ボタンが 押せない）
+        await expect
+          .poll(async () => (await play(page)).waitingFor, { timeout: 30_000 })
+          .not.toBe(w);
+      }
       await page.waitForTimeout(120);
       continue;
     }
