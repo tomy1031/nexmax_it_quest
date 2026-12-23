@@ -124,7 +124,7 @@
         },
         {
           "t": "focus",
-          "target": "hendy"
+          "target": "keihi-kiku"
         },
         {
           "t": "say",
@@ -138,15 +138,34 @@
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "よく 聞いて、聞こえた ことを 打ちましょう。",
-          "pose": "listen"
+          "who": "risa",
+          "text": "仕事で 電車に 乗ったら、申請書を 出します。"
         },
-        { "t": "focus", "target": "listen-keihi-dashikata" },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "keihi-dashikata"
+          "t": "say",
+          "who": "risa",
+          "text": "ICカードの 履歴を 見て、書いて ください。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "遊びで 乗った 電車は、出せません。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "タクシーに 乗ったら、領収書を もらって ください。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "来週の 月曜日までに、出して ください。"
+        },
+        {
+          "t": "memo-add",
+          "id": "listen-keihi-dashikata",
+          "title": "経費の 出し方",
+          "text": "申請書を 書く・カードの 履歴を 見る・遊びの 電車は 出せない・タクシーは 領収書を もらう・来週の 月曜日まで"
         },
         {
           "t": "say",

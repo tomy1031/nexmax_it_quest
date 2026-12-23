@@ -104,11 +104,34 @@
           "who": "risa",
           "text": "税金の 話です。ゆっくり 話しますね。"
         },
-        { "t": "focus", "target": "listen-nenmatsu-setsumei" },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "nenmatsu-setsumei"
+          "t": "focus",
+          "target": "kurashi-risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "税金は、毎月の 給料から 引いて います。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "年末調整では、12月に 税金を 計算し直します。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "外国の 家族に、お金を 送って いますか。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "送った 記録を、会社に 出して ください。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "外国語の 紙には、日本語の 訳を つけます。"
         },
         {
           "t": "say",
@@ -126,6 +149,12 @@
           "who": "nexmax",
           "text": "足りない ときは、12月の 給料から 引きます。",
           "pose": "guide"
+        },
+        {
+          "t": "memo-add",
+          "id": "listen-nenmatsu",
+          "title": "年末調整の 説明",
+          "text": "毎月 税金を 引く → 12月に 計算し直す → 多い ときは もどる ことが ある・足りない ときは 引く → 送った 記録と 日本語の 訳を 出す"
         },
         {
           "t": "objective",

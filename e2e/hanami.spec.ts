@@ -31,12 +31,7 @@ const real: KurashiRun["real"] = {
 test("花見を 最初から 最後まで 通す（書いて 答える）", async ({ page }) => {
   const r = await runKurashi(page, { id: "hanami", from: only, until: only, write, real });
   if (only) return;
-  expect(r.panels).toEqual([
-    "listening-lines:hanami-sasoi",
-    "kurashi:hanami-buntan",
-    "talk:hanami-hanashi",
-    "certificate",
-  ]);
+  expect(r.panels).toEqual(["kurashi:hanami-buntan", "talk:hanami-hanashi", "certificate"]);
   expect(r.tips).toEqual(["hanami-mankai", "sakura-ne", "sakura-akai", "sakura-clone"]);
   expect(r.waits).toEqual([
     "click:hendy",

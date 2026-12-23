@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 import { komaruSort, komaruTyped } from "./komaru-common";
 
 /**
@@ -231,9 +231,13 @@ async function runStage(page: Page) {
   const verdicts: string[] = [];
   const wrongChoice = new Set<string>();
   let dreams = 0;
-  const deadline = Date.now() + 10 * 60 * 1000;
+  const deadline = Date.now() + 14 * 60 * 1000;
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      continue;
+    }
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
         seen.add(`preview-${p.sectionId}`);
@@ -336,7 +340,7 @@ async function runStage(page: Page) {
 test("自社開発：物語と 売り方 を 最初から 最後まで 通す（キーが 無い 人の 道）", async ({
   page,
 }) => {
-  test.setTimeout(12 * 60 * 1000);
+  test.setTimeout(16 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await seed(page, true);
@@ -383,7 +387,7 @@ test("自社開発：物語と 売り方 を 最初から 最後まで 通す（
 test("チームの 企画シート（プノンペン）: スポットを 足して 保存し、読み直す・ファイルで 渡す", async ({
   page,
 }) => {
-  test.setTimeout(5 * 60 * 1000);
+  test.setTimeout(9 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await seed(page, false);

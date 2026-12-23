@@ -247,23 +247,34 @@
           "text": "いつ できますか。"
         },
         {
-          "t": "unfocus"
-        },
-        {
-          "t": "focus",
-          "target": "listen-hanko-setsumei"
-        },
-        {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "hanko-setsumei"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
           "t": "focus",
           "target": "tenshu"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "三日で できます。"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "火曜日の 夜 7時に 来て ください。"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "印鑑は、サインと 同じです。"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ほかの 人に 貸さないで ください。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kiku-hanko-setsumei",
+          "title": "はんこの 店の 話",
+          "text": "印鑑は 三日で できる。火曜日の 夜 7時に 取りに 行く。サインと 同じなので、人に 貸さない。"
         },
         {
           "t": "say",

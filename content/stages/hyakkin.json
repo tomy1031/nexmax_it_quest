@@ -150,22 +150,25 @@
           "pose": "cheer"
         },
         {
-          "t": "unfocus"
+          "t": "say",
+          "who": "nexmax",
+          "text": "店の 放送です。傘の 場所を 聞きましょう。"
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "店の 放送です。聞こえた ことを 打ちましょう。",
-          "pose": "listen"
+          "who": "announce",
+          "text": "傘は、3番の 通路に あります。"
         },
         {
-          "t": "focus",
-          "target": "listen-hyakkin-hoso"
+          "t": "say",
+          "who": "announce",
+          "text": "この 店には、300円の 物も あります。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "hyakkin-hoso"
+          "t": "memo-add",
+          "id": "kiku-hyakkin-hoso",
+          "title": "100円ショップの 放送",
+          "text": "傘は 3番の 通路。100円の 物と 300円の 物が ある。レジで 消費税を 足す。"
         },
         {
           "t": "unfocus"

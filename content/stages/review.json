@@ -4,17 +4,44 @@
   "subtitle": "自分の プルリクエストに、ヘンディさんから コメントが 来ました。",
   "day": "07-21",
   "chapters": [
-    { "no": 1, "title": "コメントを 読む" },
-    { "no": 2, "title": "コードを 修正する" },
-    { "no": 3, "title": "返事を 書く" },
-    { "no": 4, "title": "マージする" }
+    {
+      "no": 1,
+      "title": "コメントを 読む"
+    },
+    {
+      "no": 2,
+      "title": "コードを 修正する"
+    },
+    {
+      "no": 3,
+      "title": "返事を 書く"
+    },
+    {
+      "no": 4,
+      "title": "マージする"
+    }
   ],
   "words": [
-    { "word": "レビュー", "en": "code review" },
-    { "word": "指摘", "en": "pointing out (a problem)" },
-    { "word": "修正", "en": "fix / correction" },
-    { "word": "定数", "en": "constant (in code)" },
-    { "word": "理由", "en": "reason" }
+    {
+      "word": "レビュー",
+      "en": "code review"
+    },
+    {
+      "word": "指摘",
+      "en": "pointing out (a problem)"
+    },
+    {
+      "word": "修正",
+      "en": "fix / correction"
+    },
+    {
+      "word": "定数",
+      "en": "constant (in code)"
+    },
+    {
+      "word": "理由",
+      "en": "reason"
+    }
   ],
   "sections": [
     {
@@ -25,14 +52,43 @@
       "spawn": "elevator",
       "words": ["review", "shiteki", "pull-request"],
       "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "me", "text": "お問い合わせ画面の バグを 直しました。" },
-        { "t": "say", "who": "me", "text": "昨日、新しい プルリクエストを 出しました。" },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "お問い合わせ画面の バグを 直しました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "昨日、新しい プルリクエストを 出しました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "朝礼です。自分の コードの 話が あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "listen-chorei-review"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "chorei-review"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
-          "text": "ヘンディさんから レビューが 来て います！"
+          "text": "ヘンディさんの コメントを 読みましょう。"
         },
         {
           "t": "objective",
@@ -41,18 +97,32 @@
           "arrow": true,
           "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
         },
-        { "t": "wait", "event": "click:my-desk" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "my-desk" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "コメントが 2つ あります。" },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "赤い 印は「直して ください」の 意味です。"
         },
-        { "t": "tip", "id": "shiteki" },
-        { "t": "panel", "id": "mypull", "mode": "contact-fix:read" },
+        {
+          "t": "tip",
+          "id": "shiteki"
+        },
+        {
+          "t": "panel",
+          "id": "mypull",
+          "mode": "contact-fix:read"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -63,9 +133,11 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "1つは 直す お願い、1つは 質問です。"
+          "text": "赤い コメントから 直しましょう。"
         },
-        { "t": "unfocus" }
+        {
+          "t": "unfocus"
+        }
       ]
     },
     {
@@ -76,8 +148,14 @@
       "spawn": "elevator",
       "words": ["shusei", "teisu", "ci"],
       "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "focus", "target": "my-desk" },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -96,14 +174,20 @@
           "pose": "cheer",
           "text": "CIは、コードを 自動で 確かめる しくみです。"
         },
-        { "t": "panel", "id": "mypull", "mode": "contact-fix:fix" },
+        {
+          "t": "panel",
+          "id": "mypull",
+          "mode": "contact-fix:fix"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "緑は CI が OK の 印です。画面でも 試しましょう。"
         },
-        { "t": "unfocus" }
+        {
+          "t": "unfocus"
+        }
       ]
     },
     {
@@ -114,8 +198,14 @@
       "spawn": "elevator",
       "words": ["riyu", "kakunin"],
       "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "focus", "target": "my-desk" },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -159,7 +249,10 @@
             }
           ]
         },
-        { "t": "tip", "id": "review-reply" },
+        {
+          "t": "tip",
+          "id": "review-reply"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -184,8 +277,14 @@
           "pose": "guide",
           "text": "だから、空白を 消してから 確かめます。"
         },
-        { "t": "panel", "id": "mypull", "mode": "contact-fix:reply" },
-        { "t": "unfocus" }
+        {
+          "t": "panel",
+          "id": "mypull",
+          "mode": "contact-fix:reply"
+        },
+        {
+          "t": "unfocus"
+        }
       ]
     },
     {
@@ -195,43 +294,103 @@
       "scene": "office-floor",
       "spawn": "elevator",
       "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "返事、ありがとう ございます。" },
-        { "t": "say", "who": "hendy", "text": "理由も よく 分かりました。" },
-        { "t": "say", "who": "hendy", "text": "Approve したので、マージして ください。" },
-        { "t": "unfocus" },
-        { "t": "focus", "target": "my-desk" },
-        { "t": "panel", "id": "mypull", "mode": "contact-fix:merge" },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "返事、ありがとう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "理由も よく 分かりました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "Approve したので、マージして ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "mypull",
+          "mode": "contact-fix:merge"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
           "text": "プルリクエストが マージされました！"
         },
-        { "t": "unfocus" },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "memo-add",
           "id": "review-flow",
           "title": "レビューの コメントが 来たら",
           "text": "読む → どの 行の 話か 見る → 修正 → 返事（修正しました。ご確認 お願いします。／理由）→ Approve → マージ"
         },
-        { "t": "fx", "id": "manga-conflict" },
-        { "t": "focus", "target": "manga-kashi" },
-        { "t": "say", "who": "risa", "text": "お疲れさまです。まんがの つづきです。" },
-        { "t": "say", "who": "risa", "text": "マージで 困った 人の 話ですよ。" },
-        { "t": "panel", "id": "manga", "mode": "conflict" },
-        { "t": "say", "who": "risa", "text": "困ったら、マージの 前に 聞きましょう。" },
-        { "t": "unfocus" },
-        { "t": "word-check" },
+        {
+          "t": "fx",
+          "id": "manga-conflict"
+        },
+        {
+          "t": "focus",
+          "target": "manga-kashi"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "お疲れさまです。まんがの つづきです。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "マージで 困った 人の 話ですよ。"
+        },
+        {
+          "t": "panel",
+          "id": "manga",
+          "mode": "conflict"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "困ったら、マージの 前に 聞きましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
           "text": "「レビューの コメント」 クリアです！"
         },
-        { "t": "end" },
-        { "t": "panel", "id": "certificate" }
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
       ]
     }
   ]
