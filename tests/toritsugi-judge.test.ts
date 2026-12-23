@@ -57,13 +57,16 @@ describe("いない ことを 伝える（A119・A120）", () => {
     expect(judgeWorkplaceReply("toritsugi-seki", 0, "ヘンディさんは 席を 外して おります。")).toBe(
       false,
     );
-    expect(judgeWorkplaceReply("toritsugi-seki", 0, "ヘンディは 席を 外して おります。")).toBe(true);
+    expect(judgeWorkplaceReply("toritsugi-seki", 0, "ヘンディは 席を 外して おります。")).toBe(
+      true,
+    );
   });
 });
 
 describe("待って もらう（A121）", () => {
   const check = (text: string) =>
-    writeOk("toritsugi-shosho", text) && repeatOk(text, talk("toritsugi-shosho").steps[0]!.check!, 1);
+    writeOk("toritsugi-shosho", text) &&
+    repeatOk(text, talk("toritsugi-shosho").steps[0]!.check!, 1);
   it.each([
     "少々 お待ち ください。",
     "お待ち ください。",
@@ -101,10 +104,7 @@ describe("用件の メモ（A122）", () => {
     expect(status(ken)).toBe(want);
   });
   it("「地図の 件」でも メモは 合格（△）", () => {
-    const r = judgeDengonRule(
-      { ...EMPTY_DENGON, dare: "Aobaの 山本社長", ken: "地図の 件" },
-      memo,
-    );
+    const r = judgeDengonRule({ ...EMPTY_DENGON, dare: "Aobaの 山本社長", ken: "地図の 件" }, memo);
     expect(r.passed).toBe(true);
   });
 });

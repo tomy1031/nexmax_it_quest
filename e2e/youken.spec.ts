@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passWordPreview } from "./helpers";
+import { STEP_TIMEOUT, passWordPreview } from "./helpers";
 import { atStep, quiz, rescue, show, sort, write } from "./marine-common";
 import { playLines } from "./lines-common";
 
@@ -66,7 +66,7 @@ async function open(page: Page) {
     g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
-  page.setDefaultTimeout(30_000);
+  page.setDefaultTimeout(STEP_TIMEOUT);
   await page.goto("/stage/youken?fast=1");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 }

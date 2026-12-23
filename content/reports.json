@@ -73,9 +73,10 @@
             "会い",
             "会って",
             "相談"
-          ]
+          ],
+          ["ました"]
         ],
-        "need": 2,
+        "need": 3,
         "miss": "まだ 足りません。だれと（山本社長）と、何を（ミーティング・質問）を したかを 書きましょう。"
       },
       "three": [
@@ -127,7 +128,7 @@
       "who": "hendy",
       "title": "朝礼の 報告",
       "ask": "昨日と 今日の 仕事を、チームに 報告しましょう。",
-      "note": "短く 書きましょう。困って いる ことも 書きます。",
+      "note": "短く、分かりやすく 書きましょう。困って いる ことも 書きます。",
       "context": "The learner is a new employee at a Japanese software company. Until yesterday they worked on the SES project at the client Neon Mall (they built an app there and came back to the company on the return day). Today they joined the contract development team. In the morning meeting (a stand-up), their senior colleague Hendy explained the new project: a recruitment web page for the client Aoba (a matcha cafe company), and a meeting with President Yamamoto at 14:00. Before the meeting, the learner will research Aoba's website. Now the learner writes a short stand-up report to the team in the company chat: what they did yesterday, what they will do today, and anything that is blocking them.",
       "three": [
         {
@@ -168,6 +169,7 @@
             "今日",
             "きょう"
           ],
+          "ban": ["しません"],
           "check": "Does the [reason] sentence say what the learner will do today (for example: research Aoba's website, or the meeting with President Yamamoto)?"
         },
         {

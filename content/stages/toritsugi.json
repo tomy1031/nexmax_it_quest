@@ -26,7 +26,12 @@
       "words": ["orei"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "nexmax", "pose": "hello", "text": "今日は、電話の 取り次ぎを 練習します。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "今日は、電話の 取り次ぎを 練習します。"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -56,7 +61,6 @@
         { "t": "say", "who": "me", "text": "おはようございます。" },
         { "t": "say", "who": "hendy", "text": "おはようございます、%nickname%さん！" },
         { "t": "panel", "id": "talk", "mode": "morning-thanks" },
-        { "t": "say", "who": "hendy", "text": "今日も いっしょに がんばりましょう。" },
         { "t": "say", "who": "hendy", "text": "ちょっと コンビニに 行って きます。" },
         { "t": "say", "who": "hendy", "text": "すぐ もどります。" },
         { "t": "fx", "id": "hendy-out" },
@@ -132,9 +136,8 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "toritsugi-phone" },
         { "t": "panel", "id": "talk", "mode": "toritsugi-nanori" },
-        { "t": "say", "who": "yamamoto", "text": "Aobaの 山本です。" },
+        { "t": "say", "who": "yamamoto", "text": "Aobaの 山本です。", "skipIfSpoken": true },
         { "t": "say", "who": "me", "text": "いつも お世話に なって おります。" },
-        { "t": "say", "who": "yamamoto", "text": "ヘンディさんは いらっしゃいますか。" },
         { "t": "panel", "id": "talk", "mode": "toritsugi-shosho" },
         { "t": "unfocus" },
         {

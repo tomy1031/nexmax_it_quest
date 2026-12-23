@@ -86,6 +86,8 @@ export function judgeRenrakuField(
   opts: RenrakuJudgeOptions = {},
 ): ShitsumonItem {
   if (!text.trim()) return { status: "missing", fix: field.need[0]!.fix };
+  const against = field.ng?.find((n) => hasAny(text, n.anyOf));
+  if (against) return { status: "missing", fix: against.fix };
   const lack = field.need.find((n) => !hasAny(text, n.anyOf));
   if (lack) return { status: "missing", fix: lack.fix };
   if (field.polite && !opts.spoken && !endsPolite(text))

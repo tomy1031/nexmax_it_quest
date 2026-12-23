@@ -13,7 +13,10 @@ import {
 const dev = SHITSUMON_TASKS.find((x) => x.id === "aoba-dev")!;
 const port = SHITSUMON_TASKS.find((x) => x.id === "aoba-port")!;
 const status = (task: typeof dev, id: string, text: string) =>
-  judgeShitsumonRule({ [id]: text }, task.ask.fields.filter((f) => f.id === id)).items[id]!;
+  judgeShitsumonRule(
+    { [id]: text },
+    task.ask.fields.filter((f) => f.id === id),
+  ).items[id]!;
 
 describe("① 声を かける: あいさつ・名前だけの 文は です・ます を 見ない", () => {
   for (const task of [dev, port]) {
@@ -114,8 +117,14 @@ describe("上級の 1つの 箱: あいさつ・名前・「エラー：」の �
   const passed = (text: string) =>
     freePassed(judgeShitsumonRule(freeTexts(text, port.ask.fields), port.ask.fields), free);
   it("分けて 書いた 質問は 送れる", () => {
-    expect(passed(`こんにちは。\nヘンディさん\n今 お時間 よろしいですか。\nエラー：\n${ERR}\nどうすれば いいですか。`)).toBe(true);
-    expect(passed(`ヘンディさん、今 いいですか。\n次の エラーが 出ました。\n${ERR}\n教えて ください。`)).toBe(true);
+    expect(
+      passed(
+        `こんにちは。\nヘンディさん\n今 お時間 よろしいですか。\nエラー：\n${ERR}\nどうすれば いいですか。`,
+      ),
+    ).toBe(true);
+    expect(
+      passed(`ヘンディさん、今 いいですか。\n次の エラーが 出ました。\n${ERR}\n教えて ください。`),
+    ).toBe(true);
   });
   it("です・ます でない 行が あれば 止める", () => {
     expect(passed(`今 いいですか。\n${ERR}\n教えて。`)).toBe(false);
