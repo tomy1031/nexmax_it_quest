@@ -138,7 +138,7 @@ test("資料と チケット: ことばを 押して、閉じて、つづきが 
   expect(await nested(page)).toBe(0);
 
   await openPanel(page, "ticket", "t02-yomu", "ticket", "yomu");
-  const ticket = page.getByTestId("ticket");
+  const ticket = page.getByTestId("tkt");
   await pressWord(page, ticket, "gloss-ticket");
   expect((await play(page)).panel?.id).toBe("ticket");
   expect(await nested(page)).toBe(0);
@@ -146,15 +146,13 @@ test("資料と チケット: ことばを 押して、閉じて、つづきが 
 
 test("選ぶ 問題: 箱の 中の ことばは 札で 見られて、答えには ならない", async ({ page }) => {
   await seed(page);
-  await page.goto("/stage/mail?fast=1&from=s02-katachi");
+  await page.goto("/stage/ticket?fast=1&from=t03-tashikameru");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
   const chips = page.getByTestId("choice").getByTestId("gloss-chips");
   for (let i = 0; i < 160; i += 1) {
     const p = await play(page);
     if (p.choice && (await chips.isVisible())) break;
     if (p.wordPreview || p.wordCheck) await quest(page, "closeWords");
-    else if (p.panel) await quest(page, "emit", `panel:${p.panel.id}:done`);
-    else if (p.choice) await page.getByTestId("choice-option").first().click();
     else if (p.line || p.verdict || p.tip) await quest(page, "advance");
     await page.waitForTimeout(200);
   }
